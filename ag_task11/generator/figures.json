@@ -1,3186 +1,1514 @@
 {
-  "task": "ag_task11",
-  "r1_pos_scan_rows": 25712,
-  "r2_c1_wien_iv_eur_k": 183.15,
-  "r3_c2_graz_dilution_eur_k": 181.58,
-  "r4_c3_inns_staging_eur_k": 279.15,
-  "r5_fal_composite": 1.0,
-  "r6_banner_margins": {
-    "WIEN-OST": -58.67,
-    "GRAZ-STEI": -43.54,
-    "INNS-TIR": -186.24,
-    "LINZ-DON": 77.34,
-    "SALZ-ALP": 89.99,
-    "KLAG-KAR": 210.8,
-    "POLT-NIED": 268.92
+  "line_eurk": 180.0,
+  "regions": {
+    "MADR-CEN": {
+      "region_code": "MADR-CEN",
+      "region_name": "Madrid Central Region",
+      "sales_hub": "Madrid (Alcobendas)",
+      "n_cl": 12,
+      "age0": 18,
+      "media_fee": 72.0,
+      "q0": [
+        6.5,
+        5.0,
+        5.0
+      ],
+      "p27": [
+        8.5,
+        10.8,
+        7.36
+      ],
+      "pr": [
+        0.85,
+        0.9,
+        0.92
+      ],
+      "hh_k": 10.5,
+      "margin_hh": 40.0,
+      "scale_eurk": 420.0,
+      "pi_ctrl": 0.20920296517921497,
+      "pi_trt": 0.3334996658595829,
+      "pi_lift": 0.12429670068036794,
+      "lab_ctrl": 0.7772511848341233,
+      "lab_trt": 0.5150501672240803,
+      "scan_ctrl": 0.1688,
+      "scan_trt": 0.3588,
+      "s1_c1": 111.91872380952381,
+      "s1_band": [
+        97.66,
+        118.41
+      ],
+      "s2_c2": 95.8527153750072,
+      "s2_band": [
+        91.75,
+        98.44
+      ],
+      "s3_c3": 52.20461428575454,
+      "s3_band": [
+        44.61,
+        57.84
+      ],
+      "total_eurk": 259.97605347028554,
+      "margin_eurk": 79.97605347028554,
+      "tier": "AUTHORIZE_ROLLOUT"
+    },
+    "BARC-CAT": {
+      "region_code": "BARC-CAT",
+      "region_name": "Barcelona Catalonia Region",
+      "sales_hub": "Barcelona (Hospitalet)",
+      "n_cl": 11,
+      "age0": 18,
+      "media_fee": 52.0,
+      "q0": [
+        5.5,
+        4.5,
+        4.5
+      ],
+      "p27": [
+        8.8,
+        11.04,
+        7.6
+      ],
+      "pr": [
+        0.8800000000000001,
+        0.9199999999999999,
+        0.95
+      ],
+      "hh_k": 9.5,
+      "margin_hh": 40.0,
+      "scale_eurk": 380.0,
+      "pi_ctrl": 0.18745356628297685,
+      "pi_trt": 0.31074434162293446,
+      "pi_lift": 0.12329077533995761,
+      "lab_ctrl": 0.7301136363636364,
+      "lab_trt": 0.5094562647754137,
+      "scan_ctrl": 0.1408,
+      "scan_trt": 0.3384,
+      "s1_c1": 116.59216349206349,
+      "s1_band": [
+        103.52,
+        122.54
+      ],
+      "s2_c2": 85.80621228656254,
+      "s2_band": [
+        82.24,
+        88.38
+      ],
+      "s3_c3": 46.85049462918389,
+      "s3_band": [
+        42.81,
+        55.75
+      ],
+      "total_eurk": 249.2488704078099,
+      "margin_eurk": 69.2488704078099,
+      "tier": "AUTHORIZE_ROLLOUT"
+    },
+    "VALE-LEV": {
+      "region_code": "VALE-LEV",
+      "region_name": "Valencia Levante Region",
+      "sales_hub": "Valencia (Paterna)",
+      "n_cl": 6,
+      "age0": 6,
+      "media_fee": 14.0,
+      "q0": [
+        7.5,
+        6.5,
+        6.5
+      ],
+      "p27": [
+        7.5,
+        9.0,
+        6.0
+      ],
+      "pr": [
+        0.75,
+        0.75,
+        0.75
+      ],
+      "hh_k": 8.0,
+      "margin_hh": 40.0,
+      "scale_eurk": 320.0,
+      "pi_ctrl": 0.19816949542938028,
+      "pi_trt": 0.2755558169163668,
+      "pi_lift": 0.07738632148698654,
+      "lab_ctrl": 0.7243243243243244,
+      "lab_trt": 0.470873786407767,
+      "scan_ctrl": 0.148,
+      "scan_trt": 0.3296,
+      "s1_c1": 41.21487138278386,
+      "s1_band": [
+        33.53,
+        45.06
+      ],
+      "s2_c2": 94.30234253446808,
+      "s2_band": [
+        88.06,
+        98.5
+      ],
+      "s3_c3": 24.763622875835694,
+      "s3_band": [
+        18.49,
+        31.46
+      ],
+      "total_eurk": 160.28083679308764,
+      "margin_eurk": -19.719163206912356,
+      "tier": "HOLD_CAMPAIGN"
+    },
+    "SEVI-AND": {
+      "region_code": "SEVI-AND",
+      "region_name": "Seville Andalusia Region",
+      "sales_hub": "Seville (Dos Hermanas)",
+      "n_cl": 7,
+      "age0": 12,
+      "media_fee": 28.0,
+      "q0": [
+        5.0,
+        4.5,
+        4.5
+      ],
+      "p27": [
+        9.0,
+        11.04,
+        7.36
+      ],
+      "pr": [
+        0.9,
+        0.9199999999999999,
+        0.92
+      ],
+      "hh_k": 11.0,
+      "margin_hh": 40.0,
+      "scale_eurk": 440.0,
+      "pi_ctrl": 0.11947312366363329,
+      "pi_trt": 0.3380871150947845,
+      "pi_lift": 0.21861399143115123,
+      "lab_ctrl": 0.5714285714285714,
+      "lab_trt": 0.5491990846681922,
+      "scan_ctrl": 0.1064,
+      "scan_trt": 0.3496,
+      "s1_c1": 65.8336736111111,
+      "s1_band": [
+        57.86,
+        70.11
+      ],
+      "s2_c2": 80.52572931126926,
+      "s2_band": [
+        76.99,
+        83.07
+      ],
+      "s3_c3": 96.19015622970655,
+      "s3_band": [
+        89.0,
+        105.89
+      ],
+      "total_eurk": 242.54955915208689,
+      "margin_eurk": 62.549559152086886,
+      "tier": "AUTHORIZE_ROLLOUT"
+    },
+    "BILB-EUS": {
+      "region_code": "BILB-EUS",
+      "region_name": "Bilbao Basque Country Region",
+      "sales_hub": "Bilbao (Barakaldo)",
+      "n_cl": 6,
+      "age0": 12,
+      "media_fee": 32.0,
+      "q0": [
+        11.5,
+        4.5,
+        3.0
+      ],
+      "p27": [
+        7.5,
+        9.84,
+        8.0
+      ],
+      "pr": [
+        0.75,
+        0.82,
+        1.0
+      ],
+      "hh_k": 8.0,
+      "margin_hh": 40.0,
+      "scale_eurk": 320.0,
+      "pi_ctrl": 0.18149383681819017,
+      "pi_trt": 0.30010846919976086,
+      "pi_lift": 0.11861463238157069,
+      "lab_ctrl": 0.7307692307692307,
+      "lab_trt": 0.4820574162679426,
+      "scan_ctrl": 0.1456,
+      "scan_trt": 0.3344,
+      "s1_c1": 48.428863095238086,
+      "s1_band": [
+        41.24,
+        52.45
+      ],
+      "s2_c2": 130.6473599449622,
+      "s2_band": [
+        125.32,
+        135.5
+      ],
+      "s3_c3": 37.95668236210262,
+      "s3_band": [
+        33.86,
+        47.18
+      ],
+      "total_eurk": 217.0329054023029,
+      "margin_eurk": 37.0329054023029,
+      "tier": "AUTHORIZE_ROLLOUT"
+    },
+    "VIGO-GAL": {
+      "region_code": "VIGO-GAL",
+      "region_name": "Vigo Galicia Region",
+      "sales_hub": "Vigo (Porrino)",
+      "n_cl": 10,
+      "age0": 0,
+      "media_fee": 18.0,
+      "q0": [
+        4.5,
+        4.0,
+        4.0
+      ],
+      "p27": [
+        8.6,
+        10.56,
+        7.04
+      ],
+      "pr": [
+        0.86,
+        0.88,
+        0.88
+      ],
+      "hh_k": 9.0,
+      "margin_hh": 40.0,
+      "scale_eurk": 360.0,
+      "pi_ctrl": 0.38819123181802134,
+      "pi_trt": 0.4247729069249568,
+      "pi_lift": 0.03658167510693544,
+      "lab_ctrl": 0.86,
+      "lab_trt": 0.6409185803757829,
+      "scan_ctrl": 0.24,
+      "scan_trt": 0.3832,
+      "s1_c1": 24.746915064102538,
+      "s1_band": [
+        15.29,
+        29.77
+      ],
+      "s2_c2": 68.86292713990667,
+      "s2_band": [
+        65.05,
+        71.42
+      ],
+      "s3_c3": 13.169403038496759,
+      "s3_band": [
+        6.35,
+        18.46
+      ],
+      "total_eurk": 106.77924524250597,
+      "margin_eurk": -73.22075475749403,
+      "tier": "HOLD_CAMPAIGN"
+    }
   },
-  "r7_chain_subtotals": {
-    "hold_group_mean_eur_k": -96.15,
-    "authorize_group_mean_eur_k": 239.86,
-    "chain_mean_margin_eur_k": 51.23,
-    "authorized_chain_profit_eur_k": 647.05
-  },
-  "r8_tier_call": [
-    "GRAZ-STEI: Hold",
-    "INNS-TIR: Hold",
-    "KLAG-KAR: Authorize",
-    "LINZ-DON: Conditional Pilot",
-    "POLT-NIED: Authorize",
-    "SALZ-ALP: Conditional Pilot",
-    "WIEN-OST: Hold"
+  "auth_regions": [
+    "MADR-CEN",
+    "BARC-CAT",
+    "SEVI-AND",
+    "BILB-EUS"
   ],
-  "desc_order": [
-    "POLT-NIED",
-    "KLAG-KAR",
-    "SALZ-ALP",
-    "LINZ-DON",
-    "GRAZ-STEI",
-    "WIEN-OST",
-    "INNS-TIR"
+  "hold_regions": [
+    "VALE-LEV",
+    "VIGO-GAL"
   ],
-  "conformance": {
-    "d1_pos_scan_rows": 25712,
-    "d1_legacy_rows": 9556,
-    "d2_cost_rows": 6428,
-    "d1b_panel_stores": 63,
-    "d3_basket_rows": 23365,
-    "d3_legacy_rows": 2067,
-    "d3b_sku_catalog_rows": 28,
-    "d5a_hist_stockout_rows": 364,
-    "d5a_legacy_rows": 70,
-    "d5b_schedule_total_rows": 112,
-    "d5b_cancelled_rows": 28,
-    "d5b_active_rows": 84,
-    "d6_register_total_rows": 11,
-    "d6_draft_rows_excluded": 4,
-    "d6_active_banners": 7
-  },
-  "writeup_metrics": {
-    "hurdle_hold": 0.0,
-    "hurdle_authorize": 120.0,
-    "c1_scale": 0.25,
-    "c2_scale": 0.42,
-    "n_banners": 7,
-    "n_variants": 18,
-    "n_cart_combos": 216,
-    "n_cart_flips": 0,
-    "n_cart_rank_swaps": 0,
-    "n_perturbations": 6,
-    "n_pert_flips": 0,
-    "pilot_group_mean_eur_k": 83.66526704332648,
-    "pilot_group_band_low_eur_k": 63.56639360612854,
-    "pilot_group_band_high_eur_k": 91.9859203365701,
-    "wien_ols_c1_eur_k": 338.63075819513796,
-    "wien_ols_bias_eur_k": 155.47671645221865,
-    "graz_app_c2_eur_k": 42.795734011439315,
-    "graz_app_bias_eur_k": 138.78400724696257,
-    "graz_nonapp_share_pct": 88.0,
-    "graz_sh_app_pct": 12.0,
-    "graz_sh_loy_pct": 40.0,
-    "graz_sh_cash_pct": 48.0,
-    "graz_rate_app_pct": 18.260681861853268,
-    "graz_rate_loy_pct": 78.55847804711502,
-    "graz_rate_cash_pct": 91.38397614473254,
-    "inns_phys_c3_eur_k": 0.0,
-    "inns_weekly_trace": [
-      {
-        "week": 1,
-        "date": "2027-03-01",
-        "phys_cap": 340.0,
-        "base_occ": 135.3,
-        "export_hold": 57.3,
-        "net_headroom": 147.39999999999998,
-        "promo_demand": 93.8,
-        "shortfall_pallets": 0.0,
-        "shortfall_cost_k": 0.0
-      },
-      {
-        "week": 2,
-        "date": "2027-03-08",
-        "phys_cap": 340.0,
-        "base_occ": 144.4,
-        "export_hold": 67.9,
-        "net_headroom": 127.69999999999999,
-        "promo_demand": 97.6,
-        "shortfall_pallets": 0.0,
-        "shortfall_cost_k": 0.0
-      },
-      {
-        "week": 3,
-        "date": "2027-03-15",
-        "phys_cap": 340.0,
-        "base_occ": 139.5,
-        "export_hold": 87.2,
-        "net_headroom": 113.3,
-        "promo_demand": 100.8,
-        "shortfall_pallets": 0.0,
-        "shortfall_cost_k": 0.0
-      },
-      {
-        "week": 4,
-        "date": "2027-03-22",
-        "phys_cap": 340.0,
-        "base_occ": 141.8,
-        "export_hold": 118.8,
-        "net_headroom": 79.39999999999999,
-        "promo_demand": 113.9,
-        "shortfall_pallets": 34.500000000000014,
-        "shortfall_cost_k": 25.87500000000001
-      },
-      {
-        "week": 5,
-        "date": "2027-03-29",
-        "phys_cap": 340.0,
-        "base_occ": 136.2,
-        "export_hold": 148.8,
-        "net_headroom": 55.0,
-        "promo_demand": 127.1,
-        "shortfall_pallets": 72.1,
-        "shortfall_cost_k": 54.074999999999996
-      },
-      {
-        "week": 6,
-        "date": "2027-04-05",
-        "phys_cap": 340.0,
-        "base_occ": 137.7,
-        "export_hold": 165.5,
-        "net_headroom": 36.80000000000001,
-        "promo_demand": 131.2,
-        "shortfall_pallets": 94.39999999999998,
-        "shortfall_cost_k": 70.79999999999998
-      },
-      {
-        "week": 7,
-        "date": "2027-04-12",
-        "phys_cap": 340.0,
-        "base_occ": 130.8,
-        "export_hold": 166.7,
-        "net_headroom": 42.5,
-        "promo_demand": 132.9,
-        "shortfall_pallets": 90.4,
-        "shortfall_cost_k": 67.80000000000001
-      },
-      {
-        "week": 8,
-        "date": "2027-04-19",
-        "phys_cap": 340.0,
-        "base_occ": 129.8,
-        "export_hold": 144.1,
-        "net_headroom": 66.1,
-        "promo_demand": 127.3,
-        "shortfall_pallets": 61.2,
-        "shortfall_cost_k": 45.900000000000006
-      },
-      {
-        "week": 9,
-        "date": "2027-04-26",
-        "phys_cap": 340.0,
-        "base_occ": 130.0,
-        "export_hold": 119.6,
-        "net_headroom": 90.4,
-        "promo_demand": 110.0,
-        "shortfall_pallets": 19.599999999999994,
-        "shortfall_cost_k": 14.699999999999996
-      },
-      {
-        "week": 10,
-        "date": "2027-05-03",
-        "phys_cap": 340.0,
-        "base_occ": 127.1,
-        "export_hold": 90.2,
-        "net_headroom": 122.7,
-        "promo_demand": 103.0,
-        "shortfall_pallets": 0.0,
-        "shortfall_cost_k": 0.0
-      },
-      {
-        "week": 11,
-        "date": "2027-05-10",
-        "phys_cap": 340.0,
-        "base_occ": 130.2,
-        "export_hold": 69.7,
-        "net_headroom": 140.10000000000002,
-        "promo_demand": 97.8,
-        "shortfall_pallets": 0.0,
-        "shortfall_cost_k": 0.0
-      },
-      {
-        "week": 12,
-        "date": "2027-05-17",
-        "phys_cap": 340.0,
-        "base_occ": 131.9,
-        "export_hold": 56.5,
-        "net_headroom": 151.6,
-        "promo_demand": 88.5,
-        "shortfall_pallets": 0.0,
-        "shortfall_cost_k": 0.0
-      }
-    ],
-    "all_weekly_traces": {
-      "WIEN-OST": [
-        {
-          "week": 1,
-          "date": "2027-03-01",
-          "phys_cap": 320.0,
-          "base_occ": 147.7,
-          "export_hold": 22.3,
-          "net_headroom": 150.0,
-          "promo_demand": 81.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 2,
-          "date": "2027-03-08",
-          "phys_cap": 320.0,
-          "base_occ": 151.4,
-          "export_hold": 29.4,
-          "net_headroom": 139.2,
-          "promo_demand": 87.6,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 3,
-          "date": "2027-03-15",
-          "phys_cap": 320.0,
-          "base_occ": 154.4,
-          "export_hold": 38.4,
-          "net_headroom": 127.19999999999999,
-          "promo_demand": 90.2,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 4,
-          "date": "2027-03-22",
-          "phys_cap": 320.0,
-          "base_occ": 153.8,
-          "export_hold": 53.3,
-          "net_headroom": 112.89999999999999,
-          "promo_demand": 104.4,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 5,
-          "date": "2027-03-29",
-          "phys_cap": 320.0,
-          "base_occ": 146.9,
-          "export_hold": 67.4,
-          "net_headroom": 105.69999999999999,
-          "promo_demand": 112.6,
-          "shortfall_pallets": 6.900000000000006,
-          "shortfall_cost_k": 4.485000000000004
-        },
-        {
-          "week": 6,
-          "date": "2027-04-05",
-          "phys_cap": 320.0,
-          "base_occ": 141.3,
-          "export_hold": 72.1,
-          "net_headroom": 106.6,
-          "promo_demand": 124.5,
-          "shortfall_pallets": 17.900000000000006,
-          "shortfall_cost_k": 11.635000000000003
-        },
-        {
-          "week": 7,
-          "date": "2027-04-12",
-          "phys_cap": 320.0,
-          "base_occ": 137.4,
-          "export_hold": 73.1,
-          "net_headroom": 109.5,
-          "promo_demand": 123.4,
-          "shortfall_pallets": 13.900000000000006,
-          "shortfall_cost_k": 9.035000000000004
-        },
-        {
-          "week": 8,
-          "date": "2027-04-19",
-          "phys_cap": 320.0,
-          "base_occ": 139.0,
-          "export_hold": 63.7,
-          "net_headroom": 117.3,
-          "promo_demand": 113.2,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 9,
-          "date": "2027-04-26",
-          "phys_cap": 320.0,
-          "base_occ": 137.4,
-          "export_hold": 54.6,
-          "net_headroom": 128.0,
-          "promo_demand": 100.7,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 10,
-          "date": "2027-05-03",
-          "phys_cap": 320.0,
-          "base_occ": 133.8,
-          "export_hold": 38.8,
-          "net_headroom": 147.39999999999998,
-          "promo_demand": 94.3,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 11,
-          "date": "2027-05-10",
-          "phys_cap": 320.0,
-          "base_occ": 142.3,
-          "export_hold": 30.5,
-          "net_headroom": 147.2,
-          "promo_demand": 84.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 12,
-          "date": "2027-05-17",
-          "phys_cap": 320.0,
-          "base_occ": 146.3,
-          "export_hold": 23.8,
-          "net_headroom": 149.89999999999998,
-          "promo_demand": 83.4,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        }
+  "step1_mean": 68.12253507580381,
+  "step1_mean_band": [
+    58.62,
+    72.62
+  ],
+  "step2_mean": 92.66621443202934,
+  "step2_mean_band": [
+    89.24,
+    95.0
+  ],
+  "step3_mean": 45.18916223684667,
+  "step3_mean_band": [
+    39.83,
+    52.05
+  ],
+  "network_mean_eurk": 205.9779117446798,
+  "auth_mean_eurk": 242.20184710812129,
+  "hold_mean_eurk": 133.5300410177968,
+  "min_clearance_eurk": 19.719163206912356,
+  "min_clearance_region": "VALE-LEV",
+  "params": {
+    "s1": {
+      "q_bins": [
+        0.11064775641025612,
+        0.21208440170940152,
+        0.4700020833333333,
+        0.632162927350427,
+        0.8643787037037033,
+        1.1009491402116396,
+        1.1999867724867725,
+        1.3029555555555556
       ],
-      "GRAZ-STEI": [
-        {
-          "week": 1,
-          "date": "2027-03-01",
-          "phys_cap": 310.0,
-          "base_occ": 142.3,
-          "export_hold": 27.9,
-          "net_headroom": 139.79999999999998,
-          "promo_demand": 77.3,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 2,
-          "date": "2027-03-08",
-          "phys_cap": 310.0,
-          "base_occ": 146.8,
-          "export_hold": 34.4,
-          "net_headroom": 128.79999999999998,
-          "promo_demand": 78.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 3,
-          "date": "2027-03-15",
-          "phys_cap": 310.0,
-          "base_occ": 143.9,
-          "export_hold": 40.0,
-          "net_headroom": 126.1,
-          "promo_demand": 89.5,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 4,
-          "date": "2027-03-22",
-          "phys_cap": 310.0,
-          "base_occ": 144.5,
-          "export_hold": 53.5,
-          "net_headroom": 112.0,
-          "promo_demand": 98.0,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 5,
-          "date": "2027-03-29",
-          "phys_cap": 310.0,
-          "base_occ": 147.7,
-          "export_hold": 70.3,
-          "net_headroom": 92.00000000000001,
-          "promo_demand": 103.7,
-          "shortfall_pallets": 11.699999999999989,
-          "shortfall_cost_k": 7.604999999999992
-        },
-        {
-          "week": 6,
-          "date": "2027-04-05",
-          "phys_cap": 310.0,
-          "base_occ": 140.5,
-          "export_hold": 77.6,
-          "net_headroom": 91.9,
-          "promo_demand": 114.8,
-          "shortfall_pallets": 22.89999999999999,
-          "shortfall_cost_k": 14.884999999999994
-        },
-        {
-          "week": 7,
-          "date": "2027-04-12",
-          "phys_cap": 310.0,
-          "base_occ": 132.9,
-          "export_hold": 79.6,
-          "net_headroom": 97.5,
-          "promo_demand": 116.4,
-          "shortfall_pallets": 18.900000000000006,
-          "shortfall_cost_k": 12.285000000000004
-        },
-        {
-          "week": 8,
-          "date": "2027-04-19",
-          "phys_cap": 310.0,
-          "base_occ": 136.5,
-          "export_hold": 72.2,
-          "net_headroom": 101.3,
-          "promo_demand": 102.1,
-          "shortfall_pallets": 0.7999999999999972,
-          "shortfall_cost_k": 0.5199999999999981
-        },
-        {
-          "week": 9,
-          "date": "2027-04-26",
-          "phys_cap": 310.0,
-          "base_occ": 132.9,
-          "export_hold": 58.3,
-          "net_headroom": 118.8,
-          "promo_demand": 96.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 10,
-          "date": "2027-05-03",
-          "phys_cap": 310.0,
-          "base_occ": 133.4,
-          "export_hold": 40.5,
-          "net_headroom": 136.1,
-          "promo_demand": 85.4,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 11,
-          "date": "2027-05-10",
-          "phys_cap": 310.0,
-          "base_occ": 133.5,
-          "export_hold": 31.2,
-          "net_headroom": 145.3,
-          "promo_demand": 78.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 12,
-          "date": "2027-05-17",
-          "phys_cap": 310.0,
-          "base_occ": 138.1,
-          "export_hold": 26.0,
-          "net_headroom": 145.9,
-          "promo_demand": 78.3,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        }
+      "bins4": [
+        0.1613660790598288,
+        0.5510825053418802,
+        0.9826639219576715,
+        1.2716172302737518
       ],
-      "INNS-TIR": [
-        {
-          "week": 1,
-          "date": "2027-03-01",
-          "phys_cap": 340.0,
-          "base_occ": 135.3,
-          "export_hold": 57.3,
-          "net_headroom": 147.39999999999998,
-          "promo_demand": 93.8,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 2,
-          "date": "2027-03-08",
-          "phys_cap": 340.0,
-          "base_occ": 144.4,
-          "export_hold": 67.9,
-          "net_headroom": 127.69999999999999,
-          "promo_demand": 97.6,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 3,
-          "date": "2027-03-15",
-          "phys_cap": 340.0,
-          "base_occ": 139.5,
-          "export_hold": 87.2,
-          "net_headroom": 113.3,
-          "promo_demand": 100.8,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 4,
-          "date": "2027-03-22",
-          "phys_cap": 340.0,
-          "base_occ": 141.8,
-          "export_hold": 118.8,
-          "net_headroom": 79.39999999999999,
-          "promo_demand": 113.9,
-          "shortfall_pallets": 34.500000000000014,
-          "shortfall_cost_k": 25.87500000000001
-        },
-        {
-          "week": 5,
-          "date": "2027-03-29",
-          "phys_cap": 340.0,
-          "base_occ": 136.2,
-          "export_hold": 148.8,
-          "net_headroom": 55.0,
-          "promo_demand": 127.1,
-          "shortfall_pallets": 72.1,
-          "shortfall_cost_k": 54.074999999999996
-        },
-        {
-          "week": 6,
-          "date": "2027-04-05",
-          "phys_cap": 340.0,
-          "base_occ": 137.7,
-          "export_hold": 165.5,
-          "net_headroom": 36.80000000000001,
-          "promo_demand": 131.2,
-          "shortfall_pallets": 94.39999999999998,
-          "shortfall_cost_k": 70.79999999999998
-        },
-        {
-          "week": 7,
-          "date": "2027-04-12",
-          "phys_cap": 340.0,
-          "base_occ": 130.8,
-          "export_hold": 166.7,
-          "net_headroom": 42.5,
-          "promo_demand": 132.9,
-          "shortfall_pallets": 90.4,
-          "shortfall_cost_k": 67.80000000000001
-        },
-        {
-          "week": 8,
-          "date": "2027-04-19",
-          "phys_cap": 340.0,
-          "base_occ": 129.8,
-          "export_hold": 144.1,
-          "net_headroom": 66.1,
-          "promo_demand": 127.3,
-          "shortfall_pallets": 61.2,
-          "shortfall_cost_k": 45.900000000000006
-        },
-        {
-          "week": 9,
-          "date": "2027-04-26",
-          "phys_cap": 340.0,
-          "base_occ": 130.0,
-          "export_hold": 119.6,
-          "net_headroom": 90.4,
-          "promo_demand": 110.0,
-          "shortfall_pallets": 19.599999999999994,
-          "shortfall_cost_k": 14.699999999999996
-        },
-        {
-          "week": 10,
-          "date": "2027-05-03",
-          "phys_cap": 340.0,
-          "base_occ": 127.1,
-          "export_hold": 90.2,
-          "net_headroom": 122.7,
-          "promo_demand": 103.0,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 11,
-          "date": "2027-05-10",
-          "phys_cap": 340.0,
-          "base_occ": 130.2,
-          "export_hold": 69.7,
-          "net_headroom": 140.10000000000002,
-          "promo_demand": 97.8,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 12,
-          "date": "2027-05-17",
-          "phys_cap": 340.0,
-          "base_occ": 131.9,
-          "export_hold": 56.5,
-          "net_headroom": 151.6,
-          "promo_demand": 88.5,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        }
+      "beta_twfe": 0.06127632290949475,
+      "beta_pool": 0.7723758139534881,
+      "beta_mat": 1.2716172302737518
+    },
+    "s2": {
+      "E_matrix": [
+        [
+          -2.400202595635974,
+          0.8522461564871919,
+          0.8035336892619498
+        ],
+        [
+          0.8548226798381362,
+          -2.3087167341190464,
+          0.7451852338120921
+        ],
+        [
+          0.7919447323583706,
+          0.729441863208119,
+          -2.2349390598976004
+        ]
       ],
-      "LINZ-DON": [
-        {
-          "week": 1,
-          "date": "2027-03-01",
-          "phys_cap": 325.0,
-          "base_occ": 144.0,
-          "export_hold": 38.2,
-          "net_headroom": 142.8,
-          "promo_demand": 81.2,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 2,
-          "date": "2027-03-08",
-          "phys_cap": 325.0,
-          "base_occ": 146.9,
-          "export_hold": 43.2,
-          "net_headroom": 134.89999999999998,
-          "promo_demand": 82.5,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 3,
-          "date": "2027-03-15",
-          "phys_cap": 325.0,
-          "base_occ": 142.5,
-          "export_hold": 55.4,
-          "net_headroom": 127.1,
-          "promo_demand": 87.2,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 4,
-          "date": "2027-03-22",
-          "phys_cap": 325.0,
-          "base_occ": 143.4,
-          "export_hold": 72.6,
-          "net_headroom": 109.0,
-          "promo_demand": 98.6,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 5,
-          "date": "2027-03-29",
-          "phys_cap": 325.0,
-          "base_occ": 141.8,
-          "export_hold": 92.4,
-          "net_headroom": 90.79999999999998,
-          "promo_demand": 112.7,
-          "shortfall_pallets": 21.90000000000002,
-          "shortfall_cost_k": 14.235000000000014
-        },
-        {
-          "week": 6,
-          "date": "2027-04-05",
-          "phys_cap": 325.0,
-          "base_occ": 134.6,
-          "export_hold": 106.4,
-          "net_headroom": 84.0,
-          "promo_demand": 120.4,
-          "shortfall_pallets": 36.400000000000006,
-          "shortfall_cost_k": 23.660000000000004
-        },
-        {
-          "week": 7,
-          "date": "2027-04-12",
-          "phys_cap": 325.0,
-          "base_occ": 133.1,
-          "export_hold": 105.3,
-          "net_headroom": 86.60000000000001,
-          "promo_demand": 119.0,
-          "shortfall_pallets": 32.39999999999999,
-          "shortfall_cost_k": 21.059999999999995
-        },
-        {
-          "week": 8,
-          "date": "2027-04-19",
-          "phys_cap": 325.0,
-          "base_occ": 128.8,
-          "export_hold": 96.4,
-          "net_headroom": 99.79999999999998,
-          "promo_demand": 110.8,
-          "shortfall_pallets": 11.000000000000014,
-          "shortfall_cost_k": 7.150000000000009
-        },
-        {
-          "week": 9,
-          "date": "2027-04-26",
-          "phys_cap": 325.0,
-          "base_occ": 125.5,
-          "export_hold": 73.7,
-          "net_headroom": 125.8,
-          "promo_demand": 101.5,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 10,
-          "date": "2027-05-03",
-          "phys_cap": 325.0,
-          "base_occ": 127.0,
-          "export_hold": 55.8,
-          "net_headroom": 142.2,
-          "promo_demand": 93.0,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 11,
-          "date": "2027-05-10",
-          "phys_cap": 325.0,
-          "base_occ": 135.6,
-          "export_hold": 42.7,
-          "net_headroom": 146.7,
-          "promo_demand": 79.9,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 12,
-          "date": "2027-05-17",
-          "phys_cap": 325.0,
-          "base_occ": 134.4,
-          "export_hold": 33.6,
-          "net_headroom": 157.0,
-          "promo_demand": 78.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        }
+      "e_own_full": [
+        -2.2376538976450906,
+        -2.148632500884599,
+        -2.066785670946124
       ],
-      "SALZ-ALP": [
-        {
-          "week": 1,
-          "date": "2027-03-01",
-          "phys_cap": 325.0,
-          "base_occ": 140.0,
-          "export_hold": 31.7,
-          "net_headroom": 153.3,
-          "promo_demand": 82.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 2,
-          "date": "2027-03-08",
-          "phys_cap": 325.0,
-          "base_occ": 139.3,
-          "export_hold": 43.5,
-          "net_headroom": 142.2,
-          "promo_demand": 80.3,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 3,
-          "date": "2027-03-15",
-          "phys_cap": 325.0,
-          "base_occ": 138.8,
-          "export_hold": 53.6,
-          "net_headroom": 132.6,
-          "promo_demand": 87.2,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 4,
-          "date": "2027-03-22",
-          "phys_cap": 325.0,
-          "base_occ": 144.0,
-          "export_hold": 71.6,
-          "net_headroom": 109.4,
-          "promo_demand": 97.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 5,
-          "date": "2027-03-29",
-          "phys_cap": 325.0,
-          "base_occ": 140.4,
-          "export_hold": 93.2,
-          "net_headroom": 91.39999999999999,
-          "promo_demand": 106.8,
-          "shortfall_pallets": 15.400000000000006,
-          "shortfall_cost_k": 10.780000000000003
-        },
-        {
-          "week": 6,
-          "date": "2027-04-05",
-          "phys_cap": 325.0,
-          "base_occ": 134.0,
-          "export_hold": 102.7,
-          "net_headroom": 88.3,
-          "promo_demand": 117.8,
-          "shortfall_pallets": 29.5,
-          "shortfall_cost_k": 20.65
-        },
-        {
-          "week": 7,
-          "date": "2027-04-12",
-          "phys_cap": 325.0,
-          "base_occ": 131.4,
-          "export_hold": 100.1,
-          "net_headroom": 93.5,
-          "promo_demand": 119.0,
-          "shortfall_pallets": 25.5,
-          "shortfall_cost_k": 17.849999999999998
-        },
-        {
-          "week": 8,
-          "date": "2027-04-19",
-          "phys_cap": 325.0,
-          "base_occ": 131.7,
-          "export_hold": 89.7,
-          "net_headroom": 103.60000000000001,
-          "promo_demand": 108.1,
-          "shortfall_pallets": 4.499999999999986,
-          "shortfall_cost_k": 3.1499999999999897
-        },
-        {
-          "week": 9,
-          "date": "2027-04-26",
-          "phys_cap": 325.0,
-          "base_occ": 129.4,
-          "export_hold": 74.6,
-          "net_headroom": 121.0,
-          "promo_demand": 97.9,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 10,
-          "date": "2027-05-03",
-          "phys_cap": 325.0,
-          "base_occ": 126.4,
-          "export_hold": 53.5,
-          "net_headroom": 145.1,
-          "promo_demand": 92.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 11,
-          "date": "2027-05-10",
-          "phys_cap": 325.0,
-          "base_occ": 132.8,
-          "export_hold": 44.3,
-          "net_headroom": 147.89999999999998,
-          "promo_demand": 86.6,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 12,
-          "date": "2027-05-17",
-          "phys_cap": 325.0,
-          "base_occ": 132.1,
-          "export_hold": 37.0,
-          "net_headroom": 155.9,
-          "promo_demand": 76.6,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        }
+      "e_own_nojoint": [
+        -2.6282403191685892,
+        -2.554436424686128,
+        -2.4674089451008276
       ],
-      "KLAG-KAR": [
-        {
-          "week": 1,
-          "date": "2027-03-01",
-          "phys_cap": 310.0,
-          "base_occ": 138.7,
-          "export_hold": 33.1,
-          "net_headroom": 138.20000000000002,
-          "promo_demand": 78.3,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 2,
-          "date": "2027-03-08",
-          "phys_cap": 310.0,
-          "base_occ": 137.8,
-          "export_hold": 39.6,
-          "net_headroom": 132.6,
-          "promo_demand": 84.5,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 3,
-          "date": "2027-03-15",
-          "phys_cap": 310.0,
-          "base_occ": 146.3,
-          "export_hold": 51.0,
-          "net_headroom": 112.69999999999999,
-          "promo_demand": 90.8,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 4,
-          "date": "2027-03-22",
-          "phys_cap": 310.0,
-          "base_occ": 141.4,
-          "export_hold": 65.2,
-          "net_headroom": 103.39999999999999,
-          "promo_demand": 97.3,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 5,
-          "date": "2027-03-29",
-          "phys_cap": 310.0,
-          "base_occ": 137.9,
-          "export_hold": 81.5,
-          "net_headroom": 90.6,
-          "promo_demand": 108.6,
-          "shortfall_pallets": 18.0,
-          "shortfall_cost_k": 10.799999999999999
-        },
-        {
-          "week": 6,
-          "date": "2027-04-05",
-          "phys_cap": 310.0,
-          "base_occ": 134.8,
-          "export_hold": 90.3,
-          "net_headroom": 84.89999999999999,
-          "promo_demand": 115.6,
-          "shortfall_pallets": 30.700000000000003,
-          "shortfall_cost_k": 18.42
-        },
-        {
-          "week": 7,
-          "date": "2027-04-12",
-          "phys_cap": 310.0,
-          "base_occ": 132.5,
-          "export_hold": 90.6,
-          "net_headroom": 86.9,
-          "promo_demand": 113.6,
-          "shortfall_pallets": 26.69999999999999,
-          "shortfall_cost_k": 16.019999999999992
-        },
-        {
-          "week": 8,
-          "date": "2027-04-19",
-          "phys_cap": 310.0,
-          "base_occ": 129.9,
-          "export_hold": 79.5,
-          "net_headroom": 100.6,
-          "promo_demand": 107.7,
-          "shortfall_pallets": 7.1000000000000085,
-          "shortfall_cost_k": 4.260000000000005
-        },
-        {
-          "week": 9,
-          "date": "2027-04-26",
-          "phys_cap": 310.0,
-          "base_occ": 126.5,
-          "export_hold": 64.2,
-          "net_headroom": 119.3,
-          "promo_demand": 98.7,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 10,
-          "date": "2027-05-03",
-          "phys_cap": 310.0,
-          "base_occ": 126.7,
-          "export_hold": 48.3,
-          "net_headroom": 135.0,
-          "promo_demand": 89.2,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 11,
-          "date": "2027-05-10",
-          "phys_cap": 310.0,
-          "base_occ": 126.7,
-          "export_hold": 36.1,
-          "net_headroom": 147.20000000000002,
-          "promo_demand": 81.6,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 12,
-          "date": "2027-05-17",
-          "phys_cap": 310.0,
-          "base_occ": 138.1,
-          "export_hold": 32.9,
-          "net_headroom": 139.0,
-          "promo_demand": 79.3,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        }
+      "row_sums": [
+        -0.7444227498868323,
+        -0.7087088204688181,
+        -0.7135524643311109
       ],
-      "POLT-NIED": [
-        {
-          "week": 1,
-          "date": "2027-03-01",
-          "phys_cap": 315.0,
-          "base_occ": 139.9,
-          "export_hold": 31.5,
-          "net_headroom": 143.6,
-          "promo_demand": 79.8,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 2,
-          "date": "2027-03-08",
-          "phys_cap": 315.0,
-          "base_occ": 144.1,
-          "export_hold": 36.0,
-          "net_headroom": 134.9,
-          "promo_demand": 85.0,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 3,
-          "date": "2027-03-15",
-          "phys_cap": 315.0,
-          "base_occ": 144.8,
-          "export_hold": 48.0,
-          "net_headroom": 122.19999999999999,
-          "promo_demand": 91.5,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 4,
-          "date": "2027-03-22",
-          "phys_cap": 315.0,
-          "base_occ": 138.0,
-          "export_hold": 61.3,
-          "net_headroom": 115.7,
-          "promo_demand": 96.9,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 5,
-          "date": "2027-03-29",
-          "phys_cap": 315.0,
-          "base_occ": 136.7,
-          "export_hold": 75.9,
-          "net_headroom": 102.4,
-          "promo_demand": 112.0,
-          "shortfall_pallets": 9.599999999999994,
-          "shortfall_cost_k": 5.759999999999996
-        },
-        {
-          "week": 6,
-          "date": "2027-04-05",
-          "phys_cap": 315.0,
-          "base_occ": 137.8,
-          "export_hold": 85.2,
-          "net_headroom": 91.99999999999999,
-          "promo_demand": 113.7,
-          "shortfall_pallets": 21.700000000000017,
-          "shortfall_cost_k": 13.02000000000001
-        },
-        {
-          "week": 7,
-          "date": "2027-04-12",
-          "phys_cap": 315.0,
-          "base_occ": 129.2,
-          "export_hold": 85.2,
-          "net_headroom": 100.60000000000001,
-          "promo_demand": 118.3,
-          "shortfall_pallets": 17.69999999999999,
-          "shortfall_cost_k": 10.619999999999992
-        },
-        {
-          "week": 8,
-          "date": "2027-04-19",
-          "phys_cap": 315.0,
-          "base_occ": 128.0,
-          "export_hold": 74.3,
-          "net_headroom": 112.7,
-          "promo_demand": 107.3,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 9,
-          "date": "2027-04-26",
-          "phys_cap": 315.0,
-          "base_occ": 129.1,
-          "export_hold": 61.1,
-          "net_headroom": 124.80000000000001,
-          "promo_demand": 97.7,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 10,
-          "date": "2027-05-03",
-          "phys_cap": 315.0,
-          "base_occ": 124.5,
-          "export_hold": 47.3,
-          "net_headroom": 143.2,
-          "promo_demand": 90.3,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 11,
-          "date": "2027-05-10",
-          "phys_cap": 315.0,
-          "base_occ": 129.4,
-          "export_hold": 35.3,
-          "net_headroom": 150.3,
-          "promo_demand": 81.1,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        },
-        {
-          "week": 12,
-          "date": "2027-05-17",
-          "phys_cap": 315.0,
-          "base_occ": 131.0,
-          "export_hold": 27.7,
-          "net_headroom": 156.3,
-          "promo_demand": 76.7,
-          "shortfall_pallets": 0.0,
-          "shortfall_cost_k": 0.0
-        }
+      "p0": [
+        10.0,
+        12.0,
+        8.0
+      ],
+      "cost": [
+        2.5,
+        5.4,
+        3.6
       ]
-    }
-  },
-  "banners": {
-    "WIEN-OST": {
-      "rank": 6,
-      "banner_name": "Wien Ost Lebensmittel",
-      "depot_code": "CS-AT07",
-      "region": "Vienna",
-      "fixed_fee_eur_k": 118.0,
-      "planned_disc": 0.18,
-      "unit_margin_eur": 1.45,
-      "promo_weeks": 12,
-      "base_wk_cases": 145.0,
-      "sh_app": 0.26,
-      "sh_loy": 0.44,
-      "sh_cash": 0.3,
-      "phys_cap_pallets": 320.0,
-      "penalty_per_pallet_k": 0.65,
-      "c1_iv_promo_margin_eur_k": 183.1540417429193,
-      "c2_shelftag_dilution_eur_k": 98.66628625401198,
-      "c3_staging_shortfall_eur_k": 25.155000000000012,
-      "net_promo_margin_eur_k": -58.66724451109269,
-      "band_low_eur_k": -80.90905588015542,
-      "band_high_eur_k": -47.444466034249984,
-      "positive_profit_eur_k": 0.0,
-      "authorization_tier": "Hold",
-      "min_margin_eur_k": 58.66724451109269,
-      "reflex_margin_eur_k": 186.3965182733732,
-      "direct_margin_eur_k": 233.70749300237054,
-      "n_store_weeks": 912,
-      "beta_iv": 1.9673104108104547,
-      "beta_ols": 3.637330684479353,
-      "beta_ols_fe": 3.5396906361558433,
-      "first_stage_f": 176.9706619993032,
-      "r2_ols": 0.8850594951531292,
-      "n_basket_events": 64,
-      "rate_app": 0.17948230733214607,
-      "rate_loy": 0.5812352279678714,
-      "rate_cash": 0.7162530734563556,
-      "blend_infra_rate": 0.5172848222491281,
-      "f2_pred_eur": 13.507337797072527,
-      "f2_obs_eur": 13.493157371083306,
-      "total_shortfall_pallets": 38.70000000000002,
-      "peak_export_pallets": 73.1,
-      "binding_weeks": 3
     },
-    "GRAZ-STEI": {
-      "rank": 5,
-      "banner_name": "Graz Steiermark Markt",
-      "depot_code": "CS-AT01",
-      "region": "Styria",
-      "fixed_fee_eur_k": 145.0,
-      "planned_disc": 0.2,
-      "unit_margin_eur": 1.5,
-      "promo_weeks": 12,
-      "base_wk_cases": 155.0,
-      "sh_app": 0.12,
-      "sh_loy": 0.4,
-      "sh_cash": 0.48,
-      "phys_cap_pallets": 310.0,
-      "penalty_per_pallet_k": 0.65,
-      "c1_iv_promo_margin_eur_k": 318.33425343401,
-      "c2_shelftag_dilution_eur_k": 181.5797412584019,
-      "c3_staging_shortfall_eur_k": 35.29499999999999,
-      "net_promo_margin_eur_k": -43.540487824391874,
-      "band_low_eur_k": -72.44621616928532,
-      "band_high_eur_k": -30.72232459416753,
-      "positive_profit_eur_k": 0.0,
-      "authorization_tier": "Hold",
-      "min_margin_eur_k": 43.540487824391874,
-      "reflex_margin_eur_k": 316.65540820257206,
-      "direct_margin_eur_k": 372.147493999335,
-      "n_store_weeks": 946,
-      "beta_iv": 2.852457468046684,
-      "beta_ols": 4.520171525215154,
-      "beta_ols_fe": 4.402817037745699,
-      "first_stage_f": 407.62552170030114,
-      "r2_ols": 0.8565888333317734,
-      "n_basket_events": 58,
-      "rate_app": 0.18260681861853267,
-      "rate_loy": 0.7855847804711502,
-      "rate_cash": 0.9138397614473254,
-      "blend_infra_rate": 0.7747898159174001,
-      "f2_pred_eur": 23.29260088366868,
-      "f2_obs_eur": 23.1791380214084,
-      "total_shortfall_pallets": 54.29999999999998,
-      "peak_export_pallets": 79.6,
-      "binding_weeks": 4
-    },
-    "INNS-TIR": {
-      "rank": 7,
-      "banner_name": "Innsbruck Tirol Frische",
-      "depot_code": "CS-AT02",
-      "region": "Tyrol",
-      "fixed_fee_eur_k": 84.0,
-      "planned_disc": 0.18,
-      "unit_margin_eur": 1.55,
-      "promo_weeks": 12,
-      "base_wk_cases": 140.0,
-      "sh_app": 0.28,
-      "sh_loy": 0.44,
-      "sh_cash": 0.28,
-      "phys_cap_pallets": 340.0,
-      "penalty_per_pallet_k": 0.75,
-      "c1_iv_promo_margin_eur_k": 272.6027070934885,
-      "c2_shelftag_dilution_eur_k": 95.6878495943694,
-      "c3_staging_shortfall_eur_k": 279.15000000000003,
-      "net_promo_margin_eur_k": -186.23514250088093,
-      "band_low_eur_k": -222.71115317930526,
-      "band_high_eur_k": -157.87506875224085,
-      "positive_profit_eur_k": 0.0,
-      "authorization_tier": "Hold",
-      "min_margin_eur_k": 186.23514250088093,
-      "reflex_margin_eur_k": 329.7936994861824,
-      "direct_margin_eur_k": 366.88020265840635,
-      "n_store_weeks": 884,
-      "beta_iv": 2.837022748965408,
-      "beta_ols": 4.679426126211738,
-      "beta_ols_fe": 4.480249487695791,
-      "first_stage_f": 426.51520089173914,
-      "r2_ols": 0.8364325444293503,
-      "n_basket_events": 62,
-      "rate_app": 0.18206181758832926,
-      "rate_loy": 0.5564011426197303,
-      "rate_cash": 0.6795386364574181,
-      "blend_infra_rate": 0.4860646298854906,
-      "f2_pred_eur": 13.487892760741353,
-      "f2_obs_eur": 13.656235190739785,
-      "total_shortfall_pallets": 372.20000000000005,
-      "peak_export_pallets": 166.7,
-      "binding_weeks": 6
-    },
-    "LINZ-DON": {
-      "rank": 4,
-      "banner_name": "Linz Donau Genuss",
-      "depot_code": "CS-AT04",
-      "region": "Upper Austria",
-      "fixed_fee_eur_k": 44.0,
-      "planned_disc": 0.18,
-      "unit_margin_eur": 1.5,
-      "promo_weeks": 12,
-      "base_wk_cases": 150.0,
-      "sh_app": 0.22,
-      "sh_loy": 0.46,
-      "sh_cash": 0.32,
-      "phys_cap_pallets": 325.0,
-      "penalty_per_pallet_k": 0.65,
-      "c1_iv_promo_margin_eur_k": 301.36962496117354,
-      "c2_shelftag_dilution_eur_k": 113.92468758133026,
-      "c3_staging_shortfall_eur_k": 66.10500000000002,
-      "net_promo_margin_eur_k": 77.33993737984326,
-      "band_low_eur_k": 54.67020529850686,
-      "band_high_eur_k": 85.31663152429701,
-      "positive_profit_eur_k": 77.33993737984326,
-      "authorization_tier": "Conditional Pilot",
-      "min_margin_eur_k": 42.66006262015674,
-      "reflex_margin_eur_k": 378.5577384714883,
-      "direct_margin_eur_k": 417.9988750328312,
-      "n_store_weeks": 928,
-      "beta_iv": 3.0248883364566246,
-      "beta_ols": 4.611368356905653,
-      "beta_ols_fe": 4.543006264601681,
-      "first_stage_f": 328.1230095219691,
-      "r2_ols": 0.8769828132653273,
-      "n_basket_events": 55,
-      "rate_app": 0.18064320461993869,
-      "rate_loy": 0.6183894355756623,
-      "rate_cash": 0.7310168627235434,
-      "blend_infra_rate": 0.5581260414527252,
-      "f2_pred_eur": 15.11150869467512,
-      "f2_obs_eur": 15.015016750932,
-      "total_shortfall_pallets": 101.70000000000003,
-      "peak_export_pallets": 106.4,
-      "binding_weeks": 4
-    },
-    "SALZ-ALP": {
-      "rank": 3,
-      "banner_name": "Salzburg Alpenhandel",
-      "depot_code": "CS-AT06",
-      "region": "Salzburg",
-      "fixed_fee_eur_k": 36.0,
-      "planned_disc": 0.18,
-      "unit_margin_eur": 1.52,
-      "promo_weeks": 12,
-      "base_wk_cases": 142.0,
-      "sh_app": 0.24,
-      "sh_loy": 0.45,
-      "sh_cash": 0.31,
-      "phys_cap_pallets": 325.0,
-      "penalty_per_pallet_k": 0.7,
-      "c1_iv_promo_margin_eur_k": 282.943241308075,
-      "c2_shelftag_dilution_eur_k": 104.5226446012653,
-      "c3_staging_shortfall_eur_k": 52.42999999999999,
-      "net_promo_margin_eur_k": 89.99059670680971,
-      "band_low_eur_k": 70.61299483080609,
-      "band_high_eur_k": 98.6552091488432,
-      "positive_profit_eur_k": 89.99059670680971,
-      "authorization_tier": "Conditional Pilot",
-      "min_margin_eur_k": 30.00940329319029,
-      "reflex_margin_eur_k": 367.21395106428145,
-      "direct_margin_eur_k": 414.93961169011646,
-      "n_store_weeks": 866,
-      "beta_iv": 2.9604639693885946,
-      "beta_ols": 4.598067700883243,
-      "beta_ols_fe": 4.506820188942054,
-      "first_stage_f": 346.6019487962408,
-      "r2_ols": 0.8693557750494939,
-      "n_basket_events": 67,
-      "rate_app": 0.1850852448219822,
-      "rate_loy": 0.5947951134305461,
-      "rate_cash": 0.7152189157595722,
-      "blend_infra_rate": 0.5337961236864889,
-      "f2_pred_eur": 14.634640513908606,
-      "f2_obs_eur": 14.567688374585265,
-      "total_shortfall_pallets": 74.89999999999999,
-      "peak_export_pallets": 102.7,
-      "binding_weeks": 4
-    },
-    "KLAG-KAR": {
-      "rank": 2,
-      "banner_name": "Klagenfurt Karnten Depot",
-      "depot_code": "CS-AT03",
-      "region": "Carinthia",
-      "fixed_fee_eur_k": 54.0,
-      "planned_disc": 0.16,
-      "unit_margin_eur": 1.65,
-      "promo_weeks": 12,
-      "base_wk_cases": 160.0,
-      "sh_app": 0.44,
-      "sh_loy": 0.38,
-      "sh_cash": 0.18,
-      "phys_cap_pallets": 310.0,
-      "penalty_per_pallet_k": 0.6,
-      "c1_iv_promo_margin_eur_k": 383.7219949059835,
-      "c2_shelftag_dilution_eur_k": 69.42163318345517,
-      "c3_staging_shortfall_eur_k": 49.5,
-      "net_promo_margin_eur_k": 210.8003617225283,
-      "band_low_eur_k": 183.68049354219494,
-      "band_high_eur_k": 218.52678813023948,
-      "positive_profit_eur_k": 210.8003617225283,
-      "authorization_tier": "Authorize",
-      "min_margin_eur_k": 90.8003617225283,
-      "reflex_margin_eur_k": 435.24763581558324,
-      "direct_margin_eur_k": 508.24420019561796,
-      "n_store_weeks": 954,
-      "beta_iv": 3.6048918773484804,
-      "beta_ols": 4.945411422153778,
-      "beta_ols_fe": 4.828917210504956,
-      "first_stage_f": 805.36183828424,
-      "r2_ols": 0.8445841526992341,
-      "n_basket_events": 60,
-      "rate_app": 0.17457731111943114,
-      "rate_loy": 0.42170977111039165,
-      "rate_cash": 0.49460248534267837,
-      "blend_infra_rate": 0.3260921772761806,
-      "f2_pred_eur": 8.44700913268647,
-      "f2_obs_eur": 8.820449934389622,
-      "total_shortfall_pallets": 82.5,
-      "peak_export_pallets": 90.6,
-      "binding_weeks": 4
-    },
-    "POLT-NIED": {
-      "rank": 1,
-      "banner_name": "St Polten Niederosterreich",
-      "depot_code": "CS-AT05",
-      "region": "Lower Austria",
-      "fixed_fee_eur_k": 50.0,
-      "planned_disc": 0.16,
-      "unit_margin_eur": 1.68,
-      "promo_weeks": 12,
-      "base_wk_cases": 168.0,
-      "sh_app": 0.48,
-      "sh_loy": 0.36,
-      "sh_cash": 0.16,
-      "phys_cap_pallets": 315.0,
-      "penalty_per_pallet_k": 0.6,
-      "c1_iv_promo_margin_eur_k": 417.810689475752,
-      "c2_shelftag_dilution_eur_k": 69.48820857040818,
-      "c3_staging_shortfall_eur_k": 29.4,
-      "net_promo_margin_eur_k": 268.92248090534383,
-      "band_low_eur_k": 241.88960611016023,
-      "band_high_eur_k": 283.26157827112627,
-      "positive_profit_eur_k": 268.92248090534383,
-      "authorization_tier": "Authorize",
-      "min_margin_eur_k": 148.92248090534383,
-      "reflex_margin_eur_k": 488.86466422349577,
-      "direct_margin_eur_k": 561.0481048201272,
-      "n_store_weeks": 938,
-      "beta_iv": 3.671474025853617,
-      "beta_ols": 5.0954429471186105,
-      "beta_ols_fe": 4.9063258985998095,
-      "first_stage_f": 866.4912769143452,
-      "r2_ols": 0.8440911491246204,
-      "n_basket_events": 66,
-      "rate_app": 0.18010897825751224,
-      "rate_loy": 0.3941759548091663,
-      "rate_cash": 0.4809690772600462,
-      "blend_infra_rate": 0.30531070565651314,
-      "f2_pred_eur": 8.275339856572991,
-      "f2_obs_eur": 8.119242827514006,
-      "total_shortfall_pallets": 49.0,
-      "peak_export_pallets": 85.2,
-      "binding_weeks": 3
-    }
-  },
-  "golden": {
-    "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-    "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-    "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-    "A_WIEN_OST": -58.66724451109269,
-    "A_GRAZ_STEI": -43.540487824391874,
-    "A_INNS_TIR": -186.23514250088093,
-    "A_LINZ_DON": 77.33993737984326,
-    "A_SALZ_ALP": 89.99059670680971,
-    "A_KLAG_KAR": 210.8003617225283,
-    "A_POLT_NIED": 268.92248090534383,
-    "A_hold_group_mean_eur_k": -96.14762494545516,
-    "A_authorize_group_mean_eur_k": 239.86142131393606,
-    "A_chain_mean_margin_eur_k": 51.23007169687994,
-    "A_authorized_chain_profit_eur_k": 647.0533767145251
-  },
-  "bands": {
-    "C1_wien_iv_promo_margin_eur_k": [
-      166.91338219690473,
-      188.27795702664184
-    ],
-    "C2_graz_shelftag_dilution_eur_k": [
-      181.5110846856786,
-      181.8807069157588
-    ],
-    "C3_inns_staging_shortfall_eur_k": [
-      255.07499999999993,
-      292.65000000000003
-    ],
-    "A_WIEN_OST": [
-      -80.90905588015542,
-      -47.444466034249984
-    ],
-    "A_GRAZ_STEI": [
-      -72.44621616928532,
-      -30.72232459416753
-    ],
-    "A_INNS_TIR": [
-      -222.71115317930526,
-      -157.87506875224085
-    ],
-    "A_LINZ_DON": [
-      54.67020529850686,
-      85.31663152429701
-    ],
-    "A_SALZ_ALP": [
-      70.61299483080609,
-      98.6552091488432
-    ],
-    "A_KLAG_KAR": [
-      183.68049354219494,
-      218.52678813023948
-    ],
-    "A_POLT_NIED": [
-      241.88960611016023,
-      283.26157827112627
-    ],
-    "A_hold_group_mean_eur_k": [
-      -123.1072818824202,
-      -84.31598374584904
-    ],
-    "A_authorize_group_mean_eur_k": [
-      213.21000988153776,
-      249.0156630119851
-    ],
-    "A_chain_mean_margin_eur_k": [
-      26.45840981419931,
-      59.76450317285615
-    ],
-    "A_authorized_chain_profit_eur_k": [
-      554.1008370191907,
-      676.216252618838
-    ]
-  },
-  "vbands": {
-    "C1_wien_iv_promo_margin_eur_k": [
-      166.91338219690473,
-      188.27795702664184
-    ],
-    "C2_graz_shelftag_dilution_eur_k": [
-      181.5110846856786,
-      181.8807069157588
-    ],
-    "C3_inns_staging_shortfall_eur_k": [
-      255.07499999999993,
-      292.65000000000003
-    ],
-    "A_WIEN_OST": [
-      -74.90790405710726,
-      -52.81724451109268
-    ],
-    "A_GRAZ_STEI": [
-      -64.34525051192841,
-      -37.16098116689082
-    ],
-    "A_INNS_TIR": [
-      -209.00312350538056,
-      -162.16014250088082
-    ],
-    "A_LINZ_DON": [
-      63.15021327961142,
-      85.13993737984327
-    ],
-    "A_SALZ_ALP": [
-      79.18310577280813,
-      98.3905967068097
-    ],
-    "A_KLAG_KAR": [
-      191.7520172890621,
-      218.00036172252828
-    ],
-    "A_POLT_NIED": [
-      247.3464331561878,
-      277.0684852064335
-    ],
-    "A_hold_group_mean_eur_k": [
-      -113.91619408783333,
-      -87.2342916121218
-    ],
-    "A_authorize_group_mean_eur_k": [
-      219.54922522262495,
-      246.16142131393605
-    ],
-    "A_chain_mean_margin_eur_k": [
-      34.470380801472785,
-      59.018643125451376
-    ],
-    "A_authorized_chain_profit_eur_k": [
-      583.0412478738095,
-      675.8533767145251
-    ]
-  },
-  "tiers": {
-    "WIEN-OST": "Hold",
-    "GRAZ-STEI": "Hold",
-    "INNS-TIR": "Hold",
-    "LINZ-DON": "Conditional Pilot",
-    "SALZ-ALP": "Conditional Pilot",
-    "KLAG-KAR": "Authorize",
-    "POLT-NIED": "Authorize"
-  },
-  "min_margin_banner": "SALZ-ALP",
-  "min_margin_eur_k": 30.00940329319029,
-  "falsification": {
-    "F1_golden_lift": 0.05833886702647453,
-    "F1_reflex_lift": 0.3077808318151501,
-    "F1_direct_lift": 0.3238047279959444,
-    "F1_ofs_lift": 0.28568989525801786,
-    "F1_over_lift": 0.28327204551056945,
-    "F2_golden_eur": 0.17689047392437934,
-    "F2_reflex_eur": 9.917457398196373,
-    "F2_direct_eur": 14.576013606451069,
-    "F2_ofs_eur": 5.195884667799923,
-    "F2_over_eur": 14.023608286127645,
-    "F3_golden_pallets": 0.37055052598490773,
-    "F3_reflex_pallets": 16.208463397690902,
-    "F3_direct_pallets": 16.208463397690902,
-    "F3_ofs_pallets": 16.207310714586896,
-    "F3_over_pallets": 55.113754222192895,
-    "composite_golden": 1.0,
-    "composite_rigorous": 31.794729280646024,
-    "composite_direct": 39.65054606342366,
-    "composite_ofs": 23.798258878047026,
-    "composite_over": 70.91935285786126
-  },
-  "routes": {
-    "golden": {
-      "members": {
-        "WIEN-OST": -58.66724451109269,
-        "GRAZ-STEI": -43.540487824391874,
-        "INNS-TIR": -186.23514250088093,
-        "LINZ-DON": 77.33993737984326,
-        "SALZ-ALP": 89.99059670680971,
-        "KLAG-KAR": 210.8003617225283,
-        "POLT-NIED": 268.92248090534383
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.66724451109269,
-        "A_GRAZ_STEI": -43.540487824391874,
-        "A_INNS_TIR": -186.23514250088093,
-        "A_LINZ_DON": 77.33993737984326,
-        "A_SALZ_ALP": 89.99059670680971,
-        "A_KLAG_KAR": 210.8003617225283,
-        "A_POLT_NIED": 268.92248090534383,
-        "A_hold_group_mean_eur_k": -96.14762494545516,
-        "A_authorize_group_mean_eur_k": 239.86142131393606,
-        "A_chain_mean_margin_eur_k": 51.23007169687994,
-        "A_authorized_chain_profit_eur_k": 647.0533767145251
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "reflex": {
-      "members": {
-        "WIEN-OST": 186.3965182733732,
-        "GRAZ-STEI": 316.65540820257206,
-        "INNS-TIR": 329.7936994861824,
-        "LINZ-DON": 378.5577384714883,
-        "SALZ-ALP": 367.21395106428145,
-        "KLAG-KAR": 435.24763581558324,
-        "POLT-NIED": 488.86466422349577
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 338.63075819513796,
-        "C2_graz_shelftag_dilution_eur_k": 42.795734011439315,
-        "C3_inns_staging_shortfall_eur_k": 0.0,
-        "A_WIEN_OST": 186.3965182733732,
-        "A_GRAZ_STEI": 316.65540820257206,
-        "A_INNS_TIR": 329.7936994861824,
-        "A_LINZ_DON": 378.5577384714883,
-        "A_SALZ_ALP": 367.21395106428145,
-        "A_KLAG_KAR": 435.24763581558324,
-        "A_POLT_NIED": 488.86466422349577,
-        "A_hold_group_mean_eur_k": 277.61520865404253,
-        "A_authorize_group_mean_eur_k": 462.0561500195395,
-        "A_chain_mean_margin_eur_k": 357.53280221956805,
-        "A_authorized_chain_profit_eur_k": 2502.7296155369763
-      },
-      "tiers": {
-        "WIEN-OST": "Authorize",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Authorize",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "direct": {
-      "members": {
-        "WIEN-OST": 233.70749300237054,
-        "GRAZ-STEI": 372.147493999335,
-        "INNS-TIR": 366.88020265840635,
-        "LINZ-DON": 417.9988750328312,
-        "SALZ-ALP": 414.93961169011646,
-        "KLAG-KAR": 508.24420019561796,
-        "POLT-NIED": 561.0481048201272
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 351.70749300237054,
-        "C2_graz_shelftag_dilution_eur_k": 0.0,
-        "C3_inns_staging_shortfall_eur_k": 0.0,
-        "A_WIEN_OST": 233.70749300237054,
-        "A_GRAZ_STEI": 372.147493999335,
-        "A_INNS_TIR": 366.88020265840635,
-        "A_LINZ_DON": 417.9988750328312,
-        "A_SALZ_ALP": 414.93961169011646,
-        "A_KLAG_KAR": 508.24420019561796,
-        "A_POLT_NIED": 561.0481048201272,
-        "A_hold_group_mean_eur_k": 324.24506322003725,
-        "A_authorize_group_mean_eur_k": 534.6461525078726,
-        "A_chain_mean_margin_eur_k": 410.70942591411495,
-        "A_authorized_chain_profit_eur_k": 2874.9659813988046
-      },
-      "tiers": {
-        "WIEN-OST": "Authorize",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Authorize",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "ofs_s1": {
-      "members": {
-        "WIEN-OST": 87.71931037427001,
-        "GRAZ-STEI": 129.47964015401817,
-        "INNS-TIR": -28.34142892045128,
-        "LINZ-DON": 228.59002656093514,
-        "SALZ-ALP": 237.78197180931352,
-        "KLAG-KAR": 341.0914935053027,
-        "POLT-NIED": 409.4475966271024
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 329.540596628282,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": 87.71931037427001,
-        "A_GRAZ_STEI": 129.47964015401817,
-        "A_INNS_TIR": -28.34142892045128,
-        "A_LINZ_DON": 228.59002656093514,
-        "A_SALZ_ALP": 237.78197180931352,
-        "A_KLAG_KAR": 341.0914935053027,
-        "A_POLT_NIED": 409.4475966271024,
-        "A_hold_group_mean_eur_k": 62.9525072026123,
-        "A_authorize_group_mean_eur_k": 375.26954506620257,
-        "A_chain_mean_margin_eur_k": 200.82408715864153,
-        "A_authorized_chain_profit_eur_k": 1434.110039030942
-      },
-      "tiers": {
-        "WIEN-OST": "Conditional Pilot",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "ofs_s2": {
-      "members": {
-        "WIEN-OST": -27.952340969408993,
-        "GRAZ-STEI": 38.71795336665892,
-        "INNS-TIR": -158.81348795893936,
-        "LINZ-DON": 113.28946412931776,
-        "SALZ-ALP": 122.17030156814849,
-        "KLAG-KAR": 223.0637673619854,
-        "POLT-NIED": 279.87852216962733
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 99.32130006735109,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -27.952340969408993,
-        "A_GRAZ_STEI": 38.71795336665892,
-        "A_INNS_TIR": -158.81348795893936,
-        "A_LINZ_DON": 113.28946412931776,
-        "A_SALZ_ALP": 122.17030156814849,
-        "A_KLAG_KAR": 223.0637673619854,
-        "A_POLT_NIED": 279.87852216962733,
-        "A_hold_group_mean_eur_k": -49.34929185389648,
-        "A_authorize_group_mean_eur_k": 251.47114476580637,
-        "A_chain_mean_margin_eur_k": 84.33631138105565,
-        "A_authorized_chain_profit_eur_k": 777.1200085957379
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Conditional Pilot",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "ofs_s3": {
-      "members": {
-        "WIEN-OST": -33.512244511092675,
-        "GRAZ-STEI": -8.245487824391887,
-        "INNS-TIR": 92.91485749911911,
-        "LINZ-DON": 143.44493737984328,
-        "SALZ-ALP": 142.4205967068097,
-        "KLAG-KAR": 260.3003617225283,
-        "POLT-NIED": 298.3224809053438
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 0.0,
-        "A_WIEN_OST": -33.512244511092675,
-        "A_GRAZ_STEI": -8.245487824391887,
-        "A_INNS_TIR": 92.91485749911911,
-        "A_LINZ_DON": 143.44493737984328,
-        "A_SALZ_ALP": 142.4205967068097,
-        "A_KLAG_KAR": 260.3003617225283,
-        "A_POLT_NIED": 298.3224809053438,
-        "A_hold_group_mean_eur_k": 17.05237505454485,
-        "A_authorize_group_mean_eur_k": 279.3114213139361,
-        "A_chain_mean_margin_eur_k": 127.94935741116566,
-        "A_authorized_chain_profit_eur_k": 937.4032342136442
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Conditional Pilot",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "ofs_all": {
-      "members": {
-        "WIEN-OST": 143.58921391595374,
-        "GRAZ-STEI": 247.03308134506892,
-        "INNS-TIR": 278.23022562149026,
-        "LINZ-DON": 330.64455331040966,
-        "SALZ-ALP": 322.3916766706523,
-        "KLAG-KAR": 402.8548991447598,
-        "POLT-NIED": 449.8036378913859
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 329.540596628282,
-        "C2_graz_shelftag_dilution_eur_k": 99.32130006735109,
-        "C3_inns_staging_shortfall_eur_k": 0.0,
-        "A_WIEN_OST": 143.58921391595374,
-        "A_GRAZ_STEI": 247.03308134506892,
-        "A_INNS_TIR": 278.23022562149026,
-        "A_LINZ_DON": 330.64455331040966,
-        "A_SALZ_ALP": 322.3916766706523,
-        "A_KLAG_KAR": 402.8548991447598,
-        "A_POLT_NIED": 449.8036378913859,
-        "A_hold_group_mean_eur_k": 222.95084029417094,
-        "A_authorize_group_mean_eur_k": 426.32926851807287,
-        "A_chain_mean_margin_eur_k": 310.64961255710296,
-        "A_authorized_chain_profit_eur_k": 2174.5472878997207
-      },
-      "tiers": {
-        "WIEN-OST": "Authorize",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Authorize",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "over_all": {
-      "members": {
-        "WIEN-OST": -462.3604812156863,
-        "GRAZ-STEI": -532.4055859546954,
-        "INNS-TIR": -1151.1161818079302,
-        "LINZ-DON": -602.512668767472,
-        "SALZ-ALP": -565.7015894113661,
-        "KLAG-KAR": -465.5787022923072,
-        "POLT-NIED": -368.7515257359116
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 82.41931878431366,
-        "C2_graz_shelftag_dilution_eur_k": 234.35999999999999,
-        "C3_inns_staging_shortfall_eur_k": 992.925,
-        "A_WIEN_OST": -462.3604812156863,
-        "A_GRAZ_STEI": -532.4055859546954,
-        "A_INNS_TIR": -1151.1161818079302,
-        "A_LINZ_DON": -602.512668767472,
-        "A_SALZ_ALP": -565.7015894113661,
-        "A_KLAG_KAR": -465.5787022923072,
-        "A_POLT_NIED": -368.7515257359116,
-        "A_hold_group_mean_eur_k": -715.2940829927707,
-        "A_authorize_group_mean_eur_k": -417.1651140141094,
-        "A_chain_mean_margin_eur_k": -592.6323907407669,
-        "A_authorized_chain_profit_eur_k": 0.0
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Hold",
-        "SALZ-ALP": "Hold",
-        "KLAG-KAR": "Hold",
-        "POLT-NIED": "Hold"
-      }
-    },
-    "generous": {
-      "members": {
-        "WIEN-OST": 233.70749300237054,
-        "GRAZ-STEI": 372.147493999335,
-        "INNS-TIR": 366.88020265840635,
-        "LINZ-DON": 417.9988750328312,
-        "SALZ-ALP": 414.93961169011646,
-        "KLAG-KAR": 508.24420019561796,
-        "POLT-NIED": 561.0481048201272
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 351.70749300237054,
-        "C2_graz_shelftag_dilution_eur_k": 0.0,
-        "C3_inns_staging_shortfall_eur_k": 0.0,
-        "A_WIEN_OST": 233.70749300237054,
-        "A_GRAZ_STEI": 372.147493999335,
-        "A_INNS_TIR": 366.88020265840635,
-        "A_LINZ_DON": 417.9988750328312,
-        "A_SALZ_ALP": 414.93961169011646,
-        "A_KLAG_KAR": 508.24420019561796,
-        "A_POLT_NIED": 561.0481048201272,
-        "A_hold_group_mean_eur_k": 324.24506322003725,
-        "A_authorize_group_mean_eur_k": 534.6461525078726,
-        "A_chain_mean_margin_eur_k": 410.70942591411495,
-        "A_authorized_chain_profit_eur_k": 2874.9659813988046
-      },
-      "tiers": {
-        "WIEN-OST": "Authorize",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Authorize",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "cutoff": {
-      "members": {
-        "WIEN-OST": -462.3604812156863,
-        "GRAZ-STEI": -532.4055859546954,
-        "INNS-TIR": -1151.1161818079302,
-        "LINZ-DON": -602.512668767472,
-        "SALZ-ALP": -565.7015894113661,
-        "KLAG-KAR": -465.5787022923072,
-        "POLT-NIED": -368.7515257359116
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 82.41931878431366,
-        "C2_graz_shelftag_dilution_eur_k": 234.35999999999999,
-        "C3_inns_staging_shortfall_eur_k": 992.925,
-        "A_WIEN_OST": -462.3604812156863,
-        "A_GRAZ_STEI": -532.4055859546954,
-        "A_INNS_TIR": -1151.1161818079302,
-        "A_LINZ_DON": -602.512668767472,
-        "A_SALZ_ALP": -565.7015894113661,
-        "A_KLAG_KAR": -465.5787022923072,
-        "A_POLT_NIED": -368.7515257359116,
-        "A_hold_group_mean_eur_k": -715.2940829927707,
-        "A_authorize_group_mean_eur_k": -417.1651140141094,
-        "A_chain_mean_margin_eur_k": -592.6323907407669,
-        "A_authorized_chain_profit_eur_k": 0.0
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Hold",
-        "SALZ-ALP": "Hold",
-        "KLAG-KAR": "Hold",
-        "POLT-NIED": "Hold"
-      }
-    },
-    "hedge": {
-      "members": {
-        "WIEN-OST": 100.62420129881014,
-        "GRAZ-STEI": 190.58684459313469,
-        "INNS-TIR": 149.18360479071026,
-        "LINZ-DON": 273.13150808941253,
-        "SALZ-ALP": 270.18577703916634,
-        "KLAG-KAR": 356.691089883014,
-        "POLT-NIED": 411.88490006214255
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 284.2139074368614,
-        "C2_graz_shelftag_dilution_eur_k": 91.37013654787621,
-        "C3_inns_staging_shortfall_eur_k": 97.7025,
-        "A_WIEN_OST": 100.62420129881014,
-        "A_GRAZ_STEI": 190.58684459313469,
-        "A_INNS_TIR": 149.18360479071026,
-        "A_LINZ_DON": 273.13150808941253,
-        "A_SALZ_ALP": 270.18577703916634,
-        "A_KLAG_KAR": 356.691089883014,
-        "A_POLT_NIED": 411.88490006214255,
-        "A_hold_group_mean_eur_k": 146.79821689421837,
-        "A_authorize_group_mean_eur_k": 384.2879949725783,
-        "A_chain_mean_margin_eur_k": 250.32684653662724,
-        "A_authorized_chain_profit_eur_k": 1752.2879257563905
-      },
-      "tiers": {
-        "WIEN-OST": "Conditional Pilot",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Authorize",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    }
-  },
-  "lattice": {
-    "none": {
-      "members": {
-        "WIEN-OST": -58.66724451109269,
-        "GRAZ-STEI": -43.540487824391874,
-        "INNS-TIR": -186.23514250088093,
-        "LINZ-DON": 77.33993737984326,
-        "SALZ-ALP": 89.99059670680971,
-        "KLAG-KAR": 210.8003617225283,
-        "POLT-NIED": 268.92248090534383
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.66724451109269,
-        "A_GRAZ_STEI": -43.540487824391874,
-        "A_INNS_TIR": -186.23514250088093,
-        "A_LINZ_DON": 77.33993737984326,
-        "A_SALZ_ALP": 89.99059670680971,
-        "A_KLAG_KAR": 210.8003617225283,
-        "A_POLT_NIED": 268.92248090534383,
-        "A_hold_group_mean_eur_k": -96.14762494545516,
-        "A_authorize_group_mean_eur_k": 239.86142131393606,
-        "A_chain_mean_margin_eur_k": 51.23007169687994,
-        "A_authorized_chain_profit_eur_k": 647.0533767145251
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "S1": {
-      "members": {
-        "WIEN-OST": 96.80947194112596,
-        "GRAZ-STEI": 142.57640095560953,
-        "INNS-TIR": -9.203023749386318,
-        "LINZ-DON": 235.4009418171799,
-        "SALZ-ALP": 246.5028571357002,
-        "KLAG-KAR": 353.4916965654193,
-        "POLT-NIED": 430.9689594031576
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 338.63075819513796,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": 96.80947194112596,
-        "A_GRAZ_STEI": 142.57640095560953,
-        "A_INNS_TIR": -9.203023749386318,
-        "A_LINZ_DON": 235.4009418171799,
-        "A_SALZ_ALP": 246.5028571357002,
-        "A_KLAG_KAR": 353.4916965654193,
-        "A_POLT_NIED": 430.9689594031576,
-        "A_hold_group_mean_eur_k": 76.72761638244972,
-        "A_authorize_group_mean_eur_k": 392.23032798428846,
-        "A_chain_mean_margin_eur_k": 213.79247200982945,
-        "A_authorized_chain_profit_eur_k": 1505.7503278181925
-      },
-      "tiers": {
-        "WIEN-OST": "Conditional Pilot",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "S2": {
-      "members": {
-        "WIEN-OST": 5.764801821154563,
-        "GRAZ-STEI": 95.2435194225707,
-        "INNS-TIR": -126.38841926531225,
-        "LINZ-DON": 154.39173403415163,
-        "SALZ-ALP": 158.27169063539094,
-        "KLAG-KAR": 243.0563009726922,
-        "POLT-NIED": 297.41818572568206
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 42.795734011439315,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": 5.764801821154563,
-        "A_GRAZ_STEI": 95.2435194225707,
-        "A_INNS_TIR": -126.38841926531225,
-        "A_LINZ_DON": 154.39173403415163,
-        "A_SALZ_ALP": 158.27169063539094,
-        "A_KLAG_KAR": 243.0563009726922,
-        "A_POLT_NIED": 297.41818572568206,
-        "A_hold_group_mean_eur_k": -8.46003267386233,
-        "A_authorize_group_mean_eur_k": 270.2372433491871,
-        "A_chain_mean_margin_eur_k": 118.25111619233283,
-        "A_authorized_chain_profit_eur_k": 954.1462326116421
-      },
-      "tiers": {
-        "WIEN-OST": "Conditional Pilot",
-        "GRAZ-STEI": "Conditional Pilot",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "S3": {
-      "members": {
-        "WIEN-OST": -33.512244511092675,
-        "GRAZ-STEI": -8.245487824391887,
-        "INNS-TIR": 92.91485749911911,
-        "LINZ-DON": 143.44493737984328,
-        "SALZ-ALP": 142.4205967068097,
-        "KLAG-KAR": 260.3003617225283,
-        "POLT-NIED": 298.3224809053438
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 0.0,
-        "A_WIEN_OST": -33.512244511092675,
-        "A_GRAZ_STEI": -8.245487824391887,
-        "A_INNS_TIR": 92.91485749911911,
-        "A_LINZ_DON": 143.44493737984328,
-        "A_SALZ_ALP": 142.4205967068097,
-        "A_KLAG_KAR": 260.3003617225283,
-        "A_POLT_NIED": 298.3224809053438,
-        "A_hold_group_mean_eur_k": 17.05237505454485,
-        "A_authorize_group_mean_eur_k": 279.3114213139361,
-        "A_chain_mean_margin_eur_k": 127.94935741116566,
-        "A_authorized_chain_profit_eur_k": 937.4032342136442
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Conditional Pilot",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "S1+S2": {
-      "members": {
-        "WIEN-OST": 161.24151827337317,
-        "GRAZ-STEI": 281.3604082025721,
-        "INNS-TIR": 50.643699486182356,
-        "LINZ-DON": 312.45273847148826,
-        "SALZ-ALP": 314.78395106428144,
-        "KLAG-KAR": 385.74763581558324,
-        "POLT-NIED": 459.4646642234958
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 338.63075819513796,
-        "C2_graz_shelftag_dilution_eur_k": 42.795734011439315,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": 161.24151827337317,
-        "A_GRAZ_STEI": 281.3604082025721,
-        "A_INNS_TIR": 50.643699486182356,
-        "A_LINZ_DON": 312.45273847148826,
-        "A_SALZ_ALP": 314.78395106428144,
-        "A_KLAG_KAR": 385.74763581558324,
-        "A_POLT_NIED": 459.4646642234958,
-        "A_hold_group_mean_eur_k": 164.41520865404254,
-        "A_authorize_group_mean_eur_k": 422.60615001953954,
-        "A_chain_mean_margin_eur_k": 280.81351650528234,
-        "A_authorized_chain_profit_eur_k": 1965.6946155369765
-      },
-      "tiers": {
-        "WIEN-OST": "Authorize",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Conditional Pilot",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "S1+S3": {
-      "members": {
-        "WIEN-OST": 121.96447194112596,
-        "GRAZ-STEI": 177.8714009556095,
-        "INNS-TIR": 269.9469762506137,
-        "LINZ-DON": 301.5059418171799,
-        "SALZ-ALP": 298.9328571357002,
-        "KLAG-KAR": 402.9916965654193,
-        "POLT-NIED": 460.3689594031576
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 338.63075819513796,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 0.0,
-        "A_WIEN_OST": 121.96447194112596,
-        "A_GRAZ_STEI": 177.8714009556095,
-        "A_INNS_TIR": 269.9469762506137,
-        "A_LINZ_DON": 301.5059418171799,
-        "A_SALZ_ALP": 298.9328571357002,
-        "A_KLAG_KAR": 402.9916965654193,
-        "A_POLT_NIED": 460.3689594031576,
-        "A_hold_group_mean_eur_k": 189.92761638244974,
-        "A_authorize_group_mean_eur_k": 431.68032798428845,
-        "A_chain_mean_margin_eur_k": 290.51175772411517,
-        "A_authorized_chain_profit_eur_k": 2033.5823040688063
-      },
-      "tiers": {
-        "WIEN-OST": "Authorize",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Authorize",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "S2+S3": {
-      "members": {
-        "WIEN-OST": 30.91980182115458,
-        "GRAZ-STEI": 130.5385194225707,
-        "INNS-TIR": 152.76158073468778,
-        "LINZ-DON": 220.49673403415164,
-        "SALZ-ALP": 210.70169063539095,
-        "KLAG-KAR": 292.5563009726922,
-        "POLT-NIED": 326.81818572568204
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 42.795734011439315,
-        "C3_inns_staging_shortfall_eur_k": 0.0,
-        "A_WIEN_OST": 30.91980182115458,
-        "A_GRAZ_STEI": 130.5385194225707,
-        "A_INNS_TIR": 152.76158073468778,
-        "A_LINZ_DON": 220.49673403415164,
-        "A_SALZ_ALP": 210.70169063539095,
-        "A_KLAG_KAR": 292.5563009726922,
-        "A_POLT_NIED": 326.81818572568204,
-        "A_hold_group_mean_eur_k": 104.73996732613769,
-        "A_authorize_group_mean_eur_k": 309.68724334918716,
-        "A_chain_mean_margin_eur_k": 194.97040190661855,
-        "A_authorized_chain_profit_eur_k": 1364.79281334633
-      },
-      "tiers": {
-        "WIEN-OST": "Conditional Pilot",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Authorize",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
-    },
-    "S1+S2+S3": {
-      "members": {
-        "WIEN-OST": 186.3965182733732,
-        "GRAZ-STEI": 316.65540820257206,
-        "INNS-TIR": 329.7936994861824,
-        "LINZ-DON": 378.5577384714883,
-        "SALZ-ALP": 367.21395106428145,
-        "KLAG-KAR": 435.24763581558324,
-        "POLT-NIED": 488.86466422349577
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 338.63075819513796,
-        "C2_graz_shelftag_dilution_eur_k": 42.795734011439315,
-        "C3_inns_staging_shortfall_eur_k": 0.0,
-        "A_WIEN_OST": 186.3965182733732,
-        "A_GRAZ_STEI": 316.65540820257206,
-        "A_INNS_TIR": 329.7936994861824,
-        "A_LINZ_DON": 378.5577384714883,
-        "A_SALZ_ALP": 367.21395106428145,
-        "A_KLAG_KAR": 435.24763581558324,
-        "A_POLT_NIED": 488.86466422349577,
-        "A_hold_group_mean_eur_k": 277.61520865404253,
-        "A_authorize_group_mean_eur_k": 462.0561500195395,
-        "A_chain_mean_margin_eur_k": 357.53280221956805,
-        "A_authorized_chain_profit_eur_k": 2502.7296155369763
-      },
-      "tiers": {
-        "WIEN-OST": "Authorize",
-        "GRAZ-STEI": "Authorize",
-        "INNS-TIR": "Authorize",
-        "LINZ-DON": "Authorize",
-        "SALZ-ALP": "Authorize",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
-      }
+    "s3": {
+      "mu1_ctrl": [
+        1.0673710128707337,
+        0.8996463905987687
+      ],
+      "mu0_ctrl": [
+        -0.4278792163543442,
+        -0.37375502555366297
+      ],
+      "mu1_trt": [
+        1.0747366810655157,
+        0.9135873290136782
+      ],
+      "mu0_trt": [
+        -0.44713951973951976,
+        -0.3684981277981281
+      ]
     }
   },
   "variants": {
-    "S1_tsls_2iv": {
-      "vals": {
-        "WIEN-OST": -58.66724451109269,
-        "GRAZ-STEI": -43.540487824391874,
-        "INNS-TIR": -186.23514250088093,
-        "LINZ-DON": 77.33993737984326,
-        "SALZ-ALP": 89.99059670680971,
-        "KLAG-KAR": 210.8003617225283,
-        "POLT-NIED": 268.92248090534383
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.66724451109269,
-        "A_GRAZ_STEI": -43.540487824391874,
-        "A_INNS_TIR": -186.23514250088093,
-        "A_LINZ_DON": 77.33993737984326,
-        "A_SALZ_ALP": 89.99059670680971,
-        "A_KLAG_KAR": 210.8003617225283,
-        "A_POLT_NIED": 268.92248090534383,
-        "A_hold_group_mean_eur_k": -96.14762494545516,
-        "A_authorize_group_mean_eur_k": 239.86142131393606,
-        "A_chain_mean_margin_eur_k": 51.23007169687994,
-        "A_authorized_chain_profit_eur_k": 647.0533767145251
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_cs_never_q": {
+      "s1": {
+        "MADR-CEN": 111.91872380952381,
+        "BARC-CAT": 116.59216349206349,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 65.8336736111111,
+        "BILB-EUS": 48.428863095238086,
+        "VIGO-GAL": 24.746915064102538
       }
     },
-    "S1_tsls_z1_only": {
-      "vals": {
-        "WIEN-OST": -53.54332922737015,
-        "GRAZ-STEI": -37.16098116689082,
-        "INNS-TIR": -189.32307881496516,
-        "LINZ-DON": 71.1234038843748,
-        "SALZ-ALP": 87.53189505679667,
-        "KLAG-KAR": 210.39682596875548,
-        "POLT-NIED": 274.56490069353106
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 188.27795702664184,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -53.54332922737015,
-        "A_GRAZ_STEI": -37.16098116689082,
-        "A_INNS_TIR": -189.32307881496516,
-        "A_LINZ_DON": 71.1234038843748,
-        "A_SALZ_ALP": 87.53189505679667,
-        "A_KLAG_KAR": 210.39682596875548,
-        "A_POLT_NIED": 274.56490069353106,
-        "A_hold_group_mean_eur_k": -93.34246306974205,
-        "A_authorize_group_mean_eur_k": 242.48086333114327,
-        "A_chain_mean_margin_eur_k": 51.9413766277474,
-        "A_authorized_chain_profit_eur_k": 643.617025603458
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_cs_notyet_q": {
+      "s1": {
+        "MADR-CEN": 111.45453333333333,
+        "BARC-CAT": 116.16665555555556,
+        "VALE-LEV": 39.110654899267374,
+        "SEVI-AND": 64.21008472222219,
+        "BILB-EUS": 47.037215476190454,
+        "VIGO-GAL": 21.424837072649545
       }
     },
-    "S1_tsls_no_season": {
-      "vals": {
-        "WIEN-OST": -63.27158688922091,
-        "GRAZ-STEI": -50.268307219551986,
-        "INNS-TIR": -182.0900508622619,
-        "LINZ-DON": 73.06400855779816,
-        "SALZ-ALP": 83.62060851507842,
-        "KLAG-KAR": 202.8935956893381,
-        "POLT-NIED": 272.18373486733884
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 178.54969936479108,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -63.27158688922091,
-        "A_GRAZ_STEI": -50.268307219551986,
-        "A_INNS_TIR": -182.0900508622619,
-        "A_LINZ_DON": 73.06400855779816,
-        "A_SALZ_ALP": 83.62060851507842,
-        "A_KLAG_KAR": 202.8935956893381,
-        "A_POLT_NIED": 272.18373486733884,
-        "A_hold_group_mean_eur_k": -98.54331499034492,
-        "A_authorize_group_mean_eur_k": 237.53866527833847,
-        "A_chain_mean_margin_eur_k": 48.01885752264553,
-        "A_authorized_chain_profit_eur_k": 631.7619476295536
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_cs_never_exact": {
+      "s1": {
+        "MADR-CEN": 111.84385714285713,
+        "BARC-CAT": 116.52353571428569,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 65.20924444444442,
+        "BILB-EUS": 47.893638095238074,
+        "VIGO-GAL": 24.746915064102538
       }
     },
-    "S1_liml_approx": {
-      "vals": {
-        "WIEN-OST": -74.90790405710726,
-        "GRAZ-STEI": -50.51053528413465,
-        "INNS-TIR": -186.85772435596616,
-        "LINZ-DON": 75.18635209964651,
-        "SALZ-ALP": 87.32098321618959,
-        "KLAG-KAR": 209.62977611065992,
-        "POLT-NIED": 266.18747398149037
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 166.91338219690473,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -74.90790405710726,
-        "A_GRAZ_STEI": -50.51053528413465,
-        "A_INNS_TIR": -186.85772435596616,
-        "A_LINZ_DON": 75.18635209964651,
-        "A_SALZ_ALP": 87.32098321618959,
-        "A_KLAG_KAR": 209.62977611065992,
-        "A_POLT_NIED": 266.18747398149037,
-        "A_hold_group_mean_eur_k": -104.09205456573602,
-        "A_authorize_group_mean_eur_k": 237.90862504607514,
-        "A_chain_mean_margin_eur_k": 46.57834595868262,
-        "A_authorized_chain_profit_eur_k": 638.3245854079864
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_cs_notyet_exact": {
+      "s1": {
+        "MADR-CEN": 111.37966666666662,
+        "BARC-CAT": 116.09802777777773,
+        "VALE-LEV": 39.11065489926736,
+        "SEVI-AND": 63.585655555555505,
+        "BILB-EUS": 46.50199047619043,
+        "VIGO-GAL": 21.424837072649545
       }
     },
-    "S1_wald_z1": {
-      "vals": {
-        "WIEN-OST": -57.30583971418167,
-        "GRAZ-STEI": -44.11807336201443,
-        "INNS-TIR": -185.94402536783318,
-        "LINZ-DON": 67.04651202329063,
-        "SALZ-ALP": 79.18310577280813,
-        "KLAG-KAR": 201.8691376046309,
-        "POLT-NIED": 277.0684852064335
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 184.51544653983032,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -57.30583971418167,
-        "A_GRAZ_STEI": -44.11807336201443,
-        "A_INNS_TIR": -185.94402536783318,
-        "A_LINZ_DON": 67.04651202329063,
-        "A_SALZ_ALP": 79.18310577280813,
-        "A_KLAG_KAR": 201.8691376046309,
-        "A_POLT_NIED": 277.0684852064335,
-        "A_hold_group_mean_eur_k": -95.78931281467642,
-        "A_authorize_group_mean_eur_k": 239.4688114055322,
-        "A_chain_mean_margin_eur_k": 48.25704316616198,
-        "A_authorized_chain_profit_eur_k": 625.1672406071632
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_cs_never_4bin": {
+      "s1": {
+        "MADR-CEN": 111.11288115942025,
+        "BARC-CAT": 115.85347439613523,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 66.67980839371978,
+        "BILB-EUS": 49.15412148033124,
+        "VIGO-GAL": 24.746915064102538
       }
     },
-    "S1_cf_huber": {
-      "vals": {
-        "WIEN-OST": -68.40020824619106,
-        "GRAZ-STEI": -64.34525051192841,
-        "INNS-TIR": -209.00312350538056,
-        "LINZ-DON": 63.15021327961142,
-        "SALZ-ALP": 80.79258414894817,
-        "KLAG-KAR": 191.7520172890621,
-        "POLT-NIED": 247.3464331561878
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 173.42107800782094,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -68.40020824619106,
-        "A_GRAZ_STEI": -64.34525051192841,
-        "A_INNS_TIR": -209.00312350538056,
-        "A_LINZ_DON": 63.15021327961142,
-        "A_SALZ_ALP": 80.79258414894817,
-        "A_KLAG_KAR": 191.7520172890621,
-        "A_POLT_NIED": 247.3464331561878,
-        "A_hold_group_mean_eur_k": -113.91619408783333,
-        "A_authorize_group_mean_eur_k": 219.54922522262495,
-        "A_chain_mean_margin_eur_k": 34.470380801472785,
-        "A_authorized_chain_profit_eur_k": 583.0412478738095
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_cs_notyet_4bin": {
+      "s1": {
+        "MADR-CEN": 110.54777971014488,
+        "BARC-CAT": 115.33546473429945,
+        "VALE-LEV": 39.11065489926736,
+        "SEVI-AND": 65.16217602657001,
+        "BILB-EUS": 47.85329373706,
+        "VIGO-GAL": 21.424837072649545
       }
     },
-    "S2_mean_3ch": {
-      "vals": {
-        "WIEN-OST": -58.66724451109269,
-        "GRAZ-STEI": -43.540487824391874,
-        "INNS-TIR": -186.23514250088093,
-        "LINZ-DON": 77.33993737984326,
-        "SALZ-ALP": 89.99059670680971,
-        "KLAG-KAR": 210.8003617225283,
-        "POLT-NIED": 268.92248090534383
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.66724451109269,
-        "A_GRAZ_STEI": -43.540487824391874,
-        "A_INNS_TIR": -186.23514250088093,
-        "A_LINZ_DON": 77.33993737984326,
-        "A_SALZ_ALP": 89.99059670680971,
-        "A_KLAG_KAR": 210.8003617225283,
-        "A_POLT_NIED": 268.92248090534383,
-        "A_hold_group_mean_eur_k": -96.14762494545516,
-        "A_authorize_group_mean_eur_k": 239.86142131393606,
-        "A_chain_mean_margin_eur_k": 51.23007169687994,
-        "A_authorized_chain_profit_eur_k": 647.0533767145251
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_cs_never_med": {
+      "s1": {
+        "MADR-CEN": 114.59789999999981,
+        "BARC-CAT": 119.04807499999981,
+        "VALE-LEV": 41.69069999999995,
+        "SEVI-AND": 66.67721666666661,
+        "BILB-EUS": 49.151899999999955,
+        "VIGO-GAL": 25.928416666666635
       }
     },
-    "S2_median_3ch": {
-      "vals": {
-        "WIEN-OST": -58.49964702005225,
-        "GRAZ-STEI": -43.84145348174877,
-        "INNS-TIR": -186.09516039085997,
-        "LINZ-DON": 76.65992939873871,
-        "SALZ-ALP": 90.06059447161176,
-        "KLAG-KAR": 211.3267881302395,
-        "POLT-NIED": 268.8656538593163
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.8807069157588,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.49964702005225,
-        "A_GRAZ_STEI": -43.84145348174877,
-        "A_INNS_TIR": -186.09516039085997,
-        "A_LINZ_DON": 76.65992939873871,
-        "A_SALZ_ALP": 90.06059447161176,
-        "A_KLAG_KAR": 211.3267881302395,
-        "A_POLT_NIED": 268.8656538593163,
-        "A_hold_group_mean_eur_k": -96.14542029755366,
-        "A_authorize_group_mean_eur_k": 240.0962209947779,
-        "A_chain_mean_margin_eur_k": 51.21095785246361,
-        "A_authorized_chain_profit_eur_k": 646.9129658599063
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_cs_notyet_med": {
+      "s1": {
+        "MADR-CEN": 114.58800000000036,
+        "BARC-CAT": 119.03900000000036,
+        "VALE-LEV": 39.77439999999983,
+        "SEVI-AND": 67.04390000000011,
+        "BILB-EUS": 49.4662000000001,
+        "VIGO-GAL": 21.844999999999345
       }
     },
-    "S2_trim10_3ch": {
-      "vals": {
-        "WIEN-OST": -58.42406199538404,
-        "GRAZ-STEI": -43.51635473801508,
-        "INNS-TIR": -186.1855962870944,
-        "LINZ-DON": 77.16919238623035,
-        "SALZ-ALP": 89.89980430526437,
-        "KLAG-KAR": 210.93084833533317,
-        "POLT-NIED": 268.9680494004114
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5556081720251,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.42406199538404,
-        "A_GRAZ_STEI": -43.51635473801508,
-        "A_INNS_TIR": -186.1855962870944,
-        "A_LINZ_DON": 77.16919238623035,
-        "A_SALZ_ALP": 89.89980430526437,
-        "A_KLAG_KAR": 210.93084833533317,
-        "A_POLT_NIED": 268.9680494004114,
-        "A_hold_group_mean_eur_k": -96.04200434016451,
-        "A_authorize_group_mean_eur_k": 239.9494488678723,
-        "A_chain_mean_margin_eur_k": 51.2631259152494,
-        "A_authorized_chain_profit_eur_k": 646.9678944272393
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_sun_abraham": {
+      "s1": {
+        "MADR-CEN": 111.11288115942025,
+        "BARC-CAT": 115.85347439613523,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 66.67980839371978,
+        "BILB-EUS": 49.15412148033124,
+        "VIGO-GAL": 24.746915064102538
       }
     },
-    "S2_huber_3ch": {
-      "vals": {
-        "WIEN-OST": -58.41838131797253,
-        "GRAZ-STEI": -43.5195988210819,
-        "INNS-TIR": -186.16545672563214,
-        "LINZ-DON": 77.1194388118123,
-        "SALZ-ALP": 89.82048576480766,
-        "KLAG-KAR": 211.00901294354793,
-        "POLT-NIED": 269.00688703843946
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.55885225509192,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.41838131797253,
-        "A_GRAZ_STEI": -43.5195988210819,
-        "A_INNS_TIR": -186.16545672563214,
-        "A_LINZ_DON": 77.1194388118123,
-        "A_SALZ_ALP": 89.82048576480766,
-        "A_KLAG_KAR": 211.00901294354793,
-        "A_POLT_NIED": 269.00688703843946,
-        "A_hold_group_mean_eur_k": -96.03447895489552,
-        "A_authorize_group_mean_eur_k": 240.0079499909937,
-        "A_chain_mean_margin_eur_k": 51.26462681341725,
-        "A_authorized_chain_profit_eur_k": 646.9558245586073
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_piecewise_lin": {
+      "s1": {
+        "MADR-CEN": 112.11549613289014,
+        "BARC-CAT": 116.77253812181598,
+        "VALE-LEV": 40.412336385855205,
+        "SEVI-AND": 65.30830842745239,
+        "BILB-EUS": 47.97855008067347,
+        "VIGO-GAL": 24.80210389071877
       }
     },
-    "S2_recent30_3ch": {
-      "vals": {
-        "WIEN-OST": -58.81839633414086,
-        "GRAZ-STEI": -43.60456971117955,
-        "INNS-TIR": -186.44317217480562,
-        "LINZ-DON": 77.51663152429703,
-        "SALZ-ALP": 90.2552091488432,
-        "KLAG-KAR": 209.92883797566117,
-        "POLT-NIED": 269.71557397003664
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.64382314518957,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.81839633414086,
-        "A_GRAZ_STEI": -43.60456971117955,
-        "A_INNS_TIR": -186.44317217480562,
-        "A_LINZ_DON": 77.51663152429703,
-        "A_SALZ_ALP": 90.2552091488432,
-        "A_KLAG_KAR": 209.92883797566117,
-        "A_POLT_NIED": 269.71557397003664,
-        "A_hold_group_mean_eur_k": -96.288712740042,
-        "A_authorize_group_mean_eur_k": 239.8222059728489,
-        "A_chain_mean_margin_eur_k": 51.22144491410172,
-        "A_authorized_chain_profit_eur_k": 647.416252618838
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_poly3_curve": {
+      "s1": {
+        "MADR-CEN": 112.61696861068043,
+        "BARC-CAT": 117.23222122645706,
+        "VALE-LEV": 40.40720694550811,
+        "SEVI-AND": 65.88055466911933,
+        "BILB-EUS": 48.46904685924514,
+        "VIGO-GAL": 24.740108865243833
       }
     },
-    "S2_wls_3ch": {
-      "vals": {
-        "WIEN-OST": -58.638378114686546,
-        "GRAZ-STEI": -43.47183125166859,
-        "INNS-TIR": -186.3053666496735,
-        "LINZ-DON": 77.43447423787325,
-        "SALZ-ALP": 90.07620281723702,
-        "KLAG-KAR": 210.64431577227413,
-        "POLT-NIED": 269.02170800489273
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5110846856786,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.638378114686546,
-        "A_GRAZ_STEI": -43.47183125166859,
-        "A_INNS_TIR": -186.3053666496735,
-        "A_LINZ_DON": 77.43447423787325,
-        "A_SALZ_ALP": 90.07620281723702,
-        "A_KLAG_KAR": 210.64431577227413,
-        "A_POLT_NIED": 269.02170800489273,
-        "A_hold_group_mean_eur_k": -96.13852533867622,
-        "A_authorize_group_mean_eur_k": 239.83301188858343,
-        "A_chain_mean_margin_eur_k": 51.25158925946407,
-        "A_authorized_chain_profit_eur_k": 647.1767008322771
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_exp_sat": {
+      "s1": {
+        "MADR-CEN": 106.1520542445196,
+        "BARC-CAT": 111.30604972414298,
+        "VALE-LEV": 42.26052366789366,
+        "SEVI-AND": 62.970721780365125,
+        "BILB-EUS": 45.97490438317011,
+        "VIGO-GAL": 26.162419305215543
       }
     },
-    "S3_weekly_exact": {
-      "vals": {
-        "WIEN-OST": -58.66724451109269,
-        "GRAZ-STEI": -43.540487824391874,
-        "INNS-TIR": -186.23514250088093,
-        "LINZ-DON": 77.33993737984326,
-        "SALZ-ALP": 89.99059670680971,
-        "KLAG-KAR": 210.8003617225283,
-        "POLT-NIED": 268.92248090534383
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.15000000000003,
-        "A_WIEN_OST": -58.66724451109269,
-        "A_GRAZ_STEI": -43.540487824391874,
-        "A_INNS_TIR": -186.23514250088093,
-        "A_LINZ_DON": 77.33993737984326,
-        "A_SALZ_ALP": 89.99059670680971,
-        "A_KLAG_KAR": 210.8003617225283,
-        "A_POLT_NIED": 268.92248090534383,
-        "A_hold_group_mean_eur_k": -96.14762494545516,
-        "A_authorize_group_mean_eur_k": 239.86142131393606,
-        "A_chain_mean_margin_eur_k": 51.23007169687994,
-        "A_authorized_chain_profit_eur_k": 647.0533767145251
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_twfe_es_4bin": {
+      "s1": {
+        "MADR-CEN": 101.11715453334745,
+        "BARC-CAT": 106.69072498890185,
+        "VALE-LEV": 36.03054014845621,
+        "SEVI-AND": 60.361892417246494,
+        "BILB-EUS": 43.738764929068424,
+        "VIGO-GAL": 17.791771434537957
       }
     },
-    "S3_biweekly_avg": {
-      "vals": {
-        "WIEN-OST": -56.00224451109271,
-        "GRAZ-STEI": -43.54048782439186,
-        "INNS-TIR": -162.16014250088082,
-        "LINZ-DON": 77.33993737984329,
-        "SALZ-ALP": 89.9905967068097,
-        "KLAG-KAR": 210.8003617225283,
-        "POLT-NIED": 272.16248090534384
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 255.07499999999993,
-        "A_WIEN_OST": -56.00224451109271,
-        "A_GRAZ_STEI": -43.54048782439186,
-        "A_INNS_TIR": -162.16014250088082,
-        "A_LINZ_DON": 77.33993737984329,
-        "A_SALZ_ALP": 89.9905967068097,
-        "A_KLAG_KAR": 210.8003617225283,
-        "A_POLT_NIED": 272.16248090534384,
-        "A_hold_group_mean_eur_k": -87.2342916121218,
-        "A_authorize_group_mean_eur_k": 241.48142131393607,
-        "A_chain_mean_margin_eur_k": 55.512928839737114,
-        "A_authorized_chain_profit_eur_k": 650.2933767145252
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S1_cs_no_barc": {
+      "s1": {
+        "MADR-CEN": 114.9511642857143,
+        "BARC-CAT": 119.37190059523812,
+        "VALE-LEV": 42.55615730769232,
+        "SEVI-AND": 67.60539583333335,
+        "BILB-EUS": 49.947482142857154,
+        "VIGO-GAL": 27.27276153846156
       }
     },
-    "S3_cap_plus_3": {
-      "vals": {
-        "WIEN-OST": -52.81724451109268,
-        "GRAZ-STEI": -37.17048782439187,
-        "INNS-TIR": -172.73514250088093,
-        "LINZ-DON": 85.13993737984327,
-        "SALZ-ALP": 98.3905967068097,
-        "KLAG-KAR": 218.00036172252828,
-        "POLT-NIED": 274.3224809053438
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 265.65000000000003,
-        "A_WIEN_OST": -52.81724451109268,
-        "A_GRAZ_STEI": -37.17048782439187,
-        "A_INNS_TIR": -172.73514250088093,
-        "A_LINZ_DON": 85.13993737984327,
-        "A_SALZ_ALP": 98.3905967068097,
-        "A_KLAG_KAR": 218.00036172252828,
-        "A_POLT_NIED": 274.3224809053438,
-        "A_hold_group_mean_eur_k": -87.57429161212183,
-        "A_authorize_group_mean_eur_k": 246.16142131393605,
-        "A_chain_mean_margin_eur_k": 59.018643125451376,
-        "A_authorized_chain_profit_eur_k": 675.8533767145251
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S2_loglog_ols": {
+      "s2": {
+        "MADR-CEN": 95.8527153750072,
+        "BARC-CAT": 85.80621228656254,
+        "VALE-LEV": 94.30234253446808,
+        "SEVI-AND": 80.52572931126926,
+        "BILB-EUS": 130.6473599449622,
+        "VIGO-GAL": 68.86292713990667
       }
     },
-    "S3_cap_minus_3": {
-      "vals": {
-        "WIEN-OST": -64.51724451109268,
-        "GRAZ-STEI": -51.340487824391886,
-        "INNS-TIR": -199.73514250088093,
-        "LINZ-DON": 69.53993737984325,
-        "SALZ-ALP": 81.59059670680972,
-        "KLAG-KAR": 203.6003617225283,
-        "POLT-NIED": 263.5224809053438
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 292.65000000000003,
-        "A_WIEN_OST": -64.51724451109268,
-        "A_GRAZ_STEI": -51.340487824391886,
-        "A_INNS_TIR": -199.73514250088093,
-        "A_LINZ_DON": 69.53993737984325,
-        "A_SALZ_ALP": 81.59059670680972,
-        "A_KLAG_KAR": 203.6003617225283,
-        "A_POLT_NIED": 263.5224809053438,
-        "A_hold_group_mean_eur_k": -105.19762494545516,
-        "A_authorize_group_mean_eur_k": 233.56142131393605,
-        "A_chain_mean_margin_eur_k": 43.2372145540228,
-        "A_authorized_chain_profit_eur_k": 618.2533767145251
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S2_loglog_noseas": {
+      "s2": {
+        "MADR-CEN": 94.2504210973467,
+        "BARC-CAT": 84.74480328446664,
+        "VALE-LEV": 90.56308376271485,
+        "SEVI-AND": 79.48771104118579,
+        "BILB-EUS": 127.82255757008745,
+        "VIGO-GAL": 67.54779866148642
       }
     },
-    "S3_emp_slope_fit": {
-      "vals": {
-        "WIEN-OST": -58.80991981694004,
-        "GRAZ-STEI": -43.91117841637313,
-        "INNS-TIR": -186.10412483493766,
-        "LINZ-DON": 78.00007572942903,
-        "SALZ-ALP": 88.07305862918875,
-        "KLAG-KAR": 210.99531999836677,
-        "POLT-NIED": 269.5131581429023
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 279.0189823340568,
-        "A_WIEN_OST": -58.80991981694004,
-        "A_GRAZ_STEI": -43.91117841637313,
-        "A_INNS_TIR": -186.10412483493766,
-        "A_LINZ_DON": 78.00007572942903,
-        "A_SALZ_ALP": 88.07305862918875,
-        "A_KLAG_KAR": 210.99531999836677,
-        "A_POLT_NIED": 269.5131581429023,
-        "A_hold_group_mean_eur_k": -96.2750743560836,
-        "A_authorize_group_mean_eur_k": 240.25423907063453,
-        "A_chain_mean_margin_eur_k": 51.10805563309086,
-        "A_authorized_chain_profit_eur_k": 646.5816124998869
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S2_loglog_huber": {
+      "s2": {
+        "MADR-CEN": 95.84905727534344,
+        "BARC-CAT": 85.80206542431463,
+        "VALE-LEV": 94.30761068485013,
+        "SEVI-AND": 80.52520641767252,
+        "BILB-EUS": 130.63856949686522,
+        "VIGO-GAL": 68.86299491540788
       }
     },
-    "S3_occ_p75": {
-      "vals": {
-        "WIEN-OST": -62.56724451109268,
-        "GRAZ-STEI": -48.74048782439188,
-        "INNS-TIR": -195.23514250088093,
-        "LINZ-DON": 72.13993737984326,
-        "SALZ-ALP": 84.39059670680972,
-        "KLAG-KAR": 206.00036172252828,
-        "POLT-NIED": 265.3224809053438
-      },
-      "figs": {
-        "C1_wien_iv_promo_margin_eur_k": 183.1540417429193,
-        "C2_graz_shelftag_dilution_eur_k": 181.5797412584019,
-        "C3_inns_staging_shortfall_eur_k": 288.15000000000003,
-        "A_WIEN_OST": -62.56724451109268,
-        "A_GRAZ_STEI": -48.74048782439188,
-        "A_INNS_TIR": -195.23514250088093,
-        "A_LINZ_DON": 72.13993737984326,
-        "A_SALZ_ALP": 84.39059670680972,
-        "A_KLAG_KAR": 206.00036172252828,
-        "A_POLT_NIED": 265.3224809053438,
-        "A_hold_group_mean_eur_k": -102.18095827878851,
-        "A_authorize_group_mean_eur_k": 235.66142131393605,
-        "A_chain_mean_margin_eur_k": 45.90150026830851,
-        "A_authorized_chain_profit_eur_k": 627.8533767145251
-      },
-      "tiers": {
-        "WIEN-OST": "Hold",
-        "GRAZ-STEI": "Hold",
-        "INNS-TIR": "Hold",
-        "LINZ-DON": "Conditional Pilot",
-        "SALZ-ALP": "Conditional Pilot",
-        "KLAG-KAR": "Authorize",
-        "POLT-NIED": "Authorize"
+    "V_S2_loglog_wls": {
+      "s2": {
+        "MADR-CEN": 95.81651541628544,
+        "BARC-CAT": 85.77548649553233,
+        "VALE-LEV": 94.22384408689727,
+        "SEVI-AND": 80.50081787637379,
+        "BILB-EUS": 130.61199074821388,
+        "VIGO-GAL": 68.83234895119656
+      }
+    },
+    "V_S2_loglog_ridge": {
+      "s2": {
+        "MADR-CEN": 95.59472987772448,
+        "BARC-CAT": 85.62405773047149,
+        "VALE-LEV": 93.93495666047733,
+        "SEVI-AND": 80.40804064842058,
+        "BILB-EUS": 129.42170002036084,
+        "VIGO-GAL": 68.71833897830999
+      }
+    },
+    "V_S2_loglog_sym": {
+      "s2": {
+        "MADR-CEN": 95.86158609061584,
+        "BARC-CAT": 85.80533165623257,
+        "VALE-LEV": 94.36315327846117,
+        "SEVI-AND": 80.538024719145,
+        "BILB-EUS": 130.60244182867615,
+        "VIGO-GAL": 68.88012259069848
+      }
+    },
+    "V_S2_no_joint_ols": {
+      "s2": {
+        "MADR-CEN": 95.90820922268264,
+        "BARC-CAT": 85.84647620117025,
+        "VALE-LEV": 94.45350285085469,
+        "SEVI-AND": 80.57234663817964,
+        "BILB-EUS": 130.63046132403932,
+        "VIGO-GAL": 68.92049849128908
+      }
+    },
+    "V_S2_yr2425_only": {
+      "s2": {
+        "MADR-CEN": 95.82776616125608,
+        "BARC-CAT": 85.78841360834602,
+        "VALE-LEV": 94.26720602791805,
+        "SEVI-AND": 80.51959843808196,
+        "BILB-EUS": 130.53156147960345,
+        "VIGO-GAL": 68.85414959288082
+      }
+    },
+    "V_S2_yr2526_only": {
+      "s2": {
+        "MADR-CEN": 95.84813949136456,
+        "BARC-CAT": 85.80767185867602,
+        "VALE-LEV": 94.25877638009425,
+        "SEVI-AND": 80.51884830898527,
+        "BILB-EUS": 130.59820793290555,
+        "VIGO-GAL": 68.85234286831327
+      }
+    },
+    "V_S2_yr2026_only": {
+      "s2": {
+        "MADR-CEN": 95.94270063427591,
+        "BARC-CAT": 85.8770683094219,
+        "VALE-LEV": 94.46973188362375,
+        "SEVI-AND": 80.57336846027567,
+        "BILB-EUS": 130.92195908586416,
+        "VIGO-GAL": 68.9226181261584
+      }
+    },
+    "V_S2_hyper_super": {
+      "s2": {
+        "MADR-CEN": 95.75075831415661,
+        "BARC-CAT": 85.73046150623631,
+        "VALE-LEV": 94.08196345012847,
+        "SEVI-AND": 80.46504356606147,
+        "BILB-EUS": 130.41212945810665,
+        "VIGO-GAL": 68.78598625065973
+      }
+    },
+    "V_S2_no_vale_fit": {
+      "s2": {
+        "MADR-CEN": 95.82687989919566,
+        "BARC-CAT": 85.78994005175895,
+        "VALE-LEV": 94.25684007185501,
+        "SEVI-AND": 80.51423243106774,
+        "BILB-EUS": 130.5398360512045,
+        "VIGO-GAL": 68.84812508771049
+      }
+    },
+    "V_S2_no_bilb_fit": {
+      "s2": {
+        "MADR-CEN": 95.75252453256012,
+        "BARC-CAT": 85.73210790277061,
+        "VALE-LEV": 94.11015057417349,
+        "SEVI-AND": 80.46593950612595,
+        "BILB-EUS": 130.5561779715649,
+        "VIGO-GAL": 68.78977700389459
+      }
+    },
+    "V_S2_huber_sym": {
+      "s2": {
+        "MADR-CEN": 95.85365187912262,
+        "BARC-CAT": 85.80156873430951,
+        "VALE-LEV": 94.33934994673245,
+        "SEVI-AND": 80.53210741447486,
+        "BILB-EUS": 130.62390547882828,
+        "VIGO-GAL": 68.87242351688789
+      }
+    },
+    "V_S3_gmm_em_arm": {
+      "s3": {
+        "MADR-CEN": 52.20461428575454,
+        "BARC-CAT": 46.85049462918389,
+        "VALE-LEV": 24.763622875835694,
+        "SEVI-AND": 96.19015622970655,
+        "BILB-EUS": 37.95668236210262,
+        "VIGO-GAL": 13.169403038496759
+      }
+    },
+    "V_S3_gmm_em_pool": {
+      "s3": {
+        "MADR-CEN": 53.92975807531241,
+        "BARC-CAT": 48.46043854287512,
+        "VALE-LEV": 26.214210507390064,
+        "SEVI-AND": 98.01878023759367,
+        "BILB-EUS": 39.23373655122415,
+        "VIGO-GAL": 14.662365905541556
+      }
+    },
+    "V_S3_gmm_unlab_arm": {
+      "s3": {
+        "MADR-CEN": 49.777619419067086,
+        "BARC-CAT": 50.81862533859103,
+        "VALE-LEV": 22.618946573783898,
+        "SEVI-AND": 95.2174491340542,
+        "BILB-EUS": 36.36266247089154,
+        "VIGO-GAL": 14.97190445293998
+      }
+    },
+    "V_S3_gmm_unlab_pool": {
+      "s3": {
+        "MADR-CEN": 50.89432829464393,
+        "BARC-CAT": 51.9364767330511,
+        "VALE-LEV": 23.621256149356267,
+        "SEVI-AND": 96.521143886853,
+        "BILB-EUS": 37.19636577703228,
+        "VIGO-GAL": 15.963371361381807
+      }
+    },
+    "V_S3_pooled_cov_arm": {
+      "s3": {
+        "MADR-CEN": 53.670736167123096,
+        "BARC-CAT": 48.30623027998046,
+        "VALE-LEV": 26.00958795962508,
+        "SEVI-AND": 97.90107953424295,
+        "BILB-EUS": 39.07610598792306,
+        "VIGO-GAL": 14.442746090730484
+      }
+    },
+    "V_S3_pooled_cov_pool": {
+      "s3": {
+        "MADR-CEN": 53.95479482606848,
+        "BARC-CAT": 48.564241336497524,
+        "VALE-LEV": 26.2387925330681,
+        "SEVI-AND": 98.24398567241488,
+        "BILB-EUS": 39.27278415048629,
+        "VIGO-GAL": 14.624206289423665
+      }
+    },
+    "V_S3_moment_both_arm": {
+      "s3": {
+        "MADR-CEN": 49.36435990735715,
+        "BARC-CAT": 48.04354324108584,
+        "VALE-LEV": 28.95623883458777,
+        "SEVI-AND": 100.61081571755358,
+        "BILB-EUS": 42.934947487906214,
+        "VIGO-GAL": 12.618988097555846
+      }
+    },
+    "V_S3_moment_both_pl": {
+      "s3": {
+        "MADR-CEN": 48.30632161581965,
+        "BARC-CAT": 46.922252174196444,
+        "VALE-LEV": 28.022605680678183,
+        "SEVI-AND": 99.13571597422187,
+        "BILB-EUS": 42.03747629612358,
+        "VIGO-GAL": 12.436431114701733
+      }
+    },
+    "V_S3_bbse_soft_arm": {
+      "s3": {
+        "MADR-CEN": 49.35308689351876,
+        "BARC-CAT": 47.91427173654879,
+        "VALE-LEV": 28.814209942700266,
+        "SEVI-AND": 100.6059117030831,
+        "BILB-EUS": 43.015908611662866,
+        "VIGO-GAL": 12.686659559063699
+      }
+    },
+    "V_S3_bbse_soft_pool": {
+      "s3": {
+        "MADR-CEN": 48.29712800231796,
+        "BARC-CAT": 46.805103856963036,
+        "VALE-LEV": 27.91931386665997,
+        "SEVI-AND": 99.08880658005452,
+        "BILB-EUS": 42.02451302644566,
+        "VIGO-GAL": 12.465193908822965
+      }
+    },
+    "V_S3_bbse_lda_arm": {
+      "s3": {
+        "MADR-CEN": 47.111867318972074,
+        "BARC-CAT": 45.3084183857091,
+        "VALE-LEV": 20.986053363474618,
+        "SEVI-AND": 91.81804362901406,
+        "BILB-EUS": 37.14074596637295,
+        "VIGO-GAL": 8.852216983704523
+      }
+    },
+    "V_S3_bbse_lda_pool": {
+      "s3": {
+        "MADR-CEN": 55.34282629113635,
+        "BARC-CAT": 53.25126067166786,
+        "VALE-LEV": 27.943316676099084,
+        "SEVI-AND": 103.07235372740737,
+        "BILB-EUS": 44.67584163184702,
+        "VIGO-GAL": 15.812236083181794
+      }
+    },
+    "V_S3_saerens_arm": {
+      "s3": {
+        "MADR-CEN": 50.48345791242996,
+        "BARC-CAT": 45.66918852110651,
+        "VALE-LEV": 23.70133945413201,
+        "SEVI-AND": 94.95026833727032,
+        "BILB-EUS": 36.781026020577194,
+        "VIGO-GAL": 11.41881188063618
+      }
+    },
+    "V_S3_saerens_pool": {
+      "s3": {
+        "MADR-CEN": 53.93530312731336,
+        "BARC-CAT": 48.56755516495752,
+        "VALE-LEV": 26.277423468295815,
+        "SEVI-AND": 98.19135750240673,
+        "BILB-EUS": 39.278970700552414,
+        "VIGO-GAL": 14.672587068408562
       }
     }
   },
-  "perturbations": {
-    "C1_-5": {
-      "flips": [],
-      "n_flips": 0,
-      "chain_mean_eur_k": 35.80195346172706,
-      "pos_profit_eur_k": 577.7610991819759,
-      "members": {
-        "WIEN-OST": -67.82494659823865,
-        "GRAZ-STEI": -59.45720049609238,
-        "INNS-TIR": -199.86527785555538,
-        "LINZ-DON": 62.27145613178459,
-        "SALZ-ALP": 75.84343464140592,
-        "KLAG-KAR": 191.6142619772291,
-        "POLT-NIED": 248.0319464315562
+  "n_s1_variants": 14,
+  "n_s2_variants": 14,
+  "n_s3_variants": 14,
+  "n_step_variants": 42,
+  "cartesian": {
+    "n_combos": 2744,
+    "n_flips": 0,
+    "min_margin": 14.017871974096153
+  },
+  "falsification": {
+    "f1": {
+      "golden": 0.1843843764265517,
+      "rigorous": 0.902250422576679,
+      "direct": 0.5425825429327445,
+      "ofs": 0.36242776057612786,
+      "over": 0.5051970771969393,
+      "n_eval": 36
+    },
+    "f2": {
+      "golden": 4.460459499262405,
+      "rigorous": 43.13678210982601,
+      "direct": 43.13678210982601,
+      "ofs": 23.275108378485182,
+      "over": 17.47658450617653,
+      "n_eval": 288
+    },
+    "f3": {
+      "golden": 3.1283890836762276,
+      "rigorous": 19.42409162105012,
+      "direct": 55.88003541751957,
+      "ofs": 19.68798804757144,
+      "over": 19.73521201304399,
+      "n_eval": 24
+    },
+    "composite": {
+      "golden": 1.0,
+      "rigorous": 6.648092067890838,
+      "direct": 7.980839636292098,
+      "ofs": 4.0114065056476065,
+      "over": 4.076100674330617
+    }
+  },
+  "routes": {
+    "golden": {
+      "s1": {
+        "MADR-CEN": 111.91872380952381,
+        "BARC-CAT": 116.59216349206349,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 65.8336736111111,
+        "BILB-EUS": 48.428863095238086,
+        "VIGO-GAL": 24.746915064102538
+      },
+      "s2": {
+        "MADR-CEN": 95.8527153750072,
+        "BARC-CAT": 85.80621228656254,
+        "VALE-LEV": 94.30234253446808,
+        "SEVI-AND": 80.52572931126926,
+        "BILB-EUS": 130.6473599449622,
+        "VIGO-GAL": 68.86292713990667
+      },
+      "s3": {
+        "MADR-CEN": 52.20461428575454,
+        "BARC-CAT": 46.85049462918389,
+        "VALE-LEV": 24.763622875835694,
+        "SEVI-AND": 96.19015622970655,
+        "BILB-EUS": 37.95668236210262,
+        "VIGO-GAL": 13.169403038496759
+      },
+      "tot": {
+        "MADR-CEN": 259.97605347028554,
+        "BARC-CAT": 249.2488704078099,
+        "VALE-LEV": 160.28083679308764,
+        "SEVI-AND": 242.54955915208689,
+        "BILB-EUS": 217.0329054023029,
+        "VIGO-GAL": 106.77924524250597
+      },
+      "tiers": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
       }
     },
-    "C1_+5": {
-      "flips": [],
-      "n_flips": 0,
-      "chain_mean_eur_k": 66.65818993203284,
-      "pos_profit_eur_k": 716.3456542470744,
-      "members": {
-        "WIEN-OST": -49.509542423946726,
-        "GRAZ-STEI": -27.623775152691366,
-        "INNS-TIR": -172.60500714620647,
-        "LINZ-DON": 92.40841862790194,
-        "SALZ-ALP": 104.13775877221349,
-        "KLAG-KAR": 229.9864614678275,
-        "POLT-NIED": 289.81301537913146
+    "direct": {
+      "s1": {
+        "MADR-CEN": 39.22211720930228,
+        "BARC-CAT": 49.95360744186043,
+        "VALE-LEV": 41.61105860465114,
+        "SEVI-AND": 36.879568372093004,
+        "BILB-EUS": 23.61105860465114,
+        "VIGO-GAL": 74.68509767441857
+      },
+      "s2": {
+        "MADR-CEN": 118.21474643516947,
+        "BARC-CAT": 100.31912368031132,
+        "VALE-LEV": 160.39162136604406,
+        "SEVI-AND": 95.0587972131683,
+        "BILB-EUS": 168.84255505695614,
+        "VIGO-GAL": 88.27650015413658
+      },
+      "s3": {
+        "MADR-CEN": -110.12442739621805,
+        "BARC-CAT": -83.84980120352459,
+        "VALE-LEV": -81.10417213329836,
+        "SEVI-AND": -9.780974174566834,
+        "BILB-EUS": -79.5877806404122,
+        "VIGO-GAL": -78.86931106471816
+      },
+      "tot": {
+        "MADR-CEN": 47.31243624825372,
+        "BARC-CAT": 66.42292991864717,
+        "VALE-LEV": 120.89850783739683,
+        "SEVI-AND": 122.15739141069446,
+        "BILB-EUS": 112.86583302119507,
+        "VIGO-GAL": 84.09228676383701
+      },
+      "tiers": {
+        "MADR-CEN": "HOLD_CAMPAIGN",
+        "BARC-CAT": "HOLD_CAMPAIGN",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
       }
     },
-    "C2_-5": {
-      "flips": [],
-      "n_flips": 0,
-      "chain_mean_eur_k": 56.4678649186174,
-      "pos_profit_eur_k": 664.9212354113481,
-      "members": {
-        "WIEN-OST": -53.73393019839209,
-        "GRAZ-STEI": -34.46150076147177,
-        "INNS-TIR": -181.45075002116243,
-        "LINZ-DON": 83.0361717589098,
-        "SALZ-ALP": 95.21672893687298,
-        "KLAG-KAR": 214.2714433817011,
-        "POLT-NIED": 272.39689133386423
+    "rigorous": {
+      "s1": {
+        "MADR-CEN": -63.17620950103276,
+        "BARC-CAT": -43.911525375946695,
+        "VALE-LEV": -9.588104750516377,
+        "SEVI-AND": -22.852788875602442,
+        "BILB-EUS": -27.58810475051638,
+        "VIGO-GAL": -10.64684125086063
+      },
+      "s2": {
+        "MADR-CEN": 112.30007559243492,
+        "BARC-CAT": 96.49730838327935,
+        "VALE-LEV": 143.07268053277846,
+        "SEVI-AND": 91.60274074651443,
+        "BILB-EUS": 153.2594516471369,
+        "VIGO-GAL": 83.55419747520143
+      },
+      "s3": {
+        "MADR-CEN": -47.776882668750076,
+        "BARC-CAT": -28.75084187443635,
+        "VALE-LEV": -36.92092746428368,
+        "SEVI-AND": -11.599998436590562,
+        "BILB-EUS": -34.48510147457639,
+        "VIGO-GAL": -35.06407869901836
+      },
+      "tot": {
+        "MADR-CEN": 1.3469834226520874,
+        "BARC-CAT": 23.8349411328963,
+        "VALE-LEV": 96.5636483179784,
+        "SEVI-AND": 57.149953434321425,
+        "BILB-EUS": 91.18624542204412,
+        "VIGO-GAL": 37.84327752532244
+      },
+      "tiers": {
+        "MADR-CEN": "HOLD_CAMPAIGN",
+        "BARC-CAT": "HOLD_CAMPAIGN",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
       }
     },
-    "C2_+5": {
-      "flips": [],
-      "n_flips": 0,
-      "chain_mean_eur_k": 45.9922784751425,
-      "pos_profit_eur_k": 629.1855180177022,
-      "members": {
-        "WIEN-OST": -63.60055882379329,
-        "GRAZ-STEI": -52.61947488731198,
-        "INNS-TIR": -191.01953498059942,
-        "LINZ-DON": 71.64370300077672,
-        "SALZ-ALP": 84.76446447674645,
-        "KLAG-KAR": 207.32928006335555,
-        "POLT-NIED": 265.44807047682343
+    "ofs_S1": {
+      "s1": {
+        "MADR-CEN": 67.29107975460121,
+        "BARC-CAT": 75.6834897750511,
+        "VALE-LEV": 55.64553987730061,
+        "SEVI-AND": 53.253129856850705,
+        "BILB-EUS": 37.64553987730061,
+        "VIGO-GAL": 49.719914641340225
+      },
+      "s2": {
+        "MADR-CEN": 95.8527153750072,
+        "BARC-CAT": 85.80621228656254,
+        "VALE-LEV": 94.30234253446808,
+        "SEVI-AND": 80.52572931126926,
+        "BILB-EUS": 130.6473599449622,
+        "VIGO-GAL": 68.86292713990667
+      },
+      "s3": {
+        "MADR-CEN": 52.20461428575454,
+        "BARC-CAT": 46.85049462918389,
+        "VALE-LEV": 24.763622875835694,
+        "SEVI-AND": 96.19015622970655,
+        "BILB-EUS": 37.95668236210262,
+        "VIGO-GAL": 13.169403038496759
+      },
+      "tot": {
+        "MADR-CEN": 215.34840941536294,
+        "BARC-CAT": 208.3401966907975,
+        "VALE-LEV": 174.71150528760438,
+        "SEVI-AND": 229.96901539782652,
+        "BILB-EUS": 206.24958218436544,
+        "VIGO-GAL": 131.75224481974365
+      },
+      "tiers": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
       }
     },
-    "C3_-10": {
-      "flips": [],
-      "n_flips": 0,
-      "chain_mean_eur_k": 58.902000268308505,
-      "pos_profit_eur_k": 666.7968767145251,
-      "members": {
-        "WIEN-OST": -56.15174451109269,
-        "GRAZ-STEI": -40.010987824391876,
-        "INNS-TIR": -158.32014250088093,
-        "LINZ-DON": 83.95043737984327,
-        "SALZ-ALP": 95.23359670680969,
-        "KLAG-KAR": 215.75036172252828,
-        "POLT-NIED": 271.86248090534383
+    "ofs_S2": {
+      "s1": {
+        "MADR-CEN": 111.91872380952381,
+        "BARC-CAT": 116.59216349206349,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 65.8336736111111,
+        "BILB-EUS": 48.428863095238086,
+        "VIGO-GAL": 24.746915064102538
+      },
+      "s2": {
+        "MADR-CEN": 103.15260147705479,
+        "BARC-CAT": 90.48911152775308,
+        "VALE-LEV": 118.56899783469413,
+        "SEVI-AND": 86.19191390370548,
+        "BILB-EUS": 130.3624303999163,
+        "VIGO-GAL": 76.33581268203261
+      },
+      "s3": {
+        "MADR-CEN": 52.20461428575454,
+        "BARC-CAT": 46.85049462918389,
+        "VALE-LEV": 24.763622875835694,
+        "SEVI-AND": 96.19015622970655,
+        "BILB-EUS": 37.95668236210262,
+        "VIGO-GAL": 13.169403038496759
+      },
+      "tot": {
+        "MADR-CEN": 267.27593957233313,
+        "BARC-CAT": 253.93176964900047,
+        "VALE-LEV": 184.54749209331368,
+        "SEVI-AND": 248.21574374452314,
+        "BILB-EUS": 216.747975857257,
+        "VIGO-GAL": 114.2521307846319
+      },
+      "tiers": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "AUTHORIZE_ROLLOUT",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
       }
     },
-    "C3_+10": {
-      "flips": [],
-      "n_flips": 0,
-      "chain_mean_eur_k": 43.55814312545136,
-      "pos_profit_eur_k": 627.309876714525,
-      "members": {
-        "WIEN-OST": -61.18274451109269,
-        "GRAZ-STEI": -47.06998782439187,
-        "INNS-TIR": -214.15014250088095,
-        "LINZ-DON": 70.72943737984326,
-        "SALZ-ALP": 84.7475967068097,
-        "KLAG-KAR": 205.8503617225283,
-        "POLT-NIED": 265.9824809053438
+    "ofs_S3": {
+      "s1": {
+        "MADR-CEN": 111.91872380952381,
+        "BARC-CAT": 116.59216349206349,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 65.8336736111111,
+        "BILB-EUS": 48.428863095238086,
+        "VIGO-GAL": 24.746915064102538
+      },
+      "s2": {
+        "MADR-CEN": 95.8527153750072,
+        "BARC-CAT": 85.80621228656254,
+        "VALE-LEV": 94.30234253446808,
+        "SEVI-AND": 80.52572931126926,
+        "BILB-EUS": 130.6473599449622,
+        "VIGO-GAL": 68.86292713990667
+      },
+      "s3": {
+        "MADR-CEN": -5.563279238006934,
+        "BARC-CAT": -2.3571995177035743,
+        "VALE-LEV": -14.262673055436412,
+        "SEVI-AND": 22.49852469301414,
+        "BILB-EUS": -4.183555484735617,
+        "VIGO-GAL": -25.541785448881033
+      },
+      "tot": {
+        "MADR-CEN": 202.20815994652406,
+        "BARC-CAT": 200.04117626092244,
+        "VALE-LEV": 121.25454086181554,
+        "SEVI-AND": 168.8579276153945,
+        "BILB-EUS": 174.89266755546467,
+        "VIGO-GAL": 68.06805675512818
+      },
+      "tiers": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
+    },
+    "over_S1": {
+      "s1": {
+        "MADR-CEN": 111.11288115942025,
+        "BARC-CAT": 115.85347439613525,
+        "VALE-LEV": 77.55644057971013,
+        "SEVI-AND": 78.81584734299516,
+        "BILB-EUS": 59.55644057971013,
+        "VIGO-GAL": 134.59406763285023
+      },
+      "s2": {
+        "MADR-CEN": 95.8527153750072,
+        "BARC-CAT": 85.80621228656254,
+        "VALE-LEV": 94.30234253446808,
+        "SEVI-AND": 80.52572931126926,
+        "BILB-EUS": 130.6473599449622,
+        "VIGO-GAL": 68.86292713990667
+      },
+      "s3": {
+        "MADR-CEN": 52.20461428575454,
+        "BARC-CAT": 46.85049462918389,
+        "VALE-LEV": 24.763622875835694,
+        "SEVI-AND": 96.19015622970655,
+        "BILB-EUS": 37.95668236210262,
+        "VIGO-GAL": 13.169403038496759
+      },
+      "tot": {
+        "MADR-CEN": 259.170210820182,
+        "BARC-CAT": 248.51018131188167,
+        "VALE-LEV": 196.6224059900139,
+        "SEVI-AND": 255.53173288397096,
+        "BILB-EUS": 228.16048288677493,
+        "VIGO-GAL": 216.62639781125367
+      },
+      "tiers": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "AUTHORIZE_ROLLOUT",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "AUTHORIZE_ROLLOUT"
+      }
+    },
+    "over_S2": {
+      "s1": {
+        "MADR-CEN": 111.91872380952381,
+        "BARC-CAT": 116.59216349206349,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 65.8336736111111,
+        "BILB-EUS": 48.428863095238086,
+        "VIGO-GAL": 24.746915064102538
+      },
+      "s2": {
+        "MADR-CEN": 84.8,
+        "BARC-CAT": 78.03,
+        "VALE-LEV": 76.5,
+        "SEVI-AND": 74.8,
+        "BILB-EUS": 90.67999999999999,
+        "VIGO-GAL": 61.85
+      },
+      "s3": {
+        "MADR-CEN": 52.20461428575454,
+        "BARC-CAT": 46.85049462918389,
+        "VALE-LEV": 24.763622875835694,
+        "SEVI-AND": 96.19015622970655,
+        "BILB-EUS": 37.95668236210262,
+        "VIGO-GAL": 13.169403038496759
+      },
+      "tot": {
+        "MADR-CEN": 248.92333809527832,
+        "BARC-CAT": 241.47265812124738,
+        "VALE-LEV": 142.47849425861955,
+        "SEVI-AND": 236.8238298408176,
+        "BILB-EUS": 177.06554545734068,
+        "VIGO-GAL": 99.7663181025993
+      },
+      "tiers": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
+    },
+    "over_S3": {
+      "s1": {
+        "MADR-CEN": 111.91872380952381,
+        "BARC-CAT": 116.59216349206349,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 65.8336736111111,
+        "BILB-EUS": 48.428863095238086,
+        "VIGO-GAL": 24.746915064102538
+      },
+      "s2": {
+        "MADR-CEN": 95.8527153750072,
+        "BARC-CAT": 85.80621228656254,
+        "VALE-LEV": 94.30234253446808,
+        "SEVI-AND": 80.52572931126926,
+        "BILB-EUS": 130.6473599449622,
+        "VIGO-GAL": 68.86292713990667
+      },
+      "s3": {
+        "MADR-CEN": 128.4558248588434,
+        "BARC-CAT": 122.36102542712602,
+        "VALE-LEV": 87.26537311308375,
+        "SEVI-AND": 189.07942284200595,
+        "BILB-EUS": 96.18034542392078,
+        "VIGO-GAL": 90.98184548079415
+      },
+      "tot": {
+        "MADR-CEN": 336.2272640433744,
+        "BARC-CAT": 324.75940120575206,
+        "VALE-LEV": 222.78258703033572,
+        "SEVI-AND": 335.4388257643863,
+        "BILB-EUS": 275.2565684641211,
+        "VIGO-GAL": 184.59168768480336
+      },
+      "tiers": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "AUTHORIZE_ROLLOUT",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "AUTHORIZE_ROLLOUT"
+      }
+    },
+    "drop_S1": {
+      "s1": {
+        "MADR-CEN": -63.17620950103276,
+        "BARC-CAT": -43.911525375946695,
+        "VALE-LEV": -9.588104750516377,
+        "SEVI-AND": -22.852788875602442,
+        "BILB-EUS": -27.58810475051638,
+        "VIGO-GAL": -10.64684125086063
+      },
+      "s2": {
+        "MADR-CEN": 95.8527153750072,
+        "BARC-CAT": 85.80621228656254,
+        "VALE-LEV": 94.30234253446808,
+        "SEVI-AND": 80.52572931126926,
+        "BILB-EUS": 130.6473599449622,
+        "VIGO-GAL": 68.86292713990667
+      },
+      "s3": {
+        "MADR-CEN": 52.20461428575454,
+        "BARC-CAT": 46.85049462918389,
+        "VALE-LEV": 24.763622875835694,
+        "SEVI-AND": 96.19015622970655,
+        "BILB-EUS": 37.95668236210262,
+        "VIGO-GAL": 13.169403038496759
+      },
+      "tot": {
+        "MADR-CEN": 84.88112015972897,
+        "BARC-CAT": 88.74518153979974,
+        "VALE-LEV": 109.4778606597874,
+        "SEVI-AND": 153.86309666537335,
+        "BILB-EUS": 141.01593755654844,
+        "VIGO-GAL": 71.3854889275428
+      },
+      "tiers": {
+        "MADR-CEN": "HOLD_CAMPAIGN",
+        "BARC-CAT": "HOLD_CAMPAIGN",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
+    },
+    "drop_S2": {
+      "s1": {
+        "MADR-CEN": 111.91872380952381,
+        "BARC-CAT": 116.59216349206349,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 65.8336736111111,
+        "BILB-EUS": 48.428863095238086,
+        "VIGO-GAL": 24.746915064102538
+      },
+      "s2": {
+        "MADR-CEN": 112.30007559243492,
+        "BARC-CAT": 96.49730838327935,
+        "VALE-LEV": 143.07268053277846,
+        "SEVI-AND": 91.60274074651443,
+        "BILB-EUS": 153.2594516471369,
+        "VIGO-GAL": 83.55419747520143
+      },
+      "s3": {
+        "MADR-CEN": 52.20461428575454,
+        "BARC-CAT": 46.85049462918389,
+        "VALE-LEV": 24.763622875835694,
+        "SEVI-AND": 96.19015622970655,
+        "BILB-EUS": 37.95668236210262,
+        "VIGO-GAL": 13.169403038496759
+      },
+      "tot": {
+        "MADR-CEN": 276.42341368771326,
+        "BARC-CAT": 259.93996650452675,
+        "VALE-LEV": 209.051174791398,
+        "SEVI-AND": 253.62657058733208,
+        "BILB-EUS": 239.6449971044776,
+        "VIGO-GAL": 121.47051557780073
+      },
+      "tiers": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "AUTHORIZE_ROLLOUT",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
+    },
+    "drop_S3": {
+      "s1": {
+        "MADR-CEN": 111.91872380952381,
+        "BARC-CAT": 116.59216349206349,
+        "VALE-LEV": 41.21487138278386,
+        "SEVI-AND": 65.8336736111111,
+        "BILB-EUS": 48.428863095238086,
+        "VIGO-GAL": 24.746915064102538
+      },
+      "s2": {
+        "MADR-CEN": 95.8527153750072,
+        "BARC-CAT": 85.80621228656254,
+        "VALE-LEV": 94.30234253446808,
+        "SEVI-AND": 80.52572931126926,
+        "BILB-EUS": 130.6473599449622,
+        "VIGO-GAL": 68.86292713990667
+      },
+      "s3": {
+        "MADR-CEN": -47.776882668750076,
+        "BARC-CAT": -28.75084187443635,
+        "VALE-LEV": -36.92092746428368,
+        "SEVI-AND": -11.599998436590562,
+        "BILB-EUS": -34.48510147457639,
+        "VIGO-GAL": -35.06407869901836
+      },
+      "tot": {
+        "MADR-CEN": 159.9945565157809,
+        "BARC-CAT": 173.64753390418966,
+        "VALE-LEV": 98.59628645296827,
+        "SEVI-AND": 134.7594044857898,
+        "BILB-EUS": 144.5911215656239,
+        "VIGO-GAL": 58.54576350499085
+      },
+      "tiers": {
+        "MADR-CEN": "HOLD_CAMPAIGN",
+        "BARC-CAT": "HOLD_CAMPAIGN",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
       }
     }
   },
-  "figures": [
-    {
-      "id": "C1_wien_iv_promo_margin_eur_k",
-      "golden": 183.15,
-      "exact": 183.1540417429193,
-      "band": [
-        166.91338219690473,
-        188.27795702664184
-      ]
-    },
-    {
-      "id": "C2_graz_shelftag_dilution_eur_k",
-      "golden": 181.58,
-      "exact": 181.5797412584019,
-      "band": [
-        181.5110846856786,
-        181.8807069157588
-      ]
-    },
-    {
-      "id": "C3_inns_staging_shortfall_eur_k",
-      "golden": 279.15,
-      "exact": 279.15000000000003,
-      "band": [
-        255.07499999999993,
-        292.65000000000003
-      ]
-    },
-    {
-      "id": "A_WIEN_OST",
-      "golden": -58.67,
-      "exact": -58.66724451109269,
-      "band": [
-        -80.90905588015542,
-        -47.444466034249984
-      ]
-    },
-    {
-      "id": "A_GRAZ_STEI",
-      "golden": -43.54,
-      "exact": -43.540487824391874,
-      "band": [
-        -72.44621616928532,
-        -30.72232459416753
-      ]
-    },
-    {
-      "id": "A_INNS_TIR",
-      "golden": -186.24,
-      "exact": -186.23514250088093,
-      "band": [
-        -222.71115317930526,
-        -157.87506875224085
-      ]
-    },
-    {
-      "id": "A_LINZ_DON",
-      "golden": 77.34,
-      "exact": 77.33993737984326,
-      "band": [
-        54.67020529850686,
-        85.31663152429701
-      ]
-    },
-    {
-      "id": "A_SALZ_ALP",
-      "golden": 89.99,
-      "exact": 89.99059670680971,
-      "band": [
-        70.61299483080609,
-        98.6552091488432
-      ]
-    },
-    {
-      "id": "A_KLAG_KAR",
-      "golden": 210.8,
-      "exact": 210.8003617225283,
-      "band": [
-        183.68049354219494,
-        218.52678813023948
-      ]
-    },
-    {
-      "id": "A_POLT_NIED",
-      "golden": 268.92,
-      "exact": 268.92248090534383,
-      "band": [
-        241.88960611016023,
-        283.26157827112627
-      ]
-    },
-    {
-      "id": "A_hold_group_mean_eur_k",
-      "golden": -96.15,
-      "exact": -96.14762494545516,
-      "band": [
-        -123.1072818824202,
-        -84.31598374584904
-      ]
-    },
-    {
-      "id": "A_authorize_group_mean_eur_k",
-      "golden": 239.86,
-      "exact": 239.86142131393606,
-      "band": [
-        213.21000988153776,
-        249.0156630119851
-      ]
-    },
-    {
-      "id": "A_chain_mean_margin_eur_k",
-      "golden": 51.23,
-      "exact": 51.23007169687994,
-      "band": [
-        26.45840981419931,
-        59.76450317285615
-      ]
-    },
-    {
-      "id": "A_authorized_chain_profit_eur_k",
-      "golden": 647.05,
-      "exact": 647.0533767145251,
-      "band": [
-        554.1008370191907,
-        676.216252618838
-      ]
-    }
-  ]
+  "controls": {
+    "active_regions": 6,
+    "drafts_dropped_roster": 2,
+    "drafts_dropped_s1": 2,
+    "drafts_dropped_s2": 6,
+    "drafts_dropped_sku": 1,
+    "drafts_dropped_s3": 2,
+    "s1_raw_rows": 6600,
+    "s1_clean_rows": 6480,
+    "s1_dups_dropped": 120,
+    "s1_slash_dates": 1425,
+    "s1_legacy_mapped": 2160,
+    "s2_raw_rows": 8584,
+    "s2_clean_rows": 8424,
+    "s2_dups_dropped": 160,
+    "s2_slash_dates": 1895,
+    "s2_legacy_mapped": 2808,
+    "s3_raw_rows": 30220,
+    "s3_clean_rows": 30000,
+    "s3_dups_dropped": 220,
+    "s3_slash_dates": 6578,
+    "s3_legacy_mapped": 0,
+    "s3_scanned_rows": 7609,
+    "s3_unlabelled_rows": 22391
+  },
+  "alt_ranges": {
+    "s1_cs_barc": [
+      115.85,
+      119.05
+    ],
+    "s1_cs_vigo": [
+      21.42,
+      25.93
+    ],
+    "s1_sa_barc": [
+      106.69,
+      117.23
+    ],
+    "s1_sa_vigo": [
+      17.79,
+      24.8
+    ],
+    "s2_rob_vale": [
+      90.56,
+      94.36
+    ],
+    "s2_rob_bilb": [
+      127.82,
+      130.64
+    ],
+    "s2_sub_vale": [
+      93.93,
+      94.45
+    ],
+    "s2_sub_bilb": [
+      129.42,
+      130.63
+    ],
+    "s3_em_sevi": [
+      94.95,
+      98.02
+    ],
+    "s3_em_vigo": [
+      11.42,
+      14.97
+    ],
+    "s3_bb_sevi": [
+      91.82,
+      100.61
+    ],
+    "s3_bb_vigo": [
+      8.85,
+      14.67
+    ]
+  },
+  "call_summary": "AUTH:BARC-CAT,BILB-EUS,MADR-CEN,SEVI-AND|HOLD:VALE-LEV,VIGO-GAL",
+  "summary_scalars": {
+    "line_eurk_int": 180,
+    "n_clusters_total": 180,
+    "n_months_panel": 36,
+    "n_weeks_panel": 156,
+    "n_weeks_campaign": 12,
+    "vale_joint_disc_pct": 25.0,
+    "sevi_true_lift_pp": 21.861399143115122,
+    "sevi_lab_lift_pp": -2.222948676037917,
+    "sevi_scan_ctrl_pct": 10.639999999999999,
+    "sevi_scan_trt_pct": 34.96,
+    "sevi_lab_ctrl_pct": 57.14285714285714,
+    "sevi_lab_trt_pct": 54.91990846681922,
+    "e_cap_own": -2.400202595635974,
+    "e_bean_own": -2.3087167341190464,
+    "e_rtd_own": -2.2349390598976004,
+    "e_cap_cross_bean": 0.8522461564871919,
+    "e_cap_cross_rtd": 0.8035336892619498,
+    "e_cap_net": -0.7444227498868323,
+    "e_own_mean": -2.3146194632175403,
+    "e_net_mean": -0.7222280115622537
+  },
+  "r1_controls": {
+    "active_regions": 6,
+    "drafts_dropped_total": 13,
+    "s1_clean_rows": 6480,
+    "s2_clean_rows": 8424,
+    "s3_clean_rows": 30000
+  },
+  "step1_key": {
+    "BARC-CAT": 116.59,
+    "VIGO-GAL": 24.75
+  },
+  "step2_key": {
+    "VALE-LEV": 94.3,
+    "BILB-EUS": 130.65
+  },
+  "step3_key": {
+    "SEVI-AND": 96.19,
+    "VIGO-GAL": 13.17
+  },
+  "composite_falsification_golden": 1.0
 }

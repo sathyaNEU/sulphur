@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Build ag_task11/target/ (13 files) and zip ag_task11/target.zip with distinct Europe/Vienna CET mtimes."""
-import argparse
+"""Build ag_task11 v3 target/ directory and deterministic target.zip (Europe/Madrid)."""
+from __future__ import annotations
+
 import datetime as dt
 import os
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-ROOT = os.path.dirname(TASK_DIR)
+REPO = os.path.dirname(TASK_DIR)
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
 import docs  # noqa: E402
 import pack  # noqa: E402
@@ -17,42 +19,33 @@ import postprocess  # noqa: E402
 
 TARGET_DIR = os.path.join(TASK_DIR, "target")
 TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-CET = dt.timezone(dt.timedelta(hours=1))
-
-FILE_MTIMES = {
-    "canteen_catering_invoices_2026.json": dt.datetime(2026, 10, 19, 15, 14, 12, tzinfo=CET),
-    "alpine_trade_fair_expenses_2026.csv": dt.datetime(2026, 10, 21, 10, 42, 26, tzinfo=CET),
-    "milk_tanker_maintenance_2026.csv": dt.datetime(2026, 10, 23, 14, 18, 40, tzinfo=CET),
-    "dairy_sku_catalog_and_margins_2026.tsv": dt.datetime(2026, 10, 26, 11, 22, 16, tzinfo=CET),
-    "store_panel_directory_2026.csv": dt.datetime(2026, 10, 27, 16, 10, 32, tzinfo=CET),
-    "retail_pos_weekly_scans_2024_2026.csv": dt.datetime(2026, 10, 28, 14, 36, 48, tzinfo=CET),
-    "wholesale_dairy_procurement_costs_2024_2026.csv": dt.datetime(2026, 10, 28, 16, 12, 14, tzinfo=CET),
-    "multichannel_shelftag_baskets_2025_2026.csv": dt.datetime(2026, 10, 29, 10, 28, 22, tzinfo=CET),
-    "retail_partner_banner_master.xlsx": dt.datetime(2026, 10, 29, 13, 45, 18, tzinfo=CET),
-    "ERP_Channel_Cutover_Note_2025.pdf": dt.datetime(2026, 10, 29, 16, 5, 10, tzinfo=CET),
-    "coldstore_historical_stockouts_2025_2026.csv": dt.datetime(2026, 10, 30, 11, 24, 16, tzinfo=CET),
-    "coldstore_campaign_schedule_2027.csv": dt.datetime(2026, 10, 30, 14, 18, 34, tzinfo=CET),
-    "AFG_Trade_Promo_Governance_2027.pdf": dt.datetime(2026, 10, 31, 9, 52, 20, tzinfo=CET),
-}
+UTC = dt.timezone.utc
 
 
-def build_target(out_dir=None):
-    dest = out_dir or TARGET_DIR
-    os.makedirs(dest, exist_ok=True)
-    pack.TARGET_DIR = dest
-    docs.TARGET_DIR = dest
-    pack.generate_pack()
-    docs.generate_docs()
-    postprocess.own_mtimes(dest, FILE_MTIMES)
-    if out_dir is None:
-        postprocess.zip_folder(dest, TARGET_ZIP, zone="Europe/Vienna")
-        print(f"Built {TARGET_ZIP} with {len(os.listdir(dest))} files.")
+def build_target(out_dir: str | None = None, write_zip: bool = True) -> None:
+    out_dir = out_dir or TARGET_DIR
+    if os.path.exists(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    pack.generate_pack(out_dir)
+    docs.build_all_pdfs(out_dir)
+    csv_stamps = {
+        "region_code_crosswalk.csv": dt.datetime(2026, 12, 11, 8, 22, 14, tzinfo=UTC),
+        "ctv_regional_panel_2024_2026.csv": dt.datetime(2026, 12, 31, 8, 15, 30, tzinfo=UTC),
+        "weekly_sku_price_volume_2024_2026.csv": dt.datetime(2026, 12, 31, 8, 28, 12, tzinfo=UTC),
+        "shopper_campaign_panel_2025_2026.csv": dt.datetime(2026, 12, 31, 8, 42, 47, tzinfo=UTC),
+        "warehouse_forklift_service_2026.csv": dt.datetime(2026, 12, 29, 13, 19, 5, tzinfo=UTC),
+    }
+    postprocess.own_mtimes(out_dir, csv_stamps)
+    if write_zip:
+        postprocess.zip_folder(out_dir, TARGET_ZIP, zone="Europe/Madrid")
+        print(f"Built {TARGET_ZIP} with {len(os.listdir(out_dir))} files.")
     else:
-        print(f"Built scratch pack in {dest} with {len(os.listdir(dest))} files.")
+        print(f"Built scratch pack in {out_dir} with {len(os.listdir(out_dir))} files.")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=None)
-    args = ap.parse_args()
-    build_target(out_dir=args.out)
+    if len(sys.argv) > 1:
+        build_target(sys.argv[1], write_zip=False)
+    else:
+        build_target(TARGET_DIR, write_zip=True)

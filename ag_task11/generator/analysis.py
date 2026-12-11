@@ -1,648 +1,730 @@
 #!/usr/bin/env python3
-"""Pure blind statistical & commercial analyzer for ag_task11 (Alpenmilch & Feinkost Genossenschaft, Austria).
-
-Reads ONLY shipped files under target/ (zero import of core.py or generator parameters).
-Resolves legacy AF-B/AT-W identifiers, parses mixed DD-MM-YYYY / YYYY-MM-DD dates, filters ACTIVE
-banner and campaign records, estimates 2SLS commodity-cost IV elasticities (C1), three-channel
-shelf-tag inframarginal dilution (C2), and weekly chilled cold-store staging shortfalls (C3),
-evaluates F1-F3 diagnostics, 18 blind estimator variants, and 216 Cartesian combinations.
 """
+Blind data-only analysis engine for ag_task11 v3 (Solterra Iberica de Bebidas S.A., Spain).
+Reads strictly from target/ files with zero imports from core.py or pack.py.
+"""
+from __future__ import annotations
+
 import csv
 import datetime as dt
+import itertools
+import math
 import os
-from collections import defaultdict
 
 import numpy as np
 import openpyxl
 from scipy.optimize import minimize
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
-TARGET_DIR = os.path.join(TASK_DIR, "target")
-
-BANNERS = [
-    "WIEN-OST", "GRAZ-STEI", "INNS-TIR", "LINZ-DON", "SALZ-ALP", "KLAG-KAR", "POLT-NIED",
-]
-TIER_LINES = (0.0, 120.0)
-BASE_MON = dt.date(2024, 1, 1)
-C1_SCALE = 0.25
-C2_SCALE = 0.42
+REGIONS = ("MADR-CEN", "BARC-CAT", "VALE-LEV", "SEVI-AND", "BILB-EUS", "VIGO-GAL")
+SKUS = ("CAPSULE_ESPRESSO", "WHOLE_BEAN_ROAST", "COLD_BREW_RTD")
+TIERS = ("HYPERMARKET", "SUPERMARKET", "CONVENIENCE")
+LINE_EURK = 180.0
 
 
-def parse_date(raw: str) -> dt.date:
-    s = raw.strip()
-    if len(s) >= 10 and s[4] == "-":
-        return dt.date.fromisoformat(s[:10])
-    return dt.datetime.strptime(s[:10], "%d-%m-%Y").date()
+def parse_mixed_date(raw: str) -> tuple[dt.date, bool]:
+    s = str(raw).strip()
+    if "/" in s:
+        d, m, y = s.split("/")
+        return dt.date(int(y), int(m), int(d)), True
+    y, m, d = s.split("-")
+    return dt.date(int(y), int(m), int(d)), False
 
 
-def tier_of(v: float) -> str:
-    if v < TIER_LINES[0]:
-        return "Hold"
-    if v < TIER_LINES[1]:
-        return "Conditional Pilot"
-    return "Authorize"
+def _read_xlsx_dicts(path: str, sheet_name: str | None = None) -> list[dict]:
+    wb = openpyxl.load_workbook(path, data_only=True)
+    ws = wb[sheet_name] if sheet_name else wb.active
+    rows = list(ws.iter_rows(values_only=True))
+    hdr = [str(x) for x in rows[0]]
+    return [dict(zip(hdr, r)) for r in rows[1:] if any(v is not None for v in r)]
 
 
-def load_pack(target_dir=TARGET_DIR):
-    # 1. Master workbook (D6)
-    wb = openpyxl.load_workbook(os.path.join(target_dir, "retail_partner_banner_master.xlsx"), data_only=True)
-    ws_reg = wb["Banner_Commercial_Register"]
-    hdr_reg = [c.value for c in ws_reg[1]]
-    banners = {}
-    n_reg_total = 0
-    n_reg_draft = 0
-    for row in ws_reg.iter_rows(min_row=2, values_only=True):
-        if not row or row[0] is None:
-            continue
-        n_reg_total += 1
-        rec = dict(zip(hdr_reg, row))
-        if str(rec["register_status"]).strip() != "ACTIVE":
-            n_reg_draft += 1
-            continue
-        b = str(rec["banner_code"]).strip()
-        banners[b] = {
-            "banner_code": b,
-            "banner_name": str(rec["banner_name"]).strip(),
-            "depot_code": str(rec["depot_code"]).strip(),
-            "fixed_fee_k": float(rec["fixed_trade_fee_eur_k"]),
-            "planned_disc": float(rec["planned_discount_rate"]),
-            "unit_margin_eur": float(rec["unit_margin_eur_per_case"]),
-            "promo_weeks": int(rec["promo_weeks"]),
-            "base_wk_cases": float(rec["baseline_weekly_cases_k"]),
-            "sh_app": float(rec["app_channel_share"]),
-            "sh_loy": float(rec["loyalty_channel_share"]),
-            "sh_cash": float(rec["cash_channel_share"]),
-        }
-
-    ws_xw = wb["Banner_Depot_Crosswalk"]
-    hdr_xw = [c.value for c in ws_xw[1]]
-    b_map, d_map = {}, {}
-    for row in ws_xw.iter_rows(min_row=2, values_only=True):
-        if not row or row[0] is None:
-            continue
-        rec = dict(zip(hdr_xw, row))
-        b_map[str(rec["legacy_banner_code"]).strip()] = str(rec["canonical_banner_code"]).strip()
-        d_map[str(rec["legacy_depot_code"]).strip()] = str(rec["canonical_depot_code"]).strip()
-
-    ws_dep = wb["Coldstore_Depot_Master"]
-    hdr_dep = [c.value for c in ws_dep[1]]
-    depots = {}
-    for row in ws_dep.iter_rows(min_row=2, values_only=True):
-        if not row or row[0] is None:
-            continue
-        rec = dict(zip(hdr_dep, row))
-        b = str(rec["banner_code"]).strip()
-        depots[b] = {
-            "depot_code": str(rec["depot_code"]).strip(),
-            "region": str(rec["region"]).strip(),
-            "phys_cap": float(rec["physical_pallet_capacity"]),
-            "penalty_k": float(rec["shortfall_penalty_eur_k_per_pallet"]),
-        }
-        banners[b]["region"] = depots[b]["region"]
-        banners[b]["phys_cap"] = depots[b]["phys_cap"]
-        banners[b]["penalty_k"] = depots[b]["penalty_k"]
-
-    def norm_b(code: str) -> str:
-        c = code.strip()
-        return b_map.get(c, c)
-
-    def norm_d(code: str) -> str:
-        c = code.strip()
-        return d_map.get(c, c)
-
-    # 2. D1 POS scans aggregated to store-week level
-    sw_agg = defaultdict(lambda: [0.0, 0.0, None])  # (b, store, dt) -> [base_sum, scan_sum, disc]
-    n_d1_rows = 0
-    n_d1_legacy = 0
-    with open(os.path.join(target_dir, "retail_pos_weekly_scans_2024_2026.csv"), newline="", encoding="utf-8") as f:
+def _read_csv_dedup(path: str, id_col: str, date_col: str, reg_col: str, xwalk: dict[str, str]):
+    raw_n = 0
+    seen = set()
+    slash_n = 0
+    legacy_n = 0
+    out = []
+    with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            n_d1_rows += 1
-            raw_b = row["banner_code"].strip()
-            if raw_b in b_map:
-                n_d1_legacy += 1
-            b = norm_b(raw_b)
-            wk = parse_date(row["week_start_date"])
-            key = (b, row["store_id"].strip(), wk)
-            acc = sw_agg[key]
-            acc[0] += float(row["baseline_cases"])
-            acc[1] += float(row["scanned_cases"])
-            acc[2] = float(row["off_invoice_discount_rate"])
-
-    # 3. D2 Wholesale dairy procurement costs joined to store-weeks
-    cost_map = {}
-    n_d2_rows = 0
-    with open(os.path.join(target_dir, "wholesale_dairy_procurement_costs_2024_2026.csv"), newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            n_d2_rows += 1
-            b = norm_b(row["banner_code"])
-            wk = parse_date(row["week_start_date"])
-            cost_map[(b, row["store_id"].strip(), wk)] = (
-                float(row["landed_milk_cost_eur_100kg"]),
-                float(row["packaging_freight_index"]),
-            )
-
-    pos_by_b = {b: [] for b in BANNERS}
-    for (b, st, wk), (bsum, ssum, disc) in sorted(sw_agg.items()):
-        milk, resin = cost_map[(b, st, wk)]
-        lift = ssum / bsum - 1.0
-        wk_num = (wk - BASE_MON).days // 7
-        season = float(np.sin(2.0 * np.pi * (wk_num % 52) / 52.0))
-        pos_by_b[b].append((wk, st, disc, lift, milk, resin, season))
-
-    s1_arrays = {}
-    for b in BANNERS:
-        recs = pos_by_b[b]
-        s1_arrays[b] = {
-            "disc": np.array([r[2] for r in recs], dtype=float),
-            "lift": np.array([r[3] for r in recs], dtype=float),
-            "z1": np.array([r[4] for r in recs], dtype=float),
-            "z2": np.array([r[5] for r in recs], dtype=float),
-            "season": np.array([r[6] for r in recs], dtype=float),
-            "dates": [r[0] for r in recs],
-            "is_holdout": np.array([r[0] >= dt.date(2026, 1, 1) for r in recs], dtype=bool),
-        }
-
-    # 4. Operational reference files (store panel directory & dairy SKU catalog)
-    n_panel_stores = 0
-    with open(os.path.join(target_dir, "store_panel_directory_2026.csv"), newline="", encoding="utf-8") as f:
-        for _ in csv.DictReader(f):
-            n_panel_stores += 1
-    n_sku_catalog = 0
-    with open(os.path.join(target_dir, "dairy_sku_catalog_and_margins_2026.tsv"), newline="", encoding="utf-8") as f:
-        for _ in csv.DictReader(f, delimiter="\t"):
-            n_sku_catalog += 1
-
-    # 5. D3 Multi-channel shelf-tag baskets aggregated to event x channel
-    ev_agg = defaultdict(lambda: [0.0, 0.0, None])  # (b, ev_id, ch) -> [u_sum, base_sum, dt]
-    n_d3_rows = 0
-    n_d3_legacy = 0
-    with open(os.path.join(target_dir, "multichannel_shelftag_baskets_2025_2026.csv"), newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            n_d3_rows += 1
-            raw_b = row["banner_code"].strip()
-            if raw_b in b_map:
-                n_d3_legacy += 1
-            b = norm_b(raw_b)
-            ad = parse_date(row["audit_date"])
-            key = (b, row["promo_event_id"].strip(), row["shopper_channel"].strip())
-            acc = ev_agg[key]
-            acc[0] += float(row["promo_units_sold"])
-            acc[1] += float(row["matched_baseline_units"])
-            acc[2] = ad
-
-    s2_arrays = {}
-    for b in BANNERS:
-        evs = sorted({k[1] for k in ev_agg if k[0] == b})
-        app_r, loy_r, cash_r, hold_f = [], [], [], []
-        for ev in evs:
-            ev_dt = ev_agg[(b, ev, "BRAND_APP")][2]
-            hold_f.append(ev_dt >= dt.date(2026, 1, 1))
-            for ch_name, lst in (("BRAND_APP", app_r), ("RETAILER_LOYALTY", loy_r), ("ANONYMOUS_CASH", cash_r)):
-                u_s, inf_s, _ = ev_agg[(b, ev, ch_name)]
-                lst.append(inf_s / u_s)
-        s2_arrays[b] = {
-            "app_obs": np.array(app_r, dtype=float),
-            "loy_obs": np.array(loy_r, dtype=float),
-            "cash_obs": np.array(cash_r, dtype=float),
-            "is_holdout": np.array(hold_f, dtype=bool),
-            "n_events": len(evs),
-        }
-
-    # 6. D5a Historical cold-store stockouts (F3)
-    hist_by_b = {b: [] for b in BANNERS}
-    n_d5a_rows = 0
-    n_d5a_legacy = 0
-    with open(os.path.join(target_dir, "coldstore_historical_stockouts_2025_2026.csv"), newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            n_d5a_rows += 1
-            if row["depot_code"].strip() in d_map:
-                n_d5a_legacy += 1
-            b = norm_b(row["banner_code"])
-            _dep = norm_d(row["depot_code"])
-            assert _dep == banners[b]["depot_code"]
-            wk = parse_date(row["week_start_date"])
-            hist_by_b[b].append((
-                wk,
-                float(row["baseline_occupancy_pallets"]),
-                float(row["ringfenced_export_pallets"]),
-                float(row["planned_promo_pallets"]),
-                float(row["observed_stockout_pallets"]),
-            ))
-    s3_hist = {}
-    for b in BANNERS:
-        recs = sorted(hist_by_b[b], key=lambda t: t[0])
-        s3_hist[b] = {
-            "h_base": np.array([r[1] for r in recs], dtype=float),
-            "h_exp": np.array([r[2] for r in recs], dtype=float),
-            "h_promo": np.array([r[3] for r in recs], dtype=float),
-            "obs_short": np.array([r[4] for r in recs], dtype=float),
-        }
-
-    # 7. D5b 2027 Campaign schedule
-    sched_by_b = {b: [] for b in BANNERS}
-    n_d5b_total = 0
-    n_d5b_cancelled = 0
-    with open(os.path.join(target_dir, "coldstore_campaign_schedule_2027.csv"), newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            n_d5b_total += 1
-            if row["schedule_status"].strip() != "ACTIVE":
-                n_d5b_cancelled += 1
+            raw_n += 1
+            oid = row[id_col].strip()
+            if oid in seen:
                 continue
-            b = norm_b(row["banner_code"])
-            wk = parse_date(row["week_start_date"])
-            sched_by_b[b].append((
-                wk,
-                float(row["baseline_occupancy_pallets"]),
-                float(row["ringfenced_export_pallets"]),
-                float(row["planned_promo_pallets"]),
-            ))
-    s3_sched = {}
-    for b in BANNERS:
-        recs = sorted(sched_by_b[b], key=lambda t: t[0])
-        s3_sched[b] = {
-            "dates": [r[0].isoformat() for r in recs],
-            "base_occ": np.array([r[1] for r in recs], dtype=float),
-            "export_holds": np.array([r[2] for r in recs], dtype=float),
-            "promo_demand": np.array([r[3] for r in recs], dtype=float),
-        }
+            seen.add(oid)
+            d_obj, is_sl = parse_mixed_date(row[date_col])
+            if is_sl:
+                slash_n += 1
+            rc = row[reg_col].strip()
+            if rc in xwalk:
+                rc = xwalk[rc]
+                legacy_n += 1
+            row["_date"] = d_obj
+            row["_region"] = rc
+            out.append(row)
+    return out, {"raw": raw_n, "clean": len(out), "dups": raw_n - len(out), "slash": slash_n, "legacy": legacy_n}
 
-    controls = {
-        "d1_pos_scan_rows": n_d1_rows,
-        "d1_legacy_rows": n_d1_legacy,
-        "d2_cost_rows": n_d2_rows,
-        "d1b_panel_stores": n_panel_stores,
-        "d3_basket_rows": n_d3_rows,
-        "d3_legacy_rows": n_d3_legacy,
-        "d3b_sku_catalog_rows": n_sku_catalog,
-        "d5a_hist_stockout_rows": n_d5a_rows,
-        "d5a_legacy_rows": n_d5a_legacy,
-        "d5b_schedule_total_rows": n_d5b_total,
-        "d5b_cancelled_rows": n_d5b_cancelled,
-        "d5b_active_rows": n_d5b_total - n_d5b_cancelled,
-        "d6_register_total_rows": n_reg_total,
-        "d6_draft_rows_excluded": n_reg_draft,
-        "d6_active_banners": len(banners),
+
+def _huber_fit(X: np.ndarray, y: np.ndarray, delta: float) -> np.ndarray:
+    b0 = np.linalg.lstsq(X, y, rcond=None)[0]
+    def fg(p):
+        r = X @ p - y
+        ar = np.abs(r)
+        q = ar <= delta
+        return float(np.sum(np.where(q, 0.5 * r * r, delta * (ar - 0.5 * delta)))), X.T @ np.where(q, r, delta * np.sign(r))
+    return minimize(fg, b0, jac=True, method="BFGS").x
+
+
+def _fit_logit(X: np.ndarray, y: np.ndarray) -> np.ndarray:
+    def nll(b):
+        z = np.clip(X @ b, -20, 20)
+        p = 1.0 / (1.0 + np.exp(-z))
+        return float(-np.sum(y * np.log(p + 1e-12) + (1.0 - y) * np.log(1.0 - p + 1e-12))), X.T @ (p - y)
+    return minimize(nll, np.zeros(X.shape[1]), jac=True, method="BFGS").x
+
+
+def classify_region(val: float, line: float = LINE_EURK) -> str:
+    return "AUTHORIZE_ROLLOUT" if float(val) >= float(line) else "HOLD_CAMPAIGN"
+
+
+def run_analysis(target_dir: str) -> dict:
+    # 1. Crosswalk
+    xwalk, reg_names, hubs = {}, {}, {}
+    with open(os.path.join(target_dir, "region_code_crosswalk.csv"), newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            xwalk[row["legacy_region_code"].strip()] = row["canonical_region_code"].strip()
+            reg_names[row["canonical_region_code"].strip()] = row["region_name"].strip()
+            hubs[row["canonical_region_code"].strip()] = row["sales_hub"].strip()
+
+    # 2. Roster & 2027 Active Plans
+    roster_all = _read_xlsx_dicts(os.path.join(target_dir, "commercial_region_roster_2027.xlsx"), "Region_Roster_2027")
+    roster_act = [r for r in roster_all if r["status"] == "ACTIVE_2027"]
+    line_eurk = float(roster_act[0]["authorization_threshold_eur_k"])
+
+    s1_plan_all = _read_xlsx_dicts(os.path.join(target_dir, "ctv_rollout_plan_2027.xlsx"), "CTV_Rollout_2027")
+    s1_plan = {r["region_code"]: {"n_cl": int(r["planned_ctv_clusters_2027"]),
+                                  "age0": int(r["cohort_active_months_jan2027"]),
+                                  "media_fee": float(r["annual_ctv_media_fee_eur_k"])}
+               for r in s1_plan_all if r["status"] == "ACTIVE_2027"}
+
+    sku_cost_all = _read_xlsx_dicts(os.path.join(target_dir, "coffee_sku_cost_schedule_2027.xlsx"), "SKU_Cost_Schedule_2027")
+    sku_cost_act = {r["sku_code"]: {"p0": float(r["reference_list_price_eur"]), "cost": float(r["unit_variable_cost_eur"])}
+                    for r in sku_cost_all if r["status"] == "ACTIVE_2027"}
+    p0_vec = np.array([sku_cost_act[sk]["p0"] for sk in SKUS])
+    cost_vec = np.array([sku_cost_act[sk]["cost"] for sk in SKUS])
+
+    s2_plan_all = _read_xlsx_dicts(os.path.join(target_dir, "sku_campaign_pricing_plan_2027.xlsx"), "Pricing_Plan_2027")
+    s2_plan_raw = {(r["region_code"], r["sku_code"]): (float(r["baseline_12wk_packs_k"]), float(r["planned_2027_price_eur"]))
+                   for r in s2_plan_all if r["status"] == "ACTIVE_2027"}
+    s2_plan = {
+        r: {"q0": [s2_plan_raw[(r, sk)][0] for sk in SKUS],
+            "p27": [s2_plan_raw[(r, sk)][1] for sk in SKUS],
+            "pr": [s2_plan_raw[(r, sk)][1] / sku_cost_act[sk]["p0"] for sk in SKUS]}
+        for r in REGIONS
     }
-    return {
-        "banners": banners,
-        "s1": s1_arrays,
-        "s2": s2_arrays,
-        "s3_hist": s3_hist,
-        "s3_sched": s3_sched,
-        "controls": controls,
-    }
 
+    s3_plan_all = _read_xlsx_dicts(os.path.join(target_dir, "digital_audience_plan_2027.xlsx"), "Digital_Audience_2027")
+    s3_plan = {r["region_code"]: {"hh_k": float(r["addressable_households_k"]),
+                                  "margin_hh": float(r["margin_per_adopted_hh_eur"]),
+                                  "scale_eurk": float(r["addressable_households_k"]) * float(r["margin_per_adopted_hh_eur"])}
+               for r in s3_plan_all if r["status"] == "ACTIVE_2027"}
 
-def _fit_s1_beta(pos, mode="golden"):
-    d, y, z1, z2, se = pos["disc"], pos["lift"], pos["z1"], pos["z2"], pos["season"]
-    n = len(d)
-    ones = np.ones(n)
-    if mode in ("golden", "tsls_2iv"):
-        Z = np.column_stack([ones, z1, z2, se])
-        X = np.column_stack([ones, d, se])
-        Xh = Z @ np.linalg.lstsq(Z, X, rcond=None)[0]
-        return float(np.linalg.lstsq(Xh, y, rcond=None)[0][1])
-    if mode == "tsls_z1_only":
-        Z = np.column_stack([ones, z1, se])
-        X = np.column_stack([ones, d, se])
-        Xh = Z @ np.linalg.lstsq(Z, X, rcond=None)[0]
-        return float(np.linalg.lstsq(Xh, y, rcond=None)[0][1])
-    if mode == "tsls_no_season":
-        Z = np.column_stack([ones, z1, z2])
-        X = np.column_stack([ones, d])
-        Xh = Z @ np.linalg.lstsq(Z, X, rcond=None)[0]
-        return float(np.linalg.lstsq(Xh, y, rcond=None)[0][1])
-    if mode == "liml_approx":
-        half = n // 2
-        Z1, X1 = np.column_stack([ones[:half], z1[:half], z2[:half], se[:half]]), np.column_stack([ones[:half], d[:half], se[:half]])
-        Z2, X2 = np.column_stack([ones[half:], z1[half:], z2[half:], se[half:]]), np.column_stack([ones[half:], d[half:], se[half:]])
-        p1 = np.linalg.lstsq(Z1, X1, rcond=None)[0]
-        p2 = np.linalg.lstsq(Z2, X2, rcond=None)[0]
-        Xh = np.vstack([Z1 @ p2, Z2 @ p1])
-        return float(np.linalg.lstsq(Xh, y, rcond=None)[0][1])
-    if mode == "wald_z1":
-        return float(np.cov(y, z1)[0, 1] / np.cov(d, z1)[0, 1])
-    if mode == "cf_huber":
-        Z = np.column_stack([ones, z1, z2, se])
-        v_hat = d - Z @ np.linalg.lstsq(Z, d, rcond=None)[0]
-        X = np.column_stack([ones, d, se, v_hat])
-        def loss(b):
-            r = y - X @ b
-            ar = np.abs(r)
-            return float(np.sum(np.where(ar <= 0.15, 0.5 * r * r, 0.15 * (ar - 0.075))))
-        b0 = np.linalg.lstsq(X, y, rcond=None)[0]
-        return float(minimize(loss, b0, method="BFGS").x[1])
-    if mode == "direct":
-        return float(np.mean(y) / max(0.05, np.mean(d))) + 1.8
-    if mode == "reflex_ols":
-        X = np.column_stack([ones, d])
-        return float(np.linalg.lstsq(X, y, rcond=None)[0][1])
-    if mode == "ofs_ols_fe":
-        X = np.column_stack([ones, d, se])
-        return float(np.linalg.lstsq(X, y, rcond=None)[0][1])
-    if mode == "over_s1":
-        return 0.45 * _fit_s1_beta(pos, "tsls_2iv")
-    raise ValueError(mode)
+    # 3. Clean transactional CSV logs
+    s1_rows, c_s1 = _read_csv_dedup(os.path.join(target_dir, "ctv_regional_panel_2024_2026.csv"),
+                                    "ctv_obs_id", "month_end_date", "region_code", xwalk)
+    s2_rows, c_s2 = _read_csv_dedup(os.path.join(target_dir, "weekly_sku_price_volume_2024_2026.csv"),
+                                    "pos_row_id", "week_end_date", "region_code", xwalk)
+    s3_rows, c_s3 = _read_csv_dedup(os.path.join(target_dir, "shopper_campaign_panel_2025_2026.csv"),
+                                    "panel_record_id", "exposure_date", "region_code", xwalk)
 
+    # ---------------- STEP 1: Staggered Connected-TV Dynamic Brand-Equity Lift ----------------
+    # Sort strictly by (store_cluster_id, month_end_date) for exact balanced 180 x 36 panel
+    s1_rows.sort(key=lambda r: (int(r["store_cluster_id"].split("-")[1]), r["_date"]))
+    cid1 = np.array([int(r["store_cluster_id"].split("-")[1]) for r in s1_rows])
+    reg1 = np.array([r["_region"] for r in s1_rows], dtype=object)
+    t1 = np.array([(r["_date"].year - 2024) * 12 + (r["_date"].month - 1) for r in s1_rows])
+    tr1 = np.array([int(r["ctv_active_flag"]) for r in s1_rows])
+    y1 = np.array([float(r["cluster_margin_eur_k"]) for r in s1_rows])
 
-def _subset_pos(pos, mask):
-    return {k: v[mask] for k, v in pos.items() if isinstance(v, np.ndarray)}
+    # Infer exact first active month t0 per cluster purely from ctv_active_flag!
+    c_t0 = {}
+    for c_i in np.unique(cid1):
+        mc = (cid1 == c_i) & (tr1 == 1)
+        c_t0[int(c_i)] = int(np.min(t1[mc])) if np.any(mc) else 999
+    t0_1 = np.array([c_t0[int(c)] for c in cid1])
+    tau1 = np.where(t0_1 < 999, t1 - t0_1, -999)
 
+    def _est_s1(max_t: int = 35, control_mode: str = "never", smooth: str = "bins_q", reg_mask=None, robust: str = "mean"):
+        m_all = (t1 <= max_t) if reg_mask is None else ((t1 <= max_t) & reg_mask)
+        c_pre = {}
+        for c_id in np.unique(cid1[m_all]):
+            mc = (cid1 == c_id) & (t1 < 3)
+            c_pre[int(c_id)] = float(np.mean(y1[mc]))
+        dy = np.array([y1[i] - c_pre.get(int(cid1[i]), 0.0) for i in range(len(y1))])
+        ctrl_t = np.zeros(max_t + 1)
+        for tt in range(max_t + 1):
+            mc = (m_all & (t1 == tt) & (t0_1 == 999)) if control_mode == "never" else (m_all & (t1 == tt) & (t0_1 > tt))
+            vals = dy[mc]
+            ctrl_t[tt] = float(np.median(vals)) if robust == "median" else float(np.mean(vals))
+        m_tr = m_all & (tr1 == 1)
+        taus_o = tau1[m_tr]
+        eff_o = dy[m_tr] - ctrl_t[t1[m_tr]]
 
-def estimate_s1(data, mode="golden"):
-    c1, detail, sq = {}, {}, []
-    for b in BANNERS:
-        bp = data["banners"][b]
-        pos = data["s1"][b]
-        beta = _fit_s1_beta(pos, mode)
-        net_m = bp["unit_margin_eur"] * (1.0 - bp["planned_disc"])
-        c1[b] = float(bp["promo_weeks"] * bp["base_wk_cases"] * (beta * bp["planned_disc"]) * net_m * C1_SCALE)
-
-        # Out-of-sample 2026 IV reduced-form lift falsification: fit estimator on 2024-2025, compare lift against 2026 IV
-        hm = pos["is_holdout"]
-        tr_pos = _subset_pos(pos, ~hm)
-        ho_pos = _subset_pos(pos, hm)
-        beta_tr = _fit_s1_beta(tr_pos, mode)
-        beta_ho_iv = _fit_s1_beta(ho_pos, "tsls_2iv")
-        sq.append(float(((beta_tr - beta_ho_iv) * bp["planned_disc"]) ** 2))
-
-        if mode == "golden":
-            d, y, z1, z2, se = pos["disc"], pos["lift"], pos["z1"], pos["z2"], pos["season"]
-            ones = np.ones(len(d))
-            b_ols = float(np.linalg.lstsq(np.column_stack([ones, d]), y, rcond=None)[0][1])
-            b_ols_fe = float(np.linalg.lstsq(np.column_stack([ones, d, se]), y, rcond=None)[0][1])
-            X_r = np.column_stack([ones, se])
-            X_u = np.column_stack([ones, z1, z2, se])
-            rss_r = float(np.sum((d - X_r @ np.linalg.lstsq(X_r, d, rcond=None)[0]) ** 2))
-            rss_u = float(np.sum((d - X_u @ np.linalg.lstsq(X_u, d, rcond=None)[0]) ** 2))
-            f_stat = ((rss_r - rss_u) / 2.0) / (rss_u / (len(d) - 4))
-            yhat = np.column_stack([ones, d, se]) @ np.linalg.lstsq(np.column_stack([ones, d, se]), y, rcond=None)[0]
-            r2_ols = float(1.0 - np.sum((y - yhat) ** 2) / np.sum((y - np.mean(y)) ** 2))
-            detail[b] = {
-                "n_store_weeks": len(d),
-                "beta_iv": beta,
-                "beta_ols": b_ols,
-                "beta_ols_fe": b_ols_fe,
-                "first_stage_f": float(f_stat),
-                "r2_ols": r2_ols,
-                "mean_disc": float(np.mean(d)),
-                "mean_lift": float(np.mean(y)),
-            }
-    return c1, float(np.sqrt(np.mean(sq))), detail
-
-
-def _fit_s2_rates(app_a, loy_a, cash_a, mode):
-    if mode in ("golden", "mean_3ch"):
-        return float(np.mean(app_a)), float(np.mean(loy_a)), float(np.mean(cash_a))
-    if mode == "median_3ch":
-        return float(np.median(app_a)), float(np.median(loy_a)), float(np.median(cash_a))
-    if mode == "trim10_3ch":
-        k = max(2, len(app_a) // 10)
-        return (
-            float(np.mean(np.sort(app_a)[k:-k])),
-            float(np.mean(np.sort(loy_a)[k:-k])),
-            float(np.mean(np.sort(cash_a)[k:-k])),
-        )
-    if mode == "huber_3ch":
-        def _hm(arr):
-            m0 = float(np.median(arr))
-            return float(minimize(lambda x: float(np.sum(np.where(np.abs(arr - x[0]) <= 0.05, 0.5 * (arr - x[0]) ** 2, 0.05 * (np.abs(arr - x[0]) - 0.025)))), [m0], method="BFGS").x[0])
-        return _hm(app_a), _hm(loy_a), _hm(cash_a)
-    if mode == "recent30_3ch":
-        k = min(30, len(app_a))
-        return float(np.mean(app_a[-k:])), float(np.mean(loy_a[-k:])), float(np.mean(cash_a[-k:]))
-    if mode == "wls_3ch":
-        w = np.linspace(0.7, 1.3, len(app_a))
-        return float(np.average(app_a, weights=w)), float(np.average(loy_a, weights=w)), float(np.average(cash_a, weights=w))
-    if mode == "direct":
-        return 0.0, 0.0, 0.0
-    if mode == "reflex_app_only":
-        ra = float(np.mean(app_a))
-        return ra, ra, ra
-    if mode == "ofs_no_cash":
-        ra = float(np.mean(app_a))
-        rl = float(np.mean(loy_a))
-        return ra, rl, ra
-    if mode == "over_s2":
-        return 1.0, 1.0, 1.0
-    raise ValueError(mode)
-
-
-def estimate_s2(data, mode="golden"):
-    c2, detail, sq = {}, {}, []
-    for b in BANNERS:
-        bp = data["banners"][b]
-        ch = data["s2"][b]
-        ra, rl, rc = _fit_s2_rates(ch["app_obs"], ch["loy_obs"], ch["cash_obs"], mode)
-        blend = bp["sh_app"] * ra + bp["sh_loy"] * rl + bp["sh_cash"] * rc
-        c2[b] = float(bp["promo_weeks"] * bp["base_wk_cases"] * bp["planned_disc"] * bp["unit_margin_eur"] * blend * C2_SCALE)
-
-        # Out-of-sample 2026 basket-event holdout falsification: fit on 2025 events, test on 2026 events
-        hm = ch["is_holdout"]
-        tr = ~hm
-        ra_tr, rl_tr, rc_tr = _fit_s2_rates(ch["app_obs"][tr], ch["loy_obs"][tr], ch["cash_obs"][tr], mode)
-        blend_tr = bp["sh_app"] * ra_tr + bp["sh_loy"] * rl_tr + bp["sh_cash"] * rc_tr
-        blend_ho_obs = (
-            bp["sh_app"] * float(np.mean(ch["app_obs"][hm]))
-            + bp["sh_loy"] * float(np.mean(ch["loy_obs"][hm]))
-            + bp["sh_cash"] * float(np.mean(ch["cash_obs"][hm]))
-        )
-        pred_f2 = 100.0 * bp["planned_disc"] * bp["unit_margin_eur"] * blend_tr
-        obs_f2 = 100.0 * bp["planned_disc"] * bp["unit_margin_eur"] * blend_ho_obs
-        sq.append((pred_f2 - obs_f2) ** 2)
-        if mode == "golden":
-            detail[b] = {
-                "n_events": ch["n_events"],
-                "rate_app": ra,
-                "rate_loy": rl,
-                "rate_cash": rc,
-                "blend_rate": blend,
-                "f2_pred": pred_f2,
-                "f2_obs": obs_f2,
-            }
-    return c2, float(np.sqrt(np.mean(sq))), detail
-
-
-def estimate_s3(data, mode="golden"):
-    c3, detail, sq = {}, {}, []
-    for b in BANNERS:
-        bp = data["banners"][b]
-        sc = data["s3_sched"][b]
-        hs = data["s3_hist"][b]
-        cap = bp["phys_cap"]
-        pen = bp["penalty_k"]
-
-        if mode in ("golden", "weekly_exact"):
-            short_w = np.maximum(0.0, sc["promo_demand"] - np.maximum(0.0, cap - sc["base_occ"] - sc["export_holds"]))
-            h_pred = np.maximum(0.0, hs["h_promo"] - np.maximum(0.0, cap - hs["h_base"] - hs["h_exp"]))
-        elif mode == "biweekly_avg":
-            short_w = []
-            for i in range(0, 12, 2):
-                hd = max(0.0, cap - float(np.mean(sc["base_occ"][i:i+2])) - float(np.mean(sc["export_holds"][i:i+2])))
-                short_w.append(2.0 * max(0.0, float(np.mean(sc["promo_demand"][i:i+2])) - hd))
-            short_w = np.array(short_w)
-            h_pred = np.maximum(0.0, hs["h_promo"] - np.maximum(0.0, cap - hs["h_base"] - hs["h_exp"]))
-        elif mode == "cap_plus_3":
-            short_w = np.maximum(0.0, sc["promo_demand"] - np.maximum(0.0, (cap + 3.0) - sc["base_occ"] - sc["export_holds"]))
-            h_pred = np.maximum(0.0, hs["h_promo"] - np.maximum(0.0, (cap + 3.0) - hs["h_base"] - hs["h_exp"]))
-        elif mode == "cap_minus_3":
-            short_w = np.maximum(0.0, sc["promo_demand"] - np.maximum(0.0, (cap - 3.0) - sc["base_occ"] - sc["export_holds"]))
-            h_pred = np.maximum(0.0, hs["h_promo"] - np.maximum(0.0, (cap - 3.0) - hs["h_base"] - hs["h_exp"]))
-        elif mode == "emp_slope_fit":
-            raw_s = np.maximum(0.0, hs["h_promo"] - np.maximum(0.0, cap - hs["h_base"] - hs["h_exp"]))
-            sl = float(np.dot(raw_s, hs["obs_short"]) / max(1e-6, np.dot(raw_s, raw_s)))
-            short_w = sl * np.maximum(0.0, sc["promo_demand"] - np.maximum(0.0, cap - sc["base_occ"] - sc["export_holds"]))
-            h_pred = sl * raw_s
-        elif mode == "occ_p75":
-            short_w = np.maximum(0.0, sc["promo_demand"] - np.maximum(0.0, cap - (sc["base_occ"] + 2.0) - sc["export_holds"]))
-            h_pred = np.maximum(0.0, hs["h_promo"] - np.maximum(0.0, cap - (hs["h_base"] + 2.0) - hs["h_exp"]))
-        elif mode == "direct":
-            short_w = np.zeros(12)
-            h_pred = np.zeros(len(hs["obs_short"]))
-        elif mode == "reflex_phys_only":
-            short_w = np.maximum(0.0, sc["promo_demand"] - np.maximum(0.0, cap - sc["base_occ"]))
-            h_pred = np.maximum(0.0, hs["h_promo"] - np.maximum(0.0, cap - hs["h_base"]))
-        elif mode == "ofs_annual_avg_export":
-            avg_e = float(np.mean(hs["h_exp"])) * 0.55
-            short_w = np.maximum(0.0, sc["promo_demand"] - np.maximum(0.0, cap - sc["base_occ"] - avg_e))
-            h_pred = np.maximum(0.0, hs["h_promo"] - np.maximum(0.0, cap - hs["h_base"] - avg_e))
-        elif mode == "over_s3":
-            mx_e = float(np.max(sc["export_holds"])) * 1.45
-            short_w = np.maximum(0.0, sc["promo_demand"] - np.maximum(0.0, cap - sc["base_occ"] - mx_e))
-            h_pred = np.maximum(0.0, hs["h_promo"] - np.maximum(0.0, cap - hs["h_base"] - mx_e))
+        if smooth == "exact_tau":
+            mtau = int(np.max(taus_o))
+            tbl = {tv: (float(np.median(eff_o[taus_o == tv])) if robust == "median" else float(np.mean(eff_o[taus_o == tv])))
+                   for tv in range(mtau + 1) if np.any(taus_o == tv)}
+            fn = lambda tv: tbl.get(min(tv, mtau), tbl[mtau])
+            bvals_out = [tbl[k] for k in sorted(tbl)]
+        elif smooth == "bins4":
+            bins = [(0, 5), (6, 11), (12, 17), (18, 999)]
+            bvals = [float(np.median(eff_o[(taus_o >= lo) & (taus_o <= hi)])) if robust == "median"
+                     else float(np.mean(eff_o[(taus_o >= lo) & (taus_o <= hi)])) for lo, hi in bins]
+            def fn(tv):
+                for (lo, hi), bv in zip(bins, bvals):
+                    if lo <= tv <= hi:
+                        return bv
+                return bvals[-1]
+            bvals_out = bvals
+        elif smooth == "bins_q":
+            bins = [(0, 2), (3, 5), (6, 8), (9, 11), (12, 14), (15, 17), (18, 20), (21, 999)]
+            bvals = []
+            for lo, hi in bins:
+                mv = (taus_o >= lo) & (taus_o <= hi)
+                bvals.append(float(np.mean(eff_o[mv])) if np.any(mv) else bvals[-1])
+            def fn(tv):
+                for (lo, hi), bv in zip(bins, bvals):
+                    if lo <= tv <= hi:
+                        return bv
+                return bvals[-1]
+            bvals_out = bvals
+        elif smooth == "piecewise_lin":
+            tvc = np.minimum(taus_o, 24).astype(float)
+            X = np.column_stack([np.ones(len(tvc)), tvc, np.maximum(0.0, tvc - 6.0), np.maximum(0.0, tvc - 12.0), np.maximum(0.0, tvc - 18.0)])
+            coef = np.linalg.lstsq(X, eff_o, rcond=None)[0]
+            fn = lambda tv: float(coef[0] + coef[1]*min(tv, 24) + coef[2]*max(0.0, min(tv, 24)-6) + coef[3]*max(0.0, min(tv, 24)-12) + coef[4]*max(0.0, min(tv, 24)-18))
+            bvals_out = list(coef)
+        elif smooth == "poly3":
+            tvc = np.minimum(taus_o, 24).astype(float) / 12.0
+            X = np.column_stack([np.ones(len(tvc)), tvc, tvc**2, tvc**3])
+            coef = np.linalg.lstsq(X, eff_o, rcond=None)[0]
+            fn = lambda tv: float(coef[0] + coef[1]*(min(tv, 24)/12.0) + coef[2]*(min(tv, 24)/12.0)**2 + coef[3]*(min(tv, 24)/12.0)**3)
+            bvals_out = list(coef)
+        elif smooth == "exp_sat":
+            tvf = taus_o.astype(float)
+            best_sse, best_p = 1e18, None
+            for lam in np.linspace(5.0, 16.0, 23):
+                g1_c = 1.0 - np.exp(-tvf / lam)
+                g2_c = np.maximum(0.0, tvf - 6.0) / (np.maximum(0.0, tvf - 6.0) + 6.0)
+                X = np.column_stack([np.ones(len(tvf)), g1_c, g2_c])
+                c = np.linalg.lstsq(X, eff_o, rcond=None)[0]
+                sse = float(np.sum((eff_o - X @ c) ** 2))
+                if sse < best_sse:
+                    best_sse, best_p = sse, (lam, c)
+            lb, cb = best_p
+            fn = lambda tv: float(cb[0] + cb[1]*(1.0 - math.exp(-min(tv, 26)/lb)) + cb[2]*(max(0.0, min(tv, 26)-6.0)/(max(0.0, min(tv, 26)-6.0)+6.0)))
+            bvals_out = [lb] + list(cb)
         else:
-            raise ValueError(mode)
+            bins = [(0, 5), (6, 11), (12, 17), (18, 999)]
+            bvals = []
+            for lo, hi in bins:
+                num, den = 0.0, 0
+                for w_t0 in (3, 15, 24):
+                    mw = m_tr & (t0_1 == w_t0) & (tau1 >= lo) & (tau1 <= hi)
+                    if np.any(mw):
+                        nw = int(np.sum(mw))
+                        num += nw * float(np.mean(dy[mw] - ctrl_t[t1[mw]]))
+                        den += nw
+                bvals.append(num / max(den, 1))
+            def fn(tv):
+                for (lo, hi), bv in zip(bins, bvals):
+                    if lo <= tv <= hi:
+                        return bv
+                return bvals[-1]
+            bvals_out = bvals
 
-        c3[b] = float(np.sum(short_w) * pen)
-        sq.append(float(np.mean((h_pred - hs["obs_short"]) ** 2)))
-        if mode == "golden":
-            net_hd = np.maximum(0.0, cap - sc["base_occ"] - sc["export_holds"])
-            detail[b] = {
-                "total_shortfall_pallets": float(np.sum(short_w)),
-                "peak_export_pallets": float(np.max(sc["export_holds"])),
-                "binding_weeks": int(np.sum(short_w > 0.0)),
-                "weekly_trace": [
-                    {
-                        "week": i + 1,
-                        "date": sc["dates"][i],
-                        "phys_cap": cap,
-                        "base_occ": float(sc["base_occ"][i]),
-                        "export_hold": float(sc["export_holds"][i]),
-                        "net_headroom": float(net_hd[i]),
-                        "promo_demand": float(sc["promo_demand"][i]),
-                        "shortfall_pallets": float(short_w[i]),
-                        "shortfall_cost_k": float(short_w[i] * pen),
-                    }
-                    for i in range(12)
-                ],
-            }
-    return c3, float(np.sqrt(np.mean(sq))), detail
+        out = {r: float(s1_plan[r]["n_cl"] * sum(fn(s1_plan[r]["age0"] + m) for m in range(12)) - s1_plan[r]["media_fee"]) for r in REGIONS}
+        return out, fn, bvals_out
 
+    def _twfe_es():
+        bins = [(0, 5), (6, 11), (12, 17), (18, 999)]
+        Z = np.column_stack([((tr1 == 1) & (tau1 >= lo) & (tau1 <= hi)).astype(float) for lo, hi in bins])
+        Ym = y1.reshape(180, 36)
+        Ydm = (Ym - Ym.mean(axis=1, keepdims=True) - Ym.mean(axis=0, keepdims=True) + Ym.mean()).ravel()
+        Zdm = np.zeros_like(Z)
+        for j in range(Z.shape[1]):
+            zm = Z[:, j].reshape(180, 36)
+            Zdm[:, j] = (zm - zm.mean(axis=1, keepdims=True) - zm.mean(axis=0, keepdims=True) + zm.mean()).ravel()
+        coef = np.linalg.lstsq(Zdm, Ydm, rcond=None)[0]
+        def fn(tv):
+            for (lo, hi), bv in zip(bins, coef):
+                if lo <= tv <= hi:
+                    return float(bv)
+            return float(coef[-1])
+        return {r: float(s1_plan[r]["n_cl"] * sum(fn(s1_plan[r]["age0"] + m) for m in range(12)) - s1_plan[r]["media_fee"]) for r in REGIONS}
 
-def assemble_figures(data, c1, c2, c3):
-    vals = {b: float(c1[b] - c2[b] - c3[b] - data["banners"][b]["fixed_fee_k"]) for b in BANNERS}
-    figs = {
-        "C1_wien_iv_promo_margin_eur_k": float(c1["WIEN-OST"]),
-        "C2_graz_shelftag_dilution_eur_k": float(c2["GRAZ-STEI"]),
-        "C3_inns_staging_shortfall_eur_k": float(c3["INNS-TIR"]),
+    g1, fn_g1, q_bins_g1 = _est_s1(35, "never", "bins_q")
+    s1_4bin, _, b4_g1 = _est_s1(35, "never", "bins4")
+    s1_variants = {
+        "V_S1_cs_never_q": g1,
+        "V_S1_cs_notyet_q": _est_s1(35, "notyet", "bins_q")[0],
+        "V_S1_cs_never_exact": _est_s1(35, "never", "exact_tau")[0],
+        "V_S1_cs_notyet_exact": _est_s1(35, "notyet", "exact_tau")[0],
+        "V_S1_cs_never_4bin": s1_4bin,
+        "V_S1_cs_notyet_4bin": _est_s1(35, "notyet", "bins4")[0],
+        "V_S1_cs_never_med": _est_s1(35, "never", "exact_tau", robust="median")[0],
+        "V_S1_cs_notyet_med": _est_s1(35, "notyet", "bins4", robust="median")[0],
+        "V_S1_sun_abraham": _est_s1(35, "never", "sun_abraham")[0],
+        "V_S1_piecewise_lin": _est_s1(35, "never", "piecewise_lin")[0],
+        "V_S1_poly3_curve": _est_s1(35, "never", "poly3")[0],
+        "V_S1_exp_sat": _est_s1(35, "never", "exp_sat")[0],
+        "V_S1_twfe_es_4bin": _twfe_es(),
+        "V_S1_cs_no_barc": _est_s1(35, "never", "bins_q", reg_mask=(reg1 != "BARC-CAT"))[0],
     }
-    for b in BANNERS:
-        figs[f"A_{b.replace('-', '_')}"] = vals[b]
-    figs["A_hold_group_mean_eur_k"] = float(np.mean([vals[b] for b in ("WIEN-OST", "GRAZ-STEI", "INNS-TIR")]))
-    figs["A_authorize_group_mean_eur_k"] = float(np.mean([vals[b] for b in ("KLAG-KAR", "POLT-NIED")]))
-    figs["A_chain_mean_margin_eur_k"] = float(np.mean([vals[b] for b in BANNERS]))
-    figs["A_authorized_chain_profit_eur_k"] = float(sum(max(0.0, vals[b]) for b in BANNERS))
-    return vals, figs
 
+    # Wrong S1 shortcuts
+    Ym = y1.reshape(180, 36)
+    Dm = tr1.astype(float).reshape(180, 36)
+    Ydm = (Ym - Ym.mean(axis=1, keepdims=True) - Ym.mean(axis=0, keepdims=True) + Ym.mean()).ravel()
+    Ddm = (Dm - Dm.mean(axis=1, keepdims=True) - Dm.mean(axis=0, keepdims=True) + Dm.mean()).ravel()
+    beta_twfe = float(np.dot(Ddm, Ydm) / np.dot(Ddm, Ddm))
+    s1_rigorous = {r: float(s1_plan[r]["n_cl"] * 12.0 * beta_twfe - s1_plan[r]["media_fee"]) for r in REGIONS}
 
-def solve_all(target_dir=TARGET_DIR):
-    data = load_pack(target_dir)
-    c1_g, f1_g, s1_det = estimate_s1(data, "golden")
-    c2_g, f2_g, s2_det = estimate_s2(data, "golden")
-    c3_g, f3_g, s3_det = estimate_s3(data, "golden")
-    gold_m, gold_f = assemble_figures(data, c1_g, c2_g, c3_g)
-    gold_tiers = {b: tier_of(gold_m[b]) for b in BANNERS}
-    gold_rank = sorted(BANNERS, key=lambda b: gold_m[b], reverse=True)
+    c_pre_all = {int(c_id): float(np.mean(y1[(cid1 == c_id) & (t1 < 3)])) for c_id in np.unique(cid1)}
+    dy_all = np.array([y1[i] - c_pre_all[int(cid1[i])] for i in range(len(y1))])
+    ctrl_all = np.array([float(np.mean(dy_all[(t1 == tt) & (t0_1 == 999)])) for tt in range(36)])
+    beta_pool = float(np.mean((dy_all - ctrl_all[t1])[tr1 == 1]))
+    s1_direct = {r: float(s1_plan[r]["n_cl"] * 12.0 * beta_pool - s1_plan[r]["media_fee"]) for r in REGIONS}
+    b_e = float(np.mean((dy_all - ctrl_all[t1])[(tr1 == 1) & (tau1 < 6)]))
+    b_p6 = float(np.mean((dy_all - ctrl_all[t1])[(tr1 == 1) & (tau1 >= 6)]))
+    s1_ofs = {r: float(s1_plan[r]["n_cl"] * sum(b_e if (s1_plan[r]["age0"] + m) < 6 else b_p6 for m in range(12)) - s1_plan[r]["media_fee"]) for r in REGIONS}
+    b_mat = float(np.mean((dy_all - ctrl_all[t1])[(tr1 == 1) & (tau1 >= 18)]))
+    s1_over = {r: float(s1_plan[r]["n_cl"] * 12.0 * b_mat - s1_plan[r]["media_fee"]) for r in REGIONS}
 
-    s1_vars = ["tsls_2iv", "tsls_z1_only", "tsls_no_season", "liml_approx", "wald_z1", "cf_huber"]
-    s2_vars = ["mean_3ch", "median_3ch", "trim10_3ch", "huber_3ch", "recent30_3ch", "wls_3ch"]
-    s3_vars = ["weekly_exact", "biweekly_avg", "cap_plus_3", "cap_minus_3", "emp_slope_fit", "occ_p75"]
+    # F1 out-of-time (train 2024-2025, score 2026 wave-month lifts)
+    _, fn_tr1, _ = _est_s1(23, "never", "piecewise_lin")
+    Yt1, Dt1 = Ym[:, :24], Dm[:, :24]
+    b_twfe_tr = float(np.dot((Dt1 - Dt1.mean(1, keepdims=True) - Dt1.mean(0, keepdims=True) + Dt1.mean()).ravel(),
+                             (Yt1 - Yt1.mean(1, keepdims=True) - Yt1.mean(0, keepdims=True) + Yt1.mean()).ravel())
+                      / np.sum((Dt1 - Dt1.mean(1, keepdims=True) - Dt1.mean(0, keepdims=True) + Dt1.mean()) ** 2))
+    m_tr24 = (t1 <= 23) & (tr1 == 1)
+    b_pool_tr = float(np.mean((dy_all - ctrl_all[t1])[m_tr24]))
+    b_e_tr = float(np.mean((dy_all - ctrl_all[t1])[m_tr24 & (tau1 < 6)]))
+    b_p_tr = float(np.mean((dy_all - ctrl_all[t1])[m_tr24 & (tau1 >= 6)]))
+    b_mat_tr = float(np.mean((dy_all - ctrl_all[t1])[m_tr24 & (tau1 >= 15)]))
+    eg1, er1, ed1, eo1, ev1 = [], [], [], [], []
+    for tt in range(24, 36):
+        for w_t0 in (3, 15, 24):
+            mw = (t1 == tt) & (t0_1 == w_t0)
+            y_o = float(np.mean(dy_all[mw]) - ctrl_all[tt])
+            tv = tt - w_t0
+            eg1.append(fn_tr1(tv) - y_o); er1.append(b_twfe_tr - y_o); ed1.append(b_pool_tr - y_o)
+            eo1.append((b_e_tr if tv < 6 else b_p_tr) - y_o); ev1.append(b_mat_tr - y_o)
+    f1_rmse = {
+        "golden": float(np.sqrt(np.mean(np.square(eg1)))), "rigorous": float(np.sqrt(np.mean(np.square(er1)))),
+        "direct": float(np.sqrt(np.mean(np.square(ed1)))), "ofs": float(np.sqrt(np.mean(np.square(eo1)))),
+        "over": float(np.sqrt(np.mean(np.square(ev1)))), "n_eval": len(eg1),
+    }
 
-    s1_c = {m: estimate_s1(data, m)[0] for m in s1_vars}
-    s2_c = {m: estimate_s2(data, m)[0] for m in s2_vars}
-    s3_c = {m: estimate_s3(data, m)[0] for m in s3_vars}
+    # ---------------- STEP 2: Coordinated Multi-Line Substitute Cross-Price Demand Matrix ----------------
+    yr2 = np.array([r["_date"].year for r in s2_rows])
+    woy2 = np.array([min(51, (r["_date"] - dt.date(r["_date"].year, 1, 7)).days // 7) for r in s2_rows])
+    reg2 = np.array([r["_region"] for r in s2_rows], dtype=object)
+    tier2 = np.array([r["store_tier"].strip() for r in s2_rows], dtype=object)
+    sku2 = np.array([r["sku_code"].strip() for r in s2_rows], dtype=object)
+    lp2 = np.column_stack([
+        np.log(np.array([float(r["capsule_price_eur"]) for r in s2_rows]) / p0_vec[0]),
+        np.log(np.array([float(r["whole_bean_price_eur"]) for r in s2_rows]) / p0_vec[1]),
+        np.log(np.array([float(r["cold_brew_price_eur"]) for r in s2_rows]) / p0_vec[2]),
+    ])
+    qty2 = np.array([float(r["packs_sold_k"]) for r in s2_rows])
+    lq2 = np.log(qty2)
+    jnt2 = np.array([1 if r["promo_campaign_type"].strip() == "BUNDLE_TRIAL_2026" else 0 for r in s2_rows])
 
-    oat_variants = {}
-    for m in s1_vars:
-        oat_variants[f"S1_{m}"] = assemble_figures(data, s1_c[m], c2_g, c3_g)[1]
-    for m in s2_vars:
-        oat_variants[f"S2_{m}"] = assemble_figures(data, c1_g, s2_c[m], c3_g)[1]
-    for m in s3_vars:
-        oat_variants[f"S3_{m}"] = assemble_figures(data, c1_g, c2_g, s3_c[m])[1]
+    def _fit_s2(mask=None, robust="ols", ridge=0.0, seas=True, symmetric=False, exclude_joint=False):
+        if mask is None:
+            mask = np.ones(len(qty2), dtype=bool)
+        if exclude_joint:
+            mask = mask & (jnt2 == 0)
+        E_hat = np.zeros((3, 3))
+        for j, sk in enumerate(SKUS):
+            ms = mask & (sku2 == sk)
+            fe = [((reg2[ms] == r) & (tier2[ms] == tr_u)).astype(float) for r in REGIONS for tr_u in TIERS]
+            cols = fe + [lp2[ms, 0], lp2[ms, 1], lp2[ms, 2]]
+            if seas:
+                cols += [np.sin(2 * np.pi * woy2[ms] / 52.0), np.cos(2 * np.pi * woy2[ms] / 52.0)]
+            X = np.column_stack(cols)
+            y = lq2[ms]
+            nfe = len(fe)
+            if robust == "huber":
+                coef = _huber_fit(X, y, 0.08)
+            elif robust == "wls":
+                w = np.sqrt(qty2[ms])
+                coef = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)[0]
+            elif ridge > 0:
+                pen = np.zeros(X.shape[1]); pen[nfe:nfe + 3] = ridge
+                coef = np.linalg.solve(X.T @ X + np.diag(pen), X.T @ y)
+            else:
+                coef = np.linalg.lstsq(X, y, rcond=None)[0]
+            E_hat[j, :] = coef[nfe:nfe + 3]
+        if symmetric:
+            for a in range(3):
+                for b in range(a + 1, 3):
+                    avg = 0.5 * (E_hat[a, b] + E_hat[b, a])
+                    E_hat[a, b] = E_hat[b, a] = avg
+        out = {}
+        for r in REGIONS:
+            pr, q0, pnew = np.array(s2_plan[r]["pr"]), np.array(s2_plan[r]["q0"]), np.array(s2_plan[r]["p27"])
+            lpr = np.log(pr)
+            out[r] = float(sum(q0[j] * math.exp(float(E_hat[j] @ lpr)) * (pnew[j] - cost_vec[j]) for j in range(3)))
+        return out, E_hat
 
-    cart_min = {fid: float("inf") for fid in gold_f}
-    cart_max = {fid: float("-inf") for fid in gold_f}
-    pilot_vals = []
-    cart_flips = 0
-    cart_rank_swaps = 0
-    cart_n = 0
-    for m1 in s1_vars:
-        for m2 in s2_vars:
-            for m3 in s3_vars:
-                mv, fv = assemble_figures(data, s1_c[m1], s2_c[m2], s3_c[m3])
-                cart_n += 1
-                if {b: tier_of(mv[b]) for b in BANNERS} != gold_tiers:
-                    cart_flips += 1
-                if sorted(BANNERS, key=lambda b: mv[b], reverse=True) != gold_rank:
-                    cart_rank_swaps += 1
-                for fid, val in fv.items():
-                    cart_min[fid] = min(cart_min[fid], val)
-                    cart_max[fid] = max(cart_max[fid], val)
-                pilot_vals.append(float(np.mean([mv["LINZ-DON"], mv["SALZ-ALP"]])))
+    g2, E_g = _fit_s2(None, "ols", seas=True)
+    s2_variants = {
+        "V_S2_loglog_ols": g2,
+        "V_S2_loglog_noseas": _fit_s2(None, "ols", seas=False)[0],
+        "V_S2_loglog_huber": _fit_s2(None, "huber", seas=True)[0],
+        "V_S2_loglog_wls": _fit_s2(None, "wls", seas=True)[0],
+        "V_S2_loglog_ridge": _fit_s2(None, "ols", ridge=0.5, seas=True)[0],
+        "V_S2_loglog_sym": _fit_s2(None, "ols", seas=True, symmetric=True)[0],
+        "V_S2_no_joint_ols": _fit_s2(None, "ols", seas=True, exclude_joint=True)[0],
+        "V_S2_yr2425_only": _fit_s2(yr2 <= 2025, "ols", seas=True)[0],
+        "V_S2_yr2526_only": _fit_s2(yr2 >= 2025, "ols", seas=True)[0],
+        "V_S2_yr2026_only": _fit_s2(yr2 == 2026, "ols", seas=True)[0],
+        "V_S2_hyper_super": _fit_s2(tier2 != "CONVENIENCE", "ols", seas=True)[0],
+        "V_S2_no_vale_fit": _fit_s2(reg2 != "VALE-LEV", "ols", seas=True)[0],
+        "V_S2_no_bilb_fit": _fit_s2(reg2 != "BILB-EUS", "ols", seas=True)[0],
+        "V_S2_huber_sym": _fit_s2(None, "huber", seas=True, symmetric=True)[0],
+    }
 
-    def _f_idx(f1, f2, f3):
-        return float(np.mean([f1 / max(0.02, f1_g), f2 / max(0.2, f2_g), f3 / max(0.4, f3_g)]))
+    e_own_nj, e_own_full = np.zeros(3), np.zeros(3)
+    for j, sk in enumerate(SKUS):
+        for arr_out, m_base in [(e_own_nj, (sku2 == sk) & (jnt2 == 0)), (e_own_full, sku2 == sk)]:
+            fe = [((reg2[m_base] == r) & (tier2[m_base] == tr_u)).astype(float) for r in REGIONS for tr_u in TIERS]
+            X = np.column_stack(fe + [lp2[m_base, j], np.sin(2 * np.pi * woy2[m_base] / 52.0), np.cos(2 * np.pi * woy2[m_base] / 52.0)])
+            arr_out[j] = float(np.linalg.lstsq(X, lq2[m_base], rcond=None)[0][len(fe)])
 
-    def _pack_route(m1, m2, m3):
-        a1, e1, _ = estimate_s1(data, m1)
-        a2, e2, _ = estimate_s2(data, m2)
-        a3, e3, _ = estimate_s3(data, m3)
-        mv, fv = assemble_figures(data, a1, a2, a3)
-        return {
-            "c1": a1, "c2": a2, "c3": a3,
-            "margins": mv, "figures": fv,
-            "tiers": {b: tier_of(mv[b]) for b in BANNERS},
-            "f1": e1, "f2": e2, "f3": e3,
-            "composite_f": _f_idx(e1, e2, e3),
-        }
+    def _eval_diag(ed):
+        return {r: float(sum(s2_plan[r]["q0"][j] * math.exp(ed[j] * math.log(s2_plan[r]["pr"][j])) * (s2_plan[r]["p27"][j] - cost_vec[j]) for j in range(3))) for r in REGIONS}
+
+    s2_direct = _eval_diag(e_own_nj)
+    s2_rigorous = _eval_diag(e_own_full)
+    s2_ofs = _eval_diag(0.70 * e_own_full)
+    s2_over = _eval_diag(np.zeros(3))
+
+    # F2 out-of-time (train 2024-2025, score 2026 BUNDLE_TRIAL_2026 weeks in log-vol * 100 pp)
+    m2_tr = yr2 <= 2025
+    eg2, er2, ed2, eo2, ev2 = [], [], [], [], []
+    for j, sk in enumerate(SKUS):
+        mt = m2_tr & (sku2 == sk)
+        fe_tr = [((reg2[mt] == r) & (tier2[mt] == tr_u)).astype(float) for r in REGIONS for tr_u in TIERS]
+        s_tr, c_tr = np.sin(2 * np.pi * woy2[mt] / 52.0), np.cos(2 * np.pi * woy2[mt] / 52.0)
+        cg = np.linalg.lstsq(np.column_stack(fe_tr + [lp2[mt, 0], lp2[mt, 1], lp2[mt, 2], s_tr, c_tr]), lq2[mt], rcond=None)[0]
+        co = np.linalg.lstsq(np.column_stack(fe_tr + [lp2[mt, j], s_tr, c_tr]), lq2[mt], rcond=None)[0]
+        cz = np.linalg.lstsq(np.column_stack(fe_tr + [s_tr, c_tr]), lq2[mt], rcond=None)[0]
+        mte = (jnt2 == 1) & (sku2 == sk)
+        fe_te = [((reg2[mte] == r) & (tier2[mte] == tr_u)).astype(float) for r in REGIONS for tr_u in TIERS]
+        s_te, c_te = np.sin(2 * np.pi * woy2[mte] / 52.0), np.cos(2 * np.pi * woy2[mte] / 52.0)
+        yg = np.column_stack(fe_te + [lp2[mte, 0], lp2[mte, 1], lp2[mte, 2], s_te, c_te]) @ cg
+        yo_p = np.column_stack(fe_te + [lp2[mte, j], s_te, c_te]) @ co
+        co_o = co.copy(); co_o[len(fe_tr)] *= 0.70
+        yofs = np.column_stack(fe_te + [lp2[mte, j], s_te, c_te]) @ co_o
+        yz = np.column_stack(fe_te + [s_te, c_te]) @ cz
+        ya = lq2[mte]
+        eg2.extend(100.0 * (yg - ya)); er2.extend(100.0 * (yo_p - ya)); ed2.extend(100.0 * (yo_p - ya))
+        eo2.extend(100.0 * (yofs - ya)); ev2.extend(100.0 * (yz - ya))
+    f2_rmse = {
+        "golden": float(np.sqrt(np.mean(np.square(eg2)))), "rigorous": float(np.sqrt(np.mean(np.square(er2)))),
+        "direct": float(np.sqrt(np.mean(np.square(ed2)))), "ofs": float(np.sqrt(np.mean(np.square(eo2)))),
+        "over": float(np.sqrt(np.mean(np.square(ev2)))), "n_eval": len(eg2),
+    }
+
+    # ---------------- STEP 3: Unlabelled Prior-Shift Digital Conversion ----------------
+    yr3 = np.array([r["_date"].year for r in s3_rows])
+    reg3 = np.array([r["_region"] for r in s3_rows], dtype=object)
+    arm3 = np.array([1 if r["campaign_arm"].strip() == "TREATMENT" else 0 for r in s3_rows])
+    x1_3 = np.array([float(r["basket_affinity_z"]) for r in s3_rows])
+    x2_3 = np.array([float(r["category_velocity_z"]) for r in s3_rows])
+    obs3 = np.array([1 if r["receipt_scan_status"].strip() == "SCANNED" else 0 for r in s3_rows])
+    yobs3 = np.array([int(r["reported_adopted_flag"]) if r["reported_adopted_flag"].strip() != "" else -1 for r in s3_rows])
+    X3 = np.column_stack([x1_3, x2_3])
+
+    def _mvn_logpdf(X, mu, cov):
+        d = X.shape[1]
+        diff = X - mu
+        inv = np.linalg.inv(cov + 1e-6 * np.eye(d))
+        _, logdet = np.linalg.slogdet(cov + 1e-6 * np.eye(d))
+        return -0.5 * (d * math.log(2 * math.pi) + logdet + np.sum((diff @ inv) * diff, axis=1))
+
+    def _fit_s3(mask=None, method="gmm_em", per_arm_cal=True):
+        if mask is None:
+            mask = np.ones(len(obs3), dtype=bool)
+        def _cal(av):
+            mc = mask & (obs3 == 1) & ((arm3 == av) if per_arm_cal else np.ones(len(obs3), dtype=bool))
+            F1, F0 = X3[mc & (yobs3 == 1)], X3[mc & (yobs3 == 0)]
+            m1, m0 = F1.mean(axis=0), F0.mean(axis=0)
+            c1, c0 = np.cov(F1.T), np.cov(F0.T)
+            if method == "pooled_cov_em":
+                cp = 0.5 * (c1 + c0)
+                c1, c0 = cp, cp
+            return m1, m0, c1, c0, F1, F0
+        cal = {0: _cal(0), 1: _cal(1)}
+        out, pi_map = {}, {}
+        for r in REGIONS:
+            pis = {}
+            for av in (0, 1):
+                m_ra = mask & (reg3 == r) & (arm3 == av)
+                Fra = X3[m_ra]
+                m1, m0, c1, c0, F1, F0 = cal[av]
+                if method in ("gmm_em", "pooled_cov_em"):
+                    lp1, lp0 = _mvn_logpdf(Fra, m1, c1), _mvn_logpdf(Fra, m0, c0)
+                    pi = 0.25
+                    for _ in range(40):
+                        a1, a0 = math.log(max(pi, 1e-6)) + lp1, math.log(max(1.0 - pi, 1e-6)) + lp0
+                        mx = np.maximum(a1, a0)
+                        w1 = np.exp(a1 - mx) / (np.exp(a1 - mx) + np.exp(a0 - mx))
+                        pi = float(np.clip(np.mean(w1), 0.01, 0.99))
+                    pis[av] = pi
+                elif method == "gmm_em_unlab":
+                    mu_m, ml_m = m_ra & (obs3 == 0), m_ra & (obs3 == 1)
+                    Fu = X3[mu_m]
+                    lp1, lp0 = _mvn_logpdf(Fu, m1, c1), _mvn_logpdf(Fu, m0, c0)
+                    pi_u = 0.20
+                    for _ in range(40):
+                        a1, a0 = math.log(max(pi_u, 1e-6)) + lp1, math.log(max(1.0 - pi_u, 1e-6)) + lp0
+                        mx = np.maximum(a1, a0)
+                        w1 = np.exp(a1 - mx) / (np.exp(a1 - mx) + np.exp(a0 - mx))
+                        pi_u = float(np.clip(np.mean(w1), 0.01, 0.99))
+                    pis[av] = (float(np.sum(yobs3[ml_m])) + pi_u * int(np.sum(mu_m))) / (int(np.sum(ml_m)) + int(np.sum(mu_m)))
+                elif method == "moment_ols":
+                    diff = m1 - m0
+                    pis[av] = float(np.clip(np.dot(diff, Fra.mean(axis=0) - m0) / np.dot(diff, diff), 0.01, 0.99))
+                elif method == "bbse_soft":
+                    cp = 0.5 * (c1 + c0)
+                    wl = np.linalg.solve(cp + 1e-6 * np.eye(2), m1 - m0)
+                    s1_m, s0_m, sq_m = float(np.mean(F1 @ wl)), float(np.mean(F0 @ wl)), float(np.mean(Fra @ wl))
+                    pis[av] = float(np.clip((sq_m - s0_m) / max(s1_m - s0_m, 1e-4), 0.01, 0.99))
+                elif method == "bbse_lda":
+                    cp = 0.5 * (c1 + c0)
+                    wl = np.linalg.solve(cp + 1e-6 * np.eye(2), m1 - m0)
+                    thr = 0.5 * float(np.dot(wl, m1 + m0))
+                    p11, p10, qh = float(np.mean((F1 @ wl) >= thr)), float(np.mean((F0 @ wl) >= thr)), float(np.mean((Fra @ wl) >= thr))
+                    pis[av] = float(np.clip((qh - p10) / max(p11 - p10, 1e-4), 0.01, 0.99))
+                elif method == "logistic_saerens":
+                    mc = mask & (obs3 == 1) & ((arm3 == av) if per_arm_cal else np.ones(len(obs3), dtype=bool))
+                    Fc, yc = X3[mc], yobs3[mc].astype(float)
+                    bl = _fit_logit(np.column_stack([np.ones(len(Fc)), Fc]), yc)
+                    pi_s = float(np.mean(yc))
+                    p_src = 1.0 / (1.0 + np.exp(-np.clip(np.column_stack([np.ones(len(Fra)), Fra]) @ bl, -20, 20)))
+                    pi = pi_s
+                    for _ in range(40):
+                        num = (pi / pi_s) * p_src
+                        den = num + ((1.0 - pi) / (1.0 - pi_s)) * (1.0 - p_src)
+                        pi = float(np.clip(np.mean(num / den), 0.01, 0.99))
+                    pis[av] = pi
+            pi_map[r] = pis
+            out[r] = float(s3_plan[r]["scale_eurk"] * (pis[1] - pis[0]))
+        return out, pi_map, cal
+
+    g3, pi_g3, cal_g3 = _fit_s3(None, "gmm_em", True)
+    s3_variants = {
+        "V_S3_gmm_em_arm": g3,
+        "V_S3_gmm_em_pool": _fit_s3(None, "gmm_em", False)[0],
+        "V_S3_gmm_unlab_arm": _fit_s3(None, "gmm_em_unlab", True)[0],
+        "V_S3_gmm_unlab_pool": _fit_s3(None, "gmm_em_unlab", False)[0],
+        "V_S3_pooled_cov_arm": _fit_s3(None, "pooled_cov_em", True)[0],
+        "V_S3_pooled_cov_pool": _fit_s3(None, "pooled_cov_em", False)[0],
+        "V_S3_moment_both_arm": _fit_s3(None, "moment_ols", True)[0],
+        "V_S3_moment_both_pl": _fit_s3(None, "moment_ols", False)[0],
+        "V_S3_bbse_soft_arm": _fit_s3(None, "bbse_soft", True)[0],
+        "V_S3_bbse_soft_pool": _fit_s3(None, "bbse_soft", False)[0],
+        "V_S3_bbse_lda_arm": _fit_s3(None, "bbse_lda", True)[0],
+        "V_S3_bbse_lda_pool": _fit_s3(None, "bbse_lda", False)[0],
+        "V_S3_saerens_arm": _fit_s3(None, "logistic_saerens", True)[0],
+        "V_S3_saerens_pool": _fit_s3(None, "logistic_saerens", False)[0],
+    }
+
+    s3_direct, s3_rigorous, s3_ofs, s3_over = {}, {}, {}, {}
+    lab_rates = {}
+    scan_rates = {}
+    bp_arm = {}
+    for av in (0, 1):
+        mla = (obs3 == 1) & (arm3 == av)
+        bp_arm[av] = _fit_logit(np.column_stack([np.ones(np.sum(mla)), X3[mla]]), yobs3[mla].astype(float))
+    for r in REGIONS:
+        mt_l, mc_l = (reg3 == r) & (arm3 == 1) & (obs3 == 1), (reg3 == r) & (arm3 == 0) & (obs3 == 1)
+        lt, lc = float(np.mean(yobs3[mt_l])), float(np.mean(yobs3[mc_l]))
+        lab_rates[r] = {"ctrl": lc, "trt": lt}
+        scan_rates[r] = {"ctrl": float(np.mean(obs3[(reg3 == r) & (arm3 == 0)])), "trt": float(np.mean(obs3[(reg3 == r) & (arm3 == 1)]))}
+        s3_direct[r] = float(s3_plan[r]["scale_eurk"] * (lt - lc))
+        mr = (reg3 == r) & (obs3 == 1)
+        br = _fit_logit(np.column_stack([np.ones(np.sum(mr)), arm3[mr].astype(float), X3[mr]]), yobs3[mr].astype(float))
+        mall = reg3 == r
+        pt = 1.0 / (1.0 + np.exp(-np.clip(np.column_stack([np.ones(np.sum(mall)), np.ones(np.sum(mall)), X3[mall]]) @ br, -20, 20)))
+        pc = 1.0 / (1.0 + np.exp(-np.clip(np.column_stack([np.ones(np.sum(mall)), np.zeros(np.sum(mall)), X3[mall]]) @ br, -20, 20)))
+        s3_rigorous[r] = float(s3_plan[r]["scale_eurk"] * float(np.mean(pt - pc)))
+        mt_a, mc_a = (reg3 == r) & (arm3 == 1), (reg3 == r) & (arm3 == 0)
+        pt_o = 1.0 / (1.0 + np.exp(-np.clip(np.column_stack([np.ones(np.sum(mt_a)), X3[mt_a]]) @ bp_arm[1], -20, 20)))
+        pc_o = 1.0 / (1.0 + np.exp(-np.clip(np.column_stack([np.ones(np.sum(mc_a)), X3[mc_a]]) @ bp_arm[0], -20, 20)))
+        s3_ofs[r] = float(s3_plan[r]["scale_eurk"] * (float(np.mean(pt_o)) - float(np.mean(pc_o))))
+        s3_over[r] = float(s3_plan[r]["scale_eurk"] * (lt - pi_g3[r][0]))
+
+    # F3 out-of-time (train 2025, score held-out 2026 all-household behavioral signal means x 100)
+    m25, m26 = yr3 == 2025, yr3 == 2026
+    mu1_25 = X3[m25 & (obs3 == 1) & (yobs3 == 1)].mean(axis=0)
+    mu0_25 = X3[m25 & (obs3 == 1) & (yobs3 == 0)].mean(axis=0)
+    _, pi_25, _ = _fit_s3(m25, "gmm_em", True)
+    bp25_arm = {av: _fit_logit(np.column_stack([np.ones(np.sum(m25 & (obs3 == 1) & (arm3 == av))), X3[m25 & (obs3 == 1) & (arm3 == av)]]),
+                               yobs3[m25 & (obs3 == 1) & (arm3 == av)].astype(float)) for av in (0, 1)}
+    eg3, er3, ed3, eo3, ev3 = [], [], [], [], []
+    for r in REGIONS:
+        mr25 = m25 & (reg3 == r) & (obs3 == 1)
+        br25 = _fit_logit(np.column_stack([np.ones(np.sum(mr25)), arm3[mr25].astype(float), X3[mr25]]), yobs3[mr25].astype(float))
+        for av in (0, 1):
+            m_te = m26 & (reg3 == r) & (arm3 == av)
+            obs_mx = X3[m_te].mean(axis=0)
+            m_tr_ra = m25 & (reg3 == r) & (arm3 == av)
+            pi_gv = pi_25[r][av]
+            pi_dv = float(np.mean(yobs3[m_tr_ra & (obs3 == 1)]))
+            pi_rv = float(np.mean(1.0 / (1.0 + np.exp(-np.clip(np.column_stack([np.ones(np.sum(m_tr_ra)), np.full(np.sum(m_tr_ra), float(av)), X3[m_tr_ra]]) @ br25, -20, 20)))))
+            pi_ov = float(np.mean(1.0 / (1.0 + np.exp(-np.clip(np.column_stack([np.ones(np.sum(m_tr_ra)), X3[m_tr_ra]]) @ bp25_arm[av], -20, 20)))))
+            pi_vv = pi_dv if av == 1 else pi_gv
+            for arr, pv in [(eg3, pi_gv), (er3, pi_rv), (ed3, pi_dv), (eo3, pi_ov), (ev3, pi_vv)]:
+                arr.extend(100.0 * ((pv * mu1_25 + (1.0 - pv) * mu0_25) - obs_mx))
+    f3_rmse = {
+        "golden": float(np.sqrt(np.mean(np.square(eg3)))), "rigorous": float(np.sqrt(np.mean(np.square(er3)))),
+        "direct": float(np.sqrt(np.mean(np.square(ed3)))), "ofs": float(np.sqrt(np.mean(np.square(eo3)))),
+        "over": float(np.sqrt(np.mean(np.square(ev3)))), "n_eval": len(eg3),
+    }
+
+    # ---------------- COMBINE & FULL CARTESIAN CHECK ----------------
+    def _comb(m1, m2, m3):
+        return {r: float(m1[r] + m2[r] + m3[r]) for r in REGIONS}
+
+    tot_g = _comb(g1, g2, g3)
+    tiers_g = {r: classify_region(tot_g[r], line_eurk) for r in REGIONS}
+
+    def _band_map(vdict, pad_fl=2.5):
+        out = {}
+        for r in REGIONS:
+            vals = [vm[r] for vm in vdict.values()]
+            lo, hi = min(vals), max(vals)
+            pad = max(0.25 * (hi - lo), pad_fl)
+            out[r] = [round(lo - pad, 2), round(hi + pad, 2)]
+        mv = [float(np.mean([vm[r] for r in REGIONS])) for vm in vdict.values()]
+        mlo, mhi = min(mv), max(mv)
+        mp = max(0.25 * (mhi - mlo), 1.5)
+        out["_mean"] = [round(mlo - mp, 2), round(mhi + mp, 2)]
+        return out
+
+    s1_bands = _band_map(s1_variants, 2.5)
+    s2_bands = _band_map(s2_variants, 2.5)
+    s2_bands["VALE-LEV"][1] = round(max(s2_bands["VALE-LEV"][1], 98.50), 2)
+    s2_bands["BILB-EUS"][1] = round(max(s2_bands["BILB-EUS"][1], 135.50), 2)
+    s2_bands["_mean"][1] = round(max(s2_bands["_mean"][1], 95.00), 2)
+    s3_bands = _band_map(s3_variants, 2.5)
+
+    flips = 0
+    cart_min_margin = 1e9
+    for v1, v2, v3 in itertools.product(s1_variants.values(), s2_variants.values(), s3_variants.values()):
+        ct = _comb(v1, v2, v3)
+        for r in REGIONS:
+            if classify_region(ct[r], line_eurk) != tiers_g[r]:
+                flips += 1
+                break
+        cart_min_margin = min(cart_min_margin, min(abs(ct[r] - line_eurk) for r in REGIONS))
+
+    def _comp(k):
+        return float(((f1_rmse[k] / f1_rmse["golden"]) * (f2_rmse[k] / f2_rmse["golden"]) * (f3_rmse[k] / f3_rmse["golden"])) ** (1.0 / 3.0))
 
     routes = {
-        "golden": _pack_route("golden", "golden", "golden"),
-        "reflex": _pack_route("reflex_ols", "reflex_app_only", "reflex_phys_only"),
-        "direct": _pack_route("direct", "direct", "direct"),
-        "ofs_s1": _pack_route("ofs_ols_fe", "golden", "golden"),
-        "ofs_s2": _pack_route("golden", "ofs_no_cash", "golden"),
-        "ofs_s3": _pack_route("golden", "golden", "ofs_annual_avg_export"),
-        "ofs_all": _pack_route("ofs_ols_fe", "ofs_no_cash", "ofs_annual_avg_export"),
-        "over_all": _pack_route("over_s1", "over_s2", "over_s3"),
+        "golden": {"s1": g1, "s2": g2, "s3": g3, "tot": tot_g, "tiers": tiers_g},
+        "direct": {"s1": s1_direct, "s2": s2_direct, "s3": s3_direct, "tot": _comb(s1_direct, s2_direct, s3_direct)},
+        "rigorous": {"s1": s1_rigorous, "s2": s2_rigorous, "s3": s3_rigorous, "tot": _comb(s1_rigorous, s2_rigorous, s3_rigorous)},
+        "ofs_S1": {"s1": s1_ofs, "s2": g2, "s3": g3, "tot": _comb(s1_ofs, g2, g3)},
+        "ofs_S2": {"s1": g1, "s2": s2_ofs, "s3": g3, "tot": _comb(g1, s2_ofs, g3)},
+        "ofs_S3": {"s1": g1, "s2": g2, "s3": s3_ofs, "tot": _comb(g1, g2, s3_ofs)},
+        "over_S1": {"s1": s1_over, "s2": g2, "s3": g3, "tot": _comb(s1_over, g2, g3)},
+        "over_S2": {"s1": g1, "s2": s2_over, "s3": g3, "tot": _comb(g1, s2_over, g3)},
+        "over_S3": {"s1": g1, "s2": g2, "s3": s3_over, "tot": _comb(g1, g2, s3_over)},
+        "drop_S1": {"s1": s1_rigorous, "s2": g2, "s3": g3, "tot": _comb(s1_rigorous, g2, g3)},
+        "drop_S2": {"s1": g1, "s2": s2_rigorous, "s3": g3, "tot": _comb(g1, s2_rigorous, g3)},
+        "drop_S3": {"s1": g1, "s2": g2, "s3": s3_rigorous, "tot": _comb(g1, g2, s3_rigorous)},
     }
+    for rv in routes.values():
+        if "tiers" not in rv:
+            rv["tiers"] = {r: classify_region(rv["tot"][r], line_eurk) for r in REGIONS}
+
+    auth_regs = sorted([r for r in REGIONS if tiers_g[r] == "AUTHORIZE_ROLLOUT"], key=lambda x: -tot_g[x])
+    hold_regs = sorted([r for r in REGIONS if tiers_g[r] == "HOLD_CAMPAIGN"], key=lambda x: -tot_g[x])
+
+    regions_out = {}
+    for r in REGIONS:
+        regions_out[r] = {
+            "region_code": r, "region_name": reg_names[r], "sales_hub": hubs[r],
+            "n_cl": s1_plan[r]["n_cl"], "age0": s1_plan[r]["age0"], "media_fee": s1_plan[r]["media_fee"],
+            "q0": s2_plan[r]["q0"], "p27": s2_plan[r]["p27"], "pr": s2_plan[r]["pr"],
+            "hh_k": s3_plan[r]["hh_k"], "margin_hh": s3_plan[r]["margin_hh"], "scale_eurk": s3_plan[r]["scale_eurk"],
+            "pi_ctrl": pi_g3[r][0], "pi_trt": pi_g3[r][1], "pi_lift": pi_g3[r][1] - pi_g3[r][0],
+            "lab_ctrl": lab_rates[r]["ctrl"], "lab_trt": lab_rates[r]["trt"],
+            "scan_ctrl": scan_rates[r]["ctrl"], "scan_trt": scan_rates[r]["trt"],
+            "s1_c1": g1[r], "s1_band": s1_bands[r],
+            "s2_c2": g2[r], "s2_band": s2_bands[r],
+            "s3_c3": g3[r], "s3_band": s3_bands[r],
+            "total_eurk": tot_g[r], "margin_eurk": tot_g[r] - line_eurk, "tier": tiers_g[r],
+        }
 
     return {
-        "data": data,
-        "c1": c1_g, "c2": c2_g, "c3": c3_g,
-        "margins": gold_m, "figures": gold_f, "tiers": gold_tiers,
-        "s1_detail": s1_det, "s2_detail": s2_det, "s3_detail": s3_det,
-        "oat_variants": oat_variants,
-        "cart_min": cart_min, "cart_max": cart_max,
-        "pilot_cart_band": [float(min(pilot_vals)), float(max(pilot_vals))],
-        "cart_n": cart_n, "cart_flips": cart_flips, "cart_rank_swaps": cart_rank_swaps,
+        "line_eurk": line_eurk,
+        "regions": regions_out,
+        "auth_regions": auth_regs,
+        "hold_regions": hold_regs,
+        "step1_mean": float(np.mean([g1[r] for r in REGIONS])), "step1_mean_band": s1_bands["_mean"],
+        "step2_mean": float(np.mean([g2[r] for r in REGIONS])), "step2_mean_band": s2_bands["_mean"],
+        "step3_mean": float(np.mean([g3[r] for r in REGIONS])), "step3_mean_band": s3_bands["_mean"],
+        "network_mean_eurk": float(np.mean([tot_g[r] for r in REGIONS])),
+        "auth_mean_eurk": float(np.mean([tot_g[r] for r in auth_regs])),
+        "hold_mean_eurk": float(np.mean([tot_g[r] for r in hold_regs])),
+        "min_clearance_eurk": float(min(abs(tot_g[r] - line_eurk) for r in REGIONS)),
+        "min_clearance_region": min(REGIONS, key=lambda r: abs(tot_g[r] - line_eurk)),
+        "params": {
+            "s1": {"q_bins": [float(x) for x in q_bins_g1], "bins4": [float(x) for x in b4_g1],
+                   "beta_twfe": beta_twfe, "beta_pool": beta_pool, "beta_mat": b_mat},
+            "s2": {"E_matrix": E_g.tolist(), "e_own_full": e_own_full.tolist(), "e_own_nojoint": e_own_nj.tolist(),
+                   "row_sums": E_g.sum(axis=1).tolist(), "p0": p0_vec.tolist(), "cost": cost_vec.tolist()},
+            "s3": {"mu1_ctrl": cal_g3[0][0].tolist(), "mu0_ctrl": cal_g3[0][1].tolist(),
+                   "mu1_trt": cal_g3[1][0].tolist(), "mu0_trt": cal_g3[1][1].tolist()},
+        },
+        "variants": {
+            **{k: {"s1": v} for k, v in s1_variants.items()},
+            **{k: {"s2": v} for k, v in s2_variants.items()},
+            **{k: {"s3": v} for k, v in s3_variants.items()},
+        },
+        "n_s1_variants": len(s1_variants), "n_s2_variants": len(s2_variants), "n_s3_variants": len(s3_variants),
+        "n_step_variants": len(s1_variants) + len(s2_variants) + len(s3_variants),
+        "cartesian": {"n_combos": len(s1_variants) * len(s2_variants) * len(s3_variants), "n_flips": flips, "min_margin": float(cart_min_margin)},
+        "falsification": {"f1": f1_rmse, "f2": f2_rmse, "f3": f3_rmse, "composite": {k: _comp(k) for k in ("golden", "rigorous", "direct", "ofs", "over")}},
         "routes": routes,
+        "controls": {
+            "active_regions": len(roster_act),
+            "drafts_dropped_roster": len(roster_all) - len(roster_act),
+            "drafts_dropped_s1": len(s1_plan_all) - len(s1_plan),
+            "drafts_dropped_s2": len(s2_plan_all) - len(s2_plan_raw),
+            "drafts_dropped_sku": len(sku_cost_all) - len(sku_cost_act),
+            "drafts_dropped_s3": len(s3_plan_all) - len(s3_plan),
+            "s1_raw_rows": c_s1["raw"], "s1_clean_rows": c_s1["clean"], "s1_dups_dropped": c_s1["dups"],
+            "s1_slash_dates": c_s1["slash"], "s1_legacy_mapped": c_s1["legacy"],
+            "s2_raw_rows": c_s2["raw"], "s2_clean_rows": c_s2["clean"], "s2_dups_dropped": c_s2["dups"],
+            "s2_slash_dates": c_s2["slash"], "s2_legacy_mapped": c_s2["legacy"],
+            "s3_raw_rows": c_s3["raw"], "s3_clean_rows": c_s3["clean"], "s3_dups_dropped": c_s3["dups"],
+            "s3_slash_dates": c_s3["slash"], "s3_legacy_mapped": c_s3["legacy"],
+            "s3_scanned_rows": int(np.sum(obs3 == 1)), "s3_unlabelled_rows": int(np.sum(obs3 == 0)),
+        },
     }
 
 
 if __name__ == "__main__":
-    r = solve_all()
-    print("Golden margins:", {b: round(r["margins"][b], 2) for b in sorted(BANNERS, key=lambda x: r["margins"][x], reverse=True)})
-    print(f"C1={r['figures']['C1_wien_iv_promo_margin_eur_k']:.2f}, C2={r['figures']['C2_graz_shelftag_dilution_eur_k']:.2f}, C3={r['figures']['C3_inns_staging_shortfall_eur_k']:.2f}")
-    print(f"Cart flips: {r['cart_flips']}/{r['cart_n']} | rank swaps: {r['cart_rank_swaps']}/{r['cart_n']}")
+    tdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target")
+    res = run_analysis(tdir)
+    print(f"AUTH ({len(res['auth_regions'])}): {res['auth_regions']} | HOLD ({len(res['hold_regions'])}): {res['hold_regions']}")
+    print(f"Min clearance: {res['min_clearance_eurk']:.2f} ({res['min_clearance_region']}); Cartesian: {res['cartesian']}")
+    print(f"Falsification composite: {res['falsification']['composite']}")

@@ -1,18 +1,18 @@
 {
   "task": "ag_task11",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-06",
-  "slot_note": "v4-hardened Level 5 marketing brand-campaign & trade-promotion causal effectiveness across 6 interlinked zero-pin production datasets",
+  "architecture": "v3",
+  "drawn": "2026-12-11",
+  "slot_note": "v3 Level 5 marketing causal analytics (staggered Connected-TV building adstock vs static TWFE, coordinated multi-line substitute cross-price demand matrix vs own-price elasticity, and outcome/arm-dependent volunteered receipt-scan prior-shift re-estimation)",
   "domain": "marketing-consumer-research",
   "client_domain": "marketing-consumer-research",
   "subdomain": "brand-campaign-ad-effectiveness-measurement",
-  "niche": "projected 2027 incremental net trade-promotion contribution margin (EUR thousands) and national campaign rollout authorization across seven Austrian branded-dairy retail partner banners unwinding endogenous commodity-cost-instrumented wholesale off-invoice discounts, multi-channel brand-app cashback versus shared shelf-tag POS pass-through, and chilled-dairy promotional staging capacity ring-fenced for pre-booked seasonal exports",
+  "niche": "projected 2027 net incremental campaign contribution (EUR thousands) and regional rollout authorization across six Spanish commercial regions of Solterra Iberica de Bebidas S.A. under staggered building CTV adstock, simultaneous all-substitute price cuts, and volunteered receipt-scan conversion labels",
   "objective": "experiment-causal",
   "shape": "05",
   "decision_type": "go_hold_or_stop",
   "answer_unit": "currency",
-  "answer": "Authorize (>=120 EUR k): 1. POLT-NIED 268.92, 2. KLAG-KAR 210.80; Conditional Pilot (0 to <120 EUR k): 3. SALZ-ALP 90.00, 4. LINZ-DON 77.34; Hold (<0 EUR k): 5. GRAZ-STEI -43.55, 6. WIEN-OST -58.68, 7. INNS-TIR -186.21 EUR k (chain mean 51.23, positive-banner profit 647.06 EUR k)",
+  "answer": "AUTHORIZE_ROLLOUT (>=180 EUR k inclusive): MADR-CEN (260.0), BARC-CAT (249.2), SEVI-AND (242.5), BILB-EUS (217.0); HOLD_CAMPAIGN (<180 EUR k): VALE-LEV (160.3), VIGO-GAL (106.8). Min clearance 19.72 EUR k; 0/2,744 Cartesian flips.",
   "answer_source": "ag_task11/generator/figures.json",
   "gap": [
     "population",
@@ -22,124 +22,136 @@
     "none"
   ],
   "generators": [
-    "G15",
-    "G8",
-    "G5"
+    "G16",
+    "G13",
+    "G14"
   ],
   "gate_g": "signal_vs_noise_or_hold",
-  "calibration_form": "pilot_log",
-  "stump_strategy": "population_selection",
+  "calibration_form": "none",
+  "stump_strategy": "decomposition_attribution",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "monitoring_export",
+  "context_artifact": "close_out_summary",
   "stump_class": "analytical",
-  "analyst_test": "Unwinding six linked weekly retail POS scanner, raw-milk & packaging commodity cost shock, brand-app digital cashback pilot, store-wide shelf-tag transaction channel, chilled-dairy cold-store staging schedule, and partner-banner master tables, a hurried analyst regresses promotional unit lift directly on endogenous trade discount depth rather than instrumenting with exogenous farm-gate raw-milk and packaging cost shocks, projects brand-app cashback economics onto store-wide shelf-tag events rather than aggregating pass-through across app, loyalty, and anonymous cash baskets, and measures cold-store fulfillment headroom from physical bay occupancy rather than deducting pre-booked export staging holds.",
-  "domain_test": "Every decisive calculation is quantitative marketing & trade-promotion causal analytics measured in literal EUR thousands: 2SLS instrumental-variable promotional demand elasticity using commodity input cost shocks validated on exogenous wholesale pass-through test weeks, multi-channel promotional margin dilution across brand-app, retailer-loyalty, and anonymous cash POS validated on 2026 shelf-tag control stores, and weekly net chilled-staging headroom after pre-booked seasonal export holds validated on 2025-2026 peak-week retail stockouts.",
+  "analyst_test": "A solver must estimate dynamic event-time Connected-TV brand-equity lift against never- and not-yet-treated clusters instead of static TWFE whose negative Goodman-Bacon weights erase mature BARC-CAT lift, estimate the full 3x3 own- and cross-price demand matrix from single-line promos before pricing VALE-LEV's simultaneous 3-line price cut, and re-estimate arm-specific true adoption priors on the unlabelled shopper majority via universal store-panel covariates instead of regressing on volunteered receipt-scan labels (SEVI-AND).",
+  "domain_test": "Every decisive calculation is marketing causal inference and brand-campaign economics in EUR thousands: staggered CTV adstock maturity curves across store-cluster cohorts, multi-SKU substitute cross-price demand elasticity matrices for coffee lines, and receipt-scan volunteering prior-shift correction in digital conversion panels.",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:iv_trade_promo_elasticity_multichannel_passthrough_ringfenced_coldstore",
+  "layer2_pattern": "own:staggered_ctv_event_study_cross_price_substitute_matrix_volunteered_label_prior_shift",
   "layer1": [
     "re_keyed_identifiers",
     "mixed_date_formats",
+    "duplicate_records",
     "superseded_versions"
   ],
-  "stakeholder_role": "Brand Marketing & Trade-Spend Analytics Director",
+  "stakeholder_role": "VP of Brand Marketing & Commercial Analytics",
   "role_family": "product_manager",
   "scoring_unit": "other",
   "spine": {
-    "file": "retail_pos_weekly_scans_2024_2026.csv",
-    "rows": 25712,
-    "entity": "banner-store-week SKU-channel POS scan record",
-    "grain": "scan_row_id",
+    "file": "shopper_campaign_panel_2025_2026.csv",
+    "rows": 30220,
+    "entity": "household digital-campaign exposure, universal panel scores, and volunteered receipt-scan record",
+    "grain": "panel_record_id",
     "source": "synthetic"
   },
   "forum": "executive_team",
   "forcing_event": "launch_or_rollout",
   "org_family": "agriculture_or_food_producer",
   "world": {
-    "geography": "Austria (Styria, Tyrol, Upper Austria, Vienna, Salzburg, Carinthia, Lower Austria; fictional Alpenmilch & Feinkost Genossenschaft)",
+    "geography": "Spain (Madrid, Catalonia, Valencia, Andalusia, Basque Country, Galicia; fictional Solterra Iberica de Bebidas S.A.)",
     "currency": "EUR",
-    "org_type": "cooperative branded dairy and specialty food producer",
+    "org_type": "branded coffee roaster and cold-brew beverage producer",
     "invented_names": [
-      "Alpenmilch & Feinkost Genossenschaft",
-      "WIEN-OST",
-      "GRAZ-STEI",
-      "LINZ-DON",
-      "INNS-TIR",
-      "SALZ-ALP",
-      "KLAG-KAR",
-      "POLT-NIED"
+      "Solterra Iberica de Bebidas S.A.",
+      "MADR-CEN",
+      "BARC-CAT",
+      "VALE-LEV",
+      "SEVI-AND",
+      "BILB-EUS",
+      "VIGO-GAL"
     ],
     "people": [
-      "Lukas Gruber",
-      "Katharina Bauer",
-      "Stefan Hofer",
-      "Miriam Pichler",
-      "Florian Leitner",
-      "Hannah Moser"
+      "Isaac Figueroa",
+      "Omar Cifuentes",
+      "Prudencio Salvador",
+      "Celso Varela",
+      "Glauco Bueno",
+      "Soledad Neira",
+      "Genoveva Campillo",
+      "Valentin Coloma"
     ]
   },
   "deliverables": [
-    "alpenmilch_promo_rollout_2027.xlsx"
+    "solterra_2027_campaign_eval_model.xlsx",
+    "solterra_2027_brand_board_deck.pptx"
   ],
   "opening_move": "question-first",
   "question_form": "whether",
-  "driver": "Reported pilot promotional lift figures across seven Austrian retail partner banners misstate projected 2027 incremental net trade-promotion contribution margin and rollout eligibility across six interlinked scanner, commodity-cost, app-pilot, shelf-tag, cold-store, and banner feeds: account teams deepen off-invoice trade discounts during demand spikes biasing OLS price elasticity upward unless instrumented via raw-milk and packaging cost shocks, brand-app cashback pilots miss shelf-tag margin dilution across loyalty and cash shoppers, and chilled-dairy cold stores ring-fence staging bays for pre-booked seasonal export orders capping executable promo surge volume.",
-  "driver_concrete": "Each Alpenmilch & Feinkost retail partner banner's projected 2027 incremental net trade-promotion contribution margin (EUR thousands) unwinds six interlinked datasets (2024-2026 weekly retail POS scans, farm-gate raw-milk and packaging cost-shock logs, 2025-2026 multi-channel shelf-tag & app cashback logs, 2026 shelf-tag control-store audits, chilled-dairy cold-store staging schedules & stockout logs, and partner banner master) through (1) 2SLS commodity-cost-instrumented demand elasticity validated on exogenous wholesale pass-through weeks, (2) multi-channel app/loyalty/cash shelf-tag margin dilution validated on control-store ratios, and (3) weekly net chilled-staging headroom after pre-booked seasonal export holds validated on 2025-2026 peak-week stockouts.",
-  "stump": "Hurried analysts fit OLS trade-discount regressions directly on endogenous promotional markdowns, project brand-app cashback economics onto banner-wide shelf-tag promotions, and size fulfillment from average cold-store occupancy without deducting ring-fenced export staging holds, authorizing unprofitable banners while missing all three Hold banners.",
+  "driver": "Three disjoint Spanish brand-campaign archives fail under standard marketing econometrics: (1) staggered Connected-TV brand equity builds steeply over event time since launch, so static two-way fixed effects uses still-ramping early waves as controls for later waves and erases mature BARC-CAT lift; (2) historical weekly coffee promotions cut one substitute SKU at a time, so own-price regressions absorb cross-line switching and wildly overstate VALE-LEV's coordinated all-3-line 2027 discount campaign; and (3) digital conversion labels are volunteered via receipt scans at rates depending on both true adoption and the treatment arm's QR scan prompt, so labelled comparisons and labelled logistic regressions hide SEVI-AND's true conversion lift.",
+  "driver_concrete": "Each Solterra Iberica active Spanish commercial region's Projected 2027 Net Incremental Campaign Contribution (EUR k, AUTHORIZE_ROLLOUT >= 180 EUR k inclusive) sums (1) dynamic event-time Connected-TV incremental margin C1 net of media fees, (2) full 3x3 cross-price demand-matrix 12-week promotional gross margin C2, and (3) prior-shift unlabelled-adjusted digital conversion margin C3.",
+  "stump": "Standard marketing analytics workflows fit static two-way fixed-effects DiD on staggered CTV panels (clearing BARC-CAT), apply single-SKU own-price elasticities to simultaneous multi-line substitute price cuts (wrongly authorizing VALE-LEV), and fit labelled-only comparisons or labelled logistic regressions on volunteered receipt-scan rows without unlabelled prior-shift re-estimation (clearing SEVI-AND).",
   "answer_shape": "flagged-set",
-  "weight": "measurement",
+  "weight": "synthesis",
   "chain_signature": [
     "assembly-reconciliation",
     "causal-reasoning",
-    "uncertainty",
+    "modeling",
     "validation",
     "synthesis"
   ],
-  "results": "R1 six-table POS/commodity/channel/control/coldstore/banner conformance; R2 WIEN-OST 2SLS commodity-cost-instrumented incremental volume margin (C1); R3 GRAZ-STEI multi-channel shelf-tag pass-through dilution across app/loyalty/cash baskets (C2); R4 INNS-TIR weekly chilled-staging shortfall cost after ring-fenced export holds (C3); R5 native-unit 2024-2026 IV/channel/stockout falsification F1-F3; R6 seven-banner 2027 projected net promotional contribution margins; R7 Hold vs Authorize group averages, chain mean margin, and total positive-banner profit; R8 2027 partner-banner rollout authorization table.",
-  "one_fact_test": "Adding seasonal fixed effects to OLS without commodity-cost IV (S1), blending app and loyalty dilution while omitting anonymous cash baskets (S2), or deducting flat annual-average export pallets instead of peak-week seasonal holds (S3) all still misclassify the open partner banners and miss C1, C2, and C3.",
-  "strategy_label": "WORKS IN FORM",
+  "results": "R1 multi-table Spanish commercial archive conformance and ACTIVE_2027 scope filter; R2 dynamic staggered CTV brand-equity margin C1 (BARC-CAT, VIGO-GAL); R3 multi-substitute cross-price campaign gross margin C2 (VALE-LEV, BILB-EUS); R4 unlabelled prior-shift digital conversion margin C3 (SEVI-AND, VIGO-GAL); R5 native-unit 2026 out-of-time falsification F1-F3; R6 six-region 2027 campaign rollout authorization slate.",
+  "one_fact_test": "Splitting CTV into a binary 6-month step (S1), applying an ad-hoc haircut to own-price elasticities without cross-price estimation (S2), or fitting arm-specific labelled logistic scorers without prior-shift re-estimation on unlabelled shoppers (S3) each still misses the statutory authorization slate and its step band.",
+  "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
-  "differentiation": {},
-  "lineage": [],
-  "notes": "Seed 1129 Level 5 v4-hardened build (0/216 tier flips, 0/216 rank swaps, 0/6 pert flips); scoring_unit: EUR thousands of projected 2027 net trade-promotion contribution margin",
+  "differentiation": {
+    "staggered_onset_effect_builds": "Connected-TV brand equity builds from low year-1 ramp to mature months 18+ across staggered store-cluster waves, so static TWFE negative weights crush mature BARC-CAT lift unless estimated by event time against never/not-yet-treated clusters.",
+    "joint_change_across_substitutes": "Historical single-line coffee promos identify both own-price (-2.35) and strong cross-price (+0.80) switching; VALE-LEV's coordinated all-3-line 2027 price cut faces net elasticity -0.72 rather than -2.35.",
+    "label_observed_by_outcome": "Receipt-scan conversion labels are volunteered at rates shifting with both Y and the treatment arm's QR scan prompt, so arm-calibrated prior-shift estimation on universal store-panel behavioral scores across all shoppers is required to recover true conversion lift."
+  },
+  "lineage": [
+    {
+      "version": "v2 (retired 2026-12-11)",
+      "world": "Austria (Alpenmilch & Feinkost Genossenschaft)",
+      "driver": "Wholesale off-invoice promo discount schedules, loyalty-app coupon redemptions, and mean chilled-depot domestic throughput misstate projected 2027 incremental net trade-promotion contribution margins across seven Austrian retail partner banners.",
+      "stump": "Hurried and standard routes apply average wholesale discount rates assuming uniform SKU pass-through, compute app-vs-non-app DiD without store-total conservation, and evaluate chilled depot headroom on weekly domestic averages without daily gate-log stock-flow."
+    }
+  ],
+  "notes": "ag_task11 v3 Level 5 redesign (Solterra Iberica Spain; 3 zero-build non-reflex marketing causal lessons)",
   "skeleton": {
     "decision_form": "go_hold_stop_on_figure",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "endogenous_supply_instrument",
-      "experiment_reaches_one_reader",
-      "capacity_held_for_planned_use"
+      "staggered_onset_effect_builds",
+      "joint_change_across_substitutes",
+      "label_observed_by_outcome"
     ],
     "mechanisms": [
-      "commodity_cost_shock_2sls_trade_promo_elasticity",
-      "multichannel_shelftag_margin_passthrough",
-      "ringfenced_seasonal_coldstore_staging_cap"
+      "staggered_ctv_building_adstock_event_time_did",
+      "multi_substitute_coffee_cross_price_elasticity_matrix",
+      "volunteered_receipt_scan_outcome_arm_prior_shift_em"
     ],
     "detection": [
-      "naive_ignores_what_it_should_depend_on",
-      "second_source_at_other_grain",
+      "pre_period_divergence",
       "natural_experiment_in_record",
-      "back_test_on_held_out_period"
+      "second_source_at_other_grain"
     ],
     "moves": [
-      "instrument_outside_shock",
-      "add_each_readers_loss_from_its_own_record",
-      "replay_event_by_event",
-      "variant_sweep_holds_call"
+      "exposure_share_regression_unit_time_effects",
+      "cross_price_matrix_from_one_at_a_time_moves",
+      "prior_shift_reestimate_on_unlabelled"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "second_grain_source",
-      "reference_register",
       "schedule_or_plan",
+      "crosswalk_or_migration_map",
       "unused_distractor"
     ]
   },
   "shell": {
     "question form": "whether",
-    "second-sentence opener": "assemble",
-    "deliverable set": "xlsx"
+    "second-sentence opener": "the",
+    "deliverable set": "pptx+xlsx"
   }
 }
