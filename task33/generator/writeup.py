@@ -231,15 +231,29 @@ def main():
       "same tiers." % ("%.3f" % s3["last12 growth"]["Carrick Inshore"], "%.3f" % s3["last12 growth"]["Dunmore Lane"],
                        n0(s3["last12 exact"]["Carrick Inshore"]), n0(s3["last12 exact"]["Dunmore Lane"])))
     fr = F["flight route"]
+    sp = F["genuine share spread"]
     w("5. The verification flights' share corrected for slicks gone before the flight (confirmed over the flights' "
       "expected finds, each at the sighting rate %s times the slick's remaining life at the flight's delay): Avon "
-      "Lane %s, Brannock Deep %s, Glasson Outer %s, the same tiers. It carries no band: it rests on the verified "
-      "alerts alone (Avon Lane %d flights and %d confirmations, Brannock Deep %d and %d), %d of %d flights fly outside "
-      "08:00 to 16:00 where no sighting rate is filed, and it borrows step 1's remaining life, so the matching run on "
-      "every alert is the estimate the whole record supports most tightly, as the tasking rules ask." % (
+      "Lane %s, Brannock Deep %s, Glasson Outer %s, the same tiers. It rests on the verified alerts alone (Avon "
+      "Lane %d flights and %d confirmations, Brannock Deep %d and %d; %d of %d flights fly outside 08:00 to 16:00), "
+      "and its spread is about twice the matching run's (alerts resampled within each sector, seed %d, %d draws: "
+      "Brannock Deep %s against %s, Glasson Outer %s against %s), so under the tasking rules' 'most tightly' it does "
+      "not set the figure; the flights enter the figure only inside the joint fit below." % (
           "%.2f" % s1["sighting rate"], d3(fr["share"]["Avon Lane"]), d3(fr["share"]["Brannock Deep"]),
           d3(fr["share"]["Glasson Outer"]), fr["verified"]["Avon Lane"], fr["confirmed"]["Avon Lane"],
-          fr["verified"]["Brannock Deep"], fr["confirmed"]["Brannock Deep"], fr["outside 08 to 16"], fr["flights"]))
+          fr["verified"]["Brannock Deep"], fr["confirmed"]["Brannock Deep"], fr["outside 08 to 16"], fr["flights"],
+          sp["seed"], sp["draws"], d3(sp["flights"]["Brannock Deep"]), d3(sp["matching"]["Brannock Deep"]),
+          d3(sp["flights"]["Glasson Outer"]), d3(sp["matching"]["Glasson Outer"])))
+    jr = F["joint route"]
+    w("6. The matching runs and the verification flights fitted together by likelihood (a flight finds a genuine "
+      "slick at 0.90 times its remaining life at the flight's delay, the sighting rate outside 08:00 to 16:00 fitted, "
+      "%s): Avon Lane %s to %s and Brannock Deep %s to %s under the %d residual-life laws, a spread a little under "
+      "the matching run's (Brannock Deep %s, Glasson Outer %s); Glasson Outer %s, Carrick Inshore %s, Dunmore Lane "
+      "%s expected discharges; same tiers." % (
+          d3(jr["night rate"]), d3(jr["law range"]["Avon Lane"][0]), d3(jr["law range"]["Avon Lane"][1]),
+          d3(jr["law range"]["Brannock Deep"][0]), d3(jr["law range"]["Brannock Deep"][1]), bat["laws"],
+          d3(sp["joint"]["Brannock Deep"]), d3(sp["joint"]["Glasson Outer"]), "%.1f" % jr["totals"]["Glasson Outer"],
+          "%.1f" % jr["totals"]["Carrick Inshore"], "%.1f" % jr["totals"]["Dunmore Lane"]))
     w("")
     w("Tempting wrong approaches:")
     w("")

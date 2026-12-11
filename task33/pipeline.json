@@ -1,6 +1,6 @@
 {
   "task": "task33",
-  "status": "BUILD",
+  "status": "READY",
   "domain": "physical-environmental-sciences",
   "subdomain": "geophysical-retrieval-remote-sensing",
   "objective": "data-quality-monitoring",
@@ -142,6 +142,14 @@
     {
       "date": "2026-12-11",
       "event": "freeze check (determinism) ruled: 41 moved items accepted with --allow figures.F1.*,figures.F2.*,battery.*,nearest.*,run routes.*,figures.F5.*,figures.F6.*,step1.laws.*,step3.last12.*; the two left (the results-chain R2 band, the Supplementary block) are the F1/F2 bands widened to the honest residual-life family (judge FIX_NOW 4) and the ungraded per-sector table the judge asked for. No graded golden, no tier and no Result-line golden moved; the battery, spreads and hedge route moved with the 33-rebuild battery and the fitted growth in route 6 (a generator-only constant removed). P4 margin rule accepted: Glasson Outer measured against its largest move toward the line (5.3; 13.9 over is 2.6 times)."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "determinism re-judge (pass 2): DETERMINISTIC, FIX_NOW (report determinism_check_report_pass2.md). New fork from clause 3.6: the matching runs and flights fitted together (Brannock Deep 0.677 to 0.680, same tiers). Applied in the generator: the joint fit and a seeded bootstrap (seed 1, 200 draws) in results.py; F4 band 0.619 to 0.701, F3 band 0.413 to 0.442 (joint range with the 3% floor); route 5 reworded on spread (0.191 against 0.094); route 6 the joint fit; SF19 asserted. No golden, tier or shortcut moved; no re-judge (no prompt or pack change)."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "READY: gates.py --full 0 FAIL 2 WARN (leak REVIEW ruled harmless, heart WARN), audit_containers PASS, target.zip and task33_golden.zip cut from the final build. Call: daily Dunmore Lane and Ellery Bank; weekly Avon Lane, Brannock Deep, Glasson Outer; radar only Carrick Inshore and Fenwick Shoal."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -264,5 +272,12 @@
     "verdict": "REVIEW",
     "date": "2026-12-11",
     "note": "isolated reader: no LEAK; six questions none; every REVIEW line (sweep 4 shared vocabulary, sweep 6 sector names in patrol and tracking logs) ruled harmless"
-  }
+  },
+  "determinism": {
+    "verdict": "DETERMINISTIC",
+    "disposition": "FIX_NOW applied",
+    "date": "2026-12-11",
+    "report": "determinism_check_report_pass2.md"
+  },
+  "returned": []
 }

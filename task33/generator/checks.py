@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """checks.py: the build's assertions on the cut pack (dataset-generation 7.1 and 11): the bar block R1 to R7, every
 graded figure in its band with the hurried figure outside it, the architect's thin spots, every fork-table row SF1 to
-SF18, the input gates, the realism sweep, mess neutrality, the distractor deletion tests and the golden files.
+SF19, the input gates, the realism sweep, mess neutrality, the distractor deletion tests and the golden files.
 core.main() runs on the pack through results.compute() and must agree with figures.json.
 
     python3 task33/generator/checks.py
@@ -175,7 +175,7 @@ def main():
     ok("P5", F["run route calls"]["generous"] != F["call"] and all(c != F["call"] for c in F["run route calls"].values()),
        "every run route files a wrong call")
 
-    # ------------------------------------------------------------------ the fork table, SF1 to SF18
+    # ------------------------------------------------------------------ the fork table, SF1 to SF19
     pol = flat(docx_text(WD.FILES["policy"]))
     hb = flat(pdf_text(WD.FILES["handbook"]))
     man = flat(pdf_text(WD.FILES["manual"]))
@@ -296,6 +296,18 @@ def main():
     p_fe = (float(fe["match"].mean()) - c) / (q_fe * (1 - c))
     ok("SF18", p_fe > 1.0 and abs(p_fe - F["naming per sector"]["genuine share"]["Fenwick Shoal"]) < 1e-3,
        "a naming rate per sector puts Fenwick Shoal's genuine share at %.3f (one rate %.3f)" % (p_fe, C.a_hat(Wr)))
+    # SF19: the matching runs and the flights fitted together, a defensible estimate of the genuine shares
+    jr, sp = F["joint route"], F["genuine share spread"]
+    ok("SF19", jr["same call"] and G["F4"]["band"][0] <= jr["law range"]["Brannock Deep"][0] and
+       jr["law range"]["Brannock Deep"][1] <= G["F4"]["band"][1] and
+       G["F3"]["band"][0] <= jr["law range"]["Avon Lane"][0] and jr["law range"]["Avon Lane"][1] <= G["F3"]["band"][1]
+       and not (G["F4"]["band"][0] <= G["F4"]["own stump lost"] <= G["F4"]["band"][1])
+       and not (G["F4"]["band"][0] <= F["flight route"]["share"]["Brannock Deep"] <= G["F4"]["band"][1])
+       and sp["flights"]["Brannock Deep"] > 1.5 * sp["matching"]["Brannock Deep"],
+       "the joint fit files the golden's call and sits in F3's and F4's bands (Brannock Deep %.3f to %.3f); the "
+       "flights alone spread %.3f against the matching run's %.3f" % (
+           jr["law range"]["Brannock Deep"][0], jr["law range"]["Brannock Deep"][1], sp["flights"]["Brannock Deep"],
+           sp["matching"]["Brannock Deep"]))
     ok("PIN1", docs.LITERAL["scheme"] in ntm and docs.LITERAL["track"] in man and docs.LITERAL["return"] in man,
        "the scheme date, the 48-hour tracking practice and the return leg filed")
 

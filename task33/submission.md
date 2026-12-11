@@ -23,8 +23,8 @@ One row per sector: the expected genuine discharges in 2027, the tier, the share
 2. The share of each sector's discharges the satellite radar picked up.
    a. Glasson Outer: 0.205 (band 0.178 to 0.227)
 3. The share of each sector's radar alerts that were really oil.
-   a. Avon Lane: 0.429 (band 0.416 to 0.442)
-   b. Brannock Deep: 0.638 (band 0.619 to 0.658)
+   a. Avon Lane: 0.429 (band 0.413 to 0.442)
+   b. Brannock Deep: 0.638 (band 0.619 to 0.701)
 4. Each sector's expected ship transits in 2027.
    a. Carrick Inshore: 14,190 (band 13,760 to 14,620)
    b. Dunmore Lane: 18,030 (band 17,450 to 18,580)
@@ -61,7 +61,7 @@ Independent step 2: the share of each sector's radar alerts that were genuine oi
 2. `verification_flights.csv` found oil at 131 alerts and a vessel was named for 80 of them; net of each sector's shifted-date share, the run names the vessel of 0.566 of genuine slicks (the rest dark or out of the back-track).
 3. The hurried figure counts an alert as oil when a vessel is named or a flight found oil: 0.391 for Avon Lane and 0.417 for Brannock Deep. It counts chance vessels in the busy lanes and drops the confirmed oil with no named vessel (0.39 of the confirmed slicks).
 4. Genuine share = (named share less the shifted-date share) over (0.566 times one less the shifted-date share), per `patrol_policy_2027.docx` (oil from a ship, confirmed or not).
-5. Result: 0.429 of Avon Lane's alerts were genuine oil (band 0.416 to 0.442) and 0.638 of Brannock Deep's (band 0.619 to 0.658).
+5. Result: 0.429 of Avon Lane's alerts were genuine oil (band 0.413 to 0.442) and 0.638 of Brannock Deep's (band 0.619 to 0.701).
 
 Independent step 3: each sector's ship transits in 2027 after the July 2025 scheme
 
@@ -85,7 +85,8 @@ Valid routes:
 2. Any half of the 20 shifted dates for each sector's chance share: Brannock Deep 0.629 to 0.648, Avon Lane 0.423 to 0.435; same tiers.
 3. Monthly dummies in place of the harmonic season (Carrick Inshore 14,190, Dunmore Lane 18,040 transits), or the months since the scheme alone with season and trend from before (14,170 and 18,020); same tiers.
 4. The last twelve months grown a year by the fitted trend (1.028 and 1.021): Carrick Inshore 14,251, Dunmore Lane 17,949; same tiers.
-5. The verification flights' share corrected for slicks gone before the flight (confirmed over the flights' expected finds, each at the sighting rate 0.90 times the slick's remaining life at the flight's delay): Avon Lane 0.363, Brannock Deep 0.843, Glasson Outer 0.878, the same tiers. It carries no band: it rests on the verified alerts alone (Avon Lane 79 flights and 19 confirmations, Brannock Deep 18 and 10), 199 of 313 flights fly outside 08:00 to 16:00 where no sighting rate is filed, and it borrows step 1's remaining life, so the matching run on every alert is the estimate the whole record supports most tightly, as the tasking rules ask.
+5. The verification flights' share corrected for slicks gone before the flight (confirmed over the flights' expected finds, each at the sighting rate 0.90 times the slick's remaining life at the flight's delay): Avon Lane 0.363, Brannock Deep 0.843, Glasson Outer 0.878, the same tiers. It rests on the verified alerts alone (Avon Lane 79 flights and 19 confirmations, Brannock Deep 18 and 10; 199 of 313 flights fly outside 08:00 to 16:00), and its spread is about twice the matching run's (alerts resampled within each sector, seed 1, 200 draws: Brannock Deep 0.191 against 0.094, Glasson Outer 0.165 against 0.085), so under the tasking rules' 'most tightly' it does not set the figure; the flights enter the figure only inside the joint fit below.
+6. The matching runs and the verification flights fitted together by likelihood (a flight finds a genuine slick at 0.90 times its remaining life at the flight's delay, the sighting rate outside 08:00 to 16:00 fitted, 0.905): Avon Lane 0.427 to 0.429 and Brannock Deep 0.677 to 0.680 under the 18 residual-life laws, a spread a little under the matching run's (Brannock Deep 0.084, Glasson Outer 0.078); Glasson Outer 99.1, Carrick Inshore 57.0, Dunmore Lane 200.5 expected discharges; same tiers.
 
 Tempting wrong approaches:
 

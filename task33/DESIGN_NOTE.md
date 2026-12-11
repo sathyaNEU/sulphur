@@ -367,6 +367,7 @@ Pair estimate: 30 on the v6 rubric (45 or under): the careful but hurried pass l
 | SF16 | the basis of a year's expectation | one rate per ship transit over 2021 to 2026; a trend in the rate; a recent window | one rate per transit for the six years, times the year's expected transits | `patrol_policy_2027.docx` 3.5 (the world's rate per transit is stationary; the apparent decline on alerts is look-alikes, which follow scenes, not transits) |
 | SF17 | which estimate where several are valid | the matching run on every alert netted for chance; the verification flights corrected for survival; a cut log | the estimate the whole record supports most tightly | `patrol_policy_2027.docx` 3.6 |
 | SF18 | the naming rate of genuine slicks | one for the record; one per sector | one for the record (0.566) | data: per sector it breaks a share (Fenwick Shoal 1.26) and one rate is not rejected (p 0.19); and 3.6 |
+| SF19 | the estimate of each sector's genuine share under 3.6 | the matching run netted for chance; the matching runs and flights fitted together; the flights alone | the matching run (F3 and F4 bands hold the joint fit) | same call: the joint fit gives Brannock Deep 0.677 to 0.680 and Avon Lane 0.427 to 0.429 across the 18 laws, the golden's tiers; F4's band widened to 0.619 to 0.701 and F3's to 0.413 to 0.442 (the joint range with the 3% floor); the flights alone spread twice the matching run (seed 1, 200 draws) |
 
 ## Pinning list
 
@@ -600,3 +601,4 @@ Rulings on `leak_check_report.md`'s REVIEW lines (2026-12-11):
   the battery. The mixture on the log cut at 24 hours has no maximum (its likelihood runs flat along a slow component
   the cut cannot see) and is held at a 1,000-hour tail; a 3,000-hour tail made the fit's coordinate search unstable.
 - Route 6's growth at the world's own yearly 2.5 per cent (2026-12-11): a constant only core.py knew; the fitted trend.
+- The matching run named as the tightest estimate under 3.6 (2026-12-11): the joint fit of runs and flights is tighter; it is now a valid route inside F3's and F4's bands, same tiers.

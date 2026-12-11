@@ -136,6 +136,84 @@ def compute():
     F["tier lines"] = list(C.LINES)
     F["sectors"] = sect
     F["call sets"] = {t: [n for n in members if call[n] == t] for t in ("daily", "weekly", "radar only")}
+    # the matching runs and the verification flights fitted together by likelihood (filed, not graded): each alert
+    # is genuine with its sector's share; a genuine alert names a vessel with chance a + (1 - a) c, a chance one with
+    # c (the shifted-date runs enter the likelihood too); a flight finds a genuine slick at the sighting rate times
+    # its remaining life at the flight's delay, by day 0.90 and outside 08:00 to 16:00 a rate fitted freely
+    from scipy import optimize as _opt, special as _sp
+    def joint_fit(form, th, WW=None):
+        WW = W if WW is None else WW
+        idx, nm, fl, oil, q0, dy, ks, ns = [], [], [], [], [], [], [], []
+        for i, k in enumerate(KEYS):
+            w = WW[k]
+            m = w["a_t"].size
+            v = np.asarray(w["ver"], bool)
+            d = np.where(v, w["delay"], 0.0)
+            idx.append(np.full(m, i)); nm.append(np.asarray(w["match"], float)); fl.append(v)
+            oil.append(np.asarray(w["conf"], bool)); q0.append(np.where(v, C.surv_eq(form, th, d), 0.0))
+            hod = np.mod(w["a_t"] + d, 24.0)
+            dy.append((hod >= 8.0) & (hod < 16.0))
+            ks.append(float(w["plac"].sum())); ns.append(float(w["plac"].size))
+        idx, nm, fl, oil, q0, dy = (np.concatenate(x) for x in (idx, nm, fl, oil, q0, dy))
+        ks, ns = np.array(ks), np.array(ns)
+
+        def nll(x):
+            g = _sp.expit(x[:7])[idx]
+            a = _sp.expit(x[7])
+            c = _sp.expit(x[8:15])
+            cs = c[idx]
+            q = q0 * np.where(dy, C.P_SEE, _sp.expit(x[15]))
+            pg = a + (1 - a) * cs
+            lg = np.where(nm == 1, pg, 1 - pg) * np.where(fl, np.where(oil, q, 1 - q), 1.0)
+            ln = np.where(nm == 1, cs, 1 - cs) * np.where(fl, np.where(oil, 0.0, 1.0), 1.0)
+            return -(np.log(g * lg + (1 - g) * ln).sum() + (ks * np.log(c) + (ns - ks) * np.log(1 - c)).sum())
+        x0 = np.concatenate([np.zeros(7), [0.2], np.full(7, -2.0), [1.0]])
+        r = _opt.minimize(nll, x0, method="BFGS")
+        return {k: float(_sp.expit(r.x[i])) for i, k in enumerate(KEYS)}, float(_sp.expit(r.x[15]))
+    jg, jn = joint_fit(*LAW["golden"])
+    jtot = {N[k]: C.discharges(W, k, CATCH["golden"][k], jg[k], TR["golden"][k]) for k in KEYS}
+    jlaw = [joint_fit(*LAW[v])[0] for v in B["V1"]]
+    F["joint route"] = {"share": {N[k]: round(jg[k], 3) for k in KEYS}, "night rate": round(jn, 3),
+                        "totals": {a: round(b, 1) for a, b in jtot.items()}, "call": call_of(jtot),
+                        "same call": call_of(jtot) == call,
+                        "law range": {N[k]: [round(min(j[k] for j in jlaw), 3), round(max(j[k] for j in jlaw), 3)]
+                                      for k in ("AV", "BR")}}
+    # how tightly each estimate of the genuine share is supported: alerts resampled within each sector (seed 1,
+    # 200 draws), the matching run netted for chance, the survival-corrected flights and the joint fit
+    rng = np.random.default_rng(1)
+    def m_run(WW):
+        num = sum(float(WW[k]["match"][WW[k]["conf"]].sum() - WW[k]["conf"].sum() * C.chance_rate(WW[k])) for k in KEYS)
+        den = sum(float(WW[k]["conf"].sum() * (1 - C.chance_rate(WW[k]))) for k in KEYS)
+        a = num / den
+        return {k: (float(WW[k]["match"].mean()) - C.chance_rate(WW[k])) / (a * (1 - C.chance_rate(WW[k]))) for k in KEYS}
+    def f_run(WW):
+        out = {}
+        for k in KEYS:
+            v = np.asarray(WW[k]["ver"], bool)
+            se = C.surv_eq(*LAW["golden"], WW[k]["delay"][v])
+            out[k] = float(WW[k]["conf"].sum() / np.sum(C.P_SEE * se))
+        return out
+    assert all(abs(m_run(W)[k] - PPV["golden"][k]) < 1e-9 for k in KEYS)
+    draws = {"matching": [], "flights": [], "joint": []}
+    for _ in range(200):
+        WW = {}
+        for k in KEYS:
+            w = W[k]
+            ii = rng.integers(0, w["a_t"].size, w["a_t"].size)
+            WW[k] = {c: (w[c][ii] if c in ("a_t", "match", "pas", "plac", "plac_off", "ver", "delay", "conf", "a_real") else w[c]) for c in w}
+        draws["matching"].append(m_run(WW))
+        draws["flights"].append(f_run(WW))
+        draws["joint"].append(joint_fit(*LAW["golden"], WW)[0])
+    F["genuine share spread"] = {"seed": 1, "draws": 200,
+                                 **{lab: {N[k]: round(float(np.std([d[k] for d in v], ddof=1)), 3) for k in KEYS}
+                                    for lab, v in draws.items()}}
+    # the joint fit is a defensible estimate of step 2's shares (SF19): its range across the lifetime laws widens
+    # F3's and F4's bands, with the audit's 3% floor beyond it
+    for fid, k in (("F3", "AV"), ("F4", "BR")):
+        jl, jh = min(j[k] for j in jlaw), max(j[k] for j in jlaw)
+        b = figs[fid]["band"]
+        figs[fid]["band"] = [round(min(b[0], jl * (1 - corelib.BAND_FLOOR)), 4),
+                             round(max(b[1], jh * (1 + corelib.BAND_FLOOR)), 4)]
     # ---------------------------------------------------------------- the graded figures
     def shown(fid, g):
         if fid in ("F5", "F6"):
