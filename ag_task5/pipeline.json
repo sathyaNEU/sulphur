@@ -1,8 +1,10 @@
 {
   "task": "ag_task5",
   "architecture": "v5",
-  "stage": "RUNS",
-  "status": "RUNS",
+  "stage": "APPROVED",
+  "status": "APPROVED",
+  "approved": "2026-12-10",
+  "approval_note": "Passed client review (author report 2026-12-10); recorded in shipped-ledger.md, sulfur-record.md, corpus/approved.json, precedents.json (L120, L125, R125), and stump-screen.md.",
   "ready_date": "2026-12-09",
   "prompt_rewritten": true,
   "domain": "human-factors-ergonomics",

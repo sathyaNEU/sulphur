@@ -68,14 +68,14 @@ Every kept candidate answers yes to each line:
   traps `L82-L119`). Never rely on curve-fitting complexity alone, and never leave low-exposure control units earning
   free partial credit inside naive bands.
 
-**Measured dead (`R105-R127`)**, refused at the screen:
+**Measured dead (`R105-R133`)**, refused at the screen:
 - pure 1D/2D nonlinear saturation, hinge, cubic-spline, or logistic-ramp spillover NLS on cleanly joined explicit
   covariates (`R105-R108`, `R127`);
 - explicit linear pricing-grid stripping + latent two-class offer-selection mixture MLE when offers, macro benchmarks,
   and the exact pricing rule ship together (`R126`);
 - single-table survival / Weibull / NHPP / left-truncated / interval-censored / Gauss-Hermite EIV / 120-state duration
-  Markov fits when the truncation column, audit-sensor role, inspection rounds, or shift chain ship explicitly
-  (`R110-R125`);
+  Markov / status-quo Aalen-Johansen CIF fits when the truncation column, audit-sensor role, inspection rounds, reset
+  clock, or statutory competing-exit horizon ship explicitly (`R110-R125`, `R133`);
 - a hidden operational cutoff with a dead zone and step cliffs (tests 21, 22);
 - the field's textbook chain with its ingredients shipped, such as a trial carried to every unit by survey makeup (2);
 - a record to be found, merged or re-keyed (4); dated works at the organisation's own record of slips (2); a device step
@@ -83,11 +83,47 @@ Every kept candidate answers yes to each line:
   gateway's net balance or a clock slice gives with no model (12).
 
 **Where to look first (proven to hold against frontier runs, aiming for score `< 40`):**
-- **Competing-risk / route pre-emption traps (`L121`)**: discontinued exit route where naive row deletion passes
-  year/EAD balance checks while opposite-signed non-proportional duration hazards flip the ranking;
+- **Competing-risk / route pre-emption counterfactual traps (`L121`)**: discontinued exit route where naive row deletion
+  or exit-time conditioning passes balance checks while opposite-signed non-proportional duration hazards flip the call
+  once the exit is removed (contrast with status-quo Aalen-Johansen CIF `R133`, which frontier runs now solve on sight);
 - **Cross-file operational timelines dismissed as "context" (`L120`)**: audit locks, shift/policy calendars, staffing or
-  inspection-intensity regimes that silently modulate capture, reporting, or hazard homogeneity across time;
+  inspection-intensity regimes that silently modulate capture, reporting, or hazard homogeneity across time while 1D
+  workload surges mask raw calendar splits;
+- **Unconditional-vs-conditional cancellation (`L127`)**: historical balanced covariate means across units make pooled
+  unit-level checks agree within ~1 pp and hide a steep conditional interaction until forward policy levers diverge;
+- **Operational-time vs calendar-time re-indexing (`L126`)**: opposing throughput/capacity shifts break calendar-lag
+  extrapolations even when the solver spots the shift and retreats to grafting a historical tail ("do not manufacture a
+  factor"), whereas re-indexing onto process/operational completion stays strictly inside observed support;
+- **Hidden ongoing cohort attrition / stock leakage (`L125`, `L124`)**: active end-of-period rosters aged forward with
+  zero future exits even when the permanent historical register visibly holds departed members and no future turnover
+  schedule is filed;
 - **Structural breaks hidden inside high-AIC pooled parametric fits (`ag_task12 v3` Step 3, `L100`)**: pooled models
   that beat simpler baselines on overall AIC while missing a sharp subgroup x calendar-time regime shift;
 - **Instruments with different blind spots, wrong conditioning / reverse-Bayes (`L86`), length-biased counts (`L97`),
   joint-move cross-elasticities (`L118`), and lagged vs same-day clocks (`L115`)**.
+
+## Transferable design lessons from approved 2026-12-07 builds (principles, never templates)
+
+`ag_task10` v4 (Holistic Audit v6 score 5, run 1 `0.40`, approved 2026-12-10) and `ag_task5` v5 (score 5, run 1 `0.42`,
+approved 2026-12-10) both cleared client review on single-response runs. Their specific mechanisms and skeletons are now
+locked in `corpus/approved.json` and `shipped-ledger.md` and **must never be templated or reused**; carry forward only
+the four structural principles they proved:
+
+1. **Always build Level 5 (three independent hard steps) as crack-insurance.** In both approved builds, a strong run
+   cracked one hard step completely (`R133` in `ag_task10`, `R125` in `ag_task5`), yet both still landed under `0.50`
+   (`0.40` and `0.42`) and missed the call because the other two independent hard steps stayed strictly uncoupled,
+   necessary, and individually insufficient. A 2-hard-step draw would have jumped above `0.50` on that single crack.
+2. **Design for self-defeat via plausible default checks, not hidden facts.** In all four surviving losses (`L120`,
+   `L125`, `L126`, `L127`), the solver actually opened the right file and noticed the anomaly (departed register rows,
+   staffing/closure breaks, mid-term adjustment rows, safety calendar), then talked itself into a wrong default through
+   a reassuring check ("book averages differ by only 1 pp", "no 2027 forecast filter specified", "no future turnover
+   listed", "I did not manufacture a tail factor"). Build stumps where a surface check or conservative-extrapolation
+   habit actively reassures the wrong path while an out-of-time or cross-axis archive diagnostic refutes it.
+3. **Separate textbook status-quo estimation (reflex) from structural regime change (hard).** Status-quo competing-risks
+   CIF (`R133`) and explicit reset-clock piecewise regression (`R125`) are solved unprompted once clean inputs ship. Keep
+   every hard step anchored in a genuine structural shift, hidden flow, distorted clock/scale, or unrecorded-process
+   inversion native to the new domain rather than a textbook estimator applied to clean covariates.
+4. **Aim graded step items at the moving units, never flat controls.** Both approved builds avoided awarding partial
+   credit to unchanged control units where shortcuts accidentally sit inside band, keeping all graded bands `>= 3%` wide
+   across every defensible variant while enforcing zero construction tells.
+
