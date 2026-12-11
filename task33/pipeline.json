@@ -4,12 +4,12 @@
  "domain": "physical-environmental-sciences",
  "subdomain": "geophysical-retrieval-remote-sensing",
  "objective": "data-quality-monitoring",
- "stage": 3,
- "stage_name": "build",
+ "stage": 4,
+ "stage_name": "check",
  "updated": "2026-12-11",
  "doctrine": "throughout",
  "architecture": 5,
- "resume": "/build task33 from 4",
+ "resume": "/build task33 from 4 (re-judge)",
  "history": [
   {
    "date": "2026-12-07",
@@ -174,6 +174,10 @@
   {
    "date": "2026-12-11",
    "event": "stage 3 built on architecture 5 (step 2 the one-likelihood golden of f083925): generator rebuilt around core.py (world, pack, docs, reader, results, deliver, writeup, checks with SF1 to SF22, verify, metadata), 15 pack files, the CSV and the workbook, submission.md without the stump block, metadata.json; core on the pack CORE PASS level 5, the call unchanged, Dunmore Lane's margin 11.4 against twice its largest step spread 8.5; the judge's forks measured (step 1 clocks, step 2 routes with core's bootstrap, step 3 today's-level routes), none inside its step's bands but the admitted equilibrium-life likelihood; effort.py exit 0 (one step lost 60, any two 35, reflex 10); gates.py --full 0 FAIL, 2 WARN (leak REVIEW, heart WARN); two byte-identical rebuilds; architecture 4's reports removed"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "stage 4 fixes in one generator pass (judge DETERMINISTIC, FIX_NOW 1 to 7; leak REVIEW, the reader found no leak): policy 3.7 now states the prompt's selection rule and 'most tightly' is in no shipped file, golden or block; F1 and F2 bands widened to 0.1214 to 0.1345 and 0.1258 to 0.1390 to admit the Weibull, gamma and exponential laws; the box carries the per-sector clock, the per-sector naming rate, 4 h and 6 h bins and the share held at December 2026; the netting rule, step 3's fits and the survival wording stated exactly; the bootstrap sds out of the blocks; every sector under each ask; Dunmore Lane 75.3 to 92.5 over 792 admitted combinations, weekly throughout, thin; the call and every graded golden figure unchanged; gates.py --full 0 FAIL, 2 WARN"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -352,5 +356,22 @@
    "date": "2026-12-11",
    "report": "determinism_check_report_pass2.md"
   }
+ },
+ "determinism": {
+  "date": "2026-12-11",
+  "mode": "determinism",
+  "verdict": "DETERMINISTIC",
+  "route": "FIX_NOW",
+  "report": "determinism_check_report.md",
+  "fixes": "1 to 7 applied in one generator pass",
+  "applied": true,
+  "rejudge": "pending"
+ },
+ "leak": {
+  "date": "2026-12-11",
+  "sweep": "REVIEW",
+  "reader": "no leak",
+  "report": "leak_check_report.md",
+  "rulings": "DESIGN_NOTE.md, Leak check"
  }
 }

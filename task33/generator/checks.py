@@ -2,7 +2,7 @@
 """checks.py: the build's assertions on the cut pack: core.py on the pack (CORE PASS level 5, figures.json and
 effort.json as the pack gives them now), the call, every graded figure in its band with every shortcut and run route
 outside it, the forks the judge raised (step 1's other clocks, step 2's other estimates, step 3's today's-level
-routes), the thinnest margin, every fork-table row SF1 to SF22, the input gates, the never-filed sweep, the
+routes), the thinnest margin, every fork-table row SF1 to SF28, the judge's stage 4 fixes, the input gates, the never-filed sweep, the
 confidence class as texture and the golden files.
 
     python3 task33/generator/checks.py
@@ -14,6 +14,8 @@ import re
 import subprocess
 import sys
 import zipfile
+
+from openpyxl import load_workbook
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -155,6 +157,67 @@ def main():
        "step 3's today's-level routes all outside F5's and F6's bands")
     ok("SF22", has(L["scheme"], ntm) and has("DML-NI", ntm), "the scheme date and the lane code filed")
 
+    # ------------------------------------------------------------------ stage 4: the judge's fixes
+    ok("SF23", L["tight"] == ("Where the record supports more than one estimate of a figure, the contractor reports "
+                              "the one that uses every part of the record that bears on that figure.")
+       and has(L["tight"], pol), "policy 3.7 states the prompt's selection rule")
+    sub = open(os.path.join(TASK, "submission.md"), encoding="utf-8").read()
+    texts = {"prompt.txt": prompt, "submission.md": sub, WD.FILES["policy"]: pol, WD.FILES["handbook"]: hb,
+             WD.FILES["manual"]: man, WD.FILES["notice"]: ntm}
+    for folder in (TARGET, GOLDEN):
+        for n in sorted(os.listdir(folder)):
+            fp = os.path.join(folder, n)
+            if n.endswith(".csv"):
+                texts[n] = open(fp, encoding="utf-8").read()
+            elif n.endswith(".xlsx"):
+                wbx = load_workbook(fp, read_only=True)
+                texts[n] = " ".join(str(c) for ws in wbx for r in ws.iter_rows(values_only=True) for c in r if c)
+    tight = [n for n, t in texts.items() if "most tightly" in sq(t).lower() or "most tightly" in t.lower()
+             or "mosttightly" in sq(t).lower()]
+    ok("SF24", not tight and len(texts) >= 17, "'most tightly' in no shipped file, golden or block (%d read)%s" % (
+        len(texts), (": " + ", ".join(tight)) if tight else ""))
+    jf = F["judge forks"]
+    for form, v in jf["lifetime laws"].items():
+        ok("W1", v["inside F1 band"] and v["inside F2 band"] and v["same call"],
+           "the %s law: F1 %.4f F2 %.4f inside the widened bands, same call" % (form, v["F1"], v["F2"]))
+    for lab, v in F["step1 routes"].items():
+        ok("W2", not (v["inside F1 band"] or v["inside F2 band"]), "shortcut outside both widened bands: %s %.4f %.4f"
+           % (lab, v["F1"], v["F2"]))
+    cb = jf["clock bins"]
+    for wd in ("4 h", "6 h"):
+        ok("W2", not (cb[wd]["inside F1 band"] or cb[wd]["inside F2 band"]),
+           "clock on %s bins outside both widened bands: %.4f %.4f" % (wd, cb[wd]["F1"], cb[wd]["F2"]))
+    ok("W3", all(cb[wd]["inside F1 band"] and cb[wd]["inside F2 band"] and cb[wd]["same call"]
+                 for wd in ("1 h", "2 h", "3 h")) and abs(cb["no bins"]["F1"] - G["F1"]["golden"]) < 0.002,
+       "1 to 3 h bins and the unbinned clock agree with the golden")
+    ok("SF25", abs(cb["4 h"]["predicted age h"] - F["falsification"]["observed"]) > 1.0 and cb["6 h"]["same call"]
+       and cb["Brannock Deep catch 12 to 18 h"][1] > 1.5 * cb["Brannock Deep catch 12 to 18 h"][0],
+       "4 h bins fail the age check (%.2f h); 6 h bins pool a catch from %.3f to %.3f" % (
+           cb["4 h"]["predicted age h"], *cb["Brannock Deep catch 12 to 18 h"]))
+    pc = jf["clock per sector"]
+    ok("SF26", pc["moved"] == {"Dunmore Lane": "radar only"} and pc["sectors"]["Dunmore Lane"]["own names"] < 25
+       and PIN in prompt, "one clock per sector moves Dunmore Lane (%.1f) on %.1f own names; the prompt's rule pools" %
+       (pc["totals"]["Dunmore Lane"], pc["sectors"]["Dunmore Lane"]["own names"]))
+    ps = jf["naming rate per sector"]
+    ok("SF27", ps["moved"] == {"Dunmore Lane": "radar only"} and ps["rates"]["Dunmore Lane"] >= 0.999
+       and ps["p"] > 0.05 and ps["pooled shares agree"] and PIN in prompt,
+       "one naming rate per sector: Dunmore Lane at %.3f on %d flights; LR %.2f on %d df, p %.2f" % (
+           ps["rates"]["Dunmore Lane"], ps["Dunmore Lane flights"], ps["likelihood ratio"], ps["df"], ps["p"]))
+    lm = "the offshore share in the record's last month carried through 2027"
+    ok("SF28", lm in F["step3 routes"] and not (F["step3 routes"][lm]["inside F5 band"]
+                                                or F["step3 routes"][lm]["inside F6 band"])
+       and F["step3"]["offshore share by month"][-1][1] > F["step3"]["offshore share by month"][-2][1],
+       "the share held at December 2026 outside both bands; the share still rising in the last month")
+    ar = jf["admitted range"]
+    keep = all(results.tier(lo) == results.tier(hi) == results.tier(F["sectors"][n]["discharges raw"])
+               for n, (lo, hi) in ar["by sector"].items())
+    ok("M4", keep and ar["combinations"] >= 500, "every admitted form crossed (%d) keeps every tier; Dunmore Lane "
+       "%.1f to %.1f" % (ar["combinations"], *ar["by sector"]["Dunmore Lane"]))
+    ok("C1", "bootstrap" not in sub.lower() and "sd " not in sub, "no bootstrap sd in the answer blocks")
+    sect_lines = [l for l in sub.split("## Step-by-Step")[0].splitlines() if re.match(r"\s+[a-g]\. ", l)]
+    ok("C2", len(sect_lines) == 21, "every sector under each of the three asks (%d lines)" % len(sect_lines))
+    ok("C3", has("averaged over the age law", sub) and has("at the mean age of", sub), "step 2's survival wording")
+
     # ------------------------------------------------------------------ input gates and the never-filed sweep
     names = sorted(os.listdir(TARGET))
     ok("G1", len(names) == 15 and set(WD.FILES.values()) == set(names), "15 files: twelve real, three distractors")
@@ -171,7 +234,6 @@ def main():
         if n.endswith(".csv"):
             with open(os.path.join(TARGET, n), encoding="utf-8") as f:
                 blob.append(f.read().lower())
-    from openpyxl import load_workbook
     wb = load_workbook(os.path.join(TARGET, WD.FILES["register"]), read_only=True)
     blob.append(" ".join(str(c) for ws in wb for r in ws.iter_rows(values_only=True) for c in r if c).lower())
     hits = [t for t in NEVER if any(t in b for b in blob)]

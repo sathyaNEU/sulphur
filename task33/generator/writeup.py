@@ -34,6 +34,8 @@ def text(F):
     v2 = [v for k, v in fam.items() if k != "golden"]
     fa = F["falsification"]
     lat = F["lattice totals"]
+    jf = F["judge forks"]
+    ar = jf["admitted range"]
     b = lambda fid: "band %s to %s" % ((f4(G[fid]["band"][0]), f4(G[fid]["band"][1])) if fid in ("F1", "F2", "F3", "F4")
                                        else (c(G[fid]["band shown"][0]), c(G[fid]["band shown"][1])))
     g = lambda fid: f4(G[fid]["golden"]) if fid in ("F1", "F2", "F3", "F4") else c(G[fid]["shown"])
@@ -66,15 +68,17 @@ def text(F):
     w("One row per sector: the expected genuine discharges in 2027, the tier, the share of its 2021 to 2026 genuine "
       "discharges the radar reported, the share of its 2021 to 2026 alerts that were genuine discharges and its 2027 "
       "transits.\n")
-    w("1. The share of each sector's 2021 to 2026 genuine discharges that the radar reported.")
-    w("   a. Brannock Deep: %s (%s)" % (g("F1"), b("F1")))
-    w("   b. Glasson Outer: %s (%s)" % (g("F2"), b("F2")))
-    w("2. The share of each sector's 2021 to 2026 radar alerts that were genuine discharges.")
-    w("   a. Avon Lane: %s (%s)" % (g("F3"), b("F3")))
-    w("   b. Dunmore Lane: %s (%s)" % (g("F4"), b("F4")))
-    w("3. The vessel transits each sector will see in 2027.")
-    w("   a. Carrick Inshore: %s (%s)" % (g("F5"), b("F5")))
-    w("   b. Dunmore Lane: %s (%s)\n" % (g("F6"), b("F6")))
+    def ask(no, title, vals, fmt, fids):
+        w("%d. %s" % (no, title))
+        for i, n in enumerate(sorted(vals)):
+            fid = [x for x in fids if G[x]["sector"] == n]
+            w("   %s. %s: %s%s" % ("abcdefg"[i], n, fmt(vals[n]), (" (%s)" % b(fid[0])) if fid else ""))
+    ask(1, "The share of each sector's 2021 to 2026 genuine discharges that the radar reported.", s1["catch"], f4,
+        ("F1", "F2"))
+    ask(2, "The share of each sector's 2021 to 2026 radar alerts that were genuine discharges.", s2["share"], f4,
+        ("F3", "F4"))
+    ask(3, "The vessel transits each sector will see in 2027.", s3["transits"], c, ("F5", "F6"))
+    w("")
     w("### patrol_tiers_2027.xlsx\n")
     w("The tiers and every sector's figures on the first sheet, then the working for each figure: the slick "
       "lifetime fit, the radar's catch by hour, the discharge clock and its check, the age and survival tables, the "
@@ -85,8 +89,8 @@ def text(F):
     w("1. Fitted the slick lifetime to `slick_tracking_log.csv` (%s finds, %s looks on station and on later sorties "
       "within %d hours). A find is a slick alive at a random sortie time, so each find's looks follow its remaining "
       "life, seen %s of the time per the operations manual. The log-logistic law is best by AIC, the lognormal "
-      "%s behind and admitted; Weibull, gamma and exponential are %s to %s behind and refused. Mean life %s h, %s "
-      "of slicks under an hour." % (
+      "%s behind; Weibull, gamma and exponential fit far worse (%s to %s behind) but give the same tiers. Mean "
+      "life %s h, %s of slicks under an hour." % (
           c(s1["finds"]), c(s1["looks"]), int(F["conventions"]["tracking hours"]), "%.2f" % s1["sighting rate"],
           s1["aic over best"]["lognormal"], min(s1["aic over best"][f] for f in ("weibull", "gamma", "exp")),
           max(s1["aic over best"][f] for f in ("weibull", "gamma", "exp")), s1["mean life h"],
@@ -95,15 +99,18 @@ def text(F):
       "handbook), worked out each sector's chance of reporting a counted discharge made at each hour of the day. "
       "A discharge just before the dawn or dusk pass is usually caught; one made after the dusk pass waits about "
       "ten hours and is caught far less often." % ("%g" % s1["wind window"][0], "%g" % s1["wind window"][1], s1["report chance"]))
-    w("3. Took the named ships' passage hours on the scene date from `ais_matching_runs.csv`, netted the chance "
-      "names with the shifted-date runs and divided each hour by its catch. That clock puts %s of discharges at 18 "
+    w("3. Took the named ships' passage hours on the scene date from `ais_matching_runs.csv` in 1-hour bins and "
+      "netted the chance names: with a sector's shifted-date rate c, its truly named alerts are (named - c x "
+      "alerts) / (1 - c), and c times the alerts not truly named come off, spread over the shifted runs' passage "
+      "hours. Each sector's netted hours over its catch at that hour, summed, give the clock: %s of discharges at 18 "
       "to 21 h. Read as they come, the caught hours put %s at 15 to 18 h and give Brannock Deep %s and Glasson "
       "Outer %s; discharges at any hour give %s and %s." % (
           s1["clock 18 to 21"], s1["caught 15 to 18"], f4(s1["catch caught hours"]["Brannock Deep"]),
           f4(s1["catch caught hours"]["Glasson Outer"]), f4(s1["catch any hour"]["Brannock Deep"]),
           f4(s1["catch any hour"]["Glasson Outer"])))
-    w("4. Checked the clocks against the named alerts' mean age at first report (chance names netted): observed %s "
-      "h, the inverse-catch clock predicts %s h, the caught hours %s h and any hour %s h." % (
+    w("4. Checked the clocks against the named alerts' mean age at first report, netted the same way (their ages "
+      "less c times the alerts not truly named times the shifted runs' mean age, over the truly named alerts): "
+      "observed %s h, the inverse-catch clock predicts %s h, the caught hours %s h and any hour %s h." % (
           "%.2f" % fa["observed"], "%.2f" % fa["golden"], "%.2f" % fa["rivals"]["the caught hours read as the clock"],
           "%.2f" % fa["rivals"]["discharges at any hour"]))
     w("5. Result: the share of genuine discharges the radar reported, Brannock Deep %s (%s), Glasson Outer %s (%s).\n"
@@ -116,9 +123,11 @@ def text(F):
           F["dedup"], f4(s2["chance rate"]["Avon Lane"]), f4(s2["chance rate"]["Dunmore Lane"])))
     w("2. Built the age of a genuine slick at its first report from the named alerts' report time less the passage "
       "time, the chance names' ages netted with the shifted-date offsets: mean %s h. With the tracking log's "
-      "lifetime law, a slick of that age is still there after 1 to 4 hours with chance %s to %s." % (
+      "lifetime law, averaged over the age law, a genuine slick at its first report is still there after 1 to 4 "
+      "hours with chance %s to %s (%s to %s at the mean age of %s h)." % (
           "%.2f" % s2["age mean h"], "%.3f" % s2["survival given age 1 to 4 h"][0],
-          "%.3f" % s2["survival given age 1 to 4 h"][3]))
+          "%.3f" % s2["survival given age 1 to 4 h"][3], "%.3f" % jf["survival at the mean age 1 to 4 h"][0],
+          "%.3f" % jf["survival at the mean age 1 to 4 h"][3], "%.2f" % s2["age mean h"]))
     w("3. Joined `verification_flights.csv`: flights went to %s to %s of named alerts against %s to %s of unnamed "
       "ones, so the slicks found are mostly named ones. Taken as they come they give a naming rate of %s and genuine "
       "shares of %s (Avon Lane) and %s (Dunmore Lane)." % (
@@ -132,10 +141,8 @@ def text(F):
       "flights' NIL outcomes and delays unused." % (
           "%.3f" % s2["naming rate"], "%.3f" % s2["find chance"], "%.3f" % s2["naming rate tasking-weighted"],
           f4(r2["tasking"]["F3"]), f4(r2["tasking"]["F4"])))
-    w("5. Result: the share of alerts that were genuine discharges, Avon Lane %s (%s), Dunmore Lane %s (%s); "
-      "bootstrap seed %d, %d draws, alerts resampled within each sector, sd %s and %s.\n" % (
-          g("F3"), b("F3"), g("F4"), b("F4"), F["bootstrap"]["seed"], F["bootstrap"]["draws"],
-          f4(r2["golden"]["sd F3"]), f4(r2["golden"]["sd F4"])))
+    w("5. Result: the share of alerts that were genuine discharges, Avon Lane %s (%s), Dunmore Lane %s (%s).\n" % (
+        g("F3"), b("F3"), g("F4"), b("F4")))
 
     w("**Independent step 3: each sector's 2027 vessel transits**\n")
     w("1. Summed `ais_monthly_transits.csv` by sector and lane code, keeping the %d receiver-outage months as "
@@ -143,11 +150,15 @@ def text(F):
     w("2. Treated CRK-N and DML-NI as one northbound stream, per the July 2025 notice to mariners. DML-NI's share of "
       "it rose from %s in July 2025 to %s in December 2026 and is still rising." % (
           "%.3f" % s3["offshore share by month"][0][1], "%.3f" % s3["offshore share last month"]))
-    w("3. Fitted each lane code on a harmonic season and a trend, the northbound stream as one series (%s in 2027) "
-      "and DML-NI's share on a logistic path since July 2025, which averages %s over 2027." % (
+    w("3. Fitted the log monthly counts of CRK-S, DML and the northbound stream each on an intercept, 12 and "
+      "6-month harmonics and a linear trend by least squares over 2021 to 2026, back-transformed with the mean of "
+      "the exponentiated residuals: the stream carries %s in 2027. DML-NI's share is a least-squares line of its "
+      "logit on months since July 2025, read for each 2027 month and applied to that month's fitted stream; it "
+      "averages %s over 2027." % (
           c(s3["northbound flow 2027"]), "%.3f" % s3["offshore share 2027 mean"]))
-    w("4. The usual model, each sector's total with monthly dummies, a trend and a step at July 2025, averages "
-      "the first eighteen months of the move: Carrick Inshore %s, Dunmore Lane %s." % (
+    w("4. The usual model, each sector's total as log monthly counts on twelve monthly dummies, a linear trend and "
+      "a step from July 2025, least squares, back-transformed the same way, averages the first eighteen months of "
+      "the move: Carrick Inshore %s, Dunmore Lane %s." % (
           c(s3["level step"]["Carrick Inshore"]), c(s3["level step"]["Dunmore Lane"])))
     w("5. Result: transits in 2027, Carrick Inshore %s (%s), Dunmore Lane %s (%s).\n" % (
         g("F5"), b("F5"), g("F6"), b("F6")))
@@ -158,13 +169,17 @@ def text(F):
       "times its 2027 transits (policy 3.5), against 75 and 150: %s. Each step left out alone moves the call: the "
       "any-hour clock files Avon Lane %s and Glasson Outer %s weekly and Brannock Deep %s and Dunmore Lane %s radar "
       "only; every genuine slick named files the same four lower (%s, %s, %s, %s); the level step files Dunmore "
-      "Lane %s radar only and Carrick Inshore %s weekly. The twelve rebuilds of the admitted forms keep the call; "
-      "the thinnest margin is Dunmore Lane's, %s over the line at 75 against a rebuild spread of %s." % (
+      "Lane %s radar only and Carrick Inshore %s weekly. Every admitted form of each step crossed with the "
+      "others' (%d combinations: the lifetime laws and clock bins, the likelihood's variants, the share paths and "
+      "season forms) keeps the call, but the margin is thin: Dunmore Lane sits %s over the line at 75 and runs "
+      "from %s to %s across them (%s to %s with half the shifted-date runs), its lowest %s above the line." % (
           "; ".join("%s %s, %s" % (n, "%.1f" % S[n]["discharges 2027"], S[n]["tier"]) for n in S),
           lat["S1"]["Avon Lane"], lat["S1"]["Glasson Outer"], lat["S1"]["Brannock Deep"], lat["S1"]["Dunmore Lane"],
           lat["S2"]["Avon Lane"], lat["S2"]["Glasson Outer"], lat["S2"]["Brannock Deep"], lat["S2"]["Dunmore Lane"],
-          lat["S3"]["Dunmore Lane"], lat["S3"]["Carrick Inshore"], S["Dunmore Lane"]["margin"],
-          S["Dunmore Lane"]["battery spread"]))
+          lat["S3"]["Dunmore Lane"], lat["S3"]["Carrick Inshore"], ar["combinations"], S["Dunmore Lane"]["margin"],
+          "%.1f" % ar["by sector"]["Dunmore Lane"][0], "%.1f" % ar["by sector"]["Dunmore Lane"][1],
+          "%.1f" % ar["Dunmore Lane half runs"][0], "%.1f" % ar["Dunmore Lane half runs"][1],
+          "%.1f" % ar["Dunmore Lane gap to 75"][0]))
     w("")
 
     w("## Alternative Answers / Paths\n")
@@ -182,30 +197,63 @@ def text(F):
       "tiers." % (f4(r2["eq_fit"]["F3"]), f4(r2["eq_fit"]["F4"]), f4(r2["eq_090"]["F3"]), f4(r2["eq_090"]["F4"]),
                   "%.2f" % s1["sighting rate"]))
     bt = s3["battery"]
-    w("4. The offshore share on a Gompertz or complementary log-log path, or monthly dummies for the season: "
+    w("4. The offshore share on a Gompertz or complementary log-log path (each a least-squares line of the "
+      "transformed share, as the logit is), or twelve monthly dummies for the season: "
       "Carrick Inshore %s to %s, Dunmore Lane %s to %s, the same tiers." % (
           c(min(v["Carrick Inshore"] for v in bt.values())), c(max(v["Carrick Inshore"] for v in bt.values())),
           c(min(v["Dunmore Lane"] for v in bt.values())), c(max(v["Dunmore Lane"] for v in bt.values()))))
     w("5. The naming rates alone, the found slicks weighted by the inverse of their alert's flight rate: Avon Lane "
       "%s and Dunmore Lane %s, the same tiers, outside both bands; the prompt asks for the estimate that uses every "
       "part of the record that bears on the figure, and this one leaves the flights' NIL outcomes, their delays and "
-      "the ages unused.\n" % (f4(r2["tasking"]["F3"]), f4(r2["tasking"]["F4"])))
+      "the ages unused." % (f4(r2["tasking"]["F3"]), f4(r2["tasking"]["F4"])))
+    lw = jf["lifetime laws"]
+    bad = ("weibull", "gamma", "exp")
+    w("6. The Weibull, gamma or exponential lifetime law, which fit the tracking log far worse: Brannock Deep %s to "
+      "%s, Glasson Outer %s to %s, the same tiers.\n" % (
+          f4(min(lw[x]["F1"] for x in bad)), f4(max(lw[x]["F1"] for x in bad)), f4(min(lw[x]["F2"] for x in bad)),
+          f4(max(lw[x]["F2"] for x in bad))))
+
+    def mv(d):
+        return jn(["%s %s" % (a, t) for a, t in sorted(d.items())]) if d else "the same tiers"
+    ps = jf["naming rate per sector"]
     w("Tempting wrong approaches:")
     w("1. The found slicks taken as they come for the naming rate (%s): Avon Lane %s and Dunmore Lane %s, Avon Lane "
       "and Glasson Outer weekly, Brannock Deep and Dunmore Lane radar only. Ruled out by a data check: "
       "`verification_flights.csv` joined to the scene-date runs shows flights went to %s to %s of named alerts and "
-      "%s to %s of unnamed ones, so the found slicks are selected on being named." % (
+      "%s to %s of unnamed ones, so the found slicks are selected on being named. One naming rate per sector in the "
+      "same likelihood (Avon Lane %s, Dunmore Lane %s; Dunmore Lane %s discharges, radar only) is ruled out by the "
+      "prompt's rule to take the estimate that uses every part of the record that bears on the figure: one rate "
+      "uses every sector's flights, while Dunmore Lane's own rests on its %d flights and stops at %s, and the record "
+      "does not tell the rates apart (seven rates against one: likelihood ratio %s on %d degrees of freedom, p %s); "
+      "the operations manual runs the same matching tool on every alert." % (
           "%.3f" % s2["naming rate as they come"], f4(r2["rigorous"]["F3"]), f4(r2["rigorous"]["F4"]),
-          min(tn), max(tn), min(tu), max(tu)))
+          min(tn), max(tn), min(tu), max(tu), f4(ps["F3"]), f4(ps["F4"]), "%.1f" % ps["totals"]["Dunmore Lane"],
+          ps["Dunmore Lane flights"], "%.3f" % ps["rates"]["Dunmore Lane"], "%.2f" % ps["likelihood ratio"], ps["df"],
+          "%.2f" % ps["p"]))
+    cb = jf["clock bins"]
+    pc = jf["clock per sector"]
     w("2. The named passage hours read as the hours ships discharge: Brannock Deep %s and Glasson Outer %s, the "
       "same four sectors a tier low. Ruled out by a data check: that clock predicts a mean age at first report of "
-      "%s h for the named alerts against %s h observed; the inverse-catch clock predicts %s h. A level step in the "
-      "transits at July 2025 (Carrick Inshore %s, Dunmore Lane %s) is ruled out the same way: DML-NI's share of the "
-      "northbound stream is still rising in the record's last month (%s).\n" % (
+      "%s h for the named alerts against %s h observed; the inverse-catch clock predicts %s h. The same check rules "
+      "out the clock on 4-hour bins (%s and %s; %s), which predicts %s h; 6-hour bins (%s and %s, %s) pool hours "
+      "whose catch differs (Brannock Deep's runs from %s to %s within 12 to 18 h), and the clock on its "
+      "quarter-hour points with no bins gives %s and %s. One clock per sector (Brannock Deep %s, Glasson Outer %s; "
+      "Dunmore Lane %s and %s discharges, radar only) is ruled out by the prompt's same rule: the pooled clock uses "
+      "every sector's names, while Dunmore Lane's own rests on %s truly named alerts. A level step in the transits "
+      "at July 2025 (Carrick Inshore %s, Dunmore Lane %s; %s), or DML-NI's share held at its December 2026 level "
+      "of %s (Carrick Inshore %s, Dunmore Lane %s, %s), is ruled out by the record itself: DML-NI's share of the "
+      "northbound stream is still rising in its last month.\n" % (
           f4(r1["the caught hours read as the clock"]["F1"]), f4(r1["the caught hours read as the clock"]["F2"]),
           "%.2f" % fa["rivals"]["the caught hours read as the clock"], "%.2f" % fa["observed"], "%.2f" % fa["golden"],
-          c(s3["level step"]["Carrick Inshore"]), c(s3["level step"]["Dunmore Lane"]),
-          "%.3f" % s3["offshore share last month"]))
+          f4(cb["4 h"]["F1"]), f4(cb["4 h"]["F2"]), mv(cb["4 h"]["moved"]), "%.2f" % cb["4 h"]["predicted age h"],
+          f4(cb["6 h"]["F1"]), f4(cb["6 h"]["F2"]), mv(cb["6 h"]["moved"]),
+          "%.3f" % cb["Brannock Deep catch 12 to 18 h"][0], "%.3f" % cb["Brannock Deep catch 12 to 18 h"][1],
+          f4(cb["no bins"]["F1"]), f4(cb["no bins"]["F2"]), f4(pc["F1"]), f4(pc["F2"]),
+          f4(pc["sectors"]["Dunmore Lane"]["catch"]), "%.1f" % pc["totals"]["Dunmore Lane"],
+          "%.1f" % pc["sectors"]["Dunmore Lane"]["own names"],
+          c(s3["level step"]["Carrick Inshore"]), c(s3["level step"]["Dunmore Lane"]), mv(F["lattice moved"]["S3"]),
+          "%.3f" % s3["offshore share last month"], c(r3[lm]["F5"]), c(r3[lm]["F6"]), mv({a: t for a, t in r3[lm]["call"].items()
+                                                                  if t != F["call"][a]})))
     return "\n".join(out)
 
 

@@ -583,11 +583,11 @@
    "bands": {
     "F1 Brannock Deep": [
      0.1214,
-     0.1294
+     0.1345
     ],
     "F2 Glasson Outer": [
      0.1258,
-     0.1338
+     0.139
     ]
    },
    "depends": [

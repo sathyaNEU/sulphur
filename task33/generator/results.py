@@ -29,6 +29,9 @@ N = C.NAMES
 KEYS = C.KEYS
 TIER = {0: "radar only", 1: "weekly", 2: "daily"}
 FIG_SECTOR = {"F1": "BR", "F2": "GL", "F3": "AV", "F4": "DU", "F5": "CA", "F6": "DU"}
+# the bands this build files: core's for F3 to F6; F1 and F2 widened to admit every lifetime law the tracking log fits
+# (the determinism judge's fix 4: Weibull, gamma and exponential, 20 to 22 behind on AIC), every step 1 shortcut outside
+BANDS = {"F1": [0.1214, 0.1345], "F2": [0.1258, 0.1390]}
 
 
 def pack_world():
@@ -60,6 +63,9 @@ def run_core():
     try:
         with contextlib.redirect_stdout(buf):
             spec = C.main()
+            for f in spec["figures"]:
+                if f["id"] in BANDS:
+                    f["band"] = list(BANDS[f["id"]])
             code = corelib.run(spec)
     finally:
         C.world, C.build = real_world, real_build
@@ -359,12 +365,183 @@ def compute():
     F["Carrick Inshore last quarter"] = s3r["totals"]["Carrick Inshore"]
     F["dedup"] = meta["duplicate alert rows"]
     F["offset rows"] = meta["alert rows with an offset"]
+    F["judge forks"] = judge_forks(spec, B, figs, call)
     F["prices"] = {"golden": 100, "one hard step lost": 60, "two hard steps lost": 35, "reflex": 10, "rigorous": 10,
                    "calibrated": 10, "cutoff": 10, "generous": 22, "hedge": 10}
 
     # ---------------------------------------------------------------- effort.json
     E = effort(spec, B, figs, golden, lat, rr, fam_calls, F)
     return F, E, spec, B, printout
+
+
+# ------------------------------------------------------------------ the determinism judge's forks (its fixes 1 to 6)
+def _joint_by_sector(W, sdel):
+    """core's one likelihood with a naming rate of each sector's own (the find chance shared): (shares, rates, nll)."""
+    from scipy import optimize as opt, special as sp
+    idx, nm, fl, oil, q0, ks, ns = [], [], [], [], [], [], []
+    for i, k in enumerate(KEYS):
+        w = W[k]
+        idx.append(np.full(w["a_t"].size, i))
+        nm.append(w["named"])
+        fl.append(w["tasked"])
+        oil.append(w["oil"])
+        q0.append(np.where(w["tasked"], sdel(w["delay"]), 0.0))
+        ks.append(float(w["plac"].sum()))
+        ns.append(float(w["plac"].size))
+    idx, nm, fl, oil, q0 = (np.concatenate(x) for x in (idx, nm, fl, oil, q0))
+    ks, ns = np.array(ks), np.array(ns)
+    nk = len(KEYS)
+
+    def nll(x, own):
+        g = sp.expit(x[:nk])[idx]
+        a = sp.expit(x[nk:2 * nk])[idx] if own else sp.expit(x[nk])
+        o = 2 * nk if own else nk + 1
+        c = sp.expit(x[o:o + nk])
+        cs = c[idx]
+        f = sp.expit(x[o + nk])
+        q = np.clip(q0 * f, 1e-12, 1 - 1e-12)
+        pg = a + (1 - a) * cs
+        lg = np.where(nm, pg, 1 - pg) * np.where(fl, np.where(oil, q, 1 - q), 1.0)
+        ln = np.where(nm, cs, 1 - cs) * np.where(fl, np.where(oil, 0.0, 1.0), 1.0)
+        return -(np.log(g * lg + (1 - g) * ln + 1e-300).sum() + (ks * np.log(c) + (ns - ks) * np.log(1 - c)).sum())
+    out = {}
+    for own in (False, True):
+        x0 = np.concatenate([np.zeros(nk), np.full(nk if own else 1, 0.2), np.full(nk, -2.0), [1.5]])
+        r = opt.minimize(nll, x0, args=(own,), method="BFGS")
+        shares = {k: float(sp.expit(r.x[i])) for i, k in enumerate(KEYS)}
+        rates = ({k: float(sp.expit(r.x[nk + i])) for i, k in enumerate(KEYS)} if own
+                 else float(sp.expit(r.x[nk])))
+        out[own] = (shares, rates, float(r.fun))
+    return out
+
+
+def judge_forks(spec, B, figs, call):
+    """Fix 1: the survival wording; fix 2: the netting rule's figures; fix 3: the per-sector clock, the per-sector
+    naming rate, the 4 h and 6 h bins, the share held at December 2026; fix 4: the Weibull and exponential laws against
+    the bands; fix 6: Dunmore Lane's range over every admitted form."""
+    from scipy import stats
+    W, T, R1, R2, R3 = B["W"], B["T"], B["R1"], B["R2"], B["R3"]
+    gform, th = B["gform"], B["laws"][B["gform"]]
+    mg = B["MASS"][gform]
+    mm = np.where(C.COUNTED, mg, 0.0)
+    out = {}
+
+    def tots(r1=None, r2=None, r3=None):
+        return {N[k]: C.discharges(W, k, (r1 or R1["golden"])[k][1], (r1 or R1["golden"])[k][2],
+                                   (r2 or R2["golden"])[k], (r3 or R3["golden"])[k]) for k in KEYS}
+
+    def pack(tt):
+        return {"totals": {a: round(b, 1) for a, b in tt.items()}, "call": call_of(tt), "same call": call_of(tt) == call,
+                "moved": {a: b for a, b in call_of(tt).items() if b != call[a]}}
+
+    def inb(fid, v):
+        return figs[fid]["band"][0] <= v <= figs[fid]["band"][1]
+    weights = {k: (W[k]["named"].sum() - W[k]["a_t"].size * C.chance_rate(W[k])) / (1 - C.chance_rate(W[k]))
+               for k in KEYS}
+
+    def age_pred(f, mass=mg):
+        return sum(weights[k] * C.mean_age(T[k][0], T[k][1], f, mass) for k in KEYS) / sum(weights.values())
+
+    # fix 1: the survival over 1 to 4 h at the mean age, beside the survival averaged over the age law
+    ed, Hg = B["ages_g"]
+    mids = (ed[1:] + ed[:-1]) / 2
+    am = float((Hg * mids).sum())
+    dl = np.array([1.0, 2.0, 3.0, 4.0])
+    out["survival at the mean age 1 to 4 h"] = [round(float(x), 3) for x in
+                                                C.surv(gform, th, am + dl) / C.surv(gform, th, np.array([am]))]
+
+    # fix 2: one netting rule (core's: each sector's shifted-date rate times the alerts not truly named)
+    own_n = {N[k]: round(float(C.netted_hours(W[k])[1]), 1) for k in KEYS}
+    out["netting"] = {"truly named": own_n, "chance names": {N[k]: round(float(
+        (W[k]["a_t"].size - C.netted_hours(W[k])[1]) * C.chance_rate(W[k])), 1) for k in KEYS}}
+
+    # fix 4: every lifetime law the tracking log fits, through the golden clock and catch
+    laws = {}
+    for form in ("loglogistic", "lognormal", "weibull", "gamma", "exp"):
+        mass = C.law_mass(form, B["laws"][form])
+        f = C.clock(W, T, mass)
+        r1 = {k: (C.catch(T[k][0], f, mass, True), C.catch(T[k][0], f, mass, False), float(mass[C.COUNTED].sum()))
+              for k in KEYS}
+        tt = tots(r1=r1)
+        laws[form] = {"F1": r4(r1["BR"][0]), "F2": r4(r1["GL"][0]), "inside F1 band": inb("F1", r1["BR"][0]),
+                      "inside F2 band": inb("F2", r1["GL"][0]), "Dunmore Lane": round(tt["Dunmore Lane"], 1),
+                      "r1": r1, **pack(tt)}
+    out["lifetime laws"] = laws
+
+    # fix 3: bins of 4 and 6 hours from 00:00, and the clock on its quarter-hour points with no bins
+    bins = {}
+    for wd in (1, 2, 3, 4, 6):
+        f = C.clock(W, T, mg, "golden", wd)
+        r1 = {k: (C.catch(T[k][0], f, mg, True), C.catch(T[k][0], f, mg, False), float(mg[C.COUNTED].sum()))
+              for k in KEYS}
+        bins["%d h" % wd] = {"F1": r4(r1["BR"][0]), "F2": r4(r1["GL"][0]), "inside F1 band": inb("F1", r1["BR"][0]),
+                             "inside F2 band": inb("F2", r1["GL"][0]), "predicted age h": round(age_pred(f), 2),
+                             **pack(tots(r1=r1))}
+    num = np.zeros(C.NJ)
+    for k in KEYS:
+        num += C.netted_hours(W[k])[0] / (T[k][0] @ mm / mm.sum())
+    fq = np.maximum(num, 0.0) + 1e-12
+    bins["no bins"] = {"F1": r4(C.catch(T["BR"][0], fq, mg, True)), "F2": r4(C.catch(T["GL"][0], fq, mg, True)),
+                       "predicted age h": round(age_pred(fq), 2)}
+    cb = T["BR"][0] @ mm / mm.sum()
+    bins["Brannock Deep catch 12 to 18 h"] = [round(float(cb[12 * C.NSUB:18 * C.NSUB].min()), 3),
+                                              round(float(cb[12 * C.NSUB:18 * C.NSUB].max()), 3)]
+    bins["Brannock Deep catch 16 to 20 h"] = [round(float(cb[16 * C.NSUB:20 * C.NSUB].min()), 3),
+                                              round(float(cb[16 * C.NSUB:20 * C.NSUB].max()), 3)]
+    out["clock bins"] = bins
+
+    # fix 3: one clock per sector, each sector's own names over its own catch
+    per = {}
+    r1 = {}
+    for k in KEYS:
+        cbk = C.to_bins(T[k][0] @ mm / mm.sum(), 1)
+        fk = np.maximum(C.to_bins(C.netted_hours(W[k])[0], 1) / cbk, 0.0) + 1e-12
+        r1[k] = (C.catch(T[k][0], fk, mg, True), C.catch(T[k][0], fk, mg, False), float(mg[C.COUNTED].sum()))
+        per[N[k]] = {"catch": r4(r1[k][0]), "own names": own_n[N[k]]}
+    out["clock per sector"] = {"sectors": per, "F1": r4(r1["BR"][0]), "F2": r4(r1["GL"][0]),
+                               "inside F1 band": inb("F1", r1["BR"][0]), "inside F2 band": inb("F2", r1["GL"][0]),
+                               **pack(tots(r1=r1))}
+
+    # fix 3: one naming rate per sector in the same likelihood (the find chance shared)
+    jb = _joint_by_sector(W, C.surv_delay(gform, th, B["ages_g"]))
+    lr = 2 * (jb[False][2] - jb[True][2])
+    df = len(KEYS) - 1
+    r2 = jb[True][0]
+    out["naming rate per sector"] = {"rates": {N[k]: round(v, 3) for k, v in jb[True][1].items()},
+                                     "pooled rate": round(jb[False][1], 3),
+                                     "pooled shares agree": bool(max(abs(jb[False][0][k] - R2["golden"][k]) for k in KEYS) < 1e-3),
+                                     "shares": {N[k]: round(v, 4) for k, v in r2.items()},
+                                     "F3": r4(r2["AV"]), "F4": r4(r2["DU"]), "inside F3 band": inb("F3", r2["AV"]),
+                                     "inside F4 band": inb("F4", r2["DU"]),
+                                     "Dunmore Lane flights": int(W["DU"]["tasked"].sum()),
+                                     "likelihood ratio": round(lr, 2), "df": df,
+                                     "p": round(float(stats.chi2.sf(lr, df)), 2), **pack(tots(r2=r2))}
+
+    # fix 3: the share held at December 2026 (step 3's last-month route, recorded with the step 3 routes)
+    # fix 6: Dunmore Lane over every admitted form of each step crossed with the others'
+    s1 = {"golden": R1["golden"], **{t: R1[t] for t in B["V1"]}, "weibull": laws["weibull"]["r1"],
+          "gamma": laws["gamma"]["r1"], "exp": laws["exp"]["r1"]}
+    s2 = {"golden": R2["golden"], **{t: R2[t] for t in B["V2"]}, "eq_fit": R2["eq_fit"], "eq_090": R2["eq_090"]}
+    s3 = {"golden": R3["golden"], **{t: R3[t] for t in B["V3"]}}
+    rng_ = {}
+    for k in KEYS:
+        v = [C.discharges(W, k, a[k][1], a[k][2], b_[k], c_[k]) for a in s1.values() for b_ in s2.values()
+             for c_ in s3.values()]
+        rng_[N[k]] = [round(min(v), 1), round(max(v), 1)]
+    h1 = [t for t in s1 if "half" in t]
+    h2 = [t for t in s2 if "half" in t]
+    vh = [C.discharges(W, "DU", s1[a]["DU"][1], s1[a]["DU"][2], s2[b_]["DU"], c_["DU"]) for a in h1 for b_ in h2
+          for c_ in s3.values()]
+    out["admitted range"] = {"combinations": len(s1) * len(s2) * len(s3), "step 1 forms": len(s1),
+                             "step 2 forms": len(s2), "step 3 forms": len(s3), "by sector": rng_,
+                             "Dunmore Lane half runs": [round(min(vh), 1), round(max(vh), 1)],
+                             "Dunmore Lane gap to 75": [round(rng_["Dunmore Lane"][0] - 75, 1),
+                                                        round(rng_["Dunmore Lane"][1] - 75, 1)],
+                             "thin": bool((rng_["Dunmore Lane"][0] - 75) < 2 * (rng_["Dunmore Lane"][1]
+                                                                          - rng_["Dunmore Lane"][0]))}
+    for form in laws:
+        laws[form].pop("r1")
+    return out
 
 
 def members_route(members, key):

@@ -142,7 +142,7 @@ def sheet_life(wb, F):
     for f in sorted(s1["aic over best"], key=lambda x: s1["aic over best"][x]):
         p = s1["fits"][f] + [None]
         _row(ws, r, [f, p[0], p[1], s1["loglik"][f], s1["aic over best"][f],
-                     "golden" if f == s1["law"] else ("admitted (within 7)" if f in s1["admitted"] else "refused")],
+                     "golden" if f == s1["law"] else ("rebuild (within 7)" if f in s1["admitted"] else "same tiers, poorer fit")],
              [None, "0.000", "0.000", "0.00", "0.0", None])
         r += 1
     r += 1
@@ -169,8 +169,9 @@ def sheet_clock(wb, F):
     ws = wb.create_sheet("S1 Discharge clock")
     s1 = F["step1"]
     _title(ws, "Hours ships discharge: the named passage hours weighted by the inverse of the catch",
-           "Named passage hours on the scene date, chance names netted with the twenty shifted-date runs; each "
-           "sector's hours divided by its catch at that hour, pooled")
+           "Named passage hours on the scene date in 1-hour bins, less each sector's chance names: its shifted-date "
+           "rate c times the alerts not truly named, (alerts - (named - c x alerts) / (1 - c)), spread over the "
+           "shifted runs' passage hours; each sector's netted hours divided by its catch at that hour, summed")
     _hdr(ws, 4, ["Hour (UTC)"] + ["%s netted" % n for n in SECTORS] + ["Discharge clock (golden)",
                                                                        "Caught hours as they come"],
          [11] + [11] * 7 + [13, 13], height=44)
@@ -194,6 +195,27 @@ def sheet_clock(wb, F):
     _row(ws, r + 2, ["Predicted by the golden clock", fa["golden"], fa["off"]["golden"]], [None, "0.00", "0.00"])
     for i, (a, b) in enumerate(sorted(fa["rivals"].items())):
         _row(ws, r + 3 + i, ["Predicted, %s" % a, b, fa["off"][a]], [None, "0.00", "0.00"])
+    _note(ws, r + 6, "Observed: the named alerts' ages less c x (alerts not truly named) x the shifted runs' mean "
+                     "age, over the truly named alerts, all sectors; the same netting as the clock.")
+    r += 8
+    jf = F["judge forks"]
+    _hdr(ws, r, ["Other forms of the clock", "Brannock Deep", "Glasson Outer", "Predicted age (h)",
+                 "Dunmore Lane discharges", "Tiers that change"], height=44)
+    lname = {"loglogistic": "log-logistic (golden)", "lognormal": "lognormal", "weibull": "Weibull", "gamma": "gamma",
+             "exp": "exponential"}
+    rows = [("Lifetime law: %s" % lname[a], v["F1"], v["F2"], None, v["totals"]["Dunmore Lane"], v["moved"])
+            for a, v in jf["lifetime laws"].items()]
+    rows += [("Clock on %s bins from 00:00" % a, v["F1"], v["F2"], v["predicted age h"],
+              v["totals"]["Dunmore Lane"], v["moved"]) for a, v in jf["clock bins"].items()
+             if isinstance(v, dict) and "totals" in v]
+    nb = jf["clock bins"]["no bins"]
+    rows.append(("Clock on its quarter-hour points, no bins", nb["F1"], nb["F2"], nb["predicted age h"], None, {}))
+    pc = jf["clock per sector"]
+    rows.append(("One clock per sector, each on its own names", pc["F1"], pc["F2"], None,
+                 pc["totals"]["Dunmore Lane"], pc["moved"]))
+    for i, (a, b, c, d, e, mv) in enumerate(rows):
+        _row(ws, r + 1 + i, [a, b, c, d, e, ", ".join("%s %s" % x for x in mv.items()) or "none"],
+             [None, "0.0000", "0.0000", "0.00", "0.0", None])
     ws.freeze_panes = "B5"
 
 
@@ -207,12 +229,14 @@ def sheet_ages(wb, F):
     for i, (a, b, v) in enumerate(s2["age law"]):
         _row(ws, 5 + i, [a, b, v], ["0", "0", "0.0000"])
     _row(ws, 5 + len(s2["age law"]), ["Mean age (h)", None, s2["age mean h"]], [None, None, "0.00"], font=BOLD)
-    _hdr_at(ws, 4, 5, ["Flight delay (h)", "Alive at the flight, given its age", "Alive, equilibrium residual life"])
-    for c, w in zip("EFG", (11, 16, 16)):
+    _hdr_at(ws, 4, 5, ["Flight delay (h)", "Alive at the flight, averaged over the age law",
+                       "Alive at the flight, at the mean age", "Alive, equilibrium residual life"])
+    for c, w in zip("EFGH", (11, 16, 16, 16)):
         ws.column_dimensions[c].width = w
+    sm = F["judge forks"]["survival at the mean age 1 to 4 h"]
     for i in range(4):
-        _row_at(ws, 5 + i, 5, [i + 1, s2["survival given age 1 to 4 h"][i], s2["survival equilibrium 1 to 4 h"][i]],
-                ["0", "0.000", "0.000"])
+        _row_at(ws, 5 + i, 5, [i + 1, s2["survival given age 1 to 4 h"][i], sm[i],
+                               s2["survival equilibrium 1 to 4 h"][i]], ["0", "0.000", "0.000", "0.000"])
     ws.freeze_panes = "A5"
 
 
@@ -259,8 +283,9 @@ def sheet_likelihood(wb, F):
 def sheet_routes2(wb, F):
     ws = wb.create_sheet("S2 Other estimates")
     _title(ws, "Other estimates of the genuine share, and why they were not used",
-           "Bootstrap: alerts resampled within each sector, seed %d, %d draws" % (F["bootstrap"]["seed"],
-                                                                                 F["bootstrap"]["draws"]))
+           "Bootstrap sd: %d draws from numpy's default_rng seeded %d; each draw resamples every sector's alerts "
+           "with replacement (each with its shifted-date runs and its flight), holds the tracking log, and refits "
+           "each estimate" % (F["bootstrap"]["draws"], F["bootstrap"]["seed"]))
     _hdr(ws, 4, ["Estimate", "Avon Lane", "Dunmore Lane", "Bootstrap sd, Avon Lane", "Bootstrap sd, Dunmore Lane",
                  "Same tiers", "Tiers that change", "Why not used"], [52, 11, 11, 12, 12, 9, 46, 60], height=44)
     order = ["golden", "eq_fit", "eq_090", "tasking", "pooled", "strat_cond", "strat_cond_090", "strat_eq_090",
@@ -272,6 +297,15 @@ def sheet_routes2(wb, F):
         _row(ws, 5 + i, [lab, v["F3"], v["F4"], v.get("sd F3"), v.get("sd F4"), "yes" if v["same call"] else "no",
                          moved, WHY2[key]], [None, "0.0000", "0.0000", "0.0000", "0.0000", None, None, None],
              font=BOLD if key == "golden" else BODY)
+    ps = F["judge forks"]["naming rate per sector"]
+    _row(ws, 5 + len(order), ["one naming rate per sector in the same likelihood", ps["F3"], ps["F4"], None, None,
+                              "yes" if ps["same call"] else "no",
+                              ", ".join("%s %s" % x for x in ps["moved"].items()),
+                              "Dunmore Lane's rate rests on its own %d flights and stops at %.3f; seven rates against "
+                              "one: likelihood ratio %.2f on %d df, p %.2f" % (
+                                  ps["Dunmore Lane flights"], ps["rates"]["Dunmore Lane"], ps["likelihood ratio"],
+                                  ps["df"], ps["p"])],
+         [None, "0.0000", "0.0000", None, None, None, None, None])
     ws.freeze_panes = "B5"
 
 
@@ -301,8 +335,10 @@ def sheet_transits(wb, F):
     ws = wb.create_sheet("S3 Transits")
     s3 = F["step3"]
     _title(ws, "Transits 2027: the northbound flow off Carrick split between CRK-N and DML-NI",
-           "Each lane code's monthly counts fitted on a harmonic season and a trend; CRK-N plus DML-NI fitted as one "
-           "flow; DML-NI's share of it since July 2025 fitted on a logistic path and read for 2027")
+           "Log monthly counts of CRK-S, DML and the CRK-N plus DML-NI flow, each on an intercept, 12 and 6-month "
+           "harmonics and a linear trend, least squares 2021-26, back-transformed with the mean exponentiated "
+           "residual; DML-NI's share: a least-squares line of its logit on months since July 2025, read for each "
+           "2027 month and applied to that month's fitted flow")
     _hdr(ws, 4, ["Month", "DML-NI share of the northbound flow"], [12, 14], height=44)
     r = 5
     for m, v in s3["offshore share by month"]:
@@ -325,7 +361,8 @@ def sheet_transits(wb, F):
     rr += 10
     _hdr_at(ws, rr, 4, ["Other model", "Carrick Inshore", "Dunmore Lane"])
     rows = [(V3NAME[v], x["Carrick Inshore"], x["Dunmore Lane"]) for v, x in sorted(s3["battery"].items())]
-    rows += [("level step at July 2025, monthly dummies", s3["level step"]["Carrick Inshore"],
+    rows += [("each sector's total: log counts on 12 monthly dummies, a trend and a step from July 2025, "
+              "back-transformed the same way", s3["level step"]["Carrick Inshore"],
               s3["level step"]["Dunmore Lane"]),
              ("split held at its post-scheme mean", s3["split held"]["Carrick Inshore"], s3["split held"]["Dunmore Lane"])]
     rows += [(lab, v["F5"], v["F6"]) for lab, v in F["step3 routes"].items()]
@@ -354,6 +391,12 @@ def sheet_battery(wb, F):
         r += 1
     _row(ws, r, ["Caught hours as the clock; found slicks as they come; split held"] +
          [F["rigorous route"][n] for n in SECTORS], [None] + ["0.0"] * 7)
+    ar = F["judge forks"]["admitted range"]
+    r += 2
+    _row(ws, r, ["Every admitted form crossed (%d), lowest" % ar["combinations"]] +
+         [ar["by sector"][n][0] for n in SECTORS], [None] + ["0.0"] * 7)
+    _row(ws, r + 1, ["Every admitted form crossed (%d), highest" % ar["combinations"]] +
+         [ar["by sector"][n][1] for n in SECTORS], [None] + ["0.0"] * 7)
     ws.freeze_panes = "B5"
 
 

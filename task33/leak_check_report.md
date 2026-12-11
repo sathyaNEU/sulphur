@@ -1,14 +1,16 @@
 # leak check, task33
 
-**Verdict: REVIEW.** 15 files read, 21 golden figures and 11 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 15 files read, 33 golden figures and 11 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
 Stump terms swept: golden, chance, dunmore, report, reflex, fitted, flights, spread, glasson, district, family, carrick, passage, architecture, lifetime, rigorous, brannock, earned, routes, traffic, naming, margin, member, inside, carran
 
-## 3 answer figures in the pack (REVIEW 2)
-- **REVIEW** `aircraft_operations_manual.pdf`: golden figure 200 appears: ...allic 5.0 to 50 4 Discontinuous true colour 50 to 200 5 Continuous true colour over 200 C2.3 Photograph...
-- **REVIEW** `radar_alerts_2021_2026.csv`: golden figure 0.1005 appears: ...NSRA2_20220327T1750_421,2022-03-27T17:50Z,55.4833,0.1005,1.81,A NSD-220329-0739,NSRA1_20220329T0609_423-F0...
+## 3 answer figures in the pack (REVIEW 4)
+- **REVIEW** `radar_alerts_2021_2026.csv`: golden figure 0.3849 appears: ...SR1B_20261007T1753_418,2026-10-07T17:53Z,55.3403,-0.3849,2.51,B NSD-261008-1954,NSR1B_20261008T1756_421-F0...
+- **REVIEW** `radar_alerts_2021_2026.csv`: golden figure 0.1208 appears: ...NSRA1_20210328T0603_421,2021-03-28T06:03Z,55.6913,0.1208,5.81,A NSD-210328-0652,NSRA1_20210328T0605_419-F0...
+- **REVIEW** `radar_alerts_2021_2026.csv`: golden figure 0.1253 appears: ...AVUE3_20210725T2313_421,2021-07-25T23:13Z,55.4277,0.1253,2.91,A NSD-210728-0705,NSRA1_20210728T0605_421-F0...
+- **REVIEW** `radar_alerts_2021_2026.csv`: golden figure 0.1428 appears: ..._20230217T0601_421,2023-02-17T06:01+00:00,55.6989,0.1428,2.21,A NSD-230217-0703,NSRA1_20230217T0601_421-F0...
 
 ## 4 design-note vocabulary (REVIEW 3)
 - **REVIEW** `aircraft_operations_manual.pdf`: 4 of 25 stump-paragraph terms appear (report, flights, passage, member); read whether the document names the move

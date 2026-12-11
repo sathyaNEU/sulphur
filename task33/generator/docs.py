@@ -59,8 +59,8 @@ LITERAL = {
              "expected in that sector in that year.",
     "transits": "A transit is a ship's passage through the sector in either direction, as the AIS monitoring service "
                 "counts it.",
-    "tight": "Where the record supports more than one estimate of a figure, the contractor reports the one the whole "
-             "record supports most tightly.",
+    "tight": "Where the record supports more than one estimate of a figure, the contractor reports the one that uses "
+             "every part of the record that bears on that figure.",
     "scheme": "From 0001 UTC on 1 July 2025 northbound through traffic off Carrick is recommended to leave the Carrick "
               "inshore route and to use the northbound inshore lane of the Dunmore Lane scheme.",
 }
