@@ -105,7 +105,7 @@
    {
     "id": "J4",
     "kind": "reflex",
-    "name": "superseded re-keyed rows dropped; the snapshot dated 4 January 2021 read as December 2020's; Auto and Vehicle and equipment read as one book",
+    "name": "superseded re-keyed rows dropped; the snapshot dated 4 January 2021 read as December 2020's",
     "precedent": [
      "R01"
     ],
@@ -220,61 +220,61 @@
     "answer": [
      "Agriculture"
     ],
-    "input": "F1 at its band's low edge (6.22 per cent)"
+    "input": "F1 at its band's low edge (6.55 per cent)"
    },
    {
     "answer": [
      "Agriculture"
     ],
-    "input": "F1 at its band's high edge (6.61 per cent)"
+    "input": "F1 at its band's high edge (7.28 per cent)"
    },
    {
     "answer": [
      "Agriculture"
     ],
-    "input": "F2 at its band's low edge (1.41 per cent)"
+    "input": "F2 at its band's low edge (1.43 per cent)"
    },
    {
     "answer": [
      "Agriculture"
     ],
-    "input": "F2 at its band's high edge (1.56 per cent)"
+    "input": "F2 at its band's high edge (1.57 per cent)"
    },
    {
     "answer": [
      "Agriculture"
     ],
-    "input": "F3 at its band's low edge (7.91 per cent)"
+    "input": "F3 at its band's low edge (7.83 per cent)"
    },
    {
     "answer": [
      "Agriculture"
     ],
-    "input": "F3 at its band's high edge (8.48 per cent)"
+    "input": "F3 at its band's high edge (8.45 per cent)"
    },
    {
     "answer": [
      "Agriculture"
     ],
-    "input": "F5 at its band's low edge (1.95 per cent)"
+    "input": "F5 at its band's low edge (2.35 per cent)"
    },
    {
     "answer": [
      "Agriculture"
     ],
-    "input": "F5 at its band's high edge (2.61 per cent)"
+    "input": "F5 at its band's high edge (2.65 per cent)"
    },
    {
     "answer": [
      "Agriculture"
     ],
-    "input": "F6 at its band's low edge (3.68 per cent)"
+    "input": "F6 at its band's low edge (3.70 per cent)"
    },
    {
     "answer": [
      "Agriculture"
     ],
-    "input": "F6 at its band's high edge (4.20 per cent)"
+    "input": "F6 at its band's high edge (4.23 per cent)"
    }
   ],
   "shortcuts": [
@@ -428,34 +428,34 @@
   {
    "bands": {
     "Agriculture": [
-     1.21,
-     1.23
+     1.29,
+     1.31
     ],
     "Commercial real estate": [
-     1.52,
-     1.54
+     1.54,
+     1.56
     ],
     "Personal loans": [
      2.3400000000000003,
      2.36
     ],
     "Residential mortgages": [
-     0.57,
-     0.59
+     0.5599999999999999,
+     0.58
     ],
     "Vehicle and equipment": [
-     2.3200000000000003,
-     2.34
+     2.31,
+     2.3299999999999996
     ]
    },
    "depends": [],
    "figure": "effort R1",
    "golden": {
-    "Agriculture": 1.22,
-    "Commercial real estate": 1.53,
+    "Agriculture": 1.3,
+    "Commercial real estate": 1.55,
     "Personal loans": 2.35,
-    "Residential mortgages": 0.58,
-    "Vehicle and equipment": 2.33
+    "Residential mortgages": 0.57,
+    "Vehicle and equipment": 2.32
    },
    "graded_as": "Step-by-Step only",
    "id": "R1",
@@ -463,44 +463,44 @@
    "name": "each book's long-run default rate, all defaults over all loan-years 1990 to 2026",
    "passes": {
     "careful": {
-     "Agriculture": 1.22,
-     "Commercial real estate": 1.53,
+     "Agriculture": 1.3,
+     "Commercial real estate": 1.55,
      "Personal loans": 2.35,
-     "Residential mortgages": 0.58,
-     "Vehicle and equipment": 2.33
+     "Residential mortgages": 0.57,
+     "Vehicle and equipment": 2.32
     },
     "quick": {
-     "Agriculture": 1.2,
-     "Commercial real estate": 1.4,
+     "Agriculture": 1.31,
+     "Commercial real estate": 1.41,
      "Personal loans": 2.34,
-     "Residential mortgages": 0.54,
+     "Residential mortgages": 0.53,
      "Vehicle and equipment": 2.4
     },
     "thorough": {
-     "Agriculture": 1.22,
-     "Commercial real estate": 1.53,
+     "Agriculture": 1.3,
+     "Commercial real estate": 1.55,
      "Personal loans": 2.35,
-     "Residential mortgages": 0.58,
-     "Vehicle and equipment": 2.33
+     "Residential mortgages": 0.57,
+     "Vehicle and equipment": 2.32
     }
    }
   },
   {
    "bands": {
     "Personal loans": [
-     6.22,
-     6.61
+     6.55,
+     7.28
     ],
     "Vehicle and equipment": [
-     1.41,
-     1.56
+     1.43,
+     1.57
     ]
    },
    "depends": [],
    "figure": "effort R2",
    "golden": {
-    "Personal loans": 6.41,
-    "Vehicle and equipment": 1.46
+    "Personal loans": 6.75,
+    "Vehicle and equipment": 1.53
    },
    "graded_as": "Step 1 result",
    "id": "R2",
@@ -508,16 +508,16 @@
    "name": "the share of the personal and vehicle books' performing loans that default during 2027",
    "passes": {
     "careful": {
-     "Personal loans": 4.43,
-     "Vehicle and equipment": 0.85
+     "Personal loans": 4.6,
+     "Vehicle and equipment": 0.76
     },
     "quick": {
      "Personal loans": 0.5,
-     "Vehicle and equipment": 2.4
+     "Vehicle and equipment": 2.39
     },
     "thorough": {
-     "Personal loans": 6.41,
-     "Vehicle and equipment": 1.46
+     "Personal loans": 6.75,
+     "Vehicle and equipment": 1.53
     }
    },
    "precedent": [
@@ -528,20 +528,20 @@
   },
   {
    "band": [
-    7.91,
-    8.48
+    7.83,
+    8.45
    ],
    "depends": [],
    "figure": "effort R3",
-   "golden": 8.24,
+   "golden": 8.21,
    "graded_as": "Step 2 result",
    "id": "R3",
    "independent": "",
    "name": "commercial real estate loss per dollar of balance on a default at today's market value",
    "passes": {
-    "careful": 6.84,
-    "quick": 6.09,
-    "thorough": 8.24
+    "careful": 6.78,
+    "quick": 6.08,
+    "thorough": 8.21
    },
    "precedent": [
     "L22",
@@ -575,19 +575,19 @@
   {
    "bands": {
     "Agriculture": [
-     1.95,
-     2.61
+     2.35,
+     2.65
     ],
     "Commercial real estate": [
-     3.68,
-     4.2
+     3.7,
+     4.23
     ]
    },
    "depends": [],
    "figure": "effort R5",
    "golden": {
-    "Agriculture": 2.52,
-    "Commercial real estate": 4.04
+    "Agriculture": 2.58,
+    "Commercial real estate": 4.06
    },
    "graded_as": "Step 3 result",
    "id": "R5",
@@ -595,16 +595,16 @@
    "name": "the asset correlation of the agriculture and commercial real estate books",
    "passes": {
     "careful": {
-     "Agriculture": 5.72,
-     "Commercial real estate": 7.29
+     "Agriculture": 5.58,
+     "Commercial real estate": 7.3
     },
     "quick": {
-     "Agriculture": 7.64,
+     "Agriculture": 4.96,
      "Commercial real estate": 9.28
     },
     "thorough": {
-     "Agriculture": 2.52,
-     "Commercial real estate": 4.04
+     "Agriculture": 2.58,
+     "Commercial real estate": 4.06
     }
    },
    "precedent": [
@@ -616,24 +616,24 @@
   {
    "bands": {
     "Agriculture": [
-     0.465,
-     0.739
+     0.549,
+     0.654
     ],
     "Commercial real estate": [
-     0.458,
-     0.566
+     0.451,
+     0.572
     ],
     "Personal loans": [
-     0.26,
-     0.461
+     0.214,
+     0.507
     ],
     "Residential mortgages": [
-     0.168,
-     0.51
+     0.175,
+     0.504
     ],
     "Vehicle and equipment": [
-     0.398,
-     0.631
+     0.4,
+     0.63
     ]
    },
    "depends": [
@@ -645,7 +645,7 @@
    "figure": "effort R6",
    "golden": {
     "Agriculture": 0.602,
-    "Commercial real estate": 0.512,
+    "Commercial real estate": 0.511,
     "Personal loans": 0.36,
     "Residential mortgages": 0.339,
     "Vehicle and equipment": 0.515
@@ -656,22 +656,22 @@
    "name": "each book's 2027 return per dollar of credit capital",
    "passes": {
     "careful": {
-     "Agriculture": 0.325,
-     "Commercial real estate": 0.427,
-     "Personal loans": 0.685,
-     "Residential mortgages": 0.308,
-     "Vehicle and equipment": 0.6
+     "Agriculture": 0.337,
+     "Commercial real estate": 0.431,
+     "Personal loans": 0.712,
+     "Residential mortgages": 0.295,
+     "Vehicle and equipment": 0.635
     },
     "quick": {
-     "Agriculture": 0.254,
+     "Agriculture": 0.371,
      "Commercial real estate": 0.41,
-     "Personal loans": 1.571,
-     "Residential mortgages": 0.252,
-     "Vehicle and equipment": 0.329
+     "Personal loans": 1.636,
+     "Residential mortgages": 0.255,
+     "Vehicle and equipment": 0.347
     },
     "thorough": {
      "Agriculture": 0.602,
-     "Commercial real estate": 0.512,
+     "Commercial real estate": 0.511,
      "Personal loans": 0.36,
      "Residential mortgages": 0.339,
      "Vehicle and equipment": 0.515

@@ -1,8 +1,8 @@
 """Reads the cut pack (target/) into the structures core.py's estimators take, the way an analyst reads the exports:
 
   panel(target)    per book, the December snapshots 2016 to 2026 as {year, n, nd, cd, cn}: superseded rows dropped,
-                   the snapshot dated 4 January 2021 read as December 2020's, the Auto and Vehicle and equipment
-                   names read as one book; the 2026 snapshot's 16 pattern counts carried in cn (no outcome yet)
+                   the snapshot dated 4 January 2021 read as December 2020's; the 2026 snapshot's 16 pattern
+                   counts carried in cn (no outcome yet)
   tape(target)     the collateral tape as core.py's L: property kind, the quarter of the last full appraisal (dates
                    day/month/year before the 2019 system change, ISO after), the appraised value and the balance
   indices(target)  core.py's V from the published levels: log of each level, the latest release of each period, the

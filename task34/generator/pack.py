@@ -34,9 +34,9 @@ MIGRATION = dt.date(2019, 1, 1)                             # the lending system
 
 
 def product(b, y):
-    if b == "PER":
-        return "Personal"
-    return WD.OLD_VEH if y < WD.RENAME_YEAR else WD.BOOK_NAME["VEH"]
+    """The warehouse extract joins every snapshot to today's product table, so the vehicle book carries its current
+    name back to 2016 (the default record keeps each year's name as written at the time)."""
+    return "Personal" if b == "PER" else WD.BOOK_NAME["VEH"]
 
 
 def _ids(rs, n, lo, hi):

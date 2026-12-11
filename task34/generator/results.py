@@ -305,6 +305,11 @@ def figures(o):
                         "commercial textbook": s(o["a"]["cre_ar1"], 3), "farmland textbook": s(o["a"]["farm_ar1"], 3)},
         "freed triggers": o["s1_freed"],
         "criterion": {b: s(v, 2) for b, v in o["s1_crit"].items()},
+        "criterion at 5 per cent, two rates": s(-2 * math.log(0.05), 2),
+        "s3 family forms": list(C.S3_FORMS),
+        "filed costs pct": {"commercial sale": s(100 * C.SALE["CRE"], 0), "agricultural sale": s(100 * C.SALE["AGR"], 0),
+                            "value kept on a commercial sale": s(100 * (1 - C.SALE["CRE"]), 0),
+                            "workout": s(100 * C.WORKOUT, 0)},
         "selection at 5 per cent": {b: {"figure": s(100 * o["s1_step5"][b]), "freed": o["s1_step5_freed"][b]}
                                     for b in C.PANEL},
         "selection placebo": {b: {"years": v["years"], "five per cent": v["five per cent"],
@@ -456,8 +461,7 @@ def effort(o, F):
          "dropped": {"answer": call(o["lattice"]["S3"]), "results_moved": ["R5"]},
          "alone": {"answer": call(o["fixed_alone"]["S3"]), "results_rescued": ["R5"]}},
         {"id": "J4", "kind": "reflex", "step": "step1", "precedent": ["R01"],
-         "name": "superseded re-keyed rows dropped; the snapshot dated 4 January 2021 read as December 2020's; Auto "
-                 "and Vehicle and equipment read as one book"},
+         "name": "superseded re-keyed rows dropped; the snapshot dated 4 January 2021 read as December 2020's"},
         {"id": "J5", "kind": "reflex", "step": "step2", "precedent": ["R01"],
          "name": "day/month/year dates before the 2019 system change; the last full appraisal's date, not a desk "
                  "review's; the latest release of a revised quarter"},

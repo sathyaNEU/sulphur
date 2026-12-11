@@ -226,8 +226,8 @@ Files (ten or more, two categories, every file real and used except the distract
   method sentence "each estimate as tight as the credit union's own records can honestly support".
 - `trigger_panel_2016_2026.csv` (primary record, about 160,000 rows, loan x December snapshot, PER and VEH): loan id,
   book, snapshot date, balance, the four trigger flags, months on book, defaulted within twelve months (blank for
-  2026). Mess: the December 2020 snapshot dated 4 January 2021; the Auto to Vehicle and equipment rename in 2022;
-  a few loans carried twice when a renewal re-keyed them, flagged. Built from world_triggers' pattern counts expanded to
+  2026). Mess: the December 2020 snapshot dated 4 January 2021 (the warehouse extract carries today's product
+  names, so the 2022 rename shows in the default record only); a few loans carried twice when a renewal re-keyed them, flagged. Built from world_triggers' pattern counts expanded to
   loans with balances; the counts per pattern, book and year must equal core.py's (2026: PER 9,412, VEH 7,583 loans),
   and each 2016-2025 snapshot's loans and twelve-month defaults must equal the default record's row for the next year
   (checks.py asserts the tie; 2025's personal snapshot carries 44 defaults on 8,871 loans, the record's 2026 row).
@@ -493,3 +493,4 @@ filing one answer (Agriculture).
 - Agriculture's 1990 book at 38 loans once the growth paths were drawn: over 20 throwaway seeds S3 was worth a median 3.1 times its family's spread, half the draws under 3; at 117 loans (a median 3.7, 30 per cent under 3) chosen on that evidence before the filed seed was run once (5.8); moving agriculture's correlation instead (0.020 to 0.080) left the median at 3.1 or under.
 - Triggers freed at the 5 per cent chi-square as the golden's selection: on the filed draw it freed the payment-deferral trigger too and filed VEH at 2.22 per cent against a truth of 1.60; on fresh 2026 snapshots from the world it frees a second trigger that did not move 25 (PER) and 20 (VEH) per cent of the time, because the held class rates are themselves estimates; the golden selects by the information criterion (none of 40), the admission rule says so, and the 5 per cent form is a refused same-call route.
 - The agricultural zero-default count as step 3's only printed check: on the one-process world the record holds one such year against 2.65 expected, closer to the rate fit's none; the check now prints both small books (CRE 8 against 6.98) and the spread of the early years' rates against counting alone, which is what separates the golden from the raw dispersion.
+- The Auto to Vehicle and equipment rename in the trigger panel (the build, 2026-12-11): a reader who takes the vehicle book under its new name alone reads the December snapshots 2022 to 2025 and files VEH's 2027 rate at 1.42 per cent against F2's band of 1.43 to 1.57, a mess item moving a graded figure; the panel carries today's product names in every snapshot and the rename stays in the default record, where the book split either way moves no graded figure and the call holds (checks.py R2b and R2b2).

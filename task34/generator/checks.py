@@ -141,9 +141,18 @@ def main():
     ok("P2 the record read back is core.py's", all((Rp[b]["n"] == Rc[b]["n"]).all() and (Rp[b]["d"] == Rc[b]["d"]).all()
                                                     for b in C.BOOKS))
     Lp = RD.tape(TGT)
-    ok("P3 the tape read back is core.py's collateral (quarters exact, values within rounding)",
-       all((Lp[b]["s"] == Lc[b]["s"]).all() and np.allclose(Lp[b]["A"], Lc[b]["A"], rtol=0, atol=5000.01) and
-           np.allclose(Lp[b]["B"], Lc[b]["B"], atol=0.006) for b in ("CRE", "AGR")))
+
+    def by_balance(d):
+        """The tape is sorted by loan number and core.py's collateral is in draw order: match loan for loan on the
+        balance to the cent (unique on both books, asserted)."""
+        i = np.lexsort((d["s"], np.round(d["B"], 2)))
+        return {k: v[i] for k, v in d.items()}
+    al = [(by_balance(Lp[b]), by_balance(Lc[b])) for b in ("CRE", "AGR")]
+    ok("P3 the tape read back is core.py's collateral loan for loan (kind and quarter exact, values within rounding)",
+       all(len(p["B"]) == len(c["B"]) == len(np.unique(np.round(p["B"], 2))) and (p["s"] == c["s"]).all() and
+           (p["kind"] == c["kind"]).all() and np.allclose(p["A"], c["A"], rtol=0, atol=5000.01) and
+           np.allclose(p["B"], c["B"], rtol=0, atol=0.006) for p, c in al),
+       "%d and %d loans" % (len(Lp["CRE"]["B"]), len(Lp["AGR"]["B"])))
     Vp = RD.indices(TGT)
     dv = max(float(np.nanmax(np.abs(np.diff(Vp["loc_" + k]["appr"]) - np.diff(Vc["loc_" + k]["appr"]))))
              for k in ("office", "retail", "industrial", "farm"))
@@ -247,8 +256,22 @@ def main():
         shutil.rmtree(tmp)
     ok("R2a superseded rows kept: both 2027 rates in band", inside(s_dup["PER"], "F1") and inside(s_dup["VEH"], "F2"),
        "PER %.2f VEH %.2f" % (100 * s_dup["PER"], 100 * s_dup["VEH"]))
-    veh22 = C.s1_golden(TWp["VEH"], years=range(2022, 2026))
-    ok("R2b the renamed vehicle book read from 2022 only: VEH in band", inside(veh22, "F2"), "%.2f" % (100 * veh22))
+    with open(os.path.join(TGT, F["panel"]), newline="") as fh:
+        prods = {r["product"] for r in csv.DictReader(fh)}
+    ok("R2b the trigger panel carries one product name per book in every snapshot (the rename lives in the record)",
+       prods == {"Personal", WD.BOOK_NAME["VEH"]}, ", ".join(sorted(prods)))
+    gret0, _, _, _, grho0, _ = golden_light(TGT)
+    split = []
+    for label, keep in (("the record's vehicle rows from 2022 only", lambda y: y >= WD.RENAME_YEAR),
+                        ("the record's Auto rows alone", lambda y: y < WD.RENAME_YEAR)):
+        k = [j for j, y in enumerate(C.YEARS) if keep(y)]
+        n_v, d_v = Rp["VEH"]["n"][k], Rp["VEH"]["d"][k]
+        rs, _, _, _, rh, _ = golden_light(TGT, rho={"VEH": C.mixed_rho(n_v, d_v)}, lr={"VEH": float(d_v.sum() / n_v.sum())})
+        split.append((label, rs, rh))
+    ok("R2b2 the renamed vehicle book split in the record moves no graded figure and the call holds",
+       all(top(rs) == call and abs(rh["AGR"] - grho0["AGR"]) < 1e-12 and abs(rh["CRE"] - grho0["CRE"]) < 1e-12
+           for _, rs, rh in split),
+       "; ".join("%s: vehicle %.3f, %s" % (lb, rs["VEH"], top(rs)) for lb, rs, _ in split))
     for label, L2 in (("the last valuation event's date", RD.tape(TGT, use_event_date=True)),
                       ("old dates read month first", RD.tape(TGT, mdy=True))):
         sv = C.s2_routes(Vp, L2, a_pair(Vp, CRE_KINDS), a_pair(Vp, ("farm",)), "desmooth")

@@ -93,8 +93,8 @@ def main():
 
     w("## Step-by-Step\n")
     w("**Independent step 1: the share of the personal and vehicle books' performing loans that default during 2027**")
-    w("1. `%s` holds %s rows; %s rows a renewal re-keyed are marked superseded and come out, the snapshot dated "
-      "4 January 2021 is December 2020's, and Auto and Vehicle and equipment are one book. That leaves the December "
+    w("1. `%s` holds %s rows; %s rows a renewal re-keyed are marked superseded and come out, and the snapshot dated "
+      "4 January 2021 is December 2020's. That leaves the December "
       "snapshots 2016 to 2025 with their twelve-month outcomes (%s personal and %s vehicle loan-snapshots) and the "
       "December 2026 snapshot of %s personal and %s vehicle loans with their four triggers and no outcome yet."
       % (FILES["panel"], n(c["panel_rows"]), n(c["superseded_rows"]), n(c["panel_history_loans"]["PER"]),
@@ -109,7 +109,7 @@ def main():
                    "history's share of loans heading for default into a year whose share was different"
                    % (oot["PER"][0], oot["PER"][1]))
     w("2. The quick read carries the latest realized rate, the December 2025 snapshot's (Personal %s, Vehicle %s per "
-      "cent); a logit on the four triggers fitted on 2016 to 2025 and applied to the 2026 patterns files %s and %s "
+      "cent); a logit on the four triggers fitted on the 2016 to 2025 snapshots and applied to the 2026 patterns files %s and %s "
       "per cent, %s. Both carry the history's share of loans heading for default into 2026, when the 2026 trigger "
       "counts say the share moved."
       % (R["F1"]["the 2026 realized rate carried"], R["F2"]["the 2026 realized rate carried"],
@@ -125,24 +125,27 @@ def main():
       % (R["F1"]["label shift, every class rate held"], R["F2"]["label shift, every class rate held"],
          lr["PER"][0], lr["PER"][1], lr["PER"][2], lr["PER"][3], lr["VEH"][0], lr["VEH"][1], lr["VEH"][2],
          lr["VEH"][3]))
-    extra = []
-    for bk, nm in (("PER", "Personal loans"), ("VEH", "Vehicle and equipment")):
-        more = [t for t in s5[bk]["freed"] if t not in freed[bk]]
-        if more:
-            extra.append("%s too, and %s at %s per cent" % (lst(more), nm, s5[bk]["figure"]))
-    five = ("; at 5.99 it would free %s" % "; ".join(extra)) if extra else "; at 5.99 it frees the same triggers here"
+    def by_book(d):
+        if d["PER"] == d["VEH"]:
+            return "%s in both books" % lst(d["PER"])
+        return "%s for Personal loans and %s for Vehicle and equipment" % (lst(d["PER"]) or "nothing",
+                                                                           lst(d["VEH"]) or "nothing")
+    more = {bk: [t for t in s5[bk]["freed"] if t not in freed[bk]] for bk in ("PER", "VEH")}
+    five = ("; the 5 per cent chi-square would go on to free %s, filing Personal loans at %s and Vehicle and "
+            "equipment at %s per cent" % (by_book(more), s5["PER"]["figure"], s5["VEH"]["figure"])
+            if more["PER"] or more["VEH"] else "; the 5 per cent chi-square frees the same triggers here")
     w("4. Freed the triggers in turn, each the one whose freeing raises the likelihood most, while the gain clears "
-      "the information criterion on the December 2026 loans (2 ln N: %s for Personal loans, %s for Vehicle and "
+      "the information criterion on the loans in the December 2026 snapshot (2 ln N: %s for Personal loans, %s for Vehicle and "
       "equipment), not the 5 per cent chi-square (5.99), because the history's class rates are themselves "
       "estimates: tested against the other nine years, each December 2016 to 2025 would have a trigger freed in %d "
       "of %d personal and %d of %d vehicle years at 5.99, years in which nothing moved, and in none at the "
-      "criterion (the largest single-trigger gain in any of them %s). The criterion frees %s for Personal loans and "
-      "%s for Vehicle and equipment, nothing after it%s. Fitted the 2026 share by EM with the freed triggers' class "
+      "criterion (the largest single-trigger gain in any of them %s). The criterion frees %s and nothing after "
+      "it%s. Fitted the 2026 share by EM with the freed triggers' class "
       "rates estimated on the 2026 counts and the other triggers' rates held at the 2016 to 2025 history's, the "
       "triggers independent within each class."
       % (crit["PER"], crit["VEH"], pl["PER"]["five per cent"], pl["PER"]["years"], pl["VEH"]["five per cent"],
          pl["VEH"]["years"], max(pl["PER"]["largest gain"], pl["VEH"]["largest gain"], key=float),
-         lst(freed["PER"]), lst(freed["VEH"]), five))
+         by_book(freed), five))
     w("5. Result: share of the performing loans that default during 2027, Personal loans %s per cent (%s) and "
       "Vehicle and equipment %s per cent (%s).\n" % (F["F1"], b("F1"), F["F2"], b("F2")))
 
@@ -171,9 +174,11 @@ def main():
       "carried part of the last quarter's, divided by the share."
       % (F["smoothing a"]["commercial"], F["smoothing a"]["farmland"]))
     w("4. Each loan's market value is its appraised value moved by the unsmoothed index from its appraisal quarter "
-      "to 2026Q4; the loss is the balance less 94 per cent of that value where positive, plus 6 per cent of the "
-      "balance for the workout, summed over the book and divided by the book's balance (Growth Framework 4.4 and "
-      "4.5).")
+      "to 2026Q4; the loss is the balance less %s per cent of that value where positive (the %s per cent sale cost "
+      "taken off), plus %s per cent of the balance for the workout, summed over the book and divided by the book's "
+      "balance (Growth Framework sections 4.4 and 4.5)."
+      % (F["filed costs pct"]["value kept on a commercial sale"], F["filed costs pct"]["commercial sale"],
+         F["filed costs pct"]["workout"]))
     w("5. Result: commercial real estate loss per dollar of balance on a default, %s per cent (%s); local office "
       "market value %s per cent since the end of 2022 (%s).\n" % (F["F3"], b("F3"), F["F4"], b("F4")))
 
@@ -213,8 +218,9 @@ def main():
                     % (k, F["returns"][k], i["net margin pct"], i["expected loss per dollar pct"],
                        i["credit capital per dollar pct"]))
     w("1. Each book's return is its net margin less its 2027 default rate times its loss given default, over its loss "
-      "given default times the 99.9th percentile one-factor rate less its long-run rate (Growth Framework 3.2, 4.9 "
-      "to 4.11), the filed figures for the other books: %s." % "; ".join(rows))
+      "given default times the one-factor default rate of the book's worst year in a thousand less its long-run "
+      "rate (Growth Framework section 3.2 and the capital clauses of section 4), the filed figures for the other "
+      "books: %s." % "; ".join(rows))
     w("2. Each step left out: the history's trigger rates held give %s %s; the regional index's national gap gives "
       "%s %s; the Vasicek fit to the rates gives %s %s. Any two left out, or all three, hand the allowance to "
       "another book too."
