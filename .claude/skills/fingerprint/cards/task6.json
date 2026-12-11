@@ -1,151 +1,172 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v13",
+  "architecture": "v14",
   "drawn": "2026-12-11",
   "domain": "general-statistics-data-science",
-  "subdomain": "exploratory-data-analysis-distribution-assessment",
+  "subdomain": "missing-data-censoring-measurement-error",
   "client_domain": "general-statistics-data-science",
-  "niche": "Boreal Intermodal Freight Corp. 2027 Canadian rail-port container terminal Wave-1 modernization sequence under Standard BIF-OPS-2027",
+  "niche": "Tasman Precision Instruments Ltd. 2027 New Zealand regional industrial sensor-network quality-failure loss distribution estimation and top-three plus runner-up remediation triage under Protocol TPI-RM-2027",
   "objective": "descriptive-distribution",
-  "shape": "06",
-  "answer_shape": "schedule-capacity",
-  "weight": "allocation",
-  "decision_type": "schedule_or_sequence",
-  "answer_unit": "date_or_period",
+  "shape": "01",
+  "answer_shape": "ranked-list-cap",
+  "weight": "validation",
+  "decision_type": "ranked_slate_under_cap",
+  "answer_unit": "set_of_items",
   "scoring_unit": "per active unit per period",
-  "answer": "Sequence TOR-05 Toronto-Vaughan (CAD 243.2k/1,000 lifts, 38 crew-weeks), HAL-07 Halifax (CAD 229.1k, 34 crew-weeks), and PRU-02 Prince Rupert (CAD 221.2k, 36 crew-weeks) into 2027 Wave 1 (108 of 110 crew-weeks), deferring MTL-06 Montreal (CAD 181.9k), CGY-03 Calgary (CAD 162.2k), WPG-04 Winnipeg (CAD 150.1k), and VAN-01 Vancouver (CAD 137.0k) to 2028 Wave 2 under Standard BIF-OPS-2027.",
-  "answer_source": "task6/generator/core.py, seed 61301",
+  "answer": "Prioritize AKL-01 Auckland (NZD 459.5k per 100 active rigs), WLG-02 Wellington (NZD 448.4k), and HLZ-04 Hamilton (NZD 434.3k) as the top three regional sensor networks exceeding the NZD 340.0 thousand screen in 2027, with NPE-07 Napier (NZD 372.6k) as next-in-line runner-up, and defer TRG-05 Tauranga (NZD 311.6k), DUD-06 Dunedin (NZD 304.9k), and CHC-03 Christchurch (NZD 298.2k) under Protocol TPI-RM-2027.",
+  "answer_source": "task6/generator/core.py, seed 61401",
   "gap": [
-    "time",
-    "population"
+    "population",
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G11",
-    "G14",
-    "G18"
+    "G12",
+    "G17",
+    "G3"
   ],
-  "gate_g": "decomposition_attribution",
-  "calibration_form": "none",
-  "stump_strategy": "composition_mix",
+  "gate_g": "signal_vs_noise_or_hold",
+  "calibration_form": "parallel_run_overlap",
+  "stump_strategy": "classification_error",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "capacity_report",
+  "context_artifact": "filed_standard",
   "stump_class": "analytical",
-  "analyst_test": "A careful hurried pass estimates Day-0 priority-lane penalties from final-lane covariate-adjusted T-learners or IPW (ignoring mid-stay activation timing and suffering two-way immortal-time bias), projects crane rehandle overruns by reweighting historical shipper-class means or fitting pooled linear/quadratic compression models (missing opposite-signed curved shipper responses hidden by balanced historical terminal compression near +3%), and extrapolates simultaneous 2027 multi-window gate surcharges from high-R2 single-window own-price elasticities (missing strong cross-window substitution and dual-turn complementarity), flipping all six non-forced terminals.",
-  "domain_test": "Every graded step is a core statistical distribution assessment and attribution problem native to intermodal rail-port freight operations: time-dependent competing-risks hazard modeling of import-container dwell under mid-stay priority-lane activation, shipper-class curved response modeling of yard crane rehandles under rail-window compression, and multivariate 3x3 cross-price gate-volume elasticity estimation across daily appointment windows.",
-  "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:midstay_immortal_time_competing_risks_opposite_signed_curved_compression_and_3x3_cross_price_gate_windows",
+  "analyst_test": "After conforming all regional archives and reading Protocol TPI-RM-2027 literally, a careful hurried analyst fits pooled or arm-fixed-effect interval-censored models to 3-arm bracketed repair assessments without inverting starting-point anchoring mean pull and (1-gamma) dispersion compression (dropping AKL-01 from 303.0 to 196.7 or 32.3 while inflating CHC-03 from 25.1 to 127.3), uses raw peer-demeaned exceedance, two-way fixed effects, or per-rig slopes on daily telemetry without recovering per-cycle random drift variance components net of daily noise (dropping WLG-02 from 301.6 to 122.0 or 47.3 while inflating TRG-05 from 56.2 to 243.9), and fits MAR IPW or AIPW using covariates and outreach tiers on ~48%-missing commissioning verification outcomes without modeling opposite-signed MNAR outcome selection (dropping HLZ-04 from 345.6 to 156.0 while inflating DUD-06 from 215.3 to 387.7), selecting CHC-03, DUD-06, and TRG-05 instead of AKL-01, WLG-02, and HLZ-04 (0/3 true networks, 10/100 on v6 rubric).",
+  "domain_test": "Every graded step is a core missing-data, censoring, and measurement-error statistical distribution problem: 3-arm randomized bracketed starting-point anchoring mean and dispersion deconvolution, per-cycle random-slope calibration drift variance-components recovery net of region-day fixed effects and daily noise, and opposite-signed non-ignorable missingness (MNAR) selection deconvolution identified by an exogenous 4-tier outreach retry schedule.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:three_arm_bracketed_anchoring_decompression_per_cycle_reset_drift_eb_and_opposite_signed_mnar_outreach_selection",
   "layer1": [
-    "legacy Q1 2024 Canadian regional yard codes mapped through terminal_code_crosswalk.csv",
-    "exact duplicate ingestion rows in import dwell, crane turnaround, and gate volume extracts",
-    "superseded DRAFT_2026 terminal operating plan sheet alongside APPROVED_2027 in terminal_operating_plan_2027.xlsx"
+    "legacy pre-2025 New Zealand regional depot codes mapped through network_code_crosswalk.csv",
+    "exact duplicate ingestion rows in field assessment, telemetry, and verification archives",
+    "superseded DRAFT_2026 calibration cadence sheet alongside APPROVED_2027 in network_calibration_plan_2027.xlsx"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "operations_director",
-  "forum": "line_manager_or_team",
-  "forcing_event": "launch_or_rollout",
-  "org_family": "logistics_or_3pl",
+  "role_family": "statistical_office_head",
+  "forum": "board_of_directors",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "manufacturer",
   "world": {
-    "geography": "Canada (Vancouver, Prince Rupert, Calgary, Winnipeg, Toronto-Vaughan, Montreal, Halifax)",
-    "currency": "CAD",
-    "org_type": "Canadian national rail-to-truck intermodal container freight terminal operator running seven regional terminals",
+    "geography": "New Zealand (Auckland, Wellington, Christchurch, Hamilton, Tauranga, Dunedin, Napier; fictional Tasman Precision Instruments Ltd.)",
+    "currency": "NZD",
+    "org_type": "New Zealand industrial precision weighing, torque, and metrology sensor manufacturer operating seven regional service networks",
     "invented_names": [
-      "Boreal Intermodal Freight Corp.",
-      "BIF-OPS-2027",
-      "VAN-01",
-      "PRU-02",
-      "CGY-03",
-      "WPG-04",
-      "TOR-05",
-      "MTL-06",
-      "HAL-07"
+      "Tasman Precision Instruments Ltd.",
+      "TPI-RM-2027",
+      "AKL-01",
+      "WLG-02",
+      "CHC-03",
+      "HLZ-04",
+      "TRG-05",
+      "DUD-06",
+      "NPE-07"
     ],
     "people": [
-      "Courtney Bruce",
-      "Tara Lucero",
-      "Jessica Peters",
-      "Nicholas Huber",
-      "Joshua Perez",
-      "Cindy Newton",
-      "David Fields",
-      "John Hendricks"
+      "Vincent Gardiner",
+      "Bernard Beattie",
+      "Shane Hanson",
+      "Andrea Stokes",
+      "Sarah Robson",
+      "Lisa Franklin",
+      "Abby Gore"
     ]
   },
   "spine": {
-    "file": "import_container_dwell_2024_2026.csv",
-    "rows": 42000,
-    "entity": "one row is one import intermodal container stay from vessel/rail discharge to yard release or extended storage",
-    "grain": "import container stay",
+    "file": "daily_rig_telemetry_2024_2026.csv",
+    "rows": 231000,
+    "entity": "one row is one sensor rig reading on one operating day with regional network, rig id, date, and continuous output millivolts",
+    "grain": "rig x operating_day",
     "source": "synthetic"
   },
   "deliverables": [
-    "boreal_2027_wave1_schedule.json",
-    "boreal_2027_terminal_risk_model.xlsx"
+    "tasman_2027_network_triage.csv",
+    "tasman_2027_quality_loss_model.xlsx",
+    "tasman_2027_board_briefing.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "what",
+  "question_form": "where",
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "since",
-    "deliverable set": "xlsx"
+    "question form": "where",
+    "second-sentence opener": "from",
+    "deliverable set": "csv+pptx+xlsx"
   },
-  "driver": "Three independent 2027 intermodal freight operational exposure distributions sit behind silent, reassuring observational diagnostics across seven regional Canadian rail-port terminals and combine to rank which three terminals fit inside a 110 crew-week modernization rollout cap. First, priority-lane enrollment historically activates mid-stay only for containers still in the yard while early express clearances and early rail-cutoff misses exit under standard handling beforehand, producing two-way immortal-time distortion in static covariate-adjusted final-lane models despite clean covariate balance. Second, rail-window compression stored in a separate contract-year agreement register is tightly balanced near +3% across terminals while express-reefer and heavy-bulk shippers follow opposite-signed curved crane-rehandle responses that cancel in pooled linear and class-pooled quadratic regressions until 2027 plans diverge sharply by terminal. Third, staggered one-window-at-a-time gate surcharge revisions in 2024 to 2025 give single-window own-price log-log regressions high fit and minimal omitted-variable bias while hiding terminal-specific cross-window substitution and dual-turn complementarity under simultaneous asymmetric 2027 surcharge changes.",
-  "driver_concrete": "Boreal Intermodal Freight Corp. sequences three of seven Canadian intermodal terminals into 2027 Wave 1 under a 110 crew-week cap by combining three disjoint streams: (S1) expected 2027 Day-0 PRIORITY_LANE residual demurrage and rail-cutoff penalty estimated via per-terminal time-dependent competing-risks hazard models rather than immortal-time-biased final-lane T-learners or IPW, (S2) expected 2027 yard crane rehandle-overrun hours estimated via per-terminal per-shipper-class curved compression models joined to contract-year agreements rather than flat mix reweighting or pooled compression regressions, and (S3) expected 2027 diverted TEU volume under asymmetric simultaneous multi-window gate surcharges estimated via per-terminal 3x3 cross-price demand systems rather than single-window own-price regressions.",
-  "stump": "Three all-hard independent silent-diagnostic analytical stumps (S1 two-way mid-stay immortal-time competing-risks hazard opening PRU-02 and trapping VAN-01, S2 cross-grain opposite-signed curved shipper-class window compression opening TOR-05 and trapping CGY-03, S3 3x3 cross-window gate surcharge substitution and dual-turn complementarity opening HAL-07 and trapping WPG-04; MTL-06 guards over-correction on all three); reflex, rigorous, calibrated, cutoff, hedge, and combined frontier traps earn 10/100 (generous 27/100).",
+  "driver": "Three independent regional quality-loss distributions across seven New Zealand industrial sensor networks sit behind distinct missing-data, censoring, and measurement-error observation mechanisms whose standard estimators pass local diagnostics while reversing the top-three priority ranking and runner-up call. First, field repair-severity assessments are recorded in fixed dollar brackets after randomized assignment to three opening reference bands, pulling perceived values toward the anchor and compressing within-arm dispersion by one minus the anchoring pull so pooled, middle-arm, arm-fixed-effect, and mean-only interval models misstate upper-tail exceedance in opposite directions. Second, continuous sensor telemetry mixes large daily process variation, rig baselines, and zero-mean per-cycle random drift rates that reset on scheduled calibration dates recorded without as-found errors, so raw deviations, two-way fixed effects, per-rig slopes, and unshrunk per-cycle fits misstate out-of-tolerance operating-day shares. Third, nearly half of post-commissioning verification outcomes are missing with opposite-signed outcome selection across networks, leaving national outreach checks flat and causing covariate MAR, IPW, and AIPW estimators incorporating outreach tiers to move further from true prevalence.",
+  "driver_concrete": "Tasman Precision Instruments prioritizes AKL-01 (NZD 459.5k), WLG-02 (NZD 448.4k), and HLZ-04 (NZD 434.3k) with runner-up NPE-07 (NZD 372.6k) above the NZD 340.0 thousand per 100 active rigs screen by deconvolving 3-arm bracketed starting-point anchoring mean pull and (1-gamma) dispersion compression for major repair-severity tail exceedance (AKL-01 303.0 vs CHC-03 25.1), recovering per-cycle random calibration drift variance components net of region-day fixed effects and daily noise under 2027 calibration cadences (WLG-02 301.6 vs TRG-05 56.2), and fitting per-network MNAR selection models identified by exogenous 4-tier outreach retries on ~48%-missing commissioning verification audits (HLZ-04 345.6 vs DUD-06 215.3).",
+  "stump": "Three all-hard independent missing-data, censoring, and measurement-error stumps (S1 3-arm bracketed starting-point anchoring mean and variance decompression opening AKL-01 and trapping CHC-03, S2 per-cycle random calibration-reset drift variance-components deconvolution opening WLG-02 and trapping TRG-05, S3 opposite-signed MNAR verification missingness identified by exogenous 4-tier outreach retries opening HLZ-04 and trapping DUD-06; NPE-07 runner-up guards over-correction); reflex, rigorous, cutoff, generous, and hedge routes earn 10/100 (calibrated 18/100).",
   "differentiation": {},
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
-    "causal-reasoning",
+    "uncertainty",
     "modeling",
     "validation",
     "synthesis"
   ],
-  "results": "R1 archive conformance; R2 Step 1 Day-0 PRIORITY_LANE time-dependent competing-risks penalty; R3 Step 2 shipper-class curved window-compression crane rehandle hours; R4 Step 3 3x3 cross-price multi-window gate surcharge TEU diversion; R5 2026 chronological observable falsification (F1, F2, F3); R6 2027 Wave-1 110 crew-week modernization sequence",
-  "one_fact_test": "Once told each mechanism in one sentence, the obvious pooled one-step fix still misses the Wave-1 call and keeps 0% of its step: pooled-slope time-dependent hazard on S1, class-pooled quadratic compression on S2, and pooled cross-window elasticity on S3.",
+  "results": "R1 archive conformance; R2 Step 1 major repair-severity tail exceedance rate via 3-arm anchoring-decompressed interval MLE; R3 Step 2 between-calibration out-of-tolerance operating-day rate via per-cycle random-slope variance-components deconvolution; R4 Step 3 post-commissioning severe-fault prevalence via opposite-signed MNAR outreach selection MLE; R5 2026 native-archive falsification checks F1-F3; R6 2027 Top-3 priority networks plus #4 runner-up triage above NZD 340k screen",
+  "one_fact_test": "No single sentence rescues more than one-third of results or lands the call: naming anchoring without variance decompression keeps 0% of Step 1 and drops AKL-01; naming calibration-reset drift without per-cycle noise-variance subtraction keeps 0% of Step 2 and inflates TRG-05 into Top 3; naming outreach-tier MNAR via pooled national selection keeps 0% of Step 3 and flips HLZ-04 and DUD-06.",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
-  "skeleton": {
-    "decision_form": "timing_or_schedule_choice",
-    "answer_pattern": "each_correction_alone_flips",
-    "lessons": [
-      "immortal_time_exposure",
-      "customer_specific_response",
-      "curved_response_at_the_margin",
-      "joint_change_across_substitutes"
-    ],
-    "detection": [
-      "record_time_against_event_time",
-      "second_source_at_other_grain",
-      "back_test_on_held_out_period"
-    ],
-    "moves": [
-      "competing_risks_estimator",
-      "transport_by_effect_modifiers",
-      "cross_price_matrix_from_one_at_a_time_moves"
-    ],
-    "file_roles": [
-      "governing_standard",
-      "decision_minute",
-      "crosswalk_or_migration_map",
-      "schedule_or_plan",
-      "primary_record",
-      "second_grain_source",
-      "quotes_or_costs",
-      "unused_distractor"
-    ],
-    "mechanisms": [
-      "midstay_priority_lane_immortal_time_competing_risks",
-      "cross_grain_balanced_history_opposite_signed_curved_shipper_response",
-      "simultaneous_multi_window_3x3_cross_price_substitution_complementarity"
-    ]
-  },
-  "registered": "2026-12-11T14:58:27Z",
+  "lineage": [
+    {
+      "architecture": "v13",
+      "date": "2026-12-11",
+      "fate": "spent 2026-12-11: platform run 1 (42m, 168 resources) landed exact Wave-1 call (TOR-05, HAL-07, PRU-02; Holistic Audit v6 score 2, fair rubric 1.00; R149-R151 logged)",
+      "driver": "Three independent 2027 intermodal freight operational exposure distributions sit behind silent, reassuring observational diagnostics across seven regional Canadian rail-port terminals and combine to rank which three terminals fit inside a 110 crew-week modernization rollout cap. First, priority-lane enrollment historically activates mid-stay only for containers still in the yard while early express clearances and early rail-cutoff misses exit under standard handling beforehand, producing two-way immortal-time distortion in static covariate-adjusted final-lane models despite clean covariate balance. Second, rail-window compression stored in a separate contract-year agreement register is tightly balanced near +3% across terminals while express-reefer and heavy-bulk shippers follow opposite-signed curved crane-rehandle responses that cancel in pooled linear and class-pooled quadratic regressions until 2027 plans diverge sharply by terminal. Third, staggered one-window-at-a-time gate surcharge revisions in 2024 to 2025 give single-window own-price log-log regressions high fit and minimal omitted-variable bias while hiding terminal-specific cross-window substitution and dual-turn complementarity under simultaneous asymmetric 2027 surcharge changes.",
+      "skeleton": {
+        "decision_form": "timing_or_schedule_choice",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "immortal_time_exposure",
+          "customer_specific_response",
+          "curved_response_at_the_margin",
+          "joint_change_across_substitutes"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "competing_risks_estimator",
+          "transport_by_effect_modifiers",
+          "cross_price_matrix_from_one_at_a_time_moves"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "decision_minute",
+          "crosswalk_or_migration_map",
+          "schedule_or_plan",
+          "primary_record",
+          "second_grain_source",
+          "quotes_or_costs",
+          "unused_distractor"
+        ],
+        "mechanisms": [
+          "midstay_priority_lane_immortal_time_competing_risks",
+          "cross_grain_balanced_history_opposite_signed_curved_shipper_response",
+          "simultaneous_multi_window_3x3_cross_price_substitution_complementarity"
+        ]
+      },
+      "gap": [
+        "time",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G11",
+        "G14",
+        "G18"
+      ],
+      "decision_type": "schedule_or_sequence",
+      "gate_g": "decomposition_attribution"
+    }
+  ],
   "lineage_shells": [
     {
       "question form": "which",
@@ -190,6 +211,47 @@
       "question form": "whether",
       "second-sentence opener": "since",
       "deliverable set": "json+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "since",
+      "deliverable set": "xlsx"
     }
-  ]
+  ],
+  "skeleton": {
+    "decision_form": "top_k_with_screen_runner_up",
+    "answer_pattern": "bigger_unit_misses_out_runner_up",
+    "lessons": [
+      "state_reset_at_inspection",
+      "starting_point_anchoring",
+      "treatment_changes_who_is_observed"
+    ],
+    "detection": [
+      "naive_depends_on_what_it_should_not",
+      "second_source_at_other_grain",
+      "back_test_on_held_out_period"
+    ],
+    "moves": [
+      "one_pull_fitted_across_start_arms",
+      "variance_components",
+      "joint_fit_of_recording_effects",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "decision_minute",
+      "crosswalk_or_migration_map",
+      "schedule_or_plan",
+      "primary_record",
+      "second_grain_source",
+      "sampling_dispositions",
+      "unused_distractor"
+    ],
+    "mechanisms": [
+      "per_cycle_random_drift_calibration_reset",
+      "three_arm_bracketed_anchoring_decompression",
+      "opposite_signed_mnar_outreach_selection"
+    ]
+  },
+  "registered": "2026-12-11T21:26:18Z"
 }

@@ -1,12 +1,12 @@
 {
  "task": "task6",
- "status": "RUNS",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 6,
- "stage_name": "runs",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-11",
- "architecture": 13,
+ "architecture": 14,
  "loops": 0,
  "returned": [
   {
@@ -97,6 +97,13 @@
    "portal": "Architecture 12 (Helvetia Glasfaser AG, CHF 240.0k, seed 61201) platform Response 1 (32m, 146 resources) landed exact 3-ring call (LAU-02, BRN-03, ZUR-05) and cracked all 3 steps unprompted (R146 2SLS IV on wrong-signed OLS + depot availability, R147 profiled EMA latent state, R148 split-half/district binomial EIV).",
    "repair": "design (re-root to architecture 13: Boreal Intermodal Freight Corp. Canada/CAD with 3 silent-diagnostic stumps beyond R146-R148)",
    "commit": "e3eacbe"
+  },
+  {
+   "date": "2026-12-11",
+   "source": "runs",
+   "portal": "Architecture 13 (Boreal Intermodal Freight Corp., CAD, seed 61301) platform Response 1 (42m, 168 resources) landed exact Wave-1 call (TOR-05, HAL-07, PRU-02; 108/110 cw) and cracked all 3 mechanisms unprompted (Holistic Audit v6 score 2 / 1.00 fair rubric; R149 Day-0 <1.0h logit, R150 class-blocked quadratic Ridge, R151 wide 3x3 cross-price semi-log OLS).",
+   "repair": "design (re-root to architecture 14: Tasman Precision Instruments Ltd., New Zealand, NZD, seed 61401, with 3 non-tabular missing-data/censoring/measurement-error stumps beyond R149-R151)",
+   "commit": "e02f3e7"
   }
  ],
  "resume": null,
@@ -125,17 +132,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": 75.0,
+  "run1": null,
   "run2": null,
-  "average": 75.0,
-  "counterfactual_average": 83.3,
+  "average": null,
+  "counterfactual_average": null,
   "first_wrong_step": {
-   "run1": "R2 PRU-02 117.50 vs [118.72, 134.72] via Day-0 <1.0h cohort pooled multinomial logit C=0.3 (defensible_alternative; holistic audit scores 1.00); R4 Step 3 semi-log log Q ~ P extrapolating PEAK_DAY to CAD 67-68 (MTL-06 194.96, HAL-07 472.70; method_shortcut in triage vs defensible in holistic audit); exact Wave-1 call LANDED",
+   "run1": "",
    "run2": ""
   },
-  "triage": "REDESIGN",
+  "triage": "",
   "recorded": "2026-12-11",
-  "note": "arch 13 Response 1 FAILED stump bar (Holistic Audit v6 failed, score 2 = too easy, Run 1 fair rubric 1.00; triage raw 75.0, counterfactual 83.3; exact Wave-1 call TOR-05, HAL-07, PRU-02 landed; all 3 mechanisms cracked unprompted -> R149-R151 logged); route REDESIGN to arch 14",
+  "note": "re-rooted to architecture 14 (Tasman Precision Instruments Ltd., NZD, seed 61401); Arch 13 Response 1 archived",
   "history": [
    {
     "architecture": 6,
@@ -229,13 +236,14 @@
    "runs/arch9_round1_triage.md",
    "runs/arch9_round1_holistic_v6.md",
    "runs/arch11_round1_run1.md",
-   "runs/arch12_round1_run1.md"
+   "runs/arch12_round1_run1.md",
+   "runs/arch13_round1_run1.md",
+   "runs/arch13_round1_triage.md",
+   "runs/arch13_round1_holistic_v6.md"
   ],
   "single_response": true,
-  "files": [
-   "runs/run1.md"
-  ],
-  "holistic_v6_run1": 100.0
+  "files": [],
+  "holistic_v6_run1": null
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -593,25 +601,25 @@
  "precut": {
   "exit": 0,
   "date": "2026-12-11",
-  "note": "PASS task6: 103 checks, 0 FAIL, 0 WARN; corelib level 5; skeleton severity none; guard 0 BLOCK; voice-check 29/29 PASS"
+  "note": "PASS task6: 101 checks, 0 FAIL, 2 WARN (Stage-3 checks.py and effort.json pending); corelib level 5; skeleton severity none; guard 0 BLOCK; voice-check 29/29 PASS"
  },
  "core": {
   "exit": 0,
   "date": "2026-12-11",
-  "seed": 61301,
+  "seed": 61401,
   "level": 5,
-  "verdict": "CORE PASS level 5  task6 architecture 13 (seed 61301)",
-  "own_gates": "1,728 Cartesian crosses 0 flips (worst_gap34 CAD 29.76k, min_mrg/dev 5.79x on WPG-04); 35/35 corelib PASS; S1 direct/rigorous/IPW/GAM/pooled TD/cutoff/calibrated 0/3 + flip alone; S2 all 10 shortcuts 0/3 + flip alone; S3 direct/rigorous/Poisson/pooled cross/calibrated/cutoff/hedge 0/3 + flip alone; blend grids S1=1/3, S2=0/3, S3=0/3; F1 6.26 vs 54.94, F2 4.76 vs 92.99, F3 6.69 vs 104.77 (composite ratios 12.98x-24.26x); reflex/rigorous/calibrated/cutoff/hedge 10/100, generous 27/100",
-  "margins": "golden gap34 CAD 39.3k (PRU-02 221.2 vs MTL-06 181.9); worst Cartesian gap34 CAD 29.76k; min_mrg/dev 5.79x (WPG-04)"
+  "verdict": "CORE PASS level 5  task6 architecture 14 (seed 61401)",
+  "own_gates": "1,728 Cartesian crosses 0 flips (worst_gap34 NZD 51.11k, worst_gap45 NZD 48.36k, min_mrg/dev 3.06x on AKL-01); 35/35 corelib PASS; 5/5 seeds (61401-61405) hold exact Top-3 + runner-up; all S1/S2/S3 shortcuts 0/3 + flip call alone; F1 1.53 vs 28.25-31.28 pp, F2 0.648 vs 1.708-3.118 mV, F3 2.47 vs 16.58 pp (composite ratios 4.79x-10.05x); reflex/rigorous/cutoff/generous/hedge 10/100, calibrated 18/100",
+  "margins": "golden gap34 NZD 61.7k (HLZ-04 434.3 vs NPE-07 372.6); gap45 NZD 61.0k (NPE-07 372.6 vs TRG-05 311.6); worst Cartesian gap34 NZD 51.11k; min_mrg/dev 3.06x (AKL-01)"
  },
- "seed_world": 61301,
+ "seed_world": 61401,
  "precut_exit": 0,
  "paper_pair": 10.0,
- "call": "Sequence TOR-05 Toronto-Vaughan (CAD 243.18k/1,000 lifts, 38 crew-weeks), HAL-07 Halifax (CAD 229.07k, 34 crew-weeks), and PRU-02 Prince Rupert (CAD 221.28k, 36 crew-weeks) into 2027 Wave 1 (108 of 110 crew-weeks), deferring MTL-06 Montreal (CAD 181.85k), CGY-03 Calgary (CAD 162.17k), WPG-04 Winnipeg (CAD 150.06k), and VAN-01 Vancouver (CAD 137.02k) to 2028 Wave 2 under Standard BIF-OPS-2027.",
- "stump": "Three all-hard independent silent-diagnostic stumps on Boreal Intermodal Freight Corp. (Canada, CAD, seed 61301): S1 mid-stay PRIORITY_LANE two-way immortal-time competing risks (opens PRU-02, traps VAN-01); S2 cross-grain balanced-history opposite-signed curved shipper-class rail-window compression (opens TOR-05, traps CGY-03); S3 3x3 cross-window gate surcharge substitution and dual-turn complementarity (opens HAL-07, traps WPG-04); MTL-06 guards over-correction on all three.",
- "chain": "S1 2027 Day-0 PRIORITY_LANE residual penalty CAD k/1k lifts (VAN-01 25.40, PRU-02 126.47, MTL-06 67.04); S2 2027 crane rehandle-overrun hrs/1k lifts (CGY-03 123.45, TOR-05 284.83, MTL-06 159.67); S3 2027 diverted gate TEU/1k baseline lifts (WPG-04 132.42, HAL-07 427.84, MTL-06 171.85); Combine (ungraded): 1.00*S1 + 0.45*S2 + 0.25*S3 ranked descending under 110 crew-week cap -> Wave 1 {TOR-05, HAL-07, PRU-02} (108/110 wks).",
- "leak_verdict": "CLEAN (leak.py REVIEW-only, 0 LEAK; Pass-1 and Pass-2 isolated leak-reader 0 leaks, all 6 questions clean, all 6 REVIEW lines ruled harmless)",
- "gates": "15/15 gates PASS (0 FAIL): precut PASS, effort PASS (depth level 5, careful 10.0, 9/9 perturbations hold), tells PASS, voice PASS (29/29), leak WARN (0 LEAK, 6/6 REVIEW harmless via Pass-2 leak-reader), figures PASS (361/361), stump PASS, steps PASS, containers PASS (0 FAIL, 0 WARN), heart WARN (0 BLOCK, skeleton severity none), surface PASS (0 BLOCK), checks PASS, verify PASS (standalone PWE-MLE + Agr-Cubic + 3x3 Gamma GLM + LibreOffice Calc 0 errors), rebuild PASS (byte-identical), cut PASS",
+ "call": "Prioritize AKL-01 Auckland (NZD 459.5k per 100 active rigs), WLG-02 Wellington (NZD 448.4k), and HLZ-04 Hamilton (NZD 434.3k) as the Top 3 regional sensor networks clearing the NZD 340.0 thousand screen under Protocol TPI-RM-2027, with NPE-07 Napier (NZD 372.6k) as #4 next-in-line runner-up, and defer TRG-05 Tauranga (NZD 311.6k), DUD-06 Dunedin (NZD 304.9k), and CHC-03 Christchurch (NZD 298.2k).",
+ "stump": "Three all-hard independent non-tabular missing-data/censoring/measurement-error stumps on Tasman Precision Instruments Ltd. (New Zealand, NZD, seed 61401): S1 3-arm randomized 6-bracket starting-point anchoring with (1-gamma) variance compression (opens AKL-01, traps CHC-03); S2 continuous daily telemetry mixing shared region-day load, rig baselines, and zero-mean per-cycle random calibration-reset drift rates (opens WLG-02, traps TRG-05); S3 opposite-signed non-ignorable post-commissioning audit missingness identified by exogenous 4-tier outreach retries (opens HLZ-04, traps DUD-06); NPE-07 guards over-correction on all three.",
+ "chain": "S1 2027 unanchored repair-severity tail rate > NZD 100k per 1,000 incidents (AKL-01 303.0, CHC-03 25.1, NPE-07 166.2); S2 2027 between-calibration out-of-tolerance rate > +/-4.0 mV per 1,000 rig-days (WLG-02 301.6, TRG-05 56.2, NPE-07 121.2); S3 2027 post-commissioning severe-fault prevalence per 1,000 modules (HLZ-04 345.6, DUD-06 215.3, NPE-07 187.1); Combine (ungraded): 1.00*S1 + 0.70*S2 + 0.65*S3 vs NZD 340.0k screen -> Top 3 {AKL-01, WLG-02, HLZ-04}, runner-up NPE-07.",
+ "leak_verdict": "",
+ "gates": "",
  "md5s": {
   "prompt.txt": "7be578d2669445d6b3486cd9191a49b1",
   "target.zip": "d8ac556c81a5a8752c4d20f279342ca2",
