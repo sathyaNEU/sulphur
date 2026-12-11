@@ -102,6 +102,13 @@ def main():
     w("   a. Carrick Inshore: %s" % fig("F5"))
     w("   b. Dunmore Lane: %s" % fig("F6"))
     w("")
+    w("Every sector, as the CSV gives it (the rubric grades the six figures above):")
+    w("")
+    w("| Sector | Share of discharges the radar reported | Genuine share of alerts | Transits 2027 |")
+    w("|---|---|---|---|")
+    for n in SECTORS:
+        w("| %s | %s | %s | %s |" % (n, d3(S[n]["catch"]), d3(S[n]["genuine share"]), n0(S[n]["transits 2027 shown"])))
+    w("")
     w("### %s" % WB)
     w("")
     w("The tiers on the first sheet, then the lifetime fit, the genuine shares, the transits, the checks and the "
@@ -169,39 +176,70 @@ def main():
     w("Combine")
     w("")
     w("Each sector's expected genuine discharges in 2027 are its alerts times its genuine share over the share "
-      "reported, per 2021 to 2026 transit, times its 2027 transits: " + "; ".join(
+      "reported, per 2021 to 2026 transit (one rate for the six years, as the tasking rules set the basis), times its 2027 transits: " + "; ".join(
           "%s %s (%s)" % (n, d1(S[n]["discharges 2027"]), S[n]["tier"]) for n in SECTORS) +
       ". Against the tasking rules' lines of 75 and 150 that is the call.")
+    av = F["average transits route"]
+    lo, hi = bat["Glasson Outer low"], bat["Glasson Outer high"]
     w("Each hard step alone moves it: the re-sightings read as lifetimes leave %s; the probable-polluter share leaves "
-      "%s; both together leave %s. The transits move no tier by themselves. Across %d rebuilds (lifetime law and "
-      "tracking cut, halves of the shifted dates, transit models, crossed) %d file the same tiers. The thinnest margin is "
-      "Glasson Outer, %s over the 75 line against a largest rebuild move of %s. The falsification check, the mean "
-      "hours from a named vessel's passage to first report over %d confirmed alerts, is %s observed against %s under "
-      "the lifetime used and %s with the re-sightings read as lifetimes." % (
-          moved_text("S1"), moved_text("S2"), moved_text("S1+S2"), bat["variants"], bat["calls agreeing"],
-          d1(near["Glasson Outer"]["distance"]), d1(bat["spread"]["Glasson Outer"]), fa["alerts"],
-          "%.2f" % fa["observed"], "%.2f" % fa["golden"], "%.2f" % fa["rivals"]["the re-sightings read as lifetimes"]))
+      "%s; both together leave %s. The 2021 to 2026 average transits in place of 2027's file Dunmore Lane %s (%s). "
+      "Across %d rebuilds (%d residual-life laws: lognormal, Weibull, log-logistic, gamma, two-exponential mixture and "
+      "generalised gamma, each on the tracking log to 48, 36 and 24 hours; halves of the shifted dates; transit "
+      "models; crossed) %d file the same tiers. The thinnest margin is Glasson Outer, %s over the 75 line; the largest "
+      "rebuild moves on it are the %s law (%s, %s under) and the %s law on the log to 24 hours (%s, %s over)." % (
+          moved_text("S1"), moved_text("S2"), moved_text("S1+S2"), av["call"]["Dunmore Lane"],
+          d1(av["totals"]["Dunmore Lane"]), bat["variants"], bat["laws"], bat["calls agreeing"],
+          d1(near["Glasson Outer"]["distance"]), lo["variant"].replace("lifetime ", "").split(",")[0], d1(lo["total"]),
+          d1(lo["gap"]), hi["variant"].replace("lifetime ", "").split(",")[0], d1(hi["total"]), d1(hi["gap"])))
+    w("")
+    w("The falsification check never observes a sector's discharges: the mean hours from a named vessel's passage to "
+      "first report over the %d alerts a flight confirmed and a vessel was named for, %s observed. The prediction "
+      "spreads discharges at any hour, evenly within each month in proportion to its transits, with every lifetime "
+      "from the law; a slick is first reported at the i-th usable scene inside its life with chance %s times %s to "
+      "the power i - 1, its age then that scene's time less its birth, weighted by the chance it still lives when the "
+      "flight arrives (the delay spread evenly over the sheets' own %s to %s hours). A named vessel is the slick's own "
+      "with chance a / (a + (1 - a) c), a = %s and c the sector's shifted-date share, otherwise a chance vessel "
+      "passing %s hours before the search (the shifted-date runs' mean); sectors are weighted by their confirmed, "
+      "named alerts. The lifetime used predicts %s; the other residual-life laws %s to %s; the re-sightings read as "
+      "lifetimes %s, the interval-censored Weibull lifetime %s and the lifetime fitted inside 24 hours %s." % (
+          fa["alerts"], "%.2f" % fa["observed"], "%.2f" % (1 - cv["miss per usable scene"]),
+          "%.2f" % cv["miss per usable scene"], "%.2f" % fa["delay range h"][0], "%.2f" % fa["delay range h"][1],
+          d3(fa["attribution"]), "%.2f" % fa["chance offset h"], "%.2f" % fa["golden"],
+          "%.2f" % fa["honest range"][0], "%.2f" % fa["honest range"][1],
+          "%.2f" % fa["rivals"]["the re-sightings read as lifetimes"],
+          "%.2f" % fa["rivals"]["an interval-censored Weibull lifetime"],
+          "%.2f" % fa["rivals"]["the re-sightings read as lifetimes inside 24 hours"]))
     w("")
     w("## Alternative Answers / Paths")
     w("")
     w("Valid routes:")
     w("")
-    w("1. A Weibull lifetime in the residual-life law: %s of counted slicks last 12 hours or more and Glasson Outer's "
-      "share reported is %s; same tiers." % (d3(s1["laws"]["v_weibull"]["12 h share"]),
-                                             d3(s1["laws"]["v_weibull"]["Glasson Outer catch"])))
-    w("2. The tracking log cut at 36 or 24 hours, either law: %s to %s lasting 12 hours or more; same tiers." % (
-        d3(min(s1["laws"][k]["12 h share"] for k in ("v_24", "v_36", "v_w24", "v_w36"))),
-        d3(max(s1["laws"][k]["12 h share"] for k in ("v_24", "v_36", "v_w24", "v_w36")))))
-    w("3. Any half of the %d shifted dates for each sector's chance share: Brannock Deep %s to %s, Avon Lane %s to "
+    f1v, f2v = s1["family F1"], s1["family F2"]
+    w("1. Any of the %d residual-life laws (lognormal, Weibull, log-logistic, gamma, two-exponential mixture or "
+      "generalised gamma, on the tracking log to 48, 36 or 24 hours): %s to %s of counted slicks last 12 hours or more and Glasson Outer's share "
+      "reported is %s to %s; same tiers." % (bat["laws"], d3(min(f1v.values())), d3(max(f1v.values())), d3(min(f2v.values())),
+                                             d3(max(f2v.values()))))
+    w("2. Any half of the %d shifted dates for each sector's chance share: Brannock Deep %s to %s, Avon Lane %s to "
       "%s; same tiers." % (s2["shifted runs"], d3(s2["half-run range"]["Brannock Deep"][0]),
                            d3(s2["half-run range"]["Brannock Deep"][1]), d3(s2["half-run range"]["Avon Lane"][0]),
                            d3(s2["half-run range"]["Avon Lane"][1])))
-    w("4. Monthly dummies in place of the harmonic season: Carrick Inshore %s, Dunmore Lane %s transits." % (
-        n10(s3["dummies"]["Carrick Inshore"]), n10(s3["dummies"]["Dunmore Lane"])))
-    w("5. The months since the scheme alone, season and trend from before: Carrick Inshore %s, Dunmore Lane %s." % (
-        n10(s3["post_only"]["Carrick Inshore"]), n10(s3["post_only"]["Dunmore Lane"])))
-    w("6. The last twelve months with a year's growth: Carrick Inshore %s, Dunmore Lane %s." % (
-        n10(s3["last12"]["Carrick Inshore"]), n10(s3["last12"]["Dunmore Lane"])))
+    w("3. Monthly dummies in place of the harmonic season (Carrick Inshore %s, Dunmore Lane %s transits), or the months "
+      "since the scheme alone with season and trend from before (%s and %s); same tiers." % (
+          n10(s3["dummies"]["Carrick Inshore"]), n10(s3["dummies"]["Dunmore Lane"]),
+          n10(s3["post_only"]["Carrick Inshore"]), n10(s3["post_only"]["Dunmore Lane"])))
+    w("4. The last twelve months grown a year by the fitted trend (%s and %s): Carrick Inshore %s, Dunmore Lane %s; "
+      "same tiers." % ("%.3f" % s3["last12 growth"]["Carrick Inshore"], "%.3f" % s3["last12 growth"]["Dunmore Lane"],
+                       n0(s3["last12 exact"]["Carrick Inshore"]), n0(s3["last12 exact"]["Dunmore Lane"])))
+    fr = F["flight route"]
+    w("5. The verification flights' share corrected for slicks gone before the flight (confirmed over the flights' "
+      "expected finds, each at the sighting rate %s times the slick's remaining life at the flight's delay): Avon "
+      "Lane %s, Brannock Deep %s, Glasson Outer %s, the same tiers. It carries no band: it rests on the verified "
+      "alerts alone (Avon Lane %d flights and %d confirmations, Brannock Deep %d and %d), %d of %d flights fly outside "
+      "08:00 to 16:00 where no sighting rate is filed, and it borrows step 1's remaining life, so the matching run on "
+      "every alert is the estimate the whole record supports most tightly, as the tasking rules ask." % (
+          "%.2f" % s1["sighting rate"], d3(fr["share"]["Avon Lane"]), d3(fr["share"]["Brannock Deep"]),
+          d3(fr["share"]["Glasson Outer"]), fr["verified"]["Avon Lane"], fr["confirmed"]["Avon Lane"],
+          fr["verified"]["Brannock Deep"], fr["confirmed"]["Brannock Deep"], fr["outside 08 to 16"], fr["flights"]))
     w("")
     w("Tempting wrong approaches:")
     w("")
@@ -216,6 +254,13 @@ def main():
       "be the polluter, and %s of the confirmed slicks have no named vessel." % (
           d3(S["Brannock Deep"]["flag share"]), d3(S["Avon Lane"]["flag share"]), moved_text("S2"),
           d3(S["Avon Lane"]["chance rate"]), "%.2f" % s2["confirmed unnamed share"]))
+    w("")
+    nps = F["naming per sector"]
+    w("Ruled out as well: a naming rate of genuine slicks per sector in place of one for the record puts Fenwick "
+      "Shoal's genuine share at %s (%d named of %d confirmed), which no share can be, and one rate for the record is "
+      "not rejected (chi-square %s on %d degrees of freedom, p %s)." % (
+          "%.2f" % nps["Fenwick Shoal shown"], nps["Fenwick Shoal named of confirmed"][0],
+          nps["Fenwick Shoal named of confirmed"][1], "%.2f" % nps["chi-square"], nps["df"], "%.2f" % nps["p"]))
     w("")
     with open(os.path.join(TASK, "submission.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))

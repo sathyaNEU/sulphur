@@ -419,6 +419,150 @@
      "Glasson Outer: weekly"
     ],
     "name": "battery variant 21"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 22"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 23"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 24"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 25"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 26"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 27"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 28"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 29"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 30"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 31"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 32"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 33"
    }
   ],
   "kind": "set",
@@ -586,12 +730,12 @@
   {
    "bands": {
     "Glasson Outer": [
-     0.1911,
-     0.2198
+     0.178,
+     0.2269
     ],
     "all sectors": [
-     0.2331,
-     0.2677
+     0.2039,
+     0.2942
     ]
    },
    "depends": [
@@ -699,7 +843,7 @@
   {
    "bands": {
     "Carrick Inshore": [
-     13765.2209,
+     13764.8276,
      14616.6778
     ],
     "Dunmore Lane": [
@@ -722,8 +866,8 @@
      "Dunmore Lane": 18030.489
     },
     "quick": {
-     "Carrick Inshore": 14208.55,
-     "Dunmore Lane": 18015.4
+     "Carrick Inshore": 14250.6897,
+     "Dunmore Lane": 17948.8182
     },
     "thorough": {
      "Carrick Inshore": 14190.9494,

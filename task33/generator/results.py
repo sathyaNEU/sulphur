@@ -11,6 +11,7 @@ import io
 import json
 import math
 import os
+import re
 import sys
 
 import numpy as np
@@ -121,6 +122,7 @@ def compute():
         tot = golden[N[k]]
         sect[N[k]] = {"alerts": int(w["a_t"].size), "catch": round(CATCH["golden"][k], 3),
                       "genuine share": round(PPV["golden"][k], 3), "transits 2027": int(round(TR["golden"][k])),
+                      "transits 2027 shown": int(round(TR["golden"][k], -1)),
                       "transits 2021 to 2026": int(w["tr"].sum()), "discharges 2027": round(tot, 1),
                       "discharges raw": tot, "tier": call[N[k]],
                       "chance rate": round(C.chance_rate(w), 3), "named share": round(float(w["match"].mean()), 3),
@@ -160,7 +162,6 @@ def compute():
     for name in ("golden", "hurried", "rigorous", "v_weibull", "v_w36", "v_24", "v_36", "v_w24", "cut24", "over"):
         lt[name] = {"median h": round(median_life(*LAW[name]), 2), "12 h share": round(EL[name], 3),
                     "Glasson Outer catch": round(CATCH[name]["GL"], 3)}
-    import re
     m = re.search(r"lognormal loglik (-?[\d.]+), Weibull (-?[\d.]+), Erlang-2 (-?[\d.]+)", printout)
     F["step1"] = {"finds": meta["finds"], "lognormal": [round(th_g[0], 3), round(th_g[1], 3)],
                   "read as lifetime": [round(th_n[0], 3), round(th_n[1], 3)],
@@ -206,6 +207,94 @@ def compute():
     F["falsification"] = {"observed": round(fal["truth"], 2), "golden": round(fal["golden"], 2),
                           "rivals": {a: round(b, 2) for a, b in fal["rivals"].items()},
                           "alerts": conf_named}
+    # the falsification method, as core prints it
+    mm = re.search(r"falsification method: flights ([\d.]+) to ([\d.]+) h after the scene.*?the world's law ([\d.]+); "
+                   r"the honest family (\{.*?\}); without the flight's survival ([\d.]+); without chance names ([\d.]+)",
+                   printout)
+    hon = {a: float(b) for a, b in re.findall(r"'(v_\w+)': (?:np\.float64\()?([\d.]+)", mm.group(4))}
+    mo = re.search(r"chance-ship offset from the shifted-date runs ([\d.]+) h", printout)
+    F["falsification"].update({
+        "delay range h": [round(float(mm.group(1)), 2), round(float(mm.group(2)), 2)],
+        "world law": round(float(mm.group(3)), 2), "honest forms": hon,
+        "honest range": [round(min(hon.values()), 2), round(max(hon.values()), 2)],
+        "without survival": round(float(mm.group(5)), 2), "without chance names": round(float(mm.group(6)), 2),
+        "chance offset h": round(float(mo.group(1)), 2), "attribution": round(C.a_hat(W), 3),
+        "off": {"golden": round(abs(fal["golden"] - fal["truth"]), 2),
+                **{a: round(abs(b - fal["truth"]), 2) for a, b in fal["rivals"].items()}}})
+    # the battery's variants by name, and the largest moves on Glasson Outer
+    LAWNAME = {"weibull": "Weibull", "w": "Weibull", "ll": "log-logistic", "ga": "gamma", "mx": "two-exponential "
+               "mixture", "gg": "generalised gamma"}
+
+    def v1name(v):
+        if v == "v_weibull":
+            return "Weibull, 48 h"
+        if v in ("v_24", "v_36"):
+            return "lognormal, %s h" % v[2:]
+        tag = v[2:].rstrip("0123456789")
+        cut = v[2 + len(tag):] or "48"
+        return "%s, %s h" % (LAWNAME[tag], cut)
+    V1, V2, V3 = B["V1"], B["V2"], B["V3"]
+    vnames = ["lifetime " + v1name(v) for v in V1[1:]] + ["shifted-date half %d" % i for i in range(1, len(V2))] + \
+        ["transits " + v for v in V3[1:]] + \
+        ["crossed: %s; half %d; transits %s" % (v1name(V1[(i % (len(V1) - 1)) + 1]), (i * 2 % (len(V2) - 1)) + 1,
+                                                V3[(i % (len(V3) - 1)) + 1]) for i in range(6)]
+    assert len(vnames) == nfam
+    glf = members["Glasson Outer"]["family"]
+    ilo, ihi = int(np.argmin(glf)), int(np.argmax(glf))
+    F["battery"]["Glasson Outer low"] = {"variant": vnames[ilo], "total": round(glf[ilo], 1),
+                                         "move": round(round(glf[ilo], 1) - round(golden["Glasson Outer"], 1), 1),
+                                         "gap": abs(round(round(glf[ilo], 1) - round(golden["Glasson Outer"], 1), 1))}
+    F["battery"]["Glasson Outer high"] = {"variant": vnames[ihi], "total": round(glf[ihi], 1),
+                                          "move": round(round(glf[ihi], 1) - round(golden["Glasson Outer"], 1), 1),
+                                         "gap": abs(round(round(glf[ihi], 1) - round(golden["Glasson Outer"], 1), 1))}
+    F["battery"]["laws"] = len(V1)
+    F["battery"]["names"] = vnames
+    F["step1"]["family F1"] = {v1name(v) if v != "golden" else "lognormal, 48 h": round(EL[v], 3) for v in V1}
+    F["step1"]["family F2"] = {v1name(v) if v != "golden" else "lognormal, 48 h": round(CATCH[v]["GL"], 3) for v in V1}
+    # the 2021 to 2026 average transits carried through (the hurried transits route)
+    avg = {N[k]: C.discharges(W, k, CATCH["golden"][k], PPV["golden"][k], TR["mean"][k]) for k in KEYS}
+    F["average transits route"] = {"totals": {a: round(b, 1) for a, b in avg.items()}, "call": call_of(avg),
+                                   "moved": {a: t for a, t in call_of(avg).items() if t != call[a]}}
+    # route 6: the last twelve months grown a year by the fitted trend
+    F["step3"]["last12 exact"] = {N[k]: int(round(TR["last12"][k])) for k in ("CA", "DU")}
+    F["step3"]["last12 growth"] = {N[k]: round(TR["last12"][k] / float(W[k]["tr"][-12:].sum()), 3) for k in ("CA", "DU")}
+    # the survival-corrected verification-flight route (filed, not graded): confirmed over the flights' expected
+    # finds, each flight finding a genuine slick at the sighting rate times its remaining life after the report
+    th_g = B["th_g"]
+    fl, fl_tot, night = {}, {}, 0
+    for k in KEYS:
+        w = W[k]
+        v = w["ver"]
+        se = C.surv_eq("lognormal", th_g, w["delay"][v])
+        fl[k] = float(w["conf"].sum() / np.sum(C.P_SEE * se))
+        fl_tot[N[k]] = C.discharges(W, k, CATCH["golden"][k], fl[k], TR["golden"][k])
+        hod = np.mod(w["a_t"][v] + w["delay"][v], 24.0)
+        night += int(((hod < 8.0) | (hod >= 16.0)).sum())
+    nver = sum(int(W[k]["ver"].sum()) for k in KEYS)
+    F["flight route"] = {"share": {N[k]: round(fl[k], 3) for k in KEYS}, "totals": {a: round(b, 1) for a, b in fl_tot.items()},
+                         "call": call_of(fl_tot), "same call": call_of(fl_tot) == call,
+                         "flights": nver, "outside 08 to 16": night,
+                         "verified": {N[k]: int(W[k]["ver"].sum()) for k in KEYS},
+                         "confirmed": {N[k]: int(W[k]["conf"].sum()) for k in KEYS},
+                         "raw share": {N[k]: round(float(W[k]["conf"].sum() / W[k]["ver"].sum()), 3) for k in KEYS}}
+    # the naming rate of genuine slicks per sector in place of one for the record
+    ah = C.a_hat(W)
+    qk, pk, chi = {}, {}, 0.0
+    for k in KEYS:
+        w = W[k]
+        cm = w["conf"]
+        n, x, c = int(cm.sum()), int(w["match"][cm].sum()), C.chance_rate(w)
+        qk[N[k]] = (x - n * c) / (n * (1 - c))
+        pk[N[k]] = (float(w["match"].mean()) - c) / (qk[N[k]] * (1 - c))
+        p = c + (1 - c) * ah
+        chi += (x - n * p) ** 2 / (n * p * (1 - p))
+    pval = math.exp(-chi / 2) * (1 + chi / 2 + (chi / 2) ** 2 / 2)      # chi-square on 6 df, upper tail
+    F["naming per sector"] = {"rate": {a: round(b, 3) for a, b in qk.items()},
+                              "genuine share": {a: round(b, 3) for a, b in pk.items()},
+                              "Fenwick Shoal named of confirmed": [int((W["FE"]["match"] & W["FE"]["conf"]).sum()),
+                                                                   int(W["FE"]["conf"].sum())],
+                              "chi-square": round(chi, 2), "df": 6, "p": round(pval, 2), "pooled rate": round(ah, 3),
+                              "Fenwick Shoal shown": round(pk["Fenwick Shoal"], 2)}
     # perturbations of the fitted inputs (the attribution share, the catch, the transits)
     pert = []
     for lab, fa, fc, ft in (("attribution share -10%", 0.9, 1, 1), ("attribution share +10%", 1.1, 1, 1),

@@ -166,7 +166,9 @@ def main():
                 pas[r["alert_id"]] = h(r["passage_utc"])
         else:
             namedS.setdefault(r["alert_id"], []).append(hit)
-    oil = {r["alert_id"]: r["outcome"].strip().upper() == "OIL" for r in table("verification_flights.csv")}
+    vf = table("verification_flights.csv")
+    oil = {r["alert_id"]: r["outcome"].strip().upper() == "OIL" for r in vf}
+    delay = {r["alert_id"]: float(r["hours_after_scene"]) for r in vf}
     # ---------------------------------------------------------------- step 2, own
     by = {n: [a for a, (s, _) in alerts.items() if s == n] for n in names}
     c = {n: float(np.mean([x for a in by[n] for x in namedS[a]])) for n in names}
@@ -272,6 +274,21 @@ def main():
     owncall = {n: tier(v) for n, v in own.items()}
     say("PASS" if owncall == FJ["call"] else "FAIL", "CALL", "own route's tiers %s" % ", ".join(
         "%s %.1f" % (n, v) for n, v in own.items()))
+    # SF16 to SF18: one rate per transit (above), the flights' survival-corrected route, a naming rate per sector
+    fl = {}
+    for n in names:
+        ver = [a for a in by[n] if a in delay]
+        exp_finds = float(np.sum(0.90 * surv_res("lognormal", th, np.array([delay[a] for a in ver]))))
+        share = sum(oil[a] for a in ver) / exp_finds
+        fl[n] = len(by[n]) * share / cg[n] / trm[n].sum() * tr27[n][1]
+    flcall = {n: tier(v) for n, v in fl.items()}
+    say("PASS" if flcall == FJ["call"] else "FAIL", "SF17", "own survival-corrected flight route files the same tiers "
+        "(%s)" % ", ".join("%s %.1f" % (n, v) for n, v in fl.items()))
+    confF = [a for a in by["Fenwick Shoal"] if oil.get(a)]
+    qF = (sum(named0[a] for a in confF) - len(confF) * c["Fenwick Shoal"]) / (len(confF) * (1 - c["Fenwick Shoal"]))
+    pF = (np.mean([named0[a] for a in by["Fenwick Shoal"]]) - c["Fenwick Shoal"]) / (qF * (1 - c["Fenwick Shoal"]))
+    say("PASS" if pF > 1.0 else "FAIL", "SF18", "own naming rate per sector: Fenwick Shoal's genuine share %.3f "
+        "(%d named of %d confirmed)" % (pF, sum(named0[a] for a in confF), len(confF)))
     # the falsification check's observation
     ages = [stime_a - pas[a] for a, (s, stime_a) in alerts.items() if oil.get(a) and a in pas]
     say("PASS" if abs(np.mean(ages) - FJ["falsification"]["observed"]) < 0.01 else "FAIL", "FAL",
@@ -294,8 +311,11 @@ def main():
                                                                  "between 2.5 and 11 m/s"),
                  (pdf("radar_service_handbook.pdf"), "85 per cent"), (pdf("aircraft_operations_manual.pdf"),
                                                                      "9 in 10"),
-                 (pdf("notice_to_mariners_2025_14.pdf"), "1 July 2025")]
+                 (pdf("notice_to_mariners_2025_14.pdf"), "1 July 2025"),
+                 (pol, "taken as one rate for the six years"), (pol, "the one the whole record supports most tightly")]
     miss = [s for txt, s in sentences if s not in txt]
+    say("PASS" if "taken as one rate for the six years" in pol and owncall == FJ["call"] else "FAIL", "SF16",
+        "tasking rules 3.5 read back; the own route's one six-year rate per transit files the call")
     say("PASS" if not miss else "FAIL", "DOCS", "filed sentences read back from the PDFs and the docx (%d)" %
         len(sentences) + ("; missing %s" % miss if miss else ""))
     sub = open(os.path.join(TASK, "submission.md"), encoding="utf-8").read()

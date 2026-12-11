@@ -50,6 +50,11 @@ LITERAL = {
     "count": "A discharge is counted when its slick stays visible on the sea surface for an hour or more.",
     "genuine": "A genuine discharge is oil discharged from a ship, whether or not a flight confirmed it.",
     "year": "The tiers in this policy apply to the calendar year 2027.",
+    "basis": "A sector's expected genuine discharges for a tasking year are its genuine discharges per ship transit "
+             "over the whole 2021 to 2026 record, taken as one rate for the six years, times the ship transits "
+             "expected in that sector in that year.",
+    "tight": "Where the record supports more than one estimate of a figure, the contractor reports the one the whole "
+             "record supports most tightly.",
     "scheme": "From 0001 UTC on 1 July 2025 northbound through traffic shall not use the Carrick inshore route and "
               "shall use the northbound inshore lane of the Dunmore Lane scheme.",
 }
@@ -422,6 +427,8 @@ def policy(out):
     para("3.3 A sector is the sea area listed under its code in the sector register.")
     para("3.4 A patrol is a sortie flown over one sector with a crew able to search, photograph and report. A "
          "verification flight is a sortie tasked to a radar alert.")
+    para("3.5 " + LITERAL["basis"])
+    para("3.6 " + LITERAL["tight"])
     doc.add_heading("4. Response to radar alerts", level=2)
     para("4.1 The contractor's duty officer reviews every radar alert as it is delivered and tasks a verification "
          "flight when an aircraft and crew are available. A verification flight does not "

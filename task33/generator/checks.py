@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """checks.py: the build's assertions on the cut pack (dataset-generation 7.1 and 11): the bar block R1 to R7, every
 graded figure in its band with the hurried figure outside it, the architect's thin spots, every fork-table row SF1 to
-SF15, the input gates, the realism sweep, mess neutrality, the distractor deletion tests and the golden files.
+SF18, the input gates, the realism sweep, mess neutrality, the distractor deletion tests and the golden files.
 core.main() runs on the pack through results.compute() and must agree with figures.json.
 
     python3 task33/generator/checks.py
@@ -165,13 +165,17 @@ def main():
     ok("P3", all(price.get(k, 99) <= 45 for k in ("rigorous standard route", "calibrated run route",
                                                    "cutoff run route", "hedge run route")),
        "rigorous and every run route 45 or under")
-    ok("P4", F["nearest"]["Glasson Outer"]["spreads"] >= 3.0 and F["nearest"]["Glasson Outer"]["distance"] > 0,
-       "thin spot: Glasson Outer %.1f over the 75 line, %.1f spreads" % (F["nearest"]["Glasson Outer"]["distance"],
-                                                                       F["nearest"]["Glasson Outer"]["spreads"]))
+    near_gl = F["nearest"]["Glasson Outer"]["distance"] / F["battery"]["Glasson Outer low"]["gap"]
+    ok("P4", near_gl >= 2.0 and F["nearest"]["Glasson Outer"]["distance"] > 0,
+       "thin spot: Glasson Outer %.1f over the 75 line, %.1f times the largest rebuild move toward it (%.1f, %s); "
+       "%.1f spreads counting the far side" % (F["nearest"]["Glasson Outer"]["distance"], near_gl,
+                                               F["battery"]["Glasson Outer low"]["gap"],
+                                               F["battery"]["Glasson Outer low"]["variant"],
+                                               F["nearest"]["Glasson Outer"]["spreads"]))
     ok("P5", F["run route calls"]["generous"] != F["call"] and all(c != F["call"] for c in F["run route calls"].values()),
        "every run route files a wrong call")
 
-    # ------------------------------------------------------------------ the fork table, SF1 to SF15
+    # ------------------------------------------------------------------ the fork table, SF1 to SF18
     pol = flat(docx_text(WD.FILES["policy"]))
     hb = flat(pdf_text(WD.FILES["handbook"]))
     man = flat(pdf_text(WD.FILES["manual"]))
@@ -197,9 +201,11 @@ def main():
     fam_calls = [results.call_list({n: spec["members"][n]["family"][i] for n in spec["members"]})
                  for i in range(F["battery"]["variants"])]
     gl = results.call_list({n: m["golden"] for n, m in spec["members"].items()})
-    ok("SF9", all(c == gl for c in fam_calls[:5]), "the lifetime law and window: same call (V1)")
-    ok("SF10", all(c == gl for c in fam_calls[5:11]), "any half of the shifted dates: same call (V2)")
-    ok("SF11", all(c == gl for c in fam_calls[11:15]), "the 2027 transit model: same call (V3)")
+    n1, n2, n3 = len(B["V1"]) - 1, len(B["V2"]) - 1, len(B["V3"]) - 1
+    ok("SF9", len(fam_calls) == 33 and all(c == gl for c in fam_calls[:n1]),
+       "the residual-life law and tracking cut (%d laws): same call (V1)" % (n1 + 1))
+    ok("SF10", all(c == gl for c in fam_calls[n1:n1 + n2]), "any half of the shifted dates: same call (V2)")
+    ok("SF11", all(c == gl for c in fam_calls[n1 + n2:n1 + n2 + n3]), "the 2027 transit model: same call (V3)")
     post = {}
     for k in C.KEYS:
         w = W[k]
@@ -265,6 +271,31 @@ def main():
     ok("SF15", all(bF2[0] <= q <= bF2[1] for q in (q_rand, q_hour)) and abs(q_hour - g_gl) < 0.005,
        "Glasson Outer's catch: exact %.4f, 10,000 random births %.4f, an hour's grid %.4f, all in F2's band" % (
            g_gl, q_rand, q_hour))
+    # SF16: one rate per ship transit over the whole record, times 2027's transits (tasking rules 3.5)
+    pooled = {N[k]: W[k]["a_t"].size * B["PPV"]["golden"][k] / B["CATCH"]["golden"][k] / W[k]["tr"].sum() *
+              B["TR"]["golden"][k] for k in C.KEYS}
+    ok("SF16", docs.LITERAL["basis"] in pol and
+       all(abs(pooled[n] - spec["members"][n]["golden"]) < 1e-3 for n in pooled),
+       "3.5 filed; every sector's golden is its six-year rate per transit times its 2027 transits (%s)" %
+       ", ".join("%s %.1f" % (a, b) for a, b in pooled.items()))
+    # SF17: where several estimates are valid, the tightest; the survival-corrected flight route files the same call
+    th_g = B["th_g"]
+    flt = {}
+    for k in C.KEYS:
+        v = Wr[k]["ver"]
+        sh = float(Wr[k]["conf"].sum() / np.sum(C.P_SEE * C.surv_eq("lognormal", th_g, Wr[k]["delay"][v])))
+        flt[N[k]] = C.discharges(Wr, k, B["CATCH"]["golden"][k], sh, B["TR"]["golden"][k])
+    ok("SF17", docs.LITERAL["tight"] in pol and results.call_of(flt) == F["call"] and F["flight route"]["same call"],
+       "3.6 filed; the flights' survival-corrected share carried through files the golden's call (%s)" %
+       ", ".join("%s %.1f" % (a, b) for a, b in flt.items()))
+    # SF18: a naming rate per sector breaks a share (Fenwick Shoal above 1)
+    fe = Wr["FE"]
+    cm = fe["conf"]
+    c = C.chance_rate(fe)
+    q_fe = (fe["match"][cm].sum() - cm.sum() * c) / (cm.sum() * (1 - c))
+    p_fe = (float(fe["match"].mean()) - c) / (q_fe * (1 - c))
+    ok("SF18", p_fe > 1.0 and abs(p_fe - F["naming per sector"]["genuine share"]["Fenwick Shoal"]) < 1e-3,
+       "a naming rate per sector puts Fenwick Shoal's genuine share at %.3f (one rate %.3f)" % (p_fe, C.a_hat(Wr)))
     ok("PIN1", docs.LITERAL["scheme"] in ntm and docs.LITERAL["track"] in man and docs.LITERAL["return"] in man,
        "the scheme date, the 48-hour tracking practice and the return leg filed")
 
