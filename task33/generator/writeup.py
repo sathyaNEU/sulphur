@@ -11,14 +11,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 TASK = os.path.dirname(HERE)
-CSV = "flood_alerts_2027_by_town.csv"
-WB = "frequent_alert_list_2027.xlsx"
-MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-          "November", "December"]
+CSV = "patrol_tiers_2027_by_sector.csv"
+WB = "patrol_tiers_2027.xlsx"
+SECTORS = ["Avon Lane", "Brannock Deep", "Carrick Inshore", "Dunmore Lane", "Ellery Bank", "Fenwick Shoal",
+           "Glasson Outer"]
 
 
-def d2(x):
-    return "%.2f" % x
+def d3(x):
+    return "%.3f" % x
 
 
 def d1(x):
@@ -29,10 +29,8 @@ def n0(x):
     return format(int(round(x)), ",d")
 
 
-def month(t):
-    import world as WD
-    d = WD.from_dyear(t)
-    return "%s %d" % (MONTHS[d.month - 1], d.year)
+def n10(x):
+    return format(int(round(x, -1)), ",d")
 
 
 def joined(xs):
@@ -41,215 +39,187 @@ def joined(xs):
 
 def main():
     F = json.load(open(os.path.join(HERE, "figures.json")))
-    G = F["figures"]
-    T, R, W = F["tide"], F["river"], F["rain"]
-    sh, V, ref, cv = F["shortcuts"], F["valid routes"], F["referee"], F["conventions"]
-    amp, ext, wear = T["amplitude"], R["extension"], W["wear"]
-    lat, lc = F["lattice totals"], F["lattice calls"]
-    rr, rc = F["run routes"], F["run route calls"]
-    off = F["off the list"]
-    raw = F["towns raw"]
+    G, S, s1, s2, s3 = F["figures"], F["sectors"], F["step1"], F["step2"], F["step3"]
+    lat, lc, rr, rc = F["lattice totals"], F["lattice calls"], F["run routes"], F["run route calls"]
+    cs, fa, bat, near = F["call sets"], F["falsification"], F["battery"], F["nearest"]
+    cv = F["conventions"]
+    moved = F["lattice moved"]
 
-    def fig(i):
-        return "%s (band %s)" % (d2(G[i]["golden"]), G[i]["band shown"])
+    def band(fid):
+        b = G[fid]["band shown"]
+        if fid in ("F5", "F6"):
+            return "%s to %s" % (n0(b[0]), n0(b[1]))
+        return "%s to %s" % (d3(b[0]), d3(b[1]))
+
+    def fig(fid):
+        g = G[fid]["shown"]
+        return (n0(g) if fid in ("F5", "F6") else d3(g)) + " (band %s)" % band(fid)
+
+    def moved_text(key):
+        m = moved[key]
+        down = [n for n in SECTORS if n in m]
+        return joined(["%s %s" % (n, m[n]) for n in down])
 
     L = []
     w = L.append
-    w("# task33: the 2027 frequent-alert list")
+    w("# task33: the 2027 aerial patrol tiers")
     w("")
     w("## Tags")
     w("")
-    w("**Domain:** Physical & Environmental Sciences, Extreme-value & environmental-hazard (return-period) analysis "
-      "(flood warning alerts from tide, river and rain gauges).")
-    w("**Analytical objective:** Data Quality, Monitoring & Alerting.")
+    w("- Domain: Physical & Environmental Sciences; subdomain: geophysical retrieval and remote sensing")
+    w("- Task type: setting each surveillance sector's patrol tier from the oil discharges it is expected to see")
+    w("- Analysis type: Data Quality, Monitoring & Alerting")
     w("")
     w("## Final Recommendation")
     w("")
-    w("Put %s on the 2027 frequent-alert list and leave %s off; the shorter reading of the record, which takes the "
-      "hydrographic office's 2027 tide tables, the young town river gauges' own years and the rain gauges' tips as "
-      "logged, would list Arnmouth and Hallowmoss alone and is rejected." % (F["call sentence"], joined(off)))
-    w("On the channel the port redredges to 11.5 m in April 2027, Brackley Quay can expect %s coastal alert tides and "
-      "Carran %s. Carried back on the upstream gauges' record with their own tributary floods kept, Brackley Quay "
-      "can expect %s river alert floods and Elmsford %s. From the rain that fell rather than the tips logged, Carran "
-      "can expect %s surface-water alert storms and Elmsford %s."
-      % (d2(G["F1"]["golden"]), d2(G["F2"]["golden"]), d2(G["F3"]["golden"]), d2(G["F4"]["golden"]),
-         d2(G["F5"]["golden"]), d2(G["F6"]["golden"])))
+    w("Fly daily patrols over %s, weekly patrols over %s, and keep %s on radar only with aircraft on alert, rather "
+      "than the plan the raw re-sightings and the probable-polluter matches give, which drops %s to radar only and "
+      "%s to weekly." % (joined(cs["daily"]), joined(cs["weekly"]), joined(cs["radar only"]),
+                         joined([n for n in SECTORS if moved["S1+S2"].get(n) == "radar only"]),
+                         joined([n for n in SECTORS if moved["S1+S2"].get(n) == "weekly"])))
+    w("")
+    w("Only %s of counted slicks are still visible after 12 hours, so the radar picked up %s of Glasson Outer's "
+      "discharges. %s of Avon Lane's radar alerts and %s of Brannock Deep's were genuine oil. Dunmore Lane carries "
+      "%s transits in 2027 against Carrick Inshore's %s now that the July 2025 scheme moved the northbound "
+      "traffic." % (d3(G["F1"]["shown"]), d3(G["F2"]["shown"]), d3(G["F3"]["shown"]), d3(G["F4"]["shown"]),
+                    n0(G["F6"]["shown"]), n0(G["F5"]["shown"])))
     w("")
     w("## Supplementary Questions")
     w("")
     w("### %s" % CSV)
-    w("One row per town with its expected coastal alert tides, river alert floods and surface-water alert storms in "
-      "2027 and their total.")
     w("")
-    w("1. Expected coastal alert tides in 2027 at the towns up the firth:")
-    w("   a. Brackley Quay %s." % fig("F1"))
-    w("   b. Carran %s." % fig("F2"))
-    w("2. Expected river alert floods in 2027 at the towns whose river gauges started in 2019:")
-    w("   a. Brackley Quay %s." % fig("F3"))
-    w("   b. Elmsford %s." % fig("F4"))
-    w("3. Expected surface-water alert storms in 2027 at the towns with the oldest rain gauge pivots:")
-    w("   a. Carran %s." % fig("F5"))
-    w("   b. Elmsford %s." % fig("F6"))
+    w("One row per sector: the expected genuine discharges in 2027, the tier, the share of its discharges the radar "
+      "reported, the genuine share of its alerts and its 2027 transits.")
+    w("")
+    w("1. How long slicks last: the share of counted slicks still visible after 12 hours.")
+    w("   a. All sectors: %s" % fig("F1"))
+    w("2. The share of each sector's discharges the satellite radar picked up.")
+    w("   a. Glasson Outer: %s" % fig("F2"))
+    w("3. The share of each sector's radar alerts that were really oil.")
+    w("   a. Avon Lane: %s" % fig("F3"))
+    w("   b. Brannock Deep: %s" % fig("F4"))
+    w("4. Each sector's expected ship transits in 2027.")
+    w("   a. Carrick Inshore: %s" % fig("F5"))
+    w("   b. Dunmore Lane: %s" % fig("F6"))
     w("")
     w("### %s" % WB)
-    w("The list and the call on the first sheet with every town's three counts and total, then the coastal, river "
-      "and surface-water working, the shorter methods' lists, and the definitions used.")
+    w("")
+    w("The tiers on the first sheet, then the lifetime fit, the genuine shares, the transits, the checks and the "
+      "routes not taken.")
     w("")
     w("## Step-by-Step")
     w("")
-    # ------------------------------------------------------------------------------------------- coastal
-    B, Cn, Dn = amp["Brackley Quay"], amp["Carran"], amp["Dunlin Bay"]
-    w("**Independent step 1: Expected coastal alert tides in 2027 on the redredged channel**")
-    w("1. Read the high waters in `tide_gauge_high_waters.csv` against the coastal alert levels of "
-      "`flood_warning_policy_2027.pdf` Table 1 (Brackley Quay %s m, Carran %s m above chart datum): %s repeated rows "
-      "from modem retries dropped, Dunlin Bay before its May 2018 move put on chart datum from "
-      "`tide_gauge_register.csv`, %s high-water cycles kept."
-      % (d2(T["alert levels"]["B"]), d2(T["alert levels"]["C"]), n0(T["duplicate rows"]), n0(T["cycles kept"])))
-    w("2. The hurried read takes `tide_tables_2027.csv`, the hydrographic office's predictions from its 2022 "
-      "analysis, as 2027's tide: Brackley Quay %s and Carran %s alert tides (the latest year's analysis carried "
-      "flat gives %s and %s). `hydrographic_surveys.csv` and `dredging_log.xlsx` show %d capital campaigns from "
-      "2021 deepening the reach, and each quarter's tidal amplitude moving with the surveyed depth (r %s at "
-      "Brackley Quay, %s at Carran); one amplitude for the record is refused, the quarters after 2022 sit 2.5 and "
-      "3.3 standard deviations above it."
-      % (d2(sh["office tables"]["Brackley Quay"]), d2(sh["office tables"]["Carran"]),
-         d2(sh["latest year"]["Brackley Quay"]), d2(sh["latest year"]["Carran"]), cv["capital campaigns"],
-         d2(B["r"]), d2(Cn["r"])))
-    w("3. Fitted each quarter's amplitude on the surveyed mean depth of its reach (%s m of amplitude per m of depth "
-      "at Brackley Quay, %s at Carran, %s at Dunlin Bay) and read it at the 2027 channel: the maintenance dredge to "
-      "%s m from 20 April 2027 in `port_dredging_plan_2027.pdf`, silting at %s m a year, a mean of %s m in 2027 "
-      "against %s m in 2026. The %s m design depth is the 2029 phase (at it Brackley Quay would read %s and Carran "
-      "%s). Arnmouth, outside the dredged reach, takes one analysis of its whole record."
-      % (B["slope m per m"], Cn["slope m per m"], Dn["slope m per m"], d1(T["plan depth m"]),
-         d2(T["siltation m per year"]), d2(T["2027 mean depth m"]), d2(T["2026 mean depth m"]),
-         d1(T["design depth m"]), d2(sh["design depth"]["Brackley Quay"]), d2(sh["design depth"]["Carran"])))
-    w("4. Built 2027's high waters from that amplitude and the mean sea level in `monthly_mean_sea_level.csv`, "
-      "added the skew surges of 2012 to 2026 by season (October to March against April to September, with an "
-      "exponential tail past the %dth percentile) and counted the expected high waters at or above each alert level."
-      % cv["surge tail percentile"])
-    w("5. Result: expected coastal alert tides in 2027, Brackley Quay %s, Carran %s." % (fig("F1"), fig("F2")))
+    w("Independent step 1: how long a slick lasts, and the share of each sector's discharges the radar picked up")
     w("")
-    # ------------------------------------------------------------------------------------------- river
-    xb, xe = ext["Brackley Quay"], ext["Elmsford"]
-    w("**Independent step 2: Expected river alert floods in 2027 at the young town gauges**")
-    w("1. Read the peaks in `river_peaks.csv`, the former station codes joined through `river_gauge_register.xlsx`, "
-      "peaks under %d hours apart taken as one flood and counted against the warning flows of the policy's Table 2 "
-      "(Brackley Quay %s, Elmsford %s m3/s). Both town gauges start in 2019; the upstream gauges on their rivers run "
-      "from %d." % (cv["flood separation hours"], d1(R["warning flows"]["Brackley Quay"]),
-                    d1(R["warning flows"]["Elmsford"]), cv["first upstream year"]))
-    w("2. The hurried read counts the town gauges' own years: Brackley Quay %s and Elmsford %s, a dry run of years "
-      "read as the climate. Regressing the town peaks on the upstream peaks gives %s and %s, but the regression "
-      "shrinks the spread (extended floods' sd 0.434 against the paired floods' 0.486 at Brackley Quay, F 1.26; "
-      "0.539 against 0.611 at Elmsford, F 1.28), and joining only on upstream peaks drops the %d and %d floods the "
-      "town gauges caught with no upstream peak."
-      % (d2(sh["town gauge's own years"]["Brackley Quay"]), d2(sh["town gauge's own years"]["Elmsford"]),
-         d2(sh["ordinary regression"]["Brackley Quay"]), d2(sh["ordinary regression"]["Elmsford"]),
-         xb["town-only floods"], xe["town-only floods"]))
-    w("3. Paired each town peak with an upstream peak 0 to %d hours before it (correlation %s and %s in log flow) and "
-      "carried the town record back over the upstream record by the line of organic correlation (MOVE.1), which "
-      "keeps the town's own spread: %d and %d extended floods."
-      % (cv["pairing window hours"], "%.3f" % xb["correlation"], "%.3f" % xe["correlation"], xb["extended floods"],
-         xe["extended floods"]))
-    w("4. Added the tributary floods the upstream gauge never sees, %s a year at Brackley Quay and %s at Elmsford, "
-      "their sizes from a normal fit over the town's own years, and counted the expected peaks at or above the "
-      "warning flow. Fennick and Hallowmoss count on their own long records."
-      % (xb["town-only per year"], xe["town-only per year"]))
-    w("5. Result: expected river alert floods in 2027, Brackley Quay %s, Elmsford %s." % (fig("F3"), fig("F4")))
+    w("1. Read `slick_tracking_log.csv`: %s finds and %s checks, each a usable radar scene within %d hours of the find "
+      "or the aircraft's return leg, with the hours after the find and whether the slick was seen again. A scene "
+      "reports a live slick %s of the time (`radar_service_handbook.pdf`) and the return leg sights it %s of the "
+      "time (`aircraft_operations_manual.pdf`)." % (n0(s1["finds"]), n0(s1["checks"]), s1["tracking hours"],
+                                                         "%.2f" % s1["report chance"], "%.2f" % s1["sighting rate"]))
+    w("2. A patrol finds the slicks alive at its pass (the times on task in `patrol_flights.csv`; no record holds a "
+      "discharge time), so a found slick is a length-biased draw and its checks time only what is left of its life. "
+      "Read as lifetimes, the re-sightings give a lognormal of (%s, %s) and %s of counted slicks lasting 12 hours or "
+      "more; that is the hurried figure." % (d3(s1["read as lifetime"][0]), d3(s1["read as lifetime"][1]),
+                                             d3(s1["laws"]["hurried"]["12 h share"])))
+    w("3. Fitted the residual life of a slick found alive, the lifetime's survivor integrated from the gap and divided "
+      "by the mean life, by likelihood over every check with the two sighting rates: lognormal lifetime (%s, %s), "
+      "log-likelihood %s against Weibull %s and Erlang-2 %s (refused, %s below)." % (
+          d3(s1["lognormal"][0]), d3(s1["lognormal"][1]), d1(s1["loglik"]["lognormal"]), d1(s1["loglik"]["Weibull"]),
+          d1(s1["loglik"]["Erlang-2"]), d1(s1["Erlang-2 below"])))
+    w("4. Kept slicks visible an hour or more (`patrol_policy_2027.docx`) and took the share lasting 12 hours or "
+      "more. For each sector, spread discharges over 2021 to 2026 like its monthly transits and counted the usable "
+      "scenes each slick's life covers in `radar_scenes_2021_2026.csv`; the share reported is the mean of one less "
+      "%s to the power of that count (%s lifetime draws and %s discharge times per sector, seed %d)." % (
+          "%.2f" % cv["miss per usable scene"], n0(s1["draws"]), n0(s1["births per sector"]), s1["seed"]))
+    w("5. Result: %s of counted slicks last 12 hours or more (band %s); the radar reported %s of Glasson Outer's "
+      "discharges (band %s)." % (d3(G["F1"]["shown"]), band("F1"), d3(G["F2"]["shown"]), band("F2")))
     w("")
-    # ------------------------------------------------------------------------------------------- rain
-    wc, we = wear["Carran"], wear["Elmsford"]
-    w("**Independent step 3: Expected surface-water alert storms in 2027 from the rain that fell**")
-    w("1. Read `rain_gauge_tips.csv`: %s repeated tip rows from re-sent uploads dropped, %s tips logged on UTC+1 "
-      "after battery swaps put back on UTC, storms split at %d hours without a tip as the policy defines them, and "
-      "each tip's %s mm spread over the time since the previous tip to rebuild the minutes."
-      % (n0(W["duplicate tips"]), n0(W["tips on UTC+1"]), cv["storm gap hours"], cv["mm a tip"]))
-    w("2. The hurried read counts the tips as logged (Carran %s, Elmsford %s) or applies the manual's new-bucket "
-      "loss of %s per mm/h from `tipping_bucket_manual.pdf` (%s and %s). `rain_gauge_field_checks.csv`, with the "
-      "second contractor's mm/min rates put in mm/h, shows each gauge losing more the longer since its pivot "
-      "renewal: one loss for the gauge's life is refused (slope t 11.7 at Carran, 12.3 at Elmsford). Holding the "
-      "checks' average loss over 2012 to 2026 over-reads (%s and %s), and applying it to hourly totals checks the "
-      "tips against themselves (%s and %s)."
-      % (d2(sh["tips as logged"]["Carran"]), d2(sh["tips as logged"]["Elmsford"]), "%.4f" % W["maker loss"],
-         d2(sh["maker's correction"]["Carran"]), d2(sh["maker's correction"]["Elmsford"]),
-         d2(sh["checks' average loss held"]["Carran"]), d2(sh["checks' average loss held"]["Elmsford"]),
-         d2(sh["checks' average loss on the hour"]["Carran"]), d2(sh["checks' average loss on the hour"]["Elmsford"])))
-    w("3. Fitted each gauge's loss as a straight path from the manual's new-bucket loss at its pivot renewal in "
-      "`rain_gauge_asset_register.xlsx` (Carran %s, Elmsford %s) to the field checks: %s per mm/h a year at Carran "
-      "and %s at Elmsford. A compounding path is refused: fitted free it puts a new bucket's loss 13.3 and 13.1 "
-      "standard errors above the manual's."
-      % (month(wc["renewal"]), month(we["renewal"]), wc["wear per year"], we["wear per year"]))
-    w("4. Corrected every minute of 2012 to 2026 by its gauge's loss on that date, took each storm's largest "
-      "60-minute rain against the Table 3 threshold (Carran %s mm, Elmsford %s mm) and counted the expected storms "
-      "a year with an exponential tail above %s of the threshold. `glenarrow_weighing_gauge.csv` checks the "
-      "correction: over %d storms the corrected peaks sum to %s mm against %s mm fallen, while the checks' average "
-      "held misses by %s and the maker's loss by %s."
-      % (d1(W["thresholds"]["Carran"]), d1(W["thresholds"]["Elmsford"]), cv["tail from share of threshold"],
-         ref["storms"], d1(ref["golden"]), d1(ref["truth"]), d1(ref["rival errors"]["the checks' average loss held"]),
-         d1(ref["rival errors"]["maker's correction"])))
-    w("5. Result: expected surface-water alert storms in 2027, Carran %s, Elmsford %s." % (fig("F5"), fig("F6")))
+    w("Independent step 2: the share of each sector's radar alerts that were genuine oil")
     w("")
-    # ------------------------------------------------------------------------------------------- combine
-    w("**Combine**")
-    w("1. Each town's three expected counts add to its 2027 total; a town at %s or more goes on the list (Flood "
-      "Warning Policy 2027, 3.1): %s." % (d1(F["line"]), ", ".join(
-          "%s %s" % (t, d2(sum(raw[t]))) for t in sorted(raw, key=lambda x: -sum(raw[x])))))
-    w("2. Any one step taken the short way keeps the call: the office's tables leave Brackley Quay %s and Carran %s; "
-      "the regression leaves Brackley Quay %s and Elmsford %s; the tips as logged leave Carran %s and Elmsford %s. "
-      "Any two flip it: tables and regression leave Brackley Quay %s, tables and tips Carran %s, regression and "
-      "tips Elmsford %s, and all three list %s alone."
-      % (d2(lat["S1"]["Brackley Quay"]), d2(lat["S1"]["Carran"]), d2(lat["S2"]["Brackley Quay"]),
-         d2(lat["S2"]["Elmsford"]), d2(lat["S3"]["Carran"]), d2(lat["S3"]["Elmsford"]),
-         d2(lat["S1+S2"]["Brackley Quay"]), d2(lat["S1+S3"]["Carran"]), d2(lat["S2+S3"]["Elmsford"]),
-         joined(lc["S1+S2+S3"])))
-    na = F["nearest approach"]
-    w("3. The thinnest margin is Hallowmoss, %s over the line against a spread of %s across the %d alternative forms "
-      "of the three estimates, all of which file this list; Dunlin Bay's margin is %s. The siltation rate and the "
-      "manual's new-bucket loss moved 20 per cent each way keep the list."
-      % (d2(na["Hallowmoss"]), d2(F["battery"]["spread by town"]["Hallowmoss"]), F["battery"]["variants"],
-         d2(na["Dunlin Bay"])))
+    w("1. Dropped the %d re-processed rows of `radar_alerts_2021_2026.csv` by alert id and joined `ais_matching_runs.csv`: "
+      "a vessel is named for %s of Avon Lane's alerts and %s of Brannock Deep's at the scene date, and for %s and %s at "
+      "the %d shifted dates, where no discharge can be the named vessel's." % (
+          F["dedup"], d3(S["Avon Lane"]["named share"]), d3(S["Brannock Deep"]["named share"]),
+          d3(S["Avon Lane"]["chance rate"]), d3(S["Brannock Deep"]["chance rate"]), s2["shifted runs"]))
+    w("2. `verification_flights.csv` found oil at %d alerts and a vessel was named for %d of them; net of each "
+      "sector's shifted-date share, the run names the vessel of %s of genuine slicks (the rest dark or out of the "
+      "back-track)." % (s2["confirmed"], s2["confirmed named"], d3(s2["attribution"])))
+    w("3. The hurried figure counts an alert as oil when a vessel is named or a flight found oil: %s for Avon Lane and "
+      "%s for Brannock Deep. It counts chance vessels in the busy lanes and drops the confirmed oil with no named "
+      "vessel (%s of the confirmed slicks)." % (d3(S["Avon Lane"]["flag share"]), d3(S["Brannock Deep"]["flag share"]),
+                                                "%.2f" % s2["confirmed unnamed share"]))
+    w("4. Genuine share = (named share less the shifted-date share) over (%s times one less the shifted-date share), "
+      "per `patrol_policy_2027.docx` (oil from a ship, confirmed or not)." % d3(s2["attribution"]))
+    w("5. Result: %s of Avon Lane's alerts were genuine oil (band %s) and %s of Brannock Deep's (band %s)." % (
+        d3(G["F3"]["shown"]), band("F3"), d3(G["F4"]["shown"]), band("F4")))
     w("")
-    # ------------------------------------------------------------------------------------------- box
+    w("Independent step 3: each sector's ship transits in 2027 after the July 2025 scheme")
+    w("")
+    w("1. Summed `ais_monthly_transits.csv` over lanes by sector code (`sector_register.xlsx`), the lane codes renamed "
+      "at the scheme and the %d filled lane rows kept as filled." % s3["filled lane rows"])
+    w("2. The scheme (`notice_to_mariners_2025_14.pdf`) moved northbound traffic from Carrick Inshore to Dunmore Lane "
+      "from 1 July 2025; the 2021 to 2026 average carries the old split (Carrick Inshore %s, Dunmore Lane %s), the "
+      "hurried figure." % (n0(s3["mean"]["Carrick Inshore"]), n0(s3["mean"]["Dunmore Lane"])))
+    w("3. Fitted log monthly transits on a level, a yearly trend, a harmonic season and a step from July 2025, and "
+      "summed the fit over 2027 with the residuals' mean factor.")
+    w("4. Result: Carrick Inshore %s transits in 2027 (band %s), Dunmore Lane %s (band %s)." % (
+        n0(G["F5"]["shown"]), band("F5"), n0(G["F6"]["shown"]), band("F6")))
+    w("")
+    w("Combine")
+    w("")
+    w("Each sector's expected genuine discharges in 2027 are its alerts times its genuine share over the share "
+      "reported, per 2021 to 2026 transit, times its 2027 transits: " + "; ".join(
+          "%s %s (%s)" % (n, d1(S[n]["discharges 2027"]), S[n]["tier"]) for n in SECTORS) +
+      ". Against the policy's lines of 75 and 150 that is the call.")
+    w("Each hard step alone moves it: the re-sightings read as lifetimes leave %s; the probable-polluter share leaves "
+      "%s; both together leave %s. The transits move no tier by themselves. Across %d rebuilds (lifetime law and "
+      "window, halves of the shifted dates, transit models, crossed) %d file the same tiers. The thinnest margin is "
+      "Glasson Outer, %s over the 75 line against a largest rebuild move of %s. The falsification check, the mean "
+      "hours from a named vessel's passage to first report over %d confirmed alerts, is %s observed against %s under "
+      "the lifetime used and %s with the re-sightings read as lifetimes." % (
+          moved_text("S1"), moved_text("S2"), moved_text("S1+S2"), bat["variants"], bat["calls agreeing"],
+          d1(near["Glasson Outer"]["distance"]), d1(bat["spread"]["Glasson Outer"]), fa["alerts"],
+          "%.2f" % fa["observed"], "%.2f" % fa["golden"], "%.2f" % fa["rivals"]["the re-sightings read as lifetimes"]))
+    w("")
     w("## Alternative Answers / Paths")
     w("")
     w("Valid routes:")
-    w("1. The amplitude's depth relation in log form (Brackley Quay %s, Carran %s), quadratic (%s, %s) or fitted on "
-      "monthly analyses (%s, %s): each inside the coastal bands, same list."
-      % (d2(V["log depth relation"]["Brackley Quay"]), d2(V["log depth relation"]["Carran"]),
-         d2(V["quadratic depth relation"]["Brackley Quay"]), d2(V["quadratic depth relation"]["Carran"]),
-         d2(V["monthly analyses"]["Brackley Quay"]), d2(V["monthly analyses"]["Carran"])))
-    w("2. MOVE.2 in place of the line of organic correlation (Brackley Quay %s, Elmsford %s), or counting "
-      "exceedances on the extended record empirically (%s, %s): same list."
-      % (d2(V["MOVE.2"]["Brackley Quay"]), d2(V["MOVE.2"]["Elmsford"]),
-         d2(V["empirical exceedance"]["Brackley Quay"]), d2(V["empirical exceedance"]["Elmsford"])))
-    w("3. The straight loss path fitted with a free starting loss instead of the manual's (Carran %s, Elmsford %s): "
-      "same list." % (d2(V["free straight wear"]["Carran"]), d2(V["free straight wear"]["Elmsford"])))
-    w("4. The 60-minute tail counted empirically (Carran %s, Elmsford %s) or the loss corrected on 5-minute totals "
-      "(%s, %s): same list." % (d2(V["empirical 60-minute tail"]["Carran"]),
-                                d2(V["empirical 60-minute tail"]["Elmsford"]), d2(V["5-minute inversion"]["Carran"]),
-                                d2(V["5-minute inversion"]["Elmsford"])))
-    w("5. The tips binned by the minute they fall in rather than spread over their interval (Carran %s, Elmsford "
-      "%s): inside the bands and the same list, though Glenarrow's weighing gauge prefers the spread (off %s mm "
-      "against %s)." % (d2(V["tips binned by the minute"]["Carran"]), d2(V["tips binned by the minute"]["Elmsford"]),
-                        d1(ref["rival errors"]["the tips binned by the minute"]), d1(ref["golden error"])))
+    w("")
+    w("1. A Weibull lifetime in the residual-life law: %s of counted slicks last 12 hours or more and Glasson Outer's "
+      "share reported is %s; same tiers." % (d3(s1["laws"]["v_weibull"]["12 h share"]),
+                                             d3(s1["laws"]["v_weibull"]["Glasson Outer catch"])))
+    w("2. The tracking log cut at 36 or 24 hours, either law: %s to %s lasting 12 hours or more; same tiers." % (
+        d3(min(s1["laws"][k]["12 h share"] for k in ("v_24", "v_36", "v_w24", "v_w36"))),
+        d3(max(s1["laws"][k]["12 h share"] for k in ("v_24", "v_36", "v_w24", "v_w36")))))
+    w("3. Any half of the %d shifted dates for each sector's chance share: Brannock Deep %s to %s, Avon Lane %s to "
+      "%s; same tiers." % (s2["shifted runs"], d3(s2["half-run range"]["Brannock Deep"][0]),
+                           d3(s2["half-run range"]["Brannock Deep"][1]), d3(s2["half-run range"]["Avon Lane"][0]),
+                           d3(s2["half-run range"]["Avon Lane"][1])))
+    w("4. Monthly dummies in place of the harmonic season: Carrick Inshore %s, Dunmore Lane %s transits." % (
+        n10(s3["dummies"]["Carrick Inshore"]), n10(s3["dummies"]["Dunmore Lane"])))
+    w("5. The months since the scheme alone, season and trend from before: Carrick Inshore %s, Dunmore Lane %s." % (
+        n10(s3["post_only"]["Carrick Inshore"]), n10(s3["post_only"]["Dunmore Lane"])))
+    w("6. The last twelve months with a year's growth: Carrick Inshore %s, Dunmore Lane %s." % (
+        n10(s3["last12"]["Carrick Inshore"]), n10(s3["last12"]["Dunmore Lane"])))
     w("")
     w("Tempting wrong approaches:")
-    w("1. The office's 2027 tables, a regression on the upstream peaks and the tips as logged: Brackley Quay %s, "
-      "Carran %s and Elmsford %s, so %s alone. What rules it out: the surveys and the 2027 dredging plan for the tide (the "
-      "amplitude follows the channel the port has deepened since 2021), the paired floods' spread for the river "
-      "(F 1.26 and 1.28 against the regression), and the field checks for the rain (losses growing with time "
-      "since renewal, slope t 11.7 and 12.3)."
-      % (d2(lat["S1+S2+S3"]["Brackley Quay"]), d2(lat["S1+S2+S3"]["Carran"]), d2(lat["S1+S2+S3"]["Elmsford"]),
-         joined(lc["S1+S2+S3"])))
-    w("2. The %s m design depth, the town's whole spread on the paired line and the checks' average loss held for "
-      "the whole record: Dunlin Bay rises to %s and joins the list (%s). The pin rules it out: the port's plan "
-      "declares %s m from 20 April 2027 and puts the design depth in the 2029 phase, and Glenarrow's weighing gauge "
-      "shows the held loss over-reading by %s mm against %s."
-      % (d1(T["design depth m"]), d2(rr["generous"]["Dunlin Bay"]), joined(rc["generous"]), d1(T["plan depth m"]),
-         d1(ref["rival errors"]["the checks' average loss held"]), d1(ref["golden error"])))
+    w("")
+    w("1. The re-sightings read as lifetimes (an interval-censored lognormal lifetime): %s of counted slicks last "
+      "12 hours or more and Glasson Outer's share reported is %s, filing %s. The patrol flight log rules it out: each "
+      "find is a slick alive at the patrol's pass, so its checks time only the rest of its life; the falsification "
+      "check predicts %s hours for the %s observed." % (
+          d3(s1["laws"]["hurried"]["12 h share"]), d3(s1["laws"]["hurried"]["Glasson Outer catch"]), moved_text("S1"),
+          "%.2f" % fa["rivals"]["the re-sightings read as lifetimes"], "%.2f" % fa["observed"]))
+    w("2. A named vessel or a flight's oil taken as proof of oil: Brannock Deep %s and Avon Lane %s genuine, filing "
+      "%s. The data check rules it out: the shifted-date runs name vessels at %s of Avon Lane's alerts where none can "
+      "be the polluter, and %s of the confirmed slicks have no named vessel." % (
+          d3(S["Brannock Deep"]["flag share"]), d3(S["Avon Lane"]["flag share"]), moved_text("S2"),
+          d3(S["Avon Lane"]["chance rate"]), "%.2f" % s2["confirmed unnamed share"]))
     w("")
     with open(os.path.join(TASK, "submission.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
-    print("submission.md written")
 
 
 if __name__ == "__main__":
     main()
+    print("submission.md written")

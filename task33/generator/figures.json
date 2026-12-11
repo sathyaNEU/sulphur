@@ -1,1329 +1,945 @@
 {
  "battery": {
-  "calls agreeing": 45,
-  "spread by town": {
-   "Arnmouth": 1.42,
-   "Brackley Quay": 0.56,
-   "Carran": 0.33,
-   "Dunlin Bay": 0.56,
-   "Elmsford": 0.17,
-   "Fennick": 0.33,
-   "Glenarrow": 0.29,
-   "Hallowmoss": 0.22
+  "calls agreeing": 21,
+  "spread": {
+   "Avon Lane": 3.7,
+   "Brannock Deep": 4.3,
+   "Carrick Inshore": 3.0,
+   "Dunmore Lane": 8.7,
+   "Ellery Bank": 16.4,
+   "Fenwick Shoal": 1.0,
+   "Glasson Outer": 3.5
   },
-  "variants": 45
+  "variants": 21
  },
- "battery calls": [
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
+ "call": {
+  "Avon Lane": "weekly",
+  "Brannock Deep": "weekly",
+  "Carrick Inshore": "radar only",
+  "Dunmore Lane": "daily",
+  "Ellery Bank": "daily",
+  "Fenwick Shoal": "radar only",
+  "Glasson Outer": "weekly"
+ },
+ "call sets": {
+  "daily": [
+   "Dunmore Lane",
+   "Ellery Bank"
   ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
+  "radar only": [
+   "Carrick Inshore",
+   "Fenwick Shoal"
   ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
+  "weekly": [
+   "Avon Lane",
+   "Brannock Deep",
+   "Glasson Outer"
   ]
- ],
- "call": [
-  "Arnmouth",
-  "Brackley Quay",
-  "Carran",
-  "Elmsford",
-  "Hallowmoss"
- ],
- "call sentence": "Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss",
- "conventions": {
-  "capital campaigns": 3,
-  "first upstream year": 1987,
-  "flood separation hours": 72,
-  "mm a tip": 0.2,
-  "pairing window hours": 48,
-  "storm gap hours": 6,
-  "surge tail percentile": 97,
-  "tail from share of threshold": 0.55,
-  "the list line": 8.0
  },
+ "conventions": {
+  "lines": [
+   75.0,
+   150.0
+  ],
+  "miss per usable scene": 0.15,
+  "wind window": [
+   2.5,
+   11.0
+  ]
+ },
+ "dedup": 39,
  "effort R1": {
-  "Brackley Quay": 0.02105,
-  "Carran": 0.02411
+  "median life h": 4.99
  },
  "effort R2": {
-  "Brackley Quay": 5.2105,
-  "Carran": 5.5148
+  "Glasson Outer": 0.2117,
+  "all sectors": 0.2654
  },
  "effort R3": {
-  "Brackley Quay mean": 4.0758,
-  "Brackley Quay sd": 0.5084,
-  "Elmsford mean": 4.5058,
-  "Elmsford sd": 0.6191
+  "attribution": 0.5662
  },
  "effort R4": {
-  "Brackley Quay": 4.5023,
-  "Elmsford": 6.2696
+  "Avon Lane": 0.4291,
+  "Brannock Deep": 0.6384
  },
  "effort R5": {
-  "Carran": 0.00034,
-  "Elmsford": 0.000365
+  "Carrick Inshore": 14190.9494,
+  "Dunmore Lane": 18030.489
  },
- "effort R6": {
-  "Carran": 5.7268,
-  "Elmsford": 4.8042
- },
- "effort R7": [
-  "Arnmouth",
-  "Brackley Quay",
-  "Carran",
-  "Elmsford",
-  "Hallowmoss"
+ "effort R6": [
+  "Avon Lane: weekly",
+  "Brannock Deep: weekly",
+  "Carrick Inshore: radar only",
+  "Dunmore Lane: daily",
+  "Ellery Bank: daily",
+  "Fenwick Shoal: radar only",
+  "Glasson Outer: weekly"
  ],
+ "falsification": {
+  "alerts": 80,
+  "golden": 10.33,
+  "observed": 9.8,
+  "rivals": {
+   "an interval-censored Weibull lifetime": 12.87,
+   "the re-sightings read as lifetimes": 15.23,
+   "the re-sightings read as lifetimes inside 24 hours": 15.55
+  }
+ },
  "figures": {
   "F1": {
    "band": [
-    5.005,
-    5.5682
+    0.2479,
+    0.2733
    ],
-   "band shown": "5.00 to 5.57",
+   "band shown": [
+    0.247,
+    0.274
+   ],
    "family range": [
-    5.1,
-    5.47
+    0.251,
+    0.265
    ],
-   "golden": 5.2105,
-   "own stump lost": 3.2609,
-   "own stump lost shown": 3.26,
+   "golden": 0.2654,
+   "own stump lost": 0.446,
    "routes": {
-    "calibrated": 3.62,
-    "cutoff": 3.98,
-    "generous": 12.08,
-    "hedge": 3.26,
-    "rigorous": 3.62
+    "calibrated": 0.446,
+    "cutoff": 0.452,
+    "generous": 0.093,
+    "hedge": 0.446,
+    "rigorous": 0.515
    },
-   "shown": 5.21,
+   "sector": null,
+   "shown": 0.265,
    "step": "R1"
   },
   "F2": {
    "band": [
-    5.0887,
-    5.6802
+    0.2031,
+    0.218
    ],
-   "band shown": "5.08 to 5.69",
+   "band shown": [
+    0.203,
+    0.218
+   ],
    "family range": [
-    5.19,
-    5.58
+    0.205,
+    0.212
    ],
-   "golden": 5.5148,
-   "own stump lost": 3.1635,
-   "own stump lost shown": 3.16,
+   "golden": 0.2117,
+   "own stump lost": 0.328,
    "routes": {
-    "calibrated": 3.93,
-    "cutoff": 4.37,
-    "generous": 13.67,
-    "hedge": 3.16,
-    "rigorous": 3.93
+    "calibrated": 0.328,
+    "cutoff": 0.335,
+    "generous": 0.118,
+    "hedge": 0.328,
+    "rigorous": 0.344
    },
-   "shown": 5.51,
+   "sector": "Glasson Outer",
+   "shown": 0.212,
    "step": "R1"
   },
   "F3": {
    "band": [
-    3.9042,
-    4.7663
+    0.4162,
+    0.442
    ],
-   "band shown": "3.90 to 4.77",
+   "band shown": [
+    0.416,
+    0.442
+   ],
    "family range": [
-    4.05,
-    4.62
+    0.423,
+    0.435
    ],
-   "golden": 4.5023,
-   "own stump lost": 2.7419,
-   "own stump lost shown": 2.74,
+   "golden": 0.4291,
+   "own stump lost": 0.391,
    "routes": {
-    "calibrated": 2.79,
-    "cutoff": 2.93,
-    "generous": 4.36,
-    "hedge": 2.12,
-    "rigorous": 2.79
+    "calibrated": 0.24,
+    "cutoff": 0.243,
+    "generous": 0.596,
+    "hedge": 0.364,
+    "rigorous": 0.24
    },
-   "shown": 4.5,
+   "sector": "Avon Lane",
+   "shown": 0.429,
    "step": "R2"
   },
   "F4": {
    "band": [
-    6.0815,
-    6.4577
+    0.6193,
+    0.6576
    ],
-   "band shown": "6.08 to 6.46",
+   "band shown": [
+    0.619,
+    0.658
+   ],
    "family range": [
-    6.23,
-    6.29
+    0.629,
+    0.648
    ],
-   "golden": 6.2696,
-   "own stump lost": 4.2395,
-   "own stump lost shown": 4.24,
+   "golden": 0.6384,
+   "own stump lost": 0.417,
    "routes": {
-    "calibrated": 4.11,
-    "cutoff": 4.17,
-    "generous": 6.34,
-    "hedge": 4.38,
-    "rigorous": 4.11
+    "calibrated": 0.556,
+    "cutoff": 0.361,
+    "generous": 0.646,
+    "hedge": 0.394,
+    "rigorous": 0.556
    },
-   "shown": 6.27,
+   "sector": "Brannock Deep",
+   "shown": 0.638,
    "step": "R2"
   },
   "F5": {
    "band": [
-    5.555,
-    5.8986
+    13765.2209,
+    14616.6778
    ],
-   "band shown": "5.55 to 5.90",
+   "band shown": [
+    13760,
+    14620
+   ],
    "family range": [
-    5.66,
-    5.75
+    13860,
+    14210
    ],
-   "golden": 5.7268,
-   "own stump lost": 3.496,
-   "own stump lost shown": 3.5,
+   "golden": 14190.9494,
+   "own stump lost": null,
    "routes": {
-    "calibrated": 4.35,
-    "cutoff": 3.5,
-    "generous": 6.78,
-    "hedge": 3.5,
-    "rigorous": 3.92
+    "calibrated": 14190,
+    "cutoff": 14190,
+    "generous": 14190,
+    "hedge": 14210,
+    "rigorous": 14190
    },
-   "shown": 5.73,
+   "sector": "Carrick Inshore",
+   "shown": 14190,
    "step": "R3"
   },
   "F6": {
    "band": [
-    4.6246,
-    4.9484
+    17459.1752,
+    18571.4036
    ],
-   "band shown": "4.62 to 4.95",
+   "band shown": [
+    17450,
+    18580
+   ],
    "family range": [
-    4.68,
-    4.88
+    17580,
+    18040
    ],
-   "golden": 4.8042,
-   "own stump lost": 2.7377,
-   "own stump lost shown": 2.74,
+   "golden": 18030.489,
+   "own stump lost": null,
    "routes": {
-    "calibrated": 3.58,
-    "cutoff": 2.74,
-    "generous": 6.0,
-    "hedge": 2.74,
-    "rigorous": 3.14
+    "calibrated": 18030,
+    "cutoff": 18030,
+    "generous": 18030,
+    "hedge": 18020,
+    "rigorous": 18030
    },
-   "shown": 4.8,
+   "sector": "Dunmore Lane",
+   "shown": 18030,
    "step": "R3"
   }
  },
- "hourly": {
-  "Carran": 6.08,
-  "Elmsford": 5.23
- },
  "lattice calls": {
-  "S1": [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  "S1+S2": [
-   "Arnmouth",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  "S1+S2+S3": [
-   "Arnmouth",
-   "Hallowmoss"
-  ],
-  "S1+S3": [
-   "Arnmouth",
-   "Brackley Quay",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  "S2": [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  "S2+S3": [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Hallowmoss"
-  ],
-  "S3": [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Elmsford",
-   "Hallowmoss"
-  ]
+  "S1": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "S1+S2": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "S2": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  }
+ },
+ "lattice moved": {
+  "S1": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Dunmore Lane": "weekly",
+   "Glasson Outer": "radar only"
+  },
+  "S1+S2": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Dunmore Lane": "weekly",
+   "Glasson Outer": "radar only"
+  },
+  "S2": {
+   "Brannock Deep": "radar only",
+   "Dunmore Lane": "weekly",
+   "Glasson Outer": "radar only"
+  }
  },
  "lattice totals": {
   "S1": {
-   "Arnmouth": 12.36,
-   "Brackley Quay": 9.24,
-   "Carran": 8.89,
-   "Dunlin Bay": 5.21,
-   "Elmsford": 11.07,
-   "Fennick": 6.49,
-   "Glenarrow": 2.38,
-   "Hallowmoss": 9.03
+   "Avon Lane": 65.3,
+   "Brannock Deep": 61.6,
+   "Carrick Inshore": 39.9,
+   "Dunmore Lane": 119.9,
+   "Ellery Bank": 256.5,
+   "Fenwick Shoal": 16.9,
+   "Glasson Outer": 55.8
   },
   "S1+S2": {
-   "Arnmouth": 12.36,
-   "Brackley Quay": 7.48,
-   "Carran": 8.89,
-   "Dunlin Bay": 5.21,
-   "Elmsford": 9.04,
-   "Fennick": 6.49,
-   "Glenarrow": 2.38,
-   "Hallowmoss": 9.03
-  },
-  "S1+S2+S3": {
-   "Arnmouth": 12.11,
-   "Brackley Quay": 7.09,
-   "Carran": 6.66,
-   "Dunlin Bay": 4.91,
-   "Elmsford": 6.98,
-   "Fennick": 5.97,
-   "Glenarrow": 2.0,
-   "Hallowmoss": 8.84
-  },
-  "S1+S3": {
-   "Arnmouth": 12.11,
-   "Brackley Quay": 8.85,
-   "Carran": 6.66,
-   "Dunlin Bay": 4.91,
-   "Elmsford": 9.01,
-   "Fennick": 5.97,
-   "Glenarrow": 2.0,
-   "Hallowmoss": 8.84
+   "Avon Lane": 59.5,
+   "Brannock Deep": 40.2,
+   "Carrick Inshore": 32.9,
+   "Dunmore Lane": 89.0,
+   "Ellery Bank": 168.2,
+   "Fenwick Shoal": 13.0,
+   "Glasson Outer": 38.9
   },
   "S2": {
-   "Arnmouth": 12.18,
-   "Brackley Quay": 9.43,
-   "Carran": 11.24,
-   "Dunlin Bay": 6.64,
-   "Elmsford": 9.04,
-   "Fennick": 6.49,
-   "Glenarrow": 2.38,
-   "Hallowmoss": 9.03
-  },
-  "S2+S3": {
-   "Arnmouth": 11.93,
-   "Brackley Quay": 9.04,
-   "Carran": 9.01,
-   "Dunlin Bay": 6.34,
-   "Elmsford": 6.98,
-   "Fennick": 5.97,
-   "Glenarrow": 2.0,
-   "Hallowmoss": 8.84
-  },
-  "S3": {
-   "Arnmouth": 11.93,
-   "Brackley Quay": 10.8,
-   "Carran": 9.01,
-   "Dunlin Bay": 6.34,
-   "Elmsford": 9.01,
-   "Fennick": 5.97,
-   "Glenarrow": 2.0,
-   "Hallowmoss": 8.84
+   "Avon Lane": 87.1,
+   "Brannock Deep": 62.4,
+   "Carrick Inshore": 48.4,
+   "Dunmore Lane": 135.3,
+   "Ellery Bank": 263.0,
+   "Fenwick Shoal": 20.0,
+   "Glasson Outer": 60.2
   }
  },
- "line": 8.0,
- "nearest approach": {
-  "Arnmouth": 4.18,
-  "Brackley Quay": 3.19,
-  "Carran": 3.24,
-  "Dunlin Bay": -1.36,
-  "Elmsford": 3.07,
-  "Fennick": -1.51,
-  "Glenarrow": -5.62,
-  "Hallowmoss": 1.03
+ "nearest": {
+  "Avon Lane": {
+   "distance": 20.6,
+   "line": 75.0,
+   "spreads": 5.6
+  },
+  "Brannock Deep": {
+   "distance": 20.6,
+   "line": 75.0,
+   "spreads": 4.7
+  },
+  "Carrick Inshore": {
+   "distance": -16.2,
+   "line": 75.0,
+   "spreads": 5.3
+  },
+  "Dunmore Lane": {
+   "distance": 32.3,
+   "line": 150.0,
+   "spreads": 3.7
+  },
+  "Ellery Bank": {
+   "distance": 251.1,
+   "line": 150.0,
+   "spreads": 15.4
+  },
+  "Fenwick Shoal": {
+   "distance": -49.0,
+   "line": 75.0,
+   "spreads": 51.3
+  },
+  "Glasson Outer": {
+   "distance": 11.3,
+   "line": 75.0,
+   "spreads": 3.2
+  }
  },
- "off the list": [
-  "Dunlin Bay",
-  "Fennick",
-  "Glenarrow"
- ],
+ "offset rows": 310,
+ "over sides": {
+  "S1": {
+   "Avon Lane": 169.9,
+   "Brannock Deep": 177.0,
+   "Carrick Inshore": 106.0,
+   "Dunmore Lane": 336.6,
+   "Ellery Bank": 759.7,
+   "Fenwick Shoal": 48.7,
+   "Glasson Outer": 154.7
+  },
+  "S2": {
+   "Avon Lane": 132.9,
+   "Brannock Deep": 96.7,
+   "Carrick Inshore": 77.6,
+   "Dunmore Lane": 210.3,
+   "Ellery Bank": 403.8,
+   "Fenwick Shoal": 27.6,
+   "Glasson Outer": 90.1
+  }
+ },
  "perturbations": [
   {
    "answer": [
-    "Arnmouth",
-    "Brackley Quay",
-    "Carran",
-    "Elmsford",
-    "Hallowmoss"
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
    ],
-   "input": "siltation rate -20%",
+   "input": "attribution share -10%",
    "totals": {
-    "Arnmouth": 12.18,
-    "Brackley Quay": 11.11,
-    "Carran": 11.18,
-    "Dunlin Bay": 6.6,
-    "Elmsford": 11.07,
-    "Fennick": 6.49,
-    "Glenarrow": 2.38,
-    "Hallowmoss": 9.03
+    "Avon Lane": 106.2,
+    "Brannock Deep": 106.2,
+    "Carrick Inshore": 65.3,
+    "Dunmore Lane": 202.5,
+    "Ellery Bank": 445.7,
+    "Fenwick Shoal": 28.9,
+    "Glasson Outer": 95.9
    }
   },
   {
    "answer": [
-    "Arnmouth",
-    "Brackley Quay",
-    "Carran",
-    "Elmsford",
-    "Hallowmoss"
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
    ],
-   "input": "siltation rate +20%",
+   "input": "attribution share +10%",
    "totals": {
-    "Arnmouth": 12.18,
-    "Brackley Quay": 11.28,
-    "Carran": 11.3,
-    "Dunlin Bay": 6.65,
-    "Elmsford": 11.07,
-    "Fennick": 6.49,
-    "Glenarrow": 2.38,
-    "Hallowmoss": 9.03
+    "Avon Lane": 86.9,
+    "Brannock Deep": 86.9,
+    "Carrick Inshore": 53.5,
+    "Dunmore Lane": 165.7,
+    "Ellery Bank": 364.7,
+    "Fenwick Shoal": 23.7,
+    "Glasson Outer": 78.5
    }
   },
   {
    "answer": [
-    "Arnmouth",
-    "Brackley Quay",
-    "Carran",
-    "Elmsford",
-    "Hallowmoss"
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
    ],
-   "input": "new-bucket loss -20%",
+   "input": "radar's catch -5%",
    "totals": {
-    "Arnmouth": 12.15,
-    "Brackley Quay": 11.17,
-    "Carran": 11.21,
-    "Dunlin Bay": 6.61,
-    "Elmsford": 11.03,
-    "Fennick": 6.44,
-    "Glenarrow": 2.34,
-    "Hallowmoss": 9.02
+    "Avon Lane": 100.6,
+    "Brannock Deep": 100.6,
+    "Carrick Inshore": 61.9,
+    "Dunmore Lane": 191.9,
+    "Ellery Bank": 422.3,
+    "Fenwick Shoal": 27.4,
+    "Glasson Outer": 90.9
    }
   },
   {
    "answer": [
-    "Arnmouth",
-    "Brackley Quay",
-    "Carran",
-    "Elmsford",
-    "Hallowmoss"
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
    ],
-   "input": "new-bucket loss +20%",
+   "input": "radar's catch +5%",
    "totals": {
-    "Arnmouth": 12.22,
-    "Brackley Quay": 11.22,
-    "Carran": 11.28,
-    "Dunlin Bay": 6.66,
-    "Elmsford": 11.11,
-    "Fennick": 6.56,
-    "Glenarrow": 2.43,
-    "Hallowmoss": 9.04
+    "Avon Lane": 91.1,
+    "Brannock Deep": 91.0,
+    "Carrick Inshore": 56.0,
+    "Dunmore Lane": 173.6,
+    "Ellery Bank": 382.0,
+    "Fenwick Shoal": 24.8,
+    "Glasson Outer": 82.2
+   }
+  },
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "input": "2027 transits -3%",
+   "totals": {
+    "Avon Lane": 92.7,
+    "Brannock Deep": 92.7,
+    "Carrick Inshore": 57.0,
+    "Dunmore Lane": 176.8,
+    "Ellery Bank": 389.1,
+    "Fenwick Shoal": 25.3,
+    "Glasson Outer": 83.7
+   }
+  },
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "input": "2027 transits +3%",
+   "totals": {
+    "Avon Lane": 98.5,
+    "Brannock Deep": 98.4,
+    "Carrick Inshore": 60.6,
+    "Dunmore Lane": 187.8,
+    "Ellery Bank": 413.2,
+    "Fenwick Shoal": 26.8,
+    "Glasson Outer": 88.9
    }
   }
  ],
  "prices": {
+  "both hard steps lost": 30,
+  "calibrated": 30,
+  "cutoff": 30,
+  "generous": 44,
   "golden": 100,
-  "one hard step lost": 75,
-  "reflex": 10,
-  "two hard steps lost": 35
- },
- "rain": {
-  "duplicate tips": 5565,
-  "maker loss": 0.001,
-  "thresholds": {
-   "Arnmouth": 27.9,
-   "Brackley Quay": 29.4,
-   "Carran": 27.6,
-   "Dunlin Bay": 27.4,
-   "Elmsford": 28.8,
-   "Fennick": 26.8,
-   "Glenarrow": 29.4,
-   "Hallowmoss": 27.5
-  },
-  "tips on UTC+1": 3912,
-  "wear": {
-   "Arnmouth": {
-    "checks": 60,
-    "checks' average loss": 0.002111,
-    "free renewal loss": 0.001009,
-    "free wear per year": 0.000208,
-    "loss end 2026": 0.002595,
-    "renewal": 2019.398071,
-    "storms": 209,
-    "wear per year": 0.00021
-   },
-   "Brackley Quay": {
-    "checks": 60,
-    "checks' average loss": 0.002648,
-    "free renewal loss": 0.00083,
-    "free wear per year": 0.000238,
-    "loss end 2026": 0.003252,
-    "renewal": 2016.59993,
-    "storms": 246,
-    "wear per year": 0.000217
-   },
-   "Carran": {
-    "checks": 60,
-    "checks' average loss": 0.006477,
-    "free renewal loss": 0.000579,
-    "free wear per year": 0.000366,
-    "loss end 2026": 0.007361,
-    "renewal": 2008.298596,
-    "storms": 327,
-    "wear per year": 0.00034
-   },
-   "Dunlin Bay": {
-    "checks": 60,
-    "checks' average loss": 0.002261,
-    "free renewal loss": 0.001046,
-    "free wear per year": 0.000195,
-    "loss end 2026": 0.002797,
-    "renewal": 2018.097565,
-    "storms": 208,
-    "wear per year": 0.000202
-   },
-   "Elmsford": {
-    "checks": 60,
-    "checks' average loss": 0.006422,
-    "free renewal loss": 0.000825,
-    "free wear per year": 0.000377,
-    "loss end 2026": 0.007317,
-    "renewal": 2009.697667,
-    "storms": 346,
-    "wear per year": 0.000365
-   },
-   "Fennick": {
-    "checks": 60,
-    "checks' average loss": 0.00177,
-    "free renewal loss": 0.000993,
-    "free wear per year": 0.000233,
-    "loss end 2026": 0.002342,
-    "renewal": 2021.199614,
-    "storms": 300,
-    "wear per year": 0.000231
-   },
-   "Glenarrow": {
-    "checks": 60,
-    "checks' average loss": 0.002062,
-    "free renewal loss": 0.000964,
-    "free wear per year": 0.000269,
-    "loss end 2026": 0.002698,
-    "renewal": 2020.49871,
-    "storms": 273,
-    "wear per year": 0.000261
-   },
-   "Hallowmoss": {
-    "checks": 60,
-    "checks' average loss": 0.00246,
-    "free renewal loss": 0.000871,
-    "free wear per year": 0.000237,
-    "loss end 2026": 0.003008,
-    "renewal": 2017.799133,
-    "storms": 189,
-    "wear per year": 0.000218
-   }
-  }
- },
- "referee": {
-  "golden": 2045.52,
-  "golden error": 0.52,
-  "rival errors": {
-   "maker's correction": 54.34,
-   "mean loss on the hour": 17.9,
-   "nominal tips": 109.95,
-   "the checks' average loss held": 9.69,
-   "the tips binned by the minute": 12.22
-  },
-  "rivals": {
-   "maker's correction": 1991.7,
-   "mean loss on the hour": 2028.14,
-   "nominal tips": 1936.09,
-   "the checks' average loss held": 2055.73,
-   "the tips binned by the minute": 2058.26
-  },
-  "storms": 104,
-  "truth": 2046.04
- },
- "refusals": [
-  "Brackley Quay: ordinary regression's extended floods sd 0.434 against the town's paired floods sd 0.486 (F 1.26): refused, it shrinks the spread",
-  "Elmsford: ordinary regression's extended floods sd 0.539 against the town's paired floods sd 0.611 (F 1.28): refused, it shrinks the spread",
-  "Brackley Quay: quarterly amplitude against surveyed depth r 0.88; before the programme sd 0.0126 m; a constant amplitude refused (the post-2022 quarters sit 2.5 sd above it)",
-  "Carran: quarterly amplitude against surveyed depth r 0.91; before the programme sd 0.0140 m; a constant amplitude refused (the post-2022 quarters sit 3.3 sd above it)",
-  "Carran gauge: field-check loss 0.00098 per mm/h at installation, wear 0.000344 per year (maker 0.0010): one loss for the gauge's life refused (slope t 11.7)",
-  "Elmsford gauge: field-check loss 0.00077 per mm/h at installation, wear 0.000376 per year (maker 0.0010): one loss for the gauge's life refused (slope t 12.3)",
-  "half-year tide analyses: 3 of the programme's periods hold a campaign (2021.50, 2022.50, 2023.50); refused, the quarterly analyses break at every campaign",
-  "Brackley Quay skew-surge spread: October and March 0.163 m, November to February 0.165 m, April to September 0.080 m; a November-to-February season refused",
-  "Carran skew-surge spread: October and March 0.168 m, November to February 0.175 m, April to September 0.086 m; a November-to-February season refused",
-  "Carran gauge: field checks' squared misfit, straight wear 0.0179, compounding wear through the manual's new-bucket loss 0.1274 (ratio 7.11); refused",
-  "Elmsford gauge: field checks' squared misfit, straight wear 0.0199, compounding wear through the manual's new-bucket loss 0.2246 (ratio 11.28); refused",
-  "the wear fitted free at each gauge, the new-bucket loss it implies at the pivot's renewal against the manual's 0.0010: straight Carran 0.00058, Elmsford 0.00082 (within 1.4 standard errors at every gauge); compounding Carran 0.00276 (13.3 standard errors above), Elmsford 0.00261 (13.1 standard errors above); the compounding wear refused"
- ],
- "river": {
-  "extension": {
-   "Brackley Quay": {
-    "correlation": 0.8561,
-    "extended floods": 222,
-    "frontal per year": 6.2,
-    "move mean": 4.0758,
-    "move sd": 0.5084,
-    "ols mean": 4.0466,
-    "ols sd": 0.4425,
-    "ols town-only kept": 0,
-    "paired floods": 26,
-    "town own mean": 3.8726,
-    "town own sd": 0.486,
-    "town-only floods": 31,
-    "town-only per year": 3.875
-   },
-   "Elmsford": {
-    "correlation": 0.8687,
-    "extended floods": 224,
-    "frontal per year": 6.3,
-    "move mean": 4.5058,
-    "move sd": 0.6191,
-    "ols mean": 4.4935,
-    "ols sd": 0.5469,
-    "ols town-only kept": 0,
-    "paired floods": 28,
-    "town own mean": 4.4122,
-    "town own sd": 0.6109,
-    "town-only floods": 22,
-    "town-only per year": 2.75
-   }
-  },
-  "record years": 40,
-  "town years": 8,
-  "warning flows": {
-   "Brackley Quay": 61.0,
-   "Elmsford": 70.0,
-   "Fennick": 40.3,
-   "Hallowmoss": 57.8
-  }
+  "hedge": 30,
+  "one hard step lost": 58,
+  "reflex": 30,
+  "rigorous": 30
  },
  "run route calls": {
-  "calibrated": [
-   "Arnmouth",
-   "Carran",
-   "Hallowmoss"
-  ],
-  "cutoff": [
-   "Arnmouth",
-   "Hallowmoss"
-  ],
-  "cutoff:2024 and 60 mm/h": [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Hallowmoss"
-  ],
-  "cutoff:2025 and 120 mm/h": [
-   "Arnmouth",
-   "Hallowmoss"
-  ],
-  "cutoff:2026 and 90 mm/h": [
-   "Arnmouth",
-   "Hallowmoss"
-  ],
-  "generous": [
-   "Arnmouth",
-   "Brackley Quay",
-   "Carran",
-   "Dunlin Bay",
-   "Elmsford",
-   "Hallowmoss"
-  ],
-  "hedge": [
-   "Arnmouth",
-   "Hallowmoss"
-  ],
-  "hedge:latest year": [
-   "Arnmouth",
-   "Hallowmoss"
-  ],
-  "hedge:office tables": [
-   "Arnmouth",
-   "Hallowmoss"
-  ]
+  "calibrated": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "calibrated:Weibull lifetime": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "cutoff": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "radar only",
+   "Ellery Bank": "weekly",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "cutoff:24 h window and the half-life": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "generous": {
+   "Avon Lane": "daily",
+   "Brannock Deep": "daily",
+   "Carrick Inshore": "weekly",
+   "Dunmore Lane": "daily",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "daily"
+  },
+  "hedge": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "hedge:flag share": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "hedge:flights' share": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  }
  },
  "run routes": {
   "calibrated": {
-   "Arnmouth": 12.84,
-   "Brackley Quay": 7.91,
-   "Carran": 8.28,
-   "Dunlin Bay": 5.75,
-   "Elmsford": 7.69,
-   "Fennick": 6.83,
-   "Glenarrow": 2.59,
-   "Hallowmoss": 9.07
+   "Avon Lane": 36.6,
+   "Brannock Deep": 53.6,
+   "Carrick Inshore": 22.2,
+   "Dunmore Lane": 109.2,
+   "Ellery Bank": 172.2,
+   "Fenwick Shoal": 17.4,
+   "Glasson Outer": 54.9
+  },
+  "calibrated:Weibull lifetime": {
+   "Avon Lane": 34.2,
+   "Brannock Deep": 50.9,
+   "Carrick Inshore": 20.7,
+   "Dunmore Lane": 102.3,
+   "Ellery Bank": 163.3,
+   "Fenwick Shoal": 16.4,
+   "Glasson Outer": 52.4
   },
   "cutoff": {
-   "Arnmouth": 11.92,
-   "Brackley Quay": 7.99,
-   "Carran": 7.87,
-   "Dunlin Bay": 5.7,
-   "Elmsford": 6.9,
-   "Fennick": 6.0,
-   "Glenarrow": 2.01,
-   "Hallowmoss": 8.84
+   "Avon Lane": 36.3,
+   "Brannock Deep": 34.1,
+   "Carrick Inshore": 22.2,
+   "Dunmore Lane": 66.5,
+   "Ellery Bank": 142.0,
+   "Fenwick Shoal": 9.4,
+   "Glasson Outer": 30.8
   },
-  "cutoff:2024 and 60 mm/h": {
-   "Arnmouth": 11.9,
-   "Brackley Quay": 8.42,
-   "Carran": 8.5,
-   "Dunlin Bay": 5.86,
-   "Elmsford": 6.95,
-   "Fennick": 6.08,
-   "Glenarrow": 2.05,
-   "Hallowmoss": 8.85
-  },
-  "cutoff:2025 and 120 mm/h": {
-   "Arnmouth": 11.91,
-   "Brackley Quay": 7.99,
-   "Carran": 7.87,
-   "Dunlin Bay": 5.7,
-   "Elmsford": 6.9,
-   "Fennick": 5.98,
-   "Glenarrow": 2.0,
-   "Hallowmoss": 8.84
-  },
-  "cutoff:2026 and 90 mm/h": {
-   "Arnmouth": 12.46,
-   "Brackley Quay": 7.63,
-   "Carran": 7.43,
-   "Dunlin Bay": 5.35,
-   "Elmsford": 6.9,
-   "Fennick": 6.0,
-   "Glenarrow": 2.01,
-   "Hallowmoss": 8.84
+  "cutoff:24 h window and the half-life": {
+   "Avon Lane": 43.2,
+   "Brannock Deep": 43.3,
+   "Carrick Inshore": 26.4,
+   "Dunmore Lane": 81.6,
+   "Ellery Bank": 180.7,
+   "Fenwick Shoal": 11.7,
+   "Glasson Outer": 39.6
   },
   "generous": {
-   "Arnmouth": 12.36,
-   "Brackley Quay": 18.13,
-   "Carran": 20.45,
-   "Dunlin Bay": 11.77,
-   "Elmsford": 12.33,
-   "Fennick": 6.74,
-   "Glenarrow": 2.63,
-   "Hallowmoss": 9.16
+   "Avon Lane": 236.1,
+   "Brannock Deep": 179.1,
+   "Carrick Inshore": 139.9,
+   "Dunmore Lane": 388.4,
+   "Ellery Bank": 764.7,
+   "Fenwick Shoal": 51.5,
+   "Glasson Outer": 161.4
   },
   "hedge": {
-   "Arnmouth": 12.11,
-   "Brackley Quay": 6.47,
-   "Carran": 6.66,
-   "Dunlin Bay": 4.91,
-   "Elmsford": 7.11,
-   "Fennick": 5.97,
-   "Glenarrow": 2.0,
-   "Hallowmoss": 8.84
+   "Avon Lane": 55.1,
+   "Brannock Deep": 37.9,
+   "Carrick Inshore": 32.2,
+   "Dunmore Lane": 84.4,
+   "Ellery Bank": 158.6,
+   "Fenwick Shoal": 11.0,
+   "Glasson Outer": 34.9
   },
-  "hedge:latest year": {
-   "Arnmouth": 12.62,
-   "Brackley Quay": 7.03,
-   "Carran": 7.85,
-   "Dunlin Bay": 5.54,
-   "Elmsford": 7.51,
-   "Fennick": 6.41,
-   "Glenarrow": 2.27,
-   "Hallowmoss": 8.95
+  "hedge:flag share": {
+   "Avon Lane": 59.2,
+   "Brannock Deep": 40.1,
+   "Carrick Inshore": 32.9,
+   "Dunmore Lane": 88.9,
+   "Ellery Bank": 169.1,
+   "Fenwick Shoal": 13.1,
+   "Glasson Outer": 38.2
   },
-  "hedge:office tables": {
-   "Arnmouth": 12.3,
-   "Brackley Quay": 6.67,
-   "Carran": 7.09,
-   "Dunlin Bay": 5.1,
-   "Elmsford": 7.51,
-   "Fennick": 6.41,
-   "Glenarrow": 2.27,
-   "Hallowmoss": 8.95
+  "hedge:flights' share": {
+   "Avon Lane": 36.4,
+   "Brannock Deep": 53.4,
+   "Carrick Inshore": 22.2,
+   "Dunmore Lane": 109.1,
+   "Ellery Bank": 173.2,
+   "Fenwick Shoal": 17.5,
+   "Glasson Outer": 54.0
   }
  },
- "shortcuts": {
-  "checks' average loss held": {
-   "Carran": 6.78,
-   "Elmsford": 6.0
+ "sectors": {
+  "Avon Lane": {
+   "alerts": 335,
+   "catch": 0.272,
+   "catch read as lifetime": 0.398,
+   "chance rate": 0.16,
+   "confirmed": 19,
+   "discharges 2027": 95.6,
+   "discharges raw": 95.614,
+   "finds": 146,
+   "flag share": 0.391,
+   "flights share": 0.241,
+   "genuine share": 0.429,
+   "named share": 0.364,
+   "scenes": 2800,
+   "tier": "weekly",
+   "transits 2021 to 2026": 159878,
+   "transits 2027": 28931,
+   "transits average": 26646,
+   "usable scenes": 2140,
+   "verified": 79
   },
-  "checks' average loss on the hour": {
-   "Carran": 6.08,
-   "Elmsford": 5.23
+  "Brannock Deep": {
+   "alerts": 180,
+   "catch": 0.215,
+   "catch read as lifetime": 0.334,
+   "chance rate": 0.052,
+   "confirmed": 10,
+   "discharges 2027": 95.6,
+   "discharges raw": 95.56,
+   "finds": 102,
+   "flag share": 0.417,
+   "flights share": 0.556,
+   "genuine share": 0.638,
+   "named share": 0.394,
+   "scenes": 2116,
+   "tier": "weekly",
+   "transits 2021 to 2026": 38741,
+   "transits 2027": 6941,
+   "transits average": 6457,
+   "usable scenes": 1577,
+   "verified": 18
   },
-  "design depth": {
-   "Brackley Quay": 12.08,
-   "Carran": 13.67,
-   "Dunlin Bay": 10.19
+  "Carrick Inshore": {
+   "alerts": 260,
+   "catch": 0.266,
+   "catch read as lifetime": 0.392,
+   "chance rate": 0.138,
+   "confirmed": 14,
+   "discharges 2027": 58.8,
+   "discharges raw": 58.814,
+   "finds": 67,
+   "flag share": 0.358,
+   "flights share": 0.241,
+   "genuine share": 0.434,
+   "named share": 0.35,
+   "scenes": 2639,
+   "tier": "radar only",
+   "transits 2021 to 2026": 102366,
+   "transits 2027": 14191,
+   "transits average": 17061,
+   "usable scenes": 2011,
+   "verified": 58
   },
-  "last five years counted": {
-   "Brackley Quay": 3.8,
-   "Carran": 3.2
+  "Dunmore Lane": {
+   "alerts": 316,
+   "catch": 0.242,
+   "catch read as lifetime": 0.367,
+   "chance rate": 0.121,
+   "confirmed": 25,
+   "discharges 2027": 182.3,
+   "discharges raw": 182.288,
+   "finds": 149,
+   "flag share": 0.434,
+   "flights share": 0.532,
+   "genuine share": 0.584,
+   "named share": 0.411,
+   "scenes": 2414,
+   "tier": "daily",
+   "transits 2021 to 2026": 75558,
+   "transits 2027": 18030,
+   "transits average": 12593,
+   "usable scenes": 1820,
+   "verified": 47
   },
-  "latest year": {
-   "Brackley Quay": 3.62,
-   "Carran": 3.93
+  "Ellery Bank": {
+   "alerts": 521,
+   "catch": 0.21,
+   "catch read as lifetime": 0.328,
+   "chance rate": 0.087,
+   "confirmed": 46,
+   "discharges 2027": 401.1,
+   "discharges raw": 401.149,
+   "finds": 436,
+   "flag share": 0.583,
+   "flights share": 0.597,
+   "genuine share": 0.89,
+   "named share": 0.547,
+   "scenes": 2219,
+   "tier": "daily",
+   "transits 2021 to 2026": 59384,
+   "transits 2027": 10789,
+   "transits average": 9897,
+   "usable scenes": 1558,
+   "verified": 77
   },
-  "maker's correction": {
-   "Carran": 3.92,
-   "Elmsford": 3.14
+  "Fenwick Shoal": {
+   "alerts": 87,
+   "catch": 0.223,
+   "catch read as lifetime": 0.343,
+   "chance rate": 0.038,
+   "confirmed": 5,
+   "discharges 2027": 26.0,
+   "discharges raw": 26.04,
+   "finds": 20,
+   "flag share": 0.287,
+   "flights share": 0.385,
+   "genuine share": 0.374,
+   "named share": 0.241,
+   "scenes": 2197,
+   "tier": "radar only",
+   "transits 2021 to 2026": 23383,
+   "transits 2027": 4172,
+   "transits average": 3897,
+   "usable scenes": 1678,
+   "verified": 13
   },
-  "office tables": {
-   "Brackley Quay": 3.26,
-   "Carran": 3.16,
-   "Dunlin Bay": 3.79
-  },
-  "ordinary regression": {
-   "Brackley Quay": 2.74,
-   "Elmsford": 4.24
-  },
-  "regression with its residual spread": {
-   "Brackley Quay": 2.79,
-   "Elmsford": 4.11
-  },
-  "tips as logged": {
-   "Arnmouth": 1.67,
-   "Brackley Quay": 1.09,
-   "Carran": 3.5,
-   "Dunlin Bay": 1.12,
-   "Elmsford": 2.74,
-   "Fennick": 3.73,
-   "Glenarrow": 2.0,
-   "Hallowmoss": 0.66
-  },
-  "town gauge's own years": {
-   "Brackley Quay": 2.12,
-   "Elmsford": 4.38
+  "Glasson Outer": {
+   "alerts": 173,
+   "catch": 0.212,
+   "catch read as lifetime": 0.328,
+   "chance rate": 0.062,
+   "confirmed": 12,
+   "discharges 2027": 86.3,
+   "discharges raw": 86.336,
+   "finds": 74,
+   "flag share": 0.405,
+   "flights share": 0.571,
+   "genuine share": 0.58,
+   "named share": 0.37,
+   "scenes": 2133,
+   "tier": "weekly",
+   "transits 2021 to 2026": 43684,
+   "transits 2027": 7950,
+   "transits average": 7281,
+   "usable scenes": 1526,
+   "verified": 21
   }
  },
- "steps left out": {
-  "S1": {
-   "Arnmouth": 12.3581,
-   "Brackley Quay": 9.2423,
-   "Carran": 8.8904,
-   "Dunlin Bay": 5.2111,
-   "Elmsford": 11.0739,
-   "Fennick": 6.4945,
-   "Glenarrow": 2.3787,
-   "Hallowmoss": 9.0349
-  },
-  "S2": {
-   "Arnmouth": 12.1833,
-   "Brackley Quay": 9.4315,
-   "Carran": 11.2416,
-   "Dunlin Bay": 6.6353,
-   "Elmsford": 9.0437,
-   "Fennick": 6.4945,
-   "Glenarrow": 2.3787,
-   "Hallowmoss": 9.0349
-  },
-  "S3": {
-   "Arnmouth": 11.9349,
-   "Brackley Quay": 10.7979,
-   "Carran": 9.0108,
-   "Dunlin Bay": 6.3354,
-   "Elmsford": 9.0074,
-   "Fennick": 5.9748,
-   "Glenarrow": 1.9997,
-   "Hallowmoss": 8.8388
-  }
- },
- "tide": {
-  "2026 mean depth m": 9.6,
-  "2027 mean depth m": 10.63,
-  "alert levels": {
-   "A": 5.76,
-   "B": 5.87,
-   "C": 6.35,
-   "D": 5.07
-  },
-  "amplitude": {
-   "Brackley Quay": {
-    "2027 mean amplitude m": 1.91895,
-    "latest year amplitude m": 1.89311,
-    "office amplitude m": 1.88527,
-    "quarters": 60,
-    "r": 0.88475,
-    "slope forms": [
-     0.022319180163863882,
-     0.021050255846185768
-    ],
-    "slope m per m": 0.02105
+ "seed": 37,
+ "step1": {
+  "Erlang-2 below": 44.8,
+  "births per sector": 1500,
+  "checks": 2594,
+  "counted from h": 1.0,
+  "draws": 3000,
+  "finds": 994,
+  "laws": {
+   "cut24": {
+    "12 h share": 0.452,
+    "Glasson Outer catch": 0.335,
+    "median h": 8.43
    },
-   "Carran": {
-    "2027 mean amplitude m": 2.16574,
-    "latest year amplitude m": 2.14345,
-    "office amplitude m": 2.1316,
-    "quarters": 60,
-    "r": 0.90979,
-    "slope forms": [
-     0.02574288011016617,
-     0.024109703517506825
-    ],
-    "slope m per m": 0.02411
+   "golden": {
+    "12 h share": 0.265,
+    "Glasson Outer catch": 0.212,
+    "median h": 4.99
    },
-   "Dunlin Bay": {
-    "2027 mean amplitude m": 1.74603,
-    "latest year amplitude m": 1.73152,
-    "office amplitude m": 1.73346,
-    "quarters": 60,
-    "r": 0.84674,
-    "slope forms": [
-     0.016924284868993847,
-     0.015794522479319326
-    ],
-    "slope m per m": 0.01579
+   "hurried": {
+    "12 h share": 0.446,
+    "Glasson Outer catch": 0.328,
+    "median h": 8.41
+   },
+   "over": {
+    "12 h share": 0.093,
+    "Glasson Outer catch": 0.118,
+    "median h": 0.9
+   },
+   "rigorous": {
+    "12 h share": 0.516,
+    "Glasson Outer catch": 0.344,
+    "median h": 10.16
+   },
+   "v_24": {
+    "12 h share": 0.253,
+    "Glasson Outer catch": 0.205,
+    "median h": 4.6
+   },
+   "v_36": {
+    "12 h share": 0.26,
+    "Glasson Outer catch": 0.209,
+    "median h": 4.98
+   },
+   "v_w24": {
+    "12 h share": 0.251,
+    "Glasson Outer catch": 0.205,
+    "median h": 1.78
+   },
+   "v_w36": {
+    "12 h share": 0.253,
+    "Glasson Outer catch": 0.205,
+    "median h": 1.84
+   },
+   "v_weibull": {
+    "12 h share": 0.256,
+    "Glasson Outer catch": 0.207,
+    "median h": 1.76
    }
   },
-  "cycles kept": 10411,
-  "design depth m": 13.5,
-  "duplicate rows": 221,
-  "plan depth m": 11.5,
-  "siltation m per year": 0.69
+  "loglik": {
+   "Erlang-2": -1315.9,
+   "Weibull": -1271.5,
+   "lognormal": -1271.1
+  },
+  "lognormal": [
+   1.581,
+   1.212
+  ],
+  "re-sighting half-life h": 8.14,
+  "read as lifetime": [
+   2.097,
+   1.496
+  ],
+  "report chance": 0.85,
+  "seed": 37,
+  "sighting rate": 0.9,
+  "tracking hours": 48.0
  },
- "towns": {
-  "Arnmouth": {
-   "coastal alert tides": 10.26,
-   "river alert floods": 0.0,
-   "surface-water alert storms": 1.92,
-   "total": 12.18
+ "step2": {
+  "attribution": 0.566,
+  "attribution unnetted": 0.611,
+  "confirmed": 131,
+  "confirmed named": 80,
+  "confirmed unnamed share": 0.39,
+  "half-run range": {
+   "Avon Lane": [
+    0.423,
+    0.435
+   ],
+   "Brannock Deep": [
+    0.629,
+    0.648
+   ]
   },
-  "Brackley Quay": {
-   "coastal alert tides": 5.21,
-   "river alert floods": 4.5,
-   "surface-water alert storms": 1.48,
-   "total": 11.19
+  "shifted runs": 20
+ },
+ "step3": {
+  "dummies": {
+   "Carrick Inshore": 14190,
+   "Dunmore Lane": 18040
   },
-  "Carran": {
-   "coastal alert tides": 5.51,
-   "river alert floods": 0.0,
-   "surface-water alert storms": 5.73,
-   "total": 11.24
+  "filled lane rows": 6,
+  "golden": {
+   "Carrick Inshore": 14190,
+   "Dunmore Lane": 18030
   },
-  "Dunlin Bay": {
-   "coastal alert tides": 5.21,
-   "river alert floods": 0.0,
-   "surface-water alert storms": 1.42,
-   "total": 6.64
+  "last12": {
+   "Carrick Inshore": 14210,
+   "Dunmore Lane": 18020
   },
-  "Elmsford": {
-   "coastal alert tides": 0.0,
-   "river alert floods": 6.27,
-   "surface-water alert storms": 4.8,
-   "total": 11.07
+  "last12_flat": {
+   "Carrick Inshore": 13860,
+   "Dunmore Lane": 17580
   },
-  "Fennick": {
-   "coastal alert tides": 0.0,
-   "river alert floods": 2.25,
-   "surface-water alert storms": 4.25,
-   "total": 6.49
+  "mean": {
+   "Carrick Inshore": 17061,
+   "Dunmore Lane": 12593
   },
-  "Glenarrow": {
-   "coastal alert tides": 0.0,
-   "river alert floods": 0.0,
-   "surface-water alert storms": 2.38,
-   "total": 2.38
-  },
-  "Hallowmoss": {
-   "coastal alert tides": 0.0,
-   "river alert floods": 8.18,
-   "surface-water alert storms": 0.85,
-   "total": 9.03
+  "post_only": {
+   "Carrick Inshore": 14170,
+   "Dunmore Lane": 18020
   }
  },
- "towns raw": {
-  "Arnmouth": [
-   10.262532502025884,
-   0.0,
-   1.9208047715826373
-  ],
-  "Brackley Quay": [
-   5.2105294928665575,
-   4.502282500425043,
-   1.4790816654070338
-  ],
-  "Carran": [
-   5.514789306558532,
-   0.0,
-   5.726835177201137
-  ],
-  "Dunlin Bay": [
-   5.210502240255888,
-   0.0,
-   1.4248083476783011
-  ],
-  "Elmsford": [
-   0.0,
-   6.269626174713297,
-   4.80422554969904
-  ],
-  "Fennick": [
-   0.0,
-   2.245884294422497,
-   4.2486307192184
-  ],
-  "Glenarrow": [
-   0.0,
-   0.0,
-   2.3787260773082983
-  ],
-  "Hallowmoss": [
-   0.0,
-   8.183738776264244,
-   0.8511335267318476
-  ]
- },
- "valid routes": {
-  "5-minute inversion": {
-   "Carran": 5.7,
-   "Elmsford": 4.78
-  },
-  "MOVE.2": {
-   "Brackley Quay": 4.37,
-   "Elmsford": 6.23
-  },
-  "empirical 60-minute tail": {
-   "Carran": 5.73,
-   "Elmsford": 4.73
-  },
-  "empirical exceedance": {
-   "Brackley Quay": 4.3,
-   "Elmsford": 6.25
-  },
-  "free straight wear": {
-   "Carran": 5.66,
-   "Elmsford": 4.77
-  },
-  "log depth relation": {
-   "Brackley Quay": 5.1,
-   "Carran": 5.4
-  },
-  "monthly analyses": {
-   "Brackley Quay": 5.21,
-   "Carran": 5.5
-  },
-  "quadratic depth relation": {
-   "Brackley Quay": 5.47,
-   "Carran": 5.19
-  },
-  "tips binned by the minute": {
-   "Carran": 5.85,
-   "Elmsford": 4.91
-  }
- }
+ "tier lines": [
+  75.0,
+  150.0
+ ]
 }

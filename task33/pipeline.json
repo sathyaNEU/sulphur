@@ -1,15 +1,15 @@
 {
  "task": "task33",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "physical-environmental-sciences",
  "subdomain": "geophysical-retrieval-remote-sensing",
  "objective": "data-quality-monitoring",
- "stage": 2,
- "stage_name": "design",
+ "stage": 3,
+ "stage_name": "build",
  "updated": "2026-12-11",
  "doctrine": "throughout",
  "architecture": 4,
- "resume": "/build task33 from 3",
+ "resume": "stage 4: leak reader and determinism judge",
  "history": [
   {
    "date": "2026-12-07",
@@ -118,6 +118,10 @@
   {
    "date": "2026-12-11",
    "event": "architecture 4 drawn and designed (stump-architect on Opus 5.5 at the author's word): the Calder Approaches marine pollution unit's 2027 patrol tier per sector (geophysical-retrieval-remote-sensing, Data Quality, Monitoring & Alerting); two hard steps (S1 the residual life of slicks a patrol found alive, inverted to the radar's catch; S2 the genuine share of alerts netted for chance ship matches and scaled by the matched share of confirmed oil) and a demanding step (2027 transits after the July 2025 scheme), profile each; core.py seed 37 CORE PASS level 4; card v4 registered with v1 to v3 in lineage (0 BLOCK, 6 WARN answered); design note rewritten (precut in place exit 1 on architecture 3's stale effort.json only, exit 0 on a copy without the stale files); prompt to voice-check PASS; not committed; handed to /build task33 from 3"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "stage 3 built on architecture 4 (build thread, Opus 5.5): architecture 3's target/ and golden/ removed; world.py (core.world() run once with a recording generator to recover each patrol's time), pack.py, docs.py, build.py, reader.py, results.py, deliver.py, writeup.py, metadata.py, checks.py (89 assertions) and verify.py (independent: own residual-life likelihood, Nelder-Mead, quadrature catch, log-linear and Poisson transits) rewritten; 15 files (ais_matching_runs 39,312 rows, wave_buoy_hourly 26,304, radar_scenes 16,518); core.main() on the pack CORE PASS level 4: F1 0.265 (0.248 to 0.273), F2 0.212 (0.203 to 0.218), F3 0.429 (0.416 to 0.442), F4 0.638 (0.619 to 0.658), F5 14,190, F6 18,030, call unchanged, prices 58/58/30, reflex 30, generous 44, Glasson Outer 11.3 over 75 (3.2 spreads), Avon Lane's flag 0.391 0.025 under its band; gates.py --full 15 gates, 3 FAIL (precut and effort: the note's Pair estimate line parses as 1.0 from 'steps 1 and 2', a one-line note fix for the architect, confirmed on a copy; heart BLOCK ban.org_family government_agency against ag_task4 v2, a card-level finding), 1 WARN (leak REVIEW, four lines), checks, verify, rebuild, containers, figures, steps, surface PASS; zips not cut; not committed"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",

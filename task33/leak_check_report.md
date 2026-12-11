@@ -1,33 +1,34 @@
 # leak check, task33
 
-**Verdict: REVIEW.** 17 files read, 19 golden figures and 3 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 15 files read, 18 golden figures and 11 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: district, report, golden, carran, checks, chance, earned, brackley, elmsford, inside, fitted, missed, channel, traffic, approach, reflex, member, replaced, passage, gauges, counts, graded, points, constant, second
+Stump terms swept: golden, chance, report, district, earned, fitted, carran, inside, record, reflex, lifetime, second, traffic, approach, brannock, missed, replaced, constant, passage, rigorous, spread, glasson, graded, architecture, unmonitored
 
-## 3 answer figures in the pack (REVIEW 1)
-- **REVIEW** `port_dredging_plan_2027.pdf`: golden figure 11.5 appears: ...reach, Dunlin Bay to Ardnish Point 0.0 to 6.2 200 11.5 R2 Middle reach, Ardnish Point to Carran 6.2 to 1...
+## 4 design-note vocabulary (REVIEW 2)
+- **REVIEW** `aircraft_operations_manual.pdf`: 3 of 25 stump-paragraph terms appear (report, record, approach); read whether the document names the move
+- **REVIEW** `notice_to_mariners_2025_14.pdf`: 3 of 25 stump-paragraph terms appear (report, traffic, approach); read whether the document names the move
 
-## 4 design-note vocabulary (REVIEW 3)
-- **REVIEW** `flood_warning_policy_2027.pdf`: 6 of 25 stump-paragraph terms appear (report, carran, brackley, elmsford, channel, gauges); read whether the document names the move
-- **REVIEW** `port_dredging_plan_2027.pdf`: 4 of 25 stump-paragraph terms appear (carran, brackley, channel, approach); read whether the document names the move
-- **REVIEW** `tipping_bucket_manual.pdf`: 3 of 25 stump-paragraph terms appear (checks, gauges, constant); read whether the document names the move
+## 6 ranking artifacts (REVIEW 2, INFO 1)
+- **REVIEW** `patrol_flights.csv`: names 7 of 11 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `slick_tracking_log.csv`: names 7 of 11 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **INFO** `sector_register.xlsx`: names 7 of 11 answer-set candidates; confirm it does not rank them on the decision question
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 17 usable files (10 or more required)
+- **INFO** `-`: 15 usable files (10 or more required)
 - **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
 
 ## 1 file names (clean)
 
 ## 2 author vocabulary (clean)
 
-## 5 announcements (clean)
+## 3 answer figures in the pack (clean)
 
-## 6 ranking artifacts (clean)
+## 5 announcements (clean)
 
 ## 7 hidden content (clean)
 

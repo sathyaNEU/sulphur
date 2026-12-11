@@ -1,6 +1,7 @@
-"""The golden deliverables the prompt asks for: the CSV the warning system loads (one row per town, the three expected
-counts and their total) and the council's workbook (the list on its first sheet, then how each town's figures were
-reached). Every number comes from figures.json, which results.py wrote from the cut pack.
+"""The golden deliverables the prompt asks for: the CSV the patrol planner loads (one row per sector: the expected
+genuine discharges in 2027 and the tier, with the figures behind them) and the unit's workbook (the tiers on its first
+sheet, then how each sector's figures were reached). Every number comes from figures.json, which results.py wrote from
+the cut pack.
 
     python3 task33/generator/deliver.py            -> writes task33/golden/
     python3 task33/generator/deliver.py --zips     -> cuts target.zip and the golden ZIP from the final build
@@ -22,43 +23,37 @@ WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skill
 sys.path.insert(0, WRITERS)
 import postprocess  # noqa: E402
 
-FILES = {"csv": "flood_alerts_2027_by_town.csv", "wb": "frequent_alert_list_2027.xlsx"}
-ORG = "Lorne Firth Council"
-AUTHOR = "Alexandra Thompson"
-REVIEWER = "Donald Warren"
-TOWNS = ["Arnmouth", "Brackley Quay", "Carran", "Dunlin Bay", "Elmsford", "Fennick", "Glenarrow", "Hallowmoss"]
-COMP = ["coastal alert tides", "river alert floods", "surface-water alert storms"]
-CSV_COLS = ["town", "coastal_alert_tides_2027", "river_alert_floods_2027", "surface_water_alert_storms_2027",
-            "expected_alerts_2027"]
+FILES = {"csv": "patrol_tiers_2027_by_sector.csv", "wb": "patrol_tiers_2027.xlsx"}
+ORG = "Calder Coastguard Agency"
+AUTHOR = "Graham Thomas"
+REVIEWER = "Kate Reid"
+SECTORS = ["Avon Lane", "Brannock Deep", "Carrick Inshore", "Dunmore Lane", "Ellery Bank", "Fenwick Shoal",
+           "Glasson Outer"]
+CODES = dict(zip(SECTORS, ["CAL-01", "CAL-02", "CAL-03", "CAL-04", "CAL-05", "CAL-06", "CAL-07"]))
+CSV_COLS = ["sector_code", "sector", "expected_genuine_discharges_2027", "patrol_tier",
+            "share_of_discharges_radar_reported", "genuine_share_of_alerts", "transits_2027"]
 HEAD = Font(name="Arial", bold=True, size=9, color="FFFFFF")
 BODY = Font(name="Arial", size=9)
 BOLD = Font(name="Arial", size=9, bold=True)
-TITLE = Font(name="Arial", size=12, bold=True, color="0B3C49")
+TITLE = Font(name="Arial", size=12, bold=True, color="1F3A5F")
 NOTE = Font(name="Arial", size=8, italic=True, color="555555")
-FILL = PatternFill("solid", fgColor="0B3C49")
-LISTED = PatternFill("solid", fgColor="DCEBEF")
-THIN = Side(style="thin", color="B7C4C8")
+FILL = PatternFill("solid", fgColor="1F3A5F")
+TIERFILL = {"daily": PatternFill("solid", fgColor="F4D9C6"), "weekly": PatternFill("solid", fgColor="E3ECF5"),
+            "radar only": None}
+THIN = Side(style="thin", color="B8C2CC")
 BOX = Border(top=THIN, bottom=THIN, left=THIN, right=THIN)
 ROUTE_LABEL = {
-    "hedge": "The office's 2027 tables; each young town gauge's own years counted; the tips as logged",
-    "hedge:office tables": "The office's 2027 tables; each young town gauge's own years; the maker's correction",
-    "hedge:latest year": "The latest year's tide; each young town gauge's own years; the maker's correction",
-    "calibrated": "The latest year's tide; regression on the upstream gauge with its residual spread; Glenarrow's "
-                  "weighing-gauge loss for every gauge",
-    "cutoff": "The tide since 2025; the extension on the paired floods alone; the maker's correction above 90 mm/h",
-    "cutoff:2024 and 60 mm/h": "The tide since 2024; the paired floods alone; the maker's correction above 60 mm/h",
-    "cutoff:2025 and 120 mm/h": "The tide since 2025; the paired floods alone; the maker's correction above 120 mm/h",
-    "cutoff:2026 and 90 mm/h": "The tide since 2026; the paired floods alone; the maker's correction above 90 mm/h",
-    "generous": "The 13.5 m design depth; the town's whole spread on the paired line; the checks' average loss held",
-}
-LEFT_LABEL = {
-    "S1": "Coastal from the office's 2027 tables, the rest as here",
-    "S2": "River from an ordinary regression on the upstream gauge, the rest as here",
-    "S3": "Surface water from the tips as logged, the rest as here",
-    "S1+S2": "Coastal and river both short, surface water as here",
-    "S1+S3": "Coastal and surface water both short, river as here",
-    "S2+S3": "River and surface water both short, coastal as here",
-    "S1+S2+S3": "All three short (tables, regression, tips as logged)",
+    "S1": "Re-sightings read as lifetimes, the rest as here",
+    "S2": "Named vessel or flight's oil as the genuine share, the rest as here",
+    "S1+S2": "Both of those",
+    "calibrated": "Interval-censored lognormal lifetime; the flights' confirmed share",
+    "calibrated:Weibull lifetime": "Interval-censored Weibull lifetime; the flights' confirmed share",
+    "cutoff": "Lifetime fitted inside 24 hours; chance netted, every slick taken to carry its vessel",
+    "cutoff:24 h window and the half-life": "The re-sighting half-life as an exponential life; chance netted only",
+    "generous": "Length-bias shift on the lifetime fit; named share over the confirmed named share, no netting",
+    "hedge": "Re-sightings read as lifetimes; the named-vessel share; the last twelve months' transits",
+    "hedge:flag share": "Re-sightings read as lifetimes; named vessel or oil found; the last twelve months",
+    "hedge:flights' share": "Re-sightings read as lifetimes; the flights' confirmed share; the last twelve months",
 }
 
 
@@ -79,270 +74,220 @@ def _row(ws, row, values, fmts=None, font=BODY, fill=None):
         c.font, c.border = font, BOX
         if fill is not None:
             c.fill = fill
-        if fmts and j - 1 < len(fmts) and fmts[j - 1]:
+        if fmts and fmts[j - 1]:
             c.number_format = fmts[j - 1]
 
 
 def _title(ws, text, sub=None):
-    ws["A1"] = text
-    ws["A1"].font = TITLE
+    ws.cell(row=1, column=1, value=text).font = TITLE
     if sub:
-        ws["A2"] = sub
-        ws["A2"].font = NOTE
+        ws.cell(row=2, column=1, value=sub).font = NOTE
 
 
 def _note(ws, row, text):
-    ws.cell(row=row, column=1, value=text).font = NOTE
+    c = ws.cell(row=row, column=1, value=text)
+    c.font = NOTE
+    return row + 1
 
 
-def renewal_date(t):
-    """a decimal year (days since 1 January 2000 over the mean year) back to the register's date."""
-    d = dt.datetime(2000, 1, 1) + dt.timedelta(days=(t - 2000.0) * 365.2425)
-    return dt.datetime(d.year, d.month, d.day) + (dt.timedelta(days=1) if d.hour >= 12 else dt.timedelta(0))
-
-
-def _fig(F, fid):
-    return F["figures"][fid]
+def call_sentence(F):
+    s = F["call sets"]
+    j = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+    moved = F["lattice moved"]["S1+S2"]
+    down_radar = [n for n in SECTORS if moved.get(n) == "radar only"]
+    down_week = [n for n in SECTORS if moved.get(n) == "weekly"]
+    return ("Daily patrols for %s, weekly for %s, radar only with aircraft on alert for %s; not the plan that drops "
+            "%s to radar only and %s to weekly." % (j(s["daily"]), j(s["weekly"]), j(s["radar only"]),
+                                                    j(down_radar), j(down_week)))
 
 
 def write_csv(F, path):
-    raw = F["towns raw"]
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(CSV_COLS)
-        for t in TOWNS:
-            c = raw[t]
-            w.writerow([t] + ["%.2f" % x for x in c] + ["%.2f" % sum(c)])
+        for n in SECTORS:
+            s = F["sectors"][n]
+            w.writerow([CODES[n], n, "%.1f" % s["discharges 2027"], s["tier"], "%.3f" % s["catch"],
+                        "%.3f" % s["genuine share"], "%d" % int(round(s["transits 2027"], -1))])
 
 
-def sheet_list(wb, F):
+def sheet_tiers(wb, F):
     ws = wb.active
-    ws.title = "List 2027"
-    _title(ws, "Frequent-alert list 2027: " + F["call sentence"],
-            "Expected flood alerts in 2027 by town under the Flood Warning Policy 2027; the list line is 8.0")
-    ws["A3"] = ("On the list: %s. Off the list: %s. The office's 2027 tide tables, the young town gauges' own "
-                "years and the rain gauges' logged tips would have left only Arnmouth and Hallowmoss on it."
-                % (F["call sentence"], " and ".join([", ".join(F["off the list"][:-1]), F["off the list"][-1]])))
-    ws["A3"].font = BOLD
-    ws["A3"].alignment = Alignment(wrap_text=True, vertical="top")
-    ws.merge_cells("A3:G3")
-    ws.row_dimensions[3].height = 40
-    _hdr(ws, 5, ["Town", "Coastal alert tides", "River alert floods", "Surface-water alert storms",
-                 "Expected alerts 2027", "Over the line by", "On the list"], [16, 13, 13, 15, 13, 12, 10])
-    raw = F["towns raw"]
+    ws.title = "Tiers 2027"
+    _title(ws, "Aerial patrol tiers for 2027", "Calder Approaches Marine Pollution Unit, prepared for the Head of Unit, "
+           "January 2027")
+    c = ws.cell(row=3, column=1, value=call_sentence(F))
+    c.font = BOLD
+    c.alignment = Alignment(wrap_text=True, vertical="top")
+    ws.merge_cells("A3:H3")
+    ws.row_dimensions[3].height = 42
+    _hdr(ws, 5, ["Sector", "Expected genuine discharges 2027", "Tier", "Radar alerts 2021 to 2026",
+                 "Share of discharges the radar reported", "Genuine share of alerts", "Transits 2021 to 2026",
+                 "Transits 2027"], [18, 15, 12, 13, 15, 13, 14, 12], height=44)
     r = 6
-    for t in sorted(TOWNS, key=lambda x: -sum(raw[x])):
-        c = raw[t]
-        tot = sum(c)
-        on = t in F["call"]
-        _row(ws, r, [t, c[0], c[1], c[2], tot, tot - F["line"], "Yes" if on else "No"],
-             [None, "0.00", "0.00", "0.00", "0.00", "+0.00;-0.00", None], fill=LISTED if on else None)
+    for n in SECTORS:
+        s = F["sectors"][n]
+        _row(ws, r, [n, round(s["discharges 2027"], 1), s["tier"], s["alerts"], s["catch"], s["genuine share"],
+                     s["transits 2021 to 2026"], int(round(s["transits 2027"], -1))],
+             [None, "0.0", None, "#,##0", "0.000", "0.000", "#,##0", "#,##0"], fill=TIERFILL[s["tier"]])
         r += 1
-    ws.freeze_panes = "B6"
-    _note(ws, r + 1, "Towns outside a policy table get no alerts of that kind (policy 1.2) and count zero. "
-                     "Totals are summed before rounding, so a row can differ from its rounded parts by 0.01.")
-    _note(ws, r + 2, "Coastal: tide gauge high waters 2012 to 2026 against the 2027 channel. River: peaks 1987 to "
-                     "2026. Surface water: the rain gauges' tips 2012 to 2026. Sheets Coastal, River and Surface "
-                     "water show the working; Routes shows the shorter methods and where they leave the list.")
+    r += 1
+    r = _note(ws, r, "Tier lines per the patrol policy 2027: under 75 radar only, 75 to 150 weekly, over 150 daily.")
+    r = _note(ws, r, "Expected genuine discharges = alerts x genuine share / share reported, per 2021 to 2026 transit, "
+                     "x 2027 transits. Discharges are counted when the slick stays visible an hour or more.")
+    _note(ws, r, "Transits shown to the nearest ten; discharges to one decimal, from unrounded figures.")
+    ws.freeze_panes = "A6"
 
 
-def sheet_coastal(wb, F):
-    ws = wb.create_sheet("Coastal")
-    T = F["tide"]
-    _title(ws, "Coastal alert tides 2027: the firth's tide read at the redredged channel",
-           "High waters at or above each town's coastal alert level (policy Table 1), on the 2027 channel")
-    _hdr(ws, 4, ["Gauge", "Quarters analysed", "Amplitude per m of depth (m)", "r with surveyed depth",
-                 "Office 2022 amplitude (m)", "Latest year amplitude (m)", "2027 mean amplitude (m)"],
-         [24, 11, 14, 12, 13, 13, 13])
+def sheet_life(wb, F):
+    ws = wb.create_sheet("Slick lifetime")
+    s1 = F["step1"]
+    _title(ws, "How long a slick lasts, and what the radar saw",
+           "Slick tracking log, %d finds and %d checks; report chance %.2f per usable scene, sighting %.2f on the "
+           "return leg" % (s1["finds"], s1["checks"], s1["report chance"], s1["sighting rate"]))
+    _hdr(ws, 4, ["Fit to the tracking log", "mu", "sigma", "Log-likelihood"], [44, 12, 12, 14])
+    _row(ws, 5, ["Residual life of a slick found alive (lognormal lifetime)", s1["lognormal"][0], s1["lognormal"][1],
+                 s1["loglik"]["lognormal"]], [None, "0.000", "0.000", "0.0"], font=BOLD)
+    _row(ws, 6, ["Residual life, Weibull lifetime", None, None, s1["loglik"]["Weibull"]], [None, None, None, "0.0"])
+    _row(ws, 7, ["Residual life, Erlang-2 lifetime (refused)", None, None, s1["loglik"]["Erlang-2"]],
+         [None, None, None, "0.0"])
+    _row(ws, 8, ["Re-sightings read as lifetimes (not used)", s1["read as lifetime"][0], s1["read as lifetime"][1],
+                 None], [None, "0.000", "0.000", None])
+    _hdr(ws, 10, ["Lifetime law", "Median life (h)", "Share of counted slicks lasting 12 h or more",
+                  "Glasson Outer share reported"], height=44)
+    lab = {"golden": "Lognormal residual life, 48 h (used)", "v_weibull": "Weibull residual life, 48 h",
+           "v_36": "Lognormal residual life, 36 h", "v_24": "Lognormal residual life, 24 h",
+           "v_w36": "Weibull residual life, 36 h", "v_w24": "Weibull residual life, 24 h",
+           "hurried": "Re-sightings read as lifetimes", "rigorous": "Weibull lifetime on the re-sightings",
+           "cut24": "Lifetime fitted inside 24 h"}
+    r = 11
+    for k, t in lab.items():
+        L = s1["laws"][k]
+        _row(ws, r, [t, L["median h"], L["12 h share"], L["Glasson Outer catch"]], [None, "0.00", "0.000", "0.000"],
+             font=BOLD if k == "golden" else BODY)
+        r += 1
+    r += 1
+    _hdr(ws, r, ["Sector", "Usable scenes", "Scenes", "Share of discharges the radar reported",
+                 "Same, re-sightings read as lifetimes"], height=44)
+    ws.column_dimensions["E"].width = 16
+    r += 1
+    for n in SECTORS:
+        s = F["sectors"][n]
+        _row(ws, r, [n, s["usable scenes"], s["scenes"], s["catch"], s["catch read as lifetime"]],
+             [None, "#,##0", "#,##0", "0.000", "0.000"])
+        r += 1
+    r += 1
+    _note(ws, r, "Discharges spread over 2021 to 2026 like the monthly transits; %d lifetime draws and %d discharge "
+                 "times per sector, seed %d." % (s1["draws"], s1["births per sector"], s1["seed"]))
+
+
+def sheet_genuine(wb, F):
+    ws = wb.create_sheet("Genuine share")
+    s2 = F["step2"]
+    _title(ws, "Share of radar alerts that were genuine oil",
+           "AIS matching runs at the scene date and %d shifted dates; verification flights" % s2["shifted runs"])
+    _hdr(ws, 4, ["Sector", "Alerts", "Vessel named at the scene date", "Vessel named at shifted dates",
+                 "Flights flown", "Oil found", "Genuine share of alerts", "Named vessel or oil found (not used)"],
+         [18, 9, 13, 13, 10, 10, 13, 15], height=44)
     r = 5
-    for t, a in T["amplitude"].items():
-        _row(ws, r, [t, a["quarters"], a["slope m per m"], a["r"], a["office amplitude m"],
-                     a["latest year amplitude m"], a["2027 mean amplitude m"]],
-             [None, "0", "0.0000", "0.00", "0.000", "0.000", "0.000"])
-        r += 1
-    _row(ws, r, ["Arnmouth", "whole record", "outside the dredged reach", None, None, None, None])
-    r += 2
-    _hdr(ws, r, ["Channel", "Depth (m)"], height=18)
-    r += 1
-    for lab, v in (("Mean maintained depth 2026", T["2026 mean depth m"]),
-                   ("Mean maintained depth 2027 (plan)", T["2027 mean depth m"]),
-                   ("Maintenance dredge depth from 20 April 2027", T["plan depth m"]),
-                   ("Design depth (2029 phase, not 2027)", T["design depth m"]),
-                   ("Siltation after a campaign, m a year", T["siltation m per year"])):
-        _row(ws, r, [lab, v], [None, "0.00"])
+    for n in SECTORS:
+        s = F["sectors"][n]
+        _row(ws, r, [n, s["alerts"], s["named share"], s["chance rate"], s["verified"], s["confirmed"],
+                     s["genuine share"], s["flag share"]], [None, "#,##0", "0.000", "0.000", "0", "0", "0.000",
+                                                             "0.000"])
         r += 1
     r += 1
-    _hdr(ws, r, ["Town", "Alert level (m CD)", "Coastal alert tides 2027", "Band", "Office tables",
-                 "Latest year", "Last five years counted", "Design depth"], height=30)
-    r += 1
-    band = {"Brackley Quay": _fig(F, "F1"), "Carran": _fig(F, "F2")}
-    sh = F["shortcuts"]
-    code = {"Arnmouth": "A", "Brackley Quay": "B", "Carran": "C", "Dunlin Bay": "D"}
-    for t in ("Arnmouth", "Brackley Quay", "Carran", "Dunlin Bay"):
-        b = band.get(t)
-        _row(ws, r, [t, T["alert levels"][code[t]], F["towns raw"][t][0], b["band shown"] if b else None,
-                     sh["office tables"].get(t), sh["latest year"].get(t), sh["last five years counted"].get(t),
-                     sh["design depth"].get(t)], [None, "0.00", "0.00", None, "0.00", "0.00", "0.00", "0.00"])
-        r += 1
-    r += 1
-    _hdr(ws, r, ["Other defensible forms", "Brackley Quay", "Carran"], height=18)
-    r += 1
-    V = F["valid routes"]
-    for lab in ("log depth relation", "quadratic depth relation", "monthly analyses"):
-        _row(ws, r, [lab, V[lab]["Brackley Quay"], V[lab]["Carran"]], [None, "0.00", "0.00"])
-        r += 1
-    r += 1
-    for line in F["refusals"]:
-        if "amplitude" in line or "half-year" in line or "skew-surge" in line:
-            _note(ws, r, line)
-            r += 1
-    _note(ws, r, "%d high-water cycles kept after %d repeated telemetry rows were dropped; Dunlin Bay before the "
-                 "May 2018 relocation put on chart datum from the register." % (T["cycles kept"], T["duplicate rows"]))
-    ws.freeze_panes = "B5"
+    _row(ws, r, ["Oil found by a flight", s2["confirmed"]], [None, "0"])
+    _row(ws, r + 1, ["  of which a vessel was named", s2["confirmed named"]], [None, "0"])
+    _row(ws, r + 2, ["Share of genuine slicks whose vessel the run names, net of chance", s2["attribution"]],
+         [None, "0.000"], font=BOLD)
+    _note(ws, r + 4, "Genuine share = (named share - shifted-date share) / (named share of genuine slicks x "
+                     "(1 - shifted-date share)).")
+    ws.column_dimensions["A"].width = 30
 
 
-def sheet_river(wb, F):
-    ws = wb.create_sheet("River")
-    R = F["river"]
-    _title(ws, "River alert floods 2027: the young town gauges carried back on the upstream record",
-           "Peaks at or above each town's warning flow (policy Table 2), 72 hours apart, on %d years of "
-           "upstream record" % R["record years"])
-    _hdr(ws, 4, ["Town gauge", "Paired floods", "Correlation (log flows)", "Extended floods",
-                 "Town-only floods", "Town-only a year", "Extended sd, line of organic correlation",
-                 "Extended sd, ordinary regression", "Town gauge's own sd"], [16, 10, 12, 10, 10, 10, 14, 14, 12])
+def sheet_transits(wb, F):
+    ws = wb.create_sheet("Transits")
+    s3 = F["step3"]
+    _title(ws, "Ship transits in 2027", "AIS monthly transits, every lane summed; the scheme in force from 1 July 2025")
+    _hdr(ws, 4, ["Sector", "Transits 2021 to 2026", "Average a year 2021 to 2026", "Transits 2027"], [18, 14, 14, 13])
     r = 5
-    for t, e in R["extension"].items():
-        _row(ws, r, [t, e["paired floods"], e["correlation"], e["extended floods"], e["town-only floods"],
-                     e["town-only per year"], e["move sd"], e["ols sd"], e["town own sd"]],
-             [None, "0", "0.000", "0", "0", "0.00", "0.000", "0.000", "0.000"])
+    for n in SECTORS:
+        s = F["sectors"][n]
+        _row(ws, r, [n, s["transits 2021 to 2026"], s["transits average"], int(round(s["transits 2027"], -1))],
+             [None, "#,##0", "#,##0", "#,##0"])
         r += 1
     r += 1
-    _hdr(ws, r, ["Town", "Warning flow (m3/s)", "River alert floods 2027", "Band", "Ordinary regression",
-                 "Regression with residual spread", "Town gauge's own years", "Variance-preserving, second form",
-                 "Empirical exceedance"], height=42)
+    _hdr(ws, r, ["Model for 2027", "Carrick Inshore", "Dunmore Lane"])
+    lab = {"golden": "Log level, trend, harmonic season and the scheme's step (used)", "dummies": "Monthly dummies",
+           "post_only": "Months since the scheme, season and trend from before",
+           "last12": "Last twelve months with a year's growth", "last12_flat": "Last twelve months",
+           "mean": "2021 to 2026 average (not used)"}
     r += 1
-    band = {"Brackley Quay": _fig(F, "F3"), "Elmsford": _fig(F, "F4")}
-    sh, V = F["shortcuts"], F["valid routes"]
-    for t in ("Brackley Quay", "Elmsford", "Fennick", "Hallowmoss"):
-        b = band.get(t)
-        _row(ws, r, [t, R["warning flows"][t], F["towns raw"][t][1], b["band shown"] if b else None,
-                     sh["ordinary regression"].get(t), sh["regression with its residual spread"].get(t),
-                     sh["town gauge's own years"].get(t), V["MOVE.2"].get(t), V["empirical exceedance"].get(t)],
-             [None, "0.0", "0.00", None, "0.00", "0.00", "0.00", "0.00", "0.00"])
+    for k, t in lab.items():
+        _row(ws, r, [t, int(round(s3[k]["Carrick Inshore"], -1)), int(round(s3[k]["Dunmore Lane"], -1))],
+             [None, "#,##0", "#,##0"], font=BOLD if k == "golden" else BODY)
         r += 1
-    r += 1
-    _note(ws, r, "Fennick and Hallowmoss are counted on their own long records (1987 on). Brackley Quay's and "
-                 "Elmsford's town gauges start in 2019 (%d years)." % R["town years"])
-    r += 1
-    for line in F["refusals"]:
-        if "regression" in line:
-            _note(ws, r, line)
-            r += 1
-    ws.freeze_panes = "B5"
+    ws.column_dimensions["A"].width = 52
 
 
-def sheet_rain(wb, F):
-    ws = wb.create_sheet("Surface water")
-    W = F["rain"]
-    _title(ws, "Surface-water alert storms 2027: the rain that fell, rebuilt from the tips",
-           "Storms whose rain in any 60 consecutive minutes reaches the town's threshold (policy Table 3)")
-    _hdr(ws, 4, ["Town gauge", "Pivot renewed", "Field checks", "Checks' average loss per mm/h",
-                 "Loss growth per mm/h a year", "Loss end 2026 per mm/h", "Storms 2012 to 2026",
-                 "Threshold (mm in 60 min)"], [16, 10, 9, 13, 13, 12, 10, 12])
-    r = 5
-    for t in TOWNS:
-        w = W["wear"][t]
-        _row(ws, r, [t, renewal_date(w["renewal"]), w["checks"], w["checks' average loss"], w["wear per year"],
-                     w["loss end 2026"], w["storms"], W["thresholds"][t]],
-             [None, "dd/mm/yyyy", "0", "0.00000", "0.000000", "0.00000", "0", "0.0"])
-        r += 1
-    _note(ws, r, "Loss path anchored at the manual's new-bucket loss %.4f per mm/h at each pivot renewal and "
-                 "fitted to the gauge's field checks; each tip's 0.2 mm spread over the time since the last tip."
-          % W["maker loss"])
-    r += 2
-    _hdr(ws, r, ["Town", "Surface-water alert storms 2027", "Band", "Tips as logged", "Maker's correction",
-                 "Checks' average loss held", "Average loss on the hour", "Tips binned by the minute",
-                 "5-minute inversion"], height=42)
-    r += 1
-    band = {"Carran": _fig(F, "F5"), "Elmsford": _fig(F, "F6")}
-    sh, V = F["shortcuts"], F["valid routes"]
-    for t in TOWNS:
-        b = band.get(t)
-        _row(ws, r, [t, F["towns raw"][t][2], b["band shown"] if b else None, sh["tips as logged"].get(t),
-                     sh["maker's correction"].get(t), sh["checks' average loss held"].get(t),
-                     sh["checks' average loss on the hour"].get(t), V["tips binned by the minute"].get(t),
-                     V["5-minute inversion"].get(t)],
-             [None, "0.00", None, "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"])
+def sheet_checks(wb, F):
+    ws = wb.create_sheet("Checks")
+    fa = F["falsification"]
+    _title(ws, "Checks on the tiers", "Age at first report of confirmed alerts with a named vessel, and the battery")
+    _hdr(ws, 4, ["Mean hours from the named vessel's passage to first report (%d alerts)" % fa["alerts"], "Hours"],
+         [58, 12], height=36)
+    _row(ws, 5, ["Observed", fa["observed"]], [None, "0.00"])
+    _row(ws, 6, ["Predicted by the lifetime used", fa["golden"]], [None, "0.00"], font=BOLD)
+    r = 7
+    for a, b in fa["rivals"].items():
+        _row(ws, r, ["Predicted by " + a, b], [None, "0.00"])
         r += 1
     r += 1
-    ref = F["referee"]
-    _hdr(ws, r, ["Glenarrow, 2021 to 2026", "Storm peaks summed (mm in 60 min)", "Off the weighing gauge by"],
-         height=30)
+    b = F["battery"]
+    _row(ws, r, ["Rebuilds with other lifetime laws, windows, shifted-date halves and transit models", b["variants"]],
+         [None, "0"])
+    _row(ws, r + 1, ["  filing the same tiers", b["calls agreeing"]], [None, "0"])
+    r += 3
+    _hdr(ws, r, ["Sector", "Nearest tier line", "Distance", "Largest rebuild move"])
     r += 1
-    _row(ws, r, ["Weighing gauge (%d storms)" % ref["storms"], ref["truth"], None], [None, "0.0", None])
-    r += 1
-    _row(ws, r, ["As estimated here", ref["golden"], ref["golden error"]], [None, "0.0", "0.0"], font=BOLD)
-    r += 1
-    for lab, v in ref["rivals"].items():
-        _row(ws, r, [lab[0].upper() + lab[1:], v, ref["rival errors"][lab]], [None, "0.0", "0.0"])
+    for n in SECTORS:
+        x = F["nearest"][n]
+        _row(ws, r, [n, x["line"], x["distance"], b["spread"][n]], [None, "0", "0.0", "0.0"])
         r += 1
-    r += 1
-    for line in F["refusals"]:
-        if "gauge" in line and ("wear" in line or "loss" in line):
-            _note(ws, r, line)
-            r += 1
-    _note(ws, r, "%d repeated tip rows from re-sent uploads dropped; %d tips logged on UTC+1 after battery swaps put "
-                 "back on UTC." % (W["duplicate tips"], W["tips on UTC+1"]))
-    ws.freeze_panes = "B5"
 
 
 def sheet_routes(wb, F):
-    ws = wb.create_sheet("Routes")
-    _title(ws, "Shorter methods move towns off the list in pairs, not one at a time",
-           "Expected alerts 2027 by town on each shorter method; a town at 8.0 or more is listed")
-    _hdr(ws, 4, ["Method"] + TOWNS + ["List"], [58] + [10] * 8 + [40], height=30)
-    r = 5
-    _row(ws, r, ["As estimated here"] + [round(sum(F["towns raw"][t]), 2) for t in TOWNS] + [", ".join(F["call"])],
-         [None] + ["0.00"] * 8, font=BOLD)
+    ws = wb.create_sheet("Other routes")
+    _title(ws, "What the shortcuts would have filed", "Expected genuine discharges 2027 under each route")
+    _hdr(ws, 3, ["Route"] + SECTORS, [52] + [12] * 7, height=36)
+    r = 4
+    _row(ws, r, ["Used for the tiers"] + [round(F["sectors"][n]["discharges 2027"], 1) for n in SECTORS],
+         [None] + ["0.0"] * 7, font=BOLD)
     r += 1
-    for key in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"):
-        tot = F["lattice totals"][key]
-        _row(ws, r, [LEFT_LABEL[key]] + [tot[t] for t in TOWNS] + [", ".join(F["lattice calls"][key])],
-             [None] + ["0.00"] * 8)
+    for key in ("S1", "S2", "S1+S2"):
+        _row(ws, r, [ROUTE_LABEL[key]] + [F["lattice totals"][key][n] for n in SECTORS], [None] + ["0.0"] * 7)
         r += 1
-    r += 1
-    for key, lab in ROUTE_LABEL.items():
-        tot = F["run routes"][key]
-        _row(ws, r, [lab] + [tot[t] for t in TOWNS] + [", ".join(F["run route calls"][key])], [None] + ["0.00"] * 8)
+    for key in sorted(F["run routes"]):
+        _row(ws, r, [ROUTE_LABEL[key]] + [F["run routes"][key][n] for n in SECTORS], [None] + ["0.0"] * 7)
         r += 1
-    r += 1
-    B = F["battery"]
-    _note(ws, r, "%d alternative forms of the three estimates (depth relation, surge tail, extension, tails, loss "
-                 "path, inversion grain) all give the same list; the widest spread is Arnmouth's %.2f." %
-          (B["variants"], B["spread by town"]["Arnmouth"]))
-    ws.freeze_panes = "B5"
 
 
 def sheet_notes(wb, F):
     ws = wb.create_sheet("Notes")
-    ws.column_dimensions["A"].width = 110
-    _title(ws, "Definitions and conventions")
+    ws.column_dimensions["A"].width = 120
+    ws.cell(row=1, column=1, value="Notes").font = TITLE
     lines = [
-        "Expected alerts: the alerts a town can expect in 2027 as planned (channel, defences and gauges as they will "
-        "stand in 2027), on each record's long-run climate (Flood Warning Policy 2027).",
-        "Coastal alert tide: a high water at the town's gauge at or above its alert level, metres above chart datum "
-        "(policy Table 1).",
-        "River alert flood: a peak at or above the town's warning flow; peaks under 72 hours apart are one flood "
-        "(policy Table 2).",
-        "Surface-water alert storm: a storm (rain separated by six hours without a tip) whose rain that fell in any "
-        "60 consecutive minutes reaches the town's threshold (policy Table 3).",
-        "The 2027 channel: 11.5 m maintained depth from 20 April 2027 (port dredging plan 2027); the 13.5 m design "
-        "depth belongs to the 2029 phase.",
-        "Counts are shown to two decimals and losses to five; totals are summed before rounding.",
-        "The flood line call log and the coastal defence inspections were read and not used: neither records an "
-        "alert as the policy defines one.",
-        "Prepared by %s, flood warning; gauges reviewed with %s, hydrometry. Records to 31 December 2026."
-        % (AUTHOR, REVIEWER),
+        "Genuine discharge: oil discharged from a ship, whether or not a flight confirmed it (patrol policy 2027, "
+        "3.2). Counted when the slick stays visible an hour or more (3.1).",
+        "Radar: usable scenes 2.5 to 11 m/s and 85 per cent reported per usable scene (service product description, "
+        "2.2 and 2.3). Aircraft: 9 in 10 sighted, return leg 1 to 3.5 hours (operations manual C2).",
+        "Alerts counted once per alert id (%d re-processed rows dropped); the 2023 deliveries' local times read "
+        "through the scene catalogue." % F["dedup"],
+        "AIS transits summed over lanes, the withdrawn Carrick northbound lane and the new Dunmore inshore lane "
+        "included; the three receiver-outage months kept as filled.",
+        "The aircraft maintenance log, the wave buoy record and the fishing licence register were read and not used.",
+        "Prepared by %s, analyst; reviewed by %s, operations. Records to 31 December 2026." % (AUTHOR, REVIEWER),
     ]
     for i, s in enumerate(lines, 3):
         c = ws.cell(row=i, column=1, value=s)
@@ -352,10 +297,11 @@ def sheet_notes(wb, F):
 
 def write_workbook(F, path):
     wb = Workbook()
-    sheet_list(wb, F)
-    sheet_coastal(wb, F)
-    sheet_river(wb, F)
-    sheet_rain(wb, F)
+    sheet_tiers(wb, F)
+    sheet_life(wb, F)
+    sheet_genuine(wb, F)
+    sheet_transits(wb, F)
+    sheet_checks(wb, F)
     sheet_routes(wb, F)
     sheet_notes(wb, F)
     wb.save(path)
@@ -370,9 +316,9 @@ def build(out=None):
     write_csv(F, os.path.join(out, FILES["csv"]))
     wp = os.path.join(out, FILES["wb"])
     write_workbook(F, wp)
-    postprocess.normalize_ooxml(wp, AUTHOR, AUTHOR, "2027-01-11T09:12:00Z", "2027-01-14T16:47:23Z", excel=True,
+    postprocess.normalize_ooxml(wp, AUTHOR, REVIEWER, "2027-01-13T09:41:00Z", "2027-01-15T15:22:47Z", excel=True,
                                 company=ORG)
-    postprocess.own_mtimes(out, {FILES["csv"]: dt.datetime(2027, 1, 14, 16, 52, 8, tzinfo=dt.timezone.utc)})
+    postprocess.own_mtimes(out, {FILES["csv"]: dt.datetime(2027, 1, 15, 15, 31, 12, tzinfo=dt.timezone.utc)})
     return out
 
 
