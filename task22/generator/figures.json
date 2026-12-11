@@ -1,0 +1,2393 @@
+{
+  "task": "task22",
+  "architecture": 6,
+  "seed": 22601,
+  "as_of": "2027-01-12",
+  "lot_gwh": 4.38,
+  "lot_mw": 0.5,
+  "hours_2027": 8760,
+  "call_answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7",
+  "total_lots": 29,
+  "total_mw": 14.5,
+  "total_contracted_gwh": 127.02,
+  "total_expected_gwh": 140.56,
+  "total_s1_gwh": 66.09,
+  "total_s2_gwh": 41.09,
+  "total_s3_gwh": 33.39,
+  "nearest_margin_dist": "Varazdin",
+  "nearest_margin_gwh": 1.88,
+  "nearest_ratio_dist": "Pula",
+  "nearest_ratio": 2.88,
+  "cartesian_combos": 1728,
+  "cartesian_flips": 0,
+  "worst_cartesian_margin_gwh": 1.54,
+  "worst_cartesian_dist": "Pula",
+  "extended_cartesian_combos": 2016,
+  "extended_cartesian_flips": 0,
+  "worst_extended_cartesian_margin_gwh": 1.13,
+  "worst_extended_cartesian_dist": "Varazdin",
+  "drift_check_gwh": {
+    "line_a": 2.169900987780693e-07,
+    "line_b": 0.00018995950230760172,
+    "line_c": 0.0
+  },
+  "cleaning": {
+    "spells_raw_rows": 300902,
+    "crosswalk_pairs": 19733,
+    "spells_legacy_remapped": 19733,
+    "spells_admin_reopen_dropped": 1380,
+    "spells_dups_snapshots_dropped": 3636,
+    "spells_clean_rows": 295886,
+    "spells_sign_up": 194288,
+    "spells_round_disc": 89296,
+    "spells_open_total": 12302,
+    "spells_open_by_dist": {
+      "Karlovac": 1250,
+      "Pula": 2460,
+      "Rijeka": 2441,
+      "Sisak": 1319,
+      "Varazdin": 1948,
+      "Zadar": 2884
+    },
+    "spells_raw_open_by_dist": {
+      "Karlovac": 1484,
+      "Pula": 2946,
+      "Rijeka": 2966,
+      "Sisak": 1590,
+      "Varazdin": 2373,
+      "Zadar": 3439
+    },
+    "ledger_raw_rows": 105860,
+    "ledger_dups_dropped": 640,
+    "ledger_clean_rows": 105220,
+    "watchlist_rows": 121700,
+    "watchlist_never_visited_pct": {
+      "Karlovac": 38.16,
+      "Pula": 63.33,
+      "Rijeka": 0.36,
+      "Sisak": 66.84,
+      "Varazdin": 0.0,
+      "Zadar": 72.75
+    },
+    "watchlist_cleared_pct": {
+      "Karlovac": 57.21,
+      "Pula": 32.21,
+      "Rijeka": 95.45,
+      "Sisak": 27.22,
+      "Varazdin": 95.93,
+      "Zadar": 22.22
+    },
+    "watchlist_regularised_pct": {
+      "Karlovac": 4.63,
+      "Pula": 4.46,
+      "Rijeka": 4.19,
+      "Sisak": 5.93,
+      "Varazdin": 4.07,
+      "Zadar": 5.03
+    },
+    "visits_raw_rows": 1562924,
+    "visits_cancelled_excluded": 2200,
+    "visits_test_excluded": 1400,
+    "visits_resync_dups_dropped": 2400,
+    "visits_clean_completed": 1556924,
+    "visits_closed_intervals": 1036924,
+    "visits_open_intervals": 520000,
+    "lantern_register_rows": 520000,
+    "converted_routes_by_dist": {
+      "Karlovac": 12,
+      "Pula": 19,
+      "Rijeka": 22,
+      "Sisak": 10,
+      "Varazdin": 14,
+      "Zadar": 17
+    },
+    "converted_routes_total": 94,
+    "lit_hours_2027_sum": 4123.66,
+    "unlit_hours_2027_sum": 4636.34,
+    "fault_lag_mean_days": 8.39,
+    "fault_lag_mean_all_days": 8.4,
+    "fault_visits_total": 525514
+  },
+  "model_constants": {
+    "base_year": 2026,
+    "tail_window_days": 365,
+    "support_floor": 200,
+    "variant_tail_windows": [
+      180,
+      730
+    ],
+    "variant_support_floor": 500,
+    "score_cutoff_threshold": 0.7,
+    "unvisited_year_share": 1.0,
+    "total_planned_2027_visits": 48000,
+    "fault_contrast_short_days": 600,
+    "fault_contrast_long_days": 900,
+    "binned_cell_min_visits": 200
+  },
+  "r1_open_spells": {
+    "Karlovac": 1250,
+    "Pula": 2460,
+    "Rijeka": 2441,
+    "Sisak": 1319,
+    "Varazdin": 1948,
+    "Zadar": 2884
+  },
+  "r3_planned_2027_visits": {
+    "Karlovac": 6720,
+    "Pula": 7200,
+    "Rijeka": 13800,
+    "Sisak": 5040,
+    "Varazdin": 9000,
+    "Zadar": 6240
+  },
+  "step1_graded": {
+    "Karlovac": 6.81,
+    "Pula": 12.31,
+    "Rijeka": 14.97,
+    "Sisak": 6.67,
+    "Varazdin": 11.78,
+    "Zadar": 13.55
+  },
+  "step2_graded": {
+    "Karlovac": 4.91,
+    "Pula": 8.78,
+    "Rijeka": 6.44,
+    "Sisak": 5.91,
+    "Varazdin": 4.18,
+    "Zadar": 10.87
+  },
+  "step3_graded": {
+    "Karlovac": 3.63,
+    "Pula": 7.46,
+    "Rijeka": 7.13,
+    "Sisak": 2.96,
+    "Varazdin": 4.06,
+    "Zadar": 8.15
+  },
+  "bands": {
+    "step1": {
+      "Karlovac": [
+        6.6,
+        7.02
+      ],
+      "Pula": [
+        11.94,
+        12.69
+      ],
+      "Rijeka": [
+        14.52,
+        15.43
+      ],
+      "Sisak": [
+        6.46,
+        6.87
+      ],
+      "Varazdin": [
+        11.42,
+        12.14
+      ],
+      "Zadar": [
+        13.13,
+        13.96
+      ]
+    },
+    "step2": {
+      "Karlovac": [
+        4.72,
+        5.56
+      ],
+      "Pula": [
+        8.07,
+        9.22
+      ],
+      "Rijeka": [
+        6.16,
+        7.3
+      ],
+      "Sisak": [
+        5.67,
+        6.18
+      ],
+      "Varazdin": [
+        4.01,
+        4.76
+      ],
+      "Zadar": [
+        10.54,
+        11.39
+      ]
+    },
+    "step3": {
+      "Karlovac": [
+        3.52,
+        3.75
+      ],
+      "Pula": [
+        7.23,
+        7.69
+      ],
+      "Rijeka": [
+        6.91,
+        7.35
+      ],
+      "Sisak": [
+        2.87,
+        3.05
+      ],
+      "Varazdin": [
+        3.93,
+        4.18
+      ],
+      "Zadar": [
+        7.9,
+        8.4
+      ]
+    }
+  },
+  "districts": {
+    "Karlovac": {
+      "code": "KAR",
+      "s1_golden": 6.81,
+      "s1_golden_3dp": 6.809,
+      "s1_band": [
+        6.6,
+        7.02
+      ],
+      "s1_hurried": 3.71,
+      "s1_rigorous": 3.65,
+      "s1_cutoff": 2.81,
+      "s1_onefact": 15.11,
+      "s1_over": 8.12,
+      "s1_newonly": 4.28,
+      "s1_completed": 1.54,
+      "s1_open_spells": 1250,
+      "s1_share_round_pct": 31.4,
+      "s2_golden": 4.91,
+      "s2_golden_3dp": 4.909,
+      "s2_band": [
+        4.72,
+        5.56
+      ],
+      "s2_hurried": 19.66,
+      "s2_rigorous": 11.01,
+      "s2_generous": 12.45,
+      "s2_onefact": 13.01,
+      "s2_over": 1.65,
+      "s2_hedge": 2.31,
+      "s2_cut60": 22.64,
+      "s2_cut70": 9.45,
+      "s2_cut80": 2.52,
+      "s2_nohist_replay": 10.35,
+      "s2_hist_noreplay": 5.87,
+      "s2_ledger_hit_rate_pct": 11.28,
+      "s2_planned_2027_visits": 6720,
+      "s2_monthly_quota": 560,
+      "s2_list_size": 16300,
+      "s3_golden": 3.63,
+      "s3_golden_3dp": 3.634,
+      "s3_band": [
+        3.52,
+        3.75
+      ],
+      "s3_hurried": 5.03,
+      "s3_fullspan": 10.06,
+      "s3_rigorous": 5.41,
+      "s3_onefact": 2.56,
+      "s3_over": 10.56,
+      "s3_noconv": 4.21,
+      "s3_firstonly": 3.29,
+      "s3_lognormal": 3.88,
+      "s3_sf16_day_by_day": 3.65,
+      "s3_shuf_replay": 3.6,
+      "s3_mttf_years": 10.05,
+      "s3_lanterns": 66000,
+      "s3_converted_routes": 12,
+      "total_gwh": 15.35,
+      "total_gwh_exact": 15.351465,
+      "lots": 3,
+      "lot_mw": 1.5,
+      "lot_gwh": 13.14,
+      "margin_gwh": 2.17,
+      "spread_gwh": 0.56,
+      "margin_to_spread": 3.86
+    },
+    "Pula": {
+      "code": "PUL",
+      "s1_golden": 12.31,
+      "s1_golden_3dp": 12.311,
+      "s1_band": [
+        11.94,
+        12.69
+      ],
+      "s1_hurried": 7.13,
+      "s1_rigorous": 7.49,
+      "s1_cutoff": 5.21,
+      "s1_onefact": 24.69,
+      "s1_over": 14.8,
+      "s1_newonly": 7.21,
+      "s1_completed": 2.61,
+      "s1_open_spells": 2460,
+      "s1_share_round_pct": 27.7,
+      "s2_golden": 8.78,
+      "s2_golden_3dp": 8.778,
+      "s2_band": [
+        8.07,
+        9.22
+      ],
+      "s2_hurried": 35.55,
+      "s2_rigorous": 15.0,
+      "s2_generous": 17.0,
+      "s2_onefact": 22.22,
+      "s2_over": 5.23,
+      "s2_hedge": 3.82,
+      "s2_cut60": 31.13,
+      "s2_cut70": 13.09,
+      "s2_cut80": 3.72,
+      "s2_nohist_replay": 13.19,
+      "s2_hist_noreplay": 11.22,
+      "s2_ledger_hit_rate_pct": 15.19,
+      "s2_planned_2027_visits": 7200,
+      "s2_monthly_quota": 600,
+      "s2_list_size": 21600,
+      "s3_golden": 7.46,
+      "s3_golden_3dp": 7.461,
+      "s3_band": [
+        7.23,
+        7.69
+      ],
+      "s3_hurried": 10.06,
+      "s3_fullspan": 20.13,
+      "s3_rigorous": 11.24,
+      "s3_onefact": 5.59,
+      "s3_over": 20.32,
+      "s3_noconv": 8.71,
+      "s3_firstonly": 7.02,
+      "s3_lognormal": 8.08,
+      "s3_sf16_day_by_day": 7.5,
+      "s3_shuf_replay": 7.47,
+      "s3_mttf_years": 7.07,
+      "s3_lanterns": 98000,
+      "s3_converted_routes": 19,
+      "total_gwh": 28.55,
+      "total_gwh_exact": 28.550801,
+      "lots": 6,
+      "lot_mw": 3.0,
+      "lot_gwh": 26.28,
+      "margin_gwh": 2.11,
+      "spread_gwh": 0.73,
+      "margin_to_spread": 2.88
+    },
+    "Rijeka": {
+      "code": "RIJ",
+      "s1_golden": 14.97,
+      "s1_golden_3dp": 14.972,
+      "s1_band": [
+        14.52,
+        15.43
+      ],
+      "s1_hurried": 6.93,
+      "s1_rigorous": 7.18,
+      "s1_cutoff": 6.09,
+      "s1_onefact": 35.11,
+      "s1_over": 17.58,
+      "s1_newonly": 10.31,
+      "s1_completed": 3.77,
+      "s1_open_spells": 2441,
+      "s1_share_round_pct": 32.6,
+      "s2_golden": 6.44,
+      "s2_golden_3dp": 6.44,
+      "s2_band": [
+        6.16,
+        7.3
+      ],
+      "s2_hurried": 22.93,
+      "s2_rigorous": 16.85,
+      "s2_generous": 21.65,
+      "s2_onefact": 13.0,
+      "s2_over": 0.02,
+      "s2_hedge": 3.28,
+      "s2_cut60": 40.5,
+      "s2_cut70": 16.37,
+      "s2_cut80": 4.53,
+      "s2_nohist_replay": 18.72,
+      "s2_hist_noreplay": 7.24,
+      "s2_ledger_hit_rate_pct": 7.63,
+      "s2_planned_2027_visits": 13800,
+      "s2_monthly_quota": 1150,
+      "s2_list_size": 27700,
+      "s3_golden": 7.13,
+      "s3_golden_3dp": 7.127,
+      "s3_band": [
+        6.91,
+        7.35
+      ],
+      "s3_hurried": 10.31,
+      "s3_fullspan": 20.63,
+      "s3_rigorous": 10.78,
+      "s3_onefact": 5.21,
+      "s3_over": 20.16,
+      "s3_noconv": 8.85,
+      "s3_firstonly": 6.63,
+      "s3_lognormal": 7.72,
+      "s3_sf16_day_by_day": 7.16,
+      "s3_shuf_replay": 7.11,
+      "s3_mttf_years": 8.55,
+      "s3_lanterns": 118000,
+      "s3_converted_routes": 22,
+      "total_gwh": 28.54,
+      "total_gwh_exact": 28.538186,
+      "lots": 6,
+      "lot_mw": 3.0,
+      "lot_gwh": 26.28,
+      "margin_gwh": 2.12,
+      "spread_gwh": 0.43,
+      "margin_to_spread": 4.88
+    },
+    "Sisak": {
+      "code": "SIS",
+      "s1_golden": 6.67,
+      "s1_golden_3dp": 6.67,
+      "s1_band": [
+        6.46,
+        6.87
+      ],
+      "s1_hurried": 3.69,
+      "s1_rigorous": 3.83,
+      "s1_cutoff": 2.78,
+      "s1_onefact": 14.26,
+      "s1_over": 7.99,
+      "s1_newonly": 4.03,
+      "s1_completed": 1.45,
+      "s1_open_spells": 1319,
+      "s1_share_round_pct": 29.5,
+      "s2_golden": 5.91,
+      "s2_golden_3dp": 5.914,
+      "s2_band": [
+        5.67,
+        6.18
+      ],
+      "s2_hurried": 29.4,
+      "s2_rigorous": 12.11,
+      "s2_generous": 11.73,
+      "s2_onefact": 16.34,
+      "s2_over": 3.98,
+      "s2_hedge": 3.25,
+      "s2_cut60": 21.19,
+      "s2_cut70": 9.17,
+      "s2_cut80": 2.47,
+      "s2_nohist_replay": 8.09,
+      "s2_hist_noreplay": 8.41,
+      "s2_ledger_hit_rate_pct": 17.9,
+      "s2_planned_2027_visits": 5040,
+      "s2_monthly_quota": 420,
+      "s2_list_size": 15200,
+      "s3_golden": 2.96,
+      "s3_golden_3dp": 2.96,
+      "s3_band": [
+        2.87,
+        3.05
+      ],
+      "s3_hurried": 3.75,
+      "s3_fullspan": 7.5,
+      "s3_rigorous": 4.53,
+      "s3_onefact": 2.07,
+      "s3_over": 8.99,
+      "s3_noconv": 3.28,
+      "s3_firstonly": 2.77,
+      "s3_lognormal": 3.21,
+      "s3_sf16_day_by_day": 2.97,
+      "s3_shuf_replay": 2.97,
+      "s3_mttf_years": 11.64,
+      "s3_lanterns": 58000,
+      "s3_converted_routes": 10,
+      "total_gwh": 15.54,
+      "total_gwh_exact": 15.543101,
+      "lots": 3,
+      "lot_mw": 1.5,
+      "lot_gwh": 13.14,
+      "margin_gwh": 1.98,
+      "spread_gwh": 0.24,
+      "margin_to_spread": 8.27
+    },
+    "Varazdin": {
+      "code": "VAR",
+      "s1_golden": 11.78,
+      "s1_golden_3dp": 11.779,
+      "s1_band": [
+        11.42,
+        12.14
+      ],
+      "s1_hurried": 5.77,
+      "s1_rigorous": 5.91,
+      "s1_cutoff": 4.78,
+      "s1_onefact": 27.69,
+      "s1_over": 13.83,
+      "s1_newonly": 7.87,
+      "s1_completed": 2.81,
+      "s1_open_spells": 1948,
+      "s1_share_round_pct": 33.0,
+      "s2_golden": 4.18,
+      "s2_golden_3dp": 4.179,
+      "s2_band": [
+        4.01,
+        4.76
+      ],
+      "s2_hurried": 15.0,
+      "s2_rigorous": 10.94,
+      "s2_generous": 14.12,
+      "s2_onefact": 8.38,
+      "s2_over": 0.0,
+      "s2_hedge": 2.15,
+      "s2_cut60": 26.48,
+      "s2_cut70": 11.06,
+      "s2_cut80": 3.18,
+      "s2_nohist_replay": 12.2,
+      "s2_hist_noreplay": 4.71,
+      "s2_ledger_hit_rate_pct": 7.66,
+      "s2_planned_2027_visits": 9000,
+      "s2_monthly_quota": 750,
+      "s2_list_size": 18000,
+      "s3_golden": 4.06,
+      "s3_golden_3dp": 4.058,
+      "s3_band": [
+        3.93,
+        4.18
+      ],
+      "s3_hurried": 5.61,
+      "s3_fullspan": 11.23,
+      "s3_rigorous": 6.25,
+      "s3_onefact": 2.92,
+      "s3_over": 12.15,
+      "s3_noconv": 4.74,
+      "s3_firstonly": 3.79,
+      "s3_lognormal": 4.44,
+      "s3_sf16_day_by_day": 4.08,
+      "s3_shuf_replay": 4.07,
+      "s3_mttf_years": 10.44,
+      "s3_lanterns": 76000,
+      "s3_converted_routes": 14,
+      "total_gwh": 20.02,
+      "total_gwh_exact": 20.015937,
+      "lots": 4,
+      "lot_mw": 2.0,
+      "lot_gwh": 17.52,
+      "margin_gwh": 1.88,
+      "spread_gwh": 0.32,
+      "margin_to_spread": 5.9
+    },
+    "Zadar": {
+      "code": "ZAD",
+      "s1_golden": 13.55,
+      "s1_golden_3dp": 13.546,
+      "s1_band": [
+        13.13,
+        13.96
+      ],
+      "s1_hurried": 8.64,
+      "s1_rigorous": 8.83,
+      "s1_cutoff": 5.81,
+      "s1_onefact": 25.83,
+      "s1_over": 16.43,
+      "s1_newonly": 7.45,
+      "s1_completed": 2.7,
+      "s1_open_spells": 2884,
+      "s1_share_round_pct": 25.9,
+      "s2_golden": 10.87,
+      "s2_golden_3dp": 10.866,
+      "s2_band": [
+        10.54,
+        11.39
+      ],
+      "s2_hurried": 49.9,
+      "s2_rigorous": 19.53,
+      "s2_generous": 17.98,
+      "s2_onefact": 25.64,
+      "s2_over": 7.69,
+      "s2_hedge": 4.77,
+      "s2_cut60": 33.52,
+      "s2_cut70": 13.86,
+      "s2_cut80": 3.94,
+      "s2_nohist_replay": 13.61,
+      "s2_hist_noreplay": 13.96,
+      "s2_ledger_hit_rate_pct": 20.12,
+      "s2_planned_2027_visits": 6240,
+      "s2_monthly_quota": 520,
+      "s2_list_size": 22900,
+      "s3_golden": 8.15,
+      "s3_golden_3dp": 8.149,
+      "s3_band": [
+        7.9,
+        8.4
+      ],
+      "s3_hurried": 11.4,
+      "s3_fullspan": 22.8,
+      "s3_rigorous": 12.26,
+      "s3_onefact": 6.22,
+      "s3_over": 21.6,
+      "s3_noconv": 9.97,
+      "s3_firstonly": 7.74,
+      "s3_lognormal": 8.91,
+      "s3_sf16_day_by_day": 8.19,
+      "s3_shuf_replay": 8.2,
+      "s3_mttf_years": 6.51,
+      "s3_lanterns": 104000,
+      "s3_converted_routes": 17,
+      "total_gwh": 32.56,
+      "total_gwh_exact": 32.561738,
+      "lots": 7,
+      "lot_mw": 3.5,
+      "lot_gwh": 30.66,
+      "margin_gwh": 1.9,
+      "spread_gwh": 0.54,
+      "margin_to_spread": 3.53
+    }
+  },
+  "models": {
+    "line_a_daily_kwh_by_class_month": {
+      "flat": [
+        7.73,
+        7.38,
+        6.22,
+        5.04,
+        4.32,
+        4.06,
+        4.35,
+        4.27,
+        4.57,
+        5.36,
+        6.45,
+        7.39
+      ],
+      "house": [
+        11.22,
+        11.12,
+        9.27,
+        7.75,
+        6.51,
+        6.12,
+        6.35,
+        6.31,
+        6.94,
+        8.15,
+        9.99,
+        11.34
+      ],
+      "small_business": [
+        28.18,
+        28.31,
+        23.86,
+        18.69,
+        16.3,
+        14.86,
+        16.46,
+        16.2,
+        18.0,
+        19.97,
+        24.09,
+        28.37
+      ]
+    },
+    "line_a_daily_kwh_annual_mean": {
+      "flat": 5.59,
+      "house": 8.42,
+      "small_business": 21.11
+    },
+    "line_b_glm_beta": {
+      "intercept": -4.2542,
+      "risk_score": 4.5386,
+      "prior_cleared": -1.5621,
+      "prior_regularised": -0.7906
+    },
+    "line_c_fit": {
+      "mttf_years_by_dist": {
+        "Karlovac": 10.05,
+        "Pula": 7.07,
+        "Rijeka": 8.55,
+        "Sisak": 11.64,
+        "Varazdin": 10.44,
+        "Zadar": 6.51
+      },
+      "lamp_weibull_shape": 3.19,
+      "lamp_weibull_scale_hours": 16036.8,
+      "ll_diff_vs_golden": {
+        "golden": 0.0,
+        "free onset shape": 0.3,
+        "per district": 5.1,
+        "lognormal life": -17518.6
+      },
+      "cs_all_mttf_years": {
+        "Karlovac": 8.85,
+        "Pula": 6.21,
+        "Rijeka": 7.52,
+        "Sisak": 10.26,
+        "Varazdin": 9.21,
+        "Zadar": 5.71
+      },
+      "cs_round_mttf_years": {
+        "Karlovac": 19.81,
+        "Pula": 13.5,
+        "Rijeka": 16.49,
+        "Sisak": 23.4,
+        "Varazdin": 20.79,
+        "Zadar": 12.2
+      },
+      "cs_fault_mttf_years": {
+        "Karlovac": 4.11,
+        "Pula": 2.98,
+        "Rijeka": 3.57,
+        "Sisak": 4.7,
+        "Varazdin": 4.26,
+        "Zadar": 2.8
+      },
+      "replay_method": "exact_daily_renewal_dp",
+      "fault_lag_mean_days": 8.39,
+      "replay_seed": 0,
+      "replay_reps": 5,
+      "replay_passes": 4,
+      "rng_seed_key": [
+        22601,
+        4,
+        "di",
+        0
+      ]
+    }
+  },
+  "falsification": {
+    "a_signups_2026_obs": 2784.0,
+    "a_signups_2026_golden": 2812.9,
+    "a_signups_2026_cutoff": 6725.4,
+    "a_signups_2026_rigorous": 6474.6,
+    "b_return_hit_obs": 0.0396,
+    "b_return_hit_golden": 0.0396,
+    "b_return_hit_rigorous": 0.1085,
+    "b_return_hit_score_only": 0.1177,
+    "b_return_hit_district_rate": 0.0881,
+    "c_fault_contrast_obs": 0.051,
+    "c_fault_contrast_golden": 0.0481,
+    "c_fault_contrast_rigorous": -0.1551,
+    "c_fault_contrast_round_only": -0.0819,
+    "c_fault_contrast_fault_only": -0.244
+  },
+  "variants_s1": {
+    "km_const_180d": {
+      "Karlovac": 6.81,
+      "Pula": 12.31,
+      "Rijeka": 14.97,
+      "Sisak": 6.67,
+      "Varazdin": 11.78,
+      "Zadar": 13.55
+    },
+    "km_const_730d": {
+      "Karlovac": 6.81,
+      "Pula": 12.31,
+      "Rijeka": 14.97,
+      "Sisak": 6.67,
+      "Varazdin": 11.78,
+      "Zadar": 13.55
+    },
+    "km_weib_365d": {
+      "Karlovac": 6.82,
+      "Pula": 12.34,
+      "Rijeka": 14.98,
+      "Sisak": 6.68,
+      "Varazdin": 11.78,
+      "Zadar": 13.59
+    },
+    "km_const_nmin500": {
+      "Karlovac": 6.8,
+      "Pula": 12.3,
+      "Rijeka": 14.97,
+      "Sisak": 6.67,
+      "Varazdin": 11.77,
+      "Zadar": 13.53
+    },
+    "km_const_group": {
+      "Karlovac": 6.8,
+      "Pula": 12.32,
+      "Rijeka": 14.97,
+      "Sisak": 6.67,
+      "Varazdin": 11.76,
+      "Zadar": 13.56
+    },
+    "km_weib_group": {
+      "Karlovac": 6.86,
+      "Pula": 12.35,
+      "Rijeka": 15.07,
+      "Sisak": 6.68,
+      "Varazdin": 11.85,
+      "Zadar": 13.6
+    },
+    "km_const_season_rates": {
+      "Karlovac": 6.79,
+      "Pula": 12.28,
+      "Rijeka": 14.93,
+      "Sisak": 6.65,
+      "Varazdin": 11.74,
+      "Zadar": 13.52
+    },
+    "km_weib_n500_season": {
+      "Karlovac": 6.81,
+      "Pula": 12.34,
+      "Rijeka": 14.96,
+      "Sisak": 6.68,
+      "Varazdin": 11.76,
+      "Zadar": 13.61
+    },
+    "parametric_exp_weib_mix": {
+      "Karlovac": 6.81,
+      "Pula": 12.31,
+      "Rijeka": 14.97,
+      "Sisak": 6.67,
+      "Varazdin": 11.78,
+      "Zadar": 13.56
+    },
+    "km_const_district": {
+      "Karlovac": 6.82,
+      "Pula": 12.33,
+      "Rijeka": 14.95,
+      "Sisak": 6.63,
+      "Varazdin": 11.82,
+      "Zadar": 13.59
+    },
+    "km_weib_district": {
+      "Karlovac": 6.92,
+      "Pula": 12.37,
+      "Rijeka": 15.07,
+      "Sisak": 6.69,
+      "Varazdin": 11.93,
+      "Zadar": 13.63
+    },
+    "km_const_flat_rates": {
+      "Karlovac": 6.7,
+      "Pula": 12.11,
+      "Rijeka": 14.78,
+      "Sisak": 6.56,
+      "Varazdin": 11.62,
+      "Zadar": 13.31
+    }
+  },
+  "variants_s2": {
+    "logit_score": {
+      "Karlovac": 4.85,
+      "Pula": 9.02,
+      "Rijeka": 6.42,
+      "Sisak": 6.06,
+      "Varazdin": 4.18,
+      "Zadar": 11.27
+    },
+    "quad_score": {
+      "Karlovac": 4.95,
+      "Pula": 8.84,
+      "Rijeka": 6.45,
+      "Sisak": 5.95,
+      "Varazdin": 4.18,
+      "Zadar": 10.92
+    },
+    "district_fe": {
+      "Karlovac": 5.27,
+      "Pula": 8.27,
+      "Rijeka": 6.38,
+      "Sisak": 5.79,
+      "Varazdin": 4.11,
+      "Zadar": 11.14
+    },
+    "quad_district_fe": {
+      "Karlovac": 5.33,
+      "Pula": 8.35,
+      "Rijeka": 6.38,
+      "Sisak": 5.85,
+      "Varazdin": 4.11,
+      "Zadar": 11.22
+    },
+    "window_2025_2026": {
+      "Karlovac": 4.99,
+      "Pula": 8.97,
+      "Rijeka": 6.48,
+      "Sisak": 6.07,
+      "Varazdin": 4.2,
+      "Zadar": 11.12
+    },
+    "quad_window_2025_2026": {
+      "Karlovac": 4.96,
+      "Pula": 8.93,
+      "Rijeka": 6.48,
+      "Sisak": 6.05,
+      "Varazdin": 4.2,
+      "Zadar": 11.09
+    },
+    "hist_score_inter": {
+      "Karlovac": 4.91,
+      "Pula": 8.77,
+      "Rijeka": 6.45,
+      "Sisak": 5.91,
+      "Varazdin": 4.19,
+      "Zadar": 10.86
+    },
+    "quad_inter": {
+      "Karlovac": 4.95,
+      "Pula": 8.83,
+      "Rijeka": 6.49,
+      "Sisak": 5.95,
+      "Varazdin": 4.21,
+      "Zadar": 10.91
+    },
+    "probit_quad": {
+      "Karlovac": 4.94,
+      "Pula": 8.98,
+      "Rijeka": 6.24,
+      "Sisak": 5.96,
+      "Varazdin": 4.05,
+      "Zadar": 11.09
+    },
+    "probit_quad_inter": {
+      "Karlovac": 4.96,
+      "Pula": 8.84,
+      "Rijeka": 6.51,
+      "Sisak": 5.95,
+      "Varazdin": 4.22,
+      "Zadar": 10.91
+    },
+    "quad_calendar_yr": {
+      "Karlovac": 4.92,
+      "Pula": 8.8,
+      "Rijeka": 6.43,
+      "Sisak": 5.91,
+      "Varazdin": 4.18,
+      "Zadar": 10.87
+    },
+    "binned_deciles_hist": {
+      "Karlovac": 4.96,
+      "Pula": 8.92,
+      "Rijeka": 6.53,
+      "Sisak": 6.1,
+      "Varazdin": 4.23,
+      "Zadar": 11.1
+    }
+  },
+  "variants_s2_extended": {
+    "per_district_logit": {
+      "Karlovac": 5.52,
+      "Pula": 8.24,
+      "Rijeka": 6.37,
+      "Sisak": 5.71,
+      "Varazdin": 4.11,
+      "Zadar": 11.31
+    },
+    "panel_glmm_re": {
+      "Karlovac": 5.25,
+      "Pula": 8.89,
+      "Rijeka": 7.25,
+      "Sisak": 5.84,
+      "Varazdin": 4.72,
+      "Zadar": 10.86
+    }
+  },
+  "variants_s3": {
+    "seed_1": {
+      "Karlovac": 3.61,
+      "Pula": 7.46,
+      "Rijeka": 7.16,
+      "Sisak": 2.96,
+      "Varazdin": 4.06,
+      "Zadar": 8.14
+    },
+    "seed_2": {
+      "Karlovac": 3.62,
+      "Pula": 7.44,
+      "Rijeka": 7.12,
+      "Sisak": 2.98,
+      "Varazdin": 4.09,
+      "Zadar": 8.14
+    },
+    "seed_3": {
+      "Karlovac": 3.66,
+      "Pula": 7.45,
+      "Rijeka": 7.15,
+      "Sisak": 2.97,
+      "Varazdin": 4.02,
+      "Zadar": 8.2
+    },
+    "free_onset_shape_s0": {
+      "Karlovac": 3.59,
+      "Pula": 7.48,
+      "Rijeka": 7.13,
+      "Sisak": 2.96,
+      "Varazdin": 4.06,
+      "Zadar": 8.16
+    },
+    "free_onset_shape_s1": {
+      "Karlovac": 3.61,
+      "Pula": 7.44,
+      "Rijeka": 7.15,
+      "Sisak": 2.97,
+      "Varazdin": 4.05,
+      "Zadar": 8.12
+    },
+    "free_onset_shape_s2": {
+      "Karlovac": 3.62,
+      "Pula": 7.44,
+      "Rijeka": 7.11,
+      "Sisak": 2.97,
+      "Varazdin": 4.08,
+      "Zadar": 8.13
+    },
+    "per_district_s0": {
+      "Karlovac": 3.59,
+      "Pula": 7.5,
+      "Rijeka": 7.12,
+      "Sisak": 2.96,
+      "Varazdin": 4.06,
+      "Zadar": 8.14
+    },
+    "per_district_s1": {
+      "Karlovac": 3.61,
+      "Pula": 7.45,
+      "Rijeka": 7.15,
+      "Sisak": 2.96,
+      "Varazdin": 4.04,
+      "Zadar": 8.1
+    },
+    "per_district_s2": {
+      "Karlovac": 3.62,
+      "Pula": 7.48,
+      "Rijeka": 7.13,
+      "Sisak": 2.95,
+      "Varazdin": 4.08,
+      "Zadar": 8.13
+    },
+    "window_2023_on_s0": {
+      "Karlovac": 3.59,
+      "Pula": 7.48,
+      "Rijeka": 7.09,
+      "Sisak": 2.98,
+      "Varazdin": 4.12,
+      "Zadar": 8.18
+    },
+    "window_2023_on_s1": {
+      "Karlovac": 3.62,
+      "Pula": 7.48,
+      "Rijeka": 7.11,
+      "Sisak": 2.98,
+      "Varazdin": 4.1,
+      "Zadar": 8.15
+    },
+    "window_2023_on_s2": {
+      "Karlovac": 3.61,
+      "Pula": 7.45,
+      "Rijeka": 7.09,
+      "Sisak": 2.98,
+      "Varazdin": 4.13,
+      "Zadar": 8.17
+    }
+  },
+  "variants_joint": [
+    {
+      "name": "aligned_v01",
+      "total": {
+        "Karlovac": 15.27,
+        "Pula": 28.79,
+        "Rijeka": 28.55,
+        "Sisak": 15.7,
+        "Varazdin": 20.01,
+        "Zadar": 32.95
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v02",
+      "total": {
+        "Karlovac": 15.38,
+        "Pula": 28.59,
+        "Rijeka": 28.54,
+        "Sisak": 15.6,
+        "Varazdin": 20.06,
+        "Zadar": 32.61
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v03",
+      "total": {
+        "Karlovac": 15.75,
+        "Pula": 28.05,
+        "Rijeka": 28.51,
+        "Sisak": 15.44,
+        "Varazdin": 19.92,
+        "Zadar": 32.93
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v04",
+      "total": {
+        "Karlovac": 15.73,
+        "Pula": 28.14,
+        "Rijeka": 28.48,
+        "Sisak": 15.48,
+        "Varazdin": 19.95,
+        "Zadar": 32.91
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v05",
+      "total": {
+        "Karlovac": 15.4,
+        "Pula": 28.73,
+        "Rijeka": 28.6,
+        "Sisak": 15.71,
+        "Varazdin": 20.01,
+        "Zadar": 32.8
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v06",
+      "total": {
+        "Karlovac": 15.45,
+        "Pula": 28.71,
+        "Rijeka": 28.65,
+        "Sisak": 15.71,
+        "Varazdin": 20.13,
+        "Zadar": 32.82
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v07",
+      "total": {
+        "Karlovac": 15.29,
+        "Pula": 28.55,
+        "Rijeka": 28.51,
+        "Sisak": 15.52,
+        "Varazdin": 19.99,
+        "Zadar": 32.51
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v08",
+      "total": {
+        "Karlovac": 15.38,
+        "Pula": 28.63,
+        "Rijeka": 28.59,
+        "Sisak": 15.58,
+        "Varazdin": 20.01,
+        "Zadar": 32.62
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v09",
+      "total": {
+        "Karlovac": 15.38,
+        "Pula": 28.78,
+        "Rijeka": 28.34,
+        "Sisak": 15.58,
+        "Varazdin": 19.91,
+        "Zadar": 32.77
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v10",
+      "total": {
+        "Karlovac": 15.38,
+        "Pula": 28.65,
+        "Rijeka": 28.55,
+        "Sisak": 15.56,
+        "Varazdin": 20.16,
+        "Zadar": 32.69
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v11",
+      "total": {
+        "Karlovac": 15.46,
+        "Pula": 28.65,
+        "Rijeka": 28.62,
+        "Sisak": 15.58,
+        "Varazdin": 20.2,
+        "Zadar": 32.66
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "aligned_v12",
+      "total": {
+        "Karlovac": 15.28,
+        "Pula": 28.48,
+        "Rijeka": 28.39,
+        "Sisak": 15.64,
+        "Varazdin": 19.97,
+        "Zadar": 32.58
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "corner_all_high",
+      "total": {
+        "Karlovac": 15.91,
+        "Pula": 28.89,
+        "Rijeka": 28.77,
+        "Sisak": 15.77,
+        "Varazdin": 20.28,
+        "Zadar": 33.1
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    {
+      "name": "corner_all_low",
+      "total": {
+        "Karlovac": 15.13,
+        "Pula": 27.82,
+        "Rijeka": 28.1,
+        "Sisak": 15.3,
+        "Varazdin": 19.7,
+        "Zadar": 32.27
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    }
+  ],
+  "routes": {
+    "golden": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "total": {
+        "Karlovac": 15.35,
+        "Pula": 28.55,
+        "Rijeka": 28.54,
+        "Sisak": 15.54,
+        "Varazdin": 20.02,
+        "Zadar": 32.56
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    },
+    "reflex": {
+      "step1": {
+        "Karlovac": 3.71,
+        "Pula": 7.13,
+        "Rijeka": 6.93,
+        "Sisak": 3.69,
+        "Varazdin": 5.77,
+        "Zadar": 8.64
+      },
+      "step2": {
+        "Karlovac": 19.66,
+        "Pula": 35.55,
+        "Rijeka": 22.93,
+        "Sisak": 29.4,
+        "Varazdin": 15.0,
+        "Zadar": 49.9
+      },
+      "step3": {
+        "Karlovac": 5.03,
+        "Pula": 10.06,
+        "Rijeka": 10.31,
+        "Sisak": 3.75,
+        "Varazdin": 5.61,
+        "Zadar": 11.4
+      },
+      "total": {
+        "Karlovac": 28.4,
+        "Pula": 52.75,
+        "Rijeka": 40.18,
+        "Sisak": 36.84,
+        "Varazdin": 26.38,
+        "Zadar": 69.94
+      },
+      "lots": {
+        "Karlovac": 6,
+        "Pula": 12,
+        "Rijeka": 9,
+        "Sisak": 8,
+        "Varazdin": 6,
+        "Zadar": 15
+      },
+      "total_lots": 56,
+      "call": "Total 56 lots | Karlovac:6, Pula:12, Rijeka:9, Sisak:8, Varazdin:6, Zadar:15"
+    },
+    "rigorous": {
+      "step1": {
+        "Karlovac": 3.65,
+        "Pula": 7.49,
+        "Rijeka": 7.18,
+        "Sisak": 3.83,
+        "Varazdin": 5.91,
+        "Zadar": 8.83
+      },
+      "step2": {
+        "Karlovac": 11.01,
+        "Pula": 15.0,
+        "Rijeka": 16.85,
+        "Sisak": 12.11,
+        "Varazdin": 10.94,
+        "Zadar": 19.53
+      },
+      "step3": {
+        "Karlovac": 5.41,
+        "Pula": 11.24,
+        "Rijeka": 10.78,
+        "Sisak": 4.53,
+        "Varazdin": 6.25,
+        "Zadar": 12.26
+      },
+      "total": {
+        "Karlovac": 20.07,
+        "Pula": 33.72,
+        "Rijeka": 34.82,
+        "Sisak": 20.47,
+        "Varazdin": 23.1,
+        "Zadar": 40.62
+      },
+      "lots": {
+        "Karlovac": 4,
+        "Pula": 7,
+        "Rijeka": 7,
+        "Sisak": 4,
+        "Varazdin": 5,
+        "Zadar": 9
+      },
+      "total_lots": 36,
+      "call": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
+    },
+    "generous": {
+      "step1": {
+        "Karlovac": 15.11,
+        "Pula": 24.69,
+        "Rijeka": 35.11,
+        "Sisak": 14.26,
+        "Varazdin": 27.69,
+        "Zadar": 25.83
+      },
+      "step2": {
+        "Karlovac": 12.45,
+        "Pula": 17.0,
+        "Rijeka": 21.65,
+        "Sisak": 11.73,
+        "Varazdin": 14.12,
+        "Zadar": 17.98
+      },
+      "step3": {
+        "Karlovac": 10.56,
+        "Pula": 20.32,
+        "Rijeka": 20.16,
+        "Sisak": 8.99,
+        "Varazdin": 12.15,
+        "Zadar": 21.6
+      },
+      "total": {
+        "Karlovac": 38.11,
+        "Pula": 62.0,
+        "Rijeka": 76.92,
+        "Sisak": 34.97,
+        "Varazdin": 53.97,
+        "Zadar": 65.4
+      },
+      "lots": {
+        "Karlovac": 8,
+        "Pula": 14,
+        "Rijeka": 17,
+        "Sisak": 7,
+        "Varazdin": 12,
+        "Zadar": 14
+      },
+      "total_lots": 72,
+      "call": "Total 72 lots | Karlovac:8, Pula:14, Rijeka:17, Sisak:7, Varazdin:12, Zadar:14"
+    },
+    "hedge": {
+      "step1": {
+        "Karlovac": 3.71,
+        "Pula": 7.13,
+        "Rijeka": 6.93,
+        "Sisak": 3.69,
+        "Varazdin": 5.77,
+        "Zadar": 8.64
+      },
+      "step2": {
+        "Karlovac": 2.31,
+        "Pula": 3.82,
+        "Rijeka": 3.28,
+        "Sisak": 3.25,
+        "Varazdin": 2.15,
+        "Zadar": 4.77
+      },
+      "step3": {
+        "Karlovac": 5.03,
+        "Pula": 10.06,
+        "Rijeka": 10.31,
+        "Sisak": 3.75,
+        "Varazdin": 5.61,
+        "Zadar": 11.4
+      },
+      "total": {
+        "Karlovac": 11.05,
+        "Pula": 21.02,
+        "Rijeka": 20.53,
+        "Sisak": 10.69,
+        "Varazdin": 13.53,
+        "Zadar": 24.81
+      },
+      "lots": {
+        "Karlovac": 2,
+        "Pula": 4,
+        "Rijeka": 4,
+        "Sisak": 2,
+        "Varazdin": 3,
+        "Zadar": 5
+      },
+      "total_lots": 20,
+      "call": "Total 20 lots | Karlovac:2, Pula:4, Rijeka:4, Sisak:2, Varazdin:3, Zadar:5"
+    },
+    "cutoff": {
+      "step1": {
+        "Karlovac": 2.81,
+        "Pula": 5.21,
+        "Rijeka": 6.09,
+        "Sisak": 2.78,
+        "Varazdin": 4.78,
+        "Zadar": 5.81
+      },
+      "step2": {
+        "Karlovac": 9.45,
+        "Pula": 13.09,
+        "Rijeka": 16.37,
+        "Sisak": 9.17,
+        "Varazdin": 11.06,
+        "Zadar": 13.86
+      },
+      "step3": {
+        "Karlovac": 2.56,
+        "Pula": 5.59,
+        "Rijeka": 5.21,
+        "Sisak": 2.07,
+        "Varazdin": 2.92,
+        "Zadar": 6.22
+      },
+      "total": {
+        "Karlovac": 14.82,
+        "Pula": 23.89,
+        "Rijeka": 27.67,
+        "Sisak": 14.02,
+        "Varazdin": 18.76,
+        "Zadar": 25.89
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 5,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 5
+      },
+      "total_lots": 26,
+      "call": "Total 26 lots | Karlovac:3, Pula:5, Rijeka:6, Sisak:3, Varazdin:4, Zadar:5"
+    },
+    "drop_S1": {
+      "step1": {
+        "Karlovac": 3.71,
+        "Pula": 7.13,
+        "Rijeka": 6.93,
+        "Sisak": 3.69,
+        "Varazdin": 5.77,
+        "Zadar": 8.64
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "total": {
+        "Karlovac": 12.25,
+        "Pula": 23.37,
+        "Rijeka": 20.5,
+        "Sisak": 12.57,
+        "Varazdin": 14.0,
+        "Zadar": 27.66
+      },
+      "lots": {
+        "Karlovac": 2,
+        "Pula": 5,
+        "Rijeka": 4,
+        "Sisak": 2,
+        "Varazdin": 3,
+        "Zadar": 6
+      },
+      "total_lots": 22,
+      "call": "Total 22 lots | Karlovac:2, Pula:5, Rijeka:4, Sisak:2, Varazdin:3, Zadar:6"
+    },
+    "drop_S2": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 19.66,
+        "Pula": 35.55,
+        "Rijeka": 22.93,
+        "Sisak": 29.4,
+        "Varazdin": 15.0,
+        "Zadar": 49.9
+      },
+      "step3": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "total": {
+        "Karlovac": 30.1,
+        "Pula": 55.32,
+        "Rijeka": 45.03,
+        "Sisak": 39.03,
+        "Varazdin": 30.83,
+        "Zadar": 71.6
+      },
+      "lots": {
+        "Karlovac": 6,
+        "Pula": 12,
+        "Rijeka": 10,
+        "Sisak": 8,
+        "Varazdin": 7,
+        "Zadar": 16
+      },
+      "total_lots": 59,
+      "call": "Total 59 lots | Karlovac:6, Pula:12, Rijeka:10, Sisak:8, Varazdin:7, Zadar:16"
+    },
+    "drop_S3": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 5.03,
+        "Pula": 10.06,
+        "Rijeka": 10.31,
+        "Sisak": 3.75,
+        "Varazdin": 5.61,
+        "Zadar": 11.4
+      },
+      "total": {
+        "Karlovac": 16.75,
+        "Pula": 31.15,
+        "Rijeka": 31.73,
+        "Sisak": 16.33,
+        "Varazdin": 21.57,
+        "Zadar": 35.81
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 7,
+        "Rijeka": 7,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 8
+      },
+      "total_lots": 32,
+      "call": "Total 32 lots | Karlovac:3, Pula:7, Rijeka:7, Sisak:3, Varazdin:4, Zadar:8"
+    },
+    "drop_S1_S2": {
+      "step1": {
+        "Karlovac": 3.71,
+        "Pula": 7.13,
+        "Rijeka": 6.93,
+        "Sisak": 3.69,
+        "Varazdin": 5.77,
+        "Zadar": 8.64
+      },
+      "step2": {
+        "Karlovac": 19.66,
+        "Pula": 35.55,
+        "Rijeka": 22.93,
+        "Sisak": 29.4,
+        "Varazdin": 15.0,
+        "Zadar": 49.9
+      },
+      "step3": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "total": {
+        "Karlovac": 27.0,
+        "Pula": 50.14,
+        "Rijeka": 36.99,
+        "Sisak": 36.05,
+        "Varazdin": 24.82,
+        "Zadar": 66.69
+      },
+      "lots": {
+        "Karlovac": 6,
+        "Pula": 11,
+        "Rijeka": 8,
+        "Sisak": 8,
+        "Varazdin": 5,
+        "Zadar": 15
+      },
+      "total_lots": 53,
+      "call": "Total 53 lots | Karlovac:6, Pula:11, Rijeka:8, Sisak:8, Varazdin:5, Zadar:15"
+    },
+    "drop_S1_S3": {
+      "step1": {
+        "Karlovac": 3.71,
+        "Pula": 7.13,
+        "Rijeka": 6.93,
+        "Sisak": 3.69,
+        "Varazdin": 5.77,
+        "Zadar": 8.64
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 5.03,
+        "Pula": 10.06,
+        "Rijeka": 10.31,
+        "Sisak": 3.75,
+        "Varazdin": 5.61,
+        "Zadar": 11.4
+      },
+      "total": {
+        "Karlovac": 13.65,
+        "Pula": 25.97,
+        "Rijeka": 23.69,
+        "Sisak": 13.35,
+        "Varazdin": 15.56,
+        "Zadar": 30.91
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 5,
+        "Rijeka": 5,
+        "Sisak": 3,
+        "Varazdin": 3,
+        "Zadar": 7
+      },
+      "total_lots": 26,
+      "call": "Total 26 lots | Karlovac:3, Pula:5, Rijeka:5, Sisak:3, Varazdin:3, Zadar:7"
+    },
+    "drop_S2_S3": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 19.66,
+        "Pula": 35.55,
+        "Rijeka": 22.93,
+        "Sisak": 29.4,
+        "Varazdin": 15.0,
+        "Zadar": 49.9
+      },
+      "step3": {
+        "Karlovac": 5.03,
+        "Pula": 10.06,
+        "Rijeka": 10.31,
+        "Sisak": 3.75,
+        "Varazdin": 5.61,
+        "Zadar": 11.4
+      },
+      "total": {
+        "Karlovac": 31.5,
+        "Pula": 57.93,
+        "Rijeka": 48.22,
+        "Sisak": 39.82,
+        "Varazdin": 32.39,
+        "Zadar": 74.85
+      },
+      "lots": {
+        "Karlovac": 7,
+        "Pula": 13,
+        "Rijeka": 11,
+        "Sisak": 9,
+        "Varazdin": 7,
+        "Zadar": 17
+      },
+      "total_lots": 64,
+      "call": "Total 64 lots | Karlovac:7, Pula:13, Rijeka:11, Sisak:9, Varazdin:7, Zadar:17"
+    },
+    "fix_S1_alone": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 19.66,
+        "Pula": 35.55,
+        "Rijeka": 22.93,
+        "Sisak": 29.4,
+        "Varazdin": 15.0,
+        "Zadar": 49.9
+      },
+      "step3": {
+        "Karlovac": 5.03,
+        "Pula": 10.06,
+        "Rijeka": 10.31,
+        "Sisak": 3.75,
+        "Varazdin": 5.61,
+        "Zadar": 11.4
+      },
+      "total": {
+        "Karlovac": 31.5,
+        "Pula": 57.93,
+        "Rijeka": 48.22,
+        "Sisak": 39.82,
+        "Varazdin": 32.39,
+        "Zadar": 74.85
+      },
+      "lots": {
+        "Karlovac": 7,
+        "Pula": 13,
+        "Rijeka": 11,
+        "Sisak": 9,
+        "Varazdin": 7,
+        "Zadar": 17
+      },
+      "total_lots": 64,
+      "call": "Total 64 lots | Karlovac:7, Pula:13, Rijeka:11, Sisak:9, Varazdin:7, Zadar:17"
+    },
+    "fix_S2_alone": {
+      "step1": {
+        "Karlovac": 3.71,
+        "Pula": 7.13,
+        "Rijeka": 6.93,
+        "Sisak": 3.69,
+        "Varazdin": 5.77,
+        "Zadar": 8.64
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 5.03,
+        "Pula": 10.06,
+        "Rijeka": 10.31,
+        "Sisak": 3.75,
+        "Varazdin": 5.61,
+        "Zadar": 11.4
+      },
+      "total": {
+        "Karlovac": 13.65,
+        "Pula": 25.97,
+        "Rijeka": 23.69,
+        "Sisak": 13.35,
+        "Varazdin": 15.56,
+        "Zadar": 30.91
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 5,
+        "Rijeka": 5,
+        "Sisak": 3,
+        "Varazdin": 3,
+        "Zadar": 7
+      },
+      "total_lots": 26,
+      "call": "Total 26 lots | Karlovac:3, Pula:5, Rijeka:5, Sisak:3, Varazdin:3, Zadar:7"
+    },
+    "fix_S3_alone": {
+      "step1": {
+        "Karlovac": 3.71,
+        "Pula": 7.13,
+        "Rijeka": 6.93,
+        "Sisak": 3.69,
+        "Varazdin": 5.77,
+        "Zadar": 8.64
+      },
+      "step2": {
+        "Karlovac": 19.66,
+        "Pula": 35.55,
+        "Rijeka": 22.93,
+        "Sisak": 29.4,
+        "Varazdin": 15.0,
+        "Zadar": 49.9
+      },
+      "step3": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "total": {
+        "Karlovac": 27.0,
+        "Pula": 50.14,
+        "Rijeka": 36.99,
+        "Sisak": 36.05,
+        "Varazdin": 24.82,
+        "Zadar": 66.69
+      },
+      "lots": {
+        "Karlovac": 6,
+        "Pula": 11,
+        "Rijeka": 8,
+        "Sisak": 8,
+        "Varazdin": 5,
+        "Zadar": 15
+      },
+      "total_lots": 53,
+      "call": "Total 53 lots | Karlovac:6, Pula:11, Rijeka:8, Sisak:8, Varazdin:5, Zadar:15"
+    },
+    "ofs_S1": {
+      "step1": {
+        "Karlovac": 15.11,
+        "Pula": 24.69,
+        "Rijeka": 35.11,
+        "Sisak": 14.26,
+        "Varazdin": 27.69,
+        "Zadar": 25.83
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "total": {
+        "Karlovac": 23.65,
+        "Pula": 40.93,
+        "Rijeka": 48.68,
+        "Sisak": 23.13,
+        "Varazdin": 35.93,
+        "Zadar": 44.84
+      },
+      "lots": {
+        "Karlovac": 5,
+        "Pula": 9,
+        "Rijeka": 11,
+        "Sisak": 5,
+        "Varazdin": 8,
+        "Zadar": 10
+      },
+      "total_lots": 48,
+      "call": "Total 48 lots | Karlovac:5, Pula:9, Rijeka:11, Sisak:5, Varazdin:8, Zadar:10"
+    },
+    "ofs_S2": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 13.01,
+        "Pula": 22.22,
+        "Rijeka": 13.0,
+        "Sisak": 16.34,
+        "Varazdin": 8.38,
+        "Zadar": 25.64
+      },
+      "step3": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "total": {
+        "Karlovac": 23.45,
+        "Pula": 41.99,
+        "Rijeka": 35.1,
+        "Sisak": 25.97,
+        "Varazdin": 24.21,
+        "Zadar": 47.33
+      },
+      "lots": {
+        "Karlovac": 5,
+        "Pula": 9,
+        "Rijeka": 8,
+        "Sisak": 5,
+        "Varazdin": 5,
+        "Zadar": 10
+      },
+      "total_lots": 42,
+      "call": "Total 42 lots | Karlovac:5, Pula:9, Rijeka:8, Sisak:5, Varazdin:5, Zadar:10"
+    },
+    "ofs_S3": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 2.56,
+        "Pula": 5.59,
+        "Rijeka": 5.21,
+        "Sisak": 2.07,
+        "Varazdin": 2.92,
+        "Zadar": 6.22
+      },
+      "total": {
+        "Karlovac": 14.28,
+        "Pula": 26.68,
+        "Rijeka": 26.62,
+        "Sisak": 14.66,
+        "Varazdin": 18.88,
+        "Zadar": 30.63
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 6
+      },
+      "total_lots": 28,
+      "call": "Total 28 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:6"
+    },
+    "over_S1": {
+      "step1": {
+        "Karlovac": 8.12,
+        "Pula": 14.8,
+        "Rijeka": 17.58,
+        "Sisak": 7.99,
+        "Varazdin": 13.83,
+        "Zadar": 16.43
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "total": {
+        "Karlovac": 16.66,
+        "Pula": 31.04,
+        "Rijeka": 31.15,
+        "Sisak": 16.86,
+        "Varazdin": 22.07,
+        "Zadar": 35.45
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 7,
+        "Rijeka": 7,
+        "Sisak": 3,
+        "Varazdin": 5,
+        "Zadar": 8
+      },
+      "total_lots": 33,
+      "call": "Total 33 lots | Karlovac:3, Pula:7, Rijeka:7, Sisak:3, Varazdin:5, Zadar:8"
+    },
+    "over_S2": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 1.65,
+        "Pula": 5.23,
+        "Rijeka": 0.02,
+        "Sisak": 3.98,
+        "Varazdin": 0.0,
+        "Zadar": 7.69
+      },
+      "step3": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "total": {
+        "Karlovac": 12.09,
+        "Pula": 25.0,
+        "Rijeka": 22.12,
+        "Sisak": 13.61,
+        "Varazdin": 15.84,
+        "Zadar": 29.38
+      },
+      "lots": {
+        "Karlovac": 2,
+        "Pula": 5,
+        "Rijeka": 5,
+        "Sisak": 3,
+        "Varazdin": 3,
+        "Zadar": 6
+      },
+      "total_lots": 24,
+      "call": "Total 24 lots | Karlovac:2, Pula:5, Rijeka:5, Sisak:3, Varazdin:3, Zadar:6"
+    },
+    "over_S3": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 10.56,
+        "Pula": 20.32,
+        "Rijeka": 20.16,
+        "Sisak": 8.99,
+        "Varazdin": 12.15,
+        "Zadar": 21.6
+      },
+      "total": {
+        "Karlovac": 22.27,
+        "Pula": 41.41,
+        "Rijeka": 41.57,
+        "Sisak": 21.57,
+        "Varazdin": 28.11,
+        "Zadar": 46.01
+      },
+      "lots": {
+        "Karlovac": 5,
+        "Pula": 9,
+        "Rijeka": 9,
+        "Sisak": 4,
+        "Varazdin": 6,
+        "Zadar": 10
+      },
+      "total_lots": 43,
+      "call": "Total 43 lots | Karlovac:5, Pula:9, Rijeka:9, Sisak:4, Varazdin:6, Zadar:10"
+    },
+    "near": {
+      "step1": {
+        "Karlovac": 8.12,
+        "Pula": 14.8,
+        "Rijeka": 17.58,
+        "Sisak": 7.99,
+        "Varazdin": 13.83,
+        "Zadar": 16.43
+      },
+      "step2": {
+        "Karlovac": 5.87,
+        "Pula": 11.22,
+        "Rijeka": 7.24,
+        "Sisak": 8.41,
+        "Varazdin": 4.71,
+        "Zadar": 13.96
+      },
+      "step3": {
+        "Karlovac": 4.21,
+        "Pula": 8.71,
+        "Rijeka": 8.85,
+        "Sisak": 3.28,
+        "Varazdin": 4.74,
+        "Zadar": 9.97
+      },
+      "total": {
+        "Karlovac": 18.19,
+        "Pula": 34.72,
+        "Rijeka": 33.67,
+        "Sisak": 19.69,
+        "Varazdin": 23.28,
+        "Zadar": 40.37
+      },
+      "lots": {
+        "Karlovac": 4,
+        "Pula": 7,
+        "Rijeka": 7,
+        "Sisak": 4,
+        "Varazdin": 5,
+        "Zadar": 9
+      },
+      "total_lots": 36,
+      "call": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
+    },
+    "sf16_day_by_day": {
+      "step1": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "step2": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "step3": {
+        "Karlovac": 3.65,
+        "Pula": 7.5,
+        "Rijeka": 7.16,
+        "Sisak": 2.97,
+        "Varazdin": 4.08,
+        "Zadar": 8.19
+      },
+      "total": {
+        "Karlovac": 15.37,
+        "Pula": 28.59,
+        "Rijeka": 28.57,
+        "Sisak": 15.56,
+        "Varazdin": 20.04,
+        "Zadar": 32.6
+      },
+      "lots": {
+        "Karlovac": 3,
+        "Pula": 6,
+        "Rijeka": 6,
+        "Sisak": 3,
+        "Varazdin": 4,
+        "Zadar": 7
+      },
+      "total_lots": 29,
+      "call": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+    }
+  }
+}

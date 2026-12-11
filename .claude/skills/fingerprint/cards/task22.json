@@ -13,7 +13,7 @@
   "shape": "15",
   "decision_type": "quantity_figure",
   "answer_unit": "count",
-  "answer": "Buy 29 half-megawatt 2027 baseload lots for commercial loss: Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4 and Zadar 7 (central 2027 estimates 15.29, 28.56, 28.54, 15.56, 20.03 and 32.58 GWh against 4.38 GWh a lot, each the largest whole number of lots that does not exceed the estimate); it rejects the 56 lots (6, 12, 9, 8, 6 and 15) that last year's recorded level on each line would buy.",
+  "answer": "Buy 29 half-megawatt 2027 baseload lots for commercial loss: Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4 and Zadar 7 (central 2027 estimates 15.35, 28.55, 28.54, 15.54, 20.02 and 32.56 GWh against 4.38 GWh a lot, each the largest whole number of lots that does not exceed the estimate); it rejects the 56 lots (6, 12, 9, 8, 6 and 15) that last year's recorded level on each line would buy.",
   "answer_source": "generator/core.py, seed 22601, the Members table and the golden call line",
   "gap": [
     "time",
@@ -23,9 +23,9 @@
     "none"
   ],
   "generators": [
+    "G3",
     "G13",
-    "G16",
-    "G3"
+    "G16"
   ],
   "gate_g": "etl_conformance",
   "calibration_form": "none",
@@ -33,27 +33,27 @@
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_standard",
+  "context_artifact": "none",
   "stump_class": "analytical",
   "analyst_test": "A careful but hurried pass cleans the three record sets, carries 2026's recorded no-contract energy into 2027 (or fits spell length with every exit pooled, or drops the disconnected spells), applies the inspection ledger's hit rate or a score-only curve to the whole watch list, and prices day-burning from the lanterns found in 2026 at half their visit interval (or reads the photocell's failure rate off the visits as if their timing were arbitrary); those passes buy 2, 5, 4, 2, 3 and 6 lots on the first line alone, 6, 12, 10, 8, 7 and 16 on the second and one lot too many in Pula, Rijeka and Zadar on the third, and earn 10 of 100 together.",
   "domain_test": "Each line is a quantity a distribution operator estimates for its loss account: energy drawn at supplies with no contract in force, assessed unauthorised consumption on flagged supplies under the regulator's order, and the burn of unmetered lighting outside the lighting-up table. The analyses are the field's own: time to a new supply contract with disconnection as a competing exit that field services withdraw, revenue-assurance yield on a score-ordered inspection queue, and photocell and lamp life on burn hours seen only at fault and round visits. Swap the nouns for another field and the burn-hour clock, the lighting-up table, the assessed quantity and the baseload lot stop meaning anything.",
   "layer2_family": "estimand_identification",
   "layer2_pattern": "own:withdrawn_exit_stock_run_off_scored_queue_depletion_and_state_triggered_visits",
   "layer1": [
-    "re-keyed supply point identifiers after the 2024 billing migration",
-    "duplicate visit rows from handheld re-syncs",
-    "mixed date formats between the field-services export and the billing export",
-    "cancelled and test work orders in the visit log",
-    "closed accounts reopened the same day by an administrative correction",
-    "lanterns re-numbered at a route boundary change",
-    "unlabelled operational distractors (transformer loading, call-centre contacts, vehicle mileage)"
+    "re-keyed supply point identifiers after the July 2024 billing migration (supply_id_crosswalk_2024.csv)",
+    "pre-migration open-spell snapshots and re-export duplicates with extract_date precedence",
+    "mixed Croatian DD.MM.YYYY and ISO YYYY-MM-DD date formats in the billing export",
+    "same-day administrative reopenings with zero consumption (admin_reopen)",
+    "duplicate re-export rows in the inspection ledger",
+    "cancelled and test work orders plus handheld re-sync duplicates in the lighting visit log",
+    "unlabelled operational distractors (transformer loading, contact-centre contacts, fleet mileage)"
   ],
   "stakeholder_role": "not stated in the prompt",
   "role_family": "procurement_lead",
   "scoring_unit": "other",
   "spine": {
-    "file": "public_lighting_visit_log_2021_2026.csv",
-    "rows": 1040000,
+    "file": "lighting_visit_log_2021_2026.csv",
+    "rows": 1562924,
     "entity": "one row is one attended visit to one street lantern (date, fault or round, photocell found failed on or sound)",
     "grain": "lantern visit",
     "source": "synthetic"

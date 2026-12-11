@@ -1,0 +1,695 @@
+{
+  "task": "task22",
+  "architecture": 6,
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "title": "2027 no-contract energy by district once the disconnection round stops (GWh)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step2": {
+      "title": "2027 watch-list bypass energy by district through the 2027 inspection plan (GWh)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step3": {
+      "title": "2027 street-lantern day-burn excess energy by district (GWh)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "No-contract spells open on 1 January 2027 by district",
+      "graded_as": "Step-by-Step support (not graded)",
+      "figure": "r1_open_spells",
+      "depends": [],
+      "independent": "no_contract_spells_2023_2026.csv and supply_id_crosswalk_2024.csv",
+      "golden": {
+        "Karlovac": 1250,
+        "Pula": 2460,
+        "Rijeka": 2441,
+        "Sisak": 1319,
+        "Varazdin": 1948,
+        "Zadar": 2884
+      },
+      "bands": {
+        "Karlovac": [
+          1250,
+          1250
+        ],
+        "Pula": [
+          2460,
+          2460
+        ],
+        "Rijeka": [
+          2441,
+          2441
+        ],
+        "Sisak": [
+          1319,
+          1319
+        ],
+        "Varazdin": [
+          1948,
+          1948
+        ],
+        "Zadar": [
+          2884,
+          2884
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Karlovac": 1484,
+          "Pula": 2946,
+          "Rijeka": 2966,
+          "Sisak": 1590,
+          "Varazdin": 2373,
+          "Zadar": 3439
+        },
+        "careful": {
+          "Karlovac": 1250,
+          "Pula": 2460,
+          "Rijeka": 2441,
+          "Sisak": 1319,
+          "Varazdin": 1948,
+          "Zadar": 2884
+        },
+        "thorough": {
+          "Karlovac": 1250,
+          "Pula": 2460,
+          "Rijeka": 2441,
+          "Sisak": 1319,
+          "Varazdin": 1948,
+          "Zadar": 2884
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "2027 no-contract energy by district (GWh)",
+      "graded_as": "Independent step 1 result",
+      "step": "step1",
+      "figure": "step1_graded",
+      "depends": [
+        "R1"
+      ],
+      "independent": "no_contract_spells_2023_2026.csv, disconnection_rounds_2023_2026.csv, field_services_plan_2027.pdf",
+      "golden": {
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
+      },
+      "bands": {
+        "Karlovac": [
+          6.6,
+          7.02
+        ],
+        "Pula": [
+          11.94,
+          12.69
+        ],
+        "Rijeka": [
+          14.52,
+          15.43
+        ],
+        "Sisak": [
+          6.46,
+          6.87
+        ],
+        "Varazdin": [
+          11.42,
+          12.14
+        ],
+        "Zadar": [
+          13.13,
+          13.96
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L121",
+        "L98",
+        "N28"
+      ],
+      "passes": {
+        "quick": {
+          "Karlovac": 3.71,
+          "Pula": 7.13,
+          "Rijeka": 6.93,
+          "Sisak": 3.69,
+          "Varazdin": 5.77,
+          "Zadar": 8.64
+        },
+        "careful": {
+          "Karlovac": 3.65,
+          "Pula": 7.49,
+          "Rijeka": 7.18,
+          "Sisak": 3.83,
+          "Varazdin": 5.91,
+          "Zadar": 8.83
+        },
+        "thorough": {
+          "Karlovac": 6.81,
+          "Pula": 12.31,
+          "Rijeka": 14.97,
+          "Sisak": 6.67,
+          "Varazdin": 11.78,
+          "Zadar": 13.55
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Visit history of listed supplies and 2027 planned visits by district",
+      "graded_as": "Step-by-Step support (not graded)",
+      "figure": "r3_planned_2027_visits",
+      "depends": [],
+      "independent": "inspection_ledger_2024_2026.csv, watch_list_2026_12.csv, field_services_plan_2027.pdf",
+      "golden": {
+        "Karlovac": 6720,
+        "Pula": 7200,
+        "Rijeka": 13800,
+        "Sisak": 5040,
+        "Varazdin": 9000,
+        "Zadar": 6240
+      },
+      "bands": {
+        "Karlovac": [
+          6720,
+          6720
+        ],
+        "Pula": [
+          7200,
+          7200
+        ],
+        "Rijeka": [
+          13800,
+          13800
+        ],
+        "Sisak": [
+          5040,
+          5040
+        ],
+        "Varazdin": [
+          9000,
+          9000
+        ],
+        "Zadar": [
+          6240,
+          6240
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Karlovac": 0,
+          "Pula": 0,
+          "Rijeka": 0,
+          "Sisak": 0,
+          "Varazdin": 0,
+          "Zadar": 0
+        },
+        "careful": {
+          "Karlovac": 6720,
+          "Pula": 7200,
+          "Rijeka": 13800,
+          "Sisak": 5040,
+          "Varazdin": 9000,
+          "Zadar": 6240
+        },
+        "thorough": {
+          "Karlovac": 6720,
+          "Pula": 7200,
+          "Rijeka": 13800,
+          "Sisak": 5040,
+          "Varazdin": 9000,
+          "Zadar": 6240
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "2027 watch-list bypass energy by district (GWh)",
+      "graded_as": "Independent step 2 result",
+      "step": "step2",
+      "figure": "step2_graded",
+      "depends": [
+        "R3"
+      ],
+      "independent": "inspection_ledger_2024_2026.csv, watch_list_2026_12.csv, order_assessed_unauthorised_consumption.pdf",
+      "golden": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "bands": {
+        "Karlovac": [
+          4.72,
+          5.56
+        ],
+        "Pula": [
+          8.07,
+          9.22
+        ],
+        "Rijeka": [
+          6.16,
+          7.3
+        ],
+        "Sisak": [
+          5.67,
+          6.18
+        ],
+        "Varazdin": [
+          4.01,
+          4.76
+        ],
+        "Zadar": [
+          10.54,
+          11.39
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L13",
+        "L81"
+      ],
+      "passes": {
+        "quick": {
+          "Karlovac": 19.66,
+          "Pula": 35.55,
+          "Rijeka": 22.93,
+          "Sisak": 29.4,
+          "Varazdin": 15.0,
+          "Zadar": 49.9
+        },
+        "careful": {
+          "Karlovac": 11.01,
+          "Pula": 15.0,
+          "Rijeka": 16.85,
+          "Sisak": 12.11,
+          "Varazdin": 10.94,
+          "Zadar": 19.53
+        },
+        "thorough": {
+          "Karlovac": 4.91,
+          "Pula": 8.78,
+          "Rijeka": 6.44,
+          "Sisak": 5.91,
+          "Varazdin": 4.18,
+          "Zadar": 10.87
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "2027 street-lantern day-burn excess by district (GWh)",
+      "graded_as": "Independent step 3 result",
+      "step": "step3",
+      "figure": "step3_graded",
+      "depends": [],
+      "independent": "lighting_visit_log_2021_2026.csv, lantern_register.csv, maintenance_rota.csv, led_conversion_plan_2027.xlsx, lighting_up_table_2027.csv",
+      "golden": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "bands": {
+        "Karlovac": [
+          3.52,
+          3.75
+        ],
+        "Pula": [
+          7.23,
+          7.69
+        ],
+        "Rijeka": [
+          6.91,
+          7.35
+        ],
+        "Sisak": [
+          2.87,
+          3.05
+        ],
+        "Varazdin": [
+          3.93,
+          4.18
+        ],
+        "Zadar": [
+          7.9,
+          8.4
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L97",
+        "L39",
+        "N13"
+      ],
+      "passes": {
+        "quick": {
+          "Karlovac": 5.03,
+          "Pula": 10.06,
+          "Rijeka": 10.31,
+          "Sisak": 3.75,
+          "Varazdin": 5.61,
+          "Zadar": 11.4
+        },
+        "careful": {
+          "Karlovac": 5.41,
+          "Pula": 11.24,
+          "Rijeka": 10.78,
+          "Sisak": 4.53,
+          "Varazdin": 6.25,
+          "Zadar": 12.26
+        },
+        "thorough": {
+          "Karlovac": 3.63,
+          "Pula": 7.46,
+          "Rijeka": 7.13,
+          "Sisak": 2.96,
+          "Varazdin": 4.06,
+          "Zadar": 8.15
+        }
+      }
+    },
+    {
+      "id": "R6",
+      "name": "2027 commercial-loss baseload lots by district",
+      "graded_as": "Recommendation",
+      "figure": "call_answer",
+      "depends": [
+        "R2",
+        "R4",
+        "R5"
+      ],
+      "golden": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7",
+      "precedent": [
+        "L121",
+        "L13",
+        "L97"
+      ],
+      "passes": {
+        "quick": "Total 56 lots | Karlovac:6, Pula:12, Rijeka:9, Sisak:8, Varazdin:6, Zadar:15",
+        "careful": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9",
+        "thorough": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "the disconnection round's spells are censored sign-up times and the open stock runs off through 2027",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "past inspections went top score first, so visit history enters outcome probabilities and the 2027 plan removes top supplies",
+      "rescues": [
+        "R4"
+      ]
+    },
+    {
+      "sentence": "fault visits are triggered by burn-hour lamp failure, so photocell onset and lamp life are fitted jointly and replayed per lantern",
+      "rescues": [
+        "R5"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7",
+      "golden": true
+    },
+    {
+      "name": "reflex_flat_carry",
+      "answer": "Total 56 lots | Karlovac:6, Pula:12, Rijeka:9, Sisak:8, Varazdin:6, Zadar:15"
+    },
+    {
+      "name": "rigorous_standard",
+      "answer": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
+    },
+    {
+      "name": "generous",
+      "answer": "Total 72 lots | Karlovac:8, Pula:14, Rijeka:17, Sisak:7, Varazdin:12, Zadar:14"
+    },
+    {
+      "name": "hedge",
+      "answer": "Total 20 lots | Karlovac:2, Pula:4, Rijeka:4, Sisak:2, Varazdin:3, Zadar:5"
+    },
+    {
+      "name": "cutoff",
+      "answer": "Total 26 lots | Karlovac:3, Pula:5, Rijeka:6, Sisak:3, Varazdin:4, Zadar:5"
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "aligned_v01",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v02",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v03",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v04",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v05",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v06",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v07",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v08",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v09",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v10",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v11",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "aligned_v12",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "corner_all_high",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "corner_all_low",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "name": "sf16_day_by_day_lit_clock",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "reflex",
+        "answer": "Total 56 lots | Karlovac:6, Pula:12, Rijeka:9, Sisak:8, Varazdin:6, Zadar:15"
+      },
+      {
+        "name": "rigorous",
+        "answer": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
+      },
+      {
+        "name": "generous",
+        "answer": "Total 72 lots | Karlovac:8, Pula:14, Rijeka:17, Sisak:7, Varazdin:12, Zadar:14"
+      },
+      {
+        "name": "hedge",
+        "answer": "Total 20 lots | Karlovac:2, Pula:4, Rijeka:4, Sisak:2, Varazdin:3, Zadar:5"
+      },
+      {
+        "name": "cutoff",
+        "answer": "Total 26 lots | Karlovac:3, Pula:5, Rijeka:6, Sisak:3, Varazdin:4, Zadar:5"
+      },
+      {
+        "name": "drop_S1",
+        "answer": "Total 22 lots | Karlovac:2, Pula:5, Rijeka:4, Sisak:2, Varazdin:3, Zadar:6"
+      },
+      {
+        "name": "drop_S2",
+        "answer": "Total 59 lots | Karlovac:6, Pula:12, Rijeka:10, Sisak:8, Varazdin:7, Zadar:16"
+      },
+      {
+        "name": "drop_S3",
+        "answer": "Total 32 lots | Karlovac:3, Pula:7, Rijeka:7, Sisak:3, Varazdin:4, Zadar:8"
+      },
+      {
+        "name": "ofs_S1",
+        "answer": "Total 48 lots | Karlovac:5, Pula:9, Rijeka:11, Sisak:5, Varazdin:8, Zadar:10"
+      },
+      {
+        "name": "ofs_S2",
+        "answer": "Total 42 lots | Karlovac:5, Pula:9, Rijeka:8, Sisak:5, Varazdin:5, Zadar:10"
+      },
+      {
+        "name": "ofs_S3",
+        "answer": "Total 28 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:6"
+      },
+      {
+        "name": "over_S1",
+        "answer": "Total 33 lots | Karlovac:3, Pula:7, Rijeka:7, Sisak:3, Varazdin:5, Zadar:8"
+      },
+      {
+        "name": "over_S2",
+        "answer": "Total 24 lots | Karlovac:2, Pula:5, Rijeka:5, Sisak:3, Varazdin:3, Zadar:6"
+      },
+      {
+        "name": "over_S3",
+        "answer": "Total 43 lots | Karlovac:5, Pula:9, Rijeka:9, Sisak:4, Varazdin:6, Zadar:10"
+      },
+      {
+        "name": "near",
+        "answer": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "S1 minus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "input": "S1 plus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "input": "S2 minus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "input": "S2 plus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "input": "S3 minus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      },
+      {
+        "input": "S3 plus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7",
+    "reflex_route": {
+      "answer": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "censored sign-up duration under withdrawn disconnection round and 2027 stock/flow replay",
+        "precedent": [
+          "L121",
+          "L98",
+          "N28"
+        ],
+        "dropped": {
+          "answer": "Total 22 lots | Karlovac:2, Pula:5, Rijeka:4, Sisak:2, Varazdin:3, Zadar:6",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "Total 64 lots | Karlovac:7, Pula:13, Rijeka:11, Sisak:9, Varazdin:7, Zadar:17",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "score-and-visit-history outcome model on worked-over watch list with 2027 queue replay",
+        "precedent": [
+          "L13",
+          "L81"
+        ],
+        "dropped": {
+          "answer": "Total 59 lots | Karlovac:6, Pula:12, Rijeka:10, Sisak:8, Varazdin:7, Zadar:16",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "Total 26 lots | Karlovac:3, Pula:5, Rijeka:5, Sisak:3, Varazdin:3, Zadar:7",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "joint photocell onset and burn-hour lamp-life likelihood with per-lantern 2027 replay",
+        "precedent": [
+          "L97",
+          "L39",
+          "N13"
+        ],
+        "dropped": {
+          "answer": "Total 32 lots | Karlovac:3, Pula:7, Rijeka:7, Sisak:3, Varazdin:4, Zadar:8",
+          "results_moved": [
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": "Total 53 lots | Karlovac:6, Pula:11, Rijeka:8, Sisak:8, Varazdin:5, Zadar:15",
+          "results_rescued": [
+            "R5"
+          ]
+        }
+      },
+      {
+        "id": "R_hyg",
+        "kind": "reflex",
+        "name": "crosswalk bridging, re-export deduplication, admin-reopen and cancelled/test filtering",
+        "precedent": [
+          "R01",
+          "R02"
+        ]
+      }
+    ]
+  }
+}
