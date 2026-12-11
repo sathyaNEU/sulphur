@@ -663,7 +663,7 @@
       "class": "dismissed own evidence",
       "move": "a trial's seasonal pattern assumed to recur for new works, age and calendar named as inseparable and left untested",
       "source": "task7/runs/arch7/run1.md (platform run on architecture 7, pasted by the author 2026-11-09)",
-      "quote": "Age and calendar effects cannot be separated completely. The lifetime calculation assumes the pilot\u2019s initial seasonal pattern recurs for new works. The uncertainty ranges do not cover this structural assumption."
+      "quote": "Age and calendar effects cannot be separated completely. The lifetime calculation assumes the pilot’s initial seasonal pattern recurs for new works. The uncertainty ranges do not cover this structural assumption."
     },
     {
       "id": "R33",
@@ -1663,7 +1663,7 @@
       "class": "modeling",
       "move": "daily onshore-wind salt-deposition and exponential rain-washout state-space model fitted across test-insulator intervals and simulated forward through a post-sampling coastal gale after recent section washes",
       "source": "task13 arch 6 (runs/run1.md and runs/run2.md, 2026-11-24): both Run 1 and Run 2 independently fitted onshore-wind ESDD accumulation with rain removal, spotted the 23-26 October gale after all October readings (5-20 Oct), and separated the 13 due sections (including Line 2 sections 1 and 6) from the 9 post-gale clean sections",
-      "quote": "fitted a daily ESDD state recurrence over 427 intervals ... lowest are Line 2 \u00a71 at 0.05854 and \u00a76 at 0.06104, while the nine post-gale sections are all <=0.00935 / Found the critical period the October readings miss: 23-26 October 2026, a high onshore-wind, essentially rain-free salt-deposition event"
+      "quote": "fitted a daily ESDD state recurrence over 427 intervals ... lowest are Line 2 §1 at 0.05854 and §6 at 0.06104, while the nine post-gale sections are all <=0.00935 / Found the critical period the October readings miss: 23-26 October 2026, a high onshore-wind, essentially rain-free salt-deposition event"
     },
     {
       "id": "R102",
@@ -2207,7 +2207,7 @@
       "class": "method shortcut",
       "move": "applied an incumbent sheet of own-price elasticities to a change that moves every substitute's price at once, where a cross-price response identified from one-at-a-time moves in the price history was needed",
       "source": "the client's reviewer guide of 2026-12-08, example 2 (guidelines/client/review-guide-2026-12-08.md, retail media, three volume estimates against a margin, accepted with both runs at 18); the quote is the page's record of the runs",
-      "quote": "The revenue team's sheet gives about \u221220% for every item, but when all three sizes rise together, shoppers who would have switched have nowhere cheaper to go, and the fall is about half that."
+      "quote": "The revenue team's sheet gives about −20% for every item, but when all three sizes rise together, shoppers who would have switched have nowhere cheaper to go, and the fall is about half that."
     },
     {
       "id": "L119",
@@ -2375,7 +2375,7 @@
       "class": "modeling",
       "move": "a low-temperature return-temperature pinch carried into a filed lower 2027 supply schedule from a supply and load return model fitted on normal-duty SCADA half-days and checked on a 2021-24 to 2025-26 split, with the plant-derate intervals fitted separately (capped, piecewise, Tobit and tree models) as a sensitivity, after a first draft on a simple load-fraction law had missed it; Dolina's pumping 7,956.40 MWh inside the golden's 7,262 to 7,993 band",
       "source": "task22/runs/v5_run1.md (v5 platform response 1 pasted 2026-12-10)",
-      "quote": "The earlier provisional deliverables were built on a flawed normal-duty return model and are not trustworthy as final ... A supply/load model with a fixed 66.6666667 \u00b0C denominator fits N records much better ... Dolina\u2019s low-temperature hydraulic burden displaces Slatina ... Dolina: 2,287.77, burden resting on 7,956.40 MWh pumping electricity, rank 3, Award"
+      "quote": "The earlier provisional deliverables were built on a flawed normal-duty return model and are not trustworthy as final ... A supply/load model with a fixed 66.6666667 °C denominator fits N records much better ... Dolina’s low-temperature hydraulic burden displaces Slatina ... Dolina: 2,287.77, burden resting on 7,956.40 MWh pumping electricity, rank 3, Award"
     },
     {
       "id": "R132",
@@ -2496,6 +2496,38 @@
       "move": "netting chance names with the shifted-date runs correctly, then taking the naming rate of a genuine slick from an outside proxy (the share of AIS-fitted boats in a fishing licence register, 0.813) instead of identifying it from the confirmed slicks' own named share netted for chance (0.566), so every sector's genuine share came out about 0.70 of the golden (Avon Lane 0.299 against 0.429, Brannock Deep 0.445 against 0.638) and four sectors dropped a tier; the flights' raw OIL share was kept as the reported share after a slope test on hours after the scene found no decay (a level correction a slope test cannot see)",
       "source": "task33/runs/run1.md (architecture 4 platform run 1 pasted 2026-12-11)",
       "quote": "Solve G=((m0/N)-f)/(a(1-f)). The fishing register gives a=335/412=0.813107 (77 of 412 licences not AIS; no sector-specific register exists)... hours-after-scene coefficient was 0.024 per 2 hours (SE 0.243); no outcome decay over 1.5-5.0 hours, so I did not apply a survival correction to flights"
+    },
+    {
+      "id": "R141",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "treating historical vacant-supply disconnection rounds (45-day eligibility, district-varying monthly rates) and open spells as independent right-censoring after verifying duration/class flatness via logistic regression, fitting a premise-class discrete geometric-plus-Weibull mixture sign-up model by censored MLE with seasonal daily kWh/day rates, and replaying calendar-2027 carry-in open stock plus mapped 2026 closures under zero 2027 disconnection rounds (6/6 districts inside band within 0.37% of golden: 6.79, 12.27, 14.93, 6.65, 11.74, 13.50 GWh)",
+      "source": "task22/runs/v6_run1.md (arch 6 platform response 1 pasted 2026-12-11)",
+      "quote": "Historical round/open spells were right-censoring, not natural new-contract events. Round eligibility was age at least 45 days at a first-of-month round; within district, selection was flat in duration and premise class, so censoring was treated as independent (logistic duration coefficient -0.0030 per 100 days, p 0.646; house p 0.063; small business p 0.077)... Daily spell duration was modelled as a premise-class mixture of a short-stay geometric component and a long-stay Weibull, fitted by maximum-likelihood censoring... The detail sheet's SJD totals are 41.075888 GWh from mapped 2026 closures plus 24.797146 GWh carry-in = 65.873034 GWh"
+    },
+    {
+      "id": "R142",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "reconstructing prior inspection history chronologically from a deduplicated top-score inspection ledger, fitting a pooled logistic regression on frozen risk score and prior visit outcome (never_visited vs cleared vs bypass_confirmed) to capture the 24-month rest-cycle transition, replaying the exact 2027 monthly top-score 24-month-rest dispatch queue (48,000 visits = 37,440 repeats + 10,560 first visits), and valuing active bypass probabilities at statutory class quantities times mid-month active year shares (6/6 exact to 0.0002 GWh: 4.909, 8.778, 6.440, 5.914, 4.179, 10.866 GWh)",
+      "source": "task22/runs/v6_run1.md (arch 6 platform response 1 pasted 2026-12-11)",
+      "quote": "I inferred a rest-cycle transition from repeat history rather than assuming the last finding is a permanent physical state: first inspections calibrate initial-cycle logit(p) = -4.254170 + 4.538639 x risk; repeats calibrate the following cycle logit(p) = -5.816264 + 4.538639 x risk + 0.771490 x prior bypass_confirmed... Reconstructed dispatch exactly using descending risk, 24-month month-index rest and district monthly quotas. The historical algorithm reproduced all 105,220 2024-26 visit assignments by supply, district and month."
+    },
+    {
+      "id": "R143",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "formulating and fitting a joint burn-hour Weibull lamp-life and photocell failed-on MLE recognizing that a failed-on photocell burns 24.0 h/day versus 11.3 h/day normal and accelerates state-triggered dark-lamp fault visits, then propagating per-lantern 2027 renewals across 1,024 fixed-seed paths conditioned on survival to 1 January through scheduled group rounds, LED conversion dates, fault-repair lags, and daily unlit lighting-up hours",
+      "source": "task22/runs/v6_run1.md (arch 6 platform response 1 pasted 2026-12-11)",
+      "quote": "Chose a joint failure model because cell condition is only observed at visits and a failed-on cell burns 24 h/day, accelerating lamp burn and therefore the dark-lamp fault that stops excess... For 1,024 fixed-seed simulated paths per lantern, the state at 1 January was conditioned on no attended fault since the last visit (including pending late-December fault lag), then future cell/lamp failures, fault attendance repairs resetting both, and scheduled events were propagated."
+    },
+    {
+      "id": "L129",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "fitting a joint burn-hour survival MLE strictly on the 1,036,924 closed consecutive attended intervals (omitting all 520,000 open right-censored spells alive on 1 January 2027, biasing lamp scale down 5.1% and 2027 excess burn up +4.5% to +5.6% in every district) and pooling photocell failure hazard across all six districts into a single global Weibull scale (2,768.525 d = 7.58 yr) under an unverified assertion of district homogeneity despite raw closed-visit failed-on shares spanning 15.76% to 25.09% (Chi2 = 6,917.1, joint MLE LRT = 8,641.91 on 5 df), missing all 6 of 6 districts (4.52, 6.69, 7.59, 4.22, 5.22, 6.77 vs golden 3.63, 7.46, 7.13, 2.96, 4.06, 8.15 GWh)",
+      "source": "task22/runs/v6_run1.md (arch 6 platform response 1 pasted 2026-12-11)",
+      "quote": "leaving 1,556,924 completed attended visits and 1,036,924 consecutive attended intervals... Maximum likelihood over interval type, duration and found cell state yielded lamp Weibull lifetime in burn hours: scale 15,212.650 h, shape 3.014583; photocell failed-on lifetime in calendar days: scale 2,768.525 d, shape 0.997638. Normal burn was 11.3 h/day per clause 5.1; failed-on burn 24.0 h/day. Hazards were common by district/class within precision."
     }
   ]
 }

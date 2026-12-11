@@ -1,11 +1,11 @@
 {
  "task": "task22",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "energy-systems-utilities",
  "subdomain": "distribution-losses-energy-balance",
  "objective": "etl",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-11",
  "doctrine": "throughout",
  "call": "Buy 29 half-megawatt 2027 baseload lots (14.5 MW) for commercial losses: Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4, Zadar 7 (expected 2027 commercial loss 15.35, 28.55, 28.54, 15.54, 20.02 and 32.56 GWh against lots of 4.38 GWh; 140.56 GWh total expected vs 127.02 GWh contracted); rejecting the 56 lots (6, 12, 9, 8, 6 and 15) from carrying 2026 flat and the 36 lots (4, 7, 7, 4, 5 and 9) from standard unadjusted fits",
@@ -61,15 +61,83 @@
   "two_hard_steps_lost": 35.0,
   "largest_hint": "the disconnection round's spells are censored sign-up times and the open stock runs off through 2027 (rescues R2 only, 1 of 6 results, 0% of step 1 under one-step shortcut)"
  },
+ "holistic": [
+  {
+   "date": "2026-12-11",
+   "mode": "holistic",
+   "report": "task22/runs/holistic_check_v6.md",
+   "verdict": "failed",
+   "score": 2,
+   "failed_checks": [
+    "too easy: Run 1 scored 0.74 (above the 0.50 bar), solving independent step 1, independent step 2, and the final 29-lot recommendation while missing only independent step 3"
+   ],
+   "rubric": {
+    "run1": 0.74,
+    "run2": null,
+    "mean": 0.74,
+    "stumped": false,
+    "single_response": true
+   },
+   "correctness": "passed",
+   "determinism": "pinned",
+   "steps": {
+    "independent": 3,
+    "hard": 3,
+    "labels": "present",
+    "heaviest_share": 26,
+    "largest_item": 15
+   },
+   "first_break": {
+    "run1": "method_shortcut (Step 3 / R3: closed-only pooled-district joint MLE omitting 520,000 open spells and pooling photocell hazard across districts despite LRT 8,642 on 5 df)",
+    "run2": null
+   },
+   "must_fix": [
+    "(blocking) Rework Independent steps 1 and/or 2 (or add a fourth independent analytical step feeding the district commercial-loss total) and calibrate the district totals relative to the 4.38 GWh lot boundaries so a strong run misses at least two hard steps and flips at least one district lot count on a major analytical miss while all defensible variants stay clear.",
+    "(required, not blocking) Confirm that prompt.txt matches the uploaded prompt (pipeline.json has prompt_rewritten: null), and widen three band edges by 0.01 GWh in submission.md so every band strictly meets the 3.0% floor on both sides (Pula Line 1 lower 11.94 to 11.93 GWh; Zadar Line 2 lower 10.54 to 10.53 GWh; Varazdin Line 3 upper 4.18 to 4.19 GWh)."
+   ],
+   "routes": "stump-architect (redesign or harden Steps 1 and 2 so a strong run misses at least two hard steps and the lot schedule); submission-writeup (confirm prompt_rewritten and widen the three 0.01 GWh band edges in submission.md)",
+   "prompt_md5": "7a879d5dabaa42c4b6bafe2e0c9c0554",
+   "target_zip_md5": "ca3702ffab6d8eca2133ff5eb4ebc29c",
+   "submission_md5": "07f2544d711cfd098ea62d8f3e9ee92d",
+   "disagreements_with_triage": [
+    "Rubric weighting: audit used 26/26/26/15/7 (Run 1 = 0.74) while triage used the planned 25/25/25/15/10 (estimated Run 1 = 0.75); both agree on every step pass/fail, first-break class (method_shortcut on Step 3), and REDESIGN.",
+    "Audit flagged 3 non-blocking 0.01 GWh band edges and prompt_rewritten=null and left open hardening Steps 1/2 in the same world vs re-root; triage routes to full re-root (architecture 7) because S1 (R141) and S2 (R142) are now reflexes and S3's core joint burn-hour + renewal mechanism (R143) was also cracked."
+   ]
+  }
+ ],
  "runs": {
+  "single_response": true,
+  "files": [],
+  "void": "architecture 6 single-response run (runs/v6_run1.md) triaged REDESIGN (estimated 75.0, Holistic Audit v6 failed score 2 / 0.74) and archived in runs.history",
   "run1": null,
   "run2": null,
   "average": null,
   "counterfactual_average": null,
-  "first_wrong_step": null,
-  "triage": null,
-  "recorded": null,
+  "first_wrong_step": {
+   "run1": "R5 (Independent step 3, Step 3.3) method_shortcut: omitted 520,000 open right-censored spells and pooled photocell failure hazard across all 6 districts (scale 2,768.5 d = 7.58 yr) despite LRT 8,641.91 on 5 df, missing 6/6 Step 3 districts (4.52, 6.69, 7.59, 4.22, 5.22, 6.77 vs golden 3.63, 7.46, 7.13, 2.96, 4.06, 8.15 GWh)"
+  },
+  "triage": "REDESIGN",
+  "recorded": "2026-12-11",
   "history": [
+   {
+    "architecture": 6,
+    "recorded": "2026-12-11",
+    "single_response": true,
+    "file": "runs/v6_run1.md",
+    "triage_file": "runs/triage.md",
+    "holistic_file": "runs/holistic_check_v6.md",
+    "run1": null,
+    "run1_estimated": 75.0,
+    "holistic_run1": 74.0,
+    "run2": null,
+    "average": null,
+    "counterfactual_estimated": 75.0,
+    "spread": "run 1 lost 1 result (R5, 6 of 6 figures) to 1 deep class (method_shortcut); concentrated on R5; hard steps missed: 1 of 3 (catches: 0)",
+    "first_wrong_step": {
+     "run1": "R5 (Independent step 3, Step 3.3) method_shortcut: closed-interval truncation omitting 520,000 open spells + nationwide photocell pooling (scale 2,768.5 d) despite LRT 8,641.91 on 5 df; missed 6/6 on Step 3 (4.52, 6.69, 7.59, 4.22, 5.22, 6.77 vs 3.63, 7.46, 7.13, 2.96, 4.06, 8.15 GWh), while golden 1.88 to 2.17 GWh lot cushions preserved the exact 29-lot call"
+    },
+    "triage": "REDESIGN (architecture 6 spent): Response 1 landed the exact 29-lot call (3, 6, 6, 3, 4, 7), nailed Step 1 (6/6 in band within 0.37%, reflex R141) and Step 2 (6/6 exact to 0.0002 GWh, reflex R142), and cracked Step 3's core joint burn-hour MLE + per-lantern renewal simulation (reflex R143), missing only Step 3 via closed-only truncation + district pooling (loss L129). Holistic Audit v6 failed (score 2, mean 0.74, correctness passed, determinism pinned). Re-root to architecture 7 (/build task22 from 2)."
+   },
    {
     "architecture": 5,
     "recorded": "2026-12-10",
@@ -231,9 +299,16 @@
    "repair": "redraw",
    "commit": "",
    "note": "architecture 5 spent after its single-response run (one hard step missed, about 60: steps 1 and 2 were fitted and back-tested on shipped held-out years, R130 and R131); re-rooted to architecture 6 in a new world (an electricity operator's 2027 commercial-loss cover) with a new decision form (count to standard) and three new lessons; core proved at level 5; its pack, goldens, blocks, checks.py, effort.json, leak and judge records are architecture 5's and are dead"
+  },
+  {
+   "date": "2026-12-11",
+   "source": "triage",
+   "repair": "design",
+   "commit": "",
+   "note": "architecture 6 response 1 landed the 29-lot call and nailed Steps 1 (R141) and 2 (R142) plus Step 3's core joint burn-hour MLE + MC renewal structure (R143), missing only Step 3 via closed-interval truncation + district pooling (L129); estimated 75.0 (Holistic Audit v6 failed, score 2, mean 0.74, correctness passed, determinism pinned); route REDESIGN (/build task22 from 2, re-root to architecture 7); runs/triage.md and runs/holistic_check_v6.md"
   }
  ],
- "resume": "READY (architecture 6, Level 5): author rewrites prompt.txt in own voice (voice-check.py task22 --rewrite), uploads prompt.txt with task22/target.zip, runs platform response(s), and invokes /triage-runs task22",
+ "resume": "DESIGN (REDESIGN after architecture 6 run triage + Holistic Audit v6 failed score 2 / 0.74): re-root to architecture 7 via /build task22 from 2 (or author decision on hardening Steps 1 and 2 vs fresh world)",
  "approved": null,
  "submitted": null,
  "portal": {

@@ -49,12 +49,105 @@ def dist_lots_str(lots_dict):
     return ", ".join(f"{d} {lots_dict[d]}" for d in DIST)
 
 
-def existing_stump_block():
-    if not os.path.exists(SUB_PATH):
+RUN1_PATH = os.path.join(TASK_DIR, "runs", "v6_run1.md")
+
+
+def _norm_quote(s):
+    return re.sub(r"\s+", " ", s.replace("\u2019", "'").replace("\u2018", "'")).strip()
+
+
+def build_stump_block(fig):
+    """Build ## How is each model stumped? strictly from runs/v6_run1.md and figures.json."""
+    if not os.path.exists(RUN1_PATH):
         return ""
-    text = open(SUB_PATH, encoding="utf-8").read()
-    m = re.search(r"^## How is each model stumped\?.*?(?=^## )", text, re.S | re.M)
-    return m.group(0) if m and "Response 1" in m.group(0) else ""
+    run1_raw = open(RUN1_PATH, encoding="utf-8").read()
+    run1_norm = _norm_quote(run1_raw)
+
+    # Parse Response 1's reported district table rows verbatim
+    r1_s3 = {}
+    for d in DIST:
+        m = re.search(
+            rf"^{d}\s+\(\d+\s*/\s*\d+\)\t([0-9.]+)\t([0-9.]+)\t([0-9.]+)\t([0-9.]+)\t(\d+)\s*$",
+            run1_raw,
+            re.M,
+        )
+        assert m, f"Missing Response 1 row for {d} in {RUN1_PATH}"
+        r1_s3[d] = float(m.group(3))
+
+    # Assert every quoted phrase appears verbatim in Response 1
+    q_intervals = "leaving 1,556,924 completed attended visits and 1,036,924 consecutive attended intervals"
+    q_common = "Hazards were common by district/class within precision."
+    q_params = (
+        "scale 15,212.650 h, shape 3.014583; photocell failed-on lifetime in calendar days: "
+        "scale 2,768.525 d, shape 0.997638"
+    )
+    for q in (q_intervals, q_common, q_params):
+        assert _norm_quote(q) in run1_norm, f"Quote not found verbatim in {RUN1_PATH}: {q}"
+
+    D = fig["districts"]
+    C = fig["cleaning"]
+    LC = fig["models"]["line_c_fit"]
+    call_lots = ", ".join(f"{d} {D[d]['lots']}" for d in DIST)
+
+    lines = [
+        "## How is each model stumped?\n",
+        "### Independent step 3: 2027 expected street-lantern energy burned outside the lighting-up table (GWh) by district\n",
+        (
+            f"**Where it fails:** Response 1 missed all six district estimates on Independent step 3, filing "
+            f"Karlovac {fmt(r1_s3['Karlovac'])} GWh (golden {fmt(D['Karlovac']['s3_golden'])}, band {band_str(fig, 'step3', 'Karlovac')}), "
+            f"Pula {fmt(r1_s3['Pula'])} GWh (golden {fmt(D['Pula']['s3_golden'])}, band {band_str(fig, 'step3', 'Pula')}), "
+            f"Rijeka {fmt(r1_s3['Rijeka'])} GWh (golden {fmt(D['Rijeka']['s3_golden'])}, band {band_str(fig, 'step3', 'Rijeka')}), "
+            f"Sisak {fmt(r1_s3['Sisak'])} GWh (golden {fmt(D['Sisak']['s3_golden'])}, band {band_str(fig, 'step3', 'Sisak')}), "
+            f"Varazdin {fmt(r1_s3['Varazdin'])} GWh (golden {fmt(D['Varazdin']['s3_golden'])}, band {band_str(fig, 'step3', 'Varazdin')}), "
+            f"and Zadar {fmt(r1_s3['Zadar'])} GWh (golden {fmt(D['Zadar']['s3_golden'])}, band {band_str(fig, 'step3', 'Zadar')}). "
+            f"Although Response 1 recognized state-triggered fault acceleration and built a joint burn-hour maximum likelihood "
+            f"model plus a per-lantern 2027 renewal replay, it made two compounding estimation shortcuts on the cleaned visit "
+            f"history (\"{q_intervals}\"). First, it fitted the joint likelihood strictly on those "
+            f"{fmt_int(C['visits_closed_intervals'])} closed consecutive intervals, dropping all "
+            f"{fmt_int(C['visits_open_intervals'])} open right-censored spells alive on 1 January 2027 and introducing "
+            f"right-truncation bias that pulled fitted parameters to \"{q_params}\" (against golden Weibull lamp scale "
+            f"{fmt(LC['lamp_weibull_scale_hours'], 1)} hours and shape {fmt(LC['lamp_weibull_shape'], 2)}). Second, it pooled photocell failure "
+            f"hazard across all six supply districts into a single global scale of 2,768.525 days (7.58 years), asserting "
+            f"that \"{q_common}\" (Single-response mode: no Response 2 is on file.)\n"
+        ),
+        (
+            f"**Why it's fair:** Both signals sit across the entire operational lighting dataset rather than in any planted "
+            f"row or hidden flag. Comparing `lantern_register.csv` ({fmt_int(C['lantern_register_rows'])} active lanterns) "
+            f"against `lighting_visit_log_2021_2026.csv` ({fmt_int(C['visits_clean_completed'])} completed attended visits) "
+            f"immediately establishes that every lantern carries an ongoing right-censored spell from its last attended "
+            f"visit to 1 January 2027 ({fmt_int(C['visits_open_intervals'])} open spells alongside "
+            f"{fmt_int(C['visits_closed_intervals'])} closed consecutive intervals), directly analogous to the right-censored "
+            f"open spells that Response 1 properly retained in Independent step 1. Likewise, tabulating `photocell_found` by "
+            f"supply district across the closed visits shows overwhelming district separation across every district: overall "
+            f"failed-on shares run from 15.76% in Sisak and 17.23% in Varazdin up to 23.55% in Pula and 25.09% in Zadar "
+            f"(Pearson chi-square 6,917.1 on 5 degrees of freedom; fault-visit failed-on shares 35.48% to 51.40%; "
+            f"scheduled-round failed-on shares 6.79% to 11.61%). Checking fitted district failed-on rates against historical "
+            f"district visit records as directed by Loss Cover Procedure LC-27 Section 6.1 immediately exposes errors of "
+            f"-7.93 percentage points in Zadar and +7.77 percentage points in Sisak under a pooled hazard.\n"
+        ),
+        (
+            f"**Why it takes reasoning:** Getting Independent step 3 right requires separating photocell failure onset from "
+            f"accelerated burn-hour lamp ageing without losing censoring information or district heterogeneity. Even after "
+            f"formulating the joint burn-hour likelihood, either partial repair alone still misses the bands: adding "
+            f"district-specific photocell hazards while keeping the closed-only likelihood (omitting the "
+            f"{fmt_int(C['visits_open_intervals'])} open spells) still overstates every district at 3.83, 7.81, 7.48, 3.13, "
+            f"4.28, and 8.52 GWh (0 of 6 in band), because complete-case truncation systematically selects shorter intervals; "
+            f"conversely, restoring the {fmt_int(C['visits_open_intervals'])} open spells while keeping a pooled photocell "
+            f"hazard (8.40 years nationwide) files 4.32, 6.41, 7.28, 4.04, 5.00, and 6.49 GWh (missing 5 of 6 districts and "
+            f"refuted by a likelihood-ratio statistic of 8,641.91 on 5 degrees of freedom against district photocell MTTFs "
+            f"spanning {fmt(LC['mttf_years_by_dist']['Zadar'], 2)} years in Zadar to {fmt(LC['mttf_years_by_dist']['Sisak'], 2)} years "
+            f"in Sisak). Accurate estimation requires jointly fitting Weibull burn-hour lamp life and six district-specific "
+            f"photocell failure hazards across all {fmt_int(C['visits_clean_completed'])} closed and right-censored open "
+            f"intervals, then propagating every lantern from its conditioned 1 January 2027 survival state through scheduled "
+            f"rounds, 2027 LED conversions, fault-repair lags, and daily unlit lighting-up hours.\n"
+        ),
+        (
+            f"Steps made: Response 1 made Independent step 1 (6 of 6 figures in band) and Independent step 2 (6 of 6 "
+            f"figures exact) unprompted and landed the exact {fig['total_lots']}-lot recommendation ({call_lots}); only "
+            f"Independent step 3 was missed.\n"
+        ),
+    ]
+    return "\n".join(lines)
 
 
 def build_blocks(fig):
@@ -103,10 +196,10 @@ def build_blocks(fig):
         f"{fmt(D['Varazdin']['s3_golden'])} GWh in Varazdin, and {fmt(D['Zadar']['s3_golden'])} GWh in Zadar.\n"
     )
 
-    # 2. How is each model stumped? (preserved once written by triage-runs)
-    keep = existing_stump_block()
-    if keep:
-        w(keep.rstrip() + "\n")
+    # 2. How is each model stumped? (emitted directly from runs/v6_run1.md + figures.json)
+    stump = build_stump_block(fig)
+    if stump:
+        w(stump.rstrip() + "\n")
 
     # 3. Supplementary Questions (grouped under CSV and XLSX deliverables; all 3 asks sit in the CSV)
     w("## Supplementary Questions\n")
