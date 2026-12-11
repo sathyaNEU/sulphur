@@ -663,7 +663,7 @@
       "class": "dismissed own evidence",
       "move": "a trial's seasonal pattern assumed to recur for new works, age and calendar named as inseparable and left untested",
       "source": "task7/runs/arch7/run1.md (platform run on architecture 7, pasted by the author 2026-11-09)",
-      "quote": "Age and calendar effects cannot be separated completely. The lifetime calculation assumes the pilot\u2019s initial seasonal pattern recurs for new works. The uncertainty ranges do not cover this structural assumption."
+      "quote": "Age and calendar effects cannot be separated completely. The lifetime calculation assumes the pilot’s initial seasonal pattern recurs for new works. The uncertainty ranges do not cover this structural assumption."
     },
     {
       "id": "R33",
@@ -1663,7 +1663,7 @@
       "class": "modeling",
       "move": "daily onshore-wind salt-deposition and exponential rain-washout state-space model fitted across test-insulator intervals and simulated forward through a post-sampling coastal gale after recent section washes",
       "source": "task13 arch 6 (runs/run1.md and runs/run2.md, 2026-11-24): both Run 1 and Run 2 independently fitted onshore-wind ESDD accumulation with rain removal, spotted the 23-26 October gale after all October readings (5-20 Oct), and separated the 13 due sections (including Line 2 sections 1 and 6) from the 9 post-gale clean sections",
-      "quote": "fitted a daily ESDD state recurrence over 427 intervals ... lowest are Line 2 \u00a71 at 0.05854 and \u00a76 at 0.06104, while the nine post-gale sections are all <=0.00935 / Found the critical period the October readings miss: 23-26 October 2026, a high onshore-wind, essentially rain-free salt-deposition event"
+      "quote": "fitted a daily ESDD state recurrence over 427 intervals ... lowest are Line 2 §1 at 0.05854 and §6 at 0.06104, while the nine post-gale sections are all <=0.00935 / Found the critical period the October readings miss: 23-26 October 2026, a high onshore-wind, essentially rain-free salt-deposition event"
     },
     {
       "id": "R102",
@@ -2207,7 +2207,7 @@
       "class": "method shortcut",
       "move": "applied an incumbent sheet of own-price elasticities to a change that moves every substitute's price at once, where a cross-price response identified from one-at-a-time moves in the price history was needed",
       "source": "the client's reviewer guide of 2026-12-08, example 2 (guidelines/client/review-guide-2026-12-08.md, retail media, three volume estimates against a margin, accepted with both runs at 18); the quote is the page's record of the runs",
-      "quote": "The revenue team's sheet gives about \u221220% for every item, but when all three sizes rise together, shoppers who would have switched have nowhere cheaper to go, and the fall is about half that."
+      "quote": "The revenue team's sheet gives about −20% for every item, but when all three sizes rise together, shoppers who would have switched have nowhere cheaper to go, and the fall is about half that."
     },
     {
       "id": "L119",
@@ -2375,7 +2375,7 @@
       "class": "modeling",
       "move": "a low-temperature return-temperature pinch carried into a filed lower 2027 supply schedule from a supply and load return model fitted on normal-duty SCADA half-days and checked on a 2021-24 to 2025-26 split, with the plant-derate intervals fitted separately (capped, piecewise, Tobit and tree models) as a sensitivity, after a first draft on a simple load-fraction law had missed it; Dolina's pumping 7,956.40 MWh inside the golden's 7,262 to 7,993 band",
       "source": "task22/runs/v5_run1.md (v5 platform response 1 pasted 2026-12-10)",
-      "quote": "The earlier provisional deliverables were built on a flawed normal-duty return model and are not trustworthy as final ... A supply/load model with a fixed 66.6666667 \u00b0C denominator fits N records much better ... Dolina\u2019s low-temperature hydraulic burden displaces Slatina ... Dolina: 2,287.77, burden resting on 7,956.40 MWh pumping electricity, rank 3, Award"
+      "quote": "The earlier provisional deliverables were built on a flawed normal-duty return model and are not trustworthy as final ... A supply/load model with a fixed 66.6666667 °C denominator fits N records much better ... Dolina’s low-temperature hydraulic burden displaces Slatina ... Dolina: 2,287.77, burden resting on 7,956.40 MWh pumping electricity, rank 3, Award"
     },
     {
       "id": "R132",
@@ -2568,6 +2568,30 @@
       "move": "per-ring odd/even split-half plus leave-node-out district combined IV correcting heterogeneous finite-sample binomial errors-in-variables attenuation when inspection counts visibly vary 6x-8x across units (10-14 vs 60-95 checks/node), variance decomposition shows reliability 0.21 to 0.63, and 2026 district-mean RMSE beats naive OLS on every unit (7/7 rings inside band: BRN-03 13.48, LUG-06 9.29, STG-07 7.11)",
       "source": "task6/runs/arch12_round1_run1.md (arch 12 platform response 1 pasted 2026-12-11)",
       "quote": "check counts vary widely by ring (10-14/node BRN, 22-28 LUG, about 60-95 most others)... reliability (about 0.21 BRN, 0.40 LUG, 0.6-0.7 BAS/GEN/LAU/ZUR, 0.63 STG). I modeled the true rate by splitting checks into independent halves p0 (endogenous) and p1 (instrument), adding leave-node-out district mean rate as a second instrument... BRN-03 13.475387, LUG-06 9.292988, STG-07 7.111556."
+    },
+    {
+      "id": "R149",
+      "kind": "reflex",
+      "class": "causal-survival-selection",
+      "move": "bypassing time-dependent competing-risks survival modeling on mid-stay immortal-time bias by slicing a clean observable Day-0 sub-cohort (<1.0 h activation cluster separated by an empty 0.48 to 4.08 h gap with no unobserved confounding, n=2,843) and fitting pooled multinomial logistic regression plus OLS severity standardized over all 6,000 terminal records (6/7 terminals in band, exact Wave-1 call landed)",
+      "source": "task6/runs/run1.md (arch 13 platform response 1 pasted 2026-12-11)",
+      "quote": "Historical priority is not a Day-0 sample: activation-time clusters sit near discharge (<1.0 h) and in terminal-shifted mid-stay windows (~28-56 h; PRU ~36-48 h, VAN ~32-56 h), final priority is only observed when activation precedes exit... cohort = 2,843 deduplicated priority records with activation < 1.0 h... Fitted pooled multinomial logistic regression across terminals with terminal intercepts versus CGY-03... Predicted over every deduplicated 2024-2026 record at each terminal (6,000 each)."
+    },
+    {
+      "id": "R150",
+      "kind": "reflex",
+      "class": "functional-form-heterogeneity",
+      "move": "joining a separate contract-year agreement file and fitting per-terminal class-blocked quadratic Ridge regressions with compression-covariate interactions under 5-fold CV when opposite-signed curved class slopes sit on a clean high-R^2 (0.90 to 0.97) tabular surface (7/7 terminals reproduced within 0.10 hrs: TOR-05 284.73, CGY-03 123.54, MTL-06 159.70)",
+      "source": "task6/runs/run1.md (arch 13 platform response 1 pasted 2026-12-11)",
+      "quote": "per-terminal Ridge alpha=1.0, class-blocked quadratic design in compression c=pct/10 (c and c²), temperature t=(C-6)/10, utilization u=(pct-72)/5, plus c x t and c x u... 5-fold CV RMSE/R²: CGY-03 14.05/0.9635; MTL-06 14.05/0.9721; TOR-05 13.81/0.9610... Linear compression underfit (16.41-23.14 h; TOR-05 23.14, MTL-06 22.90)."
+    },
+    {
+      "id": "R151",
+      "kind": "reflex",
+      "class": "demand-system-substitution",
+      "move": "pivoting long-format multi-window daily demand and effective-dated tariff tables to wide terminal-day panels and fitting simultaneous 3x3 cross-price log-volume OLS (rejecting own-price-only regressions when cross-price t-values exceed 8 and R^2 is 0.95 to 0.98), capturing both strong substitution (WPG-04 133.73) and dual-turn complementarity (HAL-07 472.70) and landing the exact Wave-1 call",
+      "source": "task6/runs/run1.md (arch 13 platform response 1 pasted 2026-12-11)",
+      "quote": "per terminal x window OLS on log daily TEU volume; features rail=(index-100)/10, statutory-holiday indicator, annual sin/cos harmonics h=1,2, year-2025, and all three window surcharges (CAD/TEU minus 50/38/28 baselines) entering every equation... Gate own-price-only: contradicts precisely estimated cross-price coefficients (all fitted cross t-values exceed 8; HAL-07 cross terms negative, WPG-04 large positive)."
     }
   ]
 }

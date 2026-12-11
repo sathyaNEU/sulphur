@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "RUNS",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 6,
+ "stage_name": "runs",
  "updated": "2026-12-11",
  "architecture": 13,
  "loops": 0,
@@ -125,17 +125,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": null,
+  "run1": 75.0,
   "run2": null,
-  "average": null,
-  "counterfactual_average": null,
+  "average": 75.0,
+  "counterfactual_average": 83.3,
   "first_wrong_step": {
-   "run1": "",
+   "run1": "R2 PRU-02 117.50 vs [118.72, 134.72] via Day-0 <1.0h cohort pooled multinomial logit C=0.3 (defensible_alternative; holistic audit scores 1.00); R4 Step 3 semi-log log Q ~ P extrapolating PEAK_DAY to CAD 67-68 (MTL-06 194.96, HAL-07 472.70; method_shortcut in triage vs defensible in holistic audit); exact Wave-1 call LANDED",
    "run2": ""
   },
-  "triage": null,
+  "triage": "REDESIGN",
   "recorded": "2026-12-11",
-  "note": "archived arch 12 run 1 (not stumped, 0/3 fired, R146-R148 logged); architecture 13 (Boreal Intermodal Freight Corp., Canada, CAD, seed 61301) READY for platform upload",
+  "note": "arch 13 Response 1 FAILED stump bar (Holistic Audit v6 failed, score 2 = too easy, Run 1 fair rubric 1.00; triage raw 75.0, counterfactual 83.3; exact Wave-1 call TOR-05, HAL-07, PRU-02 landed; all 3 mechanisms cracked unprompted -> R149-R151 logged); route REDESIGN to arch 14",
   "history": [
    {
     "architecture": 6,
@@ -201,6 +201,21 @@
      "run2": "none (single-response mode)"
     },
     "triage": "REDESIGN"
+   },
+   {
+    "architecture": 13,
+    "date": "2026-12-11",
+    "run1": 75.0,
+    "run2": null,
+    "average": 75.0,
+    "counterfactual_average": 83.3,
+    "holistic_v6_run1": 100.0,
+    "first_wrong_step": {
+     "run1": "Landed exact Wave-1 call (TOR-05, HAL-07, PRU-02; 108/110 cw) and cracked all 3 mechanisms: S1 via <1.0h Day-0 cohort logit (R149), S2 exact 7/7 via class-blocked quadratic Ridge (R150), S3 3x3 cross-window substitution/complementarity via semi-log OLS (R151); missed only Step 1 PRU-02 by 1.22k and Step 3 log-log vs semi-log functional form.",
+     "run2": ""
+    },
+    "triage": "REDESIGN",
+    "lesson": "Prompt sentence 2 telegraphed all three regime shifts; Step 1 observable Day-0 sub-cohort (n=2,843, empty 0.48-4.08h gap, no unobserved confounding) allowed bypassing survival/time-dependent modeling; high-R^2 (0.91-0.98) joined tables in Steps 2 and 3 yielded immediately to standard class-blocked quadratic Ridge CV and wide-pivoted 3-price OLS. Logged R149, R150, R151."
    }
   ],
   "archived": [
@@ -217,7 +232,10 @@
    "runs/arch12_round1_run1.md"
   ],
   "single_response": true,
-  "files": []
+  "files": [
+   "runs/run1.md"
+  ],
+  "holistic_v6_run1": 100.0
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -540,6 +558,34 @@
     "prompt.txt": "7be578d2669445d6b3486cd9191a49b1",
     "target.zip": "d8ac556c81a5a8752c4d20f279342ca2",
     "submission.md": "578d58eb1ac2b4eb590c7309df9e7c4e"
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "mode": "holistic",
+   "architecture": 13,
+   "report": "runs/holistic_check_v6.md",
+   "verdict": "failed",
+   "score": 2,
+   "rubric": {
+    "run1": 1.0,
+    "run2": null,
+    "mean": 1.0,
+    "stumped": "failed (1.00 >= 0.50; single-response mode on Response 1)"
+   },
+   "correctness": "passed",
+   "determinism": "pinned",
+   "depth_level": 5,
+   "must_fix": [
+    "BLOCKING: Task is too easy (Run 1 fair score 1.00 vs < 0.50 bar; even strict log-log bands give 0.75-0.80). Redesign >= 2 independent hard steps: drop prompt telegraphing of regime shifts, remove the (0.48, 4.08)h empty-band Day-0 cohort bypass in Step 1, and replace high-R^2 (0.91-0.98) tabular regressions in Steps 2 and 3.",
+    "REQUIRED (if adapted): Add Day-0 <1.0h logit and 3x3 semi-log to Alternatives Box and widen PRU-02 Step 1 (115.0-135.0) and Step 3 bands or keep 2027 plan fees inside <= 61.1 CAD support."
+   ],
+   "routes": "stump-architect (redesign core to architecture 14)",
+   "md5s": {
+    "prompt.txt": "7be578d2669445d6b3486cd9191a49b1",
+    "target.zip": "d8ac556c81a5a8752c4d20f279342ca2",
+    "submission.md": "578d58eb1ac2b4eb590c7309df9e7c4e",
+    "run1.md": "cb79d8c1106d6f8d35f0e18d8d58cd9c"
    }
   }
  ],
