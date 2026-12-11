@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""verify.py: the independent verifier. It reads only the bundle (target/, golden/, submission.md, figures.json for
-the bands it checks against) on its own code path: no core, reader or results import, its own CSV and workbook
-parsing, its own likelihood (the residual life integrated numerically, not the closed form), its own optimiser, a
-deterministic quadrature for the radar's catch in place of draws, and its own transit models (log-linear and a Poisson
-fit by iterated least squares). A figure its own forms land outside the band is a WARN finding, never a band edit.
+"""verify.py: the independent verifier. It reads only the bundle (target/, golden/, submission.md and figures.json
+for the bands and the fitted lifetime law it checks against) on its own code path: no core, reader or results
+import, its own CSV and workbook parsing, its own quadrature for the radar's catch (half-hour birth points, lifetime
+quantiles), its own clock netting, its own step 2 likelihood (scipy, its own age law and survival) and its own transit
+fits. A figure its own forms land outside the band is a WARN finding, never a band edit.
 
     python3 task33/generator/verify.py
 """
@@ -13,9 +13,7 @@ import json
 import math
 import os
 import re
-import subprocess
 import sys
-import zipfile
 
 import numpy as np
 from openpyxl import load_workbook
@@ -25,8 +23,6 @@ TASK = os.path.dirname(HERE)
 T = os.path.join(TASK, "target")
 GD = os.path.join(TASK, "golden")
 T0 = dt.datetime(2021, 1, 1, tzinfo=dt.timezone.utc)
-SCHEME = dt.datetime(2025, 7, 1, tzinfo=dt.timezone.utc)
-LINES = (75.0, 150.0)
 OUT = []
 
 
@@ -51,280 +47,177 @@ def h(s):
     return (t - T0).total_seconds() / 3600.0
 
 
-_ERF = np.frompyfunc(math.erf, 1, 1)
-
-
-def Phi(x):
-    return 0.5 * (1.0 + np.asarray(_ERF(np.asarray(x, float) / math.sqrt(2.0)), dtype=float))
-
-
-# -------------------------------------------------------------------------------- residual life, numerically
-UG = np.concatenate([np.linspace(0, 2, 401)[:-1], np.geomspace(2, 3000, 3000)])
-
-
-def surv(form, th, x):
-    x = np.maximum(np.asarray(x, float), 1e-9)
-    if form == "lognormal":
-        return 1.0 - Phi((np.log(x) - th[0]) / th[1])
-    return np.exp(-(x / th[1]) ** th[0])
-
-
-def surv_res(form, th, g):
-    s = surv(form, th, UG)
-    cum = np.concatenate([[0.0], np.cumsum((s[1:] + s[:-1]) / 2 * np.diff(UG))])
-    tail = cum[-1] - np.interp(g, UG, cum)
-    return np.clip(tail / cum[-1], 0, 1)
-
-
-def loglik(finds, form, th):
-    """finds packed once: gaps G (inf padded), seen S, sighting P; the residual survivor by one interpolation."""
-    if min(th) <= 0.02:
-        return -1e18
-    Gp, Sp, Pp, last = finds
-    s = surv(form, th, UG)
-    cum = np.concatenate([[0.0], np.cumsum((s[1:] + s[:-1]) / 2 * np.diff(UG))])
-    fin = np.isfinite(Gp)
-    Sg = np.where(fin, np.clip((cum[-1] - np.interp(np.where(fin, Gp, 0), UG, cum)) / cum[-1], 0, 1), 0.0)
-    n, m = Gp.shape
-    Sfull = np.column_stack([np.ones(n), Sg, np.zeros(n)])
-    f = np.where(fin, np.where(Sp, Pp, 1 - Pp), 1.0)
-    cp = np.column_stack([np.ones(n), np.cumprod(f, 1)])
-    pr = np.maximum(Sfull[:, :-1] - Sfull[:, 1:], 0) * cp
-    idx = np.arange(m + 1)[None, :]
-    lk = np.sum(np.where(idx >= last[:, None], pr, 0.0), 1)
-    return float(np.sum(np.log(np.maximum(lk, 1e-300))))
-
-
-def pack_finds(FL):
-    m = max(len(g) for g, _, _ in FL)
-    n = len(FL)
-    Gp, Sp, Pp = np.full((n, m), np.inf), np.zeros((n, m), bool), np.ones((n, m))
-    last = np.zeros(n, int)
-    for i, (g, sn, p) in enumerate(FL):
-        Gp[i, :g.size], Sp[i, :g.size], Pp[i, :g.size] = g, sn, p
-        last[i] = int(np.max(np.nonzero(sn)[0]) + 1) if sn.any() else 0
-    return Gp, Sp, Pp, last
-
-
-def nelder_mead(f, x0, step, iters=220):
-    pts = [np.array(x0, float)] + [np.array(x0, float) + np.eye(len(x0))[i] * step[i] for i in range(len(x0))]
-    vals = [f(p) for p in pts]
-    for _ in range(iters):
-        o = np.argsort(vals)
-        pts, vals = [pts[i] for i in o], [vals[i] for i in o]
-        c = np.mean(pts[:-1], 0)
-        xr = c + (c - pts[-1])
-        fr = f(xr)
-        if fr < vals[0]:
-            xe = c + 2 * (c - pts[-1])
-            fe = f(xe)
-            pts[-1], vals[-1] = (xe, fe) if fe < fr else (xr, fr)
-        elif fr < vals[-2]:
-            pts[-1], vals[-1] = xr, fr
-        else:
-            xc = c + 0.5 * (pts[-1] - c)
-            fc = f(xc)
-            if fc < vals[-1]:
-                pts[-1], vals[-1] = xc, fc
-            else:
-                pts = [pts[0] + 0.5 * (p - pts[0]) for p in pts]
-                vals = [f(p) for p in pts]
-    i = int(np.argmin(vals))
-    return pts[i], -vals[i]
+def ll_surv(x, a, b):
+    return 1.0 / (1.0 + (np.maximum(x, 1e-9) / a) ** b)
 
 
 def main():
-    FJ = json.load(open(os.path.join(HERE, "figures.json")))
-    G = FJ["figures"]
-    # ---------------------------------------------------------------- the register
-    wb = load_workbook(os.path.join(T, "sector_register.xlsx"), read_only=True)
-    rr = list(wb["Sectors"].iter_rows(values_only=True))
-    hi = [i for i, r in enumerate(rr) if r and r[0] == "Sector code"][0]
-    reg = [dict(zip(rr[hi], r)) for r in rr[hi + 1:] if r and r[0]]
-    aoi = {r["Radar AOI"]: r["Sector"] for r in reg}
-    code = {r["Sector code"]: r["Sector"] for r in reg}
-    names = [r["Sector"] for r in reg]
-    # ---------------------------------------------------------------- scenes, alerts, runs, flights
+    F = json.load(open(os.path.join(HERE, "figures.json")))
+    G = F["figures"]
+    a_, b_ = F["step1"]["fits"]["loglogistic"]
+    ws = load_workbook(os.path.join(T, "sector_register.xlsx"), read_only=True)["Sectors"]
+    reg = [r for r in ws.iter_rows(values_only=True) if r and r[0] and str(r[0]).startswith("CAL-")]
+    aoi = {r[3]: r[1] for r in reg}
+    code = {r[0]: r[1] for r in reg}
+    names = [r[1] for r in reg]
+
+    # ------------------------------------------------------------------ the record
     scenes = {n: [] for n in names}
-    stime = {}
     for r in table("radar_scenes_2021_2026.csv"):
-        t = h(r["acquired_utc"])
-        scenes[aoi[r["aoi"]]].append((t, r["usable_for_oil"] == "Y"))
-        stime[r["scene_id"]] = t
-    for n in names:
-        scenes[n].sort()
-    alerts = {}
+        scenes[aoi[r["aoi"]]].append((h(r["acquired_utc"]), r["usable_for_oil"] == "Y"))
+    alerts, seen = {n: [] for n in names}, set()
     for r in table("radar_alerts_2021_2026.csv"):
-        alerts.setdefault(r["alert_id"], (aoi[r["aoi"]], stime[r["scene_id"]]))
-    named0, namedS, pas = {}, {}, {}
+        if r["alert_id"] not in seen:
+            seen.add(r["alert_id"])
+            alerts[aoi[r["aoi"]]].append((r["alert_id"], h(r["scene_time"])))
+    runs = {}
     for r in table("ais_matching_runs.csv"):
-        s = int(r["date_shift_days"])
-        hit = bool(r["mmsi"].strip())
-        if s == 0:
-            named0[r["alert_id"]] = hit
-            if hit:
-                pas[r["alert_id"]] = h(r["passage_utc"])
-        else:
-            namedS.setdefault(r["alert_id"], []).append(hit)
-    vf = table("verification_flights.csv")
-    oil = {r["alert_id"]: r["outcome"].strip().upper() == "OIL" for r in vf}
-    delay = {r["alert_id"]: float(r["hours_after_scene"]) for r in vf}
-    # ---------------------------------------------------------------- step 2, own
-    by = {n: [a for a, (s, _) in alerts.items() if s == n] for n in names}
-    c = {n: float(np.mean([x for a in by[n] for x in namedS[a]])) for n in names}
-    num = den = 0.0
-    for n in names:
-        conf = [a for a in by[n] if oil.get(a)]
-        num += sum(named0[a] for a in conf) - len(conf) * c[n]
-        den += len(conf) * (1 - c[n])
-    att = num / den
-    ppv = {n: (np.mean([named0[a] for a in by[n]]) - c[n]) / (att * (1 - c[n])) for n in names}
-    for fid, n in (("F3", "Avon Lane"), ("F4", "Brannock Deep")):
-        lo, hi_ = G[fid]["band"]
-        say("PASS" if lo <= ppv[n] <= hi_ else "WARN", fid, "own genuine share %s %.4f (band %.4f to %.4f)" % (
-            n, ppv[n], lo, hi_))
-    # ---------------------------------------------------------------- step 1, own
-    finds = {}
-    for r in table("slick_tracking_log.csv"):
-        finds.setdefault(r["find_ref"], []).append((float(r["hours_after_find"]), r["seen_again"] == "Y",
-                                                   0.90 if r["check_source"] == "aircraft return leg" else 0.85))
-    FL = []
-    for ref in sorted(finds):
-        x = sorted(finds[ref])
-        FL.append((np.array([a for a, _, _ in x]), np.array([b for _, b, _ in x]), np.array([p for _, _, p in x])))
-    FL = pack_finds(FL)
-    th, ll = nelder_mead(lambda v: -loglik(FL, "lognormal", v), [1.5, 1.2], [0.3, 0.2])
-    thw, llw = nelder_mead(lambda v: -loglik(FL, "weibull", v), [0.8, 6.0], [0.2, 2.0])
-    keep = lambda form, t: surv(form, t, 12.0) / surv(form, t, 1.0)
-    share = {"lognormal": float(keep("lognormal", th)), "Weibull": float(keep("weibull", thw))}
-    lo, hi_ = G["F1"]["band"]
-    for form, v in share.items():
-        say("PASS" if lo <= v <= hi_ else "WARN", "F1", "own %s residual-life fit: share lasting 12 h or more %.4f "
-            "(band %.4f to %.4f)" % (form, v, lo, hi_))
-    say("PASS", "F1L", "own fits: lognormal (%.3f, %.3f) loglik %.1f; Weibull (%.3f, %.3f) loglik %.1f" % (
-        th[0], th[1], ll, thw[0], thw[1], llw))
-    # the radar's catch, by quadrature
-    trm = {n: np.zeros(72) for n in names}
+        runs.setdefault(r["alert_id"], {})[int(r["date_shift_days"])] = h(r["passage_utc"]) if r["mmsi"] else None
+    fl = {r["alert_id"]: (float(r["hours_after_scene"]), r["outcome"] == "OIL") for r in table("verification_flights.csv")}
+    lanes = {}
     for r in table("ais_monthly_transits.csv"):
         y, m = map(int, r["month"].split("-"))
-        trm[code[r["sector_code"]]][(y - 2021) * 12 + m - 1] += int(r["transits"])
+        lanes.setdefault((code[r["sector_code"]], r["lane_code"]), np.zeros(72))[(y - 2021) * 12 + m - 1] += int(r["transits"])
+    say("PASS" if len(seen) == sum(len(v) for v in alerts.values()) else "FAIL", "V0",
+        "%d alerts once each after dropping re-processed deliveries" % len(seen))
+    monthly = {n: sum(v for (s, _), v in lanes.items() if s == n) for n in names}
 
-    def catch(n, form, t):
-        sc = np.array([a for a, _ in scenes[n]])
-        ok = np.array([b for _, b in scenes[n]])
-        cum = np.concatenate([[0], np.cumsum(ok)])
-        q = (np.arange(200) + 0.5) / 200
-        s1 = surv(form, t, 1.0)
-        target = s1 * (1 - q)                          # survivor levels of lives of an hour or more
-        grid = np.geomspace(1.0, 5000, 20000)
-        sg = surv(form, t, grid)
-        lives = np.interp(-target, -sg, grid)
-        edges = [dt.datetime(2021 + i // 12, i % 12 + 1, 1, tzinfo=dt.timezone.utc) for i in range(73)]
-        eh = np.array([(e - T0).total_seconds() / 3600 for e in edges])
-        tot = wsum = 0.0
-        for i in range(72):
-            b = np.linspace(eh[i], eh[i + 1], 1001)[:-1] + (eh[i + 1] - eh[i]) / 2000     # every 44 minutes, so no
-            # birth grid locks onto the fixed passes' twelve-hour rhythm
-            lo_ = np.searchsorted(sc, b)
-            hi2 = np.searchsorted(sc, (b[:, None] + lives[None, :]).ravel()).reshape(b.size, lives.size)
-            nn = cum[hi2] - cum[lo_][:, None]
-            tot += trm[n][i] * float(np.mean(1 - 0.15 ** nn))
-            wsum += trm[n][i]
-        return tot / wsum
-    cg = {n: catch(n, "lognormal", th) for n in names}
-    cgw = catch("Glasson Outer", "weibull", thw)
-    lo, hi_ = G["F2"]["band"]
-    say("PASS" if lo <= cg["Glasson Outer"] <= hi_ else "WARN", "F2", "own quadrature catch, Glasson Outer, lognormal "
-        "%.4f (band %.4f to %.4f)" % (cg["Glasson Outer"], lo, hi_))
-    say("PASS" if lo <= cgw <= hi_ else "WARN", "F2w", "own quadrature catch, Glasson Outer, Weibull %.4f" % cgw)
-    # ---------------------------------------------------------------- step 3, own
-    n_m = np.arange(72)
-    mid = np.array([(dt.datetime(2021 + i // 12, i % 12 + 1, 15, tzinfo=dt.timezone.utc) - T0).total_seconds() / 3600
-                    for i in n_m])
-    post = (mid >= (SCHEME - T0).total_seconds() / 3600).astype(float)
-    t = n_m / 12.0
-    mo = n_m % 12
+    # ------------------------------------------------------------------ step 1: own catch and own clock
+    q = (np.arange(200) + 0.5) / 200
+    lc = a_ * (q / (1 - q)) ** (1 / b_)                        # log-logistic quantiles
+    p1 = float(ll_surv(1.0, a_, b_))
+    life = lc[lc >= 1.0]
+    pts = (np.arange(48) + 0.5) / 2
+    catch_h = {}
+    for n in names:
+        s = np.array(sorted(t for t, u in scenes[n] if u))
+        days = np.arange(2191)
+        mon = np.minimum((days * 24 / (2191 * 24 / 72)).astype(int), 71)
+        wt = monthly[n][mon] / monthly[n][mon].sum()
+        out = np.zeros(48)
+        for j, p in enumerate(pts):
+            t = days * 24 + p
+            n0 = np.searchsorted(s, t)
+            k = np.searchsorted(s, t[:, None] + life[None, :]) - n0[:, None]
+            out[j] = float(wt @ (1 - 0.15 ** k).mean(1))
+        catch_h[n] = out
+    clock = np.zeros(48)
+    for n in names:
+        ids = [a for a, _ in alerts[n]]
+        N = len(ids)
+        plac = np.array([[runs[a][s] is not None for s in range(-10, 11) if s] for a in ids])
+        fr = plac.mean()
+        named = [a for a in ids if runs[a][0] is not None]
+        own_n = (len(named) - N * fr) / (1 - fr)
+        h0 = np.histogram([runs[a][0] % 24 for a in named], np.arange(49) / 2)[0].astype(float)
+        hp = [(runs[a][s]) % 24 for a in ids for s in range(-10, 11) if s and runs[a][s] is not None]
+        qh = np.histogram(hp, np.arange(49) / 2)[0].astype(float)
+        net = h0 - (N - own_n) * fr * qh / qh.sum()
+        clock += net / catch_h[n]
+    clock = np.maximum(clock, 0)
+    for fid, n in (("F1", "Brannock Deep"), ("F2", "Glasson Outer")):
+        v = float(clock @ catch_h[n] / clock.sum())
+        b = G[fid]["band"]
+        say("PASS" if b[0] <= v <= b[1] else "WARN", fid, "%s's share reported, own quadrature %.4f against the golden "
+            "%.4f (band %.4f to %.4f)" % (n, v, G[fid]["golden"], b[0], b[1]))
 
-    def X(tt, mm, pp):
-        return np.column_stack([np.ones_like(tt), tt, pp, np.cos(2 * np.pi * mm / 12), np.sin(2 * np.pi * mm / 12),
-                                np.cos(4 * np.pi * mm / 12), np.sin(4 * np.pi * mm / 12)])
-    X0, X27 = X(t, mo, post), X(np.arange(72, 84) / 12.0, np.arange(12), np.ones(12))
-    tr27 = {}
+    # ------------------------------------------------------------------ step 2: own likelihood
+    from scipy import optimize as opt, special as sp
+    ages, chance_ages, wts = [], [], []
     for n in names:
-        y = trm[n]
-        b = np.linalg.lstsq(X0, np.log(y), rcond=None)[0]
-        ols = float(np.sum(np.exp(X27 @ b)) * np.mean(np.exp(np.log(y) - X0 @ b)))
-        bp = b.copy()
-        for _ in range(30):                              # Poisson by iterated weighted least squares
-            mu = np.exp(X0 @ bp)
-            z = X0 @ bp + (y - mu) / mu
-            Wt = np.sqrt(mu)
-            bp = np.linalg.lstsq(X0 * Wt[:, None], z * Wt, rcond=None)[0]
-        tr27[n] = (ols, float(np.sum(np.exp(X27 @ bp))))
-    for fid, n in (("F5", "Carrick Inshore"), ("F6", "Dunmore Lane")):
-        lo, hi_ = G[fid]["band"]
-        for lab, v in zip(("log-linear, two harmonics", "Poisson"), tr27[n]):
-            say("PASS" if lo <= v <= hi_ else "WARN", fid, "own %s transits %s %.0f (band %.0f to %.0f)" % (
-                lab, n, v, lo, hi_))
-    # ---------------------------------------------------------------- the call, own
-    own = {}
-    for n in names:
-        own[n] = len(by[n]) * ppv[n] / cg[n] / trm[n].sum() * tr27[n][1]
-    tier = lambda v: "radar only" if v < LINES[0] else ("weekly" if v <= LINES[1] else "daily")
-    owncall = {n: tier(v) for n, v in own.items()}
-    say("PASS" if owncall == FJ["call"] else "FAIL", "CALL", "own route's tiers %s" % ", ".join(
-        "%s %.1f" % (n, v) for n, v in own.items()))
-    # SF16 to SF18: one rate per transit (above), the flights' survival-corrected route, a naming rate per sector
-    fl = {}
-    for n in names:
-        ver = [a for a in by[n] if a in delay]
-        exp_finds = float(np.sum(0.90 * surv_res("lognormal", th, np.array([delay[a] for a in ver]))))
-        share = sum(oil[a] for a in ver) / exp_finds
-        fl[n] = len(by[n]) * share / cg[n] / trm[n].sum() * tr27[n][1]
-    flcall = {n: tier(v) for n, v in fl.items()}
-    say("PASS" if flcall == FJ["call"] else "FAIL", "SF17", "own survival-corrected flight route files the same tiers "
-        "(%s)" % ", ".join("%s %.1f" % (n, v) for n, v in fl.items()))
-    confF = [a for a in by["Fenwick Shoal"] if oil.get(a)]
-    qF = (sum(named0[a] for a in confF) - len(confF) * c["Fenwick Shoal"]) / (len(confF) * (1 - c["Fenwick Shoal"]))
-    pF = (np.mean([named0[a] for a in by["Fenwick Shoal"]]) - c["Fenwick Shoal"]) / (qF * (1 - c["Fenwick Shoal"]))
-    say("PASS" if pF > 1.0 else "FAIL", "SF18", "own naming rate per sector: Fenwick Shoal's genuine share %.3f "
-        "(%d named of %d confirmed)" % (pF, sum(named0[a] for a in confF), len(confF)))
-    # the falsification check's observation
-    ages = [stime_a - pas[a] for a, (s, stime_a) in alerts.items() if oil.get(a) and a in pas]
-    say("PASS" if abs(np.mean(ages) - FJ["falsification"]["observed"]) < 0.01 else "FAIL", "FAL",
-        "observed mean age at first report %.2f h over %d alerts" % (np.mean(ages), len(ages)))
-    # ---------------------------------------------------------------- read-backs
-    g = {r["sector"]: r for r in table("patrol_tiers_2027_by_sector.csv", GD)}
-    say("PASS" if {n: r["patrol_tier"] for n, r in g.items()} == FJ["call"] else "FAIL", "GCSV", "golden CSV tiers")
-    ws = load_workbook(os.path.join(GD, "patrol_tiers_2027.xlsx"), read_only=True).worksheets[0]
-    vals = list(ws.iter_rows(values_only=True))
-    call_line = vals[2][0]
-    wt = {r[0]: r[2] for r in vals[5:12]}
-    say("PASS" if wt == FJ["call"] and call_line.startswith("Daily patrols") else "FAIL", "GXLS",
-        "workbook first sheet: the call and the tiers")
-    pdf = lambda f: re.sub(r"\s+", " ", subprocess.run(["pdftotext", os.path.join(T, f), "-"], capture_output=True,
-                                                       text=True).stdout)
-    with zipfile.ZipFile(os.path.join(T, "patrol_policy_2027.docx")) as z:
-        pol = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", z.read("word/document.xml").decode()))
-    sentences = [(pol, "Over 150: a daily patrol."), (pol, "visible on the sea surface for an hour or more"),
-                 (pol, "whether or not a flight confirmed it"), (pdf("radar_service_handbook.pdf"),
-                                                                 "between 2.5 and 11 m/s"),
-                 (pdf("radar_service_handbook.pdf"), "85 per cent"), (pdf("aircraft_operations_manual.pdf"),
-                                                                     "9 in 10"),
-                 (pdf("notice_to_mariners_2025_14.pdf"), "1 July 2025"),
-                 (pol, "taken as one rate for the six years"), (pol, "the one the whole record supports most tightly")]
-    miss = [s for txt, s in sentences if s not in txt]
-    say("PASS" if "taken as one rate for the six years" in pol and owncall == FJ["call"] else "FAIL", "SF16",
-        "tasking rules 3.5 read back; the own route's one six-year rate per transit files the call")
-    say("PASS" if not miss else "FAIL", "DOCS", "filed sentences read back from the PDFs and the docx (%d)" %
-        len(sentences) + ("; missing %s" % miss if miss else ""))
+        ids = [a for a, _ in alerts[n]]
+        at = dict(alerts[n])
+        N = len(ids)
+        plac = np.array([[runs[a][s] is not None for s in range(-10, 11) if s] for a in ids])
+        fr = plac.mean()
+        nm = [a for a in ids if runs[a][0] is not None]
+        own_n = (len(nm) - N * fr) / (1 - fr)
+        ages.append(np.histogram(np.clip([at[a] - runs[a][0] for a in nm], 0, 47.999), np.arange(49))[0])
+        off = [at[a] + 24 * s - runs[a][s] for a in ids for s in range(-10, 11) if s and runs[a][s] is not None]
+        qa = np.histogram(off, np.arange(49))[0].astype(float)
+        chance_ages.append((N - own_n) * fr * qa / qa.sum())
+    H = np.maximum(sum(ages) - sum(chance_ages), 0)
+    H = H / H.sum()
+    mid = np.arange(48) + 0.5
+    S0 = ll_surv(mid, a_, b_)
+
+    def sdel(d):
+        return (H[None, :] * ll_surv(mid[None, :] + np.asarray(d)[:, None], a_, b_) / S0[None, :]).sum(1)
+    idx, nmv, flv, oilv, q0, ks, ns = [], [], [], [], [], [], []
+    for i, n in enumerate(names):
+        ids = [a for a, _ in alerts[n]]
+        idx += [i] * len(ids)
+        nmv += [runs[a][0] is not None for a in ids]
+        flv += [a in fl for a in ids]
+        oilv += [a in fl and fl[a][1] for a in ids]
+        q0 += list(np.where([a in fl for a in ids], sdel(np.array([fl[a][0] if a in fl else 0.0 for a in ids])), 0.0))
+        pl = [runs[a][s] is not None for a in ids for s in range(-10, 11) if s]
+        ks.append(sum(pl))
+        ns.append(len(pl))
+    idx, nmv, flv, oilv, q0, ks, ns = map(np.array, (idx, nmv, flv, oilv, q0, ks, ns))
+
+    def nll(x):
+        g = sp.expit(x[:7])[idx]
+        a = sp.expit(x[7])
+        c = sp.expit(x[8:15])[idx]
+        f = sp.expit(x[15])
+        qq = np.clip(q0 * f, 1e-12, 1 - 1e-12)
+        pg = a + (1 - a) * c
+        lg = np.where(nmv, pg, 1 - pg) * np.where(flv, np.where(oilv, qq, 1 - qq), 1)
+        lk = np.where(nmv, c, 1 - c) * np.where(flv, np.where(oilv, 0, 1), 1)
+        cc = sp.expit(x[8:15])
+        return -(np.log(g * lg + (1 - g) * lk + 1e-300).sum() + (ks * np.log(cc) + (ns - ks) * np.log(1 - cc)).sum())
+    r = opt.minimize(nll, np.concatenate([np.zeros(7), [0.0], np.full(7, -1.5), [1.0]]), method="L-BFGS-B")
+    share = dict(zip(names, sp.expit(r.x[:7])))
+    for fid, n in (("F3", "Avon Lane"), ("F4", "Dunmore Lane")):
+        b = G[fid]["band"]
+        say("PASS" if b[0] <= share[n] <= b[1] else "WARN", fid, "%s's genuine share, own likelihood %.4f against the "
+            "golden %.4f (band %.4f to %.4f); naming rate %.3f, find chance %.3f" % (
+                n, share[n], G[fid]["golden"], b[0], b[1], sp.expit(r.x[7]), sp.expit(r.x[15])))
+
+    # ------------------------------------------------------------------ step 3: own lane fits
+    m = np.arange(72)
+    m27 = np.arange(72, 84)
+
+    def fit(y, mm, mm27):
+        X = np.column_stack([np.ones(mm.size), mm / 12, np.cos(2 * np.pi * mm / 12), np.sin(2 * np.pi * mm / 12),
+                             np.cos(4 * np.pi * mm / 12), np.sin(4 * np.pi * mm / 12)])
+        X27 = np.column_stack([np.ones(12), mm27 / 12, np.cos(2 * np.pi * mm27 / 12), np.sin(2 * np.pi * mm27 / 12),
+                               np.cos(4 * np.pi * mm27 / 12), np.sin(4 * np.pi * mm27 / 12)])
+        cf = np.linalg.lstsq(X, np.log(y), rcond=None)[0]
+        return np.exp(X27 @ cf) * np.mean(np.exp(np.log(y) - X @ cf))
+    north = lanes[("Carrick Inshore", "CRK-N")] + lanes[("Dunmore Lane", "DML-NI")]
+    post = m >= 54
+    shr = lanes[("Dunmore Lane", "DML-NI")][post] / north[post]
+    cf = np.polyfit(m[post] - 53.5, np.log(shr / (1 - shr)), 1)
+    s27 = 1 / (1 + np.exp(-np.polyval(cf, m27 - 53.5)))
+    n27 = fit(north, m, m27)
+    ca = float(fit(lanes[("Carrick Inshore", "CRK-S")], m, m27).sum() + (n27 * (1 - s27)).sum())
+    du = float(fit(lanes[("Dunmore Lane", "DML")], m, m27).sum() + (n27 * s27).sum())
+    for fid, v in (("F5", ca), ("F6", du)):
+        b = G[fid]["band"]
+        say("PASS" if b[0] <= v <= b[1] else "WARN", fid, "own lane fits %.0f against the golden %.0f (band %.0f to "
+            "%.0f)" % (v, G[fid]["golden"], b[0], b[1]))
+
+    # ------------------------------------------------------------------ the golden files and the blocks
+    g = table("patrol_tiers_2027_by_sector.csv", GD)
+    say("PASS" if [r["sector"] for r in g] == names and all(r["patrol_tier_2027"] == F["call"][r["sector"]] for r in g)
+        else "FAIL", "D1", "the CSV holds every sector once with the call")
+    wb = load_workbook(os.path.join(GD, "patrol_tiers_2027.xlsx"), read_only=True)
+    ws0 = wb.worksheets[0]
+    vals = {}
+    for row in ws0.iter_rows(values_only=True):
+        if row and row[1] in names:
+            vals[row[1]] = row
+    same = all(abs(float(r["expected_genuine_discharges_2027"]) - vals[r["sector"]][2]) < 0.05 for r in g)
+    say("PASS" if same else "FAIL", "D2", "the workbook's first sheet and the CSV agree on every sector's discharges")
     sub = open(os.path.join(TASK, "submission.md"), encoding="utf-8").read()
-    want = ["%.3f" % G[f]["shown"] for f in ("F1", "F2", "F3", "F4")] + [format(G[f]["shown"], ",d")
-                                                                          for f in ("F5", "F6")]
-    say("PASS" if all(w in sub for w in want) else "FAIL", "SUB", "every graded figure stated in submission.md")
+    say("PASS" if all(("%.4f" % G[f]["golden"]) in sub for f in ("F1", "F2", "F3", "F4")) and
+        "{:,}".format(G["F5"]["shown"]) in sub else "FAIL", "D3", "submission.md states every graded figure")
+    say("PASS" if "\u2014" not in sub else "FAIL", "D4", "no em dash in submission.md")
     fails = OUT.count("FAIL")
     print("%s  verify.py: %d checks, %d FAIL, %d WARN" % ("PASS" if not fails else "FAIL", len(OUT), fails,
-                                                           OUT.count("WARN")))
+                                                          OUT.count("WARN")))
     return 1 if fails else 0
 
 

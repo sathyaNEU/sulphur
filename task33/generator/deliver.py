@@ -30,8 +30,9 @@ REVIEWER = "Kate Reid"
 SECTORS = ["Avon Lane", "Brannock Deep", "Carrick Inshore", "Dunmore Lane", "Ellery Bank", "Fenwick Shoal",
            "Glasson Outer"]
 CODES = dict(zip(SECTORS, ["CAL-01", "CAL-02", "CAL-03", "CAL-04", "CAL-05", "CAL-06", "CAL-07"]))
-CSV_COLS = ["sector_code", "sector", "expected_genuine_discharges_2027", "patrol_tier",
-            "share_of_discharges_radar_reported", "genuine_share_of_alerts", "transits_2027"]
+CSV_COLS = ["sector_code", "sector", "expected_genuine_discharges_2027", "patrol_tier_2027",
+            "share_of_genuine_discharges_radar_reported_2021_2026", "share_of_alerts_genuine_2021_2026",
+            "transits_2027"]
 HEAD = Font(name="Arial", bold=True, size=9, color="FFFFFF")
 BODY = Font(name="Arial", size=9)
 BOLD = Font(name="Arial", size=9, bold=True)
@@ -42,21 +43,6 @@ TIERFILL = {"daily": PatternFill("solid", fgColor="F4D9C6"), "weekly": PatternFi
             "radar only": None}
 THIN = Side(style="thin", color="B8C2CC")
 BOX = Border(top=THIN, bottom=THIN, left=THIN, right=THIN)
-ROUTE_LABEL = {
-    "S1": "Re-sightings read as lifetimes, the rest as here",
-    "S2": "Named vessel or flight's oil as the genuine share, the rest as here",
-    "S1+S2": "Both of those",
-    "calibrated": "Interval-censored lognormal lifetime; the flights' confirmed share",
-    "calibrated:Weibull lifetime": "Interval-censored Weibull lifetime; the flights' confirmed share",
-    "cutoff": "Lifetime fitted inside 24 hours; chance netted, every slick taken to carry its vessel",
-    "cutoff:24 h window and the half-life": "The re-sighting half-life as an exponential life; chance netted only",
-    "generous": "Length-bias shift on the lifetime fit; named share over the confirmed named share, no netting",
-    "hedge": "Re-sightings read as lifetimes; the named-vessel share; the last twelve months' transits",
-    "hedge:flag share": "Re-sightings read as lifetimes; named vessel or oil found; the last twelve months",
-    "hedge:flights' share": "Re-sightings read as lifetimes; the flights' confirmed share; the last twelve months",
-}
-
-
 def _hdr(ws, row, values, widths=None, height=30):
     for j, v in enumerate(values, 1):
         c = ws.cell(row=row, column=j, value=v)
@@ -90,15 +76,15 @@ def _note(ws, row, text):
     return row + 1
 
 
+def jn(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
 def call_sentence(F):
     s = F["call sets"]
-    j = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
-    moved = F["lattice moved"]["S1+S2"]
-    down_radar = [n for n in SECTORS if moved.get(n) == "radar only"]
-    down_week = [n for n in SECTORS if moved.get(n) == "weekly"]
-    return ("Daily patrols for %s, weekly for %s, radar only with aircraft on alert for %s; not the plan that drops "
-            "%s to radar only and %s to weekly." % (j(s["daily"]), j(s["weekly"]), j(s["radar only"]),
-                                                    j(down_radar), j(down_week)))
+    return ("Daily patrols over %s, weekly over %s, and radar only with aircraft on alert over %s; the plan that "
+            "keeps only Ellery Bank on patrol is not supported." % (jn(s["daily"]), jn(s["weekly"]),
+                                                                      jn(s["radar only"])))
 
 
 def write_csv(F, path):
@@ -107,249 +93,299 @@ def write_csv(F, path):
         w.writerow(CSV_COLS)
         for n in SECTORS:
             s = F["sectors"][n]
-            w.writerow([CODES[n], n, "%.1f" % s["discharges 2027"], s["tier"], "%.3f" % s["catch"],
-                        "%.3f" % s["genuine share"], "%d" % int(round(s["transits 2027"], -1))])
+            w.writerow([CODES[n], n, "%.1f" % s["discharges 2027"], s["tier"], "%.4f" % s["catch raw"],
+                        "%.4f" % s["genuine share raw"], "%d" % s["transits 2027"]])
 
 
 def sheet_tiers(wb, F):
     ws = wb.active
     ws.title = "Tiers 2027"
-    _title(ws, "Aerial patrol tiers for 2027", "Calder Aerial Surveillance Ltd, prepared for the Contract Manager, January "
-           "2027")
-    c = ws.cell(row=3, column=1, value=call_sentence(F))
-    c.font = BOLD
-    c.alignment = Alignment(wrap_text=True, vertical="top")
-    ws.merge_cells("A3:H3")
-    ws.row_dimensions[3].height = 42
-    _hdr(ws, 5, ["Sector", "Expected genuine discharges 2027", "Tier", "Radar alerts 2021 to 2026",
-                 "Share of discharges the radar reported", "Genuine share of alerts", "Transits 2021 to 2026",
-                 "Transits 2027"], [18, 15, 12, 13, 15, 13, 14, 12], height=44)
+    _title(ws, "Three sectors daily, two weekly, two on radar only in 2027", "Calder Aerial Surveillance Ltd, proposal to the Counter-Pollution "
+           "Branch under Schedule 4 of contract CCA/AS/2020/04, January 2027")
+    ws.cell(row=3, column=1, value=call_sentence(F)).font = BOLD
+    _hdr(ws, 5, ["Sector code", "Sector", "Expected genuine discharges 2027", "Tier 2027", "Nearest line",
+                 "Margin to the line", "Share of 2021-26 genuine discharges the radar reported",
+                 "Share of 2021-26 alerts that were genuine", "Transits 2027", "Alerts 2021-26",
+                 "Transits 2021-26", "Genuine discharges 2021-26 (counted)"],
+         [11, 17, 14, 12, 9, 10, 16, 15, 11, 9, 11, 13], height=54)
     r = 6
     for n in SECTORS:
         s = F["sectors"][n]
-        _row(ws, r, [n, round(s["discharges 2027"], 1), s["tier"], s["alerts"], s["catch"], s["genuine share"],
-                     s["transits 2021 to 2026"], int(round(s["transits 2027"], -1))],
-             [None, "0.0", None, "#,##0", "0.000", "0.000", "#,##0", "#,##0"], fill=TIERFILL[s["tier"]])
+        _row(ws, r, [CODES[n], n, s["discharges raw"], s["tier"], s["nearest line"], s["margin"], s["catch raw"],
+                     s["genuine share raw"], s["transits 2027"], s["alerts"], s["transits 2021 to 2026"],
+                     s["counted 2021 to 2026"]],
+             [None, None, "0.0", None, "0", "+0.0;-0.0", "0.0000", "0.0000", "#,##0", "#,##0", "#,##0", "0.0"],
+             fill=TIERFILL[s["tier"]])
         r += 1
     r += 1
-    r = _note(ws, r, "Tier lines per the tasking rules 2027 (2.1): under 75 radar only, 75 to 150 weekly, over 150 daily.")
-    r = _note(ws, r, "Expected genuine discharges = alerts x genuine share / share reported, per 2021 to 2026 transit, "
-                     "x 2027 transits (one rate per transit for the six years, tasking rules 3.5). Discharges are "
-                     "counted when the slick stays visible an hour or more.")
-    _note(ws, r, "Transits shown to the nearest ten; discharges to one decimal, from unrounded figures.")
-    ws.freeze_panes = "A6"
+    for t in ("Expected genuine discharges 2027 = alerts 2021-26 x genuine share x share of slicks lasting an hour "
+              "or more / radar's share of all slicks, per transit 2021-26, x transits 2027 (Schedule 4, 3.5).",
+              "Tiers (Schedule 4, 2.1): under 75 radar only; 75 to 150 weekly; over 150 daily.",
+              "A genuine discharge is a ship's oily discharge whose slick stays on the water an hour or more "
+              "(Schedule 4, 3.1 and 3.2), named or not, confirmed or not.",
+              "Each figure is worked on its own sheet: Step 1 (radar's share), Step 2 (genuine share), Step 3 "
+              "(transits). Shares to four decimals, discharges to one, transits whole."):
+        r = _note(ws, r, t)
+    ws.freeze_panes = "C6"
 
 
 def sheet_life(wb, F):
-    ws = wb.create_sheet("Slick lifetime")
+    ws = wb.create_sheet("S1 Slick life")
     s1 = F["step1"]
-    _title(ws, "How long a slick lasts, and what the radar saw",
-           "Slick tracking log, %d finds and %d checks; report chance %.2f per usable scene, sighting %.2f on the "
-           "return leg" % (s1["finds"], s1["checks"], s1["report chance"], s1["sighting rate"]))
-    _hdr(ws, 4, ["Fit to the tracking log", "mu", "sigma", "Log-likelihood"], [44, 12, 12, 14])
-    _row(ws, 5, ["Residual life of a slick found alive (lognormal lifetime)", s1["lognormal"][0], s1["lognormal"][1],
-                 s1["loglik"]["lognormal"]], [None, "0.000", "0.000", "0.0"], font=BOLD)
-    _row(ws, 6, ["Residual life, Weibull lifetime", None, None, s1["loglik"]["Weibull"]], [None, None, None, "0.0"])
-    _row(ws, 7, ["Residual life, Erlang-2 lifetime (refused)", None, None, s1["loglik"]["Erlang-2"]],
-         [None, None, None, "0.0"])
-    _row(ws, 8, ["Re-sightings read as lifetimes (not used)", s1["read as lifetime"][0], s1["read as lifetime"][1],
-                 None], [None, "0.000", "0.000", None])
-    _hdr(ws, 10, ["Lifetime law", "Median life (h)", "Share of counted slicks lasting 12 h or more",
-                  "Glasson Outer share reported"], height=44)
-    lab = {"golden": "Lognormal residual life, 48 h (used)", "v_weibull": "Weibull residual life, 48 h",
-           "v_36": "Lognormal residual life, 36 h", "v_24": "Lognormal residual life, 24 h",
-           "v_w36": "Weibull residual life, 36 h", "v_w24": "Weibull residual life, 24 h",
-           "hurried": "Re-sightings read as lifetimes", "rigorous": "Weibull lifetime on the re-sightings",
-           "cut24": "Lifetime fitted inside 24 h"}
-    r = 11
-    for k, t in lab.items():
-        L = s1["laws"][k]
-        _row(ws, r, [t, L["median h"], L["12 h share"], L["Glasson Outer catch"]], [None, "0.00", "0.000", "0.000"],
-             font=BOLD if k == "golden" else BODY)
-        r += 1
-    r += 1
-    _hdr(ws, r, ["Sector", "Usable scenes", "Scenes", "Share of discharges the radar reported",
-                 "Same, re-sightings read as lifetimes"], height=44)
-    ws.column_dimensions["E"].width = 16
-    r += 1
-    for n in SECTORS:
-        s = F["sectors"][n]
-        _row(ws, r, [n, s["usable scenes"], s["scenes"], s["catch"], s["catch read as lifetime"]],
-             [None, "#,##0", "#,##0", "0.000", "0.000"])
-        r += 1
-    r += 1
-    _hdr(ws, r, ["Residual-life law and tracking log used", "Share of counted slicks lasting 12 h or more",
-                 "Glasson Outer share reported"], height=44)
-    r += 1
-    for k in sorted(s1["family F1"]):
-        _row(ws, r, [k, s1["family F1"][k], s1["family F2"][k]], [None, "0.000", "0.000"],
-             font=BOLD if k == "lognormal, 48 h" else BODY)
-        r += 1
-    r += 1
-    _note(ws, r, "Discharges at any hour, spread evenly within each month of 2021 to 2026 in proportion to its "
-                 "transits; the share reported integrated exactly over discharge times and the lifetime law.")
-
-
-def sheet_genuine(wb, F):
-    ws = wb.create_sheet("Genuine share")
-    s2 = F["step2"]
-    _title(ws, "Share of radar alerts that were genuine oil",
-           "AIS matching runs at the scene date and %d shifted dates; verification flights" % s2["shifted runs"])
-    _hdr(ws, 4, ["Sector", "Alerts", "Vessel named at the scene date", "Vessel named at shifted dates",
-                 "Flights flown", "Oil found", "Genuine share of alerts", "Named vessel or oil found (not used)"],
-         [18, 9, 13, 13, 10, 10, 13, 15], height=44)
+    _title(ws, "Slick lifetime from the tracking log: log-logistic best by AIC",
+           "%d finds, %d looks on station and on later sorties within 48 h; each look sees a live slick 9 in 10 "
+           "times (operations manual C2.1); a find is a slick alive at a random sortie time" % (s1["finds"],
+                                                                                               s1["looks"]))
+    _hdr(ws, 4, ["Form", "Parameter 1", "Parameter 2", "Log-likelihood", "AIC over best", "Used"],
+         [16, 12, 12, 14, 12, 26])
     r = 5
-    for n in SECTORS:
-        s = F["sectors"][n]
-        _row(ws, r, [n, s["alerts"], s["named share"], s["chance rate"], s["verified"], s["confirmed"],
-                     s["genuine share"], s["flag share"]], [None, "#,##0", "0.000", "0.000", "0", "0", "0.000",
-                                                             "0.000"])
+    for f in sorted(s1["aic over best"], key=lambda x: s1["aic over best"][x]):
+        p = s1["fits"][f] + [None]
+        _row(ws, r, [f, p[0], p[1], s1["loglik"][f], s1["aic over best"][f],
+                     "golden" if f == s1["law"] else ("admitted (within 7)" if f in s1["admitted"] else "refused")],
+             [None, "0.000", "0.000", "0.00", "0.0", None])
         r += 1
     r += 1
-    _row(ws, r, ["Oil found by a flight", s2["confirmed"]], [None, "0"])
-    _row(ws, r + 1, ["  of which a vessel was named", s2["confirmed named"]], [None, "0"])
-    _row(ws, r + 2, ["Share of genuine slicks whose vessel the run names, net of chance", s2["attribution"]],
-         [None, "0.000"], font=BOLD)
-    _note(ws, r + 4, "Genuine share = (named share - shifted-date share) / (named share of genuine slicks x "
-                     "(1 - shifted-date share)).")
-    ws.column_dimensions["A"].width = 30
+    _row(ws, r, ["Mean life (h)", s1["mean life h"]], [None, "0.00"], font=BOLD)
+    _row(ws, r + 1, ["Share of slicks under an hour", s1["under an hour"]], [None, "0.0000"], font=BOLD)
+    r += 3
+    _note(ws, r, "Log-logistic parameters are scale (h) and shape; lognormal log-median and log-spread; Weibull "
+                 "shape and scale; gamma shape and scale; exponential mean.")
+
+
+def sheet_catch(wb, F):
+    ws = wb.create_sheet("S1 Catch by hour")
+    _title(ws, "Radar's chance of reporting a counted discharge made at each hour (UTC), by sector",
+           "Each sector's usable scenes 2021-26 (2.5 to 11 m/s), report chance 0.85 per usable scene while the "
+           "slick lasts (handbook 2.2, 2.3), the log-logistic life; days weighted by the month's transits")
+    _hdr(ws, 4, ["Hour (UTC)"] + SECTORS, [11] + [13] * 7)
+    for h in range(24):
+        _row(ws, 5 + h, ["%02d:00" % h] + [F["step1"]["catch by hour"][n][h] for n in SECTORS],
+             [None] + ["0.000"] * 7)
+    ws.freeze_panes = "B5"
+
+
+def sheet_clock(wb, F):
+    ws = wb.create_sheet("S1 Discharge clock")
+    s1 = F["step1"]
+    _title(ws, "Hours ships discharge: the named passage hours weighted by the inverse of the catch",
+           "Named passage hours on the scene date, chance names netted with the twenty shifted-date runs; each "
+           "sector's hours divided by its catch at that hour, pooled")
+    _hdr(ws, 4, ["Hour (UTC)"] + ["%s netted" % n for n in SECTORS] + ["Discharge clock (golden)",
+                                                                       "Caught hours as they come"],
+         [11] + [11] * 7 + [13, 13], height=44)
+    for h in range(24):
+        _row(ws, 5 + h, ["%02d:00" % h] + [s1["netted hours"][n]["netted by hour"][h] for n in SECTORS] +
+             [s1["clock by hour"][h][1], s1["clock by hour"][h][2]], [None] + ["0.00"] * 7 + ["0.000", "0.000"])
+    r = 30
+    _row(ws, r, ["Own ships named"] + [s1["netted hours"][n]["own ships"] for n in SECTORS], [None] + ["0.0"] * 7,
+         font=BOLD)
+    r += 2
+    _hdr(ws, r, ["Sector", "Radar's share of counted discharges (golden clock)", "Caught hours as the clock",
+                 "Any hour"], height=44)
+    for i, n in enumerate(SECTORS):
+        _row(ws, r + 1 + i, [n, s1["catch"][n], s1["catch caught hours"][n], s1["catch any hour"][n]],
+             [None, "0.0000", "0.0000", "0.0000"])
+    r += 10
+    fa = F["falsification"]
+    _hdr(ws, r, ["Check: mean age at first report of the alerts whose own ship was named (h)", "Value",
+                 "Off the record"], height=44)
+    _row(ws, r + 1, ["Observed (chance names netted)", fa["observed"], None], [None, "0.00", None])
+    _row(ws, r + 2, ["Predicted by the golden clock", fa["golden"], fa["off"]["golden"]], [None, "0.00", "0.00"])
+    for i, (a, b) in enumerate(sorted(fa["rivals"].items())):
+        _row(ws, r + 3 + i, ["Predicted, %s" % a, b, fa["off"][a]], [None, "0.00", "0.00"])
+    ws.freeze_panes = "B5"
+
+
+def sheet_ages(wb, F):
+    ws = wb.create_sheet("S2 Age and survival")
+    s2 = F["step2"]
+    _title(ws, "Age of a genuine slick at its first report, and its chance of lasting to the flight",
+           "Report time less the named ship's passage time, chance names netted with the shifted-date runs' "
+           "offsets, all sectors; survival from the log-logistic life given that age")
+    _hdr(ws, 4, ["Age from (h)", "Age to (h)", "Share of genuine alerts"], [12, 12, 14])
+    for i, (a, b, v) in enumerate(s2["age law"]):
+        _row(ws, 5 + i, [a, b, v], ["0", "0", "0.0000"])
+    _row(ws, 5 + len(s2["age law"]), ["Mean age (h)", None, s2["age mean h"]], [None, None, "0.00"], font=BOLD)
+    _hdr_at(ws, 4, 5, ["Flight delay (h)", "Alive at the flight, given its age", "Alive, equilibrium residual life"])
+    for c, w in zip("EFG", (11, 16, 16)):
+        ws.column_dimensions[c].width = w
+    for i in range(4):
+        _row_at(ws, 5 + i, 5, [i + 1, s2["survival given age 1 to 4 h"][i], s2["survival equilibrium 1 to 4 h"][i]],
+                ["0", "0.000", "0.000"])
+    ws.freeze_panes = "A5"
+
+
+def _hdr_at(ws, row, col, values):
+    for j, v in enumerate(values):
+        c = ws.cell(row=row, column=col + j, value=v)
+        c.font, c.fill, c.border = HEAD, FILL, BOX
+        c.alignment = Alignment(wrap_text=True, vertical="center")
+    ws.row_dimensions[row].height = 44
+
+
+def _row_at(ws, row, col, values, fmts):
+    for j, v in enumerate(values):
+        c = ws.cell(row=row, column=col + j, value=v)
+        c.font, c.border = BODY, BOX
+        if fmts[j]:
+            c.number_format = fmts[j]
+
+
+def sheet_likelihood(wb, F):
+    ws = wb.create_sheet("S2 Genuine share")
+    s2 = F["step2"]
+    _title(ws, "Share of alerts that were genuine: one likelihood over names, shifted-date runs and flights",
+           "Genuine alert names a ship at the naming rate plus chance; a look-alike by chance only; a flown genuine "
+           "alert found at the find chance x survival over the delay; flights enter given the named status")
+    _hdr(ws, 4, ["Sector", "Alerts", "Named on scene date", "Chance rate (shifted dates)", "Flown, named",
+                 "Flown, not named", "OIL found", "Genuine share (golden)"], [17, 9, 11, 12, 10, 10, 10, 13], height=44)
+    for i, n in enumerate(SECTORS):
+        s = F["sectors"][n]
+        _row(ws, 5 + i, [n, s["alerts"], s["named"], s["chance rate"], s["flown named"], s["flown unnamed"],
+                         s["oil found"], s["genuine share raw"]],
+             [None, "0", "0", "0.0000", "0", "0", "0", "0.0000"])
+    r = 13
+    _row(ws, r, ["Naming rate of a genuine slick", s2["naming rate"]], [None, "0.000"], font=BOLD)
+    _row(ws, r + 1, ["Find chance of a flight at a live slick", s2["find chance"]], [None, "0.000"], font=BOLD)
+    r += 3
+    _hdr(ws, r, ["Rebuild", "Avon Lane", "Dunmore Lane", "Naming rate", "Find chance"], height=30)
+    for i, (v, x) in enumerate(s2["family"].items()):
+        _row(ws, r + 1 + i, [v, x["F3"], x["F4"], x["naming rate"], x["find chance"]],
+             [None, "0.0000", "0.0000", "0.000", "0.000"])
+    ws.freeze_panes = "B5"
+
+
+def sheet_routes2(wb, F):
+    ws = wb.create_sheet("S2 Other estimates")
+    _title(ws, "Other estimates of the genuine share, and why they were not used",
+           "Bootstrap: alerts resampled within each sector, seed %d, %d draws" % (F["bootstrap"]["seed"],
+                                                                                 F["bootstrap"]["draws"]))
+    _hdr(ws, 4, ["Estimate", "Avon Lane", "Dunmore Lane", "Bootstrap sd, Avon Lane", "Bootstrap sd, Dunmore Lane",
+                 "Same tiers", "Tiers that change", "Why not used"], [52, 11, 11, 12, 12, 9, 46, 60], height=44)
+    order = ["golden", "eq_fit", "eq_090", "tasking", "pooled", "strat_cond", "strat_cond_090", "strat_eq_090",
+             "strat_eq_1", "strat_raw", "rigorous", "hurried", "flights", "over"]
+    byk = {v["key"]: (lab, v) for lab, v in F["step2 routes"].items()}
+    for i, key in enumerate(order):
+        lab, v = byk[key]
+        moved = ", ".join("%s %s" % (a, b) for a, b in v["call"].items() if b != F["call"][a])
+        _row(ws, 5 + i, [lab, v["F3"], v["F4"], v.get("sd F3"), v.get("sd F4"), "yes" if v["same call"] else "no",
+                         moved, WHY2[key]], [None, "0.0000", "0.0000", "0.0000", "0.0000", None, None, None],
+             font=BOLD if key == "golden" else BODY)
+    ws.freeze_panes = "B5"
+
+
+WHY2 = {
+    "golden": "used",
+    "eq_fit": "same model with the slick's life at the flight taken from a random find, not its age at the report",
+    "eq_090": "as above with the manual's 0.90 as the find chance",
+    "tasking": "leaves the flights' NIL outcomes, their delays and the ages unused",
+    "pooled": "as above, tasking rates pooled over sectors",
+    "strat_cond": "leaves the shifted-date runs and the names of alerts never flown unused",
+    "strat_cond_090": "as above with the manual's 0.90",
+    "strat_eq_090": "as above on the random-find life",
+    "strat_eq_1": "as above with every live slick found",
+    "strat_raw": "takes every flown genuine slick as found, whatever the delay",
+    "rigorous": "flights go to named alerts far more often, so found slicks are named more often than genuine ones",
+    "hurried": "a ship not transmitting on AIS is never named, so not every genuine slick names its ship",
+    "flights": "flown alerts are not a sample of all alerts, and slicks gone by the flight read as look-alikes",
+    "over": "the tasking correction applied twice",
+}
+V3NAME = {"v3_harmonic_gompertz": "Gompertz split, harmonic season", "v3_harmonic_cloglog":
+          "complementary log-log split, harmonic season", "v3_dummies_logistic": "logistic split, monthly dummies",
+          "v3_dummies_gompertz": "Gompertz split, monthly dummies", "v3_dummies_cloglog":
+          "complementary log-log split, monthly dummies"}
 
 
 def sheet_transits(wb, F):
-    ws = wb.create_sheet("Transits")
+    ws = wb.create_sheet("S3 Transits")
     s3 = F["step3"]
-    _title(ws, "Ship transits in 2027", "AIS monthly transits, every lane summed; the scheme in force from 1 July 2025")
-    _hdr(ws, 4, ["Sector", "Transits 2021 to 2026", "Average a year 2021 to 2026", "Transits 2027"], [18, 14, 14, 13])
+    _title(ws, "Transits 2027: the northbound flow off Carrick split between CRK-N and DML-NI",
+           "Each lane code's monthly counts fitted on a harmonic season and a trend; CRK-N plus DML-NI fitted as one "
+           "flow; DML-NI's share of it since July 2025 fitted on a logistic path and read for 2027")
+    _hdr(ws, 4, ["Month", "DML-NI share of the northbound flow"], [12, 14], height=44)
     r = 5
-    for n in SECTORS:
-        s = F["sectors"][n]
-        _row(ws, r, [n, s["transits 2021 to 2026"], s["transits average"], int(round(s["transits 2027"], -1))],
-             [None, "#,##0", "#,##0", "#,##0"])
+    for m, v in s3["offshore share by month"]:
+        _row(ws, r, [m, v], [None, "0.000"])
         r += 1
-    r += 1
-    _hdr(ws, r, ["Model for 2027", "Carrick Inshore", "Dunmore Lane"])
-    lab = {"golden": "Log level, trend, harmonic season and the scheme's step (used)", "dummies": "Monthly dummies",
-           "post_only": "Months since the scheme, season and trend from before",
-           "last12": "Last twelve months grown a year by the fitted trend", "last12_flat": "Last twelve months",
-           "mean": "2021 to 2026 average (not used)"}
-    r += 1
-    for k, t in lab.items():
-        src = s3["last12 exact"] if k == "last12" else s3[k]
-        rnd = 0 if k in ("last12", "mean") else -1
-        _row(ws, r, [t, int(round(src["Carrick Inshore"], rnd)), int(round(src["Dunmore Lane"], rnd))],
-             [None, "#,##0", "#,##0"], font=BOLD if k == "golden" else BODY)
-        r += 1
-    ws.column_dimensions["A"].width = 52
+    _hdr_at(ws, 4, 4, ["2027 month", "DML-NI share, fitted"])
+    ws.column_dimensions["D"].width = 60
+    ws.column_dimensions["E"].width = 14
+    for i, v in enumerate(s3["offshore share 2027 fitted"]):
+        _row_at(ws, 5 + i, 4, ["2027-%02d" % (i + 1), v], [None, "0.000"])
+    rr = 19
+    _row_at(ws, rr, 4, ["Northbound flow 2027", s3["northbound flow 2027"]], [None, "#,##0"])
+    _row_at(ws, rr + 1, 4, ["CRK-S 2027", s3["own lanes 2027"]["CRK-S"]], [None, "#,##0"])
+    _row_at(ws, rr + 2, 4, ["DML 2027", s3["own lanes 2027"]["DML"]], [None, "#,##0"])
+    _row_at(ws, rr + 3, 4, ["DML-NI share 2027", s3["offshore share 2027 mean"]], [None, "0.000"])
+    rr += 5
+    _hdr_at(ws, rr, 4, ["Sector", "Transits 2027"])
+    for i, n in enumerate(SECTORS):
+        _row_at(ws, rr + 1 + i, 4, [n, s3["transits"][n]], [None, "#,##0"])
+    rr += 10
+    _hdr_at(ws, rr, 4, ["Other model", "Carrick Inshore", "Dunmore Lane"])
+    rows = [(V3NAME[v], x["Carrick Inshore"], x["Dunmore Lane"]) for v, x in sorted(s3["battery"].items())]
+    rows += [("level step at July 2025, monthly dummies", s3["level step"]["Carrick Inshore"],
+              s3["level step"]["Dunmore Lane"]),
+             ("split held at its post-scheme mean", s3["split held"]["Carrick Inshore"], s3["split held"]["Dunmore Lane"])]
+    rows += [(lab, v["F5"], v["F6"]) for lab, v in F["step3 routes"].items()]
+    for i, row in enumerate(rows):
+        _row_at(ws, rr + 1 + i, 4, list(row), [None, "#,##0", "#,##0"])
+    ws.column_dimensions["F"].width = 13
+    ws.freeze_panes = "A5"
 
 
-def sheet_checks(wb, F):
-    ws = wb.create_sheet("Checks")
-    fa = F["falsification"]
-    _title(ws, "Checks on the tiers", "Age at first report of confirmed alerts with a named vessel, and the battery")
-    _hdr(ws, 4, ["Mean hours from the named vessel's passage to first report (%d alerts)" % fa["alerts"], "Hours"],
-         [58, 12], height=36)
-    _row(ws, 5, ["Observed", fa["observed"]], [None, "0.00"])
-    _row(ws, 6, ["Predicted by the lifetime used", fa["golden"]], [None, "0.00"], font=BOLD)
-    r = 7
-    for a, b in fa["rivals"].items():
-        _row(ws, r, ["Predicted by " + a, b], [None, "0.00"])
-        r += 1
-    _row(ws, r, ["Predicted by the other residual-life laws, lowest (log-logistic)", fa["honest range"][0]],
-         [None, "0.00"])
-    _row(ws, r + 1, ["Predicted by the other residual-life laws, highest (gamma)", fa["honest range"][1]],
-         [None, "0.00"])
+def sheet_battery(wb, F):
+    ws = wb.create_sheet("Battery and routes")
+    _title(ws, "Expected genuine discharges 2027 under the twelve rebuilds and the shortcut routes",
+           "Rebuilds cross the admitted lifetime forms and clock bins, the likelihood's variants and the split forms")
+    _hdr(ws, 4, ["Route"] + SECTORS, [44] + [12] * 7)
+    r = 5
+    _row(ws, r, ["Golden"] + [F["sectors"][n]["discharges raw"] for n in SECTORS], [None] + ["0.0"] * 7, font=BOLD)
+    r += 1
+    _row(ws, r, ["Rebuilds, lowest"] + [F["battery"]["range"][n][0] for n in SECTORS], [None] + ["0.0"] * 7)
+    _row(ws, r + 1, ["Rebuilds, highest"] + [F["battery"]["range"][n][1] for n in SECTORS], [None] + ["0.0"] * 7)
     r += 3
-    for t in ("Prediction: for each sector, discharges at any hour, evenly within each month in proportion to its "
-              "transits, every lifetime from the law; the slick's age at the usable scene that first reports it "
-              "(0.85 a scene), weighted by the chance it still lives when the flight arrives, the delay spread "
-              "evenly over %.2f to %.2f hours after the scene (the flights' own range)." % tuple(fa["delay range h"]),
-              "A named vessel is the slick's own with chance %.3f / (%.3f + (1 - %.3f) x the sector's shifted-date "
-              "share), otherwise a chance vessel passing %.2f hours before the search on average (the shifted-date "
-              "runs); sectors weighted by their confirmed, named alerts." % (fa["attribution"], fa["attribution"],
-                                                                             fa["attribution"], fa["chance offset h"])):
-        r = _note(ws, r, t)
-    r += 1
-    b = F["battery"]
-    _row(ws, r, ["Rebuilds with other lifetime laws, tracking cuts, shifted-date halves and transit models", b["variants"]],
-         [None, "0"])
-    _row(ws, r + 1, ["  filing the same tiers", b["calls agreeing"]], [None, "0"])
-    _row(ws, r + 2, ["Glasson Outer lowest: " + b["Glasson Outer low"]["variant"], b["Glasson Outer low"]["total"]],
-         [None, "0.0"])
-    _row(ws, r + 3, ["Glasson Outer highest: " + b["Glasson Outer high"]["variant"], b["Glasson Outer high"]["total"]],
-         [None, "0.0"])
-    r += 5
-    nps = F["naming per sector"]
-    _row(ws, r, ["Naming rate per sector in place of one: Fenwick Shoal's genuine share (not used)",
-                 nps["genuine share"]["Fenwick Shoal"]], [None, "0.000"])
-    _row(ws, r + 1, ["  one rate for the record, chi-square on 6 df", nps["chi-square"]], [None, "0.00"])
-    _row(ws, r + 2, ["  p", nps["p"]], [None, "0.00"])
-    r += 4
-    _hdr(ws, r, ["Sector", "Nearest tier line", "Distance", "Largest rebuild move"])
-    r += 1
-    for n in SECTORS:
-        x = F["nearest"][n]
-        _row(ws, r, [n, x["line"], x["distance"], b["spread"][n]], [None, "0", "0.0", "0.0"])
+    labels = {"S1": "Discharges at any hour", "S2": "Every genuine slick named", "S3": "Level step at July 2025",
+              "S1+S2": "Any hour; every slick named", "S1+S3": "Any hour; level step",
+              "S2+S3": "Every slick named; level step", "S1+S2+S3": "All three"}
+    for key, lab in labels.items():
+        _row(ws, r, [lab] + [F["lattice totals"][key][n] for n in SECTORS], [None] + ["0.0"] * 7)
         r += 1
-
-
-def sheet_routes(wb, F):
-    ws = wb.create_sheet("Other routes")
-    _title(ws, "What the shortcuts would have filed", "Expected genuine discharges 2027 under each route")
-    _hdr(ws, 3, ["Route"] + SECTORS, [52] + [12] * 7, height=36)
-    r = 4
-    _row(ws, r, ["Used for the tiers"] + [round(F["sectors"][n]["discharges 2027"], 1) for n in SECTORS],
-         [None] + ["0.0"] * 7, font=BOLD)
-    r += 1
-    for key in ("S1", "S2", "S1+S2"):
-        _row(ws, r, [ROUTE_LABEL[key]] + [F["lattice totals"][key][n] for n in SECTORS], [None] + ["0.0"] * 7)
-        r += 1
-    for key in sorted(F["run routes"]):
-        _row(ws, r, [ROUTE_LABEL[key]] + [F["run routes"][key][n] for n in SECTORS], [None] + ["0.0"] * 7)
-        r += 1
-    _row(ws, r, ["The 2021 to 2026 average transits in place of 2027's"] +
-         [F["average transits route"]["totals"][n] for n in SECTORS], [None] + ["0.0"] * 7)
-    r += 1
-    _row(ws, r, ["Verification flights' share corrected for slicks gone before the flight (filed, not used)"] +
-         [F["flight route"]["totals"][n] for n in SECTORS], [None] + ["0.0"] * 7)
-    r += 1
-    _row(ws, r, ["  that share of alerts"] + [F["flight route"]["share"][n] for n in SECTORS], [None] + ["0.000"] * 7)
-    r += 2
-    _note(ws, r, "The flights' route rests on the verified alerts alone and %d of %d flights fall outside 08:00 to "
-                 "16:00, where no sighting rate is filed; tasking rules 3.6 take the matching run on every alert." % (
-                     F["flight route"]["outside 08 to 16"], F["flight route"]["flights"]))
+    _row(ws, r, ["Caught hours as the clock; found slicks as they come; split held"] +
+         [F["rigorous route"][n] for n in SECTORS], [None] + ["0.0"] * 7)
+    ws.freeze_panes = "B5"
 
 
 def sheet_notes(wb, F):
     ws = wb.create_sheet("Notes")
+    _title(ws, "Notes")
     ws.column_dimensions["A"].width = 120
-    ws.cell(row=1, column=1, value="Notes").font = TITLE
-    lines = [
-        "Genuine discharge: oil discharged from a ship, whether or not a flight confirmed it (tasking rules 2027, "
-        "3.2). Counted when the slick stays visible an hour or more (3.1). One rate per transit over 2021 to 2026, "
-        "times 2027's transits (3.5); the estimate the whole record supports most tightly (3.6).",
-        "Radar: usable scenes 2.5 to 11 m/s and 85 per cent reported per usable scene (service product description, "
-        "2.2 and 2.3). Aircraft: 9 in 10 sighted, return leg 1 to 3.5 hours (operations manual C2).",
-        "Alerts counted once per alert id (%d re-processed rows dropped); the 2023 deliveries' local times read "
-        "through the scene catalogue." % F["dedup"],
-        "AIS transits summed over lanes, the withdrawn Carrick northbound lane and the new Dunmore inshore lane "
-        "included; the three receiver-outage months kept as filled.",
-        "The aircraft maintenance log, the wave buoy record and the fishing licence register were read and not used.",
-        "Prepared by %s, analyst; reviewed by %s, operations. Records to 31 December 2026." % (AUTHOR, REVIEWER),
-    ]
-    for i, s in enumerate(lines, 3):
-        c = ws.cell(row=i, column=1, value=s)
-        c.font = BODY
-        c.alignment = Alignment(wrap_text=True, vertical="top")
+    rows = ["Record: 1 January 2021 to 31 December 2026; tasking year: calendar 2027 (Schedule 4, 2.2).",
+            "Alerts: radar_alerts_2021_2026.csv, re-processed deliveries dropped by alert id (%d rows); the 2023 "
+            "deliveries' local times put back on UTC (%d rows)." % (F["dedup"], F["offset rows"]),
+            "A scene is usable for oil at 2.5 to 11 m/s; a slick in a usable scene is reported 85 times in 100 "
+            "(radar service handbook 2.2, 2.3).",
+            "Flight outcomes: OIL counts as found; NIL and 'nothing found' in either spelling count as not found.",
+            "An alert's named status is the scene-date run (shift 0); the shifted dates give each sector's chance rate.",
+            "Transits are ships through the sector in either direction as the AIS service counts them (Schedule 4, "
+            "3.6); three receiver-outage months are used as filled from the neighbouring station.",
+            "Prepared by %s; reviewed by %s." % (AUTHOR, REVIEWER)]
+    for i, t in enumerate(rows):
+        ws.cell(row=3 + i, column=1, value=t).font = BODY
 
 
 def write_workbook(F, path):
     wb = Workbook()
     sheet_tiers(wb, F)
     sheet_life(wb, F)
-    sheet_genuine(wb, F)
+    sheet_catch(wb, F)
+    sheet_clock(wb, F)
+    sheet_ages(wb, F)
+    sheet_likelihood(wb, F)
+    sheet_routes2(wb, F)
     sheet_transits(wb, F)
-    sheet_checks(wb, F)
-    sheet_routes(wb, F)
+    sheet_battery(wb, F)
     sheet_notes(wb, F)
     wb.save(path)
 
