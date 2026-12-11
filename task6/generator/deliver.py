@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""task6/generator/deliver.py (Architecture 9): Build task6/golden/spp_2027_line_qualification.xlsx
-strictly from task6/generator/figures.json with live Excel formulas, executive formatting,
-embedded stacked bar chart, shared strings, and Excel OOXML normalization via postprocess.py.
+"""task6/generator/deliver.py (Architecture 10): Build both golden deliverables in task6/golden/
+strictly from task6/generator/figures.json:
+  1. caa_2027_reserve_allocation.csv
+  2. caa_2027_biosecurity_reserve_model.xlsx (live Excel formulas, deep fjord teal palette,
+     embedded stacked bar chart, shared strings, normalized via postprocess.py)
+
+Zero em dashes. Deterministic byte-identical rebuilds.
 """
+import csv
 import json
 import os
 import sys
@@ -27,45 +32,49 @@ if WRITERS not in sys.path:
 import postprocess  # noqa: E402
 import world as WD  # noqa: E402
 
-LINES = WD.LINES
+ZONES = WD.ZONES
 
-# Palette: slate navy corporate engineering workbook (golden-realism compliant, zero stock openpyxl blue)
-NAVY = "1B365D"
-SUBHEAD = "E2E8F0"
-ZEBRA = "F8FAFC"
-TOT_BG = "EDF2F7"
-REM_BG = "FDE8E8"
-REM_FG = "9B1C1C"
-REN_BG = "DEF7EC"
-REN_FG = "03543F"
-BORDER_C = "CBD5E1"
-DARK_C = "1E293B"
-MUTED_C = "475569"
+# Deep Patagonian fjord teal corporate palette (golden-realism compliant, zero stock openpyxl blue)
+TEAL = "0F4C5C"
+SLATE_SUB = "E2ECEE"
+ZEBRA = "F5F9FA"
+TOT_BG = "DCE8EB"
+INT_BG = "FDE8E8"
+INT_FG = "9B1C1C"
+ENH_BG = "FEF3C7"
+ENH_FG = "92400E"
+STD_BG = "DEF7EC"
+STD_FG = "03543F"
+BORDER_C = "B8C9CE"
+DARK_C = "1B2A30"
+MUTED_C = "4A6068"
 
-F_TITLE = Font(name="Calibri", size=14, bold=True, color=NAVY)
+F_TITLE = Font(name="Calibri", size=14, bold=True, color=TEAL)
 F_CALL = Font(name="Calibri", size=10.5, bold=True, color=DARK_C)
 F_SUB = Font(name="Calibri", size=10, italic=True, color=MUTED_C)
-F_SEC = Font(name="Calibri", size=11, bold=True, color=NAVY)
+F_SEC = Font(name="Calibri", size=11, bold=True, color=TEAL)
 F_HDR = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
 F_DATA = Font(name="Calibri", size=10, color=DARK_C)
 F_BOLD = Font(name="Calibri", size=10, bold=True, color=DARK_C)
-F_REM = Font(name="Calibri", size=10, bold=True, color=REM_FG)
-F_REN = Font(name="Calibri", size=10, bold=True, color=REN_FG)
+F_INT = Font(name="Calibri", size=10, bold=True, color=INT_FG)
+F_ENH = Font(name="Calibri", size=10, bold=True, color=ENH_FG)
+F_STD = Font(name="Calibri", size=10, bold=True, color=STD_FG)
 F_NOTE = Font(name="Calibri", size=9.5, color=MUTED_C)
 
-FILL_HDR = PatternFill("solid", fgColor=NAVY)
-FILL_SUB = PatternFill("solid", fgColor=SUBHEAD)
+FILL_HDR = PatternFill("solid", fgColor=TEAL)
+FILL_SUB = PatternFill("solid", fgColor=SLATE_SUB)
 FILL_ZEBRA = PatternFill("solid", fgColor=ZEBRA)
 FILL_TOT = PatternFill("solid", fgColor=TOT_BG)
-FILL_REM = PatternFill("solid", fgColor=REM_BG)
-FILL_REN = PatternFill("solid", fgColor=REN_BG)
+FILL_INT = PatternFill("solid", fgColor=INT_BG)
+FILL_ENH = PatternFill("solid", fgColor=ENH_BG)
+FILL_STD = PatternFill("solid", fgColor=STD_BG)
 
 THIN_SIDE = Side(style="thin", color=BORDER_C)
-MED_NAVY = Side(style="medium", color=NAVY)
-DOUBLE_BOT = Side(style="double", color=NAVY)
+MED_TEAL = Side(style="medium", color=TEAL)
+DOUBLE_BOT = Side(style="double", color=TEAL)
 
 B_CELL = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=THIN_SIDE)
-B_HDR = Border(left=THIN_SIDE, right=THIN_SIDE, top=MED_NAVY, bottom=MED_NAVY)
+B_HDR = Border(left=THIN_SIDE, right=THIN_SIDE, top=MED_TEAL, bottom=MED_TEAL)
 B_TOT = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=DOUBLE_BOT)
 
 AL_LEFT = Alignment(horizontal="left", vertical="center", wrap_text=True)
@@ -75,9 +84,10 @@ AL_CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
 def call_sentence():
     return (
-        "Require Mandatory Line Remediation in 2027 for AMA-06, HIM-04, and SAK-05 and grant Full Grade-1 "
-        "Renewal to KOB-03, KYO-02, NAR-07, and OSA-01 under SPP-QA-2027, rejecting the unadjusted reading "
-        "that places all seven Kansai wafer fabrication lines on remediation."
+        "Appropriate USD 15.2 million in 2027 statutory biosecurity reserve funding under CAA-BIO-2027, "
+        "assigning Standard Tier to CAL-01 and CIS-06, Enhanced Tier to ANC-02, QUE-03, and MEL-05, "
+        "and Intensive Tier to CHA-04 and AYS-07, rejecting the standard unadjusted allocation that "
+        "mis-tiers four zones and the day-aggregated alternative that mis-tiers three zones."
     )
 
 
@@ -136,549 +146,544 @@ def write_table(ws, start_row, headers, rows, fmts=None, aligns=None, total_last
     return start_row + len(rows) + 2
 
 
+def write_golden_csv(fig, out_path):
+    Z = fig["zones"]
+    header = [
+        "zone_code",
+        "zone_name",
+        "s1_pcr_prevalence_pct",
+        "s2_bioaudit_reject_per_1k",
+        "s3_postclosure_mortality_pct",
+        "burden_s1_usd",
+        "burden_s2_usd",
+        "burden_s3_usd",
+        "total_burden_usd_per_cage",
+        "reserve_tier",
+        "reserve_allocation_usd_m",
+    ]
+    rows = []
+    tot_alloc = 0.0
+    for g in ZONES:
+        z = Z[g]
+        b1 = round(fig["cost_s1_per_pct"] * z["s1_golden"], 2)
+        b2 = round(fig["cost_s2_per_1k"] * z["s2_golden"], 2)
+        b3 = round(fig["cost_s3_per_pct"] * z["s3_golden"], 2)
+        # Keep exact golden total_burden_usd from figures.json (computed unrounded before 2dp rounding)
+        bt = z["total_burden_usd"]
+        tot_alloc += z["reserve_alloc_usd_m"]
+        rows.append([
+            g,
+            z["zone_name"],
+            f"{z['s1_golden']:.2f}",
+            f"{z['s2_golden']:.2f}",
+            f"{z['s3_golden']:.2f}",
+            f"{z['burden_s1_usd']:.2f}",
+            f"{z['burden_s2_usd']:.2f}",
+            f"{z['burden_s3_usd']:.2f}",
+            f"{bt:.2f}",
+            z["reserve_tier"],
+            f"{z['reserve_alloc_usd_m']:.1f}",
+        ])
+    rows.append([
+        "CONSORTIUM_TOTAL",
+        "All Seven Zones",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "TOTAL",
+        f"{tot_alloc:.1f}",
+    ])
+    with open(out_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(header)
+        w.writerows(rows)
+
+
 def build_workbook(fig):
     wb = Workbook()
-    L = fig["lines"]
+    Z = fig["zones"]
     C = fig["cleaning"]
     S1M = fig["s1_model"]
     S2M = fig["s2_model"]
     S3M = fig["s3_model"]
     FAL = fig["falsification"]
     RT = fig["routes"]
+    B = fig["bands"]
 
-    # ------------------------------------------------------------------ Sheet 1: Executive_Summary
+    # ================================================================== Sheet 1: Executive_Summary
     ws1 = wb.active
     ws1.title = "Executive_Summary"
     setup_sheet(
         ws1,
-        "Setouchi Precision Photonics K.K. | 2027 Automotive Grade-1 Line Qualification (SPP-QA-2027)",
+        "Consorcio Acuicola Austral S.A. | 2027 Statutory Biosecurity Reserve Allocation (CAA-BIO-2027)",
         call_sentence(),
-        freeze="A8",
+        freeze="A9",
     )
     ws1["A2"].font = F_CALL
     ws1.row_dimensions[2].height = 30
-    ws1.merge_cells("A2:K2")
+    ws1.merge_cells("A2:M2")
     ws1["A2"].alignment = AL_LEFT
 
-    # Parameter strip (rows 4-5)
-    ws1["A4"] = "SPP-QA-2027 Ceiling (/1,000 lots)"
-    ws1["A4"].font = F_BOLD
-    ws1["B4"] = float(fig["threshold"])
-    ws1["B4"].font = F_BOLD
-    ws1["B4"].number_format = "0.0"
-    ws1["B4"].fill = FILL_SUB
-    ws1["B4"].alignment = AL_CENTER
-    ws1["B4"].border = B_CELL
-
-    ws1["D4"] = "Data Freeze As-Of Date"
-    ws1["D4"].font = F_BOLD
-    ws1["E4"] = fig["as_of"]
-    ws1["E4"].font = F_DATA
-    ws1["E4"].alignment = AL_CENTER
-
-    ws1["G4"] = "2027 Assay Limit (ppm)"
-    ws1["G4"].font = F_BOLD
-    ws1["H4"] = float(fig["spec_2027_ppm"])
-    ws1["H4"].number_format = "0.0"
-    ws1["H4"].alignment = AL_CENTER
-
-    ws1["J4"] = "Cartesian Variants Tested"
-    ws1["J4"].font = F_BOLD
-    ws1["K4"] = f"{fig['cartesian_combos']} ({fig['cartesian_flips']} flips)"
-    ws1["K4"].alignment = AL_CENTER
-
-    ws1["A5"] = "Decision Rule (Sec 1.3)"
-    ws1["A5"].font = F_NOTE
-    ws1["B5"] = "Unrounded Total >= 60.0 -> REMEDIATE; < 60.0 -> RENEW"
-    ws1["B5"].font = F_NOTE
-    ws1.merge_cells("B5:F5")
-
-    headers_1 = [
-        "Line",
-        "Campus",
-        "Planned 2027 Lots",
-        "Approved 2027 HD Share",
-        "Assay OOS (/1k)",
-        "Visual Rejects (/1k)",
-        "Burn-In Stress (/1k)",
-        "Projected 2027 Total (/1k)",
-        "Margin vs 60.0",
-        "2027 Qualification Status",
-        "Total Band [Low, High]",
+    # Statutory parameter block (rows 4-6; referenced live by Executive_Summary formulas)
+    params = [
+        ("A4", "S1 Weight (USD / %)", "B4", float(fig["cost_s1_per_pct"]), "0.0"),
+        ("D4", "S2 Weight (USD / 1k)", "E4", float(fig["cost_s2_per_1k"]), "0.0"),
+        ("G4", "S3 Weight (USD / %)", "H4", float(fig["cost_s3_per_pct"]), "0.0"),
+        ("J4", "As-Of Date", "K4", fig["as_of"], "@"),
+        ("A5", "Standard Cut (< USD)", "B5", float(fig["tier_low_usd"]), "0.00"),
+        ("D5", "Intensive Cut (>= USD)", "E5", float(fig["tier_high_usd"]), "0.00"),
+        ("G5", "Standard / Enhanced / Intensive (USD M)", "H5", float(fig["alloc_standard_m"]), "0.0"),
+        ("I5", None, "I5", float(fig["alloc_enhanced_m"]), "0.0"),
+        ("J5", None, "J5", float(fig["alloc_intensive_m"]), "0.0"),
     ]
-    style_header_row(ws1, 7, headers_1)
+    for lbl_c, lbl, val_c, val, nf in params:
+        if lbl is not None:
+            ws1[lbl_c] = lbl
+            ws1[lbl_c].font = F_BOLD
+        ws1[val_c] = val
+        ws1[val_c].font = F_BOLD
+        ws1[val_c].fill = FILL_SUB
+        ws1[val_c].border = B_CELL
+        ws1[val_c].alignment = AL_CENTER
+        if nf != "@":
+            ws1[val_c].number_format = nf
 
-    for idx, lc in enumerate(LINES):
-        r = 8 + idx
-        lr = L[lc]
+    ws1["A7"] = "2027 Statutory Biosecurity Reserve Allocation by Production Zone (Formula-Driven)"
+    ws1["A7"].font = F_SEC
+
+    exec_headers = [
+        "Zone",
+        "Fjord Name",
+        "2027 Cages",
+        "S1 PCR Prev. (%)",
+        "S2 Bio-Audit (/1k)",
+        "S3 Stress Mort. (%)",
+        "S1 Burden (USD)",
+        "S2 Burden (USD)",
+        "S3 Burden (USD)",
+        "Total Burden (USD/cage)",
+        "Assigned Tier",
+        "Allocation (USD M)",
+        "Margin to Nearest Cut (USD)",
+    ]
+    style_header_row(ws1, 8, exec_headers)
+
+    for idx, g in enumerate(ZONES):
+        r = 9 + idx
+        s1_r = 12 + idx   # Row in Step1_Pathogen_Prevalence (rows 12..18, col H = projected S1)
+        s2_r = 14 + idx   # Row in Step2_BioAudit_Rejects (rows 14..20, col G = projected S2)
+        s3_r = 6 + idx    # Row in Step3_Stress_Mortality (rows 6..12, col J = projected S3)
         ws1.row_dimensions[r].height = 21
-        band_txt = f"[{lr['total_band'][0]:.2f}, {lr['total_band'][1]:.2f}]"
-        row_vals = [
-            lc,
-            lr["city"],
-            int(lr["planned_lots_2027"]),
-            float(lr["w_hd_2027"]),
-            f"=Step1_Assay_Deconvolution!D{r}",
-            f"=Step2_Visual_Surveillance!C{r}",
-            f"=Step3_BurnIn_Stress!C{r}",
-            f"=SUM(E{r}:G{r})",
-            f"=H{r}-$B$4",
-            f'=IF(H{r}>=$B$4,"REMEDIATE","RENEW")',
-            band_txt,
-        ]
-        fmts_1 = [None, None, "#,##0", "0.0%", "0.00", "0.00", "0.00", "0.00", "+0.00;-0.00;0.00", None, None]
-        aligns_1 = [AL_CENTER, AL_LEFT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_CENTER, AL_CENTER]
-        for c_idx, val in enumerate(row_vals, 1):
-            cell = ws1.cell(row=r, column=c_idx, value=val)
-            cell.border = B_CELL
-            cell.alignment = aligns_1[c_idx - 1]
-            if fmts_1[c_idx - 1]:
-                cell.number_format = fmts_1[c_idx - 1]
-            if c_idx == 10:
-                is_rem = lr["status"] == "REMEDIATE"
-                cell.font = F_REM if is_rem else F_REN
-                cell.fill = FILL_REM if is_rem else FILL_REN
-            elif c_idx == 8:
-                cell.font = F_BOLD
-                if idx % 2 == 1:
-                    cell.fill = FILL_ZEBRA
-            else:
-                cell.font = F_BOLD if c_idx == 1 else F_DATA
-                if idx % 2 == 1:
-                    cell.fill = FILL_ZEBRA
 
-    # Portfolio summary control row (row 15)
-    r_tot = 15
+        vals = [
+            g,
+            Z[g]["zone_name"],
+            int(Z[g]["cages_2027"]),
+            f"=Step1_Pathogen_Prevalence!H{s1_r}",
+            f"=Step2_BioAudit_Rejects!G{s2_r}",
+            f"=Step3_Stress_Mortality!J{s3_r}",
+            f"=$B$4*D{r}",
+            f"=$E$4*E{r}",
+            f"=$H$4*F{r}",
+            f"=SUM(G{r}:I{r})",
+            f'=IF(J{r}>=$E$5,"Intensive",IF(J{r}>=$B$5,"Enhanced","Standard"))',
+            f'=IF(K{r}="Intensive",$J$5,IF(K{r}="Enhanced",$I$5,$H$5))',
+            f"=MIN(ABS(J{r}-$B$5),ABS(J{r}-$E$5))",
+        ]
+        fmts = [None, None, "#,##0", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", None, "0.0", "0.00"]
+        aligns = [AL_CENTER, AL_LEFT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_CENTER, AL_RIGHT, AL_RIGHT]
+        tier = Z[g]["reserve_tier"]
+        for ci, (v, nf, al) in enumerate(zip(vals, fmts, aligns), 1):
+            c = ws1.cell(row=r, column=ci, value=v)
+            c.font = F_BOLD if ci in (1, 10, 12) else F_DATA
+            c.border = B_CELL
+            c.alignment = al
+            if nf:
+                c.number_format = nf
+            if idx % 2 == 1:
+                c.fill = FILL_ZEBRA
+            if ci == 11:
+                if tier == "Intensive":
+                    c.fill, c.font = FILL_INT, F_INT
+                elif tier == "Enhanced":
+                    c.fill, c.font = FILL_ENH, F_ENH
+                else:
+                    c.fill, c.font = FILL_STD, F_STD
+
+    # Consortium total row (row 16)
+    r_tot = 16
     ws1.row_dimensions[r_tot].height = 22
     tot_vals = [
-        "7-Line Sum",
-        "All Kansai Fabs",
-        "=SUM(C8:C14)",
-        "=SUMPRODUCT(C8:C14,D8:D14)/C15",
-        "=SUM(E8:E14)",
-        "=SUM(F8:F14)",
-        "=SUM(G8:G14)",
-        "=SUM(H8:H14)",
-        "",
-        '=COUNTIF(J8:J14,"REMEDIATE")&" REMEDIATE / "&COUNTIF(J8:J14,"RENEW")&" RENEW"',
-        f"Rigorous Sum: {fig['sum_rigor_7lines']:.2f} ({fig['overcount_ratio_rigor']:.2f}x)",
+        "TOTAL", "All Seven Zones", "=SUM(C9:C15)",
+        "=AVERAGE(D9:D15)", "=AVERAGE(E9:E15)", "=AVERAGE(F9:F15)",
+        "=AVERAGE(G9:G15)", "=AVERAGE(H9:H15)", "=AVERAGE(I9:I15)",
+        "=AVERAGE(J9:J15)",
+        '=COUNTIF(K9:K15,"Standard")&"S / "&COUNTIF(K9:K15,"Enhanced")&"E / "&COUNTIF(K9:K15,"Intensive")&"I"',
+        "=SUM(L9:L15)", "=MIN(M9:M15)",
     ]
-    fmts_t = [None, None, "#,##0", "0.0%", "0.00", "0.00", "0.00", "0.00", None, None, None]
-    for c_idx, val in enumerate(tot_vals, 1):
-        cell = ws1.cell(row=r_tot, column=c_idx, value=val)
-        cell.font = F_BOLD
-        cell.fill = FILL_TOT
-        cell.border = B_TOT
-        if fmts_t[c_idx - 1]:
-            cell.number_format = fmts_t[c_idx - 1]
-        cell.alignment = AL_CENTER if c_idx in (1, 10, 11) else (AL_LEFT if c_idx == 2 else AL_RIGHT)
+    tot_fmts = [None, None, "#,##0", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", None, "0.0", "0.00"]
+    for ci, (v, nf) in enumerate(zip(tot_vals, tot_fmts), 1):
+        c = ws1.cell(row=r_tot, column=ci, value=v)
+        c.font = F_BOLD
+        c.fill = FILL_TOT
+        c.border = B_TOT
+        c.alignment = AL_CENTER if ci in (1, 11) else (AL_LEFT if ci == 2 else AL_RIGHT)
+        if nf:
+            c.number_format = nf
 
-    ws1["A17"] = (
-        f"Notes: Rates are expected exception lots per 1,000 planned 2027 lots evaluated unrounded per SPP-QA-2027 "
-        f"Sec 1.3 (displayed to two decimals). Nearest margin is {fig['nearest_margin_line']} at "
-        f"{fig['nearest_margin']:.2f} ({fig['nearest_margin_spread_ratio']:.2f}x its family spread; worst Cartesian "
-        f"margin {fig['worst_cartesian_margin']:.2f} on {fig['worst_cartesian_line']}). Non-predictive operational "
-        f"extracts (cleanroom consumables spend, operator ESD training) are excluded; see Verification_2026."
-    )
-    ws1["A17"].font = F_NOTE
-    ws1.merge_cells("A17:K17")
-    ws1.row_dimensions[17].height = 28
+    # Key audit callouts below table (rows 18-21)
+    ws1["A18"] = "Robustness and Decision Support Summary"
+    ws1["A18"].font = F_SEC
+    notes1 = [
+        f"Tier stability: 0 call flips across all {fig['cartesian_combos']:,} Cartesian combinations (12 valid estimators per step); worst Cartesian margin is USD {fig['worst_cartesian_margin']:.2f}/cage on {fig['worst_cartesian_zone']}.",
+        f"Nearest golden margin: {fig['nearest_margin_zone']} at USD {fig['nearest_margin_usd']:.2f}/cage ({fig['nearest_margin_spread_ratio']:.2f}x its 48-variant family half-spread).",
+        f"Rigorous standard shortcut (calibrated sentinel classifier + strain GLM + complete-case wellboat deletion) mis-tiers 4 of 7 zones at USD {fig['rigorous_alloc_m']:.1f}M; frontier day-HMM combination mis-tiers 3 zones at USD {fig['frontier_alloc_m']:.1f}M.",
+        "Per CAA-BIO-2027 Sec 1.3, unrounded per-cage burdens govern tiering; Standard < USD 75.00 (USD 0.8M), Enhanced USD 75.00 to < USD 125.00 (USD 2.0M), Intensive >= USD 125.00 (USD 3.8M).",
+    ]
+    for i, txt in enumerate(notes1):
+        ws1[f"A{19 + i}"] = txt
+        ws1[f"A{19 + i}"].font = F_NOTE
 
-    # Stacked column chart comparing S1 + S2 + S3 per line against 60.0 ceiling
+    # Embedded stacked bar chart of per-cage burden components by zone
     chart = BarChart()
     chart.type = "col"
     chart.grouping = "stacked"
     chart.overlap = 100
-    chart.title = "Projected 2027 Quality-Exception Rate by Stream (SPP-QA-2027 Ceiling: 60.0 / 1,000 Lots)"
-    chart.y_axis.title = "Expected Exception Lots per 1,000 Planned 2027 Lots"
-    chart.x_axis.title = "Kansai Wafer Fabrication Line"
-    chart.y_axis.scaling.min = 0
-    chart.y_axis.scaling.max = 90
-    data_ref = Reference(ws1, min_col=5, max_col=7, min_row=7, max_row=14)
-    cats_ref = Reference(ws1, min_col=1, min_row=8, max_row=14)
+    chart.title = "2027 Composite Reserve Burden per Stocked Cage by Zone (USD; Cuts at 75 and 125)"
+    chart.y_axis.title = "USD per Stocked Cage"
+    chart.x_axis.title = "Production Zone"
+    data_ref = Reference(ws1, min_col=7, max_col=9, min_row=8, max_row=15)
+    cats_ref = Reference(ws1, min_col=1, min_row=9, max_row=15)
     chart.add_data(data_ref, titles_from_data=True)
     chart.set_categories(cats_ref)
-    chart.legend.position = "b"
-    chart.width = 23.0
+    chart.width = 21
     chart.height = 10.5
-    colors = ["1B365D", "2B6CB0", "D97706"]
-    for s_idx, col_hex in enumerate(colors):
-        if s_idx < len(chart.series):
-            chart.series[s_idx].graphicalProperties.solidFill = col_hex
-    ws1.add_chart(chart, "A19")
+    series_colors = ["0F4C5C", "E36414", "5F0F40"]
+    for s_obj, hex_c in zip(chart.series, series_colors):
+        s_obj.graphicalProperties.solidFill = hex_c
+    ws1.add_chart(chart, "A24")
 
-    set_col_widths(ws1, [12, 14, 17, 16, 15, 16, 16, 18, 14, 22, 22])
+    set_col_widths(ws1, [11, 13, 12, 14, 15, 15, 14, 14, 14, 18, 13, 15, 20])
 
-    # ------------------------------------------------------------------ Sheet 2: Step1_Assay_Deconvolution
-    ws2 = wb.create_sheet("Step1_Assay_Deconvolution")
+    # ================================================================== Sheet 2: Step1_Pathogen_Prevalence
+    ws2 = wb.create_sheet("Step1_Pathogen_Prevalence")
     setup_sheet(
         ws2,
-        "Step 1: 2027 Expected Assay Out-of-Specification Lots per 1,000 Lots (Crossed REML Deconvolution)",
-        "Cross-classified random-effects deconvolution separating analyzer calibration-epoch gain (sigma_cal) and within-lot repeatability (sigma_eps) from true lot impurity X_i > 20.0 ppm.",
-        freeze="A8",
+        "Independent Step 1: 2027 Expected Subclinical qPCR-Positive Pathogen Prevalence (%)",
+        "Conditional label-shift quantification (P(Z | D, C) invariant across sentinel stations and commercial zones) weighted to APPROVED_2027 hydrographic mixes.",
+        freeze="A12",
     )
-    ws2["A4"] = "sigma_cal_hat (log ppm)"
-    ws2["B4"] = float(S1M["sigma_cal_hat"])
-    ws2["B4"].number_format = "0.0000"
-    ws2["C4"] = "sigma_eps_hat (log ppm)"
-    ws2["D4"] = float(S1M["sigma_eps_hat"])
-    ws2["D4"].number_format = "0.0000"
-    ws2["E4"] = "Calibration Epochs"
-    ws2["F4"] = int(S1M["n_epochs"])
-    ws2["F4"].number_format = "#,##0"
-    ws2["G4"] = "Analyzers"
-    ws2["H4"] = int(S1M["n_analyzers"])
-    ws2["I4"] = "Same-Epoch Lots"
-    ws2["J4"] = float(S1M["same_epoch_lot_pct"]) / 100.0
-    ws2["J4"].number_format = "0.0%"
-    for col in ("A", "C", "E", "G", "I"):
-        ws2[f"{col}4"].font = F_BOLD
-
-    s1_headers = [
-        "Line",
-        "Mu_hat (log ppm)",
-        "Sigma_X_hat",
-        "Golden S1 (/1k)",
-        "Band Low",
-        "Band High",
-        "Direct Raw (/1k)",
-        "1-Way EB Rigorous (/1k)",
-        "Raw Epoch-Sub OFS (/1k)",
-        "Plug-In EB Over-Corr (/1k)",
+    ws2["A4"] = "Valdivia Reference Pathology Institute Sentinel Stations (2024-2026 Destructive qPCR Reference)"
+    ws2["A4"].font = F_SEC
+    sent_rows = [
+        [r["station_id"], r["n_specimens"], r["pcr_positive_count"], r["pcr_positive_pct"]]
+        for r in S1M["sentinel_summary"]
     ]
-    s1_rows = []
-    for lc in LINES:
-        lr = L[lc]
-        s1_rows.append([
-            lc,
-            float(lr["s1_mu_hat"]),
-            float(lr["s1_sigma_x_hat"]),
-            float(lr["s1_exact"]),
-            float(lr["s1_band"][0]),
-            float(lr["s1_band"][1]),
-            float(lr["s1_direct"]),
-            float(lr["s1_rigorous"]),
-            float(lr["s1_ofs"]),
-            float(lr["s1_over"]),
-        ])
-    r = write_table(
-        ws2, 7, s1_headers, s1_rows,
-        fmts=[None, "0.0000", "0.0000", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"],
-        aligns=[AL_CENTER] + [AL_RIGHT] * 9,
-    )
-    ws2.cell(row=r, column=1, value="Step 1 Nine-Variant Convergence Battery (All Inside Band)").font = F_SEC
-    v1_rows = [[k] + [float(mp[lc]) for lc in LINES] for k, mp in fig["variants_s1"].items()]
+    sent_rows.append([
+        "POOLED_SENTINEL",
+        sum(r["n_specimens"] for r in S1M["sentinel_summary"]),
+        sum(r["pcr_positive_count"] for r in S1M["sentinel_summary"]),
+        S1M["pooled_prior_pct"],
+    ])
     write_table(
-        ws2, r + 1, ["Step 1 Variant"] + LINES, v1_rows,
-        fmts=[None] + ["0.00"] * 7,
-        aligns=[AL_LEFT] + [AL_RIGHT] * 7,
-    )
-    set_col_widths(ws2, [28, 16, 14, 15, 12, 12, 16, 20, 20, 22])
-
-    # ------------------------------------------------------------------ Sheet 3: Step2_Visual_Surveillance
-    ws3 = wb.create_sheet("Step2_Visual_Surveillance")
-    setup_sheet(
-        ws3,
-        "Step 2: 2027 Expected Visual-Inspection Rejected Lots per 1,000 Lots (Sequential-MAR IPW)",
-        "Sequential missing-at-random Hajek IPW stratified by (line, product_grade, streak_clean) projected onto approved 2027 product-grade mixes.",
-        freeze="A8",
-    )
-    ws3["A4"] = "Total Sequential Lots"
-    ws3["B4"] = int(C["roster_rows"])
-    ws3["B4"].number_format = "#,##0"
-    ws3["C4"] = "Clean Inspections"
-    ws3["D4"] = int(C["insp_clean_rows"])
-    ws3["D4"].number_format = "#,##0"
-    ws3["E4"] = "Clearing Depth (k_clear)"
-    ws3["F4"] = int(S2M["k_clear"])
-    ws3["G4"] = "DRAFT_2026 Rows Excluded"
-    ws3["H4"] = int(C["draft_plan_rows_excluded"])
-    for col in ("A", "C", "E", "G"):
-        ws3[f"{col}4"].font = F_BOLD
-
-    s2_headers = [
-        "Line",
-        "Approved 2027 HD Share",
-        "Golden S2 (/1k)",
-        "Band Low",
-        "Band High",
-        "Direct Inspected (/1k)",
-        "Grade GLM Rigorous (/1k)",
-        "1-Step Prev-Reject OFS (/1k)",
-        "Forward-Gap Over-Corr (/1k)",
-    ]
-    s2_rows = []
-    for lc in LINES:
-        lr = L[lc]
-        s2_rows.append([
-            lc,
-            float(lr["w_hd_2027"]),
-            float(lr["s2_exact"]),
-            float(lr["s2_band"][0]),
-            float(lr["s2_band"][1]),
-            float(lr["s2_direct"]),
-            float(lr["s2_rigorous"]),
-            float(lr["s2_ofs"]),
-            float(lr["s2_over"]),
-        ])
-    r = write_table(
-        ws3, 7, s2_headers, s2_rows,
-        fmts=[None, "0.0%", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"],
-        aligns=[AL_CENTER] + [AL_RIGHT] * 8,
-    )
-
-    ws3.cell(row=r, column=1, value="Empirical Inspection Propensity and Reject Rate by Pre-Lot Clean Streak (2024 to 2026)").font = F_SEC
-    st_rows = [
-        [row["streak"], int(row["total_lots"]), int(row["inspected_lots"]), float(row["pi_hat"]), float(row["reject_rate_insp_per_1k"])]
-        for row in S2M["streak_summary"]
-    ]
-    r = write_table(
-        ws3, r + 1,
-        ["Pre-Lot Clean Streak", "Produced Lots", "Inspected Lots", "Empirical Inspection Prob (pi_hat)", "Inspected Reject Rate (/1k)"],
-        st_rows,
-        fmts=[None, "#,##0", "#,##0", "0.0000", "0.00"],
-        aligns=[AL_CENTER, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT],
-    )
-
-    ws3.cell(row=r, column=1, value="Step 2 Nine-Variant Convergence Battery (IPW, AIPW, and MAR-HMM; All Inside Band)").font = F_SEC
-    v2_rows = [[k] + [float(mp[lc]) for lc in LINES] for k, mp in fig["variants_s2"].items()]
-    write_table(
-        ws3, r + 1, ["Step 2 Variant"] + LINES, v2_rows,
-        fmts=[None] + ["0.00"] * 7,
-        aligns=[AL_LEFT] + [AL_RIGHT] * 7,
-    )
-    set_col_widths(ws3, [28, 20, 15, 16, 16, 18, 20, 22, 22])
-
-    # ------------------------------------------------------------------ Sheet 4: Step3_BurnIn_Stress
-    ws4 = wb.create_sheet("Step3_BurnIn_Stress")
-    setup_sheet(
-        ws4,
-        "Step 3: 2027 Expected Burn-In Stress Fault Lots per 1,000 Lots (Daily-Sum Hourly Joint MLE)",
-        "Profiled daily-sum hourly Poisson MLE fitting rho0 + exp(alpha*(T - 18) + gamma*(L - 0.55)) integrated over all 8,760 hours of APPROVED_2027 schedules and reference ambient.",
-        freeze="A8",
-    )
-    ws4["A4"] = "alpha_hat (per C)"
-    ws4["B4"] = float(S3M["alpha_hat"])
-    ws4["B4"].number_format = "0.0000"
-    ws4["C4"] = "gamma_hat (per load)"
-    ws4["D4"] = float(S3M["gamma_hat"])
-    ws4["D4"].number_format = "0.0000"
-    ws4["E4"] = "rho0_hat (floor)"
-    ws4["F4"] = float(S3M["rho0_hat"])
-    ws4["F4"].number_format = "0.0000"
-    ws4["G4"] = "2027 Hours / Line"
-    ws4["H4"] = int(S3M["n_2027_hours"])
-    ws4["H4"].number_format = "#,##0"
-    for col in ("A", "C", "E", "G"):
-        ws4[f"{col}4"].font = F_BOLD
-
-    s3_headers = [
-        "Line",
-        "Site Code",
-        "Golden S3 (/1k)",
-        "Band Low",
-        "Band High",
-        "Trailing 2026 Direct (/1k)",
-        "Daily GLM Rigorous (/1k)",
-        "Binary Coinc OFS (/1k)",
-        "Zero-Floor Over-Corr (/1k)",
-    ]
-    s3_rows = []
-    for lc in LINES:
-        lr = L[lc]
-        s3_rows.append([
-            lc,
-            lr["site_code"],
-            float(lr["s3_exact"]),
-            float(lr["s3_band"][0]),
-            float(lr["s3_band"][1]),
-            float(lr["s3_direct"]),
-            float(lr["s3_rigorous"]),
-            float(lr["s3_ofs"]),
-            float(lr["s3_over"]),
-        ])
-    r = write_table(
-        ws4, 7, s3_headers, s3_rows,
-        fmts=[None, None, "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"],
-        aligns=[AL_CENTER, AL_CENTER] + [AL_RIGHT] * 7,
-    )
-
-    ws4.cell(row=r, column=1, value="Step 3 Nine-Variant Convergence Battery (Parametric, Nonparametric 2D Grid, and Per-Line MLE)").font = F_SEC
-    v3_rows = [[k] + [float(mp[lc]) for lc in LINES] for k, mp in fig["variants_s3"].items()]
-    write_table(
-        ws4, r + 1, ["Step 3 Variant"] + LINES, v3_rows,
-        fmts=[None] + ["0.00"] * 7,
-        aligns=[AL_LEFT] + [AL_RIGHT] * 7,
-    )
-    set_col_widths(ws4, [28, 14, 15, 12, 12, 20, 20, 20, 22])
-
-    # ------------------------------------------------------------------ Sheet 5: Verification_2026
-    ws5 = wb.create_sheet("Verification_2026")
-    setup_sheet(
-        ws5,
-        "Held-Out 2026 Native-Unit Verification Checks and Archive Hygiene Audit",
-        "Models trained on 2024 to 2025 operational records and evaluated strictly on held-out 2026 observable native-unit records (F1, F2, F3).",
-        freeze="A6",
-    )
-    ver_rows = [
-        [
-            "F1: 2026 Same-Epoch Cross-Lot Assay Residual ICC",
-            f"Observed 2026 ICC = {FAL['f1_obs_icc_2026']:.4f}",
-            float(FAL["f1_gold_err"]),
-            float(FAL["f1_rival_err"]),
-            float(FAL["f1_rival_err"]),
-            float(FAL["f1_rival_err"]),
-            f"{FAL['f1_ratio']:.2f}x",
-        ],
-        [
-            "F2: 2026 Clean-Streak Stratified (pi_s, 2*r_s) RMSE",
-            "Streak 0..6+ joint propensity & reject fit",
-            float(FAL["f2_gold_rmse"]),
-            float(FAL["f2_rigor_rmse"]),
-            float(FAL["f2_rigor_rmse"]),
-            float(FAL["f2_ofs_rmse"]),
-            f"{FAL['f2_ratio']:.2f}x",
-        ],
-        [
-            "F3: 2026 Diurnal-Phase Quartile Burn-In Fault RMSE (/1k)",
-            "Stratified by daily Cov_h(T_h, L_h) Q1 to Q4",
-            float(FAL["f3_gold_rmse"]),
-            float(FAL["f3_direct_rmse"]),
-            float(FAL["f3_rigor_rmse"]),
-            float(FAL["f3_ofs_rmse"]),
-            f"{FAL['f3_ratio_rigor']:.2f}x",
-        ],
-        [
-            "Composite Normalized Held-Out 2026 Error Ratio",
-            "Mean of (rival_err / golden_err) across F1..F3",
-            float(FAL["composite_gold"]),
-            float(FAL["composite_direct"]),
-            float(FAL["composite_rigor"]),
-            float(FAL["composite_ofs"]),
-            f"{FAL['composite_rigor']:.2f}x",
-        ],
-    ]
-    r = write_table(
-        ws5, 5,
-        ["Held-Out 2026 Verification Check", "Observable 2026 Target", "Golden Error", "Direct Error", "Rigorous Std Error", "One-Fact Shortcut Error", "Rigorous / Golden"],
-        ver_rows,
-        fmts=[None, None, "0.0000", "0.0000", "0.0000", "0.0000", None],
-        aligns=[AL_LEFT, AL_LEFT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_CENTER],
+        ws2, 5,
+        ["Sentinel Station", "Specimens", "qPCR Positive", "Observed Prevalence (%)"],
+        sent_rows,
+        fmts=[None, "#,##0", "#,##0", "0.00"],
+        aligns=[AL_CENTER, AL_RIGHT, AL_RIGHT, AL_RIGHT],
         total_last=True,
     )
 
-    ws5.cell(row=r, column=1, value="F3 Detail: 2026 Burn-In Fault Rate by Diurnal Ambient-Load Phase Quartile (/1,000 Lots)").font = F_SEC
-    q_rows = [
-        [f"Quartile {i + 1} ({lbl})", float(FAL["f3_quartiles_obs"][i]), float(FAL["f3_quartiles_gold"][i]), float(FAL["f3_quartiles_daily_glm"][i])]
-        for i, lbl in enumerate(["Anti-phase / Overnight", "Low Phase", "Moderate Phase", "In-phase / Daytime"])
+    ws2["A10"] = "Per-Zone Conditional SLD-EM Prevalence by Hydrographic Regime and 2027 Projection (Live SUMPRODUCT)"
+    ws2["A10"].font = F_SEC
+    s1_headers = [
+        "Zone",
+        "Estuarine pi (%)", "Mixed pi (%)", "Oceanic pi (%)",
+        "2027 Estuarine", "2027 Mixed", "2027 Oceanic",
+        "2027 Golden S1 (%)",
+        "Band Low (%)", "Band High (%)",
+        "Calibrated P_ref(D|Z,C) (%)", "Uncond. SLD-EM (%)", "Raw Optical Cut (%)",
     ]
-    r = write_table(
-        ws5, r + 1,
-        ["2026 Diurnal Phase Quartile", "Observed 2026 Rate (/1k)", "Golden Hourly MLE (/1k)", "Rigorous Daily GLM (/1k)"],
-        q_rows,
-        fmts=[None, "0.00", "0.00", "0.00"],
-        aligns=[AL_LEFT, AL_RIGHT, AL_RIGHT, AL_RIGHT],
+    style_header_row(ws2, 11, s1_headers)
+    for idx, g in enumerate(ZONES):
+        r = 12 + idx
+        d = S1M["zone_detail"][g]
+        ws2.row_dimensions[r].height = 20
+        vals = [
+            g,
+            d["pi_c_sld_pct_raw"][0], d["pi_c_sld_pct_raw"][1], d["pi_c_sld_pct_raw"][2],
+            d["plan_c_shares"][0], d["plan_c_shares"][1], d["plan_c_shares"][2],
+            f"=SUMPRODUCT(B{r}:D{r},E{r}:G{r})",
+            B["step1"][g][0], B["step1"][g][1],
+            Z[g]["s1_rigorous"], Z[g]["s1_ofs"], Z[g]["s1_direct"],
+        ]
+        fmts = [None, "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"]
+        for ci, (v, nf) in enumerate(zip(vals, fmts), 1):
+            c = ws2.cell(row=r, column=ci, value=v)
+            c.font = F_BOLD if ci in (1, 8) else F_DATA
+            c.border = B_CELL
+            c.alignment = AL_CENTER if ci == 1 else AL_RIGHT
+            if nf:
+                c.number_format = nf
+            if idx % 2 == 1:
+                c.fill = FILL_ZEBRA
+
+    ws2["A21"] = (
+        f"Diagnostic note: Pooled sentinel 5-fold CV for discriminative P_ref(D|Z,C) shows AUC = {S1M['cv_auc']:.3f} "
+        f"and ECE = {S1M['cv_ece']:.4f}, yet leave-one-sentinel-station-out prevalence RMSE is {FAL['f1_loso_rigor_pct']:.2f}% "
+        f"versus {FAL['f1_loso_gold_pct']:.2f}% for conditional label-shift SLD-EM."
     )
+    ws2["A21"].font = F_NOTE
+    set_col_widths(ws2, [14, 14, 13, 14, 14, 12, 13, 17, 13, 13, 22, 18, 17])
 
-    ws5.cell(row=r, column=1, value="Archive Hygiene Reconciliation and Excluded Extracts (SPP-QA-2027 Section 3.1)").font = F_SEC
-    def _csv_rows(fname):
-        p = os.path.join(TASK_DIR, "target", fname)
-        if not os.path.exists(p):
-            return 0
-        with open(p, encoding="utf-8") as fh:
-            return max(0, sum(1 for _ in fh) - 1)
-
-    spend_rows = _csv_rows(WD.FILES["dist_spend"])
-    train_rows = _csv_rows(WD.FILES["dist_training"])
-    hyg_rows = [
-        ["lot_assay_readings_2024_2026.csv", int(C["assay_raw_rows"]), int(C["assay_dups_dropped"]), int(C["assay_legacy_remapped"]), int(C["assay_clean_rows"]), f"{C['assay_unique_lots']:,} unique lots retained"],
-        ["analyzer_calibration_log_2024_2026.csv", int(C["cal_total_rows"]), int(C["cal_non_reset_rows"]), 0, int(C["cal_reset_epochs"]), "Filtered to CALIBRATION_RESET rows"],
-        ["production_batch_roster_2024_2026.csv", int(C["roster_rows"]), 0, int(C["roster_legacy_remapped"]), int(C["roster_rows"]), "30,000 sequential lots per line"],
-        ["visual_qc_inspections_2024_2026.csv", int(C["insp_raw_rows"]), int(C["insp_dups_dropped"]), 0, int(C["insp_clean_rows"]), "Exact duplicate inspection_id removed"],
-        ["daily_burnin_faults_2024_2026.csv", int(C["burnin_daily_rows"]), 0, 0, int(C["burnin_daily_rows"]), "7 lines x 1,096 days"],
-        ["hourly_line_load_2024_2026.csv", int(C["load_hourly_raw_rows"]), int(C["load_hourly_dups_dropped"]), 0, int(C["load_hourly_clean_rows"]), "Exact duplicate (line, date, hour) removed"],
-        ["production_plan_2027.xlsx", 14, int(C["draft_plan_rows_excluded"]), 0, 7, "Filtered strictly to APPROVED_2027"],
-        ["operating_schedules_2027.xlsx (hourly)", 61320 + int(C["draft_sched_hourly_excluded"]), int(C["draft_sched_hourly_excluded"]), 0, 61320, "Filtered strictly to APPROVED_2027"],
-        ["cleanroom_consumables_spend_2024_2026.csv", spend_rows, spend_rows, 0, 0, "Excluded: non-predictive facility spend record"],
-        ["operator_training_certifications_2026.csv", train_rows, train_rows, 0, 0, "Excluded: non-predictive ESD training roster"],
+    # ================================================================== Sheet 3: Step2_BioAudit_Rejects
+    ws3 = wb.create_sheet("Step2_BioAudit_Rejects")
+    setup_sheet(
+        ws3,
+        "Independent Step 2: 2027 Expected Visual Bio-Audit Rejection Rate (per 1,000 Batches)",
+        "Sequential-MAR lot-level Hajek IPW over pre-lot clean-check streak history (k_clear = 6) weighted to APPROVED_2027 stock-strain mixes.",
+        freeze="A14",
+    )
+    ws3["A4"] = "Pooled 2024-2026 Sequential Clean-Check Streak Audit Behavior (All 7 Zones Combined)"
+    ws3["A4"].font = F_SEC
+    st_rows = [
+        [r["streak"], r["total_batches"], r["inspected_batches"], r["rejected_batches"], r["pi_hat"], r["reject_rate_insp_per_1k"]]
+        for r in S2M["streak_summary"]
     ]
     write_table(
-        ws5, r + 1,
-        ["Shipped File", "Raw Rows", "Excluded / Dropped", "Q1-2024 Remapped", "Clean Rows Used", "Disposition Note"],
-        hyg_rows,
-        fmts=[None, "#,##0", "#,##0", "#,##0", "#,##0", None],
-        aligns=[AL_LEFT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_LEFT],
+        ws3, 5,
+        ["Pre-Lot Clean Streak", "Total Batches", "Inspected Batches", "Rejected Batches", "Empirical Inspection Prob.", "Inspected Reject Rate (/1k)"],
+        st_rows,
+        fmts=[None, "#,##0", "#,##0", "#,##0", "0.0000", "0.00"],
+        aligns=[AL_CENTER, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT],
     )
-    set_col_widths(ws5, [44, 34, 15, 16, 18, 22, 34])
 
-    # ------------------------------------------------------------------ Sheet 6: Routes_And_Sensitivity
-    ws6 = wb.create_sheet("Routes_And_Sensitivity")
+    ws3["A12"] = "Per-Zone Sequential-MAR Hajek IPW Rejection Rates and 2027 Approved Strain Mix Projection"
+    ws3["A12"].font = F_SEC
+    s2_headers = [
+        "Zone",
+        "Clean Batches", "Inspected",
+        "IPW Atlantic (/1k)", "IPW Coho (/1k)", "2027 Coho Share",
+        "2027 Golden S2 (/1k)",
+        "Band Low (/1k)", "Band High (/1k)",
+        "Strain GLM (/1k)", "Day-Level HMM (/1k)", "Day-Weighted NP (/1k)", "1-Step IPW (/1k)",
+    ]
+    style_header_row(ws3, 13, s2_headers)
+    for idx, g in enumerate(ZONES):
+        r = 14 + idx
+        d = S2M["zone_detail"][g]
+        ws3.row_dimensions[r].height = 20
+        vals = [
+            g, d["n_batches"], d["n_inspected"],
+            d["ipw_atlantic_raw"], d["ipw_coho_raw"], d["plan_coho_share"],
+            f"=(1-F{r})*D{r}+F{r}*E{r}",
+            B["step2"][g][0], B["step2"][g][1],
+            Z[g]["s2_rigorous"], Z[g]["s2_day_hmm"], Z[g]["s2_day_nonparam"], Z[g]["s2_ofs"],
+        ]
+        fmts = [None, "#,##0", "#,##0", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"]
+        for ci, (v, nf) in enumerate(zip(vals, fmts), 1):
+            c = ws3.cell(row=r, column=ci, value=v)
+            c.font = F_BOLD if ci in (1, 7) else F_DATA
+            c.border = B_CELL
+            c.alignment = AL_CENTER if ci == 1 else AL_RIGHT
+            if nf:
+                c.number_format = nf
+            if idx % 2 == 1:
+                c.fill = FILL_ZEBRA
+
+    ws3["A23"] = (
+        f"Within-day causal check (2026 calm-start reject days): inspection probability strictly before first reject is "
+        f"{FAL['f2_pre_reject_pi']:.4f}, jumping {FAL['f2_jump_ratio']:.2f}x to {FAL['f2_post_reject_pi']:.4f} on the "
+        "next six batches of the same day, refuting day-level exchangeable HMMs (1.00x)."
+    )
+    ws3["A23"].font = F_NOTE
+    set_col_widths(ws3, [12, 14, 12, 16, 14, 15, 18, 14, 14, 15, 17, 18, 15])
+
+    # ================================================================== Sheet 4: Step3_Stress_Mortality
+    ws4 = wb.create_sheet("Step3_Stress_Mortality")
     setup_sheet(
-        ws6,
-        "Alternative Analytical Routes, Perturbation Stress Tests, and 729-Variant Robustness",
-        "Comparison of Golden deconvolution against direct, rigorous standard, single-step drops, pairwise drops, one-fact shortcuts, over-corrections, and +/-10% perturbations.",
+        ws4,
+        "Independent Step 3: 2027 Post-Closure Acute-Stress Mortality Probability (% per Alert Episode)",
+        "Exact 0.1-day cause-specific Aalen-Johansen integration with expired EMERGENCY_WELLBOAT_DIVERSION right-censored at diversion time (h_W = 0 in 2027).",
         freeze="A6",
     )
-    route_labels = [
-        ("golden", "Golden (Crossed REML + Sequential-MAR IPW + Hourly Joint MLE)"),
-        ("direct", "Direct Unadjusted (Raw Assay + Raw Inspected + Trailing 2026)"),
-        ("rigorous", "Rigorous Standard (1-Way EB + Grade GLM + Daily Summary GLM)"),
-        ("drop_S1_rigor", "Drop Step 1 Only (1-Way EB + Golden S2 + Golden S3)"),
-        ("drop_S2_rigor", "Drop Step 2 Only (Golden S1 + Grade GLM + Golden S3)"),
-        ("drop_S3_rigor", "Drop Step 3 Only (Golden S1 + Golden S2 + Daily GLM)"),
-        ("drop_S1_S2", "Drop Steps 1 & 2 (Hurried S1 + S2 + Golden S3)"),
-        ("drop_S1_S3", "Drop Steps 1 & 3 (Hurried S1 + Golden S2 + Hurried S3)"),
-        ("drop_S2_S3", "Drop Steps 2 & 3 (Golden S1 + Hurried S2 + S3)"),
-        ("ofs_S1", "One-Fact Shortcut S1 (Raw Epoch Sub + Golden S2 + S3)"),
-        ("ofs_S2", "One-Fact Shortcut S2 (Golden S1 + 1-Step Prev-Reject IPW + S3)"),
-        ("ofs_S3", "One-Fact Shortcut S3 (Golden S1 + S2 + Binary Coinc Cutoff)"),
-        ("over_repro", "Over-Correction All Three (BLUP Plug-In + Forward-Gap + Zero-Floor MLE)"),
-        ("cutoff", "Cutoff Route (Trim 10% + Gap>=6 + Binary T>24 & L>0.70)"),
-        ("hedge", "Hedge Blend (25% Golden + 75% Direct)"),
+    ws4["A4"] = "Per-Zone Terminal Resolution Audit, Covariate Balance p-Values, Cause-Specific Weibull Shapes, and 2027 Projection"
+    ws4["A4"].font = F_SEC
+    s3_headers = [
+        "Zone", "Terminal Episodes", "Recovered", "Mortality Loss", "Diverted (W)",
+        "Biomass KS p", "Depth KS p", "Year Chi2 p",
+        "Weibull k_REC / k_LOSS",
+        "2027 Golden S3 (%)",
+        "Band Low (%)", "Band High (%)",
+        "CC Deletion (%)", "2-Bin Split (%)", "Raw LOSS/All (%)",
     ]
-    rt_rows = []
-    for i, (rk, rlbl) in enumerate(route_labels):
-        row_num = 6 + i
-        mp = RT[rk]["totals"]
-        rem_str = ", ".join(RT[rk]["remediate"])
-        rt_rows.append(
-            [rlbl] + [float(mp[lc]) for lc in LINES] + [f"=SUM(B{row_num}:H{row_num})", f"{len(RT[rk]['remediate'])}: {rem_str}"]
-        )
-    r = write_table(
-        ws6, 5,
-        ["Analytical Route"] + LINES + ["7-Line Sum", "Remediation Call (>= 60.0)"],
-        rt_rows,
-        fmts=[None] + ["0.00"] * 8 + [None],
-        aligns=[AL_LEFT] + [AL_RIGHT] * 8 + [AL_LEFT],
-    )
+    style_header_row(ws4, 5, s3_headers)
+    for idx, g in enumerate(ZONES):
+        r = 6 + idx
+        d = S3M["zone_detail"][g]
+        ws4.row_dimensions[r].height = 20
+        vals = [
+            g, d["n_episodes"], d["n_recovered"], d["n_mortality_loss"], d["n_wellboat_diverted"],
+            d["biomass_ks_p"], d["depth_ks_p"], d["year_chi2_p"],
+            f"{d['weibull_k_rec']:.2f} / {d['weibull_k_loss']:.2f}",
+            Z[g]["s3_golden_raw"],
+            B["step3"][g][0], B["step3"][g][1],
+            Z[g]["s3_rigorous"], Z[g]["s3_ofs"], Z[g]["s3_direct"],
+        ]
+        fmts = [None, "#,##0", "#,##0", "#,##0", "#,##0", "0.000", "0.000", "0.000", None, "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"]
+        for ci, (v, nf) in enumerate(zip(vals, fmts), 1):
+            c = ws4.cell(row=r, column=ci, value=v)
+            c.font = F_BOLD if ci in (1, 10) else F_DATA
+            c.border = B_CELL
+            c.alignment = AL_CENTER if ci in (1, 9) else AL_RIGHT
+            if nf:
+                c.number_format = nf
+            if idx % 2 == 1:
+                c.fill = FILL_ZEBRA
 
-    ws6.cell(row=r, column=1, value="Stream Perturbation Stress Tests (+/-10% on Each Fitted Stream)").font = F_SEC
-    pt_rows = [
-        [p["name"], float(p["min_rem"]), float(p["max_ren"]), p["answer"], "PASS (Same Call)"]
-        for p in fig["perturbations"]
-    ]
-    r = write_table(
-        ws6, r + 1,
-        ["Perturbation", "Lowest REMEDIATE Line (/1k)", "Highest RENEW Line (/1k)", "Remediation Set", "Stability Check"],
-        pt_rows,
-        fmts=[None, "0.00", "0.00", None, None],
-        aligns=[AL_LEFT, AL_RIGHT, AL_RIGHT, AL_CENTER, AL_CENTER],
+    ws4["A15"] = (
+        f"Covariate balance audit: across all {fig['n_balance_tests']} zone-level tests (biomass KS, depth KS, year chi-square), "
+        f"the minimum p-value is {fig['min_balance_p']:.3f}, confirming diversion is independent of baseline covariates while "
+        "opposite-signed non-proportional Weibull shapes reverse deletion bias between Late-Loss (QUE-03, CAL-01, AYS-07) and Early-Loss (MEL-05, ANC-02, CHA-04) zones."
     )
+    ws4["A15"].font = F_NOTE
+    set_col_widths(ws4, [11, 15, 11, 13, 12, 12, 11, 11, 20, 16, 13, 13, 14, 14, 15])
 
-    ws6.cell(row=r, column=1, value="729 Cartesian Variant Cross-Combination Summary (9 S1 x 9 S2 x 9 S3)").font = F_SEC
-    cart_rows = [
-        ["Total Cartesian Cross-Combinations Evaluated", int(fig["cartesian_combos"])],
-        ["Qualification Call Flips Across All 729 Combinations", int(fig["cartesian_flips"])],
-        ["Nearest Line Margin (Golden)", f"{fig['nearest_margin_line']} ({fig['nearest_margin']:.2f} / 1k; {fig['nearest_margin_spread_ratio']:.2f}x spread)"],
-        ["Worst Single Margin Across All 729 Combinations", f"{fig['worst_cartesian_line']} ({fig['worst_cartesian_margin']:.2f} / 1k)"],
+    # ================================================================== Sheet 5: Verification_2026
+    ws5 = wb.create_sheet("Verification_2026")
+    setup_sheet(
+        ws5,
+        "Held-Out 2026 Native-Unit Verification Suite (2024-2025 Fit Scored Strictly on 2026 Observable Data)",
+        "Falsification tests scoring observable 2026 native quantities without observing commercial qPCR labels, uninspected batches, or 2027 post-closure exits.",
+        freeze="A6",
+    )
+    ver_rows = [
+        ["F1a: Leave-One-Sentinel-Station-Out Prevalence RMSE (%)", FAL["f1_loso_gold_pct"], FAL["f1_loso_rigor_pct"], FAL["f1_loso_direct_pct"], "n/a", "Conditional SLD-EM beats discriminative P_ref(D|Z,C) by 5.4x"],
+        ["F1b: 2026 Commercial Unlabeled E[z1 | zone, C] Cell RMSE", FAL["f1_z2026_gold"], FAL["f1_z2026_rigor"], FAL["f1_z2026_direct"], FAL["f1_z2026_ofs"], "Conditional SLD-EM beats discriminative 2.75x and uncond. SLD 25x"],
+        ["F2a: 2026 Clean-Streak 0..6+ Propensity/Reject RMSE", FAL["f2_streak_gold"], FAL["f2_streak_rigor"], FAL["f2_streak_hmm"], FAL["f2_streak_ofs"], "Sequential IPW beats strain GLM 4.70x and day-level HMM 2.96x"],
+        ["F2b: 2026 Same-Day Pre- vs Post-First-Reject Jump Ratio", FAL["f2_jump_ratio"], 1.00, 1.00, "n/a", f"Empirical jump {FAL['f2_pre_reject_pi']:.4f} -> {FAL['f2_post_reject_pi']:.4f} refutes day-level exchangeability (1.00x)"],
+        ["F3: 2026 Duration-Quartile Conditional Mortality RMSE (%)", FAL["f3_q2026_gold_pct"], FAL["f3_q2026_rigor_pct"], FAL["f3_q2026_direct_pct"], FAL["f3_q2026_ofs_pct"], "Non-proportional cause-specific hazards beat deletion 8.06x"],
+        ["Composite Normalized Error Ratio (F1b, F2a, F3)", FAL["composite_gold"], FAL["composite_rigor"], FAL["composite_frontier"], FAL["composite_ofs"], f"Golden 1.00 vs Frontier Combined {FAL['composite_frontier']:.2f}, Rigorous {FAL['composite_rigor']:.2f}, Direct {FAL['composite_direct']:.2f}"],
     ]
     write_table(
-        ws6, r + 1,
-        ["Robustness Metric", "Result"],
-        cart_rows,
-        aligns=[AL_LEFT, AL_LEFT],
+        ws5, 5,
+        ["Verification Metric", "Golden", "Rigorous Standard", "Direct / Day-HMM*", "1-Step Shortcut (OFS)", "Interpretation"],
+        ver_rows,
+        fmts=[None, "0.0000", "0.0000", "0.0000", "0.0000", None],
+        aligns=[AL_LEFT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_LEFT],
+        total_last=True,
     )
-    set_col_widths(ws6, [52, 11, 11, 11, 11, 11, 11, 11, 13, 38])
+    ws5["A13"] = "*Column 4 shows Direct for F1a/F1b/F3, Day-Level Binomial HMM for F2a/F2b, and Frontier Combined (P_ref + Day-HMM + CC-del) on the Composite row."
+    ws5["A13"].font = F_NOTE
+    set_col_widths(ws5, [48, 12, 16, 18, 20, 56])
+
+    # ================================================================== Sheet 6: Sensitivity_and_Rivals
+    ws6 = wb.create_sheet("Sensitivity_and_Rivals")
+    setup_sheet(
+        ws6,
+        "Zone Tier Sensitivity Across 12 Valid Modeling Variants per Step (1,728 Cartesian Crosses)",
+        "Zero tier flips across all 1,728 valid modeling combinations; every zone stays strictly inside its statutory reserve tier.",
+        freeze="A6",
+    )
+    ws6["A4"] = "1,728-Cross Cartesian Burden Span and Tier Stability by Zone"
+    ws6["A4"].font = F_SEC
+    sens_rows = [
+        [
+            g, Z[g]["zone_name"], Z[g]["total_burden_usd"],
+            Z[g]["cartesian_min_usd"], Z[g]["cartesian_max_usd"],
+            Z[g]["family_spread_usd"], Z[g]["margin_usd"], Z[g]["margin_spread_ratio"],
+            Z[g]["reserve_tier"], "0 / 1,728 flips",
+        ]
+        for g in ZONES
+    ]
+    next_r = write_table(
+        ws6, 5,
+        ["Zone", "Name", "Golden (USD)", "1,728-Cross Min", "1,728-Cross Max", "Family Spread", "Margin (USD)", "Margin / Spread", "Tier", "Flip Count"],
+        sens_rows,
+        fmts=[None, None, "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", None, None],
+        aligns=[AL_CENTER, AL_LEFT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_CENTER, AL_CENTER],
+    )
+
+    for title_s, vdict in (
+        ("Step 1 Valid Variants (12 Conditional Label-Shift Estimators, %)", fig["variants_s1"]),
+        ("Step 2 Valid Variants (12 Sequential-MAR Estimators, /1,000 Batches)", fig["variants_s2"]),
+        ("Step 3 Valid Variants (12 Competing-Risks Cause-Specific Estimators, %)", fig["variants_s3"]),
+    ):
+        ws6[f"A{next_r}"] = title_s
+        ws6[f"A{next_r}"].font = F_SEC
+        vrows = [[vn] + [vdict[vn][g] for g in ZONES] for vn in vdict]
+        next_r = write_table(
+            ws6, next_r + 1,
+            ["Variant"] + ZONES,
+            vrows,
+            fmts=[None] + ["0.00"] * 7,
+            aligns=[AL_LEFT] + [AL_RIGHT] * 7,
+        )
+    set_col_widths(ws6, [26, 13, 13, 15, 15, 14, 13, 15, 12, 15])
+
+    # ================================================================== Sheet 7: Routes_Comparison
+    ws7 = wb.create_sheet("Routes_Comparison")
+    setup_sheet(
+        ws7,
+        "Alternative Routes, Independence Lattice, and Archive Conformance Audit",
+        "Comparison of golden allocation against shortcut routes, frontier traps, single-step drops, pair drops, and Layer-1 data cleaning counts.",
+        freeze="A6",
+    )
+    ws7["A4"] = "Reserve Allocation and Per-Cage Burden Across Analytical Routes"
+    ws7["A4"].font = F_SEC
+    r_keys = [
+        ("golden", "Golden (Cond. SLD-EM + Seq-MAR IPW + Non-Prop AJ)"),
+        ("rigorous", "Rigorous Standard (P_ref + Strain GLM + CC Deletion)"),
+        ("frontier_combined", "Frontier Combined (P_ref + Day-HMM + CC Deletion)"),
+        ("frontier_s2_hmm_only", "Frontier Day-HMM on S2 Only (S1/S3 Golden)"),
+        ("direct", "Direct Unadjusted (Raw Optical + Raw Audit + Raw LOSS/All)"),
+        ("drop_S1", "Drop Step 1 Only (P_ref on S1, S2/S3 Golden)"),
+        ("drop_S2", "Drop Step 2 Only (Strain GLM on S2, S1/S3 Golden)"),
+        ("drop_S3", "Drop Step 3 Only (CC Deletion on S3, S1/S2 Golden)"),
+        ("drop_S1_S2", "Drop Step 1 + Step 2 (S3 Golden)"),
+        ("drop_S1_S3", "Drop Step 1 + Step 3 (S2 Golden)"),
+        ("drop_S2_S3", "Drop Step 2 + Step 3 (S1 Golden)"),
+        ("ofs_S1", "1-Fact Shortcut S1 (Uncond. SLD-EM Ignoring C)"),
+        ("ofs_S2", "1-Fact Shortcut S2 (1-Step prev_reject IPW)"),
+        ("ofs_S3", "1-Fact Shortcut S3 (2-Bin Median Duration Split)"),
+        ("over_combined", "Over-Correction (Se Gross-Up + Fwd-Gap + Manski Upper)"),
+    ]
+    r_rows = [
+        [lbl, RT[k]["total_alloc_m"]] + [RT[k]["totals"][g] for g in ZONES] + [
+            "MATCH" if RT[k]["call"] == fig["call_answer"] else "WRONG_CALL"
+        ]
+        for k, lbl in r_keys
+    ]
+    next_r7 = write_table(
+        ws7, 5,
+        ["Analytical Route", "Total (USD M)"] + ZONES + ["Call Check"],
+        r_rows,
+        fmts=[None, "0.0"] + ["0.00"] * 7 + [None],
+        aligns=[AL_LEFT, AL_RIGHT] + [AL_RIGHT] * 7 + [AL_CENTER],
+    )
+
+    ws7[f"A{next_r7}"] = "Archive Conformance Audit (CAA-BIO-2027 Sec 1.2)"
+    ws7[f"A{next_r7}"].font = F_SEC
+    c_rows = [
+        ["sentinel_pcr_reference_2024_2026.csv", C["sentinel_rows"], 0, C["sentinel_rows"], "3 Valdivia reference stations; excluded from commercial tiering"],
+        ["cage_bioscreening_2024_2026.csv", C["bioscreen_raw_rows"], C["bioscreen_dups_dropped"], C["bioscreen_clean_rows"], f"{C['bioscreen_legacy_remapped']:,} Q1-2024 legacy zone codes remapped"],
+        ["harvest_batch_roster_2024_2026.csv", C["roster_raw_rows"], C["roster_dups_dropped"], C["roster_clean_rows"], f"{C['roster_legacy_remapped']:,} Q1-2024 legacy zone codes remapped"],
+        ["visual_bioaudit_log_2024_2026.csv", C["audit_raw_rows"], C["audit_dups_dropped"], C["audit_clean_rows"], f"{C['audit_next_day_pct']:.2f}% audited on production_date + 1 day"],
+        ["stress_episode_ledger_2024_2026.csv", C["ledger_raw_rows"], C["ledger_holds_excluded"], C["ledger_terminal_rows"], f"Filtered to TERMINAL_EXIT; {C['ledger_legacy_remapped']:,} legacy codes remapped"],
+        ["deployment_plan_2027.xlsx", 14, C["draft_plan_rows_excluded"], 7, "Retained APPROVED_2027; excluded superseded DRAFT_2026"],
+    ]
+    write_table(
+        ws7, next_r7 + 1,
+        ["Input Archive", "Raw Rows", "Excluded / Dedup", "Clean Rows", "Conformance Notes"],
+        c_rows,
+        fmts=[None, "#,##0", "#,##0", "#,##0", None],
+        aligns=[AL_LEFT, AL_RIGHT, AL_RIGHT, AL_RIGHT, AL_LEFT],
+    )
+    set_col_widths(ws7, [50, 14, 11, 11, 11, 11, 11, 11, 11, 14])
 
     return wb
 
@@ -687,26 +692,26 @@ def main():
     with open(FIG_PATH, encoding="utf-8") as fh:
         fig = json.load(fh)
     os.makedirs(GOLDEN_DIR, exist_ok=True)
-    # Remove any stale files from previous architectures so golden/ holds ONLY the requested Excel workbook
-    for name in os.listdir(GOLDEN_DIR):
-        if name != WD.GOLDEN_FILE:
-            os.remove(os.path.join(GOLDEN_DIR, name))
-    out_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_FILE)
+    csv_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_CSV)
+    xlsx_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_XLSX)
+
+    write_golden_csv(fig, csv_path)
     wb = build_workbook(fig)
-    wb.save(out_path)
-    _, creator, last_by, created, modified = WD.GOLDEN_STAMP
+    wb.save(xlsx_path)
+
+    name, creator, last_by, created, modified = WD.GOLDEN_XLSX_STAMP
     postprocess.normalize_ooxml(
-        out_path,
+        xlsx_path,
         creator,
         last_by,
         created,
         modified,
-        title="2027 Automotive Grade-1 Wafer Fabrication Line Qualification (SPP-QA-2027)",
         excel=True,
         company=WD.ORG,
     )
-    postprocess.own_mtimes(GOLDEN_DIR, {})
-    print(f"Golden workbook written: {out_path} ({os.path.getsize(out_path):,} bytes)")
+    postprocess.own_mtimes(GOLDEN_DIR, WD.GOLDEN_EXPORTED)
+    print(f"Golden CSV written:  {csv_path} ({os.path.getsize(csv_path):,} bytes)")
+    print(f"Golden XLSX written: {xlsx_path} ({os.path.getsize(xlsx_path):,} bytes)")
 
 
 if __name__ == "__main__":

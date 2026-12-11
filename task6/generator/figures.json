@@ -1,1420 +1,1841 @@
 {
-  "as_of": "2027-01-12",
+  "alert_exposure_per_cage": 0.1,
+  "alloc_enhanced_m": 2.0,
+  "alloc_intensive_m": 3.8,
+  "alloc_standard_m": 0.8,
+  "as_of": "2027-01-14",
   "bands": {
     "step1": {
-      "AMA-06": [
-        14.75,
-        18.61
+      "ANC-02": [
+        5.13,
+        6.69
       ],
-      "HIM-04": [
-        28.25,
-        33.15
+      "AYS-07": [
+        34.73,
+        36.89
       ],
-      "KOB-03": [
-        9.19,
-        11.2
+      "CAL-01": [
+        3.73,
+        5.2
       ],
-      "KYO-02": [
-        10.75,
-        13.45
+      "CHA-04": [
+        35.19,
+        37.38
       ],
-      "NAR-07": [
-        5.9,
-        8.65
+      "CIS-06": [
+        6.1,
+        7.93
       ],
-      "OSA-01": [
-        10.5,
-        18.57
+      "MEL-05": [
+        15.2,
+        16.58
       ],
-      "SAK-05": [
-        12.4,
-        15.15
+      "QUE-03": [
+        14.97,
+        17.12
       ]
     },
     "step2": {
-      "AMA-06": [
-        13.81,
-        19.95
+      "ANC-02": [
+        39.96,
+        44.68
       ],
-      "HIM-04": [
-        16.07,
-        17.07
+      "AYS-07": [
+        43.23,
+        48.74
       ],
-      "KOB-03": [
-        14.35,
-        15.64
+      "CAL-01": [
+        19.69,
+        21.67
       ],
-      "KYO-02": [
-        16.89,
-        23.01
+      "CHA-04": [
+        22.27,
+        24.67
       ],
-      "NAR-07": [
-        15.91,
-        18.05
+      "CIS-06": [
+        15.49,
+        17.42
       ],
-      "OSA-01": [
-        14.97,
-        17.37
+      "MEL-05": [
+        29.32,
+        33.89
       ],
-      "SAK-05": [
-        38.95,
-        45.55
+      "QUE-03": [
+        10.88,
+        13.54
       ]
     },
     "step3": {
-      "AMA-06": [
-        37.29,
-        44.6
+      "ANC-02": [
+        27.32,
+        30.05
       ],
-      "HIM-04": [
-        18.92,
-        21.4
+      "AYS-07": [
+        29.92,
+        35.72
       ],
-      "KOB-03": [
-        19.1,
-        22.7
+      "CAL-01": [
+        26.02,
+        29.97
       ],
-      "KYO-02": [
-        16.44,
-        17.86
+      "CHA-04": [
+        32.9,
+        34.95
       ],
-      "NAR-07": [
-        16.8,
-        23.64
+      "CIS-06": [
+        15.68,
+        20.35
       ],
-      "OSA-01": [
-        13.84,
-        14.95
+      "MEL-05": [
+        36.67,
+        39.81
       ],
-      "SAK-05": [
-        19.28,
-        22.44
-      ]
-    },
-    "total": {
-      "AMA-06": [
-        67.88,
-        81.97
-      ],
-      "HIM-04": [
-        63.78,
-        70.63
-      ],
-      "KOB-03": [
-        43.35,
-        47.39
-      ],
-      "KYO-02": [
-        44.67,
-        54.1
-      ],
-      "NAR-07": [
-        40.81,
-        48.85
-      ],
-      "OSA-01": [
-        39.79,
-        50.49
-      ],
-      "SAK-05": [
-        73.84,
-        83.14
+      "QUE-03": [
+        37.16,
+        40.83
       ]
     }
   },
-  "call_answer": "AMA-06,HIM-04,SAK-05",
-  "call_remediate": [
-    "AMA-06",
-    "HIM-04",
-    "SAK-05"
-  ],
-  "call_renew": [
-    "KOB-03",
-    "KYO-02",
-    "NAR-07",
-    "OSA-01"
-  ],
-  "cartesian_combos": 729,
+  "call_answer": "USD 15.2M | CAL-01:Standard, ANC-02:Enhanced, QUE-03:Enhanced, CHA-04:Intensive, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Intensive",
+  "cartesian_combos": 1728,
   "cartesian_flips": 0,
   "cleaning": {
-    "ambient_hourly_rows": 184128,
-    "assay_clean_rows": 88106,
-    "assay_dups_dropped": 1322,
-    "assay_legacy_remapped": 7293,
-    "assay_raw_rows": 89428,
-    "assay_unique_lots": 29400,
-    "burnin_daily_rows": 7672,
-    "cal_non_reset_rows": 2506,
-    "cal_reset_epochs": 723,
-    "cal_total_rows": 3229,
+    "audit_clean_rows": 20523,
+    "audit_dups_dropped": 87,
+    "audit_legacy_remapped": 1841,
+    "audit_next_day_pct": 15.98,
+    "audit_next_day_rows": 3280,
+    "audit_raw_rows": 20610,
+    "bioscreen_clean_rows": 147000,
+    "bioscreen_dups_dropped": 522,
+    "bioscreen_legacy_remapped": 12253,
+    "bioscreen_raw_rows": 147522,
     "draft_plan_rows_excluded": 7,
-    "draft_sched_daily_excluded": 2555,
-    "draft_sched_hourly_excluded": 1176,
-    "insp_clean_rows": 21740,
-    "insp_dups_dropped": 217,
-    "insp_raw_rows": 21957,
-    "load_hourly_clean_rows": 184128,
-    "load_hourly_dups_dropped": 921,
-    "load_hourly_raw_rows": 185049,
-    "planned_lots_2027": {
-      "AMA-06": 8030,
-      "HIM-04": 7300,
-      "KOB-03": 8760,
-      "KYO-02": 7665,
-      "NAR-07": 7300,
-      "OSA-01": 8030,
-      "SAK-05": 8030
-    },
-    "ref_ambient_2027_rows": 61320,
-    "roster_legacy_remapped": 17409,
-    "roster_rows": 210000
+    "ledger_holds_excluded": 2761,
+    "ledger_legacy_remapped": 3786,
+    "ledger_raw_rows": 44761,
+    "ledger_terminal_rows": 42000,
+    "roster_clean_rows": 199472,
+    "roster_dups_dropped": 638,
+    "roster_legacy_remapped": 16562,
+    "roster_raw_rows": 200110,
+    "sentinel_rows": 10800
   },
   "composite_gold": 1.0,
+  "cost_s1_per_pct": 2.0,
+  "cost_s2_per_1k": 1.0,
+  "cost_s3_per_pct": 1.2,
+  "direct_alloc_m": 16.4,
   "falsification": {
-    "composite_direct": 9.91,
+    "composite_direct": 6.72,
+    "composite_frontier": 4.59,
     "composite_gold": 1.0,
-    "composite_ofs": 9.36,
-    "composite_rigor": 9.68,
-    "f1_gold_err": 0.0303,
-    "f1_gold_icc_2026": 0.2946,
-    "f1_obs_icc_2026": 0.3248,
-    "f1_ratio": 10.72,
-    "f1_rival_err": 0.3248,
-    "f1_rival_icc": 0.0,
-    "f2_gold_rmse": 0.0335,
-    "f2_ofs_rmse": 0.4808,
-    "f2_ratio": 15.96,
-    "f2_rigor_rmse": 0.5343,
-    "f3_direct_rmse": 4.6,
-    "f3_gold_rmse": 1.52,
-    "f3_ofs_rmse": 4.53,
-    "f3_quartiles_daily_glm": [
-      19.58,
-      28.36,
-      34.69,
-      40.54
-    ],
-    "f3_quartiles_gold": [
-      13.25,
-      25.52,
-      37.53,
-      44.22
-    ],
-    "f3_quartiles_obs": [
-      14.58,
-      25.33,
-      34.86,
-      44.7
-    ],
-    "f3_ratio_direct": 3.04,
-    "f3_ratio_rigor": 2.37,
-    "f3_rigor_rmse": 3.59
+    "composite_ofs": 10.85,
+    "composite_rigor": 5.17,
+    "f1_loso_direct_pct": 12.95,
+    "f1_loso_gold_pct": 2.61,
+    "f1_loso_rigor_pct": 14.0,
+    "f1_z2026_direct": 0.1998,
+    "f1_z2026_gold": 0.0373,
+    "f1_z2026_ofs": 0.9331,
+    "f1_z2026_rigor": 0.1025,
+    "f2_jump_ratio": 11.08,
+    "f2_post_reject_pi": 0.8114,
+    "f2_pre_reject_pi": 0.0733,
+    "f2_streak_gold": 0.1441,
+    "f2_streak_hmm": 0.4263,
+    "f2_streak_ofs": 0.6059,
+    "f2_streak_rigor": 0.6772,
+    "f3_q2026_direct_pct": 29.74,
+    "f3_q2026_gold_pct": 2.94,
+    "f3_q2026_ofs_pct": 9.73,
+    "f3_q2026_rigor_pct": 23.69
   },
-  "him04_band_low_margin": 3.24,
-  "him04_band_low_sum": 63.24,
-  "legacy_spec_ppm": 25.0,
-  "lines": {
-    "AMA-06": {
-      "abs_margin": 15.45,
-      "city": "Amagasaki",
-      "family_spread": 4.92,
-      "legacy_code": "AMA-F",
-      "margin_spread_ratio": 3.14,
-      "margin_to_60": 15.45,
-      "planned_lots_2027": 8030,
-      "s1_band": [
-        14.75,
-        18.61
-      ],
-      "s1_direct": 48.14,
-      "s1_exact": 15.342412,
-      "s1_golden": 15.34,
-      "s1_mu_hat": 2.3235,
-      "s1_ofs": 17.38,
-      "s1_over": 14.29,
-      "s1_rigorous": 35.54,
-      "s1_sigma_x_hat": 0.311,
-      "s2_band": [
-        13.81,
-        19.95
-      ],
-      "s2_direct": 30.08,
-      "s2_exact": 18.739792,
-      "s2_golden": 18.74,
-      "s2_ofs": 26.5,
-      "s2_over": 3.49,
-      "s2_rigorous": 30.57,
-      "s3_band": [
-        37.29,
-        44.6
-      ],
-      "s3_daily_cov_tl": 37.31,
-      "s3_direct": 22.82,
-      "s3_exact": 41.367071,
-      "s3_golden": 41.37,
-      "s3_ofs": 53.68,
-      "s3_over": 37.59,
-      "s3_rigorous": 19.15,
-      "site_code": "SITE-AMA",
-      "status": "REMEDIATE",
-      "total_band": [
-        67.88,
-        81.97
-      ],
-      "total_direct": 101.04,
-      "total_exact": 75.449275,
-      "total_golden": 75.45,
-      "total_rigorous": 85.25,
-      "w_hd_2027": 0.5
-    },
-    "HIM-04": {
-      "abs_margin": 8.57,
-      "city": "Himeji",
-      "family_spread": 2.88,
-      "legacy_code": "HIM-D",
-      "margin_spread_ratio": 2.97,
-      "margin_to_60": 8.57,
-      "planned_lots_2027": 7300,
-      "s1_band": [
-        28.25,
-        33.15
-      ],
-      "s1_direct": 63.72,
-      "s1_exact": 31.532051,
-      "s1_golden": 31.53,
-      "s1_mu_hat": 2.325,
-      "s1_ofs": 30.95,
-      "s1_over": 26.67,
-      "s1_rigorous": 49.9,
-      "s1_sigma_x_hat": 0.3608,
-      "s2_band": [
-        16.07,
-        17.07
-      ],
-      "s2_direct": 18.69,
-      "s2_exact": 16.569924,
-      "s2_golden": 16.57,
-      "s2_ofs": 17.5,
-      "s2_over": 2.3,
-      "s2_rigorous": 18.67,
-      "s3_band": [
-        18.92,
-        21.4
-      ],
-      "s3_daily_cov_tl": 21.22,
-      "s3_direct": 31.73,
-      "s3_exact": 20.467093,
-      "s3_golden": 20.47,
-      "s3_ofs": 13.41,
-      "s3_over": 21.39,
-      "s3_rigorous": 33.6,
-      "site_code": "SITE-HIM",
-      "status": "REMEDIATE",
-      "total_band": [
-        63.78,
-        70.63
-      ],
-      "total_direct": 114.13,
-      "total_exact": 68.569068,
-      "total_golden": 68.57,
-      "total_rigorous": 102.17,
-      "w_hd_2027": 0.48
-    },
-    "KOB-03": {
-      "abs_margin": 14.42,
-      "city": "Kobe",
-      "family_spread": 1.86,
-      "legacy_code": "KOB-C",
-      "margin_spread_ratio": 7.75,
-      "margin_to_60": -14.42,
-      "planned_lots_2027": 8760,
-      "s1_band": [
-        9.19,
-        11.2
-      ],
-      "s1_direct": 27.88,
-      "s1_exact": 9.719708,
-      "s1_golden": 9.72,
-      "s1_mu_hat": 2.0874,
-      "s1_ofs": 14.52,
-      "s1_over": 8.81,
-      "s1_rigorous": 20.4,
-      "s1_sigma_x_hat": 0.3887,
-      "s2_band": [
-        14.35,
-        15.64
-      ],
-      "s2_direct": 21.68,
-      "s2_exact": 14.797645,
-      "s2_golden": 14.8,
-      "s2_ofs": 18.68,
-      "s2_over": 2.37,
-      "s2_rigorous": 21.22,
-      "s3_band": [
-        19.1,
-        22.7
-      ],
-      "s3_daily_cov_tl": 22.69,
-      "s3_direct": 55.67,
-      "s3_exact": 21.059145,
-      "s3_golden": 21.06,
-      "s3_ofs": 4.79,
-      "s3_over": 22.3,
-      "s3_rigorous": 48.8,
-      "site_code": "SITE-KOB",
-      "status": "RENEW",
-      "total_band": [
-        43.35,
-        47.39
-      ],
-      "total_direct": 105.23,
-      "total_exact": 45.576498,
-      "total_golden": 45.58,
-      "total_rigorous": 90.42,
-      "w_hd_2027": 0.4
-    },
-    "KYO-02": {
-      "abs_margin": 11.23,
-      "city": "Kyoto",
-      "family_spread": 3.26,
-      "legacy_code": "KYT-B",
-      "margin_spread_ratio": 3.44,
-      "margin_to_60": -11.23,
-      "planned_lots_2027": 7665,
-      "s1_band": [
-        10.75,
-        13.45
-      ],
-      "s1_direct": 27.95,
-      "s1_exact": 11.762571,
-      "s1_golden": 11.76,
-      "s1_mu_hat": 2.0364,
-      "s1_ofs": 17.62,
-      "s1_over": 10.48,
-      "s1_rigorous": 22.73,
-      "s1_sigma_x_hat": 0.4236,
-      "s2_band": [
-        16.89,
-        23.01
-      ],
-      "s2_direct": 115.09,
-      "s2_exact": 19.859444,
-      "s2_golden": 19.86,
-      "s2_ofs": 63.11,
-      "s2_over": 14.83,
-      "s2_rigorous": 114.21,
-      "s3_band": [
-        16.44,
-        17.86
-      ],
-      "s3_daily_cov_tl": 17.17,
-      "s3_direct": 28.24,
-      "s3_exact": 17.150383,
-      "s3_golden": 17.15,
-      "s3_ofs": 7.71,
-      "s3_over": 17.29,
-      "s3_rigorous": 26.82,
-      "site_code": "SITE-KYT",
-      "status": "RENEW",
-      "total_band": [
-        44.67,
-        54.1
-      ],
-      "total_direct": 171.28,
-      "total_exact": 48.772398,
-      "total_golden": 48.77,
-      "total_rigorous": 163.76,
-      "w_hd_2027": 0.38
-    },
-    "NAR-07": {
-      "abs_margin": 16.7,
-      "city": "Nara",
-      "family_spread": 4.73,
-      "legacy_code": "NAR-G",
-      "margin_spread_ratio": 3.53,
-      "margin_to_60": -16.7,
-      "planned_lots_2027": 7300,
-      "s1_band": [
-        5.9,
-        8.65
-      ],
-      "s1_direct": 62.85,
-      "s1_exact": 7.836131,
-      "s1_golden": 7.84,
-      "s1_mu_hat": 2.4731,
-      "s1_ofs": 8.81,
-      "s1_over": 3.57,
-      "s1_rigorous": 39.39,
-      "s1_sigma_x_hat": 0.2163,
-      "s2_band": [
-        15.91,
-        18.05
-      ],
-      "s2_direct": 40.82,
-      "s2_exact": 16.561184,
-      "s2_golden": 16.56,
-      "s2_ofs": 31.08,
-      "s2_over": 4.91,
-      "s2_rigorous": 40.53,
-      "s3_band": [
-        16.8,
-        23.64
-      ],
-      "s3_daily_cov_tl": 16.8,
-      "s3_direct": 8.02,
-      "s3_exact": 18.900958,
-      "s3_golden": 18.9,
-      "s3_ofs": 29.3,
-      "s3_over": 17.01,
-      "s3_rigorous": 7.75,
-      "site_code": "SITE-NAR",
-      "status": "RENEW",
-      "total_band": [
-        40.81,
-        48.85
-      ],
-      "total_direct": 111.68,
-      "total_exact": 43.298274,
-      "total_golden": 43.3,
-      "total_rigorous": 87.66,
-      "w_hd_2027": 0.4
-    },
-    "OSA-01": {
-      "abs_margin": 14.94,
-      "city": "Osaka",
-      "family_spread": 4.66,
-      "legacy_code": "OSK-A",
-      "margin_spread_ratio": 3.21,
-      "margin_to_60": -14.94,
-      "planned_lots_2027": 8030,
-      "s1_band": [
-        10.5,
-        18.57
-      ],
-      "s1_direct": 138.75,
-      "s1_exact": 15.108196,
-      "s1_golden": 15.11,
-      "s1_mu_hat": 2.6656,
-      "s1_ofs": 49.76,
-      "s1_over": 5.24,
-      "s1_rigorous": 100.45,
-      "s1_sigma_x_hat": 0.1523,
-      "s2_band": [
-        14.97,
-        17.37
-      ],
-      "s2_direct": 21.58,
-      "s2_exact": 15.444572,
-      "s2_golden": 15.44,
-      "s2_ofs": 19.82,
-      "s2_over": 2.41,
-      "s2_rigorous": 21.34,
-      "s3_band": [
-        13.84,
-        14.95
-      ],
-      "s3_daily_cov_tl": 14.52,
-      "s3_direct": 25.37,
-      "s3_exact": 14.509293,
-      "s3_golden": 14.51,
-      "s3_ofs": 6.79,
-      "s3_over": 14.61,
-      "s3_rigorous": 22.52,
-      "site_code": "SITE-OSK",
-      "status": "RENEW",
-      "total_band": [
-        39.79,
-        50.49
-      ],
-      "total_direct": 185.69,
-      "total_exact": 45.062061,
-      "total_golden": 45.06,
-      "total_rigorous": 144.32,
-      "w_hd_2027": 0.4
-    },
-    "SAK-05": {
-      "abs_margin": 16.99,
-      "city": "Sakai",
-      "family_spread": 3.44,
-      "legacy_code": "SAK-E",
-      "margin_spread_ratio": 4.94,
-      "margin_to_60": 16.99,
-      "planned_lots_2027": 8030,
-      "s1_band": [
-        12.4,
-        15.15
-      ],
-      "s1_direct": 60.74,
-      "s1_exact": 14.549452,
-      "s1_golden": 14.55,
-      "s1_mu_hat": 2.4477,
-      "s1_ofs": 15.0,
-      "s1_over": 9.29,
-      "s1_rigorous": 43.09,
-      "s1_sigma_x_hat": 0.2511,
-      "s2_band": [
-        38.95,
-        45.55
-      ],
-      "s2_direct": 113.27,
-      "s2_exact": 42.108196,
-      "s2_golden": 42.11,
-      "s2_ofs": 91.21,
-      "s2_over": 18.93,
-      "s2_rigorous": 120.54,
-      "s3_band": [
-        19.28,
-        22.44
-      ],
-      "s3_daily_cov_tl": 20.31,
-      "s3_direct": 34.62,
-      "s3_exact": 20.332441,
-      "s3_golden": 20.33,
-      "s3_ofs": 8.3,
-      "s3_over": 20.56,
-      "s3_rigorous": 35.65,
-      "site_code": "SITE-SAK",
-      "status": "REMEDIATE",
-      "total_band": [
-        73.84,
-        83.14
-      ],
-      "total_direct": 208.63,
-      "total_exact": 76.990089,
-      "total_golden": 76.99,
-      "total_rigorous": 199.28,
-      "w_hd_2027": 0.72
-    }
-  },
-  "n_input_files": 15,
-  "n_lines": 7,
-  "n_remediate": 3,
-  "n_renew": 4,
-  "named_variants_count": 36,
-  "nearest_margin": 8.57,
-  "nearest_margin_line": "HIM-04",
-  "nearest_margin_spread_ratio": 2.97,
-  "overcount_ratio_direct": 2.47,
-  "overcount_ratio_rigor": 2.16,
-  "perturbations": [
-    {
-      "answer": "AMA-06,HIM-04,SAK-05",
-      "max_ren": 49.95,
-      "min_rem": 71.72,
-      "name": "S1_plus_10pct"
-    },
-    {
-      "answer": "AMA-06,HIM-04,SAK-05",
-      "max_ren": 47.6,
-      "min_rem": 65.42,
-      "name": "S1_minus_10pct"
-    },
-    {
-      "answer": "AMA-06,HIM-04,SAK-05",
-      "max_ren": 50.76,
-      "min_rem": 70.23,
-      "name": "S2_plus_10pct"
-    },
-    {
-      "answer": "AMA-06,HIM-04,SAK-05",
-      "max_ren": 46.79,
-      "min_rem": 66.91,
-      "name": "S2_minus_10pct"
-    },
-    {
-      "answer": "AMA-06,HIM-04,SAK-05",
-      "max_ren": 50.49,
-      "min_rem": 70.62,
-      "name": "S3_plus_10pct"
-    },
-    {
-      "answer": "AMA-06,HIM-04,SAK-05",
-      "max_ren": 47.06,
-      "min_rem": 66.52,
-      "name": "S3_minus_10pct"
-    }
-  ],
+  "frontier_alloc_m": 10.4,
+  "k_clear": 6,
+  "min_balance_p": 0.155,
+  "n_balance_tests": 21,
+  "n_enhanced_zones": 3,
+  "n_intensive_zones": 2,
+  "n_sentinels": 3,
+  "n_standard_zones": 2,
+  "n_variants_per_step": 12,
+  "n_zones": 7,
+  "named_variants_count": 48,
+  "nearest_margin_spread_ratio": 3.23,
+  "nearest_margin_usd": 15.67,
+  "nearest_margin_zone": "MEL-05",
   "r1_controls": {
-    "assay_clean_rows": 88106,
-    "burnin_daily_rows": 7672,
-    "cal_reset_epochs": 723,
-    "insp_clean_rows": 21740,
-    "load_hourly_clean_rows": 184128,
-    "roster_rows": 210000
+    "bioscreen_clean_rows": 147000,
+    "ledger_terminal_rows": 42000,
+    "roster_clean_rows": 199472,
+    "sentinel_rows": 10800
   },
-  "rate_base": 1000,
+  "rigorous_alloc_m": 18.8,
   "routes": {
-    "cutoff": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "NAR-07",
-        "OSA-01",
-        "SAK-05"
-      ],
+    "calibrated": {
+      "call": "USD 18.8M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Standard, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Intensive",
+      "name": "calibrated",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 18.8,
       "totals": {
-        "AMA-06": 97.58,
-        "HIM-04": 66.72,
-        "KOB-03": 38.45,
-        "KYO-02": 33.93,
-        "NAR-07": 65.15,
-        "OSA-01": 106.27,
-        "SAK-05": 74.81
+        "ANC-02": 194.16,
+        "AYS-07": 151.73,
+        "CAL-01": 83.69,
+        "CHA-04": 133.23,
+        "CIS-06": 65.88,
+        "MEL-05": 148.08,
+        "QUE-03": 71.47
+      }
+    },
+    "cutoff": {
+      "call": "USD 10.4M | CAL-01:Standard, ANC-02:Enhanced, QUE-03:Standard, CHA-04:Enhanced, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Enhanced",
+      "name": "cutoff",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Enhanced",
+        "CAL-01": "Standard",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 10.4,
+      "totals": {
+        "ANC-02": 100.96,
+        "AYS-07": 79.32,
+        "CAL-01": 50.45,
+        "CHA-04": 105.78,
+        "CIS-06": 39.76,
+        "MEL-05": 121.54,
+        "QUE-03": 44.57
       }
     },
     "direct": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KOB-03",
-        "KYO-02",
-        "NAR-07",
-        "OSA-01",
-        "SAK-05"
-      ],
+      "call": "USD 16.4M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Standard, CHA-04:Enhanced, MEL-05:Intensive, CIS-06:Enhanced, AYS-07:Enhanced",
+      "name": "direct",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Enhanced",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Enhanced",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 16.4,
       "totals": {
-        "AMA-06": 101.04,
-        "HIM-04": 114.13,
-        "KOB-03": 105.23,
-        "KYO-02": 171.28,
-        "NAR-07": 111.68,
-        "OSA-01": 185.69,
-        "SAK-05": 208.63
+        "ANC-02": 179.66,
+        "AYS-07": 117.87,
+        "CAL-01": 108.62,
+        "CHA-04": 79.52,
+        "CIS-06": 85.82,
+        "MEL-05": 134.06,
+        "QUE-03": 59.06
       }
     },
     "drop_S1": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KYO-02",
-        "NAR-07",
-        "OSA-01",
-        "SAK-05"
-      ],
+      "call": "USD 14.6M | CAL-01:Enhanced, ANC-02:Enhanced, QUE-03:Enhanced, CHA-04:Enhanced, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Intensive",
+      "name": "drop_S1",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Intensive",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 14.6,
       "totals": {
-        "AMA-06": 99.63,
-        "HIM-04": 90.85,
-        "KOB-03": 57.76,
-        "KYO-02": 61.3,
-        "NAR-07": 83.32,
-        "OSA-01": 145.19,
-        "SAK-05": 111.25
+        "ANC-02": 110.78,
+        "AYS-07": 125.73,
+        "CAL-01": 88.81,
+        "CHA-04": 108.84,
+        "CIS-06": 72.96,
+        "MEL-05": 116.9,
+        "QUE-03": 96.89
       }
     },
     "drop_S1_S2": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KOB-03",
-        "KYO-02",
-        "NAR-07",
-        "OSA-01",
-        "SAK-05"
-      ],
+      "call": "USD 16.4M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Enhanced, CHA-04:Enhanced, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Intensive",
+      "name": "drop_S1_S2",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 16.4,
       "totals": {
-        "AMA-06": 111.46,
-        "HIM-04": 92.95,
-        "KOB-03": 64.19,
-        "KYO-02": 155.65,
-        "NAR-07": 107.28,
-        "OSA-01": 151.09,
-        "SAK-05": 189.68
+        "ANC-02": 176.68,
+        "AYS-07": 166.93,
+        "CAL-01": 91.24,
+        "CHA-04": 117.05,
+        "CIS-06": 72.77,
+        "MEL-05": 123.4,
+        "QUE-03": 97.55
       }
     },
     "drop_S1_S3": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KOB-03",
-        "KYO-02",
-        "NAR-07",
-        "OSA-01",
-        "SAK-05"
-      ],
+      "call": "USD 17.0M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Standard, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Enhanced",
+      "name": "drop_S1_S3",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Enhanced",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 17.0,
       "totals": {
-        "AMA-06": 77.98,
-        "HIM-04": 105.85,
-        "KOB-03": 89.79,
-        "KYO-02": 73.31,
-        "NAR-07": 72.65,
-        "OSA-01": 154.5,
-        "SAK-05": 128.44
-      }
-    },
-    "drop_S1_rigor": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "NAR-07",
-        "OSA-01",
-        "SAK-05"
-      ],
-      "totals": {
-        "AMA-06": 95.65,
-        "HIM-04": 86.94,
-        "KOB-03": 56.26,
-        "KYO-02": 59.74,
-        "NAR-07": 74.85,
-        "OSA-01": 130.41,
-        "SAK-05": 105.53
+        "ANC-02": 128.26,
+        "AYS-07": 110.53,
+        "CAL-01": 81.26,
+        "CHA-04": 125.03,
+        "CIS-06": 66.07,
+        "MEL-05": 141.58,
+        "QUE-03": 70.81
       }
     },
     "drop_S2": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KYO-02",
-        "NAR-07",
-        "SAK-05"
-      ],
+      "call": "USD 17.0M | CAL-01:Standard, ANC-02:Intensive, QUE-03:Enhanced, CHA-04:Intensive, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Intensive",
+      "name": "drop_S2",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 17.0,
       "totals": {
-        "AMA-06": 87.28,
-        "HIM-04": 70.67,
-        "KOB-03": 52.0,
-        "KYO-02": 143.12,
-        "NAR-07": 67.26,
-        "OSA-01": 50.96,
-        "SAK-05": 155.42
+        "ANC-02": 153.48,
+        "AYS-07": 194.42,
+        "CAL-01": 64.6,
+        "CHA-04": 145.43,
+        "CIS-06": 50.54,
+        "MEL-05": 115.83,
+        "QUE-03": 90.92
       }
     },
     "drop_S2_S3": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KOB-03",
-        "KYO-02",
-        "OSA-01",
-        "SAK-05"
-      ],
+      "call": "USD 17.6M | CAL-01:Standard, ANC-02:Intensive, QUE-03:Standard, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Intensive",
+      "name": "drop_S2_S3",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 17.6,
       "totals": {
-        "AMA-06": 65.62,
-        "HIM-04": 85.67,
-        "KOB-03": 84.03,
-        "KYO-02": 155.14,
-        "NAR-07": 56.6,
-        "OSA-01": 60.26,
-        "SAK-05": 172.61
-      }
-    },
-    "drop_S2_rigor": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KYO-02",
-        "NAR-07",
-        "SAK-05"
-      ],
-      "totals": {
-        "AMA-06": 87.28,
-        "HIM-04": 70.67,
-        "KOB-03": 52.0,
-        "KYO-02": 143.12,
-        "NAR-07": 67.26,
-        "OSA-01": 50.96,
-        "SAK-05": 155.42
+        "ANC-02": 170.96,
+        "AYS-07": 179.22,
+        "CAL-01": 57.04,
+        "CHA-04": 161.62,
+        "CIS-06": 43.65,
+        "MEL-05": 140.5,
+        "QUE-03": 64.84
       }
     },
     "drop_S3": {
-      "remediate": [
-        "HIM-04",
-        "KOB-03",
-        "KYO-02",
-        "SAK-05"
-      ],
+      "call": "USD 15.8M | CAL-01:Standard, ANC-02:Enhanced, QUE-03:Standard, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Intensive",
+      "name": "drop_S3",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 15.8,
       "totals": {
-        "AMA-06": 53.8,
-        "HIM-04": 83.57,
-        "KOB-03": 77.61,
-        "KYO-02": 60.78,
-        "NAR-07": 32.63,
-        "OSA-01": 54.37,
-        "SAK-05": 94.18
+        "ANC-02": 105.06,
+        "AYS-07": 138.02,
+        "CAL-01": 54.61,
+        "CHA-04": 153.41,
+        "CIS-06": 43.84,
+        "MEL-05": 134.01,
+        "QUE-03": 64.18
       }
     },
-    "drop_S3_rigor": {
-      "remediate": [
-        "HIM-04",
-        "KOB-03",
-        "SAK-05"
-      ],
+    "fix_S1_alone": {
+      "call": "USD 17.6M | CAL-01:Standard, ANC-02:Intensive, QUE-03:Standard, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Intensive",
+      "name": "fix_S1_alone",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 17.6,
       "totals": {
-        "AMA-06": 53.23,
-        "HIM-04": 81.7,
-        "KOB-03": 73.32,
-        "KYO-02": 58.44,
-        "NAR-07": 32.15,
-        "OSA-01": 53.08,
-        "SAK-05": 92.31
+        "ANC-02": 170.96,
+        "AYS-07": 179.22,
+        "CAL-01": 57.04,
+        "CHA-04": 161.62,
+        "CIS-06": 43.65,
+        "MEL-05": 140.5,
+        "QUE-03": 64.84
+      }
+    },
+    "fix_S2_alone": {
+      "call": "USD 17.0M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Standard, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Enhanced",
+      "name": "fix_S2_alone",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Enhanced",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 17.0,
+      "totals": {
+        "ANC-02": 128.26,
+        "AYS-07": 110.53,
+        "CAL-01": 81.26,
+        "CHA-04": 125.03,
+        "CIS-06": 66.07,
+        "MEL-05": 141.58,
+        "QUE-03": 70.81
+      }
+    },
+    "fix_S3_alone": {
+      "call": "USD 16.4M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Enhanced, CHA-04:Enhanced, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Intensive",
+      "name": "fix_S3_alone",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 16.4,
+      "totals": {
+        "ANC-02": 176.68,
+        "AYS-07": 166.93,
+        "CAL-01": 91.24,
+        "CHA-04": 117.05,
+        "CIS-06": 72.77,
+        "MEL-05": 123.4,
+        "QUE-03": 97.55
+      }
+    },
+    "frontier_combined": {
+      "call": "USD 10.4M | CAL-01:Standard, ANC-02:Enhanced, QUE-03:Standard, CHA-04:Enhanced, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Enhanced",
+      "name": "frontier_combined",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Enhanced",
+        "CAL-01": "Standard",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 10.4,
+      "totals": {
+        "ANC-02": 118.09,
+        "AYS-07": 91.17,
+        "CAL-01": 67.91,
+        "CHA-04": 111.3,
+        "CIS-06": 55.48,
+        "MEL-05": 122.67,
+        "QUE-03": 63.38
+      }
+    },
+    "frontier_s2_hmm_only": {
+      "call": "USD 13.4M | CAL-01:Standard, ANC-02:Enhanced, QUE-03:Enhanced, CHA-04:Enhanced, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Intensive",
+      "name": "frontier_s2_hmm_only",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 13.4,
+      "totals": {
+        "ANC-02": 77.41,
+        "AYS-07": 133.85,
+        "CAL-01": 48.81,
+        "CHA-04": 123.49,
+        "CIS-06": 40.15,
+        "MEL-05": 90.42,
+        "QUE-03": 82.83
+      }
+    },
+    "frontier_s2_nonparam_only": {
+      "call": "USD 13.4M | CAL-01:Standard, ANC-02:Enhanced, QUE-03:Enhanced, CHA-04:Enhanced, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Intensive",
+      "name": "frontier_s2_nonparam_only",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 13.4,
+      "totals": {
+        "ANC-02": 75.38,
+        "AYS-07": 132.76,
+        "CAL-01": 49.12,
+        "CHA-04": 123.77,
+        "CIS-06": 40.4,
+        "MEL-05": 91.8,
+        "QUE-03": 82.9
       }
     },
     "generous": {
-      "remediate": [
-        "AMA-06",
-        "NAR-07"
-      ],
+      "call": "USD 23.0M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Intensive, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Enhanced, AYS-07:Intensive",
+      "name": "generous",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Intensive",
+        "CIS-06": "Enhanced",
+        "MEL-05": "Intensive",
+        "QUE-03": "Intensive"
+      },
+      "total_alloc_m": 23.0,
       "totals": {
-        "AMA-06": 122.92,
-        "HIM-04": 27.1,
-        "KOB-03": 8.24,
-        "KYO-02": 27.31,
-        "NAR-07": 75.22,
-        "OSA-01": 9.6,
-        "SAK-05": 28.42
+        "ANC-02": 143.74,
+        "AYS-07": 157.91,
+        "CAL-01": 84.98,
+        "CHA-04": 177.11,
+        "CIS-06": 83.65,
+        "MEL-05": 160.82,
+        "QUE-03": 129.43
       }
     },
     "golden": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "SAK-05"
-      ],
+      "call": "USD 15.2M | CAL-01:Standard, ANC-02:Enhanced, QUE-03:Enhanced, CHA-04:Intensive, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Intensive",
+      "name": "golden",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 15.2,
       "totals": {
-        "AMA-06": 75.45,
-        "HIM-04": 68.57,
-        "KOB-03": 45.58,
-        "KYO-02": 48.77,
-        "NAR-07": 43.3,
-        "OSA-01": 45.06,
-        "SAK-05": 76.99
+        "ANC-02": 87.58,
+        "AYS-07": 153.22,
+        "CAL-01": 62.16,
+        "CHA-04": 137.23,
+        "CIS-06": 50.73,
+        "MEL-05": 109.33,
+        "QUE-03": 90.26
       }
     },
     "hedge": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KOB-03",
-        "KYO-02",
-        "NAR-07",
-        "OSA-01",
-        "SAK-05"
-      ],
+      "call": "USD 18.8M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Standard, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Intensive",
+      "name": "hedge",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 18.8,
       "totals": {
-        "AMA-06": 94.64,
-        "HIM-04": 102.74,
-        "KOB-03": 90.31,
-        "KYO-02": 140.65,
-        "NAR-07": 94.59,
-        "OSA-01": 150.53,
-        "SAK-05": 175.72
+        "ANC-02": 177.01,
+        "AYS-07": 153.33,
+        "CAL-01": 79.13,
+        "CHA-04": 135.25,
+        "CIS-06": 62.49,
+        "MEL-05": 141.88,
+        "QUE-03": 73.96
       }
     },
     "ofs_S1": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "OSA-01",
-        "SAK-05"
-      ],
+      "call": "USD 14.6M | CAL-01:Enhanced, ANC-02:Enhanced, QUE-03:Enhanced, CHA-04:Enhanced, MEL-05:Intensive, CIS-06:Standard, AYS-07:Enhanced",
+      "name": "ofs_S1",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Enhanced",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 14.6,
       "totals": {
-        "AMA-06": 77.49,
-        "HIM-04": 67.99,
-        "KOB-03": 50.38,
-        "KYO-02": 54.63,
-        "NAR-07": 44.27,
-        "OSA-01": 79.72,
-        "SAK-05": 77.44
+        "ANC-02": 85.08,
+        "AYS-07": 121.63,
+        "CAL-01": 92.85,
+        "CHA-04": 101.3,
+        "CIS-06": 72.27,
+        "MEL-05": 138.49,
+        "QUE-03": 82.22
       }
     },
     "ofs_S2": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KYO-02",
-        "SAK-05"
-      ],
+      "call": "USD 17.0M | CAL-01:Standard, ANC-02:Intensive, QUE-03:Enhanced, CHA-04:Intensive, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Intensive",
+      "name": "ofs_S2",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 17.0,
       "totals": {
-        "AMA-06": 83.2,
-        "HIM-04": 69.5,
-        "KOB-03": 49.46,
-        "KYO-02": 92.02,
-        "NAR-07": 57.82,
-        "OSA-01": 49.44,
-        "SAK-05": 126.09
+        "ANC-02": 129.11,
+        "AYS-07": 177.46,
+        "CAL-01": 63.13,
+        "CHA-04": 142.84,
+        "CIS-06": 50.17,
+        "MEL-05": 114.98,
+        "QUE-03": 91.05
       }
     },
     "ofs_S3": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "SAK-05"
-      ],
+      "call": "USD 15.8M | CAL-01:Standard, ANC-02:Enhanced, QUE-03:Standard, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Intensive",
+      "name": "ofs_S3",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 15.8,
       "totals": {
-        "AMA-06": 87.77,
-        "HIM-04": 61.51,
-        "KOB-03": 29.31,
-        "KYO-02": 39.33,
-        "NAR-07": 53.69,
-        "OSA-01": 37.35,
-        "SAK-05": 64.96
+        "ANC-02": 105.12,
+        "AYS-07": 142.03,
+        "CAL-01": 56.48,
+        "CHA-04": 152.55,
+        "CIS-06": 45.5,
+        "MEL-05": 132.21,
+        "QUE-03": 69.27
       }
     },
     "over_S1": {
-      "remediate": [
-        "AMA-06",
-        "SAK-05"
-      ],
+      "call": "USD 19.4M | CAL-01:Enhanced, ANC-02:Enhanced, QUE-03:Enhanced, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Enhanced, AYS-07:Intensive",
+      "name": "over_S1",
+      "tiers": {
+        "ANC-02": "Enhanced",
+        "AYS-07": "Intensive",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Intensive",
+        "CIS-06": "Enhanced",
+        "MEL-05": "Intensive",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 19.4,
       "totals": {
-        "AMA-06": 64.39,
-        "HIM-04": 52.51,
-        "KOB-03": 37.76,
-        "KYO-02": 41.77,
-        "NAR-07": 35.46,
-        "OSA-01": 30.19,
-        "SAK-05": 63.87
+        "ANC-02": 114.62,
+        "AYS-07": 165.57,
+        "CAL-01": 92.06,
+        "CHA-04": 150.67,
+        "CIS-06": 78.97,
+        "MEL-05": 135.67,
+        "QUE-03": 115.36
       }
     },
     "over_S2": {
-      "remediate": [
-        "AMA-06"
-      ],
+      "call": "USD 10.4M | CAL-01:Standard, ANC-02:Standard, QUE-03:Enhanced, CHA-04:Enhanced, MEL-05:Enhanced, CIS-06:Standard, AYS-07:Enhanced",
+      "name": "over_S2",
+      "tiers": {
+        "ANC-02": "Standard",
+        "AYS-07": "Enhanced",
+        "CAL-01": "Standard",
+        "CHA-04": "Enhanced",
+        "CIS-06": "Standard",
+        "MEL-05": "Enhanced",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 10.4,
       "totals": {
-        "AMA-06": 60.2,
-        "HIM-04": 54.3,
-        "KOB-03": 33.15,
-        "KYO-02": 43.74,
-        "NAR-07": 31.65,
-        "OSA-01": 32.03,
-        "SAK-05": 53.81
+        "ANC-02": 63.28,
+        "AYS-07": 120.96,
+        "CAL-01": 43.73,
+        "CHA-04": 117.15,
+        "CIS-06": 35.85,
+        "MEL-05": 82.93,
+        "QUE-03": 80.34
       }
     },
     "over_S3": {
-      "remediate": [
-        "AMA-06",
-        "NAR-07",
-        "SAK-05"
-      ],
+      "call": "USD 18.8M | CAL-01:Standard, ANC-02:Intensive, QUE-03:Enhanced, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Intensive",
+      "name": "over_S3",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Standard",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Enhanced"
+      },
+      "total_alloc_m": 18.8,
       "totals": {
-        "AMA-06": 149.22,
-        "HIM-04": 57.42,
-        "KOB-03": 28.48,
-        "KYO-02": 39.34,
-        "NAR-07": 94.71,
-        "OSA-01": 37.51,
-        "SAK-05": 64.72
+        "ANC-02": 140.99,
+        "AYS-07": 177.82,
+        "CAL-01": 73.5,
+        "CHA-04": 183.76,
+        "CIS-06": 70.3,
+        "MEL-05": 160.87,
+        "QUE-03": 114.25
       }
     },
-    "over_repro": {
-      "remediate": [],
+    "over_combined": {
+      "call": "USD 23.0M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Intensive, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Enhanced, AYS-07:Intensive",
+      "name": "over_combined",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Intensive",
+        "CIS-06": "Enhanced",
+        "MEL-05": "Intensive",
+        "QUE-03": "Intensive"
+      },
+      "total_alloc_m": 23.0,
       "totals": {
-        "AMA-06": 55.36,
-        "HIM-04": 50.36,
-        "KOB-03": 33.48,
-        "KYO-02": 42.6,
-        "NAR-07": 25.49,
-        "OSA-01": 22.25,
-        "SAK-05": 48.77
+        "ANC-02": 143.74,
+        "AYS-07": 157.91,
+        "CAL-01": 84.98,
+        "CHA-04": 177.11,
+        "CIS-06": 83.65,
+        "MEL-05": 160.82,
+        "QUE-03": 129.43
       }
     },
     "rigorous": {
-      "remediate": [
-        "AMA-06",
-        "HIM-04",
-        "KOB-03",
-        "KYO-02",
-        "NAR-07",
-        "OSA-01",
-        "SAK-05"
-      ],
+      "call": "USD 18.8M | CAL-01:Enhanced, ANC-02:Intensive, QUE-03:Standard, CHA-04:Intensive, MEL-05:Intensive, CIS-06:Standard, AYS-07:Intensive",
+      "name": "rigorous",
+      "tiers": {
+        "ANC-02": "Intensive",
+        "AYS-07": "Intensive",
+        "CAL-01": "Enhanced",
+        "CHA-04": "Intensive",
+        "CIS-06": "Standard",
+        "MEL-05": "Intensive",
+        "QUE-03": "Standard"
+      },
+      "total_alloc_m": 18.8,
       "totals": {
-        "AMA-06": 85.25,
-        "HIM-04": 102.17,
-        "KOB-03": 90.42,
-        "KYO-02": 163.76,
-        "NAR-07": 87.66,
-        "OSA-01": 144.32,
-        "SAK-05": 199.28
+        "ANC-02": 194.16,
+        "AYS-07": 151.73,
+        "CAL-01": 83.69,
+        "CHA-04": 133.23,
+        "CIS-06": 65.88,
+        "MEL-05": 148.08,
+        "QUE-03": 71.47
       }
     }
   },
   "s1_model": {
-    "n_analyzers": 14,
-    "n_epochs": 723,
-    "same_epoch_lot_pct": 86.6,
-    "same_epoch_lots": 25472,
-    "sigma_cal_hat": 0.2168,
-    "sigma_eps_hat": 0.1512,
-    "split_lot_pct": 13.4
+    "cv_auc": 0.782,
+    "cv_ece": 0.0043,
+    "pooled_prior_pct": 20.03,
+    "sentinel_summary": [
+      {
+        "n_specimens": 3600,
+        "pcr_positive_count": 244,
+        "pcr_positive_pct": 6.78,
+        "station_id": "SENT-NOR"
+      },
+      {
+        "n_specimens": 3600,
+        "pcr_positive_count": 699,
+        "pcr_positive_pct": 19.42,
+        "station_id": "SENT-CEN"
+      },
+      {
+        "n_specimens": 3600,
+        "pcr_positive_count": 1220,
+        "pcr_positive_pct": 33.89,
+        "station_id": "SENT-SUR"
+      }
+    ],
+    "zone_detail": {
+      "ANC-02": {
+        "hist_c_shares": [
+          0.3509,
+          0.3513,
+          0.2978
+        ],
+        "n_screenings": 21000,
+        "pi_c_sld_pct": [
+          5.6,
+          4.49,
+          7.33
+        ],
+        "pi_c_sld_pct_raw": [
+          5.595608,
+          4.486471,
+          7.332915
+        ],
+        "plan_c_shares": [
+          0.3,
+          0.35,
+          0.35
+        ]
+      },
+      "AYS-07": {
+        "hist_c_shares": [
+          0.6869,
+          0.1749,
+          0.1382
+        ],
+        "n_screenings": 21000,
+        "pi_c_sld_pct": [
+          36.88,
+          31.74,
+          34.8
+        ],
+        "pi_c_sld_pct_raw": [
+          36.882582,
+          31.737304,
+          34.802667
+        ],
+        "plan_c_shares": [
+          0.72,
+          0.16,
+          0.12
+        ]
+      },
+      "CAL-01": {
+        "hist_c_shares": [
+          0.1193,
+          0.1595,
+          0.7212
+        ],
+        "n_screenings": 21000,
+        "pi_c_sld_pct": [
+          2.68,
+          4.19,
+          4.76
+        ],
+        "pi_c_sld_pct_raw": [
+          2.682397,
+          4.18648,
+          4.758549
+        ],
+        "plan_c_shares": [
+          0.1,
+          0.15,
+          0.75
+        ]
+      },
+      "CHA-04": {
+        "hist_c_shares": [
+          0.7256,
+          0.1559,
+          0.1185
+        ],
+        "n_screenings": 21000,
+        "pi_c_sld_pct": [
+          38.77,
+          30.39,
+          25.59
+        ],
+        "pi_c_sld_pct_raw": [
+          38.774694,
+          30.392431,
+          25.585856
+        ],
+        "plan_c_shares": [
+          0.76,
+          0.14,
+          0.1
+        ]
+      },
+      "CIS-06": {
+        "hist_c_shares": [
+          0.1772,
+          0.2262,
+          0.5966
+        ],
+        "n_screenings": 21000,
+        "pi_c_sld_pct": [
+          4.91,
+          5.75,
+          7.84
+        ],
+        "pi_c_sld_pct_raw": [
+          4.912693,
+          5.750372,
+          7.838918
+        ],
+        "plan_c_shares": [
+          0.15,
+          0.2,
+          0.65
+        ]
+      },
+      "MEL-05": {
+        "hist_c_shares": [
+          0.139,
+          0.215,
+          0.646
+        ],
+        "n_screenings": 21000,
+        "pi_c_sld_pct": [
+          15.87,
+          13.03,
+          17.15
+        ],
+        "pi_c_sld_pct_raw": [
+          15.870148,
+          13.027097,
+          17.151173
+        ],
+        "plan_c_shares": [
+          0.12,
+          0.22,
+          0.66
+        ]
+      },
+      "QUE-03": {
+        "hist_c_shares": [
+          0.4042,
+          0.347,
+          0.2487
+        ],
+        "n_screenings": 21000,
+        "pi_c_sld_pct": [
+          15.08,
+          15.73,
+          16.98
+        ],
+        "pi_c_sld_pct_raw": [
+          15.077014,
+          15.728271,
+          16.98042
+        ],
+        "plan_c_shares": [
+          0.35,
+          0.35,
+          0.3
+        ]
+      }
+    }
   },
   "s2_model": {
     "k_clear": 6,
+    "lots_per_day": 26,
+    "n_days": 1096,
     "streak_summary": [
       {
-        "inspected_lots": 1182,
-        "pi_hat": 0.8342,
-        "reject_rate_insp_per_1k": 372.25,
+        "inspected_batches": 1023,
+        "pi_hat": 0.8263,
+        "reject_rate_insp_per_1k": 258.06,
+        "rejected_batches": 264,
         "streak": "0",
-        "total_lots": 1417
+        "total_batches": 1238
       },
       {
-        "inspected_lots": 742,
-        "pi_hat": 0.8346,
-        "reject_rate_insp_per_1k": 276.28,
+        "inspected_batches": 759,
+        "pi_hat": 0.8241,
+        "reject_rate_insp_per_1k": 183.14,
+        "rejected_batches": 139,
         "streak": "1",
-        "total_lots": 889
+        "total_batches": 921
       },
       {
-        "inspected_lots": 537,
-        "pi_hat": 0.8313,
-        "reject_rate_insp_per_1k": 251.4,
+        "inspected_batches": 620,
+        "pi_hat": 0.8136,
+        "reject_rate_insp_per_1k": 140.32,
+        "rejected_batches": 87,
         "streak": "2",
-        "total_lots": 646
+        "total_batches": 762
       },
       {
-        "inspected_lots": 402,
-        "pi_hat": 0.8306,
-        "reject_rate_insp_per_1k": 159.2,
+        "inspected_batches": 533,
+        "pi_hat": 0.8315,
+        "reject_rate_insp_per_1k": 136.96,
+        "rejected_batches": 73,
         "streak": "3",
-        "total_lots": 484
+        "total_batches": 641
       },
       {
-        "inspected_lots": 338,
-        "pi_hat": 0.8284,
-        "reject_rate_insp_per_1k": 103.55,
+        "inspected_batches": 460,
+        "pi_hat": 0.7986,
+        "reject_rate_insp_per_1k": 78.26,
+        "rejected_batches": 36,
         "streak": "4",
-        "total_lots": 408
+        "total_batches": 576
       },
       {
-        "inspected_lots": 303,
-        "pi_hat": 0.8145,
-        "reject_rate_insp_per_1k": 79.21,
+        "inspected_batches": 424,
+        "pi_hat": 0.8233,
+        "reject_rate_insp_per_1k": 70.75,
+        "rejected_batches": 30,
         "streak": "5",
-        "total_lots": 372
+        "total_batches": 515
       },
       {
-        "inspected_lots": 18236,
-        "pi_hat": 0.0886,
-        "reject_rate_insp_per_1k": 15.3,
+        "inspected_batches": 16704,
+        "pi_hat": 0.0857,
+        "reject_rate_insp_per_1k": 23.59,
+        "rejected_batches": 394,
         "streak": "6+",
-        "total_lots": 205784
+        "total_batches": 194819
       }
-    ]
+    ],
+    "zone_detail": {
+      "ANC-02": {
+        "hist_coho_share": 0.4244,
+        "insp_share_pct": 12.1,
+        "ipw_atlantic_per_1k": 26.42,
+        "ipw_atlantic_raw": 26.418871,
+        "ipw_coho_per_1k": 63.36,
+        "ipw_coho_raw": 63.363562,
+        "n_batches": 28496,
+        "n_inspected": 3447,
+        "n_rejected": 409,
+        "plan_coho_share": 0.4
+      },
+      "AYS-07": {
+        "hist_coho_share": 0.5404,
+        "insp_share_pct": 11.51,
+        "ipw_atlantic_per_1k": 33.75,
+        "ipw_atlantic_raw": 33.749066,
+        "ipw_coho_per_1k": 51.8,
+        "ipw_coho_raw": 51.795324,
+        "n_batches": 28496,
+        "n_inspected": 3280,
+        "n_rejected": 275,
+        "plan_coho_share": 0.6
+      },
+      "CAL-01": {
+        "hist_coho_share": 0.3185,
+        "insp_share_pct": 9.43,
+        "ipw_atlantic_per_1k": 17.39,
+        "ipw_atlantic_raw": 17.385041,
+        "ipw_coho_per_1k": 28.79,
+        "ipw_coho_raw": 28.789729,
+        "n_batches": 28496,
+        "n_inspected": 2687,
+        "n_rejected": 64,
+        "plan_coho_share": 0.32
+      },
+      "CHA-04": {
+        "hist_coho_share": 0.4028,
+        "insp_share_pct": 9.83,
+        "ipw_atlantic_per_1k": 20.55,
+        "ipw_atlantic_raw": 20.545166,
+        "ipw_coho_per_1k": 28.66,
+        "ipw_coho_raw": 28.655331,
+        "n_batches": 28496,
+        "n_inspected": 2801,
+        "n_rejected": 90,
+        "plan_coho_share": 0.42
+      },
+      "CIS-06": {
+        "hist_coho_share": 0.2964,
+        "insp_share_pct": 9.85,
+        "ipw_atlantic_per_1k": 16.75,
+        "ipw_atlantic_raw": 16.751745,
+        "ipw_coho_per_1k": 17.32,
+        "ipw_coho_raw": 17.320334,
+        "n_batches": 28496,
+        "n_inspected": 2806,
+        "n_rejected": 47,
+        "plan_coho_share": 0.28
+      },
+      "MEL-05": {
+        "hist_coho_share": 0.4969,
+        "insp_share_pct": 10.16,
+        "ipw_atlantic_per_1k": 21.78,
+        "ipw_atlantic_raw": 21.778109,
+        "ipw_coho_per_1k": 38.49,
+        "ipw_coho_raw": 38.494689,
+        "n_batches": 28496,
+        "n_inspected": 2895,
+        "n_rejected": 107,
+        "plan_coho_share": 0.55
+      },
+      "QUE-03": {
+        "hist_coho_share": 0.3592,
+        "insp_share_pct": 9.15,
+        "ipw_atlantic_per_1k": 10.39,
+        "ipw_atlantic_raw": 10.393183,
+        "ipw_coho_per_1k": 12.68,
+        "ipw_coho_raw": 12.684692,
+        "n_batches": 28496,
+        "n_inspected": 2607,
+        "n_rejected": 31,
+        "plan_coho_share": 0.36
+      }
+    }
   },
   "s3_model": {
-    "aic_base": 12887.2,
-    "aic_daily_cov_tl": 12954.9,
-    "alpha_hat": 0.1626,
-    "delta_aic_daily_cov_tl": 67.7,
-    "dev26_base": 2121.6,
-    "dev26_daily_cov_tl": 2144.1,
-    "dev26_zero_floor": 2144.7,
-    "gamma_hat": 3.6903,
-    "load_ref": 0.55,
-    "n_2027_days": 365,
-    "n_2027_hours": 8760,
-    "n_hist_days": 1096,
-    "rho0_hat": 0.5625,
-    "temp_ref_c": 18.0,
-    "zero_floor_alpha": 0.1355,
-    "zero_floor_gamma": 3.2736,
-    "zero_floor_lrt": 69.93
+    "min_balance_p": 0.155,
+    "n_episodes_per_zone": 6000,
+    "zone_detail": {
+      "ANC-02": {
+        "biomass_ks_p": 0.298,
+        "depth_ks_p": 0.443,
+        "diversion_share_pct": 53.02,
+        "median_dur_loss": 10.5,
+        "median_dur_rec": 28.7,
+        "median_dur_w": 21.1,
+        "n_episodes": 6000,
+        "n_mortality_loss": 1227,
+        "n_recovered": 1592,
+        "n_wellboat_diverted": 3181,
+        "weibull_k_loss": 0.81,
+        "weibull_k_rec": 2.49,
+        "weibull_lam_loss": 157.83,
+        "weibull_lam_rec": 50.06,
+        "year_chi2_p": 0.81
+      },
+      "AYS-07": {
+        "biomass_ks_p": 0.551,
+        "depth_ks_p": 0.496,
+        "diversion_share_pct": 40.53,
+        "median_dur_loss": 29.7,
+        "median_dur_rec": 8.0,
+        "median_dur_w": 19.5,
+        "n_episodes": 6000,
+        "n_mortality_loss": 649,
+        "n_recovered": 2919,
+        "n_wellboat_diverted": 2432,
+        "weibull_k_loss": 2.7,
+        "weibull_k_rec": 0.77,
+        "weibull_lam_loss": 58.16,
+        "weibull_lam_rec": 41.48,
+        "year_chi2_p": 0.732
+      },
+      "CAL-01": {
+        "biomass_ks_p": 0.588,
+        "depth_ks_p": 0.663,
+        "diversion_share_pct": 19.82,
+        "median_dur_loss": 31.4,
+        "median_dur_rec": 9.5,
+        "median_dur_w": 22.1,
+        "n_episodes": 6000,
+        "n_mortality_loss": 988,
+        "n_recovered": 3823,
+        "n_wellboat_diverted": 1189,
+        "weibull_k_loss": 2.4,
+        "weibull_k_rec": 0.79,
+        "weibull_lam_loss": 58.87,
+        "weibull_lam_rec": 31.47,
+        "year_chi2_p": 0.979
+      },
+      "CHA-04": {
+        "biomass_ks_p": 0.155,
+        "depth_ks_p": 0.327,
+        "diversion_share_pct": 48.08,
+        "median_dur_loss": 10.7,
+        "median_dur_rec": 30.1,
+        "median_dur_w": 22.2,
+        "n_episodes": 6000,
+        "n_mortality_loss": 1477,
+        "n_recovered": 1638,
+        "n_wellboat_diverted": 2885,
+        "weibull_k_loss": 0.79,
+        "weibull_k_rec": 2.5,
+        "weibull_lam_loss": 133.06,
+        "weibull_lam_rec": 50.77,
+        "year_chi2_p": 0.77
+      },
+      "CIS-06": {
+        "biomass_ks_p": 0.911,
+        "depth_ks_p": 0.429,
+        "diversion_share_pct": 24.72,
+        "median_dur_loss": 28.4,
+        "median_dur_rec": 9.1,
+        "median_dur_w": 20.8,
+        "n_episodes": 6000,
+        "n_mortality_loss": 488,
+        "n_recovered": 4029,
+        "n_wellboat_diverted": 1483,
+        "weibull_k_loss": 2.25,
+        "weibull_k_rec": 0.84,
+        "weibull_lam_loss": 75.23,
+        "weibull_lam_rec": 26.2,
+        "year_chi2_p": 0.425
+      },
+      "MEL-05": {
+        "biomass_ks_p": 0.946,
+        "depth_ks_p": 0.903,
+        "diversion_share_pct": 54.67,
+        "median_dur_loss": 8.3,
+        "median_dur_rec": 26.5,
+        "median_dur_w": 18.3,
+        "n_episodes": 6000,
+        "n_mortality_loss": 1606,
+        "n_recovered": 1114,
+        "n_wellboat_diverted": 3280,
+        "weibull_k_loss": 0.78,
+        "weibull_k_rec": 2.66,
+        "weibull_lam_loss": 99.12,
+        "weibull_lam_rec": 48.32,
+        "year_chi2_p": 0.483
+      },
+      "QUE-03": {
+        "biomass_ks_p": 0.743,
+        "depth_ks_p": 0.739,
+        "diversion_share_pct": 50.68,
+        "median_dur_loss": 24.9,
+        "median_dur_rec": 6.9,
+        "median_dur_w": 16.8,
+        "n_episodes": 6000,
+        "n_mortality_loss": 523,
+        "n_recovered": 2436,
+        "n_wellboat_diverted": 3041,
+        "weibull_k_loss": 2.85,
+        "weibull_k_rec": 0.76,
+        "weibull_lam_loss": 53.73,
+        "weibull_lam_rec": 47.96,
+        "year_chi2_p": 0.991
+      }
+    }
   },
-  "seed": 60901,
-  "spec_2027_ppm": 20.0,
-  "step1_all": {
-    "AMA-06": 15.34,
-    "HIM-04": 31.53,
-    "KOB-03": 9.72,
-    "KYO-02": 11.76,
-    "NAR-07": 7.84,
-    "OSA-01": 15.11,
-    "SAK-05": 14.55
-  },
+  "seed": 60999,
+  "sentinel_cv_auc": 0.782,
+  "sentinel_cv_ece": 0.0043,
+  "sentinel_pooled_prior_pct": 20.03,
   "step1_graded": {
-    "HIM-04": 31.53,
-    "OSA-01": 15.11,
-    "SAK-05": 14.55
-  },
-  "step2_all": {
-    "AMA-06": 18.74,
-    "HIM-04": 16.57,
-    "KOB-03": 14.8,
-    "KYO-02": 19.86,
-    "NAR-07": 16.56,
-    "OSA-01": 15.44,
-    "SAK-05": 42.11
+    "CAL-01": 4.47,
+    "CHA-04": 36.28,
+    "QUE-03": 15.88
   },
   "step2_graded": {
-    "KYO-02": 19.86,
-    "OSA-01": 15.44,
-    "SAK-05": 42.11
-  },
-  "step3_all": {
-    "AMA-06": 41.37,
-    "HIM-04": 20.47,
-    "KOB-03": 21.06,
-    "KYO-02": 17.15,
-    "NAR-07": 18.9,
-    "OSA-01": 14.51,
-    "SAK-05": 20.33
+    "ANC-02": 41.2,
+    "AYS-07": 44.58,
+    "MEL-05": 30.97
   },
   "step3_graded": {
-    "AMA-06": 41.37,
-    "KOB-03": 21.06,
-    "OSA-01": 14.51
+    "CAL-01": 26.83,
+    "MEL-05": 38.48,
+    "QUE-03": 39.41
   },
-  "step_variants_count": 9,
-  "sum_direct_7lines": 997.68,
-  "sum_golden_7lines": 403.72,
-  "sum_rigor_7lines": 872.86,
-  "threshold": 60.0,
-  "total_all": {
-    "AMA-06": 75.45,
-    "HIM-04": 68.57,
-    "KOB-03": 45.58,
-    "KYO-02": 48.77,
-    "NAR-07": 43.3,
-    "OSA-01": 45.06,
-    "SAK-05": 76.99
-  },
+  "tier_high_usd": 125.0,
+  "tier_low_usd": 75.0,
+  "total_alloc_m": 15.2,
+  "unit_s1_usd": 200,
+  "unit_s2_usd": 1000,
+  "unit_s3_usd": 1200,
   "variants_s1": {
-    "S1_v1_reml_crossed": {
-      "AMA-06": 15.34,
-      "HIM-04": 31.53,
-      "KOB-03": 9.72,
-      "KYO-02": 11.76,
-      "NAR-07": 7.84,
-      "OSA-01": 15.11,
-      "SAK-05": 14.55
+    "v10_cond_sld_recent": {
+      "ANC-02": 6.09,
+      "AYS-07": 35.99,
+      "CAL-01": 4.52,
+      "CHA-04": 36.35,
+      "CIS-06": 7.08,
+      "MEL-05": 16.24,
+      "QUE-03": 16.49
     },
-    "S1_v2_blup_post_prob": {
-      "AMA-06": 16.43,
-      "HIM-04": 32.12,
-      "KOB-03": 9.64,
-      "KYO-02": 11.76,
-      "NAR-07": 6.7,
-      "OSA-01": 15.29,
-      "SAK-05": 12.69
+    "v11_cond_bbse_4bin": {
+      "ANC-02": 5.71,
+      "AYS-07": 35.35,
+      "CAL-01": 3.91,
+      "CHA-04": 35.66,
+      "CIS-06": 7.48,
+      "MEL-05": 15.75,
+      "QUE-03": 15.97
     },
-    "S1_v3_pair_cov_mom": {
-      "AMA-06": 15.52,
-      "HIM-04": 28.67,
-      "KOB-03": 10.47,
-      "KYO-02": 13.24,
-      "NAR-07": 7.38,
-      "OSA-01": 14.44,
-      "SAK-05": 13.06
+    "v12_cond_bbse_12bin": {
+      "ANC-02": 5.44,
+      "AYS-07": 35.26,
+      "CAL-01": 4.31,
+      "CHA-04": 35.67,
+      "CIS-06": 6.91,
+      "MEL-05": 16.2,
+      "QUE-03": 15.84
     },
-    "S1_v4_two_way_fe_dof": {
-      "AMA-06": 15.54,
-      "HIM-04": 31.5,
-      "KOB-03": 9.48,
-      "KYO-02": 11.29,
-      "NAR-07": 8.62,
-      "OSA-01": 18.56,
-      "SAK-05": 15.15
+    "v1_cond_sld_logit": {
+      "ANC-02": 5.82,
+      "AYS-07": 35.81,
+      "CAL-01": 4.47,
+      "CHA-04": 36.28,
+      "CIS-06": 6.98,
+      "MEL-05": 16.09,
+      "QUE-03": 15.88
     },
-    "S1_v5_cross_epoch_retest": {
-      "AMA-06": 16.17,
-      "HIM-04": 29.96,
-      "KOB-03": 10.46,
-      "KYO-02": 12.53,
-      "NAR-07": 7.35,
-      "OSA-01": 12.63,
-      "SAK-05": 13.98
+    "v2_cond_sld_quad": {
+      "ANC-02": 6.18,
+      "AYS-07": 35.76,
+      "CAL-01": 4.79,
+      "CHA-04": 36.2,
+      "CIS-06": 7.28,
+      "MEL-05": 16.3,
+      "QUE-03": 15.93
     },
-    "S1_v6_per_analyzer_cal": {
-      "AMA-06": 16.32,
-      "HIM-04": 30.14,
-      "KOB-03": 10.29,
-      "KYO-02": 12.31,
-      "NAR-07": 7.92,
-      "OSA-01": 10.51,
-      "SAK-05": 14.76
+    "v3_cond_sld_ridge": {
+      "ANC-02": 6.03,
+      "AYS-07": 36.84,
+      "CAL-01": 4.82,
+      "CHA-04": 37.14,
+      "CIS-06": 7.08,
+      "MEL-05": 16.16,
+      "QUE-03": 15.81
     },
-    "S1_v7_recent_2526": {
-      "AMA-06": 15.24,
-      "HIM-04": 30.23,
-      "KOB-03": 10.34,
-      "KYO-02": 11.93,
-      "NAR-07": 6.46,
-      "OSA-01": 14.81,
-      "SAK-05": 12.55
+    "v4_cond_bbse_hard": {
+      "ANC-02": 6.69,
+      "AYS-07": 36.18,
+      "CAL-01": 5.19,
+      "CHA-04": 36.98,
+      "CIS-06": 7.93,
+      "MEL-05": 16.57,
+      "QUE-03": 17.11
     },
-    "S1_v8_single_ep_lots": {
-      "AMA-06": 15.52,
-      "HIM-04": 31.63,
-      "KOB-03": 10.15,
-      "KYO-02": 12.45,
-      "NAR-07": 8.19,
-      "OSA-01": 16.18,
-      "SAK-05": 14.94
+    "v5_cond_bbse_soft": {
+      "ANC-02": 5.87,
+      "AYS-07": 36.36,
+      "CAL-01": 4.45,
+      "CHA-04": 37.15,
+      "CIS-06": 6.94,
+      "MEL-05": 16.13,
+      "QUE-03": 15.87
     },
-    "S1_v9_nonparam_rescale": {
-      "AMA-06": 18.39,
-      "HIM-04": 32.57,
-      "KOB-03": 10.24,
-      "KYO-02": 12.45,
-      "NAR-07": 6.59,
-      "OSA-01": 16.53,
-      "SAK-05": 13.73
+    "v6_cond_bbse_8bin": {
+      "ANC-02": 5.63,
+      "AYS-07": 35.22,
+      "CAL-01": 3.89,
+      "CHA-04": 35.82,
+      "CIS-06": 6.77,
+      "MEL-05": 16.02,
+      "QUE-03": 15.9
+    },
+    "v7_cond_mvn_mle": {
+      "ANC-02": 6.09,
+      "AYS-07": 35.75,
+      "CAL-01": 4.67,
+      "CHA-04": 36.2,
+      "CIS-06": 7.19,
+      "MEL-05": 16.29,
+      "QUE-03": 15.89
+    },
+    "v8_cond_kde_mle": {
+      "ANC-02": 5.14,
+      "AYS-07": 35.47,
+      "CAL-01": 3.74,
+      "CHA-04": 35.93,
+      "CIS-06": 6.1,
+      "MEL-05": 15.21,
+      "QUE-03": 14.97
+    },
+    "v9_cond_moment_match": {
+      "ANC-02": 6.3,
+      "AYS-07": 36.29,
+      "CAL-01": 4.52,
+      "CHA-04": 36.57,
+      "CIS-06": 6.4,
+      "MEL-05": 16.37,
+      "QUE-03": 15.64
     }
   },
   "variants_s2": {
-    "S2_v1_hajek_ipw": {
-      "AMA-06": 18.74,
-      "HIM-04": 16.57,
-      "KOB-03": 14.8,
-      "KYO-02": 19.86,
-      "NAR-07": 16.56,
-      "OSA-01": 15.44,
-      "SAK-05": 42.11
+    "v10_streak7_ipw": {
+      "ANC-02": 41.54,
+      "AYS-07": 44.66,
+      "CAL-01": 20.95,
+      "CHA-04": 24.25,
+      "CIS-06": 16.91,
+      "MEL-05": 30.82,
+      "QUE-03": 11.25
     },
-    "S2_v2_ht_ipw": {
-      "AMA-06": 18.72,
-      "HIM-04": 16.56,
-      "KOB-03": 14.68,
-      "KYO-02": 19.85,
-      "NAR-07": 16.58,
-      "OSA-01": 15.44,
-      "SAK-05": 42.57
+    "v11_strain_pi_ipw": {
+      "ANC-02": 41.19,
+      "AYS-07": 44.4,
+      "CAL-01": 21.03,
+      "CHA-04": 23.95,
+      "CIS-06": 16.91,
+      "MEL-05": 30.98,
+      "QUE-03": 11.22
     },
-    "S2_v3_pooled_pi_ipw": {
-      "AMA-06": 18.77,
-      "HIM-04": 16.56,
-      "KOB-03": 14.81,
-      "KYO-02": 19.9,
-      "NAR-07": 16.54,
-      "OSA-01": 15.46,
-      "SAK-05": 42.35
+    "v12_year_strat_ipw": {
+      "ANC-02": 42.21,
+      "AYS-07": 44.21,
+      "CAL-01": 20.96,
+      "CHA-04": 23.8,
+      "CIS-06": 17.06,
+      "MEL-05": 31.01,
+      "QUE-03": 11.31
     },
-    "S2_v4_rich_streak8": {
-      "AMA-06": 18.81,
-      "HIM-04": 16.58,
-      "KOB-03": 14.67,
-      "KYO-02": 19.72,
-      "NAR-07": 16.55,
-      "OSA-01": 15.38,
-      "SAK-05": 41.93
+    "v1_hajek_ipw": {
+      "ANC-02": 41.2,
+      "AYS-07": 44.58,
+      "CAL-01": 21.03,
+      "CHA-04": 23.95,
+      "CIS-06": 16.91,
+      "MEL-05": 30.97,
+      "QUE-03": 11.22
     },
-    "S2_v5_recent_2526": {
-      "AMA-06": 13.82,
-      "HIM-04": 16.97,
-      "KOB-03": 15.63,
-      "KYO-02": 23.0,
-      "NAR-07": 15.92,
-      "OSA-01": 17.37,
-      "SAK-05": 45.54
+    "v2_ht_ipw": {
+      "ANC-02": 41.19,
+      "AYS-07": 43.93,
+      "CAL-01": 21.19,
+      "CHA-04": 23.97,
+      "CIS-06": 16.91,
+      "MEL-05": 31.08,
+      "QUE-03": 11.22
     },
-    "S2_v6_poststrat_seq": {
-      "AMA-06": 18.75,
-      "HIM-04": 16.57,
-      "KOB-03": 14.78,
-      "KYO-02": 19.9,
-      "NAR-07": 16.55,
-      "OSA-01": 15.46,
-      "SAK-05": 42.26
+    "v3_pooled_pi_ipw": {
+      "ANC-02": 41.4,
+      "AYS-07": 44.51,
+      "CAL-01": 21.05,
+      "CHA-04": 23.94,
+      "CIS-06": 16.91,
+      "MEL-05": 30.98,
+      "QUE-03": 11.2
     },
-    "S2_v7_logit_ipw": {
-      "AMA-06": 18.73,
-      "HIM-04": 16.59,
-      "KOB-03": 14.73,
-      "KYO-02": 19.8,
-      "NAR-07": 16.56,
-      "OSA-01": 15.44,
-      "SAK-05": 42.16
+    "v4_streak8_ipw": {
+      "ANC-02": 41.46,
+      "AYS-07": 44.7,
+      "CAL-01": 20.89,
+      "CHA-04": 24.25,
+      "CIS-06": 16.93,
+      "MEL-05": 30.74,
+      "QUE-03": 11.26
     },
-    "S2_v8_doubly_robust_aipw": {
-      "AMA-06": 18.74,
-      "HIM-04": 16.59,
-      "KOB-03": 14.73,
-      "KYO-02": 19.86,
-      "NAR-07": 16.55,
-      "OSA-01": 15.46,
-      "SAK-05": 42.17
+    "v5_recent_ipw": {
+      "ANC-02": 44.67,
+      "AYS-07": 48.74,
+      "CAL-01": 20.3,
+      "CHA-04": 22.28,
+      "CIS-06": 15.5,
+      "MEL-05": 29.32,
+      "QUE-03": 13.54
     },
-    "S2_v9_mar_hmm_mle": {
-      "AMA-06": 18.98,
-      "HIM-04": 16.19,
-      "KOB-03": 14.84,
-      "KYO-02": 16.9,
-      "NAR-07": 16.54,
-      "OSA-01": 15.85,
-      "SAK-05": 43.6
+    "v6_poststrat": {
+      "ANC-02": 41.19,
+      "AYS-07": 44.4,
+      "CAL-01": 21.03,
+      "CHA-04": 23.95,
+      "CIS-06": 16.91,
+      "MEL-05": 30.98,
+      "QUE-03": 11.22
+    },
+    "v7_logistic_ipw": {
+      "ANC-02": 42.45,
+      "AYS-07": 45.16,
+      "CAL-01": 21.11,
+      "CHA-04": 24.12,
+      "CIS-06": 16.91,
+      "MEL-05": 31.23,
+      "QUE-03": 11.24
+    },
+    "v8_aipw": {
+      "ANC-02": 42.26,
+      "AYS-07": 45.09,
+      "CAL-01": 21.17,
+      "CHA-04": 24.24,
+      "CIS-06": 16.87,
+      "MEL-05": 31.23,
+      "QUE-03": 11.27
+    },
+    "v9_mar_hmm_lot": {
+      "ANC-02": 41.63,
+      "AYS-07": 44.37,
+      "CAL-01": 19.69,
+      "CHA-04": 23.87,
+      "CIS-06": 16.72,
+      "MEL-05": 33.88,
+      "QUE-03": 11.91
     }
   },
   "variants_s3": {
-    "S3_v1_hourly_exp_floor": {
-      "AMA-06": 41.37,
-      "HIM-04": 20.47,
-      "KOB-03": 21.06,
-      "KYO-02": 17.15,
-      "NAR-07": 18.9,
-      "OSA-01": 14.51,
-      "SAK-05": 20.33
+    "v10_spline_poisson": {
+      "ANC-02": 28.55,
+      "AYS-07": 31.97,
+      "CAL-01": 27.35,
+      "CHA-04": 33.47,
+      "CIS-06": 17.12,
+      "MEL-05": 38.3,
+      "QUE-03": 40.36
     },
-    "S3_v2_hourly_interact": {
-      "AMA-06": 40.82,
-      "HIM-04": 20.51,
-      "KOB-03": 21.04,
-      "KYO-02": 17.11,
-      "NAR-07": 18.63,
-      "OSA-01": 14.48,
-      "SAK-05": 20.3
+    "v11_cov_weibull": {
+      "ANC-02": 29.29,
+      "AYS-07": 33.39,
+      "CAL-01": 26.38,
+      "CHA-04": 33.66,
+      "CIS-06": 16.33,
+      "MEL-05": 39.62,
+      "QUE-03": 39.05
     },
-    "S3_v3_hourly_arrhenius": {
-      "AMA-06": 41.38,
-      "HIM-04": 20.45,
-      "KOB-03": 20.97,
-      "KYO-02": 17.1,
-      "NAR-07": 18.95,
-      "OSA-01": 14.45,
-      "SAK-05": 20.25
+    "v12_recent_aj": {
+      "ANC-02": 27.33,
+      "AYS-07": 33.49,
+      "CAL-01": 27.36,
+      "CHA-04": 34.38,
+      "CIS-06": 16.32,
+      "MEL-05": 38.07,
+      "QUE-03": 40.82
     },
-    "S3_v4_hourly_quad": {
-      "AMA-06": 41.26,
-      "HIM-04": 20.51,
-      "KOB-03": 21.17,
-      "KYO-02": 17.2,
-      "NAR-07": 18.81,
-      "OSA-01": 14.56,
-      "SAK-05": 20.41
+    "v1_exact_aalen_johansen": {
+      "ANC-02": 28.96,
+      "AYS-07": 30.85,
+      "CAL-01": 26.83,
+      "CHA-04": 33.93,
+      "CIS-06": 16.55,
+      "MEL-05": 38.48,
+      "QUE-03": 39.41
     },
-    "S3_v5_hourly_power_load": {
-      "AMA-06": 44.59,
-      "HIM-04": 19.58,
-      "KOB-03": 19.2,
-      "KYO-02": 16.5,
-      "NAR-07": 20.86,
-      "OSA-01": 13.91,
-      "SAK-05": 19.37
+    "v2_daily_product_limit": {
+      "ANC-02": 28.83,
+      "AYS-07": 30.94,
+      "CAL-01": 26.93,
+      "CHA-04": 33.88,
+      "CIS-06": 16.74,
+      "MEL-05": 38.2,
+      "QUE-03": 39.98
     },
-    "S3_v6_softplus_hinge": {
-      "AMA-06": 41.24,
-      "HIM-04": 20.44,
-      "KOB-03": 20.91,
-      "KYO-02": 17.08,
-      "NAR-07": 18.9,
-      "OSA-01": 14.43,
-      "SAK-05": 20.23
+    "v3_daily_exp_hazard": {
+      "ANC-02": 28.74,
+      "AYS-07": 31.39,
+      "CAL-01": 27.41,
+      "CHA-04": 33.85,
+      "CIS-06": 17.09,
+      "MEL-05": 37.89,
+      "QUE-03": 40.47
     },
-    "S3_v7_2d_binned_nonparam": {
-      "AMA-06": 39.27,
-      "HIM-04": 20.39,
-      "KOB-03": 21.29,
-      "KYO-02": 16.77,
-      "NAR-07": 18.44,
-      "OSA-01": 14.34,
-      "SAK-05": 20.16
+    "v4_pw_3day": {
+      "ANC-02": 28.49,
+      "AYS-07": 32.02,
+      "CAL-01": 28.22,
+      "CHA-04": 33.75,
+      "CIS-06": 17.44,
+      "MEL-05": 37.69,
+      "QUE-03": 40.55
     },
-    "S3_v8_recent_2526": {
-      "AMA-06": 43.22,
-      "HIM-04": 20.16,
-      "KOB-03": 20.47,
-      "KYO-02": 16.48,
-      "NAR-07": 18.81,
-      "OSA-01": 14.51,
-      "SAK-05": 20.67
+    "v5_pw_5day": {
+      "ANC-02": 28.12,
+      "AYS-07": 32.62,
+      "CAL-01": 29.22,
+      "CHA-04": 33.25,
+      "CIS-06": 18.26,
+      "MEL-05": 37.2,
+      "QUE-03": 40.51
     },
-    "S3_v9_per_line_hourly": {
-      "AMA-06": 38.82,
-      "HIM-04": 18.92,
-      "KOB-03": 20.96,
-      "KYO-02": 17.85,
-      "NAR-07": 23.64,
-      "OSA-01": 13.93,
-      "SAK-05": 22.44
+    "v6_pw_7day": {
+      "ANC-02": 27.98,
+      "AYS-07": 32.5,
+      "CAL-01": 29.97,
+      "CHA-04": 33.29,
+      "CIS-06": 18.57,
+      "MEL-05": 36.67,
+      "QUE-03": 40.27
+    },
+    "v7_quantile_12bin_pw": {
+      "ANC-02": 28.22,
+      "AYS-07": 31.38,
+      "CAL-01": 26.52,
+      "CHA-04": 33.28,
+      "CIS-06": 15.68,
+      "MEL-05": 39.8,
+      "QUE-03": 37.16
+    },
+    "v8_weibull_mle": {
+      "ANC-02": 29.32,
+      "AYS-07": 33.31,
+      "CAL-01": 26.39,
+      "CHA-04": 33.7,
+      "CIS-06": 16.37,
+      "MEL-05": 39.55,
+      "QUE-03": 38.99
+    },
+    "v9_loglogistic_mle": {
+      "ANC-02": 30.04,
+      "AYS-07": 35.71,
+      "CAL-01": 28.88,
+      "CHA-04": 34.19,
+      "CIS-06": 20.35,
+      "MEL-05": 39.63,
+      "QUE-03": 40.73
     }
   },
-  "worst_cartesian_line": "HIM-04",
-  "worst_cartesian_margin": 3.79
+  "worst_cartesian_margin": 7.46,
+  "worst_cartesian_zone": "CAL-01",
+  "zones": {
+    "ANC-02": {
+      "burden_s1_usd": 11.63,
+      "burden_s2_usd": 41.2,
+      "burden_s3_usd": 34.75,
+      "cages_2027": 362,
+      "cartesian_max_usd": 94.1,
+      "cartesian_min_usd": 84.25,
+      "family_spread_usd": 3.47,
+      "margin_spread_ratio": 3.62,
+      "margin_usd": 12.58,
+      "region": "Los Lagos",
+      "reserve_alloc_usd_m": 2.0,
+      "reserve_tier": "Enhanced",
+      "s1_direct": 18.23,
+      "s1_golden": 5.82,
+      "s1_ofs": 4.57,
+      "s1_over": 19.34,
+      "s1_rigorous": 17.41,
+      "s2_day_hmm": 31.03,
+      "s2_day_nonparam": 29.0,
+      "s2_direct": 118.65,
+      "s2_golden": 41.2,
+      "s2_ofs": 82.73,
+      "s2_over": 16.9,
+      "s2_rigorous": 107.1,
+      "s3_direct": 20.45,
+      "s3_golden": 28.96,
+      "s3_golden_raw": 28.959566,
+      "s3_ofs": 43.58,
+      "s3_over": 73.47,
+      "s3_rigorous": 43.53,
+      "total_burden_usd": 87.58,
+      "zone_code": "ANC-02",
+      "zone_name": "Ancud"
+    },
+    "AYS-07": {
+      "burden_s1_usd": 71.62,
+      "burden_s2_usd": 44.58,
+      "burden_s3_usd": 37.02,
+      "cages_2027": 472,
+      "cartesian_max_usd": 165.28,
+      "cartesian_min_usd": 151.4,
+      "family_spread_usd": 7.37,
+      "margin_spread_ratio": 3.83,
+      "margin_usd": 28.22,
+      "region": "Aysen",
+      "reserve_alloc_usd_m": 3.8,
+      "reserve_tier": "Intensive",
+      "s1_direct": 10.53,
+      "s1_golden": 35.81,
+      "s1_ofs": 20.02,
+      "s1_over": 41.99,
+      "s1_rigorous": 22.06,
+      "s2_day_hmm": 25.21,
+      "s2_day_nonparam": 24.12,
+      "s2_direct": 83.84,
+      "s2_golden": 44.58,
+      "s2_ofs": 68.82,
+      "s2_over": 12.32,
+      "s2_rigorous": 85.78,
+      "s3_direct": 10.82,
+      "s3_golden": 30.85,
+      "s3_golden_raw": 30.852825,
+      "s3_ofs": 21.53,
+      "s3_over": 51.35,
+      "s3_rigorous": 18.19,
+      "total_burden_usd": 153.22,
+      "zone_code": "AYS-07",
+      "zone_name": "Aysen"
+    },
+    "CAL-01": {
+      "burden_s1_usd": 8.93,
+      "burden_s2_usd": 21.03,
+      "burden_s3_usd": 32.2,
+      "cages_2027": 418,
+      "cartesian_max_usd": 67.54,
+      "cartesian_min_usd": 58.82,
+      "family_spread_usd": 3.76,
+      "margin_spread_ratio": 3.41,
+      "margin_usd": 12.84,
+      "region": "Los Lagos",
+      "reserve_alloc_usd_m": 0.8,
+      "reserve_tier": "Standard",
+      "s1_direct": 32.52,
+      "s1_golden": 4.47,
+      "s1_ofs": 19.81,
+      "s1_over": 19.42,
+      "s1_rigorous": 17.79,
+      "s2_day_hmm": 7.68,
+      "s2_day_nonparam": 7.99,
+      "s2_direct": 23.82,
+      "s2_golden": 21.03,
+      "s2_ofs": 22.0,
+      "s2_over": 2.61,
+      "s2_rigorous": 23.47,
+      "s3_direct": 16.47,
+      "s3_golden": 26.83,
+      "s3_golden_raw": 26.829529,
+      "s3_ofs": 22.09,
+      "s3_over": 36.28,
+      "s3_rigorous": 20.54,
+      "total_burden_usd": 62.16,
+      "zone_code": "CAL-01",
+      "zone_name": "Calbuco"
+    },
+    "CHA-04": {
+      "burden_s1_usd": 72.56,
+      "burden_s2_usd": 23.95,
+      "burden_s3_usd": 40.71,
+      "cages_2027": 446,
+      "cartesian_max_usd": 139.8,
+      "cartesian_min_usd": 133.5,
+      "family_spread_usd": 1.74,
+      "margin_spread_ratio": 7.05,
+      "margin_usd": 12.23,
+      "region": "Los Lagos",
+      "reserve_alloc_usd_m": 3.8,
+      "reserve_tier": "Intensive",
+      "s1_direct": 8.92,
+      "s1_golden": 36.28,
+      "s1_ofs": 18.32,
+      "s1_over": 43.0,
+      "s1_rigorous": 22.09,
+      "s2_day_hmm": 10.22,
+      "s2_day_nonparam": 10.5,
+      "s2_direct": 32.13,
+      "s2_golden": 23.95,
+      "s2_ofs": 29.56,
+      "s2_over": 3.87,
+      "s2_rigorous": 32.16,
+      "s3_direct": 24.62,
+      "s3_golden": 33.93,
+      "s3_golden_raw": 33.926295,
+      "s3_ofs": 46.7,
+      "s3_over": 72.7,
+      "s3_rigorous": 47.42,
+      "total_burden_usd": 137.23,
+      "zone_code": "CHA-04",
+      "zone_name": "Chaiten"
+    },
+    "CIS-06": {
+      "burden_s1_usd": 13.96,
+      "burden_s2_usd": 16.91,
+      "burden_s3_usd": 19.86,
+      "cages_2027": 289,
+      "cartesian_max_usd": 57.34,
+      "cartesian_min_usd": 46.52,
+      "family_spread_usd": 4.56,
+      "margin_spread_ratio": 5.32,
+      "margin_usd": 24.27,
+      "region": "Aysen",
+      "reserve_alloc_usd_m": 0.8,
+      "reserve_tier": "Standard",
+      "s1_direct": 29.65,
+      "s1_golden": 6.98,
+      "s1_ofs": 17.75,
+      "s1_over": 21.1,
+      "s1_rigorous": 18.1,
+      "s2_day_hmm": 6.32,
+      "s2_day_nonparam": 6.57,
+      "s2_direct": 16.75,
+      "s2_golden": 16.91,
+      "s2_ofs": 16.34,
+      "s2_over": 2.03,
+      "s2_rigorous": 16.72,
+      "s3_direct": 8.13,
+      "s3_golden": 16.55,
+      "s3_golden_raw": 16.547221,
+      "s3_ofs": 12.19,
+      "s3_over": 32.85,
+      "s3_rigorous": 10.8,
+      "total_burden_usd": 50.73,
+      "zone_code": "CIS-06",
+      "zone_name": "Cisnes"
+    },
+    "MEL-05": {
+      "burden_s1_usd": 32.18,
+      "burden_s2_usd": 30.97,
+      "burden_s3_usd": 46.18,
+      "cages_2027": 334,
+      "cartesian_max_usd": 114.78,
+      "cartesian_min_usd": 103.75,
+      "family_spread_usd": 4.86,
+      "margin_spread_ratio": 3.23,
+      "margin_usd": 15.67,
+      "region": "Aysen",
+      "reserve_alloc_usd_m": 2.0,
+      "reserve_tier": "Enhanced",
+      "s1_direct": 32.49,
+      "s1_golden": 16.09,
+      "s1_ofs": 30.67,
+      "s1_over": 29.26,
+      "s1_rigorous": 19.88,
+      "s2_day_hmm": 12.06,
+      "s2_day_nonparam": 13.44,
+      "s2_direct": 36.96,
+      "s2_golden": 30.97,
+      "s2_ofs": 36.63,
+      "s2_over": 4.58,
+      "s2_rigorous": 37.47,
+      "s3_direct": 26.77,
+      "s3_golden": 38.48,
+      "s3_golden_raw": 38.479178,
+      "s3_ofs": 57.55,
+      "s3_over": 81.43,
+      "s3_rigorous": 59.04,
+      "total_burden_usd": 109.33,
+      "zone_code": "MEL-05",
+      "zone_name": "Melinka"
+    },
+    "QUE-03": {
+      "burden_s1_usd": 31.75,
+      "burden_s2_usd": 11.22,
+      "burden_s3_usd": 47.29,
+      "cages_2027": 395,
+      "cartesian_max_usd": 96.75,
+      "cartesian_min_usd": 85.74,
+      "family_spread_usd": 3.89,
+      "margin_spread_ratio": 3.92,
+      "margin_usd": 15.26,
+      "region": "Los Lagos",
+      "reserve_alloc_usd_m": 2.0,
+      "reserve_tier": "Enhanced",
+      "s1_direct": 18.36,
+      "s1_golden": 15.88,
+      "s1_ofs": 11.85,
+      "s1_over": 28.42,
+      "s1_rigorous": 19.19,
+      "s2_day_hmm": 3.78,
+      "s2_day_nonparam": 3.85,
+      "s2_direct": 11.89,
+      "s2_golden": 11.22,
+      "s2_ofs": 12.01,
+      "s2_over": 1.3,
+      "s2_rigorous": 11.88,
+      "s3_direct": 8.72,
+      "s3_golden": 39.41,
+      "s3_golden_raw": 39.409978,
+      "s3_ofs": 21.92,
+      "s3_over": 59.4,
+      "s3_rigorous": 17.67,
+      "total_burden_usd": 90.26,
+      "zone_code": "QUE-03",
+      "zone_name": "Quellon"
+    }
+  }
 }

@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""task6/generator/pack.py (Architecture 9): Materialize all 13 tabular input files in task6/target/
-directly from frozen core.simulate_step1/2/3(SEED+1/+2/+3) with authentic Layer-1 operational mess
-that cleans back bit-identically to core.py's canonical arrays.
+"""task6/generator/pack.py (Architecture 10): Materialize all 10 tabular/spreadsheet input files
+in task6/target/ directly from frozen core.simulate_step1/2/3(SEED+1/+2/+3) with authentic Layer-1
+operational mess that cleans back identically to core.py's canonical arrays, plus 3 unlabelled
+domain distractors.
 
-Zero Never-Filed columns (no epoch_id, cal_offset, eta, csp1, surveillance_mode, streak_clean,
-sampling_prob, shift_type, phase_corr, diurnal_phase, true_ppm, latent_state).
+Zero Never-Filed columns (no d_latent, z_state, streak_clean, pi_t, t_r, t_l, t_w, csp1).
+Zero numeric 0/1 columns (uses POSITIVE/NEGATIVE, PASS/REJECT, STANDARD_PEN/DEEP_OCEAN_PEN).
 Zero em dashes. Deterministic byte-identical rebuilds.
 """
 import csv
 import datetime as dt
+import math
 import os
 import sys
+
 import numpy as np
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -23,35 +26,55 @@ import core        # noqa: E402
 import world as WD  # noqa: E402
 
 F = WD.FILES
-LINES = WD.LINES
+ZONES = WD.ZONES
 START = WD.START_DATE
-Q1_2024_END = dt.date(2024, 3, 31)
+YEAR_DAYS = {
+    2024: (dt.date(2024, 1, 1), 366),
+    2025: (dt.date(2025, 1, 1), 365),
+    2026: (dt.date(2026, 1, 1), 365),
+}
 
 
-def _fmt_line(line_code, date_iso):
+def _fmt_zone(zone_code, date_iso):
     if date_iso <= "2024-03-31":
-        return WD.LINE_META[line_code]["legacy"]
-    return line_code
+        return WD.ZONE_META[zone_code]["legacy"]
+    return zone_code
 
 
-def _nonconst_ids(prefix, n, rng, start=100000):
+def _nonconst_ids(prefix, n, rng, start=100000, width=7):
     """Generate unique integer IDs with irregular non-constant step (passes H37)."""
     steps = rng.integers(1, 7, size=n)
     nums = start + np.cumsum(steps)
-    return [f"{prefix}{int(v):07d}" for v in nums]
+    fmt = f"{{prefix}}{{v:0{width}d}}"
+    return [fmt.format(prefix=prefix, v=int(v)) for v in nums]
+
+
+def _draw_dates_for_years(years_arr, rng):
+    """Draw realistic YYYY-MM-DD dates strictly inside each row's calendar year (<= 2026-12-31)."""
+    out = [None] * len(years_arr)
+    for yr, (d0, ndays) in YEAR_DAYS.items():
+        idx = np.flatnonzero(years_arr == yr)
+        if len(idx) == 0:
+            continue
+        offs = rng.integers(0, ndays, size=len(idx))
+        day_lut = [(d0 + dt.timedelta(days=k)).isoformat() for k in range(ndays)]
+        for pos, o in zip(idx, offs):
+            out[int(pos)] = day_lut[int(o)]
+    return out
 
 
 def _style_header(ws, n_cols):
-    fill = PatternFill("solid", fgColor="1B365D")
+    fill = PatternFill("solid", fgColor="0F4C5C")
     font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    thin = Side(border_style="thin", color="CBD5E0")
+    thin = Side(border_style="thin", color="CBD5E1")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
     for c in range(1, n_cols + 1):
         cell = ws.cell(row=1, column=c)
         cell.fill = fill
         cell.font = font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         cell.border = border
+    ws.row_dimensions[1].height = 24
     ws.freeze_panes = "A2"
 
 
@@ -63,402 +86,434 @@ def _write_csv(path, header, rows):
 
 
 def write_crosswalk(target_dir):
-    header = ["legacy_q1_2024_code", "line_code", "site_code", "fab_city", "primary_metrology_hub"]
-    # Non-alphabetical operational order (North Lab lines then South Lab lines by commission age)
-    order = ["OSA-01", "KYO-02", "KOB-03", "HIM-04", "SAK-05", "AMA-06", "NAR-07"]
+    header = ["legacy_q1_2024_code", "zone_code", "zone_name", "region", "site_type", "fjord_basin"]
     rows = []
-    for lc in order:
-        m = WD.LINE_META[lc]
-        rows.append([m["legacy"], lc, m["site"], m["city"], m["hub"]])
+    # North-to-south geographical Patagonian fjord ordering (non-alphabetical)
+    for g in ZONES:
+        m = WD.ZONE_META[g]
+        rows.append([m["legacy"], g, m["name"], m["region"], "COMMERCIAL_PRODUCTION", m["basin"]])
+    for st in ("SENT-NOR", "SENT-CEN", "SENT-SUR"):
+        m = WD.SENTINEL_META[st]
+        rows.append([m["legacy"], st, m["name"], m["region"], "SENTINEL_REFERENCE", m["basin"]])
     _write_csv(os.path.join(target_dir, F["crosswalk"]), header, rows)
 
 
-def write_step1_files(target_dir, d1):
+def write_step1_files(target_dir, s1_sim):
     rng_p = np.random.default_rng(WD.SEED + 101)
-    epoch_starts, epoch_analyzer, anl_epoch_bounds = WD.reconstruct_step1_epoch_bounds()
 
-    # 1. analyzer_calibration_log_2024_2026.csv
-    # Pre-2024 staggered initial CALIBRATION_RESET dates for bounds[0]=0 so no two analyzers share 2024-01-01
-    init_dates = [dt.date(2023, 12, 16) + dt.timedelta(days=int(d)) for d in rng_p.permutation(14)]
-    cal_rows = []
-    reset_days_by_anl = {}
-    for a in range(14):
-        anl_id, hub = WD.ANALYZERS[a]
-        bounds = anl_epoch_bounds[a]
-        reset_set = set()
-        for k, b in enumerate(bounds):
-            if b == 0:
-                s_date = init_dates[a].isoformat()
-            else:
-                s_date = WD.day_to_iso(b)
-                reset_set.add(int(b))
-            hr = 6
-            mn = int(rng_p.integers(5, 55))
-            ts = f"{s_date}T{hr:02d}:{mn:02d}:00+09:00"
-            tech = WD.TECH_IDS[int(rng_p.integers(0, len(WD.TECH_IDS)))]
-            note = "Scheduled multi-point ICP-MS span verification and standard curve reset"
-            cal_rows.append((ts, anl_id, hub, s_date, "CALIBRATION_RESET", tech, note))
-        reset_days_by_anl[a] = reset_set
+    # 1. sentinel_pcr_reference_2024_2026.csv (10,800 rows)
+    sent = s1_sim["sent"]
+    st_names = [s["id"] for s in core.S1_SENTINELS]
+    n_sent = len(sent["year"])
+    s_dates = _draw_dates_for_years(sent["year"], rng_p)
+    order_s = sorted(range(n_sent), key=lambda i: (s_dates[i], int(sent["station"][i]), i))
+    spec_ids = _nonconst_ids("VPCR-", n_sent, rng_p, start=14000, width=6)
 
-        # Add realistic non-calibration routine service rows (~175 per analyzer across 2024-2026)
-        n_maint = int(rng_p.integers(162, 192))
-        cand_days = [d for d in range(1, 1096) if d not in reset_set]
-        chosen_days = sorted(rng_p.choice(cand_days, size=n_maint, replace=False).tolist())
-        maint_types = [
-            ("OPTICS_CLEAN", "Routine torch and skimmer cone cleaning"),
-            ("REAGENT_REFILL", "Nitric acid carrier and internal standard replenishment"),
-            ("FIRMWARE_CHECK", "Periodic spectrometer controller checksum and vacuum check"),
-        ]
-        for md in chosen_days:
-            s_date = WD.day_to_iso(md)
-            hr = int(rng_p.integers(7, 19))
-            mn = int(rng_p.integers(0, 60))
-            ts = f"{s_date}T{hr:02d}:{mn:02d}:00+09:00"
-            mtype, mnote = maint_types[int(rng_p.integers(0, len(maint_types)))]
-            tech = WD.TECH_IDS[int(rng_p.integers(0, len(WD.TECH_IDS)))]
-            cal_rows.append((ts, anl_id, hub, s_date, mtype, tech, mnote))
-
-    cal_rows.sort(key=lambda r: (r[0], r[1]))
-    svc_ids = _nonconst_ids("SVC-", len(cal_rows), rng_p, start=21000)
-    out_cal = [
-        [svc_ids[i], r[1], r[2], r[3], r[0], r[4], r[5], r[6]]
-        for i, r in enumerate(cal_rows)
-    ]
+    sent_rows = []
+    for pos, i in enumerate(order_s):
+        st_id = st_names[int(sent["station"][i])]
+        reg = WD.S1_REGIMES[int(sent["c"][i])]
+        zv = sent["z"][i]
+        pcr_lbl = "POSITIVE" if int(sent["d"][i]) == 1 else "NEGATIVE"
+        sent_rows.append([
+            spec_ids[pos],
+            st_id,
+            s_dates[i],
+            reg,
+            f"{float(zv[0]):.5f}",
+            f"{float(zv[1]):.5f}",
+            f"{float(zv[2]):.5f}",
+            pcr_lbl,
+        ])
     _write_csv(
-        os.path.join(target_dir, F["cal_log"]),
-        ["service_id", "analyzer_id", "lab_hub", "service_date", "service_timestamp", "service_type", "technician_id", "notes"],
-        out_cal,
+        os.path.join(target_dir, F["sentinel_pcr"]),
+        [
+            "specimen_id", "station_id", "sample_date", "hydrographic_regime",
+            "mucus_reflectance_z1", "swim_dispersion_z2", "edna_fluor_z3", "pcr_status",
+        ],
+        sent_rows,
     )
 
-    # 2. lot_assay_readings_2024_2026.csv
-    read_lot = d1["read_lot"]
-    read_line = d1["read_line"]
-    read_anl = d1["read_anl"]
-    read_epoch = d1["read_epoch"]
-    read_dsc = d1["read_days_since_cal"]
-    y_ppm = d1["y_ppm"]
-    n_lots = d1["n_lots"]
-    n_reads = len(read_lot)
+    # 2. cage_bioscreening_2024_2026.csv (147,000 canonical + zone-varying ~520 exact duplicates + Q1 legacy codes)
+    comm = s1_sim["comm"]
+    dup_rates = {
+        "CAL-01": 0.0029, "ANC-02": 0.0041, "QUE-03": 0.0033, "CHA-04": 0.0046,
+        "MEL-05": 0.0026, "CIS-06": 0.0038, "AYS-07": 0.0035,
+    }
+    raw_records = []
+    for g in ZONES:
+        cg = comm[g]
+        n_g = len(cg["year"])
+        dates_g = _draw_dates_for_years(cg["year"], rng_p)
+        z_arr = cg["z"]
+        c_arr = cg["c"]
+        for i in range(n_g):
+            raw_records.append((dates_g[i], g, int(c_arr[i]), float(z_arr[i, 0]), float(z_arr[i, 1]), float(z_arr[i, 2])))
 
-    # Exact day of each reading (guaranteed >= epoch_starts[read_epoch] and < next bound)
-    read_day = epoch_starts[read_epoch] + read_dsc
-    assert int(read_day.min()) >= 0 and int(read_day.max()) <= 1095
-
-    # Generate non-constant-step structured lot IDs
-    lot_nums = 300000 + np.cumsum(rng_p.integers(1, 9, size=n_lots))
-    lot_ids = [f"ASL-{LINES[int(d1['lot_line'][i])][:3]}-{int(lot_nums[i]):06d}" for i in range(n_lots)]
-
-    # Reading timestamps strictly 08:30..21:55 JST (always after morning 06:05..06:55 CALIBRATION_RESET)
-    r_hrs = rng_p.integers(8, 22, size=n_reads)
-    r_mns = rng_p.integers(30, 60, size=n_reads)
-    r_secs = rng_p.integers(0, 60, size=n_reads)
-    # Use 00..59 for hours >= 9
-    r_mns = np.where(r_hrs == 8, r_mns, rng_p.integers(0, 60, size=n_reads))
-
-    # Build canonical reading records sorted chronologically
-    day_strs = [WD.day_to_iso(d) for d in range(1096)]
-    order = np.lexsort((read_lot, r_secs, r_mns, r_hrs, read_day))
-    read_ids = _nonconst_ids("ICP-", n_reads, rng_p, start=400000)
+    raw_records.sort(key=lambda r: (r[0], r[1]))
+    n_comm = len(raw_records)
+    scr_ids = _nonconst_ids("BSR-", n_comm, rng_p, start=310000, width=7)
 
     clean_rows = []
-    for idx_pos, idx in enumerate(order):
-        d_iso = day_strs[int(read_day[idx])]
-        ts = f"{d_iso}T{int(r_hrs[idx]):02d}:{int(r_mns[idx]):02d}:{int(r_secs[idx]):02d}+09:00"
-        lc = _fmt_line(LINES[int(read_line[idx])], d_iso)
-        anl_id = WD.ANALYZERS[int(read_anl[idx])][0]
-        ppm = float(y_ppm[idx])
-        status25 = "EXCEED_25PPM" if ppm > 25.0 else "PASS"
-        clean_rows.append([read_ids[idx_pos], lot_ids[int(read_lot[idx])], lc, d_iso, ts, anl_id, f"{ppm:.3f}", status25])
+    zone_row_idx = {g: [] for g in ZONES}
+    for pos, rec in enumerate(raw_records):
+        d_iso, g, c_i, z1, z2, z3 = rec
+        zone_row_idx[g].append(pos)
+        clean_rows.append([
+            scr_ids[pos],
+            _fmt_zone(g, d_iso),
+            d_iso,
+            WD.S1_REGIMES[c_i],
+            f"{z1:.5f}",
+            f"{z2:.5f}",
+            f"{z3:.5f}",
+        ])
 
-    # Layer-1 exact duplicate ingestion rows (~1.5% uniformly across all lines & years)
-    n_dups = int(round(0.015 * n_reads))
-    dup_indices = rng_p.choice(n_reads, size=n_dups, replace=False)
     all_rows = list(clean_rows)
-    for di in dup_indices:
-        all_rows.append(list(clean_rows[int(di)]))
-    all_rows.sort(key=lambda r: (r[4], r[0]))
+    for g in ZONES:
+        idxs = zone_row_idx[g]
+        n_dup = int(round(dup_rates[g] * len(idxs)))
+        picks = rng_p.choice(idxs, size=n_dup, replace=False)
+        for p in picks:
+            all_rows.append(list(clean_rows[int(p)]))
+    all_rows.sort(key=lambda r: (r[2], r[0]))
 
     _write_csv(
-        os.path.join(target_dir, F["assays"]),
-        ["reading_id", "lot_id", "line_code", "assay_date", "assay_timestamp", "analyzer_id", "impurity_ppm", "legacy_25ppm_status"],
+        os.path.join(target_dir, F["bioscreen"]),
+        [
+            "screening_id", "zone_code", "screen_date", "hydrographic_regime",
+            "mucus_reflectance_z1", "swim_dispersion_z2", "edna_fluor_z3",
+        ],
         all_rows,
     )
-    return {"assay_clean": n_reads, "assay_dups": n_dups, "cal_rows": len(out_cal)}
 
 
-def write_step2_files(target_dir, d2):
+def write_step2_files(target_dir, s2_sim):
     rng_p = np.random.default_rng(WD.SEED + 202)
-    grade = d2["grade"]        # (7, 30000)
-    inspected = d2["inspected"]
-    rejected = d2["rejected"]
-    n_lots_line = d2["n_lots_line"]
-    G = len(LINES)
+    zones_d = s2_sim["zones"]
+    day_lut = [WD.day_to_iso(d) for d in range(core.S2_DAYS)]
 
-    # Map lot index 0..29999 to exact calendar dates matching core.py's yr_vec:
-    # 0..9999 -> 2024 (366 days), 10000..19999 -> 2025 (365 days), 20000..29999 -> 2026 (365 days)
-    day_of_lot = np.zeros(n_lots_line, dtype=int)
-    day_of_lot[:10000] = (np.arange(10000) * 366) // 10000
-    day_of_lot[10000:20000] = 366 + ((np.arange(10000) * 365) // 10000)
-    day_of_lot[20000:] = 731 + ((np.arange(10000) * 365) // 10000)
-    day_strs = [WD.day_to_iso(d) for d in range(1096)]
+    roster_dup_rates = {
+        "CAL-01": 0.0024, "ANC-02": 0.0037, "QUE-03": 0.0029, "CHA-04": 0.0042,
+        "MEL-05": 0.0031, "CIS-06": 0.0022, "AYS-07": 0.0039,
+    }
+    audit_dup_rates = {
+        "CAL-01": 0.0038, "ANC-02": 0.0047, "QUE-03": 0.0034, "CHA-04": 0.0052,
+        "MEL-05": 0.0041, "CIS-06": 0.0031, "AYS-07": 0.0049,
+    }
 
-    # Irregular non-constant-step batch IDs per line
-    roster_rows = []
-    insp_rows = []
-    batch_id_grid = [[None] * n_lots_line for _ in range(G)]
+    roster_clean = []
+    roster_by_zone = {g: [] for g in ZONES}
+    audit_raw = []
 
-    for g, lc in enumerate(LINES):
-        steps = rng_p.integers(1, 8, size=n_lots_line)
-        bnums = 100000 + np.cumsum(steps)
-        wafers = rng_p.choice([20, 24, 25], size=n_lots_line, p=[0.04, 0.08, 0.88])
-        stations = WD.INSP_STATIONS[lc]
-        for t in range(n_lots_line):
-            d_idx = int(day_of_lot[t])
-            d_iso = day_strs[d_idx]
-            bid = f"BCH-{lc[:3]}-{d_iso[2:4]}-{int(bnums[t]):06d}"
-            batch_id_grid[g][t] = bid
-            lc_out = _fmt_line(lc, d_iso)
-            g_str = "HIGH_DENSITY" if int(grade[g, t]) == 1 else "STANDARD"
-            roster_rows.append((d_idx, g, t + 1, [bid, lc_out, d_iso, t + 1, g_str, int(wafers[t])]))
-            if int(inspected[g, t]) == 1:
-                lag_d = 0 if rng_p.random() < 0.82 else 1
-                id_idx = min(1095, d_idx + lag_d)
-                i_iso = day_strs[id_idx]
-                lc_i = _fmt_line(lc, i_iso)
-                st_id = stations[int(rng_p.integers(0, len(stations)))]
-                res_str = "REJECT" if int(rejected[g, t]) == 1 else "PASS"
-                insp_rows.append((id_idx, g, t + 1, [bid, lc_i, i_iso, st_id, res_str]))
+    for g in ZONES:
+        d = zones_d[g]
+        N = len(d["day"])
+        b_ids = _nonconst_ids(f"HB-{g[:3]}-", N, rng_p, start=10500, width=6)
+        day_arr = d["day"]
+        st_arr = d["strain"]
+        insp_arr = d["insp"]
+        y_arr = d["y_obs"]
+        teams = WD.ZONE_META[g]["teams"]
+        next_day_draw = rng_p.random(N)
+        team_draw = rng_p.integers(0, len(teams), size=N)
 
-    # Sort roster chronologically across lines (non-alphabetical daily mix)
-    line_rank = {g: r for r, g in enumerate([5, 3, 2, 1, 6, 0, 4])}
-    roster_rows.sort(key=lambda x: (x[0], line_rank[x[1]], x[2]))
+        for t in range(N):
+            d_idx = int(day_arr[t])
+            d_iso = day_lut[d_idx]
+            z_disp = _fmt_zone(g, d_iso)
+            st_lbl = WD.STRAINS[int(st_arr[t])]
+            bid = b_ids[t]
+            r_pos = len(roster_clean)
+            roster_by_zone[g].append(r_pos)
+            roster_clean.append([bid, z_disp, d_iso, str(t + 1), st_lbl])
+
+            if int(insp_arr[t]) == 1:
+                ad_idx = min(core.S2_DAYS - 1, d_idx + (1 if next_day_draw[t] < 0.16 else 0))
+                ad_iso = day_lut[ad_idx]
+                out_lbl = "REJECT" if int(y_arr[t]) == 1 else "PASS"
+                audit_raw.append((ad_iso, g, bid, _fmt_zone(g, ad_iso), out_lbl, teams[int(team_draw[t])]))
+
+    # Add exact duplicate rows to harvest batch roster
+    roster_all = list(roster_clean)
+    for g in ZONES:
+        idxs = roster_by_zone[g]
+        n_dup = int(round(roster_dup_rates[g] * len(idxs)))
+        for p in rng_p.choice(idxs, size=n_dup, replace=False):
+            roster_all.append(list(roster_clean[int(p)]))
+    roster_all.sort(key=lambda r: (r[2], r[1], int(r[3]), r[0]))
     _write_csv(
         os.path.join(target_dir, F["roster"]),
-        ["batch_id", "line_code", "prod_date", "lot_seq", "product_grade", "wafer_count"],
-        [r[3] for r in roster_rows],
+        ["batch_id", "zone_code", "production_date", "lot_seq", "stock_strain"],
+        roster_all,
     )
 
-    # Sort inspections chronologically, assign non-constant inspection IDs, inject ~1.0% exact duplicates
-    insp_rows.sort(key=lambda x: (x[0], line_rank[x[1]], x[2]))
-    n_insp = len(insp_rows)
-    insp_ids = _nonconst_ids("VQC-", n_insp, rng_p, start=500000)
-    clean_insp = [[insp_ids[i]] + r[3] for i, r in enumerate(insp_rows)]
-    n_dups = int(round(0.010 * n_insp))
-    dup_idx = rng_p.choice(n_insp, size=n_dups, replace=False)
-    all_insp = list(clean_insp)
-    for di in dup_idx:
-        all_insp.append(list(clean_insp[int(di)]))
-    all_insp.sort(key=lambda r: (r[3], r[0]))
+    # Build visual bio-audit log with non-constant IDs + exact duplicates
+    audit_raw.sort(key=lambda r: (r[0], r[2]))
+    a_ids = _nonconst_ids("AUD-", len(audit_raw), rng_p, start=52000, width=6)
+    audit_clean = []
+    audit_by_zone = {g: [] for g in ZONES}
+    for pos, rec in enumerate(audit_raw):
+        ad_iso, g, bid, z_disp, out_lbl, team = rec
+        audit_by_zone[g].append(pos)
+        audit_clean.append([a_ids[pos], bid, z_disp, ad_iso, out_lbl, team])
+
+    audit_all = list(audit_clean)
+    for g in ZONES:
+        idxs = audit_by_zone[g]
+        n_dup = int(round(audit_dup_rates[g] * len(idxs)))
+        for p in rng_p.choice(idxs, size=n_dup, replace=False):
+            audit_all.append(list(audit_clean[int(p)]))
+    audit_all.sort(key=lambda r: (r[3], r[0]))
     _write_csv(
-        os.path.join(target_dir, F["visual_qc"]),
-        ["inspection_id", "batch_id", "line_code", "insp_date", "station_id", "inspection_result"],
-        all_insp,
+        os.path.join(target_dir, F["bioaudit"]),
+        ["audit_id", "batch_id", "zone_code", "audit_date", "audit_outcome", "inspector_team"],
+        audit_all,
     )
-    return {"roster_rows": len(roster_rows), "insp_clean": n_insp, "insp_dups": n_dups}
 
 
-def write_step3_and_plan_files(target_dir, d2, d3):
+def write_step3_files(target_dir, s3_sim):
     rng_p = np.random.default_rng(WD.SEED + 303)
-    T_hist = d3["T_hist"]       # (7, 1096, 24)
-    L_hist = d3["L_hist"]       # (7, 1096, 24)
-    T_2027 = d3["T_2027"]       # (7, 365, 24)
-    L_2027 = d3["L_2027"]       # (7, 365, 24)
-    lots_hist = d3["lots_hist"] # (7, 1096)
-    lots_2027 = d3["lots_2027"] # (7, 365)
-    faults_hist = d3["faults_hist"]
+    zones_d = s3_sim["zones"]
 
-    day_strs = [WD.day_to_iso(d) for d in range(1096)]
-    line_order = [5, 3, 2, 1, 6, 0, 4]
+    hold_rates = {
+        "CAL-01": 0.068, "ANC-02": 0.084, "QUE-03": 0.073, "CHA-04": 0.092,
+        "MEL-05": 0.061, "CIS-06": 0.079, "AYS-07": 0.088,
+    }
+    ledger_events = []
 
-    # 1. daily_burnin_faults_2024_2026.csv
-    daily_rows = []
-    for d in range(1096):
-        d_iso = day_strs[d]
-        for g in line_order:
-            lc = _fmt_line(LINES[g], d_iso)
-            daily_rows.append([lc, d_iso, int(round(lots_hist[g, d])), int(faults_hist[g, d])])
+    for g in ZONES:
+        d = zones_d[g]
+        n = len(d["year"])
+        ep_ids = _nonconst_ids(f"STR-{g[:3]}-", n, rng_p, start=20400, width=6)
+        res_dates = _draw_dates_for_years(d["year"], rng_p)
+        t_cont = d["t_cont"]
+        ex = d["exit"]
+        bio = d["biomass"]
+        dep = d["depth"]
+        cls = d["cage_cls"]
+        hold_u = rng_p.random(n)
+        hold_frac = rng_p.uniform(0.25, 0.72, size=n)
+
+        for i in range(n):
+            ep_id = ep_ids[i]
+            res_iso = res_dates[i]
+            res_dt = dt.date.fromisoformat(res_iso)
+            dur = float(t_cont[i])
+            onset_dt = res_dt - dt.timedelta(days=int(round(dur)))
+            onset_iso = onset_dt.isoformat()
+            bio_s = f"{float(bio[i]):.2f}"
+            dep_s = f"{float(dep[i]):.2f}"
+            cls_s = WD.CAGE_CLASSES[int(cls[i])]
+            out_s = WD.EXIT_OUTCOMES[int(ex[i])]
+
+            # Terminal resolution record (status_date year == d["year"][i])
+            ledger_events.append((
+                res_iso, ep_id, _fmt_zone(g, res_iso), onset_iso, res_iso,
+                f"{dur:.1f}", bio_s, dep_s, cls_s, "TERMINAL_EXIT", out_s,
+            ))
+
+            # Realistic interim MONITORING_HOLD log update ahead of terminal resolution
+            if dur >= 4.0 and hold_u[i] < hold_rates[g]:
+                h_dur = round(max(1.0, min(dur - 1.0, dur * float(hold_frac[i]))), 1)
+                h_dt = onset_dt + dt.timedelta(days=int(round(h_dur)))
+                if h_dt >= res_dt:
+                    h_dt = res_dt - dt.timedelta(days=1)
+                if h_dt <= dt.date(2026, 12, 31):
+                    h_iso = h_dt.isoformat()
+                    ledger_events.append((
+                        h_iso, ep_id, _fmt_zone(g, h_iso), onset_iso, h_iso,
+                        f"{h_dur:.1f}", bio_s, dep_s, cls_s, "MONITORING_HOLD", "IN_PROGRESS",
+                    ))
+
+    ledger_events.sort(key=lambda r: (r[0], r[1], 0 if r[9] == "MONITORING_HOLD" else 1))
+    rec_ids = _nonconst_ids("EVT-", len(ledger_events), rng_p, start=71000, width=6)
+    rows = [
+        [rec_ids[i], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]]
+        for i, r in enumerate(ledger_events)
+    ]
     _write_csv(
-        os.path.join(target_dir, F["burnin_daily"]),
-        ["line_code", "fault_date", "lots_tested", "burnin_fault_lots"],
-        daily_rows,
+        os.path.join(target_dir, F["stress_ledger"]),
+        [
+            "record_id", "episode_id", "zone_code", "onset_date", "status_date",
+            "duration_days", "biomass_tonnes", "water_depth_m", "cage_class",
+            "record_status", "exit_outcome",
+        ],
+        rows,
     )
 
-    # 2. hourly_line_load_2024_2026.csv (+ ~0.5% exact duplicate telemetry ticks)
-    load_rows = []
-    for d in range(1096):
-        d_iso = day_strs[d]
-        for g in line_order:
-            lc = _fmt_line(LINES[g], d_iso)
-            for h in range(24):
-                load_rows.append([lc, d_iso, h, f"{float(L_hist[g, d, h]):.4f}"])
-    n_load_clean = len(load_rows)
-    n_load_dups = int(round(0.005 * n_load_clean))
-    dup_idx = rng_p.choice(n_load_clean, size=n_load_dups, replace=False)
-    all_load = list(load_rows)
-    for di in dup_idx:
-        all_load.append(list(load_rows[int(di)]))
-    all_load.sort(key=lambda r: (r[1], r[2], r[0]))
-    _write_csv(
-        os.path.join(target_dir, F["load_hourly"]),
-        ["line_code", "obs_date", "obs_hour", "load_factor"],
-        all_load,
-    )
 
-    # 3. hourly_ambient_temp_2024_2026.csv
-    amb_rows = []
-    for d in range(1096):
-        d_iso = day_strs[d]
-        for g in line_order:
-            sc = WD.LINE_META[LINES[g]]["site"]
-            for h in range(24):
-                amb_rows.append([sc, d_iso, h, f"{float(T_hist[g, d, h]):.3f}"])
-    _write_csv(
-        os.path.join(target_dir, F["ambient_hourly"]),
-        ["site_code", "obs_date", "obs_hour", "ambient_celsius"],
-        amb_rows,
-    )
+def write_deployment_plan_xlsx(target_dir):
+    wb = openpyxl.Workbook()
+    headers = [
+        "zone_code", "zone_name", "region", "plan_status", "planned_stocked_cages",
+        "share_estuarine_low_sal", "share_mixed_shelf", "share_oceanic_high_sal",
+        "share_atlantic_std", "share_coho_high_sens", "statutory_alert_exposure_per_cage",
+    ]
 
-    # 4. reference_ambient_2027.csv (ref_day_of_year 1..365, zero 2027-MM-DD date strings past as_of)
-    ref_rows = []
-    for d in range(365):
-        for g in line_order:
-            sc = WD.LINE_META[LINES[g]]["site"]
-            for h in range(24):
-                ref_rows.append([sc, d + 1, h, f"{float(T_2027[g, d, h]):.3f}"])
-    _write_csv(
-        os.path.join(target_dir, F["ref_ambient"]),
-        ["site_code", "ref_day_of_year", "ref_hour", "ambient_celsius"],
-        ref_rows,
-    )
+    # Sheet 1: APPROVED_2027
+    ws_app = wb.active
+    ws_app.title = "APPROVED_2027"
+    ws_app.append(headers)
+    _style_header(ws_app, len(headers))
+    for g in ZONES:
+        m = WD.ZONE_META[g]
+        pc = core.S1_ZONES[g]["plan_c"]
+        w27 = float(core.S2_ZONES[g]["w_2027"])
+        ws_app.append([
+            g, m["name"], m["region"], "APPROVED_2027", int(m["cages_2027"]),
+            round(float(pc[0]), 4), round(float(pc[1]), 4), round(float(pc[2]), 4),
+            round(1.0 - w27, 4), round(w27, 4), 0.10,
+        ])
 
-    # 5. production_plan_2027.xlsx (APPROVED_2027 + superseded DRAFT_2026 rows)
-    wb_p = openpyxl.Workbook()
-    ws_gm = wb_p.active
-    ws_gm.title = "2027_Grade_Mix"
-    ws_gm.append(["line_code", "fab_city", "planned_lots_2027", "standard_share", "high_density_share", "plan_status"])
-    _style_header(ws_gm, 6)
-    s2_params = d2["params"]
-    for g in line_order:
-        lc = LINES[g]
-        city = WD.LINE_META[lc]["city"]
-        w_hd_27 = float(d2["w_2027"][g])
-        w_hd_draft = float(s2_params[lc][5])  # historical mix in superseded Oct 2026 draft
-        planned_27 = int(round(float(np.sum(lots_2027[g]))))
-        planned_draft = int(round(planned_27 * (0.96 + 0.015 * (g % 5))))
-        ws_gm.append([lc, city, planned_27, round(1.0 - w_hd_27, 4), round(w_hd_27, 4), "APPROVED_2027"])
-        ws_gm.append([lc, city, planned_draft, round(1.0 - w_hd_draft, 4), round(w_hd_draft, 4), "DRAFT_2026"])
-    for r in range(2, ws_gm.max_row + 1):
-        ws_gm.cell(r, 3).number_format = "#,##0"
-        ws_gm.cell(r, 4).number_format = "0.0000"
-        ws_gm.cell(r, 5).number_format = "0.0000"
-    for col, wid in [(1, 14), (2, 16), (3, 18), (4, 16), (5, 19), (6, 16)]:
-        ws_gm.column_dimensions[get_column_letter(col)].width = wid
+    # Sheet 2: DRAFT_2026 (superseded preliminary Oct 2026 working plan)
+    ws_dr = wb.create_sheet("DRAFT_2026")
+    ws_dr.append(headers)
+    _style_header(ws_dr, len(headers))
+    draft_c_shifts = {
+        "CAL-01": [0.18, 0.22, 0.60],
+        "ANC-02": [0.36, 0.34, 0.30],
+        "QUE-03": [0.42, 0.33, 0.25],
+        "CHA-04": [0.64, 0.20, 0.16],
+        "MEL-05": [0.20, 0.25, 0.55],
+        "CIS-06": [0.22, 0.24, 0.54],
+        "AYS-07": [0.60, 0.22, 0.18],
+    }
+    draft_w_shifts = {
+        "CAL-01": 0.36, "ANC-02": 0.45, "QUE-03": 0.40, "CHA-04": 0.46,
+        "MEL-05": 0.48, "CIS-06": 0.33, "AYS-07": 0.50,
+    }
+    for g in ZONES:
+        m = WD.ZONE_META[g]
+        pc = draft_c_shifts[g]
+        wd = draft_w_shifts[g]
+        ws_dr.append([
+            g, m["name"], m["region"], "DRAFT_2026", int(m["cages_draft"]),
+            round(float(pc[0]), 4), round(float(pc[1]), 4), round(float(pc[2]), 4),
+            round(1.0 - wd, 4), round(wd, 4), 0.10,
+        ])
 
-    ws_cw = wb_p.create_sheet("Site_Crosswalk")
-    ws_cw.append(["line_code", "legacy_q1_2024_code", "site_code", "fab_city", "primary_metrology_hub"])
-    _style_header(ws_cw, 5)
-    for g in line_order:
-        lc = LINES[g]
-        m = WD.LINE_META[lc]
-        ws_cw.append([lc, m["legacy"], m["site"], m["city"], m["hub"]])
-    for col, wid in [(1, 14), (2, 20), (3, 14), (4, 16), (5, 22)]:
-        ws_cw.column_dimensions[get_column_letter(col)].width = wid
-    wb_p.save(os.path.join(target_dir, F["prod_plan"]))
-
-    # 6. operating_schedules_2027.xlsx (Hourly_Load_Schedule_2027 + Daily_Lot_Throughput, both with APPROVED_2027 & DRAFT_2026)
-    wb_s = openpyxl.Workbook()
-    ws_hl = wb_s.active
-    ws_hl.title = "Hourly_Load_Schedule_2027"
-    ws_hl.append(["line_code", "day_of_year", "hour_of_day", "load_factor", "plan_status"])
-    _style_header(ws_hl, 5)
-    for d in range(365):
-        for g in line_order:
-            lc = LINES[g]
-            for h in range(24):
-                ws_hl.append([lc, d + 1, h, round(float(L_2027[g, d, h]), 4), "APPROVED_2027"])
-    # Include superseded DRAFT_2026 first-week (days 1..7) hourly baseline rows using 2026 day-1..7 load
-    for d in range(7):
-        for g in line_order:
-            lc = LINES[g]
-            for h in range(24):
-                ws_hl.append([lc, d + 1, h, round(float(L_hist[g, 731 + d, h]), 4), "DRAFT_2026"])
-    for col, wid in [(1, 14), (2, 14), (3, 14), (4, 14), (5, 16)]:
-        ws_hl.column_dimensions[get_column_letter(col)].width = wid
-
-    ws_dl = wb_s.create_sheet("Daily_Lot_Throughput")
-    ws_dl.append(["line_code", "day_of_year", "planned_lots", "plan_status"])
-    _style_header(ws_dl, 4)
-    for d in range(365):
-        for g in line_order:
-            lc = LINES[g]
-            l_ap = int(round(float(lots_2027[g, d])))
-            l_dr = max(14, l_ap - 1 + (g % 3))
-            ws_dl.append([lc, d + 1, l_ap, "APPROVED_2027"])
-            ws_dl.append([lc, d + 1, l_dr, "DRAFT_2026"])
-    for col, wid in [(1, 14), (2, 14), (3, 15), (4, 16)]:
-        ws_dl.column_dimensions[get_column_letter(col)].width = wid
-    wb_s.save(os.path.join(target_dir, F["schedules"]))
-
-    return {"burnin_rows": len(daily_rows), "load_clean": n_load_clean, "load_dups": n_load_dups}
+    widths = [13, 14, 13, 17, 22, 23, 18, 24, 19, 21, 31]
+    for ws in (ws_app, ws_dr):
+        for i, w in enumerate(widths, 1):
+            ws.column_dimensions[get_column_letter(i)].width = w
+        for row in ws.iter_rows(min_row=2, max_row=8):
+            row[4].number_format = "#,##0"
+            for ci in range(5, 11):
+                row[ci].number_format = "0.00"
+    wb.save(os.path.join(target_dir, F["plan_xlsx"]))
 
 
 def write_distractors(target_dir):
-    # Distractor 1: cleanroom_consumables_spend_2024_2026.csv (monthly JPY spend by line)
-    rng1 = np.random.default_rng(WD.SEED + 901)
-    line_order = [5, 3, 2, 1, 6, 0, 4]
-    base_jpy = {
-        "OSA-01": 18400000, "KYO-02": 15900000, "KOB-03": 20100000,
-        "HIM-04": 16800000, "SAK-05": 17500000, "AMA-06": 19200000, "NAR-07": 15100000,
-    }
-    rows1 = []
+    rng_d = np.random.default_rng(WD.SEED + 707)
+
+    # 1. feed_conversion_and_pellet_prices_2024_2026.csv (3,024 rows)
+    vendors = ["PatagoniaFeed SpA", "AustralNutra Ltda", "BioMarino Sur S.A."]
+    diets = ["GROWER_4MM", "GROWER_6MM", "FINISHER_9MM", "WINTER_HIGH_OIL"]
+    base_price = {"GROWER_4MM": 1685.0, "GROWER_6MM": 1620.0, "FINISHER_9MM": 1575.0, "WINTER_HIGH_OIL": 1790.0}
+    base_fcr = {"GROWER_4MM": 1.14, "GROWER_6MM": 1.21, "FINISHER_9MM": 1.29, "WINTER_HIGH_OIL": 1.24}
+    zone_freight = {"CAL-01": 0.0, "ANC-02": 18.0, "QUE-03": 34.0, "CHA-04": 52.0, "MEL-05": 69.0, "CIS-06": 78.0, "AYS-07": 91.0}
+
+    feed_rows = []
     for yr in (2024, 2025, 2026):
+        yr_infl = (yr - 2024) * 44.0
         for mo in range(1, 13):
-            ym = f"{yr}-{mo:02d}"
-            for g in line_order:
-                lc = LINES[g]
-                b = base_jpy[lc] * (1.0 + 0.025 * (yr - 2024))
-                pr = int(round(b * 0.44 * rng1.uniform(0.91, 1.09)))
-                n2 = int(round(b * 0.23 * rng1.uniform(0.93, 1.07)))
-                carr = int(round(b * 0.19 * rng1.uniform(0.88, 1.12)))
-                diw = int(round(b * 0.14 * rng1.uniform(0.92, 1.08)))
-                rows1.append([ym, lc, WD.LINE_META[lc]["city"], pr, n2, carr, diw, pr + n2 + carr + diw])
+            ym = f"{yr:04d}-{mo:02d}"
+            season = 26.0 * math.sin(2.0 * math.pi * (mo - 2) / 12.0)
+            for g in ZONES:
+                for v_i, vend in enumerate(vendors):
+                    v_prem = [-21.0, 7.5, 19.0][v_i]
+                    for diet in diets:
+                        px = base_price[diet] + yr_infl + season + zone_freight[g] + v_prem + float(rng_d.normal(0.0, 28.0))
+                        fcr = base_fcr[diet] + float(rng_d.normal(0.0, 0.055))
+                        lipid = (34.5 if "HIGH_OIL" in diet else 29.2) + float(rng_d.normal(0.0, 1.1))
+                        tonnes = float(rng_d.lognormal(math.log(145.0), 0.34))
+                        feed_rows.append([
+                            ym, g, vend, diet,
+                            f"{px:.2f}", f"{max(0.95, fcr):.3f}", f"{lipid:.1f}", f"{tonnes:.1f}",
+                        ])
     _write_csv(
-        os.path.join(target_dir, F["dist_spend"]),
-        ["fiscal_month", "line_code", "fab_city", "photoresist_jpy", "nitrogen_gas_jpy",
-         "wafer_carriers_jpy", "di_water_polish_jpy", "total_consumables_jpy"],
-        rows1,
+        os.path.join(target_dir, F["dist_feed"]),
+        [
+            "year_month", "zone_code", "feed_supplier", "pellet_grade",
+            "delivered_usd_per_tonne", "biological_fcr", "crude_lipid_pct", "tonnes_delivered",
+        ],
+        feed_rows,
     )
 
-    # Distractor 2: operator_training_certifications_2026.csv (annual cleanroom safety & ESD roster)
-    rng2 = np.random.default_rng(WD.SEED + 902)
-    modules = ["ESD-101", "CR-ISO4", "CHEM-H2", "LOTO-EQ", "OPT-SAFE"]
-    n_ops = 418
-    op_ids = _nonconst_ids("OP-", n_ops, rng2, start=14000)
-    rows2 = []
-    for i in range(n_ops):
-        lc = LINES[int(rng2.integers(0, len(LINES)))]
-        mod = modules[int(rng2.integers(0, len(modules)))]
-        d_idx = int(rng2.integers(731, 1095))  # strictly inside 2026
-        c_iso = WD.day_to_iso(d_idx)
-        score = round(float(np.clip(rng2.normal(92.4, 4.1), 78.0, 100.0)), 1)
-        status = "CURRENT" if score >= 82.0 else "RETEST_SCHEDULED"
-        rows2.append([op_ids[i], lc, WD.LINE_META[lc]["city"], mod, c_iso, f"{score:.1f}", status])
-    rows2.sort(key=lambda r: (r[4], r[0]))
+    # 2. fjord_surface_weather_buoys_2024_2026.csv (7,672 rows = 7 buoys x 1,096 days)
+    buoy_rows = []
+    lat_wind = {"CAL-01": 6.4, "ANC-02": 8.1, "QUE-03": 8.8, "CHA-04": 7.9, "MEL-05": 10.2, "CIS-06": 7.5, "AYS-07": 8.4}
+    for d_idx in range(core.S2_DAYS):
+        d_iso = WD.day_to_iso(d_idx)
+        doy = d_idx % 365
+        winter = math.cos(2.0 * math.pi * (doy - 180) / 365.0)
+        synoptic_w = float(rng_d.normal(0.0, 1.8))
+        synoptic_p = float(rng_d.normal(0.0, 6.5))
+        for g in ZONES:
+            b_id = WD.ZONE_META[g]["buoy_id"]
+            wind = max(0.8, lat_wind[g] + 2.4 * winter + synoptic_w + float(rng_d.normal(0.0, 1.3)))
+            wave = max(0.15, 0.14 * wind + 0.18 * max(winter, 0.0) + float(rng_d.normal(0.0, 0.18)))
+            rain = max(0.0, (9.5 + 7.2 * winter) * float(rng_d.exponential(1.0)) if rng_d.random() < (0.58 + 0.18 * winter) else 0.0)
+            pres = 1013.4 - 4.8 * winter + synoptic_p + float(rng_d.normal(0.0, 1.9))
+            buoy_rows.append([
+                d_iso, b_id, g,
+                f"{wind:.2f}", f"{wave:.2f}", f"{rain:.1f}", f"{pres:.1f}",
+            ])
     _write_csv(
-        os.path.join(target_dir, F["dist_training"]),
-        ["operator_id", "line_code", "fab_city", "module_code", "cert_date", "exam_score_pct", "renewal_status"],
-        rows2,
+        os.path.join(target_dir, F["dist_buoys"]),
+        [
+            "obs_date", "buoy_id", "zone_code",
+            "mean_wind_ms", "sig_wave_height_m", "daily_precip_mm", "sea_level_pressure_hpa",
+        ],
+        buoy_rows,
     )
+
+    # 3. wellboat_charter_tariff_schedule_2024_2026.xlsx (distractor workbook)
+    wb = openpyxl.Workbook()
+    ws1 = wb.active
+    ws1.title = "Vessel_Day_Rates"
+    h1 = ["tariff_year", "vessel_class", "well_capacity_m3", "base_day_rate_usd", "standby_rate_usd", "fuel_index_usd_mt"]
+    ws1.append(h1)
+    _style_header(ws1, len(h1))
+    classes = [
+        ("Coastal Live-Haul 1800", 1800, 16400, 9200),
+        ("Fjord Mid-Class 2600", 2600, 21800, 12100),
+        ("Deep-Channel Carrier 3400", 3400, 28900, 15600),
+    ]
+    for yr, infl, fuel in ((2024, 1.00, 742.0), (2025, 1.045, 768.0), (2026, 1.092, 795.0)):
+        for cname, cap, dr, sr in classes:
+            ws1.append([yr, cname, cap, round(dr * infl, 2), round(sr * infl, 2), fuel])
+    for i, w in enumerate([13, 28, 18, 20, 18, 18], 1):
+        ws1.column_dimensions[get_column_letter(i)].width = w
+
+    ws2 = wb.create_sheet("Port_Surcharges")
+    h2 = ["port_name", "region", "berthing_fee_usd", "pilotage_fee_usd", "disinfection_turnaround_hrs"]
+    ws2.append(h2)
+    _style_header(ws2, len(h2))
+    ports = [
+        ("Puerto Montt", "Los Lagos", 1480.0, 920.0, 6.5),
+        ("Castro", "Los Lagos", 1290.0, 840.0, 7.0),
+        ("Quellon", "Los Lagos", 1340.0, 875.0, 7.5),
+        ("Puerto Chacabuco", "Aysen", 1620.0, 1140.0, 8.0),
+        ("Puerto Cisnes", "Aysen", 1510.0, 1085.0, 8.5),
+    ]
+    for row in ports:
+        ws2.append(list(row))
+    for i, w in enumerate([20, 14, 18, 18, 26], 1):
+        ws2.column_dimensions[get_column_letter(i)].width = w
+
+    wb.save(os.path.join(target_dir, F["dist_tariffs"]))
 
 
 def write_all(target_dir):
-    d1 = core.simulate_step1(np.random.default_rng(WD.SEED + 1))
-    d2 = core.simulate_step2(np.random.default_rng(WD.SEED + 2))
-    d3 = core.simulate_step3(np.random.default_rng(WD.SEED + 3))
+    s1_sim = core.simulate_step1(WD.SEED + 1)
+    s2_sim = core.simulate_step2(WD.SEED + 2)
+    s3_sim = core.simulate_step3(WD.SEED + 3)
 
     write_crosswalk(target_dir)
-    s1_info = write_step1_files(target_dir, d1)
-    s2_info = write_step2_files(target_dir, d2)
-    s3_info = write_step3_and_plan_files(target_dir, d2, d3)
+    write_step1_files(target_dir, s1_sim)
+    write_step2_files(target_dir, s2_sim)
+    write_step3_files(target_dir, s3_sim)
+    write_deployment_plan_xlsx(target_dir)
     write_distractors(target_dir)
-    return {"s1": s1_info, "s2": s2_info, "s3": s3_info}

@@ -1,115 +1,205 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py (Architecture 9): Institutional constants, Kansai wafer fab metadata,
-file names, distinct container timestamps, and frozen core.py date reconstruction for
-Setouchi Precision Photonics K.K. (SPP).
+"""task6/generator/world.py (Architecture 10): Institutional constants, Chilean Patagonian fjord
+aquaculture metadata, file names, distinct container timestamps, and frozen core.py references
+for Consorcio Acuicola Austral S.A. (CAA).
 """
 import datetime as dt
 import os
 import sys
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import core  # noqa: E402
 
-ORG = "Setouchi Precision Photonics K.K."
-SHORT_ORG = "SPP"
-STANDARD_ID = "SPP-QA-2027"
-AS_OF = "2027-01-12"
+ORG = "Consorcio Acuicola Austral S.A."
+SHORT_ORG = "CAA"
+STANDARD_ID = "CAA-BIO-2027"
+AS_OF = "2027-01-14"
 UTC = dt.timezone.utc
 
-LINES = list(core.LINES)  # ["AMA-06", "HIM-04", "KOB-03", "KYO-02", "NAR-07", "OSA-01", "SAK-05"]
-SEED = core.SEED          # 60901
+SEED = core.SEED  # 60999
+ZONES = list(core.ZONES)  # ["CAL-01", "ANC-02", "QUE-03", "CHA-04", "MEL-05", "CIS-06", "AYS-07"]
+ZONE_NAMES = dict(core.ZONE_NAMES)
+S1_REGIMES = list(core.S1_REGIMES)  # ["ESTUARINE_LOW_SAL", "MIXED_SHELF", "OCEANIC_HIGH_SAL"]
+STRAINS = ["ATLANTIC_STD", "COHO_HIGH_SENS"]
+CAGE_CLASSES = ["STANDARD_PEN", "DEEP_OCEAN_PEN"]
+EXIT_OUTCOMES = ["RECOVERED", "MORTALITY_LOSS", "EMERGENCY_WELLBOAT_DIVERSION"]
 
-LINE_META = {
-    "AMA-06": {"city": "Amagasaki", "legacy": "AMA-F", "site": "SITE-AMA", "hub": "KANSAI-SOUTH-LAB"},
-    "HIM-04": {"city": "Himeji",    "legacy": "HIM-D", "site": "SITE-HIM", "hub": "KANSAI-SOUTH-LAB"},
-    "KOB-03": {"city": "Kobe",      "legacy": "KOB-C", "site": "SITE-KOB", "hub": "KANSAI-NORTH-LAB"},
-    "KYO-02": {"city": "Kyoto",     "legacy": "KYT-B", "site": "SITE-KYT", "hub": "KANSAI-NORTH-LAB"},
-    "NAR-07": {"city": "Nara",      "legacy": "NAR-G", "site": "SITE-NAR", "hub": "KANSAI-SOUTH-LAB"},
-    "OSA-01": {"city": "Osaka",     "legacy": "OSK-A", "site": "SITE-OSK", "hub": "KANSAI-NORTH-LAB"},
-    "SAK-05": {"city": "Sakai",     "legacy": "SAK-E", "site": "SITE-SAK", "hub": "KANSAI-SOUTH-LAB"},
+# North-to-south geographical Patagonian fjord metadata (non-alphabetical order)
+ZONE_META = {
+    "CAL-01": {
+        "name": "Calbuco",
+        "legacy": "LL-CALB",
+        "region": "Los Lagos",
+        "basin": "Reloncavi Sound",
+        "cages_2027": 418,
+        "cages_draft": 405,
+        "buoy_id": "BUOY-REL04",
+        "teams": ["BA-LL1", "BA-LL2"],
+    },
+    "ANC-02": {
+        "name": "Ancud",
+        "legacy": "LL-ANCU",
+        "region": "Los Lagos",
+        "basin": "Chacao Channel",
+        "cages_2027": 362,
+        "cages_draft": 370,
+        "buoy_id": "BUOY-CHA07",
+        "teams": ["BA-LL2", "BA-LL3"],
+    },
+    "QUE-03": {
+        "name": "Quellon",
+        "legacy": "LL-QUEL",
+        "region": "Los Lagos",
+        "basin": "Corcovado Gulf",
+        "cages_2027": 395,
+        "cages_draft": 388,
+        "buoy_id": "BUOY-COR11",
+        "teams": ["BA-LL3", "BA-LL4"],
+    },
+    "CHA-04": {
+        "name": "Chaiten",
+        "legacy": "LL-CHAI",
+        "region": "Los Lagos",
+        "basin": "Renihue Fjord",
+        "cages_2027": 446,
+        "cages_draft": 430,
+        "buoy_id": "BUOY-REN15",
+        "teams": ["BA-LL4", "BA-AY1"],
+    },
+    "MEL-05": {
+        "name": "Melinka",
+        "legacy": "AY-MELK",
+        "region": "Aysen",
+        "basin": "Guaitecas Archipelago",
+        "cages_2027": 334,
+        "cages_draft": 348,
+        "buoy_id": "BUOY-GUA19",
+        "teams": ["BA-AY1", "BA-AY2"],
+    },
+    "CIS-06": {
+        "name": "Cisnes",
+        "legacy": "AY-CISN",
+        "region": "Aysen",
+        "basin": "Puyuhuapi Channel",
+        "cages_2027": 289,
+        "cages_draft": 302,
+        "buoy_id": "BUOY-PUY23",
+        "teams": ["BA-AY2", "BA-AY3"],
+    },
+    "AYS-07": {
+        "name": "Aysen",
+        "legacy": "AY-AYSN",
+        "region": "Aysen",
+        "basin": "Aysen Fjord",
+        "cages_2027": 472,
+        "cages_draft": 456,
+        "buoy_id": "BUOY-AYS28",
+        "teams": ["BA-AY3", "BA-AY4"],
+    },
 }
 
-LEGACY_TO_CANON = {v["legacy"]: k for k, v in LINE_META.items()}
-SITE_TO_CANON = {v["site"]: k for k, v in LINE_META.items()}
+SENTINEL_META = {
+    "SENT-NOR": {
+        "name": "Valdivia North Sentinel",
+        "legacy": "VP-SNOR",
+        "region": "Los Rios",
+        "basin": "Corral Bay",
+    },
+    "SENT-CEN": {
+        "name": "Valdivia Central Sentinel",
+        "legacy": "VP-SCEN",
+        "region": "Los Lagos",
+        "basin": "Ancud Gulf",
+    },
+    "SENT-SUR": {
+        "name": "Valdivia South Sentinel",
+        "legacy": "VP-SSUR",
+        "region": "Aysen",
+        "basin": "Moraleda Channel",
+    },
+}
+
+LEGACY_TO_CANON = {v["legacy"]: k for k, v in ZONE_META.items()}
+SENT_LEGACY_TO_CANON = {v["legacy"]: k for k, v in SENTINEL_META.items()}
 
 PEOPLE = {
-    "vp_qa": "Kenji Takahashi",
-    "metrology": "Haruka Sato",
-    "inspection": "Daiki Watanabe",
-    "reliability": "Yumi Kobayashi",
-    "planning": "Takashi Nakamura",
-}
-
-ANALYZERS = [
-    (f"ICP-KA{a + 1:02d}", "KANSAI-NORTH-LAB") if a < 7 else (f"ICP-KB{a + 1:02d}", "KANSAI-SOUTH-LAB")
-    for a in range(14)
-]
-
-TECH_IDS = [
-    "MET-104", "MET-118", "MET-129", "MET-142", "MET-156",
-    "MET-203", "MET-219", "MET-234", "MET-248", "MET-261",
-]
-
-INSP_STATIONS = {
-    "AMA-06": ["VQC-AM1", "VQC-AM2", "VQC-AM3"],
-    "HIM-04": ["VQC-HM1", "VQC-HM2", "VQC-HM3"],
-    "KOB-03": ["VQC-KB1", "VQC-KB2", "VQC-KB3"],
-    "KYO-02": ["VQC-KY1", "VQC-KY2", "VQC-KY3"],
-    "NAR-07": ["VQC-NR1", "VQC-NR2", "VQC-NR3"],
-    "OSA-01": ["VQC-OS1", "VQC-OS2", "VQC-OS3"],
-    "SAK-05": ["VQC-SK1", "VQC-SK2", "VQC-SK3"],
+    "bio_dir": "Rodrigo Fuentes",
+    "pathology": "Camila Paredes",
+    "audit": "Matias Contreras",
+    "stress": "Valentina Rojas",
+    "planning": "Ignacio Valenzuela",
 }
 
 FILES = {
-    "standard_pdf": "SPP-QA-2027_Line_Qualification_Standard.pdf",
-    "closeout_docx": "Q4_2026_Pre_Audit_Closeout_Summary.docx",
-    "assays": "lot_assay_readings_2024_2026.csv",
-    "cal_log": "analyzer_calibration_log_2024_2026.csv",
-    "roster": "production_batch_roster_2024_2026.csv",
-    "visual_qc": "visual_qc_inspections_2024_2026.csv",
-    "burnin_daily": "daily_burnin_faults_2024_2026.csv",
-    "load_hourly": "hourly_line_load_2024_2026.csv",
-    "ambient_hourly": "hourly_ambient_temp_2024_2026.csv",
-    "prod_plan": "production_plan_2027.xlsx",
-    "schedules": "operating_schedules_2027.xlsx",
-    "ref_ambient": "reference_ambient_2027.csv",
-    "crosswalk": "line_code_crosswalk.csv",
-    "dist_spend": "cleanroom_consumables_spend_2024_2026.csv",
-    "dist_training": "operator_training_certifications_2026.csv",
+    "charter_pdf": "CAA_BIO_2027_Reserve_Charter.pdf",
+    "minutes_docx": "board_biosecurity_minutes_nov2026.docx",
+    "crosswalk": "zone_code_crosswalk.csv",
+    "sentinel_pcr": "sentinel_pcr_reference_2024_2026.csv",
+    "bioscreen": "cage_bioscreening_2024_2026.csv",
+    "roster": "harvest_batch_roster_2024_2026.csv",
+    "bioaudit": "visual_bioaudit_log_2024_2026.csv",
+    "stress_ledger": "stress_episode_ledger_2024_2026.csv",
+    "plan_xlsx": "deployment_plan_2027.xlsx",
+    "dist_feed": "feed_conversion_and_pellet_prices_2024_2026.csv",
+    "dist_buoys": "fjord_surface_weather_buoys_2024_2026.csv",
+    "dist_tariffs": "wellboat_charter_tariff_schedule_2024_2026.xlsx",
 }
 
-GOLDEN_FILE = "spp_2027_line_qualification.xlsx"
+GOLDEN_CSV = "caa_2027_reserve_allocation.csv"
+GOLDEN_XLSX = "caa_2027_biosecurity_reserve_model.xlsx"
 
-# Distinct realistic per-file timestamps (all pack exports strictly <= AS_OF 2027-01-12)
-PDF_STAMP = ("SPP-QA-2027_Line_Qualification_Standard.pdf", PEOPLE["vp_qa"], dt.datetime(2026, 11, 18, 9, 24, 15, tzinfo=UTC))
+# Distinct realistic per-file container stamps (pack <= AS_OF 2027-01-14; golden > AS_OF)
+PDF_STAMP = (
+    FILES["charter_pdf"],
+    PEOPLE["bio_dir"],
+    dt.datetime(2026, 11, 19, 10, 14, 22, tzinfo=UTC),
+)
+# Word timestamps require whole minutes (:00Z)
 DOCX_STAMP = (
-    FILES["closeout_docx"], PEOPLE["vp_qa"], PEOPLE["vp_qa"],
-    "2027-01-08T08:14:00Z", "2027-01-08T11:37:00Z",
+    FILES["minutes_docx"],
+    PEOPLE["bio_dir"],
+    PEOPLE["planning"],
+    "2026-11-27T14:22:00Z",
+    "2026-11-27T17:48:00Z",
 )
 OFFICE_STAMPS = [
-    (FILES["prod_plan"], PEOPLE["planning"], PEOPLE["planning"], "2026-11-04T07:45:00Z", "2026-12-19T14:28:11Z"),
-    (FILES["schedules"], PEOPLE["reliability"], PEOPLE["planning"], "2026-11-11T09:12:00Z", "2026-12-22T16:09:44Z"),
+    (
+        FILES["plan_xlsx"],
+        PEOPLE["planning"],
+        PEOPLE["bio_dir"],
+        "2026-11-06T09:18:00Z",
+        "2026-12-18T16:34:27Z",
+    ),
+    (
+        FILES["dist_tariffs"],
+        PEOPLE["stress"],
+        PEOPLE["stress"],
+        "2026-10-14T11:05:00Z",
+        "2026-12-21T13:51:09Z",
+    ),
 ]
-GOLDEN_STAMP = (
-    GOLDEN_FILE, PEOPLE["vp_qa"], PEOPLE["planning"],
-    "2027-01-13T10:18:00Z", "2027-01-14T16:42:19Z",
+GOLDEN_XLSX_STAMP = (
+    GOLDEN_XLSX,
+    PEOPLE["planning"],
+    PEOPLE["bio_dir"],
+    "2027-01-15T09:42:00Z",
+    "2027-01-16T15:27:43Z",
 )
+GOLDEN_EXPORTED = {
+    GOLDEN_CSV: dt.datetime(2027, 1, 16, 15, 19, 12, tzinfo=UTC),
+}
 
 EXPORTED = {
-    FILES["crosswalk"]:      dt.datetime(2026, 10, 29, 6, 15, 10, tzinfo=UTC),
-    FILES["ref_ambient"]:    dt.datetime(2026, 11, 26, 7, 42, 33, tzinfo=UTC),
-    FILES["dist_training"]:  dt.datetime(2027, 1, 4, 8, 19, 47, tzinfo=UTC),
-    FILES["dist_spend"]:     dt.datetime(2027, 1, 5, 10, 5, 22, tzinfo=UTC),
-    FILES["cal_log"]:        dt.datetime(2027, 1, 6, 9, 31, 14, tzinfo=UTC),
-    FILES["assays"]:         dt.datetime(2027, 1, 7, 11, 48, 52, tzinfo=UTC),
-    FILES["roster"]:         dt.datetime(2027, 1, 8, 6, 53, 29, tzinfo=UTC),
-    FILES["visual_qc"]:      dt.datetime(2027, 1, 9, 8, 12, 41, tzinfo=UTC),
-    FILES["burnin_daily"]:   dt.datetime(2027, 1, 10, 7, 26, 18, tzinfo=UTC),
-    FILES["load_hourly"]:    dt.datetime(2027, 1, 11, 5, 44, 36, tzinfo=UTC),
-    FILES["ambient_hourly"]: dt.datetime(2027, 1, 11, 13, 17, 5, tzinfo=UTC),
+    FILES["crosswalk"]:     dt.datetime(2026, 10, 22, 12, 11, 34, tzinfo=UTC),
+    FILES["dist_feed"]:     dt.datetime(2027, 1, 4, 14, 28, 17, tzinfo=UTC),
+    FILES["dist_buoys"]:    dt.datetime(2027, 1, 5, 11, 43, 52, tzinfo=UTC),
+    FILES["sentinel_pcr"]:  dt.datetime(2027, 1, 6, 15, 9, 41, tzinfo=UTC),
+    FILES["bioscreen"]:     dt.datetime(2027, 1, 7, 13, 37, 19, tzinfo=UTC),
+    FILES["roster"]:        dt.datetime(2027, 1, 8, 10, 52, 8, tzinfo=UTC),
+    FILES["bioaudit"]:      dt.datetime(2027, 1, 9, 16, 14, 29, tzinfo=UTC),
+    FILES["stress_ledger"]: dt.datetime(2027, 1, 11, 12, 46, 55, tzinfo=UTC),
 }
 
 START_DATE = dt.date(2024, 1, 1)
@@ -117,26 +207,3 @@ START_DATE = dt.date(2024, 1, 1)
 
 def day_to_iso(day_idx):
     return (START_DATE + dt.timedelta(days=int(day_idx))).isoformat()
-
-
-def reconstruct_step1_epoch_bounds():
-    """Replay the opening 14-analyzer epoch boundary loop on a fresh SEED+1 RNG
-    so epoch_starts and read_day match core.simulate_step1 bit-for-bit without editing core.py.
-    """
-    rng = np.random.default_rng(SEED + 1)
-    n_analyzers = 14
-    n_days = 1096
-    epoch_starts = []
-    epoch_analyzer = []
-    anl_epoch_bounds = []
-    for a in range(n_analyzers):
-        bounds = [0]
-        cur = int(rng.integers(10, 24))
-        while cur < n_days:
-            bounds.append(cur)
-            cur += int(rng.integers(16, 28))
-        anl_epoch_bounds.append(np.array(bounds, dtype=int))
-        for b in bounds:
-            epoch_starts.append(b)
-            epoch_analyzer.append(a)
-    return np.array(epoch_starts, dtype=int), np.array(epoch_analyzer, dtype=int), anl_epoch_bounds

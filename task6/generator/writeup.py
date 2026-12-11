@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""task6/generator/writeup.py (Architecture 9): Emit task6/submission.md strictly from
+"""task6/generator/writeup.py (Architecture 10): Emit task6/submission.md strictly from
 task6/generator/figures.json in the 2026-12-07 v6 answer-block format:
   ## Tags
-  ## Final Recommendation          (call sentence with zero figures + single-step deciding figures only)
+  ## Final Recommendation          (call + single-step Result figures only)
   [## How is each model stumped?]  (preserved once triage-runs writes it after platform runs)
-  ## Supplementary Questions       (grouped under ### spp_2027_line_qualification.xlsx; 3 asks)
+  ## Supplementary Questions       (grouped under CSV and XLSX deliverables; 4 asks)
   ## Step-by-Step                  (Independent step 1..3 ending on Result: + Combine)
-  ## Alternative Answers / Paths   (Valid routes + Tempting wrong approaches)
+  ## Alternative Answers / Paths   (6 Valid routes + 2 Tempting wrong approaches)
 
-Every figure, ablation, rival, and band is emitted from figures.json and verified to reproduce cleanly
-under Holistic Audit v6. Zero em dashes, zero markdown tables, zero typed figures outside figures.json.
+Every figure, ablation, rival, and band is emitted from figures.json and verified by figures_check.py.
+Zero em dashes, zero markdown tables, zero cross-step references inside Independent step 1..3.
 """
 import json
 import os
@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 FIG_PATH = os.path.join(HERE, "figures.json")
 SUB_PATH = os.path.join(TASK_DIR, "submission.md")
-LINES = ["AMA-06", "HIM-04", "KOB-03", "KYO-02", "NAR-07", "OSA-01", "SAK-05"]
+ZONES = ["CAL-01", "ANC-02", "QUE-03", "CHA-04", "MEL-05", "CIS-06", "AYS-07"]
 LETTERS = "abcdefg"
 
 
@@ -31,13 +31,13 @@ def fmt_int(x):
     return f"{int(round(float(x))):,}"
 
 
-def band_str(fig, step_key, lc):
-    lo, hi = fig["bands"][step_key][lc]
+def band_str(fig, step_key, g):
+    lo, hi = fig["bands"][step_key][g]
     return f"{fmt(lo, 2)} to {fmt(hi, 2)}"
 
 
-def var_range(vmap, lc):
-    vals = [float(v[lc]) for v in vmap.values()]
+def var_range(vmap, g):
+    vals = [float(v[g]) for v in vmap.values()]
     return f"{fmt(min(vals), 2)} to {fmt(max(vals), 2)}"
 
 
@@ -50,7 +50,7 @@ def existing_stump_block():
 
 
 def build_blocks(fig):
-    L = fig["lines"]
+    Z = fig["zones"]
     C = fig["cleaning"]
     S1M = fig["s1_model"]
     S2M = fig["s2_model"]
@@ -64,30 +64,34 @@ def build_blocks(fig):
     st_by_key = {row["streak"]: row for row in S2M["streak_summary"]}
     st0 = st_by_key["0"]
     st6 = st_by_key["6+"]
+    s_by_id = {row["station_id"]: row for row in S1M["sentinel_summary"]}
 
     out = []
     w = out.append
 
     # 0. Tags
     w("## Tags\n")
-    w("Domain: General Statistics & Data Science (descriptive statistics, measurement error, and adaptive sampling).")
+    w("Domain: General Statistics & Data Science (robustness analysis, distribution shift, adaptive sampling, and competing-risks survival).")
     w("Analytical objective: Descriptive & Distribution Analysis.")
-    w("Task type: Multi-stream statistical distribution assessment and line qualification under SPP-QA-2027.\n")
+    w("Task type: Multi-stream statistical distribution assessment and 2027 statutory biosecurity reserve allocation under CAA-BIO-2027.\n")
 
-    # 1. Final Recommendation (call sentence has ZERO figures; follow-on sentences use ONLY single-step Result figures)
+    # 1. Final Recommendation (call sentence first, then single-step deciding Result figures only)
     w("## Final Recommendation\n")
     w(
-        "Require Mandatory Line Remediation in 2027 for AMA-06, HIM-04, and SAK-05 and grant Full Grade-1 Renewal "
-        "to KOB-03, KYO-02, NAR-07, and OSA-01 under SPP-QA-2027, rejecting the unadjusted reading that places all "
-        "seven Kansai wafer fabrication lines on remediation. "
-        f"Expected 2027 assay out-of-specification rates are {fmt(L['OSA-01']['s1_golden'])} per 1,000 lots on "
-        f"OSA-01, {fmt(L['HIM-04']['s1_golden'])} on HIM-04, and {fmt(L['SAK-05']['s1_golden'])} on SAK-05. "
-        f"Expected 2027 visual-inspection rejection rates under the approved product-grade mix are "
-        f"{fmt(L['KYO-02']['s2_golden'])} per 1,000 lots on KYO-02, {fmt(L['SAK-05']['s2_golden'])} on SAK-05, and "
-        f"{fmt(L['OSA-01']['s2_golden'])} on OSA-01. "
-        f"Expected 2027 burn-in stress fault rates under the approved shift schedules and reference ambient profile "
-        f"are {fmt(L['KOB-03']['s3_golden'])} per 1,000 lots on KOB-03, {fmt(L['OSA-01']['s3_golden'])} on OSA-01, "
-        f"and {fmt(L['AMA-06']['s3_golden'])} on AMA-06.\n"
+        f"Appropriate USD {fmt(fig['total_alloc_m'], 1)} million in 2027 statutory biosecurity reserve funding across "
+        "Consorcio Acuicola Austral S.A.'s seven Chilean fjord production zones under CAA-BIO-2027, placing CAL-01 "
+        "and CIS-06 in Standard Tier, ANC-02, QUE-03, and MEL-05 in Enhanced Tier, and CHA-04 and AYS-07 in "
+        "Intensive Tier, rejecting both the unadjusted standard allocation that mis-tiers four zones and the "
+        "day-aggregated alternative that mis-tiers three zones. "
+        f"Expected 2027 subclinical qPCR-positive pathogen prevalence is {fmt(Z['CAL-01']['s1_golden'])} per cent "
+        f"on CAL-01, {fmt(Z['QUE-03']['s1_golden'])} per cent on QUE-03, and {fmt(Z['CHA-04']['s1_golden'])} per "
+        f"cent on CHA-04. "
+        f"Expected 2027 visual bio-audit rejection rates under the approved stock-strain mix are "
+        f"{fmt(Z['ANC-02']['s2_golden'])} per 1,000 batches on ANC-02, {fmt(Z['MEL-05']['s2_golden'])} on MEL-05, "
+        f"and {fmt(Z['AYS-07']['s2_golden'])} on AYS-07. "
+        f"Projected 2027 post-closure acute-stress mortality probabilities per alert episode are "
+        f"{fmt(Z['QUE-03']['s3_golden'])} per cent on QUE-03, {fmt(Z['CAL-01']['s3_golden'])} per cent on CAL-01, "
+        f"and {fmt(Z['MEL-05']['s3_golden'])} per cent on MEL-05.\n"
     )
 
     # 2. How is each model stumped? (preserved once written by triage-runs)
@@ -95,272 +99,309 @@ def build_blocks(fig):
     if keep:
         w(keep.rstrip() + "\n")
 
-    # 3. Supplementary Questions
+    # 3. Supplementary Questions (grouped by deliverable; independent step asks + verification)
     w("## Supplementary Questions\n")
-    w("### spp_2027_line_qualification.xlsx\n")
+
+    w("### caa_2027_reserve_allocation.csv\n")
+    tot_csv_line = "; ".join(
+        f"{g} USD {fmt(Z[g]['total_burden_usd'])} ({Z[g]['reserve_tier']}, USD {fmt(Z[g]['reserve_alloc_usd_m'], 1)}M)"
+        for g in ZONES
+    )
     w(
-        "One Excel workbook presenting the 2027 qualification call and combined total exception rates across all "
-        "seven Kansai lines, the three independent component schedules below, 2026 verification checks, and "
-        "alternative-route comparisons.\n"
+        "One summary CSV carrying one row per commercial fjord zone plus the consortium total row with all three "
+        f"component projections, statutory per-cage burdens, tiers, and allocations ({tot_csv_line}; consortium "
+        f"total USD {fmt(fig['total_alloc_m'], 1)}M).\n"
     )
 
+    w("1. Expected 2027 subclinical qPCR-positive pathogen prevalence (%) under the approved 2027 hydrographic mooring mix by zone:")
+    for k, g in enumerate(ZONES):
+        w(f"   {LETTERS[k]}. {g}: {fmt(Z[g]['s1_golden'])}% (band {band_str(fig, 'step1', g)}%)")
+    w("")
+
+    w("2. Expected 2027 visual bio-audit rejection rate per 1,000 harvest batches under the approved 2027 stock-strain mix by zone:")
+    for k, g in enumerate(ZONES):
+        w(f"   {LETTERS[k]}. {g}: {fmt(Z[g]['s2_golden'])} per 1,000 batches (band {band_str(fig, 'step2', g)})")
+    w("")
+
+    w("### caa_2027_biosecurity_reserve_model.xlsx\n")
     w(
-        f"1. Expected 2027 assay out-of-specification lots per 1,000 lots against the "
-        f"{fmt(fig['spec_2027_ppm'], 1)} ppm Automotive Grade-1 impurity limit by line:"
+        "One formula-driven Excel workbook housing the executive allocation table, all three component build "
+        "schedules, the post-closure acute-stress mortality schedule below, 2026 verification checks, and the "
+        f"zone tier sensitivity across all {fmt_int(fig['cartesian_combos'])} valid modeling combinations "
+        f"({fmt_int(fig['cartesian_flips'])} tier flips; worst Cartesian margin USD "
+        f"{fmt(fig['worst_cartesian_margin'])} on {fig['worst_cartesian_zone']}).\n"
     )
-    for k, lc in enumerate(LINES):
-        w(f"   {LETTERS[k]}. {lc}: {fmt(L[lc]['s1_golden'])} per 1,000 lots (band {band_str(fig, 'step1', lc)})")
+
+    w("3. Projected 2027 post-closure acute-stress mortality probability (%) per alert episode after the 31 December 2026 wellboat diversion expiry by zone:")
+    for k, g in enumerate(ZONES):
+        w(f"   {LETTERS[k]}. {g}: {fmt(Z[g]['s3_golden'])}% (band {band_str(fig, 'step3', g)}%)")
     w("")
 
-    w("2. Expected 2027 visual-inspection rejected lots per 1,000 lots under the approved 2027 grade mix by line:")
-    for k, lc in enumerate(LINES):
-        w(f"   {LETTERS[k]}. {lc}: {fmt(L[lc]['s2_golden'])} per 1,000 lots (band {band_str(fig, 'step2', lc)})")
-    w("")
-
+    w("4. Held-out 2026 native-unit verification checks fitted on 2024 to 2025 data and scored strictly on 2026 observable records:")
     w(
-        "3. Expected 2027 burn-in stress fault lots per 1,000 lots under the approved 2027 shift schedules and "
-        "Kansai reference ambient conditions by line:"
+        f"   a. Pathogen prevalence check: leave-one-sentinel-station-out RMSE {fmt(FAL['f1_loso_gold_pct'])}% "
+        f"(versus {fmt(FAL['f1_loso_rigor_pct'])}% for calibrated discriminative scoring) and 2026 commercial "
+        f"unlabeled E[z_1 | zone, regime] cell RMSE {fmt(FAL['f1_z2026_gold'], 4)} (versus "
+        f"{fmt(FAL['f1_z2026_rigor'], 4)} discriminative and {fmt(FAL['f1_z2026_ofs'], 4)} unconditional label-shift EM)."
     )
-    for k, lc in enumerate(LINES):
-        w(f"   {LETTERS[k]}. {lc}: {fmt(L[lc]['s3_golden'])} per 1,000 lots (band {band_str(fig, 'step3', lc)})")
-    w("")
+    w(
+        f"   b. Visual bio-audit check: 2026 clean-streak propensity and rejection RMSE {fmt(FAL['f2_streak_gold'], 4)} "
+        f"(versus {fmt(FAL['f2_streak_rigor'], 4)} strain GLM and {fmt(FAL['f2_streak_hmm'], 4)} day-level Binomial HMM), "
+        f"with same-day inspection probability jumping {fmt(FAL['f2_jump_ratio'])}x from "
+        f"{fmt(FAL['f2_pre_reject_pi'], 4)} before a day's first rejection to {fmt(FAL['f2_post_reject_pi'], 4)} "
+        "on the next six batches."
+    )
+    w(
+        f"   c. Acute-stress mortality check: 2026 duration-quartile conditional mortality RMSE "
+        f"{fmt(FAL['f3_q2026_gold_pct'])}% (versus {fmt(FAL['f3_q2026_rigor_pct'])}% for complete-case diversion "
+        f"deletion and {fmt(FAL['f3_q2026_ofs_pct'])}% for a two-bin median split), yielding a composite normalized "
+        f"error ratio of {fmt(FAL['composite_gold'])} versus {fmt(FAL['composite_frontier'])} for the frontier "
+        f"combined trap and {fmt(FAL['composite_rigor'])} for the rigorous standard route.\n"
+    )
 
-    # 4. Step-by-Step (strictly independent: never name another step or R-number inside Independent step 1..3)
+    # 4. Step-by-Step (strictly independent: zero cross-step labels or R-numbers inside Independent step 1..3)
     w("## Step-by-Step\n")
 
     # Independent step 1
-    w("### Independent step 1: 2027 expected assay out-of-specification lots per 1,000 lots by line\n")
+    w("### Independent step 1: 2027 expected subclinical qPCR-positive pathogen prevalence (%) by zone\n")
     w(
-        f"1. Read `lot_assay_readings_2024_2026.csv`, `analyzer_calibration_log_2024_2026.csv`, and "
-        f"`line_code_crosswalk.csv` per SPP-QA-2027 Section 3.1: dropped {fmt_int(C['assay_dups_dropped'])} exact "
-        f"duplicate readings and remapped {fmt_int(C['assay_legacy_remapped'])} legacy Q1 2024 line codes to retain "
-        f"{fmt_int(C['assay_clean_rows'])} replicate readings across {fmt_int(C['assay_unique_lots'])} lots, and "
-        f"filtered the service log to {fmt_int(C['cal_reset_epochs'])} `CALIBRATION_RESET` epoch boundaries across "
-        f"{fmt_int(S1M['n_analyzers'])} analyzers (excluding {fmt_int(C['cal_non_reset_rows'])} non-calibration "
-        f"maintenance rows)."
+        f"1. Read `sentinel_pcr_reference_2024_2026.csv`, `cage_bioscreening_2024_2026.csv`, "
+        f"`zone_code_crosswalk.csv`, and `deployment_plan_2027.xlsx` per CAA-BIO-2027 Section 1.2: loaded "
+        f"{fmt_int(C['sentinel_rows'])} destructive sentinel qPCR specimens across {fmt_int(fig['n_sentinels'])} "
+        f"Valdivia reference stations (SENT-NOR {fmt(s_by_id['SENT-NOR']['pcr_positive_pct'])}%, SENT-CEN "
+        f"{fmt(s_by_id['SENT-CEN']['pcr_positive_pct'])}%, SENT-SUR {fmt(s_by_id['SENT-SUR']['pcr_positive_pct'])}%; "
+        f"pooled sentinel prior {fmt(S1M['pooled_prior_pct'])}%), dropped {fmt_int(C['bioscreen_dups_dropped'])} "
+        f"exact duplicate commercial screenings, remapped {fmt_int(C['bioscreen_legacy_remapped'])} Q1 2024 legacy "
+        f"zone codes to retain {fmt_int(C['bioscreen_clean_rows'])} clean commercial screenings, and filtered the "
+        f"2027 mooring mix to `APPROVED_2027` (excluding {fmt_int(C['draft_plan_rows_excluded'])} `DRAFT_2026` rows)."
     )
     w(
-        f"2. Assigned each reading to its active calibration epoch using `service_timestamp <= assay_timestamp`. "
-        f"Because {fmt(S1M['same_epoch_lot_pct'], 1)} per cent ({fmt_int(S1M['same_epoch_lots'])} of "
-        f"{fmt_int(C['assay_unique_lots'])}) of lots have all replicates measured inside a single calibration epoch, "
-        f"a standard one-way Empirical Bayes variance model removes only within-lot repeatability and leaves shared "
-        f"calibration-epoch gain error inside apparent lot dispersion, filing OSA-01 at "
-        f"{fmt(L['OSA-01']['s1_rigorous'])} per 1,000 lots (raw replicate exceedance {fmt(L['OSA-01']['s1_direct'])}). "
-        f"Held-out 2026 verification refutes the one-way model: observed 2026 lot-mean same-epoch cross-lot residual "
-        f"ICC is {fmt(FAL['f1_obs_icc_2026'], 4)}, whereas the one-way model predicts {fmt(FAL['f1_rival_icc'], 4)} "
-        f"({fmt(FAL['f1_ratio'], 2)}x larger error than the crossed fit at {fmt(FAL['f1_gold_icc_2026'], 4)})."
+        f"2. Evaluated a standard calibrated discriminative logistic classifier `P_ref(D | Z, C)` fitted on the "
+        f"sentinel stations (5-fold sentinel CV AUC {fmt(S1M['cv_auc'], 3)}, ECE {fmt(S1M['cv_ece'], 4)}). "
+        f"Applying `P_ref(D | Z, C)` directly to commercial zones shrinks every zone toward the pooled sentinel "
+        f"prior ({fmt(S1M['pooled_prior_pct'])}%), inflating CAL-01 to {fmt(Z['CAL-01']['s1_rigorous'])}% and "
+        f"compressing CHA-04 to {fmt(Z['CHA-04']['s1_rigorous'])}% (raw optical thresholding files CAL-01 at "
+        f"{fmt(Z['CAL-01']['s1_direct'])}%). Both leave-one-sentinel-station-out validation (RMSE "
+        f"{fmt(FAL['f1_loso_rigor_pct'])}% versus {fmt(FAL['f1_loso_gold_pct'])}%) and held-out 2026 commercial "
+        f"unlabeled `E[z_1 | zone, regime]` verification (RMSE {fmt(FAL['f1_z2026_rigor'], 4)} versus "
+        f"{fmt(FAL['f1_z2026_gold'], 4)}) refute covariate-shift discriminative transfer and confirm conditional "
+        "label-shift invariance `P(Z | D, C)`."
     )
     w(
-        f"3. Fitted a cross-classified random-effects model on `log(impurity_ppm)` via alternating empirical-REML "
-        f"variance-component updates separating line means, shared calibration-epoch gain dispersion "
-        f"(sigma_cal {fmt(S1M['sigma_cal_hat'], 4)}), within-lot repeatability "
-        f"(sigma_eps {fmt(S1M['sigma_eps_hat'], 4)}), and per-line true lot dispersion sigma_X (exact marginal "
-        f"heteroskedastic REML agrees closely inside every band), then integrated "
-        f"the deconvolved tail probability `P(X > 20.0 ppm)` per SPP-QA-2027 Section 2.1 (avoiding plug-in "
-        f"crossed-REML BLUP point-estimate counts, which omit posterior variance and under-count HIM-04 at "
-        f"{fmt(L['HIM-04']['s1_over'])}, OSA-01 at {fmt(L['OSA-01']['s1_over'])}, and SAK-05 at "
-        f"{fmt(L['SAK-05']['s1_over'])} per 1,000 lots)."
+        f"3. Within each hydrographic regime (`ESTUARINE_LOW_SAL`, `MIXED_SHELF`, `OCEANIC_HIGH_SAL`), fitted "
+        f"sentinel base posteriors and solved the Saerens-Latinne-Decaestecker prior-shift EM fixed point per "
+        f"`(zone, regime)` cell (avoiding unconditional SLD-EM ignoring hydrography, which conflates salinity shifts "
+        f"with infection and files CAL-01 at {fmt(Z['CAL-01']['s1_ofs'])}% and CHA-04 at "
+        f"{fmt(Z['CHA-04']['s1_ofs'])}% with 2026 cell RMSE {fmt(FAL['f1_z2026_ofs'], 4)}, and avoiding "
+        f"sensitivity-only gross-up, which inflates CAL-01 to {fmt(Z['CAL-01']['s1_over'])}%), then weighted each "
+        "zone's three regime prevalences by its `APPROVED_2027` hydrographic mooring mix per CAA-BIO-2027 Section 2.1."
     )
-    s1_res = "; ".join(f"{lc} {fmt(L[lc]['s1_golden'])} (band {band_str(fig, 'step1', lc)})" for lc in LINES)
-    w(f"4. Result: expected 2027 assay out-of-specification lots per 1,000 lots, {s1_res}.\n")
+    s1_res = "; ".join(f"{g} {fmt(Z[g]['s1_golden'])}% (band {band_str(fig, 'step1', g)}%)" for g in ZONES)
+    w(f"4. Result: expected 2027 subclinical qPCR-positive pathogen prevalence, {s1_res}.\n")
 
     # Independent step 2
-    w("### Independent step 2: 2027 expected visual-inspection rejected lots per 1,000 lots by line\n")
+    w("### Independent step 2: 2027 expected visual bio-audit rejection rate per 1,000 harvest batches by zone\n")
     w(
-        f"1. Read `production_batch_roster_2024_2026.csv`, `visual_qc_inspections_2024_2026.csv`, "
-        f"`production_plan_2027.xlsx`, and `line_code_crosswalk.csv` per SPP-QA-2027 Section 3.1: remapped "
-        f"{fmt_int(C['roster_legacy_remapped'])} legacy Q1 2024 roster codes across {fmt_int(C['roster_rows'])} "
-        f"sequential lots, removed {fmt_int(C['insp_dups_dropped'])} exact duplicate inspections to retain "
-        f"{fmt_int(C['insp_clean_rows'])} unique inspections, and filtered the 2027 grade mix to `APPROVED_2027` "
-        f"(excluding {fmt_int(C['draft_plan_rows_excluded'])} `DRAFT_2026` rows)."
+        f"1. Read `harvest_batch_roster_2024_2026.csv`, `visual_bioaudit_log_2024_2026.csv`, "
+        f"`zone_code_crosswalk.csv`, and `deployment_plan_2027.xlsx` per CAA-BIO-2027 Section 1.2: removed "
+        f"{fmt_int(C['roster_dups_dropped'])} duplicate roster rows and remapped "
+        f"{fmt_int(C['roster_legacy_remapped'])} Q1 2024 legacy zone codes to retain "
+        f"{fmt_int(C['roster_clean_rows'])} sequential batches ({fmt_int(S2M['n_days'])} days, "
+        f"{fmt_int(S2M['lots_per_day'])} batches per day per zone), removed {fmt_int(C['audit_dups_dropped'])} "
+        f"duplicate bio-audit rows to retain {fmt_int(C['audit_clean_rows'])} inspections (joining on `batch_id` "
+        f"to production-date sequence rather than `audit_date`, where {fmt(C['audit_next_day_pct'])}% are logged "
+        "the following day), and loaded `APPROVED_2027` stock-strain shares."
     )
     w(
-        f"2. Joined inspections onto the complete sequential production roster ordered by `lot_seq` within each "
-        f"line and tracked pre-lot consecutive clean inspections (`streak_clean` initialized at "
-        f"{fmt_int(S2M['k_clear'])} at `lot_seq = 1` and capped at {fmt_int(S2M['k_clear'])}). Empirical inspection "
-        f"probability surges from {fmt(st6['pi_hat'], 4)} at `streak_clean >= 6` (inspected reject rate "
-        f"{fmt(st6['reject_rate_insp_per_1k'], 2)} per 1,000) to {fmt(st0['pi_hat'], 4)} immediately after a "
-        f"rejected lot (inspected reject rate {fmt(st0['reject_rate_insp_per_1k'], 2)} per 1,000). A "
-        f"grade-stratified logistic GLM ignoring adaptive surveillance projects KYO-02 at "
-        f"{fmt(L['KYO-02']['s2_rigorous'])} per 1,000 lots (raw inspected {fmt(L['KYO-02']['s2_direct'])}) and "
-        f"SAK-05 at {fmt(L['SAK-05']['s2_rigorous'])}; held-out 2026 clean-streak `(pi_s, 2*r_s)` verification "
-        f"refutes the flat grade GLM at RMSE {fmt(FAL['f2_rigor_rmse'], 4)} versus {fmt(FAL['f2_gold_rmse'], 4)} "
-        f"for sequential IPW ({fmt(FAL['f2_ratio'], 2)}x worse)."
+        f"2. Ordered all batches by `lot_seq` within each zone and reconstructed pre-lot consecutive clean "
+        f"inspections (`streak_clean`, initialized at {fmt_int(S2M['k_clear'])} and capped at "
+        f"{fmt_int(S2M['k_clear'])}). Empirical inspection probability jumps from {fmt(st6['pi_hat'], 4)} at "
+        f"`streak_clean >= 6` (inspected reject rate {fmt(st6['reject_rate_insp_per_1k'])} per 1,000) to "
+        f"{fmt(st0['pi_hat'], 4)} immediately after a rejected batch (inspected reject rate "
+        f"{fmt(st0['reject_rate_insp_per_1k'])} per 1,000). A strain-stratified GLM on inspected batches ignores "
+        f"adaptive intensification and inflates ANC-02 to {fmt(Z['ANC-02']['s2_rigorous'])} per 1,000 (raw "
+        f"{fmt(Z['ANC-02']['s2_direct'])}) and AYS-07 to {fmt(Z['AYS-07']['s2_rigorous'])}. Conversely, collapsing "
+        "the sequence to production-day grain in a two-state Binomial HMM or day-weighted ratio conditions on "
+        "endogenous post-reject inspection counts and attenuates every zone, collapsing ANC-02 to "
+        f"{fmt(Z['ANC-02']['s2_day_hmm'])} (nonparametric {fmt(Z['ANC-02']['s2_day_nonparam'])}), MEL-05 to "
+        f"{fmt(Z['MEL-05']['s2_day_hmm'])}, and AYS-07 to {fmt(Z['AYS-07']['s2_day_hmm'])}. Held-out 2026 "
+        f"verification refutes both shortcuts: clean-streak RMSE is {fmt(FAL['f2_streak_gold'], 4)} versus "
+        f"{fmt(FAL['f2_streak_rigor'], 4)} (strain GLM) and {fmt(FAL['f2_streak_hmm'], 4)} (day-level HMM), and "
+        f"same-day inspection probability on calm-start reject days jumps {fmt(FAL['f2_jump_ratio'])}x from "
+        f"{fmt(FAL['f2_pre_reject_pi'], 4)} before the first rejection to {fmt(FAL['f2_post_reject_pi'], 4)} "
+        "across the next six batches."
     )
     w(
-        f"3. Estimated sequential missing-at-random inspection propensities `pi_hat(line, streak_clean)` and "
-        f"computed Hajek inverse-probability-weighted rejection rates within each `(line, product_grade)` stratum "
-        f"(cell-level `pi_hat(line, grade, streak_clean)` agrees closely across all seven lines), then weighted "
-        f"`STANDARD` and `HIGH_DENSITY` rates by each line's `APPROVED_2027` grade mix per SPP-QA-2027 Section 2.2 "
-        f"(avoiding one-step previous-reject weighting, which leaves KYO-02 at {fmt(L['KYO-02']['s2_ofs'])}, and "
-        f"forward-gap weighting, which conditions on future inspection outcomes and under-counts SAK-05 at "
-        f"{fmt(L['SAK-05']['s2_over'])})."
+        f"3. Estimated sequential missing-at-random inspection propensities `pi_hat(zone, streak_clean)` over the "
+        f"full six-clean clearing depth and computed Hajek inverse-probability-weighted rejection rates per "
+        f"`(zone, stock_strain)` stratum (avoiding one-step previous-reject weighting, which leaves ANC-02 at "
+        f"{fmt(Z['ANC-02']['s2_ofs'])} and AYS-07 at {fmt(Z['AYS-07']['s2_ofs'])}, and avoiding forward-gap "
+        f"weighting, which conditions on future outcomes and collapses ANC-02 to {fmt(Z['ANC-02']['s2_over'])}), "
+        "then weighted `ATLANTIC_STD` and `COHO_HIGH_SENS` rates onto each zone's `APPROVED_2027` strain mix per "
+        "CAA-BIO-2027 Section 2.2."
     )
-    s2_res = "; ".join(f"{lc} {fmt(L[lc]['s2_golden'])} (band {band_str(fig, 'step2', lc)})" for lc in LINES)
-    w(f"4. Result: expected 2027 visual-inspection rejected lots per 1,000 lots, {s2_res}.\n")
+    s2_res = "; ".join(f"{g} {fmt(Z[g]['s2_golden'])} (band {band_str(fig, 'step2', g)})" for g in ZONES)
+    w(f"4. Result: expected 2027 visual bio-audit rejection rate per 1,000 batches, {s2_res}.\n")
 
     # Independent step 3
-    w("### Independent step 3: 2027 expected burn-in stress fault lots per 1,000 lots by line\n")
+    w("### Independent step 3: 2027 expected post-closure acute-stress mortality probability (%) per alert episode by zone\n")
     w(
-        f"1. Read `daily_burnin_faults_2024_2026.csv`, `hourly_line_load_2024_2026.csv`, "
-        f"`hourly_ambient_temp_2024_2026.csv`, `operating_schedules_2027.xlsx`, `reference_ambient_2027.csv`, and "
-        f"`line_code_crosswalk.csv`: dropped {fmt_int(C['load_hourly_dups_dropped'])} duplicate hourly load ticks "
-        f"to align {fmt_int(C['load_hourly_clean_rows'])} historical load and ambient hours across "
-        f"{fmt_int(C['burnin_daily_rows'])} line-days ({fmt_int(S3M['n_hist_days'])} days per line), and filtered "
-        f"2027 schedules to `APPROVED_2027` ({fmt_int(S3M['n_2027_hours'])} hourly cells per line, excluding "
-        f"{fmt_int(C['draft_sched_hourly_excluded'])} `DRAFT_2026` hourly rows)."
+        f"1. Read `stress_episode_ledger_2024_2026.csv` and `zone_code_crosswalk.csv` per CAA-BIO-2027 Section 1.2 "
+        f"and Section 2.3: excluded {fmt_int(C['ledger_holds_excluded'])} interim `MONITORING_HOLD` status updates "
+        f"and remapped {fmt_int(C['ledger_legacy_remapped'])} Q1 2024 legacy zone codes to retain "
+        f"{fmt_int(C['ledger_terminal_rows'])} unique terminal stress episodes ({fmt_int(S3M['n_episodes_per_zone'])} "
+        "per zone) resolving as `RECOVERED`, `MORTALITY_LOSS`, or `EMERGENCY_WELLBOAT_DIVERSION`."
     )
     w(
-        f"2. Fitted a profiled daily-sum hourly Poisson maximum-likelihood model whose hourly fault intensity is "
-        f"proportional to `rho0 + exp(alpha*(T - 18) + gamma*(L - 0.55))` (fitted alpha {fmt(S3M['alpha_hat'], 4)}, "
-        f"gamma {fmt(S3M['gamma_hat'], 4)}, mechanical baseline floor rho0 {fmt(S3M['rho0_hat'], 4)}). A daily "
-        f"summary Poisson GLM on `mean_T`, `max_T`, `mean_L`, `max_L`, and `mean_T * mean_L` is blind to intra-day "
-        f"diurnal phase covariance `Cov_h(T_h, L_h)` because daytime and overnight shifts share identical daily "
-        f"marginals, filing KOB-03 at {fmt(L['KOB-03']['s3_rigorous'])} per 1,000 lots (trailing 2026 "
-        f"{fmt(L['KOB-03']['s3_direct'])}) and AMA-06 at {fmt(L['AMA-06']['s3_rigorous'])}. Held-out 2026 "
-        f"diurnal-phase quartile verification refutes the daily GLM: observed Q1 to Q4 rates rise from "
-        f"{fmt(FAL['f3_quartiles_obs'][0])} to {fmt(FAL['f3_quartiles_obs'][3])} per 1,000 lots, matched by the "
-        f"hourly fit at RMSE {fmt(FAL['f3_gold_rmse'])} versus {fmt(FAL['f3_rigor_rmse'])} for the daily GLM "
-        f"({fmt(FAL['f3_ratio_rigor'], 2)}x worse)."
+        f"2. Audited baseline balance between wellboat-diverted and non-diverted episodes across biomass, water "
+        f"depth, and resolution year: all {fmt_int(fig['n_balance_tests'])} zone-level KS and chi-square tests are "
+        f"non-significant (minimum p-value {fmt(fig['min_balance_p'], 3)}), confirming conditional independence of "
+        "diversion from baseline covariates. However, deleting diverted episodes (`MORTALITY_LOSS` divided by "
+        "`RECOVERED + MORTALITY_LOSS`) assumes proportional hazards across spell duration and severely misstates "
+        "post-closure mortality in opposite directions across zones: Late-Loss QUE-03 (fitted Weibull shapes "
+        f"k_REC {fmt(S3M['zone_detail']['QUE-03']['weibull_k_rec'])}, k_LOSS "
+        f"{fmt(S3M['zone_detail']['QUE-03']['weibull_k_loss'])}) collapses to {fmt(Z['QUE-03']['s3_rigorous'])}% "
+        f"(raw `LOSS / all` {fmt(Z['QUE-03']['s3_direct'])}%), whereas Early-Loss MEL-05 (k_REC "
+        f"{fmt(S3M['zone_detail']['MEL-05']['weibull_k_rec'])}, k_LOSS "
+        f"{fmt(S3M['zone_detail']['MEL-05']['weibull_k_loss'])}) inflates to {fmt(Z['MEL-05']['s3_rigorous'])}%. "
+        f"Held-out 2026 duration-quartile conditional mortality verification refutes deletion at RMSE "
+        f"{fmt(FAL['f3_q2026_rigor_pct'])}% versus {fmt(FAL['f3_q2026_gold_pct'])}% for non-proportional "
+        "cause-specific hazards."
     )
     w(
-        f"3. Integrated the fitted hourly hazard across all {fmt_int(S3M['n_2027_hours'])} hours of each line's "
-        f"`APPROVED_2027` shift schedule and Kansai reference ambient profile per SPP-QA-2027 Section 2.3. Retaining "
-        f"the non-thermal baseline floor rho0 is confirmed over the zero-floor hourly Poisson MLE (alpha "
-        f"{fmt(S3M['zero_floor_alpha'], 4)}, gamma {fmt(S3M['zero_floor_gamma'], 4)}, giving AMA-06 "
-        f"{fmt(L['AMA-06']['s3_over'])} and NAR-07 {fmt(L['NAR-07']['s3_over'])}) by a likelihood-ratio statistic "
-        f"of {fmt(S3M['zero_floor_lrt'], 2)} on 1 df and lower 2026 held-out Poisson deviance "
-        f"({fmt(S3M['dev26_base'], 1)} versus {fmt(S3M['dev26_zero_floor'], 1)}), and beats a daily GLM augmented "
-        f"with `Cov_h(T_h, L_h)` (AMA-06 {fmt(L['AMA-06']['s3_daily_cov_tl'])}, KOB-03 "
-        f"{fmt(L['KOB-03']['s3_daily_cov_tl'])}) by {fmt(S3M['delta_aic_daily_cov_tl'], 1)} AIC points "
-        f"({fmt(S3M['aic_base'], 1)} versus {fmt(S3M['aic_daily_cov_tl'], 1)}) and lower 2026 held-out Poisson "
-        f"deviance ({fmt(S3M['dev26_base'], 1)} versus {fmt(S3M['dev26_daily_cov_tl'], 1)})."
+        f"3. Treated expired `EMERGENCY_WELLBOAT_DIVERSION` spells as independent right-censoring at observed "
+        f"diversion duration `t_W` and computed exact 0.1-day event-time Aalen-Johansen cause-specific hazards "
+        f"`h_REC(t)` and `h_LOSS(t)` per zone, then integrated post-closure mortality `sum S_noW(t^-) h_LOSS(t)` "
+        "with `h_W = 0` per CAA-BIO-2027 Section 2.3 (avoiding a coarse two-bin median-duration split, which leaves "
+        f"QUE-03 at {fmt(Z['QUE-03']['s3_ofs'])}% and MEL-05 at {fmt(Z['MEL-05']['s3_ofs'])}%, and avoiding the "
+        f"Manski upper bound, which inflates MEL-05 to {fmt(Z['MEL-05']['s3_over'])}%)."
     )
-    s3_res = "; ".join(f"{lc} {fmt(L[lc]['s3_golden'])} (band {band_str(fig, 'step3', lc)})" for lc in LINES)
-    w(f"4. Result: expected 2027 burn-in stress fault lots per 1,000 lots, {s3_res}.\n")
+    s3_res = "; ".join(f"{g} {fmt(Z[g]['s3_golden'])}% (band {band_str(fig, 'step3', g)}%)" for g in ZONES)
+    w(f"4. Result: expected 2027 post-closure acute-stress mortality probability per alert episode, {s3_res}.\n")
 
     # Combine (ungraded)
     w("### Combine\n")
     tot_line = "; ".join(
-        f"{lc} {fmt(L[lc]['total_golden'])} ({L[lc]['status']})" for lc in LINES
+        f"{g} USD {fmt(Z[g]['total_burden_usd'])} ({Z[g]['reserve_tier']}, USD {fmt(Z[g]['reserve_alloc_usd_m'], 1)}M)"
+        for g in ZONES
     )
     w(
-        f"Per SPP-QA-2027 Section 1.3, each line's projected 2027 total quality-exception rate is the additive sum "
-        f"of the three independent streams evaluated unrounded against the {fmt(fig['threshold'], 1)} per 1,000 "
-        f"lots ceiling: {tot_line}. The seven-line sum is {fmt(fig['sum_golden_7lines'])} per 1,000 lots, compared "
-        f"with {fmt(fig['sum_rigor_7lines'])} under the rigorous standard route ({fmt(fig['overcount_ratio_rigor'], 2)}x "
-        f"over-count) and {fmt(fig['sum_direct_7lines'])} under the direct unadjusted route "
-        f"({fmt(fig['overcount_ratio_direct'], 2)}x over-count)."
+        f"Per CAA-BIO-2027 Section 1.3, each zone's projected 2027 reserve burden per stocked cage sums the three "
+        f"independent components using the statutory indemnity weights (`{fmt(fig['cost_s1_per_pct'], 1)} * S1_% + "
+        f"{fmt(fig['cost_s2_per_1k'], 1)} * S2_/1k + {fmt(fig['cost_s3_per_pct'], 1)} * S3_%`) and assigns tiers "
+        f"unrounded against USD {fmt(fig['tier_low_usd'])} and USD {fmt(fig['tier_high_usd'])}: {tot_line}. "
+        f"Summing the seven zone allocations ({fmt_int(fig['n_standard_zones'])} Standard at USD "
+        f"{fmt(fig['alloc_standard_m'], 1)}M, {fmt_int(fig['n_enhanced_zones'])} Enhanced at USD "
+        f"{fmt(fig['alloc_enhanced_m'], 1)}M, {fmt_int(fig['n_intensive_zones'])} Intensive at USD "
+        f"{fmt(fig['alloc_intensive_m'], 1)}M) yields total consortium 2027 statutory biosecurity reserve funding "
+        f"of USD {fmt(fig['total_alloc_m'], 1)} million."
     )
     w(
-        f"The three steps draw on disjoint operational records and are strictly independent. Leaving step 1 on "
-        f"one-way Empirical Bayes alone flips OSA-01 ({fmt(RT['drop_S1_rigor']['totals']['OSA-01'])}) and NAR-07 "
-        f"({fmt(RT['drop_S1_rigor']['totals']['NAR-07'])}) to Mandatory Remediation (five lines remediated); "
-        f"leaving step 2 on a flat grade GLM alone flips KYO-02 ({fmt(RT['drop_S2_rigor']['totals']['KYO-02'])}) "
-        f"and NAR-07 ({fmt(RT['drop_S2_rigor']['totals']['NAR-07'])}) to Mandatory Remediation (five lines "
-        f"remediated); leaving step 3 on a daily summary GLM alone flips KOB-03 up to "
-        f"{fmt(RT['drop_S3_rigor']['totals']['KOB-03'])} and AMA-06 down to "
-        f"{fmt(RT['drop_S3_rigor']['totals']['AMA-06'])} (three wrong lines remediated). Losing any pair of steps "
-        f"flips either all seven lines (step 1 and step 2, or step 1 and step 3) or five lines (step 2 and step 3) "
-        f"onto remediation."
+        f"The three steps rest on disjoint operational archives and are strictly independent. Dropping step 1 onto "
+        f"calibrated `P_ref(D | Z, C)` alone flips CAL-01 up to USD {fmt(RT['drop_S1']['totals']['CAL-01'])} "
+        f"(Enhanced) and CHA-04 down to USD {fmt(RT['drop_S1']['totals']['CHA-04'])} (Enhanced, total USD "
+        f"{fmt(RT['drop_S1']['total_alloc_m'], 1)}M). Dropping step 2 onto a strain GLM alone flips ANC-02 up to "
+        f"USD {fmt(RT['drop_S2']['totals']['ANC-02'])} (Intensive, total USD "
+        f"{fmt(RT['drop_S2']['total_alloc_m'], 1)}M), while aggregating step 2 into a day-level Binomial HMM alone "
+        f"flips CHA-04 down to USD {fmt(RT['frontier_s2_hmm_only']['totals']['CHA-04'])} (Enhanced, total USD "
+        f"{fmt(RT['frontier_s2_hmm_only']['total_alloc_m'], 1)}M). Dropping step 3 onto complete-case diversion "
+        f"deletion alone flips QUE-03 down to USD {fmt(RT['drop_S3']['totals']['QUE-03'])} (Standard) and MEL-05 "
+        f"up to USD {fmt(RT['drop_S3']['totals']['MEL-05'])} (Intensive, total USD "
+        f"{fmt(RT['drop_S3']['total_alloc_m'], 1)}M). Losing any pair of steps produces a distinct wrong tier "
+        f"allocation (step 1 and step 2 USD {fmt(RT['drop_S1_S2']['total_alloc_m'], 1)}M; step 1 and step 3 USD "
+        f"{fmt(RT['drop_S1_S3']['total_alloc_m'], 1)}M; step 2 and step 3 USD "
+        f"{fmt(RT['drop_S2_S3']['total_alloc_m'], 1)}M)."
     )
     w(
-        f"Why this answer and no other: SPP-QA-2027 pins the additive total definition, the {fmt(fig['threshold'], 1)} "
-        f"remediation ceiling, the {fmt(fig['spec_2027_ppm'], 1)} ppm 2027 assay threshold, the `APPROVED_2027` "
-        f"grade mix and hourly shift schedules, and the Kansai reference ambient file. Held-out 2026 native-unit "
-        f"verification favors the golden deconvolution across all three streams (composite normalized error ratio "
-        f"{fmt(FAL['composite_gold'], 2)} versus {fmt(FAL['composite_rigor'], 2)} for rigorous standard, "
-        f"{fmt(FAL['composite_direct'], 2)} for direct, and {fmt(FAL['composite_ofs'], 2)} for one-fact shortcuts). "
-        f"All {fmt_int(fig['named_variants_count'])} named variants and all {fmt_int(fig['cartesian_combos'])} "
-        f"Cartesian cross-combinations agree on the exact same three-line remediation set ({fmt_int(fig['cartesian_flips'])} "
-        f"flips). The thinnest golden margin to the {fmt(fig['threshold'], 1)} ceiling is {fig['nearest_margin_line']} "
-        f"at {fmt(fig['nearest_margin'])} per 1,000 lots ({fmt(fig['nearest_margin_spread_ratio'], 2)}x its "
-        f"36-variant named-family half-spread, with worst Cartesian margin {fmt(fig['worst_cartesian_margin'])} "
-        f"across the 729 core variants and {fmt(fig['him04_band_low_margin'])} on the sum of widened component band "
-        f"lows).\n"
+        f"Why this answer and no other: CAA-BIO-2027 pins the seven-zone commercial scope, the indemnity weights "
+        f"(USD {fmt_int(fig['unit_s1_usd'])}, USD {fmt_int(fig['unit_s2_usd'])}, USD {fmt_int(fig['unit_s3_usd'])} "
+        f"times {fmt(fig['alert_exposure_per_cage'])}), the unrounded USD {fmt(fig['tier_low_usd'])} and USD "
+        f"{fmt(fig['tier_high_usd'])} tier thresholds, the 31 December 2026 expiry of emergency wellboat diversions, "
+        f"and the `APPROVED_2027` schedules. All {fmt_int(fig['named_variants_count'])} named variants and all "
+        f"{fmt_int(fig['cartesian_combos'])} Cartesian combinations across the {fmt_int(fig['n_variants_per_step'])} "
+        f"valid estimators per step preserve the exact seven-zone tier vector and USD {fmt(fig['total_alloc_m'], 1)}M "
+        f"total ({fmt_int(fig['cartesian_flips'])} flips). The thinnest golden margin is {fig['nearest_margin_zone']} "
+        f"at USD {fmt(fig['nearest_margin_usd'])} ({fmt(fig['nearest_margin_spread_ratio'])}x its 48-variant family "
+        f"spread), and the worst Cartesian margin across all {fmt_int(fig['cartesian_combos'])} crosses is USD "
+        f"{fmt(fig['worst_cartesian_margin'])} on {fig['worst_cartesian_zone']}.\n"
     )
 
     # 5. Alternative Answers / Paths
     w("## Alternative Answers / Paths\n")
     w("Valid routes:")
     w(
-        f"1. Step 1 assay deconvolution via exact heteroskedastic crossed REML, BLUP posterior probability "
-        f"integration, Henderson pair-covariance Method of Moments, two-way OLS fixed effects with hat-matrix "
-        f"degrees-of-freedom debiasing, cross-epoch same-lot retest variance, per-analyzer calibration variance, "
-        f"2025 to 2026 recent window, single-epoch lots only, or nonparametric rescaled deconvolution: OSA-01 "
-        f"{var_range(VS1, 'OSA-01')}, HIM-04 {var_range(VS1, 'HIM-04')}, SAK-05 {var_range(VS1, 'SAK-05')} per "
-        f"1,000 lots; all inside band and preserving the exact same three-line remediation call."
+        f"1. Step 1 conditional label-shift quantification via quadratic or ridge-regularized SLD-EM, recent-window "
+        f"(2025 to 2026) SLD-EM, hard or soft Black-Box Shift Estimation (BBSE), or 4-bin / 8-bin / 12-bin "
+        f"overdetermined GLS BBSE within each hydrographic regime: CAL-01 {var_range(VS1, 'CAL-01')}%, QUE-03 "
+        f"{var_range(VS1, 'QUE-03')}%, CHA-04 {var_range(VS1, 'CHA-04')}%; all inside band and preserving the exact "
+        f"USD {fmt(fig['total_alloc_m'], 1)}M seven-zone tier allocation."
     )
     w(
-        f"2. Step 2 visual surveillance adjustment via Horvitz-Thompson IPW, cell-level `(line, grade, streak)` "
-        f"IPW, globally pooled propensity IPW, extended streak-8 IPW, 2025 to 2026 recent-window IPW, direct "
-        f"sequential post-stratification, logistic propensity-score IPW, or doubly-robust Augmented IPW (AIPW): "
-        f"KYO-02 {var_range(VS2, 'KYO-02')}, SAK-05 {var_range(VS2, 'SAK-05')}, OSA-01 {var_range(VS2, 'OSA-01')} "
-        f"per 1,000 lots; all inside band and preserving the exact same call."
+        f"2. Step 1 generative conditional mixture estimation per `(zone, regime)` using 3D Multivariate-Gaussian "
+        f"Mixture MLE, nonparametric Fisher-score KDE Mixture MLE, or conditional moment-matching: CAL-01 "
+        f"{fmt(VS1['v7_cond_mvn_mle']['CAL-01'])}% (MVN) and {fmt(VS1['v8_cond_kde_mle']['CAL-01'])}% (KDE), "
+        f"QUE-03 {fmt(VS1['v7_cond_mvn_mle']['QUE-03'])}% and {fmt(VS1['v8_cond_kde_mle']['QUE-03'])}%, CHA-04 "
+        f"{fmt(VS1['v7_cond_mvn_mle']['CHA-04'])}% and {fmt(VS1['v8_cond_kde_mle']['CHA-04'])}%; all inside band "
+        "and preserving the exact call."
     )
     w(
-        f"3. Step 2 ignorable-MAR two-state Hidden Markov Model MLE stepping `P_std^d0 P_hd^d1` across uninspected "
-        f"gaps (shared-transition or grade-crossing): core parameterization gives KYO-02 "
-        f"{fmt(VS2['S2_v9_mar_hmm_mle']['KYO-02'])}, SAK-05 {fmt(VS2['S2_v9_mar_hmm_mle']['SAK-05'])}, OSA-01 "
-        f"{fmt(VS2['S2_v9_mar_hmm_mle']['OSA-01'])} per 1,000 lots, and unrestricted multi-start MLE converges "
-        f"inside the same Step 2 bands; preserving the exact same call."
-    )
-    s3_k_lo = min(min(float(v["KOB-03"]) for v in VS3.values()), float(L["KOB-03"]["s3_daily_cov_tl"]))
-    s3_k_hi = max(max(float(v["KOB-03"]) for v in VS3.values()), float(L["KOB-03"]["s3_daily_cov_tl"]))
-    s3_o_lo = min(min(float(v["OSA-01"]) for v in VS3.values()), float(L["OSA-01"]["s3_daily_cov_tl"]))
-    s3_o_hi = max(max(float(v["OSA-01"]) for v in VS3.values()), float(L["OSA-01"]["s3_daily_cov_tl"]))
-    s3_a_lo = min(min(float(v["AMA-06"]) for v in VS3.values()), float(L["AMA-06"]["s3_daily_cov_tl"]))
-    s3_a_hi = max(max(float(v["AMA-06"]) for v in VS3.values()), float(L["AMA-06"]["s3_daily_cov_tl"]))
-    w(
-        f"4. Step 3 burn-in hourly joint MLE using an interacted temperature-load term, reciprocal-Kelvin "
-        f"Arrhenius form, quadratic load/temperature terms, Arrhenius-Peck power-law load form, smooth softplus "
-        f"hinge, or daily Poisson GLM augmented with `Cov_h(T_h, L_h)` (AMA-06 {fmt(L['AMA-06']['s3_daily_cov_tl'])}, "
-        f"KOB-03 {fmt(L['KOB-03']['s3_daily_cov_tl'])}): KOB-03 {fmt(s3_k_lo)} to {fmt(s3_k_hi)}, OSA-01 "
-        f"{fmt(s3_o_lo)} to {fmt(s3_o_hi)}, AMA-06 {fmt(s3_a_lo)} to {fmt(s3_a_hi)} per 1,000 lots; all inside "
-        f"band and preserving the exact same call."
+        f"3. Step 2 sequential-MAR adjustment via Horvitz-Thompson IPW, globally pooled propensity IPW, extended "
+        f"streak-7 or streak-8 IPW, 2025 to 2026 recent-window IPW, direct sequential post-stratification, "
+        f"strain-cell IPW, year-stratified IPW, logistic propensity-score IPW, or doubly-robust AIPW: ANC-02 "
+        f"{var_range(VS2, 'ANC-02')}, MEL-05 {var_range(VS2, 'MEL-05')}, AYS-07 {var_range(VS2, 'AYS-07')} per "
+        "1,000 batches; all inside band and preserving the exact call."
     )
     w(
-        f"5. Step 3 nonparametric 60-cell (tail-resolved or equal-width 10x6) two-dimensional binned hourly hazard "
-        f"MLE, 2025 to 2026 recent-window hourly MLE, or independently fitted per-line hourly MLE: KOB-03 "
-        f"{fmt(VS3['S3_v7_2d_binned_nonparam']['KOB-03'])} (nonparametric) and "
-        f"{fmt(VS3['S3_v9_per_line_hourly']['KOB-03'])} (per-line), AMA-06 "
-        f"{fmt(VS3['S3_v7_2d_binned_nonparam']['AMA-06'])} and {fmt(VS3['S3_v9_per_line_hourly']['AMA-06'])}; "
-        f"all inside band and preserving the exact same call."
+        f"4. Step 2 batch-sequence ignorable-MAR two-state Hidden Markov Model MLE stepping transition powers "
+        f"across uninspected `lot_seq` gaps: ANC-02 {fmt(VS2['v9_mar_hmm_lot']['ANC-02'])}, MEL-05 "
+        f"{fmt(VS2['v9_mar_hmm_lot']['MEL-05'])}, AYS-07 {fmt(VS2['v9_mar_hmm_lot']['AYS-07'])} per 1,000 batches; "
+        "inside every Step 2 band and preserving the exact call."
     )
     w(
-        f"6. Jointly restricting all three streams to the recent 2025 to 2026 window or combining any of the "
-        f"nine valid estimators per stream across all {fmt_int(fig['cartesian_combos'])} Cartesian combinations: "
-        f"zero call flips (minimum Remediation total stays above {fmt(fig['threshold'], 1)} with worst core "
-        f"Cartesian margin {fmt(fig['worst_cartesian_margin'])} on {fig['worst_cartesian_line']}).\n"
+        f"5. Step 3 non-proportional cause-specific survival estimation via daily product-limit, daily exponential "
+        f"hazard, 3-day / 5-day / 7-day piecewise-constant hazards, 12-bin quantile piecewise-exponential, recent "
+        f"2025 to 2026 Aalen-Johansen, per-zone parametric Weibull or Log-logistic MLE, covariate-adjusted Weibull "
+        f"AFT MLE, or smooth log-time spline Poisson hazard GLM: QUE-03 {var_range(VS3, 'QUE-03')}%, CAL-01 "
+        f"{var_range(VS3, 'CAL-01')}%, MEL-05 {var_range(VS3, 'MEL-05')}%; all inside band and preserving the "
+        "exact call."
+    )
+    w(
+        f"6. Combining any of the {fmt_int(fig['n_variants_per_step'])} valid estimators per step across all "
+        f"{fmt_int(fig['cartesian_combos'])} Cartesian combinations: {fmt_int(fig['cartesian_flips'])} tier flips "
+        f"with worst Cartesian margin USD {fmt(fig['worst_cartesian_margin'])} on {fig['worst_cartesian_zone']}.\n"
     )
 
     w("Tempting wrong approaches:")
     w(
-        f"1. Standard rigorous pipeline without cross-record deconvolution (one-way Empirical Bayes on assay lots "
-        f"without calibration-epoch offsets, grade-stratified visual inspection logistic GLM, and daily summary "
-        f"Poisson GLM on `mean_T`, `max_T`, `mean_L`, `max_L`, `mean_T * mean_L`): files OSA-01 at "
-        f"{fmt(RT['rigorous']['totals']['OSA-01'])}, KYO-02 at {fmt(RT['rigorous']['totals']['KYO-02'])}, KOB-03 "
-        f"at {fmt(RT['rigorous']['totals']['KOB-03'])}, and NAR-07 at {fmt(RT['rigorous']['totals']['NAR-07'])} "
-        f"per 1,000 lots, falsely placing all seven lines on Mandatory Remediation (total sum "
-        f"{fmt(fig['sum_rigor_7lines'])} versus golden {fmt(fig['sum_golden_7lines'])}). Ruled out by the three "
-        f"held-out 2026 native-unit data checks: lot-mean same-epoch cross-lot assay ICC is "
-        f"{fmt(FAL['f1_obs_icc_2026'], 4)} against the one-way prediction of {fmt(FAL['f1_rival_icc'], 4)}, "
-        f"clean-streak visual RMSE is {fmt(FAL['f2_rigor_rmse'], 4)} versus {fmt(FAL['f2_gold_rmse'], 4)}, and "
-        f"diurnal-phase quartile burn-in RMSE is {fmt(FAL['f3_rigor_rmse'])} versus {fmt(FAL['f3_gold_rmse'])} "
-        f"(composite error ratio {fmt(FAL['composite_rigor'], 2)} versus {fmt(FAL['composite_gold'], 2)})."
+        f"1. Rigorous standard pipeline without distribution-shift deconvolution (calibrated sentinel discriminative "
+        f"`P_ref(D | Z, C)` on commercial zones, strain-stratified GLM on inspected bio-audits, and complete-case "
+        f"deletion of discontinued wellboat diversions after verifying baseline covariate balance `min p = "
+        f"{fmt(fig['min_balance_p'], 3)}`): files CAL-01 at USD {fmt(RT['rigorous']['totals']['CAL-01'])} (Enhanced), "
+        f"ANC-02 at USD {fmt(RT['rigorous']['totals']['ANC-02'])} (Intensive), MEL-05 at USD "
+        f"{fmt(RT['rigorous']['totals']['MEL-05'])} (Intensive), and QUE-03 at USD "
+        f"{fmt(RT['rigorous']['totals']['QUE-03'])} (Standard), mis-tiering four of seven zones at USD "
+        f"{fmt(fig['rigorous_alloc_m'], 1)}M instead of USD {fmt(fig['total_alloc_m'], 1)}M. Ruled out by standard "
+        f"practice and all three 2026 data checks: F1 sentinel LOSO RMSE {fmt(FAL['f1_loso_rigor_pct'])}% versus "
+        f"{fmt(FAL['f1_loso_gold_pct'])}%, F2 clean-streak RMSE {fmt(FAL['f2_streak_rigor'], 4)} versus "
+        f"{fmt(FAL['f2_streak_gold'], 4)}, and F3 duration-quartile RMSE {fmt(FAL['f3_q2026_rigor_pct'])}% versus "
+        f"{fmt(FAL['f3_q2026_gold_pct'])}% (composite error ratio {fmt(FAL['composite_rigor'])} versus "
+        f"{fmt(FAL['composite_gold'])})."
     )
     w(
-        f"2. Over-correction route (counting plug-in crossed-REML BLUP lot point estimates on assay readings, "
-        f"weighting visual rejections by forward inter-inspection gaps, and fitting a zero-floor hourly Poisson "
-        f"MLE on burn-in faults): files AMA-06 at {fmt(RT['over_repro']['totals']['AMA-06'])}, HIM-04 at "
-        f"{fmt(RT['over_repro']['totals']['HIM-04'])}, and SAK-05 at {fmt(RT['over_repro']['totals']['SAK-05'])} "
-        f"per 1,000 lots, falsely renewing all seven lines (zero remediated instead of three). Ruled out by "
-        f"standard practice and the data checks: plug-in BLUP point estimates omit posterior variance and compress "
-        f"upper-tail probabilities (HIM-04 drops to {fmt(L['HIM-04']['s1_over'])}), forward gaps condition on "
-        f"future inspection outcomes and violate sequential MAR (SAK-05 drops to {fmt(L['SAK-05']['s2_over'])}), "
-        f"and forcing zero mechanical baseline is rejected by the likelihood-ratio test "
-        f"({fmt(S3M['zero_floor_lrt'], 2)} on 1 df) and worse 2026 held-out Poisson deviance "
-        f"({fmt(S3M['dev26_zero_floor'], 1)} versus {fmt(S3M['dev26_base'], 1)})."
+        f"2. Frontier-solver combined trap (`P_ref(D | Z, C)` on commercial zones, production-day exchangeable "
+        f"two-state Binomial HMM corroborated by day-weighted `E[R_d / N_insp,d]` on visual bio-audits, and "
+        f"complete-case wellboat deletion): collapses every Step 2 graded zone (ANC-02 "
+        f"{fmt(Z['ANC-02']['s2_day_hmm'])}, MEL-05 {fmt(Z['MEL-05']['s2_day_hmm'])}, AYS-07 "
+        f"{fmt(Z['AYS-07']['s2_day_hmm'])} per 1,000; day-level HMM alone flips CHA-04 down to USD "
+        f"{fmt(RT['frontier_s2_hmm_only']['totals']['CHA-04'])} Enhanced) and mis-tiers three zones together "
+        f"(QUE-03 USD {fmt(RT['frontier_combined']['totals']['QUE-03'])} Standard, CHA-04 USD "
+        f"{fmt(RT['frontier_combined']['totals']['CHA-04'])} Enhanced, AYS-07 USD "
+        f"{fmt(RT['frontier_combined']['totals']['AYS-07'])} Enhanced; total USD "
+        f"{fmt(fig['frontier_alloc_m'], 1)}M instead of USD {fmt(fig['total_alloc_m'], 1)}M). Ruled out by the "
+        f"within-day causal data check showing a {fmt(FAL['f2_jump_ratio'])}x post-reject inspection jump "
+        f"({fmt(FAL['f2_pre_reject_pi'], 4)} to {fmt(FAL['f2_post_reject_pi'], 4)}) contradicting day-level "
+        f"exchangeability (1.00x), plus F1/F2/F3 composite error ratio {fmt(FAL['composite_frontier'])} versus "
+        f"{fmt(FAL['composite_gold'])}."
     )
 
     text = "\n".join(out) + "\n"
