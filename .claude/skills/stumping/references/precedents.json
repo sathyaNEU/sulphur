@@ -2376,6 +2376,30 @@
       "move": "a low-temperature return-temperature pinch carried into a filed lower 2027 supply schedule from a supply and load return model fitted on normal-duty SCADA half-days and checked on a 2021-24 to 2025-26 split, with the plant-derate intervals fitted separately (capped, piecewise, Tobit and tree models) as a sensitivity, after a first draft on a simple load-fraction law had missed it; Dolina's pumping 7,956.40 MWh inside the golden's 7,262 to 7,993 band",
       "source": "task22/runs/v5_run1.md (v5 platform response 1 pasted 2026-12-10)",
       "quote": "The earlier provisional deliverables were built on a flawed normal-duty return model and are not trustworthy as final ... A supply/load model with a fixed 66.6666667 \u00b0C denominator fits N records much better ... Dolina\u2019s low-temperature hydraulic burden displaces Slatina ... Dolina: 2,287.77, burden resting on 7,956.40 MWh pumping electricity, rank 3, Award"
+    },
+    {
+      "id": "R132",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "a regional disaster's default response read on an earlier event's whole profile by months since the event (spike, second wave, fade), scaled on the new event's own first months on the log rate-ratio scale, and the earlier event's tail fitted (a floor plus an exponential decay) and carried to the forward year, when both events' loan-month records and declaration dates ship",
+      "source": "task34/runs/arch2_run1.md (platform run 1 pasted 2026-12-11)",
+      "quote": "I compared Eastern to Northern at the same elapsed months and fit response scale rather than copying Northern's rate."
+    },
+    {
+      "id": "R133",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "each business borrower's net foreign-currency share rebuilt from its own account receipts and payments and a lagged exchange-rate change (a 6 to 18 month window chosen by likelihood) fitted in loan-level logits, the balance-date index held and the lag carrying the last year's move into the forward year; the structure lands on sight and only the response's size is left to miss",
+      "source": "task34/runs/arch2_run1.md (platform run 1 pasted 2026-12-11)",
+      "quote": "measured each customer's net currency position as (foreign-currency receipts - foreign-currency payments) / total receipts"
+    },
+    {
+      "id": "R134",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "a young book's forward default rate from a mature book's age-and-grade hazard times a fitted book hazard ratio on the overlapping ages, vintage and trend models that would flip the call kept as sensitivities after AIC and a time split rejected them; with the lines priced only against the naive shortcut (the book's own first year), the careful run's fitted route lands between it and the golden, on the golden's side",
+      "source": "task34/runs/arch2_run1.md (platform run 1 pasted 2026-12-11)",
+      "quote": "I used Eastern district as the closest mature personal/vehicle behavioural book, with exact age and grade cells and OCR, then estimated book-specific hazard ratios by Poisson on overlapping observed behaviour."
     }
   ]
 }

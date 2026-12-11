@@ -1,17 +1,17 @@
 {
  "task": "task34",
- "status": "READY",
+ "status": "DRAWING",
  "domain": "banking-credit-financial-risk",
  "subdomain": "expected-credit-loss-provisioning",
  "objective": "forecasting",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-10",
+ "stage": 1,
+ "stage_name": "draw",
+ "updated": "2026-12-11",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the mutual bank's loan servicing, business accounts, emergency declarations and the exchange-rate series from core.py build_world()",
  "call": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months (each book's 2027 default rate against one and a half times its balance-weighted approval rate: Eastern 5.275 against 4.142, Agri 3.317 against 2.643, Online 3.669 against 3.436; Northern 3.107 against 3.617, Trade 3.822 against 4.710, Green 3.343 against 4.249; recomputed on the cut pack)",
  "chain": "R1 the loan-month panel rebuilt from the ledger and the register (reflex, Step-by-Step only); R2 the 2027 default rate of the two district books (step 1, hard, S1: the Northern flood's whole profile by months since the event, scaled on the Eastern flood's first eleven months and read at months 11 to 22; the Northern book's fading excess fitted and carried); R3 the 2027 default rate of the two business books (step 2, hard, S2: each borrower's net foreign-currency share rebuilt from its account flows and a multiplicative response to the dollar's lagged move fitted on it, at the lag the likelihood test admits); R4 the 2027 default rate of the two young books (step 3, demanding: the seasoning curve at their 2027 ages); R5 the importer-over-exporter check after the 2021 fall in the dollar; R6 the set moved to lifetime measurement",
- "architecture": 2,
+ "architecture": 3,
  "loops": 0,
  "history": [
   {
@@ -117,9 +117,13 @@
   {
    "date": "2026-12-10",
    "event": "judge pass 6 on the rewritten prompt DETERMINISTIC; approval-rate item added to the Supplementary Questions; leak re-read clean"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "architecture 2's platform run 1 reached the golden's call (steps 2 and 3 missed on figures on the golden's side of every line); REDESIGN to architecture 3"
   }
  ],
- "resume": "READY: the author rewrites the prompt for voice (voice-check.py task34 --rewrite, avoiding a 'Which' opening), uploads it with target.zip, generates the runs, then /triage-runs task34",
+ "resume": "DRAWING architecture 3: a new draw in banking-credit-financial-risk (forecasting), new evidence and a pick-one decision; three independent hard steps whose most rigorous standard routes land across the call; /build resume task34",
  "precut": {
   "exit": 0,
   "date": "2026-12-10",
@@ -160,7 +164,28 @@
     }
    ]
   },
-  "note": "architecture 1's platform run, kept as arch1_run1.md and arch1_triage.md; the new cut's runs go to run1.md and run2.md"
+  "note": "architectures 1 and 2's platform runs kept as arch1_* and arch2_*; the new cut's runs go to run1.md (and run2.md if a second is made)",
+  "arch2": {
+   "run1": {
+    "saved": "runs/arch2_run1.md",
+    "date": "2026-12-11",
+    "cut": "e6aafa9",
+    "call": "the golden's set (Eastern district, Agri services and Online personal move)",
+    "steps": {
+     "1": "made (both district rates in band)",
+     "2": "missed on both figures, above band, structure landed",
+     "3": "missed on both figures, below band, call held"
+    }
+   },
+   "triage": "runs/arch2_triage.md",
+   "verdict": "REDESIGN",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "event": "run 1 pasted by the author and saved; it filed the golden's set, so the bar fails; triage REDESIGN (runs/arch2_triage.md); reflexes R132 to R134 added to precedents.json"
+    }
+   ]
+  }
  },
  "judge": {
   "pass": 6,
@@ -178,5 +203,6 @@
   "after": "prompt rewrite",
   "verdict": "clean",
   "notes": "six answers none; policy stump-term overlap and metadata vocabulary ruled harmless"
- }
+ },
+ "call_correction": "the READY commits 8d209d3 and e6aafa9 summarised the call as Eastern district and Agri services; the golden's set was Eastern district, Agri services and Online personal (figures.json call), as run 1 filed"
 }
