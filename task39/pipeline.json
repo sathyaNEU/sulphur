@@ -3,16 +3,75 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "deposit-liquidity-behaviour",
   "objective": "forecasting",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "architecture": 1,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
-  "call": "Pre-fund EUR 200 million across 8 standby EUR 25 million HQLA liquidity tranches for January 2027 severe stress under ALCO-LCR-2027: 2 tranches (EUR 50M) each for EHV-BRAB (116.01M vs 75M/100M) and GRO-NOOR (110.08M vs 75M/100M); 1 tranche (EUR 25M) each for ARN-GELD (105.30M vs 90M/115M), MST-LIMB (98.81M vs 90M/115M), RTM-RIJN (75.22M vs 60M/85M), and UTR-MIDD (71.85M vs 60M/85M); and 0 tranches for ZWO-OVER (51.09M vs 85M/110M).",
+  "call": "Pre-fund EUR 200 million across 8 standby EUR 25 million HQLA liquidity tranches for January 2027 severe stress under ALCO-LCR-2027: 2 tranches (EUR 50M) each for EHV-BRAB (116.08M vs 75M/100M) and GRO-NOOR (109.98M vs 75M/100M); 1 tranche (EUR 25M) each for ARN-GELD (105.33M vs 90M/115M), MST-LIMB (98.90M vs 90M/115M), RTM-RIJN (74.93M vs 60M/85M), and UTR-MIDD (71.86M vs 60M/85M); and 0 tranches for ZWO-OVER (50.89M vs 85M/110M).",
+  "md5": {
+    "prompt.txt": "94a36b5b50d3881878446e7fe6f0438f",
+    "target.zip": "5e26e18029d7352b84c954381c71bf5a",
+    "golden.zip": "c85779ae05d2d76ee60121d5cff06b17",
+    "submission.md": "55e551d7d6a23920d65a0728abff9ff3"
+  },
   "precut": {
-    "verdict": "PASS (122 checks, 0 FAIL, 2 stage-3 WARNs: checks.py and effort.json owed at stage 3)",
+    "verdict": "PASS",
+    "date": "2026-12-11"
+  },
+  "gates": {
+    "suite": "gates.py task39 --full (15 gates: 0 FAIL, 2 WARN)",
+    "precut": "PASS",
+    "effort": "PASS (Level 5, 25/25, reflex=10.0, rigorous=10.0, 1-lost=60.0, 2-lost=35.0)",
+    "tells": "PASS (0 FAIL, 0 WARN)",
+    "voice": "PASS",
+    "figures": "PASS (100%)",
+    "stump": "PASS",
+    "steps": "PASS",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "heart": "WARN (0 BLOCK; soft overuse.weight advisory vs ag_task11)",
+    "surface": "PASS",
+    "checks": "PASS (99 assertions)",
+    "verify": "PASS (zip-only independent verifier)",
+    "rebuild": "PASS (2 byte-identical builds)",
+    "cut": "PASS"
+  },
+  "leak_check": {
+    "verdict": "CLEAN",
+    "mechanical": "REVIEW (0 LEAK; 9 benign REVIEWs cleared)",
+    "reader_passes": 2,
+    "report": "task39/leak_check_report.md",
+    "date": "2026-12-11"
+  },
+  "determinism_judge": {
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "correctness": "correct",
+    "unpinned_forks": 0,
+    "gates_a_to_e": "PASS / PASS / PASS / PASS / PASS",
+    "cartesian_combinations": "3,094 / 3,094 (0 flips)",
+    "passes": [
+      {
+        "pass": 1,
+        "report": "task39/determinism_check_report.md",
+        "verdict": "DETERMINISTIC",
+        "disposition": "FIX_NOW"
+      },
+      {
+        "pass": 2,
+        "report": "task39/determinism_check_report_pass2.md",
+        "verdict": "DETERMINISTIC",
+        "disposition": "FIX_NOW"
+      },
+      {
+        "pass": 3,
+        "report": "task39/determinism_check_report_pass3.md",
+        "verdict": "DETERMINISTIC",
+        "disposition": "APPROVE"
+      }
+    ],
     "date": "2026-12-11"
   },
   "prompt_rewritten": false,
-  "resume": "Stage 3 BUILD: execute DESIGN_NOTE.md Build brief (cut target/ pack of 14 files with Layer-1 mess and 3 distractors reproducing frozen core.py quantities, write generator/results.py, checks.py, effort.json, figures.json, golden workbook and slide deck, submission.md, then run full free gates + stage-4 leak-reader and determinism-judge)."
+  "resume": "Stage 6 RUNS: upload task39/prompt.txt and task39/target.zip to the platform, save the response verbatim under task39/runs/, and run /triage-runs."
 }

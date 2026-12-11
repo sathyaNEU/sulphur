@@ -1,0 +1,795 @@
+{
+  "rubric": "v6",
+  "core_prices": {
+    "golden": 100.0,
+    "S1": 60.0,
+    "S2": 60.0,
+    "S3": 60.0,
+    "S1+S2": 35.0,
+    "S1+S3": 35.0,
+    "S2+S3": 35.0,
+    "reflex": 10.0,
+    "rigorous": 10.0,
+    "cutoff": 10.0,
+    "generous": 10.0,
+    "hedge": 10.0
+  },
+  "steps": {
+    "step1": {
+      "title": "January 2027 30-day severe-stress sight-deposit net outflow by regional book (S1)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step2": {
+      "title": "January 2027 30-day severe-stress combined corporate operational and RCF external cash outflow by regional book (S2)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step3": {
+      "title": "January 2027 30-day severe-stress retail fixed-term deposit net outflow by regional book (S3)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed 2022-2026 Rijnveld regional deposit/RCF archives and APPROVED_2027 reserves",
+      "graded_as": "Supporting hygiene",
+      "figure": "r1_controls",
+      "depends": [],
+      "independent": "raw operational CSVs, legacy/SAP extracts, crosswalk, and APPROVED_2027 policy workbook",
+      "golden": {
+        "sight_unique_rows": 26250,
+        "wholesale_unique_rows": 7500,
+        "corp_op_unique_book_weeks": 1820,
+        "rcf_unique_rows": 1820,
+        "retail_events_unique": 413962,
+        "retail_active_rows": 19303,
+        "approved_reserves_total_eur_m": 535.0
+      },
+      "bands": {
+        "sight_unique_rows": [
+          26210.62,
+          26289.38
+        ],
+        "wholesale_unique_rows": [
+          7488.75,
+          7511.25
+        ],
+        "corp_op_unique_book_weeks": [
+          1817.27,
+          1822.73
+        ],
+        "rcf_unique_rows": [
+          1817.27,
+          1822.73
+        ],
+        "retail_events_unique": [
+          413341.06,
+          414582.94
+        ],
+        "retail_active_rows": [
+          19274.05,
+          19331.95
+        ],
+        "approved_reserves_total_eur_m": [
+          534.2,
+          535.8
+        ]
+      },
+      "passes": {
+        "quick": {
+          "sight_unique_rows": 26551,
+          "wholesale_unique_rows": 7500,
+          "corp_op_unique_book_weeks": 728,
+          "rcf_unique_rows": 1820,
+          "retail_events_unique": 415264,
+          "retail_active_rows": 19303,
+          "approved_reserves_total_eur_m": 535.0
+        },
+        "careful": {
+          "sight_unique_rows": 26250,
+          "wholesale_unique_rows": 7500,
+          "corp_op_unique_book_weeks": 1820,
+          "rcf_unique_rows": 1820,
+          "retail_events_unique": 413962,
+          "retail_active_rows": 19303,
+          "approved_reserves_total_eur_m": 535.0
+        },
+        "thorough": {
+          "sight_unique_rows": 26250,
+          "wholesale_unique_rows": 7500,
+          "corp_op_unique_book_weeks": 1820,
+          "rcf_unique_rows": 1820,
+          "retail_events_unique": 413962,
+          "retail_active_rows": 19303,
+          "approved_reserves_total_eur_m": 535.0
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "January 2027 30-day severe-stress sight-deposit net outflow by regional book (EUR M)",
+      "graded_as": "Step 1 result",
+      "step": "step1",
+      "figure": "step1_golden",
+      "depends": [
+        "R1"
+      ],
+      "independent": "daily regional sight-deposit and national wholesale sweep archives plus 2027 daily stress scenario",
+      "golden": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "bands": {
+        "EHV-BRAB": [
+          50.61,
+          53.75
+        ],
+        "ARN-GELD": [
+          44.81,
+          47.6
+        ],
+        "GRO-NOOR": [
+          26.42,
+          28.11
+        ],
+        "UTR-MIDD": [
+          21.97,
+          23.85
+        ],
+        "MST-LIMB": [
+          24.17,
+          27.5
+        ],
+        "RTM-RIJN": [
+          23.84,
+          25.57
+        ],
+        "ZWO-OVER": [
+          15.08,
+          17.37
+        ]
+      },
+      "precedent": [
+        "L88",
+        "L90",
+        "L28"
+      ],
+      "passes": {
+        "quick": {
+          "EHV-BRAB": 24.59,
+          "ARN-GELD": 23.86,
+          "GRO-NOOR": 17.18,
+          "UTR-MIDD": 25.56,
+          "MST-LIMB": 16.25,
+          "RTM-RIJN": 27.65,
+          "ZWO-OVER": 21.05
+        },
+        "careful": {
+          "EHV-BRAB": 30.78,
+          "ARN-GELD": 30.63,
+          "GRO-NOOR": 22.27,
+          "UTR-MIDD": 32.88,
+          "MST-LIMB": 21.05,
+          "RTM-RIJN": 36.53,
+          "ZWO-OVER": 26.77
+        },
+        "thorough": {
+          "EHV-BRAB": 52.18,
+          "ARN-GELD": 46.2,
+          "GRO-NOOR": 27.29,
+          "UTR-MIDD": 23.04,
+          "MST-LIMB": 24.92,
+          "RTM-RIJN": 24.59,
+          "ZWO-OVER": 15.55
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "January 2027 30-day severe-stress combined corporate operational and RCF external cash outflow by regional book (EUR M)",
+      "graded_as": "Step 2 result",
+      "step": "step2",
+      "figure": "step2_golden",
+      "depends": [
+        "R1"
+      ],
+      "independent": "weekly corporate operational extracts (legacy + SAP), weekly RCF utilisation ledger, and Dec-2026 balance sheet",
+      "golden": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "bands": {
+        "EHV-BRAB": [
+          22.77,
+          27.13
+        ],
+        "ARN-GELD": [
+          21.85,
+          25.49
+        ],
+        "GRO-NOOR": [
+          35.32,
+          43.35
+        ],
+        "UTR-MIDD": [
+          24.72,
+          30.04
+        ],
+        "MST-LIMB": [
+          22.55,
+          26.15
+        ],
+        "RTM-RIJN": [
+          23.93,
+          29.43
+        ],
+        "ZWO-OVER": [
+          20.41,
+          25.5
+        ]
+      },
+      "precedent": [
+        "L102",
+        "L103",
+        "N01"
+      ],
+      "passes": {
+        "quick": {
+          "EHV-BRAB": 19.34,
+          "ARN-GELD": 18.83,
+          "GRO-NOOR": 43.17,
+          "UTR-MIDD": 6.77,
+          "MST-LIMB": 20.75,
+          "RTM-RIJN": 7.02,
+          "ZWO-OVER": 6.44
+        },
+        "careful": {
+          "EHV-BRAB": 15.3,
+          "ARN-GELD": 16.49,
+          "GRO-NOOR": 7.19,
+          "UTR-MIDD": 46.12,
+          "MST-LIMB": 15.78,
+          "RTM-RIJN": 35.32,
+          "ZWO-OVER": 31.36
+        },
+        "thorough": {
+          "EHV-BRAB": 26.34,
+          "ARN-GELD": 24.74,
+          "GRO-NOOR": 42.08,
+          "UTR-MIDD": 29.06,
+          "MST-LIMB": 25.38,
+          "RTM-RIJN": 26.38,
+          "ZWO-OVER": 23.07
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "January 2027 30-day severe-stress retail fixed-term deposit net outflow by regional book (EUR M)",
+      "graded_as": "Step 3 result",
+      "step": "step3",
+      "figure": "step3_golden",
+      "depends": [
+        "R1"
+      ],
+      "independent": "2022-2026 customer-level retail fixed-term lifecycle events, monthly summary, and Dec-2026 active contract book",
+      "golden": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "bands": {
+        "EHV-BRAB": [
+          36.43,
+          38.7
+        ],
+        "ARN-GELD": [
+          33.33,
+          35.42
+        ],
+        "GRO-NOOR": [
+          39.27,
+          41.83
+        ],
+        "UTR-MIDD": [
+          18.93,
+          20.36
+        ],
+        "MST-LIMB": [
+          47.13,
+          50.05
+        ],
+        "RTM-RIJN": [
+          22.87,
+          24.83
+        ],
+        "ZWO-OVER": [
+          11.74,
+          12.64
+        ]
+      },
+      "precedent": [
+        "L124",
+        "L125",
+        "L97"
+      ],
+      "passes": {
+        "quick": {
+          "EHV-BRAB": 7.08,
+          "ARN-GELD": 6.51,
+          "GRO-NOOR": 7.54,
+          "UTR-MIDD": 4.94,
+          "MST-LIMB": 7.63,
+          "RTM-RIJN": 4.82,
+          "ZWO-OVER": 3.17
+        },
+        "careful": {
+          "EHV-BRAB": 29.76,
+          "ARN-GELD": 28.18,
+          "GRO-NOOR": 32.66,
+          "UTR-MIDD": 33.2,
+          "MST-LIMB": 35.02,
+          "RTM-RIJN": 64.91,
+          "ZWO-OVER": 21.87
+        },
+        "thorough": {
+          "EHV-BRAB": 37.56,
+          "ARN-GELD": 34.38,
+          "GRO-NOOR": 40.61,
+          "UTR-MIDD": 19.76,
+          "MST-LIMB": 48.59,
+          "RTM-RIJN": 23.97,
+          "ZWO-OVER": 12.27
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Out-of-time native archive falsification MAE across F1, F2, and F3 (EUR M)",
+      "graded_as": "Supporting verification",
+      "figure": "falsification_composite_mae",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "closed 2022-2026 holdout stress episodes in the three archives",
+      "golden": 0.424,
+      "band": [
+        0.0,
+        1.25
+      ],
+      "precedent": [
+        "L60",
+        "L28"
+      ],
+      "passes": {
+        "quick": 3.099,
+        "careful": 3.2941,
+        "thorough": 0.424
+      }
+    },
+    {
+      "id": "R6",
+      "name": "January 2027 discrete EUR 25M standby HQLA liquidity tranche funding call",
+      "graded_as": "Recommendation",
+      "figure": "call_answer",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "independent": "",
+      "golden": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "precedent": [
+        "L76",
+        "L103",
+        "L60"
+      ],
+      "passes": {
+        "quick": "0 tranches (EUR 0M) [EHV-BRAB:0,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:0,MST-LIMB:0,RTM-RIJN:0,ZWO-OVER:0]",
+        "careful": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+        "thorough": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Regional sight-deposit pods follow national wholesale anchor-desk sweeps with a two-to-five business-day contagion lag even though same-day residual correlation is zero.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Corporate revolving credit drawdowns temporarily park inside Rijnveld operational deposit accounts and drain externally over several weeks, coupling both books when 2027 undrawn headroom shifts.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Existing-client retail term placements come primarily from the off-balance-sheet pool of previously exited depositors returning at a hazard that decays steeply with months since exit.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": "0 tranches (EUR 0M) [EHV-BRAB:0,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:0,MST-LIMB:0,RTM-RIJN:0,ZWO-OVER:0]"
+    },
+    {
+      "name": "reflex",
+      "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]"
+    },
+    {
+      "name": "rigorous",
+      "answer": "7 tranches (EUR 175M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:1,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:1]"
+    },
+    {
+      "name": "cutoff",
+      "answer": "6 tranches (EUR 150M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]"
+    },
+    {
+      "name": "generous",
+      "answer": "12 tranches (EUR 300M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:2,RTM-RIJN:2,ZWO-OVER:0]"
+    },
+    {
+      "name": "hedge",
+      "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]"
+    },
+    {
+      "name": "ofs_S1",
+      "answer": "10 tranches (EUR 250M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:1,RTM-RIJN:2,ZWO-OVER:0]"
+    },
+    {
+      "name": "ofs_S2",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:0,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]"
+    },
+    {
+      "name": "ofs_S3",
+      "answer": "7 tranches (EUR 175M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:1,UTR-MIDD:1,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]"
+    },
+    {
+      "name": "over_S1",
+      "answer": "12 tranches (EUR 300M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:2,RTM-RIJN:2,ZWO-OVER:0]"
+    },
+    {
+      "name": "over_S2",
+      "answer": "7 tranches (EUR 175M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:0,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]"
+    },
+    {
+      "name": "over_S3",
+      "answer": "12 tranches (EUR 300M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:2,RTM-RIJN:2,ZWO-OVER:0]"
+    }
+  ],
+  "forcing": {
+    "kind": "choice",
+    "golden_answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+    "golden_family": [
+      {
+        "name": "V1_ridge_dl16__V2_exact_profile__V3_log_logit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 8.9
+      },
+      {
+        "name": "V1_ridge_dl16__V2_exact_profile__V3_log_probit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 9.19
+      },
+      {
+        "name": "V1_ridge_dl16__V2_exact_profile__V3_pw_7bins",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 8.75
+      },
+      {
+        "name": "V1_ridge_dl16__V2_exact_profile__V3_cloglog",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 8.45
+      },
+      {
+        "name": "V1_ridge_dl16__V2_linear_profile__V3_log_logit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 7.76
+      },
+      {
+        "name": "V1_ridge_dl16__V2_linear_profile__V3_log_probit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 8.06
+      },
+      {
+        "name": "V1_ridge_dl16__V2_linear_profile__V3_pw_7bins",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 7.61
+      },
+      {
+        "name": "V1_ridge_dl16__V2_linear_profile__V3_cloglog",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 7.31
+      },
+      {
+        "name": "V1_ols_dl15__V2_exact_profile__V3_log_logit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 9.16
+      },
+      {
+        "name": "V1_ols_dl15__V2_exact_profile__V3_log_probit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 9.14
+      },
+      {
+        "name": "V1_ols_dl15__V2_exact_profile__V3_pw_7bins",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 9.01
+      },
+      {
+        "name": "V1_ols_dl15__V2_exact_profile__V3_cloglog",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 8.7
+      },
+      {
+        "name": "V1_ols_dl15__V2_linear_profile__V3_log_logit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 7.97
+      },
+      {
+        "name": "V1_ols_dl15__V2_linear_profile__V3_log_probit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 8.28
+      },
+      {
+        "name": "V1_ols_dl15__V2_linear_profile__V3_pw_7bins",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 7.82
+      },
+      {
+        "name": "V1_ols_dl15__V2_linear_profile__V3_cloglog",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 7.57
+      },
+      {
+        "name": "V1_sparse_granger__V2_exact_profile__V3_log_logit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 9.21
+      },
+      {
+        "name": "V1_sparse_granger__V2_exact_profile__V3_log_probit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 8.86
+      },
+      {
+        "name": "V1_sparse_granger__V2_exact_profile__V3_pw_7bins",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 9.08
+      },
+      {
+        "name": "V1_sparse_granger__V2_exact_profile__V3_cloglog",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 8.87
+      },
+      {
+        "name": "V1_sparse_granger__V2_linear_profile__V3_log_logit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 7.69
+      },
+      {
+        "name": "V1_sparse_granger__V2_linear_profile__V3_log_probit",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 8.0
+      },
+      {
+        "name": "V1_sparse_granger__V2_linear_profile__V3_pw_7bins",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 7.54
+      },
+      {
+        "name": "V1_sparse_granger__V2_linear_profile__V3_cloglog",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_margin": 7.34
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": "0 tranches (EUR 0M) [EHV-BRAB:0,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:0,MST-LIMB:0,RTM-RIJN:0,ZWO-OVER:0]"
+      },
+      {
+        "name": "reflex",
+        "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]"
+      },
+      {
+        "name": "rigorous",
+        "answer": "7 tranches (EUR 175M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:1,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:1]"
+      },
+      {
+        "name": "cutoff",
+        "answer": "6 tranches (EUR 150M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]"
+      },
+      {
+        "name": "generous",
+        "answer": "12 tranches (EUR 300M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:2,RTM-RIJN:2,ZWO-OVER:0]"
+      },
+      {
+        "name": "hedge",
+        "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]"
+      },
+      {
+        "name": "S1_dropped",
+        "answer": "7 tranches (EUR 175M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:2,ZWO-OVER:0]"
+      },
+      {
+        "name": "S2_dropped",
+        "answer": "7 tranches (EUR 175M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:1,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:1,ZWO-OVER:0]"
+      },
+      {
+        "name": "S3_dropped",
+        "answer": "9 tranches (EUR 225M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]"
+      },
+      {
+        "name": "ofs_S1",
+        "answer": "10 tranches (EUR 250M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:1,RTM-RIJN:2,ZWO-OVER:0]"
+      },
+      {
+        "name": "ofs_S2",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:0,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]"
+      },
+      {
+        "name": "ofs_S3",
+        "answer": "7 tranches (EUR 175M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:1,UTR-MIDD:1,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]"
+      },
+      {
+        "name": "over_S1",
+        "answer": "12 tranches (EUR 300M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:2,RTM-RIJN:2,ZWO-OVER:0]"
+      },
+      {
+        "name": "over_S2",
+        "answer": "7 tranches (EUR 175M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:0,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]"
+      },
+      {
+        "name": "over_S3",
+        "answer": "12 tranches (EUR 300M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:2,RTM-RIJN:2,ZWO-OVER:0]"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Ch1_minus_20pct",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_threshold_margin_eur_m": 7.68
+      },
+      {
+        "input": "Ch1_plus_20pct",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_threshold_margin_eur_m": 6.56
+      },
+      {
+        "input": "Ch2_minus_20pct",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_threshold_margin_eur_m": 3.0
+      },
+      {
+        "input": "Ch2_plus_20pct",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_threshold_margin_eur_m": 8.02
+      },
+      {
+        "input": "Ch3_minus_20pct",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_threshold_margin_eur_m": 1.88
+      },
+      {
+        "input": "Ch3_plus_20pct",
+        "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+        "min_threshold_margin_eur_m": 6.74
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+    "reflex_route": {
+      "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "cross-desk 2-to-5 business-day wholesale-to-regional sight-deposit lagged contagion ARX-DL",
+        "precedent": [
+          "L88",
+          "L90",
+          "L03"
+        ],
+        "dropped": {
+          "answer": "7 tranches (EUR 175M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:2,ZWO-OVER:0]",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "6 tranches (EUR 150M) [EHV-BRAB:1,ARN-GELD:1,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "coupled corporate operational-deposit and committed RCF draw-and-park stock-flow reservoir",
+        "precedent": [
+          "L102",
+          "L103",
+          "N01"
+        ],
+        "dropped": {
+          "answer": "7 tranches (EUR 175M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:1,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:1,ZWO-OVER:0]",
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "6 tranches (EUR 150M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:1,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "off-balance-sheet stopped retail term-depositor recency-decaying re-entry hazard",
+        "precedent": [
+          "L124",
+          "L125",
+          "L97"
+        ],
+        "dropped": {
+          "answer": "9 tranches (EUR 225M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R1",
+        "kind": "reflex",
+        "name": "date normalization, legacy regional crosswalk, duplicate batch dedup, legacy-to-SAP stack, and APPROVED_2027 reserve selection",
+        "precedent": [
+          "R01",
+          "R06"
+        ]
+      }
+    ]
+  }
+}
