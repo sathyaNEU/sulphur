@@ -130,6 +130,10 @@
   {
    "date": "2026-12-11",
    "event": "send-back repair items 1 to 7 applied by the build thread (Opus 5.5): pack.py's shifted-date passages from core's plac_off, reader.py's plac_off (n by 20, NaN where no ship), the contractor Calder Aerial Surveillance Ltd through world.py, docs.py, deliver.py, metadata.py and writeup.py (two patrol aircraft, overflow on chartered aircraft), patrol_policy_2027.docx as contract CCA/AS/2020/04 Schedule 4 tasking rules, the manual's back-track to the first ship track with no time limit and the discharge-hours sentence, no 12-hour window in any document, the four documents at 2 to 3 pages (revision tables, scope, contacts, safety, reporting lines), checks.py 93 assertions with SF13 to SF15; core.main() on the pack CORE PASS level 4: F1 0.2512 (0.2331 to 0.2677), F2 0.2055 (0.1911 to 0.2198), F3 0.4291, F4 0.6384, F5 14,190, F6 18,030, call unchanged, Glasson Outer 88.9 (13.9 over 75, 3.8 spreads), Brannock Deep 98.0, prices 58/58/30, reflex 30, generous 44; verify.py 17 checks 0 FAIL (F2 0.2053 on its 44-minute grid); gates.py --full 15 gates 0 FAIL, 2 WARN (leak REVIEW 6 lines, no LEAK; heart WARN); audit_containers 0 FAIL; zips not cut; not committed"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "determinism repair of the core (stump-architect, nothing committed; judge NOT_DETERMINISTIC on 6a4c0b4): the battery widened to six residual-life forms on three windows (33 variants, one call; F1 band 0.2039 to 0.2942, F2 0.178 to 0.2269), the mixture's unbounded slow tail at 24 h held at 1,000 h, route 6 on the fitted growth; the falsification method stated (survival to the flight weighted; observed 9.80, golden 9.95); tasking rules 3.5 (one rate per transit for 2021 to 2026) and 3.6 (the tightest estimate the whole record supports) filed as SF16 to SF18; F3 stays Avon Lane by number; CORE PASS level 4, prices unchanged (generous 44); Glasson Outer 1.5 spreads from 75 on the far-side spread, 2.6 on the near side"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -141,19 +145,19 @@
   "exit": 0,
   "last_line": "CORE PASS level 4  task33",
   "date": "2026-12-11",
-  "seconds": 20,
+  "seconds": 65,
   "rubric": "v6",
   "profile": "each",
   "prices": "golden 100; each hard step lost alone 58; both lost 30; reflex 30; rigorous 30; calibrated 30, cutoff 30, generous 44, hedge 30; each stump fixed alone 58",
-  "nearest_approach": "Glasson Outer 13.9 over the 75 line (3.9 spreads of 3.61); Dunmore Lane 36.1 over 150 (6.0 spreads); every other member 5.3 spreads or more",
-  "battery": "21 variants (lifetime law form and window, shifted-date half runs, transit model, six crossed), one call; Erlang-2 refused by likelihood (45 below)",
+  "nearest_approach": "Glasson Outer 13.9 over the 75 line, 1.5 spreads of 9.22 (the far side: the mixture's slow tail at 24 h, 98.2); near side the log-logistic 83.5 (5.4 under, 2.6 times); Brannock Deep 2.3, Dunmore Lane 2.2, Carrick Inshore 2.1 spreads",
+  "battery": "33 variants (18 residual-life laws: six forms on the log to 48, 36 and 24 h; six shifted-date half runs; four transit models; six crossed rebuilds), one call",
   "falsification": "mean age at first report of 80 confirmed ship-named alerts: observed 9.80 h, golden 10.34, rivals 12.97 to 15.70 (5.9 times the golden's error or more)",
   "integration": "exact: F1 the law's tail ratio, F2 and every catch the report curve integrated between scene breakpoints with births weighted by each month's recorded transits, the age check by breakpoints and 2-point Gauss; no random draws in an estimator; F2's band widened by QUAD_ROOM 0.07 for a solver's own quadrature"
  },
  "precut": {
   "date": "2026-12-11",
   "exit": 1,
-  "note": "in place after the send-back repair: 101 checks, 1 FAIL (semantic forks asserted: SF13, SF14 and SF15 are new rows the build's checks.py owes); effort.py exit 0 with the Pair estimate line starting at 30; every other row PASS"
+  "note": "after the determinism repair: 101 checks, 1 FAIL (semantic forks asserted: SF16, SF17 and SF18, new rows the build's checks.py owes); effort.py exit 0; every other row PASS"
  },
  "runs": {
   "architecture_2": {
@@ -230,7 +234,7 @@
    "kind": "hard",
    "stump": "S1",
    "title": "how long a slick lasts and the share of each sector's discharges the radar reported",
-   "figures": "share of counted slicks lasting 12 h or more 0.2512 (0.2331 to 0.2677); Glasson Outer's catch 0.2055 (0.1911 to 0.2198)",
+   "figures": "share of counted slicks lasting 12 h or more 0.2512 (0.2039 to 0.2942); Glasson Outer's catch 0.2054 (0.178 to 0.2269)",
    "share": 27.5
   },
   "2": {

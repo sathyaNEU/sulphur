@@ -56,6 +56,7 @@ A_TRUE = 0.55                               # chance a genuine slick's own ship 
 N_PLAC = 20                                 # the shifted-date runs: -10 to -1 and +1 to +10 days
 GAP_MAX = 48.0                              # the tracking log follows a found slick for 48 hours
 QUAD_ROOM = {"F2": 0.07}                     # F2's band holds a solver's own quadrature of the catch (see the note)
+ADMIT = 6.0                                  # a residual-life form enters the battery within this log-likelihood of the best
 L_MIN = 1.0                                 # a discharge counts when its slick lasts an hour or more (the policy)
 
 # sector: transits a year before the scheme, discharges per 1,000 transits, mean wind (m/s), radar scenes a day,
@@ -89,6 +90,48 @@ def ncdf(x):
     return np.where(x >= 0, p, 1.0 - p)
 
 
+def gammaq(a, x):
+    """Regularized upper incomplete gamma Q(a, x) for scalar a > 0 and an array x (series below a + 1, Lentz's
+    continued fraction above), numpy only."""
+    x = np.maximum(np.asarray(x, dtype=float), 0.0)
+    out = np.ones_like(x)
+    lg = math.lgamma(a)
+    lo = (x > 0) & (x < a + 1)
+    if lo.any():
+        xs = x[lo]
+        term = np.full(xs.shape, 1.0 / a)
+        tot = term.copy()
+        ap = a
+        for _ in range(1000):
+            ap += 1.0
+            term = term * xs / ap
+            tot += term
+            if np.all(np.abs(term) <= np.abs(tot) * 1e-15):
+                break
+        out[lo] = 1.0 - tot * np.exp(-xs + a * np.log(xs) - lg)
+    hi = x >= a + 1
+    if hi.any():
+        xl = x[hi]
+        b = xl + 1.0 - a
+        c = np.full(xl.shape, 1e300)
+        d = 1.0 / b
+        h = d.copy()
+        for i in range(1, 1000):
+            an = -i * (i - a)
+            b = b + 2.0
+            d = an * d + b
+            d = np.where(np.abs(d) < 1e-300, 1e-300, d)
+            c = b + an / c
+            c = np.where(np.abs(c) < 1e-300, 1e-300, c)
+            d = 1.0 / d
+            de = d * c
+            h = h * de
+            if np.all(np.abs(de - 1.0) < 1e-15):
+                break
+        out[hi] = np.exp(-xl + a * np.log(xl) - lg) * h
+    return np.clip(out, 0.0, 1.0)
+
+
 def surv(form, th, g):
     g = np.maximum(np.asarray(g, dtype=float), 1e-9)
     if form == "lognormal":
@@ -97,6 +140,16 @@ def surv(form, th, g):
         return np.exp(-(g / th[1]) ** th[0])
     if form == "gamma2":
         return np.exp(-g / th[0]) * (1 + g / th[0])
+    if form == "exp":
+        return np.exp(-g / th[0])
+    if form == "loglogistic":                 # (scale, shape)
+        return 1.0 / (1.0 + (g / th[0]) ** th[1])
+    if form == "gamma":                       # (shape, scale)
+        return gammaq(th[0], g / th[1])
+    if form == "gengamma":                    # Stacy (scale a, shape d, power p): Q(d / p, (g / a) ** p)
+        return gammaq(th[1] / th[2], (g / th[0]) ** th[2])
+    if form == "mix2":                        # two exponentials (share of the first, its mean, the other's mean)
+        return th[0] * np.exp(-g / th[1]) + (1 - th[0]) * np.exp(-g / th[2])
     raise ValueError(form)
 
 
@@ -109,6 +162,16 @@ def mean_life(form, th):
         return 2 * th[0]
     if form == "exp":
         return th[0]
+    if form == "loglogistic":
+        b = math.pi / th[1]
+        return th[0] * b / math.sin(b)
+    if form == "gamma":
+        return th[0] * th[1]
+    if form == "gengamma":
+        sh = th[1] / th[2]
+        return th[0] * math.exp(math.lgamma(sh + 1 / th[2]) - math.lgamma(sh))
+    if form == "mix2":
+        return th[0] * th[1] + (1 - th[0]) * th[2]
     raise ValueError(form)
 
 
@@ -122,9 +185,20 @@ def surv_eq(form, th, g):
     if form == "lognormal":
         mu, s = th
         return np.clip(ncdf((mu + s * s - np.log(g)) / s) - g / m * (1.0 - ncdf((np.log(g) - mu) / s)), 0, 1)
-    sg = surv(form, th, _GRID)
+    if form == "exp":
+        return np.exp(-g / th[0])
+    if form == "mix2":
+        return np.clip((th[0] * th[1] * np.exp(-g / th[1]) + (1 - th[0]) * th[2] * np.exp(-g / th[2])) / m, 0, 1)
+    if form == "gamma":
+        x = g / th[1]
+        return np.clip(gammaq(th[0] + 1, x) - x / th[0] * gammaq(th[0], x), 0, 1)
+    if form == "gengamma":
+        sh = th[1] / th[2]
+        y = (g / th[0]) ** th[2]
+        return np.clip(gammaq(sh + 1 / th[2], y) - g / m * gammaq(sh, y), 0, 1)
+    sg = surv(form, th, _GRID)               # the rest: S_eq(g) = 1 - int_0^g S / E[L] (the mean exact)
     cum = np.concatenate([[0], np.cumsum((sg[1:] + sg[:-1]) / 2 * np.diff(_GRID))])
-    return np.clip((cum[-1] - np.interp(g, _GRID, cum)) / m, 0, 1)
+    return np.clip(1.0 - np.interp(g, _GRID, cum) / m, 0, 1)
 
 
 # ---------------------------------------------------------------- the world
@@ -250,13 +324,26 @@ def track_loglik(GS, form, th, model):
     return float(np.sum(np.log(np.maximum(tot, 1e-300))))
 
 
+# each form's starting grid and its parameters' admissible ranges
+_START = {
+    "lognormal": [(mu, s) for mu in np.linspace(0.2, 4.0, 39) for s in np.linspace(0.4, 2.4, 21)],
+    "weibull": [(kk, lam) for kk in np.linspace(0.3, 2.5, 23) for lam in np.linspace(1, 60, 60)],
+    "loglogistic": [(al, be) for al in np.geomspace(0.5, 30, 30) for be in np.linspace(1.1, 4.0, 30)],
+    "gamma": [(kk, sc) for kk in np.geomspace(0.01, 4.0, 25) for sc in np.geomspace(0.5, 300, 30)],
+    "mix2": [(pp, m1, m2) for pp in np.linspace(0.05, 0.95, 10) for m1 in np.geomspace(0.2, 10, 10)
+             for m2 in np.geomspace(3, 120, 10) if m2 > m1],
+    "gengamma": [(a, d, pw) for a in np.geomspace(0.05, 30, 12) for d in np.geomspace(0.05, 6, 12)
+                 for pw in np.geomspace(0.2, 3.0, 10)],
+}
+_BOUNDS = {"lognormal": [(None, None), (0.05, None)], "weibull": [(0.05, None), (0.05, None)],
+           "loglogistic": [(0.05, None), (1.02, None)], "gamma": [(1e-4, None), (0.05, None)],
+           "mix2": [(1e-3, 0.999), (0.01, None), (0.01, None)],
+           "gengamma": [(1e-3, None), (1e-3, None), (0.05, None)]}
+
+
 def fit_life(GS, form="lognormal", model="eq"):
-    if form == "lognormal":
-        grid = [(mu, s) for mu in np.linspace(0.2, 4.0, 39) for s in np.linspace(0.4, 2.4, 21)]
-    elif form == "weibull":
-        grid = [(kk, lam) for kk in np.linspace(0.3, 2.5, 23) for lam in np.linspace(1, 60, 60)]
-    else:
-        grid = [(lam,) for lam in np.linspace(0.5, 30, 60)]
+    grid = _START.get(form) or [(lam,) for lam in np.linspace(0.5, 30, 60)]
+    bnd = _BOUNDS.get(form) or [(0.05, None)]
     vals = [track_loglik(GS, form, th, model) for th in grid]
     best = list(grid[int(np.argmax(vals))])
     cur = max(vals)
@@ -267,7 +354,8 @@ def fit_life(GS, form="lognormal", model="eq"):
             for sgn in (1, -1):
                 trial = list(best)
                 trial[d] += sgn * step[d]
-                if trial[d] <= 0.05:
+                lo, hi = bnd[d]
+                if (lo is not None and trial[d] <= lo) or (hi is not None and trial[d] >= hi):
                     continue
                 v = track_loglik(GS, form, tuple(trial), model)
                 if v > cur + 1e-10:
@@ -277,6 +365,32 @@ def fit_life(GS, form="lognormal", model="eq"):
             if max(step) < 1e-6:
                 break
     return tuple(best), cur
+
+
+def fit_mix_tail(GS, m2=1000.0):
+    """The two-exponential mixture with its slow component held at m2 hours: where a cut log cannot see the slow
+    tail, the mixture's likelihood runs flat out along it (its maximum sits at an unbounded slow mean)."""
+    grid = [(pp, m1) for pp in 1.0 - np.geomspace(1e-4, 0.3, 60) for m1 in np.geomspace(1.0, 20.0, 30)]
+    vals = [track_loglik(GS, "mix2", (pp, m1, m2), "eq") for pp, m1 in grid]
+    best = list(grid[int(np.argmax(vals))])
+    cur = max(vals)
+    step = [0.1 * (1 - best[0]), 0.2]
+    for _ in range(400):
+        moved = False
+        for d in range(2):
+            for sgn in (1, -1):
+                t = list(best)
+                t[d] += sgn * step[d]
+                if t[0] <= 1e-3 or t[0] >= 0.99999 or t[1] <= 0.05:
+                    continue
+                v = track_loglik(GS, "mix2", (t[0], t[1], m2), "eq")
+                if v > cur + 1e-10:
+                    best, cur, moved = t, v, True
+        if not moved:
+            step = [x / 2 for x in step]
+            if max(step) < 1e-7:
+                break
+    return (best[0], best[1], m2), cur
 
 
 def cdf(form, th, x):
@@ -342,7 +456,7 @@ def catch_share(w, form, th):
 _GL2 = (np.array([-1.0, 1.0]) / math.sqrt(3.0), np.array([1.0, 1.0]))
 
 
-def age_check(w, form, th, nmax=9):
+def age_check(w, form, th, dly=(1.5, 5.0), nmax=9):
     """Mean age at first report of the alerts a flight confirmed (the flight 1.5 to 5 hours after the scene finds the
     slick if it is still there), predicted by a lifetime law, by exact integration over births between breakpoints
     and over the law's mass on A_MID."""
@@ -355,7 +469,7 @@ def age_check(w, form, th, nmax=9):
     for L, pm in zip(A_MID, mass):
         if pm < 1e-12:
             continue
-        bp = np.unique(np.clip(np.concatenate([s, s - L, s - L + 1.5, s - L + 5.0, edges_m]), 0.0, T_H))
+        bp = np.unique(np.clip(np.concatenate([s, s - L, s - L + dly[0], s - L + dly[1], edges_m]), 0.0, T_H))
         a, b = bp[:-1], bp[1:]
         mid, half = (a + b) / 2, (b - a) / 2
         wt = _month_weight(w, mid)
@@ -370,7 +484,7 @@ def age_check(w, form, th, nmax=9):
             for xg, wg in zip(*_GL2):
                 bb = mid + half * xg
                 age = sj - bb
-                c = np.clip((L - age - 1.5) / 3.5, 0.0, 1.0)
+                c = np.clip((L - age - dly[0]) / (dly[1] - dly[0]), 0.0, 1.0)
                 f = np.where(has, wt * half * wg * pr * c, 0.0)
                 num += pm * float(np.sum(f * age))
                 den += pm * float(np.sum(f))
@@ -447,8 +561,10 @@ def transits_2027(w, kind="golden"):
         cf, *_ = np.linalg.lstsq(X[pre], y[pre], rcond=None)
         lvl = y[~pre] - X[~pre][:, 1:] @ cf[1:]
         return float(np.sum(np.exp(lvl.mean() + np.stack([t27] + cs27, 1) @ cf[1:])))
-    if kind == "last12":                       # the last twelve months carried with a year's growth
-        return float(tr[-12:].sum() * (1 + GROWTH))
+    if kind == "last12":                       # the last twelve months carried with a year's fitted trend growth
+        X = np.stack([one, t, post] + cs, 1)
+        cf, *_ = np.linalg.lstsq(X, y, rcond=None)
+        return float(tr[-12:].sum() * math.exp(cf[1]))
     if kind == "last12_flat":
         return float(tr[-12:].sum())
     if kind == "mean":                         # the short route: the 2021 to 2026 average
@@ -485,6 +601,32 @@ def build():
     th_g24, _ = fit_life(GS24, "lognormal", "eq")
     th_g36, _ = fit_life(GS36, "lognormal", "eq")
     th_w24, _ = fit_life(GS24, "weibull", "eq")
+    # the honest family beyond lognormal and Weibull: every residual-life form a careful solver fits, each at the
+    # full 48-hour log and cut at 36 and 24 hours, admitted if its log-likelihood on the full log sits within ADMIT
+    # of the best form's (the exponential and the Erlang-2 are refused by that printed test)
+    MORE = {"ll": "loglogistic", "ga": "gamma", "mx": "mix2", "gg": "gengamma"}
+    th_more, ll_more = {}, {}
+    for tag, form in MORE.items():
+        for cut, gs in (("", GS), ("36", GS36), ("24", GS24)):
+            th_more[tag + cut], ll = fit_life(gs, form, "eq")
+            if form == "mix2":                   # the slow tail a cut log cannot refute: keep the higher likelihood
+                th_t, ll_t = fit_mix_tail(gs)
+                print("two-exponential mixture, log to %s h: fitted %.2f, slow tail at 1,000 h %.2f (%s)" % (
+                    cut or "48", ll, ll_t, "the tail" if ll_t >= ll - 1e-6 else "the fit"))
+                if ll_t >= ll - 1e-6:
+                    th_more[tag + cut], ll = th_t, ll_t
+            if cut == "":
+                ll_more[tag] = ll
+    th_x, ll_x = fit_life(GS, "exp", "eq")
+    best_ll = max([ll_g, ll_w] + list(ll_more.values()))
+    adm = {"lognormal": ll_g, "Weibull": ll_w, "log-logistic": ll_more["ll"], "gamma": ll_more["ga"],
+           "two-exponential mixture": ll_more["mx"], "generalised gamma": ll_more["gg"],
+           "exponential": ll_x, "Erlang-2": ll_e}
+    print("residual-life forms on the full log, log-likelihood (admitted within %.0f of the best, %.1f): %s" % (
+        ADMIT, best_ll, ", ".join("%s %.1f %s" % (n, v, "admitted" if best_ll - v <= ADMIT else "REFUSED")
+                                  for n, v in adm.items())))
+    for n in ("log-logistic", "gamma", "two-exponential mixture", "generalised gamma"):
+        assert best_ll - adm[n] <= ADMIT, n
     th_lb = (th_n[0] - th_n[1] ** 2, th_n[1])       # the lifetime fit taken as a length-biased lognormal
     gg = np.linspace(0.05, 60, 12000)
     half = float(gg[np.argmin(np.abs(surv("lognormal", th_n, gg) - 0.5))])
@@ -493,10 +635,13 @@ def build():
            "halflife": ("exp", (half / math.log(2),)),
            "v_weibull": ("weibull", th_w), "v_w36": ("weibull", th_w36), "v_24": ("lognormal", th_g24),
            "v_36": ("lognormal", th_g36), "v_w24": ("weibull", th_w24)}
+    for tag, form in MORE.items():
+        for cut in ("", "36", "24"):
+            LAW["v_" + tag + cut] = (form, th_more[tag + cut])
     EL = {n: share_beyond(f, th) for n, (f, th) in LAW.items()}     # the share of counted slicks lasting 12 h+
     CATCH = {n: {k: catch_share(W[k], f, th) for k in KEYS} for n, (f, th) in LAW.items()}
     C_true = {k: catch_share(W[k], "lognormal", (math.log(MED_L), SIG_L)) for k in KEYS}
-    V1 = ["golden", "v_weibull", "v_w36", "v_24", "v_36", "v_w24"]
+    V1 = ["golden", "v_weibull", "v_w36", "v_24", "v_36", "v_w24"] + ["v_" + t + c for t in MORE for c in ("", "36", "24")]
     print("tracking-log fits (residual-life law): lognormal loglik %.1f, Weibull %.1f, Erlang-2 %.1f (refused, %.0f "
           "below)" % (ll_g, ll_w, ll_e, ll_g - ll_e))
 
@@ -570,17 +715,22 @@ def main():
     wts = {k: float(sel[k].sum()) for k in KEYS}
 
     chance_off = float(np.concatenate([W[k]["plac_off"][W[k]["plac"]] for k in KEYS]).mean())
+    dl = np.concatenate([W[k]["delay"][W[k]["ver"]] for k in KEYS])
+    dly = (float(dl.min()), float(dl.max()))      # the flights' delays after the scene, as the sheets record them
 
     def age_pred(name):
-        f, th = LAW[name]
+        f, th = LAW[name] if isinstance(name, str) else name
         num = 0.0
         for k in KEYS:
             c = chance_rate(W[k])
             p_own = ah / (ah + (1 - ah) * c)
-            num += wts[k] * (p_own * age_check(W[k], f, th) + (1 - p_own) * chance_off)
+            num += wts[k] * (p_own * age_check(W[k], f, th, dly) + (1 - p_own) * chance_off)
         return num / sum(wts.values())
 
     fal_g = age_pred("golden")
+    fal_nochance = sum(wts[k] * age_check(W[k], *LAW["golden"], dly) for k in KEYS) / sum(wts.values())
+    fal_nosurv = sum(wts[k] * (ah / (ah + (1 - ah) * chance_rate(W[k])) * age_check(W[k], *LAW["golden"], (-1e6, -1e6 + 1e-9))
+                              + (1 - ah / (ah + (1 - ah) * chance_rate(W[k]))) * chance_off) for k in KEYS) / sum(wts.values())
     fal_r = {"the re-sightings read as lifetimes": age_pred("hurried"),
              "an interval-censored Weibull lifetime": age_pred("rigorous"),
              "the re-sightings read as lifetimes inside 24 hours": age_pred("cut24")}
@@ -697,6 +847,11 @@ def main():
         print("  %-34s %s" % (k, ", ".join("%s %.1f" % (a[:6], b) for a, b in v.items())))
     print("falsification: observed %.2f h (n %d); golden %.2f; rivals %s; chance-ship offset from the shifted-date "
           "runs %.2f h" % (fal_truth, obs_ages.size, fal_g, {a: round(b, 2) for a, b in fal_r.items()}, chance_off))
+    print("falsification method: flights %.2f to %.2f h after the scene (the sheets' own range); the world's law %.2f; "
+          "the honest family %s; without the flight's survival %.2f; without chance names %.2f" % (
+              dly[0], dly[1], age_pred(("lognormal", (math.log(MED_L), SIG_L))),
+              {v: round(age_pred(v), 2) for v in ("v_weibull", "v_ll", "v_ga", "v_mx", "v_gg")},
+              fal_nosurv, fal_nochance))
     print()
     return corelib.run(spec)
 
