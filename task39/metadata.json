@@ -1,0 +1,154 @@
+{
+  "as_of": "2027-01-08",
+  "decision": "Sizing discrete EUR 25 million standby covered-bond Level-1 HQLA liquidity tranches (if any) to pre-fund across seven Dutch regional deposit books of Rijnveld Spaar- en Handelsbank N.V. for the January 2027 severe liquidity stress under ALCO-LCR-2027",
+  "deliverables": [
+    "rijnveld_lcr_stress_workbook_2027.xlsx",
+    "rijnveld_alco_liquidity_briefing_2027.pptx"
+  ],
+  "distractor_files": [
+    "residential_mortgage_prepayment_panel_2022_2026.csv",
+    "branch_network_lease_obligations_2027.xlsx",
+    "treasury_it_platform_budget_2027.pdf"
+  ],
+  "stated_inputs": [
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026",
+    "2027",
+    "25",
+    "25.0",
+    "30",
+    "31",
+    "4",
+    "5",
+    "5.0",
+    "5.5",
+    "6",
+    "7",
+    "60",
+    "75",
+    "85",
+    "90",
+    "90.0",
+    "100",
+    "110",
+    "115",
+    "115.0",
+    "260",
+    "999",
+    "1000",
+    "1,000",
+    "1249",
+    "2.10",
+    "0.30",
+    "0.10",
+    "0.48"
+  ],
+  "field_terms": [
+    "Rijnveld",
+    "ALCO",
+    "LCR",
+    "HQLA",
+    "ALCO-LCR-2027",
+    "EUR",
+    "RCF",
+    "CDS",
+    "Euribor",
+    "OIS",
+    "IFRS"
+  ],
+  "files": {
+    "ALCO_LCR_2027_liquidity_stress_standard.pdf": {
+      "covers": "Binding internal liquidity stress standard ALCO-LCR-2027 defining regional book perimeter, three liquidity channels, baseline reserve rules, and discrete EUR 25M standby tranche sizing",
+      "pulled": "2026-12-15",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "alco_liquidity_policy_2027.xlsx": {
+      "covers": "ALCO approved 2027 baseline Level-1 HQLA reserves (APPROVED_2027), superseded 2026 draft schedule (DRAFT_2026), legacy regional crosswalk, and 2027 corporate/retail stress horizon parameters",
+      "pulled": "2026-12-14",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "alco_stress_scenario_2027.csv": {
+      "covers": "Approved January 2027 30-business-day severe-stress macro market and national wholesale desk sweep scenario schedule",
+      "pulled": "2026-12-22",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "regional_sight_deposit_daily_2022_2026.csv": {
+      "covers": "2022 to 2026 daily regional sight-deposit pod net cash outflows and daily market liquidity indicators across Dutch provincial books",
+      "pulled": "2027-01-06",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "wholesale_anchor_sweeps_daily_2022_2026.csv": {
+      "covers": "2022 to 2026 daily national wholesale institutional treasury desk sweep outflows across six vertical desks",
+      "pulled": "2027-01-05",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "corp_operational_accounts_legacy_2022_2024.csv": {
+      "covers": "2022 to 2024 weekly legacy treasury system corporate operational deposit balances by provincial code and sector pool",
+      "pulled": "2025-01-14",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "corp_operational_accounts_sap_2025_2026.csv": {
+      "covers": "2025 to 2026 weekly SAP ALM corporate operational deposit balances by regional book and client sector",
+      "pulled": "2027-01-04",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "corp_rcf_utilisation_weekly_2022_2026.csv": {
+      "covers": "2022 to 2026 weekly committed corporate revolving credit facility limits, drawn balances, gross drawdowns, repayments, and undrawn headroom",
+      "pulled": "2027-01-04",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "corp_balance_sheet_dec2026.csv": {
+      "covers": "31 December 2026 closing corporate operational deposit balances and post-renewal committed RCF limits and undrawn headroom per regional book",
+      "pulled": "2027-01-05",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "retail_term_monthly_book_summary_2022_2026.csv": {
+      "covers": "2022 to 2026 monthly regional retail fixed-term deposit roll-forward summary covering active balances, maturities, withdrawals, early redemptions, and placements",
+      "pulled": "2027-01-06",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "retail_term_lifecycle_events_2022_2026.csv": {
+      "covers": "2022 to 2026 customer-level retail fixed-term deposit lifecycle event register covering rollovers, maturity withdrawals, early redemptions, existing-client placements, and new-to-bank placements",
+      "pulled": "2027-01-07",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "retail_term_active_book_dec2026.csv": {
+      "covers": "31 December 2026 active retail fixed-term deposit tranche register by regional book and contractual maturity date",
+      "pulled": "2027-01-07",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "residential_mortgage_prepayment_panel_2022_2026.csv": {
+      "covers": "2022 to 2026 monthly Dutch residential mortgage portfolio prepayment and CPR tracking panel by province and LTV/NHG band",
+      "pulled": "2027-01-08",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "branch_network_lease_obligations_2027.xlsx": {
+      "covers": "2027 regional retail and commercial branch network IFRS 16 lease obligations and annual occupancy rent schedule",
+      "pulled": "2026-12-18",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    },
+    "treasury_it_platform_budget_2027.pdf": {
+      "covers": "2027 Treasury IT and core-banking platform capital budget allocation memorandum across technology workstreams",
+      "pulled": "2026-11-27",
+      "source": "Generated deterministically by the Rijnveld Spaar- en Handelsbank N.V. Dutch regional deposit-liquidity and ALM treasury process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking liquidity risk and ALCO treasury operations simulation"
+    }
+  }
+}

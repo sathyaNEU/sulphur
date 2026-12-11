@@ -1,0 +1,2483 @@
+{
+  "seed": 39,
+  "as_of": "2027-01-08",
+  "books_close": "2026-12-31",
+  "standard_code": "ALCO-LCR-2027",
+  "tranche_block_eur_m": 25.0,
+  "call_total_tranches": 8,
+  "call_total_funding_eur_m": 200.0,
+  "call_tranches_by_book": {
+    "EHV-BRAB": 2,
+    "ARN-GELD": 1,
+    "GRO-NOOR": 2,
+    "UTR-MIDD": 1,
+    "MST-LIMB": 1,
+    "RTM-RIJN": 1,
+    "ZWO-OVER": 0
+  },
+  "lines_by_book": {
+    "EHV-BRAB": [
+      75.0,
+      100.0
+    ],
+    "ARN-GELD": [
+      90.0,
+      115.0
+    ],
+    "GRO-NOOR": [
+      75.0,
+      100.0
+    ],
+    "UTR-MIDD": [
+      60.0,
+      85.0
+    ],
+    "MST-LIMB": [
+      90.0,
+      115.0
+    ],
+    "RTM-RIJN": [
+      60.0,
+      85.0
+    ],
+    "ZWO-OVER": [
+      85.0,
+      110.0
+    ]
+  },
+  "call_answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+  "falsification_composite_mae": 0.424,
+  "f1_train_end_idx": 999,
+  "f1_test_start_idx": 1000,
+  "f1_test_end_idx": 1249,
+  "f1_burst_threshold_eur_m": 5.5,
+  "f2_calm_stress_cutoff": 0.3,
+  "f2_rcf_draw_threshold_eur_m": 5.0,
+  "delta_grid_min": 0.1,
+  "delta_grid_max": 0.48,
+  "s3_stress_2027": 2.1,
+  "min_book_margin_eur_m": 8.9,
+  "min_book_margin_to_spread_ratio": 3.31,
+  "extended_cartesian_count": 1716,
+  "extended_cartesian_min_margin_eur_m": 1.26,
+  "single_step_variant_count": 36,
+  "r1_controls": {
+    "sight_unique_rows": 26250,
+    "wholesale_unique_rows": 7500,
+    "corp_op_unique_book_weeks": 1820,
+    "rcf_unique_rows": 1820,
+    "retail_events_unique": 413962,
+    "retail_active_rows": 19303,
+    "approved_reserves_total_eur_m": 535.0
+  },
+  "archive_meta": {
+    "sight_raw_rows": 26551,
+    "sight_unique_rows": 26250,
+    "wholesale_raw_rows": 7582,
+    "wholesale_unique_rows": 7500,
+    "hist_bdays": 1250,
+    "burst_events_2026": 19,
+    "corp_legacy_raw": 6621,
+    "corp_sap_raw": 4409,
+    "corp_op_unique_sector_weeks": 10920,
+    "corp_op_unique_book_weeks": 1820,
+    "rcf_raw_rows": 1843,
+    "rcf_unique_rows": 1820,
+    "retail_events_raw": 415264,
+    "retail_events_unique": 413962,
+    "retail_summary_rows": 420,
+    "retail_active_rows": 19303
+  },
+  "book_table": [
+    {
+      "book_id": "EHV-BRAB",
+      "book_name": "Eindhoven-Brabant",
+      "province": "Noord-Brabant",
+      "ch1_sight_eur_m": 52.18,
+      "ch1_band": [
+        50.61,
+        53.75
+      ],
+      "ch2_corp_rcf_eur_m": 26.34,
+      "ch2_band": [
+        22.77,
+        27.13
+      ],
+      "ch3_retail_term_eur_m": 37.56,
+      "ch3_band": [
+        36.43,
+        38.7
+      ],
+      "total_outflow_eur_m": 116.08,
+      "baseline_reserve_eur_m": 75.0,
+      "shortfall_eur_m": 41.08,
+      "standby_tranches": 2,
+      "standby_funding_eur_m": 50.0,
+      "nearest_line_margin_eur_m": 16.08,
+      "cartesian_max_spread_eur_m": 1.37,
+      "margin_to_spread_ratio": 11.71
+    },
+    {
+      "book_id": "ARN-GELD",
+      "book_name": "Arnhem-Gelderland",
+      "province": "Gelderland",
+      "ch1_sight_eur_m": 46.2,
+      "ch1_band": [
+        44.81,
+        47.6
+      ],
+      "ch2_corp_rcf_eur_m": 24.74,
+      "ch2_band": [
+        21.85,
+        25.49
+      ],
+      "ch3_retail_term_eur_m": 34.38,
+      "ch3_band": [
+        33.33,
+        35.42
+      ],
+      "total_outflow_eur_m": 105.33,
+      "baseline_reserve_eur_m": 90.0,
+      "shortfall_eur_m": 15.33,
+      "standby_tranches": 1,
+      "standby_funding_eur_m": 25.0,
+      "nearest_line_margin_eur_m": 9.67,
+      "cartesian_max_spread_eur_m": 2.4,
+      "margin_to_spread_ratio": 4.04
+    },
+    {
+      "book_id": "GRO-NOOR",
+      "book_name": "Groningen-Noord",
+      "province": "Groningen",
+      "ch1_sight_eur_m": 27.29,
+      "ch1_band": [
+        26.42,
+        28.11
+      ],
+      "ch2_corp_rcf_eur_m": 42.08,
+      "ch2_band": [
+        35.32,
+        43.35
+      ],
+      "ch3_retail_term_eur_m": 40.61,
+      "ch3_band": [
+        39.27,
+        41.83
+      ],
+      "total_outflow_eur_m": 109.98,
+      "baseline_reserve_eur_m": 75.0,
+      "shortfall_eur_m": 34.98,
+      "standby_tranches": 2,
+      "standby_funding_eur_m": 50.0,
+      "nearest_line_margin_eur_m": 9.98,
+      "cartesian_max_spread_eur_m": 2.64,
+      "margin_to_spread_ratio": 3.78
+    },
+    {
+      "book_id": "UTR-MIDD",
+      "book_name": "Utrecht-Midden",
+      "province": "Utrecht",
+      "ch1_sight_eur_m": 23.04,
+      "ch1_band": [
+        21.97,
+        23.85
+      ],
+      "ch2_corp_rcf_eur_m": 29.06,
+      "ch2_band": [
+        24.72,
+        30.04
+      ],
+      "ch3_retail_term_eur_m": 19.76,
+      "ch3_band": [
+        18.93,
+        20.36
+      ],
+      "total_outflow_eur_m": 71.86,
+      "baseline_reserve_eur_m": 60.0,
+      "shortfall_eur_m": 11.86,
+      "standby_tranches": 1,
+      "standby_funding_eur_m": 25.0,
+      "nearest_line_margin_eur_m": 11.86,
+      "cartesian_max_spread_eur_m": 3.15,
+      "margin_to_spread_ratio": 3.77
+    },
+    {
+      "book_id": "MST-LIMB",
+      "book_name": "Maastricht-Limburg",
+      "province": "Limburg",
+      "ch1_sight_eur_m": 24.92,
+      "ch1_band": [
+        24.17,
+        27.5
+      ],
+      "ch2_corp_rcf_eur_m": 25.38,
+      "ch2_band": [
+        22.55,
+        26.15
+      ],
+      "ch3_retail_term_eur_m": 48.59,
+      "ch3_band": [
+        47.13,
+        50.05
+      ],
+      "total_outflow_eur_m": 98.9,
+      "baseline_reserve_eur_m": 90.0,
+      "shortfall_eur_m": 8.9,
+      "standby_tranches": 1,
+      "standby_funding_eur_m": 25.0,
+      "nearest_line_margin_eur_m": 8.9,
+      "cartesian_max_spread_eur_m": 2.69,
+      "margin_to_spread_ratio": 3.31
+    },
+    {
+      "book_id": "RTM-RIJN",
+      "book_name": "Rotterdam-Rijnmond",
+      "province": "Zuid-Holland",
+      "ch1_sight_eur_m": 24.59,
+      "ch1_band": [
+        23.84,
+        25.57
+      ],
+      "ch2_corp_rcf_eur_m": 26.38,
+      "ch2_band": [
+        23.93,
+        29.43
+      ],
+      "ch3_retail_term_eur_m": 23.97,
+      "ch3_band": [
+        22.87,
+        24.83
+      ],
+      "total_outflow_eur_m": 74.93,
+      "baseline_reserve_eur_m": 60.0,
+      "shortfall_eur_m": 14.93,
+      "standby_tranches": 1,
+      "standby_funding_eur_m": 25.0,
+      "nearest_line_margin_eur_m": 10.07,
+      "cartesian_max_spread_eur_m": 1.21,
+      "margin_to_spread_ratio": 8.34
+    },
+    {
+      "book_id": "ZWO-OVER",
+      "book_name": "Zwolle-Overijssel",
+      "province": "Overijssel",
+      "ch1_sight_eur_m": 15.55,
+      "ch1_band": [
+        15.08,
+        17.37
+      ],
+      "ch2_corp_rcf_eur_m": 23.07,
+      "ch2_band": [
+        20.41,
+        25.5
+      ],
+      "ch3_retail_term_eur_m": 12.27,
+      "ch3_band": [
+        11.74,
+        12.64
+      ],
+      "total_outflow_eur_m": 50.89,
+      "baseline_reserve_eur_m": 85.0,
+      "shortfall_eur_m": 0.0,
+      "standby_tranches": 0,
+      "standby_funding_eur_m": 0.0,
+      "nearest_line_margin_eur_m": 34.11,
+      "cartesian_max_spread_eur_m": 1.65,
+      "margin_to_spread_ratio": 20.72
+    }
+  ],
+  "step1_golden": {
+    "EHV-BRAB": 52.18,
+    "ARN-GELD": 46.2,
+    "GRO-NOOR": 27.29,
+    "UTR-MIDD": 23.04,
+    "MST-LIMB": 24.92,
+    "RTM-RIJN": 24.59,
+    "ZWO-OVER": 15.55
+  },
+  "step1_bands": {
+    "EHV-BRAB": [
+      50.61,
+      53.75
+    ],
+    "ARN-GELD": [
+      44.81,
+      47.6
+    ],
+    "GRO-NOOR": [
+      26.42,
+      28.11
+    ],
+    "UTR-MIDD": [
+      21.97,
+      23.85
+    ],
+    "MST-LIMB": [
+      24.17,
+      27.5
+    ],
+    "RTM-RIJN": [
+      23.84,
+      25.57
+    ],
+    "ZWO-OVER": [
+      15.08,
+      17.37
+    ]
+  },
+  "step1_diag": {
+    "own_arx_r2_range": [
+      0.549,
+      0.722
+    ],
+    "pod_own_arx_r2_range": [
+      0.226,
+      0.612
+    ],
+    "max_same_day_abs_r": 0.0548,
+    "max_rev_lag3_abs_r": 0.0877,
+    "min_coupled_fwd_lag3_t": 9.02,
+    "pod_coupled_fwd_lag3_t_range": [
+      4.26,
+      13.63
+    ],
+    "coupled_pairs_count": 12,
+    "fwd_lag3_t_grid": {
+      "EHV-BRAB": {
+        "WD_MARITIME": 0.98,
+        "WD_HIGHTECH": 15.46,
+        "WD_AGRO": -1.22,
+        "WD_ENERGY": 0.36,
+        "WD_MUNICIPAL": 0.82,
+        "WD_CROSSBORDER": 9.3
+      },
+      "ARN-GELD": {
+        "WD_MARITIME": -0.14,
+        "WD_HIGHTECH": -0.56,
+        "WD_AGRO": 16.33,
+        "WD_ENERGY": 9.02,
+        "WD_MUNICIPAL": -0.54,
+        "WD_CROSSBORDER": -1.67
+      },
+      "GRO-NOOR": {
+        "WD_MARITIME": -0.29,
+        "WD_HIGHTECH": 1.18,
+        "WD_AGRO": -0.15,
+        "WD_ENERGY": 12.06,
+        "WD_MUNICIPAL": -1.27,
+        "WD_CROSSBORDER": -1.34
+      },
+      "UTR-MIDD": {
+        "WD_MARITIME": 11.31,
+        "WD_HIGHTECH": 0.03,
+        "WD_AGRO": 0.84,
+        "WD_ENERGY": -0.66,
+        "WD_MUNICIPAL": 13.24,
+        "WD_CROSSBORDER": 0.55
+      },
+      "MST-LIMB": {
+        "WD_MARITIME": -0.37,
+        "WD_HIGHTECH": -0.93,
+        "WD_AGRO": -1.44,
+        "WD_ENERGY": -0.98,
+        "WD_MUNICIPAL": 2.52,
+        "WD_CROSSBORDER": 13.54
+      },
+      "RTM-RIJN": {
+        "WD_MARITIME": 14.53,
+        "WD_HIGHTECH": -0.84,
+        "WD_AGRO": -0.1,
+        "WD_ENERGY": 0.78,
+        "WD_MUNICIPAL": 10.03,
+        "WD_CROSSBORDER": 1.82
+      },
+      "ZWO-OVER": {
+        "WD_MARITIME": 10.8,
+        "WD_HIGHTECH": 0.24,
+        "WD_AGRO": -1.06,
+        "WD_ENERGY": 1.28,
+        "WD_MUNICIPAL": 10.42,
+        "WD_CROSSBORDER": 0.63
+      }
+    },
+    "f1_scores": {
+      "golden": 0.1697,
+      "reflex": 0.7266,
+      "rigorous": 0.7385,
+      "ofs_S1": 0.6113,
+      "generous": 1.8182,
+      "direct": 0.9082,
+      "cutoff": 0.9082,
+      "hedge": 0.7266
+    }
+  },
+  "step2_golden": {
+    "EHV-BRAB": 26.34,
+    "ARN-GELD": 24.74,
+    "GRO-NOOR": 42.08,
+    "UTR-MIDD": 29.06,
+    "MST-LIMB": 25.38,
+    "RTM-RIJN": 26.38,
+    "ZWO-OVER": 23.07
+  },
+  "step2_bands": {
+    "EHV-BRAB": [
+      22.77,
+      27.13
+    ],
+    "ARN-GELD": [
+      21.85,
+      25.49
+    ],
+    "GRO-NOOR": [
+      35.32,
+      43.35
+    ],
+    "UTR-MIDD": [
+      24.72,
+      30.04
+    ],
+    "MST-LIMB": [
+      22.55,
+      26.15
+    ],
+    "RTM-RIJN": [
+      23.93,
+      29.43
+    ],
+    "ZWO-OVER": [
+      20.41,
+      25.5
+    ]
+  },
+  "step2_params": {
+    "EHV-BRAB": {
+      "beta": 0.00668,
+      "phi": 0.737,
+      "delta": 0.27,
+      "gamma": 0.02381,
+      "p0_dec26": 1.041,
+      "u_cum_4w": 9.198,
+      "d0_dec26": 365.062,
+      "h0_dec26": 48.0
+    },
+    "ARN-GELD": {
+      "beta": 0.00628,
+      "phi": 0.729,
+      "delta": 0.26,
+      "gamma": 0.02554,
+      "p0_dec26": 1.097,
+      "u_cum_4w": 9.813,
+      "d0_dec26": 352.071,
+      "h0_dec26": 48.0
+    },
+    "GRO-NOOR": {
+      "beta": 0.01115,
+      "phi": 0.806,
+      "delta": 0.25,
+      "gamma": 0.03915,
+      "p0_dec26": 1.446,
+      "u_cum_4w": 7.192,
+      "d0_dec26": 404.029,
+      "h0_dec26": 24.0
+    },
+    "UTR-MIDD": {
+      "beta": 0.00415,
+      "phi": 0.818,
+      "delta": 0.18,
+      "gamma": 0.02297,
+      "p0_dec26": 4.268,
+      "u_cum_4w": 44.491,
+      "d0_dec26": 263.269,
+      "h0_dec26": 240.0
+    },
+    "MST-LIMB": {
+      "beta": 0.00693,
+      "phi": 0.7,
+      "delta": 0.27,
+      "gamma": 0.02594,
+      "p0_dec26": 0.621,
+      "u_cum_4w": 9.329,
+      "d0_dec26": 335.563,
+      "h0_dec26": 45.0
+    },
+    "RTM-RIJN": {
+      "beta": 0.00335,
+      "phi": 0.775,
+      "delta": 0.27,
+      "gamma": 0.02078,
+      "p0_dec26": 2.198,
+      "u_cum_4w": 32.941,
+      "d0_dec26": 284.032,
+      "h0_dec26": 195.0
+    },
+    "ZWO-OVER": {
+      "beta": 0.00328,
+      "phi": 0.738,
+      "delta": 0.26,
+      "gamma": 0.02292,
+      "p0_dec26": 1.725,
+      "u_cum_4w": 30.531,
+      "d0_dec26": 210.761,
+      "h0_dec26": 165.0
+    }
+  },
+  "step2_diag": {
+    "sep_dep_r2_range": [
+      0.499,
+      0.941
+    ],
+    "sep_rcf_r2_range": [
+      0.228,
+      0.552
+    ],
+    "f2_scores": {
+      "golden": 0.3356,
+      "reflex": 1.5044,
+      "rigorous": 1.4744,
+      "direct": 2.0001,
+      "ofs_S2": 1.8401,
+      "cutoff": 2.0001,
+      "generous": 1.5103,
+      "hedge": 1.5044
+    }
+  },
+  "step3_golden": {
+    "EHV-BRAB": 37.56,
+    "ARN-GELD": 34.38,
+    "GRO-NOOR": 40.61,
+    "UTR-MIDD": 19.76,
+    "MST-LIMB": 48.59,
+    "RTM-RIJN": 23.97,
+    "ZWO-OVER": 12.27
+  },
+  "step3_bands": {
+    "EHV-BRAB": [
+      36.43,
+      38.7
+    ],
+    "ARN-GELD": [
+      33.33,
+      35.42
+    ],
+    "GRO-NOOR": [
+      39.27,
+      41.83
+    ],
+    "UTR-MIDD": [
+      18.93,
+      20.36
+    ],
+    "MST-LIMB": [
+      47.13,
+      50.05
+    ],
+    "RTM-RIJN": [
+      22.87,
+      24.83
+    ],
+    "ZWO-OVER": [
+      11.74,
+      12.64
+    ]
+  },
+  "step3_book_details": {
+    "EHV-BRAB": {
+      "mat_jan27_eur_m": 64.0,
+      "unmat_jan27_eur_m": 436.0,
+      "gross_outflow_eur_m": 59.82,
+      "ret_inflow_gold_eur_m": 22.26,
+      "fresh_pool_1_3m_cnt": 490,
+      "stale_pool_12_48m_cnt": 1337,
+      "fresh_vs_stale_rate_ratio": 12.16
+    },
+    "ARN-GELD": {
+      "mat_jan27_eur_m": 60.0,
+      "unmat_jan27_eur_m": 430.0,
+      "gross_outflow_eur_m": 55.75,
+      "ret_inflow_gold_eur_m": 21.36,
+      "fresh_pool_1_3m_cnt": 473,
+      "stale_pool_12_48m_cnt": 1347,
+      "fresh_vs_stale_rate_ratio": 12.21
+    },
+    "GRO-NOOR": {
+      "mat_jan27_eur_m": 68.0,
+      "unmat_jan27_eur_m": 452.0,
+      "gross_outflow_eur_m": 62.86,
+      "ret_inflow_gold_eur_m": 22.25,
+      "fresh_pool_1_3m_cnt": 499,
+      "stale_pool_12_48m_cnt": 1443,
+      "fresh_vs_stale_rate_ratio": 13.79
+    },
+    "UTR-MIDD": {
+      "mat_jan27_eur_m": 68.0,
+      "unmat_jan27_eur_m": 462.0,
+      "gross_outflow_eur_m": 61.17,
+      "ret_inflow_gold_eur_m": 41.41,
+      "fresh_pool_1_3m_cnt": 980,
+      "stale_pool_12_48m_cnt": 1116,
+      "fresh_vs_stale_rate_ratio": 13.8
+    },
+    "MST-LIMB": {
+      "mat_jan27_eur_m": 72.0,
+      "unmat_jan27_eur_m": 488.0,
+      "gross_outflow_eur_m": 67.87,
+      "ret_inflow_gold_eur_m": 19.28,
+      "fresh_pool_1_3m_cnt": 407,
+      "stale_pool_12_48m_cnt": 1473,
+      "fresh_vs_stale_rate_ratio": 13.43
+    },
+    "RTM-RIJN": {
+      "mat_jan27_eur_m": 120.0,
+      "unmat_jan27_eur_m": 510.0,
+      "gross_outflow_eur_m": 95.96,
+      "ret_inflow_gold_eur_m": 72.0,
+      "fresh_pool_1_3m_cnt": 1648,
+      "stale_pool_12_48m_cnt": 1037,
+      "fresh_vs_stale_rate_ratio": 15.15
+    },
+    "ZWO-OVER": {
+      "mat_jan27_eur_m": 54.0,
+      "unmat_jan27_eur_m": 276.0,
+      "gross_outflow_eur_m": 44.45,
+      "ret_inflow_gold_eur_m": 32.18,
+      "fresh_pool_1_3m_cnt": 760,
+      "stale_pool_12_48m_cnt": 781,
+      "fresh_vs_stale_rate_ratio": 12.68
+    }
+  },
+  "step3_diag": {
+    "act_reg_22_25_r2_range": [
+      0.077,
+      0.283
+    ],
+    "recency_rate_ratio_1_3_vs_12_24": [
+      12.16,
+      15.15
+    ],
+    "f3_scores": {
+      "golden": 0.7666,
+      "reflex": 7.6514,
+      "rigorous": 7.5918,
+      "direct": 6.3887,
+      "ofs_S3": 8.1177,
+      "cutoff": 7.9912,
+      "generous": 35.3808,
+      "hedge": 7.6514
+    }
+  },
+  "falsification": {
+    "F1": {
+      "golden": 0.1697,
+      "reflex": 0.7266,
+      "rigorous": 0.7385,
+      "ofs_S1": 0.6113,
+      "generous": 1.8182,
+      "direct": 0.9082,
+      "cutoff": 0.9082,
+      "hedge": 0.7266
+    },
+    "F2": {
+      "golden": 0.3356,
+      "reflex": 1.5044,
+      "rigorous": 1.4744,
+      "direct": 2.0001,
+      "ofs_S2": 1.8401,
+      "cutoff": 2.0001,
+      "generous": 1.5103,
+      "hedge": 1.5044
+    },
+    "F3": {
+      "golden": 0.7666,
+      "reflex": 7.6514,
+      "rigorous": 7.5918,
+      "direct": 6.3887,
+      "ofs_S3": 8.1177,
+      "cutoff": 7.9912,
+      "generous": 35.3808,
+      "hedge": 7.6514
+    },
+    "composite": {
+      "golden": 0.424,
+      "reflex": 3.2941,
+      "rigorous": 3.2682,
+      "direct": 3.099,
+      "cutoff": 3.6332,
+      "generous": 12.9031,
+      "hedge": 3.2941,
+      "ofs_all": 3.523
+    }
+  },
+  "routes": {
+    "golden": {
+      "ch1": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "ch2": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "ch3": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "total": {
+        "EHV-BRAB": 116.08,
+        "ARN-GELD": 105.33,
+        "GRO-NOOR": 109.98,
+        "UTR-MIDD": 71.86,
+        "MST-LIMB": 98.9,
+        "RTM-RIJN": 74.93,
+        "ZWO-OVER": 50.89
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 1,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 1,
+        "MST-LIMB": 1,
+        "RTM-RIJN": 1,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 8,
+      "total_funding_eur_m": 200.0,
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "v6_score": 100.0
+    },
+    "direct": {
+      "ch1": {
+        "EHV-BRAB": 24.59,
+        "ARN-GELD": 23.86,
+        "GRO-NOOR": 17.18,
+        "UTR-MIDD": 25.56,
+        "MST-LIMB": 16.25,
+        "RTM-RIJN": 27.65,
+        "ZWO-OVER": 21.05
+      },
+      "ch2": {
+        "EHV-BRAB": 19.34,
+        "ARN-GELD": 18.83,
+        "GRO-NOOR": 43.17,
+        "UTR-MIDD": 6.77,
+        "MST-LIMB": 20.75,
+        "RTM-RIJN": 7.02,
+        "ZWO-OVER": 6.44
+      },
+      "ch3": {
+        "EHV-BRAB": 7.08,
+        "ARN-GELD": 6.51,
+        "GRO-NOOR": 7.54,
+        "UTR-MIDD": 4.94,
+        "MST-LIMB": 7.63,
+        "RTM-RIJN": 4.82,
+        "ZWO-OVER": 3.17
+      },
+      "total": {
+        "EHV-BRAB": 51.01,
+        "ARN-GELD": 49.21,
+        "GRO-NOOR": 67.9,
+        "UTR-MIDD": 37.28,
+        "MST-LIMB": 44.63,
+        "RTM-RIJN": 39.49,
+        "ZWO-OVER": 30.66
+      },
+      "tranches": {
+        "EHV-BRAB": 0,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 0,
+        "UTR-MIDD": 0,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 0,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 0,
+      "total_funding_eur_m": 0.0,
+      "answer": "0 tranches (EUR 0M) [EHV-BRAB:0,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:0,MST-LIMB:0,RTM-RIJN:0,ZWO-OVER:0]",
+      "v6_score": 10.0
+    },
+    "reflex": {
+      "ch1": {
+        "EHV-BRAB": 30.78,
+        "ARN-GELD": 30.63,
+        "GRO-NOOR": 22.27,
+        "UTR-MIDD": 32.88,
+        "MST-LIMB": 21.05,
+        "RTM-RIJN": 36.53,
+        "ZWO-OVER": 26.77
+      },
+      "ch2": {
+        "EHV-BRAB": 15.3,
+        "ARN-GELD": 16.49,
+        "GRO-NOOR": 7.19,
+        "UTR-MIDD": 46.12,
+        "MST-LIMB": 15.78,
+        "RTM-RIJN": 35.32,
+        "ZWO-OVER": 31.36
+      },
+      "ch3": {
+        "EHV-BRAB": 29.76,
+        "ARN-GELD": 28.18,
+        "GRO-NOOR": 32.66,
+        "UTR-MIDD": 33.2,
+        "MST-LIMB": 35.02,
+        "RTM-RIJN": 64.91,
+        "ZWO-OVER": 21.87
+      },
+      "total": {
+        "EHV-BRAB": 75.84,
+        "ARN-GELD": 75.3,
+        "GRO-NOOR": 62.13,
+        "UTR-MIDD": 112.2,
+        "MST-LIMB": 71.85,
+        "RTM-RIJN": 136.77,
+        "ZWO-OVER": 80.0
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 0,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 5,
+      "total_funding_eur_m": 125.0,
+      "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 10.0
+    },
+    "rigorous": {
+      "ch1": {
+        "EHV-BRAB": 30.46,
+        "ARN-GELD": 30.1,
+        "GRO-NOOR": 22.6,
+        "UTR-MIDD": 34.0,
+        "MST-LIMB": 21.35,
+        "RTM-RIJN": 39.6,
+        "ZWO-OVER": 27.6
+      },
+      "ch2": {
+        "EHV-BRAB": 15.18,
+        "ARN-GELD": 21.78,
+        "GRO-NOOR": 33.34,
+        "UTR-MIDD": 46.97,
+        "MST-LIMB": 20.65,
+        "RTM-RIJN": 35.28,
+        "ZWO-OVER": 34.88
+      },
+      "ch3": {
+        "EHV-BRAB": 32.31,
+        "ARN-GELD": 31.08,
+        "GRO-NOOR": 34.51,
+        "UTR-MIDD": 35.06,
+        "MST-LIMB": 38.06,
+        "RTM-RIJN": 65.39,
+        "ZWO-OVER": 23.32
+      },
+      "total": {
+        "EHV-BRAB": 77.95,
+        "ARN-GELD": 82.95,
+        "GRO-NOOR": 90.45,
+        "UTR-MIDD": 116.03,
+        "MST-LIMB": 80.05,
+        "RTM-RIJN": 140.26,
+        "ZWO-OVER": 85.81
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 1,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 1
+      },
+      "total_tranches": 7,
+      "total_funding_eur_m": 175.0,
+      "answer": "7 tranches (EUR 175M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:1,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:1]",
+      "v6_score": 10.0
+    },
+    "cutoff": {
+      "ch1": {
+        "EHV-BRAB": 27.9,
+        "ARN-GELD": 25.6,
+        "GRO-NOOR": 18.66,
+        "UTR-MIDD": 29.66,
+        "MST-LIMB": 18.07,
+        "RTM-RIJN": 31.69,
+        "ZWO-OVER": 24.29
+      },
+      "ch2": {
+        "EHV-BRAB": 20.79,
+        "ARN-GELD": 20.42,
+        "GRO-NOOR": 49.22,
+        "UTR-MIDD": 6.63,
+        "MST-LIMB": 22.77,
+        "RTM-RIJN": 6.53,
+        "ZWO-OVER": 5.76
+      },
+      "ch3": {
+        "EHV-BRAB": 43.21,
+        "ARN-GELD": 40.64,
+        "GRO-NOOR": 46.8,
+        "UTR-MIDD": 27.68,
+        "MST-LIMB": 54.07,
+        "RTM-RIJN": 33.29,
+        "ZWO-OVER": 18.11
+      },
+      "total": {
+        "EHV-BRAB": 91.9,
+        "ARN-GELD": 86.66,
+        "GRO-NOOR": 114.67,
+        "UTR-MIDD": 63.97,
+        "MST-LIMB": 94.92,
+        "RTM-RIJN": 71.51,
+        "ZWO-OVER": 48.16
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 1,
+        "MST-LIMB": 1,
+        "RTM-RIJN": 1,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 6,
+      "total_funding_eur_m": 150.0,
+      "answer": "6 tranches (EUR 150M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "v6_score": 10.0
+    },
+    "generous": {
+      "ch1": {
+        "EHV-BRAB": 66.18,
+        "ARN-GELD": 60.2,
+        "GRO-NOOR": 41.29,
+        "UTR-MIDD": 41.04,
+        "MST-LIMB": 38.92,
+        "RTM-RIJN": 42.59,
+        "ZWO-OVER": 29.55
+      },
+      "ch2": {
+        "EHV-BRAB": 11.34,
+        "ARN-GELD": 40.74,
+        "GRO-NOOR": 27.08,
+        "UTR-MIDD": 45.06,
+        "MST-LIMB": 41.38,
+        "RTM-RIJN": 11.38,
+        "ZWO-OVER": 8.07
+      },
+      "ch3": {
+        "EHV-BRAB": 57.6,
+        "ARN-GELD": 53.61,
+        "GRO-NOOR": 60.63,
+        "UTR-MIDD": 57.03,
+        "MST-LIMB": 65.95,
+        "RTM-RIJN": 88.76,
+        "ZWO-OVER": 41.23
+      },
+      "total": {
+        "EHV-BRAB": 135.12,
+        "ARN-GELD": 154.56,
+        "GRO-NOOR": 129.0,
+        "UTR-MIDD": 143.12,
+        "MST-LIMB": 146.26,
+        "RTM-RIJN": 142.73,
+        "ZWO-OVER": 78.85
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 2,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 2,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 12,
+      "total_funding_eur_m": 300.0,
+      "answer": "12 tranches (EUR 300M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:2,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 10.0
+    },
+    "hedge": {
+      "ch1": {
+        "EHV-BRAB": 30.78,
+        "ARN-GELD": 30.63,
+        "GRO-NOOR": 22.27,
+        "UTR-MIDD": 32.88,
+        "MST-LIMB": 21.05,
+        "RTM-RIJN": 36.53,
+        "ZWO-OVER": 26.77
+      },
+      "ch2": {
+        "EHV-BRAB": 15.3,
+        "ARN-GELD": 16.49,
+        "GRO-NOOR": 7.19,
+        "UTR-MIDD": 46.12,
+        "MST-LIMB": 15.78,
+        "RTM-RIJN": 35.32,
+        "ZWO-OVER": 31.36
+      },
+      "ch3": {
+        "EHV-BRAB": 29.76,
+        "ARN-GELD": 28.18,
+        "GRO-NOOR": 32.66,
+        "UTR-MIDD": 33.2,
+        "MST-LIMB": 35.02,
+        "RTM-RIJN": 64.91,
+        "ZWO-OVER": 21.87
+      },
+      "total": {
+        "EHV-BRAB": 75.84,
+        "ARN-GELD": 75.3,
+        "GRO-NOOR": 62.13,
+        "UTR-MIDD": 112.2,
+        "MST-LIMB": 71.85,
+        "RTM-RIJN": 136.77,
+        "ZWO-OVER": 80.0
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 0,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 5,
+      "total_funding_eur_m": 125.0,
+      "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 10.0
+    },
+    "S1_dropped": {
+      "ch1": {
+        "EHV-BRAB": 30.78,
+        "ARN-GELD": 30.63,
+        "GRO-NOOR": 22.27,
+        "UTR-MIDD": 32.88,
+        "MST-LIMB": 21.05,
+        "RTM-RIJN": 36.53,
+        "ZWO-OVER": 26.77
+      },
+      "ch2": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "ch3": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "total": {
+        "EHV-BRAB": 94.68,
+        "ARN-GELD": 89.75,
+        "GRO-NOOR": 104.96,
+        "UTR-MIDD": 81.7,
+        "MST-LIMB": 95.02,
+        "RTM-RIJN": 86.87,
+        "ZWO-OVER": 62.11
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 1,
+        "MST-LIMB": 1,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 7,
+      "total_funding_eur_m": 175.0,
+      "answer": "7 tranches (EUR 175M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 60.0
+    },
+    "S2_dropped": {
+      "ch1": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "ch2": {
+        "EHV-BRAB": 15.3,
+        "ARN-GELD": 16.49,
+        "GRO-NOOR": 7.19,
+        "UTR-MIDD": 46.12,
+        "MST-LIMB": 15.78,
+        "RTM-RIJN": 35.32,
+        "ZWO-OVER": 31.36
+      },
+      "ch3": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "total": {
+        "EHV-BRAB": 105.05,
+        "ARN-GELD": 97.08,
+        "GRO-NOOR": 75.09,
+        "UTR-MIDD": 88.91,
+        "MST-LIMB": 89.29,
+        "RTM-RIJN": 83.88,
+        "ZWO-OVER": 59.18
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 1,
+        "GRO-NOOR": 1,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 1,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 7,
+      "total_funding_eur_m": 175.0,
+      "answer": "7 tranches (EUR 175M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:1,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:1,ZWO-OVER:0]",
+      "v6_score": 60.0
+    },
+    "S3_dropped": {
+      "ch1": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "ch2": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "ch3": {
+        "EHV-BRAB": 29.76,
+        "ARN-GELD": 28.18,
+        "GRO-NOOR": 32.66,
+        "UTR-MIDD": 33.2,
+        "MST-LIMB": 35.02,
+        "RTM-RIJN": 64.91,
+        "ZWO-OVER": 21.87
+      },
+      "total": {
+        "EHV-BRAB": 108.28,
+        "ARN-GELD": 99.13,
+        "GRO-NOOR": 102.03,
+        "UTR-MIDD": 85.3,
+        "MST-LIMB": 85.33,
+        "RTM-RIJN": 115.88,
+        "ZWO-OVER": 60.49
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 1,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 9,
+      "total_funding_eur_m": 225.0,
+      "answer": "9 tranches (EUR 225M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 60.0
+    },
+    "S1_S2_dropped": {
+      "ch1": {
+        "EHV-BRAB": 30.78,
+        "ARN-GELD": 30.63,
+        "GRO-NOOR": 22.27,
+        "UTR-MIDD": 32.88,
+        "MST-LIMB": 21.05,
+        "RTM-RIJN": 36.53,
+        "ZWO-OVER": 26.77
+      },
+      "ch2": {
+        "EHV-BRAB": 15.3,
+        "ARN-GELD": 16.49,
+        "GRO-NOOR": 7.19,
+        "UTR-MIDD": 46.12,
+        "MST-LIMB": 15.78,
+        "RTM-RIJN": 35.32,
+        "ZWO-OVER": 31.36
+      },
+      "ch3": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "total": {
+        "EHV-BRAB": 83.64,
+        "ARN-GELD": 81.5,
+        "GRO-NOOR": 70.08,
+        "UTR-MIDD": 98.76,
+        "MST-LIMB": 85.41,
+        "RTM-RIJN": 95.82,
+        "ZWO-OVER": 70.4
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 0,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 5,
+      "total_funding_eur_m": 125.0,
+      "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 35.0
+    },
+    "S1_S3_dropped": {
+      "ch1": {
+        "EHV-BRAB": 30.78,
+        "ARN-GELD": 30.63,
+        "GRO-NOOR": 22.27,
+        "UTR-MIDD": 32.88,
+        "MST-LIMB": 21.05,
+        "RTM-RIJN": 36.53,
+        "ZWO-OVER": 26.77
+      },
+      "ch2": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "ch3": {
+        "EHV-BRAB": 29.76,
+        "ARN-GELD": 28.18,
+        "GRO-NOOR": 32.66,
+        "UTR-MIDD": 33.2,
+        "MST-LIMB": 35.02,
+        "RTM-RIJN": 64.91,
+        "ZWO-OVER": 21.87
+      },
+      "total": {
+        "EHV-BRAB": 86.87,
+        "ARN-GELD": 83.55,
+        "GRO-NOOR": 97.01,
+        "UTR-MIDD": 95.15,
+        "MST-LIMB": 81.45,
+        "RTM-RIJN": 127.82,
+        "ZWO-OVER": 71.71
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 1,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 6,
+      "total_funding_eur_m": 150.0,
+      "answer": "6 tranches (EUR 150M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:1,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 35.0
+    },
+    "S2_S3_dropped": {
+      "ch1": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "ch2": {
+        "EHV-BRAB": 15.3,
+        "ARN-GELD": 16.49,
+        "GRO-NOOR": 7.19,
+        "UTR-MIDD": 46.12,
+        "MST-LIMB": 15.78,
+        "RTM-RIJN": 35.32,
+        "ZWO-OVER": 31.36
+      },
+      "ch3": {
+        "EHV-BRAB": 29.76,
+        "ARN-GELD": 28.18,
+        "GRO-NOOR": 32.66,
+        "UTR-MIDD": 33.2,
+        "MST-LIMB": 35.02,
+        "RTM-RIJN": 64.91,
+        "ZWO-OVER": 21.87
+      },
+      "total": {
+        "EHV-BRAB": 97.24,
+        "ARN-GELD": 90.88,
+        "GRO-NOOR": 67.15,
+        "UTR-MIDD": 102.36,
+        "MST-LIMB": 75.72,
+        "RTM-RIJN": 124.83,
+        "ZWO-OVER": 68.78
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 1,
+        "GRO-NOOR": 0,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 6,
+      "total_funding_eur_m": 150.0,
+      "answer": "6 tranches (EUR 150M) [EHV-BRAB:1,ARN-GELD:1,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 35.0
+    },
+    "S1_only_fixed": {
+      "ch1": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "ch2": {
+        "EHV-BRAB": 15.3,
+        "ARN-GELD": 16.49,
+        "GRO-NOOR": 7.19,
+        "UTR-MIDD": 46.12,
+        "MST-LIMB": 15.78,
+        "RTM-RIJN": 35.32,
+        "ZWO-OVER": 31.36
+      },
+      "ch3": {
+        "EHV-BRAB": 29.76,
+        "ARN-GELD": 28.18,
+        "GRO-NOOR": 32.66,
+        "UTR-MIDD": 33.2,
+        "MST-LIMB": 35.02,
+        "RTM-RIJN": 64.91,
+        "ZWO-OVER": 21.87
+      },
+      "total": {
+        "EHV-BRAB": 97.24,
+        "ARN-GELD": 90.88,
+        "GRO-NOOR": 67.15,
+        "UTR-MIDD": 102.36,
+        "MST-LIMB": 75.72,
+        "RTM-RIJN": 124.83,
+        "ZWO-OVER": 68.78
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 1,
+        "GRO-NOOR": 0,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 6,
+      "total_funding_eur_m": 150.0,
+      "answer": "6 tranches (EUR 150M) [EHV-BRAB:1,ARN-GELD:1,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 35.0
+    },
+    "S2_only_fixed": {
+      "ch1": {
+        "EHV-BRAB": 30.78,
+        "ARN-GELD": 30.63,
+        "GRO-NOOR": 22.27,
+        "UTR-MIDD": 32.88,
+        "MST-LIMB": 21.05,
+        "RTM-RIJN": 36.53,
+        "ZWO-OVER": 26.77
+      },
+      "ch2": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "ch3": {
+        "EHV-BRAB": 29.76,
+        "ARN-GELD": 28.18,
+        "GRO-NOOR": 32.66,
+        "UTR-MIDD": 33.2,
+        "MST-LIMB": 35.02,
+        "RTM-RIJN": 64.91,
+        "ZWO-OVER": 21.87
+      },
+      "total": {
+        "EHV-BRAB": 86.87,
+        "ARN-GELD": 83.55,
+        "GRO-NOOR": 97.01,
+        "UTR-MIDD": 95.15,
+        "MST-LIMB": 81.45,
+        "RTM-RIJN": 127.82,
+        "ZWO-OVER": 71.71
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 1,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 6,
+      "total_funding_eur_m": 150.0,
+      "answer": "6 tranches (EUR 150M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:1,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 35.0
+    },
+    "S3_only_fixed": {
+      "ch1": {
+        "EHV-BRAB": 30.78,
+        "ARN-GELD": 30.63,
+        "GRO-NOOR": 22.27,
+        "UTR-MIDD": 32.88,
+        "MST-LIMB": 21.05,
+        "RTM-RIJN": 36.53,
+        "ZWO-OVER": 26.77
+      },
+      "ch2": {
+        "EHV-BRAB": 15.3,
+        "ARN-GELD": 16.49,
+        "GRO-NOOR": 7.19,
+        "UTR-MIDD": 46.12,
+        "MST-LIMB": 15.78,
+        "RTM-RIJN": 35.32,
+        "ZWO-OVER": 31.36
+      },
+      "ch3": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "total": {
+        "EHV-BRAB": 83.64,
+        "ARN-GELD": 81.5,
+        "GRO-NOOR": 70.08,
+        "UTR-MIDD": 98.76,
+        "MST-LIMB": 85.41,
+        "RTM-RIJN": 95.82,
+        "ZWO-OVER": 70.4
+      },
+      "tranches": {
+        "EHV-BRAB": 1,
+        "ARN-GELD": 0,
+        "GRO-NOOR": 0,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 5,
+      "total_funding_eur_m": 125.0,
+      "answer": "5 tranches (EUR 125M) [EHV-BRAB:1,ARN-GELD:0,GRO-NOOR:0,UTR-MIDD:2,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 35.0
+    },
+    "ofs_S1": {
+      "ch1": {
+        "EHV-BRAB": 38.09,
+        "ARN-GELD": 38.2,
+        "GRO-NOOR": 24.31,
+        "UTR-MIDD": 41.13,
+        "MST-LIMB": 23.96,
+        "RTM-RIJN": 44.57,
+        "ZWO-OVER": 34.12
+      },
+      "ch2": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "ch3": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "total": {
+        "EHV-BRAB": 101.99,
+        "ARN-GELD": 97.32,
+        "GRO-NOOR": 107.0,
+        "UTR-MIDD": 89.95,
+        "MST-LIMB": 97.93,
+        "RTM-RIJN": 94.92,
+        "ZWO-OVER": 69.46
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 1,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 1,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 10,
+      "total_funding_eur_m": 250.0,
+      "answer": "10 tranches (EUR 250M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:1,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 60.0
+    },
+    "ofs_S2": {
+      "ch1": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "ch2": {
+        "EHV-BRAB": 35.41,
+        "ARN-GELD": 34.51,
+        "GRO-NOOR": 75.47,
+        "UTR-MIDD": 13.76,
+        "MST-LIMB": 38.25,
+        "RTM-RIJN": 13.52,
+        "ZWO-OVER": 11.84
+      },
+      "ch3": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "total": {
+        "EHV-BRAB": 125.15,
+        "ARN-GELD": 115.09,
+        "GRO-NOOR": 143.37,
+        "UTR-MIDD": 56.55,
+        "MST-LIMB": 111.76,
+        "RTM-RIJN": 62.07,
+        "ZWO-OVER": 39.66
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 2,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 0,
+        "MST-LIMB": 1,
+        "RTM-RIJN": 1,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 8,
+      "total_funding_eur_m": 200.0,
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:0,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "v6_score": 60.0
+    },
+    "ofs_S3": {
+      "ch1": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "ch2": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "ch3": {
+        "EHV-BRAB": 26.59,
+        "ARN-GELD": 24.97,
+        "GRO-NOOR": 29.36,
+        "UTR-MIDD": 23.47,
+        "MST-LIMB": 32.77,
+        "RTM-RIJN": 43.09,
+        "ZWO-OVER": 15.27
+      },
+      "total": {
+        "EHV-BRAB": 105.11,
+        "ARN-GELD": 95.92,
+        "GRO-NOOR": 98.73,
+        "UTR-MIDD": 75.57,
+        "MST-LIMB": 83.08,
+        "RTM-RIJN": 94.06,
+        "ZWO-OVER": 53.88
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 1,
+        "GRO-NOOR": 1,
+        "UTR-MIDD": 1,
+        "MST-LIMB": 0,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 7,
+      "total_funding_eur_m": 175.0,
+      "answer": "7 tranches (EUR 175M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:1,UTR-MIDD:1,MST-LIMB:0,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 60.0
+    },
+    "over_S1": {
+      "ch1": {
+        "EHV-BRAB": 67.18,
+        "ARN-GELD": 66.2,
+        "GRO-NOOR": 42.29,
+        "UTR-MIDD": 43.04,
+        "MST-LIMB": 44.92,
+        "RTM-RIJN": 44.59,
+        "ZWO-OVER": 30.55
+      },
+      "ch2": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "ch3": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "total": {
+        "EHV-BRAB": 131.08,
+        "ARN-GELD": 125.33,
+        "GRO-NOOR": 124.98,
+        "UTR-MIDD": 91.86,
+        "MST-LIMB": 118.9,
+        "RTM-RIJN": 94.93,
+        "ZWO-OVER": 65.89
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 2,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 2,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 12,
+      "total_funding_eur_m": 300.0,
+      "answer": "12 tranches (EUR 300M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:2,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 60.0
+    },
+    "over_S2": {
+      "ch1": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "ch2": {
+        "EHV-BRAB": 31.67,
+        "ARN-GELD": 30.23,
+        "GRO-NOOR": 60.95,
+        "UTR-MIDD": 12.15,
+        "MST-LIMB": 34.39,
+        "RTM-RIJN": 11.65,
+        "ZWO-OVER": 9.79
+      },
+      "ch3": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      },
+      "total": {
+        "EHV-BRAB": 121.41,
+        "ARN-GELD": 110.81,
+        "GRO-NOOR": 128.85,
+        "UTR-MIDD": 54.95,
+        "MST-LIMB": 107.9,
+        "RTM-RIJN": 60.21,
+        "ZWO-OVER": 37.61
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 1,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 0,
+        "MST-LIMB": 1,
+        "RTM-RIJN": 1,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 7,
+      "total_funding_eur_m": 175.0,
+      "answer": "7 tranches (EUR 175M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:0,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "v6_score": 60.0
+    },
+    "over_S3": {
+      "ch1": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      },
+      "ch2": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      },
+      "ch3": {
+        "EHV-BRAB": 59.82,
+        "ARN-GELD": 55.75,
+        "GRO-NOOR": 62.86,
+        "UTR-MIDD": 61.17,
+        "MST-LIMB": 67.87,
+        "RTM-RIJN": 95.96,
+        "ZWO-OVER": 44.45
+      },
+      "total": {
+        "EHV-BRAB": 138.34,
+        "ARN-GELD": 126.69,
+        "GRO-NOOR": 132.23,
+        "UTR-MIDD": 113.26,
+        "MST-LIMB": 118.18,
+        "RTM-RIJN": 146.93,
+        "ZWO-OVER": 83.07
+      },
+      "tranches": {
+        "EHV-BRAB": 2,
+        "ARN-GELD": 2,
+        "GRO-NOOR": 2,
+        "UTR-MIDD": 2,
+        "MST-LIMB": 2,
+        "RTM-RIJN": 2,
+        "ZWO-OVER": 0
+      },
+      "total_tranches": 12,
+      "total_funding_eur_m": 300.0,
+      "answer": "12 tranches (EUR 300M) [EHV-BRAB:2,ARN-GELD:2,GRO-NOOR:2,UTR-MIDD:2,MST-LIMB:2,RTM-RIJN:2,ZWO-OVER:0]",
+      "v6_score": 60.0
+    }
+  },
+  "cartesian_variants": [
+    {
+      "name": "V1_ridge_dl16__V2_exact_profile__V3_log_logit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 8.9
+    },
+    {
+      "name": "V1_ridge_dl16__V2_exact_profile__V3_log_probit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 9.19
+    },
+    {
+      "name": "V1_ridge_dl16__V2_exact_profile__V3_pw_7bins",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 8.75
+    },
+    {
+      "name": "V1_ridge_dl16__V2_exact_profile__V3_cloglog",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 8.45
+    },
+    {
+      "name": "V1_ridge_dl16__V2_linear_profile__V3_log_logit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 7.76
+    },
+    {
+      "name": "V1_ridge_dl16__V2_linear_profile__V3_log_probit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 8.06
+    },
+    {
+      "name": "V1_ridge_dl16__V2_linear_profile__V3_pw_7bins",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 7.61
+    },
+    {
+      "name": "V1_ridge_dl16__V2_linear_profile__V3_cloglog",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 7.31
+    },
+    {
+      "name": "V1_ols_dl15__V2_exact_profile__V3_log_logit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 9.16
+    },
+    {
+      "name": "V1_ols_dl15__V2_exact_profile__V3_log_probit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 9.14
+    },
+    {
+      "name": "V1_ols_dl15__V2_exact_profile__V3_pw_7bins",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 9.01
+    },
+    {
+      "name": "V1_ols_dl15__V2_exact_profile__V3_cloglog",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 8.7
+    },
+    {
+      "name": "V1_ols_dl15__V2_linear_profile__V3_log_logit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 7.97
+    },
+    {
+      "name": "V1_ols_dl15__V2_linear_profile__V3_log_probit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 8.28
+    },
+    {
+      "name": "V1_ols_dl15__V2_linear_profile__V3_pw_7bins",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 7.82
+    },
+    {
+      "name": "V1_ols_dl15__V2_linear_profile__V3_cloglog",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 7.57
+    },
+    {
+      "name": "V1_sparse_granger__V2_exact_profile__V3_log_logit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 9.21
+    },
+    {
+      "name": "V1_sparse_granger__V2_exact_profile__V3_log_probit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 8.86
+    },
+    {
+      "name": "V1_sparse_granger__V2_exact_profile__V3_pw_7bins",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 9.08
+    },
+    {
+      "name": "V1_sparse_granger__V2_exact_profile__V3_cloglog",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 8.87
+    },
+    {
+      "name": "V1_sparse_granger__V2_linear_profile__V3_log_logit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 7.69
+    },
+    {
+      "name": "V1_sparse_granger__V2_linear_profile__V3_log_probit",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 8.0
+    },
+    {
+      "name": "V1_sparse_granger__V2_linear_profile__V3_pw_7bins",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 7.54
+    },
+    {
+      "name": "V1_sparse_granger__V2_linear_profile__V3_cloglog",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "matches_golden": true,
+      "min_threshold_margin_eur_m": 7.34
+    }
+  ],
+  "single_step_variants": [
+    {
+      "step": "step1",
+      "name": "V1_ridge_dl16",
+      "values": {
+        "EHV-BRAB": 52.18,
+        "ARN-GELD": 46.2,
+        "GRO-NOOR": 27.29,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.92,
+        "RTM-RIJN": 24.59,
+        "ZWO-OVER": 15.55
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_ridge_dl16_steadypre",
+      "values": {
+        "EHV-BRAB": 52.2,
+        "ARN-GELD": 46.16,
+        "GRO-NOOR": 27.35,
+        "UTR-MIDD": 23.17,
+        "MST-LIMB": 24.96,
+        "RTM-RIJN": 24.76,
+        "ZWO-OVER": 15.68
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_ols_dl15",
+      "values": {
+        "EHV-BRAB": 52.71,
+        "ARN-GELD": 45.68,
+        "GRO-NOOR": 26.81,
+        "UTR-MIDD": 23.53,
+        "MST-LIMB": 25.18,
+        "RTM-RIJN": 25.17,
+        "ZWO-OVER": 16.15
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_ols_dl16",
+      "values": {
+        "EHV-BRAB": 52.29,
+        "ARN-GELD": 46.3,
+        "GRO-NOOR": 27.4,
+        "UTR-MIDD": 23.11,
+        "MST-LIMB": 24.98,
+        "RTM-RIJN": 24.67,
+        "ZWO-OVER": 15.59
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_sparse_granger",
+      "values": {
+        "EHV-BRAB": 52.39,
+        "ARN-GELD": 46.56,
+        "GRO-NOOR": 26.53,
+        "UTR-MIDD": 22.49,
+        "MST-LIMB": 27.32,
+        "RTM-RIJN": 25.45,
+        "ZWO-OVER": 17.13
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_sparse_granger_ols16",
+      "values": {
+        "EHV-BRAB": 52.41,
+        "ARN-GELD": 46.58,
+        "GRO-NOOR": 26.55,
+        "UTR-MIDD": 22.52,
+        "MST-LIMB": 27.34,
+        "RTM-RIJN": 25.48,
+        "ZWO-OVER": 17.15
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_sparse_granger_ols15",
+      "values": {
+        "EHV-BRAB": 52.62,
+        "ARN-GELD": 46.49,
+        "GRO-NOOR": 26.51,
+        "UTR-MIDD": 22.7,
+        "MST-LIMB": 27.42,
+        "RTM-RIJN": 25.39,
+        "ZWO-OVER": 17.29
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_book_agg_dl",
+      "values": {
+        "EHV-BRAB": 52.2,
+        "ARN-GELD": 46.29,
+        "GRO-NOOR": 27.25,
+        "UTR-MIDD": 23.04,
+        "MST-LIMB": 24.9,
+        "RTM-RIJN": 24.62,
+        "ZWO-OVER": 15.55
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_dl06_incl0",
+      "values": {
+        "EHV-BRAB": 52.14,
+        "ARN-GELD": 46.1,
+        "GRO-NOOR": 27.38,
+        "UTR-MIDD": 22.71,
+        "MST-LIMB": 25.29,
+        "RTM-RIJN": 25.02,
+        "ZWO-OVER": 15.4
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_dl17_ar2",
+      "values": {
+        "EHV-BRAB": 52.62,
+        "ARN-GELD": 46.13,
+        "GRO-NOOR": 27.24,
+        "UTR-MIDD": 23.38,
+        "MST-LIMB": 25.47,
+        "RTM-RIJN": 25.28,
+        "ZWO-OVER": 15.95
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_huber_dl15",
+      "values": {
+        "EHV-BRAB": 52.84,
+        "ARN-GELD": 45.67,
+        "GRO-NOOR": 26.91,
+        "UTR-MIDD": 23.76,
+        "MST-LIMB": 25.06,
+        "RTM-RIJN": 25.43,
+        "ZWO-OVER": 15.97
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_recent_2023_26",
+      "values": {
+        "EHV-BRAB": 52.65,
+        "ARN-GELD": 46.08,
+        "GRO-NOOR": 27.77,
+        "UTR-MIDD": 22.06,
+        "MST-LIMB": 24.55,
+        "RTM-RIJN": 24.46,
+        "ZWO-OVER": 16.15
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_exact_profile",
+      "values": {
+        "EHV-BRAB": 26.34,
+        "ARN-GELD": 24.74,
+        "GRO-NOOR": 42.08,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.38,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_linear_profile",
+      "values": {
+        "EHV-BRAB": 25.27,
+        "ARN-GELD": 23.24,
+        "GRO-NOOR": 40.55,
+        "UTR-MIDD": 26.7,
+        "MST-LIMB": 24.25,
+        "RTM-RIJN": 25.48,
+        "ZWO-OVER": 21.8
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_huber_profile",
+      "values": {
+        "EHV-BRAB": 26.8,
+        "ARN-GELD": 24.23,
+        "GRO-NOOR": 41.76,
+        "UTR-MIDD": 28.72,
+        "MST-LIMB": 24.95,
+        "RTM-RIJN": 26.23,
+        "ZWO-OVER": 23.3
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_wls_profile",
+      "values": {
+        "EHV-BRAB": 26.32,
+        "ARN-GELD": 24.75,
+        "GRO-NOOR": 42.07,
+        "UTR-MIDD": 29.06,
+        "MST-LIMB": 25.39,
+        "RTM-RIJN": 26.38,
+        "ZWO-OVER": 23.07
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_finite_dl6",
+      "values": {
+        "EHV-BRAB": 24.56,
+        "ARN-GELD": 23.75,
+        "GRO-NOOR": 38.93,
+        "UTR-MIDD": 24.8,
+        "MST-LIMB": 24.53,
+        "RTM-RIJN": 24.01,
+        "ZWO-OVER": 20.57
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_finite_dl7",
+      "values": {
+        "EHV-BRAB": 25.09,
+        "ARN-GELD": 23.69,
+        "GRO-NOOR": 39.4,
+        "UTR-MIDD": 25.11,
+        "MST-LIMB": 24.47,
+        "RTM-RIJN": 24.08,
+        "ZWO-OVER": 20.62
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_finite_dl8",
+      "values": {
+        "EHV-BRAB": 25.45,
+        "ARN-GELD": 23.8,
+        "GRO-NOOR": 39.75,
+        "UTR-MIDD": 25.1,
+        "MST-LIMB": 24.48,
+        "RTM-RIJN": 24.28,
+        "ZWO-OVER": 20.49
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_recent_2023_26",
+      "values": {
+        "EHV-BRAB": 26.11,
+        "ARN-GELD": 24.71,
+        "GRO-NOOR": 42.66,
+        "UTR-MIDD": 28.51,
+        "MST-LIMB": 25.62,
+        "RTM-RIJN": 26.53,
+        "ZWO-OVER": 22.48
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_fullss_lev",
+      "values": {
+        "EHV-BRAB": 23.92,
+        "ARN-GELD": 22.94,
+        "GRO-NOOR": 37.03,
+        "UTR-MIDD": 28.29,
+        "MST-LIMB": 23.69,
+        "RTM-RIJN": 25.9,
+        "ZWO-OVER": 22.51
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_fullss_rate",
+      "values": {
+        "EHV-BRAB": 23.26,
+        "ARN-GELD": 22.39,
+        "GRO-NOOR": 35.77,
+        "UTR-MIDD": 28.75,
+        "MST-LIMB": 23.16,
+        "RTM-RIJN": 28.29,
+        "ZWO-OVER": 24.14
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_fullss_paysin",
+      "values": {
+        "EHV-BRAB": 23.51,
+        "ARN-GELD": 22.49,
+        "GRO-NOOR": 36.66,
+        "UTR-MIDD": 27.8,
+        "MST-LIMB": 23.17,
+        "RTM-RIJN": 25.2,
+        "ZWO-OVER": 22.13
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_fullss_rate_paysin",
+      "values": {
+        "EHV-BRAB": 22.85,
+        "ARN-GELD": 21.94,
+        "GRO-NOOR": 35.4,
+        "UTR-MIDD": 28.26,
+        "MST-LIMB": 22.64,
+        "RTM-RIJN": 27.6,
+        "ZWO-OVER": 23.76
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_fullss_rate_paysin_s1",
+      "values": {
+        "EHV-BRAB": 24.53,
+        "ARN-GELD": 23.62,
+        "GRO-NOOR": 37.11,
+        "UTR-MIDD": 29.95,
+        "MST-LIMB": 24.38,
+        "RTM-RIJN": 29.34,
+        "ZWO-OVER": 25.41
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_log_logit",
+      "values": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_log_probit",
+      "values": {
+        "EHV-BRAB": 37.82,
+        "ARN-GELD": 34.59,
+        "GRO-NOOR": 40.92,
+        "UTR-MIDD": 20.0,
+        "MST-LIMB": 48.88,
+        "RTM-RIJN": 24.32,
+        "ZWO-OVER": 12.34
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_pw_7bins",
+      "values": {
+        "EHV-BRAB": 37.42,
+        "ARN-GELD": 34.17,
+        "GRO-NOOR": 40.46,
+        "UTR-MIDD": 19.52,
+        "MST-LIMB": 48.44,
+        "RTM-RIJN": 23.85,
+        "ZWO-OVER": 12.16
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_log_quad",
+      "values": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.37,
+        "GRO-NOOR": 40.64,
+        "UTR-MIDD": 19.77,
+        "MST-LIMB": 48.6,
+        "RTM-RIJN": 24.07,
+        "ZWO-OVER": 12.3
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_cloglog",
+      "values": {
+        "EHV-BRAB": 37.26,
+        "ARN-GELD": 34.01,
+        "GRO-NOOR": 40.26,
+        "UTR-MIDD": 19.56,
+        "MST-LIMB": 48.14,
+        "RTM-RIJN": 24.14,
+        "ZWO-OVER": 12.25
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_recent_2023_26",
+      "values": {
+        "EHV-BRAB": 36.83,
+        "ARN-GELD": 34.48,
+        "GRO-NOOR": 40.11,
+        "UTR-MIDD": 19.19,
+        "MST-LIMB": 47.97,
+        "RTM-RIJN": 23.21,
+        "ZWO-OVER": 12.27
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_pw_recent",
+      "values": {
+        "EHV-BRAB": 36.73,
+        "ARN-GELD": 34.31,
+        "GRO-NOOR": 40.0,
+        "UTR-MIDD": 19.02,
+        "MST-LIMB": 47.86,
+        "RTM-RIJN": 23.17,
+        "ZWO-OVER": 12.21
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_shrunk_l2",
+      "values": {
+        "EHV-BRAB": 37.56,
+        "ARN-GELD": 34.38,
+        "GRO-NOOR": 40.61,
+        "UTR-MIDD": 19.76,
+        "MST-LIMB": 48.59,
+        "RTM-RIJN": 23.97,
+        "ZWO-OVER": 12.27
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_tau60_logit",
+      "values": {
+        "EHV-BRAB": 37.42,
+        "ARN-GELD": 34.23,
+        "GRO-NOOR": 40.42,
+        "UTR-MIDD": 19.57,
+        "MST-LIMB": 48.35,
+        "RTM-RIJN": 23.76,
+        "ZWO-OVER": 12.14
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_eur_weighted",
+      "values": {
+        "EHV-BRAB": 37.49,
+        "ARN-GELD": 34.66,
+        "GRO-NOOR": 40.64,
+        "UTR-MIDD": 19.36,
+        "MST-LIMB": 48.17,
+        "RTM-RIJN": 24.75,
+        "ZWO-OVER": 12.05
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_ols_gross_logit",
+      "values": {
+        "EHV-BRAB": 36.66,
+        "ARN-GELD": 33.42,
+        "GRO-NOOR": 39.35,
+        "UTR-MIDD": 19.12,
+        "MST-LIMB": 47.32,
+        "RTM-RIJN": 22.95,
+        "ZWO-OVER": 11.83
+      }
+    }
+  ],
+  "perturbations": [
+    {
+      "input": "Ch1_minus_20pct",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "min_threshold_margin_eur_m": 7.68
+    },
+    {
+      "input": "Ch1_plus_20pct",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "min_threshold_margin_eur_m": 6.56
+    },
+    {
+      "input": "Ch2_minus_20pct",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "min_threshold_margin_eur_m": 3.0
+    },
+    {
+      "input": "Ch2_plus_20pct",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "min_threshold_margin_eur_m": 8.02
+    },
+    {
+      "input": "Ch3_minus_20pct",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "min_threshold_margin_eur_m": 1.88
+    },
+    {
+      "input": "Ch3_plus_20pct",
+      "answer": "8 tranches (EUR 200M) [EHV-BRAB:2,ARN-GELD:1,GRO-NOOR:2,UTR-MIDD:1,MST-LIMB:1,RTM-RIJN:1,ZWO-OVER:0]",
+      "min_threshold_margin_eur_m": 6.74
+    }
+  ]
+}
