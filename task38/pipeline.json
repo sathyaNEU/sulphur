@@ -3,13 +3,13 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "BUILD",
-  "stage": 3,
+  "status": "READY",
+  "stage": 5,
   "architecture": 3,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "call": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.71 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 57.11 M) and Rule A (AUD 59.67 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 22.44 M).",
-  "resume": "Stage 3 BUILD complete (architecture 3, 15/15 gates PASS: 0 FAIL, 0 BLOCK, 0 LEAK, 0 construction tells, audit_containers 0 FAIL / 0 WARN, byte-identical rebuild PASS, surface PASS): run Stage 4 isolated leak-reader and determinism-judge in parallel.",
+  "resume": "Stage 5 READY (architecture 3): author voice rewrite on prompt.txt (voice-check.py --rewrite), /approve task38, and upload target.zip, golden.zip, and submission.md blocks to platform for Response 1.",
   "archived_architectures": [
     {
       "architecture": 2,
@@ -241,8 +241,25 @@
     "date": "2026-12-12"
   },
   "leak": {
-    "verdict": "REVIEW (0 LEAK, 3 benign REVIEW lines: Sweep 4 minute PDF common nouns, Sweep 6 minute PDF candidate alert table, Sweep 8 account_auth_posture registered_device_count; pending Stage 4 leak-reader)",
+    "verdict": "PASS",
+    "mechanical": "REVIEW (0 LEAK, 3 benign REVIEW lines: Sweep 4 minute PDF common nouns, Sweep 6 minute PDF candidate alert table, Sweep 8 account_auth_posture registered_device_count)",
+    "reader_pass": 1,
+    "reader_verdict": "NO LEAK (isolated leak-reader confirmed all 6 questions clean and ruled all 3 REVIEW lines harmless)",
     "report": "task38/leak_check_report.md",
+    "date": "2026-12-12"
+  },
+  "judge": {
+    "mode": "determinism",
+    "pass": 1,
+    "verdict": "DETERMINISTIC",
+    "disposition": "FIX_NOW (applied to submission.md and Step 3 Rule B band only; prompt.txt, target.zip, golden.zip, and all graded point figures unchanged)",
+    "report": "task38/determinism_check_report.md",
+    "rivals_checked": "24-row fork battery + distinct families (weekly HMM, saturated TWFE, zero-SMS anchor, within-account FE WLS) + 64/64 Cartesian variants (0 flips, 6.60x margin) + 6/6 forcing + 300/300 bootstrap across 3 seeds (380301, 12345, 99999); giveaways none",
+    "md5_frozen": {
+      "prompt.txt": "6036c4a8e0686f6e095da10f6d88f164",
+      "target.zip": "eccf3d29d56be25d4f48f0d8014a3867",
+      "golden.zip": "e83d42191d9c1c954067aae73e2ec7a9"
+    },
     "date": "2026-12-12"
   },
   "containers": {
@@ -250,12 +267,13 @@
     "date": "2026-12-12"
   },
   "duplicate_check": {
-    "heart_verdict": "WARN (0 BLOCK; non-blocking lineage/recency/house_lesson WARNs)",
+    "heart_verdict": "WARN (0 BLOCK; non-blocking lineage/house_lesson WARNs; forum set to regulator_or_inspector)",
     "surface_verdict": "PASS",
+    "audit_queue": "CLEAR (frame=1/6, 0 BLOCK, 0 WARN)",
     "date": "2026-12-12"
   },
   "checks": {
-    "verdict": "PASS",
+    "verdict": "PASS (264 assertions passed, 0 failed)",
     "date": "2026-12-12"
   },
   "verify": {
@@ -274,6 +292,6 @@
     "prompt.txt": "6036c4a8e0686f6e095da10f6d88f164",
     "target.zip": "eccf3d29d56be25d4f48f0d8014a3867",
     "golden.zip": "e83d42191d9c1c954067aae73e2ec7a9",
-    "submission.md": "6933a2cb85bb200ed5ac166b5acd3d00"
+    "submission.md": "b3acfb3637a7dfb1a47906ccafb18d3a"
   }
 }

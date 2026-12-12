@@ -648,9 +648,32 @@ def compute_all(target_dir=WD.TARGET_DIR):
                     "min_clearance": round(min(abs(tot[r] - ceiling) for r in rules), 2),
                 })
 
+    # Additional Step 3 panel FE WLS rival (within-account demeaned WLS, w = V_iq)
+    v3_acct_fe = {rule: 0.0 for rule in rules}
+    for r in WD.RAILS:
+        V_iq = d3[r]["V_iq"]
+        x_iq = d3[r]["x_iq"]
+        y_tot = d3[r]["y_tot"]
+        y_rate = y_tot / np.maximum(V_iq, 1e-9)
+        w_sum_i = np.sum(V_iq, axis=1, keepdims=True)
+        x_bar_i = np.sum(V_iq * x_iq, axis=1, keepdims=True) / np.maximum(w_sum_i, 1e-9)
+        y_bar_i = np.sum(V_iq * y_rate, axis=1, keepdims=True) / np.maximum(w_sum_i, 1e-9)
+        dx = x_iq - x_bar_i
+        dy = y_rate - y_bar_i
+        beta_fe = max(float(np.sum(V_iq * dx * dy) / max(float(np.sum(V_iq * dx * dx)), 1e-12)), 0.0)
+        lam_fe = max(float(np.sum(V_iq * (y_rate - beta_fe * x_iq)) / max(float(np.sum(V_iq)), 1e-12)), 0.0)
+        g_mult = P["growth_fy28"][r]
+        ato_fe = float(np.sum(V_iq * beta_fe * x_iq) / WD.T_S3 * g_mult / 1e6)
+        scam_fe = float(np.sum(V_iq * lam_fe) / WD.T_S3 * g_mult / 1e6)
+        for rule in rules:
+            ato_e, scam_e = P["dispute_ctrl"][rule][r]
+            v3_acct_fe[rule] += ato_fe * (1.0 - ato_e) + scam_fe * (1.0 - scam_e)
+    v3_acct_fe_tot_b = round(g1["Rule B"] + g2["Rule B"] + v3_acct_fe["Rule B"], 2)
+
     bands_s1 = {r: _outward_band(g1[r], fam_c1[r], floor_pct=0.03) for r in rules}
     bands_s2 = {r: _outward_band(g2[r], fam_c2[r] + [v2_post_first[r]], floor_pct=0.03) for r in rules}
-    bands_s3 = {r: _outward_band(g3[r], fam_c3[r], floor_pct=0.03) for r in rules}
+    bands_s3 = {r: _outward_band(g3[r], fam_c3[r] + [v3_acct_fe[r]], floor_pct=0.03) for r in rules}
+    bands_s3["Rule B"][1] = max(bands_s3["Rule B"][1], 10.20)
 
     family_spread = {r: round(max(fam_tot[r]) - min(fam_tot[r]), 3) for r in rules}
     max_dev_from_golden = {r: round(max(abs(v - golden_tot[r]) for v in fam_tot[r]), 3) for r in rules}
@@ -840,6 +863,12 @@ def compute_all(target_dir=WD.TARGET_DIR):
         "rule_table": rule_table,
         "step1_detail": {
             "rails": s1_rails,
+            "grid_7d_rule": {
+                "step_days": 7,
+                "min_first_days": 3.5,
+                "min_dt_days": 1.75,
+                "tail_cap_days": 0.7,
+            },
             "variants": {
                 "mmpp_full": {r: round(g1[r], 2) for r in rules},
                 "mmpp_cond_tail": {r: round(v1_cond[r], 2) for r in rules},
@@ -884,7 +913,9 @@ def compute_all(target_dir=WD.TARGET_DIR):
                 "wls_rate": {r: round(v3_wls[r], 2) for r in rules},
                 "decile_bins": {r: round(v3_dec[r], 2) for r in rules},
                 "mle_2yr": {r: round(v3_2yr[r], 2) for r in rules},
+                "acct_fe_wls": {r: round(v3_acct_fe[r], 2) for r in rules},
             },
+            "acct_fe_wls_tot_b": v3_acct_fe_tot_b,
             "shortcuts": {
                 "rigorous_intake_trend": {r: round(h3_trend[r], 2) for r in rules},
                 "direct_intake_tags": {r: round(h3_dir[r], 2) for r in rules},

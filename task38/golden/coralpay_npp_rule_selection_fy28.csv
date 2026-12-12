@@ -1,5 +1,5 @@
-rule_name,disruption_rank,est_annual_alerts,l1_persistent_mule_aud_m,l2_detector_leakage_aud_m,l3_cascade_outflows_aud_m,total_projected_outflows_aud_m,safeguarding_ceiling_aud_m,headroom_aud_m,qualifies_under_ceiling,selection_status
-Keep Current,1,18400,15.09,22.64,20.46,58.18,50.00,-8.18,NO,BREACHES_CEILING
-Rule A,2,24800,23.29,23.22,13.39,59.90,50.00,-9.90,NO,BREACHES_CEILING
-Rule B,3,33500,16.40,20.82,8.10,45.31,50.00,4.69,YES,RECOMMENDED
-Rule C,4,46200,7.90,13.97,5.16,27.04,50.00,22.96,YES,QUALIFIES_HIGHER_DISRUPTION
+rule_name,disruption_rank,est_annual_alerts,l1_persistent_mule_aud_m,l2_endpoint_scam_aud_m,l3_disputed_transfer_aud_m,total_projected_outflows_aud_m,safeguarding_ceiling_aud_m,headroom_aud_m,qualifies_under_ceiling,selection_status
+Keep Current,1,18400,15.02,14.25,27.83,57.11,50.00,-7.11,NO,BREACHES_CEILING
+Rule A,2,24800,23.47,13.63,22.57,59.67,50.00,-9.67,NO,BREACHES_CEILING
+Rule B,3,33500,16.27,19.68,9.75,45.71,50.00,4.29,YES,RECOMMENDED
+Rule C,4,46200,7.90,8.85,5.69,22.44,50.00,27.56,YES,QUALIFIES_HIGHER_DISRUPTION

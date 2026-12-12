@@ -34,6 +34,7 @@ def write_submission():
     b2 = fig["bands"]["step2"]
     b3 = fig["bands"]["step3"]
     s1r = fig["step1_detail"]["rails"]
+    s1g = fig["step1_detail"]["grid_7d_rule"]
     s1v = fig["step1_detail"]["variants"]
     s1s = fig["step1_detail"]["shortcuts"]
     s2r = fig["step2_detail"]["rails"]
@@ -61,6 +62,12 @@ def write_submission():
             "real-time AML monitoring rule under Board Risk Committee Minute CP-RC-FY28-04, rejecting Keep "
             "Current and Rule A and avoiding the heavier operational friction of Rule C and an emergency "
             "platform throttle. "
+            f"Total projected FY2027/28 unmitigated illicit outflows equal {tot['Rule B']:.2f} AUD M under "
+            f"Rule B (headroom +{hr['Rule B']:.2f} AUD M below the AUD 50.00 million safeguarding ceiling; "
+            f"Qualifies), versus {tot['Keep Current']:.2f} AUD M under Keep Current (headroom "
+            f"{hr['Keep Current']:.2f} AUD M; Breaches), {tot['Rule A']:.2f} AUD M under Rule A (headroom "
+            f"{hr['Rule A']:.2f} AUD M; Breaches), and {tot['Rule C']:.2f} AUD M under Rule C (headroom "
+            f"+{hr['Rule C']:.2f} AUD M; Qualifies at higher disruption). "
             f"Projected FY2027/28 persistent mule-wallet illicit outflows reach {g1['Rule A']:.2f} AUD M under "
             f"Rule A, {g1['Rule B']:.2f} AUD M under Rule B, {g1['Keep Current']:.2f} AUD M under Keep Current, "
             f"and {g1['Rule C']:.2f} AUD M under Rule C. "
@@ -99,6 +106,12 @@ def write_submission():
         f"b. Rule A: {g3['Rule A']:.2f} AUD M (admissible band {b3['Rule A'][0]:.2f} to {b3['Rule A'][1]:.2f} AUD M)",
         f"c. Rule B: {g3['Rule B']:.2f} AUD M (admissible band {b3['Rule B'][0]:.2f} to {b3['Rule B'][1]:.2f} AUD M)",
         f"d. Rule C: {g3['Rule C']:.2f} AUD M (admissible band {b3['Rule C'][0]:.2f} to {b3['Rule C'][1]:.2f} AUD M)",
+        "",
+        "4. Total projected FY2027/28 unmitigated illicit outflows against the AUD 50.00 million safeguarding ceiling, headroom, and qualifying status (unrounded layer sums prior to two-decimal display):",
+        f"a. Keep Current: {tot['Keep Current']:.2f} AUD M, headroom {hr['Keep Current']:.2f} AUD M, Breaches",
+        f"b. Rule A: {tot['Rule A']:.2f} AUD M, headroom {hr['Rule A']:.2f} AUD M, Breaches",
+        f"c. Rule B: {tot['Rule B']:.2f} AUD M, headroom +{hr['Rule B']:.2f} AUD M, Qualifies",
+        f"d. Rule C: {tot['Rule C']:.2f} AUD M, headroom +{hr['Rule C']:.2f} AUD M, Qualifies",
         "",
         f"### {WD.GOLDEN_FILES['pptx']}",
         (
@@ -169,14 +182,16 @@ def write_submission():
         (
             "2. Join each endpoint's periodic audit weeks to its continuous 156-week total_unauth_claims_aud "
             "series and infer each endpoint's constant inter-audit cycle length L_e and elapsed-week index "
-            "tau = (week_idx - first_audit_week) mod L_e. Although pooled and settled-volume-adjusted audit-week "
-            f"claim differences look flat or negative on every rail (payid_p2p pooled {s2r['payid_p2p']['pooled_u_diff']:.1f} "
-            f"and volume-adjusted {s2r['payid_p2p']['ols_vol_coef_is_audit']:.1f} AUD/wk; qr_merchant pooled "
-            f"{s2r['qr_merchant']['pooled_u_diff']:.1f} and volume-adjusted +{s2r['qr_merchant']['ols_vol_coef_is_audit']:.1f} "
-            "AUD/wk) because shorter probation audit cadences cluster on lower-benign-dispute endpoints, the "
-            "within-endpoint net-of-calendar-week immediate post-audit drop U_(e, t+1) - U_(e, t) averages "
-            f"{fal['F2_obs_drop_aud']:.1f} AUD/wk across payid_p2p ({s2r['payid_p2p']['obs_post_audit_drop_aud']:.1f}) "
-            f"and qr_merchant ({s2r['qr_merchant']['obs_post_audit_drop_aud']:.1f}) while settled_volume_aud "
+            "tau = (week_idx - first_audit_week) mod L_e. Although pooled and volume- and billing-dispute-adjusted "
+            f"audit-week claim differences look flat or negative on every rail (payid_p2p pooled "
+            f"{s2r['payid_p2p']['pooled_u_diff']:.1f} and volume- and billing-dispute-adjusted "
+            f"{s2r['payid_p2p']['ols_vol_coef_is_audit']:.1f} AUD/wk; qr_merchant pooled "
+            f"{s2r['qr_merchant']['pooled_u_diff']:.1f} and volume- and billing-dispute-adjusted "
+            f"+{s2r['qr_merchant']['ols_vol_coef_is_audit']:.1f} AUD/wk) because shorter probation audit cadences "
+            "cluster on lower-benign-dispute endpoints, the within-endpoint net-of-calendar-week immediate "
+            f"post-audit drop U_(e, t+1) - U_(e, t) averages {fal['F2_obs_drop_aud']:.1f} AUD/wk across "
+            f"payid_p2p ({s2r['payid_p2p']['obs_post_audit_drop_aud']:.1f}) and qr_merchant "
+            f"({s2r['qr_merchant']['obs_post_audit_drop_aud']:.1f}) while settled_volume_aud "
             f"({s2r['payid_p2p']['placebo_vol_drop_aud']:.1f} and {s2r['qr_merchant']['placebo_vol_drop_aud']:.1f} AUD/wk) "
             f"and billing_disputes_aud ({s2r['payid_p2p']['placebo_bill_disp_drop_aud']:.1f} and "
             f"{s2r['qr_merchant']['placebo_bill_disp_drop_aud']:.1f} AUD/wk) remain flat, proving that audits "
@@ -184,16 +199,16 @@ def write_submission():
         ),
         (
             "3. Fit exact within-endpoint and calendar-week two-way fixed-effects (TWFE) regressions of "
-            "total_unauth_claims_aud on 10 nonparametric normalized cycle-progress bins (tau - 1)/(L_e - 1) "
-            "relative to audit week tau = 0 per rail, then combine each rail's equal-weighted endpoint audit-peak "
-            "mean with its mean cycle-progress offset delta_bar to recover continuous weekly compromised-endpoint "
-            f"scam outflow rates (payid_p2p {s2r['payid_p2p']['s_wk_aud']:.1f} vs audit peak "
-            f"{s2r['payid_p2p']['s_aud_bar_aud']:.1f} AUD/wk, delta_bar {s2r['payid_p2p']['delta_bar_aud']:.1f}; "
-            f"qr_merchant {s2r['qr_merchant']['s_wk_aud']:.1f} vs {s2r['qr_merchant']['s_aud_bar_aud']:.1f}, "
-            f"delta_bar {s2r['qr_merchant']['delta_bar_aud']:.1f}; outbound_remit "
-            f"{s2r['outbound_remit']['s_wk_aud']:.1f} vs {s2r['outbound_remit']['s_aud_bar_aud']:.1f}, "
-            f"delta_bar {s2r['outbound_remit']['delta_bar_aud']:.1f}; gig_payout "
-            f"{s2r['gig_payout']['s_wk_aud']:.1f} vs {s2r['gig_payout']['s_aud_bar_aud']:.1f}, "
+            "total_unauth_claims_aud on 10 right-closed equal-width normalized cycle-progress bins on [0, 1] "
+            "for (tau - 1)/(L_e - 1) relative to audit week tau = 0 per rail, then combine each rail's "
+            "equal-weighted endpoint audit-peak mean with its mean cycle-progress offset delta_bar to recover "
+            f"continuous weekly compromised-endpoint scam outflow rates (payid_p2p {s2r['payid_p2p']['s_wk_aud']:.1f} "
+            f"vs audit peak {s2r['payid_p2p']['s_aud_bar_aud']:.1f} AUD/wk, delta_bar "
+            f"{s2r['payid_p2p']['delta_bar_aud']:.1f}; qr_merchant {s2r['qr_merchant']['s_wk_aud']:.1f} vs "
+            f"{s2r['qr_merchant']['s_aud_bar_aud']:.1f}, delta_bar {s2r['qr_merchant']['delta_bar_aud']:.1f}; "
+            f"outbound_remit {s2r['outbound_remit']['s_wk_aud']:.1f} vs "
+            f"{s2r['outbound_remit']['s_aud_bar_aud']:.1f}, delta_bar {s2r['outbound_remit']['delta_bar_aud']:.1f}; "
+            f"gig_payout {s2r['gig_payout']['s_wk_aud']:.1f} vs {s2r['gig_payout']['s_aud_bar_aud']:.1f}, "
             f"delta_bar {s2r['gig_payout']['delta_bar_aud']:.1f}), reproducing the immediate post-audit drop "
             f"at {fal['F2_gold_drop_aud']:.1f} AUD/wk. Annualise by 52 weeks across projected FY2027/28 commercial "
             f"endpoints in {WD.FILES['forecast_xlsx']} (endpoint_count_forecast) and apply each option's rail API "
@@ -225,7 +240,7 @@ def write_submission():
         (
             "2. Audit claimant-reported intake labels against quarterly authentication exposure before assigning "
             "ATO versus APP scam controls: although claimant_reported_type tags 83.7% to 86.4% of disputed AUD "
-            "as UNAUTHORISED_ATO on every rail and raw account-level correlation corr(x, y) between "
+            "as UNAUTHORISED_ATO on every rail and raw account-quarter-level correlation corr(x, y) between "
             "legacy_sms_session_share and disputed AUD is negative on all four rails (payid_p2p "
             f"{s3r['payid_p2p']['raw_corr_x_y']:.4f}, qr_merchant {s3r['qr_merchant']['raw_corr_x_y']:.4f}, "
             f"outbound_remit {s3r['outbound_remit']['raw_corr_x_y']:.4f}, gig_payout "
@@ -255,9 +270,9 @@ def write_submission():
             f"{s3r['outbound_remit']['est_scam_fy28_aud_m']:.2f} AUD M, gig_payout "
             f"{s3r['gig_payout']['est_ato_fy28_aud_m']:.2f} / {s3r['gig_payout']['est_scam_fy28_aud_m']:.2f} AUD M), "
             f"then apply rail-specific ato_control_eff and app_scam_control_eff from {WD.FILES['rule_json']} per "
-            "CP-RC-FY28-04 Section 3.3. By contrast, trend-adjusted intake tags drop Keep Current to "
-            f"{s3s['rigorous_intake_trend']['Keep Current']:.2f} AUD M and lift Rule B to "
-            f"{s3s['rigorous_intake_trend']['Rule B']:.2f} AUD M (raw intake tags give "
+            "CP-RC-FY28-04 Section 3.3. By contrast, 2-year FY2025/26 to FY2026/27 recent intake-tag averages "
+            f"scaled by FY2027/28 growth drop Keep Current to {s3s['rigorous_intake_trend']['Keep Current']:.2f} AUD M "
+            f"and lift Rule B to {s3s['rigorous_intake_trend']['Rule B']:.2f} AUD M (3-year raw intake tags give "
             f"{s3s['direct_intake_tags']['Keep Current']:.2f} and {s3s['direct_intake_tags']['Rule B']:.2f} AUD M), "
             f"ruled out by observed zero-SMS persistence {fal['F3_obs_ratio']:.4f}."
         ),
@@ -289,7 +304,8 @@ def write_submission():
             f"{rt['S2_dropped']['totals']['Rule B']:.2f} AUD M while Keep Current "
             f"({rt['S2_dropped']['totals']['Keep Current']:.2f} AUD M) and Rule A "
             f"({rt['S2_dropped']['totals']['Rule A']:.2f} AUD M) stay above ceiling, flipping the call to "
-            f"{rt['S2_dropped']['call']}; dropping Step 3 alone (trend-adjusted intake tags) pulls Keep Current to "
+            f"{rt['S2_dropped']['call']}; dropping Step 3 alone (2-year FY2025/26 to FY2026/27 recent intake-tag "
+            f"averages scaled by FY2027/28 growth) pulls Keep Current to "
             f"{rt['S3_dropped']['totals']['Keep Current']:.2f} AUD M and pushes Rule B to "
             f"{rt['S3_dropped']['totals']['Rule B']:.2f} AUD M, flipping the call to {rt['S3_dropped']['call']}. "
             f"Dropping any pair (S1+S2 -> {rt['S1_S2_dropped']['call']}, S1+S3 -> {rt['S1_S3_dropped']['call']}, "
@@ -305,10 +321,11 @@ def write_submission():
             f"and all {rob['forcing_perturbations_holding']} of {rob['forcing_perturbations_total']} +/-20% layer "
             "forcing perturbations adopt Rule B (Rule B perturbation range "
             f"{rob['rule_b_pert_min']:.2f} to {rob['rule_b_pert_max']:.2f} AUD M). Running B = {rob['bootstrap_reps']} "
-            f"cluster-bootstrap replicates over active endpoints and clearing accounts sorted by ID per rail at fixed "
-            f"random seed BOOTSTRAP_SEED = {rob['bootstrap_seed']} yields SE = {rob['bootstrap_se_by_rule']['Rule B']:.3f} "
-            f"AUD M on Rule B ({rob['bootstrap_se_clearance_by_rule']['Rule B']:.1f} SE below AUD 50.00 million; "
-            f"Keep Current SE = {rob['bootstrap_se_by_rule']['Keep Current']:.3f} AUD M, "
+            "cluster-bootstrap replicates over active endpoints (Layer 2) and clearing accounts (Layer 3) sorted by ID "
+            f"per rail while holding Layer 1 at its exact MLE at fixed random seed BOOTSTRAP_SEED = {rob['bootstrap_seed']} "
+            f"yields L2+L3 SE = {rob['bootstrap_se_by_rule']['Rule B']:.3f} AUD M on Rule B "
+            f"({rob['bootstrap_se_clearance_by_rule']['Rule B']:.1f} SE below AUD 50.00 million; Keep Current SE = "
+            f"{rob['bootstrap_se_by_rule']['Keep Current']:.3f} AUD M, "
             f"{rob['bootstrap_se_clearance_by_rule']['Keep Current']:.1f} SE above ceiling; Rule A SE = "
             f"{rob['bootstrap_se_by_rule']['Rule A']:.3f} AUD M, {rob['bootstrap_se_clearance_by_rule']['Rule A']:.1f} "
             "SE above ceiling). Composite native-unit archive diagnostic error across F1, F2, and F3 (Euclidean norm "
@@ -328,9 +345,12 @@ def write_submission():
             "landing inside Step 1 bands and keeping Rule B."
         ),
         (
-            f"2. Seven-day rounded grid MMPP MLE or 2-year FY2025/26 to FY2026/27 MMPP MLE on Step 1 gives Rule A "
-            f"{s1v['mmpp_grid_7d']['Rule A']:.2f} / {s1v['mmpp_2yr']['Rule A']:.2f} AUD M and Rule B "
-            f"{s1v['mmpp_grid_7d']['Rule B']:.2f} / {s1v['mmpp_2yr']['Rule B']:.2f} AUD M, both inside Step 1 "
+            f"2. Seven-day rounded grid MMPP MLE (rounding review timestamps from 1 July 2024 UTC to the nearest "
+            f"{s1g['step_days']}-day multiple floored at {s1g['min_first_days']:.1f} days, flooring consecutive "
+            f"same-wallet intervals at {s1g['min_dt_days']:.2f} days, and capping final review times "
+            f"{s1g['tail_cap_days']:.1f} days before the 3-year window end) or 2-year FY2025/26 to FY2026/27 MMPP MLE "
+            f"on Step 1 gives Rule A {s1v['mmpp_grid_7d']['Rule A']:.2f} / {s1v['mmpp_2yr']['Rule A']:.2f} AUD M and "
+            f"Rule B {s1v['mmpp_grid_7d']['Rule B']:.2f} / {s1v['mmpp_2yr']['Rule B']:.2f} AUD M, both inside Step 1 "
             "bands and keeping Rule B."
         ),
         (
@@ -347,9 +367,11 @@ def write_submission():
         (
             f"5. Turnover-weighted rate WLS (Keep Current {s3v['wls_rate']['Keep Current']:.2f}, Rule B "
             f"{s3v['wls_rate']['Rule B']:.2f} AUD M), 10-bin exposure-decile WLS (Keep Current "
-            f"{s3v['decile_bins']['Keep Current']:.2f}, Rule B {s3v['decile_bins']['Rule B']:.2f} AUD M), or "
+            f"{s3v['decile_bins']['Keep Current']:.2f}, Rule B {s3v['decile_bins']['Rule B']:.2f} AUD M), "
             f"2-year FY2025/26 to FY2026/27 Poisson MLE (Keep Current {s3v['mle_2yr']['Keep Current']:.2f}, Rule B "
-            f"{s3v['mle_2yr']['Rule B']:.2f} AUD M) on Step 3 all land inside Step 3 bands and keep Rule B."
+            f"{s3v['mle_2yr']['Rule B']:.2f} AUD M), or within-account FE WLS (Keep Current "
+            f"{s3v['acct_fe_wls']['Keep Current']:.2f}, Rule B {s3v['acct_fe_wls']['Rule B']:.2f} AUD M, total Rule B "
+            f"{fig['step3_detail']['acct_fe_wls_tot_b']:.2f} AUD M) on Step 3 all land inside Step 3 bands and keep Rule B."
         ),
         (
             f"6. All {rob['variants_matching_call']} of {rob['variants_total']} Cartesian combinations across the "
@@ -362,33 +384,31 @@ def write_submission():
         (
             "1. Standard single-file shortcuts (Voronoi half-intervals, forward-fill LOCF, or non-informative CTMC "
             "on pKYC wallet reviews; pre-remediation audit-week means, audit-trained supervised OLS, or audit-ratio "
-            "scaling on endpoint security audits; and literal or trend-adjusted claimant_reported_type totals on "
-            f"disputed transfers): combined reflex places Keep Current at {rt['reflex']['totals']['Keep Current']:.2f}, "
-            f"Rule A at {rt['reflex']['totals']['Rule A']:.2f}, and Rule B at {rt['reflex']['totals']['Rule B']:.2f} "
-            f"AUD M, recommending {rt['reflex']['call']} (rigorous CTMC + audit-ratio + intake-trend variant puts "
-            f"Rule A at {rt['rigorous']['totals']['Rule A']:.2f} and Rule B at {rt['rigorous']['totals']['Rule B']:.2f} "
-            f"AUD M, also calling {rt['rigorous']['call']}); individually, Voronoi alone calls {rt['S1_dropped']['call']} "
+            "scaling on endpoint security audits; and literal 3-year or 2-year recent FY2025/26 to FY2026/27 "
+            "claimant_reported_type averages on disputed transfers): combined reflex places Keep Current at "
+            f"{rt['reflex']['totals']['Keep Current']:.2f}, Rule A at {rt['reflex']['totals']['Rule A']:.2f}, and "
+            f"Rule B at {rt['reflex']['totals']['Rule B']:.2f} AUD M, recommending {rt['reflex']['call']} (rigorous "
+            f"CTMC + audit-ratio + 2-year recent intake-tag variant puts Rule A at "
+            f"{rt['rigorous']['totals']['Rule A']:.2f} and Rule B at {rt['rigorous']['totals']['Rule B']:.2f} AUD M, "
+            f"also calling {rt['rigorous']['call']}); individually, Voronoi alone calls {rt['S1_dropped']['call']} "
             f"({rt['S1_dropped']['totals']['Rule A']:.2f} AUD M), audit-OLS alone calls {rt['S2_dropped']['call']} "
-            f"(Rule B at {rt['S2_dropped']['totals']['Rule B']:.2f} AUD M), and intake tags alone call "
+            f"(Rule B at {rt['S2_dropped']['totals']['Rule B']:.2f} AUD M), and 2-year recent intake tags alone call "
             f"{rt['S3_dropped']['call']} ({rt['S3_dropped']['totals']['Keep Current']:.2f} AUD M). Every one is "
             "ruled out by CP-RC-FY28-04 Sections 2.3 and 3.1 to 4.1 and observable archive data checks F1 "
             f"({fal['F1_obs']:.4f} vs 0.0000), F2 ({fal['F2_obs_drop_aud']:.1f} vs 0.0 AUD/wk), and F3 "
             f"({fal['F3_obs_ratio']:.4f} vs 0.0000)."
         ),
         (
-            "2. Direct face-value aggregates, single-step partial adjustments, rigid cutoffs, or blanket "
-            f"over-corrections (raw review shares + raw audit means + raw intake tags place Rule A at "
-            f"{rt['direct']['totals']['Rule A']:.2f} and Rule B at {rt['direct']['totals']['Rule B']:.2f} AUD M, "
-            f"calling {rt['direct']['call']}; empirical inverse-gap weighting puts Rule A at "
-            f"{rt['ofs_S1']['totals']['Rule A']:.2f} AUD M calling {rt['ofs_S1']['call']}; raw pooled non-audit "
-            f"minus audit diff pushes Rule B to {rt['ofs_S2']['totals']['Rule B']:.2f} AUD M calling "
-            f"{rt['ofs_S2']['call']}; unweighted x regression drops Keep Current to "
-            f"{rt['ofs_S3']['totals']['Keep Current']:.2f} AUD M calling {rt['ofs_S3']['call']}; strict cutoffs "
-            f"rev >= 4, tau <= 4, and x > 0 put Rule A at {rt['cutoff']['totals']['Rule A']:.2f} AUD M calling "
-            f"{rt['cutoff']['call']}; generous blanket over-corrections push Rule B to "
-            f"{rt['generous']['totals']['Rule B']:.2f} AUD M calling {rt['generous']['call']}): all are ruled out "
-            "by CP-RC-FY28-04 Sections 3.1 to 4.1 (continuous active occupancy, continuous all-weeks endpoint rates, "
-            "and rail-level ATO versus APP scam decomposition) and observable closed-archive checks F1, F2, and F3."
+            "2. Direct face-value aggregates or single-step partial adjustments (raw review shares + raw audit means "
+            f"+ 3-year raw intake tags place Rule A at {rt['direct']['totals']['Rule A']:.2f} and Rule B at "
+            f"{rt['direct']['totals']['Rule B']:.2f} AUD M, calling {rt['direct']['call']}; empirical inverse-gap "
+            f"weighting on Step 1 puts Rule A at {rt['ofs_S1']['totals']['Rule A']:.2f} AUD M calling "
+            f"{rt['ofs_S1']['call']}; raw pooled non-audit minus audit difference on Step 2 pushes Rule B to "
+            f"{rt['ofs_S2']['totals']['Rule B']:.2f} AUD M calling {rt['ofs_S2']['call']}; and strict x > 0 "
+            f"legacy-SMS cutoff on Step 3 drops Keep Current to {rt['ofs_S3']['totals']['Keep Current']:.2f} AUD M "
+            f"calling {rt['ofs_S3']['call']}): all are ruled out by CP-RC-FY28-04 Sections 3.1 to 4.1 (continuous "
+            "active occupancy, continuous all-weeks endpoint rates, and rail-level ATO versus APP scam decomposition) "
+            "and observable closed-archive checks F1, F2, and F3."
         ),
         "",
     ]

@@ -53,7 +53,7 @@
     "grain": "endpoint x calendar_week",
     "source": "synthetic"
   },
-  "forum": "board_of_directors",
+  "forum": "regulator_or_inspector",
   "forcing_event": "statutory_or_regulatory_filing",
   "org_family": "software_or_platform",
   "world": {

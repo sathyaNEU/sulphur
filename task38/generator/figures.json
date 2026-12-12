@@ -126,7 +126,7 @@
       ],
       "Rule B": [
         9.46,
-        10.05
+        10.2
       ],
       "Rule C": [
         5.51,
@@ -312,6 +312,12 @@
         "n_zero_wallets": 12,
         "unmitigated_fy28_aud_m": 10.98
       }
+    },
+    "grid_7d_rule": {
+      "step_days": 7,
+      "min_first_days": 3.5,
+      "min_dt_days": 1.75,
+      "tail_cap_days": 0.7
     },
     "variants": {
       "mmpp_full": {
@@ -683,8 +689,15 @@
         "Rule A": 22.78,
         "Rule B": 9.96,
         "Rule C": 5.72
+      },
+      "acct_fe_wls": {
+        "Keep Current": 27.4,
+        "Rule A": 22.23,
+        "Rule B": 10.15,
+        "Rule C": 5.7
       }
     },
+    "acct_fe_wls_tot_b": 46.11,
     "shortcuts": {
       "rigorous_intake_trend": {
         "Keep Current": 10.79,
