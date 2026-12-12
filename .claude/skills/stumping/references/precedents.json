@@ -2864,6 +2864,30 @@
       "move": "after cracking a within-merchant rival-benchmark crossing discontinuity, imposing an untested multiplicative log(loss_bps) OLS specification per tier (omitting above-market slope and projecting back to CHF via arithmetic-mean base_bps = mean(y / factor)) and validating solely against other log(loss_bps) models (0.151604 vs 0.194642) without testing additive loss_bps crossing (which cuts 2027 held-out RMSE -36.7% even in log-space to 0.095903 and -39.9% in bps to 7.248 vs 12.065), without checking crossing-jump scale invariance across merchant risk quartiles (additive drop flat 36.7-38.3 bps, r = +0.059 p = 0.24, vs log drop collapsing 3.22x from 0.754 to 0.234, r = -0.635 p = 3.5e-47), and without checking archive F1 in bps (-42.31 vs -36.24 bps observed), allowing low-risk merchants near the 4 bps floor to leverage log slopes 2x-4x too steep and inflate all 10 suites by +21% to +164% (Suite F 33.37 vs 27.45, Suite A 7.88 vs 2.98, Suite B 18.17 vs 12.56, Suite C 13.00 vs 8.03, Suite G 49.07 vs 38.81 CHF M; 0/4 graded suites in band, though failing to flip the Suite F call)",
       "source": "task38/runs/arch4_run1.md (arch 4 platform response 1 pasted 2026-12-12)",
       "quote": "I fit, per tier, log loss bps on merchant fixed effects + calendar-month + year fixed effects + I(challenge >= market) + min(challenge - market, 0) (inclusive threshold; d rounded to 2 decimals). delta is the log-loss shift on clearing (implied retention exp(delta)); beta the below-market slope per pp. Base loss bps were merchant-balanced averages with the estimated regime/below factor divided out; 2028 prevention is base_bps x (factor_baseline - factor_suite) / 10,000 x 2028 volume CHF M."
+    },
+    {
+      "id": "R173",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "fitting exact full-window continuous-time 2-state MMPP MLE via 2x2 matrix-exponential transition-and-survival factors across initial waits [0, t_1], inter-visit intervals, right-censored tails [t_k, T], and zero-visit active registered units on an irregular 5,464-unit / 46,055-visit diagnostic panel, recovering opposite-signed state-dependent arrival ratios (nu_1/nu_0 from 0.21 to 4.56), certifying state dependence by LRT (673.282, 399.732, 138.059) and 2026 chronological delta-NLL (+106.773, +67.067, +19.061), and matching all 7/7 classes within 0.021 of golden (HA 405.037, SB 102.045, PM 202.394); extends R166 to exact full-window closed panels and retires L138 right-truncation as well as L133 Voronoi/CTMC",
+      "source": "task6/runs/arch15_round1_run1.md (arch 15 platform response 1 pasted 2026-12-12)",
+      "quote": "R1: fit two-state CTMCs with stationary initial law and exact matrix-exponential interval factors, modeling irregular visits as state-dependent Poisson intensities and retaining zero-visit units. Reported stationary occupancy and Hessian delta-method SE, LRT against independent-visit models, split 2026 chronology with stationary reset, and 2026-only refits. State dependence was decisive for Hydro (LRT 673.282; 2026 Δnll +106.773), Switchgear (399.732; +67.067) and Pressure (138.059; +19.061)"
+    },
+    {
+      "id": "R174",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "rejecting static load splines, trailing flags, episode resets, and calendar-time EWMA/memory decay via 2024-25 to 2026 chronological checking on a 7-class x 1,096-day operational load and servicing panel, discovering the exact dormant servicing-cycle backlog state-space law (S <- S + kappa*max(R - r, 0) on service days, zero calendar decay, threshold L = 70, surge-gated exponential depletion release A = (1 - exp(-gamma*E))/gamma and S <- S*exp(-gamma*E) on non-service surge days), solving the exact periodic 365-day steady-state fixed point S* = kappa*V_end/(1 - U_end), and integrating Normal SLA-breach excess E[(H - 2)_+] across all 3 annual load trajectories (CP 388.974, CT 40.772, PM 99.834 / 101.908 under consecutive 365-day slice; F3 = 0.371 h/day); retires L132",
+      "source": "task6/runs/arch15_round1_run1.md (arch 15 platform response 1 pasted 2026-12-12)",
+      "quote": "The selected joint state model uses threshold 70, E=max(load−70,0), below-70 linear baseline B, cumulative-exposure pulse A=(1−e^{−γE})/γ, Y=H−B=S·A+ε, non-service S←S e^{−γE}, servicing S←S+κ max(R−r,0), and no calendar-time decay. Primary γ .020, R .92, κ .78; service/non-service residual Normal scales .247710/.275."
+    },
+    {
+      "id": "R175",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "once governing documents state independent worksheet rotation, joining 47,440 bracketed preliminary appraisals to 3 rotated opening-reference editions (WS_1=16, WS_2=42, WS_3=126), rejecting pooled interval MLE on 2024-25 to 2026 LL gains (+161.9 to +1732.1), fitting exact per-class 3-edition interval-censored LogNormal log-shift MLE (mu + lambda*ln(R/42) with constant sigma, recovering exact lambda_g = gamma_g with 0.00000000 NLL diff and identical F2 = 1.6612 pp RMSE), and proving that without an unanchored control arm relative worksheet shifts cannot statistically identify absolute severity location or (1 - gamma) variance compression; retires uncalibrated 3-arm anchoring (L136)",
+      "source": "task6/runs/arch15_round1_run1.md (arch 15 platform response 1 pasted 2026-12-12)",
+      "quote": "fit tied log-shift severity μ + λ ln(R/42) with constant σ across editions. WS_2 “Edition II Standard” at 42 €k was fixed as the primary neutral anchor because of its Standard Field Appraisal Form label... WS_2 is the primary neutral anchor. This is substantive analyst judgment, not statistically identified truth or causal audit of intake routing; relative worksheet shifts cannot identify absolute severity location."
     }
   ]
 }

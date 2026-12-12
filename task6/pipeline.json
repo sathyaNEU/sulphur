@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-12",
  "architecture": 15,
  "loops": 0,
@@ -111,9 +111,16 @@
    "portal": "Architecture 14 (Tasman Precision Instruments Ltd., NZD, seed 61401) platform Response 1 (394 resources + 3 deliverables) missed call via Step 1 (L136), but cracked Step 3 cleanly (7/7, R159) and Step 2 core unprompted (15/25 Holistic Audit v6 / 25/25 fair triage, R158); in-house Holistic Audit v6 failed (score 1, determinism not_pinned on Step 1 form-randomization provenance, 0.90 provisional / 0.50 counterfactual pinned-S1); post-pull guard also flagged OS-07 closed strategy and 5/6 house-template tells.",
    "repair": "design (re-root to architecture 15: completely fresh non-house-template General Statistics & Data Science world, 3 all-hard open-strategy stumps beyond R01-R159, 0 closed strategies, 0/6 house-template tells, targeting Response 1 in the 10-35 range)",
    "commit": "fc14a57"
+  },
+  {
+   "date": "2026-12-12",
+   "source": "runs",
+   "portal": "Architecture 15 (Danube Industrial Systems Mutual GmbH, Austria, EUR, seed 61501) platform Response 1 cracked Step 1 exact full-window 2-state MMPP MLE including zero-visit survival (7/7 within 0.021, R173) and Step 3 dormant servicing-cycle backlog surge-release periodic steady-state model (6/7 strict / 7/7 fair, F3 = 0.371 h/day, R174) unprompted, while on Step 2 it cracked exact 3-edition log-shift MLE (0.00000000 NLL diff, identical F2 = 1.6612 pp, R175) and proved mathematically that without an unanchored control arm relative worksheet shifts cannot identify absolute severity location or (1 - gamma) variance compression, anchoring at WS_2 (Edition II Standard Field Appraisal Form). Holistic Audit v6 failed (score 1, determinism not_pinned, 1.00 provisional / 0.60-0.66 post-pin counterfactual) and run-triage routed REDESIGN.",
+   "repair": "design (re-root to architecture 16: retire MMPP, dormant surge-release backlog, and uncalibrated 3-arm anchoring; build 3 genuinely fresh mathematically identified open mechanisms beyond R01-R175)",
+   "commit": ""
   }
  ],
- "resume": "rewrite prompt.txt in author voice (voice-check.py task6 --rewrite), upload with target.zip, run platform response, then /triage-runs task6",
+ "resume": "/build task6 from 2",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -147,9 +154,9 @@
    "run1": "",
    "run2": ""
   },
-  "triage": "",
+  "triage": "REDESIGN",
   "recorded": "2026-12-12",
-  "note": "re-rooting to architecture 15; Arch 14 Response 1, triage, Holistic Audit v6, and deliverables archived under runs/arch14_round1_*",
+  "note": "re-rooting to architecture 16; Arch 15 Response 1, triage, and Holistic Audit v6 archived under runs/arch15_round1_*",
   "history": [
    {
     "architecture": 6,
@@ -247,6 +254,23 @@
     },
     "triage": "REDESIGN",
     "lesson": "Step 1 (3-arm starting-point anchoring, L136) genuinely stumped a 394-resource frontier run and flipped the call, but Holistic Audit v6 flagged Step 1 as blocking not_pinned because neither TPI-RM-2027 nor the board minutes stated that FORM_A20/B52/C155 were randomly rotated or that severity brackets were assessor appraisals. Meanwhile Run 1 cracked Step 3 completely (7/7 inside bands via per-network Logistic/Probit MNAR MLE, R159) and cracked Step 2 core unprompted (date+rig FE + cycle-marginal Gaussian covariance MLE v*rho^|dt| + q_B*min(t,s) + q_S*t*s, R158, 15/25 in Holistic Audit v6, 25/25 in fair triage, landing exact golden call once Step 1 is rescued). Keep S1 with one factual dispatch-rotation provenance sentence in Arch 15 and replace S2 and S3 with two uncracked non-reflex mechanisms beyond R01-R159."
+   },
+   {
+    "architecture": 15,
+    "date": "2026-12-12",
+    "run1": 60.0,
+    "run1_strict": 51.67,
+    "run2": null,
+    "average": 60.0,
+    "counterfactual_average": 100.0,
+    "holistic_v6_run1": 100.0,
+    "holistic_v6_counterfactual_pinned_s2": 66.0,
+    "first_wrong_step": {
+     "run1": "Step 2 (defensible_alternative / not_pinned): fitted exact 3-edition interval-censored LogNormal log-shift MLE (lambda_g = gamma_g, 0.00000000 NLL diff, identical F2 = 1.6612 pp) and fixed WS_2 = 42k as neutral citing Edition II (Standard Field Appraisal Form) and exact non-identifiability of absolute location from relative shifts alone, flipping 4 of 7 tiers (0 Cede vs 3 Cede); meanwhile cracked Step 1 exact full-window 2-state MMPP MLE (7/7 within 0.021, R173) and Step 3 dormant backlog surge-release periodic steady-state model (6/7 strict / 7/7 fair, F3 = 0.371 h/day, R174) unprompted.",
+     "run2": ""
+    },
+    "triage": "REDESIGN",
+    "lesson": "Full-window 2-state MMPP with zero-visit survival (R173) and dormant servicing-cycle surge-release backlog with sharp threshold L=70 and low noise sig_non=0.277 (R174) are now frontier reflexes, breaking L133, L138, and L132. Uncalibrated 3-arm starting-point anchoring (L136) is mathematically non-identified without an unanchored control arm (log Y = (1-gamma)log X + gamma log A is bijectively equivalent to log Y = log X + lambda log(A/42) with 0.00000000 NLL diff and identical F2 = 1.6612 pp; R175). All three mechanisms must be retired in Architecture 16."
    }
   ],
   "archived": [
@@ -267,7 +291,10 @@
    "runs/arch14_round1_run1.md",
    "runs/arch14_round1_triage.md",
    "runs/arch14_round1_holistic_v6.md",
-   "runs/arch14_round1_files/"
+   "runs/arch14_round1_files/",
+   "runs/arch15_round1_run1.md",
+   "runs/arch15_round1_triage.md",
+   "runs/arch15_round1_holistic_v6.md"
   ],
   "single_response": true,
   "files": [],
@@ -746,6 +773,52 @@
     "target.zip": "16fe379fb0edc63ff3e70d250f4623c8",
     "golden.zip": "eb77c7240e577fa0aadbf4e9a4e00477",
     "submission.md": "2d73d11b19456e239efeef7b6be66c7f"
+   }
+  },
+  {
+   "date": "2026-12-12",
+   "mode": "holistic",
+   "architecture": 15,
+   "report": "runs/arch15_round1_holistic_v6.md",
+   "verdict": "failed",
+   "score": 1,
+   "failed_checks": [
+    "decision not robust: Step 2 worksheet-edition severity identification (WS_2-Standard constant-sigma log-shift and geometric-mean edition fixed effects are observationally equivalent to convex anchoring decompression and flip four of seven treaty tiers, moving Cede from three classes to zero)",
+    "too easy: Run 1 scores 1.00 on the provisional rubric (mean 1.00, gate rests on one run, thin evidence) and would still score 0.60 to 0.66 even after Step 2 is pinned because Run 1 solved both Step 1 and Step 3"
+   ],
+   "rubric": {
+    "run1": 1.0,
+    "run2": null,
+    "mean": 1.0,
+    "counterfactual_pinned_s2": 0.66,
+    "stumped": false
+   },
+   "correctness": "passed",
+   "determinism": "not_pinned",
+   "steps": {
+    "independent": 3,
+    "hard": 3,
+    "labels": true,
+    "heaviest_share": 25,
+    "largest_item": 15
+   },
+   "first_break": {
+    "run1": "defensible_alternative on Step 2 (WS_2-Standard constant-sigma log-shift, observationally equivalent to convex anchoring decompression with 0.00000000 NLL diff and identical F2 = 1.6612 pp, flipping 4 of 7 tiers)",
+    "run2": null
+   },
+   "must_fix": [
+    "(blocking) Break Step 2 observational equivalence and remove Standard cue on WS_2 by adding audited finalized-invoice/unreferenced control calibration or stating fixed-point convex anchoring neutrality explicitly",
+    "(blocking) Harden at least one of Step 1 or Step 3 (or add a further genuinely hard independent step) so strong runs fail at least two hard steps and score strictly below 0.50 (fixing Step 2 alone leaves Run 1 at 0.60 to 0.66)",
+    "(required, not blocking) Add WS_2-Standard constant-sigma log-shift and edition fixed effects without variance decompression to Alternatives Box",
+    "(required, not blocking) Align Step 3 365-day annual load trajectories with Section 2.3 literal leap-day exclusion or widen Pressure Manifolds lower band to 98.0",
+    "(required, not blocking) Verify prompt.txt matches author-uploaded prompt"
+   ],
+   "routes": "Step 2 identification pin -> /fix-determinism; redesigning/hardening Step 1 & Step 3 -> stump-architect; Alternatives Box and leap-day alignment -> submission-writeup",
+   "md5s": {
+    "prompt.txt": "c1cb7cb8820cd4b49465bd1b130763f9",
+    "target.zip": "16fe379fb0edc63ff3e70d250f4623c8",
+    "submission.md": "2d73d11b19456e239efeef7b6be66c7f",
+    "run1.md": "d633cd764973001fd838bd980ce5a5d1"
    }
   }
  ],
