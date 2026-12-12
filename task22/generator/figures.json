@@ -1,0 +1,1695 @@
+{
+  "as_of": "2027-04-12",
+  "thresholds": {
+    "defer_upper_mwh": 420.0,
+    "spring_priority_mwh": 620.0
+  },
+  "physical_constants": {
+    "kv_110": 110,
+    "kv_220": 220,
+    "deg_per_half_circle": 180,
+    "mrad_per_rad": 1000,
+    "busbar_scale_deg": 10.0,
+    "forcing_perturbations_count": 8,
+    "f2_cutoff": 5.0,
+    "f2_cutoff_neg": -5.0,
+    "deming_delta": 29.16,
+    "hmm_init_pi1": 0.25,
+    "hmm_init_eps": 0.35,
+    "pilot_intercept_bound": 0.007
+  },
+  "golden_call": "Spring 2028 (Kokkola, Oulu, Vaasa); Autumn 2028 (Kajaani, Rovaniemi); Defer 2029 (Kuopio) [Kajaani:Autumn,Kokkola:Spring,Kuopio:Defer,Oulu:Spring,Rovaniemi:Autumn,Vaasa:Spring]",
+  "golden_call_vec": [
+    1,
+    2,
+    0,
+    2,
+    1,
+    2
+  ],
+  "schedule": {
+    "Kajaani": {
+      "window": "Autumn 2028",
+      "window_code": 1,
+      "total_mwh": 504.92,
+      "e1_mwh": 78.12,
+      "e2_mwh": 120.64,
+      "e3_mwh": 255.87,
+      "e4_mwh": 50.29,
+      "margin_to_420": 84.92,
+      "margin_to_620": -115.08,
+      "e1_band": [
+        75.77,
+        80.47
+      ],
+      "e2_band": [
+        117.01,
+        124.26
+      ],
+      "e3_band": [
+        248.18,
+        263.56
+      ],
+      "e4_band": [
+        48.77,
+        52.15
+      ],
+      "total_cartesian_range": [
+        500.92,
+        512.96
+      ],
+      "regional_lead": "Raimo Korpi",
+      "substations_active": 24
+    },
+    "Kokkola": {
+      "window": "Spring 2028",
+      "window_code": 2,
+      "total_mwh": 841.02,
+      "e1_mwh": 208.84,
+      "e2_mwh": 237.97,
+      "e3_mwh": 210.29,
+      "e4_mwh": 183.93,
+      "margin_to_420": 421.02,
+      "margin_to_620": 221.02,
+      "e1_band": [
+        202.56,
+        215.11
+      ],
+      "e2_band": [
+        230.82,
+        245.12
+      ],
+      "e3_band": [
+        203.97,
+        216.61
+      ],
+      "e4_band": [
+        178.4,
+        189.46
+      ],
+      "total_cartesian_range": [
+        829.12,
+        848.38
+      ],
+      "regional_lead": "Kati Tamminen",
+      "substations_active": 24
+    },
+    "Kuopio": {
+      "window": "Defer 2029",
+      "window_code": 0,
+      "total_mwh": 292.72,
+      "e1_mwh": 90.39,
+      "e2_mwh": 92.77,
+      "e3_mwh": 74.78,
+      "e4_mwh": 34.78,
+      "margin_to_420": -127.28,
+      "margin_to_620": -327.28,
+      "e1_band": [
+        87.67,
+        93.12
+      ],
+      "e2_band": [
+        89.98,
+        95.56
+      ],
+      "e3_band": [
+        72.52,
+        77.03
+      ],
+      "e4_band": [
+        33.73,
+        36.94
+      ],
+      "total_cartesian_range": [
+        289.48,
+        299.18
+      ],
+      "regional_lead": "Jaakko Lahti",
+      "substations_active": 24
+    },
+    "Oulu": {
+      "window": "Spring 2028",
+      "window_code": 2,
+      "total_mwh": 673.0,
+      "e1_mwh": 262.13,
+      "e2_mwh": 187.39,
+      "e3_mwh": 139.77,
+      "e4_mwh": 83.72,
+      "margin_to_420": 253.0,
+      "margin_to_620": 53.0,
+      "e1_band": [
+        254.1,
+        270.0
+      ],
+      "e2_band": [
+        181.76,
+        193.02
+      ],
+      "e3_band": [
+        135.57,
+        146.13
+      ],
+      "e4_band": [
+        81.2,
+        86.24
+      ],
+      "total_cartesian_range": [
+        657.24,
+        684.36
+      ],
+      "regional_lead": "Katriina Harju",
+      "substations_active": 24
+    },
+    "Rovaniemi": {
+      "window": "Autumn 2028",
+      "window_code": 1,
+      "total_mwh": 499.04,
+      "e1_mwh": 86.51,
+      "e2_mwh": 65.98,
+      "e3_mwh": 50.83,
+      "e4_mwh": 295.72,
+      "margin_to_420": 79.04,
+      "margin_to_620": -120.96,
+      "e1_band": [
+        83.91,
+        89.12
+      ],
+      "e2_band": [
+        63.99,
+        67.97
+      ],
+      "e3_band": [
+        49.1,
+        54.09
+      ],
+      "e4_band": [
+        286.83,
+        304.6
+      ],
+      "total_cartesian_range": [
+        488.77,
+        509.27
+      ],
+      "regional_lead": "Tuulikki Salmi",
+      "substations_active": 24
+    },
+    "Vaasa": {
+      "window": "Spring 2028",
+      "window_code": 2,
+      "total_mwh": 693.16,
+      "e1_mwh": 152.7,
+      "e2_mwh": 310.5,
+      "e3_mwh": 157.3,
+      "e4_mwh": 72.66,
+      "margin_to_420": 273.16,
+      "margin_to_620": 73.16,
+      "e1_band": [
+        148.11,
+        157.29
+      ],
+      "e2_band": [
+        301.18,
+        319.83
+      ],
+      "e3_band": [
+        152.57,
+        163.44
+      ],
+      "e4_band": [
+        70.47,
+        77.43
+      ],
+      "total_cartesian_range": [
+        682.94,
+        707.7
+      ],
+      "regional_lead": "Kati Tamminen",
+      "substations_active": 24
+    }
+  },
+  "r1_controls": {
+    "xfmr_scada_valid": 22200,
+    "xfmr_review_valid": 13167,
+    "xfmr_fiber_valid": 4025,
+    "span_register_valid": 1200,
+    "span_panel_valid": 7200,
+    "busbar_telemetry_valid": 28800,
+    "breaker_cohorts_valid": 9600,
+    "breaker_fleet_valid": 2400,
+    "breaker_pulse_valid": 581690,
+    "joint_cohorts_valid": 33600,
+    "joint_2026_valid": 8400
+  },
+  "archive_audit": {
+    "step1": {
+      "xfmr_scada": {
+        "raw": 22644,
+        "dedup": 22355,
+        "valid": 22200
+      },
+      "xfmr_review": {
+        "raw": 13404,
+        "dedup": 13246,
+        "valid": 13167
+      },
+      "xfmr_fiber": {
+        "raw": 4093,
+        "dedup": 4049,
+        "valid": 4025
+      }
+    },
+    "step2": {
+      "span_reg": {
+        "raw": 1200,
+        "dedup": 1200,
+        "valid": 1200
+      },
+      "span_panel": {
+        "raw": 7366,
+        "dedup": 7258,
+        "valid": 7200
+      },
+      "bus_angle": {
+        "raw": 29319,
+        "dedup": 28973,
+        "valid": 28800
+      }
+    },
+    "step3": {
+      "brk_hist": {
+        "raw": 9801,
+        "dedup": 9667,
+        "valid": 9600
+      },
+      "brk_fleet": {
+        "raw": 2400,
+        "dedup": 2400,
+        "valid": 2400
+      },
+      "brk_pulse": {
+        "raw": 590415,
+        "dedup": 584598,
+        "valid": 581690
+      }
+    },
+    "step4": {
+      "jnt_hist": {
+        "raw": 34272,
+        "dedup": 33835,
+        "valid": 33600
+      },
+      "jnt_2026": {
+        "raw": 8568,
+        "dedup": 8459,
+        "valid": 8400
+      }
+    },
+    "distractors": {
+      "perimeter_patrol_rows": 540,
+      "winter_road_rows": 420
+    }
+  },
+  "step1_golden": {
+    "Kajaani": 78.12,
+    "Kokkola": 208.84,
+    "Kuopio": 90.39,
+    "Oulu": 262.13,
+    "Rovaniemi": 86.51,
+    "Vaasa": 152.7
+  },
+  "step1_bands": {
+    "Kajaani": [
+      75.77,
+      80.47
+    ],
+    "Kokkola": [
+      202.56,
+      215.11
+    ],
+    "Kuopio": [
+      87.67,
+      93.12
+    ],
+    "Oulu": [
+      254.1,
+      270.0
+    ],
+    "Rovaniemi": [
+      83.91,
+      89.12
+    ],
+    "Vaasa": [
+      148.11,
+      157.29
+    ]
+  },
+  "step1_params": {
+    "Kajaani": {
+      "n_episodes": 3600,
+      "n_pilot": 659,
+      "n_leg_audited": 1491,
+      "n_leg_unaudited": 1450,
+      "b0_pilot": 0.003375,
+      "k_hat": 0.31255,
+      "sig_rev": 0.13776,
+      "mu_y_leg": -0.110568,
+      "var_y_leg": 0.031752,
+      "mu_leg_hat": -0.353762,
+      "sig_leg_hat": 0.361608,
+      "mult_leg": 0.749476,
+      "pil_sum_4yr": 72.3795,
+      "leg_scada_4yr": 296.7591,
+      "scale_2028": 1.06
+    },
+    "Kokkola": {
+      "n_episodes": 3800,
+      "n_pilot": 689,
+      "n_leg_audited": 1563,
+      "n_leg_unaudited": 1548,
+      "b0_pilot": -0.00459,
+      "k_hat": 0.346836,
+      "sig_rev": 0.128328,
+      "mu_y_leg": 0.192487,
+      "var_y_leg": 0.039484,
+      "mu_leg_hat": 0.554979,
+      "sig_leg_hat": 0.437412,
+      "mult_leg": 1.916774,
+      "pil_sum_4yr": 85.7377,
+      "leg_scada_4yr": 344.3847,
+      "scale_2028": 1.12
+    },
+    "Kuopio": {
+      "n_episodes": 3500,
+      "n_pilot": 630,
+      "n_leg_audited": 1461,
+      "n_leg_unaudited": 1409,
+      "b0_pilot": -0.000541,
+      "k_hat": 0.267177,
+      "sig_rev": 0.139995,
+      "mu_y_leg": -0.16745,
+      "var_y_leg": 0.028153,
+      "mu_leg_hat": -0.626737,
+      "sig_leg_hat": 0.346186,
+      "mult_leg": 0.56733,
+      "pil_sum_4yr": 111.3897,
+      "leg_scada_4yr": 467.5443,
+      "scale_2028": 0.96
+    },
+    "Oulu": {
+      "n_episodes": 4000,
+      "n_pilot": 743,
+      "n_leg_audited": 1660,
+      "n_leg_unaudited": 1597,
+      "b0_pilot": 0.001816,
+      "k_hat": 0.220821,
+      "sig_rev": 0.138992,
+      "mu_y_leg": 0.207956,
+      "var_y_leg": 0.02704,
+      "mu_leg_hat": 0.941739,
+      "sig_leg_hat": 0.397932,
+      "mult_leg": 2.775729,
+      "pil_sum_4yr": 75.8809,
+      "leg_scada_4yr": 304.0144,
+      "scale_2028": 1.14
+    },
+    "Rovaniemi": {
+      "n_episodes": 3550,
+      "n_pilot": 632,
+      "n_leg_audited": 1405,
+      "n_leg_unaudited": 1513,
+      "b0_pilot": 0.006643,
+      "k_hat": 0.551533,
+      "sig_rev": 0.141863,
+      "mu_y_leg": 0.291006,
+      "var_y_leg": 0.068764,
+      "mu_leg_hat": 0.527631,
+      "sig_leg_hat": 0.399873,
+      "mult_leg": 1.835982,
+      "pil_sum_4yr": 37.3679,
+      "leg_scada_4yr": 160.8771,
+      "scale_2028": 1.04
+    },
+    "Vaasa": {
+      "n_episodes": 3750,
+      "n_pilot": 672,
+      "n_leg_audited": 1562,
+      "n_leg_unaudited": 1516,
+      "b0_pilot": -0.000897,
+      "k_hat": 0.62301,
+      "sig_rev": 0.129219,
+      "mu_y_leg": 0.210347,
+      "var_y_leg": 0.078297,
+      "mu_leg_hat": 0.337631,
+      "sig_leg_hat": 0.398376,
+      "mult_leg": 1.517376,
+      "pil_sum_4yr": 74.8836,
+      "leg_scada_4yr": 319.9409,
+      "scale_2028": 1.09
+    }
+  },
+  "step1_k_pool": 0.391206,
+  "step1_routes": {
+    "raw_review": {
+      "Kajaani": 90.73,
+      "Kokkola": 143.26,
+      "Kuopio": 123.04,
+      "Oulu": 129.74,
+      "Rovaniemi": 67.51,
+      "Vaasa": 132.1
+    },
+    "pilot_ratio": {
+      "Kajaani": 105.42,
+      "Kokkola": 132.61,
+      "Kuopio": 147.08,
+      "Oulu": 115.88,
+      "Rovaniemi": 54.94,
+      "Vaasa": 114.4
+    },
+    "pilot_inv_ols": {
+      "Kajaani": 98.15,
+      "Kokkola": 149.87,
+      "Kuopio": 134.18,
+      "Oulu": 131.18,
+      "Rovaniemi": 65.3,
+      "Vaasa": 130.52
+    },
+    "pilot_inv_ols_all_leg": {
+      "Kajaani": 91.5,
+      "Kokkola": 170.78,
+      "Kuopio": 120.62,
+      "Oulu": 145.64,
+      "Rovaniemi": 75.63,
+      "Vaasa": 144.9
+    },
+    "pooled_k_novar": {
+      "Kajaani": 78.46,
+      "Kokkola": 181.73,
+      "Kuopio": 99.87,
+      "Oulu": 169.06,
+      "Rovaniemi": 97.72,
+      "Vaasa": 169.67
+    },
+    "over_k": {
+      "Kajaani": 71.63,
+      "Kokkola": 389.29,
+      "Kuopio": 79.06,
+      "Oulu": 309.71,
+      "Rovaniemi": 389.21,
+      "Vaasa": 639.52
+    }
+  },
+  "step1_variants": {
+    "V1_00": {
+      "Kajaani": 78.12,
+      "Kokkola": 208.84,
+      "Kuopio": 90.39,
+      "Oulu": 262.13,
+      "Rovaniemi": 86.51,
+      "Vaasa": 152.7
+    },
+    "V1_01": {
+      "Kajaani": 78.13,
+      "Kokkola": 209.09,
+      "Kuopio": 90.41,
+      "Oulu": 262.12,
+      "Rovaniemi": 86.53,
+      "Vaasa": 152.69
+    },
+    "V1_02": {
+      "Kajaani": 78.17,
+      "Kokkola": 208.39,
+      "Kuopio": 90.51,
+      "Oulu": 261.09,
+      "Rovaniemi": 86.31,
+      "Vaasa": 152.52
+    },
+    "V1_03": {
+      "Kajaani": 78.32,
+      "Kokkola": 209.2,
+      "Kuopio": 90.67,
+      "Oulu": 254.11,
+      "Rovaniemi": 86.4,
+      "Vaasa": 153.17
+    },
+    "V1_04": {
+      "Kajaani": 78.14,
+      "Kokkola": 208.87,
+      "Kuopio": 90.43,
+      "Oulu": 262.08,
+      "Rovaniemi": 86.3,
+      "Vaasa": 152.37
+    },
+    "V1_05": {
+      "Kajaani": 78.14,
+      "Kokkola": 208.87,
+      "Kuopio": 90.43,
+      "Oulu": 262.08,
+      "Rovaniemi": 86.3,
+      "Vaasa": 152.42
+    },
+    "V1_06": {
+      "Kajaani": 78.08,
+      "Kokkola": 208.68,
+      "Kuopio": 90.51,
+      "Oulu": 262.23,
+      "Rovaniemi": 86.56,
+      "Vaasa": 152.69
+    },
+    "V1_07": {
+      "Kajaani": 78.14,
+      "Kokkola": 208.7,
+      "Kuopio": 90.46,
+      "Oulu": 262.4,
+      "Rovaniemi": 86.54,
+      "Vaasa": 152.67
+    },
+    "V1_08": {
+      "Kajaani": 78.4,
+      "Kokkola": 208.87,
+      "Kuopio": 90.38,
+      "Oulu": 261.2,
+      "Rovaniemi": 85.01,
+      "Vaasa": 151.58
+    },
+    "V1_09": {
+      "Kajaani": 77.87,
+      "Kokkola": 206.22,
+      "Kuopio": 89.76,
+      "Oulu": 262.68,
+      "Rovaniemi": 88.04,
+      "Vaasa": 152.14
+    },
+    "V1_10": {
+      "Kajaani": 78.1,
+      "Kokkola": 208.82,
+      "Kuopio": 90.38,
+      "Oulu": 261.5,
+      "Rovaniemi": 86.53,
+      "Vaasa": 152.7
+    },
+    "V1_11": {
+      "Kajaani": 77.75,
+      "Kokkola": 207.43,
+      "Kuopio": 89.8,
+      "Oulu": 258.6,
+      "Rovaniemi": 86.19,
+      "Vaasa": 151.5
+    },
+    "V1_12": {
+      "Kajaani": 79.21,
+      "Kokkola": 207.32,
+      "Kuopio": 92.61,
+      "Oulu": 263.34,
+      "Rovaniemi": 87.23,
+      "Vaasa": 155.81
+    },
+    "V1_13": {
+      "Kajaani": 78.15,
+      "Kokkola": 208.68,
+      "Kuopio": 90.31,
+      "Oulu": 262.28,
+      "Rovaniemi": 86.6,
+      "Vaasa": 152.87
+    }
+  },
+  "step2_golden": {
+    "Kajaani": 120.64,
+    "Kokkola": 237.97,
+    "Kuopio": 92.77,
+    "Oulu": 187.39,
+    "Rovaniemi": 65.98,
+    "Vaasa": 310.5
+  },
+  "step2_bands": {
+    "Kajaani": [
+      117.01,
+      124.26
+    ],
+    "Kokkola": [
+      230.82,
+      245.12
+    ],
+    "Kuopio": [
+      89.98,
+      95.56
+    ],
+    "Oulu": [
+      181.76,
+      193.02
+    ],
+    "Rovaniemi": [
+      63.99,
+      67.97
+    ],
+    "Vaasa": [
+      301.18,
+      319.83
+    ]
+  },
+  "step2_coefs": {
+    "district_fe": {
+      "Kajaani": -1.957525,
+      "Kokkola": -1.458295,
+      "Kuopio": -1.501925,
+      "Oulu": -1.55377,
+      "Rovaniemi": -2.1674,
+      "Vaasa": -1.334257
+    },
+    "beta_kv220": 0.176167,
+    "beta_age": 0.010927,
+    "beta_log_len": 0.237378,
+    "beta_signed_r_shift": 0.047767,
+    "beta_abs_shift": 0.003549,
+    "duan_smear": 1.060508,
+    "mrad_rows_converted": 7481
+  },
+  "step2_reg_summary": {
+    "Kajaani": {
+      "n_spans": 200,
+      "pct_export_polarity": 50.0,
+      "mean_r_shift_2028": 2.9452,
+      "mean_abs_shift_2028": 17.8215
+    },
+    "Kokkola": {
+      "n_spans": 200,
+      "pct_export_polarity": 50.0,
+      "mean_r_shift_2028": 7.3723,
+      "mean_abs_shift_2028": 17.8135
+    },
+    "Kuopio": {
+      "n_spans": 200,
+      "pct_export_polarity": 50.0,
+      "mean_r_shift_2028": -10.9095,
+      "mean_abs_shift_2028": 17.8682
+    },
+    "Oulu": {
+      "n_spans": 200,
+      "pct_export_polarity": 50.0,
+      "mean_r_shift_2028": 3.5057,
+      "mean_abs_shift_2028": 17.4029
+    },
+    "Rovaniemi": {
+      "n_spans": 200,
+      "pct_export_polarity": 50.0,
+      "mean_r_shift_2028": -6.1822,
+      "mean_abs_shift_2028": 18.1247
+    },
+    "Vaasa": {
+      "n_spans": 200,
+      "pct_export_polarity": 50.0,
+      "mean_r_shift_2028": 12.3969,
+      "mean_abs_shift_2028": 17.9944
+    }
+  },
+  "step2_routes": {
+    "unsigned_gamma": {
+      "Kajaani": 103.97,
+      "Kokkola": 174.44,
+      "Kuopio": 163.83,
+      "Oulu": 156.24,
+      "Rovaniemi": 89.33,
+      "Vaasa": 197.95
+    },
+    "unsigned_ols": {
+      "Kajaani": 95.39,
+      "Kokkola": 159.97,
+      "Kuopio": 150.66,
+      "Oulu": 144.9,
+      "Rovaniemi": 81.84,
+      "Vaasa": 181.74
+    },
+    "pooled_signed": {
+      "Kajaani": 94.76,
+      "Kokkola": 158.84,
+      "Kuopio": 149.57,
+      "Oulu": 144.0,
+      "Rovaniemi": 81.26,
+      "Vaasa": 180.54
+    },
+    "raw_angle_join": {
+      "Kajaani": 99.64,
+      "Kokkola": 169.37,
+      "Kuopio": 142.96,
+      "Oulu": 148.98,
+      "Rovaniemi": 80.51,
+      "Vaasa": 197.55
+    },
+    "over_export": {
+      "Kajaani": 165.06,
+      "Kokkola": 288.83,
+      "Kuopio": 270.5,
+      "Oulu": 253.34,
+      "Rovaniemi": 142.64,
+      "Vaasa": 322.0
+    }
+  },
+  "step2_variants": {
+    "V2_00": {
+      "Kajaani": 120.64,
+      "Kokkola": 237.97,
+      "Kuopio": 92.77,
+      "Oulu": 187.39,
+      "Rovaniemi": 65.98,
+      "Vaasa": 310.5
+    },
+    "V2_01": {
+      "Kajaani": 120.66,
+      "Kokkola": 238.01,
+      "Kuopio": 92.79,
+      "Oulu": 187.42,
+      "Rovaniemi": 65.99,
+      "Vaasa": 310.56
+    },
+    "V2_02": {
+      "Kajaani": 121.15,
+      "Kokkola": 237.35,
+      "Kuopio": 93.22,
+      "Oulu": 187.69,
+      "Rovaniemi": 66.14,
+      "Vaasa": 309.97
+    },
+    "V2_03": {
+      "Kajaani": 117.63,
+      "Kokkola": 232.01,
+      "Kuopio": 90.69,
+      "Oulu": 182.89,
+      "Rovaniemi": 64.66,
+      "Vaasa": 302.31
+    },
+    "V2_04": {
+      "Kajaani": 118.37,
+      "Kokkola": 233.26,
+      "Kuopio": 91.22,
+      "Oulu": 184.1,
+      "Rovaniemi": 64.84,
+      "Vaasa": 304.38
+    },
+    "V2_05": {
+      "Kajaani": 120.66,
+      "Kokkola": 237.9,
+      "Kuopio": 92.77,
+      "Oulu": 187.35,
+      "Rovaniemi": 65.94,
+      "Vaasa": 310.41
+    },
+    "V2_06": {
+      "Kajaani": 120.59,
+      "Kokkola": 238.02,
+      "Kuopio": 92.79,
+      "Oulu": 187.37,
+      "Rovaniemi": 65.96,
+      "Vaasa": 310.51
+    },
+    "V2_07": {
+      "Kajaani": 120.64,
+      "Kokkola": 237.97,
+      "Kuopio": 92.77,
+      "Oulu": 187.39,
+      "Rovaniemi": 65.98,
+      "Vaasa": 310.5
+    },
+    "V2_08": {
+      "Kajaani": 121.97,
+      "Kokkola": 240.0,
+      "Kuopio": 92.29,
+      "Oulu": 186.86,
+      "Rovaniemi": 65.88,
+      "Vaasa": 309.72
+    },
+    "V2_09": {
+      "Kajaani": 122.48,
+      "Kokkola": 240.27,
+      "Kuopio": 92.53,
+      "Oulu": 186.91,
+      "Rovaniemi": 65.66,
+      "Vaasa": 310.44
+    },
+    "V2_10": {
+      "Kajaani": 120.35,
+      "Kokkola": 239.08,
+      "Kuopio": 92.35,
+      "Oulu": 189.9,
+      "Rovaniemi": 66.1,
+      "Vaasa": 310.12
+    },
+    "V2_11": {
+      "Kajaani": 120.27,
+      "Kokkola": 239.89,
+      "Kuopio": 92.56,
+      "Oulu": 187.39,
+      "Rovaniemi": 67.26,
+      "Vaasa": 309.78
+    },
+    "V2_12": {
+      "Kajaani": 120.47,
+      "Kokkola": 237.5,
+      "Kuopio": 92.81,
+      "Oulu": 187.01,
+      "Rovaniemi": 65.93,
+      "Vaasa": 310.55
+    },
+    "V2_13": {
+      "Kajaani": 120.84,
+      "Kokkola": 238.38,
+      "Kuopio": 92.92,
+      "Oulu": 187.71,
+      "Rovaniemi": 66.09,
+      "Vaasa": 311.04
+    }
+  },
+  "step3_golden": {
+    "Kajaani": 255.87,
+    "Kokkola": 210.29,
+    "Kuopio": 74.78,
+    "Oulu": 139.77,
+    "Rovaniemi": 50.83,
+    "Vaasa": 157.3
+  },
+  "step3_bands": {
+    "Kajaani": [
+      248.18,
+      263.56
+    ],
+    "Kokkola": [
+      203.97,
+      216.61
+    ],
+    "Kuopio": [
+      72.52,
+      77.03
+    ],
+    "Oulu": [
+      135.57,
+      146.13
+    ],
+    "Rovaniemi": [
+      49.1,
+      54.09
+    ],
+    "Vaasa": [
+      152.57,
+      163.44
+    ]
+  },
+  "step3_coefs": {
+    "district_fe": {
+      "Kajaani": -3.667112,
+      "Kokkola": -3.60165,
+      "Kuopio": -3.288644,
+      "Oulu": -3.329888,
+      "Rovaniemi": -3.980611,
+      "Vaasa": -3.359256
+    },
+    "beta_w_snap": 0.853177,
+    "beta_a_contact": 0.011525,
+    "beta_a_spring": 0.029163,
+    "beta_age": 0.019113,
+    "beta_heavy": 0.288334
+  },
+  "step3_fleet_summary": {
+    "Kajaani": {
+      "n_breakers": 400,
+      "mean_w_snap": 0.3919,
+      "mean_a_contact_ka": 100.21,
+      "mean_a_spring_cyc": 31.84,
+      "mean_elap_c_days": 105.7,
+      "mean_elap_s_days": 100.4,
+      "scale_2028": 1.1
+    },
+    "Kokkola": {
+      "n_breakers": 400,
+      "mean_w_snap": 0.5545,
+      "mean_a_contact_ka": 84.12,
+      "mean_a_spring_cyc": 25.96,
+      "mean_elap_c_days": 88.7,
+      "mean_elap_s_days": 83.6,
+      "scale_2028": 1.08
+    },
+    "Kuopio": {
+      "n_breakers": 400,
+      "mean_w_snap": 0.8855,
+      "mean_a_contact_ka": 16.82,
+      "mean_a_spring_cyc": 5.07,
+      "mean_elap_c_days": 15.1,
+      "mean_elap_s_days": 14.5,
+      "scale_2028": 0.97
+    },
+    "Oulu": {
+      "n_breakers": 400,
+      "mean_w_snap": 0.5824,
+      "mean_a_contact_ka": 53.59,
+      "mean_a_spring_cyc": 17.45,
+      "mean_elap_c_days": 56.4,
+      "mean_elap_s_days": 55.0,
+      "scale_2028": 1.05
+    },
+    "Rovaniemi": {
+      "n_breakers": 400,
+      "mean_w_snap": 0.7149,
+      "mean_a_contact_ka": 36.33,
+      "mean_a_spring_cyc": 9.86,
+      "mean_elap_c_days": 37.2,
+      "mean_elap_s_days": 31.7,
+      "scale_2028": 1.02
+    },
+    "Vaasa": {
+      "n_breakers": 400,
+      "mean_w_snap": 0.582,
+      "mean_a_contact_ka": 60.4,
+      "mean_a_spring_cyc": 18.01,
+      "mean_elap_c_days": 58.0,
+      "mean_elap_s_days": 55.6,
+      "scale_2028": 1.06
+    }
+  },
+  "step3_routes": {
+    "snapshot_only": {
+      "Kajaani": 115.39,
+      "Kokkola": 136.66,
+      "Kuopio": 220.3,
+      "Oulu": 181.27,
+      "Rovaniemi": 100.94,
+      "Vaasa": 186.87
+    },
+    "static_agg": {
+      "Kajaani": 115.64,
+      "Kokkola": 132.0,
+      "Kuopio": 224.4,
+      "Oulu": 181.39,
+      "Rovaniemi": 100.72,
+      "Vaasa": 183.81
+    },
+    "contact_only": {
+      "Kajaani": 189.53,
+      "Kokkola": 175.2,
+      "Kuopio": 112.52,
+      "Oulu": 150.24,
+      "Rovaniemi": 65.88,
+      "Vaasa": 168.57
+    },
+    "over_unreset": {
+      "Kajaani": 1270.12,
+      "Kokkola": 1422.28,
+      "Kuopio": 2841.54,
+      "Oulu": 2104.17,
+      "Rovaniemi": 1140.01,
+      "Vaasa": 2027.19
+    }
+  },
+  "step3_variants": {
+    "V3_00": {
+      "Kajaani": 255.87,
+      "Kokkola": 210.29,
+      "Kuopio": 74.78,
+      "Oulu": 139.77,
+      "Rovaniemi": 50.83,
+      "Vaasa": 157.3
+    },
+    "V3_01": {
+      "Kajaani": 259.14,
+      "Kokkola": 209.19,
+      "Kuopio": 75.03,
+      "Oulu": 138.73,
+      "Rovaniemi": 50.54,
+      "Vaasa": 158.06
+    },
+    "V3_02": {
+      "Kajaani": 255.97,
+      "Kokkola": 210.5,
+      "Kuopio": 74.85,
+      "Oulu": 140.53,
+      "Rovaniemi": 51.2,
+      "Vaasa": 158.04
+    },
+    "V3_03": {
+      "Kajaani": 256.12,
+      "Kokkola": 211.02,
+      "Kuopio": 75.05,
+      "Oulu": 142.62,
+      "Rovaniemi": 52.25,
+      "Vaasa": 160.07
+    },
+    "V3_04": {
+      "Kajaani": 255.86,
+      "Kokkola": 211.65,
+      "Kuopio": 75.42,
+      "Oulu": 146.12,
+      "Rovaniemi": 54.08,
+      "Vaasa": 163.43
+    },
+    "V3_05": {
+      "Kajaani": 256.18,
+      "Kokkola": 210.55,
+      "Kuopio": 74.59,
+      "Oulu": 139.85,
+      "Rovaniemi": 50.87,
+      "Vaasa": 157.38
+    },
+    "V3_06": {
+      "Kajaani": 256.31,
+      "Kokkola": 210.45,
+      "Kuopio": 74.57,
+      "Oulu": 139.67,
+      "Rovaniemi": 50.74,
+      "Vaasa": 157.21
+    },
+    "V3_07": {
+      "Kajaani": 258.7,
+      "Kokkola": 210.25,
+      "Kuopio": 74.41,
+      "Oulu": 139.25,
+      "Rovaniemi": 50.41,
+      "Vaasa": 158.63
+    },
+    "V3_08": {
+      "Kajaani": 256.09,
+      "Kokkola": 210.07,
+      "Kuopio": 76.42,
+      "Oulu": 138.74,
+      "Rovaniemi": 50.44,
+      "Vaasa": 160.37
+    },
+    "V3_09": {
+      "Kajaani": 258.7,
+      "Kokkola": 209.9,
+      "Kuopio": 75.55,
+      "Oulu": 139.78,
+      "Rovaniemi": 50.97,
+      "Vaasa": 157.23
+    },
+    "V3_10": {
+      "Kajaani": 255.94,
+      "Kokkola": 210.38,
+      "Kuopio": 74.86,
+      "Oulu": 139.84,
+      "Rovaniemi": 50.87,
+      "Vaasa": 157.38
+    },
+    "V3_11": {
+      "Kajaani": 256.06,
+      "Kokkola": 210.45,
+      "Kuopio": 74.88,
+      "Oulu": 140.55,
+      "Rovaniemi": 51.18,
+      "Vaasa": 157.99
+    },
+    "V3_12": {
+      "Kajaani": 258.88,
+      "Kokkola": 212.71,
+      "Kuopio": 75.67,
+      "Oulu": 141.44,
+      "Rovaniemi": 51.44,
+      "Vaasa": 159.22
+    },
+    "V3_13": {
+      "Kajaani": 256.81,
+      "Kokkola": 212.21,
+      "Kuopio": 75.42,
+      "Oulu": 136.57,
+      "Rovaniemi": 49.11,
+      "Vaasa": 158.24
+    }
+  },
+  "step4_golden": {
+    "Kajaani": 50.29,
+    "Kokkola": 183.93,
+    "Kuopio": 34.78,
+    "Oulu": 83.72,
+    "Rovaniemi": 295.72,
+    "Vaasa": 72.66
+  },
+  "step4_bands": {
+    "Kajaani": [
+      48.77,
+      52.15
+    ],
+    "Kokkola": [
+      178.4,
+      189.46
+    ],
+    "Kuopio": [
+      33.73,
+      36.94
+    ],
+    "Oulu": [
+      81.2,
+      86.24
+    ],
+    "Rovaniemi": [
+      286.83,
+      304.6
+    ],
+    "Vaasa": [
+      70.47,
+      77.43
+    ]
+  },
+  "step4_hist_params": {
+    "eps_hist_hat": 0.0239,
+    "mu_z_hat": [
+      0.00377,
+      0.01394,
+      0.05335,
+      0.27265
+    ],
+    "mu_raw_q4": [
+      0.00573,
+      0.01611,
+      0.05432,
+      0.26622
+    ],
+    "P_hat": [
+      [
+        0.9079,
+        0.0817,
+        0.0102,
+        0.0003
+      ],
+      [
+        0.0102,
+        0.8732,
+        0.1069,
+        0.0096
+      ],
+      [
+        0.0001,
+        0.0096,
+        0.8587,
+        0.1316
+      ],
+      [
+        0.0,
+        0.0,
+        0.009,
+        0.991
+      ]
+    ]
+  },
+  "step4_hmm_summary": {
+    "Kajaani": {
+      "n_joints": 1400,
+      "eps_2026_hat": 0.3449,
+      "pi1_hat": [
+        0.6853,
+        0.1994,
+        0.0823,
+        0.033
+      ],
+      "obs_q4_counts": [
+        544,
+        356,
+        274,
+        226
+      ],
+      "latent_q4_counts": [
+        723.04,
+        374.69,
+        191.53,
+        110.74
+      ],
+      "scale_2028": 1.04
+    },
+    "Kokkola": {
+      "n_joints": 1400,
+      "eps_2026_hat": 0.438,
+      "pi1_hat": [
+        0.2168,
+        0.2506,
+        0.2344,
+        0.2982
+      ],
+      "obs_q4_counts": [
+        295,
+        331,
+        343,
+        431
+      ],
+      "latent_q4_counts": [
+        237.1,
+        299.36,
+        320.14,
+        543.4
+      ],
+      "scale_2028": 1.08
+    },
+    "Kuopio": {
+      "n_joints": 1400,
+      "eps_2026_hat": 0.5018,
+      "pi1_hat": [
+        0.8104,
+        0.1266,
+        0.0338,
+        0.0292
+      ],
+      "obs_q4_counts": [
+        524,
+        354,
+        279,
+        243
+      ],
+      "latent_q4_counts": [
+        850.95,
+        345.02,
+        128.36,
+        75.67
+      ],
+      "scale_2028": 0.98
+    },
+    "Oulu": {
+      "n_joints": 1400,
+      "eps_2026_hat": 0.4368,
+      "pi1_hat": [
+        0.5111,
+        0.2571,
+        0.148,
+        0.0838
+      ],
+      "obs_q4_counts": [
+        445,
+        354,
+        306,
+        295
+      ],
+      "latent_q4_counts": [
+        549.22,
+        381.34,
+        260.53,
+        208.9
+      ],
+      "scale_2028": 1.07
+    },
+    "Rovaniemi": {
+      "n_joints": 1400,
+      "eps_2026_hat": 0.5128,
+      "pi1_hat": [
+        0.0765,
+        0.115,
+        0.2365,
+        0.572
+      ],
+      "obs_q4_counts": [
+        272,
+        276,
+        319,
+        533
+      ],
+      "latent_q4_counts": [
+        84.96,
+        135.74,
+        272.31,
+        906.99
+      ],
+      "scale_2028": 1.12
+    },
+    "Vaasa": {
+      "n_joints": 1400,
+      "eps_2026_hat": 0.4523,
+      "pi1_hat": [
+        0.6104,
+        0.2089,
+        0.0986,
+        0.0821
+      ],
+      "obs_q4_counts": [
+        469,
+        357,
+        270,
+        304
+      ],
+      "latent_q4_counts": [
+        650.2,
+        362.93,
+        199.68,
+        187.18
+      ],
+      "scale_2028": 1.05
+    }
+  },
+  "step4_routes": {
+    "raw_q4": {
+      "Kajaani": 87.25,
+      "Kokkola": 151.62,
+      "Kuopio": 86.78,
+      "Oulu": 110.65,
+      "Rovaniemi": 185.05,
+      "Vaasa": 109.23
+    },
+    "rigorous_traj": {
+      "Kajaani": 86.84,
+      "Kokkola": 157.14,
+      "Kuopio": 91.12,
+      "Oulu": 113.47,
+      "Rovaniemi": 193.24,
+      "Vaasa": 111.23
+    },
+    "mode_shortcut": {
+      "Kajaani": 62.79,
+      "Kokkola": 153.07,
+      "Kuopio": 73.28,
+      "Oulu": 88.76,
+      "Rovaniemi": 205.5,
+      "Vaasa": 94.93
+    },
+    "over_deconv": {
+      "Kajaani": 12.61,
+      "Kokkola": 279.91,
+      "Kuopio": 6.83,
+      "Oulu": 12.77,
+      "Rovaniemi": 427.52,
+      "Vaasa": 9.16
+    }
+  },
+  "step4_variants": {
+    "V4_00": {
+      "Kajaani": 50.29,
+      "Kokkola": 183.93,
+      "Kuopio": 34.78,
+      "Oulu": 83.72,
+      "Rovaniemi": 295.72,
+      "Vaasa": 72.66
+    },
+    "V4_01": {
+      "Kajaani": 49.69,
+      "Kokkola": 183.87,
+      "Kuopio": 34.75,
+      "Oulu": 84.71,
+      "Rovaniemi": 295.27,
+      "Vaasa": 71.93
+    },
+    "V4_02": {
+      "Kajaani": 52.06,
+      "Kokkola": 181.69,
+      "Kuopio": 36.8,
+      "Oulu": 84.59,
+      "Rovaniemi": 289.99,
+      "Vaasa": 73.76
+    },
+    "V4_03": {
+      "Kajaani": 50.24,
+      "Kokkola": 183.67,
+      "Kuopio": 34.62,
+      "Oulu": 83.68,
+      "Rovaniemi": 295.04,
+      "Vaasa": 72.56
+    },
+    "V4_04": {
+      "Kajaani": 52.14,
+      "Kokkola": 182.97,
+      "Kuopio": 36.93,
+      "Oulu": 85.01,
+      "Rovaniemi": 292.18,
+      "Vaasa": 74.03
+    },
+    "V4_05": {
+      "Kajaani": 50.29,
+      "Kokkola": 183.93,
+      "Kuopio": 34.78,
+      "Oulu": 83.72,
+      "Rovaniemi": 295.71,
+      "Vaasa": 72.66
+    },
+    "V4_06": {
+      "Kajaani": 50.29,
+      "Kokkola": 183.93,
+      "Kuopio": 34.79,
+      "Oulu": 83.72,
+      "Rovaniemi": 295.72,
+      "Vaasa": 77.42
+    },
+    "V4_07": {
+      "Kajaani": 50.29,
+      "Kokkola": 183.93,
+      "Kuopio": 34.96,
+      "Oulu": 83.72,
+      "Rovaniemi": 295.68,
+      "Vaasa": 72.66
+    },
+    "V4_08": {
+      "Kajaani": 50.75,
+      "Kokkola": 185.61,
+      "Kuopio": 34.65,
+      "Oulu": 83.95,
+      "Rovaniemi": 295.09,
+      "Vaasa": 73.08
+    },
+    "V4_09": {
+      "Kajaani": 50.55,
+      "Kokkola": 186.19,
+      "Kuopio": 34.91,
+      "Oulu": 84.36,
+      "Rovaniemi": 299.88,
+      "Vaasa": 73.26
+    },
+    "V4_10": {
+      "Kajaani": 51.18,
+      "Kokkola": 182.65,
+      "Kuopio": 35.49,
+      "Oulu": 84.15,
+      "Rovaniemi": 293.62,
+      "Vaasa": 73.11
+    },
+    "V4_11": {
+      "Kajaani": 50.05,
+      "Kokkola": 183.92,
+      "Kuopio": 35.0,
+      "Oulu": 83.74,
+      "Rovaniemi": 295.2,
+      "Vaasa": 72.74
+    },
+    "V4_12": {
+      "Kajaani": 50.32,
+      "Kokkola": 183.93,
+      "Kuopio": 34.78,
+      "Oulu": 83.66,
+      "Rovaniemi": 295.73,
+      "Vaasa": 72.7
+    },
+    "V4_13": {
+      "Kajaani": 50.2,
+      "Kokkola": 183.92,
+      "Kuopio": 34.78,
+      "Oulu": 83.87,
+      "Rovaniemi": 295.65,
+      "Vaasa": 72.55
+    }
+  },
+  "totals": {
+    "golden": {
+      "Kajaani": 504.92,
+      "Kokkola": 841.02,
+      "Kuopio": 292.72,
+      "Oulu": 673.0,
+      "Rovaniemi": 499.04,
+      "Vaasa": 693.16
+    },
+    "reflex": {
+      "Kajaani": 397.35,
+      "Kokkola": 605.99,
+      "Kuopio": 593.95,
+      "Oulu": 577.89,
+      "Rovaniemi": 442.83,
+      "Vaasa": 626.16
+    },
+    "rigorous": {
+      "Kajaani": 403.29,
+      "Kokkola": 581.72,
+      "Kuopio": 613.25,
+      "Oulu": 555.64,
+      "Rovaniemi": 430.75,
+      "Vaasa": 591.18
+    },
+    "calibrated_pilot_inv": {
+      "Kajaani": 396.01,
+      "Kokkola": 598.98,
+      "Kuopio": 600.36,
+      "Oulu": 570.94,
+      "Rovaniemi": 441.11,
+      "Vaasa": 607.31
+    },
+    "s1_pilot_inv_alone": {
+      "Kajaani": 524.94,
+      "Kokkola": 782.06,
+      "Kuopio": 336.51,
+      "Oulu": 542.06,
+      "Rovaniemi": 477.83,
+      "Vaasa": 670.98
+    },
+    "cutoff_one_fact": {
+      "Kajaani": 430.42,
+      "Kokkola": 679.36,
+      "Kuopio": 428.63,
+      "Oulu": 557.04,
+      "Rovaniemi": 449.61,
+      "Vaasa": 630.71
+    },
+    "generous_over": {
+      "Kajaani": 1519.42,
+      "Kokkola": 2380.3,
+      "Kuopio": 3197.93,
+      "Oulu": 2680.0,
+      "Rovaniemi": 2099.38,
+      "Vaasa": 2997.86
+    },
+    "hedge": {
+      "Kajaani": 451.13,
+      "Kokkola": 723.5,
+      "Kuopio": 443.34,
+      "Oulu": 625.45,
+      "Rovaniemi": 470.94,
+      "Vaasa": 659.66
+    },
+    "drop_s1": {
+      "Kajaani": 517.53,
+      "Kokkola": 775.45,
+      "Kuopio": 325.37,
+      "Oulu": 540.61,
+      "Rovaniemi": 480.04,
+      "Vaasa": 672.56
+    },
+    "drop_s2": {
+      "Kajaani": 488.25,
+      "Kokkola": 777.5,
+      "Kuopio": 363.79,
+      "Oulu": 641.86,
+      "Rovaniemi": 522.4,
+      "Vaasa": 580.61
+    },
+    "drop_s3": {
+      "Kajaani": 364.44,
+      "Kokkola": 767.39,
+      "Kuopio": 438.25,
+      "Oulu": 714.5,
+      "Rovaniemi": 549.14,
+      "Vaasa": 722.72
+    },
+    "drop_s4": {
+      "Kajaani": 541.88,
+      "Kokkola": 808.72,
+      "Kuopio": 344.72,
+      "Oulu": 699.93,
+      "Rovaniemi": 388.38,
+      "Vaasa": 729.73
+    },
+    "drop_s4_traj": {
+      "Kajaani": 541.47,
+      "Kokkola": 814.23,
+      "Kuopio": 349.06,
+      "Oulu": 702.75,
+      "Rovaniemi": 396.57,
+      "Vaasa": 731.73
+    }
+  },
+  "diagnostics": {
+    "f1_obs": 0.3807,
+    "f1_golden": 0.3737,
+    "f1_raw": 0.0888,
+    "f1_pilot_inv_ols": 0.126,
+    "f1_pooled": 0.227,
+    "f1_pilot_oos_rmse_eb": 0.2826,
+    "f1_pilot_oos_rmse_ols": 0.2826,
+    "f2_obs": 1.0465,
+    "f2_golden": 1.0756,
+    "f2_unsigned": 0.0043,
+    "f2_raw_angle": 0.1366,
+    "f2_rmse_gold": 0.337,
+    "f2_rmse_unsigned": 0.62,
+    "f3_obs": 0.6059,
+    "f3_golden": 0.582,
+    "f3_snap_only": 0.007,
+    "f3_static_agg": 0.087,
+    "f3_one_channel": 0.4206,
+    "f4_obs": 0.299,
+    "f4_golden": 0.3034,
+    "f4_naive_q4": 0.0329,
+    "f4_mode_smooth": 0.0164,
+    "f4_hist_rev2": 0.0316,
+    "composite_err_golden": 0.1004,
+    "composite_err_raw": 3.6411,
+    "composite_err_rigorous": 3.4113,
+    "composite_err_one_fact": 2.5242
+  },
+  "composite_err_golden": 0.1004,
+  "cartesian": {
+    "total_combinations": 38416,
+    "flips": 0,
+    "min_margin_mwh": 37.24,
+    "district_ranges": {
+      "Kajaani": [
+        500.92,
+        512.96
+      ],
+      "Kokkola": [
+        829.12,
+        848.38
+      ],
+      "Kuopio": [
+        289.48,
+        299.18
+      ],
+      "Oulu": [
+        657.24,
+        684.36
+      ],
+      "Rovaniemi": [
+        488.77,
+        509.27
+      ],
+      "Vaasa": [
+        682.94,
+        707.7
+      ]
+    }
+  },
+  "forcing": {
+    "flips": 0,
+    "perturbations": [
+      {
+        "input": "S1_minus_20pct",
+        "answer": "Spring 2028 (Kokkola, Oulu, Vaasa); Autumn 2028 (Kajaani, Rovaniemi); Defer 2029 (Kuopio) [Kajaani:Autumn,Kokkola:Spring,Kuopio:Defer,Oulu:Spring,Rovaniemi:Autumn,Vaasa:Spring]",
+        "min_threshold_margin_mwh": 26.53
+      },
+      {
+        "input": "S1_plus_20pct",
+        "answer": "Spring 2028 (Kokkola, Oulu, Vaasa); Autumn 2028 (Kajaani, Rovaniemi); Defer 2029 (Kuopio) [Kajaani:Autumn,Kokkola:Spring,Kuopio:Defer,Oulu:Spring,Rovaniemi:Autumn,Vaasa:Spring]",
+        "min_threshold_margin_mwh": 77.27
+      },
+      {
+        "input": "S2_minus_20pct",
+        "answer": "Spring 2028 (Kokkola, Oulu, Vaasa); Autumn 2028 (Kajaani, Rovaniemi); Defer 2029 (Kuopio) [Kajaani:Autumn,Kokkola:Spring,Kuopio:Defer,Oulu:Spring,Rovaniemi:Autumn,Vaasa:Spring]",
+        "min_threshold_margin_mwh": 46.78
+      },
+      {
+        "input": "S2_plus_20pct",
+        "answer": "Spring 2028 (Kokkola, Oulu, Vaasa); Autumn 2028 (Kajaani, Rovaniemi); Defer 2029 (Kuopio) [Kajaani:Autumn,Kokkola:Spring,Kuopio:Defer,Oulu:Spring,Rovaniemi:Autumn,Vaasa:Spring]",
+        "min_threshold_margin_mwh": 59.23
+      },
+      {
+        "input": "S3_minus_20pct",
+        "answer": "Spring 2028 (Kokkola, Oulu, Vaasa); Autumn 2028 (Kajaani, Rovaniemi); Defer 2029 (Kuopio) [Kajaani:Autumn,Kokkola:Spring,Kuopio:Defer,Oulu:Spring,Rovaniemi:Autumn,Vaasa:Spring]",
+        "min_threshold_margin_mwh": 56.82
+      },
+      {
+        "input": "S3_plus_20pct",
+        "answer": "Spring 2028 (Kokkola, Oulu, Vaasa); Autumn 2028 (Kajaani, Rovaniemi); Defer 2029 (Kuopio) [Kajaani:Autumn,Kokkola:Spring,Kuopio:Defer,Oulu:Spring,Rovaniemi:Autumn,Vaasa:Spring]",
+        "min_threshold_margin_mwh": 44.7
+      },
+      {
+        "input": "S4_minus_20pct",
+        "answer": "Spring 2028 (Kokkola, Oulu, Vaasa); Autumn 2028 (Kajaani, Rovaniemi); Defer 2029 (Kuopio) [Kajaani:Autumn,Kokkola:Spring,Kuopio:Defer,Oulu:Spring,Rovaniemi:Autumn,Vaasa:Spring]",
+        "min_threshold_margin_mwh": 56.91
+      },
+      {
+        "input": "S4_plus_20pct",
+        "answer": "Spring 2028 (Kokkola, Oulu, Vaasa); Autumn 2028 (Kajaani, Rovaniemi); Defer 2029 (Kuopio) [Kajaani:Autumn,Kokkola:Spring,Kuopio:Defer,Oulu:Spring,Rovaniemi:Autumn,Vaasa:Spring]",
+        "min_threshold_margin_mwh": 47.62
+      }
+    ]
+  },
+  "portfolio_totals": {
+    "golden_sum_mwh": 3503.86,
+    "e1_sum_mwh": 878.69,
+    "e2_sum_mwh": 1015.24,
+    "e3_sum_mwh": 888.84,
+    "e4_sum_mwh": 721.09
+  }
+}

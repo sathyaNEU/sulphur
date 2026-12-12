@@ -1,117 +1,134 @@
 {
-  "task": "task22",
-  "as_of": "2027-03-15",
-  "decision": "2028 ARERA TIQE standby restoration readiness tier assignment (Activate, Hold, Defer) across Rete Elettrica Padana S.p.A.'s five northern Italian 20 kV provincial operating areas.",
+  "as_of": "2027-04-12",
+  "decision": "Schedule 2028 major substation overhaul windows across six regional operating districts against the filed Defer and Spring outage-energy thresholds.",
   "deliverables": [
-    "rete_padana_2028_readiness_tiers.csv",
-    "rete_padana_2028_reliability_workbook.xlsx"
+    "pohjanmaa_2028_overhaul_schedule.csv",
+    "pohjanmaa_2028_asset_risk_workbook.xlsx"
   ],
   "distractor_files": [
-    "substation_sf6_gas_inventory_2026.csv",
-    "fleet_aerial_bucket_inspections_2026.csv"
+    "substation_perimeter_patrol_2026.csv",
+    "winter_access_road_clearing_2026.csv"
   ],
   "stated_inputs": [
-    "36.0",
-    "48.0",
-    "2028",
-    "2026",
-    "480,000",
-    "540,000",
-    "340,000",
-    "260,000",
-    "420,000",
-    "120",
-    "1.5",
-    "6.0",
-    "1.0",
-    "3.0",
-    "4.0"
+    "420.0",
+    "620.0",
+    "420",
+    "620",
+    "110",
+    "220",
+    "180",
+    "1000"
   ],
-  "field_terms": [],
+  "field_terms": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "MWh/yr",
+    "SCADA",
+    "FIBER_PILOT",
+    "LEGACY_OIL_RELAY",
+    "nominal_tap_ref_deg",
+    "mrad",
+    "CONTACT_DRESS_SERVICE",
+    "SPRING_RECHARGE_SERVICE",
+    "FAULT_CLEAR_TRIP",
+    "LINE_SWITCH_OP",
+    "G1_HEALTHY",
+    "G2_WATCH",
+    "G3_DEGRADED",
+    "G4_CRITICAL"
+  ],
   "files": {
-    "ami_blind_verification_2023_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-03-04",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2023 to 2026 independent 2G smart-meter last-gasp and restoration-gasp verification durations on pilot substations."
+    "pohjanmaa_2028_overhaul_dispatch_directive.pdf": {
+      "covers": "Binding Directive PAV-OPS-2028-11 defining 2028 overhaul thresholds, additive subsystem scope, archive conformance rules, and required outputs",
+      "pulled": "2027-04-06",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "call_center_tickets_2023_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-02-23",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2023 to 2026 provincial call-center overhead trouble-ticket intake log with customer-minutes, caller counts, and export status."
+    "district_asset_outlook_2028.csv": {
+      "covers": "Six-district 2028 asset outlook with regional leads, active substation counts, 2028 subsystem scale factors, and overhaul thresholds",
+      "pulled": "2027-03-18",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "crew_dispatch_tickets_2023_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-02-24",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2023 to 2026 overhead field-crew dispatch work-order register with crew customer-minutes, repaired phase, and depot."
+    "xfmr_scada_provisional_2023_2026.csv": {
+      "covers": "2023-2026 power transformer thermal-overload trip records with provisional SCADA outage energy across pilot and legacy substations",
+      "pulled": "2027-03-21",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "desk_audit_reconciliations_2023_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-03-02",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2023 to 2026 post-event provincial OMS workstation desk reconciliation durations for audited underground outages."
+    "xfmr_engineer_postmortem_2023_2026.csv": {
+      "covers": "2023-2026 post-event engineering desk reviews of transformer thermal-overload episodes",
+      "pulled": "2027-03-22",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "feeder_automation_register.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-02-20",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "Master register of 120 automated 20 kV feeders listing tier, physical attributes, 2028 customer and fault forecasts, manual restoration excess, and polling/TTL schedules."
+    "xfmr_fiber_blind_audit_2023_2026.csv": {
+      "covers": "2023-2026 independent blind fiber-optic hot-spot sensor outage energy audits on pilot stations",
+      "pulled": "2027-03-24",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "fleet_aerial_bucket_inspections_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-02-11",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2026 provincial utility aerial bucket-truck hydraulic and dielectric safety certification inspection ledger."
+    "conductor_span_register.csv": {
+      "covers": "Active high-voltage overhead transmission span register with physical attributes and 2028 planned dispatch shifts",
+      "pulled": "2027-03-25",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "flisr_fault_history_2025_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-02-28",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2025 to 2026 automated feeder FLISR fault event history under the 1.5-hour polling and 6.0-hour cache validity configuration."
+    "conductor_span_panel_2021_2026.csv": {
+      "covers": "2021-2026 historical annual span-level forced thermal-sag outage energy panel",
+      "pulled": "2027-03-26",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "legacy_overhead_linkage_2023_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-02-25",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2023 to 2026 nightly four-attribute overhead ticket-to-work-order linkage extract across five provincial operating areas."
+    "busbar_angle_telemetry_2021_2026.csv": {
+      "covers": "2021-2026 quarterly sending-busbar phase-angle telemetry and nominal tap reference angles in mixed deg and mrad units",
+      "pulled": "2027-03-27",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "operating_plan_2028.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-02-19",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2028 provincial operating plan with planned served customer PODs, overhead and cable network exposure growth factors, and TIQE readiness bounds."
+    "breaker_annual_cohorts_2022_2025.csv": {
+      "covers": "2022-2025 annual medium-voltage circuit-breaker cohorts with year-end depot wear snapshots and realized next-year switching failure energy",
+      "pulled": "2027-03-29",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "rete_padana_2028_reliability_circular.pdf": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-03-08",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2028 ARERA TIQE Standby Restoration Readiness Circular REP-TIQE-2028-04 defining scope, exposure components, tier thresholds, polling-tick freshness rule, and deliverables."
+    "breaker_fleet_2026_12.csv": {
+      "covers": "Active December 2026 medium-voltage circuit-breaker fleet register and year-end depot wear snapshot",
+      "pulled": "2027-03-30",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "rtu_heartbeat_log_2025_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-02-27",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2025 to 2026 sequential 1.5-hour SCADA remote terminal unit heartbeat polling archive across 120 automated 20 kV feeders."
+    "breaker_switching_pulse_log_2022_2026.csv": {
+      "covers": "2022-2026 transaction-grain substation RTU log of breaker fault trips, switching operations, contact-dressing services, and spring-recharge services",
+      "pulled": "2027-03-31",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "substation_fpi_phase_log_2023_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-02-26",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2023 to 2026 substation three-phase fault-passage indicator relay trip phase and fault current telemetry log."
+    "cable_joint_cohorts_2022_2025.csv": {
+      "covers": "2022-2025 underground 20 kV cable-joint quarterly partial-discharge inspection cohorts with next-year outage energy",
+      "pulled": "2027-04-02",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "substation_sf6_gas_inventory_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-01-28",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2026 substation SF6 switchgear gas pressure inspection and cylinder top-up maintenance ledger."
+    "cable_joint_inspections_2026.csv": {
+      "covers": "2026 four-quarter partial-discharge inspection records for the active 20 kV cable-joint fleet",
+      "pulled": "2027-04-03",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     },
-    "underground_oms_provisional_2023_2026.csv": {
-      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
-      "pulled": "2027-03-01",
-      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
-      "covers": "2023 to 2026 underground 20 kV cable and ring-main switchgear provisional OMS interruption register across non-AMI and 2G AMI pilot sites."
+    "substation_perimeter_patrol_2026.csv": {
+      "covers": "2026 site perimeter fence and gate security patrol logs (routine facility security outside equipment reliability accounting)",
+      "pulled": "2027-04-04",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
+    },
+    "winter_access_road_clearing_2026.csv": {
+      "covers": "2026 civil winter access-road snow plowing and gritting contractor invoices (outside equipment reliability accounting)",
+      "pulled": "2027-04-05",
+      "source": "Generated deterministically by the Pohjanmaa Alueverkko Oy high- and medium-voltage regional substation reliability and overhaul planning process simulator (no external downloads).",
+      "license": "proprietary, internal Nordic regional grid reliability and asset planning simulation"
     }
   }
 }

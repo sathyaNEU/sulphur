@@ -1,23 +1,23 @@
 {
   "task": "task22",
-  "status": "DESIGN",
+  "status": "READY",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 2,
-  "stage_name": "design",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-12",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Schedule 2028 major substation overhaul windows in Spring 2028 for Kokkola (843.5 MWh/yr), Oulu (676.5), and Vaasa (668.0), Autumn 2028 for Kajaani (504.8) and Rovaniemi (494.5), and Defer to 2029 for Kuopio (288.6), rejecting the calibrated/rigorous frontier route (Defer Kajaani, Autumn Kokkola/Kuopio/Oulu/Rovaniemi/Vaasa)",
-  "chain": "R1 conformed 2021-2026 Finnish transformer, conductor, breaker-pulse, and cable-joint archives (10 pts IF); R2 Step 1 (hard, S1, 17.5): 2028 transformer outage MWh E1 via structural anchoring decompression; R3 Step 2 (hard, S2, 17.5): 2028 conductor sag MWh E2 via centered busbar-polarity signed flow fit; R4 Step 3 (hard, S3, 17.5): 2028 MV breaker outage MWh E3 via transaction-grain post-service cycle-wear rebuild; R5 Step 4 (hard, S4, 17.5): 2028 underground cable-joint outage MWh E4 via 4-state HMM deconvolution of 2026 diverging symmetric grading error; R6 held-out 2025/2026 F1-F4 validation (support); R7 recommendation (15): 2028 overhaul schedule per Finnish district",
+  "call": "Schedule 2028 major substation overhaul windows in Spring 2028 for Kokkola (841.02 MWh/yr), Vaasa (693.16), and Oulu (673.00), Autumn 2028 for Kajaani (504.92) and Rovaniemi (499.04), and Defer to 2029 for Kuopio (292.72), rejecting the frontier-trap calibrated route (5/6 districts wrong) and unadjusted archive baseline (4/6 districts wrong)",
+  "chain": "R1 conformed 2021-2026 Finnish transformer, conductor, breaker-pulse, and cable-joint archives (10 pts IF); R2 Step 1 (hard, S1, 17.5): 2028 transformer outage MWh E1 via structural anchoring decompression; R3 Step 2 (hard, S2, 17.5): 2028 110/220 kV conductor sag MWh E2 via centered busbar-polarity signed flow fit; R4 Step 3 (hard, S3, 17.5): 2028 MV breaker outage MWh E3 via transaction-grain post-service cycle-wear rebuild; R5 Step 4 (hard, S4, 17.5): 2028 underground cable-joint outage MWh E4 via 4-state HMM deconvolution of 2026 diverging symmetric grading error; R6 held-out 2025/2026 F1-F4 validation (support); R7 recommendation (15): 2028 overhaul schedule per Finnish district",
   "architecture": 10,
-  "loops": 0,
+  "loops": 1,
   "level": 5,
   "precut": {
     "date": "2026-12-12",
     "exit": 0,
-    "note": "PASS task22: 120 checks, 0 FAIL, 3 Stage-3 WARNs (core.py 39/39 CORE PASS level 5 across 5/5 seeds, voice-check.py 30/30 PASS, guard.py 0 BLOCK)"
+    "note": "PASS task22: 120 checks, 0 FAIL, 0 WARN (core.py 39/39 CORE PASS level 5 across 5/5 seeds, voice-check.py 30/30 PASS, SF1..SF16 asserted in checks.py)"
   },
   "core": {
     "file": "generator/core.py",
@@ -27,26 +27,61 @@
     "corelib": "CORE PASS level 5  task22 architecture 10: Pohjanmaa Alueverkko Oy 2028 substation overhaul schedule (seed 22101)",
     "last_line": "CORE PASS level 5  task22 architecture 10: Pohjanmaa Alueverkko Oy 2028 substation overhaul schedule (seed 22101)",
     "profile": "each",
-    "steps": "4 all-hard independent steps at 17.5 pts each (70.0 total + 15 REC + 10 IF; 19/19/19/18 on platform): R1 S1 transformer E1, R2 S2 conductor E2, R3 S3 breaker E3, R4 S4 cable-joint E4",
-    "earns": "1 hard step lost 62; any 2 hard steps lost 45 (all 6 pairs <= 45; 47-48 platform); any 3 hard steps lost 27.5 (28-29 platform); reflex 10; rigorous 10; calibrated 10 (pilot_inv_ols S1 alone flips Oulu to 545.6 Autumn); hedge 10; cutoff 13; generous 13; 0/38,416 Cartesian flips (min margin 36.74 MWh/yr); 0/8 +/-20% forcing flips; 5/5 consecutive seeds (22101..22105) 39/39 CORE PASS level 5"
+    "steps": "4 all-hard independent steps at 17.5 pts each (70.0 total + 15 REC + 10 IF; 19/19/19/18 on platform): R2 S1 transformer E1, R3 S2 conductor E2, R4 S3 breaker E3, R5 S4 cable-joint E4",
+    "earns": "1 hard step lost 62; any 2 hard steps lost 45 (all 6 pairs <= 45; 47-48 platform); any 3 hard steps lost 27.5 (28-29 platform); reflex 10; rigorous 10; calibrated 10 (pilot_inv_ols S1 alone flips Oulu to 542.06 Autumn); hedge 10; cutoff 13; generous 13; 0/38,416 Cartesian flips on cut pack (min margin 37.24 MWh/yr); 0/8 +/-20% forcing flips; 5/5 consecutive seeds (22101..22105) 39/39 CORE PASS level 5"
   },
   "duplicate_check": {
-    "heart": "PASS (guard.py heart, 0 BLOCK, max driver cosine 0.04, 2026-12-12)",
-    "skeleton": "PASS (skeleton.py check, 0 BLOCK, severity none against every card, lineage entry, and client example; decision_form=go_hold_stop_on_figure, answer_pattern=shortcuts_land_on_distinct_wrong_answers, lessons=coincidental_agreement_joint_frequencies + served_state_outlives_source_failure + anchored_second_reading, 0 closed strategies, 0 Fellow-ID reuse)",
+    "heart": "PASS/WARN (guard.py heart, exit 0, 0 BLOCK, max driver cosine 0.06, 2026-12-12)",
+    "skeleton": "PASS (skeleton.py check, 0 BLOCK, severity none against every card, lineage entry, and client example; decision_form=timing_or_schedule_choice, answer_pattern=naive_choice_wrong_window, lessons=anchored_second_reading + customer_specific_response + uncounted_state_rebuilt_from_own_cycle + noisy_label_information, 0 closed strategies, 0 Fellow-ID reuse)",
     "registered": "2026-12-12",
-    "surface": "PASS (guard.py surface, exit 0, 0 promoted, max surface 0.087, 0 unplanned people, 0/6 house-template tells, 2026-12-12)"
+    "surface": "PASS (guard.py surface, exit 0, 0/6 house-template tells, 2026-12-12)"
   },
-  "leak": {},
-  "judge": {},
+  "leak": {
+    "date": "2026-12-12",
+    "verdict": "NO LEAK",
+    "leak_py": "REVIEW (0 LEAK, Sweeps 1/2/5/6/7/8/9/10/11/12/13 clean; container audit PASS: 0 FAIL, 0 WARN)",
+    "reader": "Isolated leak-reader on scratch copy confirmed Q2/Q3/Q4 none and all four subsystems require empirical modeling; cosmetic realism catches (inland LAKE_VALLEY, unique sending_bus_id, review_date <= 2026-12-31, 110/220 kV alignment, correlated/shuffled distractors, weekday timestamps) resolved with zero graded-figure drift",
+    "report": "task22/leak_check_report.md"
+  },
+  "judge": {
+    "date": "2026-12-12",
+    "mode": "determinism",
+    "passes": 2,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "correctness": "correct",
+    "determinism": "pinned",
+    "unpinned_forks": "none",
+    "giveaways": "none",
+    "figures_checked": 118,
+    "manifest_md5": {
+      "prompt.txt": "6d01f54b4ed2f3f583d6cb79eaf31d6e",
+      "target.zip": "7e27556dd0d0210167de02ed14bef7c2",
+      "submission.md": "1145d546a1a067f4f4f3f0157ff31415",
+      "golden.zip": "669baacb78af5466fb1cc3ec91948b5d"
+    },
+    "report": "task22/determinism_check_report_pass2.md",
+    "pass1_report": "task22/determinism_check_report.md"
+  },
   "paper_pair": 10.0,
   "effort": {
     "rubric": "v6",
     "quick": 10.0,
     "careful": 10.0,
-    "thorough": 100.0,
-    "one_hard_step_lost": 60.0,
-    "two_hard_steps_lost": 35.0,
-    "largest_hint": "Any single hard step mechanism named rescues at most 1 of 6 results (+25 pts on reflex -> 35/100), leaving 4 dependent steps and 0% step credit under coded 1-step post-hint shortcuts"
+    "thorough": 95.0,
+    "one_hard_step_lost": 62.0,
+    "two_hard_steps_lost": 45.0,
+    "three_hard_steps_lost": 27.5,
+    "uncited_losses": 0,
+    "largest_hint": "Any single hard step mechanism named rescues at most 1 of 7 results (+17.5 pts on reflex -> 27.5/100)"
+  },
+  "containers": {
+    "date": "2026-12-12",
+    "verdict": "PASS: 0 FAIL, 0 WARN",
+    "deliverables": [
+      "golden/pohjanmaa_2028_overhaul_schedule.csv",
+      "golden/pohjanmaa_2028_asset_risk_workbook.xlsx"
+    ]
   },
   "holistic": [
     {
