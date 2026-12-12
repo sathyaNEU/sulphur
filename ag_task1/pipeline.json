@@ -16,7 +16,7 @@
     "telok_ayer_2027_overlay_ic_deck.pptx"
   ],
   "checksums_md5": {
-    "prompt.txt": "6c0dee4eb01b4437bf95100838bb2dea",
+    "prompt.txt": "2e5a337ca048e314d216fd629ba95c17",
     "target.zip": "58d135bfb016c560e586a58a4a34fafa",
     "golden.zip": "4d5b1e127104cc490ed4f531b9416fd8",
     "submission.md": "140453d90f5bacc97e901907dd83450c"
@@ -71,6 +71,11 @@
       "stage": "READY",
       "at": "2026-12-12T02:49:00Z",
       "note": "v4 built, visually inspected, and cleared Stage 4: 15/15 gates PASS (0 FAIL, 0/6 template tells, 0 BLOCK heart/surface/skeleton), byte-identical pack rebuild, zero-shared-code verify PASS, isolated leak-reader Pass 2 CLEAR, isolated determinism-judge-pre Pass 3 DETERMINISTIC / APPROVE (0/6,336 adversarial Cartesian flips, all MD5s locked)."
+    },
+    {
+      "stage": "READY",
+      "at": "2026-12-12T02:56:00Z",
+      "note": "Tightened prompt.txt (463 chars, 3 sentences) on platform prompt-checker feedback removing redundant date/archive phrasing and prescriptive cost-component checklist while keeping all definitions pinned in IC_Mandate_Selection_Brief.pdf; voice-check 29/29 PASS and gates.py --full 15/15 PASS (0 FAIL)."
     }
   ]
 }
