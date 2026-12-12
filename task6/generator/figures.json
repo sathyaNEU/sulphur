@@ -1,2010 +1,1479 @@
 {
   "task": "task6",
-  "architecture": 15,
-  "seed": 61501,
-  "as_of": "2027-01-15",
-  "basis_name": "Danube FY2028 Underwriting Basis",
-  "treaty_period": "FY2028",
-  "line_retain_eur_k": 265.0,
-  "line_cede_eur_k": 365.0,
-  "w1_eur_k": 0.55,
-  "w2_eur_k": 1.05,
-  "w3_eur_k": 0.6,
-  "s2_thresh_eur_k": 85.0,
-  "sla_tol_hrs": 2.0,
-  "cede_ordered": [
-    "Cryogenic Valves",
-    "Hydraulic Actuators",
-    "Centrifugal Pumps"
-  ],
-  "coinsure_ordered": [
-    "Pressure Manifolds"
-  ],
-  "retain_ordered": [
-    "Optical Encoders",
-    "Compressor Trains",
-    "Switchgear Breakers"
-  ],
-  "call_answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
-  "call_summary": {
-    "Cede": [
-      "Cryogenic Valves",
-      "Hydraulic Actuators",
-      "Centrifugal Pumps"
-    ],
-    "Co-Insure": [
-      "Pressure Manifolds"
-    ],
-    "Retain": [
-      "Optical Encoders",
-      "Compressor Trains",
-      "Switchgear Breakers"
-    ]
+  "architecture": 16,
+  "seed": 61601,
+  "as_of": "2025-10-20",
+  "organization": "Pohjola Massatutkimus Oy",
+  "spec_name": "Pohjola 2026 Bulk-Mineral Quality Tariff Specification",
+  "weights": {
+    "W1": 0.042,
+    "W2": 0.055,
+    "W3": 0.055
   },
-  "cartesian_combos": 1728,
-  "cartesian_flips": 0,
-  "worst_cartesian_margin_eur_k": 24.17,
-  "worst_cartesian_class": "Optical Encoders",
-  "nearest_margin_class": "Cryogenic Valves",
-  "nearest_margin_ratio_maxdev": 1.61,
-  "nearest_halfband_class": "Optical Encoders",
-  "nearest_margin_ratio_halfband": 2.65,
-  "core_drift": {
-    "max_s1": 0.0002,
-    "max_s2": 0.0,
-    "max_s3": 0.0076
+  "boundary_lines_eur_kt": [
+    12.0,
+    18.0,
+    24.0
+  ],
+  "reference_constants": {
+    "rate_basis": 1000,
+    "archive_days": 1004,
+    "day_split_train": 731,
+    "day_split_test": 273,
+    "lots_per_stream": 9000,
+    "quarry_cores_per_stream": 1800,
+    "commercial_lot_tonnes": 64,
+    "spear_equivalents": 32000,
+    "impurity_threshold": 14.0,
+    "density_cuts_kg_m3": [
+      1300.0,
+      1600.0
+    ],
+    "block_boot_k_barge": 20,
+    "block_boot_k_f1": 3
   },
-  "s3_fitted_physics": {
-    "alpha_in": 1.109,
-    "beta_in": 3.163,
-    "base_a0": 0.233,
-    "base_a1": -0.018,
-    "base_a2": 0.213,
-    "c_dep": 38.09,
-    "r_rel": 0.422,
-    "l_crit": 70.01,
-    "q_ref": 0.919,
-    "sig_in": 0.248,
-    "sig_non": 0.277
+  "dial_groups": {
+    "EUR 30/kt": [
+      "Dolomite Gravel",
+      "Talc Powder"
+    ],
+    "EUR 24/kt": [
+      "Quartz Sand"
+    ],
+    "EUR 18/kt": [
+      "Apatite Concentrate",
+      "Olivine Grit",
+      "Feldspar Fines"
+    ],
+    "EUR 12/kt": []
+  },
+  "call_summary": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+  "r1_controls": {
+    "assays_unique_lots": 54000,
+    "fallback_unique_spells": 11666,
+    "silo_unique_days": 6024,
+    "kiln_unique_batches": 54458,
+    "schedule_ratified_rows": 6
+  },
+  "step1_golden": {
+    "Feldspar Fines": 122.732,
+    "Quartz Sand": 213.9316,
+    "Dolomite Gravel": 176.9357
+  },
+  "step2_golden": {
+    "Dolomite Gravel": 295.4506,
+    "Apatite Concentrate": 139.75,
+    "Olivine Grit": 48.876
+  },
+  "step3_golden": {
+    "Talc Powder": 317.3655,
+    "Olivine Grit": 169.9523,
+    "Apatite Concentrate": 79.4148
+  },
+  "r5_falsification": {
+    "F1": 15.0633,
+    "F2": 13.0115,
+    "F3": 15.6576
+  },
+  "cartesian_check": {
+    "total_crosses": 1728,
+    "flips": 0,
+    "worst_margin_eur_kt": 1.0042,
+    "worst_stream": "Apatite Concentrate"
   },
   "cleaning": {
-    "units_total": 5464,
-    "units_zero_visit_total": 12,
-    "insp_raw_rows": 46423,
-    "insp_dups_dropped": 368,
-    "insp_clean_rows": 46055,
-    "insp_trimmed_class_rows": 1390,
-    "appr_raw_rows": 47962,
-    "appr_dups_dropped": 522,
-    "appr_clean_rows": 47440,
-    "ws_assign_rows": 47440,
-    "ws_assign_dmy_rows": 11738,
-    "daily_rows": 7672,
-    "ev_raw_rows": 146997,
-    "ev_void_dropped": 1311,
-    "ev_clean_rows": 145686,
-    "ev_recon_max_diff": 0.0,
-    "batch_rows": 354,
-    "tt_ratified_rows": 118,
-    "tt_superseded_rows": 118,
-    "s2_balance_chi2_cls": 10.79,
-    "s2_balance_p_cls": 0.5472,
-    "s2_balance_chi2_desk": 8.53,
-    "s2_balance_p_desk": 0.2018,
-    "zero_visit_by_class": {
-      "Hydraulic Actuators": 1,
-      "Switchgear Breakers": 8,
-      "Cryogenic Valves": 1,
-      "Optical Encoders": 1,
-      "Centrifugal Pumps": 0,
-      "Compressor Trains": 0,
-      "Pressure Manifolds": 1
+    "schedule_raw_rows": 12,
+    "schedule_ratified_rows": 6,
+    "schedule_prelim_excluded": 6,
+    "assays_raw_rows": 54420,
+    "assays_unique_lots": 54000,
+    "assays_dups_removed": 420,
+    "sampling_raw_rows": 54260,
+    "sampling_unique_lots": 54000,
+    "sampling_dups_removed": 260,
+    "sampling_fi_date_rows": 15171,
+    "cache_cfg_rows": 720,
+    "fallback_raw_rows": 11846,
+    "fallback_unique_spells": 11666,
+    "fallback_dups_removed": 180,
+    "silo_raw_rows": 6099,
+    "silo_unique_days": 6024,
+    "silo_dups_removed": 75,
+    "kiln_raw_rows": 54768,
+    "kiln_unique_batches": 54458,
+    "kiln_dups_removed": 310,
+    "quarry_2026_cores": 10800
+  },
+  "streams": {
+    "Quartz Sand": {
+      "site": "Turku Terminal",
+      "silo": "Silo-A",
+      "planned_kt_2026": 420.0,
+      "ratified_ttl_2026_h": 6.4,
+      "s1_golden": 213.9316,
+      "s1_band": [
+        207.5136,
+        220.3495
+      ],
+      "s1_fam_min": 208.9781,
+      "s1_fam_max": 217.9379,
+      "s1_emp": 281.5556,
+      "s1_boot": 7.0,
+      "s1_v8": 229.2162,
+      "s1_pooled_icc": 121.4747,
+      "s1_params": {
+        "mu_hat": 11.7635,
+        "tau_hat": 2.8208,
+        "sigma_hat": 3.9144,
+        "icc": 0.3418,
+        "mean_slope_on_spears": 0.00301,
+        "mean_slope_t": 0.18,
+        "emp_var_v1": 22.989,
+        "emp_var_v8": 9.825
+      },
+      "s2_golden": 44.7396,
+      "s2_band": [
+        43.3974,
+        46.5654
+      ],
+      "s2_fam_min": 43.744,
+      "s2_fam_max": 46.3994,
+      "s2_raw": 45.9331,
+      "s2_linear": 57.9815,
+      "s2_log_linear": 42.3994,
+      "s2_untruncated": 36.5757,
+      "s2_nearest_L": 51.5947,
+      "s2_params": {
+        "lambda_per_1000h": 30.4525,
+        "mu_log_D": 1.8653,
+        "sigma_log_D": 0.4187,
+        "nll": 9666.843,
+        "observed_spells": 1349,
+        "analyzer_hours": 96384.0
+      },
+      "s3_golden": 177.4371,
+      "s3_band": [
+        172.114,
+        182.7602
+      ],
+      "s3_fam_min": 174.7788,
+      "s3_fam_max": 178.2207,
+      "s3_raw_mean": 175.8398,
+      "s3_bulk_ols": 173.4077,
+      "s3_bulk_plus_rho": 173.2204,
+      "s3_pooled_layers": 199.7608,
+      "s3_params": {
+        "intercept": 28.0,
+        "beta_light": 0.9875,
+        "beta_mid": 4.3242,
+        "beta_dense": 0.8609,
+        "sin_annual": 8.774,
+        "cos_annual": 0.066,
+        "r2_stratified": 0.844,
+        "r2_bulk_only": 0.6708
+      },
+      "s3_marginals": {
+        "hist_ppm_mean": 24.228,
+        "hist_ppm_sd": 11.98,
+        "plan26_ppm_mean": 23.909,
+        "plan26_ppm_sd": 12.285,
+        "hist_rho_mean": 1449.53,
+        "hist_rho_sd": 248.85,
+        "plan26_rho_mean": 1449.89,
+        "plan26_rho_sd": 248.24,
+        "hist_corr_rho_ppm": 0.7897,
+        "plan26_corr_rho_ppm": -0.787
+      },
+      "comp1_eur_kt": 8.9851,
+      "comp2_eur_kt": 2.4607,
+      "comp3_eur_kt": 9.759,
+      "composite_E_eur_kt": 21.2048,
+      "dial_2026": "EUR 24/kt",
+      "dial_eur_kt": 24,
+      "nearest_boundary_eur_kt": 24.0,
+      "boundary_margin_eur_kt": 2.7952,
+      "cartesian_worst_margin_eur_kt": 2.4925
     },
-    "visits_by_class": {
-      "Hydraulic Actuators": 7947,
-      "Switchgear Breakers": 3953,
-      "Cryogenic Valves": 6450,
-      "Optical Encoders": 6892,
-      "Centrifugal Pumps": 6681,
-      "Compressor Trains": 5836,
-      "Pressure Manifolds": 8296
+    "Feldspar Fines": {
+      "site": "Tampere Works",
+      "silo": "Silo-B",
+      "planned_kt_2026": 310.0,
+      "ratified_ttl_2026_h": 5.8,
+      "s1_golden": 122.732,
+      "s1_band": [
+        104.377,
+        142.2311
+      ],
+      "s1_fam_min": 106.0457,
+      "s1_fam_max": 140.4585,
+      "s1_emp": 307.8889,
+      "s1_boot": 25.8333,
+      "s1_v8": 244.1933,
+      "s1_pooled_icc": 204.9747,
+      "s1_params": {
+        "mu_hat": 12.2525,
+        "tau_hat": 1.5044,
+        "sigma_hat": 5.0066,
+        "icc": 0.0828,
+        "mean_slope_on_spears": -0.00532,
+        "mean_slope_t": -0.31,
+        "emp_var_v1": 27.693,
+        "emp_var_v8": 5.588
+      },
+      "s2_golden": 41.9329,
+      "s2_band": [
+        40.3224,
+        43.3154
+      ],
+      "s2_fam_min": 40.4689,
+      "s2_fam_max": 43.1897,
+      "s2_raw": 33.1813,
+      "s2_linear": 48.978,
+      "s2_log_linear": 39.624,
+      "s2_untruncated": 32.1497,
+      "s2_nearest_L": 35.5257,
+      "s2_params": {
+        "lambda_per_1000h": 24.1737,
+        "mu_log_D": 1.8564,
+        "sigma_log_D": 0.4141,
+        "nll": 7527.717,
+        "observed_spells": 1018,
+        "analyzer_hours": 96384.0
+      },
+      "s3_golden": 129.2946,
+      "s3_band": [
+        125.4158,
+        134.1194
+      ],
+      "s3_fam_min": 128.2881,
+      "s3_fam_max": 133.6808,
+      "s3_raw_mean": 134.0688,
+      "s3_bulk_ols": 132.4914,
+      "s3_bulk_plus_rho": 132.7643,
+      "s3_pooled_layers": 158.8273,
+      "s3_params": {
+        "intercept": 4.924,
+        "beta_light": 0.6601,
+        "beta_mid": 3.8198,
+        "beta_dense": 0.8028,
+        "sin_annual": 8.506,
+        "cos_annual": -0.211,
+        "r2_stratified": 0.8323,
+        "r2_bulk_only": 0.6706
+      },
+      "s3_marginals": {
+        "hist_ppm_mean": 24.223,
+        "hist_ppm_sd": 12.086,
+        "plan26_ppm_mean": 23.978,
+        "plan26_ppm_sd": 12.217,
+        "hist_rho_mean": 1452.25,
+        "hist_rho_sd": 248.92,
+        "plan26_rho_mean": 1450.45,
+        "plan26_rho_sd": 249.01,
+        "hist_corr_rho_ppm": 0.7891,
+        "plan26_corr_rho_ppm": -0.7897
+      },
+      "comp1_eur_kt": 5.1547,
+      "comp2_eur_kt": 2.3063,
+      "comp3_eur_kt": 7.1112,
+      "composite_E_eur_kt": 14.5723,
+      "dial_2026": "EUR 18/kt",
+      "dial_eur_kt": 18,
+      "nearest_boundary_eur_kt": 12.0,
+      "boundary_margin_eur_kt": 2.5723,
+      "cartesian_worst_margin_eur_kt": 1.7355
+    },
+    "Dolomite Gravel": {
+      "site": "Turku Terminal",
+      "silo": "Silo-C",
+      "planned_kt_2026": 510.0,
+      "ratified_ttl_2026_h": 2.0,
+      "s1_golden": 176.9357,
+      "s1_band": [
+        171.6277,
+        185.1192
+      ],
+      "s1_fam_min": 172.8703,
+      "s1_fam_max": 184.3752,
+      "s1_emp": 267.5556,
+      "s1_boot": 3.1667,
+      "s1_v8": 213.7267,
+      "s1_pooled_icc": 111.8516,
+      "s1_params": {
+        "mu_hat": 11.5547,
+        "tau_hat": 2.6374,
+        "sigma_hat": 4.2269,
+        "icc": 0.2802,
+        "mean_slope_on_spears": -0.00115,
+        "mean_slope_t": -0.07,
+        "emp_var_v1": 25.117,
+        "emp_var_v8": 9.349
+      },
+      "s2_golden": 295.4506,
+      "s2_band": [
+        286.5871,
+        309.3029
+      ],
+      "s2_fam_min": 290.2694,
+      "s2_fam_max": 308.0436,
+      "s2_raw": 64.206,
+      "s2_linear": 205.1468,
+      "s2_log_linear": 410.0741,
+      "s2_untruncated": 148.2401,
+      "s2_nearest_L": 194.2445,
+      "s2_params": {
+        "lambda_per_1000h": 56.9172,
+        "mu_log_D": 1.8753,
+        "sigma_log_D": 0.4413,
+        "nll": 12527.018,
+        "observed_spells": 1836,
+        "analyzer_hours": 96384.0
+      },
+      "s3_golden": 64.4814,
+      "s3_band": [
+        62.5469,
+        66.4158
+      ],
+      "s3_fam_min": 62.8546,
+      "s3_fam_max": 64.7256,
+      "s3_raw_mean": 61.0553,
+      "s3_bulk_ols": 60.7229,
+      "s3_bulk_plus_rho": 60.7144,
+      "s3_pooled_layers": 86.2949,
+      "s3_params": {
+        "intercept": 12.375,
+        "beta_light": 0.4519,
+        "beta_mid": 1.3454,
+        "beta_dense": 0.2875,
+        "sin_annual": 9.099,
+        "cos_annual": -0.633,
+        "r2_stratified": 0.549,
+        "r2_bulk_only": 0.4739
+      },
+      "s3_marginals": {
+        "hist_ppm_mean": 24.025,
+        "hist_ppm_sd": 11.976,
+        "plan26_ppm_mean": 24.121,
+        "plan26_ppm_sd": 12.043,
+        "hist_rho_mean": 1448.92,
+        "hist_rho_sd": 246.94,
+        "plan26_rho_mean": 1448.93,
+        "plan26_rho_sd": 249.54,
+        "hist_corr_rho_ppm": 0.7874,
+        "plan26_corr_rho_ppm": -0.787
+      },
+      "comp1_eur_kt": 7.4313,
+      "comp2_eur_kt": 16.2498,
+      "comp3_eur_kt": 3.5465,
+      "composite_E_eur_kt": 27.2276,
+      "dial_2026": "EUR 30/kt",
+      "dial_eur_kt": 30,
+      "nearest_boundary_eur_kt": 24.0,
+      "boundary_margin_eur_kt": 3.2276,
+      "cartesian_worst_margin_eur_kt": 2.6824
+    },
+    "Olivine Grit": {
+      "site": "Tampere Works",
+      "silo": "Silo-D",
+      "planned_kt_2026": 285.0,
+      "ratified_ttl_2026_h": 14.5,
+      "s1_golden": 67.8126,
+      "s1_band": [
+        46.7559,
+        86.2718
+      ],
+      "s1_fam_min": 48.6701,
+      "s1_fam_max": 84.5937,
+      "s1_emp": 265.1111,
+      "s1_boot": 8.5,
+      "s1_v8": 178.0906,
+      "s1_pooled_icc": 158.174,
+      "s1_params": {
+        "mu_hat": 12.2394,
+        "tau_hat": 1.1796,
+        "sigma_hat": 4.159,
+        "icc": 0.0744,
+        "mean_slope_on_spears": 0.00095,
+        "mean_slope_t": 0.07,
+        "emp_var_v1": 19.266,
+        "emp_var_v8": 3.67
+      },
+      "s2_golden": 48.876,
+      "s2_band": [
+        43.9449,
+        61.2325
+      ],
+      "s2_fam_min": 44.3932,
+      "s2_fam_max": 60.1092,
+      "s2_raw": 247.2325,
+      "s2_linear": 0.0,
+      "s2_log_linear": 52.3064,
+      "s2_untruncated": 49.1169,
+      "s2_nearest_L": 87.3277,
+      "s2_params": {
+        "lambda_per_1000h": 76.0537,
+        "mu_log_D": 2.2128,
+        "sigma_log_D": 0.4495,
+        "nll": 29559.253,
+        "observed_spells": 4486,
+        "analyzer_hours": 96384.0
+      },
+      "s3_golden": 169.9523,
+      "s3_band": [
+        163.2033,
+        183.674
+      ],
+      "s3_fam_min": 163.8168,
+      "s3_fam_max": 182.4266,
+      "s3_raw_mean": 86.0318,
+      "s3_bulk_ols": 86.9625,
+      "s3_bulk_plus_rho": 86.7042,
+      "s3_pooled_layers": 113.2001,
+      "s3_params": {
+        "intercept": 11.308,
+        "beta_light": 3.7498,
+        "beta_mid": 0.7957,
+        "beta_dense": 0.283,
+        "sin_annual": 6.753,
+        "cos_annual": 0.015,
+        "r2_stratified": 0.7875,
+        "r2_bulk_only": 0.599
+      },
+      "s3_marginals": {
+        "hist_ppm_mean": 23.99,
+        "hist_ppm_sd": 12.069,
+        "plan26_ppm_mean": 24.231,
+        "plan26_ppm_sd": 12.243,
+        "hist_rho_mean": 1449.33,
+        "hist_rho_sd": 247.82,
+        "plan26_rho_mean": 1451.34,
+        "plan26_rho_sd": 247.61,
+        "hist_corr_rho_ppm": 0.7967,
+        "plan26_corr_rho_ppm": -0.7931
+      },
+      "comp1_eur_kt": 2.8481,
+      "comp2_eur_kt": 2.6882,
+      "comp3_eur_kt": 9.3474,
+      "composite_E_eur_kt": 14.8837,
+      "dial_2026": "EUR 18/kt",
+      "dial_eur_kt": 18,
+      "nearest_boundary_eur_kt": 12.0,
+      "boundary_margin_eur_kt": 2.8837,
+      "cartesian_worst_margin_eur_kt": 1.1076
+    },
+    "Talc Powder": {
+      "site": "Tampere Works",
+      "silo": "Silo-E",
+      "planned_kt_2026": 240.0,
+      "ratified_ttl_2026_h": 4.8,
+      "s1_golden": 61.9584,
+      "s1_band": [
+        57.1743,
+        77.0406
+      ],
+      "s1_fam_min": 57.6092,
+      "s1_fam_max": 75.6695,
+      "s1_emp": 255.0,
+      "s1_boot": 3.0,
+      "s1_v8": 152.8545,
+      "s1_pooled_icc": 126.4464,
+      "s1_params": {
+        "mu_hat": 12.0321,
+        "tau_hat": 1.2788,
+        "sigma_hat": 4.1669,
+        "icc": 0.0861,
+        "mean_slope_on_spears": 0.01024,
+        "mean_slope_t": 0.73,
+        "emp_var_v1": 18.771,
+        "emp_var_v8": 3.799
+      },
+      "s2_golden": 118.9146,
+      "s2_band": [
+        115.308,
+        123.0501
+      ],
+      "s2_fam_min": 115.6359,
+      "s2_fam_max": 122.6741,
+      "s2_raw": 65.2696,
+      "s2_linear": 120.5482,
+      "s2_log_linear": 115.0459,
+      "s2_untruncated": 82.1479,
+      "s2_nearest_L": 152.8598,
+      "s2_params": {
+        "lambda_per_1000h": 45.6143,
+        "mu_log_D": 1.8777,
+        "sigma_log_D": 0.4301,
+        "nll": 12672.647,
+        "observed_spells": 1852,
+        "analyzer_hours": 96384.0
+      },
+      "s3_golden": 317.3655,
+      "s3_band": [
+        294.0043,
+        332.6603
+      ],
+      "s3_fam_min": 296.128,
+      "s3_fam_max": 331.2699,
+      "s3_raw_mean": 144.9392,
+      "s3_bulk_ols": 145.1165,
+      "s3_bulk_plus_rho": 145.2212,
+      "s3_pooled_layers": 170.6938,
+      "s3_params": {
+        "intercept": 25.743,
+        "beta_light": 7.465,
+        "beta_mid": 0.7983,
+        "beta_dense": 0.2423,
+        "sin_annual": 6.135,
+        "cos_annual": -0.161,
+        "r2_stratified": 0.8711,
+        "r2_bulk_only": 0.6083
+      },
+      "s3_marginals": {
+        "hist_ppm_mean": 23.924,
+        "hist_ppm_sd": 12.158,
+        "plan26_ppm_mean": 24.016,
+        "plan26_ppm_sd": 12.126,
+        "hist_rho_mean": 1451.23,
+        "hist_rho_sd": 248.56,
+        "plan26_rho_mean": 1450.56,
+        "plan26_rho_sd": 248.1,
+        "hist_corr_rho_ppm": 0.7878,
+        "plan26_corr_rho_ppm": -0.795
+      },
+      "comp1_eur_kt": 2.6023,
+      "comp2_eur_kt": 6.5403,
+      "comp3_eur_kt": 17.4551,
+      "composite_E_eur_kt": 26.5977,
+      "dial_2026": "EUR 30/kt",
+      "dial_eur_kt": 30,
+      "nearest_boundary_eur_kt": 24.0,
+      "boundary_margin_eur_kt": 2.5977,
+      "cartesian_worst_margin_eur_kt": 1.0666
+    },
+    "Apatite Concentrate": {
+      "site": "Turku Terminal",
+      "silo": "Silo-F",
+      "planned_kt_2026": 365.0,
+      "ratified_ttl_2026_h": 2.8,
+      "s1_golden": 87.607,
+      "s1_band": [
+        81.3305,
+        105.509
+      ],
+      "s1_fam_min": 81.9011,
+      "s1_fam_max": 103.8815,
+      "s1_emp": 268.6667,
+      "s1_boot": 8.1667,
+      "s1_v8": 189.6552,
+      "s1_pooled_icc": 143.6165,
+      "s1_params": {
+        "mu_hat": 12.1523,
+        "tau_hat": 1.3628,
+        "sigma_hat": 4.0991,
+        "icc": 0.0995,
+        "mean_slope_on_spears": 0.00542,
+        "mean_slope_t": 0.38,
+        "emp_var_v1": 18.819,
+        "emp_var_v8": 4.071
+      },
+      "s2_golden": 139.75,
+      "s2_band": [
+        135.5575,
+        143.9425
+      ],
+      "s2_fam_min": 136.2275,
+      "s2_fam_max": 141.8257,
+      "s2_raw": 36.6776,
+      "s2_linear": 96.7903,
+      "s2_log_linear": 147.1666,
+      "s2_untruncated": 76.0243,
+      "s2_nearest_L": 97.3635,
+      "s2_params": {
+        "lambda_per_1000h": 32.8957,
+        "mu_log_D": 1.8596,
+        "sigma_log_D": 0.4282,
+        "nll": 8171.287,
+        "observed_spells": 1125,
+        "analyzer_hours": 96384.0
+      },
+      "s3_golden": 79.4148,
+      "s3_band": [
+        74.0466,
+        88.7062
+      ],
+      "s3_fam_min": 74.5346,
+      "s3_fam_max": 87.8615,
+      "s3_raw_mean": 180.7735,
+      "s3_bulk_ols": 180.49,
+      "s3_bulk_plus_rho": 180.739,
+      "s3_pooled_layers": 206.3092,
+      "s3_params": {
+        "intercept": 14.044,
+        "beta_light": 0.0896,
+        "beta_mid": 0.4208,
+        "beta_dense": 4.2956,
+        "sin_annual": 8.603,
+        "cos_annual": 0.129,
+        "r2_stratified": 0.8092,
+        "r2_bulk_only": 0.5581
+      },
+      "s3_marginals": {
+        "hist_ppm_mean": 24.122,
+        "hist_ppm_sd": 12.049,
+        "plan26_ppm_mean": 24.156,
+        "plan26_ppm_sd": 12.302,
+        "hist_rho_mean": 1448.97,
+        "hist_rho_sd": 250.18,
+        "plan26_rho_mean": 1447.58,
+        "plan26_rho_sd": 249.66,
+        "hist_corr_rho_ppm": 0.7958,
+        "plan26_corr_rho_ppm": -0.7988
+      },
+      "comp1_eur_kt": 3.6795,
+      "comp2_eur_kt": 7.6863,
+      "comp3_eur_kt": 4.3678,
+      "composite_E_eur_kt": 15.7336,
+      "dial_2026": "EUR 18/kt",
+      "dial_eur_kt": 18,
+      "nearest_boundary_eur_kt": 18.0,
+      "boundary_margin_eur_kt": 2.2664,
+      "cartesian_worst_margin_eur_kt": 1.0042
     }
   },
-  "constants": {
-    "scale_per_1000": 1000,
-    "t_days": 1096,
-    "t_split": 731,
-    "std_year_days": 365,
-    "n_classes": 7,
-    "n_variants_per_step": 12,
-    "single_step_variants": 36,
-    "s2_arms": [
-      16.0,
-      42.0,
-      126.0
-    ],
-    "s2_edges": [
-      0,
-      22,
-      45,
-      85,
-      135,
-      200
-    ],
-    "f1_horizon_days": 90,
-    "s3_surge_cut": 70.0,
-    "s3_zero_b0_burnin_days": 60,
-    "s1_l2_pens": [
-      0.05,
-      0.15
-    ],
-    "s1_grids_days": [
-      1,
-      3,
-      7
-    ],
-    "s1_trim_pct": 2,
-    "s2_t_dfs": [
-      12,
-      20
-    ],
-    "s2_five_brackets": 5,
-    "quota_share_pct": 50,
-    "years": [
-      2024,
-      2025,
-      2026,
-      2027,
-      2028
-    ],
-    "claims_per_1000_uy": 15,
-    "excess_claim_cost_eur_k": 70.0,
-    "sla_penalty_eur": 600,
-    "s2_min_nll_penalty": 160.0,
-    "s2_max_nll_penalty": 1158.8,
-    "s2_tot_nll_penalty": 3967.6,
-    "steady_state_align_tol_pct": 1.9,
-    "s3_pm_drop_feb29": 101.08,
-    "ema_q_ref": 0.9,
-    "prob_floor": 1e-12
-  },
-  "step1_graded": {
-    "Hydraulic Actuators": 405.05,
-    "Switchgear Breakers": 102.04,
-    "Pressure Manifolds": 202.39
-  },
-  "step2_graded": {
-    "Cryogenic Valves": 320.62,
-    "Optical Encoders": 38.16,
-    "Pressure Manifolds": 140.54
-  },
-  "step3_graded": {
-    "Centrifugal Pumps": 380.7,
-    "Compressor Trains": 40.77,
-    "Pressure Manifolds": 102.99
-  },
-  "r1_controls": {
-    "units_total": 5464,
-    "insp_clean_rows": 46055,
-    "appr_clean_rows": 47440,
-    "daily_rows": 7672
-  },
-  "r5_verification": {
-    "f1_rmse": 3.39,
-    "f2_rmse": 1.66,
-    "f3_rmse": 0.308
-  },
-  "bands": {
-    "step1": {
-      "Hydraulic Actuators": [
-        391.52,
-        417.2
-      ],
-      "Switchgear Breakers": [
-        98.98,
-        105.11
-      ],
-      "Cryogenic Valves": [
-        122.83,
-        135.45
-      ],
-      "Optical Encoders": [
-        173.3,
-        196.59
-      ],
-      "Centrifugal Pumps": [
-        144.82,
-        153.79
-      ],
-      "Compressor Trains": [
-        150.59,
-        165.11
-      ],
-      "Pressure Manifolds": [
-        194.5,
-        221.14
-      ]
+  "variants_s1": [
+    {
+      "name": "Normal variance-component MLE (32,000-spear barge limit)",
+      "values": {
+        "Quartz Sand": 213.9316,
+        "Feldspar Fines": 122.732,
+        "Dolomite Gravel": 176.9357,
+        "Olivine Grit": 67.8126,
+        "Talc Powder": 61.9584,
+        "Apatite Concentrate": 87.607
+      }
     },
-    "step2": {
-      "Hydraulic Actuators": [
-        125.11,
-        142.61
-      ],
-      "Switchgear Breakers": [
-        87.3,
-        98.11
-      ],
-      "Cryogenic Valves": [
-        284.79,
-        330.25
-      ],
-      "Optical Encoders": [
-        31.03,
-        42.53
-      ],
-      "Centrifugal Pumps": [
-        93.11,
-        106.1
-      ],
-      "Compressor Trains": [
-        85.95,
-        97.94
-      ],
-      "Pressure Manifolds": [
-        128.3,
-        144.76
-      ]
+    {
+      "name": "Normal variance-component MLE (infinite-support tau_g limit)",
+      "values": {
+        "Quartz Sand": 213.9246,
+        "Feldspar Fines": 122.6912,
+        "Dolomite Gravel": 176.9261,
+        "Olivine Grit": 67.7746,
+        "Talc Powder": 61.9272,
+        "Apatite Concentrate": 87.5765
+      }
     },
-    "step3": {
-      "Hydraulic Actuators": [
-        93.65,
-        99.45
-      ],
-      "Switchgear Breakers": [
-        87.14,
-        92.54
-      ],
-      "Cryogenic Valves": [
-        39.96,
-        42.92
-      ],
-      "Optical Encoders": [
-        140.79,
-        149.51
-      ],
-      "Centrifugal Pumps": [
-        369.27,
-        392.12
-      ],
-      "Compressor Trains": [
-        39.54,
-        42.0
-      ],
-      "Pressure Manifolds": [
-        99.9,
-        106.08
-      ]
+    {
+      "name": "Restricted maximum likelihood (REML)",
+      "values": {
+        "Quartz Sand": 213.9551,
+        "Feldspar Fines": 122.7948,
+        "Dolomite Gravel": 176.9631,
+        "Olivine Grit": 67.8683,
+        "Talc Powder": 62.0086,
+        "Apatite Concentrate": 87.6573
+      }
+    },
+    {
+      "name": "Weighted least-squares MoM variance regression on 1/v",
+      "values": {
+        "Quartz Sand": 213.9651,
+        "Feldspar Fines": 121.4456,
+        "Dolomite Gravel": 176.8803,
+        "Olivine Grit": 67.4827,
+        "Talc Powder": 62.0742,
+        "Apatite Concentrate": 86.6597
+      }
+    },
+    {
+      "name": "Ordinary least-squares MoM variance regression on 1/v",
+      "values": {
+        "Quartz Sand": 215.2309,
+        "Feldspar Fines": 111.9216,
+        "Dolomite Gravel": 175.0246,
+        "Olivine Grit": 48.6701,
+        "Talc Powder": 67.1124,
+        "Apatite Concentrate": 81.9011
+      }
+    },
+    {
+      "name": "Student-t variance-component MLE (df=25)",
+      "values": {
+        "Quartz Sand": 208.9781,
+        "Feldspar Fines": 120.7027,
+        "Dolomite Gravel": 172.8703,
+        "Olivine Grit": 67.1479,
+        "Talc Powder": 61.8185,
+        "Apatite Concentrate": 87.5522
+      }
+    },
+    {
+      "name": "Student-t variance-component MLE (df=40)",
+      "values": {
+        "Quartz Sand": 210.676,
+        "Feldspar Fines": 121.2494,
+        "Dolomite Gravel": 174.2465,
+        "Olivine Grit": 67.2215,
+        "Talc Powder": 61.77,
+        "Apatite Concentrate": 87.556
+      }
+    },
+    {
+      "name": "Huber robust variance-component M-estimator",
+      "values": {
+        "Quartz Sand": 214.6455,
+        "Feldspar Fines": 124.1043,
+        "Dolomite Gravel": 178.347,
+        "Olivine Grit": 68.3928,
+        "Talc Powder": 63.8605,
+        "Apatite Concentrate": 91.2398
+      }
+    },
+    {
+      "name": "Normal MLE excluding single-spear v=1 lots",
+      "values": {
+        "Quartz Sand": 211.8404,
+        "Feldspar Fines": 130.3811,
+        "Dolomite Gravel": 180.5991,
+        "Olivine Grit": 83.1773,
+        "Talc Powder": 57.6092,
+        "Apatite Concentrate": 90.7552
+      }
+    },
+    {
+      "name": "Normal MLE on 2023-2024 training window only",
+      "values": {
+        "Quartz Sand": 212.1169,
+        "Feldspar Fines": 128.6301,
+        "Dolomite Gravel": 180.4368,
+        "Olivine Grit": 72.7267,
+        "Talc Powder": 61.4533,
+        "Apatite Concentrate": 84.6639
+      }
+    },
+    {
+      "name": "Normal MLE on 2024-2025 recent window only",
+      "values": {
+        "Quartz Sand": 211.8622,
+        "Feldspar Fines": 106.0457,
+        "Dolomite Gravel": 178.9131,
+        "Olivine Grit": 61.2349,
+        "Talc Powder": 64.0318,
+        "Apatite Concentrate": 103.8815
+      }
+    },
+    {
+      "name": "Normal MLE with 0.2% two-sided tail trimming",
+      "values": {
+        "Quartz Sand": 217.9379,
+        "Feldspar Fines": 140.4585,
+        "Dolomite Gravel": 184.3752,
+        "Olivine Grit": 84.5937,
+        "Talc Powder": 75.6695,
+        "Apatite Concentrate": 102.918
+      }
     }
-  },
-  "classes": {
-    "Hydraulic Actuators": {
-      "equipment_class": "Hydraulic Actuators",
-      "primary_province": "Upper Austria",
-      "active_units": 842,
-      "zero_visit_units": 1,
-      "clean_visits": 7947,
-      "clean_claims": 6540,
-      "fy28_batches": 16,
-      "fy28_clearance_ratio": 0.74,
-      "hist_main_clearance_ratio": 0.74,
-      "hist_median_clearance_ratio": 0.731,
-      "hist_mean_clearance_ratio": 0.699,
-      "rank_by_burden": 2,
-      "tier": "Cede",
-      "tier_label": "Cede (Full Reinsurance)",
-      "s1_golden": 405.05,
-      "s1_unrounded": 405.0457668999671,
-      "s1_band": [
-        391.52,
-        417.2
-      ],
-      "s1_q01": 0.00521,
-      "s1_q10": 0.00765,
-      "s1_nu0": 0.01269,
-      "s1_nu1": 0.00263,
-      "s1_nu_ratio": 0.21,
-      "s1_direct": 123.95,
-      "s1_voronoi": 191.79,
-      "s1_locf": 188.19,
-      "s1_obs_win": 178.85,
-      "s1_ctmc_noninf": 165.56,
-      "s1_inv_mult": 146.72,
-      "s1_pooled_ratio": 209.38,
-      "s1_over": 750.0,
-      "f1_2026_obs_pp": -27.56,
-      "f1_2026_pred_pp": -27.5,
-      "s2_golden": 138.45,
-      "s2_unrounded": 138.45044910806016,
-      "s2_band": [
-        125.11,
-        142.61
-      ],
-      "s2_mu": 3.9162,
-      "s2_sig": 0.4842,
-      "s2_gam": 0.2206,
-      "s2_arm_obs_tail": [
-        23.02,
-        61.89,
-        201.39
-      ],
-      "s2_probit_at_85": 140.31,
-      "s2_invgauss": 141.96,
-      "s2_direct": 95.41,
-      "s2_pooled_ic": 93.08,
-      "s2_mid_arm": 61.89,
-      "s2_arm_fe": 70.33,
-      "s2_mean_only": 81.51,
-      "s2_pooled_gamma": 241.43,
-      "s2_additive_lin": 95.97,
-      "s2_additive_nll_penalty": 532.3,
-      "s2_over": 199.72,
-      "s3_golden": 96.55,
-      "s3_unrounded": 96.54836170719705,
-      "s3_band": [
-        93.65,
-        99.45
-      ],
-      "s3_direct_hist": 116.47,
-      "s3_class_gam": 113.39,
-      "s3_pooled_load": 131.71,
-      "s3_calendar_ema": 120.78,
-      "s3_cutoff90": 23.2,
-      "s3_over": 191.32,
-      "s3_superseded": 107.08,
-      "w1_loss_eur_k": 222.78,
-      "w2_loss_eur_k": 145.37,
-      "w3_loss_eur_k": 57.93,
-      "total_burden_eur_k": 426.08,
-      "total_burden_unrounded": 426.0771603827633,
-      "margin_vs_retain_eur_k": 161.08,
-      "margin_vs_cede_eur_k": 61.08,
-      "nearest_line_margin_eur_k": 61.08,
-      "cart_min_eur_k": 403.72,
-      "cart_max_eur_k": 432.06,
-      "cart_max_dev_eur_k": 22.36,
-      "margin_to_dev_ratio": 2.73,
-      "margin_to_halfband_ratio": 4.31
+  ],
+  "variants_s2": [
+    {
+      "name": "Left-truncated LogNormal renewal MLE",
+      "values": {
+        "Quartz Sand": 44.7396,
+        "Feldspar Fines": 41.9329,
+        "Dolomite Gravel": 295.4506,
+        "Olivine Grit": 48.876,
+        "Talc Powder": 118.9146,
+        "Apatite Concentrate": 139.75
+      }
     },
-    "Switchgear Breakers": {
-      "equipment_class": "Switchgear Breakers",
-      "primary_province": "Vienna",
-      "active_units": 786,
-      "zero_visit_units": 8,
-      "clean_visits": 3953,
-      "clean_claims": 6020,
-      "fy28_batches": 15,
-      "fy28_clearance_ratio": 0.75,
-      "hist_main_clearance_ratio": 0.75,
-      "hist_median_clearance_ratio": 0.74,
-      "hist_mean_clearance_ratio": 0.717,
-      "rank_by_burden": 7,
-      "tier": "Retain",
-      "tier_label": "Retain (Self-Insure)",
-      "s1_golden": 102.04,
-      "s1_unrounded": 102.04496912250235,
-      "s1_band": [
-        98.98,
-        105.11
-      ],
-      "s1_q01": 0.00268,
-      "s1_q10": 0.02356,
-      "s1_nu0": 0.00336,
-      "s1_nu1": 0.01534,
-      "s1_nu_ratio": 4.56,
-      "s1_direct": 342.02,
-      "s1_voronoi": 274.23,
-      "s1_locf": 275.88,
-      "s1_obs_win": 272.31,
-      "s1_ctmc_noninf": 285.55,
-      "s1_inv_mult": 309.59,
-      "s1_pooled_ratio": 348.24,
-      "s1_over": 44.04,
-      "f1_2026_obs_pp": 20.53,
-      "f1_2026_pred_pp": 21.24,
-      "s2_golden": 94.95,
-      "s2_unrounded": 94.94828682728995,
-      "s2_band": [
-        87.3,
-        98.11
-      ],
-      "s2_mu": 3.8063,
-      "s2_sig": 0.4855,
-      "s2_gam": 0.2205,
-      "s2_arm_obs_tail": [
-        10.84,
-        40.22,
-        140.67
-      ],
-      "s2_probit_at_85": 94.26,
-      "s2_invgauss": 98.11,
-      "s2_direct": 64.12,
-      "s2_pooled_ic": 64.09,
-      "s2_mid_arm": 40.22,
-      "s2_arm_fe": 44.96,
-      "s2_mean_only": 46.31,
-      "s2_pooled_gamma": 183.26,
-      "s2_additive_lin": 49.4,
-      "s2_additive_nll_penalty": 485.3,
-      "s2_over": 142.96,
-      "s3_golden": 89.84,
-      "s3_unrounded": 89.8360933437372,
-      "s3_band": [
-        87.14,
-        92.54
-      ],
-      "s3_direct_hist": 102.55,
-      "s3_class_gam": 102.83,
-      "s3_pooled_load": 109.27,
-      "s3_calendar_ema": 102.66,
-      "s3_cutoff90": 22.22,
-      "s3_over": 172.69,
-      "s3_superseded": 84.99,
-      "w1_loss_eur_k": 56.12,
-      "w2_loss_eur_k": 99.7,
-      "w3_loss_eur_k": 53.9,
-      "total_burden_eur_k": 209.72,
-      "total_burden_unrounded": 209.72209019227307,
-      "margin_vs_retain_eur_k": -55.28,
-      "margin_vs_cede_eur_k": -155.28,
-      "nearest_line_margin_eur_k": 55.28,
-      "cart_min_eur_k": 201.26,
-      "cart_max_eur_k": 214.94,
-      "cart_max_dev_eur_k": 8.46,
-      "margin_to_dev_ratio": 6.53,
-      "margin_to_halfband_ratio": 8.08
+    {
+      "name": "Left-truncated Gamma renewal MLE",
+      "values": {
+        "Quartz Sand": 44.9162,
+        "Feldspar Fines": 41.9529,
+        "Dolomite Gravel": 301.7528,
+        "Olivine Grit": 47.2012,
+        "Talc Powder": 117.9353,
+        "Apatite Concentrate": 140.259
+      }
     },
-    "Cryogenic Valves": {
-      "equipment_class": "Cryogenic Valves",
-      "primary_province": "Styria",
-      "active_units": 718,
-      "zero_visit_units": 1,
-      "clean_visits": 6450,
-      "clean_claims": 8120,
-      "fy28_batches": 16,
-      "fy28_clearance_ratio": 0.87,
-      "hist_main_clearance_ratio": 0.87,
-      "hist_median_clearance_ratio": 0.852,
-      "hist_mean_clearance_ratio": 0.823,
-      "rank_by_burden": 1,
-      "tier": "Cede",
-      "tier_label": "Cede (Full Reinsurance)",
-      "s1_golden": 130.96,
-      "s1_unrounded": 130.9598680928764,
-      "s1_band": [
-        122.83,
-        135.45
-      ],
-      "s1_q01": 0.00256,
-      "s1_q10": 0.017,
-      "s1_nu0": 0.0081,
-      "s1_nu1": 0.00885,
-      "s1_nu_ratio": 1.09,
-      "s1_direct": 141.09,
-      "s1_voronoi": 135.78,
-      "s1_locf": 142.55,
-      "s1_obs_win": 139.06,
-      "s1_ctmc_noninf": 138.96,
-      "s1_inv_mult": 138.89,
-      "s1_pooled_ratio": 170.29,
-      "s1_over": 126.99,
-      "f1_2026_obs_pp": 2.31,
-      "f1_2026_pred_pp": 2.01,
-      "s2_golden": 320.62,
-      "s2_unrounded": 320.6221699714558,
-      "s2_band": [
-        284.79,
-        330.25
-      ],
-      "s2_mu": 4.181,
-      "s2_sig": 0.5616,
-      "s2_gam": 0.5796,
-      "s2_arm_obs_tail": [
-        0.0,
-        16.7,
-        690.19
-      ],
-      "s2_probit_at_85": 328.6,
-      "s2_invgauss": 324.42,
-      "s2_direct": 234.36,
-      "s2_pooled_ic": 183.83,
-      "s2_mid_arm": 16.7,
-      "s2_arm_fe": 18.41,
-      "s2_mean_only": 133.84,
-      "s2_pooled_gamma": 232.58,
-      "s2_additive_lin": 230.59,
-      "s2_additive_nll_penalty": 1158.8,
-      "s2_over": 470.97,
-      "s3_golden": 41.2,
-      "s3_unrounded": 41.19776330993698,
-      "s3_band": [
-        39.96,
-        42.92
-      ],
-      "s3_direct_hist": 59.06,
-      "s3_class_gam": 57.69,
-      "s3_pooled_load": 103.43,
-      "s3_calendar_ema": 93.46,
-      "s3_cutoff90": 29.78,
-      "s3_over": 62.7,
-      "s3_superseded": 49.64,
-      "w1_loss_eur_k": 72.03,
-      "w2_loss_eur_k": 336.65,
-      "w3_loss_eur_k": 24.72,
-      "total_burden_eur_k": 433.4,
-      "total_burden_unrounded": 433.3998639070728,
-      "margin_vs_retain_eur_k": 168.4,
-      "margin_vs_cede_eur_k": 68.4,
-      "nearest_line_margin_eur_k": 68.4,
-      "cart_min_eur_k": 390.94,
-      "cart_max_eur_k": 438.97,
-      "cart_max_dev_eur_k": 42.46,
-      "margin_to_dev_ratio": 1.61,
-      "margin_to_halfband_ratio": 2.85
+    {
+      "name": "Left-truncated Inverse-Gaussian renewal MLE",
+      "values": {
+        "Quartz Sand": 44.7496,
+        "Feldspar Fines": 41.9626,
+        "Dolomite Gravel": 295.5992,
+        "Olivine Grit": 48.6253,
+        "Talc Powder": 118.6915,
+        "Apatite Concentrate": 139.6205
+      }
     },
-    "Optical Encoders": {
-      "equipment_class": "Optical Encoders",
-      "primary_province": "Lower Austria",
-      "active_units": 864,
-      "zero_visit_units": 1,
-      "clean_visits": 6892,
-      "clean_claims": 7480,
-      "fy28_batches": 16,
-      "fy28_clearance_ratio": 0.65,
-      "hist_main_clearance_ratio": 0.65,
-      "hist_median_clearance_ratio": 0.664,
-      "hist_mean_clearance_ratio": 0.707,
-      "rank_by_burden": 5,
-      "tier": "Retain",
-      "tier_label": "Retain (Self-Insure)",
-      "s1_golden": 184.54,
-      "s1_unrounded": 184.5396142036433,
-      "s1_band": [
-        173.3,
-        196.59
-      ],
-      "s1_q01": 0.00351,
-      "s1_q10": 0.01551,
-      "s1_nu0": 0.00757,
-      "s1_nu1": 0.006,
-      "s1_nu_ratio": 0.79,
-      "s1_direct": 152.5,
-      "s1_voronoi": 163.17,
-      "s1_locf": 157.64,
-      "s1_obs_win": 160.57,
-      "s1_ctmc_noninf": 158.02,
-      "s1_inv_mult": 155.55,
-      "s1_pooled_ratio": 193.91,
-      "s1_over": 204.89,
-      "f1_2026_obs_pp": -10.82,
-      "f1_2026_pred_pp": -2.1,
-      "s2_golden": 38.16,
-      "s2_unrounded": 38.156439492693316,
-      "s2_band": [
-        31.03,
-        42.53
-      ],
-      "s2_mu": 3.6686,
-      "s2_sig": 0.4367,
-      "s2_gam": 0.5777,
-      "s2_arm_obs_tail": [
-        0.0,
-        0.0,
-        299.8
-      ],
-      "s2_probit_at_85": null,
-      "s2_invgauss": 42.53,
-      "s2_direct": 100.8,
-      "s2_pooled_ic": 85.05,
-      "s2_mid_arm": 0.0,
-      "s2_arm_fe": 0.06,
-      "s2_mean_only": 0.01,
-      "s2_pooled_gamma": 49.28,
-      "s2_additive_lin": 1.82,
-      "s2_additive_nll_penalty": 160.0,
-      "s2_over": 106.77,
-      "s3_golden": 145.15,
-      "s3_unrounded": 145.1493275103221,
-      "s3_band": [
-        140.79,
-        149.51
-      ],
-      "s3_direct_hist": 119.51,
-      "s3_class_gam": 115.07,
-      "s3_pooled_load": 111.18,
-      "s3_calendar_ema": 108.84,
-      "s3_cutoff90": 18.64,
-      "s3_over": 290.11,
-      "s3_superseded": 139.74,
-      "w1_loss_eur_k": 101.5,
-      "w2_loss_eur_k": 40.06,
-      "w3_loss_eur_k": 87.09,
-      "total_burden_eur_k": 228.65,
-      "total_burden_unrounded": 228.65064578552509,
-      "margin_vs_retain_eur_k": -36.35,
-      "margin_vs_cede_eur_k": -136.35,
-      "nearest_line_margin_eur_k": 36.35,
-      "cart_min_eur_k": 213.37,
-      "cart_max_eur_k": 240.83,
-      "cart_max_dev_eur_k": 15.28,
-      "margin_to_dev_ratio": 2.38,
-      "margin_to_halfband_ratio": 2.65
+    {
+      "name": "Left-truncated Log-Logistic renewal MLE",
+      "values": {
+        "Quartz Sand": 46.3579,
+        "Feldspar Fines": 43.1897,
+        "Dolomite Gravel": 296.9519,
+        "Olivine Grit": 60.1092,
+        "Talc Powder": 122.6741,
+        "Apatite Concentrate": 141.6416
+      }
     },
-    "Centrifugal Pumps": {
-      "equipment_class": "Centrifugal Pumps",
-      "primary_province": "Upper Austria",
-      "active_units": 756,
-      "zero_visit_units": 0,
-      "clean_visits": 6681,
-      "clean_claims": 6280,
-      "fy28_batches": 20,
-      "fy28_clearance_ratio": 0.38,
-      "hist_main_clearance_ratio": 0.95,
-      "hist_median_clearance_ratio": 0.932,
-      "hist_mean_clearance_ratio": 0.825,
-      "rank_by_burden": 3,
-      "tier": "Cede",
-      "tier_label": "Cede (Full Reinsurance)",
-      "s1_golden": 149.3,
-      "s1_unrounded": 149.30275804886563,
-      "s1_band": [
-        144.82,
-        153.79
-      ],
-      "s1_q01": 0.00274,
-      "s1_q10": 0.01564,
-      "s1_nu0": 0.00798,
-      "s1_nu1": 0.00851,
-      "s1_nu_ratio": 1.07,
-      "s1_direct": 158.36,
-      "s1_voronoi": 155.28,
-      "s1_locf": 155.75,
-      "s1_obs_win": 160.89,
-      "s1_ctmc_noninf": 155.66,
-      "s1_inv_mult": 158.12,
-      "s1_pooled_ratio": 190.04,
-      "s1_over": 144.4,
-      "f1_2026_obs_pp": 0.9,
-      "f1_2026_pred_pp": 1.5,
-      "s2_golden": 102.07,
-      "s2_unrounded": 102.07207008865649,
-      "s2_band": [
-        93.11,
-        106.1
-      ],
-      "s2_mu": 3.84,
-      "s2_sig": 0.4746,
-      "s2_gam": 0.2268,
-      "s2_arm_obs_tail": [
-        11.57,
-        38.76,
-        164.87
-      ],
-      "s2_probit_at_85": 106.35,
-      "s2_invgauss": 105.62,
-      "s2_direct": 70.7,
-      "s2_pooled_ic": 67.44,
-      "s2_mid_arm": 38.76,
-      "s2_arm_fe": 46.67,
-      "s2_mean_only": 50.27,
-      "s2_pooled_gamma": 193.18,
-      "s2_additive_lin": 53.84,
-      "s2_additive_nll_penalty": 517.9,
-      "s2_over": 154.17,
-      "s3_golden": 380.7,
-      "s3_unrounded": 380.6988882034481,
-      "s3_band": [
-        369.27,
-        392.12
-      ],
-      "s3_direct_hist": 97.16,
-      "s3_class_gam": 54.24,
-      "s3_pooled_load": 85.25,
-      "s3_calendar_ema": 104.54,
-      "s3_cutoff90": 6.22,
-      "s3_over": 748.55,
-      "s3_superseded": 40.39,
-      "w1_loss_eur_k": 82.12,
-      "w2_loss_eur_k": 107.18,
-      "w3_loss_eur_k": 228.42,
-      "total_burden_eur_k": 417.71,
-      "total_burden_unrounded": 417.71152344203426,
-      "margin_vs_retain_eur_k": 152.71,
-      "margin_vs_cede_eur_k": 52.71,
-      "nearest_line_margin_eur_k": 52.71,
-      "cart_min_eur_k": 402.86,
-      "cart_max_eur_k": 430.3,
-      "cart_max_dev_eur_k": 14.85,
-      "margin_to_dev_ratio": 3.55,
-      "margin_to_halfband_ratio": 3.84
+    {
+      "name": "Left-truncated Weibull renewal MLE",
+      "values": {
+        "Quartz Sand": 45.0024,
+        "Feldspar Fines": 41.7821,
+        "Dolomite Gravel": 308.0436,
+        "Olivine Grit": 50.1372,
+        "Talc Powder": 116.897,
+        "Apatite Concentrate": 141.1093
+      }
     },
-    "Compressor Trains": {
-      "equipment_class": "Compressor Trains",
-      "primary_province": "Carinthia",
-      "active_units": 684,
-      "zero_visit_units": 0,
-      "clean_visits": 5836,
-      "clean_claims": 5860,
-      "fy28_batches": 19,
-      "fy28_clearance_ratio": 0.96,
-      "hist_main_clearance_ratio": 0.38,
-      "hist_median_clearance_ratio": 0.39,
-      "hist_mean_clearance_ratio": 0.442,
-      "rank_by_burden": 6,
-      "tier": "Retain",
-      "tier_label": "Retain (Self-Insure)",
-      "s1_golden": 160.3,
-      "s1_unrounded": 160.29833287893203,
-      "s1_band": [
-        150.59,
-        165.11
-      ],
-      "s1_q01": 0.00286,
-      "s1_q10": 0.01496,
-      "s1_nu0": 0.00793,
-      "s1_nu1": 0.00702,
-      "s1_nu_ratio": 0.88,
-      "s1_direct": 144.45,
-      "s1_voronoi": 148.7,
-      "s1_locf": 147.47,
-      "s1_obs_win": 146.25,
-      "s1_ctmc_noninf": 147.79,
-      "s1_inv_mult": 146.75,
-      "s1_pooled_ratio": 180.84,
-      "s1_over": 170.87,
-      "f1_2026_obs_pp": -2.68,
-      "f1_2026_pred_pp": -0.99,
-      "s2_golden": 94.53,
-      "s2_unrounded": 94.52506625076018,
-      "s2_band": [
-        85.95,
-        97.94
-      ],
-      "s2_mu": 3.829,
-      "s2_sig": 0.4673,
-      "s2_gam": 0.2176,
-      "s2_arm_obs_tail": [
-        7.69,
-        40.6,
-        142.79
-      ],
-      "s2_probit_at_85": 94.22,
-      "s2_invgauss": 97.93,
-      "s2_direct": 64.33,
-      "s2_pooled_ic": 64.14,
-      "s2_mid_arm": 40.6,
-      "s2_arm_fe": 43.95,
-      "s2_mean_only": 46.6,
-      "s2_pooled_gamma": 187.27,
-      "s2_additive_lin": 49.5,
-      "s2_additive_nll_penalty": 477.5,
-      "s2_over": 144.45,
-      "s3_golden": 40.77,
-      "s3_unrounded": 40.77278330858527,
-      "s3_band": [
-        39.54,
-        42.0
-      ],
-      "s3_direct_hist": 296.88,
-      "s3_class_gam": 326.78,
-      "s3_pooled_load": 124.7,
-      "s3_calendar_ema": 113.56,
-      "s3_cutoff90": 40.77,
-      "s3_over": 40.77,
-      "s3_superseded": 333.35,
-      "w1_loss_eur_k": 88.16,
-      "w2_loss_eur_k": 99.25,
-      "w3_loss_eur_k": 24.46,
-      "total_burden_eur_k": 211.88,
-      "total_burden_unrounded": 211.87907263186196,
-      "margin_vs_retain_eur_k": -53.12,
-      "margin_vs_cede_eur_k": -153.12,
-      "nearest_line_margin_eur_k": 53.12,
-      "cart_min_eur_k": 197.4,
-      "cart_max_eur_k": 214.58,
-      "cart_max_dev_eur_k": 14.48,
-      "margin_to_dev_ratio": 3.67,
-      "margin_to_halfband_ratio": 6.18
+    {
+      "name": "L2-regularized LogNormal renewal MLE (reg=0.05)",
+      "values": {
+        "Quartz Sand": 44.7385,
+        "Feldspar Fines": 41.931,
+        "Dolomite Gravel": 295.4627,
+        "Olivine Grit": 48.877,
+        "Talc Powder": 118.9114,
+        "Apatite Concentrate": 139.7537
+      }
     },
-    "Pressure Manifolds": {
-      "equipment_class": "Pressure Manifolds",
-      "primary_province": "Vorarlberg",
-      "active_units": 814,
-      "zero_visit_units": 1,
-      "clean_visits": 8296,
-      "clean_claims": 7140,
-      "fy28_batches": 16,
-      "fy28_clearance_ratio": 0.73,
-      "hist_main_clearance_ratio": 0.6,
-      "hist_median_clearance_ratio": 0.622,
-      "hist_mean_clearance_ratio": 0.681,
-      "rank_by_burden": 4,
-      "tier": "Co-Insure",
-      "tier_label": "Co-Insure (50% Quota Share)",
-      "s1_golden": 202.39,
-      "s1_unrounded": 202.39496713477246,
-      "s1_band": [
-        194.5,
-        221.14
-      ],
-      "s1_q01": 0.00322,
-      "s1_q10": 0.01269,
-      "s1_nu0": 0.0106,
-      "s1_nu1": 0.00417,
-      "s1_nu_ratio": 0.39,
-      "s1_direct": 90.77,
-      "s1_voronoi": 116.94,
-      "s1_locf": 116.95,
-      "s1_obs_win": 113.87,
-      "s1_ctmc_noninf": 107.87,
-      "s1_inv_mult": 98.5,
-      "s1_pooled_ratio": 134.84,
-      "s1_over": 322.63,
-      "f1_2026_obs_pp": -16.4,
-      "f1_2026_pred_pp": -15.75,
-      "s2_golden": 140.54,
-      "s2_unrounded": 140.53687028272898,
-      "s2_band": [
-        128.3,
-        144.76
-      ],
-      "s2_mu": 3.8977,
-      "s2_sig": 0.5056,
-      "s2_gam": 0.4512,
-      "s2_arm_obs_tail": [
-        0.0,
-        14.21,
-        331.94
-      ],
-      "s2_probit_at_85": 143.15,
-      "s2_invgauss": 143.63,
-      "s2_direct": 116.25,
-      "s2_pooled_ic": 100.83,
-      "s2_mid_arm": 14.21,
-      "s2_arm_fe": 15.71,
-      "s2_mean_only": 24.77,
-      "s2_pooled_gamma": 126.57,
-      "s2_additive_lin": 52.96,
-      "s2_additive_nll_penalty": 635.8,
-      "s2_over": 228.7,
-      "s3_golden": 102.99,
-      "s3_unrounded": 102.98973728353833,
-      "s3_band": [
-        99.9,
-        106.08
-      ],
-      "s3_direct_hist": 128.79,
-      "s3_class_gam": 118.92,
-      "s3_pooled_load": 137.88,
-      "s3_calendar_ema": 129.29,
-      "s3_cutoff90": 22.69,
-      "s3_over": 202.31,
-      "s3_superseded": 166.8,
-      "w1_loss_eur_k": 111.32,
-      "w2_loss_eur_k": 147.56,
-      "w3_loss_eur_k": 61.79,
-      "total_burden_eur_k": 320.67,
-      "total_burden_unrounded": 320.6747880911133,
-      "margin_vs_retain_eur_k": 55.67,
-      "margin_vs_cede_eur_k": -44.33,
-      "nearest_line_margin_eur_k": 44.33,
-      "cart_min_eur_k": 302.08,
-      "cart_max_eur_k": 335.45,
-      "cart_max_dev_eur_k": 18.59,
-      "margin_to_dev_ratio": 2.38,
-      "margin_to_halfband_ratio": 2.66
+    {
+      "name": "LogNormal renewal MLE on 2023-2024 windows only",
+      "values": {
+        "Quartz Sand": 43.8238,
+        "Feldspar Fines": 41.369,
+        "Dolomite Gravel": 298.5091,
+        "Olivine Grit": 51.4502,
+        "Talc Powder": 118.4995,
+        "Apatite Concentrate": 136.2275
+      }
+    },
+    {
+      "name": "LogNormal renewal MLE on 2024-2025 windows only",
+      "values": {
+        "Quartz Sand": 45.1402,
+        "Feldspar Fines": 42.7312,
+        "Dolomite Gravel": 299.8234,
+        "Olivine Grit": 48.1729,
+        "Talc Powder": 120.3949,
+        "Apatite Concentrate": 140.6629
+      }
+    },
+    {
+      "name": "LogNormal renewal MLE excluding L=12h regime",
+      "values": {
+        "Quartz Sand": 44.7285,
+        "Feldspar Fines": 41.761,
+        "Dolomite Gravel": 296.1792,
+        "Olivine Grit": 49.1152,
+        "Talc Powder": 117.8369,
+        "Apatite Concentrate": 137.8289
+      }
+    },
+    {
+      "name": "LogNormal renewal MLE on even-indexed windows",
+      "values": {
+        "Quartz Sand": 46.3994,
+        "Feldspar Fines": 40.4689,
+        "Dolomite Gravel": 302.8455,
+        "Olivine Grit": 49.8732,
+        "Talc Powder": 115.6359,
+        "Apatite Concentrate": 141.8257
+      }
+    },
+    {
+      "name": "LogNormal renewal MLE with 0.5% spell-duration trim",
+      "values": {
+        "Quartz Sand": 43.744,
+        "Feldspar Fines": 41.0628,
+        "Dolomite Gravel": 294.8587,
+        "Olivine Grit": 44.3932,
+        "Talc Powder": 117.8071,
+        "Apatite Concentrate": 139.4094
+      }
+    },
+    {
+      "name": "Joint Poisson-count plus excess-rate GMM",
+      "values": {
+        "Quartz Sand": 45.0304,
+        "Feldspar Fines": 41.748,
+        "Dolomite Gravel": 290.2694,
+        "Olivine Grit": 48.4663,
+        "Talc Powder": 118.9972,
+        "Apatite Concentrate": 139.9713
+      }
     }
-  },
-  "variants_s1": {
-    "mmpp_stationary": {
-      "Hydraulic Actuators": 405.05,
-      "Switchgear Breakers": 102.04,
-      "Cryogenic Valves": 130.96,
-      "Optical Encoders": 184.54,
-      "Centrifugal Pumps": 149.3,
-      "Compressor Trains": 160.3,
-      "Pressure Manifolds": 202.39
+  ],
+  "variants_s3": [
+    {
+      "name": "3-stratum NNLS at (1300, 1600) kg/m3 with annual Fourier",
+      "values": {
+        "Quartz Sand": 177.4371,
+        "Feldspar Fines": 129.2946,
+        "Dolomite Gravel": 64.4814,
+        "Olivine Grit": 169.9523,
+        "Talc Powder": 317.3655,
+        "Apatite Concentrate": 79.4148
+      }
     },
-    "mmpp_free_p0": {
-      "Hydraulic Actuators": 406.7,
-      "Switchgear Breakers": 103.64,
-      "Cryogenic Valves": 129.93,
-      "Optical Encoders": 186.89,
-      "Centrifugal Pumps": 152.77,
-      "Compressor Trains": 163.29,
-      "Pressure Manifolds": 205.25
+    {
+      "name": "3-stratum unconstrained OLS at (1300, 1600) kg/m3",
+      "values": {
+        "Quartz Sand": 177.4371,
+        "Feldspar Fines": 129.2946,
+        "Dolomite Gravel": 64.4814,
+        "Olivine Grit": 169.9523,
+        "Talc Powder": 317.3655,
+        "Apatite Concentrate": 79.4148
+      }
     },
-    "mmpp_l2_005": {
-      "Hydraulic Actuators": 405.03,
-      "Switchgear Breakers": 102.11,
-      "Cryogenic Valves": 131.03,
-      "Optical Encoders": 184.59,
-      "Centrifugal Pumps": 149.37,
-      "Compressor Trains": 160.37,
-      "Pressure Manifolds": 202.42
+    {
+      "name": "3-stratum Huber M-regression at (1300, 1600) kg/m3",
+      "values": {
+        "Quartz Sand": 176.2364,
+        "Feldspar Fines": 130.095,
+        "Dolomite Gravel": 63.576,
+        "Olivine Grit": 169.5986,
+        "Talc Powder": 313.9413,
+        "Apatite Concentrate": 79.7869
+      }
     },
-    "mmpp_l2_015": {
-      "Hydraulic Actuators": 404.99,
-      "Switchgear Breakers": 102.25,
-      "Cryogenic Valves": 131.17,
-      "Optical Encoders": 184.69,
-      "Centrifugal Pumps": 149.49,
-      "Compressor Trains": 160.5,
-      "Pressure Manifolds": 202.47
+    {
+      "name": "3-stratum Ridge regression (lambda=25)",
+      "values": {
+        "Quartz Sand": 177.4728,
+        "Feldspar Fines": 129.2647,
+        "Dolomite Gravel": 64.4769,
+        "Olivine Grit": 169.8768,
+        "Talc Powder": 317.1875,
+        "Apatite Concentrate": 79.5758
+      }
     },
-    "mmpp_grid_1d": {
-      "Hydraulic Actuators": 404.91,
-      "Switchgear Breakers": 102.13,
-      "Cryogenic Valves": 130.93,
-      "Optical Encoders": 184.6,
-      "Centrifugal Pumps": 149.28,
-      "Compressor Trains": 160.31,
-      "Pressure Manifolds": 202.3
+    {
+      "name": "3 empirical density-tertile bins NNLS",
+      "values": {
+        "Quartz Sand": 177.838,
+        "Feldspar Fines": 128.2881,
+        "Dolomite Gravel": 64.7256,
+        "Olivine Grit": 170.0829,
+        "Talc Powder": 314.2426,
+        "Apatite Concentrate": 79.949
+      }
     },
-    "mmpp_grid_3d": {
-      "Hydraulic Actuators": 404.19,
-      "Switchgear Breakers": 102.58,
-      "Cryogenic Valves": 130.8,
-      "Optical Encoders": 184.55,
-      "Centrifugal Pumps": 149.29,
-      "Compressor Trains": 160.54,
-      "Pressure Manifolds": 201.45
+    {
+      "name": "4 empirical density-quartile bins NNLS",
+      "values": {
+        "Quartz Sand": 174.7788,
+        "Feldspar Fines": 130.8846,
+        "Dolomite Gravel": 64.133,
+        "Olivine Grit": 167.2808,
+        "Talc Powder": 309.0464,
+        "Apatite Concentrate": 84.4067
+      }
     },
-    "mmpp_grid_7d": {
-      "Hydraulic Actuators": 400.37,
-      "Switchgear Breakers": 104.09,
-      "Cryogenic Valves": 130.73,
-      "Optical Encoders": 184.57,
-      "Centrifugal Pumps": 149.73,
-      "Compressor Trains": 160.15,
-      "Pressure Manifolds": 200.11
+    {
+      "name": "5 empirical density-quintile bins NNLS",
+      "values": {
+        "Quartz Sand": 175.5592,
+        "Feldspar Fines": 133.6808,
+        "Dolomite Gravel": 63.7946,
+        "Olivine Grit": 163.8168,
+        "Talc Powder": 296.128,
+        "Apatite Concentrate": 87.8615
+      }
     },
-    "mmpp_sub_2425": {
-      "Hydraulic Actuators": 406.16,
-      "Switchgear Breakers": 102.93,
-      "Cryogenic Valves": 135.45,
-      "Optical Encoders": 173.31,
-      "Centrifugal Pumps": 149.99,
-      "Compressor Trains": 150.6,
-      "Pressure Manifolds": 194.5
+    {
+      "name": "6 empirical density-sextile bins NNLS",
+      "values": {
+        "Quartz Sand": 176.5951,
+        "Feldspar Fines": 129.4064,
+        "Dolomite Gravel": 64.2188,
+        "Olivine Grit": 172.0051,
+        "Talc Powder": 314.4447,
+        "Apatite Concentrate": 79.0841
+      }
     },
-    "mmpp_sub_2526": {
-      "Hydraulic Actuators": 391.53,
-      "Switchgear Breakers": 101.61,
-      "Cryogenic Valves": 122.84,
-      "Optical Encoders": 196.59,
-      "Centrifugal Pumps": 153.66,
-      "Compressor Trains": 156.48,
-      "Pressure Manifolds": 221.13
+    {
+      "name": "Continuous single-peak Gaussian density kernel",
+      "values": {
+        "Quartz Sand": 175.629,
+        "Feldspar Fines": 131.9522,
+        "Dolomite Gravel": 63.7971,
+        "Olivine Grit": 182.4266,
+        "Talc Powder": 331.2699,
+        "Apatite Concentrate": 74.5346
+      }
     },
-    "mmpp_burn_90d": {
-      "Hydraulic Actuators": 407.13,
-      "Switchgear Breakers": 103.14,
-      "Cryogenic Valves": 128.9,
-      "Optical Encoders": 181.95,
-      "Centrifugal Pumps": 148.86,
-      "Compressor Trains": 161.19,
-      "Pressure Manifolds": 202.57
+    {
+      "name": "Smooth normalized 3-center RBF density basis (no cuts)",
+      "values": {
+        "Quartz Sand": 177.7474,
+        "Feldspar Fines": 128.9859,
+        "Dolomite Gravel": 64.3201,
+        "Olivine Grit": 169.6954,
+        "Talc Powder": 315.7301,
+        "Apatite Concentrate": 79.4271
+      }
     },
-    "mmpp_trim_98": {
-      "Hydraulic Actuators": 402.62,
-      "Switchgear Breakers": 103.11,
-      "Cryogenic Valves": 131.01,
-      "Optical Encoders": 184.21,
-      "Centrifugal Pumps": 147.51,
-      "Compressor Trains": 158.17,
-      "Pressure Manifolds": 198.12
+    {
+      "name": "3-stratum NNLS without annual Fourier terms",
+      "values": {
+        "Quartz Sand": 178.2207,
+        "Feldspar Fines": 128.4741,
+        "Dolomite Gravel": 64.6195,
+        "Olivine Grit": 170.5245,
+        "Talc Powder": 317.7325,
+        "Apatite Concentrate": 80.5766
+      }
     },
-    "mmpp_burn60_freep0": {
-      "Hydraulic Actuators": 409.32,
-      "Switchgear Breakers": 104.15,
-      "Cryogenic Valves": 128.25,
-      "Optical Encoders": 183.3,
-      "Centrifugal Pumps": 151.01,
-      "Compressor Trains": 161.73,
-      "Pressure Manifolds": 208.51
+    {
+      "name": "3-stratum NNLS on 2023-2024 training days only",
+      "values": {
+        "Quartz Sand": 177.5208,
+        "Feldspar Fines": 133.0796,
+        "Dolomite Gravel": 62.8546,
+        "Olivine Grit": 170.9963,
+        "Talc Powder": 321.5187,
+        "Apatite Concentrate": 76.0294
+      }
     }
-  },
-  "variants_s2": {
-    "ln_joint_mle": {
-      "Hydraulic Actuators": 138.45,
-      "Switchgear Breakers": 94.95,
-      "Cryogenic Valves": 320.62,
-      "Optical Encoders": 38.16,
-      "Centrifugal Pumps": 102.07,
-      "Compressor Trains": 94.53,
-      "Pressure Manifolds": 140.54
-    },
-    "t12_joint_mle": {
-      "Hydraulic Actuators": 130.19,
-      "Switchgear Breakers": 89.95,
-      "Cryogenic Valves": 301.85,
-      "Optical Encoders": 32.28,
-      "Centrifugal Pumps": 96.29,
-      "Compressor Trains": 88.93,
-      "Pressure Manifolds": 132.85
-    },
-    "t20_joint_mle": {
-      "Hydraulic Actuators": 133.18,
-      "Switchgear Breakers": 91.64,
-      "Cryogenic Valves": 309.75,
-      "Optical Encoders": 34.11,
-      "Centrifugal Pumps": 98.27,
-      "Compressor Trains": 90.84,
-      "Pressure Manifolds": 135.72
-    },
-    "ll_joint_mle": {
-      "Hydraulic Actuators": 125.12,
-      "Switchgear Breakers": 87.3,
-      "Cryogenic Valves": 284.79,
-      "Optical Encoders": 32.97,
-      "Centrifugal Pumps": 93.12,
-      "Compressor Trains": 85.95,
-      "Pressure Manifolds": 128.31
-    },
-    "min_chi2_ln": {
-      "Hydraulic Actuators": 138.94,
-      "Switchgear Breakers": 95.72,
-      "Cryogenic Valves": 320.95,
-      "Optical Encoders": 38.53,
-      "Centrifugal Pumps": 102.46,
-      "Compressor Trains": 95.18,
-      "Pressure Manifolds": 141.24
-    },
-    "huber_ln": {
-      "Hydraulic Actuators": 140.49,
-      "Switchgear Breakers": 95.25,
-      "Cryogenic Valves": 322.59,
-      "Optical Encoders": 31.15,
-      "Centrifugal Pumps": 105.08,
-      "Compressor Trains": 95.23,
-      "Pressure Manifolds": 143.63
-    },
-    "twostep_wls": {
-      "Hydraulic Actuators": 138.28,
-      "Switchgear Breakers": 94.81,
-      "Cryogenic Valves": 321.79,
-      "Optical Encoders": 40.62,
-      "Centrifugal Pumps": 101.79,
-      "Compressor Trains": 94.47,
-      "Pressure Manifolds": 141.42
-    },
-    "twostep_ols": {
-      "Hydraulic Actuators": 138.34,
-      "Switchgear Breakers": 94.74,
-      "Cryogenic Valves": 321.78,
-      "Optical Encoders": 40.64,
-      "Centrifugal Pumps": 101.95,
-      "Compressor Trains": 94.46,
-      "Pressure Manifolds": 141.39
-    },
-    "outer_arms_ln": {
-      "Hydraulic Actuators": 141.03,
-      "Switchgear Breakers": 98.02,
-      "Cryogenic Valves": 315.47,
-      "Optical Encoders": 41.26,
-      "Centrifugal Pumps": 106.09,
-      "Compressor Trains": 94.19,
-      "Pressure Manifolds": 136.33
-    },
-    "five_bin_ln": {
-      "Hydraulic Actuators": 138.7,
-      "Switchgear Breakers": 95.19,
-      "Cryogenic Valves": 320.72,
-      "Optical Encoders": 38.16,
-      "Centrifugal Pumps": 102.02,
-      "Compressor Trains": 94.73,
-      "Pressure Manifolds": 140.68
-    },
-    "sub_2425_ln": {
-      "Hydraulic Actuators": 136.34,
-      "Switchgear Breakers": 98.06,
-      "Cryogenic Valves": 319.78,
-      "Optical Encoders": 38.43,
-      "Centrifugal Pumps": 101.68,
-      "Compressor Trains": 95.52,
-      "Pressure Manifolds": 139.51
-    },
-    "probit_wls": {
-      "Hydraulic Actuators": 139.29,
-      "Switchgear Breakers": 95.74,
-      "Cryogenic Valves": 320.68,
-      "Optical Encoders": 31.03,
-      "Centrifugal Pumps": 103.51,
-      "Compressor Trains": 95.43,
-      "Pressure Manifolds": 141.47
-    }
-  },
-  "variants_s3": {
-    "exp_ols": {
-      "Hydraulic Actuators": 96.55,
-      "Switchgear Breakers": 89.84,
-      "Cryogenic Valves": 41.2,
-      "Optical Encoders": 145.15,
-      "Centrifugal Pumps": 380.7,
-      "Compressor Trains": 40.77,
-      "Pressure Manifolds": 102.99
-    },
-    "exp_huber": {
-      "Hydraulic Actuators": 96.56,
-      "Switchgear Breakers": 89.85,
-      "Cryogenic Valves": 41.22,
-      "Optical Encoders": 145.16,
-      "Centrifugal Pumps": 380.7,
-      "Compressor Trains": 40.77,
-      "Pressure Manifolds": 103.0
-    },
-    "exp_charb": {
-      "Hydraulic Actuators": 96.56,
-      "Switchgear Breakers": 89.86,
-      "Cryogenic Valves": 41.31,
-      "Optical Encoders": 145.12,
-      "Centrifugal Pumps": 380.55,
-      "Compressor Trains": 40.77,
-      "Pressure Manifolds": 102.97
-    },
-    "mm_ols": {
-      "Hydraulic Actuators": 98.07,
-      "Switchgear Breakers": 91.16,
-      "Cryogenic Valves": 40.86,
-      "Optical Encoders": 148.97,
-      "Centrifugal Pumps": 390.66,
-      "Compressor Trains": 40.77,
-      "Pressure Manifolds": 105.04
-    },
-    "mm_huber": {
-      "Hydraulic Actuators": 97.59,
-      "Switchgear Breakers": 90.72,
-      "Cryogenic Valves": 41.67,
-      "Optical Encoders": 147.13,
-      "Centrifugal Pumps": 383.98,
-      "Compressor Trains": 40.78,
-      "Pressure Manifolds": 104.28
-    },
-    "lincap_ols": {
-      "Hydraulic Actuators": 95.01,
-      "Switchgear Breakers": 89.51,
-      "Cryogenic Valves": 42.91,
-      "Optical Encoders": 142.44,
-      "Centrifugal Pumps": 373.26,
-      "Compressor Trains": 40.77,
-      "Pressure Manifolds": 100.64
-    },
-    "lincap_huber": {
-      "Hydraulic Actuators": 95.75,
-      "Switchgear Breakers": 89.6,
-      "Cryogenic Valves": 40.58,
-      "Optical Encoders": 144.98,
-      "Centrifugal Pumps": 383.84,
-      "Compressor Trains": 40.78,
-      "Pressure Manifolds": 102.14
-    },
-    "est_b0": {
-      "Hydraulic Actuators": 96.44,
-      "Switchgear Breakers": 89.76,
-      "Cryogenic Valves": 41.2,
-      "Optical Encoders": 145.04,
-      "Centrifugal Pumps": 380.61,
-      "Compressor Trains": 40.77,
-      "Pressure Manifolds": 102.86
-    },
-    "zero_b0_d60": {
-      "Hydraulic Actuators": 96.8,
-      "Switchgear Breakers": 90.04,
-      "Cryogenic Valves": 41.34,
-      "Optical Encoders": 145.39,
-      "Centrifugal Pumps": 380.86,
-      "Compressor Trains": 40.77,
-      "Pressure Manifolds": 103.26
-    },
-    "class_fe": {
-      "Hydraulic Actuators": 96.97,
-      "Switchgear Breakers": 89.9,
-      "Cryogenic Valves": 41.11,
-      "Optical Encoders": 144.89,
-      "Centrifugal Pumps": 380.98,
-      "Compressor Trains": 40.77,
-      "Pressure Manifolds": 102.77
-    },
-    "emp_smear": {
-      "Hydraulic Actuators": 96.59,
-      "Switchgear Breakers": 89.86,
-      "Cryogenic Valves": 41.18,
-      "Optical Encoders": 145.19,
-      "Centrifugal Pumps": 380.71,
-      "Compressor Trains": 40.71,
-      "Pressure Manifolds": 103.02
-    },
-    "sub_2425": {
-      "Hydraulic Actuators": 97.01,
-      "Switchgear Breakers": 90.23,
-      "Cryogenic Valves": 41.6,
-      "Optical Encoders": 145.43,
-      "Centrifugal Pumps": 380.11,
-      "Compressor Trains": 40.53,
-      "Pressure Manifolds": 103.44
-    }
-  },
+  ],
   "routes": {
     "golden": {
-      "totals": {
-        "Hydraulic Actuators": 426.08,
-        "Switchgear Breakers": 209.72,
-        "Cryogenic Valves": 433.4,
-        "Optical Encoders": 228.65,
-        "Centrifugal Pumps": 417.71,
-        "Compressor Trains": 211.88,
-        "Pressure Manifolds": 320.67
+      "exposure_eur_kt": {
+        "Quartz Sand": 21.2048,
+        "Feldspar Fines": 14.5723,
+        "Dolomite Gravel": 27.2276,
+        "Olivine Grit": 14.8837,
+        "Talc Powder": 26.5977,
+        "Apatite Concentrate": 15.7336
       },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Co-Insure"
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 18/kt",
+        "Dolomite Gravel": "EUR 30/kt",
+        "Olivine Grit": "EUR 18/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 18/kt"
       },
-      "cede": [
-        "Cryogenic Valves",
-        "Hydraulic Actuators",
-        "Centrifugal Pumps"
-      ],
-      "coinsure": [
-        "Pressure Manifolds"
-      ],
-      "retain": [
-        "Optical Encoders",
-        "Compressor Trains",
-        "Switchgear Breakers"
-      ],
+      "call_summary": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
       "matches_golden": true
     },
-    "drop_S1": {
-      "totals": {
-        "Hydraulic Actuators": 308.79,
-        "Switchgear Breakers": 304.42,
-        "Cryogenic Valves": 436.05,
-        "Optical Encoders": 216.9,
-        "Centrifugal Pumps": 421.0,
-        "Compressor Trains": 205.5,
-        "Pressure Manifolds": 273.67
-      },
-      "tiers": {
-        "Hydraulic Actuators": "Co-Insure",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Co-Insure"
-      },
-      "cede": [
-        "Cryogenic Valves",
-        "Centrifugal Pumps"
-      ],
-      "coinsure": [
-        "Hydraulic Actuators",
-        "Switchgear Breakers",
-        "Pressure Manifolds"
-      ],
-      "retain": [
-        "Optical Encoders",
-        "Compressor Trains"
-      ],
-      "matches_golden": false
-    },
-    "drop_S2": {
-      "totals": {
-        "Hydraulic Actuators": 378.43,
-        "Switchgear Breakers": 177.32,
-        "Cryogenic Valves": 289.77,
-        "Optical Encoders": 277.89,
-        "Centrifugal Pumps": 381.34,
-        "Compressor Trains": 179.98,
-        "Pressure Manifolds": 278.99
-      },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Co-Insure",
-        "Optical Encoders": "Co-Insure",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Co-Insure"
-      },
-      "cede": [
-        "Centrifugal Pumps",
-        "Hydraulic Actuators"
-      ],
-      "coinsure": [
-        "Cryogenic Valves",
-        "Pressure Manifolds",
-        "Optical Encoders"
-      ],
-      "retain": [
-        "Compressor Trains",
-        "Switchgear Breakers"
-      ],
-      "matches_golden": false
-    },
-    "drop_S3": {
-      "totals": {
-        "Hydraulic Actuators": 436.18,
-        "Switchgear Breakers": 217.52,
-        "Cryogenic Valves": 443.3,
-        "Optical Encoders": 210.6,
-        "Centrifugal Pumps": 221.83,
-        "Compressor Trains": 383.48,
-        "Pressure Manifolds": 330.24
-      },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Cede",
-        "Pressure Manifolds": "Co-Insure"
-      },
-      "cede": [
-        "Cryogenic Valves",
-        "Hydraulic Actuators",
-        "Compressor Trains"
-      ],
-      "coinsure": [
-        "Pressure Manifolds"
-      ],
-      "retain": [
-        "Centrifugal Pumps",
-        "Switchgear Breakers",
-        "Optical Encoders"
-      ],
-      "matches_golden": false
-    },
-    "drop_S1_S2": {
-      "totals": {
-        "Hydraulic Actuators": 261.14,
-        "Switchgear Breakers": 272.02,
-        "Cryogenic Valves": 292.42,
-        "Optical Encoders": 266.14,
-        "Centrifugal Pumps": 384.63,
-        "Compressor Trains": 173.6,
-        "Pressure Manifolds": 231.98
-      },
-      "tiers": {
-        "Hydraulic Actuators": "Retain",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Co-Insure",
-        "Optical Encoders": "Co-Insure",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Retain"
-      },
-      "cede": [
-        "Centrifugal Pumps"
-      ],
-      "coinsure": [
-        "Cryogenic Valves",
-        "Switchgear Breakers",
-        "Optical Encoders"
-      ],
-      "retain": [
-        "Hydraulic Actuators",
-        "Pressure Manifolds",
-        "Compressor Trains"
-      ],
-      "matches_golden": false
-    },
-    "drop_S1_S3": {
-      "totals": {
-        "Hydraulic Actuators": 318.89,
-        "Switchgear Breakers": 312.22,
-        "Cryogenic Valves": 445.95,
-        "Optical Encoders": 198.85,
-        "Centrifugal Pumps": 225.12,
-        "Compressor Trains": 377.1,
-        "Pressure Manifolds": 283.23
-      },
-      "tiers": {
-        "Hydraulic Actuators": "Co-Insure",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Cede",
-        "Pressure Manifolds": "Co-Insure"
-      },
-      "cede": [
-        "Cryogenic Valves",
-        "Compressor Trains"
-      ],
-      "coinsure": [
-        "Hydraulic Actuators",
-        "Switchgear Breakers",
-        "Pressure Manifolds"
-      ],
-      "retain": [
-        "Centrifugal Pumps",
-        "Optical Encoders"
-      ],
-      "matches_golden": false
-    },
-    "drop_S2_S3": {
-      "totals": {
-        "Hydraulic Actuators": 388.54,
-        "Switchgear Breakers": 185.12,
-        "Cryogenic Valves": 299.66,
-        "Optical Encoders": 259.84,
-        "Centrifugal Pumps": 185.47,
-        "Compressor Trains": 351.58,
-        "Pressure Manifolds": 288.55
-      },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Co-Insure",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Co-Insure",
-        "Pressure Manifolds": "Co-Insure"
-      },
-      "cede": [
-        "Hydraulic Actuators"
-      ],
-      "coinsure": [
-        "Compressor Trains",
-        "Cryogenic Valves",
-        "Pressure Manifolds"
-      ],
-      "retain": [
-        "Optical Encoders",
-        "Centrifugal Pumps",
-        "Switchgear Breakers"
-      ],
-      "matches_golden": false
-    },
     "direct": {
-      "totals": {
-        "Hydraulic Actuators": 238.23,
-        "Switchgear Breakers": 316.96,
-        "Cryogenic Valves": 359.11,
-        "Optical Encoders": 261.42,
-        "Centrifugal Pumps": 219.63,
-        "Compressor Trains": 325.13,
-        "Pressure Manifolds": 249.26
+      "exposure_eur_kt": {
+        "Quartz Sand": 24.0228,
+        "Feldspar Fines": 22.1301,
+        "Dolomite Gravel": 18.1267,
+        "Olivine Grit": 29.4642,
+        "Talc Powder": 22.2715,
+        "Apatite Concentrate": 23.2438
       },
-      "tiers": {
-        "Hydraulic Actuators": "Retain",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Co-Insure",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Co-Insure",
-        "Pressure Manifolds": "Retain"
+      "dials": {
+        "Quartz Sand": "EUR 30/kt",
+        "Feldspar Fines": "EUR 24/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 30/kt",
+        "Talc Powder": "EUR 24/kt",
+        "Apatite Concentrate": "EUR 24/kt"
       },
-      "cede": [],
-      "coinsure": [
-        "Cryogenic Valves",
-        "Compressor Trains",
-        "Switchgear Breakers"
-      ],
-      "retain": [
-        "Optical Encoders",
-        "Pressure Manifolds",
-        "Hydraulic Actuators",
-        "Centrifugal Pumps"
-      ],
+      "call_summary": "EUR 30/kt: Quartz Sand, Olivine Grit; EUR 24/kt: Feldspar Fines, Dolomite Gravel, Talc Powder, Apatite Concentrate",
       "matches_golden": false
     },
     "rigorous": {
-      "totals": {
-        "Hydraulic Actuators": 271.25,
-        "Switchgear Breakers": 279.82,
-        "Cryogenic Valves": 302.32,
-        "Optical Encoders": 248.09,
-        "Centrifugal Pumps": 188.75,
-        "Compressor Trains": 345.2,
-        "Pressure Manifolds": 241.54
+      "exposure_eur_kt": {
+        "Quartz Sand": 13.0204,
+        "Feldspar Fines": 11.0658,
+        "Dolomite Gravel": 14.7558,
+        "Olivine Grit": 5.1399,
+        "Talc Powder": 14.7376,
+        "Apatite Concentrate": 15.5934
       },
-      "tiers": {
-        "Hydraulic Actuators": "Co-Insure",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Co-Insure",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Co-Insure",
-        "Pressure Manifolds": "Retain"
+      "dials": {
+        "Quartz Sand": "EUR 18/kt",
+        "Feldspar Fines": "EUR 12/kt",
+        "Dolomite Gravel": "EUR 18/kt",
+        "Olivine Grit": "EUR 12/kt",
+        "Talc Powder": "EUR 18/kt",
+        "Apatite Concentrate": "EUR 18/kt"
       },
-      "cede": [],
-      "coinsure": [
-        "Compressor Trains",
-        "Cryogenic Valves",
-        "Switchgear Breakers",
-        "Hydraulic Actuators"
-      ],
-      "retain": [
-        "Optical Encoders",
-        "Pressure Manifolds",
-        "Centrifugal Pumps"
-      ],
-      "matches_golden": false
-    },
-    "reflex": {
-      "totals": {
-        "Hydraulic Actuators": 271.25,
-        "Switchgear Breakers": 279.82,
-        "Cryogenic Valves": 302.32,
-        "Optical Encoders": 248.09,
-        "Centrifugal Pumps": 188.75,
-        "Compressor Trains": 345.2,
-        "Pressure Manifolds": 241.54
-      },
-      "tiers": {
-        "Hydraulic Actuators": "Co-Insure",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Co-Insure",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Co-Insure",
-        "Pressure Manifolds": "Retain"
-      },
-      "cede": [],
-      "coinsure": [
-        "Compressor Trains",
-        "Cryogenic Valves",
-        "Switchgear Breakers",
-        "Hydraulic Actuators"
-      ],
-      "retain": [
-        "Optical Encoders",
-        "Pressure Manifolds",
-        "Centrifugal Pumps"
-      ],
+      "call_summary": "EUR 18/kt: Quartz Sand, Dolomite Gravel, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit",
       "matches_golden": false
     },
     "calibrated": {
-      "totals": {
-        "Hydraulic Actuators": 298.54,
-        "Switchgear Breakers": 333.86,
-        "Cryogenic Valves": 482.57,
-        "Optical Encoders": 319.35,
-        "Centrifugal Pumps": 235.34,
-        "Compressor Trains": 364.49,
-        "Pressure Manifolds": 318.79
+      "exposure_eur_kt": {
+        "Quartz Sand": 21.9647,
+        "Feldspar Fines": 19.3284,
+        "Dolomite Gravel": 21.559,
+        "Olivine Grit": 16.7168,
+        "Talc Powder": 23.2811,
+        "Apatite Concentrate": 24.1611
       },
-      "tiers": {
-        "Hydraulic Actuators": "Co-Insure",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Co-Insure",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Co-Insure",
-        "Pressure Manifolds": "Co-Insure"
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 24/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 18/kt",
+        "Talc Powder": "EUR 24/kt",
+        "Apatite Concentrate": "EUR 30/kt"
       },
-      "cede": [
-        "Cryogenic Valves"
-      ],
-      "coinsure": [
-        "Compressor Trains",
-        "Switchgear Breakers",
-        "Optical Encoders",
-        "Pressure Manifolds",
-        "Hydraulic Actuators"
-      ],
-      "retain": [
-        "Centrifugal Pumps"
-      ],
+      "call_summary": "EUR 30/kt: Apatite Concentrate; EUR 24/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Talc Powder; EUR 18/kt: Olivine Grit",
       "matches_golden": false
     },
     "cutoff": {
-      "totals": {
-        "Hydraulic Actuators": 182.53,
-        "Switchgear Breakers": 211.65,
-        "Cryogenic Valves": 110.08,
-        "Optical Encoders": 100.03,
-        "Centrifugal Pumps": 130.43,
-        "Compressor Trains": 148.25,
-        "Pressure Manifolds": 92.93
+      "exposure_eur_kt": {
+        "Quartz Sand": 23.5524,
+        "Feldspar Fines": 20.9105,
+        "Dolomite Gravel": 23.5475,
+        "Olivine Grit": 18.1126,
+        "Talc Powder": 24.7842,
+        "Apatite Concentrate": 24.4144
       },
-      "tiers": {
-        "Hydraulic Actuators": "Retain",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Retain",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Retain"
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 24/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 24/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 30/kt"
       },
-      "cede": [],
-      "coinsure": [],
-      "retain": [
-        "Switchgear Breakers",
-        "Hydraulic Actuators",
-        "Compressor Trains",
-        "Centrifugal Pumps",
-        "Cryogenic Valves",
-        "Optical Encoders",
-        "Pressure Manifolds"
-      ],
+      "call_summary": "EUR 30/kt: Talc Powder, Apatite Concentrate; EUR 24/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Olivine Grit",
       "matches_golden": false
     },
     "generous": {
-      "totals": {
-        "Hydraulic Actuators": 703.27,
-        "Switchgear Breakers": 270.75,
-        "Cryogenic Valves": 589.07,
-        "Optical Encoders": 381.11,
-        "Centrifugal Pumps": 661.75,
-        "Compressor Trains": 265.14,
-        "Pressure Manifolds": 515.32
+      "exposure_eur_kt": {
+        "Quartz Sand": 32.208,
+        "Feldspar Fines": 27.0729,
+        "Dolomite Gravel": 47.6285,
+        "Olivine Grit": 32.4549,
+        "Talc Powder": 47.5673,
+        "Apatite Concentrate": 34.5754
       },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Cede",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Co-Insure",
-        "Pressure Manifolds": "Cede"
+      "dials": {
+        "Quartz Sand": "EUR 30/kt",
+        "Feldspar Fines": "EUR 30/kt",
+        "Dolomite Gravel": "EUR 30/kt",
+        "Olivine Grit": "EUR 30/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 30/kt"
       },
-      "cede": [
-        "Hydraulic Actuators",
-        "Centrifugal Pumps",
-        "Cryogenic Valves",
-        "Pressure Manifolds",
-        "Optical Encoders"
-      ],
-      "coinsure": [
-        "Switchgear Breakers",
-        "Compressor Trains"
-      ],
-      "retain": [],
+      "call_summary": "EUR 30/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Olivine Grit, Talc Powder, Apatite Concentrate",
       "matches_golden": false
     },
     "hedge": {
-      "totals": {
-        "Hydraulic Actuators": 324.77,
-        "Switchgear Breakers": 253.69,
-        "Cryogenic Valves": 378.15,
-        "Optical Encoders": 255.32,
-        "Centrifugal Pumps": 269.47,
-        "Compressor Trains": 297.08,
-        "Pressure Manifolds": 278.49
+      "exposure_eur_kt": {
+        "Quartz Sand": 23.8891,
+        "Feldspar Fines": 22.0433,
+        "Dolomite Gravel": 18.1084,
+        "Olivine Grit": 29.5154,
+        "Talc Powder": 22.2812,
+        "Apatite Concentrate": 23.2282
       },
-      "tiers": {
-        "Hydraulic Actuators": "Co-Insure",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Co-Insure",
-        "Compressor Trains": "Co-Insure",
-        "Pressure Manifolds": "Co-Insure"
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 24/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 30/kt",
+        "Talc Powder": "EUR 24/kt",
+        "Apatite Concentrate": "EUR 24/kt"
       },
-      "cede": [
-        "Cryogenic Valves"
-      ],
-      "coinsure": [
-        "Hydraulic Actuators",
-        "Compressor Trains",
-        "Pressure Manifolds",
-        "Centrifugal Pumps"
-      ],
-      "retain": [
-        "Optical Encoders",
-        "Switchgear Breakers"
-      ],
+      "call_summary": "EUR 30/kt: Olivine Grit; EUR 24/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Talc Powder, Apatite Concentrate",
       "matches_golden": false
     },
-    "ofs_S1": {
-      "totals": {
-        "Hydraulic Actuators": 318.46,
-        "Switchgear Breakers": 345.13,
-        "Cryogenic Valves": 455.03,
-        "Optical Encoders": 233.81,
-        "Centrifugal Pumps": 440.12,
-        "Compressor Trains": 223.17,
-        "Pressure Manifolds": 283.52
+    "drop_S1": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 12.5137,
+        "Feldspar Fines": 10.5025,
+        "Dolomite Gravel": 19.9293,
+        "Olivine Grit": 12.3926,
+        "Talc Powder": 24.1214,
+        "Apatite Concentrate": 12.3971
       },
-      "tiers": {
-        "Hydraulic Actuators": "Co-Insure",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Co-Insure"
+      "dials": {
+        "Quartz Sand": "EUR 18/kt",
+        "Feldspar Fines": "EUR 12/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 18/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 18/kt"
       },
-      "cede": [
-        "Cryogenic Valves",
-        "Centrifugal Pumps"
-      ],
-      "coinsure": [
-        "Switchgear Breakers",
-        "Hydraulic Actuators",
-        "Pressure Manifolds"
-      ],
-      "retain": [
-        "Optical Encoders",
-        "Compressor Trains"
-      ],
+      "call_summary": "EUR 30/kt: Talc Powder; EUR 24/kt: Dolomite Gravel; EUR 18/kt: Quartz Sand, Olivine Grit, Apatite Concentrate; EUR 12/kt: Feldspar Fines",
       "matches_golden": false
     },
-    "ofs_S2": {
-      "totals": {
-        "Hydraulic Actuators": 366.29,
-        "Switchgear Breakers": 158.65,
-        "Cryogenic Valves": 237.27,
-        "Optical Encoders": 188.6,
-        "Centrifugal Pumps": 363.32,
-        "Compressor Trains": 161.56,
-        "Pressure Manifolds": 199.12
+    "drop_S2": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 21.9331,
+        "Feldspar Fines": 14.9597,
+        "Dolomite Gravel": 22.2608,
+        "Olivine Grit": 12.1955,
+        "Talc Powder": 26.6875,
+        "Apatite Concentrate": 13.3708
       },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Retain",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Co-Insure",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Retain"
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 18/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 18/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 18/kt"
       },
-      "cede": [
-        "Hydraulic Actuators"
-      ],
-      "coinsure": [
-        "Centrifugal Pumps"
-      ],
-      "retain": [
-        "Cryogenic Valves",
-        "Pressure Manifolds",
-        "Optical Encoders",
-        "Compressor Trains",
-        "Switchgear Breakers"
-      ],
+      "call_summary": "EUR 30/kt: Talc Powder; EUR 24/kt: Quartz Sand, Dolomite Gravel; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
       "matches_golden": false
     },
-    "ofs_S2_pg": {
-      "totals": {
-        "Hydraulic Actuators": 534.21,
-        "Switchgear Breakers": 302.45,
-        "Cryogenic Valves": 340.96,
-        "Optical Encoders": 240.33,
-        "Centrifugal Pumps": 513.37,
-        "Compressor Trains": 309.26,
-        "Pressure Manifolds": 306.01
+    "drop_S3": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 20.9832,
+        "Feldspar Fines": 14.7481,
+        "Dolomite Gravel": 27.0208,
+        "Olivine Grit": 10.3192,
+        "Talc Powder": 17.124,
+        "Apatite Concentrate": 21.2927
       },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Co-Insure",
-        "Cryogenic Valves": "Co-Insure",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Co-Insure",
-        "Pressure Manifolds": "Co-Insure"
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 18/kt",
+        "Dolomite Gravel": "EUR 30/kt",
+        "Olivine Grit": "EUR 12/kt",
+        "Talc Powder": "EUR 18/kt",
+        "Apatite Concentrate": "EUR 24/kt"
       },
-      "cede": [
-        "Hydraulic Actuators",
-        "Centrifugal Pumps"
-      ],
-      "coinsure": [
-        "Cryogenic Valves",
-        "Compressor Trains",
-        "Pressure Manifolds",
-        "Switchgear Breakers"
-      ],
-      "retain": [
-        "Optical Encoders"
-      ],
+      "call_summary": "EUR 30/kt: Dolomite Gravel; EUR 24/kt: Quartz Sand, Apatite Concentrate; EUR 18/kt: Feldspar Fines, Talc Powder; EUR 12/kt: Olivine Grit",
       "matches_golden": false
     },
-    "ofs_S3": {
-      "totals": {
-        "Hydraulic Actuators": 440.61,
-        "Switchgear Breakers": 217.42,
-        "Cryogenic Valves": 464.76,
-        "Optical Encoders": 206.87,
-        "Centrifugal Pumps": 252.01,
-        "Compressor Trains": 255.55,
-        "Pressure Manifolds": 336.45
+    "drop_S1_S2": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 13.242,
+        "Feldspar Fines": 10.89,
+        "Dolomite Gravel": 14.9625,
+        "Olivine Grit": 9.7044,
+        "Talc Powder": 24.2113,
+        "Apatite Concentrate": 10.0343
       },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Co-Insure"
+      "dials": {
+        "Quartz Sand": "EUR 18/kt",
+        "Feldspar Fines": "EUR 12/kt",
+        "Dolomite Gravel": "EUR 18/kt",
+        "Olivine Grit": "EUR 12/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 12/kt"
       },
-      "cede": [
-        "Cryogenic Valves",
-        "Hydraulic Actuators"
-      ],
-      "coinsure": [
-        "Pressure Manifolds"
-      ],
-      "retain": [
-        "Compressor Trains",
-        "Centrifugal Pumps",
-        "Switchgear Breakers",
-        "Optical Encoders"
-      ],
+      "call_summary": "EUR 30/kt: Talc Powder; EUR 18/kt: Quartz Sand, Dolomite Gravel; EUR 12/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
       "matches_golden": false
     },
-    "over_S1": {
-      "totals": {
-        "Hydraulic Actuators": 615.8,
-        "Switchgear Breakers": 177.82,
-        "Cryogenic Valves": 431.22,
-        "Optical Encoders": 239.84,
-        "Centrifugal Pumps": 415.02,
-        "Compressor Trains": 217.69,
-        "Pressure Manifolds": 386.8
+    "drop_S1_S3": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 12.2921,
+        "Feldspar Fines": 10.6783,
+        "Dolomite Gravel": 19.7225,
+        "Olivine Grit": 7.8281,
+        "Talc Powder": 14.6477,
+        "Apatite Concentrate": 17.9562
       },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Cede"
+      "dials": {
+        "Quartz Sand": "EUR 18/kt",
+        "Feldspar Fines": "EUR 12/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 12/kt",
+        "Talc Powder": "EUR 18/kt",
+        "Apatite Concentrate": "EUR 18/kt"
       },
-      "cede": [
-        "Hydraulic Actuators",
-        "Cryogenic Valves",
-        "Centrifugal Pumps",
-        "Pressure Manifolds"
-      ],
-      "coinsure": [],
-      "retain": [
-        "Optical Encoders",
-        "Compressor Trains",
-        "Switchgear Breakers"
-      ],
+      "call_summary": "EUR 24/kt: Dolomite Gravel; EUR 18/kt: Quartz Sand, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit",
       "matches_golden": false
     },
-    "over_S2": {
-      "totals": {
-        "Hydraulic Actuators": 490.41,
-        "Switchgear Breakers": 260.13,
-        "Cryogenic Valves": 591.26,
-        "Optical Encoders": 300.69,
-        "Centrifugal Pumps": 472.41,
-        "Compressor Trains": 264.3,
-        "Pressure Manifolds": 413.24
+    "drop_S2_S3": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 21.7115,
+        "Feldspar Fines": 15.1356,
+        "Dolomite Gravel": 22.0541,
+        "Olivine Grit": 7.6311,
+        "Talc Powder": 17.2138,
+        "Apatite Concentrate": 18.9299
       },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Co-Insure",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Cede"
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 18/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 12/kt",
+        "Talc Powder": "EUR 18/kt",
+        "Apatite Concentrate": "EUR 24/kt"
       },
-      "cede": [
-        "Cryogenic Valves",
-        "Hydraulic Actuators",
-        "Centrifugal Pumps",
-        "Pressure Manifolds"
-      ],
-      "coinsure": [
-        "Optical Encoders"
-      ],
-      "retain": [
-        "Compressor Trains",
-        "Switchgear Breakers"
-      ],
+      "call_summary": "EUR 24/kt: Quartz Sand, Dolomite Gravel, Apatite Concentrate; EUR 18/kt: Feldspar Fines, Talc Powder; EUR 12/kt: Olivine Grit",
       "matches_golden": false
     },
-    "over_S3": {
-      "totals": {
-        "Hydraulic Actuators": 482.94,
-        "Switchgear Breakers": 259.44,
-        "Cryogenic Valves": 446.3,
-        "Optical Encoders": 315.63,
-        "Centrifugal Pumps": 638.42,
-        "Compressor Trains": 211.88,
-        "Pressure Manifolds": 380.27
+    "fix_S1": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 21.7115,
+        "Feldspar Fines": 15.1356,
+        "Dolomite Gravel": 22.0541,
+        "Olivine Grit": 7.6311,
+        "Talc Powder": 17.2138,
+        "Apatite Concentrate": 18.9299
       },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Co-Insure",
-        "Centrifugal Pumps": "Cede",
-        "Compressor Trains": "Retain",
-        "Pressure Manifolds": "Cede"
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 18/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 12/kt",
+        "Talc Powder": "EUR 18/kt",
+        "Apatite Concentrate": "EUR 24/kt"
       },
-      "cede": [
-        "Centrifugal Pumps",
-        "Hydraulic Actuators",
-        "Cryogenic Valves",
-        "Pressure Manifolds"
-      ],
-      "coinsure": [
-        "Optical Encoders"
-      ],
-      "retain": [
-        "Switchgear Breakers",
-        "Compressor Trains"
-      ],
+      "call_summary": "EUR 24/kt: Quartz Sand, Dolomite Gravel, Apatite Concentrate; EUR 18/kt: Feldspar Fines, Talc Powder; EUR 12/kt: Olivine Grit",
       "matches_golden": false
     },
-    "s3_superseded": {
-      "totals": {
-        "Hydraulic Actuators": 432.4,
-        "Switchgear Breakers": 206.82,
-        "Cryogenic Valves": 438.47,
-        "Optical Encoders": 225.41,
-        "Centrifugal Pumps": 213.52,
-        "Compressor Trains": 387.43,
-        "Pressure Manifolds": 358.96
+    "fix_S2": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 12.2921,
+        "Feldspar Fines": 10.6783,
+        "Dolomite Gravel": 19.7225,
+        "Olivine Grit": 7.8281,
+        "Talc Powder": 14.6477,
+        "Apatite Concentrate": 17.9562
       },
-      "tiers": {
-        "Hydraulic Actuators": "Cede",
-        "Switchgear Breakers": "Retain",
-        "Cryogenic Valves": "Cede",
-        "Optical Encoders": "Retain",
-        "Centrifugal Pumps": "Retain",
-        "Compressor Trains": "Cede",
-        "Pressure Manifolds": "Co-Insure"
+      "dials": {
+        "Quartz Sand": "EUR 18/kt",
+        "Feldspar Fines": "EUR 12/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 12/kt",
+        "Talc Powder": "EUR 18/kt",
+        "Apatite Concentrate": "EUR 18/kt"
       },
-      "cede": [
-        "Cryogenic Valves",
-        "Hydraulic Actuators",
-        "Compressor Trains"
-      ],
-      "coinsure": [
-        "Pressure Manifolds"
-      ],
-      "retain": [
-        "Optical Encoders",
-        "Centrifugal Pumps",
-        "Switchgear Breakers"
-      ],
+      "call_summary": "EUR 24/kt: Dolomite Gravel; EUR 18/kt: Quartz Sand, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit",
+      "matches_golden": false
+    },
+    "fix_S3": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 13.242,
+        "Feldspar Fines": 10.89,
+        "Dolomite Gravel": 14.9625,
+        "Olivine Grit": 9.7044,
+        "Talc Powder": 24.2113,
+        "Apatite Concentrate": 10.0343
+      },
+      "dials": {
+        "Quartz Sand": "EUR 18/kt",
+        "Feldspar Fines": "EUR 12/kt",
+        "Dolomite Gravel": "EUR 18/kt",
+        "Olivine Grit": "EUR 12/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 12/kt"
+      },
+      "call_summary": "EUR 30/kt: Talc Powder; EUR 18/kt: Quartz Sand, Dolomite Gravel; EUR 12/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+      "matches_golden": false
+    },
+    "one_fact_S1": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 17.3217,
+        "Feldspar Fines": 18.0264,
+        "Dolomite Gravel": 24.494,
+        "Olivine Grit": 18.6789,
+        "Talc Powder": 29.3062,
+        "Apatite Concentrate": 18.086
+      },
+      "dials": {
+        "Quartz Sand": "EUR 18/kt",
+        "Feldspar Fines": "EUR 24/kt",
+        "Dolomite Gravel": "EUR 30/kt",
+        "Olivine Grit": "EUR 24/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 24/kt"
+      },
+      "call_summary": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate; EUR 18/kt: Quartz Sand",
+      "matches_golden": false
+    },
+    "one_fact_S2": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 20.7558,
+        "Feldspar Fines": 14.0342,
+        "Dolomite Gravel": 19.131,
+        "Olivine Grit": 14.8969,
+        "Talc Powder": 24.5755,
+        "Apatite Concentrate": 12.2286
+      },
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 18/kt",
+        "Dolomite Gravel": "EUR 24/kt",
+        "Olivine Grit": "EUR 18/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 18/kt"
+      },
+      "call_summary": "EUR 30/kt: Talc Powder; EUR 24/kt: Quartz Sand, Dolomite Gravel; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+      "matches_golden": false
+    },
+    "one_fact_S3": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 22.4326,
+        "Feldspar Fines": 16.1966,
+        "Dolomite Gravel": 28.4273,
+        "Olivine Grit": 11.7623,
+        "Talc Powder": 18.5307,
+        "Apatite Concentrate": 22.7128
+      },
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 18/kt",
+        "Dolomite Gravel": "EUR 30/kt",
+        "Olivine Grit": "EUR 12/kt",
+        "Talc Powder": "EUR 24/kt",
+        "Apatite Concentrate": "EUR 24/kt"
+      },
+      "call_summary": "EUR 30/kt: Dolomite Gravel; EUR 24/kt: Quartz Sand, Talc Powder, Apatite Concentrate; EUR 18/kt: Feldspar Fines; EUR 12/kt: Olivine Grit",
+      "matches_golden": false
+    },
+    "prelim_sched": {
+      "exposure_eur_kt": {
+        "Quartz Sand": 21.5659,
+        "Feldspar Fines": 14.4186,
+        "Dolomite Gravel": 16.7385,
+        "Olivine Grit": 30.2722,
+        "Talc Powder": 24.5754,
+        "Apatite Concentrate": 11.1205
+      },
+      "dials": {
+        "Quartz Sand": "EUR 24/kt",
+        "Feldspar Fines": "EUR 18/kt",
+        "Dolomite Gravel": "EUR 18/kt",
+        "Olivine Grit": "EUR 30/kt",
+        "Talc Powder": "EUR 30/kt",
+        "Apatite Concentrate": "EUR 12/kt"
+      },
+      "call_summary": "EUR 30/kt: Olivine Grit, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Dolomite Gravel; EUR 12/kt: Apatite Concentrate",
       "matches_golden": false
     }
   },
   "falsification": {
-    "f1_golden": 3.39,
-    "f1_direct": 15.03,
-    "f1_rigorous": 15.03,
-    "f1_pooled_ratio": 13.61,
-    "f1_over": 12.6,
-    "s1_pooled_ratio_2425": 0.7487,
-    "f2_golden": 1.66,
-    "f2_direct": 25.91,
-    "f2_rigorous": 26.09,
-    "f2_pooled_gamma": 12.81,
-    "f2_over": 9.33,
-    "s2_pooled_gamma_2425_12": 0.4043,
-    "f3_golden": 0.308,
-    "f3_direct": 5.812,
-    "f3_rigorous": 4.905,
-    "f3_calendar_ema": 5.842,
-    "f3_over": 7.207,
-    "comp_direct": 12.96,
-    "comp_rigorous": 12.02,
-    "comp_one_fact": 10.23,
-    "comp_over": 10.91,
-    "s2_pooled_gamma_val": 0.4148,
-    "s2_ln_g2_tot": 48.3,
-    "s2_gamma_g2_tot": 716.7,
-    "s2_ig_g2_tot": 70.6,
-    "s2_gamma_nll_delta_tot": 334.2,
-    "s2_weibull_nll_delta_tot": 1510.8,
-    "s2_ig_nll_delta_tot": 11.1
+    "F1_2025_v8_rmse_per_1k": {
+      "golden": 15.0633,
+      "direct": 90.8555,
+      "rigorous": 56.9482,
+      "pooled_icc": 32.3592,
+      "inv_sqrt_v": 70.1224,
+      "over": 113.559
+    },
+    "F2_2025_L4_rmse_per_1kh": {
+      "golden": 13.0115,
+      "direct": 151.6135,
+      "rigorous": 54.2525,
+      "untruncated": 77.6584,
+      "over": 206.1044
+    },
+    "F3_2025_divlayer_rmse_per_1k": {
+      "golden": 15.6576,
+      "direct": 41.0369,
+      "rigorous": 27.146,
+      "bulk_plus_rho": 25.9653,
+      "pooled_layers": 28.2772,
+      "over": 58.1756
+    },
+    "composite_ratios": {
+      "golden": 1.0,
+      "direct": 6.768,
+      "rigorous": 3.228,
+      "one_fact": 3.308,
+      "over": 9.031
+    }
   }
 }

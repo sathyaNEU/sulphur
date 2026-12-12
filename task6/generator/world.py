@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py (Architecture 15): Shared constants, Austrian industrial world,
-non-house-template filenames, distinct Europe/Vienna container stamps, and frozen core imports.
+"""task6/generator/world.py (Architecture 16): Shared constants for Pohjola Massatutkimus Oy
+(Tampere and Turku, Finland; EUR; 2026 quality-guarantee surcharge dial setting).
+Non-house-template filenames, authorized Finnish personas, distinct Europe/Helsinki stamps,
+and frozen core.py imports.
 """
+import datetime as _dt
 import os
 import sys
+from zoneinfo import ZoneInfo as _ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -11,176 +15,129 @@ if HERE not in sys.path:
 
 import core as CORE  # noqa: E402
 
-SEED = CORE.SEED  # 61501
-AS_OF = "2027-01-15"
-ARCHIVE_START = "2024-01-01"
-ARCHIVE_END = "2026-12-31"
-RATIFIED_REV_DATE = "2026-12-10"
-SUPERSEDED_REV_DATE = "2026-09-18"
-TREATY_PERIOD = "FY2028"
+SEED = CORE.SEED  # 61601
+AS_OF = "2025-10-20"
+ARCHIVE_START = "2023-01-01"
+ARCHIVE_END = "2025-09-30"
+RATIFIED_DATE = "2025-10-14"
+PRELIM_DATE = "2025-08-29"
+PLAN_YEAR = 2026
 
-ORG = "Danube Industrial Systems Mutual GmbH"
-ORG_SHORT = "Danube Industrial Systems Mutual"
-BASIS_NAME = "Danube FY2028 Underwriting Basis"
+ORG = "Pohjola Massatutkimus Oy"
+ORG_SHORT = "Pohjola Massatutkimus"
+SPEC_NAME = "Pohjola 2026 Bulk-Mineral Quality Tariff Specification"
 
-# Personas strictly from guard.py names --geo "Austria" --seed 61501
+# Personas strictly from guard.py names --geo "Finland" --seed 61601
 PEOPLE = {
-    "chief_uw": "Markus Eberl",
-    "trustee_sec": "Anja Pock",
-    "field_eng": "Marvin Stock",
-    "claims_dir": "Veronika Amon",
-    "ops_plan": "Paulina Oberndorfer",
-    "actuary": "Max Jungwirth",
-    "finance": "Patrik Walder",
+    "qa_head":     "Reino Voutilainen",
+    "ops_chair":   "Birgitta Koistinen",
+    "plant_eng":   "Aapo Väisänen",
+    "lab_lead":    "Liisa Koski",
+    "control_eng": "Airi Myllymäki",
+    "stat_lead":   "Jani Lappalainen",
+    "finance":     "Tapio Karvinen",
 }
 
-CLASSES = list(CORE.CLASSES)
+STREAMS = list(CORE.STREAMS)
 
-CLASS_META = {
-    "Hydraulic Actuators": {"abbr": "HYD", "primary_province": "Upper Austria", "unit_prefix": "DISU1", "nom_win_hrs": 8.0},
-    "Switchgear Breakers": {"abbr": "SWG", "primary_province": "Vienna",        "unit_prefix": "DISU2", "nom_win_hrs": 7.5},
-    "Cryogenic Valves":    {"abbr": "CRY", "primary_province": "Styria",        "unit_prefix": "DISU3", "nom_win_hrs": 9.0},
-    "Optical Encoders":    {"abbr": "OPT", "primary_province": "Lower Austria", "unit_prefix": "DISU4", "nom_win_hrs": 6.5},
-    "Centrifugal Pumps":   {"abbr": "CEN", "primary_province": "Upper Austria", "unit_prefix": "DISU5", "nom_win_hrs": 8.5},
-    "Compressor Trains":   {"abbr": "CMP", "primary_province": "Carinthia",     "unit_prefix": "DISU6", "nom_win_hrs": 10.0},
-    "Pressure Manifolds":  {"abbr": "PRM", "primary_province": "Vorarlberg",    "unit_prefix": "DISU7", "nom_win_hrs": 8.0},
+STREAM_META = {
+    "Quartz Sand":         {"site": "Turku Terminal",  "silo": "Silo-A", "planned_kt_2026": 420.0, "lot_prefix": "QS"},
+    "Feldspar Fines":      {"site": "Tampere Works",   "silo": "Silo-B", "planned_kt_2026": 310.0, "lot_prefix": "FF"},
+    "Dolomite Gravel":     {"site": "Turku Terminal",  "silo": "Silo-C", "planned_kt_2026": 510.0, "lot_prefix": "DG"},
+    "Olivine Grit":        {"site": "Tampere Works",   "silo": "Silo-D", "planned_kt_2026": 285.0, "lot_prefix": "OG"},
+    "Talc Powder":         {"site": "Tampere Works",   "silo": "Silo-E", "planned_kt_2026": 240.0, "lot_prefix": "TP"},
+    "Apatite Concentrate": {"site": "Turku Terminal",  "silo": "Silo-F", "planned_kt_2026": 365.0, "lot_prefix": "AC"},
 }
 
-PROVINCES = [
-    "Upper Austria",
-    "Vienna",
-    "Styria",
-    "Lower Austria",
-    "Carinthia",
-    "Vorarlberg",
-    "Salzburg",
-    "Tyrol",
-]
-
-ADJUSTER_DESKS = ["Linz Desk", "Vienna Desk", "Graz Desk", "St. Poelten Desk"]
-
-# Fixed worksheet editions (Step 2)
-WORKSHEET_META = [
-    ("WS_1", 16.0,  "Edition I (Compact Field Appraisal Form)",   "2024-01-01"),
-    ("WS_2", 42.0,  "Edition II (Standard Field Appraisal Form)", "2024-01-01"),
-    ("WS_3", 126.0, "Edition III (Extended Field Appraisal Form)", "2024-01-01"),
-]
-
-BRACKET_LABELS = [
-    "UNDER_22K",
-    "22K_TO_45K",
-    "45K_TO_85K",
-    "85K_TO_135K",
-    "135K_TO_200K",
-    "200K_AND_OVER",
-]
-
-# Weights and retention lines (frozen in core.py)
+# Frozen model constants from core.py
 W1 = CORE.W1
 W2 = CORE.W2
 W3 = CORE.W3
-LINE_RETAIN = CORE.LINES[0]   # 265.0 EUR k
-LINE_CEDE = CORE.LINES[1]     # 365.0 EUR k
-S2_THRESH = CORE.S2_THRESH    # 85.0 EUR k
-SLA_TOL = CORE.SLA_TOL        # 2.0 hours/day
-T_DAYS = int(CORE.T_DAYS)     # 1096
-T_SPLIT = int(CORE.T_SPLIT)   # 731
+LINES = list(CORE.LINES)          # [12.0, 18.0, 24.0]
+DIALS = ["EUR 12/kt", "EUR 18/kt", "EUR 24/kt", "EUR 30/kt"]
+DIAL_EUR = {"EUR 12/kt": 12, "EUR 18/kt": 18, "EUR 24/kt": 24, "EUR 30/kt": 30}
+C_CRIT = CORE.C_CRIT              # 14.0
+M_TARGET = CORE.M_TARGET          # 32000.0 (64t barge = 32,000 x 2-kg spear equivalents)
+N_DAYS = int(CORE.N_DAYS)         # 1004 (2023-01-01 .. 2025-09-30)
+DAY_SPLIT = int(CORE.DAY_SPLIT)   # 731  (2023-01-01 .. 2024-12-31)
+RHO_CUTS = CORE.RHO_CUTS          # (1300.0, 1600.0)
 
-TIER_LABELS = {
-    "Retain":    "Retain (Self-Insure)",
-    "Co-Insure": "Co-Insure (50% Quota Share)",
-    "Cede":      "Cede (Full Reinsurance)",
-}
-
-# 14 target files (0/6 house-template tells: NO regional hyphen codes, NO 2027_*_standard.pdf,
-# NO crosswalk file/sheet, NO DRAFT_2026 2027 plan XLSX)
+# 12 target files across 4 categories (PDF, DOCX, CSV, XLSX); 0/6 house-template tells
 FILES = {
-    "basis_pdf":     "danube_fy2028_underwriting_basis.pdf",
-    "briefing_docx": "trustees_treaty_briefing_note_dec2026.docx",
-    "unit_reg":      "installed_unit_register.csv",
-    "inspections":   "field_diagnostic_inspections_2024_2026.csv",
-    "appraisals":    "field_appraisal_brackets_2024_2026.csv",
-    "ws_assign":     "intake_worksheet_assignments.csv",
-    "ws_sched":      "worksheet_reference_schedule.csv",
-    "daily_load":    "daily_load_exceedances_2024_2026.csv",
-    "unit_events":   "unit_disruption_events_2024_2026.csv",
-    "service_log":   "service_batch_log_2024_2026.csv",
-    "timetable":     "fy2028_servicing_timetable.csv",
-    "dist_wages":    "austrian_industrial_wage_index_2024_2026.csv",
-    "dist_office":   "vienna_office_energy_and_lease_ledger.xlsx",
-    "dist_customs":  "spare_parts_customs_tariff_schedule.csv",
+    "spec_pdf":      "pohjola_2026_tariff_specification.pdf",
+    "memo_docx":     "tampere_operations_committee_note_oct2025.docx",
+    "lot_assays":    "lot_impurity_assays_2023_2025.csv",
+    "sampling_logs": "field_sampling_logs_2023_2025.csv",
+    "fallback":      "controller_fallback_spells_2023_2025.csv",
+    "cache_cfg":     "controller_cache_config_history_2023_2025.csv",
+    "silo_daily":    "silo_discharge_quality_2023_2025.csv",
+    "kiln_batches":  "kiln_discharge_batches_2023_2025.csv",
+    "schedule_2026": "operating_schedule_2026.csv",
+    "quarry_2026":   "quarry_2026_bench_assays.csv",
+    "dist_rail":     "finnish_rail_freight_tariffs_2023_2025.csv",
+    "dist_energy":   "tampere_turku_energy_and_barge_costs_2023_2025.xlsx",
 }
 
 DISTRACTOR_FILES = [
-    FILES["dist_wages"],
-    FILES["dist_office"],
-    FILES["dist_customs"],
+    FILES["dist_rail"],
+    FILES["dist_energy"],
 ]
 
 GOLDEN_FILES = {
-    "xlsx": "danube_fy2028_reliability_model.xlsx",
-    "pptx": "danube_fy2028_committee_briefing.pptx",
+    "json": "pohjola_2026_surcharge_dials.json",
+    "xlsx": "pohjola_2026_distribution_workbook.xlsx",
 }
 
-# Distinct per-file stamps (all pack files <= 2027-01-14; all golden files 2027-01-16..2027-01-18)
-# No two files share a created or modified timestamp.
-import datetime as _dt
-from zoneinfo import ZoneInfo as _ZoneInfo
-_TZ_AT = _ZoneInfo("Europe/Vienna")
+# Distinct per-file Europe/Helsinki business-day timestamps (all pack files <= 2025-10-17;
+# all golden files 2025-10-21..2025-10-22; zero weekend or Finnish holiday dates).
+_TZ_FI = _ZoneInfo("Europe/Helsinki")
 
-def _at(y, mo, d, h, mi, s):
-    return _dt.datetime(y, mo, d, h, mi, s, tzinfo=_TZ_AT)
+
+def _fi(y, mo, d, h, mi, s):
+    return _dt.datetime(y, mo, d, h, mi, s, tzinfo=_TZ_FI)
+
 
 PDF_STAMP = (
-    "danube_fy2028_underwriting_basis.pdf",
-    PEOPLE["chief_uw"],
-    _at(2026, 12, 16, 9, 42, 0),
-    _at(2026, 12, 16, 10, 14, 0),
+    FILES["spec_pdf"],
+    PEOPLE["qa_head"],
+    _fi(2025, 10, 15, 9, 18, 0),
+    _fi(2025, 10, 15, 10, 44, 0),
 )
 DOCX_STAMP = (
-    "trustees_treaty_briefing_note_dec2026.docx",
-    PEOPLE["trustee_sec"],
-    PEOPLE["chief_uw"],
-    "2026-12-14T14:18:00Z",
-    "2026-12-15T10:07:00Z",
+    FILES["memo_docx"],
+    PEOPLE["ops_chair"],
+    PEOPLE["qa_head"],
+    "2025-10-16T08:22:00Z",
+    "2025-10-16T11:36:00Z",
 )
 DIST_XLSX_STAMP = (
-    "vienna_office_energy_and_lease_ledger.xlsx",
+    FILES["dist_energy"],
     PEOPLE["finance"],
     PEOPLE["finance"],
-    "2027-01-04T08:31:12Z",
-    "2027-01-04T15:19:44Z",
+    "2025-10-08T07:45:12Z",
+    "2025-10-08T13:14:29Z",
 )
-
 GOLDEN_XLSX_STAMP = (
     GOLDEN_FILES["xlsx"],
-    PEOPLE["actuary"],
-    PEOPLE["chief_uw"],
-    "2027-01-16T11:24:18Z",
-    "2027-01-17T16:43:05Z",
-)
-GOLDEN_PPTX_STAMP = (
-    GOLDEN_FILES["pptx"],
-    PEOPLE["chief_uw"],
-    PEOPLE["trustee_sec"],
-    "2027-01-17T18:12:30Z",
-    "2027-01-18T09:37:51Z",
+    PEOPLE["stat_lead"],
+    PEOPLE["qa_head"],
+    "2025-10-21T09:12:40Z",
+    "2025-10-22T14:27:15Z",
 )
 
-# Aware datetime fallback mtimes for CSV exports (PDF/DOCX/XLSX/PPTX read own container stamps)
-
+# Aware datetime fallback mtimes for non-container files (CSV/JSON); containers use own stamps
 TARGET_MTIMES = {
-    FILES["ws_sched"]:     _at(2024, 1, 3, 8, 15, 22),
-    FILES["timetable"]:    _at(2026, 12, 17, 14, 26, 11),
-    FILES["dist_customs"]: _at(2027, 1, 4, 10, 12, 47),
-    FILES["dist_wages"]:   _at(2027, 1, 5, 9, 48, 19),
-    FILES["unit_reg"]:     _at(2027, 1, 7, 11, 33, 8),
-    FILES["ws_assign"]:    _at(2027, 1, 7, 15, 21, 40),
-    FILES["appraisals"]:   _at(2027, 1, 8, 13, 4, 55),
-    FILES["service_log"]:  _at(2027, 1, 11, 10, 47, 16),
-    FILES["daily_load"]:   _at(2027, 1, 11, 16, 52, 33),
-    FILES["unit_events"]:  _at(2027, 1, 12, 17, 18, 4),
-    FILES["inspections"]:  _at(2027, 1, 13, 14, 9, 27),
+    FILES["dist_rail"]:     _fi(2025, 10, 6, 9, 34, 18),
+    FILES["quarry_2026"]:   _fi(2025, 10, 7, 14, 11, 52),
+    FILES["cache_cfg"]:     _fi(2025, 10, 9, 10, 22, 41),
+    FILES["fallback"]:      _fi(2025, 10, 9, 15, 48, 7),
+    FILES["silo_daily"]:    _fi(2025, 10, 10, 11, 19, 33),
+    FILES["kiln_batches"]:  _fi(2025, 10, 10, 16, 42, 5),
+    FILES["sampling_logs"]: _fi(2025, 10, 13, 10, 5, 49),
+    FILES["lot_assays"]:    _fi(2025, 10, 13, 14, 53, 12),
+    FILES["schedule_2026"]: _fi(2025, 10, 14, 16, 17, 28),
 }
 
-GOLDEN_MTIMES = {}
+GOLDEN_MTIMES = {
+    GOLDEN_FILES["json"]:   _fi(2025, 10, 22, 15, 8, 44),
+}

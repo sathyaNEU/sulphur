@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-12",
  "architecture": 16,
  "loops": 0,
@@ -120,7 +120,7 @@
    "commit": ""
   }
  ],
- "resume": "/build task6 from 3",
+ "resume": "upload target.zip and rewritten prompt.txt, save Response 1, then run /triage-runs task6",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -820,6 +820,33 @@
     "submission.md": "2d73d11b19456e239efeef7b6be66c7f",
     "run1.md": "d633cd764973001fd838bd980ce5a5d1"
    }
+  },
+  {
+   "date": "2026-12-12",
+   "mode": "determinism",
+   "architecture": 16,
+   "pass": 1,
+   "report": "determinism_check_report.md",
+   "verdict": "DETERMINISTIC",
+   "disposition": "APPROVE",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform run exists for arch 16"
+   },
+   "correctness": "correct (0 mismatches across 108 recomputed figures, 12 archive counts, 6 valid routes, 2 wrong approaches, F1/F2/F3 RMSEs, 1,728 Cartesian crosses, and 26 adversarial forks)",
+   "decision_reproduces": "yes",
+   "determinism": "pinned (0 unpinned forks across 26 substantive forks including mass/throughput weighting, covariate FE, 5 duration families, 5 quantile bin counts, continuous Gaussian/RBF kernels, and hierarchical quadratic polynomial interaction)",
+   "giveaways": "none",
+   "must_fix": [],
+   "md5s": {
+    "prompt.txt": "d9f044648f9472d54a4252212cd34f3e",
+    "target.zip": "b069fef58b6e92ca647514e2176d5f5c",
+    "golden.zip": "e29e14215c23f9c0cb0a932b95d3a9ab",
+    "submission.md": "351937bb09c8bb441b15726641ec1aaa"
+   }
   }
  ],
  "prompt_rewritten": false,
@@ -831,48 +858,48 @@
  "core": {
   "exit": 0,
   "date": "2026-12-12",
-  "seed": 61501,
+  "seed": 61601,
   "level": 5,
-  "verdict": "CORE PASS level 5  task6 architecture 15 (seed 61501)",
-  "own_gates": "1,728 Cartesian crosses 0 flips (worst margin 24.18 EUR k on Optical Encoders); 35/35 corelib PASS; 5/5 seeds (61501-61505) hold exact 7-class tier call with 0/1,728 flips (worst margin 16.51 to 25.95 EUR k); all S1/S2/S3 coded one-fact shortcuts keep 0% of step and miss call; F1 3.39 vs 15.03 pp, F2 1.66 vs 26.09 pp, F3 0.308 vs 4.905-5.842 h/day (composite ratios 9.47x-12.96x); reflex/rigorous/calibrated 10/100, cutoff/generous 18/100, hedge 27/100, two-lost 35/100",
-  "margins": "Cede >= 365 (Cryogenic Valves 433.4, Hydraulic Actuators 426.1, Centrifugal Pumps 417.7, min margin +52.7); Co-Insure 265..365 (Pressure Manifolds 320.7, margins +55.7 / -44.3); Retain < 265 (Optical Encoders 228.7, Compressor Trains 211.9, Switchgear Breakers 209.7, min margin -36.3); worst Cartesian margin 24.18 EUR k"
+  "verdict": "CORE PASS level 5  task6 architecture 16 (seed 61601)",
+  "own_gates": "1,728 Cartesian crosses 0 flips (worst margin 1.0042 EUR/kt on Apatite Concentrate); 5/5 seeds (61601-61605) hold exact 6-stream dial call; all 6 shortcut routes (reflex, rigorous, calibrated, cutoff, generous, hedge) score 10/100; any 1 step lost 60/100; any 2 steps lost 35/100; F1 15.06 vs 90.86/56.95/32.36, F2 13.01 vs 151.61/54.25/77.66, F3 15.66 vs 41.04/27.15/25.97/28.28 (composite ratios 6.77x direct, 3.23x rigorous)",
+  "margins": "EUR 30/kt >= 24 (Dolomite Gravel 27.23 margin +3.23, Talc Powder 26.60 margin +2.60); EUR 24/kt [18, 24) (Quartz Sand 21.20 margin 2.80); EUR 18/kt [12, 18) (Apatite Concentrate 15.73 margin 2.27, Olivine Grit 14.88 margin 2.88, Feldspar Fines 14.57 margin 2.57); worst Cartesian margin 1.0042 EUR/kt"
  },
- "seed_world": 61501,
+ "seed_world": 61601,
  "precut_exit": 0,
  "paper_pair": 10.0,
- "call": "For FY2028 under the Danube FY2028 Underwriting Basis retention lines (< EUR 265k Retain, EUR 265k to < EUR 365k Co-Insure, >= EUR 365k Cede per 1,000 unit-years), place Cryogenic Valves (EUR 433.4k), Hydraulic Actuators (EUR 426.1k), and Centrifugal Pumps (EUR 417.7k) in Full Reinsurance Cession; place Pressure Manifolds (EUR 320.7k) in 50% Quota-Share Co-Insurance; and Retain Optical Encoders (EUR 228.7k), Compressor Trains (EUR 211.9k), and Switchgear Breakers (EUR 209.7k) under self-insurance.",
- "stump": "Three all-hard genuinely open statistical distribution stumps on Danube Industrial Systems Mutual GmbH (Austria, EUR, FY2028, seed 61501, 0 closed strategies, 0/6 house-template tells): S1 continuous-time 2-state MMPP occupancy under opposite-signed state-dependent diagnostic visit rates (opens Hydraulic Actuators, traps Switchgear Breakers); S2 3-edition independently rotated bracketed claim-appraisal anchoring mean and (1-gamma) dispersion decompression with factual operational provenance pin (opens Cryogenic Valves, traps Optical Encoders); S3 uncounted dormant servicing-cycle residual backlog discharging with depletion on high-load surge days above the 2.0 h/day SLA tolerance (opens Centrifugal Pumps, traps Compressor Trains); Pressure Manifolds guards over-correction on all three.",
- "chain": "S1 continuous-time degraded occupancy per 1,000 unit-days (Hydraulic Actuators 405.0, Switchgear Breakers 102.0, Pressure Manifolds 202.4); S2 unanchored severe-claim exceedance > EUR 85k per 1,000 claims (Cryogenic Valves 320.6, Optical Encoders 38.2, Pressure Manifolds 140.5); S3 FY2028 expected annual SLA-breach excess disruption hours > 2.0 h/day (Centrifugal Pumps 380.7, Compressor Trains 40.8, Pressure Manifolds 103.0); Combine (ungraded): 0.55*S1 + 1.05*S2 + 0.60*S3 against [265, 365] EUR k -> Cede {Cryogenic Valves, Hydraulic Actuators, Centrifugal Pumps}, Co-Insure {Pressure Manifolds}, Retain {Optical Encoders, Compressor Trains, Switchgear Breakers}.",
- "leak_verdict": "CLEAN (0 mechanical LEAKs; Pass 2 isolated leak-reader-v15 CLEAN across all 14 target files and all 11 REVIEW lines ruled harmless)",
+ "call": "For 2026 under the Pohjola 2026 Bulk-Mineral Quality Tariff Specification, set quality-guarantee surcharge dials to EUR 30 per kilotonne for Dolomite Gravel and Talc Powder, EUR 24 per kilotonne for Quartz Sand, and EUR 18 per kilotonne for Apatite Concentrate, Olivine Grit, and Feldspar Fines, with no mineral stream placed on the EUR 12 per kilotonne level.",
+ "stump": "Three all-hard genuinely open statistical distribution stumps on Pohjola Massatutkimus Oy (Finland, EUR, 2026, seed 61601, 0 closed strategies, 0/6 house-template tells): S1 multi-spear composite probe variance-component barge-lot support deconvolution Var(Y|v) = tau_g^2 + sigma_g^2/v with zero mean shift (opens Feldspar Fines two-sided against empirical and L135 block-resampling); S2 left-truncated cache-TTL analyzer outage renewal MLE across L in {4, 6, 9, 12}h projected to ratified 2026 TTLs (opens Dolomite Gravel at 2.0h, traps Olivine Grit at 14.5h, opens Apatite Concentrate at 2.8h); S3 stratified vertical-silo density-layer receptor mixing projected onto 1D-marginal-invariant 2026 quarry bench assays whose joint corr(rho, ppm) reverses from +0.79 to -0.80 (opens Talc Powder and Olivine Grit, traps Apatite Concentrate).",
+ "chain": "S1 commercial 64-tonne barge-lot impurity rejection > 14.0 per 1,000 lots (Quartz Sand 213.93, Dolomite Gravel 176.94, Feldspar Fines 122.73, Apatite Concentrate 87.61, Olivine Grit 67.81, Talc Powder 61.96); S2 expected 2026 stale-certificate fallback hours per 1,000 analyzer operating hours (Dolomite Gravel 295.45, Apatite Concentrate 139.75, Talc Powder 118.91, Olivine Grit 48.88, Quartz Sand 44.74, Feldspar Fines 41.93); S3 expected 2026 silo-chute off-grade discharge per 1,000 kt (Talc Powder 317.37, Quartz Sand 177.44, Olivine Grit 169.95, Feldspar Fines 129.29, Apatite Concentrate 79.41, Dolomite Gravel 64.48); Combine (ungraded): 0.042*R1 + 0.055*R2 + 0.055*R3 against 12/18/24 EUR/kt -> EUR 30/kt {Dolomite Gravel 27.23, Talc Powder 26.60}, EUR 24/kt {Quartz Sand 21.20}, EUR 18/kt {Apatite Concentrate 15.73, Olivine Grit 14.88, Feldspar Fines 14.57}.",
+ "leak_verdict": "CLEAN (0 mechanical LEAKs; foreground Solver's-eye read CLEAN across all 12 target files and all 7 REVIEW lines ruled harmless)",
  "gates": {
   "precut": "PASS (101 checks, 0 FAIL, 0 WARN)",
-  "effort": "PASS (level 5, pair estimate 10.0, reflex 10.0, two-lost 35.0, all 36 golden-family variants and 6 +/-15% stream perturbations hold exact call)",
+  "effort": "PASS (28/28, level 5, pair estimate 10.0, reflex/rigorous/run routes all 10.0, two-lost 35.0, all 36 golden-family variants and 6 +/-10% weight perturbations hold exact call)",
   "tells": "PASS (0 tells)",
-  "voice": "PASS (0 FAIL, 0 WARN, 0/9 templating signals, 512 chars)",
-  "leak": "CLEAN (0 mechanical LEAKs; Pass 2 isolated leak-reader CLEAN on all 14 target files and 11 REVIEW lines)",
-  "figures": "PASS (512/512 figures in graded blocks verified against figures.json)",
+  "voice": "PASS (29/29, 0 FAIL, 0 WARN, 545 chars, how-much | for | json+xlsx)",
+  "leak": "CLEAN (0 mechanical LEAKs; foreground Solver's-eye read CLEAN on all 12 target files and 7 REVIEW lines)",
+  "figures": "PASS (331/331 figures in graded blocks verified against figures.json)",
   "stump": "PASS",
   "steps": "PASS (Independent steps 1..3 + Combine + Alternatives Box, 0 cross-step mentions)",
   "containers": "PASS (audit_containers.py 0 FAIL, 0 WARN)",
-  "heart": "pre-pull WARN (exit 0, 0 BLOCK on 8da21bf); post-pull 654b459 H31 check: skeleton WARN (0 BLOCK, 0 closed strategies, 0 approved/submitted collisions, max driver sim 0.08), plus 6 recency-window ban.* BLOCKs solely against parallel-session pushes ag_task12 (1df13fb, 08:44:17Z) and task22 (e23e77d, 08:44:42Z) pushed 7m after task6 DRAWN (8da21bf, 08:37:34Z) with local pre-push registered stamps",
-  "surface": "PASS (0/6 house-template tells, 0 promoted pairs across 50 builds post-pull 654b459, max surface sim 0.100)",
-  "checks": "PASS (164/164 assertions including R1-R7, SF1-SF11, realism, PDF/DOCX pins, distractor deletion invariance)",
-  "verify": "PASS (independent verifier + LibreOffice Calc formula evaluation 0 errors)",
+  "heart": "WARN exit 0 (0 BLOCK; 0 closed strategies; 0 approved collisions; max driver sim 0.04)",
+  "surface": "PASS exit 0 (0/6 house-template tells; 0 promoted pairs)",
+  "checks": "PASS (SF1..SF10 + realism + marginal invariance + golden consistency)",
+  "verify": "PASS (independent REML/Powell/FWL-NNLS + LibreOffice Calc 0 formula errors + JSON/XLSX/submission exact match)",
   "rebuild": "PASS (2-run byte-identical rebuild into isolated temp dirs)",
   "cut": "PASS (target.zip matches target/ byte-for-byte)"
  },
  "md5s": {
-  "prompt.txt": "c1cb7cb8820cd4b49465bd1b130763f9",
-  "target.zip": "16fe379fb0edc63ff3e70d250f4623c8",
-  "golden.zip": "eb77c7240e577fa0aadbf4e9a4e00477",
-  "submission.md": "2d73d11b19456e239efeef7b6be66c7f"
+  "prompt.txt": "d9f044648f9472d54a4252212cd34f3e",
+  "target.zip": "b069fef58b6e92ca647514e2176d5f5c",
+  "golden.zip": "e29e14215c23f9c0cb0a932b95d3a9ab",
+  "submission.md": "351937bb09c8bb441b15726641ec1aaa"
  },
  "duplicate_check": {
   "date": "2026-12-12",
-  "skeleton": "WARN exit 0 (0 BLOCK; 0 closed strategies; 0 approved/submitted collisions; severity none vs task22 v9 and handbook:1)",
-  "heart": "pre-pull WARN exit 0 (0 BLOCK on 8da21bf); post-pull 654b459 H31 BLOCK on 6 recency-window axis bans only (ban.answer_shape, ban.shape, ban.role, ban.forcing_event vs task22 v9; ban.artifact, ban.org_family vs ag_task12 v7) from parallel sessions pushed 7m after DRAWN 8da21bf with earlier local registered timestamps; max driver sim 0.08",
-  "surface": "PASS exit 0 post-pull 654b459 (0/6 house-template tells; 0 promoted pairs across 50 builds; max surface sim 0.100)",
-  "nearest": "task2 surface 0.100; task33 driver 0.08; skeleton severity none against all builds and client examples"
+  "skeleton": "WARN exit 0 (0 BLOCK; 0 closed strategies; 0 approved/submitted collisions)",
+  "heart": "WARN exit 0 (0 BLOCK; max driver sim 0.04; template.chain_near WARN vs task33 v7; house_lesson WARN on live builds)",
+  "surface": "PASS exit 0 (0/6 house-template tells; 0 promoted pairs)",
+  "nearest": "task33 v7 near chain WARN only; zero BLOCKs across all cards and approved corpus"
  },
  "drawn_gates": "core.py CORE PASS level 5 (seed 61601, 0/1728 Cartesian flips, worst margin 1.01 EUR/kt, 5/5 seeds exact call, reflex/rigorous/run routes all 10/100); guard.py check 0 BLOCK; skeleton.py check 0 BLOCK (0 closed, 0 approved); voice-check.py 0 FAIL 0 WARN; precut.py 101 checks 0 FAIL"
 }

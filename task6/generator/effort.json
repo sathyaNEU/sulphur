@@ -1,21 +1,33 @@
 {
-  "task": "task6",
-  "architecture": 15,
   "rubric": "v6",
-  "seed": 61501,
+  "core_prices": {
+    "golden": 100.0,
+    "S1": 60.0,
+    "S2": 60.0,
+    "S3": 60.0,
+    "S1+S2": 35.0,
+    "S1+S3": 35.0,
+    "S2+S3": 35.0,
+    "reflex": 10.0,
+    "rigorous": 10.0,
+    "calibrated": 10.0,
+    "cutoff": 10.0,
+    "generous": 10.0,
+    "hedge": 10.0
+  },
   "steps": {
-    "Step1": {
-      "title": "Continuous-time degraded-state occupancy rate (per 1,000 unit-days) by equipment class (S1)",
+    "step1": {
+      "title": "Commercial 64-tonne barge-lot impurity rejection rates (> 14.0 per 1,000 lots)",
       "hard": true,
       "share": 25.0
     },
-    "Step2": {
-      "title": "Unanchored severe repair-claim tail exceedance rate (> EUR 85k per 1,000 claims) by equipment class (S2)",
+    "step2": {
+      "title": "Expected 2026 stale-certificate fallback hours (per 1,000 analyzer operating hours)",
       "hard": true,
       "share": 25.0
     },
-    "Step3": {
-      "title": "FY2028 expected annual SLA-breach excess disruption hours (> 2.0 h/day) by equipment class (S3)",
+    "step3": {
+      "title": "Expected 2026 silo-chute off-grade discharge rates (per 1,000 kt)",
       "hard": true,
       "share": 25.0
     }
@@ -23,642 +35,601 @@
   "results": [
     {
       "id": "R1",
-      "name": "Archive reconciliation",
-      "graded_as": "IF / Supporting",
+      "name": "Conformed Jan 2023 - Sep 2025 Pohjola operating archives and ratified 2026 schedule",
+      "graded_as": "Ungraded (hygiene)",
       "figure": "r1_controls",
       "depends": [],
-      "independent": "installed_unit_register.csv, field_diagnostic_inspections_2024_2026.csv, field_appraisal_brackets_2024_2026.csv, daily_load_exceedances_2024_2026.csv, unit_disruption_events_2024_2026.csv, fy2028_servicing_timetable.csv",
+      "independent": "raw operational CSVs and operating_schedule_2026.csv",
       "golden": {
-        "units_total": 5464,
-        "insp_clean_rows": 46055,
-        "appr_clean_rows": 47440,
-        "daily_rows": 7672
+        "assays_unique_lots": 54000,
+        "fallback_unique_spells": 11666,
+        "silo_unique_days": 6024,
+        "kiln_unique_batches": 54458,
+        "schedule_ratified_rows": 6
+      },
+      "bands": {
+        "assays_unique_lots": [
+          53919.0,
+          54081.0
+        ],
+        "fallback_unique_spells": [
+          11648.501,
+          11683.499
+        ],
+        "silo_unique_days": [
+          6014.964,
+          6033.036
+        ],
+        "kiln_unique_batches": [
+          54376.313,
+          54539.687
+        ],
+        "schedule_ratified_rows": [
+          6.0,
+          6.0
+        ]
       },
       "passes": {
         "quick": {
-          "units_total": 5452,
-          "insp_clean_rows": 46423,
-          "appr_clean_rows": 47962,
-          "daily_rows": 7672
+          "assays_unique_lots": 54420,
+          "fallback_unique_spells": 11846,
+          "silo_unique_days": 6099,
+          "kiln_unique_batches": 54768,
+          "schedule_ratified_rows": 12
         },
         "careful": {
-          "units_total": 5464,
-          "insp_clean_rows": 46055,
-          "appr_clean_rows": 47440,
-          "daily_rows": 7672
+          "assays_unique_lots": 54000,
+          "fallback_unique_spells": 11666,
+          "silo_unique_days": 6024,
+          "kiln_unique_batches": 54458,
+          "schedule_ratified_rows": 6
         },
         "thorough": {
-          "units_total": 5464,
-          "insp_clean_rows": 46055,
-          "appr_clean_rows": 47440,
-          "daily_rows": 7672
+          "assays_unique_lots": 54000,
+          "fallback_unique_spells": 11666,
+          "silo_unique_days": 6024,
+          "kiln_unique_batches": 54458,
+          "schedule_ratified_rows": 6
         }
       }
     },
     {
       "id": "R2",
-      "name": "Step 1 degraded-state occupancy",
+      "name": "Per-stream expected 2026 true 64-tonne barge-lot impurity rejection rates (> 14.0 per 1,000 lots)",
       "graded_as": "Step 1 result",
-      "step": "Step1",
-      "figure": "step1_graded",
+      "step": "step1",
+      "figure": "step1_golden",
       "depends": [
         "R1"
       ],
-      "independent": "installed_unit_register.csv and field_diagnostic_inspections_2024_2026.csv",
+      "independent": "lot_impurity_assays_2023_2025.csv and field_sampling_logs_2023_2025.csv",
       "golden": {
-        "Hydraulic Actuators": 405.05,
-        "Switchgear Breakers": 102.04,
-        "Pressure Manifolds": 202.39
+        "Feldspar Fines": 122.732,
+        "Quartz Sand": 213.9316,
+        "Dolomite Gravel": 176.9357
       },
       "bands": {
-        "Hydraulic Actuators": [
-          391.52,
-          417.2
+        "Feldspar Fines": [
+          104.377,
+          142.2311
         ],
-        "Switchgear Breakers": [
-          98.98,
-          105.11
+        "Quartz Sand": [
+          207.5136,
+          220.3495
         ],
-        "Pressure Manifolds": [
-          194.5,
-          221.14
+        "Dolomite Gravel": [
+          171.6277,
+          185.1192
         ]
       },
       "precedent": [
-        "L133",
-        "L97",
-        "L08"
+        "L135"
       ],
       "passes": {
         "quick": {
-          "Hydraulic Actuators": 123.95,
-          "Switchgear Breakers": 342.02,
-          "Pressure Manifolds": 90.77
+          "Feldspar Fines": 307.8889,
+          "Quartz Sand": 281.5556,
+          "Dolomite Gravel": 267.5556
         },
         "careful": {
-          "Hydraulic Actuators": 191.79,
-          "Switchgear Breakers": 274.23,
-          "Pressure Manifolds": 116.94
+          "Feldspar Fines": 25.8333,
+          "Quartz Sand": 7.0,
+          "Dolomite Gravel": 3.1667
         },
         "thorough": {
-          "Hydraulic Actuators": 405.05,
-          "Switchgear Breakers": 102.04,
-          "Pressure Manifolds": 202.39
+          "Feldspar Fines": 122.732,
+          "Quartz Sand": 213.9316,
+          "Dolomite Gravel": 176.9357
         }
       }
     },
     {
       "id": "R3",
-      "name": "Step 2 severe-claim tail exceedance",
+      "name": "Per-stream expected 2026 stale-certificate fallback hours (per 1,000 analyzer operating hours)",
       "graded_as": "Step 2 result",
-      "step": "Step2",
-      "figure": "step2_graded",
+      "step": "step2",
+      "figure": "step2_golden",
       "depends": [
         "R1"
       ],
-      "independent": "field_appraisal_brackets_2024_2026.csv, intake_worksheet_assignments.csv, and worksheet_reference_schedule.csv",
+      "independent": "controller_fallback_spells_2023_2025.csv, controller_cache_config_history_2023_2025.csv, and operating_schedule_2026.csv",
       "golden": {
-        "Cryogenic Valves": 320.62,
-        "Optical Encoders": 38.16,
-        "Pressure Manifolds": 140.54
+        "Dolomite Gravel": 295.4506,
+        "Apatite Concentrate": 139.75,
+        "Olivine Grit": 48.876
       },
       "bands": {
-        "Cryogenic Valves": [
-          284.79,
-          330.25
+        "Dolomite Gravel": [
+          286.5871,
+          309.3029
         ],
-        "Optical Encoders": [
-          31.03,
-          42.53
+        "Apatite Concentrate": [
+          135.5575,
+          143.9425
         ],
-        "Pressure Manifolds": [
-          128.3,
-          144.76
+        "Olivine Grit": [
+          43.9449,
+          61.2325
         ]
       },
       "precedent": [
-        "N40",
-        "L136"
+        "L39",
+        "L138"
       ],
       "passes": {
         "quick": {
-          "Cryogenic Valves": 234.36,
-          "Optical Encoders": 100.8,
-          "Pressure Manifolds": 116.25
+          "Dolomite Gravel": 64.206,
+          "Apatite Concentrate": 36.6776,
+          "Olivine Grit": 247.2325
         },
         "careful": {
-          "Cryogenic Valves": 183.83,
-          "Optical Encoders": 85.05,
-          "Pressure Manifolds": 100.83
+          "Dolomite Gravel": 205.1468,
+          "Apatite Concentrate": 96.7903,
+          "Olivine Grit": 0.0
         },
         "thorough": {
-          "Cryogenic Valves": 320.62,
-          "Optical Encoders": 38.16,
-          "Pressure Manifolds": 140.54
+          "Dolomite Gravel": 295.4506,
+          "Apatite Concentrate": 139.75,
+          "Olivine Grit": 48.876
         }
       }
     },
     {
       "id": "R4",
-      "name": "Step 3 FY2028 SLA-excess disruption",
+      "name": "Per-stream expected 2026 silo-chute off-grade discharge rates (per 1,000 kt)",
       "graded_as": "Step 3 result",
-      "step": "Step3",
-      "figure": "step3_graded",
+      "step": "step3",
+      "figure": "step3_golden",
       "depends": [
         "R1"
       ],
-      "independent": "daily_load_exceedances_2024_2026.csv, unit_disruption_events_2024_2026.csv, service_batch_log_2024_2026.csv, and fy2028_servicing_timetable.csv",
+      "independent": "silo_discharge_quality_2023_2025.csv, kiln_discharge_batches_2023_2025.csv, and quarry_2026_bench_assays.csv",
       "golden": {
-        "Centrifugal Pumps": 380.7,
-        "Compressor Trains": 40.77,
-        "Pressure Manifolds": 102.99
+        "Talc Powder": 317.3655,
+        "Olivine Grit": 169.9523,
+        "Apatite Concentrate": 79.4148
       },
       "bands": {
-        "Centrifugal Pumps": [
-          369.27,
-          392.12
+        "Talc Powder": [
+          294.0043,
+          332.6603
         ],
-        "Compressor Trains": [
-          39.54,
-          42.0
+        "Olivine Grit": [
+          163.2033,
+          183.674
         ],
-        "Pressure Manifolds": [
-          99.9,
-          106.08
+        "Apatite Concentrate": [
+          74.0466,
+          88.7062
         ]
       },
       "precedent": [
-        "L132",
-        "L54"
+        "L136",
+        "L141"
       ],
       "passes": {
         "quick": {
-          "Centrifugal Pumps": 97.16,
-          "Compressor Trains": 296.88,
-          "Pressure Manifolds": 128.79
+          "Talc Powder": 144.9392,
+          "Olivine Grit": 86.0318,
+          "Apatite Concentrate": 180.7735
         },
         "careful": {
-          "Centrifugal Pumps": 54.24,
-          "Compressor Trains": 326.78,
-          "Pressure Manifolds": 118.92
+          "Talc Powder": 145.1165,
+          "Olivine Grit": 86.9625,
+          "Apatite Concentrate": 180.49
         },
         "thorough": {
-          "Centrifugal Pumps": 380.7,
-          "Compressor Trains": 40.77,
-          "Pressure Manifolds": 102.99
+          "Talc Powder": 317.3655,
+          "Olivine Grit": 169.9523,
+          "Apatite Concentrate": 79.4148
         }
       }
     },
     {
       "id": "R5",
-      "name": "2026 chronological backtest suite",
-      "graded_as": "Supporting check",
-      "figure": "r5_verification",
+      "name": "Chronological 2023-2024 trained, 2025 held-out validation suite F1-F3",
+      "graded_as": "Ungraded (falsification)",
+      "figure": "r5_falsification",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "independent": "observable 2026 held-out archive slices across inspections, appraisals, and daily load exceedances",
+      "independent": "observable 2025 archive slices (v=8 grabs, L=4h windows, divergent-layer days)",
       "golden": {
-        "f1_rmse": 3.39,
-        "f2_rmse": 1.66,
-        "f3_rmse": 0.308
+        "F1": 15.0633,
+        "F2": 13.0115,
+        "F3": 15.6576
       },
       "bands": {
-        "f1_rmse": [
-          0.0,
-          6.0
+        "F1": [
+          12.0,
+          20.0
         ],
-        "f2_rmse": [
-          0.0,
-          4.0
+        "F2": [
+          9.5,
+          18.0
         ],
-        "f3_rmse": [
-          0.0,
-          0.8
+        "F3": [
+          13.5,
+          19.5
         ]
       },
       "precedent": [
-        "N40",
-        "L28"
+        "L136",
+        "L141"
       ],
       "passes": {
         "quick": {
-          "f1_rmse": 15.03,
-          "f2_rmse": 25.91,
-          "f3_rmse": 5.812
+          "F1": 90.8555,
+          "F2": 151.6135,
+          "F3": 41.0369
         },
         "careful": {
-          "f1_rmse": 15.03,
-          "f2_rmse": 26.09,
-          "f3_rmse": 4.905
+          "F1": 56.9482,
+          "F2": 54.2525,
+          "F3": 27.146
         },
         "thorough": {
-          "f1_rmse": 3.39,
-          "f2_rmse": 1.66,
-          "f3_rmse": 0.308
+          "F1": 15.0633,
+          "F2": 13.0115,
+          "F3": 15.6576
         }
       }
     },
     {
       "id": "R6",
-      "name": "FY2028 three-tier underwriting call",
+      "name": "Final 2026 contractual quality-guarantee surcharge dial call across all six streams",
       "graded_as": "Recommendation",
-      "figure": "call_answer",
+      "figure": "call_summary",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "independent": "",
-      "golden": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
+      "independent": "additive combination of independent R2, R3, R4 against tariff dial boundaries 12/18/24",
+      "golden": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+      "bands": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
       "precedent": [
-        "L33",
-        "L133",
-        "L132"
+        "L140"
       ],
       "passes": {
-        "quick": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Switchgear Breakers | Retain: Centrifugal Pumps, Hydraulic Actuators, Optical Encoders, Pressure Manifolds",
-        "careful": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds",
-        "thorough": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "quick": "EUR 30/kt: Quartz Sand, Olivine Grit; EUR 24/kt: Feldspar Fines, Dolomite Gravel, Talc Powder, Apatite Concentrate",
+        "careful": "EUR 18/kt: Quartz Sand, Dolomite Gravel, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit",
+        "thorough": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Irregular field diagnostic inspection arrivals follow opposite-signed state-dependent Poisson intensities across equipment classes, including zero-visit registered units.",
+      "hint": "Decompose assay variance across probe_spears via tau_g^2 + sigma_g^2/v",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Bracketed field loss appraisals recorded on three independently rotated opening-reference worksheet editions pull reported log-severity toward the opening reference and compress within-edition dispersion by one minus the class anchoring pull.",
+      "hint": "Deconvolve left-truncated analyzer outages past cache_ttl_hours",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Compressed scheduled servicing cycles deposit an unobserved dormant residual backlog that sits silent on normal operating days and releases with depletion only during high-load surge days above the daily SLA tolerance.",
+      "hint": "Recover per-stream vertical density-stratum chute receptor weights from kiln batches",
       "rescues": [
         "R4"
       ]
     }
   ],
-  "routes": [
-    {
-      "name": "golden",
-      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
-      "golden": true
-    },
-    {
-      "name": "direct",
-      "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Switchgear Breakers | Retain: Centrifugal Pumps, Hydraulic Actuators, Optical Encoders, Pressure Manifolds"
-    },
-    {
-      "name": "rigorous",
-      "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
-    },
-    {
-      "name": "reflex",
-      "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
-    },
-    {
-      "name": "drop_S1",
-      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders"
-    },
-    {
-      "name": "drop_S2",
-      "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Cryogenic Valves, Optical Encoders, Pressure Manifolds | Retain: Compressor Trains, Switchgear Breakers"
-    },
-    {
-      "name": "drop_S3",
-      "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers"
-    },
-    {
-      "name": "ofs_S1",
-      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders"
-    },
-    {
-      "name": "ofs_S2",
-      "answer": "Cede: Hydraulic Actuators | Co-Insure: Centrifugal Pumps | Retain: Compressor Trains, Cryogenic Valves, Optical Encoders, Pressure Manifolds, Switchgear Breakers"
-    },
-    {
-      "name": "ofs_S2_pg",
-      "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Compressor Trains, Cryogenic Valves, Pressure Manifolds, Switchgear Breakers | Retain: Optical Encoders"
-    },
-    {
-      "name": "ofs_S3",
-      "answer": "Cede: Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Compressor Trains, Optical Encoders, Switchgear Breakers"
-    },
-    {
-      "name": "over_S1",
-      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: None | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
-    },
-    {
-      "name": "over_S2",
-      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: Optical Encoders | Retain: Compressor Trains, Switchgear Breakers"
-    },
-    {
-      "name": "over_S3",
-      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: Optical Encoders | Retain: Compressor Trains, Switchgear Breakers"
-    },
-    {
-      "name": "calibrated",
-      "answer": "Cede: Cryogenic Valves | Co-Insure: Compressor Trains, Hydraulic Actuators, Optical Encoders, Pressure Manifolds, Switchgear Breakers | Retain: Centrifugal Pumps"
-    },
-    {
-      "name": "cutoff",
-      "answer": "Cede: None | Co-Insure: None | Retain: Centrifugal Pumps, Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Optical Encoders, Pressure Manifolds, Switchgear Breakers"
-    },
-    {
-      "name": "generous",
-      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Optical Encoders, Pressure Manifolds | Co-Insure: Compressor Trains, Switchgear Breakers | Retain: None"
-    },
-    {
-      "name": "hedge",
-      "answer": "Cede: Cryogenic Valves | Co-Insure: Centrifugal Pumps, Compressor Trains, Hydraulic Actuators, Pressure Manifolds | Retain: Optical Encoders, Switchgear Breakers"
-    },
-    {
-      "name": "s3_superseded",
-      "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers"
-    }
-  ],
   "forcing": {
     "kind": "choice",
-    "golden_answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
+    "golden_answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
     "golden_family": [
       {
-        "name": "S1_mmpp_stationary",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V1: Normal variance-component MLE (32,000-spear barge limit)",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.266
       },
       {
-        "name": "S1_mmpp_free_p0",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V2: Normal variance-component MLE (infinite-support tau_g limit)",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.268
       },
       {
-        "name": "S1_mmpp_l2_005",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V3: Restricted maximum likelihood (REML)",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.264
       },
       {
-        "name": "S1_mmpp_l2_015",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V4: Weighted least-squares MoM variance regression on 1/v",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.306
       },
       {
-        "name": "S1_mmpp_grid_1d",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V5: Ordinary least-squares MoM variance regression on 1/v",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.08
       },
       {
-        "name": "S1_mmpp_grid_3d",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V6: Student-t variance-component MLE (df=25)",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.269
       },
       {
-        "name": "S1_mmpp_grid_7d",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V7: Student-t variance-component MLE (df=40)",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.269
       },
       {
-        "name": "S1_mmpp_sub_2425",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V8: Huber robust variance-component M-estimator",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.114
       },
       {
-        "name": "S1_mmpp_sub_2526",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V9: Normal MLE excluding single-spear v=1 lots",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.134
       },
       {
-        "name": "S1_mmpp_burn_90d",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V10: Normal MLE on 2023-2024 training window only",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.39
       },
       {
-        "name": "S1_mmpp_trim_98",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V11: Normal MLE on 2024-2025 recent window only",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 1.583
       },
       {
-        "name": "S1_mmpp_burn60_freep0",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S1_V12: Normal MLE with 0.2% two-sided tail trimming",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 1.623
       },
       {
-        "name": "S2_ln_joint_mle",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V1: Left-truncated LogNormal renewal MLE",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.266
       },
       {
-        "name": "S2_t12_joint_mle",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V2: Left-truncated Gamma renewal MLE",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.238
       },
       {
-        "name": "S2_t20_joint_mle",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V3: Left-truncated Inverse-Gaussian renewal MLE",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.274
       },
       {
-        "name": "S2_ll_joint_mle",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V4: Left-truncated Log-Logistic renewal MLE",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.162
       },
       {
-        "name": "S2_min_chi2_ln",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V5: Left-truncated Weibull renewal MLE",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.192
       },
       {
-        "name": "S2_huber_ln",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V6: L2-regularized LogNormal renewal MLE (reg=0.05)",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.266
       },
       {
-        "name": "S2_twostep_wls",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V7: LogNormal renewal MLE on 2023-2024 windows only",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.46
       },
       {
-        "name": "S2_twostep_ols",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V8: LogNormal renewal MLE on 2024-2025 windows only",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.216
       },
       {
-        "name": "S2_outer_arms_ln",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V9: LogNormal renewal MLE excluding L=12h regime",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.372
       },
       {
-        "name": "S2_five_bin_ln",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V10: LogNormal renewal MLE on even-indexed windows",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.152
       },
       {
-        "name": "S2_sub_2425_ln",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V11: LogNormal renewal MLE with 0.5% spell-duration trim",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.285
       },
       {
-        "name": "S2_probit_wls",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S2_V12: Joint Poisson-count plus excess-rate GMM",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.254
       },
       {
-        "name": "S3_exp_ols",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V1: 3-stratum NNLS at (1300, 1600) kg/m3 with annual Fourier",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.266
       },
       {
-        "name": "S3_exp_huber",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V2: 3-stratum unconstrained OLS at (1300, 1600) kg/m3",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.266
       },
       {
-        "name": "S3_exp_charb",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V3: 3-stratum Huber M-regression at (1300, 1600) kg/m3",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.246
       },
       {
-        "name": "S3_mm_ols",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V4: 3-stratum Ridge regression (lambda=25)",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.258
       },
       {
-        "name": "S3_mm_huber",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V5: 3 empirical density-tertile bins NNLS",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.237
       },
       {
-        "name": "S3_lincap_ols",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V6: 4 empirical density-quartile bins NNLS",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 1.992
       },
       {
-        "name": "S3_lincap_huber",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V7: 5 empirical density-quintile bins NNLS",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 1.43
       },
       {
-        "name": "S3_est_b0",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V8: 6 empirical density-sextile bins NNLS",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.285
       },
       {
-        "name": "S3_zero_b0_d60",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V9: Continuous single-peak Gaussian density kernel",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.43
       },
       {
-        "name": "S3_class_fe",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V10: Smooth normalized 3-center RBF density basis (no cuts)",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.266
       },
       {
-        "name": "S3_emp_smear",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V11: 3-stratum NNLS without annual Fourier terms",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.203
       },
       {
-        "name": "S3_sub_2425",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "name": "S3_V12: 3-stratum NNLS on 2023-2024 training days only",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_margin": 2.453
       }
     ],
     "shortcuts": [
       {
         "name": "direct",
-        "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Switchgear Breakers | Retain: Centrifugal Pumps, Hydraulic Actuators, Optical Encoders, Pressure Manifolds"
+        "answer": "EUR 30/kt: Quartz Sand, Olivine Grit; EUR 24/kt: Feldspar Fines, Dolomite Gravel, Talc Powder, Apatite Concentrate"
       },
       {
         "name": "rigorous",
-        "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
-      },
-      {
-        "name": "reflex",
-        "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
-      },
-      {
-        "name": "drop_S1",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders"
-      },
-      {
-        "name": "drop_S2",
-        "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Cryogenic Valves, Optical Encoders, Pressure Manifolds | Retain: Compressor Trains, Switchgear Breakers"
-      },
-      {
-        "name": "drop_S3",
-        "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers"
-      },
-      {
-        "name": "ofs_S1",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders"
-      },
-      {
-        "name": "ofs_S2",
-        "answer": "Cede: Hydraulic Actuators | Co-Insure: Centrifugal Pumps | Retain: Compressor Trains, Cryogenic Valves, Optical Encoders, Pressure Manifolds, Switchgear Breakers"
-      },
-      {
-        "name": "ofs_S2_pg",
-        "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Compressor Trains, Cryogenic Valves, Pressure Manifolds, Switchgear Breakers | Retain: Optical Encoders"
-      },
-      {
-        "name": "ofs_S3",
-        "answer": "Cede: Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Compressor Trains, Optical Encoders, Switchgear Breakers"
-      },
-      {
-        "name": "over_S1",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: None | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
-      },
-      {
-        "name": "over_S2",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: Optical Encoders | Retain: Compressor Trains, Switchgear Breakers"
-      },
-      {
-        "name": "over_S3",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: Optical Encoders | Retain: Compressor Trains, Switchgear Breakers"
+        "answer": "EUR 18/kt: Quartz Sand, Dolomite Gravel, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit"
       },
       {
         "name": "calibrated",
-        "answer": "Cede: Cryogenic Valves | Co-Insure: Compressor Trains, Hydraulic Actuators, Optical Encoders, Pressure Manifolds, Switchgear Breakers | Retain: Centrifugal Pumps"
+        "answer": "EUR 30/kt: Apatite Concentrate; EUR 24/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Talc Powder; EUR 18/kt: Olivine Grit"
       },
       {
         "name": "cutoff",
-        "answer": "Cede: None | Co-Insure: None | Retain: Centrifugal Pumps, Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Optical Encoders, Pressure Manifolds, Switchgear Breakers"
+        "answer": "EUR 30/kt: Talc Powder, Apatite Concentrate; EUR 24/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Olivine Grit"
       },
       {
         "name": "generous",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Optical Encoders, Pressure Manifolds | Co-Insure: Compressor Trains, Switchgear Breakers | Retain: None"
+        "answer": "EUR 30/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Olivine Grit, Talc Powder, Apatite Concentrate"
       },
       {
         "name": "hedge",
-        "answer": "Cede: Cryogenic Valves | Co-Insure: Centrifugal Pumps, Compressor Trains, Hydraulic Actuators, Pressure Manifolds | Retain: Optical Encoders, Switchgear Breakers"
+        "answer": "EUR 30/kt: Olivine Grit; EUR 24/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Talc Powder, Apatite Concentrate"
       },
       {
-        "name": "s3_superseded",
-        "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers"
+        "name": "drop_S1",
+        "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Dolomite Gravel; EUR 18/kt: Quartz Sand, Olivine Grit, Apatite Concentrate; EUR 12/kt: Feldspar Fines"
+      },
+      {
+        "name": "drop_S2",
+        "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Quartz Sand, Dolomite Gravel; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate"
+      },
+      {
+        "name": "drop_S3",
+        "answer": "EUR 30/kt: Dolomite Gravel; EUR 24/kt: Quartz Sand, Apatite Concentrate; EUR 18/kt: Feldspar Fines, Talc Powder; EUR 12/kt: Olivine Grit"
+      },
+      {
+        "name": "one_fact_S1",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate; EUR 18/kt: Quartz Sand"
+      },
+      {
+        "name": "one_fact_S2",
+        "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Quartz Sand, Dolomite Gravel; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate"
+      },
+      {
+        "name": "one_fact_S3",
+        "answer": "EUR 30/kt: Dolomite Gravel; EUR 24/kt: Quartz Sand, Talc Powder, Apatite Concentrate; EUR 18/kt: Feldspar Fines; EUR 12/kt: Olivine Grit"
       }
     ],
     "perturbations": [
       {
-        "input": "R1_minus_15pct",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "input": "W1_minus_10pct",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_threshold_margin_eur_kt": 2.057
       },
       {
-        "input": "R1_plus_15pct",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "input": "W1_plus_10pct",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_threshold_margin_eur_kt": 1.897
       },
       {
-        "input": "R2_minus_15pct",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "input": "W2_minus_10pct",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_threshold_margin_eur_kt": 1.603
       },
       {
-        "input": "R2_plus_15pct",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "input": "W2_plus_10pct",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_threshold_margin_eur_kt": 1.498
       },
       {
-        "input": "R3_minus_15pct",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "input": "W3_minus_10pct",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_threshold_margin_eur_kt": 0.852
       },
       {
-        "input": "R3_plus_15pct",
-        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+        "input": "W3_plus_10pct",
+        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+        "min_threshold_margin_eur_kt": 1.819
       }
     ]
   },
   "factorial": {
-    "profile": "each",
-    "golden_answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
+    "golden_answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
     "reflex_route": {
-      "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
+      "answer": "EUR 18/kt: Quartz Sand, Dolomite Gravel, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit"
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
-        "step": "Step1",
-        "name": "2-state continuous-time MMPP occupancy MLE under state-dependent inspection arrivals",
+        "step": "step1",
+        "name": "multi-spear probe variance-component barge-lot support deconvolution",
         "precedent": [
-          "L133",
-          "L97",
-          "L08"
+          "L135"
         ],
         "dropped": {
-          "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders",
+          "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Dolomite Gravel; EUR 18/kt: Quartz Sand, Olivine Grit, Apatite Concentrate; EUR 12/kt: Feldspar Fines",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "Cede: Hydraulic Actuators | Co-Insure: Compressor Trains, Cryogenic Valves, Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers",
+          "answer": "EUR 24/kt: Quartz Sand, Dolomite Gravel, Apatite Concentrate; EUR 18/kt: Feldspar Fines, Talc Powder; EUR 12/kt: Olivine Grit",
           "results_rescued": [
             "R2"
           ]
@@ -667,20 +638,20 @@
       {
         "id": "S2",
         "kind": "stump",
-        "step": "Step2",
-        "name": "Joint 3-edition starting-point anchoring mean and (1 - gamma_g) SD decompression MLE",
+        "step": "step2",
+        "name": "left-truncated cache-TTL analyzer outage renewal deconvolution",
         "precedent": [
-          "N40",
-          "L136"
+          "L39",
+          "L138"
         ],
         "dropped": {
-          "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Cryogenic Valves, Optical Encoders, Pressure Manifolds | Retain: Compressor Trains, Switchgear Breakers",
+          "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Quartz Sand, Dolomite Gravel; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "Cede: Compressor Trains, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders",
+          "answer": "EUR 24/kt: Dolomite Gravel; EUR 18/kt: Quartz Sand, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit",
           "results_rescued": [
             "R3"
           ]
@@ -689,45 +660,34 @@
       {
         "id": "S3",
         "kind": "stump",
-        "step": "Step3",
-        "name": "Dormant servicing-cycle backlog deposition with surge-gated depletion release",
+        "step": "step3",
+        "name": "stratified vertical-silo density-layer receptor mixing under marginal-invariant 2026 reversal",
         "precedent": [
-          "L132",
-          "L54"
+          "L136",
+          "L141"
         ],
         "dropped": {
-          "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers",
+          "answer": "EUR 30/kt: Dolomite Gravel; EUR 24/kt: Quartz Sand, Apatite Concentrate; EUR 18/kt: Feldspar Fines, Talc Powder; EUR 12/kt: Olivine Grit",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "Cede: Centrifugal Pumps | Co-Insure: Cryogenic Valves, Optical Encoders, Switchgear Breakers | Retain: Compressor Trains, Hydraulic Actuators, Pressure Manifolds",
+          "answer": "EUR 30/kt: Talc Powder; EUR 18/kt: Quartz Sand, Dolomite Gravel; EUR 12/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
           "results_rescued": [
             "R4"
           ]
         }
       },
       {
-        "id": "H1",
+        "id": "R1",
         "kind": "reflex",
-        "name": "Layer-1 duplicate removal, whitespace trim, BOM strip, DD.MM.YYYY parsing, VOID_DUP filter, ratified timetable filter, and distractor exclusion",
+        "name": "primary-key deduplication, Finnish date normalization, and RATIFIED 2026 schedule filtering",
         "precedent": [
           "R01",
-          "R02"
+          "R06"
         ]
       }
     ]
-  },
-  "v6_scores": {
-    "golden": 100.0,
-    "one_hard_step_lost": 60.0,
-    "two_hard_steps_lost": 35.0,
-    "reflex": 10.0,
-    "rigorous": 10.0,
-    "calibrated": 10.0,
-    "cutoff": 18.0,
-    "generous": 18.0,
-    "hedge": 27.0
   }
 }

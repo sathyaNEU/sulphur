@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""task6/generator/pack.py (Architecture 15): Generate all 12 data and unlabelled distractor
-files under task6/target/ strictly from core.py's frozen simulation draws (SEED = 61501),
-so every graded metric reproduces at near-zero drift while maintaining 0/6 house-template tells
-and passing all realism, container, and input-file gates.
+"""task6/generator/pack.py (Architecture 16): Generate all 10 tabular/spreadsheet pack files
+under target/ strictly from frozen core.py RNG streams (SEED 61601) with realistic Layer-1
+operational mess and two unlabelled Finnish logistics/energy distractors.
 """
 import csv
 import datetime as dt
-import math
 import os
 import sys
 
 import numpy as np
 import openpyxl
-from openpyxl.styles import Font, PatternFill
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 WRITERS = os.path.join(
-    os.path.dirname(os.path.dirname(HERE)),
+    os.path.dirname(TASK_DIR),
     ".claude", "skills", "reduce-house-fixes", "scripts", "writers",
 )
 if WRITERS not in sys.path:
@@ -28,448 +28,431 @@ import core as CORE       # noqa: E402
 import postprocess as PP  # noqa: E402
 import world as WD        # noqa: E402
 
-START_DT = dt.datetime(2024, 1, 1, 0, 0, 0)
-START_DATE = dt.date(2024, 1, 1)
+START_DATE = dt.date(2023, 1, 1)
+START_UTC = dt.datetime(2023, 1, 1, 0, 0, 0)
+F = WD.FILES
+
+
+def _fmt_iso(d):
+    return d.strftime("%Y-%m-%d")
+
+
+def _fmt_fi(d):
+    return d.strftime("%d.%m.%Y")
 
 
 def _write_csv(path, header, rows, bom=False):
     enc = "utf-8-sig" if bom else "utf-8"
     with open(path, "w", encoding=enc, newline="") as fh:
-        w = csv.writer(fh, lineterminator="\r\n")
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(header)
         w.writerows(rows)
 
 
-def _irreg_ids(prefix, n, start_val, rng_tex):
-    """Generate monotonically increasing non-constant-step irregular identifiers (H37 clean)."""
-    steps = rng_tex.integers(1, 17, size=n)
-    vals = start_val + np.cumsum(steps)
-    return [f"{prefix}{int(v):07d}" for v in vals]
-
-
-def _fy28_date_from_idx(day_idx_0):
-    """Map standardized 365-day FY2028 index (0..364) to calendar date skipping 2028-02-29."""
-    d = dt.date(2027, 7, 1) + dt.timedelta(days=int(day_idx_0))
-    if d >= dt.date(2028, 2, 29):
-        d = d + dt.timedelta(days=1)
-    return d
-
-
-def _inject_async_dups(rows, dup_rate, rng_tex):
-    """Insert exact duplicate ingestion rows spaced 20 to 85 rows after their originals."""
-    n = len(rows)
-    n_dups = max(1, int(round(n * dup_rate)))
-    chosen = rng_tex.choice(n, size=n_dups, replace=False)
-    inserts = {}
-    for idx in chosen:
-        gap = int(rng_tex.integers(20, 86))
-        pos = min(n - 1, int(idx) + gap)
-        inserts.setdefault(pos, []).append(list(rows[idx]))
-    out = []
-    for i, r in enumerate(rows):
-        out.append(r)
-        if i in inserts:
-            out.extend(inserts[i])
-    return out, n_dups
-
-
 def generate_pack(target_dir):
     os.makedirs(target_dir, exist_ok=True)
-    # 1. Run frozen core.py simulation draws on exact SEED = 61501 (never touch rng!)
-    rng = np.random.default_rng(CORE.SEED)
-    s1_data = CORE.sim_step1(rng)
-    s2_data = CORE.sim_step2(rng)
-    s3_data = CORE.sim_step3(rng)
 
-    # Separate texture RNG strictly for non-deciding metadata, IDs, and Layer 1 mess
-    rng_tex = np.random.default_rng(CORE.SEED + 9001)
+    # 1. Exact frozen core.py RNG draws (identical order to core.build_world_and_spec!)
+    rng_core = np.random.default_rng(CORE.SEED)
+    s1_data, _ = CORE.gen_step1(rng_core)
+    s2_data, _ = CORE.gen_step2(rng_core)
+    s3_data, _ = CORE.gen_step3(rng_core)
 
-    # =========================================================================
-    # STEP 1 FILES: installed_unit_register.csv & field_diagnostic_inspections_2024_2026.csv
-    # =========================================================================
-    unit_rows = []
-    visit_records = []  # (timestamp_dt, unit_id, eq_class, status)
+    # Independent RNG strictly for cosmetic Layer-1 mess, auxiliary fields, and distractors
+    rng_tex = np.random.default_rng(CORE.SEED + 777)
 
-    tot_units = sum(s1_data[c]["n_units"] for c in WD.CLASSES)
-    all_unit_ids = _irreg_ids("DISU", tot_units, 102000, rng_tex)
-    uid_cursor = 0
+    # --------------------------------------------------------------------------
+    # STEP 1 FILES: lot_impurity_assays_2023_2025.csv & field_sampling_logs_2023_2025.csv
+    # --------------------------------------------------------------------------
+    assay_rows = []
+    sample_rows = []
+    shifts = ["A-SHIFT", "B-SHIFT", "C-SHIFT"]
+    instruments = ["XRF-01", "XRF-02", "ICP-03", "ICP-04"]
+    rigs = ["RIG-TMP-1", "RIG-TMP-2", "RIG-TKU-1", "RIG-TKU-2"]
 
-    for cls in WD.CLASSES:
-        meta = WD.CLASS_META[cls]
-        units = s1_data[cls]["units"]
-        n_u = len(units)
-        # Assign realistic Austrian provinces weighted toward primary province
-        prov_p = np.array([0.36 if p == meta["primary_province"] else 0.64 / (len(WD.PROVINCES) - 1) for p in WD.PROVINCES])
-        provs = rng_tex.choice(WD.PROVINCES, size=n_u, p=prov_p)
-        comm_days = rng_tex.integers(0, 2550, size=n_u)  # 2016-06-01 .. 2023-06-01 (all before 2024-01-01)
-        comm_base = dt.date(2016, 6, 1)
+    for s_idx, s in enumerate(WD.STREAMS):
+        d = s1_data[s]
+        pref = WD.STREAM_META[s]["lot_prefix"]
+        n = len(d["y"])
+        # Sort by day for natural chronological operational export order
+        order = np.argsort(d["days"], kind="mergesort")
+        for seq, idx in enumerate(order, 1):
+            day_i = int(d["days"][idx])
+            assay_d = START_DATE + dt.timedelta(days=day_i)
+            lot_id = f"{pref}-{assay_d.year}-{seq:05d}"
+            y_val = float(d["y"][idx])
+            v_val = int(round(float(d["v"][idx])))
+            lab_sh = shifts[int(rng_tex.integers(0, 3))]
+            inst = instruments[int(rng_tex.integers(0, 4))]
+            rig = rigs[int(rng_tex.integers(0, 4))]
+            temp_c = round(float(rng_tex.normal(6.5 + 11.0 * np.sin(2.0 * np.pi * (day_i - 105) / 365.25), 3.8)), 1)
+            moist = round(float(np.clip(rng_tex.normal(3.4 + 0.25 * s_idx, 0.55), 0.8, 8.5)), 2)
 
-        for u_i, (ts, ss) in enumerate(units):
-            uid = all_unit_ids[uid_cursor]
-            uid_cursor += 1
-            c_date = (comm_base + dt.timedelta(days=int(comm_days[u_i]))).isoformat()
-            unit_rows.append([uid, cls, str(provs[u_i]), c_date, "ACTIVE"])
+            assay_rows.append([lot_id, _fmt_iso(assay_d), s, f"{y_val:.6f}", lab_sh, inst])
+            # Mixed Finnish DD.MM.YYYY (~28%) and ISO dates + occasional trailing space on rig/shift
+            d_str = _fmt_fi(assay_d) if rng_tex.random() < 0.28 else _fmt_iso(assay_d)
+            rig_str = (rig + " ") if rng_tex.random() < 0.08 else rig
+            sample_rows.append([lot_id, d_str, rig_str, lab_sh, v_val, f"{temp_c:.1f}", f"{moist:.2f}"])
 
-            # Convert continuous fractional days ts in (0, 1096) to whole-second timestamps
-            prev_sec = 0
-            max_sec = WD.T_DAYS * 86400 - 2
-            for t_val, s_val in zip(ts, ss):
-                sec = int(round(float(t_val) * 86400.0))
-                if sec <= prev_sec:
-                    sec = prev_sec + 1
-                if sec > max_sec:
-                    sec = max_sec
-                prev_sec = sec
-                # Ensure non-zero seconds realistically without distorting day fraction (>1e-5 day)
-                if sec % 60 == 0 and sec + 1 <= max_sec:
-                    sec += 1
-                    prev_sec = sec
-                v_dt = START_DT + dt.timedelta(seconds=sec)
-                status = "DEGRADED" if int(s_val) == 1 else "NORMAL"
-                visit_records.append((v_dt, uid, cls, status))
+    # Layer-1 asynchronous exact duplicate batch rows (~420 assay, ~260 sampling)
+    dup_assay_idx = rng_tex.choice(len(assay_rows), size=420, replace=False)
+    for di in dup_assay_idx:
+        assay_rows.append(list(assay_rows[int(di)]))
+    dup_samp_idx = rng_tex.choice(len(sample_rows), size=260, replace=False)
+    for di in dup_samp_idx:
+        sample_rows.append(list(sample_rows[int(di)]))
 
-    # Shuffle unit register deterministically (non-alphabetical operational register order)
-    u_perm = rng_tex.permutation(len(unit_rows))
-    unit_rows_shuf = [unit_rows[i] for i in u_perm]
     _write_csv(
-        os.path.join(target_dir, WD.FILES["unit_reg"]),
-        ["unit_id", "equipment_class", "plant_province", "commissioning_date", "unit_status"],
-        unit_rows_shuf,
+        os.path.join(target_dir, F["lot_assays"]),
+        ["lot_id", "assay_date", "stream_name", "impurity_index", "lab_shift", "instrument_code"],
+        assay_rows,
+        bom=False,
     )
-
-    # Chronological inspection log with irregular IDs, trailing spaces on ~3% of class strings, and ~0.8% async dups
-    visit_records.sort(key=lambda x: (x[0], x[1]))
-    visit_ids = _irreg_ids("VST", len(visit_records), 410000, rng_tex)
-    insp_clean = []
-    trail_flags = rng_tex.random(len(visit_records)) < 0.03
-    for i, (v_dt, uid, cls, status) in enumerate(visit_records):
-        cls_str = (cls + " ") if trail_flags[i] else cls
-        insp_clean.append([visit_ids[i], uid, cls_str, v_dt.strftime("%Y-%m-%d %H:%M:%S"), status])
-    insp_raw, insp_dups = _inject_async_dups(insp_clean, 0.008, rng_tex)
     _write_csv(
-        os.path.join(target_dir, WD.FILES["inspections"]),
-        ["visit_id", "unit_id", "equipment_class", "visit_timestamp", "condition_status"],
-        insp_raw,
-    )
-
-    # =========================================================================
-    # STEP 2 FILES: field_appraisal_brackets_2024_2026.csv, intake_worksheet_assignments.csv,
-    #               worksheet_reference_schedule.csv
-    # =========================================================================
-    # Reconstruct individual claim records matching core.sim_step2 EXACTLY on (cls, year, arm, brk)
-    # Use a fresh replay of core.sim_step2's exact RNG draws by re-running step1+step2 from SEED so
-    # row-level (arm, yr, brk) arrays match s2_data counts identically.
-    rng_s2_replay = np.random.default_rng(CORE.SEED)
-    _ = CORE.sim_step1(rng_s2_replay)
-    log_arms = np.log(CORE.S2_ARMS)
-    log_edges = np.log(CORE.S2_EDGES[1:-1])
-
-    claim_items = []  # (assess_date, intake_date, cls, arm_idx, brk_idx, prov, desk)
-    for cls in WD.CLASSES:
-        n_tot, mu, sig, gam = CORE.S2_PARAMS[cls]
-        arm = rng_s2_replay.integers(0, 3, size=n_tot)
-        yr = rng_s2_replay.choice([2024, 2025, 2026], size=n_tot, p=[0.33, 0.33, 0.34])
-        log_x = rng_s2_replay.normal(mu, sig, size=n_tot)
-        log_obs = (1.0 - gam) * log_x + gam * log_arms[arm]
-        brk = np.digitize(log_obs, log_edges)
-
-        # Verify exact match against s2_data count matrices
-        for a in range(3):
-            assert np.array_equal(np.bincount(brk[arm == a], minlength=6), s2_data[cls]["counts"][a].astype(int))
-
-        # Texture dates, provinces, desks (strictly independent of arm!)
-        provs = rng_tex.choice(WD.PROVINCES, size=n_tot)
-        desks = rng_tex.choice(WD.ADJUSTER_DESKS, size=n_tot)
-        lags = rng_tex.integers(0, 3, size=n_tot)  # intake 0..2 days BEFORE assessment
-        for i in range(n_tot):
-            y_i = int(yr[i])
-            y_days = 366 if y_i == 2024 else 365
-            d_off = int(rng_tex.integers(2, y_days))  # >= Jan 3 so intake_date stays inside same year >= Jan 1
-            a_date = dt.date(y_i, 1, 1) + dt.timedelta(days=d_off)
-            in_date = a_date - dt.timedelta(days=int(lags[i]))
-            claim_items.append((a_date, in_date, cls, int(arm[i]), int(brk[i]), str(provs[i]), str(desks[i])))
-
-    claim_items.sort(key=lambda x: (x[0], x[2]))
-    claim_ids = _irreg_ids("CLM", len(claim_items), 610000, rng_tex)
-    intake_ids = _irreg_ids("INT", len(claim_items), 820000, rng_tex)
-
-    appr_clean = []
-    assign_rows = []
-    for i, (a_date, in_date, cls, arm_i, brk_i, prov, desk) in enumerate(claim_items):
-        cid = claim_ids[i]
-        ws_code = WD.WORKSHEET_META[arm_i][0]
-        brk_lbl = WD.BRACKET_LABELS[brk_i]
-        appr_clean.append([cid, cls, a_date.isoformat(), brk_lbl, prov, desk])
-        # Lower Austria & Styria retain Austrian DD.MM.YYYY date formatting
-        if prov in ("Lower Austria", "Styria"):
-            in_str = in_date.strftime("%d.%m.%Y")
-        else:
-            in_str = in_date.isoformat()
-        assign_rows.append((in_date.isoformat(), [intake_ids[i], cid, cls, in_str, ws_code, prov]))
-
-    appr_raw, appr_dups = _inject_async_dups(appr_clean, 0.011, rng_tex)
-    _write_csv(
-        os.path.join(target_dir, WD.FILES["appraisals"]),
-        ["claim_id", "equipment_class", "assessment_date", "appraisal_bracket_eur", "plant_province", "adjuster_desk"],
-        appr_raw,
+        os.path.join(target_dir, F["sampling_logs"]),
+        ["lot_id", "sample_date", "rig_code", "shift_code", "probe_spears", "outdoor_celsius", "moisture_pct"],
+        sample_rows,
         bom=True,
     )
-    # Sort intake assignments chronologically by intake_date then claim_id
-    assign_rows.sort(key=lambda t: (t[0], t[1][1]))
-    _write_csv(
-        os.path.join(target_dir, WD.FILES["ws_assign"]),
-        ["intake_id", "claim_id", "equipment_class", "intake_date", "worksheet_code", "plant_province"],
-        [r for _, r in assign_rows],
-    )
-    _write_csv(
-        os.path.join(target_dir, WD.FILES["ws_sched"]),
-        ["worksheet_code", "edition_title", "opening_reference_eur_k", "effective_from"],
-        [[code, title, f"{ref:.1f}", eff] for code, ref, title, eff in WD.WORKSHEET_META],
-    )
 
-    # =========================================================================
-    # STEP 3 FILES: daily_load_exceedances_2024_2026.csv, unit_disruption_events_2024_2026.csv,
-    #               service_batch_log_2024_2026.csv, fy2028_servicing_timetable.csv
-    # =========================================================================
-    daily_rows = []
-    batch_rows = []
-    event_rows_clean = []
+    # --------------------------------------------------------------------------
+    # STEP 2 FILES: controller_cache_config_history_2023_2025.csv & controller_fallback_spells_2023_2025.csv
+    # --------------------------------------------------------------------------
+    cfg_rows = []
+    spell_rows = []
+    fw_revs = ["FW-4.1.2", "FW-4.2.0", "FW-4.2.4", "FW-4.3.1"]
+    reasons = ["OPTICAL_DRIFT_TIMEOUT", "REAGENT_PUMP_FAULT", "BUS_LINK_LOSS", "SAMPLE_CELL_FLUSH"]
+    total_cal_hours = WD.N_DAYS * 24.0  # 24,096.0 h -> 120 windows of 200.8 h each x 4 analyzers = 803.2 h
 
-    # Pre-count service batches for irregular IDs
-    n_srv_total = sum(int(np.sum(s3_data[c]["is_srv"])) for c in WD.CLASSES)
-    batch_ids = _irreg_ids("SVC", n_srv_total, 205000, rng_tex)
-    b_cur = 0
-
-    fluid_events = ["THERMAL_DERATE", "VALVE_LAG", "BEARING_TRIP", "PRESSURE_HOLD", "INTERLOCK_PAUSE"]
-    elec_events = ["SIGNAL_DROP", "ARC_QUENCH_HOLD", "RELAY_INTERLOCK", "OPTICAL_DRIFT", "BUS_THERMAL_DERATE"]
-
-    for cls in WD.CLASSES:
-        d = s3_data[cls]
-        nom_h = WD.CLASS_META[cls]["nom_win_hrs"]
-        cls_ev_pool = elec_events if cls in ("Switchgear Breakers", "Optical Encoders") else fluid_events
-        for t in range(WD.T_DAYS):
-            obs_d = (START_DATE + dt.timedelta(days=t)).isoformat()
-            L_val = round(float(d["L"][t]), 2)
-            srv = int(bool(d["is_srv"][t]))
-            y_val = round(float(d["y_obs"][t]), 4)
-            daily_rows.append([obs_d, cls, f"{L_val:.2f}", srv, f"{y_val:.4f}"])
-
-            if srv:
-                q_val = round(float(d["q_day"][t]), 4)
-                act_h = round(nom_h * q_val, 4)
-                ratio = act_h / nom_h
-                batch_rows.append([
-                    batch_ids[b_cur], cls, obs_d, f"{nom_h:.2f}", f"{act_h:.4f}", f"{ratio:.6f}"
-                ])
-                b_cur += 1
-
-            # Split y_val across 17 to 21 sub-daily fleet-block operational tickets summing EXACTLY to y_val
-            n_ev = int(rng_tex.integers(17, 22))
-            raw_w = rng_tex.dirichlet(np.ones(n_ev) * 1.6)
-            # Allocate integer units of 0.0001 hr so sum == y_val exactly to 4 decimals
-            total_units = int(round(y_val * 10000))
-            parts = np.floor(raw_w * total_units).astype(int)
-            rem = total_units - int(np.sum(parts))
-            if rem > 0:
-                order = np.argsort(-(raw_w * total_units - parts))
-                for idx_r in order[:rem]:
-                    parts[idx_r] += 1
-            assert int(np.sum(parts)) == total_units
-            for k in range(n_ev):
-                hh = int(rng_tex.integers(0, 24))
-                mm = int(rng_tex.integers(0, 60))
-                ss = int(rng_tex.integers(1, 60))
-                ev_type = "SCHEDULED_SERVICE" if srv else str(cls_ev_pool[int(rng_tex.integers(0, 5))])
-                dur = parts[k] / 10000.0
-                event_rows_clean.append([obs_d, f"{hh:02d}:{mm:02d}:{ss:02d}", cls, ev_type, f"{dur:.4f}", "POSTED"])
-
-    daily_rows.sort(key=lambda r: (r[0], r[1]))
-    _write_csv(
-        os.path.join(target_dir, WD.FILES["daily_load"]),
-        ["obs_date", "equipment_class", "daily_load_index", "is_service_day", "disruption_hours"],
-        daily_rows,
-    )
-
-    batch_rows.sort(key=lambda r: (r[2], r[1]))
-    _write_csv(
-        os.path.join(target_dir, WD.FILES["service_log"]),
-        ["batch_id", "equipment_class", "service_date", "nominal_window_hrs", "actual_window_hrs", "clearance_ratio"],
-        batch_rows,
-    )
-
-    # Sort event rows chronologically, inject ~0.9% VOID_DUP rows, assign irregular event IDs
-    event_rows_clean.sort(key=lambda r: (r[0], r[1], r[2]))
-    n_ev_clean = len(event_rows_clean)
-    n_void = int(round(n_ev_clean * 0.009))
-    void_idxs = rng_tex.choice(n_ev_clean, size=n_void, replace=False)
-    void_inserts = {}
-    for idx in void_idxs:
-        pos = min(n_ev_clean - 1, int(idx) + int(rng_tex.integers(15, 75)))
-        vrow = list(event_rows_clean[idx])
-        vrow[5] = "VOID_DUP"
-        void_inserts.setdefault(pos, []).append(vrow)
-    ev_all = []
-    for i, r in enumerate(event_rows_clean):
-        ev_all.append(r)
-        if i in void_inserts:
-            ev_all.extend(void_inserts[i])
-    ev_ids = _irreg_ids("EVT", len(ev_all), 1400000, rng_tex)
-    ev_final = [[ev_ids[i]] + ev_all[i] for i in range(len(ev_all))]
-    _write_csv(
-        os.path.join(target_dir, WD.FILES["unit_events"]),
-        ["event_id", "obs_date", "event_time_utc", "equipment_class", "event_category", "event_duration_hrs", "record_status"],
-        ev_final,
-    )
-
-    # fy2028_servicing_timetable.csv: ratified 2026-12-10 rows + superseded 2026-09-18 preliminary draft rows
-    tt_rows = []
-    # Superseded draft had old historical ratios (before FY2028 reversal on Pumps/Compressors/Manifolds)
-    superseded_q = {
-        "Hydraulic Actuators": 0.72,
-        "Switchgear Breakers": 0.76,
-        "Cryogenic Valves":    0.85,
-        "Optical Encoders":    0.66,
-        "Centrifugal Pumps":   0.92,
-        "Compressor Trains":   0.42,
-        "Pressure Manifolds":  0.61,
-    }
-    for cls in WD.CLASSES:
-        d = s3_data[cls]
-        srv_days_28 = np.flatnonzero(d["is_srv_28"])
-        nom_h = WD.CLASS_META[cls]["nom_win_hrs"]
-        for slot_i, day_0 in enumerate(srv_days_28, 1):
-            sched_d = _fy28_date_from_idx(day_0).isoformat()
-            q_rat = float(d["q_28"])
-            tt_rows.append([
-                cls, slot_i, int(day_0) + 1, sched_d, f"{nom_h:.2f}",
-                f"{round(nom_h * q_rat, 4):.4f}", f"{q_rat:.4f}",
-                WD.RATIFIED_REV_DATE, "RATIFIED",
+    for s_idx, s in enumerate(WD.STREAMS):
+        d = s2_data[s]
+        pref = WD.STREAM_META[s]["lot_prefix"]
+        n_win = len(d["L_win"])
+        ws = int(d["win_split"])
+        cal_win_h = total_cal_hours / n_win  # 200.8 calendar hours mean
+        # Vary individual window widths (+/- 12% around 200.8h) with exact zero sum inside each
+        # (L_level, train/test) bucket so aggregate exposure H_u per TTL regime is unchanged!
+        cal_hours_arr = np.full(n_win, cal_win_h, dtype=float)
+        for is_test in (False, True):
+            for lv in CORE.L_GRID:
+                idxs = [
+                    p for p in range(n_win)
+                    if ((p >= ws) == is_test) and (float(d["L_win"][p]) == float(lv))
+                ]
+                if len(idxs) >= 2:
+                    raw_d = rng_tex.uniform(-24.0, 24.0, size=len(idxs))
+                    raw_d = raw_d - float(np.mean(raw_d))
+                    for p, delta_h in zip(idxs, raw_d):
+                        cal_hours_arr[p] = cal_win_h + float(delta_h)
+        win_starts = []
+        cur_t = START_UTC
+        for p in range(n_win):
+            t0 = cur_t
+            t1 = cur_t + dt.timedelta(hours=float(cal_hours_arr[p]))
+            cur_t = t1
+            win_starts.append((t0, t1))
+            cfg_id = f"CFG-{pref}-{p + 1:03d}"
+            fw = fw_revs[min(3, p // 30)]
+            poll_s = int([15, 20, 30][p % 3])
+            hb_ms = int([250, 500, 750][(p + s_idx) % 3])
+            cfg_rows.append([
+                cfg_id,
+                s,
+                t0.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                t1.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                4,
+                f"{4.0 * float(cal_hours_arr[p]):.4f}",
+                f"{float(d['L_win'][p]):.1f}",
+                fw,
+                poll_s,
+                hb_ms,
             ])
-            q_old = superseded_q[cls]
-            tt_rows.append([
-                cls, slot_i, int(day_0) + 1, sched_d, f"{nom_h:.2f}",
-                f"{round(nom_h * q_old, 4):.4f}", f"{q_old:.4f}",
-                WD.SUPERSEDED_REV_DATE, "SUPERSEDED",
+
+        # Individual fallback spells
+        for sp_i, (w_val, p_win) in enumerate(zip(d["W"], d["win_sp"]), 1):
+            t0, t1 = win_starts[int(p_win)]
+            frac = float(rng_tex.uniform(0.02, 0.96))
+            sp_ts = t0 + dt.timedelta(seconds=int(frac * (t1 - t0).total_seconds()))
+            anz_id = f"{pref}-AN{int(rng_tex.integers(1, 5))}"
+            rsn = reasons[int(rng_tex.integers(0, len(reasons)))]
+            spell_id = f"SPL-{pref}-{sp_i:05d}"
+            spell_rows.append([
+                spell_id,
+                s,
+                anz_id,
+                sp_ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                f"{float(w_val):.6f}",
+                rsn,
             ])
-    tt_rows.sort(key=lambda r: (r[7], r[0], r[2]))
+
+    # Layer-1 exact duplicate spell rows (~180)
+    dup_sp_idx = rng_tex.choice(len(spell_rows), size=180, replace=False)
+    for di in dup_sp_idx:
+        spell_rows.append(list(spell_rows[int(di)]))
+
     _write_csv(
-        os.path.join(target_dir, WD.FILES["timetable"]),
+        os.path.join(target_dir, F["cache_cfg"]),
         [
-            "equipment_class", "batch_seq", "plan_day_index", "scheduled_date",
-            "nominal_window_hrs", "planned_window_hrs", "planned_clearance_ratio",
-            "revision_date", "approval_status",
+            "config_id", "stream_name", "window_start_utc", "window_end_utc",
+            "active_analyzers", "operating_hours", "cache_ttl_hours",
+            "firmware_rev", "polling_sec", "heartbeat_ms",
         ],
-        tt_rows,
+        cfg_rows,
+        bom=False,
     )
-
-    # =========================================================================
-    # THREE UNLABELLED DISTRACTORS
-    # =========================================================================
-    # 1. austrian_industrial_wage_index_2024_2026.csv (smooth KV collective-agreement trajectory)
-    prov_shift = {p: (i - 3.5) * 0.45 for i, p in enumerate(WD.PROVINCES)}
-    wage_rows = []
-    for yr in (2024, 2025, 2026):
-        for qtr in (1, 2, 3, 4):
-            for prov in WD.PROVINCES:
-                base = 112.4 + prov_shift[prov] + (yr - 2024) * 4.3 + (qtr - 1) * 0.95 + rng_tex.normal(0.0, 0.22)
-                ot_mult = 1.50 + (0.05 if prov in ("Vienna", "Upper Austria") else 0.0)
-                wage_rows.append([
-                    f"{yr}-Q{qtr}", prov, f"{base:.2f}", f"{base * 0.42:.2f}", f"{ot_mult:.2f}",
-                    "Metalworking & Plant Maintenance KV",
-                ])
     _write_csv(
-        os.path.join(target_dir, WD.FILES["dist_wages"]),
-        ["quarter", "province", "wage_index_2021_100", "hourly_loaded_eur", "overtime_factor", "collective_agreement"],
-        wage_rows,
+        os.path.join(target_dir, F["fallback"]),
+        ["spell_id", "stream_name", "analyzer_id", "spell_start_utc", "fallback_hours", "fallback_reason"],
+        spell_rows,
+        bom=False,
     )
 
-    # 2. vienna_office_energy_and_lease_ledger.xlsx
+    # --------------------------------------------------------------------------
+    # STEP 3 FILES: silo_discharge_quality_2023_2025.csv, kiln_discharge_batches_2023_2025.csv,
+    #               quarry_2026_bench_assays.csv
+    # --------------------------------------------------------------------------
+    silo_rows = []
+    batch_rows = []
+    quarry_rows = []
+    kiln_lines = ["KILN-1", "KILN-2", "KILN-3"]
+    bench_sectors = ["NORTH-BENCH-1", "NORTH-BENCH-2", "EAST-BENCH-1", "SOUTH-BENCH-1"]
+
+    for s_idx, s in enumerate(WD.STREAMS):
+        d = s3_data[s]
+        pref = WD.STREAM_META[s]["lot_prefix"]
+        base_kt = WD.STREAM_META[s]["planned_kt_2026"] / 365.0
+
+        # Round batch rho & ppm to 4 decimals first so daily bulk means reconcile EXACTLY to rounded batch rows
+        b_day = d["b_day"]
+        b_rho_r = np.round(d["b_rho"], 4)
+        b_ppm_r = np.round(d["b_ppm"], 4)
+
+        day_sum_rho = np.bincount(b_day, weights=b_rho_r, minlength=WD.N_DAYS)
+        day_sum_ppm = np.bincount(b_day, weights=b_ppm_r, minlength=WD.N_DAYS)
+        day_cnt = np.bincount(b_day, minlength=WD.N_DAYS)
+        bulk_rho_exact = day_sum_rho / np.maximum(1, day_cnt)
+        bulk_ppm_exact = day_sum_ppm / np.maximum(1, day_cnt)
+
+        for d_i in range(WD.N_DAYS):
+            p_date = START_DATE + dt.timedelta(days=d_i)
+            did = f"SDQ-{pref}-{d_i + 1:04d}"
+            kt_d = round(float(np.clip(rng_tex.normal(base_kt, 0.14 * base_kt), 0.35, 3.0)), 3)
+            hum = round(float(np.clip(rng_tex.normal(76.0 - 9.0 * np.sin(2.0 * np.pi * (d_i - 105) / 365.25), 7.5), 35.0, 99.0)), 1)
+            silo_rows.append([
+                did,
+                _fmt_iso(p_date),
+                s,
+                f"{float(d['y_day'][d_i]):.6f}",
+                f"{float(bulk_ppm_exact[d_i]):.6f}",
+                f"{float(bulk_rho_exact[d_i]):.4f}",
+                f"{kt_d:.3f}",
+                f"{hum:.1f}",
+            ])
+
+        for b_i, (di, rv, pv) in enumerate(zip(b_day, b_rho_r, b_ppm_r), 1):
+            p_date = START_DATE + dt.timedelta(days=int(di))
+            bid = f"KDB-{pref}-{b_i:05d}"
+            kl = kiln_lines[int(rng_tex.integers(0, 3))]
+            bmass = round(float(np.clip(rng_tex.normal(48.0, 4.5), 32.0, 66.0)), 2)
+            batch_rows.append([
+                bid,
+                _fmt_iso(p_date),
+                s,
+                kl,
+                f"{float(rv):.4f}",
+                f"{float(pv):.4f}",
+                f"{bmass:.2f}",
+            ])
+
+        # 2026 quarry bench cores (1,800/stream)
+        for q_i, (rv, pv) in enumerate(zip(d["p26_rho"], d["p26_ppm"]), 1):
+            cid = f"Q26-{pref}-{q_i:04d}"
+            sec = bench_sectors[q_i % len(bench_sectors)]
+            qmoist = round(float(np.clip(rng_tex.normal(3.1, 0.45), 1.0, 6.5)), 2)
+            quarry_rows.append([
+                cid,
+                sec,
+                s,
+                f"{float(rv):.4f}",
+                f"{float(pv):.4f}",
+                f"{qmoist:.2f}",
+            ])
+
+    # Layer-1 exact duplicates (~75 silo daily, ~310 kiln batches)
+    for di in rng_tex.choice(len(silo_rows), size=75, replace=False):
+        silo_rows.append(list(silo_rows[int(di)]))
+    for di in rng_tex.choice(len(batch_rows), size=310, replace=False):
+        batch_rows.append(list(batch_rows[int(di)]))
+
+    _write_csv(
+        os.path.join(target_dir, F["silo_daily"]),
+        [
+            "discharge_day_id", "production_date", "stream_name",
+            "chute_offgrade_per_1000kt", "daily_bulk_contaminant_ppm", "daily_bulk_density_kg_m3",
+            "throughput_kt", "ambient_humidity_pct",
+        ],
+        silo_rows,
+        bom=False,
+    )
+    _write_csv(
+        os.path.join(target_dir, F["kiln_batches"]),
+        [
+            "batch_id", "production_date", "stream_name", "kiln_line",
+            "batch_density_kg_m3", "batch_contaminant_ppm", "batch_mass_t",
+        ],
+        batch_rows,
+        bom=False,
+    )
+    _write_csv(
+        os.path.join(target_dir, F["quarry_2026"]),
+        ["core_id", "bench_sector", "stream_name", "bulk_density_kg_m3", "contaminant_ppm", "moisture_pct"],
+        quarry_rows,
+        bom=False,
+    )
+
+    # --------------------------------------------------------------------------
+    # RATIFIED 2026 OPERATING SCHEDULE (CSV, NOT a DRAFT_2026 XLSX!)
+    # --------------------------------------------------------------------------
+    sched_rows = []
+    # Superseded PRELIMINARY revision rows (2025-08-29) using flat historical mid-TTL 6.0h
+    for s in WD.STREAMS:
+        meta = WD.STREAM_META[s]
+        sched_rows.append([
+            s, meta["site"], meta["silo"], "PRELIMINARY", WD.PRELIM_DATE,
+            f"{meta['planned_kt_2026'] - 15.0:.1f}", "6.0", "64", "14.0",
+        ])
+    # Ratified RATIFIED revision rows (2025-10-14)
+    for s in WD.STREAMS:
+        meta = WD.STREAM_META[s]
+        L_2026 = CORE.S2_PARAMS[s][4]
+        sched_rows.append([
+            s, meta["site"], meta["silo"], "RATIFIED", WD.RATIFIED_DATE,
+            f"{meta['planned_kt_2026']:.1f}", f"{L_2026:.1f}", "64", "14.0",
+        ])
+    _write_csv(
+        os.path.join(target_dir, F["schedule_2026"]),
+        [
+            "stream_name", "site", "silo_unit", "revision_status", "ratified_date",
+            "planned_volume_kt_2026", "cache_ttl_hours", "commercial_lot_tonnes", "impurity_threshold",
+        ],
+        sched_rows,
+        bom=False,
+    )
+
+    # --------------------------------------------------------------------------
+    # DISTRACTOR 1: finnish_rail_freight_tariffs_2023_2025.csv (unlabelled, unused)
+    # --------------------------------------------------------------------------
+    corridors = [
+        ("Tampere-Turku Port", 168),
+        ("Tampere-Pori Port", 114),
+        ("Turku-Kotka Hub", 289),
+        ("Tampere-Oulu Bulk", 482),
+    ]
+    rail_rows = []
+    for y in (2023, 2024, 2025):
+        m_max = 9 if y == 2025 else 12
+        for mo in range(1, m_max + 1):
+            ym = f"{y}-{mo:02d}"
+            for corr, km in corridors:
+                base_eur = 0.048 * km + 4.2 + 0.35 * (y - 2023)
+                tariff = round(float(base_eur + rng_tex.normal(0.0, 0.25)), 2)
+                diesel_idx = round(float(104.0 + 3.2 * (y - 2023) + 2.5 * np.sin(mo / 2.0) + rng_tex.normal(0.0, 1.1)), 1)
+                rail_rows.append([ym, corr, km, f"{tariff:.2f}", f"{diesel_idx:.1f}", "VR-BULK-STD"])
+    _write_csv(
+        os.path.join(target_dir, F["dist_rail"]),
+        ["billing_month", "rail_corridor", "distance_km", "eur_per_tonne", "traction_fuel_index", "tariff_code"],
+        rail_rows,
+        bom=False,
+    )
+
+    # --------------------------------------------------------------------------
+    # DISTRACTOR 2: tampere_turku_energy_and_barge_costs_2023_2025.xlsx (unlabelled, unused)
+    # --------------------------------------------------------------------------
     wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Office Lease and Power"
-    hdr = ["month", "office_location", "leased_sqm", "monthly_lease_eur", "electricity_kwh", "power_cost_eur", "heating_eur"]
-    ws.append(hdr)
-    for cell in ws[1]:
-        cell.font = Font(name="Calibri", size=10, bold=True)
-        cell.fill = PatternFill("solid", fgColor="E4ECF2")
-    for yr in (2024, 2025, 2026):
-        for mo in range(1, 13):
-            for loc, sqm, rent, kwh_b in [
-                ("Linz Hauptplatz", 1420, 29820.0, 14800),
-                ("Vienna Landstrasse", 980, 27440.0, 11200),
-            ]:
-                kwh = int(round(kwh_b * (1.0 + 0.14 * math.cos(2.0 * math.pi * (mo - 1) / 12.0)) + rng_tex.normal(0, 420)))
-                p_rate = 0.218 + 0.008 * (yr - 2024)
-                heat = round((1850.0 if mo in (11, 12, 1, 2, 3) else 410.0) * (sqm / 1200.0) + rng_tex.normal(0, 65), 2)
-                ws.append([f"{yr}-{mo:02d}", loc, sqm, round(rent * (1.0 + 0.025 * (yr - 2024)), 2), kwh, round(kwh * p_rate, 2), max(120.0, heat)])
-    for col_i, w in enumerate([11, 20, 12, 18, 16, 15, 13], 1):
-        ws.column_dimensions[openpyxl.utils.get_column_letter(col_i)].width = w
-    dist_xlsx_path = os.path.join(target_dir, WD.FILES["dist_office"])
+    ws1 = wb.active
+    ws1.title = "Power Ledger"
+    ws2 = wb.create_sheet("Coastal Bunker")
+
+    f_hdr = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    fill_hdr = PatternFill("solid", fgColor="23425E")
+    f_body = Font(name="Calibri", size=10, color="1F2933")
+    thin = Side(border_style="thin", color="CFD8E3")
+    b_cell = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    h1 = ["Month", "Facility", "Electricity MWh", "Nord Pool FI EUR/MWh", "Grid Fee EUR/MWh", "Total Power EUR"]
+    ws1.append(h1)
+    for c in range(1, 7):
+        cell = ws1.cell(1, c)
+        cell.font, cell.fill, cell.border = f_hdr, fill_hdr, b_cell
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+    r_i = 2
+    for y in (2023, 2024, 2025):
+        m_max = 9 if y == 2025 else 12
+        for mo in range(1, m_max + 1):
+            for fac, base_mwh in (("Tampere Works", 1420.0), ("Turku Terminal", 890.0)):
+                mwh = round(float(base_mwh + 140.0 * np.cos(2.0 * np.pi * (mo - 1) / 12.0) + rng_tex.normal(0.0, 35.0)), 1)
+                spot = round(float(54.0 + 16.0 * np.cos(2.0 * np.pi * (mo - 1) / 12.0) + rng_tex.normal(0.0, 6.5)), 2)
+                grid = 18.40 if fac == "Tampere Works" else 16.95
+                tot_eur = round(mwh * (spot + grid), 2)
+                ws1.append([f"{y}-{mo:02d}", fac, mwh, spot, grid, tot_eur])
+                for c in range(1, 7):
+                    ws1.cell(r_i, c).font = f_body
+                    ws1.cell(r_i, c).border = b_cell
+                ws1.cell(r_i, 6).number_format = "#,##0.00"
+                r_i += 1
+    for i, w in enumerate((12, 18, 16, 20, 18, 18), 1):
+        ws1.column_dimensions[get_column_letter(i)].width = w
+    ws1.freeze_panes = "A2"
+
+    h2 = ["Quarter", "Port Route", "MGO Bunker EUR/t", "Pilotage Fee EUR", "Ice-Class Surcharge EUR/kt"]
+    ws2.append(h2)
+    for c in range(1, 6):
+        cell = ws2.cell(1, c)
+        cell.font, cell.fill, cell.border = f_hdr, fill_hdr, b_cell
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+    r2 = 2
+    for y in (2023, 2024, 2025):
+        q_max = 3 if y == 2025 else 4
+        for q in range(1, q_max + 1):
+            for route, pil in (("Turku-Rauma", 640), ("Turku-Hanko", 590), ("Turku-Stockholm", 980)):
+                mgo = round(float(715.0 + 18.0 * (y - 2023) + rng_tex.normal(0.0, 22.0)), 2)
+                ice = 1.85 if q == 1 else (0.45 if q == 4 else 0.00)
+                ws2.append([f"{y}-Q{q}", route, mgo, pil, ice])
+                for c in range(1, 6):
+                    ws2.cell(r2, c).font = f_body
+                    ws2.cell(r2, c).border = b_cell
+                r2 += 1
+    for i, w in enumerate((12, 18, 18, 18, 26), 1):
+        ws2.column_dimensions[get_column_letter(i)].width = w
+    ws2.freeze_panes = "A2"
+
+    dist_xlsx_path = os.path.join(target_dir, F["dist_energy"])
     wb.save(dist_xlsx_path)
     _, creator, last_by, created, modified = WD.DIST_XLSX_STAMP
     PP.normalize_ooxml(
         dist_xlsx_path,
-        excel=True,
         creator=creator,
         last_by=last_by,
         created=created,
         modified=modified,
+        title="Tampere Works and Turku Terminal Power and Coastal Bunker Ledger 2023-2025",
+        excel=True,
         company=WD.ORG,
-        title="Vienna and Linz Office Lease and Energy Ledger 2024 to 2026",
-    )
-
-    # 3. spare_parts_customs_tariff_schedule.csv (0 customs clearance days inside EU Customs Union)
-    cn_parts = [
-        ("84122180", "Linear hydraulic cylinder subassembly", 2.7),
-        ("85362090", "Automatic circuit breaker contact block", 2.3),
-        ("84818085", "Cryogenic stem seal and bellows kit", 2.2),
-        ("90318020", "Optical rotary encoder disc module", 0.0),
-        ("84137081", "Centrifugal impeller shaft cartridge", 1.7),
-        ("84148078", "Rotary compressor stator vane set", 2.2),
-        ("84814010", "High-pressure steel manifold relief block", 2.2),
-    ]
-    origins = ["EU_INTERNAL", "SWITZERLAND_EFTA", "UNITED_KINGDOM", "JAPAN_EPA", "UNITED_STATES", "SOUTH_KOREA_FTA"]
-    duty_mult = {"EU_INTERNAL": 0.0, "SWITZERLAND_EFTA": 0.0, "UNITED_KINGDOM": 0.0, "JAPAN_EPA": 0.25, "UNITED_STATES": 1.0, "SOUTH_KOREA_FTA": 0.0}
-    lead_ranges = {
-        "EU_INTERNAL": (0, 1),
-        "SWITZERLAND_EFTA": (2, 6),
-        "UNITED_KINGDOM": (4, 10),
-        "JAPAN_EPA": (8, 19),
-        "UNITED_STATES": (7, 21),
-        "SOUTH_KOREA_FTA": (9, 22),
-    }
-    cust_rows = []
-    for yr in (2024, 2025, 2026):
-        for cn, desc, mfn in cn_parts:
-            for orig in origins:
-                eff = round(mfn * duty_mult[orig], 2)
-                lo_d, hi_d = lead_ranges[orig]
-                lead = int(rng_tex.integers(lo_d, hi_d))
-                cust_rows.append([yr, cn, desc, orig, f"{mfn:.2f}", f"{eff:.2f}", lead])
-    _write_csv(
-        os.path.join(target_dir, WD.FILES["dist_customs"]),
-        ["tariff_year", "eu_cn8_code", "part_description", "origin_zone", "mfn_duty_pct", "effective_duty_pct", "customs_clearance_days"],
-        cust_rows,
     )
 
     return {
-        "units": len(unit_rows_shuf),
-        "insp_clean": len(insp_clean),
-        "insp_raw": len(insp_raw),
-        "insp_dups": insp_dups,
-        "appr_clean": len(appr_clean),
-        "appr_raw": len(appr_raw),
-        "appr_dups": appr_dups,
-        "daily_rows": len(daily_rows),
+        "assay_rows": len(assay_rows),
+        "sample_rows": len(sample_rows),
+        "cfg_rows": len(cfg_rows),
+        "spell_rows": len(spell_rows),
+        "silo_rows": len(silo_rows),
         "batch_rows": len(batch_rows),
-        "ev_clean": n_ev_clean,
-        "ev_raw": len(ev_final),
-        "ev_void": n_void,
-        "timetable_rows": len(tt_rows),
+        "quarry_rows": len(quarry_rows),
+        "sched_rows": len(sched_rows),
+        "rail_rows": len(rail_rows),
     }
 
 
 if __name__ == "__main__":
-    out_dir = os.path.join(os.path.dirname(HERE), "target")
-    info = generate_pack(out_dir)
-    print("Generated pack:", info)
+    out_dir = os.path.join(TASK_DIR, "target")
+    print(generate_pack(out_dir))

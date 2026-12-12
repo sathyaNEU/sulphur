@@ -10,12 +10,12 @@
   "objective": "descriptive-distribution",
   "shape": "04",
   "answer_shape": "defined-metric",
-  "weight": "measurement",
+  "weight": "modeling",
   "decision_type": "dial_setting",
   "answer_unit": "currency",
   "scoring_unit": "per certified output",
   "answer": "Set the 2026 contractual quality-guarantee surcharge dials across Pohjola Massatutkimus Oy six bulk mineral streams (< EUR 12 -> EUR 12/kt, [12, 18) -> EUR 18/kt, [18, 24) -> EUR 24/kt, >= EUR 24 -> EUR 30/kt on unrounded composite exposure E_g) to EUR 30/kt for Dolomite Gravel (EUR 27.23/kt) and Talc Powder (EUR 26.60/kt), EUR 24/kt for Quartz Sand (EUR 21.20/kt), and EUR 18/kt for Apatite Concentrate (EUR 15.73/kt), Olivine Grit (EUR 14.88/kt), and Feldspar Fines (EUR 14.57/kt).",
-  "answer_source": "task6/generator/core.py, seed 61601",
+  "answer_source": "task6/generator/results.py and task6/submission.md, seed 61601",
   "gap": [
     "objective",
     "time"
@@ -46,7 +46,7 @@
     "superseded preliminary 2026 operating parameter rows flagged by ratification timestamp in the controller schedule"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "statistical_office_head",
+  "role_family": "operations_director",
   "forum": "customer_or_counterparty",
   "forcing_event": "audit_or_inspection",
   "org_family": "manufacturer",
@@ -66,16 +66,16 @@
     "people": [
       "Reino Voutilainen",
       "Birgitta Koistinen",
-      "Aapo Väisänen",
+      "Aapo V\u00e4is\u00e4nen",
       "Liisa Koski",
-      "Airi Myllymäki",
+      "Airi Myllym\u00e4ki",
       "Jani Lappalainen",
       "Tapio Karvinen"
     ]
   },
   "spine": {
     "file": "lot_impurity_assays_2023_2025.csv",
-    "rows": 54000,
+    "rows": 54420,
     "entity": "one row is one shipped 64-tonne barge lot composite laboratory impurity assay reading for one mineral stream",
     "grain": "mineral_stream x barge_lot_id",
     "source": "synthetic"
@@ -87,9 +87,9 @@
   "opening_move": "question-first",
   "question_form": "how-much",
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "under",
-    "deliverable set": "pptx+xlsx"
+    "question form": "how-much",
+    "second-sentence opener": "for",
+    "deliverable set": "json+xlsx"
   },
   "driver": "Setting Pohjola Massatutkimus Oy 2026 contractual quality-guarantee surcharge dials across six Finnish bulk mineral streams requires deconvolving three distinct statistical distributions whose conventional estimators pass routine diagnostics while mispricing five of six streams. First, historical barge laboratory assays homogenize varying numbers of 2-kg sampling spears recorded in a separate field sampling log with zero mean shift, so raw empirical exceedances and single-file lot block-resampling confound between-lot variance with within-lot probe noise and miss true commercial barge-lot rejection rates in opposite directions across Feldspar Fines, Quartz Sand, and Dolomite Gravel. Second, inline blending controllers serve cached quality certificates during upstream analyzer outages and log stale-certificate fallback spells only for outage duration past the active cache validity timer recorded in controller configuration history, left-truncating short outages so historical averages, linear TTL regressions, and untruncated duration fits misstate nonlinear 2026 exposure under ratified timer changes on Dolomite Gravel, Olivine Grit, and Apatite Concentrate. Third, daily silo discharge quality correlates closely with daily bulk quarry contaminant in 2023 to 2025 while each stream chute draws selectively from a specific vertical bulk-density stratum of incoming kiln batches, so bulk contaminant and density regressions predict no change against 2026 quarry bench assays whose one-dimensional marginal distributions are identical to history while their joint density-contaminant stratification reverses, mispricing Talc Powder, Apatite Concentrate, and Olivine Grit.",
   "driver_concrete": "Pohjola Massatutkimus Oy sets 2026 quality-guarantee surcharge dials to EUR 30/kt for Dolomite Gravel (EUR 27.23/kt) and Talc Powder (EUR 26.60/kt), EUR 24/kt for Quartz Sand (EUR 21.20/kt), and EUR 18/kt for Apatite Concentrate (EUR 15.73/kt), Olivine Grit (EUR 14.88/kt), and Feldspar Fines (EUR 14.57/kt) by fitting per-stream heteroskedastic variance-component support models for true barge-lot impurity exceedance (> 14.0), left-truncated cache-TTL outage renewal MLEs for 2026 stale-certificate fallback hours, and vertical-silo density-stratum receptor mixing weights projected onto marginal-invariant 2026 quarry bench assays.",

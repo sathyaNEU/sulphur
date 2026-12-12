@@ -1,0 +1,328 @@
+{
+  "organization": "Pohjola Massatutkimus Oy",
+  "specification": "Pohjola 2026 Bulk-Mineral Quality Tariff Specification",
+  "plan_year": 2026,
+  "as_of_date": "2025-10-20",
+  "archive_window": "2023-01-01 to 2025-09-30",
+  "ratified_schedule_date": "2025-10-14",
+  "recommendation": "For 2026 under the Pohjola 2026 Bulk-Mineral Quality Tariff Specification, set quality-guarantee surcharge dials to EUR 30/kt for Dolomite Gravel and Talc Powder, EUR 24/kt for Quartz Sand, and EUR 18/kt for Apatite Concentrate, Olivine Grit, and Feldspar Fines (no stream qualifies for EUR 12/kt).",
+  "tariff_rule": {
+    "composite_formula": "E_g = 0.042 * R1_g + 0.055 * R2_g + 0.055 * R3_g (unrounded EUR/kt)",
+    "weights_eur_kt": {
+      "R1_barge_lot_impurity": 0.042,
+      "R2_stale_fallback_hours": 0.055,
+      "R3_chute_offgrade_rate": 0.055
+    },
+    "dial_boundaries_eur_kt": {
+      "EUR 12/kt": "E_g < 12.0",
+      "EUR 18/kt": "12.0 <= E_g < 18.0",
+      "EUR 24/kt": "18.0 <= E_g < 24.0",
+      "EUR 30/kt": "E_g >= 24.0"
+    }
+  },
+  "dial_summary": {
+    "EUR 30/kt": [
+      "Dolomite Gravel",
+      "Talc Powder"
+    ],
+    "EUR 24/kt": [
+      "Quartz Sand"
+    ],
+    "EUR 18/kt": [
+      "Apatite Concentrate",
+      "Olivine Grit",
+      "Feldspar Fines"
+    ],
+    "EUR 12/kt": []
+  },
+  "streams": [
+    {
+      "stream_name": "Dolomite Gravel",
+      "site": "Turku Terminal",
+      "silo_unit": "Silo-C",
+      "planned_volume_kt_2026": 510.0,
+      "ratified_cache_ttl_2026_hours": 2.0,
+      "surcharge_dial_2026": "EUR 30/kt",
+      "surcharge_dial_eur_per_kt": 30,
+      "unrounded_composite_exposure_eur_per_kt": 27.2276,
+      "nearest_boundary_eur_per_kt": 24.0,
+      "boundary_margin_eur_per_kt": 3.2276,
+      "cartesian_worst_margin_eur_per_kt": 2.6824,
+      "component_rates_2026": {
+        "barge_lot_impurity_rejection_per_1000_lots": 176.9357,
+        "stale_certificate_fallback_hours_per_1000_analyzer_hours": 295.4506,
+        "silo_chute_offgrade_discharge_per_1000_kt": 64.4814
+      },
+      "component_exposures_eur_per_kt": {
+        "barge_lot_impurity": 7.4313,
+        "stale_certificate_fallback": 16.2498,
+        "silo_chute_offgrade_discharge": 3.5465
+      },
+      "specification_bands": {
+        "barge_lot_impurity_per_1000_lots": [
+          171.6277,
+          185.1192
+        ],
+        "stale_certificate_fallback_per_1000_analyzer_hours": [
+          286.5871,
+          309.3029
+        ],
+        "silo_chute_offgrade_per_1000_kt": [
+          62.5469,
+          66.4158
+        ]
+      }
+    },
+    {
+      "stream_name": "Talc Powder",
+      "site": "Tampere Works",
+      "silo_unit": "Silo-E",
+      "planned_volume_kt_2026": 240.0,
+      "ratified_cache_ttl_2026_hours": 4.8,
+      "surcharge_dial_2026": "EUR 30/kt",
+      "surcharge_dial_eur_per_kt": 30,
+      "unrounded_composite_exposure_eur_per_kt": 26.5977,
+      "nearest_boundary_eur_per_kt": 24.0,
+      "boundary_margin_eur_per_kt": 2.5977,
+      "cartesian_worst_margin_eur_per_kt": 1.0666,
+      "component_rates_2026": {
+        "barge_lot_impurity_rejection_per_1000_lots": 61.9584,
+        "stale_certificate_fallback_hours_per_1000_analyzer_hours": 118.9146,
+        "silo_chute_offgrade_discharge_per_1000_kt": 317.3655
+      },
+      "component_exposures_eur_per_kt": {
+        "barge_lot_impurity": 2.6023,
+        "stale_certificate_fallback": 6.5403,
+        "silo_chute_offgrade_discharge": 17.4551
+      },
+      "specification_bands": {
+        "barge_lot_impurity_per_1000_lots": [
+          57.1743,
+          77.0406
+        ],
+        "stale_certificate_fallback_per_1000_analyzer_hours": [
+          115.308,
+          123.0501
+        ],
+        "silo_chute_offgrade_per_1000_kt": [
+          294.0043,
+          332.6603
+        ]
+      }
+    },
+    {
+      "stream_name": "Quartz Sand",
+      "site": "Turku Terminal",
+      "silo_unit": "Silo-A",
+      "planned_volume_kt_2026": 420.0,
+      "ratified_cache_ttl_2026_hours": 6.4,
+      "surcharge_dial_2026": "EUR 24/kt",
+      "surcharge_dial_eur_per_kt": 24,
+      "unrounded_composite_exposure_eur_per_kt": 21.2048,
+      "nearest_boundary_eur_per_kt": 24.0,
+      "boundary_margin_eur_per_kt": 2.7952,
+      "cartesian_worst_margin_eur_per_kt": 2.4925,
+      "component_rates_2026": {
+        "barge_lot_impurity_rejection_per_1000_lots": 213.9316,
+        "stale_certificate_fallback_hours_per_1000_analyzer_hours": 44.7396,
+        "silo_chute_offgrade_discharge_per_1000_kt": 177.4371
+      },
+      "component_exposures_eur_per_kt": {
+        "barge_lot_impurity": 8.9851,
+        "stale_certificate_fallback": 2.4607,
+        "silo_chute_offgrade_discharge": 9.759
+      },
+      "specification_bands": {
+        "barge_lot_impurity_per_1000_lots": [
+          207.5136,
+          220.3495
+        ],
+        "stale_certificate_fallback_per_1000_analyzer_hours": [
+          43.3974,
+          46.5654
+        ],
+        "silo_chute_offgrade_per_1000_kt": [
+          172.114,
+          182.7602
+        ]
+      }
+    },
+    {
+      "stream_name": "Apatite Concentrate",
+      "site": "Turku Terminal",
+      "silo_unit": "Silo-F",
+      "planned_volume_kt_2026": 365.0,
+      "ratified_cache_ttl_2026_hours": 2.8,
+      "surcharge_dial_2026": "EUR 18/kt",
+      "surcharge_dial_eur_per_kt": 18,
+      "unrounded_composite_exposure_eur_per_kt": 15.7336,
+      "nearest_boundary_eur_per_kt": 18.0,
+      "boundary_margin_eur_per_kt": 2.2664,
+      "cartesian_worst_margin_eur_per_kt": 1.0042,
+      "component_rates_2026": {
+        "barge_lot_impurity_rejection_per_1000_lots": 87.607,
+        "stale_certificate_fallback_hours_per_1000_analyzer_hours": 139.75,
+        "silo_chute_offgrade_discharge_per_1000_kt": 79.4148
+      },
+      "component_exposures_eur_per_kt": {
+        "barge_lot_impurity": 3.6795,
+        "stale_certificate_fallback": 7.6863,
+        "silo_chute_offgrade_discharge": 4.3678
+      },
+      "specification_bands": {
+        "barge_lot_impurity_per_1000_lots": [
+          81.3305,
+          105.509
+        ],
+        "stale_certificate_fallback_per_1000_analyzer_hours": [
+          135.5575,
+          143.9425
+        ],
+        "silo_chute_offgrade_per_1000_kt": [
+          74.0466,
+          88.7062
+        ]
+      }
+    },
+    {
+      "stream_name": "Olivine Grit",
+      "site": "Tampere Works",
+      "silo_unit": "Silo-D",
+      "planned_volume_kt_2026": 285.0,
+      "ratified_cache_ttl_2026_hours": 14.5,
+      "surcharge_dial_2026": "EUR 18/kt",
+      "surcharge_dial_eur_per_kt": 18,
+      "unrounded_composite_exposure_eur_per_kt": 14.8837,
+      "nearest_boundary_eur_per_kt": 12.0,
+      "boundary_margin_eur_per_kt": 2.8837,
+      "cartesian_worst_margin_eur_per_kt": 1.1076,
+      "component_rates_2026": {
+        "barge_lot_impurity_rejection_per_1000_lots": 67.8126,
+        "stale_certificate_fallback_hours_per_1000_analyzer_hours": 48.876,
+        "silo_chute_offgrade_discharge_per_1000_kt": 169.9523
+      },
+      "component_exposures_eur_per_kt": {
+        "barge_lot_impurity": 2.8481,
+        "stale_certificate_fallback": 2.6882,
+        "silo_chute_offgrade_discharge": 9.3474
+      },
+      "specification_bands": {
+        "barge_lot_impurity_per_1000_lots": [
+          46.7559,
+          86.2718
+        ],
+        "stale_certificate_fallback_per_1000_analyzer_hours": [
+          43.9449,
+          61.2325
+        ],
+        "silo_chute_offgrade_per_1000_kt": [
+          163.2033,
+          183.674
+        ]
+      }
+    },
+    {
+      "stream_name": "Feldspar Fines",
+      "site": "Tampere Works",
+      "silo_unit": "Silo-B",
+      "planned_volume_kt_2026": 310.0,
+      "ratified_cache_ttl_2026_hours": 5.8,
+      "surcharge_dial_2026": "EUR 18/kt",
+      "surcharge_dial_eur_per_kt": 18,
+      "unrounded_composite_exposure_eur_per_kt": 14.5723,
+      "nearest_boundary_eur_per_kt": 12.0,
+      "boundary_margin_eur_per_kt": 2.5723,
+      "cartesian_worst_margin_eur_per_kt": 1.7355,
+      "component_rates_2026": {
+        "barge_lot_impurity_rejection_per_1000_lots": 122.732,
+        "stale_certificate_fallback_hours_per_1000_analyzer_hours": 41.9329,
+        "silo_chute_offgrade_discharge_per_1000_kt": 129.2946
+      },
+      "component_exposures_eur_per_kt": {
+        "barge_lot_impurity": 5.1547,
+        "stale_certificate_fallback": 2.3063,
+        "silo_chute_offgrade_discharge": 7.1112
+      },
+      "specification_bands": {
+        "barge_lot_impurity_per_1000_lots": [
+          104.377,
+          142.2311
+        ],
+        "stale_certificate_fallback_per_1000_analyzer_hours": [
+          40.3224,
+          43.3154
+        ],
+        "silo_chute_offgrade_per_1000_kt": [
+          125.4158,
+          134.1194
+        ]
+      }
+    }
+  ],
+  "chronological_2025_checks": {
+    "F1_barge_v8_exceedance_rmse_per_1000": {
+      "golden": 15.0633,
+      "direct": 90.8555,
+      "rigorous": 56.9482,
+      "pooled_icc": 32.3592,
+      "inv_sqrt_v": 70.1224,
+      "over": 113.559
+    },
+    "F2_fallback_L4h_rate_rmse_per_1000h": {
+      "golden": 13.0115,
+      "direct": 151.6135,
+      "rigorous": 54.2525,
+      "untruncated": 77.6584,
+      "over": 206.1044
+    },
+    "F3_divergent_layer_chute_rmse_per_1000kt": {
+      "golden": 15.6576,
+      "direct": 41.0369,
+      "rigorous": 27.146,
+      "bulk_plus_rho": 25.9653,
+      "pooled_layers": 28.2772,
+      "over": 58.1756
+    },
+    "composite_error_ratios_vs_golden": {
+      "golden": 1.0,
+      "direct": 6.768,
+      "rigorous": 3.228,
+      "one_fact": 3.308,
+      "over": 9.031
+    }
+  },
+  "specification_sensitivity_summary": {
+    "single_step_variants_tested": 36,
+    "cartesian_crosses_tested": 1728,
+    "dial_flips_across_cartesian_crosses": 0,
+    "worst_cartesian_margin_eur_per_kt": 1.0042,
+    "worst_cartesian_stream": "Apatite Concentrate"
+  },
+  "archive_reconciliation": {
+    "schedule_raw_rows": 12,
+    "schedule_ratified_rows": 6,
+    "schedule_prelim_excluded": 6,
+    "assays_raw_rows": 54420,
+    "assays_unique_lots": 54000,
+    "assays_dups_removed": 420,
+    "sampling_raw_rows": 54260,
+    "sampling_unique_lots": 54000,
+    "sampling_dups_removed": 260,
+    "sampling_fi_date_rows": 15171,
+    "cache_cfg_rows": 720,
+    "fallback_raw_rows": 11846,
+    "fallback_unique_spells": 11666,
+    "fallback_dups_removed": 180,
+    "silo_raw_rows": 6099,
+    "silo_unique_days": 6024,
+    "silo_dups_removed": 75,
+    "kiln_raw_rows": 54768,
+    "kiln_unique_batches": 54458,
+    "kiln_dups_removed": 310,
+    "quarry_2026_cores": 10800
+  },
+  "excluded_auxiliary_files": [
+    "finnish_rail_freight_tariffs_2023_2025.csv",
+    "tampere_turku_energy_and_barge_costs_2023_2025.xlsx"
+  ]
+}
