@@ -1,15 +1,15 @@
 {
  "task": "task33",
- "status": "RUNS",
+ "status": "DESIGN",
  "domain": "physical-environmental-sciences",
- "subdomain": "environmental-monitoring-exceedance",
+ "subdomain": "sensor-calibration-measurement",
  "objective": "data-quality-monitoring",
- "stage": 6,
- "stage_name": "runs",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-12",
  "doctrine": "independent-steps-2026-12-07",
- "architecture": 6,
- "resume": "arch 6 Response 1 scored 60.0/100 (S1 missed 0/7 and call missed, but S2 made 7/7 and S3 made 7/7); awaiting author go-ahead to REDESIGN Steps 2 & 3 (or re-root) while preserving S1 lesson L132",
+ "architecture": 7,
+ "resume": "Architecture 7 designed and proved in generator/core.py (seed 3307, CORE PASS level 5, min margin/spread 5.15x, 0 closed strategies, 0/6 house-template tells); ready for /build task33 from stage 3",
  "history": [
   {
    "date": "2026-12-07",
@@ -198,6 +198,10 @@
   {
    "date": "2026-12-12",
    "event": "RUNS (architecture 6 Response 1 saved verbatim to runs/arch6/run1.md): call missed (flagged Klontal 419.18 h and cleared Albula 295.15 h vs golden Albula 416.1 h flagged and Klontal 290.0 h routine), Step 1 Turbidity completely stumped (0/7 in-band: ALP-ALB 83.09 vs 206.89, ALP-KLO 215.48 vs 85.80, ALP-REU 114.08 vs 202.26; logged L132), but Step 2 Nitrate MADE 7/7 (ALP-BIN 277.20, ALP-MAG 84.00 exact; logged R153 because PDF Sec 4.1 stated the 48h cache-TTL mechanism) and Step 3 Conductance MADE 7/7 (ALP-ENG 314.40, ALP-SIM 34.37; logged R154 because PDF Sec 5.1 printed the SI hydraulic formula). Exact v6 counterfactual score 60.0/100 (0 REC + 0 S1 + 25 S2 + 25 S3 + 10 IF): fails the <50 bar (1 of 3 hard steps missed); route REDESIGN (keep S1 bed-silt freshet rebound, replace S2 & S3 with unhinted latent stumps)."
+  },
+  {
+   "date": "2026-12-12",
+   "event": "architecture 7 designed (stump-architect, full refresh into Chilean solar radiometry accreditation metrology AURCC after arch 6 Response 1 at 60.0/100 and 2026-12-11 open-lesson/house-template audit): three genuinely open all-hard steps (state_dependent_observation_intensity bidirectional 2-state MMPP MLE, customer_specific_response altitude-masked manifold gauge-pressure interaction, dated_cause_by_own_metric de-synopted own-norm cascade onset), 0 closed strategies, 0/6 house-template tells, zero mechanism specs in PDF; core.py seed 3307 CORE PASS level 5 (min margin/spread 5.15x, 64/64 variants, 6/6 +-20% forcing perturbations, 5/5 seeds call match, 0/7 in-band on all 3 steps under rigorous route, 10/100 reflex/rigorous/cutoff/generous/hedge, 35/100 two-lost); card v7 registered (0 BLOCK, 1 WARN skeleton.house_lesson); prompt.txt voice-check 29/29 PASS; ready for /build from stage 3"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -302,7 +306,7 @@
   "verdict": "WARN (template.chain_near against task29, repeat.deliverables against task39; 0 BLOCK); surface PASS"
  },
  "returned": [],
- "prompt_rewritten": true,
+ "prompt_rewritten": false,
  "architecture_4_record": {
   "core": {
    "file": "generator/core.py",

@@ -1,165 +1,118 @@
 {
   "task": "task33",
   "project": "sulfur",
-  "architecture": "v6",
-  "drawn": "2026-12-11",
-  "slot_note": "Full refresh of task33 into Swiss alpine hydro-chemical exceedance monitoring (AHMI-WQM-2027, CHF) after v1-v5; Level 5 with three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three zero-accepted-task open lessons (rebound_after_window, served_state_outlives_source_failure, exposure_basis_decoupled) on three disjoint axes (when, what, unit) proved in task33/generator/core.py (seed 3306).",
+  "architecture": "v7",
+  "drawn": "2026-12-12",
+  "slot_note": "Full Architecture 7 refresh into Chilean solar radiometry accreditation metrology (AURCC) on three genuinely open lessons (0 closed strategies, 0 approved-method reuse, 0/6 house-template tells).",
   "domain": "physical-environmental-sciences",
   "client_domain": "physical-environmental-sciences",
-  "subdomain": "environmental-monitoring-exceedance",
-  "niche": "Alpine Hydro-Chemical Monitoring Institute (AHMI) 2027 Swiss Waters Protection statutory compliance filing flagging which of seven alpine river catchments meet or exceed 340.0 annual exceedance-hours across glacial-silt turbidity (hydropower flushing bed-silt freshet rebound), optical nitrate (wireless sub-sonde 48h SCADA TTL cache carryover across rising vs falling limbs with central-lab reference splits), and winter road-salt specific conductance (sub-daily Schwall/Sunk powerhouse hydraulic-head discharge peaking).",
+  "subdomain": "sensor-calibration-measurement",
+  "niche": "Andean University Radiometry & Calibration Consortium (AURCC) biennial ISO/IEC 17025 accreditation audit certifying seven northern Chilean high-altitude solar radiometry observatories against a 420.0 annual out-of-tolerance measurement-hour ceiling across continuous-time state-dependent pyranometer check occupancy, opposite-signed ventilated pyrheliometer manifold pressure-balance thermal drift, and de-synopted own-norm onset dating of cross-network spectral tracker fault cascades.",
   "objective": "data-quality-monitoring",
-  "shape": "07",
+  "shape": "10",
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "Flag four of the seven Swiss alpine catchments for mandatory 2027 statutory remediation and escalated telemetry alerting under Standard AHMI-WQM-2027 (>= 340.0 expected annual statutory exceedance-hours): Reuss Goschenen (ALP-REU, 1,157.7 hours), Engelberg Aa (ALP-ENG, 516.0 hours), Binnatal Headwater (ALP-BIN, 439.6 hours), and Albula Gorge (ALP-ALB, 416.1 hours). Keep Klontal Outlet (ALP-KLO, 290.0 hours), Maggia Upper (ALP-MAG, 253.4 hours), and Simme Lenk (ALP-SIM, 243.9 hours) on routine surveillance.",
-  "answer_source": "task33/generator/core.py, seed 3306, golden row of the core table (CORE PASS level 5)",
+  "answer": "4 Suspended (Atacama Crest 815.1 h, Pampa Salar 512.0 h, Huasco Bench 497.5 h, Elqui Ridge 453.4 h) | 3 Certified (Copiapo Mesa 369.2 h, Vallenar Basin 344.7 h, Taltal Bluff 327.6 h) against 420.0 h/yr.",
+  "answer_source": "task33/generator/core.py, seed 3307",
   "gap": [
     "objective",
-    "time"
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G13",
     "G12",
-    "G2"
+    "G16",
+    "G3"
   ],
-  "gate_g": "signal_vs_noise_or_hold",
-  "calibration_form": "gold_standard_subsample",
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "none",
   "stump_strategy": "informative_censoring",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_standard",
+  "context_artifact": "published_series",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning all daily telemetry logs, multi-reservoir flushing campaigns, sub-sonde refresh tables, accredited central-lab IC splits, and 4-hour powerhouse dispatch feeds and reading AHMI-WQM-2027 literally, a careful but hurried analyst fits a clean in-window flush model plus non-flush flow spline with a 14-day post-flush dummy (missing bed-silt freshet rebound so ALP-ALB drops from 206.9 to 84.6h while ALP-KLO jumps from 85.8 to 228.4h), calibrates raw composite nitrate telemetry against central-lab splits with concurrent drop flags without replaying 48h sub-sonde TTL carryover (missing rising-limb masking on ALP-BIN 32.4 vs 271.2h and falling-limb inflation on ALP-MAG 358.8 vs 84.0h), and fits a daily-mean salt-to-discharge spline with daily-mean MW (missing 4-hour Schwall/Sunk hydraulic-head discharge peaking so ALP-ENG drops from 316.0 to 79.9h while ALP-SIM jumps from 30.5 to 432.0h), flagging ALP-KLO, ALP-MAG, ALP-REU, and ALP-SIM instead of ALP-ALB, ALP-BIN, ALP-ENG, and ALP-REU (0 of 3 open true positives, 3 of 3 false positives, 10/100 on the v6 rubric).",
-  "domain_test": "Every decisive estimate is native Swiss alpine hydro-chemical exceedance physics and environmental telemetry metrology: hydropower reservoir sediment-flushing shear deposition vs critical-discharge gravel-bed resuspension, flow-weighted multi-sonde SCADA TTL cache deconvolution across rising and falling nitrate hydrograph limbs checked on accredited ion-chromatography splits, and hydropower generation-to-discharge conversion Q = P / (eta * rho * g * H) across high-head Pelton and low-head Francis plants driving sub-daily Schwall/Sunk winter road-salt dilution thresholds; swapping Swiss river basins and water-quality physics for finance, retail, or logistics breaks every governing equation.",
-  "layer2_family": "field_method",
-  "layer2_pattern": "own:hydropower_bed_silt_freshet_rebound_subsonde_ttl_limb_deconvolution_and_schwall_sunk_head_discharge_dilution",
+  "analyst_test": "After cleaning all logs and following every audit term literally, a careful analyst computes raw, LOCF, or non-informative CTMC pyranometer failure shares, fits an unsigned purge-magnitude thermal-drift GLM with high in-file CV R^2, and attributes spectral cascades by earliest alert timestamp or peak residual, inverting all six open observatories (10/100 on the v6 rubric).",
+  "domain_test": "Every decisive estimate is native solar-radiometry metrology: bidirectional state-dependent verification polling vs uplink suppression modeled by continuous-time 2-state MMPP MLE, aspirated pyrheliometer housing gauge-pressure sign masked by a 36 kPa Andean altitude gradient, and regional Andean clear-sky aerosol stripping with own-noise-floor onset dating of spectral tracker cascades; swapping nouns to another domain breaks the barometric altitude masking and radiative-gain threshold physics.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:bidirectional_mmpp_check_occupancy_altitude_masked_manifold_sign_drift_and_desynopted_own_norm_cascade_onset",
   "layer1": [
-    "mixed Swiss DD.MM.YYYY and ISO-8601 timestamps across daily turbidity, 6-hour nitrate, and 4-hour powerhouse dispatch extracts",
-    "legacy pre-2024 cantonal station codes mapped through station_code_crosswalk.csv",
-    "exact duplicate SCADA historian batch rows in turbidity and conductivity archives",
-    "superseded DRAFT_2026 operating permit tabs beside APPROVED_2027 in 2027 concession, nitrate, and Art. 39a workbooks",
-    "unlabelled non-compliance Swiss alpine groundwater temperature and lake bathymetry distractor files"
+    "mixed ISO-8601 and Chilean DD-MM-YYYY timestamps across check logs and hourly telemetry",
+    "exact duplicate telemetry upload batches requiring key-level deduplication",
+    "mixed kPa and hPa pressure unit columns in weekly facility barometry logs",
+    "sensor mount serial re-assignments across maintenance cycles",
+    "two unlabelled geophysical distractor archives (geomagnetic magnetometer hourly log and seismic microtremor survey)"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "compliance_or_audit",
+  "role_family": "research_desk",
   "scoring_unit": "other",
   "spine": {
-    "file": "powerhouse_dispatch_4h_2022_2026.csv",
-    "rows": 75600,
-    "entity": "one row is one 4-hour winter dispatch block for one upstream hydropower powerhouse feeding one Swiss alpine catchment: electrical generation MW, operating status, and block timestamp",
-    "grain": "powerhouse x 4h_block",
+    "file": "spectral_residuals_hourly.csv",
+    "rows": 76650,
+    "entity": "one row is one daylight hour of clear-sky spectral irradiance residual telemetry for one Chilean solar radiometry observatory",
+    "grain": "observatory x daylight_hour",
     "source": "synthetic"
   },
-  "forum": "regulator_or_inspector",
-  "forcing_event": "statutory_or_regulatory_filing",
-  "org_family": "research_or_statistics_office",
+  "forum": "auditor",
+  "forcing_event": "audit_or_inspection",
+  "org_family": "university_or_school",
   "world": {
-    "geography": "Switzerland (seven invented Swiss alpine river catchment stations across Graubunden, Valais, Obwalden, Glarus, Ticino, Uri, and Bernese Oberland)",
-    "currency": "CHF",
-    "org_type": "Alpine Hydro-Chemical Monitoring Institute (AHMI), an independent Swiss environmental monitoring and compliance statistics institute operating continuous river water-quality telemetry across seven alpine catchments",
+    "geography": "Chile (seven invented high-altitude solar radiometry observatories across Antofagasta, Atacama, and Coquimbo regions)",
+    "currency": "CLP",
+    "org_type": "Andean University Radiometry & Calibration Consortium (AURCC), an inter-university atmospheric and solar radiometry metrology consortium operating seven northern Chilean observatories",
     "invented_names": [
-      "Alpine Hydro-Chemical Monitoring Institute",
-      "AHMI-WQM-2027",
-      "ALP-ALB",
-      "ALP-BIN",
-      "ALP-ENG",
-      "ALP-KLO",
-      "ALP-MAG",
-      "ALP-REU",
-      "ALP-SIM",
-      "Albula Gorge",
-      "Binnatal Headwater",
-      "Engelberg Aa",
-      "Klontal Outlet",
-      "Maggia Upper",
-      "Reuss Goschenen",
-      "Simme Lenk"
+      "Andean University Radiometry & Calibration Consortium",
+      "Atacama Crest",
+      "Copiapo Mesa",
+      "Elqui Ridge",
+      "Huasco Bench",
+      "Pampa Salar",
+      "Taltal Bluff",
+      "Vallenar Basin"
     ],
     "people": [
-      "Marco Wirz",
-      "Evelin Frey",
-      "Hamza Weber",
-      "Joanna Bachmann",
-      "Andrea Roth"
+      "David Jaramillo",
+      "Francisco Almonacid",
+      "Viviana Montecinos",
+      "Paola Cáceres",
+      "Rubén Vega"
     ]
   },
   "deliverables": [
-    "ahmi_compliance_grid_2027.xlsx",
-    "ahmi_inspectorate_briefing_2027.pptx"
+    "aurcc_observatory_status.csv",
+    "aurcc_accreditation_workbook.xlsx",
+    "aurcc_accreditation_briefing.pptx"
   ],
   "opening_move": "question-first",
   "question_form": "how-many",
-  "driver": "Flagging alpine river catchments against a uniform annual exceedance-hour statutory trigger turns on summing three disjoint hydro-chemical streams whose standard in-file models each pass reassuring diagnostics while mis-signing the 2027 compliance call on a distinct axis: low-outflow throttled hydropower sediment flushes cut in-window turbidity spikes yet deposit fine silt onto the gravel bed that sits dormant during calm post-flush baseflow and rebounds exponentially during later high-flow natural freshets; distributed wireless nitrate micro-sondes with uniform raw drop rates continue serving stale cached values through a 48-hour SCADA TTL after refresh failures so composite readings never flatline, unconditional lab bias looks near zero, and concurrent drop flags carry zero signal while rising-limb masking and falling-limb peak-lock invert opposite basins; and sub-daily hydropower peaking swings 4-hour river discharge across a nonlinear road-salt dilution threshold while leaving daily mean discharge and daily flow-weighted mean conductivity strictly unchanged.",
-  "driver_concrete": "AHMI flags ALP-REU (1,157.7h), ALP-ENG (516.0h), ALP-BIN (439.6h), and ALP-ALB (416.1h) over ALP-KLO (290.0h), ALP-MAG (253.4h), and ALP-SIM (243.9h) against the 340.0h statutory line by modeling multi-reservoir bed-silt deposition and freshet-shear resuspension rebound (ALP-ALB 206.9 vs 84.6h naive; ALP-KLO 85.8 vs 228.4h), replaying sub-sonde 48h SCADA TTL cache carryover and algebraically deconvolving rising- and falling-limb nitrate bursts checked against central-lab IC splits (ALP-BIN 271.2 vs 32.4h naive; ALP-MAG 84.0 vs 358.8h), and reconstructing 4-hour river discharge via Q = P/(eta*rho*g*H) from high-head Pelton and low-head Francis dispatch logs to integrate Art. 39a hydropeaking dilution probabilities (ALP-ENG 316.0 vs 79.9h naive; ALP-SIM 30.5 vs 432.0h).",
-  "stump": "A careful solver fitting clean in-window flush regressions plus non-flush Q splines with a 14-day calendar lag, calibrating composite nitrate telemetry against central-lab splits with concurrent drop flags, and fitting daily-mean conductivity splines with daily-mean MW flags ALP-KLO (423.3h), ALP-MAG (584.8h), ALP-REU (827.4h), and ALP-SIM (644.2h) while dropping ALP-ALB (251.8h), ALP-BIN (238.3h), and ALP-ENG (271.0h), earning 10/100 on the v6 rubric across reflex, rigorous, calibrated, cutoff, generous, and hedge routes.",
-  "answer_shape": "flagged-set",
-  "weight": "validation",
+  "shell": {
+    "question form": "how-many",
+    "second-sentence opener": "for",
+    "deliverable set": "csv+pptx+xlsx"
+  },
+  "driver": "Certifying monitoring sites against a uniform annual quality-defect tolerance depends on combining three physically disjoint instrument evaluations whose standard in-file models pass diagnostic checks while inverting opposite sites on separate axes: irregular diagnostic checks arrive at continuous-time latent-state-dependent intensities that accelerate on faulted sites and drop on throttled sites so raw shares, duration interpolation, and non-informative Markov chains all misstate true occupancy; a balanced split of oppositely pressurized instrument housings cancels signed adjustment slopes to zero while a large elevation pressure gradient hides the small gauge-pressure sign interaction behind a high-fit unsigned stress curve; and high-gain downstream receivers cross uniform alarm thresholds earlier and peak higher than quiet slow-ramping fault origins so alert-time and severity attribution reverse causality unless shared atmospheric variance is stripped and departures are timed against each site own quiet noise floor.",
+  "driver_concrete": "AURCC suspends Atacama Crest (815.1 h), Pampa Salar (512.0 h), Huasco Bench (497.5 h), and Elqui Ridge (453.4 h) while certifying Copiapo Mesa (369.2 h), Vallenar Basin (344.7 h), and Taltal Bluff (327.6 h) against 420.0 out-of-tolerance hours/year by fitting bidirectional 2-state MMPP occupancy MLE on pyranometer verification checks, reconstructing gauge-pressure signs from weekly barometry across a 36 kPa Andean elevation gradient to model opposite-signed purge-flow thermal drift, and stripping shared synoptic aerosol variation to date multi-site spectral tracker cascades by earliest own-norm departure.",
+  "stump": "A careful solver computing non-informative CTMC or LOCF pyranometer occupancy, fitting an unsigned purge-magnitude drift GLM on quarterly enclosure records, and assigning spectral cascades by earliest alert timestamp or peak deviation suspends Atacama Crest, Copiapo Mesa, Taltal Bluff, and Vallenar Basin while certifying Elqui Ridge, Huasco Bench, and Pampa Salar, earning 10/100 on the v6 rubric.",
+  "answer_shape": "defined-metric",
+  "weight": "measurement",
   "chain_signature": [
     "framing",
-    "data-discovery",
     "assembly-reconciliation",
     "missingness-measurement",
     "modeling",
+    "investigation-loops",
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed 2022-2026 AHMI turbidity, flushing, nitrate, sub-sonde refresh, central-lab IC, conductivity, and 4-hour powerhouse archives; R2 Step 1 (Hard, S1, 25 pts): 2027 glacial-silt turbidity exceedance-hours by catchment via multi-reservoir bed-silt freshet rebound model (F1 ALP-ALB 206.9h, F2 ALP-KLO 85.8h); R3 Step 2 (Hard, S2, 25 pts): 2027 true river nitrate exceedance-hours by catchment via entity-level 48h SCADA TTL cache replay and algebraic deconvolution (F3 ALP-BIN 271.2h, F4 ALP-MAG 84.0h); R4 Step 3 (Hard, S3, 25 pts): 2027 winter road-salt specific-conductance exceedance-hours by catchment via powerhouse hydraulic-head 4-hour discharge reconstruction and exact Poisson-Binomial sub-daily dilution MLE (F5 ALP-ENG 316.0h, F6 ALP-SIM 30.5h); R5 native archive falsification checks F1-F3 (golden normalized RMS discrepancy 0.0143 vs naive 0.950 and rigorous 0.818); R6 Combine (15 pts REC): 2027 statutory compliance flagged set (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU >= 340.0h).",
-  "one_fact_test": "No single sentence rescues more than one-third of results or lands the statutory filing call: naming post-flush bed-silt rebound alone (adding a 30-day post-low-outflow calendar dummy) misses the call and keeps 0% of Step 1; naming stale sub-sonde TTL cache alone (uniformly grossing up by 1/(1-stale_share)) pushes ALP-MAG further wrong, misses the call, and keeps 0% of Step 2; naming sub-daily hydropeaking alone (regressing daily exceedance hours on raw MW peak/trough ratio without hydraulic-head conversion or sub-daily threshold integration) misses the call and keeps 0% of Step 3; fixing any single stump completely on the reflex route lifts score from 10 to 35/100 and still flips 4 of 6 open catchments.",
+  "results": "R1 conformed radiometry archives; R2 Step 1 pyranometer MMPP occupancy (Pampa Salar 303.8 h, Vallenar Basin 94.0 h); R3 Step 2 enclosure manifold-sign thermal drift (Elqui Ridge 200.7 h, Copiapo Mesa 150.0 h); R4 Step 3 de-synopted own-norm spectral tracker faults (Huasco Bench 270.4 h, Taltal Bluff 61.5 h); R5 archive falsification checks F1-F3; R6 ungraded Combine certification call.",
+  "one_fact_test": "No single sentence rescues more than one-third of results (every stump fixed alone adds 25/100 and leaves the call missed at 35/100; every coded one-fact shortcut keeps 0% of its step).",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "mechanism_source": "design_note",
-  "differentiation": {
-    "task33": "Architectures v1-v5 lived in truck strut returns (v1), Corran lighthouse lanterns (v2), Lorne Firth flood gauges (v3), and UK coastal radar oil-slick surveillance (v4-v5); architecture v6 is a full refresh into Swiss alpine hydro-chemical compliance monitoring (AHMI-WQM-2027) on three zero-accepted-task open lessons never used in v1-v5 (rebound_after_window, served_state_outlives_source_failure, exposure_basis_decoupled).",
-    "task27": "task27 models maritime empty-container depot queues outliving portal closures in supply-chain trade-flows; here served_state_outlives_source_failure operates on distributed wireless optical nitrate micro-sondes feeding a flow-weighted SCADA concentrator with rising-limb masking vs falling-limb peak-lock verified against accredited central-lab ion-chromatography splits.",
-    "task35": "task35 performs forensic retail till-refund auditing in accounting-audit-forensic; here exposure_basis_decoupled operates on sub-daily 4-hour hydropower Schwall/Sunk turbine peaking reconstructed via Q = P/(eta*rho*g*H) across high-head Pelton and low-head Francis plants driving nonlinear winter road-salt conductivity thresholds while daily mean discharge and flow-weighted mean conductivity remain invariant.",
-    "task7": "task7 v12 evaluates a randomized day on/off feeder voltage-optimization trial for a US electric utility; here AHMI flags seven Swiss alpine river catchments against a 340.0-hour statutory exceedance line across hydropower flushing bed-silt freshet rebound, 48h sub-sonde SCADA TTL cache carryover verified on central-lab IC splits, and 4-hour Schwall/Sunk hydraulic-head road-salt dilution."
-  },
-  "notes": "Level 5 on the 2026-12-07 spec (full refresh architecture v6): three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF; reflex=10, rigorous=10, calibrated=10, cutoff=10, generous=10, hedge=10, 1-lost=60, 2-lost=35, 1-fixed-alone=35) across three zero-accepted-task open lessons (rebound_after_window, served_state_outlives_source_failure, exposure_basis_decoupled) on three disjoint axes (when, what, unit). CORE PASS level 5 on seed 3306 (64/64 Cartesian variants 0 flips, min margin/spread 4.01x across all 7 stations, 5/5 seeds 3306-3310 Level 5 identical call, 6/6 +/-20% forcing perturbations hold, falsification 57x-66x separation).",
-  "skeleton": {
-    "decision_form": "per_unit_diagnosis",
-    "answer_pattern": "naive_set_swaps_members",
-    "lessons": [
-      "rebound_after_window",
-      "served_state_outlives_source_failure",
-      "exposure_basis_decoupled"
-    ],
-    "mechanisms": [
-      "low_outflow_hydropower_flush_gravel_bed_silt_freshet_rebound",
-      "wireless_subsonde_scada_ttl_cache_rising_falling_limb_asymmetry",
-      "subdaily_schwall_sunk_powerhouse_head_discharge_salt_exceedance"
-    ],
-    "detection": [
-      "natural_experiment_in_record",
-      "record_time_against_event_time",
-      "second_source_at_other_grain"
-    ],
-    "moves": [
-      "replay_event_by_event",
-      "invert_recording_algorithm",
-      "compute_on_joint_path",
-      "variant_sweep_holds_call"
-    ],
-    "file_roles": [
-      "governing_standard",
-      "primary_record",
-      "second_grain_source",
-      "event_timeline",
-      "schedule_or_plan",
-      "reference_register",
-      "unused_distractor"
-    ]
-  },
-  "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "under",
-    "deliverable set": "pptx+xlsx"
-  },
+  "differentiation": {},
   "lineage": [
     {
       "architecture": "v1",
@@ -412,6 +365,63 @@
         "second-sentence opener": "the",
         "deliverable set": "csv+xlsx"
       }
+    },
+    {
+      "architecture": "v6",
+      "fate": "spent 2026-12-12 after platform Response 1 (60.0/100): Step 1 bed-silt freshet rebound stumped 0/7 (L132) and missed call, while Step 2 48h SCADA TTL cache (R153) and Step 3 SI hydropower peaking (R154) were solved 7/7 because the governing PDF printed the TTL spec and SI formula; also blocked under 2026-12-11 rules on closed strategies OS-28/OS-20 and house-template frame (5/6 tells); re-rooted to Chilean solar radiometry metrology (AURCC).",
+      "domain": "physical-environmental-sciences",
+      "objective": "data-quality-monitoring",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "gate_g": "signal_vs_noise_or_hold",
+      "decision_type": "designation_set",
+      "driver": "Flagging alpine river catchments against a uniform annual exceedance-hour statutory trigger turns on summing three disjoint hydro-chemical streams whose standard in-file models each pass reassuring diagnostics while mis-signing the 2027 compliance call on a distinct axis: low-outflow throttled hydropower sediment flushes cut in-window turbidity spikes yet deposit fine silt onto the gravel bed that sits dormant during calm post-flush baseflow and rebounds exponentially during later high-flow natural freshets; distributed wireless nitrate micro-sondes with uniform raw drop rates continue serving stale cached values through a 48-hour SCADA TTL after refresh failures so composite readings never flatline, unconditional lab bias looks near zero, and concurrent drop flags carry zero signal while rising-limb masking and falling-limb peak-lock invert opposite basins; and sub-daily hydropower peaking swings 4-hour river discharge across a nonlinear road-salt dilution threshold while leaving daily mean discharge and daily flow-weighted mean conductivity strictly unchanged.",
+      "driver_concrete": "AHMI flags ALP-REU (1,157.7h), ALP-ENG (516.0h), ALP-BIN (439.6h), and ALP-ALB (416.1h) over ALP-KLO (290.0h), ALP-MAG (253.4h), and ALP-SIM (243.9h) against the 340.0h statutory line by modeling multi-reservoir bed-silt deposition and freshet-shear resuspension rebound (ALP-ALB 206.9 vs 84.6h naive; ALP-KLO 85.8 vs 228.4h), replaying sub-sonde 48h SCADA TTL cache carryover and algebraically deconvolving rising- and falling-limb nitrate bursts checked against central-lab IC splits (ALP-BIN 271.2 vs 32.4h naive; ALP-MAG 84.0 vs 358.8h), and reconstructing 4-hour river discharge via Q = P/(eta*rho*g*H) from high-head Pelton and low-head Francis dispatch logs to integrate Art. 39a hydropeaking dilution probabilities (ALP-ENG 316.0 vs 79.9h naive; ALP-SIM 30.5 vs 432.0h).",
+      "stump": "A careful solver fitting clean in-window flush regressions plus non-flush Q splines with a 14-day calendar lag, calibrating composite nitrate telemetry against central-lab splits with concurrent drop flags, and fitting daily-mean conductivity splines with daily-mean MW flags ALP-KLO (423.3h), ALP-MAG (584.8h), ALP-REU (827.4h), and ALP-SIM (644.2h) while dropping ALP-ALB (251.8h), ALP-BIN (238.3h), and ALP-ENG (271.0h), earning 10/100 on the v6 rubric across reflex, rigorous, calibrated, cutoff, generous, and hedge routes.",
+      "skeleton": {
+        "decision_form": "per_unit_diagnosis",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "rebound_after_window",
+          "served_state_outlives_source_failure",
+          "exposure_basis_decoupled"
+        ],
+        "mechanisms": [
+          "low_outflow_hydropower_flush_gravel_bed_silt_freshet_rebound",
+          "wireless_subsonde_scada_ttl_cache_rising_falling_limb_asymmetry",
+          "subdaily_schwall_sunk_powerhouse_head_discharge_salt_exceedance"
+        ],
+        "detection": [
+          "natural_experiment_in_record",
+          "record_time_against_event_time",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "replay_event_by_event",
+          "invert_recording_algorithm",
+          "compute_on_joint_path",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "schedule_or_plan",
+          "reference_register",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "under",
+        "deliverable set": "pptx+xlsx"
+      }
     }
   ],
   "lineage_shells": [
@@ -439,8 +449,46 @@
       "question form": "other",
       "second-sentence opener": "the",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "under",
+      "deliverable set": "pptx+xlsx"
     }
   ],
-  "architecture_spent": false,
-  "registered": "2026-12-11T20:31:27Z"
+  "notes": "Architecture 7 full refresh after arch 6 Response 1 (60.0/100) and 2026-12-11 open-lesson / house-template audit. Uses three genuinely open lessons (state_dependent_observation_intensity, customer_specific_response, dated_cause_by_own_metric), 0 closed strategies, 0/6 house-template tells, CORE PASS level 5 on seed 3307 with min margin/spread 5.15x.",
+  "skeleton": {
+    "decision_form": "certify_figure_against_line",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "state_dependent_observation_intensity",
+      "customer_specific_response",
+      "dated_cause_by_own_metric"
+    ],
+    "mechanisms": [
+      "bidirectional_alarm_polling_vs_uplink_suppression_mmpp_pyranometer_occupancy",
+      "altitude_masked_aspirated_manifold_gauge_pressure_sign_purge_thermal_drift",
+      "desynopted_own_noise_floor_onset_dating_of_high_gain_spectral_tracker_cascades"
+    ],
+    "detection": [
+      "record_time_against_event_time",
+      "second_source_at_other_grain",
+      "onset_order_against_own_norm"
+    ],
+    "moves": [
+      "em_latent_fit",
+      "per_unit_model_then_rank",
+      "changepoint_on_own_metric",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "event_timeline",
+      "reference_register",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-12T03:56:54Z"
 }
