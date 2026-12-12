@@ -2,8 +2,9 @@
 """task38/generator/docs.py: Generate coralpay_risk_committee_minute_fy28.pdf under task38/target/
 strictly via officepdf.build (Word -> LibreOffice Writer PDF export, clean container metadata).
 
-Pins every WHAT definition (SF1 to SF12) in plain Australian corporate Risk Committee governance
-prose with zero method hints, zero snake_case data column names, and zero em dashes.
+Pins every WHAT definition (SF1 to SF12) and the empirical archive verification standard in plain
+Australian corporate Risk Committee governance prose with zero method hints, zero snake_case
+column names, and zero em dashes.
 """
 import os
 import sys
@@ -56,25 +57,25 @@ def write_minute_pdf(out_dir=WD.TARGET_DIR):
             Paragraph("1 (Least friction)", st["tbl_txt"]),
             Paragraph("Keep Current", st["tbl_txt"]),
             Paragraph("18,400", st["tbl_txt"]),
-            Paragraph("Baseline FY2026/27 velocity caps, historical training pools, QR Merchant breaker only.", st["tbl_txt"]),
+            Paragraph("Baseline FY2026/27 wallet velocity caps, retail-focused endpoint API screening, legacy ATO transfer controls.", st["tbl_txt"]),
         ],
         [
             Paragraph("2", st["tbl_txt"]),
             Paragraph("Rule A", st["tbl_txt"]),
             Paragraph("24,800", st["tbl_txt"]),
-            Paragraph("Tighter PayID P2P and QR Merchant caps, customer app crowd-report pool, PayID P2P and Gig Payout breakers.", st["tbl_txt"]),
+            Paragraph("Tighter PayID P2P and QR Merchant wallet caps, retail-weighted API screening, moderate APP scam controls.", st["tbl_txt"]),
         ],
         [
             Paragraph("3", st["tbl_txt"]),
             Paragraph("Rule B", st["tbl_txt"]),
             Paragraph("33,500", st["tbl_txt"]),
-            Paragraph("Tighter Outbound Remittance and Gig Payout caps, Forensic Desk plus Partner Bank pool, Outbound Remittance and Gig Payout breakers.", st["tbl_txt"]),
+            Paragraph("Tighter Outbound Remittance and Gig Payout wallet caps, elevated cross-border API screening, rail-tailored APP scam and ATO controls.", st["tbl_txt"]),
         ],
         [
             Paragraph("4 (Most friction)", st["tbl_txt"]),
             Paragraph("Rule C", st["tbl_txt"]),
             Paragraph("46,200", st["tbl_txt"]),
-            Paragraph("High-friction caps on all four rails, expanded Forensic Desk and Partner Bank pool, breakers on all four rails.", st["tbl_txt"]),
+            Paragraph("High-friction wallet velocity caps, broad endpoint API screening, and maximum ATO and APP scam controls on all four rails.", st["tbl_txt"]),
         ],
     ]
     opt_table = Table(opt_rows, colWidths=[72, 74, 72, 268])
@@ -115,24 +116,26 @@ def write_minute_pdf(out_dir=WD.TARGET_DIR):
         ),
         Paragraph(
             "1.4 Operational Archive Conventions. Closed FY2024/25 to FY2026/27 exports originate from production "
-            "Australian clearing and compliance systems. Timestamps across compliance exports appear in either "
-            "Australian DD/MM/YYYY or ISO-8601 YYYY-MM-DD formats recorded in UTC, while weekly clearing schedules "
-            "and hour-of-week indices follow Australian Eastern Standard Time (AEST, fixed UTC+10, Monday hour 0 "
-            "through Sunday hour 167). Occasional batch retransmissions appear in raw system extracts; each operational "
-            "event is counted once per unique record identifier.",
+            "Australian clearing, endpoint compliance, and customer dispute systems across three separate operational "
+            "entity registries: monitored digital wallets, commercial API endpoints, and retail and commercial clearing "
+            "accounts. Dates across operational extracts appear in either Australian DD/MM/YYYY or ISO-8601 YYYY-MM-DD "
+            "formats, weekly endpoint ledgers follow Monday-start Australian clearing weeks across 156 consecutive "
+            "weeks, and quarterly account records follow Australian financial quarters FY25Q1 through FY27Q4. "
+            "Occasional batch retransmissions appear in raw system extracts; each operational record is counted once "
+            "per unique record identifier.",
             st["body"],
         ),
-        Paragraph("2. Safeguarding Ceiling and Candidate Configuration Order", st["h1"]),
+        Paragraph("2. Safeguarding Ceiling, Candidate Order, and Empirical Standard", st["h1"]),
         Paragraph(
             "2.1 Safeguarding Test and Additive Identity. For each candidate monitoring configuration, total projected "
             "FY2027/28 annual unmitigated illicit outflows (AUD millions) equal the exact sum of the three disjoint "
-            "annual exposure layers defined in Section 3: Layer 1 (persistent mule-wallet outflows), Layer 2 "
-            "(real-time scam and account-takeover detector leakage), and Layer 3 (multi-hop instant-rail cascade "
-            "outflows), computed from unrounded layer figures prior to rounding for presentation. The Board Risk "
-            "Committee establishes a binding FY2027/28 safeguarding ceiling of AUD 50.00 million. A candidate option "
-            "qualifies only if its total projected FY2027/28 unmitigated illicit outflows fall strictly below "
-            "AUD 50.00 million. CoralPay adopts the least-disruptive qualifying candidate option; if no candidate "
-            "option falls strictly below AUD 50.00 million, CoralPay initiates an emergency platform throttle.",
+            "annual exposure layers defined in Section 3: Layer 1 (persistent mule-wallet illicit outflows), Layer 2 "
+            "(compromised-endpoint scam outflows), and Layer 3 (disputed instant-transfer ATO and APP scam outflows), "
+            "computed from unrounded layer figures prior to rounding for presentation. The Board Risk Committee "
+            "establishes a binding FY2027/28 safeguarding ceiling of AUD 50.00 million. A candidate option qualifies "
+            "only if its total projected FY2027/28 unmitigated illicit outflows fall strictly below AUD 50.00 million. "
+            "CoralPay adopts the least-disruptive qualifying candidate option; if no candidate option falls strictly "
+            "below AUD 50.00 million, CoralPay initiates an emergency platform throttle.",
             st["body"],
         ),
         KeepTogether([
@@ -145,54 +148,66 @@ def write_minute_pdf(out_dir=WD.TARGET_DIR):
             ),
             opt_table,
         ]),
-        Paragraph("3. Independent Annual Exposure Layer Definitions", st["h1"]),
         Paragraph(
-            "3.1 Layer 1: Persistent Mule-Wallet Illicit Outflows. Layer 1 measures projected FY2027/28 annual "
-            "unmitigated illicit outflows from persistent mule wallets across the four NPP rails. The historical "
-            "panel perimeter covers strictly the active FY2024/25 to FY2026/27 monitored wallet cohort; accounts "
-            "closed prior to 1 July 2024 fall outside the active panel. For each rail, unmitigated FY2027/28 "
-            "baseline exposure equals projected FY2027/28 active monitored wallets (per the approved FY2027/28 "
-            "operating volume forecast) multiplied by the continuous active time-in-state prevalence of mule status "
-            "across the monitored panel and the mean verified annualised illicit outflow per active mule wallet-year. "
-            "Each candidate configuration's rail velocity cap reduces that rail's persistent mule outflow by the "
-            "cap reduction fraction filed in the FY2027/28 rule catalogue, leaving the unmitigated residual summed "
-            "across all four rails.",
+            "2.3 Empirical Estimation Basis. All three FY2027/28 outflow layers are empirical estimates derived from "
+            "CoralPay's closed FY2024/25 to FY2026/27 operational records and judged by observable historical archive "
+            "diagnostics prior to Board Risk Committee filing.",
+            st["body"],
+        ),
+        KeepTogether([
+            Paragraph("3. Independent Annual Exposure Layer Definitions", st["h1"]),
+            Paragraph(
+                "3.1 Layer 1: Persistent Mule-Wallet Illicit Outflows. Layer 1 measures projected FY2027/28 annual "
+                "unmitigated illicit outflows from persistent mule wallets across the four NPP rails. The historical "
+                "panel perimeter covers strictly the active FY2024/25 to FY2026/27 monitored wallet cohort; accounts "
+                "closed prior to 1 July 2024 fall outside the active panel. For each rail, unmitigated FY2027/28 "
+                "baseline exposure equals projected FY2027/28 active monitored wallets (per the approved FY2027/28 "
+                "operating volume forecast) multiplied by the continuous active time-in-state prevalence of mule status "
+                "across the monitored panel and the mean verified annualised illicit outflow per active mule wallet-year. "
+                "Each candidate configuration's rail velocity cap reduces that rail's persistent mule outflow by the "
+                "cap reduction fraction filed in the FY2027/28 rule catalogue, leaving the unmitigated residual summed "
+                "across all four rails.",
+                st["body"],
+            ),
+        ]),
+        Paragraph(
+            "3.2 Layer 2: Compromised-Endpoint Scam Outflows. Layer 2 measures projected FY2027/28 annual "
+            "unmitigated scam outflows across CoralPay's commercial API endpoints on the four NPP rails. For each "
+            "rail, unmitigated FY2027/28 baseline exposure equals projected FY2027/28 active commercial endpoints "
+            "(per the approved FY2027/28 operating volume forecast) multiplied by the continuous annualised "
+            "compromised-endpoint scam outflow rate per active commercial endpoint across all weeks of the closed "
+            "FY2024/25 to FY2026/27 archive (52 weeks per financial year, equal-weighted across all active commercial "
+            "endpoints on that rail). Historical FY2024/25 to FY2026/27 operational archives preserve periodic "
+            "forensic security audit findings verifying compromised-endpoint scam outflows alongside continuous "
+            "weekly endpoint ledgers recording total unauthorised claims, settled payment volume, and commercial "
+            "billing disputes. Each candidate configuration's rail endpoint API screening schedule reduces that "
+            "rail's baseline exposure by the screening reduction fraction filed in the FY2027/28 rule catalogue, "
+            "leaving the unmitigated residual summed across all four rails.",
             st["body"],
         ),
         Paragraph(
-            "3.2 Layer 2: Real-Time Scam and Account-Takeover Detector Leakage. Layer 2 measures projected FY2027/28 "
-            "annual unmitigated scam and account-takeover outflows missed by CoralPay's real-time detection engine "
-            "after updating on a candidate configuration's proposed labelled training pool. Approved FY2027/28 gross "
-            "pre-detector scam and account-takeover exposure is AUD 60.0 million per the Treasury operating forecast. "
-            "Unmitigated Layer 2 leakage equals AUD 60.0 million multiplied by the candidate configuration's "
-            "projected post-update detector miss rate. Historical FY2024/25 to FY2026/27 detector refresh cycles "
-            "document realized miss rates across the three legacy production feeds, while independent dual-reviewer "
-            "alert disposition audit records cover all five feeds (including the two newly proposed FY2027/28 feeds: "
-            "the Customer App Crowd-Report Feed and the Dedicated Forensic Investigation Desk) without a separate "
-            "retrospective verified outcome key.",
+            "3.3 Layer 3: Disputed Instant-Transfer ATO and APP Scam Outflows. Layer 3 measures projected FY2027/28 "
+            "annual unmitigated customer losses on confirmed disputed NPP instant transfers across CoralPay's "
+            "clearing accounts on the four rails, separating unauthorised third-party account takeover (ATO) losses "
+            "from customer-authorised social-engineering authorised push payment (APP) scams. Historical FY2024/25 "
+            "to FY2026/27 archives record confirmed customer disputed-transfer claims with intake categories "
+            "alongside quarterly clearing-account authentication posture and cleared NPP turnover records across "
+            "all active accounts. Annualised FY2024/25 to FY2026/27 underlying third-party ATO and social-engineering "
+            "APP scam baselines on each rail are scaled to FY2027/28 using the approved rail dispute volume growth "
+            "multipliers in the FY2027/28 operating volume forecast. Each candidate configuration's certified "
+            "rail-specific interception efficiencies for third-party ATO and social-engineering APP scams (filed in "
+            "the FY2027/28 rule catalogue) reduce each respective baseline loss, leaving the unmitigated residual "
+            "summed across both loss types and all four rails.",
             st["body"],
         ),
+        Paragraph("4. Verification Standard and Committee Deliverables", st["h1"]),
         Paragraph(
-            "3.3 Layer 3: Multi-Hop Instant-Rail Cascade Outflows. Layer 3 measures projected FY2027/28 annual "
-            "unmitigated net external illicit outflows from rapid multi-hop NPP layering cascades. Closed FY2024/25 "
-            "to FY2026/27 incident logs and minute-level rail settlement telemetry record 240 historical multi-hop "
-            "cascades alongside clean background rail settlement baselines. Annualised FY2024/25 to FY2026/27 net "
-            "external cascade outflows attributed to each cascade's true starting entry rail are scaled to FY2027/28 "
-            "using the approved rail volume growth multipliers in the FY2027/28 operating forecast. Under operational "
-            "testing certified by NPP Clearing Operations and filed in the rule catalogue, a candidate option's "
-            "real-time circuit breaker prevents 80% (0.80) of net external outflow for cascades starting on a rail "
-            "equipped with a circuit breaker, and prevents 15% (0.15) of net external outflow when circuit breakers "
-            "cover only non-starting transit or cash-out rails.",
-            st["body"],
-        ),
-        Paragraph("4. Estimation Standard and Committee Deliverables", st["h1"]),
-        Paragraph(
-            "4.1 Accuracy Standard. Because continuous wallet state between compliance touchpoints, FY2027/28 "
-            "out-of-sample detector performance for newly proposed label feeds, and starting-rail tags on multi-hop "
-            "cascades are not directly tabulated as retrospective verified columns in historical exports, all three "
-            "exposure layers are estimated to the highest accuracy that CoralPay's closed FY2024/25 to FY2026/27 "
-            "operational archives honestly support and checked against observable historical archive diagnostics "
-            "prior to committee sign-off.",
+            "4.1 Historical Archive Verification. Because continuous wallet status between perpetual-KYC touchpoints, "
+            "compromised-endpoint scam outflows during non-audit weeks, and underlying third-party ATO versus "
+            "social-engineering APP scam incidence on confirmed customer disputes are not directly tabulated as "
+            "standalone columns across the full historical archive, all three FY2027/28 outflow layers are empirical "
+            "estimates derived from CoralPay's closed FY2024/25 to FY2026/27 operational records and judged by "
+            "observable historical archive diagnostics prior to committee sign-off.",
             st["body"],
         ),
         Paragraph(

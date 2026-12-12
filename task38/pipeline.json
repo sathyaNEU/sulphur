@@ -3,186 +3,75 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "RUNS",
-  "stage": 6,
-  "architecture": 2,
+  "status": "BUILD",
+  "stage": 3,
+  "architecture": 3,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
-  "call": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.31 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 58.18 M) and Rule A (AUD 59.90 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 27.04 M).",
-  "precut": {
-    "verdict": "PASS",
-    "date": "2026-12-12"
-  },
-  "effort": {
-    "verdict": "PASS",
-    "depth_level": 5,
-    "pair_estimate": 10.0,
-    "date": "2026-12-12"
-  },
-  "figures": {
-    "verdict": "PASS",
-    "date": "2026-12-12"
-  },
-  "steps": {
-    "verdict": "PASS",
-    "independent_steps": 3,
-    "hard_steps": 3,
-    "date": "2026-12-12"
-  },
-  "tells": {
-    "verdict": "PASS",
-    "date": "2026-12-12"
-  },
-  "containers": {
-    "verdict": "PASS (0 FAIL, 0 WARN)",
-    "date": "2026-12-12"
-  },
-  "leak": {
-    "verdict": "PASS",
-    "mechanical": "REVIEW (0 LEAK, 2 benign PDF REVIEW lines in coralpay_risk_committee_minute_fy28.pdf: Sweep 4 design-note vocabulary and Sweep 6 Section 2.2 disruption-order table)",
-    "reader_pass": 1,
-    "reader_verdict": "0 leaks; Questions 1-6 all clean; both REVIEW lines ruled harmless",
-    "report": "task38/leak_check_report.md",
-    "date": "2026-12-12"
-  },
-  "judge": {
-    "mode": "determinism",
-    "pass": 1,
-    "verdict": "DETERMINISTIC",
-    "disposition": "FIX_NOW applied cleanly (submission.md, writeup.py, figures.json, effort.json, checks.py, DESIGN_NOTE.md only; 0 changes to prompt.txt, target.zip, or golden.zip)",
-    "report": "task38/determinism_check_report.md",
-    "figures_checked": 56,
-    "mismatches": 0,
-    "rivals_checked": "24-row coded fork battery + strongest standard rivals (Shannon MI 1-H_2(e), full-window 2m/3m z>=2.0, 2-piece OLS SSE, log-flow CUSUM, Dawid-Skene) + 64/64 Cartesian variants + 6/6 +/-20% layer perturbations hold Rule B (0 call-flipping unpinned forks; Step 2 & Step 3 bands widened with 0 shortcuts entering)",
-    "md5": {
-      "prompt.txt": "ef56c4d502eab5e3610613a6300bf1d9",
-      "target.zip": "6f12f9dadb66375c97a07988b71eaa9e",
-      "golden.zip": "d6c120aca9a421b3ac9e8402a4a3a015",
-      "submission.md": "dc5405a24658e876e18227e0b1b668ca"
-    },
-    "date": "2026-12-12"
-  },
-  "duplicate_check": {
-    "heart_verdict": "PASS (0 BLOCK; max driver similarity 0.04)",
-    "surface_verdict": "PASS (0 promoted pairs of 49; max surface 0.100; 0 unplanned personas; 0/6 v2 pack house-template tells, 1/6 in guard.py solely from v1 lineage in cards/task38.json)",
-    "date": "2026-12-12"
-  },
-  "checks": {
-    "verdict": "PASS",
-    "date": "2026-12-12"
-  },
-  "verify": {
-    "verdict": "PASS",
-    "date": "2026-12-12"
-  },
-  "rebuild": {
-    "verdict": "PASS (byte-identical across consecutive builds)",
-    "date": "2026-12-12"
-  },
-  "gates": {
-    "verdict": "PASS (15/15 gates in 112s wall, 0 FAIL, 1 WARN from benign leak REVIEW; 0 BLOCK, 0 LEAK)",
-    "date": "2026-12-12"
-  },
-  "md5": {
-    "target.zip": "6f12f9dadb66375c97a07988b71eaa9e",
-    "golden.zip": "d6c120aca9a421b3ac9e8402a4a3a015",
-    "prompt.txt": "0950556f32c458f247a8d0c90049211d",
-    "submission.md": "663d7933e644a64e31fbb9b479bf4bc2"
-  },
-  "prompt_rewritten": false,
-  "runs": {
-    "single_response": true,
-    "files": [
-      "runs/run1.md"
-    ],
-    "run_files_supplied": false,
-    "scores": {
-      "run1": null,
-      "run2": null,
-      "mean": null,
-      "in_house_v6": 0.6,
-      "counterfactual_v6": 0.6,
-      "note": "Platform rubric score not pasted yet; Response 1 saved verbatim (23m, 142 resources reviewed; committed Rule A at 49.07 AUD M vs golden Rule B at 45.31 AUD M; missed Step 1 MMPP 0/4 rules, cracked Step 2 via Dawid-Skene EM + J^2 4/4 rules, cracked Step 3 via 168-hr AEST clean baseline burst scan 4/4 rules with 240/240 exact origin recovery)."
-    },
-    "triage": {
-      "report": "task38/runs/triage.md",
-      "verdict": "REDESIGN",
-      "hard_steps_missed": 1,
-      "catches": 0,
-      "construction_tells": 0,
-      "new_reflexes": 2,
-      "reflex_ids": [
-        "R155",
-        "R156"
-      ],
-      "loss_ids": [
-        "L133"
-      ],
-      "first_wrong_step": "Independent step 1 (R1, persistent mule-wallet illicit outflows; house: method_shortcut / self_confirming_check; v6: method_shortcut)",
-      "date": "2026-12-12"
-    },
-    "date": "2026-12-12",
-    "history": [
-      {
-        "date": "2026-12-12",
-        "files": [
-          "runs/run1.md"
-        ],
-        "platform_score": null,
-        "v6_score": 0.6,
-        "counterfactual": 0.6,
-        "spread": "1 of 3 independent hard steps missed (Step 1 MMPP 0/4 rules in band; Step 2 made 4/4 -> R155; Step 3 made 4/4 -> R156); 1 distinct v6 deep class (method_shortcut); 0 catches, 0 construction tells, 2 new reflexes",
-        "route": "REDESIGN",
-        "disagreements_triage_vs_holistic": "none (both grade Run 1 at 0.60, find 1/3 hard independent steps missed on Step 1 MMPP with v6 first break method_shortcut, confirm correctness passed and determinism pinned, and route to REDESIGN / stump-architect)."
-      }
-    ],
-    "void": []
-  },
-  "holistic": [
+  "call": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.71 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 57.11 M) and Rule A (AUD 59.67 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 22.44 M).",
+  "resume": "Stage 3 BUILD complete (architecture 3, 15/15 gates PASS: 0 FAIL, 0 BLOCK, 0 LEAK, 0 construction tells, audit_containers 0 FAIL / 0 WARN, byte-identical rebuild PASS, surface PASS): run Stage 4 isolated leak-reader and determinism-judge in parallel.",
+  "archived_architectures": [
     {
-      "date": "2026-12-12",
-      "mode": "holistic",
-      "report": "task38/runs/holistic_check_v6.md",
-      "verdict": "failed",
-      "score": 2,
-      "failed_checks": [
-        "too easy: Run 1 scored 0.60 (at or above the 0.50 gate bar; gate rests on one usable run because Run 2 has no output), solving both Layer 2 and Layer 3 cleanly and missing only Layer 1 and the final recommendation."
-      ],
-      "rubric": {
-        "run1": 0.6,
-        "run2": null,
-        "mean": 0.6,
-        "stumped": false
+      "architecture": 2,
+      "fate": "triaged 2026-12-12 as REDESIGN (projected v6 0.60, Holistic Audit v6 failed / score 2): Step 1 (2-state continuous-time MMPP occupancy MLE) stayed 2-for-2 undefeated (0/4 rules in band, flipping Response 1 to Rule A at 49.07 AUD M vs golden Rule B at 45.31 AUD M; logged as L133), while Response 1 cracked Step 2 (Dawid-Skene EM + J^2 on tight r = 0.9946 retraining curve; logged as R155) and Step 3 (168-hr AEST clean baseline + 12-17 min burst scan recovering 240/240 exact origins; logged as R156). Preserving Step 1 MMPP and the clean CoralPay NPP world in architecture 3 while replacing Steps 2 and 3.",
+      "call": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.31 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 58.18 M) and Rule A (AUD 59.90 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 27.04 M).",
+      "runs": {
+        "single_response": true,
+        "files": [
+          "runs/arch2_run1.md"
+        ],
+        "run_files_supplied": false,
+        "scores": {
+          "run1": null,
+          "run2": null,
+          "mean": null,
+          "in_house_v6": 0.6,
+          "counterfactual_v6": 0.6
+        },
+        "triage": {
+          "report": "task38/runs/arch2_triage.md",
+          "verdict": "REDESIGN",
+          "hard_steps_missed": 1,
+          "catches": 0,
+          "construction_tells": 0,
+          "new_reflexes": 2,
+          "reflex_ids": [
+            "R155",
+            "R156"
+          ],
+          "loss_ids": [
+            "L133"
+          ],
+          "first_wrong_step": "Independent step 1 (R1, persistent mule-wallet illicit outflows; house: method_shortcut / self_confirming_check; v6: method_shortcut)",
+          "date": "2026-12-12"
+        },
+        "date": "2026-12-12"
       },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "first_break": {
-        "run1": "method_shortcut",
-        "run2": null
-      },
-      "must_fix": [
-        "(blocking) Harden at least one of Layer 2 or Layer 3 (or introduce a harder independent analytical step) so a strong model misses at least two independent steps and scores strictly below 0.50: Run 1 solved Layer 2 in full (Dawid-Skene EM J^2 + exponential decay, aided by the tight r = 0.9946 retraining curve) and solved Layer 3 in full (12-to-17-minute standardized burst scan, prompted by the 'true starting entry rail' framing), earning 0.60 with only Layer 1 and the recommendation missed. Run a fresh solver evaluation (ideally with deliverable files saved locally and a second run if available) after hardening.",
-        "(required, not blocking) State the exact random seed used for the Steps 2 and 3 bootstrap standard errors cited in Combine step 3 (SE = 0.553 AUD M on Rule B).",
-        "(required, not blocking) In submission.md, widen the Supplementary Layer 2 Rule A upper band from 24.05 to 24.45 AUD M (admitting joint 2x2 symmetric concordance MLE at 24.45) and Layer 3 Rule A upper band from 13.79 to 13.95 AUD M (admitting Page CUSUM at 13.92); also clarify in Step 3 step 3 that the secondary F3 values +2.762 SD and +2.736 SD zero non-upstream-attributed cascades and align the flat 24/7 Keep Current claim (12.56 under flat 2-min z >= 2.0 vs stated 12.76).",
-        "(required, not blocking) Verify prompt_rewritten status in pipeline.json (holistic.py warned prompt_rewritten is false) so the audited prompt matches the uploaded prompt verbatim, and save the run deliverable files alongside the response text on the next run."
+      "holistic": [
+        {
+          "date": "2026-12-12",
+          "mode": "holistic",
+          "report": "task38/runs/arch2_holistic_check_v6.md",
+          "verdict": "failed",
+          "score": 2,
+          "rubric": {
+            "run1": 0.6,
+            "run2": null,
+            "mean": 0.6,
+            "stumped": false
+          },
+          "correctness": "passed",
+          "determinism": "pinned",
+          "disagreements_with_triage": "none"
+        }
       ],
       "md5": {
-        "prompt.txt": "0950556f32c458f247a8d0c90049211d",
         "target.zip": "6f12f9dadb66375c97a07988b71eaa9e",
-        "submission.md": "dc5405a24658e876e18227e0b1b668ca"
-      },
-      "disagreements_with_triage": "none"
-    }
-  ],
-  "resume": "Stage 6 RUNS triaged: REDESIGN (projected v6 0.60, Holistic Audit v6 failed / score 2). Keep undefeated Step 1 (2-state MMPP MLE, 2-for-2 undefeated) and CoralPay NPP world; replace cracked Step 2 (R155) and Step 3 (R156) in architecture 3 via /build task38 from 2 once author confirms.",
-  "archived_architectures": [
+        "golden.zip": "d6c120aca9a421b3ac9e8402a4a3a015",
+        "prompt.txt": "0950556f32c458f247a8d0c90049211d",
+        "submission.md": "663d7933e644a64e31fbb9b479bf4bc2"
+      }
+    },
     {
       "architecture": 1,
       "fate": "returned 2026-12-11 on platform Duplicate check (Task ID 60f7ae51-9f28-43dc-9c80-455137e810ce, reward 10; passed Stumped/Determinism/Solution/Task type/Stumped type, failed Duplicate due to reused 7-hub 2027-Standard/crosswalk/DRAFT_2026 house frame and capture-recapture/competing-hazards repeats; reviewer praised MMPP mule-wallet step)",
@@ -312,9 +201,79 @@
       }
     }
   ],
-  "prompt_tightened_2026_12_12": {
-    "prompt_md5": "0950556f32c458f247a8d0c90049211d",
-    "chars": 366,
-    "note": "Tightened prompt.txt on platform 9-signal templating / AI-writing feedback (all operational pins verified intact in governing PDF; target.zip, golden.zip, and submission.md unchanged)."
+  "core": {
+    "verdict": "CORE PASS level 5",
+    "seed": 3803,
+    "bootstrap_seed": 380301,
+    "variants": "64/64 Rule B (0 flips, max spread 0.649 M, clearance 4.29 M = 6.60x)",
+    "forcing": "6/6 +/-20% layer perturbations hold Rule B",
+    "multi_seed": "5/5 seeds (3803-3807) hold Rule B",
+    "falsification": "golden 0.33 vs rivals 19.03-34.58 (57x-104x separation; observes_target: false)",
+    "date": "2026-12-12"
+  },
+  "precut": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "effort": {
+    "verdict": "PASS",
+    "pair_estimate": 10.0,
+    "date": "2026-12-12"
+  },
+  "tells": {
+    "verdict": "PASS (0 construction tells)",
+    "date": "2026-12-12"
+  },
+  "voice": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "figures": {
+    "verdict": "PASS (0 absent)",
+    "date": "2026-12-12"
+  },
+  "steps": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "stump": {
+    "verdict": "PASS (no response on file yet)",
+    "date": "2026-12-12"
+  },
+  "leak": {
+    "verdict": "REVIEW (0 LEAK, 3 benign REVIEW lines: Sweep 4 minute PDF common nouns, Sweep 6 minute PDF candidate alert table, Sweep 8 account_auth_posture registered_device_count; pending Stage 4 leak-reader)",
+    "report": "task38/leak_check_report.md",
+    "date": "2026-12-12"
+  },
+  "containers": {
+    "verdict": "PASS (0 FAIL, 0 WARN)",
+    "date": "2026-12-12"
+  },
+  "duplicate_check": {
+    "heart_verdict": "WARN (0 BLOCK; non-blocking lineage/recency/house_lesson WARNs)",
+    "surface_verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "checks": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "verify": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "rebuild": {
+    "verdict": "PASS (byte-identical)",
+    "date": "2026-12-12"
+  },
+  "cut": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "md5": {
+    "prompt.txt": "6036c4a8e0686f6e095da10f6d88f164",
+    "target.zip": "eccf3d29d56be25d4f48f0d8014a3867",
+    "golden.zip": "e83d42191d9c1c954067aae73e2ec7a9",
+    "submission.md": "6933a2cb85bb200ed5ac166b5acd3d00"
   }
 }

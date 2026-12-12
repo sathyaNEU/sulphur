@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""task38/generator/metadata.py: Write task38/metadata.json outside target/ with source, pull date,
-license, distractor_files, stated_inputs, and field_terms (zero golden figures or author vocabulary).
+"""task38/generator/metadata.py: Write task38/metadata.json outside target/ (Architecture v3)
+with source, pull date, license, distractor_files, stated_inputs, and field_terms
+(zero golden figures or author vocabulary).
 """
 import json
 import os
@@ -15,8 +16,8 @@ import world as WD  # noqa: E402
 def write_metadata():
     sim_source = (
         "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP "
-        "real-time wallet clearing, compliance surveillance, and telemetry operations simulator "
-        "(no external or public downloads)."
+        "real-time wallet clearing, endpoint compliance audit, and customer dispute operations "
+        "simulator (no external or public downloads)."
     )
     sim_license = "proprietary, internal Australian NPP payments risk and AML operations simulation"
 
@@ -43,14 +44,14 @@ def write_metadata():
             "50",
             "50.0",
             "50.00",
-            "60",
-            "60.0",
-            "80",
-            "15",
-            "0.80",
-            "0.15",
-            "240",
-            "168",
+            "52",
+            "156",
+            "160",
+            "640",
+            "1500",
+            "1,500",
+            "6000",
+            "6,000",
             "5000",
             "5,000",
             "20000",
@@ -72,8 +73,8 @@ def write_metadata():
             "AML",
             "pKYC",
             "ATO",
+            "APP",
             "AUD",
-            "AEST",
             "CP-RC-FY28-04",
             "Barangaroo",
             "Docklands",
@@ -86,13 +87,13 @@ def write_metadata():
                 "license": sim_license,
             },
             WD.FILES["rule_json"]: {
-                "covers": "FY2027/28 NPP real-time AML monitoring rule catalogue listing candidate rules, estimated annual alert budgets, rail cap schedules, training pool allocations, and circuit-breaker placements",
+                "covers": "FY2027/28 NPP real-time AML monitoring rule catalogue listing candidate rules, estimated annual alert budgets, rail velocity cap schedules, endpoint API screening schedules, and disputed transfer control efficiencies",
                 "pulled": "2027-06-28",
                 "source": sim_source,
                 "license": sim_license,
             },
             WD.FILES["forecast_xlsx"]: {
-                "covers": "FY2027/28 Treasury operating volume workbook covering projected active wallets per NPP rail, approved gross scam and account-takeover baseline exposure, and rail cascade growth multipliers",
+                "covers": "FY2027/28 Treasury and Clearing Operations volume workbook covering projected active wallets per NPP rail, active commercial API endpoint counts, and rail dispute volume growth multipliers",
                 "pulled": "2027-06-27",
                 "source": sim_source,
                 "license": sim_license,
@@ -109,26 +110,26 @@ def write_metadata():
                 "source": sim_source,
                 "license": sim_license,
             },
-            WD.FILES["concordance_csv"]: {
-                "covers": "FY2024/25 to FY2026/27 independent dual-reviewer alert disposition audit pairs across all five historical and proposed scam and account-takeover label feeds",
+            WD.FILES["ep_audits_csv"]: {
+                "covers": "FY2024/25 to FY2026/27 periodic forensic endpoint security audit log across 640 commercial API endpoints recording audit week dates, verified compromised-endpoint scam outflows, and audit team references",
                 "pulled": "2027-06-29",
                 "source": sim_source,
                 "license": sim_license,
             },
-            WD.FILES["retraining_csv"]: {
-                "covers": "FY2024/25 to FY2026/27 scam and account-takeover detector refresh cycle log recording training pool record counts by legacy feed and realized post-update miss rates",
+            WD.FILES["ep_claims_csv"]: {
+                "covers": "FY2024/25 to FY2026/27 continuous weekly commercial-endpoint claims and settlement ledger across 640 commercial endpoints and 156 clearing weeks recording total unauthorised claims, settled volume, and commercial billing disputes",
                 "pulled": "2027-06-29",
                 "source": sim_source,
                 "license": sim_license,
             },
-            WD.FILES["cascades_csv"]: {
-                "covers": "FY2024/25 to FY2026/27 NPP layering cascade incident register recording one-hour UTC windows, AEST weekly slot indices, primary alert rail, peak gross spike, and net external outflow",
+            WD.FILES["disputes_csv"]: {
+                "covers": "FY2024/25 to FY2026/27 confirmed disputed NPP instant-transfer customer loss ledger across 6,000 clearing accounts recording claim dates, financial quarters, AUD amounts, and claimant-reported dispute categories",
                 "pulled": "2027-06-30",
                 "source": sim_source,
                 "license": sim_license,
             },
-            WD.FILES["telemetry_csv"]: {
-                "covers": "FY2024/25 to FY2026/27 one-minute NPP rail settlement telemetry covering all cascade incident windows and clean background weekly baselines across all four rails",
+            WD.FILES["auth_posture_csv"]: {
+                "covers": "FY2024/25 to FY2026/27 quarterly authentication-platform operational posture telemetry across 6,000 clearing accounts recording cleared NPP turnover, legacy SMS session share, auth latency, MFA challenge counts, and registered devices",
                 "pulled": "2027-06-30",
                 "source": sim_source,
                 "license": sim_license,

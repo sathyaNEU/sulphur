@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """task38/generator/deliver.py: Build the two requested golden deliverables under task38/golden/
-strictly from generator/figures.json (and target/ telemetry for the Slide 4 empirical lead profile),
-polished for golden-realism and normalized via postprocess.normalize_pptx and postprocess.own_mtimes:
+(Architecture v3, csv+pptx ONLY, zero workbook) strictly from generator/figures.json (and target/
+for the Slide 4 turnover-weighted rate curve), polished for golden-realism and normalized via
+postprocess.normalize_pptx and postprocess.own_mtimes:
   1. coralpay_npp_rule_selection_fy28.csv
   2. coralpay_risk_committee_deck_fy28.pptx
 """
@@ -59,7 +60,6 @@ def _fig_to_clean_png(fig):
     fig.savefig(buf, format="png", dpi=220, facecolor="white", metadata={"Software": None})
     plt.close(fig)
     raw = buf.getvalue()
-    # Strip any remaining tEXt/iTXt/zTXt chunks defensively so audit_containers is 100% clean
     if raw[:8] != b"\x89PNG\r\n\x1a\n":
         return raw
     out = bytearray(raw[:8])
@@ -81,8 +81,8 @@ def _write_golden_csv(golden_dir, fig):
         "disruption_rank",
         "est_annual_alerts",
         "l1_persistent_mule_aud_m",
-        "l2_detector_leakage_aud_m",
-        "l3_cascade_outflows_aud_m",
+        "l2_endpoint_scam_aud_m",
+        "l3_disputed_transfer_aud_m",
         "total_projected_outflows_aud_m",
         "safeguarding_ceiling_aud_m",
         "headroom_aud_m",
@@ -98,8 +98,8 @@ def _write_golden_csv(golden_dir, fig):
                 "disruption_rank": row["disruption_rank"],
                 "est_annual_alerts": row["est_annual_alerts"],
                 "l1_persistent_mule_aud_m": f"{row['l1_persistent_mule_aud_m']:.2f}",
-                "l2_detector_leakage_aud_m": f"{row['l2_detector_leakage_aud_m']:.2f}",
-                "l3_cascade_outflows_aud_m": f"{row['l3_cascade_outflows_aud_m']:.2f}",
+                "l2_endpoint_scam_aud_m": f"{row['l2_endpoint_scam_aud_m']:.2f}",
+                "l3_disputed_transfer_aud_m": f"{row['l3_disputed_transfer_aud_m']:.2f}",
                 "total_projected_outflows_aud_m": f"{row['total_projected_outflows_aud_m']:.2f}",
                 "safeguarding_ceiling_aud_m": f"{row['safeguarding_ceiling_aud_m']:.2f}",
                 "headroom_aud_m": f"{row['headroom_aud_m']:.2f}",
@@ -121,13 +121,10 @@ def _chart_slide1_overview(fig):
     f, ax = plt.subplots(figsize=(6.9, 4.35))
     w = 0.54
     ax.bar(x, l1, w, label="Layer 1: Persistent Mule Wallets (MMPP)", color=HEX_NAVY)
-    ax.bar(x, l2, w, bottom=l1, label="Layer 2: Scam/ATO Detector Leakage", color=HEX_TEAL)
-    ax.bar(x, l3, w, bottom=l1 + l2, label="Layer 3: Multi-Hop Cascade Outflows", color=HEX_GOLD)
+    ax.bar(x, l2, w, bottom=l1, label="Layer 2: Compromised-Endpoint Scams (TWFE)", color=HEX_TEAL)
+    ax.bar(x, l3, w, bottom=l1 + l2, label="Layer 3: Disputed ATO & APP Scams (MLE)", color=HEX_GOLD)
 
-    # Highlight Rule B border
-    ax.bar(
-        [2], [tots[2]], w + 0.04, fill=False, edgecolor=HEX_TEAL, linewidth=2.4, zorder=5
-    )
+    ax.bar([2], [tots[2]], w + 0.04, fill=False, edgecolor=HEX_TEAL, linewidth=2.4, zorder=5)
 
     ax.axhline(50.0, color=HEX_CORAL, linestyle="--", linewidth=2.0, zorder=6)
     ax.text(3.48, 51.6, "Ceiling: AUD 50.00 M", color=HEX_CORAL, fontsize=9.0, fontweight="bold", ha="right")
@@ -136,19 +133,25 @@ def _chart_slide1_overview(fig):
         tag = "ADOPT" if rules[i] == "Rule B" else ("BREACH" if tot >= 50.0 else "HIGHER FRICTION")
         col = HEX_TEAL if rules[i] == "Rule B" else (HEX_CORAL if tot >= 50.0 else HEX_SLATE)
         if rules[i] == "Rule B":
-            ax.text(i, tot + 0.9, f"AUD {tot:.2f} M (ADOPT)", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=col,
-                    bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.92}, zorder=7)
+            ax.text(
+                i, tot + 0.9, f"AUD {tot:.2f} M (ADOPT)", ha="center", va="bottom",
+                fontsize=8.4, fontweight="bold", color=col,
+                bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.92}, zorder=7,
+            )
         else:
-            ax.text(i, tot + 1.4, f"AUD {tot:.2f} M\n({tag})", ha="center", va="bottom", fontsize=8.6, fontweight="bold", color=col)
+            ax.text(
+                i, tot + 1.4, f"AUD {tot:.2f} M\n({tag})", ha="center", va="bottom",
+                fontsize=8.5, fontweight="bold", color=col,
+            )
 
     ax.set_xticks(x)
     ax.set_xticklabels(
         [f"{r}\n({WD.RULE_META[r]['est_annual_alerts']:,} alerts)" for r in rules], fontsize=8.8
     )
-    ax.set_ylabel("Projected FY2027/28 Unmitigated Outflows (AUD M)", fontsize=9.5, color=HEX_NAVY)
+    ax.set_ylabel("Projected FY2027/28 Unmitigated Outflows (AUD M)", fontsize=9.4, color=HEX_NAVY)
     ax.set_ylim(0, 74)
-    ax.set_title("Projected FY2027/28 Illicit Outflows by Candidate Monitoring Rule", fontsize=10.8, fontweight="bold", color=HEX_NAVY, pad=10)
-    ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=HEX_LIGHT, fontsize=8.0)
+    ax.set_title("Projected FY2027/28 Illicit Outflows by Candidate Monitoring Rule", fontsize=10.6, fontweight="bold", color=HEX_NAVY, pad=10)
+    ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=HEX_LIGHT, fontsize=7.8)
     ax.grid(axis="y", linestyle=":", alpha=0.45, color=HEX_SLATE)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -157,18 +160,18 @@ def _chart_slide1_overview(fig):
 
 
 def _chart_slide2_step1(fig):
-    """Dual-panel Step 1 chart: rail mule occupancy (Raw/LOCF vs MMPP) and Rule L1 comparison."""
+    """Dual-panel Step 1 chart: rail mule occupancy (Raw/Voronoi vs MMPP) and Rule L1 comparison."""
     f, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.9, 4.95), gridspec_kw={"height_ratios": [1.05, 1.0]})
     rails = WD.RAILS
     r_lbls = [WD.RAIL_LABELS[r] for r in rails]
     x = np.arange(len(rails))
     raw_p = [fig["step1_detail"]["rails"][r]["pi1_raw_pct"] for r in rails]
-    locf_p = [fig["step1_detail"]["rails"][r]["pi1_locf_pct"] for r in rails]
+    vor_p = [fig["step1_detail"]["rails"][r]["pi1_voronoi_pct"] for r in rails]
     mmpp_p = [fig["step1_detail"]["rails"][r]["pi1_mmpp_pct"] for r in rails]
 
     bw = 0.25
     ax1.bar(x - bw, raw_p, bw, label="Raw Review Share", color=HEX_LIGHT, edgecolor=HEX_SLATE, linewidth=0.6)
-    ax1.bar(x, locf_p, bw, label="Forward-Fill LOCF", color=HEX_CORAL, alpha=0.85)
+    ax1.bar(x, vor_p, bw, label="Voronoi Half-Intervals", color=HEX_CORAL, alpha=0.85)
     ax1.bar(x + bw, mmpp_p, bw, label="2-State MMPP MLE (Golden)", color=HEX_NAVY)
     for i in range(len(rails)):
         ax1.text(x[i] + bw, mmpp_p[i] + 0.8, f"{mmpp_p[i]:.1f}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=HEX_NAVY)
@@ -176,8 +179,8 @@ def _chart_slide2_step1(fig):
     ax1.set_xticklabels(r_lbls, fontsize=8.5)
     ax1.set_ylabel("Active Mule Share (%)", fontsize=8.8, color=HEX_NAVY)
     ax1.set_ylim(0, 38)
-    ax1.set_title("State-Dependent Review Rates Overstate Retail Rails and Understate Sleeper Rails", fontsize=9.8, fontweight="bold", color=HEX_NAVY)
-    ax1.legend(loc="upper center", ncol=3, frameon=False, fontsize=7.8)
+    ax1.set_title("State-Dependent Review Rates Overstate Retail Rails and Understate Sleeper Rails", fontsize=9.7, fontweight="bold", color=HEX_NAVY)
+    ax1.legend(loc="upper center", ncol=3, frameon=False, fontsize=7.7)
     ax1.grid(axis="y", linestyle=":", alpha=0.45)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
@@ -185,19 +188,22 @@ def _chart_slide2_step1(fig):
     rules = WD.RULES
     xr = np.arange(len(rules))
     g1 = [fig["step1_golden"][r] for r in rules]
-    ff1 = [fig["step1_detail"]["shortcuts"]["forward_fill_locf"][r] for r in rules]
+    vor1 = [fig["step1_detail"]["shortcuts"]["voronoi_locf"][r] for r in rules]
     ct1 = [fig["step1_detail"]["shortcuts"]["ctmc_noninformative"][r] for r in rules]
     ax2.bar(xr - bw, g1, bw, label="MMPP Golden", color=HEX_NAVY)
-    ax2.bar(xr, ff1, bw, label="Forward-Fill LOCF", color=HEX_CORAL, alpha=0.85)
+    ax2.bar(xr, vor1, bw, label="Voronoi Half-Intervals", color=HEX_CORAL, alpha=0.85)
     ax2.bar(xr + bw, ct1, bw, label="Non-Informative CTMC", color=HEX_GOLD, alpha=0.85)
     for i in range(len(rules)):
         ax2.text(xr[i] - bw, g1[i] + 0.5, f"{g1[i]:.2f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=HEX_NAVY)
     ax2.set_xticks(xr)
     ax2.set_xticklabels(rules, fontsize=8.5)
     ax2.set_ylabel("FY2027/28 L1 Outflow (AUD M)", fontsize=8.8, color=HEX_NAVY)
-    ax2.set_ylim(0, 29)
-    ax2.set_title("Rule A L1 Jumps From AUD 11.82 M (LOCF) to AUD 23.29 M (MMPP)", fontsize=9.8, fontweight="bold", color=HEX_NAVY)
-    ax2.legend(loc="upper right", ncol=3, frameon=False, fontsize=7.6)
+    ax2.set_ylim(0, 29.5)
+    ax2.set_title(
+        f"Rule A L1 Jumps From AUD {vor1[1]:.2f} M (Voronoi) to AUD {g1[1]:.2f} M (MMPP)",
+        fontsize=9.7, fontweight="bold", color=HEX_NAVY,
+    )
+    ax2.legend(loc="upper right", ncol=3, frameon=False, fontsize=7.5)
     ax2.grid(axis="y", linestyle=":", alpha=0.45)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
@@ -206,138 +212,119 @@ def _chart_slide2_step1(fig):
     return _fig_to_clean_png(f)
 
 
-def _chart_slide3_step2(fig, d2):
-    """Step 2 chart: 72 historical retraining cycles vs N_eff = sum(N*(1-2e)^2) with rule placements."""
-    f, ax = plt.subplots(figsize=(6.9, 4.95))
-    s_hat = {fd: fig["step2_detail"]["feeds"][fd]["s_hat"] for fd in WD.FEEDS}
-    c_mm = fig["step2_detail"]["curve_mm"]
-    lf, A, K = c_mm["L_floor"], c_mm["A_drop"], c_mm["K_half"]
+def _chart_slide3_step2(fig):
+    """Dual-panel Step 2 chart: within-endpoint 10-bin inter-audit drift curve + Rule L2 comparison."""
+    f, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.9, 4.95), gridspec_kw={"height_ratios": [1.08, 1.0]})
 
-    x_mix, y_mix, x_sf, y_sf = [], [], [], []
-    for cyc in d2["cycles"]:
-        neff = sum(cyc["counts"][fd] * (s_hat[fd] ** 2) for fd in WD.HIST_FEEDS)
-        if cyc["single_feed"] is None:
-            x_mix.append(neff / 1000.0)
-            y_mix.append(cyc["miss_obs"] * 100.0)
-        else:
-            x_sf.append(neff / 1000.0)
-            y_sf.append(cyc["miss_obs"] * 100.0)
+    prog_x = np.concatenate([np.linspace(0.05, 0.95, 10), [1.0]])
+    rail_styles = [
+        ("qr_merchant", "QR Merchant", HEX_CORAL, "o"),
+        ("payid_p2p", "PayID P2P", HEX_NAVY, "s"),
+        ("outbound_remit", "Outbound Remit", HEX_TEAL, "^"),
+        ("gig_payout", "Gig Payout", HEX_GOLD, "D"),
+    ]
+    for r, lbl, col, mk in rail_styles:
+        rd = fig["step2_detail"]["rails"][r]
+        s_peak = rd["s_aud_bar_aud"]
+        vals = [s_peak + b for b in rd["beta_10bin_aud"]] + [s_peak]
+        ax1.plot(prog_x, vals, color=col, linewidth=2.0, marker=mk, markersize=4.0, label=lbl)
 
-    ax.scatter(x_mix, y_mix, s=26, color=HEX_SLATE, alpha=0.65, label="Mixed Production Cycles (n=48)", zorder=3)
-    ax.scatter(x_sf, y_sf, s=36, color=HEX_GOLD, marker="D", edgecolor=HEX_NAVY, linewidth=0.5, label="Single-Feed Shadow Cycles (n=24)", zorder=4)
+    ax1.axvline(1.0, color=HEX_SLATE, linestyle="--", linewidth=1.1)
+    ax1.text(0.98, 3450, "Pre-Remediation\nAudit Peak", ha="right", va="top", fontsize=7.5, color=HEX_SLATE, fontweight="bold")
+    ax1.set_xlabel("Inter-Audit Cycle Progress (0 = Week After Audit Reset, 1 = Next Audit Peak)", fontsize=8.4, color=HEX_NAVY)
+    ax1.set_ylabel("Weekly Scam Rate (AUD/wk)", fontsize=8.6, color=HEX_NAVY)
+    ax1.set_xlim(-0.02, 1.05)
+    ax1.set_ylim(0, 3650)
+    ax1.set_title("Within-Endpoint TWFE Inter-Audit Drift Profile by NPP Rail", fontsize=9.4, fontweight="bold", color=HEX_NAVY)
+    ax1.legend(loc="upper left", ncol=2, frameon=True, facecolor="white", edgecolor=HEX_LIGHT, fontsize=7.4)
+    ax1.grid(linestyle=":", alpha=0.45)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
 
-    xs = np.linspace(2.5, 80.0, 250)
-    ys = (lf + A / (1.0 + (xs * 1000.0) / K)) * 100.0
-    ax.plot(xs, ys, color=HEX_NAVY, linewidth=2.2, label="Fitted Michaelis-Menten on N*(1-2e)^2", zorder=5)
+    rules = WD.RULES
+    xr = np.arange(len(rules))
+    bw = 0.26
+    g2 = [fig["step2_golden"][r] for r in rules]
+    ols2 = [fig["step2_detail"]["shortcuts"]["rigorous_audit_ols"][r] for r in rules]
+    dir2 = [fig["step2_detail"]["shortcuts"]["direct_audit_mean"][r] for r in rules]
+    ax2.bar(xr - bw, g2, bw, label="TWFE Reset-Drift (Golden)", color=HEX_NAVY)
+    ax2.bar(xr, ols2, bw, label="Audit-Trained OLS", color=HEX_CORAL, alpha=0.85)
+    ax2.bar(xr + bw, dir2, bw, label="Raw Audit-Week Mean", color=HEX_LIGHT, edgecolor=HEX_SLATE, linewidth=0.6)
+    for i in range(len(rules)):
+        ax2.text(xr[i] - bw, g2[i] + 0.7, f"{g2[i]:.2f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=HEX_NAVY)
+    ax2.set_xticks(xr)
+    ax2.set_xticklabels(rules, fontsize=8.5)
+    ax2.set_ylabel("FY2027/28 L2 Outflow (AUD M)", fontsize=8.6, color=HEX_NAVY)
+    ax2.set_ylim(0, 44)
+    ax2.set_title(
+        f"Audit-Peak Bias Inflates Rule B L2: AUD {g2[2]:.2f} M (TWFE) vs {ols2[2]:.2f} M (OLS)",
+        fontsize=9.3, fontweight="bold", color=HEX_NAVY,
+    )
+    ax2.legend(loc="upper right", ncol=3, frameon=False, fontsize=7.4)
+    ax2.grid(axis="y", linestyle=":", alpha=0.45)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
 
-    # Explicit non-overlapping callout positions in clean whitespace
-    callout_xy = {
-        "Keep Current": (26.0, 45.5),
-        "Rule A": (2.5, 25.5),
-        "Rule B": (35.5, 39.2),
-        "Rule C": (52.0, 31.0),
-    }
-    for rule in WD.RULES:
-        rp = fig["step2_detail"]["rule_pools"][rule]
-        xr = rp["n_eff_s2"] / 1000.0
-        yr = rp["miss_rate_golden_pct"]
-        col = HEX_TEAL if rule == "Rule B" else (HEX_CORAL if rule == "Rule A" else HEX_NAVY)
-        ax.scatter([xr], [yr], s=85, color=col, edgecolor="white", linewidth=1.3, zorder=7)
-        tx, ty = callout_xy[rule]
-        ax.annotate(
-            f"{rule}: AUD {fig['step2_golden'][rule]:.2f} M\n(N_eff={xr:.1f}k, raw={rp['n_raw']//1000}k)",
-            xy=(xr, yr),
-            xytext=(tx, ty),
-            fontsize=7.8,
-            fontweight="bold",
-            color=col,
-            bbox={"facecolor": "white", "edgecolor": col, "boxstyle": "round,pad=0.25", "lw": 0.7, "alpha": 0.95},
-            arrowprops={"arrowstyle": "->", "color": col, "lw": 1.1},
-            zorder=8,
-        )
-
-    ax.set_xlabel("Effective Training Information N_eff = sum(N_f * (1 - 2e_f)^2) (thousands)", fontsize=9.0, color=HEX_NAVY)
-    ax.set_ylabel("Realized / Projected Detector Miss Rate (%)", fontsize=9.0, color=HEX_NAVY)
-    ax.set_xlim(0, 82)
-    ax.set_ylim(14, 62)
-    ax.set_title("All 72 Retraining Cycles Collapse onto Signal-Squared Scaling (F2 RMSE 0.0120)", fontsize=9.9, fontweight="bold", color=HEX_NAVY)
-    ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=HEX_LIGHT, fontsize=7.8)
-    ax.grid(linestyle=":", alpha=0.45)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    f.tight_layout()
+    f.tight_layout(h_pad=1.4)
     return _fig_to_clean_png(f)
 
 
 def _chart_slide4_step3(fig, d3):
-    """Dual-panel Step 3 chart: empirical pre-alert lead profile around qr_merchant z>=4.0 + rail exposure."""
-    f, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.9, 4.95), gridspec_kw={"height_ratios": [1.12, 1.0]})
+    """Dual-panel Step 3 chart: turnover-normalized claim rate vs legacy SMS share + ATO/APP mix."""
+    f, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.9, 4.95), gridspec_kw={"height_ratios": [1.08, 1.0]})
 
-    bg = d3["bg"]
-    mu_how = {r: np.mean(bg[r], axis=1) for r in WD.RAILS}
-    sd_how = {r: np.std(bg[r], axis=1, ddof=1) for r in WD.RAILS}
-    lags = np.arange(-10, 11)
-    prof_up = [[] for _ in lags]
-    prof_qr = [[] for _ in lags]
-    prof_p2p = [[] for _ in lags]
-    for c in d3["cascades"]:
-        how = c["how"]
-        z = np.array([(c["mat"][ri] - mu_how[r][how]) / sd_how[r][how] for ri, r in enumerate(WD.RAILS)])
-        hits = np.where(z[1] >= 4.0)[0]
-        if len(hits) == 0:
-            continue
-        tq = int(hits[0])
-        if tq < 10 or tq + 11 > WD.WIN_MINUTES:
-            continue
-        for k, dmin in enumerate(lags):
-            idx = tq + dmin
-            prof_qr[k].append(float(z[1, idx]))
-            prof_p2p[k].append(float(z[0, idx]))
-            prof_up[k].append(float(max(z[2, idx], z[3, idx])))
+    rail_styles = [
+        ("qr_merchant", "QR Merchant (APP-dominated)", HEX_CORAL, "o"),
+        ("payid_p2p", "PayID P2P (APP-dominated)", HEX_GOLD, "s"),
+        ("outbound_remit", "Outbound Remit (ATO-dominated)", HEX_NAVY, "^"),
+        ("gig_payout", "Gig Payout (ATO-dominated)", HEX_TEAL, "D"),
+    ]
+    bins = np.array([-0.01, 1e-6, 0.25, 0.45, 0.65, 0.82, 1.01])
+    for r, lbl, col, mk in rail_styles:
+        V = d3[r]["V_iq"].ravel()
+        x = d3[r]["x_iq"].ravel()
+        y = d3[r]["y_tot"].ravel()
+        bx, br = [], []
+        for i in range(len(bins) - 1):
+            m = (x > bins[i]) & (x <= bins[i + 1])
+            if np.sum(m) >= 50:
+                bx.append(float(np.sum(V[m] * x[m]) / np.sum(V[m])))
+                br.append(float(np.sum(y[m]) / np.sum(V[m])) * 1e4)
+        ax1.plot(bx, br, color=col, linewidth=2.0, marker=mk, markersize=4.2, label=lbl)
 
-    m_qr = [np.mean(v) for v in prof_qr]
-    m_p2p = [np.mean(v) for v in prof_p2p]
-    m_up = [np.mean(v) for v in prof_up]
-
-    ax1.axvspan(-4, -1, color=HEX_TEAL, alpha=0.14, label="F3 Pre-Alert Window [t_q-4, t_q-1]")
-    ax1.axvline(0, color=HEX_CORAL, linestyle="--", linewidth=1.2)
-    ax1.plot(lags, m_up, color=HEX_TEAL, linewidth=2.3, marker="o", markersize=3.5, label="max(Outbound Remit, Gig Payout) z")
-    ax1.plot(lags, m_qr, color=HEX_CORAL, linewidth=2.1, marker="s", markersize=3.2, label="QR Merchant (Cash-Out Sink) z")
-    ax1.plot(lags, m_p2p, color=HEX_GOLD, linewidth=1.6, linestyle="-.", label="PayID P2P z")
-    ax1.text(-2.5, 4.4, f"Lead Contrast F3:\n+{fig['falsification']['F3_obs_lead_sd']:.2f} SD",
-             fontsize=7.8, fontweight="bold", color=HEX_TEAL, ha="center",
-             bbox={"facecolor": "white", "edgecolor": HEX_TEAL, "boxstyle": "round,pad=0.22", "lw": 0.7, "alpha": 0.92})
-    ax1.set_ylim(-0.6, 10.2)
-    ax1.set_xlabel("Minutes Relative to QR Merchant Crossing z >= 4.0 (t_q = 0)", fontsize=8.4, color=HEX_NAVY)
-    ax1.set_ylabel("Mean Hour-of-Week z", fontsize=8.4, color=HEX_NAVY)
-    ax1.set_title("Upstream Entry Rails Surge 4 to 8 Minutes Before Downstream QR Merchant Peaks", fontsize=9.5, fontweight="bold", color=HEX_NAVY)
-    ax1.legend(loc="upper center", ncol=2, frameon=True, facecolor="white", edgecolor=HEX_LIGHT, fontsize=7.0)
+    ax1.axvline(0.0, color=HEX_SLATE, linestyle=":", linewidth=1.0)
+    ax1.set_xlabel("Legacy SMS-OTP Session Share x (0 = Full Hardware Passkey)", fontsize=8.4, color=HEX_NAVY)
+    ax1.set_ylabel("Disputed Rate (bps of Turnover)", fontsize=8.5, color=HEX_NAVY)
+    ax1.set_xlim(-0.04, 0.96)
+    ax1.set_ylim(0, 68)
+    ax1.set_title("Turnover-Normalized Claim Rate at x=0 Exposes Misreported Retail APP Scams", fontsize=9.5, fontweight="bold", color=HEX_NAVY)
+    ax1.legend(loc="upper left", ncol=2, frameon=True, facecolor="white", edgecolor=HEX_LIGHT, fontsize=7.1)
     ax1.grid(linestyle=":", alpha=0.45)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
     rails = WD.RAILS
-    x = np.arange(len(rails))
-    bw = 0.27
-    g_exp = [fig["step3_detail"]["rail_exposure_golden"][r] for r in rails]
-    pk_exp = [fig["step3_detail"]["rail_exposure_peak_z"][r] for r in rails]
-    pr_exp = [fig["step3_detail"]["rail_exposure_direct"][r] for r in rails]
-    ax2.bar(x - bw, g_exp, bw, label="CUSUM Earliest Onset (Golden)", color=HEX_NAVY)
-    ax2.bar(x, pk_exp, bw, label="Peak Hour-of-Week z-Score", color=HEX_CORAL, alpha=0.85)
-    ax2.bar(x + bw, pr_exp, bw, label="Primary Gross Alert Rail", color=HEX_LIGHT, edgecolor=HEX_SLATE, linewidth=0.6)
+    xr = np.arange(len(rails))
+    bw = 0.26
+    est_ato = [fig["step3_detail"]["rails"][r]["est_ato_fy28_aud_m"] for r in rails]
+    est_scam = [fig["step3_detail"]["rails"][r]["est_scam_fy28_aud_m"] for r in rails]
+    rep_ato = [fig["step3_detail"]["rails"][r]["rep_ato_fy28_aud_m"] for r in rails]
+    ax2.bar(xr - bw, est_ato, bw, label="Deconvolved True ATO", color=HEX_NAVY)
+    ax2.bar(xr, est_scam, bw, label="Deconvolved True APP Scam", color=HEX_TEAL)
+    ax2.bar(xr + bw, rep_ato, bw, label="Intake-Reported ATO", color=HEX_CORAL, alpha=0.78)
     for i in range(len(rails)):
-        ax2.text(x[i] - bw, g_exp[i] + 0.5, f"{g_exp[i]:.2f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=HEX_NAVY)
-    ax2.set_xticks(x)
+        ax2.text(xr[i], est_scam[i] + 0.35, f"{est_scam[i]:.1f}", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=HEX_TEAL)
+    ax2.set_xticks(xr)
     ax2.set_xticklabels([WD.RAIL_LABELS[r] for r in rails], fontsize=8.5)
-    ax2.set_ylabel("FY2027/28 Exposure (AUD M)", fontsize=8.6, color=HEX_NAVY)
-    ax2.set_ylim(0, 26)
-    ax2.set_title("Attributed FY2027/28 Cascade Exposure by Originating Rail (AUD M)", fontsize=9.6, fontweight="bold", color=HEX_NAVY)
+    ax2.set_ylabel("FY2027/28 Baseline (AUD M)", fontsize=8.6, color=HEX_NAVY)
+    ax2.set_ylim(0, 15.2)
+    ax2.set_title("Retail Rails Are 92%+ APP Scam Despite 84% to 85% ATO Intake Tags", fontsize=9.6, fontweight="bold", color=HEX_NAVY)
     ax2.legend(loc="upper right", ncol=3, frameon=False, fontsize=7.3)
     ax2.grid(axis="y", linestyle=":", alpha=0.45)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
-    f.tight_layout(h_pad=1.35)
+    f.tight_layout(h_pad=1.4)
     return _fig_to_clean_png(f)
 
 
@@ -348,7 +335,7 @@ def _chart_slide5_variants(fig):
     y = np.arange(len(rules))
 
     v1s = list(fig["step1_detail"]["variants"].values())
-    v2s = list(fig["step2_detail"]["variants"].values())
+    v2s = [fig["step2_detail"]["variants"][k] for k in ("twfe_10bin", "twfe_poly2", "anchor_benign_twfe", "twfe_2yr")]
     v3s = list(fig["step3_detail"]["variants"].values())
     lo, hi, g = [], [], []
     for r in rules:
@@ -358,25 +345,31 @@ def _chart_slide5_variants(fig):
         g.append(fig["combine_totals"][r])
 
     ax.axvline(50.0, color=HEX_CORAL, linestyle="--", linewidth=2.2, zorder=5)
-    ax.text(51.0, 1.50, "Safeguarding Ceiling\nAUD 50.00 M", color=HEX_CORAL, fontsize=8.8, fontweight="bold", va="center", ha="left",
-            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.9})
+    ax.text(
+        51.0, 1.50, "Safeguarding Ceiling\nAUD 50.00 M", color=HEX_CORAL,
+        fontsize=8.8, fontweight="bold", va="center", ha="left",
+        bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.9},
+    )
 
     for i, r in enumerate(rules):
         col = HEX_TEAL if r == "Rule B" else (HEX_CORAL if g[i] >= 50.0 else HEX_SLATE)
         ax.hlines(i, lo[i], hi[i], color=col, linewidth=7.5, alpha=0.35, zorder=3)
         ax.scatter([g[i]], [i], s=110, color=col, edgecolor="white", linewidth=1.3, zorder=6)
         if r == "Rule B":
-            ax.text(lo[i] - 1.1, i, f"{g[i]:.2f} M  [{lo[i]:.2f} to {hi[i]:.2f}]", va="center", ha="right", fontsize=8.6, fontweight="bold", color=col)
+            ax.text(lo[i] - 1.1, i, f"{g[i]:.2f} M  [{lo[i]:.2f} to {hi[i]:.2f}]", va="center", ha="right", fontsize=8.5, fontweight="bold", color=col)
         else:
-            ax.text(hi[i] + 1.0, i, f"{g[i]:.2f} M  [{lo[i]:.2f} to {hi[i]:.2f}]", va="center", ha="left", fontsize=8.6, fontweight="bold", color=col)
+            ax.text(hi[i] + 1.0, i, f"{g[i]:.2f} M  [{lo[i]:.2f} to {hi[i]:.2f}]", va="center", ha="left", fontsize=8.5, fontweight="bold", color=col)
 
     rb_perts = [p["rule_b_total"] for p in fig["robustness"]["perturbations"]]
-    ax.scatter(rb_perts, [2.30] * len(rb_perts), s=38, marker="D", color=HEX_GOLD, edgecolor=HEX_NAVY, linewidth=0.5, label="Rule B +/-20% Layer Perturbations (6/6 < 50 M)", zorder=7)
+    ax.scatter(
+        rb_perts, [2.30] * len(rb_perts), s=38, marker="D", color=HEX_GOLD,
+        edgecolor=HEX_NAVY, linewidth=0.5, label="Rule B +/-20% Layer Perturbations (6/6 < 50 M)", zorder=7,
+    )
 
     ax.set_yticks(y)
     ax.set_yticklabels(rules, fontsize=9.4, fontweight="bold")
     ax.invert_yaxis()
-    ax.set_xlim(20, 76)
+    ax.set_xlim(18, 76)
     ax.set_ylim(3.55, -0.55)
     ax.set_xlabel("Projected FY2027/28 Total Unmitigated Illicit Outflows (AUD M)", fontsize=9.2, color=HEX_NAVY)
     ax.set_title("64/64 Model Variants and 6/6 +/-20% Layer Perturbations Select Rule B", fontsize=10.2, fontweight="bold", color=HEX_NAVY)
@@ -389,14 +382,11 @@ def _chart_slide5_variants(fig):
 
 
 def _add_chrome(slide, prs, eyebrow, title_text, slide_num, total_slides=7):
-    """Add consistent header chrome, title placeholder, and source/page footer."""
-    # Top accent bar
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), prs.slide_width, Inches(0.07))
     bar.fill.solid()
     bar.fill.fore_color.rgb = TEAL
     bar.line.fill.background()
 
-    # Eyebrow label
     eb = slide.shapes.add_textbox(Inches(0.5), Inches(0.14), Inches(11.0), Inches(0.24))
     tf_e = eb.text_frame
     tf_e.margin_left = tf_e.margin_top = tf_e.margin_right = tf_e.margin_bottom = 0
@@ -409,7 +399,6 @@ def _add_chrome(slide, prs, eyebrow, title_text, slide_num, total_slides=7):
     r_e.font.bold = True
     r_e.font.color.rgb = TEAL
 
-    # Slide title placed directly in the slide's title placeholder so docProps/app.xml carries real titles
     title_shape = slide.shapes.title
     if title_shape is not None:
         title_shape.left = Inches(0.5)
@@ -429,17 +418,15 @@ def _add_chrome(slide, prs, eyebrow, title_text, slide_num, total_slides=7):
     r = p.add_run()
     r.text = title_text
     r.font.name = "Calibri"
-    r.font.size = Pt(16.8)
+    r.font.size = Pt(15.6)
     r.font.bold = True
     r.font.color.rgb = NAVY
 
-    # Divider line
     div = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.5), Inches(1.06), Inches(12.33), Inches(0.015))
     div.fill.solid()
     div.fill.fore_color.rgb = LINE_GREY
     div.line.fill.background()
 
-    # Footer strip
     ft = slide.shapes.add_textbox(Inches(0.5), Inches(7.06), Inches(10.8), Inches(0.28))
     tf_f = ft.text_frame
     tf_f.margin_left = tf_f.margin_top = tf_f.margin_right = tf_f.margin_bottom = 0
@@ -510,7 +497,7 @@ def _add_table(slide, left, top, width, height, headers, rows, col_widths, font_
     return tbl
 
 
-def _add_callout_box(slide, left, top, width, height, title, bullets, bg_color=BG_LIGHT, border_color=TEAL, title_color=NAVY, font_size=9.2):
+def _add_callout_box(slide, left, top, width, height, title, bullets, bg_color=BG_LIGHT, border_color=TEAL, title_color=NAVY, font_size=9.0):
     box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
     box.adjustments[0] = 0.03
     box.fill.solid()
@@ -523,23 +510,23 @@ def _add_callout_box(slide, left, top, width, height, title, bullets, bg_color=B
     tf.vertical_anchor = MSO_ANCHOR.TOP
     tf.margin_left = Inches(0.14)
     tf.margin_right = Inches(0.14)
-    tf.margin_top = Inches(0.11)
+    tf.margin_top = Inches(0.10)
     tf.margin_bottom = Inches(0.08)
 
     p0 = tf.paragraphs[0]
     p0.alignment = PP_ALIGN.LEFT
-    p0.space_after = Pt(5)
+    p0.space_after = Pt(4.5)
     r0 = p0.add_run()
     r0.text = title
     r0.font.name = "Calibri"
-    r0.font.size = Pt(font_size + 1.1)
+    r0.font.size = Pt(font_size + 1.0)
     r0.font.bold = True
     r0.font.color.rgb = title_color
 
     for b in bullets:
         pb = tf.add_paragraph()
         pb.alignment = PP_ALIGN.LEFT
-        pb.space_after = Pt(4.5)
+        pb.space_after = Pt(4.0)
         rb = pb.add_run()
         rb.text = b
         rb.font.name = "Calibri"
@@ -547,28 +534,40 @@ def _add_callout_box(slide, left, top, width, height, title, bullets, bg_color=B
         rb.font.color.rgb = INK
 
 
-def _write_golden_pptx(golden_dir, fig, d2, d3):
+def _write_golden_pptx(golden_dir, fig, d3):
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank_layout = prs.slide_layouts[5]
+
+    tot = fig["combine_totals"]
+    hr = fig["combine_headroom"]
+    g1 = fig["step1_golden"]
+    g2 = fig["step2_golden"]
+    g3 = fig["step3_golden"]
+    b1 = fig["bands"]["step1"]
+    b2 = fig["bands"]["step2"]
+    b3 = fig["bands"]["step3"]
+    fal = fig["falsification"]
+    rob = fig["robustness"]
+    rt = fig["routes"]
+    ctrl = fig["controls"]
 
     # --- SLIDE 1: Committed Recommendation and Option Comparison ---
     s1 = prs.slides.add_slide(blank_layout)
     _add_chrome(
         s1, prs,
         "Board Risk Committee Decision | CP-RC-FY28-04",
-        "Adopt Rule B (AUD 45.31 M vs AUD 50.00 M Ceiling) as CoralPay's Least-Disruptive FY2027/28 NPP Monitoring Rule",
+        f"Adopt Rule B (AUD {tot['Rule B']:.2f} M < AUD 50.00 M) as CoralPay's Lowest-Friction FY2027/28 Monitoring Rule",
         1,
     )
-    # Committed call banner
     _add_callout_box(
         s1, 0.5, 1.18, 12.33, 0.80,
         "Board Risk Committee Call: Adopt Rule B (33,500 est. annual alerts); reject Keep Current and Rule A; avoid Rule C and emergency throttle",
         [
-            "Rule B projects AUD 45.31 M in FY2027/28 unmitigated illicit outflows (AUD 4.69 M below the AUD 50.00 M safeguarding ceiling). Keep Current (AUD 58.18 M) and Rule A (AUD 59.90 M) breach the ceiling, while Rule C (AUD 27.04 M) adds 12,700 unnecessary annual alerts.",
+            f"Rule B projects AUD {tot['Rule B']:.2f} M in FY2027/28 unmitigated illicit outflows (AUD {hr['Rule B']:.2f} M below the AUD 50.00 M safeguarding ceiling). Keep Current (AUD {tot['Keep Current']:.2f} M) and Rule A (AUD {tot['Rule A']:.2f} M) breach the ceiling, while Rule C (AUD {tot['Rule C']:.2f} M) adds 12,700 unnecessary annual alerts.",
         ],
-        bg_color=BG_TEAL, border_color=TEAL, title_color=NAVY, font_size=9.2,
+        bg_color=BG_TEAL, border_color=TEAL, title_color=NAVY, font_size=9.1,
     )
     img1 = _chart_slide1_overview(fig)
     s1.shapes.add_picture(io.BytesIO(img1), Inches(0.45), Inches(2.08), width=Inches(7.05))
@@ -578,8 +577,8 @@ def _write_golden_pptx(golden_dir, fig, d2, d3):
             r["rule_name"],
             f"{r['est_annual_alerts']:,}",
             f"{r['l1_persistent_mule_aud_m']:.2f}",
-            f"{r['l2_detector_leakage_aud_m']:.2f}",
-            f"{r['l3_cascade_outflows_aud_m']:.2f}",
+            f"{r['l2_endpoint_scam_aud_m']:.2f}",
+            f"{r['l3_disputed_transfer_aud_m']:.2f}",
             f"{r['total_projected_outflows_aud_m']:.2f}",
             "ADOPT" if r["selection_status"] == "RECOMMENDED" else ("BREACH" if r["qualifies_under_ceiling"] == "NO" else "EXCESS FRICTION"),
         ]
@@ -595,11 +594,11 @@ def _write_golden_pptx(golden_dir, fig, d2, d3):
         s1, 7.62, 4.46, 5.20, 2.40,
         "Why Three Independent Layers Drive Rule B",
         [
-            "1. Persistent mule wallets (L1, AUD 16.40 M): 2-state MMPP corrects state-dependent pKYC review rates, raising Rule A to AUD 23.29 M.",
-            "2. Scam/ATO detector (L2, AUD 20.82 M): Dual-reviewer concordance and (1-2e)^2 scaling show Forensic Desk beats Rule A's noisy crowd feed (AUD 23.22 M).",
-            "3. Multi-hop cascades (L3, AUD 8.10 M): Earliest hour-of-week onset moves 81.7% of origins to Outbound Remittance and Gig Payout, exposing Keep Current (AUD 20.46 M).",
+            f"1. Persistent mule wallets (L1, AUD {g1['Rule B']:.2f} M): 2-state MMPP corrects state-dependent pKYC review rates, lifting Rule A to AUD {g1['Rule A']:.2f} M.",
+            f"2. Compromised endpoints (L2, AUD {g2['Rule B']:.2f} M): Within-endpoint TWFE removes pre-remediation audit peak bias, cutting Rule B from AUD {fig['step2_detail']['shortcuts']['rigorous_audit_ols']['Rule B']:.2f} M.",
+            f"3. Disputed ATO and APP scams (L3, AUD {g3['Rule B']:.2f} M): Legacy-SMS turnover deconvolution exposes retail APP scams, lifting Keep Current to AUD {g3['Keep Current']:.2f} M.",
         ],
-        bg_color=BG_LIGHT, border_color=LINE_GREY, title_color=NAVY, font_size=8.7,
+        bg_color=BG_LIGHT, border_color=LINE_GREY, title_color=NAVY, font_size=8.6,
     )
 
     # --- SLIDE 2: Independent Step 1 (MMPP Persistent Mule Wallets) ---
@@ -607,7 +606,7 @@ def _write_golden_pptx(golden_dir, fig, d2, d3):
     _add_chrome(
         s2, prs,
         "Independent Step 1 | Persistent Mule-Wallet Illicit Outflows",
-        "State-Dependent pKYC Review Rates Reverse Rail Exposure, Lifting Rule A L1 to AUD 23.29 M",
+        f"State-Dependent pKYC Reviews Reverse Occupancy, Lifting Rule A L1 to AUD {g1['Rule A']:.2f} M",
         2,
     )
     img2 = _chart_slide2_step1(fig)
@@ -629,101 +628,99 @@ def _write_golden_pptx(golden_dir, fig, d2, d3):
         rows2, [1.55, 0.72, 0.78, 0.90, 1.25],
         font_size=8.4, right_cols={1, 2, 3, 4},
     )
-    b1 = fig["bands"]["step1"]
+    s1s = fig["step1_detail"]["shortcuts"]
     _add_callout_box(
         s2, 7.62, 3.45, 5.20, 3.42,
         "Step 1 Estimation and Archive Verification (F1)",
         [
-            f"Archive scope: {fig['controls']['registry_active_wallets']:,} active FY25-FY27 wallets ({fig['controls']['registry_closed_pre_fy25']:,} pre-FY25 closed excluded) and {fig['controls']['reviews_unique_rows']:,} unique pKYC reviews ({fig['controls']['reviews_duplicates_removed']:,} duplicate batch rows removed).",
-            f"Arrival-rate reversal (F1): Truncation-free 90-day next-review contrast (QR Merchant minus Outbound Remittance) is {fig['falsification']['F1_obs']:.4f} observed vs {fig['falsification']['F1_gold']:.4f} MMPP and 0.0000 under LOCF/CTMC.",
-            f"Step 1 FY2027/28 L1 outflows (AUD M): Keep Current {fig['step1_golden']['Keep Current']:.2f} ({b1['Keep Current'][0]:.2f} to {b1['Keep Current'][1]:.2f}), Rule A {fig['step1_golden']['Rule A']:.2f} ({b1['Rule A'][0]:.2f} to {b1['Rule A'][1]:.2f}), Rule B {fig['step1_golden']['Rule B']:.2f} ({b1['Rule B'][0]:.2f} to {b1['Rule B'][1]:.2f}), Rule C {fig['step1_golden']['Rule C']:.2f} ({b1['Rule C'][0]:.2f} to {b1['Rule C'][1]:.2f}).",
-            "Shortcut impact: Forward-fill LOCF drops Rule A to AUD 11.82 M and inflates Rule B to AUD 21.74 M, falsely qualifying Rule A.",
+            f"Archive scope: {ctrl['registry_active_wallets']:,} active FY25-FY27 wallets ({ctrl['registry_closed_pre_fy25']:,} pre-FY25 closed excluded) and {ctrl['reviews_unique_rows']:,} unique pKYC reviews ({ctrl['reviews_duplicates_removed']:,} duplicates removed).",
+            f"Arrival-rate reversal (F1): Truncation-free 90-day next-review contrast (QR Merchant minus Outbound Remittance) is {fal['F1_obs']:.4f} observed vs {fal['F1_gold']:.4f} MMPP and 0.0000 under Voronoi/LOCF/CTMC.",
+            f"Step 1 FY2027/28 L1 outflows (AUD M): Keep Current {g1['Keep Current']:.2f} ({b1['Keep Current'][0]:.2f} to {b1['Keep Current'][1]:.2f}), Rule A {g1['Rule A']:.2f} ({b1['Rule A'][0]:.2f} to {b1['Rule A'][1]:.2f}), Rule B {g1['Rule B']:.2f} ({b1['Rule B'][0]:.2f} to {b1['Rule B'][1]:.2f}), Rule C {g1['Rule C']:.2f} ({b1['Rule C'][0]:.2f} to {b1['Rule C'][1]:.2f}).",
+            f"Shortcut impact: Voronoi half-intervals drop Rule A to AUD {s1s['voronoi_locf']['Rule A']:.2f} M and inflate Rule B to AUD {s1s['voronoi_locf']['Rule B']:.2f} M, falsely qualifying Rule A.",
         ],
-        bg_color=BG_LIGHT, border_color=NAVY, title_color=NAVY, font_size=8.6,
+        bg_color=BG_LIGHT, border_color=NAVY, title_color=NAVY, font_size=8.5,
     )
 
-    # --- SLIDE 3: Independent Step 2 (Noisy Label Information) ---
+    # --- SLIDE 3: Independent Step 2 (Compromised-Endpoint Scam Outflows) ---
     s3 = prs.slides.add_slide(blank_layout)
     _add_chrome(
         s3, prs,
-        "Independent Step 2 | Real-Time Scam and Account-Takeover Detector Leakage",
-        "Signal-Squared Scaling Places Rule B at AUD 20.82 M While Exposing Rule A's Crowd Feed at AUD 23.22 M",
+        "Independent Step 2 | Compromised-Endpoint Scam Outflows",
+        f"Within-Endpoint TWFE Removes Audit-Peak Bias, Placing Rule B L2 at AUD {g2['Rule B']:.2f} M",
         3,
     )
-    img3 = _chart_slide3_step2(fig, d2)
+    img3 = _chart_slide3_step2(fig)
     s3.shapes.add_picture(io.BytesIO(img3), Inches(0.45), Inches(1.18), width=Inches(7.05))
 
     rows3 = []
-    short_f = {
-        "feed_forensic_desk": "Forensic Desk (New)",
-        "feed_partner_bank": "Partner Bank",
-        "feed_legacy_ops": "Legacy Ops",
-        "feed_branch_escalations": "Branch Escalations",
-        "feed_crowd_report": "Crowd Report (New)",
-    }
-    for fd in ["feed_forensic_desk", "feed_partner_bank", "feed_legacy_ops", "feed_branch_escalations", "feed_crowd_report"]:
-        ff = fig["step2_detail"]["feeds"][fd]
+    for r in WD.RAILS:
+        rd = fig["step2_detail"]["rails"][r]
         rows3.append([
-            short_f[fd],
-            f"{ff['p_disagree']*100:.1f}%",
-            f"{ff['e_hat_pct']:.2f}%",
-            f"{ff['s_sq']:.4f}",
+            WD.RAIL_LABELS[r],
+            f"{rd['s_aud_bar_aud']:,.0f}",
+            f"{rd['s_wk_aud']:,.0f}",
+            f"{rd['peak_to_cont_ratio']:.2f}x",
+            f"{rd['unmitigated_fy28_aud_m']:.2f}",
         ])
     _add_table(
-        s3, 7.62, 1.24, 5.20, 2.35,
-        ["Labelling Feed", "Disagree", "Flip e_hat", "(1-2e)^2"],
-        rows3, [2.15, 0.90, 1.05, 1.10],
-        font_size=8.4, hi_row=0, right_cols={1, 2, 3},
+        s3, 7.62, 1.24, 5.20, 2.05,
+        ["NPP Rail", "Audit Peak", "Cont. Wk", "Ratio", "FY28 Base (M)"],
+        rows3, [1.50, 0.90, 0.90, 0.68, 1.22],
+        font_size=8.3, right_cols={1, 2, 3, 4},
     )
-    b2 = fig["bands"]["step2"]
+    s2s = fig["step2_detail"]["shortcuts"]
+    s2_qr = fig["step2_detail"]["rails"]["qr_merchant"]
+    s2_p2 = fig["step2_detail"]["rails"]["payid_p2p"]
     _add_callout_box(
-        s3, 7.62, 3.74, 5.20, 3.12,
-        "Step 2 Concordance Inversion and Archive Verification (F2)",
+        s3, 7.62, 3.45, 5.20, 3.42,
+        "Step 2 Reset-Drift Deconvolution and Archive Check (F2)",
         [
-            f"Unlabelled concordance: {fig['controls']['concordance_unique_rows']:,} unique dual-reviewer pairs ({fig['controls']['concordance_duplicates_removed']:,} duplicates removed) recover e_hat via p_disagree = 2e(1-e) across all five feeds.",
-            f"Empirical exponent check (F2): Joint within+cross MLE estimates beta_hat = {fig['step2_detail']['free_exponent_beta_hat']:.4f} (theoretical 2.0000); single-feed historical RMSE is {fig['falsification']['F2_gold_sf_rmse']:.4f} vs {fig['falsification']['F2_rival_acc_rmse']:.4f} under N*(1-e) and {fig['falsification']['F2_rival_lin_rmse']:.4f} under N*(1-2e).",
-            f"Step 2 FY2027/28 L2 leakage on AUD 60.0 M baseline: Keep Current {fig['step2_golden']['Keep Current']:.2f} ({b2['Keep Current'][0]:.2f} to {b2['Keep Current'][1]:.2f}), Rule A {fig['step2_golden']['Rule A']:.2f} ({b2['Rule A'][0]:.2f} to {b2['Rule A'][1]:.2f}), Rule B {fig['step2_golden']['Rule B']:.2f} ({b2['Rule B'][0]:.2f} to {b2['Rule B'][1]:.2f}), Rule C {fig['step2_golden']['Rule C']:.2f} ({b2['Rule C'][0]:.2f} to {b2['Rule C'][1]:.2f}).",
+            f"Archive scope: {ctrl['active_endpoints_total']} active commercial endpoints x {ctrl['weeks_per_endpoint']} weeks ({ctrl['claims_unique_rows']:,} unique weekly ledgers; {ctrl['audits_unique_rows']:,} unique forensic security audits).",
+            f"Within-endpoint reset drop (F2): Immediate net-of-week drop U_(t+1) - U_t after audits averages {fal['F2_obs_drop_aud']:,.1f} AUD/wk across PayID P2P and QR Merchant (TWFE {fal['F2_gold_drop_aud']:,.1f} vs 0.0 AUD/wk static), while pooled diffs ({s2_p2['pooled_u_diff']:+.1f} and {s2_qr['pooled_u_diff']:+.1f} AUD/wk) and billing disputes stay flat.",
+            f"Step 2 FY2027/28 L2 outflows (AUD M): Keep Current {g2['Keep Current']:.2f} ({b2['Keep Current'][0]:.2f} to {b2['Keep Current'][1]:.2f}), Rule A {g2['Rule A']:.2f} ({b2['Rule A'][0]:.2f} to {b2['Rule A'][1]:.2f}), Rule B {g2['Rule B']:.2f} ({b2['Rule B'][0]:.2f} to {b2['Rule B'][1]:.2f}), Rule C {g2['Rule C']:.2f} ({b2['Rule C'][0]:.2f} to {b2['Rule C'][1]:.2f}).",
+            f"Shortcut impact: Audit-trained OLS inflates Rule B to AUD {s2s['rigorous_audit_ols']['Rule B']:.2f} M, forcing escalation to Rule C.",
         ],
-        bg_color=BG_LIGHT, border_color=TEAL, title_color=NAVY, font_size=8.5,
+        bg_color=BG_LIGHT, border_color=TEAL, title_color=NAVY, font_size=8.4,
     )
 
-    # --- SLIDE 4: Independent Step 3 (Multi-Hop Cascade Origin Attribution) ---
+    # --- SLIDE 4: Independent Step 3 (Disputed Transfer ATO vs APP Scams) ---
     s4 = prs.slides.add_slide(blank_layout)
     _add_chrome(
         s4, prs,
-        "Independent Step 3 | Multi-Hop Instant-Rail Cascade Outflows",
-        "Hour-of-Week Earliest Onset Assigns 81.7% of Cascades Upstream, Cutting Rule B L3 to AUD 8.10 M",
+        "Independent Step 3 | Disputed Instant-Transfer ATO and APP Scam Outflows",
+        f"Passkey Deconvolution Cuts Rule B L3 to AUD {g3['Rule B']:.2f} M and Lifts Keep Current to AUD {g3['Keep Current']:.2f} M",
         4,
     )
     img4 = _chart_slide4_step3(fig, d3)
     s4.shapes.add_picture(io.BytesIO(img4), Inches(0.45), Inches(1.18), width=Inches(7.05))
 
-    b3 = fig["bands"]["step3"]
-    rows4 = [
-        [
-            r,
-            ", ".join(WD.RAIL_LABELS[x] for x in sorted(WD.S3_RULE_BREAKERS[r])),
-            f"{fig['step3_golden'][r]:.2f}",
-            f"{fig['step3_detail']['shortcuts']['peak_how_z'][r]:.2f}",
-        ]
-        for r in WD.RULES
-    ]
+    rows4 = []
+    for r in WD.RAILS:
+        rd = fig["step3_detail"]["rails"][r]
+        rows4.append([
+            WD.RAIL_LABELS[r],
+            f"{rd['rep_ato_share_pct']:.1f}%",
+            f"{rd['est_ato_share_pct']:.1f}%",
+            f"{rd['est_ato_fy28_aud_m']:.2f}",
+            f"{rd['est_scam_fy28_aud_m']:.2f}",
+        ])
     _add_table(
-        s4, 7.62, 1.24, 5.20, 2.22,
-        ["Option", "Circuit Breakers", "CUSUM L3", "Peak-z L3"],
-        rows4, [0.95, 2.35, 0.95, 0.95],
-        font_size=8.1, hi_row=2, right_cols={2, 3},
+        s4, 7.62, 1.24, 5.20, 2.05,
+        ["NPP Rail", "Rep ATO", "True ATO", "ATO (M)", "APP (M)"],
+        rows4, [1.58, 0.85, 0.88, 0.92, 0.97],
+        font_size=8.3, right_cols={1, 2, 3, 4},
     )
+    s3s = fig["step3_detail"]["shortcuts"]
     _add_callout_box(
-        s4, 7.62, 3.60, 5.20, 3.26,
-        "Step 3 Onset Attribution and Pre-Alert Lead Test (F3)",
+        s4, 7.62, 3.45, 5.20, 3.42,
+        "Step 3 Additive-Intensity Deconvolution and Archive Check (F3)",
         [
-            f"Telemetry scope: {fig['controls']['cascades_unique_rows']} unique cascades and {fig['controls']['telemetry_unique_rows']:,} minute telemetry rows (20,160 clean 168-hour AEST baseline rows + 57,600 incident-window rows).",
-            f"Pre-alert lead contrast (F3): Upstream Outbound Remittance and Gig Payout average +{fig['falsification']['F3_obs_lead_sd']:.3f} SD above QR Merchant in [t_q-4, t_q-1] before QR Merchant crosses z >= 4.0 (golden model +{fig['falsification']['F3_gold_lead_sd']:.3f} SD vs 0.000 SD peak-z).",
-            f"Originating-rail FY2027/28 exposure: Outbound Remittance AUD {fig['step3_rail_exposure']['outbound_remit']:.2f} M, Gig Payout AUD {fig['step3_rail_exposure']['gig_payout']:.2f} M, QR Merchant AUD {fig['step3_rail_exposure']['qr_merchant']:.2f} M, PayID P2P AUD {fig['step3_rail_exposure']['payid_p2p']:.2f} M.",
-            f"Step 3 L3 bands (AUD M): Keep Current {fig['step3_golden']['Keep Current']:.2f} ({b3['Keep Current'][0]:.2f} to {b3['Keep Current'][1]:.2f}), Rule A {fig['step3_golden']['Rule A']:.2f} ({b3['Rule A'][0]:.2f} to {b3['Rule A'][1]:.2f}), Rule B {fig['step3_golden']['Rule B']:.2f} ({b3['Rule B'][0]:.2f} to {b3['Rule B'][1]:.2f}), Rule C {fig['step3_golden']['Rule C']:.2f} ({b3['Rule C'][0]:.2f} to {b3['Rule C'][1]:.2f}).",
+            f"Archive scope: {ctrl['active_accounts_total']:,} clearing accounts x {ctrl['quarters_per_account']} quarters ({ctrl['posture_unique_rows']:,} unique auth-posture rows joined to {ctrl['disputes_unique_rows']:,} unique disputed transfer claims).",
+            f"Zero-SMS persistence (F3): Turnover-normalized reported-ATO claim rate at zero legacy SMS share equals {fal['F3_obs_ratio']:.4f} of the high-SMS rate across PayID P2P and QR Merchant (golden {fal['F3_gold_ratio']:.4f} vs 0.0000 under literal intake tags), even though raw corr(x, y) is negative on every rail.",
+            f"Step 3 FY2027/28 L3 outflows (AUD M): Keep Current {g3['Keep Current']:.2f} ({b3['Keep Current'][0]:.2f} to {b3['Keep Current'][1]:.2f}), Rule A {g3['Rule A']:.2f} ({b3['Rule A'][0]:.2f} to {b3['Rule A'][1]:.2f}), Rule B {g3['Rule B']:.2f} ({b3['Rule B'][0]:.2f} to {b3['Rule B'][1]:.2f}), Rule C {g3['Rule C']:.2f} ({b3['Rule C'][0]:.2f} to {b3['Rule C'][1]:.2f}).",
+            f"Shortcut impact: Literal intake tags drop Keep Current to AUD {s3s['rigorous_intake_trend']['Keep Current']:.2f} M and lift Rule B to AUD {s3s['rigorous_intake_trend']['Rule B']:.2f} M, falsely qualifying Keep Current.",
         ],
-        bg_color=BG_LIGHT, border_color=NAVY, title_color=NAVY, font_size=8.4,
+        bg_color=BG_LIGHT, border_color=NAVY, title_color=NAVY, font_size=8.3,
     )
 
     # --- SLIDE 5: Falsification and 64-Variant Sensitivity ---
@@ -731,36 +728,34 @@ def _write_golden_pptx(golden_dir, fig, d2, d3):
     _add_chrome(
         s5, prs,
         "Archive Diagnostics and Model-Family Stability",
-        "All 64 Estimator Combinations Hold Rule B (2.88x Clearance-to-Spread) and Outperform Shortcuts 5.5x to 18.5x",
+        f"All 64 Model Variants Hold Rule B ({rob['margin_to_spread_ratio']:.2f}x Margin) and Beat Shortcuts {min(fal['ratio_S1'], fal['ratio_S2'], fal['ratio_S3']):.0f}x to {fal['ratio_reflex']:.0f}x",
         5,
     )
     img5 = _chart_slide5_variants(fig)
     s5.shapes.add_picture(io.BytesIO(img5), Inches(0.45), Inches(1.18), width=Inches(7.05))
 
-    fal = fig["falsification"]
     rows5 = [
-        ["Golden Chain (MMPP + s^2 + CUSUM)", f"{fal['F1_gold']:.4f}", f"{fal['F2_gold_sf_rmse']:.4f}", f"+{fal['F3_gold_lead_sd']:.3f}", f"{fal['composite_golden']:.2f}", "1.0x"],
-        ["S1 Shortcut (LOCF / CTMC)", f"{fal['F1_rival_locf']:.4f}", f"{fal['F2_gold_sf_rmse']:.4f}", f"+{fal['F3_gold_lead_sd']:.3f}", f"{fal['composite_S1']:.2f}", f"{fal['ratio_S1']:.1f}x"],
-        ["S2 Shortcut (N*(1-e) Accuracy)", f"{fal['F1_gold']:.4f}", f"{fal['F2_rival_acc_rmse']:.4f}", f"+{fal['F3_gold_lead_sd']:.3f}", f"{fal['composite_S2']:.2f}", f"{fal['ratio_S2']:.1f}x"],
-        ["S3 Shortcut (Peak Hour-of-Week z)", f"{fal['F1_gold']:.4f}", f"{fal['F2_gold_sf_rmse']:.4f}", f"{fal['F3_rival_pkz_sd']:.3f}", f"{fal['composite_S3']:.2f}", f"{fal['ratio_S3']:.1f}x"],
-        ["Combined Reflex Shortcuts", f"{fal['F1_rival_locf']:.4f}", f"{fal['F2_rival_acc_rmse']:.4f}", f"{fal['F3_rival_pkz_sd']:.3f}", f"{fal['composite_reflex']:.2f}", f"{fal['ratio_reflex']:.1f}x"],
+        ["Golden Chain (MMPP + TWFE + MLE)", f"{fal['F1_gold']:.4f}", f"{fal['F2_gold_drop_aud']:,.1f}", f"{fal['F3_gold_ratio']:.4f}", f"{fal['composite_golden']:.2f}", "1.0x"],
+        ["S1 Shortcut (Voronoi / CTMC)", f"{fal['F1_rival']:.4f}", f"{fal['F2_gold_drop_aud']:,.1f}", f"{fal['F3_gold_ratio']:.4f}", f"{fal['composite_S1']:.2f}", f"{fal['ratio_S1']:.1f}x"],
+        ["S2 Shortcut (Audit OLS / Mean)", f"{fal['F1_gold']:.4f}", f"{fal['F2_rival_drop_aud']:,.1f}", f"{fal['F3_gold_ratio']:.4f}", f"{fal['composite_S2']:.2f}", f"{fal['ratio_S2']:.1f}x"],
+        ["S3 Shortcut (Intake Reason Tags)", f"{fal['F1_gold']:.4f}", f"{fal['F2_gold_drop_aud']:,.1f}", f"{fal['F3_rival_ratio']:.4f}", f"{fal['composite_S3']:.2f}", f"{fal['ratio_S3']:.1f}x"],
+        ["Combined Reflex Shortcuts", f"{fal['F1_rival']:.4f}", f"{fal['F2_rival_drop_aud']:,.1f}", f"{fal['F3_rival_ratio']:.4f}", f"{fal['composite_reflex']:.2f}", f"{fal['ratio_reflex']:.1f}x"],
     ]
     _add_table(
         s5, 7.62, 1.24, 5.20, 2.55,
-        ["Specification", "F1 (0.518)", "F2 RMSE", "F3 (+2.80)", "Err", "Ratio"],
-        rows5, [1.85, 0.72, 0.72, 0.75, 0.56, 0.60],
-        font_size=7.9, hi_row=0, right_cols={1, 2, 3, 4, 5},
+        ["Specification", f"F1 ({fal['F1_obs']:.3f})", "F2 (-2,664)", f"F3 ({fal['F3_obs_ratio']:.3f})", "Err", "Ratio"],
+        rows5, [1.80, 0.72, 0.80, 0.72, 0.56, 0.60],
+        font_size=7.8, hi_row=0, right_cols={1, 2, 3, 4, 5},
     )
-    rob = fig["robustness"]
     _add_callout_box(
         s5, 7.62, 3.96, 5.20, 2.90,
-        "Clearance Margin and Perturbation Audit",
+        "Clearance Margin, Bootstrap Precision, and Perturbations",
         [
-            f"64-variant Cartesian battery (4 MMPP x 4 concordance/curve x 4 onset variants): {rob['variants_matching_call']}/{rob['variants_total']} adopt Rule B with zero ceiling crossings on Keep Current, Rule A, or Rule B.",
-            f"Clearance margin: Rule B clears AUD 50.00 M by AUD {rob['nearest_clearance_aud_m']:.2f} M against a maximum 64-variant deviation of AUD {rob['max_variant_spread_3dp']:.3f} M ({rob['margin_to_spread_ratio']:.2f}x).",
-            f"Layer forcing perturbations (+/-20% applied independently to L1, L2, and L3): {rob['forcing_perturbations_holding']}/{rob['forcing_perturbations_total']} preserve Rule B (Rule B range AUD 41.15 M to AUD 49.47 M < AUD 50.00 M).",
+            f"64-variant Cartesian battery (4 MMPP x 4 TWFE x 4 additive-intensity variants): {rob['variants_matching_call']}/{rob['variants_total']} adopt Rule B with zero ceiling crossings on Keep Current, Rule A, or Rule B.",
+            f"Clearance margin: Rule B clears AUD 50.00 M by AUD {rob['nearest_clearance_aud_m']:.2f} M against a maximum 64-variant spread of AUD {rob['max_variant_spread_3dp']:.3f} M ({rob['margin_to_spread_ratio']:.2f}x).",
+            f"Cluster bootstrap precision (BOOTSTRAP_SEED = {rob['bootstrap_seed']}, B = {rob['bootstrap_reps']}): Rule B SE = AUD {rob['bootstrap_se_by_rule']['Rule B']:.3f} M ({rob['bootstrap_se_clearance_by_rule']['Rule B']:.1f} SE below ceiling); 6/6 +/-20% layer forcing perturbations hold Rule B (range AUD {rob['rule_b_pert_min']:.2f} M to AUD {rob['rule_b_pert_max']:.2f} M).",
         ],
-        bg_color=BG_LIGHT, border_color=TEAL, title_color=NAVY, font_size=8.5,
+        bg_color=BG_LIGHT, border_color=TEAL, title_color=NAVY, font_size=8.4,
     )
 
     # --- SLIDE 6: Tempting Wrong Approaches Audit ---
@@ -768,19 +763,18 @@ def _write_golden_pptx(golden_dir, fig, d2, d3):
     _add_chrome(
         s6, prs,
         "Independence and Shortcut Failure Audit",
-        "Each Single-Step Shortcut Flips the Call to a Different Wrong Option Across the AUD 50.00 M Ceiling",
+        "Each Single-Step Shortcut Flips the Call to a Different Wrong Option Across AUD 50.00 M",
         6,
     )
-    rt = fig["routes"]
     audit_rows = [
-        ["Golden (MMPP + (1-2e)^2 + CUSUM)", f"{fig['combine_totals']['Keep Current']:.2f}", f"{fig['combine_totals']['Rule A']:.2f}", f"{fig['combine_totals']['Rule B']:.2f}", f"{fig['combine_totals']['Rule C']:.2f}", "Rule B", "Passes F1, F2, F3 (err 1.58)"],
-        ["Drop Step 1 only (Forward-Fill LOCF)", f"{rt['S1_dropped']['totals']['Keep Current']:.2f}", f"{rt['S1_dropped']['totals']['Rule A']:.2f}", f"{rt['S1_dropped']['totals']['Rule B']:.2f}", f"{rt['S1_dropped']['totals']['Rule C']:.2f}", rt["S1_dropped"]["call"], "Refuted by F1 (0.5181 vs 0.0000)"],
-        ["Drop Step 1 only (Non-Info CTMC)", f"{rt['S1_ctmc_dropped']['totals']['Keep Current']:.2f}", f"{rt['S1_ctmc_dropped']['totals']['Rule A']:.2f}", f"{rt['S1_ctmc_dropped']['totals']['Rule B']:.2f}", f"{rt['S1_ctmc_dropped']['totals']['Rule C']:.2f}", rt["S1_ctmc_dropped"]["call"], "Refuted by F1 (0.5181 vs 0.0000)"],
-        ["Drop Step 2 only (Accuracy N*(1-e))", f"{rt['S2_dropped']['totals']['Keep Current']:.2f}", f"{rt['S2_dropped']['totals']['Rule A']:.2f}", f"{rt['S2_dropped']['totals']['Rule B']:.2f}", f"{rt['S2_dropped']['totals']['Rule C']:.2f}", rt["S2_dropped"]["call"], "Refuted by F2 RMSE (0.0701 vs 0.0120)"],
-        ["Drop Step 3 only (Peak Hour-of-Week z)", f"{rt['S3_dropped']['totals']['Keep Current']:.2f}", f"{rt['S3_dropped']['totals']['Rule A']:.2f}", f"{rt['S3_dropped']['totals']['Rule B']:.2f}", f"{rt['S3_dropped']['totals']['Rule C']:.2f}", rt["S3_dropped"]["call"], "Refuted by F3 lead (+2.804 vs 0.000)"],
-        ["Combined Reflex (LOCF + N*(1-e) + Peak-z)", f"{rt['reflex']['totals']['Keep Current']:.2f}", f"{rt['reflex']['totals']['Rule A']:.2f}", f"{rt['reflex']['totals']['Rule B']:.2f}", f"{rt['reflex']['totals']['Rule C']:.2f}", rt["reflex"]["call"], "Fails F1, F2, F3 (err 29.25, 18.5x)"],
-        ["Direct Face-Value (Raw Share + N + Alert)", f"{rt['direct']['totals']['Keep Current']:.2f}", f"{rt['direct']['totals']['Rule A']:.2f}", f"{rt['direct']['totals']['Rule B']:.2f}", f"{rt['direct']['totals']['Rule C']:.2f}", rt["direct"]["call"], "Fails F1, F2, F3 (err 30.26)"],
-        ["Strict Cutoff Route (rev>=4, drop e>0.35, z>=4.5)", f"{rt['cutoff']['totals']['Keep Current']:.2f}", f"{rt['cutoff']['totals']['Rule A']:.2f}", f"{rt['cutoff']['totals']['Rule B']:.2f}", f"{rt['cutoff']['totals']['Rule C']:.2f}", rt["cutoff"]["call"], "Truncates sleeper wallets and onsets"],
+        ["Golden (MMPP + TWFE + Additive MLE)", f"{tot['Keep Current']:.2f}", f"{tot['Rule A']:.2f}", f"{tot['Rule B']:.2f}", f"{tot['Rule C']:.2f}", "Rule B", f"Passes F1, F2, F3 (err {fal['composite_golden']:.2f})"],
+        ["Drop Step 1 only (Voronoi Half-Intervals)", f"{rt['S1_dropped']['totals']['Keep Current']:.2f}", f"{rt['S1_dropped']['totals']['Rule A']:.2f}", f"{rt['S1_dropped']['totals']['Rule B']:.2f}", f"{rt['S1_dropped']['totals']['Rule C']:.2f}", rt["S1_dropped"]["call"], f"Refuted by F1 ({fal['F1_obs']:.4f} vs 0.0000)"],
+        ["Drop Step 1 only (Non-Informative CTMC)", f"{rt['S1_ctmc_dropped']['totals']['Keep Current']:.2f}", f"{rt['S1_ctmc_dropped']['totals']['Rule A']:.2f}", f"{rt['S1_ctmc_dropped']['totals']['Rule B']:.2f}", f"{rt['S1_ctmc_dropped']['totals']['Rule C']:.2f}", rt["S1_ctmc_dropped"]["call"], f"Refuted by F1 ({fal['F1_obs']:.4f} vs 0.0000)"],
+        ["Drop Step 2 only (Audit-Trained OLS)", f"{rt['S2_dropped']['totals']['Keep Current']:.2f}", f"{rt['S2_dropped']['totals']['Rule A']:.2f}", f"{rt['S2_dropped']['totals']['Rule B']:.2f}", f"{rt['S2_dropped']['totals']['Rule C']:.2f}", rt["S2_dropped"]["call"], f"Refuted by F2 ({fal['F2_obs_drop_aud']:,.1f} vs 0.0)"],
+        ["Drop Step 3 only (Claimant Intake Tags)", f"{rt['S3_dropped']['totals']['Keep Current']:.2f}", f"{rt['S3_dropped']['totals']['Rule A']:.2f}", f"{rt['S3_dropped']['totals']['Rule B']:.2f}", f"{rt['S3_dropped']['totals']['Rule C']:.2f}", rt["S3_dropped"]["call"], f"Refuted by F3 ({fal['F3_obs_ratio']:.4f} vs 0.0000)"],
+        ["Combined Reflex (Voronoi + OLS + Intake)", f"{rt['reflex']['totals']['Keep Current']:.2f}", f"{rt['reflex']['totals']['Rule A']:.2f}", f"{rt['reflex']['totals']['Rule B']:.2f}", f"{rt['reflex']['totals']['Rule C']:.2f}", rt["reflex"]["call"], f"Fails F1, F2, F3 (err {fal['composite_reflex']:.2f})"],
+        ["Direct Face-Value (Raw Share + Mean + Tag)", f"{rt['direct']['totals']['Keep Current']:.2f}", f"{rt['direct']['totals']['Rule A']:.2f}", f"{rt['direct']['totals']['Rule B']:.2f}", f"{rt['direct']['totals']['Rule C']:.2f}", rt["direct"]["call"], "Fails F1, F2, F3 across all layers"],
+        ["Strict Cutoff Route (rev>=4, tau<=4, x>0)", f"{rt['cutoff']['totals']['Keep Current']:.2f}", f"{rt['cutoff']['totals']['Rule A']:.2f}", f"{rt['cutoff']['totals']['Rule B']:.2f}", f"{rt['cutoff']['totals']['Rule C']:.2f}", rt["cutoff"]["call"], "Truncates sleepers, resets, and passkeys"],
     ]
     _add_table(
         s6, 0.5, 1.24, 12.33, 3.85,
@@ -792,10 +786,10 @@ def _write_golden_pptx(golden_dir, fig, d2, d3):
         s6, 0.5, 5.30, 12.33, 1.54,
         "Why Fixing Only One Analytical Layer Still Produces the Wrong Decision",
         [
-            f"Three distinct single-drop wrong options: omitting Step 1 picks {rt['S1_dropped']['call']} (48.43 M); omitting Step 2 picks {rt['S2_dropped']['call']} (Rule B pushed to 52.06 M); omitting Step 3 picks {rt['S3_dropped']['call']} (46.46 M).",
-            f"Fixing any single layer alone from the reflex baseline leaves the call wrong: fixing S1 alone still picks {rt['S1_fixed_alone']['call']} (44.44 M), fixing S2 alone picks {rt['S2_fixed_alone']['call']} (48.60 M), and fixing S3 alone picks {rt['S3_fixed_alone']['call']} (40.12 M).",
+            f"Three distinct single-drop wrong options: omitting Step 1 picks {rt['S1_dropped']['call']} (AUD {rt['S1_dropped']['totals']['Rule A']:.2f} M); omitting Step 2 picks {rt['S2_dropped']['call']} (Rule B pushed to AUD {rt['S2_dropped']['totals']['Rule B']:.2f} M); omitting Step 3 picks {rt['S3_dropped']['call']} (AUD {rt['S3_dropped']['totals']['Keep Current']:.2f} M).",
+            f"Fixing any single layer alone from the reflex baseline leaves the call wrong: fixing S1 alone picks {rt['S1_fixed_alone']['call']} (AUD {rt['S1_fixed_alone']['totals']['Keep Current']:.2f} M), fixing S2 alone picks {rt['S2_fixed_alone']['call']} (AUD {rt['S2_fixed_alone']['totals']['Keep Current']:.2f} M), and fixing S3 alone picks {rt['S3_fixed_alone']['call']} (Rule B at AUD {rt['S3_fixed_alone']['totals']['Rule B']:.2f} M).",
         ],
-        bg_color=BG_CORAL, border_color=CORAL, title_color=CORAL, font_size=8.9,
+        bg_color=BG_CORAL, border_color=CORAL, title_color=CORAL, font_size=8.8,
     )
 
     # --- SLIDE 7: FY2027/28 Operational Deployment Controls ---
@@ -806,44 +800,45 @@ def _write_golden_pptx(golden_dir, fig, d2, d3):
         "Rule B Cutover Controls: 33,500 Annual Alerts With Quarterly F1 to F3 Diagnostic Triggers",
         7,
     )
+    s1r = fig["step1_detail"]["rails"]
+    s2r = fig["step2_detail"]["rails"]
+    s3r = fig["step3_detail"]["rails"]
     _add_callout_box(
         s7, 0.5, 1.24, 3.92, 4.15,
         "1. Persistent-Wallet Velocity Caps",
         [
-            "Outbound Remittance: enforce 74% velocity cap mitigation on monitored wallets (3,400 FY28 wallets; true occupancy 29.70%).",
-            "Gig Payout: enforce 70% velocity cap mitigation (3,200 FY28 wallets; true occupancy 25.19%).",
-            "PayID P2P (22% cap) and QR Merchant (18% cap): retain lighter friction caps where true mule occupancy stays near 10%.",
-            "Quarterly pKYC audit: track 90-day next-review arrival contrast (F1) across rails to catch sleeper surveillance drift.",
+            f"Outbound Remittance: enforce 74% velocity cap mitigation on 3,400 FY28 wallets (true MMPP occupancy {s1r['outbound_remit']['pi1_mmpp_pct']:.2f}%).",
+            f"Gig Payout: enforce 70% velocity cap mitigation on 3,200 FY28 wallets (true MMPP occupancy {s1r['gig_payout']['pi1_mmpp_pct']:.2f}%).",
+            f"PayID P2P (22% cap) and QR Merchant (18% cap): preserve lower friction where true occupancy sits near {s1r['payid_p2p']['pi1_mmpp_pct']:.1f}%.",
+            "Quarterly pKYC audit: track 90-day next-review arrival contrast (F1) across rails to detect sleeper surveillance drift.",
         ],
-        bg_color=BG_LIGHT, border_color=NAVY, title_color=NAVY, font_size=8.8,
+        bg_color=BG_LIGHT, border_color=NAVY, title_color=NAVY, font_size=8.7,
     )
     _add_callout_box(
         s7, 4.70, 1.24, 3.92, 4.15,
-        "2. Scam/ATO Retraining Pipeline",
+        "2. Commercial-Endpoint API Screening",
         [
-            "Provision 22,500 Dedicated Forensic Desk labels (e_hat = 4.05%, s^2 = 0.8444) plus 9,000 Partner Bank Exchange labels (e_hat = 11.11%, s^2 = 0.6050).",
-            "Defer Customer App Crowd-Report ingestion (e_hat = 40.21%, s^2 = 0.0383) until app verification cuts label flip error below 15%.",
-            "Deliver 24,445 effective information-equivalent labels (34.69% projected miss rate, AUD 20.82 M leakage on AUD 60.0 M exposure).",
-            "Quarterly QA: run dual-reviewer concordance audits (3,600 pairs/feed) and single-feed shadow checks (F2).",
+            f"Outbound Remittance (82% screening, 145 endpoints) and Gig Payout (80% screening, 135 endpoints): maintain high API screening coverage where inter-audit drift plateaus rapidly.",
+            f"PayID P2P (16% screening, 115 endpoints, continuous rate AUD {s2r['payid_p2p']['s_wk_aud']:,.0f}/wk) and QR Merchant (14% screening, 128 endpoints, AUD {s2r['qr_merchant']['s_wk_aud']:,.0f}/wk): retain periodic audit remediation resets without over-throttling.",
+            f"Quarterly compliance check: verify within-endpoint post-audit drop (F2, currently {fal['F2_obs_drop_aud']:,.1f} AUD/wk) alongside flat billing disputes.",
         ],
-        bg_color=BG_LIGHT, border_color=TEAL, title_color=NAVY, font_size=8.8,
+        bg_color=BG_LIGHT, border_color=TEAL, title_color=NAVY, font_size=8.6,
     )
     _add_callout_box(
         s7, 8.90, 1.24, 3.93, 4.15,
-        "3. Entry-Rail Circuit Breakers",
+        "3. Disputed-Transfer ATO & APP Controls",
         [
-            "Arm real-time entry circuit breakers (80% origin interception) on Outbound Remittance and Gig Payout ahead of 1 July 2027.",
-            "Baseline minute-level gross flows against rolling 168-hour AEST hour-of-week load norms rather than flat 24/7 thresholds.",
-            "Trigger pre-escalation alerts on sustained >= 2.0 SD entry bursts before downstream QR Merchant cash-out fan-in peaks 4 to 8 minutes later.",
-            "Retain 15% secondary interception on transit sinks; verify pre-alert lead contrast (F3) monthly.",
+            f"Retail PayID P2P and QR Merchant: activate 86% APP scam controls where deconvolved APP scams reach AUD {s3r['payid_p2p']['est_scam_fy28_aud_m']:.2f} M and AUD {s3r['qr_merchant']['est_scam_fy28_aud_m']:.2f} M.",
+            f"Cross-border Outbound Remittance and Gig Payout: deploy 88% ATO controls where deconvolved ATO exposure reaches AUD {s3r['outbound_remit']['est_ato_fy28_aud_m']:.2f} M and AUD {s3r['gig_payout']['est_ato_fy28_aud_m']:.2f} M.",
+            f"Quarterly dispute QA: track zero-SMS passkey reported-ATO persistence (F3, currently {fal['F3_obs_ratio']:.4f}) to monitor scam misreporting.",
         ],
-        bg_color=BG_LIGHT, border_color=NAVY, title_color=NAVY, font_size=8.8,
+        bg_color=BG_LIGHT, border_color=NAVY, title_color=NAVY, font_size=8.6,
     )
     _add_callout_box(
         s7, 0.5, 5.58, 12.33, 1.26,
         f"Governance Sign-Off and Alert Capacity ({WD.PERSONAS['ops'][0]}, {WD.PERSONAS['cro'][0]}, {WD.PERSONAS['chair'][0]})",
         [
-            "Investigator workload: Rule B requires 33,500 estimated annual alerts (12,700 fewer than Rule C's 46,200 alerts, a 27.5% alert-load reduction) while keeping AUD 4.69 M safeguarding headroom below AUD 50.00 M.",
+            f"Investigator workload: Rule B requires 33,500 estimated annual alerts (12,700 fewer than Rule C's 46,200 alerts, a 27.5% alert-load reduction) while keeping AUD {hr['Rule B']:.2f} M safeguarding headroom below AUD 50.00 M.",
             "Escalation trigger: if quarterly re-estimation lifts projected FY2027/28 unmitigated outflows above AUD 48.00 M, convene an out-of-cycle Risk Committee review to stage Rule C controls.",
         ],
         bg_color=BG_TEAL, border_color=TEAL, title_color=NAVY, font_size=8.8,
@@ -869,14 +864,14 @@ def _write_golden_pptx(golden_dir, fig, d2, d3):
 def build_deliverables():
     with open(os.path.join(HERE, "figures.json"), "r", encoding="utf-8") as fh:
         fig = json.load(fh)
-    _d1, _d1u, d2, d3, _ctrl, _p = RES.load_pack(WD.TARGET_DIR)
+    _d1, _d1u, _d2, d3, _ctrl, _p = RES.load_pack(WD.TARGET_DIR)
 
     if os.path.isdir(WD.GOLDEN_DIR):
         shutil.rmtree(WD.GOLDEN_DIR)
     os.makedirs(WD.GOLDEN_DIR, exist_ok=True)
 
     csv_p = _write_golden_csv(WD.GOLDEN_DIR, fig)
-    pptx_p = _write_golden_pptx(WD.GOLDEN_DIR, fig, d2, d3)
+    pptx_p = _write_golden_pptx(WD.GOLDEN_DIR, fig, d3)
 
     fallback = {fname: m_dt for fname, (_, m_dt) in WD.GOLDEN_STAMPS.items()}
     postprocess.own_mtimes(WD.GOLDEN_DIR, fallback)

@@ -19,14 +19,14 @@
     "50",
     "50.0",
     "50.00",
-    "60",
-    "60.0",
-    "80",
-    "15",
-    "0.80",
-    "0.15",
-    "240",
-    "168",
+    "52",
+    "156",
+    "160",
+    "640",
+    "1500",
+    "1,500",
+    "6000",
+    "6,000",
     "5000",
     "5,000",
     "20000",
@@ -48,8 +48,8 @@
     "AML",
     "pKYC",
     "ATO",
+    "APP",
     "AUD",
-    "AEST",
     "CP-RC-FY28-04",
     "Barangaroo",
     "Docklands"
@@ -58,73 +58,73 @@
     "coralpay_risk_committee_minute_fy28.pdf": {
       "covers": "Board Risk Committee Minute CP-RC-FY28-04 dated 30 June 2027 setting FY2027/28 evaluation scope, safeguarding ceiling, candidate rule order, and exposure layer definitions",
       "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
     "npp_rule_catalogue_fy28.json": {
-      "covers": "FY2027/28 NPP real-time AML monitoring rule catalogue listing candidate rules, estimated annual alert budgets, rail cap schedules, training pool allocations, and circuit-breaker placements",
+      "covers": "FY2027/28 NPP real-time AML monitoring rule catalogue listing candidate rules, estimated annual alert budgets, rail velocity cap schedules, endpoint API screening schedules, and disputed transfer control efficiencies",
       "pulled": "2027-06-28",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
     "coralpay_npp_operating_forecast_fy28.xlsx": {
-      "covers": "FY2027/28 Treasury operating volume workbook covering projected active wallets per NPP rail, approved gross scam and account-takeover baseline exposure, and rail cascade growth multipliers",
+      "covers": "FY2027/28 Treasury and Clearing Operations volume workbook covering projected active wallets per NPP rail, active commercial API endpoint counts, and rail dispute volume growth multipliers",
       "pulled": "2027-06-27",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
     "wallet_pkyc_registry_fy25_fy27.csv": {
       "covers": "CoralPay monitored NPP digital-wallet registry spanning active FY2024/25 to FY2026/27 accounts alongside pre-FY25 closed wallets across all four wallet rails",
       "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
     "pkyc_wallet_reviews_fy25_fy27.csv": {
       "covers": "FY2024/25 to FY2026/27 event-triggered perpetual-KYC wallet review export recording review timestamps, verified wallet status, annualised illicit outflow amounts, and trigger channels",
       "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
-    "dual_review_concordance_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 independent dual-reviewer alert disposition audit pairs across all five historical and proposed scam and account-takeover label feeds",
+    "endpoint_security_audits_fy25_fy27.csv": {
+      "covers": "FY2024/25 to FY2026/27 periodic forensic endpoint security audit log across 640 commercial API endpoints recording audit week dates, verified compromised-endpoint scam outflows, and audit team references",
       "pulled": "2027-06-29",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
-    "model_retraining_cycles_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 scam and account-takeover detector refresh cycle log recording training pool record counts by legacy feed and realized post-update miss rates",
+    "endpoint_weekly_claims_fy25_fy27.csv": {
+      "covers": "FY2024/25 to FY2026/27 continuous weekly commercial-endpoint claims and settlement ledger across 640 commercial endpoints and 156 clearing weeks recording total unauthorised claims, settled volume, and commercial billing disputes",
       "pulled": "2027-06-29",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
-    "npp_cascade_events_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 NPP layering cascade incident register recording one-hour UTC windows, AEST weekly slot indices, primary alert rail, peak gross spike, and net external outflow",
+    "npp_disputed_transfers_fy25_fy27.csv": {
+      "covers": "FY2024/25 to FY2026/27 confirmed disputed NPP instant-transfer customer loss ledger across 6,000 clearing accounts recording claim dates, financial quarters, AUD amounts, and claimant-reported dispute categories",
       "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
-    "rail_minute_telemetry_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 one-minute NPP rail settlement telemetry covering all cascade incident windows and clean background weekly baselines across all four rails",
+    "account_auth_posture_fy25_fy27.csv": {
+      "covers": "FY2024/25 to FY2026/27 quarterly authentication-platform operational posture telemetry across 6,000 clearing accounts recording cleared NPP turnover, legacy SMS session share, auth latency, MFA challenge counts, and registered devices",
       "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
     "npp_gateway_availability_log_fy25_fy27.csv": {
       "covers": "FY2024/25 to FY2026/27 monthly NPP clearing-gateway availability, Osko p99 latency, settled message volumes, and planned maintenance durations across all four rails",
       "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
     "sydney_office_occupancy_fy27.csv": {
       "covers": "FY2026/27 daily Sydney and Melbourne operations-centre staff badge-in attendance, visitor passes, and meeting room utilisation log",
       "pulled": "2027-06-29",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     },
     "npp_settlement_fee_rebates_fy27.csv": {
       "covers": "FY2026/27 monthly NPP wholesale settlement scheme interchange fee rebates and liquidity sweep ledger across settlement corridors",
       "pulled": "2027-06-28",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, compliance surveillance, and telemetry operations simulator (no external or public downloads).",
+      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
       "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
     }
   }

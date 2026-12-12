@@ -10,7 +10,7 @@
     "Step2+Step3": 35.0,
     "reflex": 10.0,
     "rigorous": 10.0,
-    "cutoff": 18.0,
+    "cutoff": 10.0,
     "generous": 10.0,
     "hedge": 10.0
   },
@@ -21,12 +21,12 @@
       "share": 25.0
     },
     "Step2": {
-      "title": "FY2027/28 real-time scam and ATO detector leakage (AUD M) by candidate rule (S2)",
+      "title": "FY2027/28 compromised-endpoint scam outflows (AUD M) by candidate rule (S2)",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "FY2027/28 multi-hop NPP cascade outflows (AUD M) by candidate rule (S3)",
+      "title": "FY2027/28 disputed instant-transfer ATO and APP scam outflows (AUD M) by candidate rule (S3)",
       "hard": true,
       "share": 25.0
     }
@@ -41,202 +41,223 @@
       "depends": [],
       "independent": "wallet_pkyc_registry_fy25_fy27.csv, pkyc_wallet_reviews_fy25_fy27.csv, npp_rule_catalogue_fy28.json, coralpay_npp_operating_forecast_fy28.xlsx",
       "golden": {
-        "Keep Current": 15.09,
-        "Rule A": 23.29,
-        "Rule B": 16.4,
+        "Keep Current": 15.02,
+        "Rule A": 23.47,
+        "Rule B": 16.27,
         "Rule C": 7.9
       },
       "bands": {
         "Keep Current": [
-          14.63,
-          15.55
+          14.57,
+          15.48
         ],
         "Rule A": [
-          22.59,
-          24.0
+          22.76,
+          24.18
         ],
         "Rule B": [
-          15.9,
-          16.9
+          15.78,
+          16.77
         ],
         "Rule C": [
           7.66,
-          8.14
+          8.15
         ]
       },
       "precedent": [
-        "L28",
+        "L133",
         "L97",
         "L08"
       ],
       "passes": {
         "quick": {
-          "Keep Current": 21.82,
-          "Rule A": 10.56,
-          "Rule B": 28.43,
-          "Rule C": 8.41
+          "Keep Current": 22.01,
+          "Rule A": 10.7,
+          "Rule B": 28.69,
+          "Rule C": 8.48
         },
         "careful": {
-          "Keep Current": 17.23,
-          "Rule A": 11.82,
-          "Rule B": 21.74,
-          "Rule C": 7.11
+          "Keep Current": 17.11,
+          "Rule A": 11.91,
+          "Rule B": 21.55,
+          "Rule C": 7.08
         },
         "thorough": {
-          "Keep Current": 15.09,
-          "Rule A": 23.29,
-          "Rule B": 16.4,
+          "Keep Current": 15.02,
+          "Rule A": 23.47,
+          "Rule B": 16.27,
           "Rule C": 7.9
         }
       }
     },
     {
       "id": "R2",
-      "name": "Step 2 scam/ATO detector leakage",
+      "name": "Step 2 compromised-endpoint scam outflows",
       "graded_as": "Step 2 result",
       "step": "Step2",
       "figure": "step2_golden",
       "depends": [],
-      "independent": "dual_review_concordance_fy25_fy27.csv, model_retraining_cycles_fy25_fy27.csv, npp_rule_catalogue_fy28.json, coralpay_npp_operating_forecast_fy28.xlsx",
+      "independent": "endpoint_security_audits_fy25_fy27.csv, endpoint_weekly_claims_fy25_fy27.csv, npp_rule_catalogue_fy28.json, coralpay_npp_operating_forecast_fy28.xlsx",
       "golden": {
-        "Keep Current": 22.64,
-        "Rule A": 23.22,
-        "Rule B": 20.82,
-        "Rule C": 13.97
+        "Keep Current": 14.25,
+        "Rule A": 13.63,
+        "Rule B": 19.68,
+        "Rule C": 8.85
       },
       "bands": {
         "Keep Current": [
-          21.96,
-          23.32
+          13.82,
+          14.69
         ],
         "Rule A": [
-          22.52,
-          24.05
+          13.21,
+          14.04
         ],
         "Rule B": [
-          19.9,
-          21.44
+          19.09,
+          20.28
         ],
         "Rule C": [
-          13.55,
-          15.57
+          8.58,
+          9.12
         ]
       },
       "precedent": [
-        "L20",
-        "L22",
-        "L86"
+        "L132",
+        "L102",
+        "L39"
       ],
       "passes": {
         "quick": {
-          "Keep Current": 20.33,
-          "Rule A": 14.2,
-          "Rule B": 28.72,
-          "Rule C": 20.74
+          "Keep Current": 22.58,
+          "Rule A": 22.06,
+          "Rule B": 37.33,
+          "Rule C": 15.46
         },
         "careful": {
-          "Keep Current": 20.62,
-          "Rule A": 14.91,
-          "Rule B": 27.56,
-          "Rule C": 18.63
+          "Keep Current": 22.64,
+          "Rule A": 22.12,
+          "Rule B": 37.37,
+          "Rule C": 15.49
         },
         "thorough": {
-          "Keep Current": 22.64,
-          "Rule A": 23.22,
-          "Rule B": 20.82,
-          "Rule C": 13.97
+          "Keep Current": 14.25,
+          "Rule A": 13.63,
+          "Rule B": 19.68,
+          "Rule C": 8.85
         }
       }
     },
     {
       "id": "R3",
-      "name": "Step 3 multi-hop NPP cascade outflows",
+      "name": "Step 3 disputed ATO and APP scam outflows",
       "graded_as": "Step 3 result",
       "step": "Step3",
       "figure": "step3_golden",
       "depends": [],
-      "independent": "npp_cascade_events_fy25_fy27.csv, rail_minute_telemetry_fy25_fy27.csv, npp_rule_catalogue_fy28.json, coralpay_npp_operating_forecast_fy28.xlsx",
+      "independent": "npp_disputed_transfers_fy25_fy27.csv, account_auth_posture_fy25_fy27.csv, npp_rule_catalogue_fy28.json, coralpay_npp_operating_forecast_fy28.xlsx",
       "golden": {
-        "Keep Current": 20.46,
-        "Rule A": 13.39,
-        "Rule B": 8.1,
-        "Rule C": 5.16
+        "Keep Current": 27.83,
+        "Rule A": 22.57,
+        "Rule B": 9.75,
+        "Rule C": 5.69
       },
       "bands": {
         "Keep Current": [
-          19.65,
-          21.08
+          26.99,
+          28.67
         ],
         "Rule A": [
-          12.9,
-          13.79
+          21.88,
+          23.25
         ],
         "Rule B": [
-          7.85,
-          9.45
+          9.46,
+          10.05
         ],
         "Rule C": [
-          5.0,
-          5.32
+          5.51,
+          5.86
         ]
       },
       "precedent": [
+        "L130",
         "L27",
-        "L92"
+        "L54"
       ],
       "passes": {
         "quick": {
-          "Keep Current": 6.71,
-          "Rule A": 19.8,
-          "Rule B": 20.32,
-          "Rule C": 4.94
+          "Keep Current": 10.67,
+          "Rule A": 9.35,
+          "Rule B": 20.22,
+          "Rule C": 6.03
         },
         "careful": {
-          "Keep Current": 8.73,
-          "Rule A": 17.2,
-          "Rule B": 20.9,
-          "Rule C": 4.94
+          "Keep Current": 10.79,
+          "Rule A": 9.45,
+          "Rule B": 20.3,
+          "Rule C": 6.07
         },
         "thorough": {
-          "Keep Current": 20.46,
-          "Rule A": 13.39,
-          "Rule B": 8.1,
-          "Rule C": 5.16
+          "Keep Current": 27.83,
+          "Rule A": 22.57,
+          "Rule B": 9.75,
+          "Rule C": 5.69
         }
       }
     },
     {
       "id": "R4",
-      "name": "Originating-rail cascade attribution",
+      "name": "Rail-level ATO vs APP scam threat-mix split",
       "graded_as": "Step 3 supporting",
       "step": "Step3",
-      "figure": "step3_rail_exposure",
+      "figure": "step3_rail_mix",
       "depends": [
         "R3"
       ],
-      "independent": "npp_cascade_events_fy25_fy27.csv and rail_minute_telemetry_fy25_fy27.csv",
+      "independent": "npp_disputed_transfers_fy25_fy27.csv and account_auth_posture_fy25_fy27.csv",
       "golden": {
-        "payid_p2p": 2.24,
-        "qr_merchant": 2.28,
-        "outbound_remit": 10.38,
-        "gig_payout": 10.92
+        "payid_p2p_ato": 1.01,
+        "payid_p2p_scam": 11.63,
+        "qr_merchant_ato": 0.91,
+        "qr_merchant_scam": 12.21,
+        "outbound_remit_ato": 5.24,
+        "outbound_remit_scam": 2.26,
+        "gig_payout_ato": 4.39,
+        "gig_payout_scam": 2.06
       },
       "bands": {
-        "payid_p2p": [
-          2.14,
-          2.58
+        "payid_p2p_ato": [
+          0.96,
+          1.05
         ],
-        "qr_merchant": [
-          2.18,
-          2.73
+        "payid_p2p_scam": [
+          11.16,
+          12.1
         ],
-        "outbound_remit": [
-          9.6,
-          10.8
+        "qr_merchant_ato": [
+          0.87,
+          0.96
         ],
-        "gig_payout": [
-          10.48,
-          11.36
+        "qr_merchant_scam": [
+          11.72,
+          12.71
+        ],
+        "outbound_remit_ato": [
+          5.02,
+          5.45
+        ],
+        "outbound_remit_scam": [
+          2.17,
+          2.36
+        ],
+        "gig_payout_ato": [
+          4.21,
+          4.57
+        ],
+        "gig_payout_scam": [
+          1.92,
+          2.19
         ]
       },
       "precedent": [
@@ -245,22 +266,34 @@
       ],
       "passes": {
         "quick": {
-          "payid_p2p": 1.7,
-          "qr_merchant": 21.96,
-          "outbound_remit": 0.91,
-          "gig_payout": 0.11
+          "payid_p2p_ato": 10.58,
+          "payid_p2p_scam": 2.07,
+          "qr_merchant_ato": 11.15,
+          "qr_merchant_scam": 1.98,
+          "outbound_remit_ato": 6.44,
+          "outbound_remit_scam": 1.07,
+          "gig_payout_ato": 5.57,
+          "gig_payout_scam": 0.88
         },
         "careful": {
-          "payid_p2p": 5.7,
-          "qr_merchant": 18.86,
-          "outbound_remit": 0.0,
-          "gig_payout": 0.14
+          "payid_p2p_ato": 10.59,
+          "payid_p2p_scam": 2.15,
+          "qr_merchant_ato": 11.18,
+          "qr_merchant_scam": 1.99,
+          "outbound_remit_ato": 6.46,
+          "outbound_remit_scam": 1.07,
+          "gig_payout_ato": 5.6,
+          "gig_payout_scam": 0.89
         },
         "thorough": {
-          "payid_p2p": 2.24,
-          "qr_merchant": 2.28,
-          "outbound_remit": 10.38,
-          "gig_payout": 10.92
+          "payid_p2p_ato": 1.01,
+          "payid_p2p_scam": 11.63,
+          "qr_merchant_ato": 0.91,
+          "qr_merchant_scam": 12.21,
+          "outbound_remit_ato": 5.24,
+          "outbound_remit_scam": 2.26,
+          "gig_payout_ato": 4.39,
+          "gig_payout_scam": 2.06
         }
       }
     },
@@ -274,23 +307,23 @@
         "R2"
       ],
       "independent": "observable FY25-FY27 archive diagnostics F1, F2, F3",
-      "golden": 1.58,
+      "golden": 0.33,
       "band": [
         0.0,
-        2.5
+        2.0
       ],
       "precedent": [
         "L33",
         "L28"
       ],
       "passes": {
-        "quick": 29.8,
+        "quick": 34.58,
         "careful": {
-          "value": 29.25,
+          "value": 34.58,
           "grade": "partly",
-          "why": "Careful pass runs internal transition, pooled R-squared, and diurnal z-score checks but omits cross-archive F1, F2, and F3 diagnostics"
+          "why": "Careful pass runs Voronoi invariance, pooled audit-week OLS, and intake-tag CIs but omits cross-archive F1, F2, and F3 diagnostics"
         },
-        "thorough": 1.58
+        "thorough": 0.33
       }
     },
     {
@@ -307,31 +340,31 @@
       "golden": "Rule B",
       "precedent": [
         "L97",
-        "L20",
-        "L27"
+        "L102",
+        "L130"
       ],
       "passes": {
-        "quick": "Keep Current",
-        "careful": "Keep Current",
+        "quick": "Rule A",
+        "careful": "Rule A",
         "thorough": "Rule B"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Event-triggered perpetual-KYC wallet reviews arrive at sharply state-dependent intensities across NPP rails, so raw shares, LOCF, and non-informative CTMC recover visit-weighted shares rather than continuous occupancy.",
+      "sentence": "Event-triggered perpetual-KYC wallet reviews arrive at sharply state-dependent intensities in opposite directions across NPP rails, so raw shares, Voronoi intervals, LOCF, and non-informative CTMC recover visit-weighted shares rather than continuous occupancy.",
       "rescues": [
         "R1"
       ]
     },
     {
-      "sentence": "Each labelled fraud feed carries symmetric flip noise recoverable from unlabelled dual-reviewer concordance, and training information scales with squared signal (1 - 2e)^2 rather than raw count or accuracy.",
+      "sentence": "Pre-remediation endpoint security audits inspect endpoints at the peak of their inter-audit drift cycle before remediation resets leakage down, while shorter probation cadences on lower-benign-dispute endpoints cancel pooled and volume-adjusted audit differences.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Multi-hop NPP cascades originate on upstream entry rails and fan into downstream cash-out rails minutes later, so the true originating rail is the earliest departure from its own hour-of-week load norm.",
+      "sentence": "Claimant intake reason codes misclassify most coached APP scams as unauthorised ATO on retail rails while faster FIDO2 passkey adoption among higher-turnover accounts reverses raw account-level exposure correlations.",
       "rescues": [
         "R3",
         "R4"
@@ -346,47 +379,51 @@
     },
     {
       "name": "direct",
-      "answer": "Keep Current"
-    },
-    {
-      "name": "reflex",
-      "answer": "Keep Current"
-    },
-    {
-      "name": "rigorous",
-      "answer": "Keep Current"
-    },
-    {
-      "name": "S1_dropped_locf",
       "answer": "Rule A"
     },
     {
-      "name": "S2_dropped_acc",
+      "name": "reflex",
+      "answer": "Rule A"
+    },
+    {
+      "name": "rigorous",
+      "answer": "Rule A"
+    },
+    {
+      "name": "S1_dropped_voronoi",
+      "answer": "Rule A"
+    },
+    {
+      "name": "S2_dropped_audit_ols",
       "answer": "Rule C"
     },
     {
-      "name": "S3_dropped_pkz",
+      "name": "S3_dropped_intake",
       "answer": "Keep Current"
     },
     {
       "name": "cutoff",
-      "answer": "Rule C"
+      "answer": "Rule A"
     },
     {
       "name": "generous",
-      "answer": "Emergency Throttle"
+      "answer": "Rule C"
     },
     {
       "name": "hedge",
-      "answer": "Keep Current"
+      "answer": "Rule A"
     },
     {
       "name": "ofs_S1",
       "answer": "Rule A"
     },
     {
-      "name": "ofs_S3",
+      "name": "ofs_S2",
       "answer": "Rule C"
+    },
+    {
+      "name": "ofs_S3",
+      "answer": "Keep Current"
     }
   ],
   "forcing": {
@@ -394,594 +431,594 @@
     "golden_answer": "Rule B",
     "golden_family": [
       {
-        "name": "v1_mmpp_full__v2_mm_theory__v3_cusum_how",
+        "name": "v1_mmpp_full__v2_twfe_10bin__v3_poisson_mle",
         "answer": "Rule B",
-        "rule_b_total": 45.31,
-        "keep_current_total": 58.18,
-        "rule_a_total": 59.9,
-        "rule_c_total": 27.04,
-        "min_clearance": 4.69
+        "rule_b_total": 45.71,
+        "keep_current_total": 57.11,
+        "rule_a_total": 59.67,
+        "rule_c_total": 22.44,
+        "min_clearance": 4.29
       },
       {
-        "name": "v1_mmpp_full__v2_mm_theory__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.57,
-        "keep_current_total": 57.87,
-        "rule_a_total": 60.03,
-        "rule_c_total": 27.03,
-        "min_clearance": 4.43
-      },
-      {
-        "name": "v1_mmpp_full__v2_mm_theory__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.43,
-        "keep_current_total": 58.1,
-        "rule_a_total": 59.93,
-        "rule_c_total": 27.03,
-        "min_clearance": 4.57
-      },
-      {
-        "name": "v1_mmpp_full__v2_mm_theory__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.74,
-        "keep_current_total": 58.14,
-        "rule_a_total": 59.61,
-        "rule_c_total": 27.07,
-        "min_clearance": 4.26
-      },
-      {
-        "name": "v1_mmpp_full__v2_power_theory__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.42,
-        "keep_current_total": 57.89,
-        "rule_a_total": 59.49,
-        "rule_c_total": 28.63,
-        "min_clearance": 4.58
-      },
-      {
-        "name": "v1_mmpp_full__v2_power_theory__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.68,
-        "keep_current_total": 57.57,
-        "rule_a_total": 59.61,
-        "rule_c_total": 28.63,
-        "min_clearance": 4.32
-      },
-      {
-        "name": "v1_mmpp_full__v2_power_theory__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.53,
-        "keep_current_total": 57.8,
-        "rule_a_total": 59.51,
-        "rule_c_total": 28.63,
-        "min_clearance": 4.47
-      },
-      {
-        "name": "v1_mmpp_full__v2_power_theory__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.84,
-        "keep_current_total": 57.84,
-        "rule_a_total": 59.19,
-        "rule_c_total": 28.66,
-        "min_clearance": 4.16
-      },
-      {
-        "name": "v1_mmpp_full__v2_cross_free_beta__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.37,
-        "keep_current_total": 58.22,
-        "rule_a_total": 60.41,
-        "rule_c_total": 27.11,
-        "min_clearance": 4.63
-      },
-      {
-        "name": "v1_mmpp_full__v2_cross_free_beta__v3_sustained_2sd",
+        "name": "v1_mmpp_full__v2_twfe_10bin__v3_wls_rate",
         "answer": "Rule B",
         "rule_b_total": 45.63,
-        "keep_current_total": 57.9,
-        "rule_a_total": 60.53,
-        "rule_c_total": 27.1,
+        "keep_current_total": 57.03,
+        "rule_a_total": 59.6,
+        "rule_c_total": 22.43,
         "min_clearance": 4.37
       },
       {
-        "name": "v1_mmpp_full__v2_cross_free_beta__v3_robust_mad",
+        "name": "v1_mmpp_full__v2_twfe_10bin__v3_decile_bins",
         "answer": "Rule B",
-        "rule_b_total": 45.49,
-        "keep_current_total": 58.14,
-        "rule_a_total": 60.43,
-        "rule_c_total": 27.11,
-        "min_clearance": 4.51
+        "rule_b_total": 45.63,
+        "keep_current_total": 57.05,
+        "rule_a_total": 59.62,
+        "rule_c_total": 22.43,
+        "min_clearance": 4.37
       },
       {
-        "name": "v1_mmpp_full__v2_cross_free_beta__v3_xcorr_2yr",
+        "name": "v1_mmpp_full__v2_twfe_10bin__v3_mle_2yr",
         "answer": "Rule B",
-        "rule_b_total": 45.8,
-        "keep_current_total": 58.17,
-        "rule_a_total": 60.11,
-        "rule_c_total": 27.14,
-        "min_clearance": 4.2
+        "rule_b_total": 45.92,
+        "keep_current_total": 57.37,
+        "rule_a_total": 59.88,
+        "rule_c_total": 22.47,
+        "min_clearance": 4.08
       },
       {
-        "name": "v1_mmpp_full__v2_mm_2yr_joint__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.14,
-        "keep_current_total": 58.18,
-        "rule_a_total": 60.41,
-        "rule_c_total": 27.21,
-        "min_clearance": 4.86
-      },
-      {
-        "name": "v1_mmpp_full__v2_mm_2yr_joint__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.4,
-        "keep_current_total": 57.86,
-        "rule_a_total": 60.54,
-        "rule_c_total": 27.2,
-        "min_clearance": 4.6
-      },
-      {
-        "name": "v1_mmpp_full__v2_mm_2yr_joint__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.25,
-        "keep_current_total": 58.1,
-        "rule_a_total": 60.43,
-        "rule_c_total": 27.21,
-        "min_clearance": 4.75
-      },
-      {
-        "name": "v1_mmpp_full__v2_mm_2yr_joint__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.56,
-        "keep_current_total": 58.13,
-        "rule_a_total": 60.11,
-        "rule_c_total": 27.24,
-        "min_clearance": 4.44
-      },
-      {
-        "name": "v1_mmpp_cond__v2_mm_theory__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.21,
-        "keep_current_total": 58.09,
-        "rule_a_total": 59.75,
-        "rule_c_total": 26.99,
-        "min_clearance": 4.79
-      },
-      {
-        "name": "v1_mmpp_cond__v2_mm_theory__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.47,
-        "keep_current_total": 57.78,
-        "rule_a_total": 59.87,
-        "rule_c_total": 26.98,
-        "min_clearance": 4.53
-      },
-      {
-        "name": "v1_mmpp_cond__v2_mm_theory__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.33,
-        "keep_current_total": 58.01,
-        "rule_a_total": 59.77,
-        "rule_c_total": 26.99,
-        "min_clearance": 4.67
-      },
-      {
-        "name": "v1_mmpp_cond__v2_mm_theory__v3_xcorr_2yr",
+        "name": "v1_mmpp_full__v2_twfe_poly2__v3_poisson_mle",
         "answer": "Rule B",
         "rule_b_total": 45.64,
-        "keep_current_total": 58.05,
-        "rule_a_total": 59.45,
-        "rule_c_total": 27.02,
+        "keep_current_total": 57.09,
+        "rule_a_total": 59.64,
+        "rule_c_total": 22.41,
         "min_clearance": 4.36
       },
       {
-        "name": "v1_mmpp_cond__v2_power_theory__v3_cusum_how",
+        "name": "v1_mmpp_full__v2_twfe_poly2__v3_wls_rate",
         "answer": "Rule B",
-        "rule_b_total": 45.32,
-        "keep_current_total": 57.79,
-        "rule_a_total": 59.33,
-        "rule_c_total": 28.58,
-        "min_clearance": 4.68
+        "rule_b_total": 45.56,
+        "keep_current_total": 57.01,
+        "rule_a_total": 59.58,
+        "rule_c_total": 22.41,
+        "min_clearance": 4.44
       },
       {
-        "name": "v1_mmpp_cond__v2_power_theory__v3_sustained_2sd",
+        "name": "v1_mmpp_full__v2_twfe_poly2__v3_decile_bins",
         "answer": "Rule B",
-        "rule_b_total": 45.58,
-        "keep_current_total": 57.48,
-        "rule_a_total": 59.46,
-        "rule_c_total": 28.58,
-        "min_clearance": 4.42
+        "rule_b_total": 45.56,
+        "keep_current_total": 57.03,
+        "rule_a_total": 59.6,
+        "rule_c_total": 22.41,
+        "min_clearance": 4.44
       },
       {
-        "name": "v1_mmpp_cond__v2_power_theory__v3_robust_mad",
+        "name": "v1_mmpp_full__v2_twfe_poly2__v3_mle_2yr",
         "answer": "Rule B",
-        "rule_b_total": 45.44,
-        "keep_current_total": 57.71,
-        "rule_a_total": 59.35,
-        "rule_c_total": 28.58,
-        "min_clearance": 4.56
+        "rule_b_total": 45.85,
+        "keep_current_total": 57.35,
+        "rule_a_total": 59.86,
+        "rule_c_total": 22.45,
+        "min_clearance": 4.15
       },
       {
-        "name": "v1_mmpp_cond__v2_power_theory__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.75,
-        "keep_current_total": 57.75,
-        "rule_a_total": 59.03,
-        "rule_c_total": 28.61,
-        "min_clearance": 4.25
-      },
-      {
-        "name": "v1_mmpp_cond__v2_cross_free_beta__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.28,
-        "keep_current_total": 58.13,
-        "rule_a_total": 60.25,
-        "rule_c_total": 27.06,
-        "min_clearance": 4.72
-      },
-      {
-        "name": "v1_mmpp_cond__v2_cross_free_beta__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.54,
-        "keep_current_total": 57.81,
-        "rule_a_total": 60.38,
-        "rule_c_total": 27.06,
-        "min_clearance": 4.46
-      },
-      {
-        "name": "v1_mmpp_cond__v2_cross_free_beta__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.39,
-        "keep_current_total": 58.04,
-        "rule_a_total": 60.28,
-        "rule_c_total": 27.06,
-        "min_clearance": 4.61
-      },
-      {
-        "name": "v1_mmpp_cond__v2_cross_free_beta__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.7,
-        "keep_current_total": 58.08,
-        "rule_a_total": 59.96,
-        "rule_c_total": 27.09,
-        "min_clearance": 4.3
-      },
-      {
-        "name": "v1_mmpp_cond__v2_mm_2yr_joint__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.04,
-        "keep_current_total": 58.09,
-        "rule_a_total": 60.26,
-        "rule_c_total": 27.16,
-        "min_clearance": 4.96
-      },
-      {
-        "name": "v1_mmpp_cond__v2_mm_2yr_joint__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.3,
-        "keep_current_total": 57.77,
-        "rule_a_total": 60.38,
-        "rule_c_total": 27.16,
-        "min_clearance": 4.7
-      },
-      {
-        "name": "v1_mmpp_cond__v2_mm_2yr_joint__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.16,
-        "keep_current_total": 58.0,
-        "rule_a_total": 60.28,
-        "rule_c_total": 27.16,
-        "min_clearance": 4.84
-      },
-      {
-        "name": "v1_mmpp_cond__v2_mm_2yr_joint__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.46,
-        "keep_current_total": 58.04,
-        "rule_a_total": 59.96,
-        "rule_c_total": 27.19,
-        "min_clearance": 4.54
-      },
-      {
-        "name": "v1_mmpp_7d__v2_mm_theory__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.33,
-        "keep_current_total": 58.18,
-        "rule_a_total": 59.82,
-        "rule_c_total": 27.03,
-        "min_clearance": 4.67
-      },
-      {
-        "name": "v1_mmpp_7d__v2_mm_theory__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.59,
-        "keep_current_total": 57.87,
-        "rule_a_total": 59.95,
-        "rule_c_total": 27.02,
-        "min_clearance": 4.41
-      },
-      {
-        "name": "v1_mmpp_7d__v2_mm_theory__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.44,
-        "keep_current_total": 58.1,
-        "rule_a_total": 59.85,
-        "rule_c_total": 27.02,
-        "min_clearance": 4.56
-      },
-      {
-        "name": "v1_mmpp_7d__v2_mm_theory__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.75,
-        "keep_current_total": 58.14,
-        "rule_a_total": 59.53,
-        "rule_c_total": 27.06,
-        "min_clearance": 4.25
-      },
-      {
-        "name": "v1_mmpp_7d__v2_power_theory__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.43,
-        "keep_current_total": 57.88,
-        "rule_a_total": 59.41,
-        "rule_c_total": 28.62,
-        "min_clearance": 4.57
-      },
-      {
-        "name": "v1_mmpp_7d__v2_power_theory__v3_sustained_2sd",
+        "name": "v1_mmpp_full__v2_anchor_benign__v3_poisson_mle",
         "answer": "Rule B",
         "rule_b_total": 45.69,
-        "keep_current_total": 57.57,
-        "rule_a_total": 59.53,
-        "rule_c_total": 28.62,
+        "keep_current_total": 57.18,
+        "rule_a_total": 59.73,
+        "rule_c_total": 22.45,
         "min_clearance": 4.31
       },
       {
-        "name": "v1_mmpp_7d__v2_power_theory__v3_robust_mad",
+        "name": "v1_mmpp_full__v2_anchor_benign__v3_wls_rate",
         "answer": "Rule B",
-        "rule_b_total": 45.55,
-        "keep_current_total": 57.8,
-        "rule_a_total": 59.43,
-        "rule_c_total": 28.62,
-        "min_clearance": 4.45
+        "rule_b_total": 45.6,
+        "keep_current_total": 57.1,
+        "rule_a_total": 59.67,
+        "rule_c_total": 22.45,
+        "min_clearance": 4.4
       },
       {
-        "name": "v1_mmpp_7d__v2_power_theory__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.86,
-        "keep_current_total": 57.84,
-        "rule_a_total": 59.11,
-        "rule_c_total": 28.65,
-        "min_clearance": 4.14
-      },
-      {
-        "name": "v1_mmpp_7d__v2_cross_free_beta__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.39,
-        "keep_current_total": 58.22,
-        "rule_a_total": 60.33,
-        "rule_c_total": 27.1,
-        "min_clearance": 4.61
-      },
-      {
-        "name": "v1_mmpp_7d__v2_cross_free_beta__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.65,
-        "keep_current_total": 57.9,
-        "rule_a_total": 60.45,
-        "rule_c_total": 27.09,
-        "min_clearance": 4.35
-      },
-      {
-        "name": "v1_mmpp_7d__v2_cross_free_beta__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.5,
-        "keep_current_total": 58.13,
-        "rule_a_total": 60.35,
-        "rule_c_total": 27.1,
-        "min_clearance": 4.5
-      },
-      {
-        "name": "v1_mmpp_7d__v2_cross_free_beta__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.81,
-        "keep_current_total": 58.17,
-        "rule_a_total": 60.03,
-        "rule_c_total": 27.13,
-        "min_clearance": 4.19
-      },
-      {
-        "name": "v1_mmpp_7d__v2_mm_2yr_joint__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.15,
-        "keep_current_total": 58.18,
-        "rule_a_total": 60.33,
-        "rule_c_total": 27.2,
-        "min_clearance": 4.85
-      },
-      {
-        "name": "v1_mmpp_7d__v2_mm_2yr_joint__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.41,
-        "keep_current_total": 57.86,
-        "rule_a_total": 60.46,
-        "rule_c_total": 27.19,
-        "min_clearance": 4.59
-      },
-      {
-        "name": "v1_mmpp_7d__v2_mm_2yr_joint__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.27,
-        "keep_current_total": 58.09,
-        "rule_a_total": 60.35,
-        "rule_c_total": 27.2,
-        "min_clearance": 4.73
-      },
-      {
-        "name": "v1_mmpp_7d__v2_mm_2yr_joint__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.58,
-        "keep_current_total": 58.13,
-        "rule_a_total": 60.03,
-        "rule_c_total": 27.23,
-        "min_clearance": 4.42
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_mm_theory__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.13,
-        "keep_current_total": 57.99,
-        "rule_a_total": 59.47,
-        "rule_c_total": 26.91,
-        "min_clearance": 4.87
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_mm_theory__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.39,
-        "keep_current_total": 57.67,
-        "rule_a_total": 59.59,
-        "rule_c_total": 26.91,
-        "min_clearance": 4.61
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_mm_theory__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.24,
-        "keep_current_total": 57.91,
-        "rule_a_total": 59.49,
-        "rule_c_total": 26.91,
-        "min_clearance": 4.76
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_mm_theory__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.55,
-        "keep_current_total": 57.94,
-        "rule_a_total": 59.17,
-        "rule_c_total": 26.95,
-        "min_clearance": 4.45
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_power_theory__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.23,
-        "keep_current_total": 57.69,
-        "rule_a_total": 59.05,
-        "rule_c_total": 28.51,
-        "min_clearance": 4.77
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_power_theory__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.49,
-        "keep_current_total": 57.37,
-        "rule_a_total": 59.17,
-        "rule_c_total": 28.51,
-        "min_clearance": 4.51
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_power_theory__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.35,
-        "keep_current_total": 57.61,
-        "rule_a_total": 59.07,
-        "rule_c_total": 28.51,
-        "min_clearance": 4.65
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_power_theory__v3_xcorr_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.66,
-        "keep_current_total": 57.64,
-        "rule_a_total": 58.75,
-        "rule_c_total": 28.54,
-        "min_clearance": 4.34
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_cross_free_beta__v3_cusum_how",
-        "answer": "Rule B",
-        "rule_b_total": 45.19,
-        "keep_current_total": 58.02,
-        "rule_a_total": 59.97,
-        "rule_c_total": 26.99,
-        "min_clearance": 4.81
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_cross_free_beta__v3_sustained_2sd",
-        "answer": "Rule B",
-        "rule_b_total": 45.45,
-        "keep_current_total": 57.71,
-        "rule_a_total": 60.1,
-        "rule_c_total": 26.98,
-        "min_clearance": 4.55
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_cross_free_beta__v3_robust_mad",
-        "answer": "Rule B",
-        "rule_b_total": 45.3,
-        "keep_current_total": 57.94,
-        "rule_a_total": 59.99,
-        "rule_c_total": 26.99,
-        "min_clearance": 4.7
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_cross_free_beta__v3_xcorr_2yr",
+        "name": "v1_mmpp_full__v2_anchor_benign__v3_decile_bins",
         "answer": "Rule B",
         "rule_b_total": 45.61,
-        "keep_current_total": 57.97,
-        "rule_a_total": 59.67,
-        "rule_c_total": 27.02,
+        "keep_current_total": 57.12,
+        "rule_a_total": 59.68,
+        "rule_c_total": 22.45,
         "min_clearance": 4.39
       },
       {
-        "name": "v1_mmpp_2yr__v2_mm_2yr_joint__v3_cusum_how",
+        "name": "v1_mmpp_full__v2_anchor_benign__v3_mle_2yr",
         "answer": "Rule B",
-        "rule_b_total": 44.95,
-        "keep_current_total": 57.98,
-        "rule_a_total": 59.98,
-        "rule_c_total": 27.09,
-        "min_clearance": 5.05
+        "rule_b_total": 45.9,
+        "keep_current_total": 57.45,
+        "rule_a_total": 59.94,
+        "rule_c_total": 22.49,
+        "min_clearance": 4.1
       },
       {
-        "name": "v1_mmpp_2yr__v2_mm_2yr_joint__v3_sustained_2sd",
+        "name": "v1_mmpp_full__v2_twfe_2yr__v3_poisson_mle",
         "answer": "Rule B",
-        "rule_b_total": 45.21,
-        "keep_current_total": 57.67,
-        "rule_a_total": 60.1,
-        "rule_c_total": 27.08,
-        "min_clearance": 4.79
+        "rule_b_total": 45.71,
+        "keep_current_total": 57.09,
+        "rule_a_total": 59.65,
+        "rule_c_total": 22.43,
+        "min_clearance": 4.29
       },
       {
-        "name": "v1_mmpp_2yr__v2_mm_2yr_joint__v3_robust_mad",
+        "name": "v1_mmpp_full__v2_twfe_2yr__v3_wls_rate",
         "answer": "Rule B",
-        "rule_b_total": 45.07,
-        "keep_current_total": 57.9,
-        "rule_a_total": 60.0,
-        "rule_c_total": 27.09,
-        "min_clearance": 4.93
+        "rule_b_total": 45.63,
+        "keep_current_total": 57.01,
+        "rule_a_total": 59.59,
+        "rule_c_total": 22.43,
+        "min_clearance": 4.37
       },
       {
-        "name": "v1_mmpp_2yr__v2_mm_2yr_joint__v3_xcorr_2yr",
+        "name": "v1_mmpp_full__v2_twfe_2yr__v3_decile_bins",
         "answer": "Rule B",
-        "rule_b_total": 45.38,
-        "keep_current_total": 57.93,
-        "rule_a_total": 59.68,
-        "rule_c_total": 27.12,
-        "min_clearance": 4.62
+        "rule_b_total": 45.63,
+        "keep_current_total": 57.03,
+        "rule_a_total": 59.6,
+        "rule_c_total": 22.43,
+        "min_clearance": 4.37
+      },
+      {
+        "name": "v1_mmpp_full__v2_twfe_2yr__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 45.92,
+        "keep_current_total": 57.35,
+        "rule_a_total": 59.86,
+        "rule_c_total": 22.47,
+        "min_clearance": 4.08
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_10bin__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.86,
+        "keep_current_total": 57.24,
+        "rule_a_total": 59.87,
+        "rule_c_total": 22.51,
+        "min_clearance": 4.14
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_10bin__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.78,
+        "keep_current_total": 57.17,
+        "rule_a_total": 59.81,
+        "rule_c_total": 22.5,
+        "min_clearance": 4.22
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_10bin__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.78,
+        "keep_current_total": 57.18,
+        "rule_a_total": 59.82,
+        "rule_c_total": 22.5,
+        "min_clearance": 4.22
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_10bin__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 46.07,
+        "keep_current_total": 57.51,
+        "rule_a_total": 60.08,
+        "rule_c_total": 22.54,
+        "min_clearance": 3.93
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_poly2__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.79,
+        "keep_current_total": 57.22,
+        "rule_a_total": 59.85,
+        "rule_c_total": 22.48,
+        "min_clearance": 4.21
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_poly2__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.71,
+        "keep_current_total": 57.15,
+        "rule_a_total": 59.79,
+        "rule_c_total": 22.48,
+        "min_clearance": 4.29
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_poly2__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.71,
+        "keep_current_total": 57.16,
+        "rule_a_total": 59.8,
+        "rule_c_total": 22.48,
+        "min_clearance": 4.29
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_poly2__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 46.0,
+        "keep_current_total": 57.49,
+        "rule_a_total": 60.06,
+        "rule_c_total": 22.52,
+        "min_clearance": 4.0
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_anchor_benign__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.84,
+        "keep_current_total": 57.32,
+        "rule_a_total": 59.93,
+        "rule_c_total": 22.52,
+        "min_clearance": 4.16
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_anchor_benign__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.75,
+        "keep_current_total": 57.24,
+        "rule_a_total": 59.87,
+        "rule_c_total": 22.52,
+        "min_clearance": 4.25
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_anchor_benign__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.76,
+        "keep_current_total": 57.26,
+        "rule_a_total": 59.89,
+        "rule_c_total": 22.52,
+        "min_clearance": 4.24
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_anchor_benign__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 46.04,
+        "keep_current_total": 57.59,
+        "rule_a_total": 60.15,
+        "rule_c_total": 22.56,
+        "min_clearance": 3.96
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_2yr__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.86,
+        "keep_current_total": 57.22,
+        "rule_a_total": 59.85,
+        "rule_c_total": 22.5,
+        "min_clearance": 4.14
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_2yr__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.78,
+        "keep_current_total": 57.15,
+        "rule_a_total": 59.79,
+        "rule_c_total": 22.5,
+        "min_clearance": 4.22
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_2yr__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.78,
+        "keep_current_total": 57.16,
+        "rule_a_total": 59.81,
+        "rule_c_total": 22.5,
+        "min_clearance": 4.22
+      },
+      {
+        "name": "v1_mmpp_cond_tail__v2_twfe_2yr__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 46.07,
+        "keep_current_total": 57.49,
+        "rule_a_total": 60.07,
+        "rule_c_total": 22.54,
+        "min_clearance": 3.93
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_10bin__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.71,
+        "keep_current_total": 57.09,
+        "rule_a_total": 59.58,
+        "rule_c_total": 22.42,
+        "min_clearance": 4.29
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_10bin__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.63,
+        "keep_current_total": 57.02,
+        "rule_a_total": 59.52,
+        "rule_c_total": 22.42,
+        "min_clearance": 4.37
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_10bin__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.63,
+        "keep_current_total": 57.03,
+        "rule_a_total": 59.53,
+        "rule_c_total": 22.42,
+        "min_clearance": 4.37
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_10bin__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 45.92,
+        "keep_current_total": 57.36,
+        "rule_a_total": 59.79,
+        "rule_c_total": 22.46,
+        "min_clearance": 4.08
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_poly2__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.65,
+        "keep_current_total": 57.08,
+        "rule_a_total": 59.56,
+        "rule_c_total": 22.4,
+        "min_clearance": 4.35
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_poly2__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.56,
+        "keep_current_total": 57.0,
+        "rule_a_total": 59.5,
+        "rule_c_total": 22.4,
+        "min_clearance": 4.44
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_poly2__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.57,
+        "keep_current_total": 57.01,
+        "rule_a_total": 59.51,
+        "rule_c_total": 22.4,
+        "min_clearance": 4.43
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_poly2__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 45.85,
+        "keep_current_total": 57.34,
+        "rule_a_total": 59.77,
+        "rule_c_total": 22.43,
+        "min_clearance": 4.15
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_anchor_benign__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.69,
+        "keep_current_total": 57.17,
+        "rule_a_total": 59.64,
+        "rule_c_total": 22.44,
+        "min_clearance": 4.31
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_anchor_benign__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.6,
+        "keep_current_total": 57.09,
+        "rule_a_total": 59.58,
+        "rule_c_total": 22.44,
+        "min_clearance": 4.4
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_anchor_benign__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.61,
+        "keep_current_total": 57.11,
+        "rule_a_total": 59.59,
+        "rule_c_total": 22.44,
+        "min_clearance": 4.39
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_anchor_benign__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 45.9,
+        "keep_current_total": 57.44,
+        "rule_a_total": 59.85,
+        "rule_c_total": 22.47,
+        "min_clearance": 4.1
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_2yr__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.71,
+        "keep_current_total": 57.08,
+        "rule_a_total": 59.56,
+        "rule_c_total": 22.42,
+        "min_clearance": 4.29
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_2yr__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.63,
+        "keep_current_total": 57.0,
+        "rule_a_total": 59.5,
+        "rule_c_total": 22.41,
+        "min_clearance": 4.37
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_2yr__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.63,
+        "keep_current_total": 57.01,
+        "rule_a_total": 59.52,
+        "rule_c_total": 22.41,
+        "min_clearance": 4.37
+      },
+      {
+        "name": "v1_mmpp_grid_7d__v2_twfe_2yr__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 45.92,
+        "keep_current_total": 57.34,
+        "rule_a_total": 59.78,
+        "rule_c_total": 22.45,
+        "min_clearance": 4.08
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_10bin__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.91,
+        "keep_current_total": 57.25,
+        "rule_a_total": 59.64,
+        "rule_c_total": 22.48,
+        "min_clearance": 4.09
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_10bin__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.83,
+        "keep_current_total": 57.17,
+        "rule_a_total": 59.58,
+        "rule_c_total": 22.48,
+        "min_clearance": 4.17
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_10bin__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.83,
+        "keep_current_total": 57.19,
+        "rule_a_total": 59.6,
+        "rule_c_total": 22.48,
+        "min_clearance": 4.17
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_10bin__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 46.12,
+        "keep_current_total": 57.52,
+        "rule_a_total": 59.86,
+        "rule_c_total": 22.52,
+        "min_clearance": 3.88
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_poly2__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.84,
+        "keep_current_total": 57.23,
+        "rule_a_total": 59.62,
+        "rule_c_total": 22.46,
+        "min_clearance": 4.16
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_poly2__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.76,
+        "keep_current_total": 57.15,
+        "rule_a_total": 59.56,
+        "rule_c_total": 22.46,
+        "min_clearance": 4.24
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_poly2__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.76,
+        "keep_current_total": 57.17,
+        "rule_a_total": 59.57,
+        "rule_c_total": 22.46,
+        "min_clearance": 4.24
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_poly2__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 46.05,
+        "keep_current_total": 57.5,
+        "rule_a_total": 59.84,
+        "rule_c_total": 22.5,
+        "min_clearance": 3.95
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_anchor_benign__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.89,
+        "keep_current_total": 57.33,
+        "rule_a_total": 59.71,
+        "rule_c_total": 22.5,
+        "min_clearance": 4.11
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_anchor_benign__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.8,
+        "keep_current_total": 57.25,
+        "rule_a_total": 59.65,
+        "rule_c_total": 22.5,
+        "min_clearance": 4.2
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_anchor_benign__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.81,
+        "keep_current_total": 57.27,
+        "rule_a_total": 59.66,
+        "rule_c_total": 22.5,
+        "min_clearance": 4.19
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_anchor_benign__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 46.1,
+        "keep_current_total": 57.59,
+        "rule_a_total": 59.92,
+        "rule_c_total": 22.54,
+        "min_clearance": 3.9
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_2yr__v3_poisson_mle",
+        "answer": "Rule B",
+        "rule_b_total": 45.91,
+        "keep_current_total": 57.23,
+        "rule_a_total": 59.63,
+        "rule_c_total": 22.48,
+        "min_clearance": 4.09
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_2yr__v3_wls_rate",
+        "answer": "Rule B",
+        "rule_b_total": 45.83,
+        "keep_current_total": 57.15,
+        "rule_a_total": 59.57,
+        "rule_c_total": 22.48,
+        "min_clearance": 4.17
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_2yr__v3_decile_bins",
+        "answer": "Rule B",
+        "rule_b_total": 45.83,
+        "keep_current_total": 57.17,
+        "rule_a_total": 59.58,
+        "rule_c_total": 22.48,
+        "min_clearance": 4.17
+      },
+      {
+        "name": "v1_mmpp_2yr__v2_twfe_2yr__v3_mle_2yr",
+        "answer": "Rule B",
+        "rule_b_total": 46.12,
+        "keep_current_total": 57.5,
+        "rule_a_total": 59.84,
+        "rule_c_total": 22.51,
+        "min_clearance": 3.88
       }
     ],
     "shortcuts": [
       {
         "name": "direct",
-        "answer": "Keep Current"
+        "answer": "Rule A"
       },
       {
         "name": "reflex",
-        "answer": "Keep Current"
+        "answer": "Rule A"
       },
       {
         "name": "rigorous",
-        "answer": "Keep Current"
+        "answer": "Rule A"
       },
       {
         "name": "S1_dropped",
@@ -997,7 +1034,7 @@
       },
       {
         "name": "cutoff",
-        "answer": "Rule C"
+        "answer": "Rule A"
       },
       {
         "name": "cutoff_alt1",
@@ -1005,7 +1042,7 @@
       },
       {
         "name": "cutoff_alt2",
-        "answer": "Rule A"
+        "answer": "Rule C"
       },
       {
         "name": "cutoff_alt3",
@@ -1013,19 +1050,23 @@
       },
       {
         "name": "generous",
-        "answer": "Emergency Throttle"
+        "answer": "Rule C"
       },
       {
         "name": "hedge",
-        "answer": "Keep Current"
+        "answer": "Rule A"
       },
       {
         "name": "ofs_S1",
         "answer": "Rule A"
       },
       {
-        "name": "ofs_S3",
+        "name": "ofs_S2",
         "answer": "Rule C"
+      },
+      {
+        "name": "ofs_S3",
+        "answer": "Keep Current"
       },
       {
         "name": "over_S1",
@@ -1033,7 +1074,7 @@
       },
       {
         "name": "over_S2",
-        "answer": "Rule C"
+        "answer": "Keep Current"
       },
       {
         "name": "over_S3",
@@ -1044,45 +1085,45 @@
       {
         "input": "L1_minus_20pct",
         "answer": "Rule B",
-        "rule_b_total": 42.03,
-        "min_clearance": 5.17
+        "rule_b_total": 42.46,
+        "min_clearance": 4.1
       },
       {
         "input": "L1_plus_20pct",
         "answer": "Rule B",
-        "rule_b_total": 48.59,
-        "min_clearance": 1.41
+        "rule_b_total": 48.97,
+        "min_clearance": 1.03
       },
       {
         "input": "L2_minus_20pct",
         "answer": "Rule B",
-        "rule_b_total": 41.15,
-        "min_clearance": 3.66
+        "rule_b_total": 41.78,
+        "min_clearance": 4.26
       },
       {
         "input": "L2_plus_20pct",
         "answer": "Rule B",
-        "rule_b_total": 49.48,
-        "min_clearance": 0.52
+        "rule_b_total": 49.65,
+        "min_clearance": 0.35
       },
       {
         "input": "L3_minus_20pct",
         "answer": "Rule B",
-        "rule_b_total": 43.69,
-        "min_clearance": 4.09
+        "rule_b_total": 43.76,
+        "min_clearance": 1.54
       },
       {
         "input": "L3_plus_20pct",
         "answer": "Rule B",
-        "rule_b_total": 46.93,
-        "min_clearance": 3.07
+        "rule_b_total": 47.66,
+        "min_clearance": 2.34
       }
     ]
   },
   "factorial": {
     "golden_answer": "Rule B",
     "reflex_route": {
-      "answer": "Keep Current"
+      "answer": "Rule A"
     },
     "judgments": [
       {
@@ -1091,7 +1132,7 @@
         "step": "Step1",
         "name": "2-state continuous-time MMPP occupancy MLE for state-dependent pKYC review arrival intensity",
         "precedent": [
-          "L28",
+          "L133",
           "L97",
           "L08"
         ],
@@ -1112,11 +1153,11 @@
         "id": "S2",
         "kind": "stump",
         "step": "Step2",
-        "name": "unlabelled dual-reviewer concordance symmetric flip inversion and signal-squared (1-2e)^2 detector scaling",
+        "name": "within-endpoint and calendar-week TWFE cycle-progress deconvolution for pre-remediation audit peaks",
         "precedent": [
-          "L20",
-          "L22",
-          "L86"
+          "L132",
+          "L102",
+          "L39"
         ],
         "dropped": {
           "answer": "Rule C",
@@ -1135,11 +1176,11 @@
         "id": "S3",
         "kind": "stump",
         "step": "Step3",
-        "name": "hour-of-week earliest-onset CUSUM origin attribution for multi-hop NPP cascades",
+        "name": "turnover-weighted additive-intensity Poisson MLE separating ATO from misreported APP scams via legacy SMS share",
         "precedent": [
+          "L130",
           "L27",
-          "L92",
-          "L107"
+          "L54"
         ],
         "dropped": {
           "answer": "Keep Current",
@@ -1149,7 +1190,7 @@
           ]
         },
         "alone": {
-          "answer": "Rule A",
+          "answer": "Rule C",
           "results_rescued": [
             "R3",
             "R4"
@@ -1159,7 +1200,7 @@
       {
         "id": "H1",
         "kind": "reflex",
-        "name": "Layer-1 date normalization, primary-key deduplication, active panel filter, and distractor exclusion",
+        "name": "Layer-1 date normalization, primary-key deduplication, active wallet panel filter, and distractor exclusion",
         "precedent": [
           "R01",
           "R02"

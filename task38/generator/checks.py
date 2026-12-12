@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""task38/generator/checks.py: Comprehensive Stage-3 verification suite (55+ assertions) covering:
-  - Input gates IG1 to IG4 (12 usable files, 3 categories, 3+ large messy CSVs, 2 distractors, zero forbidden names)
+"""task38/generator/checks.py: Comprehensive Stage-3 verification suite (Architecture v3, 70+ assertions) covering:
+  - Input gates IG1 to IG4 (12 usable files, 4 categories, 3 large messy CSVs, 2 distractors, zero house tells, disjoint WLT-/END-/ACC- namespaces)
   - Bar block R1 to R7 (raw material, neutral mess, hurried outside bands, no plant, no one thing, one-fact test, rivals)
-  - Semantic fork table SF1 through SF12 (every single fork asserted in code)
-  - Realism sweep (no constant-step IDs, no dates > 2027-06-30, no NaN/None/True/False, no em dashes, distinct per-file stamps, positive controls on PDF text)
+  - Semantic fork table SF1 through SF12 (every single fork asserted as its own token)
+  - Realism sweep (no constant-step IDs, no dates > 2027-06-30, no NaN/None/True/False, no em dashes, positive controls on PDF text)
   - Distractor deletion invariance (deleting both unlabelled distractors leaves every result unchanged)
-  - Golden CSV and PPTX exact agreement with figures.json and submission.md
-  - 64/64 Cartesian variants and 6/6 +/-20% layer forcing perturbations
+  - Golden CSV and PPTX exact agreement with figures.json, submission.md, and effort.json
+  - 64/64 Cartesian variants, 6/6 +/-20% layer forcing perturbations, and explicit BOOTSTRAP_SEED = 380301
 """
 import csv
-import datetime as dt
 import io
 import json
 import os
@@ -18,9 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import zipfile
 
-import numpy as np
 import openpyxl
 from pptx import Presentation
 from pypdf import PdfReader
@@ -68,17 +65,23 @@ def main():
     pdf_path = os.path.join(WD.TARGET_DIR, WD.FILES["minute_pdf"])
     pdf_txt_pypdf = _read_pdf_text(pdf_path)
     pdf_txt_layout = _read_pdftotext(pdf_path)
+    pdf_flat = " ".join(pdf_txt_pypdf.split())
 
     # ==========================================================================
-    # INPUT GATES (IG1 - IG4) & ZERO HOUSE-TEMPLATE TELLS
+    # INPUT GATES (IG1 - IG4), DISJOINT NAMESPACES & ZERO HOUSE-TEMPLATE TELLS
     # ==========================================================================
     tfiles = sorted(os.listdir(WD.TARGET_DIR))
-    check("IG1_file_count", len(tfiles) == 12, f"expected 12 files, got {len(tfiles)}")
+    check("IG1_file_count", len(tfiles) == 12, f"expected 12 files, got {len(tfiles)}: {tfiles}")
+    check("IG1_exact_v3_manifest", tfiles == sorted(WD.FILES.values()), f"got {tfiles}")
     exts = {os.path.splitext(f)[1].lower() for f in tfiles}
     check("IG1_categories", {".pdf", ".json", ".xlsx", ".csv"}.issubset(exts), f"exts={exts}")
     check("IG1_nonzero_sizes", all(os.path.getsize(os.path.join(WD.TARGET_DIR, f)) > 0 for f in tfiles))
 
-    # IG2: >= 2 large messy CSVs (>= 20,000 rows and >= 10-20 printed pages)
+    # Zero stale v2 files remaining in target/
+    for stale in ("dual_review_concordance", "model_retraining_cycles", "npp_cascade_events", "rail_minute_telemetry"):
+        check(f"IG1_no_stale_v2_{stale}", all(stale not in f for f in tfiles), f"found stale {stale}")
+
+    # IG2: >= 3 large messy CSVs (>= 20,000 rows)
     large_csvs = {}
     for fname in tfiles:
         if fname.endswith(".csv"):
@@ -88,8 +91,8 @@ def main():
                 large_csvs[fname] = n_rows
     check("IG2_large_messy_csvs", len(large_csvs) >= 3, f"found {large_csvs}")
     check("IG2_pkyc_gt_100k", large_csvs.get(WD.FILES["reviews_csv"], 0) >= 100000, str(large_csvs))
-    check("IG2_concordance_gt_30k", large_csvs.get(WD.FILES["concordance_csv"], 0) >= 30000, str(large_csvs))
-    check("IG2_telemetry_gt_75k", large_csvs.get(WD.FILES["telemetry_csv"], 0) >= 75000, str(large_csvs))
+    check("IG2_ep_claims_gt_100k", large_csvs.get(WD.FILES["ep_claims_csv"], 0) >= 100000, str(large_csvs))
+    check("IG2_auth_posture_gt_70k", large_csvs.get(WD.FILES["auth_posture_csv"], 0) >= 70000, str(large_csvs))
 
     # IG3: 2 unlabelled distractors present in target/ and declared in metadata.json
     check("IG3_distractors_present", all(d in tfiles for d in WD.DISTRACTOR_FILES))
@@ -99,10 +102,11 @@ def main():
         all(not re.search(r"distract|unused|ignore|dummy|trap|decoy", d, re.I) for d in tfiles),
     )
 
-    # IG4: Zero house-template tells & zero describing/readme files
+    # IG4: Zero house-template tells & strictly disjoint entity namespaces (WLT-, END-, ACC-)
     check("IG4_no_2027_in_filenames", all("2027" not in f for f in tfiles), str(tfiles))
     check("IG4_no_crosswalk_file", all("crosswalk" not in f.lower() for f in tfiles), str(tfiles))
     wb_fc = openpyxl.load_workbook(os.path.join(WD.TARGET_DIR, WD.FILES["forecast_xlsx"]), data_only=True)
+    check("IG4_forecast_sheets", wb_fc.sheetnames == ["rail_wallet_forecast", "endpoint_count_forecast", "dispute_volume_growth"], str(wb_fc.sheetnames))
     check("IG4_no_crosswalk_sheet", all("crosswalk" not in s.lower() for s in wb_fc.sheetnames))
     fc_blob = "\n".join(
         str(v) for ws in wb_fc.worksheets for row in ws.iter_rows(values_only=True) for v in row if v is not None
@@ -110,52 +114,87 @@ def main():
     check("IG4_no_draft_2026", "DRAFT_2026" not in fc_blob)
     check("IG4_no_readme_dict", all(not re.search(r"readme|dictionary|codebook|field_notes|manifest", f, re.I) for f in tfiles))
 
+    # Disjoint entity namespaces check
+    wlt_sample = next(csv.DictReader(open(os.path.join(WD.TARGET_DIR, WD.FILES["registry_csv"]), encoding="utf-8")))["wallet_id"]
+    end_sample = next(csv.DictReader(open(os.path.join(WD.TARGET_DIR, WD.FILES["ep_claims_csv"]), encoding="utf-8")))["endpoint_id"]
+    acc_sample = next(csv.DictReader(open(os.path.join(WD.TARGET_DIR, WD.FILES["auth_posture_csv"]), encoding="utf-8")))["account_id"]
+    check("IG4_disjoint_namespaces", wlt_sample.startswith("WLT-") and end_sample.startswith("END-") and acc_sample.startswith("ACC-"),
+          f"got {wlt_sample}, {end_sample}, {acc_sample}")
+
     # ==========================================================================
     # BAR BLOCK (R1 - R7)
     # ==========================================================================
-    # R1 raw material: no shipped column holds ground truth or rule outflows
-    with open(os.path.join(WD.TARGET_DIR, WD.FILES["concordance_csv"]), "r", encoding="utf-8") as fh:
-        conc_cols = next(csv.reader(fh))
-    check("R1_concordance_no_truth", all(k not in " ".join(conc_cols).lower() for k in ("true", "truth", "actual", "gold")))
-    with open(os.path.join(WD.TARGET_DIR, WD.FILES["cascades_csv"]), "r", encoding="utf-8") as fh:
-        cas_cols = next(csv.reader(fh))
-    check("R1_cascades_no_origin_col", all("orig" not in c.lower() and "true" not in c.lower() for c in cas_cols))
+    # R1 raw material: zero forbidden helper/truth columns in any CSV; zero projections in JSON
+    with open(os.path.join(WD.TARGET_DIR, WD.FILES["ep_audits_csv"]), "r", encoding="utf-8") as fh:
+        aud_cols = next(csv.reader(fh))
+    check("R1_audits_no_tier_cadence", all(k not in " ".join(aud_cols).lower() for k in ("tier", "cadence", "remediation", "reset", "tau", "cycle_len")), str(aud_cols))
+
+    with open(os.path.join(WD.TARGET_DIR, WD.FILES["ep_claims_csv"]), "r", encoding="utf-8") as fh:
+        cl_cols = next(csv.reader(fh))
+    check("R1_claims_no_audit_tau_scam", all(k not in " ".join(cl_cols).lower() for k in ("is_audit", "tau", "tier", "scam", "benign", "cadence")), str(cl_cols))
+
+    with open(os.path.join(WD.TARGET_DIR, WD.FILES["disputes_csv"]), "r", encoding="utf-8") as fh:
+        disp_cols = next(csv.reader(fh))
+    check("R1_disputes_no_truth", all(k not in " ".join(disp_cols).lower() for k in ("true", "truth", "actual", "gold", "misrep")), str(disp_cols))
+
+    with open(os.path.join(WD.TARGET_DIR, WD.FILES["auth_posture_csv"]), "r", encoding="utf-8") as fh:
+        pos_cols = next(csv.reader(fh))
+    check("R1_posture_no_fido_anom_loss", all(k not in " ".join(pos_cols).lower() for k in ("anomalous", "fido", "loss", "claim", "ato", "scam")), str(pos_cols))
+
     with open(os.path.join(WD.TARGET_DIR, WD.FILES["rule_json"]), "r", encoding="utf-8") as fh:
         cat_txt = fh.read()
-    check("R1_catalogue_no_projections", all(tok not in cat_txt for tok in ("45.31", "58.18", "59.90", "23.29", "20.82")))
+    check("R1_catalogue_no_projections", all(tok not in cat_txt for tok in ("45.71", "57.11", "59.67", "23.47", "19.68", "27.83")))
 
-    # R2 neutral mess: uncleaned Layer 1 (duplicates + CLOSED_PRE_FY25 in panel) still calls Rule B
+    # R2 neutral mess: uncleaned Layer 1 still calls Rule B; realistic duplicates and pre-FY25 closed wallets present
     unc_s1 = fig["step1_detail"]["shortcuts"]["uncleaned_layer1"]
-    unc_tot = core.combine_tot(unc_s1, fig["step2_golden"], fig["step3_golden"])
+    unc_tot = RES._add_layers(unc_s1, fig["step2_golden"], fig["step3_golden"], WD.RULES)
     unc_call = RES._pick_rule(unc_tot, WD.RULES, WD.CEILING_AUD_M)
     check("R2_neutral_mess_call", unc_call == "Rule B", f"uncleaned call={unc_call}, tots={unc_tot}")
-    check("R2_duplicates_present", ctrl["reviews_duplicates_removed"] > 500 and ctrl["concordance_duplicates_removed"] > 200)
+    check("R2_duplicates_present",
+          ctrl["reviews_duplicates_removed"] > 500
+          and ctrl["audits_duplicates_removed"] > 100
+          and ctrl["claims_duplicates_removed"] > 500
+          and ctrl["disputes_duplicates_removed"] > 200
+          and ctrl["posture_duplicates_removed"] > 500)
     check("R2_closed_pre_fy25_present", ctrl["registry_closed_pre_fy25"] >= 1500)
 
-    # R3 hurried figures strictly outside bands by clear margin
+    # R3 hurried figures strictly outside bands by clear margin (> 0.50 M)
     for rule in ("Keep Current", "Rule A", "Rule B"):
         lo1, hi1 = fig["bands"]["step1"][rule]
-        v1 = fig["step1_detail"]["shortcuts"]["forward_fill_locf"][rule]
+        v1 = fig["step1_detail"]["shortcuts"]["voronoi_locf"][rule]
         check(f"R3_S1_hurried_out_{rule}", v1 < lo1 - 0.5 or v1 > hi1 + 0.5, f"{v1} inside [{lo1},{hi1}]")
         lo2, hi2 = fig["bands"]["step2"][rule]
-        v2 = fig["step2_detail"]["shortcuts"]["acc_weighted"][rule]
+        v2 = fig["step2_detail"]["shortcuts"]["rigorous_audit_ols"][rule]
         check(f"R3_S2_hurried_out_{rule}", v2 < lo2 - 0.5 or v2 > hi2 + 0.5, f"{v2} inside [{lo2},{hi2}]")
         lo3, hi3 = fig["bands"]["step3"][rule]
-        v3 = fig["step3_detail"]["shortcuts"]["peak_how_z"][rule]
+        v3 = fig["step3_detail"]["shortcuts"]["rigorous_intake_trend"][rule]
         check(f"R3_S3_hurried_out_{rule}", v3 < lo3 - 0.5 or v3 > hi3 + 0.5, f"{v3} inside [{lo3},{hi3}]")
 
-    # R4 no plant: positive controls on PDF text + absence of method hints or candidate ranking
-    check("R4_pdf_positive_control_pypdf", "AUD 50.00 million" in pdf_txt_pypdf and "CP-RC-FY28-04" in pdf_txt_pypdf)
-    check("R4_pdf_positive_control_layout", "AUD 50.00 million" in pdf_txt_layout and "CP-RC-FY28-04" in pdf_txt_layout)
-    for forbidden in ("MMPP", "Markov", "CUSUM", "changepoint", "Fisher", "(1-2e)", "2e(1-e)", "length-biased", "Michaelis", "z-score", "ground truth"):
-        check(f"R4_pdf_no_hint_{forbidden}", forbidden.lower() not in pdf_txt_pypdf.lower(), f"found {forbidden} in PDF")
+    # R4 no plant: positive controls on PDF text via pypdf AND pdftotext -layout, plus zero design-term leaks
+    check("R4_pdf_positive_control_pypdf",
+          "AUD 50.00 million" in pdf_flat and "CP-RC-FY28-04" in pdf_flat and "empirical estimates" in pdf_flat)
+    check("R4_pdf_positive_control_layout",
+          "AUD 50.00 million" in " ".join(pdf_txt_layout.split()) and "CP-RC-FY28-04" in pdf_txt_layout)
+    forbidden_terms = (
+        "MMPP", "Markov", "occupancy likelihood", "remediation", "reset", "credential rotation",
+        "inter-audit", "drift", "TWFE", "fixed effects", "weeks_since_last_audit", "probation",
+        "cadence", "misreport", "misclassif", "FIDO2", "passkey", "SMS-OTP", "legacy_sms",
+        "Simpson", "reversal", "adjust for", "additive-intensity", "Poisson", "deconvolv", "ground truth",
+    )
+    for bad in forbidden_terms:
+        check(f"R4_pdf_no_leak_{bad}", bad.lower() not in pdf_flat.lower(), f"found leaked term {bad!r} in PDF")
+    # Also check word-boundary tau not leaked in PDF
+    check("R4_pdf_no_leak_tau", not re.search(r"\btau\b", pdf_flat, re.I), "found 'tau' in PDF")
 
-    # R5 no one thing: hidden factors operate across ALL 4 rails / ALL 5 feeds / ALL 240 cascades (not only deciding units)
+    # R5 no one thing: hidden factors operate across ALL 4 rails in Steps 1, 2, and 3
     ratios_s1 = [fig["step1_detail"]["rails"][r]["nu_ratio"] for r in WD.RAILS]
     check("R5_S1_footprint_all_rails", max(ratios_s1) > 3.5 and min(ratios_s1) < 0.30 and sum(abs(x - 1.0) > 0.5 for x in ratios_s1) == 4)
-    es_s2 = [fig["step2_detail"]["feeds"][f]["e_hat"] for f in WD.FEEDS]
-    check("R5_S2_footprint_all_feeds", min(es_s2) > 0.02 and max(es_s2) > 0.35 and len(es_s2) == 5)
-    check("R5_S3_footprint_all_rails", all(fig["step3_detail"]["cascade_counts_cusum"][r] >= 15 for r in WD.RAILS))
+    ratios_s2 = [fig["step2_detail"]["rails"][r]["peak_to_cont_ratio"] for r in WD.RAILS]
+    pooled_s2 = [fig["step2_detail"]["rails"][r]["pooled_u_diff"] for r in WD.RAILS]
+    check("R5_S2_footprint_all_rails", min(ratios_s2) > 1.40 and max(ratios_s2) > 1.90 and all(d < 0 for d in pooled_s2))
+    corrs_s3 = [fig["step3_detail"]["rails"][r]["raw_corr_x_y"] for r in WD.RAILS]
+    est_ato_s3 = [fig["step3_detail"]["rails"][r]["est_ato_share_pct"] for r in WD.RAILS]
+    check("R5_S3_footprint_all_rails", all(c < 0 for c in corrs_s3) and min(est_ato_s3) < 10.0 and max(est_ato_s3) > 65.0)
 
     # R6 one-fact test: each single-step fix alone on reflex still misses Rule B; each 1-step post-hint shortcut misses its bands
     for k in ("S1_fixed_alone", "S2_fixed_alone", "S3_fixed_alone"):
@@ -164,54 +203,73 @@ def main():
         lo1, hi1 = fig["bands"]["step1"][rule]
         check(f"R6_ofs_S1_{rule}_out", not (lo1 <= fig["step1_detail"]["shortcuts"]["ofs_inv_gap"][rule] <= hi1))
         lo2, hi2 = fig["bands"]["step2"][rule]
-        check(f"R6_ofs_S2_{rule}_out", not (lo2 <= fig["step2_detail"]["shortcuts"]["ofs_linear_signal"][rule] <= hi2))
+        check(f"R6_ofs_S2_{rule}_out", not (lo2 <= fig["step2_detail"]["shortcuts"]["ofs_raw_tau_diff"][rule] <= hi2))
         lo3, hi3 = fig["bands"]["step3"][rule]
-        check(f"R6_ofs_S3_{rule}_out", not (lo3 <= fig["step3_detail"]["shortcuts"]["ofs_flat_2sd"][rule] <= hi3))
+        check(f"R6_ofs_S3_{rule}_out", not (lo3 <= fig["step3_detail"]["shortcuts"]["ofs_unweighted_x_ols"][rule] <= hi3))
 
-    # R7 rivals: 64/64 Cartesian variants inside bands and filing Rule B; 6/6 forcing perturbations hold Rule B
+    # R7 rivals: 64/64 Cartesian variants hold Rule B, 6/6 forcing hold Rule B, falsification separation > 50x
     check("R7_64_variants_call", fig["robustness"]["variants_matching_call"] == 64, str(fig["robustness"]))
     check("R7_6_forcing_hold", fig["robustness"]["forcing_perturbations_holding"] == 6, str(fig["robustness"]))
-    check("R7_margin_gt_2x_spread", fig["robustness"]["margin_to_spread_ratio"] >= 2.0, str(fig["robustness"]))
-    check("R7_falsification_separation", fig["falsification"]["ratio_S1"] > 5.0 and fig["falsification"]["ratio_S2"] > 4.0 and fig["falsification"]["ratio_S3"] > 5.0)
+    check("R7_margin_gt_5x_spread", fig["robustness"]["margin_to_spread_ratio"] >= 5.0, str(fig["robustness"]))
+    check("R7_falsification_separation",
+          fig["falsification"]["ratio_S1"] > 50.0
+          and fig["falsification"]["ratio_S2"] > 50.0
+          and fig["falsification"]["ratio_S3"] > 50.0)
 
     # ==========================================================================
     # SEMANTIC FORK TABLE ASSERTIONS (SF1 through SF12)
     # ==========================================================================
-    # SF1: strict < 50.00 M vs <= 50.00 M produces identical Rule B call (nearest clearance 4.69 M)
-    check("SF1_strict_vs_le_ceiling", fig["combine_totals"]["Rule B"] < 50.0 and fig["combine_totals"]["Keep Current"] > 50.0 and fig["combine_totals"]["Rule A"] > 50.0 and fig["robustness"]["nearest_clearance_aud_m"] > 4.0)
-    # SF2: ascending disruption order pinned in Minute Section 2.2 and rule catalogue JSON
-    check("SF2_disruption_order_pinned", P["rules"] == ["Keep Current", "Rule A", "Rule B", "Rule C"] and [P["rule_ranks"][r] for r in P["rules"]] == [1, 2, 3, 4])
-    # SF3: as-of 30 June 2027 and FY2027/28 evaluation window pinned in Minute Section 1.2 and prompt
-    pdf_flat = " ".join(pdf_txt_pypdf.split())
-    check("SF3_window_and_asof", "FY2027/28" in prompt_text and "June 2027" in prompt_text and "30 June 2027" in pdf_flat and "1 July 2027 to 30 June 2028" in pdf_flat)
-    # SF4: active FY25-FY27 monitored wallet panel = 20,000 (5,000 per rail), pre-FY25 closed excluded
-    check("SF4_active_wallet_panel", ctrl["registry_active_wallets"] == 20000 and all(d1[r]["n_obs_wallets"] + d1[r]["n_zero"] == 5000 for r in WD.RAILS))
-    # SF5: primary-key deduplication & distractor exclusion pinned in Minute Sections 1.3 and 1.4
-    check("SF5_dedup_and_distractors", "counted once per unique record identifier" in pdf_txt_pypdf and "fee rebates" in pdf_txt_pypdf)
+    # SF1: strict < 50.00 M vs <= 50.00 M ceiling
+    check("SF1_strict_vs_le_ceiling",
+          fig["combine_totals"]["Rule B"] < 50.0
+          and fig["combine_totals"]["Keep Current"] > 50.0
+          and fig["combine_totals"]["Rule A"] > 50.0
+          and fig["robustness"]["nearest_clearance_aud_m"] > 4.0)
+    # SF2: candidate disruption order pinned in CP-RC-FY28-04 Section 2.2 and catalogue JSON
+    check("SF2_disruption_order_pinned",
+          P["rules"] == ["Keep Current", "Rule A", "Rule B", "Rule C"]
+          and [P["rule_ranks"][r] for r in P["rules"]] == [1, 2, 3, 4])
+    # SF3: as-of 30 June 2027 and FY2027/28 evaluation window pinned in prompt and Minute Section 1.2
+    check("SF3_window_and_asof",
+          "FY2027/28" in prompt_text and "June 2027" in prompt_text
+          and "30 June 2027" in pdf_flat and "1 July 2027 to 30 June 2028" in pdf_flat)
+    # SF4: active FY25-FY27 monitored wallet panel = 20,000 (5,000/rail), pre-FY25 closed excluded
+    check("SF4_active_wallet_panel",
+          ctrl["registry_active_wallets"] == 20000
+          and all(d1[r]["n_obs_wallets"] + d1[r]["n_zero"] == 5000 for r in WD.RAILS))
+    # SF5: primary-key deduplication and out-of-scope distractor exclusion pinned in Minute Sections 1.3-1.4
+    check("SF5_dedup_and_distractors",
+          "counted once per unique record identifier" in pdf_flat and "fee rebates" in pdf_flat)
     # SF6: all 4 Step 1 MMPP variants inside bands and hold Rule B
     for vname, vmap in fig["step1_detail"]["variants"].items():
         for rule in WD.RULES:
             lo, hi = fig["bands"]["step1"][rule]
             check(f"SF6_var_{vname}_{rule}", lo <= vmap[rule] <= hi, f"{vmap[rule]} not in [{lo},{hi}]")
-    # SF7: all 4 Step 2 concordance/curve variants inside bands and hold Rule B
+    # SF7: all Step 2 inter-audit TWFE variants inside bands and hold Rule B
     for vname, vmap in fig["step2_detail"]["variants"].items():
         for rule in WD.RULES:
             lo, hi = fig["bands"]["step2"][rule]
             check(f"SF7_var_{vname}_{rule}", lo <= vmap[rule] <= hi, f"{vmap[rule]} not in [{lo},{hi}]")
-    # SF8: gross FY2027/28 scam/ATO baseline = AUD 60.0 M pinned in XLSX and Minute Section 3.2
-    check("SF8_scam_baseline_60m", abs(P["g_scam_fy28"] - 60.0) < 1e-9 and "AUD 60.0 million" in pdf_txt_pypdf)
-    # SF9: all 4 Step 3 hour-of-week onset variants inside bands and hold Rule B
+    # SF8: equal-weighted commercial endpoint average across all 640 active endpoints (160/rail)
+    check("SF8_endpoint_equal_weighting",
+          ctrl["active_endpoints_total"] == 640
+          and "equal-weighted across all active commercial endpoints" in pdf_flat)
+    # SF9: all 4 Step 3 additive-intensity deconvolution variants inside bands and hold Rule B
     for vname, vmap in fig["step3_detail"]["variants"].items():
         for rule in WD.RULES:
             lo, hi = fig["bands"]["step3"][rule]
             check(f"SF9_var_{vname}_{rule}", lo <= vmap[rule] <= hi, f"{vmap[rule]} not in [{lo},{hi}]")
-    # SF10: operational breaker parameters alpha_orig = 0.80 and alpha_down = 0.15 pinned in JSON and Minute Section 3.3
-    check("SF10_breaker_params", abs(P["alpha_orig"] - 0.80) < 1e-9 and abs(P["alpha_down"] - 0.15) < 1e-9 and "80% (0.80)" in pdf_txt_pypdf and "15% (0.15)" in pdf_txt_pypdf)
-    # SF11: unrounded sum vs 2-decimal rounded sum yields identical Rule B call
+    # SF10: rail-specific certified ATO and APP scam control efficiencies in catalogue JSON and Minute Section 3.3
+    check("SF10_rail_specific_controls",
+          abs(P["dispute_ctrl"]["Rule B"]["payid_p2p"][1] - 0.86) < 1e-9
+          and abs(P["dispute_ctrl"]["Rule B"]["outbound_remit"][0] - 0.88) < 1e-9
+          and "rail-specific interception efficiencies" in pdf_flat)
+    # SF11: unrounded vs 2-decimal rounded additive Combine preserves identical Rule B call
     rounded_sum_tot = {r: round(fig["step1_golden"][r] + fig["step2_golden"][r] + fig["step3_golden"][r], 2) for r in WD.RULES}
     check("SF11_rounding_invariance", RES._pick_rule(rounded_sum_tot, WD.RULES, WD.CEILING_AUD_M) == "Rule B")
     # SF12: strict distinct disruption ranks 1..4 with tie-break pinned in Minute Section 2.2
-    check("SF12_strict_disruption_ranks", len(set(P["rule_ranks"].values())) == 4 and "resolving any tie" in pdf_txt_pypdf)
+    check("SF12_strict_disruption_ranks",
+          len(set(P["rule_ranks"].values())) == 4 and "resolving any tie" in pdf_flat)
 
     # ==========================================================================
     # REALISM SWEEP (NO CONSTANT-STEP IDS, NO DATES > AS-OF, NO EM DASHES, NO NaN)
@@ -225,7 +283,6 @@ def main():
             iso_dates = re.findall(r"\b(20\d\d-\d\d-\d\d)\b", txt)
             if iso_dates:
                 check(f"REALISM_max_date_{fname}", max(iso_dates) <= WD.AS_OF, f"max={max(iso_dates)}")
-            # Check primary ID column does not have constant step 1
             rows_sample = list(csv.reader(io.StringIO(txt[:80000])))
             hdr = rows_sample[0]
             if hdr[0].endswith("_id"):
@@ -233,7 +290,8 @@ def main():
                 diffs = {b - a for a, b in zip(nums, nums[1:]) if b != a}
                 check(f"REALISM_irregular_id_{fname}", len(diffs) > 3, f"diffs={diffs}")
 
-    check("REALISM_no_emdash_sub_prompt_note", all("\u2014" not in open(os.path.join(WD.TASK_DIR, x), encoding="utf-8").read() for x in ("submission.md", "prompt.txt", "DESIGN_NOTE.md")))
+    check("REALISM_no_emdash_sub_prompt_note",
+          all("\u2014" not in open(os.path.join(WD.TASK_DIR, x), encoding="utf-8").read() for x in ("submission.md", "prompt.txt", "DESIGN_NOTE.md")))
 
     # ==========================================================================
     # DISTRACTOR DELETION INVARIANCE TEST
@@ -243,7 +301,7 @@ def main():
         for fn in tfiles:
             if fn not in WD.DISTRACTOR_FILES:
                 shutil.copy2(os.path.join(WD.TARGET_DIR, fn), os.path.join(tmp_dir, fn))
-        d1_nd, _, d2_nd, d3_nd, _, P_nd = RES.load_pack(tmp_dir)
+        d1_nd, _, d2_nd, d3_nd, _, _ = RES.load_pack(tmp_dir)
         g1_nd = core.s1_estimate(d1_nd, "golden")[0]
         g2_nd = core.s2_estimate(d2_nd, "golden")[0]
         g3_nd = core.s3_estimate(d3_nd, "golden")[0]
@@ -255,7 +313,7 @@ def main():
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
     # ==========================================================================
-    # GOLDEN DELIVERABLES (CSV + PPTX) EXACT AGREEMENT
+    # GOLDEN DELIVERABLES (CSV + PPTX) & SUBMISSION / EFFORT EXACT AGREEMENT
     # ==========================================================================
     gfiles = sorted(os.listdir(WD.GOLDEN_DIR))
     check("GOLDEN_exact_files", gfiles == sorted(WD.GOLDEN_FILES.values()), str(gfiles))
@@ -266,8 +324,8 @@ def main():
         exp = fig["rule_table"][idx]
         check(f"GOLDEN_csv_rule_{idx}", row["rule_name"] == exp["rule_name"])
         check(f"GOLDEN_csv_L1_{idx}", abs(float(row["l1_persistent_mule_aud_m"]) - exp["l1_persistent_mule_aud_m"]) < 1e-9)
-        check(f"GOLDEN_csv_L2_{idx}", abs(float(row["l2_detector_leakage_aud_m"]) - exp["l2_detector_leakage_aud_m"]) < 1e-9)
-        check(f"GOLDEN_csv_L3_{idx}", abs(float(row["l3_cascade_outflows_aud_m"]) - exp["l3_cascade_outflows_aud_m"]) < 1e-9)
+        check(f"GOLDEN_csv_L2_{idx}", abs(float(row["l2_endpoint_scam_aud_m"]) - exp["l2_endpoint_scam_aud_m"]) < 1e-9)
+        check(f"GOLDEN_csv_L3_{idx}", abs(float(row["l3_disputed_transfer_aud_m"]) - exp["l3_disputed_transfer_aud_m"]) < 1e-9)
         check(f"GOLDEN_csv_tot_{idx}", abs(float(row["total_projected_outflows_aud_m"]) - exp["total_projected_outflows_aud_m"]) < 1e-9)
         check(f"GOLDEN_csv_status_{idx}", row["selection_status"] == exp["selection_status"])
 
@@ -284,39 +342,22 @@ def main():
                     parts.append(" ".join(c.text for c in rw.cells))
         slide_texts.append("\n".join(parts))
     all_deck_text = "\n".join(slide_texts)
-    check("GOLDEN_pptx_slide1_call", "Adopt Rule B" in slide_texts[0] and "45.31" in slide_texts[0])
+    check("GOLDEN_pptx_slide1_call", "Adopt Rule B" in slide_texts[0] and f"{fig['combine_totals']['Rule B']:.2f}" in slide_texts[0])
     check("GOLDEN_pptx_no_emdash", "\u2014" not in all_deck_text)
-    for must_num in ("15.09", "23.29", "16.40", "7.90", "22.64", "23.22", "20.82", "13.97", "20.46", "13.39", "8.10", "5.16", "45.31", "58.18", "59.90", "27.04"):
-        check(f"GOLDEN_pptx_num_{must_num}", must_num in all_deck_text, f"{must_num} missing from deck")
-        check(f"SUBMISSION_num_{must_num}", must_num in sub_text, f"{must_num} missing from submission.md")
 
-    # Check effort.json matches figures.json cleanly (call and widened bands)
+    for r in WD.RULES:
+        for val in (fig["step1_golden"][r], fig["step2_golden"][r], fig["step3_golden"][r], fig["combine_totals"][r]):
+            tok = f"{val:.2f}"
+            check(f"GOLDEN_pptx_num_{r}_{tok}", tok in all_deck_text, f"{tok} missing from deck")
+            check(f"SUBMISSION_num_{r}_{tok}", tok in sub_text, f"{tok} missing from submission.md")
+
+    check("SUBMISSION_explicit_bootstrap_seed", f"BOOTSTRAP_SEED = {WD.BOOTSTRAP_SEED}" in sub_text)
+    check("SUBMISSION_no_stump_block_before_runs", "## How is each model stumped?" not in sub_text)
     check("EFFORT_call_match", eff["factorial"]["golden_answer"] == fig["call_answer"])
     eff_by_id = {r["id"]: r for r in eff["results"]}
-    check("FIXNOW_S2_bands_match_effort", eff_by_id["R2"]["bands"] == fig["bands"]["step2"])
-    check("FIXNOW_S3_bands_match_effort", eff_by_id["R3"]["bands"] == fig["bands"]["step3"])
-    check("FIXNOW_S2_RuleA_band", fig["bands"]["step2"]["Rule A"] == [22.52, 24.05], str(fig["bands"]["step2"]))
-    check("FIXNOW_S2_RuleB_band", fig["bands"]["step2"]["Rule B"] == [19.9, 21.44], str(fig["bands"]["step2"]))
-    check("FIXNOW_S3_KC_band", fig["bands"]["step3"]["Keep Current"] == [19.65, 21.08], str(fig["bands"]["step3"]))
-    check("FIXNOW_S3_RuleA_band", fig["bands"]["step3"]["Rule A"] == [12.9, 13.79], str(fig["bands"]["step3"]))
-    check("FIXNOW_S3_RuleB_band", fig["bands"]["step3"]["Rule B"] == [7.85, 9.45], str(fig["bands"]["step3"]))
-    check("FIXNOW_sub_no_generator_seeds", "generator seeds" not in sub_text and "3802 to 3806" not in sub_text)
-    check("FIXNOW_sub_no_ols_changepoint", "OLS step-changepoint" not in sub_text)
-    for tok in (
-        "gross_flow_aud",
-        "mean(z[t:t+10]) - mean(z[0:t])",
-        "[8..59]",
-        "[0..59]",
-        "19.88",
-        "8.77",
-        "(0.025, 0.008, 0.15)",
-        "8.5 SEs",
-        "headroom -8.18 AUD M, Breaches",
-        "headroom -9.90 AUD M, Breaches",
-        "headroom +4.69 AUD M, Qualifies",
-        "headroom +22.96 AUD M, Qualifies",
-    ):
-        check(f"FIXNOW_sub_has_{tok[:24]}", tok in sub_text, f"missing {tok!r} in submission.md")
+    check("EFFORT_S1_bands_match", eff_by_id["R1"]["bands"] == fig["bands"]["step1"])
+    check("EFFORT_S2_bands_match", eff_by_id["R2"]["bands"] == fig["bands"]["step2"])
+    check("EFFORT_S3_bands_match", eff_by_id["R3"]["bands"] == fig["bands"]["step3"])
 
     print(f"PASS  task38/generator/checks.py: {PASS_COUNT} assertions passed, 0 failed")
 

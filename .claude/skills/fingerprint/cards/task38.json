@@ -1,32 +1,32 @@
 {
   "task": "task38",
   "project": "sulfur",
-  "architecture": "v2",
+  "architecture": "v3",
   "drawn": "2026-12-12",
-  "slot_note": "Level 5 banking fraud and AML anomaly-detection draw in Australia (AUD) for CoralPay Instant Clearing Pty Ltd FY2027/28 NPP real-time AML monitoring rule selection (CP-RC-FY28-04, ceiling AUD 50.00 M); three strictly independent all-hard open-lesson steps (25/25/25 + 15 REC + 10 IF) proved in task38/generator/core.py (seed 3802, CORE PASS level 5, 64/64 Cartesian variants 0 flips, 2.88x margin, 6/6 +/-20% forcing perturbations, 5/5 multi-seed stability, 0/6 house-template tells).",
+  "slot_note": "Level 5 banking fraud and AML anomaly-detection draw in Australia (AUD) for CoralPay Instant Clearing Pty Ltd FY2027/28 NPP real-time AML monitoring rule selection (CP-RC-FY28-04, ceiling AUD 50.00 M); three strictly independent all-hard open-lesson steps (25/25/25 + 15 REC + 10 IF) proved in task38/generator/core.py (seed 3803, CORE PASS level 5, 64/64 Cartesian variants 0 flips, 6.60x margin, 6/6 +/-20% forcing perturbations, 5/5 multi-seed stability, 0/6 house-template tells).",
   "domain": "banking-credit-financial-risk",
   "client_domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
-  "niche": "FY2027/28 real-time New Payments Platform (NPP) AML monitoring rule selection for an Australian instant-payment wallet operator, choosing the least-disruptive rule below an AUD 50.00 M safeguarding ceiling across persistent mule-wallet velocity caps (2-state continuous-time MMPP occupancy MLE), scam/ATO detector retraining pools (unlabelled dual-reviewer concordance signal-squared information scaling), and multi-hop cascade circuit breakers (hour-of-week earliest-onset origin attribution against downstream fan-in victims)",
+  "niche": "FY2027/28 real-time New Payments Platform (NPP) AML monitoring rule selection for an Australian instant-payment wallet operator, choosing the least-disruptive rule below an AUD 50.00 M safeguarding ceiling across persistent mule-wallet velocity caps (2-state continuous-time MMPP occupancy MLE), compromised-endpoint scam screening (within-endpoint and calendar-week TWFE inter-audit reset-drift deconvolution), and disputed instant-transfer ATO versus APP scam controls (turnover-weighted additive-intensity state deconvolution across FIDO2 passkey exposure)",
   "objective": "anomaly-detection",
   "shape": "17",
   "decision_type": "dial_setting",
   "answer_unit": "named_option",
-  "answer": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.31 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 58.18 M) and Rule A (AUD 59.90 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 27.04 M).",
-  "answer_source": "task38/generator/core.py (seed 3802, CORE PASS level 5; to be verified against cut target/ in stage 3)",
+  "answer": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.71 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 57.11 M) and Rule A (AUD 59.67 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 22.44 M).",
+  "answer_source": "task38/generator/core.py (seed 3803, CORE PASS level 5; to be verified against cut target/ in stage 3)",
   "gap": [
-    "objective",
-    "time"
+    "population",
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
+    "G13",
     "G8",
-    "G19",
-    "G3"
+    "G16"
   ],
-  "gate_g": "method_or_model_selection",
+  "gate_g": "decomposition_attribution",
   "calibration_form": "none",
   "stump_strategy": "other",
   "decisive_rule_filed": false,
@@ -34,12 +34,12 @@
   "validated_decoy": false,
   "context_artifact": "operations_log",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning all Australian FY2024/25 to FY2026/27 NPP logs and reading Board Risk Committee Minute CP-RC-FY28-04 literally, a careful analyst in a hurry estimates persistent mule-wallet occupancy via full-window forward-fill LOCF or non-informative CTMC (dropping Rule A L1 from AUD 23.29 M to AUD 11.82 M and inflating Rule B L1 from AUD 16.40 M to AUD 21.74 M), values candidate ML training pools via nonlinear curves on accuracy-weighted label counts N*(1-e) rather than effective signal-squared information N*(1-2e)^2 (dropping Rule A L2 from AUD 23.22 M to AUD 14.91 M and inflating Rule B L2 from AUD 20.82 M to AUD 27.56 M), and attributes multi-hop NPP cascades to peak hour-of-week z-score victim rails rather than earliest onset (dropping Keep Current L3 from AUD 20.46 M to AUD 8.73 M and inflating Rule B L3 from AUD 8.10 M to AUD 20.90 M), recommending Keep Current (AUD 46.58 M) while rejecting Rule B (AUD 70.20 M) and scoring 10/100 on the v6 rubric.",
-  "domain_test": "Every decisive estimate is native Australian NPP instant-payment AML and fraud risk engineering in AUD millions: event-triggered perpetual-KYC wallet review intensities across PayID P2P, QR merchant, offshore remittance, and gig-economy payout rails; real-time scam/ATO classifier information scaling under noisy crowdsourced versus forensic fraud-disposition feeds; and minute-level multi-hop NPP layering cascade propagation from entry rails into cash-out merchant sinks. Swapping Australian instant-payment rails and AML controls for healthcare, retail, or logistics breaks every operational mechanism.",
+  "analyst_test": "After cleaning all Australian FY2024/25 to FY2026/27 NPP logs and reading Board Risk Committee Minute CP-RC-FY28-04 literally, a careful analyst in a hurry estimates persistent mule-wallet occupancy via Voronoi half-intervals, forward-fill LOCF, or non-informative CTMC (dropping Rule A L1 from AUD 23.47 M to AUD 11.91 M and inflating Rule B L1 from AUD 16.27 M to AUD 21.55 M), projects compromised-endpoint scam outflows from pre-remediation forensic audit means or audit-trained supervised regressions after checking flat pooled audit-vs-non-audit claims (inflating Rule B L2 from AUD 19.68 M to AUD 37.37 M), and allocates disputed instant-transfer outflows using claimant intake reason codes (dropping Keep Current L3 from AUD 27.83 M to AUD 10.79 M and inflating Rule B L3 from AUD 9.75 M to AUD 20.30 M), recommending Rule A (AUD 43.48 M) while rejecting Rule B (AUD 79.22 M) and scoring 10/100 on the v6 rubric.",
+  "domain_test": "Every decisive estimate is native Australian NPP instant-payment AML and fraud risk engineering in AUD millions: event-triggered perpetual-KYC wallet review intensities across PayID P2P, QR merchant, outbound remittance, and gig-payout rails; periodic merchant-endpoint security audit remediation resets and inter-audit scam drift; and FIDO2 hardware-passkey versus legacy SMS-OTP session exposure separating unauthorised credential takeover from coached social-engineering APP scams. Swapping Australian instant-payment rails and AML controls for healthcare, retail, or logistics destroys every operational mechanism.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:npp_pkyc_mmpp_noisy_label_signal_sq_cascade_onset_origin",
+  "layer2_pattern": "own:npp_pkyc_mmpp_endpoint_audit_reset_twfe_passkey_ato_scam_deconv",
   "layer1": [
-    "mixed Australian DD/MM/YYYY and ISO-8601 timestamps across FY2024/25 to FY2026/27 pKYC reviews, concordance pairs, and minute telemetry",
+    "mixed Australian DD/MM/YYYY and ISO-8601 timestamps across FY2024/25 to FY2026/27 pKYC reviews, endpoint security audits, disputed transfer claims, and quarterly auth posture logs",
     "duplicate batch retransmissions and non-active pre-FY25 closed wallets excluded from active monitored panel",
     "unlabelled corporate office occupancy and NPP scheme fee rebate distractors"
   ],
@@ -47,14 +47,14 @@
   "role_family": "operations_director",
   "scoring_unit": "other",
   "spine": {
-    "file": "pkyc_wallet_reviews_fy25_fy27.csv",
-    "rows": 122000,
-    "entity": "one event-triggered perpetual-KYC review of an active monitored CoralPay NPP wallet",
-    "grain": "wallet x review_event",
+    "file": "endpoint_weekly_claims_fy25_fy27.csv",
+    "rows": 100800,
+    "entity": "one weekly commercial-endpoint unauthorised claim and settlement record on an Australian NPP rail",
+    "grain": "endpoint x calendar_week",
     "source": "synthetic"
   },
-  "forum": "auditor",
-  "forcing_event": "audit_or_inspection",
+  "forum": "board_of_directors",
+  "forcing_event": "statutory_or_regulatory_filing",
   "org_family": "software_or_platform",
   "world": {
     "geography": "Australia (Sydney and Melbourne; fictional CoralPay Instant Clearing Pty Ltd)",
@@ -78,27 +78,171 @@
   ],
   "opening_move": "question-first",
   "question_form": "which",
-  "driver": "Selecting the lowest-friction monitoring dial under a fixed annual loss ceiling requires adding three distinct forward exposure components whose archives each break standard estimation on a separate axis: compliance inspections fire at sharply different frequencies while an entity sits in its hidden risk state versus its benign state so observed inspection counts, forward-filled intervals, and state-blind transition fits misstate true dwell share across product lines; candidate classifier training corpora suffer symmetric flip error identified only from unlabelled dual-annotator disagreement where statistical information scales with squared signal (1-2e)^2 rather than sample size, label accuracy, or linear signal; and multi-hop network cascades amplify downstream via fan-in minutes after modest upstream starts, making peak anomaly and dollar-spike screens blame downstream sinks instead of earliest load-adjusted origins.",
-  "driver_concrete": "CoralPay selects Rule B (AUD 45.31 M vs AUD 50.00 M ceiling) over Keep Current (AUD 58.18 M), Rule A (AUD 59.90 M), and higher-friction Rule C (AUD 27.04 M) by recovering true continuous-time mule occupancy across payid_p2p, qr_merchant, outbound_remit, and gig_payout via 4-parameter 2-state MMPP MLE (Rule A L1 23.29 vs 11.82 M LOCF), scoring each rule training pool by signal-squared effective labels N*(1-2e)^2 from unlabelled dual-reviewer concordance (Rule B L2 20.82 vs 27.56 M accuracy-weighted), and tracing multi-hop NPP cascades to earliest hour-of-week onset origins rather than peak z-score cash-out victims (Keep Current L3 20.46 vs 8.73 M peak-z).",
-  "stump": "A careful solver fitting forward-fill LOCF or non-informative CTMC to pKYC wallet reviews, nonlinear accuracy-weighted curves N*(1-e) to ML retraining cycles, and peak hour-of-week z-score attribution to multi-hop NPP cascades places Keep Current at AUD 46.58 M and Rule A at AUD 43.93 M while inflating Rule B to AUD 70.20 M, recommending Keep Current instead of Rule B and scoring 10/100 on the v6 rubric.",
+  "driver": "Selecting the lowest-friction monitoring dial under a fixed annual loss ceiling requires summing three disjoint forward risk layers whose historical archives each mask their true cross-segment profile through a distinct hidden observation or reporting process: periodic pre-remediation security audits measure endpoints at their cycle peak before remediation resets leakage downward while shorter probation cadences on lower-benign-dispute accounts cancel pooled and volume-adjusted audit differences to zero; claimant self-reported intake tags misclassify coached social-engineering losses as credential takeover while faster hardware-key adoption among higher-turnover accounts reverses raw exposure correlations until turnover-weighted additive-intensity deconvolution separates the rival processes; and event-triggered compliance reviews fire at state-dependent rates so interval interpolation and state-blind transition fits invert continuous occupancy across product segments.",
+  "driver_concrete": "CoralPay selects Rule B (AUD 45.71 M vs AUD 50.00 M ceiling) over Keep Current (AUD 57.11 M), Rule A (AUD 59.67 M), and higher-friction Rule C (AUD 22.44 M) by recovering continuous mule-wallet occupancy via 4-parameter 2-state MMPP MLE (Rule A L1 23.47 vs 11.91 M Voronoi), deconvolving pre-remediation endpoint audit peaks via within-endpoint and calendar-week TWFE reset-drift models (Rule B L2 19.68 vs 37.37 M audit-OLS), and separating credential ATO from coached APP scams via turnover-weighted additive-intensity deconvolution on legacy SMS-OTP session exposure (Keep Current L3 27.83 vs 10.79 M claimant intake tags).",
+  "stump": "A careful solver fitting Voronoi half-intervals or non-informative CTMC to pKYC wallet reviews, pre-remediation audit means or audit-trained OLS to endpoint security audits, and claimant intake reason codes to disputed transfers places Rule A at AUD 43.48 M while inflating Rule B to AUD 79.22 M, recommending Rule A instead of Rule B and scoring 10/100 on the v6 rubric.",
   "answer_shape": "monitoring-rule",
   "weight": "hard-to-measure",
   "chain_signature": [
     "missingness-measurement",
+    "decomposition-attribution",
     "modeling",
     "investigation-loops",
-    "decomposition-attribution",
     "validation",
     "synthesis"
   ],
-  "results": "R1 Step 1 (Hard, S1, 25 pts): FY2027/28 persistent mule-wallet illicit outflows (AUD M) per rule via 2-state MMPP occupancy MLE; R2 Step 2 (Hard, S2, 25 pts): FY2027/28 scam/ATO detector leakage (AUD M) per rule via unlabelled concordance signal-squared N*(1-2e)^2 scaling; R3 Step 3 (Hard, S3, 25 pts): FY2027/28 multi-hop NPP cascade outflows (AUD M) per rule via hour-of-week earliest-onset origin attribution; R4 native-unit archive falsification diagnostics F1-F3 (golden 1.58 vs rivals 8.77 to 29.25); R5 Combine (15 pts REC): least-disruptive qualifying FY2027/28 NPP monitoring rule (Rule B at AUD 45.31 M < AUD 50.00 M).",
-  "one_fact_test": "No single hint rescues more than one-third of results or lands the call: naming state-dependent pKYC gaps alone (empirical inverse-gap weighting ignoring transitions) keeps 0% of Step 1 and flips Rule A to AUD 48.39 M; naming symmetric label noise alone (linear signal N*(1-2e)) keeps 0% of Step 2 and inflates Rule B L2 to AUD 24.87 M; naming earliest-onset propagation alone (24/7 unadjusted onset ignoring hour-of-week norms) keeps 0% of Step 3 and drops Keep Current to AUD 50.48 M while inflating Rule B to AUD 56.66 M; fixing any single stump fully on the reflex route lifts score from 10 to 35/100 and still misses Rule B.",
+  "results": "R1 Step 1 (Hard, S1, 25 pts): FY2027/28 persistent mule-wallet illicit outflows (AUD M) per rule via 2-state MMPP occupancy MLE; R2 Step 2 (Hard, S2, 25 pts): FY2027/28 compromised-endpoint scam outflows (AUD M) per rule via within-endpoint and calendar-week TWFE reset-drift deconvolution; R3 Step 3 (Hard, S3, 25 pts): FY2027/28 disputed instant-transfer ATO vs APP scam outflows (AUD M) per rule via turnover-weighted legacy-SMS state deconvolution; R4 native-unit archive falsification diagnostics F1-F3 (golden 0.33 vs rivals 19.03 to 34.58); R5 Combine (15 pts REC): least-disruptive qualifying FY2027/28 NPP monitoring rule (Rule B at AUD 45.71 M < AUD 50.00 M).",
+  "one_fact_test": "No single hint rescues more than one-third of results or lands the call: naming state-dependent pKYC gaps alone (empirical inverse-gap weighting ignoring transitions) keeps 0% of Step 1 and flips Rule A to AUD 48.30 M; naming post-audit remediation resets alone (raw pooled audit-vs-non-audit claim diff ignoring endpoint FE) keeps 0% of Step 2 and inflates Rule B to AUD 67.71 M calling Rule C; naming claimant intake misreporting alone (unadjusted raw AUD vs legacy-SMS regression ignoring turnover V) keeps 0% of Step 3 and drops Keep Current to AUD 42.79 M calling Keep Current; fixing any single stump fully on the reflex route lifts score from 10 to 35/100 and still misses Rule B.",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "mechanism_source": "design_note",
   "differentiation": {},
   "lineage": [
+    {
+      "task": "task38",
+      "project": "sulfur",
+      "architecture": "v2",
+      "drawn": "2026-12-12",
+      "slot_note": "Level 5 banking fraud and AML anomaly-detection draw in Australia (AUD) for CoralPay Instant Clearing Pty Ltd FY2027/28 NPP real-time AML monitoring rule selection (CP-RC-FY28-04, ceiling AUD 50.00 M); three strictly independent all-hard open-lesson steps (25/25/25 + 15 REC + 10 IF) proved in task38/generator/core.py (seed 3802, CORE PASS level 5, 64/64 Cartesian variants 0 flips, 2.88x margin, 6/6 +/-20% forcing perturbations, 5/5 multi-seed stability, 0/6 house-template tells).",
+      "domain": "banking-credit-financial-risk",
+      "client_domain": "banking-credit-financial-risk",
+      "subdomain": "fraud-aml-detection",
+      "niche": "FY2027/28 real-time New Payments Platform (NPP) AML monitoring rule selection for an Australian instant-payment wallet operator, choosing the least-disruptive rule below an AUD 50.00 M safeguarding ceiling across persistent mule-wallet velocity caps (2-state continuous-time MMPP occupancy MLE), scam/ATO detector retraining pools (unlabelled dual-reviewer concordance signal-squared information scaling), and multi-hop cascade circuit breakers (hour-of-week earliest-onset origin attribution against downstream fan-in victims)",
+      "objective": "anomaly-detection",
+      "shape": "17",
+      "decision_type": "dial_setting",
+      "answer_unit": "named_option",
+      "answer": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.31 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 58.18 M) and Rule A (AUD 59.90 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 27.04 M).",
+      "answer_source": "task38/generator/core.py (seed 3802, CORE PASS level 5; to be verified against cut target/ in stage 3)",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G8",
+        "G19",
+        "G3"
+      ],
+      "gate_g": "method_or_model_selection",
+      "calibration_form": "none",
+      "stump_strategy": "other",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "operations_log",
+      "stump_class": "analytical",
+      "analyst_test": "After cleaning all Australian FY2024/25 to FY2026/27 NPP logs and reading Board Risk Committee Minute CP-RC-FY28-04 literally, a careful analyst in a hurry estimates persistent mule-wallet occupancy via full-window forward-fill LOCF or non-informative CTMC (dropping Rule A L1 from AUD 23.29 M to AUD 11.82 M and inflating Rule B L1 from AUD 16.40 M to AUD 21.74 M), values candidate ML training pools via nonlinear curves on accuracy-weighted label counts N*(1-e) rather than effective signal-squared information N*(1-2e)^2 (dropping Rule A L2 from AUD 23.22 M to AUD 14.91 M and inflating Rule B L2 from AUD 20.82 M to AUD 27.56 M), and attributes multi-hop NPP cascades to peak hour-of-week z-score victim rails rather than earliest onset (dropping Keep Current L3 from AUD 20.46 M to AUD 8.73 M and inflating Rule B L3 from AUD 8.10 M to AUD 20.90 M), recommending Keep Current (AUD 46.58 M) while rejecting Rule B (AUD 70.20 M) and scoring 10/100 on the v6 rubric.",
+      "domain_test": "Every decisive estimate is native Australian NPP instant-payment AML and fraud risk engineering in AUD millions: event-triggered perpetual-KYC wallet review intensities across PayID P2P, QR merchant, offshore remittance, and gig-economy payout rails; real-time scam/ATO classifier information scaling under noisy crowdsourced versus forensic fraud-disposition feeds; and minute-level multi-hop NPP layering cascade propagation from entry rails into cash-out merchant sinks. Swapping Australian instant-payment rails and AML controls for healthcare, retail, or logistics breaks every operational mechanism.",
+      "layer2_family": "estimation_fit",
+      "layer2_pattern": "own:npp_pkyc_mmpp_noisy_label_signal_sq_cascade_onset_origin",
+      "layer1": [
+        "mixed Australian DD/MM/YYYY and ISO-8601 timestamps across FY2024/25 to FY2026/27 pKYC reviews, concordance pairs, and minute telemetry",
+        "duplicate batch retransmissions and non-active pre-FY25 closed wallets excluded from active monitored panel",
+        "unlabelled corporate office occupancy and NPP scheme fee rebate distractors"
+      ],
+      "stakeholder_role": "not stated in the prompt",
+      "role_family": "operations_director",
+      "scoring_unit": "other",
+      "spine": {
+        "file": "pkyc_wallet_reviews_fy25_fy27.csv",
+        "rows": 122000,
+        "entity": "one event-triggered perpetual-KYC review of an active monitored CoralPay NPP wallet",
+        "grain": "wallet x review_event",
+        "source": "synthetic"
+      },
+      "forum": "auditor",
+      "forcing_event": "audit_or_inspection",
+      "org_family": "software_or_platform",
+      "world": {
+        "geography": "Australia (Sydney and Melbourne; fictional CoralPay Instant Clearing Pty Ltd)",
+        "currency": "AUD",
+        "org_type": "licensed Australian New Payments Platform (NPP) real-time instant-payment and digital-wallet clearing operator",
+        "invented_names": [
+          "CoralPay Instant Clearing Pty Ltd",
+          "CP-RC-FY28-04"
+        ],
+        "people": [
+          "Christina Estrada",
+          "Natasha Henderson",
+          "Lance Scott",
+          "Patrick Ayala",
+          "Kenneth Ford"
+        ]
+      },
+      "deliverables": [
+        "coralpay_npp_rule_selection_fy28.csv",
+        "coralpay_risk_committee_deck_fy28.pptx"
+      ],
+      "opening_move": "question-first",
+      "question_form": "which",
+      "driver": "Selecting the lowest-friction monitoring dial under a fixed annual loss ceiling requires adding three distinct forward exposure components whose archives each break standard estimation on a separate axis: compliance inspections fire at sharply different frequencies while an entity sits in its hidden risk state versus its benign state so observed inspection counts, forward-filled intervals, and state-blind transition fits misstate true dwell share across product lines; candidate classifier training corpora suffer symmetric flip error identified only from unlabelled dual-annotator disagreement where statistical information scales with squared signal (1-2e)^2 rather than sample size, label accuracy, or linear signal; and multi-hop network cascades amplify downstream via fan-in minutes after modest upstream starts, making peak anomaly and dollar-spike screens blame downstream sinks instead of earliest load-adjusted origins.",
+      "driver_concrete": "CoralPay selects Rule B (AUD 45.31 M vs AUD 50.00 M ceiling) over Keep Current (AUD 58.18 M), Rule A (AUD 59.90 M), and higher-friction Rule C (AUD 27.04 M) by recovering true continuous-time mule occupancy across payid_p2p, qr_merchant, outbound_remit, and gig_payout via 4-parameter 2-state MMPP MLE (Rule A L1 23.29 vs 11.82 M LOCF), scoring each rule training pool by signal-squared effective labels N*(1-2e)^2 from unlabelled dual-reviewer concordance (Rule B L2 20.82 vs 27.56 M accuracy-weighted), and tracing multi-hop NPP cascades to earliest hour-of-week onset origins rather than peak z-score cash-out victims (Keep Current L3 20.46 vs 8.73 M peak-z).",
+      "stump": "A careful solver fitting forward-fill LOCF or non-informative CTMC to pKYC wallet reviews, nonlinear accuracy-weighted curves N*(1-e) to ML retraining cycles, and peak hour-of-week z-score attribution to multi-hop NPP cascades places Keep Current at AUD 46.58 M and Rule A at AUD 43.93 M while inflating Rule B to AUD 70.20 M, recommending Keep Current instead of Rule B and scoring 10/100 on the v6 rubric.",
+      "answer_shape": "monitoring-rule",
+      "weight": "hard-to-measure",
+      "chain_signature": [
+        "missingness-measurement",
+        "modeling",
+        "investigation-loops",
+        "decomposition-attribution",
+        "validation",
+        "synthesis"
+      ],
+      "results": "R1 Step 1 (Hard, S1, 25 pts): FY2027/28 persistent mule-wallet illicit outflows (AUD M) per rule via 2-state MMPP occupancy MLE; R2 Step 2 (Hard, S2, 25 pts): FY2027/28 scam/ATO detector leakage (AUD M) per rule via unlabelled concordance signal-squared N*(1-2e)^2 scaling; R3 Step 3 (Hard, S3, 25 pts): FY2027/28 multi-hop NPP cascade outflows (AUD M) per rule via hour-of-week earliest-onset origin attribution; R4 native-unit archive falsification diagnostics F1-F3 (golden 1.58 vs rivals 8.77 to 29.25); R5 Combine (15 pts REC): least-disruptive qualifying FY2027/28 NPP monitoring rule (Rule B at AUD 45.31 M < AUD 50.00 M).",
+      "one_fact_test": "No single hint rescues more than one-third of results or lands the call: naming state-dependent pKYC gaps alone (empirical inverse-gap weighting ignoring transitions) keeps 0% of Step 1 and flips Rule A to AUD 48.39 M; naming symmetric label noise alone (linear signal N*(1-2e)) keeps 0% of Step 2 and inflates Rule B L2 to AUD 24.87 M; naming earliest-onset propagation alone (24/7 unadjusted onset ignoring hour-of-week norms) keeps 0% of Step 3 and drops Keep Current to AUD 50.48 M while inflating Rule B to AUD 56.66 M; fixing any single stump fully on the reflex route lifts score from 10 to 35/100 and still misses Rule B.",
+      "strategy_label": "UNTESTED",
+      "doctrine": "independent-steps-2026-12-07",
+      "depth_level": 5,
+      "mechanism_source": "design_note",
+      "differentiation": {},
+      "notes": "Architecture v2 (2026-12-12): rebuilt around the client-praised 2-state MMPP step inside a completely fresh Australian NPP real-time AML monitoring rule-selection frame (0/6 house-template tells, zero closed strategies from OS-01..OS-55, zero Fellow-ID method reuse). Three strictly independent all-hard open steps (state_dependent_observation_intensity, noisy_label_information, propagation_source_vs_victim) at 25/25/25 + 15 REC + 10 IF, proved in core.py (seed 3802, CORE PASS level 5, 64/64 Cartesian variants 0 flips, 2.88x margin, 6/6 +/-20% forcing perturbations, 5/5 seeds 3802-3806, falsification 5.5x-18.5x separation). stump_strategy=other because three distinct open estimation strategies share equal weight.",
+      "skeleton": {
+        "decision_form": "monitoring_rule_with_alerts",
+        "answer_pattern": "figure_crosses_bar",
+        "lessons": [
+          "state_dependent_observation_intensity",
+          "noisy_label_information",
+          "propagation_source_vs_victim"
+        ],
+        "mechanisms": [
+          "event_triggered_pkyc_rail_mmpp_occupancy",
+          "dual_review_concordance_signal_squared_detector_scaling",
+          "minute_level_npp_cascade_hour_of_week_onset_origin"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "split_half_replication",
+          "onset_order_against_own_norm"
+        ],
+        "moves": [
+          "joint_fit_of_recording_effects",
+          "errors_in_variables_correction",
+          "changepoint_on_own_metric",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "decision_minute",
+          "shortlist_or_candidates",
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "compliance",
+        "deliverable set": "csv+pptx"
+      },
+      "registered": "2026-12-12T00:55:56Z",
+      "fate": "triaged 2026-12-12 as REDESIGN (projected v6 0.60, Holistic Audit v6 failed / score 2): Step 1 (2-state continuous-time MMPP occupancy MLE) stayed 2-for-2 undefeated (0/4 rules in band, flipping Response 1 to Rule A via Voronoi/LOCF; logged as L133), while Response 1 cracked Step 2 (Dawid-Skene EM + J^2 on tight r=0.9946 retraining table; R155) and Step 3 (168-hr AEST clean baseline + 12-17 min burst scan recovering 240/240 exact origins; R156). Preserving undefeated Step 1 MMPP and the clean CoralPay Australian NPP world in architecture v3 while replacing Steps 2 and 3.",
+      "architecture_spent": true
+    },
     {
       "task": "task38",
       "project": "sulfur",
@@ -265,31 +409,36 @@
       "question form": "where",
       "second-sentence opener": "because",
       "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "compliance",
+      "deliverable set": "csv+pptx"
     }
   ],
-  "notes": "Architecture v2 (2026-12-12): rebuilt around the client-praised 2-state MMPP step inside a completely fresh Australian NPP real-time AML monitoring rule-selection frame (0/6 house-template tells, zero closed strategies from OS-01..OS-55, zero Fellow-ID method reuse). Three strictly independent all-hard open steps (state_dependent_observation_intensity, noisy_label_information, propagation_source_vs_victim) at 25/25/25 + 15 REC + 10 IF, proved in core.py (seed 3802, CORE PASS level 5, 64/64 Cartesian variants 0 flips, 2.88x margin, 6/6 +/-20% forcing perturbations, 5/5 seeds 3802-3806, falsification 5.5x-18.5x separation). stump_strategy=other because three distinct open estimation strategies share equal weight.",
+  "notes": "Architecture v3 (2026-12-12): keeps undefeated 2-for-2 Step 1 (2-state MMPP MLE, L133) inside the clean CoralPay Australian NPP monitoring-rule frame (0/6 house-template tells, zero closed strategies OS-01..OS-55, zero Fellow-ID approved reuse, zero overlap with ag_task12 v6 or task22 v8) while replacing cracked arch2 Steps 2-3 (R155, R156) with two brand-new open-lesson hard steps: Step 2 (state_reset_at_inspection with benign-dispute x cadence Simpson cancellation) and Step 3 (rival_process_by_state_dependence with turnover x passkey Simpson reversal). Proved in core.py (seed 3803, CORE PASS level 5, 64/64 variants 0 flips, 6.60x margin, 6/6 forcing, 5/5 seeds 3803-3807, falsification 57x-104x separation).",
   "skeleton": {
     "decision_form": "monitoring_rule_with_alerts",
-    "answer_pattern": "figure_crosses_bar",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "state_dependent_observation_intensity",
-      "noisy_label_information",
-      "propagation_source_vs_victim"
+      "state_reset_at_inspection",
+      "rival_process_by_state_dependence",
+      "state_dependent_observation_intensity"
     ],
     "mechanisms": [
-      "event_triggered_pkyc_rail_mmpp_occupancy",
-      "dual_review_concordance_signal_squared_detector_scaling",
-      "minute_level_npp_cascade_hour_of_week_onset_origin"
+      "pre_remediation_endpoint_audit_peak_twfe_inter_audit_drift",
+      "fido2_passkey_exposure_ato_vs_app_scam_intensity_deconvolution",
+      "event_triggered_pkyc_rail_mmpp_occupancy"
     ],
     "detection": [
+      "residual_by_subgroup",
       "naive_ignores_what_it_should_depend_on",
-      "split_half_replication",
-      "onset_order_against_own_norm"
+      "second_source_at_other_grain"
     ],
     "moves": [
+      "exposure_share_regression_unit_time_effects",
+      "rate_on_driver_exposure",
       "joint_fit_of_recording_effects",
-      "errors_in_variables_correction",
-      "changepoint_on_own_metric",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -297,15 +446,14 @@
       "shortlist_or_candidates",
       "primary_record",
       "second_grain_source",
-      "event_timeline",
       "schedule_or_plan",
       "unused_distractor"
     ]
   },
   "shell": {
     "question form": "which",
-    "second-sentence opener": "compliance",
+    "second-sentence opener": "estimate",
     "deliverable set": "csv+pptx"
   },
-  "registered": "2026-12-12T00:55:56Z"
+  "registered": "2026-12-12T06:10:19Z"
 }
