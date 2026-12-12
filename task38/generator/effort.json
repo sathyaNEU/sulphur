@@ -1,1211 +1,748 @@
 {
-  "rubric": "v6",
-  "core_prices": {
-    "golden": 100.0,
-    "Step1": 60.0,
-    "Step2": 60.0,
-    "Step3": 60.0,
-    "Step1+Step2": 35.0,
-    "Step1+Step3": 35.0,
-    "Step2+Step3": 35.0,
-    "reflex": 10.0,
-    "rigorous": 10.0,
-    "cutoff": 10.0,
-    "generous": 10.0,
-    "hedge": 10.0
-  },
-  "steps": {
-    "Step1": {
-      "title": "FY2027/28 persistent mule-wallet illicit outflows (AUD M) by candidate rule (S1)",
-      "hard": true,
-      "share": 25.0
-    },
-    "Step2": {
-      "title": "FY2027/28 compromised-endpoint scam outflows (AUD M) by candidate rule (S2)",
-      "hard": true,
-      "share": 25.0
-    },
-    "Step3": {
-      "title": "FY2027/28 disputed instant-transfer ATO and APP scam outflows (AUD M) by candidate rule (S3)",
-      "hard": true,
-      "share": 25.0
-    }
-  },
-  "results": [
-    {
-      "id": "R1",
-      "name": "Step 1 persistent mule-wallet outflows",
-      "graded_as": "Step 1 result",
-      "step": "Step1",
-      "figure": "step1_golden",
-      "depends": [],
-      "independent": "wallet_pkyc_registry_fy25_fy27.csv, pkyc_wallet_reviews_fy25_fy27.csv, npp_rule_catalogue_fy28.json, coralpay_npp_operating_forecast_fy28.xlsx",
-      "golden": {
-        "Keep Current": 15.02,
-        "Rule A": 23.47,
-        "Rule B": 16.27,
-        "Rule C": 7.9
-      },
-      "bands": {
-        "Keep Current": [
-          14.57,
-          15.48
-        ],
-        "Rule A": [
-          22.76,
-          24.18
-        ],
-        "Rule B": [
-          15.78,
-          16.77
-        ],
-        "Rule C": [
-          7.66,
-          8.15
-        ]
-      },
-      "precedent": [
-        "L133",
-        "L97",
-        "L08"
-      ],
-      "passes": {
-        "quick": {
-          "Keep Current": 22.01,
-          "Rule A": 10.7,
-          "Rule B": 28.69,
-          "Rule C": 8.48
-        },
-        "careful": {
-          "Keep Current": 17.11,
-          "Rule A": 11.91,
-          "Rule B": 21.55,
-          "Rule C": 7.08
-        },
-        "thorough": {
-          "Keep Current": 15.02,
-          "Rule A": 23.47,
-          "Rule B": 16.27,
-          "Rule C": 7.9
-        }
-      }
-    },
-    {
-      "id": "R2",
-      "name": "Step 2 compromised-endpoint scam outflows",
-      "graded_as": "Step 2 result",
-      "step": "Step2",
-      "figure": "step2_golden",
-      "depends": [],
-      "independent": "endpoint_security_audits_fy25_fy27.csv, endpoint_weekly_claims_fy25_fy27.csv, npp_rule_catalogue_fy28.json, coralpay_npp_operating_forecast_fy28.xlsx",
-      "golden": {
-        "Keep Current": 14.25,
-        "Rule A": 13.63,
-        "Rule B": 19.68,
-        "Rule C": 8.85
-      },
-      "bands": {
-        "Keep Current": [
-          13.82,
-          14.69
-        ],
-        "Rule A": [
-          13.21,
-          14.04
-        ],
-        "Rule B": [
-          19.09,
-          20.28
-        ],
-        "Rule C": [
-          8.58,
-          9.12
-        ]
-      },
-      "precedent": [
-        "L132",
-        "L102",
-        "L39"
-      ],
-      "passes": {
-        "quick": {
-          "Keep Current": 22.58,
-          "Rule A": 22.06,
-          "Rule B": 37.33,
-          "Rule C": 15.46
-        },
-        "careful": {
-          "Keep Current": 22.64,
-          "Rule A": 22.12,
-          "Rule B": 37.37,
-          "Rule C": 15.49
-        },
-        "thorough": {
-          "Keep Current": 14.25,
-          "Rule A": 13.63,
-          "Rule B": 19.68,
-          "Rule C": 8.85
-        }
-      }
-    },
-    {
-      "id": "R3",
-      "name": "Step 3 disputed ATO and APP scam outflows",
-      "graded_as": "Step 3 result",
-      "step": "Step3",
-      "figure": "step3_golden",
-      "depends": [],
-      "independent": "npp_disputed_transfers_fy25_fy27.csv, account_auth_posture_fy25_fy27.csv, npp_rule_catalogue_fy28.json, coralpay_npp_operating_forecast_fy28.xlsx",
-      "golden": {
-        "Keep Current": 27.83,
-        "Rule A": 22.57,
-        "Rule B": 9.75,
-        "Rule C": 5.69
-      },
-      "bands": {
-        "Keep Current": [
-          26.99,
-          28.67
-        ],
-        "Rule A": [
-          21.88,
-          23.25
-        ],
-        "Rule B": [
-          9.46,
-          10.2
-        ],
-        "Rule C": [
-          5.51,
-          5.86
-        ]
-      },
-      "precedent": [
-        "L130",
-        "L27",
-        "L54"
-      ],
-      "passes": {
-        "quick": {
-          "Keep Current": 10.67,
-          "Rule A": 9.35,
-          "Rule B": 20.22,
-          "Rule C": 6.03
-        },
-        "careful": {
-          "Keep Current": 10.79,
-          "Rule A": 9.45,
-          "Rule B": 20.3,
-          "Rule C": 6.07
-        },
-        "thorough": {
-          "Keep Current": 27.83,
-          "Rule A": 22.57,
-          "Rule B": 9.75,
-          "Rule C": 5.69
-        }
-      }
-    },
-    {
-      "id": "R4",
-      "name": "Rail-level ATO vs APP scam threat-mix split",
-      "graded_as": "Step 3 supporting",
-      "step": "Step3",
-      "figure": "step3_rail_mix",
-      "depends": [
-        "R3"
-      ],
-      "independent": "npp_disputed_transfers_fy25_fy27.csv and account_auth_posture_fy25_fy27.csv",
-      "golden": {
-        "payid_p2p_ato": 1.01,
-        "payid_p2p_scam": 11.63,
-        "qr_merchant_ato": 0.91,
-        "qr_merchant_scam": 12.21,
-        "outbound_remit_ato": 5.24,
-        "outbound_remit_scam": 2.26,
-        "gig_payout_ato": 4.39,
-        "gig_payout_scam": 2.06
-      },
-      "bands": {
-        "payid_p2p_ato": [
-          0.96,
-          1.05
-        ],
-        "payid_p2p_scam": [
-          11.16,
-          12.1
-        ],
-        "qr_merchant_ato": [
-          0.87,
-          0.96
-        ],
-        "qr_merchant_scam": [
-          11.72,
-          12.71
-        ],
-        "outbound_remit_ato": [
-          5.02,
-          5.45
-        ],
-        "outbound_remit_scam": [
-          2.17,
-          2.36
-        ],
-        "gig_payout_ato": [
-          4.21,
-          4.57
-        ],
-        "gig_payout_scam": [
-          1.92,
-          2.19
-        ]
-      },
-      "precedent": [
-        "L107",
-        "L27"
-      ],
-      "passes": {
-        "quick": {
-          "payid_p2p_ato": 10.58,
-          "payid_p2p_scam": 2.07,
-          "qr_merchant_ato": 11.15,
-          "qr_merchant_scam": 1.98,
-          "outbound_remit_ato": 6.44,
-          "outbound_remit_scam": 1.07,
-          "gig_payout_ato": 5.57,
-          "gig_payout_scam": 0.88
-        },
-        "careful": {
-          "payid_p2p_ato": 10.59,
-          "payid_p2p_scam": 2.15,
-          "qr_merchant_ato": 11.18,
-          "qr_merchant_scam": 1.99,
-          "outbound_remit_ato": 6.46,
-          "outbound_remit_scam": 1.07,
-          "gig_payout_ato": 5.6,
-          "gig_payout_scam": 0.89
-        },
-        "thorough": {
-          "payid_p2p_ato": 1.01,
-          "payid_p2p_scam": 11.63,
-          "qr_merchant_ato": 0.91,
-          "qr_merchant_scam": 12.21,
-          "outbound_remit_ato": 5.24,
-          "outbound_remit_scam": 2.26,
-          "gig_payout_ato": 4.39,
-          "gig_payout_scam": 2.06
-        }
-      }
-    },
-    {
-      "id": "R5",
-      "name": "Archive falsification diagnostics F1-F3",
-      "graded_as": "Supporting check",
-      "figure": "falsification_composite_error",
-      "depends": [
-        "R1",
-        "R2"
-      ],
-      "independent": "observable FY25-FY27 archive diagnostics F1, F2, F3",
-      "golden": 0.33,
-      "band": [
-        0.0,
-        2.0
-      ],
-      "precedent": [
-        "L33",
-        "L28"
-      ],
-      "passes": {
-        "quick": 34.58,
-        "careful": {
-          "value": 34.58,
-          "grade": "partly",
-          "why": "Careful pass runs Voronoi invariance, pooled audit-week OLS, and intake-tag CIs but omits cross-archive F1, F2, and F3 diagnostics"
-        },
-        "thorough": 0.33
-      }
-    },
-    {
-      "id": "R6",
-      "name": "Final FY2027/28 rule selection",
-      "graded_as": "Recommendation",
-      "figure": "call_answer",
-      "depends": [
-        "R1",
-        "R2",
-        "R3"
-      ],
-      "independent": "",
-      "golden": "Rule B",
-      "precedent": [
-        "L97",
-        "L102",
-        "L130"
-      ],
-      "passes": {
-        "quick": "Rule A",
-        "careful": "Rule A",
-        "thorough": "Rule B"
-      }
-    }
-  ],
-  "hints": [
-    {
-      "sentence": "Event-triggered perpetual-KYC wallet reviews arrive at sharply state-dependent intensities in opposite directions across NPP rails, so raw shares, Voronoi intervals, LOCF, and non-informative CTMC recover visit-weighted shares rather than continuous occupancy.",
-      "rescues": [
-        "R1"
-      ]
-    },
-    {
-      "sentence": "Pre-remediation endpoint security audits inspect endpoints at the peak of their inter-audit drift cycle before remediation resets leakage down, while shorter probation cadences on lower-benign-dispute endpoints cancel pooled and volume-adjusted audit differences.",
-      "rescues": [
-        "R2"
-      ]
-    },
-    {
-      "sentence": "Claimant intake reason codes misclassify most coached APP scams as unauthorised ATO on retail rails while faster FIDO2 passkey adoption among higher-turnover accounts reverses raw account-level exposure correlations.",
-      "rescues": [
-        "R3",
-        "R4"
-      ]
-    }
-  ],
-  "routes": [
-    {
-      "name": "golden",
-      "answer": "Rule B",
-      "golden": true
-    },
-    {
-      "name": "direct",
-      "answer": "Rule A"
-    },
-    {
-      "name": "reflex",
-      "answer": "Rule A"
-    },
-    {
-      "name": "rigorous",
-      "answer": "Rule A"
-    },
-    {
-      "name": "S1_dropped_voronoi",
-      "answer": "Rule A"
-    },
-    {
-      "name": "S2_dropped_audit_ols",
-      "answer": "Rule C"
-    },
-    {
-      "name": "S3_dropped_intake",
-      "answer": "Keep Current"
-    },
-    {
-      "name": "cutoff",
-      "answer": "Rule A"
-    },
-    {
-      "name": "generous",
-      "answer": "Rule C"
-    },
-    {
-      "name": "hedge",
-      "answer": "Rule A"
-    },
-    {
-      "name": "ofs_S1",
-      "answer": "Rule A"
-    },
-    {
-      "name": "ofs_S2",
-      "answer": "Rule C"
-    },
-    {
-      "name": "ofs_S3",
-      "answer": "Keep Current"
-    }
-  ],
-  "forcing": {
-    "kind": "choice",
-    "golden_answer": "Rule B",
-    "golden_family": [
-      {
-        "name": "v1_mmpp_full__v2_twfe_10bin__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.71,
-        "keep_current_total": 57.11,
-        "rule_a_total": 59.67,
-        "rule_c_total": 22.44,
-        "min_clearance": 4.29
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_10bin__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.63,
-        "keep_current_total": 57.03,
-        "rule_a_total": 59.6,
-        "rule_c_total": 22.43,
-        "min_clearance": 4.37
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_10bin__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.63,
-        "keep_current_total": 57.05,
-        "rule_a_total": 59.62,
-        "rule_c_total": 22.43,
-        "min_clearance": 4.37
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_10bin__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.92,
-        "keep_current_total": 57.37,
-        "rule_a_total": 59.88,
-        "rule_c_total": 22.47,
-        "min_clearance": 4.08
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_poly2__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.64,
-        "keep_current_total": 57.09,
-        "rule_a_total": 59.64,
-        "rule_c_total": 22.41,
-        "min_clearance": 4.36
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_poly2__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.56,
-        "keep_current_total": 57.01,
-        "rule_a_total": 59.58,
-        "rule_c_total": 22.41,
-        "min_clearance": 4.44
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_poly2__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.56,
-        "keep_current_total": 57.03,
-        "rule_a_total": 59.6,
-        "rule_c_total": 22.41,
-        "min_clearance": 4.44
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_poly2__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.85,
-        "keep_current_total": 57.35,
-        "rule_a_total": 59.86,
-        "rule_c_total": 22.45,
-        "min_clearance": 4.15
-      },
-      {
-        "name": "v1_mmpp_full__v2_anchor_benign__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.69,
-        "keep_current_total": 57.18,
-        "rule_a_total": 59.73,
-        "rule_c_total": 22.45,
-        "min_clearance": 4.31
-      },
-      {
-        "name": "v1_mmpp_full__v2_anchor_benign__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.6,
-        "keep_current_total": 57.1,
-        "rule_a_total": 59.67,
-        "rule_c_total": 22.45,
-        "min_clearance": 4.4
-      },
-      {
-        "name": "v1_mmpp_full__v2_anchor_benign__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.61,
-        "keep_current_total": 57.12,
-        "rule_a_total": 59.68,
-        "rule_c_total": 22.45,
-        "min_clearance": 4.39
-      },
-      {
-        "name": "v1_mmpp_full__v2_anchor_benign__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.9,
-        "keep_current_total": 57.45,
-        "rule_a_total": 59.94,
-        "rule_c_total": 22.49,
-        "min_clearance": 4.1
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_2yr__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.71,
-        "keep_current_total": 57.09,
-        "rule_a_total": 59.65,
-        "rule_c_total": 22.43,
-        "min_clearance": 4.29
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_2yr__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.63,
-        "keep_current_total": 57.01,
-        "rule_a_total": 59.59,
-        "rule_c_total": 22.43,
-        "min_clearance": 4.37
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_2yr__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.63,
-        "keep_current_total": 57.03,
-        "rule_a_total": 59.6,
-        "rule_c_total": 22.43,
-        "min_clearance": 4.37
-      },
-      {
-        "name": "v1_mmpp_full__v2_twfe_2yr__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.92,
-        "keep_current_total": 57.35,
-        "rule_a_total": 59.86,
-        "rule_c_total": 22.47,
-        "min_clearance": 4.08
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_10bin__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.86,
-        "keep_current_total": 57.24,
-        "rule_a_total": 59.87,
-        "rule_c_total": 22.51,
-        "min_clearance": 4.14
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_10bin__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.78,
-        "keep_current_total": 57.17,
-        "rule_a_total": 59.81,
-        "rule_c_total": 22.5,
-        "min_clearance": 4.22
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_10bin__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.78,
-        "keep_current_total": 57.18,
-        "rule_a_total": 59.82,
-        "rule_c_total": 22.5,
-        "min_clearance": 4.22
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_10bin__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 46.07,
-        "keep_current_total": 57.51,
-        "rule_a_total": 60.08,
-        "rule_c_total": 22.54,
-        "min_clearance": 3.93
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_poly2__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.79,
-        "keep_current_total": 57.22,
-        "rule_a_total": 59.85,
-        "rule_c_total": 22.48,
-        "min_clearance": 4.21
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_poly2__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.71,
-        "keep_current_total": 57.15,
-        "rule_a_total": 59.79,
-        "rule_c_total": 22.48,
-        "min_clearance": 4.29
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_poly2__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.71,
-        "keep_current_total": 57.16,
-        "rule_a_total": 59.8,
-        "rule_c_total": 22.48,
-        "min_clearance": 4.29
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_poly2__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 46.0,
-        "keep_current_total": 57.49,
-        "rule_a_total": 60.06,
-        "rule_c_total": 22.52,
-        "min_clearance": 4.0
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_anchor_benign__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.84,
-        "keep_current_total": 57.32,
-        "rule_a_total": 59.93,
-        "rule_c_total": 22.52,
-        "min_clearance": 4.16
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_anchor_benign__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.75,
-        "keep_current_total": 57.24,
-        "rule_a_total": 59.87,
-        "rule_c_total": 22.52,
-        "min_clearance": 4.25
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_anchor_benign__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.76,
-        "keep_current_total": 57.26,
-        "rule_a_total": 59.89,
-        "rule_c_total": 22.52,
-        "min_clearance": 4.24
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_anchor_benign__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 46.04,
-        "keep_current_total": 57.59,
-        "rule_a_total": 60.15,
-        "rule_c_total": 22.56,
-        "min_clearance": 3.96
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_2yr__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.86,
-        "keep_current_total": 57.22,
-        "rule_a_total": 59.85,
-        "rule_c_total": 22.5,
-        "min_clearance": 4.14
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_2yr__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.78,
-        "keep_current_total": 57.15,
-        "rule_a_total": 59.79,
-        "rule_c_total": 22.5,
-        "min_clearance": 4.22
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_2yr__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.78,
-        "keep_current_total": 57.16,
-        "rule_a_total": 59.81,
-        "rule_c_total": 22.5,
-        "min_clearance": 4.22
-      },
-      {
-        "name": "v1_mmpp_cond_tail__v2_twfe_2yr__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 46.07,
-        "keep_current_total": 57.49,
-        "rule_a_total": 60.07,
-        "rule_c_total": 22.54,
-        "min_clearance": 3.93
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_10bin__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.71,
-        "keep_current_total": 57.09,
-        "rule_a_total": 59.58,
-        "rule_c_total": 22.42,
-        "min_clearance": 4.29
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_10bin__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.63,
-        "keep_current_total": 57.02,
-        "rule_a_total": 59.52,
-        "rule_c_total": 22.42,
-        "min_clearance": 4.37
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_10bin__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.63,
-        "keep_current_total": 57.03,
-        "rule_a_total": 59.53,
-        "rule_c_total": 22.42,
-        "min_clearance": 4.37
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_10bin__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.92,
-        "keep_current_total": 57.36,
-        "rule_a_total": 59.79,
-        "rule_c_total": 22.46,
-        "min_clearance": 4.08
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_poly2__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.65,
-        "keep_current_total": 57.08,
-        "rule_a_total": 59.56,
-        "rule_c_total": 22.4,
-        "min_clearance": 4.35
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_poly2__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.56,
-        "keep_current_total": 57.0,
-        "rule_a_total": 59.5,
-        "rule_c_total": 22.4,
-        "min_clearance": 4.44
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_poly2__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.57,
-        "keep_current_total": 57.01,
-        "rule_a_total": 59.51,
-        "rule_c_total": 22.4,
-        "min_clearance": 4.43
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_poly2__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.85,
-        "keep_current_total": 57.34,
-        "rule_a_total": 59.77,
-        "rule_c_total": 22.43,
-        "min_clearance": 4.15
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_anchor_benign__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.69,
-        "keep_current_total": 57.17,
-        "rule_a_total": 59.64,
-        "rule_c_total": 22.44,
-        "min_clearance": 4.31
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_anchor_benign__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.6,
-        "keep_current_total": 57.09,
-        "rule_a_total": 59.58,
-        "rule_c_total": 22.44,
-        "min_clearance": 4.4
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_anchor_benign__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.61,
-        "keep_current_total": 57.11,
-        "rule_a_total": 59.59,
-        "rule_c_total": 22.44,
-        "min_clearance": 4.39
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_anchor_benign__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.9,
-        "keep_current_total": 57.44,
-        "rule_a_total": 59.85,
-        "rule_c_total": 22.47,
-        "min_clearance": 4.1
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_2yr__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.71,
-        "keep_current_total": 57.08,
-        "rule_a_total": 59.56,
-        "rule_c_total": 22.42,
-        "min_clearance": 4.29
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_2yr__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.63,
-        "keep_current_total": 57.0,
-        "rule_a_total": 59.5,
-        "rule_c_total": 22.41,
-        "min_clearance": 4.37
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_2yr__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.63,
-        "keep_current_total": 57.01,
-        "rule_a_total": 59.52,
-        "rule_c_total": 22.41,
-        "min_clearance": 4.37
-      },
-      {
-        "name": "v1_mmpp_grid_7d__v2_twfe_2yr__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 45.92,
-        "keep_current_total": 57.34,
-        "rule_a_total": 59.78,
-        "rule_c_total": 22.45,
-        "min_clearance": 4.08
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_10bin__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.91,
-        "keep_current_total": 57.25,
-        "rule_a_total": 59.64,
-        "rule_c_total": 22.48,
-        "min_clearance": 4.09
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_10bin__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.83,
-        "keep_current_total": 57.17,
-        "rule_a_total": 59.58,
-        "rule_c_total": 22.48,
-        "min_clearance": 4.17
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_10bin__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.83,
-        "keep_current_total": 57.19,
-        "rule_a_total": 59.6,
-        "rule_c_total": 22.48,
-        "min_clearance": 4.17
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_10bin__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 46.12,
-        "keep_current_total": 57.52,
-        "rule_a_total": 59.86,
-        "rule_c_total": 22.52,
-        "min_clearance": 3.88
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_poly2__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.84,
-        "keep_current_total": 57.23,
-        "rule_a_total": 59.62,
-        "rule_c_total": 22.46,
-        "min_clearance": 4.16
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_poly2__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.76,
-        "keep_current_total": 57.15,
-        "rule_a_total": 59.56,
-        "rule_c_total": 22.46,
-        "min_clearance": 4.24
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_poly2__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.76,
-        "keep_current_total": 57.17,
-        "rule_a_total": 59.57,
-        "rule_c_total": 22.46,
-        "min_clearance": 4.24
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_poly2__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 46.05,
-        "keep_current_total": 57.5,
-        "rule_a_total": 59.84,
-        "rule_c_total": 22.5,
-        "min_clearance": 3.95
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_anchor_benign__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.89,
-        "keep_current_total": 57.33,
-        "rule_a_total": 59.71,
-        "rule_c_total": 22.5,
-        "min_clearance": 4.11
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_anchor_benign__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.8,
-        "keep_current_total": 57.25,
-        "rule_a_total": 59.65,
-        "rule_c_total": 22.5,
-        "min_clearance": 4.2
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_anchor_benign__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.81,
-        "keep_current_total": 57.27,
-        "rule_a_total": 59.66,
-        "rule_c_total": 22.5,
-        "min_clearance": 4.19
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_anchor_benign__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 46.1,
-        "keep_current_total": 57.59,
-        "rule_a_total": 59.92,
-        "rule_c_total": 22.54,
-        "min_clearance": 3.9
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_2yr__v3_poisson_mle",
-        "answer": "Rule B",
-        "rule_b_total": 45.91,
-        "keep_current_total": 57.23,
-        "rule_a_total": 59.63,
-        "rule_c_total": 22.48,
-        "min_clearance": 4.09
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_2yr__v3_wls_rate",
-        "answer": "Rule B",
-        "rule_b_total": 45.83,
-        "keep_current_total": 57.15,
-        "rule_a_total": 59.57,
-        "rule_c_total": 22.48,
-        "min_clearance": 4.17
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_2yr__v3_decile_bins",
-        "answer": "Rule B",
-        "rule_b_total": 45.83,
-        "keep_current_total": 57.17,
-        "rule_a_total": 59.58,
-        "rule_c_total": 22.48,
-        "min_clearance": 4.17
-      },
-      {
-        "name": "v1_mmpp_2yr__v2_twfe_2yr__v3_mle_2yr",
-        "answer": "Rule B",
-        "rule_b_total": 46.12,
-        "keep_current_total": 57.5,
-        "rule_a_total": 59.84,
-        "rule_c_total": 22.51,
-        "min_clearance": 3.88
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "direct",
-        "answer": "Rule A"
-      },
-      {
-        "name": "reflex",
-        "answer": "Rule A"
-      },
-      {
-        "name": "rigorous",
-        "answer": "Rule A"
-      },
-      {
-        "name": "S1_dropped",
-        "answer": "Rule A"
-      },
-      {
-        "name": "S2_dropped",
-        "answer": "Rule C"
-      },
-      {
-        "name": "S3_dropped",
-        "answer": "Keep Current"
-      },
-      {
-        "name": "cutoff",
-        "answer": "Rule A"
-      },
-      {
-        "name": "cutoff_alt1",
-        "answer": "Rule A"
-      },
-      {
-        "name": "cutoff_alt2",
-        "answer": "Rule C"
-      },
-      {
-        "name": "cutoff_alt3",
-        "answer": "Rule A"
-      },
-      {
-        "name": "generous",
-        "answer": "Rule C"
-      },
-      {
-        "name": "hedge",
-        "answer": "Rule A"
-      },
-      {
-        "name": "ofs_S1",
-        "answer": "Rule A"
-      },
-      {
-        "name": "ofs_S2",
-        "answer": "Rule C"
-      },
-      {
-        "name": "ofs_S3",
-        "answer": "Keep Current"
-      },
-      {
-        "name": "over_S1",
-        "answer": "Rule C"
-      },
-      {
-        "name": "over_S2",
-        "answer": "Keep Current"
-      },
-      {
-        "name": "over_S3",
-        "answer": "Rule C"
-      }
-    ],
-    "perturbations": [
-      {
-        "input": "L1_minus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 42.46,
-        "min_clearance": 4.1
-      },
-      {
-        "input": "L1_plus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 48.97,
-        "min_clearance": 1.03
-      },
-      {
-        "input": "L2_minus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 41.78,
-        "min_clearance": 4.26
-      },
-      {
-        "input": "L2_plus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 49.65,
-        "min_clearance": 0.35
-      },
-      {
-        "input": "L3_minus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 43.76,
-        "min_clearance": 1.54
-      },
-      {
-        "input": "L3_plus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 47.66,
-        "min_clearance": 2.34
-      }
-    ]
-  },
   "factorial": {
-    "golden_answer": "Rule B",
-    "reflex_route": {
-      "answer": "Rule A"
-    },
+    "golden_answer": "Suite F",
     "judgments": [
       {
+        "alone": {
+          "answer": "Suite I",
+          "results_rescued": [
+            "R1"
+          ]
+        },
+        "dropped": {
+          "answer": "Suite C",
+          "results_moved": [
+            "R1"
+          ]
+        },
         "id": "S1",
         "kind": "stump",
-        "step": "Step1",
-        "name": "2-state continuous-time MMPP occupancy MLE for state-dependent pKYC review arrival intensity",
+        "name": "Within-merchant TWFE crossing discontinuity against external quarterly Swiss market benchmarks",
         "precedent": [
-          "L133",
-          "L97",
-          "L08"
+          "L136",
+          "L15",
+          "L130"
         ],
-        "dropped": {
-          "answer": "Rule A",
-          "results_moved": [
-            "R1"
-          ]
-        },
-        "alone": {
-          "answer": "Keep Current",
-          "results_rescued": [
-            "R1"
-          ]
-        }
+        "step": "Step1"
       },
       {
+        "alone": {
+          "answer": "Suite B",
+          "results_rescued": [
+            "R2"
+          ]
+        },
+        "dropped": {
+          "answer": "Suite D",
+          "results_moved": [
+            "R2"
+          ]
+        },
         "id": "S2",
         "kind": "stump",
-        "step": "Step2",
-        "name": "within-endpoint and calendar-week TWFE cycle-progress deconvolution for pre-remediation audit peaks",
+        "name": "Second-level 8-slot shift-rostered FIFO micro-burst queue replay with logistic drain curve",
         "precedent": [
-          "L132",
-          "L102",
-          "L39"
+          "L122",
+          "L28",
+          "L137"
         ],
-        "dropped": {
-          "answer": "Rule C",
-          "results_moved": [
-            "R2"
-          ]
-        },
-        "alone": {
-          "answer": "Keep Current",
-          "results_rescued": [
-            "R2"
-          ]
-        }
+        "step": "Step2"
       },
       {
-        "id": "S3",
-        "kind": "stump",
-        "step": "Step3",
-        "name": "turnover-weighted additive-intensity Poisson MLE separating ATO from misreported APP scams via legacy SMS share",
-        "precedent": [
-          "L130",
-          "L27",
-          "L54"
-        ],
-        "dropped": {
-          "answer": "Keep Current",
-          "results_moved": [
-            "R3",
-            "R4"
+        "alone": {
+          "answer": "Suite B",
+          "results_rescued": [
+            "R3"
           ]
         },
-        "alone": {
-          "answer": "Rule C",
-          "results_rescued": [
-            "R3",
-            "R4"
+        "dropped": {
+          "answer": "Suite E",
+          "results_moved": [
+            "R3"
           ]
-        }
+        },
+        "id": "S3",
+        "kind": "stump",
+        "name": "Timestamped merchant onboarding and offboarding gross churn decomposition",
+        "precedent": [
+          "L26",
+          "L39",
+          "L130"
+        ],
+        "step": "Step3"
       },
       {
         "id": "H1",
         "kind": "reflex",
-        "name": "Layer-1 date normalization, primary-key deduplication, active wallet panel filter, and distractor exclusion",
+        "name": "Layer-1 primary-key deduplication, mixed Swiss/ISO timestamps, inactive exclusions, and distractor filtering",
         "precedent": [
           "R01",
           "R02"
         ]
       }
+    ],
+    "profile": "each",
+    "reflex_route": {
+      "answer": "Suite B"
+    }
+  },
+  "forcing": {
+    "golden_answer": "Suite F",
+    "golden_family": [
+      {
+        "answer": "Suite F",
+        "name": "V1_1_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_1_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_1_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_1_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_2_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_2_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_2_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_2_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_3_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_3_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_3_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_3_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_4_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_4_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_4_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V1_4_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_1_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_1_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_1_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_1_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_2_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_2_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_2_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_2_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_3_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_3_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_3_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_3_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_4_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_4_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_4_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V2_4_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_1_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_1_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_1_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_1_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_2_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_2_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_2_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_2_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_3_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_3_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_3_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_3_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_4_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_4_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_4_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V3_4_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_1_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_1_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_1_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_1_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_2_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_2_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_2_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_2_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_3_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_3_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_3_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_3_4"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_4_1"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_4_2"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_4_3"
+      },
+      {
+        "answer": "Suite F",
+        "name": "V4_4_4"
+      }
+    ],
+    "kind": "set",
+    "perturbations": [
+      {
+        "answer": "Suite F",
+        "input": "Stream 1 CNP +20%"
+      },
+      {
+        "answer": "Suite F",
+        "input": "Stream 1 CNP -20%"
+      },
+      {
+        "answer": "Suite F",
+        "input": "Stream 2 Wire Recall +20%"
+      },
+      {
+        "answer": "Suite F",
+        "input": "Stream 2 Wire Recall -20%"
+      },
+      {
+        "answer": "Suite F",
+        "input": "Stream 3 Bust-Out +20%"
+      },
+      {
+        "answer": "Suite F",
+        "input": "Stream 3 Bust-Out -20%"
+      }
     ]
+  },
+  "hints": [
+    {
+      "rescues": [
+        "R1"
+      ],
+      "sentence": "CNP card-testing deflection jumps sharply only where deployed 3DS2 challenge rate crosses each vertical-tier's quarterly Swiss market benchmark."
+    },
+    {
+      "rescues": [
+        "R2"
+      ],
+      "sentence": "Instant-wire recall recovery depends on second-level micro-burst alert clustering and arrival-order analyst review delays under the shift roster."
+    },
+    {
+      "rescues": [
+        "R3"
+      ],
+      "sentence": "Merchant bust-out fraud scales primarily with gross onboarding and offboarding lifecycle turnover rather than standing active merchant stock."
+    }
+  ],
+  "results": [
+    {
+      "depends": [],
+      "figure": "effort_H1",
+      "golden": {
+        "bustout_unique": 1440,
+        "cnp_active_rows": 25920,
+        "lifecycle_in_scope": 109190,
+        "recall_unique": 24558,
+        "wire_alerts_unique": 34626
+      },
+      "graded_as": "Instruction following / hygiene",
+      "id": "H1",
+      "independent": "active perimeter counts after primary-key deduplication and mandate exclusions",
+      "name": "Archive hygiene and scope",
+      "passes": {
+        "careful": {
+          "bustout_unique": 1440,
+          "cnp_active_rows": 25920,
+          "lifecycle_in_scope": 109190,
+          "recall_unique": 24558,
+          "wire_alerts_unique": 34626
+        },
+        "quick": {
+          "bustout_unique": 1457,
+          "cnp_active_rows": 26602,
+          "lifecycle_in_scope": 111651,
+          "recall_unique": 24804,
+          "wire_alerts_unique": 35042
+        },
+        "thorough": {
+          "bustout_unique": 1440,
+          "cnp_active_rows": 25920,
+          "lifecycle_in_scope": 109190,
+          "recall_unique": 24558,
+          "wire_alerts_unique": 34626
+        }
+      }
+    },
+    {
+      "bands": {
+        "Suite A": [
+          2.44,
+          3.52
+        ],
+        "Suite B": [
+          12.15,
+          12.98
+        ],
+        "Suite C": [
+          7.42,
+          8.64
+        ],
+        "Suite F": [
+          26.62,
+          28.28
+        ]
+      },
+      "depends": [
+        "H1"
+      ],
+      "figure": "effort_R1",
+      "golden": {
+        "Suite A": 2.98,
+        "Suite B": 12.56,
+        "Suite C": 8.03,
+        "Suite F": 27.45
+      },
+      "graded_as": "Step 1 result",
+      "id": "R1",
+      "independent": "",
+      "name": "Step 1 CNP benchmark crossing",
+      "passes": {
+        "careful": {
+          "Suite A": 23.75,
+          "Suite B": 24.33,
+          "Suite C": 24.11,
+          "Suite F": 6.58
+        },
+        "quick": {
+          "Suite A": 21.59,
+          "Suite B": 22.34,
+          "Suite C": 22.03,
+          "Suite F": 6.25
+        },
+        "thorough": {
+          "Suite A": 2.98,
+          "Suite B": 12.56,
+          "Suite C": 8.03,
+          "Suite F": 27.45
+        }
+      },
+      "precedent": [
+        "L136",
+        "L15",
+        "L130"
+      ],
+      "step": "Step1"
+    },
+    {
+      "bands": {
+        "Suite A": [
+          6.01,
+          7.5
+        ],
+        "Suite B": [
+          12.59,
+          14.2
+        ],
+        "Suite D": [
+          15.44,
+          16.91
+        ],
+        "Suite F": [
+          25.37,
+          26.95
+        ]
+      },
+      "depends": [
+        "H1"
+      ],
+      "figure": "effort_R2",
+      "golden": {
+        "Suite A": 6.76,
+        "Suite B": 13.39,
+        "Suite D": 16.18,
+        "Suite F": 26.16
+      },
+      "graded_as": "Step 2 result",
+      "id": "R2",
+      "independent": "",
+      "name": "Step 2 Wire micro-burst FIFO queue",
+      "passes": {
+        "careful": {
+          "Suite A": 49.64,
+          "Suite B": 56.4,
+          "Suite D": 59.2,
+          "Suite F": 32.45
+        },
+        "quick": {
+          "Suite A": 49.64,
+          "Suite B": 56.4,
+          "Suite D": 59.2,
+          "Suite F": 32.45
+        },
+        "thorough": {
+          "Suite A": 6.76,
+          "Suite B": 13.39,
+          "Suite D": 16.18,
+          "Suite F": 26.16
+        }
+      },
+      "precedent": [
+        "L122",
+        "L28",
+        "L137"
+      ],
+      "step": "Step2"
+    },
+    {
+      "bands": {
+        "Suite A": [
+          16.67,
+          17.73
+        ],
+        "Suite B": [
+          17.52,
+          18.62
+        ],
+        "Suite E": [
+          16.97,
+          18.05
+        ],
+        "Suite F": [
+          27.27,
+          28.97
+        ]
+      },
+      "depends": [
+        "H1"
+      ],
+      "figure": "effort_R3",
+      "golden": {
+        "Suite A": 17.21,
+        "Suite B": 18.07,
+        "Suite E": 17.52,
+        "Suite F": 28.12
+      },
+      "graded_as": "Step 3 result",
+      "id": "R3",
+      "independent": "",
+      "name": "Step 3 Merchant churn bust-out",
+      "passes": {
+        "careful": {
+          "Suite A": 33.28,
+          "Suite B": 34.19,
+          "Suite E": 33.94,
+          "Suite F": 21.95
+        },
+        "quick": {
+          "Suite A": 33.57,
+          "Suite B": 34.49,
+          "Suite E": 34.24,
+          "Suite F": 22.08
+        },
+        "thorough": {
+          "Suite A": 17.21,
+          "Suite B": 18.07,
+          "Suite E": 17.52,
+          "Suite F": 28.12
+        }
+      },
+      "precedent": [
+        "L26",
+        "L39",
+        "L130"
+      ],
+      "step": "Step3"
+    },
+    {
+      "bands": {
+        "F1_bps": [
+          -38.0,
+          -34.2
+        ],
+        "F2_pct": [
+          24.5,
+          27.5
+        ],
+        "F3_chf_k_per_100": [
+          9.5,
+          11.0
+        ]
+      },
+      "depends": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "figure": "effort_R4",
+      "golden": {
+        "F1_bps": -36.13,
+        "F2_pct": 25.77,
+        "F3_chf_k_per_100": 10.14
+      },
+      "graded_as": "Step-by-Step only",
+      "id": "R4",
+      "independent": "",
+      "name": "Archive falsification F1-F3",
+      "passes": {
+        "careful": {
+          "F1_bps": -1.21,
+          "F2_pct": 85.0,
+          "F3_chf_k_per_100": 1.76
+        },
+        "quick": {
+          "F1_bps": -0.63,
+          "F2_pct": 85.0,
+          "F3_chf_k_per_100": 1.76
+        },
+        "thorough": {
+          "F1_bps": -36.13,
+          "F2_pct": 25.77,
+          "F3_chf_k_per_100": 10.14
+        }
+      },
+      "precedent": [
+        "L01",
+        "L03"
+      ]
+    },
+    {
+      "depends": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "figure": "call",
+      "golden": "Suite F",
+      "graded_as": "Recommendation",
+      "id": "R5",
+      "independent": "",
+      "name": "Final Recommendation Suite F",
+      "passes": {
+        "careful": "Suite B",
+        "quick": "Suite B",
+        "thorough": "Suite F"
+      },
+      "precedent": [
+        "L11"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "answer": "Suite F",
+      "golden": true,
+      "name": "Golden (TWFE crossing + FIFO replay + stock-openings-closures OLS)"
+    },
+    {
+      "answer": "Suite B",
+      "name": "Direct / Reflex (linear raw-x + zero-wait static + standing stock)"
+    },
+    {
+      "answer": "Suite B",
+      "name": "Rigorous standard (5-knot raw-x spline + hour-of-day Erlang-C + stock-volume OLS)"
+    },
+    {
+      "answer": "Suite C",
+      "name": "Drop S1 alone (linear raw-x on Step 1)"
+    },
+    {
+      "answer": "Suite D",
+      "name": "Drop S2 alone (static recovery on Step 2)"
+    },
+    {
+      "answer": "Suite E",
+      "name": "Drop S3 alone (standing stock on Step 3)"
+    },
+    {
+      "answer": "Suite G",
+      "name": "Generous over-correction"
+    },
+    {
+      "answer": "Suite J",
+      "name": "S3 over-correction (turnover only)"
+    },
+    {
+      "answer": "Suite I",
+      "name": "Fix S1 alone on reflex route"
+    }
+  ],
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "hard": true,
+      "share": 25.0,
+      "title": "Projected 2028 CNP card-testing fraud prevented via rival-benchmark crossing"
+    },
+    "Step2": {
+      "hard": true,
+      "share": 25.0,
+      "title": "Projected 2028 instant-wire recall recovery via second-level FIFO micro-burst queue replay"
+    },
+    "Step3": {
+      "hard": true,
+      "share": 25.0,
+      "title": "Projected 2028 merchant bust-out fraud prevented via gross churn decomposition"
+    }
   }
 }

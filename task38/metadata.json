@@ -1,131 +1,105 @@
 {
-  "as_of": "2027-06-30",
-  "decision": "Selecting CoralPay Instant Clearing Pty Ltd's least-disruptive FY2027/28 NPP real-time AML monitoring rule keeping projected annual unmitigated illicit outflows below the AUD 50 million safeguarding ceiling under Board Risk Committee Minute CP-RC-FY28-04, or initiating an emergency platform throttle if none qualifies.",
+  "task": "task38",
+  "as_of": "2027-12-31",
+  "organisation": "Limmat Merchant Clearing AG (fictional licensed Swiss commercial merchant acquirer and instant-payment clearing processor in Zurich and Basel)",
+  "decision": "which 2028 fraud-control suite prevents the largest total projected illicit losses across the merchant-acquiring and instant-payment book",
   "deliverables": [
-    "coralpay_npp_rule_selection_fy28.csv",
-    "coralpay_risk_committee_deck_fy28.pptx"
-  ],
-  "distractor_files": [
-    "sydney_office_occupancy_fy27.csv",
-    "npp_settlement_fee_rebates_fy27.csv"
+    "a CSV ranking every candidate suite with its 2028 prevented-loss breakdown",
+    "a supporting workbook opening on the recommended suite"
   ],
   "stated_inputs": [
-    "2024",
-    "2025",
-    "2026",
-    "2027",
+    "December 2027",
     "2028",
-    "30",
-    "50",
-    "50.0",
-    "50.00",
-    "52",
-    "156",
-    "160",
-    "640",
-    "1500",
-    "1,500",
-    "6000",
-    "6,000",
-    "5000",
-    "5,000",
-    "20000",
-    "20,000",
-    "18400",
-    "18,400",
-    "24800",
-    "24,800",
-    "33500",
-    "33,500",
-    "46200",
-    "46,200"
+    "CHF 8.5 million"
   ],
   "field_terms": [
-    "CoralPay",
-    "NPP",
-    "Osko",
-    "PayID",
-    "AML",
-    "pKYC",
-    "ATO",
-    "APP",
-    "AUD",
-    "CP-RC-FY28-04",
-    "Barangaroo",
-    "Docklands"
+    "3DS2",
+    "card-not-present",
+    "SIC",
+    "SEPA Instant",
+    "merchant acquiring",
+    "bust-out",
+    "chargeback",
+    "interchange",
+    "recall",
+    "shift roster"
+  ],
+  "distractor_files": [
+    "zurich_hq_office_leases_2027.csv",
+    "scheme_interchange_rebates_2027.csv"
   ],
   "files": {
-    "coralpay_risk_committee_minute_fy28.pdf": {
-      "covers": "Board Risk Committee Minute CP-RC-FY28-04 dated 30 June 2027 setting FY2027/28 evaluation scope, safeguarding ceiling, candidate rule order, and exposure layer definitions",
-      "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "limmat_board_risk_mandate_2028.pdf": {
+      "covers": "Board Risk Committee Mandate LMC-BRM-2028-03 establishing 2028 suite evaluation scope and ranking rules",
+      "pulled": "2027-12-20",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "npp_rule_catalogue_fy28.json": {
-      "covers": "FY2027/28 NPP real-time AML monitoring rule catalogue listing candidate rules, estimated annual alert budgets, rail velocity cap schedules, endpoint API screening schedules, and disputed transfer control efficiencies",
-      "pulled": "2027-06-28",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "candidate_fraud_suites_2028.json": {
+      "covers": "Filed 2028 candidate fraud-control suite parameter catalogue (Suite A through Suite J) and December 2027 baselines",
+      "pulled": "2027-12-22",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "coralpay_npp_operating_forecast_fy28.xlsx": {
-      "covers": "FY2027/28 Treasury and Clearing Operations volume workbook covering projected active wallets per NPP rail, active commercial API endpoint counts, and rail dispute volume growth multipliers",
-      "pulled": "2027-06-27",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "cnp_merchant_monthly_2025_2027.csv": {
+      "covers": "Card-not-present acquiring volume, 3DS2 friction rates, and fraud loss records by account, 2025 to 2027",
+      "pulled": "2027-12-31",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "wallet_pkyc_registry_fy25_fy27.csv": {
-      "covers": "CoralPay monitored NPP digital-wallet registry spanning active FY2024/25 to FY2026/27 accounts alongside pre-FY25 closed wallets across all four wallet rails",
-      "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "swiss_scheme_quarterly_telemetry.csv": {
+      "covers": "Quarterly Swiss payment-scheme acquiring telemetry and 2028 scheme outlook by commercial vertical-tier",
+      "pulled": "2027-12-30",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "pkyc_wallet_reviews_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 event-triggered perpetual-KYC wallet review export recording review timestamps, verified wallet status, annualised illicit outflow amounts, and trigger channels",
-      "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "instant_wire_alerts_2025_2027.csv": {
+      "covers": "Timestamped instant-wire anomaly events across SIC and SEPA Instant clearing corridors, 2025 to 2027",
+      "pulled": "2027-12-31",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "endpoint_security_audits_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 periodic forensic endpoint security audit log across 640 commercial API endpoints recording audit week dates, verified compromised-endpoint scam outflows, and audit team references",
-      "pulled": "2027-06-29",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "recall_settlement_log_2025_2027.csv": {
+      "covers": "Fraud Operations Desk historical instant-wire manual review and settlement log, 2025 to 2027",
+      "pulled": "2027-12-31",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "endpoint_weekly_claims_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 continuous weekly commercial-endpoint claims and settlement ledger across 640 commercial endpoints and 156 clearing weeks recording total unauthorised claims, settled volume, and commercial billing disputes",
-      "pulled": "2027-06-29",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "desk_shift_roster_2028.csv": {
+      "covers": "Fraud Operations Desk 2028 shift staffing schedule by day of week and CET hour",
+      "pulled": "2027-12-14",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "npp_disputed_transfers_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 confirmed disputed NPP instant-transfer customer loss ledger across 6,000 clearing accounts recording claim dates, financial quarters, AUD amounts, and claimant-reported dispute categories",
-      "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "portfolio_bustout_monthly_2025_2027.csv": {
+      "covers": "Commercial sub-portfolio account counts, cleared volume, and fraud loss ledger across 40 books, 2025 to 2027",
+      "pulled": "2027-12-31",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "account_auth_posture_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 quarterly authentication-platform operational posture telemetry across 6,000 clearing accounts recording cleared NPP turnover, legacy SMS session share, auth latency, MFA challenge counts, and registered devices",
-      "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "merchant_lifecycle_events_2025_2027.csv": {
+      "covers": "Commercial account onboarding and offboarding registry timestamps across 40 sub-portfolios through December 2027",
+      "pulled": "2027-12-31",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "npp_gateway_availability_log_fy25_fy27.csv": {
-      "covers": "FY2024/25 to FY2026/27 monthly NPP clearing-gateway availability, Osko p99 latency, settled message volumes, and planned maintenance durations across all four rails",
-      "pulled": "2027-06-30",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "limmat_commercial_outlook_2028.xlsx": {
+      "covers": "Commercial Planning 2028 volume, scheme reference, merchant-book expansion, and instant-wire corridor outlook workbook",
+      "pulled": "2027-12-29",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "sydney_office_occupancy_fy27.csv": {
-      "covers": "FY2026/27 daily Sydney and Melbourne operations-centre staff badge-in attendance, visitor passes, and meeting room utilisation log",
-      "pulled": "2027-06-29",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "zurich_hq_office_leases_2027.csv": {
+      "covers": "Corporate real-estate Zurich and Basel headquarters floor lease and utility payments, 2027",
+      "pulled": "2027-12-27",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "npp_settlement_fee_rebates_fy27.csv": {
-      "covers": "FY2026/27 monthly NPP wholesale settlement scheme interchange fee rebates and liquidity sweep ledger across settlement corridors",
-      "pulled": "2027-06-28",
-      "source": "Generated deterministically by the CoralPay Instant Clearing Pty Ltd Australian NPP real-time wallet clearing, endpoint compliance audit, and customer dispute operations simulator (no external or public downloads).",
-      "license": "proprietary, internal Australian NPP payments risk and AML operations simulation"
+    "scheme_interchange_rebates_2027.csv": {
+      "covers": "Quarterly card-scheme commercial volume interchange rebate tier accruals, 2027",
+      "pulled": "2027-12-28",
+      "license": "proprietary, fictional organisation",
+      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     }
   }
 }

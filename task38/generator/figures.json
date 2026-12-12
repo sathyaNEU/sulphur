@@ -1,1103 +1,3095 @@
 {
-  "meta": {
-    "task": "task38",
-    "architecture": 3,
-    "organisation": "CoralPay Instant Clearing Pty Ltd",
-    "minute_ref": "CP-RC-FY28-04",
-    "as_of": "2027-06-30",
-    "fiscal_year": "FY2027/28",
-    "seed": 3803,
-    "bootstrap_seed": 380301,
-    "bootstrap_reps": 100,
-    "ceiling_aud_m": 50.0,
-    "weeks_per_year": 52,
-    "hist_years": 3.0
-  },
-  "call_answer": "Rule B",
-  "controls": {
-    "registry_total_rows": 21814,
-    "registry_active_wallets": 20000,
-    "registry_closed_pre_fy25": 1814,
-    "reviews_raw_rows": 110138,
-    "reviews_unique_rows": 108832,
-    "reviews_duplicates_removed": 1306,
-    "audits_raw_rows": 11278,
-    "audits_unique_rows": 11122,
-    "audits_duplicates_removed": 156,
-    "claims_raw_rows": 100938,
-    "claims_unique_rows": 99840,
-    "claims_duplicates_removed": 1098,
-    "active_endpoints_total": 640,
-    "weeks_per_endpoint": 156,
-    "disputes_raw_rows": 35622,
-    "disputes_unique_rows": 35165,
-    "disputes_duplicates_removed": 457,
-    "posture_raw_rows": 72720,
-    "posture_unique_rows": 72000,
-    "posture_duplicates_removed": 720,
-    "active_accounts_total": 6000,
-    "quarters_per_account": 12
-  },
-  "step1_golden": {
-    "Keep Current": 15.02,
-    "Rule A": 23.47,
-    "Rule B": 16.27,
-    "Rule C": 7.9
-  },
-  "step2_golden": {
-    "Keep Current": 14.25,
-    "Rule A": 13.63,
-    "Rule B": 19.68,
-    "Rule C": 8.85
-  },
-  "step3_golden": {
-    "Keep Current": 27.83,
-    "Rule A": 22.57,
-    "Rule B": 9.75,
-    "Rule C": 5.69
-  },
-  "step3_rail_mix": {
-    "payid_p2p_ato": 1.01,
-    "payid_p2p_scam": 11.63,
-    "qr_merchant_ato": 0.91,
-    "qr_merchant_scam": 12.21,
-    "outbound_remit_ato": 5.24,
-    "outbound_remit_scam": 2.26,
-    "gig_payout_ato": 4.39,
-    "gig_payout_scam": 2.06
-  },
-  "combine_totals": {
-    "Keep Current": 57.11,
-    "Rule A": 59.67,
-    "Rule B": 45.71,
-    "Rule C": 22.44
-  },
-  "combine_headroom": {
-    "Keep Current": -7.11,
-    "Rule A": -9.67,
-    "Rule B": 4.29,
-    "Rule C": 27.56
-  },
-  "bands": {
-    "step1": {
-      "Keep Current": [
-        14.57,
-        15.48
-      ],
-      "Rule A": [
-        22.76,
-        24.18
-      ],
-      "Rule B": [
-        15.78,
-        16.77
-      ],
-      "Rule C": [
-        7.66,
-        8.15
-      ]
-    },
-    "step2": {
-      "Keep Current": [
-        13.82,
-        14.69
-      ],
-      "Rule A": [
-        13.21,
-        14.04
-      ],
-      "Rule B": [
-        19.09,
-        20.28
-      ],
-      "Rule C": [
-        8.58,
-        9.12
-      ]
-    },
-    "step3": {
-      "Keep Current": [
-        26.99,
-        28.67
-      ],
-      "Rule A": [
-        21.88,
-        23.25
-      ],
-      "Rule B": [
-        9.46,
-        10.2
-      ],
-      "Rule C": [
-        5.51,
-        5.86
-      ]
-    },
-    "step3_rail_mix": {
-      "payid_p2p_ato": [
-        0.96,
-        1.05
-      ],
-      "payid_p2p_scam": [
-        11.16,
-        12.1
-      ],
-      "qr_merchant_ato": [
-        0.87,
-        0.96
-      ],
-      "qr_merchant_scam": [
-        11.72,
-        12.71
-      ],
-      "outbound_remit_ato": [
-        5.02,
-        5.45
-      ],
-      "outbound_remit_scam": [
-        2.17,
-        2.36
-      ],
-      "gig_payout_ato": [
-        4.21,
-        4.57
-      ],
-      "gig_payout_scam": [
-        1.92,
-        2.19
-      ]
-    }
-  },
-  "rule_table": [
-    {
-      "rule_name": "Keep Current",
-      "disruption_rank": 1,
-      "est_annual_alerts": 18400,
-      "l1_persistent_mule_aud_m": 15.02,
-      "l2_endpoint_scam_aud_m": 14.25,
-      "l3_disputed_transfer_aud_m": 27.83,
-      "total_projected_outflows_aud_m": 57.11,
-      "safeguarding_ceiling_aud_m": 50.0,
-      "headroom_aud_m": -7.11,
-      "qualifies_under_ceiling": "NO",
-      "selection_status": "BREACHES_CEILING"
-    },
-    {
-      "rule_name": "Rule A",
-      "disruption_rank": 2,
-      "est_annual_alerts": 24800,
-      "l1_persistent_mule_aud_m": 23.47,
-      "l2_endpoint_scam_aud_m": 13.63,
-      "l3_disputed_transfer_aud_m": 22.57,
-      "total_projected_outflows_aud_m": 59.67,
-      "safeguarding_ceiling_aud_m": 50.0,
-      "headroom_aud_m": -9.67,
-      "qualifies_under_ceiling": "NO",
-      "selection_status": "BREACHES_CEILING"
-    },
-    {
-      "rule_name": "Rule B",
-      "disruption_rank": 3,
-      "est_annual_alerts": 33500,
-      "l1_persistent_mule_aud_m": 16.27,
-      "l2_endpoint_scam_aud_m": 19.68,
-      "l3_disputed_transfer_aud_m": 9.75,
-      "total_projected_outflows_aud_m": 45.71,
-      "safeguarding_ceiling_aud_m": 50.0,
-      "headroom_aud_m": 4.29,
-      "qualifies_under_ceiling": "YES",
-      "selection_status": "RECOMMENDED"
-    },
-    {
-      "rule_name": "Rule C",
-      "disruption_rank": 4,
-      "est_annual_alerts": 46200,
-      "l1_persistent_mule_aud_m": 7.9,
-      "l2_endpoint_scam_aud_m": 8.85,
-      "l3_disputed_transfer_aud_m": 5.69,
-      "total_projected_outflows_aud_m": 22.44,
-      "safeguarding_ceiling_aud_m": 50.0,
-      "headroom_aud_m": 27.56,
-      "qualifies_under_ceiling": "YES",
-      "selection_status": "QUALIFIES_HIGHER_DISRUPTION"
-    }
-  ],
-  "step1_detail": {
-    "rails": {
-      "payid_p2p": {
-        "q01": 0.4436,
-        "q10": 4.0775,
-        "nu0": 1.193,
-        "nu1": 3.4813,
-        "nu_ratio": 2.92,
-        "pi1_mmpp": 0.0981,
-        "pi1_mmpp_pct": 9.81,
-        "pi1_raw": 0.2405,
-        "pi1_raw_pct": 24.05,
-        "pi1_voronoi": 0.1833,
-        "pi1_voronoi_pct": 18.33,
-        "pi1_locf": 0.1842,
-        "pi1_locf_pct": 18.42,
-        "pi1_ctmc": 0.2028,
-        "pi1_ctmc_pct": 20.28,
-        "mean_flow_aud": 13455.39,
-        "w_fy28": 3800,
-        "n_reviews": 21255,
-        "n_zero_wallets": 80,
-        "unmitigated_fy28_aud_m": 5.02
+  "call": "Suite F",
+  "cartesian": {
+    "count": 64,
+    "margin_over_spread": 5.64,
+    "max_spread_chf_m": 1.252,
+    "min_margin_chf_m": 6.82,
+    "n_hold_winner": 64,
+    "rows": [
+      {
+        "id": "V1_1_1",
+        "margin_chf_m": 7.0659,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 26.951,
+          "Suite B": 44.0303,
+          "Suite C": 59.4696,
+          "Suite D": 63.7217,
+          "Suite E": 67.1402,
+          "Suite F": 81.7361,
+          "Suite G": 74.0408,
+          "Suite H": 42.7535,
+          "Suite I": 49.4507,
+          "Suite J": 74.6702
+        },
+        "winner": "Suite F"
       },
-      "qr_merchant": {
-        "q01": 0.4304,
-        "q10": 4.0823,
-        "nu0": 1.0903,
-        "nu1": 5.0403,
-        "nu_ratio": 4.62,
-        "pi1_mmpp": 0.0954,
-        "pi1_mmpp_pct": 9.54,
-        "pi1_raw": 0.3267,
-        "pi1_raw_pct": 32.67,
-        "pi1_voronoi": 0.2169,
-        "pi1_voronoi_pct": 21.69,
-        "pi1_locf": 0.2173,
-        "pi1_locf_pct": 21.73,
-        "pi1_ctmc": 0.2541,
-        "pi1_ctmc_pct": 25.41,
-        "mean_flow_aud": 15010.94,
-        "w_fy28": 4200,
-        "n_reviews": 21983,
-        "n_zero_wallets": 96,
-        "unmitigated_fy28_aud_m": 6.01
+      {
+        "id": "V1_1_2",
+        "margin_chf_m": 7.0155,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 26.7881,
+          "Suite B": 43.8622,
+          "Suite C": 59.3408,
+          "Suite D": 63.5948,
+          "Suite E": 66.974,
+          "Suite F": 81.5898,
+          "Suite G": 73.977,
+          "Suite H": 42.5881,
+          "Suite I": 49.2828,
+          "Suite J": 74.5743
+        },
+        "winner": "Suite F"
       },
-      "outbound_remit": {
-        "q01": 1.318,
-        "q10": 3.0693,
-        "nu0": 2.9644,
-        "nu1": 0.6279,
-        "nu_ratio": 0.21,
-        "pi1_mmpp": 0.3004,
-        "pi1_mmpp_pct": 30.04,
-        "pi1_raw": 0.0834,
-        "pi1_raw_pct": 8.34,
-        "pi1_voronoi": 0.1171,
-        "pi1_voronoi_pct": 11.71,
-        "pi1_locf": 0.1172,
-        "pi1_locf_pct": 11.72,
-        "pi1_ctmc": 0.0982,
-        "pi1_ctmc_pct": 9.82,
-        "mean_flow_aud": 15573.22,
-        "w_fy28": 3400,
-        "n_reviews": 33939,
-        "n_zero_wallets": 14,
-        "unmitigated_fy28_aud_m": 15.91
+      {
+        "id": "V1_1_3",
+        "margin_chf_m": 7.1906,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.1623,
+          "Suite B": 44.2412,
+          "Suite C": 59.3442,
+          "Suite D": 63.6014,
+          "Suite E": 67.3562,
+          "Suite F": 81.6046,
+          "Suite G": 73.8813,
+          "Suite H": 42.9446,
+          "Suite I": 49.6216,
+          "Suite J": 74.414
+        },
+        "winner": "Suite F"
       },
-      "gig_payout": {
-        "q01": 1.0608,
-        "q10": 3.0728,
-        "nu0": 2.6051,
-        "nu1": 0.6766,
-        "nu_ratio": 0.26,
-        "pi1_mmpp": 0.2566,
-        "pi1_mmpp_pct": 25.66,
-        "pi1_raw": 0.0823,
-        "pi1_raw_pct": 8.23,
-        "pi1_voronoi": 0.1105,
-        "pi1_voronoi_pct": 11.05,
-        "pi1_locf": 0.1103,
-        "pi1_locf_pct": 11.03,
-        "pi1_ctmc": 0.0974,
-        "pi1_ctmc_pct": 9.74,
-        "mean_flow_aud": 13375.04,
-        "w_fy28": 3200,
-        "n_reviews": 31655,
-        "n_zero_wallets": 12,
-        "unmitigated_fy28_aud_m": 10.98
+      {
+        "id": "V1_1_4",
+        "margin_chf_m": 7.1237,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 26.9203,
+          "Suite B": 43.9919,
+          "Suite C": 59.1759,
+          "Suite D": 63.4357,
+          "Suite E": 67.1093,
+          "Suite F": 81.4118,
+          "Suite G": 73.8024,
+          "Suite H": 42.6998,
+          "Suite I": 49.3741,
+          "Suite J": 74.288
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_2_1",
+        "margin_chf_m": 7.0889,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.5456,
+          "Suite B": 44.6738,
+          "Suite C": 59.4732,
+          "Suite D": 64.305,
+          "Suite E": 67.1628,
+          "Suite F": 81.7614,
+          "Suite G": 73.9589,
+          "Suite H": 43.2693,
+          "Suite I": 50.0116,
+          "Suite J": 74.6724
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_2_2",
+        "margin_chf_m": 7.0385,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.3826,
+          "Suite B": 44.5057,
+          "Suite C": 59.3444,
+          "Suite D": 64.1781,
+          "Suite E": 66.9966,
+          "Suite F": 81.6151,
+          "Suite G": 73.895,
+          "Suite H": 43.104,
+          "Suite I": 49.8437,
+          "Suite J": 74.5766
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_2_3",
+        "margin_chf_m": 7.2136,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.7568,
+          "Suite B": 44.8847,
+          "Suite C": 59.3478,
+          "Suite D": 64.1847,
+          "Suite E": 67.3789,
+          "Suite F": 81.6298,
+          "Suite G": 73.7994,
+          "Suite H": 43.4604,
+          "Suite I": 50.1825,
+          "Suite J": 74.4162
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_2_4",
+        "margin_chf_m": 7.1468,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.5148,
+          "Suite B": 44.6353,
+          "Suite C": 59.1795,
+          "Suite D": 64.0189,
+          "Suite E": 67.132,
+          "Suite F": 81.437,
+          "Suite G": 73.7205,
+          "Suite H": 43.2157,
+          "Suite I": 49.935,
+          "Suite J": 74.2903
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_3_1",
+        "margin_chf_m": 7.0441,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 26.81,
+          "Suite B": 43.8596,
+          "Suite C": 59.029,
+          "Suite D": 63.4604,
+          "Suite E": 66.7597,
+          "Suite F": 81.3466,
+          "Suite G": 73.8965,
+          "Suite H": 42.5039,
+          "Suite I": 49.2172,
+          "Suite J": 74.3026
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_3_2",
+        "margin_chf_m": 6.9936,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 26.647,
+          "Suite B": 43.6914,
+          "Suite C": 58.9002,
+          "Suite D": 63.3335,
+          "Suite E": 66.5935,
+          "Suite F": 81.2003,
+          "Suite G": 73.8327,
+          "Suite H": 42.3385,
+          "Suite I": 49.0494,
+          "Suite J": 74.2067
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_3_3",
+        "margin_chf_m": 7.1687,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.0212,
+          "Suite B": 44.0704,
+          "Suite C": 58.9036,
+          "Suite D": 63.3401,
+          "Suite E": 66.9757,
+          "Suite F": 81.2151,
+          "Suite G": 73.7371,
+          "Suite H": 42.695,
+          "Suite I": 49.3881,
+          "Suite J": 74.0464
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_3_4",
+        "margin_chf_m": 7.1019,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 26.7792,
+          "Suite B": 43.8211,
+          "Suite C": 58.7354,
+          "Suite D": 63.1744,
+          "Suite E": 66.7289,
+          "Suite F": 81.0223,
+          "Suite G": 73.6581,
+          "Suite H": 42.4502,
+          "Suite I": 49.1407,
+          "Suite J": 73.9204
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_4_1",
+        "margin_chf_m": 7.1639,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 26.9334,
+          "Suite B": 44.1402,
+          "Suite C": 59.7843,
+          "Suite D": 63.8485,
+          "Suite E": 67.4401,
+          "Suite F": 82.1395,
+          "Suite G": 73.8853,
+          "Suite H": 42.7393,
+          "Suite I": 49.4734,
+          "Suite J": 74.9756
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_4_2",
+        "margin_chf_m": 7.1135,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 26.7705,
+          "Suite B": 43.972,
+          "Suite C": 59.6555,
+          "Suite D": 63.7217,
+          "Suite E": 67.2739,
+          "Suite F": 81.9932,
+          "Suite G": 73.8215,
+          "Suite H": 42.574,
+          "Suite I": 49.3055,
+          "Suite J": 74.8797
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_4_3",
+        "margin_chf_m": 7.2886,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.1446,
+          "Suite B": 44.351,
+          "Suite C": 59.6589,
+          "Suite D": 63.7282,
+          "Suite E": 67.6561,
+          "Suite F": 82.008,
+          "Suite G": 73.7258,
+          "Suite H": 42.9304,
+          "Suite I": 49.6443,
+          "Suite J": 74.7194
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V1_4_4",
+        "margin_chf_m": 7.2217,
+        "runner_up": "Suite J",
+        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 26.9026,
+          "Suite B": 44.1017,
+          "Suite C": 59.4906,
+          "Suite D": 63.5625,
+          "Suite E": 67.4093,
+          "Suite F": 81.8152,
+          "Suite G": 73.6469,
+          "Suite H": 42.6857,
+          "Suite I": 49.3968,
+          "Suite J": 74.5935
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_1_1",
+        "margin_chf_m": 6.8917,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.377,
+          "Suite B": 44.3613,
+          "Suite C": 59.9561,
+          "Suite D": 63.9031,
+          "Suite E": 67.3223,
+          "Suite F": 81.7368,
+          "Suite G": 73.8345,
+          "Suite H": 43.2989,
+          "Suite I": 49.729,
+          "Suite J": 74.8451
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_1_2",
+        "margin_chf_m": 6.8412,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.2141,
+          "Suite B": 44.1932,
+          "Suite C": 59.8273,
+          "Suite D": 63.7763,
+          "Suite E": 67.1561,
+          "Suite F": 81.5905,
+          "Suite G": 73.7707,
+          "Suite H": 43.1336,
+          "Suite I": 49.5611,
+          "Suite J": 74.7493
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_1_3",
+        "margin_chf_m": 7.0163,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.5882,
+          "Suite B": 44.5722,
+          "Suite C": 59.8307,
+          "Suite D": 63.7828,
+          "Suite E": 67.5383,
+          "Suite F": 81.6053,
+          "Suite G": 73.675,
+          "Suite H": 43.49,
+          "Suite I": 49.8999,
+          "Suite J": 74.5889
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_1_4",
+        "margin_chf_m": 6.9495,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.3462,
+          "Suite B": 44.3228,
+          "Suite C": 59.6625,
+          "Suite D": 63.6171,
+          "Suite E": 67.2915,
+          "Suite F": 81.4125,
+          "Suite G": 73.5961,
+          "Suite H": 43.2453,
+          "Suite I": 49.6524,
+          "Suite J": 74.463
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_2_1",
+        "margin_chf_m": 6.9147,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.9715,
+          "Suite B": 45.0047,
+          "Suite C": 59.9597,
+          "Suite D": 64.4864,
+          "Suite E": 67.345,
+          "Suite F": 81.7621,
+          "Suite G": 73.7525,
+          "Suite H": 43.8148,
+          "Suite I": 50.2899,
+          "Suite J": 74.8474
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_2_2",
+        "margin_chf_m": 6.8642,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.8086,
+          "Suite B": 44.8366,
+          "Suite C": 59.8309,
+          "Suite D": 64.3595,
+          "Suite E": 67.1788,
+          "Suite F": 81.6157,
+          "Suite G": 73.6887,
+          "Suite H": 43.6494,
+          "Suite I": 50.122,
+          "Suite J": 74.7515
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_2_3",
+        "margin_chf_m": 7.0393,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 28.1828,
+          "Suite B": 45.2156,
+          "Suite C": 59.8343,
+          "Suite D": 64.3661,
+          "Suite E": 67.561,
+          "Suite F": 81.6305,
+          "Suite G": 73.5931,
+          "Suite H": 44.0058,
+          "Suite I": 50.4608,
+          "Suite J": 74.5912
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_2_4",
+        "margin_chf_m": 6.9725,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.9407,
+          "Suite B": 44.9663,
+          "Suite C": 59.6661,
+          "Suite D": 64.2004,
+          "Suite E": 67.3142,
+          "Suite F": 81.4377,
+          "Suite G": 73.5141,
+          "Suite H": 43.7611,
+          "Suite I": 50.2133,
+          "Suite J": 74.4652
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_3_1",
+        "margin_chf_m": 6.8698,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.2359,
+          "Suite B": 44.1905,
+          "Suite C": 59.5156,
+          "Suite D": 63.6418,
+          "Suite E": 66.9418,
+          "Suite F": 81.3473,
+          "Suite G": 73.6902,
+          "Suite H": 43.0493,
+          "Suite I": 49.4955,
+          "Suite J": 74.4775
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_3_2",
+        "margin_chf_m": 6.8194,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.073,
+          "Suite B": 44.0224,
+          "Suite C": 59.3868,
+          "Suite D": 63.515,
+          "Suite E": 66.7756,
+          "Suite F": 81.201,
+          "Suite G": 73.6264,
+          "Suite H": 42.8839,
+          "Suite I": 49.3277,
+          "Suite J": 74.3816
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_3_3",
+        "margin_chf_m": 6.9945,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.4471,
+          "Suite B": 44.4014,
+          "Suite C": 59.3902,
+          "Suite D": 63.5216,
+          "Suite E": 67.1578,
+          "Suite F": 81.2158,
+          "Suite G": 73.5307,
+          "Suite H": 43.2404,
+          "Suite I": 49.6665,
+          "Suite J": 74.2213
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_3_4",
+        "margin_chf_m": 6.9276,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.2051,
+          "Suite B": 44.1521,
+          "Suite C": 59.2219,
+          "Suite D": 63.3558,
+          "Suite E": 66.911,
+          "Suite F": 81.023,
+          "Suite G": 73.4518,
+          "Suite H": 42.9956,
+          "Suite I": 49.419,
+          "Suite J": 74.0953
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_4_1",
+        "margin_chf_m": 6.9897,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.3594,
+          "Suite B": 44.4711,
+          "Suite C": 60.2709,
+          "Suite D": 64.03,
+          "Suite E": 67.6222,
+          "Suite F": 82.1402,
+          "Suite G": 73.679,
+          "Suite H": 43.2848,
+          "Suite I": 49.7517,
+          "Suite J": 75.1505
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_4_2",
+        "margin_chf_m": 6.9392,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.1964,
+          "Suite B": 44.303,
+          "Suite C": 60.1421,
+          "Suite D": 63.9031,
+          "Suite E": 67.456,
+          "Suite F": 81.9939,
+          "Suite G": 73.6152,
+          "Suite H": 43.1194,
+          "Suite I": 49.5838,
+          "Suite J": 75.0547
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_4_3",
+        "margin_chf_m": 7.1143,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.5706,
+          "Suite B": 44.682,
+          "Suite C": 60.1454,
+          "Suite D": 63.9097,
+          "Suite E": 67.8382,
+          "Suite F": 82.0087,
+          "Suite G": 73.5195,
+          "Suite H": 43.4758,
+          "Suite I": 49.9226,
+          "Suite J": 74.8943
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V2_4_4",
+        "margin_chf_m": 7.0475,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference within-merchant crossing regression",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.3286,
+          "Suite B": 44.4327,
+          "Suite C": 59.9772,
+          "Suite D": 63.7439,
+          "Suite E": 67.5914,
+          "Suite F": 81.8159,
+          "Suite G": 73.4406,
+          "Suite H": 43.2311,
+          "Suite I": 49.6751,
+          "Suite J": 74.7684
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_1_1",
+        "margin_chf_m": 6.8965,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.2955,
+          "Suite B": 44.2878,
+          "Suite C": 59.8778,
+          "Suite D": 63.9034,
+          "Suite E": 67.3217,
+          "Suite F": 81.743,
+          "Suite G": 73.7811,
+          "Suite H": 43.2251,
+          "Suite I": 49.6625,
+          "Suite J": 74.8465
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_1_2",
+        "margin_chf_m": 6.846,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.1326,
+          "Suite B": 44.1197,
+          "Suite C": 59.749,
+          "Suite D": 63.7765,
+          "Suite E": 67.1555,
+          "Suite F": 81.5967,
+          "Suite G": 73.7172,
+          "Suite H": 43.0597,
+          "Suite I": 49.4946,
+          "Suite J": 74.7507
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_1_3",
+        "margin_chf_m": 7.0211,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.5067,
+          "Suite B": 44.4987,
+          "Suite C": 59.7524,
+          "Suite D": 63.7831,
+          "Suite E": 67.5377,
+          "Suite F": 81.6114,
+          "Suite G": 73.6216,
+          "Suite H": 43.4162,
+          "Suite I": 49.8334,
+          "Suite J": 74.5903
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_1_4",
+        "margin_chf_m": 6.9543,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.2647,
+          "Suite B": 44.2493,
+          "Suite C": 59.5841,
+          "Suite D": 63.6173,
+          "Suite E": 67.2909,
+          "Suite F": 81.4187,
+          "Suite G": 73.5427,
+          "Suite H": 43.1714,
+          "Suite I": 49.5859,
+          "Suite J": 74.4644
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_2_1",
+        "margin_chf_m": 6.9195,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.89,
+          "Suite B": 44.9312,
+          "Suite C": 59.8814,
+          "Suite D": 64.4866,
+          "Suite E": 67.3444,
+          "Suite F": 81.7682,
+          "Suite G": 73.6991,
+          "Suite H": 43.7409,
+          "Suite I": 50.2234,
+          "Suite J": 74.8488
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_2_2",
+        "margin_chf_m": 6.869,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.7271,
+          "Suite B": 44.7631,
+          "Suite C": 59.7526,
+          "Suite D": 64.3597,
+          "Suite E": 67.1782,
+          "Suite F": 81.6219,
+          "Suite G": 73.6353,
+          "Suite H": 43.5755,
+          "Suite I": 50.0555,
+          "Suite J": 74.7529
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_2_3",
+        "margin_chf_m": 7.0441,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 28.1012,
+          "Suite B": 45.1421,
+          "Suite C": 59.756,
+          "Suite D": 64.3663,
+          "Suite E": 67.5604,
+          "Suite F": 81.6367,
+          "Suite G": 73.5397,
+          "Suite H": 43.932,
+          "Suite I": 50.3943,
+          "Suite J": 74.5926
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_2_4",
+        "margin_chf_m": 6.9773,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.8592,
+          "Suite B": 44.8928,
+          "Suite C": 59.5877,
+          "Suite D": 64.2006,
+          "Suite E": 67.3136,
+          "Suite F": 81.4439,
+          "Suite G": 73.4607,
+          "Suite H": 43.6872,
+          "Suite I": 50.1468,
+          "Suite J": 74.4666
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_3_1",
+        "margin_chf_m": 6.8746,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.1544,
+          "Suite B": 44.117,
+          "Suite C": 59.4372,
+          "Suite D": 63.6421,
+          "Suite E": 66.9412,
+          "Suite F": 81.3535,
+          "Suite G": 73.6368,
+          "Suite H": 42.9755,
+          "Suite I": 49.4291,
+          "Suite J": 74.4789
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_3_2",
+        "margin_chf_m": 6.8241,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 26.9915,
+          "Suite B": 43.9489,
+          "Suite C": 59.3084,
+          "Suite D": 63.5152,
+          "Suite E": 66.7751,
+          "Suite F": 81.2072,
+          "Suite G": 73.573,
+          "Suite H": 42.8101,
+          "Suite I": 49.2612,
+          "Suite J": 74.383
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_3_3",
+        "margin_chf_m": 6.9992,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.3656,
+          "Suite B": 44.3279,
+          "Suite C": 59.3118,
+          "Suite D": 63.5218,
+          "Suite E": 67.1573,
+          "Suite F": 81.2219,
+          "Suite G": 73.4773,
+          "Suite H": 43.1666,
+          "Suite I": 49.6,
+          "Suite J": 74.2227
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_3_4",
+        "margin_chf_m": 6.9324,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.1236,
+          "Suite B": 44.0786,
+          "Suite C": 59.1435,
+          "Suite D": 63.356,
+          "Suite E": 66.9104,
+          "Suite F": 81.0291,
+          "Suite G": 73.3984,
+          "Suite H": 42.9218,
+          "Suite I": 49.3525,
+          "Suite J": 74.0967
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_4_1",
+        "margin_chf_m": 6.9944,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.2778,
+          "Suite B": 44.3976,
+          "Suite C": 60.1925,
+          "Suite D": 64.0302,
+          "Suite E": 67.6217,
+          "Suite F": 82.1464,
+          "Suite G": 73.6256,
+          "Suite H": 43.2109,
+          "Suite I": 49.6852,
+          "Suite J": 75.1519
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_4_2",
+        "margin_chf_m": 6.944,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.1149,
+          "Suite B": 44.2295,
+          "Suite C": 60.0637,
+          "Suite D": 63.9033,
+          "Suite E": 67.4555,
+          "Suite F": 82.0001,
+          "Suite G": 73.5618,
+          "Suite H": 43.0455,
+          "Suite I": 49.5173,
+          "Suite J": 75.0561
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_4_3",
+        "margin_chf_m": 7.1191,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.4891,
+          "Suite B": 44.6085,
+          "Suite C": 60.0671,
+          "Suite D": 63.9099,
+          "Suite E": 67.8377,
+          "Suite F": 82.0148,
+          "Suite G": 73.4661,
+          "Suite H": 43.402,
+          "Suite I": 49.8561,
+          "Suite J": 74.8957
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V3_4_4",
+        "margin_chf_m": 7.0523,
+        "runner_up": "Suite J",
+        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.247,
+          "Suite B": 44.3592,
+          "Suite C": 59.8988,
+          "Suite D": 63.7442,
+          "Suite E": 67.5908,
+          "Suite F": 81.822,
+          "Suite G": 73.3872,
+          "Suite H": 43.1573,
+          "Suite I": 49.6086,
+          "Suite J": 74.7698
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_1_1",
+        "margin_chf_m": 6.9928,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.1955,
+          "Suite B": 44.1282,
+          "Suite C": 59.6969,
+          "Suite D": 63.6043,
+          "Suite E": 67.0233,
+          "Suite F": 81.5419,
+          "Suite G": 73.8234,
+          "Suite H": 43.0081,
+          "Suite I": 49.5391,
+          "Suite J": 74.5491
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_1_2",
+        "margin_chf_m": 6.9424,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.0326,
+          "Suite B": 43.9601,
+          "Suite C": 59.5681,
+          "Suite D": 63.4774,
+          "Suite E": 66.8571,
+          "Suite F": 81.3956,
+          "Suite G": 73.7596,
+          "Suite H": 42.8427,
+          "Suite I": 49.3713,
+          "Suite J": 74.4532
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_1_3",
+        "margin_chf_m": 7.1175,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.4068,
+          "Suite B": 44.3391,
+          "Suite C": 59.5715,
+          "Suite D": 63.484,
+          "Suite E": 67.2393,
+          "Suite F": 81.4103,
+          "Suite G": 73.664,
+          "Suite H": 43.1991,
+          "Suite I": 49.7101,
+          "Suite J": 74.2929
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_1_4",
+        "margin_chf_m": 7.0506,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.1648,
+          "Suite B": 44.0897,
+          "Suite C": 59.4032,
+          "Suite D": 63.3182,
+          "Suite E": 66.9925,
+          "Suite F": 81.2175,
+          "Suite G": 73.585,
+          "Suite H": 42.9544,
+          "Suite I": 49.4626,
+          "Suite J": 74.1669
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_2_1",
+        "margin_chf_m": 7.0158,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.7901,
+          "Suite B": 44.7716,
+          "Suite C": 59.7005,
+          "Suite D": 64.1875,
+          "Suite E": 67.046,
+          "Suite F": 81.5671,
+          "Suite G": 73.7415,
+          "Suite H": 43.5239,
+          "Suite I": 50.1001,
+          "Suite J": 74.5513
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_2_2",
+        "margin_chf_m": 6.9654,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.6272,
+          "Suite B": 44.6035,
+          "Suite C": 59.5717,
+          "Suite D": 64.0607,
+          "Suite E": 66.8798,
+          "Suite F": 81.4208,
+          "Suite G": 73.6777,
+          "Suite H": 43.3585,
+          "Suite I": 49.9322,
+          "Suite J": 74.4554
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_2_3",
+        "margin_chf_m": 7.1405,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 28.0013,
+          "Suite B": 44.9825,
+          "Suite C": 59.5751,
+          "Suite D": 64.0672,
+          "Suite E": 67.262,
+          "Suite F": 81.4356,
+          "Suite G": 73.582,
+          "Suite H": 43.715,
+          "Suite I": 50.271,
+          "Suite J": 74.2951
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_2_4",
+        "margin_chf_m": 7.0736,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.7593,
+          "Suite B": 44.7331,
+          "Suite C": 59.4068,
+          "Suite D": 63.9015,
+          "Suite E": 67.0152,
+          "Suite F": 81.2428,
+          "Suite G": 73.5031,
+          "Suite H": 43.4702,
+          "Suite I": 50.0235,
+          "Suite J": 74.1691
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_3_1",
+        "margin_chf_m": 6.971,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.0545,
+          "Suite B": 43.9574,
+          "Suite C": 59.2563,
+          "Suite D": 63.343,
+          "Suite E": 66.6428,
+          "Suite F": 81.1524,
+          "Suite G": 73.6791,
+          "Suite H": 42.7585,
+          "Suite I": 49.3057,
+          "Suite J": 74.1814
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_3_2",
+        "margin_chf_m": 6.9205,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 26.8915,
+          "Suite B": 43.7893,
+          "Suite C": 59.1275,
+          "Suite D": 63.2161,
+          "Suite E": 66.4766,
+          "Suite F": 81.0061,
+          "Suite G": 73.6153,
+          "Suite H": 42.5931,
+          "Suite I": 49.1379,
+          "Suite J": 74.0856
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_3_3",
+        "margin_chf_m": 7.0956,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.2657,
+          "Suite B": 44.1683,
+          "Suite C": 59.1309,
+          "Suite D": 63.2227,
+          "Suite E": 66.8588,
+          "Suite F": 81.0208,
+          "Suite G": 73.5197,
+          "Suite H": 42.9495,
+          "Suite I": 49.4766,
+          "Suite J": 73.9252
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_3_4",
+        "margin_chf_m": 7.0288,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.0237,
+          "Suite B": 43.9189,
+          "Suite C": 58.9627,
+          "Suite D": 63.057,
+          "Suite E": 66.612,
+          "Suite F": 80.828,
+          "Suite G": 73.4407,
+          "Suite H": 42.7048,
+          "Suite I": 49.2291,
+          "Suite J": 73.7993
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_4_1",
+        "margin_chf_m": 7.0908,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.1779,
+          "Suite B": 44.238,
+          "Suite C": 60.0116,
+          "Suite D": 63.7311,
+          "Suite E": 67.3232,
+          "Suite F": 81.9453,
+          "Suite G": 73.6679,
+          "Suite H": 42.9939,
+          "Suite I": 49.5618,
+          "Suite J": 74.8545
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_4_2",
+        "margin_chf_m": 7.0403,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "totals": {
+          "Suite A": 27.015,
+          "Suite B": 44.0699,
+          "Suite C": 59.8828,
+          "Suite D": 63.6042,
+          "Suite E": 67.157,
+          "Suite F": 81.799,
+          "Suite G": 73.6041,
+          "Suite H": 42.8285,
+          "Suite I": 49.394,
+          "Suite J": 74.7586
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_4_3",
+        "margin_chf_m": 7.2155,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "totals": {
+          "Suite A": 27.3891,
+          "Suite B": 44.4489,
+          "Suite C": 59.8862,
+          "Suite D": 63.6108,
+          "Suite E": 67.5392,
+          "Suite F": 81.8137,
+          "Suite G": 73.5085,
+          "Suite H": 43.185,
+          "Suite I": 49.7327,
+          "Suite J": 74.5983
+        },
+        "winner": "Suite F"
+      },
+      {
+        "id": "V4_4_4",
+        "margin_chf_m": 7.1486,
+        "runner_up": "Suite J",
+        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "totals": {
+          "Suite A": 27.1471,
+          "Suite B": 44.1995,
+          "Suite C": 59.7179,
+          "Suite D": 63.4451,
+          "Suite E": 67.2924,
+          "Suite F": 81.6209,
+          "Suite G": 73.4295,
+          "Suite H": 42.9402,
+          "Suite I": 49.4853,
+          "Suite J": 74.4723
+        },
+        "winner": "Suite F"
       }
-    },
-    "grid_7d_rule": {
-      "step_days": 7,
-      "min_first_days": 3.5,
-      "min_dt_days": 1.75,
-      "tail_cap_days": 0.7
-    },
-    "variants": {
-      "mmpp_full": {
-        "Keep Current": 15.02,
-        "Rule A": 23.47,
-        "Rule B": 16.27,
-        "Rule C": 7.9
-      },
-      "mmpp_cond_tail": {
-        "Keep Current": 15.16,
-        "Rule A": 23.68,
-        "Rule B": 16.42,
-        "Rule C": 7.98
-      },
-      "mmpp_grid_7d": {
-        "Keep Current": 15.01,
-        "Rule A": 23.39,
-        "Rule B": 16.28,
-        "Rule C": 7.89
-      },
-      "mmpp_2yr": {
-        "Keep Current": 15.17,
-        "Rule A": 23.45,
-        "Rule B": 16.48,
-        "Rule C": 7.95
-      }
-    },
-    "shortcuts": {
-      "voronoi_locf": {
-        "Keep Current": 17.11,
-        "Rule A": 11.91,
-        "Rule B": 21.55,
-        "Rule C": 7.08
-      },
-      "forward_fill_locf": {
-        "Keep Current": 17.15,
-        "Rule A": 11.92,
-        "Rule B": 21.61,
-        "Rule C": 7.09
-      },
-      "ctmc_noninformative": {
-        "Keep Current": 18.6,
-        "Rule A": 11.06,
-        "Rule B": 23.83,
-        "Rule C": 7.44
-      },
-      "direct_raw_share": {
-        "Keep Current": 22.01,
-        "Rule A": 10.7,
-        "Rule B": 28.69,
-        "Rule C": 8.48
-      },
-      "ofs_inv_gap": {
-        "Keep Current": 17.02,
-        "Rule A": 12.1,
-        "Rule B": 21.39,
-        "Rule C": 7.07
-      },
-      "cutoff_rev_ge_4": {
-        "Keep Current": 24.05,
-        "Rule A": 10.91,
-        "Rule B": 31.5,
-        "Rule C": 9.16
-      },
-      "cutoff_gap_le_90d": {
-        "Keep Current": 31.9,
-        "Rule A": 10.19,
-        "Rule B": 42.67,
-        "Rule C": 11.58
-      },
-      "over_global_sleeper": {
-        "Keep Current": 40.28,
-        "Rule A": 22.39,
-        "Rule B": 51.91,
-        "Rule C": 15.92
-      },
-      "uncleaned_layer1": {
-        "Keep Current": 17.0,
-        "Rule A": 30.39,
-        "Rule B": 17.63,
-        "Rule C": 9.44
-      }
-    }
+    ]
   },
-  "step2_detail": {
-    "rails": {
-      "payid_p2p": {
-        "e_fy28": 115,
-        "n_audits": 2750,
-        "s_wk_aud": 1551.0,
-        "s_aud_bar_aud": 3025.7,
-        "delta_bar_aud": -1474.7,
-        "drop_tau1_aud": -2593.3,
-        "obs_post_audit_drop_aud": -2589.7,
-        "peak_to_cont_ratio": 1.95,
-        "pooled_u_aud": 5092.5,
-        "pooled_u_nonaud": 5227.9,
-        "pooled_u_diff": -135.4,
-        "ols_vol_coef_is_audit": -106.1,
-        "placebo_vol_drop_aud": 305.5,
-        "placebo_bill_disp_drop_aud": 2.4,
-        "beta_10bin_aud": [
-          -2593.3,
-          -2379.5,
-          -2200.3,
-          -1954.7,
-          -1643.8,
-          -1391.3,
-          -1113.4,
-          -796.4,
-          -508.6,
-          -235.4
-        ],
-        "unmitigated_fy28_aud_m": 9.28
-      },
-      "qr_merchant": {
-        "e_fy28": 128,
-        "n_audits": 2757,
-        "s_wk_aud": 1606.2,
-        "s_aud_bar_aud": 3175.5,
-        "delta_bar_aud": -1569.3,
-        "drop_tau1_aud": -2735.7,
-        "obs_post_audit_drop_aud": -2737.4,
-        "peak_to_cont_ratio": 1.98,
-        "pooled_u_aud": 5360.8,
-        "pooled_u_nonaud": 5374.3,
-        "pooled_u_diff": -13.5,
-        "ols_vol_coef_is_audit": 12.5,
-        "placebo_vol_drop_aud": 683.1,
-        "placebo_bill_disp_drop_aud": 3.0,
-        "beta_10bin_aud": [
-          -2735.7,
-          -2518.1,
-          -2343.4,
-          -2098.2,
-          -1763.3,
-          -1493.5,
-          -1185.8,
-          -859.5,
-          -560.6,
-          -253.1
-        ],
-        "unmitigated_fy28_aud_m": 10.69
-      },
-      "outbound_remit": {
-        "e_fy28": 145,
-        "n_audits": 2801,
-        "s_wk_aud": 1027.4,
-        "s_aud_bar_aud": 1499.6,
-        "delta_bar_aud": -472.3,
-        "drop_tau1_aud": -1192.5,
-        "obs_post_audit_drop_aud": -1273.4,
-        "peak_to_cont_ratio": 1.46,
-        "pooled_u_aud": 3566.5,
-        "pooled_u_nonaud": 4859.3,
-        "pooled_u_diff": -1292.8,
-        "ols_vol_coef_is_audit": -1287.5,
-        "placebo_vol_drop_aud": 62.6,
-        "placebo_bill_disp_drop_aud": 0.0,
-        "beta_10bin_aud": [
-          -1192.5,
-          -755.1,
-          -644.4,
-          -520.0,
-          -394.2,
-          -341.4,
-          -248.9,
-          -182.5,
-          -133.1,
-          -65.9
-        ],
-        "unmitigated_fy28_aud_m": 7.75
-      },
-      "gig_payout": {
-        "e_fy28": 135,
-        "n_audits": 2814,
-        "s_wk_aud": 929.3,
-        "s_aud_bar_aud": 1352.5,
-        "delta_bar_aud": -423.3,
-        "drop_tau1_aud": -1061.4,
-        "obs_post_audit_drop_aud": -1146.1,
-        "peak_to_cont_ratio": 1.46,
-        "pooled_u_aud": 3377.2,
-        "pooled_u_nonaud": 4694.5,
-        "pooled_u_diff": -1317.3,
-        "ols_vol_coef_is_audit": -1308.4,
-        "placebo_vol_drop_aud": 394.1,
-        "placebo_bill_disp_drop_aud": 2.8,
-        "beta_10bin_aud": [
-          -1061.4,
-          -681.7,
-          -573.9,
-          -480.1,
-          -357.8,
-          -302.4,
-          -226.6,
-          -152.7,
-          -109.5,
-          -61.7
-        ],
-        "unmitigated_fy28_aud_m": 6.52
-      }
-    },
-    "variants": {
-      "twfe_10bin": {
-        "Keep Current": 14.25,
-        "Rule A": 13.63,
-        "Rule B": 19.68,
-        "Rule C": 8.85
-      },
-      "twfe_poly2": {
-        "Keep Current": 14.23,
-        "Rule A": 13.6,
-        "Rule B": 19.62,
-        "Rule C": 8.82
-      },
-      "anchor_benign_twfe": {
-        "Keep Current": 14.33,
-        "Rule A": 13.69,
-        "Rule B": 19.66,
-        "Rule C": 8.86
-      },
-      "twfe_2yr": {
-        "Keep Current": 14.23,
-        "Rule A": 13.61,
-        "Rule B": 19.68,
-        "Rule C": 8.84
-      },
-      "twfe_post_first_audit": {
-        "Keep Current": 14.17,
-        "Rule A": 13.54,
-        "Rule B": 19.55,
-        "Rule C": 8.79
-      }
-    },
-    "shortcuts": {
-      "rigorous_audit_ols": {
-        "Keep Current": 22.64,
-        "Rule A": 22.12,
-        "Rule B": 37.37,
-        "Rule C": 15.49
-      },
-      "audit_ratio_scale": {
-        "Keep Current": 27.94,
-        "Rule A": 26.74,
-        "Rule B": 39.05,
-        "Rule C": 17.45
-      },
-      "direct_audit_mean": {
-        "Keep Current": 22.58,
-        "Rule A": 22.06,
-        "Rule B": 37.33,
-        "Rule C": 15.46
-      },
-      "ofs_raw_tau_diff": {
-        "Keep Current": 37.16,
-        "Rule A": 34.77,
-        "Rule B": 41.69,
-        "Rule C": 20.8
-      },
-      "cutoff_recent_tau_le_4": {
-        "Keep Current": 17.67,
-        "Rule A": 16.96,
-        "Rule B": 25.28,
-        "Rule C": 11.18
-      },
-      "cutoff_long_cadence": {
-        "Keep Current": 22.41,
-        "Rule A": 21.92,
-        "Rule B": 37.43,
-        "Rule C": 15.43
-      },
-      "over_full_drop_all_weeks": {
-        "Keep Current": 6.29,
-        "Rule A": 6.04,
-        "Rule B": 9.03,
-        "Rule C": 3.99
-      }
-    }
+  "effort_H1": {
+    "bustout_unique": 1440,
+    "cnp_active_rows": 25920,
+    "lifecycle_in_scope": 109190,
+    "recall_unique": 24558,
+    "wire_alerts_unique": 34626
   },
-  "step3_detail": {
-    "rails": {
-      "payid_p2p": {
-        "growth_fy28": 1.12,
-        "lam_scam_bps": 31.25,
-        "beta_ato_bps": 10.18,
-        "est_ato_fy28_aud_m": 1.01,
-        "est_scam_fy28_aud_m": 11.63,
-        "rep_ato_fy28_aud_m": 10.58,
-        "rep_scam_fy28_aud_m": 2.07,
-        "raw_corr_x_y": -0.3108,
-        "rep_ato_share_pct": 83.7,
-        "est_ato_share_pct": 8.0,
-        "zero_sms_count": 2398,
-        "zero_sms_rep_ato_bps": 25.94,
-        "high_sms_rep_ato_bps": 32.92,
-        "zero_to_high_sms_ratio": 0.7879
-      },
-      "qr_merchant": {
-        "growth_fy28": 1.1,
-        "lam_scam_bps": 32.97,
-        "beta_ato_bps": 9.11,
-        "est_ato_fy28_aud_m": 0.91,
-        "est_scam_fy28_aud_m": 12.21,
-        "rep_ato_fy28_aud_m": 11.15,
-        "rep_scam_fy28_aud_m": 1.98,
-        "raw_corr_x_y": -0.3202,
-        "rep_ato_share_pct": 84.9,
-        "est_ato_share_pct": 6.9,
-        "zero_sms_count": 2373,
-        "zero_sms_rep_ato_bps": 27.56,
-        "high_sms_rep_ato_bps": 34.39,
-        "zero_to_high_sms_ratio": 0.8014
-      },
-      "outbound_remit": {
-        "growth_fy28": 1.18,
-        "lam_scam_bps": 6.5,
-        "beta_ato_bps": 56.53,
-        "est_ato_fy28_aud_m": 5.24,
-        "est_scam_fy28_aud_m": 2.26,
-        "rep_ato_fy28_aud_m": 6.44,
-        "rep_scam_fy28_aud_m": 1.07,
-        "raw_corr_x_y": -0.0143,
-        "rep_ato_share_pct": 85.8,
-        "est_ato_share_pct": 69.8,
-        "zero_sms_count": 2373,
-        "zero_sms_rep_ato_bps": 3.43,
-        "high_sms_rep_ato_bps": 42.74,
-        "zero_to_high_sms_ratio": 0.0802
-      },
-      "gig_payout": {
-        "growth_fy28": 1.15,
-        "lam_scam_bps": 6.65,
-        "beta_ato_bps": 51.62,
-        "est_ato_fy28_aud_m": 4.39,
-        "est_scam_fy28_aud_m": 2.06,
-        "rep_ato_fy28_aud_m": 5.57,
-        "rep_scam_fy28_aud_m": 0.88,
-        "raw_corr_x_y": -0.0072,
-        "rep_ato_share_pct": 86.4,
-        "est_ato_share_pct": 68.1,
-        "zero_sms_count": 2285,
-        "zero_sms_rep_ato_bps": 4.04,
-        "high_sms_rep_ato_bps": 41.38,
-        "zero_to_high_sms_ratio": 0.0976
-      }
-    },
-    "variants": {
-      "poisson_mle": {
-        "Keep Current": 27.83,
-        "Rule A": 22.57,
-        "Rule B": 9.75,
-        "Rule C": 5.69
-      },
-      "wls_rate": {
-        "Keep Current": 27.75,
-        "Rule A": 22.51,
-        "Rule B": 9.67,
-        "Rule C": 5.68
-      },
-      "decile_bins": {
-        "Keep Current": 27.77,
-        "Rule A": 22.52,
-        "Rule B": 9.67,
-        "Rule C": 5.68
-      },
-      "mle_2yr": {
-        "Keep Current": 28.1,
-        "Rule A": 22.78,
-        "Rule B": 9.96,
-        "Rule C": 5.72
-      },
-      "acct_fe_wls": {
-        "Keep Current": 27.4,
-        "Rule A": 22.23,
-        "Rule B": 10.15,
-        "Rule C": 5.7
-      }
-    },
-    "acct_fe_wls_tot_b": 46.11,
-    "shortcuts": {
-      "rigorous_intake_trend": {
-        "Keep Current": 10.79,
-        "Rule A": 9.45,
-        "Rule B": 20.3,
-        "Rule C": 6.07
-      },
-      "direct_intake_tags": {
-        "Keep Current": 10.67,
-        "Rule A": 9.35,
-        "Rule B": 20.22,
-        "Rule C": 6.03
-      },
-      "ofs_unweighted_x_ols": {
-        "Keep Current": 13.52,
-        "Rule A": 11.54,
-        "Rule B": 17.32,
-        "Rule C": 5.94
-      },
-      "cutoff_x_gt_0": {
-        "Keep Current": 13.52,
-        "Rule A": 11.54,
-        "Rule B": 17.32,
-        "Rule C": 5.94
-      },
-      "cutoff_x_gt_03": {
-        "Keep Current": 21.34,
-        "Rule A": 17.57,
-        "Rule B": 15.34,
-        "Rule C": 5.86
-      },
-      "over_all_scam": {
-        "Keep Current": 36.26,
-        "Rule A": 29.11,
-        "Rule B": 15.88,
-        "Rule C": 5.84
-      }
-    }
+  "effort_R1": {
+    "Suite A": 2.98,
+    "Suite B": 12.56,
+    "Suite C": 8.03,
+    "Suite F": 27.45
+  },
+  "effort_R2": {
+    "Suite A": 6.76,
+    "Suite B": 13.39,
+    "Suite D": 16.18,
+    "Suite F": 26.16
+  },
+  "effort_R3": {
+    "Suite A": 17.21,
+    "Suite B": 18.07,
+    "Suite E": 17.52,
+    "Suite F": 28.12
+  },
+  "effort_R4": {
+    "F1_bps": -36.13,
+    "F2_pct": 25.77,
+    "F3_chf_k_per_100": 10.14
   },
   "falsification": {
-    "f1_horizon_days": 90,
-    "F1_obs": 0.5238,
-    "F1_gold": 0.532,
-    "F1_rival": 0.0,
-    "F1_qr_mule_p90": 0.5598,
-    "F1_qr_std_p90": 0.2498,
-    "F1_or_mule_p90": 0.2641,
-    "F1_or_std_p90": 0.4779,
-    "F2_obs_drop_aud": -2663.5,
-    "F2_gold_drop_aud": -2664.5,
-    "F2_rival_drop_aud": 0.0,
-    "F3_obs_ratio": 0.7947,
-    "F3_gold_ratio": 0.7972,
-    "F3_rival_ratio": 0.0,
-    "composite_scales": [
-      0.025,
-      140.0,
-      0.04
+    "composite_direct": 102.8,
+    "composite_golden": 0.711,
+    "composite_ofs": 101.9,
+    "composite_rigorous": 102.2,
+    "f1_direct_bps": -0.63,
+    "f1_dx_window_pp": [
+      0.5,
+      1.5
     ],
-    "composite_golden": 0.33,
-    "composite_S1": 20.95,
-    "composite_S2": 19.03,
-    "composite_S3": 19.87,
-    "composite_reflex": 34.58,
-    "ratio_S1": 62.9,
-    "ratio_S2": 57.1,
-    "ratio_S3": 59.6,
-    "ratio_reflex": 103.8
+    "f1_golden_bps": -36.13,
+    "f1_n_up_cross": 120,
+    "f1_n_up_non": 720,
+    "f1_obs_bps": -36.24,
+    "f1_ofs_bps": 4.75,
+    "f1_rigorous_bps": -1.21,
+    "f2_direct_pct": 85.0,
+    "f2_direct_share": 0.85,
+    "f2_golden_pct": 25.77,
+    "f2_golden_share": 0.2577,
+    "f2_obs_pct": 26.31,
+    "f2_obs_share": 0.2631,
+    "f2_ofs_pct": 85.0,
+    "f2_ofs_share": 0.85,
+    "f2_rigorous_pct": 85.0,
+    "f2_rigorous_share": 0.85,
+    "f3_direct_chf_k_per_100": 1.76,
+    "f3_golden_chf_k_per_100": 10.14,
+    "f3_n_hi": 264,
+    "f3_n_lo": 264,
+    "f3_net_stock_tol_pct": 3.0,
+    "f3_obs_chf_k_per_100": 10.22,
+    "f3_ofs_chf_k_per_100": 12.46,
+    "f3_rigorous_chf_k_per_100": 1.76,
+    "separation_vs_rigorous": 143.7
   },
-  "falsification_composite_error": 0.33,
-  "robustness": {
-    "variants_total": 64,
-    "variants_matching_call": 64,
-    "nearest_clearance_aud_m": 4.29,
-    "max_variant_spread_aud_m": 0.65,
-    "max_variant_spread_3dp": 0.649,
-    "family_spread_by_rule": {
-      "Keep Current": 0.596,
-      "Rule A": 0.649,
-      "Rule B": 0.563,
-      "Rule C": 0.162
+  "forcing": [
+    {
+      "answer": "Suite F",
+      "input": "Stream 1 CNP +20%",
+      "margin": 5.42,
+      "runner_up": "Suite G",
+      "runner_up_val": 81.8,
+      "winner_val": 87.23
     },
-    "max_dev_from_golden_by_rule": {
-      "Keep Current": 0.487,
-      "Rule A": 0.481,
-      "Rule B": 0.408,
-      "Rule C": 0.123
+    {
+      "answer": "Suite F",
+      "input": "Stream 1 CNP -20%",
+      "margin": 6.19,
+      "runner_up": "Suite J",
+      "runner_up_val": 70.06,
+      "winner_val": 76.25
     },
-    "margin_to_spread_ratio": 6.61,
-    "forcing_perturbations_holding": 6,
-    "forcing_perturbations_total": 6,
-    "perturbations": [
-      {
-        "input": "L1_minus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 42.46,
-        "min_clearance": 4.1
-      },
-      {
-        "input": "L1_plus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 48.97,
-        "min_clearance": 1.03
-      },
-      {
-        "input": "L2_minus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 41.78,
-        "min_clearance": 4.26
-      },
-      {
-        "input": "L2_plus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 49.65,
-        "min_clearance": 0.35
-      },
-      {
-        "input": "L3_minus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 43.76,
-        "min_clearance": 1.54
-      },
-      {
-        "input": "L3_plus_20pct",
-        "answer": "Rule B",
-        "rule_b_total": 47.66,
-        "min_clearance": 2.34
-      }
-    ],
-    "bootstrap_seed": 380301,
-    "bootstrap_reps": 100,
-    "bootstrap_se_by_rule": {
-      "Keep Current": 0.528,
-      "Rule A": 0.423,
-      "Rule B": 0.296,
-      "Rule C": 0.096
+    {
+      "answer": "Suite F",
+      "input": "Stream 2 Wire Recall +20%",
+      "margin": 7.52,
+      "runner_up": "Suite J",
+      "runner_up_val": 79.45,
+      "winner_val": 86.97
     },
-    "bootstrap_se_clearance_by_rule": {
-      "Keep Current": 13.5,
-      "Rule A": 22.8,
-      "Rule B": 14.5,
-      "Rule C": 288.5
+    {
+      "answer": "Suite F",
+      "input": "Stream 2 Wire Recall -20%",
+      "margin": 6.12,
+      "runner_up": "Suite G",
+      "runner_up_val": 70.38,
+      "winner_val": 76.5
     },
-    "rule_b_pert_min": 41.78,
-    "rule_b_pert_max": 49.65
+    {
+      "answer": "Suite F",
+      "input": "Stream 3 Bust-Out +20%",
+      "margin": 7.15,
+      "runner_up": "Suite J",
+      "runner_up_val": 80.21,
+      "winner_val": 87.36
+    },
+    {
+      "answer": "Suite F",
+      "input": "Stream 3 Bust-Out -20%",
+      "margin": 5.46,
+      "runner_up": "Suite G",
+      "runner_up_val": 70.65,
+      "winner_val": 76.11
+    }
+  ],
+  "hygiene": {
+    "bustout_dups": 17,
+    "bustout_raw": 1457,
+    "bustout_unique": 1440,
+    "cnp_active_merchants": 720,
+    "cnp_active_rows": 25920,
+    "cnp_dups_removed": 337,
+    "cnp_excluded_rows": 345,
+    "cnp_raw_rows": 26602,
+    "fifo_violations": 0,
+    "lifecycle_dups": 1201,
+    "lifecycle_excluded": 1260,
+    "lifecycle_in_scope": 109190,
+    "lifecycle_raw": 111651,
+    "max_stock_closure_err": 0.0,
+    "months_in_archive": 36,
+    "recall_dups": 246,
+    "recall_raw": 24804,
+    "recall_unique": 24558,
+    "scheme_rows": 204,
+    "wire_alerts_dups": 416,
+    "wire_alerts_raw": 35042,
+    "wire_alerts_unique": 34626
   },
+  "margin_chf_m": 7.07,
+  "meta": {
+    "architecture": 4,
+    "as_of": "2027-12-31",
+    "currency": "CHF M",
+    "mandate": "LMC-BRM-2028-03",
+    "mc_seed": 380401,
+    "organisation": "Limmat Merchant Clearing AG",
+    "primary_seed": 3804,
+    "task": "task38"
+  },
+  "ranked_order": [
+    "Suite F",
+    "Suite J",
+    "Suite G",
+    "Suite E",
+    "Suite D",
+    "Suite C",
+    "Suite I",
+    "Suite B",
+    "Suite H",
+    "Suite A"
+  ],
   "routes": {
-    "S1_dropped": {
-      "call": "Rule A",
-      "totals": {
-        "Keep Current": 59.19,
-        "Rule A": 48.11,
-        "Rule B": 50.99,
-        "Rule C": 21.61
-      }
-    },
-    "S1_locf_dropped": {
-      "call": "Rule A",
-      "totals": {
-        "Keep Current": 59.23,
-        "Rule A": 48.11,
-        "Rule B": 51.05,
-        "Rule C": 21.62
-      }
-    },
-    "S1_ctmc_dropped": {
-      "call": "Rule A",
-      "totals": {
-        "Keep Current": 60.69,
-        "Rule A": 47.25,
-        "Rule B": 53.27,
-        "Rule C": 21.97
-      }
-    },
-    "S2_dropped": {
-      "call": "Rule C",
-      "totals": {
-        "Keep Current": 65.5,
-        "Rule A": 68.16,
-        "Rule B": 63.4,
-        "Rule C": 29.08
-      }
-    },
-    "S2_ratio_dropped": {
-      "call": "Rule C",
-      "totals": {
-        "Keep Current": 70.79,
-        "Rule A": 72.78,
-        "Rule B": 65.07,
-        "Rule C": 31.04
-      }
-    },
-    "S3_dropped": {
-      "call": "Keep Current",
-      "totals": {
-        "Keep Current": 40.07,
-        "Rule A": 46.55,
-        "Rule B": 56.26,
-        "Rule C": 22.82
-      }
-    },
-    "S1_S2_dropped": {
-      "call": "Rule C",
-      "totals": {
-        "Keep Current": 67.58,
-        "Rule A": 56.6,
-        "Rule B": 68.68,
-        "Rule C": 28.25
-      }
-    },
-    "S1_S3_dropped": {
-      "call": "Keep Current",
-      "totals": {
-        "Keep Current": 42.15,
-        "Rule A": 34.99,
-        "Rule B": 61.54,
-        "Rule C": 21.99
-      }
-    },
-    "S2_S3_dropped": {
-      "call": "Keep Current",
-      "totals": {
-        "Keep Current": 48.46,
-        "Rule A": 55.04,
-        "Rule B": 73.95,
-        "Rule C": 29.46
-      }
-    },
-    "reflex": {
-      "call": "Rule A",
-      "totals": {
-        "Keep Current": 50.54,
-        "Rule A": 43.48,
-        "Rule B": 79.22,
-        "Rule C": 28.63
-      }
-    },
-    "direct": {
-      "call": "Rule A",
-      "totals": {
-        "Keep Current": 55.26,
-        "Rule A": 42.11,
-        "Rule B": 86.24,
-        "Rule C": 29.98
-      }
-    },
-    "rigorous": {
-      "call": "Rule A",
-      "totals": {
-        "Keep Current": 57.33,
-        "Rule A": 47.25,
-        "Rule B": 83.17,
-        "Rule C": 30.96
-      }
-    },
     "cutoff": {
-      "call": "Rule A",
+      "suite_f_total_chf_m": 60.73,
       "totals": {
-        "Keep Current": 55.24,
-        "Rule A": 39.41,
-        "Rule B": 74.1,
-        "Rule C": 26.28
-      }
+        "Suite A": 104.61,
+        "Suite B": 113.03,
+        "Suite C": 72.93,
+        "Suite D": 84.24,
+        "Suite E": 72.16,
+        "Suite F": 60.73,
+        "Suite G": 44.25,
+        "Suite H": 109.14,
+        "Suite I": 108.64,
+        "Suite J": 48.36
+      },
+      "winner": "Suite B",
+      "winner_total_chf_m": 113.03
     },
-    "cutoff_alt1": {
-      "call": "Rule A",
+    "drop_S1": {
+      "suite_f_total_chf_m": 60.54,
       "totals": {
-        "Keep Current": 75.65,
-        "Rule A": 49.68,
-        "Rule B": 95.44,
-        "Rule C": 32.88
-      }
+        "Suite A": 45.56,
+        "Suite B": 53.81,
+        "Suite C": 73.47,
+        "Suite D": 46.87,
+        "Suite E": 50.37,
+        "Suite F": 60.54,
+        "Suite G": 50.07,
+        "Suite H": 54.01,
+        "Suite I": 54.49,
+        "Suite J": 57.54
+      },
+      "winner": "Suite C",
+      "winner_total_chf_m": 73.47
     },
-    "cutoff_alt2": {
-      "call": "Rule C",
+    "drop_S1_S2": {
+      "suite_f_total_chf_m": 66.82,
       "totals": {
-        "Keep Current": 58.61,
-        "Rule A": 50.2,
-        "Rule B": 77.98,
-        "Rule C": 30.48
-      }
+        "Suite A": 88.44,
+        "Suite B": 96.82,
+        "Suite C": 78.83,
+        "Suite D": 89.9,
+        "Suite E": 55.71,
+        "Suite F": 66.82,
+        "Suite G": 53.25,
+        "Suite H": 94.26,
+        "Suite I": 95.0,
+        "Suite J": 63.35
+      },
+      "winner": "Suite B",
+      "winner_total_chf_m": 96.82
     },
-    "cutoff_alt3": {
-      "call": "Rule A",
+    "drop_S1_S3": {
+      "suite_f_total_chf_m": 54.5,
       "totals": {
-        "Keep Current": 63.06,
-        "Rule A": 45.44,
-        "Rule B": 72.12,
-        "Rule C": 26.2
-      }
+        "Suite A": 61.92,
+        "Suite B": 70.22,
+        "Suite C": 67.54,
+        "Suite D": 41.25,
+        "Suite E": 67.09,
+        "Suite F": 54.5,
+        "Suite G": 40.85,
+        "Suite H": 69.1,
+        "Suite I": 68.31,
+        "Suite J": 42.49
+      },
+      "winner": "Suite B",
+      "winner_total_chf_m": 70.22
+    },
+    "drop_S2": {
+      "suite_f_total_chf_m": 88.02,
+      "totals": {
+        "Suite A": 69.83,
+        "Suite B": 87.04,
+        "Suite C": 64.83,
+        "Suite D": 106.75,
+        "Suite E": 72.49,
+        "Suite F": 88.02,
+        "Suite G": 77.23,
+        "Suite H": 83.0,
+        "Suite I": 89.96,
+        "Suite J": 80.48
+      },
+      "winner": "Suite D",
+      "winner_total_chf_m": 106.75
+    },
+    "drop_S2_S3": {
+      "suite_f_total_chf_m": 81.98,
+      "totals": {
+        "Suite A": 86.19,
+        "Suite B": 103.46,
+        "Suite C": 58.9,
+        "Suite D": 101.12,
+        "Suite E": 89.21,
+        "Suite F": 81.98,
+        "Suite G": 68.01,
+        "Suite H": 98.09,
+        "Suite I": 103.78,
+        "Suite J": 65.43
+      },
+      "winner": "Suite I",
+      "winner_total_chf_m": 103.78
+    },
+    "drop_S3": {
+      "suite_f_total_chf_m": 75.7,
+      "totals": {
+        "Suite A": 43.31,
+        "Suite B": 60.45,
+        "Suite C": 53.54,
+        "Suite D": 58.09,
+        "Suite E": 83.86,
+        "Suite F": 75.7,
+        "Suite G": 64.82,
+        "Suite H": 57.84,
+        "Suite I": 63.27,
+        "Suite J": 59.62
+      },
+      "winner": "Suite E",
+      "winner_total_chf_m": 83.86
+    },
+    "drop_all": {
+      "suite_f_total_chf_m": 60.78,
+      "totals": {
+        "Suite A": 104.8,
+        "Suite B": 113.23,
+        "Suite C": 72.9,
+        "Suite D": 84.27,
+        "Suite E": 72.43,
+        "Suite F": 60.78,
+        "Suite G": 44.04,
+        "Suite H": 109.34,
+        "Suite I": 108.82,
+        "Suite J": 48.3
+      },
+      "winner": "Suite B",
+      "winner_total_chf_m": 113.23
+    },
+    "fix_S1_alone": {
+      "suite_f_total_chf_m": 81.98,
+      "totals": {
+        "Suite A": 86.19,
+        "Suite B": 103.46,
+        "Suite C": 58.9,
+        "Suite D": 101.12,
+        "Suite E": 89.21,
+        "Suite F": 81.98,
+        "Suite G": 68.01,
+        "Suite H": 98.09,
+        "Suite I": 103.78,
+        "Suite J": 65.43
+      },
+      "winner": "Suite I",
+      "winner_total_chf_m": 103.78
+    },
+    "fix_S2_alone": {
+      "suite_f_total_chf_m": 54.5,
+      "totals": {
+        "Suite A": 61.92,
+        "Suite B": 70.22,
+        "Suite C": 67.54,
+        "Suite D": 41.25,
+        "Suite E": 67.09,
+        "Suite F": 54.5,
+        "Suite G": 40.85,
+        "Suite H": 69.1,
+        "Suite I": 68.31,
+        "Suite J": 42.49
+      },
+      "winner": "Suite B",
+      "winner_total_chf_m": 70.22
+    },
+    "fix_S3_alone": {
+      "suite_f_total_chf_m": 66.82,
+      "totals": {
+        "Suite A": 88.44,
+        "Suite B": 96.82,
+        "Suite C": 78.83,
+        "Suite D": 89.9,
+        "Suite E": 55.71,
+        "Suite F": 66.82,
+        "Suite G": 53.25,
+        "Suite H": 94.26,
+        "Suite I": 95.0,
+        "Suite J": 63.35
+      },
+      "winner": "Suite B",
+      "winner_total_chf_m": 96.82
     },
     "generous": {
-      "call": "Rule C",
+      "suite_f_total_chf_m": 129.18,
       "totals": {
-        "Keep Current": 82.84,
-        "Rule A": 57.54,
-        "Rule B": 76.82,
-        "Rule C": 25.74
-      }
+        "Suite A": 22.94,
+        "Suite B": 49.37,
+        "Suite C": 79.4,
+        "Suite D": 109.77,
+        "Suite E": 77.01,
+        "Suite F": 129.18,
+        "Suite G": 136.52,
+        "Suite H": 48.09,
+        "Suite I": 62.95,
+        "Suite J": 127.13
+      },
+      "winner": "Suite G",
+      "winner_total_chf_m": 136.52
     },
     "hedge": {
-      "call": "Rule A",
+      "suite_f_total_chf_m": 63.92,
       "totals": {
-        "Keep Current": 55.26,
-        "Rule A": 42.11,
-        "Rule B": 86.24,
-        "Rule C": 29.98
-      }
+        "Suite A": 93.12,
+        "Suite B": 102.85,
+        "Suite C": 70.89,
+        "Suite D": 81.19,
+        "Suite E": 71.64,
+        "Suite F": 63.92,
+        "Suite G": 48.54,
+        "Suite H": 99.35,
+        "Suite I": 99.92,
+        "Suite J": 52.26
+      },
+      "winner": "Suite B",
+      "winner_total_chf_m": 102.85
     },
     "ofs_S1": {
-      "call": "Rule A",
+      "suite_f_total_chf_m": 51.18,
       "totals": {
-        "Keep Current": 59.1,
-        "Rule A": 48.29,
-        "Rule B": 50.82,
-        "Rule C": 21.6
-      }
+        "Suite A": 24.03,
+        "Suite B": 30.43,
+        "Suite C": 50.94,
+        "Suite D": 38.01,
+        "Suite E": 41.41,
+        "Suite F": 51.18,
+        "Suite G": 30.89,
+        "Suite H": 30.27,
+        "Suite I": 31.16,
+        "Suite J": 49.0
+      },
+      "winner": "Suite F",
+      "winner_total_chf_m": 51.18
     },
     "ofs_S2": {
-      "call": "Rule C",
+      "suite_f_total_chf_m": 88.02,
       "totals": {
-        "Keep Current": 80.01,
-        "Rule A": 80.81,
-        "Rule B": 67.72,
-        "Rule C": 34.39
-      }
+        "Suite A": 69.83,
+        "Suite B": 87.04,
+        "Suite C": 64.83,
+        "Suite D": 106.75,
+        "Suite E": 72.49,
+        "Suite F": 88.02,
+        "Suite G": 77.23,
+        "Suite H": 83.0,
+        "Suite I": 89.96,
+        "Suite J": 80.48
+      },
+      "winner": "Suite D",
+      "winner_total_chf_m": 106.75
     },
     "ofs_S3": {
-      "call": "Keep Current",
+      "suite_f_total_chf_m": 79.58,
       "totals": {
-        "Keep Current": 42.79,
-        "Rule A": 48.64,
-        "Rule B": 53.28,
-        "Rule C": 22.69
-      }
+        "Suite A": 17.77,
+        "Suite B": 34.69,
+        "Suite C": 57.77,
+        "Suite D": 61.99,
+        "Suite E": 57.77,
+        "Suite F": 79.58,
+        "Suite G": 74.94,
+        "Suite H": 33.86,
+        "Suite I": 40.83,
+        "Suite J": 76.15
+      },
+      "winner": "Suite F",
+      "winner_total_chf_m": 79.58
     },
     "over_S1": {
-      "call": "Rule C",
+      "suite_f_total_chf_m": 110.96,
       "totals": {
-        "Keep Current": 82.36,
-        "Rule A": 58.58,
-        "Rule B": 81.35,
-        "Rule C": 30.45
-      }
+        "Suite A": 26.95,
+        "Suite B": 54.46,
+        "Suite C": 64.96,
+        "Suite D": 88.16,
+        "Suite E": 91.58,
+        "Suite F": 110.96,
+        "Suite G": 114.13,
+        "Suite H": 51.97,
+        "Suite I": 64.56,
+        "Suite J": 99.11
+      },
+      "winner": "Suite G",
+      "winner_total_chf_m": 114.13
     },
     "over_S2": {
-      "call": "Keep Current",
+      "suite_f_total_chf_m": 70.65,
       "totals": {
-        "Keep Current": 49.15,
-        "Rule A": 52.08,
-        "Rule B": 35.06,
-        "Rule C": 17.58
-      }
+        "Suite A": 25.44,
+        "Suite B": 40.79,
+        "Suite C": 47.3,
+        "Suite D": 59.48,
+        "Suite E": 55.19,
+        "Suite F": 70.65,
+        "Suite G": 73.11,
+        "Suite H": 38.96,
+        "Suite I": 45.52,
+        "Suite J": 64.6
+      },
+      "winner": "Suite G",
+      "winner_total_chf_m": 73.11
     },
     "over_S3": {
-      "call": "Rule C",
+      "suite_f_total_chf_m": 111.04,
       "totals": {
-        "Keep Current": 65.54,
-        "Rule A": 66.21,
-        "Rule B": 51.84,
-        "Rule C": 22.59
-      }
+        "Suite A": 24.46,
+        "Suite B": 42.18,
+        "Suite C": 86.08,
+        "Suite D": 89.58,
+        "Suite E": 64.53,
+        "Suite F": 111.04,
+        "Suite G": 97.36,
+        "Suite H": 42.67,
+        "Suite I": 51.77,
+        "Suite J": 112.76
+      },
+      "winner": "Suite J",
+      "winner_total_chf_m": 112.76
     },
-    "S1_fixed_alone": {
-      "call": "Keep Current",
+    "rigorous": {
+      "suite_f_total_chf_m": 60.97,
       "totals": {
-        "Keep Current": 48.46,
-        "Rule A": 55.04,
-        "Rule B": 73.95,
-        "Rule C": 29.46
-      }
-    },
-    "S2_fixed_alone": {
-      "call": "Keep Current",
-      "totals": {
-        "Keep Current": 42.15,
-        "Rule A": 34.99,
-        "Rule B": 61.54,
-        "Rule C": 21.99
-      }
-    },
-    "S3_fixed_alone": {
-      "call": "Rule C",
-      "totals": {
-        "Keep Current": 67.58,
-        "Rule A": 56.6,
-        "Rule B": 68.68,
-        "Rule C": 28.25
-      }
+        "Suite A": 106.66,
+        "Suite B": 114.93,
+        "Suite C": 74.87,
+        "Suite D": 84.55,
+        "Suite E": 72.49,
+        "Suite F": 60.97,
+        "Suite G": 45.04,
+        "Suite H": 111.31,
+        "Suite I": 110.38,
+        "Suite J": 48.64
+      },
+      "winner": "Suite B",
+      "winner_total_chf_m": 114.93
     }
   },
-  "rubric_scores": {
-    "golden": 100,
-    "single_step_lost": 60,
-    "two_steps_lost": 35,
-    "single_stump_fixed_alone": 35,
-    "reflex": 10,
-    "rigorous": 10,
-    "cutoff": 10,
-    "generous": 10,
-    "hedge": 10
+  "runner_up": "Suite J",
+  "step1": {
+    "bands": {
+      "Suite A": [
+        2.44,
+        3.52
+      ],
+      "Suite B": [
+        12.15,
+        12.98
+      ],
+      "Suite C": [
+        7.42,
+        8.64
+      ],
+      "Suite D": [
+        22.41,
+        23.81
+      ],
+      "Suite E": [
+        22.43,
+        23.82
+      ],
+      "Suite F": [
+        26.62,
+        28.28
+      ],
+      "Suite G": [
+        37.65,
+        39.98
+      ],
+      "Suite H": [
+        10.84,
+        12.22
+      ],
+      "Suite I": [
+        16.23,
+        17.25
+      ],
+      "Suite J": [
+        22.37,
+        23.76
+      ]
+    },
+    "cutoff_15": {
+      "Suite A": 21.7,
+      "Suite B": 22.44,
+      "Suite C": 22.13,
+      "Suite D": 6.3,
+      "Suite E": 6.38,
+      "Suite F": 6.29,
+      "Suite G": 15.04,
+      "Suite H": 22.88,
+      "Suite I": 21.88,
+      "Suite J": 5.98
+    },
+    "direct": {
+      "Suite A": 21.59,
+      "Suite B": 22.34,
+      "Suite C": 22.03,
+      "Suite D": 6.26,
+      "Suite E": 6.35,
+      "Suite F": 6.25,
+      "Suite G": 14.84,
+      "Suite H": 22.79,
+      "Suite I": 21.78,
+      "Suite J": 5.94
+    },
+    "golden_by_vertical": {
+      "Suite A": [
+        0.0278275099286838,
+        0.026412551796717025,
+        0.019101934781554277,
+        0.024997593664749667,
+        0.02546924637540532,
+        0.018394455715570416,
+        0.6715155467959948,
+        0.674463376237593,
+        0.6165680060046108,
+        0.3020766500291479,
+        0.29928893638915927,
+        0.2763181759956549
+      ],
+      "Suite B": [
+        5.112308908151709,
+        4.623691069799567,
+        0.019101934781554277,
+        0.024997593664749667,
+        0.02546924637540532,
+        0.018394455715570416,
+        0.6478149980855478,
+        0.6514703065931294,
+        0.5942824154261304,
+        0.29153909246999143,
+        0.2890859044668023,
+        0.2664496697100957
+      ],
+      "Suite C": [
+        5.112308908151709,
+        0.026412551796717025,
+        0.019101934781554277,
+        0.024997593664749667,
+        0.02546924637540532,
+        0.018394455715570416,
+        0.6636153638925124,
+        0.6667990196894384,
+        0.6091394758117842,
+        0.298564130842763,
+        0.2924869151075885,
+        0.2730286739004682
+      ],
+      "Suite D": [
+        5.112308908151709,
+        4.623691069799567,
+        4.358577336967438,
+        4.258025605121866,
+        4.47174313725519,
+        0.018394455715570416,
+        0.07110164613134044,
+        0.06131485238523572,
+        0.05942824154261286,
+        0.024587634304698625,
+        0.023807074485501845,
+        0.026316016761490903
+      ],
+      "Suite E": [
+        5.115598410246895,
+        4.623691069799567,
+        4.358577336967438,
+        4.258025605121866,
+        4.468732406524003,
+        0.018394455715570416,
+        0.07900182903482302,
+        0.06897920893339021,
+        0.05942824154261286,
+        0.024587634304698625,
+        0.027208085126287203,
+        0.023026514666305065
+      ],
+      "Suite F": [
+        5.112308908151709,
+        4.623691069799567,
+        4.358577336967438,
+        4.258025605121866,
+        4.47174313725519,
+        4.447199119727593,
+        0.047401097420893476,
+        0.03832178274077224,
+        0.04457118115695953,
+        0.017562595931927973,
+        0.017005053203929393,
+        0.01644751047593171
+      ],
+      "Suite G": [
+        5.115598410246895,
+        4.623691069799567,
+        4.3615880676986265,
+        4.260980581580254,
+        4.47174313725519,
+        4.450098341913181,
+        5.901960016459892,
+        5.5444689489565535,
+        0.037142650964133314,
+        0.017562595931927973,
+        0.017005053203929393,
+        0.01315800838074587
+      ],
+      "Suite H": [
+        0.0278275099286838,
+        0.026412551796717025,
+        4.3615880676986265,
+        4.260980581580254,
+        0.02546924637540532,
+        0.02452594095409401,
+        0.6636153638925124,
+        0.674463376237593,
+        0.6091394758117842,
+        0.3020766500291479,
+        0.2856848938260161,
+        0.2697391718052815
+      ],
+      "Suite I": [
+        5.112308908151709,
+        4.623691069799567,
+        4.358577336967438,
+        0.024997593664749667,
+        0.02546924637540532,
+        0.02452594095409401,
+        0.6083140835681367,
+        0.613148523852357,
+        0.5571397644619975,
+        0.2739764965380653,
+        0.26867984062208666,
+        0.25000215923416397
+      ],
+      "Suite J": [
+        5.112308908151709,
+        4.623691069799567,
+        4.358577336967438,
+        4.258025605121866,
+        4.47174313725519,
+        0.018394455715570416,
+        0.055301280324376034,
+        0.05365049583708123,
+        0.05199971134978664,
+        0.02107511511831285,
+        0.02040606384471562,
+        0.019737012571117547
+      ]
+    },
+    "max_spread_graded": 0.49,
+    "ofs": {
+      "Suite A": 0.06,
+      "Suite B": -1.03,
+      "Suite C": -0.5,
+      "Suite D": -2.61,
+      "Suite E": -2.61,
+      "Suite F": -3.1,
+      "Suite G": -4.33,
+      "Suite H": -0.95,
+      "Suite I": -1.55,
+      "Suite J": -2.61
+    },
+    "over": {
+      "Suite A": 2.98,
+      "Suite B": 23.0,
+      "Suite C": 13.52,
+      "Suite D": 47.55,
+      "Suite E": 47.56,
+      "Suite F": 56.68,
+      "Suite G": 78.9,
+      "Suite H": 20.75,
+      "Suite I": 31.85,
+      "Suite J": 47.5
+    },
+    "params": {
+      "b_lin_bps": -6.427909256306735,
+      "beta_above_bps": -0.5575427279976892,
+      "beta_below_bps": -1.1791317766391483,
+      "delta_v_bps": [
+        42.27944474518324,
+        40.11983578387507,
+        39.370947134530994,
+        38.94797609319801,
+        40.300865441012924,
+        41.83423615623032,
+        38.223787020572466,
+        36.59324407628897,
+        34.17951076772367,
+        28.367610858566312,
+        26.64112386805251,
+        25.993618667265245
+      ],
+      "ofs_cross_coef_bps": 4.754364460432671,
+      "over_jump_mult": 2.1,
+      "r2_panel_spline": 0.9303754903032765,
+      "raw_cross_diff_bps": 4.684996449977689
+    },
+    "rigorous": {
+      "Suite A": 23.75,
+      "Suite B": 24.33,
+      "Suite C": 24.11,
+      "Suite D": 6.65,
+      "Suite E": 6.71,
+      "Suite F": 6.58,
+      "Suite G": 15.86,
+      "Suite H": 25.04,
+      "Suite I": 23.62,
+      "Suite J": 6.31
+    },
+    "variant_ranges_graded": {
+      "Suite A": [
+        2.98,
+        3.41
+      ],
+      "Suite B": [
+        12.56,
+        12.9
+      ],
+      "Suite C": [
+        8.03,
+        8.52
+      ],
+      "Suite F": [
+        27.26,
+        27.46
+      ]
+    },
+    "variants": [
+      {
+        "name": "Balanced merchant-FE + month-FE TWFE crossing regression",
+        "values": {
+          "Suite A": 2.98,
+          "Suite B": 12.56,
+          "Suite C": 8.03,
+          "Suite D": 23.11,
+          "Suite E": 23.13,
+          "Suite F": 27.45,
+          "Suite G": 38.81,
+          "Suite H": 11.53,
+          "Suite I": 16.74,
+          "Suite J": 23.06
+        }
+      },
+      {
+        "name": "First-difference within-merchant crossing regression",
+        "values": {
+          "Suite A": 3.41,
+          "Suite B": 12.9,
+          "Suite C": 8.52,
+          "Suite D": 23.29,
+          "Suite E": 23.31,
+          "Suite F": 27.45,
+          "Suite G": 38.61,
+          "Suite H": 12.08,
+          "Suite I": 17.02,
+          "Suite J": 23.24
+        }
+      },
+      {
+        "name": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
+        "values": {
+          "Suite A": 3.33,
+          "Suite B": 12.82,
+          "Suite C": 8.44,
+          "Suite D": 23.29,
+          "Suite E": 23.31,
+          "Suite F": 27.46,
+          "Suite G": 38.56,
+          "Suite H": 12.0,
+          "Suite I": 16.95,
+          "Suite J": 23.24
+        }
+      },
+      {
+        "name": "Volume-weighted TWFE on 2026-2027 2-year window",
+        "values": {
+          "Suite A": 3.23,
+          "Suite B": 12.66,
+          "Suite C": 8.26,
+          "Suite D": 22.99,
+          "Suite E": 23.01,
+          "Suite F": 27.26,
+          "Suite G": 38.6,
+          "Suite H": 11.79,
+          "Suite I": 16.83,
+          "Suite J": 22.94
+        }
+      }
+    ]
+  },
+  "step2": {
+    "bands": {
+      "Suite A": [
+        6.01,
+        7.5
+      ],
+      "Suite B": [
+        12.59,
+        14.2
+      ],
+      "Suite C": [
+        25.65,
+        27.25
+      ],
+      "Suite D": [
+        15.44,
+        16.91
+      ],
+      "Suite E": [
+        25.7,
+        27.3
+      ],
+      "Suite F": [
+        25.37,
+        26.95
+      ],
+      "Suite G": [
+        17.73,
+        18.84
+      ],
+      "Suite H": [
+        12.0,
+        13.3
+      ],
+      "Suite I": [
+        12.08,
+        13.49
+      ],
+      "Suite J": [
+        23.18,
+        24.63
+      ]
+    },
+    "direct": {
+      "Suite A": 49.64,
+      "Suite B": 56.4,
+      "Suite C": 31.81,
+      "Suite D": 59.2,
+      "Suite E": 31.85,
+      "Suite F": 32.45,
+      "Suite G": 21.47,
+      "Suite H": 52.9,
+      "Suite I": 53.3,
+      "Suite J": 29.72
+    },
+    "max_spread_graded": 0.64,
+    "mc_seed_winners": {
+      "380401": "Suite F",
+      "380402": "Suite F",
+      "380403": "Suite F",
+      "380404": "Suite F",
+      "380405": "Suite F",
+      "380406": "Suite F",
+      "380407": "Suite F",
+      "380408": "Suite F"
+    },
+    "mc_suite_f_range": [
+      26.11,
+      26.16
+    ],
+    "ofs": {
+      "Suite A": 49.64,
+      "Suite B": 56.4,
+      "Suite C": 31.81,
+      "Suite D": 59.2,
+      "Suite E": 31.85,
+      "Suite F": 32.45,
+      "Suite G": 21.47,
+      "Suite H": 52.9,
+      "Suite I": 53.3,
+      "Suite J": 29.72
+    },
+    "over": {
+      "Suite A": 5.24,
+      "Suite B": 10.15,
+      "Suite C": 14.28,
+      "Suite D": 11.93,
+      "Suite E": 14.54,
+      "Suite F": 15.08,
+      "Suite G": 17.35,
+      "Suite H": 8.85,
+      "Suite I": 8.85,
+      "Suite J": 13.84
+    },
+    "params": {
+      "base_max_rho": 0.06257042001457132,
+      "corridor_counts": [
+        11269,
+        10400,
+        1522,
+        1367
+      ],
+      "corridor_mean_min": [
+        10.056056438016203,
+        10.499006410256102,
+        6.965823477881394,
+        7.194233113874036
+      ],
+      "corridor_std_min": [
+        4.437547931644725,
+        4.656119213267423,
+        2.9626869683137467,
+        3.174783336720771
+      ],
+      "d50_hat_min": 21.900000000000002,
+      "kappa_hat": 0.27,
+      "max_hourly_rho": 0.07705948598725158,
+      "mc_seed": 380401,
+      "rmax_hat": 0.883,
+      "weibull_params": [
+        0.88,
+        24.0,
+        3.5
+      ]
+    },
+    "rigorous": {
+      "Suite A": 49.64,
+      "Suite B": 56.4,
+      "Suite C": 31.81,
+      "Suite D": 59.2,
+      "Suite E": 31.85,
+      "Suite F": 32.45,
+      "Suite G": 21.47,
+      "Suite H": 52.9,
+      "Suite I": 53.3,
+      "Suite J": 29.72
+    },
+    "s2_2yr": {
+      "Suite A": 6.64,
+      "Suite B": 13.33,
+      "Suite C": 26.29,
+      "Suite D": 16.1,
+      "Suite E": 26.33,
+      "Suite F": 25.98,
+      "Suite G": 17.93,
+      "Suite H": 12.7,
+      "Suite I": 12.81,
+      "Suite J": 23.96
+    },
+    "suite_alert_counts": {
+      "Suite A": 28198,
+      "Suite B": 30355,
+      "Suite C": 13253,
+      "Suite D": 31224,
+      "Suite E": 13272,
+      "Suite F": 13289,
+      "Suite G": 9066,
+      "Suite H": 28516,
+      "Suite I": 28731,
+      "Suite J": 12255
+    },
+    "suite_fraud_amt_ann": {
+      "Suite A": 58.51,
+      "Suite B": 66.36,
+      "Suite C": 37.18,
+      "Suite D": 69.62,
+      "Suite E": 37.22,
+      "Suite F": 37.91,
+      "Suite G": 24.88,
+      "Suite H": 62.26,
+      "Suite I": 62.73,
+      "Suite J": 34.72
+    },
+    "variant_ranges_graded": {
+      "Suite A": [
+        6.61,
+        7.35
+      ],
+      "Suite B": [
+        13.22,
+        14.04
+      ],
+      "Suite D": [
+        15.91,
+        16.76
+      ],
+      "Suite F": [
+        25.77,
+        26.57
+      ]
+    },
+    "variants": [
+      {
+        "name": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
+        "values": {
+          "Suite A": 6.76,
+          "Suite B": 13.39,
+          "Suite C": 26.45,
+          "Suite D": 16.18,
+          "Suite E": 26.5,
+          "Suite F": 26.16,
+          "Suite G": 18.29,
+          "Suite H": 12.65,
+          "Suite I": 12.78,
+          "Suite J": 23.91
+        }
+      },
+      {
+        "name": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
+        "values": {
+          "Suite A": 7.35,
+          "Suite B": 14.04,
+          "Suite C": 26.45,
+          "Suite D": 16.76,
+          "Suite E": 26.52,
+          "Suite F": 26.19,
+          "Suite G": 18.2,
+          "Suite H": 13.17,
+          "Suite I": 13.34,
+          "Suite J": 23.91
+        }
+      },
+      {
+        "name": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
+        "values": {
+          "Suite A": 6.61,
+          "Suite B": 13.22,
+          "Suite C": 26.01,
+          "Suite D": 15.91,
+          "Suite E": 26.12,
+          "Suite F": 25.77,
+          "Suite G": 18.14,
+          "Suite H": 12.4,
+          "Suite I": 12.55,
+          "Suite J": 23.54
+        }
+      },
+      {
+        "name": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
+        "values": {
+          "Suite A": 6.74,
+          "Suite B": 13.5,
+          "Suite C": 26.76,
+          "Suite D": 16.3,
+          "Suite E": 26.8,
+          "Suite F": 26.57,
+          "Suite G": 18.13,
+          "Suite H": 12.64,
+          "Suite I": 12.8,
+          "Suite J": 24.21
+        }
+      }
+    ]
+  },
+  "step3": {
+    "alt_month_end_winner": "Suite F",
+    "alt_month_start_winner": "Suite F",
+    "bands": {
+      "Suite A": [
+        16.67,
+        17.73
+      ],
+      "Suite B": [
+        17.52,
+        18.62
+      ],
+      "Suite C": [
+        24.24,
+        25.75
+      ],
+      "Suite D": [
+        23.7,
+        25.18
+      ],
+      "Suite E": [
+        16.97,
+        18.05
+      ],
+      "Suite F": [
+        27.27,
+        28.97
+      ],
+      "Suite G": [
+        16.43,
+        17.45
+      ],
+      "Suite H": [
+        18.01,
+        19.13
+      ],
+      "Suite I": [
+        19.33,
+        20.53
+      ],
+      "Suite J": [
+        26.86,
+        28.54
+      ]
+    },
+    "cutoff_net": {
+      "Suite A": 33.27,
+      "Suite B": 34.19,
+      "Suite C": 18.99,
+      "Suite D": 18.74,
+      "Suite E": 33.93,
+      "Suite F": 21.99,
+      "Suite G": 7.74,
+      "Suite H": 33.37,
+      "Suite I": 33.47,
+      "Suite J": 12.67
+    },
+    "direct": {
+      "Suite A": 33.57,
+      "Suite B": 34.49,
+      "Suite C": 19.06,
+      "Suite D": 18.81,
+      "Suite E": 34.24,
+      "Suite F": 22.08,
+      "Suite G": 7.72,
+      "Suite H": 33.66,
+      "Suite I": 33.75,
+      "Suite J": 12.65
+    },
+    "max_spread_graded": 0.32,
+    "ofs": {
+      "Suite A": 8.03,
+      "Suite B": 8.73,
+      "Suite C": 23.29,
+      "Suite D": 22.71,
+      "Suite E": 8.15,
+      "Suite F": 25.96,
+      "Suite G": 17.83,
+      "Suite H": 9.67,
+      "Suite I": 11.31,
+      "Suite J": 29.18
+    },
+    "over": {
+      "Suite A": 14.72,
+      "Suite B": 16.22,
+      "Suite C": 51.61,
+      "Suite D": 50.29,
+      "Suite E": 14.9,
+      "Suite F": 57.42,
+      "Suite G": 40.26,
+      "Suite H": 18.48,
+      "Suite I": 22.25,
+      "Suite J": 65.79
+    },
+    "params": {
+      "coefs_alpha_beta_gamma": [
+        [
+          0.009934960129092531,
+          0.9660311741744763,
+          0.5906225260226956
+        ],
+        [
+          0.02723906768043216,
+          0.7292308283817305,
+          0.48342714259870356
+        ],
+        [
+          0.035043772845011034,
+          0.4075949093628216,
+          0.3500577777875772
+        ],
+        [
+          0.03609355805893324,
+          0.30925012536952423,
+          0.40005701457690634
+        ]
+      ],
+      "over_churn_mult": 2.5,
+      "seg_loss_2028_chf_m": [
+        16.025435884975778,
+        11.674162854248051,
+        7.3206614372184715,
+        7.893254394455806
+      ],
+      "seg_loss_2028_rigorous_chf_m": [
+        6.647940580699209,
+        5.97014626765786,
+        16.149731550643683,
+        16.984636820455055
+      ],
+      "seg_loss_2028_stock_only_chf_m": [
+        6.652237125290404,
+        5.99672834604469,
+        16.40022465523235,
+        17.03189067563041
+      ],
+      "stock_r2_by_seg": [
+        0.7341688081439055,
+        0.7653637243768856,
+        0.835229784714087,
+        0.8701126765966298
+      ],
+      "stock_r2_mean": 0.801218748457877
+    },
+    "rigorous": {
+      "Suite A": 33.28,
+      "Suite B": 34.19,
+      "Suite C": 18.95,
+      "Suite D": 18.7,
+      "Suite E": 33.94,
+      "Suite F": 21.95,
+      "Suite G": 7.7,
+      "Suite H": 33.37,
+      "Suite I": 33.47,
+      "Suite J": 12.62
+    },
+    "variant_ranges_graded": {
+      "Suite A": [
+        17.05,
+        17.42
+      ],
+      "Suite B": [
+        17.9,
+        18.28
+      ],
+      "Suite E": [
+        17.35,
+        17.73
+      ],
+      "Suite F": [
+        27.8,
+        28.12
+      ]
+    },
+    "variants": [
+      {
+        "name": "Per-segment OLS on (active_stock, openings, closures)",
+        "values": {
+          "Suite A": 17.21,
+          "Suite B": 18.07,
+          "Suite C": 24.99,
+          "Suite D": 24.44,
+          "Suite E": 17.52,
+          "Suite F": 28.12,
+          "Suite G": 16.94,
+          "Suite H": 18.57,
+          "Suite I": 19.93,
+          "Suite J": 27.7
+        }
+      },
+      {
+        "name": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
+        "values": {
+          "Suite A": 17.05,
+          "Suite B": 17.9,
+          "Suite C": 24.86,
+          "Suite D": 24.31,
+          "Suite E": 17.35,
+          "Suite F": 27.97,
+          "Suite G": 16.88,
+          "Suite H": 18.4,
+          "Suite I": 19.76,
+          "Suite J": 27.6
+        }
+      },
+      {
+        "name": "Robust Huber IRLS on (active_stock, openings, closures)",
+        "values": {
+          "Suite A": 17.42,
+          "Suite B": 18.28,
+          "Suite C": 24.87,
+          "Suite D": 24.32,
+          "Suite E": 17.73,
+          "Suite F": 27.99,
+          "Suite G": 16.78,
+          "Suite H": 18.76,
+          "Suite I": 20.1,
+          "Suite J": 27.44
+        }
+      },
+      {
+        "name": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
+        "values": {
+          "Suite A": 17.18,
+          "Suite B": 18.03,
+          "Suite C": 24.7,
+          "Suite D": 24.15,
+          "Suite E": 17.49,
+          "Suite F": 27.8,
+          "Suite G": 16.7,
+          "Suite H": 18.52,
+          "Suite I": 19.85,
+          "Suite J": 27.32
+        }
+      }
+    ]
+  },
+  "suites": {
+    "Suite A": {
+      "direct_total_chf_m": 104.8,
+      "family_spread_chf_m": 1.232,
+      "rank": 10,
+      "rigorous_total_chf_m": 106.66,
+      "stream1_band": [
+        2.44,
+        3.52
+      ],
+      "stream1_cnp_chf_m": 2.98,
+      "stream1_direct": 21.59,
+      "stream1_exact": 2.982433983714841,
+      "stream1_ofs": 0.06,
+      "stream1_rigorous": 23.75,
+      "stream2_band": [
+        6.01,
+        7.5
+      ],
+      "stream2_direct": 49.64,
+      "stream2_exact": 6.755929975753319,
+      "stream2_ofs": 49.64,
+      "stream2_rigorous": 49.64,
+      "stream2_wire_chf_m": 6.76,
+      "stream3_band": [
+        16.67,
+        17.73
+      ],
+      "stream3_bustout_chf_m": 17.21,
+      "stream3_direct": 33.57,
+      "stream3_exact": 17.212675442519288,
+      "stream3_ofs": 8.03,
+      "stream3_rigorous": 33.28,
+      "total_band": [
+        25.41,
+        28.5
+      ],
+      "total_chf_m": 26.95,
+      "total_exact": 26.951039401987448
+    },
+    "Suite B": {
+      "direct_total_chf_m": 113.23,
+      "family_spread_chf_m": 1.185,
+      "rank": 8,
+      "rigorous_total_chf_m": 114.93,
+      "stream1_band": [
+        12.15,
+        12.98
+      ],
+      "stream1_cnp_chf_m": 12.56,
+      "stream1_direct": 22.34,
+      "stream1_exact": 12.564605595240254,
+      "stream1_ofs": -1.03,
+      "stream1_rigorous": 24.33,
+      "stream2_band": [
+        12.59,
+        14.2
+      ],
+      "stream2_direct": 56.4,
+      "stream2_exact": 13.394793155948769,
+      "stream2_ofs": 56.4,
+      "stream2_rigorous": 56.4,
+      "stream2_wire_chf_m": 13.39,
+      "stream3_band": [
+        17.52,
+        18.62
+      ],
+      "stream3_bustout_chf_m": 18.07,
+      "stream3_direct": 34.49,
+      "stream3_exact": 18.07094573393725,
+      "stream3_ofs": 8.73,
+      "stream3_rigorous": 34.19,
+      "total_band": [
+        42.54,
+        45.52
+      ],
+      "total_chf_m": 44.03,
+      "total_exact": 44.03034448512627
+    },
+    "Suite C": {
+      "direct_total_chf_m": 72.9,
+      "family_spread_chf_m": 0.801,
+      "rank": 6,
+      "rigorous_total_chf_m": 74.87,
+      "stream1_band": [
+        7.42,
+        8.64
+      ],
+      "stream1_cnp_chf_m": 8.03,
+      "stream1_direct": 22.03,
+      "stream1_exact": 8.03031826973026,
+      "stream1_ofs": -0.5,
+      "stream1_rigorous": 24.11,
+      "stream2_band": [
+        25.65,
+        27.25
+      ],
+      "stream2_direct": 31.81,
+      "stream2_exact": 26.4482412183666,
+      "stream2_ofs": 31.81,
+      "stream2_rigorous": 31.81,
+      "stream2_wire_chf_m": 26.45,
+      "stream3_band": [
+        24.24,
+        25.75
+      ],
+      "stream3_bustout_chf_m": 24.99,
+      "stream3_direct": 19.06,
+      "stream3_exact": 24.991038189253356,
+      "stream3_ofs": 23.29,
+      "stream3_rigorous": 18.95,
+      "total_band": [
+        57.68,
+        61.26
+      ],
+      "total_chf_m": 59.47,
+      "total_exact": 59.46959767735022
+    },
+    "Suite D": {
+      "direct_total_chf_m": 84.27,
+      "family_spread_chf_m": 0.765,
+      "rank": 5,
+      "rigorous_total_chf_m": 84.55,
+      "stream1_band": [
+        22.41,
+        23.81
+      ],
+      "stream1_cnp_chf_m": 23.11,
+      "stream1_direct": 6.26,
+      "stream1_exact": 23.10929597862222,
+      "stream1_ofs": -2.61,
+      "stream1_rigorous": 6.65,
+      "stream2_band": [
+        15.44,
+        16.91
+      ],
+      "stream2_direct": 59.2,
+      "stream2_exact": 16.17536374644784,
+      "stream2_ofs": 59.2,
+      "stream2_rigorous": 59.2,
+      "stream2_wire_chf_m": 16.18,
+      "stream3_band": [
+        23.7,
+        25.18
+      ],
+      "stream3_bustout_chf_m": 24.44,
+      "stream3_direct": 18.81,
+      "stream3_exact": 24.43704621446888,
+      "stream3_ofs": 22.71,
+      "stream3_rigorous": 18.7,
+      "total_band": [
+        61.81,
+        65.64
+      ],
+      "total_chf_m": 63.72,
+      "total_exact": 63.721705939538936
+    },
+    "Suite E": {
+      "direct_total_chf_m": 72.43,
+      "family_spread_chf_m": 0.698,
+      "rank": 4,
+      "rigorous_total_chf_m": 72.49,
+      "stream1_band": [
+        22.43,
+        23.82
+      ],
+      "stream1_cnp_chf_m": 23.13,
+      "stream1_direct": 6.35,
+      "stream1_exact": 23.125250797983455,
+      "stream1_ofs": -2.61,
+      "stream1_rigorous": 6.71,
+      "stream2_band": [
+        25.7,
+        27.3
+      ],
+      "stream2_direct": 31.85,
+      "stream2_exact": 26.497948933016215,
+      "stream2_ofs": 31.85,
+      "stream2_rigorous": 31.85,
+      "stream2_wire_chf_m": 26.5,
+      "stream3_band": [
+        16.97,
+        18.05
+      ],
+      "stream3_bustout_chf_m": 17.52,
+      "stream3_direct": 34.24,
+      "stream3_exact": 17.516953759152777,
+      "stream3_ofs": 8.15,
+      "stream3_rigorous": 33.94,
+      "total_band": [
+        65.12,
+        69.16
+      ],
+      "total_chf_m": 67.14,
+      "total_exact": 67.14015349015244
+    },
+    "Suite F": {
+      "direct_total_chf_m": 60.78,
+      "family_spread_chf_m": 0.908,
+      "rank": 1,
+      "rigorous_total_chf_m": 60.97,
+      "stream1_band": [
+        26.62,
+        28.28
+      ],
+      "stream1_cnp_chf_m": 27.45,
+      "stream1_direct": 6.25,
+      "stream1_exact": 27.45285439795378,
+      "stream1_ofs": -3.1,
+      "stream1_rigorous": 6.58,
+      "stream2_band": [
+        25.37,
+        26.95
+      ],
+      "stream2_direct": 32.45,
+      "stream2_exact": 26.163434821290995,
+      "stream2_ofs": 32.45,
+      "stream2_rigorous": 32.45,
+      "stream2_wire_chf_m": 26.16,
+      "stream3_band": [
+        27.27,
+        28.97
+      ],
+      "stream3_bustout_chf_m": 28.12,
+      "stream3_direct": 22.08,
+      "stream3_exact": 28.11984103829172,
+      "stream3_ofs": 25.96,
+      "stream3_rigorous": 21.95,
+      "total_band": [
+        79.28,
+        84.19
+      ],
+      "total_chf_m": 81.74,
+      "total_exact": 81.7361302575365
+    },
+    "Suite G": {
+      "direct_total_chf_m": 44.04,
+      "family_spread_chf_m": 0.654,
+      "rank": 3,
+      "rigorous_total_chf_m": 45.04,
+      "stream1_band": [
+        37.65,
+        39.98
+      ],
+      "stream1_cnp_chf_m": 38.81,
+      "stream1_direct": 14.84,
+      "stream1_exact": 38.8149968823909,
+      "stream1_ofs": -4.33,
+      "stream1_rigorous": 15.86,
+      "stream2_band": [
+        17.73,
+        18.84
+      ],
+      "stream2_direct": 21.47,
+      "stream2_exact": 18.285519948649803,
+      "stream2_ofs": 21.47,
+      "stream2_rigorous": 21.47,
+      "stream2_wire_chf_m": 18.29,
+      "stream3_band": [
+        16.43,
+        17.45
+      ],
+      "stream3_bustout_chf_m": 16.94,
+      "stream3_direct": 7.72,
+      "stream3_exact": 16.94026796123381,
+      "stream3_ofs": 17.83,
+      "stream3_rigorous": 7.7,
+      "total_band": [
+        71.81,
+        76.27
+      ],
+      "total_chf_m": 74.04,
+      "total_exact": 74.04078479227452
+    },
+    "Suite H": {
+      "direct_total_chf_m": 109.34,
+      "family_spread_chf_m": 1.252,
+      "rank": 9,
+      "rigorous_total_chf_m": 111.31,
+      "stream1_band": [
+        10.84,
+        12.22
+      ],
+      "stream1_cnp_chf_m": 11.53,
+      "stream1_direct": 22.79,
+      "stream1_exact": 11.531522829936115,
+      "stream1_ofs": -0.95,
+      "stream1_rigorous": 25.04,
+      "stream2_band": [
+        12.0,
+        13.3
+      ],
+      "stream2_direct": 52.9,
+      "stream2_exact": 12.65161533209263,
+      "stream2_ofs": 52.9,
+      "stream2_rigorous": 52.9,
+      "stream2_wire_chf_m": 12.65,
+      "stream3_band": [
+        18.01,
+        19.13
+      ],
+      "stream3_bustout_chf_m": 18.57,
+      "stream3_direct": 33.66,
+      "stream3_exact": 18.570373050239233,
+      "stream3_ofs": 9.67,
+      "stream3_rigorous": 33.37,
+      "total_band": [
+        41.18,
+        44.32
+      ],
+      "total_chf_m": 42.75,
+      "total_exact": 42.75351121226798
+    },
+    "Suite I": {
+      "direct_total_chf_m": 108.82,
+      "family_spread_chf_m": 1.01,
+      "rank": 7,
+      "rigorous_total_chf_m": 110.38,
+      "stream1_band": [
+        16.23,
+        17.25
+      ],
+      "stream1_cnp_chf_m": 16.74,
+      "stream1_direct": 21.78,
+      "stream1_exact": 16.740830964189772,
+      "stream1_ofs": -1.55,
+      "stream1_rigorous": 23.62,
+      "stream2_band": [
+        12.08,
+        13.49
+      ],
+      "stream2_direct": 53.3,
+      "stream2_exact": 12.78175797500522,
+      "stream2_ofs": 53.3,
+      "stream2_rigorous": 53.3,
+      "stream2_wire_chf_m": 12.78,
+      "stream3_band": [
+        19.33,
+        20.53
+      ],
+      "stream3_bustout_chf_m": 19.93,
+      "stream3_direct": 33.75,
+      "stream3_exact": 19.92807065795918,
+      "stream3_ofs": 11.31,
+      "stream3_rigorous": 33.47,
+      "total_band": [
+        47.96,
+        50.94
+      ],
+      "total_chf_m": 49.45,
+      "total_exact": 49.45065959715417
+    },
+    "Suite J": {
+      "direct_total_chf_m": 48.3,
+      "family_spread_chf_m": 0.871,
+      "rank": 2,
+      "rigorous_total_chf_m": 48.64,
+      "stream1_band": [
+        22.37,
+        23.76
+      ],
+      "stream1_cnp_chf_m": 23.06,
+      "stream1_direct": 5.94,
+      "stream1_exact": 23.064910192056733,
+      "stream1_ofs": -2.61,
+      "stream1_rigorous": 6.31,
+      "stream2_band": [
+        23.18,
+        24.63
+      ],
+      "stream2_direct": 29.72,
+      "stream2_exact": 23.905682417066846,
+      "stream2_ofs": 29.72,
+      "stream2_rigorous": 29.72,
+      "stream2_wire_chf_m": 23.91,
+      "stream3_band": [
+        26.86,
+        28.54
+      ],
+      "stream3_bustout_chf_m": 27.7,
+      "stream3_direct": 12.65,
+      "stream3_exact": 27.69959873922383,
+      "stream3_ofs": 29.18,
+      "stream3_rigorous": 12.62,
+      "total_band": [
+        72.43,
+        76.92
+      ],
+      "total_chf_m": 74.67,
+      "total_exact": 74.6701913483474
+    }
   }
 }

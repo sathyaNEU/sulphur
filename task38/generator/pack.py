@@ -1,935 +1,799 @@
 #!/usr/bin/env python3
-"""task38/generator/pack.py: Build the 11 data/structured/spreadsheet files of the CoralPay
-Instant Clearing Pty Ltd FY2027/28 input pack (Architecture v3) directly from core.py (seed 3803).
-
-Core stochastic draws (simulate_s1, simulate_s2, simulate_s3) run in the exact sequence of
-core.py with core.SEED = 3803; all non-deciding export texture (disjoint irregular IDs WLT-, END-,
-ACC-, mixed AU/ISO dates, duplicate batch rows, distractors, and gateway context logs) uses a
-separate RNG stream so frozen core figures reproduce cleanly from the cut CSVs.
+"""pack.py: Generates all 10 structured data and operational CSV/JSON files under target/
+directly from world.py (which executes core.py seed 3804 untouched), with realistic Layer 1
+operational hygiene (irregular non-constant IDs, mixed Swiss/ISO timestamps, duplicate batch
+retries, pre-2025 inactive accounts, cancelled/sandbox test rows, minor whitespace/case drift,
+and two unlabelled non-fraud corporate distractors).
 """
+import calendar
 import csv
 import datetime as dt
 import json
-import math
 import os
 import sys
-
 import numpy as np
-import openpyxl
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-import core  # noqa: E402
+import core as C  # noqa: E402
 import world as WD  # noqa: E402
 
-if WD.WRITERS_DIR not in sys.path:
-    sys.path.insert(0, WD.WRITERS_DIR)
-import postprocess  # noqa: E402
+MESS_SEED = 380499
 
 
-def _irregular_ids(rng, prefix, n, start, step_lo=3, step_hi=19, width=7):
-    """Generate unique non-constant-step operational IDs (no fixed stride)."""
-    steps = rng.integers(step_lo, step_hi + 1, size=n)
-    vals = start + np.cumsum(steps)
-    return [f"{prefix}{int(v):0{width}d}" for v in vals]
+def _irregular_nums(rng, n, start=104210, step_lo=3, step_hi=59):
+    """Non-constant-step strictly increasing integer IDs (passes H37 realism sweep)."""
+    gaps = rng.integers(step_lo, step_hi, size=n)
+    return start + np.cumsum(gaps)
 
 
-def _fmt_ts_mixed(ts_utc, use_au):
-    if use_au:
-        return ts_utc.strftime("%d/%m/%Y %H:%M:%S")
-    return ts_utc.strftime("%Y-%m-%d %H:%M:%S")
+def _fmt_date(d, use_swiss):
+    return d.strftime("%d.%m.%Y") if use_swiss else d.strftime("%Y-%m-%d")
 
 
-def _fmt_date_mixed(d_obj, use_au):
-    if use_au:
-        return d_obj.strftime("%d/%m/%Y")
-    return d_obj.strftime("%Y-%m-%d")
+def _fmt_ts(ts_dt, style):
+    if style == 0:
+        return ts_dt.strftime("%Y-%m-%dT%H:%M:%S")
+    if style == 1:
+        return ts_dt.strftime("%d.%m.%Y %H:%M:%S")
+    return ts_dt.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def _write_csv(path, fieldnames, rows):
+def _drift_str(val, rng, prob=0.015):
+    """Introduce light realistic whitespace/case drift on ~1.5% of categorical labels."""
+    u = rng.random()
+    if u < prob * 0.45:
+        return " " + val + " "
+    if u < prob * 0.80:
+        return val.upper()
+    if u < prob:
+        return val.capitalize() + " "
+    return val
+
+
+def _write_csv(path, header, rows):
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
-        w.writeheader()
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(header)
         w.writerows(rows)
+    return len(rows)
 
 
-def _write_rule_catalogue_json(out_dir):
-    """Ship binding FY2027/28 candidate monitoring rule specifications (zero projections)."""
+def write_suites_json(out_dir):
+    """2. candidate_fraud_suites_2028.json: binding 2028 suite parameters and Dec-2027 baselines."""
     payload = {
-        "catalogue_ref": "CP-NPP-CAT-FY28",
-        "organisation": WD.ORG,
-        "governing_minute": WD.MINUTE_REF,
+        "mandate_reference": WD.MANDATE_ID,
+        "issuer": WD.ORG,
+        "evaluation_year": 2028,
         "as_of_date": WD.AS_OF,
-        "evaluation_fiscal_year": WD.FY_LABEL,
-        "evaluation_window": WD.FY_WINDOW_TEXT,
-        "currency": WD.CURRENCY,
-        "safeguarding_ceiling_aud_m": float(WD.CEILING_AUD_M),
-        "selection_criterion": (
-            "Least-disruptive candidate rule with projected annual total unmitigated illicit "
-            "outflows strictly below safeguarding_ceiling_aud_m; emergency throttle if none qualifies."
+        "reporting_currency": "CHF",
+        "annual_operating_envelope_chf_m": 8.5,
+        "cnp_deployment_rule": (
+            "Effective 1 January 2028, Limmat replaces legacy dispersed 2025-2027 merchant-level "
+            "gateway settings with a single uniform 3DS2 challenge rate applied identically across "
+            "all merchants within each vertical-tier. Channel 1 evaluates each candidate "
+            "configuration's uniform 2028 tier target (cnp_target_3ds2_challenge_rate_pct) relative "
+            "to the standardized year-end 2027 tier-level gateway baseline "
+            "(dec_2027_deployed_3ds2_pct / dec_2027_baseline.cnp_3ds2_challenge_rate_pct), with "
+            "cnp_challenge_increment_pp defined solely as target minus baseline under the uniform "
+            "tier policy and not as an additive shift on legacy dispersed merchant settings."
         ),
-        "wallet_rails": [
-            {"rail": r, "display_name": WD.RAIL_LABELS[r]} for r in WD.RAILS
-        ],
-        "candidate_rules": [
-            {
-                "rule_name": rule,
-                "disruption_rank": WD.RULE_META[rule]["disruption_rank"],
-                "est_annual_alerts": WD.RULE_META[rule]["est_annual_alerts"],
-                "control_profile": WD.RULE_META[rule]["control_profile"],
-                "velocity_cap_reduction": {
-                    r: float(WD.S1_CAP_REDUCTION[rule][r]) for r in WD.RAILS
-                },
-                "endpoint_api_screening_reduction": {
-                    r: float(WD.S2_API_SCREEN_REDUCTION[rule][r]) for r in WD.RAILS
-                },
-                "disputed_transfer_controls": {
-                    r: {
-                        "ato_control_eff": float(WD.S3_RULE_CONTROLS[rule][r][0]),
-                        "app_scam_control_eff": float(WD.S3_RULE_CONTROLS[rule][r][1]),
-                    }
-                    for r in WD.RAILS
-                },
-            }
-            for rule in WD.RULES
-        ],
+        "dec_2027_baseline": {
+            "cnp_3ds2_challenge_rate_pct": {
+                v: round(float(C.X_BASE_2027[i]), 2) for i, v in enumerate(C.VERTICALS)
+            },
+            "instant_wire_trigger_cutoffs": {
+                mod: round(float(1.0 - C.S2_BASELINE_SHARE[j]), 4)
+                for j, mod in enumerate(C.MODULES)
+            },
+            "instant_wire_trigger_rule": "alert flagged for manual review when trigger_score >= module_cutoff",
+        },
+        "suites": [],
     }
-    path = os.path.join(out_dir, WD.FILES["rule_json"])
+    for m in C.SUITES:
+        dx = C.S1_DX[m]
+        sh = C.S2_MODULE_SHARE[m]
+        cov = C.S3_COV[m]
+        payload["suites"].append({
+            "suite_id": m,
+            "summary": WD.SUITE_NOTES[m],
+            "cnp_target_3ds2_challenge_rate_pct": {
+                v: round(float(C.X_BASE_2027[i] + dx[i]), 2)
+                for i, v in enumerate(C.VERTICALS)
+            },
+            "cnp_challenge_increment_pp": {
+                v: round(float(dx[i]), 2) for i, v in enumerate(C.VERTICALS)
+            },
+            "instant_wire_trigger_cutoffs": {
+                mod: round(float(1.0 - sh[j]), 4) for j, mod in enumerate(C.MODULES)
+            },
+            "bustout_control_effectiveness": {
+                seg: round(float(cov[s]), 4) for s, seg in enumerate(C.PORT_SEGMENTS)
+            },
+        })
+    path = os.path.join(out_dir, WD.FILES["suites"])
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
         fh.write("\n")
+    return len(C.SUITES)
 
 
-def _write_operating_forecast_xlsx(out_dir):
-    """Ship multi-sheet FY2027/28 operating volume workbook via openpyxl + postprocess.py
-    (NO 2027 in filename, NO DRAFT_2026, NO crosswalk sheet)."""
-    wb = openpyxl.Workbook()
-    navy = PatternFill("solid", fgColor="0F2942")
-    zebra = PatternFill("solid", fgColor="F5F8FB")
-    hi_fill = PatternFill("solid", fgColor="E6F4F1")
-    f_hdr = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    f_body = Font(name="Calibri", size=10, color="1E293B")
-    f_bold = Font(name="Calibri", size=10, bold=True, color="0F2942")
-    thin = Side(style="thin", color="CBD5E1")
-    bdr = Border(left=thin, right=thin, top=thin, bottom=thin)
+def write_cnp_monthly(out_dir, w, rng):
+    """3. cnp_merchant_monthly_2025_2027.csv (~26,600 rows: 25,920 active + ~335 duplicates
+    + ~300 INACTIVE_PRE25 + ~45 CANCELLED/TEST_SANDBOX). Zero market benchmark column."""
+    d1 = w["d1"]
+    n_m, n_t = d1["y_mt"].shape
+    v_of_m = d1["v_of_m"]
+    x_mt = d1["x_mt"]
+    vol_mt = d1["vol_mt"]
+    y_mt = d1["y_mt"]
 
-    def _fill_sheet(ws, headers, rows, widths, num_fmts=None, hi_rows=None):
-        num_fmts = num_fmts or {}
-        hi_rows = hi_rows or set()
-        for ci, h in enumerate(headers, start=1):
-            c = ws.cell(1, ci, h)
-            c.font = f_hdr
-            c.fill = navy
-            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-            c.border = bdr
-        ws.row_dimensions[1].height = 24
-        for idx, row in enumerate(rows):
-            ri = idx + 2
-            fill = hi_fill if idx in hi_rows else (zebra if idx % 2 == 1 else None)
-            for ci, val in enumerate(row, start=1):
-                c = ws.cell(ri, ci, val)
-                c.font = f_bold if idx in hi_rows else f_body
-                if fill:
-                    c.fill = fill
-                c.border = bdr
-                if ci in num_fmts:
-                    c.number_format = num_fmts[ci]
-                    c.alignment = Alignment(horizontal="right", vertical="center")
-                else:
-                    c.alignment = Alignment(horizontal="left", vertical="center")
-        for ci, w in enumerate(widths, start=1):
-            ws.column_dimensions[get_column_letter(ci)].width = w
-        ws.freeze_panes = "A2"
+    # Irregular non-constant merchant IDs (720 active merchants)
+    m_nums = _irregular_nums(rng, n_m, start=201400, step_lo=7, step_hi=131)
+    rng.shuffle(m_nums)
+    m_ids = [f"LMC-M{int(k):06d}" for k in m_nums]
 
-    # Sheet 1: rail_wallet_forecast
-    ws1 = wb.active
-    ws1.title = "rail_wallet_forecast"
-    cost_centres = {
-        "payid_p2p": "CC-AU-114",
-        "qr_merchant": "CC-AU-208",
-        "outbound_remit": "CC-AU-319",
-        "gig_payout": "CC-AU-422",
-    }
-    rows1 = [
-        [
-            r,
-            WD.RAIL_LABELS[r],
-            int(WD.N_WALLETS_HIST),
-            int(WD.S1_RAIL_PARAMS[r]["w_fy28"]),
-            cost_centres[r],
-            "2027-06-24",
-        ]
-        for r in WD.RAILS
+    total_active = n_m * n_t
+    rec_nums = _irregular_nums(rng, total_active + 360, start=5102000, step_lo=5, step_hi=43)
+    rec_ptr = 0
+
+    rows = []
+    active_rows = []
+    for t in range(n_t):
+        md = WD.month_end_date(t)
+        for m in range(n_m):
+            rid = f"CNP-{md.strftime('%y%m')}-{int(rec_nums[rec_ptr]):07d}"
+            rec_ptr += 1
+            vert = C.VERTICALS[int(v_of_m[m])]
+            vol_chf = round(float(vol_mt[m, t]) * 1e6, 2)
+            x_val = round(float(x_mt[m, t]), 2)
+            r_cell = round(float(d1["R_mt"][m, t]), 2)
+            if d1["cross_mt"][m, t] == 0.0 and x_val >= r_cell:
+                x_val = round(r_cell - 0.01, 2)
+            loss_chf = round(vol_chf * float(y_mt[m, t]) * 1e-4, 2)
+            use_swiss = rng.random() < 0.38
+            row = [
+                rid,
+                m_ids[m],
+                _drift_str("ACTIVE_25_27", rng, prob=0.015),
+                _drift_str(vert, rng, prob=0.012),
+                _fmt_date(md, use_swiss),
+                f"{vol_chf:.2f}",
+                f"{x_val:.2f}",
+                f"{loss_chf:.2f}",
+            ]
+            active_rows.append(row)
+            rows.append(row)
+
+    # Exact primary-key duplicate retransmissions (~1.3% of active rows)
+    n_dups = int(round(0.013 * total_active))
+    dup_idx = rng.choice(total_active, size=n_dups, replace=False)
+    for idx in dup_idx:
+        rows.append(list(active_rows[int(idx)]))
+
+    # Pre-2025 closed accounts (300 rows in 2024, tagged INACTIVE_PRE25)
+    pre_m_nums = _irregular_nums(rng, 50, start=104100, step_lo=13, step_hi=97)
+    for k in range(300):
+        mo = 7 + (k % 6)
+        last_d = calendar.monthrange(2024, mo)[1]
+        md = dt.date(2024, mo, last_d)
+        rid = f"CNP-24{mo:02d}-{int(rec_nums[rec_ptr]):07d}"
+        rec_ptr += 1
+        mid = f"LMC-M{int(pre_m_nums[k % 50]):06d}"
+        vert = C.VERTICALS[int(rng.integers(0, len(C.VERTICALS)))]
+        vol_chf = round(float(rng.lognormal(np.log(920000.0), 0.35)), 2)
+        x_val = round(float(rng.uniform(5.0, 21.0)), 2)
+        loss_chf = round(vol_chf * float(rng.uniform(45.0, 180.0)) * 1e-4, 2)
+        rows.append([
+            rid,
+            mid,
+            "INACTIVE_PRE25",
+            vert,
+            _fmt_date(md, rng.random() < 0.4),
+            f"{vol_chf:.2f}",
+            f"{x_val:.2f}",
+            f"{loss_chf:.2f}",
+        ])
+
+    # Small batch of CANCELLED / TEST_SANDBOX rows (45 rows, excluded per mandate)
+    for k in range(45):
+        t = int(rng.integers(0, n_t))
+        md = WD.month_end_date(t)
+        rid = f"CNP-{md.strftime('%y%m')}-{int(rec_nums[rec_ptr]):07d}"
+        rec_ptr += 1
+        mid = f"LMC-SBX{int(rng.integers(1001, 9989)):04d}"
+        vert = C.VERTICALS[int(rng.integers(0, len(C.VERTICALS)))]
+        st_lbl = "TEST_SANDBOX" if (k % 2 == 0) else "CANCELLED"
+        vol_chf = round(float(rng.uniform(1200.0, 48000.0)), 2)
+        x_val = round(float(rng.uniform(4.0, 24.0)), 2)
+        loss_chf = round(float(rng.uniform(0.0, 1250.0)), 2)
+        rows.append([
+            rid,
+            mid,
+            st_lbl,
+            vert,
+            _fmt_date(md, rng.random() < 0.35),
+            f"{vol_chf:.2f}",
+            f"{x_val:.2f}",
+            f"{loss_chf:.2f}",
+        ])
+
+    # Realistic non-alphabetical export ordering (shuffled within billing export chunks)
+    perm = rng.permutation(len(rows))
+    rows = [rows[int(i)] for i in perm]
+
+    header = [
+        "record_id",
+        "merchant_id",
+        "account_status",
+        "vertical_tier",
+        "month_date",
+        "gross_cnp_volume_chf",
+        "challenge_rate_pct",
+        "cnp_fraud_loss_chf",
     ]
-    _fill_sheet(
-        ws1,
-        [
-            "rail",
-            "rail_display_name",
-            "active_panel_fy25_fy27_wallets",
-            "projected_fy28_active_wallets",
-            "cost_centre",
-            "signoff_date",
-        ],
-        rows1,
-        [18, 24, 30, 30, 14, 15],
-        num_fmts={3: "#,##0", 4: "#,##0"},
-    )
+    return _write_csv(os.path.join(out_dir, WD.FILES["cnp"]), header, rows)
 
-    # Sheet 2: endpoint_count_forecast
-    ws2 = wb.create_sheet("endpoint_count_forecast")
-    gw_clusters = {
-        "payid_p2p": "SYD-API-01",
-        "qr_merchant": "SYD-API-02",
-        "outbound_remit": "MEL-API-01",
-        "gig_payout": "MEL-API-02",
-    }
-    rows2 = [
-        [
-            r,
-            WD.RAIL_LABELS[r],
-            int(WD.N_ENDPOINTS_RAIL),
-            int(WD.S2_RAIL_PARAMS[r]["e_fy28"]),
-            gw_clusters[r],
-            WD.PERSONAS["ops"][0],
-            "2027-06-26",
-        ]
-        for r in WD.RAILS
+
+def write_scheme_telemetry(out_dir, w, rng):
+    """4. swiss_scheme_quarterly_telemetry.csv: 192 historical rows (2024Q1-2027Q4) + 12 2028_OUTLOOK rows."""
+    d1 = w["d1"]
+    R_vq = d1["R_vq"]  # shape (12, 12) for 2025Q1..2027Q4
+
+    # Realistic base levels per vertical for routine scheme telemetry columns (uncorrelated with R drift)
+    base_interchange = np.array([29.4, 31.8, 27.6, 30.2, 34.5, 36.1, 24.8, 26.9, 25.3, 28.1, 30.7, 33.4])
+    base_latency = np.array([312.0, 328.0, 345.0, 359.0, 388.0, 404.0, 296.0, 315.0, 284.0, 299.0, 336.0, 352.0])
+    base_mkt_fraud = np.array([112.0, 134.0, 98.0, 118.0, 126.0, 149.0, 84.0, 102.0, 76.0, 91.0, 108.0, 129.0])
+    base_cb = np.array([0.42, 0.56, 0.39, 0.48, 0.51, 0.64, 0.27, 0.35, 0.31, 0.38, 0.44, 0.53])
+    base_ticket = np.array([68.5, 54.2, 412.0, 348.0, 289.0, 241.0, 625.0, 488.0, 42.8, 36.4, 134.5, 112.0])
+
+    quarters_2024 = ["2024Q1", "2024Q2", "2024Q3", "2024Q4"]
+    quarters_25_27 = [f"{y}Q{q}" for y in (2025, 2026, 2027) for q in (1, 2, 3, 4)]
+
+    rows = []
+    # 2024Q1..2024Q4 (pre-window routine history, 48 rows)
+    for qi, qlbl in enumerate(quarters_2024):
+        for vi, vert in enumerate(C.VERTICALS):
+            r_val = round(float(C.R_INIT[vi] - (4 - qi) * C.R_QDRIFT[vi]), 2)
+            rows.append([
+                vert,
+                qlbl,
+                f"{r_val:.2f}",
+                f"{base_interchange[vi] + rng.normal(0.0, 1.4):.2f}",
+                f"{base_latency[vi] + rng.normal(0.0, 18.0):.1f}",
+                f"{base_mkt_fraud[vi] + rng.normal(0.0, 9.5):.2f}",
+                f"{max(0.12, base_cb[vi] + rng.normal(0.0, 0.05)):.3f}",
+                f"{max(15.0, base_ticket[vi] * rng.uniform(0.93, 1.07)):.2f}",
+            ])
+
+    # 2025Q1..2027Q4 (exact core.py R_vq, 144 rows)
+    for qi, qlbl in enumerate(quarters_25_27):
+        for vi, vert in enumerate(C.VERTICALS):
+            r_val = round(float(R_vq[vi, qi]), 2)
+            rows.append([
+                vert,
+                qlbl,
+                f"{r_val:.2f}",
+                f"{base_interchange[vi] + rng.normal(0.0, 1.4):.2f}",
+                f"{base_latency[vi] + rng.normal(0.0, 18.0):.1f}",
+                f"{base_mkt_fraud[vi] + rng.normal(0.0, 9.5):.2f}",
+                f"{max(0.12, base_cb[vi] + rng.normal(0.0, 0.05)):.3f}",
+                f"{max(15.0, base_ticket[vi] * rng.uniform(0.93, 1.07)):.2f}",
+            ])
+
+    # 2028_OUTLOOK (exact core.py R_2028, 12 rows)
+    for vi, vert in enumerate(C.VERTICALS):
+        r_val = round(float(C.R_2028[vi]), 2)
+        rows.append([
+            vert,
+            "2028_OUTLOOK",
+            f"{r_val:.2f}",
+            f"{base_interchange[vi] + rng.normal(0.0, 1.1):.2f}",
+            f"{base_latency[vi] + rng.normal(0.0, 14.0):.1f}",
+            f"{base_mkt_fraud[vi] + rng.normal(0.0, 8.0):.2f}",
+            f"{max(0.12, base_cb[vi] + rng.normal(0.0, 0.04)):.3f}",
+            f"{max(15.0, base_ticket[vi] * rng.uniform(0.95, 1.05)):.2f}",
+        ])
+
+    # Non-alphabetical order (by quarter, shuffled vertical order per quarter)
+    header = [
+        "vertical_tier",
+        "quarter",
+        "market_3ds_challenge_rate_pct",
+        "scheme_interchange_bps",
+        "scheme_auth_latency_ms",
+        "market_fraud_bps",
+        "chargeback_ratio_pct",
+        "avg_ticket_chf",
     ]
-    _fill_sheet(
-        ws2,
+    return _write_csv(os.path.join(out_dir, WD.FILES["scheme"]), header, rows)
+
+
+def write_wire_alerts_and_recalls(out_dir, w, rng):
+    """5. instant_wire_alerts_2025_2027.csv (~35k rows) and
+    6. recall_settlement_log_2025_2027.csv (~24.8k rows).
+    Exact second-level calendar timestamps, 100.0% strict FIFO review starts,
+    zero pre-computed wait/handle/burst columns."""
+    s2 = w["s2_cal"]
+    n_all = len(s2["ts"])
+    alert_nums = _irregular_nums(rng, n_all, start=3084100, step_lo=4, step_hi=47)
+    alert_ids = []
+    alert_rows = []
+
+    for i in range(n_all):
+        ts_dt = WD.minutes_to_dt(s2["ts"][i])
+        aid = f"WIR-{ts_dt.strftime('%y%m')}-{int(alert_nums[i]):07d}"
+        alert_ids.append(aid)
+        style = int(rng.choice([0, 1, 2], p=[0.46, 0.36, 0.18]))
+        cor_str = _drift_str(C.CORRIDORS[int(s2["cor"][i])], rng, prob=0.012)
+        mod_str = C.MODULES[int(s2["mod"][i])]
+        alert_rows.append([
+            aid,
+            _fmt_ts(ts_dt, style),
+            cor_str,
+            mod_str,
+            f"{float(s2['sc'][i]):.6f}",
+            f"{float(s2['amt'][i]):.2f}",
+            str(int(s2["frd"][i])),
+        ])
+
+    # Add ~1.2% exact alert_id duplicate gateway retries
+    n_dup_a = int(round(0.012 * n_all))
+    dup_a = rng.choice(n_all, size=n_dup_a, replace=False)
+    for idx in dup_a:
+        alert_rows.append(list(alert_rows[int(idx)]))
+
+    # Slight out-of-order gateway export jitter (still chronological by day, mixed within day)
+    perm_a = rng.permutation(len(alert_rows))
+    alert_rows = [alert_rows[int(i)] for i in perm_a]
+
+    n_alert_written = _write_csv(
+        os.path.join(out_dir, WD.FILES["wire_alerts"]),
         [
-            "rail",
-            "rail_display_name",
-            "active_fy25_fy27_endpoints",
-            "projected_fy28_active_endpoints",
-            "api_gateway_cluster",
-            "owner",
-            "signoff_date",
+            "alert_id",
+            "tx_ts",
+            "corridor",
+            "trigger_module",
+            "trigger_score",
+            "wire_amount_chf",
+            "is_confirmed_fraud",
         ],
-        rows2,
-        [18, 24, 26, 30, 20, 18, 15],
-        num_fmts={3: "#,##0", 4: "#,##0"},
+        alert_rows,
     )
 
-    # Sheet 3: dispute_volume_growth
-    ws3 = wb.create_sheet("dispute_volume_growth")
-    rows3 = [
-        [
-            r,
-            WD.RAIL_LABELS[r],
-            int(WD.N_ACCOUNTS_RAIL),
-            float(WD.S3_RAIL_PARAMS[r]["growth_fy28"]),
-            WD.PERSONAS["treasury"][0],
-            "2027-06-27",
-        ]
-        for r in WD.RAILS
-    ]
-    _fill_sheet(
-        ws3,
-        [
-            "rail",
-            "rail_display_name",
-            "active_clearing_accounts_fy25_fy27",
-            "fy28_dispute_growth_multiplier",
-            "owner",
-            "signoff_date",
-        ],
-        rows3,
-        [18, 24, 34, 30, 18, 15],
-        num_fmts={3: "#,##0", 4: "0.00"},
-    )
+    # Recall settlement log (historical legacy baseline manual reviews ONLY)
+    bm = s2["base_mask"]
+    base_indices = np.flatnonzero(bm)
+    n_base = len(base_indices)
+    case_nums = _irregular_nums(rng, n_base, start=7412000, step_lo=3, step_hi=39)
+    recall_rows = []
 
-    path = os.path.join(out_dir, WD.FILES["forecast_xlsx"])
-    wb.save(path)
-    c_dt, m_dt = WD.TARGET_STAMPS[WD.FILES["forecast_xlsx"]]
-    postprocess.normalize_ooxml(
-        path,
-        creator=WD.PERSONAS["treasury"][0],
-        last_by=WD.PERSONAS["analytics"][0],
-        created=WD.iso_z(c_dt),
-        modified=WD.iso_z(m_dt),
-        title="CoralPay FY2027/28 NPP Operating Volume Forecast",
-        excel=True,
-        company=WD.ORG,
-    )
-
-
-def _write_step1_files(out_dir, d1, rng_fmt):
-    """Write wallet_pkyc_registry_fy25_fy27.csv and pkyc_wallet_reviews_fy25_fy27.csv (WLT-)."""
-    states_au = ["NSW", "VIC", "QLD", "WA", "SA", "ACT"]
-    state_probs = [0.36, 0.29, 0.16, 0.10, 0.06, 0.03]
-    bsb_pool = ["802-985", "923-100", "732-000", "062-000", "083-004", "032-000", "013-006"]
-    tiers = ["TIER_1_RETAIL", "TIER_2_ENHANCED", "TIER_3_COMMERCIAL"]
-    closed_counts = {
-        "payid_p2p": 412,
-        "qr_merchant": 537,
-        "outbound_remit": 468,
-        "gig_payout": 397,
-    }
-    n_active_total = len(WD.RAILS) * WD.N_WALLETS_HIST
-    n_closed_total = sum(closed_counts.values())
-    all_wids = _irregular_ids(rng_fmt, "WLT-", n_active_total + n_closed_total, 108410, 3, 21, 8)
-    perm_wids = rng_fmt.permutation(len(all_wids))
-    all_wids = [all_wids[int(i)] for i in perm_wids]
-
-    wid_map = {}
-    registry_rows = []
-    pos = 0
-    for r in WD.RAILS:
-        for idx in range(WD.N_WALLETS_HIST):
-            wid = all_wids[pos]
-            pos += 1
-            wid_map[(r, idx)] = wid
-            days_before = int(rng_fmt.integers(4, 1180))
-            ob = dt.date(2024, 6, 30) - dt.timedelta(days=days_before)
-            st = str(rng_fmt.choice(states_au, p=state_probs))
-            bsb = str(rng_fmt.choice(bsb_pool))
-            tier = (
-                "TIER_3_COMMERCIAL"
-                if r == "qr_merchant" and rng_fmt.random() < 0.62
-                else (
-                    "TIER_2_ENHANCED"
-                    if r in ("outbound_remit", "gig_payout") and rng_fmt.random() < 0.55
-                    else str(rng_fmt.choice(tiers, p=[0.62, 0.28, 0.10]))
-                )
-            )
-            registry_rows.append({
-                "wallet_id": wid,
-                "rail": r,
-                "panel_status": "ACTIVE_FY25_FY27",
-                "onboarded_date": ob.isoformat(),
-                "closed_date": "",
-                "state_territory": st,
-                "bsb_prefix": bsb,
-                "kyc_tier": tier,
-            })
-        for _ in range(closed_counts[r]):
-            wid = all_wids[pos]
-            pos += 1
-            cl_days = int(rng_fmt.integers(3, 620))
-            cl_date = dt.date(2024, 6, 30) - dt.timedelta(days=cl_days)
-            ob_date = cl_date - dt.timedelta(days=int(rng_fmt.integers(60, 740)))
-            registry_rows.append({
-                "wallet_id": wid,
-                "rail": r,
-                "panel_status": "CLOSED_PRE_FY25",
-                "onboarded_date": ob_date.isoformat(),
-                "closed_date": cl_date.isoformat(),
-                "state_territory": str(rng_fmt.choice(states_au, p=state_probs)),
-                "bsb_prefix": str(rng_fmt.choice(bsb_pool)),
-                "kyc_tier": str(rng_fmt.choice(tiers, p=[0.65, 0.25, 0.10])),
-            })
-
-    perm = rng_fmt.permutation(len(registry_rows))
-    registry_rows = [registry_rows[int(i)] for i in perm]
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["registry_csv"]),
-        [
-            "wallet_id",
-            "rail",
-            "panel_status",
-            "onboarded_date",
-            "closed_date",
-            "state_territory",
-            "bsb_prefix",
-            "kyc_tier",
-        ],
-        registry_rows,
-    )
-
-    channels_by_rail = {
-        "payid_p2p": (["PAYID_FLAG", "OSKO_VELOCITY", "PERIODIC_SWEEP", "PARTNER_RFI"], [0.38, 0.31, 0.19, 0.12]),
-        "qr_merchant": (["MERCHANT_SETTLE", "POS_DISPUTE", "OSKO_VELOCITY", "PERIODIC_SWEEP"], [0.42, 0.28, 0.18, 0.12]),
-        "outbound_remit": (["CORRIDOR_SCREEN", "PARTNER_RFI", "PERIODIC_SWEEP", "OSKO_VELOCITY"], [0.36, 0.30, 0.22, 0.12]),
-        "gig_payout": (["BATCH_PAYOUT_CHK", "PERIODIC_SWEEP", "PARTNER_RFI", "OSKO_VELOCITY"], [0.39, 0.27, 0.21, 0.13]),
-    }
-
-    raw_reviews = []
-    for r in WD.RAILS:
-        dr = d1[r]
-        w_ids = dr["w_ids"]
-        r_times = dr["r_times"]
-        r_states = dr["r_states"]
-        n_rev = len(w_ids)
-
-        t_secs = np.clip(np.rint(r_times * 365.0 * 86400.0).astype(np.int64), 1, WD.HIST_SECONDS - 1)
-        for i in range(1, n_rev):
-            if w_ids[i] == w_ids[i - 1] and t_secs[i] <= t_secs[i - 1]:
-                t_secs[i] = min(int(t_secs[i - 1]) + 1, WD.HIST_SECONDS - 1)
-
-        n_mule = int(np.sum(r_states == 1))
-        sigma_ln = 0.22
-        target_mean_aud = dr["mean_flow_m"] * 1_000_000.0
-        raw_fl = rng_fmt.lognormal(
-            math.log(target_mean_aud) - 0.5 * sigma_ln ** 2, sigma_ln, size=n_mule
+    for j in range(n_base):
+        orig_i = int(base_indices[j])
+        t_arr = float(s2["base_ts"][j])
+        t_start = t_arr + float(s2["base_waits"][j])
+        t_end = t_arr + float(s2["base_delays"][j])
+        dt_arr = WD.minutes_to_dt(t_arr)
+        dt_start = WD.minutes_to_dt(t_start)
+        dt_end = WD.minutes_to_dt(t_end)
+        cid = f"RCL-{dt_start.strftime('%y%m')}-{int(case_nums[j]):07d}"
+        shift_band = (
+            "WEEKDAY_PEAK_8"
+            if (dt_start.weekday() < 5 and 8 <= dt_start.hour < 18)
+            else "CORE_24X7_4"
         )
-        scaled_fl = np.round(raw_fl * (target_mean_aud / float(raw_fl.mean())), 2)
-        resid = round(target_mean_aud * n_mule - float(np.sum(scaled_fl)), 2)
-        scaled_fl[0] = round(float(scaled_fl[0]) + resid, 2)
+        style = int(rng.choice([0, 1, 2], p=[0.48, 0.34, 0.18]))
+        recall_rows.append([
+            cid,
+            alert_ids[orig_i],
+            _drift_str(C.CORRIDORS[int(s2["base_cor"][j])], rng, prob=0.010),
+            _fmt_ts(dt_arr, style),
+            _fmt_ts(dt_start, style),
+            _fmt_ts(dt_end, style),
+            shift_band,
+            f"{float(s2['base_amt'][j]):.2f}",
+            str(int(s2["base_frd"][j])),
+            f"{float(s2['base_rec_chf'][j]):.2f}",
+        ])
 
-        ch_names, ch_probs = channels_by_rail[r]
-        ch_draws = rng_fmt.choice(ch_names, size=n_rev, p=ch_probs)
-        au_flags = rng_fmt.random(n_rev) < 0.37
+    # Add ~1.0% exact case_id duplicate settlement retries
+    n_dup_r = int(round(0.010 * n_base))
+    dup_r = rng.choice(n_base, size=n_dup_r, replace=False)
+    for idx in dup_r:
+        recall_rows.append(list(recall_rows[int(idx)]))
 
-        mule_pos = 0
-        for i in range(n_rev):
-            ts_utc = WD.HIST_START_UTC + dt.timedelta(seconds=int(t_secs[i]))
-            st = int(r_states[i])
-            if st == 1:
-                fl_str = f"{scaled_fl[mule_pos]:.2f}"
-                mule_pos += 1
-                st_label = "ACTIVE_MULE"
-            else:
-                fl_str = ""
-                st_label = "STANDARD"
-            raw_reviews.append((
-                int(t_secs[i]),
-                wid_map[(r, int(w_ids[i]))],
-                r,
-                _fmt_ts_mixed(ts_utc, bool(au_flags[i])),
-                st_label,
-                fl_str,
-                str(ch_draws[i]),
-            ))
+    perm_r = rng.permutation(len(recall_rows))
+    recall_rows = [recall_rows[int(i)] for i in perm_r]
 
-    raw_reviews.sort(key=lambda x: (x[0], x[1]))
-    n_uniq_rev = len(raw_reviews)
-    rev_ids = _irregular_ids(rng_fmt, "PKR-", n_uniq_rev, 24070112, 3, 23, 9)
-
-    review_rows = []
-    for i, rec in enumerate(raw_reviews):
-        review_rows.append({
-            "review_id": rev_ids[i],
-            "wallet_id": rec[1],
-            "rail": rec[2],
-            "review_timestamp": rec[3],
-            "verified_state": rec[4],
-            "verified_annual_illicit_aud": rec[5],
-            "trigger_channel": rec[6],
-        })
-
-    n_dup_rev = int(round(0.012 * n_uniq_rev))
-    dup_indices = rng_fmt.choice(n_uniq_rev, size=n_dup_rev, replace=False)
-    for idx in dup_indices:
-        review_rows.append(dict(review_rows[int(idx)]))
-
-    dup_order = np.concatenate([
-        np.arange(n_uniq_rev, dtype=float),
-        dup_indices.astype(float) + rng_fmt.uniform(0.2, 45.0, size=n_dup_rev),
-    ])
-    final_idx = np.argsort(dup_order, kind="mergesort")
-    review_rows = [review_rows[int(i)] for i in final_idx]
-
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["reviews_csv"]),
+    n_recall_written = _write_csv(
+        os.path.join(out_dir, WD.FILES["recall_log"]),
         [
-            "review_id",
-            "wallet_id",
-            "rail",
-            "review_timestamp",
-            "verified_state",
-            "verified_annual_illicit_aud",
-            "trigger_channel",
+            "case_id",
+            "alert_id",
+            "corridor",
+            "tx_ts",
+            "review_start_ts",
+            "review_end_ts",
+            "desk_shift_band",
+            "wire_amount_chf",
+            "is_confirmed_fraud",
+            "recovered_chf",
         ],
-        review_rows,
+        recall_rows,
     )
-    return {
-        "registry_total": len(registry_rows),
-        "registry_active": n_active_total,
-        "registry_closed_pre_fy25": n_closed_total,
-        "reviews_total": len(review_rows),
-        "reviews_unique": n_uniq_rev,
-        "reviews_dups": n_dup_rev,
-    }
+    return n_alert_written, n_recall_written
 
 
-def _write_step2_files(out_dir, d2, rng_fmt):
-    """Write endpoint_security_audits_fy25_fy27.csv and endpoint_weekly_claims_fy25_fy27.csv (END-).
-    Strictly ZERO tier, cadence, remediation_reset, is_audit, tau, or scam_split columns."""
-    n_ep_total = len(WD.RAILS) * WD.N_ENDPOINTS_RAIL
-    all_eids = _irregular_ids(rng_fmt, "END-", n_ep_total, 410900, 5, 29, 7)
-    # Randomly permute END- IDs across all rails and cadence cohorts so numeric ID never reveals cohort!
-    perm_e = rng_fmt.permutation(n_ep_total)
-    all_eids = [all_eids[int(i)] for i in perm_e]
-
-    eid_map = {}
-    pos = 0
-    for r in WD.RAILS:
-        for ei in range(WD.N_ENDPOINTS_RAIL):
-            eid_map[(r, ei)] = all_eids[pos]
-            pos += 1
-
-    week_dates = [WD.HIST_START_DATE + dt.timedelta(days=7 * w) for w in range(WD.W_S2)]
-    audit_teams = ["SYD-SEC-01", "SYD-SEC-02", "MEL-SEC-01", "MEL-SEC-02", "BNE-SEC-01"]
-    team_probs = [0.27, 0.23, 0.22, 0.18, 0.10]
-
-    # 1. Periodic forensic endpoint security audits
-    raw_audits = []
-    for r in WD.RAILS:
-        dr = d2[r]
-        is_aud = dr["is_audit"]
-        s_aud = dr["S_audit_obs"]
-        for ei in range(WD.N_ENDPOINTS_RAIL):
-            eid = eid_map[(r, ei)]
-            aud_wks = np.where(is_aud[ei])[0]
-            for w in aud_wks:
-                w_int = int(w)
-                raw_audits.append((
-                    w_int,
-                    eid,
-                    r,
-                    week_dates[w_int],
-                    round(float(s_aud[ei, w_int]), 2),
-                ))
-
-    raw_audits.sort(key=lambda x: (x[0], x[1]))
-    n_uniq_aud = len(raw_audits)
-    aud_ids = _irregular_ids(rng_fmt, "ESA-", n_uniq_aud, 712040, 3, 21, 8)
-    au_flags = rng_fmt.random(n_uniq_aud) < 0.36
-    teams_draw = rng_fmt.choice(audit_teams, size=n_uniq_aud, p=team_probs)
-
-    audit_rows = []
-    for i, rec in enumerate(raw_audits):
-        audit_rows.append({
-            "audit_id": aud_ids[i],
-            "endpoint_id": rec[1],
-            "rail": rec[2],
-            "audit_week_start": _fmt_date_mixed(rec[3], bool(au_flags[i])),
-            "week_idx": rec[0],
-            "verified_compromised_scam_aud": f"{rec[4]:.2f}",
-            "audit_team_ref": str(teams_draw[i]),
-        })
-
-    n_dup_aud = int(round(0.014 * n_uniq_aud))
-    dup_aidx = rng_fmt.choice(n_uniq_aud, size=n_dup_aud, replace=False)
-    for idx in dup_aidx:
-        audit_rows.append(dict(audit_rows[int(idx)]))
-    a_ord = np.concatenate([
-        np.arange(n_uniq_aud, dtype=float),
-        dup_aidx.astype(float) + rng_fmt.uniform(0.3, 24.0, size=n_dup_aud),
-    ])
-    audit_rows = [audit_rows[int(i)] for i in np.argsort(a_ord, kind="mergesort")]
-
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["ep_audits_csv"]),
-        [
-            "audit_id",
-            "endpoint_id",
-            "rail",
-            "audit_week_start",
-            "week_idx",
-            "verified_compromised_scam_aud",
-            "audit_team_ref",
-        ],
-        audit_rows,
+def write_shift_roster(out_dir):
+    """7. desk_shift_roster_2028.csv: 168 rows (7 days x 24 CET hours)."""
+    rows = []
+    for d_idx, d_name in enumerate(WD.DOW_NAMES):
+        for h in range(24):
+            staff = 8 if (d_idx < 5 and 8 <= h < 18) else 4
+            rows.append([d_name, str(h), str(staff)])
+    return _write_csv(
+        os.path.join(out_dir, WD.FILES["roster"]),
+        ["day_of_week", "hour_cet", "analysts_on_duty"],
+        rows,
     )
 
-    # 2. Continuous weekly commercial-endpoint claims and settlement ledger (640 x 156 = 99,840 unique)
-    raw_claims = []
-    for r in WD.RAILS:
-        dr = d2[r]
-        U = dr["U_obs"]
-        vol = dr["vol_obs"]
-        bd = dr["bill_disp"]
-        for ei in range(WD.N_ENDPOINTS_RAIL):
-            eid = eid_map[(r, ei)]
-            for w in range(WD.W_S2):
-                raw_claims.append((
-                    w,
-                    eid,
-                    r,
-                    week_dates[w].isoformat(),
-                    round(float(U[ei, w]), 2),
-                    round(float(vol[ei, w]), 2),
-                    round(float(bd[ei, w]), 2),
-                ))
 
-    raw_claims.sort(key=lambda x: (x[0], x[1]))
-    n_uniq_cl = len(raw_claims)
-    cl_ids = _irregular_ids(rng_fmt, "EWC-", n_uniq_cl, 1840200, 3, 23, 9)
+def write_bustout_and_lifecycle(out_dir, w, rng):
+    """8. portfolio_bustout_monthly_2025_2027.csv (~1,460 rows, no openings/closures columns) and
+    9. merchant_lifecycle_events_2025_2027.csv (~111,600 rows, exact opening/closing timestamps)."""
+    s3 = w["s3_exact"]
+    n_p, n_t = s3["opens"].shape
 
-    claim_rows = []
-    for i, rec in enumerate(raw_claims):
-        claim_rows.append({
-            "claim_week_id": cl_ids[i],
-            "endpoint_id": rec[1],
-            "rail": rec[2],
-            "week_start_date": rec[3],
-            "week_idx": rec[0],
-            "total_unauth_claims_aud": f"{rec[4]:.2f}",
-            "settled_volume_aud": f"{rec[5]:.2f}",
-            "billing_disputes_aud": f"{rec[6]:.2f}",
-        })
+    # 8. Monthly bust-out panel
+    m_nums = _irregular_nums(rng, n_p * n_t, start=602100, step_lo=5, step_hi=41)
+    ptr = 0
+    b_rows = []
+    for t in range(n_t):
+        md = WD.month_end_date(t)
+        for p in range(n_p):
+            sp = WD.SUB_PORTFOLIOS[p]
+            mid = f"MBS-{md.strftime('%y%m')}-{int(m_nums[ptr]):06d}"
+            ptr += 1
+            vol_chf = round(float(s3["vol_chf_m"][p, t]) * 1e6, 2)
+            loss_chf = float(s3["loss_chf"][p, t])
+            row = [
+                mid,
+                sp["sub_portfolio_id"],
+                _drift_str(sp["segment"], rng, prob=0.012),
+                _fmt_date(md, rng.random() < 0.38),
+                f"{float(s3['stock'][p, t]):.1f}",
+                f"{vol_chf:.2f}",
+                f"{loss_chf:.2f}",
+            ]
+            b_rows.append(row)
 
-    n_dup_cl = int(round(0.011 * n_uniq_cl))
-    dup_cidx = rng_fmt.choice(n_uniq_cl, size=n_dup_cl, replace=False)
-    for idx in dup_cidx:
-        claim_rows.append(dict(claim_rows[int(idx)]))
-    c_ord = np.concatenate([
-        np.arange(n_uniq_cl, dtype=float),
-        dup_cidx.astype(float) + rng_fmt.uniform(0.2, 40.0, size=n_dup_cl),
-    ])
-    claim_rows = [claim_rows[int(i)] for i in np.argsort(c_ord, kind="mergesort")]
+    # Add ~1.2% exact monthly_id duplicates
+    n_dup_b = int(round(0.012 * len(b_rows)))
+    dup_b = rng.choice(len(b_rows), size=n_dup_b, replace=False)
+    for idx in dup_b:
+        b_rows.append(list(b_rows[int(idx)]))
 
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["ep_claims_csv"]),
+    perm_b = rng.permutation(len(b_rows))
+    b_rows = [b_rows[int(i)] for i in perm_b]
+
+    n_b_written = _write_csv(
+        os.path.join(out_dir, WD.FILES["bustout"]),
         [
-            "claim_week_id",
-            "endpoint_id",
-            "rail",
-            "week_start_date",
-            "week_idx",
-            "total_unauth_claims_aud",
-            "settled_volume_aud",
-            "billing_disputes_aud",
+            "monthly_id",
+            "sub_portfolio_id",
+            "segment",
+            "month_date",
+            "active_merchants",
+            "monthly_volume_chf",
+            "bustout_loss_chf",
         ],
-        claim_rows,
-    )
-    return {
-        "audits_total": len(audit_rows),
-        "audits_unique": n_uniq_aud,
-        "audits_dups": n_dup_aud,
-        "claims_total": len(claim_rows),
-        "claims_unique": n_uniq_cl,
-        "claims_dups": n_dup_cl,
-    }
-
-
-def _split_amount_into_claims(rng_fmt, total_aud):
-    """Split a positive account-quarter reported total into realistic individual disputed transfer
-    amounts summing identically to round(total_aud, 2) to the exact cent."""
-    tot_cents = int(round(total_aud * 100.0))
-    if tot_cents <= 0:
-        return []
-    # Average individual disputed transfer ~$3,200-$3,600 (matches ~28k-29k total rows)
-    est_k = max(1, int(round(total_aud / 3550.0)))
-    if est_k == 1 or tot_cents < 60000:
-        return [tot_cents / 100.0]
-    weights = rng_fmt.gamma(2.2, 1.0, size=est_k)
-    weights /= float(np.sum(weights))
-    parts = np.maximum(np.rint(weights * tot_cents).astype(np.int64), 10000)
-    diff = tot_cents - int(np.sum(parts))
-    # Adjust largest piece by residual cents so sum is exact to the cent
-    idx_max = int(np.argmax(parts))
-    if parts[idx_max] + diff >= 10000:
-        parts[idx_max] += diff
-    else:
-        return [tot_cents / 100.0]
-    return [int(c) / 100.0 for c in parts]
-
-
-def _write_step3_files(out_dir, d3, rng_fmt):
-    """Write npp_disputed_transfers_fy25_fy27.csv and account_auth_posture_fy25_fy27.csv (ACC-).
-    Strictly ZERO ground-truth fraud-type, anomalous_logins, fido2_flag, or target loss columns."""
-    n_acc_total = len(WD.RAILS) * WD.N_ACCOUNTS_RAIL
-    all_aids = _irregular_ids(rng_fmt, "ACC-", n_acc_total, 7120400, 3, 23, 8)
-    perm_a = rng_fmt.permutation(n_acc_total)
-    all_aids = [all_aids[int(i)] for i in perm_a]
-
-    aid_map = {}
-    pos = 0
-    for r in WD.RAILS:
-        for ai in range(WD.N_ACCOUNTS_RAIL):
-            aid_map[(r, ai)] = all_aids[pos]
-            pos += 1
-
-    # 1. Quarterly authentication posture telemetry (6,000 x 12 = 72,000 unique rows)
-    raw_posture = []
-    for r in WD.RAILS:
-        dr = d3[r]
-        V = dr["V_iq"]
-        x = dr["x_iq"]
-        # Benign realistic operational telemetry columns (zero leakage, realistic noise)
-        lat_ms = np.clip(205.0 + 42.0 * x + rng_fmt.normal(0.0, 38.0, size=V.shape), 88.0, 560.0)
-        mfa_cnt = np.maximum(
-            3,
-            np.rint((V / 4800.0) * rng_fmt.lognormal(0.0, 0.45, size=V.shape)).astype(np.int64),
-        )
-        dev_cnt = np.clip(
-            1 + rng_fmt.poisson(1.15 + 0.35 * np.log1p(V / 500000.0)),
-            1,
-            8,
-        )
-        for q in range(WD.Q_S3):
-            qid = WD.QUARTER_IDS[q]
-            for ai in range(WD.N_ACCOUNTS_RAIL):
-                aid = aid_map[(r, ai)]
-                x_val = float(x[ai, q])
-                raw_posture.append((
-                    q,
-                    aid,
-                    r,
-                    qid,
-                    round(float(V[ai, q]), 2),
-                    0.0 if x_val == 0.0 else round(x_val, 4),
-                    round(float(lat_ms[ai, q]), 1),
-                    int(mfa_cnt[ai, q]),
-                    int(dev_cnt[ai, q]),
-                ))
-
-    raw_posture.sort(key=lambda rec: (rec[0], rec[1]))
-    n_uniq_pos = len(raw_posture)
-    pos_ids = _irregular_ids(rng_fmt, "AAP-", n_uniq_pos, 3204100, 3, 21, 9)
-
-    posture_rows = []
-    for i, rec in enumerate(raw_posture):
-        posture_rows.append({
-            "posture_id": pos_ids[i],
-            "account_id": rec[1],
-            "rail": rec[2],
-            "quarter_id": rec[3],
-            "quarterly_npp_outflow_aud": f"{rec[4]:.2f}",
-            "legacy_sms_session_share": f"{rec[5]:.4f}",
-            "avg_auth_latency_ms": f"{rec[6]:.1f}",
-            "mfa_challenge_count": rec[7],
-            "registered_device_count": rec[8],
-        })
-
-    n_dup_pos = int(round(0.010 * n_uniq_pos))
-    dup_pidx = rng_fmt.choice(n_uniq_pos, size=n_dup_pos, replace=False)
-    for idx in dup_pidx:
-        posture_rows.append(dict(posture_rows[int(idx)]))
-    p_ord = np.concatenate([
-        np.arange(n_uniq_pos, dtype=float),
-        dup_pidx.astype(float) + rng_fmt.uniform(0.3, 35.0, size=n_dup_pos),
-    ])
-    posture_rows = [posture_rows[int(i)] for i in np.argsort(p_ord, kind="mergesort")]
-
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["auth_posture_csv"]),
-        [
-            "posture_id",
-            "account_id",
-            "rail",
-            "quarter_id",
-            "quarterly_npp_outflow_aud",
-            "legacy_sms_session_share",
-            "avg_auth_latency_ms",
-            "mfa_challenge_count",
-            "registered_device_count",
-        ],
-        posture_rows,
+        b_rows,
     )
 
-    # 2. Confirmed disputed instant-transfer customer claims (exact cent-level sum to y_rep_ato, y_rep_scam)
-    raw_disputes = []
-    for r in WD.RAILS:
-        dr = d3[r]
-        y_ra = dr["y_rep_ato"]
-        y_rs = dr["y_rep_scam"]
-        for q, (qid, q_start, q_end) in enumerate(WD.QUARTERS):
-            q_days = (q_end - q_start).days + 1
-            for ai in range(WD.N_ACCOUNTS_RAIL):
-                aid = aid_map[(r, ai)]
-                val_ato = float(y_ra[ai, q])
-                if val_ato > 0.005:
-                    for amt in _split_amount_into_claims(rng_fmt, val_ato):
-                        d_off = int(rng_fmt.integers(0, q_days))
-                        c_date = q_start + dt.timedelta(days=d_off)
-                        raw_disputes.append((c_date, aid, r, qid, amt, "UNAUTHORISED_ATO"))
-                val_scam = float(y_rs[ai, q])
-                if val_scam > 0.005:
-                    for amt in _split_amount_into_claims(rng_fmt, val_scam):
-                        d_off = int(rng_fmt.integers(0, q_days))
-                        c_date = q_start + dt.timedelta(days=d_off)
-                        raw_disputes.append((c_date, aid, r, qid, amt, "COACHED_APP_SCAM"))
+    # 9. Individual merchant lifecycle events reconciling 100.0% onto s3_exact
+    s0_int = s3["s0_int"]
+    opens = s3["opens"]
+    closes = s3["closes"]
 
-    raw_disputes.sort(key=lambda rec: (rec[0], rec[1], rec[5]))
-    n_uniq_disp = len(raw_disputes)
-    disp_ids = _irregular_ids(rng_fmt, "DTC-", n_uniq_disp, 5109200, 3, 21, 9)
-    au_flags = rng_fmt.random(n_uniq_disp) < 0.36
+    total_events = int(s0_int.sum() + opens.sum())
+    n_pre25 = 1200
+    n_sbx = 60
+    lc_nums = _irregular_nums(rng, total_events + n_pre25 + n_sbx, start=8100400, step_lo=3, step_hi=31)
+    mc_nums = _irregular_nums(rng, total_events + n_pre25 + n_sbx, start=4012000, step_lo=4, step_hi=37)
+    # Shuffle merchant numeric pool so IDs are uncorrelated with sub-portfolio or chronological order
+    rng.shuffle(mc_nums)
 
-    dispute_rows = []
-    for i, rec in enumerate(raw_disputes):
-        dispute_rows.append({
-            "claim_id": disp_ids[i],
-            "account_id": rec[1],
-            "rail": rec[2],
-            "claim_date": _fmt_date_mixed(rec[0], bool(au_flags[i])),
-            "quarter_id": rec[3],
-            "amount_aud": f"{rec[4]:.2f}",
-            "claimant_reported_type": rec[5],
-        })
+    ev_ptr = 0
+    lc_rows = []
+    pre_start_epoch = dt.datetime(2021, 1, 4, 8, 0, 0)
+    pre_span_sec = int((dt.datetime(2024, 12, 30, 17, 30, 0) - pre_start_epoch).total_seconds())
 
-    n_dup_disp = int(round(0.013 * n_uniq_disp))
-    dup_didx = rng_fmt.choice(n_uniq_disp, size=n_dup_disp, replace=False)
-    for idx in dup_didx:
-        dispute_rows.append(dict(dispute_rows[int(idx)]))
-    d_ord = np.concatenate([
-        np.arange(n_uniq_disp, dtype=float),
-        dup_didx.astype(float) + rng_fmt.uniform(0.3, 30.0, size=n_dup_disp),
-    ])
-    dispute_rows = [dispute_rows[int(i)] for i in np.argsort(d_ord, kind="mergesort")]
+    for p in range(n_p):
+        sp = WD.SUB_PORTFOLIOS[p]
+        sp_id = sp["sub_portfolio_id"]
+        seg = sp["segment"]
 
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["disputes_csv"]),
+        # Initial active pool S0[p], opened in 2021-2024
+        active_pool = []
+        n0 = int(s0_int[p])
+        off_secs = rng.integers(0, pre_span_sec, size=n0)
+        for k in range(n0):
+            o_dt = pre_start_epoch + dt.timedelta(seconds=int(off_secs[k]))
+            rec = {
+                "lc_id": f"MLC-{o_dt.strftime('%y')}-{int(lc_nums[ev_ptr]):07d}",
+                "m_id": f"MRC-{int(mc_nums[ev_ptr]):07d}",
+                "sp_id": sp_id,
+                "seg": seg,
+                "opened_dt": o_dt,
+                "closed_dt": None,
+            }
+            ev_ptr += 1
+            active_pool.append(rec)
+
+        # Month-by-month openings and closures across 2025-01..2027-12
+        for t in range(n_t):
+            year = 2025 + (t // 12)
+            month = 1 + (t % 12)
+            last_day = calendar.monthrange(year, month)[1]
+            m_start = dt.datetime(year, month, 1, 7, 15, 0)
+            # Keep Dec 2027 events before 17:40 CET on Dec 31 so every event precedes export pull time
+            end_hr = 17 if (year == 2027 and month == 12) else 20
+            m_end = dt.datetime(year, month, last_day, end_hr, 35, 0)
+            span_s = int((m_end - m_start).total_seconds())
+
+            # Close c_t existing merchants from active_pool (all opened strictly before month t!)
+            c_t = int(closes[p, t])
+            close_pos = rng.choice(len(active_pool), size=c_t, replace=False)
+            close_pos_sorted = sorted(close_pos, reverse=True)
+            c_secs = rng.integers(0, span_s, size=c_t)
+            for idx_c, pos in enumerate(close_pos_sorted):
+                rec = active_pool.pop(int(pos))
+                rec["closed_dt"] = m_start + dt.timedelta(seconds=int(c_secs[idx_c]))
+                lc_rows.append(rec)
+
+            # Open o_t new merchants during month t
+            o_t = int(opens[p, t])
+            o_secs = rng.integers(0, span_s, size=o_t)
+            for idx_o in range(o_t):
+                o_dt = m_start + dt.timedelta(seconds=int(o_secs[idx_o]))
+                rec = {
+                    "lc_id": f"MLC-{o_dt.strftime('%y')}-{int(lc_nums[ev_ptr]):07d}",
+                    "m_id": f"MRC-{int(mc_nums[ev_ptr]):07d}",
+                    "sp_id": sp_id,
+                    "seg": seg,
+                    "opened_dt": o_dt,
+                    "closed_dt": None,
+                }
+                ev_ptr += 1
+                active_pool.append(rec)
+
+        # Remaining still-active merchants at 2027-12-31
+        lc_rows.extend(active_pool)
+
+    # Format active/2025-2027 rows
+    out_rows = []
+    for rec in lc_rows:
+        st_open = int(rng.choice([0, 1, 2], p=[0.46, 0.36, 0.18]))
+        open_str = _fmt_ts(rec["opened_dt"], st_open)
+        if rec["closed_dt"] is None:
+            close_str = ""
+            status = _drift_str("ACTIVE_25_27", rng, prob=0.012)
+        else:
+            st_close = int(rng.choice([0, 1, 2], p=[0.46, 0.36, 0.18]))
+            close_str = _fmt_ts(rec["closed_dt"], st_close)
+            status = _drift_str("CLOSED_25_27", rng, prob=0.012)
+        out_rows.append([
+            rec["lc_id"],
+            rec["m_id"],
+            rec["sp_id"],
+            _drift_str(rec["seg"], rng, prob=0.010),
+            open_str,
+            close_str,
+            status,
+        ])
+
+    n_in_scope = len(out_rows)
+
+    # Add ~1.1% exact lifecycle_id duplicate sync rows
+    n_dup_l = int(round(0.011 * n_in_scope))
+    dup_l = rng.choice(n_in_scope, size=n_dup_l, replace=False)
+    for idx in dup_l:
+        out_rows.append(list(out_rows[int(idx)]))
+
+    # Add 1,200 pre-2025 closed accounts (opened 2020-2023, closed 2022-2024, INACTIVE_PRE25)
+    o_pre_epoch = dt.datetime(2020, 2, 1, 8, 0, 0)
+    o_pre_span = int((dt.datetime(2023, 9, 15, 17, 0, 0) - o_pre_epoch).total_seconds())
+    for _ in range(n_pre25):
+        sp = WD.SUB_PORTFOLIOS[int(rng.integers(0, n_p))]
+        o_dt = o_pre_epoch + dt.timedelta(seconds=int(rng.integers(0, o_pre_span)))
+        max_close_s = int((dt.datetime(2024, 12, 28, 17, 0, 0) - o_dt).total_seconds())
+        c_dt = o_dt + dt.timedelta(seconds=int(rng.integers(86400 * 30, max(86400 * 31, max_close_s))))
+        lc_id = f"MLC-{o_dt.strftime('%y')}-{int(lc_nums[ev_ptr]):07d}"
+        m_id = f"MRC-{int(mc_nums[ev_ptr]):07d}"
+        ev_ptr += 1
+        st_f = int(rng.choice([0, 1], p=[0.55, 0.45]))
+        out_rows.append([
+            lc_id,
+            m_id,
+            sp["sub_portfolio_id"],
+            sp["segment"],
+            _fmt_ts(o_dt, st_f),
+            _fmt_ts(c_dt, st_f),
+            "INACTIVE_PRE25",
+        ])
+
+    # Add 60 CANCELLED / TEST_SANDBOX lifecycle rows (excluded per mandate)
+    sbx_epoch = dt.datetime(2025, 1, 10, 9, 0, 0)
+    sbx_span = int((dt.datetime(2027, 11, 20, 16, 0, 0) - sbx_epoch).total_seconds())
+    for k in range(n_sbx):
+        sp = WD.SUB_PORTFOLIOS[int(rng.integers(0, n_p))]
+        o_dt = sbx_epoch + dt.timedelta(seconds=int(rng.integers(0, sbx_span)))
+        c_dt = o_dt + dt.timedelta(days=int(rng.integers(2, 25)))
+        lc_id = f"MLC-{o_dt.strftime('%y')}-{int(lc_nums[ev_ptr]):07d}"
+        m_id = f"MRC-{int(mc_nums[ev_ptr]):07d}"
+        ev_ptr += 1
+        out_rows.append([
+            lc_id,
+            m_id,
+            sp["sub_portfolio_id"],
+            sp["segment"],
+            _fmt_ts(o_dt, 0),
+            _fmt_ts(c_dt, 0) if (k % 3 != 0) else "",
+            "CANCELLED" if (k % 2 == 0) else "TEST_SANDBOX",
+        ])
+
+    perm_l = rng.permutation(len(out_rows))
+    out_rows = [out_rows[int(i)] for i in perm_l]
+
+    n_l_written = _write_csv(
+        os.path.join(out_dir, WD.FILES["lifecycle"]),
         [
-            "claim_id",
-            "account_id",
-            "rail",
-            "claim_date",
-            "quarter_id",
-            "amount_aud",
-            "claimant_reported_type",
+            "lifecycle_id",
+            "merchant_id",
+            "sub_portfolio_id",
+            "segment",
+            "opened_ts",
+            "closed_ts",
+            "registry_status",
         ],
-        dispute_rows,
+        out_rows,
     )
-    return {
-        "disputes_total": len(dispute_rows),
-        "disputes_unique": n_uniq_disp,
-        "disputes_dups": n_dup_disp,
-        "posture_total": len(posture_rows),
-        "posture_unique": n_uniq_pos,
-        "posture_dups": n_dup_pos,
-    }
+    return n_b_written, n_l_written
 
 
-def _write_context_and_distractors(out_dir, rng_fmt):
-    """Write gateway context artifact and the two unlabelled corporate distractors."""
-    # 1. Context artifact: npp_gateway_availability_log_fy25_fy27.csv (144 rows: 36 months x 4 rails)
-    gw_rows = []
-    base_msgs = {"payid_p2p": 4820.0, "qr_merchant": 7640.0, "outbound_remit": 1390.0, "gig_payout": 1950.0}
-    base_lat = {"payid_p2p": 465.0, "qr_merchant": 420.0, "outbound_remit": 610.0, "gig_payout": 530.0}
-    y, m = 2024, 7
-    for step_m in range(36):
-        next_y, next_m = (y + 1, 1) if m == 12 else (y, m + 1)
-        m_end = dt.date(next_y, next_m, 1) - dt.timedelta(days=1)
-        season = 1.0 + 0.08 * math.sin(2.0 * math.pi * (m - 3) / 12.0)
-        trend = 1.0 + 0.009 * step_m
-        for r in WD.RAILS:
-            uptime = round(float(np.clip(99.972 + rng_fmt.normal(0.0, 0.014), 99.912, 99.999)), 3)
-            p99 = round(float(max(340.0, base_lat[r] + rng_fmt.normal(0.0, 28.0) - 0.8 * step_m)), 1)
-            msgs_k = round(float(base_msgs[r] * trend * season * rng_fmt.uniform(0.95, 1.06)), 1)
-            maint = int(rng_fmt.choice([0, 0, 15, 20, 30, 45], p=[0.42, 0.18, 0.14, 0.12, 0.09, 0.05]))
-            gw_rows.append({
-                "month_end_date": m_end.isoformat(),
-                "rail": r,
-                "gateway_uptime_pct": f"{uptime:.3f}",
-                "osko_p99_latency_ms": f"{p99:.1f}",
-                "settled_messages_k": f"{msgs_k:.1f}",
-                "planned_maintenance_mins": maint,
-            })
-        y, m = next_y, next_m
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["gateway_csv"]),
-        [
-            "month_end_date",
-            "rail",
-            "gateway_uptime_pct",
-            "osko_p99_latency_ms",
-            "settled_messages_k",
-            "planned_maintenance_mins",
-        ],
-        gw_rows,
-    )
-
-    # 2. Unlabelled distractor #1: sydney_office_occupancy_fy27.csv (~522 rows: FY26/27 business days x 2 sites)
-    occ_rows = []
-    sites = [
-        ("Sydney_Barangaroo", 312, 0.72),
-        ("Melbourne_Docklands", 184, 0.68),
+def write_distractors(out_dir, rng):
+    """11. zurich_hq_office_leases_2027.csv (~180 rows) and
+    12. scheme_interchange_rebates_2027.csv (~240 rows): unlabelled non-fraud corporate tables."""
+    # Distractor 1: Zurich and Basel corporate office floor leases & utilities (2027)
+    buildings = [
+        ("Zurich Hardturmstr 161", "Floor 3 Risk & Clearing", 845, 38400.0),
+        ("Zurich Hardturmstr 161", "Floor 4 Fraud Operations", 910, 41200.0),
+        ("Zurich Hardturmstr 161", "Floor 5 Executive & Legal", 620, 29800.0),
+        ("Zurich Hardturmstr 161", "Floor 6 Core Engineering", 1040, 46900.0),
+        ("Zurich Bahnhofquai 11", "Client Onboarding Suite", 380, 24100.0),
+        ("Zurich Oerlikon Tech Hub", "Disaster Recovery Cage", 290, 17400.0),
+        ("Basel Aeschenvorstadt 48", "Floor 2 Merchant Support", 540, 21900.0),
+        ("Basel Aeschenvorstadt 48", "Floor 3 Compliance Office", 495, 20200.0),
+        ("Basel Grosspeteranlage 29", "Archive & Print Vault", 215, 8950.0),
+        ("Zurich Hardturmstr 161", "Basement Parking & Storage", 310, 9400.0),
+        ("Basel Aeschenvorstadt 48", "Ground Reception & Security", 190, 8200.0),
+        ("Zurich Hardturmstr 161", "Floor 2 Data Operations", 760, 34100.0),
+        ("Zurich Oerlikon Tech Hub", "Secondary Network Room", 185, 11800.0),
+        ("Basel Grosspeteranlage 29", "Regional Training Suite", 265, 11400.0),
+        ("Zurich Bahnhofquai 11", "Board Meeting Annex", 240, 16800.0),
     ]
-    dow_mult = {0: 0.74, 1: 0.91, 2: 0.94, 3: 0.89, 4: 0.56}
-    cur_d = dt.date(2026, 7, 1)
-    end_d = dt.date(2027, 6, 30)
-    while cur_d <= end_d:
-        if cur_d.weekday() < 5:
-            hol = 0.62 if (cur_d.month == 12 and cur_d.day >= 22) or (cur_d.month == 1 and cur_d.day <= 10) else 1.0
-            for site, roster_base, att_base in sites:
-                roster = roster_base + int((cur_d - dt.date(2026, 7, 1)).days // 45) * (2 if "Sydney" in site else 1)
-                expected = roster * att_base * dow_mult[cur_d.weekday()] * hol
-                badge_in = max(18, min(roster, int(round(expected + rng_fmt.normal(0.0, 9.5)))))
-                visitors = max(0, int(rng_fmt.poisson(6.5 if "Sydney" in site else 3.8)))
-                room_util = round(float(np.clip(100.0 * (badge_in / float(roster)) * rng_fmt.uniform(0.84, 1.08), 12.0, 96.5)), 1)
-                occ_rows.append({
-                    "business_date": cur_d.isoformat(),
-                    "office_site": site,
-                    "staff_headcount_rostered": roster,
-                    "badge_in_count": badge_in,
-                    "visitor_passes": visitors,
-                    "meeting_room_util_pct": f"{room_util:.1f}",
-                })
-        cur_d += dt.timedelta(days=1)
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["office_csv"]),
+    n_l = len(buildings) * 12
+    l_nums = _irregular_nums(rng, n_l, start=90410, step_lo=7, step_hi=53)
+    l_rows = []
+    ptr = 0
+    for mo in range(1, 13):
+        last_d = calendar.monthrange(2027, mo)[1]
+        md = dt.date(2027, mo, last_d)
+        season_util = 1.18 if mo in (1, 2, 11, 12) else (1.08 if mo in (7, 8) else 0.94)
+        for site, unit, sqm, base_rent in buildings:
+            lid = f"FAC-27{mo:02d}-{int(l_nums[ptr]):06d}"
+            ptr += 1
+            rent = round(base_rent * (1.0 if mo <= 6 else 1.015), 2)
+            util = round(sqm * 4.65 * season_util * rng.uniform(0.91, 1.11), 2)
+            maint = round(sqm * 2.15 * rng.uniform(0.88, 1.15), 2)
+            l_rows.append([
+                lid,
+                site,
+                unit,
+                _fmt_date(md, rng.random() < 0.45),
+                str(sqm),
+                f"{rent:.2f}",
+                f"{util:.2f}",
+                f"{maint:.2f}",
+                "POSTED",
+            ])
+    perm1 = rng.permutation(len(l_rows))
+    l_rows = [l_rows[int(i)] for i in perm1]
+    n_leases = _write_csv(
+        os.path.join(out_dir, WD.FILES["leases"]),
         [
-            "business_date",
-            "office_site",
-            "staff_headcount_rostered",
-            "badge_in_count",
-            "visitor_passes",
-            "meeting_room_util_pct",
+            "lease_entry_id",
+            "property_site",
+            "floor_unit",
+            "billing_month",
+            "leased_sqm",
+            "base_rent_chf",
+            "utilities_chf",
+            "facility_service_chf",
+            "posting_status",
         ],
-        occ_rows,
+        l_rows,
     )
 
-    # 3. Unlabelled distractor #2: npp_settlement_fee_rebates_fy27.csv (840 rows: 12 months FY26/27 x 70 corridors)
-    reb_rows = []
-    corridors = _irregular_ids(rng_fmt, "CORR_AU_", 70, 1020, 3, 17, 4)
-    fee_tiers = ["TIER_A_DOMESTIC", "TIER_B_OSKO", "TIER_C_MANDATE"]
-    corr_tiers = [str(rng_fmt.choice(fee_tiers, p=[0.46, 0.34, 0.20])) for _ in corridors]
-    y, m = 2026, 7
-    for step_m in range(12):
-        next_y, next_m = (y + 1, 1) if m == 12 else (y, m + 1)
-        m_end = dt.date(next_y, next_m, 1) - dt.timedelta(days=1)
-        for ci, corr in enumerate(corridors):
-            tier = corr_tiers[ci]
-            batches = int(rng_fmt.integers(140, 1890))
-            gross_fee = round(float(batches * rng_fmt.uniform(14.5, 42.8)), 2)
-            rebate = round(float(gross_fee * rng_fmt.uniform(0.065, 0.165)), 2)
-            sweep = round(float(rng_fmt.lognormal(12.2, 0.55)), 2)
-            reb_rows.append({
-                "month_end_date": m_end.isoformat(),
-                "corridor_code": corr,
-                "fee_tier": tier,
-                "settled_batch_count": batches,
-                "gross_scheme_fee_aud": f"{gross_fee:.2f}",
-                "volume_rebate_aud": f"{rebate:.2f}",
-                "liquidity_sweep_aud": f"{sweep:.2f}",
-            })
-        y, m = next_y, next_m
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["rebates_csv"]),
+    # Distractor 2: Quarterly card-scheme commercial volume interchange rebate accruals (2025Q1-2027Q4)
+    schemes = ["Visa Commercial CH", "Mastercard Business EU", "PostFinance Acquiring", "TWINT Merchant Rail", "Swiss Debit Network"]
+    tiers = ["Tier_1_Core", "Tier_2_Growth", "Tier_3_Enterprise", "Tier_4_Strategic"]
+    quarters = [f"{y}Q{q}" for y in (2025, 2026, 2027) for q in (1, 2, 3, 4)]
+    n_r = len(schemes) * len(tiers) * len(quarters)
+    r_nums = _irregular_nums(rng, n_r, start=184200, step_lo=11, step_hi=67)
+    r_rows = []
+    ptr = 0
+    for qlbl in quarters:
+        for sc in schemes:
+            for ti_idx, tier in enumerate(tiers):
+                rid = f"REB-{qlbl}-{int(r_nums[ptr]):06d}"
+                ptr += 1
+                vol_m = round(float(rng.lognormal(np.log(85.0 + 35.0 * ti_idx), 0.25)), 2)
+                bps = round(float(1.15 + 0.42 * ti_idx + rng.normal(0.0, 0.14)), 2)
+                accrued = round(vol_m * 1e6 * bps * 1e-4, 2)
+                r_rows.append([
+                    rid,
+                    qlbl,
+                    sc,
+                    tier,
+                    f"{vol_m:.2f}",
+                    f"{bps:.2f}",
+                    f"{accrued:.2f}",
+                    "SETTLED" if qlbl < "2027Q4" else "ACCRUED",
+                ])
+    perm2 = rng.permutation(len(r_rows))
+    r_rows = [r_rows[int(i)] for i in perm2]
+    n_rebates = _write_csv(
+        os.path.join(out_dir, WD.FILES["rebates"]),
         [
-            "month_end_date",
-            "corridor_code",
-            "fee_tier",
-            "settled_batch_count",
-            "gross_scheme_fee_aud",
-            "volume_rebate_aud",
-            "liquidity_sweep_aud",
+            "rebate_accrual_id",
+            "quarter",
+            "payment_scheme",
+            "volume_tier",
+            "qualifying_volume_chf_m",
+            "rebate_rate_bps",
+            "accrued_rebate_chf",
+            "settlement_status",
         ],
-        reb_rows,
+        r_rows,
     )
-    return {
-        "gateway_rows": len(gw_rows),
-        "office_rows": len(occ_rows),
-        "rebates_rows": len(reb_rows),
-    }
+    return n_leases, n_rebates
 
 
-def build_pack(out_dir=WD.TARGET_DIR):
-    """Run core.py's exact seeded simulations and materialize all 11 non-PDF pack files."""
-    os.makedirs(out_dir, exist_ok=True)
-    rng_core = np.random.default_rng(WD.SEED)
-    d1, _t1, _ = core.simulate_s1(rng_core)
-    d2, _t2, _ = core.simulate_s2(rng_core)
-    d3, _t3, _, _ = core.simulate_s3(rng_core)
-
-    rng_fmt = np.random.default_rng(WD.PACK_FMT_SEED)
-    _write_rule_catalogue_json(out_dir)
-    _write_operating_forecast_xlsx(out_dir)
-    s1_info = _write_step1_files(out_dir, d1, rng_fmt)
-    s2_info = _write_step2_files(out_dir, d2, rng_fmt)
-    s3_info = _write_step3_files(out_dir, d3, rng_fmt)
-    ctx_info = _write_context_and_distractors(out_dir, rng_fmt)
-    return {"s1": s1_info, "s2": s2_info, "s3": s3_info, "ctx": ctx_info}
+def write_all(out_dir, w=None):
+    """Generate all 10 data files into out_dir from world w."""
+    if w is None:
+        w = WD.build_world(C.PRIMARY_SEED)
+    rng = np.random.default_rng(MESS_SEED)
+    counts = {}
+    counts[WD.FILES["suites"]] = write_suites_json(out_dir)
+    counts[WD.FILES["cnp"]] = write_cnp_monthly(out_dir, w, rng)
+    counts[WD.FILES["scheme"]] = write_scheme_telemetry(out_dir, w, rng)
+    n_a, n_r = write_wire_alerts_and_recalls(out_dir, w, rng)
+    counts[WD.FILES["wire_alerts"]] = n_a
+    counts[WD.FILES["recall_log"]] = n_r
+    counts[WD.FILES["roster"]] = write_shift_roster(out_dir)
+    n_b, n_l = write_bustout_and_lifecycle(out_dir, w, rng)
+    counts[WD.FILES["bustout"]] = n_b
+    counts[WD.FILES["lifecycle"]] = n_l
+    n_ls, n_rb = write_distractors(out_dir, rng)
+    counts[WD.FILES["leases"]] = n_ls
+    counts[WD.FILES["rebates"]] = n_rb
+    return counts
 
 
 if __name__ == "__main__":
-    info = build_pack()
-    print(json.dumps(info, indent=2))
+    tgt = os.path.join(os.path.dirname(HERE), "target")
+    os.makedirs(tgt, exist_ok=True)
+    print(write_all(tgt))

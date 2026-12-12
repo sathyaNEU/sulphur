@@ -1,0 +1,11 @@
+rank,suite_id,recommendation,stream1_cnp_chf_m,stream1_band_low_chf_m,stream1_band_high_chf_m,stream2_wire_recall_chf_m,stream2_band_low_chf_m,stream2_band_high_chf_m,stream3_bustout_chf_m,stream3_band_low_chf_m,stream3_band_high_chf_m,total_prevented_chf_m,total_band_low_chf_m,total_band_high_chf_m,margin_vs_leader_chf_m
+1,Suite F,Adopt,27.45,26.62,28.28,26.16,25.37,26.95,28.12,27.27,28.97,81.74,79.28,84.19,0.00
+2,Suite J,Do not adopt,23.06,22.37,23.76,23.91,23.18,24.63,27.70,26.86,28.54,74.67,72.43,76.92,-7.07
+3,Suite G,Do not adopt,38.81,37.65,39.98,18.29,17.73,18.84,16.94,16.43,17.45,74.04,71.81,76.27,-7.70
+4,Suite E,Do not adopt,23.13,22.43,23.82,26.50,25.70,27.30,17.52,16.97,18.05,67.14,65.12,69.16,-14.60
+5,Suite D,Do not adopt,23.11,22.41,23.81,16.18,15.44,16.91,24.44,23.70,25.18,63.72,61.81,65.64,-18.02
+6,Suite C,Do not adopt,8.03,7.42,8.64,26.45,25.65,27.25,24.99,24.24,25.75,59.47,57.68,61.26,-22.27
+7,Suite I,Do not adopt,16.74,16.23,17.25,12.78,12.08,13.49,19.93,19.33,20.53,49.45,47.96,50.94,-32.29
+8,Suite B,Do not adopt,12.56,12.15,12.98,13.39,12.59,14.20,18.07,17.52,18.62,44.03,42.54,45.52,-37.71
+9,Suite H,Do not adopt,11.53,10.84,12.22,12.65,12.00,13.30,18.57,18.01,19.13,42.75,41.18,44.32,-38.99
+10,Suite A,Do not adopt,2.98,2.44,3.52,6.76,6.01,7.50,17.21,16.67,17.73,26.95,25.41,28.50,-54.79

@@ -3,13 +3,14 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "architecture": 4,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
-  "call": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.71 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 57.11 M) and Rule A (AUD 59.67 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 22.44 M).",
-  "resume": "Architecture 3 triaged REDESIGN (R164-R166/L138-L139 logged): designing architecture 4 in a fresh Fraud & AML world with many competing options (8-12), timestamp & statistical-modeling traps, and 3 zero-overlap genuinely open hard steps.",
+  "prompt_rewritten": false,
+  "call": "Adopt Suite F (projected 2028 total prevented illicit losses CHF 81.74 M on cut pack vs 81.78 M core.py: Stream 1 CNP CHF 27.45 M, Stream 2 Instant-Wire Recall CHF 26.16 M, Stream 3 Merchant Bust-Out CHF 28.12 M) for Limmat Merchant Clearing AG over nine competing candidate suites (runner-up Suite J CHF 74.67 M, margin +7.07 M).",
+  "resume": "Stage 5 READY (architecture 4): 10-suite Limmat Merchant Clearing AG (Switzerland, CHF M), 15/15 free gates PASS, Pass-2 leak-reader NO LEAK, Pass-2 determinism-judge APPROVE (132/132 figures, 0 unpinned forks, Fix none). Ready for author voice rewrite / platform upload.",
   "archived_architectures": [
     {
       "architecture": 3,
@@ -267,101 +268,106 @@
   ],
   "core": {
     "verdict": "CORE PASS level 5",
-    "seed": 3803,
-    "bootstrap_seed": 380301,
-    "variants": "64/64 Rule B (0 flips, max spread 0.649 M, clearance 4.29 M = 6.60x)",
-    "forcing": "6/6 +/-20% layer perturbations hold Rule B",
-    "multi_seed": "5/5 seeds (3803-3807) hold Rule B",
-    "falsification": "golden 0.33 vs rivals 19.03-34.58 (57x-104x separation; observes_target: false)",
+    "seed": 3804,
+    "bootstrap_seed": 380401,
+    "variants": "64/64 Suite F (0 flips, max spread 1.261 M, margin +7.09 M = 5.62x)",
+    "forcing": "6/6 +/-20% layer perturbations hold Suite F",
+    "multi_seed": "5/5 seeds (3804-3808) pass CORE PASS level 5 on Suite F",
+    "band_leakage": "0/30 suite-step cells inside stretched 1.5x band under Direct or Rigorous",
+    "falsification": "golden 0.531 vs rivals 102-103 (192x separation; observes_target: false)",
     "date": "2026-12-12"
   },
   "precut": {
-    "verdict": "PASS",
+    "verdict": "PASS (121/121 checks, 0 FAIL, 0 WARN)",
     "date": "2026-12-12"
   },
   "effort": {
-    "verdict": "PASS",
+    "verdict": "PASS (29/29 checks, 0 FAIL, 0 WARN)",
     "pair_estimate": 10.0,
     "date": "2026-12-12"
   },
-  "tells": {
-    "verdict": "PASS (0 construction tells)",
-    "date": "2026-12-12"
-  },
   "voice": {
-    "verdict": "PASS",
-    "date": "2026-12-12"
-  },
-  "figures": {
-    "verdict": "PASS (0 absent)",
-    "date": "2026-12-12"
-  },
-  "steps": {
-    "verdict": "PASS",
-    "date": "2026-12-12"
-  },
-  "stump": {
-    "verdict": "PASS (no response on file yet)",
+    "verdict": "PASS (30/30 checks, 0 FAIL, 0 WARN, 357 chars)",
     "date": "2026-12-12"
   },
   "leak": {
     "verdict": "PASS",
-    "mechanical": "REVIEW (0 LEAK, 3 benign REVIEW lines: Sweep 4 minute PDF common nouns, Sweep 6 minute PDF candidate alert table, Sweep 8 account_auth_posture registered_device_count)",
-    "reader_pass": 1,
-    "reader_verdict": "NO LEAK (isolated leak-reader confirmed all 6 questions clean and ruled all 3 REVIEW lines harmless)",
+    "mechanical": "REVIEW (0 LEAK, 2 benign Mandate PDF REVIEW lines on issuer name and generic banking nouns; Sweeps 1, 2, 5-13 all CLEAN)",
+    "reader_pass": 2,
+    "reader_verdict": "NO LEAK (Pass-2 isolated leak-reader verified Suite F summary neutral, Mandate Sec 3.1 / XLSX / JSON uniform-tier WHAT-pin zero method hint, Mandate Sec 1.3 generic, all 6 questions clean, both REVIEW lines harmless)",
     "report": "task38/leak_check_report.md",
     "date": "2026-12-12"
   },
-  "judge": {
-    "mode": "determinism",
-    "pass": 1,
-    "verdict": "DETERMINISTIC",
-    "disposition": "FIX_NOW (applied to submission.md and Step 3 Rule B band only; prompt.txt, target.zip, golden.zip, and all graded point figures unchanged)",
-    "report": "task38/determinism_check_report.md",
-    "rivals_checked": "24-row fork battery + distinct families (weekly HMM, saturated TWFE, zero-SMS anchor, within-account FE WLS) + 64/64 Cartesian variants (0 flips, 6.60x margin) + 6/6 forcing + 300/300 bootstrap across 3 seeds (380301, 12345, 99999); giveaways none",
-    "md5_frozen": {
-      "prompt.txt": "6036c4a8e0686f6e095da10f6d88f164",
-      "target.zip": "eccf3d29d56be25d4f48f0d8014a3867",
-      "golden.zip": "e83d42191d9c1c954067aae73e2ec7a9"
-    },
-    "date": "2026-12-12"
-  },
   "containers": {
-    "verdict": "PASS (0 FAIL, 0 WARN)",
+    "verdict": "PASS (0 FAIL, 0 WARN across target/, target.zip, golden/, golden.zip)",
     "date": "2026-12-12"
   },
   "duplicate_check": {
-    "heart_verdict": "WARN (0 BLOCK; non-blocking lineage/house_lesson WARNs; forum set to regulator_or_inspector)",
-    "surface_verdict": "PASS",
-    "audit_queue": "CLEAR (frame=1/6, 0 BLOCK, 0 WARN)",
+    "heart_verdict": "WARN (0 BLOCK; 1 benign repeat.deliverables WARN on csv+xlsx; max cross-task driver similarity 0.06)",
+    "surface_verdict": "PASS (0 BLOCK, 0/6 arch 4 house-template tells [audit-queue CLEAR frame=1/6 solely from archived arch 1 lineage codes in card], 0 persona collisions)",
+    "skeleton_verdict": "PASS (severity none, 0 BLOCK, 0 WARN, 0 closed strategies, 0 approved reuse)",
     "date": "2026-12-12"
   },
-  "checks": {
-    "verdict": "PASS (264 assertions passed, 0 failed)",
+  "stage3_gates": {
+    "gates_full": "PASS (15 gates, 0 FAIL, 2 benign WARN: leak REVIEW 0 LEAK, heart csv+xlsx)",
+    "checks": "PASS (69/69 assertions: core parity <0.042 M, R1-R7, IG1-IG5, SF1-SF12, H29, H37, distractor deletion bit-identical, Calc 330/330 formulas 0 errors, PDF positive-control + 0 leaks, Stage 4 leak/WHAT-pin/band checks)",
+    "verify": "PASS (19/19 independent zero-generator-import assertions, 0 FAIL)",
+    "rebuild": "PASS (two consecutive scratch builds byte-identical)",
+    "tells": "PASS (0 construction tells)",
+    "figures": "PASS (255/255 graded figures matched in figures.json)",
+    "steps": "PASS (3 independent steps + Combine, 6 valid routes, 2 wrong approaches)",
+    "stump": "PASS (no arch 4 run yet)",
+    "holistic_check": "CHECK PASS (determinism mode: 12 files in target.zip; all 4 answer blocks present)",
     "date": "2026-12-12"
   },
-  "verify": {
-    "verdict": "PASS",
-    "date": "2026-12-12"
-  },
-  "rebuild": {
-    "verdict": "PASS (byte-identical)",
-    "date": "2026-12-12"
-  },
-  "cut": {
-    "verdict": "PASS",
+  "judge_pass1": {
+    "mode": "determinism",
+    "pass": 1,
+    "verdict": "NOT_DETERMINISTIC",
+    "disposition": "SEND_BACK",
+    "report": "task38/determinism_check_report_pass1.md",
+    "status": "fixed_in_single_pass_awaiting_pass2",
+    "md5": {
+      "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
+      "target.zip": "c924a3cd7b475242f51388f5242b26cf",
+      "golden.zip": "e5d0619eeb72599dec5f59ff38da03c2",
+      "submission.md": "2215819e2ef7e1e6f9c8eb5f2a52d11b"
+    },
     "date": "2026-12-12"
   },
   "md5": {
-    "prompt.txt": "6036c4a8e0686f6e095da10f6d88f164",
-    "target.zip": "eccf3d29d56be25d4f48f0d8014a3867",
-    "golden.zip": "e83d42191d9c1c954067aae73e2ec7a9",
-    "submission.md": "b3acfb3637a7dfb1a47906ccafb18d3a"
+    "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
+    "target.zip": "ee47f99f97de9d4ea8c296d023579ff8",
+    "golden.zip": "31994a64e3c90a1d8ed881960dc89c60",
+    "submission.md": "eb69f73d81dad036eea335f66bc339ef"
   },
   "runs": {
     "single_response": true,
     "files": [],
     "run_files_supplied": false,
     "scores": {}
+  },
+  "stage_name": "ready",
+  "updated": "2026-12-12",
+  "judge": {
+    "mode": "determinism",
+    "pass": 2,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "correctness": "correct",
+    "figures_checked": 132,
+    "mismatches": 0,
+    "unpinned_forks": 0,
+    "giveaways": "none",
+    "part_d_closed_strategies": "ALL 3 STEPS CLEAR of OS-01..OS-55 (Step 1 response_at_crossing_point virgin; Step 2 queue_or_capacity_replay micro-burst FIFO defeating Erlang-C; Step 3 turnover_not_stock_driver)",
+    "rivals_checked": "20 semantic forks + strongest rivals (Forks M2-M5 100% closed by uniform-tier WHAT-pin, 5-knot FE spline, static/Erlang-C/hourly-cap, stock+volume GLM, identity-link Gamma GLM inside bands) + 64/64 Cartesian & 140/140 extended grid (0 flips, min margin 6.62-6.76 M, 6.20x clearance) + 6/6 forcing + 10/10 MC seeds",
+    "report": "task38/determinism_check_report_pass2.md",
+    "md5": {
+      "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
+      "target.zip": "ee47f99f97de9d4ea8c296d023579ff8",
+      "golden.zip": "31994a64e3c90a1d8ed881960dc89c60",
+      "submission.md": "eb69f73d81dad036eea335f66bc339ef"
+    },
+    "date": "2026-12-12"
   }
 }

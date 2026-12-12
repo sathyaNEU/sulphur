@@ -1,44 +1,36 @@
 #!/usr/bin/env python3
-"""task38/generator/make.py: End-to-end deterministic build orchestrator for task38.
-Runs build.py -> results.py -> deliver.py -> writeup.py -> metadata.py in sequence and cuts
-task38/target.zip and task38/golden.zip via postprocess.zip_folder so archives match disk
-byte-for-byte across consecutive runs.
+"""make.py: End-to-end deterministic Stage 3 build orchestrator for task38 (Architecture 4).
+Runs build.py -> analysis.py -> goldens.py -> writeup.py -> checks.py -> verify.py in strict order.
+
+    python3 task38/generator/make.py
 """
 import os
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
-REPO_DIR = os.path.dirname(TASK_DIR)
-WRITERS = os.path.join(
-    REPO_DIR, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"
-)
-if WRITERS not in sys.path:
-    sys.path.insert(0, WRITERS)
-import postprocess  # noqa: E402
+PY = sys.executable
 
-
-def run_step(script_name):
-    path = os.path.join(HERE, script_name)
-    print(f"=== Running {script_name} ===", flush=True)
-    r = subprocess.run([sys.executable, path], cwd=REPO_DIR)
-    if r.returncode != 0:
-        sys.exit(r.returncode)
+STEPS = [
+    ("build.py", [PY, os.path.join(HERE, "build.py")]),
+    ("analysis.py", [PY, os.path.join(HERE, "analysis.py")]),
+    ("goldens.py", [PY, os.path.join(HERE, "goldens.py")]),
+    ("writeup.py", [PY, os.path.join(HERE, "writeup.py")]),
+    ("checks.py", [PY, os.path.join(HERE, "checks.py")]),
+    ("verify.py", [PY, os.path.join(HERE, "verify.py")]),
+]
 
 
 def main():
-    for script in ("build.py", "results.py", "deliver.py", "writeup.py", "metadata.py"):
-        run_step(script)
-    target_dir = os.path.join(TASK_DIR, "target")
-    golden_dir = os.path.join(TASK_DIR, "golden")
-    target_zip = os.path.join(TASK_DIR, "target.zip")
-    golden_zip = os.path.join(TASK_DIR, "golden.zip")
-    postprocess.zip_folder(target_dir, target_zip, zone="UTC")
-    postprocess.zip_folder(golden_dir, golden_zip, zone="UTC")
-    print(f"Cut {target_zip} ({os.path.getsize(target_zip):,} bytes)")
-    print(f"Cut {golden_zip} ({os.path.getsize(golden_zip):,} bytes)")
+    for name, cmd in STEPS:
+        print(f"\n================ {name} ================")
+        r = subprocess.run(cmd)
+        if r.returncode != 0:
+            print(f"ABORT: {name} exited {r.returncode}")
+            return r.returncode
+    print("\n================ ALL BUILD STEPS PASSED ================")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

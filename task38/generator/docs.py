@@ -1,252 +1,446 @@
 #!/usr/bin/env python3
-"""task38/generator/docs.py: Generate coralpay_risk_committee_minute_fy28.pdf under task38/target/
-strictly via officepdf.build (Word -> LibreOffice Writer PDF export, clean container metadata).
-
-Pins every WHAT definition (SF1 to SF12) and the empirical archive verification standard in plain
-Australian corporate Risk Committee governance prose with zero method hints, zero snake_case
-column names, and zero em dashes.
+"""docs.py: Generates the two office containers under target/:
+  1. limmat_board_risk_mandate_2028.pdf  (LibreOffice Writer via officepdf.build, strictly WHAT-only)
+  2. limmat_commercial_outlook_2028.xlsx (openpyxl workbook, normalized by postprocess in build.py)
 """
 import os
 import sys
 
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from reportlab.lib import colors
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+WRITERS = os.path.join(
+    os.path.dirname(os.path.dirname(HERE)),
+    ".claude",
+    "skills",
+    "reduce-house-fixes",
+    "scripts",
+    "writers",
+)
+if WRITERS not in sys.path:
+    sys.path.insert(0, WRITERS)
+
+import core as C  # noqa: E402
+import officepdf as O  # noqa: E402
 import world as WD  # noqa: E402
 
-if WD.WRITERS_DIR not in sys.path:
-    sys.path.insert(0, WD.WRITERS_DIR)
-import officepdf  # noqa: E402
+# Verbatim WHAT clauses held here so checks.py and verify.py can confirm PDF round-trip extraction
+MANDATE_CLAUSES = {
+    "window": (
+        "The assessment as-of date is 31 December 2027, drawing on closed operational records spanning "
+        "1 January 2025 through 31 December 2027 to evaluate calendar year 2028 (1 January 2028 through "
+        "31 December 2028)."
+    ),
+    "perimeter": (
+        "Evaluated scope covers active commercial merchant-acquiring and instant-payment clearing fraud "
+        "exposures during calendar years 2025 through 2027. Accounts closed prior to 1 January 2025, "
+        "cancelled or sandbox test entries, and non-fraud corporate real-estate or commercial "
+        "fee-accounting schedules fall outside fraud-loss scope."
+    ),
+    "dedup": (
+        "Where automated gateway retries or batch billing retransmissions produce repeated records carrying "
+        "an identical primary identifier, each unique alert, review case, merchant-month, or registry record "
+        "counts once."
+    ),
+    "objective": (
+        "All ten filed 2028 candidate configurations (Suite A through Suite J) operate within the same "
+        "Board-approved CHF 8.5 million annual operating envelope. Each candidate configuration is scored "
+        "by the additive sum of projected calendar year 2028 prevented illicit losses in CHF millions across "
+        "three disjoint channels: Card-Not-Present Card-Testing Fraud Prevention, Instant-Wire Recall "
+        "Recovery, and Merchant Bust-Out Fraud Prevention."
+    ),
+    "ranking": (
+        "Limmat Merchant Clearing AG adopts the single configuration delivering the highest unrounded "
+        "combined 2028 prevented illicit losses across the three channels. Reported figures are displayed "
+        "to two decimal places in CHF millions; if two configurations were tied to four decimal places, "
+        "preference goes to the configuration with the smaller aggregate card-not-present challenge lift."
+    ),
+    "cnp_what": (
+        "Channel 1 measures projected 2028 prevented card-not-present card-testing fraud losses across "
+        "Limmat's twelve Swiss acquiring vertical-tiers under the 2028 commercial volume outlook and "
+        "2028 Swiss acquiring market conditions. Effective 1 January 2028, Limmat replaces legacy "
+        "dispersed 2025-2027 merchant-level gateway settings with a single uniform 3DS2 challenge rate "
+        "applied identically across all merchants within each vertical-tier. Channel 1 evaluates each "
+        "candidate configuration's uniform 2028 tier target (cnp_target_3ds2_challenge_rate_pct) "
+        "relative to the standardized year-end 2027 tier-level gateway baseline "
+        "(dec_2027_deployed_3ds2_pct) filed in the 2028 commercial outlook and suite catalogue, with "
+        "cnp_challenge_increment_pp defined solely as target minus baseline under the uniform tier "
+        "policy and not as an additive shift on legacy dispersed merchant settings."
+    ),
+    "wire_what": (
+        "Channel 2 measures projected annual 2028 Swiss francs recovered on confirmed fraudulent SIC and "
+        "SEPA Instant wires flagged by each configuration's module score cutoffs, annualized across the "
+        "full three-year 2025 through 2027 alert run-rate (three-year total divided by three), consistent "
+        "with flat projected 2028 instant-wire alert volume. Under Fraud Operations Desk Standard Operating "
+        "Procedure, analysts pick up flagged alerts strictly in arrival-time order and complete any review "
+        "already in progress prior to shift handover under the published 2028 hourly staffing roster."
+    ),
+    "bustout_what": (
+        "Channel 3 measures projected 2028 prevented merchant bust-out fraud losses across Limmat's four "
+        "commercial portfolio segments, applying each configuration's filed segment control effectiveness "
+        "to projected 2028 baseline bust-out exposure under the 2028 commercial expansion outlook."
+    ),
+    "validation_what": (
+        "Any projection specification adopted for calendar year 2028 is expected to remain consistent with "
+        "observable historical dynamics across the closed 2025 through 2027 operational archives rather than "
+        "rely solely on summary in-sample fit."
+    ),
+    "deliverables": (
+        "Fraud Engineering requires a CSV ranking all ten candidate configurations from highest to lowest "
+        "combined projected 2028 prevented illicit losses with each channel's breakdown, supported by an "
+        "Excel workbook opening directly on the recommended configuration and ten-suite comparison."
+    ),
+}
 
 
-def _styles():
-    navy = colors.HexColor("#0F2942")
-    teal = colors.HexColor("#0D7377")
-    slate = colors.HexColor("#475569")
-    return {
-        "org": ParagraphStyle("ORG", fontName="Helvetica-Bold", fontSize=9.2, textColor=teal, spaceBefore=0, spaceAfter=2),
-        "title": ParagraphStyle("T", fontName="Helvetica-Bold", fontSize=13.5, textColor=navy, spaceBefore=0, spaceAfter=4),
-        "meta": ParagraphStyle("M", fontName="Helvetica", fontSize=8.4, textColor=slate, spaceBefore=0, spaceAfter=8),
-        "h1": ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.6, textColor=navy, spaceBefore=10, spaceAfter=4),
-        "body": ParagraphStyle("B", fontName="Helvetica", fontSize=9.2, textColor=colors.black, spaceBefore=0, spaceAfter=5),
-        "tbl_hdr": ParagraphStyle("TH", fontName="Helvetica-Bold", fontSize=8.3, textColor=navy, spaceBefore=0, spaceAfter=0),
-        "tbl_txt": ParagraphStyle("TT", fontName="Helvetica", fontSize=8.2, textColor=colors.black, spaceBefore=0, spaceAfter=0),
-        "sign": ParagraphStyle("SG", fontName="Helvetica-Oblique", fontSize=8.6, textColor=slate, spaceBefore=8, spaceAfter=2),
-    }
+def _pdf_styles():
+    ss = getSampleStyleSheet()
+    kicker = ParagraphStyle(
+        "kicker",
+        parent=ss["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=8.5,
+        leading=11.0,
+        textColor=colors.HexColor("#1B365D"),
+        spaceAfter=2,
+    )
+    title = ParagraphStyle(
+        "title",
+        parent=ss["Heading1"],
+        fontName="Helvetica-Bold",
+        fontSize=13.5,
+        leading=16.5,
+        textColor=colors.HexColor("#111827"),
+        spaceAfter=4,
+    )
+    meta = ParagraphStyle(
+        "meta",
+        parent=ss["Normal"],
+        fontName="Helvetica",
+        fontSize=8.6,
+        leading=11.6,
+        textColor=colors.HexColor("#4B5563"),
+        spaceAfter=6,
+    )
+    h2 = ParagraphStyle(
+        "h2",
+        parent=ss["Heading2"],
+        fontName="Helvetica-Bold",
+        fontSize=10.2,
+        leading=13.0,
+        textColor=colors.HexColor("#1B365D"),
+        spaceBefore=8,
+        spaceAfter=3,
+        keepWithNext=1,
+    )
+    body = ParagraphStyle(
+        "body",
+        parent=ss["Normal"],
+        fontName="Helvetica",
+        fontSize=9.1,
+        leading=12.4,
+        textColor=colors.HexColor("#1F2937"),
+        spaceAfter=4.5,
+    )
+    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.2, leading=10.2)
+    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.2, leading=10.2, textColor=colors.HexColor("#1B365D"))
+    return kicker, title, meta, h2, body, cell, hdr
 
 
-def write_minute_pdf(out_dir=WD.TARGET_DIR):
-    st = _styles()
-    cro_name, cro_title = WD.PERSONAS["cro"]
-    chair_name, chair_title = WD.PERSONAS["chair"]
-    ops_name, ops_title = WD.PERSONAS["ops"]
-    trs_name, trs_title = WD.PERSONAS["treasury"]
+def _pdf_table(rows, col_widths_mm, cell, hdr):
+    styled = [[Paragraph(str(v), hdr if r_i == 0 else cell) for v in row] for r_i, row in enumerate(rows)]
+    t = Table(styled, colWidths=[w * 2.8346 for w in col_widths_mm], repeatRows=1)
+    t.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD5E1")),
+    ]))
+    return t
 
-    opt_rows = [
-        [
-            Paragraph("Disruption Order", st["tbl_hdr"]),
-            Paragraph("Candidate Option", st["tbl_hdr"]),
-            Paragraph("Est. Annual Alerts", st["tbl_hdr"]),
-            Paragraph("Operational Control Summary", st["tbl_hdr"]),
-        ],
-        [
-            Paragraph("1 (Least friction)", st["tbl_txt"]),
-            Paragraph("Keep Current", st["tbl_txt"]),
-            Paragraph("18,400", st["tbl_txt"]),
-            Paragraph("Baseline FY2026/27 wallet velocity caps, retail-focused endpoint API screening, legacy ATO transfer controls.", st["tbl_txt"]),
-        ],
-        [
-            Paragraph("2", st["tbl_txt"]),
-            Paragraph("Rule A", st["tbl_txt"]),
-            Paragraph("24,800", st["tbl_txt"]),
-            Paragraph("Tighter PayID P2P and QR Merchant wallet caps, retail-weighted API screening, moderate APP scam controls.", st["tbl_txt"]),
-        ],
-        [
-            Paragraph("3", st["tbl_txt"]),
-            Paragraph("Rule B", st["tbl_txt"]),
-            Paragraph("33,500", st["tbl_txt"]),
-            Paragraph("Tighter Outbound Remittance and Gig Payout wallet caps, elevated cross-border API screening, rail-tailored APP scam and ATO controls.", st["tbl_txt"]),
-        ],
-        [
-            Paragraph("4 (Most friction)", st["tbl_txt"]),
-            Paragraph("Rule C", st["tbl_txt"]),
-            Paragraph("46,200", st["tbl_txt"]),
-            Paragraph("High-friction wallet velocity caps, broad endpoint API screening, and maximum ATO and APP scam controls on all four rails.", st["tbl_txt"]),
-        ],
-    ]
-    opt_table = Table(opt_rows, colWidths=[72, 74, 72, 268])
 
+def write_mandate_pdf(out_dir):
+    """Build target/limmat_board_risk_mandate_2028.pdf via LibreOffice Writer (officepdf.build)."""
+    kicker, title, meta, h2, body, cell, hdr = _pdf_styles()
+    p = lambda txt: Paragraph(txt, body)
+
+    created, modified = WD.PDF_STAMPS[WD.FILES["mandate"]]
     story = [
-        Paragraph("CORALPAY INSTANT CLEARING PTY LTD (ABN 49 618 402 917)", st["org"]),
-        Paragraph("Board Risk Committee Minute CP-RC-FY28-04: FY2027/28 NPP Real-Time AML Monitoring Rule Mandate", st["title"]),
+        Paragraph("LIMMAT MERCHANT CLEARING AG  |  BOARD RISK COMMITTEE", kicker),
+        Paragraph("2028 Fraud-Control Suite Selection Mandate (LMC-BRM-2028-03)", title),
         Paragraph(
-            f"Meeting Date: 30 June 2027 | Location: Sydney (with Melbourne office video link) | "
-            f"Chair: {chair_name} ({chair_title}) | Minute Author: {cro_name} ({cro_title}) | "
-            f"In Attendance: {ops_name} ({ops_title}), {trs_name} ({trs_title})",
-            st["meta"],
+            f"Issued: 20 December 2027  |  Zurich and Basel, Switzerland  |  Chair: {WD.PEOPLE['chair']}  |  "
+            f"Chief Risk Officer: {WD.PEOPLE['cro']}",
+            meta,
         ),
         Spacer(1, 3),
-        Paragraph("1. Purpose, Evaluation Window, Scope, and Record Conventions", st["h1"]),
-        Paragraph(
-            "1.1 Mandate. Ahead of the FY2027/28 Australian financial year, the Board Risk Committee records the binding "
-            "evaluation terms for CoralPay's New Payments Platform (NPP) real-time anti-money-laundering (AML) and "
-            "financial-crime monitoring configuration. The assessment covers projected annual unmitigated illicit "
-            "outflows across CoralPay's four domestic and cross-border digital-wallet product rails: PayID P2P, "
-            "QR Merchant, Outbound Remittance, and Gig Payout.",
-            st["body"],
+        Paragraph("1. Governance Scope, Evaluation Horizon, and Record Perimeter", h2),
+        p(
+            "1.1 Purpose. Limmat Merchant Clearing AG operates licensed Swiss commercial merchant acquiring "
+            "and real-time instant-payment clearing across SIC and SEPA Instant rails. Ahead of the 2028 "
+            "operating cycle, Fraud Engineering filed ten candidate fraud-control configurations covering "
+            "card-not-present authentication, instant-wire recall operations, and commercial merchant bust-out "
+            "controls. This mandate establishes the binding business definitions, evaluation perimeter, and "
+            "ranking criterion for selecting one configuration for 2028 deployment."
         ),
-        Paragraph(
-            "1.2 As-Of Date and Evaluation Window. All forward projections cover the FY2027/28 financial year "
-            "(1 July 2027 to 30 June 2028) prepared as of 30 June 2027 using closed historical operational records "
-            "spanning FY2024/25 through FY2026/27 (1 July 2024 to 30 June 2027). All monetary figures are denominated "
-            "in Australian dollars (AUD millions per financial year unless stated otherwise).",
-            st["body"],
-        ),
-        Paragraph(
-            "1.3 Commercial Perimeter and Exclusions. The safeguarding total measures strictly unmitigated customer "
-            "illicit outflows leaving CoralPay across the four NPP wallet rails under the three independent exposure "
-            "layers defined in Section 3. General corporate overhead, operations-centre staff badge-in attendance "
-            "records for Sydney and Melbourne offices, and wholesale NPP scheme interchange fee rebates and liquidity "
-            "sweeps fall outside the illicit outflow perimeter and are excluded from all safeguarding totals.",
-            st["body"],
-        ),
-        Paragraph(
-            "1.4 Operational Archive Conventions. Closed FY2024/25 to FY2026/27 exports originate from production "
-            "Australian clearing, endpoint compliance, and customer dispute systems across three separate operational "
-            "entity registries: monitored digital wallets, commercial API endpoints, and retail and commercial clearing "
-            "accounts. Dates across operational extracts appear in either Australian DD/MM/YYYY or ISO-8601 YYYY-MM-DD "
-            "formats, weekly endpoint ledgers follow Monday-start Australian clearing weeks across 156 consecutive "
-            "weeks, and quarterly account records follow Australian financial quarters FY25Q1 through FY27Q4. "
-            "Occasional batch retransmissions appear in raw system extracts; each operational record is counted once "
-            "per unique record identifier.",
-            st["body"],
-        ),
-        Paragraph("2. Safeguarding Ceiling, Candidate Order, and Empirical Standard", st["h1"]),
-        Paragraph(
-            "2.1 Safeguarding Test and Additive Identity. For each candidate monitoring configuration, total projected "
-            "FY2027/28 annual unmitigated illicit outflows (AUD millions) equal the exact sum of the three disjoint "
-            "annual exposure layers defined in Section 3: Layer 1 (persistent mule-wallet illicit outflows), Layer 2 "
-            "(compromised-endpoint scam outflows), and Layer 3 (disputed instant-transfer ATO and APP scam outflows), "
-            "computed from unrounded layer figures prior to rounding for presentation. The Board Risk Committee "
-            "establishes a binding FY2027/28 safeguarding ceiling of AUD 50.00 million. A candidate option qualifies "
-            "only if its total projected FY2027/28 unmitigated illicit outflows fall strictly below AUD 50.00 million. "
-            "CoralPay adopts the least-disruptive qualifying candidate option; if no candidate option falls strictly "
-            "below AUD 50.00 million, CoralPay initiates an emergency platform throttle.",
-            st["body"],
-        ),
-        KeepTogether([
-            Paragraph(
-                "2.2 Operational Disruption Ordering. Customer false-positive friction and investigator workload increase "
-                "monotonically across the four candidate configurations filed in the FY2027/28 NPP rule catalogue. "
-                "The binding disruption order (strictly 1 through 4, resolving any tie on projected outflow in favour "
-                "of the lower disruption order) is recorded below:",
-                st["body"],
-            ),
-            opt_table,
-        ]),
-        Paragraph(
-            "2.3 Empirical Estimation Basis. All three FY2027/28 outflow layers are empirical estimates derived from "
-            "CoralPay's closed FY2024/25 to FY2026/27 operational records and judged by observable historical archive "
-            "diagnostics prior to Board Risk Committee filing.",
-            st["body"],
-        ),
-        KeepTogether([
-            Paragraph("3. Independent Annual Exposure Layer Definitions", st["h1"]),
-            Paragraph(
-                "3.1 Layer 1: Persistent Mule-Wallet Illicit Outflows. Layer 1 measures projected FY2027/28 annual "
-                "unmitigated illicit outflows from persistent mule wallets across the four NPP rails. The historical "
-                "panel perimeter covers strictly the active FY2024/25 to FY2026/27 monitored wallet cohort; accounts "
-                "closed prior to 1 July 2024 fall outside the active panel. For each rail, unmitigated FY2027/28 "
-                "baseline exposure equals projected FY2027/28 active monitored wallets (per the approved FY2027/28 "
-                "operating volume forecast) multiplied by the continuous active time-in-state prevalence of mule status "
-                "across the monitored panel and the mean verified annualised illicit outflow per active mule wallet-year. "
-                "Each candidate configuration's rail velocity cap reduces that rail's persistent mule outflow by the "
-                "cap reduction fraction filed in the FY2027/28 rule catalogue, leaving the unmitigated residual summed "
-                "across all four rails.",
-                st["body"],
-            ),
-        ]),
-        Paragraph(
-            "3.2 Layer 2: Compromised-Endpoint Scam Outflows. Layer 2 measures projected FY2027/28 annual "
-            "unmitigated scam outflows across CoralPay's commercial API endpoints on the four NPP rails. For each "
-            "rail, unmitigated FY2027/28 baseline exposure equals projected FY2027/28 active commercial endpoints "
-            "(per the approved FY2027/28 operating volume forecast) multiplied by the continuous annualised "
-            "compromised-endpoint scam outflow rate per active commercial endpoint across all weeks of the closed "
-            "FY2024/25 to FY2026/27 archive (52 weeks per financial year, equal-weighted across all active commercial "
-            "endpoints on that rail). Historical FY2024/25 to FY2026/27 operational archives preserve periodic "
-            "forensic security audit findings verifying compromised-endpoint scam outflows alongside continuous "
-            "weekly endpoint ledgers recording total unauthorised claims, settled payment volume, and commercial "
-            "billing disputes. Each candidate configuration's rail endpoint API screening schedule reduces that "
-            "rail's baseline exposure by the screening reduction fraction filed in the FY2027/28 rule catalogue, "
-            "leaving the unmitigated residual summed across all four rails.",
-            st["body"],
-        ),
-        Paragraph(
-            "3.3 Layer 3: Disputed Instant-Transfer ATO and APP Scam Outflows. Layer 3 measures projected FY2027/28 "
-            "annual unmitigated customer losses on confirmed disputed NPP instant transfers across CoralPay's "
-            "clearing accounts on the four rails, separating unauthorised third-party account takeover (ATO) losses "
-            "from customer-authorised social-engineering authorised push payment (APP) scams. Historical FY2024/25 "
-            "to FY2026/27 archives record confirmed customer disputed-transfer claims with intake categories "
-            "alongside quarterly clearing-account authentication posture and cleared NPP turnover records across "
-            "all active accounts. Annualised FY2024/25 to FY2026/27 underlying third-party ATO and social-engineering "
-            "APP scam baselines on each rail are scaled to FY2027/28 using the approved rail dispute volume growth "
-            "multipliers in the FY2027/28 operating volume forecast. Each candidate configuration's certified "
-            "rail-specific interception efficiencies for third-party ATO and social-engineering APP scams (filed in "
-            "the FY2027/28 rule catalogue) reduce each respective baseline loss, leaving the unmitigated residual "
-            "summed across both loss types and all four rails.",
-            st["body"],
-        ),
-        Paragraph("4. Verification Standard and Committee Deliverables", st["h1"]),
-        Paragraph(
-            "4.1 Historical Archive Verification. Because continuous wallet status between perpetual-KYC touchpoints, "
-            "compromised-endpoint scam outflows during non-audit weeks, and underlying third-party ATO versus "
-            "social-engineering APP scam incidence on confirmed customer disputes are not directly tabulated as "
-            "standalone columns across the full historical archive, all three FY2027/28 outflow layers are empirical "
-            "estimates derived from CoralPay's closed FY2024/25 to FY2026/27 operational records and judged by "
-            "observable historical archive diagnostics prior to committee sign-off.",
-            st["body"],
-        ),
-        Paragraph(
-            "4.2 Compliance Outputs. The FY2027/28 rule assessment delivers two outputs for Compliance Operations and "
-            "the Board Risk Committee: a structured CSV option table carrying each candidate option's projected "
-            "FY2027/28 Layer 1, Layer 2, Layer 3, and total outflows against the AUD 50.00 million ceiling alongside "
-            "its qualifying status, and a concise slide deck opening with the adopted configuration, comparing all "
-            "candidate options, and documenting the path from historical archives to each projected figure.",
-            st["body"],
-        ),
-        Paragraph(
-            f"Signed and entered into the Board Risk Committee Register on 30 June 2027: "
-            f"{chair_name} ({chair_title}) and {cro_name} ({cro_title}).",
-            st["sign"],
-        ),
+        p("1.2 Window and Reporting Basis. " + MANDATE_CLAUSES["window"] + " All monetary loss and prevention projections are stated in millions of Swiss francs (CHF M) on an annual 2028 basis."),
+        p("1.3 Operational Scope and Exclusions. " + MANDATE_CLAUSES["perimeter"]),
+        p("1.4 Primary Identifier Uniqueness. " + MANDATE_CLAUSES["dedup"]),
+        Paragraph("2. Decision Objective, Operating Envelope, and Ranking Rule", h2),
+        p("2.1 Budget Parity and Additive Yield. " + MANDATE_CLAUSES["objective"]),
+        p("2.2 Selection Criterion and Tie-Break. " + MANDATE_CLAUSES["ranking"]),
+        Paragraph("3. Channel Scope Definitions", h2),
+        p("3.1 Channel 1: Card-Not-Present Card-Testing Fraud Prevention. " + MANDATE_CLAUSES["cnp_what"]),
+        p("3.2 Channel 2: Instant-Wire Recall Recovery. " + MANDATE_CLAUSES["wire_what"]),
+        p("3.3 Channel 3: Merchant Bust-Out Fraud Prevention. " + MANDATE_CLAUSES["bustout_what"]),
+        Paragraph("4. Archive Consistency and Required Deliverables", h2),
+        p("4.1 Empirical Archive Consistency. " + MANDATE_CLAUSES["validation_what"]),
+        p("4.2 Deliverables for Fraud Engineering and Board Sign-Off. " + MANDATE_CLAUSES["deliverables"]),
     ]
 
-    c_dt, m_dt = WD.TARGET_STAMPS[WD.FILES["minute_pdf"]]
-    out_path = os.path.join(out_dir, WD.FILES["minute_pdf"])
-    officepdf.build(
+    # Alphabetical register of filed candidate suites (strictly neutral, zero ranking or performance figures)
+    suite_rows = [["Configuration", "Operating Envelope", "2028 Filing Status", "Governance Scope"]]
+    for m in C.SUITES:
+        suite_rows.append([m, "CHF 8.5 M", "Filed for 2028 review", "All three fraud channels"])
+    story.append(Spacer(1, 3))
+    story.append(KeepTogether([
+        Paragraph("5. Filed 2028 Candidate Configurations (Alphabetical Register)", h2),
+        _pdf_table(suite_rows, [28, 30, 44, 68], cell, hdr),
+    ]))
+
+    # Sign-off block using only the approved Swiss personas
+    sig_rows = [
+        ["Governance Role", "Signatory", "Location", "Sign-Off Date"],
+        ["Chair, Board Risk Committee", WD.PEOPLE["chair"], "Zurich", "20 December 2027"],
+        ["Chief Risk Officer", WD.PEOPLE["cro"], "Zurich", "20 December 2027"],
+        ["Head of Commercial Planning", WD.PEOPLE["planning"], "Zurich", "18 December 2027"],
+        ["Director of Fraud Operations", WD.PEOPLE["fraud_ops"], "Basel", "18 December 2027"],
+        ["Principal Quantitative Risk Reviewer", WD.PEOPLE["analyst"], "Zurich", "19 December 2027"],
+    ]
+    story.append(KeepTogether([
+        Paragraph("6. Committee Sign-Off", h2),
+        _pdf_table(sig_rows, [56, 44, 30, 40], cell, hdr),
+    ]))
+
+    out_path = os.path.join(out_dir, WD.FILES["mandate"])
+    O.build(
         path=out_path,
         story=story,
-        title="CoralPay Board Risk Committee Minute CP-RC-FY28-04",
-        author=cro_name,
-        subject="FY2027/28 NPP Real-Time AML Monitoring Rule Evaluation Mandate",
-        footer=f"CoralPay Instant Clearing Pty Ltd | {WD.MINUTE_REF} | 30 June 2027",
-        created=c_dt,
-        modified=m_dt,
-        header=f"{WD.ORG} | Board Risk Committee Minute {WD.MINUTE_REF}",
+        title="Limmat Merchant Clearing AG 2028 Fraud-Control Suite Mandate (LMC-BRM-2028-03)",
+        author=WD.PEOPLE["chair"],
+        subject="Board Risk Committee Mandate LMC-BRM-2028-03",
+        footer="Limmat Merchant Clearing AG  |  Mandate LMC-BRM-2028-03  |  20 December 2027",
+        created=created,
+        modified=modified,
+        header="Limmat Merchant Clearing AG  |  Board Risk Committee",
         page_of=True,
     )
     return out_path
 
 
-def build_docs(out_dir=WD.TARGET_DIR):
-    os.makedirs(out_dir, exist_ok=True)
-    return [write_minute_pdf(out_dir)]
+def _style_table_sheet(ws, header, rows, fmts, widths, total_row=None):
+    hdr_font = Font(name="Calibri", bold=True, size=10, color="FFFFFF")
+    hdr_fill = PatternFill("solid", fgColor="1B365D")
+    tot_font = Font(name="Calibri", bold=True, size=10, color="111827")
+    tot_fill = PatternFill("solid", fgColor="E8EEF5")
+    body_font = Font(name="Calibri", size=10, color="1F2937")
+    thin = Side(style="thin", color="CBD5E1")
+    border_body = Border(bottom=thin)
+    border_tot = Border(top=Side(style="medium", color="1B365D"), bottom=Side(style="double", color="1B365D"))
+
+    r0 = 4
+    for j, h in enumerate(header, 1):
+        cell = ws.cell(row=r0, column=j, value=h)
+        cell.font = hdr_font
+        cell.fill = hdr_fill
+        cell.alignment = Alignment(horizontal="center" if j > 2 else "left", vertical="center", wrap_text=True)
+    ws.row_dimensions[r0].height = 26
+
+    for idx, rvals in enumerate(rows, r0 + 1):
+        for j, v in enumerate(rvals, 1):
+            cell = ws.cell(row=idx, column=j, value=v)
+            cell.font = body_font
+            cell.border = border_body
+            if fmts[j - 1]:
+                cell.number_format = fmts[j - 1]
+                cell.alignment = Alignment(horizontal="right", vertical="center")
+            else:
+                cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+
+    if total_row is not None:
+        tr = r0 + len(rows) + 1
+        for j, v in enumerate(total_row, 1):
+            cell = ws.cell(row=tr, column=j, value=v)
+            cell.font = tot_font
+            cell.fill = tot_fill
+            cell.border = border_tot
+            if fmts[j - 1]:
+                cell.number_format = fmts[j - 1]
+                cell.alignment = Alignment(horizontal="right", vertical="center")
+            else:
+                cell.alignment = Alignment(horizontal="left", vertical="center")
+
+    for j, w in enumerate(widths, 1):
+        col_ltr = ws.cell(row=r0, column=j).column_letter
+        ws.column_dimensions[col_ltr].width = w
+    ws.freeze_panes = "B5"
+
+
+def write_outlook_xlsx(out_dir, w):
+    """Build target/limmat_commercial_outlook_2028.xlsx (clean 3-sheet 2028 commercial forecast)."""
+    s3 = w["s3_exact"]
+    wb = Workbook()
+    title_font = Font(name="Calibri", bold=True, size=13, color="1B365D")
+    sub_font = Font(name="Calibri", italic=True, size=9.5, color="4B5563")
+
+    # Sheet 1: CNP_Volume_2028
+    ws1 = wb.active
+    ws1.title = "CNP_Volume_2028"
+    ws1["A1"] = "Limmat Merchant Clearing AG: 2028 Card-Not-Present Acquiring Volume Outlook"
+    ws1["A1"].font = title_font
+    ws1["A2"] = (
+        "Commercial Planning forecast approved 29 December 2027 (Mandate LMC-BRM-2028-03): effective "
+        "1 January 2028, Limmat replaces legacy dispersed 2025-2027 merchant-level gateway settings "
+        "with a single uniform 3DS2 challenge rate per vertical-tier, evaluating each suite's uniform "
+        "2028 tier target (cnp_target_3ds2_challenge_rate_pct) relative to the standardized "
+        "dec_2027_deployed_3ds2_pct baseline filed here and in the suite catalogue (with "
+        "cnp_challenge_increment_pp equal to target minus baseline, not an additive shift on legacy "
+        "dispersed merchant settings)."
+    )
+    ws1["A2"].font = sub_font
+
+    cnp_rows = []
+    for i, vert in enumerate(C.VERTICALS):
+        cnp_rows.append([
+            vert,
+            WD.VERTICAL_DISPLAY[vert],
+            round(float(C.S1_VOL_2028[i]), 2),
+            round(float(C.X_BASE_2027[i]), 2),
+            round(float(C.R_2028[i]), 2),
+        ])
+    cnp_tot = [
+        "TOTAL",
+        "All 12 Swiss CNP Vertical-Tiers",
+        "=SUM(C5:C16)",
+        "=SUMPRODUCT(C5:C16,D5:D16)/SUM(C5:C16)",
+        "=SUMPRODUCT(C5:C16,E5:E16)/SUM(C5:C16)",
+    ]
+    _style_table_sheet(
+        ws1,
+        [
+            "vertical_tier",
+            "vertical_display",
+            "projected_2028_cnp_volume_chf_m",
+            "dec_2027_deployed_3ds2_pct",
+            "scheme_2028_market_3ds2_pct",
+        ],
+        cnp_rows,
+        [None, None, "#,##0.00", "0.00", "0.00"],
+        [28, 34, 24, 22, 22],
+        total_row=cnp_tot,
+    )
+
+    # Sheet 2: BustOut_Outlook_2028
+    ws2 = wb.create_sheet("BustOut_Outlook_2028")
+    ws2["A1"] = "Limmat Merchant Clearing AG: 2028 Commercial Merchant Book Expansion Plan"
+    ws2["A1"].font = title_font
+    ws2["A2"] = (
+        "Projected calendar year 2028 annual active merchant-months, gross new merchant onboardings, "
+        "scheduled account closures, and cleared commercial volume by portfolio segment (reflecting "
+        "2028 API self-onboarding rollout in digital segments and multi-year lock-in contracts in mature segments)."
+    )
+    ws2["A2"].font = sub_font
+
+    bo_rows = []
+    for s_idx, seg in enumerate(C.PORT_SEGMENTS):
+        bo_rows.append([
+            seg,
+            WD.SEGMENT_DISPLAY[seg],
+            round(float(s3["stock_2028"][s_idx]), 1),
+            int(round(float(s3["open_2028"][s_idx]))),
+            int(round(float(s3["close_2028"][s_idx]))),
+            round(float(s3["vol_2028_chf_m"][s_idx]) * 1e6, 2),
+        ])
+    bo_tot = [
+        "TOTAL",
+        "All 4 Commercial Segments",
+        "=SUM(C5:C8)",
+        "=SUM(D5:D8)",
+        "=SUM(E5:E8)",
+        "=SUM(F5:F8)",
+    ]
+    _style_table_sheet(
+        ws2,
+        [
+            "segment",
+            "segment_display",
+            "active_merchant_months",
+            "projected_openings",
+            "projected_closures",
+            "projected_volume_chf",
+        ],
+        bo_rows,
+        [None, None, "#,##0.0", "#,##0", "#,##0", "#,##0.00"],
+        [24, 28, 22, 18, 18, 22],
+        total_row=bo_tot,
+    )
+
+    # Sheet 3: Wire_Corridor_Notes
+    ws3 = wb.create_sheet("Wire_Corridor_Notes")
+    ws3["A1"] = "Limmat Merchant Clearing AG: 2028 Instant-Wire Corridor Planning Assumptions"
+    ws3["A1"].font = title_font
+    ws3["A2"] = (
+        "Instant-payment corridor volume run-rate guidance for calendar year 2028: overall alert traffic "
+        "is planned flat against the 2025 through 2027 annual average run-rate across all four rails, "
+        "with unchanged Fraud Operations Desk shift coverage."
+    )
+    ws3["A2"].font = sub_font
+
+    wc_rows = []
+    for cor in C.CORRIDORS:
+        cm = WD.CORRIDOR_META[cor]
+        wc_rows.append([
+            cor,
+            cm["display"],
+            cm["rail"],
+            0.0,
+            cm["typical_ticket_chf"],
+            cm["notes"],
+        ])
+    _style_table_sheet(
+        ws3,
+        [
+            "corridor",
+            "corridor_display",
+            "settlement_rail",
+            "projected_2028_traffic_growth_pct",
+            "typical_fraud_wire_chf",
+            "operating_profile",
+        ],
+        wc_rows,
+        [None, None, None, "0.0%", "#,##0", None],
+        [22, 30, 22, 22, 20, 56],
+        total_row=None,
+    )
+
+    out_path = os.path.join(out_dir, WD.FILES["outlook"])
+    wb.save(out_path)
+    return out_path
+
+
+def write_all(out_dir, w=None):
+    if w is None:
+        w = WD.build_world(C.PRIMARY_SEED)
+    p1 = write_mandate_pdf(out_dir)
+    p2 = write_outlook_xlsx(out_dir, w)
+    return [p1, p2]
 
 
 if __name__ == "__main__":
-    p = build_docs()
-    print("Built PDF:", p)
+    tgt = os.path.join(os.path.dirname(HERE), "target")
+    os.makedirs(tgt, exist_ok=True)
+    print(write_all(tgt))
