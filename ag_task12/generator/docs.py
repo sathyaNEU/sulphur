@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ag_task12/generator/docs.py: Generate the two document artifacts under ag_task12/target/:
+"""ag_task12/generator/docs.py: Generate the two document artifacts under ag_task12/target/ (Architecture v7):
   1. Laurentian_FY28_Buyout_Term_Sheet.pdf (via officepdf.build: Word -> LibreOffice Writer PDF)
   2. ic_sourcing_thread_may2027.txt (internal Investment Committee planning thread)
 Strictly pins WHAT definitions only; zero method hints, zero column lists, zero em dashes.
@@ -31,8 +31,8 @@ def _styles():
         "meta": ParagraphStyle("M", fontName="Helvetica", fontSize=8.2, textColor=slate, spaceBefore=0, spaceAfter=8),
         "h1": ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.5, textColor=navy, spaceBefore=9, spaceAfter=3),
         "body": ParagraphStyle("B", fontName="Helvetica", fontSize=9.1, textColor=colors.black, spaceBefore=0, spaceAfter=4.5),
-        "cell": ParagraphStyle("C", fontName="Helvetica", fontSize=8.0, textColor=colors.black, spaceBefore=0, spaceAfter=0),
-        "cell_b": ParagraphStyle("CB", fontName="Helvetica-Bold", fontSize=8.0, textColor=navy, spaceBefore=0, spaceAfter=0),
+        "cell": ParagraphStyle("C", fontName="Helvetica", fontSize=7.7, textColor=colors.black, spaceBefore=0, spaceAfter=0),
+        "cell_b": ParagraphStyle("CB", fontName="Helvetica-Bold", fontSize=7.7, textColor=navy, spaceBefore=0, spaceAfter=0),
     }
 
 
@@ -48,26 +48,28 @@ def write_term_sheet_pdf(out_dir=WD.TARGET_DIR):
         [
             Paragraph("<b>Portfolio Structure</b>", st["cell_b"]),
             Paragraph("<b>Code</b>", st["cell_b"]),
-            Paragraph("<b>Annual Fee Rate</b>", st["cell_b"]),
-            Paragraph("<b>Funding Carry Rate</b>", st["cell_b"]),
-            Paragraph("<b>Fixed Acq. Amort. (CAD M)</b>", st["cell_b"]),
-            Paragraph("<b>Annual Insured Exp. (CAD M)</b>", st["cell_b"]),
-            Paragraph("<b>Tranche Obligors / Deductible</b>", st["cell_b"]),
+            Paragraph("<b>Annual Fee</b>", st["cell_b"]),
+            Paragraph("<b>FY28 EAD (CAD M)</b>", st["cell_b"]),
+            Paragraph("<b>Seller Agent</b>", st["cell_b"]),
+            Paragraph("<b>Fixed Amort. (CAD M)</b>", st["cell_b"]),
+            Paragraph("<b>Insured Exp. / Tranche / Ded.</b>", st["cell_b"]),
         ]
     ]
     for s in sorted(core.SECTORS, key=lambda k: WD.SECTOR_LABELS[k]):
+        cfg2 = core.S2_FY28_BUYOUTS[s]
+        p3 = core.S3_TRUE[s]
         t_rows.append(
             [
                 Paragraph(WD.SECTOR_LABELS[s], st["cell"]),
                 Paragraph(s, st["cell"]),
                 Paragraph(f"{core.S1_TRUE[s]['fee_rate'] * 100:.1f}%", st["cell"]),
-                Paragraph(f"{core.S2_TRUE[s]['carry_rate'] * 100:.1f}%", st["cell"]),
+                Paragraph(f"{cfg2['funded_ead_cad_m']:.1f}", st["cell"]),
+                Paragraph(cfg2["seller_agent"], st["cell"]),
                 Paragraph(f"{core.FIXED_ACQ_AMORT[s]:.2f}", st["cell"]),
-                Paragraph(f"{core.S3_TRUE[s]['E_annual']:.1f}", st["cell"]),
-                Paragraph(f"{int(core.S3_TRUE[s]['m_fy28'])} obligors / {core.S3_TRUE[s]['D'] * 100:.2f}%", st["cell"]),
+                Paragraph(f"CAD {p3['E_annual']:.1f}M / {int(p3['m_fy28'])} obligors / {p3['D'] * 100:.2f}%", st["cell"]),
             ]
         )
-    terms_table = Table(t_rows, colWidths=[122, 68, 52, 54, 60, 60, 77])
+    terms_table = Table(t_rows, colWidths=[100, 62, 42, 48, 82, 52, 107])
 
     story = [
         Paragraph("LAURENTIAN COMMERCIAL FACTORING INC.  |  MONTREAL & TORONTO", st["kicker"]),
@@ -89,16 +91,17 @@ def write_term_sheet_pdf(out_dir=WD.TARGET_DIR):
         ),
         Paragraph(
             "1.2 Archive Cutoff and Valuation Scope. All historical operational ledgers close as of 30 April 2027 "
-            "(covering May 2021 through April 2027 for daily facility and monthly program ledgers, and Q1 2021 through "
+            "(covering May 2021 through April 2027 for daily revolving facility and documentary LC ledgers, Q2 2021 "
+            "through Q1 2027 across 24 closed quarters for syndicated co-lending quote archives, and Q1 2021 through "
             "Q1 2027 for settled quarterly credit-loss books). This mandate package is issued on 14 May 2027 and governs "
             "the commercial factoring portfolio buyout valuation defined in Sections 2 through 5 below.",
             st["body"],
         ),
         Paragraph(
-            "1.3 Reporting Currency and Calendar Conventions. All valuation outputs are stated in Canadian dollar millions "
-            "(CAD M). Each unique operational event or balance record is counted once; amounts reported in CAD thousands "
-            "convert by dividing by 1,000, and monthly factored volume converts to daily throughput on a 21 business-day "
-            "monthly convention.",
+            "1.3 Reporting Currency and Unit Conventions. All valuation outputs are stated in Canadian dollar millions "
+            "(CAD M). Each unique operational event, quote, or balance record is counted once; amounts reported in CAD "
+            "thousands convert by dividing by 1,000, and credit spreads quoted in basis points (bps) convert to annual "
+            "percentage points by dividing by 100 (or decimal rates by dividing by 10,000).",
             st["body"],
         ),
         Paragraph("2. Decision Rule, Economic Contribution Identity, and Tie-Break", st["h1"]),
@@ -111,11 +114,10 @@ def write_term_sheet_pdf(out_dir=WD.TARGET_DIR):
         ),
         Paragraph(
             "2.2 Net Economic Contribution Identity. For each buyout structure, projected FY2027/28 Net Economic "
-            "Contribution (CAD M) equals Deployable Factoring Fee Revenue minus Funded Working-Capital and EAD Carrying "
-            "Charge minus Expected Retained First-Loss Tranche ECL minus Fixed Annual Acquisition Amortization. "
-            "Contracted commercial rates and fixed acquisition amortizations (covering legal closing, onboarding, and "
-            "systems integration amortized to FY2027/28) are fixed in Table 1 below and in the FY2027/28 pro forma "
-            "commercial summary workbook.",
+            "Contribution (CAD M) equals Deployable Factoring Fee Revenue minus Funded Carrying Charge minus Expected "
+            "Retained First-Loss Tranche ECL minus Fixed Annual Acquisition Amortization. Contracted commercial terms "
+            "and fixed acquisition amortizations (covering legal closing, onboarding, and systems integration amortized "
+            "to FY2027/28) are fixed in Table 1 below and in the FY2027/28 pro forma commercial summary workbook.",
             st["body"],
         ),
         KeepTogether(
@@ -143,35 +145,43 @@ def write_term_sheet_pdf(out_dir=WD.TARGET_DIR):
             st["body"],
         ),
         Paragraph(
-            "3.2 FY2027/28 Monthly Deployable Fee Calculation. For each buyout structure and each of the 12 fiscal "
-            "months of FY2027/28 (July 2027 through June 2028), deployable factoring volume equals the lesser of "
-            "scheduled monthly pipeline demand and effective usable revolving facility capacity under the monthly "
-            "planned credit limit and scheduled import letter-of-credit balance. Annual FY2027/28 deployable factoring "
-            "fee revenue equals the sum across all 12 fiscal months of one-twelfth of the contracted annualized fee rate "
-            "(16.8% for CORE_DISC, 18.4% for XBDR_EXPT, and 17.8% for INDL_CONF) multiplied by monthly deployable volume.",
+            "3.2 Standby-LC Reserve Policy and FY2027/28 Monthly Deployable Fee Calculation. Laurentian's revolving "
+            "warehouse credit lines apply lender-enforced standby-LC reserve blocks governed by each portfolio's "
+            "empirical credit-line drawdown capacity under concurrent import letters of credit rather than uniform "
+            "1-to-1 face subtraction. For each buyout structure and each of the 12 fiscal months of FY2027/28 "
+            "(July 2027 through June 2028), monthly deployable factoring volume equals the lesser of scheduled pipeline "
+            "demand and that effective usable revolving capacity under the monthly planned credit limit and scheduled "
+            "import letter-of-credit balance. Annual FY2027/28 deployable factoring fee revenue equals the sum across "
+            "all 12 fiscal months of one-twelfth of the contracted annualized fee rate (16.8% for CORE_DISC, 18.4% for "
+            "XBDR_EXPT, and 17.8% for INDL_CONF) multiplied by monthly deployable volume.",
             st["body"],
         ),
-        Paragraph("4. Funded Working-Capital and IFRS 9 EAD Carrying Charge Terms", st["h1"]),
+        Paragraph("4. Funded Carrying Charge and Cooperative Treasury Funding Basis", st["h1"]),
         Paragraph(
-            "4.1 Historical Program Scope. All 24 commercial factoring programs active across Laurentian's May 2021 to "
-            "April 2027 ledger are in scope, including programs that underwent client ERP billing-cadence changes during "
-            "the archive period. Standing funded receivables exposure reflects the full balance funded on Laurentian's "
-            "balance sheet under each program's operating cadence.",
+            "4.1 Syndicate Pricing Scales and Active Co-Lending Quote Scope. Each candidate buyout portfolio's seller "
+            "facility roster quotes borrowing-base collateral spreads under that seller's regional syndicate agent's "
+            "own internal pricing scale (SYN_QC_NORD for CORE_DISC, SYN_ATL_EX for XBDR_EXPT, and SYN_WEST_IND for "
+            "INDL_CONF), whereas Laurentian funds acquired trade receivables under its Master Cooperative Treasury "
+            "Standard (LAURENTIAN_REF). Active historical pricing records across the 24-quarter syndicated co-lending "
+            "archive (Q2 2021 through Q1 2027) comprise records carrying FINAL status; preliminary committee drafts "
+            "carrying VOID_SUPERSEDED status represent superseded negotiation versions and fall outside active pricing "
+            "records.",
             st["body"],
         ),
         Paragraph(
-            "4.2 FY2027/28 Carrying Charge Calculation. For each buyout structure, the FY2027/28 funded working-capital "
-            "and IFRS 9 EAD carrying charge (CAD M) equals projected FY2027/28 average funded receivables EAD under the "
-            "buyout's contracted FY2027/28 active trade lanes, billing-lot parameters, and daily factored throughput, "
-            "multiplied by the contracted annual funding and capital carry rate (7.2% for CORE_DISC, 7.8% for XBDR_EXPT, "
-            "and 7.5% for INDL_CONF).",
+            "4.2 FY2027/28 Funded Carrying Charge Calculation. For each buyout structure, the FY2027/28 funded "
+            "carrying charge (CAD M) equals its contracted FY2027/28 funded receivables balance (CAD 135.0M for "
+            "CORE_DISC, CAD 225.0M for XBDR_EXPT, and CAD 315.0M for INDL_CONF) multiplied by its all-in annual "
+            "funding rate. The all-in annual funding rate equals Laurentian's locked FY2027/28 CORRA funding benchmark "
+            "of 3.80% plus the buyout roster's exposure-weighted borrowing-base spread restated onto Laurentian's "
+            "Master Cooperative Treasury Standard (LAURENTIAN_REF).",
             st["body"],
         ),
         Paragraph("5. Stop-Loss Credit-Insurance Treaty and Retained ECL Terms", st["h1"]),
         Paragraph(
             "5.1 Historical Obligor Loss Scope. Quarterly credit-loss experience is governed by settled historical "
             "obligor-quarter records carrying SETTLED status across Q1 2021 through Q1 2027. Reversal entries carrying "
-            "VOID_REVERSED status represent cancelled accounting adjustments and are excluded from settled loss experience.",
+            "VOID_REVERSED status represent cancelled accounting adjustments and fall outside settled loss experience.",
             st["body"],
         ),
         Paragraph(
@@ -256,9 +266,9 @@ Subject: Re: FY2027/28 Portfolio Buyout Vote Logistics and Term Sheet Sign-Off
 Justin,
 
 Credit Operations completed the 30 April 2027 operational close extracts across
-Montreal and Toronto books (May 2021 through April 2027, and Q1 2027 for
-quarterly credit settlement books) and posted them to the committee folder for
-the 14 May vote.
+Montreal and Toronto books (May 2021 through April 2027 for daily facility
+books, and Q1 2027 close for quarterly co-lending and credit settlement books)
+and posted them to the committee folder for the 14 May vote.
 
 Regards,
 {ops[0]}
@@ -271,8 +281,9 @@ Date: Thu, 13 May 2027 14:35:00 -0400
 Subject: Re: FY2027/28 Portfolio Buyout Vote Logistics and Term Sheet Sign-Off
 
 Thanks John. Treasury finalized the FY2027/28 commercial summary schedule and
-confirmed our locked cooperative funding carry rates are fixed directly in the
-Term Sheet schedule rather than floating off external macro rates.
+confirmed our locked 3.80% FY2027/28 base funding benchmark and cooperative
+treasury funding terms are fixed directly in the Term Sheet schedule rather
+than floating off external macro money-market rates.
 
 {rsk[0]} and {ceo[0]} have cleared the Term Sheet for release tomorrow ahead of
 the 14 May Investment Committee vote, with all three buyout structures open for

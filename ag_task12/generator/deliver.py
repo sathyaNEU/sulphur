@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """ag_task12/generator/deliver.py: Build the single requested golden deliverable
-ag_task12/golden/laurentian_buyout_valuation_fy28.xlsx strictly from generator/figures.json,
-with dynamic Excel formulas, native Excel charts, injected cached values, LibreOffice Calc
-zero-error verification, and postprocess.normalize_ooxml(..., excel=True).
+ag_task12/golden/laurentian_buyout_valuation_fy28.xlsx strictly from generator/figures.json
+(Architecture v7), with dynamic Excel formulas, native Excel charts, injected cached values,
+LibreOffice Calc zero-error verification, and postprocess.normalize_ooxml(..., excel=True).
 """
 import json
 import os
@@ -29,6 +29,7 @@ import postprocess  # noqa: E402
 
 SECTORS = WD.SECTORS
 LABELS = WD.SECTOR_LABELS
+TERMINAL_AGENTS = ("SYN_QC_NORD", "SYN_ATL_EX", "SYN_WEST_IND")
 
 
 def _load_figures():
@@ -53,11 +54,13 @@ def _inject_cached(xlsx_path, cached_num, cached_str=None):
                 )
             for cref, val in cached_str.get(nm, {}).items():
                 esc = str(val).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
                 def _repl(m):
                     head = m.group(1)
                     if ' t="' not in head:
                         head = head.replace(f'r="{cref}"', f'r="{cref}" t="str"', 1)
                     return f"{head}<v>{esc}</v>{m.group(2)}"
+
                 s = re.sub(
                     rf'(<c r="{cref}"[^>]*><f>[^<]*</f>)(?:<v>[^<]*</v>)?(</c>)',
                     _repl,
@@ -97,7 +100,6 @@ def verify_calc_recalculation(xlsx_path):
                         if val is None or (isinstance(val, str) and any(t in val for t in bad_tokens)):
                             errors.append(f"{sname}!{cell.coordinate} formula={cell.value} -> {val!r}")
         assert not errors, "LibreOffice Calc formula errors:\n" + "\n".join(errors[:20])
-        # Verify Sheet 1 key summary values match recalculated LibreOffice numbers
         ws1 = wb_v["Buyout Recommendation"]
         return n_formulas, {
             "CORE_DISC": float(ws1["G6"].value),
@@ -131,7 +133,6 @@ def _build_clean_wb(fig, golden_dir):
     f_body = Font(name="Calibri", size=10, color="111827")
     f_bold = Font(name="Calibri", size=10, bold=True, color="111827")
     f_ok = Font(name="Calibri", size=10, bold=True, color="0F5132")
-    f_note = Font(name="Calibri", size=9, italic=True, color="475569")
 
     thin = Side(style="thin", color="CBD5E1")
     med = Side(style="medium", color="1E3A5F")
@@ -161,10 +162,6 @@ def _build_clean_wb(fig, golden_dir):
             else:
                 c.alignment = Alignment(horizontal="left", vertical="center")
 
-    # Exact deterministic total row indices on Sheet 2 (12 monthly rows per sector + 1 total row):
-    # CORE_DISC: rows 12..23, total row = 24
-    # XBDR_EXPT: rows 25..36, total row = 37
-    # INDL_CONF: rows 38..49, total row = 50
     s1_tot_rows = {"CORE_DISC": 24, "XBDR_EXPT": 37, "INDL_CONF": 50}
     s2_rows = {"CORE_DISC": 6, "XBDR_EXPT": 7, "INDL_CONF": 8}
     s3_rows = {"CORE_DISC": 6, "XBDR_EXPT": 7, "INDL_CONF": 8}
@@ -193,7 +190,7 @@ def _build_clean_wb(fig, golden_dir):
 
     _hdr_row(ws1, 5, [
         "Option Code", "Portfolio Structure", "Deployable Fee Revenue (CAD M)",
-        "Funded Working-Capital Carry (CAD M)", "Retained Stop-Loss ECL (CAD M)",
+        "Funded Carrying Charge (CAD M)", "Retained Stop-Loss ECL (CAD M)",
         "Fixed Acq. Amortization (CAD M)", "Net Economic Contribution (CAD M)",
         "Clearance vs CAD 5.00M Hurdle (CAD M)", "Mandate Call",
     ])
@@ -203,7 +200,7 @@ def _build_clean_wb(fig, golden_dir):
     for idx, s in enumerate(SECTORS):
         ri = 6 + idx
         f_fee = f"='LC Headroom Frontier'!J{s1_tot_rows[s]}"
-        f_car = f"='Lot Cycle EAD'!K{s2_rows[s]}"
+        f_car = f"='Syndicate Spread Linking'!K{s2_rows[s]}"
         f_ecl = f"='Stop-Loss Tranche ECL'!L{s3_rows[s]}"
         f_nc = f"=C{ri}-D{ri}-E{ri}-F{ri}"
         f_cl = f"=G{ri}-$C$12"
@@ -214,15 +211,11 @@ def _build_clean_wb(fig, golden_dir):
         if is_win:
             ws1.cell(ri, 9).font = f_ok
         ws1.cell(ri, 9).alignment = Alignment(horizontal="center", vertical="center")
-        fee_v = fig["step1_golden"][s]
-        car_v = fig["step2_golden"][s]
-        ecl_v = fig["step3_golden"][s]
-        nc_v = fig["golden_nc"][s]
-        c1_n[f"C{ri}"] = f"{fee_v:.6f}"
-        c1_n[f"D{ri}"] = f"{car_v:.6f}"
-        c1_n[f"E{ri}"] = f"{ecl_v:.6f}"
-        c1_n[f"G{ri}"] = f"{nc_v:.6f}"
-        c1_n[f"H{ri}"] = f"{nc_v - fig['hurdle_cad_m']:.6f}"
+        c1_n[f"C{ri}"] = f"{fig['step1_golden'][s]:.6f}"
+        c1_n[f"D{ri}"] = f"{fig['step2_golden'][s]:.6f}"
+        c1_n[f"E{ri}"] = f"{fig['step3_golden'][s]:.6f}"
+        c1_n[f"G{ri}"] = f"{fig['golden_nc'][s]:.6f}"
+        c1_n[f"H{ri}"] = f"{fig['golden_nc'][s] - fig['hurdle_cad_m']:.6f}"
         c1_s[f"I{ri}"] = "ACQUIRE" if is_win else "REJECT"
 
     _style_data_row(
@@ -235,14 +228,14 @@ def _build_clean_wb(fig, golden_dir):
     c1_n["H9"] = "0.00"
     c1_s["I9"] = "REJECT"
 
-    ws1["A11"] = "Decision Threshold & Variant Stability Summary"
+    ws1["A11"] = "Decision Threshold & 800-Variant Stability Summary"
     ws1["A11"].font = f_sec
     kpis = [
         ("Minimum Net Economic Contribution Hurdle (CAD M)", fig["hurdle_cad_m"], "#,##0.00", None),
         ("Winning Buyout Clearance Over #2 Option (CAD M)", "=G6-LARGE(G6:G9,2)", "#,##0.000", f"{fig['cartesian']['min_clearance_cad_m']:.6f}"),
-        ("Worst-Case 640-Variant Cartesian Half-Spread (CAD M)", fig["cartesian"]["max_spread_cad_m"], "#,##0.000", None),
+        ("Worst-Case 800-Variant Cartesian Half-Spread (CAD M)", fig["cartesian"]["max_spread_cad_m"], "#,##0.000", None),
         ("Clearance-to-Spread Multiple (x)", "=C13/C14", '0.00"x"', f"{fig['cartesian']['clearance_to_spread_ratio']:.4f}"),
-        ("640-Variant Cartesian Call Flips", fig["cartesian"]["flips"], "0", None),
+        ("800-Variant Cartesian Call Flips", fig["cartesian"]["flips"], "0", None),
     ]
     for offset, (lbl, val, nfmt, cache_v) in enumerate(kpis):
         ri = 12 + offset
@@ -327,11 +320,7 @@ def _build_clean_wb(fig, golden_dir):
         m_rows = [m for m in fig["step1_monthly_table"] if m["sector"] == s]
         p_r = p_row_map[s]
         start_r = cur_r
-        sum_fee = 0.0
-        sum_dep = 0.0
-        sum_lim = 0.0
-        sum_lc = 0.0
-        sum_dem = 0.0
+        sum_fee = sum_dep = sum_lim = sum_lc = sum_dem = 0.0
         a_h = fig["step1_params"][s]["alpha"]
         p_h = fig["step1_params"][s]["phi"]
         for mi, m in enumerate(m_rows):
@@ -379,7 +368,6 @@ def _build_clean_wb(fig, golden_dir):
         c2_n[f"J{cur_r}"] = f"{sum_fee:.6f}"
         cur_r += 1
 
-    # F1 High-LC Quartile P97 Utilization Diagnostic (rows 53-58)
     ws2["A53"] = "Historical Archive Check F1: Top-Quartile Active-LC P97 Utilization Ceiling vs Rivals"
     ws2["A53"].font = f_sec
     _hdr_row(ws2, 54, [
@@ -409,6 +397,18 @@ def _build_clean_wb(fig, golden_dir):
     c2_n["F58"] = f"{fig['falsification']['f1']['rivals']['one_to_one_lc']:.4f}"
     c2_n["G58"] = f"{fig['falsification']['f1']['rivals']['pooled_frontier']:.4f}"
 
+    # Per-facility P97 frontier slope table (rows 60-64) refuting pooled frontier
+    ws2["A60"] = "Per-Facility P97 Frontier Slopes (phi) Refuting Pooled Cross-Sector Frontier"
+    ws2["A60"].font = f_sec
+    _hdr_row(ws2, 61, ["Sector", "Fac 01", "Fac 02", "Fac 03", "Fac 04", "Fac 05", "Fac 06", "Min Facility phi", "Max Facility phi"], fill=teal)
+    fmts2_fp = {c: "0.000" for c in range(2, 10)}
+    for idx, s in enumerate(SECTORS):
+        ri = 62 + idx
+        fps = fig["falsification"]["f1"]["fac_phis"][s]
+        _style_data_row(ws2, ri, [s] + fps + [f"=MIN(B{ri}:G{ri})", f"=MAX(B{ri}:G{ri})"], fmts=fmts2_fp, fill=zebra if idx % 2 == 1 else None)
+        c2_n[f"H{ri}"] = f"{min(fps):.4f}"
+        c2_n[f"I{ri}"] = f"{max(fps):.4f}"
+
     ch2 = BarChart()
     ch2.type = "col"
     ch2.style = 10
@@ -427,96 +427,124 @@ def _build_clean_wb(fig, golden_dir):
     cached_num["xl/worksheets/sheet2.xml"] = c2_n
 
     # =========================================================================
-    # SHEET 3: Lot Cycle EAD (Step 2 + F2 Falsification)
+    # SHEET 3: Syndicate Spread Linking (Step 2 + F2)
     # =========================================================================
-    ws3 = wb.create_sheet("Lot Cycle EAD")
-    ws3["A1"] = "FY2027/28 Funded Working-Capital & IFRS 9 EAD Carrying Charge (Discrete Lot-Cycle + Clearing Float)"
+    ws3 = wb.create_sheet("Syndicate Spread Linking")
+    ws3["A1"] = "FY2027/28 Funded Carrying Charge via Multi-Hop Affine Syndicate Spread Network Linking"
     ws3["A1"].font = f_title
-    ws3["A2"] = "Estimated via no-intercept sector OLS EAD ~ c0*(Active Lanes * Mean Lot Size) + c1*(Daily Throughput) across 1,728 program-months (May 2021 to Apr 2027)."
+    ws3["A2"] = (
+        f"Joint bilinear ALS affine linking (y_ij = a_j + b_j * theta_i, anchored at LAURENTIAN_REF a=0, b=1) across "
+        f"{fig['controls']['quote_final_rows']:,} FINAL quotes, {fig['controls']['syndicate_register_rows']:,} syndicated facilities, and 12 agents (Q2 2021 to Q1 2027)."
+    )
     ws3["A2"].font = f_sub
 
     _hdr_row(ws3, 5, [
-        "Buyout Option", "Portfolio Structure", "FY28 Active Lanes", "FY28 Mean Lot Size (CAD M)",
-        "Cycle Exposure (CAD M)", "Daily Throughput (CAD M/d)", "Cycle Multiplier (c0)",
-        "Clearing Float (c1, days)", "Projected FY28 EAD (CAD M)", "Annual Carry Rate",
+        "Buyout Option", "Portfolio Structure", "Seller Syndicate Agent", "FY28 Funded EAD (CAD M)",
+        "Weighted Seller Spread (bps)", "Agent Offset a_j (bps)", "Agent Slope b_j",
+        "Restated LAURENTIAN_REF Spread (bps)", "FY28 CORRA Benchmark", "All-In Annual Funding Rate",
         "FY28 Carrying Charge (CAD M)", "Band Low (CAD M)", "Band High (CAD M)",
     ])
     c3_n = {}
     fmts3 = {
-        3: "#,##0", 4: "#,##0.000", 5: "#,##0.000", 6: "#,##0.00", 7: "0.0000",
-        8: "0.00", 9: "#,##0.000", 10: "0.0%", 11: "#,##0.000", 12: "#,##0.00", 13: "#,##0.00",
+        4: "#,##0.0", 5: "#,##0.00", 6: "+#,##0.00;-#,##0.00;0.00", 7: "0.0000",
+        8: "#,##0.00", 9: "0.00%", 10: "0.00%", 11: "#,##0.000", 12: "#,##0.00", 13: "#,##0.00",
     }
     for idx, row_d in enumerate(fig["step2_table"]):
         ri = 6 + idx
         s = row_d["sector"]
         b = fig["step2_bands"][s]
-        cyc = row_d["lanes"] * row_d["lot_size"]
-        ead_v = row_d["c0"] * cyc + row_d["c1"] * row_d["daily_v"]
-        car_v = ead_v * row_d["carry_rate"]
+        corra_dec = row_d["corra_pct"] / 100.0
+        ref_bps = (row_d["weighted_quoted_bps"] - row_d["a_bps"]) / row_d["b_slope"]
+        all_in_dec = corra_dec + ref_bps / 10000.0
+        carry_v = row_d["funded_ead_cad_m"] * all_in_dec
         vals = [
-            s, row_d["label"], row_d["lanes"], row_d["lot_size"],
-            f"=C{ri}*D{ri}", row_d["daily_v"], row_d["c0"], row_d["c1"],
-            f"=G{ri}*E{ri}+H{ri}*F{ri}", row_d["carry_rate"], f"=I{ri}*J{ri}",
-            b[0], b[1],
+            s, row_d["label"], row_d["seller_agent"], row_d["funded_ead_cad_m"],
+            row_d["weighted_quoted_bps"], row_d["a_bps"], row_d["b_slope"],
+            f"=(E{ri}-F{ri})/G{ri}", corra_dec, f"=I{ri}+H{ri}/10000",
+            f"=D{ri}*J{ri}", b[0], b[1],
         ]
         _style_data_row(ws3, ri, vals, fmts=fmts3, is_bold=(s == fig["call"]), fill=accent_ok if s == fig["call"] else (zebra if idx % 2 == 1 else None))
-        c3_n[f"E{ri}"] = f"{cyc:.6f}"
-        c3_n[f"I{ri}"] = f"{ead_v:.6f}"
-        c3_n[f"K{ri}"] = f"{car_v:.6f}"
+        c3_n[f"H{ri}"] = f"{ref_bps:.6f}"
+        c3_n[f"J{ri}"] = f"{all_in_dec:.8f}"
+        c3_n[f"K{ri}"] = f"{carry_v:.6f}"
 
-    ws3["A11"] = "Shortcut Comparison and Historical Within-Program Correlation Diagnostic"
+    ws3["A11"] = "Shortcut & Defensible Affine Variant Comparison (FY2027/28 Carrying Charge, CAD M)"
     ws3["A11"].font = f_sec
     _hdr_row(ws3, 12, [
-        "Buyout Option", "Mean Steady-Program r(EAD, V)", "Golden Cycle-Stock Carry (CAD M)",
-        "Linear DSO Scaling (CAD M)", "Program-FE Panel GLM (CAD M)", "Pure 1-Lot Stock (CAD M)",
-        "Pooled c0/c1 Carry (CAD M)",
+        "Buyout Option", "Golden Affine ALS", "Additive TWFE (R2=0.9928)",
+        "Log-TWFE Ratio-Only", "Raw Lender-Mean Shift", "Seller Face Value",
+        "Graph Deming/TLS", "Huber Robust ALS",
     ], fill=teal)
-    fmts3_s = {2: "0.000", 3: "#,##0.000", 4: "#,##0.000", 5: "#,##0.000", 6: "#,##0.000", 7: "#,##0.000"}
+    fmts3_s = {c: "#,##0.000" for c in range(2, 9)}
     for idx, s in enumerate(SECTORS):
         ri = 13 + idx
         _style_data_row(ws3, ri, [
-            s, fig["falsification"]["f2"]["within_program_r"][s],
-            f"=K{6 + idx}",
-            fig["routes"]["reflex"]["s2"][s],
+            s, f"=K{6 + idx}",
             fig["routes"]["rigorous"]["s2"][s],
-            fig["routes"]["ofs_S2"]["s2"][s],
-            fig["routes"]["hedge"]["s2"][s],
+            fig["routes"]["log_twfe_S2"]["s2"][s],
+            fig["routes"]["reflex"]["s2"][s],
+            fig["routes"]["direct"]["s2"][s],
+            fig["step2_variants"]["graph_deming_tls"][s],
+            fig["step2_variants"]["huber_affine_als"][s],
         ], fmts=fmts3_s, fill=zebra if idx % 2 == 1 else None)
-        c3_n[f"C{ri}"] = f"{fig['step2_golden'][s]:.6f}"
+        c3_n[f"B{ri}"] = f"{fig['step2_golden'][s]:.6f}"
 
-    ws3["A18"] = "Historical Archive Check F2: Out-of-Regime Post-ERP-Migration Relative EAD MAE"
+    ws3["A18"] = f"Historical Archive Check F2: Held-Out 1-in-4 Terminal-Agent Spread Prediction MAE ({fig['falsification']['f2']['n_hold_pairs']} Pairs, bps)"
     ws3["A18"].font = f_sec
     _hdr_row(ws3, 19, [
-        "Sector", "Golden Cycle-Stock + Float MAE", "Linear DSO/Throughput MAE",
-        "Pooled c0/c1 MAE", "Pure 1x Lot Stock MAE",
+        "Terminal Syndicate Agent", "Held-Out Pairs", "Golden Affine ALS MAE (bps)",
+        "Additive TWFE MAE (bps)", "Log-TWFE Ratio MAE (bps)", "Raw Lender-Mean MAE (bps)", "Face Value MAE (bps)",
     ])
-    fmts3_f2 = {2: "0.00%", 3: "0.00%", 4: "0.00%", 5: "0.00%"}
-    f2_by = fig["falsification"]["f2"]["by_sector"]
-    for idx, s in enumerate(SECTORS):
+    fmts3_f2 = {2: "#,##0", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00"}
+    f2_by = fig["falsification"]["f2"]["by_agent"]
+    for idx, tag in enumerate(TERMINAL_AGENTS):
         ri = 20 + idx
-        d = f2_by[s]
-        _style_data_row(ws3, ri, [s, d["golden"], d["dso"], d["pooled"], d["pure_lot"]], fmts=fmts3_f2, fill=zebra if idx % 2 == 1 else None)
+        d = f2_by[tag]
+        _style_data_row(ws3, ri, [
+            tag, d["n_pairs"], d["golden_bps"], d["twfe_bps"], d["log_twfe_bps"], d["raw_mean_bps"], d["face_bps"],
+        ], fmts=fmts3_f2, fill=zebra if idx % 2 == 1 else None)
     _style_data_row(ws3, 23, [
-        "Cross-Sector Mean Relative MAE",
-        "=AVERAGE(B20:B22)", "=AVERAGE(C20:C22)", "=AVERAGE(D20:D22)", "=AVERAGE(E20:E22)",
+        "Overall Pair-Weighted Held-Out MAE (bps)", "=SUM(B20:B22)",
+        "=SUMPRODUCT(B20:B22,C20:C22)/B23",
+        "=SUMPRODUCT(B20:B22,D20:D22)/B23",
+        "=SUMPRODUCT(B20:B22,E20:E22)/B23",
+        "=SUMPRODUCT(B20:B22,F20:F22)/B23",
+        "=SUMPRODUCT(B20:B22,G20:G22)/B23",
     ], fmts=fmts3_f2, is_bold=True, fill=tot_fill, border=bdr_tot)
-    c3_n["B23"] = f"{fig['falsification']['f2']['golden']:.6f}"
-    c3_n["C23"] = f"{fig['falsification']['f2']['rivals']['dso_throughput']:.6f}"
-    c3_n["D23"] = f"{fig['falsification']['f2']['rivals']['pooled_c0c1']:.6f}"
-    c3_n["E23"] = f"{fig['falsification']['f2']['rivals']['pure_lot_1x']:.6f}"
+    c3_n["B23"] = str(fig["falsification"]["f2"]["n_hold_pairs"])
+    c3_n["C23"] = f"{fig['falsification']['f2']['golden_bps']:.2f}"
+    c3_n["D23"] = f"{fig['falsification']['f2']['rivals_bps']['additive_twfe']:.2f}"
+    c3_n["E23"] = f"{fig['falsification']['f2']['rivals_bps']['log_twfe_ratio']:.2f}"
+    c3_n["F23"] = f"{fig['falsification']['f2']['rivals_bps']['raw_lender_mean']:.2f}"
+    c3_n["G23"] = f"{fig['falsification']['f2']['rivals_bps']['face_value']:.2f}"
+
+    ws3["A26"] = "12-Agent Co-Lending Network Calibration Parameters (Anchored at LAURENTIAN_REF: a = 0, b = 1)"
+    ws3["A26"].font = f_sec
+    _hdr_row(ws3, 27, [
+        "Syndicate Agent", "Min Hops from REF", "FINAL Quotes", "Raw Mean Spread (bps)",
+        "ALS Offset a_j (bps)", "ALS Slope b_j", "Additive TWFE Shift (bps)", "Log-TWFE Multiplier",
+    ], fill=teal)
+    fmts3_ag = {2: "0", 3: "#,##0", 4: "#,##0.00", 5: "+#,##0.00;-#,##0.00;0.00", 6: "0.0000", 7: "+#,##0.00;-#,##0.00;0.00", 8: "0.0000"}
+    for idx, ag_d in enumerate(fig["step2_agent_params"]):
+        ri = 28 + idx
+        _style_data_row(ws3, ri, [
+            ag_d["agent"], ag_d["hop_distance"], ag_d["n_final_quotes"], ag_d["raw_mean_bps"],
+            ag_d["als_a_bps"], ag_d["als_b_slope"], ag_d["twfe_alpha_bps"], ag_d["log_twfe_ratio"],
+        ], fmts=fmts3_ag, is_bold=(ag_d["agent"] in TERMINAL_AGENTS or ag_d["agent"] == "LAURENTIAN_REF"),
+           fill=accent_ok if ag_d["agent"] == "LAURENTIAN_REF" else (zebra if idx % 2 == 1 else None))
 
     ch3 = BarChart()
     ch3.type = "col"
     ch3.style = 10
-    ch3.title = "Lot Fragmentation Cuts CORE_DISC Carry While Consolidation Doubles INDL_CONF Carry"
+    ch3.title = "Affine Linking Separates CORE_DISC Carry From INDL_CONF Carry"
     ch3.y_axis.title = "FY2027/28 Carrying Charge (CAD M)"
-    ch3.add_data(Reference(ws3, min_col=3, max_col=5, min_row=12, max_row=15), titles_from_data=True)
+    ch3.add_data(Reference(ws3, min_col=2, max_col=6, min_row=12, max_row=15), titles_from_data=True)
     ch3.set_categories(Reference(ws3, min_col=1, min_row=13, max_row=15))
-    ch3.width = 17.5
-    ch3.height = 9.0
-    ws3.add_chart(ch3, "G18")
+    ch3.width = 18.0
+    ch3.height = 9.5
+    ws3.add_chart(ch3, "I18")
 
-    for ci, w in enumerate([18, 30, 18, 20, 18, 18, 16, 16, 20, 16, 20, 16, 16], 1):
+    for ci, w in enumerate([24, 30, 20, 18, 22, 18, 16, 24, 18, 20, 20, 16, 16], 1):
         ws3.column_dimensions[get_column_letter(ci)].width = w
     ws3.freeze_panes = "A6"
     cached_num["xl/worksheets/sheet3.xml"] = c3_n
@@ -545,7 +573,6 @@ def _build_clean_wb(fig, golden_dir):
         ri = 6 + idx
         s = row_d["sector"]
         b = fig["step3_bands"][s]
-        # Exact Gamma E[min(L, D)] using legacy GAMMADIST compatible with Excel and LibreOffice Calc
         f_var = f"=G{ri}^2+(H{ri}^2)/D{ri}"
         f_sd = f"=SQRT(I{ri})"
         f_emin = f"=F{ri}*GAMMADIST(E{ri},(F{ri}/J{ri})^2+1,(J{ri}^2)/F{ri},TRUE)+E{ri}*(1-GAMMADIST(E{ri},(F{ri}/J{ri})^2,(J{ri}^2)/F{ri},TRUE))"
@@ -607,7 +634,6 @@ def _build_clean_wb(fig, golden_dir):
     c4_n["E23"] = f"{fig['falsification']['f3']['rivals']['unrescaled_pq']:.5f}"
     c4_n["F23"] = f"{fig['falsification']['f3']['rivals']['pooled_vc']:.5f}"
 
-    # Sector heterogeneity test summary rows (rows 25-28)
     f3_info = fig["falsification"]["f3"]
     ws4["A25"] = "Cross-Sector Dispersion Heterogeneity Tests (Rejecting Pooled tau, se Across v in {2,3,4,6,8})"
     ws4["A25"].font = f_sec
@@ -650,12 +676,12 @@ def _build_clean_wb(fig, golden_dir):
     cached_num["xl/worksheets/sheet4.xml"] = c4_n
 
     # =========================================================================
-    # SHEET 5: Method Sensitivity
+    # SHEET 5: Sensitivity & Rivals
     # =========================================================================
-    ws5 = wb.create_sheet("Method Sensitivity")
-    ws5["A1"] = "Methodological Sensitivity, Rival Routes, and 640-Variant Cartesian Robustness"
+    ws5 = wb.create_sheet("Sensitivity & Rivals")
+    ws5["A1"] = "Methodological Sensitivity, Rival Routes, and 800-Variant Cartesian Robustness"
     ws5["A1"].font = f_title
-    ws5["A2"] = "Every defensible combination across 10 Step 1 frontier specs x 8 Step 2 cycle-stock specs x 8 Step 3 support specs selects Core Invoice Discounting (0/640 flips)."
+    ws5["A2"] = "Every defensible combination across 10 Step 1 frontier specs x 10 Step 2 affine linking specs x 8 Step 3 support specs selects Core Invoice Discounting (0/800 flips)."
     ws5["A2"].font = f_sub
 
     _hdr_row(ws5, 4, [
@@ -664,15 +690,18 @@ def _build_clean_wb(fig, golden_dir):
     ])
     c5_s = {}
     route_order = [
-        ("golden", "Golden (Frontier QR + Lot Cycle OLS + Krige ANOVA-Gamma)"),
-        ("rigorous", "Rigorous Standard Route (1-to-1 LC + Panel-FE GLM + i.i.d. CLT)"),
-        ("reflex", "Reflex Route (Raw Headroom + DSO Scaling + i.i.d. CLT)"),
-        ("direct", "Direct Raw Archive Route (Raw Headroom + DSO + Obligor Grain)"),
-        ("cutoff", "Cutoff Route (Drop High-LC Q4 + Drop ERP-Shift + Emp v=8)"),
-        ("generous", "Generous Buffer Route (phi=1.10 + 18% DSO Cushion + Pool SD)"),
-        ("hedge", "Blended Hedge Route (Raw/1-to-1 + DSO/Pool + CLT/Pool)"),
+        ("golden", "Golden (Frontier QR + Affine ALS Linking + Krige ANOVA-Gamma)"),
+        ("rigorous", "Rigorous Standard Route (1-to-1 LC + Additive TWFE + i.i.d. CLT)"),
+        ("reflex", "Reflex Route (Raw Headroom + Raw Lender Mean + i.i.d. CLT)"),
+        ("direct", "Direct Raw Archive Route (Raw Headroom + Face Value + Obligor Grain)"),
+        ("cutoff", "Cutoff Route (Drop High-LC Q4 + Trimmed TWFE + Emp v=8)"),
+        ("generous", "Generous Buffer Route (phi=1.10 + 12% TWFE Cushion + Pool SD)"),
+        ("hedge", "Blended Hedge Route (Raw/1-to-1 + Face/TWFE + CLT/Pool)"),
+        ("pooled_S1", "Step 1 Pooled Cross-Sector Frontier Alone (phi=0.324)"),
+        ("ofs_S2", "Step 2 Additive TWFE Alone (R^2=0.9928, zero mean resid)"),
+        ("log_twfe_S2", "Step 2 Multiplicative Log-TWFE Ratio-Only Alone (a_j=0)"),
         ("S1_dropped", "Single Drop: Step 1 Lost Alone (Raw Headroom)"),
-        ("S2_dropped", "Single Drop: Step 2 Lost Alone (DSO Scaling)"),
+        ("S2_dropped", "Single Drop: Step 2 Lost Alone (Raw Lender Mean)"),
         ("S3_dropped", "Single Drop: Step 3 Lost Alone (i.i.d. CLT)"),
         ("S1_S2_dropped", "Pair Drop: Step 1 & Step 2 Lost"),
         ("S1_S3_dropped", "Pair Drop: Step 1 & Step 3 Lost"),
@@ -690,12 +719,12 @@ def _build_clean_wb(fig, golden_dir):
         ws5.cell(ri, 7).alignment = Alignment(horizontal="center", vertical="center")
         c5_s[f"G{ri}"] = "YES" if rd["winner"] == fig["call"] else "NO"
 
-    ws5["A20"] = "640-Variant Cartesian Net Contribution Range (10 x 8 x 8 Defensible Specifications)"
-    ws5["A20"].font = f_sec
-    _hdr_row(ws5, 21, ["Option Code", "Portfolio Structure", "Cartesian Min (CAD M)", "Golden (CAD M)", "Cartesian Max (CAD M)", "Max Half-Spread (CAD M)"], fill=teal)
+    ws5["A23"] = "800-Variant Cartesian Net Contribution Range (10 x 10 x 8 Defensible Specifications)"
+    ws5["A23"].font = f_sec
+    _hdr_row(ws5, 24, ["Option Code", "Portfolio Structure", "Cartesian Min (CAD M)", "Golden (CAD M)", "Cartesian Max (CAD M)", "Max Half-Spread (CAD M)"], fill=teal)
     c5_n = {}
     for idx, s in enumerate(list(SECTORS) + ["PASS"]):
-        ri = 22 + idx
+        ri = 25 + idx
         lo, hi = fig["cartesian"]["ranges"][s]
         g = fig["golden_nc"][s]
         sp = max(abs(lo - g), abs(hi - g))
@@ -704,16 +733,16 @@ def _build_clean_wb(fig, golden_dir):
                         is_bold=(s == fig["call"]), fill=accent_ok if s == fig["call"] else (zebra if idx % 2 == 1 else None))
         c5_n[f"F{ri}"] = f"{sp:.6f}"
 
-    ws5["A28"] = "Fitted Parameter +/-10% Stress Perturbations"
-    ws5["A28"].font = f_sec
-    _hdr_row(ws5, 29, ["Perturbation", "CORE_DISC Net Contrib (CAD M)", "Runner-Up Option", "Runner-Up Net Contrib (CAD M)", "Winning Call"])
+    ws5["A31"] = "Primary Mechanism Parameter +/-10% Stress Perturbations (phi_s, b_j, tau_s)"
+    ws5["A31"].font = f_sec
+    _hdr_row(ws5, 32, ["Perturbation", "CORE_DISC Net Contrib (CAD M)", "Runner-Up Option", "Runner-Up Net Contrib (CAD M)", "Winning Call"])
     for idx, p in enumerate(fig["perturbations"]):
-        ri = 30 + idx
+        ri = 33 + idx
         _style_data_row(ws5, ri, [
             p["input"], p["core_nc_cad_m"], LABELS[p["runner_up"]], p["runner_up_nc_cad_m"], LABELS[p["answer"]],
         ], fmts={2: "#,##0.000", 4: "#,##0.000"}, fill=zebra if idx % 2 == 1 else None)
 
-    for ci, w in enumerate([54, 24, 24, 24, 20, 32, 16], 1):
+    for ci, w in enumerate([58, 24, 24, 24, 20, 32, 16], 1):
         ws5.column_dimensions[get_column_letter(ci)].width = w
     ws5.freeze_panes = "A5"
     cached_num["xl/worksheets/sheet5.xml"] = c5_n
@@ -728,13 +757,13 @@ def _build_clean_wb(fig, golden_dir):
     _hdr_row(ws6, 3, ["Topic", "Governing Specification / Source"])
     notes = [
         ("Operating Window", "FY2027/28 (1 July 2027 to 30 June 2028; four fiscal quarters Q1 to Q4 FY2027/28) per Laurentian_FY28_Buyout_Term_Sheet.pdf Sec. 1.1."),
-        ("Archive Cutoff & Package Date", "Historical operational archives close 30 April 2027 (May 2021 to April 2027 for daily/monthly books; Q1 2021 to Q1 2027 for settled obligor credit-loss books). Mandate issued 14 May 2027 (Sec. 1.2)."),
+        ("Archive Cutoff & Package Date", "Historical operational archives close 30 April 2027 (May 2021 to April 2027 for daily facility/LC books; Q2 2021 to Q1 2027 across 24 quarters for syndicated co-lending quotes; Q1 2021 to Q1 2027 for settled obligor credit-loss books). Mandate issued 14 May 2027 (Sec. 1.2)."),
         ("Decision Rule & Hurdle", "Acquire at most one buyout structure delivering the highest FY2027/28 Net Economic Contribution strictly above CAD 5.00M; select Pass if no candidate clears CAD 5.00M (Sec. 2.1)."),
-        ("Net Contribution Identity", "Deployable Fee Revenue minus Funded Working-Capital & EAD Carry minus Expected Retained Stop-Loss ECL minus Fixed Acquisition Amortization (CAD 3.40M CORE_DISC, CAD 3.60M XBDR_EXPT, CAD 3.80M INDL_CONF) (Sec. 2.2)."),
-        ("Archive Hygiene & Exclusions", f"Deduplicated exact batch retransmissions on natural keys ({fig['controls']['daily_unique_rows']:,} unique facility-days, {fig['controls']['batch_unique_rows']:,} unique daily shipment batches, {fig['controls']['loss_settled_rows']:,} settled obligor-quarters). Excluded CANCELLED_PRE_ISSUE LC drafts (Sec. 3.1), VOID_REVERSED loss reversals (Sec. 5.1), and non-valuation reference series outside the contracted buyout cash-flow identity (Sec. 2.2)."),
-        ("Calendar & Unit Conventions", "All outputs in CAD millions (CAD M); CAD thousand fields converted by dividing by 1,000; 21 business days per month for daily factoring throughput (Sec. 1.3)."),
-        ("Rounding & Tie-Break", "Full floating-point precision carried through combination with display rounding only; exact ties break in favour of lower retained stop-loss ECL (Sec. 2.3)."),
-        ("Reproducibility & Seed", "Canonical estimation pipeline is closed-form and deterministic (exact LP HiGHS QR / OLS / unbalanced ANOVA / Gamma CDF). Optional MC simulation verification (seed 20270514) verified invariant across 5 independent seeds and 640 estimator variants."),
+        ("Net Contribution Identity", "Deployable Fee Revenue minus Funded Carrying Charge minus Expected Retained Stop-Loss ECL minus Fixed Acquisition Amortization (CAD 3.40M CORE_DISC, CAD 3.60M XBDR_EXPT, CAD 3.80M INDL_CONF) (Sec. 2.2)."),
+        ("Funding Basis & Benchmark", "Buyout seller spreads quoted on SYN_QC_NORD, SYN_ATL_EX, and SYN_WEST_IND are restated onto Laurentian's Master Cooperative Treasury Standard (LAURENTIAN_REF), added to the locked 3.80% FY2027/28 CORRA benchmark, and applied to contracted funded EADs of CAD 135.0M / 225.0M / 315.0M (Sec. 4.1 and 4.2)."),
+        ("Archive Hygiene & Exclusions", f"Deduplicated exact batch retransmissions on natural keys ({fig['controls']['daily_unique_rows']:,} unique facility-days, {fig['controls']['quote_final_rows']:,} FINAL syndicated co-lending quotes across {fig['controls']['syndicate_register_rows']:,} facilities, {fig['controls']['loss_settled_rows']:,} settled obligor-quarters). Excluded CANCELLED_PRE_ISSUE LC drafts (Sec. 3.1), VOID_SUPERSEDED quote drafts (Sec. 4.1), VOID_REVERSED loss reversals (Sec. 5.1), and non-valuation reference series outside the contracted buyout cash-flow identity (Sec. 2.2)."),
+        ("Unit & Rounding Conventions", "All outputs in CAD millions (CAD M); CAD thousand fields divided by 1,000; credit spreads in bps divided by 10,000 for decimal rates (Sec. 1.3). Full floating-point precision carried through combination with display rounding only; exact ties favour lower retained ECL (Sec. 2.3)."),
+        ("Reproducibility & Seed", "Canonical estimation pipeline is deterministic (exact LP HiGHS QR / joint bilinear ALS / unbalanced ANOVA / closed-form Gamma CDF). Optional MC simulation verification (seed 20270514) verified invariant across 5 independent seeds and all 800 Cartesian estimator variants."),
     ]
     for idx, (k, v) in enumerate(notes):
         ri = 4 + idx
@@ -742,13 +771,13 @@ def _build_clean_wb(fig, golden_dir):
         ws6.cell(ri, 2, v).font = f_body
         ws6.cell(ri, 1).alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
         ws6.cell(ri, 2).alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
-        ws6.row_dimensions[ri].height = 30 if len(v) < 160 else 44
+        ws6.row_dimensions[ri].height = 30 if len(v) < 170 else 48
         for ci in (1, 2):
             ws6.cell(ri, ci).border = bdr
             if idx % 2 == 1:
                 ws6.cell(ri, ci).fill = zebra
     ws6.column_dimensions["A"].width = 28
-    ws6.column_dimensions["B"].width = 96
+    ws6.column_dimensions["B"].width = 98
     ws6.freeze_panes = "A4"
 
     out_path = os.path.join(golden_dir, WD.GOLDEN_FILES["xlsx"])
@@ -768,7 +797,6 @@ def _build_clean_wb(fig, golden_dir):
     )
     postprocess.own_mtimes(golden_dir, {WD.GOLDEN_FILES["xlsx"]: m_dt})
 
-    # Verify LibreOffice Calc recalculation (0 errors & exact parity with figures.json)
     n_f, calc_res = verify_calc_recalculation(out_path)
     for s in SECTORS:
         assert abs(calc_res[s] - fig["golden_nc"][s]) < 0.005, (s, calc_res[s], fig["golden_nc"][s])

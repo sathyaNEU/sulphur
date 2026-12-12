@@ -1,6 +1,6 @@
 {
   "task": "ag_task12",
-  "architecture": 6,
+  "architecture": 7,
   "drawn": "2026-12-12",
   "domain": "banking-credit-financial-risk",
   "client_domain": "banking-credit-financial-risk",
@@ -18,12 +18,12 @@
     "uncertainty",
     "synthesis"
   ],
-  "results": "R1 archive controls -> R2 FY28 deployable factoring fee revenue (Step 1) -> R3 FY28 funded working-capital & EAD carry (Step 2) -> R4 FY28 expected retained stop-loss tranche ECL (Step 3) -> R5 FY28 portfolio buyout selection above CAD 5.00M hurdle",
+  "results": "R1 FY28 deployable factoring fee revenue (Step 1) -> R2 FY28 funded carrying charge via multi-hop affine syndicate spread linking (Step 2) -> R3 archive falsification controls F1-F3 -> R4 FY28 expected retained stop-loss tranche ECL (Step 3) -> R5 FY28 portfolio buyout selection above CAD 5.00M hurdle",
   "decision_type": "pick_one_of_n",
   "answer_unit": "named_option",
   "scoring_unit": "other",
-  "answer": "Acquire Core Invoice Discounting (FY2027/28 net risk-adjusted economic contribution CAD 8.653M, clearing the CAD 5.00M hurdle by CAD 3.653M); reject Cross-Border Export Factoring (CAD 4.804M), Industrial Supply-Chain Confirming (CAD 3.582M), and Pass.",
-  "answer_source": "generator/core.py seed 20270514 (confirmed 5/5 seeds, 0/640 Cartesian flips)",
+  "answer": "Acquire Core Invoice Discounting (FY2027/28 net risk-adjusted economic contribution CAD 8.653M, clearing the CAD 5.00M hurdle by CAD 3.653M); reject Cross-Border Export Factoring (CAD 4.135M), Industrial Supply-Chain Confirming (CAD 3.132M), and Pass.",
+  "answer_source": "generator/core.py seed 20270514 (confirmed 5/5 seeds, 0/800 Cartesian flips)",
   "gap": [
     "rule",
     "objective"
@@ -33,8 +33,8 @@
   ],
   "generators": [
     "G10",
-    "G18",
-    "G7"
+    "G7",
+    "G18"
   ],
   "gate_g": "binding_constraint",
   "calibration_form": "none",
@@ -48,7 +48,7 @@
     "voided_amendments"
   ],
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:lc-headroom-frontier-lot-cycle-stock-and-tranche-support-effect",
+  "layer2_pattern": "own:lc-headroom-frontier-multihop-affine-syndicate-spread-linking-and-tranche-support-effect",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
@@ -75,7 +75,7 @@
     "file": "facility_daily_balances.csv",
     "rows": 27000,
     "entity": "canadian_commercial_factoring_revolving_facility",
-    "grain": "one_row_per_facility_business_day_plus_separate_lot_billing_and_obligor_loss_ledgers",
+    "grain": "one_row_per_facility_business_day_plus_separate_syndicated_quote_network_and_obligor_loss_ledgers",
     "source": "synthetic"
   },
   "world": {
@@ -90,22 +90,25 @@
       "John Zavala"
     ]
   },
-  "driver": "Selecting one acquisition structure above a net contribution hurdle depends on three separately estimated operational quantities whose naive measures fail on disjoint axes: usable line headroom is silently ring-fenced by scheduled off-balance-sheet commitments at structure-specific lock ratios identifiable only from upper-envelope utilization compression (S1); standing funded balance is driven by discrete batch-lot cycle size times active lanes rather than volume throughput, so forward batch consolidation and fragmentation reverse standard throughput scaling (S2); and nonlinear concave stop-loss retentions must be priced at aggregated target-block support via systematic-plus-idiosyncratic variance decomposition rather than point-sample plug-ins or independent central-limit rescaling (S3).",
-  "driver_concrete": "Evaluating Laurentian FY2027/28 buyout options (Core Invoice Discounting, Cross-Border Export Factoring, Industrial Supply-Chain Confirming, or Pass) against a CAD 5.00M hurdle turns on recovering sector-specific import-LC capacity lock factors phi_s via upper-envelope quantile frontier estimation, decomposing funded receivables EAD into discrete shipment billing-lot cycle stock plus clearing float, and rescaling historical obligor-pool credit loss variance to contractual quarterly stop-loss tranche support m_s before integrating E[min(L_block, D)].",
-  "stump": "A careful analyst who applies 1-to-1 LC subtraction (phi=1.0) or raw headroom on Step 1, panel-FE DSO throughput regression on Step 2, and i.i.d. CLT stop-loss rescaling on Step 3 selects Industrial Supply-Chain Confirming (+CAD 22.34M rigorous / +CAD 31.06M reflex) over Cross-Border Export Factoring (+CAD 11.56M / +CAD 18.72M) and rejects Core Invoice Discounting (-CAD 10.66M / +CAD 1.87M), earning 10/100 on v6.",
-  "analyst_test": "After cleaning all operational ledgers, matching every LC interval, achieving >0.93 within-program R2 on funded EAD vs daily throughput, and computing i.i.d. CLT tranche variances on 33,120 obligor-quarter loss records, the strong careful analyst selects Industrial Supply-Chain Confirming (+CAD 22.34M) and rejects Core Invoice Discounting (-CAD 10.66M), missing all three hard steps and the buyout call (10/100 on v6).",
-  "domain_test": "Every step turns on commercial trade-receivables factoring and IFRS 9 credit-risk mechanics: revolving credit-line ceiling compression by contingent documentary import letters of credit under FX haircuts vs domestic cross-collateralization, discrete shipment-lot working-capital cycle stock vs wire/SWIFT clearing float on funded EAD, and quarterly aggregate stop-loss credit-insurance first-loss tranche valuation under obligor-pool systematic dispersion.",
+  "driver": "Selecting one acquisition structure above a net contribution hurdle depends on three separately estimated operational quantities whose naive and textbook estimators fail on disjoint axes: usable line headroom is silently ring-fenced by scheduled off-balance-sheet import commitments at structure-specific lock ratios recoverable only from right-censored upper-envelope utilization ceilings (S1); seller-quoted borrowing-base funding spreads are stated on legacy regional syndicate scales with zero direct overlap against the acquirer reference standard and differing in both base offset and affine risk-gradient slope across a three-hop co-lending network, so both face-value quotes and textbook additive two-way fixed effects misprice opposite-tail portfolios (S2); and nonlinear concave stop-loss credit retentions must be priced at aggregated target-block support via hierarchical variance-component scaling rather than point-sample plug-ins, independent pool stitching, or central-limit rescaling (S3).",
+  "driver_concrete": "Evaluating Laurentian FY2027/28 buyout options (Core Invoice Discounting, Cross-Border Export Factoring, Industrial Supply-Chain Confirming, or Pass) against a CAD 5.00M hurdle turns on recovering sector-specific import-LC capacity lock factors phi_s via upper-envelope quantile frontier estimation, restating legacy regional syndicate spread quotes from SYN_QC_NORD, SYN_ATL_EX, and SYN_WEST_IND onto LAURENTIAN_REF across a 12-agent three-hop co-lending network via joint affine location-and-scale adjustment, and rescaling historical obligor-pool credit loss variance to contractual quarterly stop-loss tranche support m_s before integrating E[min(L_block, D)].",
+  "stump": "A careful analyst who applies 1-to-1 LC subtraction (phi=1.0) or raw headroom on Step 1, textbook additive two-way fixed effects (R2=0.9928) or raw lender-mean shifts on Step 2, and i.i.d. CLT or independent pool-stitching resampling on Step 3 selects Industrial Supply-Chain Confirming (+CAD 12.50M rigorous / +CAD 21.47M reflex) over Cross-Border Export Factoring (+CAD 5.77M / +CAD 10.76M) and rejects Core Invoice Discounting (-CAD 8.55M / +CAD 5.08M), earning 10/100 on v6.",
+  "analyst_test": "After cleaning all operational ledgers, matching every active LC interval, fitting textbook additive two-way fixed effects across all 12,300 syndicated co-lending quotes (R2=0.9928, exact 0.00 bps mean residual per syndicate agent), and computing i.i.d. CLT or pool-preserving resampled tranche variances on 33,120 obligor-quarter loss records, the strong careful analyst selects Industrial Supply-Chain Confirming (+CAD 12.50M) and rejects Core Invoice Discounting (-CAD 8.55M), missing all three hard steps and the buyout call (10/100 on v6).",
+  "domain_test": "Every step turns on commercial trade-receivables factoring and IFRS 9 credit-risk mechanics: revolving credit-line ceiling compression by contingent documentary import letters of credit under FX haircuts versus domestic cross-collateralization, multi-hop syndicated bank borrowing-base spread standard linking across regional Canadian co-lending agents onto Laurentian's cooperative treasury funding scale, and quarterly aggregate stop-loss credit-insurance first-loss tranche valuation under obligor-pool systematic dispersion.",
+  "differentiation": {
+    "ag_task12": "Architecture v7 preserves Laurentian's undefeated Step 1 LC frontier (L134) and Step 3 stop-loss change-of-support ECL (L135) while replacing v6's cracked, OS-49-adjacent lot-size cycle-stock Step 2 (R157) with multi-hop affine syndicated lender funding-spread network linking (local_standards_linked_by_shared_raters) having zero OS-49 adjacency and zero direct reference overlap."
+  },
   "skeleton": {
     "decision_form": "pick_one_of_few_options",
     "answer_pattern": "figure_crosses_bar",
     "lessons": [
       "capacity_held_for_planned_use",
-      "lot_size_cycle_stock",
+      "local_standards_linked_by_shared_raters",
       "support_effect"
     ],
     "mechanisms": [
       "import_lc_revolving_limit_capacity_lock_frontier",
-      "discrete_shipment_lot_cycle_stock_ead_decomposition",
+      "multihop_affine_syndicate_lender_funding_spread_network_linking",
       "obligor_pool_change_of_support_stop_loss_tranche_ecl"
     ],
     "detection": [
@@ -115,13 +118,14 @@
     ],
     "moves": [
       "capped_ceiling_model",
-      "rate_on_driver_exposure",
+      "network_adjustment_of_pairwise_links",
       "variance_components"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "second_grain_source",
+      "reference_register",
       "schedule_or_plan",
       "quotes_or_costs",
       "notes_file_or_email",
@@ -402,6 +406,76 @@
       },
       "fate": "returned 2026-12-11 on platform Duplicate check (Task ID ff19f7b8-9f67-4b79-8830-fe3f010d4379, reward 36; passed Stumped/Determinism/Solution/Task type/Stumped type, failed Duplicate): reused ag_task10/ag_task5 regional-books-under-cap frame and closed lessons OS-21 immortal time + OS-03 survivorship; re-rooted to v6",
       "architecture_spent": true
+    },
+    {
+      "architecture": "v6",
+      "drawn": "2026-12-12",
+      "registered": "2026-12-12T00:59:25Z",
+      "fate": "hardened 2026-12-12 to v7: Step 1 (capacity_held_for_planned_use, L134) and Step 3 (support_effect, L135) defeated platform Response 1 0/3 and cleared Holistic Audit v6; Step 2 (lot_size_cycle_stock) was cracked as R157 and flagged near OS-49; replaced Step 2 only with multi-hop affine syndicated lender funding-spread network linking (local_standards_linked_by_shared_raters)",
+      "domain": "banking-credit-financial-risk",
+      "subdomain": "expected-credit-loss-provisioning",
+      "objective": "opportunity-sizing-decision",
+      "shape": "09",
+      "answer_shape": "scenarios-flip",
+      "weight": "allocation",
+      "chain_signature": [
+        "missingness-measurement",
+        "modeling",
+        "validation",
+        "uncertainty",
+        "synthesis"
+      ],
+      "decision_type": "pick_one_of_n",
+      "answer_unit": "named_option",
+      "gap": [
+        "rule",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G10",
+        "G18",
+        "G7"
+      ],
+      "gate_g": "binding_constraint",
+      "stump_strategy": "binding_constraint",
+      "driver": "Selecting one acquisition structure above a net contribution hurdle depends on three separately estimated operational quantities whose naive measures fail on disjoint axes: usable line headroom is silently ring-fenced by scheduled off-balance-sheet commitments at structure-specific lock ratios identifiable only from upper-envelope utilization compression (S1); standing funded balance is driven by discrete batch-lot cycle size times active lanes rather than volume throughput, so forward batch consolidation and fragmentation reverse standard throughput scaling (S2); and nonlinear concave stop-loss retentions must be priced at aggregated target-block support via systematic-plus-idiosyncratic variance decomposition rather than point-sample plug-ins or independent central-limit rescaling (S3).",
+      "skeleton": {
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "figure_crosses_bar",
+        "lessons": [
+          "capacity_held_for_planned_use",
+          "lot_size_cycle_stock",
+          "support_effect"
+        ],
+        "mechanisms": [
+          "import_lc_revolving_limit_capacity_lock_frontier",
+          "discrete_shipment_lot_cycle_stock_ead_decomposition",
+          "obligor_pool_change_of_support_stop_loss_tranche_ecl"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "capped_ceiling_model",
+          "rate_on_driver_exposure",
+          "variance_components"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "quotes_or_costs",
+          "notes_file_or_email",
+          "unused_distractor"
+        ]
+      },
+      "architecture_spent": true
     }
   ],
   "lineage_shells": [
@@ -431,6 +505,6 @@
       "deliverable set": "csv+xlsx"
     }
   ],
-  "notes": "Architecture v6 fresh rebuild off 0/6 house-template tells and 3 open all-hard steps. Scoring unit is CAD M net economic contribution per candidate buyout structure.",
-  "registered": "2026-12-12T00:59:25Z"
+  "notes": "Architecture v7 hardened in place off 0/6 house-template tells and 3 genuinely open all-hard steps (zero OS-01..OS-55 closed strategies, zero approved/submitted reuse). Note on skeleton.house_lesson WARN: local_standards_linked_by_shared_raters is on two unsubmitted historical READY drafts (task8 v20 Education, task29 v1 Credit Scoring blocked on house_shell); zero approved, submitted, RUNS, or client tasks use it, and skeleton.py reports severity none against every card on file. Scoring unit is CAD M net economic contribution per candidate buyout structure.",
+  "registered": "2026-12-12T08:00:00Z"
 }

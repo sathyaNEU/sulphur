@@ -7,7 +7,7 @@
       "share": 25.0
     },
     "step2": {
-      "title": "FY2027/28 Funded Working-Capital & EAD Carrying Charge (CAD M)",
+      "title": "FY2027/28 Funded Carrying Charge (CAD M)",
       "hard": true,
       "share": 25.0
     },
@@ -46,6 +46,7 @@
         ]
       },
       "precedent": [
+        "L134",
         "L09",
         "L28",
         "N38"
@@ -70,52 +71,53 @@
     },
     {
       "id": "R2",
-      "name": "FY2027/28 funded working-capital & EAD carry",
+      "name": "FY2027/28 funded carrying charge",
       "graded_as": "Step 2 result",
       "step": "step2",
       "figure": "step2_golden",
       "depends": [],
-      "independent": "monthly_funded_balances.csv, shipment_lot_billings.csv, fy28_lane_lot_plan.csv",
+      "independent": "syndicated_facility_quotes.csv, syndicate_facilities_register.csv, buyout_legacy_spread_quotes.csv, fy28_buyout_funding_schedules.csv",
       "golden": {
-        "CORE_DISC": 6.988,
-        "XBDR_EXPT": 17.673,
-        "INDL_CONF": 33.767
+        "CORE_DISC": 6.972,
+        "XBDR_EXPT": 17.682,
+        "INDL_CONF": 33.864
       },
       "bands": {
         "CORE_DISC": [
-          6.78,
-          7.2
+          6.76,
+          7.18
         ],
         "XBDR_EXPT": [
-          17.14,
-          18.2
+          17.15,
+          18.21
         ],
         "INDL_CONF": [
-          32.75,
-          34.78
+          32.85,
+          34.88
         ]
       },
       "precedent": [
         "L28",
-        "N01",
-        "N04",
-        "L102"
+        "L37",
+        "L40",
+        "L78",
+        "L108"
       ],
       "passes": {
         "quick": {
-          "CORE_DISC": 11.979,
-          "XBDR_EXPT": 14.377,
-          "INDL_CONF": 16.738
+          "CORE_DISC": 12.026,
+          "XBDR_EXPT": 21.165,
+          "INDL_CONF": 21.165
         },
         "careful": {
-          "CORE_DISC": 11.979,
-          "XBDR_EXPT": 14.377,
-          "INDL_CONF": 16.738
+          "CORE_DISC": 8.153,
+          "XBDR_EXPT": 21.943,
+          "INDL_CONF": 26.797
         },
         "thorough": {
-          "CORE_DISC": 6.988,
-          "XBDR_EXPT": 17.673,
-          "INDL_CONF": 33.767
+          "CORE_DISC": 6.972,
+          "XBDR_EXPT": 17.682,
+          "INDL_CONF": 33.864
         }
       }
     },
@@ -125,13 +127,14 @@
       "graded_as": "Step-by-Step",
       "figure": "r3_falsification_checks",
       "depends": [],
-      "independent": "historical operational archives only (no FY2027/28 plan files)",
+      "independent": "historical operational archives only (no FY2027/28 target files)",
       "golden": {
         "f1_high_lc_mae": 0.0308,
-        "f2_erp_shift_mae": 0.0236,
-        "f3_heldout_v8_sd_mae": 0.00255,
-        "composite_error": 0.08,
+        "f2_terminal_spread_mae": 0.0671,
+        "f3_heldout_v8_sd_mae": 0.00151,
+        "composite_error": 0.1131,
         "archive_hygiene_unique_daily": 27000,
+        "archive_hygiene_final_quotes": 12300,
         "archive_hygiene_settled_obligor": 33120
       },
       "bands": {
@@ -139,9 +142,9 @@
           0.0,
           0.05
         ],
-        "f2_erp_shift_mae": [
+        "f2_terminal_spread_mae": [
           0.0,
-          0.05
+          0.1
         ],
         "f3_heldout_v8_sd_mae": [
           0.0,
@@ -149,45 +152,52 @@
         ],
         "composite_error": [
           0.0,
-          0.12
+          0.15
         ],
         "archive_hygiene_unique_daily": [
           26999,
           27001
+        ],
+        "archive_hygiene_final_quotes": [
+          12299,
+          12301
         ],
         "archive_hygiene_settled_obligor": [
           33119,
           33121
         ]
       },
-      "partly_share": 0.3,
+      "partly_share": 0.35,
       "precedent": [
-        "N38",
-        "N04"
+        "L134",
+        "N38"
       ],
       "passes": {
         "quick": {
           "f1_high_lc_mae": 0.3348,
-          "f2_erp_shift_mae": 0.2445,
-          "f3_heldout_v8_sd_mae": 0.01826,
-          "composite_error": 0.6437,
+          "f2_terminal_spread_mae": 1.448,
+          "f3_heldout_v8_sd_mae": 0.016,
+          "composite_error": 1.8049,
           "archive_hygiene_unique_daily": 27540,
+          "archive_hygiene_final_quotes": 25442,
           "archive_hygiene_settled_obligor": 34058
         },
         "careful": {
           "f1_high_lc_mae": 0.3348,
-          "f2_erp_shift_mae": 0.2445,
-          "f3_heldout_v8_sd_mae": 0.00645,
-          "composite_error": 0.6437,
+          "f2_terminal_spread_mae": 0.3183,
+          "f3_heldout_v8_sd_mae": 0.00802,
+          "composite_error": 0.7332,
           "archive_hygiene_unique_daily": 27000,
+          "archive_hygiene_final_quotes": 12300,
           "archive_hygiene_settled_obligor": 33120
         },
         "thorough": {
           "f1_high_lc_mae": 0.0308,
-          "f2_erp_shift_mae": 0.0236,
-          "f3_heldout_v8_sd_mae": 0.00255,
-          "composite_error": 0.08,
+          "f2_terminal_spread_mae": 0.0671,
+          "f3_heldout_v8_sd_mae": 0.00151,
+          "composite_error": 0.1131,
           "archive_hygiene_unique_daily": 27000,
+          "archive_hygiene_final_quotes": 12300,
           "archive_hygiene_settled_obligor": 33120
         }
       }
@@ -201,44 +211,45 @@
       "depends": [],
       "independent": "obligor_loss_records.csv, fy28_tranche_treaty_terms.csv",
       "golden": {
-        "CORE_DISC": 21.252,
-        "XBDR_EXPT": 23.635,
-        "INDL_CONF": 24.031
+        "CORE_DISC": 21.268,
+        "XBDR_EXPT": 24.296,
+        "INDL_CONF": 24.381
       },
       "bands": {
         "CORE_DISC": [
-          20.61,
-          21.89
+          20.63,
+          21.91
         ],
         "XBDR_EXPT": [
-          22.93,
-          24.34
+          23.57,
+          25.02
         ],
         "INDL_CONF": [
-          23.31,
-          24.75
+          23.65,
+          25.11
         ]
       },
       "precedent": [
+        "L135",
         "L35",
         "L114",
         "L22"
       ],
       "passes": {
         "quick": {
-          "CORE_DISC": 16.425,
-          "XBDR_EXPT": 12.599,
-          "INDL_CONF": 13.06
+          "CORE_DISC": 16.569,
+          "XBDR_EXPT": 12.932,
+          "INDL_CONF": 12.968
         },
         "careful": {
-          "CORE_DISC": 26.437,
-          "XBDR_EXPT": 26.627,
-          "INDL_CONF": 26.838
+          "CORE_DISC": 27.052,
+          "XBDR_EXPT": 27.027,
+          "INDL_CONF": 26.369
         },
         "thorough": {
-          "CORE_DISC": 21.252,
-          "XBDR_EXPT": 23.635,
-          "INDL_CONF": 24.031
+          "CORE_DISC": 21.268,
+          "XBDR_EXPT": 24.296,
+          "INDL_CONF": 24.381
         }
       }
     },
@@ -273,7 +284,7 @@
       ]
     },
     {
-      "sentence": "Aggregating daily shipment lot billings to active trade lanes and mean lot size identifies the discrete lot-cycle component of funded receivables EAD.",
+      "sentence": "Linking regional syndicate agents onto LAURENTIAN_REF via multi-hop joint location-and-scale affine adjustment across co-lent facilities recovers Step 2 funded carrying charges.",
       "rescues": [
         "R2"
       ]
@@ -292,11 +303,11 @@
       "golden": true
     },
     {
-      "name": "reflex_raw_dso_clt",
+      "name": "reflex_raw_rawmean_clt",
       "answer": "INDL_CONF"
     },
     {
-      "name": "rigorous_1to1_fe_clt",
+      "name": "rigorous_1to1_twfe_clt",
       "answer": "INDL_CONF"
     },
     {
@@ -312,7 +323,7 @@
       "answer": "PASS"
     },
     {
-      "name": "direct_obligor_raw",
+      "name": "direct_face_obligor",
       "answer": "INDL_CONF"
     }
   ],
@@ -321,164 +332,164 @@
     "golden_answer": "CORE_DISC",
     "golden_family": [
       {
-        "name": "qr_95__wls_inv_v2__anova_lognorm",
+        "name": "qr_95__recent4y_als__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.137
+        "core_nc_cad_m": 7.985
       },
       {
-        "name": "qr_95__huber_noint__anova_lognorm",
+        "name": "qr_95__graph_rma_geom__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.142
+        "core_nc_cad_m": 7.985
       },
       {
-        "name": "qr_95__ols_noint__anova_lognorm",
+        "name": "qr_95__huber_affine_als__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.144
+        "core_nc_cad_m": 7.998
       },
       {
-        "name": "qr_95__ridge_small__anova_lognorm",
+        "name": "qr_95__als_affine_full__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.146
+        "core_nc_cad_m": 7.999
       },
       {
-        "name": "qr_95__recent4y_ols__anova_lognorm",
+        "name": "qr_95__trimmed_5pct_als__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.157
+        "core_nc_cad_m": 8.003
       },
       {
-        "name": "qr_95__wls_int__anova_lognorm",
+        "name": "qr_95__tranche_w_als__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.157
+        "core_nc_cad_m": 8.006
       },
       {
-        "name": "qr_95__huber_int__anova_lognorm",
+        "name": "qr_95__graph_deming_tls__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.159
+        "core_nc_cad_m": 8.009
       },
       {
-        "name": "qr_95__ols_int__anova_lognorm",
+        "name": "qr_95__lad_affine_l1__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.165
+        "core_nc_cad_m": 8.028
       },
       {
-        "name": "qr_96__wls_inv_v2__anova_lognorm",
+        "name": "qr_96__recent4y_als__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.184
+        "core_nc_cad_m": 8.032
       },
       {
-        "name": "qr_96__huber_noint__anova_lognorm",
+        "name": "qr_96__graph_rma_geom__anova_lognorm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.189
+        "core_nc_cad_m": 8.032
       },
       {
-        "name": "bin16_p97__huber_noint__reml_gamma",
+        "name": "qr_98__graph_rma_geom__recent4y_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.524
+        "core_nc_cad_m": 8.515
       },
       {
-        "name": "recent4y_qr97__recent4y_ols__reml_gamma",
+        "name": "limw_qr97__tranche_w_als__wls_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.524
+        "core_nc_cad_m": 8.515
       },
       {
-        "name": "recent4y_qr97__wls_int__reml_gamma",
+        "name": "bin16_p97__shortest_path_ols__recent4y_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.525
+        "core_nc_cad_m": 8.515
       },
       {
-        "name": "limw_qr97__ols_int__reml_gamma",
+        "name": "bin16_p97__recent4y_als__wls_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.525
+        "core_nc_cad_m": 8.515
       },
       {
-        "name": "bin16_p97__ols_noint__reml_gamma",
+        "name": "bin16_p97__graph_rma_geom__wls_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.525
+        "core_nc_cad_m": 8.515
       },
       {
-        "name": "recent4y_qr97__huber_int__reml_gamma",
+        "name": "recent4y_qr97__als_affine_full__wls_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.526
+        "core_nc_cad_m": 8.516
       },
       {
-        "name": "qr_97__ols_int__reml_gamma",
+        "name": "bin16_p97__lad_affine_l1__anova_norm",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.527
+        "core_nc_cad_m": 8.516
       },
       {
-        "name": "bin16_p97__ridge_small__reml_gamma",
+        "name": "bin24_p98__recent4y_als__recent4y_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.527
+        "core_nc_cad_m": 8.516
       },
       {
-        "name": "qr_95__ols_int__anova_gamma",
+        "name": "bin24_p98__graph_rma_geom__recent4y_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.528
+        "core_nc_cad_m": 8.516
       },
       {
-        "name": "qr_98__wls_inv_v2__wls_gamma",
+        "name": "qr_97__tranche_w_als__wls_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.531
+        "core_nc_cad_m": 8.516
       },
       {
-        "name": "recent4y_qr97__ols_int__reml_gamma",
+        "name": "qr_95__graph_deming_tls__anova_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.532
+        "core_nc_cad_m": 8.518
       },
       {
-        "name": "bin24_p98__wls_inv_v2__wls_gamma",
+        "name": "limw_qr97__graph_deming_tls__wls_gamma",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.532
+        "core_nc_cad_m": 8.519
       },
       {
-        "name": "qr_985__wls_int__recent4y_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.86
-      },
-      {
-        "name": "qr_985__huber_noint__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.861
-      },
-      {
-        "name": "qr_985__huber_int__recent4y_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.861
-      },
-      {
-        "name": "qr_985__ols_noint__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.863
-      },
-      {
-        "name": "qr_985__ridge_small__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.864
-      },
-      {
-        "name": "qr_985__ols_int__recent4y_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.867
-      },
-      {
-        "name": "qr_985__recent4y_ols__anova_beta",
+        "name": "qr_985__recent4y_als__anova_beta",
         "answer": "CORE_DISC",
         "core_nc_cad_m": 8.875
       },
       {
-        "name": "qr_985__wls_int__anova_beta",
+        "name": "qr_985__graph_rma_geom__anova_beta",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.876
+        "core_nc_cad_m": 8.875
       },
       {
-        "name": "qr_985__huber_int__anova_beta",
+        "name": "qr_985__huber_affine_als__anova_beta",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.877
+        "core_nc_cad_m": 8.888
       },
       {
-        "name": "qr_985__ols_int__anova_beta",
+        "name": "qr_985__als_affine_full__anova_beta",
         "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.883
+        "core_nc_cad_m": 8.889
+      },
+      {
+        "name": "qr_985__trimmed_5pct_als__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.892
+      },
+      {
+        "name": "qr_985__tranche_w_als__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.895
+      },
+      {
+        "name": "qr_985__graph_deming_tls__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.899
+      },
+      {
+        "name": "qr_985__lad_affine_l1__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.918
+      },
+      {
+        "name": "qr_985__graph_ols_gls__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.923
+      },
+      {
+        "name": "qr_985__shortest_path_ols__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.944
       }
     ],
     "shortcuts": [
@@ -539,6 +550,10 @@
         "answer": "INDL_CONF"
       },
       {
+        "name": "pooled_S1",
+        "answer": "XBDR_EXPT"
+      },
+      {
         "name": "over_S1",
         "answer": "PASS"
       },
@@ -561,11 +576,11 @@
         "answer": "CORE_DISC"
       },
       {
-        "input": "c0_s -10%",
+        "input": "b_j -10%",
         "answer": "CORE_DISC"
       },
       {
-        "input": "c0_s +10%",
+        "input": "b_j +10%",
         "answer": "CORE_DISC"
       },
       {
@@ -590,6 +605,7 @@
         "step": "step1",
         "name": "Sector-specific revolving facility LC capacity lock frontier (phi_s)",
         "precedent": [
+          "L134",
           "L09",
           "L28",
           "N38"
@@ -611,12 +627,13 @@
         "id": "S2",
         "kind": "stump",
         "step": "step2",
-        "name": "Discrete shipment billing-lot cycle-stock plus clearing-float EAD decomposition",
+        "name": "Multi-hop affine (location + scale) syndicated lender funding-spread network linking",
         "precedent": [
           "L28",
-          "N01",
-          "N04",
-          "L102"
+          "L37",
+          "L40",
+          "L78",
+          "L108"
         ],
         "dropped": {
           "answer": "INDL_CONF",
@@ -637,6 +654,7 @@
         "step": "step3",
         "name": "Change-of-support Krige variance-component rescaling for stop-loss tranche ECL",
         "precedent": [
+          "L135",
           "L35",
           "L114",
           "L22"
@@ -657,7 +675,7 @@
       {
         "id": "R_HYG",
         "kind": "reflex",
-        "name": "Layer-1 duplicate deduplication, mixed-date normalization, CAD suffix parsing, void exclusion",
+        "name": "Layer-1 duplicate deduplication, mixed-date normalization, CAD/bps suffix parsing, void exclusion",
         "precedent": [
           "R01",
           "R02"

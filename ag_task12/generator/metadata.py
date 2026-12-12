@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ag_task12/generator/metadata.py: Write ag_task12/metadata.json outside target/ with per-file
-source, pull date, license, distractor_files, as_of, stated_inputs, and field_terms.
+source, pull date, license, distractor_files, as_of, stated_inputs, and field_terms (Architecture v7).
 Zero graded figures and zero method vocabulary (leak.py sweep 13 clean).
 """
 import json
@@ -36,10 +36,11 @@ def write_metadata():
         "stated_inputs": [
             "2021", "2022", "2023", "2024", "2025", "2026", "2027", "2028",
             "5.00", "5.0", "3.40", "3.60", "3.80",
-            "16.8", "18.4", "17.8", "7.2", "7.8", "7.5",
+            "16.8", "18.4", "17.8",
+            "135.0", "135", "225.0", "225", "315.0", "315",
             "475.0", "475", "120", "180", "160", "5.90", "5.9", "0.059",
-            "21", "12", "18", "24", "36", "72", "25", "1000", "1,000",
-            "375", "226", "244", "0.070", "0.362", "0.665", "5.38", "5.04", "5.06",
+            "12", "18", "24", "25", "30", "36", "72", "90", "100", "1000", "1,000", "10000", "10,000",
+            "5900", "5,900",
             "268", "270", "274", "280", "284", "272", "266",
             "400", "404", "410", "418", "424", "408",
             "504", "508", "518", "526", "536", "514",
@@ -51,13 +52,14 @@ def write_metadata():
         ],
         "field_terms": [
             "Laurentian", "CAD", "FY2027/28", "factoring", "buyout",
-            "CORRA", "IFRS", "EAD", "ECL", "DSO", "tranche", "obligor",
+            "CORRA", "IFRS", "EAD", "ECL", "tranche", "obligor", "syndicate",
             "stop-loss", "revolving", "deductible", "hurdle", "Montreal", "Toronto",
-            "CORE_DISC", "XBDR_EXPT", "INDL_CONF",
+            "CORE_DISC", "XBDR_EXPT", "INDL_CONF", "LAURENTIAN_REF",
+            "SYN_QC_NORD", "SYN_ATL_EX", "SYN_WEST_IND",
         ],
         "files": {
             F["term_sheet_pdf"]: {
-                "covers": "Investment Committee mandate and FY2027/28 buyout term sheet stating operating window, currency, hurdle, contracted commercial rates, fixed amortization, and stop-loss treaty terms",
+                "covers": "Investment Committee mandate and FY2027/28 buyout term sheet stating operating window, currency, hurdle, contracted commercial rates, funding basis, fixed amortization, and stop-loss treaty terms",
                 "pulled": "2027-05-14",
                 "source": SOURCE,
                 "license": LIC,
@@ -80,20 +82,26 @@ def write_metadata():
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["monthly_funded_csv"]: {
-                "covers": "May 2021 to April 2027 program factored volumes, daily sales volume, average funded receivables books, contractual DSO days, and buyer counts across 24 programs",
+            F["syndicated_quotes_csv"]: {
+                "covers": "Q2 2021 to Q1 2027 historical syndicated commercial factoring borrowing-base spread quotes across participating regional syndicate agents and Laurentian",
                 "pulled": "2027-05-06",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["shipment_lots_csv"]: {
-                "covers": "May 2021 to April 2027 daily program billing settlement batches recording enrolled trade lanes, billed lot counts, batch CAD face amounts, and invoice counts",
+            F["syndicate_register_csv"]: {
+                "covers": "Historical syndicated commercial factoring facility register listing origination quarter, credit limits, lead arranger, co-lender count, average tenor, and collateral class across 5,900 facilities",
                 "pulled": "2027-05-06",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["fy28_lot_plan_csv"]: {
-                "covers": "FY2027/28 contracted trade lanes, billing-lot sizes, daily factored volume, and annual funding carry rates for all three buyout structures",
+            F["buyout_legacy_spreads_csv"]: {
+                "covers": "Seller-quoted borrowing-base collateral spread schedules across 90 underlying receivables facilities (30 per candidate buyout structure) under each seller's regional syndicate agent",
+                "pulled": "2027-05-09",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["fy28_funding_sched_csv"]: {
+                "covers": "FY2027/28 contracted funded receivables balances, seller syndicate agents, and locked CORRA benchmark rate for all three buyout structures",
                 "pulled": "2027-05-10",
                 "source": SOURCE,
                 "license": LIC,
@@ -117,7 +125,7 @@ def write_metadata():
                 "license": LIC,
             },
             F["pro_forma_xlsx"]: {
-                "covers": "FY2027/28 pro forma commercial summary workbook tabulating fixed acquisition amortizations, contracted fee and carry rates, line plans, and insurance terms",
+                "covers": "FY2027/28 pro forma commercial summary workbook tabulating fixed acquisition amortizations, contracted fee rates, funding schedules, line plans, and insurance terms",
                 "pulled": "2027-05-12",
                 "source": SOURCE,
                 "license": LIC,

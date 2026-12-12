@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""ag_task12/generator/build.py: Build the complete 13-file Laurentian Commercial Factoring
+"""ag_task12/generator/build.py: Build the complete 14-file Laurentian Commercial Factoring
 input pack under ag_task12/target/ (or --out <dir> for byte-identical rebuild verification)
-and apply distinct per-file mtimes via postprocess.own_mtimes.
+and apply distinct per-file mtimes via postprocess.own_mtimes (Architecture v7).
 """
 import argparse
 import os

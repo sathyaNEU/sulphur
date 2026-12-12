@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""ag_task12/generator/verify.py: Completely independent bundle verifier.
+"""ag_task12/generator/verify.py: Completely independent bundle verifier (Architecture v7).
 ZERO imports from ag_task12/generator/!
 Reads ONLY ag_task12/target.zip, ag_task12/golden.zip, and ag_task12/submission.md,
 independently recomputes Step 1 (LC interval sweep + tau=0.97 quantile frontier),
-Step 2 (daily lot batch aggregation + no-intercept OLS cycle-stock/float),
-Step 3 (unbalanced random-effects ANOVA + Gamma stop-loss E[min(L, D)] + held-out v=8
-and cross-sector Levene/LRT tests), verifies LibreOffice Calc recalculation has 0 errors,
-verifies PDF text extraction, and confirms exact parity across golden.zip and submission.md.
+Step 2 (FINAL syndicated quote dedup + pairwise graph init + joint bilinear ALS affine
+linking anchored at LAURENTIAN_REF + buyout roster inverse map + 3.80% CORRA),
+Step 3 (unbalanced random-effects ANOVA + Gamma stop-loss E[min(L, D)] + Levene test),
+verifies LibreOffice Calc recalculation has 0 errors, verifies PDF text extraction,
+and confirms exact parity across golden.zip and submission.md.
 """
 import csv
 import datetime as dt
@@ -29,6 +30,7 @@ TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
 GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
 SUBMISSION_MD = os.path.join(TASK_DIR, "submission.md")
 SECTORS = ("CORE_DISC", "XBDR_EXPT", "INDL_CONF")
+REF_AGENT = "LAURENTIAN_REF"
 
 
 def _parse_date(s):
@@ -42,7 +44,8 @@ def _parse_date(s):
 
 
 def _parse_num(s):
-    s = re.sub(r"^(?:CAD|C\$|\$)\s*", "", s.strip(), flags=re.I).replace(",", "").strip()
+    s = re.sub(r"^(?:CAD|C\$|\$)\s*", "", s.strip(), flags=re.I)
+    s = re.sub(r"\s*bps$", "", s, flags=re.I).replace(",", "").strip()
     return None if not s else float(s)
 
 
@@ -62,6 +65,72 @@ def _fit_qr(x, y, tau=0.97):
     return float(res.x[0]), float(-res.x[1])
 
 
+def _fit_als_affine(fac, ag, y, n_ag):
+    """Independent joint bilinear ALS affine linking initialized from pairwise graph OLS."""
+    uniq, inv = np.unique(fac, return_inverse=True)
+    n_f = len(uniq)
+    order = np.argsort(inv, kind="mergesort")
+    f_s, a_s, y_s = inv[order], ag[order], y[order]
+    splits = np.flatnonzero(np.diff(f_s)) + 1
+    pairs = {}
+    for st, en in zip(np.concatenate([[0], splits]), np.concatenate([splits, [len(f_s)]])):
+        if en - st < 2:
+            continue
+        for i in range(st, en):
+            for j in range(i + 1, en):
+                u, v, yu, yv = int(a_s[i]), int(a_s[j]), float(y_s[i]), float(y_s[j])
+                if u > v:
+                    u, v, yu, yv = v, u, yv, yu
+                pairs.setdefault((u, v), []).append((yu, yv))
+    edges = []
+    for (u, v), pts in sorted(pairs.items()):
+        if len(pts) < 15:
+            continue
+        arr = np.asarray(pts, dtype=float)
+        sl, ic = np.polyfit(arr[:, 0], arr[:, 1], 1)
+        if sl > 0.05:
+            edges.append((u, v, float(ic), float(sl), float(len(pts))))
+    K = n_ag - 1
+    XB, yB, wB = [], [], []
+    for u, v, c_uv, m_uv, np_ in edges:
+        row = np.zeros(K)
+        if v > 0:
+            row[v - 1] = 1.0
+        if u > 0:
+            row[u - 1] = -1.0
+        XB.append(row); yB.append(math.log(m_uv)); wB.append(np_)
+    sw = np.sqrt(np.asarray(wB))
+    b = np.ones(n_ag)
+    b[1:] = np.exp(np.linalg.lstsq(np.asarray(XB) * sw[:, None], np.asarray(yB) * sw, rcond=None)[0])
+    XA, yA = [], []
+    for u, v, c_uv, _, _ in edges:
+        row = np.zeros(K)
+        if v > 0:
+            row[v - 1] = 1.0
+        if u > 0:
+            row[u - 1] = -(b[v] / b[u])
+        XA.append(row); yA.append(c_uv)
+    a = np.zeros(n_ag)
+    a[1:] = np.linalg.lstsq(np.asarray(XA) * sw[:, None], np.asarray(yA) * sw, rcond=None)[0]
+
+    for _ in range(180):
+        bo, ao = b[ag], a[ag]
+        th = np.bincount(inv, weights=bo * (y - ao), minlength=n_f) / np.maximum(np.bincount(inv, weights=bo * bo, minlength=n_f), 1e-12)
+        a_n, b_n = a.copy(), b.copy()
+        for j in range(1, n_ag):
+            m = ag == j
+            tj, yj = th[inv[m]], y[m]
+            mt, my = float(tj.mean()), float(yj.mean())
+            bj = float(np.sum((tj - mt) * (yj - my)) / max(float(np.sum((tj - mt) ** 2)), 1e-12))
+            a_n[j] = my - bj * mt
+            b_n[j] = bj
+        if max(float(np.max(np.abs(a_n - a))), float(np.max(np.abs(b_n - b))) * 100.0) < 1e-8:
+            a, b = a_n, b_n
+            break
+        a, b = a_n, b_n
+    return a, b
+
+
 def _e_min_gamma(mu, sd, D):
     k = (mu / sd) ** 2
     th = (sd ** 2) / mu
@@ -74,7 +143,7 @@ def main():
     assert os.path.isfile(SUBMISSION_MD), f"Missing {SUBMISSION_MD}"
     sub_txt = open(SUBMISSION_MD, encoding="utf-8").read()
 
-    work = tempfile.mkdtemp(prefix="verify-ag12-")
+    work = tempfile.mkdtemp(prefix="verify-ag12-v7-")
     try:
         tdir = os.path.join(work, "target")
         gdir = os.path.join(work, "golden")
@@ -89,14 +158,17 @@ def main():
         # 0. Verify Term Sheet PDF text extraction and pinned constants
         pdf_path = os.path.join(tdir, "Laurentian_FY28_Buyout_Term_Sheet.pdf")
         pdf_txt = re.sub(r"\s+", " ", "\n".join((p.extract_text() or "") for p in PdfReader(pdf_path).pages))
-        for token in ("CAD 5.00M", "1 July 2027 to 30 June 2028", "30 April 2027", "14 May 2027",
-                      "CANCELLED_PRE_ISSUE", "VOID_REVERSED", "5.90%", "475.0M", "3.40", "3.60", "3.80"):
+        for token in (
+            "CAD 5.00M", "1 July 2027 to 30 June 2028", "30 April 2027", "14 May 2027",
+            "CANCELLED_PRE_ISSUE", "VOID_SUPERSEDED", "LAURENTIAN_REF", "3.80%",
+            "135.0M", "225.0M", "315.0M", "VOID_REVERSED", "5.90%", "475.0M", "3.40", "3.60", "3.80",
+        ):
             assert token in pdf_txt, f"Term Sheet PDF missing pinned token: {token}"
 
         # Read commercial terms from pro forma XLSX
         wb_pf = openpyxl.load_workbook(os.path.join(tdir, "buyout_pro_forma_summary_fy28.xlsx"), data_only=True)
         ws_pf = wb_pf["Buyout Terms & Costs"]
-        fixed_amort = {str(r[0]).strip(): float(r[4]) for r in ws_pf.iter_rows(min_row=5, max_row=7, values_only=True)}
+        fixed_amort = {str(r[0]).strip(): float(r[6]) for r in ws_pf.iter_rows(min_row=5, max_row=7, values_only=True)}
         hurdle = float(ws_pf["C9"].value)
         assert abs(hurdle - 5.0) < 1e-9
 
@@ -165,59 +237,61 @@ def main():
                 s1_fee[s] += min(dem, cap) * (fr / 12.0)
 
         # ---------------------------------------------------------------------
-        # STEP 2: Independent daily batch aggregation + no-intercept OLS
+        # STEP 2: Independent multi-hop affine syndicated spread network linking
         # ---------------------------------------------------------------------
-        mon = {}
-        with open(os.path.join(tdir, "monthly_funded_balances.csv"), encoding="utf-8") as fh:
+        q_dedup = {}
+        with open(os.path.join(tdir, "syndicated_facility_quotes.csv"), encoding="utf-8") as fh:
             for row in csv.DictReader(fh):
-                mon[(row["program_id"].strip(), row["month"].strip())] = (
-                    row["sector"].strip(),
-                    float(row["monthly_factored_volume_cad_m"]),
-                    float(row["daily_throughput_cad_m"]),
-                    float(row["avg_funded_ead_cad_m"]),
-                )
-        assert len(mon) == 1728
-
-        batches = {}
-        with open(os.path.join(tdir, "shipment_lot_billings.csv"), encoding="utf-8") as fh:
-            for row in csv.DictReader(fh):
-                bid = row["settlement_batch_id"].strip()
-                if bid not in batches:
-                    d = _parse_date(row["billing_date"])
-                    batches[bid] = (
-                        row["program_id"].strip(),
-                        f"{d.year:04d}-{d.month:02d}",
-                        int(row["active_lanes"]),
-                        int(row["lots_billed"]),
-                        _parse_num(row["batch_face_cad_k"]),
+                qid = row["quote_id"].strip()
+                if qid not in q_dedup:
+                    q_dedup[qid] = (
+                        row["facility_id"].strip(),
+                        row["syndicate_agent_id"].strip(),
+                        _parse_num(row["quoted_spread_bps"]),
+                        row["quote_status"].strip().upper(),
                     )
-        agg = {}
-        for pid, ym, ln, nl, fk in batches.values():
-            st = agg.setdefault((pid, ym), [0, 0, 0.0, 0])
-            st[0] += ln; st[1] += nl; st[2] += fk; st[3] += 1
+        final_q = [(fid, ag, sp) for fid, ag, sp, st in q_dedup.values() if st == "FINAL"]
+        assert len(final_q) == 12300, f"Expected 12,300 FINAL quotes, got {len(final_q)}"
 
-        s2_params = {}
-        for s in SECTORS:
-            X_rows, y_rows = [], []
-            for (pid, ym), (sec, mv, dv, ead) in mon.items():
-                if sec != s:
-                    continue
-                ln_sum, nl_sum, fk_sum, cnt = agg[(pid, ym)]
-                assert abs(fk_sum / 1000.0 - mv) < 0.001, (pid, ym, fk_sum / 1000.0, mv)
-                lanes_m = ln_sum / cnt
-                lot_m = (fk_sum / nl_sum) / 1000.0
-                X_rows.append([lanes_m * lot_m, dv])
-                y_rows.append(ead)
-            b = np.linalg.lstsq(np.array(X_rows), np.array(y_rows), rcond=None)[0]
-            s2_params[s] = (float(b[0]), float(b[1]))
+        reg_cnt = 0
+        with open(os.path.join(tdir, "syndicate_facilities_register.csv"), encoding="utf-8") as fh:
+            for _ in csv.DictReader(fh):
+                reg_cnt += 1
+        assert reg_cnt == 5900, f"Expected 5,900 facilities in register, got {reg_cnt}"
 
-        s2_carry = {}
-        with open(os.path.join(tdir, "fy28_lane_lot_plan.csv"), encoding="utf-8") as fh:
+        facs_u = sorted({fid for fid, _, _ in final_q})
+        ags_u = [REF_AGENT] + sorted({ag for _, ag, _ in final_q if ag != REF_AGENT})
+        f_idx = {f: i for i, f in enumerate(facs_u)}
+        a_idx = {a: i for i, a in enumerate(ags_u)}
+        arr_f = np.array([f_idx[fid] for fid, _, _ in final_q], dtype=int)
+        arr_a = np.array([a_idx[ag] for _, ag, _ in final_q], dtype=int)
+        arr_y = np.array([sp for _, _, sp in final_q], dtype=float)
+        a_hat, b_hat = _fit_als_affine(arr_f, arr_a, arr_y, len(ags_u))
+
+        f_sched = {}
+        with open(os.path.join(tdir, "fy28_buyout_funding_schedules.csv"), encoding="utf-8") as fh:
             for row in csv.DictReader(fh):
-                s = row["buyout_option"].strip()
-                c0, c1 = s2_params[s]
-                ead28 = c0 * (float(row["active_lanes"]) * float(row["mean_lot_size_cad_m"])) + c1 * float(row["daily_throughput_cad_m"])
-                s2_carry[s] = ead28 * float(row["annual_carry_rate"])
+                f_sched[row["buyout_option"].strip()] = (
+                    float(row["fy28_funded_ead_cad_m"]),
+                    row["seller_syndicate_agent"].strip(),
+                    float(row["fy28_corra_benchmark_pct"]),
+                )
+        by_b = {s: [] for s in SECTORS}
+        with open(os.path.join(tdir, "buyout_legacy_spread_quotes.csv"), encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                by_b[row["buyout_option"].strip()].append((
+                    row["seller_syndicate_agent"].strip(),
+                    float(row["funded_balance_cad_m"]),
+                    float(row["quoted_spread_bps"]),
+                ))
+        s2_carry = {}
+        for s in SECTORS:
+            ead, sag, corra = f_sched[s]
+            j = a_idx[sag]
+            bals = np.array([x[1] for x in by_b[s]])
+            sps = np.array([x[2] for x in by_b[s]])
+            ref_bps = float(np.sum((bals / bals.sum()) * ((sps - a_hat[j]) / b_hat[j])))
+            s2_carry[s] = ead * ((corra + ref_bps / 100.0) / 100.0)
 
         # ---------------------------------------------------------------------
         # STEP 3: Independent ANOVA variance components + Gamma stop-loss
@@ -271,7 +345,6 @@ def main():
                 sd_m = math.sqrt(t2 + s2 / m)
                 s3_ecl[s] = E * _e_min_gamma(mu, sd_m, D)
 
-        # Combine
         nc = {s: s1_fee[s] - s2_carry[s] - s3_ecl[s] - fixed_amort[s] for s in SECTORS}
         nc["PASS"] = hurdle
         winner = max(nc, key=lambda k: nc[k])
@@ -309,7 +382,6 @@ def main():
         assert str(ws1["I7"].value) == "REJECT"
         assert str(ws1["I8"].value) == "REJECT"
 
-        # Verify submission.md parity with independently recomputed figures
         assert "Acquire Core Invoice Discounting" in sub_txt
         for s in SECTORS:
             assert f"{s1_fee[s]:.3f}" in sub_txt, f"S1 {s}={s1_fee[s]:.3f} missing from submission.md"

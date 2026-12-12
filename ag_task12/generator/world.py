@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ag_task12/generator/world.py: World constants, Canadian banking calendar, personas,
 file registry, non-sequential ID generators, and distinct per-file UTC timestamps
-for Laurentian Commercial Factoring Inc. (Architecture v6).
+for Laurentian Commercial Factoring Inc. (Architecture v7).
 """
 import datetime as dt
 import os
@@ -49,15 +49,16 @@ PERSONAS = {
     "credit_ops": ("John Zavala", "Senior Manager, Credit Operations and Data Systems", "jzavala@laurentianfactoring.ca"),
 }
 
-# Exact 13-file target pack (0/6 house-template tells: no 2027 in filenames, no crosswalk, no DRAFT_2026)
+# Exact 14-file target pack (0/6 house-template tells: no 2027 in filenames, no crosswalk, no DRAFT_2026)
 FILES = {
     "term_sheet_pdf": "Laurentian_FY28_Buyout_Term_Sheet.pdf",
     "facility_daily_csv": "facility_daily_balances.csv",
     "import_lc_csv": "import_lc_schedules.csv",
     "fy28_lc_plan_csv": "fy28_facility_lc_plan.csv",
-    "monthly_funded_csv": "monthly_funded_balances.csv",
-    "shipment_lots_csv": "shipment_lot_billings.csv",
-    "fy28_lot_plan_csv": "fy28_lane_lot_plan.csv",
+    "syndicated_quotes_csv": "syndicated_facility_quotes.csv",
+    "syndicate_register_csv": "syndicate_facilities_register.csv",
+    "buyout_legacy_spreads_csv": "buyout_legacy_spread_quotes.csv",
+    "fy28_funding_sched_csv": "fy28_buyout_funding_schedules.csv",
     "obligor_loss_csv": "obligor_loss_records.csv",
     "fy28_treaty_csv": "fy28_tranche_treaty_terms.csv",
     "ic_thread_txt": "ic_sourcing_thread_may2027.txt",
@@ -83,19 +84,20 @@ def iso_z(t):
 
 # Distinct per-file created/modified stamps (all <= AS_OF 2027-05-14; no two share any timestamp)
 TARGET_STAMPS = {
-    FILES["dist_corra_csv"]:    (utc(2027, 5, 3, 13, 14, 22), utc(2027, 5, 3, 13, 14, 22)),
-    FILES["dist_staffing_csv"]: (utc(2027, 5, 4, 15, 42, 10), utc(2027, 5, 4, 15, 42, 10)),
-    FILES["facility_daily_csv"]:(utc(2027, 5, 5, 11, 8, 44),  utc(2027, 5, 5, 11, 8, 44)),
-    FILES["import_lc_csv"]:     (utc(2027, 5, 5, 16, 27, 18), utc(2027, 5, 5, 16, 27, 18)),
-    FILES["monthly_funded_csv"]:(utc(2027, 5, 6, 14, 19, 36), utc(2027, 5, 6, 14, 19, 36)),
-    FILES["shipment_lots_csv"]: (utc(2027, 5, 6, 18, 51, 4),  utc(2027, 5, 6, 18, 51, 4)),
-    FILES["obligor_loss_csv"]:  (utc(2027, 5, 7, 15, 33, 52), utc(2027, 5, 7, 15, 33, 52)),
-    FILES["fy28_lc_plan_csv"]:  (utc(2027, 5, 10, 14, 6, 12), utc(2027, 5, 10, 14, 6, 12)),
-    FILES["fy28_lot_plan_csv"]: (utc(2027, 5, 10, 17, 22, 48),utc(2027, 5, 10, 17, 22, 48)),
-    FILES["fy28_treaty_csv"]:   (utc(2027, 5, 11, 13, 45, 30),utc(2027, 5, 11, 13, 45, 30)),
-    FILES["pro_forma_xlsx"]:    (utc(2027, 5, 8, 16, 12, 0),  utc(2027, 5, 12, 18, 24, 0)),
-    FILES["ic_thread_txt"]:     (utc(2027, 5, 13, 19, 4, 16), utc(2027, 5, 13, 19, 4, 16)),
-    FILES["term_sheet_pdf"]:    (utc(2027, 5, 14, 14, 30, 0), utc(2027, 5, 14, 15, 10, 0)),
+    FILES["dist_corra_csv"]:            (utc(2027, 5, 3, 13, 14, 22), utc(2027, 5, 3, 13, 14, 22)),
+    FILES["dist_staffing_csv"]:         (utc(2027, 5, 4, 15, 42, 10), utc(2027, 5, 4, 15, 42, 10)),
+    FILES["facility_daily_csv"]:        (utc(2027, 5, 5, 11, 8, 44),  utc(2027, 5, 5, 11, 8, 44)),
+    FILES["import_lc_csv"]:             (utc(2027, 5, 5, 16, 27, 18), utc(2027, 5, 5, 16, 27, 18)),
+    FILES["syndicate_register_csv"]:    (utc(2027, 5, 6, 11, 34, 26), utc(2027, 5, 6, 11, 34, 26)),
+    FILES["syndicated_quotes_csv"]:     (utc(2027, 5, 6, 16, 48, 14), utc(2027, 5, 6, 16, 48, 14)),
+    FILES["obligor_loss_csv"]:          (utc(2027, 5, 7, 15, 33, 52), utc(2027, 5, 7, 15, 33, 52)),
+    FILES["buyout_legacy_spreads_csv"]: (utc(2027, 5, 9, 14, 22, 8),  utc(2027, 5, 9, 14, 22, 8)),
+    FILES["fy28_lc_plan_csv"]:          (utc(2027, 5, 10, 14, 6, 12), utc(2027, 5, 10, 14, 6, 12)),
+    FILES["fy28_funding_sched_csv"]:    (utc(2027, 5, 10, 17, 22, 48),utc(2027, 5, 10, 17, 22, 48)),
+    FILES["fy28_treaty_csv"]:           (utc(2027, 5, 11, 13, 45, 30),utc(2027, 5, 11, 13, 45, 30)),
+    FILES["pro_forma_xlsx"]:            (utc(2027, 5, 8, 16, 12, 0),  utc(2027, 5, 12, 18, 24, 0)),
+    FILES["ic_thread_txt"]:             (utc(2027, 5, 13, 19, 4, 16), utc(2027, 5, 13, 19, 4, 16)),
+    FILES["term_sheet_pdf"]:            (utc(2027, 5, 14, 14, 30, 0), utc(2027, 5, 14, 15, 10, 0)),
 }
 
 # Golden timestamps strictly after AS_OF 2027-05-14
@@ -103,18 +105,20 @@ GOLDEN_STAMPS = {
     GOLDEN_FILES["xlsx"]: (utc(2027, 5, 18, 13, 40, 0), utc(2027, 5, 20, 17, 15, 0)),
 }
 
-# Realistic Canadian facility and program identifiers (no hyphenated XXXX-YYYY regional codes)
+# Realistic Canadian facility identifiers (no hyphenated XXXX-YYYY regional codes)
 FACILITY_IDS = {
     "CORE_DISC": ["FAC_CD_01", "FAC_CD_02", "FAC_CD_03", "FAC_CD_04", "FAC_CD_05", "FAC_CD_06"],
     "XBDR_EXPT": ["FAC_XE_01", "FAC_XE_02", "FAC_XE_03", "FAC_XE_04", "FAC_XE_05", "FAC_XE_06"],
     "INDL_CONF": ["FAC_IC_01", "FAC_IC_02", "FAC_IC_03", "FAC_IC_04", "FAC_IC_05", "FAC_IC_06"],
 }
 
-PROGRAM_IDS = {
-    "CORE_DISC": ["PRG_CD_101", "PRG_CD_104", "PRG_CD_109", "PRG_CD_115", "PRG_CD_122", "PRG_CD_128", "PRG_CD_137", "PRG_CD_143"],
-    "XBDR_EXPT": ["PRG_XE_203", "PRG_XE_208", "PRG_XE_214", "PRG_XE_219", "PRG_XE_227", "PRG_XE_234", "PRG_XE_241", "PRG_XE_248"],
-    "INDL_CONF": ["PRG_IC_302", "PRG_IC_307", "PRG_IC_313", "PRG_IC_318", "PRG_IC_325", "PRG_IC_331", "PRG_IC_339", "PRG_IC_346"],
-}
+COLLATERAL_CLASSES = (
+    "Wholesale Trade Receivables",
+    "Cross-Border Export AR",
+    "Industrial Supply-Chain AR",
+    "Equipment & Rail Receivables",
+    "Agri-Food & Distribution AR",
+)
 
 
 def _canadian_holidays(year):
@@ -128,13 +132,10 @@ def _canadian_holidays(year):
             return d + dt.timedelta(days=1)
         return d
 
-    # New Year's Day
     hols.add(obs(dt.date(year, 1, 1)))
-    # Family Day (3rd Monday of Feb)
     feb1 = dt.date(year, 2, 1)
     first_mon_feb = feb1 + dt.timedelta(days=(7 - feb1.weekday()) % 7)
     hols.add(first_mon_feb + dt.timedelta(days=14))
-    # Good Friday (Anonymous Gregorian Easter algorithm - 2 days)
     a = year % 19
     b = year // 100
     c = year % 100
@@ -151,22 +152,16 @@ def _canadian_holidays(year):
     day = ((h + l - 7 * m + 114) % 31) + 1
     easter = dt.date(year, month, day)
     hols.add(easter - dt.timedelta(days=2))
-    # Victoria Day (Monday preceding May 25)
     may24 = dt.date(year, 5, 24)
     hols.add(may24 - dt.timedelta(days=may24.weekday()))
-    # Canada Day
     hols.add(obs(dt.date(year, 7, 1)))
-    # Civic Holiday (1st Monday of Aug)
     aug1 = dt.date(year, 8, 1)
     hols.add(aug1 + dt.timedelta(days=(7 - aug1.weekday()) % 7))
-    # Labour Day (1st Monday of Sep)
     sep1 = dt.date(year, 9, 1)
     hols.add(sep1 + dt.timedelta(days=(7 - sep1.weekday()) % 7))
-    # Thanksgiving (2nd Monday of Oct)
     oct1 = dt.date(year, 10, 1)
     first_mon_oct = oct1 + dt.timedelta(days=(7 - oct1.weekday()) % 7)
     hols.add(first_mon_oct + dt.timedelta(days=7))
-    # Christmas & Boxing Day
     dec25 = dt.date(year, 12, 25)
     dec26 = dt.date(year, 12, 26)
     if dec25.weekday() == 5:
@@ -241,7 +236,7 @@ def get_fy28_months():
 
 
 def get_archive_quarters():
-    """Return exact 25 historical quarters from 2021Q1 through 2027Q1."""
+    """Return exact 25 historical quarters from 2021Q1 through 2027Q1 (Step 3 loss books)."""
     qs = []
     for y in range(2021, 2027):
         for q in (1, 2, 3, 4):
@@ -251,19 +246,46 @@ def get_archive_quarters():
     return qs
 
 
-def month_business_days(ym, target_count=21):
-    """Return exact business dates inside month YYYY-MM (padded/trimmed strictly inside month to 21 if needed,
-    or exact banking days of that month when available; never weekends or holidays)."""
-    y, m = map(int, ym.split("-"))
-    hols = _canadian_holidays(y)
-    d = dt.date(y, m, 1)
+def get_s2_quarters():
+    """Return exact 24 closed historical quarters from 2021Q2 through 2027Q1 (Step 2 syndicate archive)."""
+    qs = []
+    for y in range(2021, 2028):
+        for q in (1, 2, 3, 4):
+            lbl = f"{y}Q{q}"
+            if lbl >= "2021Q2" and lbl <= "2027Q1":
+                qs.append(lbl)
+    assert len(qs) == 24 and qs[0] == "2021Q2" and qs[-1] == "2027Q1"
+    return qs
+
+
+def quarter_business_days(q_label, min_date=dt.date(2021, 5, 1), max_date=dt.date(2027, 4, 30)):
+    """Return Canadian banking business days inside quarter YYYYQn clipped to [min_date, max_date]."""
+    yr = int(q_label[:4])
+    qn = int(q_label[-1])
+    start_m = 3 * (qn - 1) + 1
+    d = dt.date(yr, start_m, 1)
+    end_m = start_m + 2
+    if end_m == 12:
+        end_d = dt.date(yr, 12, 31)
+    else:
+        end_d = dt.date(yr, end_m + 1, 1) - dt.timedelta(days=1)
+    hols = _canadian_holidays(yr)
     bdays = []
-    while d.month == m:
-        if d.weekday() < 5 and d not in hols:
-            bdays.append(d)
-        d += dt.timedelta(days=1)
-    # Every calendar month in 2021-2027 has 19 to 23 Canadian business days; return the actual calendar business days
+    cur = max(d, min_date)
+    hi = min(end_d, max_date)
+    while cur <= hi:
+        if cur.weekday() < 5 and cur not in hols:
+            bdays.append(cur)
+        cur += dt.timedelta(days=1)
     return bdays
+
+
+def shift_quarter_label(q_label, delta_q):
+    """Shift a YYYYQn quarter label by integer delta_q quarters."""
+    yr = int(q_label[:4])
+    qn = int(q_label[-1]) - 1
+    tot = yr * 4 + qn + int(delta_q)
+    return f"{tot // 4}Q{(tot % 4) + 1}"
 
 
 def nonseq_ids(prefix, n, rng, start=100400, step_lo=3, step_hi=19):
@@ -290,5 +312,16 @@ def format_num_messy(val, decimals, rng, cad_prob=0.06, pad_prob=0.04):
     if u < cad_prob:
         return f"CAD {s}"
     if u < cad_prob + pad_prob:
+        return f" {s} "
+    return s
+
+
+def format_bps_messy(val, decimals, rng, bps_prob=0.06, pad_prob=0.04):
+    """Format a basis-point spread field with occasional bps suffix or whitespace (Layer-1 texture)."""
+    s = f"{val:.{decimals}f}"
+    u = float(rng.random())
+    if u < bps_prob:
+        return f"{s} bps"
+    if u < bps_prob + pad_prob:
         return f" {s} "
     return s

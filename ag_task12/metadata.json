@@ -25,9 +25,12 @@
     "16.8",
     "18.4",
     "17.8",
-    "7.2",
-    "7.8",
-    "7.5",
+    "135.0",
+    "135",
+    "225.0",
+    "225",
+    "315.0",
+    "315",
     "475.0",
     "475",
     "120",
@@ -36,24 +39,21 @@
     "5.90",
     "5.9",
     "0.059",
-    "21",
     "12",
     "18",
     "24",
+    "25",
+    "30",
     "36",
     "72",
-    "25",
+    "90",
+    "100",
     "1000",
     "1,000",
-    "375",
-    "226",
-    "244",
-    "0.070",
-    "0.362",
-    "0.665",
-    "5.38",
-    "5.04",
-    "5.06",
+    "10000",
+    "10,000",
+    "5900",
+    "5,900",
     "268",
     "270",
     "274",
@@ -138,9 +138,9 @@
     "IFRS",
     "EAD",
     "ECL",
-    "DSO",
     "tranche",
     "obligor",
+    "syndicate",
     "stop-loss",
     "revolving",
     "deductible",
@@ -149,11 +149,15 @@
     "Toronto",
     "CORE_DISC",
     "XBDR_EXPT",
-    "INDL_CONF"
+    "INDL_CONF",
+    "LAURENTIAN_REF",
+    "SYN_QC_NORD",
+    "SYN_ATL_EX",
+    "SYN_WEST_IND"
   ],
   "files": {
     "Laurentian_FY28_Buyout_Term_Sheet.pdf": {
-      "covers": "Investment Committee mandate and FY2027/28 buyout term sheet stating operating window, currency, hurdle, contracted commercial rates, fixed amortization, and stop-loss treaty terms",
+      "covers": "Investment Committee mandate and FY2027/28 buyout term sheet stating operating window, currency, hurdle, contracted commercial rates, funding basis, fixed amortization, and stop-loss treaty terms",
       "pulled": "2027-05-14",
       "source": "Generated deterministically by the Laurentian Commercial Factoring Inc. Canadian commercial trade-receivables factoring operations simulator (no external or public downloads).",
       "license": "proprietary, internal Canadian commercial factoring operations and credit risk simulation"
@@ -176,20 +180,26 @@
       "source": "Generated deterministically by the Laurentian Commercial Factoring Inc. Canadian commercial trade-receivables factoring operations simulator (no external or public downloads).",
       "license": "proprietary, internal Canadian commercial factoring operations and credit risk simulation"
     },
-    "monthly_funded_balances.csv": {
-      "covers": "May 2021 to April 2027 program factored volumes, daily sales volume, average funded receivables books, contractual DSO days, and buyer counts across 24 programs",
+    "syndicated_facility_quotes.csv": {
+      "covers": "Q2 2021 to Q1 2027 historical syndicated commercial factoring borrowing-base spread quotes across participating regional syndicate agents and Laurentian",
       "pulled": "2027-05-06",
       "source": "Generated deterministically by the Laurentian Commercial Factoring Inc. Canadian commercial trade-receivables factoring operations simulator (no external or public downloads).",
       "license": "proprietary, internal Canadian commercial factoring operations and credit risk simulation"
     },
-    "shipment_lot_billings.csv": {
-      "covers": "May 2021 to April 2027 daily program billing settlement batches recording enrolled trade lanes, billed lot counts, batch CAD face amounts, and invoice counts",
+    "syndicate_facilities_register.csv": {
+      "covers": "Historical syndicated commercial factoring facility register listing origination quarter, credit limits, lead arranger, co-lender count, average tenor, and collateral class across 5,900 facilities",
       "pulled": "2027-05-06",
       "source": "Generated deterministically by the Laurentian Commercial Factoring Inc. Canadian commercial trade-receivables factoring operations simulator (no external or public downloads).",
       "license": "proprietary, internal Canadian commercial factoring operations and credit risk simulation"
     },
-    "fy28_lane_lot_plan.csv": {
-      "covers": "FY2027/28 contracted trade lanes, billing-lot sizes, daily factored volume, and annual funding carry rates for all three buyout structures",
+    "buyout_legacy_spread_quotes.csv": {
+      "covers": "Seller-quoted borrowing-base collateral spread schedules across 90 underlying receivables facilities (30 per candidate buyout structure) under each seller's regional syndicate agent",
+      "pulled": "2027-05-09",
+      "source": "Generated deterministically by the Laurentian Commercial Factoring Inc. Canadian commercial trade-receivables factoring operations simulator (no external or public downloads).",
+      "license": "proprietary, internal Canadian commercial factoring operations and credit risk simulation"
+    },
+    "fy28_buyout_funding_schedules.csv": {
+      "covers": "FY2027/28 contracted funded receivables balances, seller syndicate agents, and locked CORRA benchmark rate for all three buyout structures",
       "pulled": "2027-05-10",
       "source": "Generated deterministically by the Laurentian Commercial Factoring Inc. Canadian commercial trade-receivables factoring operations simulator (no external or public downloads).",
       "license": "proprietary, internal Canadian commercial factoring operations and credit risk simulation"
@@ -213,7 +223,7 @@
       "license": "proprietary, internal Canadian commercial factoring operations and credit risk simulation"
     },
     "buyout_pro_forma_summary_fy28.xlsx": {
-      "covers": "FY2027/28 pro forma commercial summary workbook tabulating fixed acquisition amortizations, contracted fee and carry rates, line plans, and insurance terms",
+      "covers": "FY2027/28 pro forma commercial summary workbook tabulating fixed acquisition amortizations, contracted fee rates, funding schedules, line plans, and insurance terms",
       "pulled": "2027-05-12",
       "source": "Generated deterministically by the Laurentian Commercial Factoring Inc. Canadian commercial trade-receivables factoring operations simulator (no external or public downloads).",
       "license": "proprietary, internal Canadian commercial factoring operations and credit risk simulation"

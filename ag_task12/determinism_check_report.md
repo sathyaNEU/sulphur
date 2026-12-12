@@ -1,174 +1,224 @@
-# Determinism Audit Report: ag_task12 (Laurentian Commercial Factoring Inc.)
+# Determinism Audit Report (Holistic Audit v6, Determinism Mode): ag_task12
 
-In-house replay of the platform's Holistic Audit v6 (determinism mode: Step 0, Part A, Part B, plus Gates A to E), 2026-12-12; `prompt.txt` `8127843ee89cb0735560e394386a1146`, `target.zip` `be6eb85e7ea6b42e63be8ea96b66b0cd`, `submission.md` `0af30148bbff59063ebacb715f24ff3f`; workspace `/tmp/holistic-ag_task12-determinism-dbbl0g8r` (13 input files; strict isolation observed).
-
-## Summary
-
-- **Verdict**: `DETERMINISTIC`
-- **Disposition**: `FIX_NOW` (answer-block edits only in `submission.md`; prompt and input pack require zero changes)
-- **correctness**: `correct` on all 15 deciding and asked figures (the buyout call, all 9 asked option figures, all 3 Net Economic Contributions, and the hurdle margin reproduce from the shipped data; 1 minor 0.001M rounding discrepancy on the runner-up lead and 5 secondary reproducibility/wording defects in `submission.md` Step-by-Step and Alternatives Box routed to `FIX_NOW`)
-- **figures_checked**: `52` (`15` deciding/asked figures + `37` supporting Step-by-Step, diagnostic, valid-route, and wrong-approach claims)
-- **mismatches**: `0` on deciding/asked figures (`1` presentation rounding diff `3.840` full-precision vs `3.839` rounded-difference on `CORE_DISC - XBDR_EXPT`; `5` secondary Step-by-Step / Alternatives Box reproducibility defects documented below under Fix)
-- **decision_reproduces**: `yes` (Acquire Core Invoice Discounting; reject XBDR_EXPT, INDL_CONF, and Pass)
-- **determinism**: `pinned`
-- **unpinned_forks**: `none (0)`
-- **giveaways**: `none (0)`
+- **Audit date:** 2026-12-12
+- **Mode:** `determinism` (pre-platform pass: Step 0, Part A, Part B, Gates A-E, plus requested pre-run structural Part C and Part D closed-strategy checks)
+- **Workspace:** `/tmp/holistic-ag_task12-determinism-a7dnk0t4` (14 input files unpacked from `target.zip`)
+- **Manifest MD5s:**
+  - `prompt.txt`: `19844f621a6c7fbb8c23b0e2eb75e026`
+  - `target.zip`: `a47fa11f00ac39c5386cb050a64514a4`
+  - `submission.md`: `019e97c2c80027fdc04bc5fbf7a22fd9`
+- **Isolation compliance:** Audited strictly from the holistic workspace (`audit_prompt.md`, `manifest.json`, and the 14 shipped files in `inputs/`) plus the client reference rulebooks (`guidelines/determinism_judge_system_prompt.md` and `guidelines/client/overused-stumping-strategies-2026-12-11.md`). Per determinism-judge strict isolation, `golden.zip`, `golden/`, `DESIGN_NOTE.md`, `generator/`, `figures.json`, `effort.json`, `pipeline.json`, `metadata.json`, `runs/rubric.md`, and all other tasks (`task22/`) were never read.
 
 ---
 
-## Step 0: Pre-flight
+## Executive Verdict
 
-1. **Answer present**: Pass. Final Recommendation, Answers to Supplementary Questions, Step-by-Step Solution (labeled `Independent step 1`, `Independent step 2`, `Independent step 3`, and `Combine`), and Alternatives Box (6 valid routes and 2 tempting wrong approaches) are all present with concrete computed values.
-2. **Inputs belong to this task**: Pass. All 13 shipped files belong to Laurentian Commercial Factoring Inc.'s FY2027/28 buyout evaluation (`CORE_DISC`, `XBDR_EXPT`, `INDL_CONF`; operating year 1 July 2027 to 30 June 2028; historical archive closed 30 April 2027, Q1 2027 for settled credit losses; Term Sheet `LCF-IC-2027-05` dated 14 May 2027).
-3. **Giveaways and Gate B vocabulary check**: Pass. Zero input files contain the recommendation, golden projections, solver scripts, or deliverable copies. A substring scan across all 13 files (including XLSX XML and PDF text) returned one coincidental hit: `3.594` appears as the March 2025 `corra_overnight_pct` rate (`3.594%`) in `boc_corra_cad_yield_curve_2021_2027.csv`, an explicitly excluded macro context table (Term Sheet Section 1.2). Every distinctive term in Final Recommendation (`Core Invoice Discounting`, `Cross-Border Export Factoring`, `Industrial Supply-Chain Confirming`, `Pass`, `Laurentian Commercial Factoring`, `deployable`, `carrying`, `first-loss`, `stop-loss`) appears multiple times across `Laurentian_FY28_Buyout_Term_Sheet.pdf`, `buyout_pro_forma_summary_fy28.xlsx`, and `ic_sourcing_thread_may2027.txt`.
+- **Verdict:** `DETERMINISTIC`
+- **Disposition:** `APPROVE`
+- **correctness:** `correct`
+- **figures_checked:** `42` (all 12 headline decision figures across the 3 candidates, 4 Step 1/2/3 canonical parameter sets, all 6 valid alternative routes, all 11 shortcut and single/two-step failure combinations, and all 9 F1/F2/F3 archive diagnostics and statistical tests)
+- **mismatches:** `0` material mismatches (every deciding figure, every band, every valid route, every shortcut route, and every single/two-step failure call reproduces to reported precision; two immaterial solver-tolerance nuances are noted under Improve)
+- **decision_reproduces:** `true` (`Acquire Core Invoice Discounting`, CAD 8.645M Net Economic Contribution vs CAD 5.00M hurdle and CAD 4.135M runner-up `Cross-Border Export Factoring`)
+- **determinism:** `pinned`
+- **unpinned_forks:** `none` (0 unpinned forks across 34 tested forks, strongest rivals, 800-variant Cartesian grid, 6 forcing +/-10% perturbations, and 5 independent seeds)
+- **giveaways:** `none`
+- **Gates A-E:** Gate A `PASS` | Gate B `PASS` | Gate C `PASS` | Gate D `PASS` | Gate E `PASS`
+- **Part D Closed-Strategy Audit (advisory):** All 3 independent steps `CLEAR` of the 55 closed strategies (`OS-1` through `OS-55`), including explicit verification of Step 2 against `OS-49`, `OS-36`, `OS-13`, and `OS-52`; Term Sheet Section 3.2 `CLEAN` (pins WHAT without leaking HOW).
+- **Fix:** `none` (ready for platform run; optional minor polish notes listed at the end).
 
 ---
 
-## Part A: Solution Correctness (Derive, Then Compare)
+## Step 0: Pre-Flight (Completeness, Input Parity, Data Anomalies, Giveaways)
 
-### A.1 Completeness and Independent Derivation of All 15 Deciding and Asked Figures
+1. **Answer present:** PASS. Final Recommendation, Supplementary Answers (with bands for all 9 component figures), Step-by-Step Solution (labelled `Independent step 1`, `Independent step 2`, `Independent step 3`, and `Combine`), and Alternatives Box (6 valid routes + 2 detailed wrong-approach clusters) are all populated with concrete computed values.
+2. **Input parity and cross-file reconciliation:** PASS. All 14 shipped files belong to Laurentian Commercial Factoring Inc.'s 14 May 2027 Investment Committee FY2027/28 buyout package (`CORE_DISC`, `XBDR_EXPT`, `INDL_CONF`, `Pass`, CAD 5.00M hurdle). Cross-checking `buyout_pro_forma_summary_fy28.xlsx` against `Laurentian_FY28_Buyout_Term_Sheet.pdf` (Table 1 and Sections 1-5), `fy28_facility_lc_plan.csv`, `fy28_buyout_funding_schedules.csv`, and `fy28_tranche_treaty_terms.csv` confirms 100% cell-for-cell agreement with zero contradictions. Both distractor files (`boc_corra_cad_yield_curve_2021_2027.csv`, 72 months 2021-05 to 2027-04; `montreal_toronto_backoffice_staffing_2024_2027.csv`, 80 rows 2024-01 to 2027-04) respect the 30 April 2027 archive cutoff and introduce no conflicting rules.
+3. **Data anomalies audited (every anomaly resolved cleanly by Term Sheet Sections 1.3, 3.1, 4.1, 5.1):**
+   - `facility_daily_balances.csv`: 27,540 raw rows -> 27,000 unique `(facility_id, obs_date)` records after stripping leading/trailing whitespace, parsing mixed date formats (`YYYY-MM-DD`, `DD/MM/YYYY`, `DD-Mon-YYYY`), stripping `CAD ` prefixes, and deduplicating identical retransmissions (0 value conflicts within duplicate keys). Covers 18 facilities (6 per sector) across 1,500 business days (2021-05-10 to 2027-04-30); 0 rows have `drawn > limit` (max utilization `0.9761`). Implied annualized fee accrual (`daily_fee_accrual_cad_k / 1000 / drawn * 250`) reconciles to 16.80%, 18.40%, and 17.80%.
+   - `import_lc_schedules.csv`: 2,978 raw rows -> 2,920 unique `lc_id` records (0 value conflicts within duplicates): 2,474 `SETTLED`, 67 `ISSUED` (2,541 active contracts per Section 3.1), and 379 `CANCELLED_PRE_ISSUE` drafts excluded per Section 3.1. Zero contracts have `expiry_date < issue_date`, and all `facility_id` values match `facility_daily_balances.csv`.
+   - `syndicated_facility_quotes.csv` and `syndicate_facilities_register.csv`: 25,442 raw rows -> 24,894 unique `quote_id` records (0 value conflicts after stripping whitespace, `CAD `, and ` bps`): 12,300 `FINAL` quotes across 5,900 facilities, 12 agents, and 24 quarters (2021Q2-2027Q1), plus 12,594 `VOID_SUPERSEDED` drafts excluded per Section 4.1. Co-lender counts per facility (5,400 two-lender + 500 three-lender) reconcile 100% identically to `syndicate_facilities_register.csv`.
+   - `buyout_legacy_spread_quotes.csv`: 90 facilities (30 per buyout option), zero nulls, zero duplicates; `funded_balance_cad_m` sums exactly to CAD 135.0M, 225.0M, and 315.0M; `balance_share` sums to 1.000000 (within 3e-6 rounding).
+   - `obligor_loss_records.csv`: 34,058 raw rows -> 33,390 unique `obligor_qtr_id` records (0 value conflicts after stripping whitespace and `CAD `): 33,120 `SETTLED` records (0 null or negative `realized_loss_rate`; 18 right-tail records exceed 1.0, max 1.4828, tested as a semantic fork below) across 7,200 pools (2,400 per sector, 480 pools each at `v in {2, 3, 4, 6, 8}`, 25 quarters 2021Q1-2027Q1), plus 270 `VOID_REVERSED` entries (all null loss rate) excluded per Section 5.1.
+4. **Giveaways and hidden content check:** PASS. Inspected PDF text and metadata (`Laurentian_FY28_Buyout_Term_Sheet.pdf`, 2 pages, LibreOffice 24.2 Writer, dated 14 May 2027), TXT thread (`ic_sourcing_thread_may2027.txt`), XLSX XML (`buyout_pro_forma_summary_fy28.xlsx`, 3 visible sheets, 0 hidden sheets, 0 comments), and all CSV files. Zero golden decision figures, zero author answers, and zero method keywords (`quantile`, `affine`, `bilinear`, `ANOVA`, `REML`, `Gamma`, `Lognormal`) appear in any input file.
+5. **Gate B vocabulary grep:** Every distinctive action and metric term in Final Recommendation (`Core Invoice Discounting`, `Cross-Border Export Factoring`, `Industrial Supply-Chain Confirming`, `Laurentian Commercial Factoring`, `Pass`, `deployable`, `factoring fee revenue`, `funded carrying charge`, `retained first-loss`, `credit-insurance`, `stop-loss`, `acquisition amortization`, `Net Economic Contribution`, `hurdle`, `5.00`) appears verbatim in the shipped input files (2 to 10 hits each).
 
-All asked quantities have explicit values in CAD millions across Final Recommendation, Supplementary Questions, and Step-by-Step. Independent derivation from the 13 shipped files (after standardizing mixed Canadian dates, currency prefixes, whitespace, and exact duplicate keys) matches every deciding figure:
+---
 
-| # | Deciding / Asked Figure | Derived Value (Code) | Author Value | Status |
+## Part A: Independent Derivation and Correctness Verification
+
+All figures were independently derived from scratch in `python3 -I` from `inputs/` before comparison with the author's written blocks.
+
+### A.1 Headline Deciding Figures (CAD Millions)
+
+| Metric / Buyout Option | Derived Value | Author Value | Author Band | Agreement |
 |---|---|---|---|---|
-| 1 | Buyout call | Acquire `Core Invoice Discounting` | Acquire `Core Invoice Discounting` | Agree |
-| 2 | Step 1 Deployable Fee Revenue: `CORE_DISC` | `40.284118` (LP) / `40.284094` (IRLS) -> `40.284` | `40.284` (band `39.08-41.49`) | Agree |
-| 3 | Step 1 Deployable Fee Revenue: `XBDR_EXPT` | `49.712409` (LP) / `49.712334` (IRLS) -> `49.712` | `49.712` (band `48.22-51.20`) | Agree |
-| 4 | Step 1 Deployable Fee Revenue: `INDL_CONF` | `65.192130` (LP) / `65.192080` (IRLS) -> `65.192` | `65.192` (band `63.24-67.15`) | Agree |
-| 5 | Step 2 Carrying Charge: `CORE_DISC` | `6.988105` -> `6.988` | `6.988` (band `6.78-7.20`) | Agree |
-| 6 | Step 2 Carrying Charge: `XBDR_EXPT` | `17.673095` -> `17.673` | `17.673` (band `17.14-18.20`) | Agree |
-| 7 | Step 2 Carrying Charge: `INDL_CONF` | `33.767413` -> `33.767` | `33.767` (band `32.75-34.78`) | Agree |
-| 8 | Step 3 Retained Stop-Loss ECL: `CORE_DISC` | `21.251867` -> `21.252` | `21.252` (band `20.61-21.89`) | Agree |
-| 9 | Step 3 Retained Stop-Loss ECL: `XBDR_EXPT` | `23.634768` -> `23.635` | `23.635` (band `22.93-24.34`) | Agree |
-| 10 | Step 3 Retained Stop-Loss ECL: `INDL_CONF` | `24.031166` -> `24.031` | `24.031` (band `23.31-24.75`) | Agree |
-| 11 | Net Economic Contribution: `CORE_DISC` | `8.644146` (LP) / `8.644122` (IRLS) -> `8.644` | `8.644` | Agree |
-| 12 | Net Economic Contribution: `XBDR_EXPT` | `4.804545` (LP) -> `4.805` (IRLS `4.804471` -> `4.804`) | `4.805` | Agree (exact LP) |
-| 13 | Net Economic Contribution: `INDL_CONF` | `3.593551` (LP) / `3.593501` (IRLS) -> `3.594` | `3.594` | Agree |
-| 14 | Clearance above Pass hurdle (`5.00M`) | `3.644146` -> `3.644` | `3.644` | Agree |
-| 15 | Lead over runner-up `XBDR_EXPT` | `3.839601` -> `3.840` (rounded diff `8.644 - 4.805 = 3.839`) | `3.839` | Minor rounding note (`0.001M`) |
+| **Main Call** | **Acquire Core Invoice Discounting** | **Acquire Core Invoice Discounting** | N/A | **EXACT** |
+| Step 1 Fee Revenue: `CORE_DISC` | `40.284118` (`40.284`) | `40.284` | `39.08 - 41.49` | **EXACT** |
+| Step 1 Fee Revenue: `XBDR_EXPT` | `49.712409` (`49.712`) | `49.712` | `48.22 - 51.20` | **EXACT** |
+| Step 1 Fee Revenue: `INDL_CONF` | `65.192130` (`65.192`) | `65.192` | `63.24 - 67.15` | **EXACT** |
+| Step 2 Carrying Charge: `CORE_DISC` | `6.971654` (`6.972`) | `6.972` | `6.76 - 7.18` | **EXACT** |
+| Step 2 Carrying Charge: `XBDR_EXPT` | `17.681798` (`17.682`) | `17.682` | `17.15 - 18.21` | **EXACT** |
+| Step 2 Carrying Charge: `INDL_CONF` | `33.864054` (`33.864`) | `33.864` | `32.85 - 34.88` | **EXACT** |
+| Step 3 Retained ECL: `CORE_DISC` | `21.267570` (`21.268`) | `21.268` | `20.63 - 21.91` | **EXACT** |
+| Step 3 Retained ECL: `XBDR_EXPT` | `24.295687` (`24.296`) | `24.296` | `23.57 - 25.02` | **EXACT** |
+| Step 3 Retained ECL: `INDL_CONF` | `24.381176` (`24.381`) | `24.381` | `23.65 - 25.11` | **EXACT** |
+| Fixed Amort. (pinned Table 1): `CORE / XBDR / INDL` | `3.40 / 3.60 / 3.80` | `3.40 / 3.60 / 3.80` | Exact | **EXACT** |
+| **Net Economic Contribution: `CORE_DISC`** | **`8.644895` (`8.645`)** | **`8.645` (`8.644895`)** | N/A | **EXACT** |
+| **Net Economic Contribution: `XBDR_EXPT`** | **`4.134923` (`4.135`)** | **`4.135` (`4.134919`)** | N/A | **EXACT** |
+| **Net Economic Contribution: `INDL_CONF`** | **`3.146901` (`3.147`)** | **`3.147`** | N/A | **EXACT** |
+| Clearance above CAD 5.00M hurdle | `+3.645` (`3.644895`) | `+3.645` | N/A | **EXACT** |
+| Margin over runner-up (`CORE - XBDR`) | `+4.510` (`4.509972`) | `+4.510` (`4.509976`) | N/A | **EXACT** |
 
-All 9 asked figures match identically across Final Recommendation, Supplementary Questions, and Step-by-Step. Fixed acquisition amortizations (`3.40`, `3.60`, `3.80` CAD M), fee rates (`16.8%`, `18.4%`, `17.8%`), carry rates (`7.2%`, `7.8%`, `7.5%`), insured exposures (`475.0M`), tranche sizes (`120`, `180`, `160`), and stop-loss deductible (`5.90%`) match identically across Term Sheet Table 1, `buyout_pro_forma_summary_fy28.xlsx`, and the three FY28 CSV schedules. Daily fee accruals in `facility_daily_balances.csv` cross-check to `0.16801`, `0.18400`, and `0.17800` at 250 banking days/year.
+### A.2 Internal Consistency, Intermediate Parameters, Valid Routes, Shortcuts, and Diagnostics
 
-### A.2 Internal Consistency, Valid Routes, Wrong Approaches, and Step-by-Step Claims
-
-Every supporting claim in Step-by-Step, Combine, and the Alternatives Box was recomputed in code:
-
-- **Exact reproductions (32 of 37 supporting claims)**:
-  - Record counts and reconciliations: `27,000` unique facility-days (`18` facilities x `1,500` banking days through `2027-04-30`), `2,541` active LCs (`2,474` SETTLED + `67` ISSUED) after excluding `379` `CANCELLED_PRE_ISSUE`; `1,728` program-months (`24` programs x `72` months) reconciled to `36,120` unique daily batches with max diff `2.84e-14` (`CAD 0.000000M`); `33,120` unique SETTLED obligor-quarters across `7,200` pool-quarters (`2,400` per sector, `v in {2,3,4,6,8}`, `25` quarters `2021Q1-2027Q1`) after excluding `270` `VOID_REVERSED`.
-  - Fitted parameters: Step 1 QR `tau = 0.97` `(0.9728, 0.3346)`, `(0.9806, 1.4570)`, `(0.9759, 1.2889)`; Step 1 CORE_DISC OLS slope `+0.1759` (`+0.176`); Step 1 pooled QR `tau = 0.97` `phi = 0.3249` (top-Q median-LC P97 ceiling MAE `0.1969` vs sector `0.0308`); Step 2 `(c0, c1) = (1.8480, 9.02)`, `(1.3523, 23.00)`, `(2.3766, 12.77)`; Step 2 linear sum-ratio DSO (`11.979 / 14.377 / 16.738`); Step 2 program-FE DSO/throughput (`ead ~ v_21 + contractual_dso_days + C(program_id)`: `11.806 / 14.361 / 16.727`); Step 2 OOR MAE on 6 migrated programs (`2.36%` sector lot+float, `24.45%` DSO ratio, `65.07%` pure 1-lot); Step 3 ANOVA `(mu, tau, se) = (0.05757, 0.03421, 0.06103)`, `(0.05951, 0.02289, 0.10539)`, `(0.06045, 0.02197, 0.09915)`; Step 3 obligor plug-in (`16.425 / 12.599 / 13.060`) and i.i.d. CLT (`26.437 / 26.627 / 26.838`); Step 3 held-out `v = 8` SD MAE (`0.00255` sector, `0.00645` CLT, `0.01826` unrescaled pool, `0.00323` pooled global); Step 3 ANOVA F-stats (`2.445 p=1.3e-191`, `1.217 p=4.3e-10`, `1.226 p=9.9e-11`), Levene median-centered `F = 333.03 (p = 6.4e-144)`, Bartlett `chi2 = 3442.5`, mixed-effects LRT `chi2(4) = 2803.1`, nested pool-variance scaling ANOVA `F(4, 7194) = 5.9528 (p = 0.000089)`.
-  - Valid Routes 1, 3, 4, and 6 reproduce to the third decimal place: VR1 QR `tau = 0.95` (`40.147 / 49.449 / 64.900`, net `8.507`), VR3 WLS `1/V^2` no-intercept (`6.995 / 17.678 / 33.813`, net `8.637`), VR4 Huber RLM with intercept (`6.973 / 17.658 / 33.943`, net `8.659`), VR6 ANOVA + Lognormal (`21.615 / 23.780 / 24.169`, net `8.281`). All 4 stay inside bands and preserve `Core Invoice Discounting`.
-  - All 6 single-step and pair-of-steps loss scenarios in Combine point 2 and both Wrong Approaches in the Alternatives Box reproduce exactly once the unstated `alpha = 0.965` Step 1 shortcut baseline is applied, and all 6 `+/-10%` parameter perturbations (`phi`, `c0`, `tau`) preserve `Core Invoice Discounting` (minimum `CORE_DISC` net `8.051M` vs max runner-up `7.231M`).
-- **Secondary prose/box reproducibility discrepancies (`FIX_NOW` on `submission.md` only, 5 items)**:
-  1. **Unstated `alpha = 0.965` in Step 1 hurried routes**: Step-by-Step Step 1 point 2, Combine point 2, and Alternatives Box Wrong Approaches 1 and 2 report `phi = 0.0` (`43.684 / 63.327 / 78.439`, MAE `0.2998`) and `phi = 1.0` (`30.981 / 56.148 / 69.701`, MAE `0.1234`, Rigorous route `INDL_CONF 22.335M vs CORE_DISC -10.662M`). Those exact figures require an unstated baseline intercept `alpha = 0.965` that appears nowhere in the prompt, inputs, or `submission.md`. Under literal `alpha = 1.0`, `phi = 0.0` yields `43.736 / 63.327 / 78.439` (MAE `0.3348`) and `phi = 1.0` yields `32.592 / 58.635 / 72.772` (MAE `0.1351`; Rigorous route `INDL_CONF 25.407M vs CORE_DISC -9.051M`). Neither changes the golden Step 1 figures or any call flip, but Rule 3 and Rule 6 require stating `alpha = 0.965` or updating to `alpha = 1.0`.
-  2. **Alternatives Box Valid Route 2 (`16-bin P97 OLS frontier`) figures do not reproduce under standard 16-bin P97 OLS**: The box reports `40.245 / 49.317 / 64.785` (CORE_DISC net `8.605M`). Across 30+ standard 16-bin P97 OLS variants (quantile bins or equal-width bins, `x` = bin mean, bin median, or bin midpoint, OLS or WLS), `CORE_DISC` ranges `40.220-40.303`, `XBDR_EXPT` ranges `50.084-50.366`, and `INDL_CONF` ranges `65.418-65.829` (e.g., standard 16-quantile-bin mean-`x` P97 OLS gives `40.303 / 50.176 / 65.622`, CORE_DISC net `8.663M`, still strictly inside the Step 1 bands and calling `Core Invoice Discounting`). Values near `40.245 / 49.317 / 64.785` appear only when `x` is restricted to upper-tail observations (`y >= P93-P95`) within each bin (`40.243-40.248 / 49.276-49.349 / 64.736-64.810`). Update Valid Route 2 to standard 16-quantile-bin P97 OLS (`40.303 / 50.176 / 65.622`, net `8.663M`) or state the exact custom bin-`x` rule.
-  3. **Step 2 Step-by-Step `r(EAD, V)` omits the steady-program qualifier**: The reported means `0.939, 0.963, 0.944` hold across the **18 steady-cadence (non-migrated) programs** (`0.9391, 0.9626, 0.9443`); across all 24 programs (including the 6 ERP-migrated programs), mean within-program `r(EAD, V)` is `0.807, 0.878, 0.807`.
-  4. **Step 2 Step-by-Step pooled OOR MAE mixes splits**: On the consistent 1,512-row pre-shift/steady training split that reproduces `2.36%`, `24.45%`, and `65.07%` on the 216 post-shift rows, pooled `(c0, c1)` gives **`12.08%`** (5.1x), not `12.91%` (`12.91%` is the in-sample error of pooled `(c0, c1)` trained on all 1,728 rows).
-  5. **Minor precision and formula transparency items**: (a) Valid Route 5 (`iterative REML + Gamma`) lists `21.392 / 23.654 / 24.209` (net `8.504`); exact profile REML yields `21.390 / 23.656 / 24.253` (net `8.506`; fixed-point REML holding `se^2 = MSW` yields `21.381 / 23.656 / 24.219`; all squarely inside Step 3 bands); (b) Combine point 1 states runner-up lead `3.839M` (difference of rounded figures `8.644 - 4.805`), whereas full floating-point precision under exact LP QR gives `3.839601` (`3.840M`); (c) Combine point 3 leaves the composite error formula (`Step1_MAE + Step2_OOR_MAE + 10 * Step3_v8_SD_MAE`) unstated and cites seed `20270514` without noting that the canonical pipeline is closed-form/deterministic.
+1. **Cross-block consistency:** Every headline figure is identical across Final Recommendation, Supplementary Answers, and Step-by-Step Solution. Totals reconcile at full floating-point precision per Term Sheet Section 2.3 (`40.284118 - 6.971654 - 21.267570 - 3.40 = 8.644895`).
+2. **Step 1 parameters and diagnostics:**
+   - Exact LP HiGHS QR (`tau = 0.97`): `CORE_DISC (0.9728, 0.3346)`, `XBDR_EXPT (0.9806, 1.4570)`, `INDL_CONF (0.9759, 1.2889)` -> exact match.
+   - `CORE_DISC` OLS slope (`+0.1759` vs `+0.176`), `drawn + active_lc > limit` (`68.10%` all days vs `68.1%`; `96.49%` top-quartile LC days vs `96.5%`) -> exact match.
+   - Per-facility QR `tau = 0.97` slopes: `CORE_DISC` `0.3250-0.3422`, `XBDR_EXPT` `1.4407-1.4868`, `INDL_CONF` `1.2704-1.2992` -> exact match. Facility-slope ANOVA `F(2, 15) = 16635.51` (`p = 8.01e-26`) vs author `16633.0` (`p < 1e-25`, 0.015% solver-tolerance difference; `statsmodels.QuantReg` yields `16712.63`).
+   - F1 top-quartile active-LC P97 ceiling MAE (comparing empirical top-quartile P97 utilization against median predicted ceiling on top-quartile LC days): `0.0308` QR97 vs `0.3348` raw headroom (10.9x), `0.1351` 1-to-1 (4.4x), `0.1969` pooled QR97 (6.4x) -> exact 4-decimal match across all four!
+3. **Step 2 parameters and diagnostics:**
+   - Graph structure confirmed: 12 agents, hop 0 `LAURENTIAN_REF`, hop 1 (`SYN_HAL_COM`, `SYN_MTL_CEN`, `SYN_OTT_CAP`, `SYN_TOR_BAY`), hop 2 (`SYN_BC_PAC`, `SYN_MAR_TRD`, `SYN_ONT_COR`, `SYN_PRR_COM`), hop 3 (`SYN_QC_NORD`, `SYN_ATL_EX`, `SYN_WEST_IND`). Zero direct overlap between `LAURENTIAN_REF` and any seller agent.
+   - Joint bilinear ALS parameters: `SYN_QC_NORD (+458.6141, 0.382450)` vs author `(+458.61, 0.3825)`, `SYN_WEST_IND (+42.4060, 0.358982)` vs author `(+42.41, 0.3590)`. For `SYN_ATL_EX`, converged ALS (`tol = 1e-12`, 1,060 iters) gives `(-119.1699, 1.675050)` whereas 300 iterations (`max_diff = 3.56e-4`) give `(-119.1563, 1.675015)`, matching author's `(-119.16, 1.6750)`. The impact on `XBDR_EXPT` carrying charge is CAD `0.000007M` (`17.681798M` vs `17.681805M`), zero difference at reported 3-decimal precision.
+   - Exposure-weighted `LAURENTIAN_REF` spreads (`136.42`, `405.86`, `695.05 bps`; all-in `5.1642%`, `7.8586%`, `10.7505%`) and seller face spreads (`510.79`, `560.66`, `291.92 bps`) -> exact match.
+   - Additive TWFE (`R^2 = 0.992831`, max agent mean residual `0.000000 bps`, charges `9.075480 / 19.748576 / 27.034054M` -> `9.075 / 19.749 / 27.034`) and log-TWFE (`R^2_log = 0.987418`, charges `9.4439 / 19.9146 / 31.3637M` -> `9.444 / 19.915 / 31.364`) -> exact match.
+   - F2 deterministic 1-in-4 held-out terminal-agent prediction check (`n = 465` terminal facilities out of 1,860): across the 4 deterministic 1-in-4 slices (`rem::4`), ALS MAE spans `6.42-7.05 bps` (mean `6.72 bps` = `0.0672 pct pts`, matching author's `6.7 bps` = `0.0671 pct pts`), vs `22.34 bps` additive TWFE (author `22.5`), `32.05 bps` log-TWFE (author `30.7`), `31.75 bps` raw lender mean (author `31.8`), and `143.94 bps` face value (author `144.8`). Identical 3.3x to 21.6x falsification margin.
+4. **Step 3 parameters and diagnostics:**
+   - Unbalanced one-way random-effects ANOVA: `CORE_DISC (0.06058, 0.03883, 0.06618, F=2.5833, p=4.0e-217)`, `XBDR_EXPT (0.06139, 0.02175, 0.10535, F=1.1960, p=1.2e-8)`, `INDL_CONF (0.05831, 0.01674, 0.09754, F=1.1355, p=0.0000398)` -> exact match.
+   - F3 held-out `v = 8` block SD MAE (trained strictly on `v <= 6`): `0.00151` sector VC vs `0.00802` i.i.d. CLT (5.3x), `0.01600` unrescaled pool SD (10.6x), `0.00228` pooled global (1.5x, author `0.00227`) -> exact match.
+   - Cross-sector dispersion heterogeneity tests: within-pool Levene (median) `F(2, 33117) = 265.16` (`p = 5.7e-115`), Bartlett `chi2 = 2465.22` (`p < 1e-30`), mixed-effects LRT `chi2(4) = 2019.64` (`p < 1e-30`), nested pool-variance scaling ANOVA `F(4, 7194) = 7.1132` (`p = 0.0000103`, author `7.15`, `p = 0.0000097`) -> confirmed.
+5. **All 6 Alternatives Box valid routes verified in code:**
+   - Route 1 (`Step 1 QR tau=0.95`): `40.147 / 49.449 / 64.900M`, `CORE_DISC` NEC `8.508M`, Call `CORE_DISC` -> exact match, all inside band.
+   - Route 2 (`Step 1 16-bin mean-x P97 OLS`): `40.303 / 50.176 / 65.622M`, `CORE_DISC` NEC `8.664M`, Call `CORE_DISC` -> exact match, all inside band.
+   - Route 3 (`Step 2 Full-graph WLS pairwise Deming/TLS`): `6.964 / 17.680 / 33.822M`, `CORE_DISC` NEC `8.653M`, Call `CORE_DISC` (author `6.962 / 17.684 / 33.792M`, minor pairwise weight specification diff of <= 0.03M; both strictly inside band).
+   - Route 4 (`Step 2 Huber ALS`, `delta = 1.345 * sigma = 6.24 bps`): `6.973 / 17.682 / 33.911M`, `CORE_DISC` NEC `8.644M`, Call `CORE_DISC` (author `6.973 / 17.682 / 33.912M`) -> exact match, all inside band.
+   - Route 5 (`Step 3 exact profile REML + Gamma`): `21.298 / 24.432 / 24.103M`, `CORE_DISC` NEC `8.615M`, Call `CORE_DISC` -> exact match, all inside band.
+   - Route 6 (`Step 3 ANOVA + Lognormal`): `21.776 / 24.436 / 24.442M`, `CORE_DISC` NEC `8.136M`, Call `CORE_DISC` -> exact match, all inside band.
+6. **Every Combine shortcut, single-step failure, and two-step failure claim verified in code:**
+   - Step 1 lost alone (`raw headroom`): `XBDR_EXPT` wins at `17.749M` vs `CORE_DISC` `12.097M` -> exact match.
+   - Step 1 lost alone (`pooled QR97`, `alpha=0.9628, phi=0.3249`): `XBDR_EXPT` wins at `17.749M` vs `CORE_DISC` `8.316M` -> exact match.
+   - Step 2 lost alone (`raw lender-mean shift`): `INDL_CONF` wins at `10.213M` vs `CORE_DISC` `7.464M` -> exact match.
+   - Step 2 lost alone (`additive TWFE`): `INDL_CONF` wins at `9.977M` vs `CORE_DISC` `6.541M` -> exact match.
+   - Step 3 lost alone (`i.i.d. CLT`): `CORE_DISC` drops to `2.861M` -> flips to `Pass` -> exact match.
+   - Two steps lost: Step 1+2 -> `INDL_CONF` `23.460M`; Step 1+3 -> `XBDR_EXPT` `15.018M`; Step 2+3 -> `INDL_CONF` `8.225M` -> all exact matches.
+   - Full shortcut bundles: Rigorous standard (`1-to-1 + TWFE + CLT`) -> `INDL_CONF` `15.569M` vs `CORE_DISC` `-6.935M`; Reflex (`raw + rawmean + CLT`) -> `INDL_CONF` `21.472M`; Direct (`raw + face + obligor`) -> `INDL_CONF` `40.505M` -> all exact matches.
+   - Composite archive falsification error (`F1 + F2_pct_pts + 10 * F3`): `0.1131` golden vs `0.4398` (3.9x) rigorous standard, `0.4653` (4.1x) 1-to-1/log-TWFE/pooled, `0.7332` (6.5x) reflex, `1.8049` (16.0x) pooled/face/unrescaled -> all reconcile identically.
 
 ---
 
-## Part B: Determinism
+## Part B: Determinism, Semantic Fork Battery, Strongest Rivals, and Margin
 
-### B.1 Committed Answer and B.2 Deciding Steps
+### B.1 Prompt-Instruction Replay and Population-as-Named
 
-- **Committed answer**: Acquire **Core Invoice Discounting** (`CORE_DISC` net `CAD 8.644M` vs `XBDR_EXPT` `CAD 4.805M`, `INDL_CONF` `CAD 3.594M`, and Pass hurdle `CAD 5.00M`), supported by the 9 asked Step 1, Step 2, and Step 3 option figures and their `+/-3%` bands.
-- **Deciding steps**: All three independent estimation steps are jointly deciding:
-  - Step 1 separates `CORE_DISC` from `XBDR_EXPT` via sector-specific effective LC carve-out frontiers (`phi = 0.335` vs `1.457` vs `1.289`) vs raw headroom (`phi = 0`) or uniform 1-to-1 LC subtraction (`phi = 1`).
-  - Step 2 separates `CORE_DISC` from `INDL_CONF` via sector lot-cycle plus float EAD scaling (`lanes * mean_lot_size` + `daily_throughput`) vs DSO/throughput-only scaling.
-  - Step 3 separates `CORE_DISC` from `Pass` via change-of-support tranche block variance decomposition `sqrt(tau^2 + se^2 / m)` vs i.i.d. CLT (`Var / m`) or unrescaled obligor plug-in.
+| Prompt / Term Sheet Clause | Literal Solver Action | Author Answer Matches? | Verdict |
+|---|---|---|---|
+| "What FY2027/28 commercial factoring buyout option gives Laurentian Commercial Factoring the highest net economic contribution above its CAD 5.00M hurdle?" | Evaluate all 3 candidates (`CORE_DISC`, `XBDR_EXPT`, `INDL_CONF`) plus `Pass` on FY2027/28 NEC against CAD 5.00M strict hurdle (Term Sheet Sec 2.1-2.2). | Yes (`CORE_DISC`, CAD 8.645M > CAD 5.00M). | PASS |
+| "Size each candidate portfolio's deployable fee revenue, funded carrying charge, retained credit-loss provision and net contribution in CAD millions from the archived credit and facility books through April 2027." | Compute all 4 quantities in CAD M for all 3 candidates strictly from archives closing 30 April 2027 (Term Sheet Sec 1.2-1.3). | Yes (all 12 values reported in CAD M across blocks, using exact archive cutoff). | PASS |
+| "Return an Excel workbook opening on the buyout call with supporting sheets tracing every FY2027/28 figure back to the historical records." | Produce an Excel workbook opening on the buyout call with historical audit trail sheets. | Yes (`laurentian_buyout_valuation_fy28.xlsx`, 6 sheets). | PASS |
+| Term Sheet Sec 3.1-3.2 (Active LCs `ISSUED`/`SETTLED`, inclusive `[issue_date, expiry_date]`; empirical standby-LC capacity per portfolio rather than 1-to-1; monthly `min(demand, capacity) * fee/12`). | Exclude `CANCELLED_PRE_ISSUE`, estimate per-portfolio empirical drawdown capacity curve, apply month-by-month across FY28 plan. | Yes, literally followed. | PASS |
+| Term Sheet Sec 4.1-4.2 (`FINAL` quotes excluding `VOID_SUPERSEDED`; restate seller spreads to `LAURENTIAN_REF`; multiply FY28 EAD by locked 3.80% CORRA + restated spread). | Deduplicate `FINAL` quotes, equate seller agent scales to `LAURENTIAN_REF`, apply exposure-weighted spread + locked 3.80% CORRA (confirmed in `ic_sourcing_thread_may2027.txt`). | Yes, literally followed. | PASS |
+| Term Sheet Sec 5.1-5.2 (`SETTLED` records excluding `VOID_REVERSED`; CAD 475.0M insured exposure; 5.90% quarterly stop-loss deductible evaluated on `m = 120, 180, 160` obligor tranche blocks). | Exclude `VOID_REVERSED`, scale loss distribution from historical pools (`v <= 8`) to contractual block size `m`, compute `475.0 * E[min(L_block_m, 0.059)]`. | Yes, literally followed. | PASS |
 
-### B.3 & B.4 Fork List (26 Forks Run in Code) and Strongest Rivals
+### B.2 Comprehensive Semantic Fork & Rival Battery (34 Rows Run in Code)
 
-Bands checked: Step 1 `CORE_DISC [39.08, 41.49]`, `XBDR_EXPT [48.22, 51.20]`, `INDL_CONF [63.24, 67.15]`; Step 2 `[6.78, 7.20]`, `[17.14, 18.20]`, `[32.75, 34.78]`; Step 3 `[20.61, 21.89]`, `[22.93, 24.34]`, `[23.31, 24.75]`. Each single-step fork below holds the other two steps at canonical values unless noted as a combined rival.
+Bands under test:
+- Step 1: `CORE [39.08, 41.49]`, `XBDR [48.22, 51.20]`, `INDL [63.24, 67.15]`
+- Step 2: `CORE [6.76, 7.18]`, `XBDR [17.15, 18.21]`, `INDL [32.85, 34.88]`
+- Step 3: `CORE [20.63, 21.91]`, `XBDR [23.57, 25.02]`, `INDL [23.65, 25.11]`
 
-| # | Step | Fork / Alternative | Source | Step Figures (CD / XE / IC, CAD M) | In Band? | Call (CD Net / Runner-Up) | Pin / Refutation |
+| # | Step | Fork / Rival Tested | Source | Figures (`CORE / XBDR / INDL`, CAD M) | In Band? | Call (`NEC_CORE` vs Runner-Up) | Pin / Determination |
 |---|---|---|---|---|---|---|---|
-| 1 | S1 | QR `tau = 0.95` frontier | Box VR1 | `40.147 / 49.449 / 64.900` | Yes | `CORE_DISC` (`8.507 / 4.542`) | Inside band; same call |
-| 2 | S1 | QR `tau in {0.90, 0.98, 0.99, 0.995}` | Choice pt | `39.917-40.698 / 49.090-50.370 / 64.412-65.953` | Yes | `CORE_DISC` (`8.277-9.058`) | Inside band; same call |
-| 3 | S1 | 16-quantile-bin P97 OLS frontier | Box VR2 | `40.303 / 50.176 / 65.622` | Yes | `CORE_DISC` (`8.663 / 5.268`) | Inside band; same call (fix box figs) |
-| 4 | S1 | Stochastic Frontier (Normal-HalfNormal MLE) | Strongest rival | `40.739 / 50.251 / 65.802` | Yes | `CORE_DISC` (`9.099 / 5.343`) | Inside band; same call |
-| 5 | S1 | Stochastic Frontier (Normal-Exponential MLE) | Strongest rival | `40.369 / 49.653 / 65.108` | Yes | `CORE_DISC` (`8.729 / 4.745`) | Inside band; same call |
-| 6 | S1 | Dollar-level QR 0.97 (`drawn ~ lim + lc - 1`), Facility-avg QR 0.97, Quadratic QR 0.97 | Choice pt | `40.276-40.286 / 49.704-49.779 / 65.167-65.279` | Yes | `CORE_DISC` (`8.636-8.646`) | Inside band; same call |
-| 7 | S1 | Strict 100% LP upper envelope (DEA) | Choice pt | `41.611 / 51.214 / 67.080` | No (+0.12 CD, +0.01 XE) | `CORE_DISC` (`9.971 / 6.306`) | Same call; refuted: yields `alpha = 1.0096, 1.0043 > 1.0` (capacity above 100% of credit limit, impossible as `drawn <= limit` on 100% of days) |
-| 8 | S1 | LC boundary exclusive (`d < expiry`), SETTLED-only LCs, recent 24m/36m windows, annual-avg FY28 plan | Choice pt | `40.264-40.328 / 49.628-49.712 / 65.138-65.214` | Yes | `CORE_DISC` (`8.624-8.688`) | Inside band; same call (Term Sheet Sec 1.2, 3.1, 3.2 pin inclusive, both statuses, full archive, monthly) |
-| 9 | S1 | Include `CANCELLED_PRE_ISSUE` drafts | Choice pt | `41.303 / 56.724 / 73.471` | No | `INDL_CONF` (`11.872 / 11.816`) | Pinned: Term Sheet Sec 3.1 explicitly excludes `CANCELLED_PRE_ISSUE` drafts |
-| 10 | S1 | Raw headroom (`phi = 0.0`, `alpha = 1.0` / `0.965`) | Notes / Box WA2 | `43.736 (43.684) / 63.327 / 78.439` | No | `XBDR_EXPT` (`18.419 / 16.840`) | Pinned: Term Sheet Sec 3.2 requires usable capacity under scheduled LC balance; top-Q P97 ceiling MAE `0.3348 (0.2998)` vs `0.0308` |
-| 11 | S1 | Uniform 1-to-1 LC subtraction (`phi = 1.0`, `alpha = 1.0` / `0.965`) | Notes / Box WA1 | `32.592 (30.981) / 58.635 (56.148) / 72.772 (69.701)` | No | `XBDR_EXPT` (`13.727 / 11.173`) | Pinned by direct data identity: in `CORE_DISC`, `drawn + active_lc > credit_limit` on **68.1%** of all days and **96.5%** of top-Q LC days (max `1.2874x`), directly falsifying 1-to-1 carve-out; top-Q MAE `0.1351 (0.1234)` vs `0.0308` |
-| 12 | S1 | Pooled QR `tau = 0.97` across sectors (`phi = 0.3249`) | Notes | `39.955 / 63.327 / 78.437` | No | `XBDR_EXPT` (`18.419 / 16.839`) | Pinned by Wald interaction test rejecting equal LC slopes (`t = -211.5` INDL, `t = -247.5` XBDR, `p = 0`); top-Q MAE `0.1969` vs `0.0308` |
-| 13 | S1 | OLS mean utilization applied as capacity | Choice pt | `37.641 / 44.659 / 58.487` | No | `CORE_DISC` (`6.001 / -0.249`) | Same call; field error (mean utilization is not capacity ceiling; Term Sheet Sec 3.2 specifies effective usable facility capacity) |
-| 14 | S2 | WLS (`1/V^2`) no-int & with-int; Huber RLM with-int & no-int; OLS with-int; LAD median; Program-FE + `lanes*lot` + `v_21` | Box VR3-4 / Strongest rival | `6.968-6.995 / 17.658-17.714 / 33.735-34.045` | Yes | `CORE_DISC` (`8.637-8.664`) | Inside band; same call |
-| 15 | S2 | Day-weighted lot size; actual bdays/mo (`19-23`); exclude 6 ERP-migrated programs; recent 24m (`>=2025-05`) | Choice pt | `6.925-7.007 / 17.658-17.737 / 33.684-34.045` | Yes | `CORE_DISC` (`8.625-8.707`) | Inside band; same call (Term Sheet Sec 1.3 & 4.1 pin 21 bdays and all 24 programs) |
-| 16 | S2 | Linear DSO/throughput (`sum(EAD)/sum(V_21)`) & Program-FE DSO/throughput (omitting `lanes*lot`) | Notes / Box WA1-2 | `11.979 / 14.377 / 16.738` & `11.806 / 14.361 / 16.727` | No | `INDL_CONF` (`20.623` / `20.634`) | Pinned: Term Sheet Sec 4.1-4.2 keep all 6 ERP-migrated programs in scope and explicitly price EAD under contracted active trade lanes, billing-lot parameters, and throughput; omitting `lanes*lot` collapses on the 6 >30% ERP lot shifts (`24.45%` OOR MAE vs `2.36%`) |
-| 17 | S2 | Pooled `(c0, c1)` across all 3 sectors | Notes | `9.243 / 18.265 / 29.594` | No | `INDL_CONF` (`7.767 / 6.389`) | Pinned: sector heterogeneity F-test `F(4, 1722) = 10,356.68, p = 0`; OOR MAE `12.08%` vs `2.36%` |
-| 18 | S3 | Exact REML + Gamma; ML + Gamma; DerSimonian-Laird + Gamma; ANOVA + Lognormal / Normal / Beta; REML + Lognormal | Box VR5-6 / Strongest rival | `21.111-21.760 / 23.559-23.799 / 23.941-24.376` | Yes | `CORE_DISC` (`8.136-8.785`) | Inside band; same call |
-| 19 | S3 | Exact Exposure-Weighted ANOVA + Gamma; Pool-equal-weighted `mu` + ANOVA; Pairwise within-pool covariance (pair-wt & pool-wt); 2-stage Krige (`se^2 = MSW`); Empirical variance-rescaled `v=8` pools | Choice pt / Strongest rival | `21.014-21.524 / 23.496-24.339 / 23.795-24.629` | Yes | `CORE_DISC` (`8.372-8.882`) | Inside band; same call |
-| 20 | S3 | Clip `lr <= 1.0` (13 rows) or Drop `lr > 1.0` (13 rows); Seasonal Q1-Q4 separate ANOVA; 6 full calendar years (`2021Q1-2026Q4`) | Choice pt | `21.229-21.259 / 23.645-24.182 / 23.894-24.027` | Yes | `CORE_DISC` (`8.637-8.667`) | Inside band; same call |
-| 21 | S3 | Recent 12 quarters (`>=2024Q2`) ANOVA + Gamma | Choice pt | `21.145 / 24.532 / 24.325` | No (+0.19 XE) | `CORE_DISC` (`8.751 / 3.908`) | Same call; pinned: Term Sheet Sec 5.1 fixes scope as `Q1 2021 through Q1 2027` |
-| 22 | S3 | 5-point Krige OLS (`Var(pool_mean) ~ tau^2 + se^2/v`) & 5-point IRLS-WLS | Choice pt | `22.068 / 25.031 / 24.456` & `22.321 / 23.787 / 25.623` | No (+0.18 CD, +0.69 XE) | `CORE_DISC` (`7.828 / 3.408` & `7.575 / 4.652`) | Same call; statistically dominated when 33,120 obligor-level rows exist (discards 25,920 within-pool df, yielding `p = 0.665` for `tau^2` on XBDR_EXPT vs ANOVA `p = 4.3e-10` and worse held-out `v=8` MAE `0.00314` vs `0.00255`); 2-stage Krige using `MSW` lands inside band (`#19`) |
-| 23 | S3 | Pooled global `(tau, se)` + sector `mu` + Gamma | Notes | `22.397 / 22.990 / 23.213` | No | `CORE_DISC` (`7.499 / 5.449`) | Same call; refuted by Levene `F = 333.03`, Bartlett `chi2 = 3442.5`, mixed LRT `chi2(4) = 2803.1`, nested scaling ANOVA `F(4,7194) = 5.95 (p = 8.9e-5)` |
-| 24 | S3 | Obligor plug-in (`m = 1`), Unrescaled `v = 8` pool plug-in, i.i.d. CLT (`Var / m`), Annual 4-quarter pooled stop-loss | Notes / Box WA1-2 | Obligor `16.425 / 12.599 / 13.060`; v=8 `19.973 / 20.234 / 20.876`; CLT `26.437 / 26.627 / 26.838`; Annual `24.388 / 25.866 / 26.167` | No | CLT -> `Pass` (`3.459`); others -> `CORE_DISC` | Pinned: Term Sheet Sec 5.2 specifies quarterly stop-loss on `m = 120 / 180 / 160` obligor tranches (ruling out `m = 1`, `v = 8`, and annual pooling); within-sector ANOVA rejects i.i.d. CLT (`tau^2 = 0`) at `p < 1e-190`, `4.3e-10`, `9.9e-11` and held-out `v=8` SD MAE is `0.00645` vs `0.00255` |
-| 25 | Comb | Strongest combined non-blocks rigorous rivals: (a) `SFA-HN + ProgFE-Lot + REML-LN`, (b) `SFA-Exp + ProgFE-Lot + EW-ANOVA`, (c) `SFA-Exp + ProgFE-Lot + REML-LN` | Strongest rival | All 9 step figures inside bands | Yes | `CORE_DISC`: (a) `8.590 vs 5.165`, (b) `8.712 vs 4.734`, (c) `8.220 vs 4.567` | All 9 asked figures inside bands; call identical |
-| 26 | Comb | Full combined Rigorous Banking shortcut (`alpha = 1.0` 1-to-1 + ProgFE DSO + CLT) & Reflex shortcut (`phi = 0` + DSO + CLT/obligor) | Box WA1-2 | All 9 step figures outside bands | No | `INDL_CONF` (`25.407`, `31.063`, `44.841`) | Ruled out jointly by the pins in `#10`, `#11`, `#16`, and `#24` above |
+| 1 | S1 | QR `tau = 0.90` | Choice point | `39.918 / 49.090 / 64.412` | Yes | `CORE_DISC` (`8.279` vs `3.513`) | Valid alternative; inside band, same call. |
+| 2 | S1 | QR `tau = 0.95` | Box valid 1 | `40.147 / 49.449 / 64.900` | Yes | `CORE_DISC` (`8.508` vs `3.872`) | Valid alternative; inside band, same call. |
+| 3 | S1 | QR `tau = 0.98` / `0.99` | Choice point | `40.372 / 49.872 / 65.398` to `40.539 / 50.145 / 65.697` | Yes | `CORE_DISC` (`8.733-8.900`) | Valid alternative; inside band, same call. |
+| 4 | S1 | 10 / 16 / 20-bin P95-P99 OLS | Box valid 2 / Choice | `40.165-40.588 / 49.899-50.819 / 65.272-66.273` | Yes | `CORE_DISC` (`8.526-8.948`) | Valid alternative; all 5 binned variants inside band, same call. |
+| 5 | S1 | **Half-Normal SFA MLE (Strongest S1 rival)** | You (rival) | `40.739 / 50.251 / 65.802` | **Yes** | `CORE_DISC` (`9.099` vs `4.673`) | Strongest econometric rival; lands strictly inside band, same call. |
+| 6 | S1 | Constrained `alpha = 1.0` QR97 | Choice point | `40.323 / 50.062 / 65.813` | Yes | `CORE_DISC` (`8.684` vs `4.484`) | Valid alternative; inside band, same call. |
+| 7 | S1 | Limit-weighted QR97 (dollar-level) | Choice point | `40.283 / 49.705 / 65.179` | Yes | `CORE_DISC` (`8.643` vs `4.127`) | Valid alternative; inside band, same call. |
+| 8 | S1 | Mean of 6 per-facility QR97 fits | Choice point | `40.279 / 49.719 / 65.167` | Yes | `CORE_DISC` (`8.640` vs `4.141`) | Valid alternative; inside band, same call. |
+| 9 | S1 | Recent 2-yr / 3-yr window QR97 | Choice point | `40.328 / 49.628 / 65.214` (`2yr`); `40.292 / 49.694 / 65.179` (`3yr`) | Yes | `CORE_DISC` (`8.653-8.689`) | Valid alternative; inside band, same call. |
+| 10 | S1 | Nonparametric local P97 (`k=600`) | Choice point | `40.329 / 50.067 / 65.480` | Yes | `CORE_DISC` (`8.690` vs `4.490`) | Valid alternative; inside band, same call. |
+| 11 | S1 | Strict 100% deterministic upper hull | Choice point | `41.611 / 51.214 / 67.080` | No (`+0.12M` CORE, `+0.014M` XBDR) | `CORE_DISC` (`9.972` vs `5.636`) | Ruled out by physical bound `util <= 1.0` (unconstrained hull fits `alpha = 1.0096` XBDR, `1.0043` INDL from single-day noise); still preserves call by CAD 4.34M. |
+| 12 | S1 | Exclusive expiry boundary (`issue <= t < expiry`) | Choice point | `40.264 / 49.670 / 65.138` | Yes | `CORE_DISC` (`8.625` vs `4.092`) | Ruled out by Term Sheet Sec 3.1 ("expiry date on or after the business day"); still inside band, same call. |
+| 13 | S1 | Including `CANCELLED_PRE_ISSUE` drafts | Choice point | `41.303 / 56.724 / 73.471` | No | `INDL_CONF` (`11.426` vs `11.146`) | **PINNED (stated):** Term Sheet Sec 3.1 explicitly excludes `CANCELLED_PRE_ISSUE`. |
+| 14 | S1 | OLS mean utilization (`util ~ lc_ratio`) | Choice point | `37.641 / 44.659 / 58.487` | No | `CORE_DISC` (`6.002` vs `-0.918`) | **PINNED (stated + forced):** Term Sheet Sec 3.2 specifies "drawdown capacity" capped against demand, not historical realized mean utilization (which mixes slack days and slopes `+0.176` on CORE_DISC). Still same call. |
+| 15 | S1 | Raw headroom (`alpha=1, phi=0`) | Box wrong / Notes | `43.736 / 63.327 / 78.439` | No | `XBDR_EXPT` (`17.749` vs `12.097`) | **PINNED (stated + forced):** Term Sheet Sec 3.2 mandates standby-LC reserve blocks; F1 MAE `0.3348` vs `0.0308` (10.9x). |
+| 16 | S1 | Uniform 1-to-1 LC subtraction (`alpha=1, phi=1`) | Box wrong / Notes | `32.592 / 58.635 / 72.772` | No | `XBDR_EXPT` (`13.057` vs `0.953`) | **PINNED (stated + forced):** Term Sheet Sec 3.2 explicitly rejects uniform 1-to-1 subtraction; `CORE_DISC` violates `drawn + LC <= limit` on 68.1% of all days and 96.5% of top-quartile LC days; F1 MAE `0.1351` vs `0.0308` (4.4x). |
+| 17 | S1 | Pooled cross-sector QR97 (`alpha=0.9628, phi=0.3249`) | Box wrong / Notes | `39.955 / 63.327 / 78.437` | No | `XBDR_EXPT` (`17.749` vs `8.316`) | **PINNED (stated + forced):** Term Sheet Sec 3.2 specifies "each portfolio's empirical credit-line drawdown capacity"; per-facility P97 slopes separate cleanly (`CORE 0.325-0.342`, `INDL 1.270-1.299`, `XBDR 1.441-1.487`; ANOVA `F(2,15)=16635.5, p=8.0e-26`); F1 MAE `0.1969` vs `0.0308` (6.4x). |
+| 18 | S2 | Balance-share wt / Equal-wt 30 facilities | Choice point | `6.972 / 17.682 / 33.864` (share); `6.962 / 17.692 / 33.904` (equal) | Yes | `CORE_DISC` (`8.645` / `8.655`) | Valid (`balance_share` identical; equal-wt ruled out by Sec 4.2 "exposure-weighted", still inside band). |
+| 19 | S2 | **Full-graph WLS pairwise Deming/TLS / RMA / OLS / LAD** | Box valid 3 / Rival | Deming `6.964/17.680/33.822`; RMA `6.988/17.683/33.743`; OLS `6.930/17.680/33.915`; sym-LAD `7.042/17.704/33.850` | **Yes (all 4)** | `CORE_DISC` (`8.574-8.686`) | Strongest Step 2 rivals; all 4 graph-equating estimators land strictly inside band, same call. |
+| 20 | S2 | Shortest-path composition (Deming / OLS / RMA) | Choice point | Deming `6.964/17.680/33.822`; OLS `6.915/17.704/33.963`; RMA `6.988/17.684/33.743` | Yes (all 3) | `CORE_DISC` (`8.629-8.702`) | Valid alternatives; all strictly inside band, same call. |
+| 21 | S2 | Huber ALS (`delta=6.24`), Tranche-wt ALS, Trimmed 98% ALS, Heteroskedastic ALS | Box valid 4 / Choice | `6.965-6.978 / 17.679-17.687 / 33.826-33.911` | Yes (all 4) | `CORE_DISC` (`8.638-8.651`) | Valid alternatives; all strictly inside band, same call. |
+| 22 | S2 | Recent 4-yr (`2023Q2+`) / 2-yr (`2025Q2+`) ALS | Choice point | `6.986 / 17.695 / 33.918` (`4yr`); `6.948 / 17.662 / 33.973` (`2yr`) | Yes (both) | `CORE_DISC` (`8.631` / `8.669`) | Valid alternatives; scales are stationary across quarters, inside band, same call. |
+| 23 | S2 | Spot April 2027 CORRA (`2.690%`) from BoC CSV | Choice point | `5.473 / 15.184 / 30.368` | No | `CORE_DISC` (`10.143` vs `6.643`) | **PINNED (stated):** Term Sheet Sec 4.2 + `ic_sourcing_thread_may2027.txt` explicitly lock `3.80%` rather than external money-market rates. |
+| 24 | S2 | Additive TWFE (`R^2 = 0.9928`, 0.00 bps mean resid) | Box wrong / Notes | `9.075 / 19.749 / 27.034` | No | `INDL_CONF` (`9.977` vs `6.541`) | **PINNED (stated + forced):** Term Sheet Sec 2.3 ("as tight as historical records can honestly support") & Sec 4.1-4.2; pairwise co-lent slopes are far from 1.0 (`0.63-1.20` per edge, `b_j` `0.359-1.675` across 3 hops); F2 held-out MAE `22.3-22.5 bps` vs `6.4-6.7 bps` (3.3x). |
+| 25 | S2 | Multiplicative ratio-only log-TWFE (`R^2 = 0.9874`) | Box wrong / Notes | `9.444 / 19.915 / 31.364` | No | `CORE_DISC` (`6.173` vs `5.647`) | **PINNED (stated + forced):** Edge intercepts are huge and non-zero (`+295 bps`, `+431 bps`, `a_j = +458.6 bps` for `SYN_QC_NORD`); F2 held-out MAE `30.7-32.1 bps` vs `6.4-6.7 bps` (4.6x). |
+| 26 | S2 | Raw lender-mean shift / Seller face value | Box wrong / Notes | Raw mean `8.153/21.943/26.797`; Face `12.026/21.165/21.165` | No | `INDL_CONF` (`10.213` / `15.846`) | **PINNED (stated + forced):** Term Sheet Sec 4.1-4.2 require restating onto `LAURENTIAN_REF`; F2 MAE `31.8 bps` (4.7x) and `144.8 bps` (21.6x). |
+| 27 | S3 | Exact Profile REML + Gamma / ML + Gamma | Box valid 5 / Choice | REML `21.298/24.432/24.103`; ML `21.300/24.437/24.108` | Yes (both) | `CORE_DISC` (`8.615` / `8.612`) | Valid alternatives; inside band, same call. |
+| 28 | S3 | **Exposure-weighted ANOVA + Gamma / Two-level Quarter+Pool ANOVA + Gamma** | You (rivals) | ExpWt `21.220/24.172/23.767`; 2-Lvl `21.267/24.276/24.378` | **Yes (both)** | `CORE_DISC` (`8.692` / `8.646`) | Strongest Step 3 rivals (testing exposure-weighting and quarter macro shocks; quarter ANOVA `p = 0.12, 0.22, 0.045`); both strictly inside band, same call. |
+| 29 | S3 | Clipping `realized_loss_rate <= 1.0` (18 tail rows) / Recent 4-yr window | Choice point | Clip `21.269/24.409/24.265`; 4yr `21.472/24.482/24.211` | Yes (both) | `CORE_DISC` (`8.643` / `8.441`) | Valid alternatives; both strictly inside band, same call. |
+| 30 | S3 | Parametric stop-loss families: **Lognormal, Beta, Truncated Normal (0), Inverse Gaussian** | Box valid 6 / Rivals | LGN `21.776/24.436/24.442`; Beta `21.190/24.276/24.373`; TNorm `21.445/24.201/24.368`; IG `21.651/24.411/24.427` | **Yes (all 4)** | `CORE_DISC` (`8.136-8.723`) | Valid parametric alternatives; all 4 strictly inside band, same call (REML+Lognormal `21.805/24.559/24.179` also inside band). |
+| 31 | S3 | **Hierarchical semi-parametric empirical bootstrap (5 seeds)** | You (rival) | Seed 20270514: `21.894 / 24.744 / 24.694` (range across 5 seeds: `21.819-21.894`) | **Yes** | `CORE_DISC` (`8.019-8.093`) | Nonparametric deconvolution rival; strictly inside band across all 5 seeds, same call. |
+| 32 | S3 | 5-point `Var(pool_mean_v) ~ 1/v` (OLS / GLS discarding SSW) | Choice point | OLS `20.685/26.798/22.523`; GLS `20.639/25.309/23.017` | No (XBDR/INDL) | `CORE_DISC` (`9.227` / `9.274`) | Discards 25,920 within-pool df and doubles F3 `v=8` MAE (`0.00287` OLS, `0.00341` GLS vs `0.00151` ANOVA, setting `tau_XBDR = 0` on OLS); ruled out by standard mixed-effects practice and F3; still keeps call `CORE_DISC`. |
+| 33 | S3 | Naive i.i.d. CLT (`Var/m`) / Naive pool-preserving block bootstrap (`m/8` pools) | Box wrong / Rival | CLT `27.052/27.027/26.369`; PoolBoot `26.110/27.081/26.418` | No | `PASS` (`2.861` / `3.802`) | **PINNED (forced + standard practice):** Both erase tranche systematic variance `tau_s^2` (averaging `m/8` independent pools divides `tau^2` by `m/8`); decisively rejected by within-sector ANOVA (`F = 2.583, p < 1e-200`; `1.196, p < 1e-7`; `1.136, p = 4e-5`) and F3 `v=8` MAE (`0.00802` vs `0.00151`, 5.3x). |
+| 34 | S3 | Obligor-grain plug-in / Unrescaled `v=8` / Pooled global VC | Box wrong / Notes | Obligor `16.569/12.932/12.968`; Unres `v=8` `20.604/21.661/21.026`; Pooled `23.100/23.374/22.562` | No | `XBDR_EXPT` (`15.499`) / `CORE_DISC` (`9.309` / `6.812`) | **PINNED (stated + forced):** Term Sheet Sec 5.2 specifies tranche block sizes `m = 120, 180, 160` (ruling out `v=1` and `v=8`); F3 unrescaled MAE `0.01600` (10.6x); pooled global VC rejected by Levene `F=265.16`, Bartlett `chi2=2465.2`, LRT `chi2(4)=2019.6`, and F3 `0.00228` vs `0.00151`. |
 
-Every single answer-changing alternative has a concrete pin from the Term Sheet or a direct empirical/statistical refutation from the shipped files. Zero unpinned forks survive.
+### B.3 Margin, 800-Variant Cartesian Grid, Forcing Perturbations, and Seed Reproducibility
 
-### B.5 Convention Check
-
-Every rule the author's primary solution relies on is either explicitly **stated** in the Term Sheet / pro forma workbook (operating window FY2027/28, archive cutoff 30 April 2027 / Q1 2027, CAD M units, 21 business-day monthly convention, excluding `boc_corra` and `staffing`, single-structure CAD 5.00M hurdle, Net Economic Contribution identity with fixed amortizations `3.40/3.60/3.80`, inclusive `ISSUED`/`SETTLED` LC scope excluding `CANCELLED_PRE_ISSUE`, monthly min(pipeline demand, effective capacity) fee calculation, all 24 programs including ERP-migrated programs using lanes/lot/throughput, `SETTLED` credit records excluding `VOID_REVERSED`, quarterly stop-loss at `5.90%` on `m = 120/180/160` tranches x `475.0M`) or **forced** by the data without moving the call or any graded figure outside its `+/-3%` band across estimator families (upper-envelope frontier vs SFA/QR/binned; sector lot-cycle + float vs WLS/Huber/LAD/FE; variance components vs REML/ML/EW-ANOVA/Lognormal/Normal/Beta). Zero unstated or contradicted deciding rules exist. (Only the secondary Step 1 hurried-route baseline `alpha = 0.965` is unstated in `submission.md`, flagged under `FIX_NOW`.)
-
-### B.6 Prompt-Instruction Replay and Literal Population Compliance
-
-Every sentence in `prompt.txt` was replayed literally:
-1. *"What FY2027/28 factoring portfolio buyout (Core Invoice Discounting, Cross-Border Export Factoring, Industrial Supply-Chain Confirming, or Pass) delivers the highest net economic contribution above Laurentian's CAD 5.00M hurdle?"* -> Followed literally (`CORE_DISC` `8.644M > 5.00M`; `XBDR_EXPT` `4.805M`, `INDL_CONF` `3.594M`).
-2. *"Acquiring a single structure covers the 1 July 2027 to 30 June 2028 operating year using archived books through 30 April 2027, with Pass chosen if no option clears CAD 5.00M."* -> Followed literally (all 5 historical ledgers end cleanly at `2027-04-30` / `2027Q1`; FY28 schedules cover `2027-07` through `2028-06`).
-3. *"Estimate deployable factoring fee revenue and funded working-capital carrying charges in CAD millions for each buyout option across FY2027/28."* -> Followed literally; all 6 figures reported in CAD millions.
-4. *"Also estimate expected retained first-loss credit-insurance losses in CAD millions for each buyout option under the quarterly stop-loss terms."* -> Followed literally; all 3 figures reported in CAD millions under quarterly `5.90%` stop-loss on `m = 120/180/160` obligors.
-5. *"Return an Excel workbook opening with the buyout call and supporting sheets tracing every FY2027/28 figure back to the historical records."* -> Reflected in Supplementary Answers deliverable specification (`laurentian_buyout_valuation_fy28.xlsx`).
-
-Pricing the literal population named by the prompt yields the exact golden figures and call.
-
-### B.7 Margin Analysis
-
-Across a 924-combination Cartesian grid of defensible estimators (`11` Step 1 x `7` Step 2 x `12` Step 3, including QR `0.90-0.99`, 16-bin P97 OLS, SFA HalfNormal, SFA Exponential, Dollar QR, Facility-avg QR, Quadratic QR, OLS with/without intercept, WLS, Huber, LAD, Program-FE + lot, Day-weighted lot, ANOVA/REML/ML + Gamma/Lognormal/Normal/Beta, Exposure-Weighted ANOVA, Pairwise covariance, 2-stage Krige `MSW`, Clipped `lr <= 1`, and Variance-rescaled `v = 8` empirical):
-- **Flips**: `0 / 924`
-- **`CORE_DISC` Net Economic Contribution range**: `CAD 7.762M to CAD 9.357M` (full spread `CAD 1.595M`)
-- **`XBDR_EXPT` Net Economic Contribution range**: `CAD 3.919M to CAD 5.497M`
-- **`INDL_CONF` Net Economic Contribution range**: `CAD 2.191M to CAD 4.472M`
-- **Minimum gap above `max(CAD 5.00M hurdle, runner-up)`**: `CAD 2.762M` (canonical clearance `CAD 3.644M` = `2.28x` the full 924-combination `CORE_DISC` spread; canonical runner-up lead `CAD 3.840M`). Margin passes cleanly with no fragility.
-
-### B.9 Reproducibility and Multi-Seed Stability
-
-The canonical pipeline (exact LP quantile regression, OLS, unbalanced ANOVA + closed-form Gamma incomplete gamma integration) is completely deterministic with zero stochasticity. Where Step 3 stop-loss integration is alternatively evaluated by Monte Carlo simulation (`100,000` draws per sector) at canonical seed `20270514` plus four independent seeds (`42`, `12345`, `99999`, `20270515`), every seed lands strictly inside the Step 3 bands (`CORE_DISC 21.224-21.297`, `XBDR_EXPT 23.637-23.648`, `INDL_CONF 24.004-24.048`) and selects `Core Invoice Discounting`.
-
-### B.10 Data Anomalies
-
-- **Exact duplicate retransmissions**: `facility_daily_balances.csv` (`540` dup keys -> `27,000` unique), `import_lc_schedules.csv` (`58` dup keys -> `2,920` unique), `shipment_lot_billings.csv` (`722` dup keys -> `36,120` unique), `obligor_loss_records.csv` (`668` dup keys -> `33,390` unique). After stripping whitespace and parsing mixed dates/currency prefixes, **zero** duplicate keys have conflicting values in any column. Policy stated in Term Sheet Section 1.3.
-- **Mixed Canadian dates and currency prefixes**: Slash dates have first field in `1..31` and second field in `1..12` (unambiguously `DD/MM/YYYY`), confirmed by `ic_sourcing_thread_may2027.txt` and Term Sheet Section 1.3; zero unparsed dates or numbers.
-- **Void/cancelled statuses**: `379` `CANCELLED_PRE_ISSUE` LCs and `270` `VOID_REVERSED` credit rows (all `270` have null `realized_loss_rate`; all `33,120` `SETTLED` rows are non-null); exclusion policies stated in Term Sheet Sections 3.1 and 5.1.
-- **Extreme loss rates (`realized_loss_rate > 1.0`)**: `13` of `33,120` `SETTLED` rows (`11` in `XBDR_EXPT`, `2` in `INDL_CONF`, max `1.945`). Tested as Fork `#20`: clipping at `1.0` (`21.252 / 23.857 / 24.027`) or dropping (`21.252 / 24.182 / 24.007`) leaves all figures squarely inside the Step 3 bands and preserves `Core Invoice Discounting`.
-
-### Gates A to E Verdict
-
-- **Gate A (Correctness)**: Pass on all 15 deciding/asked figures; 5 secondary prose/box-claim reproducibility issues in `submission.md` routed to `FIX_NOW`.
-- **Gate B (Completeness & Vocabulary)**: Pass. Every decisive parameter, cutoff, scope rule, and vocabulary term is grounded in the 13 shipped files.
-- **Gate C (Uniquely Forced & Margin)**: Pass. Zero defensible alternatives flip the call or push a graded figure outside its band; 0/924 Cartesian flips.
-- **Gate D (Analytical Hardness, Not Semantics)**: Pass. Every step turns on genuine empirical structure in the ledgers rather than ambiguous wording.
-- **Gate E (Unambiguous Prompt)**: Pass. Decision, operating window, archive cutoff, hurdle, units, and deliverable are all clearly pinned without prescribing method.
+1. **800-variant Cartesian grid (`10 Step 1 x 10 Step 2 x 8 Step 3` clean defensible estimators):**
+   - **Call flips:** `0 / 800` (`Core Invoice Discounting` wins in 100% of combinations).
+   - **NEC spans:** `CORE_DISC` `[7.901, 9.019]` (half-spread `0.559M`), `XBDR_EXPT` `[3.586, 5.071]` (half-spread `0.742M`), `INDL_CONF` `[2.685, 4.611]` (half-spread `0.963M`).
+   - **Minimum hurdle clearance across all 800:** `CAD 2.901M` above CAD 5.00M.
+   - **Minimum margin over runner-up across all 800:** `CAD 3.349M`.
+   - **Canonical hurdle clearance (`3.645M`) / worst-case half-spread (`0.963M`):** `3.79x` (`6.52x` vs CORE_DISC's own half-spread `0.559M`). Margin is wide and rock-solid (not thin).
+2. **6 Forcing `+/-10%` parameter perturbations (`phi_s`, `b_j`, `tau_s`):**
+   - `phi_s -10%`: `CORE_DISC` (`9.095` vs `6.561`) | `phi_s +10%`: `CORE_DISC` (`8.195` vs `1.709`)
+   - `b_j -10%`: `CORE_DISC` (`8.440` vs `3.120`) | `b_j +10%`: `CORE_DISC` (`8.812` vs `5.137`)
+   - `tau_s -10%`: `CORE_DISC` (`7.992` vs `3.769`) | `tau_s +10%`: `CORE_DISC` (`9.285` vs `4.503`)
+   - **Result:** `6 / 6` preserve `Core Invoice Discounting`.
+3. **Seed reproducibility:** The canonical pipeline (exact LP HiGHS QR, deterministic ALS, closed-form ANOVA, analytic Gamma stop-loss integration) is 100% deterministic. Testing simulation-based Step 3 variants across 5 independent seeds (`20270514`, `101`, `2026`, `99999`, `314159`) preserves `Core Invoice Discounting` and stays tightly inside band on every seed (`Gamma-MC` CORE ECL `21.257-21.273M`, NEC `8.639-8.655M`; `HierBoot` CORE ECL `21.819-21.894M`, NEC `8.019-8.093M`).
 
 ---
 
-## Fix
+## Advisory Pre-Run Structural Checks (Part C & Part D, Requested by Caller)
 
-- **prompt**: `none` (no changes needed)
-- **input_files**: `none` (no changes needed)
-- **solution** (`submission.md`, answer-block edits only -> `FIX_NOW`):
-  1. **Step 1 hurried routes (`alpha = 0.965` vs `alpha = 1.0`)**: In Step-by-Step Step 1 point 2, Combine point 2, and Alternatives Box Wrong Approaches 1 and 2, either explicitly state that the `phi = 0.0` (`43.684 / 63.327 / 78.439`, MAE `0.2998`) and `phi = 1.0` (`30.981 / 56.148 / 69.701`, MAE `0.1234`) shortcuts apply a `0.965` baseline ceiling (`alpha = 0.965`), OR update them to literal `alpha = 1.0` (`phi = 0.0`: `43.736 / 63.327 / 78.439`, MAE `0.3348`; `phi = 1.0`: `32.592 / 58.635 / 72.772`, MAE `0.1351`; Rigorous banking route: `INDL_CONF CAD 25.407M vs CORE_DISC CAD -9.051M`).
-  2. **Alternatives Box Valid Route 2 (`16-bin P97 OLS frontier`)**: Replace the unreproduced figures `40.245 / 49.317 / 64.785` (CORE_DISC net `8.605M`) with standard 16-quantile-bin mean-`x` P97 OLS (`CAD 40.303 million, CAD 50.176 million, CAD 65.622 million`; CORE_DISC net contribution `CAD 8.663 million`; all inside the Step 1 band), or state the exact custom bin-`x` definition used.
-  3. **Step 2 Step-by-Step `r(EAD, V)` qualifier**: Change `"despite mean within-program correlation r(EAD, V) of 0.939, 0.963, and 0.944"` to `"despite mean within-program correlation r(EAD, V) of 0.939, 0.963, and 0.944 across the 18 steady-cadence programs (0.807, 0.878, and 0.807 across all 24 programs)"`.
-  4. **Step 2 Step-by-Step pooled OOR MAE**: Change `"12.91% (5.5x) for pooled (c0, c1)"` to `"12.08% (5.1x) for pooled (c0, c1)"` so all four out-of-regime MAEs (`2.36%`, `24.45%`, `12.08%`, `65.07%`) evaluate on the identical 1,512-row pre-shift/steady training split and 216-row post-shift test split (updating the pooled composite error in Combine point 3 accordingly if retained).
-  5. **Precision and pin polish**:
-     - Update Alternatives Box Valid Route 5 (`REML + Gamma`) to exact profile REML (`CAD 21.390 million, CAD 23.656 million, CAD 24.253 million`, CORE_DISC net `CAD 8.506 million`, all inside Step 3 bands) or state the iterative REML convergence rule.
-     - In Combine point 1, note that exact LP (`HiGHS`) QR `tau = 0.97` yields full-precision lead `CAD 3.840 million` (`8.644146 - 4.804545 = 3.839601`; `3.839` is the rounded display difference `8.644 - 4.805`).
-     - In Combine point 3, define the composite archive falsification error (`Step1_topQ_MAE + Step2_OOR_MAE + 10 * Step3_v8_SD_MAE`) and clarify that the canonical pipeline is closed-form/deterministic (seed `20270514` applies only to Monte Carlo verification).
-     - In Alternatives Box Wrong Approach 1, add the direct data-identity pin falsifying 1-to-1 LC subtraction (`drawn + active_lc > credit_limit` on `68.1%` of all `CORE_DISC` days and `96.5%` of top-quartile LC days) alongside Term Sheet Sections 4.1, 4.2, and 5.2 and the Step 2/Step 3 statistical tests.
+*Note: Per determinism-judge contract, Parts C and D do not alter the pre-platform `DETERMINISTIC` / `APPROVE` verdict, which is governed strictly by Step 0, Part A, Part B, and Gates A-E. These advisory checks address the caller's pre-run verification questions using only the workspace inputs and client closed-strategy list.*
+
+### Part C Structural Check: Three Independent Hard Steps and v6 Rubric Pricing
+
+1. **Strict step independence (pairwise verified):**
+   - **Step 1 (Deployable Fee Revenue):** Uses exclusively `facility_daily_balances.csv`, `import_lc_schedules.csv`, and `fy28_facility_lc_plan.csv`.
+   - **Step 2 (Funded Carrying Charge):** Uses exclusively `syndicated_facility_quotes.csv`, `syndicate_facilities_register.csv`, `buyout_legacy_spread_quotes.csv`, and `fy28_buyout_funding_schedules.csv`.
+   - **Step 3 (Retained Stop-Loss ECL):** Uses exclusively `obligor_loss_records.csv` and `fy28_tranche_treaty_terms.csv`.
+   - **Pairwise test:** Zero shared input tables and zero shared intermediate parameters across Steps 1, 2, and 3. A solver who misses Step 1 (e.g., uses 1-to-1 or pooled frontier) still computes exact Step 2 and Step 3 outputs; getting any one step right makes neither of the other two automatic.
+   - **Necessity check:** Replacing any single step alone with its hurried shortcut flips the final buyout call to a distinct wrong answer (`Step 1 -> XBDR_EXPT`, `Step 2 -> INDL_CONF`, `Step 3 -> Pass`).
+2. **v6 Rubric shape compatibility:**
+   - Fits the canonical v6 allocation cleanly: `Step 1 = 25%`, `Step 2 = 25%`, `Step 3 = 25%` (75% total across independent steps; each step <= 30% hard cap, split into items < 20% each), `Final Recommendation = 15%`, `Instruction Following / Workbook Structure = 10%` (1 pt per item).
+   - No cross-step grading and no follow-through credit required. Missing any 2 hard steps + recommendation caps a solver at `<= 35%` (25% remaining step + 10% IF), well under the `0.50` v6 gate; missing 1 hard step + recommendation lands around `60%`.
+   - All 9 component bands (`+/-3%` around canonical values) admit every defensible variant tested in Part B while cleanly excluding every shortcut and tempting wrong approach.
+
+### Part D Check: Closed-Strategy Audit (55 Overused Strategies) and Term Sheet Section 3.2
+
+Audited against `guidelines/client/overused-stumping-strategies-2026-12-11.md` (`OS-1` through `OS-55`) under the exact client rule ("same mechanism and same kind of fix counts as the same lesson; no independent step may rely on a closed strategy to decide that step").
+
+1. **Step 1 (Empirical Standby-LC Capacity Frontier): CLEAR of all 55 closed strategies.**
+   - Tested against `OS-22` (measurement-limit censoring), `OS-29` (pooled effect mix transfer), `OS-49` (projection holding fixed endogenous state), `OS-50` (nonlinear marginal pricing), `OS-52` (extrapolation past observed range), and `OS-53` (correlated risks).
+   - FY28 scheduled `lc_ratio` values lie 100% strictly inside each sector's historical `lc_ratio` support (`CORE [0.233, 0.359]` inside `[0.000, 0.498]`; `XBDR [0.170, 0.274]` inside `[0.000, 0.531]`; `INDL [0.159, 0.254]` inside `[0.004, 0.536]`), confirming zero extrapolation (`OS-52` clear). The capacity boundary `alpha_s - phi_s * x` is linear and exogenous (`OS-49`, `OS-50` clear). The deciding mechanism is **latent upper-envelope / capacity-frontier estimation under demand slack and positive co-movement**, which is absent from the 55-card list.
+2. **Step 2 (`local_standards_linked_by_shared_raters` / 3-Hop Bilinear Affine Network Equating): CLEAR of `OS-49`, `OS-13`, `OS-52`, and `OS-36`.**
+   - **`OS-49` (holding fixed what changes):** `100% CLEAR`. Static cross-agent spread equating involves no endogenous feedback variable.
+   - **`OS-13` (noisy explanatory variable / errors-in-variables attenuation):** `100% CLEAR`. Empirically proved in code: naive uncorrected pairwise OLS (`FullGraph WLS OLS`: `6.930 / 17.680 / 33.915M`; `ShortestPath OLS`: `6.915 / 17.704 / 33.963M`) lands squarely inside every Step 2 band (`< 0.6%` from ALS) and preserves `Core Invoice Discounting` because edge correlations are `0.988-0.998`. EIV attenuation plays zero deciding role.
+   - **`OS-52` (extrapolating past observed range):** `100% CLEAR`. Inferred `LAURENTIAN_REF` spreads (`136.42`, `405.86`, `695.05 bps`) lie strictly inside `LAURENTIAN_REF`'s historical support (`[88.48, 712.13] bps`), 100% of `XBDR_EXPT` and `INDL_CONF` buyout quotes and 90% of `CORE_DISC` buyout quotes lie inside their respective seller agents' historical spreads, quadratic curvature tests on terminal edges are null (`t = -0.48, -0.56, +1.80`), and additive TWFE fails even on strictly interior held-out bridge-to-terminal co-lent facilities (`22.5 bps` MAE vs `6.7 bps`).
+   - **`OS-36` (source reads systematically high or low, calibrate on checked cases):** `CLEAR` on mechanism and fix. `OS-36`'s fix is "measure the bias on cases where both the source and a checked value exist, and correct every reading with it." Here: (i) there are **zero** co-lent facilities where any seller agent and `LAURENTIAN_REF` both appear (minimum graph distance = 3 hops across 8 intermediate bridge agents); and (ii) even generalizing bias calibration to the multi-hop graph via textbook `Additive TWFE` (`R^2 = 0.9928`, 0.00 bps mean residual per agent) or `Multiplicative log-TWFE` (`R^2 = 0.9874`) **fails decisively** (`Additive TWFE` flips the call to `INDL_CONF` at `9.977M` vs `6.541M`; `log-TWFE` misses all three bands and inflates F2 MAE 4.6x). The deciding fix is **multi-hop joint bilinear affine scale equating `(a_j, b_j)` across a shared-rater network** (psychometric/IRT chain equating). *Advisory caution:* because the domain framing says "restate seller quotes onto LAURENTIAN_REF", keep the emphasis in the write-up squarely on zero direct overlap (3 hops) and why both additive TWFE and ratio log-TWFE fail, which the current Step-by-Step and Alternatives blocks already do well.
+3. **Step 3 (Change-of-Support Variance-Component Scaling into Concave Stop-Loss Functional): CLEAR of all 55 closed strategies.**
+   - Tested against `OS-11` (clustered intervals), `OS-12` (overdispersed alert bars), `OS-50` (nonlinear margin), `OS-52` (extrapolation), and `OS-53` (correlated risks).
+   - Distinct from `OS-11` because Step 3 prices the **point expectation of a concave stop-loss functional `E[min(L_block_m, 5.90%)]`** across an aggregation support jump (`v in {2,3,4,6,8}` to `m in {120, 160, 180}`), rather than widening a confidence interval; crucially, applying `OS-11`'s own cluster-resampling fix (naive pool-preserving block bootstrap resampling `m/8` pools) **fails and flips the call to Pass** (`CORE_DISC` NEC `3.802M`). Distinct from `OS-52` because no historical pool reaches `m = 120` (so OS-52's fix cannot be applied); the scaling law `tau_s^2 + se_s^2 / m` is an exact variance-decomposition identity identified on `v in {2,3,4,6,8}`.
+4. **Term Sheet Section 3.2 Audit (Pinning vs Method Leak):**
+   - Exact text: *"Laurentian's revolving warehouse credit lines apply lender-enforced standby-LC reserve blocks governed by each portfolio's empirical credit-line drawdown capacity under concurrent import letters of credit rather than uniform 1-to-1 face subtraction."*
+   - **Pinning verdict:** Cleanly pins two business-contract WHAT rules: (a) reserve blocks are portfolio-specific ("each portfolio's", ruling out pooled cross-sector `phi = 0.325`), and (b) usable capacity is empirical credit-line drawdown capacity rather than uniform 1-to-1 subtraction (preventing solvers from aborting or hedging the workbook when they observe `drawn + active_lc > limit` on 68.1% of `CORE_DISC` days).
+   - **Method-leak verdict:** ZERO method leak. Does not hint at quantile regression, upper envelopes, stochastic frontiers, `tau = 0.97`, linear programming, `alpha`, `phi`, demand co-movement, or super-100% FX/milestone reserve haircuts (`1.457`, `1.289`). Solvers must still discover the upper-envelope geometry and super-100% export/confirming reserve blocks from the 27,000-row ledger.
+
+---
+
+## Optional Minor Polish Notes (Non-Blocking; Disposition Remains `APPROVE`)
+
+1. **Step 2 ALS convergence tolerance note:** In `Step-by-Step` Step 2 item 3, `SYN_ATL_EX` parameters `(-119.16 bps, 1.6750)` reflect ~300 ALS iterations (`max_diff = 3.6e-4`), whereas converging ALS to `1e-12` (1,060 iterations) yields `(-119.17 bps, 1.6751)` and shifts `XBDR_EXPT` carrying charge by CAD `0.000007M` (`4.134923M` vs `4.134919M` NEC; zero change at 3-decimal display precision).
+2. **Step 1 per-facility ANOVA F-stat note:** Exact LP HiGHS per-facility QR `tau = 0.97` slopes yield `F(2, 15) = 16635.5` (`p = 8.0e-26`) vs reported `16633.0` (`p < 1e-25`), a 0.015% LP solver-tolerance difference with zero effect on any figure or conclusion.

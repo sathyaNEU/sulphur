@@ -1,9 +1,9 @@
 {
   "task": "ag_task12",
-  "architecture": 6,
-  "stage": 6,
-  "stage_name": "runs",
-  "status": "RUNS",
+  "architecture": 7,
+  "stage": 5,
+  "stage_name": "ready",
+  "status": "READY",
   "domain": "banking-credit-financial-risk",
   "subdomain": "expected-credit-loss-provisioning",
   "analysis_type": "opportunity-sizing-decision",
@@ -13,7 +13,7 @@
   "score_target_max": 40,
   "updated": "2026-12-12",
   "prompt_rewritten": false,
-  "call": "Acquire Core Invoice Discounting (FY2027/28 net risk-adjusted economic contribution CAD 8.644M from cut pack [core.py 8.653M], clearing Laurentian's CAD 5.00M hurdle by CAD 3.644M); reject Cross-Border Export Factoring (CAD 4.805M), Industrial Supply-Chain Confirming (CAD 3.594M), and Pass.",
+  "call": "Acquire Core Invoice Discounting (FY2027/28 net risk-adjusted economic contribution CAD 8.645M on cut pack / CAD 8.653M in core.py, clearing Laurentian's CAD 5.00M hurdle by CAD 3.645M); reject Cross-Border Export Factoring (CAD 4.135M), Industrial Supply-Chain Confirming (CAD 3.147M), and Pass.",
   "chain": [
     "missingness-measurement",
     "modeling",
@@ -21,139 +21,56 @@
     "uncertainty",
     "synthesis"
   ],
-  "core": "CORE PASS level 5 (0/640 Cartesian flips, min_clearance/spread=3.42x on cut pack [2.93x core], 5/5 multi-seed Level 5 PASS, 0/6 cross-step leakage; reflex/rigorous/cutoff/generous=10/100, hedge=18/100; any 2 hard steps lost=35/100; 3 distinct single-drop wrong calls: S1->XBDR_EXPT, S2->INDL_CONF, S3->PASS; composite falsification rivals 4.4x-11.7x)",
-  "precut": "PASS (exit 0 on Stage 3 cut pack and updated DESIGN_NOTE.md)",
-  "effort": "PASS (exit 0, 29/29 PASS, 0 FAIL, 0 WARN, Level 5; one lost=60, two lost=35, reflex=10)",
-  "voice_check": "PASS (exit 0, 29/29 PASS, 0 FAIL, 0 WARN, 828 chars, longest sentence 32 words, what | acquiring | xlsx)",
-  "construction_tells": "PASS (exit 0, 0 FAIL, 0 WARN across generator/, target/, golden/, submission.md)",
-  "figures_check": "PASS (exit 0, 0 FAIL)",
-  "stump_block_check": "PASS (exit 0, 0 FAIL)",
-  "steps_block_check": "PASS (exit 0, 0 FAIL)",
-  "containers": "PASS (exit 0, 0 FAIL, 0 WARN: PDF LibreOffice 24.2 Writer, XLSX Microsoft Excel shared strings + 286 Calc-verified formulas with 0 errors)",
+  "core": "CORE PASS level 5 (0/800 Cartesian flips, min_clearance/spread=3.37x in core.py / 4.00x on cut pack [3.645M / 0.910M], 6/6 forcing perturbations PASS, 5/5 multi-seed Level 5 PASS, 0/6 cross-step leakage; reflex/rigorous/cutoff/generous=10/100, hedge=18/100; any 2 hard steps lost=35/100; 3 distinct single-drop wrong calls: S1->XBDR_EXPT, S2->INDL_CONF, S3->PASS; composite falsification rivals 3.9x-16.0x; Step 2 additive TWFE R^2=0.9928 yet F2 22.5 bps vs 6.7 bps = 3.3x and flips call to INDL_CONF)",
+  "precut": "PASS (2026-12-12, exit 0: 117 checks, 0 FAIL, 0 WARN)",
+  "effort": "PASS (2026-12-12, exit 0: quick 10.0, careful 10.0, thorough 100.0; level 5, 3/3 hard independent steps, 6/6 perturbations hold, note agrees)",
+  "tells": "PASS (2026-12-12, exit 0: 0 construction tells found)",
+  "voice_check": "PASS (2026-12-12, exit 0: 30/30 PASS, 0 FAIL, 0 WARN, 503 chars, longest sentence 30 words, what | size | xlsx)",
   "leak": {
     "verdict": "PASS",
-    "mechanical": "REVIEW (0 LEAK, 6 benign REVIEW lines; zero numeric figure collisions, metadata.json clean)",
-    "reader_pass": 2,
-    "reader_verdict": "PASS (0 leaks; Questions 1-6 clean; all 6 REVIEW lines ruled harmless after single-pass Term Sheet and email thread fix)",
+    "mechanical": "REVIEW (0 LEAK, 9 benign REVIEW lines; zero numeric figure collisions, metadata.json clean)",
+    "reader_pass": 1,
+    "reader_verdict": "NO LEAK (all 6 questions clean; all 9 REVIEW lines ruled harmless; Term Sheet Sec 3.2 and Sec 4 confirmed zero method hints)",
     "report": "ag_task12/leak_check_report.md",
     "date": "2026-12-12"
   },
-  "judge": {
-    "mode": "determinism",
-    "pass": 2,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "correctness": "correct",
-    "figures_checked": 127,
-    "mismatches": 0,
-    "unpinned_forks": 0,
-    "giveaways": "none",
-    "gates_a_to_e": "PASS | PASS | PASS | PASS | PASS",
-    "rivals_checked": "26 forks + strongest rivals + 2,688 defensible Cartesian combinations (0/2,688 call flips; CORE_DISC NEC [7.908M, 9.291M], worst-case clearance +2.908M)",
-    "report": "ag_task12/determinism_check_report_pass2.md",
-    "md5": {
-      "prompt.txt": "8127843ee89cb0735560e394386a1146",
-      "target.zip": "b4356690e812b077b181ac4f597460e4",
-      "golden.zip": "6731c1c40c0bc84cadba86daa1418aad",
-      "submission.md": "437cd392d99283171fee9429b8b2610c"
-    },
-    "date": "2026-12-12"
+  "figures_check": "PASS (2026-12-12, exit 0: 0 absent figures in submission.md)",
+  "steps_block": "PASS (2026-12-12, exit 0: 3 independent steps + Combine, 6 valid routes, 2 wrong approaches)",
+  "stump_block": "PASS (2026-12-12, exit 0: no v7 response on file yet)",
+  "containers": "PASS (2026-12-12, exit 0: 0 FAIL, 0 WARN across Term Sheet PDF, pro forma XLSX, golden XLSX, target.zip, golden.zip)",
+  "checks": "PASS (2026-12-12, exit 0: full Stage-3 assertion suite passed, 0 failures)",
+  "verify": "PASS (2026-12-12, exit 0: independent zero-generator-import verification matched target.zip, golden.zip, Calc 0 errors, and submission.md)",
+  "rebuild": "PASS (2026-12-12, exit 0: two consecutive builds byte-identical)",
+  "cut": "PASS (2026-12-12, exit 0: target.zip matches target/ byte for byte)",
+  "surface": "PASS (2026-12-12, exit 0: 0 promoted pairs across 50 builds, max surface sim 0.100 vs task34)",
+  "duplicate_check": "PASS (2026-12-12: guard.py validate 52 cards 0 invalid; guard.py check 0 BLOCK, max external driver sim 0.05 vs task6; skeleton.py check 0 BLOCK, severity none against every card/lineage/approved/client entry; 1 informational WARN skeleton.house_lesson on unsubmitted READY drafts task8 v20 and task29 v1)",
+  "md5s": {
+    "prompt.txt": "19844f621a6c7fbb8c23b0e2eb75e026",
+    "target.zip": "a47fa11f00ac39c5386cb050a64514a4",
+    "golden.zip": "11c6a97981b7c3266edd6128ac38abd7",
+    "submission.md": "019e97c2c80027fdc04bc5fbf7a22fd9"
   },
-  "heart_check": "PASS (exit 0, HEART VERDICT: PASS, max driver sim 0.05 vs task39; 0/6 v6 house-template tells in cut pack/golden/prompt)",
-  "surface_check": "PASS (exit 0, 50 builds screened, 48 pairs in scope, 0 promoted, max surface sim 0.100 vs task34, 0.090 vs consecutive ag_task11; 5 exact approved personas)",
-  "checks": "PASS (exit 0, IG1-IG4, R1-R7, SF1-SF14, 640 Cartesian variants 0 flips min_clearance/spread=3.42x, realism sweep, distractor deletion invariance, golden Calc & submission parity)",
-  "verify": "PASS (exit 0, independent zero-generator-import verifier on target.zip, golden.zip, and submission.md)",
-  "rebuild": "PASS (exit 0, 2 consecutive full make.py runs byte-identical)",
-  "gates_full": "PASS (15 gates in 119s wall, 0 FAIL, 1 WARN [leak REVIEW, 0 LEAK])",
-  "digests": {
-    "target.zip": "b4356690e812b077b181ac4f597460e4",
-    "golden.zip": "6731c1c40c0bc84cadba86daa1418aad",
-    "prompt.txt": "e1fb6c1a9a4baedd4f50c66f85e9e97f",
-    "submission.md": "c341bee1111914ca3523b4418bc06eb7"
-  },
-  "duplicate_check": "PASS (skeleton.py check 0 BLOCK 0 WARN; guard.py check/heart/surface 0 BLOCK, max driver sim 0.05, max surface sim 0.100)",
   "runs": {
     "single_response": true,
-    "files": [
-      "runs/run1.md"
-    ],
+    "files": [],
     "run_files_supplied": false,
-    "scores": {
-      "run1": null,
-      "run2": null,
-      "mean": null,
-      "strict_v6": 0.0,
-      "substantive_v6": 0.25,
-      "counterfactual_v6": 0.35,
-      "holistic_gate": "OPEN (0 usable runs under Step 0 No-output rule; counterfactual 0.07 strict / 0.33 substantive)",
-      "note": "Platform score owed; Response 1 (275 resources) retracted its opening INDL_CONF call and built no Excel workbook, missing Step 1 LC frontier (0/3, 43.74/58.63/72.77M vs 40.284/49.712/65.192M) and Step 3 stop-loss variance components (0/3, 25.87/26.57/26.62M vs 21.252/23.635/24.031M) while recovering Step 2 EADs substantively (97.1/226.8/451.35M -> 6.991/17.690/33.851M vs 6.988/17.673/33.767M)."
-    },
-    "triage": {
-      "report": "ag_task12/runs/triage.md",
-      "verdict": "SUBMIT",
-      "hard_steps_missed": 2,
-      "catches": 0,
-      "construction_tells": 0,
-      "new_reflexes": 1,
-      "pending_precedent_append": "S2 lot_size_cycle_stock reflex + S1/S3 losses (append to precedents.json once parallel task38 build finishes)",
-      "first_wrong_step": "Independent step 1 (R1, LC upper-envelope frontier; house: method_shortcut / dismissed_own_evidence; v6: method_shortcut)",
-      "date": "2026-12-12"
-    },
-    "date": "2026-12-12",
-    "history": [
-      {
-        "date": "2026-12-12",
-        "files": [
-          "runs/run1.md"
-        ],
-        "platform_score": null,
-        "v6_score": 0.25,
-        "counterfactual": 0.35,
-        "spread": "2 of 3 independent hard steps missed (Step 1 LC frontier 0/3; Step 3 stop-loss variance components 0/3; Step 2 lot-cycle EAD made substantively 3/3 -> reflex); 2 distinct v6 deep classes (method_shortcut, unfinished_or_dismissed); 0 catches, 0 construction tells",
-        "route": "SUBMIT",
-        "disagreements_triage_vs_holistic": "Scoring treatment of Run 1's refusal/no-workbook only: triage grades Run 1 substantively at 0.25 (0.35 counterfactual, SUBMIT), whereas Holistic Audit v6 enforces Step 0 No-output -> OPEN (verdict passed, score 3, 0 must_fix, counterfactual 0.07 strict / 0.33 substantive). Both agree 100% on correctness passed, determinism pinned (all Run 1 Term Sheet objections refuted), 3 independent hard steps, 2 hard steps stumped (Steps 1 and 3), and zero required pack/prompt fixes."
-      }
-    ],
+    "scores": {},
+    "history": [],
     "void": []
   },
-  "holistic": [
-    {
-      "date": "2026-12-12",
-      "mode": "holistic",
-      "report": "ag_task12/runs/holistic_check_v6.md",
-      "verdict": "passed",
-      "score": 3,
-      "failed_checks": [],
-      "rubric": {
-        "run1": null,
-        "run2": null,
-        "mean": null,
-        "stumped": null,
-        "gate_status": "OPEN (no usable solver run under No-output rule; counterfactual 0.07 strict / 0.33 substantive)"
-      },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 26,
-        "largest_item": 15
-      },
-      "first_break": {
-        "run1": "formatting_or_no_output (substantively unfinished_or_dismissed on Steps 1 and 3)",
-        "run2": null
-      },
-      "must_fix": [],
-      "md5": {
-        "prompt.txt": "e1fb6c1a9a4baedd4f50c66f85e9e97f",
-        "target.zip": "b4356690e812b077b181ac4f597460e4",
-        "submission.md": "437cd392d99283171fee9429b8b2610c"
-      },
-      "disagreements_with_triage": "Triage grades Run 1 substantively at 0.25 (0.35 counterfactual, SUBMIT), while Holistic Audit v6 invokes Step 0 No-output -> OPEN (verdict passed, score 3, 0 must_fix, counterfactual 0.07/0.33); full agreement on correctness, pinned determinism, 3 independent hard steps, and zero defects."
-    }
-  ],
-  "resume": "Stage 6 RUNS triaged: SUBMIT (triage 0.25/0.35; Holistic Audit v6 passed score 3 OPEN, 0 must_fix, correctness passed, determinism pinned). Stump block emitted into submission.md (PASS 1,093 words); ready for platform holistic audit test / solver re-run if requested.",
+  "holistic": [],
+  "resume": "Stage 5 READY (architecture 7): all 15 gates PASS, leak-reader NO LEAK, determinism-judge APPROVE (0 required fixes, all 3 steps CLEAR of OS-01..OS-55). Ready for author voice rewrite / platform upload.",
+  "v6_archived": {
+    "date": "2026-12-12",
+    "architecture": 6,
+    "runs": [
+      "runs/arch6_run1.md"
+    ],
+    "triage": "runs/arch6_triage.md",
+    "holistic": "runs/arch6_holistic_check_v6.md",
+    "platform_holistic": "passed (OPEN: no usable solver run; Step 1 and Step 3 100% clear and defeated Run 1 as L134/L135; Step 2 lot_size_cycle_stock cracked as R157 AND flagged by platform Holistic Audit as sitting near overused OS-49 projection holds fixed something the change will move; 2 minor non-blocking prompt/alternatives edits)",
+    "verdict": "HARDEN_V7 (preserve undefeated Step 1 L134 + Step 3 L135 + clean Canadian factoring world; replace risky/cracked Step 2 with genuinely open zero-OS-49-risk hard step, clarify Term Sheet Sec 3.2 factually so solver never aborts, and fold both platform Holistic Audit edits)"
+  },
   "v5_archived": {
     "date": "2026-12-11",
     "subdomain": "collections-recovery",
@@ -203,9 +120,26 @@
     "holistic_mean": 0.68,
     "verdict": "REDESIGN"
   },
-  "prompt_tightened_2026_12_12": {
-    "prompt_md5": "e1fb6c1a9a4baedd4f50c66f85e9e97f",
-    "chars": 456,
-    "note": "Tightened prompt.txt on platform 9-signal templating / AI-writing feedback (all operational pins verified intact in governing PDF; target.zip, golden.zip, and submission.md unchanged)."
+  "judge": {
+    "mode": "determinism",
+    "pass": 1,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "correctness": "correct",
+    "figures_checked": 42,
+    "mismatches": 0,
+    "unpinned_forks": 0,
+    "giveaways": "none",
+    "gates_a_to_e": "PASS | PASS | PASS | PASS | PASS",
+    "part_d_closed_strategies": "ALL 3 STEPS CLEAR of OS-01..OS-55 (Step 2 local_standards_linked_by_shared_raters 100% clear of OS-49, OS-13, OS-52, OS-36; Term Sheet Sec 3.2 clean)",
+    "rivals_checked": "34 semantic forks + strongest rivals (pooled frontier phi=0.3249, Half-Normal SFA, additive TWFE, log-TWFE, Deming/RMA/OLS/LAD, REML/Beta/Lognormal/block bootstrap) + 800/800 Cartesian variants (0 flips, 3.79x-4.00x margin) + 6/6 forcing + 5/5 seeds",
+    "report": "ag_task12/determinism_check_report.md",
+    "md5": {
+      "prompt.txt": "19844f621a6c7fbb8c23b0e2eb75e026",
+      "target.zip": "a47fa11f00ac39c5386cb050a64514a4",
+      "golden.zip": "11c6a97981b7c3266edd6128ac38abd7",
+      "submission.md": "019e97c2c80027fdc04bc5fbf7a22fd9"
+    },
+    "date": "2026-12-12"
   }
 }

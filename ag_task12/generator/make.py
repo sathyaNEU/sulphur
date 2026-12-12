@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ag_task12/generator/make.py: End-to-end deterministic build orchestrator for ag_task12 v6.
+"""ag_task12/generator/make.py: End-to-end deterministic build orchestrator for ag_task12 v7.
 Runs build.py -> results.py -> deliver.py -> writeup.py -> metadata.py in sequence and cuts
 ag_task12/target.zip and ag_task12/golden.zip via postprocess.zip_folder (byte-identical).
 """
