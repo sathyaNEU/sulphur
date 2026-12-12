@@ -1,34 +1,34 @@
 {
   "task": "task22",
-  "status": "RUNS",
+  "status": "DESIGN",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 6,
-  "stage_name": "runs",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-12",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Set 2028 ARERA TIQE standby restoration readiness tiers to Activate in Bergamo (54.08 min/cust/yr) and Verona (53.12), Hold in Brescia (43.51) and Modena (41.33), and Defer in Novara (29.12), rejecting the wrong calls filed by the direct/reflex route (Defer Bergamo, Defer Brescia, Hold Modena, Defer Novara, Hold Verona) and the rigorous standard route (Defer Bergamo, Defer Brescia, Hold Modena, Defer Novara, Defer Verona)",
-  "chain": "R1 conformed 2023-2026 overhead ticket feeds, 2025-2026 1.5h RTU heartbeat logs, and 2023-2026 underground cable audit registers (10 pts IF); R2 independent step 1 (hard, S1, 25): 2028 overhead outage SAIDI E1 recovering storm-day coincidental false merges; R3 independent step 2 (hard, S2, 25): 2028 FLISR stale-RTU manual-restoration excess SAIDI E2 under 1.0h polling and 3h/4h cache-TTL schedule; R4 independent step 3 (hard, S3, 25): 2028 underground-cable outage SAIDI E3 after decompressing OMS desk-audit anchoring via 2G AMI overlap; R5 held-out 2026 contrast validation F1/F2/F3 (support); R6 recommendation (15): 2028 readiness tier per northern Italian operating area",
-  "architecture": 9,
+  "call": "Schedule 2028 major substation overhaul windows in Spring 2028 for Kokkola (843.5 MWh/yr), Oulu (676.5), and Vaasa (668.0), Autumn 2028 for Kajaani (504.8) and Rovaniemi (494.5), and Defer to 2029 for Kuopio (288.6), rejecting the calibrated/rigorous frontier route (Defer Kajaani, Autumn Kokkola/Kuopio/Oulu/Rovaniemi/Vaasa)",
+  "chain": "R1 conformed 2021-2026 Finnish transformer, conductor, breaker-pulse, and cable-joint archives (10 pts IF); R2 Step 1 (hard, S1, 17.5): 2028 transformer outage MWh E1 via structural anchoring decompression; R3 Step 2 (hard, S2, 17.5): 2028 conductor sag MWh E2 via centered busbar-polarity signed flow fit; R4 Step 3 (hard, S3, 17.5): 2028 MV breaker outage MWh E3 via transaction-grain post-service cycle-wear rebuild; R5 Step 4 (hard, S4, 17.5): 2028 underground cable-joint outage MWh E4 via 4-state HMM deconvolution of 2026 diverging symmetric grading error; R6 held-out 2025/2026 F1-F4 validation (support); R7 recommendation (15): 2028 overhaul schedule per Finnish district",
+  "architecture": 10,
   "loops": 0,
   "level": 5,
   "precut": {
     "date": "2026-12-12",
     "exit": 0,
-    "note": "PASS  task22: 118 checks, 0 FAIL, 0 WARN (Stage-3 checks.py and effort.json verified; core.py 37/37 CORE PASS level 5, voice-check.py PASS, 0 closed strategies, 0/6 house-template tells)"
+    "note": "PASS task22: 120 checks, 0 FAIL, 3 Stage-3 WARNs (core.py 39/39 CORE PASS level 5 across 5/5 seeds, voice-check.py 30/30 PASS, guard.py 0 BLOCK)"
   },
   "core": {
     "file": "generator/core.py",
-    "architecture": 9,
-    "seed": 22902,
+    "architecture": 10,
+    "seed": 22101,
     "exit": 0,
-    "corelib": "CORE PASS level 5  task22 architecture 9: Rete Elettrica Padana 2028 TIQE readiness dials (seed 22902)",
-    "last_line": "CORE PASS level 5  task22 architecture 9: Rete Elettrica Padana 2028 TIQE readiness dials (seed 22902)",
+    "corelib": "CORE PASS level 5  task22 architecture 10: Pohjanmaa Alueverkko Oy 2028 substation overhaul schedule (seed 22101)",
+    "last_line": "CORE PASS level 5  task22 architecture 10: Pohjanmaa Alueverkko Oy 2028 substation overhaul schedule (seed 22101)",
     "profile": "each",
-    "steps": "3 all-hard independent steps, five graded operating-area figures each (5 pts each = 25/step): R1 S1 (overhead linkage false-merge SAIDI E1, 25); R2 S2 (FLISR stale-RTU cache-TTL CTMC SAIDI E2, 25); R3 S3 (underground cable OMS-anchored audit decompression SAIDI E3, 25)",
-    "earns": "one hard step lost 60 (each single drop flips its own open area: Bergamo, Verona, Brescia); any two hard steps lost 35; any one stump fixed alone 35; reflex 10; rigorous 10; calibrated 10; cutoff 15 (all 6 additional cutoff settings wrong); generous 20; hedge 15; 17 aligned variants and 3,375/3,375 Cartesian combinations hold the call (min margin 4.00 min/cust/yr, 0/6 +/-20% forcing flips); 5/5 consecutive seeds (22901..22905) pass 37/37 CORE PASS level 5 with 0/16,875 Cartesian flips"
+    "steps": "4 all-hard independent steps at 17.5 pts each (70.0 total + 15 REC + 10 IF; 19/19/19/18 on platform): R1 S1 transformer E1, R2 S2 conductor E2, R3 S3 breaker E3, R4 S4 cable-joint E4",
+    "earns": "1 hard step lost 62; any 2 hard steps lost 45 (all 6 pairs <= 45; 47-48 platform); any 3 hard steps lost 27.5 (28-29 platform); reflex 10; rigorous 10; calibrated 10 (pilot_inv_ols S1 alone flips Oulu to 545.6 Autumn); hedge 10; cutoff 13; generous 13; 0/38,416 Cartesian flips (min margin 36.74 MWh/yr); 0/8 +/-20% forcing flips; 5/5 consecutive seeds (22101..22105) 39/39 CORE PASS level 5"
   },
   "duplicate_check": {
     "heart": "PASS (guard.py heart, 0 BLOCK, max driver cosine 0.04, 2026-12-12)",
@@ -36,35 +36,8 @@
     "registered": "2026-12-12",
     "surface": "PASS (guard.py surface, exit 0, 0 promoted, max surface 0.087, 0 unplanned people, 0/6 house-template tells, 2026-12-12)"
   },
-  "leak": {
-    "verdict": "PASS",
-    "mechanical": "REVIEW (0 LEAK, 1 benign Sweep-4 REVIEW line on province/utility nouns in circular PDF; Sweeps 1-3 and 5-13 all CLEAN)",
-    "reader_pass": 1,
-    "reader_verdict": "NO LEAK (all 6 questions clean; Sweep-4 REVIEW ruled harmless; zero method hints or table recipes)",
-    "report": "task22/leak_check_report.md",
-    "date": "2026-12-12"
-  },
-  "judge": {
-    "mode": "determinism",
-    "pass": 1,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "correctness": "correct",
-    "figures_checked": 82,
-    "mismatches": 0,
-    "unpinned_forks": 0,
-    "giveaways": "none",
-    "part_d_closed_strategies": "ALL_3_CLEAR of OS-01..OS-55 (Step 1 coincidental_agreement_joint_frequencies, Step 2 served_state_outlives_source_failure, Step 3 anchored_second_reading where OS-36 pilot mean bias ~ 0)",
-    "rivals_checked": "20 semantic forks + strongest rivals (FPI-free stratified CMI GMM, Joint FPI+CMI, area x tier CTMC, Bayes-optimal Step 3, continuous sojourn refuted z=-4.2, inverse regression & linear ratio refuted OOS) + 3,375/3,375 Cartesian variants (0 flips, min margin 3.82) + 6/6 +/-20% forcing",
-    "report": "task22/determinism_check_report.md",
-    "md5": {
-      "prompt.txt": "a64bf763916eb4a525a9c3f7b9cea7b3",
-      "target.zip": "d23a84ee2cde9ab7aa6ee26b8b125dd3",
-      "golden.zip": "2af0e8dbc484569c51815c9c1e7d14ad",
-      "submission.md": "bb79d54c27b031ab3381943c2f0c76a5"
-    },
-    "date": "2026-12-12"
-  },
+  "leak": {},
+  "judge": {},
   "paper_pair": 10.0,
   "effort": {
     "rubric": "v6",
@@ -130,14 +103,12 @@
     }
   ],
   "runs": {
-    "files": [
-      "runs/arch9_run1.md"
-    ],
+    "files": [],
     "single_response": true,
     "run1": null,
     "run2": null,
     "average": null,
-    "route": "REDESIGN",
+    "route": null,
     "history": [
       {
         "architecture": 9,
@@ -413,7 +384,7 @@
       "note": "architecture 9 spent after single-response platform run (44m, stdlib Python): landed exact 5-area call and cracked S1 (R170, 14x CMI log-ratio handle) and S2 (R171, 0.346 binary p11 chasm + CTMC), while S3 (L142, anchored_second_reading under 12.9-29.8 sigma legacy prior shift) held cleanly 0/5 and was confirmed pinned by Holistic Audit v6 (score 2, 0.75). Re-rooting to architecture 10."
     }
   ],
-  "resume": "Architecture 9 triaged REDESIGN (0.75 holistic / 65-75 triage; S3 L142 held 0/5 pinned; R170-R171 logged). Re-rooting to Architecture 10 at ceiling statistical/analytical difficulty.",
+  "resume": "Stage 2 DESIGN (architecture 10): core.py 39/39 CORE PASS level 5 (5/5 seeds), precut.py 0 FAIL, voice-check.py 30/30 PASS, card registered 0 BLOCK. Proceeding immediately to Stage 3 BUILD.",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -426,35 +397,7 @@
     "decision": "architecture 8 spent after single-response platform run landed call and cracked all 3 mechanisms (R160-R162); architecture 9 re-rooted to Rete Elettrica Padana S.p.A. (Northern Italy 20 kV DSO, 2028 ARERA TIQE standby readiness classification across Bergamo, Brescia, Modena, Novara, Verona, seed 22902) on three genuinely open unobserved-process lessons (coincidental_agreement_joint_frequencies, served_state_outlives_source_failure, anchored_second_reading) with 0 closed strategies, 0 Fellow-ID reuse, and 0/6 house-template tells",
     "hard_step_test": "every hard step defeats a careful standard pipeline passing its own diagnostics: deterministic or marginal-frequency overhead linkage under storm-day joint coincidence (S1, 0/5), static poll-snapshot or discrete-Markov FLISR unavailability under continuous-time cache-TTL masking (S2, 0/5), and face-value desk-audited underground cable outage sums under OMS-anchored audit compression recoverable via 2G AMI overlap (S3, 0/5)"
   },
-  "gates": {
-    "date": "2026-12-12",
-    "command": "python3 .claude/skills/build-pipeline/gates.py task22 --full",
-    "summary": "PASS task22: 15 gates, 0 FAIL, 2 WARN (leak 0 LEAK / 1 benign sweep-4 REVIEW; heart 0 BLOCK)",
-    "precut": "PASS (exit 0, 118 checks, 0 FAIL, 0 WARN)",
-    "effort": "PASS (exit 0, 27/27 PASS, level 5, quick 10.0, careful 10.0, thorough 100.0, 1-step lost 60, 2-step lost 35, note agrees 6/6)",
-    "tells": "PASS (exit 0, 0 construction tells)",
-    "voice": "PASS (exit 0, prompt.txt untouched, 395 bytes)",
-    "leak": "WARN (exit 1, 0 LEAK, 1 benign sweep-4 REVIEW on province/utility nouns in circular PDF; sweeps 1-3 and 5-13 clean; container gate 0 FAIL / 0 WARN)",
-    "figures": "PASS (exit 0, 278/278 matched, 0 absent figures)",
-    "stump": "PASS (exit 0, no premature stump block)",
-    "steps": "PASS (exit 0, 3 independent steps + Combine, 5 valid routes, 2 wrong approaches)",
-    "containers": "PASS (exit 0, audit_containers.py 0 FAIL, 0 WARN)",
-    "heart": "WARN (exit 0, 0 BLOCK, max driver cosine 0.04)",
-    "surface": "PASS (exit 0, 0 promoted, max surface 0.087, 0 unplanned people, 0/6 house-template tells)",
-    "checks": "PASS (exit 0, 129/129 assertions: IG1-IG5, core.py parity < 0.07%, R1-R7, SF1-SF16, 3,375 Cartesian, +/-20% forcing, distractor invariance, LibreOffice Calc 0 errors)",
-    "verify": "PASS (exit 0, 100% independent zero-generator-import verifier on target.zip, golden.zip, submission.md, prompt.txt)",
-    "rebuild": "PASS (exit 0, 2 consecutive byte-identical rebuilds)",
-    "cut": "PASS (exit 0, target.zip matches target/ byte-for-byte)",
-    "md5": {
-      "target.zip": "d23a84ee2cde9ab7aa6ee26b8b125dd3",
-      "golden.zip": "2af0e8dbc484569c51815c9c1e7d14ad",
-      "prompt.txt": "a64bf763916eb4a525a9c3f7b9cea7b3",
-      "submission.md": "bb79d54c27b031ab3381943c2f0c76a5",
-      "metadata.json": "bbc307b2a03a7b2043b915cb3efaff7b",
-      "figures.json": "dda0b13246426175a57ac0637a692779",
-      "effort.json": "d9a8272ad1c70c7e4f5d7072d4a5f50d"
-    }
-  },
+  "gates": {},
   "v4_hardened": true,
   "history": [
     {
@@ -470,6 +413,13 @@
       "status": "BUILD",
       "architecture": 9,
       "note": "Stage 3 BUILD executed end-to-end on frozen core.py seed 22902 (world.py, docs.py, pack.py, build.py, analysis.py, goldens.py, writeup.py, checks.py, verify.py, make.py). Shipped 14 files in target/ (13 CSVs with realistic Layer 1 mess + 2 unlabelled distractors + 1 LibreOffice Writer WHAT-only circular PDF) and 2 goldens in golden.zip (rete_padana_2028_readiness_tiers.csv + 6-tab formula-verified rete_padana_2028_reliability_workbook.xlsx). Recomputed totals match core.py within 0.06% (Bergamo 54.08 Activate, Brescia 43.51 Hold, Modena 41.33 Hold, Novara 29.12 Defer, Verona 53.12 Activate; 0/3,375 Cartesian flips, min margin 3.99, 0/6 forcing flips). Full 15-gate gates.py --full PASS (0 FAIL, 2 non-blocking WARNs) and audit_containers.py PASS (0 FAIL, 0 WARN). prompt.txt and task22/runs/ preserved 100% untouched. Ready for Stage 4 leak-reader and determinism-judge."
+    },
+    {
+      "date": "2026-12-12",
+      "stage": 2,
+      "status": "DESIGN",
+      "architecture": 10,
+      "note": "Re-rooted task22 to Architecture 10 (Pohjanmaa Alueverkko Oy, Northern & Central Finland 2028 substation overhaul scheduling across Kajaani, Kokkola, Kuopio, Oulu, Rovaniemi, Vaasa, seed 22101). Four independent all-hard open steps (17.5/17.5/17.5/17.5 + 15 REC + 10 IF) built on four Dec-12-undefeated open lessons (L143 anchored_second_reading, L130/L136 customer_specific_response, L140 uncounted_state_rebuilt_from_own_cycle, L141-class noisy_label_information HMM deconvolution), 0 closed strategies, 0/6 house-template tells, 5/5 consecutive seeds 39/39 CORE PASS level 5, 0/192,080 Cartesian flips, precut.py 0 FAIL."
     }
   ]
 }

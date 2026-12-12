@@ -1,7 +1,7 @@
 {
   "task": "task22",
   "project": "sulfur",
-  "architecture": "v9",
+  "architecture": "v10",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-12",
@@ -9,75 +9,77 @@
   "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "grid-reliability-outage-analysis",
-  "niche": "Rete Elettrica Padana S.p.A. 2028 ARERA TIQE standby restoration readiness tier setting across five northern Italian 20 kV operating areas conformed from legacy call-center and field-dispatch overhead ticket feeds, 1.5-hour RTU/FLISR telemetry heartbeat logs, and underground-cable OMS/desk-audit/2G-AMI records",
+  "niche": "Pohjanmaa Alueverkko Oy 2028 substation overhaul window scheduling across six northern and central Finnish regional HV/MV districts conformed from transformer thermal-outage SCADA/review/fiber feeds, 110 kV conductor sag panels with busbar phase-angle telemetry, MV breaker switching pulse logs, and quarterly underground cable-joint partial-discharge inspection cohorts",
   "objective": "etl",
-  "shape": "14",
-  "answer_shape": "distribution-cut",
+  "shape": "06",
+  "answer_shape": "schedule-capacity",
   "weight": "investigation",
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
-    "investigation-loops",
     "modeling",
+    "investigation-loops",
     "validation",
     "synthesis"
   ],
   "results": [
-    "R1: Conformed 2023-2026 overhead ticket feeds (25,836 call-center, 25,911 crew-dispatch, 18,270 legacy linked pairs, 6,723 FPI phase logs), 2025-2026 RTU heartbeat logs (129,600 polls across 120 feeders, 4,325 FLISR faults), and 2023-2026 underground cable registers (21,000 OMS, 10,563 desk audits, 1,681 blind 2G AMI reads)",
-    "R2: Projected 2028 overhead-feeder outage SAIDI E1 (min/cust/yr) after recovering storm-day coincidental false merges: Bergamo 26.63, Brescia 10.13, Modena 15.95, Novara 9.03, Verona 17.50 (Step 1 hard, S1, 25 pts)",
-    "R3: Projected 2028 FLISR stale-RTU manual-restoration excess SAIDI E2 (min/cust/yr) under 2028 1.0h polling and 3h/4h cache-TTL schedule: Bergamo 14.00, Brescia 13.35, Modena 9.66, Novara 8.45, Verona 19.08 (Step 2 hard, S2, 25 pts)",
-    "R4: Projected 2028 underground-cable and switchgear outage SAIDI E3 (min/cust/yr) after decompressing OMS desk-audit anchoring via 2G AMI overlap: Bergamo 13.46, Brescia 20.03, Modena 15.73, Novara 11.64, Verona 16.55 (Step 3 hard, S3, 25 pts)",
-    "R5: Held-out 2026 out-of-time contrast validation across F1 (0.4308 vs obs 0.3964), F2 (0.0580 vs obs 0.0623), and F3 (0.5003 vs obs 0.4549), composite error 0.105 vs direct 1.70, rigorous 1.16, pooled shortcuts 0.982 (support)",
-    "R6: 2028 ARERA TIQE Standby Restoration Readiness Tier per northern Italian operating area: Activate Bergamo (54.10) and Verona (53.13), Hold Brescia (43.50) and Modena (41.34), Defer Novara (29.12) (REC, 15 pts)"
+    "R1: Conformed 2021-2026 transformer thermal-outage feeds, 110 kV conductor sag and busbar phase-angle telemetry, MV circuit-breaker switching pulse logs, and underground cable-joint partial-discharge inspection cohorts across six Finnish districts (10 pts IF)",
+    "R2: Projected 2028 power transformer thermal-overload outage MWh E1 via structural anchoring decompression: Kajaani 78.12, Kokkola 208.84, Kuopio 90.39, Oulu 262.08, Rovaniemi 86.51, Vaasa 152.71 (Step 1 hard, S1, 17.5 pts)",
+    "R3: Projected 2028 110 kV overhead conductor sag outage MWh E2 via centered busbar-polarity signed flow fit: Kajaani 120.64, Kokkola 237.98, Kuopio 92.77, Oulu 187.41, Rovaniemi 65.98, Vaasa 310.50 (Step 2 hard, S2, 17.5 pts)",
+    "R4: Projected 2028 MV circuit-breaker switching-failure outage MWh E3 via transaction-grain post-service wear cycle rebuild: Kajaani 255.71, Kokkola 212.78, Kuopio 70.70, Oulu 143.31, Rovaniemi 46.25, Vaasa 132.10 (Step 3 hard, S3, 17.5 pts)",
+    "R5: Projected 2028 underground cable-joint insulation failure MWh E4 via 4-state HMM deconvolution of 2026 diverging symmetric PD grading error: Kajaani 50.29, Kokkola 183.92, Kuopio 34.78, Oulu 83.72, Rovaniemi 295.73, Vaasa 72.66 (Step 4 hard, S4, 17.5 pts)",
+    "R6: Held-out 2025/2026 diagnostic contrast validation across F1 (0.3737 vs obs 0.3807), F2 (1.0756 vs obs 1.0465), F3 (0.5361 vs obs 0.5716), and F4 (0.3034 vs obs 0.2990), composite error 0.123 vs direct 3.62, rigorous 3.52, one-fact 2.60 (support)",
+    "R7: 2028 regional substation overhaul window schedule against 420 and 620 MWh/yr thresholds: Spring 2028 for Kokkola (843.5), Oulu (676.5), and Vaasa (668.0); Autumn 2028 for Kajaani (504.8) and Rovaniemi (494.5); Defer to 2029 for Kuopio (288.6) (REC, 15 pts)"
   ],
-  "decision_type": "go_hold_or_stop",
+  "decision_type": "schedule_or_sequence",
   "answer_unit": "named_option",
   "scoring_unit": "per covered member",
-  "answer": "Set 2028 standby restoration readiness tiers to Activate in Bergamo (54.10 min/cust/yr) and Verona (53.13), Hold in Brescia (43.50) and Modena (41.34), and Defer in Novara (29.12).",
-  "answer_source": "task22/generator/core.py (seed 22902; verified 5/5 consecutive seeds 22901..22905)",
+  "answer": "Schedule 2028 major substation overhaul windows in Spring 2028 for Kokkola (843.5 MWh/yr), Oulu (676.5), and Vaasa (668.0), Autumn 2028 for Kajaani (504.8) and Rovaniemi (494.5), and Defer to 2029 for Kuopio (288.6).",
+  "answer_source": "task22/generator/core.py (seed 22101; verified 5/5 consecutive seeds 22101..22105)",
   "gap": [
-    "population",
-    "objective"
+    "time",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G19",
+    "G16",
+    "G12",
     "G2",
-    "G10"
+    "G14"
   ],
-  "gate_g": "etl_conformance",
-  "calibration_form": "physical_verification",
-  "context_artifact": "register",
+  "gate_g": "decomposition_attribution",
+  "calibration_form": "gold_standard_subsample",
+  "context_artifact": "capacity_report",
   "stump_strategy": "other",
-  "notes": "Architecture 9 (v6 Level 5, three independent all-hard open-lesson ETL steps): S1 coincidental_agreement_joint_frequencies (storm-day joint clustering false merges under 4-key overhead linkage diagnosed via skewed 3-phase FPI conflict-marker likelihood), S2 served_state_outlives_source_failure (incommensurate 1.5h->1.0h polling and 6h->3h/4h cache-TTL migration requiring per-feeder CTMC persistence rescaling weighted by feeder exposure), and S3 anchored_second_reading (provisional-OMS desk-audit anchoring with zero mean bias on 2G AMI pilot feeders requiring per-area slope and log-variance decompression on the 84% legacy non-AMI fleet). Zero closed strategies, zero Fellow-ID reuse, 0/6 house-template tells.",
+  "notes": "Architecture 10 (v6 Level 5, four independent all-hard open-lesson ETL steps at 17.5/17.5/17.5/17.5 + 15 REC + 10 IF): S1 anchored_second_reading (L143), S2 customer_specific_response (L130/L136), S3 uncounted_state_rebuilt_from_own_cycle (L140), S4 noisy_label_information (L141-class 2026 HMM deconvolution).",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:joint-frequency-linkage-cache-ttl-ctmc-anchored-audit",
+  "layer2_pattern": "own:four-subsystem-prior-shift-signed-regime-cycle-phase-hmm-deconvolution",
   "layer1": [
-    "duplicate export batches across provincial feeds",
-    "cancelled test tickets and invalid diagnostic polls",
-    "mixed DD/MM/YYYY and ISO dates plus key whitespace/case drift",
-    "two unlabelled operational distractors (SF6 gas inventory and aerial bucket inspections)"
+    "duplicate nightly SCADA and maintenance export batches",
+    "cancelled test work orders and commissioning pulse bursts",
+    "mixed DD.MM.YYYY Finnish dates and ISO timestamps plus mixed deg/mrad angle units",
+    "two unlabelled operational distractors (substation fence patrol logs and winter snow-clearing invoices)"
   ],
-  "stakeholder_role": "Grid Reliability and Compliance Planning Lead",
-  "role_family": "compliance_or_audit",
-  "forum": "line_manager_or_team",
-  "forcing_event": "purchase_order_or_contract",
+  "stakeholder_role": "Substation Asset Planning Manager",
+  "role_family": "capacity_planner",
+  "forum": "operations_desk",
+  "forcing_event": "season_or_peak",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "where",
+  "question_form": "when",
   "deliverables": [
-    "rete_padana_2028_readiness_tiers.csv",
-    "rete_padana_2028_reliability_workbook.xlsx"
+    "pohjanmaa_2028_overhaul_schedule.csv",
+    "pohjanmaa_2028_asset_risk_workbook.xlsx"
   ],
   "shell": {
-    "question form": "where",
-    "second-sentence opener": "operations",
+    "question form": "when",
+    "second-sentence opener": "asset",
     "deliverable set": "csv+xlsx"
   },
   "lineage_shells": [
@@ -120,66 +122,72 @@
       "question form": "whether",
       "second-sentence opener": "dispatch",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "operations",
+      "deliverable set": "csv+xlsx"
     }
   ],
   "world": {
-    "organisation": "Rete Elettrica Padana S.p.A.",
-    "geography": "Northern Italy (Lombardy, Veneto, Piedmont, Emilia-Romagna)",
+    "organisation": "Pohjanmaa Alueverkko Oy",
+    "geography": "Northern and Central Finland (Ostrobothnia, Kainuu, Lapland, North Savo)",
     "currency": "EUR",
-    "org_type": "regional medium-voltage electricity distribution operator serving five northern Italian provincial operating areas",
-    "as_of": "2027-03-15",
+    "org_type": "regional 110/20 kV transmission and substation asset operator serving six Finnish districts",
+    "as_of": "2027-04-12",
     "invented_names": [
-      "Rete Elettrica Padana S.p.A.",
-      "2028 TIQE Reliability Readiness Circular"
+      "Pohjanmaa Alueverkko Oy",
+      "2028 Substation Overhaul Dispatch Directive"
     ],
     "people": [
-      "Gemma Salgari",
-      "Beatrice Bresciani",
-      "Donatella Cimarosa",
-      "Enzo Rossetti",
-      "Luca Paganini"
+      "Katriina Harju",
+      "Raimo Korpi",
+      "Kati Tamminen",
+      "Jaakko Lahti",
+      "Tuulikki Salmi"
     ]
   },
   "spine": {
-    "file": "rtu_heartbeat_log_2025_2026.csv",
-    "rows": 129600,
-    "entity": "one row is one scheduled 1.5-hour RTU telemetry polling heartbeat across 120 automated 20 kV feeders",
-    "grain": "feeder-poll, overhead ticket-pair, and cable-outage audit conformed to five northern Italian operating areas",
+    "file": "breaker_switching_pulse_log_2022_2026.csv",
+    "rows": 240000,
+    "entity": "one row is one MV circuit-breaker switching or field-servicing pulse event across 2,400 breakers",
+    "grain": "four disjoint asset-condition feeds conformed to six Finnish substation districts",
     "source": "synthetic"
   },
-  "driver": "Each provincial operating area conforms three disjoint reliability ETL streams into a forward total classified against two readiness thresholds: linking unkeyed outage records under a composite key falsely merges distinct simultaneous events far above marginal independence when attributes concentrate jointly; cached automated protection outlives isolated telemetry drops up to each feeder validity horizon so cross-cadence rescaling requires per-entity continuous-time burst persistence; and post-event desk checks performed in sight of provisional figures capture only an area-specific fraction of true discrepancies, masked by zero mean gap on modern blind-metered feeders.",
-  "driver_concrete": "Rete Elettrica Padana conforms 2028 TIQE SAIDI across five northern Italian operating areas from legacy overhead call/crew ticket linkage, FLISR RTU cache-TTL heartbeats, and underground-cable OMS/desk/AMI audits against 36.0 and 48.0 customer-minute readiness thresholds.",
-  "stump": "Careful solvers run deterministic or independent-field Fellegi-Sunter overhead linkage, carry 6-hour historical FLISR lockout rates or independent Bernoulli TTL formulas forward, and accept desk-audit underground cable durations after confirming zero mean desk-vs-AMI difference on 2G pilot feeders, landing 0 of 15 graded figures and misclassifying three of five operating areas.",
-  "analyst_test": "A careful analyst who cleans every table, runs exact 4-key or independent Fellegi-Sunter linkage, checks historical FLISR lockouts or raw RTU unavailability, and verifies zero mean desk-vs-AMI bias on pilot feeders reaches Defer Bergamo (33.90), Defer Brescia (25.11), Hold Modena (39.22), Defer Novara (26.42), and Hold Verona (39.25) instead of Activate Bergamo (54.10) and Verona (53.13), Hold Brescia (43.50) and Modena (41.34), and Defer Novara (29.12).",
-  "domain_test": "Every mechanism is native Italian 20 kV distribution reliability engineering under ARERA TIQE: Alpine storm-day overhead feeder/cause/sector co-location with three-phase FPI telemetry, IEC-104 RTU cache-TTL FLISR lockout physics under polling migration, and primary-breaker SCADA vs manual RMU restoration timing audited against 2G smart-meter last-gasp timestamps; swapping nouns into another industry breaks all three physical laws.",
+  "driver": "Each regional district schedules its forward major overhaul window from four disjoint asset-condition failure streams whose raw records distort true risk along four orthogonal axes: engineering reviews anchored to pre-populated provisional figures shrink target-regime bias even under pilot-trained inverse regression; signed load shifts cancel in pooled models until interacted with baseline-centered busbar flow polarity from a separate archive; year-end wear snapshots omit unposted post-service cycle accumulations invisible in static annual aggregates; and diverging scoring-year symmetric inspection noise attenuates observed grade contrasts until deconvolved via quarterly Markov transition reversals.",
+  "driver_concrete": "Pohjanmaa Alueverkko schedules 2028 substation overhaul windows (Spring 2028, Autumn 2028, Defer 2029) across six Finnish districts against 420 and 620 MWh thresholds from conformed transformer, overhead conductor, circuit-breaker, and cable-joint condition archives.",
+  "stump": "Careful solvers run pilot-trained inverse OLS on transformer reviews (S1), unsigned |shift| Gamma/OLS on overhead conductors (S2), static annual breaker-pulse aggregates on snapshot wear (S3), and clean 2022-2025 trajectory models directly on noisy 2026 cable-joint grades (S4), missing 24 of 24 graded step figures and mis-scheduling Kajaani, Kokkola, Kuopio, Oulu, and Vaasa (10/100).",
+  "analyst_test": "A careful analyst who runs pilot-CV inverse OLS on transformers, unsigned |shift| Gamma/OLS on conductors, static annual pulse aggregates on breakers, and 2022-2025 trajectory OLS on 2026 cable joints files Defer Kajaani (395.2), Autumn Kokkola (597.0), Autumn Kuopio (594.1), Autumn Oulu (570.4), Autumn Rovaniemi (433.5), and Autumn Vaasa (579.9) instead of Spring Kokkola/Oulu/Vaasa, Autumn Kajaani/Rovaniemi, and Defer Kuopio.",
+  "domain_test": "All four mechanisms are native Nordic 110/20 kV substation asset-condition engineering: transformer oil-relay vs fiber hot-spot thermal anchoring, bipolar busbar phase-angle sag mechanics, breaker contact-dress and spring-recharge switching duty cycles, and quarterly partial-discharge cable-joint insulation grading; swapping nouns breaks the engineering.",
   "differentiation": {
-    "vs_task22_v8": "Completely fresh Italian 20 kV DSO world, fresh decision_form (go_hold_stop_on_figure), fresh answer_pattern (shortcuts_land_on_distinct_wrong_answers), fresh question_form (what), and three brand-new open lessons replacing all three cracked arch 8 lessons.",
-    "vs_task27_v2": "Shares only served_state_outlives_source_failure in an unrelated maritime container-depot budget allocation; different decision form, answer pattern, and two other independent steps.",
-    "vs_task8_v20": "Shares only anchored_second_reading in an unrelated Irish school-examination moderation table; different decision form, zero mean-bias AMI pilot self-confirmation design, and two other independent steps."
+    "task4": "Entirely different Finnish 110/20 kV substation reliability ETL scheduling four independent asset subsystems (transformer anchoring decompression, busbar-polarity conductor sag, transaction-grain breaker cycle accruals, and 2026 HMM cable-joint deconvolution) with zero shared mechanisms or lessons.",
+    "task22_v9": "Re-rooted to a fresh Finnish regional HV/MV asset overhaul scheduling world with four independent all-hard steps replacing both burned arch 9 steps (R179, R180) and tightening S1 (L143) so pilot inverse OLS also flips Oulu."
   },
   "skeleton": {
-    "decision_form": "go_hold_stop_on_figure",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "timing_or_schedule_choice",
+    "answer_pattern": "naive_choice_wrong_window",
     "lessons": [
-      "coincidental_agreement_joint_frequencies",
-      "served_state_outlives_source_failure",
-      "anchored_second_reading"
+      "anchored_second_reading",
+      "customer_specific_response",
+      "uncounted_state_rebuilt_from_own_cycle",
+      "noisy_label_information"
     ],
     "mechanisms": [
-      "storm_day_joint_clustering_false_merges_overhead_call_and_crew_tickets",
-      "rtu_flisr_cache_ttl_outlives_isolated_rf_glitches_under_cadence_change",
-      "provisional_oms_cable_duration_anchors_desk_reconciliations_across_areas"
+      "transformer_postmortem_anchoring_with_pilot_to_legacy_prior_shift",
+      "overhead_conductor_opposing_sign_busbar_flow_polarity_sag",
+      "mv_breaker_post_service_switching_cycle_wear_accrual",
+      "cable_joint_scoring_year_symmetric_pd_grade_hmm_deconvolution"
     ],
     "detection": [
-      "conflict_marker_in_linked_pairs",
       "second_source_at_other_grain",
       "naive_ignores_what_it_should_depend_on",
       "back_test_on_held_out_period"
     ],
     "moves": [
-      "joint_fit_of_recording_effects",
+      "prior_shift_reestimate_on_unlabelled",
+      "fixed_plus_covariate_fit",
       "replay_event_by_event",
-      "per_unit_model_then_rank",
+      "em_latent_fit",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -1005,7 +1013,69 @@
       "drawn": "2026-12-12",
       "registered": "2026-12-12T01:28:08Z",
       "fate": "spent 2026-12-12 on single-response platform run (runs/arch8_run1.md, runs/arch8_triage.md, runs/arch8_holistic_check_v6.md): 1h 29m / 407-resource frontier run landed exact GBP 36.00M call-off schedule (P08_Nov, P10_Jan, P12_Mar) and cracked all three designed open mechanisms (R158/R160 signed SCADA interaction 5/5, R159/R161 53-week calendar drift 4/5 via 1st-order Taylor shift, R160/R162 DNO sag-mediation cascade 5/5 within 0.56%), scoring 80.0 in triage and 0.63 (failed, score 2) in Holistic Audit v6. Re-rooted to architecture 9."
+    },
+    {
+      "architecture": "v9",
+      "fate": "spent 2026-12-12 on single-response platform run (runs/arch9_run1.md, arch9_triage.md, arch9_holistic_check_v6.md): Response 1 landed exact 5-area call and cracked S1 (R179, 14x CMI log-ratio handle) and S2 (R180, 0.346 binary p11 chasm + CTMC scaling), missing only S3 (L143, anchored_second_reading under 12.9-29.8 sigma legacy prior shift, 0/5, confirmed pinned); Holistic Audit v6 score 2 (0.75), run-triage 65.0 strict / 75.0 counterfactual",
+      "driver": "Each provincial operating area conforms three disjoint reliability ETL streams into a forward total classified against two readiness thresholds: linking unkeyed outage records under a composite key falsely merges distinct simultaneous events far above marginal independence when attributes concentrate jointly; cached automated protection outlives isolated telemetry drops up to each feeder validity horizon so cross-cadence rescaling requires per-entity continuous-time burst persistence; and post-event desk checks performed in sight of provisional figures capture only an area-specific fraction of true discrepancies, masked by zero mean gap on modern blind-metered feeders.",
+      "stump": "Careful solvers run deterministic or independent-field Fellegi-Sunter overhead linkage, carry 6-hour historical FLISR lockout rates or independent Bernoulli TTL formulas forward, and accept desk-audit underground cable durations after confirming zero mean desk-vs-AMI difference on 2G pilot feeders, landing 0 of 15 graded figures and misclassifying three of five operating areas.",
+      "answer": "Set 2028 standby restoration readiness tiers to Activate in Bergamo (54.10 min/cust/yr) and Verona (53.13), Hold in Brescia (43.50) and Modena (41.34), and Defer in Novara (29.12).",
+      "decision_type": "go_hold_or_stop",
+      "question_form": "where",
+      "answer_shape": "distribution-cut",
+      "weight": "investigation",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "investigation-loops",
+        "modeling",
+        "validation",
+        "synthesis"
+      ],
+      "gap": [
+        "population",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "gate_g": "etl_conformance",
+      "skeleton": {
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "coincidental_agreement_joint_frequencies",
+          "served_state_outlives_source_failure",
+          "anchored_second_reading"
+        ],
+        "mechanisms": [
+          "storm_day_joint_clustering_false_merges_overhead_call_and_crew_tickets",
+          "rtu_flisr_cache_ttl_outlives_isolated_rf_glitches_under_cadence_change",
+          "provisional_oms_cable_duration_anchors_desk_reconciliations_across_areas"
+        ],
+        "detection": [
+          "conflict_marker_in_linked_pairs",
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "joint_fit_of_recording_effects",
+          "replay_event_by_event",
+          "per_unit_model_then_rank",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "test_or_trial_register",
+          "unused_distractor"
+        ]
+      }
     }
   ],
-  "registered": "2026-12-12T08:06:17Z"
+  "registered": "2026-12-12T21:36:20Z"
 }
