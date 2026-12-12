@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-12",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -78,6 +78,24 @@
   "holistic": [
     {
       "date": "2026-12-12",
+      "architecture": 9,
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "failed",
+      "score": 2,
+      "run1_score": 0.75,
+      "run2_score": null,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, IF 10%)",
+      "must_fix": [
+        "(blocking) Reduce single-pass solvability below 0.50: Run 1 scored 0.75 (REC 15/15, Step 1 25/25, Step 2 25/25, Step 3 0/25, IF 10/10), landing the exact call and cracking S1 (R170) and S2 (R171). Only S3 (L142) held cleanly and was confirmed pinned."
+      ],
+      "report": "task22/runs/arch9_holistic_check_v6.md",
+      "disagreements_with_triage": "None on verdict, call, correctness, determinism, or S3 refutation: holistic admitted Step 2 Area x profile CTMC (25/25 -> 0.75) matching triage counterfactual (75.0) vs triage strict band-edge score (65.0)."
+    },
+    {
+      "date": "2026-12-12",
       "architecture": 8,
       "mode": "holistic",
       "single_response": true,
@@ -112,13 +130,34 @@
     }
   ],
   "runs": {
-    "files": [],
+    "files": [
+      "runs/arch9_run1.md"
+    ],
     "single_response": true,
     "run1": null,
     "run2": null,
     "average": null,
-    "route": null,
+    "route": "REDESIGN",
     "history": [
+      {
+        "architecture": 9,
+        "recorded": "2026-12-12",
+        "single_response": true,
+        "file": "runs/arch9_run1.md",
+        "triage_file": "runs/arch9_triage.md",
+        "holistic_file": "runs/arch9_holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 65.0,
+        "holistic_run1": 75.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 75.0,
+        "spread": "1 of 3 designed stumps held (S3 L142 anchored_second_reading + prior-shifted inverse OLS 0/5 in band, -35.4% to +33.2%, pinned); S1 cracked 5/5 via 14x CMI log-ratio SD handle (R170); S2 cracked via 0.346 binary p11 chasm + CTMC scaling (R171); exact 5-area call LANDED because partial inverse-OLS decompression left Brescia at 36.88 >= 36.0",
+        "first_wrong_step": {
+          "run1": "R4 (Step 3, E3) unfinished_or_dismissed / method_shortcut (L142): measured exact k_a (0.202..0.716) then fit pilot-trained inverse OLS log D_AMI ~ log OMS + log Desk + global pilot OMS-only OLS on 8,775 unaudited legacy rows despite 12.9-29.8 sigma legacy-vs-pilot shift (0/5 in band); chronologically R3 (Step 2) Area x profile CTMC grazed Brescia +0.091 and Verona +0.010 band edges (defensible_alternative, beats golden on all 2026 OOT checks)"
+        },
+        "triage": "REDESIGN (architecture 9 spent): Response 1 (44m, stdlib Python) landed exact 5-area call and cracked S1 (R170) and S2 (R171), missing only S3 (L142, 0/5, pinned). Holistic Audit v6 failed (score 2, 0.75, correctness passed, determinism pinned); run-triage 65.0 strict / 75.0 counterfactual. Re-rooting to architecture 10."
+      },
       {
         "architecture": 8,
         "recorded": "2026-12-12",
@@ -365,9 +404,16 @@
       "repair": "design",
       "commit": "",
       "note": "architecture 8 spent after single-response platform run (1h 29m, 407 resources): landed exact P08_Nov/P10_Jan/P12_Mar call and cracked all 3 designed open mechanisms (R160, R161, R162); run-triage 80.0 / Holistic Audit v6 failed score 2 (0.63); re-rooting to architecture 9 with unobserved-process stumps lacking observable residual/phase/mediation cheat handles."
+    },
+    {
+      "date": "2026-12-12",
+      "source": "triage",
+      "repair": "design",
+      "commit": "",
+      "note": "architecture 9 spent after single-response platform run (44m, stdlib Python): landed exact 5-area call and cracked S1 (R170, 14x CMI log-ratio handle) and S2 (R171, 0.346 binary p11 chasm + CTMC), while S3 (L142, anchored_second_reading under 12.9-29.8 sigma legacy prior shift) held cleanly 0/5 and was confirmed pinned by Holistic Audit v6 (score 2, 0.75). Re-rooting to architecture 10."
     }
   ],
-  "resume": "Stage 5 READY (architecture 9): all 15 gates PASS, leak-reader NO LEAK, determinism-judge APPROVE (0 fix items, ALL_3_CLEAR of OS-01..OS-55, 0/6 house-template tells, 0/9 prompt templating signals). Ready for author voice rewrite / platform upload.",
+  "resume": "Architecture 9 triaged REDESIGN (0.75 holistic / 65-75 triage; S3 L142 held 0/5 pinned; R170-R171 logged). Re-rooting to Architecture 10 at ceiling statistical/analytical difficulty.",
   "approved": null,
   "submitted": null,
   "portal": {
