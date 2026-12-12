@@ -3,16 +3,16 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "DESIGN",
-  "stage": 2,
-  "stage_name": "design",
+  "status": "READY",
+  "stage": 5,
+  "stage_name": "ready",
   "architecture": 5,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "prompt_rewritten": false,
   "v4_hardened": true,
-  "call": "Designate B2B_API (SGD 27.74 M), FAST_CORP (SGD 23.01 M), GIG_PAY (SGD 26.95 M), and TRADE_REM (SGD 26.92 M) into 2028 Mandatory Remediation Escrow (>= SGD 20.00 M, no cap) under Straits Interbank Clearing Board Risk Escrow Directive SIC-BRC-2028-07; keep ECOM_CARD (13.63 M), LUX_ACQ (17.40 M), PAYNOW_RET (16.81 M), SGQR_MERCH (17.02 M), and TREAS_SWEEP (17.71 M) on Routine Surveillance.",
-  "resume": "Stage 2 DESIGN (Architecture 5) complete: core.py passes 35/35 CORE PASS level 5 across 5/5 consecutive seeds (3805..3809), 64/64 Cartesian variants (0 flips, min clearance 9.52x spread), 6/6 +/-20% forcing perturbations, 0/27 band leakage, 64x archive falsification separation, and 0 construction tells; guard.py and skeleton.py 0 BLOCK; prompt.txt 361 chars 0/9 template signals. Ready to commit DRAWN and enter Stage 3 (build pack, regenerate effort.json/figures.json/checks.py, goldens xlsx+docx, submission.md).",
+  "call": "Designate B2B_API (SGD 27.74 M), FAST_CORP (SGD 22.99 M), GIG_PAY (SGD 26.94 M), and TRADE_REM (SGD 26.92 M) into 2028 Mandatory Remediation Escrow (>= SGD 20.00 M, no cap) under Straits Interbank Clearing Board Risk Escrow Directive SIC-BRC-2028-07; keep ECOM_CARD (13.64 M), LUX_ACQ (17.40 M), PAYNOW_RET (16.83 M), SGQR_MERCH (16.99 M), and TREAS_SWEEP (17.73 M) on Routine Surveillance.",
+  "resume": "Stage 5 READY (architecture 5): Straits Interbank Clearing Pte. Ltd. (Singapore, SGD M, 9 payment corridors >= SGD 20.00 M escrow threshold, xlsx+docx, three multi-dimensional self-confirming-decoy open lessons: common_error_benchmark + second_channel_past_plateau + staggered_conversion_at_renewal). Pass-2 isolated leak-reader NO LEAK + Pass-2 determinism-judge DETERMINISTIC / APPROVE (128 figures, 0 mismatches, 0 unpinned forks, 0/64 Cartesian flips, 6/6 structural +/-20% forcing, Strongest Rival 0/12 out-of-band, Fix: none), 15/15 gates.py PASS (0 FAIL), audit_containers 0 FAIL / 0 WARN, 312/312 figures, 0 em dashes, CLEAR READY in audit-queue. Ready for author voice rewrite and platform upload.",
   "archived_architectures": [
     {
       "architecture": 4,
@@ -401,5 +401,87 @@
     "verdict": "PASS (voice-check.py exit 0, 361 chars, 0/9 templating signals, 0 FAIL, 1 benign deliverable formats WARN for formal MAS supervisory Word memo docx)",
     "date": "2026-12-12"
   },
+  "md5": {
+    "prompt.txt": "e2b98ecb8d76e9588b0023f93387df22",
+    "target.zip": "ce6c61d14fd0b497329a28b56d49074f",
+    "golden.zip": "0e37a1f43810b6276b543beded6d52f4",
+    "submission.md": "4cbb907b997a803001008120b85dc703"
+  },
+  "stage4_pass1_fixes": {
+    "date": "2026-12-12",
+    "pass1_reports_archived": [
+      "task38/determinism_check_report_pass1.md",
+      "task38/leak_check_report_pass1.md"
+    ],
+    "leak_reader_fixes": [
+      "Replaced §4.1 methodological coaching clause in straits_escrow_directive_2028.pdf with neutral WHAT-only Board governance attestation; Sweep 5 announcements clean.",
+      "Replaced §1.4 explicit distractor-filename giveaway in straits_escrow_directive_2028.pdf with generic scope boundary; added explicit anti-leak assertions in checks.py and verify.py."
+    ],
+    "determinism_judge_fixes": [
+      "Step 1.2: computed exact gross-suspense float share (91.41%, SGD 1,001.72 M / SGD 1,095.84 M; 92.51% of float plus net write-offs) and clean 216 pool-month raw rate correlation (r = -0.0973) in analysis.py/figures.json and mirrored in submission.md and goldens.",
+      "Step 1.3: relabeled primary Stream 1 estimator to unweighted rate-form OLS deconvolution (equivalently dollar-level WLS weighted by 1 / pool_vol^2), noting pool-volume-weighted rate-form WLS cross-check (TRADE_REM 12.84 M, B2B_API 11.47 M).",
+      "Step 2.3 & Step 3.3: computed and stated exact data-forced refutation statistics (Step 2.3 pre-plateau mean_exc_bps = 0.0001 + 0.0376 * mean_erp_bps, r = 0.878, p = 0.0018, 34.3% neg daily diffs on k <= 5.0 / 27.2% overall, pre-plateau k slope p = 0.853; Step 3.3 exact month-end snapshot closure <= 5e-7, stationary 2027 month-end FAST_CORP FIDO2 rates Jan 1.415 vs Dec 1.384 bps SD 0.122 vs mid-month Jan spike 2.528 bps SD 0.342).",
+      "Combine item 3 & Alternatives: named exact 4 estimators per step in the 64-combo grid with both max deviation (0.540 M, 9.11x) and full min-to-max range (0.762 M on B2B_API 27.20-27.96 M, 6.62x full range / 5.90x worst-case), named exact 6 +/-20% structural parameter forcing perturbations (theta, beta, p_grace -> min margin 1.89 M; simultaneous 3-channel 1.36 M; direct u_2028 0.68 M), and stated exact normalized composite diagnostic formula and scales (0.0509 bps, 0.0500 bps/k, 2.8346 pp -> 1.07 vs 69.72 / 63.51)."
+    ],
+    "unchanged_invariants": "All 10 CSVs, corridor_operating_schedule_2028.xlsx, core.py, prompt.txt, all 12 graded figures, all 27 bands, and the 4-corridor designation call {B2B_API, FAST_CORP, GIG_PAY, TRADE_REM} unchanged byte-for-byte.",
+    "scratch_refreshed": "/tmp/task38_v5_leak_scratch"
+  },
+  "stage3_gates": {
+    "date": "2026-12-12",
+    "summary": "15 gates, 0 FAIL, 3 WARN",
+    "precut": "PASS (exit 0; 122 checks, 0 FAIL, 0 WARN)",
+    "effort": "PASS (exit 0; quick 10.0, careful 10.0, thorough 100.0; 1-lost 60, 2-lost 35, level 5, --check-note match)",
+    "tells": "PASS (exit 0; 0 construction tells)",
+    "voice": "WARN (exit 0; 0 FAIL, 1 benign docx deliverable formats WARN)",
+    "leak": "WARN (exit 1; 0 LEAK; Sweep 5 announcements clean; only benign domain-noun / forward credential expiry / docx REVIEW lines)",
+    "figures": "PASS (exit 0; 312 figures in graded blocks, 0 absent from generator/figures.json)",
+    "stump": "PASS (exit 0; no Architecture 5 platform response on file yet)",
+    "steps": "PASS (exit 0; 3 independent steps + Combine, each ending in Result; 6 valid routes, 2 wrong approaches)",
+    "containers": "PASS (exit 0; 0 FAIL, 0 WARN across target/, target.zip, golden/, golden.zip)",
+    "heart": "WARN (exit 0; 0 BLOCK; 3 benign WARNs on docx/house_lesson/house_shell)",
+    "surface": "PASS (exit 0; 0 BLOCK; exact 5 registered personas; 0/6 Arch 5 house-template tells)",
+    "checks": "PASS (exit 0; 57/57 assertions PASS, 0 FAIL)",
+    "verify": "PASS (exit 0; 17/17 independent zero-generator-import assertions PASS, 0.000000 step drift)",
+    "rebuild": "PASS (exit 0; two independent builds byte-identical)",
+    "cut": "PASS (exit 0; target.zip matches target/ byte-for-byte)",
+    "holistic_determinism_check": "CHECK PASS (exit 0; 12 files in target.zip; all 4 answer fields present)"
+  },
+  "leak": {
+    "verdict": "PASS",
+    "mechanical": "REVIEW (0 LEAK; Sweep 5 announcements clean; only benign generic banking terms in PDF, scheduled 2028-2031 nominal_expiry_date in credential registry, and Word memo deliverable)",
+    "reader_pass": 2,
+    "reader_verdict": "NO LEAK (Pass-2 isolated leak-reader verified §1.4 and §4.1 strictly neutral, all 6 questions clean, all 3 mechanical REVIEW items ruled harmless)",
+    "report": "task38/leak_check_report.md",
+    "date": "2026-12-12"
+  },
+  "judge": {
+    "mode": "determinism",
+    "pass": 2,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "correctness": "correct",
+    "figures_checked": 128,
+    "mismatches": 0,
+    "unpinned_forks": 0,
+    "giveaways": "none",
+    "rivals_checked": "18-row fork battery + Strongest Rival (Feasible GLS + daily softplus hinge + exposure-weighted KM & corridor RR -> identical 4-corridor designation at +2.30 M min margin, 0/12 out-of-band) + 64/64 Cartesian grid (0 flips, worst-case clearance-to-range >5.6x) + 6/6 +/-20% structural forcing (min margin >=1.89 M, simultaneous >=1.36 M) + 3-seed MC check; Fix: none",
+    "report": "task38/determinism_check_report.md",
+    "md5": {
+      "prompt.txt": "e2b98ecb8d76e9588b0023f93387df22",
+      "target.zip": "ce6c61d14fd0b497329a28b56d49074f",
+      "golden.zip": "0e37a1f43810b6276b543beded6d52f4",
+      "submission.md": "4cbb907b997a803001008120b85dc703"
+    },
+    "date": "2026-12-12"
+  },
+  "runs": {
+    "single_response": true,
+    "files": [],
+    "run_files_supplied": false,
+    "scores": {},
+    "history": [],
+    "void": []
+  },
+  "holistic": [],
   "updated": "2026-12-12"
 }

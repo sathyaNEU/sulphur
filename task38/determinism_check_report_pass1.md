@@ -1,212 +1,224 @@
-# Task 38 Determinism Audit Report (Holistic Audit v6, Determinism Mode)
+# Determinism Audit Report - task38 (Holistic Audit v6, Determinism Mode)
 
-In-house replay of the platform's Holistic Audit v6 (determinism mode), 2026-12-12; `prompt.txt` `63916666f6cc12e68c1e6f7a3a432b9b`, `target.zip` `c924a3cd7b475242f51388f5242b26cf`, `submission.md` `2215819e2ef7e1e6f9c8eb5f2a52d11b`; workspace `/tmp/holistic-task38-determinism-gyhhgjnj` (12 input files, pre-platform pass, no runs yet).
-
-## Executive Verdict
-
-- **Verdict:** `NOT_DETERMINISTIC` (`NEEDS_FIX`)
-- **Disposition:** `SEND_BACK` (surgical input-pack and mandate WHAT-pin fix required before live runs; no core analytical redesign needed; plus minor `FIX_NOW` edits to `submission.md` Alternatives Box)
-- **correctness:** `pass_with_minor_notes` (all 10 suites across all 3 channels, all 12 supplementary figures, all 3 F1/F2/F3 archive checks, and all 7 single/pair/triple shortcut drops reproduce cleanly under the author's tier-level evaluation rule; 1 unstated/unreproducible shortcut claim in Alternatives Box: "generous over-correction elects Suite G at CHF 136.52 M")
-- **figures_checked:** 84 (30 channel-suite projections + 10 combined totals + 12 supplementary figures and bands + 10 shortcut/decoy totals + 9 F1/F2/F3 archive discrepancy checks + 13 cleaning, fit, and sensitivity statistics)
-- **mismatches:** 1 unreproducible Alternatives Box shortcut figure (Suite G CHF 136.52 M "generous over-correction", specification unstated); 3 trivial specification/rounding deltas inside bands (Step 1 local RD h=2.2 quadratic variant gives F=27.58/C=7.90 vs claimed 27.46/8.44; Step 3 2026-2027 WLS gives F=27.98 vs claimed 27.80; Step 2 independent RNG draw streams give F=26.10-26.16 and baseline 25.96% vs claimed 26.16 and 25.77%)
-- **decision_reproduces:** `yes` under author's uniform vertical-tier point-mass rule (Suite F CHF 81.70 M to 81.74 M vs Suite J CHF 74.65 M to 74.67 M, margin +7.05 M to +7.07 M); **`NO` under 3 defensible Step 1 baseline/aggregation readings** (Forks M2, M3, M5 all flip the winner from Suite F to Suite C)
-- **determinism:** `not_pinned`
-- **unpinned_forks:** 1 structural Step 1 fork with 4 operationalizations (contradiction between December 2027 `cnp_merchant_monthly_2025_2027.csv` and `limmat_commercial_outlook_2028.xlsx`/`candidate_fraud_suites_2028.json` by -2.64 pp to +3.84 pp across the 6 decoy tiers, combined with unpinned merchant-level dispersion std=2.32-2.92 pp when evaluating the discontinuous crossing step function):
-  - **Fork M2** (apply JSON `cnp_challenge_increment_pp` to actual Dec 2027 merchant `challenge_rate_pct` in CSV, volume-weighted): Step 1 Suite F = CHF 6.05 M, Suite C = CHF 16.46 M; 3-channel total flips call to **Suite C (CHF 67.87 M vs Suite F CHF 60.30 M)**.
-  - **Fork M3** (apply JSON `cnp_challenge_increment_pp` to actual Dec 2027 CSV vertical-tier mean): Step 1 Suite F = CHF 18.99 M, Suite C = CHF 31.68 M; 3-channel total flips call to **Suite C (CHF 83.10 M vs Suite F CHF 73.23 M)**.
-  - **Fork M5** (accept Excel/JSON `dec_2027_deployed_3ds2_pct` as tier mean, preserve empirical Dec 2027 within-tier merchant dispersion std~2.6 pp recentered to that mean, and add `cnp_challenge_increment_pp`, respecting Jensen's inequality on `I(x >= R)`): Step 1 Suite F = CHF 6.40 M, Suite C = CHF 13.91 M; 3-channel total flips call to **Suite C (CHF 65.71 M vs Suite F CHF 60.89 M)**.
-  - **Fork M4** (reset actual Dec 2027 CSV merchants to uniform JSON `cnp_target_3ds2_challenge_rate_pct`): Step 1 Suite F = CHF 19.22 M (7.40 M outside band 26.62-28.28), Suite C = CHF -0.21 M (7.63 M outside band 7.42-8.64); total stays Suite F (CHF 73.46 M vs Suite J CHF 66.41 M) but every Step 1 graded figure leaves its band.
-- **giveaways:** `none` (0 method leaks and 0 recommendation/figure giveaways across all 12 input files, including raw PDF bytes and Excel XML)
-- **Part C verdict:** `PASS` (3 genuinely independent hard steps; every single-step and pairwise drop flips the winner; v6 rubric 15/25/25/25/10 prices any 2 lost steps at 0.35 < 0.50 and reflex at 0.10)
-- **Part D verdict (`OS-01`..`OS-55`):** `CLEAR_WITH_OS49_WATCH` (Step 1 `response_at_crossing_point` CLEAR of `OS-50`/`OS-05`; Step 3 `turnover_not_stock_driver` CLEAR of `OS-55`/`OS-24`/`OS-29`; Step 2 `queue_or_capacity_replay` analytically distinct from `OS-49` because textbook endogenous hour-of-day Erlang-C queueing ALSO fails identically to static at 84.99% vs 26.31% observed due to sub-hourly micro-burst clustering, though flagged with an explicit `OS-49` reviewer-adjacency watch note because `OS-49` explicitly cites "a queue, waiting times, network load")
+In-house replay of the platform's Holistic Audit v6 in determinism mode (Step 0, Part A, Part B, plus Gates A to E), 2026-12-12.
+- Workspace: `/tmp/holistic-task38-determinism-cmwdnz39` (`python3 .claude/skills/determinism-check/holistic.py task38 --mode determinism`, exit 0)
+- `prompt.txt` md5: `e2b98ecb8d76e9588b0023f93387df22`
+- `target.zip` md5: `4b9bb1810cbc1ded6295933ba335f869`
+- `submission.md` md5: `c04de740f2e8d4d191df1db904539d2c`
+- Input files audited: 12 shipped files under `inputs/` (strict isolation obeyed; `DESIGN_NOTE.md`, `generator/`, `figures.json`, `effort.json`, `pipeline.json`, `metadata.json`, `golden/`, `golden.zip`, stump answer, and prior reports were never read).
+- Scope note on `golden.zip` and Part D (OS-01..OS-55): Per `determinism-judge.md` Contract #3 (strict isolation) and Holistic Audit v6 ("You receive the author's written answer only, not their deliverable files"), `task38/golden.zip` was not opened or audited here. Per `determinism-judge.md` Rule #7 ("Never price difficulty: Part C, Part D and stump power belong to the build's own gates before the runs"), Part C, Part D, and OS-01..OS-55 closed-strategy pricing are not scored in determinism mode; they belong to `precut.py`, `effort.py`, and `fingerprint/guard.py` before the platform runs.
 
 ---
 
-## Step 0: Pre-Flight (Completeness, Input Parity, and Giveaways)
+## Executive Verdict & Audit Summary
 
-1. **Answer present:** PASS. Final Recommendation, Supplementary Questions (CSV ranking, 12 graded stream figures with explicit bands, backup workbook description), Step-by-Step (labeled `Independent step 1`, `Independent step 2`, `Independent step 3`, `Combine`), and Alternatives Box (6 valid routes, 2 wrong approaches) all contain concrete computed values.
-2. **Input parity:** PASS. All 12 files in `inputs/` match Limmat Merchant Clearing AG (Zurich/Basel, Switzerland, Mandate `LMC-BRM-2028-03`, as-of 31 December 2027, 2025-2027 operational records, 2028 evaluation, CHF M, Suite A through Suite J):
-   - `limmat_board_risk_mandate_2028.pdf` (65.4 KB, 2 pages; extracted both visually/OCR and raw bytes)
-   - `candidate_fraud_suites_2028.json` (17.3 KB; 10 suites, Dec 2027 baseline, CHF 8.5 M envelope)
-   - `limmat_commercial_outlook_2028.xlsx` (10.6 KB; 3 sheets: `CNP_Volume_2028`, `BustOut_Outlook_2028`, `Wire_Corridor_Notes`; verified all cells and formulas)
-   - `cnp_merchant_monthly_2025_2027.csv` (26,602 rows), `swiss_scheme_quarterly_telemetry.csv` (204 rows)
-   - `instant_wire_alerts_2025_2027.csv` (35,042 rows), `recall_settlement_log_2025_2027.csv` (24,804 rows), `desk_shift_roster_2028.csv` (168 rows)
-   - `portfolio_bustout_monthly_2025_2027.csv` (1,457 rows), `merchant_lifecycle_events_2025_2027.csv` (111,651 rows)
-   - Unlabelled distractors excluded by Mandate Section 1.3: `scheme_interchange_rebates_2027.csv` (240 rows, CHF 6.50 M rebates) and `zurich_hq_office_leases_2027.csv` (180 rows, CHF 4.74 M facility rent).
-3. **Giveaways and method-leak audit (`limmat_board_risk_mandate_2028.pdf` and all 12 files):** PASS. Raw-byte scan of `limmat_board_risk_mandate_2028.pdf` and XML scan of `limmat_commercial_outlook_2028.xlsx` returned zero hits for any golden figure (`81.74`, `27.45`, `26.16`, `28.12`), any suite recommendation, or any statistical/modeling hint (`TWFE`, `spline`, `Erlang`, `FIFO`, `Huber`, `WLS`, `OLS`, `churn`, `opening`, `closure`, `crossing`, `benchmark`, `micro-burst`, `logistic`, `Weibull`, `seed`, `380401`). Mandate Section 3.2 specifies the operational SOP ("analysts pick up flagged alerts strictly in arrival-time order and complete any review already in progress prior to shift handover under the published 2028 hourly staffing roster") as a clean business-rule WHAT pin without hinting at micro-burst queuing or decay functions. Mandate Section 4.1 ("remain consistent with observable historical dynamics across the closed 2025 through 2027 operational archives rather than rely solely on summary in-sample fit") states a general governance principle with zero method leak.
+- **Verdict**: `DETERMINISTIC`
+- **Disposition**: `FIX_NOW` (answer-block edits only in `submission.md`; zero changes needed to `prompt.txt` or `target.zip`)
+- **correctness**: `correct` (all 12 graded supplementary figures, all 27 corridor-stream projections, all 9 corridor totals, the 4-corridor designation and 5-corridor routine-surveillance call, all 5 data-cleaning counts, exact exposure closure, F1/F2/F3 diagnostics, drop-step independence figures, all 6 valid routes, and both wrong approaches reproduce from the shipped files; four non-decisive answer-block precision/rebuild wording defects in `submission.md` are listed under `must_fix` below)
+- **figures_checked**: 94 distinct numerical claims verified directly in code (`python3 -I`) from the 12 shipped input files (all 27 corridor-stream values, 9 corridor totals, 2 aggregate totals, 12 supplementary band checks, 15 row-cleaning and closure counts, 9 closed-archive diagnostic values, 14 shortcut/drop-step/wrong-approach figures, and 6 valid-route figures plus 64 Cartesian combinations and 16 +/-20% structural perturbations)
+- **mismatches**: 5 minor non-decisive prose/summary mismatches in `submission.md` Step-by-Step and Combine (zero mismatches on any graded supplementary figure, corridor total, or designation decision):
+  1. Step 1.2 states "92.51% of gross suspense is self-clearing T+1 to T+3 holiday float"; from `nostro_settlement_suspense_2025_2027.csv` (37,913 valid rows), T+1 to T+3 float (`SGD 1,001.717 M`) is `91.41%` of total gross suspense (`SGD 1,095.841 M`). The `92.51%` figure (`92.5088%`) is `T1-T3 float / (T1-T3 float + aged net write-offs)` (`1,001.717 / (1,001.717 + 81.117)`), omitting `SGD 13.006 M` of principal recovered on `PARTIAL_RECOVERY` entries from the gross denominator (total recovered / total gross suspense is `92.60%`).
+  2. Step 1.2 states raw gross Nostro suspense correlates with formal disputes at `r = -0.0984`; code over the 216 clean pool-months gives `r = -0.0973` (`pool gross_susp_bps` vs `pool_formal_bps`; `-0.0966` vs `consortium_dispute_bps`). Direction and near-zero magnitude agree, with a `0.0011` rounding/definition drift.
+  3. Step 1.3 labels the primary Stream 1 estimator "rate-form WLS deconvolution"; exact reproduction of all 9 Stream 1 figures (`12.82`, `11.35`, `5.23`, `5.16`, etc.), `F1 = 1.574 bps`, and off-rail rates `0.314 to 3.210 bps` comes from unweighted rate-form OLS (equivalently dollar-level WLS weighted by `1 / pool_vol^2`). Pool-volume-weighted rate-form WLS (`w = pool_vol`) instead yields `TRADE_REM 12.84 M`, `B2B_API 11.47 M`, `F1 = 1.596 bps`, and rates `0.304 to 3.252 bps` (still inside all Step 1 bands and 0 flips).
+  4. Combine item 3 states 64-combo "max corridor spread SGD 0.540 M" and "minimum clearance 9.11x spread", plus unnamed "six +/-20% structural forcing perturbations" with "minimum margin SGD 0.68 M". Across the 4x4x4 Cartesian grid built from the Alternatives box's own four valid routes per step, `B2B_API` spread is `SGD 0.760 M` (`27.333 to 28.092 M`, since Step 1 alone spans `11.07 to 11.52 = 0.45 M` and Step 2 spans `10.53 to 10.82 = 0.29 M`), and minimum clearance to `SGD 20.00 M` is `4.64x` (`PAYNOW_RET`; `5.14x` `FAST_CORP`; `5.76x` `TREAS_SWEEP`) with 0 flips. Under structural parameter +/-20% perturbations (off-rail rates, post-plateau batch slopes, grace deferral prob/duration, early-replacement hazard, FIDO2 RR), all perturbations preserve the exact 4-corridor set with minimum margin `SGD 1.89 M to 1.92 M` (and `1.22 M` when all three channels move simultaneously); the `0.68 M` margin appears only when scaling the entire Stream 3 `+20%` (`TREAS_SWEEP = 19.32 M`), whereas scaling the entire Stream 3 `-20%` drops `FAST_CORP` to `19.71 M`.
+  5. Combine item 3 cites scalar "Composite closed-archive diagnostic error is 1.07 versus 69.72 for standard in-rail routes and 63.51 for one-step shortcuts" without stating the weighting/scaling formula combining `F1`, `F2`, and `F3` (while all three component diagnostics `F1`, `F2`, and `F3` reproduce cleanly).
+- **decision_reproduces**: `yes` (Designated: `B2B_API`, `FAST_CORP`, `GIG_PAY`, `TRADE_REM`; Routine Surveillance: `ECOM_CARD`, `LUX_ACQ`, `PAYNOW_RET`, `SGQR_MERCH`, `TREAS_SWEEP`)
+- **determinism**: `pinned`
+- **unpinned_forks**: `none` (0 flips across 38 adversarial forks and strongest rivals, 64 Cartesian combinations, and all structural +/-20% perturbations; every out-of-band rival is refuted by a directive rule or direct data check; two data-forced conventions in Steps 2.3 and 3.3 should be stated explicitly in `submission.md` so the blocks rebuild without guessing)
+- **giveaways**: `none`
 
 ---
 
-## Part A: Independent Recomputation and Correctness Audit
+## Step 0: Pre-Flight
 
-All figures below were independently derived in Python (`python3 -I`) directly from `inputs/` before comparing with the author's written blocks.
+1. **Answer present**: PASS. Final Recommendation, Supplementary Questions Answers (all 12 requested corridor-stream values with admissible bands), Step-by-Step Solution (labelled `Independent step 1`, `Independent step 2`, `Independent step 3`, `Combine`), and Alternatives box (6 valid routes + 2 wrong approaches) are all populated with computed figures.
+2. **Inputs belong to this task**: PASS. All 12 files belong to Straits Interbank Clearing Pte. Ltd. (Singapore), 2025-2027 operational archive evaluating calendar year 2028 across the exact 9 active corridors (`B2B_API`, `ECOM_CARD`, `FAST_CORP`, `GIG_PAY`, `LUX_ACQ`, `PAYNOW_RET`, `SGQR_MERCH`, `TRADE_REM`, `TREAS_SWEEP`) in SGD M under Board Risk Escrow Directive `SIC-BRC-2028-07` for MAS supervisory filing.
 
-### A.1 Data Cleaning and Reconciliation Counts
+---
 
-| Dataset | Raw Rows | Dedup Dropped | Out-of-Scope Dropped | Clean In-Scope Rows | Author Claim | Match |
-|---|---:|---:|---:|---:|---:|---|
-| `cnp_merchant_monthly_2025_2027.csv` | 26,602 | 337 | 345 (300 INACTIVE_PRE25, 23 TEST_SANDBOX, 22 CANCELLED) | 25,920 (720 merchants x 36 mo) | 25,920 (-337 dup, -345 excl) | EXACT |
-| `instant_wire_alerts_2025_2027.csv` | 35,042 | 416 | 0 | 34,626 | 34,626 (-416 retries) | EXACT |
-| `recall_settlement_log_2025_2027.csv` | 24,804 | 246 | 0 | 24,558 (0 sym-diff vs legacy baseline cutoffs; 0 FIFO violations) | 24,558 (-246 retries; 0 FIFO viol) | EXACT |
-| `portfolio_bustout_monthly_2025_2027.csv` | 1,457 | 17 | 0 | 1,440 (40 sub-portfolios x 36 mo) | 1,440 (-17 dup) | EXACT |
-| `merchant_lifecycle_events_2025_2027.csv` | 111,651 | 1,201 | 1,260 (1,200 INACTIVE_PRE25, 30 TEST_SANDBOX, 30 CANCELLED) | 109,190 (max mid-stock residual 0.0000) | 109,190 (-1,201 dup, -1,260 excl; resid 0.0000) | EXACT |
+## Part A: Solution Correctness (Derive, Then Compare)
 
-Cross-file baseline checks:
-- `swiss_scheme_quarterly_telemetry.csv` (`2028_OUTLOOK`) matches `limmat_commercial_outlook_2028.xlsx` (`CNP_Volume_2028.scheme_2028_market_3ds2_pct`) with max abs diff = `0.0000`.
-- `limmat_commercial_outlook_2028.xlsx` (`CNP_Volume_2028.dec_2027_deployed_3ds2_pct`) matches `candidate_fraud_suites_2028.json` (`dec_2027_baseline.cnp_3ds2_challenge_rate_pct`) with max abs diff = `0.0000`.
-- **CRITICAL CONTRADICTION FOUND (carried to Part B):** December 2027 actual `challenge_rate_pct` in `cnp_merchant_monthly_2025_2027.csv` (`month_date = 2027-12-31`, 720 active merchants) disagrees with `dec_2027_deployed_3ds2_pct` in Excel and JSON by `-2.64 pp` to `+3.84 pp` across the 6 decoy vertical-tiers (`subscriptions_saas_prime`: 19.06% CSV vs 15.22% Excel/JSON; `luxury_retail_prime`: 13.52% vs 10.06%; `luxury_retail_growth`: 15.84% vs 12.52%; `marketplace_sellers_prime`: 10.02% vs 12.66%; `marketplace_sellers_growth`: 13.46% vs 15.67%; `subscriptions_saas_growth`: 7.41% vs 9.18%).
+### A.1 Data Hygiene, Grain, and Accounting Closure Verification
 
-### A.2 Ten-Suite Channel Breakdown and Combined Ranking (CHF M, 2028 Annual)
+All five transactional CSVs contain realistic Layer 1 formatting variation (mixed `YYYY-MM-DD` and `DD/MM/YYYY` dates, `"SGD "` currency prefixes and comma thousand separators on selected rows, exact retry duplicates, and out-of-scope status rows). All date parsing is unambiguous (`DD/MM/YYYY` Singapore format verified via day > 12 entries), zero duplicate IDs have conflicting field payloads, and zero records violate the 31 December 2027 as-of cutoff.
 
-Under the author's vertical-tier point evaluation for Step 1 (balanced merchant + calendar-month TWFE: below-benchmark slope `-1.1791 bps/pp`, above-benchmark slope `-0.5575 bps/pp`, 12 vertical-specific `x >= R` crossing jumps from `-25.99` to `-42.28 bps`), Step 2 second-by-second non-preemptive 8-slot FIFO shift-roster replay (empirical corridor handling times with means `10.06`, `10.50`, `6.97`, `7.19` min; 3-param logistic recovery `R_max=0.8829`, `D50=21.89` min, `kappa=0.2700`; 3-year total / 3), and Step 3 per-segment zero-intercept OLS on `(active_merchants, openings, closures)`:
+| File | Raw Rows | Exact ID Retries | Excluded Status Rows (post-dedup) | Clean In-Scope Rows | Author Claim | Match |
+|---|---:|---:|---|---:|---:|---|
+| `dispute_chargeback_ledger_2025_2027.csv` | 2,006 | 26 | 36 (`INACTIVE_PRE25`: 24, `CANCELLED`: 6, `TEST_SANDBOX`: 6) | 1,944 | 1,944 (-26 retries, -36 excl) | Exact |
+| `nostro_settlement_suspense_2025_2027.csv` | 38,556 | 457 | 186 (`CANCELLED`: 93, `TEST_SANDBOX`: 93) | 37,913 (33,171 T1-T3 + 4,742 aged) | 37,913 (-457, -186; 33,171 + 4,742) | Exact |
+| `velocity_rule_anomaly_panel_2025_2027.csv` | 1,326 | 16 | 14 (`CANCELLED`: 7, `TEST_SANDBOX`: 7) | 1,296 | 1,296 (-16, -14) | Exact |
+| `batch_subaccount_settlement_2025_2027.csv` | 26,640 | 316 | 144 (`CANCELLED`: 72, `TEST_SANDBOX`: 72) | 26,180 | 26,180 (-316, -144) | Exact |
+| `corp_credential_renewal_registry_2025_2027.csv` | 38,244 | 414 | 168 (`INACTIVE_PRE25`: 110, `CANCELLED`: 29, `TEST_SANDBOX`: 29) | 37,662 (21,600 standing: 21,564 `ACTIVE` + 36 `ACTIVE_GRACE`) | 37,662 (21,600 standing; -414, -168) | Exact |
 
-| Rank | Suite | Step 1 (Recomp / Author) | Step 2 (Recomp / Author) | Step 3 (Recomp / Author) | Total (Recomp / Author) | Step 1 / 2 / 3 Band Check |
-|---:|---|---:|---:|---:|---:|---|
-| 1 | **Suite F** | **27.45 / 27.45** | **26.12 / 26.16** | **28.12 / 28.12** | **81.70 / 81.74** | All inside (26.62-28.28 / 25.37-26.95 / 27.27-28.97) |
-| 2 | Suite J | 23.06 / 23.06 | 23.89 / 23.91 | 27.70 / 27.70 | 74.65 / 74.67 | Exact / 0.02 MC / Exact |
-| 3 | Suite G | 38.81 / 38.81 | 18.25 / 18.29 | 16.94 / 16.94 | 74.00 / 74.04 | Exact / 0.04 MC / Exact |
-| 4 | Suite E | 23.13 / 23.13 | 26.53 / 26.50 | 17.52 / 17.52 | 67.17 / 67.14 | Step 3 inside (16.99-18.05) |
-| 5 | Suite D | 23.11 / 23.11 | 16.15 / 16.18 | 24.44 / 24.44 | 63.69 / 63.72 | Step 2 inside (15.44-16.91) |
-| 6 | Suite C | 8.03 / 8.03 | 26.42 / 26.45 | 24.99 / 24.99 | 59.44 / 59.47 | Step 1 inside (7.42-8.64) |
-| 7 | Suite I | 16.74 / 16.74 | 12.77 / 12.78 | 19.93 / 19.93 | 49.44 / 49.45 | Exact / 0.01 MC / Exact |
-| 8 | Suite B | 12.56 / 12.56 | 13.40 / 13.39 | 18.07 / 18.07 | 44.03 / 44.03 | All inside (12.15-12.98 / 12.59-14.20 / 17.52-18.62) |
-| 9 | Suite H | 11.53 / 11.53 | 12.65 / 12.65 | 18.57 / 18.57 | 42.75 / 42.75 | Exact |
-| 10 | Suite A | 2.98 / 2.98 | 6.76 / 6.76 | 17.21 / 17.21 | 26.95 / 26.95 | All inside (2.44-3.52 / 6.01-7.50 / 16.69-17.73) |
+Cross-file grain and accounting checks:
+- `clearing_pool_corridor_mix_2025_2027.csv` (1,944 rows = 6 pools x 9 corridors x 36 months): routing shares sum to `1.000000` (min `0.999999`, max `1.000001`); routed volumes reconcile to `pool_total_volume_sgd_m` (max abs diff `0.0002 M`) and to `dispute_chargeback_ledger_2025_2027.csv` and `velocity_rule_anomaly_panel_2025_2027.csv` cleared volumes (max abs diff `0.0002 M`).
+- `corp_credential_renewal_registry_2025_2027.csv` active month-end snapshot (`issue_date <= month_end` and `renewal_event_date is null or > month_end`) closes exactly onto `corp_treasury_ato_monthly_2025_2027.csv` `legacy_exposure_share` across all 324 corridor-months: max abs discrepancy `0.00000050` (matches author's `0.000000`).
+- Zero post-cutoff leakage: `0` dates after `2027-12-31` in `DCL`, `NSS` (`entry_date` and `clear_date`), or `CRD` (`issue_date` and `renewal_event_date`); `0` negative suspense values; `0` rows where `recovered_sgd > suspense_sgd`; `0` `ACTIVE` credentials with `nominal_expiry_date <= 2027-12-31`.
+- Distractors (`marina_bay_datacentre_leases_2027.csv`, 189 rows, SGD 2.788 M leases; `mas_liquidity_facility_fees_2027.csv`, 219 rows, SGD 2.731 M facility fees) contain no `corridor_id` and are explicitly excluded by `straits_escrow_directive_2028.pdf` Section 1.4.
 
-- Step 1 and Step 3 match the author to **0.00 CHF M across all 10 suites**.
-- Step 2 exact replay of `recall_settlement_log_2025_2027.csv` using observed handling times achieves `max |start_sim - start_obs| = 0.0000 sec` across all 24,558 historical cases. Across 10 independent Monte Carlo seeds (380401..380408, 12345, 999999), empirical resampling gives Suite F in `26.103 to 26.159 M` (author `26.16 M`), Suite A `6.727-6.760 M` (`6.76`), Suite B `13.364-13.412 M` (`13.39`), Suite D `16.121-16.179 M` (`16.18`).
-- Internal consistency: all figures match identically across Final Recommendation, Supplementary Answers, and Step-by-Step; unrounded components sum to the stated totals (Suite F vs Suite J lead = CHF 7.05 M to 7.07 M).
+### A.2 Primary Nine-Corridor Derivation vs Author Figures (SGD M)
 
-### A.3 F1 / F2 / F3 Historical Archive Falsification Checks
+| Corridor | 2028 Vol (SGD B) | 2028 k | Derived S1 | Author S1 | Derived S2 | Author S2 | Derived S3 (int-mo) | Author S3 | Derived Total | Author Total | Decision |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `B2B_API` | 28 | 8.2 | 11.3505 (11.35) | 11.35 | 10.7693 (10.77) | 10.77 | 5.6225 (5.62) | 5.62 | 27.7423 (27.74) | 27.74 | DESIGNATE |
+| `GIG_PAY` | 22 | 8.5 | 6.0129 (6.01) | 6.01 | 14.0280 (14.03) | 14.03 | 6.9024 (6.90) | 6.90 | 26.9433 (26.94) | 26.94 | DESIGNATE |
+| `TRADE_REM` | 30 | 7.5 | 12.8197 (12.82) | 12.82 | 6.3150 (6.31*) | 6.31 | 7.7884 (7.79) | 7.79 | 26.9231 (26.92) | 26.92 | DESIGNATE |
+| `FAST_CORP` | 36 | 7.2 | 3.0337 (3.03) | 3.03 | 3.5711 (3.57) | 3.57 | 16.3857 (16.39/16.38) | 16.38 | 22.9905 (22.99) | 22.99 | DESIGNATE |
+| `TREAS_SWEEP` | 38 | 7.0 | 4.9070 (4.91) | 4.91 | 4.8917 (4.89) | 4.89 | 7.9353 (7.94/7.93) | 7.93 | 17.7340 (17.73) | 17.73 | Routine |
+| `LUX_ACQ` | 20 | 7.0 | 5.0513 (5.05) | 5.05 | 4.8790 (4.88) | 4.88 | 7.4665 (7.47) | 7.47 | 17.3968 (17.40) | 17.40 | Routine |
+| `SGQR_MERCH` | 42 | 7.4 | 5.1643 (5.16) | 5.16 | 5.5890 (5.59) | 5.59 | 6.2394 (6.24) | 6.24 | 16.9927 (16.99) | 16.99 | Routine |
+| `PAYNOW_RET` | 48 | 7.2 | 5.2291 (5.23) | 5.23 | 5.1559 (5.16) | 5.16 | 6.4448 (6.44) | 6.44 | 16.8298 (16.83) | 16.83 | Routine |
+| `ECOM_CARD` | 24 | 7.0 | 4.1467 (4.15) | 4.15 | 4.3823 (4.38) | 4.38 | 5.1109 (5.11) | 5.11 | 13.6399 (13.64) | 13.64 | Routine |
+| **Designated Sum (4)** | 116 | - | 33.2168 | - | 34.6834 | - | 36.6990 | - | **104.5992 (104.60)** | **104.60** | Exact |
+| **All-Corridor Sum (9)** | 288 | 7.44 | 57.7152 | - | 59.5823 | - | 69.8959 | - | **187.1934 (187.19)** | **187.19** | Exact |
 
-| Check | Observable Archive Metric | Observed (Recomp / Author) | Golden Pred (Recomp / Author) | Reflex / Standard Pred (Recomp / Author) | Shortcut Pred (Recomp / Author) | Match |
-|---|---|---|---|---|---|---|
-| **F1** (Step 1) | Crossing (n=120) minus non-crossing (n=720) monthly `dy` for `dx in [0.5, 1.5]` pp | -36.24 / -36.24 bps | -36.13 / -36.13 bps (no time-FE diff; -36.20 w/ time-FE) | Linear: -0.63 / -0.63 bps; 5-knot spline: -0.93 to -1.52 / -1.21 bps | Pooled `y ~ x + above` (no FE): +4.75 / +4.75 bps (Suite F = -3.10 / -3.10 M) | EXACT |
-| **F2** (Step 2) | Legacy baseline confirmed-fraud recall recovery rate (`43.26M / 164.46M`) | 26.31% / 26.31% | 25.96% / 25.77% (seed-stream variance) | Static / Erlang-C / hourly-cap: 84.99%-85.00% / 85.00% (max 48-bin hourly rho=0.0771 / 0.077; 0 hours exceed cap) | Hourly-cap: 84.99% / 85.00% | EXACT |
-| **F3** (Step 3) | Near-zero-net-stock (`|net|/stock <= 3%`, n=1,055) top vs bottom churn quartile (264 vs 264) loss per 100 merchants | 10.22 / 10.22 k | 10.14 / 10.14 k | Stock rate: 1.76 / 1.76 k (mean R2=0.801 / 0.801); Stock+Vol OLS: 1.92 / 1.76 k | Pure gross-turnover ratio: 12.46 / 12.46 k (Suite A = 8.03 / 8.03 M) | EXACT |
-| **Composite** | `|F1 err| + |F2 err| + |F3 err|` | 0.00 | 0.52-0.71 / 0.711 | Direct reflex: 102.76 / 102.8; Rigorous std: 102.18 / 102.2 | Shortcuts: 101.92 / 101.9 | EXACT |
+Notes on internal consistency:
+- All 12 graded supplementary figures (`TRADE_REM 12.82`, `B2B_API 11.35`, `PAYNOW_RET 5.23`, `SGQR_MERCH 5.16` in Step 1; `GIG_PAY 14.03`, `B2B_API 10.77`, `TRADE_REM 6.31`, `TREAS_SWEEP 4.89` in Step 2; `FAST_CORP 16.38`, `TREAS_SWEEP 7.93`, `TRADE_REM 7.79`, `LUX_ACQ 7.47` in Step 3) match across Final Recommendation, Supplementary Answers, and Step-by-Step and agree with our independent derivation to `0.00-0.005 M`.
+- `FAST_CORP`'s displayed 2dp stream sum is `3.03 + 3.57 + 16.38 = 22.98`, whereas the unrounded sum `3.0337 + 3.5711 + 16.3857 = 22.9905` rounds to `22.99` (exact day-level roll-forward gives `16.3818` and total `22.9865 -> 22.99`), obeying Directive Section 2.2 ("Threshold comparisons govern on unrounded SGD M corridor totals").
 
-### A.4 Verification of Every Claimed Shortcut, Decoy Route, and Valid Route
+### A.3 Intermediate Parameters, Diagnostics, Valid Routes, and Wrong Approaches Verified in Code
 
-| Route Claimed in Step-by-Step / Alternatives Box | Recomputed Result (CHF M) | Author Claim (CHF M) | Verdict |
+| Claim / Route | Source Block | Author Value | Our Derived Value | Status |
+|---|---|---|---|---|
+| Benchmark vs formal disputes `r`, ratio | Step 1.2 | `r = 0.9976`, ratio `1.0029` | `r = 0.997647`, sum ratio `1.002948` | Exact |
+| Raw gross Nostro vs formal disputes `r` | Step 1.2 | `r = -0.0984` | `r = -0.0973` (216 pool-mo bps) | Minor drift (`0.0011`) |
+| Self-clearing T+1..T+3 share of gross suspense | Step 1.2 | `92.51%` (33,171 entries) | **`91.41%`** of gross suspense (`92.51%` is `T1-T3 / (T1-T3 + net_wo)`) | **Mismatch (prose denominator)** |
+| Design matrix `S` condition number | Step 1.3 | `3.38` | `3.3833` | Exact |
+| Step 1 off-rail rate range (unweighted rate OLS / dollar WLS `1/V^2`) | Step 1.3 | `0.314 to 3.210 bps` | `0.3142 to 3.2104 bps` | Exact (label fix needed) |
+| Closed-archive diagnostic `F1` (obs / golden / formal / pro-rata) | Step 1.2-1.3 | `1.527 / 1.574 / 0.000 / 0.316 bps` | `1.5266 / 1.5741 / 0.0000 / 0.3162 bps` | Exact |
+| Step 2 primary exp OOS `R^2` (2025-26 -> 2027) | Step 2.2 | `0.9746` | `0.974629` (shared decay `c = 0.75`) | Exact |
+| Raw pooled batch-rate vs `k` correlation `r` | Step 2.2 | `r = -0.0458` | `r = -0.045751` | Exact |
+| Benign commercial ERP share of gross batch outflows | Step 2.2 | `93.58%` | `93.5800%` (pre-plateau ERP baseline) | Exact |
+| Step 2 plateau knot `k_0` and displacement slopes | Step 2.3 | `k_0 = 5.10`, `0.169 to 1.354 bps/k` | `k_0 = 5.10` (0.05/0.10 grid; 0.01 min `5.11`), `0.1691 to 1.3542 bps/k` | Exact |
+| Closed-archive diagnostic `F2` (obs / golden / primary & linear) | Step 2.2-2.3 | `0.486 / 0.479 / 0.000 bps/k` | `0.4861 / 0.4791 / 0.0000 bps/k` | Exact |
+| Step 3 volume-weighted pooled FIDO2 RR & reduction | Step 3.2 | `RR = 0.1486` (`85.1%` reduction) | `RR = 0.148600` (`85.14%` reduction) | Exact |
+| 2027-H1 to 2027-H2 adoption CV MAE | Step 3.2 | `1.21 pp` | `1.2149 pp` | Exact |
+| Off-cycle early-replacement monthly hazards | Step 3.3 | `2.40%/mo` (STD) vs `0.31%/mo` (HSM) | `2.4017%/mo` (STD) vs `0.3096%/mo` (HSM) | Exact |
+| Settled 2025-26 grace deferral prob & mean duration | Step 3.3 | HSM `85.0%` (`10.4 mo`), STD `4.8%` (`4.1 mo`) | HSM `85.04%` (`10.41 mo`), STD `4.82%` (`4.06 mo`) | Exact |
+| Closed-archive diagnostic `F3` (obs / golden / trend & nom) | Step 3.2-3.3 | `85.04 / 85.04 / 0.00 pp` | `85.037 / 85.037 / 0.000 pp` | Exact |
+| Valid Route 1: Step 1 dollar-level OLS | Alternatives | `TRADE_REM 12.86`, `B2B_API 11.52` | `TRADE_REM 12.86`, `B2B_API 11.52` (in band, 0 flips) | Exact |
+| Valid Route 2: Step 1 2026-27 NNLS & Huber-IRLS | Alternatives | NNLS `12.80 / 11.44`; Huber `12.87 / 11.07` | NNLS `12.80 / 11.44`; Huber `12.87 / 11.07` (in band, 0 flips) | Exact |
+| Valid Route 3: Step 2 MM + softplus (`tau = 0.20`) | Alternatives | `GIG_PAY 14.05`, `B2B_API 10.79` | `GIG_PAY 14.00`, `B2B_API 10.65` (in band, 0 flips) | Reproduces in band |
+| Valid Route 4: Step 2 4-knot PWL + 2-stage & 2-yr Huber | Alternatives | PWL `13.88 / 10.53`; 2-yr Huber `13.98 / 10.82` | PWL `14.02 / 10.93` (hat-basis primary `3.83/2.13`); Huber `14.00 / 10.70` (in band, 0 flips) | Reproduces in band |
+| Valid Route 5: Step 3 full-archive KM & mean-point | Alternatives | KM `16.38 / 7.92`; mean-pt `16.32` | KM `16.38 / 7.92`; mean-pt `(10,4) + ewRR` `16.32 / 7.93` (in band, 0 flips) | Exact |
+| Valid Route 6: Step 3 recent 2026-27 subset | Alternatives | `FAST_CORP 16.21`, `TREAS_SWEEP 7.93` | `FAST_CORP 16.19-16.26`, `TREAS_SWEEP 7.91-7.92` (in band, 0 flips) | Reproduces in band |
+| Hurried Step 1 (formal disputes / benchmark only) | Step 1.2 | `TRADE_REM 3.78`, `B2B_API 2.36-2.37` | `TRADE_REM 3.78-3.79`, `B2B_API 2.36-2.37` | Exact |
+| Hurried Step 2 (primary velocity exp / 4-knot PWL) | Step 2.2 | `GIG_PAY 3.90 / 3.85`, `B2B_API 2.23 / 2.15` | Exp `3.90 / 2.23`; hat-4-knot PWL `3.83 / 2.13` | Exact / agrees |
+| Hurried Step 3 (2027 linear / logistic S-curve) | Step 3.2 | Lin `12.13 / 11.29 / 12.70`; Log `11.40 / 9.37 / 10.79` | Lin `12.13 / 11.29 / 12.70`; Log `11.37 / 9.39 / 10.74-10.80` | Exact / agrees |
+| Drop-step independence (drop S1 / S2 / S3) | Combine 2 | S1: `B2B 18.75`, `TRD 17.88`; S2: `B2B 19.21`, `GIG 16.82`; S3: `FAST 18.73`, `LUX 21.22`, `TRS 22.50` | S1: `18.75`, `17.88`; S2: `19.21`, `16.81`; S3: `18.73`, `21.22`, `22.50` | Exact |
+| Wrong Approach 1 (full in-rail reflex route) | Alternatives | `B2B 8.48-9.11`, `FAST 15.39-16.06`, `GIG 12.68-13.29`, `TRD 13.01-13.59` (0 desig) | Linear upper bound exact (`9.11 / 16.06 / 13.29 / 13.59`); logistic lower bound (`8.48-8.69 / 15.33 / 12.74 / 12.95`); 0 desig | Exact / agrees |
+| Wrong Approach 2 (pro-rata / pooled linear / nom expiry) | Alternatives | `TREAS_SWEEP 20.43`, `GIG_PAY 17.85`, `FAST_CORP 18.14` | `TREAS_SWEEP 20.43` (3-yr pool pro-rata), `GIG_PAY 17.85` (pooled linear), `FAST_CORP 18.14` (nominal expiry) | Exact |
+| 64 Cartesian combinations (spread & clearance) | Combine 3 | 0 flips, max spread `0.540 M`, min clearance `9.11x` | **0 flips**, max spread `0.760 M` (`B2B_API`), min clearance `4.64x` (`PAYNOW_RET`; `5.14x` `FAST_CORP`; `5.76x` `TREAS_SWEEP`) | **Mismatch on spread/clearance** |
+| Six +/-20% structural forcing perturbations | Combine 3 | 0 flips, min margin `0.68 M` | **0 flips**, min margin `1.89-1.92 M` on single-parameter +/-20% (`1.22 M` simultaneous); `0.68 M` only on entire S3 `+20%` (entire S3 `-20%` flips `FAST_CORP` to `19.71 M`) | **Mismatch / unnamed perturbations** |
+| Composite closed-archive diagnostic error | Combine 3 | `1.07` vs `69.72` vs `63.51` | Component errors `F1/F2/F3` reproduce cleanly; scalar weighting formula unstated | **Unstated formula** |
+
+---
+
+## Part B: Determinism Audit & Adversarial Fork Battery
+
+### B.1 Committed Answer and Deciding Steps
+
+- **Committed call**: Designate `B2B_API` (`SGD 27.74 M`), `GIG_PAY` (`SGD 26.94 M`), `TRADE_REM` (`SGD 26.92 M`), and `FAST_CORP` (`SGD 22.99 M`) into Mandatory Remediation Escrow; keep `TREAS_SWEEP` (`17.73 M`), `LUX_ACQ` (`17.40 M`), `SGQR_MERCH` (`16.99 M`), `PAYNOW_RET` (`16.83 M`), and `ECOM_CARD` (`13.64 M`) on Routine Surveillance.
+- **Three independent deciding steps**:
+  1. Step 1: Deconvolving aged net off-rail Nostro write-offs (`4,742` entries after stripping `33,171` self-clearing T+1 to T+3 float entries) across clearing pools via dynamic monthly routing shares (`S`, `cond = 3.38`).
+  2. Step 2: Separating routine commercial ERP payroll and supplier batching from post-plateau sub-threshold batch-split evasion (`k > k_0 approx 5.10`) alongside single-transfer velocity saturation.
+  3. Step 3: Rolling standing December 2027 legacy credentials forward across 2028 using tier-specific off-cycle early-replacement hazards and continuity grace deferral survival rather than extrapolating 2027 adoption curves or enforcing deterministic nominal expiry.
+
+### B.2 Comprehensive Adversarial Fork & Strongest-Rival Table (38 Forks Run in Code)
+
+Every fork below was executed in `python3 -I` on the shipped workspace files. For each row, `Call Flip` tests whether the 4-corridor designation set changes (`GOLD = {B2B_API, FAST_CORP, GIG_PAY, TRADE_REM}`), and `Band OOB` tests all 12 graded supplementary bands.
+
+| # | Step | Fork / Rival Specification | Source | Call Flip? | Closest Margin (SGD M) | Graded Supplementary Band OOB | Pin / Ruling |
+|---|---|---|---|---|---:|---|---|
+| 1 | S1 | Pool-volume-weighted rate-form WLS (`w = pool_vol`) | Choice point / Strongest rival | No | 2.20 (`TREAS_SWEEP` 17.80) | None (`TRD 12.84`, `B2B 11.47`) | Valid alternative inside all bands |
+| 2 | S1 | Dollar-level OLS (`w = pool_vol^2` on rates) | Box valid route #1 | No | 2.15 (`TREAS_SWEEP` 17.85) | None (`TRD 12.86`, `B2B 11.52`) | Valid alternative inside all bands |
+| 3 | S1 | 2026-2027 2-year NNLS rate deconvolution | Box valid route #2 | No | 2.25 (`TREAS_SWEEP` 17.75) | None (`TRD 12.80`, `B2B 11.44`) | Valid alternative inside all bands |
+| 4 | S1 | Huber-IRLS robust rate deconvolution | Box valid route #2b | No | 2.34 (`TREAS_SWEEP` 17.66) | None (`TRD 12.87`, `B2B 11.07`) | Valid alternative inside all bands |
+| 5 | S1 | Quasi-Poisson IRLS (identity link, `Var ~ mu`) | Strongest rival | No | 2.28 (`TREAS_SWEEP` 17.72) | None | Valid alternative inside all bands |
+| 6 | S1 | L1 / LAD median regression (rate-form) | Strongest rival | No | 2.35 (`TREAS_SWEEP` 17.65) | None | Valid alternative inside all bands |
+| 7 | S1 | Mild Ridge regularization (`alpha = 0.1`, rate-form) | Choice point | No | 2.21 (`TREAS_SWEEP` 17.79) | None | Valid alternative inside all bands |
+| 8 | S1 | Log-linear pool rate mixture (`log(y_bps) ~ S theta`) | Choice point (log vs linear) | No | 2.27 (`TREAS_SWEEP` 17.73) | `TRD 20.51`, `B2B 21.07`, `PAY 6.07`, `SGQ 5.50` | Ruled out by accounting identity: pool loss is additive mixture `sum_c s_pc r_c`, not geometric product (`exp(S theta)` violates mass conservation; sum of predicted write-offs diverges >50%) |
+| 9 | S1 | Formal dispute rate 2027-only + 3-yr deconvolution | Window fork | No | 2.22 (`TREAS_SWEEP` 17.78) | None | Valid alternative inside all bands |
+| 10 | S1 | 2027-only window for both formal & Nostro | Window fork | No | 2.16 (`TREAS_SWEEP` 17.84) | `SGQR_MERCH 5.44` (`[5.00, 5.32]`) | Pinned by Directive Section 1.2 ("drawing on closed operational records spanning 1 January 2025 through 31 December 2027"); discards 2/3 of pool-month sample |
+| 11 | S1 | Equal-weighted monthly `formal_bps` vs 3-yr VW | Weighting fork | No | 2.27 (`TREAS_SWEEP` 17.73) | None | Valid alternative inside all bands |
+| 12 | S1 | Exclude `PARTIAL_RECOVERY` (`AGED_WRITEOFF` only) | Boundary / censoring fork | No | 2.72 (`FAST_CORP` 22.72) | `TRD 10.45`, `B2B 8.56`, `PAY 4.52`, `SGQ 4.49` | Pinned by Directive Section 3.1 ("unrecovered bilateral off-rail settlement write-downs"); `PARTIAL_RECOVERY` has `SGD 25.40 M` verified unrecovered write-off (`clear_date` 14-38 days) |
+| 13 | S1 | Global pooled off-rail rate (`1.0065 bps`, no decon) | Pooled vs corridor fork | **Yes** | 0.15 (`TREAS_SWEEP` 19.85; drops `B2B` & `TRD`) | All 4 OOB (`TRD 6.80`, `B2B 5.18`, `PAY 8.55`, `SGQ 7.70`) | Ruled out by closed-archive data check `F1`: predicts `0.000 bps` vs observed `1.527 bps` (`z = 16.0`) |
+| 14 | S1 | Pool-level pro-rata allocation (monthly / 3-year) | Box wrong approach #2 | **Yes** | 0.18-0.43 (`TREAS_SWEEP` 20.18-20.43) | All 4 OOB | Ruled out by `F1`: predicts `0.316-0.470 bps` vs observed `1.527 bps` (`z = 12.7`) |
+| 15 | S1 | Formal disputes / benchmark only (omit off-rail) | Box wrong approach #1 | **Yes** | Drops `B2B` (18.75) & `TRD` (17.88) | All 4 OOB (`TRD 3.78`, `B2B 2.36`) | Ruled out by Directive Section 3.1 and `F1` (`0.000` vs `1.527 bps`) |
+| 16 | S2 | Rate-form joint ERP hinge (shared pay/sup, `k_0 = 5.10`) | Choice point (rate vs dollar) | No | 2.29 (`TREAS_SWEEP` 17.71) | None | Valid alternative inside all bands |
+| 17 | S2 | Rate-form corridor-ERP hinge (`k_0 = 5.10`) | Choice point | No | 2.29 (`TREAS_SWEEP` 17.71) | None | Valid alternative inside all bands |
+| 18 | S2 | Per-corridor FREE hinge knot `k_0,c` (dollar ERP) | Strongest rival | No | 2.36 (`TREAS_SWEEP` 17.64) | None | Valid alternative inside all bands (`k_0,c` clusters 4.75-5.60) |
+| 19 | S2 | Michaelis-Menten primary + softplus hinge (`tau = 0.20`) | Box valid route #3 | No | 2.20 (`TREAS_SWEEP` 17.80) | None (`GIG 14.00`, `B2B 10.65`) | Valid alternative inside all bands |
+| 20 | S2 | 4-knot PWL primary + 2-stage pre-plateau ERP | Box valid route #4 | No | 2.27 (`TREAS_SWEEP` 17.73) | None (`GIG 14.02`, `B2B 10.93`) | Valid alternative inside all bands |
+| 21 | S2 | 2026-2027 2-year Huber-IRLS hinge | Box valid route #4b | No | 2.35 (`TREAS_SWEEP` 17.65) | None (`GIG 14.00`, `B2B 10.70`) | Valid alternative inside all bands |
+| 22 | S2 | CV-tuned linear/quadratic B-spline GAM (`extrap='linear'`) | Strongest rival (GAM/spline) | No | 2.38-2.42 (`TREAS_SWEEP` 17.58-17.62) | None for deg 1 (3-4 knots) & deg 2 (3 knots) (`GIG 14.02-14.17`, `B2B 10.74-10.89`, `TRD 6.23-6.25`, `TRS 4.74-4.78`); deg 3 cubic undershoots `B2B` (`9.91-10.15`) past historical max `k = 7.92` | Valid deg 1-2 linear-extrap GAMs land inside all bands; cubic polynomial oscillation past max observed `k = 7.92` (`k_2028 = 8.20`) is standard boundary extrapolation artifact |
+| 23 | S2 | Local linear LOESS on `k > 5` ERP-stripped | Strongest rival | No | 2.46 (`TREAS_SWEEP` 17.54) | `TREAS_SWEEP 4.70` (`[4.74, 5.04]`, -0.04 M) | Only 10 observations for `TREAS_SWEEP` above `k = 5`; minor bandwidth edge (-0.8% below band); zero call impact |
+| 24 | S2 | Per-corridor 3-param exp primary + dollar hinge | Choice point | No | 2.27 (`TREAS_SWEEP` 17.73) | None | Valid alternative inside all bands |
+| 25 | S2 | Sub-tier level (1,296 rows) VW primary + hinge | Aggregation grain fork | No | 2.26 (`TREAS_SWEEP` 17.74) | None | Valid alternative inside all bands |
+| 26 | S2 | Dollar hinge + `erp_payroll_clients` control | Covariate fork | No | 2.28 (`TREAS_SWEEP` 17.72) | None | Valid alternative inside all bands |
+| 27 | S2 | Direct subtraction `(batch - pay - sup)` hinge, slope only | Operationalization fork | No | 2.36 (`TREAS_SWEEP` 17.64) | None | Valid alternative inside all bands |
+| 28 | S2 | Direct subtraction `(batch - pay - sup)`, intercept + slope (or no-int) | Strongest rival (operationalization) | No | 1.60-1.76 (`TREAS_SWEEP` 18.24-18.40) | `TREAS_SWEEP 5.40-5.56` (`[4.74, 5.04]`) | Refuted by data check: at `k <= 5.0`, `mean(batch - pay - sup) = 0.0001 + 0.0376 * mean_erp` (`r = 0.878, p = 0.0018`, zero intercept), `27.2%` of daily diffs are negative, and pre-plateau residuals have zero `k` slope (`p = 0.853`), proving the `+3.76%` gap is routine commercial ERP scale/noise excluded by Directive Section 3.2. (`FIX_NOW`: state this explicitly in Step 2.3!) |
+| 29 | S2 | Log-linear primary curve (`log(single_bps) ~ k`) + hinge | Log vs linear fork | No | 2.04 (`TREAS_SWEEP` 17.96) | `B2B 10.41`, `TRS 5.12` | Misspecified against saturation plateau (`single_bps` has positive asymptote `a_c > 0`, whereas `exp(ic + sl*k) -> 0`) |
+| 30 | S2 | Pooled single post-plateau hinge slope / pooled linear `k` | Pooled vs corridor / wrong #2 | **Yes** | 0.70 (`GIG_PAY` 19.30 / 17.85) | All 4 OOB | Ruled out by data (`GIG_PAY` kink `1.343 bps/k` vs `PAYNOW_RET` `0.129 bps/k`, >10x heterogeneity; pooled linear fails `F2`: `0.000` vs `0.486 bps/k`) |
+| 31 | S3 | Full-archive Kaplan-Meier right-censored grace survival | Box valid route #5 | No | 2.28 (`TREAS_SWEEP` 17.72) | None (`FAST 16.38`, `TRS 7.92`) | Valid alternative inside all bands |
+| 32 | S3 | Mean-duration point deferral `(10, 4 mo)` + corridor-avg RR | Box valid route #5b | No | 2.27 (`TREAS_SWEEP` 17.73) | None (`FAST 16.32`, `TRS 7.93`) | Valid alternative inside all bands |
+| 33 | S3 | Recent 2026-2027 renewal & ATO subset | Box valid route #6 | No | 2.29 (`TREAS_SWEEP` 17.71) | None (`FAST 16.19-16.26`, `TRS 7.91-7.92`) | Valid alternative inside all bands |
+| 34 | S3 | Off-cycle hazard STOPS during grace (`(1-h)^t_exp * S_grace`) | Hazard modeling fork | No | 2.26 (`TREAS_SWEEP` 17.74) | None (`FAST 16.47`, `TRS 7.94`) | Valid alternative inside all bands |
+| 35 | S3 | Exposure-weighted hazard & KM + corridor-specific hazard & grace + 2027-only hazard & ATO + corridor FIDO2 bps + Weibull grace + leap-year calendar weights + historical seasonal vol weights | Strongest rivals (8 separate runs) | No | 2.12-2.28 | **None across all 8 rivals!** | All 8 rivals land cleanly inside all 4 Step 3 bands with 0 flips |
+| 36 | S3 | Binomial account-level Monte Carlo simulation (`seeds = 42, 101, 2028`) | Stochastic / seed fork | No | 2.25-2.29 | **None across all 3 seeds!** | Deterministic closed-form primary; stochastic MC holds call and all bands across 3 seeds |
+| 37 | S3 | Mid-month (15th) / 10-day continuous 2028 integration | Timing convention fork | No | 1.90-1.97 (`TREAS_SWEEP` 18.03-18.10) | `TRS 8.24-8.31` (`[7.69, 8.18]`), `LUX 7.72-7.79` (`[7.24, 7.70]`) | Refuted by historical ledger accounting identity: `corp_treasury_ato_monthly_2025_2027.csv` reports exact month-end snapshots (`max diff 5e-7`), and 2027 `fido2_bps` is stationary under month-end (`FAST` Jan 1.415 vs Dec 1.384, SD 0.122) but produces a spurious ~2x Jan 2027 spike under 15th-of-month (`FAST` Jan 2.528 vs Dec 1.434, SD 0.342; `TRS` Jan 1.202 vs Dec 0.753). (`FIX_NOW`: state month-end convention explicitly in Step 3.3!) |
+| 38 | S3 / TOT | 2027 linear/logistic adoption extrapolation; nominal expiry; 2dp intermediate rounding | Box wrong #1-2 & rounding fork | **Yes** (trend & nom); No (2dp round) | `FAST 18.73 / 17.97 / 18.14` (flips); 2dp round `2.27` (no flip, OOB none) | Trend & nom all OOB; 2dp round none | Trend & nominal expiry ruled out by Directive Section 3.3 and `F3` (`0.00` vs `85.04 pp`); unrounded summing pinned by Directive Section 2.2 |
+
+### B.3 Convention Check (Part B Step 5)
+
+Every deciding convention was searched both ways across `prompt.txt`, `straits_escrow_directive_2028.pdf`, `corridor_operating_schedule_2028.xlsx`, and all 10 CSVs:
+1. **Escrow threshold, uncapped set, and unrounded comparison** (`TotalLoss_2028 >= SGD 20.00 M`): **stated** (`straits_escrow_directive_2028.pdf` Sections 2.1-2.2 and `corridor_operating_schedule_2028.xlsx` `Governance_Notes` R11).
+2. **Record deduplication, inactive/cancelled/sandbox exclusion, distractor exclusion**: **stated** (Directive Sections 1.3-1.4).
+3. **Exclusion of T+1..T+3 holiday float and inclusion of unrecovered off-rail write-downs (`AGED_WRITEOFF` + `PARTIAL_RECOVERY`)**: **stated** (Directive Section 3.1) and **forced** (`T1-T3` net write-off = `0.00` identically; `PARTIAL_RECOVERY` clears in 14-38 days with `SGD 25.40 M` unrecovered loss; `F1 = 1.527 bps`).
+4. **Exclusion of commercial ERP payroll/supplier baseline (including the `+3.76%` pre-plateau ERP proportionality gap) from Stream 2**: **stated** (Directive Section 3.2) and **forced** by data (`mean_exc = 0.0001 + 0.0376 * mean_erp`, `r = 0.878, p = 0.0018`, `27.2%` negative daily diffs, zero pre-plateau `k` slope `p = 0.853`).
+5. **Month-end exposure snapshot convention in Stream 3**: **forced** by data (`corp_treasury_ato_monthly_2025_2027.csv` matches month-end registry snapshot to `5e-7`, and 2027 `fido2_bps` exhibits a spurious 2x Jan 2027 spike under mid-month shares vs stationary rates under month-end shares).
+6. **Continuity deferral and off-cycle replacement without retroactive revocation**: **stated** (Directive Section 3.3) and **forced** (`F3 = 85.04 pp`).
+- Zero unstated or contradicted deciding rules exist.
+
+### B.4 Prompt-Instruction Replay (Part B Step 6)
+
+| Prompt Sentence | Literal Solver Action | Author Compliance | Status |
 |---|---|---|---|
-| Drop Step 1 only (linear TWFE `-6.43 bps/pp`) | **Suite C 73.44** vs Suite F 60.50 (S1: F 6.25, B 22.34, C 22.03) | **Suite C 73.47** vs Suite F 60.54 (S1: F 6.25, B 22.34, C 22.03) | REPRODUCES |
-| Drop Step 1 only (5-knot quadratic B-spline, R2=0.930) | **Suite C 75.51** vs Suite F 60.85 (S1: F 6.60, B 24.35, C 24.10) | **Suite C** (S1: F 6.58, B 24.33, C 24.11) | REPRODUCES |
-| Drop Step 2 only (static / Erlang-C / hourly cap) | **Suite D 106.68** vs Suite F 87.99 (S2: F 32.44, B 56.39, D 59.19) | **Suite D 106.75** vs Suite F 88.02 (S2: F 32.45, B 56.40, D 59.20) | REPRODUCES |
-| Drop Step 3 only (standing-stock rate) | **Suite E 83.89** vs Suite F 75.66 (S3: F 22.08, B 34.49, E 34.24) | **Suite E 83.86** vs Suite F 75.70 (S3: F 22.08, B 34.49, E 34.24) | REPRODUCES |
-| Drop Step 3 only (stock+volume OLS) | **Suite E 83.60** vs Suite F 75.53 (S3: F 21.95, B 34.19, E 33.94) | (S3: F 21.95, B 34.19, E 33.94) | REPRODUCES |
-| Drop Step 1 + Step 2 | **Suite B 96.75** vs Suite F 66.79 | **Suite B 96.82** | REPRODUCES |
-| Drop Step 1 + Step 3 | **Suite B 70.22** vs Suite F 54.46 | **Suite B 70.22** | REPRODUCES |
-| Drop Step 2 + Step 3 | **Suite I 103.72** vs Suite F 81.95 | **Suite I 103.78** | REPRODUCES |
-| Direct reflex (all 3 dropped: lin + static + stock) | **Suite B 113.17** vs Suite F 60.75 | **Suite B 113.23** vs Suite F 60.78 | REPRODUCES |
-| Rigorous standard (5-knot spline + Erlang-C + stock+vol) | **Suite B 114.88** vs Suite F 60.97 | **Suite B 114.93** vs Suite F 60.97 | REPRODUCES |
-| Valid Route 1: Step 1 first-difference crossing | F 27.47, A 3.40, B 12.90, C 8.52 (Suite F wins) | F 27.45, A 3.41, B 12.90, C 8.52 | REPRODUCES |
-| Valid Route 2: Step 1 local RD (`|x-R|<=2.2`, quad) + 26-27 vol-wtd TWFE | Local RD (TWFE `gap^2`): F 27.58, C 7.90 (quad eval: F 27.12, C 8.13); 26-27 vol-wtd: F 27.26, C 8.26 (Suite F wins) | Local RD: F 27.46, C 8.44; 26-27 vol-wtd: F 27.26, C 8.26 | REPRODUCES (minor quad spec note) |
-| Valid Route 3: Step 2 MLE Gamma + 2-min monotone-binned | F 26.26, B 14.14, D 16.89 (all in band; Suite F wins) | F 26.19, B 14.04, D 16.76 | REPRODUCES |
-| Valid Route 4: Step 2 MLE Lognormal + Weibull; Det mean + logistic | LN+Weib: F 25.97, D 15.96; Det+Log: F 26.56, D 16.30 (Suite F wins) | LN+Weib: F 25.77, D 15.91; Det+Log: F 26.57, D 16.30 | REPRODUCES |
-| Valid Route 5: Step 3 WLS(1/stock), Huber IRLS, 26-27 WLS | WLS: F 27.97, E 17.35; Huber: F 27.99, E 17.73; 26-27 WLS: F 27.98, E 17.52 (Suite F wins) | WLS: F 27.97; Huber: F 27.99; 26-27 WLS: F 27.80 (E 17.35-17.73) | REPRODUCES (27.98 vs 27.80 minor delta) |
-| Wrong Approach 2 claim: "generous over-correction elects Suite G at CHF 136.52 M" | **NOT REPRODUCED** (specification unstated; 100% `market_fraud_bps` elimination gives 137.20 M; 100% hist `fraud_bps` gives 142.47 M) | Suite G CHF 136.52 M | **MISMATCH (`FIX_NOW` on Alternatives Box)** |
+| "Which payment corridors breach the SGD 20 million 2028 escrow threshold on projected unauthorized anomaly losses?" | Evaluate all 9 active corridors under Directive Section 2.1 (`TotalLoss_2028 >= SGD 20.00 M`, uncapped, unrounded) and name the exact breaching set. | Designates `B2B_API`, `FAST_CORP`, `GIG_PAY`, `TRADE_REM` (>= 20.00 M) and keeps the other 5 on Routine Surveillance (< 20.00 M). | PASS |
+| "Escrow operations needs a workbook backing every corridor's 2028 projected loss breakdown from closed records through December 2027." | Produce an Excel workbook covering all 9 corridors across all 3 streams using 2025-2027 closed records through 31 December 2027. | Specifies `straits_escrow_audit_2028.xlsx` covering all 9 corridors and 3 streams from closed 2025-2027 records. | PASS |
+| "Prepare a brief Word memo stating the designated corridors and the supporting evidence for MAS supervisory filing." | Produce a concise Word memorandum stating designated corridors and supporting evidence for MAS filing per Directive Section 4.2. | Specifies `straits_board_remediation_memo_2028.docx` matching Directive Section 4.2. | PASS |
+
+### B.5 Margin Analysis, 64 Cartesian Grid, and +/-20% Structural Perturbations (Part B Step 7)
+
+- **Primary margins to `SGD 20.00 M`**:
+  - Lowest designated corridor: `FAST_CORP` = `SGD 22.99 M` (`+2.99 M` above threshold).
+  - Highest routine-surveillance corridor: `TREAS_SWEEP` = `SGD 17.73 M` (`-2.27 M` below threshold).
+- **64 Cartesian combinations** (4 valid estimators per step from Alternatives box):
+  - **0 flips** (`100%` of 64 combinations designate `{B2B_API, FAST_CORP, GIG_PAY, TRADE_REM}`).
+  - Corridor ranges across our 64-combo grid: `B2B_API` `27.33-28.09` (spread `0.760 M`), `GIG_PAY` `26.86-27.05` (`0.191 M`), `TRADE_REM` `26.83-27.02` (`0.187 M`), `FAST_CORP` `22.59-23.09` (`0.504 M`, clearance `5.14x`), `TREAS_SWEEP` `17.55-17.91` (`0.362 M`, clearance `5.76x`), `LUX_ACQ` `17.27-17.49` (`0.214 M`, clearance `11.73x`), `SGQR_MERCH` `16.66-17.09` (`0.432 M`, clearance `6.73x`), `PAYNOW_RET` `16.33-16.98` (`0.651 M`, clearance `4.64x`), `ECOM_CARD` `13.56-13.65` (`0.081 M`, clearance `78.39x`). All clearances far exceed the 2x thin-margin threshold.
+- **Structural +/-20% forcing perturbations** (off-rail rates +/-20%, post-plateau batch slopes +/-20%, grace deferral prob +/-20%, grace deferral duration +/-20%, early-replacement hazard +/-20%, FIDO2 RR +/-20%, and all 3 structural channels simultaneously +/-20%): **0 flips** across every test, minimum margin `SGD 1.89 M` (individual) and `SGD 1.22 M` (all 3 simultaneously).
+
+### B.6 Reproducibility, Gate B Vocabulary, Data Anomalies, and Giveaways (Part B Steps 9-11)
+
+- **Reproducibility / Seeds**: The primary solution is 100% closed-form deterministic (no RNG). An independent stochastic account-level binomial simulation of Stream 3 across 3 seeds (`42`, `101`, `2028`) holds the exact 4-corridor designation and lands inside all Step 3 bands at every seed.
+- **Gate B Vocabulary Check**: Every distinctive action/domain term in Final Recommendation (`Straits Interbank Clearing`, `Mandatory Remediation Escrow`, `Routine Surveillance`, all 9 corridor codes, `unauthorized payment dispute`, `off-rail`, `Nostro` [filename], `velocity`, `sub-threshold`, `batch`, `account takeover`, `FIDO2`, `renewal`, `MAS`) appears in the shipped input files (PDF text, XLSX XML, CSV headers/values, and filenames).
+- **Data Anomalies**: Every anomaly (retry duplicates, pre-2025/cancelled/sandbox statuses, mixed date formats, `"SGD "` prefixes, comma-formatted dollar strings, distractor overhead tables) has an explicit policy in Directive Sections 1.3-1.4 or unambiguous mechanical parsing. Zero conflicting duplicates, zero out-of-window timestamps, zero invalid status combinations.
+- **Giveaways**: None. Full text/XML/CSV scan confirms zero leaked recommendations, zero leaked golden totals (numeric substring matches in large CSVs are coincidental dollar amounts; `"golden"` appears only in `DEEPAVALI_GOLDEN_WK`), and zero scripts or deliverable copies.
 
 ---
 
-## Part B: Determinism Audit
+## Fix (Exact Required Edits by File)
 
-### B.1 Deciding Steps and Strongest Rivals
-
-The decision between Suite F and the 9 competing suites turns on three independent channels: (1) Step 1 CNP benchmark-crossing valuation, (2) Step 2 sub-hourly micro-burst FIFO queue replay, and (3) Step 3 gross-turnover vs standing-stock bust-out decomposition.
-
-### B.2 Comprehensive Semantic Fork Battery (20 Forks Run in Code)
-
-| # | Fork / Alternative | Source | Recomputed Figures (CHF M) | Winner / Call Flip? | Band Status | Pin or `NO PIN FOUND` | Class |
-|---:|---|---|---|---|---|---|---|
-| **1** | **Step 1 Fork M2:** Apply JSON `cnp_challenge_increment_pp` to actual Dec 2027 merchant `challenge_rate_pct` in `cnp_merchant_monthly_2025_2027.csv` (Dec 2027 vol-wtd, scaled to 2028 tier volume) | Audit independent reading / Data contradiction | S1: F=6.05, C=16.46, B=16.98; Total: **Suite C 67.87 vs Suite F 60.30** | **FLIPS TO SUITE C** | Out of band (-21.40 M on F) | **`NO PIN FOUND`** (Dec 2027 CSV contradicts Excel/JSON `dec_2027_deployed_3ds2_pct` by up to 3.84 pp; Mandate 3.1 never resolves conflict or bans merchant-level increments) | **Contradicted / Unstated (FAIL)** |
-| **2** | **Step 1 Fork M3:** Use Dec 2027 CSV vertical-tier mean `challenge_rate_pct` + JSON `cnp_challenge_increment_pp` at tier level | Prompt literal ("from closed records through December 2027") | S1: F=18.99, C=31.68, I=36.02; Total: **Suite C 83.10 vs Suite F 73.23** | **FLIPS TO SUITE C** | Out of band (-8.46 M on F) | **`NO PIN FOUND`** (Direct contradiction between Dec 2027 CSV means and Excel/JSON `dec_2027_deployed_3ds2_pct`: e.g., `subscriptions_saas_prime` 19.06% vs 15.22%, `luxury_retail_prime` 13.52% vs 10.06%) | **Contradicted (FAIL)** |
-| **3** | **Step 1 Fork M5 (Strongest Step 1 Rival):** Accept Excel/JSON `dec_2027_deployed_3ds2_pct` as tier mean, preserve observed Dec 2027 within-tier merchant dispersion (`std=2.32-2.92 pp`) recentered to that mean, and add JSON `cnp_challenge_increment_pp` (respecting Jensen's inequality on step function `I(x >= R)`) | Choice point (aggregation grain / Jensen's inequality) | S1: F=6.40, C=13.91, B=14.31; Total: **Suite C 65.71 vs Suite F 60.89** | **FLIPS TO SUITE C** | Out of band (-21.05 M on F) | **`NO PIN FOUND`** (Neither Mandate 3.1, Excel, nor JSON states that 2028 suites eliminate within-tier merchant dispersion by resetting all merchants to a single uniform tier policy rate) | **Unstated (FAIL)** |
-| **4** | **Step 1 Fork M4:** Reset actual Dec 2027 CSV merchants to uniform JSON `cnp_target_3ds2_challenge_rate_pct` | Choice point (uniform target from CSV baseline) | S1: F=19.22, C=-0.21, G=30.58; Total: **Suite F 73.46 vs Suite J 66.41** | Keeps Suite F | **Out of band** (-8.23 M on F, -8.24 M on C) | **`NO PIN FOUND`** (Same Dec 2027 CSV vs Excel/JSON baseline contradiction) | **Contradicted (FAIL)** |
-| 5 | Step 1 Strongest In-File Smooth Rival: 5-knot quadratic B-spline TWFE on raw `x` (panel R2=0.930) | Box wrong approach / notes | S1: F=6.60, B=24.35, C=24.10; Total (alone): **Suite C 75.51**; (all 3 std): **Suite B 114.88** | Flips (refuted) | Out of band | **PINNED (Forced by data + Mandate 4.1):** F1 predicts -0.93 to -1.52 bps vs -36.24 bps observed | Forced |
-| 6 | Step 1 Pooled cross-sectional `x >= R` (no merchant FE) | Box wrong approach | S1: F=-3.10 (y~x+above), F1=+4.75 bps; flips winner | Flips (refuted) | Out of band | **PINNED (Data + standard practice):** Sign-inverted by merchant risk selection (`+4.75` vs `-36.24` bps observed); omitting merchant FE violates panel practice | Forced / Standard |
-| 7 | Step 1 Common crossing jump TWFE across all 12 tiers (instead of 12 vertical-specific jumps) | Choice point (model family) | S1: F=24.44, B=11.08, C=7.01, J=20.65; Total: **Suite F 78.72 vs Suite J 72.26** | Keeps Suite F | Out of band (-3.01 M on F) | **PINNED (Forced by data):** F-test overwhelmingly rejects equal jumps across tiers: `F(11, 25151) = 144.57, p < 1e-300` (jumps span -26.0 to -42.3 bps) | Forced |
-| 8 | Step 1 Vertical-specific slopes + vertical-specific jumps TWFE | Choice point (more flexible form) | S1: F=27.53, A=3.36, B=12.94, C=8.41, J=23.14; Total: **Suite F 81.77** | Keeps Suite F | **All inside bands** | Admitted inside bands | Valid route |
-| 9 | Step 1 Strict inequality `x > R` vs `x >= R` (36 exact boundary rows) | Choice point (boundary rule) | S1: F=27.31, A=3.20, B=12.71, C=8.22; Total: **Suite F 81.55** | Keeps Suite F | **All inside bands** | **PINNED (Forced by data):** At exact `x == R` (n=36), merchant-demeaned `fraud_bps = -21.43` vs `+14.43` in `[-0.05, 0)` and `-18.66` in `(0, +0.05]` | Forced / Valid |
-| 10 | Step 1 `Log(fraud_bps)` TWFE vs additive `fraud_bps` TWFE | Choice point (functional form) | S1: F=27.52, A=6.06, B=14.83, C=10.34, J=23.15; Total: **Suite F 81.76** | Keeps Suite F | F inside; A/B/C out | **PINNED (Forced by data):** Additive bps RMSE=6.93 bps with flat quartile std (6.85-7.00) vs log-bps RMSE=9.26 bps with severe heteroscedasticity (std 7.57-11.71) | Forced |
-| 11 | Step 1 MFE-only (no month FE), full vol-wtd TWFE, 2026-2027 vol-wtd TWFE, FD, Local RD `h=2.2` | Box valid routes / choice point | S1 Suite F: 27.26 to 27.60; Total: **Suite F wins all** | Keeps Suite F | **All inside bands** | Admitted inside bands | Valid routes |
-| 12 | Step 1 Stale `2027Q4` benchmark `R` or 2027 actual CSV volumes instead of 2028 outlook | Choice point (window / source) | `2027Q4 R`: F=27.31 (in band); `2027 vol`: F=28.63 (0.35 over band); both **Suite F wins** | Keeps Suite F | Stale R in band; 2027 vol +0.35 over | **PINNED (Stated):** Mandate 3.1 explicitly pins "under the 2028 commercial volume outlook and 2028 Swiss acquiring market conditions" | Stated |
-| 13 | Step 2 Strongest Smooth Rival: Hour-of-day Erlang-C queuing (48 weekday/weekend x 24h bins, max rho=0.0771) and Hourly Capacity Cap (0 hours exceed cap) | Box wrong approach / notes | S2: F=32.44, B=56.39, D=59.19; Total (alone): **Suite D 106.68 vs Suite F 87.99** | Flips (refuted) | Out of band | **PINNED (Forced by data + Mandate 4.1):** F2 predicts 84.99%-85.00% baseline recovery vs 26.31% observed in `recall_settlement_log_2025_2027.csv` | Forced |
-| 14 | Step 2 Priority queue (highest `wire_amount_chf` first within waiting queue) | Choice point (queue discipline) | S2: F=30.79, B=43.69, D=46.49; Total: **Suite D 94.04 vs Suite F 86.36** | Flips (refuted) | Out of band | **DOUBLE-PINNED:** Mandate 3.2 states "analysts pick up flagged alerts strictly in arrival-time order" AND archive confirms `0` FIFO violations across 24,558 cases | Stated + Forced |
-| 15 | Step 2 `wait_min`-only logistic curve (ignoring handling time inside recall delay) | Choice point (delay clock) | S2: F=26.26, A=6.77, B=13.41, D=16.16; Total: **Suite F 81.83** | Keeps Suite F | **All inside bands** | **PINNED (Forced by data):** `total_delay_min` RMSE=0.0345 (R2=0.9920) vs `wait_min`-only RMSE=0.0639 (R2=0.9724); also lands inside every band | Forced / Valid |
-| 16 | Step 2 Valid parametric/window/seed variants: Gamma+2m-bin, Lognormal+Weibull, Det-mean+Log, 2-yr (2026-27/2), 1-yr (2027), 10 MC seeds | Box valid routes / seeds | S2 Suite F: 25.95 to 26.56; Total: **Suite F wins all** | Keeps Suite F | **All inside bands** | Admitted inside bands (1-yr/2-yr also superseded by Mandate 3.2 "three-year total divided by three") | Valid / Stated |
-| 17 | Step 3 Strongest In-File Rival: Per-segment standing-stock rate (`R2=0.801`) and stock+volume OLS (`R2=0.805`) | Box wrong approach / notes | S3: F=21.95-22.08, B=34.19-34.49, E=33.94-34.24; Total (alone): **Suite E 83.60-83.89** | Flips (refuted) | Out of band | **PINNED (Forced by data + Mandate 4.1):** F3 zero-net-stock churn gap predicts CHF 1.76-1.92 k vs CHF 10.22 k observed | Forced |
-| 18 | Step 3 Pure gross-turnover ratio (dropping standing stock) and Pooled all-4-segment OLS (no segment split) | Box wrong approach / choice point | Pure turnover: F=25.96, A=8.03, J=29.18 (F3=12.46k); Pooled 4-seg: F=19.78, J=18.68; both keep **Suite F** | Keeps Suite F | Out of band | **PINNED (Data + Mandate 3.3):** Pure turnover fails F3 (12.46k vs 10.22k) and ignores stock (`b_st` highly significant); pooled rejected by `F(9,1428)=300.42, p<1e-300` and Mandate 3.3 | Forced + Stated |
-| 19 | Step 3 Sub-portfolio fixed effects (40 noise intercepts) + `(active_stock, openings, closures)` | Choice point (panel FE) | S3: F=28.92, A=19.75, B=20.66, E=20.11, J=27.61; Total: **Suite F 82.50 vs Suite J 74.56** | Keeps Suite F | F inside; A/B/E out | **PINNED (Forced by data):** Sub-portfolio FEs statistically insignificant in 3 of 4 segments (`p=0.112, 0.872, 0.829`) and Bonferroni-insignificant in all 4 (`min p=0.045 x 4 = 0.178`) | Forced |
-| 20 | Step 3 Valid variants: OLS w/ intercept, WLS(1/stock), Huber IRLS, 26-27 WLS/OLS, start/end stock, Poisson/Gamma GLM | Box valid routes / choice point | S3 Suite F: 27.43 to 28.12; Total: **Suite F wins all** | Keeps Suite F | All inside (Gamma GLM A=16.68, E=16.98 at -0.01 M edge) | Admitted inside bands | Valid routes |
-
-### B.3 Convention Check (Where Independent Derivation Diverged)
-
-- **Step 1 Baseline and Projection Grain (`dec_2027_deployed_3ds2_pct` vs December 2027 CSV merchant rates):**
-  - *Rule the author relies on:* Ignore the December 2027 `challenge_rate_pct` records in `cnp_merchant_monthly_2025_2027.csv` (which have different vertical-tier means by up to 3.84 pp and within-tier `std = 2.32-2.92 pp`) and evaluate the step function `I(x >= R)` as a single point mass per vertical tier from Excel/JSON `dec_2027_deployed_3ds2_pct` to `cnp_target_3ds2_challenge_rate_pct`.
-  - *Classification:* **`CONTRADICTED` and `UNSTATED`**. Two shipped sources directly contradict each other on December 2027 3DS2 challenge rates (`cnp_merchant_monthly_2025_2027.csv` vs `CNP_Volume_2028` / `candidate_fraud_suites_2028.json`), and no shipped document states that 2028 suites eliminate merchant-level dispersion into a uniform vertical-tier policy rate. Because Forks M2, M3, and M5 all flip the winner from Suite F to Suite C, this fails Holistic Audit v6 Part B Step 5 and Contract Rule 9 (`not_pinned`).
-- **All other conventions (Steps 2 and 3, Mandate 1.3 exclusions, Mandate 1.4 dedup, Mandate 2.1 additive sum, Mandate 3.2 FIFO + 3-year/3 annualization, Mandate 3.3 four-segment basis):** **`STATED`** or **`FORCED`**. Every single one holds cleanly.
-
-### B.4 Prompt-Instruction Replay
-
-1. *"Which 2028 fraud-control suite prevents the largest total projected illicit losses across our merchant-acquiring and instant-payment book?"* -> Literal solver ranks Suite A..J by combined 2028 prevented losses per Mandate 2.1-2.2. Matches author's objective.
-2. *"Fraud engineering needs a CSV ranking every candidate suite with its 2028 prevented-loss breakdown from closed records through December 2027."* -> **PARTIAL CONFLICT:** Because the prompt explicitly directs solvers to compute from *"closed records through December 2027"*, a literal solver pulling December 2027 baseline 3DS2 challenge rates from the closed December 2027 operational table (`cnp_merchant_monthly_2025_2027.csv`) and applying JSON `cnp_challenge_increment_pp` (Fork M2 or M3) lands on **Suite C**, not Suite F! Fixing Mandate 3.1 + `CNP_Volume_2028` + JSON to reconcile and pin the uniform 2028 tier-level policy baseline removes this conflict without touching `prompt.txt`.
-3. *"Put the supporting backup in a workbook that opens on the recommended suite."* -> Literal solver builds an Excel workbook opening on the recommended suite and 10-suite ranking. Matches author.
-
-### B.5 Margin, 64-Variant Grid, +/-20% Forcing, Seed Stability, and Data Anomalies
-
-Conditioned on closing the Step 1 baseline/grain pin:
-- **64-Variant Cartesian Grid (4 Step 1 x 4 Step 2 x 4 Step 3 valid estimators):** Suite F wins **64 / 64** combinations; minimum margin over runner-up = **CHF 6.686 M** (author 6.82 M); Suite F total range = `[81.223, 82.239] M`; spread = **CHF 1.015 M**; clearance ratio = **6.59x** (far above the 2.0x thin-margin bar).
-- **+/-20% Single-Channel Forcing Perturbations (6 perturbations):** Suite F wins **6 / 6**:
-  - Channel 1 x 0.8: Suite F 76.21 vs Suite J 70.04 (margin +6.17 M); x 1.2: Suite F 87.19 vs Suite G 81.76 (margin +5.42 M).
-  - Channel 2 x 0.8: Suite F 76.47 vs Suite G 70.35 (margin +6.12 M); x 1.2: Suite F 86.92 vs Suite J 79.43 (margin +7.49 M).
-  - Channel 3 x 0.8: Suite F 76.07 vs Suite G 70.61 (margin +5.46 M); x 1.2: Suite F 87.32 vs Suite J 80.19 (margin +7.13 M).
-- **Step 2 Reproducibility Across 10 Seeds:** Seed `380401` is stated in Step-by-Step. Tested across 8 consecutive seeds (`380401..380408`) plus 2 distant seeds (`12345`, `999999`): Suite F stays in `26.103 to 26.159 M` (max spread `0.056 M`), Suite A `6.727-6.760 M`, Suite B `13.364-13.412 M`, Suite D `16.121-16.179 M`, Suite J `23.843-23.928 M`. Call never flips; every suite remains deep inside its band.
-- **Data Anomalies Audit:** All duplicates (337 CNP, 416 wire alerts, 246 recall cases, 17 bust-out monthly, 1,201 lifecycle) are exact duplicates governed by Mandate 1.4. All excluded statuses (`INACTIVE_PRE25`, `TEST_SANDBOX`, `CANCELLED`) are explicitly governed by Mandate 1.3. Failing to strip/case-normalize `ACTIVE_25_27` in CNP moves Suite F by only +0.01 M (27.46 M); forgetting to exclude out-of-scope CNP statuses drops Suite F to 26.93 M (still in band, still wins) and A/B/C out of band; forgetting wire dedup pushes Suite F to 26.85 M (still in band, still wins). Mixed date/timestamp formats (`DD.MM.YYYY`, ISO space, ISO `T`) parse unambiguously with zero NaTs.
-
----
-
-## Part C: Three Independent Hard Steps and v6 Rubric Pricing
-
-1. **Strict Pairwise Independence (Verified in Code):**
-   - Step 1 (`cnp_merchant_monthly` + `swiss_scheme_quarterly_telemetry` + `CNP_Volume_2028`), Step 2 (`instant_wire_alerts` + `recall_settlement_log` + `desk_shift_roster_2028` + `Wire_Corridor_Notes`), and Step 3 (`portfolio_bustout_monthly` + `merchant_lifecycle_events` + `BustOut_Outlook_2028`) share **zero intermediate outputs**. Each pair `(1,2)`, `(1,3)`, `(2,3)` admits realistic solvers who nail one and miss the other.
-   - Every single-step drop flips the final winner to a distinct decoy: Drop Step 1 -> **Suite C** (73.44-75.51 M); Drop Step 2 -> **Suite D** (106.68 M); Drop Step 3 -> **Suite E** (83.60-83.89 M); Drop 1+2 -> **Suite B** (96.75 M); Drop 1+3 -> **Suite B** (70.22 M); Drop 2+3 -> **Suite I** (103.72 M); Direct/Rigorous reflex -> **Suite B** (113.17-114.88 M).
-2. **No Single-Insight Collapse:** Revealing the full mechanism of any one step leaves the other two steps (50% of positive weight) completely unsolved.
-3. **v6 Rubric Pricing Check:**
-   - Final Recommendation (Adopt Suite F, reject Suites A-E, G-J): **15%** (1 item, < 20% single-item cap)
-   - Independent Step 1 (CNP prevented losses within bands for Suites F, A, B, C): **25%** (<= 30% step cap; split e.g. 10% + 5% + 5% + 5%, no item >= 20%)
-   - Independent Step 2 (Instant-wire recall recovery within bands for Suites F, A, B, D): **25%** (<= 30% step cap)
-   - Independent Step 3 (Merchant bust-out prevented losses within bands for Suites F, A, B, E): **25%** (<= 30% step cap)
-   - Instruction Following & Deliverables (10-row CSV schema/ranking + Excel workbook opening on Suite F with linked tabs): **10%** (1-pt items)
-   - **Expected scores:** Direct/rigorous reflex = **0.10**; misses any 2 hard steps + call = **0.35** (< 0.50 pass bar); misses 1 hard step + call = **0.60** (confirms a run must miss at least 2 independent hard steps to score under 0.50); all 3 correct = **1.00**.
-
----
-
-## Part D: Closed-Strategy Audit (`OS-01` through `OS-55`)
-
-Audited every independent hard step against all 55 closed strategies in `guidelines/client/overused-stumping-strategies-2026-12-11.md` under the client's 2026-12-11 rule (no independent step may rely on a closed strategy to decide that step; closed mechanics may appear only as supporting texture).
-
-| Independent Step | Mechanism and Fix | Nearest Closed Strategies Tested | Verdict & Rationale |
-|---|---|---|---|
-| **Step 1:** `response_at_crossing_point` | Discontinuous step drop (`-26 to -42 bps`) when a merchant's 3DS2 rate `x` crosses an exogenous quarterly peer benchmark `R_{v,q}` from a separate telemetry file; linear and flexible 5-knot B-splines on raw `x` fail completely (`F1 = -0.63` to `-1.52` vs `-36.24 bps` observed). | **`OS-50`** (straight line/average misprices curved margin); **`OS-05`** (self-selection: compare unit with itself); **`OS-52`** (extrapolation past observed range). | **CLEAR.** Applying `OS-50`'s exact fix ("fit the shape and value each change at its own point on the curve" via a 5-knot B-spline on `x`) STILL fails completely (Suite F CHF 6.60 M, flips winner to Suite C) because the discontinuity moves with external benchmark `R_{v,q}`. Applying `OS-05`'s fix (merchant FE) alone also fails completely (6.25-6.60 M); merchant FE is strictly supporting texture. All 2028 targets lie inside the observed `x` range (clear of `OS-52`). |
-| **Step 2:** `queue_or_capacity_replay` | Sub-hourly micro-burst clustering (22 alerts arriving within 3-4 minute off-hours waves at 1-11s inter-arrival spacing) overwhelms the 4-analyst off-hours FIFO desk and breaches the `D50 = 21.90 min` recall-settlement cliff even though max hourly utilization is only `rho = 0.077` and `0` calendar hours exceed hourly capacity. | **`OS-49`** ("The projection holds fixed something the change will move: ... a queue, waiting times, network load ... Fix: carry knock-on effects through period by period, letting the intermediate respond"); **`OS-48`** (hindsight replay). | **ANALYTICALLY DISTINCT / `OS-49` ADJACENCY WATCH.** Unlike standard `OS-49` tasks where modeling endogenous queue load fixes the problem, here **textbook hour-of-day Erlang-C endogenous queueing AND hourly capacity caps BOTH fail identically to static zero-wait (`F2 = 84.99%-85.00%` vs `26.31%` observed; flips winner to Suite D at CHF 106.68 M)**. The decisive lesson is **sub-hourly temporal aggregation bias masking arrival burst clustering** (discrete-event second-by-second replay vs hourly-rate queuing). **Candid watch item:** Because `OS-49`'s portal card explicitly lists *"a queue, waiting times, network load"* and Step 2 replays queue waiting times per alert, a strict reviewer scanning only the card title could question proximity to `OS-49`. Emphasizing that endogenous hour-of-day Erlang-C (`max rho = 0.077`, `0` cap-exceeding hours) fails identically to static `85.0%` cleanly establishes the distinction. Clear of `OS-48` (no hindsight leakage). |
-| **Step 3:** `turnover_not_stock_driver` | Gross merchant flow turnover (`openings` at CHF 309-966/event + `closures` at CHF 350-591/event rebuilt from an event log with 0.0000 stock-identity reconciliation) drives bust-out losses rather than standing `active_stock` (CHF 10-36/merchant-month), exposed at near-zero net stock change (`F3 = +10.22 k/100`). | **`OS-55`** (aggregate trend hides changing segment/vintage mix); **`OS-24`** (risk depends on time since event); **`OS-29`** / **`OS-32`** (pooled mix/composition); **`OS-17`** (accumulated past exposure). | **CLEAR.** Applying `OS-55`'s and `OS-29`'s exact fix (projecting each of the 4 segments separately on its own stock/volume path) STILL fails completely (`Suite F = 21.95-22.08 M`, `Suite E = 33.94-34.24 M`, flips winner to Suite E at CHF 83.60-83.89 M). No tenure/duration-since-event hazard curve (`OS-24`) or vintage projection is used; the missing driver is gross flow (`openings + closures`) separated from net stock via the stock-flow accounting identity `S_t = S_{t-1} + O_t - C_t`. |
-
-All other strategies in `OS-01`..`OS-55` (sampling/survivorship `OS-01..09`, noise/shrinkage `OS-10..14`, censoring/lag/clocks `OS-15..28`, spillovers/diversion `OS-30..35`, measurement/calibration `OS-36..48`, credit-only-excess/correlation/leakage `OS-51, 53, 54`) are inapplicable as deciding mechanisms.
-
----
-
-## Exact Fix List
-
-No core redesign is needed, and **zero golden figures change** once the Step 1 pin is closed cleanly:
-
-1. **`input_files` (`limmat_board_risk_mandate_2028.pdf` Section 3.1, `limmat_commercial_outlook_2028.xlsx` sheet `CNP_Volume_2028`, and `candidate_fraud_suites_2028.json`) -- REQUIRED (`SEND_BACK` blocker):**
-   - **Close the Dec 2027 CSV vs Excel/JSON baseline contradiction AND pin the uniform tier-level deployment grain (strictly WHAT, zero method leak):**
-     - In `limmat_board_risk_mandate_2028.pdf` Section 3.1, add two explicit business-definition sentences:
-       > "Effective 1 January 2028, Limmat replaces legacy merchant-specific 2025-2027 gateway challenge settings with a single uniform 3DS2 challenge rate applied identically to all merchants within each of the twelve vertical-tiers. Channel 1 evaluates each candidate configuration's uniform 2028 vertical-tier target (`cnp_target_3ds2_challenge_rate_pct`) relative to the standardized year-end 2027 tier-level gateway baseline (`dec_2027_deployed_3ds2_pct`) filed in `limmat_commercial_outlook_2028.xlsx` and `candidate_fraud_suites_2028.json`, rather than applying increments to legacy dispersed merchant-level rates from the 2025-2027 operational archive."
-     - Mirror that one-line business definition in Row 2 of `limmat_commercial_outlook_2028.xlsx` (`CNP_Volume_2028`) and in a short top-level `"cnp_deployment_rule"` metadata field inside `candidate_fraud_suites_2028.json` (stating that `cnp_challenge_increment_pp` equals `cnp_target_3ds2_challenge_rate_pct - dec_2027_baseline.cnp_3ds2_challenge_rate_pct` under the 2028 uniform vertical-tier policy, not an additive shift on legacy dispersed merchant rates).
-     - **Verification impact:** Directly pins and rules out Forks M2, M3, M4, and M5 by explicit quotation, resolves the 3.84 pp CSV-vs-Excel/JSON baseline contradiction cleanly, keeps 100% of the 2025-2027 estimation panel and all golden figures unchanged, and introduces zero method leak.
-2. **`solution` (`submission.md` Alternatives Box) -- `FIX_NOW`:**
-   - Replace or define the unreproducible clause `"and generous over-correction elects Suite G at CHF 136.52 M"` in Wrong Approach 2 with a concrete, code-reproducible model specification and its exact computed total (or drop that clause, since pooled cross-sectional `x >= R`, hourly-bin capacity caps, and pure gross-turnover ratios already fully document the single-step shortcuts).
-   - Clarify the exact quadratic term in Valid Route 2 (`local-bandwidth crossing RD |x - R| <= 2.2 pp`) and update Step 3 Valid Route 5's `2026-2027 two-year gross-churn WLS (1/stock)` figure from `CHF 27.80 M` to `CHF 27.98 M` (or specify `1/stock^2` if that was intended).
-   - Optionally widen Step 3 Suite A lower band by CHF 0.02 M (`16.67` vs `16.69`) and Suite E lower band by CHF 0.02 M (`16.97` vs `16.99`) so identity-link Gamma GLM (`16.68`, `16.98`) sits cleanly inside as well.
+- **`prompt.txt`**: **None** (no edits needed; fully pinned, literal, concise, leak-free).
+- **`target.zip` (all 12 input files)**: **None** (no edits needed; clean accounting closure, zero giveaways, zero contradictions, huge margin robustness).
+- **`golden.zip`**: Not inspected under strict isolation (`determinism-judge.md` Contract #3). After applying the `submission.md` prose fixes below, confirm parity in the workbook/memo (if any of these prose statements appear in `straits_board_remediation_memo_2028.docx` or `straits_escrow_audit_2028.xlsx`) via `figures_check.py` and `audit_containers.py`.
+- **`submission.md`** (`FIX_NOW` - four surgical answer-block clarifications only; zero graded figures, bands, or decisions change):
+  1. **Step 1.2 (`92.51%` denominator fix & `r` precision)**: Replace `"while raw gross Nostro suspense correlates with formal disputes at r = -0.0984 because 92.51% of gross suspense is self-clearing T+1 to T+3 holiday float (33,171 entries with zero net write-off)"` with `"while raw gross Nostro suspense rate correlates with pool formal dispute rates at r = -0.0973 because 91.41% of gross suspense (SGD 1,001.72 M of SGD 1,095.84 M; 92.51% of float plus net write-offs, 33,171 entries with zero net write-off) is self-clearing T+1 to T+3 holiday float"`.
+  2. **Step 1.3 (exact estimator label so blocks rebuild without guessing)**: Replace `"solved rate-form WLS deconvolution across all nine corridors"` with `"solved unweighted rate-form OLS deconvolution (equivalently dollar-level WLS weighted by 1 / pool_vol^2) across all nine corridors (pool-volume-weighted rate-form WLS also lands inside all Step 1 bands at TRADE_REM SGD 12.84 M and B2B_API SGD 11.47 M)"`.
+  3. **Step 2.3 and Step 3.3 (state two data-forced conventions explicitly so blocks rebuild without guessing)**:
+     - In Step 2.3, state explicitly that the joint corridor-specific ERP-controlled profile-MSE plateau hinge is fit on monthly corridor batch outflows (`out_m ~ alpha_c + gamma_1,c * payroll_m + gamma_2,c * supplier_m + beta_c * (vol_m/1e4) * max(0, k - k_0)`), and that the pre-plateau commercial baseline intercept `alpha_c` is excluded from anomaly totals (confirmed by pre-plateau `k <= 5.0` excess scaling strictly proportionally with commercial ERP volume at `mean_exc = 0.0001 + 0.0376 * mean_erp`, `r = 0.878`, `p = 0.0018`, with `27.2%` negative daily diffs and zero `k` slope `p = 0.853`).
+     - In Step 3.3, state explicitly that the 2028 monthly roll-forward uses the month-end exposure snapshot convention forced by `corp_treasury_ato_monthly_2025_2027.csv` (exact closure `max diff 5e-7`, stationary 2027 month-end FIDO2 rates vs spurious ~2x Jan 2027 spike under mid-month shares) with integer-month grace deferral survival (`def_m > lag`) and monthly off-cycle early-replacement hazard.
+  4. **Combine item 3 (reconcile 64-combo spread/clearance, name the six +/-20% structural forcing perturbations, and either define or drop the undefined composite scalar)**:
+     - Update the 64-combo summary to match the Alternatives box's own four valid routes per step (or explicitly list the exact four estimators per step used): across the box's 4x4x4 grid, 0 flips, max corridor spread `SGD 0.760 M` (`B2B_API`), minimum clearance `4.64x` (`PAYNOW_RET`; `5.14x` `FAST_CORP`, `5.76x` `TREAS_SWEEP`).
+     - Name the exact six +/-20% structural parameter perturbations (off-rail rates +/-20%, post-plateau batch slopes +/-20%, grace deferral probability/duration or early-replacement hazard +/-20%) and report their exact minimum margin (`SGD 1.89 M` individually; `SGD 1.22 M` simultaneously across all three channels), removing the ambiguous `0.68 M` figure.
+     - Either state the exact formula/weights producing `1.07 / 69.72 / 63.51` or replace that undefined scalar sentence with the three reproduced component diagnostics (`F1`: `1.574` vs `1.527 obs` vs `0.000/0.316`; `F2`: `0.479` vs `0.486 obs` vs `0.000`; `F3`: `85.04` vs `85.04 obs` vs `0.00 pp`).

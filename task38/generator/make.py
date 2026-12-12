@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make.py: End-to-end deterministic Stage 3 build orchestrator for task38 (Architecture 4).
+"""make.py: End-to-end deterministic Stage 3 build orchestrator for task38 Architecture 5.
 Runs build.py -> analysis.py -> goldens.py -> writeup.py -> checks.py -> verify.py in strict order.
 
     python3 task38/generator/make.py
@@ -28,7 +28,7 @@ def main():
         if r.returncode != 0:
             print(f"ABORT: {name} exited {r.returncode}")
             return r.returncode
-    print("\n================ ALL BUILD STEPS PASSED ================")
+    print("\n================ ALL STAGE 3 BUILD STEPS PASSED ================")
     return 0
 
 

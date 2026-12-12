@@ -1,105 +1,110 @@
 {
   "task": "task38",
   "as_of": "2027-12-31",
-  "organisation": "Limmat Merchant Clearing AG (fictional licensed Swiss commercial merchant acquirer and instant-payment clearing processor in Zurich and Basel)",
-  "decision": "which 2028 fraud-control suite prevents the largest total projected illicit losses across the merchant-acquiring and instant-payment book",
+  "organisation": "Straits Interbank Clearing Pte. Ltd. (Singapore real-time retail and corporate interbank payment clearing switch)",
+  "decision": "which payment corridors breach the SGD 20 million 2028 escrow threshold on projected unauthorized anomaly losses",
   "deliverables": [
-    "a CSV ranking every candidate suite with its 2028 prevented-loss breakdown",
-    "a supporting workbook opening on the recommended suite"
+    "a workbook backing every corridor's 2028 projected loss breakdown from closed records through December 2027",
+    "a brief Word memo stating the designated corridors and the supporting evidence for MAS supervisory filing"
   ],
   "stated_inputs": [
     "December 2027",
     "2028",
-    "CHF 8.5 million"
+    "SGD 20 million",
+    "20.00",
+    "20"
   ],
   "field_terms": [
-    "3DS2",
-    "card-not-present",
-    "SIC",
-    "SEPA Instant",
-    "merchant acquiring",
-    "bust-out",
+    "Nostro",
+    "MEPS+",
+    "FAST",
+    "PayNow",
+    "SGQR",
+    "FIDO2",
+    "HSM",
+    "escrow",
     "chargeback",
-    "interchange",
-    "recall",
-    "shift roster"
+    "suspense",
+    "velocity",
+    "corridor",
+    "MAS"
   ],
   "distractor_files": [
-    "zurich_hq_office_leases_2027.csv",
-    "scheme_interchange_rebates_2027.csv"
+    "marina_bay_datacentre_leases_2027.csv",
+    "mas_liquidity_facility_fees_2027.csv"
   ],
   "files": {
-    "limmat_board_risk_mandate_2028.pdf": {
-      "covers": "Board Risk Committee Mandate LMC-BRM-2028-03 establishing 2028 suite evaluation scope and ranking rules",
-      "pulled": "2027-12-20",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+    "straits_escrow_directive_2028.pdf": {
+      "covers": "Board Risk Escrow Directive SIC-BRC-2028-07 establishing 2028 corridor escrow scope and threshold terms",
+      "pulled": "2027-12-16",
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "candidate_fraud_suites_2028.json": {
-      "covers": "Filed 2028 candidate fraud-control suite parameter catalogue (Suite A through Suite J) and December 2027 baselines",
+    "corridor_operating_schedule_2028.xlsx": {
+      "covers": "Approved 2028 corridor operating volume plan, scheduled velocity rule intensities, and FIDO2 effective date",
       "pulled": "2027-12-22",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "cnp_merchant_monthly_2025_2027.csv": {
-      "covers": "Card-not-present acquiring volume, 3DS2 friction rates, and fraud loss records by account, 2025 to 2027",
+    "dispute_chargeback_ledger_2025_2027.csv": {
+      "covers": "Participant bank monthly formal dispute and chargeback loss ledger by payment corridor, 2025 to 2027",
       "pulled": "2027-12-31",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "swiss_scheme_quarterly_telemetry.csv": {
-      "covers": "Quarterly Swiss payment-scheme acquiring telemetry and 2028 scheme outlook by commercial vertical-tier",
-      "pulled": "2027-12-30",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
-    },
-    "instant_wire_alerts_2025_2027.csv": {
-      "covers": "Timestamped instant-wire anomaly events across SIC and SEPA Instant clearing corridors, 2025 to 2027",
+    "interbank_consortium_benchmark_2025_2027.csv": {
+      "covers": "Singapore Interbank Payment Fraud Consortium monthly corridor dispute benchmark, 2025 to 2027",
       "pulled": "2027-12-31",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "recall_settlement_log_2025_2027.csv": {
-      "covers": "Fraud Operations Desk historical instant-wire manual review and settlement log, 2025 to 2027",
+    "nostro_settlement_suspense_2025_2027.csv": {
+      "covers": "Event-level interbank Nostro settlement suspense and recovery entries across six clearing pools, 2025 to 2027",
       "pulled": "2027-12-31",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "desk_shift_roster_2028.csv": {
-      "covers": "Fraud Operations Desk 2028 shift staffing schedule by day of week and CET hour",
-      "pulled": "2027-12-14",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
-    },
-    "portfolio_bustout_monthly_2025_2027.csv": {
-      "covers": "Commercial sub-portfolio account counts, cleared volume, and fraud loss ledger across 40 books, 2025 to 2027",
+    "clearing_pool_corridor_mix_2025_2027.csv": {
+      "covers": "Monthly corridor cleared volume routing and share allocations across six Nostro clearing pools, 2025 to 2027",
       "pulled": "2027-12-31",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "merchant_lifecycle_events_2025_2027.csv": {
-      "covers": "Commercial account onboarding and offboarding registry timestamps across 40 sub-portfolios through December 2027",
+    "velocity_rule_anomaly_panel_2025_2027.csv": {
+      "covers": "Monthly single-transfer velocity-rule anomaly loss panel by corridor and merchant sub-tier, 2025 to 2027",
       "pulled": "2027-12-31",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "limmat_commercial_outlook_2028.xlsx": {
-      "covers": "Commercial Planning 2028 volume, scheme reference, merchant-book expansion, and instant-wire corridor outlook workbook",
-      "pulled": "2027-12-29",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+    "batch_subaccount_settlement_2025_2027.csv": {
+      "covers": "Daily sub-threshold batch clearing and sub-account settlement submissions across nine corridors, 2025 to 2027",
+      "pulled": "2027-12-31",
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "zurich_hq_office_leases_2027.csv": {
-      "covers": "Corporate real-estate Zurich and Basel headquarters floor lease and utility payments, 2027",
-      "pulled": "2027-12-27",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+    "corp_treasury_ato_monthly_2025_2027.csv": {
+      "covers": "Monthly corporate treasury account-takeover loss and authentication exposure ledger by corridor, 2025 to 2027",
+      "pulled": "2027-12-31",
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     },
-    "scheme_interchange_rebates_2027.csv": {
-      "covers": "Quarterly card-scheme commercial volume interchange rebate tier accruals, 2027",
+    "corp_credential_renewal_registry_2025_2027.csv": {
+      "covers": "Corporate treasury signing credential issuance, expiry, and renewal registry through December 2027",
+      "pulled": "2027-12-31",
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+    },
+    "marina_bay_datacentre_leases_2027.csv": {
+      "covers": "Marina Bay and regional data-centre rack lease and colocation power invoices, 2027",
       "pulled": "2027-12-28",
-      "license": "proprietary, fictional organisation",
-      "source": "Simulated operational export for Limmat Merchant Clearing AG (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
+    },
+    "mas_liquidity_facility_fees_2027.csv": {
+      "covers": "MEPS+ intraday liquidity collateral and standing-facility custody fee schedule, 2027",
+      "pulled": "2027-12-29",
+      "license": "proprietary, internal corporate record",
+      "source": "Simulated operational export for Straits Interbank Clearing Pte. Ltd. (generator/core.py, generator/world.py, generator/pack.py, generator/docs.py; no external or public records)."
     }
   }
 }

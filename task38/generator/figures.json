@@ -1,3095 +1,3854 @@
 {
-  "call": "Suite F",
-  "cartesian": {
-    "count": 64,
-    "margin_over_spread": 5.64,
-    "max_spread_chf_m": 1.252,
-    "min_margin_chf_m": 6.82,
-    "n_hold_winner": 64,
-    "rows": [
-      {
-        "id": "V1_1_1",
-        "margin_chf_m": 7.0659,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 26.951,
-          "Suite B": 44.0303,
-          "Suite C": 59.4696,
-          "Suite D": 63.7217,
-          "Suite E": 67.1402,
-          "Suite F": 81.7361,
-          "Suite G": 74.0408,
-          "Suite H": 42.7535,
-          "Suite I": 49.4507,
-          "Suite J": 74.6702
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_1_2",
-        "margin_chf_m": 7.0155,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 26.7881,
-          "Suite B": 43.8622,
-          "Suite C": 59.3408,
-          "Suite D": 63.5948,
-          "Suite E": 66.974,
-          "Suite F": 81.5898,
-          "Suite G": 73.977,
-          "Suite H": 42.5881,
-          "Suite I": 49.2828,
-          "Suite J": 74.5743
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_1_3",
-        "margin_chf_m": 7.1906,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.1623,
-          "Suite B": 44.2412,
-          "Suite C": 59.3442,
-          "Suite D": 63.6014,
-          "Suite E": 67.3562,
-          "Suite F": 81.6046,
-          "Suite G": 73.8813,
-          "Suite H": 42.9446,
-          "Suite I": 49.6216,
-          "Suite J": 74.414
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_1_4",
-        "margin_chf_m": 7.1237,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 26.9203,
-          "Suite B": 43.9919,
-          "Suite C": 59.1759,
-          "Suite D": 63.4357,
-          "Suite E": 67.1093,
-          "Suite F": 81.4118,
-          "Suite G": 73.8024,
-          "Suite H": 42.6998,
-          "Suite I": 49.3741,
-          "Suite J": 74.288
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_2_1",
-        "margin_chf_m": 7.0889,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.5456,
-          "Suite B": 44.6738,
-          "Suite C": 59.4732,
-          "Suite D": 64.305,
-          "Suite E": 67.1628,
-          "Suite F": 81.7614,
-          "Suite G": 73.9589,
-          "Suite H": 43.2693,
-          "Suite I": 50.0116,
-          "Suite J": 74.6724
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_2_2",
-        "margin_chf_m": 7.0385,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.3826,
-          "Suite B": 44.5057,
-          "Suite C": 59.3444,
-          "Suite D": 64.1781,
-          "Suite E": 66.9966,
-          "Suite F": 81.6151,
-          "Suite G": 73.895,
-          "Suite H": 43.104,
-          "Suite I": 49.8437,
-          "Suite J": 74.5766
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_2_3",
-        "margin_chf_m": 7.2136,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.7568,
-          "Suite B": 44.8847,
-          "Suite C": 59.3478,
-          "Suite D": 64.1847,
-          "Suite E": 67.3789,
-          "Suite F": 81.6298,
-          "Suite G": 73.7994,
-          "Suite H": 43.4604,
-          "Suite I": 50.1825,
-          "Suite J": 74.4162
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_2_4",
-        "margin_chf_m": 7.1468,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.5148,
-          "Suite B": 44.6353,
-          "Suite C": 59.1795,
-          "Suite D": 64.0189,
-          "Suite E": 67.132,
-          "Suite F": 81.437,
-          "Suite G": 73.7205,
-          "Suite H": 43.2157,
-          "Suite I": 49.935,
-          "Suite J": 74.2903
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_3_1",
-        "margin_chf_m": 7.0441,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 26.81,
-          "Suite B": 43.8596,
-          "Suite C": 59.029,
-          "Suite D": 63.4604,
-          "Suite E": 66.7597,
-          "Suite F": 81.3466,
-          "Suite G": 73.8965,
-          "Suite H": 42.5039,
-          "Suite I": 49.2172,
-          "Suite J": 74.3026
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_3_2",
-        "margin_chf_m": 6.9936,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 26.647,
-          "Suite B": 43.6914,
-          "Suite C": 58.9002,
-          "Suite D": 63.3335,
-          "Suite E": 66.5935,
-          "Suite F": 81.2003,
-          "Suite G": 73.8327,
-          "Suite H": 42.3385,
-          "Suite I": 49.0494,
-          "Suite J": 74.2067
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_3_3",
-        "margin_chf_m": 7.1687,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.0212,
-          "Suite B": 44.0704,
-          "Suite C": 58.9036,
-          "Suite D": 63.3401,
-          "Suite E": 66.9757,
-          "Suite F": 81.2151,
-          "Suite G": 73.7371,
-          "Suite H": 42.695,
-          "Suite I": 49.3881,
-          "Suite J": 74.0464
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_3_4",
-        "margin_chf_m": 7.1019,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 26.7792,
-          "Suite B": 43.8211,
-          "Suite C": 58.7354,
-          "Suite D": 63.1744,
-          "Suite E": 66.7289,
-          "Suite F": 81.0223,
-          "Suite G": 73.6581,
-          "Suite H": 42.4502,
-          "Suite I": 49.1407,
-          "Suite J": 73.9204
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_4_1",
-        "margin_chf_m": 7.1639,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 26.9334,
-          "Suite B": 44.1402,
-          "Suite C": 59.7843,
-          "Suite D": 63.8485,
-          "Suite E": 67.4401,
-          "Suite F": 82.1395,
-          "Suite G": 73.8853,
-          "Suite H": 42.7393,
-          "Suite I": 49.4734,
-          "Suite J": 74.9756
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_4_2",
-        "margin_chf_m": 7.1135,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 26.7705,
-          "Suite B": 43.972,
-          "Suite C": 59.6555,
-          "Suite D": 63.7217,
-          "Suite E": 67.2739,
-          "Suite F": 81.9932,
-          "Suite G": 73.8215,
-          "Suite H": 42.574,
-          "Suite I": 49.3055,
-          "Suite J": 74.8797
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_4_3",
-        "margin_chf_m": 7.2886,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.1446,
-          "Suite B": 44.351,
-          "Suite C": 59.6589,
-          "Suite D": 63.7282,
-          "Suite E": 67.6561,
-          "Suite F": 82.008,
-          "Suite G": 73.7258,
-          "Suite H": 42.9304,
-          "Suite I": 49.6443,
-          "Suite J": 74.7194
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V1_4_4",
-        "margin_chf_m": 7.2217,
-        "runner_up": "Suite J",
-        "s1_spec": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 26.9026,
-          "Suite B": 44.1017,
-          "Suite C": 59.4906,
-          "Suite D": 63.5625,
-          "Suite E": 67.4093,
-          "Suite F": 81.8152,
-          "Suite G": 73.6469,
-          "Suite H": 42.6857,
-          "Suite I": 49.3968,
-          "Suite J": 74.5935
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_1_1",
-        "margin_chf_m": 6.8917,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.377,
-          "Suite B": 44.3613,
-          "Suite C": 59.9561,
-          "Suite D": 63.9031,
-          "Suite E": 67.3223,
-          "Suite F": 81.7368,
-          "Suite G": 73.8345,
-          "Suite H": 43.2989,
-          "Suite I": 49.729,
-          "Suite J": 74.8451
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_1_2",
-        "margin_chf_m": 6.8412,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.2141,
-          "Suite B": 44.1932,
-          "Suite C": 59.8273,
-          "Suite D": 63.7763,
-          "Suite E": 67.1561,
-          "Suite F": 81.5905,
-          "Suite G": 73.7707,
-          "Suite H": 43.1336,
-          "Suite I": 49.5611,
-          "Suite J": 74.7493
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_1_3",
-        "margin_chf_m": 7.0163,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.5882,
-          "Suite B": 44.5722,
-          "Suite C": 59.8307,
-          "Suite D": 63.7828,
-          "Suite E": 67.5383,
-          "Suite F": 81.6053,
-          "Suite G": 73.675,
-          "Suite H": 43.49,
-          "Suite I": 49.8999,
-          "Suite J": 74.5889
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_1_4",
-        "margin_chf_m": 6.9495,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.3462,
-          "Suite B": 44.3228,
-          "Suite C": 59.6625,
-          "Suite D": 63.6171,
-          "Suite E": 67.2915,
-          "Suite F": 81.4125,
-          "Suite G": 73.5961,
-          "Suite H": 43.2453,
-          "Suite I": 49.6524,
-          "Suite J": 74.463
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_2_1",
-        "margin_chf_m": 6.9147,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.9715,
-          "Suite B": 45.0047,
-          "Suite C": 59.9597,
-          "Suite D": 64.4864,
-          "Suite E": 67.345,
-          "Suite F": 81.7621,
-          "Suite G": 73.7525,
-          "Suite H": 43.8148,
-          "Suite I": 50.2899,
-          "Suite J": 74.8474
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_2_2",
-        "margin_chf_m": 6.8642,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.8086,
-          "Suite B": 44.8366,
-          "Suite C": 59.8309,
-          "Suite D": 64.3595,
-          "Suite E": 67.1788,
-          "Suite F": 81.6157,
-          "Suite G": 73.6887,
-          "Suite H": 43.6494,
-          "Suite I": 50.122,
-          "Suite J": 74.7515
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_2_3",
-        "margin_chf_m": 7.0393,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 28.1828,
-          "Suite B": 45.2156,
-          "Suite C": 59.8343,
-          "Suite D": 64.3661,
-          "Suite E": 67.561,
-          "Suite F": 81.6305,
-          "Suite G": 73.5931,
-          "Suite H": 44.0058,
-          "Suite I": 50.4608,
-          "Suite J": 74.5912
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_2_4",
-        "margin_chf_m": 6.9725,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.9407,
-          "Suite B": 44.9663,
-          "Suite C": 59.6661,
-          "Suite D": 64.2004,
-          "Suite E": 67.3142,
-          "Suite F": 81.4377,
-          "Suite G": 73.5141,
-          "Suite H": 43.7611,
-          "Suite I": 50.2133,
-          "Suite J": 74.4652
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_3_1",
-        "margin_chf_m": 6.8698,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.2359,
-          "Suite B": 44.1905,
-          "Suite C": 59.5156,
-          "Suite D": 63.6418,
-          "Suite E": 66.9418,
-          "Suite F": 81.3473,
-          "Suite G": 73.6902,
-          "Suite H": 43.0493,
-          "Suite I": 49.4955,
-          "Suite J": 74.4775
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_3_2",
-        "margin_chf_m": 6.8194,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.073,
-          "Suite B": 44.0224,
-          "Suite C": 59.3868,
-          "Suite D": 63.515,
-          "Suite E": 66.7756,
-          "Suite F": 81.201,
-          "Suite G": 73.6264,
-          "Suite H": 42.8839,
-          "Suite I": 49.3277,
-          "Suite J": 74.3816
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_3_3",
-        "margin_chf_m": 6.9945,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.4471,
-          "Suite B": 44.4014,
-          "Suite C": 59.3902,
-          "Suite D": 63.5216,
-          "Suite E": 67.1578,
-          "Suite F": 81.2158,
-          "Suite G": 73.5307,
-          "Suite H": 43.2404,
-          "Suite I": 49.6665,
-          "Suite J": 74.2213
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_3_4",
-        "margin_chf_m": 6.9276,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.2051,
-          "Suite B": 44.1521,
-          "Suite C": 59.2219,
-          "Suite D": 63.3558,
-          "Suite E": 66.911,
-          "Suite F": 81.023,
-          "Suite G": 73.4518,
-          "Suite H": 42.9956,
-          "Suite I": 49.419,
-          "Suite J": 74.0953
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_4_1",
-        "margin_chf_m": 6.9897,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.3594,
-          "Suite B": 44.4711,
-          "Suite C": 60.2709,
-          "Suite D": 64.03,
-          "Suite E": 67.6222,
-          "Suite F": 82.1402,
-          "Suite G": 73.679,
-          "Suite H": 43.2848,
-          "Suite I": 49.7517,
-          "Suite J": 75.1505
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_4_2",
-        "margin_chf_m": 6.9392,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.1964,
-          "Suite B": 44.303,
-          "Suite C": 60.1421,
-          "Suite D": 63.9031,
-          "Suite E": 67.456,
-          "Suite F": 81.9939,
-          "Suite G": 73.6152,
-          "Suite H": 43.1194,
-          "Suite I": 49.5838,
-          "Suite J": 75.0547
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_4_3",
-        "margin_chf_m": 7.1143,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.5706,
-          "Suite B": 44.682,
-          "Suite C": 60.1454,
-          "Suite D": 63.9097,
-          "Suite E": 67.8382,
-          "Suite F": 82.0087,
-          "Suite G": 73.5195,
-          "Suite H": 43.4758,
-          "Suite I": 49.9226,
-          "Suite J": 74.8943
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V2_4_4",
-        "margin_chf_m": 7.0475,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference within-merchant crossing regression",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.3286,
-          "Suite B": 44.4327,
-          "Suite C": 59.9772,
-          "Suite D": 63.7439,
-          "Suite E": 67.5914,
-          "Suite F": 81.8159,
-          "Suite G": 73.4406,
-          "Suite H": 43.2311,
-          "Suite I": 49.6751,
-          "Suite J": 74.7684
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_1_1",
-        "margin_chf_m": 6.8965,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.2955,
-          "Suite B": 44.2878,
-          "Suite C": 59.8778,
-          "Suite D": 63.9034,
-          "Suite E": 67.3217,
-          "Suite F": 81.743,
-          "Suite G": 73.7811,
-          "Suite H": 43.2251,
-          "Suite I": 49.6625,
-          "Suite J": 74.8465
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_1_2",
-        "margin_chf_m": 6.846,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.1326,
-          "Suite B": 44.1197,
-          "Suite C": 59.749,
-          "Suite D": 63.7765,
-          "Suite E": 67.1555,
-          "Suite F": 81.5967,
-          "Suite G": 73.7172,
-          "Suite H": 43.0597,
-          "Suite I": 49.4946,
-          "Suite J": 74.7507
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_1_3",
-        "margin_chf_m": 7.0211,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.5067,
-          "Suite B": 44.4987,
-          "Suite C": 59.7524,
-          "Suite D": 63.7831,
-          "Suite E": 67.5377,
-          "Suite F": 81.6114,
-          "Suite G": 73.6216,
-          "Suite H": 43.4162,
-          "Suite I": 49.8334,
-          "Suite J": 74.5903
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_1_4",
-        "margin_chf_m": 6.9543,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.2647,
-          "Suite B": 44.2493,
-          "Suite C": 59.5841,
-          "Suite D": 63.6173,
-          "Suite E": 67.2909,
-          "Suite F": 81.4187,
-          "Suite G": 73.5427,
-          "Suite H": 43.1714,
-          "Suite I": 49.5859,
-          "Suite J": 74.4644
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_2_1",
-        "margin_chf_m": 6.9195,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.89,
-          "Suite B": 44.9312,
-          "Suite C": 59.8814,
-          "Suite D": 64.4866,
-          "Suite E": 67.3444,
-          "Suite F": 81.7682,
-          "Suite G": 73.6991,
-          "Suite H": 43.7409,
-          "Suite I": 50.2234,
-          "Suite J": 74.8488
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_2_2",
-        "margin_chf_m": 6.869,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.7271,
-          "Suite B": 44.7631,
-          "Suite C": 59.7526,
-          "Suite D": 64.3597,
-          "Suite E": 67.1782,
-          "Suite F": 81.6219,
-          "Suite G": 73.6353,
-          "Suite H": 43.5755,
-          "Suite I": 50.0555,
-          "Suite J": 74.7529
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_2_3",
-        "margin_chf_m": 7.0441,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 28.1012,
-          "Suite B": 45.1421,
-          "Suite C": 59.756,
-          "Suite D": 64.3663,
-          "Suite E": 67.5604,
-          "Suite F": 81.6367,
-          "Suite G": 73.5397,
-          "Suite H": 43.932,
-          "Suite I": 50.3943,
-          "Suite J": 74.5926
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_2_4",
-        "margin_chf_m": 6.9773,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.8592,
-          "Suite B": 44.8928,
-          "Suite C": 59.5877,
-          "Suite D": 64.2006,
-          "Suite E": 67.3136,
-          "Suite F": 81.4439,
-          "Suite G": 73.4607,
-          "Suite H": 43.6872,
-          "Suite I": 50.1468,
-          "Suite J": 74.4666
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_3_1",
-        "margin_chf_m": 6.8746,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.1544,
-          "Suite B": 44.117,
-          "Suite C": 59.4372,
-          "Suite D": 63.6421,
-          "Suite E": 66.9412,
-          "Suite F": 81.3535,
-          "Suite G": 73.6368,
-          "Suite H": 42.9755,
-          "Suite I": 49.4291,
-          "Suite J": 74.4789
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_3_2",
-        "margin_chf_m": 6.8241,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 26.9915,
-          "Suite B": 43.9489,
-          "Suite C": 59.3084,
-          "Suite D": 63.5152,
-          "Suite E": 66.7751,
-          "Suite F": 81.2072,
-          "Suite G": 73.573,
-          "Suite H": 42.8101,
-          "Suite I": 49.2612,
-          "Suite J": 74.383
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_3_3",
-        "margin_chf_m": 6.9992,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.3656,
-          "Suite B": 44.3279,
-          "Suite C": 59.3118,
-          "Suite D": 63.5218,
-          "Suite E": 67.1573,
-          "Suite F": 81.2219,
-          "Suite G": 73.4773,
-          "Suite H": 43.1666,
-          "Suite I": 49.6,
-          "Suite J": 74.2227
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_3_4",
-        "margin_chf_m": 6.9324,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.1236,
-          "Suite B": 44.0786,
-          "Suite C": 59.1435,
-          "Suite D": 63.356,
-          "Suite E": 66.9104,
-          "Suite F": 81.0291,
-          "Suite G": 73.3984,
-          "Suite H": 42.9218,
-          "Suite I": 49.3525,
-          "Suite J": 74.0967
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_4_1",
-        "margin_chf_m": 6.9944,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.2778,
-          "Suite B": 44.3976,
-          "Suite C": 60.1925,
-          "Suite D": 64.0302,
-          "Suite E": 67.6217,
-          "Suite F": 82.1464,
-          "Suite G": 73.6256,
-          "Suite H": 43.2109,
-          "Suite I": 49.6852,
-          "Suite J": 75.1519
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_4_2",
-        "margin_chf_m": 6.944,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.1149,
-          "Suite B": 44.2295,
-          "Suite C": 60.0637,
-          "Suite D": 63.9033,
-          "Suite E": 67.4555,
-          "Suite F": 82.0001,
-          "Suite G": 73.5618,
-          "Suite H": 43.0455,
-          "Suite I": 49.5173,
-          "Suite J": 75.0561
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_4_3",
-        "margin_chf_m": 7.1191,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.4891,
-          "Suite B": 44.6085,
-          "Suite C": 60.0671,
-          "Suite D": 63.9099,
-          "Suite E": 67.8377,
-          "Suite F": 82.0148,
-          "Suite G": 73.4661,
-          "Suite H": 43.402,
-          "Suite I": 49.8561,
-          "Suite J": 74.8957
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V3_4_4",
-        "margin_chf_m": 7.0523,
-        "runner_up": "Suite J",
-        "s1_spec": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.247,
-          "Suite B": 44.3592,
-          "Suite C": 59.8988,
-          "Suite D": 63.7442,
-          "Suite E": 67.5908,
-          "Suite F": 81.822,
-          "Suite G": 73.3872,
-          "Suite H": 43.1573,
-          "Suite I": 49.6086,
-          "Suite J": 74.7698
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_1_1",
-        "margin_chf_m": 6.9928,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.1955,
-          "Suite B": 44.1282,
-          "Suite C": 59.6969,
-          "Suite D": 63.6043,
-          "Suite E": 67.0233,
-          "Suite F": 81.5419,
-          "Suite G": 73.8234,
-          "Suite H": 43.0081,
-          "Suite I": 49.5391,
-          "Suite J": 74.5491
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_1_2",
-        "margin_chf_m": 6.9424,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.0326,
-          "Suite B": 43.9601,
-          "Suite C": 59.5681,
-          "Suite D": 63.4774,
-          "Suite E": 66.8571,
-          "Suite F": 81.3956,
-          "Suite G": 73.7596,
-          "Suite H": 42.8427,
-          "Suite I": 49.3713,
-          "Suite J": 74.4532
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_1_3",
-        "margin_chf_m": 7.1175,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.4068,
-          "Suite B": 44.3391,
-          "Suite C": 59.5715,
-          "Suite D": 63.484,
-          "Suite E": 67.2393,
-          "Suite F": 81.4103,
-          "Suite G": 73.664,
-          "Suite H": 43.1991,
-          "Suite I": 49.7101,
-          "Suite J": 74.2929
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_1_4",
-        "margin_chf_m": 7.0506,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.1648,
-          "Suite B": 44.0897,
-          "Suite C": 59.4032,
-          "Suite D": 63.3182,
-          "Suite E": 66.9925,
-          "Suite F": 81.2175,
-          "Suite G": 73.585,
-          "Suite H": 42.9544,
-          "Suite I": 49.4626,
-          "Suite J": 74.1669
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_2_1",
-        "margin_chf_m": 7.0158,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.7901,
-          "Suite B": 44.7716,
-          "Suite C": 59.7005,
-          "Suite D": 64.1875,
-          "Suite E": 67.046,
-          "Suite F": 81.5671,
-          "Suite G": 73.7415,
-          "Suite H": 43.5239,
-          "Suite I": 50.1001,
-          "Suite J": 74.5513
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_2_2",
-        "margin_chf_m": 6.9654,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.6272,
-          "Suite B": 44.6035,
-          "Suite C": 59.5717,
-          "Suite D": 64.0607,
-          "Suite E": 66.8798,
-          "Suite F": 81.4208,
-          "Suite G": 73.6777,
-          "Suite H": 43.3585,
-          "Suite I": 49.9322,
-          "Suite J": 74.4554
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_2_3",
-        "margin_chf_m": 7.1405,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 28.0013,
-          "Suite B": 44.9825,
-          "Suite C": 59.5751,
-          "Suite D": 64.0672,
-          "Suite E": 67.262,
-          "Suite F": 81.4356,
-          "Suite G": 73.582,
-          "Suite H": 43.715,
-          "Suite I": 50.271,
-          "Suite J": 74.2951
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_2_4",
-        "margin_chf_m": 7.0736,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.7593,
-          "Suite B": 44.7331,
-          "Suite C": 59.4068,
-          "Suite D": 63.9015,
-          "Suite E": 67.0152,
-          "Suite F": 81.2428,
-          "Suite G": 73.5031,
-          "Suite H": 43.4702,
-          "Suite I": 50.0235,
-          "Suite J": 74.1691
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_3_1",
-        "margin_chf_m": 6.971,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.0545,
-          "Suite B": 43.9574,
-          "Suite C": 59.2563,
-          "Suite D": 63.343,
-          "Suite E": 66.6428,
-          "Suite F": 81.1524,
-          "Suite G": 73.6791,
-          "Suite H": 42.7585,
-          "Suite I": 49.3057,
-          "Suite J": 74.1814
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_3_2",
-        "margin_chf_m": 6.9205,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 26.8915,
-          "Suite B": 43.7893,
-          "Suite C": 59.1275,
-          "Suite D": 63.2161,
-          "Suite E": 66.4766,
-          "Suite F": 81.0061,
-          "Suite G": 73.6153,
-          "Suite H": 42.5931,
-          "Suite I": 49.1379,
-          "Suite J": 74.0856
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_3_3",
-        "margin_chf_m": 7.0956,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.2657,
-          "Suite B": 44.1683,
-          "Suite C": 59.1309,
-          "Suite D": 63.2227,
-          "Suite E": 66.8588,
-          "Suite F": 81.0208,
-          "Suite G": 73.5197,
-          "Suite H": 42.9495,
-          "Suite I": 49.4766,
-          "Suite J": 73.9252
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_3_4",
-        "margin_chf_m": 7.0288,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.0237,
-          "Suite B": 43.9189,
-          "Suite C": 58.9627,
-          "Suite D": 63.057,
-          "Suite E": 66.612,
-          "Suite F": 80.828,
-          "Suite G": 73.4407,
-          "Suite H": 42.7048,
-          "Suite I": 49.2291,
-          "Suite J": 73.7993
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_4_1",
-        "margin_chf_m": 7.0908,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Per-segment OLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.1779,
-          "Suite B": 44.238,
-          "Suite C": 60.0116,
-          "Suite D": 63.7311,
-          "Suite E": 67.3232,
-          "Suite F": 81.9453,
-          "Suite G": 73.6679,
-          "Suite H": 42.9939,
-          "Suite I": 49.5618,
-          "Suite J": 74.8545
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_4_2",
-        "margin_chf_m": 7.0403,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "totals": {
-          "Suite A": 27.015,
-          "Suite B": 44.0699,
-          "Suite C": 59.8828,
-          "Suite D": 63.6042,
-          "Suite E": 67.157,
-          "Suite F": 81.799,
-          "Suite G": 73.6041,
-          "Suite H": 42.8285,
-          "Suite I": 49.394,
-          "Suite J": 74.7586
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_4_3",
-        "margin_chf_m": 7.2155,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "totals": {
-          "Suite A": 27.3891,
-          "Suite B": 44.4489,
-          "Suite C": 59.8862,
-          "Suite D": 63.6108,
-          "Suite E": 67.5392,
-          "Suite F": 81.8137,
-          "Suite G": 73.5085,
-          "Suite H": 43.185,
-          "Suite I": 49.7327,
-          "Suite J": 74.5983
-        },
-        "winner": "Suite F"
-      },
-      {
-        "id": "V4_4_4",
-        "margin_chf_m": 7.1486,
-        "runner_up": "Suite J",
-        "s1_spec": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "s2_spec": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "s3_spec": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "totals": {
-          "Suite A": 27.1471,
-          "Suite B": 44.1995,
-          "Suite C": 59.7179,
-          "Suite D": 63.4451,
-          "Suite E": 67.2924,
-          "Suite F": 81.6209,
-          "Suite G": 73.4295,
-          "Suite H": 42.9402,
-          "Suite I": 49.4853,
-          "Suite J": 74.4723
-        },
-        "winner": "Suite F"
-      }
-    ]
+  "task": "task38",
+  "architecture": 5,
+  "seed": 3805,
+  "as_of": "2027-12-31",
+  "threshold_sgd_m": 20.0,
+  "call_designated": [
+    "B2B_API",
+    "FAST_CORP",
+    "GIG_PAY",
+    "TRADE_REM"
+  ],
+  "call_safe": [
+    "ECOM_CARD",
+    "LUX_ACQ",
+    "PAYNOW_RET",
+    "SGQR_MERCH",
+    "TREAS_SWEEP"
+  ],
+  "n_corridors": 9,
+  "n_designated": 4,
+  "n_safe": 5,
+  "H1_clean_hygiene": {
+    "disputes_active": 1944,
+    "nostro_active": 37913,
+    "velocity_active": 1296,
+    "batch_active": 26180,
+    "registry_active_accounts": 21600
   },
-  "effort_H1": {
-    "bustout_unique": 1440,
-    "cnp_active_rows": 25920,
-    "lifecycle_in_scope": 109190,
-    "recall_unique": 24558,
-    "wire_alerts_unique": 34626
+  "R1_step1_graded": {
+    "TRADE_REM": 12.82,
+    "B2B_API": 11.35,
+    "PAYNOW_RET": 5.23,
+    "SGQR_MERCH": 5.16
   },
-  "effort_R1": {
-    "Suite A": 2.98,
-    "Suite B": 12.56,
-    "Suite C": 8.03,
-    "Suite F": 27.45
+  "R2_step2_graded": {
+    "GIG_PAY": 14.03,
+    "B2B_API": 10.77,
+    "TRADE_REM": 6.31,
+    "TREAS_SWEEP": 4.89
   },
-  "effort_R2": {
-    "Suite A": 6.76,
-    "Suite B": 13.39,
-    "Suite D": 16.18,
-    "Suite F": 26.16
+  "R3_step3_graded": {
+    "FAST_CORP": 16.38,
+    "LUX_ACQ": 7.47,
+    "TREAS_SWEEP": 7.93,
+    "TRADE_REM": 7.79
   },
-  "effort_R3": {
-    "Suite A": 17.21,
-    "Suite B": 18.07,
-    "Suite E": 17.52,
-    "Suite F": 28.12
-  },
-  "effort_R4": {
-    "F1_bps": -36.13,
-    "F2_pct": 25.77,
-    "F3_chf_k_per_100": 10.14
-  },
-  "falsification": {
-    "composite_direct": 102.8,
-    "composite_golden": 0.711,
-    "composite_ofs": 101.9,
-    "composite_rigorous": 102.2,
-    "f1_direct_bps": -0.63,
-    "f1_dx_window_pp": [
-      0.5,
-      1.5
-    ],
-    "f1_golden_bps": -36.13,
-    "f1_n_up_cross": 120,
-    "f1_n_up_non": 720,
-    "f1_obs_bps": -36.24,
-    "f1_ofs_bps": 4.75,
-    "f1_rigorous_bps": -1.21,
-    "f2_direct_pct": 85.0,
-    "f2_direct_share": 0.85,
-    "f2_golden_pct": 25.77,
-    "f2_golden_share": 0.2577,
-    "f2_obs_pct": 26.31,
-    "f2_obs_share": 0.2631,
-    "f2_ofs_pct": 85.0,
-    "f2_ofs_share": 0.85,
-    "f2_rigorous_pct": 85.0,
-    "f2_rigorous_share": 0.85,
-    "f3_direct_chf_k_per_100": 1.76,
-    "f3_golden_chf_k_per_100": 10.14,
-    "f3_n_hi": 264,
-    "f3_n_lo": 264,
-    "f3_net_stock_tol_pct": 3.0,
-    "f3_obs_chf_k_per_100": 10.22,
-    "f3_ofs_chf_k_per_100": 12.46,
-    "f3_rigorous_chf_k_per_100": 1.76,
-    "separation_vs_rigorous": 143.7
-  },
-  "forcing": [
-    {
-      "answer": "Suite F",
-      "input": "Stream 1 CNP +20%",
-      "margin": 5.42,
-      "runner_up": "Suite G",
-      "runner_up_val": 81.8,
-      "winner_val": 87.23
-    },
-    {
-      "answer": "Suite F",
-      "input": "Stream 1 CNP -20%",
-      "margin": 6.19,
-      "runner_up": "Suite J",
-      "runner_up_val": 70.06,
-      "winner_val": 76.25
-    },
-    {
-      "answer": "Suite F",
-      "input": "Stream 2 Wire Recall +20%",
-      "margin": 7.52,
-      "runner_up": "Suite J",
-      "runner_up_val": 79.45,
-      "winner_val": 86.97
-    },
-    {
-      "answer": "Suite F",
-      "input": "Stream 2 Wire Recall -20%",
-      "margin": 6.12,
-      "runner_up": "Suite G",
-      "runner_up_val": 70.38,
-      "winner_val": 76.5
-    },
-    {
-      "answer": "Suite F",
-      "input": "Stream 3 Bust-Out +20%",
-      "margin": 7.15,
-      "runner_up": "Suite J",
-      "runner_up_val": 80.21,
-      "winner_val": 87.36
-    },
-    {
-      "answer": "Suite F",
-      "input": "Stream 3 Bust-Out -20%",
-      "margin": 5.46,
-      "runner_up": "Suite G",
-      "runner_up_val": 70.65,
-      "winner_val": 76.11
-    }
+  "R4_falsification_composite_err": 1.07,
+  "R5_designated_set": [
+    "B2B_API",
+    "FAST_CORP",
+    "GIG_PAY",
+    "TRADE_REM"
   ],
   "hygiene": {
-    "bustout_dups": 17,
-    "bustout_raw": 1457,
-    "bustout_unique": 1440,
-    "cnp_active_merchants": 720,
-    "cnp_active_rows": 25920,
-    "cnp_dups_removed": 337,
-    "cnp_excluded_rows": 345,
-    "cnp_raw_rows": 26602,
-    "fifo_violations": 0,
-    "lifecycle_dups": 1201,
-    "lifecycle_excluded": 1260,
-    "lifecycle_in_scope": 109190,
-    "lifecycle_raw": 111651,
-    "max_stock_closure_err": 0.0,
-    "months_in_archive": 36,
-    "recall_dups": 246,
-    "recall_raw": 24804,
-    "recall_unique": 24558,
-    "scheme_rows": 204,
-    "wire_alerts_dups": 416,
-    "wire_alerts_raw": 35042,
-    "wire_alerts_unique": 34626
+    "disputes_raw": 2006,
+    "disputes_dups": 26,
+    "disputes_excluded": 36,
+    "disputes_active": 1944,
+    "consortium_rows": 324,
+    "nostro_raw": 38556,
+    "nostro_dups": 457,
+    "nostro_excluded": 186,
+    "nostro_float_rows": 33171,
+    "nostro_aged_rows": 4742,
+    "nostro_active": 37913,
+    "nostro_max_float_net_err": 0.0,
+    "pool_mix_rows": 1944,
+    "vol_pool_closure_max_err": 2.0000000056086265e-07,
+    "velocity_raw": 1326,
+    "velocity_dups": 16,
+    "velocity_excluded": 14,
+    "velocity_active": 1296,
+    "batch_raw": 26640,
+    "batch_dups": 316,
+    "batch_excluded": 144,
+    "batch_active": 26180,
+    "ato_rows": 324,
+    "registry_raw": 38244,
+    "registry_dups": 414,
+    "registry_excluded": 168,
+    "registry_in_scope": 37662,
+    "sf8_exposure_closure_max_err": 5e-07,
+    "registry_active_accounts": 21600,
+    "vol_dispute_vs_velocity_max_err": 0.0
   },
-  "margin_chf_m": 7.07,
-  "meta": {
-    "architecture": 4,
-    "as_of": "2027-12-31",
-    "currency": "CHF M",
-    "mandate": "LMC-BRM-2028-03",
-    "mc_seed": 380401,
-    "organisation": "Limmat Merchant Clearing AG",
-    "primary_seed": 3804,
-    "task": "task38"
+  "parity": {
+    "max_step1_diff_sgd_m": 3e-06,
+    "max_step2_diff_sgd_m": 0.022444,
+    "max_step3_diff_sgd_m": 0.007214,
+    "max_step3_rel_diff": 0.001003,
+    "max_step3_corevol_diff_sgd_m": 0.007214,
+    "vol_hist_emp_vs_core_max_diff_b": 0.3975,
+    "band_leakage_count": 0,
+    "band_leakage_details": []
   },
-  "ranked_order": [
-    "Suite F",
-    "Suite J",
-    "Suite G",
-    "Suite E",
-    "Suite D",
-    "Suite C",
-    "Suite I",
-    "Suite B",
-    "Suite H",
-    "Suite A"
-  ],
-  "routes": {
-    "cutoff": {
-      "suite_f_total_chf_m": 60.73,
-      "totals": {
-        "Suite A": 104.61,
-        "Suite B": 113.03,
-        "Suite C": 72.93,
-        "Suite D": 84.24,
-        "Suite E": 72.16,
-        "Suite F": 60.73,
-        "Suite G": 44.25,
-        "Suite H": 109.14,
-        "Suite I": 108.64,
-        "Suite J": 48.36
-      },
-      "winner": "Suite B",
-      "winner_total_chf_m": 113.03
+  "corridors": {
+    "B2B_API": {
+      "corridor_id": "B2B_API",
+      "corridor_name": "Corporate API Bulk Settlement",
+      "vol_2028_sgd_b": 28.0,
+      "vol_hist_emp_sgd_b": 25.4363,
+      "k_2028": 8.2,
+      "stream1_sgd_m": 11.35,
+      "stream1_exact": 11.350514316769376,
+      "stream1_band": [
+        10.99,
+        11.71
+      ],
+      "stream1_formal_bps": 0.8434,
+      "stream1_offrail_bps": 3.2104,
+      "stream1_formal_sgd_m": 2.36,
+      "stream1_offrail_sgd_m": 8.99,
+      "stream2_sgd_m": 10.77,
+      "stream2_exact": 10.76927435700642,
+      "stream2_band": [
+        10.44,
+        11.1
+      ],
+      "stream2_primary_sgd_m": 2.23,
+      "stream2_split_sgd_m": 8.53,
+      "stream2_beta_bps": 0.9833,
+      "stream3_sgd_m": 5.62,
+      "stream3_exact": 5.622202832216856,
+      "stream3_band": [
+        5.45,
+        5.8
+      ],
+      "stream3_lmax_sgd_m": 10.49,
+      "stream3_u_dec27_pct": 57.24,
+      "stream3_u_2028_pct": 45.49,
+      "stream3_u_reflex_pct": 33.1,
+      "stream3_u_rigorous_pct": 26.95,
+      "stream3_u_ofs_pct": 28.79,
+      "total_sgd_m": 27.74,
+      "total_exact": 27.74199150599265,
+      "margin_vs_threshold_sgd_m": 7.74,
+      "variant_spread_sgd_m": 0.54,
+      "variant_full_range_sgd_m": 0.762,
+      "clearance_to_spread": 14.33,
+      "clearance_to_full_range": 10.16,
+      "designation": "Mandatory Remediation Escrow",
+      "breaches_threshold": true
     },
-    "drop_S1": {
-      "suite_f_total_chf_m": 60.54,
-      "totals": {
-        "Suite A": 45.56,
-        "Suite B": 53.81,
-        "Suite C": 73.47,
-        "Suite D": 46.87,
-        "Suite E": 50.37,
-        "Suite F": 60.54,
-        "Suite G": 50.07,
-        "Suite H": 54.01,
-        "Suite I": 54.49,
-        "Suite J": 57.54
-      },
-      "winner": "Suite C",
-      "winner_total_chf_m": 73.47
+    "ECOM_CARD": {
+      "corridor_id": "ECOM_CARD",
+      "corridor_name": "E-Commerce Card Acquiring",
+      "vol_2028_sgd_b": 24.0,
+      "vol_hist_emp_sgd_b": 22.4535,
+      "k_2028": 7.0,
+      "stream1_sgd_m": 4.15,
+      "stream1_exact": 4.146673742115358,
+      "stream1_band": [
+        4.02,
+        4.28
+      ],
+      "stream1_formal_bps": 1.1542,
+      "stream1_offrail_bps": 0.5736,
+      "stream1_formal_sgd_m": 2.77,
+      "stream1_offrail_sgd_m": 1.38,
+      "stream2_sgd_m": 4.38,
+      "stream2_exact": 4.382267086455105,
+      "stream2_band": [
+        4.24,
+        4.52
+      ],
+      "stream2_primary_sgd_m": 2.78,
+      "stream2_split_sgd_m": 1.6,
+      "stream2_beta_bps": 0.3508,
+      "stream3_sgd_m": 5.11,
+      "stream3_exact": 5.110358053823434,
+      "stream3_band": [
+        4.95,
+        5.27
+      ],
+      "stream3_lmax_sgd_m": 10.92,
+      "stream3_u_dec27_pct": 75.72,
+      "stream3_u_2028_pct": 37.51,
+      "stream3_u_reflex_pct": 62.22,
+      "stream3_u_rigorous_pct": 49.68,
+      "stream3_u_ofs_pct": 40.98,
+      "total_sgd_m": 13.64,
+      "total_exact": 13.639298882393897,
+      "margin_vs_threshold_sgd_m": -6.36,
+      "variant_spread_sgd_m": 0.09,
+      "variant_full_range_sgd_m": 0.125,
+      "clearance_to_spread": 71.05,
+      "clearance_to_full_range": 51.08,
+      "designation": "Routine Surveillance",
+      "breaches_threshold": false
     },
-    "drop_S1_S2": {
-      "suite_f_total_chf_m": 66.82,
-      "totals": {
-        "Suite A": 88.44,
-        "Suite B": 96.82,
-        "Suite C": 78.83,
-        "Suite D": 89.9,
-        "Suite E": 55.71,
-        "Suite F": 66.82,
-        "Suite G": 53.25,
-        "Suite H": 94.26,
-        "Suite I": 95.0,
-        "Suite J": 63.35
-      },
-      "winner": "Suite B",
-      "winner_total_chf_m": 96.82
+    "FAST_CORP": {
+      "corridor_id": "FAST_CORP",
+      "corridor_name": "FAST Corporate Disbursement",
+      "vol_2028_sgd_b": 36.0,
+      "vol_hist_emp_sgd_b": 34.1148,
+      "k_2028": 7.2,
+      "stream1_sgd_m": 3.03,
+      "stream1_exact": 3.0336637587026605,
+      "stream1_band": [
+        2.84,
+        3.22
+      ],
+      "stream1_formal_bps": 0.5145,
+      "stream1_offrail_bps": 0.3282,
+      "stream1_formal_sgd_m": 1.85,
+      "stream1_offrail_sgd_m": 1.18,
+      "stream2_sgd_m": 3.57,
+      "stream2_exact": 3.5710903623122574,
+      "stream2_band": [
+        3.46,
+        3.68
+      ],
+      "stream2_primary_sgd_m": 2.08,
+      "stream2_split_sgd_m": 1.49,
+      "stream2_beta_bps": 0.1968,
+      "stream3_sgd_m": 16.38,
+      "stream3_exact": 16.384903343455452,
+      "stream3_band": [
+        15.88,
+        16.88
+      ],
+      "stream3_lmax_sgd_m": 32.57,
+      "stream3_u_dec27_pct": 53.01,
+      "stream3_u_2028_pct": 41.64,
+      "stream3_u_reflex_pct": 26.28,
+      "stream3_u_rigorous_pct": 23.66,
+      "stream3_u_ofs_pct": 24.16,
+      "total_sgd_m": 22.99,
+      "total_exact": 22.98965746447037,
+      "margin_vs_threshold_sgd_m": 2.99,
+      "variant_spread_sgd_m": 0.328,
+      "variant_full_range_sgd_m": 0.451,
+      "clearance_to_spread": 9.11,
+      "clearance_to_full_range": 6.63,
+      "designation": "Mandatory Remediation Escrow",
+      "breaches_threshold": true
     },
-    "drop_S1_S3": {
-      "suite_f_total_chf_m": 54.5,
-      "totals": {
-        "Suite A": 61.92,
-        "Suite B": 70.22,
-        "Suite C": 67.54,
-        "Suite D": 41.25,
-        "Suite E": 67.09,
-        "Suite F": 54.5,
-        "Suite G": 40.85,
-        "Suite H": 69.1,
-        "Suite I": 68.31,
-        "Suite J": 42.49
-      },
-      "winner": "Suite B",
-      "winner_total_chf_m": 70.22
+    "GIG_PAY": {
+      "corridor_id": "GIG_PAY",
+      "corridor_name": "On-Demand Platform Payouts",
+      "vol_2028_sgd_b": 22.0,
+      "vol_hist_emp_sgd_b": 20.2627,
+      "k_2028": 8.5,
+      "stream1_sgd_m": 6.01,
+      "stream1_exact": 6.01285361000586,
+      "stream1_band": [
+        5.82,
+        6.2
+      ],
+      "stream1_formal_bps": 1.7861,
+      "stream1_offrail_bps": 0.947,
+      "stream1_formal_sgd_m": 3.93,
+      "stream1_offrail_sgd_m": 2.08,
+      "stream2_sgd_m": 14.03,
+      "stream2_exact": 14.027970469747748,
+      "stream2_band": [
+        13.6,
+        14.46
+      ],
+      "stream2_primary_sgd_m": 3.9,
+      "stream2_split_sgd_m": 10.13,
+      "stream2_beta_bps": 1.3539,
+      "stream3_sgd_m": 6.9,
+      "stream3_exact": 6.902059188372602,
+      "stream3_band": [
+        6.69,
+        7.11
+      ],
+      "stream3_lmax_sgd_m": 13.12,
+      "stream3_u_dec27_pct": 55.95,
+      "stream3_u_2028_pct": 44.35,
+      "stream3_u_reflex_pct": 31.42,
+      "stream3_u_rigorous_pct": 26.39,
+      "stream3_u_ofs_pct": 27.15,
+      "total_sgd_m": 26.94,
+      "total_exact": 26.94288326812621,
+      "margin_vs_threshold_sgd_m": 6.94,
+      "variant_spread_sgd_m": 0.214,
+      "variant_full_range_sgd_m": 0.326,
+      "clearance_to_spread": 32.52,
+      "clearance_to_full_range": 21.29,
+      "designation": "Mandatory Remediation Escrow",
+      "breaches_threshold": true
     },
-    "drop_S2": {
-      "suite_f_total_chf_m": 88.02,
-      "totals": {
-        "Suite A": 69.83,
-        "Suite B": 87.04,
-        "Suite C": 64.83,
-        "Suite D": 106.75,
-        "Suite E": 72.49,
-        "Suite F": 88.02,
-        "Suite G": 77.23,
-        "Suite H": 83.0,
-        "Suite I": 89.96,
-        "Suite J": 80.48
-      },
-      "winner": "Suite D",
-      "winner_total_chf_m": 106.75
+    "LUX_ACQ": {
+      "corridor_id": "LUX_ACQ",
+      "corridor_name": "High-Value Retail Acquiring",
+      "vol_2028_sgd_b": 20.0,
+      "vol_hist_emp_sgd_b": 18.9457,
+      "k_2028": 7.0,
+      "stream1_sgd_m": 5.05,
+      "stream1_exact": 5.051316750300514,
+      "stream1_band": [
+        4.89,
+        5.21
+      ],
+      "stream1_formal_bps": 1.6665,
+      "stream1_offrail_bps": 0.8592,
+      "stream1_formal_sgd_m": 3.33,
+      "stream1_offrail_sgd_m": 1.72,
+      "stream2_sgd_m": 4.88,
+      "stream2_exact": 4.878994452723985,
+      "stream2_band": [
+        4.73,
+        5.03
+      ],
+      "stream2_primary_sgd_m": 3.24,
+      "stream2_split_sgd_m": 1.64,
+      "stream2_beta_bps": 0.4308,
+      "stream3_sgd_m": 7.47,
+      "stream3_exact": 7.4656433436784315,
+      "stream3_band": [
+        7.24,
+        7.7
+      ],
+      "stream3_lmax_sgd_m": 17.42,
+      "stream3_u_dec27_pct": 73.86,
+      "stream3_u_2028_pct": 32.89,
+      "stream3_u_reflex_pct": 58.66,
+      "stream3_u_rigorous_pct": 45.75,
+      "stream3_u_ofs_pct": 35.89,
+      "total_sgd_m": 17.4,
+      "total_exact": 17.39595454670293,
+      "margin_vs_threshold_sgd_m": -2.6,
+      "variant_spread_sgd_m": 0.154,
+      "variant_full_range_sgd_m": 0.26,
+      "clearance_to_spread": 16.89,
+      "clearance_to_full_range": 10.03,
+      "designation": "Routine Surveillance",
+      "breaches_threshold": false
     },
-    "drop_S2_S3": {
-      "suite_f_total_chf_m": 81.98,
-      "totals": {
-        "Suite A": 86.19,
-        "Suite B": 103.46,
-        "Suite C": 58.9,
-        "Suite D": 101.12,
-        "Suite E": 89.21,
-        "Suite F": 81.98,
-        "Suite G": 68.01,
-        "Suite H": 98.09,
-        "Suite I": 103.78,
-        "Suite J": 65.43
-      },
-      "winner": "Suite I",
-      "winner_total_chf_m": 103.78
+    "PAYNOW_RET": {
+      "corridor_id": "PAYNOW_RET",
+      "corridor_name": "PayNow Retail Transfers",
+      "vol_2028_sgd_b": 48.0,
+      "vol_hist_emp_sgd_b": 44.9961,
+      "k_2028": 7.2,
+      "stream1_sgd_m": 5.23,
+      "stream1_exact": 5.22906285583272,
+      "stream1_band": [
+        5.05,
+        5.41
+      ],
+      "stream1_formal_bps": 0.7752,
+      "stream1_offrail_bps": 0.3142,
+      "stream1_formal_sgd_m": 3.72,
+      "stream1_offrail_sgd_m": 1.51,
+      "stream2_sgd_m": 5.16,
+      "stream2_exact": 5.1559264052830205,
+      "stream2_band": [
+        5.0,
+        5.32
+      ],
+      "stream2_primary_sgd_m": 3.46,
+      "stream2_split_sgd_m": 1.7,
+      "stream2_beta_bps": 0.1687,
+      "stream3_sgd_m": 6.44,
+      "stream3_exact": 6.444065166297608,
+      "stream3_band": [
+        6.24,
+        6.64
+      ],
+      "stream3_lmax_sgd_m": 14.06,
+      "stream3_u_dec27_pct": 73.13,
+      "stream3_u_2028_pct": 36.37,
+      "stream3_u_reflex_pct": 57.83,
+      "stream3_u_rigorous_pct": 45.77,
+      "stream3_u_ofs_pct": 39.74,
+      "total_sgd_m": 16.83,
+      "total_exact": 16.82905442741335,
+      "margin_vs_threshold_sgd_m": -3.17,
+      "variant_spread_sgd_m": 0.297,
+      "variant_full_range_sgd_m": 0.395,
+      "clearance_to_spread": 10.69,
+      "clearance_to_full_range": 8.02,
+      "designation": "Routine Surveillance",
+      "breaches_threshold": false
     },
-    "drop_S3": {
-      "suite_f_total_chf_m": 75.7,
-      "totals": {
-        "Suite A": 43.31,
-        "Suite B": 60.45,
-        "Suite C": 53.54,
-        "Suite D": 58.09,
-        "Suite E": 83.86,
-        "Suite F": 75.7,
-        "Suite G": 64.82,
-        "Suite H": 57.84,
-        "Suite I": 63.27,
-        "Suite J": 59.62
-      },
-      "winner": "Suite E",
-      "winner_total_chf_m": 83.86
+    "SGQR_MERCH": {
+      "corridor_id": "SGQR_MERCH",
+      "corridor_name": "SGQR Merchant Settlement",
+      "vol_2028_sgd_b": 42.0,
+      "vol_hist_emp_sgd_b": 39.1025,
+      "k_2028": 7.4,
+      "stream1_sgd_m": 5.16,
+      "stream1_exact": 5.164316647133871,
+      "stream1_band": [
+        5.0,
+        5.32
+      ],
+      "stream1_formal_bps": 0.8261,
+      "stream1_offrail_bps": 0.4035,
+      "stream1_formal_sgd_m": 3.47,
+      "stream1_offrail_sgd_m": 1.69,
+      "stream2_sgd_m": 5.59,
+      "stream2_exact": 5.588994869646278,
+      "stream2_band": [
+        5.42,
+        5.76
+      ],
+      "stream2_primary_sgd_m": 3.4,
+      "stream2_split_sgd_m": 2.19,
+      "stream2_beta_bps": 0.2268,
+      "stream3_sgd_m": 6.24,
+      "stream3_exact": 6.238734143990313,
+      "stream3_band": [
+        6.05,
+        6.43
+      ],
+      "stream3_lmax_sgd_m": 13.88,
+      "stream3_u_dec27_pct": 72.64,
+      "stream3_u_2028_pct": 35.32,
+      "stream3_u_reflex_pct": 57.28,
+      "stream3_u_rigorous_pct": 44.1,
+      "stream3_u_ofs_pct": 38.43,
+      "total_sgd_m": 16.99,
+      "total_exact": 16.99204566077046,
+      "margin_vs_threshold_sgd_m": -3.01,
+      "variant_spread_sgd_m": 0.11,
+      "variant_full_range_sgd_m": 0.221,
+      "clearance_to_spread": 27.23,
+      "clearance_to_full_range": 13.62,
+      "designation": "Routine Surveillance",
+      "breaches_threshold": false
     },
-    "drop_all": {
-      "suite_f_total_chf_m": 60.78,
-      "totals": {
-        "Suite A": 104.8,
-        "Suite B": 113.23,
-        "Suite C": 72.9,
-        "Suite D": 84.27,
-        "Suite E": 72.43,
-        "Suite F": 60.78,
-        "Suite G": 44.04,
-        "Suite H": 109.34,
-        "Suite I": 108.82,
-        "Suite J": 48.3
-      },
-      "winner": "Suite B",
-      "winner_total_chf_m": 113.23
+    "TRADE_REM": {
+      "corridor_id": "TRADE_REM",
+      "corridor_name": "Cross-Border Trade Remittance",
+      "vol_2028_sgd_b": 30.0,
+      "vol_hist_emp_sgd_b": 27.3065,
+      "k_2028": 7.5,
+      "stream1_sgd_m": 12.82,
+      "stream1_exact": 12.819668281501317,
+      "stream1_band": [
+        12.43,
+        13.21
+      ],
+      "stream1_formal_bps": 1.2594,
+      "stream1_offrail_bps": 3.0138,
+      "stream1_formal_sgd_m": 3.78,
+      "stream1_offrail_sgd_m": 9.04,
+      "stream2_sgd_m": 6.31,
+      "stream2_exact": 6.314974989419884,
+      "stream2_band": [
+        6.12,
+        6.51
+      ],
+      "stream2_primary_sgd_m": 3.69,
+      "stream2_split_sgd_m": 2.62,
+      "stream2_beta_bps": 0.3639,
+      "stream3_sgd_m": 7.79,
+      "stream3_exact": 7.788081072391914,
+      "stream3_band": [
+        7.55,
+        8.03
+      ],
+      "stream3_lmax_sgd_m": 14.62,
+      "stream3_u_dec27_pct": 56.63,
+      "stream3_u_2028_pct": 45.1,
+      "stream3_u_reflex_pct": 31.65,
+      "stream3_u_rigorous_pct": 26.41,
+      "stream3_u_ofs_pct": 27.53,
+      "total_sgd_m": 26.92,
+      "total_exact": 26.922724343313117,
+      "margin_vs_threshold_sgd_m": 6.92,
+      "variant_spread_sgd_m": 0.159,
+      "variant_full_range_sgd_m": 0.267,
+      "clearance_to_spread": 43.53,
+      "clearance_to_full_range": 25.98,
+      "designation": "Mandatory Remediation Escrow",
+      "breaches_threshold": true
     },
-    "fix_S1_alone": {
-      "suite_f_total_chf_m": 81.98,
-      "totals": {
-        "Suite A": 86.19,
-        "Suite B": 103.46,
-        "Suite C": 58.9,
-        "Suite D": 101.12,
-        "Suite E": 89.21,
-        "Suite F": 81.98,
-        "Suite G": 68.01,
-        "Suite H": 98.09,
-        "Suite I": 103.78,
-        "Suite J": 65.43
-      },
-      "winner": "Suite I",
-      "winner_total_chf_m": 103.78
-    },
-    "fix_S2_alone": {
-      "suite_f_total_chf_m": 54.5,
-      "totals": {
-        "Suite A": 61.92,
-        "Suite B": 70.22,
-        "Suite C": 67.54,
-        "Suite D": 41.25,
-        "Suite E": 67.09,
-        "Suite F": 54.5,
-        "Suite G": 40.85,
-        "Suite H": 69.1,
-        "Suite I": 68.31,
-        "Suite J": 42.49
-      },
-      "winner": "Suite B",
-      "winner_total_chf_m": 70.22
-    },
-    "fix_S3_alone": {
-      "suite_f_total_chf_m": 66.82,
-      "totals": {
-        "Suite A": 88.44,
-        "Suite B": 96.82,
-        "Suite C": 78.83,
-        "Suite D": 89.9,
-        "Suite E": 55.71,
-        "Suite F": 66.82,
-        "Suite G": 53.25,
-        "Suite H": 94.26,
-        "Suite I": 95.0,
-        "Suite J": 63.35
-      },
-      "winner": "Suite B",
-      "winner_total_chf_m": 96.82
-    },
-    "generous": {
-      "suite_f_total_chf_m": 129.18,
-      "totals": {
-        "Suite A": 22.94,
-        "Suite B": 49.37,
-        "Suite C": 79.4,
-        "Suite D": 109.77,
-        "Suite E": 77.01,
-        "Suite F": 129.18,
-        "Suite G": 136.52,
-        "Suite H": 48.09,
-        "Suite I": 62.95,
-        "Suite J": 127.13
-      },
-      "winner": "Suite G",
-      "winner_total_chf_m": 136.52
-    },
-    "hedge": {
-      "suite_f_total_chf_m": 63.92,
-      "totals": {
-        "Suite A": 93.12,
-        "Suite B": 102.85,
-        "Suite C": 70.89,
-        "Suite D": 81.19,
-        "Suite E": 71.64,
-        "Suite F": 63.92,
-        "Suite G": 48.54,
-        "Suite H": 99.35,
-        "Suite I": 99.92,
-        "Suite J": 52.26
-      },
-      "winner": "Suite B",
-      "winner_total_chf_m": 102.85
-    },
-    "ofs_S1": {
-      "suite_f_total_chf_m": 51.18,
-      "totals": {
-        "Suite A": 24.03,
-        "Suite B": 30.43,
-        "Suite C": 50.94,
-        "Suite D": 38.01,
-        "Suite E": 41.41,
-        "Suite F": 51.18,
-        "Suite G": 30.89,
-        "Suite H": 30.27,
-        "Suite I": 31.16,
-        "Suite J": 49.0
-      },
-      "winner": "Suite F",
-      "winner_total_chf_m": 51.18
-    },
-    "ofs_S2": {
-      "suite_f_total_chf_m": 88.02,
-      "totals": {
-        "Suite A": 69.83,
-        "Suite B": 87.04,
-        "Suite C": 64.83,
-        "Suite D": 106.75,
-        "Suite E": 72.49,
-        "Suite F": 88.02,
-        "Suite G": 77.23,
-        "Suite H": 83.0,
-        "Suite I": 89.96,
-        "Suite J": 80.48
-      },
-      "winner": "Suite D",
-      "winner_total_chf_m": 106.75
-    },
-    "ofs_S3": {
-      "suite_f_total_chf_m": 79.58,
-      "totals": {
-        "Suite A": 17.77,
-        "Suite B": 34.69,
-        "Suite C": 57.77,
-        "Suite D": 61.99,
-        "Suite E": 57.77,
-        "Suite F": 79.58,
-        "Suite G": 74.94,
-        "Suite H": 33.86,
-        "Suite I": 40.83,
-        "Suite J": 76.15
-      },
-      "winner": "Suite F",
-      "winner_total_chf_m": 79.58
-    },
-    "over_S1": {
-      "suite_f_total_chf_m": 110.96,
-      "totals": {
-        "Suite A": 26.95,
-        "Suite B": 54.46,
-        "Suite C": 64.96,
-        "Suite D": 88.16,
-        "Suite E": 91.58,
-        "Suite F": 110.96,
-        "Suite G": 114.13,
-        "Suite H": 51.97,
-        "Suite I": 64.56,
-        "Suite J": 99.11
-      },
-      "winner": "Suite G",
-      "winner_total_chf_m": 114.13
-    },
-    "over_S2": {
-      "suite_f_total_chf_m": 70.65,
-      "totals": {
-        "Suite A": 25.44,
-        "Suite B": 40.79,
-        "Suite C": 47.3,
-        "Suite D": 59.48,
-        "Suite E": 55.19,
-        "Suite F": 70.65,
-        "Suite G": 73.11,
-        "Suite H": 38.96,
-        "Suite I": 45.52,
-        "Suite J": 64.6
-      },
-      "winner": "Suite G",
-      "winner_total_chf_m": 73.11
-    },
-    "over_S3": {
-      "suite_f_total_chf_m": 111.04,
-      "totals": {
-        "Suite A": 24.46,
-        "Suite B": 42.18,
-        "Suite C": 86.08,
-        "Suite D": 89.58,
-        "Suite E": 64.53,
-        "Suite F": 111.04,
-        "Suite G": 97.36,
-        "Suite H": 42.67,
-        "Suite I": 51.77,
-        "Suite J": 112.76
-      },
-      "winner": "Suite J",
-      "winner_total_chf_m": 112.76
-    },
-    "rigorous": {
-      "suite_f_total_chf_m": 60.97,
-      "totals": {
-        "Suite A": 106.66,
-        "Suite B": 114.93,
-        "Suite C": 74.87,
-        "Suite D": 84.55,
-        "Suite E": 72.49,
-        "Suite F": 60.97,
-        "Suite G": 45.04,
-        "Suite H": 111.31,
-        "Suite I": 110.38,
-        "Suite J": 48.64
-      },
-      "winner": "Suite B",
-      "winner_total_chf_m": 114.93
+    "TREAS_SWEEP": {
+      "corridor_id": "TREAS_SWEEP",
+      "corridor_name": "Corporate Treasury Liquidity Sweep",
+      "vol_2028_sgd_b": 38.0,
+      "vol_hist_emp_sgd_b": 36.027,
+      "k_2028": 7.0,
+      "stream1_sgd_m": 4.91,
+      "stream1_exact": 4.9070365464930035,
+      "stream1_band": [
+        4.75,
+        5.06
+      ],
+      "stream1_formal_bps": 0.8424,
+      "stream1_offrail_bps": 0.4489,
+      "stream1_formal_sgd_m": 3.2,
+      "stream1_offrail_sgd_m": 1.71,
+      "stream2_sgd_m": 4.89,
+      "stream2_exact": 4.891707523603541,
+      "stream2_band": [
+        4.74,
+        5.04
+      ],
+      "stream2_primary_sgd_m": 3.18,
+      "stream2_split_sgd_m": 1.71,
+      "stream2_beta_bps": 0.237,
+      "stream3_sgd_m": 7.93,
+      "stream3_exact": 7.934416425310817,
+      "stream3_band": [
+        7.69,
+        8.18
+      ],
+      "stream3_lmax_sgd_m": 18.22,
+      "stream3_u_dec27_pct": 77.21,
+      "stream3_u_2028_pct": 33.69,
+      "stream3_u_reflex_pct": 64.4,
+      "stream3_u_rigorous_pct": 52.07,
+      "stream3_u_ofs_pct": 36.73,
+      "total_sgd_m": 17.73,
+      "total_exact": 17.73316049540736,
+      "margin_vs_threshold_sgd_m": -2.27,
+      "variant_spread_sgd_m": 0.184,
+      "variant_full_range_sgd_m": 0.343,
+      "clearance_to_spread": 12.3,
+      "clearance_to_full_range": 6.62,
+      "designation": "Routine Surveillance",
+      "breaches_threshold": false
     }
   },
-  "runner_up": "Suite J",
+  "totals_summary": {
+    "all_9_stream1_sgd_m": 57.72,
+    "all_9_stream2_sgd_m": 59.58,
+    "all_9_stream3_sgd_m": 69.89,
+    "all_9_combined_sgd_m": 187.19,
+    "designated_4_combined_sgd_m": 104.6,
+    "safe_5_combined_sgd_m": 82.59
+  },
   "step1": {
+    "graded_corridors": [
+      "TRADE_REM",
+      "B2B_API",
+      "PAYNOW_RET",
+      "SGQR_MERCH"
+    ],
+    "golden": {
+      "B2B_API": 11.35,
+      "ECOM_CARD": 4.15,
+      "FAST_CORP": 3.03,
+      "GIG_PAY": 6.01,
+      "LUX_ACQ": 5.05,
+      "PAYNOW_RET": 5.23,
+      "SGQR_MERCH": 5.16,
+      "TRADE_REM": 12.82,
+      "TREAS_SWEEP": 4.91
+    },
     "bands": {
-      "Suite A": [
-        2.44,
-        3.52
+      "B2B_API": [
+        10.99,
+        11.71
       ],
-      "Suite B": [
-        12.15,
-        12.98
+      "ECOM_CARD": [
+        4.02,
+        4.28
       ],
-      "Suite C": [
-        7.42,
-        8.64
+      "FAST_CORP": [
+        2.84,
+        3.22
       ],
-      "Suite D": [
-        22.41,
-        23.81
+      "GIG_PAY": [
+        5.82,
+        6.2
       ],
-      "Suite E": [
-        22.43,
-        23.82
+      "LUX_ACQ": [
+        4.89,
+        5.21
       ],
-      "Suite F": [
-        26.62,
-        28.28
+      "PAYNOW_RET": [
+        5.05,
+        5.41
       ],
-      "Suite G": [
-        37.65,
-        39.98
+      "SGQR_MERCH": [
+        5.0,
+        5.32
       ],
-      "Suite H": [
-        10.84,
-        12.22
+      "TRADE_REM": [
+        12.43,
+        13.21
       ],
-      "Suite I": [
-        16.23,
-        17.25
-      ],
-      "Suite J": [
-        22.37,
-        23.76
+      "TREAS_SWEEP": [
+        4.75,
+        5.06
       ]
     },
-    "cutoff_15": {
-      "Suite A": 21.7,
-      "Suite B": 22.44,
-      "Suite C": 22.13,
-      "Suite D": 6.3,
-      "Suite E": 6.38,
-      "Suite F": 6.29,
-      "Suite G": 15.04,
-      "Suite H": 22.88,
-      "Suite I": 21.88,
-      "Suite J": 5.98
+    "variants": {
+      "Rate-form OLS (dollar WLS 1/V^2)": {
+        "B2B_API": 11.35,
+        "ECOM_CARD": 4.15,
+        "FAST_CORP": 3.03,
+        "GIG_PAY": 6.01,
+        "LUX_ACQ": 5.05,
+        "PAYNOW_RET": 5.23,
+        "SGQR_MERCH": 5.16,
+        "TRADE_REM": 12.82,
+        "TREAS_SWEEP": 4.91
+      },
+      "Dollar-level OLS deconvolution": {
+        "B2B_API": 11.52,
+        "ECOM_CARD": 4.12,
+        "FAST_CORP": 2.89,
+        "GIG_PAY": 6.0,
+        "LUX_ACQ": 4.97,
+        "PAYNOW_RET": 5.24,
+        "SGQR_MERCH": 5.23,
+        "TRADE_REM": 12.86,
+        "TREAS_SWEEP": 5.02
+      },
+      "Huber-IRLS robust rate deconvolution": {
+        "B2B_API": 11.07,
+        "ECOM_CARD": 4.15,
+        "FAST_CORP": 3.08,
+        "GIG_PAY": 6.02,
+        "LUX_ACQ": 5.05,
+        "PAYNOW_RET": 5.32,
+        "SGQR_MERCH": 5.14,
+        "TRADE_REM": 12.87,
+        "TREAS_SWEEP": 4.83
+      },
+      "2-year (2026-2027) NNLS deconvolution": {
+        "B2B_API": 11.44,
+        "ECOM_CARD": 4.15,
+        "FAST_CORP": 3.06,
+        "GIG_PAY": 5.97,
+        "LUX_ACQ": 5.02,
+        "PAYNOW_RET": 5.09,
+        "SGQR_MERCH": 5.26,
+        "TRADE_REM": 12.8,
+        "TREAS_SWEEP": 4.86
+      }
     },
+    "max_variant_spread_sgd_m": 0.285,
     "direct": {
-      "Suite A": 21.59,
-      "Suite B": 22.34,
-      "Suite C": 22.03,
-      "Suite D": 6.26,
-      "Suite E": 6.35,
-      "Suite F": 6.25,
-      "Suite G": 14.84,
-      "Suite H": 22.79,
-      "Suite I": 21.78,
-      "Suite J": 5.94
-    },
-    "golden_by_vertical": {
-      "Suite A": [
-        0.0278275099286838,
-        0.026412551796717025,
-        0.019101934781554277,
-        0.024997593664749667,
-        0.02546924637540532,
-        0.018394455715570416,
-        0.6715155467959948,
-        0.674463376237593,
-        0.6165680060046108,
-        0.3020766500291479,
-        0.29928893638915927,
-        0.2763181759956549
-      ],
-      "Suite B": [
-        5.112308908151709,
-        4.623691069799567,
-        0.019101934781554277,
-        0.024997593664749667,
-        0.02546924637540532,
-        0.018394455715570416,
-        0.6478149980855478,
-        0.6514703065931294,
-        0.5942824154261304,
-        0.29153909246999143,
-        0.2890859044668023,
-        0.2664496697100957
-      ],
-      "Suite C": [
-        5.112308908151709,
-        0.026412551796717025,
-        0.019101934781554277,
-        0.024997593664749667,
-        0.02546924637540532,
-        0.018394455715570416,
-        0.6636153638925124,
-        0.6667990196894384,
-        0.6091394758117842,
-        0.298564130842763,
-        0.2924869151075885,
-        0.2730286739004682
-      ],
-      "Suite D": [
-        5.112308908151709,
-        4.623691069799567,
-        4.358577336967438,
-        4.258025605121866,
-        4.47174313725519,
-        0.018394455715570416,
-        0.07110164613134044,
-        0.06131485238523572,
-        0.05942824154261286,
-        0.024587634304698625,
-        0.023807074485501845,
-        0.026316016761490903
-      ],
-      "Suite E": [
-        5.115598410246895,
-        4.623691069799567,
-        4.358577336967438,
-        4.258025605121866,
-        4.468732406524003,
-        0.018394455715570416,
-        0.07900182903482302,
-        0.06897920893339021,
-        0.05942824154261286,
-        0.024587634304698625,
-        0.027208085126287203,
-        0.023026514666305065
-      ],
-      "Suite F": [
-        5.112308908151709,
-        4.623691069799567,
-        4.358577336967438,
-        4.258025605121866,
-        4.47174313725519,
-        4.447199119727593,
-        0.047401097420893476,
-        0.03832178274077224,
-        0.04457118115695953,
-        0.017562595931927973,
-        0.017005053203929393,
-        0.01644751047593171
-      ],
-      "Suite G": [
-        5.115598410246895,
-        4.623691069799567,
-        4.3615880676986265,
-        4.260980581580254,
-        4.47174313725519,
-        4.450098341913181,
-        5.901960016459892,
-        5.5444689489565535,
-        0.037142650964133314,
-        0.017562595931927973,
-        0.017005053203929393,
-        0.01315800838074587
-      ],
-      "Suite H": [
-        0.0278275099286838,
-        0.026412551796717025,
-        4.3615880676986265,
-        4.260980581580254,
-        0.02546924637540532,
-        0.02452594095409401,
-        0.6636153638925124,
-        0.674463376237593,
-        0.6091394758117842,
-        0.3020766500291479,
-        0.2856848938260161,
-        0.2697391718052815
-      ],
-      "Suite I": [
-        5.112308908151709,
-        4.623691069799567,
-        4.358577336967438,
-        0.024997593664749667,
-        0.02546924637540532,
-        0.02452594095409401,
-        0.6083140835681367,
-        0.613148523852357,
-        0.5571397644619975,
-        0.2739764965380653,
-        0.26867984062208666,
-        0.25000215923416397
-      ],
-      "Suite J": [
-        5.112308908151709,
-        4.623691069799567,
-        4.358577336967438,
-        4.258025605121866,
-        4.47174313725519,
-        0.018394455715570416,
-        0.055301280324376034,
-        0.05365049583708123,
-        0.05199971134978664,
-        0.02107511511831285,
-        0.02040606384471562,
-        0.019737012571117547
-      ]
-    },
-    "max_spread_graded": 0.49,
-    "ofs": {
-      "Suite A": 0.06,
-      "Suite B": -1.03,
-      "Suite C": -0.5,
-      "Suite D": -2.61,
-      "Suite E": -2.61,
-      "Suite F": -3.1,
-      "Suite G": -4.33,
-      "Suite H": -0.95,
-      "Suite I": -1.55,
-      "Suite J": -2.61
-    },
-    "over": {
-      "Suite A": 2.98,
-      "Suite B": 23.0,
-      "Suite C": 13.52,
-      "Suite D": 47.55,
-      "Suite E": 47.56,
-      "Suite F": 56.68,
-      "Suite G": 78.9,
-      "Suite H": 20.75,
-      "Suite I": 31.85,
-      "Suite J": 47.5
-    },
-    "params": {
-      "b_lin_bps": -6.427909256306735,
-      "beta_above_bps": -0.5575427279976892,
-      "beta_below_bps": -1.1791317766391483,
-      "delta_v_bps": [
-        42.27944474518324,
-        40.11983578387507,
-        39.370947134530994,
-        38.94797609319801,
-        40.300865441012924,
-        41.83423615623032,
-        38.223787020572466,
-        36.59324407628897,
-        34.17951076772367,
-        28.367610858566312,
-        26.64112386805251,
-        25.993618667265245
-      ],
-      "ofs_cross_coef_bps": 4.754364460432671,
-      "over_jump_mult": 2.1,
-      "r2_panel_spline": 0.9303754903032765,
-      "raw_cross_diff_bps": 4.684996449977689
+      "B2B_API": 2.36,
+      "ECOM_CARD": 2.77,
+      "FAST_CORP": 1.85,
+      "GIG_PAY": 3.93,
+      "LUX_ACQ": 3.33,
+      "PAYNOW_RET": 3.72,
+      "SGQR_MERCH": 3.47,
+      "TRADE_REM": 3.78,
+      "TREAS_SWEEP": 3.2
     },
     "rigorous": {
-      "Suite A": 23.75,
-      "Suite B": 24.33,
-      "Suite C": 24.11,
-      "Suite D": 6.65,
-      "Suite E": 6.71,
-      "Suite F": 6.58,
-      "Suite G": 15.86,
-      "Suite H": 25.04,
-      "Suite I": 23.62,
-      "Suite J": 6.31
+      "B2B_API": 2.37,
+      "ECOM_CARD": 2.77,
+      "FAST_CORP": 1.85,
+      "GIG_PAY": 3.93,
+      "LUX_ACQ": 3.33,
+      "PAYNOW_RET": 3.73,
+      "SGQR_MERCH": 3.48,
+      "TRADE_REM": 3.78,
+      "TREAS_SWEEP": 3.21
     },
-    "variant_ranges_graded": {
-      "Suite A": [
-        2.98,
-        3.41
-      ],
-      "Suite B": [
-        12.56,
-        12.9
-      ],
-      "Suite C": [
-        8.03,
-        8.52
-      ],
-      "Suite F": [
-        27.26,
-        27.46
-      ]
+    "ofs": {
+      "B2B_API": 5.63,
+      "ECOM_CARD": 5.04,
+      "FAST_CORP": 4.72,
+      "GIG_PAY": 5.74,
+      "LUX_ACQ": 4.86,
+      "PAYNOW_RET": 8.33,
+      "SGQR_MERCH": 7.12,
+      "TRADE_REM": 8.4,
+      "TREAS_SWEEP": 7.61
     },
-    "variants": [
-      {
-        "name": "Balanced merchant-FE + month-FE TWFE crossing regression",
-        "values": {
-          "Suite A": 2.98,
-          "Suite B": 12.56,
-          "Suite C": 8.03,
-          "Suite D": 23.11,
-          "Suite E": 23.13,
-          "Suite F": 27.45,
-          "Suite G": 38.81,
-          "Suite H": 11.53,
-          "Suite I": 16.74,
-          "Suite J": 23.06
-        }
+    "params": {
+      "consortium_r": 0.9976,
+      "consortium_mean_ratio": 1.0029,
+      "raw_suspense_r": -0.0973,
+      "benign_float_share_pct": 91.41,
+      "benign_float_share_float_plus_net_pct": 92.51,
+      "nostro_float_sgd_m": 1001.72,
+      "nostro_gross_suspense_sgd_m": 1095.84,
+      "nostro_aged_net_sgd_m": 81.12,
+      "nostro_aged_recovered_sgd_m": 13.01,
+      "wls_vol_trade_rem_sgd_m": 12.84,
+      "wls_vol_b2b_api_sgd_m": 11.47,
+      "cond_X_share": 3.38,
+      "d_hat_bps": {
+        "B2B_API": 0.843,
+        "ECOM_CARD": 1.154,
+        "FAST_CORP": 0.514,
+        "GIG_PAY": 1.786,
+        "LUX_ACQ": 1.666,
+        "PAYNOW_RET": 0.775,
+        "SGQR_MERCH": 0.826,
+        "TRADE_REM": 1.259,
+        "TREAS_SWEEP": 0.842
       },
-      {
-        "name": "First-difference within-merchant crossing regression",
-        "values": {
-          "Suite A": 3.41,
-          "Suite B": 12.9,
-          "Suite C": 8.52,
-          "Suite D": 23.29,
-          "Suite E": 23.31,
-          "Suite F": 27.45,
-          "Suite G": 38.61,
-          "Suite H": 12.08,
-          "Suite I": 17.02,
-          "Suite J": 23.24
-        }
+      "theta_hat_bps": {
+        "B2B_API": 3.21,
+        "ECOM_CARD": 0.574,
+        "FAST_CORP": 0.328,
+        "GIG_PAY": 0.947,
+        "LUX_ACQ": 0.859,
+        "PAYNOW_RET": 0.314,
+        "SGQR_MERCH": 0.404,
+        "TRADE_REM": 3.014,
+        "TREAS_SWEEP": 0.449
       },
-      {
-        "name": "First-difference local-bandwidth RD (|x - R| <= 2.2 pp) with Delta[(x - R)^2] control",
-        "values": {
-          "Suite A": 3.33,
-          "Suite B": 12.82,
-          "Suite C": 8.44,
-          "Suite D": 23.29,
-          "Suite E": 23.31,
-          "Suite F": 27.46,
-          "Suite G": 38.56,
-          "Suite H": 12.0,
-          "Suite I": 16.95,
-          "Suite J": 23.24
-        }
-      },
-      {
-        "name": "Volume-weighted TWFE on 2026-2027 2-year window",
-        "values": {
-          "Suite A": 3.23,
-          "Suite B": 12.66,
-          "Suite C": 8.26,
-          "Suite D": 22.99,
-          "Suite E": 23.01,
-          "Suite F": 27.26,
-          "Suite G": 38.6,
-          "Suite H": 11.79,
-          "Suite I": 16.83,
-          "Suite J": 22.94
-        }
-      }
-    ]
+      "s1_worth_trade_rem": 9.04,
+      "s1_worth_b2b_api": 8.99
+    }
   },
   "step2": {
-    "bands": {
-      "Suite A": [
-        6.01,
-        7.5
-      ],
-      "Suite B": [
-        12.59,
-        14.2
-      ],
-      "Suite C": [
-        25.65,
-        27.25
-      ],
-      "Suite D": [
-        15.44,
-        16.91
-      ],
-      "Suite E": [
-        25.7,
-        27.3
-      ],
-      "Suite F": [
-        25.37,
-        26.95
-      ],
-      "Suite G": [
-        17.73,
-        18.84
-      ],
-      "Suite H": [
-        12.0,
-        13.3
-      ],
-      "Suite I": [
-        12.08,
-        13.49
-      ],
-      "Suite J": [
-        23.18,
-        24.63
-      ]
-    },
-    "direct": {
-      "Suite A": 49.64,
-      "Suite B": 56.4,
-      "Suite C": 31.81,
-      "Suite D": 59.2,
-      "Suite E": 31.85,
-      "Suite F": 32.45,
-      "Suite G": 21.47,
-      "Suite H": 52.9,
-      "Suite I": 53.3,
-      "Suite J": 29.72
-    },
-    "max_spread_graded": 0.64,
-    "mc_seed_winners": {
-      "380401": "Suite F",
-      "380402": "Suite F",
-      "380403": "Suite F",
-      "380404": "Suite F",
-      "380405": "Suite F",
-      "380406": "Suite F",
-      "380407": "Suite F",
-      "380408": "Suite F"
-    },
-    "mc_suite_f_range": [
-      26.11,
-      26.16
+    "graded_corridors": [
+      "GIG_PAY",
+      "B2B_API",
+      "TRADE_REM",
+      "TREAS_SWEEP"
     ],
-    "ofs": {
-      "Suite A": 49.64,
-      "Suite B": 56.4,
-      "Suite C": 31.81,
-      "Suite D": 59.2,
-      "Suite E": 31.85,
-      "Suite F": 32.45,
-      "Suite G": 21.47,
-      "Suite H": 52.9,
-      "Suite I": 53.3,
-      "Suite J": 29.72
+    "golden": {
+      "B2B_API": 10.77,
+      "ECOM_CARD": 4.38,
+      "FAST_CORP": 3.57,
+      "GIG_PAY": 14.03,
+      "LUX_ACQ": 4.88,
+      "PAYNOW_RET": 5.16,
+      "SGQR_MERCH": 5.59,
+      "TRADE_REM": 6.31,
+      "TREAS_SWEEP": 4.89
     },
-    "over": {
-      "Suite A": 5.24,
-      "Suite B": 10.15,
-      "Suite C": 14.28,
-      "Suite D": 11.93,
-      "Suite E": 14.54,
-      "Suite F": 15.08,
-      "Suite G": 17.35,
-      "Suite H": 8.85,
-      "Suite I": 8.85,
-      "Suite J": 13.84
-    },
-    "params": {
-      "base_max_rho": 0.06257042001457132,
-      "corridor_counts": [
-        11269,
-        10400,
-        1522,
-        1367
+    "bands": {
+      "B2B_API": [
+        10.44,
+        11.1
       ],
-      "corridor_mean_min": [
-        10.056056438016203,
-        10.499006410256102,
-        6.965823477881394,
-        7.194233113874036
+      "ECOM_CARD": [
+        4.24,
+        4.52
       ],
-      "corridor_std_min": [
-        4.437547931644725,
-        4.656119213267423,
-        2.9626869683137467,
-        3.174783336720771
+      "FAST_CORP": [
+        3.46,
+        3.68
       ],
-      "d50_hat_min": 21.900000000000002,
-      "kappa_hat": 0.27,
-      "max_hourly_rho": 0.07705948598725158,
-      "mc_seed": 380401,
-      "rmax_hat": 0.883,
-      "weibull_params": [
-        0.88,
-        24.0,
-        3.5
+      "GIG_PAY": [
+        13.6,
+        14.46
+      ],
+      "LUX_ACQ": [
+        4.73,
+        5.03
+      ],
+      "PAYNOW_RET": [
+        5.0,
+        5.32
+      ],
+      "SGQR_MERCH": [
+        5.42,
+        5.76
+      ],
+      "TRADE_REM": [
+        6.12,
+        6.51
+      ],
+      "TREAS_SWEEP": [
+        4.74,
+        5.04
       ]
+    },
+    "variants": {
+      "Exp primary + profile-MSE hinge": {
+        "B2B_API": 10.77,
+        "ECOM_CARD": 4.38,
+        "FAST_CORP": 3.57,
+        "GIG_PAY": 14.03,
+        "LUX_ACQ": 4.88,
+        "PAYNOW_RET": 5.16,
+        "SGQR_MERCH": 5.59,
+        "TRADE_REM": 6.31,
+        "TREAS_SWEEP": 4.89
+      },
+      "Michaelis-Menten + softplus hinge": {
+        "B2B_API": 10.79,
+        "ECOM_CARD": 4.39,
+        "FAST_CORP": 3.6,
+        "GIG_PAY": 14.05,
+        "LUX_ACQ": 4.87,
+        "PAYNOW_RET": 5.17,
+        "SGQR_MERCH": 5.59,
+        "TRADE_REM": 6.3,
+        "TREAS_SWEEP": 4.92
+      },
+      "4-knot PWL + two-stage k<=5.0 ERP": {
+        "B2B_API": 10.53,
+        "ECOM_CARD": 4.46,
+        "FAST_CORP": 3.62,
+        "GIG_PAY": 13.88,
+        "LUX_ACQ": 4.97,
+        "PAYNOW_RET": 5.16,
+        "SGQR_MERCH": 5.6,
+        "TRADE_REM": 6.36,
+        "TREAS_SWEEP": 4.96
+      },
+      "2-year exp + Huber-IRLS hinge": {
+        "B2B_API": 10.82,
+        "ECOM_CARD": 4.38,
+        "FAST_CORP": 3.64,
+        "GIG_PAY": 13.98,
+        "LUX_ACQ": 4.9,
+        "PAYNOW_RET": 5.07,
+        "SGQR_MERCH": 5.52,
+        "TRADE_REM": 6.2,
+        "TREAS_SWEEP": 4.83
+      }
+    },
+    "max_variant_spread_sgd_m": 0.235,
+    "direct": {
+      "B2B_API": 2.23,
+      "ECOM_CARD": 2.78,
+      "FAST_CORP": 2.08,
+      "GIG_PAY": 3.9,
+      "LUX_ACQ": 3.24,
+      "PAYNOW_RET": 3.46,
+      "SGQR_MERCH": 3.4,
+      "TRADE_REM": 3.69,
+      "TREAS_SWEEP": 3.18
     },
     "rigorous": {
-      "Suite A": 49.64,
-      "Suite B": 56.4,
-      "Suite C": 31.81,
-      "Suite D": 59.2,
-      "Suite E": 31.85,
-      "Suite F": 32.45,
-      "Suite G": 21.47,
-      "Suite H": 52.9,
-      "Suite I": 53.3,
-      "Suite J": 29.72
+      "B2B_API": 2.15,
+      "ECOM_CARD": 2.83,
+      "FAST_CORP": 2.14,
+      "GIG_PAY": 3.85,
+      "LUX_ACQ": 3.3,
+      "PAYNOW_RET": 3.48,
+      "SGQR_MERCH": 3.47,
+      "TRADE_REM": 3.76,
+      "TREAS_SWEEP": 3.22
     },
-    "s2_2yr": {
-      "Suite A": 6.64,
-      "Suite B": 13.33,
-      "Suite C": 26.29,
-      "Suite D": 16.1,
-      "Suite E": 26.33,
-      "Suite F": 25.98,
-      "Suite G": 17.93,
-      "Suite H": 12.7,
-      "Suite I": 12.81,
-      "Suite J": 23.96
+    "ofs": {
+      "B2B_API": 3.57,
+      "ECOM_CARD": 3.41,
+      "FAST_CORP": 3.81,
+      "GIG_PAY": 4.93,
+      "LUX_ACQ": 3.75,
+      "PAYNOW_RET": 5.79,
+      "SGQR_MERCH": 5.7,
+      "TRADE_REM": 4.79,
+      "TREAS_SWEEP": 4.93
     },
-    "suite_alert_counts": {
-      "Suite A": 28198,
-      "Suite B": 30355,
-      "Suite C": 13253,
-      "Suite D": 31224,
-      "Suite E": 13272,
-      "Suite F": 13289,
-      "Suite G": 9066,
-      "Suite H": 28516,
-      "Suite I": 28731,
-      "Suite J": 12255
-    },
-    "suite_fraud_amt_ann": {
-      "Suite A": 58.51,
-      "Suite B": 66.36,
-      "Suite C": 37.18,
-      "Suite D": 69.62,
-      "Suite E": 37.22,
-      "Suite F": 37.91,
-      "Suite G": 24.88,
-      "Suite H": 62.26,
-      "Suite I": 62.73,
-      "Suite J": 34.72
-    },
-    "variant_ranges_graded": {
-      "Suite A": [
-        6.61,
-        7.35
-      ],
-      "Suite B": [
-        13.22,
-        14.04
-      ],
-      "Suite D": [
-        15.91,
-        16.76
-      ],
-      "Suite F": [
-        25.77,
-        26.57
-      ]
-    },
-    "variants": [
-      {
-        "name": "Empirical corridor service-time FIFO replay + 3-parameter logistic R(D) (seed 380401)",
-        "values": {
-          "Suite A": 6.76,
-          "Suite B": 13.39,
-          "Suite C": 26.45,
-          "Suite D": 16.18,
-          "Suite E": 26.5,
-          "Suite F": 26.16,
-          "Suite G": 18.29,
-          "Suite H": 12.65,
-          "Suite I": 12.78,
-          "Suite J": 23.91
-        }
+    "params": {
+      "k0_hat": 5.1,
+      "prim_oos_r2": 0.9746,
+      "raw_batch_k_r": -0.0458,
+      "benign_erp_share_pct": 93.58,
+      "pre_exc_erp_intercept_bps": 0.0001,
+      "pre_exc_erp_slope": 0.0376,
+      "pre_exc_erp_slope_pct": 3.76,
+      "pre_exc_erp_r": 0.878,
+      "pre_exc_erp_p": 0.0018,
+      "daily_neg_diff_all_pct": 27.2,
+      "daily_neg_diff_pre_pct": 34.3,
+      "pre_resid_k_p": 0.853,
+      "bps_vol_factor": 0.1,
+      "beta_hat_bps": {
+        "B2B_API": 0.983,
+        "ECOM_CARD": 0.351,
+        "FAST_CORP": 0.197,
+        "GIG_PAY": 1.354,
+        "LUX_ACQ": 0.431,
+        "PAYNOW_RET": 0.169,
+        "SGQR_MERCH": 0.227,
+        "TRADE_REM": 0.364,
+        "TREAS_SWEEP": 0.237
       },
-      {
-        "name": "MLE Gamma service-time FIFO replay + monotone 2-minute binned R(D)",
-        "values": {
-          "Suite A": 7.35,
-          "Suite B": 14.04,
-          "Suite C": 26.45,
-          "Suite D": 16.76,
-          "Suite E": 26.52,
-          "Suite F": 26.19,
-          "Suite G": 18.2,
-          "Suite H": 13.17,
-          "Suite I": 13.34,
-          "Suite J": 23.91
-        }
-      },
-      {
-        "name": "MLE Lognormal service-time FIFO replay + Weibull R(D)",
-        "values": {
-          "Suite A": 6.61,
-          "Suite B": 13.22,
-          "Suite C": 26.01,
-          "Suite D": 15.91,
-          "Suite E": 26.12,
-          "Suite F": 25.77,
-          "Suite G": 18.14,
-          "Suite H": 12.4,
-          "Suite I": 12.55,
-          "Suite J": 23.54
-        }
-      },
-      {
-        "name": "Deterministic corridor-mean service-time FIFO replay + logistic R(D)",
-        "values": {
-          "Suite A": 6.74,
-          "Suite B": 13.5,
-          "Suite C": 26.76,
-          "Suite D": 16.3,
-          "Suite E": 26.8,
-          "Suite F": 26.57,
-          "Suite G": 18.13,
-          "Suite H": 12.64,
-          "Suite I": 12.8,
-          "Suite J": 24.21
-        }
-      }
-    ]
+      "s2_worth_gig_pay": 10.13,
+      "s2_worth_b2b_api": 8.53
+    }
   },
   "step3": {
-    "alt_month_end_winner": "Suite F",
-    "alt_month_start_winner": "Suite F",
+    "graded_corridors": [
+      "FAST_CORP",
+      "LUX_ACQ",
+      "TREAS_SWEEP",
+      "TRADE_REM"
+    ],
+    "golden": {
+      "B2B_API": 5.62,
+      "ECOM_CARD": 5.11,
+      "FAST_CORP": 16.38,
+      "GIG_PAY": 6.9,
+      "LUX_ACQ": 7.47,
+      "PAYNOW_RET": 6.44,
+      "SGQR_MERCH": 6.24,
+      "TRADE_REM": 7.79,
+      "TREAS_SWEEP": 7.93
+    },
     "bands": {
-      "Suite A": [
-        16.67,
-        17.73
+      "B2B_API": [
+        5.45,
+        5.8
       ],
-      "Suite B": [
-        17.52,
-        18.62
+      "ECOM_CARD": [
+        4.95,
+        5.27
       ],
-      "Suite C": [
-        24.24,
-        25.75
+      "FAST_CORP": [
+        15.88,
+        16.88
       ],
-      "Suite D": [
-        23.7,
-        25.18
+      "GIG_PAY": [
+        6.69,
+        7.11
       ],
-      "Suite E": [
-        16.97,
-        18.05
+      "LUX_ACQ": [
+        7.24,
+        7.7
       ],
-      "Suite F": [
-        27.27,
-        28.97
+      "PAYNOW_RET": [
+        6.24,
+        6.64
       ],
-      "Suite G": [
-        16.43,
-        17.45
+      "SGQR_MERCH": [
+        6.05,
+        6.43
       ],
-      "Suite H": [
-        18.01,
-        19.13
+      "TRADE_REM": [
+        7.55,
+        8.03
       ],
-      "Suite I": [
-        19.33,
-        20.53
-      ],
-      "Suite J": [
-        26.86,
-        28.54
+      "TREAS_SWEEP": [
+        7.69,
+        8.18
       ]
     },
-    "cutoff_net": {
-      "Suite A": 33.27,
-      "Suite B": 34.19,
-      "Suite C": 18.99,
-      "Suite D": 18.74,
-      "Suite E": 33.93,
-      "Suite F": 21.99,
-      "Suite G": 7.74,
-      "Suite H": 33.37,
-      "Suite I": 33.47,
-      "Suite J": 12.67
+    "variants": {
+      "Settled 2025-26 PMF + full h_early + weighted RR": {
+        "B2B_API": 5.62,
+        "ECOM_CARD": 5.11,
+        "FAST_CORP": 16.38,
+        "GIG_PAY": 6.9,
+        "LUX_ACQ": 7.47,
+        "PAYNOW_RET": 6.44,
+        "SGQR_MERCH": 6.24,
+        "TRADE_REM": 7.79,
+        "TREAS_SWEEP": 7.93
+      },
+      "Full-archive Kaplan-Meier grace survival": {
+        "B2B_API": 5.62,
+        "ECOM_CARD": 5.1,
+        "FAST_CORP": 16.38,
+        "GIG_PAY": 6.9,
+        "LUX_ACQ": 7.45,
+        "PAYNOW_RET": 6.43,
+        "SGQR_MERCH": 6.23,
+        "TRADE_REM": 7.79,
+        "TREAS_SWEEP": 7.92
+      },
+      "Mean-duration point deferral + corridor-mean RR": {
+        "B2B_API": 5.6,
+        "ECOM_CARD": 5.11,
+        "FAST_CORP": 16.32,
+        "GIG_PAY": 6.88,
+        "LUX_ACQ": 7.46,
+        "PAYNOW_RET": 6.44,
+        "SGQR_MERCH": 6.24,
+        "TRADE_REM": 7.76,
+        "TREAS_SWEEP": 7.93
+      },
+      "2026-2027 recent renewal & ATO subset": {
+        "B2B_API": 5.6,
+        "ECOM_CARD": 5.12,
+        "FAST_CORP": 16.21,
+        "GIG_PAY": 6.98,
+        "LUX_ACQ": 7.53,
+        "PAYNOW_RET": 6.38,
+        "SGQR_MERCH": 6.24,
+        "TRADE_REM": 7.81,
+        "TREAS_SWEEP": 7.93
+      }
     },
+    "max_variant_spread_sgd_m": 0.18,
     "direct": {
-      "Suite A": 33.57,
-      "Suite B": 34.49,
-      "Suite C": 19.06,
-      "Suite D": 18.81,
-      "Suite E": 34.24,
-      "Suite F": 22.08,
-      "Suite G": 7.72,
-      "Suite H": 33.66,
-      "Suite I": 33.75,
-      "Suite J": 12.65
-    },
-    "max_spread_graded": 0.32,
-    "ofs": {
-      "Suite A": 8.03,
-      "Suite B": 8.73,
-      "Suite C": 23.29,
-      "Suite D": 22.71,
-      "Suite E": 8.15,
-      "Suite F": 25.96,
-      "Suite G": 17.83,
-      "Suite H": 9.67,
-      "Suite I": 11.31,
-      "Suite J": 29.18
-    },
-    "over": {
-      "Suite A": 14.72,
-      "Suite B": 16.22,
-      "Suite C": 51.61,
-      "Suite D": 50.29,
-      "Suite E": 14.9,
-      "Suite F": 57.42,
-      "Suite G": 40.26,
-      "Suite H": 18.48,
-      "Suite I": 22.25,
-      "Suite J": 65.79
-    },
-    "params": {
-      "coefs_alpha_beta_gamma": [
-        [
-          0.009934960129092531,
-          0.9660311741744763,
-          0.5906225260226956
-        ],
-        [
-          0.02723906768043216,
-          0.7292308283817305,
-          0.48342714259870356
-        ],
-        [
-          0.035043772845011034,
-          0.4075949093628216,
-          0.3500577777875772
-        ],
-        [
-          0.03609355805893324,
-          0.30925012536952423,
-          0.40005701457690634
-        ]
-      ],
-      "over_churn_mult": 2.5,
-      "seg_loss_2028_chf_m": [
-        16.025435884975778,
-        11.674162854248051,
-        7.3206614372184715,
-        7.893254394455806
-      ],
-      "seg_loss_2028_rigorous_chf_m": [
-        6.647940580699209,
-        5.97014626765786,
-        16.149731550643683,
-        16.984636820455055
-      ],
-      "seg_loss_2028_stock_only_chf_m": [
-        6.652237125290404,
-        5.99672834604469,
-        16.40022465523235,
-        17.03189067563041
-      ],
-      "stock_r2_by_seg": [
-        0.7341688081439055,
-        0.7653637243768856,
-        0.835229784714087,
-        0.8701126765966298
-      ],
-      "stock_r2_mean": 0.801218748457877
+      "B2B_API": 4.52,
+      "ECOM_CARD": 7.41,
+      "FAST_CORP": 12.13,
+      "GIG_PAY": 5.46,
+      "LUX_ACQ": 11.29,
+      "PAYNOW_RET": 9.01,
+      "SGQR_MERCH": 8.84,
+      "TRADE_REM": 6.11,
+      "TREAS_SWEEP": 12.7
     },
     "rigorous": {
-      "Suite A": 33.28,
-      "Suite B": 34.19,
-      "Suite C": 18.95,
-      "Suite D": 18.7,
-      "Suite E": 33.94,
-      "Suite F": 21.95,
-      "Suite G": 7.7,
-      "Suite H": 33.37,
-      "Suite I": 33.47,
-      "Suite J": 12.62
+      "B2B_API": 3.97,
+      "ECOM_CARD": 6.24,
+      "FAST_CORP": 11.4,
+      "GIG_PAY": 4.9,
+      "LUX_ACQ": 9.37,
+      "PAYNOW_RET": 7.57,
+      "SGQR_MERCH": 7.28,
+      "TRADE_REM": 5.46,
+      "TREAS_SWEEP": 10.79
     },
-    "variant_ranges_graded": {
-      "Suite A": [
-        17.05,
-        17.42
-      ],
-      "Suite B": [
-        17.9,
-        18.28
-      ],
-      "Suite E": [
-        17.35,
-        17.73
-      ],
-      "Suite F": [
-        27.8,
-        28.12
-      ]
+    "ofs": {
+      "B2B_API": 4.13,
+      "ECOM_CARD": 5.43,
+      "FAST_CORP": 11.54,
+      "GIG_PAY": 4.98,
+      "LUX_ACQ": 7.91,
+      "PAYNOW_RET": 6.85,
+      "SGQR_MERCH": 6.61,
+      "TRADE_REM": 5.6,
+      "TREAS_SWEEP": 8.41
     },
-    "variants": [
+    "params": {
+      "rr_hat": 0.1486,
+      "fido2_reduction_pct": 85.1,
+      "s3_rollout_cv_mae_pp": 1.21,
+      "h_early_std_pct": 2.4,
+      "h_early_ent_pct": 0.31,
+      "p_grace_std_pct": 4.8,
+      "p_grace_ent_pct": 85.0,
+      "d_grace_mean_std_mo": 4.1,
+      "d_grace_mean_ent_mo": 10.4,
+      "month_end_closure_max_err_2027": 5e-07,
+      "fast_corp_2027_fido2_me_jan_bps": 1.415,
+      "fast_corp_2027_fido2_me_dec_bps": 1.384,
+      "fast_corp_2027_fido2_me_sd_bps": 0.122,
+      "fast_corp_2027_fido2_mid_jan_bps": 2.528,
+      "fast_corp_2027_fido2_mid_dec_bps": 1.434,
+      "fast_corp_2027_fido2_mid_sd_bps": 0.342,
+      "sf10_max_diff_sgd_m": 0.0075,
+      "naive_rm_max_diff_sgd_m": 0.012,
+      "s3_worth_fast_corp": 4.26,
+      "s3_shift_lux_acq": 3.82,
+      "s3_shift_treas_sweep": 4.76
+    }
+  },
+  "falsification": {
+    "f1_obs_bps": 1.527,
+    "f1_gold_bps": 1.574,
+    "f1_direct_bps": 0.0,
+    "f1_ofs_bps": 0.316,
+    "f2_obs_bps_per_k": 0.486,
+    "f2_gold_bps_per_k": 0.479,
+    "f2_direct_bps_per_k": 0.0,
+    "f2_ofs_bps_per_k": 0.0,
+    "f3_obs_pp": 85.04,
+    "f3_gold_pp": 85.04,
+    "f3_direct_pp": 0.0,
+    "f3_ofs_pp": 0.0,
+    "f1_scale": 0.0509,
+    "f2_scale": 0.05,
+    "f3_scale": 2.8346,
+    "scale_floors": [
+      0.05,
+      1.0
+    ],
+    "scale_divisor": 30,
+    "obs_ent_6m_pct": 85.04,
+    "obs_std_6m_pct": 0.0,
+    "composite_golden": 1.07,
+    "composite_direct": 69.72,
+    "composite_rigorous": 69.72,
+    "composite_ofs": 63.51,
+    "separation_vs_direct": 65.0,
+    "separation_vs_ofs": 59.2
+  },
+  "cartesian": {
+    "n_variants": 64,
+    "flips": 0,
+    "s1_estimators": [
+      "Rate-form OLS (dollar WLS 1/V^2)",
+      "Dollar-level OLS deconvolution",
+      "Huber-IRLS robust rate deconvolution",
+      "2-year (2026-2027) NNLS deconvolution"
+    ],
+    "s2_estimators": [
+      "Exp primary + profile-MSE hinge",
+      "Michaelis-Menten + softplus hinge",
+      "4-knot PWL + two-stage k<=5.0 ERP",
+      "2-year exp + Huber-IRLS hinge"
+    ],
+    "s3_estimators": [
+      "Settled 2025-26 PMF + full h_early + weighted RR",
+      "Full-archive Kaplan-Meier grace survival",
+      "Mean-duration point deferral + corridor-mean RR",
+      "2026-2027 recent renewal & ATO subset"
+    ],
+    "max_spread_sgd_m": 0.54,
+    "max_full_range_sgd_m": 0.762,
+    "b2b_api_min_sgd_m": 27.2,
+    "b2b_api_max_sgd_m": 27.96,
+    "min_clearance_sgd_m": 2.27,
+    "min_clearance_to_spread": 9.11,
+    "min_clearance_to_full_range": 6.62,
+    "min_variant_clearance_to_full_range": 5.9,
+    "rows": [
       {
-        "name": "Per-segment OLS on (active_stock, openings, closures)",
-        "values": {
-          "Suite A": 17.21,
-          "Suite B": 18.07,
-          "Suite C": 24.99,
-          "Suite D": 24.44,
-          "Suite E": 17.52,
-          "Suite F": 28.12,
-          "Suite G": 16.94,
-          "Suite H": 18.57,
-          "Suite I": 19.93,
-          "Suite J": 27.7
+        "id": "V01",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.742,
+          "ECOM_CARD": 13.6393,
+          "FAST_CORP": 22.9897,
+          "GIG_PAY": 26.9429,
+          "LUX_ACQ": 17.396,
+          "PAYNOW_RET": 16.8291,
+          "SGQR_MERCH": 16.992,
+          "TRADE_REM": 26.9227,
+          "TREAS_SWEEP": 17.7332
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2668
+      },
+      {
+        "id": "V02",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.7406,
+          "ECOM_CARD": 13.6299,
+          "FAST_CORP": 22.9858,
+          "GIG_PAY": 26.9413,
+          "LUX_ACQ": 17.3801,
+          "PAYNOW_RET": 16.8174,
+          "SGQR_MERCH": 16.9802,
+          "TRADE_REM": 26.9211,
+          "TREAS_SWEEP": 17.7154
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2846
+      },
+      {
+        "id": "V03",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.7217,
+          "ECOM_CARD": 13.6381,
+          "FAST_CORP": 22.9285,
+          "GIG_PAY": 26.9195,
+          "LUX_ACQ": 17.3949,
+          "PAYNOW_RET": 16.8284,
+          "SGQR_MERCH": 16.9917,
+          "TRADE_REM": 26.8981,
+          "TREAS_SWEEP": 17.7321
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2679
+      },
+      {
+        "id": "V04",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.7219,
+          "ECOM_CARD": 13.6505,
+          "FAST_CORP": 22.8098,
+          "GIG_PAY": 27.0213,
+          "LUX_ACQ": 17.4585,
+          "PAYNOW_RET": 16.7656,
+          "SGQR_MERCH": 16.9972,
+          "TRADE_REM": 26.941,
+          "TREAS_SWEEP": 17.724
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.276
+      },
+      {
+        "id": "V05",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.7637,
+          "ECOM_CARD": 13.6447,
+          "FAST_CORP": 23.0216,
+          "GIG_PAY": 26.9684,
+          "LUX_ACQ": 17.3915,
+          "PAYNOW_RET": 16.839,
+          "SGQR_MERCH": 16.9915,
+          "TRADE_REM": 26.9062,
+          "TREAS_SWEEP": 17.7595
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2405
+      },
+      {
+        "id": "V06",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.7624,
+          "ECOM_CARD": 13.6352,
+          "FAST_CORP": 23.0177,
+          "GIG_PAY": 26.9669,
+          "LUX_ACQ": 17.3756,
+          "PAYNOW_RET": 16.8273,
+          "SGQR_MERCH": 16.9797,
+          "TRADE_REM": 26.9046,
+          "TREAS_SWEEP": 17.7417
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2583
+      },
+      {
+        "id": "V07",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.7434,
+          "ECOM_CARD": 13.6435,
+          "FAST_CORP": 22.9605,
+          "GIG_PAY": 26.945,
+          "LUX_ACQ": 17.3904,
+          "PAYNOW_RET": 16.8383,
+          "SGQR_MERCH": 16.9912,
+          "TRADE_REM": 26.8815,
+          "TREAS_SWEEP": 17.7585
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2415
+      },
+      {
+        "id": "V08",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.7437,
+          "ECOM_CARD": 13.6559,
+          "FAST_CORP": 22.8418,
+          "GIG_PAY": 27.0469,
+          "LUX_ACQ": 17.4541,
+          "PAYNOW_RET": 16.7754,
+          "SGQR_MERCH": 16.9967,
+          "TRADE_REM": 26.9245,
+          "TREAS_SWEEP": 17.7504
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2496
+      },
+      {
+        "id": "V09",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.5072,
+          "ECOM_CARD": 13.7141,
+          "FAST_CORP": 23.0354,
+          "GIG_PAY": 26.7985,
+          "LUX_ACQ": 17.4842,
+          "PAYNOW_RET": 16.8334,
+          "SGQR_MERCH": 16.9991,
+          "TRADE_REM": 26.9651,
+          "TREAS_SWEEP": 17.8052
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1948
+      },
+      {
+        "id": "V10",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.5058,
+          "ECOM_CARD": 13.7046,
+          "FAST_CORP": 23.0316,
+          "GIG_PAY": 26.797,
+          "LUX_ACQ": 17.4683,
+          "PAYNOW_RET": 16.8218,
+          "SGQR_MERCH": 16.9872,
+          "TRADE_REM": 26.9634,
+          "TREAS_SWEEP": 17.7875
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2125
+      },
+      {
+        "id": "V11",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.4868,
+          "ECOM_CARD": 13.7129,
+          "FAST_CORP": 22.9743,
+          "GIG_PAY": 26.7751,
+          "LUX_ACQ": 17.4831,
+          "PAYNOW_RET": 16.8328,
+          "SGQR_MERCH": 16.9987,
+          "TRADE_REM": 26.9404,
+          "TREAS_SWEEP": 17.8042
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1958
+      },
+      {
+        "id": "V12",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.4871,
+          "ECOM_CARD": 13.7253,
+          "FAST_CORP": 22.8556,
+          "GIG_PAY": 26.877,
+          "LUX_ACQ": 17.5468,
+          "PAYNOW_RET": 16.7699,
+          "SGQR_MERCH": 17.0043,
+          "TRADE_REM": 26.9834,
+          "TREAS_SWEEP": 17.7961
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2039
+      },
+      {
+        "id": "V13",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.791,
+          "ECOM_CARD": 13.6357,
+          "FAST_CORP": 23.0634,
+          "GIG_PAY": 26.899,
+          "LUX_ACQ": 17.4123,
+          "PAYNOW_RET": 16.7387,
+          "SGQR_MERCH": 16.9198,
+          "TRADE_REM": 26.8049,
+          "TREAS_SWEEP": 17.6669
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3331
+      },
+      {
+        "id": "V14",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.7897,
+          "ECOM_CARD": 13.6263,
+          "FAST_CORP": 23.0596,
+          "GIG_PAY": 26.8975,
+          "LUX_ACQ": 17.3964,
+          "PAYNOW_RET": 16.727,
+          "SGQR_MERCH": 16.908,
+          "TRADE_REM": 26.8032,
+          "TREAS_SWEEP": 17.6491
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3509
+      },
+      {
+        "id": "V15",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.7707,
+          "ECOM_CARD": 13.6345,
+          "FAST_CORP": 23.0023,
+          "GIG_PAY": 26.8756,
+          "LUX_ACQ": 17.4112,
+          "PAYNOW_RET": 16.738,
+          "SGQR_MERCH": 16.9195,
+          "TRADE_REM": 26.7802,
+          "TREAS_SWEEP": 17.6659
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3341
+      },
+      {
+        "id": "V16",
+        "s1_spec": "Rate-form OLS (dollar WLS 1/V^2)",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.771,
+          "ECOM_CARD": 13.6469,
+          "FAST_CORP": 22.8836,
+          "GIG_PAY": 26.9774,
+          "LUX_ACQ": 17.4749,
+          "PAYNOW_RET": 16.6752,
+          "SGQR_MERCH": 16.925,
+          "TRADE_REM": 26.8232,
+          "TREAS_SWEEP": 17.6578
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3422
+      },
+      {
+        "id": "V17",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.9147,
+          "ECOM_CARD": 13.6173,
+          "FAST_CORP": 22.8412,
+          "GIG_PAY": 26.9347,
+          "LUX_ACQ": 17.3107,
+          "PAYNOW_RET": 16.8381,
+          "SGQR_MERCH": 17.0584,
+          "TRADE_REM": 26.962,
+          "TREAS_SWEEP": 17.8454
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1546
+      },
+      {
+        "id": "V18",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.9134,
+          "ECOM_CARD": 13.6079,
+          "FAST_CORP": 22.8373,
+          "GIG_PAY": 26.9332,
+          "LUX_ACQ": 17.2948,
+          "PAYNOW_RET": 16.8265,
+          "SGQR_MERCH": 17.0465,
+          "TRADE_REM": 26.9604,
+          "TREAS_SWEEP": 17.8276
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1724
+      },
+      {
+        "id": "V19",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.8944,
+          "ECOM_CARD": 13.6161,
+          "FAST_CORP": 22.78,
+          "GIG_PAY": 26.9113,
+          "LUX_ACQ": 17.3096,
+          "PAYNOW_RET": 16.8374,
+          "SGQR_MERCH": 17.058,
+          "TRADE_REM": 26.9373,
+          "TREAS_SWEEP": 17.8443
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1557
+      },
+      {
+        "id": "V20",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.8947,
+          "ECOM_CARD": 13.6285,
+          "FAST_CORP": 22.6613,
+          "GIG_PAY": 27.0131,
+          "LUX_ACQ": 17.3733,
+          "PAYNOW_RET": 16.7746,
+          "SGQR_MERCH": 17.0635,
+          "TRADE_REM": 26.9803,
+          "TREAS_SWEEP": 17.8362
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1638
+      },
+      {
+        "id": "V21",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.9365,
+          "ECOM_CARD": 13.6227,
+          "FAST_CORP": 22.8731,
+          "GIG_PAY": 26.9603,
+          "LUX_ACQ": 17.3063,
+          "PAYNOW_RET": 16.848,
+          "SGQR_MERCH": 17.0578,
+          "TRADE_REM": 26.9455,
+          "TREAS_SWEEP": 17.8717
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1283
+      },
+      {
+        "id": "V22",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.9351,
+          "ECOM_CARD": 13.6132,
+          "FAST_CORP": 22.8692,
+          "GIG_PAY": 26.9587,
+          "LUX_ACQ": 17.2904,
+          "PAYNOW_RET": 16.8364,
+          "SGQR_MERCH": 17.046,
+          "TRADE_REM": 26.9438,
+          "TREAS_SWEEP": 17.854
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.146
+      },
+      {
+        "id": "V23",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.9161,
+          "ECOM_CARD": 13.6215,
+          "FAST_CORP": 22.812,
+          "GIG_PAY": 26.9368,
+          "LUX_ACQ": 17.3052,
+          "PAYNOW_RET": 16.8473,
+          "SGQR_MERCH": 17.0575,
+          "TRADE_REM": 26.9208,
+          "TREAS_SWEEP": 17.8707
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1293
+      },
+      {
+        "id": "V24",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.9164,
+          "ECOM_CARD": 13.6339,
+          "FAST_CORP": 22.6933,
+          "GIG_PAY": 27.0387,
+          "LUX_ACQ": 17.3689,
+          "PAYNOW_RET": 16.7845,
+          "SGQR_MERCH": 17.063,
+          "TRADE_REM": 26.9638,
+          "TREAS_SWEEP": 17.8626
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1374
+      },
+      {
+        "id": "V25",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.6799,
+          "ECOM_CARD": 13.6921,
+          "FAST_CORP": 22.8869,
+          "GIG_PAY": 26.7904,
+          "LUX_ACQ": 17.399,
+          "PAYNOW_RET": 16.8425,
+          "SGQR_MERCH": 17.0654,
+          "TRADE_REM": 27.0043,
+          "TREAS_SWEEP": 17.9174
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.0826
+      },
+      {
+        "id": "V26",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.6785,
+          "ECOM_CARD": 13.6826,
+          "FAST_CORP": 22.8831,
+          "GIG_PAY": 26.7888,
+          "LUX_ACQ": 17.3831,
+          "PAYNOW_RET": 16.8309,
+          "SGQR_MERCH": 17.0536,
+          "TRADE_REM": 27.0027,
+          "TREAS_SWEEP": 17.8997
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.1003
+      },
+      {
+        "id": "V27",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.6596,
+          "ECOM_CARD": 13.6909,
+          "FAST_CORP": 22.8258,
+          "GIG_PAY": 26.767,
+          "LUX_ACQ": 17.3979,
+          "PAYNOW_RET": 16.8418,
+          "SGQR_MERCH": 17.0651,
+          "TRADE_REM": 26.9797,
+          "TREAS_SWEEP": 17.9164
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.0836
+      },
+      {
+        "id": "V28",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.6598,
+          "ECOM_CARD": 13.7033,
+          "FAST_CORP": 22.7071,
+          "GIG_PAY": 26.8688,
+          "LUX_ACQ": 17.4615,
+          "PAYNOW_RET": 16.779,
+          "SGQR_MERCH": 17.0706,
+          "TRADE_REM": 27.0226,
+          "TREAS_SWEEP": 17.9083
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.0917
+      },
+      {
+        "id": "V29",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.9638,
+          "ECOM_CARD": 13.6137,
+          "FAST_CORP": 22.9149,
+          "GIG_PAY": 26.8908,
+          "LUX_ACQ": 17.3271,
+          "PAYNOW_RET": 16.7477,
+          "SGQR_MERCH": 16.9861,
+          "TRADE_REM": 26.8441,
+          "TREAS_SWEEP": 17.7791
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2209
+      },
+      {
+        "id": "V30",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.9624,
+          "ECOM_CARD": 13.6043,
+          "FAST_CORP": 22.9111,
+          "GIG_PAY": 26.8893,
+          "LUX_ACQ": 17.3112,
+          "PAYNOW_RET": 16.7361,
+          "SGQR_MERCH": 16.9743,
+          "TRADE_REM": 26.8425,
+          "TREAS_SWEEP": 17.7613
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2387
+      },
+      {
+        "id": "V31",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.9434,
+          "ECOM_CARD": 13.6125,
+          "FAST_CORP": 22.8538,
+          "GIG_PAY": 26.8674,
+          "LUX_ACQ": 17.326,
+          "PAYNOW_RET": 16.7471,
+          "SGQR_MERCH": 16.9858,
+          "TRADE_REM": 26.8195,
+          "TREAS_SWEEP": 17.7781
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2219
+      },
+      {
+        "id": "V32",
+        "s1_spec": "Dollar-level OLS deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.9437,
+          "ECOM_CARD": 13.6249,
+          "FAST_CORP": 22.7351,
+          "GIG_PAY": 26.9693,
+          "LUX_ACQ": 17.3897,
+          "PAYNOW_RET": 16.6842,
+          "SGQR_MERCH": 16.9913,
+          "TRADE_REM": 26.8624,
+          "TREAS_SWEEP": 17.77
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.23
+      },
+      {
+        "id": "V33",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.4571,
+          "ECOM_CARD": 13.6402,
+          "FAST_CORP": 23.0385,
+          "GIG_PAY": 26.9515,
+          "LUX_ACQ": 17.3993,
+          "PAYNOW_RET": 16.9178,
+          "SGQR_MERCH": 16.9656,
+          "TRADE_REM": 26.9696,
+          "TREAS_SWEEP": 17.6588
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3412
+      },
+      {
+        "id": "V34",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.4557,
+          "ECOM_CARD": 13.6308,
+          "FAST_CORP": 23.0346,
+          "GIG_PAY": 26.9499,
+          "LUX_ACQ": 17.3834,
+          "PAYNOW_RET": 16.9061,
+          "SGQR_MERCH": 16.9538,
+          "TRADE_REM": 26.9679,
+          "TREAS_SWEEP": 17.6411
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3589
+      },
+      {
+        "id": "V35",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.4367,
+          "ECOM_CARD": 13.639,
+          "FAST_CORP": 22.9774,
+          "GIG_PAY": 26.928,
+          "LUX_ACQ": 17.3982,
+          "PAYNOW_RET": 16.9171,
+          "SGQR_MERCH": 16.9653,
+          "TRADE_REM": 26.9449,
+          "TREAS_SWEEP": 17.6578
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3422
+      },
+      {
+        "id": "V36",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.437,
+          "ECOM_CARD": 13.6514,
+          "FAST_CORP": 22.8587,
+          "GIG_PAY": 27.0299,
+          "LUX_ACQ": 17.4619,
+          "PAYNOW_RET": 16.8542,
+          "SGQR_MERCH": 16.9708,
+          "TRADE_REM": 26.9879,
+          "TREAS_SWEEP": 17.6497
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3503
+      },
+      {
+        "id": "V37",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.4788,
+          "ECOM_CARD": 13.6455,
+          "FAST_CORP": 23.0705,
+          "GIG_PAY": 26.977,
+          "LUX_ACQ": 17.3949,
+          "PAYNOW_RET": 16.9276,
+          "SGQR_MERCH": 16.9651,
+          "TRADE_REM": 26.953,
+          "TREAS_SWEEP": 17.6852
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3148
+      },
+      {
+        "id": "V38",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.4775,
+          "ECOM_CARD": 13.6361,
+          "FAST_CORP": 23.0666,
+          "GIG_PAY": 26.9755,
+          "LUX_ACQ": 17.379,
+          "PAYNOW_RET": 16.916,
+          "SGQR_MERCH": 16.9533,
+          "TRADE_REM": 26.9514,
+          "TREAS_SWEEP": 17.6674
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3326
+      },
+      {
+        "id": "V39",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.4585,
+          "ECOM_CARD": 13.6443,
+          "FAST_CORP": 23.0093,
+          "GIG_PAY": 26.9536,
+          "LUX_ACQ": 17.3938,
+          "PAYNOW_RET": 16.927,
+          "SGQR_MERCH": 16.9648,
+          "TRADE_REM": 26.9284,
+          "TREAS_SWEEP": 17.6841
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3159
+      },
+      {
+        "id": "V40",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.4588,
+          "ECOM_CARD": 13.6567,
+          "FAST_CORP": 22.8906,
+          "GIG_PAY": 27.0554,
+          "LUX_ACQ": 17.4575,
+          "PAYNOW_RET": 16.8641,
+          "SGQR_MERCH": 16.9703,
+          "TRADE_REM": 26.9713,
+          "TREAS_SWEEP": 17.6761
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3239
+      },
+      {
+        "id": "V41",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.2222,
+          "ECOM_CARD": 13.7149,
+          "FAST_CORP": 23.0843,
+          "GIG_PAY": 26.8071,
+          "LUX_ACQ": 17.4875,
+          "PAYNOW_RET": 16.9221,
+          "SGQR_MERCH": 16.9727,
+          "TRADE_REM": 27.0119,
+          "TREAS_SWEEP": 17.7309
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2691
+      },
+      {
+        "id": "V42",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.2209,
+          "ECOM_CARD": 13.7055,
+          "FAST_CORP": 23.0804,
+          "GIG_PAY": 26.8056,
+          "LUX_ACQ": 17.4716,
+          "PAYNOW_RET": 16.9105,
+          "SGQR_MERCH": 16.9608,
+          "TRADE_REM": 27.0102,
+          "TREAS_SWEEP": 17.7132
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2868
+      },
+      {
+        "id": "V43",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.2019,
+          "ECOM_CARD": 13.7137,
+          "FAST_CORP": 23.0232,
+          "GIG_PAY": 26.7837,
+          "LUX_ACQ": 17.4865,
+          "PAYNOW_RET": 16.9215,
+          "SGQR_MERCH": 16.9723,
+          "TRADE_REM": 26.9872,
+          "TREAS_SWEEP": 17.7299
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2701
+      },
+      {
+        "id": "V44",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.2022,
+          "ECOM_CARD": 13.7262,
+          "FAST_CORP": 22.9044,
+          "GIG_PAY": 26.8855,
+          "LUX_ACQ": 17.5501,
+          "PAYNOW_RET": 16.8586,
+          "SGQR_MERCH": 16.9779,
+          "TRADE_REM": 27.0302,
+          "TREAS_SWEEP": 17.7218
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2782
+      },
+      {
+        "id": "V45",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.5061,
+          "ECOM_CARD": 13.6366,
+          "FAST_CORP": 23.1123,
+          "GIG_PAY": 26.9076,
+          "LUX_ACQ": 17.4157,
+          "PAYNOW_RET": 16.8274,
+          "SGQR_MERCH": 16.8934,
+          "TRADE_REM": 26.8517,
+          "TREAS_SWEEP": 17.5926
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.4074
+      },
+      {
+        "id": "V46",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.5048,
+          "ECOM_CARD": 13.6272,
+          "FAST_CORP": 23.1084,
+          "GIG_PAY": 26.906,
+          "LUX_ACQ": 17.3998,
+          "PAYNOW_RET": 16.8157,
+          "SGQR_MERCH": 16.8816,
+          "TRADE_REM": 26.85,
+          "TREAS_SWEEP": 17.5748
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.4252
+      },
+      {
+        "id": "V47",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.4858,
+          "ECOM_CARD": 13.6354,
+          "FAST_CORP": 23.0511,
+          "GIG_PAY": 26.8842,
+          "LUX_ACQ": 17.4146,
+          "PAYNOW_RET": 16.8267,
+          "SGQR_MERCH": 16.8931,
+          "TRADE_REM": 26.827,
+          "TREAS_SWEEP": 17.5915
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.4085
+      },
+      {
+        "id": "V48",
+        "s1_spec": "Huber-IRLS robust rate deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.486,
+          "ECOM_CARD": 13.6478,
+          "FAST_CORP": 22.9324,
+          "GIG_PAY": 26.986,
+          "LUX_ACQ": 17.4783,
+          "PAYNOW_RET": 16.7639,
+          "SGQR_MERCH": 16.8986,
+          "TRADE_REM": 26.87,
+          "TREAS_SWEEP": 17.5834
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.4166
+      },
+      {
+        "id": "V49",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.8317,
+          "ECOM_CARD": 13.6428,
+          "FAST_CORP": 23.016,
+          "GIG_PAY": 26.8971,
+          "LUX_ACQ": 17.3629,
+          "PAYNOW_RET": 16.6863,
+          "SGQR_MERCH": 17.0902,
+          "TRADE_REM": 26.9062,
+          "TREAS_SWEEP": 17.6858
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3142
+      },
+      {
+        "id": "V50",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.8303,
+          "ECOM_CARD": 13.6334,
+          "FAST_CORP": 23.0122,
+          "GIG_PAY": 26.8956,
+          "LUX_ACQ": 17.347,
+          "PAYNOW_RET": 16.6746,
+          "SGQR_MERCH": 17.0784,
+          "TRADE_REM": 26.9046,
+          "TREAS_SWEEP": 17.6681
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3319
+      },
+      {
+        "id": "V51",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.8114,
+          "ECOM_CARD": 13.6417,
+          "FAST_CORP": 22.9549,
+          "GIG_PAY": 26.8737,
+          "LUX_ACQ": 17.3618,
+          "PAYNOW_RET": 16.6856,
+          "SGQR_MERCH": 17.0899,
+          "TRADE_REM": 26.8816,
+          "TREAS_SWEEP": 17.6848
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3152
+      },
+      {
+        "id": "V52",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "Exp primary + profile-MSE hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.8116,
+          "ECOM_CARD": 13.6541,
+          "FAST_CORP": 22.8362,
+          "GIG_PAY": 26.9756,
+          "LUX_ACQ": 17.4255,
+          "PAYNOW_RET": 16.6228,
+          "SGQR_MERCH": 17.0954,
+          "TRADE_REM": 26.9245,
+          "TREAS_SWEEP": 17.6767
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3233
+      },
+      {
+        "id": "V53",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.8534,
+          "ECOM_CARD": 13.6482,
+          "FAST_CORP": 23.048,
+          "GIG_PAY": 26.9227,
+          "LUX_ACQ": 17.3585,
+          "PAYNOW_RET": 16.6962,
+          "SGQR_MERCH": 17.0896,
+          "TRADE_REM": 26.8897,
+          "TREAS_SWEEP": 17.7122
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2878
+      },
+      {
+        "id": "V54",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.8521,
+          "ECOM_CARD": 13.6388,
+          "FAST_CORP": 23.0441,
+          "GIG_PAY": 26.9211,
+          "LUX_ACQ": 17.3426,
+          "PAYNOW_RET": 16.6845,
+          "SGQR_MERCH": 17.0778,
+          "TRADE_REM": 26.888,
+          "TREAS_SWEEP": 17.6944
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3056
+      },
+      {
+        "id": "V55",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.8331,
+          "ECOM_CARD": 13.647,
+          "FAST_CORP": 22.9869,
+          "GIG_PAY": 26.8993,
+          "LUX_ACQ": 17.3574,
+          "PAYNOW_RET": 16.6955,
+          "SGQR_MERCH": 17.0893,
+          "TRADE_REM": 26.865,
+          "TREAS_SWEEP": 17.7112
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2888
+      },
+      {
+        "id": "V56",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "Michaelis-Menten + softplus hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.8334,
+          "ECOM_CARD": 13.6594,
+          "FAST_CORP": 22.8681,
+          "GIG_PAY": 27.0011,
+          "LUX_ACQ": 17.4211,
+          "PAYNOW_RET": 16.6327,
+          "SGQR_MERCH": 17.0948,
+          "TRADE_REM": 26.908,
+          "TREAS_SWEEP": 17.7031
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2969
+      },
+      {
+        "id": "V57",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.5969,
+          "ECOM_CARD": 13.7176,
+          "FAST_CORP": 23.0618,
+          "GIG_PAY": 26.7528,
+          "LUX_ACQ": 17.4511,
+          "PAYNOW_RET": 16.6906,
+          "SGQR_MERCH": 17.0972,
+          "TRADE_REM": 26.9485,
+          "TREAS_SWEEP": 17.7579
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2421
+      },
+      {
+        "id": "V58",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.5955,
+          "ECOM_CARD": 13.7082,
+          "FAST_CORP": 23.058,
+          "GIG_PAY": 26.7512,
+          "LUX_ACQ": 17.4352,
+          "PAYNOW_RET": 16.679,
+          "SGQR_MERCH": 17.0854,
+          "TRADE_REM": 26.9469,
+          "TREAS_SWEEP": 17.7402
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2598
+      },
+      {
+        "id": "V59",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.5765,
+          "ECOM_CARD": 13.7164,
+          "FAST_CORP": 23.0007,
+          "GIG_PAY": 26.7294,
+          "LUX_ACQ": 17.45,
+          "PAYNOW_RET": 16.69,
+          "SGQR_MERCH": 17.0969,
+          "TRADE_REM": 26.9239,
+          "TREAS_SWEEP": 17.7569
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2431
+      },
+      {
+        "id": "V60",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "4-knot PWL + two-stage k<=5.0 ERP",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.5768,
+          "ECOM_CARD": 13.7288,
+          "FAST_CORP": 22.882,
+          "GIG_PAY": 26.8312,
+          "LUX_ACQ": 17.5137,
+          "PAYNOW_RET": 16.6271,
+          "SGQR_MERCH": 17.1024,
+          "TRADE_REM": 26.9668,
+          "TREAS_SWEEP": 17.7488
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.2512
+      },
+      {
+        "id": "V61",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Settled 2025-26 PMF + full h_early + weighted RR",
+        "totals": {
+          "B2B_API": 27.8807,
+          "ECOM_CARD": 13.6393,
+          "FAST_CORP": 23.0898,
+          "GIG_PAY": 26.8533,
+          "LUX_ACQ": 17.3792,
+          "PAYNOW_RET": 16.5959,
+          "SGQR_MERCH": 17.018,
+          "TRADE_REM": 26.7883,
+          "TREAS_SWEEP": 17.6196
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3804
+      },
+      {
+        "id": "V62",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Full-archive Kaplan-Meier grace survival",
+        "totals": {
+          "B2B_API": 27.8794,
+          "ECOM_CARD": 13.6298,
+          "FAST_CORP": 23.0859,
+          "GIG_PAY": 26.8517,
+          "LUX_ACQ": 17.3633,
+          "PAYNOW_RET": 16.5843,
+          "SGQR_MERCH": 17.0062,
+          "TRADE_REM": 26.7867,
+          "TREAS_SWEEP": 17.6018
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3982
+      },
+      {
+        "id": "V63",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "Mean-duration point deferral + corridor-mean RR",
+        "totals": {
+          "B2B_API": 27.8604,
+          "ECOM_CARD": 13.6381,
+          "FAST_CORP": 23.0287,
+          "GIG_PAY": 26.8298,
+          "LUX_ACQ": 17.3781,
+          "PAYNOW_RET": 16.5952,
+          "SGQR_MERCH": 17.0177,
+          "TRADE_REM": 26.7637,
+          "TREAS_SWEEP": 17.6185
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3815
+      },
+      {
+        "id": "V64",
+        "s1_spec": "2-year (2026-2027) NNLS deconvolution",
+        "s2_spec": "2-year exp + Huber-IRLS hinge",
+        "s3_spec": "2026-2027 recent renewal & ATO subset",
+        "totals": {
+          "B2B_API": 27.8607,
+          "ECOM_CARD": 13.6505,
+          "FAST_CORP": 22.9099,
+          "GIG_PAY": 26.9317,
+          "LUX_ACQ": 17.4418,
+          "PAYNOW_RET": 16.5324,
+          "SGQR_MERCH": 17.0232,
+          "TRADE_REM": 26.8066,
+          "TREAS_SWEEP": 17.6105
+        },
+        "designated": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "matches_golden": true,
+        "min_clearance_sgd_m": 2.3895
+      }
+    ]
+  },
+  "forcing": {
+    "n_perturbations": 6,
+    "all_hold": true,
+    "all_extended_hold": true,
+    "min_margin_sgd_m": 1.89,
+    "max_margin_sgd_m": 2.61,
+    "simultaneous_3ch_min_margin_sgd_m": 1.36,
+    "u2028_min_margin_sgd_m": 0.68,
+    "perturbations": [
+      {
+        "input": "Step 1 off-rail rates theta -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 2.608,
+        "totals": {
+          "B2B_API": 25.9442,
+          "ECOM_CARD": 13.364,
+          "FAST_CORP": 22.7533,
+          "GIG_PAY": 26.5262,
+          "LUX_ACQ": 17.0523,
+          "PAYNOW_RET": 16.5275,
+          "SGQR_MERCH": 16.6531,
+          "TRADE_REM": 25.1144,
+          "TREAS_SWEEP": 17.392
         }
       },
       {
-        "name": "Heteroscedasticity-weighted WLS (w = 1 / active_stock)",
-        "values": {
-          "Suite A": 17.05,
-          "Suite B": 17.9,
-          "Suite C": 24.86,
-          "Suite D": 24.31,
-          "Suite E": 17.35,
-          "Suite F": 27.97,
-          "Suite G": 16.88,
-          "Suite H": 18.4,
-          "Suite I": 19.76,
-          "Suite J": 27.6
+        "input": "Step 1 off-rail rates theta +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 1.9257,
+        "totals": {
+          "B2B_API": 29.5398,
+          "ECOM_CARD": 13.9146,
+          "FAST_CORP": 23.226,
+          "GIG_PAY": 27.3596,
+          "LUX_ACQ": 17.7396,
+          "PAYNOW_RET": 17.1306,
+          "SGQR_MERCH": 17.331,
+          "TRADE_REM": 28.731,
+          "TREAS_SWEEP": 18.0743
         }
       },
       {
-        "name": "Robust Huber IRLS on (active_stock, openings, closures)",
-        "values": {
-          "Suite A": 17.42,
-          "Suite B": 18.28,
-          "Suite C": 24.87,
-          "Suite D": 24.32,
-          "Suite E": 17.73,
-          "Suite F": 27.99,
-          "Suite G": 16.78,
-          "Suite H": 18.76,
-          "Suite I": 20.1,
-          "Suite J": 27.44
+        "input": "Step 2 post-plateau split slopes beta -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 2.6091,
+        "totals": {
+          "B2B_API": 26.035,
+          "ECOM_CARD": 13.3193,
+          "FAST_CORP": 22.6921,
+          "GIG_PAY": 24.9174,
+          "LUX_ACQ": 17.0686,
+          "PAYNOW_RET": 16.489,
+          "SGQR_MERCH": 16.5539,
+          "TRADE_REM": 26.3987,
+          "TREAS_SWEEP": 17.3909
         }
       },
       {
-        "name": "2026-2027 2-year WLS (1/active_stock) on (active_stock, openings + closures)",
-        "values": {
-          "Suite A": 17.18,
-          "Suite B": 18.03,
-          "Suite C": 24.7,
-          "Suite D": 24.15,
-          "Suite E": 17.49,
-          "Suite F": 27.8,
-          "Suite G": 16.7,
-          "Suite H": 18.52,
-          "Suite I": 19.85,
-          "Suite J": 27.32
+        "input": "Step 2 post-plateau split slopes beta +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 1.9246,
+        "totals": {
+          "B2B_API": 29.449,
+          "ECOM_CARD": 13.9593,
+          "FAST_CORP": 23.2872,
+          "GIG_PAY": 28.9684,
+          "LUX_ACQ": 17.7233,
+          "PAYNOW_RET": 17.1691,
+          "SGQR_MERCH": 17.4302,
+          "TRADE_REM": 27.4468,
+          "TREAS_SWEEP": 18.0754
+        }
+      },
+      {
+        "input": "Step 3 grace deferral probability p_grace -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 1.8901,
+        "totals": {
+          "B2B_API": 27.3989,
+          "ECOM_CARD": 13.6097,
+          "FAST_CORP": 21.8901,
+          "GIG_PAY": 26.5048,
+          "LUX_ACQ": 17.3445,
+          "PAYNOW_RET": 16.7895,
+          "SGQR_MERCH": 16.953,
+          "TRADE_REM": 26.4241,
+          "TREAS_SWEEP": 17.6781
+        }
+      },
+      {
+        "input": "Step 3 grace deferral probability p_grace +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 2.2161,
+        "totals": {
+          "B2B_API": 28.044,
+          "ECOM_CARD": 13.6666,
+          "FAST_CORP": 23.9575,
+          "GIG_PAY": 27.3285,
+          "LUX_ACQ": 17.4433,
+          "PAYNOW_RET": 16.8654,
+          "SGQR_MERCH": 17.0279,
+          "TRADE_REM": 27.3616,
+          "TREAS_SWEEP": 17.7839
+        }
+      }
+    ],
+    "extended_perturbations": [
+      {
+        "input": "Step 3 grace duration d_grace -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 2.0702,
+        "totals": {
+          "B2B_API": 27.4534,
+          "ECOM_CARD": 13.613,
+          "FAST_CORP": 22.0702,
+          "GIG_PAY": 26.5776,
+          "LUX_ACQ": 17.3512,
+          "PAYNOW_RET": 16.7949,
+          "SGQR_MERCH": 16.9581,
+          "TRADE_REM": 26.5082,
+          "TREAS_SWEEP": 17.685
+        }
+      },
+      {
+        "input": "Step 3 grace duration d_grace +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 2.2354,
+        "totals": {
+          "B2B_API": 27.8791,
+          "ECOM_CARD": 13.6573,
+          "FAST_CORP": 23.4263,
+          "GIG_PAY": 27.1146,
+          "LUX_ACQ": 17.4255,
+          "PAYNOW_RET": 16.8508,
+          "SGQR_MERCH": 17.0135,
+          "TRADE_REM": 27.1151,
+          "TREAS_SWEEP": 17.7646
+        }
+      },
+      {
+        "input": "Step 3 early-replacement hazard h_early -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 2.1253,
+        "totals": {
+          "B2B_API": 27.7921,
+          "ECOM_CARD": 13.7287,
+          "FAST_CORP": 23.1362,
+          "GIG_PAY": 27.0032,
+          "LUX_ACQ": 17.5291,
+          "PAYNOW_RET": 16.943,
+          "SGQR_MERCH": 17.0989,
+          "TRADE_REM": 26.9914,
+          "TREAS_SWEEP": 17.8747
+        }
+      },
+      {
+        "input": "Step 3 early-replacement hazard h_early +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 2.4037,
+        "totals": {
+          "B2B_API": 27.6933,
+          "ECOM_CARD": 13.5528,
+          "FAST_CORP": 22.8471,
+          "GIG_PAY": 26.8842,
+          "LUX_ACQ": 17.2672,
+          "PAYNOW_RET": 16.7188,
+          "SGQR_MERCH": 16.8887,
+          "TRADE_REM": 26.8559,
+          "TREAS_SWEEP": 17.5963
+        }
+      },
+      {
+        "input": "Step 3 FIDO2 relative risk RR -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 2.4248,
+        "totals": {
+          "B2B_API": 27.572,
+          "ECOM_CARD": 13.4365,
+          "FAST_CORP": 22.4248,
+          "GIG_PAY": 26.7259,
+          "LUX_ACQ": 17.0486,
+          "PAYNOW_RET": 16.5631,
+          "SGQR_MERCH": 16.7251,
+          "TRADE_REM": 26.6841,
+          "TREAS_SWEEP": 17.374
+        }
+      },
+      {
+        "input": "Step 3 FIDO2 relative risk RR +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 1.9077,
+        "totals": {
+          "B2B_API": 27.9119,
+          "ECOM_CARD": 13.8421,
+          "FAST_CORP": 23.5545,
+          "GIG_PAY": 27.1598,
+          "LUX_ACQ": 17.7433,
+          "PAYNOW_RET": 17.095,
+          "SGQR_MERCH": 17.259,
+          "TRADE_REM": 27.1613,
+          "TREAS_SWEEP": 18.0923
+        }
+      },
+      {
+        "input": "Simultaneous 3-channel (theta, beta, p_grace) -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 1.3563,
+        "totals": {
+          "B2B_API": 23.8941,
+          "ECOM_CARD": 13.0144,
+          "FAST_CORP": 21.3563,
+          "GIG_PAY": 24.0626,
+          "LUX_ACQ": 16.6734,
+          "PAYNOW_RET": 16.1479,
+          "SGQR_MERCH": 16.1759,
+          "TRADE_REM": 24.0917,
+          "TREAS_SWEEP": 16.9946
+        }
+      },
+      {
+        "input": "Simultaneous 3-channel (theta, beta, p_grace) +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 1.5326,
+        "totals": {
+          "B2B_API": 31.5488,
+          "ECOM_CARD": 14.2619,
+          "FAST_CORP": 24.4914,
+          "GIG_PAY": 29.7707,
+          "LUX_ACQ": 18.1144,
+          "PAYNOW_RET": 17.507,
+          "SGQR_MERCH": 17.805,
+          "TRADE_REM": 29.694,
+          "TREAS_SWEEP": 18.4674
+        }
+      },
+      {
+        "input": "Step 3 unconverted legacy share u_2028 -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 0.6806,
+        "totals": {
+          "B2B_API": 26.9293,
+          "ECOM_CARD": 12.9418,
+          "FAST_CORP": 20.6806,
+          "GIG_PAY": 25.9523,
+          "LUX_ACQ": 16.4205,
+          "PAYNOW_RET": 15.9582,
+          "SGQR_MERCH": 16.157,
+          "TRADE_REM": 25.7997,
+          "TREAS_SWEEP": 16.6878
+        }
+      },
+      {
+        "input": "Step 3 unconverted legacy share u_2028 +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ],
+        "holds_call": true,
+        "min_clearance_sgd_m": 1.2215,
+        "totals": {
+          "B2B_API": 28.5546,
+          "ECOM_CARD": 14.3368,
+          "FAST_CORP": 25.2987,
+          "GIG_PAY": 27.9335,
+          "LUX_ACQ": 18.3715,
+          "PAYNOW_RET": 17.6999,
+          "SGQR_MERCH": 17.8271,
+          "TRADE_REM": 28.0457,
+          "TREAS_SWEEP": 18.7785
         }
       }
     ]
   },
-  "suites": {
-    "Suite A": {
-      "direct_total_chf_m": 104.8,
-      "family_spread_chf_m": 1.232,
-      "rank": 10,
-      "rigorous_total_chf_m": 106.66,
-      "stream1_band": [
-        2.44,
-        3.52
+  "routes": {
+    "golden": {
+      "designated": [
+        "B2B_API",
+        "FAST_CORP",
+        "GIG_PAY",
+        "TRADE_REM"
       ],
-      "stream1_cnp_chf_m": 2.98,
-      "stream1_direct": 21.59,
-      "stream1_exact": 2.982433983714841,
-      "stream1_ofs": 0.06,
-      "stream1_rigorous": 23.75,
-      "stream2_band": [
-        6.01,
-        7.5
-      ],
-      "stream2_direct": 49.64,
-      "stream2_exact": 6.755929975753319,
-      "stream2_ofs": 49.64,
-      "stream2_rigorous": 49.64,
-      "stream2_wire_chf_m": 6.76,
-      "stream3_band": [
-        16.67,
-        17.73
-      ],
-      "stream3_bustout_chf_m": 17.21,
-      "stream3_direct": 33.57,
-      "stream3_exact": 17.212675442519288,
-      "stream3_ofs": 8.03,
-      "stream3_rigorous": 33.28,
-      "total_band": [
-        25.41,
-        28.5
-      ],
-      "total_chf_m": 26.95,
-      "total_exact": 26.951039401987448
+      "n_designated": 4,
+      "matches_golden": true,
+      "totals": {
+        "B2B_API": 27.74,
+        "ECOM_CARD": 13.64,
+        "FAST_CORP": 22.99,
+        "GIG_PAY": 26.94,
+        "LUX_ACQ": 17.4,
+        "PAYNOW_RET": 16.83,
+        "SGQR_MERCH": 16.99,
+        "TRADE_REM": 26.92,
+        "TREAS_SWEEP": 17.73
+      },
+      "totals_exact": {
+        "B2B_API": 27.74199150599265,
+        "ECOM_CARD": 13.639298882393897,
+        "FAST_CORP": 22.98965746447037,
+        "GIG_PAY": 26.94288326812621,
+        "LUX_ACQ": 17.39595454670293,
+        "PAYNOW_RET": 16.82905442741335,
+        "SGQR_MERCH": 16.99204566077046,
+        "TRADE_REM": 26.922724343313117,
+        "TREAS_SWEEP": 17.73316049540736
+      }
     },
-    "Suite B": {
-      "direct_total_chf_m": 113.23,
-      "family_spread_chf_m": 1.185,
-      "rank": 8,
-      "rigorous_total_chf_m": 114.93,
-      "stream1_band": [
-        12.15,
-        12.98
-      ],
-      "stream1_cnp_chf_m": 12.56,
-      "stream1_direct": 22.34,
-      "stream1_exact": 12.564605595240254,
-      "stream1_ofs": -1.03,
-      "stream1_rigorous": 24.33,
-      "stream2_band": [
-        12.59,
-        14.2
-      ],
-      "stream2_direct": 56.4,
-      "stream2_exact": 13.394793155948769,
-      "stream2_ofs": 56.4,
-      "stream2_rigorous": 56.4,
-      "stream2_wire_chf_m": 13.39,
-      "stream3_band": [
-        17.52,
-        18.62
-      ],
-      "stream3_bustout_chf_m": 18.07,
-      "stream3_direct": 34.49,
-      "stream3_exact": 18.07094573393725,
-      "stream3_ofs": 8.73,
-      "stream3_rigorous": 34.19,
-      "total_band": [
-        42.54,
-        45.52
-      ],
-      "total_chf_m": 44.03,
-      "total_exact": 44.03034448512627
+    "direct": {
+      "designated": [],
+      "n_designated": 0,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 9.11,
+        "ECOM_CARD": 12.96,
+        "FAST_CORP": 16.06,
+        "GIG_PAY": 13.29,
+        "LUX_ACQ": 17.86,
+        "PAYNOW_RET": 16.19,
+        "SGQR_MERCH": 15.7,
+        "TRADE_REM": 13.59,
+        "TREAS_SWEEP": 19.08
+      },
+      "totals_exact": {
+        "B2B_API": 9.11147697997939,
+        "ECOM_CARD": 12.960513454973437,
+        "FAST_CORP": 16.06297903677257,
+        "GIG_PAY": 13.288504294556816,
+        "LUX_ACQ": 17.861400728605933,
+        "PAYNOW_RET": 16.1906567856187,
+        "SGQR_MERCH": 15.702879375922862,
+        "TRADE_REM": 13.587318676663457,
+        "TREAS_SWEEP": 19.08030835865864
+      }
     },
-    "Suite C": {
-      "direct_total_chf_m": 72.9,
-      "family_spread_chf_m": 0.801,
-      "rank": 6,
-      "rigorous_total_chf_m": 74.87,
-      "stream1_band": [
-        7.42,
-        8.64
-      ],
-      "stream1_cnp_chf_m": 8.03,
-      "stream1_direct": 22.03,
-      "stream1_exact": 8.03031826973026,
-      "stream1_ofs": -0.5,
-      "stream1_rigorous": 24.11,
-      "stream2_band": [
-        25.65,
-        27.25
-      ],
-      "stream2_direct": 31.81,
-      "stream2_exact": 26.4482412183666,
-      "stream2_ofs": 31.81,
-      "stream2_rigorous": 31.81,
-      "stream2_wire_chf_m": 26.45,
-      "stream3_band": [
-        24.24,
-        25.75
-      ],
-      "stream3_bustout_chf_m": 24.99,
-      "stream3_direct": 19.06,
-      "stream3_exact": 24.991038189253356,
-      "stream3_ofs": 23.29,
-      "stream3_rigorous": 18.95,
-      "total_band": [
-        57.68,
-        61.26
-      ],
-      "total_chf_m": 59.47,
-      "total_exact": 59.46959767735022
+    "reflex": {
+      "designated": [],
+      "n_designated": 0,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 9.11,
+        "ECOM_CARD": 12.96,
+        "FAST_CORP": 16.06,
+        "GIG_PAY": 13.29,
+        "LUX_ACQ": 17.86,
+        "PAYNOW_RET": 16.19,
+        "SGQR_MERCH": 15.7,
+        "TRADE_REM": 13.59,
+        "TREAS_SWEEP": 19.08
+      },
+      "totals_exact": {
+        "B2B_API": 9.11147697997939,
+        "ECOM_CARD": 12.960513454973437,
+        "FAST_CORP": 16.06297903677257,
+        "GIG_PAY": 13.288504294556816,
+        "LUX_ACQ": 17.861400728605933,
+        "PAYNOW_RET": 16.1906567856187,
+        "SGQR_MERCH": 15.702879375922862,
+        "TRADE_REM": 13.587318676663457,
+        "TREAS_SWEEP": 19.08030835865864
+      }
     },
-    "Suite D": {
-      "direct_total_chf_m": 84.27,
-      "family_spread_chf_m": 0.765,
-      "rank": 5,
-      "rigorous_total_chf_m": 84.55,
-      "stream1_band": [
-        22.41,
-        23.81
-      ],
-      "stream1_cnp_chf_m": 23.11,
-      "stream1_direct": 6.26,
-      "stream1_exact": 23.10929597862222,
-      "stream1_ofs": -2.61,
-      "stream1_rigorous": 6.65,
-      "stream2_band": [
-        15.44,
-        16.91
-      ],
-      "stream2_direct": 59.2,
-      "stream2_exact": 16.17536374644784,
-      "stream2_ofs": 59.2,
-      "stream2_rigorous": 59.2,
-      "stream2_wire_chf_m": 16.18,
-      "stream3_band": [
-        23.7,
-        25.18
-      ],
-      "stream3_bustout_chf_m": 24.44,
-      "stream3_direct": 18.81,
-      "stream3_exact": 24.43704621446888,
-      "stream3_ofs": 22.71,
-      "stream3_rigorous": 18.7,
-      "total_band": [
-        61.81,
-        65.64
-      ],
-      "total_chf_m": 63.72,
-      "total_exact": 63.721705939538936
+    "rigorous": {
+      "designated": [],
+      "n_designated": 0,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 8.48,
+        "ECOM_CARD": 11.85,
+        "FAST_CORP": 15.39,
+        "GIG_PAY": 12.68,
+        "LUX_ACQ": 16.01,
+        "PAYNOW_RET": 14.78,
+        "SGQR_MERCH": 14.22,
+        "TRADE_REM": 13.01,
+        "TREAS_SWEEP": 17.22
+      },
+      "totals_exact": {
+        "B2B_API": 8.479350400636255,
+        "ECOM_CARD": 11.846952998821507,
+        "FAST_CORP": 15.391408548423849,
+        "GIG_PAY": 12.677418628371996,
+        "LUX_ACQ": 16.010102707887693,
+        "PAYNOW_RET": 14.775317670897941,
+        "SGQR_MERCH": 14.224477658904275,
+        "TRADE_REM": 13.006451100411423,
+        "TREAS_SWEEP": 17.219003956438883
+      }
     },
-    "Suite E": {
-      "direct_total_chf_m": 72.43,
-      "family_spread_chf_m": 0.698,
-      "rank": 4,
-      "rigorous_total_chf_m": 72.49,
-      "stream1_band": [
-        22.43,
-        23.82
+    "drop_S1": {
+      "designated": [
+        "FAST_CORP",
+        "GIG_PAY"
       ],
-      "stream1_cnp_chf_m": 23.13,
-      "stream1_direct": 6.35,
-      "stream1_exact": 23.125250797983455,
-      "stream1_ofs": -2.61,
-      "stream1_rigorous": 6.71,
-      "stream2_band": [
-        25.7,
-        27.3
-      ],
-      "stream2_direct": 31.85,
-      "stream2_exact": 26.497948933016215,
-      "stream2_ofs": 31.85,
-      "stream2_rigorous": 31.85,
-      "stream2_wire_chf_m": 26.5,
-      "stream3_band": [
-        16.97,
-        18.05
-      ],
-      "stream3_bustout_chf_m": 17.52,
-      "stream3_direct": 34.24,
-      "stream3_exact": 17.516953759152777,
-      "stream3_ofs": 8.15,
-      "stream3_rigorous": 33.94,
-      "total_band": [
-        65.12,
-        69.16
-      ],
-      "total_chf_m": 67.14,
-      "total_exact": 67.14015349015244
+      "n_designated": 2,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 18.75,
+        "ECOM_CARD": 12.26,
+        "FAST_CORP": 21.81,
+        "GIG_PAY": 24.86,
+        "LUX_ACQ": 15.68,
+        "PAYNOW_RET": 15.32,
+        "SGQR_MERCH": 15.3,
+        "TRADE_REM": 17.88,
+        "TREAS_SWEEP": 16.03
+      },
+      "totals_exact": {
+        "B2B_API": 18.752992447138844,
+        "ECOM_CARD": 12.262670160091876,
+        "FAST_CORP": 21.808085174344377,
+        "GIG_PAY": 24.859541504482635,
+        "LUX_ACQ": 15.67760268999634,
+        "PAYNOW_RET": 15.32108720131528,
+        "SGQR_MERCH": 15.29730506139052,
+        "TRADE_REM": 17.881346391539616,
+        "TREAS_SWEEP": 16.027258453194307
+      }
     },
-    "Suite F": {
-      "direct_total_chf_m": 60.78,
-      "family_spread_chf_m": 0.908,
-      "rank": 1,
-      "rigorous_total_chf_m": 60.97,
-      "stream1_band": [
-        26.62,
-        28.28
+    "drop_S2": {
+      "designated": [
+        "FAST_CORP",
+        "TRADE_REM"
       ],
-      "stream1_cnp_chf_m": 27.45,
-      "stream1_direct": 6.25,
-      "stream1_exact": 27.45285439795378,
-      "stream1_ofs": -3.1,
-      "stream1_rigorous": 6.58,
-      "stream2_band": [
-        25.37,
-        26.95
-      ],
-      "stream2_direct": 32.45,
-      "stream2_exact": 26.163434821290995,
-      "stream2_ofs": 32.45,
-      "stream2_rigorous": 32.45,
-      "stream2_wire_chf_m": 26.16,
-      "stream3_band": [
-        27.27,
-        28.97
-      ],
-      "stream3_bustout_chf_m": 28.12,
-      "stream3_direct": 22.08,
-      "stream3_exact": 28.11984103829172,
-      "stream3_ofs": 25.96,
-      "stream3_rigorous": 21.95,
-      "total_band": [
-        79.28,
-        84.19
-      ],
-      "total_chf_m": 81.74,
-      "total_exact": 81.7361302575365
+      "n_designated": 2,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 19.21,
+        "ECOM_CARD": 12.04,
+        "FAST_CORP": 21.5,
+        "GIG_PAY": 16.82,
+        "LUX_ACQ": 15.76,
+        "PAYNOW_RET": 15.13,
+        "SGQR_MERCH": 14.8,
+        "TRADE_REM": 24.3,
+        "TREAS_SWEEP": 16.02
+      },
+      "totals_exact": {
+        "B2B_API": 19.207003896040725,
+        "ECOM_CARD": 12.039534940366577,
+        "FAST_CORP": 21.50194493061126,
+        "GIG_PAY": 16.815386904126647,
+        "LUX_ACQ": 15.758980462868445,
+        "PAYNOW_RET": 15.12876135272833,
+        "SGQR_MERCH": 14.801228420732798,
+        "TRADE_REM": 24.302443487664192,
+        "TREAS_SWEEP": 16.02173082756449
+      }
     },
-    "Suite G": {
-      "direct_total_chf_m": 44.04,
-      "family_spread_chf_m": 0.654,
-      "rank": 3,
-      "rigorous_total_chf_m": 45.04,
-      "stream1_band": [
-        37.65,
-        39.98
+    "drop_S3": {
+      "designated": [
+        "B2B_API",
+        "GIG_PAY",
+        "LUX_ACQ",
+        "TRADE_REM",
+        "TREAS_SWEEP"
       ],
-      "stream1_cnp_chf_m": 38.81,
-      "stream1_direct": 14.84,
-      "stream1_exact": 38.8149968823909,
-      "stream1_ofs": -4.33,
-      "stream1_rigorous": 15.86,
-      "stream2_band": [
-        17.73,
-        18.84
-      ],
-      "stream2_direct": 21.47,
-      "stream2_exact": 18.285519948649803,
-      "stream2_ofs": 21.47,
-      "stream2_rigorous": 21.47,
-      "stream2_wire_chf_m": 18.29,
-      "stream3_band": [
-        16.43,
-        17.45
-      ],
-      "stream3_bustout_chf_m": 16.94,
-      "stream3_direct": 7.72,
-      "stream3_exact": 16.94026796123381,
-      "stream3_ofs": 17.83,
-      "stream3_rigorous": 7.7,
-      "total_band": [
-        71.81,
-        76.27
-      ],
-      "total_chf_m": 74.04,
-      "total_exact": 74.04078479227452
+      "n_designated": 5,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 26.64,
+        "ECOM_CARD": 15.94,
+        "FAST_CORP": 18.73,
+        "GIG_PAY": 25.5,
+        "LUX_ACQ": 21.22,
+        "PAYNOW_RET": 19.4,
+        "SGQR_MERCH": 19.59,
+        "TRADE_REM": 25.25,
+        "TREAS_SWEEP": 22.5
+      },
+      "totals_exact": {
+        "B2B_API": 26.63546364878512,
+        "ECOM_CARD": 15.93690611930278,
+        "FAST_CORP": 18.732263860757673,
+        "GIG_PAY": 25.49934242219996,
+        "LUX_ACQ": 21.216726669147008,
+        "PAYNOW_RET": 19.398917086401788,
+        "SGQR_MERCH": 19.58843721534047,
+        "TRADE_REM": 25.24897748408588,
+        "TREAS_SWEEP": 22.497640068714567
+      }
     },
-    "Suite H": {
-      "direct_total_chf_m": 109.34,
-      "family_spread_chf_m": 1.252,
-      "rank": 9,
-      "rigorous_total_chf_m": 111.31,
-      "stream1_band": [
-        10.84,
-        12.22
+    "drop_S1_S2": {
+      "designated": [
+        "FAST_CORP"
       ],
-      "stream1_cnp_chf_m": 11.53,
-      "stream1_direct": 22.79,
-      "stream1_exact": 11.531522829936115,
-      "stream1_ofs": -0.95,
-      "stream1_rigorous": 25.04,
-      "stream2_band": [
-        12.0,
-        13.3
-      ],
-      "stream2_direct": 52.9,
-      "stream2_exact": 12.65161533209263,
-      "stream2_ofs": 52.9,
-      "stream2_rigorous": 52.9,
-      "stream2_wire_chf_m": 12.65,
-      "stream3_band": [
-        18.01,
-        19.13
-      ],
-      "stream3_bustout_chf_m": 18.57,
-      "stream3_direct": 33.66,
-      "stream3_exact": 18.570373050239233,
-      "stream3_ofs": 9.67,
-      "stream3_rigorous": 33.37,
-      "total_band": [
-        41.18,
-        44.32
-      ],
-      "total_chf_m": 42.75,
-      "total_exact": 42.75351121226798
+      "n_designated": 1,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 10.22,
+        "ECOM_CARD": 10.66,
+        "FAST_CORP": 20.32,
+        "GIG_PAY": 14.73,
+        "LUX_ACQ": 14.04,
+        "PAYNOW_RET": 13.62,
+        "SGQR_MERCH": 13.11,
+        "TRADE_REM": 15.26,
+        "TREAS_SWEEP": 14.32
+      },
+      "totals_exact": {
+        "B2B_API": 10.218004837186918,
+        "ECOM_CARD": 10.662906218064554,
+        "FAST_CORP": 20.320372640485267,
+        "GIG_PAY": 14.732045140483068,
+        "LUX_ACQ": 14.040628606161855,
+        "PAYNOW_RET": 13.620794126630258,
+        "SGQR_MERCH": 13.106487821352857,
+        "TRADE_REM": 15.261065535890694,
+        "TREAS_SWEEP": 14.315828785351433
+      }
     },
-    "Suite I": {
-      "direct_total_chf_m": 108.82,
-      "family_spread_chf_m": 1.01,
-      "rank": 7,
-      "rigorous_total_chf_m": 110.38,
-      "stream1_band": [
-        16.23,
-        17.25
+    "drop_S1_S3": {
+      "designated": [
+        "GIG_PAY",
+        "TREAS_SWEEP"
       ],
-      "stream1_cnp_chf_m": 16.74,
-      "stream1_direct": 21.78,
-      "stream1_exact": 16.740830964189772,
-      "stream1_ofs": -1.55,
-      "stream1_rigorous": 23.62,
-      "stream2_band": [
-        12.08,
-        13.49
-      ],
-      "stream2_direct": 53.3,
-      "stream2_exact": 12.78175797500522,
-      "stream2_ofs": 53.3,
-      "stream2_rigorous": 53.3,
-      "stream2_wire_chf_m": 12.78,
-      "stream3_band": [
-        19.33,
-        20.53
-      ],
-      "stream3_bustout_chf_m": 19.93,
-      "stream3_direct": 33.75,
-      "stream3_exact": 19.92807065795918,
-      "stream3_ofs": 11.31,
-      "stream3_rigorous": 33.47,
-      "total_band": [
-        47.96,
-        50.94
-      ],
-      "total_chf_m": 49.45,
-      "total_exact": 49.45065959715417
+      "n_designated": 2,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 17.65,
+        "ECOM_CARD": 14.56,
+        "FAST_CORP": 17.55,
+        "GIG_PAY": 23.42,
+        "LUX_ACQ": 19.5,
+        "PAYNOW_RET": 17.89,
+        "SGQR_MERCH": 17.89,
+        "TRADE_REM": 16.21,
+        "TREAS_SWEEP": 20.79
+      },
+      "totals_exact": {
+        "B2B_API": 17.646464589931316,
+        "ECOM_CARD": 14.560277397000757,
+        "FAST_CORP": 17.55069157063168,
+        "GIG_PAY": 23.41600065855638,
+        "LUX_ACQ": 19.498374812440417,
+        "PAYNOW_RET": 17.890949860303717,
+        "SGQR_MERCH": 17.89369661596053,
+        "TRADE_REM": 16.20759953231238,
+        "TREAS_SWEEP": 20.791738026501513
+      }
     },
-    "Suite J": {
-      "direct_total_chf_m": 48.3,
-      "family_spread_chf_m": 0.871,
-      "rank": 2,
-      "rigorous_total_chf_m": 48.64,
-      "stream1_band": [
-        22.37,
-        23.76
+    "drop_S2_S3": {
+      "designated": [
+        "TRADE_REM",
+        "TREAS_SWEEP"
       ],
-      "stream1_cnp_chf_m": 23.06,
-      "stream1_direct": 5.94,
-      "stream1_exact": 23.064910192056733,
-      "stream1_ofs": -2.61,
-      "stream1_rigorous": 6.31,
-      "stream2_band": [
-        23.18,
-        24.63
+      "n_designated": 2,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 18.1,
+        "ECOM_CARD": 14.34,
+        "FAST_CORP": 17.24,
+        "GIG_PAY": 15.37,
+        "LUX_ACQ": 19.58,
+        "PAYNOW_RET": 17.7,
+        "SGQR_MERCH": 17.4,
+        "TRADE_REM": 22.63,
+        "TREAS_SWEEP": 20.79
+      },
+      "totals_exact": {
+        "B2B_API": 18.100476038833197,
+        "ECOM_CARD": 14.33714217727546,
+        "FAST_CORP": 17.244551326898563,
+        "GIG_PAY": 15.371846058200394,
+        "LUX_ACQ": 19.579752585312523,
+        "PAYNOW_RET": 17.698624011716767,
+        "SGQR_MERCH": 17.397619975302803,
+        "TRADE_REM": 22.628696628436956,
+        "TREAS_SWEEP": 20.786210400871695
+      }
+    },
+    "fix_S1_alone": {
+      "designated": [
+        "TRADE_REM",
+        "TREAS_SWEEP"
       ],
-      "stream2_direct": 29.72,
-      "stream2_exact": 23.905682417066846,
-      "stream2_ofs": 29.72,
-      "stream2_rigorous": 29.72,
-      "stream2_wire_chf_m": 23.91,
-      "stream3_band": [
-        26.86,
-        28.54
+      "n_designated": 2,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 18.1,
+        "ECOM_CARD": 14.34,
+        "FAST_CORP": 17.24,
+        "GIG_PAY": 15.37,
+        "LUX_ACQ": 19.58,
+        "PAYNOW_RET": 17.7,
+        "SGQR_MERCH": 17.4,
+        "TRADE_REM": 22.63,
+        "TREAS_SWEEP": 20.79
+      },
+      "totals_exact": {
+        "B2B_API": 18.100476038833197,
+        "ECOM_CARD": 14.33714217727546,
+        "FAST_CORP": 17.244551326898563,
+        "GIG_PAY": 15.371846058200394,
+        "LUX_ACQ": 19.579752585312523,
+        "PAYNOW_RET": 17.698624011716767,
+        "SGQR_MERCH": 17.397619975302803,
+        "TRADE_REM": 22.628696628436956,
+        "TREAS_SWEEP": 20.786210400871695
+      }
+    },
+    "fix_S2_alone": {
+      "designated": [
+        "GIG_PAY",
+        "TREAS_SWEEP"
       ],
-      "stream3_bustout_chf_m": 27.7,
-      "stream3_direct": 12.65,
-      "stream3_exact": 27.69959873922383,
-      "stream3_ofs": 29.18,
-      "stream3_rigorous": 12.62,
-      "total_band": [
-        72.43,
-        76.92
+      "n_designated": 2,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 17.65,
+        "ECOM_CARD": 14.56,
+        "FAST_CORP": 17.55,
+        "GIG_PAY": 23.42,
+        "LUX_ACQ": 19.5,
+        "PAYNOW_RET": 17.89,
+        "SGQR_MERCH": 17.89,
+        "TRADE_REM": 16.21,
+        "TREAS_SWEEP": 20.79
+      },
+      "totals_exact": {
+        "B2B_API": 17.646464589931316,
+        "ECOM_CARD": 14.560277397000757,
+        "FAST_CORP": 17.55069157063168,
+        "GIG_PAY": 23.41600065855638,
+        "LUX_ACQ": 19.498374812440417,
+        "PAYNOW_RET": 17.890949860303717,
+        "SGQR_MERCH": 17.89369661596053,
+        "TRADE_REM": 16.20759953231238,
+        "TREAS_SWEEP": 20.791738026501513
+      }
+    },
+    "fix_S3_alone": {
+      "designated": [
+        "FAST_CORP"
       ],
-      "total_chf_m": 74.67,
-      "total_exact": 74.6701913483474
+      "n_designated": 1,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 10.22,
+        "ECOM_CARD": 10.66,
+        "FAST_CORP": 20.32,
+        "GIG_PAY": 14.73,
+        "LUX_ACQ": 14.04,
+        "PAYNOW_RET": 13.62,
+        "SGQR_MERCH": 13.11,
+        "TRADE_REM": 15.26,
+        "TREAS_SWEEP": 14.32
+      },
+      "totals_exact": {
+        "B2B_API": 10.218004837186918,
+        "ECOM_CARD": 10.662906218064554,
+        "FAST_CORP": 20.320372640485267,
+        "GIG_PAY": 14.732045140483068,
+        "LUX_ACQ": 14.040628606161855,
+        "PAYNOW_RET": 13.620794126630258,
+        "SGQR_MERCH": 13.106487821352857,
+        "TRADE_REM": 15.261065535890694,
+        "TREAS_SWEEP": 14.315828785351433
+      }
+    },
+    "ofs_S1": {
+      "designated": [
+        "B2B_API",
+        "FAST_CORP",
+        "GIG_PAY",
+        "TRADE_REM",
+        "TREAS_SWEEP"
+      ],
+      "n_designated": 5,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 22.03,
+        "ECOM_CARD": 14.53,
+        "FAST_CORP": 24.68,
+        "GIG_PAY": 26.67,
+        "LUX_ACQ": 17.21,
+        "PAYNOW_RET": 19.93,
+        "SGQR_MERCH": 18.95,
+        "TRADE_REM": 22.5,
+        "TREAS_SWEEP": 20.43
+      },
+      "totals_exact": {
+        "B2B_API": 22.02644844830141,
+        "ECOM_CARD": 14.533483993337088,
+        "FAST_CORP": 24.67895365706883,
+        "GIG_PAY": 26.673539669481727,
+        "LUX_ACQ": 17.208149329810006,
+        "PAYNOW_RET": 19.93314680057025,
+        "SGQR_MERCH": 18.94662856825013,
+        "TRADE_REM": 22.49874700400239,
+        "TREAS_SWEEP": 20.431872540893078
+      }
+    },
+    "ofs_S2": {
+      "designated": [
+        "B2B_API",
+        "FAST_CORP",
+        "TRADE_REM"
+      ],
+      "n_designated": 3,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 20.54,
+        "ECOM_CARD": 12.67,
+        "FAST_CORP": 23.23,
+        "GIG_PAY": 17.85,
+        "LUX_ACQ": 16.27,
+        "PAYNOW_RET": 17.46,
+        "SGQR_MERCH": 17.11,
+        "TRADE_REM": 25.39,
+        "TREAS_SWEEP": 17.77
+      },
+      "totals_exact": {
+        "B2B_API": 20.54028454341231,
+        "ECOM_CARD": 12.66863990846094,
+        "FAST_CORP": 23.228386838895165,
+        "GIG_PAY": 17.84700972389501,
+        "LUX_ACQ": 16.26596347663072,
+        "PAYNOW_RET": 17.459055494900348,
+        "SGQR_MERCH": 17.106093763818638,
+        "TRADE_REM": 25.39467454633594,
+        "TREAS_SWEEP": 17.768738790631907
+      }
+    },
+    "ofs_S3": {
+      "designated": [
+        "B2B_API",
+        "GIG_PAY",
+        "TRADE_REM"
+      ],
+      "n_designated": 3,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 26.25,
+        "ECOM_CARD": 13.96,
+        "FAST_CORP": 18.14,
+        "GIG_PAY": 25.02,
+        "LUX_ACQ": 17.84,
+        "PAYNOW_RET": 17.23,
+        "SGQR_MERCH": 17.36,
+        "TRADE_REM": 24.74,
+        "TREAS_SWEEP": 18.2
+      },
+      "totals_exact": {
+        "B2B_API": 26.250043882558018,
+        "ECOM_CARD": 13.96248249664099,
+        "FAST_CORP": 18.14300336643089,
+        "GIG_PAY": 25.021842880881817,
+        "LUX_ACQ": 17.84068729726057,
+        "PAYNOW_RET": 17.232558343297107,
+        "SGQR_MERCH": 17.359851413885167,
+        "TRADE_REM": 24.735326536484084,
+        "TREAS_SWEEP": 18.20437514003259
+      }
+    },
+    "over_S1": {
+      "designated": [
+        "B2B_API",
+        "ECOM_CARD",
+        "FAST_CORP",
+        "GIG_PAY",
+        "LUX_ACQ",
+        "PAYNOW_RET",
+        "SGQR_MERCH",
+        "TRADE_REM",
+        "TREAS_SWEEP"
+      ],
+      "n_designated": 9,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 39.3,
+        "ECOM_CARD": 21.81,
+        "FAST_CORP": 35.5,
+        "GIG_PAY": 33.44,
+        "LUX_ACQ": 24.53,
+        "PAYNOW_RET": 31.18,
+        "SGQR_MERCH": 30.56,
+        "TRADE_REM": 41.1,
+        "TREAS_SWEEP": 33.81
+      },
+      "totals_exact": {
+        "B2B_API": 39.304939235781994,
+        "ECOM_CARD": 21.813425939546185,
+        "FAST_CORP": 35.49722263037546,
+        "GIG_PAY": 33.44056289956229,
+        "LUX_ACQ": 24.529215069135198,
+        "PAYNOW_RET": 31.176715558758207,
+        "SGQR_MERCH": 30.560121690993768,
+        "TRADE_REM": 41.102244764075614,
+        "TREAS_SWEEP": 33.80947560578628
+      }
+    },
+    "over_S2": {
+      "designated": [
+        "B2B_API",
+        "FAST_CORP",
+        "GIG_PAY",
+        "PAYNOW_RET",
+        "SGQR_MERCH",
+        "TRADE_REM",
+        "TREAS_SWEEP"
+      ],
+      "n_designated": 7,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 33.26,
+        "ECOM_CARD": 15.94,
+        "FAST_CORP": 30.24,
+        "GIG_PAY": 33.2,
+        "LUX_ACQ": 19.8,
+        "PAYNOW_RET": 26.14,
+        "SGQR_MERCH": 25.13,
+        "TRADE_REM": 30.57,
+        "TREAS_SWEEP": 25.91
+      },
+      "totals_exact": {
+        "B2B_API": 33.263060978731595,
+        "ECOM_CARD": 15.94041073476038,
+        "FAST_CORP": 30.24401900154343,
+        "GIG_PAY": 33.203625760392704,
+        "LUX_ACQ": 19.799652794271815,
+        "PAYNOW_RET": 26.136604955065135,
+        "SGQR_MERCH": 25.133452455519702,
+        "TRADE_REM": 30.565062903754498,
+        "TREAS_SWEEP": 25.90816588939636
+      }
+    },
+    "over_S3": {
+      "designated": [
+        "B2B_API",
+        "FAST_CORP",
+        "GIG_PAY",
+        "LUX_ACQ",
+        "PAYNOW_RET",
+        "SGQR_MERCH",
+        "TRADE_REM",
+        "TREAS_SWEEP"
+      ],
+      "n_designated": 8,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 28.79,
+        "ECOM_CARD": 17.19,
+        "FAST_CORP": 26.14,
+        "GIG_PAY": 28.24,
+        "LUX_ACQ": 23.47,
+        "PAYNOW_RET": 21.23,
+        "SGQR_MERCH": 21.4,
+        "TRADE_REM": 28.36,
+        "TREAS_SWEEP": 24.49
+      },
+      "totals_exact": {
+        "B2B_API": 28.791056698298362,
+        "ECOM_CARD": 17.19217346547817,
+        "FAST_CORP": 26.143880762688962,
+        "GIG_PAY": 28.237848021072494,
+        "LUX_ACQ": 23.470660515466435,
+        "PAYNOW_RET": 21.230344439735973,
+        "SGQR_MERCH": 21.404230199015426,
+        "TRADE_REM": 28.358238962471674,
+        "TREAS_SWEEP": 24.485218943419166
+      }
+    },
+    "generous": {
+      "designated": [
+        "B2B_API",
+        "ECOM_CARD",
+        "FAST_CORP",
+        "GIG_PAY",
+        "LUX_ACQ",
+        "PAYNOW_RET",
+        "SGQR_MERCH",
+        "TRADE_REM",
+        "TREAS_SWEEP"
+      ],
+      "n_designated": 9,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 45.0,
+        "ECOM_CARD": 25.64,
+        "FAST_CORP": 42.61,
+        "GIG_PAY": 40.13,
+        "LUX_ACQ": 30.86,
+        "PAYNOW_RET": 40.93,
+        "SGQR_MERCH": 39.48,
+        "TRADE_REM": 44.39,
+        "TREAS_SWEEP": 44.21
+      },
+      "totals_exact": {
+        "B2B_API": 44.99961743574074,
+        "ECOM_CARD": 25.643749172217184,
+        "FAST_CORP": 42.61198727737692,
+        "GIG_PAY": 40.13195896429242,
+        "LUX_ACQ": 30.859456315732736,
+        "PAYNOW_RET": 40.92754582559755,
+        "SGQR_MERCH": 39.479300954938225,
+        "TRADE_REM": 44.39372515492502,
+        "TREAS_SWEEP": 44.207887288789195
+      }
+    },
+    "cutoff": {
+      "designated": [
+        "GIG_PAY",
+        "TRADE_REM"
+      ],
+      "n_designated": 2,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 17.71,
+        "ECOM_CARD": 12.3,
+        "FAST_CORP": 17.11,
+        "GIG_PAY": 21.15,
+        "LUX_ACQ": 15.48,
+        "PAYNOW_RET": 14.65,
+        "SGQR_MERCH": 14.14,
+        "TRADE_REM": 20.45,
+        "TREAS_SWEEP": 19.48
+      },
+      "totals_exact": {
+        "B2B_API": 17.713875219724493,
+        "ECOM_CARD": 12.296091314263244,
+        "FAST_CORP": 17.105778543465604,
+        "GIG_PAY": 21.145968411394854,
+        "LUX_ACQ": 15.484280689036185,
+        "PAYNOW_RET": 14.647629277266326,
+        "SGQR_MERCH": 14.140859749399922,
+        "TRADE_REM": 20.453227113241482,
+        "TREAS_SWEEP": 19.47726182226047
+      }
+    },
+    "cutoff_tight": {
+      "designated": [
+        "GIG_PAY",
+        "TREAS_SWEEP"
+      ],
+      "n_designated": 2,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 15.84,
+        "ECOM_CARD": 14.36,
+        "FAST_CORP": 18.19,
+        "GIG_PAY": 20.46,
+        "LUX_ACQ": 17.15,
+        "PAYNOW_RET": 16.66,
+        "SGQR_MERCH": 15.99,
+        "TRADE_REM": 19.66,
+        "TREAS_SWEEP": 21.33
+      },
+      "totals_exact": {
+        "B2B_API": 15.839071470996883,
+        "ECOM_CARD": 14.361961669072246,
+        "FAST_CORP": 18.185319721949,
+        "GIG_PAY": 20.464453499632704,
+        "LUX_ACQ": 17.150018807857442,
+        "PAYNOW_RET": 16.657292551053416,
+        "SGQR_MERCH": 15.987899228897966,
+        "TRADE_REM": 19.660190456170223,
+        "TREAS_SWEEP": 21.326705978762345
+      }
+    },
+    "cutoff_loose": {
+      "designated": [
+        "GIG_PAY",
+        "TREAS_SWEEP"
+      ],
+      "n_designated": 2,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 10.38,
+        "ECOM_CARD": 13.03,
+        "FAST_CORP": 16.58,
+        "GIG_PAY": 21.8,
+        "LUX_ACQ": 16.67,
+        "PAYNOW_RET": 15.42,
+        "SGQR_MERCH": 14.92,
+        "TRADE_REM": 17.26,
+        "TREAS_SWEEP": 21.05
+      },
+      "totals_exact": {
+        "B2B_API": 10.375590163549152,
+        "ECOM_CARD": 13.028684228243065,
+        "FAST_CORP": 16.58437879011909,
+        "GIG_PAY": 21.796933436926466,
+        "LUX_ACQ": 16.67284070882106,
+        "PAYNOW_RET": 15.41914303144251,
+        "SGQR_MERCH": 14.921869562661392,
+        "TRADE_REM": 17.260976809471785,
+        "TREAS_SWEEP": 21.05306547620553
+      }
+    },
+    "hedge": {
+      "designated": [],
+      "n_designated": 0,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 9.96,
+        "ECOM_CARD": 13.15,
+        "FAST_CORP": 16.86,
+        "GIG_PAY": 13.76,
+        "LUX_ACQ": 17.59,
+        "PAYNOW_RET": 17.15,
+        "SGQR_MERCH": 16.45,
+        "TRADE_REM": 14.63,
+        "TREAS_SWEEP": 19.45
+      },
+      "totals_exact": {
+        "B2B_API": 9.955740356440797,
+        "ECOM_CARD": 13.145612490708993,
+        "FAST_CORP": 16.864589016108887,
+        "GIG_PAY": 13.76212858324668,
+        "LUX_ACQ": 17.593698784943832,
+        "PAYNOW_RET": 17.14585578528316,
+        "SGQR_MERCH": 16.447999985620893,
+        "TRADE_REM": 14.626514821370002,
+        "TREAS_SWEEP": 19.451979783075483
+      }
+    },
+    "hedge_15": {
+      "designated": [],
+      "n_designated": 0,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 9.74,
+        "ECOM_CARD": 13.1,
+        "FAST_CORP": 16.66,
+        "GIG_PAY": 13.64,
+        "LUX_ACQ": 17.66,
+        "PAYNOW_RET": 16.91,
+        "SGQR_MERCH": 16.26,
+        "TRADE_REM": 14.37,
+        "TREAS_SWEEP": 19.36
+      },
+      "totals_exact": {
+        "B2B_API": 9.744674512325446,
+        "ECOM_CARD": 13.099337731775105,
+        "FAST_CORP": 16.664186521274807,
+        "GIG_PAY": 13.643722511074213,
+        "LUX_ACQ": 17.66062427085936,
+        "PAYNOW_RET": 16.90705603536704,
+        "SGQR_MERCH": 16.261719833196384,
+        "TRADE_REM": 14.366715785193366,
+        "TREAS_SWEEP": 19.359061926971272
+      }
+    },
+    "hedge_30": {
+      "designated": [],
+      "n_designated": 0,
+      "matches_golden": false,
+      "totals": {
+        "B2B_API": 10.38,
+        "ECOM_CARD": 13.24,
+        "FAST_CORP": 17.27,
+        "GIG_PAY": 14.0,
+        "LUX_ACQ": 17.46,
+        "PAYNOW_RET": 17.62,
+        "SGQR_MERCH": 16.82,
+        "TRADE_REM": 15.15,
+        "TREAS_SWEEP": 19.64
+      },
+      "totals_exact": {
+        "B2B_API": 10.3778720446715,
+        "ECOM_CARD": 13.238162008576772,
+        "FAST_CORP": 17.26539400577704,
+        "GIG_PAY": 13.99894072759161,
+        "LUX_ACQ": 17.45984781311278,
+        "PAYNOW_RET": 17.623455285115387,
+        "SGQR_MERCH": 16.820560290469906,
+        "TRADE_REM": 15.146112893723274,
+        "TREAS_SWEEP": 19.637815495283903
+      }
     }
   }
 }

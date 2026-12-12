@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build.py: Builds task38/target/ (or --out <folder> for byte-identical rebuild checks),
+"""build.py: Builds task38/target/ (or --out <folder> for byte-identical rebuild verification),
 normalizes Office containers via postprocess.normalize_ooxml, stamps per-file mtimes via
 postprocess.own_mtimes, writes task38/metadata.json, and cuts task38/target.zip.
 
@@ -45,14 +45,14 @@ def build(target_dir, write_meta_and_zip=False):
     counts = pack.write_all(target_dir, w=w)
     docs.write_all(target_dir, w=w)
 
-    for fname, creator, last_by, created, modified in WD.OFFICE_STAMPS:
+    for fname, creator, last_by, created, modified, title in WD.OFFICE_STAMPS:
         postprocess.normalize_ooxml(
             os.path.join(target_dir, fname),
             creator,
             last_by,
             created,
             modified,
-            title="Limmat Merchant Clearing AG 2028 Commercial Outlook",
+            title=title,
             excel=True,
             company=WD.ORG,
         )
@@ -65,7 +65,7 @@ def build(target_dir, write_meta_and_zip=False):
             json.dump(WD.build_metadata(), fh, indent=2)
             fh.write("\n")
         zip_path = os.path.join(TASK, "target.zip")
-        postprocess.zip_folder(target_dir, zip_path, prefix="", zone=WD.ZURICH_TZ)
+        postprocess.zip_folder(target_dir, zip_path, prefix="", zone=WD.SINGAPORE_TZ)
 
     return counts
 

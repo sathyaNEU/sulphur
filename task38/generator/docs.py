@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
-"""docs.py: Generates the two office containers under target/:
-  1. limmat_board_risk_mandate_2028.pdf  (LibreOffice Writer via officepdf.build, strictly WHAT-only)
-  2. limmat_commercial_outlook_2028.xlsx (openpyxl workbook, normalized by postprocess in build.py)
+"""docs.py: Generates the two Office/PDF containers under task38/target/:
+  1. straits_escrow_directive_2028.pdf  (LibreOffice Writer via officepdf.build, strictly WHAT-only)
+  2. corridor_operating_schedule_2028.xlsx (openpyxl + LibreOffice Calc cached values, normalized in build.py)
+Also provides inject_calc_cached_values(xlsx_path) reused by goldens.py.
 """
 import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
+import zipfile
+from xml.sax.saxutils import escape as xml_escape
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -30,73 +38,162 @@ import core as C  # noqa: E402
 import officepdf as O  # noqa: E402
 import world as WD  # noqa: E402
 
-# Verbatim WHAT clauses held here so checks.py and verify.py can confirm PDF round-trip extraction
-MANDATE_CLAUSES = {
+# Verbatim WHAT clauses held here for PDF positive-control round-trip verification in checks.py & verify.py
+DIRECTIVE_CLAUSES = {
     "window": (
         "The assessment as-of date is 31 December 2027, drawing on closed operational records spanning "
         "1 January 2025 through 31 December 2027 to evaluate calendar year 2028 (1 January 2028 through "
-        "31 December 2028)."
+        "31 December 2028). All loss figures are reported in Singapore dollar millions (SGD M), where "
+        "one basis point on SGD 1 billion of cleared volume equals SGD 0.10 M."
+    ),
+    "hygiene": (
+        "Where automated SWIFT, MEPS+, or batch clearing retries produce repeated rows bearing an identical "
+        "primary record identifier, each unique ledger, suspense, panel, batch, or credential record counts "
+        "once. Accounts marked inactive prior to 2025, cancelled entries, and sandbox test entries lie "
+        "outside active assessment scope."
     ),
     "perimeter": (
-        "Evaluated scope covers active commercial merchant-acquiring and instant-payment clearing fraud "
-        "exposures during calendar years 2025 through 2027. Accounts closed prior to 1 January 2025, "
-        "cancelled or sandbox test entries, and non-fraud corporate real-estate or commercial "
-        "fee-accounting schedules fall outside fraud-loss scope."
+        "General corporate facilities overheads and balance-sheet liquidity funding schedules lie outside "
+        "unauthorized anomaly loss scope."
     ),
-    "dedup": (
-        "Where automated gateway retries or batch billing retransmissions produce repeated records carrying "
-        "an identical primary identifier, each unique alert, review case, merchant-month, or registry record "
-        "counts once."
+    "threshold": (
+        "Each active payment corridor is evaluated on the additive sum of three disjoint projected "
+        "calendar year 2028 unauthorized anomaly loss streams: TotalLoss_2028 = Stream 1 + Stream 2 + "
+        "Stream 3. Every corridor whose unrounded projected 2028 total reaches or exceeds SGD 20.00 M "
+        "is designated into Mandatory Remediation Escrow for 2028, with no fixed cap on the number of "
+        "designated corridors. Corridors below SGD 20.00 M remain on Routine Surveillance."
     ),
-    "objective": (
-        "All ten filed 2028 candidate configurations (Suite A through Suite J) operate within the same "
-        "Board-approved CHF 8.5 million annual operating envelope. Each candidate configuration is scored "
-        "by the additive sum of projected calendar year 2028 prevented illicit losses in CHF millions across "
-        "three disjoint channels: Card-Not-Present Card-Testing Fraud Prevention, Instant-Wire Recall "
-        "Recovery, and Merchant Bust-Out Fraud Prevention."
+    "precision": (
+        "Threshold comparisons govern on unrounded SGD M corridor totals, while headline executive "
+        "schedules display SGD M values to two decimal places."
     ),
-    "ranking": (
-        "Limmat Merchant Clearing AG adopts the single configuration delivering the highest unrounded "
-        "combined 2028 prevented illicit losses across the three channels. Reported figures are displayed "
-        "to two decimal places in CHF millions; if two configurations were tied to four decimal places, "
-        "preference goes to the configuration with the smaller aggregate card-not-present challenge lift."
+    "stream1": (
+        "Stream 1 covers projected calendar year 2028 unmitigated unauthorized payment dispute losses "
+        "and unrecovered bilateral off-rail settlement write-downs evaluated under 2028 projected cleared "
+        "corridor volumes. Self-clearing operational holiday float that resolves within one to three "
+        "business days with full principal recovery produces zero net anomaly write-off and is excluded "
+        "from anomaly loss totals."
     ),
-    "cnp_what": (
-        "Channel 1 measures projected 2028 prevented card-not-present card-testing fraud losses across "
-        "Limmat's twelve Swiss acquiring vertical-tiers under the 2028 commercial volume outlook and "
-        "2028 Swiss acquiring market conditions. Effective 1 January 2028, Limmat replaces legacy "
-        "dispersed 2025-2027 merchant-level gateway settings with a single uniform 3DS2 challenge rate "
-        "applied identically across all merchants within each vertical-tier. Channel 1 evaluates each "
-        "candidate configuration's uniform 2028 tier target (cnp_target_3ds2_challenge_rate_pct) "
-        "relative to the standardized year-end 2027 tier-level gateway baseline "
-        "(dec_2027_deployed_3ds2_pct) filed in the 2028 commercial outlook and suite catalogue, with "
-        "cnp_challenge_increment_pp defined solely as target minus baseline under the uniform tier "
-        "policy and not as an additive shift on legacy dispersed merchant settings."
+    "stream2": (
+        "Stream 2 covers projected calendar year 2028 unmitigated unauthorized single-transfer "
+        "velocity-evasion losses plus excess unauthorized sub-threshold split-payout anomaly outflows "
+        "above routine commercial ERP payroll and supplier batching, evaluated under each corridor's "
+        "scheduled 2028 single-transfer velocity-rule intensity and 2028 projected cleared volume. "
+        "Authorized commercial payroll runs and routine supplier batch settlements are excluded from "
+        "anomaly loss totals."
     ),
-    "wire_what": (
-        "Channel 2 measures projected annual 2028 Swiss francs recovered on confirmed fraudulent SIC and "
-        "SEPA Instant wires flagged by each configuration's module score cutoffs, annualized across the "
-        "full three-year 2025 through 2027 alert run-rate (three-year total divided by three), consistent "
-        "with flat projected 2028 instant-wire alert volume. Under Fraud Operations Desk Standard Operating "
-        "Procedure, analysts pick up flagged alerts strictly in arrival-time order and complete any review "
-        "already in progress prior to shift handover under the published 2028 hourly staffing roster."
+    "stream3": (
+        "Stream 3 covers projected calendar year 2028 unmitigated unauthorized corporate treasury "
+        "account-takeover losses under Straits Interbank Clearing's mandatory FIDO2 hardware-token "
+        "policy effective 1 January 2027, scaled to 2028 projected cleared volumes. Under this policy, "
+        "active corporate signing credentials transition from legacy keys to FIDO2 hardware tokens upon "
+        "scheduled renewal, completion of Board-permitted continuity deferral, or off-cycle replacement, "
+        "without retroactive mid-term revocation of active unexpired credentials."
     ),
-    "bustout_what": (
-        "Channel 3 measures projected 2028 prevented merchant bust-out fraud losses across Limmat's four "
-        "commercial portfolio segments, applying each configuration's filed segment control effectiveness "
-        "to projected 2028 baseline bust-out exposure under the 2028 commercial expansion outlook."
-    ),
-    "validation_what": (
-        "Any projection specification adopted for calendar year 2028 is expected to remain consistent with "
-        "observable historical dynamics across the closed 2025 through 2027 operational archives rather than "
-        "rely solely on summary in-sample fit."
+    "validation": (
+        "Forward calendar year 2028 loss projections are grounded in the closed 2025 through 2027 "
+        "operational records and tied to the Bank's published 2028 corridor operating schedule, "
+        "with all source selections and material assumptions documented for MAS supervisory review."
     ),
     "deliverables": (
-        "Fraud Engineering requires a CSV ranking all ten candidate configurations from highest to lowest "
-        "combined projected 2028 prevented illicit losses with each channel's breakdown, supported by an "
-        "Excel workbook opening directly on the recommended configuration and ten-suite comparison."
+        "Escrow operations requires an Excel workbook backing every corridor's 2028 projected loss "
+        "breakdown across the three streams, accompanied by a brief formal Word memorandum stating the "
+        "designated corridors and supporting evidence for MAS supervisory filing."
     ),
 }
+
+ERR_TOKENS = ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#N/A", "#NUM!", "Err:")
+
+
+def inject_calc_cached_values(xlsx_path):
+    """Evaluate all formulas in xlsx_path using headless LibreOffice Calc, assert zero Calc errors,
+    and inject the exact evaluated <v> cached values into xlsx_path's worksheet XMLs before OOXML
+    post-processing so value-only readers see every number while live formulas and charts stay intact.
+    """
+    tmp = tempfile.mkdtemp(prefix="lo-calc-cache-")
+    try:
+        prof = "file://" + os.path.join(tmp, "profile")
+        subprocess.run(
+            [
+                "soffice",
+                f"-env:UserInstallation={prof}",
+                "--headless",
+                "--convert-to",
+                "xlsx",
+                "--outdir",
+                tmp,
+                xlsx_path,
+            ],
+            check=True,
+            capture_output=True,
+            timeout=180,
+            env=dict(os.environ, TZ="UTC"),
+        )
+        calc_path = os.path.join(tmp, os.path.basename(xlsx_path))
+        wb_val = load_workbook(calc_path, data_only=True)
+        wb_frm = load_workbook(xlsx_path, data_only=False)
+
+        cached = {}  # (sheet_idx_1based, cell_coord) -> value
+        errors = []
+        for s_idx, ws_f in enumerate(wb_frm.worksheets, 1):
+            ws_v = wb_val[ws_f.title]
+            for row in ws_f.iter_rows():
+                for cell in row:
+                    if isinstance(cell.value, str) and cell.value.startswith("="):
+                        val = ws_v[cell.coordinate].value
+                        if val is None:
+                            errors.append(f"{ws_f.title}!{cell.coordinate}: None")
+                        elif isinstance(val, str) and any(tok in val for tok in ERR_TOKENS):
+                            errors.append(f"{ws_f.title}!{cell.coordinate}: {val}")
+                        else:
+                            cached[(s_idx, cell.coordinate)] = val
+        if errors:
+            raise RuntimeError("LibreOffice Calc formula errors: " + "; ".join(errors[:8]))
+
+        # Inject <v> into clean openpyxl worksheet XML without altering styles, charts, or part list
+        with zipfile.ZipFile(xlsx_path, "r") as zin:
+            items = [(info, zin.read(info.filename)) for info in zin.infolist()]
+
+        cell_pat = re.compile(
+            rb'<c r="([A-Z]+\d+)"([^>]*)>(<f(?:[^>]*)>.*?</f>)(?:<v>.*?</v>)?</c>',
+            re.S,
+        )
+
+        new_items = []
+        for info, raw in items:
+            m_sh = re.fullmatch(r"xl/worksheets/sheet(\d+)\.xml", info.filename)
+            if m_sh:
+                s_idx = int(m_sh.group(1))
+
+                def _repl(match):
+                    coord = match.group(1).decode("ascii")
+                    attrs = match.group(2)
+                    ftag = match.group(3)
+                    if (s_idx, coord) not in cached:
+                        return match.group(0)
+                    val = cached[(s_idx, coord)]
+                    # Remove any existing t="..." attribute before setting exact type
+                    attrs_clean = re.sub(rb' t="[^"]*"', b"", attrs)
+                    if isinstance(val, bool):
+                        v_bytes = b"1" if val else b"0"
+                        return b'<c r="' + match.group(1) + b'"' + attrs_clean + b' t="b">' + ftag + b"<v>" + v_bytes + b"</v></c>"
+                    if isinstance(val, (int, float)):
+                        v_str = repr(float(val)) if isinstance(val, float) else str(val)
+                        return b'<c r="' + match.group(1) + b'"' + attrs_clean + b">" + ftag + b"<v>" + v_str.encode("ascii") + b"</v></c>"
+                    v_esc = xml_escape(str(val)).encode("utf-8")
+                    return b'<c r="' + match.group(1) + b'"' + attrs_clean + b' t="str">' + ftag + b"<v>" + v_esc + b"</v></c>"
+
+                raw = cell_pat.sub(_repl, raw)
+            new_items.append((info, raw))
+
+        with zipfile.ZipFile(xlsx_path, "w") as zout:
+            for info, raw in new_items:
+                zi = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zout.writestr(zi, raw)
+        return len(cached)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def _pdf_styles():
@@ -119,328 +216,292 @@ def _pdf_styles():
         textColor=colors.HexColor("#111827"),
         spaceAfter=4,
     )
-    meta = ParagraphStyle(
-        "meta",
+    sub = ParagraphStyle(
+        "sub",
         parent=ss["Normal"],
-        fontName="Helvetica",
-        fontSize=8.6,
-        leading=11.6,
+        fontName="Helvetica-Oblique",
+        fontSize=9.0,
+        leading=12.0,
         textColor=colors.HexColor("#4B5563"),
-        spaceAfter=6,
+        spaceAfter=8,
     )
     h2 = ParagraphStyle(
         "h2",
         parent=ss["Heading2"],
         fontName="Helvetica-Bold",
-        fontSize=10.2,
-        leading=13.0,
+        fontSize=10.5,
+        leading=13.5,
         textColor=colors.HexColor("#1B365D"),
         spaceBefore=8,
         spaceAfter=3,
-        keepWithNext=1,
     )
     body = ParagraphStyle(
         "body",
         parent=ss["Normal"],
         fontName="Helvetica",
-        fontSize=9.1,
-        leading=12.4,
+        fontSize=9.2,
+        leading=12.6,
         textColor=colors.HexColor("#1F2937"),
-        spaceAfter=4.5,
+        spaceAfter=5,
     )
-    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.2, leading=10.2)
-    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.2, leading=10.2, textColor=colors.HexColor("#1B365D"))
-    return kicker, title, meta, h2, body, cell, hdr
+    tbl_hdr = ParagraphStyle(
+        "tbl_hdr",
+        parent=ss["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=8.2,
+        leading=10.5,
+        textColor=colors.HexColor("#111827"),
+    )
+    tbl_cell = ParagraphStyle(
+        "tbl_cell",
+        parent=ss["Normal"],
+        fontName="Helvetica",
+        fontSize=8.2,
+        leading=10.5,
+        textColor=colors.HexColor("#1F2937"),
+    )
+    return kicker, title, sub, h2, body, tbl_hdr, tbl_cell
 
 
-def _pdf_table(rows, col_widths_mm, cell, hdr):
-    styled = [[Paragraph(str(v), hdr if r_i == 0 else cell) for v in row] for r_i, row in enumerate(rows)]
-    t = Table(styled, colWidths=[w * 2.8346 for w in col_widths_mm], repeatRows=1)
-    t.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD5E1")),
-    ]))
-    return t
+def write_directive_pdf(target_dir):
+    """Build straits_escrow_directive_2028.pdf via LibreOffice Writer (officepdf.build)."""
+    kicker, title, sub, h2, body, tbl_hdr, tbl_cell = _pdf_styles()
 
+    meta_rows = [
+        [Paragraph("<b>Directive Reference</b>", tbl_hdr), Paragraph(WD.DIRECTIVE_ID, tbl_cell),
+         Paragraph("<b>Issue Date</b>", tbl_hdr), Paragraph("16 December 2027", tbl_cell)],
+        [Paragraph("<b>Issuing Authority</b>", tbl_hdr), Paragraph("Board Risk Committee, Straits Interbank Clearing Pte. Ltd.", tbl_cell),
+         Paragraph("<b>As-Of Cutoff</b>", tbl_hdr), Paragraph("31 December 2027", tbl_cell)],
+        [Paragraph("<b>Approving Officers</b>", tbl_hdr), Paragraph(f"{WD.PEOPLE['chair']} (Chair) and {WD.PEOPLE['cro']} (CRO)", tbl_cell),
+         Paragraph("<b>Supervisory Filing</b>", tbl_hdr), Paragraph("Monetary Authority of Singapore (MAS)", tbl_cell)],
+        [Paragraph("<b>Operational Signatories</b>", tbl_hdr),
+         Paragraph(f"{WD.PEOPLE['ops']}, {WD.PEOPLE['analyst']}, {WD.PEOPLE['treasury']}", tbl_cell),
+         Paragraph("<b>Evaluation Horizon</b>", tbl_hdr), Paragraph("Calendar Year 2028 (SGD M)", tbl_cell)],
+    ]
+    meta_tbl = Table(meta_rows, colWidths=[112, 162, 96, 122])
 
-def write_mandate_pdf(out_dir):
-    """Build target/limmat_board_risk_mandate_2028.pdf via LibreOffice Writer (officepdf.build)."""
-    kicker, title, meta, h2, body, cell, hdr = _pdf_styles()
-    p = lambda txt: Paragraph(txt, body)
+    corr_rows = [[
+        Paragraph("<b>Corridor Code</b>", tbl_hdr),
+        Paragraph("<b>Functional Clearing Rail</b>", tbl_hdr),
+        Paragraph("<b>Evaluation Status</b>", tbl_hdr),
+    ]]
+    for cid in C.CORRIDORS:
+        corr_rows.append([
+            Paragraph(cid, tbl_cell),
+            Paragraph(WD.CORRIDOR_META[cid], tbl_cell),
+            Paragraph("Active (2028 Escrow Review)", tbl_cell),
+        ])
+    corr_tbl = Table(corr_rows, colWidths=[115, 245, 132])
 
-    created, modified = WD.PDF_STAMPS[WD.FILES["mandate"]]
     story = [
-        Paragraph("LIMMAT MERCHANT CLEARING AG  |  BOARD RISK COMMITTEE", kicker),
-        Paragraph("2028 Fraud-Control Suite Selection Mandate (LMC-BRM-2028-03)", title),
+        Paragraph("STRAITS INTERBANK CLEARING PTE. LTD. | MARINA BAY, SINGAPORE", kicker),
+        Paragraph(f"Board Risk Escrow Directive {WD.DIRECTIVE_ID}", title),
+        Paragraph("2028 Mandatory Remediation Escrow Designation Framework for Active Singapore Payment Corridors", sub),
+        meta_tbl,
+        Spacer(1, 6),
+        Paragraph("1. Purpose, Assessment Window, and Record Scope", h2),
         Paragraph(
-            f"Issued: 20 December 2027  |  Zurich and Basel, Switzerland  |  Chair: {WD.PEOPLE['chair']}  |  "
-            f"Chief Risk Officer: {WD.PEOPLE['cro']}",
-            meta,
+            "<b>1.1 Purpose.</b> This directive sets the binding scope, threshold, and reporting conventions for "
+            "the calendar year 2028 Mandatory Remediation Escrow assessment across all nine active Singapore "
+            "interbank payment corridors operated by Straits Interbank Clearing Pte. Ltd.",
+            body,
         ),
-        Spacer(1, 3),
-        Paragraph("1. Governance Scope, Evaluation Horizon, and Record Perimeter", h2),
-        p(
-            "1.1 Purpose. Limmat Merchant Clearing AG operates licensed Swiss commercial merchant acquiring "
-            "and real-time instant-payment clearing across SIC and SEPA Instant rails. Ahead of the 2028 "
-            "operating cycle, Fraud Engineering filed ten candidate fraud-control configurations covering "
-            "card-not-present authentication, instant-wire recall operations, and commercial merchant bust-out "
-            "controls. This mandate establishes the binding business definitions, evaluation perimeter, and "
-            "ranking criterion for selecting one configuration for 2028 deployment."
+        Paragraph(f"<b>1.2 Assessment Window and Units.</b> {DIRECTIVE_CLAUSES['window']}", body),
+        Paragraph(f"<b>1.3 Active Records and Deduplication.</b> {DIRECTIVE_CLAUSES['hygiene']}", body),
+        Paragraph(f"<b>1.4 Operating Schedules Outside Anomaly Scope.</b> {DIRECTIVE_CLAUSES['perimeter']}", body),
+        KeepTogether([
+            Paragraph("Active Functional Payment Corridors Under Review", h2),
+            corr_tbl,
+        ]),
+        Paragraph("2. Escrow Designation Threshold and Precision", h2),
+        Paragraph(f"<b>2.1 Binding Designation Rule.</b> {DIRECTIVE_CLAUSES['threshold']}", body),
+        Paragraph(f"<b>2.2 Threshold Comparison and Display Precision.</b> {DIRECTIVE_CLAUSES['precision']}", body),
+        Paragraph("3. Disjoint Unauthorized Anomaly Loss Streams", h2),
+        Paragraph(f"<b>3.1 Stream 1: Unauthorized Payment Disputes and Off-Rail Settlement Write-Offs.</b> {DIRECTIVE_CLAUSES['stream1']}", body),
+        Paragraph(f"<b>3.2 Stream 2: Velocity-Rule Evasion and Excess Sub-Threshold Split Outflows.</b> {DIRECTIVE_CLAUSES['stream2']}", body),
+        Paragraph(f"<b>3.3 Stream 3: Corporate Treasury Credential Account Takeover.</b> {DIRECTIVE_CLAUSES['stream3']}", body),
+        Paragraph("4. Supervisory Attestation and Required Deliverables", h2),
+        Paragraph(f"<b>4.1 Record Grounding and Documentation.</b> {DIRECTIVE_CLAUSES['validation']}", body),
+        Paragraph(f"<b>4.2 Required Deliverables.</b> {DIRECTIVE_CLAUSES['deliverables']}", body),
+        Spacer(1, 8),
+        Paragraph(
+            f"<b>Authorised by:</b> {WD.PEOPLE['chair']} (Chair, Board Risk Committee) and {WD.PEOPLE['cro']} "
+            f"(Chief Risk Officer). <b>Acknowledged for Operational Execution:</b> {WD.PEOPLE['ops']} "
+            f"(Head of Clearing Operations), {WD.PEOPLE['analyst']} (Head of Payment Risk Analytics), and "
+            f"{WD.PEOPLE['treasury']} (Corporate Treasury Control Lead).",
+            body,
         ),
-        p("1.2 Window and Reporting Basis. " + MANDATE_CLAUSES["window"] + " All monetary loss and prevention projections are stated in millions of Swiss francs (CHF M) on an annual 2028 basis."),
-        p("1.3 Operational Scope and Exclusions. " + MANDATE_CLAUSES["perimeter"]),
-        p("1.4 Primary Identifier Uniqueness. " + MANDATE_CLAUSES["dedup"]),
-        Paragraph("2. Decision Objective, Operating Envelope, and Ranking Rule", h2),
-        p("2.1 Budget Parity and Additive Yield. " + MANDATE_CLAUSES["objective"]),
-        p("2.2 Selection Criterion and Tie-Break. " + MANDATE_CLAUSES["ranking"]),
-        Paragraph("3. Channel Scope Definitions", h2),
-        p("3.1 Channel 1: Card-Not-Present Card-Testing Fraud Prevention. " + MANDATE_CLAUSES["cnp_what"]),
-        p("3.2 Channel 2: Instant-Wire Recall Recovery. " + MANDATE_CLAUSES["wire_what"]),
-        p("3.3 Channel 3: Merchant Bust-Out Fraud Prevention. " + MANDATE_CLAUSES["bustout_what"]),
-        Paragraph("4. Archive Consistency and Required Deliverables", h2),
-        p("4.1 Empirical Archive Consistency. " + MANDATE_CLAUSES["validation_what"]),
-        p("4.2 Deliverables for Fraud Engineering and Board Sign-Off. " + MANDATE_CLAUSES["deliverables"]),
     ]
 
-    # Alphabetical register of filed candidate suites (strictly neutral, zero ranking or performance figures)
-    suite_rows = [["Configuration", "Operating Envelope", "2028 Filing Status", "Governance Scope"]]
-    for m in C.SUITES:
-        suite_rows.append([m, "CHF 8.5 M", "Filed for 2028 review", "All three fraud channels"])
-    story.append(Spacer(1, 3))
-    story.append(KeepTogether([
-        Paragraph("5. Filed 2028 Candidate Configurations (Alphabetical Register)", h2),
-        _pdf_table(suite_rows, [28, 30, 44, 68], cell, hdr),
-    ]))
-
-    # Sign-off block using only the approved Swiss personas
-    sig_rows = [
-        ["Governance Role", "Signatory", "Location", "Sign-Off Date"],
-        ["Chair, Board Risk Committee", WD.PEOPLE["chair"], "Zurich", "20 December 2027"],
-        ["Chief Risk Officer", WD.PEOPLE["cro"], "Zurich", "20 December 2027"],
-        ["Head of Commercial Planning", WD.PEOPLE["planning"], "Zurich", "18 December 2027"],
-        ["Director of Fraud Operations", WD.PEOPLE["fraud_ops"], "Basel", "18 December 2027"],
-        ["Principal Quantitative Risk Reviewer", WD.PEOPLE["analyst"], "Zurich", "19 December 2027"],
-    ]
-    story.append(KeepTogether([
-        Paragraph("6. Committee Sign-Off", h2),
-        _pdf_table(sig_rows, [56, 44, 30, 40], cell, hdr),
-    ]))
-
-    out_path = os.path.join(out_dir, WD.FILES["mandate"])
+    out_path = os.path.join(target_dir, WD.FILES["directive_pdf"])
     O.build(
-        path=out_path,
-        story=story,
-        title="Limmat Merchant Clearing AG 2028 Fraud-Control Suite Mandate (LMC-BRM-2028-03)",
+        out_path,
+        story,
+        title=f"Board Risk Escrow Directive {WD.DIRECTIVE_ID}",
         author=WD.PEOPLE["chair"],
-        subject="Board Risk Committee Mandate LMC-BRM-2028-03",
-        footer="Limmat Merchant Clearing AG  |  Mandate LMC-BRM-2028-03  |  20 December 2027",
-        created=created,
-        modified=modified,
-        header="Limmat Merchant Clearing AG  |  Board Risk Committee",
+        subject="2028 Mandatory Remediation Escrow Designation Framework",
+        footer=f"Straits Interbank Clearing Pte. Ltd. | Directive {WD.DIRECTIVE_ID} | Confidential Supervisory",
+        created=WD.PDF_CREATED,
+        modified=WD.PDF_MODIFIED,
+        header=f"{WD.ORG} | {WD.DIRECTIVE_ID}",
         page_of=True,
     )
     return out_path
 
 
-def _style_table_sheet(ws, header, rows, fmts, widths, total_row=None):
-    hdr_font = Font(name="Calibri", bold=True, size=10, color="FFFFFF")
-    hdr_fill = PatternFill("solid", fgColor="1B365D")
-    tot_font = Font(name="Calibri", bold=True, size=10, color="111827")
-    tot_fill = PatternFill("solid", fgColor="E8EEF5")
-    body_font = Font(name="Calibri", size=10, color="1F2937")
-    thin = Side(style="thin", color="CBD5E1")
-    border_body = Border(bottom=thin)
-    border_tot = Border(top=Side(style="medium", color="1B365D"), bottom=Side(style="double", color="1B365D"))
-
-    r0 = 4
-    for j, h in enumerate(header, 1):
-        cell = ws.cell(row=r0, column=j, value=h)
-        cell.font = hdr_font
-        cell.fill = hdr_fill
-        cell.alignment = Alignment(horizontal="center" if j > 2 else "left", vertical="center", wrap_text=True)
-    ws.row_dimensions[r0].height = 26
-
-    for idx, rvals in enumerate(rows, r0 + 1):
-        for j, v in enumerate(rvals, 1):
-            cell = ws.cell(row=idx, column=j, value=v)
-            cell.font = body_font
-            cell.border = border_body
-            if fmts[j - 1]:
-                cell.number_format = fmts[j - 1]
-                cell.alignment = Alignment(horizontal="right", vertical="center")
-            else:
-                cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
-
-    if total_row is not None:
-        tr = r0 + len(rows) + 1
-        for j, v in enumerate(total_row, 1):
-            cell = ws.cell(row=tr, column=j, value=v)
-            cell.font = tot_font
-            cell.fill = tot_fill
-            cell.border = border_tot
-            if fmts[j - 1]:
-                cell.number_format = fmts[j - 1]
-                cell.alignment = Alignment(horizontal="right", vertical="center")
-            else:
-                cell.alignment = Alignment(horizontal="left", vertical="center")
-
-    for j, w in enumerate(widths, 1):
-        col_ltr = ws.cell(row=r0, column=j).column_letter
-        ws.column_dimensions[col_ltr].width = w
-    ws.freeze_panes = "B5"
-
-
-def write_outlook_xlsx(out_dir, w):
-    """Build target/limmat_commercial_outlook_2028.xlsx (clean 3-sheet 2028 commercial forecast)."""
-    s3 = w["s3_exact"]
+def write_schedule_xlsx(target_dir):
+    """Build corridor_operating_schedule_2028.xlsx (clean single-version 2028 operating plan,
+    carrying ONLY routine operating volume, scheduled velocity k, and FIDO2 effective date).
+    """
     wb = Workbook()
-    title_font = Font(name="Calibri", bold=True, size=13, color="1B365D")
-    sub_font = Font(name="Calibri", italic=True, size=9.5, color="4B5563")
+    ws = wb.active
+    ws.title = "Corridor_Schedule_2028"
 
-    # Sheet 1: CNP_Volume_2028
-    ws1 = wb.active
-    ws1.title = "CNP_Volume_2028"
-    ws1["A1"] = "Limmat Merchant Clearing AG: 2028 Card-Not-Present Acquiring Volume Outlook"
-    ws1["A1"].font = title_font
-    ws1["A2"] = (
-        "Commercial Planning forecast approved 29 December 2027 (Mandate LMC-BRM-2028-03): effective "
-        "1 January 2028, Limmat replaces legacy dispersed 2025-2027 merchant-level gateway settings "
-        "with a single uniform 3DS2 challenge rate per vertical-tier, evaluating each suite's uniform "
-        "2028 tier target (cnp_target_3ds2_challenge_rate_pct) relative to the standardized "
-        "dec_2027_deployed_3ds2_pct baseline filed here and in the suite catalogue (with "
-        "cnp_challenge_increment_pp equal to target minus baseline, not an additive shift on legacy "
-        "dispersed merchant settings)."
-    )
-    ws1["A2"].font = sub_font
+    navy = "1B365D"
+    light_bg = "EEF3F8"
+    zebra = "F8FAFC"
+    border_clr = "CBD5E1"
 
-    cnp_rows = []
-    for i, vert in enumerate(C.VERTICALS):
-        cnp_rows.append([
-            vert,
-            WD.VERTICAL_DISPLAY[vert],
-            round(float(C.S1_VOL_2028[i]), 2),
-            round(float(C.X_BASE_2027[i]), 2),
-            round(float(C.R_2028[i]), 2),
-        ])
-    cnp_tot = [
-        "TOTAL",
-        "All 12 Swiss CNP Vertical-Tiers",
-        "=SUM(C5:C16)",
-        "=SUMPRODUCT(C5:C16,D5:D16)/SUM(C5:C16)",
-        "=SUMPRODUCT(C5:C16,E5:E16)/SUM(C5:C16)",
+    f_title = Font(name="Calibri", bold=True, size=13, color=navy)
+    f_sub = Font(name="Calibri", italic=True, size=9.5, color="4B5563")
+    f_hdr = Font(name="Calibri", bold=True, size=9.5, color="FFFFFF")
+    f_body = Font(name="Calibri", size=9.5, color="1F2937")
+    f_bold = Font(name="Calibri", bold=True, size=9.5, color="111827")
+
+    fill_hdr = PatternFill("solid", fgColor=navy)
+    fill_tot = PatternFill("solid", fgColor=light_bg)
+    fill_zeb = PatternFill("solid", fgColor=zebra)
+    thin = Side(style="thin", color=border_clr)
+    med = Side(style="medium", color=navy)
+    dbl = Side(style="double", color=navy)
+    b_row = Border(bottom=thin)
+    b_tot = Border(top=med, bottom=dbl)
+
+    ws["A1"] = "Straits Interbank Clearing Pte. Ltd. - 2028 Corridor Operating Schedule"
+    ws["A1"].font = f_title
+    ws["A2"] = f"Approved Operating Plan under Board Risk Escrow Directive {WD.DIRECTIVE_ID} (Effective 1 January 2028)"
+    ws["A2"].font = f_sub
+
+    headers = [
+        "corridor_id",
+        "corridor_name",
+        "projected_2028_cleared_vol_sgd_b",
+        "scheduled_2028_velocity_rule_k",
+        "fido2_policy_effective_date",
     ]
-    _style_table_sheet(
-        ws1,
-        [
-            "vertical_tier",
-            "vertical_display",
-            "projected_2028_cnp_volume_chf_m",
-            "dec_2027_deployed_3ds2_pct",
-            "scheme_2028_market_3ds2_pct",
-        ],
-        cnp_rows,
-        [None, None, "#,##0.00", "0.00", "0.00"],
-        [28, 34, 24, 22, 22],
-        total_row=cnp_tot,
-    )
+    ws.row_dimensions[4].height = 28
+    for j, h in enumerate(headers, 1):
+        c = ws.cell(row=4, column=j, value=h)
+        c.font = f_hdr
+        c.fill = fill_hdr
+        c.alignment = Alignment(horizontal="left" if j <= 2 else "right", vertical="center", wrap_text=True)
 
-    # Sheet 2: BustOut_Outlook_2028
-    ws2 = wb.create_sheet("BustOut_Outlook_2028")
-    ws2["A1"] = "Limmat Merchant Clearing AG: 2028 Commercial Merchant Book Expansion Plan"
-    ws2["A1"].font = title_font
-    ws2["A2"] = (
-        "Projected calendar year 2028 annual active merchant-months, gross new merchant onboardings, "
-        "scheduled account closures, and cleared commercial volume by portfolio segment (reflecting "
-        "2028 API self-onboarding rollout in digital segments and multi-year lock-in contracts in mature segments)."
-    )
-    ws2["A2"].font = sub_font
+    for idx, cid in enumerate(C.CORRIDORS):
+        r = 5 + idx
+        vals = [
+            cid,
+            WD.CORRIDOR_META[cid],
+            float(C.VOL_2028_B[idx]),
+            float(C.S2_K_2028[idx]),
+            "2027-01-01",
+        ]
+        fmts = [None, None, "0.0", "0.0", None]
+        for j, v in enumerate(vals, 1):
+            c = ws.cell(row=r, column=j, value=v)
+            c.font = f_body
+            c.border = b_row
+            if idx % 2 == 1:
+                c.fill = fill_zeb
+            if fmts[j - 1]:
+                c.number_format = fmts[j - 1]
+                c.alignment = Alignment(horizontal="right", vertical="center")
+            else:
+                c.alignment = Alignment(horizontal="left" if j <= 2 else "center", vertical="center")
 
-    bo_rows = []
-    for s_idx, seg in enumerate(C.PORT_SEGMENTS):
-        bo_rows.append([
-            seg,
-            WD.SEGMENT_DISPLAY[seg],
-            round(float(s3["stock_2028"][s_idx]), 1),
-            int(round(float(s3["open_2028"][s_idx]))),
-            int(round(float(s3["close_2028"][s_idx]))),
-            round(float(s3["vol_2028_chf_m"][s_idx]) * 1e6, 2),
-        ])
-    bo_tot = [
-        "TOTAL",
-        "All 4 Commercial Segments",
-        "=SUM(C5:C8)",
-        "=SUM(D5:D8)",
-        "=SUM(E5:E8)",
-        "=SUM(F5:F8)",
+    # Summary row with live Excel formulas
+    tot_r = 5 + C.N_CORR
+    ws.cell(row=tot_r, column=1, value="TOTAL_OR_MEAN").font = f_bold
+    ws.cell(row=tot_r, column=2, value="All Nine Active Singapore Corridors").font = f_bold
+    c_vol = ws.cell(row=tot_r, column=3, value=f"=SUM(C5:C{tot_r - 1})")
+    c_vol.number_format = "0.0"
+    c_k = ws.cell(row=tot_r, column=4, value=f"=AVERAGE(D5:D{tot_r - 1})")
+    c_k.number_format = "0.00"
+    c_dt = ws.cell(row=tot_r, column=5, value="2027-01-01")
+    for j in range(1, 6):
+        c = ws.cell(row=tot_r, column=j)
+        c.font = f_bold
+        c.fill = fill_tot
+        c.border = b_tot
+        if j <= 2:
+            c.alignment = Alignment(horizontal="left", vertical="center")
+        elif j in (3, 4):
+            c.alignment = Alignment(horizontal="right", vertical="center")
+        else:
+            c.alignment = Alignment(horizontal="center", vertical="center")
+
+    widths = [18, 36, 30, 28, 26]
+    for j, w_col in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(j)].width = w_col
+    ws.freeze_panes = "A5"
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 1
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+
+    # Tab 2: Governance_Notes (concise institutional reference, zero glossary or column definitions)
+    ws2 = wb.create_sheet("Governance_Notes")
+    ws2["A1"] = "2028 Corridor Operating Schedule - Governance Reference"
+    ws2["A1"].font = f_title
+    ws2["A2"] = f"{WD.ORG} | Marina Bay, Singapore"
+    ws2["A2"].font = f_sub
+
+    ws2.row_dimensions[4].height = 24
+    for j, h in enumerate(["Governance Item", "Approved Record"], 1):
+        c = ws2.cell(row=4, column=j, value=h)
+        c.font = f_hdr
+        c.fill = fill_hdr
+        c.alignment = Alignment(horizontal="left", vertical="center")
+
+    gov_rows = [
+        ("Governing Directive", f"Board Risk Escrow Directive {WD.DIRECTIVE_ID} (issued 16 December 2027)"),
+        ("Schedule Owner", f"{WD.PEOPLE['ops']}, Head of Clearing Operations"),
+        ("Risk Sign-Off", f"{WD.PEOPLE['cro']}, Chief Risk Officer (22 December 2027)"),
+        ("Planning Window", "Calendar Year 2028 (1 January 2028 through 31 December 2028)"),
+        ("Historical Archive Cutoff", "Closed operational records through 31 December 2027"),
+        ("Currency & Scale Convention", "Cleared volumes in SGD billions; 1 bps on SGD 1.0 B equals SGD 0.10 M"),
+        ("Escrow Threshold", "SGD 20.00 M annual projected unmitigated unauthorized anomaly loss (uncapped)"),
     ]
-    _style_table_sheet(
-        ws2,
-        [
-            "segment",
-            "segment_display",
-            "active_merchant_months",
-            "projected_openings",
-            "projected_closures",
-            "projected_volume_chf",
-        ],
-        bo_rows,
-        [None, None, "#,##0.0", "#,##0", "#,##0", "#,##0.00"],
-        [24, 28, 22, 18, 18, 22],
-        total_row=bo_tot,
-    )
+    for idx, (k, v) in enumerate(gov_rows):
+        r = 5 + idx
+        c1 = ws2.cell(row=r, column=1, value=k)
+        c2 = ws2.cell(row=r, column=2, value=v)
+        c1.font = f_bold
+        c2.font = f_body
+        c1.border = b_row
+        c2.border = b_row
+        if idx % 2 == 1:
+            c1.fill = fill_zeb
+            c2.fill = fill_zeb
+        c1.alignment = Alignment(horizontal="left", vertical="center")
+        c2.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
 
-    # Sheet 3: Wire_Corridor_Notes
-    ws3 = wb.create_sheet("Wire_Corridor_Notes")
-    ws3["A1"] = "Limmat Merchant Clearing AG: 2028 Instant-Wire Corridor Planning Assumptions"
-    ws3["A1"].font = title_font
-    ws3["A2"] = (
-        "Instant-payment corridor volume run-rate guidance for calendar year 2028: overall alert traffic "
-        "is planned flat against the 2025 through 2027 annual average run-rate across all four rails, "
-        "with unchanged Fraud Operations Desk shift coverage."
-    )
-    ws3["A2"].font = sub_font
+    ws2.column_dimensions["A"].width = 28
+    ws2.column_dimensions["B"].width = 76
+    ws2.freeze_panes = "A5"
 
-    wc_rows = []
-    for cor in C.CORRIDORS:
-        cm = WD.CORRIDOR_META[cor]
-        wc_rows.append([
-            cor,
-            cm["display"],
-            cm["rail"],
-            0.0,
-            cm["typical_ticket_chf"],
-            cm["notes"],
-        ])
-    _style_table_sheet(
-        ws3,
-        [
-            "corridor",
-            "corridor_display",
-            "settlement_rail",
-            "projected_2028_traffic_growth_pct",
-            "typical_fraud_wire_chf",
-            "operating_profile",
-        ],
-        wc_rows,
-        [None, None, None, "0.0%", "#,##0", None],
-        [22, 30, 22, 22, 20, 56],
-        total_row=None,
-    )
-
-    out_path = os.path.join(out_dir, WD.FILES["outlook"])
+    out_path = os.path.join(target_dir, WD.FILES["schedule_xlsx"])
     wb.save(out_path)
+    inject_calc_cached_values(out_path)
     return out_path
 
 
-def write_all(out_dir, w=None):
-    if w is None:
-        w = WD.build_world(C.PRIMARY_SEED)
-    p1 = write_mandate_pdf(out_dir)
-    p2 = write_outlook_xlsx(out_dir, w)
-    return [p1, p2]
+def write_all(target_dir, w=None):
+    p_pdf = write_directive_pdf(target_dir)
+    p_xlsx = write_schedule_xlsx(target_dir)
+    return [p_pdf, p_xlsx]
 
 
 if __name__ == "__main__":
-    tgt = os.path.join(os.path.dirname(HERE), "target")
-    os.makedirs(tgt, exist_ok=True)
-    print(write_all(tgt))
+    out = os.path.join(os.path.dirname(HERE), "target")
+    os.makedirs(out, exist_ok=True)
+    print(write_all(out))

@@ -1,748 +1,1167 @@
 {
-  "factorial": {
-    "golden_answer": "Suite F",
-    "judgments": [
-      {
-        "alone": {
-          "answer": "Suite I",
-          "results_rescued": [
-            "R1"
-          ]
-        },
-        "dropped": {
-          "answer": "Suite C",
-          "results_moved": [
-            "R1"
-          ]
-        },
-        "id": "S1",
-        "kind": "stump",
-        "name": "Within-merchant TWFE crossing discontinuity against external quarterly Swiss market benchmarks",
-        "precedent": [
-          "L136",
-          "L15",
-          "L130"
-        ],
-        "step": "Step1"
-      },
-      {
-        "alone": {
-          "answer": "Suite B",
-          "results_rescued": [
-            "R2"
-          ]
-        },
-        "dropped": {
-          "answer": "Suite D",
-          "results_moved": [
-            "R2"
-          ]
-        },
-        "id": "S2",
-        "kind": "stump",
-        "name": "Second-level 8-slot shift-rostered FIFO micro-burst queue replay with logistic drain curve",
-        "precedent": [
-          "L122",
-          "L28",
-          "L137"
-        ],
-        "step": "Step2"
-      },
-      {
-        "alone": {
-          "answer": "Suite B",
-          "results_rescued": [
-            "R3"
-          ]
-        },
-        "dropped": {
-          "answer": "Suite E",
-          "results_moved": [
-            "R3"
-          ]
-        },
-        "id": "S3",
-        "kind": "stump",
-        "name": "Timestamped merchant onboarding and offboarding gross churn decomposition",
-        "precedent": [
-          "L26",
-          "L39",
-          "L130"
-        ],
-        "step": "Step3"
-      },
-      {
-        "id": "H1",
-        "kind": "reflex",
-        "name": "Layer-1 primary-key deduplication, mixed Swiss/ISO timestamps, inactive exclusions, and distractor filtering",
-        "precedent": [
-          "R01",
-          "R02"
-        ]
-      }
-    ],
-    "profile": "each",
-    "reflex_route": {
-      "answer": "Suite B"
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "title": "Step 1: Dispute and Nostro off-rail anomaly loss",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Step 2: Velocity-rule and post-plateau batch-split loss",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Step 3: Corporate treasury staggered FIDO2 ATO loss",
+      "hard": true,
+      "share": 25.0
     }
   },
-  "forcing": {
-    "golden_answer": "Suite F",
-    "golden_family": [
-      {
-        "answer": "Suite F",
-        "name": "V1_1_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_1_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_1_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_1_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_2_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_2_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_2_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_2_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_3_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_3_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_3_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_3_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_4_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_4_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_4_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V1_4_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_1_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_1_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_1_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_1_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_2_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_2_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_2_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_2_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_3_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_3_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_3_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_3_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_4_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_4_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_4_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V2_4_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_1_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_1_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_1_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_1_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_2_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_2_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_2_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_2_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_3_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_3_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_3_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_3_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_4_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_4_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_4_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V3_4_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_1_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_1_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_1_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_1_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_2_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_2_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_2_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_2_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_3_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_3_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_3_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_3_4"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_4_1"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_4_2"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_4_3"
-      },
-      {
-        "answer": "Suite F",
-        "name": "V4_4_4"
-      }
-    ],
-    "kind": "set",
-    "perturbations": [
-      {
-        "answer": "Suite F",
-        "input": "Stream 1 CNP +20%"
-      },
-      {
-        "answer": "Suite F",
-        "input": "Stream 1 CNP -20%"
-      },
-      {
-        "answer": "Suite F",
-        "input": "Stream 2 Wire Recall +20%"
-      },
-      {
-        "answer": "Suite F",
-        "input": "Stream 2 Wire Recall -20%"
-      },
-      {
-        "answer": "Suite F",
-        "input": "Stream 3 Bust-Out +20%"
-      },
-      {
-        "answer": "Suite F",
-        "input": "Stream 3 Bust-Out -20%"
-      }
-    ]
-  },
-  "hints": [
-    {
-      "rescues": [
-        "R1"
-      ],
-      "sentence": "CNP card-testing deflection jumps sharply only where deployed 3DS2 challenge rate crosses each vertical-tier's quarterly Swiss market benchmark."
-    },
-    {
-      "rescues": [
-        "R2"
-      ],
-      "sentence": "Instant-wire recall recovery depends on second-level micro-burst alert clustering and arrival-order analyst review delays under the shift roster."
-    },
-    {
-      "rescues": [
-        "R3"
-      ],
-      "sentence": "Merchant bust-out fraud scales primarily with gross onboarding and offboarding lifecycle turnover rather than standing active merchant stock."
-    }
-  ],
   "results": [
     {
-      "depends": [],
-      "figure": "effort_H1",
-      "golden": {
-        "bustout_unique": 1440,
-        "cnp_active_rows": 25920,
-        "lifecycle_in_scope": 109190,
-        "recall_unique": 24558,
-        "wire_alerts_unique": 34626
-      },
-      "graded_as": "Instruction following / hygiene",
       "id": "H1",
-      "independent": "active perimeter counts after primary-key deduplication and mandate exclusions",
-      "name": "Archive hygiene and scope",
+      "name": "Clean archive ingestion and deduplication",
+      "graded_as": "Instruction following",
+      "figure": "H1_clean_hygiene",
+      "depends": [],
+      "independent": "Direct primary-key deduplication and status filtering across 10 operational files",
+      "golden": {
+        "disputes_active": 1944,
+        "nostro_active": 37913,
+        "velocity_active": 1296,
+        "batch_active": 26180,
+        "registry_active_accounts": 21600
+      },
       "passes": {
-        "careful": {
-          "bustout_unique": 1440,
-          "cnp_active_rows": 25920,
-          "lifecycle_in_scope": 109190,
-          "recall_unique": 24558,
-          "wire_alerts_unique": 34626
-        },
         "quick": {
-          "bustout_unique": 1457,
-          "cnp_active_rows": 26602,
-          "lifecycle_in_scope": 111651,
-          "recall_unique": 24804,
-          "wire_alerts_unique": 35042
+          "disputes_active": 2006,
+          "nostro_active": 38556,
+          "velocity_active": 1326,
+          "batch_active": 26640,
+          "registry_active_accounts": 38244
+        },
+        "careful": {
+          "disputes_active": 1944,
+          "nostro_active": 37913,
+          "velocity_active": 1296,
+          "batch_active": 26180,
+          "registry_active_accounts": 21600
         },
         "thorough": {
-          "bustout_unique": 1440,
-          "cnp_active_rows": 25920,
-          "lifecycle_in_scope": 109190,
-          "recall_unique": 24558,
-          "wire_alerts_unique": 34626
+          "disputes_active": 1944,
+          "nostro_active": 37913,
+          "velocity_active": 1296,
+          "batch_active": 26180,
+          "registry_active_accounts": 21600
         }
       }
     },
     {
-      "bands": {
-        "Suite A": [
-          2.44,
-          3.52
-        ],
-        "Suite B": [
-          12.15,
-          12.98
-        ],
-        "Suite C": [
-          7.42,
-          8.64
-        ],
-        "Suite F": [
-          26.62,
-          28.28
-        ]
-      },
-      "depends": [
-        "H1"
-      ],
-      "figure": "effort_R1",
-      "golden": {
-        "Suite A": 2.98,
-        "Suite B": 12.56,
-        "Suite C": 8.03,
-        "Suite F": 27.45
-      },
-      "graded_as": "Step 1 result",
       "id": "R1",
-      "independent": "",
-      "name": "Step 1 CNP benchmark crossing",
-      "passes": {
-        "careful": {
-          "Suite A": 23.75,
-          "Suite B": 24.33,
-          "Suite C": 24.11,
-          "Suite F": 6.58
-        },
-        "quick": {
-          "Suite A": 21.59,
-          "Suite B": 22.34,
-          "Suite C": 22.03,
-          "Suite F": 6.25
-        },
-        "thorough": {
-          "Suite A": 2.98,
-          "Suite B": 12.56,
-          "Suite C": 8.03,
-          "Suite F": 27.45
-        }
-      },
-      "precedent": [
-        "L136",
-        "L15",
-        "L130"
-      ],
-      "step": "Step1"
-    },
-    {
-      "bands": {
-        "Suite A": [
-          6.01,
-          7.5
-        ],
-        "Suite B": [
-          12.59,
-          14.2
-        ],
-        "Suite D": [
-          15.44,
-          16.91
-        ],
-        "Suite F": [
-          25.37,
-          26.95
-        ]
-      },
+      "name": "Step 1 Nostro off-rail deconvolution",
+      "graded_as": "Supplementary Question 1",
+      "step": "Step1",
+      "figure": "R1_step1_graded",
       "depends": [
         "H1"
       ],
-      "figure": "effort_R2",
+      "independent": "Dispute ledger, Consortium benchmark, Nostro suspense, and pool mix CSVs",
       "golden": {
-        "Suite A": 6.76,
-        "Suite B": 13.39,
-        "Suite D": 16.18,
-        "Suite F": 26.16
+        "TRADE_REM": 12.82,
+        "B2B_API": 11.35,
+        "PAYNOW_RET": 5.23,
+        "SGQR_MERCH": 5.16
       },
-      "graded_as": "Step 2 result",
-      "id": "R2",
-      "independent": "",
-      "name": "Step 2 Wire micro-burst FIFO queue",
-      "passes": {
-        "careful": {
-          "Suite A": 49.64,
-          "Suite B": 56.4,
-          "Suite D": 59.2,
-          "Suite F": 32.45
-        },
-        "quick": {
-          "Suite A": 49.64,
-          "Suite B": 56.4,
-          "Suite D": 59.2,
-          "Suite F": 32.45
-        },
-        "thorough": {
-          "Suite A": 6.76,
-          "Suite B": 13.39,
-          "Suite D": 16.18,
-          "Suite F": 26.16
-        }
-      },
-      "precedent": [
-        "L122",
-        "L28",
-        "L137"
-      ],
-      "step": "Step2"
-    },
-    {
       "bands": {
-        "Suite A": [
-          16.67,
-          17.73
+        "TRADE_REM": [
+          12.43,
+          13.21
         ],
-        "Suite B": [
-          17.52,
-          18.62
+        "B2B_API": [
+          10.99,
+          11.71
         ],
-        "Suite E": [
-          16.97,
-          18.05
+        "PAYNOW_RET": [
+          5.05,
+          5.41
         ],
-        "Suite F": [
-          27.27,
-          28.97
+        "SGQR_MERCH": [
+          5.0,
+          5.32
         ]
-      },
-      "depends": [
-        "H1"
-      ],
-      "figure": "effort_R3",
-      "golden": {
-        "Suite A": 17.21,
-        "Suite B": 18.07,
-        "Suite E": 17.52,
-        "Suite F": 28.12
-      },
-      "graded_as": "Step 3 result",
-      "id": "R3",
-      "independent": "",
-      "name": "Step 3 Merchant churn bust-out",
-      "passes": {
-        "careful": {
-          "Suite A": 33.28,
-          "Suite B": 34.19,
-          "Suite E": 33.94,
-          "Suite F": 21.95
-        },
-        "quick": {
-          "Suite A": 33.57,
-          "Suite B": 34.49,
-          "Suite E": 34.24,
-          "Suite F": 22.08
-        },
-        "thorough": {
-          "Suite A": 17.21,
-          "Suite B": 18.07,
-          "Suite E": 17.52,
-          "Suite F": 28.12
-        }
       },
       "precedent": [
         "L26",
-        "L39",
-        "L130"
+        "L140",
+        "N51"
       ],
-      "step": "Step3"
+      "passes": {
+        "quick": {
+          "TRADE_REM": 3.93,
+          "B2B_API": 2.46,
+          "PAYNOW_RET": 3.87,
+          "SGQR_MERCH": 3.61
+        },
+        "careful": {
+          "TRADE_REM": 3.78,
+          "B2B_API": 2.36,
+          "PAYNOW_RET": 3.72,
+          "SGQR_MERCH": 3.47
+        },
+        "thorough": {
+          "TRADE_REM": 12.82,
+          "B2B_API": 11.35,
+          "PAYNOW_RET": 5.23,
+          "SGQR_MERCH": 5.16
+        }
+      }
     },
     {
+      "id": "R2",
+      "name": "Step 2 Post-plateau batch-split displacement",
+      "graded_as": "Supplementary Question 2",
+      "step": "Step2",
+      "figure": "R2_step2_graded",
+      "depends": [
+        "H1"
+      ],
+      "independent": "Velocity anomaly panel and daily batch sub-account settlement CSVs",
+      "golden": {
+        "GIG_PAY": 14.03,
+        "B2B_API": 10.77,
+        "TRADE_REM": 6.31,
+        "TREAS_SWEEP": 4.89
+      },
       "bands": {
-        "F1_bps": [
-          -38.0,
-          -34.2
+        "GIG_PAY": [
+          13.6,
+          14.46
         ],
-        "F2_pct": [
-          24.5,
-          27.5
+        "B2B_API": [
+          10.44,
+          11.1
         ],
-        "F3_chf_k_per_100": [
-          9.5,
-          11.0
+        "TRADE_REM": [
+          6.12,
+          6.51
+        ],
+        "TREAS_SWEEP": [
+          4.74,
+          5.04
         ]
       },
+      "precedent": [
+        "L92",
+        "L136",
+        "L107"
+      ],
+      "passes": {
+        "quick": {
+          "GIG_PAY": 4.1,
+          "B2B_API": 2.35,
+          "TRADE_REM": 3.88,
+          "TREAS_SWEEP": 3.34
+        },
+        "careful": {
+          "GIG_PAY": 3.9,
+          "B2B_API": 2.23,
+          "TRADE_REM": 3.69,
+          "TREAS_SWEEP": 3.18
+        },
+        "thorough": {
+          "GIG_PAY": 14.03,
+          "B2B_API": 10.77,
+          "TRADE_REM": 6.31,
+          "TREAS_SWEEP": 4.89
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Step 3 Staggered FIDO2 renewal roll-forward",
+      "graded_as": "Supplementary Question 3",
+      "step": "Step3",
+      "figure": "R3_step3_graded",
+      "depends": [
+        "H1"
+      ],
+      "independent": "Corporate treasury ATO monthly log and credential renewal registry CSVs",
+      "golden": {
+        "FAST_CORP": 16.38,
+        "LUX_ACQ": 7.47,
+        "TREAS_SWEEP": 7.93,
+        "TRADE_REM": 7.79
+      },
+      "bands": {
+        "FAST_CORP": [
+          15.88,
+          16.88
+        ],
+        "LUX_ACQ": [
+          7.24,
+          7.7
+        ],
+        "TREAS_SWEEP": [
+          7.69,
+          8.18
+        ],
+        "TRADE_REM": [
+          7.55,
+          8.03
+        ]
+      },
+      "precedent": [
+        "L93",
+        "L141",
+        "L98"
+      ],
+      "passes": {
+        "quick": {
+          "FAST_CORP": 19.54,
+          "LUX_ACQ": 13.54,
+          "TREAS_SWEEP": 14.69,
+          "TRADE_REM": 9.22
+        },
+        "careful": {
+          "FAST_CORP": 12.13,
+          "LUX_ACQ": 11.29,
+          "TREAS_SWEEP": 12.7,
+          "TRADE_REM": 6.11
+        },
+        "thorough": {
+          "FAST_CORP": 16.38,
+          "LUX_ACQ": 7.47,
+          "TREAS_SWEEP": 7.93,
+          "TRADE_REM": 7.79
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Archive falsification F1-F3",
+      "graded_as": "Supporting check",
+      "figure": "R4_falsification_composite_err",
       "depends": [
         "R1",
         "R2",
         "R3"
       ],
-      "figure": "effort_R4",
-      "golden": {
-        "F1_bps": -36.13,
-        "F2_pct": 25.77,
-        "F3_chf_k_per_100": 10.14
-      },
-      "graded_as": "Step-by-Step only",
-      "id": "R4",
-      "independent": "",
-      "name": "Archive falsification F1-F3",
-      "passes": {
-        "careful": {
-          "F1_bps": -1.21,
-          "F2_pct": 85.0,
-          "F3_chf_k_per_100": 1.76
-        },
-        "quick": {
-          "F1_bps": -0.63,
-          "F2_pct": 85.0,
-          "F3_chf_k_per_100": 1.76
-        },
-        "thorough": {
-          "F1_bps": -36.13,
-          "F2_pct": 25.77,
-          "F3_chf_k_per_100": 10.14
-        }
-      },
+      "independent": "Closed 2025-2027 archive diagnostic checks F1-F3",
+      "golden": 1.07,
+      "band": [
+        0.0,
+        5.0
+      ],
       "precedent": [
+        "L28",
         "L01",
         "L03"
-      ]
+      ],
+      "passes": {
+        "quick": 69.72,
+        "careful": 69.72,
+        "thorough": 1.07
+      }
     },
     {
+      "id": "R5",
+      "name": "Final Recommendation 4-corridor designation set",
+      "graded_as": "Recommendation",
+      "figure": "R5_designated_set",
       "depends": [
         "R1",
         "R2",
-        "R3",
-        "R4"
+        "R3"
       ],
-      "figure": "call",
-      "golden": "Suite F",
-      "graded_as": "Recommendation",
-      "id": "R5",
       "independent": "",
-      "name": "Final Recommendation Suite F",
-      "passes": {
-        "careful": "Suite B",
-        "quick": "Suite B",
-        "thorough": "Suite F"
-      },
+      "golden": [
+        "B2B_API",
+        "FAST_CORP",
+        "GIG_PAY",
+        "TRADE_REM"
+      ],
       "precedent": [
         "L11"
+      ],
+      "passes": {
+        "quick": [
+          "FAST_CORP",
+          "LUX_ACQ",
+          "TREAS_SWEEP"
+        ],
+        "careful": [],
+        "thorough": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Both the internal dispute ledger and the Consortium benchmark omit bilateral off-rail write-offs hidden inside six float-dominated Nostro settlement pools.",
+      "rescues": [
+        "R1"
+      ]
+    },
+    {
+      "sentence": "Once single-transfer velocity rules tighten past the saturation plateau, adversaries migrate into sub-threshold batch splits buried inside commercial ERP payroll runs.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Corporate treasury credentials convert strictly at renewal or off-cycle replacement subject to Enterprise HSM grace deferrals and Standard Token early replacements.",
+      "rescues": [
+        "R3"
       ]
     }
   ],
   "routes": [
     {
-      "answer": "Suite F",
-      "golden": true,
-      "name": "Golden (TWFE crossing + FIFO replay + stock-openings-closures OLS)"
+      "name": "Golden (deconvolution + ERP-stripped hinge + renewal survival)",
+      "answer": [
+        "B2B_API",
+        "FAST_CORP",
+        "GIG_PAY",
+        "TRADE_REM"
+      ],
+      "golden": true
     },
     {
-      "answer": "Suite B",
-      "name": "Direct / Reflex (linear raw-x + zero-wait static + standing stock)"
+      "name": "Reflex / Direct (Consortium disputes + primary velocity + linear FIDO2)",
+      "answer": []
     },
     {
-      "answer": "Suite B",
-      "name": "Rigorous standard (5-knot raw-x spline + hour-of-day Erlang-C + stock-volume OLS)"
+      "name": "Rigorous standard (benchmark blend + 4-knot PWL + NLS logistic FIDO2)",
+      "answer": []
     },
     {
-      "answer": "Suite C",
-      "name": "Drop S1 alone (linear raw-x on Step 1)"
+      "name": "Drop S1 alone (Consortium formal disputes only)",
+      "answer": [
+        "FAST_CORP",
+        "GIG_PAY"
+      ]
     },
     {
-      "answer": "Suite D",
-      "name": "Drop S2 alone (static recovery on Step 2)"
+      "name": "Drop S2 alone (primary single-transfer velocity only)",
+      "answer": [
+        "FAST_CORP",
+        "TRADE_REM"
+      ]
     },
     {
-      "answer": "Suite E",
-      "name": "Drop S3 alone (standing stock on Step 3)"
+      "name": "Drop S3 alone (linear 2027 FIDO2 trend)",
+      "answer": [
+        "B2B_API",
+        "GIG_PAY",
+        "LUX_ACQ",
+        "TRADE_REM",
+        "TREAS_SWEEP"
+      ]
     },
     {
-      "answer": "Suite G",
-      "name": "Generous over-correction"
+      "name": "S1 one-fact shortcut (pro-rata Nostro pool volume allocation)",
+      "answer": [
+        "B2B_API",
+        "FAST_CORP",
+        "GIG_PAY",
+        "TRADE_REM",
+        "TREAS_SWEEP"
+      ]
     },
     {
-      "answer": "Suite J",
-      "name": "S3 over-correction (turnover only)"
+      "name": "S2 one-fact shortcut (pooled linear k slope without plateau hinge)",
+      "answer": [
+        "B2B_API",
+        "FAST_CORP",
+        "TRADE_REM"
+      ]
     },
     {
-      "answer": "Suite I",
-      "name": "Fix S1 alone on reflex route"
+      "name": "S3 one-fact shortcut (deterministic nominal-expiry roll-forward)",
+      "answer": [
+        "B2B_API",
+        "GIG_PAY",
+        "TRADE_REM"
+      ]
+    },
+    {
+      "name": "Cutoff run route (high-rate pool + k>=7.5 step + pooled grace)",
+      "answer": [
+        "GIG_PAY",
+        "TRADE_REM"
+      ]
+    },
+    {
+      "name": "Generous run route (unstripped float + raw batch + frozen Dec-27)",
+      "answer": [
+        "B2B_API",
+        "ECOM_CARD",
+        "FAST_CORP",
+        "GIG_PAY",
+        "LUX_ACQ",
+        "PAYNOW_RET",
+        "SGQR_MERCH",
+        "TRADE_REM",
+        "TREAS_SWEEP"
+      ]
     }
   ],
-  "rubric": "v6",
-  "steps": {
-    "Step1": {
-      "hard": true,
-      "share": 25.0,
-      "title": "Projected 2028 CNP card-testing fraud prevented via rival-benchmark crossing"
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "B2B_API",
+      "FAST_CORP",
+      "GIG_PAY",
+      "TRADE_REM"
+    ],
+    "golden_family": [
+      {
+        "name": "V01: Rate-form OLS (dollar WLS 1/V^2) | Exp primary + profile-MSE hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V02: Rate-form OLS (dollar WLS 1/V^2) | Exp primary + profile-MSE hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V03: Rate-form OLS (dollar WLS 1/V^2) | Exp primary + profile-MSE hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V04: Rate-form OLS (dollar WLS 1/V^2) | Exp primary + profile-MSE hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V05: Rate-form OLS (dollar WLS 1/V^2) | Michaelis-Menten + softplus hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V06: Rate-form OLS (dollar WLS 1/V^2) | Michaelis-Menten + softplus hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V07: Rate-form OLS (dollar WLS 1/V^2) | Michaelis-Menten + softplus hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V08: Rate-form OLS (dollar WLS 1/V^2) | Michaelis-Menten + softplus hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V09: Rate-form OLS (dollar WLS 1/V^2) | 4-knot PWL + two-stage k<=5.0 ERP | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V10: Rate-form OLS (dollar WLS 1/V^2) | 4-knot PWL + two-stage k<=5.0 ERP | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V11: Rate-form OLS (dollar WLS 1/V^2) | 4-knot PWL + two-stage k<=5.0 ERP | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V12: Rate-form OLS (dollar WLS 1/V^2) | 4-knot PWL + two-stage k<=5.0 ERP | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V13: Rate-form OLS (dollar WLS 1/V^2) | 2-year exp + Huber-IRLS hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V14: Rate-form OLS (dollar WLS 1/V^2) | 2-year exp + Huber-IRLS hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V15: Rate-form OLS (dollar WLS 1/V^2) | 2-year exp + Huber-IRLS hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V16: Rate-form OLS (dollar WLS 1/V^2) | 2-year exp + Huber-IRLS hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V17: Dollar-level OLS deconvolution | Exp primary + profile-MSE hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V18: Dollar-level OLS deconvolution | Exp primary + profile-MSE hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V19: Dollar-level OLS deconvolution | Exp primary + profile-MSE hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V20: Dollar-level OLS deconvolution | Exp primary + profile-MSE hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V21: Dollar-level OLS deconvolution | Michaelis-Menten + softplus hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V22: Dollar-level OLS deconvolution | Michaelis-Menten + softplus hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V23: Dollar-level OLS deconvolution | Michaelis-Menten + softplus hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V24: Dollar-level OLS deconvolution | Michaelis-Menten + softplus hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V25: Dollar-level OLS deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V26: Dollar-level OLS deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V27: Dollar-level OLS deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V28: Dollar-level OLS deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V29: Dollar-level OLS deconvolution | 2-year exp + Huber-IRLS hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V30: Dollar-level OLS deconvolution | 2-year exp + Huber-IRLS hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V31: Dollar-level OLS deconvolution | 2-year exp + Huber-IRLS hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V32: Dollar-level OLS deconvolution | 2-year exp + Huber-IRLS hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V33: Huber-IRLS robust rate deconvolution | Exp primary + profile-MSE hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V34: Huber-IRLS robust rate deconvolution | Exp primary + profile-MSE hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V35: Huber-IRLS robust rate deconvolution | Exp primary + profile-MSE hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V36: Huber-IRLS robust rate deconvolution | Exp primary + profile-MSE hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V37: Huber-IRLS robust rate deconvolution | Michaelis-Menten + softplus hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V38: Huber-IRLS robust rate deconvolution | Michaelis-Menten + softplus hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V39: Huber-IRLS robust rate deconvolution | Michaelis-Menten + softplus hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V40: Huber-IRLS robust rate deconvolution | Michaelis-Menten + softplus hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V41: Huber-IRLS robust rate deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V42: Huber-IRLS robust rate deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V43: Huber-IRLS robust rate deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V44: Huber-IRLS robust rate deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V45: Huber-IRLS robust rate deconvolution | 2-year exp + Huber-IRLS hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V46: Huber-IRLS robust rate deconvolution | 2-year exp + Huber-IRLS hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V47: Huber-IRLS robust rate deconvolution | 2-year exp + Huber-IRLS hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V48: Huber-IRLS robust rate deconvolution | 2-year exp + Huber-IRLS hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V49: 2-year (2026-2027) NNLS deconvolution | Exp primary + profile-MSE hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V50: 2-year (2026-2027) NNLS deconvolution | Exp primary + profile-MSE hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V51: 2-year (2026-2027) NNLS deconvolution | Exp primary + profile-MSE hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V52: 2-year (2026-2027) NNLS deconvolution | Exp primary + profile-MSE hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V53: 2-year (2026-2027) NNLS deconvolution | Michaelis-Menten + softplus hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V54: 2-year (2026-2027) NNLS deconvolution | Michaelis-Menten + softplus hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V55: 2-year (2026-2027) NNLS deconvolution | Michaelis-Menten + softplus hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V56: 2-year (2026-2027) NNLS deconvolution | Michaelis-Menten + softplus hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V57: 2-year (2026-2027) NNLS deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V58: 2-year (2026-2027) NNLS deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V59: 2-year (2026-2027) NNLS deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V60: 2-year (2026-2027) NNLS deconvolution | 4-knot PWL + two-stage k<=5.0 ERP | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V61: 2-year (2026-2027) NNLS deconvolution | 2-year exp + Huber-IRLS hinge | Settled 2025-26 PMF + full h_early + weighted RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V62: 2-year (2026-2027) NNLS deconvolution | 2-year exp + Huber-IRLS hinge | Full-archive Kaplan-Meier grace survival",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V63: 2-year (2026-2027) NNLS deconvolution | 2-year exp + Huber-IRLS hinge | Mean-duration point deferral + corridor-mean RR",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "name": "V64: 2-year (2026-2027) NNLS deconvolution | 2-year exp + Huber-IRLS hinge | 2026-2027 recent renewal & ATO subset",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 off-rail rates theta -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "input": "Step 1 off-rail rates theta +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "input": "Step 2 post-plateau split slopes beta -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "input": "Step 2 post-plateau split slopes beta +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "input": "Step 3 grace deferral probability p_grace -20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      },
+      {
+        "input": "Step 3 grace deferral probability p_grace +20%",
+        "answer": [
+          "B2B_API",
+          "FAST_CORP",
+          "GIG_PAY",
+          "TRADE_REM"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": [
+      "B2B_API",
+      "FAST_CORP",
+      "GIG_PAY",
+      "TRADE_REM"
+    ],
+    "reflex_route": {
+      "answer": []
     },
-    "Step2": {
-      "hard": true,
-      "share": 25.0,
-      "title": "Projected 2028 instant-wire recall recovery via second-level FIFO micro-burst queue replay"
-    },
-    "Step3": {
-      "hard": true,
-      "share": 25.0,
-      "title": "Projected 2028 merchant bust-out fraud prevented via gross churn decomposition"
-    }
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Float-stripped dynamic Nostro clearing-pool deconvolution",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L26",
+          "L140",
+          "N51"
+        ],
+        "dropped": {
+          "answer": [
+            "FAST_CORP",
+            "GIG_PAY"
+          ],
+          "results_moved": [
+            "R1"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "TRADE_REM",
+            "TREAS_SWEEP"
+          ],
+          "results_rescued": [
+            "R1"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "ERP-stripped post-plateau sub-threshold batch-split hinge",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L92",
+          "L136",
+          "L107"
+        ],
+        "dropped": {
+          "answer": [
+            "FAST_CORP",
+            "TRADE_REM"
+          ],
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "GIG_PAY",
+            "TREAS_SWEEP"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Staggered FIDO2 renewal roll-forward with Enterprise grace & Standard early hazard",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L93",
+          "L141",
+          "L98"
+        ],
+        "dropped": {
+          "answer": [
+            "B2B_API",
+            "GIG_PAY",
+            "LUX_ACQ",
+            "TRADE_REM",
+            "TREAS_SWEEP"
+          ],
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "FAST_CORP"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "H1",
+        "name": "Layer 1 mixed dates, duplicate retries, inactive/sandbox exclusions, and distractor filtering",
+        "kind": "reflex",
+        "precedent": [
+          "R44"
+        ]
+      }
+    ]
   }
 }
