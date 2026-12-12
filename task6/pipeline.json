@@ -781,8 +781,8 @@
   "stump": "PASS",
   "steps": "PASS (Independent steps 1..3 + Combine + Alternatives Box, 0 cross-step mentions)",
   "containers": "PASS (audit_containers.py 0 FAIL, 0 WARN)",
-  "heart": "WARN (exit 0, 0 BLOCK, 0 closed strategies, 0 approved/submitted collisions; max driver sim 0.08)",
-  "surface": "PASS (0/6 house-template tells, 0 promoted pairs across 50 builds, max surface sim 0.100)",
+  "heart": "pre-pull WARN (exit 0, 0 BLOCK on 8da21bf); post-pull 654b459 H31 check: skeleton WARN (0 BLOCK, 0 closed strategies, 0 approved/submitted collisions, max driver sim 0.08), plus 6 recency-window ban.* BLOCKs solely against parallel-session pushes ag_task12 (1df13fb, 08:44:17Z) and task22 (e23e77d, 08:44:42Z) pushed 7m after task6 DRAWN (8da21bf, 08:37:34Z) with local pre-push registered stamps",
+  "surface": "PASS (0/6 house-template tells, 0 promoted pairs across 50 builds post-pull 654b459, max surface sim 0.100)",
   "checks": "PASS (164/164 assertions including R1-R7, SF1-SF11, realism, PDF/DOCX pins, distractor deletion invariance)",
   "verify": "PASS (independent verifier + LibreOffice Calc formula evaluation 0 errors)",
   "rebuild": "PASS (2-run byte-identical rebuild into isolated temp dirs)",
@@ -795,8 +795,10 @@
   "submission.md": "2d73d11b19456e239efeef7b6be66c7f"
  },
  "duplicate_check": {
-  "heart": "WARN exit 0 (0 BLOCK; 0 closed strategies; max driver sim 0.08)",
-  "surface": "PASS exit 0 (0/6 house-template tells; 0 promoted pairs across 50 builds; max surface sim 0.100)",
+  "date": "2026-12-12",
+  "skeleton": "WARN exit 0 (0 BLOCK; 0 closed strategies; 0 approved/submitted collisions; severity none vs task22 v9 and handbook:1)",
+  "heart": "pre-pull WARN exit 0 (0 BLOCK on 8da21bf); post-pull 654b459 H31 BLOCK on 6 recency-window axis bans only (ban.answer_shape, ban.shape, ban.role, ban.forcing_event vs task22 v9; ban.artifact, ban.org_family vs ag_task12 v7) from parallel sessions pushed 7m after DRAWN 8da21bf with earlier local registered timestamps; max driver sim 0.08",
+  "surface": "PASS exit 0 post-pull 654b459 (0/6 house-template tells; 0 promoted pairs across 50 builds; max surface sim 0.100)",
   "nearest": "task2 surface 0.100; task33 driver 0.08; skeleton severity none against all builds and client examples"
  }
 }
