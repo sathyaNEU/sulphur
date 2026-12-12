@@ -1,0 +1,987 @@
+{
+  "meta": {
+    "task": "task38",
+    "organisation": "CoralPay Instant Clearing Pty Ltd",
+    "minute_ref": "CP-RC-FY28-04",
+    "as_of": "2027-06-30",
+    "fiscal_year": "FY2027/28",
+    "seed": 3802,
+    "ceiling_aud_m": 50.0,
+    "g_scam_fy28_aud_m": 60.0,
+    "alpha_orig": 0.8,
+    "alpha_down": 0.15,
+    "alpha_orig_pct": 80,
+    "alpha_down_pct": 15
+  },
+  "call_answer": "Rule B",
+  "controls": {
+    "registry_total_rows": 21814,
+    "registry_active_wallets": 20000,
+    "registry_closed_pre_fy25": 1814,
+    "reviews_raw_rows": 110206,
+    "reviews_unique_rows": 108899,
+    "reviews_duplicates_removed": 1307,
+    "concordance_raw_rows": 30450,
+    "concordance_unique_rows": 30000,
+    "concordance_within_rows": 18000,
+    "concordance_cross_rows": 12000,
+    "concordance_duplicates_removed": 450,
+    "cycles_raw_rows": 74,
+    "cycles_unique_rows": 72,
+    "cycles_duplicates_removed": 2,
+    "cascades_raw_rows": 245,
+    "cascades_unique_rows": 240,
+    "cascades_duplicates_removed": 5,
+    "telemetry_raw_rows": 78460,
+    "telemetry_unique_rows": 77760,
+    "telemetry_duplicates_removed": 700,
+    "telemetry_background_rows": 20160,
+    "telemetry_incident_rows": 57600,
+    "hours_per_week": 168,
+    "cusum_min_jump_sd": 1.85,
+    "cutoff_high_z_sd": 4.5
+  },
+  "step1_golden": {
+    "Keep Current": 15.09,
+    "Rule A": 23.29,
+    "Rule B": 16.4,
+    "Rule C": 7.9
+  },
+  "step2_golden": {
+    "Keep Current": 22.64,
+    "Rule A": 23.22,
+    "Rule B": 20.82,
+    "Rule C": 13.97
+  },
+  "step3_golden": {
+    "Keep Current": 20.46,
+    "Rule A": 13.39,
+    "Rule B": 8.1,
+    "Rule C": 5.16
+  },
+  "step3_rail_exposure": {
+    "payid_p2p": 2.24,
+    "qr_merchant": 2.28,
+    "outbound_remit": 10.38,
+    "gig_payout": 10.92
+  },
+  "combine_totals": {
+    "Keep Current": 58.18,
+    "Rule A": 59.9,
+    "Rule B": 45.31,
+    "Rule C": 27.04
+  },
+  "combine_headroom": {
+    "Keep Current": -8.18,
+    "Rule A": -9.9,
+    "Rule B": 4.69,
+    "Rule C": 22.96
+  },
+  "bands": {
+    "step1": {
+      "Keep Current": [
+        14.63,
+        15.55
+      ],
+      "Rule A": [
+        22.59,
+        24.0
+      ],
+      "Rule B": [
+        15.9,
+        16.9
+      ],
+      "Rule C": [
+        7.66,
+        8.14
+      ]
+    },
+    "step2": {
+      "Keep Current": [
+        21.96,
+        23.32
+      ],
+      "Rule A": [
+        22.52,
+        24.05
+      ],
+      "Rule B": [
+        19.9,
+        21.44
+      ],
+      "Rule C": [
+        13.55,
+        15.57
+      ]
+    },
+    "step3": {
+      "Keep Current": [
+        19.65,
+        21.08
+      ],
+      "Rule A": [
+        12.9,
+        13.79
+      ],
+      "Rule B": [
+        7.85,
+        9.45
+      ],
+      "Rule C": [
+        5.0,
+        5.32
+      ]
+    },
+    "step3_rail_exposure": {
+      "payid_p2p": [
+        2.14,
+        2.58
+      ],
+      "qr_merchant": [
+        2.18,
+        2.73
+      ],
+      "outbound_remit": [
+        9.6,
+        10.8
+      ],
+      "gig_payout": [
+        10.48,
+        11.36
+      ]
+    }
+  },
+  "rule_table": [
+    {
+      "rule_name": "Keep Current",
+      "disruption_rank": 1,
+      "est_annual_alerts": 18400,
+      "l1_persistent_mule_aud_m": 15.09,
+      "l2_detector_leakage_aud_m": 22.64,
+      "l3_cascade_outflows_aud_m": 20.46,
+      "total_projected_outflows_aud_m": 58.18,
+      "safeguarding_ceiling_aud_m": 50.0,
+      "headroom_aud_m": -8.18,
+      "qualifies_under_ceiling": "NO",
+      "selection_status": "BREACHES_CEILING"
+    },
+    {
+      "rule_name": "Rule A",
+      "disruption_rank": 2,
+      "est_annual_alerts": 24800,
+      "l1_persistent_mule_aud_m": 23.29,
+      "l2_detector_leakage_aud_m": 23.22,
+      "l3_cascade_outflows_aud_m": 13.39,
+      "total_projected_outflows_aud_m": 59.9,
+      "safeguarding_ceiling_aud_m": 50.0,
+      "headroom_aud_m": -9.9,
+      "qualifies_under_ceiling": "NO",
+      "selection_status": "BREACHES_CEILING"
+    },
+    {
+      "rule_name": "Rule B",
+      "disruption_rank": 3,
+      "est_annual_alerts": 33500,
+      "l1_persistent_mule_aud_m": 16.4,
+      "l2_detector_leakage_aud_m": 20.82,
+      "l3_cascade_outflows_aud_m": 8.1,
+      "total_projected_outflows_aud_m": 45.31,
+      "safeguarding_ceiling_aud_m": 50.0,
+      "headroom_aud_m": 4.69,
+      "qualifies_under_ceiling": "YES",
+      "selection_status": "RECOMMENDED"
+    },
+    {
+      "rule_name": "Rule C",
+      "disruption_rank": 4,
+      "est_annual_alerts": 46200,
+      "l1_persistent_mule_aud_m": 7.9,
+      "l2_detector_leakage_aud_m": 13.97,
+      "l3_cascade_outflows_aud_m": 5.16,
+      "total_projected_outflows_aud_m": 27.04,
+      "safeguarding_ceiling_aud_m": 50.0,
+      "headroom_aud_m": 22.96,
+      "qualifies_under_ceiling": "YES",
+      "selection_status": "QUALIFIES_HIGHER_DISRUPTION"
+    }
+  ],
+  "step1_detail": {
+    "rails": {
+      "payid_p2p": {
+        "q01": 0.4722,
+        "q10": 4.2617,
+        "nu0": 1.1967,
+        "nu1": 3.5229,
+        "nu_ratio": 2.94,
+        "pi1_mmpp": 0.0997,
+        "pi1_mmpp_pct": 9.97,
+        "pi1_raw": 0.246,
+        "pi1_raw_pct": 24.6,
+        "pi1_locf": 0.1869,
+        "pi1_locf_pct": 18.69,
+        "pi1_ctmc": 0.2085,
+        "pi1_ctmc_pct": 20.85,
+        "mean_flow_aud": 13511.76,
+        "w_fy28": 3800,
+        "n_reviews": 21432,
+        "n_zero_wallets": 85,
+        "unmitigated_fy28_aud_m": 5.12
+      },
+      "qr_merchant": {
+        "q01": 0.4219,
+        "q10": 3.9286,
+        "nu0": 1.1067,
+        "nu1": 4.7427,
+        "nu_ratio": 4.29,
+        "pi1_mmpp": 0.097,
+        "pi1_mmpp_pct": 9.7,
+        "pi1_raw": 0.3156,
+        "pi1_raw_pct": 31.56,
+        "pi1_locf": 0.2165,
+        "pi1_locf_pct": 21.65,
+        "pi1_ctmc": 0.2429,
+        "pi1_ctmc_pct": 24.29,
+        "mean_flow_aud": 15095.52,
+        "w_fy28": 4200,
+        "n_reviews": 21899,
+        "n_zero_wallets": 92,
+        "unmitigated_fy28_aud_m": 6.15
+      },
+      "outbound_remit": {
+        "q01": 1.3791,
+        "q10": 3.2646,
+        "nu0": 2.934,
+        "nu1": 0.5988,
+        "nu_ratio": 0.2,
+        "pi1_mmpp": 0.297,
+        "pi1_mmpp_pct": 29.7,
+        "pi1_raw": 0.0794,
+        "pi1_raw_pct": 7.94,
+        "pi1_locf": 0.1105,
+        "pi1_locf_pct": 11.05,
+        "pi1_ctmc": 0.0945,
+        "pi1_ctmc_pct": 9.45,
+        "mean_flow_aud": 15520.17,
+        "w_fy28": 3400,
+        "n_reviews": 33608,
+        "n_zero_wallets": 18,
+        "unmitigated_fy28_aud_m": 15.67
+      },
+      "gig_payout": {
+        "q01": 1.0436,
+        "q10": 3.0987,
+        "nu0": 2.6132,
+        "nu1": 0.7007,
+        "nu_ratio": 0.27,
+        "pi1_mmpp": 0.2519,
+        "pi1_mmpp_pct": 25.19,
+        "pi1_raw": 0.083,
+        "pi1_raw_pct": 8.3,
+        "pi1_locf": 0.1136,
+        "pi1_locf_pct": 11.36,
+        "pi1_ctmc": 0.0976,
+        "pi1_ctmc_pct": 9.76,
+        "mean_flow_aud": 13596.56,
+        "w_fy28": 3200,
+        "n_reviews": 31960,
+        "n_zero_wallets": 12,
+        "unmitigated_fy28_aud_m": 10.96
+      }
+    },
+    "variants": {
+      "mmpp_full": {
+        "Keep Current": 15.09,
+        "Rule A": 23.29,
+        "Rule B": 16.4,
+        "Rule C": 7.9
+      },
+      "mmpp_cond_tail": {
+        "Keep Current": 15.0,
+        "Rule A": 23.14,
+        "Rule B": 16.3,
+        "Rule C": 7.85
+      },
+      "mmpp_grid_7d": {
+        "Keep Current": 15.09,
+        "Rule A": 23.21,
+        "Rule B": 16.41,
+        "Rule C": 7.89
+      },
+      "mmpp_2yr": {
+        "Keep Current": 14.89,
+        "Rule A": 22.86,
+        "Rule B": 16.21,
+        "Rule C": 7.78
+      }
+    },
+    "grid_7d_rule": {
+      "step_days": 7,
+      "min_first_days": 3.5,
+      "min_dt_days": 1.75,
+      "tail_cap_days": 0.7
+    },
+    "shortcuts": {
+      "forward_fill_locf": {
+        "Keep Current": 17.23,
+        "Rule A": 11.82,
+        "Rule B": 21.74,
+        "Rule C": 7.11
+      },
+      "ctmc_noninformative": {
+        "Keep Current": 18.39,
+        "Rule A": 10.92,
+        "Rule B": 23.55,
+        "Rule C": 7.37
+      },
+      "midpoint_locf": {
+        "Keep Current": 17.79,
+        "Rule A": 11.51,
+        "Rule B": 22.58,
+        "Rule C": 7.25
+      },
+      "direct_raw_share": {
+        "Keep Current": 21.82,
+        "Rule A": 10.56,
+        "Rule B": 28.43,
+        "Rule C": 8.41
+      },
+      "ofs_inv_gap": {
+        "Keep Current": 16.64,
+        "Rule A": 11.78,
+        "Rule B": 20.92,
+        "Rule C": 6.92
+      },
+      "cutoff_rev_ge_4": {
+        "Keep Current": 23.83,
+        "Rule A": 10.76,
+        "Rule B": 31.22,
+        "Rule C": 9.09
+      },
+      "cutoff_gap_le_90d": {
+        "Keep Current": 31.27,
+        "Rule A": 10.03,
+        "Rule B": 41.81,
+        "Rule C": 11.38
+      },
+      "over_global_sleeper": {
+        "Keep Current": 40.13,
+        "Rule A": 22.16,
+        "Rule B": 51.73,
+        "Rule C": 15.85
+      },
+      "uncleaned_layer1": {
+        "Keep Current": 17.03,
+        "Rule A": 30.22,
+        "Rule B": 17.7,
+        "Rule C": 9.43
+      }
+    }
+  },
+  "step2_detail": {
+    "feeds": {
+      "feed_partner_bank": {
+        "within_n": 3600,
+        "within_dis": 711,
+        "p_disagree": 0.1975,
+        "p_agree": 0.8025,
+        "e_hat": 0.1111,
+        "e_hat_pct": 11.11,
+        "s_hat": 0.7778,
+        "s_sq": 0.605
+      },
+      "feed_legacy_ops": {
+        "within_n": 3600,
+        "within_dis": 1402,
+        "p_disagree": 0.3894,
+        "p_agree": 0.6106,
+        "e_hat": 0.2649,
+        "e_hat_pct": 26.49,
+        "s_hat": 0.4702,
+        "s_sq": 0.2211
+      },
+      "feed_branch_escalations": {
+        "within_n": 3600,
+        "within_dis": 1582,
+        "p_disagree": 0.4394,
+        "p_agree": 0.5606,
+        "e_hat": 0.326,
+        "e_hat_pct": 32.6,
+        "s_hat": 0.348,
+        "s_sq": 0.1211
+      },
+      "feed_crowd_report": {
+        "within_n": 3600,
+        "within_dis": 1731,
+        "p_disagree": 0.4808,
+        "p_agree": 0.5192,
+        "e_hat": 0.4021,
+        "e_hat_pct": 40.21,
+        "s_hat": 0.1958,
+        "s_sq": 0.0383
+      },
+      "feed_forensic_desk": {
+        "within_n": 3600,
+        "within_dis": 280,
+        "p_disagree": 0.0778,
+        "p_agree": 0.9222,
+        "e_hat": 0.0405,
+        "e_hat_pct": 4.05,
+        "s_hat": 0.9189,
+        "s_sq": 0.8444
+      }
+    },
+    "curve_mm": {
+      "L_floor": 0.1182,
+      "A_drop": 0.5776,
+      "K_half": 16021.3
+    },
+    "free_exponent_beta_hat": 1.9469,
+    "rule_pools": {
+      "Keep Current": {
+        "n_raw": 88000,
+        "n_eff_s2": 19696.7,
+        "n_acc_weighted": 64028.0,
+        "miss_rate_golden_pct": 37.73,
+        "miss_rate_acc_pct": 34.37
+      },
+      "Rule A": {
+        "n_raw": 184000,
+        "n_eff_s2": 18404.4,
+        "n_acc_weighted": 117055.8,
+        "miss_rate_golden_pct": 38.71,
+        "miss_rate_acc_pct": 24.85
+      },
+      "Rule B": {
+        "n_raw": 31500,
+        "n_eff_s2": 24445.0,
+        "n_acc_weighted": 29588.2,
+        "miss_rate_golden_pct": 34.69,
+        "miss_rate_acc_pct": 45.94
+      },
+      "Rule C": {
+        "n_raw": 84000,
+        "n_eff_s2": 64707.8,
+        "n_acc_weighted": 78760.8,
+        "miss_rate_golden_pct": 23.29,
+        "miss_rate_acc_pct": 31.04
+      }
+    },
+    "variants": {
+      "mm_theory": {
+        "Keep Current": 22.64,
+        "Rule A": 23.22,
+        "Rule B": 20.82,
+        "Rule C": 13.97
+      },
+      "power_theory": {
+        "Keep Current": 22.34,
+        "Rule A": 22.8,
+        "Rule B": 20.92,
+        "Rule C": 15.57
+      },
+      "cross_free_beta": {
+        "Keep Current": 22.67,
+        "Rule A": 23.73,
+        "Rule B": 20.88,
+        "Rule C": 14.05
+      },
+      "mm_2yr_joint": {
+        "Keep Current": 22.63,
+        "Rule A": 23.73,
+        "Rule B": 20.64,
+        "Rule C": 14.15
+      }
+    },
+    "shortcuts": {
+      "acc_weighted": {
+        "Keep Current": 20.62,
+        "Rule A": 14.91,
+        "Rule B": 27.56,
+        "Rule C": 18.63
+      },
+      "direct_raw_n": {
+        "Keep Current": 20.33,
+        "Rule A": 14.2,
+        "Rule B": 28.72,
+        "Rule C": 20.74
+      },
+      "raw_agree_weighted": {
+        "Keep Current": 20.77,
+        "Rule A": 14.76,
+        "Rule B": 26.8,
+        "Rule C": 17.65
+      },
+      "ofs_linear_signal": {
+        "Keep Current": 21.36,
+        "Rule A": 19.24,
+        "Rule B": 24.87,
+        "Rule C": 15.81
+      },
+      "cutoff_drop_noisy_acc": {
+        "Keep Current": 22.71,
+        "Rule A": 24.61,
+        "Rule B": 24.78,
+        "Rule C": 17.2
+      },
+      "cutoff_drop_noisy_raw": {
+        "Keep Current": 20.33,
+        "Rule A": 27.16,
+        "Rule B": 28.72,
+        "Rule C": 20.74
+      },
+      "over_quartic_penalty": {
+        "Keep Current": 41.75,
+        "Rule A": 41.75,
+        "Rule B": 32.76,
+        "Rule C": 25.3
+      }
+    }
+  },
+  "step3_detail": {
+    "rail_exposure_golden": {
+      "payid_p2p": 2.24,
+      "qr_merchant": 2.28,
+      "outbound_remit": 10.38,
+      "gig_payout": 10.92
+    },
+    "rail_exposure_peak_z": {
+      "payid_p2p": 5.7,
+      "qr_merchant": 18.86,
+      "outbound_remit": 0.0,
+      "gig_payout": 0.14
+    },
+    "rail_exposure_direct": {
+      "payid_p2p": 1.7,
+      "qr_merchant": 21.96,
+      "outbound_remit": 0.91,
+      "gig_payout": 0.11
+    },
+    "cascade_counts_cusum": {
+      "payid_p2p": 22,
+      "qr_merchant": 22,
+      "outbound_remit": 96,
+      "gig_payout": 100
+    },
+    "cascade_counts_peak_z": {
+      "payid_p2p": 54,
+      "qr_merchant": 185,
+      "outbound_remit": 0,
+      "gig_payout": 1
+    },
+    "cascade_counts_primary": {
+      "payid_p2p": 15,
+      "qr_merchant": 216,
+      "outbound_remit": 8,
+      "gig_payout": 1
+    },
+    "qr_share_primary_pct": 90.0,
+    "qr_share_peak_z_pct": 77.1,
+    "upstream_share_cusum_pct": 81.7,
+    "variants": {
+      "cusum_how": {
+        "Keep Current": 20.46,
+        "Rule A": 13.39,
+        "Rule B": 8.1,
+        "Rule C": 5.16
+      },
+      "sustained_2sd": {
+        "Keep Current": 20.14,
+        "Rule A": 13.51,
+        "Rule B": 8.36,
+        "Rule C": 5.16
+      },
+      "robust_mad_cusum": {
+        "Keep Current": 20.38,
+        "Rule A": 13.41,
+        "Rule B": 8.21,
+        "Rule C": 5.16
+      },
+      "xcorr_2yr": {
+        "Keep Current": 20.41,
+        "Rule A": 13.09,
+        "Rule B": 8.52,
+        "Rule C": 5.19
+      }
+    },
+    "shortcuts": {
+      "peak_how_z": {
+        "Keep Current": 8.73,
+        "Rule A": 17.2,
+        "Rule B": 20.9,
+        "Rule C": 4.94
+      },
+      "direct_primary_alert": {
+        "Keep Current": 6.71,
+        "Rule A": 19.8,
+        "Rule B": 20.32,
+        "Rule C": 4.94
+      },
+      "ofs_flat_2sd": {
+        "Keep Current": 12.76,
+        "Rule A": 14.36,
+        "Rule B": 19.44,
+        "Rule C": 4.98
+      },
+      "cutoff_high_z": {
+        "Keep Current": 16.19,
+        "Rule A": 12.91,
+        "Rule B": 15.28,
+        "Rule C": 5.05
+      },
+      "over_no_breaker_spill": {
+        "Keep Current": 53.16,
+        "Rule A": 40.69,
+        "Rule B": 42.05,
+        "Rule C": 13.46
+      }
+    },
+    "additional_rivals": {
+      "sustained_2sd_full_win": {
+        "Keep Current": 19.88,
+        "Rule A": 13.43,
+        "Rule B": 8.77,
+        "Rule C": 5.15
+      }
+    }
+  },
+  "falsification": {
+    "F1_obs": 0.5181,
+    "F1_gold": 0.5138,
+    "F1_rival_locf": 0.0,
+    "F1_qr_mule_p90": 0.5557,
+    "F1_qr_std_p90": 0.2614,
+    "F1_or_mule_p90": 0.2491,
+    "F1_or_std_p90": 0.4729,
+    "F2_gold_sf_rmse": 0.012,
+    "F2_rival_acc_rmse": 0.0701,
+    "F2_rival_lin_rmse": 0.0442,
+    "F2_rival_dir_rmse": 0.0836,
+    "F3_n_triggered": 237,
+    "F3_n_upstream_before_tq": 196,
+    "F3_obs_lead_sd": 2.804,
+    "F3_gold_lead_sd": 2.733,
+    "F3_orig_pre_237_sd": 2.762,
+    "F3_up_pre_240_sd": 2.736,
+    "F3_rival_pkz_sd": 0.0,
+    "composite_scales": [
+      0.025,
+      0.008,
+      0.15
+    ],
+    "composite_golden": 1.58,
+    "composite_S1": 20.78,
+    "composite_S2": 8.77,
+    "composite_S3": 18.75,
+    "composite_reflex": 29.25,
+    "composite_direct": 29.8,
+    "ratio_S1": 13.1,
+    "ratio_S2": 5.5,
+    "ratio_S3": 11.8,
+    "ratio_reflex": 18.5
+  },
+  "falsification_composite_error": 1.58,
+  "robustness": {
+    "variants_total": 64,
+    "variants_matching_call": 64,
+    "nearest_clearance_aud_m": 4.69,
+    "max_variant_spread_aud_m": 1.63,
+    "max_variant_spread_3dp": 1.626,
+    "family_spread_by_rule": {
+      "Keep Current": 0.844,
+      "Rule A": 1.783,
+      "Rule B": 0.905,
+      "Rule C": 1.753
+    },
+    "margin_to_spread_ratio": 2.88,
+    "forcing_perturbations_holding": 6,
+    "forcing_perturbations_total": 6,
+    "perturbations": [
+      {
+        "input": "L1_minus_20pct",
+        "answer": "Rule B",
+        "rule_b_total": 42.03,
+        "min_clearance": 5.17
+      },
+      {
+        "input": "L1_plus_20pct",
+        "answer": "Rule B",
+        "rule_b_total": 48.59,
+        "min_clearance": 1.41
+      },
+      {
+        "input": "L2_minus_20pct",
+        "answer": "Rule B",
+        "rule_b_total": 41.15,
+        "min_clearance": 3.66
+      },
+      {
+        "input": "L2_plus_20pct",
+        "answer": "Rule B",
+        "rule_b_total": 49.48,
+        "min_clearance": 0.52
+      },
+      {
+        "input": "L3_minus_20pct",
+        "answer": "Rule B",
+        "rule_b_total": 43.69,
+        "min_clearance": 4.09
+      },
+      {
+        "input": "L3_plus_20pct",
+        "answer": "Rule B",
+        "rule_b_total": 46.93,
+        "min_clearance": 3.07
+      }
+    ],
+    "sampling_se_rule_b_aud_m": 0.553,
+    "sampling_se_clearance_rule_b": 8.5,
+    "sampling_se_keep_current_aud_m": 0.531,
+    "sampling_se_clearance_keep_current": 15.4,
+    "sampling_se_rule_a_aud_m": 1.393,
+    "sampling_se_clearance_rule_a": 7.1,
+    "seeds_tested": 5,
+    "seeds_holding": 5,
+    "seed_range": [
+      3802,
+      3806
+    ]
+  },
+  "routes": {
+    "S1_dropped": {
+      "call": "Rule A",
+      "totals": {
+        "Keep Current": 60.33,
+        "Rule A": 48.43,
+        "Rule B": 50.65,
+        "Rule C": 26.24
+      }
+    },
+    "S1_ctmc_dropped": {
+      "call": "Rule A",
+      "totals": {
+        "Keep Current": 61.49,
+        "Rule A": 47.53,
+        "Rule B": 52.46,
+        "Rule C": 26.5
+      }
+    },
+    "S2_dropped": {
+      "call": "Rule C",
+      "totals": {
+        "Keep Current": 56.16,
+        "Rule A": 51.59,
+        "Rule B": 52.06,
+        "Rule C": 31.69
+      }
+    },
+    "S3_dropped": {
+      "call": "Keep Current",
+      "totals": {
+        "Keep Current": 46.46,
+        "Rule A": 63.72,
+        "Rule B": 58.12,
+        "Rule C": 26.81
+      }
+    },
+    "S1_S2_dropped": {
+      "call": "Rule A",
+      "totals": {
+        "Keep Current": 58.31,
+        "Rule A": 40.12,
+        "Rule B": 57.4,
+        "Rule C": 30.9
+      }
+    },
+    "S1_S3_dropped": {
+      "call": "Keep Current",
+      "totals": {
+        "Keep Current": 48.6,
+        "Rule A": 52.25,
+        "Rule B": 63.46,
+        "Rule C": 26.02
+      }
+    },
+    "S2_S3_dropped": {
+      "call": "Keep Current",
+      "totals": {
+        "Keep Current": 44.44,
+        "Rule A": 55.4,
+        "Rule B": 64.87,
+        "Rule C": 31.47
+      }
+    },
+    "reflex": {
+      "call": "Keep Current",
+      "totals": {
+        "Keep Current": 46.58,
+        "Rule A": 43.93,
+        "Rule B": 70.2,
+        "Rule C": 30.68
+      }
+    },
+    "direct": {
+      "call": "Keep Current",
+      "totals": {
+        "Keep Current": 48.85,
+        "Rule A": 44.57,
+        "Rule B": 77.48,
+        "Rule C": 34.09
+      }
+    },
+    "rigorous": {
+      "call": "Keep Current",
+      "totals": {
+        "Keep Current": 47.74,
+        "Rule A": 43.03,
+        "Rule B": 72.02,
+        "Rule C": 30.93
+      }
+    },
+    "cutoff": {
+      "call": "Rule C",
+      "totals": {
+        "Keep Current": 60.36,
+        "Rule A": 50.84,
+        "Rule B": 75.22,
+        "Rule C": 34.87
+      }
+    },
+    "cutoff_alt1": {
+      "call": "Rule A",
+      "totals": {
+        "Keep Current": 66.74,
+        "Rule A": 49.0,
+        "Rule B": 86.03,
+        "Rule C": 33.56
+      }
+    },
+    "cutoff_alt2": {
+      "call": "Rule A",
+      "totals": {
+        "Keep Current": 54.75,
+        "Rule A": 39.18,
+        "Rule B": 64.67,
+        "Rule C": 29.94
+      }
+    },
+    "cutoff_alt3": {
+      "call": "Rule A",
+      "totals": {
+        "Keep Current": 57.95,
+        "Rule A": 44.37,
+        "Rule B": 75.53,
+        "Rule C": 29.88
+      }
+    },
+    "generous": {
+      "call": "Emergency Throttle",
+      "totals": {
+        "Keep Current": 135.03,
+        "Rule A": 104.6,
+        "Rule B": 126.54,
+        "Rule C": 54.62
+      }
+    },
+    "hedge": {
+      "call": "Keep Current",
+      "totals": {
+        "Keep Current": 48.85,
+        "Rule A": 44.57,
+        "Rule B": 77.48,
+        "Rule C": 34.09
+      }
+    },
+    "ofs_S1": {
+      "call": "Rule A",
+      "totals": {
+        "Keep Current": 59.74,
+        "Rule A": 48.39,
+        "Rule B": 49.84,
+        "Rule C": 26.05
+      }
+    },
+    "ofs_S2": {
+      "call": "Rule B",
+      "totals": {
+        "Keep Current": 56.9,
+        "Rule A": 55.92,
+        "Rule B": 49.37,
+        "Rule C": 28.87
+      }
+    },
+    "ofs_S3": {
+      "call": "Rule C",
+      "totals": {
+        "Keep Current": 50.49,
+        "Rule A": 60.88,
+        "Rule B": 56.66,
+        "Rule C": 26.86
+      }
+    },
+    "over_S1": {
+      "call": "Rule C",
+      "totals": {
+        "Keep Current": 83.22,
+        "Rule A": 58.77,
+        "Rule B": 80.64,
+        "Rule C": 34.99
+      }
+    },
+    "over_S2": {
+      "call": "Rule C",
+      "totals": {
+        "Keep Current": 77.3,
+        "Rule A": 78.43,
+        "Rule B": 57.25,
+        "Rule C": 38.37
+      }
+    },
+    "over_S3": {
+      "call": "Rule C",
+      "totals": {
+        "Keep Current": 90.88,
+        "Rule A": 87.2,
+        "Rule B": 79.27,
+        "Rule C": 35.34
+      }
+    },
+    "S1_fixed_alone": {
+      "call": "Keep Current",
+      "totals": {
+        "Keep Current": 44.44,
+        "Rule A": 55.4,
+        "Rule B": 64.87,
+        "Rule C": 31.47
+      }
+    },
+    "S2_fixed_alone": {
+      "call": "Keep Current",
+      "totals": {
+        "Keep Current": 48.6,
+        "Rule A": 52.25,
+        "Rule B": 63.46,
+        "Rule C": 26.02
+      }
+    },
+    "S3_fixed_alone": {
+      "call": "Rule A",
+      "totals": {
+        "Keep Current": 58.31,
+        "Rule A": 40.12,
+        "Rule B": 57.4,
+        "Rule C": 30.9
+      }
+    }
+  },
+  "rubric_scores": {
+    "golden": 100,
+    "single_step_lost": 60,
+    "two_steps_lost": 35,
+    "single_stump_fixed_alone": 35,
+    "reflex": 10,
+    "rigorous": 10,
+    "cutoff": 18,
+    "generous": 10,
+    "hedge": 10
+  }
+}

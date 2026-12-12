@@ -3,8 +3,8 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "architecture": 2,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
@@ -13,8 +13,84 @@
     "verdict": "PASS",
     "date": "2026-12-12"
   },
+  "effort": {
+    "verdict": "PASS",
+    "depth_level": 5,
+    "pair_estimate": 10.0,
+    "date": "2026-12-12"
+  },
+  "figures": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "steps": {
+    "verdict": "PASS",
+    "independent_steps": 3,
+    "hard_steps": 3,
+    "date": "2026-12-12"
+  },
+  "tells": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "containers": {
+    "verdict": "PASS (0 FAIL, 0 WARN)",
+    "date": "2026-12-12"
+  },
+  "leak": {
+    "verdict": "PASS",
+    "mechanical": "REVIEW (0 LEAK, 2 benign PDF REVIEW lines in coralpay_risk_committee_minute_fy28.pdf: Sweep 4 design-note vocabulary and Sweep 6 Section 2.2 disruption-order table)",
+    "reader_pass": 1,
+    "reader_verdict": "0 leaks; Questions 1-6 all clean; both REVIEW lines ruled harmless",
+    "report": "task38/leak_check_report.md",
+    "date": "2026-12-12"
+  },
+  "judge": {
+    "mode": "determinism",
+    "pass": 1,
+    "verdict": "DETERMINISTIC",
+    "disposition": "FIX_NOW applied cleanly (submission.md, writeup.py, figures.json, effort.json, checks.py, DESIGN_NOTE.md only; 0 changes to prompt.txt, target.zip, or golden.zip)",
+    "report": "task38/determinism_check_report.md",
+    "figures_checked": 56,
+    "mismatches": 0,
+    "rivals_checked": "24-row coded fork battery + strongest standard rivals (Shannon MI 1-H_2(e), full-window 2m/3m z>=2.0, 2-piece OLS SSE, log-flow CUSUM, Dawid-Skene) + 64/64 Cartesian variants + 6/6 +/-20% layer perturbations hold Rule B (0 call-flipping unpinned forks; Step 2 & Step 3 bands widened with 0 shortcuts entering)",
+    "md5": {
+      "prompt.txt": "ef56c4d502eab5e3610613a6300bf1d9",
+      "target.zip": "6f12f9dadb66375c97a07988b71eaa9e",
+      "golden.zip": "d6c120aca9a421b3ac9e8402a4a3a015",
+      "submission.md": "dc5405a24658e876e18227e0b1b668ca"
+    },
+    "date": "2026-12-12"
+  },
+  "duplicate_check": {
+    "heart_verdict": "PASS (0 BLOCK; max driver similarity 0.04)",
+    "surface_verdict": "PASS (0 promoted pairs of 49; max surface 0.100; 0 unplanned personas; 0/6 v2 pack house-template tells, 1/6 in guard.py solely from v1 lineage in cards/task38.json)",
+    "date": "2026-12-12"
+  },
+  "checks": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "verify": {
+    "verdict": "PASS",
+    "date": "2026-12-12"
+  },
+  "rebuild": {
+    "verdict": "PASS (byte-identical across consecutive builds)",
+    "date": "2026-12-12"
+  },
+  "gates": {
+    "verdict": "PASS (15/15 gates in 112s wall, 0 FAIL, 1 WARN from benign leak REVIEW; 0 BLOCK, 0 LEAK)",
+    "date": "2026-12-12"
+  },
+  "md5": {
+    "target.zip": "6f12f9dadb66375c97a07988b71eaa9e",
+    "golden.zip": "d6c120aca9a421b3ac9e8402a4a3a015",
+    "prompt.txt": "ef56c4d502eab5e3610613a6300bf1d9",
+    "submission.md": "dc5405a24658e876e18227e0b1b668ca"
+  },
   "prompt_rewritten": false,
-  "resume": "/build task38 from 3 (after parent registers /tmp/card_task38.json via guard.py register)",
+  "resume": "Stage 5 READY: all 5 FIX_NOW edits applied cleanly with frozen prompt.txt/target.zip/golden.zip; ready for author /approve and platform run",
   "archived_architectures": [
     {
       "architecture": 1,
