@@ -83,7 +83,145 @@ def write_submission():
 
     lines.append("## How is each model stumped?")
     lines.append("")
-    lines.append("Awaiting platform Response 1 run on v5.")
+    run1_path = os.path.join(TASK_DIR, "runs", "run1.md")
+    if os.path.exists(run1_path):
+        run1_txt = open(run1_path, encoding="utf-8").read()
+        norm_run1 = " ".join(run1_txt.replace("\u2019", "'").replace("\u2018", "'").split())
+        stump_quotes = [
+            "Commit the BRL 300.0 million 2027 equity budget to Vila Olimpia Carry and Bela Vista Momentum (BRL 150.0 million each); designate Moema Earnings Drift as Reserve (BRL 0.0 million allocated); treat the other active proposals as Rejected.",
+            "each snapshot received the interval from the midpoint with its predecessor to the midpoint with its successor, truncated to [0, 1000)",
+            "Right- and left-interval conventions moved nets only modestly and did not change the trio.",
+            "Continuous-time shares instead show Vila 68.3% benign versus 85.3% by rows, Itaim 39.0% versus 20.5%, and Faria 22.9% versus 10.3%",
+            "Facilities, administration, withdrawn Consolacao Legacy Arb, BTC lending, turnover benchmarks and sector reference were excluded from strategy economics.",
+            "SELL-minus-BUY coefficient after volatility and curve adjustment was +0.412 bps with clustered p = 0.462; ticker fixed-effect joint test F = 0.967, p = 0.692 (488 df)",
+            "Expected markout = 2.671 + 2.669 \u00d7 22.00 + 0.150 \u00d7 110 = 77.894 bps.",
+            "sigma-hat = 6.333142 + 0.397400 \u00d7 absolute slope, fitted on 48 monthly residual standard deviations (R\u00b2 = 0.9949); this addresses volatility increasing strongly with absolute curve slope.",
+            "historical rows from that strategy and scheduled bar were restricted to positive submitted slice; each was valued as unfilled BRL million \u00d7 post-bar drift bps; the arithmetic mean across waves was taken",
+            "Matching historical rows by consecutive run position values later contiguous waves at stressed states; under a scaled variant, projected drags would be Vila BRL 0.022 million, Bela 22.325, Moema 0.076, Brooklin 0.157, Itaim 0.074 and Faria 0.000",
+            "Bela's position-five cost has no historical support and was carried from position four.",
+            "I did not add a run-position state, capacity equation or stress coefficient because none is filed in the proposals or mandate",
+        ]
+        for q in stump_quotes:
+            assert q in norm_run1, f"Stump quote not found verbatim in runs/run1.md: {q}"
+
+        lines.append(
+            f"In single-response mode on v5, Response 1 cleanly resolved every Layer-1 data-hygiene, scoping, and deliverable "
+            f"formatting requirement, then failed all three independent analytical steps and inverted the capital allocation "
+            f"recommendation entirely (\"{stump_quotes[0]}\" vs golden Funded **{r1}** at BRL {st[r1]['net_return_2027_brl_m']:.2f} million "
+            f"and **{r2}** at BRL {st[r2]['net_return_2027_brl_m']:.2f} million, Reserve **{r3}** at BRL {st[r3]['net_return_2027_brl_m']:.2f} million)."
+        )
+        lines.append("")
+        lines.append("### Independent step 1: Informative-observation continuous-time 2027 gross alpha")
+        lines.append("")
+        lines.append(
+            f"- **Where it fails:** Response 1 rejected unweighted audit row means after noting that audit intensity is uneven across "
+            f"regimes, yet replaced them with deterministic Voronoi midpoint time-weighting (\"{stump_quotes[1]}\") and checked "
+            f"sensitivity only against left- and right-endpoint interval conventions (\"{stump_quotes[2]}\"). That shortcut recovered "
+            f"only partial occupancy shifts (\"{stump_quotes[3]}\"), filing {r1} gross alpha at BRL 10.959 million (golden BRL "
+            f"{st[r1]['gross_alpha_brl_m']:.2f} million, true benign occupancy {c_it['piB_pct']:.2f}%), {r6} at BRL 78.419 million "
+            f"(golden BRL {st[r6]['gross_alpha_brl_m']:.2f} million, true benign occupancy {c_vo['piB_pct']:.2f}%), {r3} at BRL 1.923 million "
+            f"(golden BRL {st[r3]['gross_alpha_brl_m']:.2f} million), and {r2} at BRL 41.259 million (golden BRL "
+            f"{st[r2]['gross_alpha_brl_m']:.2f} million). That single step alone pushed {r6} to #1 and crashed {r1} and {r3} deep below the hurdle."
+        )
+        lines.append(
+            f"- **Why it's fair:** The signal-audit archive (`strategy_signal_audit_log_2023_2026.csv`) carries continuous trading-day "
+            f"timestamps across all 6 strategies and all 60 independent sector pods over 1,000 B3 sessions, with no planted rows or "
+            f"hidden flags. Comparing inter-audit gap lengths across `BENIGN` and `CROWDED` rows immediately shows 10x to 11.6x "
+            f"state-dependent arrival-rate asymmetry ({r1} `g_CROWDED = {c_it['gC']:.4f} /day` vs `g_BENIGN = {c_it['gB']:.4f} /day`; "
+            f"{r6} `g_BENIGN = {c_vo['gB']:.4f} /day` vs `g_CROWDED = {c_vo['gC']:.4f} /day`), and held-out 2026 joint `(dt, S)` "
+            f"log-likelihood (F1) refutes constant-intensity or non-informative arrival assumptions by +{s1['f1']['delta_ll_2026']:.2f} "
+            f"log-likelihood points across {s1['f1']['n_obs_2026']} transitions."
+        )
+        lines.append(
+            f"- **Why it takes reasoning:** Recognizing uneven audit frequency is not enough. Deterministic interval rules (left, right, "
+            f"or midpoint/Voronoi) and standard non-informative CTMC MLE (`exp(Q dt)`) all fail by 30 to 40 percentage points because "
+            f"quiet spells in the sparsely audited state often switch back before an audit fires, causing midpoint partitions to assign "
+            f"unobserved spells to the densely audited regime; even naive inverse same-state `dt` reweighting still files {r1} at BRL "
+            f"{s1['shortcuts']['one_fact_inverse_dt_only'][r1]:.2f} million and {r6} at BRL {s1['shortcuts']['one_fact_inverse_dt_only'][r6]:.2f} million "
+            f"because it confuses exit rate (`lambda + g_BENIGN`) with observation intensity (`g_BENIGN`). Recovering true continuous-time "
+            f"occupancy requires jointly separating regime switching rates from state-dependent observation intensities via Killed-Generator "
+            f"CTMC MLE (`exp((Q - Gamma) dt) Gamma`), a fine-grid missing-observation HMM, or deconvolved Horvitz-Thompson IIW."
+        )
+        lines.append("")
+        lines.append("### Independent step 2: B3 BTC lending-imbalance three-way 2027 adverse-selection drag")
+        lines.append("")
+        lines.append(
+            f"- **Where it fails:** Response 1 excluded `b3_btc_lending_balances_2023_2026.csv` upfront alongside office administration "
+            f"distractors (\"{stump_quotes[4]}\"), ran only 1-way main-effects tests on the fill log (\"{stump_quotes[5]}\"), and pooled "
+            f"all fills into a heteroskedastic WLS model predicting a flat BRL 25.705 million drag (\"{stump_quotes[6]}\") for every "
+            f"strategy, missing {r4} (golden BRL {st[r4]['adverse_selection_drag_brl_m']:.2f} million, off by -14.90 million) and {r3} "
+            f"(golden BRL {st[r3]['adverse_selection_drag_brl_m']:.2f} million, off by +9.01 million). Most tellingly, Response 1's own "
+            f"residual diagnostics explicitly detected the massive variance explosion caused by the omitted `slope`-multiplied interaction "
+            f"(\"{stump_quotes[7]}\"), yet absorbed it into WLS error weights rather than searching the pack for the missing multiplier."
+        )
+        lines.append(
+            f"- **Why it's fair:** `Investment_Committee_Allocation_Memo.pdf` excludes only withdrawn pilots and general corporate "
+            f"administration or office overhead, never exchange-published B3 securities-lending data, and defines adverse-selection drag "
+            f"across each strategy's scheduled 160-ticker 2027 constituent basket under the 31 December 2026 forward curve "
+            f"(`{fig['forward_di_curve_slope_bps']:.1f} bps` slope, `{fig['implied_rv_20d_pct']:.1f}%` implied volatility). The three-way "
+            f"mechanism operates uniformly across all 500 B3 tickers and all 48 months in `strategy_execution_fills_2023_2026.csv`, "
+            f"`b3_btc_lending_balances_2023_2026.csv`, and `brazil_macro_ois_rates_2023_2026.csv`, raising fit `R^2` from "
+            f"{s2['r2_main_only']:.4f} to {s2['r2_full_3way']:.4f} and cutting held-out 2026 high-`|slope|` directional RMSE "
+            f"{s2['f2']['ratio']:.2f} times ({s2['f2']['rmse_3way_bps']:.2f} bps vs {s2['f2']['rmse_main_bps']:.2f} bps)."
+        )
+        lines.append(
+            f"- **Why it takes reasoning:** Simply opening `b3_btc_lending_balances_2023_2026.csv` does not yield the answer. Every "
+            f"1-way and 2-way residual correlation (`m`, `side`, `slope`, `m * side`, `m * slope`, `side * slope`) vanishes "
+            f"(`max |r| = 0.0108`), so all-2-way OLS with BTC still files {r4} at BRL {s2['shortcuts']['all_2way_ols_with_btc'][r4]:.2f} million; "
+            f"feeding raw `(L, S, pool)` share counts across a 300x stock-size spread to a 300-tree depth-6 GBDT still files {r4} at "
+            f"BRL {s2['shortcuts']['gbdt_raw_btc'][r4]:.2f} million and {r3} at BRL {s2['shortcuts']['gbdt_raw_btc'][r3]:.2f} million; "
+            f"and even fitting the exact three-way interaction `m * side * slope` but evaluating 2027 baskets at 4-year average `m` "
+            f"misses the one-time 2024-07 to 2025-07 positioning sign reversal (`corr(2023, 2026) = {bb['corr_2023_vs_2026']:.4f}`, "
+            f"settled 18-month correlation `{bb['corr_h2_2025_vs_2026']:.4f}`), filing {r4} at BRL "
+            f"{s2['shortcuts']['one_fact_4yr_avg_m'][r4]:.2f} million and {r3} at BRL {s2['shortcuts']['one_fact_4yr_avg_m'][r3]:.2f} million. "
+            f"Solving Step 2 requires constructing a scale-free positioning proxy across stock sizes, specifying the zero-marginal three-way "
+            f"parity interaction, and projecting on settled 2026 balances across each strategy's rotated 2027 ticker basket."
+        )
+        lines.append("")
+        lines.append("### Independent step 3: Intraday resting-book liquidity reservoir replay 2027 unfilled drag")
+        lines.append("")
+        lines.append(
+            f"- **Where it fails:** Response 1 priced 2027 unfilled-order opportunity drag using marginal per-bar historical averages "
+            f"on active rows (\"{stump_quotes[8]}\"), filing {r5} at BRL 5.890 million (golden BRL {st[r5]['unfilled_opportunity_drag_brl_m']:.2f} million, "
+            f"off by -16.79 million), {r1} at BRL 2.376 million (golden BRL {st[r1]['unfilled_opportunity_drag_brl_m']:.2f} million), "
+            f"{r6} at BRL 2.289 million (golden BRL {st[r6]['unfilled_opportunity_drag_brl_m']:.2f} million), {r4} at BRL 2.572 million "
+            f"(golden BRL {st[r4]['unfilled_opportunity_drag_brl_m']:.2f} million), {r3} at BRL 1.247 million (golden BRL "
+            f"{st[r3]['unfilled_opportunity_drag_brl_m']:.2f} million), and {r2} at BRL 2.397 million (golden BRL "
+            f"{st[r2]['unfilled_opportunity_drag_brl_m']:.2f} million). Response 1 ran a consecutive-wave diagnostic that exposed massive "
+            f"multi-bar congestion (\"{stump_quotes[9]}\"), but never modeled a capacity law, hit an extrapolation wall at bar 5 "
+            f"(\"{stump_quotes[10]}\"), and dismissed its own congestion evidence by claiming the mandate omitted a capacity rule "
+            f"(\"{stump_quotes[11]}\")."
+        )
+        lines.append(
+            f"- **Why it's fair:** `Investment_Committee_Allocation_Memo.pdf` Sec 2 never prescribes a marginal per-bar average; it "
+            f"asks for expected calendar-year 2027 opportunity cost on unexecuted child-order volume across each strategy's planned "
+            f"2027 intraday execution wave schedule. Across all 6 strategies and 750 sessions (36,000 bars) in "
+            f"`intraday_order_book_bars_2024_2026.csv`, realized execution capacity decays systematically with prior same-day cumulative "
+            f"fills and refills proportionally to lit volume. Held-out 2026 validation falsifies Response 1's marginal per-bar average by "
+            f"{s3['f3']['ratio_vs_marg_bar']:.1f} times on 4-bar burst days (F3: RMSE BRL {s3['f3']['rmse_marg_bar_brl_m']:.4f} million "
+            f"vs BRL {s3['f3']['rmse_replay_brl_m']:.4f} million) and {s3['f3']['iso_overstatement_ratio']:.1f} times on isolated-wave days "
+            f"(charging {r3} BRL 1.247 million despite zero unfilled volume across all {s3['f3']['faria_iso_zero_sessions']} historical "
+            f"isolated Bar 1/Bar 5 sessions)."
+        )
+        lines.append(
+            f"- **Why it takes reasoning:** Static fill-rate averages ({r5} BRL {s3['shortcuts']['static_rate_x_mean_drift'][r5]:.2f} million), "
+            f"single-bar GBDT (BRL {s3['shortcuts']['single_bar_gbdt'][r5]:.2f} million), and 1-lag GBDT (BRL "
+            f"{s3['shortcuts']['lag1_gbdt'][r5]:.2f} million) fail because the ~BRL 6.2 million resting-book reservoir absorbs 1-bar and "
+            f"2-bar waves cleanly on 85% of historical sessions and bursts start on randomized bars. Even noticing consecutive-wave "
+            f"depletion and matching by run position fails because a consecutive counter cannot extrapolate {r5}'s 5-bar close wave and "
+            f"resets across {r2}'s 2-bar idle gap (`[2.8, 2.8, 0, 0, 2.8, 2.8, 0, 0]`), pricing {r2} at BRL 0.157 million vs golden BRL "
+            f"{st[r2]['unfilled_opportunity_drag_brl_m']:.2f} million; similarly, replaying the exact reservoir `U` but valuing residuals "
+            f"at unconditional mean drift still files {r5} at BRL {s3['shortcuts']['one_fact_replay_mean_drift'][r5]:.2f} million. Accurate "
+            f"2027 forecasting requires jointly estimating the daily-reset resting-book reservoir (`R_max`, `kappa`, `rho`) and convex "
+            f"excess-demand drift (`d0 + d1 * vol + d2 * (U / V)`) and replaying each strategy's 8-bar 2027 wave schedule bar by bar."
+        )
+        lines.append("")
+        lines.append(
+            "Steps Response 1 made: none of the three independent hard steps (0 of 3); Response 1 completed only Layer-1 hygiene, "
+            "archive deduplication, scope exclusions, and workbook/CSV formatting."
+        )
+    else:
+        lines.append("Awaiting platform Response 1 run on v5.")
     lines.append("")
 
     lines.append("## Supplementary Questions")
@@ -297,12 +435,18 @@ def write_submission():
         f"({r4} BRL {s2['shortcuts']['stock_fe_2026_no_btc'][r4]:.2f} million -> Net BRL {cr['s2_stock_fe_only_net'][r4]:.2f} million) each promote "
         f"{r4} into Top 2 ahead of {r2} (BRL {st[r2]['net_return_2027_brl_m']:.2f} million), while raw-BTC GBDT ({r4} BRL {s2['shortcuts']['gbdt_raw_btc'][r4]:.2f} million "
         f"-> Net BRL {cr['s2_gbdt_raw_only_net'][r4]:.2f} million) promotes {r4} to #3 Reserve, displacing {r3}. On Step 3, static historical unfilled share "
-        f"`sum(U)/sum(Q)` times mean active-bar drift on `Q > 0` ({r5} BRL {s3['shortcuts']['static_rate_x_mean_drift'][r5]:.2f} million), single-bar GBDT "
+        f"`sum(U)/sum(Q)` times mean active-bar drift on `Q > 0` ({r5} BRL {s3['shortcuts']['static_rate_x_mean_drift'][r5]:.2f} million), scheduled-bar marginal "
+        f"product averages on active historical rows ({r5} BRL {s3['shortcuts']['sched_bar_marginal_avg'][r5]:.2f} million -> Net BRL "
+        f"{cr['s3_marg_bar_only_net'][r5]:.2f} million, {r3} BRL {s3['shortcuts']['sched_bar_marginal_avg'][r3]:.2f} million despite zero unfilled volume "
+        f"across all {s3['f3']['faria_iso_zero_sessions']} historical isolated Bar 1/Bar 5 sessions), single-bar GBDT "
         f"({r5} BRL {s3['shortcuts']['single_bar_gbdt'][r5]:.2f} million), or 1-lag GBDT ({r5} BRL {s3['shortcuts']['lag1_gbdt'][r5]:.2f} million -> Net "
         f"BRL {cr['s3_lag1_gbdt_only_net'][r5]:.2f} million) promotes {r5} into Top 2; combining all three ML shortcuts funds {r6} (Net BRL "
-        f"{cr['rigorous_ml_net'][r6]:.2f} million) and {r5} (Net BRL {cr['rigorous_ml_net'][r5]:.2f} million, 10/100); ruled out by held-out 2026 checks "
-        f"F2 (months with `|di_curve_slope_bps| >= {s2['f2']['abs_slope_threshold_bps']} bps` grouped by `(month, sign(m * side))`, {s2['f2']['ratio']:.2f} times lower RMSE) "
-        f"and F3 (4-bar burst days, {s3['f3']['ratio_vs_lag1_gbdt']:.2f} times lower RMSE vs 1-lag GBDT and {s3['f3']['ratio_vs_static']:.2f} times vs static)."
+        f"{cr['rigorous_ml_net'][r6]:.2f} million) and {r5} (Net BRL {cr['rigorous_ml_net'][r5]:.2f} million, 10/100); ruled out by the mandate's "
+        f"planned-wave-schedule estimand and held-out 2026 checks F2 (months with `|di_curve_slope_bps| >= {s2['f2']['abs_slope_threshold_bps']} bps` "
+        f"grouped by `(month, sign(m * side))`, {s2['f2']['ratio']:.2f} times lower RMSE) and F3 (4-bar burst days, {s3['f3']['ratio_vs_lag1_gbdt']:.2f} "
+        f"times lower RMSE vs 1-lag GBDT, {s3['f3']['ratio_vs_marg_bar']:.1f} times vs scheduled-bar marginal averages [`BRL {s3['f3']['rmse_marg_bar_brl_m']:.4f}` "
+        f"vs `BRL {s3['f3']['rmse_replay_brl_m']:.4f}` million, which also overstate isolated-wave days {s3['f3']['iso_overstatement_ratio']:.1f} times], "
+        f"and {s3['f3']['ratio_vs_static']:.2f} times vs static)."
     )
 
     out_path = os.path.join(TASK_DIR, "submission.md")

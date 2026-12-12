@@ -895,6 +895,14 @@
         "Moema Earnings Drift": 0.4116,
         "Bela Vista Momentum": 0.7309
       },
+      "sched_bar_marginal_avg": {
+        "Itaim Mean-Reversion": 2.376,
+        "Brooklin Pair-Arb": 2.3973,
+        "Faria Lima Dispersion": 1.2469,
+        "Vila Olimpia Carry": 2.2894,
+        "Moema Earnings Drift": 2.5721,
+        "Bela Vista Momentum": 5.8904
+      },
       "single_bar_gbdt": {
         "Itaim Mean-Reversion": 5.7396,
         "Brooklin Pair-Arb": 0.0061,
@@ -937,8 +945,12 @@
       "rmse_replay_brl_m": 0.00106,
       "rmse_lag1_gbdt_brl_m": 0.02933,
       "rmse_static_brl_m": 0.06149,
+      "rmse_marg_bar_brl_m": 0.05002,
       "ratio_vs_lag1_gbdt": 27.64,
       "ratio_vs_static": 57.93,
+      "ratio_vs_marg_bar": 47.1,
+      "iso_overstatement_ratio": 43.8,
+      "faria_iso_zero_sessions": 200,
       "n_burst_days_2026": 226
     }
   },
@@ -1024,6 +1036,14 @@
       "Vila Olimpia Carry": 6.7253,
       "Moema Earnings Drift": 10.2191,
       "Bela Vista Momentum": 29.0806
+    },
+    "s3_marg_bar_only_net": {
+      "Itaim Mean-Reversion": 28.1067,
+      "Brooklin Pair-Arb": 22.4356,
+      "Faria Lima Dispersion": 16.6916,
+      "Vila Olimpia Carry": 4.5441,
+      "Moema Earnings Drift": 7.8402,
+      "Bela Vista Momentum": 26.4397
     }
   },
   "summary_metrics": {

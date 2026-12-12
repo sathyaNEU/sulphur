@@ -662,8 +662,10 @@ def run_analysis(target_dir):
         "S3_v07_nls_25_26_replay", "S3_v08_nls_26_only_replay", "S3_v09_nls_25_26_fit_all_rep",
         "S3_v10_huber_25_26_replay", "S3_v11_l1_per_strat_drift", "S3_v12_pool_res_params",
     ]}
-    riv3 = {k: {} for k in ["static_rate_x_mean_drift", "single_bar_gbdt", "lag1_gbdt", "one_fact_replay_mean_drift", "over_zero_refill"]}
-    f3_sq_r, f3_sq_g1, f3_sq_st, f3_n = 0.0, 0.0, 0.0, 0
+    riv3 = {k: {} for k in ["static_rate_x_mean_drift", "sched_bar_marginal_avg", "single_bar_gbdt", "lag1_gbdt", "one_fact_replay_mean_drift", "over_zero_refill"]}
+    f3_sq_r, f3_sq_g1, f3_sq_st, f3_sq_mb, f3_n = 0.0, 0.0, 0.0, 0.0, 0
+    iso_act_sum, iso_mb_sum, iso_n = 0.0, 0.0, 0
+    faria_iso_zero_n = 0
 
     for s in strategies:
         d = s3_mats[s]
@@ -694,6 +696,18 @@ def run_analysis(target_dir):
         u_rate = float(np.sum(U) / np.sum(Q))
         mdr = float(np.mean(dr[Q > 0]))
         riv3["static_rate_x_mean_drift"][s] = float(np.sum(Q27) * (trading_days_2027 / nd) * u_rate * mdr / 1e4)
+        # Scheduled-bar marginal product average (active rows Q > 0 per strategy x bar, summed on active 2027 bars)
+        mb_bar = np.array([float(np.mean((U[:, b] * dr[:, b])[Q[:, b] > 0])) for b in range(8)])
+        riv3["sched_bar_marginal_avg"][s] = float(np.sum(mb_bar[waves[s] > 0]) * trading_days_2027 / 1e4)
+        if s == "Faria Lima Dispersion":
+            # Historical isolated Bar 1 / Bar 5 sessions (at most 1 active bar or non-adjacent Bar 1 & Bar 5 with zero unfilled)
+            b1_iso = (Q[:, 0] > 0) & (Q[:, 1] == 0)
+            b5_iso = (Q[:, 4] > 0) & (Q[:, 3] == 0) & (Q[:, 5] == 0)
+            # Sessions where active bars are isolated (no adjacent active bars) and include Bar 1 or Bar 5
+            adj = np.any((Q[:, :-1] > 0) & (Q[:, 1:] > 0), axis=1)
+            iso_b15 = (~adj) & ((Q[:, 0] > 0) | (Q[:, 4] > 0))
+            faria_iso_zero_n = int(np.sum(iso_b15 & (np.sum(U, axis=1) == 0.0)))
+
         bars_g = np.tile(np.arange(8), (nd, 1))
         X_sb = np.column_stack([Q.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
         X_sb27 = np.column_stack([Q27.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
@@ -713,13 +727,14 @@ def run_analysis(target_dir):
         riv3["one_fact_replay_mean_drift"][s] = float(np.sum(U27_g) * mdr / 1e4 * (trading_days_2027 / nd))
         riv3["over_zero_refill"][s] = _s3_cost(Q27, V, vol, rm2, kp2, 0.0, bd_pool_ols)
 
-        # F3 held-out 2026 burst days
+        # F3 held-out 2026 burst days & isolated-wave days
         rm24, kp24, rh24 = _fit_reservoir(Q[:500], V[:500], U[:500], "l2")
         bd24 = _fit_drift(vol[:500], U[:500], V[:500], dr[:500], "ols")
         gbu1_24 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1[:500 * 8], U[:500].ravel())
         gbd1_24 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1[:500 * 8], dr[:500].ravel())
         ur24 = float(np.sum(U[:500]) / np.sum(Q[:500]))
         mdr24 = float(np.mean(dr[:500][Q[:500] > 0]))
+        mb24 = np.array([float(np.mean((U[:500, b] * dr[:500, b])[Q[:500, b] > 0])) for b in range(8)])
         burst26 = np.sum(Q[500:] > 0, axis=1) >= 4
         Qb, Vb, volb, Ub, drb = Q[500:][burst26], V[500:][burst26], vol[500:][burst26], U[500:][burst26], dr[500:][burst26]
         act_c = np.sum(Ub * drb / 1e4, axis=1)
@@ -730,10 +745,19 @@ def run_analysis(target_dir):
         Xb = np.column_stack([Qb.ravel(), Qbl1.ravel(), Vb.ravel(), volb.ravel(), np.tile(np.arange(8), (ndb, 1)).ravel()])
         pr_gb1 = np.sum((np.clip(gbu1_24.predict(Xb), 0, None) * gbd1_24.predict(Xb) / 1e4).reshape(ndb, 8), axis=1)
         pr_st = np.sum(Qb, axis=1) * ur24 * mdr24 / 1e4
+        pr_mb = np.sum((Qb > 0) * mb24[None, :], axis=1) / 1e4
         f3_sq_r += float(np.sum((act_c - pr_res) ** 2))
         f3_sq_g1 += float(np.sum((act_c - pr_gb1) ** 2))
         f3_sq_st += float(np.sum((act_c - pr_st) ** 2))
+        f3_sq_mb += float(np.sum((act_c - pr_mb) ** 2))
         f3_n += ndb
+        # 2026 isolated-wave days (no adjacent active bars)
+        iso26 = ~np.any((Q[500:, :-1] > 0) & (Q[500:, 1:] > 0), axis=1)
+        if np.any(iso26):
+            Qi, Ui, dri = Q[500:][iso26], U[500:][iso26], dr[500:][iso26]
+            iso_act_sum += float(np.sum(Ui * dri / 1e4))
+            iso_mb_sum += float(np.sum((Qi > 0) * mb24[None, :] / 1e4))
+            iso_n += int(np.sum(iso26))
 
     # ================= COMBINE & CARTESIAN SWEEP =================
     def _net(c1, c2, c3):
@@ -795,6 +819,7 @@ def run_analysis(target_dir):
     f3_rmse_res = math.sqrt(f3_sq_r / f3_n)
     f3_rmse_gb1 = math.sqrt(f3_sq_g1 / f3_n)
     f3_rmse_st = math.sqrt(f3_sq_st / f3_n)
+    f3_rmse_mb = math.sqrt(f3_sq_mb / f3_n)
 
     return {
         "as_of": "2026-12-31",
@@ -875,8 +900,12 @@ def run_analysis(target_dir):
                 "rmse_replay_brl_m": round(f3_rmse_res, 5),
                 "rmse_lag1_gbdt_brl_m": round(f3_rmse_gb1, 5),
                 "rmse_static_brl_m": round(f3_rmse_st, 5),
+                "rmse_marg_bar_brl_m": round(f3_rmse_mb, 5),
                 "ratio_vs_lag1_gbdt": round(f3_rmse_gb1 / max(f3_rmse_res, 1e-9), 2),
                 "ratio_vs_static": round(f3_rmse_st / max(f3_rmse_res, 1e-9), 2),
+                "ratio_vs_marg_bar": round(f3_rmse_mb / max(f3_rmse_res, 1e-9), 1),
+                "iso_overstatement_ratio": round(iso_mb_sum / max(iso_act_sum, 1e-9), 1),
+                "faria_iso_zero_sessions": int(faria_iso_zero_n),
                 "n_burst_days_2026": int(f3_n),
             },
         },
@@ -900,6 +929,7 @@ def run_analysis(target_dir):
             "s2_stock_fe_only_net": {s: round(v, 4) for s, v in _net(g1, riv2["stock_fe_2026_no_btc"], g3).items()},
             "s2_gbdt_raw_only_net": {s: round(v, 4) for s, v in _net(g1, riv2["gbdt_raw_btc"], g3).items()},
             "s3_lag1_gbdt_only_net": {s: round(v, 4) for s, v in _net(g1, g2, riv3["lag1_gbdt"]).items()},
+            "s3_marg_bar_only_net": {s: round(v, 4) for s, v in _net(g1, g2, riv3["sched_bar_marginal_avg"]).items()},
         },
     }
 
