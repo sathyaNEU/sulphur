@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """task34/generator/metadata.py: Write task34/metadata.json outside target/ with per-file
 source, pull date, license, distractor_files, as_of, stated_inputs, and field_terms.
-Zero graded figures and zero method or author vocabulary (leak.py sweep 13 clean).
+Zero graded figures, zero threshold numbers, and zero method or author vocabulary.
 """
 import json
 import os
@@ -25,9 +25,9 @@ def write_metadata():
     meta = {
         "as_of": WD.AS_OF,
         "decision": (
-            "Allocating the SEK 900 million 2027 SME credit-expansion budget of Svealand Kredit- och "
-            "Handelsbank AB in three equal SEK 300 million sleeves across seven Swedish regional "
-            "commercial desks under SKH-CRD-2027"
+            f"Allocating the SEK 900 million 2027 SME credit-expansion budget of {WD.ORG_NAME} "
+            f"in three equal SEK 300 million sleeves across seven Swedish regional commercial desks "
+            f"under {WD.BRIEF_CODE}"
         ),
         "deliverables": [
             WD.GOLDEN_FILES["csv"],
@@ -40,77 +40,71 @@ def write_metadata():
             "3", "7", "12", "100", "200", "200.0", "300", "300.0", "900", "900.0",
             "0.00", "0.30", "0.35", "0.56", "0.60", "0.65",
             "16.80", "21.00", "22.75",
-            "400.0", "459.5", "507.1", "534.6", "590.8", "621.8", "784.6",
+            "391.2", "448.7", "491.1", "505.0", "603.9", "623.2", "753.7",
         ],
         "field_terms": [
-            "Svealand", "SKH-CRD-2027", "SEK", "LGD", "PD", "SME", "SPV", "UC",
-            "LTV", "DSCR", "IRB", "Nordic", "Uppsala", "Linkoping", "Malmo",
+            "Svealand", WD.BRIEF_CODE, "SEK", "LGD", "PD", "SME", "SPV", "UC",
+            "LTV", "DSCR", "Nordic", "Skatteverket", "Uppsala", "Linkoping", "Malmo",
             "Umea", "Orebro", "Jonkoping", "Karlstad",
         ],
         "files": {
-            F["standard_pdf"]: {
-                "covers": "Binding commercial credit governance standard SKH-CRD-2027 establishing regional desk perimeter, SEK 900M equal-sleeve allocation rule, net credit spread formula, and sub-book default definitions",
+            F["brief_pdf"]: {
+                "covers": f"Board credit allocation brief {WD.BRIEF_CODE} stating regional desk perimeter, budget placement rule, net credit spread identity, sub-book default definitions, and required deliverables",
                 "pulled": "2026-12-18",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["closeout_pdf"]: {
-                "covers": "Operational year-end 2026 Regional Corporate Banking memorandum summarizing historical realized regional default rates and year-end exposure counts alphabetically",
-                "pulled": "2027-01-09",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["audit_txt"]: {
-                "covers": "Internal credit audit correspondence confirming the 31 December 2026 books-close date, 12 January 2027 archive freeze, policy version sign-off, and Board deliverable timetable",
+            F["review_pdf"]: {
+                "covers": "Operational year-end 2026 Regional Corporate Banking review summarizing historical realized regional default percentages and active facility counts alphabetically",
                 "pulled": "2027-01-11",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["params_xlsx"]: {
-                "covers": "Approved 2027 regional net lending margins, sub-book weights and LGDs (APPROVED_2027), superseded 2026 draft schedule (DRAFT_2026), 2027 working-capital cohort counts, and regional desk crosswalk",
+                "covers": "Approved 2027 regional net lending margins, commercial sub-book weights and LGDs, and baseline 2027 allocation parameters",
                 "pulled": "2026-12-14",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["wc_waves_csv"]: {
-                "covers": "2022 to 2026 loan-level SME working-capital origination ledger with UC credit tier, standardized credit score, equity ratio, origination date, and realized 12-month default flag",
-                "pulled": "2027-01-06",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["wc_universe_csv"]: {
-                "covers": "31 December 2026 regional SME commercial deposit universe counts by region and UC credit tier across legacy banked, 2022 to 2026 originated, and unbanked segments",
+            F["wc_closed_csv"]: {
+                "covers": "2022 to 2025 year-end SME working-capital overdraft snapshots recording committed limits, year-end net drawn balances, credit scores, equity ratios, and next-year default status",
                 "pulled": "2027-01-05",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["wc_unbanked_csv"]: {
-                "covers": "31 December 2026 account-level roster of unbanked eligible Swedish SME commercial deposit clients with UC tier, standardized UC score, equity ratio, and average deposit balance",
-                "pulled": "2027-01-06",
+            F["wc_active_csv"]: {
+                "covers": "31 December 2026 performing SME working-capital overdraft facilities across seven Swedish regional commercial desks",
+                "pulled": "2027-01-05",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["wc_flows_csv"]: {
+                "covers": "2022 to 2026 dated commercial operating-account clearing entries recording supplier settlements, tax remittances, and customer operating receipts in SEK",
+                "pulled": "2027-01-05",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["macro_csv"]: {
-                "covers": "Quarterly and annual Swedish SME credit-stress macroeconomic index from 2022 through 2026 alongside the approved 2027 neutral policy baseline",
-                "pulled": "2027-01-05",
+                "covers": "Quarterly and annual Swedish SME credit-stress macroeconomic index from 2022 through 2026 alongside the approved 2027 neutral baseline",
+                "pulled": "2027-01-04",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["tl_hist_csv"]: {
-                "covers": "2022 to 2025 closed annual cohort panel of active SME term loans with quarterly internal credit grades G1 through G4 and realized next-12-month default indicator",
+                "covers": "2022 to 2025 annual cohort panel of active SME term loans recording quarterly internal credit grades G1 through G4 and realized next-year default status",
                 "pulled": "2027-01-07",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["tl_2026_csv"]: {
                 "covers": "31 December 2026 active SME term-loan portfolio across seven regional desks recording 2026 Q1 through Q4 quarterly internal credit grades",
-                "pulled": "2027-01-08",
+                "pulled": "2027-01-07",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["cre_hist_csv"]: {
-                "covers": "2022 to 2025 closed annual panel of Swedish commercial real estate SPV credit exposures with parent holding-group linkage, LTV, DSCR, own maturity flag, and realized 12-month default indicator",
-                "pulled": "2027-01-09",
+                "covers": "2022 to 2025 annual panel of Swedish commercial real estate SPV credit exposures with parent holding-group linkage, LTV, DSCR, own maturity indicator, and next-year default status",
+                "pulled": "2027-01-08",
                 "source": SOURCE,
                 "license": LIC,
             },
@@ -122,25 +116,31 @@ def write_metadata():
             },
             F["cre_parents_csv"]: {
                 "covers": "2022 to 2026 year-end Swedish commercial property holding-group register recording consolidated property assets and liquidity capacity in SEK millions",
-                "pulled": "2027-01-09",
+                "pulled": "2027-01-08",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["cre_maturity_csv"]: {
                 "covers": "Quarterly consolidated bank syndicate and Nordic corporate bond debt maturity schedule by parent holding group across eight forward quarters for each year-end snapshot",
-                "pulled": "2027-01-10",
+                "pulled": "2027-01-11",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["dist_branch_csv"]: {
                 "covers": "Year-end 2026 regional branch commercial and operations headcount, leased office area in square meters, annual premises costs, and lease expiry quarters",
-                "pulled": "2027-01-12",
+                "pulled": "2027-01-07",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["dist_mortgage_xlsx"]: {
                 "covers": "2026 Swedish retail residential home-loan arrears benchmark by region and consumer mortgage LTV band",
-                "pulled": "2027-01-04",
+                "pulled": "2027-01-05",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["cutover_txt"]: {
+                "covers": "Internal Credit Risk Validation operational correspondence confirming year-end archive extraction and 12 January 2027 data-room freeze logistics",
+                "pulled": "2027-01-12",
                 "source": SOURCE,
                 "license": LIC,
             },

@@ -1,15 +1,27 @@
 {
   "task": "task34",
-  "date": "2026-12-11",
+  "date": "2026-12-12",
+  "drawn": "2026-12-12",
   "domain": "banking-credit-financial-risk",
   "subdomain": "credit-scoring-pd-modeling",
   "objective": "forecasting",
-  "shape": "13",
+  "shape": "05",
   "answer_shape": "allocation-sensitivity",
-  "weight": "modeling",
+  "weight": "synthesis",
   "areas": [
+    "assembly-reconciliation",
     "missingness-measurement",
     "modeling",
+    "forecasting",
+    "self-verification"
+  ],
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "modeling",
+    "missingness-measurement",
+    "modeling",
+    "forecasting",
     "forecasting",
     "self-verification"
   ],
@@ -17,24 +29,41 @@
     "population",
     "time"
   ],
+  "pattern": [
+    "none"
+  ],
   "generators": [
-    "G8",
+    "G3",
     "G4",
     "G13"
   ],
-  "gate_g": "forecasting",
+  "gate_g": "binding_constraint",
   "decision_type": "allocation_to_total",
   "answer_unit": "set_of_items",
   "stump_strategy": "classification_error",
-  "forum": "trustees_or_governors",
-  "forcing_event": "audit_or_inspection",
+  "stump_class": "analytical",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:wc-cycle-accrual-tl-hmm-cre-prematurity-kernel",
+  "layer1": [
+    "whitespace_and_case_aliases",
+    "duplicate_export_batches",
+    "mixed_date_and_number_formats",
+    "unlabelled_distractor_files"
+  ],
+  "analyst_test": "A strong analyst who cleans every archive and fits a region-FE working-capital scorecard with annual clearing ratios, a 4-quarter lagged term-loan logit, and a parent-linked same-year commercial property shortfall model still misses all three latent structures and funds Jonkoping, Karlstad and Orebro instead of Linkoping, Uppsala and Malmo.",
+  "domain_test": "Pricing 2027 regional SME credit-expansion sleeves against a 200 bps risk-adjusted net credit spread screen turns on overdraft clearing-cycle off-ledger payables, 4-state ordinal credit-rating HMM deconvolution, and commercial property SPV cross-default under Nordic parent debt maturity walls; swapping to non-credit nouns breaks the Basel PD-LGD spread identity and every book's default mechanics.",
+  "forum": "board_of_directors",
+  "forcing_event": "budget_or_appropriation",
   "org_family": "financial_institution",
-  "role_family": "portfolio_manager",
-  "calibration_form": "prior_period_close_out",
-  "context_artifact": "close_out_summary",
+  "role_family": "finance_controller",
+  "calibration_form": "none",
+  "context_artifact": "filed_standard",
+  "decisive_rule_filed": true,
+  "official_decoy": false,
+  "validated_decoy": false,
   "shell": {
     "question form": "where",
-    "second-sentence opener": "each",
+    "second-sentence opener": "credit",
     "deliverable set": "csv+pptx+xlsx"
   },
   "lineage_shells": [
@@ -52,6 +81,11 @@
       "question form": "which",
       "second-sentence opener": "it",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "each",
+      "deliverable set": "csv+pptx+xlsx"
     }
   ],
   "world": {
@@ -59,40 +93,49 @@
     "currency": "SEK",
     "invented_names": [
       "Svealand Kredit- och Handelsbank AB",
-      "SKH-CRD-2027",
-      "Svealand Commercial Credit Standard 2027",
+      "SKH-2027-CAF",
+      "Svealand 2027 SME Credit Allocation Brief",
       "Nordic Debt Maturity Register",
       "Svealand SME Expansion Programme"
     ],
     "people": [
       "Oscar Berg",
       "Marie Stromberg",
-      "Kenneth Larsson",
+      "Malte Lindqvist",
       "Dagmar Hansson"
     ]
   },
   "spine": {
     "entity": "regional_sme_credit_book",
-    "grain": "borrower_origination_wave_and_quarterly_rating_panel_and_spv_parent_group",
-    "horizon": "2022 to 2026 history, 2027 12-month expansion and portfolio forecast"
+    "grain": "overdraft_clearing_cycle_and_quarterly_rating_panel_and_spv_parent_group",
+    "horizon": "2022 to 2026 history, 2027 12-month credit book forecast"
   },
   "deliverables": [
-    "csv",
-    "pptx",
-    "xlsx"
+    "regional_pd_and_spread_2027.csv",
+    "svealand_sme_allocation_2027.xlsx",
+    "svealand_credit_committee_2027.pptx"
   ],
-  "driver": "2027 SEK 900M SME credit-expansion allocation across seven Swedish regional books depends on three strictly independent latent PD structures whose standard scorecards pass historical calibration checks yet invert the top-3 allocation: finite-pool cream-skimming depletion across pre-2022 and 2022-2026 unbanked deposit waves, 4-state Hidden Markov deconvolution of diverging 2026 symmetric ordinal rating misclassification noise, and commercial property SPV cross-default driven by parent-group unrefinanced debt walls 3 to 15 months ahead of maturity.",
+  "niche": "Swedish regional SME commercial lending credit-scoring and 2027 capital-allocation PD forecasting across overdraft clearing-cycle obligations, quarterly internal term-loan ratings, and parent-linked commercial property SPVs",
+  "driver": "Allocating a fixed SEK 900 million 2027 credit budget across seven regional books against a 200 bps net spread screen requires recovering three unobserved risk states from separate records: off-ledger supplier and tax liabilities accrued since each borrower's own clearing dates on year-end overdraft snapshots, true latent credit grades deconvolved from diverging 2026 symmetric ordinal rating misclassification noise, and commercial property SPV cross-default driven by parent-group unrefinanced debt walls 3 to 15 months ahead of maturity.",
+  "stump": "A competent solver fits a standard overdraft scorecard with annual clearing ratios on working capital, a 4-quarter lagged logistic model on noisy 2026 term-loan grades, and a same-year 2027 parent shortfall model on commercial property SPVs, passing historical calibration yet funding Jonkoping, Karlstad and Orebro instead of Linkoping, Uppsala and Malmo.",
+  "differentiation": {
+    "task34": "Architecture 5 is a surgical Step-1-only legal upgrade replacing Architecture 4's closed OS-02/OS-27 deposit-pool depletion with open uncounted_state_rebuilt_from_own_cycle overdraft clearing-cycle accrual reconstruction while freezing proven 0/25 open Steps 2 and 3 byte-for-byte from Architecture 4."
+  },
   "skeleton": {
-    "decision_form": "allocation_under_budget",
+    "decision_form": "top_k_with_screen_runner_up",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "target_subset_selected_by_score",
-      "depleting_stock_of_easy_cases",
+      "uncounted_state_rebuilt_from_own_cycle",
       "transitions_inflated_by_response_error",
-      "response_before_the_trigger",
-      "term_ended_by_another_units_event"
+      "response_before_the_trigger"
+    ],
+    "mechanisms": [
+      "sme_overdraft_unbilled_supplier_and_vat_clearing_cycle_accrual",
+      "symmetric_ordinal_rating_noise_hmm_deconvolution",
+      "spv_parent_pre_maturity_refinancing_shortfall_kernel"
     ],
     "detection": [
-      "residual_by_subgroup",
+      "second_source_at_other_grain",
       "naive_ignores_what_it_should_depend_on",
       "record_time_against_event_time"
     ],
@@ -105,22 +148,15 @@
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "frame_or_roster",
+      "second_grain_source",
       "panel_or_survey_sample",
       "reference_register",
-      "second_grain_source",
       "schedule_or_plan",
       "early_readout_decoy",
       "unused_distractor"
-    ],
-    "answer_pattern": "each_correction_alone_flips",
-    "mechanisms": [
-      "finite_pool_sme_deposit_cream_skimming_depletion",
-      "symmetric_ordinal_rating_noise_hmm_deconvolution",
-      "spv_parent_pre_maturity_refinancing_shortfall_kernel"
     ]
   },
-  "architecture": 4,
+  "architecture": 5,
   "architecture_spent": false,
   "lineage": [
     {
@@ -327,13 +363,97 @@
         ]
       },
       "outcome": "REDESIGN (arch3 Response 1 scored 0.58; S2 appraisal de-smoothing R144 and S3 Vasicek binomial-mixture MLE R145 solved on sight; only S1 missed)"
+    },
+    {
+      "architecture": "v4",
+      "date": "2026-12-11",
+      "subdomain": "credit-scoring-pd-modeling",
+      "objective": "forecasting",
+      "shape": "13",
+      "answer_shape": "allocation-sensitivity",
+      "weight": "modeling",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "generators": [
+        "G8",
+        "G4",
+        "G13"
+      ],
+      "gate_g": "forecasting",
+      "decision_type": "allocation_to_total",
+      "stump_strategy": "classification_error",
+      "forum": "trustees_or_governors",
+      "forcing_event": "audit_or_inspection",
+      "org_family": "financial_institution",
+      "role_family": "portfolio_manager",
+      "calibration_form": "prior_period_close_out",
+      "context_artifact": "close_out_summary",
+      "driver": "2027 SEK 900M SME credit-expansion allocation across seven Swedish regional books depends on three strictly independent latent PD structures whose standard scorecards pass historical calibration checks yet invert the top-3 allocation: finite-pool cream-skimming depletion across pre-2022 and 2022-2026 unbanked deposit waves, 4-state Hidden Markov deconvolution of diverging 2026 symmetric ordinal rating misclassification noise, and commercial property SPV cross-default driven by parent-group unrefinanced debt walls 3 to 15 months ahead of maturity.",
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "lessons": [
+          "target_subset_selected_by_score",
+          "depleting_stock_of_easy_cases",
+          "transitions_inflated_by_response_error",
+          "response_before_the_trigger",
+          "term_ended_by_another_units_event"
+        ],
+        "detection": [
+          "residual_by_subgroup",
+          "naive_ignores_what_it_should_depend_on",
+          "record_time_against_event_time"
+        ],
+        "moves": [
+          "fit_on_producing_state_read_at_target",
+          "em_latent_fit",
+          "lead_lag_sum_with_robust_errors",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "frame_or_roster",
+          "panel_or_survey_sample",
+          "reference_register",
+          "second_grain_source",
+          "schedule_or_plan",
+          "early_readout_decoy",
+          "unused_distractor"
+        ],
+        "answer_pattern": "each_correction_alone_flips",
+        "mechanisms": [
+          "finite_pool_sme_deposit_cream_skimming_depletion",
+          "symmetric_ordinal_rating_noise_hmm_deconvolution",
+          "spv_parent_pre_maturity_refinancing_shortfall_kernel"
+        ]
+      },
+      "shell": {
+        "question form": "where",
+        "second-sentence opener": "each",
+        "deliverable set": "csv+pptx+xlsx"
+      },
+      "world": {
+        "geography": "Sweden (seven regional SME commercial lending desks in Uppsala, Linkoping, Malmo, Umea, Orebro, Jonkoping and Karlstad)",
+        "currency": "SEK",
+        "invented_names": [
+          "Svealand Kredit- och Handelsbank AB",
+          "SKH-CRD-2027",
+          "Svealand Commercial Credit Standard 2027",
+          "Nordic Debt Maturity Register",
+          "Svealand SME Expansion Programme"
+        ],
+        "people": [
+          "Oscar Berg",
+          "Marie Stromberg",
+          "Kenneth Larsson",
+          "Dagmar Hansson"
+        ]
+      },
+      "fate": "upgraded 2026-12-12 to v5 (surgical Step-1-only legal upgrade): v4 passed Holistic Audit v6 at 5/5 and stumped Response 1 at 22.5/100 (0.08 holistic, 0/3 funded desks matched), with Steps 2 and 3 100% open (0/25 each), but Step 1 relied on closed strategies OS-02/OS-27 under the 2026-12-11 ruling"
     }
   ],
-  "notes": "Full Architecture 4 refresh for task34 in Sweden (SEK), Svealand Kredit- och Handelsbank AB, credit-scoring-pd-modeling / forecasting, Level 5 all-hard (25/25/25 + 15 REC + 10 IF) proved in generator/core.py.",
-  "decisive_rule_filed": true,
-  "official_decoy": false,
-  "validated_decoy": false,
-  "niche": "Swedish regional SME commercial lending credit-scoring and 2027 capital-expansion PD forecasting across working-capital cross-sell pools, quarterly internal term-loan ratings, and parent-linked commercial property SPVs",
-  "stump": "A competent solver fits standard Basel IRB scorecards on the 2022-2026 working-capital originations, applies 2022-2025 empirical grade PDs or 4-quarter lagged logits to 2026Q4 term-loan grades, and scores commercial real estate SPVs on standalone LTV/DSCR or same-year 2027 parent debt maturities, passing every historical calibration check yet filing Orebro, Jonkoping and Karlstad instead of Uppsala, Linkoping and Malmo.",
-  "registered": "2026-12-11T20:55:41Z"
+  "notes": "Architecture 5 surgical Step-1-only legal upgrade for task34: replaces closed Step 1 with open lesson uncounted_state_rebuilt_from_own_cycle while freezing proven 0/25 open Steps 2 and 3 byte-for-byte from Arch 4.",
+  "registered": "2026-12-12T04:24:45Z"
 }

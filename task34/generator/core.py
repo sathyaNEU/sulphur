@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""task34 Architecture 4 core model (Svealand Kredit- och Handelsbank AB, Sweden, SEK).
+"""task34 Architecture 5 core model (Svealand Kredit- och Handelsbank AB, Sweden, SEK).
 
-Proves three strictly independent all-hard analytical stumps (Level 5: 25/25/25 + 15 REC + 10 IF)
-for 2027 SME credit-expansion capital allocation (SEK 900M budget in three SEK 300M regional sleeves):
+Surgical Step-1-only legal upgrade over Architecture 4 (preserving proven 0/25 open Steps 2 and 3
+100% byte-for-byte). Proves three strictly independent all-hard open analytical stumps
+(Level 5: 25/25/25 + 15 REC + 10 IF) for 2027 SME credit-expansion capital allocation
+(SEK 900M budget in three equal SEK 300M regional sleeves clearing a 200 bps net spread hurdle):
 
-  Step 1 (S1, axis='who'):  Working-Capital SME expansion PD via finite-pool cream-skimming depletion
-                            integrated over each (region x UC-tier) 2027 forward penetration interval
-                            accounting for pre-2022 legacy banked SMEs in the regional deposit universe.
+  Step 1 (S1, axis='unit'): Working-Capital SME overdraft book 2027 PD via cycle-rebuilt off-ledger
+                            supplier-batch and Skatteverket VAT clearing accruals
+                            (open lesson: uncounted_state_rebuilt_from_own_cycle).
   Step 2 (S2, axis='what'): SME Term-Loan portfolio PD via 4-state Hidden Markov deconvolution of
                             2022-2025 latent credit dynamics and diverging 2026 regional symmetric
-                            ordinal rating misclassification noise.
+                            ordinal rating misclassification noise (FROZEN byte-for-byte from Arch 4).
   Step 3 (S3, axis='when'): Commercial Real Estate SPV portfolio PD via parent-group cross-default
-                            pre-maturity refinancing shortfall peaking 3-15 months before debt maturity.
+                            pre-maturity refinancing shortfall peaking 3-15 months before debt maturity
+                            (FROZEN byte-for-byte from Arch 4).
 
 Ends on sys.exit(corelib.run(spec)). Stage 3 imports world_wc, world_tl, world_cre directly.
 """
@@ -39,7 +42,7 @@ REGION_NAMES = {
     "KRL": "Karlstad",
 }
 
-# Filed policy parameters (SKH-CRD-2027.pdf and book_parameters_2027.xlsx)
+# Filed policy parameters (SKH_2027_SME_Credit_Allocation_Brief.pdf and book_parameters_2027.xlsx)
 BUDGET_SEKM = 900.0
 SLEEVE_SEKM = 300.0
 TOP_K = 3
@@ -69,179 +72,223 @@ def norm_ppf(p):
 
 
 # =============================================================================
-# STEP 1: SME WORKING-CAPITAL EXPANSION BOOK (WC, Archive 1, Axis='who')
-# Depleting pool of unbanked commercial deposit SMEs under soft-signal screening
+# STEP 1: SME WORKING-CAPITAL OVERDRAFT BOOK (WC, Archive 1, Axis='unit')
+# Open lesson: uncounted_state_rebuilt_from_own_cycle
+# Year-end net operating-account overdraft snapshots omit off-ledger accrued
+# trade-supplier batch and Skatteverket VAT/payroll liabilities accumulated
+# since each borrower's own recurring clearing dates.
 # =============================================================================
 
-WC_TIERS = ("T1", "T2", "T3")
-WC_YEARS = (2022, 2023, 2024, 2025, 2026)
-WC_MACRO = {2022: 0.04, 2023: 0.32, 2024: 0.42, 2025: 0.06, 2026: -0.26, 2027: 0.00}
+WC_SNAP_YEARS = (2022, 2023, 2024, 2025)
+# Macro credit-stress index keyed by performance_year = snapshot_year + 1 (2023-2026 closed; 2027 baseline 0.00)
+WC_MACRO_PERF = {2023: 0.32, 2024: 0.42, 2025: 0.06, 2026: -0.18, 2027: 0.00}
 
-WC_UNIVERSE_N = {
-    "UPP": 21418,
-    "LNK": 19242,
-    "MLM": 19616,
-    "UME": 18884,
-    "ORB": 19164,
-    "JNK": 19976,
-    "KRL": 19452,
+WC_N_HIST = {
+    "UPP": 820,
+    "LNK": 790,
+    "MLM": 810,
+    "UME": 760,
+    "ORB": 800,
+    "JNK": 810,
+    "KRL": 780,
 }
 
-WC_TIER_SHARES = {
-    "UPP": (0.30, 0.42, 0.28),
-    "LNK": (0.36, 0.42, 0.22),
-    "MLM": (0.36, 0.42, 0.22),
-    "UME": (0.34, 0.42, 0.24),
-    "ORB": (0.44, 0.38, 0.18),
-    "JNK": (0.38, 0.40, 0.22),
-    "KRL": (0.36, 0.42, 0.22),
+WC_N_2027 = {
+    "UPP": 1120,
+    "LNK": 1060,
+    "MLM": 1090,
+    "UME": 980,
+    "ORB": 1140,
+    "JNK": 1080,
+    "KRL": 1040,
 }
 
-# Non-additive (region x tier) pre-2022 legacy penetration (different Swedish regional desks historically
-# focused cross-sell on different SME tiers!), giving huge orthogonal variation in q after projecting out
-# BOTH region_FE and tier_FE (collapsing VIF(q | region_FE + tier_FE) from ~45 to < 2 on EVERY seed!)
-WC_PRE22_CELL = {
-    "UPP": (0.14, 0.05, 0.03),   # low overall (~0.07) -> UPP stays prime!
-    "LNK": (0.09, 0.19, 0.35),   # T3-heavy legacy -> breaks tier+region collinearity!
-    "MLM": (0.28, 0.16, 0.07),   # T1-heavy legacy -> breaks tier+region collinearity with tight spread!
-    "UME": (0.04, 0.06, 0.14),   # lowest overall (~0.07) -> over-correction guard!
-    "ORB": (0.28, 0.21, 0.09),   # moderate-low legacy (~0.22) -> big 2027 expansion jump into tail!
-    "JNK": (0.56, 0.38, 0.20),   # high T1/T2 legacy -> T1 hits 0.78 in 2026 -> 100% observed support!
-    "KRL": (0.08, 0.22, 0.42),   # T3-heavy legacy -> orthogonal to JNK/MLM!
+# Active 2026Q4 regional profiles: (u_true_mean, phi_sup_a, phi_sup_b, phi_tax_a, phi_tax_b, turn_scale)
+# UPP: safe true leverage (0.72), late-Dec cleared (phi~0.11) -> high visible u_snap (~0.65)
+# ORB: stretched true leverage (1.08), mid-Oct cleared (phi~0.87) & high clearing turnover -> low visible u_snap (~0.40)
+# UME: safe true leverage (0.76), mid-Oct cleared (phi~0.81) BUT low turnover (0.32x) -> foils raw elapsed-days shortcut
+WC_2027_PROF = {
+    "UPP": (0.72, 1.15, 9.20, 1.15, 9.20, 1.00),
+    "LNK": (0.87, 2.60, 4.40, 2.60, 4.40, 0.96),
+    "MLM": (0.93, 4.00, 4.00, 4.00, 4.00, 1.00),
+    "UME": (0.76, 7.60, 1.80, 7.60, 1.80, 0.32),
+    "ORB": (1.08, 8.80, 1.35, 8.80, 1.35, 1.58),
+    "JNK": (1.02, 5.40, 2.50, 5.40, 2.50, 1.12),
+    "KRL": (0.97, 4.70, 3.30, 4.70, 3.30, 1.04),
 }
 
-WC_WAVES = {
-    "UPP": (0.026, 0.028, 0.028, 0.030, 0.030),  # +0.142
-    "LNK": (0.034, 0.036, 0.036, 0.034, 0.032),  # +0.172
-    "MLM": (0.036, 0.038, 0.038, 0.036, 0.034),  # +0.182
-    "UME": (0.026, 0.028, 0.028, 0.030, 0.030),  # +0.142
-    "ORB": (0.034, 0.033, 0.032, 0.031, 0.030),  # +0.160 (mild historical slope -> Rigorous misses 2027 jump!)
-    "JNK": (0.044, 0.044, 0.042, 0.040, 0.038),  # +0.208 (T1 hits 0.77 in 2026!)
-    "KRL": (0.036, 0.038, 0.038, 0.036, 0.034),  # +0.182
-}
-
-WC_WAVE_2027 = {
-    "UPP": 0.080,
-    "LNK": 0.105,
-    "MLM": 0.165,
-    "UME": 0.075,
-    "ORB": 0.390,
-    "JNK": 0.045,
-    "KRL": 0.105,
-}
-
-WC_ALPHA_TIER = {"T1": -2.06, "T2": -1.72, "T3": -1.38}
-WC_BETA_UC = -0.24
-WC_BETA_EQ = -0.16
-WC_BETA_MACRO = 0.52
-WC_SIGMA_V = 0.92
-WC_RHO_SCREEN = 0.86
+WC_B0 = -3.88
+WC_B_U = 2.30
+WC_B_UC = -0.25
+WC_B_EQ = -0.17
+WC_B_MACRO = 0.44
 
 
-def world_wc(seed=SEED):
-    chunks = {"reg_idx": [], "tier_idx": [], "yr": [], "uc": [], "eq": [], "q_firm": [], "q_wave": [], "y": [], "macro": []}
-    cell_state = {}
-    true_pd27 = {}
+def _sim_clearing_events(rng, n, limit_sek, c_days, s_days, r_daily_L, yr_days, noise_sd=0.055, collect=False):
+    """Simulate recurring integer-SEK clearing batches over a snapshot year ending Dec 31.
+    Every firm has >= 3 events (c_sup in {45,60,90}, c_tax in {60,90,120}), guaranteeing >= 2 inter-event gaps.
+    When collect=True, returns exact (dates, batches_sek) lists so Stage 3 CSVs reproduce core.py to 0.000%.
+    """
+    ann_rate_L = np.zeros(n, dtype=float)
+    gap_rate_L = np.zeros(n, dtype=float)
+    last_rate_L = np.zeros(n, dtype=float)
+    med_rate_L = np.zeros(n, dtype=float)
+    dec_out_L = np.zeros(n, dtype=float)
+    n_events = np.zeros(n, dtype=float)
+    mean_batch_L = np.zeros(n, dtype=float)
+    ev_dates = [] if collect else None
+    ev_batches = [] if collect else None
 
-    for ri, reg in enumerate(REGIONS):
-        rng = np.random.default_rng(seed + 101 + ri * 17)
-        u_reg = WC_UNIVERSE_N[reg]
-        t_shares = WC_TIER_SHARES[reg]
-        n_tiers = [int(round(u_reg * s)) for s in t_shares]
-        n_tiers[1] += u_reg - sum(n_tiers)
-        reg_true_defs_27 = 0.0
-        reg_true_n_27 = 0.0
+    for i in range(n):
+        c = int(c_days[i])
+        s = int(s_days[i])
+        r = float(r_daily_L[i])
+        L = float(limit_sek[i])
+        dates = []
+        d = yr_days - s
+        while d >= 1:
+            dates.append(d)
+            d -= c
+        dates.reverse()
+        if len(dates) >= 3:
+            jit = rng.integers(-1, 2, size=len(dates) - 1)
+            for k in range(len(dates) - 1):
+                dates[k] = max(1, min(dates[k + 1] - 10, dates[k] + int(jit[k])))
+        gaps = [float(c)] + [float(dates[k] - dates[k - 1]) for k in range(1, len(dates))]
+        batches_sek = [float(round(r * g * L * float(np.exp(rng.normal(0.0, noise_sd))))) for g in gaps]
+        batches = [b / L for b in batches_sek]
+        n_ev = len(dates)
+        n_events[i] = n_ev
+        tot = sum(batches)
+        ann_rate_L[i] = tot / float(yr_days)
+        mean_batch_L[i] = tot / n_ev
+        dec_out_L[i] = sum(b for dt, b in zip(dates, batches) if dt > yr_days - 31)
+        span = float(dates[-1] - dates[0])
+        gap_rate_L[i] = sum(batches[1:]) / span
+        ratios = [batches[k] / gaps[k] for k in range(1, n_ev)]
+        last_rate_L[i] = ratios[-1]
+        med_rate_L[i] = float(np.median(ratios))
+        if collect:
+            ev_dates.append(dates)
+            ev_batches.append(batches_sek)
 
-        for ti, tier in enumerate(WC_TIERS):
-            u_cell = n_tiers[ti]
-            uc_z = rng.normal(0.0, 1.0, size=u_cell)
-            eq_z = rng.normal(0.0, 1.0, size=u_cell)
-            v = rng.normal(0.0, 1.0, size=u_cell)
-            zeta = rng.normal(0.0, 1.0, size=u_cell)
-            s = WC_RHO_SCREEN * v + math.sqrt(1.0 - WC_RHO_SCREEN ** 2) * zeta
-            order = np.argsort(-s)
-            uc_z, eq_z, v = uc_z[order], eq_z[order], v[order]
+    return ann_rate_L, gap_rate_L, last_rate_L, med_rate_L, dec_out_L, n_events, mean_batch_L, ev_dates, ev_batches
 
-            pre22 = WC_PRE22_CELL[reg][ti]
-            raw_waves = list(WC_WAVES[reg])
-            raw_w27 = WC_WAVE_2027[reg]
-            tot_raw = pre22 + sum(raw_waves) + raw_w27
-            if tot_raw > 0.82:
-                avail = 0.82 - (pre22 + sum(raw_waves))
-                if avail >= 0.04:
-                    raw_w27 = avail
+
+def world_wc(seed=SEED, return_events=False):
+    rng = np.random.default_rng(seed + 101)
+
+    def gen_block(is_2027):
+        cols = [
+            "reg_idx", "snap_yr", "perf_yr", "limit_sek", "net_drawn_sek",
+            "u_snap", "u_true", "uc", "eq", "macro",
+            "s_sup", "s_tax", "c_sup", "c_tax",
+            "a_sup_gap", "a_tax_gap", "a_sup_ann", "a_tax_ann",
+            "a_sup_last", "a_tax_last", "a_sup_med", "a_tax_med",
+            "ann_sup_L", "ann_tax_L", "n_sup", "n_tax", "mb_sup_L", "mb_tax_L", "dec_out_L",
+            "y", "p_true",
+        ]
+        buf = {k: [] for k in cols}
+        sup_ev_all = [] if return_events else None
+        tax_ev_all = [] if return_events else None
+        snap_years = (2026,) if is_2027 else WC_SNAP_YEARS
+
+        for syr in snap_years:
+            pyr = syr + 1
+            yr_days = 366 if syr == 2024 else 365
+            for ri, reg in enumerate(REGIONS):
+                n = WC_N_2027[reg] if is_2027 else WC_N_HIST[reg]
+                limit_sek = np.round(np.clip(rng.lognormal(math.log(4.5e6), 0.48, n), 1.2e6, 16.0e6), -3)
+                uc = np.round(rng.normal(0.0, 1.0, n), 4)
+                eq = np.round(rng.normal(0.0, 1.0, n), 4)
+                c_sup = rng.choice([45, 60, 90], size=n, p=[0.24, 0.34, 0.42])
+                c_tax = rng.choice([60, 90, 120], size=n, p=[0.22, 0.56, 0.22])
+                if not is_2027:
+                    phi_sup = rng.uniform(0.04, 0.96, n)
+                    phi_tax = rng.uniform(0.04, 0.96, n)
+                    turn = np.clip(rng.lognormal(0.0, 0.42, n), 0.24, 2.50)
+                    u_true = np.clip(rng.normal(0.90, 0.19, n), 0.32, 1.55)
                 else:
-                    scale = 0.82 / tot_raw
-                    pre22 *= scale
-                    raw_waves = [w * scale for w in raw_waves]
-                    raw_w27 *= scale
+                    um, as1, bs1, at1, bt1, ts = WC_2027_PROF[reg]
+                    phi_sup = np.clip(rng.beta(as1, bs1, n), 0.03, 0.97)
+                    phi_tax = np.clip(rng.beta(at1, bt1, n), 0.03, 0.97)
+                    turn = np.clip(ts * rng.lognormal(0.0, 0.24, n), 0.20, 2.50)
+                    u_true = np.clip(rng.normal(um, 0.17, n), 0.32, 1.55)
 
-            n_pre22 = int(round(u_cell * pre22))
-            cursor = n_pre22
+                r_sup_L = (0.0038 * turn) * rng.uniform(0.85, 1.15, n)
+                r_tax_L = (0.0027 * turn) * rng.uniform(0.85, 1.15, n)
+                s_sup = np.clip(np.round(phi_sup * c_sup), 1, c_sup - 1).astype(int)
+                s_tax = np.clip(np.round(phi_tax * c_tax), 1, c_tax - 1).astype(int)
+                u_snap_raw = u_true - (r_sup_L * s_sup + r_tax_L * s_tax) + rng.normal(0.0, 0.020, n)
+                net_drawn_sek = np.round(u_snap_raw * limit_sek)
+                u_snap = net_drawn_sek / limit_sek
 
-            for yi, yr in enumerate(WC_YEARS):
-                n_w = max(12, int(round(u_cell * raw_waves[yi])))
-                n_w = min(n_w, u_cell - cursor - 15)
-                q_lo = cursor / u_cell
-                q_hi = (cursor + n_w) / u_cell
-                idx = np.arange(cursor, cursor + n_w)
-                q_i = (idx + 0.5) / u_cell
-                lin = (
-                    WC_ALPHA_TIER[tier]
-                    + WC_BETA_UC * uc_z[idx]
-                    + WC_BETA_EQ * eq_z[idx]
-                    + WC_BETA_MACRO * WC_MACRO[yr]
-                    - WC_SIGMA_V * v[idx]
+                ann_s, gap_s, last_s, med_s, dec_s, n_s, mb_s, sd_s, sb_s = _sim_clearing_events(
+                    rng, n, limit_sek, c_sup, s_sup, r_sup_L, yr_days, collect=return_events
                 )
-                p_def = norm_cdf(lin)
-                y_def = (rng.random(n_w) < p_def).astype(int)
-                chunks["reg_idx"].append(np.full(n_w, ri, dtype=int))
-                chunks["tier_idx"].append(np.full(n_w, ti, dtype=int))
-                chunks["yr"].append(np.full(n_w, yr, dtype=int))
-                chunks["uc"].append(uc_z[idx])
-                chunks["eq"].append(eq_z[idx])
-                chunks["q_firm"].append(q_i)
-                chunks["q_wave"].append(np.full(n_w, 0.5 * (q_lo + q_hi), dtype=float))
-                chunks["y"].append(y_def)
-                chunks["macro"].append(np.full(n_w, WC_MACRO[yr], dtype=float))
-                cursor += n_w
+                ann_t, gap_t, last_t, med_t, dec_t, n_t, mb_t, sd_t, sb_t = _sim_clearing_events(
+                    rng, n, limit_sek, c_tax, s_tax, r_tax_L, yr_days, collect=return_events
+                )
+                if return_events:
+                    for ds, bs in zip(sd_s, sb_s):
+                        sup_ev_all.append((ds, bs))
+                    for dt, bt in zip(sd_t, sb_t):
+                        tax_ev_all.append((dt, bt))
 
-            q_end26 = cursor / u_cell
-            n_27 = max(12, int(round(u_cell * raw_w27)))
-            n_27 = min(n_27, u_cell - cursor)
-            q_end27 = (cursor + n_27) / u_cell
+                eta = WC_B0 + WC_B_U * u_true + WC_B_UC * uc + WC_B_EQ * eq + WC_B_MACRO * WC_MACRO_PERF[pyr]
+                p_true = norm_cdf(eta)
+                y = (rng.random(n) < p_true).astype(int)
 
-            idx27 = np.arange(cursor, cursor + n_27)
-            lin27 = (
-                WC_ALPHA_TIER[tier]
-                + WC_BETA_UC * uc_z[idx27]
-                + WC_BETA_EQ * eq_z[idx27]
-                + WC_BETA_MACRO * WC_MACRO[2027]
-                - WC_SIGMA_V * v[idx27]
-            )
-            p27 = norm_cdf(lin27)
-            reg_true_defs_27 += float(p27.sum())
-            reg_true_n_27 += float(n_27)
+                vals = {
+                    "reg_idx": np.full(n, ri, dtype=int),
+                    "snap_yr": np.full(n, syr, dtype=int),
+                    "perf_yr": np.full(n, pyr, dtype=int),
+                    "limit_sek": limit_sek,
+                    "net_drawn_sek": net_drawn_sek,
+                    "u_snap": u_snap,
+                    "u_true": u_true,
+                    "uc": uc,
+                    "eq": eq,
+                    "macro": np.full(n, WC_MACRO_PERF[pyr], dtype=float),
+                    "s_sup": s_sup.astype(float),
+                    "s_tax": s_tax.astype(float),
+                    "c_sup": c_sup.astype(float),
+                    "c_tax": c_tax.astype(float),
+                    "a_sup_gap": gap_s * s_sup,
+                    "a_tax_gap": gap_t * s_tax,
+                    "a_sup_ann": ann_s * s_sup,
+                    "a_tax_ann": ann_t * s_tax,
+                    "a_sup_last": last_s * s_sup,
+                    "a_tax_last": last_t * s_tax,
+                    "a_sup_med": med_s * s_sup,
+                    "a_tax_med": med_t * s_tax,
+                    "ann_sup_L": ann_s * float(yr_days),
+                    "ann_tax_L": ann_t * float(yr_days),
+                    "n_sup": n_s,
+                    "n_tax": n_t,
+                    "mb_sup_L": mb_s,
+                    "mb_tax_L": mb_t,
+                    "dec_out_L": dec_s + dec_t,
+                    "y": y,
+                    "p_true": p_true,
+                }
+                for k, v in vals.items():
+                    buf[k].append(v)
 
-            rem_idx = np.arange(cursor, u_cell)
-            cell_state[(reg, ti)] = {
-                "U": u_cell,
-                "n_pre22": n_pre22,
-                "n_orig_26": cursor,
-                "n_rem_26": int(u_cell - cursor),
-                "n_27": n_27,
-                "q_lo": q_end26,
-                "q_hi": q_end27,
-                "uc_rem": uc_z[rem_idx],
-                "eq_rem": eq_z[rem_idx],
-            }
+        out = {k: np.concatenate(v) for k, v in buf.items()}
+        if return_events:
+            out["sup_events"] = sup_ev_all
+            out["tax_events"] = tax_ev_all
+        return out
 
-        true_pd27[reg] = 100.0 * reg_true_defs_27 / reg_true_n_27
+    hist = gen_block(False)
+    book27 = gen_block(True)
+    true_pd27 = {
+        reg: 100.0 * float(book27["p_true"][book27["reg_idx"] == ri].mean())
+        for ri, reg in enumerate(REGIONS)
+    }
+    return {"hist": hist, "book27": book27, "true_pd27": true_pd27}
 
-    out = {k: np.concatenate(v) for k, v in chunks.items()}
-    out["cell_state"] = cell_state
-    out["true_pd27"] = true_pd27
-    return out
 
 
 def _fit_glm_binary(X, y, link="probit", l2=1e-4):
@@ -281,219 +328,161 @@ def _predict_binary(X, beta, link="probit"):
     return 1.0 - np.exp(-np.exp(np.clip(eta, -12.0, 3.2)))
 
 
-def _wc_design(tier_idx, uc, eq, macro, q, q_form="probit_q", reg_idx=None, include_reg=False, tier_slope=False):
-    n = len(uc)
-    t1 = (tier_idx == 1).astype(float)
-    t2 = (tier_idx == 2).astype(float)
-    cols = [np.ones(n), t1, t2, uc, eq, macro]
-    q_c = np.clip(q, 0.005, 0.995)
-    if q_form == "probit_q":
-        qf = norm_ppf(q_c)
-        cols.append(qf)
-        if tier_slope:
-            cols.extend([qf * t1, qf * t2])
-    elif q_form == "logit_q":
-        qf = np.log(q_c / (1.0 - q_c))
-        cols.append(qf)
-        if tier_slope:
-            cols.extend([qf * t1, qf * t2])
-    elif q_form == "spline_q":
-        cols.extend([q_c, np.maximum(0.0, q_c - 0.30), np.maximum(0.0, q_c - 0.55), np.maximum(0.0, q_c - 0.75)])
-    elif q_form == "quad_q":
-        cols.extend([q_c, q_c ** 2])
-    elif q_form == "linear_q":
-        cols.append(q_c)
-    elif q_form == "none":
-        pass
-    if include_reg and reg_idx is not None:
-        for ri in range(1, len(REGIONS)):
-            cols.append((reg_idx == ri).astype(float))
-    return np.column_stack(cols)
-
-
-def _wc_f1_stat(p_vec, yr, tier_idx, q_wave):
-    """Native-archive 2025-2026 within-T1/T2 high-penetration (q >= 0.62) vs low-penetration (q <= 0.24) default gap (pp)."""
-    m = (yr >= 2025) & (tier_idx <= 1)
-    hi = m & (q_wave >= 0.62)
-    lo = m & (q_wave <= 0.24)
+def _wc_f1_stat(p_vec, h):
+    """Native closed-archive (2022-2025 snapshots) high-accrual (a_tot >= 0.50) vs low-accrual (a_tot <= 0.15)
+    12-month default gap (pp) matched inside the same observed overdraft-utilization band (0.20 <= u_snap <= 0.80)."""
+    a_tot = h["a_sup_gap"] + h["a_tax_gap"]
+    ms = (h["u_snap"] >= 0.20) & (h["u_snap"] <= 0.80)
+    hi = ms & (a_tot >= 0.50)
+    lo = ms & (a_tot <= 0.15)
     return 100.0 * (float(p_vec[hi].mean()) - float(p_vec[lo].mean()))
 
 
-def fit_wc_golden(w, link="probit", q_form="probit_q", start_yr=2022, include_reg=False,
-                  tier_slope=False, use_wave_q=True, n_quad=10, gamma_mult=1.0):
-    mask = w["yr"] >= start_yr
-    q_use = w["q_wave"][mask] if use_wave_q else w["q_firm"][mask]
-    X = _wc_design(
-        w["tier_idx"][mask], w["uc"][mask], w["eq"][mask], w["macro"][mask], q_use,
-        q_form=q_form, reg_idx=w["reg_idx"][mask], include_reg=include_reg, tier_slope=tier_slope
-    )
-    beta = _fit_glm_binary(X, w["y"][mask], link=link)
-    if gamma_mult != 1.0 and q_form in ("probit_q", "logit_q"):
-        beta = beta.copy()
-        beta[6] *= gamma_mult
-        if tier_slope:
-            beta[7] *= gamma_mult
-            beta[8] *= gamma_mult
+def _wc_design(d, rate_mode="gap", spec_mode="combined", sl=slice(None), include_reg=False):
+    u = d["u_snap"][sl]
+    as_ = d[f"a_sup_{rate_mode}"][sl]
+    at_ = d[f"a_tax_{rate_mode}"][sl]
+    u_reb = u + as_ + at_
+    cols = [np.ones(len(u), dtype=float)]
+    if spec_mode == "combined":
+        cols.append(u_reb)
+    elif spec_mode == "free2":
+        cols.extend([u, as_ + at_])
+    elif spec_mode == "free3":
+        cols.extend([u, as_, at_])
+    elif spec_mode == "quad":
+        cols.extend([u_reb, u_reb ** 2])
+    elif spec_mode == "spline":
+        cols.extend([u_reb, np.maximum(0.0, u_reb - 0.80), np.maximum(0.0, u_reb - 1.05)])
+    cols.extend([d["uc"][sl], d["eq"][sl], d["macro"][sl]])
+    if include_reg:
+        for ri in range(1, len(REGIONS)):
+            cols.append((d["reg_idx"][sl] == ri).astype(float))
+    return np.column_stack(cols)
 
-    gl_x, gl_w = np.polynomial.legendre.leggauss(n_quad)
-    u_nodes = 0.5 * (gl_x + 1.0)
-    u_weights = 0.5 * gl_w
 
-    preds = {}
-    for ri, reg in enumerate(REGIONS):
-        tot_d, tot_n = 0.0, 0.0
-        for ti in range(3):
-            cs = w["cell_state"][(reg, ti)]
-            q_nodes = cs["q_lo"] + (cs["q_hi"] - cs["q_lo"]) * u_nodes
-            uc_s, eq_s = cs["uc_rem"], cs["eq_rem"]
-            ns = len(uc_s)
-            cell_p = 0.0
-            for qi, wi in zip(q_nodes, u_weights):
-                Xq = _wc_design(
-                    np.full(ns, ti, dtype=int), uc_s, eq_s, np.full(ns, WC_MACRO[2027]),
-                    np.full(ns, qi), q_form=q_form, reg_idx=np.full(ns, ri, dtype=int),
-                    include_reg=include_reg, tier_slope=tier_slope
-                )
-                cell_p += wi * float(_predict_binary(Xq, beta, link=link).mean())
-            tot_d += cs["n_27"] * cell_p
-            tot_n += cs["n_27"]
-        preds[reg] = 100.0 * tot_d / tot_n
-
-    X_all = _wc_design(
-        w["tier_idx"], w["uc"], w["eq"], w["macro"],
-        w["q_wave"] if use_wave_q else w["q_firm"],
-        q_form=q_form, reg_idx=w["reg_idx"], include_reg=include_reg, tier_slope=tier_slope
-    )
+def fit_wc_golden(w, link="probit", rate_mode="gap", spec_mode="combined", start_yr=2022, include_reg=False):
+    h, b27 = w["hist"], w["book27"]
+    mask = h["snap_yr"] >= start_yr
+    X_h = _wc_design(h, rate_mode=rate_mode, spec_mode=spec_mode, sl=mask, include_reg=include_reg)
+    beta = _fit_glm_binary(X_h, h["y"][mask], link=link)
+    X_27 = _wc_design(b27, rate_mode=rate_mode, spec_mode=spec_mode, include_reg=include_reg)
+    p27 = _predict_binary(X_27, beta, link=link)
+    preds = {reg: 100.0 * float(p27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    X_all = _wc_design(h, rate_mode=rate_mode, spec_mode=spec_mode, include_reg=include_reg)
     p_all = _predict_binary(X_all, beta, link=link)
-    f1_pred = _wc_f1_stat(p_all, w["yr"], w["tier_idx"], w["q_wave"])
-    return preds, beta, f1_pred
+    return preds, beta, _wc_f1_stat(p_all, h)
 
 
 def wc_routes_and_variants(w):
-    golden, _, f1_golden = fit_wc_golden(w, link="probit", q_form="probit_q", start_yr=2022)
-    f1_obs = _wc_f1_stat(w["y"].astype(float), w["yr"], w["tier_idx"], w["q_wave"])
+    h, b27 = w["hist"], w["book27"]
+    golden, b_g, f1_golden = fit_wc_golden(w, link="probit", rate_mode="gap", spec_mode="combined", start_yr=2022)
+    f1_obs = _wc_f1_stat(h["y"].astype(float), h)
 
     variants = [
-        ("probit_probit_22_26", golden),
-        ("logit_probit_22_26", fit_wc_golden(w, link="logit", q_form="probit_q")[0]),
-        ("cloglog_probit_22_26", fit_wc_golden(w, link="cloglog", q_form="probit_q")[0]),
-        ("probit_logitq_22_26", fit_wc_golden(w, link="probit", q_form="logit_q")[0]),
-        ("logit_logitq_22_26", fit_wc_golden(w, link="logit", q_form="logit_q")[0]),
-        ("probit_splineq_22_26", fit_wc_golden(w, link="probit", q_form="spline_q")[0]),
-        ("probit_quadq_22_26", fit_wc_golden(w, link="probit", q_form="quad_q")[0]),
-        ("probit_probit_regFE", fit_wc_golden(w, link="probit", q_form="probit_q", include_reg=True)[0]),
-        ("probit_tierslope", fit_wc_golden(w, link="probit", q_form="probit_q", tier_slope=True)[0]),
-        ("probit_firmq", fit_wc_golden(w, link="probit", q_form="probit_q", use_wave_q=False)[0]),
-        ("probit_23_26", fit_wc_golden(w, link="probit", q_form="probit_q", start_yr=2023)[0]),
-        ("logit_23_26", fit_wc_golden(w, link="logit", q_form="probit_q", start_yr=2023)[0]),
-        ("probit_quad4", fit_wc_golden(w, link="probit", q_form="probit_q", n_quad=4)[0]),
+        ("probit_comb_gap_22_25", golden),
+        ("logit_comb_gap_22_25", fit_wc_golden(w, link="logit", rate_mode="gap", spec_mode="combined")[0]),
+        ("cloglog_comb_gap_22_25", fit_wc_golden(w, link="cloglog", rate_mode="gap", spec_mode="combined")[0]),
+        ("probit_free2_gap_22_25", fit_wc_golden(w, link="probit", rate_mode="gap", spec_mode="free2")[0]),
+        ("probit_free3_gap_22_25", fit_wc_golden(w, link="probit", rate_mode="gap", spec_mode="free3")[0]),
+        ("logit_free3_gap_22_25", fit_wc_golden(w, link="logit", rate_mode="gap", spec_mode="free3")[0]),
+        ("probit_comb_ann_22_25", fit_wc_golden(w, link="probit", rate_mode="ann", spec_mode="combined")[0]),
+        ("probit_comb_last_22_25", fit_wc_golden(w, link="probit", rate_mode="last", spec_mode="combined")[0]),
+        ("logit_comb_last_22_25", fit_wc_golden(w, link="logit", rate_mode="last", spec_mode="combined")[0]),
+        ("probit_comb_med_22_25", fit_wc_golden(w, link="probit", rate_mode="med", spec_mode="combined")[0]),
+        ("probit_comb_regFE", fit_wc_golden(w, link="probit", rate_mode="gap", spec_mode="combined", include_reg=True)[0]),
+        ("probit_free3_regFE", fit_wc_golden(w, link="probit", rate_mode="gap", spec_mode="free3", include_reg=True)[0]),
+        ("probit_comb_23_25", fit_wc_golden(w, link="probit", rate_mode="gap", spec_mode="combined", start_yr=2023)[0]),
+        ("probit_quad_gap_22_25", fit_wc_golden(w, link="probit", rate_mode="gap", spec_mode="quad")[0]),
+        ("probit_spline_gap_22_25", fit_wc_golden(w, link="probit", rate_mode="gap", spec_mode="spline")[0]),
     ]
 
-    direct = {reg: 100.0 * float(w["y"][w["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
-    p_dir = np.array([direct[REGIONS[ri]] / 100.0 for ri in w["reg_idx"]])
-    f1_direct = _wc_f1_stat(p_dir, w["yr"], w["tier_idx"], w["q_wave"])
+    direct = {reg: 100.0 * float(h["y"][h["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    p_dir = np.array([direct[REGIONS[ri]] / 100.0 for ri in h["reg_idx"]])
+    f1_direct = _wc_f1_stat(p_dir, h)
 
-    X_ref = _wc_design(w["tier_idx"], w["uc"], w["eq"], w["macro"], w["q_wave"], q_form="none", include_reg=False)
-    b_ref = _fit_glm_binary(X_ref, w["y"], link="logit")
-    reflex = {}
-    for ri, reg in enumerate(REGIONS):
-        td, tn = 0.0, 0.0
-        for ti in range(3):
-            cs = w["cell_state"][(reg, ti)]
-            uc_s, eq_s = cs["uc_rem"], cs["eq_rem"]
-            ns = len(uc_s)
-            Xq = _wc_design(np.full(ns, ti, dtype=int), uc_s, eq_s, np.full(ns, WC_MACRO[2027]),
-                            np.full(ns, 0.5), q_form="none", include_reg=False)
-            td += cs["n_27"] * float(_predict_binary(Xq, b_ref, link="logit").mean())
-            tn += cs["n_27"]
-        reflex[reg] = 100.0 * td / tn
-    p_ref_all = _predict_binary(X_ref, b_ref, link="logit")
-    f1_reflex = _wc_f1_stat(p_ref_all, w["yr"], w["tier_idx"], w["q_wave"])
+    X_ref_h = np.column_stack([np.ones(len(h["y"])), h["u_snap"], h["uc"], h["eq"], h["macro"]])
+    X_ref_27 = np.column_stack([np.ones(len(b27["y"])), b27["u_snap"], b27["uc"], b27["eq"], b27["macro"]])
+    b_ref = _fit_glm_binary(X_ref_h, h["y"], link="logit")
+    p_ref_h, p_ref_27 = _predict_binary(X_ref_h, b_ref, "logit"), _predict_binary(X_ref_27, b_ref, "logit")
+    reflex = {reg: 100.0 * float(p_ref_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    f1_reflex = _wc_f1_stat(p_ref_h, h)
 
-    X_rfe = _wc_design(w["tier_idx"], w["uc"], w["eq"], w["macro"], w["q_wave"], q_form="none",
-                       reg_idx=w["reg_idx"], include_reg=True)
-    yr_c = (w["yr"] - 2024.0) / 2.0
-    # Per-region calendar-year vintage slopes (rigorous region-specific vintage-adjusted IRB scorecard!)
-    reg_yr_cols = [yr_c * (w["reg_idx"] == ri).astype(float) for ri in range(len(REGIONS))]
-    X_rig = np.column_stack([X_rfe] + reg_yr_cols)
-    b_rig = _fit_glm_binary(X_rig, w["y"], link="logit")
-    rigorous = {}
-    yr27_c = (2027.0 - 2024.0) / 2.0
-    for ri, reg in enumerate(REGIONS):
-        td, tn = 0.0, 0.0
-        for ti in range(3):
-            cs = w["cell_state"][(reg, ti)]
-            uc_s, eq_s = cs["uc_rem"], cs["eq_rem"]
-            ns = len(uc_s)
-            base = _wc_design(np.full(ns, ti, dtype=int), uc_s, eq_s, np.full(ns, WC_MACRO[2027]),
-                              np.full(ns, 0.5), q_form="none", reg_idx=np.full(ns, ri, dtype=int), include_reg=True)
-            rcols = [np.full(ns, yr27_c if rj == ri else 0.0) for rj in range(len(REGIONS))]
-            Xq = np.column_stack([base] + rcols)
-            td += cs["n_27"] * float(_predict_binary(Xq, b_rig, link="logit").mean())
-            tn += cs["n_27"]
-        rigorous[reg] = 100.0 * td / tn
-    p_rig_all = _predict_binary(X_rig, b_rig, link="logit")
-    f1_rigorous = _wc_f1_stat(p_rig_all, w["yr"], w["tier_idx"], w["q_wave"])
+    def rig_X(d):
+        cols = [
+            np.ones(len(d["y"]), dtype=float),
+            d["u_snap"], d["uc"], d["eq"], d["macro"],
+            d["ann_sup_L"], d["ann_tax_L"], d["n_sup"], d["n_tax"],
+            d["mb_sup_L"], d["mb_tax_L"], d["dec_out_L"],
+        ]
+        for ri in range(1, len(REGIONS)):
+            cols.append((d["reg_idx"] == ri).astype(float))
+        return np.column_stack(cols)
 
-    q_only22 = np.zeros(len(w["y"]), dtype=float)
-    for ri, reg in enumerate(REGIONS):
-        for ti in range(3):
-            cs = w["cell_state"][(reg, ti)]
-            pre_sh = cs["n_pre22"] / cs["U"]
-            m_rt = (w["reg_idx"] == ri) & (w["tier_idx"] == ti)
-            q_only22[m_rt] = np.clip(w["q_wave"][m_rt] - pre_sh, 0.005, 0.995)
-    X_of = _wc_design(w["tier_idx"], w["uc"], w["eq"], w["macro"], q_only22, q_form="probit_q")
-    b_of = _fit_glm_binary(X_of, w["y"], link="probit")
-    one_fact = {}
-    for ri, reg in enumerate(REGIONS):
-        td, tn = 0.0, 0.0
-        for ti in range(3):
-            cs = w["cell_state"][(reg, ti)]
-            pre_sh = cs["n_pre22"] / cs["U"]
-            q_mid_only = np.clip(0.5 * (cs["q_lo"] + cs["q_hi"]) - pre_sh, 0.005, 0.995)
-            uc_s, eq_s = cs["uc_rem"], cs["eq_rem"]
-            ns = len(uc_s)
-            Xq = _wc_design(np.full(ns, ti, dtype=int), uc_s, eq_s, np.full(ns, WC_MACRO[2027]),
-                            np.full(ns, q_mid_only), q_form="probit_q")
-            td += cs["n_27"] * float(_predict_binary(Xq, b_of, link="probit").mean())
-            tn += cs["n_27"]
-        one_fact[reg] = 100.0 * td / tn
-    p_of_all = _predict_binary(X_of, b_of, link="probit")
-    f1_one_fact = _wc_f1_stat(p_of_all, w["yr"], w["tier_idx"], w["q_wave"])
+    X_rig_h, X_rig_27 = rig_X(h), rig_X(b27)
+    b_rig = _fit_glm_binary(X_rig_h, h["y"], link="logit")
+    p_rig_h, p_rig_27 = _predict_binary(X_rig_h, b_rig, "logit"), _predict_binary(X_rig_27, b_rig, "logit")
+    rigorous = {reg: 100.0 * float(p_rig_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    f1_rigorous = _wc_f1_stat(p_rig_h, h)
 
-    m26 = w["yr"] == 2026
-    calibrated, cal_2526 = {}, {}
-    for ri, reg in enumerate(REGIONS):
-        r26 = 100.0 * float(w["y"][(w["reg_idx"] == ri) & m26].mean())
-        r2526 = 100.0 * float(w["y"][(w["reg_idx"] == ri) & (w["yr"] >= 2025)].mean())
-        p26_hat = 100.0 * float(p_ref_all[(w["reg_idx"] == ri) & m26].mean())
-        p2526_hat = 100.0 * float(p_ref_all[(w["reg_idx"] == ri) & (w["yr"] >= 2025)].mean())
-        calibrated[reg] = reflex[reg] * (r26 / max(p26_hat, 0.1))
-        cal_2526[reg] = reflex[reg] * (r2526 / max(p2526_hat, 0.1))
+    # Coded one-fact shortcut: solver adds raw elapsed days (s_sup, s_tax) without rebuilding firm daily accrual rate / limit
+    X_of_h = np.column_stack([np.ones(len(h["y"])), h["u_snap"], h["s_sup"] / 30.0, h["s_tax"] / 30.0, h["uc"], h["eq"], h["macro"]])
+    X_of_27 = np.column_stack([np.ones(len(b27["y"])), b27["u_snap"], b27["s_sup"] / 30.0, b27["s_tax"] / 30.0, b27["uc"], b27["eq"], b27["macro"]])
+    b_of = _fit_glm_binary(X_of_h, h["y"], link="probit")
+    p_of_h, p_of_27 = _predict_binary(X_of_h, b_of, "probit"), _predict_binary(X_of_27, b_of, "probit")
+    one_fact = {reg: 100.0 * float(p_of_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    f1_one_fact = _wc_f1_stat(p_of_h, h)
 
-    over, _, f1_over = fit_wc_golden(w, link="probit", q_form="probit_q", start_yr=2022, gamma_mult=3.50)
+    # Secondary partial-rebuild check: supplier accrual rebuilt, Skatteverket VAT accrual omitted
+    X_sup_h = np.column_stack([np.ones(len(h["y"])), h["u_snap"] + h["a_sup_gap"], h["uc"], h["eq"], h["macro"]])
+    X_sup_27 = np.column_stack([np.ones(len(b27["y"])), b27["u_snap"] + b27["a_sup_gap"], b27["uc"], b27["eq"], b27["macro"]])
+    b_sup = _fit_glm_binary(X_sup_h, h["y"], link="probit")
+    p_sup_27 = _predict_binary(X_sup_27, b_sup, "probit")
+    sup_only = {reg: 100.0 * float(p_sup_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+
+    # Over-corrected side: adding FULL cycle batch bills onto u_snap (double-counting already-settled balances on UPP)
+    u_over_h = h["u_snap"] + h["mb_sup_L"] + h["mb_tax_L"]
+    u_over_27 = b27["u_snap"] + b27["mb_sup_L"] + b27["mb_tax_L"]
+    p_over_h = _predict_binary(np.column_stack([np.ones(len(h["y"])), u_over_h, h["uc"], h["eq"], h["macro"]]), b_g, "probit")
+    p_over_27 = _predict_binary(np.column_stack([np.ones(len(b27["y"])), u_over_27, b27["uc"], b27["eq"], b27["macro"]]), b_g, "probit")
+    over = {reg: 100.0 * float(p_over_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    f1_over = _wc_f1_stat(p_over_h, h)
+
+    m25 = h["snap_yr"] == 2025
+    m2425 = h["snap_yr"] >= 2024
+    calibrated, cal_2425 = {}, {}
+    for ri, reg in enumerate(REGIONS):
+        r25 = 100.0 * float(h["y"][(h["reg_idx"] == ri) & m25].mean())
+        r2425 = 100.0 * float(h["y"][(h["reg_idx"] == ri) & m2425].mean())
+        p25_hat = 100.0 * float(p_ref_h[(h["reg_idx"] == ri) & m25].mean())
+        p2425_hat = 100.0 * float(p_ref_h[(h["reg_idx"] == ri) & m2425].mean())
+        calibrated[reg] = reflex[reg] * (r25 / max(p25_hat, 0.1))
+        cal_2425[reg] = reflex[reg] * (r2425 / max(p2425_hat, 0.1))
 
     def make_cutoff(thresh, bump):
-        out = {}
-        for reg in REGIONS:
-            q_r = sum(w["cell_state"][(reg, ti)]["n_orig_26"] for ti in range(3)) / WC_UNIVERSE_N[reg]
-            out[reg] = reflex[reg] + (bump if q_r >= thresh else 0.0)
-        return out
+        flag = ((b27["s_sup"] + b27["s_tax"]) >= thresh).astype(float)
+        return {reg: reflex[reg] + bump * float(flag[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
 
-    cutoff, cutoff_tight, cutoff_loose = make_cutoff(0.55, 1.35), make_cutoff(0.45, 0.95), make_cutoff(0.65, 1.85)
+    cutoff, cutoff_tight, cutoff_loose = make_cutoff(100.0, 2.0), make_cutoff(80.0, 1.4), make_cutoff(120.0, 2.8)
     hedge = dict(reflex)
     hedge_25 = {r: 0.75 * reflex[r] + 0.25 * one_fact[r] for r in REGIONS}
     hedge_45 = {r: 0.55 * reflex[r] + 0.45 * one_fact[r] for r in REGIONS}
 
+    a_tot_h = h["a_sup_gap"] + h["a_tax_gap"]
+    cons_slope = float(np.cov(a_tot_h, h["u_snap"])[0, 1] / np.var(a_tot_h))
+
     return {
         "golden": golden, "truth": w["true_pd27"], "variants": variants,
-        "direct": direct, "reflex": reflex, "rigorous": rigorous, "one_fact": one_fact, "over": over,
-        "calibrated": calibrated, "calibrated:2526": cal_2526,
+        "direct": direct, "reflex": reflex, "rigorous": rigorous, "one_fact": one_fact,
+        "sup_only": sup_only, "over": over,
+        "calibrated": calibrated, "calibrated:2526": cal_2425,
         "cutoff": cutoff, "cutoff:tight": cutoff_tight, "cutoff:loose": cutoff_loose,
         "hedge": hedge, "hedge:w25": hedge_25, "hedge:w45": hedge_45,
         "f1": {"obs": f1_obs, "golden": f1_golden, "direct": f1_direct, "reflex": f1_reflex,
                "rigorous": f1_rigorous, "one_fact": f1_one_fact, "generous": f1_over},
+        "cons_slope": cons_slope,
     }
+
 
 
 # =============================================================================
@@ -1305,11 +1294,11 @@ def build_all(seed=SEED, margins_fixed=None, verbose=True):
         "members": members,
         "stumps": {
             "S1": {
-                "axis": "who",
+                "axis": "unit",
                 "opens": "ORB",
-                "said_out_loud": "the eligible regional SME deposit pool depletes in unobserved credit quality as prior origination waves penetrate it, so marginal 2027 expansion PD rises nonlinearly along cumulative pool penetration including pre-2022 legacy banked firms",
+                "said_out_loud": "year-end SME working-capital overdraft snapshots omit off-ledger accrued trade-supplier and Skatteverket VAT liabilities accumulated since each borrower's own recurring clearing dates",
                 "steps_left": 4,
-                "precedents": ["L81", "L14"],
+                "precedents": ["L56", "L57"],
                 "sides": {"over": over_s1},
                 "one_fact_shortcut": {
                     "members": of_s1_m,
@@ -1342,14 +1331,14 @@ def build_all(seed=SEED, margins_fixed=None, verbose=True):
             },
         },
         "steps": {
-            "step1": {"title": "working-capital expansion 2027 PD under finite-pool depletion", "stumps": ["S1"], "share": 25.0},
+            "step1": {"title": "working-capital 2027 PD under cycle-rebuilt off-ledger accruals", "stumps": ["S1"], "share": 25.0},
             "step2": {"title": "term-loan portfolio 2027 PD under diverging 2026 rating noise", "stumps": ["S2"], "share": 25.0},
             "step3": {"title": "commercial real estate SPV 2027 PD under parent pre-maturity walls", "stumps": ["S3"], "share": 25.0},
         },
         "lattice": lattice,
         "figures": figures,
         "falsification": {
-            "check": "composite mean absolute error (pp) on three native historical archive diagnostics: F1 2025-2026 T1/T2 high-vs-low penetration default gap, F2 2026 Chapman-Kolmogorov excess 2-step diagonal return on high-noise books, F3 2022-2025 next-year-Q1Q3 vs same-year-Q1Q2 parent maturity-shortfall default gap",
+            "check": "composite mean absolute error (pp) on three native historical archive diagnostics: F1 2022-2025 within-utilization-band high-vs-low accrued-payables default gap, F2 2026 Chapman-Kolmogorov excess 2-step diagonal return on high-noise books, F3 2022-2025 next-year-Q1Q3 vs same-year-Q1Q2 parent maturity-shortfall default gap",
             "observes_target": False,
             "truth": 0.0,
             "golden": fal_err("golden"),
@@ -1364,7 +1353,7 @@ def build_all(seed=SEED, margins_fixed=None, verbose=True):
         "run_routes": {
             "generous": ns_generous,
             "calibrated": ns_calibrated,
-            "calibrated:2425_2526": ns_cal2,
+            "calibrated:2425": ns_cal2,
             "hedge": ns_hedge,
             "hedge:w25": ns_hedge25,
             "hedge:w45": ns_hedge45,
@@ -1377,6 +1366,8 @@ def build_all(seed=SEED, margins_fixed=None, verbose=True):
     if verbose:
         print("=== FILED MARGINS (bps) ===")
         print({r: margins[r] for r in REGIONS})
+        print(f"=== WC CLOSED-BOOK CONSERVATION SLOPE d(u_snap)/d(a_accrued): {r1['cons_slope']:.3f} (theory -1.000) ===")
+        print("WC supplier-only partial rebuild (omitting VAT):", {r: round(r1["sup_only"][r], 3) for r in REGIONS})
         print("\n=== CHANNEL PDs (%) GOLDEN vs TRUTH vs REFLEX vs RIGOROUS vs ONE_FACT vs OVER ===")
         for label, robj in (("STEP 1 WC", r1), ("STEP 2 TL", r2), ("STEP 3 CRE", r3)):
             print(f"\n-- {label} --")
@@ -1386,7 +1377,7 @@ def build_all(seed=SEED, margins_fixed=None, verbose=True):
                 print(f"{reg:4s} {robj['truth'][reg]:7.3f} {robj['golden'][reg]:7.3f} {min(fv):7.3f} {max(fv):7.3f} "
                       f"{robj['reflex'][reg]:7.3f} {robj['rigorous'][reg]:7.3f} {robj['one_fact'][reg]:7.3f} {robj['over'][reg]:7.3f}")
         print("\n=== INDIVIDUAL FALSIFICATION DIAGNOSTICS (pp) ===")
-        for lbl, d in (("F1 (T1/T2 25-26 pen)", r1["f1"]), ("F2 (CK excess diag)", r2["f2"]), ("F3 (22-25 pre-mat gap)", r3["f3"])):
+        for lbl, d in (("F1 (WC cycle accrual)", r1["f1"]), ("F2 (CK excess diag)", r2["f2"]), ("F3 (22-25 pre-mat gap)", r3["f3"])):
             g_e = abs(d["golden"] - d["obs"])
             print(f"  {lbl:24s}: obs={d['obs']:6.2f} | gold={d['golden']:6.2f} (err {g_e:.3f}) | "
                   f"ref={d['reflex']:6.2f} ({abs(d['reflex']-d['obs'])/max(g_e,1e-6):.1f}x) | "

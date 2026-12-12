@@ -2,71 +2,85 @@
   "rubric": "v6",
   "steps": {
     "step1": {
-      "title": "Working-capital expansion 2027 PD under finite-pool depletion (S1)",
+      "title": "2027 SME working-capital overdraft PD by desk",
       "hard": true,
       "share": 25.0
     },
     "step2": {
-      "title": "Active SME term-loan 2027 PD under diverging 2026 rating noise (S2)",
+      "title": "2027 active SME term-loan PD by desk",
       "hard": true,
       "share": 25.0
     },
     "step3": {
-      "title": "Commercial real estate SPV 2027 PD under parent pre-maturity walls (S3)",
+      "title": "2027 commercial real estate SPV PD by desk",
       "hard": true,
       "share": 25.0
     }
   },
   "results": [
     {
+      "id": "R0",
+      "name": "Clean archive reconciliation",
+      "graded_as": "Step-by-Step (IF bucket)",
+      "figure": "archive_reconciliation_total",
+      "depends": [],
+      "independent": "Primary CSV keys and book_parameters_2027.xlsx",
+      "golden": 211278,
+      "passes": {
+        "quick": 212944,
+        "careful": 211278,
+        "thorough": 211278
+      }
+    },
+    {
       "id": "R1a",
-      "name": "Uppsala 2027 WC expansion PD (%)",
+      "name": "Uppsala 2027 WC PD",
       "graded_as": "Step 1 result",
       "step": "step1",
       "figure": "F1_UPP",
       "depends": [],
-      "independent": "Archive 1 WC originations, deposit universe, unbanked pool, and 2027 plan",
-      "golden": 2.669,
+      "independent": "Archive 1 closed and active WC overdraft books and dated clearing flows",
+      "golden": 2.183,
       "band": [
-        1.567,
-        2.949
+        2.117,
+        2.391
       ],
       "precedent": [
-        "L81",
+        "L57",
         "L14"
       ],
       "passes": {
-        "quick": 3.91,
-        "careful": 2.486,
-        "thorough": 2.669
+        "quick": 5.188,
+        "careful": 3.445,
+        "thorough": 2.183
       }
     },
     {
       "id": "R1b",
-      "name": "Orebro 2027 WC expansion PD (%)",
+      "name": "Orebro 2027 WC PD",
       "graded_as": "Step 1 result",
       "step": "step1",
       "figure": "F1_ORB",
       "depends": [],
-      "independent": "Archive 1 WC originations, deposit universe, unbanked pool, and 2027 plan",
-      "golden": 8.339,
+      "independent": "Archive 1 closed and active WC overdraft books and dated clearing flows",
+      "golden": 10.053,
       "band": [
-        7.423,
-        8.854
+        9.68,
+        10.723
       ],
       "precedent": [
-        "L93",
-        "L28"
+        "L51",
+        "L93"
       ],
       "passes": {
-        "quick": 3.459,
-        "careful": 3.967,
-        "thorough": 8.339
+        "quick": 2.836,
+        "careful": 5.458,
+        "thorough": 10.053
       }
     },
     {
       "id": "R2a",
-      "name": "Linkoping 2027 TL portfolio PD (%)",
+      "name": "Linkoping 2027 TL PD",
       "graded_as": "Step 2 result",
       "step": "step2",
       "figure": "F2_LNK",
@@ -89,7 +103,7 @@
     },
     {
       "id": "R2b",
-      "name": "Jonkoping 2027 TL portfolio PD (%)",
+      "name": "Jonkoping 2027 TL PD",
       "graded_as": "Step 2 result",
       "step": "step2",
       "figure": "F2_JNK",
@@ -102,7 +116,7 @@
       ],
       "precedent": [
         "L01",
-        "L07"
+        "L56"
       ],
       "passes": {
         "quick": 8.806,
@@ -112,7 +126,7 @@
     },
     {
       "id": "R3a",
-      "name": "Malmo 2027 CRE SPV PD (%)",
+      "name": "Malmo 2027 CRE PD",
       "graded_as": "Step 3 result",
       "step": "step3",
       "figure": "F3_MLM",
@@ -120,12 +134,12 @@
       "independent": "Archive 3 CRE SPV history, active book, parent register, and Nordic maturity schedule",
       "golden": 3.289,
       "band": [
-        2.783,
-        3.688
+        2.813,
+        3.536
       ],
       "precedent": [
         "L91",
-        "L99"
+        "L105"
       ],
       "passes": {
         "quick": 6.95,
@@ -135,7 +149,7 @@
     },
     {
       "id": "R3b",
-      "name": "Karlstad 2027 CRE SPV PD (%)",
+      "name": "Karlstad 2027 CRE PD",
       "graded_as": "Step 3 result",
       "step": "step3",
       "figure": "F3_KRL",
@@ -147,8 +161,8 @@
         11.795
       ],
       "precedent": [
-        "L11",
-        "L32"
+        "L32",
+        "L115"
       ],
       "passes": {
         "quick": 4.484,
@@ -158,7 +172,7 @@
     },
     {
       "id": "R7",
-      "name": "2027 SEK 900M Top-3 regional allocation slate",
+      "name": "Top-3 funding slate",
       "graded_as": "Recommendation",
       "figure": "call_top3",
       "depends": [
@@ -201,8 +215,9 @@
   ],
   "hints": [
     {
-      "sentence": "The eligible regional SME deposit pool depletes in unobserved credit quality as prior origination waves penetrate it, including pre-2022 legacy banked firms.",
+      "sentence": "Year-end SME working-capital overdraft snapshots omit off-ledger accrued trade-supplier and Skatteverket VAT liabilities accumulated since each borrower's own recurring clearing dates.",
       "rescues": [
+        "R1a",
         "R1b"
       ]
     },
@@ -232,14 +247,6 @@
       "golden": true
     },
     {
-      "name": "direct",
-      "answer": [
-        "JNK",
-        "KRL",
-        "ORB"
-      ]
-    },
-    {
       "name": "reflex",
       "answer": [
         "JNK",
@@ -256,6 +263,14 @@
       ]
     },
     {
+      "name": "direct",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
       "name": "calibrated",
       "answer": [
         "JNK",
@@ -264,31 +279,7 @@
       ]
     },
     {
-      "name": "calibrated:2526",
-      "answer": [
-        "JNK",
-        "KRL",
-        "ORB"
-      ]
-    },
-    {
       "name": "cutoff",
-      "answer": [
-        "JNK",
-        "KRL",
-        "ORB"
-      ]
-    },
-    {
-      "name": "cutoff:tight",
-      "answer": [
-        "JNK",
-        "KRL",
-        "ORB"
-      ]
-    },
-    {
-      "name": "cutoff:loose",
       "answer": [
         "JNK",
         "KRL",
@@ -308,26 +299,10 @@
       ]
     },
     {
-      "name": "hedge:w25",
-      "answer": [
-        "JNK",
-        "KRL",
-        "ORB"
-      ]
-    },
-    {
-      "name": "hedge:w45",
-      "answer": [
-        "JNK",
-        "KRL",
-        "ORB"
-      ]
-    },
-    {
       "name": "S1_dropped",
       "answer": [
         "JNK",
-        "LNK",
+        "MLM",
         "ORB"
       ]
     },
@@ -348,11 +323,67 @@
       ]
     },
     {
-      "name": "ofs_S1",
+      "name": "S1+S2_dropped",
       "answer": [
         "JNK",
+        "MLM",
+        "ORB"
+      ]
+    },
+    {
+      "name": "S1+S3_dropped",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "S2+S3_dropped",
+      "answer": [
+        "JNK",
+        "KRL",
+        "UPP"
+      ]
+    },
+    {
+      "name": "S1_only_fixed",
+      "answer": [
+        "JNK",
+        "KRL",
+        "UPP"
+      ]
+    },
+    {
+      "name": "S2_only_fixed",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "S3_only_fixed",
+      "answer": [
+        "JNK",
+        "MLM",
+        "ORB"
+      ]
+    },
+    {
+      "name": "ofs_S1",
+      "answer": [
+        "MLM",
+        "ORB",
+        "UPP"
+      ]
+    },
+    {
+      "name": "sup_only_S1",
+      "answer": [
         "LNK",
-        "MLM"
+        "MLM",
+        "ORB"
       ]
     },
     {
@@ -374,14 +405,14 @@
     {
       "name": "over_S1",
       "answer": [
-        "MLM",
-        "UME",
-        "UPP"
+        "UME"
       ]
     },
     {
       "name": "over_S2",
-      "answer": []
+      "answer": [
+        "JNK"
+      ]
     },
     {
       "name": "over_S3",
@@ -397,121 +428,124 @@
     ],
     "golden_family": [
       {
-        "name": "S1:probit_probit_22_26",
+        "name": "S1:probit_comb_gap_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.84
+        ]
       },
       {
-        "name": "S1:logit_probit_22_26",
+        "name": "S1:logit_comb_gap_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 47.77
+        ]
       },
       {
-        "name": "S1:cloglog_probit_22_26",
+        "name": "S1:cloglog_comb_gap_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 46.65
+        ]
       },
       {
-        "name": "S1:probit_logitq_22_26",
+        "name": "S1:probit_free2_gap_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 45.76
+        ]
       },
       {
-        "name": "S1:logit_logitq_22_26",
+        "name": "S1:probit_free3_gap_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 48.73
+        ]
       },
       {
-        "name": "S1:probit_splineq_22_26",
+        "name": "S1:logit_free3_gap_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 46.17
+        ]
       },
       {
-        "name": "S1:probit_quadq_22_26",
+        "name": "S1:probit_comb_ann_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 38.54
+        ]
       },
       {
-        "name": "S1:probit_probit_regFE",
+        "name": "S1:probit_comb_last_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 45.31
+        ]
       },
       {
-        "name": "S1:probit_tierslope",
+        "name": "S1:logit_comb_last_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 42.91
+        ]
       },
       {
-        "name": "S1:probit_firmq",
+        "name": "S1:probit_comb_med_22_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.68
+        ]
       },
       {
-        "name": "S1:probit_23_26",
+        "name": "S1:probit_comb_regFE",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.94
+        ]
       },
       {
-        "name": "S1:logit_23_26",
+        "name": "S1:probit_free3_regFE",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 48.75
+        ]
       },
       {
-        "name": "S1:probit_quad4",
+        "name": "S1:probit_comb_23_25",
         "answer": [
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.84
+        ]
+      },
+      {
+        "name": "S1:probit_quad_gap_22_25",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ]
+      },
+      {
+        "name": "S1:probit_spline_gap_22_25",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ]
       },
       {
         "name": "S2:hmm_joint_4q_post",
@@ -519,8 +553,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.84
+        ]
       },
       {
         "name": "S2:hmm_joint_4q_marg",
@@ -528,8 +561,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 45.78
+        ]
       },
       {
         "name": "S2:hmm_joint_3q_post",
@@ -537,8 +569,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 45.15
+        ]
       },
       {
         "name": "S2:hmm_joint_3q_marg",
@@ -546,8 +577,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 46.71
+        ]
       },
       {
         "name": "S2:hmm_freesym_post",
@@ -555,8 +585,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.81
+        ]
       },
       {
         "name": "S2:hmm_freesym_marg",
@@ -564,8 +593,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 45.75
+        ]
       },
       {
         "name": "S2:hmm_histdec_post",
@@ -573,8 +601,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 45.17
+        ]
       },
       {
         "name": "S2:hmm_dec40_post",
@@ -582,8 +609,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 46.88
+        ]
       },
       {
         "name": "S2:hmm_dec60_post",
@@ -591,8 +617,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 43.19
+        ]
       },
       {
         "name": "S2:hmm_dec40_marg",
@@ -600,8 +625,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 47.59
+        ]
       },
       {
         "name": "S2:hmm_dec60_marg",
@@ -609,8 +633,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.26
+        ]
       },
       {
         "name": "S2:hmm_joint_2023_25",
@@ -618,8 +641,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.76
+        ]
       },
       {
         "name": "S2:hmm_joint_2024_25",
@@ -627,8 +649,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.68
+        ]
       },
       {
         "name": "S3:cre_kernel_logit_22_25",
@@ -636,8 +657,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.84
+        ]
       },
       {
         "name": "S3:cre_kernel_probit_22_25",
@@ -645,8 +665,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 43.94
+        ]
       },
       {
         "name": "S3:cre_kernel_regFE",
@@ -654,8 +673,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 45.25
+        ]
       },
       {
         "name": "S3:cre_kernel_23_25",
@@ -663,8 +681,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 44.03
+        ]
       },
       {
         "name": "S3:cre_buckets4_logit",
@@ -672,8 +689,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 47.6
+        ]
       },
       {
         "name": "S3:cre_buckets4_probit",
@@ -681,8 +697,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 46.54
+        ]
       },
       {
         "name": "S3:cre_buckets4_cloglog",
@@ -690,8 +705,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 48.15
+        ]
       },
       {
         "name": "S3:cre_buckets4_regFE",
@@ -699,8 +713,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 48.83
+        ]
       },
       {
         "name": "S3:cre_buckets4_23_25",
@@ -708,8 +721,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 46.83
+        ]
       },
       {
         "name": "S3:cre_buckets8_logit",
@@ -717,8 +729,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 43.88
+        ]
       },
       {
         "name": "S3:cre_win_q4_q7_logit",
@@ -726,8 +737,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 39.92
+        ]
       },
       {
         "name": "S3:cre_win_q3_q7_logit",
@@ -735,8 +745,7 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 43.22
+        ]
       },
       {
         "name": "S3:cre_buckets_quad",
@@ -744,19 +753,10 @@
           "LNK",
           "MLM",
           "UPP"
-        ],
-        "top3_gap_bps": 47.64
+        ]
       }
     ],
     "shortcuts": [
-      {
-        "name": "direct",
-        "answer": [
-          "JNK",
-          "KRL",
-          "ORB"
-        ]
-      },
       {
         "name": "reflex",
         "answer": [
@@ -774,6 +774,14 @@
         ]
       },
       {
+        "name": "direct",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
         "name": "calibrated",
         "answer": [
           "JNK",
@@ -782,31 +790,7 @@
         ]
       },
       {
-        "name": "calibrated:2526",
-        "answer": [
-          "JNK",
-          "KRL",
-          "ORB"
-        ]
-      },
-      {
         "name": "cutoff",
-        "answer": [
-          "JNK",
-          "KRL",
-          "ORB"
-        ]
-      },
-      {
-        "name": "cutoff:tight",
-        "answer": [
-          "JNK",
-          "KRL",
-          "ORB"
-        ]
-      },
-      {
-        "name": "cutoff:loose",
         "answer": [
           "JNK",
           "KRL",
@@ -826,26 +810,10 @@
         ]
       },
       {
-        "name": "hedge:w25",
-        "answer": [
-          "JNK",
-          "KRL",
-          "ORB"
-        ]
-      },
-      {
-        "name": "hedge:w45",
-        "answer": [
-          "JNK",
-          "KRL",
-          "ORB"
-        ]
-      },
-      {
         "name": "S1_dropped",
         "answer": [
           "JNK",
-          "LNK",
+          "MLM",
           "ORB"
         ]
       },
@@ -866,11 +834,67 @@
         ]
       },
       {
-        "name": "ofs_S1",
+        "name": "S1+S2_dropped",
         "answer": [
           "JNK",
+          "MLM",
+          "ORB"
+        ]
+      },
+      {
+        "name": "S1+S3_dropped",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "S2+S3_dropped",
+        "answer": [
+          "JNK",
+          "KRL",
+          "UPP"
+        ]
+      },
+      {
+        "name": "S1_only_fixed",
+        "answer": [
+          "JNK",
+          "KRL",
+          "UPP"
+        ]
+      },
+      {
+        "name": "S2_only_fixed",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "S3_only_fixed",
+        "answer": [
+          "JNK",
+          "MLM",
+          "ORB"
+        ]
+      },
+      {
+        "name": "ofs_S1",
+        "answer": [
+          "MLM",
+          "ORB",
+          "UPP"
+        ]
+      },
+      {
+        "name": "sup_only_S1",
+        "answer": [
           "LNK",
-          "MLM"
+          "MLM",
+          "ORB"
         ]
       },
       {
@@ -892,14 +916,14 @@
       {
         "name": "over_S1",
         "answer": [
-          "MLM",
-          "UME",
-          "UPP"
+          "UME"
         ]
       },
       {
         "name": "over_S2",
-        "answer": []
+        "answer": [
+          "JNK"
+        ]
       },
       {
         "name": "over_S3",
@@ -914,7 +938,7 @@
           "MLM",
           "UPP"
         ],
-        "top3_gap_bps": 50.25
+        "top3_gap_bps": 50.16
       },
       {
         "input": "WC_PD_plus_10pct",
@@ -923,7 +947,7 @@
           "MLM",
           "UPP"
         ],
-        "top3_gap_bps": 39.44
+        "top3_gap_bps": 37.84
       },
       {
         "input": "TL_PD_minus_10pct",
@@ -932,7 +956,7 @@
           "MLM",
           "UPP"
         ],
-        "top3_gap_bps": 43.76
+        "top3_gap_bps": 42.92
       },
       {
         "input": "TL_PD_plus_10pct",
@@ -941,7 +965,7 @@
           "MLM",
           "UPP"
         ],
-        "top3_gap_bps": 45.92
+        "top3_gap_bps": 45.08
       },
       {
         "input": "CRE_PD_minus_10pct",
@@ -950,7 +974,7 @@
           "MLM",
           "UPP"
         ],
-        "top3_gap_bps": 46.74
+        "top3_gap_bps": 45.9
       },
       {
         "input": "CRE_PD_plus_10pct",
@@ -959,7 +983,7 @@
           "MLM",
           "UPP"
         ],
-        "top3_gap_bps": 42.94
+        "top3_gap_bps": 42.1
       }
     ]
   },
@@ -982,16 +1006,16 @@
         "id": "S1",
         "kind": "stump",
         "step": "step1",
-        "name": "finite-pool SME deposit cream-skimming depletion integrated over forward 2027 penetration",
+        "name": "cycle-rebuilt off-ledger trade-supplier and Skatteverket VAT accruals omitted from year-end WC overdraft snapshots",
         "precedent": [
-          "L81",
-          "L14",
+          "L56",
+          "L57",
           "L93"
         ],
         "dropped": {
           "answer": [
             "JNK",
-            "LNK",
+            "MLM",
             "ORB"
           ],
           "results_moved": [
@@ -1080,7 +1104,7 @@
       {
         "id": "R0",
         "kind": "reflex",
-        "name": "APPROVED_2027 supersession, regional crosswalk mapping, mixed date normalization, and exact batch dedup",
+        "name": "standard exact duplicate export deduplication, whitespace/case desk normalization, and mixed date parsing",
         "precedent": [
           "R01",
           "R06"

@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""task34/generator/verify.py: 100% independent end-to-end verifier reading ONLY
-task34/target.zip and task34/task34_golden.zip on its own standalone code path
-(NEVER importing core.py, reader.py, results.py, or world.py).
+"""task34/generator/verify.py: Completely independent zip-only verifier reading ONLY
+task34/target.zip and task34/task34_golden.zip.
 
-Recomputes all 7 regional desks x 3 independent credit books (WC depletion probit,
-TL 4-state HMM deconvolution, CRE parent pre-maturity Gaussian kernel MLE) and
-combined 2027 risk-adjusted net credit spreads, verifies the pinned SKH-CRD-2027.pdf
-clauses, and asserts exact agreement with all three golden deliverables in task34_golden.zip.
+NEVER imports core.py, reader.py, results.py, world.py, or generator/figures.json!
+Independently parses all shipped CSVs, XLSX, and PDFs from target.zip, recomputes all
+21 regional channel 2027 PDs, all 7 net credit spreads, and the Top-3 funded call
+(UPP, LNK, MLM; runner-up UME), and reconciles every figure against all three files
+inside task34_golden.zip.
 """
 import csv
+import datetime as dt
 import io
 import itertools
 import math
 import os
-import subprocess
-import tempfile
 import zipfile
 from collections import defaultdict
 
 import numpy as np
 import openpyxl
 from pptx import Presentation
+from pypdf import PdfReader
 from scipy.optimize import minimize
-from scipy.special import erf, erfinv, expit
+from scipy.special import erf, expit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
@@ -30,38 +30,61 @@ TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
 GOLDEN_ZIP = os.path.join(TASK_DIR, "task34_golden.zip")
 
 REGIONS = ("UPP", "LNK", "MLM", "UME", "ORB", "JNK", "KRL")
-TIERS = ("T1", "T2", "T3")
 GRADES = {"G1": 0, "G2": 1, "G3": 2, "G4": 3}
 PATHS = np.array(list(itertools.product(range(4), repeat=4)), dtype=int)
 P0, P1, P2, P3 = PATHS[:, 0], PATHS[:, 1], PATHS[:, 2], PATHS[:, 3]
 
 
-def _ncdf(x):
+def _norm_cdf(x):
     return 0.5 * (1.0 + erf(np.asarray(x, dtype=float) / math.sqrt(2.0)))
 
 
-def _nppf(p):
-    return math.sqrt(2.0) * erfinv(2.0 * np.clip(np.asarray(p, dtype=float), 1e-6, 1.0 - 1e-6) - 1.0)
-
-
-def _norm_date(s):
+def _parse_date(s):
     s = s.strip()
-    if len(s) == 10 and s[2] == "/" and s[5] == "/":
-        dd, mm, yy = s.split("/")
-        return f"{yy}-{mm}-{dd}"
-    return s
+    if len(s) == 10 and s[4] == "-":
+        return dt.date(int(s[0:4]), int(s[5:7]), int(s[8:10]))
+    if len(s) == 10 and s[2] == "/":
+        return dt.date(int(s[6:10]), int(s[3:5]), int(s[0:2]))
+    raise ValueError(f"Bad date: {s!r}")
+
+
+def _fit_probit(X, y, l2=1e-4):
+    def nll_grad(b):
+        eta = np.clip(X @ b, -12.0, 12.0)
+        mu = np.clip(_norm_cdf(eta), 1e-12, 1.0 - 1e-12)
+        dmu = np.exp(-0.5 * eta * eta) / math.sqrt(2.0 * math.pi)
+        nll = -np.sum(y * np.log(mu) + (1.0 - y) * np.log(1.0 - mu)) + 0.5 * l2 * np.sum(b[1:] ** 2)
+        g = X.T @ ((mu - y) * dmu / (mu * (1.0 - mu)))
+        g[1:] += l2 * b[1:]
+        return float(nll), g
+
+    b0 = np.zeros(X.shape[1])
+    b0[0] = -2.0
+    return minimize(nll_grad, b0, jac=True, method="BFGS", options={"gtol": 1e-6, "maxiter": 200}).x
 
 
 def _emit_sym(eps, dec):
-    e = np.clip(float(eps), 1e-5, 0.72)
-    d = np.clip(float(dec), 0.05, 0.98)
-    M = np.zeros((4, 4), dtype=float)
+    e, d = float(np.clip(eps, 1e-5, 0.72)), float(np.clip(dec, 0.05, 0.98))
+    M = np.zeros((4, 4))
     for z in range(4):
-        w = np.array([0.0 if y == z else (d ** abs(y - z)) for y in range(4)], dtype=float)
+        w = np.array([0.0 if y == z else d ** abs(y - z) for y in range(4)])
         w /= w.sum()
         M[z] = e * w
         M[z, z] = 1.0 - e
     return M
+
+
+def _unpack_t4(p):
+    lg = np.zeros((4, 4))
+    k = 0
+    for i in range(4):
+        for j in range(4):
+            if i != j:
+                lg[i, j] = p[k]
+                k += 1
+    lg -= lg.max(axis=1, keepdims=True)
+    e = np.exp(lg)
+    return e / e.sum(axis=1, keepdims=True)
 
 
 def _hmm_fwd(pi1, T4, M):
@@ -73,159 +96,100 @@ def _hmm_fwd(pi1, T4, M):
     return pp, a4 / pp[:, None]
 
 
-def _unpack_t4(params):
-    lg = np.zeros((4, 4), dtype=float)
-    k = 0
-    for i in range(4):
-        for j in range(4):
-            if i != j:
-                lg[i, j] = params[k]
-                k += 1
-    lg -= lg.max(axis=1, keepdims=True)
-    e = np.exp(lg)
-    return e / e.sum(axis=1, keepdims=True)
-
-
 def main():
-    assert os.path.isfile(TARGET_ZIP), f"Missing {TARGET_ZIP}"
-    assert os.path.isfile(GOLDEN_ZIP), f"Missing {GOLDEN_ZIP}"
+    assert os.path.exists(TARGET_ZIP), f"Missing {TARGET_ZIP}"
+    assert os.path.exists(GOLDEN_ZIP), f"Missing {GOLDEN_ZIP}"
 
     with zipfile.ZipFile(TARGET_ZIP, "r") as zt:
-        # 0. Verify governing PDF clauses via pdftotext
-        tmp_pdf = tempfile.NamedTemporaryFile(suffix=".pdf", delete=False)
-        try:
-            tmp_pdf.write(zt.read("SKH_CRD_2027_credit_expansion_standard.pdf"))
-            tmp_pdf.close()
-            ptxt = " ".join(subprocess.run(["pdftotext", "-layout", tmp_pdf.name, "-"], capture_output=True, text=True, check=True).stdout.split())
-            assert "SEK 900.0 million" in ptxt and "200.0 basis points" in ptxt
-            assert "0.35 * 0.65 * PD_WC_b + 0.35 * 0.60 * PD_TL_b + 0.30 * 0.56 * PD_CRE_b" in ptxt
-            assert "APPROVED_2027" in ptxt and "M_2027 = 0.00" in ptxt
-        finally:
-            os.unlink(tmp_pdf.name)
+        # 1. Read governing brief PDF and verify key pinned clauses
+        brief_txt = " ".join(" ".join((p.extract_text() or "").split()) for p in PdfReader(io.BytesIO(zt.read("SKH_2027_SME_Credit_Allocation_Brief.pdf"))).pages)
+        assert "SEK 900.0 million" in brief_txt and "200.0 basis points" in brief_txt and "M_2027 = 0.00" in brief_txt
+        assert "drawn overdraft balance minus operating account cash balance" in brief_txt
 
-        # 1. Policy workbook (APPROVED_2027, WC_EXPANSION_PLAN_2027, REGIONAL_CROSSWALK)
-        wbp = openpyxl.load_workbook(io.BytesIO(zt.read("book_parameters_2027.xlsx")), data_only=True)
+        # Parameters workbook
+        wb_p = openpyxl.load_workbook(io.BytesIO(zt.read("book_parameters_2027.xlsx")), data_only=True)
         margins = {}
-        ws_a = wbp["APPROVED_2027"]
-        ha = [c.value for c in ws_a[1]]
-        for row in ws_a.iter_rows(min_row=2, values_only=True):
-            if row and row[0] == "APPROVED_2027":
-                rec = dict(zip(ha, row))
-                margins[rec["region_code"]] = float(rec["net_lending_margin_2027_bps"])
-                w_wc, w_tl, w_cre = float(rec["wc_sleeve_weight"]), float(rec["tl_sleeve_weight"]), float(rec["cre_sleeve_weight"])
-                l_wc, l_tl, l_cre = float(rec["wc_lgd"]), float(rec["tl_lgd"]), float(rec["cre_lgd"])
-                hurdle = float(rec["hurdle_net_spread_bps"])
-                top_k = int(rec["top_k_funded_desks"])
-                m27_base = float(rec["macro_credit_stress_2027_baseline"])
+        for row in wb_p["DESK_MARGINS"].iter_rows(min_row=2, values_only=True):
+            if row[0]:
+                margins[str(row[0]).strip().upper()] = float(row[3])
+        w_map, lgd_map = {}, {}
+        for row in wb_p["SLEEVE_WEIGHTS_LGD"].iter_rows(min_row=2, values_only=True):
+            if row[0]:
+                bk = str(row[0]).strip().upper()
+                w_map[bk], lgd_map[bk] = float(row[2]), float(row[3])
+        b_map = {str(r[0]).strip(): r[1] for r in wb_p["MACRO_BASELINE_2027"].iter_rows(min_row=2, values_only=True) if r[0]}
+        w_wc, w_tl, w_cre = w_map["WC"], w_map["TL"], w_map["CRE"]
+        l_wc, l_tl, l_cre = lgd_map["WC"], lgd_map["TL"], lgd_map["CRE"]
+        hurdle, top_k = float(b_map["min_net_spread_bps"]), int(b_map["max_funded_desk_count"])
 
-        xwalk = {}
-        ws_x = wbp["REGIONAL_CROSSWALK"]
-        hx = [c.value for c in ws_x[1]]
-        for row in ws_x.iter_rows(min_row=2, values_only=True):
-            if row and row[0]:
-                rec = dict(zip(hx, row))
-                c = rec["canonical_region_code"]
-                for col in ("canonical_region_code", "region_name", "legacy_branch_code", "core_system_alias", "desk_display_name"):
-                    xwalk[str(rec[col]).strip()] = c
-                    xwalk[str(rec[col]).strip().lower()] = c
-
-        n27 = {}
-        ws_p = wbp["WC_EXPANSION_PLAN_2027"]
-        hp = [c.value for c in ws_p[1]]
-        for row in ws_p.iter_rows(min_row=2, values_only=True):
-            if row and row[0] == "APPROVED_2027":
-                rec = dict(zip(hp, row))
-                n27[(rec["region_code"], TIERS.index(rec["uc_tier"]))] = int(rec["planned_2027_new_facilities"])
-
-        # 2. Step 1 independent WC depletion probit fit
-        macro = {}
-        for r in csv.DictReader(io.StringIO(zt.read("macro_credit_index_2022_2027.csv").decode())):
-            if r["period_type"] in ("ANNUAL_ACTUAL", "POLICY_BASELINE"):
-                macro[int(r["calendar_year"])] = float(r["sme_credit_stress_index"])
-        assert abs(macro[2027] - m27_base) < 1e-9
-
-        uni = {}
-        for r in csv.DictReader(io.StringIO(zt.read("sme_deposit_universe_2022_2026.csv").decode())):
-            uni[(xwalk[r["region_code"].strip()], TIERS.index(r["uc_tier"].strip()))] = (
-                int(r["eligible_sme_count"]), int(r["pre_2022_banked_count"])
-            )
-
-        wc_seen = {}
-        for r in csv.DictReader(io.StringIO(zt.read("wc_origination_waves_2022_2026.csv").decode())):
-            fid = r["facility_id"].strip()
-            if fid in wc_seen:
+        # 2. Step 1 independent WC cycle-rebuilt accrual probit
+        macro_yr = {
+            int(r["calendar_year"]): float(r["annual_credit_stress_index"])
+            for r in csv.DictReader(io.StringIO(zt.read("macro_credit_index_2022_2027.csv").decode()))
+        }
+        seen_tx = set()
+        sup_ev = defaultdict(list)
+        tax_ev = defaultdict(list)
+        for r in csv.DictReader(io.StringIO(zt.read("wc_clearing_flows_2022_2026.csv").decode())):
+            tx = r["clearing_txn_id"].strip()
+            if tx in seen_tx:
                 continue
-            wc_seen[fid] = (
-                _norm_date(r["origination_date"]), int(r["performance_year"]),
-                xwalk[r["region_code"].strip().lower()], TIERS.index(r["uc_tier"].strip()),
-                float(r["uc_score_z"]), float(r["equity_ratio_z"]), int(r["default_12m_ind"]),
+            seen_tx.add(tx)
+            cat = r["flow_category"].strip().upper()
+            if cat not in ("SUPPLIER_SETTLEMENT", "TAX_REMITTANCE"):
+                continue
+            syr = int(r["snapshot_year"])
+            doy = (_parse_date(r["clearing_date"]) - dt.date(syr, 1, 1)).days + 1
+            key = (r["firm_id"].strip(), syr)
+            if cat == "SUPPLIER_SETTLEMENT":
+                sup_ev[key].append((doy, int(r["amount_sek"])))
+            else:
+                tax_ev[key].append((doy, int(r["amount_sek"])))
+
+        def _accrual_gap(evs, lim, yr_days):
+            es = sorted(evs, key=lambda x: x[0])
+            s_d = float(yr_days - es[-1][0])
+            span = float(es[-1][0] - es[0][0])
+            rate_L = sum(float(a) / lim for _, a in es[1:]) / span
+            return rate_L * s_d
+
+        seen_h1 = {}
+        for r in csv.DictReader(io.StringIO(zt.read("wc_closed_book_2022_2025.csv").decode())):
+            fid = r["facility_id"].strip()
+            if fid in seen_h1:
+                continue
+            seen_h1[fid] = (
+                r["firm_id"].strip(), r["region_desk"].strip().upper(), int(r["snapshot_year"]),
+                int(r["performance_year"]), float(int(r["committed_limit_sek"])),
+                float(int(r["net_drawn_sek"])), float(r["uc_score_z"]),
+                float(r["equity_ratio_z"]), int(r["default_12m"]),
             )
-        wc_grp = defaultdict(list)
-        for fid, tup in wc_seen.items():
-            wc_grp[(tup[2], tup[3], tup[1])].append((tup[0], fid, tup[4], tup[5], tup[6]))
+        X1_h, y1_h = [], []
+        for _, (firm, _, syr, pyr, lim, drawn, uc, eq, yv) in sorted(seen_h1.items()):
+            yd = 366 if syr == 2024 else 365
+            u_reb = (drawn / lim) + _accrual_gap(sup_ev[(firm, syr)], lim, yd) + _accrual_gap(tax_ev[(firm, syr)], lim, yd)
+            X1_h.append([1.0, u_reb, uc, eq, macro_yr[pyr]])
+            y1_h.append(yv)
+        b1 = _fit_probit(np.array(X1_h), np.array(y1_h, dtype=float))
 
-        unb_grp = defaultdict(list)
-        for r in csv.DictReader(io.StringIO(zt.read("sme_unbanked_pool_2026q4.csv").decode())):
-            unb_grp[(xwalk[r["region_code"].strip()], TIERS.index(r["uc_tier"].strip()))].append(
-                (r["deposit_account_id"].strip(), float(r["uc_score_z"]), float(r["equity_ratio_z"]))
+        seen_a1 = {}
+        for r in csv.DictReader(io.StringIO(zt.read("wc_active_book_2026q4.csv").decode())):
+            if r["performing_status"].strip().upper() != "PERFORMING":
+                continue
+            fid = r["facility_id"].strip()
+            if fid in seen_a1:
+                continue
+            seen_a1[fid] = (
+                r["firm_id"].strip(), r["region_desk"].strip().upper(),
+                float(int(r["committed_limit_sek"])), float(int(r["net_drawn_sek"])),
+                float(r["uc_score_z"]), float(r["equity_ratio_z"]),
             )
-
-        t_arr, uc_arr, eq_arr, mac_arr, qw_arr, y_arr = [], [], [], [], [], []
-        cstate = {}
-        for reg in REGIONS:
-            for ti in range(3):
-                U, cur = uni[(reg, ti)]
-                for yr in (2022, 2023, 2024, 2025, 2026):
-                    its = sorted(wc_grp[(reg, ti, yr)])
-                    nw = len(its)
-                    qm = (cur + 0.5 * nw) / U
-                    t_arr.extend([ti] * nw)
-                    uc_arr.extend([x[2] for x in its])
-                    eq_arr.extend([x[3] for x in its])
-                    mac_arr.extend([macro[yr]] * nw)
-                    qw_arr.extend([qm] * nw)
-                    y_arr.extend([x[4] for x in its])
-                    cur += nw
-                us = sorted(unb_grp[(reg, ti)])
-                cstate[(reg, ti)] = (cur / U, (cur + n27[(reg, ti)]) / U, n27[(reg, ti)],
-                                     np.array([x[1] for x in us]), np.array([x[2] for x in us]))
-
-        t_arr = np.array(t_arr)
-        X1 = np.column_stack([
-            np.ones(len(y_arr)), (t_arr == 1).astype(float), (t_arr == 2).astype(float),
-            np.array(uc_arr), np.array(eq_arr), np.array(mac_arr), _nppf(qw_arr),
-        ])
-        y1 = np.array(y_arr, dtype=float)
-
-        def nll1(b):
-            eta = np.clip(X1 @ b, -12.0, 12.0)
-            mu = np.clip(_ncdf(eta), 1e-12, 1.0 - 1e-12)
-            dmu = np.exp(-0.5 * eta * eta) / math.sqrt(2.0 * math.pi)
-            val = -np.sum(y1 * np.log(mu) + (1.0 - y1) * np.log(1.0 - mu)) + 0.5e-4 * np.sum(b[1:] ** 2)
-            g = X1.T @ ((mu - y1) * dmu / (mu * (1.0 - mu)))
-            g[1:] += 1e-4 * b[1:]
-            return float(val), g
-
-        b0 = np.zeros(X1.shape[1]); b0[0] = -2.0
-        b1 = minimize(nll1, b0, jac=True, method="BFGS", options={"gtol": 1e-6, "maxiter": 200}).x
-        gx, gw = np.polynomial.legendre.leggauss(10)
-        un, uw = 0.5 * (gx + 1.0), 0.5 * gw
-        pd_wc = {}
-        for reg in REGIONS:
-            td = tn = 0.0
-            for ti in range(3):
-                qlo, qhi, n27_c, ucs, eqs = cstate[(reg, ti)]
-                ns = len(ucs)
-                cp = 0.0
-                for qi, wi in zip(qlo + (qhi - qlo) * un, uw):
-                    Xq = np.column_stack([
-                        np.ones(ns), np.full(ns, float(ti == 1)), np.full(ns, float(ti == 2)),
-                        ucs, eqs, np.full(ns, macro[2027]), _nppf(np.full(ns, qi)),
-                    ])
-                    cp += wi * float(_ncdf(Xq @ b1).mean())
-                td += n27_c * cp
-                tn += n27_c
-            pd_wc[reg] = 100.0 * td / tn
+        p1_by_reg = defaultdict(list)
+        for _, (firm, reg, lim, drawn, uc, eq) in sorted(seen_a1.items()):
+            u_reb = (drawn / lim) + _accrual_gap(sup_ev[(firm, 2026)], lim, 365) + _accrual_gap(tax_ev[(firm, 2026)], lim, 365)
+            eta = b1[0] + b1[1] * u_reb + b1[2] * uc + b1[3] * eq + b1[4] * macro_yr[2027]
+            p1_by_reg[reg].append(float(_norm_cdf(eta)))
+        pd_wc = {reg: 100.0 * float(np.mean(p1_by_reg[reg])) for reg in REGIONS}
 
         # 3. Step 2 independent TL 4-state HMM deconvolution
         hc = np.zeros(256, dtype=float)
@@ -265,7 +229,7 @@ def main():
             if lid in seen_26:
                 continue
             seen_26.add(lid)
-            reg = xwalk[r["region_code"].strip().lower()]
+            reg = r["region_code"].strip().upper()
             pidx = GRADES[r["rating_q1"]] * 64 + GRADES[r["rating_q2"]] * 16 + GRADES[r["rating_q3"]] * 4 + GRADES[r["rating_q4"]]
             c26[reg][pidx] += 1.0
 
@@ -301,7 +265,11 @@ def main():
             sid = r["spv_id"].strip()
             if sid in h_seen:
                 continue
-            h_seen[sid] = (r["parent_group_id"].strip(), int(r["snapshot_year"]), float(r["ltv_z"]), float(r["dscr_z"]), int(r["own_spv_maturing_12m"]), int(r["default_next_12m"]))
+            h_seen[sid] = (
+                r["parent_group_id"].strip(), int(r["snapshot_year"]),
+                float(r["ltv_z"]), float(r["dscr_z"]),
+                int(r["own_spv_maturing_12m"]), int(r["default_next_12m"]),
+            )
         Xh_b, mrh, crh, yh = [], [], [], []
         for _, (pg, yr, ltv, dscr, om, yv) in sorted(h_seen.items()):
             ass, liq = pars[(pg, yr)]
@@ -329,7 +297,7 @@ def main():
         for r in csv.DictReader(io.StringIO(zt.read("cre_spv_book_2026q4.csv").decode())):
             if r["performing_status"].strip().upper() != "PERFORMING":
                 continue
-            reg = xwalk[r["region_code"].strip().lower()]
+            reg = r["region_code"].strip().upper()
             pg, yr = r["parent_group_id"].strip(), int(r["snapshot_year"])
             ass, liq = pars[(pg, yr)]
             gap = max(0.0, float(mats[(pg, yr)] @ kw) / ass - liq / ass)
@@ -344,7 +312,7 @@ def main():
     }
     ranked = sorted(REGIONS, key=lambda r: -ns[r])
     top3 = ranked[:top_k]
-    assert set(top3) == {"LNK", "UPP", "MLM"} and top3 == ["LNK", "UPP", "MLM"] and ranked[top_k] == "UME" and all(ns[r] >= hurdle for r in top3), (ranked, ns)
+    assert top3 == ["UPP", "LNK", "MLM"] and ranked[top_k] == "UME" and all(ns[r] >= hurdle for r in top3), (ranked, ns)
 
     # 5. Reconcile strictly against all three files in task34_golden.zip
     with zipfile.ZipFile(GOLDEN_ZIP, "r") as zg:
@@ -355,7 +323,6 @@ def main():
             "svealand_sme_allocation_2027.xlsx",
         ], f"Unexpected golden zip members: {names}"
 
-        # CSV
         crows = list(csv.DictReader(io.StringIO(zg.read("regional_pd_and_spread_2027.csv").decode())))
         assert len(crows) == 7
         for row in crows:
@@ -365,18 +332,23 @@ def main():
             assert abs(float(row["cre_pd_2027_pct"]) - pd_cre[r]) < 0.002, (r, row["cre_pd_2027_pct"], pd_cre[r])
             assert abs(float(row["net_credit_spread_2027_bps"]) - ns[r]) < 0.05, (r, row["net_credit_spread_2027_bps"], ns[r])
 
-        # XLSX
         wb_g = openpyxl.load_workbook(io.BytesIO(zg.read("svealand_sme_allocation_2027.xlsx")), data_only=True)
-        ws_g = wb_g["Allocation_Summary"]
-        assert [ws_g.cell(r, 1).value for r in range(5, 9)] == ["LNK", "UPP", "MLM", "UME"]
-        assert abs(float(ws_g["L12"].value) - 900.0) < 1e-6
+        assert wb_g.sheetnames == [
+            "Executive_Call", "Regional_Net_Spreads", "WC_Cycle_Book",
+            "Term_Loan_Book", "CRE_SPV_Book", "Model_Checks", "Method_Comparisons",
+        ], wb_g.sheetnames
+        ws_e = wb_g["Executive_Call"]
+        assert [ws_e.cell(r, 1).value for r in range(5, 9)] == ["UPP", "LNK", "MLM", "UME"]
+        assert abs(float(ws_e["G12"].value) - 900.0) < 1e-6
+        ws_s = wb_g["Regional_Net_Spreads"]
+        assert [ws_s.cell(r, 1).value for r in range(5, 9)] == ["UPP", "LNK", "MLM", "UME"]
+        assert abs(float(ws_s["L12"].value) - 900.0) < 1e-6
 
-        # PPTX
         prs_g = Presentation(io.BytesIO(zg.read("svealand_credit_committee_2027.pptx")))
         s1_t = " ".join(sh.text for sh in prs_g.slides[0].shapes if sh.has_text_frame)
         assert "Uppsala" in s1_t and "Linkoping" in s1_t and "Malmo" in s1_t and "Umea" in s1_t
 
-    print("PASS  verify.py: 21/21 regional channel PDs + 7/7 net spreads + Top-3 call (LNK, UPP, MLM; runner-up UME) reconciled cleanly from target.zip & task34_golden.zip")
+    print("PASS  verify.py: 21/21 regional channel PDs + 7/7 net spreads + Top-3 call (UPP, LNK, MLM; runner-up UME) reconciled cleanly from target.zip & task34_golden.zip")
 
 
 if __name__ == "__main__":

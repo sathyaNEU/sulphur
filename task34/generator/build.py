@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""task34/generator/build.py: Complete deterministic Stage 3 build orchestrator for task34.
+"""task34/generator/build.py: Deterministic end-to-end build orchestrator for task34 Arch 5.
 
-Usage:
-  python3 task34/generator/build.py --out <dir>   # Build input pack only (used by gates.py byte-identical rebuild check)
-  python3 task34/generator/build.py               # Full pipeline: target/ -> results.py -> deliver.py -> writeup.py
-                                                  # -> metadata.py -> own_mtimes -> target.zip & task34_golden.zip
+Supports:
+  python3 task34/generator/build.py              # Full build: target/, target.zip, figures.json,
+                                                 # effort.json, golden/, task34_golden.zip,
+                                                 # submission.md, metadata.json
+  python3 task34/generator/build.py --out <dir>  # Pack-only build into scratch dir (used by
+                                                 # gates.py rebuild_twice for byte-identical check)
 """
 import argparse
+import hashlib
 import os
 import shutil
 import sys
@@ -28,40 +31,52 @@ if WD.WRITERS_DIR not in sys.path:
 import postprocess  # noqa: E402
 
 
-def build_target_pack(out_dir=None):
-    out_dir = os.path.abspath(out_dir) if out_dir else WD.TARGET_DIR
+def _md5(path):
+    h = hashlib.md5()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def build_target_pack(out_dir=WD.TARGET_DIR, zip_out=None):
     if os.path.isdir(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir, exist_ok=True)
-    info = pack.build_pack(out_dir=out_dir)
-    docs.build_docs(out_dir=out_dir, closeout_stats=info["closeout_stats"])
-    fallback = {fname: m_dt for fname, (_, m_dt) in WD.TARGET_STAMPS.items()}
+
+    p_info = pack.build_pack(out_dir=out_dir)
+    docs.build_docs(out_dir=out_dir, review_stats=p_info["review_stats"])
+
+    fallback = {
+        fn: stamps[1]
+        for fn, stamps in WD.TARGET_STAMPS.items()
+        if not fn.endswith((".xlsx", ".pdf", ".docx", ".pptx"))
+    }
     postprocess.own_mtimes(out_dir, fallback)
-    files = sorted(os.listdir(out_dir))
-    assert set(files) == set(WD.FILES.values()), f"Target manifest mismatch: {set(files) ^ set(WD.FILES.values())}"
-    print(f"Built {len(files)} target files cleanly under {out_dir}")
-    return info
+
+    if zip_out is not None:
+        postprocess.zip_folder(out_dir, zip_out, zone="Europe/Stockholm")
+    return p_info
 
 
 def build_full():
-    build_target_pack(out_dir=WD.TARGET_DIR)
+    target_zip = os.path.join(TASK_DIR, "target.zip")
+    build_target_pack(out_dir=WD.TARGET_DIR, zip_out=target_zip)
     figs, _ = results.run_all(target_dir=WD.TARGET_DIR, write_files=True)
-    deliver.main()
+    _, golden_zip = deliver.build_deliverables(
+        golden_dir=WD.GOLDEN_DIR,
+        zip_out=os.path.join(TASK_DIR, WD.GOLDEN_ZIP_NAME),
+    )
     writeup.main()
     metadata.write_metadata()
 
-    target_zip = os.path.join(TASK_DIR, "target.zip")
-    golden_zip = os.path.join(TASK_DIR, WD.GOLDEN_ZIP_NAME)
-    # Remove any legacy golden.zip from earlier architectures so only task34_golden.zip exists
-    legacy_gzip = os.path.join(TASK_DIR, "golden.zip")
-    if os.path.exists(legacy_gzip) and legacy_gzip != golden_zip:
-        os.remove(legacy_gzip)
-
-    postprocess.zip_folder(WD.TARGET_DIR, target_zip, zone="UTC")
-    postprocess.zip_folder(WD.GOLDEN_DIR, golden_zip, zone="UTC")
-    print(f"Cut {target_zip} ({os.path.getsize(target_zip):,} bytes)")
-    print(f"Cut {golden_zip} ({os.path.getsize(golden_zip):,} bytes)")
-    print(f"Call: {figs['call_ranked']} (runner-up {figs['runner_up']}), top3_gap={figs['golden_top3_gap_bps']} bps")
+    print(f"target.zip:        {os.path.getsize(target_zip):,} B  md5={_md5(target_zip)}")
+    print(f"task34_golden.zip: {os.path.getsize(golden_zip):,} B  md5={_md5(golden_zip)}")
+    print(
+        f"Call: FUND {figs['call_ranked']} (runner-up {figs['runner_up']}), "
+        f"top3_gap={figs['golden_top3_gap_bps']:.2f} bps, "
+        f"0/{figs['cartesian_variant_count']:,} flips (min_gap {figs['cartesian_min_top3_gap_bps']:.2f} bps)"
+    )
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
   "as_of": "2027-01-12",
-  "decision": "Allocating the SEK 900 million 2027 SME credit-expansion budget of Svealand Kredit- och Handelsbank AB in three equal SEK 300 million sleeves across seven Swedish regional commercial desks under SKH-CRD-2027",
+  "decision": "Allocating the SEK 900 million 2027 SME credit-expansion budget of Svealand Kredit- och Handelsbank AB in three equal SEK 300 million sleeves across seven Swedish regional commercial desks under SKH-2027-CAF",
   "deliverables": [
     "regional_pd_and_spread_2027.csv",
     "svealand_sme_allocation_2027.xlsx",
@@ -8,7 +8,8 @@
   ],
   "distractor_files": [
     "branch_staffing_and_premises_2026.csv",
-    "retail_mortgage_arrears_benchmark_2026.xlsx"
+    "retail_mortgage_arrears_benchmark_2026.xlsx",
+    "archive_cutover_notes_2026q4.txt"
   ],
   "stated_inputs": [
     "2022",
@@ -36,17 +37,17 @@
     "16.80",
     "21.00",
     "22.75",
-    "400.0",
-    "459.5",
-    "507.1",
-    "534.6",
-    "590.8",
-    "621.8",
-    "784.6"
+    "391.2",
+    "448.7",
+    "491.1",
+    "505.0",
+    "603.9",
+    "623.2",
+    "753.7"
   ],
   "field_terms": [
     "Svealand",
-    "SKH-CRD-2027",
+    "SKH-2027-CAF",
     "SEK",
     "LGD",
     "PD",
@@ -55,8 +56,8 @@
     "UC",
     "LTV",
     "DSCR",
-    "IRB",
     "Nordic",
+    "Skatteverket",
     "Uppsala",
     "Linkoping",
     "Malmo",
@@ -66,69 +67,63 @@
     "Karlstad"
   ],
   "files": {
-    "SKH_CRD_2027_credit_expansion_standard.pdf": {
-      "covers": "Binding commercial credit governance standard SKH-CRD-2027 establishing regional desk perimeter, SEK 900M equal-sleeve allocation rule, net credit spread formula, and sub-book default definitions",
+    "SKH_2027_SME_Credit_Allocation_Brief.pdf": {
+      "covers": "Board credit allocation brief SKH-2027-CAF stating regional desk perimeter, budget placement rule, net credit spread identity, sub-book default definitions, and required deliverables",
       "pulled": "2026-12-18",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
-    "close_out_summary_2026.pdf": {
-      "covers": "Operational year-end 2026 Regional Corporate Banking memorandum summarizing historical realized regional default rates and year-end exposure counts alphabetically",
-      "pulled": "2027-01-09",
-      "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
-      "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
-    },
-    "audit_correspondence_2026q4.txt": {
-      "covers": "Internal credit audit correspondence confirming the 31 December 2026 books-close date, 12 January 2027 archive freeze, policy version sign-off, and Board deliverable timetable",
+    "portfolio_review_2026.pdf": {
+      "covers": "Operational year-end 2026 Regional Corporate Banking review summarizing historical realized regional default percentages and active facility counts alphabetically",
       "pulled": "2027-01-11",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
     "book_parameters_2027.xlsx": {
-      "covers": "Approved 2027 regional net lending margins, sub-book weights and LGDs (APPROVED_2027), superseded 2026 draft schedule (DRAFT_2026), 2027 working-capital cohort counts, and regional desk crosswalk",
+      "covers": "Approved 2027 regional net lending margins, commercial sub-book weights and LGDs, and baseline 2027 allocation parameters",
       "pulled": "2026-12-14",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
-    "wc_origination_waves_2022_2026.csv": {
-      "covers": "2022 to 2026 loan-level SME working-capital origination ledger with UC credit tier, standardized credit score, equity ratio, origination date, and realized 12-month default flag",
-      "pulled": "2027-01-06",
-      "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
-      "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
-    },
-    "sme_deposit_universe_2022_2026.csv": {
-      "covers": "31 December 2026 regional SME commercial deposit universe counts by region and UC credit tier across legacy banked, 2022 to 2026 originated, and unbanked segments",
+    "wc_closed_book_2022_2025.csv": {
+      "covers": "2022 to 2025 year-end SME working-capital overdraft snapshots recording committed limits, year-end net drawn balances, credit scores, equity ratios, and next-year default status",
       "pulled": "2027-01-05",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
-    "sme_unbanked_pool_2026q4.csv": {
-      "covers": "31 December 2026 account-level roster of unbanked eligible Swedish SME commercial deposit clients with UC tier, standardized UC score, equity ratio, and average deposit balance",
-      "pulled": "2027-01-06",
+    "wc_active_book_2026q4.csv": {
+      "covers": "31 December 2026 performing SME working-capital overdraft facilities across seven Swedish regional commercial desks",
+      "pulled": "2027-01-05",
+      "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
+    },
+    "wc_clearing_flows_2022_2026.csv": {
+      "covers": "2022 to 2026 dated commercial operating-account clearing entries recording supplier settlements, tax remittances, and customer operating receipts in SEK",
+      "pulled": "2027-01-05",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
     "macro_credit_index_2022_2027.csv": {
-      "covers": "Quarterly and annual Swedish SME credit-stress macroeconomic index from 2022 through 2026 alongside the approved 2027 neutral policy baseline",
-      "pulled": "2027-01-05",
+      "covers": "Quarterly and annual Swedish SME credit-stress macroeconomic index from 2022 through 2026 alongside the approved 2027 neutral baseline",
+      "pulled": "2027-01-04",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
     "tl_quarterly_ratings_2022_2025.csv": {
-      "covers": "2022 to 2025 closed annual cohort panel of active SME term loans with quarterly internal credit grades G1 through G4 and realized next-12-month default indicator",
+      "covers": "2022 to 2025 annual cohort panel of active SME term loans recording quarterly internal credit grades G1 through G4 and realized next-year default status",
       "pulled": "2027-01-07",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
     "tl_quarterly_ratings_2026.csv": {
       "covers": "31 December 2026 active SME term-loan portfolio across seven regional desks recording 2026 Q1 through Q4 quarterly internal credit grades",
-      "pulled": "2027-01-08",
+      "pulled": "2027-01-07",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
     "cre_spv_history_2022_2025.csv": {
-      "covers": "2022 to 2025 closed annual panel of Swedish commercial real estate SPV credit exposures with parent holding-group linkage, LTV, DSCR, own maturity flag, and realized 12-month default indicator",
-      "pulled": "2027-01-09",
+      "covers": "2022 to 2025 annual panel of Swedish commercial real estate SPV credit exposures with parent holding-group linkage, LTV, DSCR, own maturity indicator, and next-year default status",
+      "pulled": "2027-01-08",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
@@ -140,25 +135,31 @@
     },
     "parent_group_register.csv": {
       "covers": "2022 to 2026 year-end Swedish commercial property holding-group register recording consolidated property assets and liquidity capacity in SEK millions",
-      "pulled": "2027-01-09",
+      "pulled": "2027-01-08",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
     "nordic_debt_maturity_schedule.csv": {
       "covers": "Quarterly consolidated bank syndicate and Nordic corporate bond debt maturity schedule by parent holding group across eight forward quarters for each year-end snapshot",
-      "pulled": "2027-01-10",
+      "pulled": "2027-01-11",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
     "branch_staffing_and_premises_2026.csv": {
       "covers": "Year-end 2026 regional branch commercial and operations headcount, leased office area in square meters, annual premises costs, and lease expiry quarters",
-      "pulled": "2027-01-12",
+      "pulled": "2027-01-07",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     },
     "retail_mortgage_arrears_benchmark_2026.xlsx": {
       "covers": "2026 Swedish retail residential home-loan arrears benchmark by region and consumer mortgage LTV band",
-      "pulled": "2027-01-04",
+      "pulled": "2027-01-05",
+      "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
+      "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
+    },
+    "archive_cutover_notes_2026q4.txt": {
+      "covers": "Internal Credit Risk Validation operational correspondence confirming year-end archive extraction and 12 January 2027 data-room freeze logistics",
+      "pulled": "2027-01-12",
       "source": "Generated deterministically by the Svealand Kredit- och Handelsbank AB Swedish regional SME commercial lending portfolio process simulator (no external or public downloads).",
       "license": "proprietary, internal banking credit risk governance and commercial lending simulation"
     }

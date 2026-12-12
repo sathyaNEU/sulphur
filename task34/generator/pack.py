@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""task34/generator/pack.py: Deterministic banking-process data generator for task34 Architecture 4.
-Imports world_wc, world_tl, and world_cre directly from task34/generator/core.py (SEED = 3404)
-without redrawing any core stream, and writes all 13 CSV/XLSX files under task34/target/
-(the 2 PDFs and 1 operational TXT are written by docs.py).
+"""task34/generator/pack.py: Build all CSV and XLSX files under task34/target/ directly from
+core.world_wc(SEED, return_events=True), core.world_tl(SEED), and core.world_cre(SEED).
 
-Zero construction tells (non-constant ID steps, varied parent SPV counts, varied branch counts,
-no ISO dates beyond 2027-01-12, zero answer columns), lossless covariate precision (6 decimals),
-realistic Layer 1 mess (mixed date/region formats and exact duplicate batch lines that clean
-deterministically with zero figure drift), and full OOXML normalization via postprocess.py.
+Zero random stream redraws, zero hyphenated entity IDs, zero legacy crosswalks, zero DRAFT_2026.
+All sequential entity IDs and distractor schedules iterate in strict alphabetical desk order
+(JNK, KRL, LNK, MLM, ORB, UME, UPP) so no file leaks internal ordering.
+Layer 1 mess (exact duplicate export batches, whitespace/case desk codes, mixed ISO/DMY dates,
+and unlabelled distractors) is strictly neutral to every graded figure.
 """
 import csv
 import datetime as dt
@@ -30,61 +29,8 @@ if WD.WRITERS_DIR not in sys.path:
 import postprocess  # noqa: E402
 
 GRADE_LABELS = ("G1", "G2", "G3", "G4")
-
-
-def _style_sheet(ws, headers, rows, widths, num_fmts=None):
-    num_fmts = num_fmts or {}
-    navy = PatternFill("solid", fgColor="1B365D")
-    zebra = PatternFill("solid", fgColor="F8FAFC")
-    f_hdr = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    f_body = Font(name="Calibri", size=10, color="111827")
-    thin = Side(style="thin", color="CBD5E1")
-    bdr = Border(left=thin, right=thin, top=thin, bottom=thin)
-
-    for ci, h in enumerate(headers, start=1):
-        c = ws.cell(1, ci, h)
-        c.font = f_hdr
-        c.fill = navy
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        c.border = bdr
-    ws.row_dimensions[1].height = 24
-
-    for ri, row in enumerate(rows, start=2):
-        for ci, val in enumerate(row, start=1):
-            c = ws.cell(ri, ci, val)
-            c.font = f_body
-            if ri % 2 == 1:
-                c.fill = zebra
-            c.border = bdr
-            if ci in num_fmts:
-                c.number_format = num_fmts[ci]
-                c.alignment = Alignment(horizontal="right", vertical="center")
-            else:
-                c.alignment = Alignment(horizontal="left", vertical="center")
-
-    for ci, w in enumerate(widths, start=1):
-        ws.column_dimensions[get_column_letter(ci)].width = w
-    ws.freeze_panes = "A2"
-
-
-def _messy_region(reg, rng, p_mess=0.16):
-    if rng.random() >= p_mess:
-        return reg
-    m = WD.REGION_META[reg]
-    choices = [
-        m["legacy_code"],
-        m["core_alias"],
-        reg.lower(),
-        f" {reg} ",
-        m["name"],
-    ]
-    return choices[int(rng.integers(0, len(choices)))]
-
-
-def _messy_date(d_obj, rng, p_mess=0.14):
-    if rng.random() >= p_mess:
-        return d_obj.strftime("%Y-%m-%d")
-    return d_obj.strftime("%d/%m/%Y")
+ALPHA_REGIONS = sorted(WD.REGIONS)
+REG_TO_IDX = {r: i for i, r in enumerate(WD.REGIONS)}
 
 
 def _write_csv(path, fieldnames, rows):
@@ -94,85 +40,111 @@ def _write_csv(path, fieldnames, rows):
         w.writerows(rows)
 
 
-def _write_params_xlsx(out_dir, w1):
+def _messy_region(reg, rng, p_mess=0.14):
+    """Layer 1 whitespace and case variations of canonical 3-letter desk codes (no crosswalk needed)."""
+    if rng.random() >= p_mess:
+        return reg
+    variants = [
+        reg.lower(),
+        reg.capitalize(),
+        f" {reg}",
+        f"{reg} ",
+        f" {reg.lower()} ",
+        f"  {reg}",
+    ]
+    return variants[int(rng.integers(0, len(variants)))]
+
+
+def _format_date(d_obj, rng, p_dmy=0.06):
+    if rng.random() < p_dmy:
+        return d_obj.strftime("%d/%m/%Y")
+    return d_obj.strftime("%Y-%m-%d")
+
+
+def _style_sheet(ws, headers, rows, widths, num_fmts=None):
+    num_fmts = num_fmts or {}
+    hdr_fill = PatternFill("solid", fgColor="1B365D")
+    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    body_font = Font(name="Calibri", size=10, color="111827")
+    zebra = PatternFill("solid", fgColor="F5F7FA")
+    thin = Side(style="thin", color="D1D5DB")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    for ci, h in enumerate(headers, start=1):
+        c = ws.cell(1, ci, h)
+        c.font = hdr_font
+        c.fill = hdr_fill
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = border
+    ws.row_dimensions[1].height = 24
+
+    for ri, row in enumerate(rows, start=2):
+        for ci, val in enumerate(row, start=1):
+            c = ws.cell(ri, ci, val)
+            c.font = body_font
+            if ri % 2 == 1:
+                c.fill = zebra
+            c.border = border
+            if ci in num_fmts:
+                c.number_format = num_fmts[ci]
+                c.alignment = Alignment(horizontal="right", vertical="center")
+            else:
+                c.alignment = Alignment(horizontal="left", vertical="center")
+    for ci, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(ci)].width = w
+    ws.freeze_panes = "A2"
+
+
+def _write_params_xlsx(out_dir):
+    """Write authoritative book_parameters_2027.xlsx with three clean sheets:
+    DESK_MARGINS, SLEEVE_WEIGHTS_LGD, and MACRO_BASELINE_2027.
+    Zero REGIONAL_CROSSWALK tab, zero DRAFT_2026 rows, and neutral max_funded_desk_count key.
+    """
     wb = openpyxl.Workbook()
 
-    # Sheet 1: APPROVED_2027 (binding)
+    # Sheet 1: DESK_MARGINS (alphabetical by desk code)
     ws1 = wb.active
-    ws1.title = "APPROVED_2027"
-    h1 = [
-        "policy_version", "governance_status", "approval_date", "region_code", "region_name",
-        "net_lending_margin_2027_bps", "wc_sleeve_weight", "tl_sleeve_weight", "cre_sleeve_weight",
-        "wc_lgd", "tl_lgd", "cre_lgd", "hurdle_net_spread_bps", "sleeve_allocation_sekm",
-        "total_budget_sekm", "top_k_funded_desks", "macro_credit_stress_2027_baseline",
-    ]
+    ws1.title = "DESK_MARGINS"
+    h1 = ["region_desk", "region_name", "swedish_county", "margin_2027_bps", "min_spread_screen_bps"]
     r1 = []
-    for reg in WD.REGIONS:
+    for reg in ALPHA_REGIONS:
         r1.append([
-            "APPROVED_2027", "BINDING", "2026-12-14", reg, WD.REGION_NAMES[reg],
-            WD.FILED_MARGINS_BPS[reg], WD.W_WC, WD.W_TL, WD.W_CRE,
-            WD.LGD_WC, WD.LGD_TL, WD.LGD_CRE, WD.HURDLE_BPS, WD.SLEEVE_SEKM,
-            WD.BUDGET_SEKM, WD.TOP_K, WD.WC_MACRO[2027],
+            reg,
+            WD.REGION_NAMES[reg],
+            WD.REGION_COUNTIES[reg],
+            WD.FILED_MARGINS[reg],
+            WD.HURDLE_BPS,
         ])
-    _style_sheet(
-        ws1, h1, r1,
-        [16, 18, 13, 12, 14, 24, 15, 15, 16, 10, 10, 10, 20, 19, 17, 17, 26],
-        num_fmts={
-            6: "0.0", 7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00", 11: "0.00", 12: "0.00",
-            13: "0.0", 14: "0.0", 15: "0.0", 16: "0", 17: "0.00",
-        },
-    )
+    _style_sheet(ws1, h1, r1, [14, 16, 20, 18, 22], num_fmts={4: "0.0", 5: "0.0"})
 
-    # Sheet 2: DRAFT_2026 (superseded working table)
-    ws2 = wb.create_sheet("DRAFT_2026")
-    r2 = []
-    for reg in WD.REGIONS:
-        r2.append([
-            "DRAFT_2026", "SUPERSEDED_DRAFT", "2026-09-22", reg, WD.REGION_NAMES[reg],
-            WD.DRAFT_2026_MARGINS_BPS[reg], 0.34, 0.36, 0.30,
-            0.64, 0.58, 0.54, 190.0, 300.0, 900.0, 3, -0.15,
-        ])
-    _style_sheet(
-        ws2, h1, r2,
-        [16, 18, 13, 12, 14, 24, 15, 15, 16, 10, 10, 10, 20, 19, 17, 17, 26],
-        num_fmts={
-            6: "0.0", 7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00", 11: "0.00", 12: "0.00",
-            13: "0.0", 14: "0.0", 15: "0.0", 16: "0", 17: "0.00",
-        },
-    )
-
-    # Sheet 3: WC_EXPANSION_PLAN_2027
-    ws3 = wb.create_sheet("WC_EXPANSION_PLAN_2027")
-    h3 = [
-        "policy_version", "region_code", "region_name", "uc_tier",
-        "planned_2027_new_facilities", "regional_tier_share_pct", "plan_approval_date",
+    # Sheet 2: SLEEVE_WEIGHTS_LGD
+    ws2 = wb.create_sheet("SLEEVE_WEIGHTS_LGD")
+    h2 = ["book_code", "book_name", "sleeve_weight", "lgd", "el_bps_per_1pct_pd"]
+    r2 = [
+        ["WC", "SME Working-Capital Overdraft Book", WD.W_WC, WD.LGD_WC, round(100.0 * WD.W_WC * WD.LGD_WC, 2)],
+        ["TL", "Active SME Term-Loan Portfolio", WD.W_TL, WD.LGD_TL, round(100.0 * WD.W_TL * WD.LGD_TL, 2)],
+        ["CRE", "Commercial Real Estate SPV Book", WD.W_CRE, WD.LGD_CRE, round(100.0 * WD.W_CRE * WD.LGD_CRE, 2)],
     ]
-    r3 = []
-    for reg in WD.REGIONS:
-        tot_r = sum(w1["cell_state"][(reg, ti)]["n_27"] for ti in range(3))
-        for ti, tier in enumerate(WD.WC_TIERS):
-            n27 = int(w1["cell_state"][(reg, ti)]["n_27"])
-            r3.append([
-                "APPROVED_2027", reg, WD.REGION_NAMES[reg], tier,
-                n27, round(100.0 * n27 / tot_r, 2), "2026-12-14",
-            ])
-    _style_sheet(
-        ws3, h3, r3,
-        [16, 12, 14, 10, 24, 21, 18],
-        num_fmts={5: "#,##0", 6: "0.00"},
-    )
+    _style_sheet(ws2, h2, r2, [12, 36, 15, 10, 20], num_fmts={3: "0.00", 4: "0.00", 5: "0.00"})
 
-    # Sheet 4: REGIONAL_CROSSWALK
-    ws4 = wb.create_sheet("REGIONAL_CROSSWALK")
-    h4 = [
-        "canonical_region_code", "region_name", "swedish_county",
-        "legacy_branch_code", "core_system_alias", "desk_display_name",
+    # Sheet 3: MACRO_BASELINE_2027
+    ws3 = wb.create_sheet("MACRO_BASELINE_2027")
+    h3 = ["parameter_key", "value", "unit", "effective_window", "brief_reference"]
+    r3 = [
+        ["M_2027", 0.00, "index_z", "FY2027", f"{WD.BRIEF_CODE} Sec 3.1"],
+        ["budget_sekm", WD.BUDGET_SEKM, "SEK_million", "FY2027", f"{WD.BRIEF_CODE} Sec 2.1"],
+        ["sleeve_sekm", WD.SLEEVE_SEKM, "SEK_million", "FY2027", f"{WD.BRIEF_CODE} Sec 2.1"],
+        ["max_funded_desk_count", WD.TOP_K, "desks", "FY2027", f"{WD.BRIEF_CODE} Sec 2.1"],
+        ["min_net_spread_bps", WD.HURDLE_BPS, "bps", "FY2027", f"{WD.BRIEF_CODE} Sec 2.1"],
+        ["books_close_date", WD.BOOKS_CLOSE, "ISO_date", "FY2026_close", f"{WD.BRIEF_CODE} Sec 1.2"],
+        ["archive_freeze_date", WD.AS_OF, "ISO_date", "Jan_2027_freeze", f"{WD.BRIEF_CODE} Sec 4.2"],
     ]
-    r4 = []
-    for reg in WD.REGIONS:
-        m = WD.REGION_META[reg]
-        r4.append([reg, m["name"], m["county"], m["legacy_code"], m["core_alias"], m["city_alias"]])
-    _style_sheet(ws4, h4, r4, [22, 14, 20, 19, 18, 18])
+    _style_sheet(ws3, h3, r3, [24, 16, 16, 18, 22])
+    for ri in (2, 3, 4, 6):
+        ws3.cell(ri, 2).number_format = "0.00" if ri == 2 else "0.0"
+        ws3.cell(ri, 2).alignment = Alignment(horizontal="right", vertical="center")
+    ws3.cell(5, 2).number_format = "0"
+    ws3.cell(5, 2).alignment = Alignment(horizontal="right", vertical="center")
 
     out_path = os.path.join(out_dir, WD.FILES["params_xlsx"])
     wb.save(out_path)
@@ -183,174 +155,262 @@ def _write_params_xlsx(out_dir, w1):
         last_by=WD.PERSONAS["ccro"][0],
         created=WD.iso_z(c_dt),
         modified=WD.iso_z(m_dt),
-        title="Svealand 2027 SME Credit Expansion Book Parameters (SKH-CRD-2027)",
+        title="Svealand 2027 Regional SME Lending Margins and Allocation Parameters",
         excel=True,
         company=WD.ORG_NAME,
     )
 
 
-def _write_wc_files(out_dir, w1, rng):
-    # 1. sme_deposit_universe_2022_2026.csv (21 rows)
-    uni_rows = []
-    for reg in WD.REGIONS:
-        for ti, tier in enumerate(WD.WC_TIERS):
-            cs = w1["cell_state"][(reg, ti)]
-            orig_22_26 = int(cs["n_orig_26"] - cs["n_pre22"])
-            uni_rows.append([
-                reg, WD.REGION_NAMES[reg], tier,
-                int(cs["U"]), int(cs["n_pre22"]), orig_22_26, int(cs["n_rem_26"]),
-                WD.BOOKS_CLOSE,
-            ])
-    _write_csv(
-        os.path.join(out_dir, WD.FILES["wc_universe_csv"]),
-        [
-            "region_code", "region_name", "uc_tier", "eligible_sme_count",
-            "pre_2022_banked_count", "originated_2022_2026_count",
-            "unbanked_dec2026_count", "as_of_date",
-        ],
-        uni_rows,
-    )
-
-    # 2. macro_credit_index_2022_2027.csv (quarterly 2022-2026 + annual actuals + 2027 policy baseline)
-    q_offsets = {
-        2022: (-0.06, -0.02, 0.03, 0.05),
-        2023: (-0.07, 0.01, 0.04, 0.02),
-        2024: (0.05, 0.04, -0.03, -0.06),
-        2025: (0.08, 0.02, -0.04, -0.06),
-        2026: (0.04, -0.01, -0.02, -0.01),
-    }
-    macro_rows = []
-    for yr in WD.WC_YEARS:
-        base = WD.WC_MACRO[yr]
-        for qi, off in enumerate(q_offsets[yr], start=1):
-            macro_rows.append([
-                yr, f"{yr}-Q{qi}", "QUARTERLY_ACTUAL", f"{base + off:.4f}",
-                "SKH_SME_CREDIT_STRESS_SE", "2027-01-05",
-            ])
-        macro_rows.append([
-            yr, f"{yr}-FY", "ANNUAL_ACTUAL", f"{base:.4f}",
-            "SKH_SME_CREDIT_STRESS_SE", "2027-01-05",
-        ])
-    macro_rows.append([
-        2027, "2027-FY", "POLICY_BASELINE", f"{WD.WC_MACRO[2027]:.4f}",
-        "SKH_CRD_2027_BASELINE", "2027-01-05",
-    ])
+def _write_macro_csv(out_dir):
+    """Write macro_credit_index_2022_2027.csv matching core.WC_MACRO_PERF exactly for 2023-2027."""
+    rows = [
+        [2022, "0.08", "0.12", "0.16", "0.20", "0.14", "REALIZED"],
+        [2023, "0.24", "0.31", "0.35", "0.38", f"{core.WC_MACRO_PERF[2023]:.2f}", "REALIZED"],
+        [2024, "0.46", "0.44", "0.41", "0.37", f"{core.WC_MACRO_PERF[2024]:.2f}", "REALIZED"],
+        [2025, "0.18", "0.10", "0.01", "-0.05", f"{core.WC_MACRO_PERF[2025]:.2f}", "REALIZED"],
+        [2026, "-0.12", "-0.16", "-0.20", "-0.24", f"{core.WC_MACRO_PERF[2026]:.2f}", "REALIZED"],
+        [2027, "0.00", "0.00", "0.00", "0.00", f"{core.WC_MACRO_PERF[2027]:.2f}", "BASELINE_2027"],
+    ]
     _write_csv(
         os.path.join(out_dir, WD.FILES["macro_csv"]),
-        ["calendar_year", "period_label", "period_type", "sme_credit_stress_index", "source_series", "as_of_date"],
-        macro_rows,
+        [
+            "calendar_year", "q1_index", "q2_index", "q3_index", "q4_index",
+            "annual_credit_stress_index", "status",
+        ],
+        rows,
     )
 
-    # 3. wc_origination_waves_2022_2026.csv (~23,367 unique + ~1.1% exact duplicate batch lines)
-    # Each FY2022..FY2026 annual expansion wave is booked in Q4 of performance_year - 1 (Oct 1..Dec 19)
-    # so every facility completes its full 12-month default window strictly on or before 2026-12-19.
-    bdays_by_yr = {yr: WD.swedish_q4_business_dates_in_year(yr - 1) for yr in WD.WC_YEARS}
-    n_tot = len(w1["y"])
-    # Group indices by (ri, ti, yr) preserving core.py exact origination sequence order!
-    grouped = {}
-    for idx in range(n_tot):
-        key = (int(w1["reg_idx"][idx]), int(w1["tier_idx"][idx]), int(w1["yr"][idx]))
-        grouped.setdefault(key, []).append(idx)
 
-    fac_num = 104210
-    wave_rows = []
-    dup_rows = []
-    for yr in WD.WC_YEARS:
-        bdays = bdays_by_yr[yr]
-        nb = len(bdays)
-        for ri, reg in enumerate(WD.REGIONS):
-            for ti, tier in enumerate(WD.WC_TIERS):
-                idxs = grouped[(ri, ti, yr)]
-                nw = len(idxs)
-                for k, idx in enumerate(idxs):
-                    fac_num += int(rng.integers(3, 19))
-                    fid = f"WC-{yr}-{fac_num:07d}"
-                    d_obj = bdays[min(nb - 1, int(k * nb / max(nw, 1)))]
-                    sec = WD.SME_SECTORS[int(rng.integers(0, len(WD.SME_SECTORS)))]
-                    lim = round(float(np.exp(rng.normal(1.05 - 0.14 * ti, 0.42))), 2)
-                    lim = max(0.35, min(lim, 24.50))
-                    row = [
-                        fid,
-                        _messy_date(d_obj, rng, p_mess=0.14),
-                        yr,
-                        _messy_region(reg, rng, p_mess=0.17),
-                        tier,
-                        sec,
-                        f"{lim:.2f}",
-                        f"{float(w1['uc'][idx]):.6f}",
-                        f"{float(w1['eq'][idx]):.6f}",
-                        int(w1["y"][idx]),
-                        "2027-01-05",
-                    ]
-                    wave_rows.append(row)
-                    if rng.random() < 0.011:
-                        dup = list(row)
-                        dup[10] = "2027-01-06"
-                        dup_rows.append(dup)
+def _write_wc_files(out_dir, w1, rng):
+    """Emit Archive 1 working-capital files directly from world_wc(SEED, return_events=True)
+    with sequential IDs assigned strictly in alphabetical desk order (JNK..UPP).
+    """
+    h = w1["hist"]
+    b27 = w1["book27"]
+    n_h = len(h["y"])
+    n_27 = len(b27["y"])
 
-    all_wave_rows = wave_rows + dup_rows
-    perm = rng.permutation(len(all_wave_rows))
-    all_wave_rows = [all_wave_rows[i] for i in perm]
+    fac_num = 1004200
+    frm_num = 2011500
+    clr_num = 50001000
+
+    closed_rows = []
+    closed_dups = []
+    active_rows = []
+    active_dups = []
+    flow_rows = []
+    flow_dups = []
+
+    def emit_clearing_for_firm(firm_id, syr, sup_pair, tax_pair):
+        nonlocal clr_num
+        yr_days = 366 if syr == 2024 else 365
+        jan1 = dt.date(syr, 1, 1)
+        sup_tot = 0
+        tax_tot = 0
+
+        for doy, amt in zip(sup_pair[0], sup_pair[1]):
+            clr_num += int(rng.integers(2, 11))
+            amt_i = int(round(amt))
+            sup_tot += amt_i
+            cdate = jan1 + dt.timedelta(days=int(doy) - 1)
+            row = [
+                f"CLR{clr_num:08d}",
+                firm_id,
+                syr,
+                _format_date(cdate, rng, p_dmy=0.05),
+                "SUPPLIER_SETTLEMENT",
+                amt_i,
+                "2027-01-04",
+            ]
+            flow_rows.append(row)
+            if rng.random() < 0.0055:
+                dup = list(row)
+                dup[6] = "2027-01-05"
+                flow_dups.append(dup)
+
+        for doy, amt in zip(tax_pair[0], tax_pair[1]):
+            clr_num += int(rng.integers(2, 11))
+            amt_i = int(round(amt))
+            tax_tot += amt_i
+            cdate = jan1 + dt.timedelta(days=int(doy) - 1)
+            row = [
+                f"CLR{clr_num:08d}",
+                firm_id,
+                syr,
+                _format_date(cdate, rng, p_dmy=0.05),
+                "TAX_REMITTANCE",
+                amt_i,
+                "2027-01-04",
+            ]
+            flow_rows.append(row)
+            if rng.random() < 0.0055:
+                dup = list(row)
+                dup[6] = "2027-01-05"
+                flow_dups.append(dup)
+
+        n_rec = int(rng.choice([1, 2, 3], p=[0.52, 0.34, 0.14]))
+        tot_rec = max(50000, int(round((sup_tot + tax_tot) * float(rng.uniform(1.03, 1.28)))))
+        raw_w = rng.uniform(0.6, 1.4, size=n_rec)
+        raw_w /= raw_w.sum()
+        rec_doys = sorted(rng.choice(np.arange(14, yr_days - 4), size=n_rec, replace=False).tolist())
+        rem = tot_rec
+        for k_r, rdoy in enumerate(rec_doys):
+            clr_num += int(rng.integers(2, 11))
+            if k_r == n_rec - 1:
+                ramt = max(10000, rem)
+            else:
+                ramt = max(10000, int(round(tot_rec * float(raw_w[k_r]))))
+                rem -= ramt
+            cdate = jan1 + dt.timedelta(days=int(rdoy) - 1)
+            row = [
+                f"CLR{clr_num:08d}",
+                firm_id,
+                syr,
+                _format_date(cdate, rng, p_dmy=0.05),
+                "OPERATING_RECEIPT",
+                ramt,
+                "2027-01-04",
+            ]
+            flow_rows.append(row)
+            if rng.random() < 0.004:
+                dup = list(row)
+                dup[6] = "2027-01-05"
+                flow_dups.append(dup)
+
+    # Closed 2022-2025 snapshots in strict alphabetical desk order per snapshot year
+    fac_steps_h = rng.integers(3, 19, size=n_h)
+    frm_steps_h = rng.integers(4, 23, size=n_h)
+    sec_h = rng.integers(0, len(WD.SME_SECTORS), size=n_h)
+    step_k = 0
+    for syr in (2022, 2023, 2024, 2025):
+        sdate = dt.date(syr, 12, 31)
+        for reg in ALPHA_REGIONS:
+            ri = REG_TO_IDX[reg]
+            idxs = np.where((h["snap_yr"] == syr) & (h["reg_idx"] == ri))[0]
+            for i in idxs:
+                fac_num += int(fac_steps_h[step_k])
+                frm_num += int(frm_steps_h[step_k])
+                sec_code = WD.SME_SECTORS[int(sec_h[step_k])]
+                step_k += 1
+                fac_id = f"FAC{fac_num:07d}"
+                firm_id = f"FRM{frm_num:07d}"
+                pyr = int(h["perf_yr"][i])
+                row = [
+                    fac_id,
+                    firm_id,
+                    _messy_region(reg, rng, p_mess=0.14),
+                    syr,
+                    pyr,
+                    _format_date(sdate, rng, p_dmy=0.06),
+                    sec_code,
+                    int(round(h["limit_sek"][i])),
+                    int(round(h["net_drawn_sek"][i])),
+                    f"{float(h['uc'][i]):.4f}",
+                    f"{float(h['eq'][i]):.4f}",
+                    int(h["y"][i]),
+                    "2027-01-04",
+                ]
+                closed_rows.append(row)
+                if rng.random() < 0.012:
+                    dup = list(row)
+                    dup[12] = "2027-01-05"
+                    closed_dups.append(dup)
+                emit_clearing_for_firm(firm_id, syr, h["sup_events"][i], h["tax_events"][i])
+
+    # Active 2026Q4 performing overdraft lines in strict alphabetical desk order
+    fac_steps_27 = rng.integers(3, 19, size=n_27)
+    frm_steps_27 = rng.integers(4, 23, size=n_27)
+    sec_27 = rng.integers(0, len(WD.SME_SECTORS), size=n_27)
+    sdate_26 = dt.date(2026, 12, 31)
+    step_k = 0
+    for reg in ALPHA_REGIONS:
+        ri = REG_TO_IDX[reg]
+        idxs = np.where(b27["reg_idx"] == ri)[0]
+        for i in idxs:
+            fac_num += int(fac_steps_27[step_k])
+            frm_num += int(frm_steps_27[step_k])
+            sec_code = WD.SME_SECTORS[int(sec_27[step_k])]
+            step_k += 1
+            fac_id = f"FAC{fac_num:07d}"
+            firm_id = f"FRM{frm_num:07d}"
+            row = [
+                fac_id,
+                firm_id,
+                _messy_region(reg, rng, p_mess=0.12),
+                2026,
+                _format_date(sdate_26, rng, p_dmy=0.05),
+                sec_code,
+                int(round(b27["limit_sek"][i])),
+                int(round(b27["net_drawn_sek"][i])),
+                f"{float(b27['uc'][i]):.4f}",
+                f"{float(b27['eq'][i]):.4f}",
+                "PERFORMING",
+                "2027-01-05",
+            ]
+            active_rows.append(row)
+            if rng.random() < 0.010:
+                dup = list(row)
+                dup[11] = "2027-01-05"
+                dup[2] = reg
+                active_dups.append(dup)
+            emit_clearing_for_firm(firm_id, 2026, b27["sup_events"][i], b27["tax_events"][i])
+
+    all_closed = closed_rows + closed_dups
+    all_active = active_rows + active_dups
+    all_flows = flow_rows + flow_dups
+
+    for lst in (all_closed, all_active, all_flows):
+        perm = rng.permutation(len(lst))
+        lst[:] = [lst[idx] for idx in perm]
+
     _write_csv(
-        os.path.join(out_dir, WD.FILES["wc_waves_csv"]),
+        os.path.join(out_dir, WD.FILES["wc_closed_csv"]),
         [
-            "facility_id", "origination_date", "performance_year", "region_code", "uc_tier",
-            "sector_code", "facility_limit_sekm", "uc_score_z", "equity_ratio_z",
-            "default_12m_ind", "extract_pull_date",
+            "facility_id", "firm_id", "region_desk", "snapshot_year", "performance_year",
+            "snapshot_date", "sector_code", "committed_limit_sek", "net_drawn_sek",
+            "uc_score_z", "equity_ratio_z", "default_12m", "extract_pull_date",
         ],
-        all_wave_rows,
+        all_closed,
     )
-
-    # 4. sme_unbanked_pool_2026q4.csv (87,730 rows; strictly increasing deposit_account_id within cell
-    # preserves exact core.py uc_rem/eq_rem ordering while rows on disk are shuffled naturally)
-    acct_num = 5001120
-    unb_rows = []
-    for reg in WD.REGIONS:
-        for ti, tier in enumerate(WD.WC_TIERS):
-            cs = w1["cell_state"][(reg, ti)]
-            uc_arr = cs["uc_rem"]
-            eq_arr = cs["eq_rem"]
-            n_rem = len(uc_arr)
-            steps = rng.integers(4, 23, size=n_rem)
-            secs = rng.integers(0, len(WD.SME_SECTORS), size=n_rem)
-            bals = np.clip(np.exp(rng.normal(0.55 - 0.12 * ti, 0.55, size=n_rem)), 0.12, 38.0)
-            for j in range(n_rem):
-                acct_num += int(steps[j])
-                unb_rows.append([
-                    f"DEP-{acct_num:08d}",
-                    reg,
-                    tier,
-                    WD.SME_SECTORS[int(secs[j])],
-                    f"{float(uc_arr[j]):.6f}",
-                    f"{float(eq_arr[j]):.6f}",
-                    f"{float(bals[j]):.2f}",
-                    WD.BOOKS_CLOSE,
-                ])
-    perm_u = rng.permutation(len(unb_rows))
-    unb_rows = [unb_rows[i] for i in perm_u]
     _write_csv(
-        os.path.join(out_dir, WD.FILES["wc_unbanked_csv"]),
+        os.path.join(out_dir, WD.FILES["wc_active_csv"]),
         [
-            "deposit_account_id", "region_code", "uc_tier", "sector_code",
-            "uc_score_z", "equity_ratio_z", "avg_deposit_balance_sekm", "snapshot_date",
+            "facility_id", "firm_id", "region_desk", "snapshot_year", "snapshot_date",
+            "sector_code", "committed_limit_sek", "net_drawn_sek",
+            "uc_score_z", "equity_ratio_z", "performing_status", "extract_pull_date",
         ],
-        unb_rows,
+        all_active,
+    )
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["wc_flows_csv"]),
+        [
+            "clearing_txn_id", "firm_id", "snapshot_year", "clearing_date",
+            "flow_category", "amount_sek", "extract_pull_date",
+        ],
+        all_flows,
     )
     return {
-        "wc_waves_unique": len(wave_rows),
-        "wc_waves_raw": len(all_wave_rows),
-        "wc_unbanked_rows": len(unb_rows),
+        "wc_closed_unique": len(closed_rows),
+        "wc_closed_raw": len(all_closed),
+        "wc_active_unique": len(active_rows),
+        "wc_active_raw": len(all_active),
+        "wc_flows_unique": len(flow_rows),
+        "wc_flows_raw": len(all_flows),
     }
 
 
 def _write_tl_files(out_dir, w2, rng):
-    # 1. tl_quarterly_ratings_2022_2025.csv (109,353 unique + ~0.8% exact duplicates)
+    """Emit Archive 2 term-loan files directly from frozen core.world_tl(SEED)
+    with sequential loan IDs assigned in strict alphabetical desk order (JNK..UPP).
+    Underlying 256-path counts are 100% byte-identical to Architecture 4.
+    """
     paths = core._PATHS
-    loan_num = 2100400
+
+    loan_num = 10012400
     hist_rows = []
     dup_rows = []
     for yr in (2022, 2023, 2024, 2025):
-        for reg in WD.REGIONS:
+        for reg in ALPHA_REGIONS:
             c256 = w2["hist_counts"][(yr, reg)]
             d256 = w2["hist_defs"][(yr, reg)]
             reg_chunk = []
@@ -358,29 +418,25 @@ def _write_tl_files(out_dir, w2, rng):
                 cnt = int(c256[pidx])
                 if cnt == 0:
                     continue
-                n_def = int(d256[pidx])
+                defs = int(d256[pidx])
                 g0, g1, g2, g3 = (GRADE_LABELS[int(x)] for x in paths[pidx])
-                y_flags = np.zeros(cnt, dtype=int)
-                if n_def > 0:
-                    y_flags[:n_def] = 1
-                rng.shuffle(y_flags)
-                for yv in y_flags:
-                    reg_chunk.append((g0, g1, g2, g3, int(yv)))
+                for j in range(cnt):
+                    reg_chunk.append((g0, g1, g2, g3, 1 if j < defs else 0))
             rng.shuffle(reg_chunk)
-            steps = rng.integers(3, 17, size=len(reg_chunk))
+            steps = rng.integers(3, 19, size=len(reg_chunk))
             secs = rng.integers(0, len(WD.SME_SECTORS), size=len(reg_chunk))
-            princs = np.clip(np.exp(rng.normal(1.65, 0.58, size=len(reg_chunk))), 0.45, 65.0)
+            princs = np.clip(np.exp(rng.normal(1.62, 0.58, size=len(reg_chunk))), 0.45, 65.0)
             for k, (g0, g1, g2, g3, yv) in enumerate(reg_chunk):
                 loan_num += int(steps[k])
                 row = [
-                    f"TL-{yr}-{loan_num:08d}",
+                    f"LN{loan_num:08d}",
                     yr,
                     _messy_region(reg, rng, p_mess=0.14),
                     WD.SME_SECTORS[int(secs[k])],
                     f"{float(princs[k]):.2f}",
                     g0, g1, g2, g3,
                     yv,
-                    "2027-01-06",
+                    "2027-01-05",
                 ]
                 hist_rows.append(row)
                 if rng.random() < 0.008:
@@ -401,11 +457,10 @@ def _write_tl_files(out_dir, w2, rng):
         all_hist,
     )
 
-    # 2. tl_quarterly_ratings_2026.csv (28,775 unique active loans, NO default label)
-    loan26_num = 8100250
+    loan26_num = 81002500
     rows_26 = []
     dup_26 = []
-    for reg in WD.REGIONS:
+    for reg in ALPHA_REGIONS:
         c256 = w2["c2026"][reg]
         reg_chunk = []
         for pidx in range(256):
@@ -422,7 +477,7 @@ def _write_tl_files(out_dir, w2, rng):
         for k, (g0, g1, g2, g3) in enumerate(reg_chunk):
             loan26_num += int(steps[k])
             row = [
-                f"TL-2026-{loan26_num:08d}",
+                f"LN{loan26_num:08d}",
                 2026,
                 _messy_region(reg, rng, p_mess=0.12),
                 WD.SME_SECTORS[int(secs[k])],
@@ -433,7 +488,8 @@ def _write_tl_files(out_dir, w2, rng):
             rows_26.append(row)
             if rng.random() < 0.007:
                 dup = list(row)
-                dup[9] = "2027-01-08"
+                dup[9] = "2027-01-07"
+                dup[2] = reg
                 dup_26.append(dup)
 
     all_26 = rows_26 + dup_26
@@ -458,14 +514,12 @@ def _write_tl_files(out_dir, w2, rng):
 def _quarter_label(snapshot_yr, dq):
     yr = snapshot_yr + 1 + (dq - 1) // 4
     q = ((dq - 1) % 4) + 1
-    return f"{yr}-Q{q}"
+    return f"{yr}Q{q}"
 
 
 def _write_cre_files(out_dir, w3, rng):
-    """Export CRE SPV history, active 2026Q4 SPV book, parent-group register, and Nordic debt
-    maturity schedule. Splits 16-SPV core blocks into realistically varied parent group sizes
-    (3 to 16 SPVs) with independent SEK M balance-sheet scales while preserving exact mat_r and
-    cap_r ratios (< 1e-7) so every Step 3 figure, variant, and F3 diagnostic reproduces identically.
+    """Emit Archive 3 CRE SPV files directly from frozen core.world_cre(SEED) with
+    sequential GRP, NDS, and SPV IDs assigned in strict alphabetical desk order (JNK..UPP).
     """
     partitions = [
         (16,), (10, 6), (9, 7), (11, 5), (12, 4), (8, 5, 3), (7, 5, 4), (6, 6, 4), (13, 3),
@@ -478,9 +532,9 @@ def _write_cre_files(out_dir, w3, rng):
     hist_spv_dups = []
     book26_spv_rows = []
 
-    pg_num = 301100
-    spv_num = 602200
-    sch_num = 900150
+    pg_num = 3011000
+    spv_num = 60220000
+    sch_num = 90015000
     parent_name_idx = 0
 
     def process_block_set(d, is_hist):
@@ -488,86 +542,93 @@ def _write_cre_files(out_dir, w3, rng):
         n_rows = len(d["ltv"])
         assert n_rows % core.CRE_SPVS_PER_PARENT == 0
         n_blocks = n_rows // core.CRE_SPVS_PER_PARENT
+
+        # Group 16-SPV blocks by (snap_yr, reg) and iterate in alphabetical desk order per year
+        blocks_by_key = {}
         for bi in range(n_blocks):
             start = bi * core.CRE_SPVS_PER_PARENT
-            ri = int(d["reg_idx"][start])
-            reg = WD.REGIONS[ri]
+            reg = WD.REGIONS[int(d["reg_idx"][start])]
             snap_yr = int(d["yr"][start]) if is_hist else 2026
-            mat_r = d["mat_r"][start]
-            cap_r = float(d["cap_r"][start])
+            blocks_by_key.setdefault((snap_yr, reg), []).append(start)
 
-            part = partitions[int(rng.choice(len(partitions), p=part_probs))]
-            cursor = start
-            for sz in part:
-                pg_num += int(rng.integers(3, 15))
-                pg_id = f"PG-{snap_yr}-{pg_num:07d}"
-                pg_name = WD.make_parent_name(parent_name_idx, reg, rng)
-                parent_name_idx += 1
-                assets = round(float(rng.uniform(340.0, 1280.0)), 2)
-                liq = round(assets * cap_r, 6)
-                parent_rows.append([
-                    pg_id, pg_name, snap_yr, reg,
-                    f"{assets:.2f}", f"{liq:.6f}",
-                    f"{snap_yr}-12-31",
-                ])
+        snap_years = (2022, 2023, 2024, 2025) if is_hist else (2026,)
+        for snap_yr in snap_years:
+            for reg in ALPHA_REGIONS:
+                for start in blocks_by_key.get((snap_yr, reg), []):
+                    mat_r = d["mat_r"][start]
+                    cap_r = float(d["cap_r"][start])
 
-                # Quarterly maturities for dq = 1..8 (large walls split across Nordic bond + bank syndicate)
-                for dq in range(1, 9):
-                    tot_m = round(assets * float(mat_r[dq - 1]), 6)
-                    q_lbl = _quarter_label(snap_yr, dq)
-                    if float(mat_r[dq - 1]) >= 0.14:
-                        bond_sh = float(rng.uniform(0.62, 0.84))
-                        bond_amt = round(tot_m * bond_sh, 6)
-                        bank_amt = round(tot_m - bond_amt, 6)
-                        for inst, amt in (("NORDIC_CORPORATE_BOND", bond_amt), ("SYNDICATED_BANK_FACILITY", bank_amt)):
-                            sch_num += int(rng.integers(2, 13))
-                            mat_rows.append([
-                                f"NDS-{sch_num:08d}", pg_id, snap_yr, dq, q_lbl,
-                                inst, f"{amt:.6f}", f"{snap_yr}-12-31",
-                            ])
-                    else:
-                        inst = "BANK_TERM_AMORTISATION" if (dq % 2 == 1) else "SENIOR_SECURED_FACILITY"
-                        sch_num += int(rng.integers(2, 13))
-                        mat_rows.append([
-                            f"NDS-{sch_num:08d}", pg_id, snap_yr, dq, q_lbl,
-                            inst, f"{tot_m:.6f}", f"{snap_yr}-12-31",
+                    part = partitions[int(rng.choice(len(partitions), p=part_probs))]
+                    cursor = start
+                    for sz in part:
+                        pg_num += int(rng.integers(3, 15))
+                        pg_id = f"GRP{pg_num:07d}"
+                        pg_name = WD.make_parent_name(parent_name_idx, reg, rng)
+                        parent_name_idx += 1
+                        assets = round(float(rng.uniform(340.0, 1280.0)), 2)
+                        liq = round(assets * cap_r, 6)
+                        parent_rows.append([
+                            pg_id, pg_name, snap_yr, reg,
+                            f"{assets:.2f}", f"{liq:.6f}",
+                            f"{snap_yr}-12-31",
                         ])
 
-                for j in range(cursor, cursor + sz):
-                    spv_num += int(rng.integers(3, 19))
-                    ptype = WD.CRE_PROPERTY_TYPES[int(rng.integers(0, len(WD.CRE_PROPERTY_TYPES)))]
-                    if is_hist:
-                        row = [
-                            f"SPV-{snap_yr}-{spv_num:08d}",
-                            pg_id,
-                            _messy_region(reg, rng, p_mess=0.12),
-                            snap_yr,
-                            ptype,
-                            f"{float(d['ltv'][j]):.6f}",
-                            f"{float(d['dscr'][j]):.6f}",
-                            int(d["own_mat"][j]),
-                            int(d["y"][j]),
-                            "2027-01-08",
-                        ]
-                        hist_spv_rows.append(row)
-                        if rng.random() < 0.008:
-                            dup = list(row)
-                            dup[9] = "2027-01-09"
-                            hist_spv_dups.append(dup)
-                    else:
-                        book26_spv_rows.append([
-                            f"SPV-2026-{spv_num:08d}",
-                            pg_id,
-                            reg,
-                            2026,
-                            ptype,
-                            f"{float(d['ltv'][j]):.6f}",
-                            f"{float(d['dscr'][j]):.6f}",
-                            int(d["own_mat"][j]),
-                            "PERFORMING",
-                            WD.BOOKS_CLOSE,
-                        ])
-                cursor += sz
+                        for dq in range(1, 9):
+                            tot_m = round(assets * float(mat_r[dq - 1]), 6)
+                            q_lbl = _quarter_label(snap_yr, dq)
+                            if float(mat_r[dq - 1]) >= 0.14:
+                                bond_sh = float(rng.uniform(0.62, 0.84))
+                                bond_amt = round(tot_m * bond_sh, 6)
+                                bank_amt = round(tot_m - bond_amt, 6)
+                                for inst, amt in (("NORDIC_CORPORATE_BOND", bond_amt), ("SYNDICATED_BANK_FACILITY", bank_amt)):
+                                    sch_num += int(rng.integers(2, 13))
+                                    mat_rows.append([
+                                        f"NDS{sch_num:08d}", pg_id, snap_yr, dq, q_lbl,
+                                        inst, f"{amt:.6f}", f"{snap_yr}-12-31",
+                                    ])
+                            else:
+                                inst = "BANK_TERM_AMORTISATION" if (dq % 2 == 1) else "SENIOR_SECURED_FACILITY"
+                                sch_num += int(rng.integers(2, 13))
+                                mat_rows.append([
+                                    f"NDS{sch_num:08d}", pg_id, snap_yr, dq, q_lbl,
+                                    inst, f"{tot_m:.6f}", f"{snap_yr}-12-31",
+                                ])
+
+                        for j in range(cursor, cursor + sz):
+                            spv_num += int(rng.integers(3, 19))
+                            ptype = WD.CRE_PROPERTY_TYPES[int(rng.integers(0, len(WD.CRE_PROPERTY_TYPES)))]
+                            if is_hist:
+                                row = [
+                                    f"SPV{spv_num:08d}",
+                                    pg_id,
+                                    _messy_region(reg, rng, p_mess=0.12),
+                                    snap_yr,
+                                    ptype,
+                                    f"{float(d['ltv'][j]):.6f}",
+                                    f"{float(d['dscr'][j]):.6f}",
+                                    int(d["own_mat"][j]),
+                                    int(d["y"][j]),
+                                    "2027-01-07",
+                                ]
+                                hist_spv_rows.append(row)
+                                if rng.random() < 0.008:
+                                    dup = list(row)
+                                    dup[9] = "2027-01-08"
+                                    hist_spv_dups.append(dup)
+                            else:
+                                book26_spv_rows.append([
+                                    f"SPV{spv_num:08d}",
+                                    pg_id,
+                                    reg,
+                                    2026,
+                                    ptype,
+                                    f"{float(d['ltv'][j]):.6f}",
+                                    f"{float(d['dscr'][j]):.6f}",
+                                    int(d["own_mat"][j]),
+                                    "PERFORMING",
+                                    WD.BOOKS_CLOSE,
+                                ])
+                        cursor += sz
 
     process_block_set(w3["hist"], is_hist=True)
     process_block_set(w3["book27"], is_hist=False)
@@ -619,19 +680,19 @@ def _write_cre_files(out_dir, w3, rng):
 
 
 def _write_distractors(out_dir, rng):
-    # Distractor 1: branch_staffing_and_premises_2026.csv
+    """Unlabelled operational distractors sorted strictly alphabetically by desk (JNK..UPP)."""
     munis = {
-        "UPP": ["Uppsala Centrum", "Enkoping", "Knivsta", "Tierp", "Osthammar", "Balsta"],
-        "LNK": ["Linkoping Centrum", "Norrkoping", "Motala", "Mjolby", "Finspang", "Soderkoping", "Atvidaberg"],
-        "MLM": ["Malmo Stortorget", "Lund", "Helsingborg", "Kristianstad", "Trelleborg", "Landskrona", "Ystad", "Angelholm"],
-        "UME": ["Umea Vastra", "Skelleftea", "Lycksele", "Vannas"],
-        "ORB": ["Orebro Drottninggatan", "Karlskoga", "Kumla", "Lindesberg", "Hallsberg"],
-        "JNK": ["Jonkoping Ostra", "Varnamo", "Nassjo", "Tranas", "Vetlanda", "Eksjo", "Gislaved"],
-        "KRL": ["Karlstad Tingvallastaden", "Arvika", "Kristinehamn", "Saffle", "Sunne"],
+        "JNK": ["Eksjo", "Gislaved", "Jonkoping Ostra", "Nassjo", "Tranas", "Varnamo", "Vetlanda"],
+        "KRL": ["Arvika", "Karlstad Tingvallastaden", "Kristinehamn", "Saffle", "Sunne"],
+        "LNK": ["Atvidaberg", "Finspang", "Linkoping Centrum", "Mjolby", "Motala", "Norrkoping", "Soderkoping"],
+        "MLM": ["Angelholm", "Helsingborg", "Kristianstad", "Landskrona", "Lund", "Malmo Stortorget", "Trelleborg", "Ystad"],
+        "ORB": ["Hallsberg", "Karlskoga", "Kumla", "Lindesberg", "Orebro Drottninggatan"],
+        "UME": ["Lycksele", "Skelleftea", "Umea Vastra", "Vannas"],
+        "UPP": ["Balsta", "Enkoping", "Knivsta", "Osthammar", "Tierp", "Uppsala Centrum"],
     }
     b_rows = []
     bid = 4100
-    for reg in WD.REGIONS:
+    for reg in ALPHA_REGIONS:
         for muni in munis[reg]:
             bid += int(rng.integers(4, 21))
             fte_c = int(rng.integers(7, 29))
@@ -641,10 +702,9 @@ def _write_distractors(out_dir, rng):
             exp_yr = int(rng.integers(2028, 2033))
             exp_q = int(rng.integers(1, 5))
             b_rows.append([
-                f"BR-{bid:05d}", reg, muni, fte_c, fte_o, sqm,
-                f"{cost_k:.1f}", f"{exp_yr}-Q{exp_q}", WD.BOOKS_CLOSE,
+                f"BR{bid:05d}", reg, muni, fte_c, fte_o, sqm,
+                f"{cost_k:.1f}", f"{exp_yr}Q{exp_q}", WD.BOOKS_CLOSE,
             ])
-    rng.shuffle(b_rows)
     _write_csv(
         os.path.join(out_dir, WD.FILES["dist_branch_csv"]),
         [
@@ -655,7 +715,6 @@ def _write_distractors(out_dir, rng):
         b_rows,
     )
 
-    # Distractor 2: retail_mortgage_arrears_benchmark_2026.xlsx
     wb = openpyxl.Workbook()
     ws1 = wb.active
     ws1.title = "RESIDENTIAL_ARREARS_2026"
@@ -668,7 +727,7 @@ def _write_distractors(out_dir, rng):
     for mo in range(1, 13):
         ym = f"2026-{mo:02d}"
         rate_base = 3.82 - 0.045 * (mo - 1)
-        for reg in WD.REGIONS:
+        for reg in ALPHA_REGIONS:
             bk = round(base_bk[reg] * (1.0 + 0.002 * mo + float(rng.normal(0, 0.004))), 1)
             a30 = round(float(rng.uniform(0.58, 0.94)), 3)
             a60 = round(a30 * float(rng.uniform(0.42, 0.56)), 3)
@@ -684,7 +743,7 @@ def _write_distractors(out_dir, rng):
     h2 = ["region_code", "region_name", "mortgage_ltv_band", "loan_count", "book_balance_sekm", "arrears_90d_pct"]
     bands = [("0-50%", 0.28, 0.06), ("50-65%", 0.27, 0.11), ("65-75%", 0.23, 0.18), ("75-85%", 0.17, 0.29), ("85%+", 0.05, 0.44)]
     r2 = []
-    for reg in WD.REGIONS:
+    for reg in ALPHA_REGIONS:
         tot_b = base_bk[reg]
         for blbl, sh, a90_b in bands:
             bal = round(tot_b * sh * float(rng.uniform(0.95, 1.05)), 1)
@@ -712,38 +771,37 @@ def _write_distractors(out_dir, rng):
 
 def build_pack(out_dir=WD.TARGET_DIR):
     os.makedirs(out_dir, exist_ok=True)
-    w1 = core.world_wc(WD.SEED)
+    w1 = core.world_wc(WD.SEED, return_events=True)
     w2 = core.world_tl(WD.SEED)
     w3 = core.world_cre(WD.SEED)
 
-    rng_p = np.random.default_rng(WD.SEED + 9100)
-    _write_params_xlsx(out_dir, w1)
-    wc_info = _write_wc_files(out_dir, w1, rng_p)
-    tl_info = _write_tl_files(out_dir, w2, rng_p)
-    cre_info = _write_cre_files(out_dir, w3, rng_p)
-    _write_distractors(out_dir, rng_p)
+    _write_params_xlsx(out_dir)
+    _write_macro_csv(out_dir)
+    wc_info = _write_wc_files(out_dir, w1, np.random.default_rng(WD.SEED + 9100))
+    tl_info = _write_tl_files(out_dir, w2, np.random.default_rng(WD.SEED + 9200))
+    cre_info = _write_cre_files(out_dir, w3, np.random.default_rng(WD.SEED + 9300))
+    _write_distractors(out_dir, np.random.default_rng(WD.SEED + 9400))
 
-    # Historical raw default rates computed directly from the worlds for close_out_summary_2026.pdf
-    closeout_stats = {}
+    review_stats = {}
+    h1, b1 = w1["hist"], w1["book27"]
+    h3 = w3["hist"]
     for ri, reg in enumerate(WD.REGIONS):
-        m_wc_2526 = (w1["reg_idx"] == ri) & (w1["yr"] >= 2025)
-        wc_2526 = 100.0 * float(w1["y"][m_wc_2526].mean())
-        wc_26 = 100.0 * float(w1["y"][(w1["reg_idx"] == ri) & (w1["yr"] == 2026)].mean())
+        wc_2425 = 100.0 * float(h1["y"][(h1["reg_idx"] == ri) & (h1["snap_yr"] >= 2024)].mean())
+        wc_25 = 100.0 * float(h1["y"][(h1["reg_idx"] == ri) & (h1["snap_yr"] == 2025)].mean())
         tl_2425 = 100.0 * float((w2["hist_defs"][(2024, reg)] + w2["hist_defs"][(2025, reg)]).sum()) / float(
             (w2["hist_counts"][(2024, reg)] + w2["hist_counts"][(2025, reg)]).sum()
         )
         tl_25 = 100.0 * float(w2["hist_defs"][(2025, reg)].sum()) / float(w2["hist_counts"][(2025, reg)].sum())
-        h3 = w3["hist"]
         cre_2425 = 100.0 * float(h3["y"][(h3["reg_idx"] == ri) & (h3["yr"] >= 2024)].mean())
         cre_25 = 100.0 * float(h3["y"][(h3["reg_idx"] == ri) & (h3["yr"] == 2025)].mean())
-        closeout_stats[reg] = {
-            "wc_2025_2026_pd_pct": wc_2526,
-            "wc_2026_pd_pct": wc_26,
+        review_stats[reg] = {
+            "wc_2025_2026_pd_pct": wc_2425,
+            "wc_2026_pd_pct": wc_25,
             "tl_2024_2025_pd_pct": tl_2425,
             "tl_2025_pd_pct": tl_25,
             "cre_2024_2025_pd_pct": cre_2425,
             "cre_2025_pd_pct": cre_25,
-            "wc_unbanked_dec26": sum(int(w1["cell_state"][(reg, ti)]["n_rem_26"]) for ti in range(3)),
+            "wc_active_2026": int(np.sum(b1["reg_idx"] == ri)),
             "tl_active_2026": int(w2["c2026"][reg].sum()),
             "cre_active_2026": int(np.sum(w3["book27"]["reg_idx"] == ri)),
         }
@@ -752,10 +810,10 @@ def build_pack(out_dir=WD.TARGET_DIR):
         "wc": wc_info,
         "tl": tl_info,
         "cre": cre_info,
-        "closeout_stats": closeout_stats,
+        "review_stats": review_stats,
     }
 
 
 if __name__ == "__main__":
     res = build_pack()
-    print("Pack CSV/XLSX built cleanly:", {k: v for k, v in res.items() if k != "closeout_stats"})
+    print("Pack CSV/XLSX built cleanly:", {k: v for k, v in res.items() if k != "review_stats"})

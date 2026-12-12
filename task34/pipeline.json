@@ -1,17 +1,17 @@
 {
   "task": "task34",
-  "status": "RUNS",
+  "status": "READY",
   "domain": "banking-credit-financial-risk",
   "subdomain": "credit-scoring-pd-modeling",
   "objective": "forecasting",
-  "stage": 6,
-  "stage_name": "runs",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-12",
   "doctrine": "throughout",
-  "data_route": "simulated process (dataset-generation section 2): generator imports world_wc, world_tl, and world_cre directly from task34/generator/core.py (SEED=3404) for Svealand Kredit- och Handelsbank AB (Sweden, SEK) across three independent SME lending archives (working-capital deposit waves, 2022-2026 quarterly term-loan ratings, and commercial property SPVs linked to parent-group Nordic debt maturity schedules)",
-  "call": "Fund Linkoping (LNK, 268.51 bps), Uppsala (UPP, 267.73 bps), and Malmo (MLM, 260.98 bps) at SEK 300 million each (SEK 900 million total; nearest runner-up Umea UME at 216.13 bps, Top-3 gap 44.84 bps; declined Orebro 190.54, Karlstad 180.17, Jonkoping 164.84; core.py seed 3404, 0/2,197 Cartesian variant flips)",
-  "chain": "F1_UPP (2.669%, band 1.567-2.949%) and F1_ORB (8.339%, band 7.423-8.854%) working-capital expansion 2027 PD (step 1, hard, S1 finite-pool cream-skimming depletion across pre-2022 and 2022-2026 deposit waves integrated over the full unbanked pool, 25 pts); F2_LNK (1.952%, band 1.739-2.266%) and F2_JNK (12.378%, band 11.679-12.761%) term-loan portfolio 2027 PD (step 2, hard, S2 4-state HMM deconvolution of diverging 2026 symmetric ordinal rating misclassification noise, 25 pts); F3_MLM (3.289%, band 2.783-3.688%) and F3_KRL (10.569%, band 8.931-11.795%) commercial real estate SPV 2027 PD (step 3, hard, S3 parent-group cross-default pre-maturity refinancing shortfall peaking 3-15 months ahead, 25 pts); R7_CALL SEK 900M Top-3 regional allocation slate {LNK, MLM, UPP} (Recommendation 15 pts; Instruction following 10 pts)",
-  "architecture": 4,
+  "data_route": "simulated process (dataset-generation section 2): generator imports world_wc(SEED, return_events=True), world_tl(SEED), and world_cre(SEED) directly from task34/generator/core.py (SEED=3404) for Svealand Kredit- och Handelsbank AB (Sweden, SEK) across three independent SME lending archives (2022-2026 SME overdraft snapshots and transaction-grain operating-account clearing flows, 2022-2026 quarterly term-loan ratings, and commercial property SPVs linked to parent-group Nordic debt maturity schedules)",
+  "call": "Fund Uppsala (UPP, 267.97 bps), Linkoping (LNK, 263.98 bps), and Malmo (MLM, 260.04 bps) at SEK 300.0 million each (SEK 900.0 million total; closest runner-up Umea UME at 216.04 bps, Top-3 gap 44.00 bps; declined Orebro 183.96, Karlstad 182.03, Jonkoping 176.00; core.py seed 3404, 0/2,535 Cartesian variant flips)",
+  "chain": "F1_UPP (2.183%, band 2.142-2.390%) and F1_ORB (10.053%, band 9.680-10.720%) working-capital overdraft 2027 PD (step 1, hard, S1 cycle-rebuilt off-ledger trade-supplier and Skatteverket VAT clearing accruals, open lesson uncounted_state_rebuilt_from_own_cycle, 25 pts); F2_LNK (1.952%, band 1.739-2.266%) and F2_JNK (12.378%, band 11.679-12.761%) term-loan portfolio 2027 PD (step 2, hard, S2 4-state HMM deconvolution of diverging 2026 symmetric ordinal rating misclassification noise, frozen byte-for-byte from Arch 4, 25 pts); F3_MLM (3.289%, band 2.814-3.536%) and F3_KRL (10.569%, band 8.932-11.795%) commercial real estate SPV 2027 PD (step 3, hard, S3 parent-group cross-default pre-maturity refinancing shortfall peaking 3-15 months ahead, frozen byte-for-byte from Arch 4, 25 pts); R7_CALL SEK 900M Top-3 regional allocation slate {LNK, MLM, UPP} (Recommendation 15 pts; Instruction following 10 pts)",
+  "architecture": 5,
   "loops": 0,
   "history": [
     {
@@ -173,130 +173,64 @@
     {
       "date": "2026-12-12",
       "event": "Stage 6 triage & Holistic Audit v6 (architecture 4, single-response mode, runs/run1.md): run-triage VERDICT SUBMIT (exact v6 score 22.5/100, counterfactual 22.5/100, 0/3 funded desks match, all 3 independent hard steps stumped: S1 ORB 4.049% vs 8.339% static q_end26 unfinished_or_dismissed, S2 LNK 3.833%/JNK 8.464% vs 1.952%/12.378% trajectory logit method_shortcut, S3 MLM 5.305%/KRL 5.508% vs 3.289%/10.569% Q1-Q4 wall unfinished_or_dismissed; 0 reflexes triggered); Holistic Audit v6 PASSED score 5/5 (correctness passed 0.000% across all 21 PDs, determinism pinned 0/1,352 flips min clearance 30.84 bps, gate Run 1 0.08 passed, 3 independent hard steps, 0 blocking must_fix, 1 non-blocking suggestion to add Run 1 static q_end26 shortcut to Alternatives box). Emitted mandatory ## How is each model stumped? directly after ## Final Recommendation via generator/writeup.py (stump_block_check PASS 1,724 words, figures_check PASS 358/0 absent, target.zip & task34_golden.zip untouched)."
+    },
+    {
+      "date": "2026-12-12",
+      "stage": 2,
+      "status": "DESIGN",
+      "architecture": 5,
+      "note": "Surgical Step-1-only legal upgrade by stump-architect: replaced closed Step 1 (OS-02/OS-27) with open uncounted_state_rebuilt_from_own_cycle (SME overdraft clearing-cycle off-ledger supplier & VAT accruals), froze proven 0/25 open Steps 2 and 3 byte-for-byte from Arch 4 (SHA256 verified), switched skeleton decision_form to top_k_with_screen_runner_up, replaced Kenneth Larsson with Malte Lindqvist, eliminated 3/6 house-template tells to 0/6 in Build brief, proved CORE PASS level 5 (37/37, 0/2,535 flips, 5/5 multiseed), registered card with 0 BLOCK (skeleton PASS 0 BLOCK/0 WARN), precut PASS 0 FAIL, voice-check 29/29 PASS."
+    },
+    {
+      "date": "2026-12-12",
+      "stage": 3,
+      "status": "BUILD",
+      "architecture": 5,
+      "event": "Architecture 5 Stage 3 build completed: 11 modular generator scripts (world, pack, docs, reader, results, deliver, writeup, metadata, checks, verify, build) around frozen core.py (SEED=3404, 0.000% parity); 16-file target/ pack (target.zip 10,556,208 B, md5=d2bc3b21e6057efa8d5c2d04079d8842) across 4 formats with hyphen-free IDs, no legacy crosswalk, no DRAFT_2026, and vetted personas (Oscar Berg, Marie Stromberg, Malte Lindqvist, Dagmar Hansson); 3 goldens (regional_pd_and_spread_2027.csv, 7-tab domain-native svealand_sme_allocation_2027.xlsx with Calc-verified live formulas, 6-slide svealand_credit_committee_2027.pptx; task34_golden.zip 437,397 B, md5=7edba27bcd6d67d3f0629ab3cf0efe55); submission.md (md5=601a2a790a44373fc02e57eff99fe019), effort.json, figures.json, and metadata.json; gates.py task34 --full PASS (15 gates: 0 FAIL, 2 soft WARN: leak REVIEW with 0 LEAK and 5 benign lines, heart WARN repeat.deliverables); checks 213/213 PASS; verify 21/21 + 7/7 PASS; figures_check 378/0 absent; audit_containers 0 FAIL 0 WARN; guard audit-queue CLEAR; two byte-identical rebuilds; status BUILD, stage 3"
+    },
+    {
+      "date": "2026-12-12",
+      "stage": 3,
+      "status": "BUILD",
+      "architecture": 5,
+      "event": "Stage 4 Pass 1 remediation pass applied in generator (core.py, prompt.txt, DESIGN_NOTE.md, and runs/arch4_* untouched): (A) leak-reader fixes in pack.py/docs.py/reader.py/verify.py/checks.py: removed explicit distractor filenames from Brief Sec 1.3 and Review p.2, replaced CSV file manifest and non-existent pseudo-columns with natural commercial prose, stripped recurring/clearing batch and benchmark idioms from Brief Sec 3.1, clarified performance_year = calendar_year join, renamed funded_desk_count -> max_funded_desk_count and fixed Sec 2.2 -> Sec 2.1 in book_parameters_2027.xlsx, softened Top-3 presupposition in Brief Sec 2.1/4.1, aligned archive_cutover_notes_2026q4.txt dates with CSV extract_pull_date columns, and sorted distractor tables and sequential entity IDs (FAC/FRM/LN/SPV/GRP) strictly alphabetically (JNK..UPP); (B) determinism-judge FIX_NOW fixes in results.py/deliver.py/writeup.py: replaced Step 3 LR gain misnomer with log-likelihood gain 978.78 (LR statistic 1,957.57) and fixed double-rounded F3 gap to exact 10.44 pp, specified Step 2 unweighted 4-grade diagonal means and row-normalized geometric-decay symmetric ordinal emission (hist decay 0.499 / 0.50), clarified Combine scoring-time vs refitted full-batch WC over-correction (UME vs LNK/MLM/ORB), documented GLM L2 ridge 0.0001 and hinge spline knots (0.80, 1.05), added direct Q2-start 3-quarter HMM posterior (LNK 1.866%, JNK 12.289%) alongside Q1-marginalized (1.877%, 12.220%), and listed exact q12-separated CRE bucket partitions in Alternatives #5. Rebuilt twice byte-identically (target.zip md5=4edf5b6d3461d23e58364cf7432ab5db, task34_golden.zip md5=1c4b5cad7d0512d1724560926599e3b8, submission.md md5=a948096f8079f537832f14377d3a1f3d); all 21 PDs and 7 NetSpreads 100.000% unchanged; gates.py --full 15 gates 0 FAIL 2 WARN, checks 253/253 PASS, verify PASS, figures 389/0 absent, audit_containers 0 FAIL 0 WARN, audit-queue CLEAR."
+    },
+    {
+      "date": "2026-12-12",
+      "stage": 5,
+      "status": "READY",
+      "architecture": 5,
+      "event": "READY (architecture 5): Pass 2 isolated leak-reader returned CLEAN (0 leaks, 0 forks, all 5 REVIEW items harmless, alphabetical IDs/distractors and aligned pull dates verified) and Pass 2 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report.md: correctness correct, 100% exact 3-dp match across all 21 PDs and 2-dp match across all 7 NetSpreads, 0/2,535 Cartesian flips min Top-3 clearance 37.43 bps, 0/19 adversarial flips incl. simultaneous MLP + unconstrained HMM at 48.80 bps clearance and simultaneous exposure-weighting at 44.68 bps clearance, Gates A-E ALL PASS, 0 blocking findings). gates.py --full 15 gates 0 FAIL 2 WARN, checks 253/253 PASS, verify PASS, figures 389/0 absent, audit_containers 0 FAIL 0 WARN, guard audit-queue CLEAR. Call: FUND Uppsala (267.97 bps), Linkoping (263.98 bps), Malmo (260.04 bps) at SEK 300.0M each (SEK 900.0M total); closest runner-up Umea (216.04 bps, gap 44.00 bps). target.zip 4edf5b6d3461d23e58364cf7432ab5db, task34_golden.zip 1c4b5cad7d0512d1724560926599e3b8, submission.md a948096f8079f537832f14377d3a1f3d, prompt.txt 45f7507e370565260092e220c2b42c61."
     }
   ],
-  "resume": "Stage 6 triage (22.5/100 v6, SUBMIT) and Holistic Audit v6 (5/5 passed, Run 1 0.08, 0 blocking must_fix) complete; ## How is each model stumped? written to submission.md (stump PASS, figures PASS); awaiting user confirmation to submit (disclose 2026-12-11 audit-queue flags on task34 first)",
+  "resume": "READY (architecture 5): Pass 2 isolated leak-reader CLEAN and Pass 2 determinism-judge DETERMINISTIC / APPROVE (exact 21/21 PD & 7/7 NetSpread match, 0/2,535 Cartesian flips min clearance 37.43 bps, 0/19 adversarial flips, Gates A-E PASS); 15/15 gates 0 FAIL, checks 253/253, verify PASS, audit_containers 0 FAIL 0 WARN, guard audit-queue CLEAR. Ready for platform upload.",
   "precut": {
     "exit": 0,
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "last_line": "PASS  task34: 101 checks, 0 FAIL, 0 WARN",
-    "note": "Architecture 4 DESIGN_NOTE.md, checks.py, and effort.json all verified with 0 FAIL and 0 WARN"
+    "note": "Architecture 5 DESIGN_NOTE.md, checks.py (SF1-SF14), and effort.json all PASS with 0 FAIL and 0 WARN"
   },
   "core": {
     "exit": 0,
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "last_line": "CORE PASS level 5  task34",
     "seed": 3404,
-    "note": "All 37/37 corelib checks PASS at level 5 (full-pool WC integration): S1 opens ORB (worth 111 bps, 4.1x spread 27.1), S2 opens LNK (worth 57.5 bps, 4.5x spread 12.7), S3 opens KRL (worth 102 bps, 5.2x spread 19.5); 0/2,197 Cartesian variant flips (min_top3_gap 31.97 bps); 5/5 multi-seed call stability (seeds 3404-3408); composite falsification error 0.276 pp vs rivals 4.70-24.0 pp (17x-87x); v6 scores: 1-lost 60, 2-lost 35, 1-fixed 35, reflex 10, rigorous 22.5, calibrated 22.5, cutoff 10, generous 10, hedge 10"
+    "note": "All 37/37 corelib checks PASS at level 5 (Architecture 5 open Step 1 + byte-for-byte frozen Arch 4 Steps 2-3, SHA256 3efba4d97bca8e06c1e9c2bf6f3c8cb060a6d69d376d7fa8bccbca27ed4995fd): 0/2,535 Cartesian variant flips (15x13x13, min_top3_gap 37.43 bps, golden gap 44.00 bps); 5/5 multi-seed call stability (seeds 3404-3408); composite MAE 0.314 pp vs rivals 4.45-6.91 pp; v6 scores: 1-lost 60, 2-lost 35, 1-fixed 35, reflex 10, rigorous 10, calibrated 10, cutoff 22.5, generous 10, hedge 10"
   },
   "level": 5,
   "guard_heart": {
-    "date": "2026-12-11",
-    "verdict": "PASS",
+    "date": "2026-12-12",
+    "verdict": "WARN (0 BLOCK)",
     "against": {},
-    "ruling": "Architecture 4 card registered with 0 BLOCK and 0 WARN (skeleton.py PASS severity none, guard.py PASS, nearest driver cosine 0.05): credit-scoring-pd-modeling / forecasting, shape 13 allocation-sensitivity, generators G8/G4/G13, forum trustees_or_governors, forcing audit_or_inspection, shell where/each/csv+pptx+xlsx"
+    "ruling": "Architecture 5 card registered with 0 BLOCK (skeleton.py PASS 0 BLOCK 0 WARN, 0 closed strategies of OS-01..OS-55, 0 approved reuse; guard.py 0 BLOCK, 1 soft repeat.deliverables WARN against task33 v7; guard.py audit-queue CLEAR)"
   },
-  "runs": {
-    "arch1": {
-      "run1": {
-        "saved": "runs/arch1_run1.md",
-        "date": "2026-12-09",
-        "cut": "7af4d80",
-        "call": "the golden's six actions",
-        "steps": {
-          "1": "made (five of six in band)",
-          "2": "missed on all four figures, structure landed",
-          "3": "missed on five of six figures, basis landed"
-        }
-      },
-      "run2": "owed",
-      "rubric": "owed",
-      "history": [
-        {
-          "date": "2026-12-09",
-          "event": "run 1 pasted by the author and saved; it reached the call, so the bar fails whatever run 2 files; triage REDESIGN (runs/arch1_triage.md); reflexes R119 and R120 added to precedents.json"
-        }
-      ]
-    },
-    "note": "architectures 1 to 3's platform runs kept as arch1_* to arch3_*; architecture 4's runs go to run1.md",
-    "arch2": {
-      "run1": {
-        "saved": "runs/arch2_run1.md",
-        "date": "2026-12-11",
-        "cut": "e6aafa9",
-        "call": "the golden's set (Eastern district, Agri services and Online personal move)",
-        "steps": {
-          "1": "made (both district rates in band)",
-          "2": "missed on both figures, above band, structure landed",
-          "3": "missed on both figures, below band, call held"
-        }
-      },
-      "triage": "runs/arch2_triage.md",
-      "verdict": "REDESIGN",
-      "history": [
-        {
-          "date": "2026-12-11",
-          "event": "run 1 pasted by the author and saved; it filed the golden's set, so the bar fails; triage REDESIGN (runs/arch2_triage.md); reflexes R134 to R136 added to precedents.json"
-        }
-      ]
-    },
-    "single_response": true,
-    "arch3": {
-      "run1": {
-        "saved": "runs/arch3_run1.md",
-        "date": "2026-12-11",
-        "cut": "6051880",
-        "call": "Personal loans (0.977 against Agriculture 0.590)",
-        "score": "not given by the platform; in-house estimates 47.5 (triage, v6 shape) and 0.58 (audit, band widened on F4)",
-        "counterfactual": 60.0,
-        "steps": {
-          "1": "missed (history logit 3.25 / 1.71)",
-          "2": "made (CRE loss 8.91 in band; office -34.24 on a levels de-smoothing the band should hold)",
-          "3": "made (binomial-mixture MLE 2.571 / 4.161)"
-        }
-      },
-      "history": [
-        {
-          "date": "2026-12-11",
-          "event": "Response 1 pasted by the author and saved; it files Personal loans, the call missed"
-        },
-        {
-          "date": "2026-12-11",
-          "event": "triage REDESIGN (one hard step missed, counterfactual 60; S2 and S3 made unprompted, reflexes R144 and R145); holistic audit failed as too easy (Run 1 0.58, score 2); stump answer written for step 1, stump gate PASS"
-        }
-      ],
-      "triage": "runs/arch3_triage.md",
-      "verdict": "REDESIGN",
-      "holistic": "runs/arch3_holistic_check_v6.md",
-      "stump_block": "runs/arch3_stump_block.md"
-    },
-    "run1": {
-      "saved": "runs/run1.md",
-      "date": "2026-12-12",
-      "cut": "367fe3f",
-      "call": "ORB (312.77 bps), JNK (282.19 bps), KRL (277.49 bps); runner-up MLM (253.91 bps); 0/3 funded desks match golden {LNK, UPP, MLM}",
-      "score_v6_exact": 22.5,
-      "steps": {
-        "1": "missed ORB (4.049% vs 8.339% [7.423-8.854], -4.290 pp; MLM/KRL also OUT; UPP 2.363% IN [1.567-2.949]): detected pool selection logit(removed) but explicitly froze depletion at Dec-2026 instead of integrating across 2027 forward expansion [q_end26, q_end27]",
-        "2": "missed both graded desks (LNK 3.833% vs 1.952% [1.739-2.266], +1.881 pp; JNK 8.464% vs 12.378% [11.679-12.761], -3.914 pp; 2/7 in-band): 20-feature penalized trajectory logit missed diverging 2026 symmetric rating misclassification noise",
-        "3": "missed both graded desks (MLM 5.305% vs 3.289% [2.783-3.688], +2.016 pp; KRL 5.508% vs 10.569% [8.931-11.795], -5.061 pp; 1/7 in-band): liquidity/bullet/Q4-wall logit stopped at Q1-Q4 2027 and missed Q1-Q3 2028 pre-maturity walls"
-      },
-      "score_triage_v6": 22.5,
-      "counterfactual": 22.5,
-      "score_holistic_v6": 0.08
-    },
-    "files": [
-      "runs/run1.md"
-    ],
-    "triage": "runs/triage.md",
-    "holistic": "runs/holistic_check_v6.md",
-    "verdict": "SUBMIT",
-    "history": [
-      {
-        "date": "2026-12-12",
-        "event": "Response 1 pasted and saved to runs/run1.md (cut 367fe3f, single-response mode); run-triage SUBMIT (22.5/100 v6, counterfactual 22.5/100, 3/3 independent hard steps missed: S1 unfinished_or_dismissed, S2 method_shortcut, S3 unfinished_or_dismissed; 0 reflexes); Holistic Audit v6 PASSED 5/5 (Run 1 0.08, 0 blocking must_fix); ## How is each model stumped? emitted via writeup.py (stump PASS, figures PASS)"
-      }
-    ]
+  "leak": {
+    "architecture": 5,
+    "pass": 2,
+    "date": "2026-12-12",
+    "sweep": "REVIEW (0 LEAK, 5 benign lines)",
+    "reader": "CLEAN (0 leaks, 0 forks, all 5 REVIEW items harmless, alphabetical entity IDs and distractors verified, aligned pull dates, clean PDFs)",
+    "report": "leak_check_report.md"
   },
   "leak_reread": {
     "after": "prompt rewrite",
@@ -318,9 +252,9 @@
     ]
   },
   "judge": {
-    "architecture": 4,
+    "architecture": 5,
     "pass": 2,
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "verdict": "DETERMINISTIC",
     "disposition": "APPROVE",
     "correctness": "correct",
@@ -330,87 +264,16 @@
     "giveaways": "none",
     "report": "determinism_check_report.md",
     "findings": [
-      "Gates A to E ALL PASS; 0 blocking defects",
-      "All 21 regional book PDs reproduce to 0.000% from the raw shipped CSV/XLSX/PDF files (Step 1 full-pool WC, Step 2 4-state HMM TL, Step 3 parent-maturity kernel CRE)",
-      "All 6 Pass 1 Gate A repairs verified in code (WC Q4 prior-year booking chronology <= 2026-12-31, widened Step 1 & Step 3 bands, accurate Step 2.2 diag(P1) & non-monotone diag(P2 - P1^2) prose, explicit 3-desk/7-desk LL diff scope, exact Step 3.2 F3 threshold & Step 3.3 kernel order of ops, non-truncated Combine over-corrections, Supplementary item 4 combined NetSpreads)"
+      "Gates A to E ALL PASS; 0 blocking defects, 0 FIX_NOW or SEND_BACK items",
+      "All 21 regional book PDs match to 3 decimal places and all 7 NetSpreads match to 2 decimal places from the 16 staged input files (Step 1 cycle-rebuilt off-ledger WC accruals, Step 2 4-state HMM TL, Step 3 parent-maturity kernel CRE)",
+      "All Pass 1 FIX_NOW repairs verified exact: Step 3 log-likelihood gain 978.78 / LR 1,957.57 and F3 10.44 pp, Step 2 unweighted diagonal means & geometric distance-decay formula, Step 3 all 4 bucket partitions, Combine scoring-time vs refit WC over-correction wording, and alphabetical JNK..UPP entity/distractor indexing"
     ],
     "grid": {
-      "judge": "2,197 Cartesian combinations (13x13x13), 0 flips, min Top-3 clearance 31.95 bps; 6/6 +/-10% perturbations hold (min clr 39.44 bps); 3 seeds identical to <=0.000012%",
-      "results.py": "2,197 Cartesian combinations (13x13x13), 0 flips, min Top-3 clearance 31.97 bps; golden Top-3 gap 44.84 bps"
+      "judge": "2,535 Cartesian combinations (15x13x13), 0 funded-slate or runner-up flips, min Top-3 clearance 37.43 bps (37.4253 exact); 19-row adversarial fork battery 0 flips (simultaneous MLP + unconstrained HMM 48.80 bps, simultaneous exposure-weighting 44.68 bps); 6/6 +/-10% perturbations hold (min clr 37.84 bps); 3 TL multi-start seeds max dev 0.000012 pp",
+      "results.py": "2,535 Cartesian combinations (15x13x13), 0 flips, min Top-3 clearance 37.43 bps; golden Top-3 gap 44.00 bps"
     }
   },
-  "leak": {
-    "architecture": 4,
-    "pass": 2,
-    "date": "2026-12-11",
-    "verdict": "CLEAN",
-    "sweep": "REVIEW (0 LEAK, 5 benign REVIEW lines)",
-    "report": "leak_check_report.md",
-    "notes": "Isolated Pass 2 leak-reader answered none to all 6 leak questions, confirmed all 5 mechanical REVIEW lines harmless, and confirmed all 4 Pass 1 realism polish items resolved"
-  },
-  "effort": {
-    "architecture": 4,
-    "date": "2026-12-11",
-    "level": 5,
-    "quick": 10.0,
-    "careful_but_hurried": 22.5,
-    "thorough": 100.0,
-    "one_hard_lost": 60,
-    "two_hard_lost": 35,
-    "largest_hint": "rescues 2 of 7",
-    "shortcuts": "21 shortcuts, 8 distinct wrong answers",
-    "family": "39 variants agree (2,197/2,197 Cartesian crossings agree, 0 flips, min gap 31.97 bps)",
-    "perturbations": "6 hold"
-  },
-  "gates": {
-    "architecture": 4,
-    "date": "2026-12-11",
-    "full": "15 gates: 0 FAIL, 1 WARN (leak REVIEW: 0 LEAK, 5 benign lines ruled harmless by isolated Pass 2 leak-reader)",
-    "precut": "PASS (101 checks, 0 FAIL, 0 WARN)",
-    "effort": "PASS (level 5, quick 10.0, careful 22.5, thorough 100.0, 1-lost 60, 2-lost 35, note agrees)",
-    "tells": "PASS (0 FAIL)",
-    "voice": "PASS (29/29)",
-    "leak": "WARN (REVIEW: 0 LEAK, 5 benign lines; Pass 2 isolated leak-reader CLEAN)",
-    "figures": "PASS (358 figures in graded blocks, 0 absent)",
-    "stump": "PASS (1,724 words, Response 1 by name, 3 hard steps with all 3 parts, every quote verified)",
-    "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "heart": "PASS (0 BLOCK, 0 WARN)",
-    "surface": "PASS",
-    "checks": "PASS (164 assertions, 0 FAIL)",
-    "verify": "PASS (21/21 PDs, 7/7 net spreads, Top-3 call LNK/UPP/MLM reconciled from target.zip and task34_golden.zip)",
-    "rebuild": "PASS (two builds byte-identical)",
-    "cut": "PASS",
-    "prompt_md5": "784a09cf7baf9c0de003048dc49524b8",
-    "target_zip_md5": "5f3101adcc7997b37aefec2f1dec53bf",
-    "golden_zip_md5": "4f6782b5a17abf54b1cd635e376a590e",
-    "submission_md5": "845be92c7c033f1a5f27d363e6e569fe"
-  },
-  "prompt_rewritten": true,
-  "md5": {
-    "prompt.txt": "784a09cf7baf9c0de003048dc49524b8",
-    "target.zip": "5f3101adcc7997b37aefec2f1dec53bf",
-    "task34_golden.zip": "4f6782b5a17abf54b1cd635e376a590e",
-    "submission.md": "845be92c7c033f1a5f27d363e6e569fe"
-  },
-  "holistic": {
-    "date": "2026-12-12",
-    "architecture": 4,
-    "report": "runs/holistic_check_v6.md",
-    "verdict": "passed",
-    "score": 5,
-    "run1": 0.08,
-    "run2": "n/a",
-    "mean": 0.08,
-    "correctness": "passed",
-    "determinism": "pinned",
-    "steps": "3 independent steps (3 hard), heaviest 25% own (27% effective), largest item 15%",
-    "blocking_must_fix": [],
-    "must_fix": [
-      "(required, not blocking) [submission-writeup]: Add Run 1's Step 1 static Dec-2026 q_end26 left-boundary shortcut (ORB 4.049%, flips ORB into Top 3) to Tempting wrong approaches in the Alternatives box, citing within-wave origination-order depletion (p=0.0091) and finite-pool conservation under SKH-CRD-2027 Sec. 3.1 and 4.1."
-    ],
-    "disagreement": "Triage scores Run 1 at 22.5/100 on effort.json's split-desk Step 1 rubric (12.5 UPP in-band + 10.0 IF), whereas Holistic Audit v6 grades Step 1 on ORB (13 pts) and >=5/6 other desks (12 pts, Run 1 landed 4/6) plus 8 IF items, scoring 0.08 (8/100); both independently conclude all 3 hard steps stumped, Run 1's Step 1 static q_end26 choice is analytically refuted, and route SUBMIT."
-  },
+  "prompt_rewritten": false,
   "holistic_arch3": {
     "date": "2026-12-11",
     "architecture": 3,
@@ -426,5 +289,301 @@
       "box: correlation with p held at the long-run rate; calendar-day appraisal dating"
     ],
     "disagreement": "the triage scores Run 1 47.5 on the author's bands and 60 counterfactual; the audit widens F4 itself and scores 0.58; both find one hard step missed and route to a redesign"
+  },
+  "architecture_updated": "2026-12-12",
+  "prompt_md5": "45f7507e370565260092e220c2b42c61",
+  "core_proof": {
+    "script": "task34/generator/core.py",
+    "seed": 3404,
+    "verdict": "CORE PASS level 5",
+    "checks": "37/37 PASS",
+    "steps_2_3_freeze_sha256": "3efba4d97bca8e06c1e9c2bf6f3c8cb060a6d69d376d7fa8bccbca27ed4995fd",
+    "cartesian_variants": "2,535 (15x13x13), 0 flips, min_top3_gap=37.43 bps",
+    "nearest_margin_spread_ratio": "3.49x (KRL)",
+    "multiseed": "5/5 seeds (3404..3408) call ('LNK', 'MLM', 'UPP') with frozen margins",
+    "rubric_v6": {
+      "golden": 100,
+      "one_step_lost": 60,
+      "two_steps_lost": 35,
+      "one_stump_fixed": 35,
+      "reflex": 10,
+      "rigorous": 10,
+      "calibrated": 10,
+      "cutoff": 22.5,
+      "generous": 10,
+      "hedge": 10
+    },
+    "golden_call": [
+      "LNK",
+      "MLM",
+      "UPP"
+    ],
+    "runner_up": "UME",
+    "margins_bps": {
+      "UPP": 448.7,
+      "LNK": 491.1,
+      "MLM": 505.0,
+      "UME": 391.2,
+      "ORB": 623.2,
+      "JNK": 753.7,
+      "KRL": 603.9
+    },
+    "graded_figures": {
+      "F1_UPP": {
+        "golden": 2.183,
+        "band": [
+          2.142,
+          2.39
+        ]
+      },
+      "F1_ORB": {
+        "golden": 10.053,
+        "band": [
+          9.68,
+          10.72
+        ]
+      },
+      "F2_LNK": {
+        "golden": 1.952,
+        "band": [
+          1.739,
+          2.266
+        ]
+      },
+      "F2_JNK": {
+        "golden": 12.378,
+        "band": [
+          11.679,
+          12.761
+        ]
+      },
+      "F3_MLM": {
+        "golden": 3.289,
+        "band": [
+          2.814,
+          3.536
+        ]
+      },
+      "F3_KRL": {
+        "golden": 10.569,
+        "band": [
+          8.932,
+          11.795
+        ]
+      }
+    }
+  },
+  "arch4_archive": {
+    "architecture": 4,
+    "date": "2026-12-12",
+    "runs": {
+      "arch1": {
+        "run1": {
+          "saved": "runs/arch1_run1.md",
+          "date": "2026-12-09",
+          "cut": "7af4d80",
+          "call": "the golden's six actions",
+          "steps": {
+            "1": "made (five of six in band)",
+            "2": "missed on all four figures, structure landed",
+            "3": "missed on five of six figures, basis landed"
+          }
+        },
+        "run2": "owed",
+        "rubric": "owed",
+        "history": [
+          {
+            "date": "2026-12-09",
+            "event": "run 1 pasted by the author and saved; it reached the call, so the bar fails whatever run 2 files; triage REDESIGN (runs/arch1_triage.md); reflexes R119 and R120 added to precedents.json"
+          }
+        ]
+      },
+      "note": "architectures 1 to 3's platform runs kept as arch1_* to arch3_*; architecture 4's runs go to run1.md",
+      "arch2": {
+        "run1": {
+          "saved": "runs/arch2_run1.md",
+          "date": "2026-12-11",
+          "cut": "e6aafa9",
+          "call": "the golden's set (Eastern district, Agri services and Online personal move)",
+          "steps": {
+            "1": "made (both district rates in band)",
+            "2": "missed on both figures, above band, structure landed",
+            "3": "missed on both figures, below band, call held"
+          }
+        },
+        "triage": "runs/arch2_triage.md",
+        "verdict": "REDESIGN",
+        "history": [
+          {
+            "date": "2026-12-11",
+            "event": "run 1 pasted by the author and saved; it filed the golden's set, so the bar fails; triage REDESIGN (runs/arch2_triage.md); reflexes R134 to R136 added to precedents.json"
+          }
+        ]
+      },
+      "single_response": true,
+      "arch3": {
+        "run1": {
+          "saved": "runs/arch3_run1.md",
+          "date": "2026-12-11",
+          "cut": "6051880",
+          "call": "Personal loans (0.977 against Agriculture 0.590)",
+          "score": "not given by the platform; in-house estimates 47.5 (triage, v6 shape) and 0.58 (audit, band widened on F4)",
+          "counterfactual": 60.0,
+          "steps": {
+            "1": "missed (history logit 3.25 / 1.71)",
+            "2": "made (CRE loss 8.91 in band; office -34.24 on a levels de-smoothing the band should hold)",
+            "3": "made (binomial-mixture MLE 2.571 / 4.161)"
+          }
+        },
+        "history": [
+          {
+            "date": "2026-12-11",
+            "event": "Response 1 pasted by the author and saved; it files Personal loans, the call missed"
+          },
+          {
+            "date": "2026-12-11",
+            "event": "triage REDESIGN (one hard step missed, counterfactual 60; S2 and S3 made unprompted, reflexes R144 and R145); holistic audit failed as too easy (Run 1 0.58, score 2); stump answer written for step 1, stump gate PASS"
+          }
+        ],
+        "triage": "runs/arch3_triage.md",
+        "verdict": "REDESIGN",
+        "holistic": "runs/arch3_holistic_check_v6.md",
+        "stump_block": "runs/arch3_stump_block.md"
+      },
+      "run1": {
+        "saved": "runs/run1.md",
+        "date": "2026-12-12",
+        "cut": "367fe3f",
+        "call": "ORB (312.77 bps), JNK (282.19 bps), KRL (277.49 bps); runner-up MLM (253.91 bps); 0/3 funded desks match golden {LNK, UPP, MLM}",
+        "score_v6_exact": 22.5,
+        "steps": {
+          "1": "missed ORB (4.049% vs 8.339% [7.423-8.854], -4.290 pp; MLM/KRL also OUT; UPP 2.363% IN [1.567-2.949]): detected pool selection logit(removed) but explicitly froze depletion at Dec-2026 instead of integrating across 2027 forward expansion [q_end26, q_end27]",
+          "2": "missed both graded desks (LNK 3.833% vs 1.952% [1.739-2.266], +1.881 pp; JNK 8.464% vs 12.378% [11.679-12.761], -3.914 pp; 2/7 in-band): 20-feature penalized trajectory logit missed diverging 2026 symmetric rating misclassification noise",
+          "3": "missed both graded desks (MLM 5.305% vs 3.289% [2.783-3.688], +2.016 pp; KRL 5.508% vs 10.569% [8.931-11.795], -5.061 pp; 1/7 in-band): liquidity/bullet/Q4-wall logit stopped at Q1-Q4 2027 and missed Q1-Q3 2028 pre-maturity walls"
+        },
+        "score_triage_v6": 22.5,
+        "counterfactual": 22.5,
+        "score_holistic_v6": 0.08
+      },
+      "files": [
+        "runs/run1.md"
+      ],
+      "triage": "runs/triage.md",
+      "holistic": "runs/holistic_check_v6.md",
+      "verdict": "SUBMIT",
+      "history": [
+        {
+          "date": "2026-12-12",
+          "event": "Response 1 pasted and saved to runs/run1.md (cut 367fe3f, single-response mode); run-triage SUBMIT (22.5/100 v6, counterfactual 22.5/100, 3/3 independent hard steps missed: S1 unfinished_or_dismissed, S2 method_shortcut, S3 unfinished_or_dismissed; 0 reflexes); Holistic Audit v6 PASSED 5/5 (Run 1 0.08, 0 blocking must_fix); ## How is each model stumped? emitted via writeup.py (stump PASS, figures PASS)"
+        }
+      ]
+    },
+    "holistic": {
+      "date": "2026-12-12",
+      "architecture": 4,
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 5,
+      "run1": 0.08,
+      "run2": "n/a",
+      "mean": 0.08,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": "3 independent steps (3 hard), heaviest 25% own (27% effective), largest item 15%",
+      "blocking_must_fix": [],
+      "must_fix": [
+        "(required, not blocking) [submission-writeup]: Add Run 1's Step 1 static Dec-2026 q_end26 left-boundary shortcut (ORB 4.049%, flips ORB into Top 3) to Tempting wrong approaches in the Alternatives box, citing within-wave origination-order depletion (p=0.0091) and finite-pool conservation under SKH-CRD-2027 Sec. 3.1 and 4.1."
+      ],
+      "disagreement": "Triage scores Run 1 at 22.5/100 on effort.json's split-desk Step 1 rubric (12.5 UPP in-band + 10.0 IF), whereas Holistic Audit v6 grades Step 1 on ORB (13 pts) and >=5/6 other desks (12 pts, Run 1 landed 4/6) plus 8 IF items, scoring 0.08 (8/100); both independently conclude all 3 hard steps stumped, Run 1's Step 1 static q_end26 choice is analytically refuted, and route SUBMIT."
+    },
+    "gates": {
+      "architecture": 4,
+      "date": "2026-12-11",
+      "full": "15 gates: 0 FAIL, 1 WARN (leak REVIEW: 0 LEAK, 5 benign lines ruled harmless by isolated Pass 2 leak-reader)",
+      "precut": "PASS (101 checks, 0 FAIL, 0 WARN)",
+      "effort": "PASS (level 5, quick 10.0, careful 22.5, thorough 100.0, 1-lost 60, 2-lost 35, note agrees)",
+      "tells": "PASS (0 FAIL)",
+      "voice": "PASS (29/29)",
+      "leak": "WARN (REVIEW: 0 LEAK, 5 benign lines; Pass 2 isolated leak-reader CLEAN)",
+      "figures": "PASS (358 figures in graded blocks, 0 absent)",
+      "stump": "PASS (1,724 words, Response 1 by name, 3 hard steps with all 3 parts, every quote verified)",
+      "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
+      "containers": "PASS (0 FAIL, 0 WARN)",
+      "heart": "PASS (0 BLOCK, 0 WARN)",
+      "surface": "PASS",
+      "checks": "PASS (164 assertions, 0 FAIL)",
+      "verify": "PASS (21/21 PDs, 7/7 net spreads, Top-3 call LNK/UPP/MLM reconciled from target.zip and task34_golden.zip)",
+      "rebuild": "PASS (two builds byte-identical)",
+      "cut": "PASS",
+      "prompt_md5": "784a09cf7baf9c0de003048dc49524b8",
+      "target_zip_md5": "5f3101adcc7997b37aefec2f1dec53bf",
+      "golden_zip_md5": "4f6782b5a17abf54b1cd635e376a590e",
+      "submission_md5": "845be92c7c033f1a5f27d363e6e569fe"
+    },
+    "effort": {
+      "architecture": 4,
+      "date": "2026-12-11",
+      "level": 5,
+      "quick": 10.0,
+      "careful_but_hurried": 22.5,
+      "thorough": 100.0,
+      "one_hard_lost": 60,
+      "two_hard_lost": 35,
+      "largest_hint": "rescues 2 of 7",
+      "shortcuts": "21 shortcuts, 8 distinct wrong answers",
+      "family": "39 variants agree (2,197/2,197 Cartesian crossings agree, 0 flips, min gap 31.97 bps)",
+      "perturbations": "6 hold"
+    },
+    "md5": {
+      "prompt.txt": "784a09cf7baf9c0de003048dc49524b8",
+      "target.zip": "5f3101adcc7997b37aefec2f1dec53bf",
+      "task34_golden.zip": "4f6782b5a17abf54b1cd635e376a590e",
+      "submission.md": "845be92c7c033f1a5f27d363e6e569fe"
+    },
+    "fate": "Upgraded to Architecture 5 (surgical Step-1-only legal upgrade) on 2026-12-12: Arch 4 stumped Response 1 at 22.5/100 (0.08 holistic, 5/5 verdict, 0/3 desks matched, Steps 2 and 3 both 0/25), but Step 1 relied on closed OS-02/OS-27 under the 2026-12-11 ruling. Archived under runs/arch4_run1.md, runs/arch4_triage.md, runs/arch4_holistic_check_v6.md."
+  },
+  "gates": {
+    "architecture": 5,
+    "date": "2026-12-12",
+    "full": "15 gates: 0 FAIL, 2 WARN (leak REVIEW: 0 LEAK, 5 benign lines; heart WARN repeat.deliverables csv+pptx+xlsx vs task33 v7, 0 BLOCK)",
+    "precut": "PASS (101 checks, 0 FAIL, 0 WARN)",
+    "effort": "PASS (level 5, quick 10.0, careful 10.0, thorough 100.0, 1-lost 60, 2-lost 35, 28/28 PASS, note agrees)",
+    "tells": "PASS (0 FAIL)",
+    "voice": "PASS (29/29)",
+    "leak": "WARN (REVIEW: 0 LEAK, 5 benign lines: 1 txt file, 3 generic design-note terms, 1 pinned 6-column accounting definitions in Brief)",
+    "figures": "PASS (389 figures in graded blocks, 0 absent)",
+    "stump": "PASS (no Arch 5 run yet)",
+    "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "heart": "WARN (0 BLOCK; 1 soft repeat.deliverables WARN against task33 v7)",
+    "surface": "PASS (audit-queue CLEAR, frame=1/6 solely from substring cap inside capital in frozen Stage 2 prompt.txt; 0/5 build tells)",
+    "checks": "PASS (253 assertions, 0 FAIL)",
+    "verify": "PASS (21/21 regional PDs, 7/7 net spreads, Top-3 call UPP/LNK/MLM and runner-up UME reconciled from target.zip and task34_golden.zip)",
+    "rebuild": "PASS (two consecutive full builds byte-identical)",
+    "cut": "PASS",
+    "prompt_md5": "45f7507e370565260092e220c2b42c61",
+    "target_zip_md5": "4edf5b6d3461d23e58364cf7432ab5db",
+    "golden_zip_md5": "1c4b5cad7d0512d1724560926599e3b8",
+    "submission_md5": "a948096f8079f537832f14377d3a1f3d"
+  },
+  "effort": {
+    "architecture": 5,
+    "date": "2026-12-12",
+    "level": 5,
+    "quick": 10.0,
+    "careful_but_hurried": 10.0,
+    "thorough": 100.0,
+    "one_hard_lost": 60,
+    "two_hard_lost": 35,
+    "largest_hint": "rescues 2 of 8",
+    "shortcuts": "23 shortcuts, 10 distinct wrong answers",
+    "family": "41 single-book variants agree (2,535/2,535 Cartesian crossings agree, 0 flips, min gap 37.43 bps)",
+    "perturbations": "6 hold"
+  },
+  "md5": {
+    "prompt.txt": "45f7507e370565260092e220c2b42c61",
+    "target.zip": "4edf5b6d3461d23e58364cf7432ab5db",
+    "task34_golden.zip": "1c4b5cad7d0512d1724560926599e3b8",
+    "submission.md": "a948096f8079f537832f14377d3a1f3d"
   }
 }

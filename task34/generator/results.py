@@ -2,10 +2,11 @@
 """task34/generator/results.py: Deterministic estimation engine reading ONLY task34/target/
 via reader.py (never importing core.world_* streams).
 
-Computes all golden 2027 PDs and risk-adjusted net credit spreads, all 13x13x13 = 2,197
+Computes all golden 2027 PDs and risk-adjusted net credit spreads, all 15x13x13 = 2,535
 Cartesian multi-family variants, all rival/run routes (direct, reflex, rigorous, calibrated,
-cutoff, generous, hedge, one-fact shortcuts, single/pair lattice drops, two-sided
-over-corrections), 6 forcing perturbations, SF12 asymmetric-vs-symmetric emission test, and
+cutoff, generous, hedge, coded one-fact shortcuts, supplier-only WC partial rebuild,
+single/pair lattice drops, two-sided over-corrections), 6 +/-10% forcing perturbations,
+SF11 asymmetric-vs-symmetric emission likelihood test, CRE kernel NLL comparison, and
 F1-F3 closed-archive falsification diagnostics.
 
 Emits:
@@ -62,179 +63,184 @@ def _ranked_order(ns_map):
 
 
 def solve_wc_from_pack(w1):
-    """Run all Step 1 (WC) golden, 13-variant battery, shortcuts, run routes, and F1 diagnostic."""
-    golden, beta_g, f1_golden = core.fit_wc_golden(w1, link="probit", q_form="probit_q", start_yr=2022)
-    f1_obs = core._wc_f1_stat(w1["y"].astype(float), w1["yr"], w1["tier_idx"], w1["q_wave"])
+    """Run all Step 1 (WC cycle-rebuilt off-ledger accruals) golden, 15-variant battery,
+    shortcuts, run routes, conservation slope, and F1 diagnostic directly from target CSVs.
+    """
+    h, b27 = w1["hist"], w1["book27"]
+    golden, beta_g, f1_golden = core.fit_wc_golden(w1, link="probit", rate_mode="gap", spec_mode="combined", start_yr=2022)
+    f1_obs = core._wc_f1_stat(h["y"].astype(float), h)
+
+    a_tot_h = h["a_sup_gap"] + h["a_tax_gap"]
+    ms_f1 = (h["u_snap"] >= 0.20) & (h["u_snap"] <= 0.80)
+    hi_f1 = ms_f1 & (a_tot_h >= 0.50)
+    lo_f1 = ms_f1 & (a_tot_h <= 0.15)
+    f1_hi_obs_pct = 100.0 * float(h["y"][hi_f1].mean())
+    f1_lo_obs_pct = 100.0 * float(h["y"][lo_f1].mean())
+    cons_slope = float(np.cov(a_tot_h, h["u_snap"])[0, 1] / np.var(a_tot_h))
 
     variants = [
-        ("probit_probit_22_26", golden),
-        ("logit_probit_22_26", core.fit_wc_golden(w1, link="logit", q_form="probit_q")[0]),
-        ("cloglog_probit_22_26", core.fit_wc_golden(w1, link="cloglog", q_form="probit_q")[0]),
-        ("probit_logitq_22_26", core.fit_wc_golden(w1, link="probit", q_form="logit_q")[0]),
-        ("logit_logitq_22_26", core.fit_wc_golden(w1, link="logit", q_form="logit_q")[0]),
-        ("probit_splineq_22_26", core.fit_wc_golden(w1, link="probit", q_form="spline_q")[0]),
-        ("probit_quadq_22_26", core.fit_wc_golden(w1, link="probit", q_form="quad_q")[0]),
-        ("probit_probit_regFE", core.fit_wc_golden(w1, link="probit", q_form="probit_q", include_reg=True)[0]),
-        ("probit_tierslope", core.fit_wc_golden(w1, link="probit", q_form="probit_q", tier_slope=True)[0]),
-        ("probit_firmq", core.fit_wc_golden(w1, link="probit", q_form="probit_q", use_wave_q=False)[0]),
-        ("probit_23_26", core.fit_wc_golden(w1, link="probit", q_form="probit_q", start_yr=2023)[0]),
-        ("logit_23_26", core.fit_wc_golden(w1, link="logit", q_form="probit_q", start_yr=2023)[0]),
-        ("probit_quad4", core.fit_wc_golden(w1, link="probit", q_form="probit_q", n_quad=4)[0]),
+        ("probit_comb_gap_22_25", golden),
+        ("logit_comb_gap_22_25", core.fit_wc_golden(w1, link="logit", rate_mode="gap", spec_mode="combined")[0]),
+        ("cloglog_comb_gap_22_25", core.fit_wc_golden(w1, link="cloglog", rate_mode="gap", spec_mode="combined")[0]),
+        ("probit_free2_gap_22_25", core.fit_wc_golden(w1, link="probit", rate_mode="gap", spec_mode="free2")[0]),
+        ("probit_free3_gap_22_25", core.fit_wc_golden(w1, link="probit", rate_mode="gap", spec_mode="free3")[0]),
+        ("logit_free3_gap_22_25", core.fit_wc_golden(w1, link="logit", rate_mode="gap", spec_mode="free3")[0]),
+        ("probit_comb_ann_22_25", core.fit_wc_golden(w1, link="probit", rate_mode="ann", spec_mode="combined")[0]),
+        ("probit_comb_last_22_25", core.fit_wc_golden(w1, link="probit", rate_mode="last", spec_mode="combined")[0]),
+        ("logit_comb_last_22_25", core.fit_wc_golden(w1, link="logit", rate_mode="last", spec_mode="combined")[0]),
+        ("probit_comb_med_22_25", core.fit_wc_golden(w1, link="probit", rate_mode="med", spec_mode="combined")[0]),
+        ("probit_comb_regFE", core.fit_wc_golden(w1, link="probit", rate_mode="gap", spec_mode="combined", include_reg=True)[0]),
+        ("probit_free3_regFE", core.fit_wc_golden(w1, link="probit", rate_mode="gap", spec_mode="free3", include_reg=True)[0]),
+        ("probit_comb_23_25", core.fit_wc_golden(w1, link="probit", rate_mode="gap", spec_mode="combined", start_yr=2023)[0]),
+        ("probit_quad_gap_22_25", core.fit_wc_golden(w1, link="probit", rate_mode="gap", spec_mode="quad")[0]),
+        ("probit_spline_gap_22_25", core.fit_wc_golden(w1, link="probit", rate_mode="gap", spec_mode="spline")[0]),
     ]
 
-    direct = {reg: 100.0 * float(w1["y"][w1["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
-    p_dir = np.array([direct[REGIONS[ri]] / 100.0 for ri in w1["reg_idx"]])
-    f1_direct = core._wc_f1_stat(p_dir, w1["yr"], w1["tier_idx"], w1["q_wave"])
+    # Direct raw historical regional means
+    direct = {reg: 100.0 * float(h["y"][h["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    p_dir = np.array([direct[REGIONS[ri]] / 100.0 for ri in h["reg_idx"]])
+    f1_direct = core._wc_f1_stat(p_dir, h)
 
-    # Reflex: standard Basel IRB pooled scorecard without pool penetration
-    X_ref = core._wc_design(w1["tier_idx"], w1["uc"], w1["eq"], w1["macro"], w1["q_wave"], q_form="none", include_reg=False)
-    b_ref = core._fit_glm_binary(X_ref, w1["y"], link="logit")
-    reflex = {}
-    for reg in REGIONS:
-        td, tn = 0.0, 0.0
-        for ti in range(3):
-            cs = w1["cell_state"][(reg, ti)]
-            uc_s, eq_s = cs["uc_rem"], cs["eq_rem"]
-            ns = len(uc_s)
-            Xq = core._wc_design(
-                np.full(ns, ti, dtype=int), uc_s, eq_s, np.full(ns, w1["macro_by_yr"][2027]),
-                np.full(ns, 0.5), q_form="none", include_reg=False,
-            )
-            td += cs["n_27"] * float(core._predict_binary(Xq, b_ref, link="logit").mean())
-            tn += cs["n_27"]
-        reflex[reg] = 100.0 * td / tn
-    p_ref_all = core._predict_binary(X_ref, b_ref, link="logit")
-    f1_reflex = core._wc_f1_stat(p_ref_all, w1["yr"], w1["tier_idx"], w1["q_wave"])
+    # Reflex: face-value overdraft snapshot logit
+    X_ref_h = np.column_stack([np.ones(len(h["y"])), h["u_snap"], h["uc"], h["eq"], h["macro"]])
+    X_ref_27 = np.column_stack([np.ones(len(b27["y"])), b27["u_snap"], b27["uc"], b27["eq"], b27["macro"]])
+    b_ref = core._fit_glm_binary(X_ref_h, h["y"], link="logit")
+    p_ref_h = core._predict_binary(X_ref_h, b_ref, "logit")
+    p_ref_27 = core._predict_binary(X_ref_27, b_ref, "logit")
+    reflex = {reg: 100.0 * float(p_ref_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    f1_reflex = core._wc_f1_stat(p_ref_h, h)
 
-    # Rigorous standard route: region FE + per-region calendar-year vintage slopes
-    X_rfe = core._wc_design(
-        w1["tier_idx"], w1["uc"], w1["eq"], w1["macro"], w1["q_wave"],
-        q_form="none", reg_idx=w1["reg_idx"], include_reg=True,
-    )
-    yr_c = (w1["yr"] - 2024.0) / 2.0
-    reg_yr_cols = [yr_c * (w1["reg_idx"] == ri).astype(float) for ri in range(len(REGIONS))]
-    X_rig = np.column_stack([X_rfe] + reg_yr_cols)
-    b_rig = core._fit_glm_binary(X_rig, w1["y"], link="logit")
-    rigorous = {}
-    yr27_c = (2027.0 - 2024.0) / 2.0
-    for ri, reg in enumerate(REGIONS):
-        td, tn = 0.0, 0.0
-        for ti in range(3):
-            cs = w1["cell_state"][(reg, ti)]
-            uc_s, eq_s = cs["uc_rem"], cs["eq_rem"]
-            ns = len(uc_s)
-            base = core._wc_design(
-                np.full(ns, ti, dtype=int), uc_s, eq_s, np.full(ns, w1["macro_by_yr"][2027]),
-                np.full(ns, 0.5), q_form="none", reg_idx=np.full(ns, ri, dtype=int), include_reg=True,
-            )
-            rcols = [np.full(ns, yr27_c if rj == ri else 0.0) for rj in range(len(REGIONS))]
-            Xq = np.column_stack([base] + rcols)
-            td += cs["n_27"] * float(core._predict_binary(Xq, b_rig, link="logit").mean())
-            tn += cs["n_27"]
-        rigorous[reg] = 100.0 * td / tn
-    p_rig_all = core._predict_binary(X_rig, b_rig, link="logit")
-    f1_rigorous = core._wc_f1_stat(p_rig_all, w1["yr"], w1["tier_idx"], w1["q_wave"])
+    # Rigorous standard route: region FE + annual clearing ratios + event counts + mean batch sizes + Dec 30d outflows
+    def rig_X(d):
+        cols = [
+            np.ones(len(d["y"]), dtype=float),
+            d["u_snap"], d["uc"], d["eq"], d["macro"],
+            d["ann_sup_L"], d["ann_tax_L"], d["n_sup"], d["n_tax"],
+            d["mb_sup_L"], d["mb_tax_L"], d["dec_out_L"],
+        ]
+        for ri in range(1, len(REGIONS)):
+            cols.append((d["reg_idx"] == ri).astype(float))
+        return np.column_stack(cols)
 
-    # One-fact shortcut: wave-only penetration omitting pre-2022 legacy banked SMEs
-    q_only22 = np.zeros(len(w1["y"]), dtype=float)
-    for ri, reg in enumerate(REGIONS):
-        for ti in range(3):
-            cs = w1["cell_state"][(reg, ti)]
-            pre_sh = cs["n_pre22"] / cs["U"]
-            m_rt = (w1["reg_idx"] == ri) & (w1["tier_idx"] == ti)
-            q_only22[m_rt] = np.clip(w1["q_wave"][m_rt] - pre_sh, 0.005, 0.995)
-    X_of = core._wc_design(w1["tier_idx"], w1["uc"], w1["eq"], w1["macro"], q_only22, q_form="probit_q")
-    b_of = core._fit_glm_binary(X_of, w1["y"], link="probit")
-    one_fact = {}
-    for reg in REGIONS:
-        td, tn = 0.0, 0.0
-        for ti in range(3):
-            cs = w1["cell_state"][(reg, ti)]
-            pre_sh = cs["n_pre22"] / cs["U"]
-            q_mid_only = np.clip(0.5 * (cs["q_lo"] + cs["q_hi"]) - pre_sh, 0.005, 0.995)
-            uc_s, eq_s = cs["uc_rem"], cs["eq_rem"]
-            ns = len(uc_s)
-            Xq = core._wc_design(
-                np.full(ns, ti, dtype=int), uc_s, eq_s, np.full(ns, w1["macro_by_yr"][2027]),
-                np.full(ns, q_mid_only), q_form="probit_q",
-            )
-            td += cs["n_27"] * float(core._predict_binary(Xq, b_of, link="probit").mean())
-            tn += cs["n_27"]
-        one_fact[reg] = 100.0 * td / tn
-    p_of_all = core._predict_binary(X_of, b_of, link="probit")
-    f1_one_fact = core._wc_f1_stat(p_of_all, w1["yr"], w1["tier_idx"], w1["q_wave"])
+    X_rig_h, X_rig_27 = rig_X(h), rig_X(b27)
+    b_rig = core._fit_glm_binary(X_rig_h, h["y"], link="logit")
+    p_rig_h = core._predict_binary(X_rig_h, b_rig, "logit")
+    p_rig_27 = core._predict_binary(X_rig_27, b_rig, "logit")
+    rigorous = {reg: 100.0 * float(p_rig_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    f1_rigorous = core._wc_f1_stat(p_rig_h, h)
+
+    # Coded one-fact shortcut: raw elapsed days (s_sup, s_tax) without firm daily accrual run-rates
+    X_of_h = np.column_stack([np.ones(len(h["y"])), h["u_snap"], h["s_sup"] / 30.0, h["s_tax"] / 30.0, h["uc"], h["eq"], h["macro"]])
+    X_of_27 = np.column_stack([np.ones(len(b27["y"])), b27["u_snap"], b27["s_sup"] / 30.0, b27["s_tax"] / 30.0, b27["uc"], b27["eq"], b27["macro"]])
+    b_of = core._fit_glm_binary(X_of_h, h["y"], link="probit")
+    p_of_h = core._predict_binary(X_of_h, b_of, "probit")
+    p_of_27 = core._predict_binary(X_of_27, b_of, "probit")
+    one_fact = {reg: 100.0 * float(p_of_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    f1_one_fact = core._wc_f1_stat(p_of_h, h)
+
+    # Secondary partial rebuild: supplier accrual rebuilt while Skatteverket VAT accrual omitted
+    X_sup_h = np.column_stack([np.ones(len(h["y"])), h["u_snap"] + h["a_sup_gap"], h["uc"], h["eq"], h["macro"]])
+    X_sup_27 = np.column_stack([np.ones(len(b27["y"])), b27["u_snap"] + b27["a_sup_gap"], b27["uc"], b27["eq"], b27["macro"]])
+    b_sup = core._fit_glm_binary(X_sup_h, h["y"], link="probit")
+    p_sup_27 = core._predict_binary(X_sup_27, b_sup, "probit")
+    sup_only = {reg: 100.0 * float(p_sup_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+
+    # Over-corrected side: adding full cycle batch sizes onto u_snap (scoring-time & refitted)
+    u_over_h = h["u_snap"] + h["mb_sup_L"] + h["mb_tax_L"]
+    u_over_27 = b27["u_snap"] + b27["mb_sup_L"] + b27["mb_tax_L"]
+    X_over_h = np.column_stack([np.ones(len(h["y"])), u_over_h, h["uc"], h["eq"], h["macro"]])
+    X_over_27 = np.column_stack([np.ones(len(b27["y"])), u_over_27, b27["uc"], b27["eq"], b27["macro"]])
+    p_over_h = core._predict_binary(X_over_h, beta_g, "probit")
+    p_over_27 = core._predict_binary(X_over_27, beta_g, "probit")
+    over = {reg: 100.0 * float(p_over_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
+    f1_over = core._wc_f1_stat(p_over_h, h)
+    b_over_rf = core._fit_glm_binary(X_over_h, h["y"], link="probit")
+    p_over_rf_27 = core._predict_binary(X_over_27, b_over_rf, "probit")
+    over_refit = {reg: 100.0 * float(p_over_rf_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
 
     # Calibrated close-out routes
-    m26 = w1["yr"] == 2026
-    calibrated, cal_2526 = {}, {}
+    m25 = h["snap_yr"] == 2025
+    m2425 = h["snap_yr"] >= 2024
+    calibrated, cal_2425 = {}, {}
     for ri, reg in enumerate(REGIONS):
-        r26 = 100.0 * float(w1["y"][(w1["reg_idx"] == ri) & m26].mean())
-        r2526 = 100.0 * float(w1["y"][(w1["reg_idx"] == ri) & (w1["yr"] >= 2025)].mean())
-        p26_hat = 100.0 * float(p_ref_all[(w1["reg_idx"] == ri) & m26].mean())
-        p2526_hat = 100.0 * float(p_ref_all[(w1["reg_idx"] == ri) & (w1["yr"] >= 2025)].mean())
-        calibrated[reg] = reflex[reg] * (r26 / max(p26_hat, 0.1))
-        cal_2526[reg] = reflex[reg] * (r2526 / max(p2526_hat, 0.1))
-
-    over, _, f1_over = core.fit_wc_golden(w1, link="probit", q_form="probit_q", start_yr=2022, gamma_mult=3.50)
+        r25 = 100.0 * float(h["y"][(h["reg_idx"] == ri) & m25].mean())
+        r2425 = 100.0 * float(h["y"][(h["reg_idx"] == ri) & m2425].mean())
+        p25_hat = 100.0 * float(p_ref_h[(h["reg_idx"] == ri) & m25].mean())
+        p2425_hat = 100.0 * float(p_ref_h[(h["reg_idx"] == ri) & m2425].mean())
+        calibrated[reg] = reflex[reg] * (r25 / max(p25_hat, 0.1))
+        cal_2425[reg] = reflex[reg] * (r2425 / max(p2425_hat, 0.1))
 
     def make_cutoff(thresh, bump):
-        out = {}
-        for reg in REGIONS:
-            u_tot = sum(w1["cell_state"][(reg, ti)]["U"] for ti in range(3))
-            q_r = sum(w1["cell_state"][(reg, ti)]["n_orig_26"] for ti in range(3)) / u_tot
-            out[reg] = reflex[reg] + (bump if q_r >= thresh else 0.0)
-        return out
+        flag = ((b27["s_sup"] + b27["s_tax"]) >= thresh).astype(float)
+        return {reg: reflex[reg] + bump * float(flag[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
 
-    cutoff, cutoff_tight, cutoff_loose = make_cutoff(0.55, 1.35), make_cutoff(0.45, 0.95), make_cutoff(0.65, 1.85)
+    cutoff, cutoff_tight, cutoff_loose = make_cutoff(100.0, 2.0), make_cutoff(80.0, 1.4), make_cutoff(120.0, 2.8)
     hedge = dict(reflex)
     hedge_25 = {r: 0.75 * reflex[r] + 0.25 * one_fact[r] for r in REGIONS}
     hedge_45 = {r: 0.55 * reflex[r] + 0.45 * one_fact[r] for r in REGIONS}
 
-    # Regional penetration diagnostics
-    pen_summary = {}
-    for reg in REGIONS:
-        u_tot = sum(w1["cell_state"][(reg, ti)]["U"] for ti in range(3))
-        pre_tot = sum(w1["cell_state"][(reg, ti)]["n_pre22"] for ti in range(3))
-        orig26_tot = sum(w1["cell_state"][(reg, ti)]["n_orig_26"] for ti in range(3))
-        n27_tot = sum(w1["cell_state"][(reg, ti)]["n_27"] for ti in range(3))
-        pen_summary[reg] = {
-            "eligible_u": int(u_tot),
-            "pre22_banked": int(pre_tot),
-            "banked_end26": int(orig26_tot),
-            "planned_n27": int(n27_tot),
-            "q_pre22": round(pre_tot / u_tot, 4),
-            "q_end26": round(orig26_tot / u_tot, 4),
-            "q_end27": round((orig26_tot + n27_tot) / u_tot, 4),
-            "q_pre22_pct": round(100.0 * pre_tot / u_tot, 1),
-            "q_end26_pct": round(100.0 * orig26_tot / u_tot, 1),
-            "q_end27_pct": round(100.0 * (orig26_tot + n27_tot) / u_tot, 1),
+    # Regional 2026Q4 WC cycle summary diagnostics
+    cycle_summary = {}
+    for ri, reg in enumerate(REGIONS):
+        m = b27["reg_idx"] == ri
+        a_sup = b27["a_sup_gap"][m]
+        a_tax = b27["a_tax_gap"][m]
+        a_tot = a_sup + a_tax
+        u_sn = b27["u_snap"][m]
+        u_rb = u_sn + a_tot
+        cycle_summary[reg] = {
+            "n_active_2026q4": int(np.sum(m)),
+            "u_snap_mean": round(float(u_sn.mean()), 4),
+            "a_sup_mean": round(float(a_sup.mean()), 4),
+            "a_tax_mean": round(float(a_tax.mean()), 4),
+            "a_tot_mean": round(float(a_tot.mean()), 4),
+            "u_rebuilt_mean": round(float(u_rb.mean()), 4),
+            "s_sup_mean_days": round(float(b27["s_sup"][m].mean()), 1),
+            "s_tax_mean_days": round(float(b27["s_tax"][m].mean()), 1),
         }
 
-    extra_band_variants = [
-        ("probit_linearq_22_26", core.fit_wc_golden(w1, link="probit", q_form="linear_q")[0]),
-    ]
-
     return {
-        "golden": golden, "beta_golden": [round(float(x), 4) for x in beta_g],
-        "variants": variants, "extra_band_variants": extra_band_variants,
-        "direct": direct, "reflex": reflex, "rigorous": rigorous,
-        "one_fact": one_fact, "over": over, "calibrated": calibrated, "calibrated:2526": cal_2526,
-        "cutoff": cutoff, "cutoff:tight": cutoff_tight, "cutoff:loose": cutoff_loose,
-        "hedge": hedge, "hedge:w25": hedge_25, "hedge:w45": hedge_45,
+        "golden": golden,
+        "beta_golden": [round(float(x), 4) for x in beta_g],
+        "variants": variants,
+        "direct": direct,
+        "reflex": reflex,
+        "rigorous": rigorous,
+        "one_fact": one_fact,
+        "sup_only": sup_only,
+        "over": over,
+        "over_refit": over_refit,
+        "calibrated": calibrated,
+        "calibrated:2526": cal_2425,
+        "cutoff": cutoff,
+        "cutoff:tight": cutoff_tight,
+        "cutoff:loose": cutoff_loose,
+        "hedge": hedge,
+        "hedge:w25": hedge_25,
+        "hedge:w45": hedge_45,
         "f1": {
-            "obs": f1_obs, "golden": f1_golden, "direct": f1_direct, "reflex": f1_reflex,
-            "rigorous": f1_rigorous, "one_fact": f1_one_fact, "generous": f1_over,
+            "obs": f1_obs,
+            "golden": f1_golden,
+            "direct": f1_direct,
+            "reflex": f1_reflex,
+            "rigorous": f1_rigorous,
+            "one_fact": f1_one_fact,
+            "generous": f1_over,
         },
-        "pen_summary": pen_summary,
+        "cons_slope": round(cons_slope, 4),
+        "f1_hi_obs_pct": round(f1_hi_obs_pct, 2),
+        "f1_lo_obs_pct": round(f1_lo_obs_pct, 2),
+        "f1_hi_n": int(np.sum(hi_f1)),
+        "f1_lo_n": int(np.sum(lo_f1)),
+        "cycle_summary": cycle_summary,
     }
 
 
-def _sf12_asymmetric_gaussian_ll_diff(w2, T4_g):
-    """SF12 check: compare row-equal symmetric ordinal emission vs symmetric Gaussian-binned
-    boundary emission on 2026 books. Returns (3-desk high-noise delta_LL, 7-desk total delta_LL, per_reg dict).
+def _sf11_asymmetric_gaussian_ll_diff(w2, T4_g):
+    """SF11 check: compare row-equal symmetric ordinal emission vs Gaussian-binned boundary
+    emission on 2026 books. Returns (3-desk high-noise delta_LL, 7-desk total delta_LL, per_reg dict).
     """
     def asym_gauss_M(sig):
-        # Ordinal cutpoints [-inf, -1, 0, +1, +inf] around latent centers [-1.5, -0.5, +0.5, +1.5]
         s = max(float(sig), 0.05)
         centers = np.array([-1.5, -0.5, 0.5, 1.5])
         cuts = np.array([-1.0, 0.0, 1.0])
@@ -291,7 +297,7 @@ def _p1_diag_retention_pct(counts_256):
 
 
 def solve_tl_from_pack(w2):
-    """Run all Step 2 (TL) golden, 13-variant HMM battery, shortcuts, run routes, SF12, and F2 diagnostic."""
+    """Run all Step 2 (TL) golden, 13-variant HMM battery, shortcuts, run routes, SF11, and F2 diagnostic."""
     T4_g, dlat_g, dec_g = core.fit_tl_hmm_hist(w2, start_yr=2022, free_decay=True)
     golden, golden_marg, ck_golden, ck_obs, p1_diag, eps_hats, dec_hats = {}, {}, {}, {}, {}, {}, {}
     for reg in REGIONS:
@@ -321,6 +327,7 @@ def solve_tl_from_pack(w2):
     hist_c_all = sum(w2["hist_counts"][(yr, r)] for yr in (2022, 2023, 2024, 2025) for r in REGIONS)
     hist_d_all = sum(w2["hist_defs"][(yr, r)] for yr in (2022, 2023, 2024, 2025) for r in REGIONS)
     emp_pd_q4 = np.array([float(hist_d_all[core._P3 == g].sum()) / max(float(hist_c_all[core._P3 == g].sum()), 1.0) for g in range(4)])
+    hist_p1_diag = _p1_diag_retention_pct(hist_c_all)
 
     reflex = {
         reg: 100.0 * float(np.array([w2["c2026"][reg][core._P3 == g].sum() for g in range(4)]) @ emp_pd_q4) / float(w2["c2026"][reg].sum())
@@ -388,29 +395,79 @@ def solve_tl_from_pack(w2):
     hedge_25 = {r: 0.75 * reflex[r] + 0.25 * one_fact[r] for r in REGIONS}
     hedge_45 = {r: 0.55 * reflex[r] + 0.45 * one_fact[r] for r in REGIONS}
 
-    sf12_top3_dll, sf12_all7_dll, sf12_per_reg = _sf12_asymmetric_gaussian_ll_diff(w2, T4_g)
+    sf11_top3_dll, sf11_all7_dll, sf11_per_reg = _sf11_asymmetric_gaussian_ll_diff(w2, T4_g)
+
+    # Direct Q2-start 3-quarter HMM posterior (free decay_b on 64 Q2-Q4 paths)
+    p3q = np.array(list(itertools.product(range(4), repeat=3)), dtype=int)
+    q1_3, q2_3, q3_3 = p3q[:, 0], p3q[:, 1], p3q[:, 2]
+
+    def _fit_3q_q2start(c256):
+        c64 = c256.astype(float).reshape(4, 64).sum(axis=0)
+
+        def _p3_post(pi2, M):
+            a2 = pi2[None, :] * M[:, q1_3].T
+            a3 = (a2 @ T4_g) * M[:, q2_3].T
+            a4 = (a3 @ T4_g) * M[:, q3_3].T
+            pp = np.clip(a4.sum(axis=1), 1e-15, 1.0)
+            return pp, a4 / pp[:, None]
+
+        def nll3(th):
+            pl = np.concatenate([[0.0], th[:3]]); pl -= pl.max()
+            pi2 = np.exp(pl); pi2 /= pi2.sum()
+            eps = float(expit(th[3])) * 0.72
+            dec = 0.08 + float(expit(th[4])) * 0.85
+            pp, _ = _p3_post(pi2, core.emission_symmetric(eps, dec))
+            return float(-np.sum(c64 * np.log(pp)))
+
+        best = min((minimize(nll3, np.array([-0.2, -0.8, -0.8, ep0, 0.0]), method="BFGS") for ep0 in (-2.5, -0.3, 0.6)), key=lambda r: r.fun)
+        th = best.x
+        pl = np.concatenate([[0.0], th[:3]]); pl -= pl.max()
+        pi2 = np.exp(pl); pi2 /= pi2.sum()
+        M26 = core.emission_symmetric(float(expit(th[3])) * 0.72, 0.08 + float(expit(th[4])) * 0.85)
+        _, post_z4 = _p3_post(pi2, M26)
+        return round(100.0 * float(np.sum(c64 * (post_z4 @ dlat_g)) / np.sum(c64)), 3)
+
+    hmm_3q_q2start = {r: _fit_3q_q2start(w2["c2026"][r]) for r in REGIONS}
 
     return {
-        "golden": golden, "variants": variants, "extra_band_variants": [],
-        "direct": direct, "reflex": reflex,
-        "rigorous": rigorous, "one_fact": one_fact, "over": over,
-        "calibrated": calibrated, "calibrated:2526": cal_2425,
-        "cutoff": cutoff, "cutoff:tight": cutoff_tight, "cutoff:loose": cutoff_loose,
-        "hedge": hedge, "hedge:w25": hedge_25, "hedge:w45": hedge_45,
+        "golden": golden,
+        "variants": variants,
+        "direct": direct,
+        "reflex": reflex,
+        "rigorous": rigorous,
+        "one_fact": one_fact,
+        "over": over,
+        "calibrated": calibrated,
+        "calibrated:2526": cal_2425,
+        "cutoff": cutoff,
+        "cutoff:tight": cutoff_tight,
+        "cutoff:loose": cutoff_loose,
+        "hedge": hedge,
+        "hedge:w25": hedge_25,
+        "hedge:w45": hedge_45,
         "f2": {
-            "obs": f2_obs, "golden": f2_golden, "direct": 0.0, "reflex": 0.0,
-            "rigorous": 0.0, "one_fact": 0.0, "generous": f2_over,
+            "obs": f2_obs,
+            "golden": f2_golden,
+            "direct": 0.0,
+            "reflex": 0.0,
+            "rigorous": 0.0,
+            "one_fact": 0.0,
+            "generous": f2_over,
         },
-        "ck_obs": {r: round(float(v), 3) for r, v in ck_obs.items()},
-        "ck_golden": {r: round(float(v), 3) for r, v in ck_golden.items()},
-        "p1_diag_pct": {r: round(float(v), 1) for r, v in p1_diag.items()},
-        "eps_hats": {r: round(float(v), 4) for r, v in eps_hats.items()},
-        "dec_hats": {r: round(float(v), 4) for r, v in dec_hats.items()},
+        "ck_obs": {r: round(float(ck_obs[r]), 3) for r in REGIONS},
+        "ck_golden": {r: round(float(ck_golden[r]), 3) for r in REGIONS},
+        "p1_diag_pct": {r: round(float(p1_diag[r]), 1) for r in REGIONS},
+        "hist_p1_diag_pct": round(float(hist_p1_diag), 1),
+        "hist_decay_hat": round(float(dec_g), 3),
+        "hist_decay_2dp": round(float(dec_g), 2),
+        "hmm_3q_q2start": hmm_3q_q2start,
+        "eps_hats": {r: round(float(eps_hats[r]), 3) for r in REGIONS},
+        "dec_hats": {r: round(float(dec_hats[r]), 3) for r in REGIONS},
         "d_latent_pct": [round(100.0 * float(x), 3) for x in dlat_g],
         "emp_pd_q4_pct": [round(100.0 * float(x), 3) for x in emp_pd_q4],
-        "sf12_delta_ll_total": sf12_top3_dll,
-        "sf12_delta_ll_all7": sf12_all7_dll,
-        "sf12_delta_ll_per_reg": sf12_per_reg,
+        "sf11_delta_ll_total": sf11_top3_dll,
+        "sf11_delta_ll_all7": sf11_all7_dll,
+        "sf11_delta_ll_per_reg": sf11_per_reg,
     }
 
 
@@ -438,11 +495,8 @@ def solve_cre_from_pack(w3):
         ("cre_win_q3_q7_logit", core.fit_cre_golden(w3, form="win_q3_q7", link="logit")[0]),
         ("cre_buckets_quad", core.fit_cre_golden(w3, form="buckets_quad", link="logit")[0]),
     ]
-    extra_band_variants = [
-        ("cre_kernel_sumsf_logit", core.fit_cre_golden(w3, form="kernel_sumsf", link="logit")[0]),
-    ]
 
-    # Compute exact kernel_mle vs kernel_sumsf negative log-likelihoods for audit documentation
+    # Exact kernel MLE diagnostics (mu_q_hat, sig_q_hat, pooled vs per-quarter shortfall NLL, delta LL & LR stat)
     Xb_h = np.column_stack([np.ones(len(h["ltv"])), h["ltv"], h["dscr"], h["own_mat"]])
     q_grid = np.arange(1.0, 9.0)
     sf_h = np.maximum(0.0, h["mat_r"] - h["cap_r"][:, None])
@@ -456,10 +510,20 @@ def solve_cre_from_pack(w3):
             mu = np.clip(expit(np.clip(Xb_h @ b + bg * gp, -12.0, 12.0)), 1e-12, 1.0 - 1e-12)
             return float(-np.sum(h["y"] * np.log(mu) + (1.0 - h["y"]) * np.log(1.0 - mu)) + 1e-4 * np.sum(th ** 2))
         res = minimize(_nll, np.array([-4.0, 0.0, 0.0, 0.0, 5.0, 0.4, -0.3]), method="BFGS", options={"gtol": 1e-5, "maxiter": 250})
-        return round(float(res.fun - 1e-4 * np.sum(res.x ** 2)), 2)
+        raw_nll = float(res.fun - 1e-4 * np.sum(res.x ** 2))
+        mu_q = float(1.0 + 7.0 * expit(res.x[5]))
+        sig_q = float(0.4 + 3.0 * expit(res.x[6]))
+        return raw_nll, round(raw_nll, 2), round(mu_q, 2), round(sig_q, 2)
 
-    kernel_mle_nll = _fit_knll(False)
-    kernel_sumsf_nll = _fit_knll(True)
+    kernel_mle_nll_raw, kernel_mle_nll, mu_q_hat, sig_q_hat = _fit_knll(False)
+    _, kernel_sumsf_nll, _, _ = _fit_knll(True)
+    b_spv_base = core._fit_glm_binary(Xb_h, h["y"], link="logit")
+    mu_spv_base = np.clip(core._predict_binary(Xb_h, b_spv_base, "logit"), 1e-12, 1.0 - 1e-12)
+    spv_base_nll_raw = float(-np.sum(h["y"] * np.log(mu_spv_base) + (1.0 - h["y"]) * np.log(1.0 - mu_spv_base)))
+    spv_base_nll = round(spv_base_nll_raw, 2)
+    delta_ll_raw = spv_base_nll_raw - kernel_mle_nll_raw
+    delta_ll_over_spv = round(delta_ll_raw, 2)
+    lr_stat_over_spv = round(2.0 * delta_ll_raw, 2)
 
     direct = {reg: 100.0 * float(h["y"][h["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
     p_h_dir = np.array([direct[REGIONS[ri]] / 100.0 for ri in h["reg_idx"]])
@@ -473,7 +537,8 @@ def solve_cre_from_pack(w3):
 
     X_ref_h, X_ref_27 = spv_X(h), spv_X(b27)
     b_ref = core._fit_glm_binary(X_ref_h, h["y"], link="logit")
-    p_ref_h, p_ref_27 = core._predict_binary(X_ref_h, b_ref, "logit"), core._predict_binary(X_ref_27, b_ref, "logit")
+    p_ref_h = core._predict_binary(X_ref_h, b_ref, "logit")
+    p_ref_27 = core._predict_binary(X_ref_27, b_ref, "logit")
     reflex = {reg: 100.0 * float(p_ref_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
     f3_reflex = 100.0 * (float(p_ref_h[m_next].mean()) - float(p_ref_h[m_curr].mean()))
 
@@ -481,14 +546,16 @@ def solve_cre_from_pack(w3):
     gap_same_27 = np.maximum(0.0, b27["mat_r"][:, 0:4].sum(axis=1) - b27["cap_r"])
     X_rig_h, X_rig_27 = np.column_stack([X_ref_h, gap_same_h]), np.column_stack([X_ref_27, gap_same_27])
     b_rig = core._fit_glm_binary(X_rig_h, h["y"], link="logit")
-    p_rig_h, p_rig_27 = core._predict_binary(X_rig_h, b_rig, "logit"), core._predict_binary(X_rig_27, b_rig, "logit")
+    p_rig_h = core._predict_binary(X_rig_h, b_rig, "logit")
+    p_rig_27 = core._predict_binary(X_rig_27, b_rig, "logit")
     rigorous = {reg: 100.0 * float(p_rig_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
     f3_rigorous = 100.0 * (float(p_rig_h[m_next].mean()) - float(p_rig_h[m_curr].mean()))
 
     tot24_h, tot24_27 = h["mat_r"][:, 0:8].sum(axis=1), b27["mat_r"][:, 0:8].sum(axis=1)
     X_of_h, X_of_27 = np.column_stack([X_ref_h, tot24_h]), np.column_stack([X_ref_27, tot24_27])
     b_of = core._fit_glm_binary(X_of_h, h["y"], link="logit")
-    p_of_h, p_of_27 = core._predict_binary(X_of_h, b_of, "logit"), core._predict_binary(X_of_27, b_of, "logit")
+    p_of_h = core._predict_binary(X_of_h, b_of, "logit")
+    p_of_27 = core._predict_binary(X_of_27, b_of, "logit")
     one_fact = {reg: 100.0 * float(p_of_27[b27["reg_idx"] == ri].mean()) for ri, reg in enumerate(REGIONS)}
     f3_one_fact = 100.0 * (float(p_of_h[m_next].mean()) - float(p_of_h[m_curr].mean()))
 
@@ -505,7 +572,6 @@ def solve_cre_from_pack(w3):
     hedge_25 = {r: 0.75 * reflex[r] + 0.25 * rigorous[r] for r in REGIONS}
     hedge_45 = {r: 0.55 * reflex[r] + 0.45 * one_fact[r] for r in REGIONS}
 
-    # Regional 2027 wall diagnostics
     wall_summary = {}
     for ri, reg in enumerate(REGIONS):
         m = b27["reg_idx"] == ri
@@ -519,21 +585,41 @@ def solve_cre_from_pack(w3):
         }
 
     return {
-        "golden": golden, "variants": variants, "extra_band_variants": extra_band_variants,
-        "direct": direct, "reflex": reflex,
-        "rigorous": rigorous, "one_fact": one_fact, "over": over,
-        "calibrated": calibrated, "calibrated:2526": cal_2425,
-        "cutoff": cutoff, "cutoff:tight": cutoff_tight, "cutoff:loose": cutoff_loose,
-        "hedge": hedge, "hedge:w25": hedge_25, "hedge:w45": hedge_45,
+        "golden": golden,
+        "variants": variants,
+        "direct": direct,
+        "reflex": reflex,
+        "rigorous": rigorous,
+        "one_fact": one_fact,
+        "over": over,
+        "calibrated": calibrated,
+        "calibrated:2526": cal_2425,
+        "cutoff": cutoff,
+        "cutoff:tight": cutoff_tight,
+        "cutoff:loose": cutoff_loose,
+        "hedge": hedge,
+        "hedge:w25": hedge_25,
+        "hedge:w45": hedge_45,
         "f3": {
-            "obs": f3_obs, "golden": f3_golden, "direct": f3_direct, "reflex": f3_reflex,
-            "rigorous": f3_rigorous, "one_fact": f3_one_fact, "generous": f3_over,
+            "obs": f3_obs,
+            "golden": f3_golden,
+            "direct": f3_direct,
+            "reflex": f3_reflex,
+            "rigorous": f3_rigorous,
+            "one_fact": f3_one_fact,
+            "generous": f3_over,
         },
         "wall_summary": wall_summary,
         "hist_next_q1q3_obs_pd_pct": round(100.0 * float(h["y"][m_next].mean()), 2),
         "hist_curr_q1q2_obs_pd_pct": round(100.0 * float(h["y"][m_curr].mean()), 2),
         "kernel_mle_nll": kernel_mle_nll,
         "kernel_sumsf_nll": kernel_sumsf_nll,
+        "spv_base_nll": spv_base_nll,
+        "delta_ll_over_spv": delta_ll_over_spv,
+        "lr_stat_over_spv": lr_stat_over_spv,
+        "f3_golden_2dp": round(float(f3_golden), 2),
+        "mu_q_hat": mu_q_hat,
+        "sig_q_hat": sig_q_hat,
     }
 
 
@@ -548,37 +634,37 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
 
     g1, g2, g3 = r1["golden"], r2["golden"], r3["golden"]
     ns_golden = _net_spread(margins, params, g1, g2, g3)
-    call_top3 = _top_k_call(ns_golden, params["hurdle_bps"], params["top_k"])
     ranked_golden = _ranked_order(ns_golden)
+    call_top3 = _top_k_call(ns_golden, params["hurdle_bps"], params["top_k"])
     runner_up = ranked_golden[params["top_k"]]
 
-    # Channel bands across all 7 regions (admitting linear_q on S1 and per-quarter sumsf kernel on S3)
-    step1_bands = {reg: _band_from_family(g1[reg], [v[reg] for _, v in (r1["variants"] + r1["extra_band_variants"])]) for reg in REGIONS}
+    # Exact channel bands from the 15 / 13 / 13 core.py variants
+    step1_bands = {reg: _band_from_family(g1[reg], [v[reg] for _, v in r1["variants"]]) for reg in REGIONS}
     step2_bands = {reg: _band_from_family(g2[reg], [v[reg] for _, v in r2["variants"]]) for reg in REGIONS}
-    step3_bands = {reg: _band_from_family(g3[reg], [v[reg] for _, v in (r3["variants"] + r3["extra_band_variants"])]) for reg in REGIONS}
+    step3_bands = {reg: _band_from_family(g3[reg], [v[reg] for _, v in r3["variants"]]) for reg in REGIONS}
 
-    # 52-member combined family (13+13+13+13 matching core.py) & full 13x13x13 = 2,197 Cartesian sweep
+    # 54-member combined family (15+13+13+13 matching core.py) & full 15x13x13 = 2,535 Cartesian sweep
     f1_list = [v for _, v in r1["variants"]]
     f2_list = [v for _, v in r2["variants"]]
     f3_list = [v for _, v in r3["variants"]]
 
-    member_family_52 = {reg: [] for reg in REGIONS}
+    member_family_54 = {reg: [] for reg in REGIONS}
     for v1 in f1_list:
         ns = _net_spread(margins, params, v1, g2, g3)
         for reg in REGIONS:
-            member_family_52[reg].append(ns[reg])
+            member_family_54[reg].append(ns[reg])
     for v2 in f2_list:
         ns = _net_spread(margins, params, g1, v2, g3)
         for reg in REGIONS:
-            member_family_52[reg].append(ns[reg])
+            member_family_54[reg].append(ns[reg])
     for v3 in f3_list:
         ns = _net_spread(margins, params, g1, g2, v3)
         for reg in REGIONS:
-            member_family_52[reg].append(ns[reg])
-    for i in range(13):
+            member_family_54[reg].append(ns[reg])
+    for i in range(min(len(f1_list), len(f2_list), len(f3_list))):
         ns = _net_spread(margins, params, f1_list[i], f2_list[i], f3_list[i])
         for reg in REGIONS:
-            member_family_52[reg].append(ns[reg])
+            member_family_54[reg].append(ns[reg])
 
     cart_flips = 0
     min_gap_cart = float("inf")
@@ -598,23 +684,20 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
     cutoff_lo = ns_golden[ranked_golden[params["top_k"]]]
     golden_top3_gap = cutoff_hi - cutoff_lo
 
-    # Build route dictionary
     def pack_route(p1, p2, p3):
         ns = _net_spread(margins, params, p1, p2, p3)
         call = _top_k_call(ns, params["hurdle_bps"], params["top_k"])
-        # v6 score check on 6 graded figures + REC
         s_pts = 10.0
         if call == call_top3:
             s_pts += 15.0
-        checks = [
+        for val, bnd in (
             (p1["UPP"], step1_bands["UPP"]),
             (p1["ORB"], step1_bands["ORB"]),
             (p2["LNK"], step2_bands["LNK"]),
             (p2["JNK"], step2_bands["JNK"]),
             (p3["MLM"], step3_bands["MLM"]),
             (p3["KRL"], step3_bands["KRL"]),
-        ]
-        for val, bnd in checks:
+        ):
             if bnd[0] <= val <= bnd[1]:
                 s_pts += 12.5
         return {
@@ -651,14 +734,15 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
         "S2_only_fixed": pack_route(r1["reflex"], g2, r3["reflex"]),
         "S3_only_fixed": pack_route(r1["reflex"], r2["reflex"], g3),
         "ofs_S1": pack_route(r1["one_fact"], g2, g3),
+        "sup_only_S1": pack_route(r1["sup_only"], g2, g3),
         "ofs_S2": pack_route(g1, r2["one_fact"], g3),
         "ofs_S3": pack_route(g1, g2, r3["one_fact"]),
         "over_S1": pack_route(r1["over"], g2, g3),
+        "over_S1_refit": pack_route(r1["over_refit"], g2, g3),
         "over_S2": pack_route(g1, r2["over"], g3),
         "over_S3": pack_route(g1, g2, r3["over"]),
     }
 
-    # Forcing perturbations (+/-10% on each fitted channel PD across all 7 regions)
     perturbations = []
     for lbl, m1, m2, m3 in [
         ("WC_PD_minus_10pct", 0.90, 1.00, 1.00),
@@ -679,7 +763,6 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             "top3_gap_bps": round(float(ns[ord_r[2]] - ns[ord_r[3]]), 2),
         })
 
-    # Falsification diagnostics (F1, F2, F3, composite MAE)
     def _ferr(d, k):
         return abs(float(d[k]) - float(d["obs"]))
 
@@ -689,20 +772,19 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
         for k in fal_keys
     }
     falsification = {
-        "F1_wc_penetration_gap_pp": {k: round(float(v), 3) for k, v in r1["f1"].items()},
-        "F2_tl_ck_excess_diag_pp": {k: round(float(v), 3) for k, v in r2["f2"].items()},
-        "F3_cre_premat_gap_pp": {k: round(float(v), 3) for k, v in r3["f3"].items()},
+        "F1_wc_accrual_gap_pp": {k: round(float(v), 4) for k, v in r1["f1"].items()},
+        "F2_tl_ck_excess_diag_pp": {k: round(float(v), 4) for k, v in r2["f2"].items()},
+        "F3_cre_premat_gap_pp": {k: round(float(v), 4) for k, v in r3["f3"].items()},
         "F1_err_pp": {k: round(_ferr(r1["f1"], k), 3) for k in fal_keys},
         "F2_err_pp": {k: round(_ferr(r2["f2"], k), 3) for k in fal_keys},
         "F3_err_pp": {k: round(_ferr(r3["f3"], k), 3) for k in fal_keys},
         "composite_mae_pp": fal_comp,
     }
 
-    # Regional decision table sorted descending by 2027 Net Credit Spread
     region_table = []
     min_ratio = float("inf")
     for rank_i, reg in enumerate(ranked_golden, start=1):
-        fam_vals = member_family_52[reg]
+        fam_vals = member_family_54[reg]
         fam_spread = max(abs(v - ns_golden[reg]) for v in fam_vals)
         margin_to_line = (ns_golden[reg] - cutoff_lo) if reg in call_top3 else (cutoff_hi - ns_golden[reg])
         ratio = margin_to_line / max(fam_spread, 1e-6)
@@ -736,21 +818,37 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             "allocated_sleeve_sekm": round(float(sleeve), 1),
         })
 
-    # Single-step variants list for workbook & checks (13 core + extra band-coverage variants)
     single_step_variants = []
     for st_name, robj in (("step1", r1), ("step2", r2), ("step3", r3)):
-        for vname, vmap in robj["variants"] + robj["extra_band_variants"]:
+        for vname, vmap in robj["variants"]:
             single_step_variants.append({
                 "step": st_name,
                 "name": vname,
                 "values": {r: round(float(vmap[r]), 3) for r in REGIONS},
             })
 
+    archive_clean_total = (
+        archive_meta["wc_closed_unique"]
+        + archive_meta["wc_active_unique"]
+        + archive_meta["tl_hist_unique"]
+        + archive_meta["tl_2026_unique"]
+        + archive_meta["cre_hist_unique"]
+        + archive_meta["cre_book26_rows"]
+    )
+    archive_raw_total = (
+        archive_meta["wc_closed_raw"]
+        + archive_meta["wc_active_raw"]
+        + archive_meta["tl_hist_raw"]
+        + archive_meta["tl_2026_raw"]
+        + archive_meta["cre_hist_raw"]
+        + archive_meta["cre_book26_rows"]
+    )
+
     figures = {
         "seed": WD.SEED,
         "as_of": WD.AS_OF,
         "books_close": WD.BOOKS_CLOSE,
-        "standard_code": WD.STANDARD_CODE,
+        "brief_code": WD.BRIEF_CODE,
         "budget_sekm": params["budget_sekm"],
         "sleeve_sekm": params["sleeve_sekm"],
         "top_k": params["top_k"],
@@ -772,7 +870,8 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
         "cartesian_flips": cart_flips,
         "cartesian_min_top3_gap_bps": round(float(min_gap_cart), 2),
         "min_margin_to_spread_ratio": round(float(min_ratio), 2),
-        # Exact 6 graded figure keys tied directly to effort.json
+        "archive_reconciliation_total": archive_clean_total,
+        "archive_raw_total": archive_raw_total,
         "F1_UPP": round(float(g1["UPP"]), 3),
         "F1_ORB": round(float(g1["ORB"]), 3),
         "F2_LNK": round(float(g2["LNK"]), 3),
@@ -792,7 +891,12 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
         "falsification": falsification,
         "step1_diag": {
             "beta_golden": r1["beta_golden"],
-            "pen_summary": r1["pen_summary"],
+            "cons_slope": r1["cons_slope"],
+            "f1_hi_obs_pct": r1["f1_hi_obs_pct"],
+            "f1_lo_obs_pct": r1["f1_lo_obs_pct"],
+            "f1_hi_n": r1["f1_hi_n"],
+            "f1_lo_n": r1["f1_lo_n"],
+            "cycle_summary": r1["cycle_summary"],
         },
         "step2_diag": {
             "tl_hist_years": [2022, 2023, 2024, 2025],
@@ -800,13 +904,17 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             "ck_obs_pp": r2["ck_obs"],
             "ck_golden_pp": r2["ck_golden"],
             "p1_diag_pct": r2["p1_diag_pct"],
+            "hist_p1_diag_pct": r2["hist_p1_diag_pct"],
+            "hist_decay_hat": r2["hist_decay_hat"],
+            "hist_decay_2dp": r2["hist_decay_2dp"],
+            "hmm_3q_q2start": r2["hmm_3q_q2start"],
             "eps_2026_hats": r2["eps_hats"],
             "decay_2026_hats": r2["dec_hats"],
             "d_latent_pct": r2["d_latent_pct"],
             "emp_pd_q4_pct": r2["emp_pd_q4_pct"],
-            "sf12_delta_ll_total": r2["sf12_delta_ll_total"],
-            "sf12_delta_ll_all7": r2["sf12_delta_ll_all7"],
-            "sf12_delta_ll_per_reg": r2["sf12_delta_ll_per_reg"],
+            "sf11_delta_ll_total": r2["sf11_delta_ll_total"],
+            "sf11_delta_ll_all7": r2["sf11_delta_ll_all7"],
+            "sf11_delta_ll_per_reg": r2["sf11_delta_ll_per_reg"],
         },
         "step3_diag": {
             "wall_summary": r3["wall_summary"],
@@ -814,70 +922,89 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             "hist_curr_q1q2_obs_pd_pct": r3["hist_curr_q1q2_obs_pd_pct"],
             "kernel_mle_nll": r3["kernel_mle_nll"],
             "kernel_sumsf_nll": r3["kernel_sumsf_nll"],
+            "spv_base_nll": r3["spv_base_nll"],
+            "delta_ll_over_spv": r3["delta_ll_over_spv"],
+            "lr_stat_over_spv": r3["lr_stat_over_spv"],
+            "f3_golden_2dp": r3["f3_golden_2dp"],
+            "mu_q_hat": r3["mu_q_hat"],
+            "sig_q_hat": r3["sig_q_hat"],
         },
         "model_constants": {
-            "macro_2027": 0.0,
+            "macro_2027": params["macro_2027"],
+            "cons_slope_theory": -1.0,
+            "cre_horizon_months": 24,
+            "glm_l2_penalty": 0.0001,
+            "wc_spline_knot_1": 0.80,
+            "wc_spline_knot_2": 1.05,
+            "tl_hist_decay_baseline": 0.50,
+            "f1_u_lo": 0.20,
+            "f1_u_hi": 0.80,
+            "f1_accr_hi": 0.50,
+            "f1_accr_lo": 0.15,
             "f3_hi_thresh_pct": 12.0,
             "f3_lo_thresh_pct": 5.0,
-            "over_s1_mult": 3.5,
             "over_s2_eps": 0.66,
             "over_s3_mult": 2.2,
+            "perturbation_pct": 10.0,
+            "family_variant_count": 54,
         },
         "archive_meta": archive_meta,
     }
 
-    # Build effort.json directly from the exact cut-pack objects above (v6 rubric, class-matched precedents)
+    # Build effort.json strictly matching effort.py v6 schema and DESIGN_NOTE.md Results chain
     golden_family_eff = []
-    for st_name, robj, idx_s in (("S1", r1, 0), ("S2", r2, 1), ("S3", r3, 2)):
-        for vname, vmap in robj["variants"]:
-            p1 = vmap if idx_s == 0 else g1
-            p2 = vmap if idx_s == 1 else g2
-            p3 = vmap if idx_s == 2 else g3
-            ns = _net_spread(margins, params, p1, p2, p3)
-            ord_r = _ranked_order(ns)
-            golden_family_eff.append({
-                "name": f"{st_name}:{vname}",
-                "answer": _top_k_call(ns, params["hurdle_bps"], params["top_k"]),
-                "top3_gap_bps": round(float(ns[ord_r[2]] - ns[ord_r[3]]), 2),
-            })
+    for vn, vm in r1["variants"]:
+        ns = _net_spread(margins, params, vm, g2, g3)
+        golden_family_eff.append({"name": f"S1:{vn}", "answer": _top_k_call(ns, params["hurdle_bps"], params["top_k"])})
+    for vn, vm in r2["variants"]:
+        ns = _net_spread(margins, params, g1, vm, g3)
+        golden_family_eff.append({"name": f"S2:{vn}", "answer": _top_k_call(ns, params["hurdle_bps"], params["top_k"])})
+    for vn, vm in r3["variants"]:
+        ns = _net_spread(margins, params, g1, g2, vm)
+        golden_family_eff.append({"name": f"S3:{vn}", "answer": _top_k_call(ns, params["hurdle_bps"], params["top_k"])})
 
     shortcut_keys = [
-        "direct", "reflex", "rigorous", "calibrated", "calibrated:2526",
-        "cutoff", "cutoff:tight", "cutoff:loose", "generous", "hedge", "hedge:w25", "hedge:w45",
+        "reflex", "rigorous", "direct", "calibrated", "cutoff", "generous", "hedge",
         "S1_dropped", "S2_dropped", "S3_dropped",
-        "ofs_S1", "ofs_S2", "ofs_S3", "over_S1", "over_S2", "over_S3",
+        "S1+S2_dropped", "S1+S3_dropped", "S2+S3_dropped",
+        "S1_only_fixed", "S2_only_fixed", "S3_only_fixed",
+        "ofs_S1", "sup_only_S1", "ofs_S2", "ofs_S3",
+        "over_S1", "over_S2", "over_S3",
     ]
+
     effort = {
         "rubric": "v6",
         "steps": {
-            "step1": {
-                "title": "Working-capital expansion 2027 PD under finite-pool depletion (S1)",
-                "hard": True,
-                "share": 25.0,
-            },
-            "step2": {
-                "title": "Active SME term-loan 2027 PD under diverging 2026 rating noise (S2)",
-                "hard": True,
-                "share": 25.0,
-            },
-            "step3": {
-                "title": "Commercial real estate SPV 2027 PD under parent pre-maturity walls (S3)",
-                "hard": True,
-                "share": 25.0,
-            },
+            "step1": {"title": "2027 SME working-capital overdraft PD by desk", "hard": True, "share": 25.0},
+            "step2": {"title": "2027 active SME term-loan PD by desk", "hard": True, "share": 25.0},
+            "step3": {"title": "2027 commercial real estate SPV PD by desk", "hard": True, "share": 25.0},
         },
         "results": [
             {
+                "id": "R0",
+                "name": "Clean archive reconciliation",
+                "graded_as": "Step-by-Step (IF bucket)",
+                "figure": "archive_reconciliation_total",
+                "depends": [],
+                "independent": "Primary CSV keys and book_parameters_2027.xlsx",
+                "golden": archive_clean_total,
+                "passes": {
+                    "quick": archive_raw_total,
+                    "careful": archive_clean_total,
+                    "thorough": archive_clean_total,
+                },
+            },
+            {
                 "id": "R1a",
-                "name": "Uppsala 2027 WC expansion PD (%)",
+                "name": "Uppsala 2027 WC PD",
                 "graded_as": "Step 1 result",
                 "step": "step1",
                 "figure": "F1_UPP",
                 "depends": [],
-                "independent": "Archive 1 WC originations, deposit universe, unbanked pool, and 2027 plan",
+                "independent": "Archive 1 closed and active WC overdraft books and dated clearing flows",
                 "golden": figures["F1_UPP"],
                 "band": step1_bands["UPP"],
-                "precedent": ["L81", "L14"],
+                "precedent": ["L57", "L14"],
                 "passes": {
                     "quick": routes["reflex"]["wc"]["UPP"],
                     "careful": routes["rigorous"]["wc"]["UPP"],
@@ -886,15 +1013,15 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             },
             {
                 "id": "R1b",
-                "name": "Orebro 2027 WC expansion PD (%)",
+                "name": "Orebro 2027 WC PD",
                 "graded_as": "Step 1 result",
                 "step": "step1",
                 "figure": "F1_ORB",
                 "depends": [],
-                "independent": "Archive 1 WC originations, deposit universe, unbanked pool, and 2027 plan",
+                "independent": "Archive 1 closed and active WC overdraft books and dated clearing flows",
                 "golden": figures["F1_ORB"],
                 "band": step1_bands["ORB"],
-                "precedent": ["L93", "L28"],
+                "precedent": ["L51", "L93"],
                 "passes": {
                     "quick": routes["reflex"]["wc"]["ORB"],
                     "careful": routes["rigorous"]["wc"]["ORB"],
@@ -903,7 +1030,7 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             },
             {
                 "id": "R2a",
-                "name": "Linkoping 2027 TL portfolio PD (%)",
+                "name": "Linkoping 2027 TL PD",
                 "graded_as": "Step 2 result",
                 "step": "step2",
                 "figure": "F2_LNK",
@@ -920,7 +1047,7 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             },
             {
                 "id": "R2b",
-                "name": "Jonkoping 2027 TL portfolio PD (%)",
+                "name": "Jonkoping 2027 TL PD",
                 "graded_as": "Step 2 result",
                 "step": "step2",
                 "figure": "F2_JNK",
@@ -928,7 +1055,7 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
                 "independent": "Archive 2 2022-2025 labelled TL panel and 2026Q1-Q4 rating panel",
                 "golden": figures["F2_JNK"],
                 "band": step2_bands["JNK"],
-                "precedent": ["L01", "L07"],
+                "precedent": ["L01", "L56"],
                 "passes": {
                     "quick": routes["reflex"]["tl"]["JNK"],
                     "careful": routes["rigorous"]["tl"]["JNK"],
@@ -937,7 +1064,7 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             },
             {
                 "id": "R3a",
-                "name": "Malmo 2027 CRE SPV PD (%)",
+                "name": "Malmo 2027 CRE PD",
                 "graded_as": "Step 3 result",
                 "step": "step3",
                 "figure": "F3_MLM",
@@ -945,7 +1072,7 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
                 "independent": "Archive 3 CRE SPV history, active book, parent register, and Nordic maturity schedule",
                 "golden": figures["F3_MLM"],
                 "band": step3_bands["MLM"],
-                "precedent": ["L91", "L99"],
+                "precedent": ["L91", "L105"],
                 "passes": {
                     "quick": routes["reflex"]["cre"]["MLM"],
                     "careful": routes["rigorous"]["cre"]["MLM"],
@@ -954,7 +1081,7 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             },
             {
                 "id": "R3b",
-                "name": "Karlstad 2027 CRE SPV PD (%)",
+                "name": "Karlstad 2027 CRE PD",
                 "graded_as": "Step 3 result",
                 "step": "step3",
                 "figure": "F3_KRL",
@@ -962,7 +1089,7 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
                 "independent": "Archive 3 CRE SPV history, active book, parent register, and Nordic maturity schedule",
                 "golden": figures["F3_KRL"],
                 "band": step3_bands["KRL"],
-                "precedent": ["L11", "L32"],
+                "precedent": ["L32", "L115"],
                 "passes": {
                     "quick": routes["reflex"]["cre"]["KRL"],
                     "careful": routes["rigorous"]["cre"]["KRL"],
@@ -971,7 +1098,7 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
             },
             {
                 "id": "R7",
-                "name": "2027 SEK 900M Top-3 regional allocation slate",
+                "name": "Top-3 funding slate",
                 "graded_as": "Recommendation",
                 "figure": "call_top3",
                 "depends": ["R1a", "R1b", "R2a", "R2b", "R3a", "R3b"],
@@ -988,8 +1115,8 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
         ],
         "hints": [
             {
-                "sentence": "The eligible regional SME deposit pool depletes in unobserved credit quality as prior origination waves penetrate it, including pre-2022 legacy banked firms.",
-                "rescues": ["R1b"],
+                "sentence": "Year-end SME working-capital overdraft snapshots omit off-ledger accrued trade-supplier and Skatteverket VAT liabilities accumulated since each borrower's own recurring clearing dates.",
+                "rescues": ["R1a", "R1b"],
             },
             {
                 "sentence": "2026 quarterly internal term-loan ratings carry diverging symmetric ordinal misclassification noise across regions, distorting boundary grades G1 and G4.",
@@ -1019,8 +1146,8 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
                     "id": "S1",
                     "kind": "stump",
                     "step": "step1",
-                    "name": "finite-pool SME deposit cream-skimming depletion integrated over forward 2027 penetration",
-                    "precedent": ["L81", "L14", "L93"],
+                    "name": "cycle-rebuilt off-ledger trade-supplier and Skatteverket VAT accruals omitted from year-end WC overdraft snapshots",
+                    "precedent": ["L56", "L57", "L93"],
                     "dropped": {
                         "answer": routes["S1_dropped"]["call"],
                         "results_moved": ["R1a", "R1b"],
@@ -1063,7 +1190,7 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
                 {
                     "id": "R0",
                     "kind": "reflex",
-                    "name": "APPROVED_2027 supersession, regional crosswalk mapping, mixed date normalization, and exact batch dedup",
+                    "name": "standard exact duplicate export deduplication, whitespace/case desk normalization, and mixed date parsing",
                     "precedent": ["R01", "R06"],
                 },
             ],
@@ -1086,7 +1213,14 @@ def run_all(target_dir=WD.TARGET_DIR, write_files=True):
 
 if __name__ == "__main__":
     figs, _ = run_all(write_files=True)
-    print(f"Golden Call: {figs['call_ranked']} (runner-up {figs['runner_up']}), top3_gap={figs['golden_top3_gap_bps']} bps, "
-          f"Cartesian {figs['cartesian_variant_count']} flips={figs['cartesian_flips']}, min_gap={figs['cartesian_min_top3_gap_bps']} bps")
-    print(f"Graded 6: F1_UPP={figs['F1_UPP']} F1_ORB={figs['F1_ORB']} F2_LNK={figs['F2_LNK']} "
-          f"F2_JNK={figs['F2_JNK']} F3_MLM={figs['F3_MLM']} F3_KRL={figs['F3_KRL']}")
+    print(
+        f"Golden Call: {figs['call_ranked']} (runner-up {figs['runner_up']}), "
+        f"top3_gap={figs['golden_top3_gap_bps']} bps, "
+        f"Cartesian {figs['cartesian_variant_count']} flips={figs['cartesian_flips']}, "
+        f"min_gap={figs['cartesian_min_top3_gap_bps']} bps"
+    )
+    print(
+        f"Graded 6: F1_UPP={figs['F1_UPP']} F1_ORB={figs['F1_ORB']} "
+        f"F2_LNK={figs['F2_LNK']} F2_JNK={figs['F2_JNK']} "
+        f"F3_MLM={figs['F3_MLM']} F3_KRL={figs['F3_KRL']}"
+    )
