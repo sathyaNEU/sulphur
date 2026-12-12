@@ -1,113 +1,130 @@
 {
   "task": "ag_task12",
-  "architecture": 5,
-  "status": "READY",
-  "registered": "2026-12-10T07:33:58Z",
+  "architecture": 6,
+  "drawn": "2026-12-12",
   "domain": "banking-credit-financial-risk",
   "client_domain": "banking-credit-financial-risk",
-  "subdomain": "collections-recovery",
+  "subdomain": "expected-credit-loss-provisioning",
+  "niche": "Laurentian Commercial Factoring Inc. (Canada, CAD): selecting one FY2027/28 commercial trade-receivables portfolio buyout structure above a CAD 5.00M net economic hurdle",
   "objective": "opportunity-sizing-decision",
   "analysis_type": "opportunity-sizing-decision",
-  "shape": "03",
-  "answer_shape": "bridge",
-  "weight": "attribution",
+  "shape": "09",
+  "answer_shape": "scenarios-flip",
+  "weight": "allocation",
   "chain_signature": [
     "missingness-measurement",
     "modeling",
     "validation",
-    "decomposition-attribution",
+    "uncertainty",
     "synthesis"
   ],
-  "decision_type": "designation_set",
-  "answer_unit": "set_of_items",
+  "results": "R1 archive controls -> R2 FY28 deployable factoring fee revenue (Step 1) -> R3 FY28 funded working-capital & EAD carry (Step 2) -> R4 FY28 expected retained stop-loss tranche ECL (Step 3) -> R5 FY28 portfolio buyout selection above CAD 5.00M hurdle",
+  "decision_type": "pick_one_of_n",
+  "answer_unit": "named_option",
+  "scoring_unit": "other",
+  "answer": "Acquire Core Invoice Discounting (FY2027/28 net risk-adjusted economic contribution CAD 8.653M, clearing the CAD 5.00M hurdle by CAD 3.653M); reject Cross-Border Export Factoring (CAD 4.804M), Industrial Supply-Chain Confirming (CAD 3.582M), and Pass.",
+  "answer_source": "generator/core.py seed 20270514 (confirmed 5/5 seeds, 0/640 Cartesian flips)",
   "gap": [
-    "time",
-    "population",
+    "rule",
     "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G4",
-    "G12",
-    "G6"
+    "G10",
+    "G18",
+    "G7"
   ],
-  "gate_g": "decomposition_attribution",
+  "gate_g": "binding_constraint",
   "calibration_form": "none",
-  "stump_strategy": "population_selection",
-  "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:immortal-time-survivor-plan-and-court-tariff-restatement",
+  "stump_strategy": "binding_constraint",
   "stump_class": "analytical",
-  "context_artifact": "monitoring_export",
-  "role_family": "portfolio_manager",
-  "stakeholder_role": "Head of Commercial Workout Portfolios",
+  "layer1": [
+    "duplicate_rows",
+    "mixed_date_formats",
+    "currency_unit_suffixes",
+    "trailing_whitespace",
+    "voided_amendments"
+  ],
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:lc-headroom-frontier-lot-cycle-stock-and-tranche-support-effect",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "planning_thread",
+  "role_family": "procurement_lead",
+  "stakeholder_role": "VP of Portfolio Sourcing and Acquisitions",
   "forum": "executive_team",
-  "forcing_event": "purchase_order_or_contract",
-  "org_family": "professional_services",
-  "scoring_unit": "per resolved case",
+  "forcing_event": "vote_or_meeting",
+  "org_family": "cooperative_or_member_body",
   "opening_move": "question-first",
-  "question_form": "how-many",
+  "question_form": "what",
+  "deliverables": [
+    "laurentian_buyout_valuation_fy28.xlsx"
+  ],
   "deliverable_formats": [
-    "csv",
     "xlsx"
   ],
   "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "conversion",
-    "deliverable set": "csv+xlsx"
+    "question form": "what",
+    "second-sentence opener": "acquiring",
+    "deliverable set": "xlsx"
   },
   "spine": {
-    "entity": "french_sme_default_workout_account",
-    "grain": "one_row_per_defaulted_account_or_payment_plan_or_litigation_case",
+    "file": "facility_daily_balances.csv",
+    "rows": 27000,
+    "entity": "canadian_commercial_factoring_revolving_facility",
+    "grain": "one_row_per_facility_business_day_plus_separate_lot_billing_and_obligor_loss_ledgers",
     "source": "synthetic"
   },
   "world": {
-    "geography": "France (Auvergne-Rhone-Alpes / Lyon, Nouvelle-Aquitaine / Bordeaux, Occitanie / Toulouse, Hauts-de-France / Lille, Grand Est / Strasbourg, Pays de la Loire / Nantes; fictional specialist commercial credit servicer Valois Credit Recouvrement SAS)",
-    "currency": "EUR",
-    "organisation": "Valois Credit Recouvrement SAS",
+    "geography": "Canada (Montreal and Toronto; fictional member-owned commercial trade-receivables factoring cooperative Laurentian Commercial Factoring Inc.)",
+    "currency": "CAD",
+    "organisation": "Laurentian Commercial Factoring Inc.",
     "people": [
-      "Louis Guilbert",
-      "Monique Weber",
-      "Laetitia Chartier",
-      "Constance Buisson",
-      "Benjamin Chevalier",
-      "Sylvie Morin"
+      "Matthew Tucker",
+      "Justin French",
+      "Laura Pineda",
+      "Megan Hamilton",
+      "John Zavala"
     ]
   },
-  "driver": "Sizing 2027 net conversion surplus across six French regional SME collections mandates turns on three independent observation biases: static ever-restructured comparisons absorb opposite-signed early self-cures and early write-offs into immortal pre-approval waiting time (S1), live active payment-plan tapes hide steep unmatured-vintage breakage hazards recoverable only by current-status survival against the permanent origination register excluding naturally matured plans (S2), and late-2025 regional commercial-court tariff reforms moved filing-date enforcement costs in opposite directions while right-censoring of slow contested cases conceals the shift on pooled and unstratified closed averages (S3).",
-  "analyst_test": "After cleaning all three archives, verifying 1-to-1 approval counts, balancing baseline workout covariates to SMD < 0.01 via AIPW, fitting nonlinear age/tier/season payment-ratio curves on 28,800 active-plan rows, and fitting a pooled 2021-2026 Gamma GLM with global year FE on 21,600 legal cases, the strong careful analyst converts LILL-HDF, NANT-PDL, and STRA-GES and rejects BORD-NAQ, LYON-ARA, and TOUL-OCC (exact 6-of-6 inversion, earning 10/100 on v6).",
-  "domain_test": "Every step turns on commercial banking collections-recovery mechanics: consensual restructuring committee lag against early self-cure vs rapid unviable write-off competing risks, unmatured installment-arrangement current-status breakage separated from scheduled 24m/36m payoff maturity, and filing-date regional commercial-tribunal cost tariffs (order to pay, asset seizure, contested insolvency) under litigation duration right-censoring.",
+  "driver": "Selecting one acquisition structure above a net contribution hurdle depends on three separately estimated operational quantities whose naive measures fail on disjoint axes: usable line headroom is silently ring-fenced by scheduled off-balance-sheet commitments at structure-specific lock ratios identifiable only from upper-envelope utilization compression (S1); standing funded balance is driven by discrete batch-lot cycle size times active lanes rather than volume throughput, so forward batch consolidation and fragmentation reverse standard throughput scaling (S2); and nonlinear concave stop-loss retentions must be priced at aggregated target-block support via systematic-plus-idiosyncratic variance decomposition rather than point-sample plug-ins or independent central-limit rescaling (S3).",
+  "driver_concrete": "Evaluating Laurentian FY2027/28 buyout options (Core Invoice Discounting, Cross-Border Export Factoring, Industrial Supply-Chain Confirming, or Pass) against a CAD 5.00M hurdle turns on recovering sector-specific import-LC capacity lock factors phi_s via upper-envelope quantile frontier estimation, decomposing funded receivables EAD into discrete shipment billing-lot cycle stock plus clearing float, and rescaling historical obligor-pool credit loss variance to contractual quarterly stop-loss tranche support m_s before integrating E[min(L_block, D)].",
+  "stump": "A careful analyst who applies 1-to-1 LC subtraction (phi=1.0) or raw headroom on Step 1, panel-FE DSO throughput regression on Step 2, and i.i.d. CLT stop-loss rescaling on Step 3 selects Industrial Supply-Chain Confirming (+CAD 22.34M rigorous / +CAD 31.06M reflex) over Cross-Border Export Factoring (+CAD 11.56M / +CAD 18.72M) and rejects Core Invoice Discounting (-CAD 10.66M / +CAD 1.87M), earning 10/100 on v6.",
+  "analyst_test": "After cleaning all operational ledgers, matching every LC interval, achieving >0.93 within-program R2 on funded EAD vs daily throughput, and computing i.i.d. CLT tranche variances on 33,120 obligor-quarter loss records, the strong careful analyst selects Industrial Supply-Chain Confirming (+CAD 22.34M) and rejects Core Invoice Discounting (-CAD 10.66M), missing all three hard steps and the buyout call (10/100 on v6).",
+  "domain_test": "Every step turns on commercial trade-receivables factoring and IFRS 9 credit-risk mechanics: revolving credit-line ceiling compression by contingent documentary import letters of credit under FX haircuts vs domestic cross-collateralization, discrete shipment-lot working-capital cycle stock vs wire/SWIFT clearing float on funded EAD, and quarterly aggregate stop-loss credit-insurance first-loss tranche valuation under obligor-pool systematic dispersion.",
   "skeleton": {
-    "decision_form": "ranked_list_under_cap",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "pick_one_of_few_options",
+    "answer_pattern": "figure_crosses_bar",
     "lessons": [
-      "immortal_time_exposure",
-      "survivor_selected_sample",
-      "old_basis_restated_to_target"
+      "capacity_held_for_planned_use",
+      "lot_size_cycle_stock",
+      "support_effect"
     ],
     "mechanisms": [
-      "immortal_time_restructuring_approval_lag",
-      "unmatured_payment_plan_current_status_breakage",
-      "filing_date_tribunal_tariff_break_under_censoring"
+      "import_lc_revolving_limit_capacity_lock_frontier",
+      "discrete_shipment_lot_cycle_stock_ead_decomposition",
+      "obligor_pool_change_of_support_stop_loss_tranche_ecl"
     ],
     "detection": [
-      "record_time_against_event_time",
       "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on",
       "residual_by_subgroup"
     ],
     "moves": [
-      "censored_survival_model",
-      "frame_reconciliation_with_register",
-      "stratify_by_mix_and_reweight_to_target"
+      "capped_ceiling_model",
+      "rate_on_driver_exposure",
+      "variance_components"
     ],
     "file_roles": [
       "governing_standard",
-      "schedule_or_plan",
       "primary_record",
       "second_grain_source",
-      "reference_register",
-      "calendar_or_closures",
+      "schedule_or_plan",
+      "quotes_or_costs",
+      "notes_file_or_email",
       "unused_distractor"
     ]
   },
@@ -407,15 +424,13 @@
       "question form": "how-many",
       "second-sentence opener": "conversion",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "conversion",
+      "deliverable set": "csv+xlsx"
     }
   ],
-  "decisive_rule_filed": false,
-  "official_decoy": false,
-  "validated_decoy": false,
-  "niche": "Valois Credit Recouvrement SAS (France, EUR): sizing 2027 regional SME workout mandate conversion across six French commercial-court jurisdictions",
-  "stump": "A careful analyst who balances workout covariates via static AIPW on workout_track, fits nonlinear age/tier/season payment-ratio curves on the Dec-2026 live survivor tape, and runs a pooled 2021-2026 Gamma GLM with global year FE on legal enforcement costs converts STRA-GES, NANT-PDL, and LILL-HDF (+16.90M, +16.61M, +13.15M) and rejects BORD-NAQ, LYON-ARA, and TOUL-OCC (-0.67M, -1.31M, -4.12M), inverting all six regions and earning 10/100 on v6.",
-  "differentiation": {
-    "task10": "task10 sizes winter electric-network primary reinforcement on cold-weather extrapolation, customer additions, and project commissioning slippage; ag_task12 v5 sizes French commercial SME collections mandate conversion on immortal pre-approval waiting time in restructuring workouts, unmatured payment-plan current-status breakage from an origination register, and opposite-signed late-2025 regional commercial-tribunal tariff reforms masked by litigation-duration right-censoring."
-  },
-  "architecture_spent": true
+  "notes": "Architecture v6 fresh rebuild off 0/6 house-template tells and 3 open all-hard steps. Scoring unit is CAD M net economic contribution per candidate buyout structure.",
+  "registered": "2026-12-12T00:59:25Z"
 }

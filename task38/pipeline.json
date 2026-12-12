@@ -3,135 +3,146 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "RUNS",
-  "stage": 6,
-  "architecture": 1,
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": 2,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
-  "call": "Schedule ODE-FYN (57.34 bps), AAR-OST (56.15 bps), and ESB-VST (55.16 bps) for Group Internal Audit's three mandatory 2027 onsite AML and payment-fraud examinations for the 1 January 2027 cutover under KPR-AML-2027; leave ROS-SJL (46.50 bps), KOL-SYD (41.11 bps), CPH-MTR (39.28 bps), and AAL-NRD (28.59 bps) on routine monitoring.",
+  "call": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.31 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 58.18 M) and Rule A (AUD 59.90 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 27.04 M).",
   "precut": {
     "verdict": "PASS",
-    "date": "2026-12-10"
+    "date": "2026-12-12"
   },
-  "effort": {
-    "verdict": "PASS",
-    "pair_estimate": 10.0,
-    "date": "2026-12-10"
-  },
-  "leak": {
-    "verdict": "PASS",
-    "mechanical": "REVIEW (3 REVIEW lines: Sweep 1 clearing_etl_ingest_pipeline.py, Sweep 4 KPR_AML_2027_audit_standard.pdf, Sweep 9 clearing_hub_crosswalk_and_2027_plan.xlsx; 0 LEAK)",
-    "reader_pass": 2,
-    "reader_verdict": "0 leaks; all 3 REVIEW lines ruled harmless",
-    "report": "task38/leak_check_report.md",
-    "date": "2026-12-10"
-  },
-  "duplicate_check": {
-    "heart_verdict": "WARN (0 BLOCK; 2 non-blocking recency WARNs vs ag_task5 v5 / task6 v10 / task22 v6; max driver similarity 0.07)",
-    "surface_verdict": "PASS",
-    "date": "2026-12-10"
-  },
-  "containers": {
-    "verdict": "PASS (0 FAIL, 0 WARN)",
-    "date": "2026-12-10"
-  },
-  "judge": {
-    "mode": "determinism",
-    "pass": 5,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "report": "task38/determinism_check_report_pass5.md",
-    "figures_checked": 106,
-    "mismatches": 0,
-    "rivals_checked": "22-row fork battery + strongest rivals + 64/128 extended valid-route combinations hold exact Top-3 {ODE-FYN, AAR-OST, ESB-VST} (0 unpinned forks; Fix: none)",
-    "md5": {
-      "prompt.txt": "f53da8e89bba0ac324ae17e214032af8",
-      "target.zip": "0075ead04e3ff1bcc790c20328c15f27",
-      "submission.md": "6f6f0debc601f7dde09d1505eea34322"
-    },
-    "date": "2026-12-10"
-  },
-  "runs": {
-    "single_response": true,
-    "files": [
-      "runs/run1.md"
-    ],
-    "run_files_supplied": false,
-    "scores": {
-      "run1": null,
-      "run2": null,
-      "mean": null,
-      "in_house_v6": 0.10,
-      "counterfactual_v6": 0.10,
-      "note": "Platform rubric score not pasted yet; Response 1 saved verbatim (1h 46m, 243 resources reviewed; filed CPH-MTR 60.79, KOL-SYD 54.24, ROS-SJL 53.06 bps, missing all 3 true hubs and 21/21 channel rates)."
-    },
-    "triage": {
-      "report": "task38/runs/triage.md",
-      "verdict": "SUBMIT",
-      "hard_steps_missed": 3,
-      "catches": 0,
-      "construction_tells": 0,
-      "new_reflexes": 0,
-      "first_wrong_step": "Independent step 1 (R2, Channel 1 structuring leakage; house: method_shortcut; v6: method_shortcut)",
-      "date": "2026-12-11"
-    },
-    "date": "2026-12-10",
-    "history": [
-      {
-        "date": "2026-12-11",
+  "prompt_rewritten": false,
+  "resume": "/build task38 from 3 (after parent registers /tmp/card_task38.json via guard.py register)",
+  "archived_architectures": [
+    {
+      "architecture": 1,
+      "fate": "returned 2026-12-11 on platform Duplicate check (Task ID 60f7ae51-9f28-43dc-9c80-455137e810ce, reward 10; passed Stumped/Determinism/Solution/Task type/Stumped type, failed Duplicate due to reused 7-hub 2027-Standard/crosswalk/DRAFT_2026 house frame and capture-recapture/competing-hazards repeats; reviewer praised MMPP mule-wallet step)",
+      "call": "Schedule ODE-FYN (57.34 bps), AAR-OST (56.15 bps), and ESB-VST (55.16 bps) for Group Internal Audit's three mandatory 2027 onsite AML and payment-fraud examinations for the 1 January 2027 cutover under KPR-AML-2027; leave ROS-SJL (46.50 bps), KOL-SYD (41.11 bps), CPH-MTR (39.28 bps), and AAL-NRD (28.59 bps) on routine monitoring.",
+      "runs": {
+        "single_response": true,
         "files": [
           "runs/run1.md"
         ],
-        "platform_score": null,
-        "v6_score": 0.10,
-        "counterfactual": 0.10,
-        "spread": "3 of 3 independent hard steps missed (0/21 channel rates in band, 0/3 true hubs); 2 distinct v6 deep classes (method_shortcut on Ch1/Ch2/Rec, unfinished_or_dismissed on Ch3); 0 catches, 0 construction tells, 0 new reflexes",
-        "route": "SUBMIT",
-        "disagreements_triage_vs_holistic": "None (both grade Run 1 at 0.10, find 3/3 hard independent steps missed for analytical reasons, and confirm pinned determinism and zero catches)."
-      }
-    ],
-    "void": []
-  },
-  "holistic": [
-    {
-      "date": "2026-12-11",
-      "mode": "holistic",
-      "report": "task38/runs/holistic_check_v6.md",
-      "verdict": "passed",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.10,
-        "run2": null,
-        "mean": 0.10,
-        "stumped": true
+        "run_files_supplied": false,
+        "scores": {
+          "run1": null,
+          "run2": null,
+          "mean": null,
+          "in_house_v6": 0.1,
+          "counterfactual_v6": 0.1,
+          "note": "Platform rubric score not pasted yet; Response 1 saved verbatim (1h 46m, 243 resources reviewed; filed CPH-MTR 60.79, KOL-SYD 54.24, ROS-SJL 53.06 bps, missing all 3 true hubs and 21/21 channel rates)."
+        },
+        "triage": {
+          "report": "task38/runs/triage.md",
+          "verdict": "SUBMIT",
+          "hard_steps_missed": 3,
+          "catches": 0,
+          "construction_tells": 0,
+          "new_reflexes": 0,
+          "first_wrong_step": "Independent step 1 (R2, Channel 1 structuring leakage; house: method_shortcut; v6: method_shortcut)",
+          "date": "2026-12-11"
+        },
+        "date": "2026-12-10",
+        "history": [
+          {
+            "date": "2026-12-11",
+            "files": [
+              "runs/run1.md"
+            ],
+            "platform_score": null,
+            "v6_score": 0.1,
+            "counterfactual": 0.1,
+            "spread": "3 of 3 independent hard steps missed (0/21 channel rates in band, 0/3 true hubs); 2 distinct v6 deep classes (method_shortcut on Ch1/Ch2/Rec, unfinished_or_dismissed on Ch3); 0 catches, 0 construction tells, 0 new reflexes",
+            "route": "SUBMIT",
+            "disagreements_triage_vs_holistic": "None (both grade Run 1 at 0.10, find 3/3 hard independent steps missed for analytical reasons, and confirm pinned determinism and zero catches)."
+          }
+        ],
+        "void": []
       },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "first_break": {
-        "run1": "method_shortcut",
-        "run2": null
-      },
-      "must_fix": [
-        "(required, not blocking) Verify prompt_rewritten status (pipeline.json records prompt_rewritten: false; confirm prompt.txt matches the platform-uploaded prompt).",
-        "(required, not blocking) Widen Ch2 bands on CPH-MTR (14.94 -> 14.52) and ODE-FYN (12.19 -> 12.22) for Log-normal CS MLE and round outward 0.01 bps on 4 bounds for strict >= 3.00% two-decimal margin.",
-        "(required, not blocking) Add Run 1's three methods (regime-stratified observed union Ch1, exit-time AIPW Ch2, full-window forward-fill Ch3) to Alternatives wrong approaches and Log-normal CS MLE / survival IPCW to valid routes."
+      "holistic": [
+        {
+          "date": "2026-12-11",
+          "mode": "holistic",
+          "report": "task38/runs/holistic_check_v6.md",
+          "verdict": "passed",
+          "score": 5,
+          "failed_checks": [],
+          "rubric": {
+            "run1": 0.1,
+            "run2": null,
+            "mean": 0.1,
+            "stumped": true
+          },
+          "correctness": "passed",
+          "determinism": "pinned",
+          "steps": {
+            "independent": 3,
+            "hard": 3,
+            "labels": "present",
+            "heaviest_share": 25,
+            "largest_item": 15
+          },
+          "first_break": {
+            "run1": "method_shortcut",
+            "run2": null
+          },
+          "must_fix": [
+            "(required, not blocking) Verify prompt_rewritten status (pipeline.json records prompt_rewritten: false; confirm prompt.txt matches the platform-uploaded prompt).",
+            "(required, not blocking) Widen Ch2 bands on CPH-MTR (14.94 -> 14.52) and ODE-FYN (12.19 -> 12.22) for Log-normal CS MLE and round outward 0.01 bps on 4 bounds for strict >= 3.00% two-decimal margin.",
+            "(required, not blocking) Add Run 1's three methods (regime-stratified observed union Ch1, exit-time AIPW Ch2, full-window forward-fill Ch3) to Alternatives wrong approaches and Log-normal CS MLE / survival IPCW to valid routes."
+          ],
+          "md5": {
+            "prompt.txt": "f53da8e89bba0ac324ae17e214032af8",
+            "target.zip": "0075ead04e3ff1bcc790c20328c15f27",
+            "submission.md": "6f6f0debc601f7dde09d1505eea34322"
+          },
+          "disagreements_with_triage": "none"
+        }
       ],
-      "md5": {
-        "prompt.txt": "f53da8e89bba0ac324ae17e214032af8",
-        "target.zip": "0075ead04e3ff1bcc790c20328c15f27",
-        "submission.md": "6f6f0debc601f7dde09d1505eea34322"
+      "judge": {
+        "mode": "determinism",
+        "pass": 5,
+        "verdict": "DETERMINISTIC",
+        "disposition": "APPROVE",
+        "report": "task38/determinism_check_report_pass5.md",
+        "figures_checked": 106,
+        "mismatches": 0,
+        "rivals_checked": "22-row fork battery + strongest rivals + 64/128 extended valid-route combinations hold exact Top-3 {ODE-FYN, AAR-OST, ESB-VST} (0 unpinned forks; Fix: none)",
+        "md5": {
+          "prompt.txt": "f53da8e89bba0ac324ae17e214032af8",
+          "target.zip": "0075ead04e3ff1bcc790c20328c15f27",
+          "submission.md": "6f6f0debc601f7dde09d1505eea34322"
+        },
+        "date": "2026-12-10"
       },
-      "disagreements_with_triage": "none"
+      "precut": {
+        "verdict": "PASS",
+        "date": "2026-12-10"
+      },
+      "effort": {
+        "verdict": "PASS",
+        "pair_estimate": 10.0,
+        "date": "2026-12-10"
+      },
+      "leak": {
+        "verdict": "PASS",
+        "mechanical": "REVIEW (3 REVIEW lines: Sweep 1 clearing_etl_ingest_pipeline.py, Sweep 4 KPR_AML_2027_audit_standard.pdf, Sweep 9 clearing_hub_crosswalk_and_2027_plan.xlsx; 0 LEAK)",
+        "reader_pass": 2,
+        "reader_verdict": "0 leaks; all 3 REVIEW lines ruled harmless",
+        "report": "task38/leak_check_report.md",
+        "date": "2026-12-10"
+      },
+      "duplicate_check": {
+        "heart_verdict": "WARN (0 BLOCK; 2 non-blocking recency WARNs vs ag_task5 v5 / task6 v10 / task22 v6; max driver similarity 0.07)",
+        "surface_verdict": "PASS",
+        "date": "2026-12-10"
+      },
+      "containers": {
+        "verdict": "PASS (0 FAIL, 0 WARN)",
+        "date": "2026-12-10"
+      }
     }
-  ],
-  "prompt_rewritten": false,
-  "resume": "Author reviews the 3 non-blocking holistic must_fix polish items (bands / Alternatives box / prompt_rewritten), pastes submission.md blocks into the platform (with How is each model stumped? directly after Final Recommendation), pastes platform rubric score if available, and confirms SUBMIT to set SUBMITTED."
+  ]
 }
