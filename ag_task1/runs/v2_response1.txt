@@ -1,0 +1,17 @@
+# ag_task1 v2 Platform Response 1 (2026-12-11, 55m, 189 resources) — Fate: REDESIGN (estimated 75/100: Step 2 stumped 0/25, Steps 1 & 3 and Rec not stumped)
+
+Recommendation.
+Approve OREN-VAL, KATT-VOL, and JYLL-QUAL for 2027 Live Deployment; hold NORD-MOM, SKAG-REV, and BALT-CAR in Research.
+
+Final answers (Response 1 vs Golden v2):
+- OREN-VAL: Gross 9.893% (gold 9.89%), Exec 0.430% (gold 0.84% [0.62-1.04] MISS), Fin 1.087% (gold 1.07%), Net 8.376% -> Approve
+- KATT-VOL: Gross 11.383% (gold 11.38%), Exec 2.491% (gold 3.25% [2.80-3.46] MISS), Fin 1.115% (gold 1.10%), Net 7.776% -> Approve
+- JYLL-QUAL: Gross 8.215% (gold 8.21%), Exec 0.266% (gold 0.55% [0.33-0.76] MISS), Fin 1.297% (gold 1.27%), Net 6.651% -> Approve
+- NORD-MOM: Gross 4.540% (gold 4.54%), Exec 0.553% (gold 0.99% [0.75-1.22] MISS), Fin 1.134% (gold 1.12%), Net 2.853% -> Hold
+- SKAG-REV: Gross 10.347% (gold 10.35%), Exec 5.547% (gold 8.32% [7.69-8.52] MISS), Fin 1.109% (gold 1.09%), Net 3.691% -> Hold
+- BALT-CAR: Gross 9.464% (gold 9.46%), Exec 0.402% (gold 0.77% [0.55-0.98] MISS), Fin 6.631% (gold 6.25% [5.91-6.95]), Net 2.431% -> Hold
+
+Forensic diagnosis:
+1. Step 1 (Correlated normal-means EB on backtest trials): CRACKED to 6 decimals (25/25) -> textbook quant reflex. Replaced in v3.
+2. Step 2 (Endogenous smart-router throttling + LP-flow IV): STUMPED 0/25! Solver explicitly dismissed fund_capital_flows_2024_2026.csv ("not used because policy fixes sleeve capital, not commingled LP flows"). However, because v2 generated Q independently of ADV, fitting A*sqrt(100k/Q) accidentally used ADV as an instrument to push Y to 0.48 and SKAG-REV to 5.55% (still below 4.50% net). Fixed in v3 by setting Q = adv * pov with smooth monotonic observational Y_obs ~ 0.15 (zero U-shape) so OLS, WLS+1/sqrt(Q), spline, and GBDT all fail to flip SKAG/TAYS-REV!
+3. Step 3 (1D utilization hinge + recall): CRACKED (25/25) -> 1D scatter plot + explicit Policy Sec 2.3 walkthrough (R105-R108). Replaced in v3 with counterfactual discontinuation of an early-hazard prime-broker internal-cross pool under non-proportional competing hazards (L121).

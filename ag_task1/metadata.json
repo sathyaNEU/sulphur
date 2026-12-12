@@ -1,193 +1,127 @@
 {
   "task": "ag_task1",
-  "architecture": "v2",
-  "organization": "Nordhavn Systematic Capital A/S",
-  "country": "Denmark",
-  "currency": "EUR",
-  "as_of": "2026-12-31",
-  "reporting_cutoff": "2026-12-31",
-  "stated_inputs": {
-    "target_aum_per_sleeve_eur_m": 250.0,
-    "net_active_return_hurdle_pct": 4.5,
-    "valuation_as_of_date": "2026-12-31",
-    "operating_year": 2027
-  },
-  "field_terms": [
-    "dollar-neutral equity sleeve",
-    "implementation shortfall",
-    "average daily volume",
-    "stock-loan utilization",
-    "mandatory recall buy-in",
-    "two-way annual turnover"
-  ],
+  "architecture": "v4",
+  "organization": "Telok Ayer Endowment Foundation (Singapore, fictional)",
+  "domain": "quantitative-finance",
+  "subdomain": "volatility-derivatives-pricing",
+  "objective": "forecasting",
+  "source": "Synthetic institutional derivatives, market-curve, execution, and clearing archives generated deterministically by ag_task1/generator/core.py and pack.py (seed 4109).",
+  "pull_date": "2026-12-31",
+  "as_of_date": "2026-12-31",
+  "license": "CC-BY-4.0 (synthetic benchmark data)",
   "file_count": 16,
-  "usable_file_count": 13,
-  "distractor_count": 3,
-  "distractor_files": [
-    "copenhagen_vendor_market_data_invoices_2026.csv",
-    "office_facilities_sustainability_2026.pdf",
-    "research_compute_cluster_usage_2026.xlsx"
-  ],
   "files": [
     {
-      "filename": "NSC_Sleeve_Deployment_Policy_2027.pdf",
-      "role": "governing_standard",
-      "size_bytes": 48082,
-      "sha256": "43c4d224d875caa41ef577778c1796c8b05665d0a470df47e64357d0df28db1d",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Governance policy NSC-DEPLOY-2027 specifying the 2027 EUR 250 million dollar-neutral quantitative equity sleeve deployment hurdle, accounting definitions, and scope exclusions."
+      "filename": "IC_Mandate_Selection_Brief.pdf",
+      "category": "governance",
+      "bytes": 44172,
+      "sha256": "f434e673b530f4a7090baf77e0a89ddbd2187520edc9b11bf0ad584d8cbe487b",
+      "description": "Investment Committee evaluation memo defining 2027 mandate scope, SGD 480M notional, additive economic cost identity, and award rule."
     },
     {
-      "filename": "NSC_Trading_Operations_Handbook_2026.pdf",
-      "role": "governing_standard",
-      "size_bytes": 47429,
-      "sha256": "3e436eacd99242dde70886c343d62d16aa61edb1f5fd4674811389e0e9ff7523",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Operations handbook NSC-OPS-2026 describing legacy sleeve code migration, mixed date formats, extract replays, research trial archives, parent execution logs, fund capital flows, and prime-broker borrow and recall billing."
+      "filename": "Trading_Desk_Architecture_Note.pdf",
+      "category": "operations",
+      "bytes": 45320,
+      "sha256": "be12039984d7f6d1fdeed93fc63c171823c260ae8d2b90ce5dbc3710de627eed",
+      "description": "Quantitative trading and clearing operations briefing describing the volatility-surface market-data bus, 2026 collar-roll shadow exercise, intraday sessions, and T+1 CCP settlement."
     },
     {
-      "filename": "copenhagen_vendor_market_data_invoices_2026.csv",
-      "role": "unused_distractor",
-      "size_bytes": 6314,
-      "sha256": "e2d6cfa172e4b77a766fdfd63f6af8174e253ed81d6bfe953f2dfec938ccb12e",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Monthly 2026 market-data feed, corporate-actions wire, tick storage, and compliance surveillance vendor billing ledger for Copenhagen technology overhead."
+      "filename": "asean_market_holidays_and_settlements_2021_2027.csv",
+      "category": "reference",
+      "bytes": 9655,
+      "sha256": "168910c5840a8a76a2b808d9cb1c0dfc7ac6c7812498493ce978cb260aec9d1a",
+      "description": "2021-2027 Singapore exchange market holiday reopenings, MAS policy statements, semi-annual index rebalances, and quarterly futures rolls."
     },
     {
-      "filename": "execution_parent_orders_2024_2026.csv",
-      "role": "primary_record",
-      "size_bytes": 2851359,
-      "sha256": "03cb669d6ff47d14500b9216202ef74188015451f216bfca85c7b93e4c089792",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Parent execution order blotter from 2024 through 2026 recording trade dates, sleeves, tickers, order notionals, stock average daily volumes, daily volatilities, quoted half-spreads, and realized implementation shortfall."
+      "filename": "ccp_variation_margin_ledger_2024_2026.csv",
+      "category": "clearing",
+      "bytes": 201670,
+      "sha256": "9233db3647e27d07d62a98aea1b3dd252acc9b888b556546955932d0b24c47c4",
+      "description": "Daily T+1 settled CCP variation-margin calls and fallback valuation add-ons across three clearing accounts (2024-2026)."
     },
     {
-      "filename": "fund_capital_flows_2024_2026.csv",
-      "role": "exogenous_long_record",
-      "size_bytes": 33581,
-      "sha256": "21dff59463fa5a7027e79eba57b3c33c5d94f70203c04cc43cce73d7ce29ddb0",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Daily commingled fund accounting blotter from 2024 through 2026 reporting fund net asset value, institutional investor subscriptions, redemptions, and net capital flows."
+      "filename": "collar_roll_session_executions_2024_2026.csv",
+      "category": "executions",
+      "bytes": 222830,
+      "sha256": "9ec20c6400bb69bebe5c71c017af1df6a55854468222a66455f69d4a2a5936e7",
+      "description": "Natural production collar-roll session execution slippage log (2024-2026)."
     },
     {
-      "filename": "historical_sleeve_cost_summary_2024_2026.xlsx",
-      "role": "incumbent_figure_or_method",
-      "size_bytes": 7073,
-      "sha256": "7be2c751e576a6596359de126e0ddddc309bd45880959f96683e15b9a7758a22",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Historical summary workbook reporting 2017-2026 champion annualized gross returns and 2024-2026 pilot-scale execution, ongoing borrow fee, and recall buy-in averages per sleeve."
+      "filename": "collar_roll_shadow_pilot_2026.csv",
+      "category": "experiment",
+      "bytes": 28942,
+      "sha256": "2f3d55212fcad26181055221f9cded432ed6f156d417a7f5edef75213d838954",
+      "description": "Q2-Q3 2026 randomized 2-hour fallback shadow exercise conducted on the collar-roll execution desk."
     },
     {
-      "filename": "office_facilities_sustainability_2026.pdf",
-      "role": "unused_distractor",
-      "size_bytes": 41088,
-      "sha256": "f70f2b5ef71d984c96ec534b5bbe63da546e6162590828c1b21e873a5108c049",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Annual Copenhagen office occupancy, district heating, electricity consumption, staff commuting mode, and waste diversion facilities summary for 2026."
+      "filename": "constituent_dealer_gamma_2021_2026.csv",
+      "category": "positioning",
+      "bytes": 265597,
+      "sha256": "6dc98d1a78b0d4522d217e8f55855cbd2b45e6a192fbe75d67c88d7a61a786ce",
+      "description": "Quarterly dealer call/put open interest, net dealer gamma balances, and constituent market capitalizations (2021Q1-2026Q4)."
     },
     {
-      "filename": "prime_broker_borrow_invoices_2024_2026.csv",
-      "role": "second_grain_source",
-      "size_bytes": 1734532,
-      "sha256": "8b0ee1cc4d226853d949aea4d42dbeb188edf6f4b227c350f142281bf4262a20",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Monthly prime-broker stock-loan invoice archive from 2024 through 2026 recording short notionals, market-wide utilization percentages, billed borrow fees, days billed, and position hold or mid-month recall status."
+      "filename": "constituent_option_basis_2021_2026.csv",
+      "category": "market_data",
+      "bytes": 2079964,
+      "sha256": "56a53b71d393f38b74947d789249d4b491a94cfb13834523589122f5f67f182c",
+      "description": "Semi-monthly single-name and ETF option skew-basis quotes across 160 equity constituents in 8 regional sleeves (2021-2026)."
     },
     {
-      "filename": "prime_broker_recall_notices_2024_2026.csv",
-      "role": "second_grain_source",
-      "size_bytes": 119536,
-      "sha256": "276f0eabfd534b69f2234c07680e53fa0c38ec32902f2ba35adda3cb601f8c41",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Historical prime-broker mandatory recall notice register from 2024 through 2026 recording recalled short notionals, market utilization, buy-in penalty basis points, and forced buy-in charges."
+      "filename": "dealer_overlay_proposals.xlsx",
+      "category": "proposals",
+      "bytes": 11802,
+      "sha256": "5393c5be012c1427beee6341f8593990c6983b6c009b9502e9b637f21ea89ec9",
+      "description": "Five binding December 2026 dealer volatility-overlay submissions (plus one withdrawn October RFP draft), 2027 coverage date windows, and contracted equity sleeve weights."
     },
     {
-      "filename": "research_backtest_trials_2017_2026.csv",
-      "role": "primary_record",
-      "size_bytes": 3079142,
-      "sha256": "374b5e4d18ee02fb9512e52c1674cb4387cca331b9c3def4296af4d721df676f",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Monthly historical gross active return archive from January 2017 through December 2026 across all 466 candidate strategy configurations evaluated across the six sleeves."
+      "filename": "delta_hedge_session_fills_2024_2026.csv",
+      "category": "executions",
+      "bytes": 2307359,
+      "sha256": "983812638c5aefa1b3db63c9c27336536fb7d9dcdb0c7778773e158ba95cbf42",
+      "description": "Intraday automated delta-hedging fills across four daily sessions and eight equity sleeves (2024-2026)."
     },
     {
-      "filename": "research_compute_cluster_usage_2026.xlsx",
-      "role": "unused_distractor",
-      "size_bytes": 8095,
-      "sha256": "41f9bdefe63b66267f579fa392aed2197da405d87156aa27095284b758894040",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Monthly 2026 CPU core-hour, GPU-hour, object-storage, and hosting expense summary across Copenhagen research compute node pools."
+      "filename": "foundation_grant_disbursements_2026.xlsx",
+      "category": "distractor",
+      "bytes": 11485,
+      "sha256": "271f2e12561feb905a9953aed7a74e9c692a868d465624b1574525b55509dc07",
+      "description": "2026 philanthropic grant disbursement ledger across Singapore community districts."
     },
     {
-      "filename": "sleeve_champion_registry_2026.csv",
-      "role": "test_or_trial_register",
-      "size_bytes": 860,
-      "sha256": "60d597eb6f6fccec734dd7292063c0e8aee9927e6b39859c023113c5ec52870b",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Registry naming the designated 2026 champion strategy configuration, total candidate models evaluated, and 2017-2026 annualized gross return for each sleeve."
+      "filename": "macro_market_curves_2021_2026.csv",
+      "category": "market_data",
+      "bytes": 12661,
+      "sha256": "9a29520583dc945a33c24b3fa992ad93c3730b8e70c17bfab51fd17ea58d7cb1",
+      "description": "Semi-monthly regional interest-rate, FX, volatility, credit, and commodity curves (2021-2026) plus closing 31 December 2026 2027 forward strip."
     },
     {
-      "filename": "sleeve_code_crosswalk.csv",
-      "role": "reference_register",
-      "size_bytes": 617,
-      "sha256": "bfc486f125118e17eb57034d4aff73d196aaff01f68464159b8d56fa4e480047",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Mapping table connecting pre-2024 legacy numeric sleeve identifiers (NSC-S1 through NSC-S6) to canonical sleeve mnemonic codes."
+      "filename": "market_data_feed_incidents_2024_2026.csv",
+      "category": "operations",
+      "bytes": 33602,
+      "sha256": "466bf78949331c2e64433f0d11df2438845b3180019e8b7556bee3360a73be9c",
+      "description": "Monitored live volatility-surface feed interruption log across all four feed tiers (2024-2026)."
     },
     {
-      "filename": "sleeve_deployment_plan_2027.xlsx",
-      "role": "schedule_or_plan",
-      "size_bytes": 7294,
-      "sha256": "d92ae706b1db157e4700f2a7619e5f2d49a8b946766cb282887b2e6a4c5323ee",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "2027 production sleeve deployment schedule listing pilot capital, EUR 250 million target capital, planned annual two-way turnover, target short gross exposure, and superseded 2026 preliminary drafts."
+      "filename": "sgx_daily_realized_variance_2021_2026.csv",
+      "category": "market_data",
+      "bytes": 117533,
+      "sha256": "3d55f05592b97f1c21f24411765d57fc9136b5e2dd0570e7ed10478fe7d5553c",
+      "description": "Daily Singapore equity-index realized variance, bipower variation, returns, and turnover from 2021 through 2026."
     },
     {
-      "filename": "stock_loan_availability_2026.csv",
-      "role": "reference_register",
-      "size_bytes": 9067,
-      "sha256": "e10c48e3b41847126c41be816b44fa87c11f6c2b07a28380c5beae74c61c48e1",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "Year-end 31 December 2026 stock-loan market availability snapshot across 180 European and Nordic shortable equities reporting lendable supply, external market borrowed inventory, and pilot short positions."
+      "filename": "singapore_office_utilities_2026.csv",
+      "category": "distractor",
+      "bytes": 21326,
+      "sha256": "d6fe0c6d35bf36f32df7c7b0dd5ba6ab3d0d49a7da1cdfce09f2ae7365914b20",
+      "description": "Secretariat office electricity, chilled-water, and potable-water meter log for 2026."
     },
     {
-      "filename": "target_short_baskets_2027.csv",
-      "role": "schedule_or_plan",
-      "size_bytes": 7648,
-      "sha256": "fa19b1d9fa6125280216b78c366ffb2bd5275f22b635dd7a56107da95de432a2",
-      "source": "Deterministic operational simulation (ag_task1 v2 generator, seed 2711, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic corporate archive)",
-      "description": "2027 target short-leg portfolio weights and EUR notional allocations across 180 equities summing to EUR 250 million short exposure per sleeve."
+      "filename": "trustee_grant_committee_summary_2026.pdf",
+      "category": "distractor",
+      "bytes": 42140,
+      "sha256": "3a4bfcf351af042a55761b3eaa4bd710905b2aad3fa3076365b3803e5a910343",
+      "description": "2026 civic grantmaking and community fellowship digest unrelated to derivatives pricing."
     }
   ]
 }

@@ -1,236 +1,260 @@
 #!/usr/bin/env python3
-"""Comprehensive 65+ assertion test suite for ag_task1 v2 (Nordhavn Systematic Capital A/S).
-
-Covers:
-  - Exact core.py fidelity (Seed 2711)
-  - Bar block R1-R7 (raw material, neutral mess, hurried outside band, no plant, no one thing, domain test)
-  - Semantic forks SF1-SF13 (explicitly tokenized and asserted)
-  - 3-extractor PDF checks (pypdf lenient, pypdf strict, pdftotext -layout) with positive controls
-  - Distractor deletion invariance test
-  - LibreOffice Calc formula recalculation (0 errors, live formula match)
-  - Golden JSON manifest exact reconciliation
-  - Zero em/en dashes across all generated text/docs/submission
+"""Mechanical verification checks for ag_task1 v4:
+- Asserts all 12 semantic forks (SF1-SF12) from DESIGN_NOTE.md
+- Verifies all 16 pack files, 1-page PDFs, and zero house-template tells
+- Audits Excel golden workbook (formulas, non-null Calc cached values, zero errors, exact figures.json reconciliation)
+- Audits PPTX golden deck (6 slides, headline figures, winner)
+- Verifies zero em/en dashes across prompt, DESIGN_NOTE, submission, and PDFs
 """
 import csv
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
+import zipfile
 
-import numpy as np
 import openpyxl
+from pptx import Presentation
+from pypdf import PdfReader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
-
-import analysis  # noqa: E402
-import core  # noqa: E402
-
 TARGET_DIR = os.path.join(TASK_DIR, "target")
-GOLDEN_XLSX = os.path.join(TASK_DIR, "golden", "nsc_sleeve_deployment_review_2027.xlsx")
-GOLDEN_JSON = os.path.join(TASK_DIR, "golden", "nsc_sleeve_deployment_manifest_2027.json")
+TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
+GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
+GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
 FIGURES_PATH = os.path.join(HERE, "figures.json")
 EFFORT_PATH = os.path.join(HERE, "effort.json")
-SUB_PATH = os.path.join(TASK_DIR, "submission.md")
-PROMPT_PATH = os.path.join(TASK_DIR, "prompt.txt")
-DESIGN_PATH = os.path.join(TASK_DIR, "DESIGN_NOTE.md")
 
-DISTRACTORS = [
-    "office_facilities_sustainability_2026.pdf",
-    "copenhagen_vendor_market_data_invoices_2026.csv",
-    "research_compute_cluster_usage_2026.xlsx",
+EXPECTED_PACK_FILES = {
+    "IC_Mandate_Selection_Brief.pdf",
+    "Trading_Desk_Architecture_Note.pdf",
+    "trustee_grant_committee_summary_2026.pdf",
+    "dealer_overlay_proposals.xlsx",
+    "sgx_daily_realized_variance_2021_2026.csv",
+    "asean_market_holidays_and_settlements_2021_2027.csv",
+    "constituent_option_basis_2021_2026.csv",
+    "constituent_dealer_gamma_2021_2026.csv",
+    "macro_market_curves_2021_2026.csv",
+    "market_data_feed_incidents_2024_2026.csv",
+    "collar_roll_shadow_pilot_2026.csv",
+    "collar_roll_session_executions_2024_2026.csv",
+    "delta_hedge_session_fills_2024_2026.csv",
+    "ccp_variation_margin_ledger_2024_2026.csv",
+    "singapore_office_utilities_2026.csv",
+    "foundation_grant_disbursements_2026.xlsx",
+}
+
+EXPECTED_SHEETS = [
+    "Mandate_Ranking",
+    "Variance_Carry_Forecast",
+    "Skew_Basis_Model",
+    "Feed_Outage_Cost",
+    "Backtest_Checks",
+    "Terms_And_Inputs",
 ]
 
-
-def _extract_pdf_3ways(pdf_path):
-    import pypdf
-
-    t_len = "\n".join(p.extract_text() or "" for p in pypdf.PdfReader(pdf_path, strict=False).pages)
-    t_str = "\n".join(p.extract_text() or "" for p in pypdf.PdfReader(pdf_path, strict=True).pages)
-    t_txt = subprocess.run(["pdftotext", "-layout", pdf_path, "-"], capture_output=True, text=True, check=True).stdout
-    return [("pypdf-lenient", t_len), ("pypdf-strict", t_str), ("pdftotext-layout", t_txt)]
+EXCEL_ERRORS = ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#N/A", "#NUM!", "Err:")
 
 
-def run_checks():
-    n_assert = 0
+def _read_pdf_text(path):
+    reader = PdfReader(path)
+    return len(reader.pages), "\n".join(p.extract_text() or "" for p in reader.pages)
 
-    def chk(cond, msg):
-        nonlocal n_assert
-        assert cond, msg
-        n_assert += 1
 
-    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
-    eff = json.load(open(EFFORT_PATH, encoding="utf-8"))
-    res = analysis.solve_all(TARGET_DIR, dedup=True)
-    ctrl = res["data"]["controls"]
+def check_all():
+    fig = json.loads(open(FIGURES_PATH, "r", encoding="utf-8").read())
+    mdata = fig["mandates"]
+    ranking = fig["ranking"]
+    win = fig["recommended_mandate"]
 
-    # ==========================================================================
-    # 1. Exact fidelity to frozen core.py (SEED = 2711)
-    # ==========================================================================
-    p1, _ = core.sim_step1(core.SEED)
-    s2d, _ = core.sim_step2(core.SEED)
-    s3h, b27, _ = core.sim_step3(core.SEED)
-    cs1 = core.run_step1(p1)["golden"]
-    cs2 = core.run_step2(s2d)["golden"]
-    cs3 = core.run_step3(s3h, b27)["golden"]
-    cnet = core.combine_net(cs1, cs2, cs3)
-    capp = sorted([sl for sl in core.SLEEVES if cnet[sl] >= core.HURDLE_NET_PCT])
+    # 1. Pack completeness & target.zip parity
+    actual_files = set(os.listdir(TARGET_DIR))
+    assert actual_files == EXPECTED_PACK_FILES, f"Pack mismatch: extra={actual_files - EXPECTED_PACK_FILES}, missing={EXPECTED_PACK_FILES - actual_files}"
+    with zipfile.ZipFile(TARGET_ZIP, "r") as zf:
+        z_files = set(zf.namelist())
+    assert z_files == EXPECTED_PACK_FILES, f"target.zip mismatch: {z_files ^ EXPECTED_PACK_FILES}"
 
-    for sl in core.SLEEVES:
-        chk(abs(res["s1_gold"][sl] - cs1[sl]) < 0.05, f"S1 core drift on {sl}: {res['s1_gold'][sl]} vs {cs1[sl]}")
-        chk(abs(res["s2_gold"][sl] - cs2[sl]) < 0.05, f"S2 core drift on {sl}: {res['s2_gold'][sl]} vs {cs2[sl]}")
-        chk(abs(res["s3_gold"][sl] - cs3[sl]) < 0.05, f"S3 core drift on {sl}: {res['s3_gold'][sl]} vs {cs3[sl]}")
-        chk(abs(res["gold_net"][sl] - cnet[sl]) < 0.06, f"Net core drift on {sl}")
-    chk(res["approved"] == capp == ["JYLL-QUAL", "KATT-VOL", "OREN-VAL"], f"Approved set mismatch: {res['approved']}")
+    # Zero house-template filename tells
+    for fn in actual_files:
+        low = fn.lower()
+        assert "crosswalk" not in low, f"House-template tell crosswalk in {fn}"
+        assert not (low.endswith(".pdf") and "2027" in low and ("standard" in low or "charter" in low)), f"House-template PDF tell in {fn}"
 
-    # ==========================================================================
-    # 2. Bar Block R1 to R7 & Semantic Forks SF1-SF13
-    # ==========================================================================
-    # R1: Raw material - no pre-computed shrinkage, flow-day flag, or post-footprint utilization columns
-    with open(os.path.join(TARGET_DIR, "execution_parent_orders_2024_2026.csv"), encoding="utf-8") as f:
-        h_s2 = next(csv.reader(f))
-    chk(not any(k in c.lower() for c in h_s2 for k in ("flow", "throttl", "toxic", "instrument", "pov")), f"R1 leak col in orders: {h_s2}")
-    with open(os.path.join(TARGET_DIR, "target_short_baskets_2027.csv"), encoding="utf-8") as f:
-        h_s3 = next(csv.reader(f))
-    chk(not any(k in c.lower() for c in h_s3 for k in ("util", "special", "cliff", "recall")), f"R1 leak col in baskets: {h_s3}")
+    # 2. PDF page counts, zero em/en dashes, and SF1-SF8 text checks
+    pdf_texts = {}
+    for pdf_fn in ("IC_Mandate_Selection_Brief.pdf", "Trading_Desk_Architecture_Note.pdf", "trustee_grant_committee_summary_2026.pdf"):
+        n_pg, txt = _read_pdf_text(os.path.join(TARGET_DIR, pdf_fn))
+        assert n_pg == 1, f"{pdf_fn} must be 1 page, got {n_pg}"
+        assert "\u2014" not in txt and "\u2013" not in txt, f"Em/en dash found in {pdf_fn}"
+        pdf_texts[pdf_fn] = txt
 
-    # R2 / SF12: Neutral mess - dedup=False holds exact same approved set
-    chk(fig["dedup_neutral_approved"] == fig["call_approved"], "SF12/R2 dedup changed approval call")
-    chk(ctrl["s2_dups_dropped"] == 220 and ctrl["s3_inv_dups_dropped"] == 140, f"SF12 dup counts unexpected: {ctrl}")
-    chk(ctrl["s2_slash_dates"] > 5000 and ctrl["s1_legacy_mapped"] > 5000, "SF12 Layer 1 mess counts too small")
+    brief_txt = pdf_texts["IC_Mandate_Selection_Brief.pdf"]
+    arch_txt = pdf_texts["Trading_Desk_Architecture_Note.pdf"]
 
-    # R3: Open sleeves miss hurried bands cleanly
-    for step_lbl, sl_chk, bkey, rkey in [
-        ("S1", "NORD-MOM", "S1", "s1"),
-        ("S2", "SKAG-REV", "S2", "s2"),
-        ("S3", "BALT-CAR", "S3", "s3"),
-    ]:
-        lo, hi = fig["step_bands"][bkey][sl_chk]
-        for rnm in ("direct", "rigorous"):
-            val = fig["routes"][rnm][rkey][sl_chk]
-            chk(not (lo <= val <= hi), f"R3 hurried {rnm} landed inside {step_lbl} band on {sl_chk}: {val} in [{lo},{hi}]")
+    # Explicit Semantic Fork Assertions (SF1 through SF12)
+    # SF1: 5 BINDING_DEC_2026 proposals only; withdrawn Oct 2026 draft excluded
+    wb_p = openpyxl.load_workbook(os.path.join(TARGET_DIR, "dealer_overlay_proposals.xlsx"), data_only=True)
+    ws_t = wb_p["Mandate_Terms"]
+    hdr_t = [c.value for c in ws_t[1]]
+    statuses = [dict(zip(hdr_t, [c.value for c in row]))["proposal_status"] for row in ws_t.iter_rows(min_row=2)]
+    assert statuses.count("BINDING_DEC_2026") == 5, f"SF1 failed: binding count={statuses.count('BINDING_DEC_2026')}"
+    assert statuses.count("WITHDRAWN") == 1, f"SF1 failed: withdrawn count={statuses.count('WITHDRAWN')}"
+    assert "DRAFT_2026" not in statuses, "House-template tell DRAFT_2026 found"
+    assert fig["hygiene"]["binding_proposals"] == 5 and fig["hygiene"]["withdrawn_proposals_excluded"] == 1
 
-    # R4: No plant / 16 files total in target/
-    tfiles = sorted(os.listdir(TARGET_DIR))
-    chk(len(tfiles) == 16, f"R4 expected 16 files in target/, found {len(tfiles)}")
-    for fn in tfiles:
-        chk(not re.search(r"trap|decoy|distractor|golden|readme|dictionary|manifest|notes", fn, re.I), f"R4 bad filename {fn}")
+    # SF2: Fixed SGD 480.0 million endowment notional base
+    assert abs(fig["endowment_notional_sgd_m"] - 480.0) < 1e-9, "SF2 failed: notional != 480.0"
+    assert "480" in brief_txt, "SF2 failed: 480M not pinned in brief"
 
-    # R5: No one thing - single stump fixed on reflex still fails call
-    for lkey in ("S1+S2", "S1+S3", "S2+S3"):
-        chk(fig["lattice"][lkey]["approved"] != fig["call_approved"], f"R5 single stump fixed landed call on {lkey}")
+    # SF3: Calendar year 1 Jan-31 Dec 2027, cutoff 31 Dec 2026
+    assert "31 December 2026" in brief_txt and "2027" in brief_txt, "SF3 failed: evaluation dates missing in brief"
 
-    # SF1: Launch hurdle 4.50% inclusive, min clearance >= 1.80 pp
-    chk(fig["hurdle_net_pct"] == 4.50 and fig["min_clearance_pp"] >= 1.80, f"SF1 clearance too thin: {fig['min_clearance_pp']}")
-    # SF2: Net = S1 - S2 - S3 exact identity
-    for sl in core.SLEEVES:
-        rec = fig["sleeves"][sl]
-        chk(abs(rec["s1_alpha_pct"] - rec["s2_exec_pct"] - rec["s3_borrow_pct"] - rec["net_active_return_pct"]) < 1e-3, f"SF2 identity fail on {sl}")
-    # SF3: Exactly 2 DRAFT_2026 dropped, 6 PROPOSED_2027 retained
-    chk(ctrl["active_sleeves"] == 6 and ctrl["drafts_dropped"] == 2, f"SF3 draft filter fail: {ctrl}")
-    # SF4 & SF5: Arithmetic 12x annualization & all 16 S1 variants agree
-    s1_vs = [v for v in fig["variants"].values() if v["step"] == "Step1"]
-    chk(len(s1_vs) == 16 and all(v["approved"] == fig["call_approved"] for v in s1_vs), "SF4/SF5 S1 variant mismatch")
-    # SF6, SF7, SF8: All 15 S2 variants (including 2026 projection, sub/red IV, logflow CF, binned Wald) agree
-    s2_vs = [v for v in fig["variants"].values() if v["step"] == "Step2"]
-    chk(len(s2_vs) == 15 and all(v["approved"] == fig["call_approved"] for v in s2_vs), "SF6/SF7/SF8 S2 variant mismatch")
-    # SF9, SF10, SF11: Post-footprint utilization + recall censoring forced by F3 & all 15 S3 variants agree
-    s3_vs = [v for v in fig["variants"].values() if v["step"] == "Step3"]
-    chk(len(s3_vs) == 15 and all(v["approved"] == fig["call_approved"] for v in s3_vs), "SF9/SF10/SF11 S3 variant mismatch")
-    chk(fig["cartesian"]["n_flips"] == 0 and fig["cartesian"]["n_combos"] == 3600, f"Cartesian flips nonzero: {fig['cartesian']}")
-    chk(fig["n_flips_perturbations"] == 0, f"Perturbation flips nonzero: {fig['n_flips_perturbations']}")
+    # SF4: Additive undiscounted SGD M cost identity
+    for mn in ranking:
+        d = mdata[mn]
+        re_sum = d["fixed_fee_sgd_m"] + d["var_carry_2027_sgd_m"] + d["skew_basis_2027_sgd_m"] + d["feed_drag_2027_sgd_m"]
+        assert abs(re_sum - d["total_cost_2027_sgd_m"]) < 1e-5, f"SF4 failed on {mn}"
 
-    # SF13: Distractor deletion invariance test
-    with tempfile.TemporaryDirectory(prefix="dist_ag1_") as tmpd:
-        for fn in os.listdir(TARGET_DIR):
-            if fn in DISTRACTORS:
-                continue
-            shutil.copy2(os.path.join(TARGET_DIR, fn), os.path.join(tmpd, fn))
-        res_nodist = analysis.solve_all(tmpd, dedup=True)
-        chk(res_nodist["approved"] == res["approved"], "SF13 distractor deletion changed call")
-        for sl in core.SLEEVES:
-            chk(abs(res_nodist["gold_net"][sl] - res["gold_net"][sl]) < 1e-9, f"SF13 distractor changed {sl}")
+    # SF5: Contracted 2027 variance-carry scaling convention Var_Notional * sum(RV) / 1,000
+    assert "1,000" in brief_txt, "SF5 failed: /1,000 convention missing in brief"
+    ws_cw = wb_p["Coverage_Windows"]
+    hdr_cw = [c.value for c in ws_cw[1]]
+    cw_days = {}
+    for row in ws_cw.iter_rows(min_row=2):
+        rec = dict(zip(hdr_cw, [c.value for c in row]))
+        cw_days[rec["mandate_name"]] = cw_days.get(rec["mandate_name"], 0) + int(rec["scheduled_trading_days"])
+    for mn in ranking:
+        assert mdata[mn]["scheduled_trading_days_2027"] == cw_days[mn], f"SF5 failed: trading days mismatch on {mn}"
+    assert mdata["Straits Calendar Collar"]["scheduled_trading_days_2027"] == 49
+    assert mdata["Harbour Dispersion Overlay"]["scheduled_trading_days_2027"] == 54
 
-    # ==========================================================================
-    # 3. 3-Extractor PDF verification (zero formulas, zero method leaks, positive controls)
-    # ==========================================================================
-    pol_pdf = os.path.join(TARGET_DIR, "NSC_Sleeve_Deployment_Policy_2027.pdf")
-    hbk_pdf = os.path.join(TARGET_DIR, "NSC_Trading_Operations_Handbook_2026.pdf")
-    dis_pdf = os.path.join(TARGET_DIR, "office_facilities_sustainability_2026.pdf")
+    # SF6: Q4 2026 entering dealer gamma positioning at 31 Dec 2026 closing forward strip (+128.0 bps, 18.5 VIX)
+    assert abs(fig["step2"]["S_fwd_2027"] - 128.0) < 1e-6, "SF6 failed: S_fwd != 128.0"
+    assert abs(fig["step2"]["V_fwd_2027"] - 18.5) < 1e-6, "SF6 failed: V_fwd != 18.5"
+    assert "Q4 2026" in brief_txt and "31 December 2026" in brief_txt, "SF6 failed: brief missing Q4 2026/forward strip"
 
-    banned_pdf = [
-        "empirical bayes", "james-stein", "winner's curse", "winners curse", "cpcv",
-        "control function", "instrumental variable", "2sls", "gmm", "square-root",
-        "square root", "throttling", "survivorship", "censoring", "specialness",
-        "0.78", "0.52", "nsc_sleeve_deployment_review",
-    ]
-    for pdf_p, must_have in [
-        (pol_pdf, ["NSC-DEPLOY-2027", "4.50 percent", "EUR 250.0 million", "PROPOSED_2027", "DRAFT_2026"]),
-        (hbk_pdf, ["NSC-OPS-2026", "NSC-S1", "RECALLED_MID_MONTH", "HELD_FULL_MONTH"]),
-        (dis_pdf, ["NSC-FAC-2026", "Sundkrogsgade 21", "148,200 kWh"]),
-    ]:
-        for ename, txt in _extract_pdf_3ways(pdf_p):
-            for tok in must_have:
-                chk(tok in txt, f"PDF positive control missing '{tok}' via {ename} in {os.path.basename(pdf_p)}")
-            low = txt.lower()
-            for bad in banned_pdf:
-                chk(bad not in low, f"PDF leak '{bad}' via {ename} in {os.path.basename(pdf_p)}")
-            chk("\u2014" not in txt and "\u2013" not in txt, f"Em/en dash in {os.path.basename(pdf_p)}")
+    # SF7: Full endowment-level direct financial losses across all three feed consumers
+    assert "endowment-level" in brief_txt.lower() or "endowment" in brief_txt.lower(), "SF7 failed"
+    assert fig["step3"]["total_3reader_k_hr"] > 85.0 and fig["step3"]["r1_rct_k_hr"] < 20.0, "SF7 failed: 3-reader magnitude"
 
-    # ==========================================================================
-    # 4. Golden Excel workbook LibreOffice Calc live formula check & JSON manifest check
-    # ==========================================================================
-    chk(os.path.isfile(GOLDEN_XLSX) and os.path.isfile(GOLDEN_JSON), "Golden deliverables missing")
-    with tempfile.TemporaryDirectory(prefix="calc_ag1_") as tmpc:
-        subprocess.run(
-            ["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", tmpc, GOLDEN_XLSX],
-            check=True, capture_output=True, text=True,
-        )
-        wb_calc = openpyxl.load_workbook(os.path.join(tmpc, os.path.basename(GOLDEN_XLSX)), data_only=True)
-        wb_form = openpyxl.load_workbook(GOLDEN_XLSX, data_only=False)
-        n_formulas = 0
-        for sname in wb_calc.sheetnames:
-            ws_c = wb_calc[sname]
-            ws_f = wb_form[sname]
-            for row_c, row_f in zip(ws_c.iter_rows(values_only=True), ws_f.iter_rows(values_only=True)):
-                for vc, vf in zip(row_c, row_f):
-                    if isinstance(vf, str) and vf.startswith("="):
-                        n_formulas += 1
-                    if isinstance(vc, str):
-                        chk(not any(vc.startswith(e) for e in ("#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "Err:")),
-                            f"Calc error in {sname}: {vc}")
-        chk(n_formulas >= 50, f"Too few live formulas: {n_formulas}")
+    # SF8: T+1 morning CCP variation-margin settlement timing
+    assert "T+1" in arch_txt, "SF8 failed: T+1 factual clearing timing missing in architecture note"
+    assert abs(fig["step3"]["same_day_r3_tstat"]) < 1.5, f"SF8 failed: same-day t-stat={fig['step3']['same_day_r3_tstat']}"
+    assert fig["step3"]["r3_t1_k_hr"] > 35.0, "SF8 failed: T+1 R3 rate"
 
-        ws1_c = wb_calc["Deployment_Summary"]
-        for idx, sl in enumerate(fig["ranked_sleeves"]):
-            r = 7 + idx
-            chk(ws1_c[f"B{r}"].value == sl, f"Summary row {r} sleeve mismatch")
-            chk(abs(float(ws1_c[f"I{r}"].value) - fig["sleeves"][sl]["net_active_return_pct"]) < 1e-2, f"Calc Net mismatch on {sl}")
-            chk(ws1_c[f"K{r}"].value == fig["sleeves"][sl]["deployment_call"], f"Calc Call mismatch on {sl}")
+    # SF9: Step 1 14 date-anchored variants all select Harbour; F1 >= 3.0x
+    assert len(fig["cartesian"]["s1_variants"]) == 14, "SF9 failed: != 14 Step-1 variants"
+    assert fig["step1"]["ratio_iso"] >= 3.0 and fig["step1"]["ratio_fourier"] >= 3.0, "SF9 failed: F1 ratio"
 
-    man = json.load(open(GOLDEN_JSON, encoding="utf-8"))
-    chk(man["approved_sleeves"] == fig["call_approved_ranked"], "JSON manifest approved_sleeves mismatch")
-    chk(man["held_sleeves"] == fig["call_held"], "JSON manifest held_sleeves mismatch")
-    chk(len(man["sleeves"]) == 6, "JSON manifest sleeve count mismatch")
-    for srec in man["sleeves"]:
-        sl = srec["sleeve_id"]
-        chk(srec["approval_status"] == fig["sleeves"][sl]["deployment_call"], f"JSON status mismatch on {sl}")
-        chk(abs(srec["net_expected_2027_active_return_pct"] - round(fig["sleeves"][sl]["net_active_return_pct"], 2)) < 1e-6, f"JSON net mismatch on {sl}")
+    # SF10: Step 2 14 gamma-signed variants all select Harbour; F2 >= 3.0x; pooled S t-stat near zero
+    assert len(fig["cartesian"]["s2_variants"]) == 14, "SF10 failed: != 14 Step-2 variants"
+    assert fig["step2"]["ratio_pooled"] >= 3.0, "SF10 failed: F2 ratio"
+    assert abs(fig["step2"]["pooled_S_tstat"]) < 1.0, f"SF10 failed: pooled S t-stat={fig['step2']['pooled_S_tstat']}"
 
-    # ==========================================================================
-    # 5. Text hygiene (zero em/en dashes in prompt, submission, design note)
-    # ==========================================================================
-    for path_chk in (PROMPT_PATH, SUB_PATH, DESIGN_PATH):
-        txt = open(path_chk, encoding="utf-8").read()
-        chk("\u2014" not in txt and "\u2013" not in txt, f"Em/en dash found in {os.path.basename(path_chk)}")
+    # SF11: Step 3 14 three-consumer variants all select Harbour; F3 >= 5.0x
+    assert len(fig["cartesian"]["s3_variants"]) == 14, "SF11 failed: != 14 Step-3 variants"
+    assert fig["step3"]["ratio_rct"] >= 5.0 and fig["step3"]["ratio_r12"] >= 4.0, "SF11 failed: F3 ratio"
 
-    chk(len(eff["results"]) == 6, "effort.json expected 6 results")
-    print(f"CHECKS PASS ({n_assert} assertions, {n_formulas} Calc-verified formulas, 0 errors).")
+    # SF12: Zero Cartesian flips across all 2,744 combinations and unambiguous clearance (> 1.0 SGD M)
+    assert fig["cartesian"]["total_combinations"] == 2744, "SF12 failed: != 2744 combos"
+    assert fig["cartesian"]["flips"] == 0, f"SF12 failed: flips={fig['cartesian']['flips']}"
+    assert fig["cartesian"]["min_margin_sgd_m"] > 1.0, f"SF12 failed: min margin={fig['cartesian']['min_margin_sgd_m']}"
+    assert win == "Harbour Dispersion Overlay", f"SF12 failed: winner={win}"
+
+    # 3. Verify 3 distinct wrong winners on single-stump drops
+    sc = fig["shortcuts"]
+    assert sc["drop_s1_winner"] == "Straits Calendar Collar", f"S1 drop winner={sc['drop_s1_winner']}"
+    assert sc["drop_s2_winner"] == "Marina Variance Shield", f"S2 drop winner={sc['drop_s2_winner']}"
+    assert sc["drop_s3_winner"] == "Equatorial Dynamic Corridor", f"S3 drop winner={sc['drop_s3_winner']}"
+    assert sc["reflex_winner"] == "Equatorial Dynamic Corridor", f"Reflex winner={sc['reflex_winner']}"
+    assert sc["rigorous_winner"] == "Equatorial Dynamic Corridor", f"Rigorous winner={sc['rigorous_winner']}"
+
+    # 4. Audit Golden Excel Workbook (formulas + live Calc-cached values + exact reconciliation)
+    xlsx_fp = os.path.join(GOLDEN_DIR, "telok_ayer_2027_overlay_cost_model.xlsx")
+    assert os.path.isfile(xlsx_fp), f"Missing golden workbook: {xlsx_fp}"
+    wb_f = openpyxl.load_workbook(xlsx_fp, data_only=False)
+    wb_v = openpyxl.load_workbook(xlsx_fp, data_only=True)
+    assert wb_f.sheetnames == EXPECTED_SHEETS, f"Unexpected sheetnames: {wb_f.sheetnames}"
+
+    formula_count = 0
+    for sname in EXPECTED_SHEETS:
+        ws_f = wb_f[sname]
+        ws_v = wb_v[sname]
+        for row_f, row_v in zip(ws_f.iter_rows(), ws_v.iter_rows()):
+            for cf, cv in zip(row_f, row_v):
+                vf = cf.value
+                vv = cv.value
+                if isinstance(vf, str) and vf.startswith("="):
+                    formula_count += 1
+                    assert vv is not None, f"Uncached formula at {sname}!{cf.coordinate}: {vf}"
+                if isinstance(vv, str):
+                    for err in EXCEL_ERRORS:
+                        assert err not in vv, f"Excel error {err} at {sname}!{cf.coordinate}: {vv}"
+    assert formula_count >= 90, f"Too few live formulas in golden workbook: {formula_count}"
+
+    ws0_v = wb_v["Mandate_Ranking"]
+    for idx, mn in enumerate(ranking):
+        r = 7 + idx
+        d = mdata[mn]
+        assert int(round(float(ws0_v.cell(r, 1).value))) == d["rank"], f"Rank mismatch row {r}"
+        assert ws0_v.cell(r, 2).value == mn, f"Mandate name mismatch row {r}"
+        assert abs(float(ws0_v.cell(r, 3).value) - d["fixed_fee_sgd_m"]) < 1e-4, f"Fixed fee mismatch row {r}"
+        assert abs(float(ws0_v.cell(r, 4).value) - d["var_carry_2027_sgd_m"]) < 1e-3, f"VarCarry mismatch row {r}"
+        assert abs(float(ws0_v.cell(r, 5).value) - d["skew_basis_2027_sgd_m"]) < 1e-3, f"SkewBasis mismatch row {r}"
+        assert abs(float(ws0_v.cell(r, 6).value) - d["feed_drag_2027_sgd_m"]) < 1e-3, f"FeedDrag mismatch row {r}"
+        assert abs(float(ws0_v.cell(r, 7).value) - d["total_cost_2027_sgd_m"]) < 1e-3, f"Total mismatch row {r}"
+        assert abs(float(ws0_v.cell(r, 8).value) - d["total_cost_bps"]) < 1e-2, f"Bps mismatch row {r}"
+        assert abs(float(ws0_v.cell(r, 9).value) - d["margin_vs_winner_sgd_m"]) < 1e-3, f"Spread mismatch row {r}"
+        exp_lbl = "RECOMMENDED" if idx == 0 else "Do Not Award"
+        assert ws0_v.cell(r, 10).value == exp_lbl, f"Award label mismatch row {r}"
+
+    assert abs(float(ws0_v["C13"].value) - mdata[win]["total_cost_2027_sgd_m"]) < 1e-3
+    assert abs(float(ws0_v["C15"].value) - fig["golden_margin_sgd_m"]) < 1e-3
+    assert "0 flips / 2744 combos" in str(ws0_v["C16"].value), f"Unexpected C16: {ws0_v['C16'].value}"
+
+    # 5. Audit Golden PPTX Deck
+    pptx_fp = os.path.join(GOLDEN_DIR, "telok_ayer_2027_overlay_ic_deck.pptx")
+    assert os.path.isfile(pptx_fp), f"Missing golden deck: {pptx_fp}"
+    prs = Presentation(pptx_fp)
+    assert len(prs.slides) == 6, f"Expected 6 slides, got {len(prs.slides)}"
+    slide_texts = []
+    for sl in prs.slides:
+        parts = []
+        for sh in sl.shapes:
+            if sh.has_text_frame:
+                parts.append(sh.text_frame.text)
+            if sh.has_table:
+                for row in sh.table.rows:
+                    for cell in row.cells:
+                        parts.append(cell.text)
+        txt = "\n".join(parts)
+        assert "\u2014" not in txt and "\u2013" not in txt, "Em/en dash found in PPTX slide"
+        slide_texts.append(txt)
+    assert win in slide_texts[0] and f"{mdata[win]['total_cost_2027_sgd_m']:.2f}" in slide_texts[0], "Slide 1 missing winner or total cost"
+    full_deck_txt = "\n".join(slide_texts)
+    for mn in ranking:
+        assert mn in full_deck_txt, f"Deck missing mandate {mn}"
+
+    # 6. Golden zip parity & text hygiene (zero em/en dashes)
+    with zipfile.ZipFile(GOLDEN_ZIP, "r") as zf:
+        gz_names = set(zf.namelist())
+    assert gz_names == {"telok_ayer_2027_overlay_cost_model.xlsx", "telok_ayer_2027_overlay_ic_deck.pptx"}, f"golden.zip mismatch: {gz_names}"
+
+    for rel in ("prompt.txt", "DESIGN_NOTE.md", "submission.md"):
+        txt = open(os.path.join(TASK_DIR, rel), "r", encoding="utf-8").read()
+        assert "\u2014" not in txt and "\u2013" not in txt, f"Em/en dash found in {rel}"
+
+    # 7. Effort.json exists and aligns
+    eff = json.loads(open(EFFORT_PATH, "r", encoding="utf-8").read())
+    assert eff["rubric"] == "v6" and len(eff["results"]) == 6
+
+    print(
+        f"CHECKS PASS: 16 pack files, 3x 1-page PDFs, SF1-SF12 asserted, "
+        f"{formula_count} live cached Excel formulas (0 errors), 6 PPTX slides, "
+        f"winner={win} (SGD {mdata[win]['total_cost_2027_sgd_m']:.2f}M, +{fig['golden_margin_sgd_m']:.2f}M)."
+    )
 
 
 if __name__ == "__main__":
-    run_checks()
+    check_all()

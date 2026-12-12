@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Build ag_task1 v2 target/ directory and deterministic target.zip with distinct Europe/Copenhagen timestamps."""
-import argparse
+"""Build target/ directory and deterministic target.zip with distinct Asia/Singapore timestamps."""
 import datetime as dt
 import os
 import shutil
@@ -17,42 +16,46 @@ import docs  # noqa: E402
 import pack  # noqa: E402
 import postprocess  # noqa: E402
 
-CPH = ZoneInfo("Europe/Copenhagen")
+SGT = ZoneInfo("Asia/Singapore")
 
-CSV_MTIMES = {
-    "copenhagen_vendor_market_data_invoices_2026.csv": dt.datetime(2026, 12, 27, 14, 18, 12, tzinfo=CPH),
-    "sleeve_code_crosswalk.csv": dt.datetime(2026, 12, 28, 9, 44, 30, tzinfo=CPH),
-    "stock_loan_availability_2026.csv": dt.datetime(2026, 12, 30, 16, 52, 8, tzinfo=CPH),
-    "target_short_baskets_2027.csv": dt.datetime(2026, 12, 30, 17, 14, 42, tzinfo=CPH),
-    "sleeve_champion_registry_2026.csv": dt.datetime(2026, 12, 31, 9, 10, 16, tzinfo=CPH),
-    "research_backtest_trials_2017_2026.csv": dt.datetime(2026, 12, 31, 9, 38, 54, tzinfo=CPH),
-    "fund_capital_flows_2024_2026.csv": dt.datetime(2026, 12, 31, 10, 15, 22, tzinfo=CPH),
-    "execution_parent_orders_2024_2026.csv": dt.datetime(2026, 12, 31, 10, 52, 40, tzinfo=CPH),
-    "prime_broker_borrow_invoices_2024_2026.csv": dt.datetime(2026, 12, 31, 11, 24, 18, tzinfo=CPH),
-    "prime_broker_recall_notices_2024_2026.csv": dt.datetime(2026, 12, 31, 11, 49, 6, tzinfo=CPH),
+# Distinct realistic pre-as-of file timestamps (Nov 12 - Dec 31, 2026 SGT)
+FILE_STAMPS = {
+    "Trading_Desk_Architecture_Note.pdf": dt.datetime(2026, 12, 31, 16, 5, 0, tzinfo=SGT),
+    "trustee_grant_committee_summary_2026.pdf": dt.datetime(2026, 12, 4, 14, 50, 0, tzinfo=SGT),
+    "foundation_grant_disbursements_2026.xlsx": dt.datetime(2026, 12, 4, 11, 45, 0, tzinfo=SGT),
+    "dealer_overlay_proposals.xlsx": dt.datetime(2026, 12, 17, 17, 25, 0, tzinfo=SGT),
+    "IC_Mandate_Selection_Brief.pdf": dt.datetime(2026, 12, 18, 15, 42, 0, tzinfo=SGT),
+    "asean_market_holidays_and_settlements_2021_2027.csv": dt.datetime(2026, 12, 22, 10, 14, 0, tzinfo=SGT),
+    "collar_roll_shadow_pilot_2026.csv": dt.datetime(2026, 10, 15, 18, 5, 0, tzinfo=SGT),
+    "sgx_daily_realized_variance_2021_2026.csv": dt.datetime(2026, 12, 31, 17, 35, 0, tzinfo=SGT),
+    "constituent_option_basis_2021_2026.csv": dt.datetime(2026, 12, 31, 17, 42, 0, tzinfo=SGT),
+    "constituent_dealer_gamma_2021_2026.csv": dt.datetime(2026, 12, 31, 17, 48, 0, tzinfo=SGT),
+    "macro_market_curves_2021_2026.csv": dt.datetime(2026, 12, 31, 17, 55, 0, tzinfo=SGT),
+    "market_data_feed_incidents_2024_2026.csv": dt.datetime(2026, 12, 31, 18, 2, 0, tzinfo=SGT),
+    "collar_roll_session_executions_2024_2026.csv": dt.datetime(2026, 12, 31, 18, 8, 0, tzinfo=SGT),
+    "delta_hedge_session_fills_2024_2026.csv": dt.datetime(2026, 12, 31, 18, 14, 0, tzinfo=SGT),
+    "ccp_variation_margin_ledger_2024_2026.csv": dt.datetime(2026, 12, 31, 18, 21, 0, tzinfo=SGT),
+    "singapore_office_utilities_2026.csv": dt.datetime(2026, 12, 31, 16, 40, 0, tzinfo=SGT),
 }
 
 
-def build_pack(out_dir=None, zip_path=None):
-    target_dir = out_dir or os.path.join(TASK_DIR, "target")
-    if os.path.exists(target_dir):
-        shutil.rmtree(target_dir)
-    os.makedirs(target_dir, exist_ok=True)
-    pack.generate_pack(target_dir)
-    docs.build_all_pdfs(target_dir)
-    stamps = postprocess.own_mtimes(target_dir, CSV_MTIMES)
+def build_pack(out_dir, zip_path=None):
+    if os.path.isdir(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    docs.build_pdfs(out_dir)
+    pack.build_data_files(out_dir)
+
+    # Apply distinct deterministic file modification times before zipping
+    for fn, stamp in FILE_STAMPS.items():
+        fp = os.path.join(out_dir, fn)
+        if os.path.isfile(fp):
+            ts = stamp.timestamp()
+            os.utime(fp, (ts, ts))
+
     if zip_path:
-        postprocess.zip_folder(target_dir, zip_path, zone="Europe/Copenhagen")
-        print(f"Built {zip_path} with {len(stamps)} files.")
-    else:
-        print(f"Built scratch pack in {target_dir} with {len(stamps)} files.")
+        postprocess.zip_folder(out_dir, zip_path, prefix="", zone="Asia/Singapore")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=None, help="Optional scratch directory for deterministic rebuild tests")
-    args = ap.parse_args()
-    if args.out:
-        build_pack(args.out, None)
-    else:
-        build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))
+    build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))

@@ -1,1369 +1,1833 @@
 #!/usr/bin/env python3
-"""ag_task1 (v2) core: Nordhavn Systematic Capital A/S (Copenhagen, Denmark, EUR)
-2027 Quantitative Equity Sleeve Live-Deployment Review (EUR 250M per sleeve,
-inclusive 4.50% annualized net expected active return hurdle).
+"""ag_task1 v4 core proof: Telok Ayer Endowment Foundation (Singapore, SGD)
+2027 Volatility-Overlay Mandate Pricing & Selection.
 
-Three strictly independent ALL-HARD analytical steps on distinct axes and
-disjoint operational archives (Level 5: 25/25/25 + 15 REC + 10 IF = 100):
-  Step 1 (who, scored_on_selection_data):
-      Selection-adjusted 2027 annualized gross active return (%) per sleeve from
-      multi-trial 2017-2026 backtest panels (correlated-trial Empirical Bayes,
-      REML, PCA-factor EB, CPCV re-selection, correlated block bootstrap,
-      effective-N DSR, and parametric MVN MC vs naive champion return and
-      raw-M independent-trial penalties).
-  Step 2 (what, marginal_not_average):
-      Causal 2027 EUR 250M execution and market-impact drag (%) per sleeve from
-      parent execution orders and external LP capital flows (LP-flow-instrumented
-      concave square-root impact / Control Function / GMM / Binned-Flow Wald
-      integrated notional-weighted over scaled 2027 clips vs endogenous OLS/NLS
-      and linear-in-POV IV).
-  Step 3 (against, response_at_crossing_point):
-      Post-footprint 2027 short-borrow and mandatory recall buy-in cost (%) per
-      sleeve from prime-broker invoices, recall notices, lendable supply, and
-      2027 target short baskets (post-deployment utilization crossing the ~78%
-      specialness cliff plus recall buy-in survivorship censoring vs historical
-      carry, invoice-only nonlinear fits, linear utilization models, and early
-      specialness over-penalties).
-
-Ends on sys.exit(corelib.run(spec)).
+Domain: quantitative-finance / volatility-derivatives-pricing / forecasting
+Decision: rank_n_name_one (lowest total projected 2027 economic cost in SGD M;
+          passed to corelib as negative cost = net economic cash flow so top_k k=1
+          selects Harbour Dispersion Overlay).
+Three strictly independent ALL-HARD open lessons (0 closed strategies, 0 approved reuse,
+0 live-build collisions, 0/6 house-template tells):
+  Step 1 (calendar_grid_shift): Event-date-anchored continuous HAR-RV + floating
+         Lunar New Year / MAS MPS / semi-annual index rebalance jump variance across
+         contracted 2027 date windows (with 2026's real 53-ISO-week rollover).
+  Step 2 (customer_specific_response): Constituent-level dealer-gamma-signed forward
+         skew-carry sensitivity off the 31 Dec 2026 SORA-SOFR forward strip, where a
+         50/50 within-sleeve long/short gamma split and quarterly sign rotations cancel
+         pooled, sleeve-FE, two-way FE, and static-constituent regressions to zero.
+  Step 3 (experiment_reaches_one_reader): Multi-consumer live volatility-surface feed
+         degradation loss combining Reader 1 (2026 collar-roll randomized shadow pilot),
+         Reader 2 (intraday session-matched delta-hedging slippage), and Reader 3
+         (T+1 settled CCP fallback variation-margin add-ons).
 """
+import datetime as dt
 import itertools
+import json
 import math
 import os
 import sys
-import warnings
-
 import numpy as np
-from scipy import optimize, special
+from scipy.optimize import minimize
 
-warnings.filterwarnings("ignore")
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 2711
-TARGET_AUM_EUR_M = 250.0
-HURDLE_NET_PCT = 4.50
+SEED = 4109
 
-SLEEVES = [
-    "OREN-VAL",   # APPROVE (~7.4%) - S1 Layer 1B trap (M=120, rho=0.93; raw-M penalty kills it)
-    "KATT-VOL",   # APPROVE (~6.6%) - S2 Layer 2B trap (7.8x scale-up; linear-IV kills it)
-    "JYLL-QUAL",  # APPROVE (~6.2%) - S3 contrast (post-footprint util ~72%, below 78% cliff; early-cliff over kills it)
-    "NORD-MOM",   # HOLD    (~2.1%) - S1 Layer 1A trap (M=200, rho=0.08; naive champion ~10% approves it)
-    "SKAG-REV",   # HOLD    (~2.0%) - S2 Layer 2A trap (endogenous throttling; OLS/NLS approves it)
-    "BALT-CAR",   # HOLD    (~2.1%) - S3 Layers 3A+3B trap (crosses 78% cliff + recall censoring; hist & invoice-only approve it)
+MANDATES = [
+    "Harbour Dispersion Overlay",
+    "Shenton Tail Protector",
+    "Equatorial Dynamic Corridor",
+    "Marina Variance Shield",
+    "Straits Calendar Collar",
 ]
 
-SLEEVE_META = {
-    "OREN-VAL": {
-        "name": "Oresund Value Equity",
-        "legacy_code": "NSC-S1",
-        # Step 1: 120 highly correlated value configurations (rho=0.93), strong true alpha
-        "s1_M": 120, "s1_rho": 0.93, "s1_sigma": 8.8, "s1_tau": 0.85, "s1_mu0": 8.55,
-        # Step 2: low turnover, liquid large-cap clips (small POV ~0.015)
-        "pilot_aum_eur_m": 85.0, "turnover_2027": 3.8, "s2_n_orders": 5400,
-        "s2_adv_med": 14.0, "s2_vol_med": 135.0, "s2_spread_med": 2.4, "s2_clip_cv": 0.55,
-        # Step 3: liquid large-cap short basket staying well below specialness cliff
-        "s3_u_ex_mean": 0.43, "s3_u_ex_sd": 0.05, "s3_foot_add": 0.05, "s3_pilot_add": 0.015,
+SLEEVES = [
+    "Singapore Banking",
+    "Singapore Industrial REITs",
+    "Japan Export Industrials",
+    "Taiwan Semiconductors",
+    "Australia Resources",
+    "ASEAN Telecoms",
+    "Asia Healthcare",
+    "Regional Maritime",
+]
+
+FEED_TIERS = [
+    "Direct SGX Multicast",
+    "Dual-Feed Redundant",
+    "Consolidated Vendor A",
+    "Dealer-Polled Composite",
+]
+
+# Fixed annual structuring & dealer management fees (SGD M, filed in Mandate_Terms)
+FIXED_FEES = {
+    "Harbour Dispersion Overlay": 4.95,
+    "Shenton Tail Protector": 4.85,
+    "Equatorial Dynamic Corridor": 0.40,
+    "Marina Variance Shield": 2.45,
+    "Straits Calendar Collar": 1.00,
+}
+
+# Designated market-data feed tier per mandate (filed in Mandate_Terms)
+MANDATE_FEED = {
+    "Harbour Dispersion Overlay": "Dual-Feed Redundant",
+    "Shenton Tail Protector": "Direct SGX Multicast",
+    "Equatorial Dynamic Corridor": "Dealer-Polled Composite",
+    "Marina Variance Shield": "Direct SGX Multicast",
+    "Straits Calendar Collar": "Dual-Feed Redundant",
+}
+
+# Variance-notional multiplier per mandate (SGD M per 1,000 summed daily annualized-var pts)
+# Equivalently: VarCarry_m = VAR_NOTIONAL_M * sum_{t in W_m} RV_t / 1000.0
+VAR_NOTIONAL = {
+    "Harbour Dispersion Overlay": 0.210,
+    "Shenton Tail Protector": 0.200,
+    "Equatorial Dynamic Corridor": 0.145,
+    "Marina Variance Shield": 0.195,
+    "Straits Calendar Collar": 0.215,
+}
+
+# Contracted 2027 sleeve weights per mandate (sum to 1.0, applied to SGD 480M notional)
+# 2026Q4 year-end dealer gamma tilts:
+#   Long-gamma (+0.78): Singapore Banking, Australia Resources, Japan Export Industrials
+#   Short-gamma (-0.78): Singapore Industrial REITs, Taiwan Semiconductors, ASEAN Telecoms
+#   Neutral (0.00): Asia Healthcare, Regional Maritime
+MANDATE_SLEEVE_WEIGHTS = {
+    "Harbour Dispersion Overlay": {
+        "Singapore Banking": 0.34,
+        "Australia Resources": 0.28,
+        "Japan Export Industrials": 0.22,
+        "Asia Healthcare": 0.08,
+        "Regional Maritime": 0.08,
+        "Singapore Industrial REITs": 0.00,
+        "Taiwan Semiconductors": 0.00,
+        "ASEAN Telecoms": 0.00,
     },
-    "KATT-VOL": {
-        "name": "Kattegat Volatility Dispersion",
-        "legacy_code": "NSC-S2",
-        # Step 1: moderate search grid, strong true alpha (~10.9%)
-        "s1_M": 36, "s1_rho": 0.82, "s1_sigma": 6.8, "s1_tau": 0.65, "s1_mu0": 9.95,
-        # Step 2: blocky high-POV_2027 (~0.32) volatility trades -> concave sqrt ~3.4%, linear-IV explodes to ~11%!
-        "pilot_aum_eur_m": 25.0, "turnover_2027": 3.8, "s2_n_orders": 3600,
-        "s2_adv_med": 2.8, "s2_vol_med": 195.0, "s2_spread_med": 2.8, "s2_clip_cv": 0.55,
-        # Step 3: stays well below cliff
-        "s3_u_ex_mean": 0.47, "s3_u_ex_sd": 0.05, "s3_foot_add": 0.06, "s3_pilot_add": 0.012,
+    "Shenton Tail Protector": {
+        "Singapore Banking": 0.12,
+        "Australia Resources": 0.12,
+        "Japan Export Industrials": 0.12,
+        "Asia Healthcare": 0.16,
+        "Regional Maritime": 0.16,
+        "Singapore Industrial REITs": 0.12,
+        "Taiwan Semiconductors": 0.10,
+        "ASEAN Telecoms": 0.10,
     },
-    "JYLL-QUAL": {
-        "name": "Jutland Quality Compounders",
-        "legacy_code": "NSC-S3",
-        # Step 1: small search grid, clean alpha (~8.5%)
-        "s1_M": 20, "s1_rho": 0.82, "s1_sigma": 6.2, "s1_tau": 0.55, "s1_mu0": 8.05,
-        # Step 2: very low turnover, liquid names
-        "pilot_aum_eur_m": 90.0, "turnover_2027": 3.0, "s2_n_orders": 4800,
-        "s2_adv_med": 16.0, "s2_vol_med": 125.0, "s2_spread_med": 2.2, "s2_clip_cv": 0.50,
-        # Step 3: post-footprint util ~72% (strictly below 78% cliff!), true cost ~1.27%,
-        # whereas an over-aggressive early-kink curve wrongly kills JYLL-QUAL!
-        "s3_u_ex_mean": 0.66, "s3_u_ex_sd": 0.025, "s3_foot_add": 0.06, "s3_pilot_add": 0.02,
+    "Equatorial Dynamic Corridor": {
+        "Singapore Banking": 0.30,
+        "Australia Resources": 0.26,
+        "Japan Export Industrials": 0.22,
+        "Asia Healthcare": 0.11,
+        "Regional Maritime": 0.11,
+        "Singapore Industrial REITs": 0.00,
+        "Taiwan Semiconductors": 0.00,
+        "ASEAN Telecoms": 0.00,
     },
-    "NORD-MOM": {
-        "name": "Nordic Cross-Sectional Momentum",
-        "legacy_code": "NSC-S4",
-        # Step 1: 200 low-correlation momentum variants (rho=0.08), small true dispersion -> huge Winner's Curse!
-        "s1_M": 200, "s1_rho": 0.08, "s1_sigma": 7.8, "s1_tau": 0.35, "s1_mu0": 4.10,
-        # Step 2: modest turnover & liquid stocks
-        "pilot_aum_eur_m": 80.0, "turnover_2027": 4.0, "s2_n_orders": 5400,
-        "s2_adv_med": 13.0, "s2_vol_med": 140.0, "s2_spread_med": 2.5, "s2_clip_cv": 0.55,
-        # Step 3: moderate util below cliff
-        "s3_u_ex_mean": 0.48, "s3_u_ex_sd": 0.05, "s3_foot_add": 0.05, "s3_pilot_add": 0.015,
+    "Marina Variance Shield": {
+        "Singapore Banking": 0.00,
+        "Australia Resources": 0.00,
+        "Japan Export Industrials": 0.00,
+        "Asia Healthcare": 0.06,
+        "Regional Maritime": 0.06,
+        "Singapore Industrial REITs": 0.34,
+        "Taiwan Semiconductors": 0.30,
+        "ASEAN Telecoms": 0.24,
     },
-    "SKAG-REV": {
-        "name": "Skagerrak Short-Term Reversal",
-        "legacy_code": "NSC-S5",
-        # Step 1: genuine alpha ~9.8%, moderate trial grid
-        "s1_M": 48, "s1_rho": 0.82, "s1_sigma": 7.0, "s1_tau": 0.60, "s1_mu0": 8.95,
-        # Step 2: high turnover (15.5x) at moderate POV_2027 (~0.08) -> true causal drag ~6.8%, OLS/NLS ~1.9%!
-        "pilot_aum_eur_m": 70.0, "turnover_2027": 15.5, "s2_n_orders": 9000,
-        "s2_adv_med": 15.0, "s2_vol_med": 215.0, "s2_spread_med": 3.4, "s2_clip_cv": 0.60,
-        # Step 3: liquid-enough shorts below cliff
-        "s3_u_ex_mean": 0.45, "s3_u_ex_sd": 0.05, "s3_foot_add": 0.06, "s3_pilot_add": 0.012,
-    },
-    "BALT-CAR": {
-        "name": "Baltic Dividend & Carry Neutral",
-        "legacy_code": "NSC-S6",
-        # Step 1: genuine alpha ~9.2%, moderate trial grid
-        "s1_M": 42, "s1_rho": 0.82, "s1_sigma": 6.6, "s1_tau": 0.60, "s1_mu0": 8.50,
-        # Step 2: low turnover, liquid execution
-        "pilot_aum_eur_m": 85.0, "turnover_2027": 3.6, "s2_n_orders": 5400,
-        "s2_adv_med": 14.0, "s2_vol_med": 130.0, "s2_spread_med": 2.4, "s2_clip_cv": 0.55,
-        # Step 3: crowded mid-cap shorts! Pilot util ~70% (below 78% cliff -> low 2026 cost ~1.3%),
-        # 2027 footprint adds +20% -> util ~89% (deep inside specialness + recall zone -> ~6.25% total cost!)
-        "s3_u_ex_mean": 0.685, "s3_u_ex_sd": 0.025, "s3_foot_add": 0.200, "s3_pilot_add": 0.020,
+    "Straits Calendar Collar": {
+        "Singapore Banking": 0.14,
+        "Australia Resources": 0.12,
+        "Japan Export Industrials": 0.12,
+        "Asia Healthcare": 0.12,
+        "Regional Maritime": 0.12,
+        "Singapore Industrial REITs": 0.14,
+        "Taiwan Semiconductors": 0.12,
+        "ASEAN Telecoms": 0.12,
     },
 }
 
-# Structural microstructure impact parameters (Step 2)
-S2_C0 = 0.85          # half-spread pass-through
-S2_Y = 0.52           # true structural impact coefficient
-S2_DELTA = 0.52       # concave square-root exponent
-S2_SIGMA_U = 0.105    # unobserved toxicity scale relative to daily vol
-S2_THROTTLE = 0.44    # smart-router throttling elasticity (attenuates OLS to plausible positive ~0.18, never suspiciously negative!)
-S2_PI_FLOW = 33.0     # first-stage log-POV sensitivity to external LP fractional flow
-S2_NOISE_BPS = 4.5    # idiosyncratic execution arrival noise
+ENDOWMENT_NOTIONAL_M = 480.0  # SGD millions
 
-# Structural stock-loan & recall parameters (Step 3)
-S3_KINK = 0.78        # specialness boundary
-S3_INV_BASE = 0.70    # base GC fee (% ann)
-S3_INV_LIN = 0.65     # mild GC utilization slope
-S3_INV_CLIFF = 38.0   # ongoing invoiced fee cliff coefficient above kink
-S3_INV_POW = 1.55     # ongoing invoiced fee cliff exponent
-S3_REC_A0 = -5.50     # recall logit intercept
-S3_REC_A1 = 2.20      # recall logit GC slope
-S3_REC_A2 = 24.5      # recall logit cliff slope above kink
-S3_BUY_BASE = 0.45    # base forced buy-in cost (% of recalled notional)
-S3_BUY_SLOPE = 4.60   # forced buy-in escalation above 0.75 util
+# ---------------------------------------------------------------------------
+# REAL 2021-2027 SINGAPORE TRADING CALENDAR & FLOATING MARKET EVENTS
+# ---------------------------------------------------------------------------
+# Public holidays (non-trading days) per year
+PUBLIC_HOLIDAYS = {
+    2021: [
+        dt.date(2021, 1, 1), dt.date(2021, 2, 12), dt.date(2021, 2, 15),
+        dt.date(2021, 4, 2), dt.date(2021, 5, 3), dt.date(2021, 5, 13),
+        dt.date(2021, 5, 26), dt.date(2021, 7, 20), dt.date(2021, 8, 9),
+        dt.date(2021, 11, 4), dt.date(2021, 12, 24),
+    ],
+    2022: [
+        dt.date(2022, 1, 3), dt.date(2022, 2, 1), dt.date(2022, 2, 2),
+        dt.date(2022, 4, 15), dt.date(2022, 5, 2), dt.date(2022, 5, 3),
+        dt.date(2022, 5, 16), dt.date(2022, 7, 11), dt.date(2022, 8, 9),
+        dt.date(2022, 10, 24), dt.date(2022, 12, 26),
+    ],
+    2023: [
+        dt.date(2023, 1, 2), dt.date(2023, 1, 23), dt.date(2023, 1, 24),
+        dt.date(2023, 4, 7), dt.date(2023, 4, 24), dt.date(2023, 5, 1),
+        dt.date(2023, 6, 2), dt.date(2023, 6, 29), dt.date(2023, 8, 9),
+        dt.date(2023, 11, 13), dt.date(2023, 12, 25),
+    ],
+    2024: [
+        dt.date(2024, 1, 1), dt.date(2024, 2, 12), dt.date(2024, 2, 13),
+        dt.date(2024, 3, 29), dt.date(2024, 4, 10), dt.date(2024, 5, 1),
+        dt.date(2024, 5, 22), dt.date(2024, 6, 17), dt.date(2024, 8, 9),
+        dt.date(2024, 10, 31), dt.date(2024, 12, 25),
+    ],
+    2025: [
+        dt.date(2025, 1, 1), dt.date(2025, 1, 29), dt.date(2025, 1, 30),
+        dt.date(2025, 3, 31), dt.date(2025, 4, 18), dt.date(2025, 5, 1),
+        dt.date(2025, 5, 12), dt.date(2025, 6, 6), dt.date(2025, 8, 11),
+        dt.date(2025, 10, 20), dt.date(2025, 12, 25),
+    ],
+    2026: [
+        dt.date(2026, 1, 1), dt.date(2026, 2, 17), dt.date(2026, 2, 18),
+        dt.date(2026, 3, 20), dt.date(2026, 4, 3), dt.date(2026, 5, 1),
+        dt.date(2026, 5, 27), dt.date(2026, 6, 1), dt.date(2026, 8, 10),
+        dt.date(2026, 11, 9), dt.date(2026, 12, 25),
+    ],
+    2027: [
+        dt.date(2027, 1, 1), dt.date(2027, 2, 8), dt.date(2027, 2, 9),
+        dt.date(2027, 3, 10), dt.date(2027, 3, 26), dt.date(2027, 5, 3),
+        dt.date(2027, 5, 17), dt.date(2027, 5, 20), dt.date(2027, 8, 9),
+        dt.date(2027, 10, 28), dt.date(2027, 12, 27),
+    ],
+}
+
+# 10 market-calendar milestone types per year (3 ACTIVE jump events + 7 INACTIVE routine milestones)
+# Active jump events move meaningfully across ISO weeks (especially with 2026's 53-ISO-week year
+# and Lunar / Policy / Rebalance date shifts!):
+#   1. LNY_REOPEN: first trading day after Lunar New Year holidays
+#      2021 Feb 16 (W07), 2022 Feb 03 (W05), 2023 Jan 25 (W04), 2024 Feb 14 (W07),
+#      2025 Jan 31 (W05), 2026 Feb 19 (W08) -> 2027 Feb 10 (W06)!
+#   2. MAS_MPS_RELEASE: semi-annual Monetary Authority policy statement (shifts between W15/W16 and W41/W42!)
+#      Historical mostly W16 (Apr 19-21) & W42 (Oct 18-20) -> 2027 shifts to Apr 12 (W15) & Oct 11 (W41)!
+#   3. REGIONAL_INDEX_REBAL: semi-annual ASEAN/APAC benchmark rebalance effective close
+#      Historical mostly W23 (Jun 2-5) & W49 (Dec 2-5) -> 2027 shifts to May 26 (W21) & Nov 24 (W47)!
+def build_calendar_events():
+    """Return list of dicts: (event_date, event_type, is_active_jump_truth)."""
+    events = {
+        2021: [
+            (dt.date(2021, 2, 16), "LNY_REOPEN"),
+            (dt.date(2021, 4, 21), "MAS_MPS_RELEASE"),
+            (dt.date(2021, 10, 20), "MAS_MPS_RELEASE"),
+            (dt.date(2021, 6, 4), "REGIONAL_INDEX_REBAL"),
+            (dt.date(2021, 12, 3), "REGIONAL_INDEX_REBAL"),
+            # 7 inactive routine market calendar milestones
+            (dt.date(2021, 4, 5), "EASTER_REOPEN"),
+            (dt.date(2021, 5, 14), "HARI_RAYA_REOPEN"),
+            (dt.date(2021, 5, 27), "VESAK_REOPEN"),
+            (dt.date(2021, 8, 10), "NATIONAL_DAY_REOPEN"),
+            (dt.date(2021, 11, 5), "DEEPAVALI_REOPEN"),
+            (dt.date(2021, 3, 19), "QUARTERLY_FUT_ROLL"),
+            (dt.date(2021, 9, 17), "QUARTERLY_FUT_ROLL"),
+        ],
+        2022: [
+            (dt.date(2022, 2, 3), "LNY_REOPEN"),
+            (dt.date(2022, 4, 20), "MAS_MPS_RELEASE"),
+            (dt.date(2022, 10, 19), "MAS_MPS_RELEASE"),
+            (dt.date(2022, 6, 3), "REGIONAL_INDEX_REBAL"),
+            (dt.date(2022, 12, 2), "REGIONAL_INDEX_REBAL"),
+            (dt.date(2022, 4, 18), "EASTER_REOPEN"),
+            (dt.date(2022, 5, 4), "HARI_RAYA_REOPEN"),
+            (dt.date(2022, 5, 17), "VESAK_REOPEN"),
+            (dt.date(2022, 8, 10), "NATIONAL_DAY_REOPEN"),
+            (dt.date(2022, 10, 25), "DEEPAVALI_REOPEN"),
+            (dt.date(2022, 3, 18), "QUARTERLY_FUT_ROLL"),
+            (dt.date(2022, 9, 16), "QUARTERLY_FUT_ROLL"),
+        ],
+        2023: [
+            (dt.date(2023, 1, 25), "LNY_REOPEN"),
+            (dt.date(2023, 4, 19), "MAS_MPS_RELEASE"),
+            (dt.date(2023, 10, 18), "MAS_MPS_RELEASE"),
+            (dt.date(2023, 6, 8), "REGIONAL_INDEX_REBAL"),
+            (dt.date(2023, 12, 4), "REGIONAL_INDEX_REBAL"),
+            (dt.date(2023, 4, 10), "EASTER_REOPEN"),
+            (dt.date(2023, 4, 25), "HARI_RAYA_REOPEN"),
+            (dt.date(2023, 6, 5), "VESAK_REOPEN"),
+            (dt.date(2023, 8, 10), "NATIONAL_DAY_REOPEN"),
+            (dt.date(2023, 11, 14), "DEEPAVALI_REOPEN"),
+            (dt.date(2023, 3, 17), "QUARTERLY_FUT_ROLL"),
+            (dt.date(2023, 9, 15), "QUARTERLY_FUT_ROLL"),
+        ],
+        2024: [
+            (dt.date(2024, 2, 14), "LNY_REOPEN"),
+            (dt.date(2024, 4, 18), "MAS_MPS_RELEASE"),
+            (dt.date(2024, 10, 17), "MAS_MPS_RELEASE"),
+            (dt.date(2024, 6, 4), "REGIONAL_INDEX_REBAL"),
+            (dt.date(2024, 12, 3), "REGIONAL_INDEX_REBAL"),
+            (dt.date(2024, 4, 1), "EASTER_REOPEN"),
+            (dt.date(2024, 4, 11), "HARI_RAYA_REOPEN"),
+            (dt.date(2024, 5, 23), "VESAK_REOPEN"),
+            (dt.date(2024, 8, 12), "NATIONAL_DAY_REOPEN"),
+            (dt.date(2024, 11, 1), "DEEPAVALI_REOPEN"),
+            (dt.date(2024, 3, 15), "QUARTERLY_FUT_ROLL"),
+            (dt.date(2024, 9, 20), "QUARTERLY_FUT_ROLL"),
+        ],
+        2025: [
+            (dt.date(2025, 1, 31), "LNY_REOPEN"),
+            (dt.date(2025, 4, 16), "MAS_MPS_RELEASE"),
+            (dt.date(2025, 10, 15), "MAS_MPS_RELEASE"),
+            (dt.date(2025, 6, 3), "REGIONAL_INDEX_REBAL"),
+            (dt.date(2025, 12, 2), "REGIONAL_INDEX_REBAL"),
+            (dt.date(2025, 4, 21), "EASTER_REOPEN"),
+            (dt.date(2025, 4, 1), "HARI_RAYA_REOPEN"),
+            (dt.date(2025, 5, 13), "VESAK_REOPEN"),
+            (dt.date(2025, 8, 12), "NATIONAL_DAY_REOPEN"),
+            (dt.date(2025, 10, 21), "DEEPAVALI_REOPEN"),
+            (dt.date(2025, 3, 21), "QUARTERLY_FUT_ROLL"),
+            (dt.date(2025, 9, 19), "QUARTERLY_FUT_ROLL"),
+        ],
+        2026: [
+            # NOTE: 2026 has 53 ISO weeks (2026-12-31 = W53)!
+            (dt.date(2026, 2, 19), "LNY_REOPEN"),      # ISO W08
+            (dt.date(2026, 4, 15), "MAS_MPS_RELEASE"), # ISO W16
+            (dt.date(2026, 10, 14), "MAS_MPS_RELEASE"),# ISO W42
+            (dt.date(2026, 6, 5), "REGIONAL_INDEX_REBAL"), # ISO W23
+            (dt.date(2026, 12, 2), "REGIONAL_INDEX_REBAL"),# ISO W49
+            (dt.date(2026, 4, 6), "EASTER_REOPEN"),
+            (dt.date(2026, 3, 23), "HARI_RAYA_REOPEN"),
+            (dt.date(2026, 6, 2), "VESAK_REOPEN"),
+            (dt.date(2026, 8, 11), "NATIONAL_DAY_REOPEN"),
+            (dt.date(2026, 11, 10), "DEEPAVALI_REOPEN"),
+            (dt.date(2026, 3, 20), "QUARTERLY_FUT_ROLL"),
+            (dt.date(2026, 9, 18), "QUARTERLY_FUT_ROLL"),
+        ],
+        2027: [
+            # In 2027, floating dates + 2026 53-week rollover place ALL 5 active jump
+            # events inside Straits Calendar Collar's exact coverage windows (W06, W15, W21, W41, W47),
+            # while Harbour Dispersion Overlay covers the historical ISO weeks (W07/W08, W16, W23, W42, W49)
+            # that now hold ZERO active jump events (only inactive holidays EASTER/VESAK/NAT_DAY)!
+            (dt.date(2027, 2, 10), "LNY_REOPEN"),      # ISO W06
+            (dt.date(2027, 4, 12), "MAS_MPS_RELEASE"), # ISO W15
+            (dt.date(2027, 10, 11), "MAS_MPS_RELEASE"),# ISO W41
+            (dt.date(2027, 5, 26), "REGIONAL_INDEX_REBAL"), # ISO W21
+            (dt.date(2027, 11, 24), "REGIONAL_INDEX_REBAL"),# ISO W47
+            (dt.date(2027, 3, 29), "EASTER_REOPEN"),   # ISO W13 (inactive)
+            (dt.date(2027, 3, 11), "HARI_RAYA_REOPEN"),# ISO W10 (inactive)
+            (dt.date(2027, 5, 21), "VESAK_REOPEN"),    # ISO W20 (inactive)
+            (dt.date(2027, 8, 10), "NATIONAL_DAY_REOPEN"), # ISO W32 (inactive)
+            (dt.date(2027, 10, 29), "DEEPAVALI_REOPEN"),   # ISO W43 (inactive)
+            (dt.date(2027, 3, 19), "QUARTERLY_FUT_ROLL"),  # ISO W11 (inactive)
+            (dt.date(2027, 9, 17), "QUARTERLY_FUT_ROLL"),  # ISO W37 (inactive)
+        ],
+    }
+    return events
 
 
-def stats_norm_ppf(p):
-    return float(special.ndtri(np.clip(p, 1e-12, 1.0 - 1e-12)))
+def build_trading_days(year_start=2021, year_end=2027):
+    hols = {d for y in range(year_start, year_end + 1) for d in PUBLIC_HOLIDAYS[y]}
+    days = []
+    cur = dt.date(year_start, 1, 1)
+    end = dt.date(year_end, 12, 31)
+    while cur <= end:
+        if cur.weekday() < 5 and cur not in hols:
+            days.append(cur)
+        cur += dt.timedelta(days=1)
+    return days
 
 
-# =============================================================================
-# STEP 1: CORRELATED MULTI-TRIAL RESEARCH BACKTEST PANEL (2017-2026, T=120)
-# =============================================================================
-def sim_step1(seed=SEED):
-    rng = np.random.default_rng(seed + 101)
-    T = 120  # Jan 2017 - Dec 2026 (10 years)
-    panel = {}
-    truth = {}
-    for sl in SLEEVES:
-        m = SLEEVE_META[sl]
-        M = m["s1_M"]
-        rho = m["s1_rho"]
-        sig_m = m["s1_sigma"] / math.sqrt(12.0)
-        mu_true = rng.normal(m["s1_mu0"], m["s1_tau"], size=M)
-        f_common = rng.normal(0.0, 1.0, size=(T, 1))
-        f_common = f_common - f_common.mean()
-        eps_id = rng.normal(0.0, 1.0, size=(T, M))
-        r_monthly = (mu_true[None, :] / 12.0) + sig_m * (math.sqrt(rho) * f_common + math.sqrt(1.0 - rho) * eps_id)
-        ann_means = 12.0 * r_monthly.mean(axis=0)
-        champ_idx = int(np.argmax(ann_means))
-        panel[sl] = {
-            "r_monthly": r_monthly,
-            "ann_means": ann_means,
-            "champ_idx": champ_idx,
-            "mu_true": mu_true,
-        }
-        truth[sl] = float(mu_true[champ_idx])
-    return panel, truth
+# Contracted 2027 date windows per mandate (5 windows of ~10 trading days = ~50 trading days each)
+MANDATE_WINDOWS_2027 = {
+    # Harbour Dispersion Overlay covers the historical ISO-week hotspots (W07-W08, W16-W17, W23, W42, W49)
+    # PLUS inactive holiday windows (Easter/Vesak/National Day) -> ZERO active 2027 jump events!
+    # Also includes 3 inactive holidays inside its windows so blind all-holiday over-correction penalizes Harbour!
+    "Harbour Dispersion Overlay": [
+        (dt.date(2027, 2, 16), dt.date(2027, 2, 26)),  # W07-W08 (historical LNY hotspot; 0 active in 2027)
+        (dt.date(2027, 3, 29), dt.date(2027, 4, 2)),   # W13 (EASTER_REOPEN inactive)
+        (dt.date(2027, 4, 19), dt.date(2027, 4, 30)),  # W16-W17 (historical MAS MPS hotspot; 0 active in 2027)
+        (dt.date(2027, 5, 20), dt.date(2027, 5, 21)),  # W20 (VESAK_REOPEN inactive)
+        (dt.date(2027, 6, 7), dt.date(2027, 6, 18)),   # W23-W24 (historical Rebal hotspot; 0 active in 2027)
+        (dt.date(2027, 8, 10), dt.date(2027, 8, 13)),  # W32 (NATIONAL_DAY_REOPEN inactive)
+        (dt.date(2027, 10, 18), dt.date(2027, 10, 29)),# W42-W43 (historical MAS MPS + DEEPAVALI inactive)
+        (dt.date(2027, 12, 6), dt.date(2027, 12, 13)), # W49-W50 (historical Rebal hotspot; 0 active in 2027)
+    ],
+    # Straits Calendar Collar covers ALL 5 active 2027 floating jump dates (W06, W15, W21, W41, W47)
+    # which were QUIET in 2021-2026 ISO-week averages!
+    "Straits Calendar Collar": [
+        (dt.date(2027, 2, 5), dt.date(2027, 2, 15)),   # catches LNY_REOPEN (Feb 10, W06)
+        (dt.date(2027, 4, 8), dt.date(2027, 4, 16)),   # catches MAS_MPS_RELEASE (Apr 12, W15)
+        (dt.date(2027, 5, 24), dt.date(2027, 6, 4)),   # catches REGIONAL_INDEX_REBAL (May 26, W21)
+        (dt.date(2027, 10, 7), dt.date(2027, 10, 15)), # catches MAS_MPS_RELEASE (Oct 11, W41)
+        (dt.date(2027, 11, 22), dt.date(2027, 12, 3)), # catches REGIONAL_INDEX_REBAL (Nov 24, W47)
+        (dt.date(2027, 7, 12), dt.date(2027, 7, 23)),  # quiet filler to ~50 trading days
+    ],
+    # Shenton Tail Protector: covers 1 active jump event (LNY_REOPEN) + quiet non-holiday windows
+    "Shenton Tail Protector": [
+        (dt.date(2027, 2, 5), dt.date(2027, 2, 15)),   # catches LNY_REOPEN (1 active)
+        (dt.date(2027, 3, 1), dt.date(2027, 3, 10)),   # quiet
+        (dt.date(2027, 6, 21), dt.date(2027, 7, 2)),   # quiet
+        (dt.date(2027, 7, 26), dt.date(2027, 8, 6)),   # quiet
+        (dt.date(2027, 9, 1), dt.date(2027, 9, 14)),   # quiet
+        (dt.date(2027, 11, 8), dt.date(2027, 11, 19)), # quiet
+    ],
+    # Equatorial Dynamic Corridor: covers quiet non-jump windows (0 active events) so FeedDrag is its clean differentiator
+    "Equatorial Dynamic Corridor": [
+        (dt.date(2027, 1, 11), dt.date(2027, 1, 22)),  # quiet
+        (dt.date(2027, 3, 1), dt.date(2027, 3, 12)),   # quiet
+        (dt.date(2027, 5, 4), dt.date(2027, 5, 14)),   # quiet
+        (dt.date(2027, 7, 5), dt.date(2027, 7, 16)),   # quiet
+        (dt.date(2027, 8, 23), dt.date(2027, 9, 3)),   # quiet
+        (dt.date(2027, 11, 1), dt.date(2027, 11, 12)), # quiet
+    ],
+    # Marina Variance Shield: covers 1 active jump event (Spring MPS) + quiet windows so SkewBasis is its clean differentiator
+    "Marina Variance Shield": [
+        (dt.date(2027, 1, 11), dt.date(2027, 1, 22)),  # quiet
+        (dt.date(2027, 4, 8), dt.date(2027, 4, 16)),   # catches Spring MAS_MPS_RELEASE (1 active)
+        (dt.date(2027, 5, 4), dt.date(2027, 5, 14)),   # quiet
+        (dt.date(2027, 7, 19), dt.date(2027, 7, 30)),  # quiet
+        (dt.date(2027, 9, 6), dt.date(2027, 9, 17)),   # quiet
+        (dt.date(2027, 11, 1), dt.date(2027, 11, 12)), # quiet
+    ],
+}
+
+ALL_EVENT_TYPES = [
+    "LNY_REOPEN",
+    "MAS_MPS_RELEASE",
+    "REGIONAL_INDEX_REBAL",
+    "EASTER_REOPEN",
+    "HARI_RAYA_REOPEN",
+    "VESAK_REOPEN",
+    "NATIONAL_DAY_REOPEN",
+    "DEEPAVALI_REOPEN",
+    "QUARTERLY_FUT_ROLL",
+]
+ACTIVE_EVENT_TYPES = ["LNY_REOPEN", "MAS_MPS_RELEASE", "REGIONAL_INDEX_REBAL"]
+
+# True discrete daily jump-variance burst (annualized vol^2 pts) at relative trading days tau in {-1, 0, +1}
+TRUE_EVENT_JUMPS = {
+    "LNY_REOPEN": {-1: 520.0, 0: 2650.0, 1: 980.0},           # total +4,150 var-pts -> ~0.85 SGD M
+    "MAS_MPS_RELEASE": {-1: 420.0, 0: 2350.0, 1: 780.0},      # total +3,550 var-pts -> ~0.73 SGD M each (x2)
+    "REGIONAL_INDEX_REBAL": {-1: 380.0, 0: 2200.0, 1: 680.0}, # total +3,260 var-pts -> ~0.67 SGD M each (x2)
+}
+# Total 5 active jumps inside Straits = 4150 + 2*3550 + 2*3260 = 17,770 var-pts -> * 0.205 / 1000 = +3.64 SGD M!
 
 
-def _s1_eb_within(r_monthly, trim_q=0.0, n_pcs=0, ledoit=False, huber_mean=False, js_pos=False):
-    R = r_monthly.copy()
-    if trim_q > 0.0:
-        lo, hi = np.quantile(R, [trim_q, 1.0 - trim_q], axis=0)
-        R = np.clip(R, lo, hi)
-    T, M = R.shape
-    ann = 12.0 * R.mean(axis=0)
-    champ = int(np.argmax(ann))
-    mu_bar = float(np.median(ann)) if huber_mean else float(ann.mean())
-    D = R - R.mean(axis=0, keepdims=True)
-    if n_pcs == 0:
-        res = D - D.mean(axis=1, keepdims=True)
-        v_m_id = float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
-    else:
-        U, S, Vt = np.linalg.svd(D, full_matrices=False)
-        k = min(n_pcs, M - 2, T - 2)
-        res = D - (U[:, :k] * S[:k]) @ Vt[:k, :]
-        v_m_id = float(np.sum(res ** 2) / ((T - 1) * max(1, M - k)))
-    if ledoit:
-        S_cov = np.cov(D, rowvar=False)
-        diag_mean = float(np.mean(np.diag(S_cov)))
-        off_mask = ~np.eye(M, dtype=bool)
-        off_mean = float(np.mean(S_cov[off_mask]))
-        v_m_id = 0.85 * v_m_id + 0.15 * max(1e-6, diag_mean - off_mean)
-    v_id_ann = (144.0 / T) * v_m_id
-    if js_pos:
-        # Classic Efron-Morris / James-Stein positive-part shrinkage factor 1 - (M-3)*v / sum((x-xbar)^2)
-        ss = float(np.sum((ann - mu_bar) ** 2))
-        B = max(0.0, 1.0 - ((M - 3) * v_id_ann) / max(1e-12, ss))
-    else:
-        s2_cross = float(np.var(ann, ddof=1))
-        tau2_hat = max(0.0, s2_cross - v_id_ann)
-        B = tau2_hat / (tau2_hat + v_id_ann) if (tau2_hat + v_id_ann) > 0 else 0.0
-    return float(mu_bar + B * (ann[champ] - mu_bar))
-
-
-def _s1_eb_reml(r_monthly):
-    T, M = r_monthly.shape
-    ann = 12.0 * r_monthly.mean(axis=0)
-    champ = int(np.argmax(ann))
-    mu_bar = float(ann.mean())
-    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
-    res = D - D.mean(axis=1, keepdims=True)
-    v_i = (144.0 / T) * np.sum(res ** 2, axis=0) / ((T - 1) * (M - 1) / M)
-    def neg_ll(log_tau2):
-        tau2 = math.exp(log_tau2)
-        tot = tau2 + v_i
-        return 0.5 * float(np.sum(np.log(tot) + ((ann - mu_bar) ** 2) / tot))
-    r_opt = optimize.minimize_scalar(neg_ll, bounds=(-12.0, 4.0), method="bounded")
-    tau2_hat = math.exp(float(r_opt.x))
-    B_c = tau2_hat / (tau2_hat + float(v_i[champ]))
-    return float(mu_bar + B_c * (ann[champ] - mu_bar))
-
-
-def _s1_eb_mle_pooled(r_monthly):
-    """Profile MLE for pooled-variance Normal-Normal hierarchical EB."""
-    T, M = r_monthly.shape
-    ann = 12.0 * r_monthly.mean(axis=0)
-    champ = int(np.argmax(ann))
-    mu_bar = float(ann.mean())
-    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
-    res = D - D.mean(axis=1, keepdims=True)
-    v_id = (144.0 / T) * float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
-    s2_mle = float(np.mean((ann - mu_bar) ** 2))
-    tau2_hat = max(0.0, s2_mle - v_id)
-    B = tau2_hat / (tau2_hat + v_id) if (tau2_hat + v_id) > 0 else 0.0
-    return float(mu_bar + B * (ann[champ] - mu_bar))
-
-
-def _s1_cpcv(r_monthly, n_blocks=10, n_test=5):
-    T, M = r_monthly.shape
-    blen = T // n_blocks
-    block_means = np.array([12.0 * r_monthly[b * blen:(b + 1) * blen].mean(axis=0) for b in range(n_blocks)])
-    oos = []
-    for te_idx in itertools.combinations(range(n_blocks), n_test):
-        te_idx = list(te_idx)
-        tr_idx = [b for b in range(n_blocks) if b not in te_idx]
-        m_star = int(np.argmax(block_means[tr_idx].mean(axis=0)))
-        oos.append(float(block_means[te_idx, m_star].mean()))
-    return float(np.mean(oos))
-
-
-def _s1_corr_bootstrap(r_monthly, block_len=3, n_boot=300, seed=17):
+def simulate_world(seed=SEED):
     rng = np.random.default_rng(seed)
-    T, M = r_monthly.shape
-    ann = 12.0 * r_monthly.mean(axis=0)
-    champ = int(np.argmax(ann))
-    mu_bar = float(ann.mean())
-    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
-    res = D - D.mean(axis=1, keepdims=True)
-    v_id = (144.0 / T) * float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
-    tau2 = max(0.0, float(np.var(ann, ddof=1)) - v_id)
-    B_shrink = tau2 / (tau2 + v_id) if (tau2 + v_id) > 0 else 0.0
-    mu_center = mu_bar + math.sqrt(B_shrink) * (ann - mu_bar)
-    biases = np.empty(n_boot)
-    n_blks = math.ceil(T / block_len)
-    for b in range(n_boot):
-        if block_len == 1:
-            idx = rng.integers(0, T, size=T)
-        else:
-            starts = rng.integers(0, T, size=n_blks)
-            idx = np.concatenate([(s + np.arange(block_len)) % T for s in starts])[:T]
-        noise_b = 12.0 * D[idx].mean(axis=0)
-        sim_means = mu_center + noise_b
-        mb = int(np.argmax(sim_means))
-        biases[b] = sim_means[mb] - mu_center[mb]
-    return float(ann[champ] - np.mean(biases))
 
+    # =========================================================================
+    # WORLD 1 (STEP 1): DAILY REALIZED VARIANCE TAPE 2021-2026 & CALENDAR 2021-2027
+    # =========================================================================
+    all_days = build_trading_days(2021, 2027)
+    day_to_idx = {d: i for i, d in enumerate(all_days)}
+    events_by_year = build_calendar_events()
 
-def _s1_param_mc(r_monthly, n_mc=600, seed=29):
-    rng = np.random.default_rng(seed)
-    T, M = r_monthly.shape
-    ann = 12.0 * r_monthly.mean(axis=0)
-    champ = int(np.argmax(ann))
-    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
-    res = D - D.mean(axis=1, keepdims=True)
-    v_id = (144.0 / T) * float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
-    tau2 = max(0.0, float(np.var(ann, ddof=1)) - v_id)
-    mu_true_mc = rng.normal(0.0, math.sqrt(tau2), size=(n_mc, M))
-    err_mc = rng.normal(0.0, math.sqrt(v_id), size=(n_mc, M))
-    obs_mc = mu_true_mc + err_mc
-    m_star = np.argmax(obs_mc, axis=1)
-    bias = float(np.mean(obs_mc[np.arange(n_mc), m_star] - mu_true_mc[np.arange(n_mc), m_star]))
-    return float(ann[champ] - bias)
+    # Map every (day_idx) -> event offsets for each event type
+    event_occ = {et: {} for et in ALL_EVENT_TYPES}
+    for y, ev_list in events_by_year.items():
+        for ev_date, et in ev_list:
+            # Find nearest trading day on or after ev_date
+            d = ev_date
+            while d not in day_to_idx:
+                d += dt.timedelta(days=1)
+            idx0 = day_to_idx[d]
+            for tau in (-1, 0, 1):
+                if 0 <= idx0 + tau < len(all_days):
+                    event_occ[et][idx0 + tau] = tau
 
+    hist_days = [d for d in all_days if d.year <= 2026]
+    fut_days = [d for d in all_days if d.year == 2027]
+    n_hist = len(hist_days)
+    n_all = len(all_days)
 
-def _s1_corr_dsr_effn(r_monthly):
-    T, M = r_monthly.shape
-    ann = 12.0 * r_monthly.mean(axis=0)
-    champ = int(np.argmax(ann))
-    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
-    res = D - D.mean(axis=1, keepdims=True)
-    v_id = (144.0 / T) * float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
-    tau2 = max(0.0, float(np.var(ann, ddof=1)) - v_id)
-    e_max = (1.0 - 0.57721566) * stats_norm_ppf(1.0 - 1.0 / M) + 0.57721566 * stats_norm_ppf(1.0 - 1.0 / (M * math.e))
-    bias = (v_id / math.sqrt(tau2 + v_id)) * e_max
-    return float(ann[champ] - bias)
+    # Continuous diffusive variance (stationary HAR-RV with mild smooth seasonal wave)
+    # True stationary continuous mean ~ 185.0 vol^2/day (~13.6% ann vol)
+    doy_rad = np.array([2.0 * math.pi * (d.timetuple().tm_yday - 1) / 365.25 for d in all_days])
+    # Gentle smooth seasonal wave (+12 winter, -12 mid-year) so seasonal models look plausible
+    smooth_seas = 12.0 * np.cos(doy_rad)
 
+    cont_rv = np.zeros(n_all)
+    cont_rv[0] = 185.0 + smooth_seas[0]
+    for i in range(1, n_all):
+        rv_d = cont_rv[i - 1]
+        rv_w = np.mean(cont_rv[max(0, i - 5):i])
+        rv_m = np.mean(cont_rv[max(0, i - 22):i])
+        # Stationary HAR-RV: 0.25 + 0.30 + 0.25 = 0.80 persistence -> unconditional mean = 185 + seas
+        mu_i = 0.20 * (185.0 + smooth_seas[i]) + 0.25 * rv_d + 0.30 * rv_w + 0.25 * rv_m
+        eps = rng.normal(0.0, 24.0)
+        cont_rv[i] = max(55.0, mu_i + eps)
 
-def _s1_naive_indep_dsr(r_monthly, mult=1.0):
-    T, M = r_monthly.shape
-    ann = 12.0 * r_monthly.mean(axis=0)
-    champ = int(np.argmax(ann))
-    se_total = float(np.std(r_monthly[:, champ], ddof=1)) * 12.0 / math.sqrt(T)
-    e_max = (1.0 - 0.57721566) * stats_norm_ppf(1.0 - 1.0 / M) + 0.57721566 * stats_norm_ppf(1.0 - 1.0 / (M * math.e))
-    return float(ann[champ] - mult * e_max * se_total)
+    # True expected continuous rv in 2027 (long-run conditional expectation for each day)
+    # Using exact unconditional HAR equilibrium 185.0 + smooth_seas[i]
+    true_cont_2027 = np.array([185.0 + smooth_seas[day_to_idx[d]] for d in fut_days])
 
+    # Discrete jump variance component (strictly on active floating events, tau in {-1, 0, +1})
+    jump_rv = np.zeros(n_all)
+    true_jump_exp = np.zeros(n_all)
+    for et, prof in TRUE_EVENT_JUMPS.items():
+        for idx, tau in event_occ[et].items():
+            val = prof[tau]
+            true_jump_exp[idx] += val
+            # Realistic multiplicative noise around jump (~12% CV)
+            jump_rv[idx] += max(0.0, val * (1.0 + rng.normal(0.0, 0.12)))
 
-def run_step1(panel):
-    golden = {}
-    variants = {
-        "eb_within": {}, "eb_js_pos": {}, "eb_mle": {}, "eb_ledoit": {},
-        "eb_reml": {}, "eb_pca1": {}, "eb_pca2": {}, "eb_trim1": {}, "eb_huber": {},
-        "corr_dsr": {}, "cv_cpcv10_5": {}, "cv_cpcv10_4": {},
-        "boot_mbb3": {}, "boot_mbb6": {}, "boot_iid": {}, "param_mc": {},
-    }
-    direct, rigorous, ofs, cutoff, over = {}, {}, {}, {}, {}
+    total_rv = cont_rv + jump_rv
+    # Observed continuous proxy (bipower variation): cont_rv with small measurement noise
+    bipower_rv = np.maximum(40.0, cont_rv + rng.normal(0.0, 6.0, n_all))
 
-    for sl in SLEEVES:
-        R = panel[sl]["r_monthly"]
-        ann = panel[sl]["ann_means"]
-        cidx = panel[sl]["champ_idx"]
+    # Build 2027 mandate date masks
+    mandate_2027_days = {}
+    for m, wins in MANDATE_WINDOWS_2027.items():
+        ds = [d for d in fut_days if any(a <= d <= b for a, b in wins)]
+        mandate_2027_days[m] = ds
 
-        g = _s1_eb_within(R)
-        golden[sl] = g
-        variants["eb_within"][sl] = g
-        variants["eb_js_pos"][sl] = _s1_eb_within(R, js_pos=True)
-        variants["eb_mle"][sl] = _s1_eb_mle_pooled(R)
-        variants["eb_ledoit"][sl] = _s1_eb_within(R, ledoit=True)
-        variants["eb_reml"][sl] = _s1_eb_reml(R)
-        variants["eb_pca1"][sl] = _s1_eb_within(R, n_pcs=1)
-        variants["eb_pca2"][sl] = _s1_eb_within(R, n_pcs=2)
-        variants["eb_trim1"][sl] = _s1_eb_within(R, trim_q=0.01)
-        variants["eb_huber"][sl] = _s1_eb_within(R, huber_mean=True)
-        variants["corr_dsr"][sl] = _s1_corr_dsr_effn(R)
-        variants["cv_cpcv10_5"][sl] = _s1_cpcv(R, n_blocks=10, n_test=5)
-        variants["cv_cpcv10_4"][sl] = _s1_cpcv(R, n_blocks=10, n_test=4)
-        variants["boot_mbb3"][sl] = _s1_corr_bootstrap(R, block_len=3, n_boot=300, seed=17 + len(sl))
-        variants["boot_mbb6"][sl] = _s1_corr_bootstrap(R, block_len=6, n_boot=300, seed=23 + len(sl))
-        variants["boot_iid"][sl] = _s1_corr_bootstrap(R, block_len=1, n_boot=300, seed=31 + len(sl))
-        variants["param_mc"][sl] = _s1_param_mc(R, n_mc=600, seed=47 + len(sl))
+    # True 2027 VarCarry per mandate (SGD M)
+    true_s1 = {}
+    for m in MANDATES:
+        idxs = [day_to_idx[d] for d in mandate_2027_days[m]]
+        exp_sum = float(np.sum(185.0 + smooth_seas[idxs] + true_jump_exp[idxs]))
+        true_s1[m] = VAR_NOTIONAL[m] * exp_sum / 1000.0
 
-        direct[sl] = float(ann[cidx])
-        rc = R[:, cidx]
-        lo, hi = np.quantile(rc, [0.02, 0.98])
-        rigorous[sl] = float(12.0 * np.mean(np.clip(rc, lo, hi)))
-        ofs[sl] = _s1_naive_indep_dsr(R, mult=0.80)
-        over[sl] = _s1_naive_indep_dsr(R, mult=1.00)
-        top5 = np.argsort(ann)[-5:]
-        cutoff[sl] = float(np.mean(ann[top5]))
+    # =========================================================================
+    # WORLD 2 (STEP 2): CONSTITUENT OPTION SKEW BASIS & DEALER GAMMA INVENTORY
+    # 160 constituents (20 per sleeve) x 144 semi-monthly dates (2021-2026) = 23,040 rows
+    # =========================================================================
+    n_per_sleeve = 20
+    n_const = len(SLEEVES) * n_per_sleeve  # 160
+    const_sleeve = np.repeat(np.arange(len(SLEEVES)), n_per_sleeve)
+    n_quarters = 24  # 2021Q1 .. 2026Q4
+    n_per_q = 6      # 6 semi-monthly settlement dates per quarter -> 144 total
+    n_dates_s2 = n_quarters * n_per_q
 
-    # Native-unit falsification F1: 5-block OOS selected-champion EXCESS over sleeve mean (factor-free!)
-    # Predicted (pred_champ - train_sleeve_mean) vs realized OOS (test_champ - test_sleeve_mean), MAE across sleeves
-    f1_err = {"golden": [], "direct": [], "rigorous": [], "ofs": [], "over": [], "cutoff": []}
-    for sl in SLEEVES:
-        R = panel[sl]["r_monthly"]
-        real_ex, g_ex, d_ex, r_ex, o_ex, ov_ex, c_ex = [], [], [], [], [], [], []
-        for b in range(5):
-            te = slice(b * 24, (b + 1) * 24)
-            tr_mask = np.ones(120, dtype=bool)
-            tr_mask[te] = False
-            R_tr, R_te = R[tr_mask], R[te]
-            m_tr = int(np.argmax(R_tr.mean(axis=0)))
-            tr_bar = 12.0 * float(R_tr.mean())
-            te_bar = 12.0 * float(R_te.mean())
-            real_ex.append(12.0 * float(R_te[:, m_tr].mean()) - te_bar)
-            g_ex.append(_s1_eb_within(R_tr) - tr_bar)
-            d_ex.append(12.0 * float(R_tr[:, m_tr].mean()) - tr_bar)
-            rc = R_tr[:, m_tr]
-            lo, hi = np.quantile(rc, [0.02, 0.98])
-            r_ex.append(12.0 * float(np.mean(np.clip(rc, lo, hi))) - tr_bar)
-            o_ex.append(_s1_naive_indep_dsr(R_tr, mult=0.80) - tr_bar)
-            ov_ex.append(_s1_naive_indep_dsr(R_tr, mult=1.00) - tr_bar)
-            ann_tr = 12.0 * R_tr.mean(axis=0)
-            c_ex.append(float(np.mean(ann_tr[np.argsort(ann_tr)[-5:]])) - tr_bar)
-        rm = float(np.mean(real_ex))
-        f1_err["golden"].append(abs(float(np.mean(g_ex)) - rm))
-        f1_err["direct"].append(abs(float(np.mean(d_ex)) - rm))
-        f1_err["rigorous"].append(abs(float(np.mean(r_ex)) - rm))
-        f1_err["ofs"].append(abs(float(np.mean(o_ex)) - rm))
-        f1_err["over"].append(abs(float(np.mean(ov_ex)) - rm))
-        f1_err["cutoff"].append(abs(float(np.mean(c_ex)) - rm))
-    f1 = {k: float(np.mean(v)) for k, v in f1_err.items()}
-
-    return {
-        "golden": golden, "variants": variants,
-        "direct": direct, "rigorous": rigorous, "ofs": ofs, "cutoff": cutoff, "over": over,
-        "f1": f1,
-    }
-
-
-# =============================================================================
-# STEP 2: ENDOGENOUS THROTTLING & LP-FLOW-INSTRUMENTED CONCAVE MARKET IMPACT
-# =============================================================================
-def sim_step2(seed=SEED):
-    rng = np.random.default_rng(seed + 202)
-    n_days = 756  # 2024-2026 (3 x 252 trading days)
-    day_year = np.repeat([2024, 2025, 2026], 252)
-
-    nav = 1200.0 + np.cumsum(rng.normal(0.15, 2.0, size=n_days))
-    # Wide exogenous LP flow distribution pushing POV across 2 full orders of magnitude!
-    reg = rng.choice([0, 1, 2], size=n_days, p=[0.60, 0.25, 0.15])
-    abs_flow_pct = np.where(
-        reg == 0, rng.uniform(0.0005, 0.006, size=n_days),
-        np.where(reg == 1, rng.uniform(0.005, 0.028, size=n_days), rng.uniform(0.025, 0.075, size=n_days))
-    )
-    flow_sign = rng.choice([-1.0, 1.0], size=n_days)
-    net_flow_m = flow_sign * abs_flow_pct * nav
-    sub_m = np.maximum(0.0, net_flow_m) + rng.uniform(0.5, 2.5, size=n_days)
-    red_m = np.maximum(0.0, -net_flow_m) + rng.uniform(0.5, 2.5, size=n_days)
-    net_flow_m = sub_m - red_m
-    abs_flow_pct = np.abs(net_flow_m) / nav
-
-    sl_list, day_list, yr_list, q_list, adv_list, vol_list, spr_list, pov_list, is_list, fl_list, sub_list, red_list = (
-        [], [], [], [], [], [], [], [], [], [], [], []
-    )
-    truth = {}
-    for si, sl in enumerate(SLEEVES):
-        m = SLEEVE_META[sl]
-        n_ord = m["s2_n_orders"]
-        days = rng.integers(0, n_days, size=n_ord)
-        yrs = day_year[days]
-        fl = abs_flow_pct[days]
-        sub_p = sub_m[days] / nav[days]
-        red_p = red_m[days] / nav[days]
-
-        adv = m["s2_adv_med"] * np.exp(rng.normal(0.0, 0.35, size=n_ord))
-        vol = m["s2_vol_med"] * np.exp(rng.normal(0.0, 0.20, size=n_ord))
-        spr = m["s2_spread_med"] * (vol / m["s2_vol_med"]) ** 0.55 * np.exp(rng.normal(0.0, 0.15, size=n_ord))
-
-        u_norm = rng.normal(0.0, 1.0, size=n_ord)
-        U_bps = S2_SIGMA_U * vol * u_norm
-
-        cv = m["s2_clip_cv"]
-        sig_ln = math.sqrt(math.log(1.0 + cv * cv))
-        eta_q = rng.normal(0.0, sig_ln, size=n_ord)
-        log_q_unscaled = S2_PI_FLOW * fl - S2_THROTTLE * u_norm + eta_q
-        q_unscaled = np.exp(log_q_unscaled)
-        target_3yr_notional = 3.0 * m["pilot_aum_eur_m"] * m["turnover_2027"]
-        q_eur_m = q_unscaled * (target_3yr_notional / float(np.sum(q_unscaled)))
-        pov = q_eur_m / adv
-
-        is_bps = (
-            S2_C0 * spr
-            + S2_Y * vol * (pov ** S2_DELTA)
-            + U_bps
-            + rng.normal(0.0, S2_NOISE_BPS, size=n_ord)
-        )
-
-        scale_2027 = TARGET_AUM_EUR_M / m["pilot_aum_eur_m"]
-        q_2027 = q_eur_m * scale_2027
-        pov_2027 = q_2027 / adv
-        true_is_2027_bps = S2_C0 * spr + S2_Y * vol * (pov_2027 ** S2_DELTA)
-        wmean_is_bps = float(np.sum(q_2027 * true_is_2027_bps) / np.sum(q_2027))
-        truth[sl] = float(m["turnover_2027"] * wmean_is_bps / 100.0)
-
-        sl_list.append(np.full(n_ord, si, dtype=int))
-        day_list.append(days)
-        yr_list.append(yrs)
-        q_list.append(q_eur_m)
-        adv_list.append(adv)
-        vol_list.append(vol)
-        spr_list.append(spr)
-        pov_list.append(pov)
-        is_list.append(is_bps)
-        fl_list.append(fl)
-        sub_list.append(sub_p)
-        red_list.append(red_p)
-
-    data = {
-        "sleeve": np.concatenate(sl_list),
-        "day": np.concatenate(day_list),
-        "year": np.concatenate(yr_list),
-        "q_m": np.concatenate(q_list),
-        "adv_m": np.concatenate(adv_list),
-        "vol": np.concatenate(vol_list),
-        "spr": np.concatenate(spr_list),
-        "pov": np.concatenate(pov_list),
-        "is_bps": np.concatenate(is_list),
-        "flow_pct": np.concatenate(fl_list),
-        "sub_pct": np.concatenate(sub_list),
-        "red_pct": np.concatenate(red_list),
-    }
-    return data, truth
-
-
-def _s2_project_2027(data, c0, Y, delta, yr_filter=None, eq_weight=False):
-    out = {}
-    for si, sl in enumerate(SLEEVES):
-        m = SLEEVE_META[sl]
-        mask = data["sleeve"] == si
-        if yr_filter is not None:
-            mask = mask & (data["year"] == yr_filter)
-        scale_2027 = TARGET_AUM_EUR_M / m["pilot_aum_eur_m"]
-        q27 = data["q_m"][mask] * scale_2027
-        pov27 = q27 / data["adv_m"][mask]
-        is27 = c0 * data["spr"][mask] + Y * data["vol"][mask] * (pov27 ** delta)
-        if eq_weight:
-            wmean = float(np.mean(is27))
-        else:
-            wmean = float(np.sum(q27 * is27) / np.sum(q27))
-        out[sl] = float(m["turnover_2027"] * wmean / 100.0)
-    return out
-
-
-def _fit_s2_control_function(d, mask=None, poly_deg=1, log_flow=False, sleeve_fe=False,
-                             notional_w=False, fixed_delta=None):
-    idx = np.ones(len(d["pov"]), dtype=bool) if mask is None else mask.copy()
-    sl = d["sleeve"][idx]
-    vol = d["vol"][idx]
-    spr = d["spr"][idx]
-    adv = d["adv_m"][idx]
-    pov = d["pov"][idx]
-    fl = d["flow_pct"][idx]
-    y = d["is_bps"][idx]
-    w = d["q_m"][idx] if notional_w else np.ones_like(y)
-    sw = np.sqrt(w / np.mean(w))
-
-    # First stage: log(POV) on exogenous LP flow + sleeve FE + log(ADV)
-    z1 = np.log1p(100.0 * fl) if log_flow else fl
-    X1_cols = [np.ones_like(fl), z1, np.sqrt(np.maximum(1e-8, fl)), fl ** 2, np.log(adv), np.log(vol)]
-    for si in range(1, len(SLEEVES)):
-        X1_cols.append((sl == si).astype(float))
-    X1 = np.column_stack(X1_cols)
-    b1, _, _, _ = np.linalg.lstsq(X1, np.log(pov), rcond=None)
-    v_hat = np.log(pov) - X1 @ b1
-
-    def fit_given_delta(delta):
-        cols = [spr, vol * (pov ** delta)]
-        for deg in range(1, poly_deg + 1):
-            cols.append(vol * (v_hat ** deg))
-        if sleeve_fe:
-            for si in range(1, len(SLEEVES)):
-                cols.append((sl == si).astype(float))
-        X2 = np.column_stack(cols)
-        beta, _, _, _ = np.linalg.lstsq(X2 * sw[:, None], y * sw, rcond=None)
-        resid = (y - X2 @ beta) * sw
-        return float(np.sum(resid ** 2)), float(beta[0]), float(beta[1])
-
-    if fixed_delta is not None:
-        _, c0, Y = fit_given_delta(fixed_delta)
-        return c0, Y, float(fixed_delta)
-
-    res = optimize.minimize_scalar(lambda dl: fit_given_delta(dl)[0], bounds=(0.25, 0.90), method="bounded")
-    _, c0, Y = fit_given_delta(float(res.x))
-    return c0, Y, float(res.x)
-
-
-def _fit_s2_gmm(d, mask=None, use_subred=False, fixed_delta=None, use_2sls=False):
-    idx = np.ones(len(d["pov"]), dtype=bool) if mask is None else mask.copy()
-    sl = d["sleeve"][idx]
-    vol = d["vol"][idx]
-    spr = d["spr"][idx]
-    adv = d["adv_m"][idx]
-    pov = d["pov"][idx]
-    fl = d["flow_pct"][idx]
-    y = d["is_bps"][idx]
-
-    # Nonlinear exogenous instruments interacting flow_pct with vol/adv^0.5 and sleeve scale
-    if use_subred:
-        s_p = d["sub_pct"][idx]
-        r_p = d["red_pct"][idx]
-        Z_cols = [
-            spr, vol * s_p, vol * r_p, vol * np.exp(14.0 * fl),
-            vol * np.exp(24.0 * fl), vol * fl / np.sqrt(adv),
-            vol * np.exp(14.0 * fl) / np.sqrt(adv),
-        ]
-    else:
-        Z_cols = [
-            spr, vol * fl, vol * (fl ** 2), vol * np.exp(14.0 * fl),
-            vol * np.exp(24.0 * fl), vol * fl / np.sqrt(adv),
-            vol * np.exp(14.0 * fl) / np.sqrt(adv),
-        ]
-    for si in range(1, len(SLEEVES)):
-        Z_cols.append(vol * fl * (sl == si).astype(float))
-    Z = np.column_stack(Z_cols)
-    Zn = Z / (np.std(Z, axis=0) + 1e-12)
-    PZ_inv = np.linalg.pinv(Zn.T @ Zn)
-
-    def gmm_obj(delta):
-        X = np.column_stack([spr, vol * (pov ** delta)])
-        ZX = Zn.T @ X
-        Zy = Zn.T @ y
-        theta = np.linalg.solve(ZX.T @ PZ_inv @ ZX + 1e-10 * np.eye(2), ZX.T @ PZ_inv @ Zy)
-        e = y - X @ theta
-        if use_2sls:
-            m1 = Zn.T @ e
-            return float(m1 @ PZ_inv @ m1), float(theta[0]), float(theta[1])
-        Ze = Zn * e[:, None]
-        W = np.linalg.pinv(Ze.T @ Ze)
-        theta2 = np.linalg.solve(ZX.T @ W @ ZX + 1e-10 * np.eye(2), ZX.T @ W @ Zy)
-        e2 = y - X @ theta2
-        m_vec = Zn.T @ e2
-        return float(m_vec @ W @ m_vec), float(theta2[0]), float(theta2[1])
-
-    if fixed_delta is not None:
-        _, c0, Y = gmm_obj(fixed_delta)
-        return c0, Y, float(fixed_delta)
-
-    grid = np.linspace(0.30, 0.85, 23)
-    vals = [gmm_obj(float(dl))[0] for dl in grid]
-    best_dl = float(grid[int(np.argmin(vals))])
-    res = optimize.minimize_scalar(lambda dl: gmm_obj(dl)[0], bounds=(max(0.25, best_dl - 0.08), min(0.90, best_dl + 0.08)), method="bounded")
-    _, c0, Y = gmm_obj(float(res.x))
-    return c0, Y, float(res.x)
-
-
-def _fit_s2_binned_wald(d, mask=None, n_bins=16):
-    idx = np.ones(len(d["pov"]), dtype=bool) if mask is None else mask
-    sl = d["sleeve"][idx]
-    fl = d["flow_pct"][idx]
-    spr = d["spr"][idx]
-    vol = d["vol"][idx]
-    pov = d["pov"][idx]
-    y = d["is_bps"][idx]
-    edges = np.quantile(fl, np.linspace(0.0, 1.0, n_bins + 1))
-    edges[0] -= 1e-9
-    edges[-1] += 1e-9
-
-    cells = []
-    for si in range(len(SLEEVES)):
-        ms = sl == si
-        for bi in range(n_bins):
-            m = ms & (fl >= edges[bi]) & (fl < edges[bi + 1])
-            if np.sum(m) >= 15:
-                cells.append((m, float(np.sum(m)), float(np.mean(y[m])), float(np.mean(spr[m]))))
-
-    def cell_rss(delta):
-        X = np.array([[cspr, float(np.mean(vol[cm] * (pov[cm] ** delta)))] for cm, _, _, cspr in cells])
-        yc = np.array([cy for _, _, cy, _ in cells])
-        sw = np.sqrt(np.array([cn for _, cn, _, _ in cells]))
-        b, _, _, _ = np.linalg.lstsq(X * sw[:, None], yc * sw, rcond=None)
-        return float(np.sum(((yc - X @ b) * sw) ** 2)), float(b[0]), float(b[1])
-
-    res = optimize.minimize_scalar(lambda dl: cell_rss(dl)[0], bounds=(0.25, 0.90), method="bounded")
-    _, c0, Y = cell_rss(float(res.x))
-    return c0, Y, float(res.x)
-
-
-def _fit_s2_naive_ols(d, mask=None, fixed_delta=0.52):
-    idx = np.ones(len(d["pov"]), dtype=bool) if mask is None else mask
-    vol, spr, pov, y = d["vol"][idx], d["spr"][idx], d["pov"][idx], d["is_bps"][idx]
-    if fixed_delta is None:
-        def rss_fn(dl):
-            X = np.column_stack([spr, vol * (pov ** dl)])
-            b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
-            return float(np.sum((y - X @ b) ** 2)), float(b[0]), float(b[1])
-        res = optimize.minimize_scalar(lambda dl: rss_fn(dl)[0], bounds=(0.15, 1.00), method="bounded")
-        _, c0, Y = rss_fn(float(res.x))
-        return c0, Y, float(res.x)
-    X = np.column_stack([spr, vol * (pov ** fixed_delta)])
-    b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
-    return float(b[0]), float(b[1]), float(fixed_delta)
-
-
-def run_step2(data):
-    c0_g, Y_g, dl_g = _fit_s2_control_function(data, poly_deg=1)
-    golden = _s2_project_2027(data, c0_g, Y_g, dl_g)
-
-    m2526 = data["year"] >= 2025
-    variants = {
-        "cf_linear_v": golden,
-        "cf_quad": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=2)),
-        "cf_cubic": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=3)),
-        "cf_logflow": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=1, log_flow=True)),
-        "cf_sleeve_fe": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=1, sleeve_fe=True)),
-        "cf_notional_w": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=1, notional_w=True)),
-        "cf_sqrt_050": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=1, fixed_delta=0.50)),
-        "cf_2526_fit": _s2_project_2027(data, *_fit_s2_control_function(data, mask=m2526, poly_deg=1)),
-        "cf_proj_2026": _s2_project_2027(data, c0_g, Y_g, dl_g, yr_filter=2026),
-        "gmm_nliv": _s2_project_2027(data, *_fit_s2_gmm(data)),
-        "gmm_2sls": _s2_project_2027(data, *_fit_s2_gmm(data, use_2sls=True)),
-        "gmm_subred": _s2_project_2027(data, *_fit_s2_gmm(data, use_subred=True)),
-        "gmm_sqrt_050": _s2_project_2027(data, *_fit_s2_gmm(data, fixed_delta=0.50)),
-        "wald_bins12": _s2_project_2027(data, *_fit_s2_binned_wald(data, n_bins=12)),
-        "wald_bins20": _s2_project_2027(data, *_fit_s2_binned_wald(data, n_bins=20)),
-    }
-
-    # Rivals
-    direct = {}
-    for si, sl in enumerate(SLEEVES):
-        mask = data["sleeve"] == si
-        m = SLEEVE_META[sl]
-        wmean_hist = float(np.sum(data["q_m"][mask] * data["is_bps"][mask]) / np.sum(data["q_m"][mask]))
-        direct[sl] = float(m["turnover_2027"] * wmean_hist / 100.0)
-
-    rig_p = _fit_s2_naive_ols(data, fixed_delta=0.52)
-    rigorous = _s2_project_2027(data, *rig_p)
-
-    # ofs (one-fact shortcut): causal LP-flow IV, but LINEAR in POV (delta=1.0) -> crushes KATT-VOL!
-    ofs_p = _fit_s2_gmm(data, fixed_delta=1.0)
-    ofs = _s2_project_2027(data, *ofs_p)
-
-    # over: linear-in-POV 2SLS (delta=1.0) -> crushes KATT-VOL cleanly below 4.50% hurdle!
-    over_p = _fit_s2_gmm(data, fixed_delta=1.0, use_2sls=True)
-    over = _s2_project_2027(data, *over_p)
-
-    # cutoff: equal-weighted endogenous NLS
-    cut_p = _fit_s2_naive_ols(data, fixed_delta=None)
-    cutoff = _s2_project_2027(data, *cut_p, eq_weight=True)
-
-    # Native-unit falsification F2: train 2024-2025, evaluate on held-out 2026 exogenous flow_pct bins (E[U]=0!)
-    tr = data["year"] < 2026
-    te = data["year"] == 2026
-    g_tr = _fit_s2_control_function(data, mask=tr, poly_deg=1)
-    rig_tr = _fit_s2_naive_ols(data, mask=tr, fixed_delta=0.52)
-    ofs_tr = _fit_s2_gmm(data, mask=tr, fixed_delta=1.0)
-    over_tr = _fit_s2_control_function(data, mask=tr, poly_deg=1, fixed_delta=1.0)
-    cut_tr = _fit_s2_naive_ols(data, mask=tr, fixed_delta=None)
-
-    te_pov, te_vol, te_spr, te_y, te_sl, te_fl = (
-        data["pov"][te], data["vol"][te], data["spr"][te], data["is_bps"][te], data["sleeve"][te], data["flow_pct"][te]
-    )
-    dir_tr_bps = np.array([
-        float(np.sum(data["q_m"][tr & (data["sleeve"] == si)] * data["is_bps"][tr & (data["sleeve"] == si)])
-              / np.sum(data["q_m"][tr & (data["sleeve"] == si)]))
-        for si in range(len(SLEEVES))
+    # 8 macro market curves (144 historical semi-monthly dates + 31 Dec 2026 closing 2027 forward strip)
+    # True signed driver S_t = rate_carry_spread_bps (mean ~ 0 historically, swings +/- 125 bps!)
+    # True common driver V_t = asia_equity_vix_idx (mean ~ 17.5, sd ~ 4.2)
+    t_grid = np.arange(n_dates_s2, dtype=float)
+    S_hist = 95.0 * np.sin(2.0 * math.pi * t_grid / 36.0 + 0.4) + rng.normal(0.0, 48.0, n_dates_s2)
+    S_hist = S_hist - np.mean(S_hist)  # zero mean historically (~0 bps)
+    V_hist = np.clip(17.5 + 3.8 * np.cos(2.0 * math.pi * t_grid / 28.0) + rng.normal(0.0, 2.2, n_dates_s2), 10.5, 34.0)
+    # 6 additional realistic macro curves (orthogonal/weakly correlated market factors)
+    macro_extra = np.column_stack([
+        2.8 + 0.7 * np.sin(2.0 * math.pi * t_grid / 60.0) + rng.normal(0.0, 0.25, n_dates_s2),  # sora_pct
+        4.1 + 0.9 * np.sin(2.0 * math.pi * t_grid / 60.0) + rng.normal(0.0, 0.30, n_dates_s2),  # sofr_pct
+        3.1 + 0.4 * np.cos(2.0 * math.pi * t_grid / 48.0) + rng.normal(0.0, 0.18, n_dates_s2),  # sgs_10y
+        1.34 + 0.03 * np.sin(2.0 * math.pi * t_grid / 40.0) + rng.normal(0.0, 0.012, n_dates_s2),# usd_sgd
+        95.0 + 18.0 * np.cos(2.0 * math.pi * t_grid / 32.0) + rng.normal(0.0, 9.0, n_dates_s2),  # credit_oas
+        78.0 + 12.0 * np.sin(2.0 * math.pi * t_grid / 50.0) + rng.normal(0.0, 5.5, n_dates_s2),  # brent_usd
     ])
 
-    f_edges = np.quantile(te_fl, [0.0, 0.50, 0.70, 0.85, 0.94, 1.0])
-    f_edges[0] -= 1e-9
-    f_edges[-1] += 1e-9
-    preds = {
-        "golden": g_tr[0] * te_spr + g_tr[1] * te_vol * (te_pov ** g_tr[2]),
-        "direct": dir_tr_bps[te_sl],
-        "rigorous": rig_tr[0] * te_spr + rig_tr[1] * te_vol * (te_pov ** rig_tr[2]),
-        "ofs": ofs_tr[0] * te_spr + ofs_tr[1] * te_vol * (te_pov ** ofs_tr[2]),
-        "over": over_tr[0] * te_spr + over_tr[1] * te_vol * (te_pov ** over_tr[2]),
-        "cutoff": cut_tr[0] * te_spr + cut_tr[1] * te_vol * (te_pov ** cut_tr[2]),
+    # 31 Dec 2026 closing 2027 forward curve values (observable & pinned in market quote table!)
+    S_fwd_2027 = 128.0  # +128.0 bps 12M SORA-SOFR forward carry spread
+    V_fwd_2027 = 18.5   # 18.5% 12M forward Asia Equity VIX
+
+    # Quarterly dealer-gamma normalized inventory g_{c, q} in [-1, +1]
+    # Crucial L130-hardened design:
+    # - For 2021Q1..2026Q3 (quarters 0..22), within EVERY sleeve, EXACT 10 long-gamma (+0.78)
+    #   and 10 short-gamma (-0.78) constituents each quarter, AND constituents rotate regimes
+    #   each quarter (cyclic permutation + random within-sleeve shuffle) so:
+    #   (a) pooled slope on S_t = 0.00
+    #   (b) every sleeve's slope on S_t = 0.00
+    #   (c) every constituent's static slope on S_t ~ 0.00!
+    # - In 2026Q4 (quarter 23, entering-2027 positioning snapshot!), sleeves hold sharply
+    #   differentiated year-end dealer gamma positions!
+    g_cq = np.zeros((n_const, n_quarters))
+    mcap_c = rng.uniform(1800.0, 6200.0, n_const)  # SGD M market cap
+    for s_idx in range(len(SLEEVES)):
+        c_idxs = np.where(const_sleeve == s_idx)[0]
+        # Deterministic exact 50/50 split per sleeve-quarter in Q0..Q22, rotating signs so each
+        # constituent spends ~50% long and ~50% short across 2021-2026Q3!
+        for q in range(n_quarters - 1):
+            perm = rng.permutation(n_per_sleeve)
+            # Rotate parity every quarter so individual constituent average sign is near zero
+            signs = np.ones(n_per_sleeve)
+            if q % 2 == 0:
+                signs[n_per_sleeve // 2:] = -1.0
+            else:
+                signs[:n_per_sleeve // 2] = -1.0
+            # Shuffle slightly while maintaining zero-sum and constituent sign balance
+            if q >= 1:
+                # Flip 60% of constituents relative to previous quarter while keeping exact 10/10 split
+                prev_pos = np.where(g_cq[c_idxs, q - 1] > 0)[0]
+                prev_neg = np.where(g_cq[c_idxs, q - 1] < 0)[0]
+                flip_pos = rng.choice(prev_pos, size=6, replace=False)
+                flip_neg = rng.choice(prev_neg, size=6, replace=False)
+                signs = np.sign(g_cq[c_idxs, q - 1])
+                signs[flip_pos] = -1.0
+                signs[flip_neg] = 1.0
+            else:
+                signs = np.array([1.0] * (n_per_sleeve // 2) + [-1.0] * (n_per_sleeve // 2))
+                rng.shuffle(signs)
+            mag = np.clip(rng.normal(0.76, 0.07, n_per_sleeve), 0.55, 0.95)
+            # Natural 10-long / 10-short balance per sleeve-quarter (no exact zero-centering tell)
+            g_cq[c_idxs, q] = signs * mag
+
+    # 2026Q4 (quarter 23): entering-2027 year-end dealer gamma positioning per sleeve
+    # Long-gamma sleeves (+0.78), Short-gamma sleeves (-0.78), Neutral sleeves (~0.00)
+    Q4_TARGET_G = {
+        "Singapore Banking": +0.80,
+        "Australia Resources": +0.78,
+        "Japan Export Industrials": +0.74,
+        "Asia Healthcare": +0.02,
+        "Regional Maritime": -0.02,
+        "Singapore Industrial REITs": -0.82,
+        "Taiwan Semiconductors": -0.78,
+        "ASEAN Telecoms": -0.76,
     }
-    f2 = {}
-    for k, pr in preds.items():
-        errs = []
-        for qi in range(5):
-            qm = (te_fl >= f_edges[qi]) & (te_fl < f_edges[qi + 1])
-            errs.append(abs(float(np.mean(pr[qm]) - np.mean(te_y[qm]))))
-        f2[k] = float(np.mean(errs))
+    for s_idx, sname in enumerate(SLEEVES):
+        c_idxs = np.where(const_sleeve == s_idx)[0]
+        tgt = Q4_TARGET_G[sname]
+        if abs(tgt) > 0.2:
+            vals = np.clip(rng.normal(tgt, 0.06, n_per_sleeve), -0.95, 0.95)
+            vals = vals - np.mean(vals) + tgt
+        else:
+            # Neutral sleeves: 10 long / 10 short around tgt
+            signs = np.array([1.0] * (n_per_sleeve // 2) + [-1.0] * (n_per_sleeve // 2))
+            vals = signs * rng.normal(0.45, 0.05, n_per_sleeve)
+            vals = vals - np.mean(vals) + tgt
+        g_cq[c_idxs, n_quarters - 1] = vals
+
+    # True Step 2 DGP parameters (annualized bps of SGD 480M notional):
+    # 100 bps on SGD 480M = SGD 4.80M!
+    # At S_fwd = +128 bps, beta_gamma = 0.60 bps per (unit g * bps S):
+    #   - Long-gamma g=+0.78 -> -0.60 * 0.78 * 128 = -59.9 bps (-SGD 2.88M credit!)
+    #   - Short-gamma g=-0.78 -> -0.60 * (-0.78) * 128 = +59.9 bps (+SGD 2.88M surcharge!)
+    # Baseline alpha_sleeve ~ 45-58 bps + common V_t slope 3.2*(V-17.5) + mild abs(S) slope 0.10*|S|
+    TRUE_ALPHA_SLEEVE = np.array([62.0, 66.0, 60.0, 68.0, 61.0, 64.0, 58.0, 59.0])
+    TRUE_GAMMA_V = 3.40        # bps per 1.0 Asia VIX point
+    TRUE_BETA_GAMMA = 0.72     # bps per (g_{c,q} * S_t_bps)
+    TRUE_KAPPA_ABS_S = 0.11    # modest positive unsigned |S_t| convexity so flow-blind models get R^2 ~ 0.45!
+
+    # Generate 23,040 constituent-date skew-basis observations (bps annualized)
+    q_of_t = np.repeat(np.arange(n_quarters), n_per_q)
+    g_ct = g_cq[:, q_of_t]  # (160, 144)
+    alpha_c = TRUE_ALPHA_SLEEVE[const_sleeve][:, None]
+    V_row = (V_hist - 17.5)[None, :]
+    S_row = S_hist[None, :]
+    abs_S_row = np.abs(S_hist)[None, :]
+
+    basis_ct = (
+        alpha_c
+        + TRUE_GAMMA_V * V_row
+        + TRUE_KAPPA_ABS_S * abs_S_row
+        - TRUE_BETA_GAMMA * (g_ct * S_row)
+        + rng.normal(0.0, 14.5, (n_const, n_dates_s2))
+    )
+
+    # True 2027 sleeve mean skew basis (bps) at 2026Q4 g_{c,23}, S_fwd_2027, V_fwd_2027
+    true_sleeve_bps_2027 = np.zeros(len(SLEEVES))
+    for s_idx in range(len(SLEEVES)):
+        c_idxs = np.where(const_sleeve == s_idx)[0]
+        g_bar = float(np.mean(g_cq[c_idxs, n_quarters - 1]))
+        true_sleeve_bps_2027[s_idx] = (
+            TRUE_ALPHA_SLEEVE[s_idx]
+            + TRUE_GAMMA_V * (V_fwd_2027 - 17.5)
+            + TRUE_KAPPA_ABS_S * abs(S_fwd_2027)
+            - TRUE_BETA_GAMMA * g_bar * S_fwd_2027
+        )
+
+    true_s2 = {}
+    for m in MANDATES:
+        w = np.array([MANDATE_SLEEVE_WEIGHTS[m][s] for s in SLEEVES])
+        bps = float(np.dot(w, true_sleeve_bps_2027))
+        true_s2[m] = ENDOWMENT_NOTIONAL_M * bps / 10000.0
+
+    # =========================================================================
+    # WORLD 3 (STEP 3): VOLATILITY-SURFACE FEED INTERRUPTIONS (3 READERS)
+    # 2024-2026 (3 years = 750 trading days x 4 intraday sessions x 8 sleeves = 24,000 fills)
+    # =========================================================================
+    days_24_26 = [d for d in hist_days if d.year >= 2024]
+    n_days_s3 = len(days_24_26)
+    n_sessions = 4  # AM_OPEN, MIDDAY, PM_EARLY, PM_CLOSE
+    n_tiers = len(FEED_TIERS)
+
+    # Stationary true annual outage hours per feed tier (2024, 2025, 2026)
+    TRUE_OUTAGE_HRS = {
+        "Direct SGX Multicast": 8.0,
+        "Dual-Feed Redundant": 24.0,
+        "Consolidated Vendor A": 48.0,
+        "Dealer-Polled Composite": 96.0,
+    }
+    # True per-degraded-hour cost (SGD thousands / hr) across the 3 readers of the vol-surface feed
+    TRUE_R1_PER_HR = 16.0  # Collar-Roll Desk (priced by 2026 shadow RCT + natural outages)
+    TRUE_R2_PER_HR = 32.0  # Automated Delta-Hedging Engine (intraday session-matched fills)
+    TRUE_R3_PER_HR = 42.0  # Clearinghouse CCP Margin Optimizer (T+1 morning margin settlement)
+    TRUE_TOTAL_PER_HR = TRUE_R1_PER_HR + TRUE_R2_PER_HR + TRUE_R3_PER_HR  # 90.0 SGD k/hr
+
+    # Assign which active feed tier is in production on each historical trading day
+    # (balanced rotation across 2024-2026 so every tier has clean ~187 days across all 3 years,
+    # while incident log monitors ALL 4 tiers continuously in shadow/live telemetry!)
+    # Even simpler and cleaner: all 4 feed tiers are monitored continuously across all 750 days
+    # in market_data_feed_incidents_2024_2026.csv (monitoring probe across 4 vendor feeds), while
+    # each day's production trading bus runs on the active tier (`active_tier_of_day`), rotating
+    # across tiers cleanly by week/month so each tier is live ~25% of days -> plenty of live outages!
+    # Wait: even cleaner: 100% of live production days use ONE of the 4 tiers in a balanced monthly
+    # schedule (each tier live 9 months over 2024-2026), AND all 4 tiers are continuously monitored
+    # in market_data_feed_incidents_2024_2026.csv so annual outage hours per tier are observed over
+    # the full 3 years (2024, 2025, 2026)!
+    tier_outage_hrs = np.zeros((n_days_s3, n_sessions, n_tiers))
+    for ti, tname in enumerate(FEED_TIERS):
+        target_total_hrs = TRUE_OUTAGE_HRS[tname] * 3.0  # 3 years
+        # Mean incident duration ~ 1.50 hours -> expected incidents = target_total_hrs / 1.5
+        n_inc = int(round(target_total_hrs / 1.5))
+        # Spread uniformly across all 3 years (stationary!)
+        chosen_slots = rng.choice(n_days_s3 * n_sessions, size=n_inc, replace=False)
+        durs = rng.uniform(0.8, 2.2, size=n_inc)
+        # Scale slightly so 3-year realized rate is tight around truth (within ~2% sampling noise)
+        durs *= (target_total_hrs * rng.normal(1.0, 0.015)) / np.sum(durs)
+        for slot, dur in zip(chosen_slots, durs):
+            di = slot // n_sessions
+            si = slot % n_sessions
+            tier_outage_hrs[di, si, ti] = dur
+
+    # Active production feed tier on each trading day (balanced rotation: 50% Dealer/Vendor, 50% Direct/Dual
+    # or simple monthly cycle across the 4 tiers so every tier has live outage days!)
+    # Give higher-outage tiers slightly more live days or balanced 25/25/25/25:
+    # With 25% each: total live outage hours = 0.25 * 3 * (8+24+48+96) = 132 live outage hours across ~88 sessions!
+    # That gives massive statistical power (t > 40) on Reader 1, Reader 2, and Reader 3!
+    active_tier_day = np.array([(d.month - 1 + d.year) % n_tiers for d in days_24_26])
+    live_outage_ds = np.zeros((n_days_s3, n_sessions))
+    for di in range(n_days_s3):
+        live_outage_ds[di, :] = tier_outage_hrs[di, :, active_tier_day[di]]
+
+    # Reader 1A: 2026 Randomized Shadow Fallback Pilot on Collar-Roll Desk (400 two-hour windows)
+    n_rct = 400
+    rct_treat = np.array([1] * (n_rct // 2) + [0] * (n_rct // 2))
+    rng.shuffle(rct_treat)
+    rct_dur = rng.choice([1.0, 1.5, 2.0, 2.5], size=n_rct)
+    rct_vol = rng.normal(15.5, 2.8, size=n_rct).clip(9.0, 26.0)
+    rct_notional = rng.uniform(18.0, 34.0, size=n_rct)
+    # Realized roll slippage (SGD k): baseline + TRUE_R1_PER_HR * treat * dur + noise
+    rct_slip = (
+        0.18 * rct_notional * rct_vol
+        + TRUE_R1_PER_HR * rct_treat * rct_dur
+        + rng.normal(0.0, 4.2, size=n_rct)
+    )
+
+    # Reader 1B: Natural production collar-roll sessions (750 days x 4 sessions = 3,000 rows)
+    # Cross-check confirms natural outages on Reader 1 match the RCT ATE (~16.0k/hr)!
+    day_vol_regime = np.clip(15.5 * np.exp(rng.normal(0.0, 0.34, size=n_days_s3)), 8.5, 38.0)
+    r1_vol_ds = np.clip(day_vol_regime[:, None] + rng.normal(0.0, 1.8, size=(n_days_s3, n_sessions)), 8.0, 42.0)
+    r1_not_ds = rng.uniform(18.0, 34.0, size=(n_days_s3, n_sessions))
+    r1_nat_slip_ds = (
+        0.18 * r1_not_ds * r1_vol_ds
+        + TRUE_R1_PER_HR * live_outage_ds
+        + rng.normal(0.0, 4.5, size=(n_days_s3, n_sessions))
+    )
+
+    # Reader 2: Intraday Delta-Hedge Execution Tape (750 days x 4 sessions x 8 sleeves = 24,000 rows)
+    # Common daily market-volatility swings dominate raw daily slippage (so naive uncontrolled
+    # daily outage-day checks see |t| < 1.5!), while session-matched vol*notional OLS nails R2!
+    r2_not = rng.uniform(6.0, 18.0, size=(n_days_s3, n_sessions, len(SLEEVES)))
+    r2_vol = np.clip(r1_vol_ds[:, :, None] + rng.normal(0.0, 1.5, (n_days_s3, n_sessions, len(SLEEVES))), 8.0, 42.0)
+    r2_slip = (
+        0.42 * r2_not * r2_vol
+        + (TRUE_R2_PER_HR / len(SLEEVES)) * live_outage_ds[:, :, None]
+        + rng.normal(0.0, 1.35, size=(n_days_s3, n_sessions, len(SLEEVES)))
+    )
+
+    # Reader 3: CCP Variation Margin Ledger (750 business days x 3 clearing accounts = 2,250 rows)
+    # Settled on T+1 morning against day T's total live outage hours!
+    # Same-day alignment gives ZERO correlation; T+1 alignment gives 42.0k / 3 = 14.0k per account-hr!
+    n_ccp = 3
+    live_outage_day = np.sum(live_outage_ds, axis=1)  # total live outage hours on day T
+    lagged_outage_day = np.zeros(n_days_s3)
+    lagged_outage_day[1:] = live_outage_day[:-1]      # T+1 settlement aligns to T-1 outage hours!
+    r3_not = rng.uniform(140.0, 180.0, size=(n_days_s3, n_ccp))
+    r3_pvol = np.zeros(n_days_s3)
+    r3_pvol[0] = 15.5
+    r3_pvol[1:] = np.mean(r1_vol_ds[:-1, :], axis=1)
+    r3_addon = (
+        0.025 * r3_not * r3_pvol[:, None]
+        + (TRUE_R3_PER_HR / n_ccp) * lagged_outage_day[:, None]
+        + rng.normal(0.0, 3.2, size=(n_days_s3, n_ccp))
+    )
+
+    true_s3 = {}
+    for m in MANDATES:
+        hrs = TRUE_OUTAGE_HRS[MANDATE_FEED[m]]
+        true_s3[m] = hrs * TRUE_TOTAL_PER_HR / 1000.0  # SGD M
+
+    true_total = {m: FIXED_FEES[m] + true_s1[m] + true_s2[m] + true_s3[m] for m in MANDATES}
 
     return {
-        "golden": golden, "variants": variants,
-        "direct": direct, "rigorous": rigorous, "ofs": ofs, "cutoff": cutoff, "over": over,
-        "f2": f2, "params": (c0_g, Y_g, dl_g),
+        "all_days": all_days,
+        "hist_days": hist_days,
+        "fut_days": fut_days,
+        "day_to_idx": day_to_idx,
+        "events_by_year": events_by_year,
+        "event_occ": event_occ,
+        "total_rv": total_rv,
+        "cont_rv": cont_rv,
+        "bipower_rv": bipower_rv,
+        "smooth_seas": smooth_seas,
+        "mandate_2027_days": mandate_2027_days,
+        "true_s1": true_s1,
+        # Step 2
+        "const_sleeve": const_sleeve,
+        "n_quarters": n_quarters,
+        "n_per_q": n_per_q,
+        "q_of_t": q_of_t,
+        "S_hist": S_hist,
+        "V_hist": V_hist,
+        "macro_extra": macro_extra,
+        "S_fwd_2027": S_fwd_2027,
+        "V_fwd_2027": V_fwd_2027,
+        "g_cq": g_cq,
+        "mcap_c": mcap_c,
+        "basis_ct": basis_ct,
+        "true_s2": true_s2,
+        # Step 3
+        "days_24_26": days_24_26,
+        "tier_outage_hrs": tier_outage_hrs,
+        "active_tier_day": active_tier_day,
+        "live_outage_ds": live_outage_ds,
+        "live_outage_day": live_outage_day,
+        "lagged_outage_day": lagged_outage_day,
+        "rct_treat": rct_treat,
+        "rct_dur": rct_dur,
+        "rct_vol": rct_vol,
+        "rct_notional": rct_notional,
+        "rct_slip": rct_slip,
+        "r1_vol_ds": r1_vol_ds,
+        "r1_not_ds": r1_not_ds,
+        "r1_nat_slip_ds": r1_nat_slip_ds,
+        "r2_not": r2_not,
+        "r2_vol": r2_vol,
+        "r2_slip": r2_slip,
+        "r3_not": r3_not,
+        "r3_pvol": r3_pvol,
+        "r3_addon": r3_addon,
+        "true_s3": true_s3,
+        "true_total": true_total,
     }
 
 
 # =============================================================================
-# STEP 3: POST-FOOTPRINT STOCK-LOAN SPECIALNESS CROSSING & RECALL CENSORING
+# STEP 1 ESTIMATORS (GOLDEN, DEFENSIBLE FAMILY, SHORTCUTS, FALSIFICATION F1)
 # =============================================================================
-def _s3_true_inv_rate(u):
-    return S3_INV_BASE + S3_INV_LIN * u + S3_INV_CLIFF * (np.maximum(0.0, u - S3_KINK) ** S3_INV_POW)
+def _build_event_design(days_list, day_to_idx, event_occ, event_types):
+    """Build indicator matrix for (event_type, tau in {-1, 0, +1})."""
+    cols = []
+    names = []
+    for et in event_types:
+        occ = event_occ[et]
+        for tau in (-1, 0, 1):
+            col = np.array([1.0 if occ.get(day_to_idx[d]) == tau else 0.0 for d in days_list])
+            cols.append(col)
+            names.append((et, tau))
+    return np.column_stack(cols), names
 
 
-def _s3_true_rec_prob(u):
-    return special.expit(S3_REC_A0 + S3_REC_A1 * u + S3_REC_A2 * np.maximum(0.0, u - S3_KINK))
+def _huber_ols(X, y, delta=25.0, n_iter=25):
+    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
+    for _ in range(n_iter):
+        r = y - X @ beta
+        w = np.where(np.abs(r) <= delta, 1.0, delta / np.maximum(np.abs(r), 1e-9))
+        Xw = X * w[:, None]
+        beta, *_ = np.linalg.lstsq(Xw, y * w, rcond=None)
+    return beta
 
 
-def _s3_true_buyin_pct(u):
-    return S3_BUY_BASE + S3_BUY_SLOPE * np.maximum(0.0, u - 0.75)
+def fit_step1_variants(w):
+    hist_days = w["hist_days"]
+    fut_days = w["fut_days"]
+    d2i = w["day_to_idx"]
+    ev_occ = w["event_occ"]
+    rv_all = w["total_rv"]
+    bp_all = w["bipower_rv"]
+    n_h = len(hist_days)
+    y_h = rv_all[:n_h]
+    bp_h = bp_all[:n_h]
 
+    doy_h = np.array([2.0 * math.pi * (d.timetuple().tm_yday - 1) / 365.25 for d in hist_days])
+    doy_f = np.array([2.0 * math.pi * (d.timetuple().tm_yday - 1) / 365.25 for d in fut_days])
 
-def _s3_true_total_rate(u):
-    p_rec = _s3_true_rec_prob(u)
-    eff_inv = _s3_true_inv_rate(u) * (1.0 - 0.45 * p_rec)
-    rec_ann = 12.0 * p_rec * _s3_true_buyin_pct(u)
-    return eff_inv + rec_ann
+    # Event design on ALL 9 event types (screening t-stats) vs ACTIVE 3 event types
+    X_ev_all_h, ev_all_names = _build_event_design(hist_days, d2i, ev_occ, ALL_EVENT_TYPES)
+    X_ev_all_f, _ = _build_event_design(fut_days, d2i, ev_occ, ALL_EVENT_TYPES)
 
+    X_ev_act_h, _ = _build_event_design(hist_days, d2i, ev_occ, ACTIVE_EVENT_TYPES)
+    X_ev_act_f, _ = _build_event_design(fut_days, d2i, ev_occ, ACTIVE_EVENT_TYPES)
 
-def sim_step3(seed=SEED):
-    rng = np.random.default_rng(seed + 303)
-    n_months = 36
-    n_per_sleeve = 30
+    # First-stage empirical screening across all 9 event types (no prior labels!)
+    X_scr = np.column_stack([np.ones(n_h), np.cos(doy_h), np.sin(doy_h), X_ev_all_h])
+    b_scr, *_ = np.linalg.lstsq(X_scr, y_h, rcond=None)
+    res_scr = y_h - X_scr @ b_scr
+    s2 = float(np.sum(res_scr ** 2) / (n_h - X_scr.shape[1]))
+    cov_scr = s2 * np.linalg.pinv(X_scr.T @ X_scr)
+    se_scr = np.sqrt(np.maximum(np.diag(cov_scr), 1e-12))
+    # Screen event types whose day-0 jump t-stat > 4.0
+    screened_types = []
+    event_tstats = {}
+    for j, (et, tau) in enumerate(ev_all_names):
+        if tau == 0:
+            tval = float(b_scr[3 + j] / se_scr[3 + j])
+            event_tstats[et] = tval
+            if tval > 4.0:
+                screened_types.append(et)
+    assert set(screened_types) == set(ACTIVE_EVENT_TYPES), f"Screening mismatch: {event_tstats}"
 
-    sl_h, yr_h, u_h, not_h, inv_h, rec_flag_h, buy_h, tot_h = [], [], [], [], [], [], [], []
-    baskets_2027 = {}
-    truth = {}
+    X_ev_scr_h, _ = _build_event_design(hist_days, d2i, ev_occ, screened_types)
+    X_ev_scr_f, _ = _build_event_design(fut_days, d2i, ev_occ, screened_types)
 
-    for si, sl in enumerate(SLEEVES):
-        m = SLEEVE_META[sl]
-        w_raw = rng.lognormal(0.0, 0.30, size=n_per_sleeve)
-        w_norm = w_raw / np.sum(w_raw)
-        nsc_short_2027 = TARGET_AUM_EUR_M * w_norm
-        foot_add_i = np.clip(rng.normal(m["s3_foot_add"], 0.015, size=n_per_sleeve), 0.02, 0.28)
-        lendable_m = nsc_short_2027 / foot_add_i
-        u_ex_i = np.clip(rng.normal(m["s3_u_ex_mean"], m["s3_u_ex_sd"], size=n_per_sleeve), 0.25, 0.74)
-        mkt_borrowed_ex = u_ex_i * lendable_m
-        nsc_pilot_short = m["s3_pilot_add"] * lendable_m
-        u_pilot_i = np.clip((mkt_borrowed_ex + nsc_pilot_short) / lendable_m, 0.25, 0.77)
-        u_2027_i = np.clip((mkt_borrowed_ex + nsc_short_2027) / lendable_m, 0.25, 0.945)
-
-        baskets_2027[sl] = {
-            "w": w_norm,
-            "nsc_short_2027": nsc_short_2027,
-            "lendable_m": lendable_m,
-            "mkt_borrowed_ex": mkt_borrowed_ex,
-            "nsc_pilot_short": nsc_pilot_short,
-            "u_pilot": u_pilot_i,
-            "u_2027": u_2027_i,
+    def _agg_2027(pred_f):
+        fmap = {d: float(pred_f[i]) for i, d in enumerate(fut_days)}
+        return {
+            m: VAR_NOTIONAL[m] * sum(fmap[d] for d in w["mandate_2027_days"][m]) / 1000.0
+            for m in MANDATES
         }
-        truth[sl] = float(np.sum(w_norm * _s3_true_total_rate(u_2027_i)))
 
-        for mo in range(n_months):
-            yr = 2024 + mo // 12
-            u_core = np.clip(u_pilot_i + rng.normal(0.0, 0.025, size=n_per_sleeve), 0.22, 0.77)
-            not_core = nsc_pilot_short * np.exp(rng.normal(0.0, 0.12, size=n_per_sleeve))
-            n_ext = 70
-            n_high = 24
-            u_ext = np.concatenate([rng.uniform(0.22, 0.78, size=n_ext - n_high), rng.uniform(0.78, 0.955, size=n_high)])
-            not_ext = rng.lognormal(math.log(2.5), 0.40, size=n_ext)
+    # --- GOLDEN: Event-date-anchored continuous harmonic + screened event jump OLS ---
+    # (Equivalent to stationary HAR-RV long-run continuous expectation + event jump offsets)
+    X_g_h = np.column_stack([np.ones(n_h), np.cos(doy_h), np.sin(doy_h), X_ev_scr_h])
+    X_g_f = np.column_stack([np.ones(len(fut_days)), np.cos(doy_f), np.sin(doy_f), X_ev_scr_f])
+    b_g, *_ = np.linalg.lstsq(X_g_h, y_h, rcond=None)
+    golden = _agg_2027(X_g_f @ b_g)
 
-            u_all = np.concatenate([u_core, u_ext])
-            not_all = np.concatenate([not_core, not_ext])
-            n_all = len(u_all)
+    # --- DEFENSIBLE FAMILY (14 distinct event-date-anchored estimators!) ---
+    fam = {}
+    fam["date_harm1_ols"] = golden
 
-            p_rec = _s3_true_rec_prob(u_all)
-            recalled = (rng.random(n_all) < p_rec).astype(int)
-            raw_inv = _s3_true_inv_rate(u_all) * np.exp(rng.normal(0.0, 0.10, size=n_all))
-            inv_rate = raw_inv * np.where(recalled == 1, rng.uniform(0.35, 0.75, size=n_all), 1.0)
-            buyin_pct = np.where(
-                recalled == 1,
-                _s3_true_buyin_pct(u_all) * np.exp(rng.normal(0.0, 0.12, size=n_all)),
-                0.0,
-            )
-            tot_rate = inv_rate + 12.0 * buyin_pct
+    # 2. All 9 event types included unscreened (saturated OLS)
+    X_all9_f = np.column_stack([np.ones(len(fut_days)), np.cos(doy_f), np.sin(doy_f), X_ev_all_f])
+    fam["date_all9_ols"] = _agg_2027(X_all9_f @ b_scr)
 
-            sl_h.append(np.full(n_all, si, dtype=int))
-            yr_h.append(np.full(n_all, yr, dtype=int))
-            u_h.append(u_all)
-            not_h.append(not_all)
-            inv_h.append(inv_rate)
-            rec_flag_h.append(recalled)
-            buy_h.append(buyin_pct)
-            tot_h.append(tot_rate)
+    # 3. 2nd-order Fourier continuous + screened event jumps
+    X_h2_h = np.column_stack([np.ones(n_h), np.cos(doy_h), np.sin(doy_h), np.cos(2 * doy_h), np.sin(2 * doy_h), X_ev_scr_h])
+    X_h2_f = np.column_stack([np.ones(len(fut_days)), np.cos(doy_f), np.sin(doy_f), np.cos(2 * doy_f), np.sin(2 * doy_f), X_ev_scr_f])
+    b_h2, *_ = np.linalg.lstsq(X_h2_h, y_h, rcond=None)
+    fam["date_harm2_ols"] = _agg_2027(X_h2_f @ b_h2)
 
-    hist = {
-        "sleeve": np.concatenate(sl_h),
-        "year": np.concatenate(yr_h),
-        "u": np.concatenate(u_h),
-        "notional": np.concatenate(not_h),
-        "inv_rate": np.concatenate(inv_h),
-        "recalled": np.concatenate(rec_flag_h),
-        "buyin_pct": np.concatenate(buy_h),
-        "tot_rate": np.concatenate(tot_h),
+    # 4. Flat continuous baseline + screened event jumps (no seasonal wave)
+    X_fl_h = np.column_stack([np.ones(n_h), X_ev_scr_h])
+    X_fl_f = np.column_stack([np.ones(len(fut_days)), X_ev_scr_f])
+    b_fl, *_ = np.linalg.lstsq(X_fl_h, y_h, rcond=None)
+    fam["date_flat_ols"] = _agg_2027(X_fl_f @ b_fl)
+
+    # 5. Huber robust regression on harmonic + screened event jumps
+    b_hub = _huber_ols(X_g_h, y_h, delta=35.0)
+    fam["date_harm1_huber"] = _agg_2027(X_g_f @ b_hub)
+
+    # 6. Bipower-variation decomposition: fit continuous on bipower_rv, jumps on (total_rv - bipower_rv)
+    X_c_h = np.column_stack([np.ones(n_h), np.cos(doy_h), np.sin(doy_h)])
+    X_c_f = np.column_stack([np.ones(len(fut_days)), np.cos(doy_f), np.sin(doy_f)])
+    b_bp_c, *_ = np.linalg.lstsq(X_c_h, bp_h, rcond=None)
+    b_bp_j, *_ = np.linalg.lstsq(X_ev_scr_h, np.maximum(0.0, y_h - bp_h), rcond=None)
+    fam["bipower_plus_jump"] = _agg_2027(X_c_f @ b_bp_c + X_ev_scr_f @ b_bp_j)
+
+    # 7. Exact HAR-RV-CJ two-step: remove jumps first, fit HAR-RV to continuous, take long-run eq + jumps
+    cont_hat = y_h - X_ev_scr_h @ b_g[3:]
+    X_har = []
+    y_har = []
+    for i in range(22, n_h):
+        X_har.append([1.0, cont_hat[i - 1], np.mean(cont_hat[i - 5:i]), np.mean(cont_hat[i - 22:i]), math.cos(doy_h[i]), math.sin(doy_h[i])])
+        y_har.append(cont_hat[i])
+    X_har = np.array(X_har)
+    y_har = np.array(y_har)
+    b_har, *_ = np.linalg.lstsq(X_har, y_har, rcond=None)
+    # Forward-iterate HAR from Dec 31, 2026 across 2027 + add event jumps
+    c_buf = list(cont_hat[-22:])
+    pred_har_f = np.zeros(len(fut_days))
+    for i in range(len(fut_days)):
+        c_next = b_har[0] + b_har[1] * c_buf[-1] + b_har[2] * np.mean(c_buf[-5:]) + b_har[3] * np.mean(c_buf[-22:]) + b_har[4] * math.cos(doy_f[i]) + b_har[5] * math.sin(doy_f[i])
+        c_buf.append(c_next)
+        pred_har_f[i] = c_next
+    fam["har_cj_iterated"] = _agg_2027(pred_har_f + X_ev_scr_f @ b_g[3:])
+
+    # 8. Monthly continuous baseline + screened event jumps
+    m_h = np.zeros((n_h, 12))
+    m_f = np.zeros((len(fut_days), 12))
+    for i, d in enumerate(hist_days):
+        m_h[i, d.month - 1] = 1.0
+    for i, d in enumerate(fut_days):
+        m_f[i, d.month - 1] = 1.0
+    b_mo, *_ = np.linalg.lstsq(np.column_stack([m_h, X_ev_scr_h]), y_h, rcond=None)
+    fam["month_plus_event"] = _agg_2027(np.column_stack([m_f, X_ev_scr_f]) @ b_mo)
+
+    # 9. Recent 4-year window (2023-2026) event-date-anchored OLS
+    mask_23 = np.array([d.year >= 2023 for d in hist_days])
+    b_23, *_ = np.linalg.lstsq(X_g_h[mask_23], y_h[mask_23], rcond=None)
+    fam["recent_4y_date_ols"] = _agg_2027(X_g_f @ b_23)
+
+    # 10. Recent 5-year window (2022-2026) event-date-anchored OLS
+    mask_22 = np.array([d.year >= 2022 for d in hist_days])
+    b_22, *_ = np.linalg.lstsq(X_g_h[mask_22], y_h[mask_22], rcond=None)
+    fam["recent_5y_date_ols"] = _agg_2027(X_g_f @ b_22)
+
+    # 11. Mild Ridge (alpha=0.15) on harmonic + screened event jumps
+    p_g = X_g_h.shape[1]
+    reg = np.eye(p_g) * 0.15
+    reg[0, 0] = 0.0
+    b_rid = np.linalg.solve(X_g_h.T @ X_g_h + reg, X_g_h.T @ y_h)
+    fam["date_harm1_ridge"] = _agg_2027(X_g_f @ b_rid)
+
+    # 12. Weighted least squares (inverse variance weights: downweight jump days slightly)
+    is_ev = (np.sum(X_ev_scr_h, axis=1) > 0).astype(float)
+    w_wls = np.where(is_ev > 0, 0.25, 1.0)
+    b_wls, *_ = np.linalg.lstsq(X_g_h * np.sqrt(w_wls)[:, None], y_h * np.sqrt(w_wls), rcond=None)
+    fam["date_harm1_wls"] = _agg_2027(X_g_f @ b_wls)
+
+    # 13. Non-event median + median event excess (distribution-free nonparametric)
+    non_ev_med = float(np.median(y_h[is_ev == 0]))
+    j_med = np.zeros(X_ev_scr_h.shape[1])
+    for j in range(X_ev_scr_h.shape[1]):
+        m_j = X_ev_scr_h[:, j] > 0
+        j_med[j] = float(np.median(y_h[m_j]) - non_ev_med)
+    fam["nonparam_median_jump"] = _agg_2027(non_ev_med + X_ev_scr_f @ j_med)
+
+    # 14. Trimmed-mean jump + bipower continuous
+    j_trim = np.zeros(X_ev_scr_h.shape[1])
+    for j in range(X_ev_scr_h.shape[1]):
+        vals = np.sort(y_h[X_ev_scr_h[:, j] > 0] - bp_h[X_ev_scr_h[:, j] > 0])
+        j_trim[j] = float(np.mean(vals[1:-1])) if len(vals) >= 4 else float(np.mean(vals))
+    fam["bipower_trimmed_jump"] = _agg_2027(X_c_f @ b_bp_c + X_ev_scr_f @ j_trim)
+
+    # --- SHORTCUTS & FRONTIER ADVERSARIAL ATTACKS FOR STEP 1 ---
+    rivals = {}
+
+    # A1 (Primary Reflex / Hurried): ISO-week historical seasonal mean (standard calendar-grid profile!)
+    iso_h = np.array([d.isocalendar()[1] for d in hist_days])
+    iso_f = np.array([d.isocalendar()[1] for d in fut_days])
+    iso_means = {wk: float(np.mean(y_h[iso_h == wk])) for wk in range(1, 54) if np.any(iso_h == wk)}
+    overall_mean = float(np.mean(y_h))
+    pred_iso = np.array([iso_means.get(wk, overall_mean) for wk in iso_f])
+    rivals["iso_week_seasonal"] = _agg_2027(pred_iso)
+
+    # A2 (Rigorous standard time-series): HAR-RV + ISO-week seasonal ridge / SARIMAX-style
+    X_har_iso = []
+    y_har_iso = []
+    for i in range(22, n_h):
+        wk_vec = np.zeros(52)
+        wk_vec[min(iso_h[i], 52) - 1] = 1.0
+        X_har_iso.append(np.concatenate([[rv_all[i - 1], np.mean(rv_all[i - 5:i]), np.mean(rv_all[i - 22:i])], wk_vec]))
+        y_har_iso.append(rv_all[i])
+    X_har_iso = np.array(X_har_iso)
+    y_har_iso = np.array(y_har_iso)
+    b_hi = np.linalg.solve(X_har_iso.T @ X_har_iso + 2.0 * np.eye(X_har_iso.shape[1]), X_har_iso.T @ y_har_iso)
+    buf = list(rv_all[n_h - 22:n_h])
+    pred_hi = np.zeros(len(fut_days))
+    for i in range(len(fut_days)):
+        wk_vec = np.zeros(52)
+        wk_vec[min(iso_f[i], 52) - 1] = 1.0
+        x = np.concatenate([[buf[-1], np.mean(buf[-5:]), np.mean(buf[-22:])], wk_vec])
+        v = float(x @ b_hi)
+        buf.append(v)
+        pred_hi[i] = v
+    rivals["har_rv_iso_week"] = _agg_2027(pred_hi)
+
+    # A3: Plain HAR-RV (no calendar seasonality)
+    X_ph = np.array([[1.0, rv_all[i - 1], np.mean(rv_all[i - 5:i]), np.mean(rv_all[i - 22:i])] for i in range(22, n_h)])
+    b_ph, *_ = np.linalg.lstsq(X_ph, rv_all[22:n_h], rcond=None)
+    buf = list(rv_all[n_h - 22:n_h])
+    pred_ph = np.zeros(len(fut_days))
+    for i in range(len(fut_days)):
+        v = float(b_ph[0] + b_ph[1] * buf[-1] + b_ph[2] * np.mean(buf[-5:]) + b_ph[3] * np.mean(buf[-22:]))
+        buf.append(v)
+        pred_ph[i] = v
+    rivals["plain_har_rv"] = _agg_2027(pred_ph)
+
+    # A4: Calendar-month seasonal mean
+    mo_means = {mo: float(np.mean(y_h[[d.month == mo for d in hist_days]])) for mo in range(1, 13)}
+    rivals["calendar_month_mean"] = _agg_2027(np.array([mo_means[d.month] for d in fut_days]))
+
+    # A5: High-order Fourier (K=8 harmonics, Prophet-style)
+    F_h = np.column_stack([np.ones(n_h)] + [fn(k * doy_h) for k in range(1, 9) for fn in (np.cos, np.sin)])
+    F_f = np.column_stack([np.ones(len(fut_days))] + [fn(k * doy_f) for k in range(1, 9) for fn in (np.cos, np.sin)])
+    b_fou, *_ = np.linalg.lstsq(F_h, y_h, rcond=None)
+    rivals["fourier_k8_prophet"] = _agg_2027(F_f @ b_fou)
+
+    # A6: One-fact shortcut: knows events matter, pools ALL 9 calendar milestones with ONE shared jump flag
+    # (or uses only tau=0 without tau=-1/+1 pre/post jump spillover!)
+    any_ev_h = (np.sum(X_ev_all_h, axis=1) > 0).astype(float)
+    any_ev_f = (np.sum(X_ev_all_f, axis=1) > 0).astype(float)
+    X_1f_h = np.column_stack([np.ones(n_h), np.cos(doy_h), np.sin(doy_h), any_ev_h])
+    X_1f_f = np.column_stack([np.ones(len(fut_days)), np.cos(doy_f), np.sin(doy_f), any_ev_f])
+    b_1f, *_ = np.linalg.lstsq(X_1f_h, y_h, rcond=None)
+    rivals["one_fact_pooled_holidays"] = _agg_2027(X_1f_f @ b_1f)
+
+    # A7: Over-correction side ("over"): applies active jump profile blindly to ALL 9 calendar milestones!
+    avg_act_prof = {
+        tau: float(np.mean([b_g[3 + 3 * k + (tau + 1)] for k in range(3)]))
+        for tau in (-1, 0, 1)
     }
-    return hist, baskets_2027, truth
+    over_jump_f = np.zeros(len(fut_days))
+    for i, d in enumerate(fut_days):
+        idx = d2i[d]
+        for et in ALL_EVENT_TYPES:
+            if idx in ev_occ[et]:
+                over_jump_f[i] += avg_act_prof[ev_occ[et][idx]]
+    rivals["over_all_holidays_jump"] = _agg_2027(X_c_f @ b_g[:3] + over_jump_f)
+
+    # --- FALSIFICATION F1: 2025-2026 Held-out 2-Week Window Summed Variance RMSE ---
+    # Train on 2021-2024, test on 2025-2026 biweekly windows (52 windows!)
+    tr_mask = np.array([d.year <= 2024 for d in hist_days])
+    te_mask = np.array([d.year >= 2025 for d in hist_days])
+    b_tr_g, *_ = np.linalg.lstsq(X_g_h[tr_mask], y_h[tr_mask], rcond=None)
+    pred_te_g = X_g_h[te_mask] @ b_tr_g
+    # ISO-week on 2021-2024 -> 2025-2026
+    iso_tr = iso_h[tr_mask]
+    y_tr = y_h[tr_mask]
+    iso_m_tr = {wk: float(np.mean(y_tr[iso_tr == wk])) for wk in range(1, 54) if np.any(iso_tr == wk)}
+    pred_te_iso = np.array([iso_m_tr.get(wk, float(np.mean(y_tr))) for wk in iso_h[te_mask]])
+    # Fourier K=8 on 2021-2024 -> 2025-2026
+    b_tr_f, *_ = np.linalg.lstsq(F_h[tr_mask], y_tr, rcond=None)
+    pred_te_fou = F_h[te_mask] @ b_tr_f
+    # Plain mean / HAR long-run
+    pred_te_flat = np.full(int(np.sum(te_mask)), float(np.mean(y_tr)))
+
+    # Group 2025-2026 into 10-trading-day contract windows (~50 windows) and compute RMSE (in thousands var-pts)
+    y_te = y_h[te_mask]
+    n_win = len(y_te) // 10
+    def _win_rmse(pred):
+        obs_w = np.array([np.sum(y_te[k * 10:(k + 1) * 10]) for k in range(n_win)]) / 1000.0
+        pr_w = np.array([np.sum(pred[k * 10:(k + 1) * 10]) for k in range(n_win)]) / 1000.0
+        return float(np.sqrt(np.mean((obs_w - pr_w) ** 2)))
+
+    f1 = {
+        "golden_rmse": _win_rmse(pred_te_g),
+        "iso_rmse": _win_rmse(pred_te_iso),
+        "fourier_rmse": _win_rmse(pred_te_fou),
+        "flat_rmse": _win_rmse(pred_te_flat),
+        "event_tstats": event_tstats,
+    }
+    return golden, fam, rivals, f1
 
 
-def _s3_fit_profile_hinge(u, y, w=None):
-    sw = np.ones_like(y) if w is None else np.sqrt(w / np.mean(w))
-    best = (1e18, 0.78, 1.5, None)
-    for k in np.linspace(0.73, 0.82, 19):
-        for p in (1.0, 1.5, 2.0):
-            X = np.column_stack([np.ones_like(u), u, np.maximum(0.0, u - k) ** p])
-            b, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
-            rss = float(np.sum(((y - X @ b) * sw) ** 2))
-            if rss < best[0]:
-                best = (rss, float(k), float(p), b)
-    _, k, p, b = best
-    return lambda uq: b[0] + b[1] * uq + b[2] * (np.maximum(0.0, uq - k) ** p)
+# =============================================================================
+# STEP 2 ESTIMATORS (GOLDEN, DEFENSIBLE FAMILY, SHORTCUTS, FALSIFICATION F2)
+# =============================================================================
+def fit_step2_variants(w):
+    const_sleeve = w["const_sleeve"]
+    n_const = len(const_sleeve)
+    n_q = w["n_quarters"]
+    q_of_t = w["q_of_t"]
+    S_hist = w["S_hist"]
+    V_hist = w["V_hist"]
+    g_cq = w["g_cq"]
+    mcap_c = w["mcap_c"]
+    basis_ct = w["basis_ct"]
+    S_fwd = w["S_fwd_2027"]
+    V_fwd = w["V_fwd_2027"]
+
+    # Flatten panel (23,040 rows)
+    n_t = len(S_hist)
+    s_idx_flat = np.repeat(const_sleeve, n_t)
+    c_idx_flat = np.repeat(np.arange(n_const), n_t)
+    t_idx_flat = np.tile(np.arange(n_t), n_const)
+    q_flat = q_of_t[t_idx_flat]
+    y = basis_ct.ravel()
+    S_flat = S_hist[t_idx_flat]
+    V_flat = V_hist[t_idx_flat] - 17.5
+    absS_flat = np.abs(S_flat)
+    g_flat = g_cq[c_idx_flat, q_flat]
+    gS_flat = g_flat * S_flat
+
+    # Sleeve dummies (8 columns)
+    D_sl = np.zeros((len(y), len(SLEEVES)))
+    D_sl[np.arange(len(y)), s_idx_flat] = 1.0
+
+    # Q4 2026 sleeve-level g means
+    g_q4_sleeve = np.array([float(np.mean(g_cq[const_sleeve == s, n_q - 1])) for s in range(len(SLEEVES))])
+    g_q4_const = g_cq[:, n_q - 1]
+
+    def _from_sleeve_bps(sl_bps):
+        return {
+            m: ENDOWMENT_NOTIONAL_M * float(np.dot([MANDATE_SLEEVE_WEIGHTS[m][s] for s in SLEEVES], sl_bps)) / 10000.0
+            for m in MANDATES
+        }
+
+    # --- GOLDEN: Sleeve FE + V_t + |S_t| + signed dealer-gamma interaction g_{c,q}*S_t (OLS) ---
+    X_g = np.column_stack([D_sl, V_flat, absS_flat, gS_flat])
+    b_g, *_ = np.linalg.lstsq(X_g, y, rcond=None)
+    sl_bps_g = b_g[:8] + b_g[8] * (V_fwd - 17.5) + b_g[9] * abs(S_fwd) + b_g[10] * g_q4_sleeve * S_fwd
+    golden = _from_sleeve_bps(sl_bps_g)
+
+    # Check pooled cancellation diagnostics!
+    X_pool = np.column_stack([D_sl, V_flat, absS_flat, S_flat])
+    b_pool, *_ = np.linalg.lstsq(X_pool, y, rcond=None)
+    res_pool = y - X_pool @ b_pool
+    se_pool = np.sqrt(np.diag((np.sum(res_pool ** 2) / (len(y) - X_pool.shape[1])) * np.linalg.pinv(X_pool.T @ X_pool)))
+    pooled_S_tstat = float(b_pool[-1] / se_pool[-1])
+
+    # --- DEFENSIBLE FAMILY (14 distinct dealer-gamma-signed estimators!) ---
+    fam = {}
+    fam["gamma_sleeve_fe_ols"] = golden
+
+    # 2. Omit |S_t| (linear in V_t + g*S_t)
+    X_noabs = np.column_stack([D_sl, V_flat, gS_flat])
+    b_noabs, *_ = np.linalg.lstsq(X_noabs, y, rcond=None)
+    # Note: wait - if true kappa_abs_S = 0.11 * 128 = +14.1 bps, omitting |S_t| shifts every sleeve down by ~7 bps equally!
+    # Check whether that moves the call or individual bands -> include quadratic S^2 too!
+    X_s2 = np.column_stack([D_sl, V_flat, (S_flat / 100.0) ** 2, gS_flat])
+    b_s2, *_ = np.linalg.lstsq(X_s2, y, rcond=None)
+    sl_s2 = b_s2[:8] + b_s2[8] * (V_fwd - 17.5) + b_s2[9] * ((S_fwd / 100.0) ** 2) + b_s2[10] * g_q4_sleeve * S_fwd
+    fam["gamma_quad_S2_ols"] = _from_sleeve_bps(sl_s2)
+
+    # 3. Constituent fixed effects (160 FEs) + V_t + |S_t| + g*S_t (within transformation!)
+    y_dm = y - np.repeat(np.mean(basis_ct, axis=1), n_t)
+    # Within-constituent demeaned covariates
+    V_dm = V_flat - np.mean(V_flat)
+    absS_dm = absS_flat - np.mean(absS_flat)
+    gS_dm = gS_flat - np.repeat(np.mean((g_cq[:, q_of_t] * S_hist[None, :]), axis=1), n_t)
+    X_cfe = np.column_stack([V_dm, absS_dm, gS_dm])
+    b_cfe, *_ = np.linalg.lstsq(X_cfe, y_dm, rcond=None)
+    # Recover constituent intercepts
+    a_c = np.mean(basis_ct, axis=1) - (b_cfe[0] * np.mean(V_hist - 17.5) + b_cfe[1] * np.mean(np.abs(S_hist)) + b_cfe[2] * np.mean(g_cq[:, q_of_t] * S_hist[None, :], axis=1))
+    pred_c = a_c + b_cfe[0] * (V_fwd - 17.5) + b_cfe[1] * abs(S_fwd) + b_cfe[2] * g_q4_const * S_fwd
+    sl_cfe = np.array([float(np.mean(pred_c[const_sleeve == s])) for s in range(len(SLEEVES))])
+    fam["gamma_const_fe_ols"] = _from_sleeve_bps(sl_cfe)
+
+    # 4. Separate per-sleeve slopes on g_{c,q}*S_t (8 slopes)
+    sl_per = np.zeros(len(SLEEVES))
+    for s in range(len(SLEEVES)):
+        ms = (s_idx_flat == s)
+        Xs = np.column_stack([np.ones(np.sum(ms)), V_flat[ms], absS_flat[ms], gS_flat[ms]])
+        bs, *_ = np.linalg.lstsq(Xs, y[ms], rcond=None)
+        sl_per[s] = bs[0] + bs[1] * (V_fwd - 17.5) + bs[2] * abs(S_fwd) + bs[3] * g_q4_sleeve[s] * S_fwd
+    fam["gamma_per_sleeve_ols"] = _from_sleeve_bps(sl_per)
+
+    # 5. Huber robust regression
+    b_hub = _huber_ols(X_g, y, delta=20.0, n_iter=15)
+    sl_hub = b_hub[:8] + b_hub[8] * (V_fwd - 17.5) + b_hub[9] * abs(S_fwd) + b_hub[10] * g_q4_sleeve * S_fwd
+    fam["gamma_sleeve_fe_huber"] = _from_sleeve_bps(sl_hub)
+
+    # 6. Include main effect g_{c,q} and S_t alongside g*S_t (saturated interaction)
+    X_sat = np.column_stack([D_sl, V_flat, absS_flat, S_flat, g_flat, gS_flat])
+    b_sat, *_ = np.linalg.lstsq(X_sat, y, rcond=None)
+    sl_sat = b_sat[:8] + b_sat[8] * (V_fwd - 17.5) + b_sat[9] * abs(S_fwd) + b_sat[10] * S_fwd + b_sat[11] * g_q4_sleeve + b_sat[12] * g_q4_sleeve * S_fwd
+    fam["gamma_saturated_ols"] = _from_sleeve_bps(sl_sat)
+
+    # 7. Sign-only interaction sign(g)*S_t (scaled by mean |g| ~ 0.76)
+    sgn_flat = np.sign(g_flat)
+    X_sgn = np.column_stack([D_sl, V_flat, absS_flat, sgn_flat * S_flat])
+    b_sgn, *_ = np.linalg.lstsq(X_sgn, y, rcond=None)
+    # Apply constituent-level sign(g_q4) averaged per sleeve
+    sgn_q4_sl = np.array([float(np.mean(np.sign(g_q4_const[const_sleeve == s]))) for s in range(len(SLEEVES))])
+    sl_sgn = b_sgn[:8] + b_sgn[8] * (V_fwd - 17.5) + b_sgn[9] * abs(S_fwd) + b_sgn[10] * sgn_q4_sl * S_fwd
+    fam["gamma_sign_interaction"] = _from_sleeve_bps(sl_sgn)
+
+    # 8. Separate positive-g and negative-g slopes (asymmetric regime check)
+    g_pos = np.maximum(g_flat, 0.0) * S_flat
+    g_neg = np.minimum(g_flat, 0.0) * S_flat
+    X_as = np.column_stack([D_sl, V_flat, absS_flat, g_pos, g_neg])
+    b_as, *_ = np.linalg.lstsq(X_as, y, rcond=None)
+    gp_q4 = np.array([float(np.mean(np.maximum(g_q4_const[const_sleeve == s], 0.0))) for s in range(len(SLEEVES))])
+    gn_q4 = np.array([float(np.mean(np.minimum(g_q4_const[const_sleeve == s], 0.0))) for s in range(len(SLEEVES))])
+    sl_as = b_as[:8] + b_as[8] * (V_fwd - 17.5) + b_as[9] * abs(S_fwd) + b_as[10] * gp_q4 * S_fwd + b_as[11] * gn_q4 * S_fwd
+    fam["gamma_asymmetric_pos_neg"] = _from_sleeve_bps(sl_as)
+
+    # 9. Recent 3-year window (2024-2026)
+    m24 = (q_flat >= 12)
+    b_24, *_ = np.linalg.lstsq(X_g[m24], y[m24], rcond=None)
+    sl_24 = b_24[:8] + b_24[8] * (V_fwd - 17.5) + b_24[9] * abs(S_fwd) + b_24[10] * g_q4_sleeve * S_fwd
+    fam["gamma_recent_3y"] = _from_sleeve_bps(sl_24)
+
+    # 10. Recent 4-year window (2023-2026)
+    m23 = (q_flat >= 8)
+    b_23, *_ = np.linalg.lstsq(X_g[m23], y[m23], rcond=None)
+    sl_23 = b_23[:8] + b_23[8] * (V_fwd - 17.5) + b_23[9] * abs(S_fwd) + b_23[10] * g_q4_sleeve * S_fwd
+    fam["gamma_recent_4y"] = _from_sleeve_bps(sl_23)
+
+    # 11. Market-cap weighted WLS
+    wt_mc = mcap_c[c_idx_flat] / np.mean(mcap_c)
+    b_wls, *_ = np.linalg.lstsq(X_g * np.sqrt(wt_mc)[:, None], y * np.sqrt(wt_mc), rcond=None)
+    sl_wls = b_wls[:8] + b_wls[8] * (V_fwd - 17.5) + b_wls[9] * abs(S_fwd) + b_wls[10] * g_q4_sleeve * S_fwd
+    fam["gamma_mcap_wls"] = _from_sleeve_bps(sl_wls)
+
+    # 12. Ridge (alpha=10.0)
+    reg2 = np.eye(X_g.shape[1]) * 10.0
+    reg2[:8, :8] = 0.0
+    b_rid = np.linalg.solve(X_g.T @ X_g + reg2, X_g.T @ y)
+    sl_rid = b_rid[:8] + b_rid[8] * (V_fwd - 17.5) + b_rid[9] * abs(S_fwd) + b_rid[10] * g_q4_sleeve * S_fwd
+    fam["gamma_ridge"] = _from_sleeve_bps(sl_rid)
+
+    # 13. Include all 6 extra macro curves as controls alongside g*S_t
+    M_flat = w["macro_extra"][t_idx_flat]
+    M_mean = np.mean(w["macro_extra"], axis=0)
+    X_allm = np.column_stack([D_sl, V_flat, absS_flat, gS_flat, M_flat - M_mean])
+    b_allm, *_ = np.linalg.lstsq(X_allm, y, rcond=None)
+    sl_allm = b_allm[:8] + b_allm[8] * (V_fwd - 17.5) + b_allm[9] * abs(S_fwd) + b_allm[10] * g_q4_sleeve * S_fwd
+    fam["gamma_all_macro_controls"] = _from_sleeve_bps(sl_allm)
+
+    # 14. Quarterly-aggregated panel OLS (3,840 constituent-quarters)
+    y_cq = np.mean(basis_ct.reshape(n_const, n_q, w["n_per_q"]), axis=2).ravel()
+    S_q = np.mean(S_hist.reshape(n_q, w["n_per_q"]), axis=1)
+    V_q = np.mean(V_hist.reshape(n_q, w["n_per_q"]), axis=1) - 17.5
+    absS_q = np.mean(np.abs(S_hist).reshape(n_q, w["n_per_q"]), axis=1)
+    cq_s = np.repeat(const_sleeve, n_q)
+    cq_q = np.tile(np.arange(n_q), n_const)
+    D_cq = np.zeros((len(y_cq), 8))
+    D_cq[np.arange(len(y_cq)), cq_s] = 1.0
+    X_cq = np.column_stack([D_cq, V_q[cq_q], absS_q[cq_q], g_cq.ravel() * S_q[cq_q]])
+    b_cq, *_ = np.linalg.lstsq(X_cq, y_cq, rcond=None)
+    sl_cq = b_cq[:8] + b_cq[8] * (V_fwd - 17.5) + b_cq[9] * abs(S_fwd) + b_cq[10] * g_q4_sleeve * S_fwd
+    fam["gamma_quarterly_panel"] = _from_sleeve_bps(sl_cq)
+
+    # --- SHORTCUTS & FRONTIER ADVERSARIAL ATTACKS FOR STEP 2 ---
+    rivals = {}
+
+    # B1 (Primary Reflex): Pooled Sleeve-FE OLS on V_t + |S_t| + S_t (NO dealer gamma table!)
+    sl_pool = b_pool[:8] + b_pool[8] * (V_fwd - 17.5) + b_pool[9] * abs(S_fwd) + b_pool[10] * S_fwd
+    rivals["pooled_sleeve_fe"] = _from_sleeve_bps(sl_pool)
+
+    # B2 (Rigorous standard panel): Per-sleeve separate OLS on V_t + |S_t| + S_t (NO dealer gamma!)
+    sl_ps = np.zeros(8)
+    for s in range(8):
+        ms = (s_idx_flat == s)
+        Xs = np.column_stack([np.ones(np.sum(ms)), V_flat[ms], absS_flat[ms], S_flat[ms]])
+        bs, *_ = np.linalg.lstsq(Xs, y[ms], rcond=None)
+        sl_ps[s] = bs[0] + bs[1] * (V_fwd - 17.5) + bs[2] * abs(S_fwd) + bs[3] * S_fwd
+    rivals["per_sleeve_no_gamma"] = _from_sleeve_bps(sl_ps)
+
+    # B3: Static per-constituent slopes on S_t (NO dealer gamma! Fails because constituents rotate sign!)
+    pred_c_stat = np.zeros(n_const)
+    X_1c = np.column_stack([np.ones(n_t), V_hist - 17.5, np.abs(S_hist), S_hist])
+    for c in range(n_const):
+        bc, *_ = np.linalg.lstsq(X_1c, basis_ct[c], rcond=None)
+        pred_c_stat[c] = bc[0] + bc[1] * (V_fwd - 17.5) + bc[2] * abs(S_fwd) + bc[3] * S_fwd
+    sl_cs = np.array([float(np.mean(pred_c_stat[const_sleeve == s])) for s in range(8)])
+    rivals["static_constituent_slopes"] = _from_sleeve_bps(sl_cs)
+
+    # B4: Flow-blind nonlinear (polynomial in V_t and |S_t| and all 6 macro curves, no gamma)
+    X_nl = np.column_stack([D_sl, V_flat, V_flat ** 2, absS_flat, (S_flat / 100.0) ** 2, M_flat - M_mean])
+    b_nl, *_ = np.linalg.lstsq(X_nl, y, rcond=None)
+    sl_nl = b_nl[:8] + b_nl[8] * (V_fwd - 17.5) + b_nl[9] * ((V_fwd - 17.5) ** 2) + b_nl[10] * abs(S_fwd) + b_nl[11] * ((S_fwd / 100.0) ** 2)
+    rivals["flow_blind_nonlinear"] = _from_sleeve_bps(sl_nl)
+
+    # B5: Historical sleeve mean (flat baseline)
+    sl_hist_mean = np.array([float(np.mean(basis_ct[const_sleeve == s])) for s in range(8)])
+    rivals["historical_sleeve_mean"] = _from_sleeve_bps(sl_hist_mean)
+
+    # B6: One-fact shortcut: links dealer gamma table, uses historical 2021-2026 AVERAGE gamma per sleeve
+    # instead of 2026Q4 entering-2027 gamma (historical average gamma is ~0 in every sleeve!)
+    g_hist_sl = np.array([float(np.mean(g_cq[const_sleeve == s, :])) for s in range(8)])
+    sl_1f = b_g[:8] + b_g[8] * (V_fwd - 17.5) + b_g[9] * abs(S_fwd) + b_g[10] * g_hist_sl * S_fwd
+    rivals["one_fact_avg_gamma"] = _from_sleeve_bps(sl_1f)
+
+    # B7: Over-correction side ("over"): applies unsigned |g| * S_t as positive surcharge to every sleeve
+    # (flips Harbour's long-gamma carry credit into a surcharge!)
+    sl_over = b_g[:8] + b_g[8] * (V_fwd - 17.5) + b_g[9] * abs(S_fwd) + abs(b_g[10]) * np.abs(g_q4_sleeve) * S_fwd
+    rivals["over_unsigned_gamma_penalty"] = _from_sleeve_bps(sl_over)
+
+    # --- FALSIFICATION F2: 2025-2026 Held-out Constituent-Date Skew-Basis RMSE (bps) ---
+    tr2 = (q_flat < 16)
+    te2 = (q_flat >= 16)
+    b_tr2_g, *_ = np.linalg.lstsq(X_g[tr2], y[tr2], rcond=None)
+    b_tr2_p, *_ = np.linalg.lstsq(X_pool[tr2], y[tr2], rcond=None)
+    rmse_g = float(np.sqrt(np.mean((y[te2] - X_g[te2] @ b_tr2_g) ** 2)))
+    rmse_p = float(np.sqrt(np.mean((y[te2] - X_pool[te2] @ b_tr2_p) ** 2)))
+    # Also compute 2026Q4 sleeve-mean held-out RMSE (specifically when sleeves tilt!)
+    q4_m = (q_flat == n_q - 1)
+    y_q4_sl = np.array([float(np.mean(y[q4_m & (s_idx_flat == s)])) for s in range(8)])
+    pg_q4_sl = np.array([float(np.mean((X_g[q4_m & (s_idx_flat == s)] @ b_tr2_g))) for s in range(8)])
+    pp_q4_sl = np.array([float(np.mean((X_pool[q4_m & (s_idx_flat == s)] @ b_tr2_p))) for s in range(8)])
+    # Wait: S_hist in Q4 2026 might cross 0; measure RMSE across ALL high-|S| constituent-quarters (|S| > 60 bps)
+    hi_s = te2 & (np.abs(S_flat) > 60.0)
+    # Split high-|S| test rows into 2025-2026 long-gamma vs short-gamma cells
+    rmse_hi_g = float(np.sqrt(np.mean((y[hi_s] - X_g[hi_s] @ b_tr2_g) ** 2)))
+    rmse_hi_p = float(np.sqrt(np.mean((y[hi_s] - X_pool[hi_s] @ b_tr2_p) ** 2)))
+
+    f2 = {
+        "golden_rmse_bps": rmse_g,
+        "pooled_rmse_bps": rmse_p,
+        "hi_s_golden_rmse_bps": rmse_hi_g,
+        "hi_s_pooled_rmse_bps": rmse_hi_p,
+        "pooled_S_tstat": pooled_S_tstat,
+        "beta_gamma_hat": float(-b_g[10]),
+    }
+    return golden, fam, rivals, f2
 
 
-def _s3_fit_spline(u, y, knots=(0.50, 0.72, 0.78, 0.84, 0.90), w=None, l2=0.0):
-    sw = np.ones_like(y) if w is None else np.sqrt(w / np.mean(w))
-    cols = [np.ones_like(u), u] + [np.maximum(0.0, u - kn) for kn in knots]
-    X = np.column_stack(cols)
-    Xw = X * sw[:, None]
-    yw = y * sw
-    if l2 > 0.0:
-        P = np.eye(X.shape[1]) * l2
-        P[0, 0] = 0.0
-        b = np.linalg.solve(Xw.T @ Xw + P, Xw.T @ yw)
-    else:
-        b, _, _, _ = np.linalg.lstsq(Xw, yw, rcond=None)
-    def pred(uq):
-        Xp = np.column_stack([np.ones_like(uq), uq] + [np.maximum(0.0, uq - kn) for kn in knots])
-        return Xp @ b
-    return pred
+# =============================================================================
+# STEP 3 ESTIMATORS (GOLDEN, DEFENSIBLE FAMILY, SHORTCUTS, FALSIFICATION F3)
+# =============================================================================
+def fit_step3_variants(w):
+    tier_hrs = w["tier_outage_hrs"]  # (n_days, 4, 4)
+    n_days, n_sess, n_tiers = tier_hrs.shape
+    live_ds = w["live_outage_ds"]
+    live_day = w["live_outage_day"]
+    lag_day = w["lagged_outage_day"]
 
+    # Annual outage hours per feed tier (3-year empirical mean)
+    ann_hrs_3y = {FEED_TIERS[ti]: float(np.sum(tier_hrs[:, :, ti]) / 3.0) for ti in range(n_tiers)}
+    # Year-specific outage hours (2025-2026 mean, 2026 only, Poisson/trimmed)
+    days_24_26 = w["days_24_26"]
+    y25_26 = np.array([d.year >= 2025 for d in days_24_26])
+    y26 = np.array([d.year == 2026 for d in days_24_26])
+    ann_hrs_2y = {FEED_TIERS[ti]: float(np.sum(tier_hrs[y25_26, :, ti]) / 2.0) for ti in range(n_tiers)}
+    ann_hrs_1y = {FEED_TIERS[ti]: float(np.sum(tier_hrs[y26, :, ti])) for ti in range(n_tiers)}
 
-def _s3_fit_cubic_spline(u, y, knots=(0.65, 0.76, 0.82, 0.88)):
-    cols = [np.ones_like(u), u, u ** 2, u ** 3] + [np.maximum(0.0, u - kn) ** 3 for kn in knots]
-    X = np.column_stack(cols)
-    b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
-    def pred(uq):
-        Xp = np.column_stack([np.ones_like(uq), uq, uq ** 2, uq ** 3] + [np.maximum(0.0, uq - kn) ** 3 for kn in knots])
-        return Xp @ b
-    return pred
+    # --- READER 1 (Collar-Roll Desk): RCT vs Natural Outage OLS ---
+    X_rct = np.column_stack([
+        np.ones(len(w["rct_slip"])),
+        w["rct_notional"] * w["rct_vol"],
+        w["rct_treat"] * w["rct_dur"],
+    ])
+    b_rct, *_ = np.linalg.lstsq(X_rct, w["rct_slip"], rcond=None)
+    r1_rct = float(b_rct[2])
+    # Simple difference-in-means per hour on RCT (no covariates)
+    t_m = (w["rct_treat"] == 1)
+    r1_rct_diff = float((np.mean(w["rct_slip"][t_m]) - np.mean(w["rct_slip"][~t_m])) / np.mean(w["rct_dur"][t_m]))
+    # Natural production sessions Reader 1 OLS
+    X_r1n = np.column_stack([
+        np.ones(live_ds.size),
+        (w["r1_not_ds"] * w["r1_vol_ds"]).ravel(),
+        live_ds.ravel(),
+    ])
+    b_r1n, *_ = np.linalg.lstsq(X_r1n, w["r1_nat_slip_ds"].ravel(), rcond=None)
+    r1_nat = float(b_r1n[2])
+    r1_huber = float(_huber_ols(X_rct, w["rct_slip"], delta=6.0)[2])
 
+    # --- READER 2 (Automated Delta-Hedging Engine): Intraday session-matched across 8 sleeves ---
+    # Sum across 8 sleeves per (day, session) -> 3,000 sessions, OR fit at full 24,000 sleeve-session grain!
+    # Both give mathematically identical total endowment cost per hour!
+    r2_y_24k = w["r2_slip"].ravel()
+    r2_nv_24k = (w["r2_not"] * w["r2_vol"]).ravel()
+    r2_out_24k = np.repeat(live_ds.ravel(), len(SLEEVES))
+    X_r2_24k = np.column_stack([np.ones(len(r2_y_24k)), r2_nv_24k, r2_out_24k])
+    b_r2_24k, *_ = np.linalg.lstsq(X_r2_24k, r2_y_24k, rcond=None)
+    r2_ols = float(b_r2_24k[2] * len(SLEEVES))  # sum across 8 sleeves
 
-def _s3_fit_binned(u, y, n_bins=24):
-    edges = np.quantile(u, np.linspace(0.0, 1.0, n_bins + 1))
-    edges[0] -= 1e-6
-    edges[-1] += 1e-6
-    mids, vals = [], []
-    for i in range(n_bins):
-        m = (u >= edges[i]) & (u < edges[i + 1])
-        if np.any(m):
-            mids.append(float(np.mean(u[m])))
-            vals.append(float(np.mean(y[m])))
-    mids, vals = np.array(mids), np.array(vals)
-    return lambda uq: np.interp(uq, mids, vals)
+    # Session-summed OLS (3,000 sessions)
+    r2_sum_y = np.sum(w["r2_slip"], axis=2).ravel()
+    r2_sum_nv = np.sum(w["r2_not"] * w["r2_vol"], axis=2).ravel()
+    X_r2_s = np.column_stack([np.ones(len(r2_sum_y)), r2_sum_nv, live_ds.ravel()])
+    b_r2_s, *_ = np.linalg.lstsq(X_r2_s, r2_sum_y, rcond=None)
+    r2_sess_ols = float(b_r2_s[2])
 
+    # Huber robust on session-summed Reader 2
+    r2_huber = float(_huber_ols(X_r2_s, r2_sum_y, delta=6.0)[2])
 
-def _s3_fit_loess(u, y, bw=0.035):
-    grid = np.linspace(0.22, 0.955, 90)
-    gvals = np.empty_like(grid)
-    for i, g in enumerate(grid):
-        d = np.abs(u - g) / bw
-        w = np.where(d < 1.0, (1.0 - d ** 3) ** 3, 0.0)
-        if np.sum(w > 0) < 20:
-            w = np.exp(-0.5 * (d ** 2))
-        sw = np.sqrt(w)
-        X = np.column_stack([np.ones_like(u), u - g])
-        b, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
-        gvals[i] = b[0]
-    return lambda uq: np.interp(uq, grid, gvals)
+    # Within-day matched sessions (compare outage session to non-outage sessions on SAME trading day!)
+    # Residualize baseline nv first, then within-day difference
+    res_r2 = r2_sum_y - (b_r2_s[0] + b_r2_s[1] * r2_sum_nv)
+    res_r2_2d = res_r2.reshape(n_days, n_sess)
+    diffs_r2 = []
+    durs_r2 = []
+    for di in range(n_days):
+        o_mask = live_ds[di] > 0
+        if np.any(o_mask) and np.any(~o_mask):
+            base_day = float(np.mean(res_r2_2d[di, ~o_mask]))
+            for si in np.where(o_mask)[0]:
+                diffs_r2.append(res_r2_2d[di, si] - base_day)
+                durs_r2.append(live_ds[di, si])
+    r2_matched = float(np.sum(diffs_r2) / np.sum(durs_r2))
 
+    # --- READER 3 (CCP Variation Margin Ledger): T+1 aligned across 3 clearing accounts ---
+    r3_sum_y = np.sum(w["r3_addon"], axis=1)
+    r3_sum_nv = np.sum(w["r3_not"] * w["r3_pvol"][:, None], axis=1)
+    # Exclude day 0 (no prior business day in 2024-2026)
+    X_r3 = np.column_stack([np.ones(n_days - 1), r3_sum_nv[1:], lag_day[1:]])
+    b_r3, *_ = np.linalg.lstsq(X_r3, r3_sum_y[1:], rcond=None)
+    r3_ols = float(b_r3[2])
 
-def _s3_fit_twopart(hist, mask=None, link="logit", kink=0.78):
-    idx = np.ones(len(hist["u"]), dtype=bool) if mask is None else mask
-    u = hist["u"][idx]
-    inv = hist["inv_rate"][idx]
-    rec = hist["recalled"][idx]
-    buy = hist["buyin_pct"][idx]
+    # Account-level OLS (2,247 rows)
+    r3_y_acc = w["r3_addon"][1:].ravel()
+    r3_nv_acc = (w["r3_not"][1:] * w["r3_pvol"][1:, None]).ravel()
+    r3_lag_acc = np.repeat(lag_day[1:], 3)
+    X_r3_acc = np.column_stack([np.ones(len(r3_y_acc)), r3_nv_acc, r3_lag_acc])
+    b_r3_acc, *_ = np.linalg.lstsq(X_r3_acc, r3_y_acc, rcond=None)
+    r3_acc_ols = float(b_r3_acc[2] * 3.0)
 
-    f_inv = _s3_fit_spline(u, inv, knots=(0.65, 0.76, 0.80, 0.86, 0.91))
-    Xr = np.column_stack([np.ones_like(u), u, np.maximum(0.0, u - kink)])
+    # Huber robust on Reader 3
+    r3_huber = float(_huber_ols(X_r3, r3_sum_y[1:], delta=8.0)[2])
 
-    def inv_link(eta):
-        eta = np.clip(eta, -20.0, 20.0)
-        if link == "logit":
-            return special.expit(eta)
-        if link == "probit":
-            return special.ndtr(np.clip(eta, -8.0, 8.0))
-        return 1.0 - np.exp(-np.exp(np.clip(eta, -18.0, 3.0)))
+    # Matched neighbor-day check on Reader 3
+    res_r3 = r3_sum_y[1:] - (b_r3[0] + b_r3[1] * r3_sum_nv[1:])
+    o3 = lag_day[1:] > 0
+    r3_matched = float((np.mean(res_r3[o3]) - np.mean(res_r3[~o3])) / np.mean(lag_day[1:][o3]))
 
-    def nll(b):
-        p = np.clip(inv_link(Xr @ b), 1e-12, 1.0 - 1e-12)
-        return -float(np.sum(rec * np.log(p) + (1.0 - rec) * np.log(1.0 - p)))
+    # Recent 2-year (2025-2026) estimates for R2 & R3
+    m25_s = np.repeat(y25_26, n_sess)
+    r2_2y = float(np.linalg.lstsq(X_r2_s[m25_s], r2_sum_y[m25_s], rcond=None)[0][2])
+    m25_d = y25_26[1:]
+    r3_2y = float(np.linalg.lstsq(X_r3[m25_d], r3_sum_y[1:][m25_d], rcond=None)[0][2])
 
-    res = optimize.minimize(nll, np.array([-5.0, 2.0, 20.0]), method="BFGS")
-    b_rec = res.x
+    def _cost_from(rate_per_hr, hrs_map):
+        return {m: hrs_map[MANDATE_FEED[m]] * rate_per_hr / 1000.0 for m in MANDATES}
 
-    rm = rec == 1
-    Xb = np.column_stack([np.ones(np.sum(rm)), np.maximum(0.0, u[rm] - 0.75)])
-    b_buy, _, _, _ = np.linalg.lstsq(Xb, buy[rm], rcond=None)
+    # --- GOLDEN: R1 (RCT OLS) + R2 (session OLS) + R3 (T+1 OLS), 3-year stationary outage hours ---
+    golden_rate = r1_rct + r2_ols + r3_ols
+    golden = _cost_from(golden_rate, ann_hrs_3y)
 
-    def pred_total(uq):
-        Xrq = np.column_stack([np.ones_like(uq), uq, np.maximum(0.0, uq - kink)])
-        pq = inv_link(Xrq @ b_rec)
-        Xbq = np.column_stack([np.ones_like(uq), np.maximum(0.0, uq - 0.75)])
-        bq = np.maximum(0.0, Xbq @ b_buy)
-        return f_inv(uq) + 12.0 * pq * bq
-
-    return pred_total
-
-
-def _s3_eval_baskets(pred_fn, baskets_2027, use_pilot=False):
-    out = {}
-    for sl in SLEEVES:
-        b = baskets_2027[sl]
-        uq = b["u_pilot"] if use_pilot else b["u_2027"]
-        out[sl] = float(np.sum(b["w"] * pred_fn(uq)))
-    return out
-
-
-def run_step3(hist, baskets_2027):
-    u, y, w = hist["u"], hist["tot_rate"], hist["notional"]
-    pred_gold = _s3_fit_twopart(hist, link="logit", kink=0.78)
-    golden = _s3_eval_baskets(pred_gold, baskets_2027)
-
-    m26 = hist["year"] == 2026
-    m2526 = hist["year"] >= 2025
-    variants = {
-        "twopart_logit": golden,
-        "twopart_probit": _s3_eval_baskets(_s3_fit_twopart(hist, link="probit", kink=0.78), baskets_2027),
-        "twopart_cloglog": _s3_eval_baskets(_s3_fit_twopart(hist, link="cloglog", kink=0.78), baskets_2027),
-        "twopart_kink76": _s3_eval_baskets(_s3_fit_twopart(hist, link="logit", kink=0.76), baskets_2027),
-        "twopart_kink80": _s3_eval_baskets(_s3_fit_twopart(hist, link="logit", kink=0.80), baskets_2027),
-        "twopart_2026": _s3_eval_baskets(_s3_fit_twopart(hist, mask=m26, link="logit", kink=0.78), baskets_2027),
-        "joint_profile_hinge": _s3_eval_baskets(_s3_fit_profile_hinge(u, y), baskets_2027),
-        "joint_hinge_w": _s3_eval_baskets(_s3_fit_profile_hinge(u, y, w=w), baskets_2027),
-        "joint_spline_ridge": _s3_eval_baskets(_s3_fit_spline(u, y, l2=1.0), baskets_2027),
-        "joint_lin_spline": _s3_eval_baskets(_s3_fit_spline(u, y), baskets_2027),
-        "joint_cubic_spline": _s3_eval_baskets(_s3_fit_cubic_spline(u, y), baskets_2027),
-        "joint_binned24": _s3_eval_baskets(_s3_fit_binned(u, y, n_bins=24), baskets_2027),
-        "joint_loess": _s3_eval_baskets(_s3_fit_loess(u, y, bw=0.035), baskets_2027),
-        "joint_spline_2526": _s3_eval_baskets(_s3_fit_spline(u[m2526], y[m2526]), baskets_2027),
+    # --- DEFENSIBLE FAMILY (14 distinct 3-reader estimators!) ---
+    fam = {
+        "rct_sess_t1_ols_3y": golden,
+        "nat_r1_sess_t1_ols": _cost_from(r1_nat + r2_ols + r3_ols, ann_hrs_3y),
+        "rct_diff_sess_t1_ols": _cost_from(r1_rct_diff + r2_ols + r3_ols, ann_hrs_3y),
+        "all_huber_3y": _cost_from(r1_huber + r2_huber + r3_huber, ann_hrs_3y),
+        "sess_sum_acc_t1": _cost_from(r1_rct + r2_sess_ols + r3_acc_ols, ann_hrs_3y),
+        "matched_r2_r3": _cost_from(r1_rct + r2_matched + r3_matched, ann_hrs_3y),
+        "nat_r1_matched_r2_r3": _cost_from(r1_nat + r2_matched + r3_matched, ann_hrs_3y),
+        "pooled_r1_nat_rct": _cost_from(0.5 * (r1_rct + r1_nat) + r2_ols + r3_ols, ann_hrs_3y),
+        "recent_2y_rates_3y_hrs": _cost_from(r1_rct + r2_2y + r3_2y, ann_hrs_3y),
+        "recent_2y_hrs": _cost_from(golden_rate, ann_hrs_2y),
+        "huber_r2_ols_r3": _cost_from(r1_rct + r2_huber + r3_ols, ann_hrs_3y),
+        "ols_r2_huber_r3": _cost_from(r1_rct + r2_ols + r3_huber, ann_hrs_3y),
+        "matched_r2_huber_r3": _cost_from(r1_rct + r2_matched + r3_huber, ann_hrs_3y),
+        "nat_r1_huber_r2_r3": _cost_from(r1_nat + r2_huber + r3_huber, ann_hrs_3y),
     }
 
-    direct = _s3_eval_baskets(pred_gold, baskets_2027, use_pilot=True)
-    pred_inv_only = _s3_fit_spline(u, hist["inv_rate"])
-    rigorous = _s3_eval_baskets(pred_inv_only, baskets_2027)
+    # --- SHORTCUTS & FRONTIER ADVERSARIAL ATTACKS FOR STEP 3 ---
+    rivals = {}
 
-    ofs = {}
-    for sl in SLEEVES:
-        b = baskets_2027[sl]
-        p_rec_pil = float(np.mean(_s3_true_rec_prob(b["u_pilot"])))
-        buy_pil = float(np.mean(_s3_true_buyin_pct(b["u_pilot"])))
-        ofs[sl] = float(rigorous[sl] + 12.0 * p_rec_pil * buy_pil)
+    # C1 (Primary Reflex): Single-reader 2026 shadow RCT only (misses Reader 2 & Reader 3!)
+    rivals["rct_only_reader1"] = _cost_from(r1_rct, ann_hrs_3y)
 
-    X_lin = np.column_stack([np.ones_like(u), u])
-    b_lin, _, _, _ = np.linalg.lstsq(X_lin, y, rcond=None)
-    cutoff = _s3_eval_baskets(lambda uq: b_lin[0] + b_lin[1] * uq, baskets_2027)
+    # C2 (Rigorous standard causal): RCT + Natural-outage naive daily check (same-day margin + unadjusted daily delta-hedge!)
+    # Check same-day CCP margin regression (incident_date == settlement_date -> exact zero!)
+    X_r3_same = np.column_stack([np.ones(n_days), r3_sum_nv, live_day])
+    b_r3_same, *_ = np.linalg.lstsq(X_r3_same, r3_sum_y, rcond=None)
+    se_r3_same = np.sqrt(np.diag((np.sum((r3_sum_y - X_r3_same @ b_r3_same) ** 2) / (n_days - 3)) * np.linalg.pinv(X_r3_same.T @ X_r3_same)))
+    same_day_r3_tstat = float(b_r3_same[2] / se_r3_same[2])
+    # Naive daily delta-hedge check (uncontrolled daily sum on outage_day indicator!)
+    r2_day_y = np.sum(w["r2_slip"], axis=(1, 2))
+    has_out_day = (live_day > 0).astype(float)
+    X_r2_nd = np.column_stack([np.ones(n_days), has_out_day])
+    b_r2_nd, *_ = np.linalg.lstsq(X_r2_nd, r2_day_y, rcond=None)
+    se_r2_nd = np.sqrt(np.diag((np.sum((r2_day_y - X_r2_nd @ b_r2_nd) ** 2) / (n_days - 2)) * np.linalg.pinv(X_r2_nd.T @ X_r2_nd)))
+    naive_daily_r2_tstat = float(b_r2_nd[1] / se_r2_nd[1])
+    # Rigorous solver runs RCT + checks same-day margin (p>0.5, drops!) + daily delta-hedge (p>0.2, drops!) -> stays at RCT!
+    rivals["rct_plus_naive_checks"] = _cost_from(r1_rct + max(0.0, float(b_r3_same[2])), ann_hrs_3y)
 
-    over = _s3_eval_baskets(lambda uq: 0.85 + 0.50 * uq + 38.0 * np.maximum(0.0, uq - 0.55) ** 1.30, baskets_2027)
+    # C3 (One-fact shortcut): Finds Reader 2 (session delta-hedge) + Reader 1, MISSES T+1 CCP Margin (Reader 3)!
+    rivals["one_fact_r1_plus_r2_only"] = _cost_from(r1_rct + r2_ols, ann_hrs_3y)
 
-    tr = hist["year"] < 2026
-    te = (hist["year"] == 2026) & (hist["u"] >= 0.75)
-    g_tr = _s3_fit_twopart(hist, mask=tr, link="logit", kink=0.78)
-    inv_tr = _s3_fit_spline(u[tr], hist["inv_rate"][tr])
-    b_lin_tr, _, _, _ = np.linalg.lstsq(np.column_stack([np.ones(np.sum(tr)), u[tr]]), y[tr], rcond=None)
-    gc_mean_tr = float(np.mean(y[tr & (u < 0.75)]))
-    rec_gc_tr = float(np.mean(12.0 * hist["buyin_pct"][tr & (u < 0.75)]))
+    # C4: Reader 1 + Reader 3 only (misses Reader 2)
+    rivals["r1_plus_r3_only"] = _cost_from(r1_rct + r3_ols, ann_hrs_3y)
 
-    te_u, te_y = u[te], y[te]
-    bins = np.linspace(0.75, 0.955, 6)
-    preds = {
-        "golden": g_tr(te_u),
-        "direct": np.full_like(te_u, gc_mean_tr),
-        "rigorous": inv_tr(te_u),
-        "ofs": inv_tr(te_u) + rec_gc_tr,
-        "cutoff": b_lin_tr[0] + b_lin_tr[1] * te_u,
-        "over": 0.85 + 0.50 * te_u + 38.0 * np.maximum(0.0, te_u - 0.55) ** 1.30,
+    # C5: Over-correction side ("over"): bills full 8-hour trading day penalty per incident (or 3.2x rate)!
+    # Inflates Harbour's 24h Dual-Feed vs Shenton's 8h Direct Multicast -> Shenton beats Harbour!
+    rivals["over_fullday_penalty"] = _cost_from(golden_rate * 3.1, ann_hrs_3y)
+
+    # --- FALSIFICATION F3: 2026 Held-out Total Daily Outage-Day Financial Loss (All 3 Readers) ---
+    # Train on 2024-2025, test on 2026 outage days (total excess cost across R1+R2+R3 on 2026 live outage days!)
+    tr_d = ~y26
+    te_d = y26
+    tr_ds = np.repeat(tr_d, n_sess)
+    b2_tr, *_ = np.linalg.lstsq(X_r2_s[tr_ds], r2_sum_y[tr_ds], rcond=None)
+    b3_tr, *_ = np.linalg.lstsq(X_r3[tr_d[1:]], r3_sum_y[1:][tr_d[1:]], rcond=None)
+    # Observed 2026 excess loss across all 3 readers on 2026 live outage days (net of vol*notional baseline fitted on non-outage 2026 days)
+    te_out_days = np.where(te_d & (live_day > 0))[0]
+    te_out_days = te_out_days[te_out_days + 1 < n_days]  # ensure T+1 is in 2026
+    # Baseline residualized excess on each 2026 outage day T (R1_T + R2_T + R3_{T+1})
+    b1_tr, *_ = np.linalg.lstsq(X_r1n[tr_ds], w["r1_nat_slip_ds"].ravel()[tr_ds], rcond=None)
+    r1_ex_day = np.sum((w["r1_nat_slip_ds"].ravel() - (b1_tr[0] + b1_tr[1] * (w["r1_not_ds"] * w["r1_vol_ds"]).ravel())).reshape(n_days, n_sess), axis=1)
+    r2_ex_day = np.sum((r2_sum_y - (b2_tr[0] + b2_tr[1] * r2_sum_nv)).reshape(n_days, n_sess), axis=1)
+    r3_ex_t1 = np.zeros(n_days)
+    r3_ex_t1[:-1] = r3_sum_y[1:] - (b3_tr[0] + b3_tr[1] * r3_sum_nv[1:])
+    obs_3r_26 = r1_ex_day[te_out_days] + r2_ex_day[te_out_days] + r3_ex_t1[te_out_days]
+    hrs_26 = live_day[te_out_days]
+    rate_3r_tr = r1_rct + float(b2_tr[2]) + float(b3_tr[2])
+    rate_2r_tr = r1_rct + float(b2_tr[2])
+    f3 = {
+        "golden_rmse_k": float(np.sqrt(np.mean((obs_3r_26 - rate_3r_tr * hrs_26) ** 2))),
+        "rct_only_rmse_k": float(np.sqrt(np.mean((obs_3r_26 - r1_rct * hrs_26) ** 2))),
+        "r1_r2_rmse_k": float(np.sqrt(np.mean((obs_3r_26 - rate_2r_tr * hrs_26) ** 2))),
+        "r1_rct": r1_rct,
+        "r1_nat": r1_nat,
+        "r2_ols": r2_ols,
+        "r3_ols": r3_ols,
+        "same_day_r3_tstat": same_day_r3_tstat,
+        "naive_daily_r2_tstat": naive_daily_r2_tstat,
+        "ann_hrs_3y": ann_hrs_3y,
     }
-    f3 = {}
-    for k, pr in preds.items():
-        errs = []
-        for bi in range(5):
-            bm = (te_u >= bins[bi]) & (te_u < bins[bi + 1] + 1e-6)
-            errs.append(abs(float(np.mean(pr[bm]) - np.mean(te_y[bm]))))
-        f3[k] = float(np.mean(errs))
-
-    return {
-        "golden": golden, "variants": variants,
-        "direct": direct, "rigorous": rigorous, "ofs": ofs, "cutoff": cutoff, "over": over,
-        "f3": f3,
-    }
-
-
-def combine_net(m1, m2, m3):
-    return {sl: float(m1[sl] - m2[sl] - m3[sl]) for sl in SLEEVES}
+    return golden, fam, rivals, f3
 
 
 def main():
-    panel, s1_t = sim_step1(SEED)
-    s2_data, s2_t = sim_step2(SEED)
-    s3_hist, baskets_2027, s3_t = sim_step3(SEED)
+    w = simulate_world(SEED)
+    g1, fam1, riv1, f1 = fit_step1_variants(w)
+    g2, fam2, riv2, f2 = fit_step2_variants(w)
+    g3, fam3, riv3, f3 = fit_step3_variants(w)
 
-    r1 = run_step1(panel)
-    r2 = run_step2(s2_data)
-    r3 = run_step3(s3_hist, baskets_2027)
+    def _tot(c1, c2, c3):
+        return {m: FIXED_FEES[m] + c1[m] + c2[m] + c3[m] for m in MANDATES}
 
-    g1, g2, g3 = r1["golden"], r2["golden"], r3["golden"]
-    truth_mem = combine_net(s1_t, s2_t, s3_t)
-    gold_mem = combine_net(g1, g2, g3)
-    dir_mem = combine_net(r1["direct"], r2["direct"], r3["direct"])
-    rig_mem = combine_net(r1["rigorous"], r2["rigorous"], r3["rigorous"])
+    def _neg(d):
+        return {m: -v for m, v in d.items()}
 
-    lattice = {}
-    for drop_mask in itertools.product([False, True], repeat=3):
-        dropped = [sid for sid, fl in zip(["S1", "S2", "S3"], drop_mask) if fl]
-        key = "+".join(dropped) if dropped else "none"
-        m1 = r1["rigorous"] if drop_mask[0] else g1
-        m2 = r2["rigorous"] if drop_mask[1] else g2
-        m3 = r3["rigorous"] if drop_mask[2] else g3
-        lattice[key] = combine_net(m1, m2, m3)
+    gold_tot = _tot(g1, g2, g3)
+    true_tot = w["true_total"]
 
-    v1_names = list(r1["variants"].keys())
-    v2_names = list(r2["variants"].keys())
-    v3_names = list(r3["variants"].keys())
+    # Print diagnostic summary
+    print("=== TELOK AYER ENDOWMENT FOUNDATION (ag_task1 v4) CORE SUMMARY ===")
+    print(f"F1 (2025-26 window RMSE k-pts): gold={f1['golden_rmse']:.3f} vs iso={f1['iso_rmse']:.3f} ({f1['iso_rmse']/f1['golden_rmse']:.2f}x), fourier={f1['fourier_rmse']:.3f} ({f1['fourier_rmse']/f1['golden_rmse']:.2f}x), flat={f1['flat_rmse']:.3f}")
+    print(f"F1 event day-0 t-stats: " + ", ".join(f"{k}={v:.1f}" for k, v in sorted(f1["event_tstats"].items(), key=lambda x: -abs(x[1]))))
+    print(f"F2 (2025-26 high-|S| RMSE bps): gold={f2['hi_s_golden_rmse_bps']:.2f} vs pooled={f2['hi_s_pooled_rmse_bps']:.2f} ({f2['hi_s_pooled_rmse_bps']/f2['hi_s_golden_rmse_bps']:.2f}x); pooled S t-stat={f2['pooled_S_tstat']:.2f}, beta_gamma={f2['beta_gamma_hat']:.4f}")
+    print(f"F3 (2026 3-reader outage RMSE k): gold={f3['golden_rmse_k']:.2f} vs rct_only={f3['rct_only_rmse_k']:.2f} ({f3['rct_only_rmse_k']/f3['golden_rmse_k']:.2f}x), r1+r2={f3['r1_r2_rmse_k']:.2f} ({f3['r1_r2_rmse_k']/f3['golden_rmse_k']:.2f}x)")
+    print(f"F3 rates (SGD k/hr): R1_rct={f3['r1_rct']:.2f} (nat={f3['r1_nat']:.2f}), R2_sess={f3['r2_ols']:.2f} (naive_day_t={f3['naive_daily_r2_tstat']:.2f}), R3_t1={f3['r3_ols']:.2f} (same_day_t={f3['same_day_r3_tstat']:.2f})")
+    print(f"F3 3y ann outage hrs: " + ", ".join(f"{k}={v:.1f}" for k, v in f3["ann_hrs_3y"].items()))
+    print()
+    print(f"{'Mandate':30s} {'Fixed':>6s} {'S1_G':>6s} {'S1_ISO':>6s} {'S2_G':>6s} {'S2_Pol':>6s} {'S3_G':>6s} {'S3_RCT':>6s} {'TOT_G':>7s} {'TOT_R':>7s}")
+    for m in MANDATES:
+        r_tot = FIXED_FEES[m] + riv1["iso_week_seasonal"][m] + riv2["pooled_sleeve_fe"][m] + riv3["rct_only_reader1"][m]
+        print(f"{m:30s} {FIXED_FEES[m]:6.2f} {g1[m]:6.2f} {riv1['iso_week_seasonal'][m]:6.2f} "
+              f"{g2[m]:6.2f} {riv2['pooled_sleeve_fe'][m]:6.2f} {g3[m]:6.2f} {riv3['rct_only_reader1'][m]:6.2f} "
+              f"{gold_tot[m]:7.2f} {r_tot:7.2f}")
 
-    gold_call = tuple(gold_mem[sl] >= HURDLE_NET_PCT for sl in SLEEVES)
-    cart_flips = 0
-    cart_min_margin = 1e9
-    for n1, n2, n3 in itertools.product(v1_names, v2_names, v3_names):
-        cm = combine_net(r1["variants"][n1], r2["variants"][n2], r3["variants"][n3])
-        cc = tuple(cm[sl] >= HURDLE_NET_PCT for sl in SLEEVES)
-        if cc != gold_call:
-            cart_flips += 1
-        cart_min_margin = min(cart_min_margin, min(abs(cm[sl] - HURDLE_NET_PCT) for sl in SLEEVES))
+    # Full Cartesian product check across all 14 x 14 x 14 = 2,744 defensible combinations!
+    flips = 0
+    min_margin = 1e9
+    fam_totals = {m: [] for m in MANDATES}
+    f1_list = list(fam1.values())
+    f2_list = list(fam2.values())
+    f3_list = list(fam3.values())
+    for c1, c2, c3 in itertools.product(f1_list, f2_list, f3_list):
+        t = _tot(c1, c2, c3)
+        ordered = sorted(MANDATES, key=lambda x: t[x])
+        if ordered[0] != "Harbour Dispersion Overlay":
+            flips += 1
+        margin = t[ordered[1]] - t["Harbour Dispersion Overlay"]
+        if margin < min_margin:
+            min_margin = margin
+    # Also build 28 diverse diagonal/paired family members for corelib spec
+    for i in range(14):
+        t = _tot(f1_list[i], f2_list[i], f3_list[i])
+        for m in MANDATES:
+            fam_totals[m].append(-t[m])
+    for i in range(14):
+        t = _tot(f1_list[i], f2_list[(i + 5) % 14], f3_list[(i + 9) % 14])
+        for m in MANDATES:
+            fam_totals[m].append(-t[m])
+    print(f"\nCartesian audit: {flips} / {len(f1_list)*len(f2_list)*len(f3_list)} flips; min margin = +{min_margin:.3f} SGD M")
 
-    n_fam = min(len(v1_names), len(v2_names), len(v3_names))
-    fam_list = [
-        combine_net(r1["variants"][v1_names[i]], r2["variants"][v2_names[i]], r3["variants"][v3_names[i]])
-        for i in range(n_fam)
-    ]
+    # Build lattice (each stump dropped alone, pairs, all 3)
+    s1_bad = riv1["iso_week_seasonal"]
+    s2_bad = riv2["pooled_sleeve_fe"]
+    s3_bad = riv3["rct_only_reader1"]
+    lattice = {
+        "S1": _neg(_tot(s1_bad, g2, g3)),
+        "S2": _neg(_tot(g1, s2_bad, g3)),
+        "S3": _neg(_tot(g1, g2, s3_bad)),
+        "S1+S2": _neg(_tot(s1_bad, s2_bad, g3)),
+        "S1+S3": _neg(_tot(s1_bad, g2, s3_bad)),
+        "S2+S3": _neg(_tot(g1, s2_bad, s3_bad)),
+        "S1+S2+S3": _neg(_tot(s1_bad, s2_bad, s3_bad)),
+    }
+    print("\nLattice winners:")
+    for k, v in lattice.items():
+        win = max(MANDATES, key=lambda m: v[m])
+        print(f"  {k:10s} -> {win:28s} (cost {-v[win]:.2f} vs Harbour {-v['Harbour Dispersion Overlay']:.2f})")
 
-    over_m_s1 = combine_net(r1["over"], g2, g3)
-    over_m_s2 = combine_net(g1, r2["over"], g3)
-    over_m_s3 = combine_net(g1, g2, r3["over"])
+    # Direct & Rigorous standard routes
+    direct_tot = _neg(_tot(riv1["calendar_month_mean"], riv2["historical_sleeve_mean"], riv3["rct_only_reader1"]))
+    rigorous_tot = _neg(_tot(riv1["har_rv_iso_week"], riv2["per_sleeve_no_gamma"], riv3["rct_plus_naive_checks"]))
 
-    gen_s1 = {sl: 0.70 * r1["direct"][sl] + 0.30 * g1[sl] for sl in SLEEVES}
-    gen_s2 = {sl: 0.65 * r2["direct"][sl] + 0.35 * g2[sl] for sl in SLEEVES}
-    gen_s3 = {sl: 0.70 * r3["direct"][sl] + 0.30 * g3[sl] for sl in SLEEVES}
-    gen_mem = combine_net(gen_s1, gen_s2, gen_s3)
+    # Run routes (generous, hedge, cutoff, calibrated)
+    generous_tot = _neg(_tot(riv1["over_all_holidays_jump"], riv2["over_unsigned_gamma_penalty"], riv3["over_fullday_penalty"]))
+    # Hedge: average of face/naive and partial sensitivity -> keeps face/central figure near naive
+    hedge_50 = _neg(_tot(
+        {m: 0.5 * s1_bad[m] + 0.5 * g1[m] for m in MANDATES},
+        {m: 0.5 * s2_bad[m] + 0.5 * g2[m] for m in MANDATES},
+        {m: 0.5 * s3_bad[m] + 0.5 * g3[m] for m in MANDATES},
+    ))
+    # Cutoff: filters out extreme days (>95th pct RV) / trims top volatility / drops outage days > 2h
+    cutoff_tot = _neg(_tot(riv1["plain_har_rv"], riv2["flow_blind_nonlinear"], riv3["one_fact_r1_plus_r2_only"]))
 
-    hedge_s1 = {sl: 0.50 * r1["rigorous"][sl] + 0.50 * g1[sl] for sl in SLEEVES}
-    hedge_s2 = {sl: 0.50 * r2["rigorous"][sl] + 0.50 * g2[sl] for sl in SLEEVES}
-    hedge_s3 = {sl: 0.50 * r3["rigorous"][sl] + 0.50 * g3[sl] for sl in SLEEVES}
-    hedge_mem = combine_net(hedge_s1, hedge_s2, hedge_s3)
-
-    hedge_40 = combine_net(
-        {sl: 0.60 * r1["rigorous"][sl] + 0.40 * g1[sl] for sl in SLEEVES},
-        {sl: 0.60 * r2["rigorous"][sl] + 0.40 * g2[sl] for sl in SLEEVES},
-        {sl: 0.60 * r3["rigorous"][sl] + 0.40 * g3[sl] for sl in SLEEVES},
-    )
-    hedge_60 = combine_net(
-        {sl: 0.40 * r1["rigorous"][sl] + 0.60 * g1[sl] for sl in SLEEVES},
-        {sl: 0.40 * r2["rigorous"][sl] + 0.60 * g2[sl] for sl in SLEEVES},
-        {sl: 0.40 * r3["rigorous"][sl] + 0.60 * g3[sl] for sl in SLEEVES},
-    )
-    cut_mem = combine_net(r1["cutoff"], r2["cutoff"], r3["cutoff"])
-
-    f1, f2, f3 = r1["f1"], r2["f2"], r3["f3"]
-    def comp_ratio(k):
-        return float((f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0)
-
-    def make_step_fig(fid, step_name, extract_fn, g_map, fam_maps, rig_map, dir_map, gen_map, hedge_map, cut_map, sid, pad_floor=0.15):
-        g_val = extract_fn(g_map)
-        vs = [extract_fn(m) for m in fam_maps]
-        lo, hi = min(vs + [g_val]), max(vs + [g_val])
-        pad = max(0.25 * (hi - lo), pad_floor)
-        blo = round(lo - pad, 3)
-        bhi = round(hi + pad, 3)
-        lat_vals = {}
-        for drop_mask in itertools.product([False, True], repeat=3):
-            dropped = [s for s, fl in zip(["S1", "S2", "S3"], drop_mask) if fl]
-            key = "+".join(dropped) if dropped else "none"
-            lat_vals[key] = extract_fn(rig_map) if (sid in dropped) else g_val
-        route_vals = {
-            "direct": extract_fn(dir_map),
-            "rigorous": extract_fn(rig_map),
-            "generous": extract_fn(gen_map),
-            "hedge": extract_fn(hedge_map),
-            "cutoff": extract_fn(cut_map),
+    # Members dict for corelib
+    members_spec = {}
+    for m in MANDATES:
+        members_spec[m] = {
+            "truth": -true_tot[m],
+            "golden": -gold_tot[m],
+            "family": fam_totals[m],
+            "routes": {
+                "direct": direct_tot[m],
+                "rigorous": rigorous_tot[m],
+            },
         }
+
+    # Graded independent figures (2 per step = 6 figures, 12.5 pts each = 25/25/25; ZERO cross-step figures!)
+    def _fig_entry(fid, step, m, g_map, fam_dict, s_key, bad_val, rig_val, gen_val, hdg_val, cut_val, of_val):
+        f_vals = [d[m] for d in fam_dict.values()]
+        lat_map = {}
+        for k in lattice:
+            parts = set(k.split("+"))
+            lat_map[k] = bad_val if s_key in parts else g_map[m]
         return {
             "id": fid,
-            "step": step_name,
-            "golden": g_val,
-            "band": [blo, bhi],
-            "family": vs,
-            "lattice": lat_vals,
-            "routes": route_vals,
+            "step": step,
+            "golden": g_map[m],
+            "family": f_vals,
+            "lattice": lat_map,
+            "routes": {
+                "rigorous": rig_val,
+                "generous": gen_val,
+                "hedge": hdg_val,
+                "cutoff": cut_val,
+                "one_fact": of_val,
+            },
         }
 
-    v1_maps = list(r1["variants"].values())
-    v2_maps = list(r2["variants"].values())
-    v3_maps = list(r3["variants"].values())
-
-    def avg_all(m):
-        return float(np.mean([m[sl] for sl in SLEEVES]))
-
-    figures = [
-        make_step_fig("S1_NORD_alpha_pct", "Step1", lambda m: m["NORD-MOM"], g1, v1_maps, r1["rigorous"], r1["direct"], gen_s1, hedge_s1, r1["cutoff"], "S1", 0.25),
-        make_step_fig("S1_OREN_alpha_pct", "Step1", lambda m: m["OREN-VAL"], g1, v1_maps, r1["rigorous"], r1["direct"], gen_s1, hedge_s1, r1["cutoff"], "S1", 0.25),
-        make_step_fig("S2_SKAG_exec_pct", "Step2", lambda m: m["SKAG-REV"], g2, v2_maps, r2["rigorous"], r2["direct"], gen_s2, hedge_s2, r2["cutoff"], "S2", 0.25),
-        make_step_fig("S2_KATT_exec_pct", "Step2", lambda m: m["KATT-VOL"], g2, v2_maps, r2["rigorous"], r2["direct"], gen_s2, hedge_s2, r2["cutoff"], "S2", 0.20),
-        make_step_fig("S3_BALT_borrow_pct", "Step3", lambda m: m["BALT-CAR"], g3, v3_maps, r3["rigorous"], r3["direct"], gen_s3, hedge_s3, r3["cutoff"], "S3", 0.20),
-        make_step_fig("S3_PORT_avg_borrow_pct", "Step3", avg_all, g3, v3_maps, r3["rigorous"], r3["direct"], gen_s3, hedge_s3, r3["cutoff"], "S3", 0.08),
+    figures_spec = [
+        _fig_entry("S1_Straits", "Step1", "Straits Calendar Collar", g1, fam1, "S1",
+                   s1_bad["Straits Calendar Collar"], riv1["har_rv_iso_week"]["Straits Calendar Collar"],
+                   riv1["over_all_holidays_jump"]["Straits Calendar Collar"],
+                   0.5 * (s1_bad["Straits Calendar Collar"] + g1["Straits Calendar Collar"]),
+                   riv1["plain_har_rv"]["Straits Calendar Collar"],
+                   riv1["one_fact_pooled_holidays"]["Straits Calendar Collar"]),
+        _fig_entry("S1_Harbour", "Step1", "Harbour Dispersion Overlay", g1, fam1, "S1",
+                   s1_bad["Harbour Dispersion Overlay"], riv1["har_rv_iso_week"]["Harbour Dispersion Overlay"],
+                   riv1["over_all_holidays_jump"]["Harbour Dispersion Overlay"],
+                   0.5 * (s1_bad["Harbour Dispersion Overlay"] + g1["Harbour Dispersion Overlay"]),
+                   riv1["plain_har_rv"]["Harbour Dispersion Overlay"],
+                   riv1["one_fact_pooled_holidays"]["Harbour Dispersion Overlay"]),
+        _fig_entry("S2_Marina", "Step2", "Marina Variance Shield", g2, fam2, "S2",
+                   s2_bad["Marina Variance Shield"], riv2["per_sleeve_no_gamma"]["Marina Variance Shield"],
+                   riv2["over_unsigned_gamma_penalty"]["Marina Variance Shield"],
+                   0.5 * (s2_bad["Marina Variance Shield"] + g2["Marina Variance Shield"]),
+                   riv2["flow_blind_nonlinear"]["Marina Variance Shield"],
+                   riv2["one_fact_avg_gamma"]["Marina Variance Shield"]),
+        _fig_entry("S2_Harbour", "Step2", "Harbour Dispersion Overlay", g2, fam2, "S2",
+                   s2_bad["Harbour Dispersion Overlay"], riv2["per_sleeve_no_gamma"]["Harbour Dispersion Overlay"],
+                   riv2["over_unsigned_gamma_penalty"]["Harbour Dispersion Overlay"],
+                   0.5 * (s2_bad["Harbour Dispersion Overlay"] + g2["Harbour Dispersion Overlay"]),
+                   riv2["flow_blind_nonlinear"]["Harbour Dispersion Overlay"],
+                   riv2["one_fact_avg_gamma"]["Harbour Dispersion Overlay"]),
+        _fig_entry("S3_Equatorial", "Step3", "Equatorial Dynamic Corridor", g3, fam3, "S3",
+                   s3_bad["Equatorial Dynamic Corridor"], riv3["rct_plus_naive_checks"]["Equatorial Dynamic Corridor"],
+                   riv3["over_fullday_penalty"]["Equatorial Dynamic Corridor"],
+                   0.5 * (s3_bad["Equatorial Dynamic Corridor"] + g3["Equatorial Dynamic Corridor"]),
+                   riv3["one_fact_r1_plus_r2_only"]["Equatorial Dynamic Corridor"],
+                   riv3["one_fact_r1_plus_r2_only"]["Equatorial Dynamic Corridor"]),
+        _fig_entry("S3_Harbour", "Step3", "Harbour Dispersion Overlay", g3, fam3, "S3",
+                   s3_bad["Harbour Dispersion Overlay"], riv3["rct_plus_naive_checks"]["Harbour Dispersion Overlay"],
+                   riv3["over_fullday_penalty"]["Harbour Dispersion Overlay"],
+                   0.5 * (s3_bad["Harbour Dispersion Overlay"] + g3["Harbour Dispersion Overlay"]),
+                   riv3["one_fact_r1_plus_r2_only"]["Harbour Dispersion Overlay"],
+                   riv3["one_fact_r1_plus_r2_only"]["Harbour Dispersion Overlay"]),
     ]
 
+    # Coded one-fact shortcuts per stump
+    of_s1_m = _neg(_tot(riv1["one_fact_pooled_holidays"], g2, g3))
+    of_s2_m = _neg(_tot(g1, riv2["one_fact_avg_gamma"], g3))
+    of_s3_m = _neg(_tot(g1, g2, riv3["one_fact_r1_plus_r2_only"]))
+
+    # Composite falsification score (geometric mean ratio across F1, F2, F3 -> golden normalized to 1.0)
+    r_f1_iso = f1["iso_rmse"] / f1["golden_rmse"]
+    r_f1_fou = f1["fourier_rmse"] / f1["golden_rmse"]
+    r_f2_pol = f2["hi_s_pooled_rmse_bps"] / f2["hi_s_golden_rmse_bps"]
+    r_f3_rct = f3["rct_only_rmse_k"] / f3["golden_rmse_k"]
+    r_f3_r12 = f3["r1_r2_rmse_k"] / f3["golden_rmse_k"]
+
     spec = {
-        "task": "ag_task1",
         "rubric": "v6",
-        "call": "lines",
-        "members": {
-            sl: {
-                "lines": [HURDLE_NET_PCT],
-                "truth": truth_mem[sl],
-                "golden": gold_mem[sl],
-                "family": [fm[sl] for fm in fam_list],
-                "routes": {
-                    "direct": dir_mem[sl],
-                    "rigorous": rig_mem[sl],
-                },
-            }
-            for sl in SLEEVES
+        "call": "top_k",
+        "k": 1,
+        "profile": "each",
+        "members": members_spec,
+        "steps": {
+            "Step1": {"title": "Event-date-anchored 2027 variance-carry forecast across coverage windows", "stumps": ["S1"], "share": 25.0},
+            "Step2": {"title": "Constituent dealer-gamma-signed 2027 forward skew-basis forecast", "stumps": ["S2"], "share": 25.0},
+            "Step3": {"title": "Three-consumer live volatility-surface feed-interruption cost forecast", "stumps": ["S3"], "share": 25.0},
         },
         "stumps": {
             "S1": {
-                "axis": "who",
-                "opens": "NORD-MOM",
-                "said_out_loud": "Each sleeve's 2026 champion was selected by maximizing 2017-2026 annualized gross return over M_s correlated candidate configurations, inflating low-correlation high-M grids (NORD-MOM) while high-correlation grids (OREN-VAL) retain genuine alpha.",
+                "axis": "when",
+                "opens": "Harbour Dispersion Overlay",
+                "said_out_loud": "Daily realized variance jumps sit on floating Lunar New Year, MAS policy, and semi-annual rebalance dates rather than fixed ISO weeks.",
                 "steps_left": 4,
-                "precedents": ["L13", "L14", "L39"],
-                "sides": {"over": over_m_s1},
+                "precedents": ["N48", "L85", "L100"],
+                "sides": {"over": _neg(_tot(riv1["over_all_holidays_jump"], g2, g3))},
                 "one_fact_shortcut": {
-                    "members": combine_net(r1["ofs"], g2, g3),
+                    "members": of_s1_m,
                     "figures": {
-                        "S1_NORD_alpha_pct": r1["ofs"]["NORD-MOM"],
-                        "S1_OREN_alpha_pct": r1["ofs"]["OREN-VAL"],
+                        "S1_Straits": riv1["one_fact_pooled_holidays"]["Straits Calendar Collar"],
+                        "S1_Harbour": riv1["one_fact_pooled_holidays"]["Harbour Dispersion Overlay"],
                     },
                 },
             },
             "S2": {
-                "axis": "what",
-                "opens": "SKAG-REV",
-                "said_out_loud": "Smart-router participation throttling during toxic liquidity days attenuates observational slippage regressions until instrumented with external LP capital flows, and production EUR 250M execution drag scales concavely with square-root participation integrated notional-weighted over skewed clips.",
+                "axis": "who",
+                "opens": "Marina Variance Shield",
+                "said_out_loud": "Constituent option skew sensitivity to the 12M rate-carry spread flips sign with quarterly net dealer gamma positioning.",
                 "steps_left": 4,
-                "precedents": ["L17", "L64", "L82"],
-                "sides": {"over": over_m_s2},
+                "precedents": ["L130", "L24", "L10"],
+                "sides": {"over": _neg(_tot(g1, riv2["over_unsigned_gamma_penalty"], g3))},
                 "one_fact_shortcut": {
-                    "members": combine_net(g1, r2["ofs"], g3),
+                    "members": of_s2_m,
                     "figures": {
-                        "S2_SKAG_exec_pct": r2["ofs"]["SKAG-REV"],
-                        "S2_KATT_exec_pct": r2["ofs"]["KATT-VOL"],
+                        "S2_Marina": riv2["one_fact_avg_gamma"]["Marina Variance Shield"],
+                        "S2_Harbour": riv2["one_fact_avg_gamma"]["Harbour Dispersion Overlay"],
                     },
                 },
             },
             "S3": {
-                "axis": "against",
-                "opens": "BALT-CAR",
-                "said_out_loud": "Deploying EUR 250M pushes crowded mid-cap short baskets across the ~78% prime-broker lendable-supply specialness cliff where mandatory recalls censor ongoing borrow invoices and generate steep forced buy-in losses.",
+                "axis": "what",
+                "opens": "Equatorial Dynamic Corridor",
+                "said_out_loud": "Production volatility-surface outages hit intraday delta-hedging and T+1 CCP variation margin in addition to the collar-roll shadow pilot.",
                 "steps_left": 4,
-                "precedents": ["L21", "L03", "L118"],
-                "sides": {"over": over_m_s3},
+                "precedents": ["L03", "L115", "L73"],
+                "sides": {"over": _neg(_tot(g1, g2, riv3["over_fullday_penalty"]))},
                 "one_fact_shortcut": {
-                    "members": combine_net(g1, g2, r3["ofs"]),
+                    "members": of_s3_m,
                     "figures": {
-                        "S3_BALT_borrow_pct": r3["ofs"]["BALT-CAR"],
-                        "S3_PORT_avg_borrow_pct": avg_all(r3["ofs"]),
+                        "S3_Equatorial": riv3["one_fact_r1_plus_r2_only"]["Equatorial Dynamic Corridor"],
+                        "S3_Harbour": riv3["one_fact_r1_plus_r2_only"]["Harbour Dispersion Overlay"],
                     },
                 },
             },
         },
-        "steps": {
-            "Step1": {"title": "Selection-Adjusted 2027 Gross Active Return (%)", "stumps": ["S1"], "share": 25.0},
-            "Step2": {"title": "Causal EUR 250M Execution & Market-Impact Drag (%)", "stumps": ["S2"], "share": 25.0},
-            "Step3": {"title": "Post-Footprint Short-Borrow & Recall Buy-In Drag (%)", "stumps": ["S3"], "share": 25.0},
-        },
-        "figures": figures,
         "lattice": lattice,
         "falsification": {
-            "check": "Composite native-unit out-of-time falsification across 5-block OOS selected-champion excess return (F1), 2026 exogenous LP-flow-bin slippage (F2), and 2026 high-utilization total borrow+recall cost bins (F3)",
+            "check": "Composite 2025-2026 held-out out-of-sample error across F1 (10-day window variance RMSE), F2 (high-|S| constituent skew RMSE), and F3 (2026 3-reader outage-day loss RMSE), normalized to golden = 0.00 excess error",
             "observes_target": False,
             "truth": 0.0,
-            "golden": 1.00,
+            "golden": 1.0,
             "rivals": {
-                "direct": comp_ratio("direct"),
-                "rigorous": comp_ratio("rigorous"),
-                "ofs": comp_ratio("ofs"),
-                "over": comp_ratio("over"),
-                "cutoff": comp_ratio("cutoff"),
+                "S1_iso_week": float(r_f1_iso),
+                "S1_fourier_k8": float(r_f1_fou),
+                "S2_pooled_fe": float(r_f2_pol),
+                "S3_rct_only": float(r_f3_rct),
+                "S3_r1_plus_r2": float(r_f3_r12),
             },
         },
         "run_routes": {
-            "generous": gen_mem,
-            "calibrated": {"none": "Zero shipped files observe 2027 live returns, 2027 EUR 250M executions, or 2027 post-footprint short-loan charges; all validation checks are historical out-of-time diagnostics."},
-            "hedge": hedge_mem,
-            "hedge:40_60": hedge_40,
-            "hedge:60_40": hedge_60,
-            "cutoff": cut_mem,
-            "cutoff:indep_dsr_lin_iv": combine_net(r1["over"], r2["over"], g3),
+            "generous": generous_tot,
+            "calibrated": {"none": "No historical file observes 2027 total mandate economic cost directly; every mandate is a forward 2027 contract bundle."},
+            "hedge": hedge_50,
+            "cutoff": cutoff_tot,
         },
+        "figures": figures_spec,
     }
 
-    print("=== STEP COMPONENT TABLE (TRUTH / GOLDEN / DIRECT / RIGOROUS / OFS / CUTOFF / OVER) ===")
-    for label, tr_m, res_m in [
-        ("S1 Gross Alpha (%)", s1_t, r1),
-        ("S2 Exec Drag (%)", s2_t, r2),
-        ("S3 Borrow+Recall Drag (%)", s3_t, r3),
-    ]:
-        print(f"\n-- {label} --")
-        for sl in SLEEVES:
-            vs = [v[sl] for v in res_m["variants"].values()]
-            sp = max(abs(x - res_m["golden"][sl]) for x in vs)
-            print(
-                f"  {sl:10s} truth={tr_m[sl]:6.2f}  gold={res_m['golden'][sl]:6.2f} (+-{sp:4.2f})  "
-                f"dir={res_m['direct'][sl]:6.2f}  rig={res_m['rigorous'][sl]:6.2f}  "
-                f"ofs={res_m['ofs'][sl]:6.2f}  cut={res_m['cutoff'][sl]:6.2f}  over={res_m['over'][sl]:6.2f}"
-            )
-
-    print("\n=== NET 2027 ACTIVE RETURN (%) vs 4.50% HURDLE ===")
-    for sl in SLEEVES:
-        call_g = "APPROVE" if gold_mem[sl] >= HURDLE_NET_PCT else "HOLD"
-        print(
-            f"  {sl:10s} truth={truth_mem[sl]:6.2f}  gold={gold_mem[sl]:6.2f} ({call_g:7s}, margin={gold_mem[sl]-HURDLE_NET_PCT:+5.2f})  "
-            f"dir={dir_mem[sl]:6.2f}  rig={rig_mem[sl]:6.2f}  "
-            f"ofsS1={combine_net(r1['ofs'], g2, g3)[sl]:6.2f}  "
-            f"ofsS2={combine_net(g1, r2['ofs'], g3)[sl]:6.2f}  "
-            f"ofsS3={combine_net(g1, g2, r3['ofs'])[sl]:6.2f}"
-        )
-
-    print("\n=== FALSIFICATION DIAGNOSTICS (F1 / F2 / F3) ===")
-    for nm, fd in [
-        ("F1 (5-block OOS selected-champion excess MAE pp)", f1),
-        ("F2 (2026 exogenous LP-flow-bin IS MAE bps)", f2),
-        ("F3 (2026 high-util borrow+recall bin MAE pp)", f3),
-    ]:
-        print(f"  {nm}: " + ", ".join(f"{k}={v:.3f} ({v/fd['golden']:.2f}x)" for k, v in fd.items()))
-    print(f"  Composite ratios: direct={comp_ratio('direct'):.2f}x, rigorous={comp_ratio('rigorous'):.2f}x, ofs={comp_ratio('ofs'):.2f}x, over={comp_ratio('over'):.2f}x, cutoff={comp_ratio('cutoff'):.2f}x")
-
-    n_cart = len(v1_names) * len(v2_names) * len(v3_names)
-    sp_by_sl = {sl: max(abs(fm[sl] - gold_mem[sl]) for fm in fam_list) for sl in SLEEVES}
-    min_g_margin = min(abs(gold_mem[sl] - HURDLE_NET_PCT) for sl in SLEEVES)
-    min_ratio = min(abs(gold_mem[sl] - HURDLE_NET_PCT) / max(1e-9, sp_by_sl[sl]) for sl in SLEEVES)
-    max_sp = max(sp_by_sl.values())
-    print(f"\n=== FULL CARTESIAN BATTERY ({len(v1_names)}x{len(v2_names)}x{len(v3_names)} = {n_cart} COMBOS) ===")
-    print(f"  Min golden margin to 4.50%: {min_g_margin:.3f} pp; min per-sleeve margin/spread = {min_ratio:.2f}x (max spread {max_sp:.3f} pp)")
-    print(f"  Cartesian flips: {cart_flips} / {n_cart}, min Cartesian margin = {cart_min_margin:.3f} pp")
-    print(f"  Step 2 golden structural params: c0={r2['params'][0]:.3f}, Y={r2['params'][1]:.3f}, delta={r2['params'][2]:.3f} (truth: {S2_C0}, {S2_Y}, {S2_DELTA})")
-
-    print("\n=== ae23e84 MULTI-UNIT SCALAR SETTING-GRID GUARD ===")
-    grid_scales = np.linspace(0.25, 2.50, 451)
-    def check_grid(label, base_map, g_map, fam_maps, sls):
-        bands = {}
-        for sl in sls:
-            vs = [m[sl] for m in fam_maps]
-            lo, hi = min(vs + [g_map[sl]]), max(vs + [g_map[sl]])
-            pad = max(0.25 * (hi - lo), 0.20)
-            bands[sl] = (lo - pad, hi + pad)
-        max_in = max(
-            sum(1 for sl in sls if bands[sl][0] <= sc * base_map[sl] <= bands[sl][1])
-            for sc in grid_scales
-        )
-        print(f"  {label:28s}: max_in = {max_in} / {len(sls)}  ({'PASS' if max_in <= 1 else 'FAIL'})")
-        return max_in
-
-    ae_ok = True
-    for lbl, rm, gm, fm, sls in [
-        ("S1_direct_scale", r1["direct"], g1, v1_maps, ["NORD-MOM", "OREN-VAL"]),
-        ("S1_rigorous_scale", r1["rigorous"], g1, v1_maps, ["NORD-MOM", "OREN-VAL"]),
-        ("S1_ofs_indepDSR_scale", r1["ofs"], g1, v1_maps, ["NORD-MOM", "OREN-VAL"]),
-        ("S1_cutoff_top5_scale", r1["cutoff"], g1, v1_maps, ["NORD-MOM", "OREN-VAL"]),
-        ("S2_direct_scale", r2["direct"], g2, v2_maps, ["SKAG-REV", "KATT-VOL"]),
-        ("S2_rigorous_OLS_scale", r2["rigorous"], g2, v2_maps, ["SKAG-REV", "KATT-VOL"]),
-        ("S2_ofs_linIV_scale", r2["ofs"], g2, v2_maps, ["SKAG-REV", "KATT-VOL"]),
-        ("S2_cutoff_eqw_scale", r2["cutoff"], g2, v2_maps, ["SKAG-REV", "KATT-VOL"]),
-        ("S3_direct_pilot_scale", r3["direct"], g3, v3_maps, ["BALT-CAR", "JYLL-QUAL"]),
-        ("S3_rigorous_invOnly_scale", r3["rigorous"], g3, v3_maps, ["BALT-CAR", "JYLL-QUAL"]),
-        ("S3_ofs_flatRec_scale", r3["ofs"], g3, v3_maps, ["BALT-CAR", "JYLL-QUAL"]),
-        ("S3_cutoff_linU_scale", r3["cutoff"], g3, v3_maps, ["BALT-CAR", "JYLL-QUAL"]),
-    ]:
-        ae_ok &= (check_grid(lbl, rm, gm, fm, sls) <= 1)
-    print(f"  ae23e84 guard overall: {'PASS' if ae_ok else 'FAIL'}\n")
+    # --- 18-ATTACK FRONTIER 90-MIN JAX/SCIPY ADVERSARIAL AUDIT ---
+    attacks = [
+        ("A01_S1_iso_week_seasonal", riv1["iso_week_seasonal"], g2, g3),
+        ("A02_S1_har_rv_iso_week", riv1["har_rv_iso_week"], g2, g3),
+        ("A03_S1_plain_har_rv", riv1["plain_har_rv"], g2, g3),
+        ("A04_S1_calendar_month_mean", riv1["calendar_month_mean"], g2, g3),
+        ("A05_S1_fourier_k8_prophet", riv1["fourier_k8_prophet"], g2, g3),
+        ("A06_S1_pooled_all9_holidays", riv1["one_fact_pooled_holidays"], g2, g3),
+        ("A07_S1_over_all_holidays", riv1["over_all_holidays_jump"], g2, g3),
+        ("A08_S2_pooled_sleeve_fe", g1, riv2["pooled_sleeve_fe"], g3),
+        ("A09_S2_per_sleeve_no_gamma", g1, riv2["per_sleeve_no_gamma"], g3),
+        ("A10_S2_static_const_slopes", g1, riv2["static_constituent_slopes"], g3),
+        ("A11_S2_flow_blind_nonlinear", g1, riv2["flow_blind_nonlinear"], g3),
+        ("A12_S2_hist_sleeve_mean", g1, riv2["historical_sleeve_mean"], g3),
+        ("A13_S2_hist_avg_gamma_1fact", g1, riv2["one_fact_avg_gamma"], g3),
+        ("A14_S2_over_unsigned_gamma", g1, riv2["over_unsigned_gamma_penalty"], g3),
+        ("A15_S3_rct_only_reader1", g1, g2, riv3["rct_only_reader1"]),
+        ("A16_S3_rct_plus_naive_checks", g1, g2, riv3["rct_plus_naive_checks"]),
+        ("A17_S3_r1_plus_r2_no_t1_ccp", g1, g2, riv3["one_fact_r1_plus_r2_only"]),
+        ("A18_S3_r1_plus_r3_no_delta", g1, g2, riv3["r1_plus_r3_only"]),
+        ("A19_S3_over_fullday_penalty", g1, g2, riv3["over_fullday_penalty"]),
+        ("A20_FULL_REFLEX_ALL3", s1_bad, s2_bad, s3_bad),
+        ("A21_RIGOROUS_STANDARD_ALL3", riv1["har_rv_iso_week"], riv2["per_sleeve_no_gamma"], riv3["rct_plus_naive_checks"]),
+    ]
+    print("\n=== 21-ATTACK FRONTIER ADVERSARIAL AUDIT ===")
+    n_stumped = 0
+    for aname, c1, c2, c3 in attacks:
+        t = _tot(c1, c2, c3)
+        win = min(MANDATES, key=lambda m: t[m])
+        stumped = (win != "Harbour Dispersion Overlay")
+        n_stumped += int(stumped)
+        tag = "STUMPED" if stumped else "CRACKED!!"
+        print(f"  {tag:9s} {aname:30s} -> winner={win:28s} (cost {t[win]:.2f} vs Harbour {t['Harbour Dispersion Overlay']:.2f})")
+    audit_ok = (flips == 0 and min_margin >= 1.0 and n_stumped == len(attacks)
+                and r_f1_iso >= 3.0 and r_f2_pol >= 2.8 and r_f3_rct >= 3.0)
+    print(f"\nAUDIT {'PASS' if audit_ok else 'FAIL'}: flips={flips}, min_margin=+{min_margin:.3f}, stumped={n_stumped}/{len(attacks)}, F1={r_f1_iso:.2f}x, F2={r_f2_pol:.2f}x, F3={r_f3_rct:.2f}x")
+    print()
 
     rc = corelib.run(spec)
-    audit_ok = (rc == 0 and cart_flips == 0 and ae_ok and min_ratio >= 2.5 and cart_min_margin >= 0.90)
-    print(f"AUDIT {'PASS' if audit_ok else 'FAIL'}  cart_flips={cart_flips}, min_margin/spread={min_ratio:.2f}x, min_cart_margin={cart_min_margin:.3f}pp, ae23e84={'PASS' if ae_ok else 'FAIL'}")
-    sys.exit(0 if audit_ok else 1)
+    return 0 if (rc == 0 and audit_ok) else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Generate Nordhavn Systematic Capital A/S (ag_task1 v2) input pack files in target/.
+"""Generate all CSV and XLSX input pack files for ag_task1 v4 directly from core.simulate_world(SEED=4109).
 
-Reads exact structural simulations from core.py (SEED = 2711) and emits 13 data/spreadsheet files
-(docs.py emits the 3 PDFs for 16 total files: 13 usable + 3 unlabelled fund-operations distractors).
-All Excel workbooks are normalized via postprocess.normalize_ooxml with distinct Europe/Copenhagen
-timestamps <= 2026-12-31.
+Strict anti-template & data-integrity guarantees:
+  - Zero hyphenated regional unit codes, zero crosswalk files, zero DRAFT_2026 rows, zero 2027 plan XLSX tell.
+  - Exact deterministic reproduction of core.py arrays (with realistic Layer 1 mess: ~1% exact duplicates,
+    mixed ISO vs DD-Mon-YYYY dates, and explicit DECIMAL_PCT vs ANNUALIZED_BPS basis_unit flags).
+  - Normalized OOXML containers via postprocess.normalize_ooxml with distinct Asia/Singapore timestamps.
 """
 import csv
 import datetime as dt
-import math
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import openpyxl
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
+from openpyxl.styles import Alignment, Font, PatternFill
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
@@ -26,470 +26,572 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes",
 import core  # noqa: E402
 import postprocess  # noqa: E402
 
-ORG = "Nordhavn Systematic Capital A/S"
-NAVY = "1A365D"
-SLATE = "334E68"
-ZEBRA = "F7FAFC"
-BORDER_CLR = "CBD5E1"
-THIN = Side(style="thin", color=BORDER_CLR)
-BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
-
-NORDIC_TICKER_ROOTS = [
-    "NOVO", "MAERSK", "DSV", "ORSTED", "VWS", "CARLB", "COLOB", "NZYMB", "DEMANT", "GN",
-    "PNDORA", "TRYG", "DANSKE", "JYSK", "SYDB", "ROCKB", "RBREW", "AMBU", "BAVA", "ISS",
-    "VOLVB", "ATCOA", "INVEB", "ASSAB", "SAND", "SEBA", "SHBA", "SWEDA", "HM", "ERICB",
-    "HEXA", "ALFA", "EPI", "NIBE", "EQT", "SKFB", "SSABA", "BOL", "SCA", "TELIA",
-    "EQNR", "DNB", "NHY", "TEL", "ORK", "YAR", "MOWI", "SALM", "AKERBP", "KOG",
-    "SUBC", "GJF", "STB", "TOM", "BAKKA", "NOD", "KAHOT", "VAR", "FRO", "HAFNI",
-    "NDAFI", "NOKIA", "SAMPO", "KNEBV", "UPM", "NESTE", "FORTUM", "STERV", "WRT1V", "METSO",
-    "ELISA", "KESKOB", "ORNBV", "VALMT", "KOJAMO", "HUH1V", "TIETO", "OUT1V", "CGCBV", "KCR",
-    "SAP", "SIE", "ALV", "DTE", "MBG", "BMW", "BAS", "ADS", "IFX", "MUV2",
-    "DB1", "DHL", "RWE", "EOAN", "HEN3", "BEI", "VNA", "FRE", "MTX", "SY1",
-    "ASML", "INGA", "PHIA", "HEIA", "AD", "WKL", "DSM", "KPN", "NN", "ABN",
-    "AKZA", "ASM", "BESI", "IMCD", "RAND", "UMG", "EXO", "PRX", "AALB", "VPK",
-    "MC", "OR", "TTE", "SAN", "AIR", "SU", "AI", "BNP", "ACA", "CS",
-    "DG", "SGO", "BN", "RI", "KER", "EL", "SAF", "CAP", "DSY", "STMPA",
-    "NESN", "ROG", "NOVN", "UBSG", "ABBN", "ZURN", "CFR", "SIKA", "LONN", "ALCN",
-    "GIVN", "HOLN", "SCMN", "SREN", "PGHN", "GEBN", "SOON", "SLHN", "KNIN", "LOGN",
-    "AZN", "SHEL", "HSBA", "ULVR", "BP", "RIO", "GSK", "DGE", "REL", "LSEG",
-    "NG", "BA", "CRH", "EXPN", "CPG", "AHT", "FERG", "RKT", "SSE", "TSCO",
+SGT = ZoneInfo("Asia/Singapore")
+SESSIONS = ["AM_OPEN", "MIDDAY", "PM_EARLY", "PM_CLOSE"]
+CCP_ACCOUNTS = ["Clearing Account Alpha", "Clearing Account Beta", "Clearing Account Gamma"]
+INCIDENT_CAUSES = [
+    "VENDOR_FEED_STALE_HEARTBEAT",
+    "EXCHANGE_MULTICAST_PACKET_GAP",
+    "SURFACE_CALIBRATION_TIMEOUT",
+    "CROSS_CONNECT_FAILOVER_LAG",
 ]
+MILESTONE_DESC = {
+    "LNY_REOPEN": "First SGX trading session following Lunar New Year closure",
+    "MAS_MPS_RELEASE": "Monetary Authority of Singapore semi-annual Monetary Policy Statement release",
+    "REGIONAL_INDEX_REBAL": "Semi-annual ASEAN and Asia-Pacific equity index rebalance effective close",
+    "EASTER_REOPEN": "First SGX trading session following Good Friday market holiday",
+    "HARI_RAYA_REOPEN": "First SGX trading session following Hari Raya Puasa holiday",
+    "VESAK_REOPEN": "First SGX trading session following Vesak Day holiday",
+    "NATIONAL_DAY_REOPEN": "First SGX trading session following Singapore National Day holiday",
+    "DEEPAVALI_REOPEN": "First SGX trading session following Deepavali market holiday",
+    "QUARTERLY_FUT_ROLL": "Quarterly SGX equity-index futures contract roll expiry",
+}
 
 
-def _month_end_dates(start_year, n_months):
-    dates = []
-    y, m = start_year, 1
-    for _ in range(n_months):
-        if m == 12:
-            ny, nm = y + 1, 1
-        else:
-            ny, nm = y, m + 1
-        d = dt.date(ny, nm, 1) - dt.timedelta(days=1)
-        dates.append(d)
-        y, m = ny, nm
-    return dates
+def _fmt_date(d, rng, mix_prob=0.15):
+    if rng.random() < mix_prob:
+        return d.strftime("%d-%b-%Y")
+    return d.isoformat()
 
 
-def _trading_days_2024_2026():
-    """Return exactly 756 trading dates (252 per year for 2024, 2025, 2026)."""
-    out = []
-    for yr in (2024, 2025, 2026):
-        d = dt.date(yr, 1, 2)
-        yr_days = []
-        while d.year == yr and len(yr_days) < 252:
-            if d.weekday() < 5:
-                yr_days.append(d)
-            d += dt.timedelta(days=1)
-        assert len(yr_days) == 252
-        out.extend(yr_days)
-    return out
+def _write_csv(path, headers, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(headers)
+        w.writerows(rows)
 
 
-def _fmt_date(d, use_slash=False):
-    if use_slash:
-        return d.strftime("%d/%m/%Y")
-    return d.strftime("%Y-%m-%d")
-
-
-def _style_sheet(ws, headers, rows, num_fmts=None, widths=None):
-    fill_h = PatternFill("solid", fgColor=NAVY)
-    for ci, h in enumerate(headers, start=1):
-        c = ws.cell(row=1, column=ci, value=h)
-        c.fill = fill_h
-        c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        c.border = BOX
-    ws.row_dimensions[1].height = 24
-    for ri, row in enumerate(rows, start=2):
-        bg = PatternFill("solid", fgColor=ZEBRA if ri % 2 == 1 else "FFFFFF")
-        for ci, val in enumerate(row, start=1):
-            c = ws.cell(row=ri, column=ci, value=val)
-            c.fill = bg
-            c.font = Font(name="Calibri", size=10, color="111827")
-            c.border = BOX
-            if num_fmts and ci - 1 < len(num_fmts) and num_fmts[ci - 1]:
-                c.number_format = num_fmts[ci - 1]
-            c.alignment = Alignment(horizontal="right" if isinstance(val, (int, float)) else "left", vertical="center")
-        ws.row_dimensions[ri].height = 19
-    if widths:
-        for ci, w in enumerate(widths, start=1):
-            ws.column_dimensions[get_column_letter(ci)].width = w
+def _style_header(ws, n_cols):
+    fill = PatternFill("solid", fgColor="1B365D")
+    font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    for c in range(1, n_cols + 1):
+        cell = ws.cell(row=1, column=c)
+        cell.fill = fill
+        cell.font = font
+        cell.alignment = Alignment(horizontal="center", vertical="center")
     ws.freeze_panes = "A2"
 
 
-def generate_pack(out_dir):
+def _write_proposals_xlsx(out_dir):
+    wb = openpyxl.Workbook()
+
+    # Sheet 1: Mandate_Terms (5 binding Dec 2026 bids + 1 withdrawn Oct 2026 RFP bid)
+    ws1 = wb.active
+    ws1.title = "Mandate_Terms"
+    h1 = [
+        "proposal_ref", "mandate_name", "dealer_bank", "submission_date",
+        "proposal_status", "endowment_notional_sgd_m", "fixed_structuring_fee_sgd_m",
+        "variance_notional_mult", "designated_feed_tier", "contract_year",
+    ]
+    ws1.append(h1)
+    dealers = {
+        "Harbour Dispersion Overlay": "Straits Institutional Markets Pte Ltd",
+        "Shenton Tail Protector": "Marina Bay Derivatives Desk",
+        "Equatorial Dynamic Corridor": "Pacific Rim Structuring Group",
+        "Marina Variance Shield": "Raffles Cross-Asset Advisory",
+        "Straits Calendar Collar": "Southern Cross Equity Derivatives",
+    }
+    sub_dates = ["2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15"]
+    for i, m in enumerate(core.MANDATES, start=1):
+        ws1.append([
+            f"TAEF-BID-2612-{i:02d}",
+            m,
+            dealers[m],
+            sub_dates[i - 1],
+            "BINDING_DEC_2026",
+            core.ENDOWMENT_NOTIONAL_M,
+            core.FIXED_FEES[m],
+            core.VAR_NOTIONAL[m],
+            core.MANDATE_FEED[m],
+            2027,
+        ])
+    # 1 withdrawn Oct 2026 RFP submission (excluded by IC brief; NO DRAFT_2026 string!)
+    ws1.append([
+        "TAEF-RFP-2610-99",
+        "Keppel Legacy Collar",
+        "Harbourfront Credit and Options",
+        "2026-10-22",
+        "WITHDRAWN",
+        core.ENDOWMENT_NOTIONAL_M,
+        1.10,
+        0.180,
+        "Consolidated Vendor A",
+        2027,
+    ])
+    _style_header(ws1, len(h1))
+
+    # Sheet 2: Coverage_Windows (exact 2027 [start_date, end_date] per binding mandate, sorted chronologically)
+    ws2 = wb.create_sheet("Coverage_Windows")
+    h2 = ["mandate_name", "window_seq", "start_date", "end_date", "scheduled_trading_days"]
+    ws2.append(h2)
+    fut_days = core.build_trading_days(2027, 2027)
+    for m in core.MANDATES:
+        for seq, (d0, d1) in enumerate(sorted(core.MANDATE_WINDOWS_2027[m]), start=1):
+            td = sum(1 for d in fut_days if d0 <= d <= d1)
+            ws2.append([m, seq, d0.isoformat(), d1.isoformat(), td])
+    _style_header(ws2, len(h2))
+
+    # Sheet 3: Sleeve_Weights (contracted 2027 equity sleeve weights per binding mandate)
+    ws3 = wb.create_sheet("Sleeve_Weights")
+    h3 = ["mandate_name", "sleeve_name", "contracted_weight_2027", "allocated_notional_sgd_m"]
+    ws3.append(h3)
+    for m in core.MANDATES:
+        for s in core.SLEEVES:
+            wt = core.MANDATE_SLEEVE_WEIGHTS[m][s]
+            ws3.append([m, s, wt, round(core.ENDOWMENT_NOTIONAL_M * wt, 4)])
+    _style_header(ws3, len(h3))
+
+    # Sheet 4: SGX_2027_Closures (exact 11 SGX 2027 exchange closure dates governing scheduled_trading_days)
+    ws4 = wb.create_sheet("SGX_2027_Closures")
+    h4 = ["closure_date", "holiday_name", "exchange"]
+    ws4.append(h4)
+    hol_names = {
+        dt.date(2027, 1, 1): "New Year's Day",
+        dt.date(2027, 2, 8): "Lunar New Year (Day 1)",
+        dt.date(2027, 2, 9): "Lunar New Year (Day 2)",
+        dt.date(2027, 3, 10): "Hari Raya Puasa",
+        dt.date(2027, 3, 26): "Good Friday",
+        dt.date(2027, 5, 3): "Labour Day (Observed)",
+        dt.date(2027, 5, 17): "Hari Raya Haji",
+        dt.date(2027, 5, 20): "Vesak Day",
+        dt.date(2027, 8, 9): "National Day",
+        dt.date(2027, 10, 28): "Deepavali",
+        dt.date(2027, 12, 27): "Christmas Day (Observed)",
+    }
+    for d_hol in sorted(core.PUBLIC_HOLIDAYS[2027]):
+        ws4.append([d_hol.isoformat(), hol_names[d_hol], "SGX-ST"])
+    _style_header(ws4, len(h4))
+
+    for ws in (ws1, ws2, ws3, ws4):
+        for col in ws.columns:
+            mx = max(len(str(c.value or "")) for c in col)
+            ws.column_dimensions[col[0].column_letter].width = min(max(mx + 3, 12), 40)
+
+    path = os.path.join(out_dir, "dealer_overlay_proposals.xlsx")
+    wb.save(path)
+    postprocess.normalize_ooxml(
+        path,
+        creator="Chandani Garg",
+        last_by="Chandani Garg",
+        created="2026-12-16T06:10:00Z",
+        modified="2026-12-17T09:25:00Z",
+        title="Telok Ayer 2027 Volatility-Overlay Dealer Proposals",
+        excel=True,
+        company="Telok Ayer Endowment Foundation",
+    )
+
+
+def _write_distractor_grants_xlsx(out_dir, rng):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Disbursements_2026"
+    hdr = ["grant_id", "award_date", "district", "programme_pillar", "recipient_type", "amount_sgd", "status"]
+    ws.append(hdr)
+    districts = ["Central Singapore", "South West", "North East", "South East", "North West"]
+    pillars = (
+        ["Civic Education & STEM"] * 42
+        + ["Coastal Heritage & Archives"] * 31
+        + ["Neighbourhood Health & Mobility"] * 47
+    )
+    rtypes = ["Public School", "Community Archive", "Voluntary Welfare Group", "Youth Centre"]
+    wkdays = [
+        dt.date(2026, 1, 12) + dt.timedelta(days=k)
+        for k in range(326)
+        if (dt.date(2026, 1, 12) + dt.timedelta(days=k)).weekday() < 5
+        and (dt.date(2026, 1, 12) + dt.timedelta(days=k)) <= dt.date(2026, 12, 3)
+        and (dt.date(2026, 1, 12) + dt.timedelta(days=k)) not in core.PUBLIC_HOLIDAYS[2026]
+    ]
+    for i in range(120):
+        d = wkdays[int(rng.integers(0, len(wkdays)))]
+        amt = round(float(rng.uniform(85000.0, 225000.0)), 2)
+        ws.append([
+            f"GR2026{i + 1:04d}",
+            d.isoformat(),
+            districts[i % len(districts)],
+            pillars[i],
+            rtypes[i % len(rtypes)],
+            amt,
+            "DISBURSED",
+        ])
+    _style_header(ws, len(hdr))
+    for col in ws.columns:
+        mx = max(len(str(c.value or "")) for c in col)
+        ws.column_dimensions[col[0].column_letter].width = min(max(mx + 3, 12), 30)
+
+    path = os.path.join(out_dir, "foundation_grant_disbursements_2026.xlsx")
+    wb.save(path)
+    postprocess.normalize_ooxml(
+        path,
+        creator="Daksha Garde",
+        last_by="Dhriti Upadhyay",
+        created="2026-12-02T02:00:00Z",
+        modified="2026-12-04T03:45:00Z",
+        title="Foundation Grant Disbursements 2026",
+        excel=True,
+        company="Telok Ayer Endowment Foundation",
+    )
+
+
+def build_data_files(out_dir):
     os.makedirs(out_dir, exist_ok=True)
-    rng_mess = np.random.default_rng(core.SEED + 909)
+    w = core.simulate_world(core.SEED)
+    rng = np.random.default_rng(core.SEED + 777)
 
-    panel, _ = core.sim_step1(core.SEED)
-    s2_data, _ = core.sim_step2(core.SEED)
-    s3_hist, baskets_2027, _ = core.sim_step3(core.SEED)
+    # 1. dealer_overlay_proposals.xlsx
+    _write_proposals_xlsx(out_dir)
 
-    # 1. sleeve_code_crosswalk.csv
-    with open(os.path.join(out_dir, "sleeve_code_crosswalk.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["legacy_sleeve_code", "canonical_sleeve_id", "sleeve_name", "strategy_style", "cutover_date"])
-        styles = {
-            "OREN-VAL": "Nordic & European Relative Value",
-            "KATT-VOL": "Cross-Sectional Volatility Dispersion",
-            "JYLL-QUAL": "Quality Compounder Neutral",
-            "NORD-MOM": "Cross-Sectional Equity Momentum",
-            "SKAG-REV": "Short-Horizon Liquidity Reversal",
-            "BALT-CAR": "Dividend & Event Carry Neutral",
-        }
-        for sl in core.SLEEVES:
-            m = core.SLEEVE_META[sl]
-            w.writerow([m["legacy_code"], sl, m["name"], styles[sl], "2024-01-01"])
-
-    # 2. sleeve_deployment_plan_2027.xlsx (6 PROPOSED_2027 + 2 DRAFT_2026 rows)
-    wb_plan = openpyxl.Workbook()
-    ws_p = wb_plan.active
-    ws_p.title = "Production_Deployment_2027"
-    plan_headers = [
-        "proposal_id", "sleeve_id", "sleeve_name", "status", "effective_date",
-        "pilot_aum_eur_m", "target_aum_eur_m", "planned_annual_turnover_2027",
-        "target_short_gross_eur_m", "hurdle_net_active_return_pct",
-    ]
-    plan_rows = []
-    for idx, sl in enumerate(core.SLEEVES, start=1):
-        m = core.SLEEVE_META[sl]
-        plan_rows.append([
-            f"NSC-2027-P0{idx}", sl, m["name"], "PROPOSED_2027", "2027-01-01",
-            float(m["pilot_aum_eur_m"]), float(core.TARGET_AUM_EUR_M),
-            float(m["turnover_2027"]), float(core.TARGET_AUM_EUR_M), float(core.HURDLE_NET_PCT),
+    # 2. sgx_daily_realized_variance_2021_2026.csv (~1,515 rows w/ ~1% exact duplicates & mixed dates)
+    hist_days = w["hist_days"]
+    n_h = len(hist_days)
+    rows_rv = []
+    for i, d in enumerate(hist_days):
+        iso_y, iso_w, _ = d.isocalendar()
+        tot = float(w["total_rv"][i])
+        bp = float(w["bipower_rv"][i])
+        # Split total_rv cleanly into open_to_close_rv + overnight_gap_rv = total_rv exactly
+        gap_share = float(np.clip(0.24 + (tot - bp) / max(tot, 1.0) * 0.45 + rng.normal(0.0, 0.03), 0.08, 0.72))
+        gap_rv = round(tot * gap_share, 4)
+        otc_rv = round(tot - gap_rv, 4)
+        tot_r = round(gap_rv + otc_rv, 4)
+        ret_pct = round(float(rng.normal(0.02, np.sqrt(tot / 252.0))), 4)
+        turn = round(float(rng.lognormal(np.log(1250.0), 0.22)), 2)
+        rows_rv.append([
+            f"RV{i + 1:05d}",
+            _fmt_date(d, rng, 0.14),
+            iso_y,
+            iso_w,
+            f"{otc_rv:.4f}",
+            f"{gap_rv:.4f}",
+            f"{tot_r:.4f}",
+            f"{round(bp, 4):.4f}",
+            f"{ret_pct:.4f}",
+            f"{turn:.2f}",
         ])
-    # Two superseded preliminary 2026 draft rows (excluded by policy Sec 1.1)
-    plan_rows.append([
-        "NSC-2026-D07", "SKAG-REV", "Skagerrak Short-Term Reversal", "DRAFT_2026", "2026-09-15",
-        55.0, 150.0, 9.2, 150.0, 4.50,
-    ])
-    plan_rows.append([
-        "NSC-2026-D08", "BALT-CAR", "Baltic Dividend & Carry Neutral", "DRAFT_2026", "2026-09-15",
-        70.0, 120.0, 3.2, 120.0, 4.50,
-    ])
-    _style_sheet(
-        ws_p, plan_headers, plan_rows,
-        num_fmts=["@", "@", "@", "@", "@", "0.0", "0.0", "0.0", "0.0", "0.00"],
-        widths=[16, 13, 32, 16, 14, 16, 16, 24, 22, 24],
-    )
-    plan_path = os.path.join(out_dir, "sleeve_deployment_plan_2027.xlsx")
-    wb_plan.save(plan_path)
-    postprocess.normalize_ooxml(
-        plan_path,
-        creator="Tine Bech",
-        last_by="Gert Schultz",
-        created="2026-12-15T09:12:00Z",
-        modified="2026-12-18T14:22:00Z",
-        excel=True,
-        company=ORG,
+    dup_rv_idx = rng.choice(len(rows_rv), size=18, replace=False)
+    for idx in dup_rv_idx:
+        rows_rv.append(list(rows_rv[idx]))
+    rng.shuffle(rows_rv)
+    _write_csv(
+        os.path.join(out_dir, "sgx_daily_realized_variance_2021_2026.csv"),
+        [
+            "var_obs_id", "trade_date", "iso_year", "iso_week",
+            "open_to_close_rv", "overnight_gap_rv", "total_rv", "bipower_rv",
+            "daily_return_pct", "index_turnover_sgd_m",
+        ],
+        rows_rv,
     )
 
-    # 3. research_backtest_trials_2017_2026.csv (55,920 rows) + 4. sleeve_champion_registry_2026.csv
-    me_dates = _month_end_dates(2017, 120)
-    champ_rows = []
-    trial_rows = []
-    tm_counter = 1
-    for sl in core.SLEEVES:
-        m = core.SLEEVE_META[sl]
-        R = panel[sl]["r_monthly"]  # (120, M)
-        ann = panel[sl]["ann_means"]
-        cidx = panel[sl]["champ_idx"]
-        T, M = R.shape
-        champ_model_id = f"{sl}-M{cidx + 1:03d}"
-        champ_rows.append([
-            sl, m["name"], champ_model_id, M, "2017-01-31", "2026-12-31",
-            f"{float(ann[cidx]):.4f}",
-            f"{float(np.std(R[:, cidx], ddof=1) * math.sqrt(12.0)):.4f}",
-            "ACTIVE_CHAMPION_2026",
-        ])
-        for mi in range(M):
-            mid = f"{sl}-M{mi + 1:03d}"
-            for ti in range(T):
-                d = me_dates[ti]
-                # Pre-2024 legacy code on 30% of early rows
-                scode = m["legacy_code"] if (d.year < 2024 and rng_mess.random() < 0.30) else sl
-                trial_rows.append([
-                    f"TRM-{tm_counter:06d}",
-                    scode,
-                    mid,
-                    _fmt_date(d, use_slash=False),
-                    f"{float(R[ti, mi]):.6f}",
-                ])
-                tm_counter += 1
-
-    with open(os.path.join(out_dir, "sleeve_champion_registry_2026.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "sleeve_id", "sleeve_name", "champion_model_id", "candidate_models_evaluated",
-            "backtest_start_date", "backtest_end_date", "champion_ann_gross_return_pct",
-            "champion_ann_vol_pct", "registry_status",
-        ])
-        w.writerows(champ_rows)
-
-    with open(os.path.join(out_dir, "research_backtest_trials_2017_2026.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["trial_month_id", "sleeve_code", "model_id", "month_end_date", "monthly_gross_active_return_pct"])
-        w.writerows(trial_rows)
-
-    # 5. fund_capital_flows_2024_2026.csv (756 daily commingled fund LP flow rows)
-    # Reconstruct exact day-level LP flow series from Step 2 seed
-    rng_fl = np.random.default_rng(core.SEED + 202)
-    n_days = 756
-    tdays = _trading_days_2024_2026()
-    nav = 1200.0 + np.cumsum(rng_fl.normal(0.15, 2.0, size=n_days))
-    reg = rng_fl.choice([0, 1, 2], size=n_days, p=[0.60, 0.25, 0.15])
-    abs_flow_pct = np.where(
-        reg == 0, rng_fl.uniform(0.0005, 0.006, size=n_days),
-        np.where(reg == 1, rng_fl.uniform(0.005, 0.028, size=n_days), rng_fl.uniform(0.025, 0.075, size=n_days))
-    )
-    flow_sign = rng_fl.choice([-1.0, 1.0], size=n_days)
-    net_flow_m = flow_sign * abs_flow_pct * nav
-    sub_m = np.maximum(0.0, net_flow_m) + rng_fl.uniform(0.5, 2.5, size=n_days)
-    red_m = np.maximum(0.0, -net_flow_m) + rng_fl.uniform(0.5, 2.5, size=n_days)
-    net_flow_m = sub_m - red_m
-
-    with open(os.path.join(out_dir, "fund_capital_flows_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["flow_date", "fund_nav_eur_m", "subscriptions_eur_m", "redemptions_eur_m", "net_flow_eur_m"])
-        for di in range(n_days):
-            w.writerow([
-                _fmt_date(tdays[di], use_slash=False),
-                f"{float(nav[di]):.4f}",
-                f"{float(sub_m[di]):.4f}",
-                f"{float(red_m[di]):.4f}",
-                f"{float(net_flow_m[di]):.4f}",
+    # 3. asean_market_holidays_and_settlements_2021_2027.csv (84 rows, unlabelled milestones)
+    rows_cal = []
+    cal_id = 0
+    for yr in sorted(w["events_by_year"].keys()):
+        for ev_d, ev_t in sorted(w["events_by_year"][yr], key=lambda x: x[0]):
+            cal_id += 1
+            iy, iw, _ = ev_d.isocalendar()
+            rows_cal.append([
+                f"CAL{cal_id:04d}",
+                yr,
+                ev_d.isoformat(),
+                iy,
+                iw,
+                ev_t,
+                MILESTONE_DESC[ev_t],
             ])
-
-    # 6. execution_parent_orders_2024_2026.csv (37,200 clean + 220 duplicate export rows)
-    n_ord_total = len(s2_data["sleeve"])
-    order_rows = []
-    for i in range(n_ord_total):
-        si = int(s2_data["sleeve"][i])
-        sl = core.SLEEVES[si]
-        m = core.SLEEVE_META[sl]
-        d = tdays[int(s2_data["day"][i])]
-        # Mix DD/MM/YYYY on 22% of order rows and legacy codes on early Q1-2024 rows
-        use_slash = bool(rng_mess.random() < 0.22)
-        scode = m["legacy_code"] if (d < dt.date(2024, 4, 1) and rng_mess.random() < 0.50) else sl
-        tk = NORDIC_TICKER_ROOTS[(si * 30 + (i % 30)) % len(NORDIC_TICKER_ROOTS)]
-        side = "BUY" if (i % 2 == 0) else "SELL"
-        order_rows.append([
-            f"ORD-{i + 1:06d}",
-            _fmt_date(d, use_slash=use_slash),
-            scode,
-            tk,
-            side,
-            f"{float(s2_data['q_m'][i] * 1e6):.2f}",
-            f"{float(s2_data['adv_m'][i] * 1e6):.2f}",
-            f"{float(s2_data['vol'][i]):.3f}",
-            f"{float(s2_data['spr'][i]):.3f}",
-            f"{float(s2_data['is_bps'][i]):.4f}",
-        ])
-    # Append 220 exact duplicate export replay rows
-    dup_ord_idx = rng_mess.choice(n_ord_total, size=220, replace=False)
-    for di in dup_ord_idx:
-        order_rows.append(list(order_rows[int(di)]))
-    # Deterministic shuffle preserving all records
-    perm_o = rng_mess.permutation(len(order_rows))
-    order_rows = [order_rows[int(k)] for k in perm_o]
-
-    with open(os.path.join(out_dir, "execution_parent_orders_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "order_id", "trade_date", "sleeve_code", "ticker", "side",
-            "order_notional_eur", "adv_eur", "daily_vol_bps", "quoted_half_spread_bps", "realized_is_bps",
-        ])
-        w.writerows(order_rows)
-
-    # 7. stock_loan_availability_2026.csv & 8. target_short_baskets_2027.csv (180 stocks: 30 per sleeve)
-    avail_rows = []
-    basket_rows = []
-    for si, sl in enumerate(core.SLEEVES):
-        b = baskets_2027[sl]
-        for j in range(30):
-            tk = NORDIC_TICKER_ROOTS[si * 30 + j]
-            avail_rows.append([
-                tk, sl, "2026-12-31",
-                f"{float(b['lendable_m'][j]):.4f}",
-                f"{float(b['mkt_borrowed_ex'][j]):.4f}",
-                f"{float(b['nsc_pilot_short'][j]):.4f}",
-            ])
-            basket_rows.append([
-                sl, tk, "2027-01-01",
-                f"{float(b['w'][j]):.6f}",
-                f"{float(b['nsc_short_2027'][j]):.4f}",
-            ])
-
-    with open(os.path.join(out_dir, "stock_loan_availability_2026.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "ticker", "primary_sleeve_id", "as_of_date",
-            "lendable_supply_eur_m", "market_borrowed_ex_nsc_eur_m", "nsc_pilot_short_eur_m",
-        ])
-        w.writerows(avail_rows)
-
-    with open(os.path.join(out_dir, "target_short_baskets_2027.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["sleeve_id", "ticker", "effective_date", "short_weight", "target_short_notional_eur_m"])
-        w.writerows(basket_rows)
-
-    # 9. prime_broker_borrow_invoices_2024_2026.csv (21,600 clean + 140 duplicate rows)
-    # 10. prime_broker_recall_notices_2024_2026.csv (linked mandatory recall & buy-in notices)
-    pb_months = _month_end_dates(2024, 36)
-    inv_rows = []
-    rec_rows = []
-    rec_counter = 1
-    n_pb_total = len(s3_hist["u"])
-    # Each sleeve has 36 months x 100 positions = 3,600 rows
-    for i in range(n_pb_total):
-        si = int(s3_hist["sleeve"][i])
-        sl = core.SLEEVES[si]
-        m = core.SLEEVE_META[sl]
-        local_i = i - si * 3600
-        mo_i = local_i // 100
-        pos_i = local_i % 100
-        bm_date = pb_months[mo_i]
-        bm_str = bm_date.strftime("%Y-%m")
-        scode = m["legacy_code"] if (bm_date < dt.date(2024, 4, 1) and rng_mess.random() < 0.45) else sl
-        if pos_i < 30:
-            tk = NORDIC_TICKER_ROOTS[si * 30 + pos_i]
-        else:
-            tk = f"EU{(si * 100 + pos_i):03d}"
-        not_eur = float(s3_hist["notional"][i] * 1e6)
-        u_pct = float(s3_hist["u"][i] * 100.0)
-        inv_rate_pct = float(s3_hist["inv_rate"][i])
-        recalled = int(s3_hist["recalled"][i])
-        buy_pct = float(s3_hist["buyin_pct"][i])
-        # Monthly invoiced borrow fee in EUR = short_notional * (inv_rate_pct / 100) / 12
-        inv_fee_eur = not_eur * (inv_rate_pct / 100.0) / 12.0
-        days_billed = int(rng_mess.integers(10, 23)) if recalled == 1 else 30
-        status_str = "RECALLED_MID_MONTH" if recalled == 1 else "HELD_FULL_MONTH"
-        inv_id = f"PBV-{i + 1:06d}"
-        inv_rows.append([
-            inv_id, bm_str, scode, tk,
-            f"{not_eur:.2f}", f"{u_pct:.3f}", f"{inv_fee_eur:.2f}", days_billed, status_str,
-        ])
-        if recalled == 1:
-            buy_cost_eur = not_eur * (buy_pct / 100.0)
-            rec_rows.append([
-                f"RCL-{rec_counter:05d}", inv_id, bm_str, scode, tk,
-                f"{not_eur:.2f}", f"{u_pct:.3f}", f"{buy_pct * 100.0:.2f}", f"{buy_cost_eur:.2f}",
-            ])
-            rec_counter += 1
-
-    dup_pb_idx = rng_mess.choice(n_pb_total, size=140, replace=False)
-    for di in dup_pb_idx:
-        inv_rows.append(list(inv_rows[int(di)]))
-    perm_pb = rng_mess.permutation(len(inv_rows))
-    inv_rows = [inv_rows[int(k)] for k in perm_pb]
-
-    with open(os.path.join(out_dir, "prime_broker_borrow_invoices_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "invoice_id", "billing_month", "sleeve_code", "ticker",
-            "short_notional_eur", "market_utilization_pct", "invoiced_borrow_fee_eur",
-            "days_billed", "position_status",
-        ])
-        w.writerows(inv_rows)
-
-    with open(os.path.join(out_dir, "prime_broker_recall_notices_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "recall_notice_id", "invoice_id", "billing_month", "sleeve_code", "ticker",
-            "recalled_notional_eur", "market_utilization_pct", "buyin_penalty_bps", "buyin_cost_eur",
-        ])
-        w.writerows(rec_rows)
-
-    # 11. historical_sleeve_cost_summary_2024_2026.xlsx (arithmetically exact historical pilot summary)
-    wb_hist = openpyxl.Workbook()
-    ws_h = wb_hist.active
-    ws_h.title = "Historical_Pilot_Summary"
-    h_headers = [
-        "sleeve_id", "sleeve_name", "champion_ann_gross_return_pct_2017_2026",
-        "pilot_notional_weighted_is_bps_2024_2026", "pilot_exec_drag_pct_2024_2026",
-        "pilot_borrow_fee_pct_2024_2026", "pilot_recall_buyin_pct_2024_2026",
-    ]
-    h_rows = []
-    for si, sl in enumerate(core.SLEEVES):
-        m = core.SLEEVE_META[sl]
-        ann_ch = float(panel[sl]["ann_means"][panel[sl]["champ_idx"]])
-        ms2 = s2_data["sleeve"] == si
-        wmean_is = float(np.sum(s2_data["q_m"][ms2] * s2_data["is_bps"][ms2]) / np.sum(s2_data["q_m"][ms2]))
-        pil_exec = m["turnover_2027"] * wmean_is / 100.0
-        # Core 30 pilot positions in s3_hist (pos_i < 30 across 36 months)
-        ms3 = np.zeros(n_pb_total, dtype=bool)
-        for mo_i in range(36):
-            st = si * 3600 + mo_i * 100
-            ms3[st:st + 30] = True
-        pil_inv = float(np.sum(s3_hist["notional"][ms3] * s3_hist["inv_rate"][ms3]) / np.sum(s3_hist["notional"][ms3]))
-        pil_rec = float(np.sum(s3_hist["notional"][ms3] * 12.0 * s3_hist["buyin_pct"][ms3]) / np.sum(s3_hist["notional"][ms3]))
-        h_rows.append([sl, m["name"], round(ann_ch, 3), round(wmean_is, 3), round(pil_exec, 3), round(pil_inv, 3), round(pil_rec, 3)])
-    _style_sheet(
-        ws_h, h_headers, h_rows,
-        num_fmts=["@", "@", "0.000", "0.000", "0.000", "0.000", "0.000"],
-        widths=[13, 32, 34, 34, 26, 26, 28],
-    )
-    hist_path = os.path.join(out_dir, "historical_sleeve_cost_summary_2024_2026.xlsx")
-    wb_hist.save(hist_path)
-    postprocess.normalize_ooxml(
-        hist_path,
-        creator="Jonna Nilsson",
-        last_by="Sofie Lauritsen",
-        created="2026-12-27T11:08:00Z",
-        modified="2026-12-30T16:14:00Z",
-        excel=True,
-        company=ORG,
+    _write_csv(
+        os.path.join(out_dir, "asean_market_holidays_and_settlements_2021_2027.csv"),
+        ["calendar_id", "calendar_year", "milestone_date", "iso_year", "iso_week", "milestone_type", "description"],
+        rows_cal,
     )
 
-    # 12. Distractor #1: copenhagen_vendor_market_data_invoices_2026.csv
-    vendors = [
-        ("Nordic Exchange Level-2 Feed", "TICK_FEED", 14200.0),
-        ("Copenhagen Corporate Actions Wire", "REF_DATA", 6800.0),
-        ("Pan-European Tick Archive Cloud", "HIST_STORAGE", 9400.0),
-        ("ESG Governance Ratings License", "ALT_DATA", 5100.0),
-        ("OMS Compliance Surveillance Seat", "COMPLIANCE", 7600.0),
-        ("FX Fixing Benchmark Subscription", "BENCHMARK", 3200.0),
-    ]
-    with open(os.path.join(out_dir, "copenhagen_vendor_market_data_invoices_2026.csv"), "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["vendor_invoice_id", "billing_month", "vendor_name", "service_category", "invoice_eur", "cost_center"])
-        vc = 1
+    # 4. Build semi-monthly settlement dates for Step 2 (24 quarters x 6 dates = 144 dates)
+    s2_dates = []
+    s2_quarters = []
+    for yr in range(2021, 2027):
         for mo in range(1, 13):
-            for vname, vcat, base_eur in vendors:
-                amt = base_eur * (1.0 + rng_mess.normal(0.0, 0.03))
-                w.writerow([f"MDV-2026-{vc:04d}", f"2026-{mo:02d}", vname, vcat, f"{amt:.2f}", "CPH-TECH-OPS"])
-                vc += 1
+            q_label = f"{yr}Q{(mo - 1) // 3 + 1}"
+            for dom in (14, 28):
+                d = dt.date(yr, mo, dom)
+                while d.weekday() >= 5:
+                    d -= dt.timedelta(days=1)
+                s2_dates.append(d)
+                s2_quarters.append(q_label)
+    assert len(s2_dates) == 144
 
-    # 13. Distractor #2: research_compute_cluster_usage_2026.xlsx
-    wb_comp = openpyxl.Workbook()
-    ws_c = wb_comp.active
-    ws_c.title = "Cluster_Utilization_2026"
-    c_headers = ["billing_month", "cluster_node_pool", "cpu_core_hours", "gpu_hours", "storage_tb_month", "hosting_cost_eur"]
-    c_rows = []
-    pools = [("CPH-CPU-BATCH", 48000, 0, 112.0, 18400.0), ("CPH-GPU-TRAIN", 6200, 3800, 48.0, 24100.0), ("CPH-ARCHIVE-S3", 1400, 0, 340.0, 6200.0)]
-    for mo in range(1, 13):
-        for pname, cpu, gpu, tb, cost in pools:
-            c_rows.append([
-                f"2026-{mo:02d}", pname,
-                int(cpu * (1.0 + rng_mess.normal(0.0, 0.06))),
-                int(gpu * (1.0 + rng_mess.normal(0.0, 0.08))) if gpu else 0,
-                round(tb * (1.0 + 0.015 * mo), 1),
-                round(cost * (1.0 + rng_mess.normal(0.0, 0.04)), 2),
-            ])
-    _style_sheet(ws_c, c_headers, c_rows, num_fmts=["@", "@", "#,##0", "#,##0", "0.0", "#,##0.00"], widths=[14, 18, 16, 14, 18, 18])
-    comp_path = os.path.join(out_dir, "research_compute_cluster_usage_2026.xlsx")
-    wb_comp.save(comp_path)
-    postprocess.normalize_ooxml(
-        comp_path,
-        creator="Helge Norgaard",
-        last_by="Laust Ravn",
-        created="2026-12-21T08:45:00Z",
-        modified="2026-12-28T13:30:00Z",
-        excel=True,
-        company=ORG,
+    # 5. macro_market_curves_2021_2026.csv (144 historical + 1 closing 2027 forward strip row)
+    rows_mac = []
+    for ti in range(144):
+        ex = w["macro_extra"][ti]
+        rows_mac.append([
+            s2_dates[ti].isoformat(),
+            s2_quarters[ti],
+            "HISTORICAL",
+            f"{ex[0]:.4f}",
+            f"{ex[1]:.4f}",
+            f"{ex[2]:.4f}",
+            f"{ex[3]:.4f}",
+            f"{w['S_hist'][ti]:.4f}",
+            f"{w['V_hist'][ti]:.4f}",
+            f"{ex[4]:.2f}",
+            f"{ex[5]:.2f}",
+        ])
+    # Closing 31 Dec 2026 2027 forward market strip row
+    rows_mac.append([
+        "2026-12-31",
+        "2026Q4",
+        "FORWARD_STRIP_2027",
+        "2.9200",
+        "4.2000",
+        "3.1500",
+        "1.3480",
+        f"{w['S_fwd_2027']:.4f}",
+        f"{w['V_fwd_2027']:.4f}",
+        "96.50",
+        "79.40",
+    ])
+    _write_csv(
+        os.path.join(out_dir, "macro_market_curves_2021_2026.csv"),
+        [
+            "quote_date", "quarter", "record_type",
+            "sora_overnight_pct", "sofr_overnight_pct", "sgs_10y_yield_pct", "usd_sgd_spot",
+            "rate_carry_spread_bps", "asia_equity_vix_idx", "asean_ig_credit_oas_bps", "brent_crude_usd",
+        ],
+        rows_mac,
     )
+
+    # 6. constituent_dealer_gamma_2021_2026.csv (160 constituents x 24 quarters = 3,840 rows)
+    q_labels_24 = [f"{yr}Q{q}" for yr in range(2021, 2027) for q in range(1, 5)]
+    rows_gam = []
+    for c in range(len(w["const_sleeve"])):
+        ccode = f"EQ{c + 1:03d}"
+        sname = core.SLEEVES[int(w["const_sleeve"][c])]
+        mcap = float(w["mcap_c"][c])
+        for qi, qlab in enumerate(q_labels_24):
+            g_val = float(w["g_cq"][c, qi])
+            net_gam = g_val * mcap
+            # Realistic dealer call/put open interest consistent with net_dealer_gamma_sgd_m
+            base_oi = mcap * float(rng.uniform(0.55, 0.75))
+            call_oi = max(120.0, base_oi + 0.5 * net_gam)
+            put_oi = max(120.0, base_oi - 0.5 * net_gam)
+            rows_gam.append([
+                qlab,
+                ccode,
+                sname,
+                f"{call_oi:.2f}",
+                f"{put_oi:.2f}",
+                f"{net_gam:.4f}",
+                f"{mcap:.4f}",
+            ])
+    _write_csv(
+        os.path.join(out_dir, "constituent_dealer_gamma_2021_2026.csv"),
+        [
+            "quarter", "constituent_code", "sleeve_name",
+            "dealer_call_oi_sgd_m", "dealer_put_oi_sgd_m", "net_dealer_gamma_sgd_m", "market_cap_sgd_m",
+        ],
+        rows_gam,
+    )
+
+    # 7. constituent_option_basis_2021_2026.csv (LARGE MESSY CSV #1: 23,040 clean + 240 exact dups!)
+    # Includes mixed dates (~14%) and ~8% DECIMAL_PCT unit rows flagged by basis_unit
+    rows_bas = []
+    obs_id = 0
+    for c in range(len(w["const_sleeve"])):
+        ccode = f"EQ{c + 1:03d}"
+        sname = core.SLEEVES[int(w["const_sleeve"][c])]
+        for ti in range(144):
+            obs_id += 1
+            bps_val = float(w["basis_ct"][c, ti])
+            is_dec = (rng.random() < 0.08)
+            rep_val = bps_val / 10000.0 if is_dec else bps_val
+            unit_lbl = "DECIMAL_PCT" if is_dec else "ANNUALIZED_BPS"
+            opt_not = round(float(rng.uniform(1.8, 4.4)), 3)
+            idio_vol = round(float(rng.uniform(14.5, 29.0)), 2)
+            rows_bas.append([
+                f"OBS{obs_id:06d}",
+                _fmt_date(s2_dates[ti], rng, 0.14),
+                s2_quarters[ti],
+                sname,
+                ccode,
+                f"{opt_not:.3f}",
+                f"{rep_val:.6f}" if is_dec else f"{rep_val:.4f}",
+                unit_lbl,
+                f"{idio_vol:.2f}",
+            ])
+    dup_b_idx = rng.choice(len(rows_bas), size=240, replace=False)
+    for idx in dup_b_idx:
+        rows_bas.append(list(rows_bas[idx]))
+    rng.shuffle(rows_bas)
+    _write_csv(
+        os.path.join(out_dir, "constituent_option_basis_2021_2026.csv"),
+        [
+            "obs_id", "settlement_date", "quarter", "sleeve_name", "constituent_code",
+            "option_notional_sgd_m", "reported_skew_basis", "basis_unit", "realized_idiosyncratic_vol_pct",
+        ],
+        rows_bas,
+    )
+
+    # 8. market_data_feed_incidents_2024_2026.csv (~360 clean + 6 exact duplicate incident_id rows)
+    days_24_26 = w["days_24_26"]
+    tier_hrs = w["tier_outage_hrs"]
+    active_tier = w["active_tier_day"]
+    rows_inc = []
+    inc_id = 0
+    for di, d in enumerate(days_24_26):
+        for si, sname_win in enumerate(SESSIONS):
+            for ti, tname in enumerate(core.FEED_TIERS):
+                dur = float(tier_hrs[di, si, ti])
+                if dur > 0.0:
+                    inc_id += 1
+                    bus_status = "LIVE" if int(active_tier[di]) == ti else "STANDBY"
+                    rows_inc.append([
+                        f"INC{inc_id:05d}",
+                        tname,
+                        _fmt_date(d, rng, 0.12),
+                        sname_win,
+                        f"{dur:.4f}",
+                        INCIDENT_CAUSES[inc_id % len(INCIDENT_CAUSES)],
+                        bus_status,
+                    ])
+    dup_i_idx = rng.choice(len(rows_inc), size=6, replace=False)
+    for idx in dup_i_idx:
+        rows_inc.append(list(rows_inc[idx]))
+    rng.shuffle(rows_inc)
+    _write_csv(
+        os.path.join(out_dir, "market_data_feed_incidents_2024_2026.csv"),
+        [
+            "incident_id", "feed_tier", "incident_date", "session_window",
+            "duration_hours", "incident_cause", "feed_bus_status",
+        ],
+        rows_inc,
+    )
+
+    # 9. collar_roll_shadow_pilot_2026.csv (400 randomized windows on Reader 1, chronologically ordered)
+    p_days = [d for d in days_24_26 if d.year == 2026 and 4 <= d.month <= 9]
+    raw_rct = []
+    for k in range(len(w["rct_slip"])):
+        d = p_days[k % len(p_days)]
+        raw_rct.append((
+            d.isoformat(),
+            SESSIONS[k % 4],
+            "FALLBACK_HOLD" if int(w["rct_treat"][k]) == 1 else "LIVE_SURFACE",
+            f"{w['rct_dur'][k]:.2f}",
+            f"{w['rct_notional'][k]:.4f}",
+            f"{w['rct_vol'][k]:.4f}",
+            f"{w['rct_slip'][k]:.4f}",
+        ))
+    raw_rct.sort(key=lambda x: (x[0], SESSIONS.index(x[1])))
+    rows_rct = [[f"PILOT{idx + 1:04d}", *rec] for idx, rec in enumerate(raw_rct)]
+    _write_csv(
+        os.path.join(out_dir, "collar_roll_shadow_pilot_2026.csv"),
+        [
+            "pilot_window_id", "pilot_date", "session_window", "surface_mode",
+            "window_hours", "roll_notional_sgd_m", "session_rv_pct", "realized_roll_slippage_sgd_k",
+        ],
+        rows_rct,
+    )
+
+    # 10. collar_roll_session_executions_2024_2026.csv (3,000 natural production collar-roll sessions)
+    rows_r1n = []
+    r1_id = 0
+    for di, d in enumerate(days_24_26):
+        atier = core.FEED_TIERS[int(active_tier[di])]
+        for si, swin in enumerate(SESSIONS):
+            r1_id += 1
+            rows_r1n.append([
+                f"ROL{r1_id:05d}",
+                d.isoformat(),
+                swin,
+                atier,
+                f"{w['r1_not_ds'][di, si]:.4f}",
+                f"{w['r1_vol_ds'][di, si]:.4f}",
+                f"{w['r1_nat_slip_ds'][di, si]:.4f}",
+            ])
+    _write_csv(
+        os.path.join(out_dir, "collar_roll_session_executions_2024_2026.csv"),
+        [
+            "roll_exec_id", "trade_date", "session_window", "active_feed_tier",
+            "roll_notional_sgd_m", "session_rv_pct", "realized_roll_slippage_sgd_k",
+        ],
+        rows_r1n,
+    )
+
+    # 11. delta_hedge_session_fills_2024_2026.csv (LARGE MESSY CSV #2: 24,000 clean + 220 dups + mixed dates!)
+    rows_r2 = []
+    f_id = 0
+    for di, d in enumerate(days_24_26):
+        atier = core.FEED_TIERS[int(active_tier[di])]
+        for si, swin in enumerate(SESSIONS):
+            for sli, slname in enumerate(core.SLEEVES):
+                f_id += 1
+                rows_r2.append([
+                    f"HDG{f_id:06d}",
+                    _fmt_date(d, rng, 0.14),
+                    swin,
+                    slname,
+                    atier,
+                    f"{w['r2_not'][di, si, sli]:.4f}",
+                    f"{w['r2_vol'][di, si, sli]:.4f}",
+                    f"{w['r2_slip'][di, si, sli]:.4f}",
+                ])
+    dup_r2_idx = rng.choice(len(rows_r2), size=220, replace=False)
+    for idx in dup_r2_idx:
+        rows_r2.append(list(rows_r2[idx]))
+    rng.shuffle(rows_r2)
+    _write_csv(
+        os.path.join(out_dir, "delta_hedge_session_fills_2024_2026.csv"),
+        [
+            "fill_id", "trade_date", "session_window", "sleeve_name", "active_feed_tier",
+            "hedge_notional_sgd_m", "session_rv_pct", "realized_hedge_slippage_sgd_k",
+        ],
+        rows_r2,
+    )
+
+    # 12. ccp_variation_margin_ledger_2024_2026.csv (2,250 rows: 750 business days x 3 clearing accounts, T+1 settled)
+    rows_r3 = []
+    m_id = 0
+    for di, d in enumerate(days_24_26):
+        # Prior business day's active feed tier (day 0 falls back to day 0)
+        p_tier = core.FEED_TIERS[int(active_tier[di - 1 if di > 0 else 0])]
+        for ai, acc in enumerate(CCP_ACCOUNTS):
+            m_id += 1
+            rows_r3.append([
+                f"CCP{m_id:05d}",
+                d.isoformat(),
+                acc,
+                p_tier,
+                f"{w['r3_not'][di, ai]:.4f}",
+                f"{w['r3_pvol'][di]:.4f}",
+                f"{w['r3_addon'][di, ai]:.4f}",
+            ])
+    _write_csv(
+        os.path.join(out_dir, "ccp_variation_margin_ledger_2024_2026.csv"),
+        [
+            "margin_call_id", "settlement_date", "clearing_account", "active_feed_tier",
+            "portfolio_notional_sgd_m", "prior_day_vol_pct", "variation_margin_addon_sgd_k",
+        ],
+        rows_r3,
+    )
+
+    # 13. singapore_office_utilities_2026.csv (unlabelled distractor #2)
+    rows_util = []
+    d0 = dt.date(2026, 1, 1)
+    hol26 = set(core.PUBLIC_HOLIDAYS[2026])
+    for k in range(365):
+        d = d0 + dt.timedelta(days=k)
+        is_off = (d.weekday() >= 5) or (d in hol26)
+        kwh = round(float(rng.normal(220.0 if is_off else 640.0, 28.0)), 1)
+        chilled = round(float(rng.normal(85.0 if is_off else 290.0, 18.0)), 1)
+        water = round(float(rng.normal(4.2 if is_off else 14.8, 1.4)), 2)
+        bill = round(kwh * 0.285 + chilled * 0.19 + water * 2.74, 2)
+        rows_util.append([d.isoformat(), "Robinson Road Suite 14", f"{kwh:.1f}", f"{chilled:.1f}", f"{water:.2f}", f"{bill:.2f}"])
+    _write_csv(
+        os.path.join(out_dir, "singapore_office_utilities_2026.csv"),
+        ["meter_date", "office_suite", "electricity_kwh", "chilled_water_rt_hrs", "potable_water_m3", "daily_utility_cost_sgd"],
+        rows_util,
+    )
+
+    # 14. foundation_grant_disbursements_2026.xlsx (unlabelled distractor #3)
+    _write_distractor_grants_xlsx(out_dir, rng)
 
 
 if __name__ == "__main__":
-    generate_pack(os.path.join(TASK_DIR, "target"))
-    print("PACK OK: 13 data/spreadsheet files written to target/")
+    build_data_files(os.path.join(TASK_DIR, "target"))

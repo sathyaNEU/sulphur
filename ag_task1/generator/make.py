@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Master end-to-end build and byte-identical rebuild runner for ag_task1 v2."""
+"""Master build script for ag_task1 v4:
+1. Verifies byte-identical pack rebuilds across two isolated temporary directories
+2. Builds target/ and target.zip
+3. Generates metadata.json, figures.json, effort.json
+4. Builds golden deliverables (XLSX + PPTX) and golden.zip
+5. Generates submission.md from figures.json
+6. Runs checks.py (SF1-SF12 + Calc-cached formula audit + PPTX audit)
+7. Runs verify.py (completely independent zero-shared-code verification)
+"""
 import hashlib
 import os
 import sys
@@ -18,32 +26,50 @@ import verify  # noqa: E402
 import writeup  # noqa: E402
 
 
-def _dir_hashes(d):
-    out = {}
-    for fn in sorted(os.listdir(d)):
-        fp = os.path.join(d, fn)
-        if os.path.isfile(fp):
-            out[fn] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
-    return out
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
-def main():
-    with tempfile.TemporaryDirectory(prefix="rb1_ag1_") as d1, tempfile.TemporaryDirectory(prefix="rb2_ag1_") as d2:
-        build.build_pack(d1, None)
-        build.build_pack(d2, None)
-        h1, h2 = _dir_hashes(d1), _dir_hashes(d2)
-        assert h1 == h2, f"Non-deterministic files: {[k for k in h1 if h1[k] != h2.get(k)]}"
-        n_files = len(h1)
+def check_byte_identical_pack():
+    with tempfile.TemporaryDirectory(prefix="ag1_detA_") as d1, tempfile.TemporaryDirectory(prefix="ag1_detB_") as d2:
+        t1 = os.path.join(d1, "target")
+        z1 = os.path.join(d1, "target.zip")
+        t2 = os.path.join(d2, "target")
+        z2 = os.path.join(d2, "target.zip")
+        build.build_pack(t1, z1)
+        build.build_pack(t2, z2)
+        f1 = sorted(os.listdir(t1))
+        f2 = sorted(os.listdir(t2))
+        assert f1 == f2, f"File lists differ: {f1} vs {f2}"
+        diffs = []
+        for fn in f1:
+            h1 = _sha256(os.path.join(t1, fn))
+            h2 = _sha256(os.path.join(t2, fn))
+            if h1 != h2:
+                diffs.append((fn, h1[:12], h2[:12]))
+        assert not diffs, f"Non-deterministic pack files: {diffs}"
+        hz1 = _sha256(z1)
+        hz2 = _sha256(z2)
+        assert hz1 == hz2, f"target.zip not byte-identical: {hz1[:12]} vs {hz2[:12]}"
+        print(f"BYTE-IDENTICAL PACK PASS: all {len(f1)} files + target.zip SHA256={hz1[:16]}")
 
+
+def run_all(skip_repro=False):
+    if not skip_repro:
+        check_byte_identical_pack()
     build.build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))
     metadata.write_metadata()
     results.compute_all()
     deliver.build_golden()
     writeup.write_submission()
-    checks.run_checks()
-    verify.verify()
-    print(f"Byte-identical rebuild PASS across {n_files} files.")
+    checks.check_all()
+    verify.verify_independent()
+    print("MAKE ALL PASS: ag_task1 v4 built, verified, and reconciled.")
 
 
 if __name__ == "__main__":
-    main()
+    run_all(skip_repro=("--fast" in sys.argv))

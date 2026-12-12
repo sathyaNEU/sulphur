@@ -1,68 +1,45 @@
 {
   "task": "ag_task1",
   "status": "READY",
-  "stage": "READY",
-  "architecture": "v2",
+  "stage": 5,
+  "architecture": "v4",
   "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
-  "subdomain": "strategy-backtesting-evaluation",
+  "subdomain": "volatility-derivatives-pricing",
   "objective": "forecasting",
-  "drawn": "2026-12-10",
-  "ready_at": "2026-12-11T21:00:00Z",
+  "drawn": "2026-12-12",
+  "design_passed_at": "2026-12-12T01:48:00Z",
+  "ready_at": "2026-12-12T02:49:00Z",
+  "as_of": "2026-12-31",
   "deliverables": [
-    "nsc_sleeve_deployment_review_2027.xlsx",
-    "nsc_sleeve_deployment_manifest_2027.json"
+    "telok_ayer_2027_overlay_cost_model.xlsx",
+    "telok_ayer_2027_overlay_ic_deck.pptx"
   ],
-  "gates": {
-    "corelib": "CORE PASS level 5; AUDIT PASS (0/3,600 Cartesian flips, min per-sleeve margin/spread 2.60x, min Cartesian margin 0.991 pp, 12/12 ae23e84 PASS)",
-    "precut": "PASS (0 FAIL)",
-    "effort": "PASS (v6 careful 22.5 <= 35, 1-step lost 60/60/60, 2-step lost 35/35/35, 46/46 golden family agree)",
-    "figures_check": "PASS (0 absent)",
-    "steps_block_check": "PASS",
-    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN, 977 chars)",
-    "construction_tells": "PASS (0 FAIL, 0 WARN)",
-    "audit_containers": "PASS (0 FAIL, 0 WARN)",
-    "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
-    "heart": "PASS (0 BLOCK, G14 primary, vote_or_meeting forcing_event, max driver similarity 0.04)",
-    "surface": "PASS",
-    "checks": "PASS (719 assertions, 95 Calc-verified formulas, 0 errors)",
-    "verify": "PASS (independent zero-shared-code reproduction 18/18 inside bands)",
-    "rebuild": "PASS (byte-identical across all 16 shipped files)"
+  "checksums_md5": {
+    "prompt.txt": "6c0dee4eb01b4437bf95100838bb2dea",
+    "target.zip": "58d135bfb016c560e586a58a4a34fafa",
+    "golden.zip": "4d5b1e127104cc490ed4f531b9416fd8",
+    "submission.md": "140453d90f5bacc97e901907dd83450c"
   },
-  "stage4_reviews": {
-    "leak_reader": {
-      "pass": 2,
-      "verdict": "CLEAR",
-      "report": "ag_task1/leak_check_report.md",
-      "prompt_md5": "77441d2ac00b23790295d23c2c1b815e",
-      "target_zip_md5": "cc73b79afbf95216c2a075299fc26e01"
-    },
-    "determinism_judge": {
-      "pass": 2,
-      "mode": "determinism",
-      "verdict": "DETERMINISTIC",
-      "disposition": "FIX_NOW_CLOSED",
-      "report": "ag_task1/determinism_check_report_pass2.md",
-      "prompt_md5": "77441d2ac00b23790295d23c2c1b815e",
-      "target_zip_md5": "cc73b79afbf95216c2a075299fc26e01",
-      "submission_md5": "e1ecef65c8006511228e8b7f860fbd0d",
-      "golden_zip_md5": "a55e6d89c4494ccbe04fb5430bfdf974",
-      "figures_checked": 56,
-      "mismatches": 0,
-      "unpinned_forks": 0,
-      "prompt_replay": "CLEAN PASS (6/6 sentences obeyed literally)",
-      "rivals_tested": "46 consistent independent rivals + 3,536 simultaneous Cartesian cross-step combinations (0 flips, min clearance +1.21 pp approved / -1.15 pp held)",
-      "fix_now_closed": [
-        "Pass 1: Documented quadratic LP-flow first stage and volatility-scaled second-stage toxicity control term (gamma * daily_vol * v_hat) in Step 2 item 3",
-        "Pass 1: Documented EB-recentering formula, 300 resamples, and fixed seed (17 + len(sleeve_code)) for V_S1_boot_mbb3 in Alternatives box",
-        "Pass 1: Removed redundant coincident 4.146 pp early-kink F3 citation, clarified general-collateral (<75% util) pooled recall baseline, and noted unrounded component arithmetic in Step 3 and Combine",
-        "Pass 1: Aligned F2 linear-in-POV GMM (1.047 bps) and 2SLS (0.997 bps) labels across Step-by-Step and Alternatives box",
-        "Pass 2: Specified constrained concave exponent (delta = 0.52) for observational NLS benchmark, exact 3-term LP-flow first stage, and exact 2026 F2 5-bin quantile cutpoints (0, 50, 70, 85, 94, 100%) in Step 2 items 3-4",
-        "Pass 2: Led both Alternatives-box wrong approaches with governing policy (Sec 2.3) and standard-practice/structural rejections computed in analysis.py -> figures.json (92.4% noise variance, rho = 0.932, F = 9,063.2, t = -122.4, delta = 1.0 rejected at t = -43.6) before citing F1-F3",
-        "Pass 2: Replaced ambiguous 3-step 5.65x composite in Wrong Approach 2 with explicit 2-step F1+F2 mean (2.00x vs 1.00x golden) holding Step 3 at golden"
-      ],
-      "prompt_target_unchanged_after_fix_now": true
-    }
+  "gates_stage2": {
+    "corelib": "CORE PASS level 5; AUDIT PASS (0/2,744 Cartesian flips, min margin +1.346 SGD M, 21/21 frontier adversarial attacks stumped, F1=3.85x, F2=3.92x, F3=10.44x)",
+    "precut": "PASS (122 checks, 0 FAIL, 0 WARN)",
+    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN)",
+    "guard_check": "PASS (0 BLOCK, max driver similarity 0.04)",
+    "skeleton_check": "PASS (0 BLOCK, 0 WARN, severity none)"
+  },
+  "gates_stage3_4": {
+    "gates_full": "PASS (15/15 gates, 0 FAIL)",
+    "guard_surface": "PASS (0 BLOCK, 0/6 house-template tells, max surface similarity 0.102 across 50 builds)",
+    "guard_heart": "PASS (0 BLOCK)",
+    "audit_containers": "PASS (0 FAIL, 0 WARN)",
+    "effort_check": "PASS (0 FAIL, pair estimate 10.0, 2-step-lost 35/35/35)",
+    "figures_check": "PASS (228/228 figures, 0 absent)",
+    "steps_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
+    "byte_identical_rebuild": "PASS (16/16 pack files + target.zip SHA256=fcca451524115eac)",
+    "independent_verify": "PASS (zero-shared-code match < 1e-3 SGD M on all 20 mandate figures)",
+    "leak_reader": "Verdict: CLEAR (Pass 2 isolated read)",
+    "determinism_judge_pre": "Verdict: DETERMINISTIC; Disposition: APPROVE; Must-fix list: None (Pass 3 isolated Holistic Audit v6; 0/2,744 defensible & 0/6,336 adversarial Cartesian flips)"
   },
   "history": [
     {
@@ -73,17 +50,27 @@
     {
       "stage": "DRAWN",
       "at": "2026-12-10T15:54:00Z",
-      "note": "v2 redesign: Nordhavn Systematic Capital A/S (Copenhagen, Denmark, EUR) quantitative equity sleeve 2027 live deployment review across 3 zero-build open lessons (scored_on_selection_data, marginal_not_average, response_at_crossing_point). core.py CORE PASS level 5 + AUDIT PASS, precut.py 0 FAIL, voice-check.py 29/29 PASS, card registered."
+      "note": "v2 redesign: Nordhavn Systematic Capital A/S (Copenhagen, Denmark, EUR) quantitative equity sleeve 2027 live deployment review."
+    },
+    {
+      "stage": "RUNS",
+      "at": "2026-12-11T14:30:00Z",
+      "note": "v2 platform Response 1 (55m, 189 resources, ag_task1/runs/v2_response1.txt) scored ~75/100. Routed to REDESIGN."
+    },
+    {
+      "stage": "RETIRED_PRE_PUSH",
+      "at": "2026-12-12T00:50:00Z",
+      "note": "v3 Caledonia Quantitative Partners LLP (Edinburgh, UK, GBP) passed Stage 4 CLEAR + DETERMINISTIC/APPROVE locally, retired pre-push under 2026-12-11 rules (OS-19 route_pre_emption closed, own-approved reuse, 6-tell house template)."
+    },
+    {
+      "stage": "DESIGN",
+      "at": "2026-12-12T01:48:00Z",
+      "note": "v4 drawn & designed: Telok Ayer Endowment Foundation (Singapore, SGD, foundation_or_funder), quantitative-finance / volatility-derivatives-pricing / forecasting, rank_n_name_one across 5 binding proposals on 3 zero-use open lessons (calendar_grid_shift, customer_specific_response, experiment_reaches_one_reader), CORE PASS level 5, precut 0 FAIL, voice-check 29/29 PASS, skeleton severity none."
     },
     {
       "stage": "READY",
-      "at": "2026-12-11T00:34:00Z",
-      "note": "Stage 3-5 complete: 16-file pack, Calc-verified workbook + OMS JSON manifest, all 15 gates.py --full checks PASS, isolated leak-reader CLEAR, isolated determinism-judge-pre DETERMINISTIC (0 flips / 2,730 Cartesian combos, all 4 FIX_NOW submission.md items closed without modifying prompt.txt or target.zip)."
-    },
-    {
-      "stage": "READY",
-      "at": "2026-12-11T21:00:00Z",
-      "note": "Domain-fit prompt rewrite for Quantitative Finance alpha/market-impact/stock-loan modeling (977 chars, voice-check.py 29/29 PASS, 0.00 pp drift, target.zip & golden.zip byte-identical): Pass 2 isolated leak-reader CLEAR, Pass 2 isolated determinism-judge DETERMINISTIC (CLEAN PASS 6/6 prompt replay, 0/3,536 Cartesian flips, all 3 FIX_NOW submission.md prose items closed in generator/writeup.py), card updated (G14 primary, vote_or_meeting forcing_event, shell opener since), all 15/15 gates.py --full checks PASS."
+      "at": "2026-12-12T02:49:00Z",
+      "note": "v4 built, visually inspected, and cleared Stage 4: 15/15 gates PASS (0 FAIL, 0/6 template tells, 0 BLOCK heart/surface/skeleton), byte-identical pack rebuild, zero-shared-code verify PASS, isolated leak-reader Pass 2 CLEAR, isolated determinism-judge-pre Pass 3 DETERMINISTIC / APPROVE (0/6,336 adversarial Cartesian flips, all MD5s locked)."
     }
   ]
 }

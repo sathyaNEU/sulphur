@@ -1,3359 +1,725 @@
 {
   "task": "ag_task1",
-  "architecture": "v2",
-  "organization": "Nordhavn Systematic Capital A/S",
-  "as_of": "2026-12-31",
-  "hurdle_net_pct": 4.5,
-  "target_aum_eur_m": 250.0,
-  "ranked_sleeves": [
-    "OREN-VAL",
-    "KATT-VOL",
-    "JYLL-QUAL",
-    "BALT-CAR",
-    "NORD-MOM",
-    "SKAG-REV"
+  "architecture": "v4",
+  "organization": "Telok Ayer Endowment Foundation",
+  "endowment_notional_sgd_m": 480.0,
+  "recommended_mandate": "Harbour Dispersion Overlay",
+  "runner_up_mandate": "Equatorial Dynamic Corridor",
+  "golden_margin_sgd_m": 1.550334,
+  "ranking": [
+    "Harbour Dispersion Overlay",
+    "Equatorial Dynamic Corridor",
+    "Shenton Tail Protector",
+    "Straits Calendar Collar",
+    "Marina Variance Shield"
   ],
-  "call_approved": [
-    "JYLL-QUAL",
-    "KATT-VOL",
-    "OREN-VAL"
-  ],
-  "call_approved_ranked": [
-    "OREN-VAL",
-    "KATT-VOL",
-    "JYLL-QUAL"
-  ],
-  "call_held": [
-    "BALT-CAR",
-    "NORD-MOM",
-    "SKAG-REV"
-  ],
-  "dedup_neutral_approved": [
-    "JYLL-QUAL",
-    "KATT-VOL",
-    "OREN-VAL"
-  ],
-  "sleeves": {
-    "OREN-VAL": {
+  "hygiene": {
+    "binding_proposals": 5,
+    "withdrawn_proposals_excluded": 1,
+    "rv_raw_rows": 1517,
+    "rv_clean_rows": 1499,
+    "basis_raw_rows": 23280,
+    "basis_clean_rows": 23040,
+    "basis_decimal_pct_converted": 1892,
+    "gamma_rows": 3840,
+    "incidents_raw_rows": 358,
+    "incidents_clean_rows": 352,
+    "delta_fills_raw_rows": 24252,
+    "delta_fills_clean_rows": 24032,
+    "ccp_margin_rows": 2253
+  },
+  "mandates": {
+    "Harbour Dispersion Overlay": {
       "rank": 1,
-      "proposal_id": "NSC-2027-P01",
-      "sleeve_id": "OREN-VAL",
-      "sleeve_name": "Oresund Value Equity",
-      "pilot_aum_eur_m": 85.0,
-      "target_aum_eur_m": 250.0,
-      "turnover_2027": 3.8,
-      "target_short_gross_eur_m": 250.0,
-      "hurdle_pct": 4.5,
-      "s1_alpha_pct": 9.893,
-      "s1_band": [
-        9.001,
-        10.252
+      "fixed_fee_sgd_m": 4.95,
+      "var_notional_mult": 0.21,
+      "scheduled_trading_days_2027": 54,
+      "designated_feed_tier": "Dual-Feed Redundant",
+      "var_carry_2027_sgd_m": 2.102979,
+      "skew_basis_2027_sgd_m": 0.860377,
+      "feed_drag_2027_sgd_m": 2.121216,
+      "total_cost_2027_sgd_m": 10.034572,
+      "total_cost_bps": 209.05,
+      "margin_vs_winner_sgd_m": 0.0,
+      "var_carry_band": [
+        2.0399,
+        2.1661
       ],
-      "s2_exec_pct": 0.8423,
-      "s2_band": [
-        0.616,
-        1.042
+      "skew_basis_band": [
+        0.8346,
+        0.9461
       ],
-      "s3_borrow_pct": 1.0691,
-      "s3_band": [
-        0.887,
-        1.232
+      "feed_drag_band": [
+        2.0175,
+        2.5982
       ],
-      "net_active_return_pct": 7.9816,
-      "margin_vs_hurdle_pp": 3.4816,
-      "deployment_call": "APPROVE_LIVE_2027",
-      "hist_raw_s1_alpha_pct": 11.02,
-      "hist_wins_s1_alpha_pct": 11.01,
-      "hist_indep_dsr_s1_alpha_pct": 5.1,
-      "hist_pilot_s2_exec_pct": 0.27,
-      "hist_ols_s2_exec_pct": 0.47,
-      "hist_liniv_s2_exec_pct": 1.03,
-      "hist_pilot_s3_borrow_pct": 1.04,
-      "hist_invonly_s3_borrow_pct": 1.02,
-      "hist_flatrec_s3_borrow_pct": 1.07,
-      "hist_linear_s3_borrow_pct": 1.15
+      "var_carry_iso_shortcut": 5.006815,
+      "skew_basis_pooled_shortcut": 3.774234,
+      "feed_drag_rct_shortcut": 0.383105,
+      "total_reflex_shortcut": 14.114154,
+      "total_rigorous_shortcut": 13.726091,
+      "weighted_q4_gamma": 0.6532
     },
-    "KATT-VOL": {
-      "rank": 2,
-      "proposal_id": "NSC-2027-P02",
-      "sleeve_id": "KATT-VOL",
-      "sleeve_name": "Kattegat Volatility Dispersion",
-      "pilot_aum_eur_m": 25.0,
-      "target_aum_eur_m": 250.0,
-      "turnover_2027": 3.8,
-      "target_short_gross_eur_m": 250.0,
-      "hurdle_pct": 4.5,
-      "s1_alpha_pct": 11.3826,
-      "s1_band": [
-        10.791,
-        12.062
-      ],
-      "s2_exec_pct": 3.2539,
-      "s2_band": [
-        2.796,
-        3.462
-      ],
-      "s3_borrow_pct": 1.0967,
-      "s3_band": [
-        0.881,
-        1.265
-      ],
-      "net_active_return_pct": 7.032,
-      "margin_vs_hurdle_pp": 2.532,
-      "deployment_call": "APPROVE_LIVE_2027",
-      "hist_raw_s1_alpha_pct": 13.08,
-      "hist_wins_s1_alpha_pct": 13.31,
-      "hist_indep_dsr_s1_alpha_pct": 9.24,
-      "hist_pilot_s2_exec_pct": 0.7,
-      "hist_ols_s2_exec_pct": 0.92,
-      "hist_liniv_s2_exec_pct": 8.78,
-      "hist_pilot_s3_borrow_pct": 1.06,
-      "hist_invonly_s3_borrow_pct": 1.04,
-      "hist_flatrec_s3_borrow_pct": 1.1,
-      "hist_linear_s3_borrow_pct": 1.45
-    },
-    "JYLL-QUAL": {
+    "Shenton Tail Protector": {
       "rank": 3,
-      "proposal_id": "NSC-2027-P03",
-      "sleeve_id": "JYLL-QUAL",
-      "sleeve_name": "Jutland Quality Compounders",
-      "pilot_aum_eur_m": 90.0,
-      "target_aum_eur_m": 250.0,
-      "turnover_2027": 3.0,
-      "target_short_gross_eur_m": 250.0,
-      "hurdle_pct": 4.5,
-      "s1_alpha_pct": 8.2147,
-      "s1_band": [
-        7.367,
-        8.53
+      "fixed_fee_sgd_m": 4.85,
+      "var_notional_mult": 0.2,
+      "scheduled_trading_days_2027": 52,
+      "designated_feed_tier": "Direct SGX Multicast",
+      "var_carry_2027_sgd_m": 2.668454,
+      "skew_basis_2027_sgd_m": 3.690157,
+      "feed_drag_2027_sgd_m": 0.730565,
+      "total_cost_2027_sgd_m": 11.939175,
+      "total_cost_bps": 248.73,
+      "margin_vs_winner_sgd_m": 1.904603,
+      "var_carry_band": [
+        2.5884,
+        2.7515
       ],
-      "s2_exec_pct": 0.5471,
-      "s2_band": [
-        0.333,
-        0.755
+      "skew_basis_band": [
+        3.5795,
+        3.8009
       ],
-      "s3_borrow_pct": 1.2706,
-      "s3_band": [
-        0.856,
-        1.459
+      "feed_drag_band": [
+        0.6704,
+        1.017
       ],
-      "net_active_return_pct": 6.397,
-      "margin_vs_hurdle_pp": 1.897,
-      "deployment_call": "APPROVE_LIVE_2027",
-      "hist_raw_s1_alpha_pct": 9.32,
-      "hist_wins_s1_alpha_pct": 9.38,
-      "hist_indep_dsr_s1_alpha_pct": 6.5,
-      "hist_pilot_s2_exec_pct": 0.17,
-      "hist_ols_s2_exec_pct": 0.33,
-      "hist_liniv_s2_exec_pct": 0.63,
-      "hist_pilot_s3_borrow_pct": 1.23,
-      "hist_invonly_s3_borrow_pct": 1.16,
-      "hist_flatrec_s3_borrow_pct": 1.22,
-      "hist_linear_s3_borrow_pct": 3.2
+      "var_carry_iso_shortcut": 2.042507,
+      "skew_basis_pooled_shortcut": 3.79864,
+      "feed_drag_rct_shortcut": 0.131945,
+      "total_reflex_shortcut": 10.823092,
+      "total_rigorous_shortcut": 10.701374,
+      "weighted_q4_gamma": 0.026
     },
-    "BALT-CAR": {
-      "rank": 4,
-      "proposal_id": "NSC-2027-P06",
-      "sleeve_id": "BALT-CAR",
-      "sleeve_name": "Baltic Dividend & Carry Neutral",
-      "pilot_aum_eur_m": 85.0,
-      "target_aum_eur_m": 250.0,
-      "turnover_2027": 3.6,
-      "target_short_gross_eur_m": 250.0,
-      "hurdle_pct": 4.5,
-      "s1_alpha_pct": 9.4641,
-      "s1_band": [
-        9.08,
-        10.594
+    "Equatorial Dynamic Corridor": {
+      "rank": 2,
+      "fixed_fee_sgd_m": 0.4,
+      "var_notional_mult": 0.145,
+      "scheduled_trading_days_2027": 58,
+      "designated_feed_tier": "Dealer-Polled Composite",
+      "var_carry_2027_sgd_m": 1.547841,
+      "skew_basis_2027_sgd_m": 1.062199,
+      "feed_drag_2027_sgd_m": 8.574867,
+      "total_cost_2027_sgd_m": 11.584907,
+      "total_cost_bps": 241.35,
+      "margin_vs_winner_sgd_m": 1.550334,
+      "var_carry_band": [
+        1.5014,
+        1.5943
       ],
-      "s2_exec_pct": 0.7744,
-      "s2_band": [
-        0.55,
-        0.981
+      "skew_basis_band": [
+        1.0303,
+        1.1364
       ],
-      "s3_borrow_pct": 6.2468,
-      "s3_band": [
-        5.911,
-        6.95
+      "feed_drag_band": [
+        8.3176,
+        8.8368
       ],
-      "net_active_return_pct": 2.4429,
-      "margin_vs_hurdle_pp": -2.0571,
-      "deployment_call": "HOLD_IN_RESEARCH",
-      "hist_raw_s1_alpha_pct": 11.48,
-      "hist_wins_s1_alpha_pct": 11.49,
-      "hist_indep_dsr_s1_alpha_pct": 7.69,
-      "hist_pilot_s2_exec_pct": 0.26,
-      "hist_ols_s2_exec_pct": 0.45,
-      "hist_liniv_s2_exec_pct": 0.95,
-      "hist_pilot_s3_borrow_pct": 1.25,
-      "hist_invonly_s3_borrow_pct": 2.09,
-      "hist_flatrec_s3_borrow_pct": 2.15,
-      "hist_linear_s3_borrow_pct": 4.65
+      "var_carry_iso_shortcut": 1.543694,
+      "skew_basis_pooled_shortcut": 3.763081,
+      "feed_drag_rct_shortcut": 1.548675,
+      "total_reflex_shortcut": 7.25545,
+      "total_rigorous_shortcut": 7.130507,
+      "weighted_q4_gamma": 0.6056
     },
-    "NORD-MOM": {
+    "Marina Variance Shield": {
       "rank": 5,
-      "proposal_id": "NSC-2027-P04",
-      "sleeve_id": "NORD-MOM",
-      "sleeve_name": "Nordic Cross-Sectional Momentum",
-      "pilot_aum_eur_m": 80.0,
-      "target_aum_eur_m": 250.0,
-      "turnover_2027": 4.0,
-      "target_short_gross_eur_m": 250.0,
-      "hurdle_pct": 4.5,
-      "s1_alpha_pct": 4.5403,
-      "s1_band": [
-        3.767,
-        5.029
+      "fixed_fee_sgd_m": 2.45,
+      "var_notional_mult": 0.195,
+      "scheduled_trading_days_2027": 56,
+      "designated_feed_tier": "Direct SGX Multicast",
+      "var_carry_2027_sgd_m": 2.689604,
+      "skew_basis_2027_sgd_m": 7.044799,
+      "feed_drag_2027_sgd_m": 0.730565,
+      "total_cost_2027_sgd_m": 12.914967,
+      "total_cost_bps": 269.06,
+      "margin_vs_winner_sgd_m": 2.880395,
+      "var_carry_band": [
+        2.6089,
+        2.7703
       ],
-      "s2_exec_pct": 0.9872,
-      "s2_band": [
-        0.753,
-        1.222
+      "skew_basis_band": [
+        6.8335,
+        7.2561
       ],
-      "s3_borrow_pct": 1.1151,
-      "s3_band": [
-        0.878,
-        1.287
+      "feed_drag_band": [
+        0.6704,
+        1.017
       ],
-      "net_active_return_pct": 2.438,
-      "margin_vs_hurdle_pp": -2.062,
-      "deployment_call": "HOLD_IN_RESEARCH",
-      "hist_raw_s1_alpha_pct": 10.36,
-      "hist_wins_s1_alpha_pct": 10.41,
-      "hist_indep_dsr_s1_alpha_pct": 4.84,
-      "hist_pilot_s2_exec_pct": 0.34,
-      "hist_ols_s2_exec_pct": 0.53,
-      "hist_liniv_s2_exec_pct": 1.27,
-      "hist_pilot_s3_borrow_pct": 1.09,
-      "hist_invonly_s3_borrow_pct": 1.05,
-      "hist_flatrec_s3_borrow_pct": 1.11,
-      "hist_linear_s3_borrow_pct": 1.66
+      "var_carry_iso_shortcut": 2.025582,
+      "skew_basis_pooled_shortcut": 3.928852,
+      "feed_drag_rct_shortcut": 0.131945,
+      "total_reflex_shortcut": 8.536379,
+      "total_rigorous_shortcut": 8.413726,
+      "weighted_q4_gamma": -0.6952
     },
-    "SKAG-REV": {
-      "rank": 6,
-      "proposal_id": "NSC-2027-P05",
-      "sleeve_id": "SKAG-REV",
-      "sleeve_name": "Skagerrak Short-Term Reversal",
-      "pilot_aum_eur_m": 70.0,
-      "target_aum_eur_m": 250.0,
-      "turnover_2027": 15.5,
-      "target_short_gross_eur_m": 250.0,
-      "hurdle_pct": 4.5,
-      "s1_alpha_pct": 10.3469,
-      "s1_band": [
-        10.023,
-        11.402
+    "Straits Calendar Collar": {
+      "rank": 4,
+      "fixed_fee_sgd_m": 1.0,
+      "var_notional_mult": 0.215,
+      "scheduled_trading_days_2027": 49,
+      "designated_feed_tier": "Dual-Feed Redundant",
+      "var_carry_2027_sgd_m": 5.689058,
+      "skew_basis_2027_sgd_m": 3.85234,
+      "feed_drag_2027_sgd_m": 2.121216,
+      "total_cost_2027_sgd_m": 12.662613,
+      "total_cost_bps": 263.8,
+      "margin_vs_winner_sgd_m": 2.628041,
+      "var_carry_band": [
+        5.5184,
+        5.8597
       ],
-      "s2_exec_pct": 8.3185,
-      "s2_band": [
-        7.686,
-        8.518
+      "skew_basis_band": [
+        3.7368,
+        3.9679
       ],
-      "s3_borrow_pct": 1.0901,
-      "s3_band": [
-        0.882,
-        1.257
+      "feed_drag_band": [
+        2.0175,
+        2.5982
       ],
-      "net_active_return_pct": 0.9383,
-      "margin_vs_hurdle_pp": -3.5617,
-      "deployment_call": "HOLD_IN_RESEARCH",
-      "hist_raw_s1_alpha_pct": 12.55,
-      "hist_wins_s1_alpha_pct": 12.69,
-      "hist_indep_dsr_s1_alpha_pct": 8.89,
-      "hist_pilot_s2_exec_pct": 2.99,
-      "hist_ols_s2_exec_pct": 3.31,
-      "hist_liniv_s2_exec_pct": 14.01,
-      "hist_pilot_s3_borrow_pct": 1.05,
-      "hist_invonly_s3_borrow_pct": 1.03,
-      "hist_flatrec_s3_borrow_pct": 1.09,
-      "hist_linear_s3_borrow_pct": 1.38
+      "var_carry_iso_shortcut": 2.480951,
+      "skew_basis_pooled_shortcut": 3.821633,
+      "feed_drag_rct_shortcut": 0.383105,
+      "total_reflex_shortcut": 7.685689,
+      "total_rigorous_shortcut": 7.588052,
+      "weighted_q4_gamma": -0.0052
     }
   },
-  "step1_alpha_pct": {
-    "OREN-VAL": 9.89,
-    "KATT-VOL": 11.38,
-    "JYLL-QUAL": 8.21,
-    "NORD-MOM": 4.54,
-    "SKAG-REV": 10.35,
-    "BALT-CAR": 9.46
-  },
-  "step2_exec_pct": {
-    "OREN-VAL": 0.84,
-    "KATT-VOL": 3.25,
-    "JYLL-QUAL": 0.55,
-    "NORD-MOM": 0.99,
-    "SKAG-REV": 8.32,
-    "BALT-CAR": 0.77
-  },
-  "step3_borrow_pct": {
-    "OREN-VAL": 1.07,
-    "KATT-VOL": 1.1,
-    "JYLL-QUAL": 1.27,
-    "NORD-MOM": 1.12,
-    "SKAG-REV": 1.09,
-    "BALT-CAR": 6.25
-  },
-  "step3_port_avg_borrow_pct": 1.98,
-  "step3_port_avg_band": [
-    1.878,
-    2.112
-  ],
-  "step_bands": {
-    "S1": {
-      "OREN-VAL": [
-        9.001,
-        10.252
-      ],
-      "KATT-VOL": [
-        10.791,
-        12.062
-      ],
-      "JYLL-QUAL": [
-        7.367,
-        8.53
-      ],
-      "NORD-MOM": [
-        3.767,
-        5.029
-      ],
-      "SKAG-REV": [
-        10.023,
-        11.402
-      ],
-      "BALT-CAR": [
-        9.08,
-        10.594
-      ]
+  "step1": {
+    "golden_rmse_kpts": 0.22265083291638438,
+    "iso_rmse_kpts": 0.8572291200219466,
+    "fourier_rmse_kpts": 0.9924904457786693,
+    "ratio_iso": 3.850105157001032,
+    "ratio_fourier": 4.457609400236985,
+    "event_tstats": {
+      "DEEPAVALI_REOPEN": 0.04,
+      "EASTER_REOPEN": 0.494,
+      "HARI_RAYA_REOPEN": -0.731,
+      "LNY_REOPEN": 112.401,
+      "MAS_MPS_RELEASE": 152.881,
+      "NATIONAL_DAY_REOPEN": 0.381,
+      "QUARTERLY_FUT_ROLL": 0.483,
+      "REGIONAL_INDEX_REBAL": 147.287,
+      "VESAK_REOPEN": 0.133
     },
-    "S2": {
-      "OREN-VAL": [
-        0.616,
-        1.042
-      ],
-      "KATT-VOL": [
-        2.796,
-        3.462
-      ],
-      "JYLL-QUAL": [
-        0.333,
-        0.755
-      ],
-      "NORD-MOM": [
-        0.753,
-        1.222
-      ],
-      "SKAG-REV": [
-        7.686,
-        8.518
-      ],
-      "BALT-CAR": [
-        0.55,
-        0.981
-      ]
+    "screened_events": [
+      "LNY_REOPEN",
+      "MAS_MPS_RELEASE",
+      "REGIONAL_INDEX_REBAL"
+    ],
+    "jump_profile_coefs": {
+      "LNY_REOPEN_tau-1": 508.69057774778867,
+      "LNY_REOPEN_tau+0": 2406.2936318668567,
+      "LNY_REOPEN_tau+1": 974.5189692966611,
+      "MAS_MPS_RELEASE_tau-1": 410.59426176445436,
+      "MAS_MPS_RELEASE_tau+0": 2309.6587007934822,
+      "MAS_MPS_RELEASE_tau+1": 811.1420451500787,
+      "REGIONAL_INDEX_REBAL_tau-1": 368.75058286758303,
+      "REGIONAL_INDEX_REBAL_tau+0": 2225.121138390432,
+      "REGIONAL_INDEX_REBAL_tau+1": 662.685848997821
     },
-    "S3": {
-      "OREN-VAL": [
-        0.887,
-        1.232
-      ],
-      "KATT-VOL": [
-        0.881,
-        1.265
-      ],
-      "JYLL-QUAL": [
-        0.856,
-        1.459
-      ],
-      "NORD-MOM": [
-        0.878,
-        1.287
-      ],
-      "SKAG-REV": [
-        0.882,
-        1.257
-      ],
-      "BALT-CAR": [
-        5.911,
-        6.95
-      ]
+    "cont_coefs": {
+      "intercept": 184.166242830085,
+      "cos_doy": 5.501791821781808,
+      "sin_doy": 6.858056735160517
     }
   },
-  "family_spread_pp": {
-    "OREN-VAL": 0.6416,
-    "KATT-VOL": 0.429,
-    "JYLL-QUAL": 0.598,
-    "NORD-MOM": 0.524,
-    "SKAG-REV": 0.9907,
-    "BALT-CAR": 0.8781
+  "step2": {
+    "hi_s_golden_rmse_bps": 14.494272389767328,
+    "hi_s_pooled_rmse_bps": 56.846362011231086,
+    "ratio_pooled": 3.9219879744611053,
+    "pooled_S_tstat": -0.3069862700059406,
+    "beta_gamma_hat": 0.7218703238178278,
+    "gamma_V_hat": 3.3942554233386377,
+    "kappa_absS_hat": 0.10751984045093366,
+    "alpha_sleeve_hat": {
+      "Singapore Banking": 62.77808820855011,
+      "Singapore Industrial REITs": 66.25880682243023,
+      "Japan Export Industrials": 59.80718885386263,
+      "Taiwan Semiconductors": 67.8583982443741,
+      "Australia Resources": 61.32236109408627,
+      "ASEAN Telecoms": 64.1678894747237,
+      "Asia Healthcare": 58.44542876564016,
+      "Regional Maritime": 59.68745212690533
+    },
+    "q4_sleeve_gamma": {
+      "Singapore Banking": 0.7999999974599261,
+      "Singapore Industrial REITs": -0.8199999961680664,
+      "Japan Export Industrials": 0.7400000051712751,
+      "Taiwan Semiconductors": -0.7799999989281722,
+      "Australia Resources": 0.7800000017051238,
+      "ASEAN Telecoms": -0.7599999993989954,
+      "Asia Healthcare": 0.01999999869684515,
+      "Regional Maritime": -0.019999999566213032
+    },
+    "sleeve_2027_bps": {
+      "Singapore Banking": 6.015362285364006,
+      "Singapore Industrial REITs": 159.18311065733923,
+      "Japan Export Industrials": 8.588426305073398,
+      "Taiwan Semiconductors": 157.08672627636793,
+      "Australia Resources": 6.407622807620072,
+      "ASEAN Telecoms": 151.54822952124766,
+      "Asia Healthcare": 73.75423585813539,
+      "Regional Maritime": 78.69223511685546
+    },
+    "S_fwd_2027": 128.0,
+    "V_fwd_2027": 18.5
   },
-  "min_clearance_pp": 1.897,
-  "min_hold_clearance_pp": 2.057,
-  "min_clearance_ratio": 2.34,
-  "s3_kink_pct": 78.0,
-  "s3_f3_thresh_pct": 75.0,
-  "s1_boot_mbb3_n": 300,
-  "s1_boot_seed_base": 17,
-  "s1_nord_noise_share_pct": 92.4,
-  "over_s1_s2_mean": 2.0,
-  "controls": {
-    "active_sleeves": 6,
-    "drafts_dropped": 2,
-    "s1_trial_rows": 55920,
-    "s1_legacy_mapped": 11778,
-    "s1_total_models": 466,
-    "s2_raw_orders": 33820,
-    "s2_dups_dropped": 220,
-    "s2_clean_orders": 33600,
-    "s2_legacy_mapped": 1455,
-    "s2_slash_dates": 7585,
-    "s2_flow_days": 756,
-    "s3_inv_raw": 21740,
-    "s3_inv_dups_dropped": 140,
-    "s3_inv_clean": 21600,
-    "s3_inv_legacy_mapped": 771,
-    "s3_recall_notices": 1519,
-    "s3_basket_stocks": 180,
-    "s3_u_min_pct": 22.0,
-    "s3_u_max_pct": 95.5
-  },
-  "fitted_params": {
-    "s1": {
-      "OREN-VAL": {
-        "mu_bar": 8.5765,
-        "raw_champ": 11.0228,
-        "v_id_ann": 0.5321,
-        "shrinkage_B": 0.5382,
-        "s2_cross": 1.1521,
-        "rho_hat": 0.9319,
-        "n_trials": 120,
-        "champ_model_id": "OREN-VAL-M086"
-      },
-      "KATT-VOL": {
-        "mu_bar": 10.0623,
-        "raw_champ": 13.0817,
-        "v_id_ann": 0.8275,
-        "shrinkage_B": 0.4373,
-        "s2_cross": 1.4706,
-        "rho_hat": 0.8181,
-        "n_trials": 36,
-        "champ_model_id": "KATT-VOL-M021"
-      },
-      "JYLL-QUAL": {
-        "mu_bar": 8.2147,
-        "raw_champ": 9.3232,
-        "v_id_ann": 0.7013,
-        "shrinkage_B": 0.0,
-        "s2_cross": 0.456,
-        "rho_hat": 0.8067,
-        "n_trials": 20,
-        "champ_model_id": "JYLL-QUAL-M003"
-      },
-      "NORD-MOM": {
-        "mu_bar": 4.064,
-        "raw_champ": 10.3604,
-        "v_id_ann": 5.638,
-        "shrinkage_B": 0.0757,
-        "s2_cross": 6.0995,
-        "rho_hat": 0.0888,
-        "n_trials": 200,
-        "champ_model_id": "NORD-MOM-M107"
-      },
-      "SKAG-REV": {
-        "mu_bar": 9.0074,
-        "raw_champ": 12.5514,
-        "v_id_ann": 0.8722,
-        "shrinkage_B": 0.378,
-        "s2_cross": 1.4022,
-        "rho_hat": 0.794,
-        "n_trials": 48,
-        "champ_model_id": "SKAG-REV-M020"
-      },
-      "BALT-CAR": {
-        "mu_bar": 8.4719,
-        "raw_champ": 11.4753,
-        "v_id_ann": 0.7671,
-        "shrinkage_B": 0.3303,
-        "s2_cross": 1.1455,
-        "rho_hat": 0.8319,
-        "n_trials": 42,
-        "champ_model_id": "BALT-CAR-M030"
-      }
-    },
-    "s2": {
-      "c0_cf": 0.8827100977444794,
-      "Y_cf": 0.5012413013160703,
-      "delta_cf": 0.5152737103838569,
-      "c0_ols": 3.795348434768939,
-      "Y_ols": 0.0809903949329641,
-      "delta_ols": 0.52,
-      "c0_liniv": 2.7525204517810655,
-      "Y_liniv": 1.2056644370822283,
-      "first_stage_iv_f": 9063.2,
-      "cf_hausman_t": -122.4,
-      "delta_eq_1_t": -43.6,
-      "f2_quantiles_pct": [
-        0,
-        50,
-        70,
-        85,
-        94,
-        100
-      ],
-      "by_sleeve": {
-        "OREN-VAL": {
-          "pilot_aum_m": 85.0,
-          "scale_factor": 2.9411764705882355,
-          "turnover_2027": 3.8,
-          "mean_pov_pilot_pct": 1.3730328461288115,
-          "mean_pov_2027_pct": 4.038331900378858
-        },
-        "KATT-VOL": {
-          "pilot_aum_m": 25.0,
-          "scale_factor": 10.0,
-          "turnover_2027": 3.8,
-          "mean_pov_pilot_pct": 3.028693290295386,
-          "mean_pov_2027_pct": 30.28693290295386
-        },
-        "JYLL-QUAL": {
-          "pilot_aum_m": 90.0,
-          "scale_factor": 2.7777777777777777,
-          "turnover_2027": 3.0,
-          "mean_pov_pilot_pct": 1.1243515456298205,
-          "mean_pov_2027_pct": 3.1231987378606125
-        },
-        "NORD-MOM": {
-          "pilot_aum_m": 80.0,
-          "scale_factor": 3.125,
-          "turnover_2027": 4.0,
-          "mean_pov_pilot_pct": 1.4504096970873135,
-          "mean_pov_2027_pct": 4.532530303397855
-        },
-        "SKAG-REV": {
-          "pilot_aum_m": 70.0,
-          "scale_factor": 3.5714285714285716,
-          "turnover_2027": 15.5,
-          "mean_pov_pilot_pct": 2.5683331230583195,
-          "mean_pov_2027_pct": 9.172618296636855
-        },
-        "BALT-CAR": {
-          "pilot_aum_m": 85.0,
-          "scale_factor": 2.9411764705882355,
-          "turnover_2027": 3.6,
-          "mean_pov_pilot_pct": 1.2840382707868394,
-          "mean_pov_2027_pct": 3.7765831493730575
-        }
-      }
-    },
-    "s3": {
-      "recall_logit_b": [
-        -5.96318844387025,
-        2.760619397899598,
-        24.340235434611017
-      ],
-      "buyin_lin_b": [
-        0.4567503341526138,
-        4.612928736999076
-      ],
-      "by_sleeve": {
-        "OREN-VAL": {
-          "wmean_u_pilot_pct": 44.63541390368783,
-          "wmean_u_2027_pct": 48.353772374771566,
-          "ongoing_inv_2027_pct": 1.0154134594040358,
-          "recall_buyin_2027_pct": 0.05369422650844813
-        },
-        "KATT-VOL": {
-          "wmean_u_pilot_pct": 47.12333456207197,
-          "wmean_u_2027_pct": 51.86617788876765,
-          "ongoing_inv_2027_pct": 1.0378507872437783,
-          "recall_buyin_2027_pct": 0.05885796986621239
-        },
-        "JYLL-QUAL": {
-          "wmean_u_pilot_pct": 67.89096500095667,
-          "wmean_u_2027_pct": 71.84899953163688,
-          "ongoing_inv_2027_pct": 1.1648129280793997,
-          "recall_buyin_2027_pct": 0.10579908492631906
-        },
-        "NORD-MOM": {
-          "wmean_u_pilot_pct": 50.494836271660624,
-          "wmean_u_2027_pct": 54.15647000696735,
-          "ongoing_inv_2027_pct": 1.052481226383011,
-          "recall_buyin_2027_pct": 0.06266125179128457
-        },
-        "SKAG-REV": {
-          "wmean_u_pilot_pct": 46.22744783259877,
-          "wmean_u_2027_pct": 51.0334816815749,
-          "ongoing_inv_2027_pct": 1.0325315045706231,
-          "recall_buyin_2027_pct": 0.05758603428042641
-        },
-        "BALT-CAR": {
-          "wmean_u_pilot_pct": 70.68062675582904,
-          "wmean_u_2027_pct": 88.39593955808571,
-          "ongoing_inv_2027_pct": 2.0923780757999024,
-          "recall_buyin_2027_pct": 4.154420823718293
-        }
-      }
-    }
-  },
-  "falsification": {
-    "f1": {
-      "golden": 1.768,
-      "direct": 2.627,
-      "rigorous": 2.714,
-      "ofs": 3.326,
-      "over": 3.989,
-      "cutoff": 2.491
-    },
-    "f2": {
-      "golden": 0.57,
-      "direct": 4.271,
-      "rigorous": 3.47,
-      "ofs": 1.047,
-      "over": 0.997,
-      "cutoff": 3.132
-    },
-    "f3": {
-      "golden": 0.32,
-      "direct": 4.146,
-      "rigorous": 3.406,
-      "ofs": 3.351,
-      "cutoff": 2.999,
-      "over": 4.146
-    },
-    "composite": {
-      "golden": 1.0,
-      "direct": 7.31,
-      "rigorous": 6.09,
-      "ofs": 4.73,
-      "cutoff": 5.43,
-      "over": 5.65
-    }
-  },
-  "composite_falsification_golden": 1.0,
-  "variants": {
-    "V_S1_eb_within": {
-      "step": "Step1",
-      "name": "V_S1_eb_within",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.982,
-        "KATT-VOL": 7.032,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.438,
-        "SKAG-REV": 0.938,
-        "BALT-CAR": 2.443
-      }
-    },
-    "V_S1_eb_js_pos": {
-      "step": "Step1",
-      "name": "V_S1_eb_js_pos",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 9.91,
-        "KATT-VOL": 11.48,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.6,
-        "SKAG-REV": 10.44,
-        "BALT-CAR": 9.56
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 8.001,
-        "KATT-VOL": 7.129,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.497,
-        "SKAG-REV": 1.032,
-        "BALT-CAR": 2.541
-      }
-    },
-    "V_S1_eb_mle": {
-      "step": "Step1",
-      "name": "V_S1_eb_mle",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 9.88,
-        "KATT-VOL": 11.33,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.51,
-        "SKAG-REV": 10.3,
-        "BALT-CAR": 9.41
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.972,
-        "KATT-VOL": 6.983,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.409,
-        "SKAG-REV": 0.891,
-        "BALT-CAR": 2.394
-      }
-    },
-    "V_S1_eb_ledoit": {
-      "step": "Step1",
-      "name": "V_S1_eb_ledoit",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.982,
-        "KATT-VOL": 7.032,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.438,
-        "SKAG-REV": 0.938,
-        "BALT-CAR": 2.443
-      }
-    },
-    "V_S1_eb_reml": {
-      "step": "Step1",
-      "name": "V_S1_eb_reml",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 10.0,
-        "KATT-VOL": 11.04,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.34,
-        "BALT-CAR": 9.33
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 8.09,
-        "KATT-VOL": 6.691,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.438,
-        "SKAG-REV": 0.933,
-        "BALT-CAR": 2.311
-      }
-    },
-    "V_S1_eb_pca1": {
-      "step": "Step1",
-      "name": "V_S1_eb_pca1",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 9.9,
-        "KATT-VOL": 11.4,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.59,
-        "SKAG-REV": 10.36,
-        "BALT-CAR": 9.48
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.991,
-        "KATT-VOL": 7.045,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.485,
-        "SKAG-REV": 0.953,
-        "BALT-CAR": 2.462
-      }
-    },
-    "V_S1_eb_pca2": {
-      "step": "Step1",
-      "name": "V_S1_eb_pca2",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 9.93,
-        "KATT-VOL": 11.46,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.7,
-        "SKAG-REV": 10.43,
-        "BALT-CAR": 9.55
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 8.021,
-        "KATT-VOL": 7.111,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.601,
-        "SKAG-REV": 1.024,
-        "BALT-CAR": 2.534
-      }
-    },
-    "V_S1_eb_trim1": {
-      "step": "Step1",
-      "name": "V_S1_eb_trim1",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.814,
-      "s1": {
-        "OREN-VAL": 9.88,
-        "KATT-VOL": 11.48,
-        "JYLL-QUAL": 8.13,
-        "NORD-MOM": 4.78,
-        "SKAG-REV": 10.44,
-        "BALT-CAR": 9.47
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.973,
-        "KATT-VOL": 7.127,
-        "JYLL-QUAL": 6.314,
-        "NORD-MOM": 2.677,
-        "SKAG-REV": 1.035,
-        "BALT-CAR": 2.452
-      }
-    },
-    "V_S1_eb_huber": {
-      "step": "Step1",
-      "name": "V_S1_eb_huber",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.962,
-      "s1": {
-        "OREN-VAL": 9.84,
-        "KATT-VOL": 11.48,
-        "JYLL-QUAL": 8.28,
-        "NORD-MOM": 4.46,
-        "SKAG-REV": 10.27,
-        "BALT-CAR": 9.5
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.927,
-        "KATT-VOL": 7.132,
-        "JYLL-QUAL": 6.462,
-        "NORD-MOM": 2.36,
-        "SKAG-REV": 0.865,
-        "BALT-CAR": 2.48
-      }
-    },
-    "V_S1_corr_dsr": {
-      "step": "Step1",
-      "name": "V_S1_corr_dsr",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.414,
-      "s1": {
-        "OREN-VAL": 9.74,
-        "KATT-VOL": 11.62,
-        "JYLL-QUAL": 7.73,
-        "NORD-MOM": 4.05,
-        "SKAG-REV": 10.89,
-        "BALT-CAR": 9.89
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.825,
-        "KATT-VOL": 7.266,
-        "JYLL-QUAL": 5.914,
-        "NORD-MOM": 1.945,
-        "SKAG-REV": 1.478,
-        "BALT-CAR": 2.871
-      }
-    },
-    "V_S1_cv_cpcv10_5": {
-      "step": "Step1",
-      "name": "V_S1_cv_cpcv10_5",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.371,
-      "s1": {
-        "OREN-VAL": 9.32,
-        "KATT-VOL": 11.22,
-        "JYLL-QUAL": 7.69,
-        "NORD-MOM": 4.4,
-        "SKAG-REV": 10.97,
-        "BALT-CAR": 10.04
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.41,
-        "KATT-VOL": 6.867,
-        "JYLL-QUAL": 5.871,
-        "NORD-MOM": 2.299,
-        "SKAG-REV": 1.566,
-        "BALT-CAR": 3.014
-      }
-    },
-    "V_S1_cv_cpcv10_4": {
-      "step": "Step1",
-      "name": "V_S1_cv_cpcv10_4",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.179,
-      "s1": {
-        "OREN-VAL": 9.25,
-        "KATT-VOL": 11.45,
-        "JYLL-QUAL": 7.62,
-        "NORD-MOM": 4.71,
-        "SKAG-REV": 11.13,
-        "BALT-CAR": 10.34
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.34,
-        "KATT-VOL": 7.097,
-        "JYLL-QUAL": 5.799,
-        "NORD-MOM": 2.606,
-        "SKAG-REV": 1.719,
-        "BALT-CAR": 3.321
-      }
-    },
-    "V_S1_boot_mbb3": {
-      "step": "Step1",
-      "name": "V_S1_boot_mbb3",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.477,
-      "s1": {
-        "OREN-VAL": 9.81,
-        "KATT-VOL": 11.81,
-        "JYLL-QUAL": 7.8,
-        "NORD-MOM": 4.22,
-        "SKAG-REV": 11.15,
-        "BALT-CAR": 9.97
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.903,
-        "KATT-VOL": 7.461,
-        "JYLL-QUAL": 5.977,
-        "NORD-MOM": 2.114,
-        "SKAG-REV": 1.744,
-        "BALT-CAR": 2.947
-      }
-    },
-    "V_S1_boot_mbb6": {
-      "step": "Step1",
-      "name": "V_S1_boot_mbb6",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.238,
-      "s1": {
-        "OREN-VAL": 9.55,
-        "KATT-VOL": 11.64,
-        "JYLL-QUAL": 7.66,
-        "NORD-MOM": 4.3,
-        "SKAG-REV": 11.1,
-        "BALT-CAR": 10.28
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.637,
-        "KATT-VOL": 7.293,
-        "JYLL-QUAL": 5.843,
-        "NORD-MOM": 2.195,
-        "SKAG-REV": 1.691,
-        "BALT-CAR": 3.262
-      }
-    },
-    "V_S1_boot_iid": {
-      "step": "Step1",
-      "name": "V_S1_boot_iid",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.412,
-      "s1": {
-        "OREN-VAL": 9.76,
-        "KATT-VOL": 11.73,
-        "JYLL-QUAL": 7.78,
-        "NORD-MOM": 4.26,
-        "SKAG-REV": 10.94,
-        "BALT-CAR": 10.11
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.847,
-        "KATT-VOL": 7.377,
-        "JYLL-QUAL": 5.965,
-        "NORD-MOM": 2.159,
-        "SKAG-REV": 1.529,
-        "BALT-CAR": 3.088
-      }
-    },
-    "V_S1_param_mc": {
-      "step": "Step1",
-      "name": "V_S1_param_mc",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.451,
-      "s1": {
-        "OREN-VAL": 9.78,
-        "KATT-VOL": 11.66,
-        "JYLL-QUAL": 7.77,
-        "NORD-MOM": 4.02,
-        "SKAG-REV": 10.91,
-        "BALT-CAR": 9.89
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.872,
-        "KATT-VOL": 7.311,
-        "JYLL-QUAL": 5.951,
-        "NORD-MOM": 1.914,
-        "SKAG-REV": 1.504,
-        "BALT-CAR": 2.869
-      }
-    },
-    "V_S2_cf_linear_v": {
-      "step": "Step2",
-      "name": "V_S2_cf_linear_v",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.982,
-        "KATT-VOL": 7.032,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.438,
-        "SKAG-REV": 0.938,
-        "BALT-CAR": 2.443
-      }
-    },
-    "V_S2_cf_quad": {
-      "step": "Step2",
-      "name": "V_S2_cf_quad",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.899,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.24,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.98,
-        "SKAG-REV": 8.28,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.985,
-        "KATT-VOL": 7.048,
-        "JYLL-QUAL": 6.399,
-        "NORD-MOM": 2.442,
-        "SKAG-REV": 0.974,
-        "BALT-CAR": 2.446
-      }
-    },
-    "V_S2_cf_cubic": {
-      "step": "Step2",
-      "name": "V_S2_cf_cubic",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.9,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.22,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.98,
-        "SKAG-REV": 8.26,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.986,
-        "KATT-VOL": 7.061,
-        "JYLL-QUAL": 6.4,
-        "NORD-MOM": 2.444,
-        "SKAG-REV": 0.994,
-        "BALT-CAR": 2.447
-      }
-    },
-    "V_S2_cf_logflow": {
-      "step": "Step2",
-      "name": "V_S2_cf_logflow",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.898,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.23,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.29,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.983,
-        "KATT-VOL": 7.051,
-        "JYLL-QUAL": 6.398,
-        "NORD-MOM": 2.44,
-        "SKAG-REV": 0.966,
-        "BALT-CAR": 2.444
-      }
-    },
-    "V_S2_cf_sleeve_fe": {
-      "step": "Step2",
-      "name": "V_S2_cf_sleeve_fe",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.31,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.982,
-        "KATT-VOL": 7.038,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.439,
-        "SKAG-REV": 0.945,
-        "BALT-CAR": 2.444
-      }
-    },
-    "V_S2_cf_notional_w": {
-      "step": "Step2",
-      "name": "V_S2_cf_notional_w",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.904,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.83,
-        "KATT-VOL": 3.14,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.97,
-        "SKAG-REV": 8.16,
-        "BALT-CAR": 0.76
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.993,
-        "KATT-VOL": 7.148,
-        "JYLL-QUAL": 6.404,
-        "NORD-MOM": 2.452,
-        "SKAG-REV": 1.092,
-        "BALT-CAR": 2.454
-      }
-    },
-    "V_S2_cf_sqrt_050": {
-      "step": "Step2",
-      "name": "V_S2_cf_sqrt_050",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.9,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.17,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.98,
-        "SKAG-REV": 8.2,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.987,
-        "KATT-VOL": 7.118,
-        "JYLL-QUAL": 6.4,
-        "NORD-MOM": 2.446,
-        "SKAG-REV": 1.053,
-        "BALT-CAR": 2.449
-      }
-    },
-    "V_S2_cf_2526_fit": {
-      "step": "Step2",
-      "name": "V_S2_cf_2526_fit",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.906,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.83,
-        "KATT-VOL": 3.26,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.97,
-        "SKAG-REV": 8.23,
-        "BALT-CAR": 0.76
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.995,
-        "KATT-VOL": 7.024,
-        "JYLL-QUAL": 6.406,
-        "NORD-MOM": 2.453,
-        "SKAG-REV": 1.028,
-        "BALT-CAR": 2.454
-      }
-    },
-    "V_S2_cf_proj_2026": {
-      "step": "Step2",
-      "name": "V_S2_cf_proj_2026",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.889,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.83,
-        "KATT-VOL": 3.21,
-        "JYLL-QUAL": 0.56,
-        "NORD-MOM": 1.02,
-        "SKAG-REV": 8.27,
-        "BALT-CAR": 0.78
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.992,
-        "KATT-VOL": 7.072,
-        "JYLL-QUAL": 6.389,
-        "NORD-MOM": 2.403,
-        "SKAG-REV": 0.99,
-        "BALT-CAR": 2.436
-      }
-    },
-    "V_S2_gmm_nliv": {
-      "step": "Step2",
-      "name": "V_S2_gmm_nliv",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.908,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.82,
-        "KATT-VOL": 3.03,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.96,
-        "SKAG-REV": 7.97,
-        "BALT-CAR": 0.76
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 8.002,
-        "KATT-VOL": 7.254,
-        "JYLL-QUAL": 6.408,
-        "NORD-MOM": 2.465,
-        "SKAG-REV": 1.285,
-        "BALT-CAR": 2.462
-      }
-    },
-    "V_S2_gmm_2sls": {
-      "step": "Step2",
-      "name": "V_S2_gmm_2sls",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.908,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.82,
-        "KATT-VOL": 3.03,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.96,
-        "SKAG-REV": 7.96,
-        "BALT-CAR": 0.75
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 8.003,
-        "KATT-VOL": 7.26,
-        "JYLL-QUAL": 6.408,
-        "NORD-MOM": 2.466,
-        "SKAG-REV": 1.297,
-        "BALT-CAR": 2.463
-      }
-    },
-    "V_S2_gmm_subred": {
-      "step": "Step2",
-      "name": "V_S2_gmm_subred",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.909,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.82,
-        "KATT-VOL": 3.01,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.96,
-        "SKAG-REV": 7.94,
-        "BALT-CAR": 0.75
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 8.003,
-        "KATT-VOL": 7.272,
-        "JYLL-QUAL": 6.409,
-        "NORD-MOM": 2.467,
-        "SKAG-REV": 1.314,
-        "BALT-CAR": 2.464
-      }
-    },
-    "V_S2_gmm_sqrt_050": {
-      "step": "Step2",
-      "name": "V_S2_gmm_sqrt_050",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.905,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.83,
-        "KATT-VOL": 3.11,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.97,
-        "SKAG-REV": 8.09,
-        "BALT-CAR": 0.76
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.996,
-        "KATT-VOL": 7.171,
-        "JYLL-QUAL": 6.405,
-        "NORD-MOM": 2.457,
-        "SKAG-REV": 1.169,
-        "BALT-CAR": 2.456
-      }
-    },
-    "V_S2_wald_bins12": {
-      "step": "Step2",
-      "name": "V_S2_wald_bins12",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.909,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.82,
-        "KATT-VOL": 3.03,
-        "JYLL-QUAL": 0.53,
-        "NORD-MOM": 0.96,
-        "SKAG-REV": 7.95,
-        "BALT-CAR": 0.75
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 8.004,
-        "KATT-VOL": 7.254,
-        "JYLL-QUAL": 6.409,
-        "NORD-MOM": 2.467,
-        "SKAG-REV": 1.309,
-        "BALT-CAR": 2.464
-      }
-    },
-    "V_S2_wald_bins20": {
-      "step": "Step2",
-      "name": "V_S2_wald_bins20",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.911,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.82,
-        "KATT-VOL": 3.0,
-        "JYLL-QUAL": 0.53,
-        "NORD-MOM": 0.95,
-        "SKAG-REV": 7.89,
-        "BALT-CAR": 0.75
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 8.008,
-        "KATT-VOL": 7.29,
-        "JYLL-QUAL": 6.411,
-        "NORD-MOM": 2.473,
-        "SKAG-REV": 1.371,
-        "BALT-CAR": 2.468
-      }
-    },
-    "V_S3_twopart_logit": {
-      "step": "Step3",
-      "name": "V_S3_twopart_logit",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.897,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.982,
-        "KATT-VOL": 7.032,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.438,
-        "SKAG-REV": 0.938,
-        "BALT-CAR": 2.443
-      }
-    },
-    "V_S3_twopart_probit": {
-      "step": "Step3",
-      "name": "V_S3_twopart_probit",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.911,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.26,
-        "NORD-MOM": 1.11,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.33
-      },
-      "net": {
-        "OREN-VAL": 7.982,
-        "KATT-VOL": 7.034,
-        "JYLL-QUAL": 6.411,
-        "NORD-MOM": 2.44,
-        "SKAG-REV": 0.94,
-        "BALT-CAR": 2.359
-      }
-    },
-    "V_S3_twopart_cloglog": {
-      "step": "Step3",
-      "name": "V_S3_twopart_cloglog",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.881,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.29,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.08
-      },
-      "net": {
-        "OREN-VAL": 7.981,
-        "KATT-VOL": 7.031,
-        "JYLL-QUAL": 6.381,
-        "NORD-MOM": 2.436,
-        "SKAG-REV": 0.937,
-        "BALT-CAR": 2.606
-      }
-    },
-    "V_S3_twopart_kink76": {
-      "step": "Step3",
-      "name": "V_S3_twopart_kink76",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.914,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.09,
-        "JYLL-QUAL": 1.25,
-        "NORD-MOM": 1.11,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.28
-      },
-      "net": {
-        "OREN-VAL": 7.983,
-        "KATT-VOL": 7.035,
-        "JYLL-QUAL": 6.414,
-        "NORD-MOM": 2.443,
-        "SKAG-REV": 0.941,
-        "BALT-CAR": 2.41
-      }
-    },
-    "V_S3_twopart_kink80": {
-      "step": "Step3",
-      "name": "V_S3_twopart_kink80",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.872,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.3,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.19
-      },
-      "net": {
-        "OREN-VAL": 7.982,
-        "KATT-VOL": 7.03,
-        "JYLL-QUAL": 6.372,
-        "NORD-MOM": 2.435,
-        "SKAG-REV": 0.937,
-        "BALT-CAR": 2.498
-      }
-    },
-    "V_S3_twopart_2026": {
-      "step": "Step3",
-      "name": "V_S3_twopart_2026",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.882,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.29,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.53
-      },
-      "net": {
-        "OREN-VAL": 7.979,
-        "KATT-VOL": 7.029,
-        "JYLL-QUAL": 6.382,
-        "NORD-MOM": 2.435,
-        "SKAG-REV": 0.936,
-        "BALT-CAR": 2.164
-      }
-    },
-    "V_S3_joint_profile_hinge": {
-      "step": "Step3",
-      "name": "V_S3_joint_profile_hinge",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.871,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.08,
-        "KATT-VOL": 1.11,
-        "JYLL-QUAL": 1.3,
-        "NORD-MOM": 1.13,
-        "SKAG-REV": 1.1,
-        "BALT-CAR": 6.27
-      },
-      "net": {
-        "OREN-VAL": 7.972,
-        "KATT-VOL": 7.017,
-        "JYLL-QUAL": 6.371,
-        "NORD-MOM": 2.421,
-        "SKAG-REV": 0.925,
-        "BALT-CAR": 2.418
-      }
-    },
-    "V_S3_joint_hinge_p15": {
-      "step": "Step3",
-      "name": "V_S3_joint_hinge_p15",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.975,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.04,
-        "KATT-VOL": 1.03,
-        "JYLL-QUAL": 1.01,
-        "NORD-MOM": 1.03,
-        "SKAG-REV": 1.03,
-        "BALT-CAR": 6.78
-      },
-      "net": {
-        "OREN-VAL": 8.014,
-        "KATT-VOL": 7.098,
-        "JYLL-QUAL": 6.662,
-        "NORD-MOM": 2.525,
-        "SKAG-REV": 0.996,
-        "BALT-CAR": 1.913
-      }
-    },
-    "V_S3_joint_hinge_w": {
-      "step": "Step3",
-      "name": "V_S3_joint_hinge_w",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.859,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.08,
-        "KATT-VOL": 1.11,
-        "JYLL-QUAL": 1.31,
-        "NORD-MOM": 1.14,
-        "SKAG-REV": 1.11,
-        "BALT-CAR": 6.31
-      },
-      "net": {
-        "OREN-VAL": 7.97,
-        "KATT-VOL": 7.014,
-        "JYLL-QUAL": 6.359,
-        "NORD-MOM": 2.416,
-        "SKAG-REV": 0.922,
-        "BALT-CAR": 2.385
-      }
-    },
-    "V_S3_joint_spline_ridge": {
-      "step": "Step3",
-      "name": "V_S3_joint_spline_ridge",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 2.012,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.08,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.16,
-        "NORD-MOM": 1.11,
-        "SKAG-REV": 1.1,
-        "BALT-CAR": 6.48
-      },
-      "net": {
-        "OREN-VAL": 7.969,
-        "KATT-VOL": 7.026,
-        "JYLL-QUAL": 6.512,
-        "NORD-MOM": 2.444,
-        "SKAG-REV": 0.93,
-        "BALT-CAR": 2.208
-      }
-    },
-    "V_S3_joint_lin_spline": {
-      "step": "Step3",
-      "name": "V_S3_joint_lin_spline",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.903,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.26,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.1,
-        "BALT-CAR": 6.23
-      },
-      "net": {
-        "OREN-VAL": 7.976,
-        "KATT-VOL": 7.027,
-        "JYLL-QUAL": 6.403,
-        "NORD-MOM": 2.434,
-        "SKAG-REV": 0.933,
-        "BALT-CAR": 2.458
-      }
-    },
-    "V_S3_joint_cubic_spline": {
-      "step": "Step3",
-      "name": "V_S3_joint_cubic_spline",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.912,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.08,
-        "KATT-VOL": 1.11,
-        "JYLL-QUAL": 1.26,
-        "NORD-MOM": 1.13,
-        "SKAG-REV": 1.1,
-        "BALT-CAR": 6.24
-      },
-      "net": {
-        "OREN-VAL": 7.973,
-        "KATT-VOL": 7.017,
-        "JYLL-QUAL": 6.412,
-        "NORD-MOM": 2.422,
-        "SKAG-REV": 0.924,
-        "BALT-CAR": 2.45
-      }
-    },
-    "V_S3_joint_binned24": {
-      "step": "Step3",
-      "name": "V_S3_joint_binned24",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.902,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.11,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.1,
-        "BALT-CAR": 6.35
-      },
-      "net": {
-        "OREN-VAL": 7.977,
-        "KATT-VOL": 7.023,
-        "JYLL-QUAL": 6.402,
-        "NORD-MOM": 2.43,
-        "SKAG-REV": 0.929,
-        "BALT-CAR": 2.335
-      }
-    },
-    "V_S3_joint_loess": {
-      "step": "Step3",
-      "name": "V_S3_joint_loess",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.902,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.11,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.1,
-        "BALT-CAR": 6.33
-      },
-      "net": {
-        "OREN-VAL": 7.976,
-        "KATT-VOL": 7.021,
-        "JYLL-QUAL": 6.402,
-        "NORD-MOM": 2.429,
-        "SKAG-REV": 0.926,
-        "BALT-CAR": 2.364
-      }
-    },
-    "V_S3_joint_spline_2526": {
-      "step": "Step3",
-      "name": "V_S3_joint_spline_2526",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.892,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.28,
-        "NORD-MOM": 1.11,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.33
-      },
-      "net": {
-        "OREN-VAL": 7.981,
-        "KATT-VOL": 7.032,
-        "JYLL-QUAL": 6.392,
-        "NORD-MOM": 2.438,
-        "SKAG-REV": 0.938,
-        "BALT-CAR": 2.363
-      }
-    },
-    "V_JOINT_robust": {
-      "step": "Joint",
-      "name": "V_JOINT_robust",
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "min_clearance_pp": 1.357,
-      "s1": {
-        "OREN-VAL": 9.32,
-        "KATT-VOL": 11.22,
-        "JYLL-QUAL": 7.69,
-        "NORD-MOM": 4.4,
-        "SKAG-REV": 10.97,
-        "BALT-CAR": 10.04
-      },
-      "s2": {
-        "OREN-VAL": 0.82,
-        "KATT-VOL": 3.01,
-        "JYLL-QUAL": 0.54,
-        "NORD-MOM": 0.96,
-        "SKAG-REV": 7.94,
-        "BALT-CAR": 0.75
-      },
-      "s3": {
-        "OREN-VAL": 1.08,
-        "KATT-VOL": 1.11,
-        "JYLL-QUAL": 1.3,
-        "NORD-MOM": 1.13,
-        "SKAG-REV": 1.1,
-        "BALT-CAR": 6.27
-      },
-      "net": {
-        "OREN-VAL": 7.422,
-        "KATT-VOL": 7.093,
-        "JYLL-QUAL": 5.857,
-        "NORD-MOM": 2.31,
-        "SKAG-REV": 1.929,
-        "BALT-CAR": 3.01
-      }
-    }
-  },
-  "routes": {
-    "direct": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "NORD-MOM",
-        "OREN-VAL",
-        "SKAG-REV"
-      ],
-      "count": 6,
-      "s1": {
-        "OREN-VAL": 11.02,
-        "KATT-VOL": 13.08,
-        "JYLL-QUAL": 9.32,
-        "NORD-MOM": 10.36,
-        "SKAG-REV": 12.55,
-        "BALT-CAR": 11.48
-      },
-      "s2": {
-        "OREN-VAL": 0.27,
-        "KATT-VOL": 0.7,
-        "JYLL-QUAL": 0.17,
-        "NORD-MOM": 0.34,
-        "SKAG-REV": 2.99,
-        "BALT-CAR": 0.26
-      },
-      "s3": {
-        "OREN-VAL": 1.04,
-        "KATT-VOL": 1.06,
-        "JYLL-QUAL": 1.23,
-        "NORD-MOM": 1.09,
-        "SKAG-REV": 1.05,
-        "BALT-CAR": 1.25
-      },
-      "net": {
-        "OREN-VAL": 9.71,
-        "KATT-VOL": 11.323,
-        "JYLL-QUAL": 7.924,
-        "NORD-MOM": 8.936,
-        "SKAG-REV": 8.512,
-        "BALT-CAR": 9.963
-      }
-    },
-    "rigorous": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "NORD-MOM",
-        "OREN-VAL",
-        "SKAG-REV"
-      ],
-      "count": 6,
-      "s1": {
-        "OREN-VAL": 11.01,
-        "KATT-VOL": 13.31,
-        "JYLL-QUAL": 9.38,
-        "NORD-MOM": 10.41,
-        "SKAG-REV": 12.69,
-        "BALT-CAR": 11.49
-      },
-      "s2": {
-        "OREN-VAL": 0.47,
-        "KATT-VOL": 0.92,
-        "JYLL-QUAL": 0.33,
-        "NORD-MOM": 0.53,
-        "SKAG-REV": 3.31,
-        "BALT-CAR": 0.45
-      },
-      "s3": {
-        "OREN-VAL": 1.02,
-        "KATT-VOL": 1.04,
-        "JYLL-QUAL": 1.16,
-        "NORD-MOM": 1.05,
-        "SKAG-REV": 1.03,
-        "BALT-CAR": 2.09
-      },
-      "net": {
-        "OREN-VAL": 9.523,
-        "KATT-VOL": 11.355,
-        "JYLL-QUAL": 7.889,
-        "NORD-MOM": 8.828,
-        "SKAG-REV": 8.349,
-        "BALT-CAR": 8.959
-      }
-    },
-    "ofs_S1": {
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL"
-      ],
-      "count": 2,
-      "s1": {
-        "OREN-VAL": 5.1,
-        "KATT-VOL": 9.24,
-        "JYLL-QUAL": 6.5,
-        "NORD-MOM": 4.84,
-        "SKAG-REV": 8.89,
-        "BALT-CAR": 7.69
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 3.192,
-        "KATT-VOL": 4.892,
-        "JYLL-QUAL": 4.679,
-        "NORD-MOM": 2.739,
-        "SKAG-REV": -0.523,
-        "BALT-CAR": 0.67
-      }
-    },
-    "ofs_S2": {
-      "approved": [
-        "JYLL-QUAL",
-        "OREN-VAL"
-      ],
-      "count": 2,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 1.03,
-        "KATT-VOL": 8.78,
-        "JYLL-QUAL": 0.63,
-        "NORD-MOM": 1.27,
-        "SKAG-REV": 14.01,
-        "BALT-CAR": 0.95
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.799,
-        "KATT-VOL": 1.504,
-        "JYLL-QUAL": 6.319,
-        "NORD-MOM": 2.155,
-        "SKAG-REV": -4.758,
-        "BALT-CAR": 2.264
-      }
-    },
-    "ofs_S3": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 4,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.22,
-        "NORD-MOM": 1.11,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 2.15
-      },
-      "net": {
-        "OREN-VAL": 7.977,
-        "KATT-VOL": 7.032,
-        "JYLL-QUAL": 6.448,
-        "NORD-MOM": 2.442,
-        "SKAG-REV": 0.937,
-        "BALT-CAR": 6.542
-      }
-    },
-    "over_S1": {
-      "approved": [],
-      "count": 0,
-      "s1": {
-        "OREN-VAL": 3.62,
-        "KATT-VOL": 8.28,
-        "JYLL-QUAL": 5.79,
-        "NORD-MOM": 3.46,
-        "SKAG-REV": 7.97,
-        "BALT-CAR": 6.74
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 1.712,
-        "KATT-VOL": 3.932,
-        "JYLL-QUAL": 3.972,
-        "NORD-MOM": 1.359,
-        "SKAG-REV": -1.439,
-        "BALT-CAR": -0.276
-      }
-    },
-    "over_S2": {
-      "approved": [
-        "JYLL-QUAL",
-        "OREN-VAL"
-      ],
-      "count": 2,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.98,
-        "KATT-VOL": 8.13,
-        "JYLL-QUAL": 0.6,
-        "NORD-MOM": 1.21,
-        "SKAG-REV": 13.13,
-        "BALT-CAR": 0.91
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 7.841,
-        "KATT-VOL": 2.153,
-        "JYLL-QUAL": 6.34,
-        "NORD-MOM": 2.212,
-        "SKAG-REV": -3.877,
-        "BALT-CAR": 2.302
-      }
-    },
-    "over_S3": {
-      "approved": [
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 2,
-      "s1": {
-        "OREN-VAL": 9.89,
-        "KATT-VOL": 11.38,
-        "JYLL-QUAL": 8.21,
-        "NORD-MOM": 4.54,
-        "SKAG-REV": 10.35,
-        "BALT-CAR": 9.46
-      },
-      "s2": {
-        "OREN-VAL": 0.84,
-        "KATT-VOL": 3.25,
-        "JYLL-QUAL": 0.55,
-        "NORD-MOM": 0.99,
-        "SKAG-REV": 8.32,
-        "BALT-CAR": 0.77
-      },
-      "s3": {
-        "OREN-VAL": 1.12,
-        "KATT-VOL": 1.21,
-        "JYLL-QUAL": 4.99,
-        "NORD-MOM": 1.37,
-        "SKAG-REV": 1.17,
-        "BALT-CAR": 10.44
-      },
-      "net": {
-        "OREN-VAL": 7.932,
-        "KATT-VOL": 6.917,
-        "JYLL-QUAL": 2.679,
-        "NORD-MOM": 2.187,
-        "SKAG-REV": 0.859,
-        "BALT-CAR": -1.751
-      }
-    },
-    "cutoff": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "NORD-MOM",
-        "OREN-VAL",
-        "SKAG-REV"
-      ],
-      "count": 6,
-      "s1": {
-        "OREN-VAL": 10.75,
-        "KATT-VOL": 12.04,
-        "JYLL-QUAL": 9.02,
-        "NORD-MOM": 9.75,
-        "SKAG-REV": 11.3,
-        "BALT-CAR": 10.33
-      },
-      "s2": {
-        "OREN-VAL": 0.43,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 0.3,
-        "NORD-MOM": 0.48,
-        "SKAG-REV": 3.06,
-        "BALT-CAR": 0.4
-      },
-      "s3": {
-        "OREN-VAL": 1.15,
-        "KATT-VOL": 1.45,
-        "JYLL-QUAL": 3.2,
-        "NORD-MOM": 1.66,
-        "SKAG-REV": 1.38,
-        "BALT-CAR": 4.65
-      },
-      "net": {
-        "OREN-VAL": 9.173,
-        "KATT-VOL": 9.481,
-        "JYLL-QUAL": 5.519,
-        "NORD-MOM": 7.61,
-        "SKAG-REV": 6.858,
-        "BALT-CAR": 5.279
-      }
-    },
-    "cutoff_indep_liniv": {
-      "approved": [],
-      "count": 0,
-      "s1": {
-        "OREN-VAL": 3.62,
-        "KATT-VOL": 8.28,
-        "JYLL-QUAL": 5.79,
-        "NORD-MOM": 3.46,
-        "SKAG-REV": 7.97,
-        "BALT-CAR": 6.74
-      },
-      "s2": {
-        "OREN-VAL": 0.98,
-        "KATT-VOL": 8.13,
-        "JYLL-QUAL": 0.6,
-        "NORD-MOM": 1.21,
-        "SKAG-REV": 13.13,
-        "BALT-CAR": 0.91
-      },
-      "s3": {
-        "OREN-VAL": 1.07,
-        "KATT-VOL": 1.1,
-        "JYLL-QUAL": 1.27,
-        "NORD-MOM": 1.12,
-        "SKAG-REV": 1.09,
-        "BALT-CAR": 6.25
-      },
-      "net": {
-        "OREN-VAL": 1.571,
-        "KATT-VOL": -0.947,
-        "JYLL-QUAL": 3.915,
-        "NORD-MOM": 1.133,
-        "SKAG-REV": -6.254,
-        "BALT-CAR": -0.417
-      }
-    },
-    "generous": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "NORD-MOM",
-        "OREN-VAL",
-        "SKAG-REV"
-      ],
-      "count": 6,
-      "s1": {
-        "OREN-VAL": 10.68,
-        "KATT-VOL": 12.57,
-        "JYLL-QUAL": 8.99,
-        "NORD-MOM": 8.61,
-        "SKAG-REV": 11.89,
-        "BALT-CAR": 10.87
-      },
-      "s2": {
-        "OREN-VAL": 0.47,
-        "KATT-VOL": 1.59,
-        "JYLL-QUAL": 0.3,
-        "NORD-MOM": 0.57,
-        "SKAG-REV": 4.85,
-        "BALT-CAR": 0.44
-      },
-      "s3": {
-        "OREN-VAL": 1.05,
-        "KATT-VOL": 1.07,
-        "JYLL-QUAL": 1.24,
-        "NORD-MOM": 1.09,
-        "SKAG-REV": 1.06,
-        "BALT-CAR": 2.75
-      },
-      "net": {
-        "OREN-VAL": 9.163,
-        "KATT-VOL": 9.908,
-        "JYLL-QUAL": 7.447,
-        "NORD-MOM": 6.954,
-        "SKAG-REV": 5.974,
-        "BALT-CAR": 7.681
-      }
-    },
-    "hedge": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "NORD-MOM",
-        "OREN-VAL",
-        "SKAG-REV"
-      ],
-      "count": 6,
-      "s1": {
-        "OREN-VAL": 10.45,
-        "KATT-VOL": 12.35,
-        "JYLL-QUAL": 8.8,
-        "NORD-MOM": 7.48,
-        "SKAG-REV": 11.52,
-        "BALT-CAR": 10.48
-      },
-      "s2": {
-        "OREN-VAL": 0.66,
-        "KATT-VOL": 2.09,
-        "JYLL-QUAL": 0.44,
-        "NORD-MOM": 0.76,
-        "SKAG-REV": 5.81,
-        "BALT-CAR": 0.61
-      },
-      "s3": {
-        "OREN-VAL": 1.04,
-        "KATT-VOL": 1.07,
-        "JYLL-QUAL": 1.22,
-        "NORD-MOM": 1.08,
-        "SKAG-REV": 1.06,
-        "BALT-CAR": 4.17
-      },
-      "net": {
-        "OREN-VAL": 8.752,
-        "KATT-VOL": 9.193,
-        "JYLL-QUAL": 7.143,
-        "NORD-MOM": 5.633,
-        "SKAG-REV": 4.643,
-        "BALT-CAR": 5.701
-      }
-    }
-  },
-  "lattice": {
-    "none": {
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 3,
-      "net": {
-        "OREN-VAL": 7.982,
-        "KATT-VOL": 7.032,
-        "JYLL-QUAL": 6.397,
-        "NORD-MOM": 2.438,
-        "SKAG-REV": 0.938,
-        "BALT-CAR": 2.443
-      }
-    },
-    "S3": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "count": 4,
-      "net": {
-        "OREN-VAL": 8.035,
-        "KATT-VOL": 7.09,
-        "JYLL-QUAL": 6.506,
-        "NORD-MOM": 2.5,
-        "SKAG-REV": 0.995,
-        "BALT-CAR": 6.601
-      }
-    },
-    "S2": {
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL",
-        "SKAG-REV"
-      ],
-      "count": 4,
-      "net": {
-        "OREN-VAL": 8.35,
-        "KATT-VOL": 9.366,
-        "JYLL-QUAL": 6.612,
-        "NORD-MOM": 2.895,
-        "SKAG-REV": 5.951,
-        "BALT-CAR": 2.772
-      }
-    },
-    "S2+S3": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL",
-        "SKAG-REV"
-      ],
-      "count": 5,
-      "net": {
-        "OREN-VAL": 8.404,
-        "KATT-VOL": 9.424,
-        "JYLL-QUAL": 6.721,
-        "NORD-MOM": 2.957,
-        "SKAG-REV": 6.009,
-        "BALT-CAR": 6.93
-      }
-    },
-    "S1": {
-      "approved": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "NORD-MOM",
-        "OREN-VAL"
-      ],
-      "count": 4,
-      "net": {
-        "OREN-VAL": 9.101,
-        "KATT-VOL": 8.962,
-        "JYLL-QUAL": 7.564,
-        "NORD-MOM": 8.309,
-        "SKAG-REV": 3.278,
-        "BALT-CAR": 4.472
-      }
-    },
-    "S1+S3": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "NORD-MOM",
-        "OREN-VAL"
-      ],
-      "count": 5,
-      "net": {
-        "OREN-VAL": 9.155,
-        "KATT-VOL": 9.021,
-        "JYLL-QUAL": 7.674,
-        "NORD-MOM": 8.371,
-        "SKAG-REV": 3.335,
-        "BALT-CAR": 8.63
-      }
-    },
-    "S1+S2": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "NORD-MOM",
-        "OREN-VAL",
-        "SKAG-REV"
-      ],
-      "count": 6,
-      "net": {
-        "OREN-VAL": 9.47,
-        "KATT-VOL": 11.296,
-        "JYLL-QUAL": 7.78,
-        "NORD-MOM": 8.766,
-        "SKAG-REV": 8.291,
-        "BALT-CAR": 4.801
-      }
-    },
-    "S1+S2+S3": {
-      "approved": [
-        "BALT-CAR",
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "NORD-MOM",
-        "OREN-VAL",
-        "SKAG-REV"
-      ],
-      "count": 6,
-      "net": {
-        "OREN-VAL": 9.523,
-        "KATT-VOL": 11.355,
-        "JYLL-QUAL": 7.889,
-        "NORD-MOM": 8.828,
-        "SKAG-REV": 8.349,
-        "BALT-CAR": 8.959
-      }
+  "step3": {
+    "golden_rmse_k": 13.50755120738315,
+    "rct_only_rmse_k": 141.01762262577603,
+    "r1_r2_rmse_k": 79.77764591904432,
+    "ratio_rct": 10.439910273943408,
+    "ratio_r12": 5.906151655041538,
+    "r1_rct_k_hr": 16.31067098355419,
+    "r1_nat_k_hr": 16.02093044687171,
+    "r2_sess_k_hr": 32.0523550655826,
+    "r3_t1_k_hr": 41.94759005877295,
+    "total_3reader_k_hr": 90.31061610790974,
+    "same_day_r3_tstat": -0.5717975930893264,
+    "ann_hrs_3y": {
+      "Direct SGX Multicast": 8.089466666666667,
+      "Dual-Feed Redundant": 23.488,
+      "Consolidated Vendor A": 47.8844,
+      "Dealer-Polled Composite": 94.9486
+    },
+    "ann_hrs_2y": {
+      "Direct SGX Multicast": 10.62185,
+      "Dual-Feed Redundant": 27.69825,
+      "Consolidated Vendor A": 47.9047,
+      "Dealer-Polled Composite": 97.20685
     }
   },
   "cartesian": {
-    "n_combos": 3600,
-    "n_flips": 0,
-    "min_margin_pp": 0.991
-  },
-  "perturbations": [
-    {
-      "name": "S1_alpha_minus_10pct",
-      "answer": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "same_call": true,
-      "min_margin_pp": 1.075
+    "total_combinations": 2744,
+    "flips": 0,
+    "min_margin_sgd_m": 1.346412,
+    "s1_variants": {
+      "date_harm1_ols": {
+        "Harbour Dispersion Overlay": 2.102979,
+        "Shenton Tail Protector": 2.668454,
+        "Equatorial Dynamic Corridor": 1.547841,
+        "Marina Variance Shield": 2.689604,
+        "Straits Calendar Collar": 5.689058
+      },
+      "date_all9_ols": {
+        "Harbour Dispersion Overlay": 2.10389,
+        "Shenton Tail Protector": 2.664796,
+        "Equatorial Dynamic Corridor": 1.539736,
+        "Marina Variance Shield": 2.685481,
+        "Straits Calendar Collar": 5.684189
+      },
+      "date_harm2_ols": {
+        "Harbour Dispersion Overlay": 2.100985,
+        "Shenton Tail Protector": 2.67134,
+        "Equatorial Dynamic Corridor": 1.548291,
+        "Marina Variance Shield": 2.689609,
+        "Straits Calendar Collar": 5.681871
+      },
+      "date_flat_ols": {
+        "Harbour Dispersion Overlay": 2.086012,
+        "Shenton Tail Protector": 2.696156,
+        "Equatorial Dynamic Corridor": 1.547034,
+        "Marina Variance Shield": 2.697477,
+        "Straits Calendar Collar": 5.698882
+      },
+      "date_harm1_huber": {
+        "Harbour Dispersion Overlay": 2.097661,
+        "Shenton Tail Protector": 2.629396,
+        "Equatorial Dynamic Corridor": 1.544924,
+        "Marina Variance Shield": 2.683705,
+        "Straits Calendar Collar": 5.621852
+      },
+      "bipower_plus_jump": {
+        "Harbour Dispersion Overlay": 2.099496,
+        "Shenton Tail Protector": 2.661875,
+        "Equatorial Dynamic Corridor": 1.546542,
+        "Marina Variance Shield": 2.688889,
+        "Straits Calendar Collar": 5.682109
+      },
+      "har_cj_iterated": {
+        "Harbour Dispersion Overlay": 2.097569,
+        "Shenton Tail Protector": 2.66591,
+        "Equatorial Dynamic Corridor": 1.544739,
+        "Marina Variance Shield": 2.686297,
+        "Straits Calendar Collar": 5.685665
+      },
+      "month_plus_event": {
+        "Harbour Dispersion Overlay": 2.116039,
+        "Shenton Tail Protector": 2.684537,
+        "Equatorial Dynamic Corridor": 1.542463,
+        "Marina Variance Shield": 2.681959,
+        "Straits Calendar Collar": 5.68159
+      },
+      "recent_4y_date_ols": {
+        "Harbour Dispersion Overlay": 2.128938,
+        "Shenton Tail Protector": 2.727054,
+        "Equatorial Dynamic Corridor": 1.569172,
+        "Marina Variance Shield": 2.729625,
+        "Straits Calendar Collar": 5.799544
+      },
+      "recent_5y_date_ols": {
+        "Harbour Dispersion Overlay": 2.094457,
+        "Shenton Tail Protector": 2.657197,
+        "Equatorial Dynamic Corridor": 1.540967,
+        "Marina Variance Shield": 2.69168,
+        "Straits Calendar Collar": 5.684958
+      },
+      "date_harm1_ridge": {
+        "Harbour Dispersion Overlay": 2.116771,
+        "Shenton Tail Protector": 2.657952,
+        "Equatorial Dynamic Corridor": 1.557267,
+        "Marina Variance Shield": 2.691937,
+        "Straits Calendar Collar": 5.639745
+      },
+      "date_harm1_wls": {
+        "Harbour Dispersion Overlay": 2.101932,
+        "Shenton Tail Protector": 2.667143,
+        "Equatorial Dynamic Corridor": 1.547714,
+        "Marina Variance Shield": 2.689224,
+        "Straits Calendar Collar": 5.687556
+      },
+      "nonparam_median_jump": {
+        "Harbour Dispersion Overlay": 2.084888,
+        "Shenton Tail Protector": 2.695932,
+        "Equatorial Dynamic Corridor": 1.5462,
+        "Marina Variance Shield": 2.699658,
+        "Straits Calendar Collar": 5.681091
+      },
+      "bipower_trimmed_jump": {
+        "Harbour Dispersion Overlay": 2.099496,
+        "Shenton Tail Protector": 2.663203,
+        "Equatorial Dynamic Corridor": 1.546542,
+        "Marina Variance Shield": 2.68973,
+        "Straits Calendar Collar": 5.685072
+      }
     },
-    {
-      "name": "S1_alpha_plus_10pct",
-      "answer": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "same_call": true,
-      "min_margin_pp": 1.111
+    "s2_variants": {
+      "gamma_sleeve_fe_ols": {
+        "Harbour Dispersion Overlay": 0.860377,
+        "Shenton Tail Protector": 3.690157,
+        "Equatorial Dynamic Corridor": 1.062199,
+        "Marina Variance Shield": 7.044799,
+        "Straits Calendar Collar": 3.85234
+      },
+      "gamma_quad_S2_ols": {
+        "Harbour Dispersion Overlay": 0.879033,
+        "Shenton Tail Protector": 3.708773,
+        "Equatorial Dynamic Corridor": 1.080852,
+        "Marina Variance Shield": 7.063369,
+        "Straits Calendar Collar": 3.870954
+      },
+      "gamma_const_fe_ols": {
+        "Harbour Dispersion Overlay": 0.859694,
+        "Shenton Tail Protector": 3.69013,
+        "Equatorial Dynamic Corridor": 1.061566,
+        "Marina Variance Shield": 7.045526,
+        "Straits Calendar Collar": 3.852346
+      },
+      "gamma_per_sleeve_ols": {
+        "Harbour Dispersion Overlay": 0.859529,
+        "Shenton Tail Protector": 3.687581,
+        "Equatorial Dynamic Corridor": 1.063106,
+        "Marina Variance Shield": 7.030113,
+        "Straits Calendar Collar": 3.84721
+      },
+      "gamma_sleeve_fe_huber": {
+        "Harbour Dispersion Overlay": 0.863194,
+        "Shenton Tail Protector": 3.692404,
+        "Equatorial Dynamic Corridor": 1.065171,
+        "Marina Variance Shield": 7.044466,
+        "Straits Calendar Collar": 3.854221
+      },
+      "gamma_saturated_ols": {
+        "Harbour Dispersion Overlay": 0.860223,
+        "Shenton Tail Protector": 3.689834,
+        "Equatorial Dynamic Corridor": 1.062032,
+        "Marina Variance Shield": 7.044282,
+        "Straits Calendar Collar": 3.852009
+      },
+      "gamma_sign_interaction": {
+        "Harbour Dispersion Overlay": 0.928489,
+        "Shenton Tail Protector": 3.66992,
+        "Equatorial Dynamic Corridor": 1.121112,
+        "Marina Variance Shield": 6.924712,
+        "Straits Calendar Collar": 3.828765
+      },
+      "gamma_asymmetric_pos_neg": {
+        "Harbour Dispersion Overlay": 0.860855,
+        "Shenton Tail Protector": 3.690601,
+        "Equatorial Dynamic Corridor": 1.062663,
+        "Marina Variance Shield": 7.045296,
+        "Straits Calendar Collar": 3.852803
+      },
+      "gamma_recent_3y": {
+        "Harbour Dispersion Overlay": 0.859728,
+        "Shenton Tail Protector": 3.685918,
+        "Equatorial Dynamic Corridor": 1.061442,
+        "Marina Variance Shield": 7.036718,
+        "Straits Calendar Collar": 3.847962
+      },
+      "gamma_recent_4y": {
+        "Harbour Dispersion Overlay": 0.865351,
+        "Shenton Tail Protector": 3.688306,
+        "Equatorial Dynamic Corridor": 1.066758,
+        "Marina Variance Shield": 7.035259,
+        "Straits Calendar Collar": 3.850216
+      },
+      "gamma_mcap_wls": {
+        "Harbour Dispersion Overlay": 0.858138,
+        "Shenton Tail Protector": 3.685642,
+        "Equatorial Dynamic Corridor": 1.05994,
+        "Marina Variance Shield": 7.035909,
+        "Straits Calendar Collar": 3.847282
+      },
+      "gamma_ridge": {
+        "Harbour Dispersion Overlay": 0.86037,
+        "Shenton Tail Protector": 3.690149,
+        "Equatorial Dynamic Corridor": 1.062192,
+        "Marina Variance Shield": 7.044791,
+        "Straits Calendar Collar": 3.852332
+      },
+      "gamma_all_macro_controls": {
+        "Harbour Dispersion Overlay": 0.859739,
+        "Shenton Tail Protector": 3.689511,
+        "Equatorial Dynamic Corridor": 1.061561,
+        "Marina Variance Shield": 7.044143,
+        "Straits Calendar Collar": 3.851693
+      },
+      "gamma_quarterly_panel": {
+        "Harbour Dispersion Overlay": 0.863071,
+        "Shenton Tail Protector": 3.689444,
+        "Equatorial Dynamic Corridor": 1.064635,
+        "Marina Variance Shield": 7.04017,
+        "Straits Calendar Collar": 3.851458
+      }
     },
-    {
-      "name": "S2_exec_minus_10pct",
-      "answer": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "same_call": true,
-      "min_margin_pp": 1.952
-    },
-    {
-      "name": "S2_exec_plus_10pct",
-      "answer": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "same_call": true,
-      "min_margin_pp": 1.842
-    },
-    {
-      "name": "S3_borrow_minus_10pct",
-      "answer": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "same_call": true,
-      "min_margin_pp": 1.432
-    },
-    {
-      "name": "S3_borrow_plus_10pct",
-      "answer": [
-        "JYLL-QUAL",
-        "KATT-VOL",
-        "OREN-VAL"
-      ],
-      "same_call": true,
-      "min_margin_pp": 1.77
+    "s3_variants": {
+      "rct_sess_t1_ols_3y": {
+        "Harbour Dispersion Overlay": 2.121216,
+        "Shenton Tail Protector": 0.730565,
+        "Equatorial Dynamic Corridor": 8.574867,
+        "Marina Variance Shield": 0.730565,
+        "Straits Calendar Collar": 2.121216
+      },
+      "nat_r1_sess_t1_ols": {
+        "Harbour Dispersion Overlay": 2.11441,
+        "Shenton Tail Protector": 0.728221,
+        "Equatorial Dynamic Corridor": 8.547356,
+        "Marina Variance Shield": 0.728221,
+        "Straits Calendar Collar": 2.11441
+      },
+      "rct_diff_sess_t1_ols": {
+        "Harbour Dispersion Overlay": 2.130018,
+        "Shenton Tail Protector": 0.733596,
+        "Equatorial Dynamic Corridor": 8.61045,
+        "Marina Variance Shield": 0.733596,
+        "Straits Calendar Collar": 2.130018
+      },
+      "all_huber_3y": {
+        "Harbour Dispersion Overlay": 2.122065,
+        "Shenton Tail Protector": 0.730857,
+        "Equatorial Dynamic Corridor": 8.5783,
+        "Marina Variance Shield": 0.730857,
+        "Straits Calendar Collar": 2.122065
+      },
+      "sess_sum_acc_t1": {
+        "Harbour Dispersion Overlay": 2.120875,
+        "Shenton Tail Protector": 0.730447,
+        "Equatorial Dynamic Corridor": 8.573491,
+        "Marina Variance Shield": 0.730447,
+        "Straits Calendar Collar": 2.120875
+      },
+      "matched_r2_r3": {
+        "Harbour Dispersion Overlay": 2.121666,
+        "Shenton Tail Protector": 0.73072,
+        "Equatorial Dynamic Corridor": 8.576685,
+        "Marina Variance Shield": 0.73072,
+        "Straits Calendar Collar": 2.121666
+      },
+      "nat_r1_matched_r2_r3": {
+        "Harbour Dispersion Overlay": 2.11486,
+        "Shenton Tail Protector": 0.728376,
+        "Equatorial Dynamic Corridor": 8.549174,
+        "Marina Variance Shield": 0.728376,
+        "Straits Calendar Collar": 2.11486
+      },
+      "pooled_r1_nat_rct": {
+        "Harbour Dispersion Overlay": 2.117813,
+        "Shenton Tail Protector": 0.729393,
+        "Equatorial Dynamic Corridor": 8.561111,
+        "Marina Variance Shield": 0.729393,
+        "Straits Calendar Collar": 2.117813
+      },
+      "recent_2y_rates_3y_hrs": {
+        "Harbour Dispersion Overlay": 2.115576,
+        "Shenton Tail Protector": 0.728622,
+        "Equatorial Dynamic Corridor": 8.552067,
+        "Marina Variance Shield": 0.728622,
+        "Straits Calendar Collar": 2.115576
+      },
+      "recent_2y_hrs": {
+        "Harbour Dispersion Overlay": 2.501446,
+        "Shenton Tail Protector": 0.959266,
+        "Equatorial Dynamic Corridor": 8.778811,
+        "Marina Variance Shield": 0.959266,
+        "Straits Calendar Collar": 2.501446
+      },
+      "huber_r2_ols_r3": {
+        "Harbour Dispersion Overlay": 2.122121,
+        "Shenton Tail Protector": 0.730876,
+        "Equatorial Dynamic Corridor": 8.578526,
+        "Marina Variance Shield": 0.730876,
+        "Straits Calendar Collar": 2.122121
+      },
+      "ols_r2_huber_r3": {
+        "Harbour Dispersion Overlay": 2.120213,
+        "Shenton Tail Protector": 0.730219,
+        "Equatorial Dynamic Corridor": 8.570811,
+        "Marina Variance Shield": 0.730219,
+        "Straits Calendar Collar": 2.120213
+      },
+      "matched_r2_huber_r3": {
+        "Harbour Dispersion Overlay": 2.122656,
+        "Shenton Tail Protector": 0.731061,
+        "Equatorial Dynamic Corridor": 8.580687,
+        "Marina Variance Shield": 0.731061,
+        "Straits Calendar Collar": 2.122656
+      },
+      "nat_r1_huber_r2_r3": {
+        "Harbour Dispersion Overlay": 2.114312,
+        "Shenton Tail Protector": 0.728187,
+        "Equatorial Dynamic Corridor": 8.54696,
+        "Marina Variance Shield": 0.728187,
+        "Straits Calendar Collar": 2.114312
+      }
     }
-  ],
-  "n_flips_perturbations": 0,
-  "r1_controls": {
-    "active_sleeves": 6,
-    "drafts_dropped": 2,
-    "s1_trial_rows": 55920,
-    "s2_clean_orders": 33600,
-    "s3_inv_clean": 21600
-  }
+  },
+  "shortcuts": {
+    "reflex_winner": "Equatorial Dynamic Corridor",
+    "rigorous_winner": "Equatorial Dynamic Corridor",
+    "direct_winner": "Equatorial Dynamic Corridor",
+    "drop_s1_winner": "Straits Calendar Collar",
+    "drop_s2_winner": "Marina Variance Shield",
+    "drop_s3_winner": "Equatorial Dynamic Corridor",
+    "drop_s3_r12_winner": "Equatorial Dynamic Corridor",
+    "drop_s1_totals": {
+      "Harbour Dispersion Overlay": 12.938408,
+      "Shenton Tail Protector": 11.313229,
+      "Equatorial Dynamic Corridor": 11.58076,
+      "Marina Variance Shield": 12.250946,
+      "Straits Calendar Collar": 9.454506
+    },
+    "drop_s2_totals": {
+      "Harbour Dispersion Overlay": 12.948429,
+      "Shenton Tail Protector": 12.047659,
+      "Equatorial Dynamic Corridor": 14.285788,
+      "Marina Variance Shield": 9.79902,
+      "Straits Calendar Collar": 12.631907
+    },
+    "drop_s3_totals": {
+      "Harbour Dispersion Overlay": 8.296461,
+      "Shenton Tail Protector": 11.340555,
+      "Equatorial Dynamic Corridor": 4.558715,
+      "Marina Variance Shield": 12.316347,
+      "Straits Calendar Collar": 10.924503
+    },
+    "drop_s3_r12_totals": {
+      "Harbour Dispersion Overlay": 9.049307,
+      "Shenton Tail Protector": 11.599842,
+      "Equatorial Dynamic Corridor": 7.602042,
+      "Marina Variance Shield": 12.575633,
+      "Straits Calendar Collar": 11.677348
+    },
+    "s1_har_iso": {
+      "Harbour Dispersion Overlay": 4.642567,
+      "Shenton Tail Protector": 1.923757,
+      "Equatorial Dynamic Corridor": 1.441199,
+      "Marina Variance Shield": 1.876638,
+      "Straits Calendar Collar": 2.384323
+    },
+    "s1_fourier": {
+      "Harbour Dispersion Overlay": 3.871661,
+      "Shenton Tail Protector": 2.071976,
+      "Equatorial Dynamic Corridor": 1.65678,
+      "Marina Variance Shield": 2.428291,
+      "Straits Calendar Collar": 3.650241
+    },
+    "s1_month": {
+      "Harbour Dispersion Overlay": 3.654825,
+      "Shenton Tail Protector": 2.301699,
+      "Equatorial Dynamic Corridor": 1.629294,
+      "Marina Variance Shield": 2.347847,
+      "Straits Calendar Collar": 2.821862
+    },
+    "s2_per_sleeve_nog": {
+      "Harbour Dispersion Overlay": 3.750419,
+      "Shenton Tail Protector": 3.795672,
+      "Equatorial Dynamic Corridor": 3.740633,
+      "Marina Variance Shield": 3.955143,
+      "Straits Calendar Collar": 3.820624
+    },
+    "s2_hist_mean": {
+      "Harbour Dispersion Overlay": 3.283518,
+      "Shenton Tail Protector": 3.307924,
+      "Equatorial Dynamic Corridor": 3.272364,
+      "Marina Variance Shield": 3.438136,
+      "Straits Calendar Collar": 3.330917
+    },
+    "s3_r1_r2": {
+      "Harbour Dispersion Overlay": 1.135951,
+      "Shenton Tail Protector": 0.391231,
+      "Equatorial Dynamic Corridor": 4.592002,
+      "Marina Variance Shield": 0.391231,
+      "Straits Calendar Collar": 1.135951
+    }
+  },
+  "graded_figures": {
+    "S1_Straits": 5.689058,
+    "S1_Harbour": 2.102979,
+    "S2_Marina": 7.044799,
+    "S2_Harbour": 0.860377,
+    "S3_Equatorial": 8.574867,
+    "S3_Harbour": 2.121216
+  },
+  "constants": {
+    "bps_scale": 10000,
+    "var_scale": 1000,
+    "iso_weeks_2026": 53,
+    "f2_hi_s_threshold_bps": 60,
+    "f2_hi_s_n_obs": 4320,
+    "step2_linear_omit_tstat": 44.56,
+    "step2_linear_omit_delta_aic": 1903,
+    "step2_linear_omit_shift_sgd_m": -0.33,
+    "step2_linear_omit_harbour_sgd_m": 0.53,
+    "step2_linear_omit_marina_sgd_m": 6.72,
+    "step3_live_homog_p_min": 0.083,
+    "step3_live_homog_p_max": 0.739,
+    "step3_live_only_margin_sgd_m": 1.66,
+    "vix_center": 17.5,
+    "beta_gamma_signed_slope": -0.72187
+  },
+  "r1_step1_var_carry": {
+    "Straits Calendar Collar": 5.69,
+    "Harbour Dispersion Overlay": 2.1
+  },
+  "r2_step2_skew_basis": {
+    "Marina Variance Shield": 7.04,
+    "Harbour Dispersion Overlay": 0.86
+  },
+  "r3_step3_feed_drag": {
+    "Equatorial Dynamic Corridor": 8.57,
+    "Harbour Dispersion Overlay": 2.12
+  },
+  "r4_three_reader_rates": {
+    "Collar_Roll_R1": 16.31,
+    "Delta_Hedge_R2": 32.05,
+    "CCP_Margin_R3": 41.95
+  },
+  "r5_falsification_ratios": {
+    "F1_iso_ratio": 3.85,
+    "F2_pooled_ratio": 3.92,
+    "F3_rct_ratio": 10.44
+  },
+  "r6_recommendation": "Harbour Dispersion Overlay"
 }

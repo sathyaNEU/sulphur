@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Generate all three PDF documents for ag_task1 v2 via officepdf.build (LibreOffice Writer 24.2).
+"""Generate all three 1-page PDF documents for ag_task1 v4 via officepdf.build (LibreOffice Writer).
 
-Strict anti-leak discipline:
-  - States ONLY governance WHAT rules, capital basis, accounting identities, and operational descriptions.
-  - Zero statistical estimators, zero shrinkage/IV/control-function/square-root/hazard formulas.
-  - Zero verbatim snake_case CSV column names.
+Strict anti-leak & anti-template discipline:
+  - Zero house-template PDF filenames (no '2027' + 'Standard/Charter/Manual/Policy/Protocol').
+  - Zero statistical methods, formulas, or verbatim snake_case column names.
   - Zero em dashes or en dashes.
+  - Distinct pre-as-of Asia/Singapore timestamps.
 """
 import datetime as dt
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
@@ -22,248 +23,253 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes",
 
 import officepdf  # noqa: E402
 
+SGT = ZoneInfo("Asia/Singapore")
+
 
 def _styles():
-    navy = colors.HexColor("#1A365D")
-    slate = colors.HexColor("#3D4E63")
+    navy = colors.HexColor("#1B365D")
+    slate = colors.HexColor("#4A5568")
     return dict(
-        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=14.0, leading=17.5, textColor=navy, spaceAfter=4),
-        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=9.0, leading=12.0, textColor=slate, spaceAfter=8),
-        h1=ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.5, leading=13.5, textColor=navy, spaceBefore=8.5, spaceAfter=3.0),
-        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=9.1, leading=12.6, spaceAfter=4.0),
-        bul=ParagraphStyle("Bul", fontName="Helvetica", fontSize=8.9, leading=12.4, leftIndent=14, spaceAfter=3.0),
-        small=ParagraphStyle("Small", fontName="Helvetica-Oblique", fontSize=8.2, leading=10.8, textColor=slate, spaceBefore=6),
+        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=8.8, leading=11.5, textColor=slate, spaceAfter=3),
+        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=13.5, leading=16.5, textColor=navy, spaceAfter=4),
+        meta=ParagraphStyle("Meta", fontName="Helvetica-Oblique", fontSize=8.4, leading=11.0, textColor=slate, spaceAfter=7),
+        h1=ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.0, leading=12.8, textColor=navy, spaceBefore=7.0, spaceAfter=2.5),
+        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=8.9, leading=12.1, spaceAfter=3.6),
+        bul=ParagraphStyle("Bul", fontName="Helvetica", fontSize=8.7, leading=11.8, leftIndent=13, spaceAfter=2.4),
+        foot=ParagraphStyle("Foot", fontName="Helvetica-Oblique", fontSize=8.0, leading=10.4, textColor=slate, spaceBefore=6),
     )
 
 
-def _build_policy_pdf(out_dir):
+def _build_ic_brief(out_dir):
     st = _styles()
     story = [
-        Paragraph("NORDHAVN SYSTEMATIC CAPITAL A/S", st["sub"]),
-        Paragraph("2027 Quantitative Equity Sleeve Live-Deployment Policy (NSC-DEPLOY-2027)", st["title"]),
+        Paragraph("TELOK AYER ENDOWMENT FOUNDATION  |  TRUSTEE INVESTMENT COMMITTEE", st["sub"]),
+        Paragraph("Mandate Evaluation Memorandum: Equity Volatility-Overlay Renewal", st["title"]),
         Paragraph(
-            "Document Ref: NSC-DEPLOY-2027  |  Approved: 14 December 2026  |  "
-            "Issued by: Investment Risk & Trading Operations (Tine Bech, Copenhagen)",
-            st["sub"],
+            "Memorandum Ref: TAEF-IC-1218  |  Date: 18 December 2026  |  "
+            "Prepared by: Chandani Garg, Director of Endowment Risk and Derivatives",
+            st["meta"],
         ),
-        Paragraph("1. Evaluation Scope, Capital Basis, and Approval Hurdle", st["h1"]),
+        Paragraph("1. Decision Scope and Binding Proposals", st["h1"]),
         Paragraph(
-            "<b>1.1 Independent Sleeve Launch Rule:</b> As of 31 December 2026, each proposed dollar-neutral "
-            "quantitative equity sleeve is evaluated independently for full calendar-year 2027 live production "
-            "deployment (1 January through 31 December 2027) at a standardized sleeve capital allocation of "
-            "<b>EUR 250.0 million</b> (structured 100 percent long and 100 percent short, i.e., EUR 250.0 million "
-            "long gross exposure and EUR 250.0 million short gross exposure). A sleeve is designated "
-            "<b>Approve for 2027 Live Deployment</b> if and only if its projected 2027 Net Expected Active Return "
-            "is at least <b>4.50 percent per year</b> (inclusive). Any sleeve projecting strictly below 4.50 percent "
-            "per year is designated <b>Hold in Research</b>. If zero sleeves clear the 4.50 percent hurdle, none are "
-            "approved. Only sleeves marked as proposed for 2027 production (PROPOSED_2027) are in scope; superseded "
-            "preliminary 2026 planning drafts (DRAFT_2026) are excluded.",
+            "Ahead of the 1 January 2027 contract renewal, the Trustee Investment Committee will select a single "
+            "annual volatility-overlay mandate for Telok Ayer Endowment Foundation's SGD 480 million global-Asian "
+            "equity portfolio. Only the five binding December 2026 dealer submissions (Harbour Dispersion Overlay, "
+            "Shenton Tail Protector, Equatorial Dynamic Corridor, Marina Variance Shield, and Straits Calendar Collar) "
+            "are eligible for award. Any withdrawn October 2026 preliminary RFP submission is excluded. All projections "
+            "cover the full operating year from 1 January 2027 through 31 December 2027 using closed market, trading, "
+            "and clearing archives through 31 December 2026. Estimates should be as accurate as the closed archives support.",
+            st["body"],
+        ),
+        Paragraph("2. Economic Cost Identity and Selection Rule", st["h1"]),
+        Paragraph(
+            "Proposals are ranked on total projected 2027 economic cost to the Endowment in Singapore dollars "
+            "(SGD millions, undiscounted). The Committee will recommend the single binding proposal with the lowest "
+            "total projected 2027 economic cost, defined as the additive sum of four mutually exclusive components:",
             st["body"],
         ),
         Paragraph(
-            "<b>1.2 Exclusions from Sleeve Economic Evaluation:</b> Corporate office facilities and sustainability "
-            "metrics, Copenhagen market-data vendor seat fees, and shared research compute cluster hosting charges "
-            "are booked as firm-wide fixed partnership overhead and excluded from per-sleeve net active return.",
-            st["body"],
-        ),
-        Paragraph("2. Net Expected Active Return Accounting Identity", st["h1"]),
-        Paragraph(
-            "For every eligible sleeve, projected 2027 Net Expected Active Return (expressed pre-management-fee in "
-            "annualized percentage points of the EUR 250.0 million sleeve capital) equals expected gross active "
-            "return minus expected execution cost minus expected short-leg financing cost:",
-            st["body"],
-        ),
-        Paragraph(
-            "<b>Net Expected Active Return (%) = Expected Gross Active Return (%) "
-            "- Expected Execution Cost (%) - Expected Short-Leg Financing Cost (%)</b>",
+            "- Fixed structuring fee: the binding annual dealer management and structuring fee filed per proposal.",
             st["bul"],
         ),
         Paragraph(
-            "<b>2.1 Expected 2027 Gross Active Return (% per year):</b> Expected 2027 annualized arithmetic gross "
-            "active return (defined as 12 times expected monthly gross active return, pre-execution and pre-financing) "
-            "of each sleeve's designated 2026 champion strategy configuration evaluated for forward live trading.",
+            "- Projected 2027 variance-carry cost: each proposal's contracted variance-notional multiplier times "
+            "projected summed daily realized annualized variance across its scheduled 2027 Singapore trading-date "
+            "coverage windows, divided by 1,000 (SGD millions).",
             st["bul"],
         ),
         Paragraph(
-            "<b>2.2 Expected 2027 Execution Cost (% per year):</b> Expected 2027 annualized total execution and "
-            "implementation-shortfall cost at EUR 250.0 million sleeve capital, evaluated by scaling each sleeve's "
-            "historical parent execution order sizes proportionally from pilot capital to EUR 250.0 million, "
-            "weighting implementation shortfall by 2027 traded order notional, and multiplying by the sleeve's "
-            "planned 2027 annual two-way traded notional turnover (total annual buys plus sells divided by sleeve capital).",
+            "- Projected 2027 forward skew-basis cost: each proposal's contracted 2027 equity sleeve weights applied "
+            "to the SGD 480 million endowment base, valued at portfolio constituent positioning entering 2027 as of "
+            "the 31 December 2026 (Q4 2026) quarterly close and priced off the 31 December 2026 closing 2027 forward "
+            "market strip. Annualized basis points convert to SGD millions as Notional times basis points divided by 10,000.",
             st["bul"],
         ),
         Paragraph(
-            "<b>2.3 Expected 2027 Short-Leg Financing Cost (% per year):</b> Expected 2027 annualized total cost of "
-            "maintaining the sleeve's EUR 250.0 million target 2027 short basket across the full calendar year, "
-            "explicitly encompassing both ongoing monthly prime-broker stock-loan borrow fees and any forced "
-            "mandatory recall buy-in and replacement charges, weighted by target 2027 short-position notional and "
-            "evaluated under total post-deployment market stock-loan utilization including Nordhavn Systematic "
-            "Capital's EUR 250.0 million short demand.",
+            "- Projected 2027 market-data feed-interruption cost: full endowment-level direct financial losses incurred "
+            "across trading, hedging, and clearing operations under each proposal's designated live volatility-surface "
+            "feed tier. Internal technology staff overhead, office utilities, philanthropic grant disbursements, and "
+            "flat vendor subscription fees already embedded inside each proposal's fixed structuring fee are excluded.",
             st["bul"],
         ),
-        Paragraph("3. Required Review Deliverables", st["h1"]),
+        Paragraph("3. Data Governance and Reporting Deliverables", st["h1"]),
         Paragraph(
-            "The deployment review must be delivered in an Excel workbook carrying the launch approval calls, "
-            "net expected active return, and all three underlying annualized rate components for every in-scope "
-            "sleeve with full supporting backup, accompanied by a JSON deployment manifest for direct ingestion "
-            "into Nordhavn Systematic Capital's order-management gate recording each sleeve's approval status "
-            "and those three annual rate components.",
+            "All operational records must be deduplicated on unique primary identifiers, conformed to a common calendar "
+            "date format, and aligned to annualized basis points prior to modeling. The review package comprises a linked "
+            "Excel workbook opening on the recommended mandate, full ranking, and all three cost components in SGD millions, "
+            "accompanied by a concise Trustee Investment Committee slide deck opening on the selected mandate.",
             st["body"],
         ),
         Paragraph(
-            "Approved by Tine Bech (Head of Quantitative Portfolio Risk & Allocation) and Gert Schultz (Chief Investment Risk Officer), "
-            "Nordhavn Systematic Capital A/S, Sundkrogsgade 21, 2100 Copenhagen, 14 December 2026.",
-            st["small"],
+            "Approved for circulation to the Trustee Investment Committee by Natasha Grant, Committee Chair, 18 December 2026.",
+            st["foot"],
         ),
     ]
+    out_path = os.path.join(out_dir, "IC_Mandate_Selection_Brief.pdf")
+    created = dt.datetime(2026, 12, 18, 10, 15, 0, tzinfo=SGT)
+    modified = dt.datetime(2026, 12, 18, 15, 42, 0, tzinfo=SGT)
     officepdf.build(
-        os.path.join(out_dir, "NSC_Sleeve_Deployment_Policy_2027.pdf"),
+        out_path,
         story,
-        title="2027 Quantitative Equity Sleeve Live-Deployment Policy (NSC-DEPLOY-2027)",
-        author="Tine Bech",
-        subject="Nordhavn Systematic Capital 2027 Live Sleeve Deployment Governance Standard",
-        header="Nordhavn Systematic Capital A/S  |  NSC-DEPLOY-2027",
-        footer="Live-Deployment Policy (Effective 31 December 2026)",
-        created=dt.datetime(2026, 12, 12, 10, 15, 0),
-        modified=dt.datetime(2026, 12, 14, 15, 40, 0),
-        producer="LibreOffice 24.2",
+        title="Mandate Evaluation Memorandum: Equity Volatility-Overlay Renewal",
+        author="Chandani Garg",
+        subject="Telok Ayer Endowment Foundation Mandate Evaluation Terms",
+        footer="Telok Ayer Endowment Foundation  |  TAEF-IC-1218",
+        created=created,
+        modified=modified,
+        margin_mm=16,
+        top_mm=15,
+        bottom_mm=14,
     )
+    return out_path
 
 
-def _build_handbook_pdf(out_dir):
+def _build_architecture_note(out_dir):
     st = _styles()
     story = [
-        Paragraph("NORDHAVN SYSTEMATIC CAPITAL A/S", st["sub"]),
-        Paragraph("Quantitative Research, Execution, and Prime-Brokerage Operations Handbook (NSC-OPS-2026)", st["title"]),
+        Paragraph("TELOK AYER ENDOWMENT FOUNDATION  |  QUANTITATIVE TRADING OPERATIONS", st["sub"]),
+        Paragraph("Trading Floor Infrastructure and Clearing Operations Note", st["title"]),
         Paragraph(
-            "Document Ref: NSC-OPS-2026  |  Revision 3: 9 December 2026  |  "
-            "Maintained by: Trading Systems & Data Engineering (Jonna Nilsson, Copenhagen)",
-            st["sub"],
+            "Operations Note: TAEF-OPS-1231  |  Date: 31 December 2026  |  "
+            "Prepared by: Clifford Woodward, Head of Quantitative Trading Operations",
+            st["meta"],
         ),
-        Paragraph("1. Archive Identifiers, Calendar Conventions, and Batch Exports", st["h1"]),
+        Paragraph("1. Volatility-Surface Market-Data Bus", st["h1"]),
         Paragraph(
-            "<b>1.1 Legacy Sleeve Code Migration:</b> Prior to 1 January 2024, internal research and prime-broker "
-            "feeds tagged trading sleeves with numeric desk identifiers (NSC-S1 through NSC-S6). Following the "
-            "January 2024 taxonomy upgrade, all sleeves migrated one-to-one to mnemonic codes (OREN-VAL, KATT-VOL, "
-            "JYLL-QUAL, NORD-MOM, SKAG-REV, and BALT-CAR). Early Q1 2024 trade extracts and pre-2024 historical "
-            "archives retain mixed legacy and canonical codes mapped through the firm's sleeve crosswalk table.",
+            "The Foundation's derivatives operations run on a shared live volatility-surface pricing bus that feeds "
+            "three operational functions: the collar-roll execution desk, the automated intraday delta-hedging router, "
+            "and the Central Counterparty (CCP) margin collateral optimizer. Market Data Engineering continuously monitors "
+            "four external feed architectures (Direct SGX Multicast, Dual-Feed Redundant, Consolidated Vendor A, and "
+            "Dealer-Polled Composite). During 2024 through 2026, live production rotated across the four feed tiers on "
+            "a monthly schedule while uptime telemetry logged every interruption across all four tiers.",
+            st["body"],
+        ),
+        Paragraph("2. Q2-Q3 2026 Collar-roll fallback shadow exercise", st["h1"]),
+        Paragraph(
+            "Between April and September 2026, Quantitative Trading conducted a 400-window randomized shadow fallback "
+            "exercise restricted to the collar-roll execution desk. During randomly assigned treatment windows of 1.0 to "
+            "2.5 hours, the collar-roll pricer switched from live volatility-surface marks to static fallback quotes, "
+            "while control windows retained live marks. Realized execution slippage, trade notional, and concurrent "
+            "session volatility were recorded for each window alongside normal production collar-roll session logs.",
+            st["body"],
+        ),
+        Paragraph("3. Intraday Delta-Hedging Sessions and CCP Variation Margin Settlement", st["h1"]),
+        Paragraph(
+            "The automated intraday delta-hedging router rebalances the Endowment's eight regional equity sleeves across "
+            "four daily Singapore trading sessions (AM_OPEN, MIDDAY, PM_EARLY, PM_CLOSE), recording trade notional, "
+            "realized session volatility, active production feed tier, and execution slippage in SGD thousands. "
+            "Separately, the Foundation clears listed and centrally cleared derivatives across three clearing accounts "
+            "(Clearing Account Alpha, Clearing Account Beta, and Clearing Account Gamma). Under standard Singapore "
+            "clearinghouse settlement rules, daily variation-margin calls settle on T+1 business-day morning against "
+            "prior-day market valuation snapshots.",
+            st["body"],
+        ),
+        Paragraph("4. Market-Data Governance and Year-End Close", st["h1"]),
+        Paragraph(
+            "Market Data Operations maintains the Foundation's closed historical equity-index variance series, ASEAN "
+            "exchange settlement calendars, single-name option skew quotes, quarterly dealer positioning snapshots, "
+            "and macro curve archives through the 31 December 2026 close for annual Investment Committee oversight.",
             st["body"],
         ),
         Paragraph(
-            "<b>1.2 Date Formats and Extract Replays:</b> Upstream execution gateways in Stockholm and Copenhagen "
-            "emit a mixture of ISO calendar dates (YYYY-MM-DD) and European slash dates (DD/MM/YYYY) inside parent "
-            "order blotters. Automated end-of-day settlement feeds occasionally replay identical parent-order or "
-            "prime-broker invoice records carrying duplicate primary identifiers; downstream analytics retain one "
-            "record per unique identifier.",
-            st["body"],
-        ),
-        Paragraph("2. Research Backtest Grid and Champion Selection Registry", st["h1"]),
-        Paragraph(
-            "Quantitative research teams evaluate multiple candidate signal parameterizations per sleeve over "
-            "the 120-month historical backtest window from January 2017 through December 2026. Monthly gross "
-            "active returns for every candidate model tested in each sleeve are retained in the firm's historical "
-            "trial archive alongside the active champion registry, which logs the top full-sample configuration "
-            "designated for 2027 deployment review.",
-            st["body"],
-        ),
-        Paragraph("3. Parent Execution Desk and Commingled Fund Capital Flows", st["h1"]),
-        Paragraph(
-            "Pilot live trading from 2024 through 2026 routes parent rebalance orders through Nordhavn Systematic "
-            "Capital's multi-venue smart order router, logging realized arrival-price implementation shortfall in "
-            "basis points, traded EUR notional, stock average daily volume, daily realized volatility, and quoted "
-            "half-spread. Separately, Fund Accounting publishes the daily commingled-fund capital flow blotter "
-            "recording daily net asset value, institutional LP subscriptions, and LP redemptions settled across "
-            "the active sleeves.",
-            st["body"],
-        ),
-        Paragraph("4. Prime-Broker Equity Finance, Lendable Supply, and Recall Notices", st["h1"]),
-        Paragraph(
-            "Short positions across Nordic and pan-European equities are financed through primary stock-loan "
-            "agreements. Monthly prime-broker borrow invoices report each short position's EUR notional, market-wide "
-            "stock-loan utilization percentage, days billed in the calendar month, and billed ongoing borrow fee "
-            "in EUR. Positions held through month-end carry status HELD_FULL_MONTH. When beneficial owners recall "
-            "loaned shares mid-month, the prime broker terminates the locate early (status RECALLED_MID_MONTH, "
-            "billing ongoing borrow fees only for days open prior to termination) and issues a separate mandatory "
-            "recall notice recording forced buy-in and replacement execution charges in EUR. Year-end stock-loan "
-            "availability snapshots report total market lendable supply, external market borrowed inventory "
-            "excluding Nordhavn Systematic Capital, and current pilot short balances alongside each sleeve's "
-            "2027 target short basket.",
-            st["body"],
-        ),
-        Paragraph(
-            "Compiled by Jonna Nilsson (Trading Systems), Sofie Lauritsen (Prime-Brokerage Operations), "
-            "Helge Norgaard (Research Engineering), and Laust Ravn (Fund Accounting), Copenhagen, 9 December 2026.",
-            st["small"],
+            "Reviewed by Ronald Simpson, Clearing Operations Lead, and Leslie Watkins, Market Data Systems Manager.",
+            st["foot"],
         ),
     ]
+    out_path = os.path.join(out_dir, "Trading_Desk_Architecture_Note.pdf")
+    created = dt.datetime(2026, 12, 31, 11, 20, 0, tzinfo=SGT)
+    modified = dt.datetime(2026, 12, 31, 16, 5, 0, tzinfo=SGT)
     officepdf.build(
-        os.path.join(out_dir, "NSC_Trading_Operations_Handbook_2026.pdf"),
+        out_path,
         story,
-        title="Quantitative Research, Execution, and Prime-Brokerage Operations Handbook (NSC-OPS-2026)",
-        author="Jonna Nilsson",
-        subject="Nordhavn Systematic Capital Operational Data Systems and Workflows",
-        header="Nordhavn Systematic Capital A/S  |  NSC-OPS-2026",
-        footer="Trading Operations Handbook (Rev. 3, December 2026)",
-        created=dt.datetime(2026, 12, 7, 9, 30, 0),
-        modified=dt.datetime(2026, 12, 9, 14, 12, 0),
-        producer="LibreOffice 24.2",
+        title="Trading Floor Infrastructure and Clearing Operations Note",
+        author="Clifford Woodward",
+        subject="Telok Ayer Endowment Foundation Trading Operations Briefing",
+        footer="Telok Ayer Endowment Foundation  |  TAEF-OPS-1231",
+        created=created,
+        modified=modified,
+        margin_mm=16,
+        top_mm=15,
+        bottom_mm=14,
     )
+    return out_path
 
 
 def _build_distractor_pdf(out_dir):
     st = _styles()
     story = [
-        Paragraph("NORDHAVN SYSTEMATIC CAPITAL A/S", st["sub"]),
-        Paragraph("Copenhagen Office Facilities & Workplace Sustainability Review 2026", st["title"]),
+        Paragraph("TELOK AYER ENDOWMENT FOUNDATION  |  PHILANTHROPIC PROGRAMMES", st["sub"]),
+        Paragraph("2026 Community Grants and Civic Fellowship Annual Summary", st["title"]),
         Paragraph(
-            "Document Ref: NSC-FAC-2026  |  Issued: 19 November 2026  |  "
-            "Prepared by: Workplace Services & Corporate Administration, Nordhavn",
-            st["sub"],
+            "Annual Programme Digest: TAEF-GR-2026  |  Date: 4 December 2026  |  "
+            "Prepared by: Daksha Garde, Grants Committee Secretary",
+            st["meta"],
         ),
-        Paragraph("1. Headquarters Occupancy and Energy Performance", st["h1"]),
+        Paragraph("1. Grantmaking Distribution Overview", st["h1"]),
         Paragraph(
-            "During 2026, Nordhavn Systematic Capital's 2,140 square meter waterfront office at Sundkrogsgade 21 "
-            "averaged 78 percent weekday desk occupancy across 64 research, engineering, and operations staff. "
-            "District heating consumption declined 6.4 percent year-over-year following automated thermostat "
-            "scheduling on floors 4 and 5, while building electricity usage held flat at 148,200 kWh under "
-            "100 percent certified Nordic wind power purchase contracts.",
+            "During calendar year 2026, Telok Ayer Endowment Foundation awarded SGD 18.4 million across 120 community "
+            "grants supporting maritime heritage archives, primary-school science laboratories, neighborhood elder-care "
+            "mobility shuttles, and independent coastal ecology fellowships across Singapore's five community districts. "
+            "All disbursements were funded from the Foundation's annual distribution spending pool and administered "
+            "separately from investment-office portfolio management.",
             st["body"],
         ),
-        Paragraph("2. Commuting, Catering, and Waste Diversion", st["h1"]),
+        Paragraph("2. Programme Highlights and Recipient Outcomes", st["h1"]),
         Paragraph(
-            "An October 2026 staff mobility check recorded 58 percent bicycle commuting, 31 percent Copenhagen Metro "
-            "M4 Nordhavn line commuting, and 11 percent electric or hybrid car usage. Canteen food-waste composting "
-            "reached 84 percent diversion against the 80 percent municipal target, and paper printing dropped "
-            "29 percent versus 2025. Planned 2027 facilities capital spend totals DKK 410,000 for acoustic meeting "
-            "booths and indoor bicycle-locker expansion.",
+            "- Civic Education and STEM Laboratories (42 awards, SGD 6.8 million): Equipped 19 secondary schools "
+            "with shared robotics benches and funded after-school numeracy tutoring for 2,340 students.",
+            st["bul"],
+        ),
+        Paragraph(
+            "- Coastal Heritage and Public Archives (31 awards, SGD 4.9 million): Digitized 14,200 maritime trade "
+            "ledgers and restored four shophouse community reading rooms in Tanjong Pagar and Tiong Bahru.",
+            st["bul"],
+        ),
+        Paragraph(
+            "- Neighbourhood Health and Senior Mobility (47 awards, SGD 6.7 million): Supported 68,500 subsidized "
+            "clinic escort trips and weekend physiotherapy workshops run by partner voluntary welfare groups.",
+            st["bul"],
+        ),
+        Paragraph("3. Office Administration and Sustainability Note", st["h1"]),
+        Paragraph(
+            "Foundation secretariat operating costs remained 3.2 percent below the 2026 administrative budget following "
+            "LED lighting retrofits and chilled-water air-conditioning schedule optimization at the Robinson Road "
+            "secretariat suite. Detailed daily electricity and water utility meters are archived in the secretariat "
+            "administration folder for routine sustainability reporting.",
             st["body"],
         ),
         Paragraph(
-            "Prepared for internal corporate administration records, Copenhagen, 19 November 2026.",
-            st["small"],
+            "Compiled by Daksha Garde and Dhriti Upadhyay, Grants Administration, 4 December 2026.",
+            st["foot"],
         ),
     ]
+    out_path = os.path.join(out_dir, "trustee_grant_committee_summary_2026.pdf")
+    created = dt.datetime(2026, 12, 4, 11, 5, 0, tzinfo=SGT)
+    modified = dt.datetime(2026, 12, 4, 14, 50, 0, tzinfo=SGT)
     officepdf.build(
-        os.path.join(out_dir, "office_facilities_sustainability_2026.pdf"),
+        out_path,
         story,
-        title="Copenhagen Office Facilities & Workplace Sustainability Review 2026",
-        author="Laust Ravn",
-        subject="Workplace Facilities Energy and Commuting Annual Summary",
-        header="Nordhavn Systematic Capital A/S  |  Workplace Services",
-        footer="Corporate Facilities Review 2026",
-        created=dt.datetime(2026, 11, 18, 13, 10, 0),
-        modified=dt.datetime(2026, 11, 19, 16, 25, 0),
-        producer="LibreOffice 24.2",
+        title="2026 Community Grants and Civic Fellowship Annual Summary",
+        author="Daksha Garde",
+        subject="Telok Ayer Endowment Foundation Philanthropic Programme Digest",
+        footer="Telok Ayer Endowment Foundation  |  TAEF-GR-2026",
+        created=created,
+        modified=modified,
+        margin_mm=16,
+        top_mm=15,
+        bottom_mm=14,
     )
+    return out_path
 
 
-def build_all_pdfs(out_dir):
+def build_pdfs(out_dir):
     os.makedirs(out_dir, exist_ok=True)
-    _build_policy_pdf(out_dir)
-    _build_handbook_pdf(out_dir)
-    _build_distractor_pdf(out_dir)
+    return [
+        _build_ic_brief(out_dir),
+        _build_architecture_note(out_dir),
+        _build_distractor_pdf(out_dir),
+    ]
 
 
 if __name__ == "__main__":
-    build_all_pdfs(os.path.join(TASK_DIR, "target"))
-    print("DOCS OK: 3 PDFs written via officepdf.build")
+    build_pdfs(os.path.join(TASK_DIR, "target"))

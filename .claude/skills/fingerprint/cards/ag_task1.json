@@ -1,100 +1,108 @@
 {
   "task": "ag_task1",
+  "project": "sulfur",
+  "architecture": "v4",
+  "drawn": "2026-12-12",
   "domain": "quantitative-finance",
-  "subdomain": "strategy-backtesting-evaluation",
+  "subdomain": "volatility-derivatives-pricing",
   "client_domain": "quantitative-finance",
-  "niche": "systematic multi-pod equity sleeve live-deployment evaluation",
+  "niche": "Singapore charitable endowment equity-index volatility overlay mandate pricing and selection",
   "objective": "forecasting",
-  "shape": "16",
-  "answer_shape": "defined-metric",
-  "weight": "attribution",
-  "decision_type": "go_hold_or_stop",
-  "answer_unit": "set_of_items",
+  "shape": "13",
+  "answer_shape": "forecast-bands-drivers",
+  "weight": "modeling",
+  "decision_type": "pick_one_of_n",
+  "answer_unit": "named_option",
   "scoring_unit": "other",
-  "answer": "Approve OREN-VAL, KATT-VOL, and JYLL-QUAL for 2027 live production deployment (>= 4.50% net expected active return); hold NORD-MOM, SKAG-REV, and BALT-CAR in research.",
+  "answer": "Recommend Harbour Dispersion Overlay (SGD 10.03M total projected 2027 economic cost; lowest among the five binding December 2026 proposals, ahead of Equatorial Dynamic Corridor at SGD 11.58M, Shenton Tail Protector at SGD 11.94M, Straits Calendar Collar at SGD 12.66M, and Marina Variance Shield at SGD 12.91M).",
   "answer_source": "ag_task1/generator/figures.json",
   "gap": [
-    "rule",
-    "objective"
+    "time",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G14",
-    "G16",
-    "G8"
+    "G5",
+    "G6",
+    "G7"
   ],
-  "gate_g": "decomposition_attribution",
-  "calibration_form": "existing_book_actuals",
-  "stump_strategy": "population_selection",
+  "gate_g": "forecasting",
+  "calibration_form": "settled_transaction_ledger",
+  "stump_strategy": "forecast_method_backtest",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_model",
+  "context_artifact": "close_out_summary",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning all research, execution, and prime-broker ledgers, a careful analyst in a hurry takes each champion sleeve's raw backtest return (missing correlated multi-trial Winner's Curse selection bias), fits OLS or standard ML regression of realized slippage on participation rate (attenuated by endogenous algo throttling on toxic days rather than identified via external LP capital flows and integrated over skewed 2027 order sizes), and fits stock-loan borrow cost on 2026 invoiced fees alone (missing self-impact across the utilization specialness boundary and recall buy-in survivorship censoring), misclassifying three of the six sleeves.",
-  "domain_test": "Every decisive quantity is a quantitative asset-management backtest-to-live net-return estimation problem: Empirical Bayes and walk-forward post-selection shrinkage over correlated strategy search trials, LP-flow-instrumented square-root market-impact scaling to EUR 250M production clips, and prime-broker equity stock-loan utilization specialness and recall buy-in hazard; swapping sleeves for clinics or buses destroys every financial mechanism.",
+  "analyst_test": "After cleaning mixed dates, duplicate export ticks, and basis-point vs decimal unit rows, a careful analyst in a hurry fits ISO-week or Fourier HAR-RV seasonal variance models (missing the 2026 53-ISO-week rollover and floating Lunar New Year, MAS policy, and semi-annual index-rebalance jumps crossing 2027 coverage windows, picking Straits Calendar Collar), screens eight macro curves in pooled, sleeve-FE, or static-constituent panels where rotating 50/50 long-gamma and short-gamma constituents cancel rate-carry skew beta to near zero (picking Marina Variance Shield), and prices volatility-feed outage drag solely from the clean 2026 randomized collar-roll shadow pilot (missing simultaneous session-level delta-hedging slippage and T+1 CCP fallback margin add-ons, picking Equatorial Dynamic Corridor).",
+  "domain_test": "Every decisive quantity is native Singapore institutional volatility-derivatives pricing in SGD millions: decomposing 2021-2026 daily realized variance into continuous HAR-RV diffusion plus floating Lunar New Year, MAS Monetary Policy Statement, and semi-annual index-rebalance jump variance across 2027 option coverage windows; estimating constituent-level dealer-gamma-signed forward skew-carry basis off the 31 Dec 2026 SORA-SOFR forward strip; and summing live volatility-surface feed interruption losses across collar-roll execution, intraday session delta-hedging, and T+1 CCP variation margin; swapping derivatives pricing for clinics or warehouses breaks every financial mechanism.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:correlated_trial_eb_flow_iv_impact_borrow_crossing",
+  "layer2_pattern": "own:event_jump_calendar_shift_gamma_signed_skew_multi_reader_feed_outage",
   "layer1": [
     "mixed_date_formats",
-    "re_keyed_identifiers",
     "duplicate_rows",
-    "superseded_versions"
+    "unit_inconsistency"
   ],
-  "stakeholder_role": "Head of Quantitative Portfolio Risk & Allocation",
+  "stakeholder_role": "Director of Endowment Risk and Derivatives",
   "role_family": "portfolio_manager",
-  "forum": "executive_team",
-  "forcing_event": "vote_or_meeting",
-  "org_family": "professional_services",
+  "forum": "trustees_or_governors",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "foundation_or_funder",
   "world": {
-    "geography": "Denmark (Copenhagen, fictional quantitative research partnership Nordhavn Systematic Capital A/S)",
-    "currency": "EUR",
-    "org_type": "systematic multi-pod quantitative research and investment advisory partnership",
+    "geography": "Singapore (fictional Telok Ayer Endowment Foundation, SGD 480 million global-Asian equity endowment)",
+    "currency": "SGD",
+    "org_type": "independent charitable endowment foundation",
     "invented_names": [
-      "Nordhavn Systematic Capital A/S",
-      "NORD-MOM",
-      "SKAG-REV",
-      "OREN-VAL",
-      "BALT-CAR",
-      "KATT-VOL",
-      "JYLL-QUAL"
+      "Telok Ayer Endowment Foundation",
+      "Harbour Dispersion Overlay",
+      "Shenton Tail Protector",
+      "Equatorial Dynamic Corridor",
+      "Marina Variance Shield",
+      "Straits Calendar Collar"
     ],
     "people": [
-      "Tine Bech",
-      "Gert Schultz",
-      "Jonna Nilsson",
-      "Sofie Lauritsen",
-      "Helge N\u00f8rgaard",
-      "Laust Ravn"
+      "Chandani Garg",
+      "Daksha Garde",
+      "Dhriti Upadhyay",
+      "Dipta Ganguly",
+      "Clifford Woodward",
+      "Ronald Simpson",
+      "Natasha Grant",
+      "Leslie Watkins"
     ]
   },
   "spine": {
-    "file": "research_backtest_trials_2017_2026.csv",
-    "rows": 55920,
-    "entity": "one candidate strategy configuration month of historical backtest gross return",
-    "grain": "sleeve x candidate_model x month",
+    "file": "delta_hedge_session_fills_2024_2026.csv",
+    "rows": 24000,
+    "entity": "one intraday equity-sleeve delta-hedge execution session",
+    "grain": "sleeve x trading_date x session_window",
     "source": "synthetic"
   },
   "deliverables": [
-    "nsc_sleeve_deployment_review_2027.xlsx",
-    "nsc_sleeve_deployment_manifest_2027.json"
+    "telok_ayer_2027_overlay_cost_model.xlsx",
+    "telok_ayer_2027_overlay_ic_deck.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "whether",
-  "driver": "Each candidate strategy's forward net return combines three unobservable deployment adjustments across disjoint archives: historical champion returns suffer Winner's Curse across varying numbers of correlated search trials that require covariance-aware Empirical Bayes or walk-forward post-selection shrinkage; realized pilot execution slippage is attenuated by endogenous order-size throttling unless instrumented with external capital inflows and integrated over skewed production clip sizes; and short-leg financing costs jump nonlinearly when production short demand pushes utilization across the specialness boundary while high-fee positions are censored out of ongoing invoices by mandatory recalls.",
-  "driver_concrete": "Each Nordhavn Systematic Capital equity sleeve's 2027 net annualized active return at EUR 250M against the inclusive 4.50% launch hurdle equals (1) correlated-trial Empirical Bayes / walk-forward debiased gross alpha from 2019-2026 multi-trial backtests, minus (2) external LP-flow-instrumented square-root market-impact cost integrated over skewed 2027 clip sizes, minus (3) post-footprint prime-broker borrow and mandatory recall buy-in cost across the ~80% lendable-supply specialness crossing.",
-  "stump": "Careful solvers trust raw champion backtests or naive independent-trial penalties (misclassifying NORD-MOM and OREN-VAL), fit endogenous OLS slippage curves or linear participation extrapolations (misclassifying SKAG-REV and KATT-VOL), and carry historical GC borrow fees flat or omit recall censoring and own-footprint utilization crossing (misclassifying BALT-CAR).",
+  "question_form": "which",
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "evaluate",
+    "deliverable set": "pptx+xlsx"
+  },
+  "driver": "Selecting the lowest-cost 2027 volatility-overlay mandate turns on three separate forecasting failures across disjoint trading, market-curve, and clearing archives: floating Lunar New Year, policy-statement, and index-rebalance variance jumps smear across ISO-week grids and cross 2027 option window boundaries after the 53-week 2026 rollover; opposite-signed dealer-gamma constituent skew sensitivities cancel to zero in pooled and sleeve-level panels until linked to quarterly constituent gamma balances and evaluated on the 31 Dec 2026 forward strip; and a randomized 2026 fallback pilot prices only the collar-roll desk while production volatility-surface outages simultaneously inflict session-level delta-hedging slippage and T+1 clearinghouse margin add-ons.",
+  "driver_concrete": "Telok Ayer Endowment Foundation picks the single 2027 volatility-overlay mandate with lowest total projected 2027 economic cost (SGD M), summing fixed structuring fee plus (1) event-date-anchored continuous-plus-jump variance-carry cost across each mandate contracted 2027 date windows, (2) constituent dealer-gamma-signed forward skew-basis cost valued at the 31 Dec 2026 forward rate-carry strip, and (3) three-consumer live volatility-surface feed interruption loss across collar-roll execution, intraday session delta-hedging, and T+1 CCP fallback margin add-ons.",
+  "stump": "Careful solvers fit ISO-week or Fourier HAR-RV variance models (picking Straits Calendar Collar), fit pooled, sleeve-FE, or static-constituent panel models on macro curves without linking quarterly constituent dealer-gamma signs (picking Marina Variance Shield), and scale the 2026 collar-roll randomized shadow pilot without measuring session-matched delta-hedging slippage and T+1 CCP margin add-ons (picking Equatorial Dynamic Corridor), while only fixing all three identifies Harbour Dispersion Overlay (climbing from dead last #5 naively to #1).",
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
-    "causal-reasoning",
+    "forecasting",
     "modeling",
+    "causal-reasoning",
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed research trial, parent execution, LP flow, and prime-broker borrow/recall archives; R2 selection-adjusted 2027 gross alpha per sleeve; R3 causal EUR 250M execution and market-impact drag per sleeve; R4 post-footprint short-borrow and recall drag per sleeve; R5 2025-2026 held-out native-unit falsification checks; R6 2027 live deployment approve/hold call per sleeve.",
+  "results": "R1 conformed daily variance, constituent option basis, dealer gamma inventory, intraday delta-hedge, and CCP margin archives; R2 event-date-anchored 2027 variance-carry cost per mandate; R3 dealer-gamma-signed 2027 forward skew-basis cost per mandate; R4 three-consumer 2027 volatility-feed interruption cost per mandate; R5 2025-2026 held-out falsification checks F1-F3; R6 recommended lowest-cost 2027 overlay mandate and full ranking.",
   "lineage": [
     {
       "architecture": 1,
@@ -136,6 +144,88 @@
         ]
       },
       "shell": "how-much | question-first | csv+xlsx"
+    },
+    {
+      "architecture": 2,
+      "fate": "redesign_v2_not_stumped_75_of_100 (platform run 2026-12-11, 55m, 189 resources: cracked S1 correlated-trial EB and S3 1D utilization specialness hinge; S2 stumped on LP-flow IV but q_unscaled independence let WLS+A/sqrt(Q) leak Y=0.48 and keep SKAG-REV Hold; replaced S1 & S3 completely and hardened S2 with Q=adv*pov impact-budget throttling)",
+      "driver": "Each candidate strategy's forward net return combines three unobservable deployment adjustments across disjoint archives: historical champion returns suffer Winner's Curse across varying numbers of correlated search trials that require covariance-aware Empirical Bayes or walk-forward post-selection shrinkage; realized pilot execution slippage is attenuated by endogenous order-size throttling unless instrumented with external capital inflows and integrated over skewed production clip sizes; and short-leg financing costs jump nonlinearly when production short demand pushes utilization across the specialness boundary while high-fee positions are censored out of ongoing invoices by mandatory recalls.",
+      "skeleton": {
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "scored_on_selection_data",
+          "marginal_not_average",
+          "response_at_crossing_point"
+        ],
+        "mechanisms": [
+          "correlated_trial_empirical_bayes_selection_shrinkage",
+          "endogenous_throttling_lp_flow_iv_sqrt_impact",
+          "post_footprint_stock_loan_specialness_crossing_and_recall_censoring"
+        ],
+        "detection": [
+          "selection_rule_in_the_record",
+          "natural_experiment_in_record",
+          "residual_by_subgroup",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "shrinkage_or_credibility_weighting",
+          "instrument_outside_shock",
+          "measure_response_shape_from_events",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "test_or_trial_register",
+          "primary_record",
+          "exogenous_long_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "whether | each | xlsx"
+    },
+    {
+      "architecture": 3,
+      "fate": "retired_pre_push_2026_12_11_rules (Caledonia Quantitative Partners LLP Edinburgh GBP v3 passed Stage 4 CLEAR + DETERMINISTIC/APPROVE locally, held pre-push when 2026-12-11 rules closed OS-19 route_pre_emption, own-approved reuse, and 6-tell house template)",
+      "driver": "Each candidate sleeve's forward net return combines three unobservable structural adjustments across disjoint archives: rising cross-sectional equity dispersion cancels historical small/mid-cap pilot AUM capacity decay in 1D and two-way month-FE checks until dispersion and tier float are estimated jointly; impact-budget smart-router participation throttling on toxic days attenuates every observational slippage fit into a smooth monotonic curve until instrumented with external institutional capital flows; and discontinuing the prime broker's front-loaded internal cross pool exposes surviving short positions to a steep late-duration external recall hazard that status-quo CIF, naive row deletion, and constant-hazard exponential models all understate.",
+      "skeleton": {
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "cancellation_of_offsetting_effects",
+          "endogenous_supply_instrument",
+          "route_pre_emption"
+        ],
+        "mechanisms": [
+          "grinold_cross_sectional_dispersion_confounded_tier_float_capacity_decay",
+          "impact_budget_router_throttling_lp_flow_iv_sqrt_impact",
+          "counterfactual_removal_discontinued_internal_cross_competing_recall_hazards"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "natural_experiment_in_record",
+          "residual_by_subgroup",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "fixed_plus_covariate_fit",
+          "instrument_outside_shock",
+          "competing_risks_estimator",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "second_grain_source",
+          "primary_record",
+          "exogenous_long_record",
+          "event_timeline",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "which | the | json+xlsx"
     }
   ],
   "lineage_shells": [
@@ -143,57 +233,60 @@
       "question form": "how-much",
       "second-sentence opener": "provide",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "each",
+      "deliverable set": "xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "the",
+      "deliverable set": "json+xlsx"
     }
   ],
   "differentiation": {},
   "skeleton": {
-    "decision_form": "go_hold_stop_on_figure",
-    "answer_pattern": "naive_set_swaps_members",
+    "decision_form": "rank_n_name_one",
+    "answer_pattern": "naive_leader_drops_winner_climbs",
     "lessons": [
-      "scored_on_selection_data",
-      "marginal_not_average",
-      "response_at_crossing_point"
+      "calendar_grid_shift",
+      "customer_specific_response",
+      "experiment_reaches_one_reader"
     ],
     "mechanisms": [
-      "correlated_trial_empirical_bayes_selection_shrinkage",
-      "endogenous_throttling_lp_flow_iv_sqrt_impact",
-      "post_footprint_stock_loan_specialness_crossing_and_recall_censoring"
+      "sgx_floating_event_jump_variance_53_week_calendar_shift",
+      "dealer_gamma_inventory_signed_cross_sleeve_skew_basis",
+      "multi_consumer_vol_surface_outage_hedging_and_t1_ccp_margin_drag"
     ],
     "detection": [
-      "selection_rule_in_the_record",
-      "natural_experiment_in_record",
       "residual_by_subgroup",
-      "back_test_on_held_out_period"
+      "second_source_at_other_grain",
+      "back_test_on_held_out_period",
+      "natural_experiment_in_record"
     ],
     "moves": [
-      "shrinkage_or_credibility_weighting",
-      "instrument_outside_shock",
-      "measure_response_shape_from_events",
+      "rekey_profile_to_event_dates",
+      "stratify_by_mix_and_reweight_to_target",
+      "add_each_readers_loss_from_its_own_record",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
-      "governing_standard",
-      "test_or_trial_register",
+      "decision_minute",
+      "shortlist_or_candidates",
       "primary_record",
-      "exogenous_long_record",
+      "calendar_or_closures",
       "second_grain_source",
-      "schedule_or_plan",
+      "exogenous_long_record",
+      "test_or_trial_register",
       "unused_distractor"
     ]
   },
-  "project": "sulfur",
-  "architecture": "v2",
-  "drawn": "2026-12-10",
-  "shell": {
-    "question form": "whether",
-    "second-sentence opener": "since",
-    "deliverable set": "xlsx"
-  },
-  "one_fact_test": "Naming correlated search selection rescues only Step 1 (1 of 6 results, +25 pts); coded one-fact shortcuts (raw-M independent DSR crushing OREN-VAL, causal linear-in-POV IV crushing KATT-VOL, post-footprint invoice spline with flat recall approving BALT-CAR) all fail the launch call and keep <= 50% (S1) or 0% (S2, S3) of their own step.",
+  "one_fact_test": "Naming any single mechanism rescues at most 1 of 6 results, while coded 1-step shortcuts (pooling all 9 holidays on S1, using historical average gamma on S2, adding only Reader 2 without T+1 Reader 3 on S3) each miss the call and keep 0% of their own step.",
   "strategy_label": "WORKS IN FORM",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "mechanism_source": "design_note",
-  "notes": "Level 5 on 2026-12-07 v6 spec: 3 strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) on 3 zero-build open lessons (scored_on_selection_data, marginal_not_average, response_at_crossing_point) on distinct axes (who, what, against). CORE PASS level 5 and AUDIT PASS on seed 2711 (0/3360 Cartesian flips, min per-sleeve margin/spread 2.61x, min Cartesian margin 1.002 pp, 12/12 ae23e84 PASS, composite F1-F3 4.65x-7.11x).",
-  "registered": "2026-12-10T23:52:57Z"
+  "notes": "v4 fresh non-templated redesign under 2026-12-11 rules: Singapore charitable endowment (foundation_or_funder, SGD) quantitative volatility-derivatives-pricing forecasting task across 3 zero-use open lessons (calendar_grid_shift, customer_specific_response, experiment_reaches_one_reader). 0/6 house-template tells, 0 BLOCK on guard.py & skeleton.py (severity none), CORE PASS level 5 and AUDIT PASS on seed 4109 (0/2,744 Cartesian flips, min margin +1.346 SGD M, 21/21 frontier adversarial attacks stumped, F1=3.85x, F2=3.92x, F3=10.44x).",
+  "registered": "2026-12-12T01:42:00Z"
 }
