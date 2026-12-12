@@ -1,171 +1,117 @@
 {
-  "as_of": "2027-05-10",
-  "decision": "Deciding whether Caledonian Grid Transmission Ltd should exercise its GBP 12.00 million synchronous-condenser call-off option in each core Winter 2027/28 four-week operating period (1 November 2027 to 19 March 2028) at GBP 17,000 per MWh VoLL, or leave all periods uncontracted",
+  "task": "task22",
+  "as_of": "2027-03-15",
+  "decision": "2028 ARERA TIQE standby restoration readiness tier assignment (Activate, Hold, Defer) across Rete Elettrica Padana S.p.A.'s five northern Italian 20 kV provincial operating areas.",
   "deliverables": [
-    "caledonian_winter28_conformed_eue.csv",
-    "caledonian_winter28_reliability_pack.xlsx"
+    "rete_padana_2028_readiness_tiers.csv",
+    "rete_padana_2028_reliability_workbook.xlsx"
   ],
   "distractor_files": [
-    "substation_ester_oil_inventory.xlsx",
-    "helicopter_line_patrol_log_fy26_fy27.csv"
+    "substation_sf6_gas_inventory_2026.csv",
+    "fleet_aerial_bucket_inspections_2026.csv"
   ],
   "stated_inputs": [
-    "12.00",
-    "12",
-    "17,000",
-    "17000",
-    "0.017",
-    "10",
-    "1",
-    "19",
-    "28",
-    "29",
-    "30",
-    "140",
-    "4",
-    "5",
-    "52",
-    "53",
-    "209",
-    "261",
-    "31",
-    "34",
-    "35",
-    "38",
-    "39",
-    "42",
-    "43",
-    "46",
-    "47",
-    "50",
-    "132",
-    "275",
-    "400",
-    "11",
-    "0.05",
-    "0.00",
-    "1997",
-    "2023",
-    "2024",
-    "2025",
+    "36.0",
+    "48.0",
+    "2028",
     "2026",
-    "2027",
-    "2028"
+    "480,000",
+    "540,000",
+    "340,000",
+    "260,000",
+    "420,000",
+    "120",
+    "1.5",
+    "6.0",
+    "1.0",
+    "3.0",
+    "4.0"
   ],
-  "field_terms": [
-    "Caledonian",
-    "Ofgem",
-    "VoLL",
-    "GBP",
-    "MWh",
-    "SCADA",
-    "RIIO",
-    "BSP",
-    "DNO",
-    "CHP",
-    "ALS",
-    "G59",
-    "G99",
-    "generator",
-    "cogenerator",
-    "LiDAR"
-  ],
+  "field_terms": [],
   "files": {
-    "bsp_live_winter_faults_fy24_fy27.csv": {
-      "covers": "FY2023/24 through FY2026/27 unplanned live winter Bulk Supply Point fault log with switching mode, wind share, CHP load factor, voltage sag, and BSP unserved energy",
-      "pulled": "2027-04-28",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "ami_blind_verification_2023_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-03-04",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2023 to 2026 independent 2G smart-meter last-gasp and restoration-gasp verification durations on pilot substations."
     },
-    "bsp_register.csv": {
-      "covers": "Scottish Bulk Supply Point register with rated load, bus impedance weakness index, and baseline winter fault rate",
-      "pulled": "2027-04-14",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "call_center_tickets_2023_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-02-23",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2023 to 2026 provincial call-center overhead trouble-ticket intake log with customer-minutes, caller counts, and export status."
     },
-    "bsp_soft_transfer_pilot_2024_2025.csv": {
-      "covers": "2024 to 2025 planned soft-transfer Bulk Supply Point switching trial records comparing ALS_FR and MANUAL restoration arms",
-      "pulled": "2025-05-19",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "crew_dispatch_tickets_2023_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-02-24",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2023 to 2026 overhead field-crew dispatch work-order register with crew customer-minutes, repaired phase, and depot."
     },
-    "caledonian_winter28_adequacy_brief.pdf": {
-      "covers": "Winter 2027/28 synchronous-condenser adequacy brief defining core winter operating periods, GBP 17,000/MWh VoLL valuation, GBP 12.00M option fee, system boundaries, and archive status rules",
-      "pulled": "2027-05-10",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "desk_audit_reconciliations_2023_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-03-02",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2023 to 2026 post-event provincial OMS workstation desk reconciliation durations for audited underground outages."
     },
-    "corridor_outages_fy24_fy27.csv": {
-      "covers": "FY2023/24 through FY2026/27 four-week historical winter HV corridor thermal-overload unserved energy and transfer shift archive",
-      "pulled": "2027-04-24",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "feeder_automation_register.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-02-20",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "Master register of 120 automated 20 kV feeders listing tier, physical attributes, 2028 customer and fault forecasts, manual restoration excess, and polling/TTL schedules."
     },
-    "dno_embedded_cogen_fault_log_fy24_fy27.csv": {
-      "covers": "FY2023/24 through FY2026/27 unplanned live winter fault event log for DNO-connected embedded CHP and biomass units recording trips and restoration outage MWh",
-      "pulled": "2027-04-29",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "fleet_aerial_bucket_inspections_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-02-11",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2026 provincial utility aerial bucket-truck hydraulic and dielectric safety certification inspection ledger."
     },
-    "dno_embedded_cogen_register.csv": {
-      "covers": "DNO-connected embedded 11 kV industrial CHP and biomass unit register keyed to parent Bulk Supply Point, protection relay class, and rated MW",
-      "pulled": "2027-04-16",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "flisr_fault_history_2025_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-02-28",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2025 to 2026 automated feeder FLISR fault event history under the 1.5-hour polling and 6.0-hour cache validity configuration."
     },
-    "helicopter_line_patrol_log_fy26_fy27.csv": {
-      "covers": "FY2025/26 through FY2026/27 routine aerial LiDAR and infrared helicopter overhead line inspection flight log",
-      "pulled": "2027-04-30",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "legacy_overhead_linkage_2023_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-02-25",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2023 to 2026 nightly four-attribute overhead ticket-to-work-order linkage extract across five provincial operating areas."
     },
-    "hv_bus_scada_weekly_fy24_fy27.csv": {
-      "covers": "FY2023/24 through FY2026/27 weekly winter sending-bus SCADA load and generation readings across Scottish HV transmission corridors",
-      "pulled": "2027-04-26",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "operating_plan_2028.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-02-19",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2028 provincial operating plan with planned served customer PODs, overhead and cable network exposure growth factors, and TIQE readiness bounds."
     },
-    "hv_corridor_register.csv": {
-      "covers": "Active Scottish 132 kV, 275 kV, and 400 kV transmission corridor asset register with route length, thermal rating, regional band, and commissioning date",
-      "pulled": "2027-04-12",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "rete_padana_2028_reliability_circular.pdf": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-03-08",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2028 ARERA TIQE Standby Restoration Readiness Circular REP-TIQE-2028-04 defining scope, exposure components, tier thresholds, polling-tick freshness rule, and deliverables."
     },
-    "noncorridor_outages_weekly_fy24_fy27.csv": {
-      "covers": "FY2023/24 through FY2026/27 weekly regional non-corridor N-1 forced-outage unserved energy archive keyed by operating year and operating week",
-      "pulled": "2027-04-22",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "rtu_heartbeat_log_2025_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-02-27",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2025 to 2026 sequential 1.5-hour SCADA remote terminal unit heartbeat polling archive across 120 automated 20 kV feeders."
     },
-    "operating_calendar_fy24_fy28.csv": {
-      "covers": "FY2023/24 through FY2027/28 Scottish utility operating calendar mapping all 261 operating weeks (including 53-week FY2026/27) to Monday-Sunday dates",
-      "pulled": "2027-03-18",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "substation_fpi_phase_log_2023_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-02-26",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2023 to 2026 substation three-phase fault-passage indicator relay trip phase and fault current telemetry log."
     },
-    "scotland_met_daily_1997_2027.csv": {
-      "covers": "30-year daily calendar-dated Scottish Met Office frost degree-days and peak wind gusts across four regional weather zones (April 1997 to April 2027)",
-      "pulled": "2027-04-19",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "substation_sf6_gas_inventory_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-01-28",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2026 substation SF6 switchgear gas pressure inspection and cylinder top-up maintenance ledger."
     },
-    "substation_ester_oil_inventory.xlsx": {
-      "covers": "Substation dielectric ester oil drum stock ledger, laboratory moisture tests, and supplier replenishment invoices across Scottish maintenance depots",
-      "pulled": "2027-05-04",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
-    },
-    "winter28_bsp_operating_outlook.csv": {
-      "covers": "Filed Winter 2027/28 Bulk Supply Point operating outlook specifying expected winter faults, load factor, wind share, and CHP load factor per period",
-      "pulled": "2027-05-07",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
-    },
-    "winter28_corridor_transfer_outlook.csv": {
-      "covers": "Filed Winter 2027/28 four-week signed corridor transfer shift schedule across Scottish HV circuits",
-      "pulled": "2027-05-06",
-      "source": "Simulated Scottish high-voltage transmission reliability, SCADA telemetry, meteorology, Bulk Supply Point trial, and DNO embedded generation operational records for Caledonian Grid Transmission Ltd.",
-      "license": "proprietary, internal Scottish transmission operations and adequacy simulation"
+    "underground_oms_provisional_2023_2026.csv": {
+      "source": "Simulated operational export for Rete Elettrica Padana S.p.A. (northern Italian 20 kV electricity distribution network, Italy; no external third-party files).",
+      "pulled": "2027-03-01",
+      "license": "Proprietary operational dataset (Rete Elettrica Padana S.p.A., internal use)",
+      "covers": "2023 to 2026 underground 20 kV cable and ring-main switchgear provisional OMS interruption register across non-AMI and 2G AMI pilot sites."
     }
   }
 }

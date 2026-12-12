@@ -1,68 +1,50 @@
 {
   "task": "task22",
-  "status": "DESIGN",
+  "status": "BUILD",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 2,
-  "stage_name": "design",
+  "stage": 3,
+  "stage_name": "build",
   "updated": "2026-12-12",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Exercise the GBP 12.00M synchronous-condenser call-off option in three of five core Winter 2027/28 operating periods: P08_Nov (Net VoLL GBP 15.96M), P10_Jan (GBP 15.41M), and P12_Mar (GBP 15.50M) for a total standby commitment of GBP 36.00M; leave P09_Dec (GBP 9.20M) and P11_Feb (GBP 6.46M) uncontracted; rejecting the inverted GBP 12.00M call (P09_Dec only) filed by both the direct raw route and the strongest standard route",
-  "chain": "R1 420 HV corridors conformed to weekly sending-bus SCADA and 209 operating weeks mapped to exact calendar dates (exact foundation); R2 independent step 1 (hard, S1, 25): Winter 2027/28 HV corridor thermal-overload VoLL exposure E1 by period (GBP M); R3 independent step 2 (hard, S2, 25): Winter 2027/28 date-anchored non-corridor N-1 forced-outage VoLL exposure E2 under 30-year Met Office normal weather by period (GBP M); R4 independent step 3 (hard, S3, 25): Winter 2027/28 net ALS/FR interface reliability relief E3 after embedded DNO co-generator sag cascades by period (GBP M); R5 historical out-of-time validation F1/F2/F3; R6 recommendation (15): Winter 2027/28 synchronous-condenser call-off schedule",
+  "call": "Set 2028 ARERA TIQE standby restoration readiness tiers to Activate in Bergamo (54.08 min/cust/yr) and Verona (53.12), Hold in Brescia (43.51) and Modena (41.33), and Defer in Novara (29.12), rejecting the wrong calls filed by the direct/reflex route (Defer Bergamo, Defer Brescia, Hold Modena, Defer Novara, Hold Verona) and the rigorous standard route (Defer Bergamo, Defer Brescia, Hold Modena, Defer Novara, Defer Verona)",
+  "chain": "R1 conformed 2023-2026 overhead ticket feeds, 2025-2026 1.5h RTU heartbeat logs, and 2023-2026 underground cable audit registers (10 pts IF); R2 independent step 1 (hard, S1, 25): 2028 overhead outage SAIDI E1 recovering storm-day coincidental false merges; R3 independent step 2 (hard, S2, 25): 2028 FLISR stale-RTU manual-restoration excess SAIDI E2 under 1.0h polling and 3h/4h cache-TTL schedule; R4 independent step 3 (hard, S3, 25): 2028 underground-cable outage SAIDI E3 after decompressing OMS desk-audit anchoring via 2G AMI overlap; R5 held-out 2026 contrast validation F1/F2/F3 (support); R6 recommendation (15): 2028 readiness tier per northern Italian operating area",
   "architecture": 9,
   "loops": 0,
   "level": 5,
   "precut": {
     "date": "2026-12-12",
     "exit": 0,
-    "note": "PASS  task22: 118 checks, 0 FAIL, 0 WARN (Stage-3 full build: checks.py SF1-SF16 asserted, effort.py level 5 PASS, core.py CORE PASS level 5, construction_tells.py 0 FAIL / 0 WARN, voice-check.py 29/29 PASS)"
+    "note": "PASS  task22: 118 checks, 0 FAIL, 0 WARN (Stage-3 checks.py and effort.json verified; core.py 37/37 CORE PASS level 5, voice-check.py PASS, 0 closed strategies, 0/6 house-template tells)"
   },
   "core": {
     "file": "generator/core.py",
-    "architecture": 8,
-    "seed": 22801,
+    "architecture": 9,
+    "seed": 22902,
     "exit": 0,
-    "corelib": "CORE PASS level 5  task22 architecture 8: Caledonian Grid Winter 2027/28 condenser call-off (seed 22801)",
-    "last_line": "CORE PASS level 5  task22 architecture 8: Caledonian Grid Winter 2027/28 condenser call-off (seed 22801)",
-    "profile": "pairs",
-    "steps": "3 all-hard independent steps, five graded period figures each: R1 S1 (HV corridor thermal-overload VoLL exposure E1, 25); R2 S2 (date-anchored non-corridor forced-outage VoLL exposure E2, 25); R3 S3 (net ALS/FR interface reliability relief E3 after DNO co-generator cascade, 25)",
-    "earns": "one hard step lost 75 (call holds with >=2x spread room under profile pairs); any two hard steps lost 35; any one stump fixed alone 35; reflex 10; rigorous 10; cutoff 10 (all 6 additional cutoff settings wrong); generous 15; hedge 20; 16 aligned variants and 3,375/3,375 Cartesian combinations hold the call; 5/5 multi-seed pass (22801..22805)"
+    "corelib": "CORE PASS level 5  task22 architecture 9: Rete Elettrica Padana 2028 TIQE readiness dials (seed 22902)",
+    "last_line": "CORE PASS level 5  task22 architecture 9: Rete Elettrica Padana 2028 TIQE readiness dials (seed 22902)",
+    "profile": "each",
+    "steps": "3 all-hard independent steps, five graded operating-area figures each (5 pts each = 25/step): R1 S1 (overhead linkage false-merge SAIDI E1, 25); R2 S2 (FLISR stale-RTU cache-TTL CTMC SAIDI E2, 25); R3 S3 (underground cable OMS-anchored audit decompression SAIDI E3, 25)",
+    "earns": "one hard step lost 60 (each single drop flips its own open area: Bergamo, Verona, Brescia); any two hard steps lost 35; any one stump fixed alone 35; reflex 10; rigorous 10; calibrated 10; cutoff 15 (all 6 additional cutoff settings wrong); generous 20; hedge 15; 17 aligned variants and 3,375/3,375 Cartesian combinations hold the call (min margin 4.00 min/cust/yr, 0/6 +/-20% forcing flips); 5/5 consecutive seeds (22901..22905) pass 37/37 CORE PASS level 5 with 0/16,875 Cartesian flips"
   },
   "duplicate_check": {
-    "heart": "PASS (guard.py heart, 0 BLOCK, 0 WARN, max driver cosine 0.07, 2026-12-12)",
-    "skeleton": "PASS (skeleton.py check, 0 BLOCK, 0 WARN, severity none against every card, lineage entry, and client example; decision_form=reconciled_record_or_table, answer_pattern=no_single_correction_clears, lessons=customer_specific_response + calendar_grid_shift + experiment_reaches_one_reader, 0 closed strategies, 0 Fellow-ID reuse)",
+    "heart": "PASS (guard.py heart, 0 BLOCK, max driver cosine 0.04, 2026-12-12)",
+    "skeleton": "PASS (skeleton.py check, 0 BLOCK, severity none against every card, lineage entry, and client example; decision_form=go_hold_stop_on_figure, answer_pattern=shortcuts_land_on_distinct_wrong_answers, lessons=coincidental_agreement_joint_frequencies + served_state_outlives_source_failure + anchored_second_reading, 0 closed strategies, 0 Fellow-ID reuse)",
     "registered": "2026-12-12",
-    "surface": "PASS (guard.py surface, 50 builds / 49 pairs screened, 0 promoted, max surface=0.101, 0 unplanned people, 0/6 house-template tells, 2026-12-12)"
+    "surface": "PASS (guard.py surface, exit 0, 0 promoted, max surface 0.087, 0 unplanned people, 0/6 house-template tells, 2026-12-12)"
   },
   "leak": {
-    "verdict": "PASS",
+    "verdict": "REVIEW (mechanical only; 0 LEAK, 1 benign REVIEW line on province/utility nouns in circular PDF; pending Stage 4 isolated leak-reader)",
     "date": "2026-12-12",
-    "leak_py": "REVIEW (0 LEAK, 3 harmless REVIEW lines documented in DESIGN_NOTE.md Pre-ship check: PDF scope nouns, PDF Table 1 period weeks, operating_calendar_fy24_fy28.csv forward FY2027/28 dates; --asof 2027-05-10)",
-    "reader_pass": 2,
-    "reader": "PASS (0 leaks; Questions 1-6 clean; all 3 REVIEW lines ruled harmless after single-pass Section 6 trim and scotland_met_daily_1997_2027.csv chronological interleaving)",
-    "report": "task22/leak_check_report.md"
+    "note": "leak.py exit 1 (0 LEAK, 1 benign REVIEW in sweep 4, sweeps 1-3 and 5-13 clean, container gate 0 FAIL / 0 WARN); Stage 4 leak-reader pending"
   },
   "judge": {
-    "mode": "determinism",
-    "pass": 2,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "correctness": "correct",
-    "figures_checked": 26,
-    "mismatches": 0,
-    "unpinned_forks": 0,
-    "giveaways": "none",
-    "rivals_checked": "22 forks + strongest rivals + independent 15x15x15 = 3,375 Cartesian grid (0/3,375 call flips, min margin 2.604 GBP M, margin-to-spread 7.34x to 14.83x)",
-    "report": "task22/determinism_check_report_pass2.md",
-    "md5": {
-      "prompt.txt": "ae6417d89c9cab376c42cf5fbaf1c8f9",
-      "target.zip": "a302952d00c5cf09d17bf2d7fe5d6f0b",
-      "golden.zip": "fe8c6cfcc751646828f5fa167f9c12e5",
-      "submission.md": "5a55aa5d2688b2154ac0f7a93e87653d"
-    },
-    "date": "2026-12-12"
+    "mode": null,
+    "verdict": null,
+    "note": "Stage 3 BUILD complete and verified green; pending Stage 4 determinism-judge"
   },
   "paper_pair": 10.0,
   "effort": {
@@ -70,9 +52,9 @@
     "quick": 10.0,
     "careful": 10.0,
     "thorough": 100.0,
-    "one_hard_step_lost": 75.0,
+    "one_hard_step_lost": 60.0,
     "two_hard_steps_lost": 35.0,
-    "largest_hint": "The 2024-2025 soft-transfer BSP pilot held distribution bus voltage steady below 0.05 pu via a bypass busbar and omitted live-fault G59/G99 voltage-sag trips on 196 embedded DNO co-generators (rescues R4 only, 1 of 6 results, 0% of step 3 under flat-average shortcut)"
+    "largest_hint": "Any single hard step mechanism named rescues at most 1 of 6 results (+25 pts on reflex -> 35/100), leaving 4 dependent steps and 0% step credit under coded 1-step post-hint shortcuts"
   },
   "holistic": [
     {
@@ -116,7 +98,7 @@
     "run1": null,
     "run2": null,
     "average": null,
-    "route": "REDESIGN",
+    "route": null,
     "history": [
       {
         "architecture": 8,
@@ -366,7 +348,7 @@
       "note": "architecture 8 spent after single-response platform run (1h 29m, 407 resources): landed exact P08_Nov/P10_Jan/P12_Mar call and cracked all 3 designed open mechanisms (R160, R161, R162); run-triage 80.0 / Holistic Audit v6 failed score 2 (0.63); re-rooting to architecture 9 with unobserved-process stumps lacking observable residual/phase/mediation cheat handles."
     }
   ],
-  "resume": "Architecture 8 triaged REDESIGN (0/3 designed stumps held, call landed, R160-R162 logged; Holistic Audit v6 failed score 2 / 0.63; run-triage 0.80): re-rooting task22 to architecture 9 via stump-architect with 3 genuinely open unobserved-process stumps (zero closed strategies, zero Fellow-ID repeats, zero observable regression/phase/mediation cheat handles).",
+  "resume": "Stage 3 BUILD complete for Architecture 9 (Rete Elettrica Padana S.p.A., Northern Italy 20 kV DSO, seed 22902). All 15 free gates pass (0 FAIL, 2 non-blocking WARNs: leak 0 LEAK / 1 benign sweep-4 REVIEW, heart 0 BLOCK) and audit_containers.py passes 0 FAIL / 0 WARN. Ready for Stage 4 parallel leak-reader and determinism-judge.",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -376,42 +358,53 @@
   },
   "redraw": {
     "date": "2026-12-12",
-    "decision": "architecture 7 retired before submission after 2026-12-11 closed-strategy and house-template audit (OS-21 immortal time, OS-03 survivorship, 5/6 house-template tells); architecture 8 moves to Caledonian Grid Transmission Ltd (Scotland, GBP, Winter 2027/28 synchronous-condenser call-off across 5 four-week operating periods P08_Nov..P12_Mar, seed 22801) built strictly on three genuinely open lessons (customer_specific_response, calendar_grid_shift, experiment_reaches_one_reader) with 0 closed strategies, 0 Fellow-ID reuse, and 0/6 house-template tells",
-    "hard_step_test": "every hard step defeats a 90-minute JAX/SciPy in-file model passing its own diagnostics: flow-blind corridor FE panel under 50/50 bidirectional cancellation (L130, 0/5), 52-week operating-week FE weather model under -2 to -6 day 52/53-week drift (L120/N20, 0/5), and balanced 2,240-trial soft-transfer BSP pilot omitting Reader 2 DNO embedded co-generator voltage-sag cascades (L107/L92, 0/5)"
+    "decision": "architecture 8 spent after single-response platform run landed call and cracked all 3 mechanisms (R160-R162); architecture 9 re-rooted to Rete Elettrica Padana S.p.A. (Northern Italy 20 kV DSO, 2028 ARERA TIQE standby readiness classification across Bergamo, Brescia, Modena, Novara, Verona, seed 22902) on three genuinely open unobserved-process lessons (coincidental_agreement_joint_frequencies, served_state_outlives_source_failure, anchored_second_reading) with 0 closed strategies, 0 Fellow-ID reuse, and 0/6 house-template tells",
+    "hard_step_test": "every hard step defeats a careful standard pipeline passing its own diagnostics: deterministic or marginal-frequency overhead linkage under storm-day joint coincidence (S1, 0/5), static poll-snapshot or discrete-Markov FLISR unavailability under continuous-time cache-TTL masking (S2, 0/5), and face-value desk-audited underground cable outage sums under OMS-anchored audit compression recoverable via 2G AMI overlap (S3, 0/5)"
   },
   "gates": {
     "date": "2026-12-12",
     "command": "python3 .claude/skills/build-pipeline/gates.py task22 --full",
-    "summary": "PASS task22: 15 gates, 0 FAIL, 1 WARN (leak REVIEW, 0 LEAK)",
-    "precut": "PASS (exit 0)",
-    "effort": "PASS (exit 0, level 5, quick 10.0, careful 10.0, thorough 100.0, 2-step lost 35)",
+    "summary": "PASS task22: 15 gates, 0 FAIL, 2 WARN (leak 0 LEAK / 1 benign sweep-4 REVIEW; heart 0 BLOCK)",
+    "precut": "PASS (exit 0, 118 checks, 0 FAIL, 0 WARN)",
+    "effort": "PASS (exit 0, 27/27 PASS, level 5, quick 10.0, careful 10.0, thorough 100.0, 1-step lost 60, 2-step lost 35, note agrees 6/6)",
     "tells": "PASS (exit 0, 0 construction tells)",
-    "voice": "PASS (exit 0, 29/29)",
-    "leak": "WARN (exit 1, 0 LEAK, 3 harmless REVIEW lines ruled harmless by Pass-2 leak-reader)",
-    "figures": "PASS (exit 0, 0 absent figures)",
-    "stump": "PASS (exit 0)",
+    "voice": "PASS (exit 0, prompt.txt untouched, 395 bytes)",
+    "leak": "WARN (exit 1, 0 LEAK, 1 benign sweep-4 REVIEW on province/utility nouns in circular PDF; sweeps 1-3 and 5-13 clean; container gate 0 FAIL / 0 WARN)",
+    "figures": "PASS (exit 0, 278/278 matched, 0 absent figures)",
+    "stump": "PASS (exit 0, no premature stump block)",
     "steps": "PASS (exit 0, 3 independent steps + Combine, 5 valid routes, 2 wrong approaches)",
-    "containers": "PASS (exit 0, 0 FAIL, 0 WARN)",
-    "heart": "PASS (exit 0, max cosine 0.07)",
-    "surface": "PASS (exit 0, 0 promoted, max surface 0.101, 0 unplanned people, 0/6 house-template tells)",
-    "checks": "PASS (exit 0, all IG1-IG5, R1-R7, SF1-SF16, 3,375 Cartesian, LibreOffice Calc 0 errors)",
-    "verify": "PASS (exit 0, 100% independent verifier with zero generator imports)",
+    "containers": "PASS (exit 0, audit_containers.py 0 FAIL, 0 WARN)",
+    "heart": "WARN (exit 0, 0 BLOCK, max driver cosine 0.04)",
+    "surface": "PASS (exit 0, 0 promoted, max surface 0.087, 0 unplanned people, 0/6 house-template tells)",
+    "checks": "PASS (exit 0, 129/129 assertions: IG1-IG5, core.py parity < 0.07%, R1-R7, SF1-SF16, 3,375 Cartesian, +/-20% forcing, distractor invariance, LibreOffice Calc 0 errors)",
+    "verify": "PASS (exit 0, 100% independent zero-generator-import verifier on target.zip, golden.zip, submission.md, prompt.txt)",
     "rebuild": "PASS (exit 0, 2 consecutive byte-identical rebuilds)",
     "cut": "PASS (exit 0, target.zip matches target/ byte-for-byte)",
     "md5": {
-      "target.zip": "a302952d00c5cf09d17bf2d7fe5d6f0b",
-      "golden.zip": "fe8c6cfcc751646828f5fa167f9c12e5",
-      "prompt.txt": "3c361ac422e02d6b657d5028c79a3ea6",
-      "submission.md": "5a55aa5d2688b2154ac0f7a93e87653d",
-      "metadata.json": "4a625f2d806abf24b92cf91fb3adbffc",
-      "figures.json": "b7a6b0138d24bbbf80ed05c7c411d119",
-      "effort.json": "87d5deac5cb3814249341acb7aa019a3"
+      "target.zip": "d23a84ee2cde9ab7aa6ee26b8b125dd3",
+      "golden.zip": "2af0e8dbc484569c51815c9c1e7d14ad",
+      "prompt.txt": "a64bf763916eb4a525a9c3f7b9cea7b3",
+      "submission.md": "bb79d54c27b031ab3381943c2f0c76a5",
+      "metadata.json": "bbc307b2a03a7b2043b915cb3efaff7b",
+      "figures.json": "dda0b13246426175a57ac0637a692779",
+      "effort.json": "d9a8272ad1c70c7e4f5d7072d4a5f50d"
     }
   },
   "v4_hardened": true,
-  "prompt_tightened_2026_12_12": {
-    "prompt_md5": "3c361ac422e02d6b657d5028c79a3ea6",
-    "chars": 435,
-    "note": "Tightened prompt.txt on platform 9-signal templating / AI-writing feedback (all operational pins verified intact in governing PDF; target.zip, golden.zip, and submission.md unchanged)."
-  }
+  "history": [
+    {
+      "date": "2026-12-12",
+      "stage": 2,
+      "status": "DESIGN",
+      "architecture": 9,
+      "note": "Stump-architect re-root to Architecture 9 (Rete Elettrica Padana S.p.A., Northern Italy 2028 ARERA TIQE readiness classification across Bergamo, Brescia, Modena, Novara, Verona; dead arch 8 build artifacts removed, task22/runs/ preserved untouched). Three genuinely open lessons (coincidental_agreement_joint_frequencies, served_state_outlives_source_failure, anchored_second_reading), 0 closed strategies, 0 Fellow-ID reuse, 0/6 house-template tells. core.py proves 37/37 CORE PASS level 5 on seed 22902 (0/3,375 Cartesian flips, min margin 4.00, 0/6 +/-20% forcing flips) and 5/5 consecutive seeds 22901..22905 (0/16,875 Cartesian flips); precut.py PASS (118 checks, 0 FAIL, 2 Stage-3 WARNs); voice-check.py 28/28 PASS (0 FAIL, 0 WARN); guard.py & skeleton.py 0 BLOCK (severity none). Ready for Stage 3 /build."
+    },
+    {
+      "date": "2026-12-12",
+      "stage": 3,
+      "status": "BUILD",
+      "architecture": 9,
+      "note": "Stage 3 BUILD executed end-to-end on frozen core.py seed 22902 (world.py, docs.py, pack.py, build.py, analysis.py, goldens.py, writeup.py, checks.py, verify.py, make.py). Shipped 14 files in target/ (13 CSVs with realistic Layer 1 mess + 2 unlabelled distractors + 1 LibreOffice Writer WHAT-only circular PDF) and 2 goldens in golden.zip (rete_padana_2028_readiness_tiers.csv + 6-tab formula-verified rete_padana_2028_reliability_workbook.xlsx). Recomputed totals match core.py within 0.06% (Bergamo 54.08 Activate, Brescia 43.51 Hold, Modena 41.33 Hold, Novara 29.12 Defer, Verona 53.12 Activate; 0/3,375 Cartesian flips, min margin 3.99, 0/6 forcing flips). Full 15-gate gates.py --full PASS (0 FAIL, 2 non-blocking WARNs) and audit_containers.py PASS (0 FAIL, 0 WARN). prompt.txt and task22/runs/ preserved 100% untouched. Ready for Stage 4 leak-reader and determinism-judge."
+    }
+  ]
 }

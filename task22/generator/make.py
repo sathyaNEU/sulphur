@@ -1,41 +1,50 @@
 #!/usr/bin/env python3
-"""task22/generator/make.py: End-to-end deterministic build orchestrator for task22 v8.
-Runs build.py -> results.py -> deliver.py -> writeup.py -> metadata.py in order and cuts
-task22/target.zip and task22/golden.zip via postprocess.zip_folder (Europe/London clock).
 """
-
+task22/generator/make.py
+========================
+Clean end-to-end Stage 3 build orchestrator:
+  1. Build target/ (13 CSVs + governing circular PDF via LibreOffice Writer) with distinct stamps
+  2. Run full analysis strictly on target/ -> emit generator/figures.json + generator/effort.json
+  3. Build golden/ (CSV + live-formula normalized XLSX, LibreOffice Calc verified) and cut target.zip + golden.zip
+  4. Emit submission.md and metadata.json strictly from figures.json
+  5. Run checks.py and independent verify.py
+"""
 import os
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-REPO_DIR = os.path.dirname(TASK_DIR)
-WRITERS = os.path.join(REPO_DIR, ".claude", "skills", "reduce-house-fixes", "scripts", "writers")
-if WRITERS not in sys.path:
-    sys.path.insert(0, WRITERS)
-import postprocess  # noqa: E402
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
-
-def run_step(script_name):
-    path = os.path.join(HERE, script_name)
-    print(f"=== Running {script_name} ===", flush=True)
-    r = subprocess.run([sys.executable, path], cwd=REPO_DIR)
-    if r.returncode != 0:
-        sys.exit(r.returncode)
+import analysis  # noqa: E402
+import build  # noqa: E402
+import checks  # noqa: E402
+import goldens  # noqa: E402
+import verify  # noqa: E402
+import writeup  # noqa: E402
 
 
 def main():
-    for script in ("build.py", "results.py", "deliver.py", "writeup.py", "metadata.py"):
-        run_step(script)
-    target_dir = os.path.join(TASK_DIR, "target")
-    golden_dir = os.path.join(TASK_DIR, "golden")
-    target_zip = os.path.join(TASK_DIR, "target.zip")
-    golden_zip = os.path.join(TASK_DIR, "golden.zip")
-    postprocess.zip_folder(target_dir, target_zip, zone="Europe/London")
-    postprocess.zip_folder(golden_dir, golden_zip, zone="Europe/London")
-    print(f"Cut {target_zip} ({os.path.getsize(target_zip):,} bytes)")
-    print(f"Cut {golden_zip} ({os.path.getsize(golden_zip):,} bytes)")
+    tdir = os.path.join(TASK_DIR, "target")
+    print("=== 1. Building target/ pack ===")
+    build.build(tdir)
+
+    print("\n=== 2. Running shipped-pack analysis -> figures.json & effort.json ===")
+    res = analysis.run_full_analysis(tdir, write_outputs=True)
+
+    print("\n=== 3. Building goldens, Calc audit, target.zip & golden.zip ===")
+    goldens.build_goldens_and_zips(res=res, task_dir=TASK_DIR)
+
+    print("\n=== 4. Emitting submission.md & metadata.json ===")
+    writeup.write_submission(fig=res["figures"], task_dir=TASK_DIR)
+    writeup.write_metadata(task_dir=TASK_DIR)
+
+    print("\n=== 5. Running checks.py ===")
+    checks.main()
+
+    print("\n=== 6. Running independent verify.py ===")
+    verify.main()
 
 
 if __name__ == "__main__":

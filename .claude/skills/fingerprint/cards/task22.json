@@ -1,7 +1,7 @@
 {
   "task": "task22",
   "project": "sulfur",
-  "architecture": "v8",
+  "architecture": "v9",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-12",
@@ -9,138 +9,177 @@
   "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "grid-reliability-outage-analysis",
-  "niche": "Caledonian Grid Transmission Ltd Winter 2027/28 synchronous-condenser call-off conformation across five four-week Scottish operating periods (P08_Nov through P12_Mar)",
+  "niche": "Rete Elettrica Padana S.p.A. 2028 ARERA TIQE standby restoration readiness tier setting across five northern Italian 20 kV operating areas conformed from legacy call-center and field-dispatch overhead ticket feeds, 1.5-hour RTU/FLISR telemetry heartbeat logs, and underground-cable OMS/desk-audit/2G-AMI records",
   "objective": "etl",
-  "shape": "15",
-  "answer_shape": "reconciled-table",
-  "weight": "assembly",
+  "shape": "14",
+  "answer_shape": "distribution-cut",
+  "weight": "investigation",
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
+    "investigation-loops",
     "modeling",
-    "forecasting",
     "validation",
     "synthesis"
   ],
   "results": [
-    "R1: 420 Scottish HV transmission corridors conformed to sending-bus SCADA signed net loading and 209 operating weeks mapped to exact calendar dates (exact support)",
-    "R2: Winter 2027/28 HV corridor thermal-overload VoLL exposure E1 by operating period in GBP millions (Step 1 hard, S1, 25 pts)",
-    "R3: Winter 2027/28 date-anchored non-corridor N-1 forced-outage VoLL exposure E2 by operating period in GBP millions (Step 2 hard, S2, 25 pts)",
-    "R4: Winter 2027/28 net ALS/FR interface reliability relief E3 after DNO embedded co-generator cascade losses by operating period in GBP millions (Step 3 hard, S3, 25 pts)",
-    "R5: Historical out-of-time validation across all three streams (F1 signed corridor gap, F2 held-out FY2026/27 deconvolution MAE, F3 high-minus-low wind cascade contrast)",
-    "R6: Winter 2027/28 condenser call-off schedule: Exercise P08_Nov, P10_Jan, and P12_Mar (GBP 36.00M commitment); leave P09_Dec and P11_Feb uncontracted (REC, 15 pts)"
+    "R1: Conformed 2023-2026 overhead ticket feeds (25,836 call-center, 25,911 crew-dispatch, 18,270 legacy linked pairs, 6,723 FPI phase logs), 2025-2026 RTU heartbeat logs (129,600 polls across 120 feeders, 4,325 FLISR faults), and 2023-2026 underground cable registers (21,000 OMS, 10,563 desk audits, 1,681 blind 2G AMI reads)",
+    "R2: Projected 2028 overhead-feeder outage SAIDI E1 (min/cust/yr) after recovering storm-day coincidental false merges: Bergamo 26.63, Brescia 10.13, Modena 15.95, Novara 9.03, Verona 17.50 (Step 1 hard, S1, 25 pts)",
+    "R3: Projected 2028 FLISR stale-RTU manual-restoration excess SAIDI E2 (min/cust/yr) under 2028 1.0h polling and 3h/4h cache-TTL schedule: Bergamo 14.00, Brescia 13.35, Modena 9.66, Novara 8.45, Verona 19.08 (Step 2 hard, S2, 25 pts)",
+    "R4: Projected 2028 underground-cable and switchgear outage SAIDI E3 (min/cust/yr) after decompressing OMS desk-audit anchoring via 2G AMI overlap: Bergamo 13.46, Brescia 20.03, Modena 15.73, Novara 11.64, Verona 16.55 (Step 3 hard, S3, 25 pts)",
+    "R5: Held-out 2026 out-of-time contrast validation across F1 (0.4308 vs obs 0.3964), F2 (0.0580 vs obs 0.0623), and F3 (0.5003 vs obs 0.4549), composite error 0.105 vs direct 1.70, rigorous 1.16, pooled shortcuts 0.982 (support)",
+    "R6: 2028 ARERA TIQE Standby Restoration Readiness Tier per northern Italian operating area: Activate Bergamo (54.10) and Verona (53.13), Hold Brescia (43.50) and Modena (41.34), Defer Novara (29.12) (REC, 15 pts)"
   ],
-  "decision_type": "conformed_dataset",
-  "answer_unit": "currency",
-  "answer": "Exercise the GBP 12.00M synchronous-condenser call-off option in three of the five Winter 2027/28 operating periods: P08_Nov (Net VoLL GBP 15.96M), P10_Jan (GBP 15.41M), and P12_Mar (GBP 15.50M), for a total commitment of GBP 36.00M; leave P09_Dec (GBP 9.20M) and P11_Feb (GBP 6.46M) uncontracted.",
-  "answer_source": "task22/generator/core.py (seed 22801)",
+  "decision_type": "go_hold_or_stop",
+  "answer_unit": "named_option",
+  "scoring_unit": "per covered member",
+  "answer": "Set 2028 standby restoration readiness tiers to Activate in Bergamo (54.10 min/cust/yr) and Verona (53.13), Hold in Brescia (43.50) and Modena (41.34), and Defer in Novara (29.12).",
+  "answer_source": "task22/generator/core.py (seed 22902; verified 5/5 consecutive seeds 22901..22905)",
   "gap": [
-    "time",
-    "population"
+    "population",
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G14",
-    "G5",
-    "G19"
+    "G19",
+    "G2",
+    "G10"
   ],
   "gate_g": "etl_conformance",
-  "calibration_form": "none",
-  "context_artifact": "monitoring_export",
+  "calibration_form": "physical_verification",
+  "context_artifact": "register",
   "stump_strategy": "other",
+  "notes": "Architecture 9 (v6 Level 5, three independent all-hard open-lesson ETL steps): S1 coincidental_agreement_joint_frequencies (storm-day joint clustering false merges under 4-key overhead linkage diagnosed via skewed 3-phase FPI conflict-marker likelihood), S2 served_state_outlives_source_failure (incommensurate 1.5h->1.0h polling and 6h->3h/4h cache-TTL migration requiring per-feeder CTMC persistence rescaling weighted by feeder exposure), and S3 anchored_second_reading (provisional-OMS desk-audit anchoring with zero mean bias on 2G AMI pilot feeders requiring per-area slope and log-variance decompression on the 84% legacy non-AMI fleet). Zero closed strategies, zero Fellow-ID reuse, 0/6 house-template tells.",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:bidirectional-flow-calendar-deconvolution-dual-reader-cascade",
+  "layer2_pattern": "own:joint-frequency-linkage-cache-ttl-ctmc-anchored-audit",
   "layer1": [
-    "duplicate batch exports across SCADA and DNO outage feeds",
-    "cancelled switching test records and mixed UK/ISO dates",
-    "trailing whitespace and casing drift in circuit and BSP keys",
-    "unlabelled operational distractors (substation transformer oil inventory and helicopter line-patrol logs)"
+    "duplicate export batches across provincial feeds",
+    "cancelled test tickets and invalid diagnostic polls",
+    "mixed DD/MM/YYYY and ISO dates plus key whitespace/case drift",
+    "two unlabelled operational distractors (SF6 gas inventory and aerial bucket inspections)"
   ],
-  "stakeholder_role": "Scottish Transmission Operations Desk Lead",
-  "role_family": "field_unit_lead",
-  "scoring_unit": "other",
-  "forum": "operations_desk",
-  "forcing_event": "season_or_peak",
+  "stakeholder_role": "Grid Reliability and Compliance Planning Lead",
+  "role_family": "compliance_or_audit",
+  "forum": "line_manager_or_team",
+  "forcing_event": "purchase_order_or_contract",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "whether",
+  "question_form": "where",
   "deliverables": [
-    "caledonian_winter28_conformed_eue.csv",
-    "caledonian_winter28_reliability_pack.xlsx"
+    "rete_padana_2028_readiness_tiers.csv",
+    "rete_padana_2028_reliability_workbook.xlsx"
   ],
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "dispatch",
+    "question form": "where",
+    "second-sentence opener": "operations",
     "deliverable set": "csv+xlsx"
   },
+  "lineage_shells": [
+    {
+      "question form": "whether",
+      "second-sentence opener": "nothing",
+      "deliverable set": "pdf+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "i",
+      "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "count",
+      "deliverable set": "csv"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "schedule",
+      "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "a",
+      "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "second-sentence opener": "since",
+      "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "second-sentence opener": "since",
+      "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "dispatch",
+      "deliverable set": "csv+xlsx"
+    }
+  ],
   "world": {
-    "organisation": "Caledonian Grid Transmission Ltd",
-    "geography": "Scotland, United Kingdom (Glasgow and Edinburgh)",
-    "currency": "GBP",
-    "org_type": "regional high-voltage electricity transmission system operator (420 HV circuits, 28 Bulk Supply Points, 196 embedded DNO industrial co-generators)",
-    "as_of": "2027-05-10",
+    "organisation": "Rete Elettrica Padana S.p.A.",
+    "geography": "Northern Italy (Lombardy, Veneto, Piedmont, Emilia-Romagna)",
+    "currency": "EUR",
+    "org_type": "regional medium-voltage electricity distribution operator serving five northern Italian provincial operating areas",
+    "as_of": "2027-03-15",
     "invented_names": [
-      "Caledonian Grid Transmission Ltd",
-      "Winter 2027/28 Condenser Call-Off Brief",
-      "Highland_West",
-      "Clyde_Forth",
-      "Grampian_North",
-      "Borders_South"
+      "Rete Elettrica Padana S.p.A.",
+      "2028 TIQE Reliability Readiness Circular"
     ],
     "people": [
-      "Trevor Carter",
-      "Rhys Brown",
-      "Kevin Fraser",
-      "Jill Kelly",
-      "Carolyn Edwards"
+      "Gemma Salgari",
+      "Beatrice Bresciani",
+      "Donatella Cimarosa",
+      "Enzo Rossetti",
+      "Luca Paganini"
     ]
   },
   "spine": {
-    "file": "hv_bus_scada_weekly_fy24_fy27.csv",
-    "rows": 33600,
-    "entity": "one row is one HV transmission corridor-week sending-bus load and generation telemetry reading (beside 43,832 daily Met Office weather rows and ~25,000 live-fault DNO co-generator records)",
-    "grain": "corridor-week / region-operating-week / fault-generator conformed to five four-week winter operating periods",
+    "file": "rtu_heartbeat_log_2025_2026.csv",
+    "rows": 129600,
+    "entity": "one row is one scheduled 1.5-hour RTU telemetry polling heartbeat across 120 automated 20 kV feeders",
+    "grain": "feeder-poll, overhead ticket-pair, and cable-outage audit conformed to five northern Italian operating areas",
     "source": "synthetic"
   },
-  "driver": "Each forward period conforms three disjoint operational streams into a net exposure against a fixed per-period option fee where no single correction flips the schedule: units split evenly between opposite-signed flow regimes cancel slopes in pooled regressions until signed telemetry is interacted with planned shifts; weekly records keyed to a drifting 52/53-week operating calendar misalign date-anchored seasonal regimes after a 53-week long year and require daily calendar-date deconvolution; and a planned bypass trial reaches only the upstream revenue meter while live unplanned disturbances trigger voltage-dependent secondary trips across downstream embedded units.",
-  "driver_concrete": "Each Winter 2027/28 four-week operating period (P08_Nov through P12_Mar) conforms Net VoLL = E1 + E2 - E3 against the GBP 12.00M synchronous-condenser call-off fee: 210 net-importing and 210 net-exporting Scottish HV corridors cancel transfer-shift slopes until sending-bus SCADA loading is interacted with planned Winter 2027/28 shifts; four 52/53-week operating years ending in 53-week FY2026/27 shift weekly non-corridor outage archives -2 to -6 days behind FY2027/28 against date-anchored Scottish winter regimes; and the 2024-2025 soft-transfer BSP pilot reaches transmission meters only while live high-wind auto-reclose sags trip 196 DNO-connected CHP/biomass co-generators.",
-  "stump": "The strongest careful solver cleans duplicates and dates, fits a flow-blind corridor panel with period and year fixed effects, fits a 52-week operating-week fixed-effects weather regression, and projects gross BSP pilot relief without live DNO co-generator sag cascades, landing 0 of 15 graded period figures and completely inverting the call-off schedule (exercising only P09_Dec for GBP 12.00M instead of P08_Nov, P10_Jan, and P12_Mar for GBP 36.00M).",
-  "analyst_test": "A careful analyst who reconciles all 420 HV corridors, 209 operating weeks, and 2,240 BSP pilot trials, verifies flat unconditional corridor period means, fits an operating-week FE weather regression, and projects gross BSP pilot relief misses all 15 graded figures (0/15) and exercises only P09_Dec (GBP 12.00M) instead of P08_Nov, P10_Jan, and P12_Mar (GBP 36.00M).",
-  "domain_test": "Every mechanism is native Great Britain bulk-transmission reliability engineering: Ofgem GBP 17,000/MWh VoLL pricing, bidirectional HV bus thermal loading (bus_load - bus_gen)/rating, UK 52/53-week regulatory operating years vs fixed Scottish Triad and statutory winter outage moratorium dates, and G59/G99 under-voltage relay tripping of DNO-embedded CHP units during low-inertia high-wind auto-reclose faults; swapping nouns into another industry destroys both the thermal flow symmetry and the TSO-DNO voltage-sag physics.",
-  "one_fact_test": "Largest single hint names the soft-transfer BSP pilot missing live DNO co-generator trips; it rescues R4 only (1 of 6 results, 25% of rubric) and leaves four dependent estimation steps (sag model, G59/G99 trip logit, restart log-OLS, Gauss-Hermite integration), with the one-step flat-average shortcut landing 0/5 Step 3 figures.",
-  "strategy_label": "UNTESTED",
-  "mechanism_source": "design_note",
-  "differentiation": {},
-  "notes": "stump_strategy=other (triple open-lesson structural conformation: opposite-signed corridor flow cancellation + 52/53-week calendar-grid daily deconvolution + single-reader BSP pilot vs live-fault DNO co-generator cascade); scoring_unit=other (GBP millions Expected Unserved Energy VoLL exposure per four-week winter operating period under GBP 17,000/MWh GB VoLL). Zero closed strategies, zero Fellow-ID approved method reuse, 0/6 house-template tells.",
+  "driver": "Each provincial operating area conforms three disjoint reliability ETL streams into a forward total classified against two readiness thresholds: linking unkeyed outage records under a composite key falsely merges distinct simultaneous events far above marginal independence when attributes concentrate jointly; cached automated protection outlives isolated telemetry drops up to each feeder validity horizon so cross-cadence rescaling requires per-entity continuous-time burst persistence; and post-event desk checks performed in sight of provisional figures capture only an area-specific fraction of true discrepancies, masked by zero mean gap on modern blind-metered feeders.",
+  "driver_concrete": "Rete Elettrica Padana conforms 2028 TIQE SAIDI across five northern Italian operating areas from legacy overhead call/crew ticket linkage, FLISR RTU cache-TTL heartbeats, and underground-cable OMS/desk/AMI audits against 36.0 and 48.0 customer-minute readiness thresholds.",
+  "stump": "Careful solvers run deterministic or independent-field Fellegi-Sunter overhead linkage, carry 6-hour historical FLISR lockout rates or independent Bernoulli TTL formulas forward, and accept desk-audit underground cable durations after confirming zero mean desk-vs-AMI difference on 2G pilot feeders, landing 0 of 15 graded figures and misclassifying three of five operating areas.",
+  "analyst_test": "A careful analyst who cleans every table, runs exact 4-key or independent Fellegi-Sunter linkage, checks historical FLISR lockouts or raw RTU unavailability, and verifies zero mean desk-vs-AMI bias on pilot feeders reaches Defer Bergamo (33.90), Defer Brescia (25.11), Hold Modena (39.22), Defer Novara (26.42), and Hold Verona (39.25) instead of Activate Bergamo (54.10) and Verona (53.13), Hold Brescia (43.50) and Modena (41.34), and Defer Novara (29.12).",
+  "domain_test": "Every mechanism is native Italian 20 kV distribution reliability engineering under ARERA TIQE: Alpine storm-day overhead feeder/cause/sector co-location with three-phase FPI telemetry, IEC-104 RTU cache-TTL FLISR lockout physics under polling migration, and primary-breaker SCADA vs manual RMU restoration timing audited against 2G smart-meter last-gasp timestamps; swapping nouns into another industry breaks all three physical laws.",
+  "differentiation": {
+    "vs_task22_v8": "Completely fresh Italian 20 kV DSO world, fresh decision_form (go_hold_stop_on_figure), fresh answer_pattern (shortcuts_land_on_distinct_wrong_answers), fresh question_form (what), and three brand-new open lessons replacing all three cracked arch 8 lessons.",
+    "vs_task27_v2": "Shares only served_state_outlives_source_failure in an unrelated maritime container-depot budget allocation; different decision form, answer pattern, and two other independent steps.",
+    "vs_task8_v20": "Shares only anchored_second_reading in an unrelated Irish school-examination moderation table; different decision form, zero mean-bias AMI pilot self-confirmation design, and two other independent steps."
+  },
   "skeleton": {
-    "decision_form": "reconciled_record_or_table",
-    "answer_pattern": "no_single_correction_clears",
+    "decision_form": "go_hold_stop_on_figure",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "customer_specific_response",
-      "calendar_grid_shift",
-      "experiment_reaches_one_reader"
+      "coincidental_agreement_joint_frequencies",
+      "served_state_outlives_source_failure",
+      "anchored_second_reading"
     ],
     "mechanisms": [
-      "bidirectional_corridor_flow_regime_cancellation",
-      "operating_week_52_53_calendar_grid_drift",
-      "bsp_soft_transfer_pilot_omits_dno_cogen_voltage_sag_trips"
+      "storm_day_joint_clustering_false_merges_overhead_call_and_crew_tickets",
+      "rtu_flisr_cache_ttl_outlives_isolated_rf_glitches_under_cadence_change",
+      "provisional_oms_cable_duration_anchors_desk_reconciliations_across_areas"
     ],
     "detection": [
-      "naive_ignores_what_it_should_depend_on",
-      "record_time_against_event_time",
+      "conflict_marker_in_linked_pairs",
       "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on",
       "back_test_on_held_out_period"
     ],
     "moves": [
+      "joint_fit_of_recording_effects",
+      "replay_event_by_event",
       "per_unit_model_then_rank",
-      "rekey_profile_to_event_dates",
-      "add_each_readers_loss_from_its_own_record",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -149,9 +188,7 @@
       "second_grain_source",
       "reference_register",
       "schedule_or_plan",
-      "exogenous_long_record",
       "test_or_trial_register",
-      "calendar_or_closures",
       "unused_distractor"
     ]
   },
@@ -640,10 +677,10 @@
           "Slatina loop"
         ],
         "people": [
-          "Anton\u00edn Kratochv\u00edl",
-          "Helena Petrov\u00e1",
-          "Kamila Valentov\u00e1",
-          "J\u00e1n Kraus"
+          "Antonín Kratochvíl",
+          "Helena Petrová",
+          "Kamila Valentová",
+          "Ján Kraus"
         ]
       },
       "fate": "spent 2026-12-10 on its single-response platform run (runs/v5_run1.md, triage runs/v5_triage.md): response 1 filed the golden's three loops, made Step 1 (trunk loss carried to the climate normal, now reflex R130) and Step 2 (the low-temperature return pinch, now reflex R131), both checkable on shipped held-out years, and lost only Step 3 (valve bypass under state-dependent visits and the forward conversion wave), which moved only the runner-up: one hard step, about 60; re-rooted to architecture 6 in a new world (an electricity operator's commercial-loss cover) with a new decision form and three steps nothing shipped can score"
@@ -866,44 +903,109 @@
         "R6: 2027 standby reserve certification call: 1,390 MWh across Biobio 480, Los Lagos 370, Valparaiso 540 (REC, 15 pts)"
       ],
       "fate": "spent 2026-12-11 before submission after closed-strategy & house-template audit: Step 1 (OS-21 immortal time, cracked by Run 1) and Step 3 (OS-03 survivorship, repeats ag_task5 v5 Step 2) are closed, and pack hits 5/6 house-template tells; carrying proven open Step 2 bidirectional corridor flow cancellation (customer_specific_response) into fresh v8 frame"
+    },
+    {
+      "architecture": "v8",
+      "domain": "energy-systems-utilities",
+      "subdomain": "grid-reliability-outage-analysis",
+      "objective": "etl",
+      "shape": "15",
+      "answer_shape": "reconciled-table",
+      "weight": "assembly",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "modeling",
+        "forecasting",
+        "validation",
+        "synthesis"
+      ],
+      "decision_type": "conformed_dataset",
+      "gap": [
+        "time",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G14",
+        "G5",
+        "G19"
+      ],
+      "gate_g": "etl_conformance",
+      "driver": "Each forward period conforms three disjoint operational streams into a net exposure against a fixed per-period option fee where no single correction flips the schedule: units split evenly between opposite-signed flow regimes cancel slopes in pooled regressions until signed telemetry is interacted with planned shifts; weekly records keyed to a drifting 52/53-week operating calendar misalign date-anchored seasonal regimes after a 53-week long year and require daily calendar-date deconvolution; and a planned bypass trial reaches only the upstream revenue meter while live unplanned disturbances trigger voltage-dependent secondary trips across downstream embedded units.",
+      "stump": "The strongest careful solver cleans duplicates and dates, fits a flow-blind corridor panel with period and year fixed effects, fits a 52-week operating-week fixed-effects weather regression, and projects gross BSP pilot relief without live DNO co-generator sag cascades, landing 0 of 15 graded period figures and completely inverting the call-off schedule (exercising only P09_Dec for GBP 12.00M instead of P08_Nov, P10_Jan, and P12_Mar for GBP 36.00M).",
+      "answer": "Exercise the GBP 12.00M synchronous-condenser call-off option in three of the five Winter 2027/28 operating periods: P08_Nov (Net VoLL GBP 15.96M), P10_Jan (GBP 15.41M), and P12_Mar (GBP 15.50M), for a total commitment of GBP 36.00M; leave P09_Dec (GBP 9.20M) and P11_Feb (GBP 6.46M) uncontracted.",
+      "niche": "Caledonian Grid Transmission Ltd Winter 2027/28 synchronous-condenser call-off conformation across five four-week Scottish operating periods (P08_Nov through P12_Mar)",
+      "skeleton": {
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "no_single_correction_clears",
+        "lessons": [
+          "customer_specific_response",
+          "calendar_grid_shift",
+          "experiment_reaches_one_reader"
+        ],
+        "mechanisms": [
+          "bidirectional_corridor_flow_regime_cancellation",
+          "operating_week_52_53_calendar_grid_drift",
+          "bsp_soft_transfer_pilot_omits_dno_cogen_voltage_sag_trips"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "record_time_against_event_time",
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "per_unit_model_then_rank",
+          "rekey_profile_to_event_dates",
+          "add_each_readers_loss_from_its_own_record",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "exogenous_long_record",
+          "test_or_trial_register",
+          "calendar_or_closures",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "dispatch",
+        "deliverable set": "csv+xlsx"
+      },
+      "world": {
+        "organisation": "Caledonian Grid Transmission Ltd",
+        "geography": "Scotland, United Kingdom (Glasgow and Edinburgh)",
+        "currency": "GBP",
+        "org_type": "regional high-voltage electricity transmission system operator (420 HV circuits, 28 Bulk Supply Points, 196 embedded DNO industrial co-generators)",
+        "as_of": "2027-05-10",
+        "invented_names": [
+          "Caledonian Grid Transmission Ltd",
+          "Winter 2027/28 Condenser Call-Off Brief",
+          "Highland_West",
+          "Clyde_Forth",
+          "Grampian_North",
+          "Borders_South"
+        ],
+        "people": [
+          "Trevor Carter",
+          "Rhys Brown",
+          "Kevin Fraser",
+          "Jill Kelly",
+          "Carolyn Edwards"
+        ]
+      },
+      "drawn": "2026-12-12",
+      "registered": "2026-12-12T01:28:08Z",
+      "fate": "spent 2026-12-12 on single-response platform run (runs/arch8_run1.md, runs/arch8_triage.md, runs/arch8_holistic_check_v6.md): 1h 29m / 407-resource frontier run landed exact GBP 36.00M call-off schedule (P08_Nov, P10_Jan, P12_Mar) and cracked all three designed open mechanisms (R158/R160 signed SCADA interaction 5/5, R159/R161 53-week calendar drift 4/5 via 1st-order Taylor shift, R160/R162 DNO sag-mediation cascade 5/5 within 0.56%), scoring 80.0 in triage and 0.63 (failed, score 2) in Holistic Audit v6. Re-rooted to architecture 9."
     }
   ],
-  "lineage_shells": [
-    {
-      "question form": "whether",
-      "second-sentence opener": "nothing",
-      "deliverable set": "pdf+xlsx"
-    },
-    {
-      "question form": "which",
-      "second-sentence opener": "i",
-      "deliverable set": "pptx+xlsx"
-    },
-    {
-      "question form": "what",
-      "second-sentence opener": "count",
-      "deliverable set": "csv"
-    },
-    {
-      "question form": "where",
-      "second-sentence opener": "schedule",
-      "deliverable set": "csv+xlsx"
-    },
-    {
-      "question form": "how-many",
-      "second-sentence opener": "a",
-      "deliverable set": "csv+xlsx"
-    },
-    {
-      "question form": "how-much",
-      "second-sentence opener": "since",
-      "deliverable set": "csv+pptx+xlsx"
-    },
-    {
-      "question form": "how-much",
-      "second-sentence opener": "since",
-      "deliverable set": "csv+pptx+xlsx"
-    }
-  ],
-  "registered": "2026-12-12T01:28:08Z"
+  "registered": "2026-12-12T08:06:17Z"
 }

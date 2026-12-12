@@ -2,17 +2,17 @@
   "rubric": "v6",
   "steps": {
     "step1": {
-      "title": "Winter 2027/28 HV corridor thermal-overload VoLL exposure E1 (GBP M)",
+      "title": "2028 overhead-feeder outage SAIDI after storm-day joint-frequency false-merge recovery (E1)",
       "hard": true,
       "share": 25.0
     },
     "step2": {
-      "title": "Winter 2027/28 date-anchored non-corridor N-1 forced-outage VoLL exposure E2 (GBP M)",
+      "title": "2028 FLISR stale-RTU manual-restoration excess SAIDI under 1.0h polling and 3h/4h TTLs (E2)",
       "hard": true,
       "share": 25.0
     },
     "step3": {
-      "title": "Winter 2027/28 net ALS/FR interface reliability relief E3 after DNO co-generator cascade (GBP M)",
+      "title": "2028 underground-cable and switchgear outage SAIDI after OMS desk-audit anchoring decompression (E3)",
       "hard": true,
       "share": 25.0
     }
@@ -20,684 +20,716 @@
   "results": [
     {
       "id": "R1",
-      "name": "Fleet and calendar reconciliation",
-      "graded_as": "Supporting step (ungraded)",
+      "name": "Clean conformed archives & deliverable format",
+      "graded_as": "Instruction following",
       "figure": "r1_controls",
       "depends": [],
-      "independent": "native corridor/BSP/cogen registers, operating calendar, and Brief Section 6 status governance",
+      "independent": "raw operational CSV exports and circular conformance rules",
       "golden": {
-        "corridors_active": 420,
-        "corridors_importing": 210,
-        "corridors_exporting": 210,
-        "scada_clean_rows": 33600,
-        "corridor_outages_clean_rows": 8400,
-        "hist_operating_weeks": 209,
-        "noncorr_clean_rows": 836,
-        "met_clean_rows": 43832,
-        "bsps_active": 28,
-        "pilot_clean_trials": 2240,
-        "live_clean_faults": 3404,
-        "cogens_active": 196,
-        "cogen_log_clean_rows": 23828
+        "call_center_tickets": 25836,
+        "crew_dispatch_tickets": 25911,
+        "legacy_overhead_linkage": 18270,
+        "substation_fpi_phase_log": 6723,
+        "feeder_automation_register": 120,
+        "rtu_heartbeat_log": 129600,
+        "flisr_fault_history": 4325,
+        "underground_oms_provisional": 21000,
+        "desk_audit_reconciliations": 10563,
+        "ami_blind_verification": 1681
       },
       "passes": {
         "quick": {
-          "corridors_active": 420,
-          "corridors_importing": 210,
-          "corridors_exporting": 210,
-          "scada_clean_rows": 34250,
-          "corridor_outages_clean_rows": 8580,
-          "hist_operating_weeks": 209,
-          "noncorr_clean_rows": 860,
-          "met_clean_rows": 43952,
-          "bsps_active": 28,
-          "pilot_clean_trials": 2240,
-          "live_clean_faults": 3474,
-          "cogens_active": 196,
-          "cogen_log_clean_rows": 24260
+          "call_center_tickets": 25836,
+          "crew_dispatch_tickets": 25911,
+          "legacy_overhead_linkage": 18270,
+          "substation_fpi_phase_log": 6723,
+          "feeder_automation_register": 120,
+          "rtu_heartbeat_log": 129600,
+          "flisr_fault_history": 4325,
+          "underground_oms_provisional": 21000,
+          "desk_audit_reconciliations": 10563,
+          "ami_blind_verification": 1681
         },
         "careful": {
-          "corridors_active": 420,
-          "corridors_importing": 210,
-          "corridors_exporting": 210,
-          "scada_clean_rows": 33600,
-          "corridor_outages_clean_rows": 8400,
-          "hist_operating_weeks": 209,
-          "noncorr_clean_rows": 836,
-          "met_clean_rows": 43832,
-          "bsps_active": 28,
-          "pilot_clean_trials": 2240,
-          "live_clean_faults": 3404,
-          "cogens_active": 196,
-          "cogen_log_clean_rows": 23828
+          "call_center_tickets": 25836,
+          "crew_dispatch_tickets": 25911,
+          "legacy_overhead_linkage": 18270,
+          "substation_fpi_phase_log": 6723,
+          "feeder_automation_register": 120,
+          "rtu_heartbeat_log": 129600,
+          "flisr_fault_history": 4325,
+          "underground_oms_provisional": 21000,
+          "desk_audit_reconciliations": 10563,
+          "ami_blind_verification": 1681
         },
         "thorough": {
-          "corridors_active": 420,
-          "corridors_importing": 210,
-          "corridors_exporting": 210,
-          "scada_clean_rows": 33600,
-          "corridor_outages_clean_rows": 8400,
-          "hist_operating_weeks": 209,
-          "noncorr_clean_rows": 836,
-          "met_clean_rows": 43832,
-          "bsps_active": 28,
-          "pilot_clean_trials": 2240,
-          "live_clean_faults": 3404,
-          "cogens_active": 196,
-          "cogen_log_clean_rows": 23828
+          "call_center_tickets": 25836,
+          "crew_dispatch_tickets": 25911,
+          "legacy_overhead_linkage": 18270,
+          "substation_fpi_phase_log": 6723,
+          "feeder_automation_register": 120,
+          "rtu_heartbeat_log": 129600,
+          "flisr_fault_history": 4325,
+          "underground_oms_provisional": 21000,
+          "desk_audit_reconciliations": 10563,
+          "ami_blind_verification": 1681
         }
       }
     },
     {
       "id": "R2",
-      "name": "Step 1 corridor thermal-overload VoLL E1",
-      "graded_as": "Step 1 result (hard, 25 pts)",
+      "name": "2028 overhead-feeder outage SAIDI (E1, Step 1)",
+      "graded_as": "Step 1 result",
       "step": "step1",
       "figure": "step1_golden",
       "depends": [
         "R1"
       ],
-      "independent": "hv_corridor_register.csv, hv_bus_scada_weekly_fy24_fy27.csv, corridor_outages_fy24_fy27.csv, winter28_corridor_transfer_outlook.csv",
+      "independent": "2023-2026 call-center tickets, crew work orders, legacy linkage, and substation FPI log",
       "golden": {
-        "P08_Nov": 6.646,
-        "P09_Dec": 3.465,
-        "P10_Jan": 7.512,
-        "P11_Feb": 3.5,
-        "P12_Mar": 7.316
+        "Bergamo": 26.62,
+        "Brescia": 10.13,
+        "Modena": 15.94,
+        "Novara": 9.03,
+        "Verona": 17.49
       },
       "bands": {
-        "P08_Nov": [
-          6.44,
-          6.852
+        "Bergamo": [
+          25.81,
+          27.42
         ],
-        "P09_Dec": [
-          3.357,
-          3.572
+        "Brescia": [
+          9.82,
+          10.44
         ],
-        "P10_Jan": [
-          7.277,
-          7.745
+        "Modena": [
+          15.46,
+          16.43
         ],
-        "P11_Feb": [
-          3.391,
-          3.608
+        "Novara": [
+          8.76,
+          9.31
         ],
-        "P12_Mar": [
-          7.089,
-          7.542
+        "Verona": [
+          16.96,
+          18.02
         ]
       },
       "precedent": [
-        "L130"
+        "L35",
+        "L49",
+        "L92",
+        "N07"
       ],
       "passes": {
         "quick": {
-          "P08_Nov": 5.338,
-          "P09_Dec": 5.319,
-          "P10_Jan": 5.331,
-          "P11_Feb": 5.316,
-          "P12_Mar": 5.35
+          "Bergamo": 18.53,
+          "Brescia": 8.89,
+          "Modena": 14.39,
+          "Novara": 8.28,
+          "Verona": 15.29
         },
         "careful": {
-          "P08_Nov": 5.431,
-          "P09_Dec": 5.486,
-          "P10_Jan": 5.441,
-          "P11_Feb": 5.472,
-          "P12_Mar": 5.45
+          "Bergamo": 18.53,
+          "Brescia": 8.89,
+          "Modena": 14.39,
+          "Novara": 8.28,
+          "Verona": 15.29
         },
         "thorough": {
-          "P08_Nov": 6.646,
-          "P09_Dec": 3.465,
-          "P10_Jan": 7.512,
-          "P11_Feb": 3.5,
-          "P12_Mar": 7.316
+          "Bergamo": 26.62,
+          "Brescia": 10.13,
+          "Modena": 15.94,
+          "Novara": 9.03,
+          "Verona": 17.49
         }
       }
     },
     {
       "id": "R3",
-      "name": "Step 2 date-anchored non-corridor VoLL E2",
-      "graded_as": "Step 2 result (hard, 25 pts)",
+      "name": "2028 FLISR stale-RTU excess SAIDI (E2, Step 2)",
+      "graded_as": "Step 2 result",
       "step": "step2",
       "figure": "step2_golden",
       "depends": [
         "R1"
       ],
-      "independent": "noncorridor_outages_weekly_fy24_fy27.csv, operating_calendar_fy24_fy28.csv, scotland_met_daily_1997_2027.csv",
+      "independent": "automated feeder register, 2025-2026 1.5h RTU heartbeat log, and FLISR fault archive",
       "golden": {
-        "P08_Nov": 10.749,
-        "P09_Dec": 7.948,
-        "P10_Jan": 9.475,
-        "P11_Feb": 5.446,
-        "P12_Mar": 9.545
+        "Bergamo": 14.0,
+        "Brescia": 13.35,
+        "Modena": 9.66,
+        "Novara": 8.45,
+        "Verona": 19.08
       },
       "bands": {
-        "P08_Nov": [
-          10.416,
-          11.082
+        "Bergamo": [
+          13.33,
+          14.43
         ],
-        "P09_Dec": [
-          7.702,
-          8.194
+        "Brescia": [
+          12.65,
+          13.76
         ],
-        "P10_Jan": [
-          9.181,
-          9.769
+        "Modena": [
+          9.37,
+          10.06
         ],
-        "P11_Feb": [
-          5.277,
-          5.615
+        "Novara": [
+          8.19,
+          8.75
         ],
-        "P12_Mar": [
-          9.249,
-          9.841
+        "Verona": [
+          18.5,
+          19.73
         ]
       },
       "precedent": [
-        "L120",
-        "N20"
+        "L58",
+        "L117",
+        "L135",
+        "N11"
       ],
       "passes": {
         "quick": {
-          "P08_Nov": 8.602,
-          "P09_Dec": 9.9,
-          "P10_Jan": 8.642,
-          "P11_Feb": 6.376,
-          "P12_Mar": 8.539
+          "Bergamo": 23.33,
+          "Brescia": 23.92,
+          "Modena": 47.22,
+          "Novara": 41.12,
+          "Verona": 32.62
         },
         "careful": {
-          "P08_Nov": 8.547,
-          "P09_Dec": 9.996,
-          "P10_Jan": 8.589,
-          "P11_Feb": 6.362,
-          "P12_Mar": 8.428
+          "Bergamo": 6.64,
+          "Brescia": 5.48,
+          "Modena": 5.2,
+          "Novara": 5.45,
+          "Verona": 10.4
         },
         "thorough": {
-          "P08_Nov": 10.749,
-          "P09_Dec": 7.948,
-          "P10_Jan": 9.475,
-          "P11_Feb": 5.446,
-          "P12_Mar": 9.545
+          "Bergamo": 14.0,
+          "Brescia": 13.35,
+          "Modena": 9.66,
+          "Novara": 8.45,
+          "Verona": 19.08
         }
       }
     },
     {
       "id": "R4",
-      "name": "Step 3 net ALS/FR interface relief E3",
-      "graded_as": "Step 3 result (hard, 25 pts)",
+      "name": "2028 underground-cable outage SAIDI (E3, Step 3)",
+      "graded_as": "Step 3 result",
       "step": "step3",
       "figure": "step3_golden",
       "depends": [
         "R1"
       ],
-      "independent": "bsp_register.csv, bsp_soft_transfer_pilot_2024_2025.csv, bsp_live_winter_faults_fy24_fy27.csv, dno_embedded_cogen_register.csv, dno_embedded_cogen_fault_log_fy24_fy27.csv, winter28_bsp_operating_outlook.csv",
+      "independent": "2023-2026 underground OMS outages, workstation desk reconciliations, and blind 2G AMI reads",
       "golden": {
-        "P08_Nov": 1.438,
-        "P09_Dec": 2.214,
-        "P10_Jan": 1.58,
-        "P11_Feb": 2.485,
-        "P12_Mar": 1.365
+        "Bergamo": 13.46,
+        "Brescia": 20.03,
+        "Modena": 15.73,
+        "Novara": 11.64,
+        "Verona": 16.55
       },
       "bands": {
-        "P08_Nov": [
-          1.331,
-          1.563
+        "Bergamo": [
+          13.05,
+          14.15
         ],
-        "P09_Dec": [
-          2.146,
-          2.283
+        "Brescia": [
+          19.42,
+          20.63
         ],
-        "P10_Jan": [
-          1.464,
-          1.713
+        "Modena": [
+          15.25,
+          16.2
         ],
-        "P11_Feb": [
-          2.402,
-          2.573
+        "Novara": [
+          11.29,
+          12.0
         ],
-        "P12_Mar": [
-          1.257,
-          1.495
+        "Verona": [
+          16.01,
+          17.05
         ]
       },
       "precedent": [
-        "L107"
+        "L93",
+        "L80",
+        "N12"
       ],
       "passes": {
         "quick": {
-          "P08_Nov": 3.443,
-          "P09_Dec": 2.534,
-          "P10_Jan": 3.508,
-          "P11_Feb": 3.053,
-          "P12_Mar": 3.508
+          "Bergamo": 8.72,
+          "Brescia": 10.76,
+          "Modena": 19.62,
+          "Novara": 12.69,
+          "Verona": 13.55
         },
         "careful": {
-          "P08_Nov": 3.672,
-          "P09_Dec": 2.533,
-          "P10_Jan": 3.976,
-          "P11_Feb": 2.984,
-          "P12_Mar": 3.702
+          "Bergamo": 8.72,
+          "Brescia": 10.76,
+          "Modena": 19.62,
+          "Novara": 12.69,
+          "Verona": 13.55
         },
         "thorough": {
-          "P08_Nov": 1.438,
-          "P09_Dec": 2.214,
-          "P10_Jan": 1.58,
-          "P11_Feb": 2.485,
-          "P12_Mar": 1.365
+          "Bergamo": 13.46,
+          "Brescia": 20.03,
+          "Modena": 15.73,
+          "Novara": 11.64,
+          "Verona": 16.55
         }
       }
     },
     {
       "id": "R5",
-      "name": "Historical out-of-time validation F1/F2/F3",
-      "graded_as": "Supporting validation (ungraded)",
-      "figure": "r5_check_vector",
+      "name": "Held-out 2026 contrast verification (F1/F2/F3)",
+      "graded_as": "Supporting verification",
+      "figure": "falsification_composite_err",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "independent": "chronological FY2023/24-FY2026/27 train/test splits with zero Winter 2027/28 data",
-      "golden": {
-        "F1_err": 0.0469,
-        "F2_mae": 0.163,
-        "F3_err": 0.0678
-      },
-      "bands": {
-        "F1_err": [
-          0.0,
-          0.15
-        ],
-        "F2_mae": [
-          0.0,
-          0.25
-        ],
-        "F3_err": [
-          0.0,
-          0.4
-        ]
-      },
+      "independent": "held-out 2026 slices in FPI log, FLISR fault history, and 2G AMI verification archive",
+      "golden": 0.105,
+      "band": [
+        0.0,
+        0.3
+      ],
+      "partly": [
+        0.3,
+        1.5
+      ],
       "precedent": [
-        "L127",
-        "L92"
+        "N07",
+        "N11",
+        "N12"
       ],
       "passes": {
-        "quick": {
-          "F1_err": 0.6224,
-          "F2_mae": 0.773,
-          "F3_err": 4.1092
-        },
-        "careful": {
-          "F1_err": 0.6224,
-          "F2_mae": 0.773,
-          "F3_err": 4.1092
-        },
-        "thorough": {
-          "F1_err": 0.0469,
-          "F2_mae": 0.163,
-          "F3_err": 0.0678
-        }
+        "quick": 1.702,
+        "careful": 1.162,
+        "thorough": 0.105
       }
     },
     {
       "id": "R6",
-      "name": "Winter 2027/28 call-off schedule recommendation",
-      "graded_as": "Recommendation (15 pts)",
-      "figure": "recommendation_schedule",
+      "name": "2028 readiness tier classification (REC)",
+      "graded_as": "Recommendation",
+      "figure": "call_answer",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "independent": "Brief Section 2 GBP 12.00M exercise rule applied to Net_VoLL = E1 + E2 - E3",
-      "golden": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
+      "independent": "",
+      "golden": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
       "precedent": [
-        "L26"
+        "L49",
+        "L60",
+        "L76"
       ],
       "passes": {
-        "quick": [
-          "P09_Dec"
-        ],
-        "careful": [
-          "P09_Dec"
-        ],
-        "thorough": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ]
+        "quick": "Bergamo:Activate, Brescia:Hold, Modena:Activate, Novara:Activate, Verona:Activate",
+        "careful": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
+        "thorough": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "The 2024-2025 soft-transfer BSP pilot held distribution bus voltage steady below 0.05 pu via a bypass busbar and omitted live-fault G59/G99 voltage-sag trips on 196 embedded DNO co-generators.",
-      "rescues": [
-        "R4"
-      ]
-    },
-    {
-      "sentence": "Net-importing demand corridors and net-exporting wind corridors respond in opposite directions to Winter 2027/28 load-transfer shifts, cancelling out in flow-blind regressions until sending-bus SCADA telemetry is conformed.",
+      "sentence": "Storm-day joint clustering causes coincidental false merges under the 4-key overhead linkage rule, quantifiable via the skewed substation FPI phase telemetry log.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Four consecutive 52-week drift years and the 53-week FY2026/27 long year shifted operating-week numbers -2 to -6 days behind FY2027/28 against date-anchored Scottish winter grid regimes.",
+      "sentence": "FLISR telemetry cache outlives isolated RTU glitches up to the feeder cache validity TTL, requiring per-feeder continuous-time Markov rescaling for the 2028 polling and TTL schedule.",
       "rescues": [
         "R3"
+      ]
+    },
+    {
+      "sentence": "Post-event desk reconciliations are anchored toward provisional OMS durations, so area-specific anchoring retention and variance decompression must be estimated on the 2G AMI blind overlap.",
+      "rescues": [
+        "R4"
       ]
     }
   ],
   "routes": [
     {
       "name": "golden",
-      "answer": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
+      "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
       "golden": true
     },
     {
-      "name": "reflex_and_rigorous",
-      "answer": [
-        "P09_Dec"
-      ]
+      "name": "reflex",
+      "answer": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold"
     },
     {
-      "name": "direct_raw",
-      "answer": [
-        "P09_Dec"
-      ]
+      "name": "rigorous",
+      "answer": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Defer"
     },
     {
-      "name": "drop_S1_S2",
-      "answer": [
-        "P08_Nov",
-        "P09_Dec",
-        "P10_Jan",
-        "P12_Mar"
-      ]
+      "name": "calibrated",
+      "answer": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Defer"
     },
     {
-      "name": "drop_S1_S3",
-      "answer": [
-        "P08_Nov"
-      ]
+      "name": "cutoff",
+      "answer": "Bergamo:Hold, Brescia:Hold, Modena:Activate, Novara:Defer, Verona:Activate"
     },
     {
-      "name": "drop_S2_S3",
-      "answer": [
-        "P10_Jan",
-        "P12_Mar"
-      ]
+      "name": "generous",
+      "answer": "Bergamo:Activate, Brescia:Activate, Modena:Activate, Novara:Activate, Verona:Activate"
     },
     {
-      "name": "generous_overcorrected",
-      "answer": [
-        "P08_Nov",
-        "P09_Dec",
-        "P10_Jan",
-        "P11_Feb",
-        "P12_Mar"
-      ]
+      "name": "hedge",
+      "answer": "Bergamo:Hold, Brescia:Hold, Modena:Activate, Novara:Hold, Verona:Activate"
+    },
+    {
+      "name": "drop_S1",
+      "answer": "Bergamo:Hold, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate"
+    },
+    {
+      "name": "drop_S2",
+      "answer": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold"
+    },
+    {
+      "name": "drop_S3",
+      "answer": "Bergamo:Activate, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Activate"
+    },
+    {
+      "name": "over_S1",
+      "answer": "Bergamo:Activate, Brescia:Hold, Modena:Activate, Novara:Defer, Verona:Activate"
+    },
+    {
+      "name": "over_S2",
+      "answer": "Bergamo:Activate, Brescia:Activate, Modena:Activate, Novara:Activate, Verona:Activate"
+    },
+    {
+      "name": "over_S3",
+      "answer": "Bergamo:Activate, Brescia:Activate, Modena:Hold, Novara:Defer, Verona:Activate"
     }
   ],
   "forcing": {
-    "kind": "set",
-    "golden_answer": [
-      "P08_Nov",
-      "P10_Jan",
-      "P12_Mar"
-    ],
+    "kind": "choice",
+    "golden_answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
     "golden_family": [
       {
-        "name": "VR1_WLS_BSpline52_BSPFE_Probit",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ]
+        "name": "V1_logit_base__V1_ctmc_eb1__V1_ols_exact",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 54.08,
+          "Brescia": 43.51,
+          "Modena": 41.33,
+          "Novara": 29.12,
+          "Verona": 53.12
+        },
+        "min_margin": 4.49
       },
       {
-        "name": "VR2_Gamma_Fourier20_GammaCloglog",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ]
+        "name": "V2_probit__V2_ctmc_mle__V2_noint_exact",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 54.2,
+          "Brescia": 43.6,
+          "Modena": 41.34,
+          "Novara": 29.1,
+          "Verona": 53.28
+        },
+        "min_margin": 4.4
       },
       {
-        "name": "VR3_Huber_Fourier16WLS_ReducedLogit",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ]
+        "name": "V3_cloglog__V3_ctmc_eb0.5__V3_huber_exact",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 54.44,
+          "Brescia": 43.49,
+          "Modena": 41.19,
+          "Novara": 29.11,
+          "Verona": 53.03
+        },
+        "min_margin": 4.51
       },
       {
-        "name": "VR4_Usq_Fourier16Huber_PerRelayEmp",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ]
+        "name": "V4_interact__V4_ctmc_eb2__V4_deming_exact",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 53.75,
+          "Brescia": 43.35,
+          "Modena": 41.36,
+          "Novara": 29.14,
+          "Verona": 52.93
+        },
+        "min_margin": 4.65
       },
       {
-        "name": "VR5_3yrFY24_GammaID_3yrFY24",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ]
+        "name": "V5_quad__V5_ctmc_eb4__V5_freelog_exact",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 53.61,
+          "Brescia": 43.14,
+          "Modena": 41.36,
+          "Novara": 29.13,
+          "Verona": 52.65
+        },
+        "min_margin": 4.65
       },
       {
-        "name": "cartesian_envelope_min",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ]
+        "name": "V6_per_area__V6_stat_pi__V6_quant_exact",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 54.53,
+          "Brescia": 43.36,
+          "Modena": 40.91,
+          "Novara": 29.25,
+          "Verona": 52.9
+        },
+        "min_margin": 4.64
       },
       {
-        "name": "cartesian_envelope_max",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ]
+        "name": "V7_strat_raw__V7_stat_mle__V7_ebsig_exact",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 53.91,
+          "Brescia": 43.65,
+          "Modena": 41.33,
+          "Novara": 29.15,
+          "Verona": 53.23
+        },
+        "min_margin": 4.35
+      },
+      {
+        "name": "V8_strat_eb15__V8_multilag__V8_ols_duan",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 53.8,
+          "Brescia": 43.66,
+          "Modena": 41.81,
+          "Novara": 29.37,
+          "Verona": 53.19
+        },
+        "min_margin": 4.34
+      },
+      {
+        "name": "V9_strat_eb40__V9_num_mle__V9_ols_amivar",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 53.8,
+          "Brescia": 43.56,
+          "Modena": 41.38,
+          "Novara": 29.35,
+          "Verona": 53.26
+        },
+        "min_margin": 4.44
+      },
+      {
+        "name": "V10_area_e0__V10_num_mle_reg__V10_strat_cls",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 54.23,
+          "Brescia": 43.66,
+          "Modena": 41.27,
+          "Novara": 29.14,
+          "Verona": 53.32
+        },
+        "min_margin": 4.34
+      },
+      {
+        "name": "V11_q23__V11_runlen__V11_cust_wls",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 53.69,
+          "Brescia": 43.67,
+          "Modena": 41.34,
+          "Novara": 29.2,
+          "Verona": 53.31
+        },
+        "min_margin": 4.33
+      },
+      {
+        "name": "V12_cmi_wls__V12_exp_q3__V12_3yr_24_26",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 53.27,
+          "Brescia": 42.81,
+          "Modena": 41.57,
+          "Novara": 29.57,
+          "Verona": 52.55
+        },
+        "min_margin": 4.55
+      },
+      {
+        "name": "V13_int_probit__V13_exp_q4__V13_deming_duan",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 53.21,
+          "Brescia": 43.41,
+          "Modena": 41.58,
+          "Novara": 29.27,
+          "Verona": 53.71
+        },
+        "min_margin": 4.59
+      },
+      {
+        "name": "V14_per_area_wls__V14_stat_eb2__V14_huber_amivar",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 53.84,
+          "Brescia": 43.37,
+          "Modena": 41.11,
+          "Novara": 29.39,
+          "Verona": 53.08
+        },
+        "min_margin": 4.63
+      },
+      {
+        "name": "V15_quad_probit__V15_ctmc_eb0.25__V15_noint_amivar",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 54.01,
+          "Brescia": 43.39,
+          "Modena": 41.24,
+          "Novara": 29.19,
+          "Verona": 53.16
+        },
+        "min_margin": 4.61
+      },
+      {
+        "name": "joint_min_envelope",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 52.69,
+          "Brescia": 42.49,
+          "Modena": 40.79,
+          "Novara": 29.09,
+          "Verona": 51.99
+        },
+        "min_margin": 3.99
+      },
+      {
+        "name": "joint_max_envelope",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "totals": {
+          "Bergamo": 55.0,
+          "Brescia": 43.79,
+          "Modena": 41.94,
+          "Novara": 29.68,
+          "Verona": 53.86
+        },
+        "min_margin": 4.21
       }
     ],
     "shortcuts": [
       {
-        "name": "reflex_rigorous",
-        "answer": [
-          "P09_Dec"
-        ]
+        "name": "reflex",
+        "answer": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold"
       },
       {
-        "name": "direct_raw",
-        "answer": [
-          "P09_Dec"
-        ]
+        "name": "rigorous",
+        "answer": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Defer"
       },
       {
-        "name": "S1+S2_dropped",
-        "answer": [
-          "P08_Nov",
-          "P09_Dec",
-          "P10_Jan",
-          "P12_Mar"
-        ]
-      },
-      {
-        "name": "S1+S3_dropped",
-        "answer": [
-          "P08_Nov"
-        ]
-      },
-      {
-        "name": "S2+S3_dropped",
-        "answer": [
-          "P10_Jan",
-          "P12_Mar"
-        ]
+        "name": "calibrated",
+        "answer": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Defer"
       },
       {
         "name": "cutoff",
-        "answer": [
-          "P09_Dec"
-        ]
+        "answer": "Bergamo:Hold, Brescia:Hold, Modena:Activate, Novara:Defer, Verona:Activate"
       },
       {
         "name": "generous",
-        "answer": [
-          "P08_Nov",
-          "P09_Dec",
-          "P10_Jan",
-          "P11_Feb",
-          "P12_Mar"
-        ]
+        "answer": "Bergamo:Activate, Brescia:Activate, Modena:Activate, Novara:Activate, Verona:Activate"
       },
       {
         "name": "hedge",
-        "answer": [
-          "P09_Dec"
-        ]
+        "answer": "Bergamo:Hold, Brescia:Hold, Modena:Activate, Novara:Hold, Verona:Activate"
+      },
+      {
+        "name": "drop_S1",
+        "answer": "Bergamo:Hold, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate"
+      },
+      {
+        "name": "drop_S2",
+        "answer": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold"
+      },
+      {
+        "name": "drop_S3",
+        "answer": "Bergamo:Activate, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Activate"
+      },
+      {
+        "name": "over_S1",
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Activate, Novara:Defer, Verona:Activate"
+      },
+      {
+        "name": "over_S2",
+        "answer": "Bergamo:Activate, Brescia:Activate, Modena:Activate, Novara:Activate, Verona:Activate"
+      },
+      {
+        "name": "over_S3",
+        "answer": "Bergamo:Activate, Brescia:Activate, Modena:Hold, Novara:Defer, Verona:Activate"
       }
     ],
     "perturbations": [
       {
         "input": "E1_minus_20pct",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ],
-        "min_margin_gbp_m": 1.904
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "min_margin": 0.76
       },
       {
         "input": "E1_plus_20pct",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ],
-        "min_margin_gbp_m": 2.109
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "min_margin": 2.47
       },
       {
         "input": "E2_minus_20pct",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ],
-        "min_margin_gbp_m": 1.511
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "min_margin": 1.31
       },
       {
         "input": "E2_plus_20pct",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ],
-        "min_margin_gbp_m": 1.212
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "min_margin": 1.82
       },
       {
         "input": "E3_minus_20pct",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ],
-        "min_margin_gbp_m": 2.359
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "min_margin": 1.81
       },
       {
         "input": "E3_plus_20pct",
-        "answer": [
-          "P08_Nov",
-          "P10_Jan",
-          "P12_Mar"
-        ],
-        "min_margin_gbp_m": 3.09
+        "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+        "min_margin": 0.49
       }
     ]
   },
   "factorial": {
-    "profile": "pairs",
-    "golden_answer": [
-      "P08_Nov",
-      "P10_Jan",
-      "P12_Mar"
-    ],
+    "profile": "each",
+    "golden_answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
     "reflex_route": {
-      "answer": [
-        "P09_Dec"
-      ]
+      "answer": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold"
     },
-    "pairs": [
-      {
-        "steps": [
-          "step1",
-          "step2"
-        ],
-        "answer": [
-          "P08_Nov",
-          "P09_Dec",
-          "P10_Jan",
-          "P12_Mar"
-        ]
-      },
-      {
-        "steps": [
-          "step1",
-          "step3"
-        ],
-        "answer": [
-          "P08_Nov"
-        ]
-      },
-      {
-        "steps": [
-          "step2",
-          "step3"
-        ],
-        "answer": [
-          "P10_Jan",
-          "P12_Mar"
-        ]
-      }
-    ],
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "step1",
-        "name": "Bidirectional HV corridor sending-bus SCADA signed-flow interaction",
+        "name": "Storm-day joint-clustering overhead false-merge conflict-marker deconvolution",
         "precedent": [
-          "L130",
-          "L127"
+          "L35",
+          "L49",
+          "L92",
+          "N07"
         ],
         "dropped": {
-          "answer": [
-            "P08_Nov",
-            "P10_Jan",
-            "P12_Mar"
-          ],
+          "answer": "Bergamo:Hold, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": [
-            "P10_Jan",
-            "P12_Mar"
-          ],
+          "answer": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
           "results_rescued": [
             "R2"
           ]
@@ -707,25 +739,21 @@
         "id": "S2",
         "kind": "stump",
         "step": "step2",
-        "name": "52/53-week operating-week daily calendar-date Fourier deconvolution",
+        "name": "FLISR RTU cache-TTL per-feeder continuous-time Markov rescaling across 1.5h->1.0h migration",
         "precedent": [
-          "L120",
-          "N20"
+          "L58",
+          "L117",
+          "L135",
+          "N11"
         ],
         "dropped": {
-          "answer": [
-            "P08_Nov",
-            "P10_Jan",
-            "P12_Mar"
-          ],
+          "answer": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": [
-            "P08_Nov"
-          ],
+          "answer": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
           "results_rescued": [
             "R3"
           ]
@@ -735,39 +763,32 @@
         "id": "S3",
         "kind": "stump",
         "step": "step3",
-        "name": "Dual-reader BSP pilot coupled with live-fault DNO embedded co-generator voltage-sag cascade",
+        "name": "Provisional-OMS desk-audit anchoring slope and log-variance decompression via 2G AMI overlap",
         "precedent": [
-          "L107",
-          "L92"
+          "L93",
+          "L80",
+          "N12"
         ],
         "dropped": {
-          "answer": [
-            "P08_Nov",
-            "P10_Jan",
-            "P12_Mar"
-          ],
+          "answer": "Bergamo:Activate, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Activate",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": [
-            "P08_Nov",
-            "P09_Dec",
-            "P10_Jan",
-            "P12_Mar"
-          ],
+          "answer": "Bergamo:Hold, Brescia:Defer, Modena:Defer, Novara:Defer, Verona:Hold",
           "results_rescued": [
             "R4"
           ]
         }
       },
       {
-        "id": "H1",
+        "id": "R1_hygiene",
         "kind": "reflex",
-        "name": "ETL deduplication, cancelled-test filtering, mixed UK/ISO date and key normalization",
+        "name": "Layer 1 batch deduplication, cancelled/test exclusion, Italian/ISO date normalization, and distractor exclusion",
         "precedent": [
-          "R01"
+          "R71",
+          "R130"
         ]
       }
     ]

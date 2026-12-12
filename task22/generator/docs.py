@@ -1,201 +1,250 @@
 #!/usr/bin/env python3
-"""Generate caledonian_winter28_adequacy_brief.pdf via house officepdf.py (LibreOffice Writer export)."""
+"""
+task22/generator/docs.py
+========================
+Builds Rete Elettrica Padana S.p.A.'s governing circular (rete_padana_2028_reliability_circular.pdf)
+through the house LibreOffice Writer PDF writer (.claude/skills/reduce-house-fixes/scripts/writers/officepdf.py).
 
+Strictly WHAT-only: pins horizons, population, additive identity, tier thresholds, discrete-tick
+FLISR freshness rule, neutral desk/2G-AMI operational workflow, archive conformance exclusions,
+out-of-time 2026 accuracy criterion, and deliverable formats. Zero method names, zero column lists,
+zero distractor mentions, zero announcements, zero em dashes.
+"""
 import os
 import sys
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_LEFT, TA_JUSTIFY
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+WRITERS = os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-import world as WD  # noqa: E402
+if WRITERS not in sys.path:
+    sys.path.insert(0, WRITERS)
 
-if WD.WRITERS_DIR not in sys.path:
-    sys.path.insert(0, WD.WRITERS_DIR)
 import officepdf  # noqa: E402
+import world as W  # noqa: E402
 
 
 def _styles():
-    navy = colors.HexColor("#102A43")
-    slate = colors.HexColor("#334E68")
-    muted = colors.HexColor("#52606D")
-    body = colors.HexColor("#1F2933")
+    navy = colors.HexColor("#1B365D")
+    slate = colors.HexColor("#4A5568")
+    dark = colors.HexColor("#1A202C")
     return {
-        "kicker": ParagraphStyle("Kicker", fontName="Helvetica-Bold", fontSize=8.5, textColor=slate, spaceBefore=0, spaceAfter=2),
-        "title": ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=15.0, textColor=navy, spaceBefore=2, spaceAfter=4),
-        "sub": ParagraphStyle("Sub", fontName="Helvetica", fontSize=9.5, textColor=muted, spaceBefore=0, spaceAfter=10),
-        "h1": ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=11.0, textColor=navy, spaceBefore=10, spaceAfter=4),
-        "body": ParagraphStyle("Body", fontName="Helvetica", fontSize=9.3, textColor=body, spaceBefore=0, spaceAfter=5, leading=13.0),
-        "cell_h": ParagraphStyle("CellH", fontName="Helvetica-Bold", fontSize=8.3, textColor=navy, spaceBefore=0, spaceAfter=0),
-        "cell": ParagraphStyle("Cell", fontName="Helvetica", fontSize=8.2, textColor=body, spaceBefore=0, spaceAfter=0),
-        "note": ParagraphStyle("Note", fontName="Helvetica-Oblique", fontSize=8.2, textColor=muted, spaceBefore=2, spaceAfter=6),
+        "kicker": ParagraphStyle("kicker", fontName="Helvetica-Bold", fontSize=8.5, textColor=slate, spaceBefore=0, spaceAfter=2),
+        "title": ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=14.5, textColor=navy, spaceBefore=2, spaceAfter=4),
+        "subtitle": ParagraphStyle("subtitle", fontName="Helvetica", fontSize=9.5, textColor=slate, spaceBefore=0, spaceAfter=8),
+        "h1": ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=11.0, textColor=navy, spaceBefore=10, spaceAfter=4),
+        "body": ParagraphStyle("body", fontName="Helvetica", fontSize=9.3, textColor=dark, spaceBefore=0, spaceAfter=5, alignment=TA_JUSTIFY),
+        "bullet": ParagraphStyle("bullet", fontName="Helvetica", fontSize=9.2, textColor=dark, spaceBefore=0, spaceAfter=3.5, alignment=TA_LEFT),
+        "tbl_hdr": ParagraphStyle("tbl_hdr", fontName="Helvetica-Bold", fontSize=8.3, textColor=navy, spaceBefore=0, spaceAfter=0),
+        "tbl_cell": ParagraphStyle("tbl_cell", fontName="Helvetica", fontSize=8.2, textColor=dark, spaceBefore=0, spaceAfter=0),
+        "meta": ParagraphStyle("meta", fontName="Helvetica", fontSize=8.3, textColor=slate, spaceBefore=0, spaceAfter=2),
     }
 
 
-def build_docs(out_dir=None):
-    out_dir = os.path.abspath(out_dir) if out_dir else WD.TARGET_DIR
-    os.makedirs(out_dir, exist_ok=True)
-    pdf_path = os.path.join(out_dir, WD.FILES["brief"])
+def write_circular(target_dir):
     st = _styles()
+    story = []
 
-    story = [
-        Paragraph("CALEDONIAN GRID TRANSMISSION LTD  |  SCOTTISH SYSTEM OPERATIONS DESK", st["kicker"]),
-        Paragraph("Winter 2027/28 Synchronous-Condenser Adequacy Brief", st["title"]),
-        Paragraph("Document Ref: CGT/OPS/W28/04  |  As-Of Date: 10 May 2027  |  Prepared by Rhys Brown  |  Reviewed by Trevor Carter", st["sub"]),
+    # Institutional circular header block
+    story.append(Paragraph("RETE ELETTRICA PADANA S.P.A.  |  DIREZIONE PIANIFICAZIONE AFFIDABILITA RETE MT", st["kicker"]))
+    story.append(Paragraph("2028 ARERA TIQE Standby Restoration Readiness Circular", st["title"]))
+    story.append(Paragraph("Circular Ref. REP-TIQE-2028-04  |  Issued 8 March 2027  |  Effective as of 15 March 2027", st["subtitle"]))
 
-        Paragraph("Section 1. Purpose, As-Of Date, and Core Winter Operating Periods", st["h1"]),
-        Paragraph(
-            "This adequacy brief sets the valuation basis, system boundaries, and call-off criteria for Caledonian Grid "
-            "Transmission Ltd (Glasgow and Edinburgh) when deciding whether to exercise its Winter 2027/28 synchronous-condenser "
-            "standby call-off option across Scotland. The analysis stands as of 10 May 2027, immediately following the 4 April 2027 "
-            "close of the four-year RIIO-ET2 regulatory archive spanning FY2023/24 through FY2026/27 (209 operating weeks in total, "
-            "closing with the 53-week FY2026/27 operating year).",
-            st["body"],
-        ),
-        Paragraph(
-            "The call-off decision covers five consecutive four-week core winter operating periods in FY2027/28 running from "
-            "1 November 2027 through 19 March 2028 (140 consecutive calendar days). The asset perimeter covers all active "
-            "Scottish 132 kV, 275 kV, and 400 kV transmission corridors, the four Scottish regional operating zones "
-            "(Highland_West, Clyde_Forth, Grampian_North, and Borders_South), Bulk Supply Points across the Scottish "
-            "transmission and distribution interface, and distribution-connected embedded combined heat and power (CHP) "
-            "and biomass units scheduled to operate in Winter 2027/28.",
-            st["body"],
-        ),
+    meta_rows = [
+        [Paragraph("<b>Issuing Office</b>", st["tbl_hdr"]),
+         Paragraph("Grid Reliability Planning, Milan (Gemma Salgari, Head of Grid Reliability Planning)", st["tbl_cell"])],
+        [Paragraph("<b>Distribution</b>", st["tbl_hdr"]),
+         Paragraph("Provincial MV Operations (Bergamo, Brescia, Modena, Novara, Verona); SCADA &amp; Automation; Substation Metering; Regulatory Reporting", st["tbl_cell"])],
+        [Paragraph("<b>Reference Horizon</b>", st["tbl_hdr"]),
+         Paragraph("Closed operational archives through 31 December 2026 (2023 to 2026 outage ledgers; 2025 to 2026 feeder telemetry); planning target year 2028", st["tbl_cell"])],
+        [Paragraph("<b>Regulatory Basis</b>", st["tbl_hdr"]),
+         Paragraph("ARERA TIQE medium-voltage (20 kV) continuity of supply, annual unplanned SAIDI (customer-minutes per served customer POD per year)", st["tbl_cell"])],
     ]
+    story.append(KeepTogether([Table(meta_rows, colWidths=[115, 375])]))
+    story.append(Spacer(1, 4))
 
-    # Period schedule table (British prose dates, zero late ISO dates!)
-    t_rows = [
-        [Paragraph("<b>Period Code</b>", st["cell_h"]),
-         Paragraph("<b>Operating Weeks</b>", st["cell_h"]),
-         Paragraph("<b>Calendar Coverage (FY2027/28)</b>", st["cell_h"]),
-         Paragraph("<b>Days</b>", st["cell_h"])],
-        [Paragraph("P08_Nov", st["cell"]), Paragraph("Weeks 31 to 34", st["cell"]),
-         Paragraph("1 November 2027 to 28 November 2027", st["cell"]), Paragraph("28", st["cell"])],
-        [Paragraph("P09_Dec", st["cell"]), Paragraph("Weeks 35 to 38", st["cell"]),
-         Paragraph("29 November 2027 to 26 December 2027", st["cell"]), Paragraph("28", st["cell"])],
-        [Paragraph("P10_Jan", st["cell"]), Paragraph("Weeks 39 to 42", st["cell"]),
-         Paragraph("27 December 2027 to 23 January 2028", st["cell"]), Paragraph("28", st["cell"])],
-        [Paragraph("P11_Feb", st["cell"]), Paragraph("Weeks 43 to 46", st["cell"]),
-         Paragraph("24 January 2028 to 20 February 2028", st["cell"]), Paragraph("28", st["cell"])],
-        [Paragraph("P12_Mar", st["cell"]), Paragraph("Weeks 47 to 50", st["cell"]),
-         Paragraph("21 February 2028 to 19 March 2028", st["cell"]), Paragraph("28", st["cell"])],
+    # Section 1
+    story.append(Paragraph("1. Scope, Exposure Identity, and 2028 Readiness Tiers", st["h1"]))
+    story.append(Paragraph(
+        "This circular establishes the operational definitions and readiness tier rules governing Rete Elettrica Padana "
+        "S.p.A.'s 2028 standby restoration readiness allocation across its five 20 kV provincial operating areas: "
+        "Bergamo, Brescia, Modena, Novara, and Verona. Readiness classification applies to projected 2028 annual "
+        "unplanned outage exposure evaluated as of 15 March 2027 from closed operational records through 31 December 2026.",
+        st["body"],
+    ))
+    story.append(Paragraph(
+        "For each provincial operating area a, projected 2028 annual unplanned SAIDI is defined as the exact additive "
+        "sum of three mutually exclusive medium-voltage interruption streams expressed in customer-minutes per 2028 "
+        "planned served customer POD per year (min/cust/yr): SAIDI_2028(a) = E1(a) + E2(a) + E3(a). All three streams "
+        "share the 2028 planned served customer count filed in the 2028 operating plan as their common denominator "
+        "(Bergamo 480,000; Brescia 540,000; Modena 340,000; Novara 260,000; Verona 420,000 PODs). Non-outage asset "
+        "maintenance logs sit outside TIQE continuity accounting.",
+        st["body"],
+    ))
+
+    tier_rows = [
+        [Paragraph("<b>Readiness Tier</b>", st["tbl_hdr"]),
+         Paragraph("<b>Projected 2028 SAIDI Band</b>", st["tbl_hdr"]),
+         Paragraph("<b>2028 Operational Disposition</b>", st["tbl_hdr"])],
+        [Paragraph("Defer", st["tbl_cell"]),
+         Paragraph("Strictly below 36.0 min/cust/yr", st["tbl_cell"]),
+         Paragraph("Baseline provincial staffing and routine preventive maintenance only.", st["tbl_cell"])],
+        [Paragraph("Hold", st["tbl_cell"]),
+         Paragraph("From 36.0 up to strictly below 48.0 min/cust/yr", st["tbl_cell"]),
+         Paragraph("Conditional standby watch with pre-positioned material kits and quarterly review.", st["tbl_cell"])],
+        [Paragraph("Activate", st["tbl_cell"]),
+         Paragraph("At 48.0 min/cust/yr or above", st["tbl_cell"]),
+         Paragraph("Full 2028 standby restoration crew commitment and accelerated feeder hardening.", st["tbl_cell"])],
     ]
-    story.append(KeepTogether([
-        Paragraph("Table 1. Core Winter 2027/28 Four-Week Operating Blocks", st["note"]),
-        Table(t_rows, colWidths=[85, 95, 250, 45]),
-    ]))
+    story.append(KeepTogether([Table(tier_rows, colWidths=[85, 165, 240])]))
+    story.append(Spacer(1, 2))
 
-    story.extend([
-        Paragraph("Section 2. Valuation Basis, Net Exposure Identity, and Exercise Rule", st["h1"]),
-        Paragraph(
-            "All expected unserved energy streams are monetized at the standard Great Britain Value of Lost Load (VoLL) "
-            "of GBP 17,000 per MWh (GBP 0.017 million per MWh). No variable peak surcharge or regional VoLL differentiation "
-            "applies to this procurement assessment.",
-            st["body"],
-        ),
-        Paragraph(
-            "For each core winter operating period p from P08_Nov through P12_Mar, expected Net VoLL exposure in GBP millions "
-            "combines three strictly disjoint operational reliability streams: Net_VoLL(p) equals corridor thermal-overload "
-            "exposure (E1) plus non-corridor forced-outage exposure (E2) less net automated line-sectionalizing and fast-reclosing "
-            "(ALS/FR) reliability relief (E3). Each stream is valued independently from its historical operating records at "
-            "GBP 0.017 million per MWh before combination.",
-            st["body"],
-        ),
-        Paragraph(
-            "Under the commercial option terms administered by Commercial Balancing (Carolyn Edwards), Caledonian Grid pays a "
-            "fixed standby option fee of GBP 12.00 million for each exercised four-week winter period. System Operations will "
-            "exercise the synchronous-condenser call-off option for every core winter operating period whose expected Net VoLL "
-            "exposure reaches or exceeds GBP 12.00 million, and will leave any period below GBP 12.00 million uncontracted "
-            "(GBP 0.00 million commitment). Where multiple analytical specifications are available on historical data, the desk "
-            "commits to the tightest figures the historical records honestly support, judged on verified out-of-time accuracy "
-            "across closed FY2023/24 through FY2026/27 archives.",
-            st["body"],
-        ),
+    # Section 2
+    story.append(Paragraph("2. Overhead Feeder Unplanned Outages (Component E1)", st["h1"]))
+    story.append(Paragraph(
+        "Component E1 captures annual unplanned interruptions on 20 kV overhead feeders arising from weather, "
+        "vegetation, equipment failure, wildlife, and third-party contact. Legacy provincial call-center intake "
+        "and field-crew dispatch systems operate without a shared global incident key; the legacy nightly batch "
+        "associates intake tickets and crew work orders within each provincial area using a four-attribute "
+        "operational key combining substation sector, event date, feeder class, and cause code. Separate substation "
+        "fault-passage indicator (FPI) relays record tripped electrical phase on equipped feeders, alongside repaired phase "
+        "recorded by field crews upon fault isolation.",
+        st["body"],
+    ))
+    story.append(Paragraph(
+        "Projected 2028 E1 equals each area's expected annual overhead customer-minutes across all distinct "
+        "physical overhead outage events during the closed 2023 to 2026 archive, scaled forward to 2028 using "
+        "the area overhead exposure growth factor filed in the 2028 operating plan and divided by 2028 planned "
+        "served customer PODs.",
+        st["body"],
+    ))
 
-        Paragraph("Section 3. Corridor Thermal-Overload Exposure (E1)", st["h1"]),
-        Paragraph(
-            "Corridor thermal-overload exposure measures expected four-week unserved energy in MWh across all active Scottish "
-            "132 kV, 275 kV, and 400 kV transmission circuits under the filed Winter 2027/28 corridor transfer outlook, valued "
-            "at GBP 17,000 per MWh. Asset physical parameters (voltage tier, circuit route length, thermal rating, and commissioning "
-            "date) come from the transmission corridor register; circuit age for FY2026/27 is measured to the 4 April 2027 archive "
-            "close and advances by one year for Winter 2027/28. Sending-bus weekly load and generation telemetry covers the four "
-            "closed RIIO-ET2 winter archives alongside the historical four-week corridor outage records.",
-            st["body"],
-        ),
+    # Section 3
+    story.append(Paragraph("3. Automation-Degraded FLISR Manual-Restoration Excess (Component E2)", st["h1"]))
+    story.append(Paragraph(
+        "Component E2 captures incremental manual-restoration customer-minutes on the company's 120 automated "
+        "20 kV feeders when Fault Location, Isolation, and Service Restoration (FLISR) automation locks out "
+        "because remote terminal unit (RTU) communication telemetry has expired. Only the incremental excess "
+        "duration over normal automated switching (the feeder manual-restoration excess minutes listed in the "
+        "automated feeder register) belongs to E2, keeping it disjoint from base overhead and underground outage "
+        "accounting.",
+        st["body"],
+    ))
+    story.append(Paragraph(
+        "FLISR checks telemetry freshness at each scheduled polling tick across the feeder's configured cache "
+        "validity window. If no valid RTU heartbeat has arrived within the preceding cache validity window "
+        "(meaning every scheduled poll spanning that window failed), automatic switching remains locked out until "
+        "the next valid heartbeat, and any feeder fault occurring during lockout requires manual sectionalizing. "
+        "During the closed 2025 to 2026 telemetry archive, legacy SCADA polled RTUs every 1.5 hours under a "
+        "uniform 6.0-hour cache validity window (four consecutive polling ticks). Under the 2028 IEC-104 "
+        "modernization schedule, RTU polling tightens to a 1.0-hour cycle with tier-specific cache validity "
+        "windows of 3.0 hours on URBAN_RING and SUBURBAN_TIE feeders (three consecutive ticks) and 4.0 hours on "
+        "ALPINE_RADIAL feeders (four consecutive ticks).",
+        st["body"],
+    ))
+    story.append(Paragraph(
+        "Projected 2028 E2 equals each area's sum over its automated feeders of the feeder's projected 2028 "
+        "FLISR lockout probability multiplied by its 2028 expected faults, 2028 feeder customers, and manual-restoration "
+        "excess minutes, divided by the area's 2028 planned served customer PODs.",
+        st["body"],
+    ))
 
-        Paragraph("Section 4. Non-Corridor Forced-Outage Exposure (E2)", st["h1"]),
-        Paragraph(
-            "Non-corridor forced-outage exposure measures expected four-week N-1 forced unserved energy outside corridor thermal "
-            "overloads across the four Scottish operating regions, valued at GBP 17,000 per MWh for the exact 28 calendar days "
-            "of each Winter 2027/28 operating period (including 29 February 2028 inside P12_Mar). Evaluate Winter 2027/28 "
-            "non-corridor exposure at the 30-year daily Met Office climate normal for each calendar date in the period, computed "
-            "from the 1997 to 2027 Scottish daily meteorology archive where the Scotland-wide daily frost degree-days and wind gusts "
-            "are defined as the simple unweighted mean across the four Scottish weather zones (Highland_West, Clyde_Forth, "
-            "Grampian_North, and Borders_South). Historical non-corridor outage volumes are archived by operating year, operating "
-            "week, and regional zone; exact Monday-to-Sunday calendar dates for all 261 operating weeks from FY2023/24 through "
-            "FY2027/28 sit in the operating calendar.",
-            st["body"],
-        ),
+    # Section 4
+    story.append(Paragraph("4. Underground Cable and Switchgear Outages (Component E3)", st["h1"]))
+    story.append(Paragraph(
+        "Component E3 covers all unplanned interruptions on 20 kV underground cables and secondary ring-main "
+        "unit (RMU) switchgear across both legacy non-AMI substations and modern 2G smart-meter pilot substations. "
+        "Both substation generations remain fully included in provincial E3 totals.",
+        st["body"],
+    ))
+    story.append(Paragraph(
+        "Operational workflow across the 2023 to 2026 underground archive follows three stages. First, the Outage "
+        "Management System (OMS) logs a provisional restoration duration at initial incident closure for every "
+        "underground outage. Second, provincial operations clerks perform routine post-event desk reconciliations "
+        "directly inside the OMS workstation, where the provisional OMS duration is pre-populated on screen during "
+        "the review. Third, substations participating in the 2G AMI smart-meter pilot undergo separate verification "
+        "using automated smart-meter last-gasp and restoration-gasp timestamps compiled independently without OMS "
+        "workstation access.",
+        st["body"],
+    ))
+    story.append(Paragraph(
+        "Projected 2028 E3 equals each area's expected annual underground customer-minutes based on completed "
+        "restoration durations across all substations during 2023 to 2026, scaled to 2028 by the area cable "
+        "exposure growth factor filed in the 2028 operating plan and divided by 2028 planned served customer PODs.",
+        st["body"],
+    ))
 
-        Paragraph("Section 5. Net ALS/FR Interface Reliability Relief (E3)", st["h1"]),
-        Paragraph(
-            "Net ALS/FR reliability relief quantifies expected four-week avoided unserved energy across the full Scottish "
-            "transmission and distribution interface from deploying Automated Line-Sectionalizing and Fast-Reclosing across Bulk "
-            "Supply Points under the filed Winter 2027/28 operating outlook, valued at GBP 17,000 per MWh. Under the joint TSO-DNO "
-            "interface accounting boundary established by Protection and DNO Interface (Kevin Fraser), Net ALS/FR reliability relief "
-            "counts avoided Bulk Supply Point unserved energy net of any incremental unplanned outage energy induced across "
-            "DNO-connected embedded CHP and biomass units attributable to auto-reclosing over manual restoration.",
-            st["body"],
-        ),
-        Paragraph(
-            "Historical evidence covers the 2024 to 2025 planned Bulk Supply Point switching trials (ALS_FR versus MANUAL arms), "
-            "the four-winter unplanned live fault archive (AUTO_RECLOSE versus MANUAL switching modes), the Bulk Supply Point "
-            "register, the embedded DNO unit register (G59_LEGACY, G99_FAST, and G99_RIDE_THROUGH protection classes), and the "
-            "associated DNO unplanned fault restoration log.",
-            st["body"],
-        ),
+    # Section 5
+    story.append(Paragraph("5. Archive Conformance, Estimation Basis, and Deliverables", st["h1"]))
+    story.append(Paragraph(
+        "Archive conformance excludes exact duplicate export retransmissions (retaining a single copy per unique "
+        "record identifier) and excludes cancelled or diagnostic test entries from active outage and telemetry "
+        "counts. Provincial exports reflect legacy IT conventions: Modena and Novara feeds emit calendar dates "
+        "in European DD/MM/YYYY format while Bergamo, Brescia, and Verona emit ISO YYYY-MM-DD dates, and area "
+        "labels occasionally carry extra whitespace or casing differences that resolve to the five canonical "
+        "provincial names.",
+        st["body"],
+    ))
+    story.append(Paragraph(
+        "Where indirect or incomplete archival records require statistical estimation to project 2028 exposure, "
+        "candidate specifications are selected and verified by out-of-time predictive accuracy on closed 2026 "
+        "operational records across feeder classes, feeder exposure tiers, and substation groups. Calculations "
+        "carry full floating-point precision through component summation before reporting.",
+        st["body"],
+    ))
+    story.append(Paragraph(
+        "Required outputs for the 2028 readiness review are: (1) a dispatch CSV with one row per provincial "
+        "operating area carrying the assigned 2028 readiness tier (Defer, Hold, or Activate), projected total "
+        "2028 SAIDI, and the three component exposures E1, E2, and E3; and (2) an accompanying Excel workbook "
+        "opening on the five-area readiness schedule with linked component calculations, archive conformance "
+        "controls, and 2026 out-of-time historical checks.",
+        st["body"],
+    ))
 
-        Paragraph("Section 6. Archive Governance and Deliverables", st["h1"]),
-        Paragraph(
-            "Settlement calculations cover active, completed operational records through the 4 April 2027 archive close "
-            "(as of 10 May 2027), counting each unique operational event or reading once.",
-            st["body"],
-        ),
-        Paragraph(
-            "Two operational outputs are required for the Winter 2027/28 call-off sign-off: (1) a dispatch CSV containing the "
-            "five core winter periods (P08_Nov through P12_Mar) and a Winter_Total summary row with start and end dates, E1, E2, "
-            "E3, Net VoLL exposure, call-off fee, exercise flag, and committed fee in GBP millions; and (2) an operations review "
-            "workbook opening directly on the Winter 2027/28 call-off schedule, supported by period breakdowns for each exposure "
-            "stream, historical out-of-time verification checks, specification comparisons, and summary charts.",
-            st["body"],
-        ),
-        Spacer(1, 6),
-        Paragraph(
-            "Issued by Transmission Adequacy, Caledonian Grid Transmission Ltd, 140 West George Street, Glasgow G2 2HG. "
-            "Archive governance queries: Jill Kelly (Network Telemetry) and Kevin Fraser (Protection & DNO Interface).",
-            st["note"],
-        ),
-    ])
+    comp_rows = [
+        [Paragraph("<b>Component</b>", st["tbl_hdr"]),
+         Paragraph("<b>20 kV Operational Scope</b>", st["tbl_hdr"]),
+         Paragraph("<b>Archive Window</b>", st["tbl_hdr"]),
+         Paragraph("<b>2028 Forward Driver</b>", st["tbl_hdr"])],
+        [Paragraph("E1", st["tbl_cell"]),
+         Paragraph("Overhead feeder unplanned faults", st["tbl_cell"]),
+         Paragraph("2023 to 2026", st["tbl_cell"]),
+         Paragraph("Area overhead exposure scale and 2028 PODs", st["tbl_cell"])],
+        [Paragraph("E2", st["tbl_cell"]),
+         Paragraph("FLISR stale-telemetry manual excess", st["tbl_cell"]),
+         Paragraph("2025 to 2026", st["tbl_cell"]),
+         Paragraph("1.0 h polling, 3.0 h / 4.0 h TTLs, 2028 feeder plan", st["tbl_cell"])],
+        [Paragraph("E3", st["tbl_cell"]),
+         Paragraph("Underground cable &amp; RMU outages", st["tbl_cell"]),
+         Paragraph("2023 to 2026", st["tbl_cell"]),
+         Paragraph("Area cable exposure scale and 2028 PODs", st["tbl_cell"])],
+    ]
+    story.append(KeepTogether([Table(comp_rows, colWidths=[60, 175, 85, 170])]))
 
-    c_dt, m_dt = WD.TARGET_STAMPS[WD.FILES["brief"]]
+    out_path = os.path.join(target_dir, W.FILES["circular"])
     officepdf.build(
-        path=pdf_path,
+        path=out_path,
         story=story,
-        title="Winter 2027/28 Synchronous-Condenser Adequacy Brief",
-        author="Rhys Brown",
-        subject="Winter 2027-28 Grid Adequacy Brief",
-        footer="Caledonian Grid Transmission Ltd  |  CGT/OPS/W28/04  |  As of 10 May 2027",
-        created=c_dt,
-        modified=m_dt,
-        producer="LibreOffice 24.2",
-        header="Caledonian Grid Transmission Ltd  |  Winter 2027/28 Condenser Adequacy Brief",
+        title="2028 ARERA TIQE Standby Restoration Readiness Circular",
+        author=W.PEOPLE["planning"],
+        subject="Rete Elettrica Padana 2028 MV Reliability Readiness Policy",
+        footer="Rete Elettrica Padana S.p.A.  |  Circular REP-TIQE-2028-04  |  Effective 15 March 2027",
+        created=W.CIRCULAR_CREATED,
+        modified=W.CIRCULAR_MODIFIED,
+        header="Rete Elettrica Padana S.p.A.  |  Grid Reliability Planning",
         page_of=True,
     )
-    return pdf_path
+    return out_path
 
 
 if __name__ == "__main__":
-    p = build_docs()
-    print(f"Built {p} ({os.path.getsize(p):,} bytes)")
+    out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "target")
+    os.makedirs(out_dir, exist_ok=True)
+    p = write_circular(out_dir)
+    print("Wrote:", p, os.path.getsize(p), "bytes")

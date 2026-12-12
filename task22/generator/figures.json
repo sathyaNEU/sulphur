@@ -1,2604 +1,951 @@
 {
-  "as_of": "2027-05-10",
-  "seed": 22801,
-  "voll_gbp_per_mwh": 17000,
-  "voll_m_per_mwh": 0.017,
-  "calloff_fee_gbp_m": 12.0,
-  "archive_constants": {
-    "voltage_tiers_kv": [
-      132,
-      275,
-      400
-    ],
-    "scada_winter_weeks": 80,
-    "length_ref_km": 45,
-    "op_year_weeks_regular": 52,
-    "op_year_weeks_long": 53,
-    "fixed_calendar_days": 365,
-    "leap_day_doy365": 58.5,
-    "half_variance_factor": 0.5
+  "call_answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+  "thresholds": {
+    "defer_ceiling": 36.0,
+    "activate_floor": 48.0
   },
-  "recommendation_schedule": [
-    "P08_Nov",
-    "P10_Jan",
-    "P12_Mar"
-  ],
-  "uncontracted_periods": [
-    "P09_Dec",
-    "P11_Feb"
-  ],
-  "exercised_period_count": 3,
-  "total_commitment_gbp_m": 36.0,
-  "rejected_reflex_schedule": [
-    "P09_Dec"
-  ],
-  "rejected_reflex_commitment_gbp_m": 12.0,
+  "served_customers_2028": {
+    "Bergamo": 480000,
+    "Brescia": 540000,
+    "Modena": 340000,
+    "Novara": 260000,
+    "Verona": 420000
+  },
+  "overhead_exposure_scale_2028": {
+    "Bergamo": 1.14,
+    "Brescia": 1.06,
+    "Modena": 1.08,
+    "Novara": 0.94,
+    "Verona": 1.12
+  },
+  "cable_exposure_scale_2028": {
+    "Bergamo": 1.12,
+    "Brescia": 1.15,
+    "Modena": 0.96,
+    "Novara": 0.95,
+    "Verona": 1.08
+  },
   "r1_controls": {
-    "corridors_active": 420,
-    "corridors_importing": 210,
-    "corridors_exporting": 210,
-    "scada_clean_rows": 33600,
-    "corridor_outages_clean_rows": 8400,
-    "hist_operating_weeks": 209,
-    "noncorr_clean_rows": 836,
-    "met_clean_rows": 43832,
-    "bsps_active": 28,
-    "pilot_clean_trials": 2240,
-    "live_clean_faults": 3404,
-    "cogens_active": 196,
-    "cogen_log_clean_rows": 23828
+    "call_center_tickets": 25836,
+    "crew_dispatch_tickets": 25911,
+    "legacy_overhead_linkage": 18270,
+    "substation_fpi_phase_log": 6723,
+    "feeder_automation_register": 120,
+    "rtu_heartbeat_log": 129600,
+    "flisr_fault_history": 4325,
+    "underground_oms_provisional": 21000,
+    "desk_audit_reconciliations": 10563,
+    "ami_blind_verification": 1681
   },
-  "raw_counts": {
-    "op_cal_rows": 261,
-    "corridor_reg_rows": 420,
-    "scada_raw_rows": 34250,
-    "scada_clean_rows": 33600,
-    "corridor_out_raw_rows": 8580,
-    "corridor_out_clean_rows": 8400,
-    "corridor_plan_rows": 2100,
-    "met_raw_rows": 43952,
-    "met_clean_rows": 43832,
-    "noncorr_raw_rows": 860,
-    "noncorr_clean_rows": 836,
-    "bsp_reg_rows": 28,
-    "cogen_reg_rows": 196,
-    "bsp_pilot_raw_rows": 2316,
-    "bsp_pilot_clean_rows": 2240,
-    "bsp_live_raw_rows": 3474,
-    "bsp_live_clean_rows": 3404,
-    "cogen_log_raw_rows": 24260,
-    "cogen_log_clean_rows": 23828,
-    "bsp_plan_rows": 140
-  },
-  "period_dates": {
-    "P08_Nov": {
-      "start": "2027-11-01",
-      "end": "2027-11-28",
-      "days": 28
+  "r1_controls_full": {
+    "call_center_tickets": {
+      "raw_rows": 26408,
+      "duplicates_removed": 365,
+      "status_excluded": 207,
+      "clean_rows": 25836
     },
-    "P09_Dec": {
-      "start": "2027-11-29",
-      "end": "2027-12-26",
-      "days": 28
+    "crew_dispatch_tickets": {
+      "raw_rows": 26491,
+      "duplicates_removed": 366,
+      "status_excluded": 214,
+      "clean_rows": 25911
     },
-    "P10_Jan": {
-      "start": "2027-12-27",
-      "end": "2028-01-23",
-      "days": 28
+    "legacy_overhead_linkage": {
+      "raw_rows": 18489,
+      "duplicates_removed": 219,
+      "status_excluded": 0,
+      "clean_rows": 18270
     },
-    "P11_Feb": {
-      "start": "2028-01-24",
-      "end": "2028-02-20",
-      "days": 28
+    "substation_fpi_phase_log": {
+      "raw_rows": 6851,
+      "duplicates_removed": 81,
+      "status_excluded": 47,
+      "clean_rows": 6723
     },
-    "P12_Mar": {
-      "start": "2028-02-21",
-      "end": "2028-03-19",
-      "days": 28
+    "feeder_automation_register": {
+      "raw_rows": 120,
+      "duplicates_removed": 0,
+      "status_excluded": 0,
+      "clean_rows": 120
+    },
+    "rtu_heartbeat_log": {
+      "raw_rows": 131545,
+      "duplicates_removed": 1302,
+      "status_excluded": 643,
+      "clean_rows": 129600
+    },
+    "flisr_fault_history": {
+      "raw_rows": 4408,
+      "duplicates_removed": 52,
+      "status_excluded": 31,
+      "clean_rows": 4325
+    },
+    "underground_oms_provisional": {
+      "raw_rows": 21444,
+      "duplicates_removed": 275,
+      "status_excluded": 169,
+      "clean_rows": 21000
+    },
+    "desk_audit_reconciliations": {
+      "raw_rows": 10755,
+      "duplicates_removed": 128,
+      "status_excluded": 64,
+      "clean_rows": 10563
+    },
+    "ami_blind_verification": {
+      "raw_rows": 1711,
+      "duplicates_removed": 19,
+      "status_excluded": 11,
+      "clean_rows": 1681
     }
   },
   "step1_golden": {
-    "P08_Nov": 6.646,
-    "P09_Dec": 3.465,
-    "P10_Jan": 7.512,
-    "P11_Feb": 3.5,
-    "P12_Mar": 7.316
+    "Bergamo": 26.62,
+    "Brescia": 10.13,
+    "Modena": 15.94,
+    "Novara": 9.03,
+    "Verona": 17.49
   },
-  "step1_exact": {
-    "P08_Nov": 6.645831106512318,
-    "P09_Dec": 3.4647295677534684,
-    "P10_Jan": 7.51167895505992,
-    "P11_Feb": 3.4998043117733997,
-    "P12_Mar": 7.315591965371923
-  },
-  "step1_total": 28.438,
   "step1_bands": {
-    "P08_Nov": [
-      6.44,
-      6.852
+    "Bergamo": [
+      25.81,
+      27.42
     ],
-    "P09_Dec": [
-      3.357,
-      3.572
+    "Brescia": [
+      9.82,
+      10.44
     ],
-    "P10_Jan": [
-      7.277,
-      7.745
+    "Modena": [
+      15.46,
+      16.43
     ],
-    "P11_Feb": [
-      3.391,
-      3.608
+    "Novara": [
+      8.76,
+      9.31
     ],
-    "P12_Mar": [
-      7.089,
-      7.542
+    "Verona": [
+      16.96,
+      18.02
     ]
   },
-  "step1_family_min": {
-    "P08_Nov": 6.559,
-    "P09_Dec": 3.403,
-    "P10_Jan": 7.331,
-    "P11_Feb": 3.443,
-    "P12_Mar": 7.159
+  "step1_direct": {
+    "Bergamo": 18.53,
+    "Brescia": 8.89,
+    "Modena": 14.39,
+    "Novara": 8.28,
+    "Verona": 15.29
   },
-  "step1_family_max": {
-    "P08_Nov": 6.665,
-    "P09_Dec": 3.513,
-    "P10_Jan": 7.543,
-    "P11_Feb": 3.549,
-    "P12_Mar": 7.349
+  "step1_rigorous": {
+    "Bergamo": 19.45,
+    "Brescia": 9.19,
+    "Modena": 14.78,
+    "Novara": 8.45,
+    "Verona": 15.84
   },
-  "step1_routes": {
-    "direct": {
-      "P08_Nov": 5.338,
-      "P09_Dec": 5.319,
-      "P10_Jan": 5.331,
-      "P11_Feb": 5.316,
-      "P12_Mar": 5.35
-    },
-    "rigorous": {
-      "P08_Nov": 5.431,
-      "P09_Dec": 5.486,
-      "P10_Jan": 5.441,
-      "P11_Feb": 5.472,
-      "P12_Mar": 5.45
-    },
-    "onefact": {
-      "P08_Nov": 5.477,
-      "P09_Dec": 5.474,
-      "P10_Jan": 5.461,
-      "P11_Feb": 5.461,
-      "P12_Mar": 5.479
-    },
-    "over": {
-      "P08_Nov": 7.343,
-      "P09_Dec": 10.174,
-      "P10_Jan": 8.607,
-      "P11_Feb": 10.029,
-      "P12_Mar": 8.224
-    },
-    "cutoff": {
-      "P08_Nov": 5.417,
-      "P09_Dec": 6.534,
-      "P10_Jan": 5.857,
-      "P11_Feb": 6.493,
-      "P12_Mar": 5.655
-    },
-    "cutoff_10pct": {
-      "P08_Nov": 5.762,
-      "P09_Dec": 6.593,
-      "P10_Jan": 6.478,
-      "P11_Feb": 6.58,
-      "P12_Mar": 6.389
-    },
-    "cutoff_18pct": {
-      "P08_Nov": 5.402,
-      "P09_Dec": 6.035,
-      "P10_Jan": 5.413,
-      "P11_Feb": 5.895,
-      "P12_Mar": 5.416
-    },
-    "hedge": {
-      "P08_Nov": 5.338,
-      "P09_Dec": 5.319,
-      "P10_Jan": 5.331,
-      "P11_Feb": 5.316,
-      "P12_Mar": 5.35
-    },
-    "generous": {
-      "P08_Nov": 7.343,
-      "P09_Dec": 10.174,
-      "P10_Jan": 8.607,
-      "P11_Feb": 10.029,
-      "P12_Mar": 8.224
-    }
+  "step1_ofs": {
+    "Bergamo": 25.25,
+    "Brescia": 9.33,
+    "Modena": 14.83,
+    "Novara": 8.5,
+    "Verona": 16.06
+  },
+  "step1_over": {
+    "Bergamo": 27.85,
+    "Brescia": 13.7,
+    "Modena": 23.21,
+    "Novara": 12.61,
+    "Verona": 23.46
   },
   "step1_variants": {
-    "v01_wls": {
-      "P08_Nov": 6.645,
-      "P09_Dec": 3.466,
-      "P10_Jan": 7.506,
-      "P11_Feb": 3.496,
-      "P12_Mar": 7.349
+    "V1_logit_base": {
+      "Bergamo": 26.62,
+      "Brescia": 10.13,
+      "Modena": 15.94,
+      "Novara": 9.03,
+      "Verona": 17.49
     },
-    "v02_huber": {
-      "P08_Nov": 6.644,
-      "P09_Dec": 3.46,
-      "P10_Jan": 7.517,
-      "P11_Feb": 3.494,
-      "P12_Mar": 7.311
+    "V2_probit": {
+      "Bergamo": 26.6,
+      "Brescia": 10.11,
+      "Modena": 15.93,
+      "Novara": 9.01,
+      "Verona": 17.48
     },
-    "v03_ridge": {
-      "P08_Nov": 6.559,
-      "P09_Dec": 3.513,
-      "P10_Jan": 7.331,
-      "P11_Feb": 3.549,
-      "P12_Mar": 7.159
+    "V3_cloglog": {
+      "Bergamo": 26.7,
+      "Brescia": 10.1,
+      "Modena": 15.86,
+      "Novara": 9.01,
+      "Verona": 17.39
     },
-    "v04_gamma_glm": {
-      "P08_Nov": 6.636,
-      "P09_Dec": 3.469,
-      "P10_Jan": 7.516,
-      "P11_Feb": 3.499,
-      "P12_Mar": 7.311
+    "V4_interact": {
+      "Bergamo": 26.42,
+      "Brescia": 10.13,
+      "Modena": 15.97,
+      "Novara": 9.04,
+      "Verona": 17.49
     },
-    "v05_poisson_glm": {
-      "P08_Nov": 6.634,
-      "P09_Dec": 3.458,
-      "P10_Jan": 7.507,
-      "P11_Feb": 3.491,
-      "P12_Mar": 7.329
+    "V5_quad": {
+      "Bergamo": 26.5,
+      "Brescia": 10.14,
+      "Modena": 15.96,
+      "Novara": 9.03,
+      "Verona": 17.52
     },
-    "v06_u_sq": {
-      "P08_Nov": 6.639,
-      "P09_Dec": 3.448,
-      "P10_Jan": 7.493,
-      "P11_Feb": 3.484,
-      "P12_Mar": 7.3
+    "V6_per_area": {
+      "Bergamo": 26.38,
+      "Brescia": 10.16,
+      "Modena": 15.95,
+      "Novara": 9.13,
+      "Verona": 17.41
     },
-    "v07_regime_sign": {
-      "P08_Nov": 6.645,
-      "P09_Dec": 3.466,
-      "P10_Jan": 7.511,
-      "P11_Feb": 3.501,
-      "P12_Mar": 7.315
+    "V7_strat_raw": {
+      "Bergamo": 26.37,
+      "Brescia": 10.16,
+      "Modena": 15.95,
+      "Novara": 9.05,
+      "Verona": 17.4
     },
-    "v08_abs_u_diff": {
-      "P08_Nov": 6.637,
-      "P09_Dec": 3.45,
-      "P10_Jan": 7.491,
-      "P11_Feb": 3.485,
-      "P12_Mar": 7.298
+    "V8_strat_eb15": {
+      "Bergamo": 26.33,
+      "Brescia": 10.2,
+      "Modena": 16.03,
+      "Novara": 9.11,
+      "Verona": 17.47
     },
-    "v09_fy_fe": {
-      "P08_Nov": 6.624,
-      "P09_Dec": 3.454,
-      "P10_Jan": 7.487,
-      "P11_Feb": 3.489,
-      "P12_Mar": 7.292
+    "V9_strat_eb40": {
+      "Bergamo": 26.27,
+      "Brescia": 10.25,
+      "Modena": 16.12,
+      "Novara": 9.17,
+      "Verona": 17.56
     },
-    "v10_per_slope": {
-      "P08_Nov": 6.665,
-      "P09_Dec": 3.494,
-      "P10_Jan": 7.543,
-      "P11_Feb": 3.532,
-      "P12_Mar": 7.349
+    "V10_area_e0": {
+      "Bergamo": 26.63,
+      "Brescia": 10.13,
+      "Modena": 15.89,
+      "Novara": 9.05,
+      "Verona": 17.49
     },
-    "v11_no_quad": {
-      "P08_Nov": 6.639,
-      "P09_Dec": 3.403,
-      "P10_Jan": 7.449,
-      "P11_Feb": 3.443,
-      "P12_Mar": 7.268
+    "V11_q23": {
+      "Bergamo": 26.6,
+      "Brescia": 10.13,
+      "Modena": 15.94,
+      "Novara": 9.03,
+      "Verona": 17.49
     },
-    "v12_win_fy24": {
-      "P08_Nov": 6.655,
-      "P09_Dec": 3.452,
-      "P10_Jan": 7.489,
-      "P11_Feb": 3.49,
-      "P12_Mar": 7.276
+    "V12_cmi_wls": {
+      "Bergamo": 26.65,
+      "Brescia": 10.14,
+      "Modena": 15.88,
+      "Novara": 9.06,
+      "Verona": 17.56
     },
-    "v13_win_fy25": {
-      "P08_Nov": 6.564,
-      "P09_Dec": 3.511,
-      "P10_Jan": 7.482,
-      "P11_Feb": 3.517,
-      "P12_Mar": 7.216
+    "V13_int_probit": {
+      "Bergamo": 26.44,
+      "Brescia": 10.12,
+      "Modena": 15.97,
+      "Novara": 9.02,
+      "Verona": 17.47
     },
-    "v14_gamma_usq": {
-      "P08_Nov": 6.627,
-      "P09_Dec": 3.453,
-      "P10_Jan": 7.494,
-      "P11_Feb": 3.485,
-      "P12_Mar": 7.293
+    "V14_per_area_wls": {
+      "Bergamo": 26.32,
+      "Brescia": 10.16,
+      "Modena": 15.91,
+      "Novara": 9.16,
+      "Verona": 17.52
+    },
+    "V15_quad_probit": {
+      "Bergamo": 26.51,
+      "Brescia": 10.12,
+      "Modena": 15.95,
+      "Novara": 9.01,
+      "Verona": 17.51
     }
   },
   "step1_diagnostics": {
-    "kappa_hat": 4.692,
-    "duan_smearing": 1.0314,
-    "mean_r_importing": 0.537,
-    "mean_r_exporting": -0.528,
-    "direct_min": 5.316,
-    "direct_max": 5.35,
-    "circuit_fe_mse": {
-      "P08_Nov": 5.433,
-      "P09_Dec": 5.485,
-      "P10_Jan": 5.44,
-      "P11_Feb": 5.471,
-      "P12_Mar": 5.45
+    "e0_pool": 0.0153,
+    "e0_pool_pct": 1.53,
+    "q_eff": {
+      "Bergamo": 0.6654,
+      "Brescia": 0.666,
+      "Modena": 0.6663,
+      "Novara": 0.666,
+      "Verona": 0.6652
     },
-    "circuit_fe_duan": {
-      "P08_Nov": 5.417,
-      "P09_Dec": 5.469,
-      "P10_Jan": 5.424,
-      "P11_Feb": 5.455,
-      "P12_Mar": 5.434
+    "fpi_cov_alpine_rural_pct": {
+      "Bergamo": 17.0,
+      "Brescia": 17.5,
+      "Modena": 16.3,
+      "Novara": 16.2,
+      "Verona": 17.3
     },
-    "max_variant_spread": 0.212,
-    "worth_p10_jan": 2.07
+    "fpi_cov_urban_ind_pct": {
+      "Bergamo": 75.4,
+      "Brescia": 78.3,
+      "Modena": 77.9,
+      "Novara": 80.3,
+      "Verona": 77.1
+    },
+    "fpi_conflict_pooled_pct": {
+      "Bergamo": 48.4,
+      "Brescia": 7.52,
+      "Modena": 4.74,
+      "Novara": 4.95,
+      "Verona": 7.65
+    },
+    "spread_max": 0.43
   },
   "step2_golden": {
-    "P08_Nov": 10.749,
-    "P09_Dec": 7.948,
-    "P10_Jan": 9.475,
-    "P11_Feb": 5.446,
-    "P12_Mar": 9.545
+    "Bergamo": 14.0,
+    "Brescia": 13.35,
+    "Modena": 9.66,
+    "Novara": 8.45,
+    "Verona": 19.08
   },
-  "step2_exact": {
-    "P08_Nov": 10.748787408874142,
-    "P09_Dec": 7.947910720633789,
-    "P10_Jan": 9.47509277449424,
-    "P11_Feb": 5.446239720201604,
-    "P12_Mar": 9.544792336795455
-  },
-  "step2_total": 43.163,
   "step2_bands": {
-    "P08_Nov": [
-      10.416,
-      11.082
+    "Bergamo": [
+      13.33,
+      14.43
     ],
-    "P09_Dec": [
-      7.702,
-      8.194
+    "Brescia": [
+      12.65,
+      13.76
     ],
-    "P10_Jan": [
-      9.181,
-      9.769
+    "Modena": [
+      9.37,
+      10.06
     ],
-    "P11_Feb": [
-      5.277,
-      5.615
+    "Novara": [
+      8.19,
+      8.75
     ],
-    "P12_Mar": [
-      9.249,
-      9.841
+    "Verona": [
+      18.5,
+      19.73
     ]
   },
-  "step2_family_min": {
-    "P08_Nov": 10.658,
-    "P09_Dec": 7.891,
-    "P10_Jan": 9.431,
-    "P11_Feb": 5.403,
-    "P12_Mar": 9.454
+  "step2_direct_hist6h": {
+    "Bergamo": 6.64,
+    "Brescia": 5.48,
+    "Modena": 5.2,
+    "Novara": 5.45,
+    "Verona": 10.4
   },
-  "step2_family_max": {
-    "P08_Nov": 10.817,
-    "P09_Dec": 8.051,
-    "P10_Jan": 9.513,
-    "P11_Feb": 5.527,
-    "P12_Mar": 9.632
+  "step2_rigorous_bern": {
+    "Bergamo": 0.75,
+    "Brescia": 0.65,
+    "Modena": 2.66,
+    "Novara": 2.84,
+    "Verona": 0.98
   },
-  "step2_routes": {
-    "direct": {
-      "P08_Nov": 8.602,
-      "P09_Dec": 9.9,
-      "P10_Jan": 8.642,
-      "P11_Feb": 6.376,
-      "P12_Mar": 8.539
-    },
-    "rigorous": {
-      "P08_Nov": 8.547,
-      "P09_Dec": 9.996,
-      "P10_Jan": 8.589,
-      "P11_Feb": 6.362,
-      "P12_Mar": 8.428
-    },
-    "onefact": {
-      "P08_Nov": 11.898,
-      "P09_Dec": 6.895,
-      "P10_Jan": 9.731,
-      "P11_Feb": 5.225,
-      "P12_Mar": 10.242
-    },
-    "over": {
-      "P08_Nov": 11.898,
-      "P09_Dec": 6.895,
-      "P10_Jan": 9.731,
-      "P11_Feb": 5.225,
-      "P12_Mar": 10.242
-    },
-    "cutoff": {
-      "P08_Nov": 7.774,
-      "P09_Dec": 10.641,
-      "P10_Jan": 8.595,
-      "P11_Feb": 6.553,
-      "P12_Mar": 7.901
-    },
-    "cutoff_drop53": {
-      "P08_Nov": 8.904,
-      "P09_Dec": 9.617,
-      "P10_Jan": 8.598,
-      "P11_Feb": 6.264,
-      "P12_Mar": 8.818
-    },
-    "cutoff_fy23": {
-      "P08_Nov": 9.715,
-      "P09_Dec": 8.845,
-      "P10_Jan": 9.221,
-      "P11_Feb": 6.333,
-      "P12_Mar": 9.186
-    },
-    "hedge": {
-      "P08_Nov": 8.575,
-      "P09_Dec": 9.948,
-      "P10_Jan": 8.616,
-      "P11_Feb": 6.369,
-      "P12_Mar": 8.484
-    },
-    "generous": {
-      "P08_Nov": 13.683,
-      "P09_Dec": 7.929,
-      "P10_Jan": 11.191,
-      "P11_Feb": 6.009,
-      "P12_Mar": 11.779
-    }
+  "step2_raw_pi": {
+    "Bergamo": 23.33,
+    "Brescia": 23.92,
+    "Modena": 47.22,
+    "Novara": 41.12,
+    "Verona": 32.62
+  },
+  "step2_ofs_pool": {
+    "Bergamo": 9.25,
+    "Brescia": 9.79,
+    "Modena": 12.68,
+    "Novara": 11.51,
+    "Verona": 13.76
   },
   "step2_variants": {
-    "v01_fourier_14": {
-      "P08_Nov": 10.687,
-      "P09_Dec": 7.891,
-      "P10_Jan": 9.504,
-      "P11_Feb": 5.527,
-      "P12_Mar": 9.567
+    "V1_ctmc_eb1": {
+      "Bergamo": 14.0,
+      "Brescia": 13.35,
+      "Modena": 9.66,
+      "Novara": 8.45,
+      "Verona": 19.08
     },
-    "v02_fourier_18": {
-      "P08_Nov": 10.714,
-      "P09_Dec": 7.954,
-      "P10_Jan": 9.513,
-      "P11_Feb": 5.403,
-      "P12_Mar": 9.545
+    "V2_ctmc_mle": {
+      "Bergamo": 14.13,
+      "Brescia": 13.48,
+      "Modena": 9.66,
+      "Novara": 8.45,
+      "Verona": 19.26
     },
-    "v03_fourier_20": {
-      "P08_Nov": 10.658,
-      "P09_Dec": 8.019,
-      "P10_Jan": 9.446,
-      "P11_Feb": 5.47,
-      "P12_Mar": 9.475
+    "V3_ctmc_eb0.5": {
+      "Bergamo": 14.07,
+      "Brescia": 13.42,
+      "Modena": 9.66,
+      "Novara": 8.45,
+      "Verona": 19.17
     },
-    "v04_fourier_22": {
-      "P08_Nov": 10.661,
-      "P09_Dec": 8.029,
-      "P10_Jan": 9.431,
-      "P11_Feb": 5.49,
-      "P12_Mar": 9.454
+    "V4_ctmc_eb2": {
+      "Bergamo": 13.88,
+      "Brescia": 13.22,
+      "Modena": 9.66,
+      "Novara": 8.45,
+      "Verona": 18.91
     },
-    "v05_ridge_lo": {
-      "P08_Nov": 10.75,
-      "P09_Dec": 7.947,
-      "P10_Jan": 9.477,
-      "P11_Feb": 5.444,
-      "P12_Mar": 9.545
+    "V5_ctmc_eb4": {
+      "Bergamo": 13.66,
+      "Brescia": 12.98,
+      "Modena": 9.67,
+      "Novara": 8.45,
+      "Verona": 18.59
     },
-    "v06_ridge_hi": {
-      "P08_Nov": 10.746,
-      "P09_Dec": 7.951,
-      "P10_Jan": 9.472,
-      "P11_Feb": 5.451,
-      "P12_Mar": 9.543
+    "V6_stat_pi": {
+      "Bergamo": 14.0,
+      "Brescia": 13.47,
+      "Modena": 9.68,
+      "Novara": 8.46,
+      "Verona": 19.23
     },
-    "v07_bspline_48": {
-      "P08_Nov": 10.691,
-      "P09_Dec": 7.982,
-      "P10_Jan": 9.454,
-      "P11_Feb": 5.503,
-      "P12_Mar": 9.542
+    "V7_stat_mle": {
+      "Bergamo": 14.03,
+      "Brescia": 13.5,
+      "Modena": 9.67,
+      "Novara": 8.45,
+      "Verona": 19.27
     },
-    "v08_bspline_52": {
-      "P08_Nov": 10.691,
-      "P09_Dec": 7.981,
-      "P10_Jan": 9.455,
-      "P11_Feb": 5.497,
-      "P12_Mar": 9.534
+    "V8_multilag": {
+      "Bergamo": 14.02,
+      "Brescia": 13.42,
+      "Modena": 10.06,
+      "Novara": 8.6,
+      "Verona": 19.19
     },
-    "v09_bspline_60": {
-      "P08_Nov": 10.687,
-      "P09_Dec": 7.988,
-      "P10_Jan": 9.458,
-      "P11_Feb": 5.491,
-      "P12_Mar": 9.521
+    "V9_num_mle": {
+      "Bergamo": 14.13,
+      "Brescia": 13.49,
+      "Modena": 9.66,
+      "Novara": 8.45,
+      "Verona": 19.26
     },
-    "v10_wls": {
-      "P08_Nov": 10.752,
-      "P09_Dec": 7.911,
-      "P10_Jan": 9.438,
-      "P11_Feb": 5.47,
-      "P12_Mar": 9.555
+    "V10_num_mle_reg": {
+      "Bergamo": 14.14,
+      "Brescia": 13.5,
+      "Modena": 9.65,
+      "Novara": 8.45,
+      "Verona": 19.28
     },
-    "v11_huber": {
-      "P08_Nov": 10.791,
-      "P09_Dec": 7.977,
-      "P10_Jan": 9.476,
-      "P11_Feb": 5.444,
-      "P12_Mar": 9.503
+    "V11_runlen": {
+      "Bergamo": 14.0,
+      "Brescia": 13.49,
+      "Modena": 9.64,
+      "Novara": 8.44,
+      "Verona": 19.25
     },
-    "v12_gamma_id": {
-      "P08_Nov": 10.817,
-      "P09_Dec": 7.903,
-      "P10_Jan": 9.448,
-      "P11_Feb": 5.481,
-      "P12_Mar": 9.632
+    "V12_exp_q3": {
+      "Bergamo": 13.43,
+      "Brescia": 12.65,
+      "Modena": 9.95,
+      "Novara": 8.74,
+      "Verona": 18.98
     },
-    "v13_per_band_wls": {
-      "P08_Nov": 10.754,
-      "P09_Dec": 7.922,
-      "P10_Jan": 9.448,
-      "P11_Feb": 5.462,
-      "P12_Mar": 9.55
+    "V13_exp_q4": {
+      "Bergamo": 13.33,
+      "Brescia": 13.28,
+      "Modena": 9.88,
+      "Novara": 8.59,
+      "Verona": 19.73
     },
-    "v14_fy_fe_hol": {
-      "P08_Nov": 10.758,
-      "P09_Dec": 8.051,
-      "P10_Jan": 9.462,
-      "P11_Feb": 5.472,
-      "P12_Mar": 9.579
+    "V14_stat_eb2": {
+      "Bergamo": 13.97,
+      "Brescia": 13.43,
+      "Modena": 9.7,
+      "Novara": 8.48,
+      "Verona": 19.18
+    },
+    "V15_ctmc_eb0.25": {
+      "Bergamo": 14.1,
+      "Brescia": 13.45,
+      "Modena": 9.66,
+      "Novara": 8.45,
+      "Verona": 19.21
     }
   },
   "step2_diagnostics": {
-    "opweek_fe_r2": 0.983,
-    "beta_frost_hat": 0.566,
-    "beta_gust_hat": 0.096,
-    "hist_shift_days_min": -6,
-    "hist_shift_days_max": -2,
-    "hist_shift_days_mean": -4.25,
-    "hist_shift_days_mean_w31_w50": -4.17,
-    "w53_snap_days": 6,
-    "fourier_K": 16,
-    "fourier_ridge_base": 12.0,
-    "fourier_freq_denom": 10,
-    "fourier_2pik52_max_diff": 0.001,
-    "max_variant_spread": 0.178,
-    "worth_p08_nov": 2.2,
-    "winter_daily_profile": [
-      {
-        "date": "2027-11-01",
-        "period": "P08_Nov",
-        "base_mwh_day": 2.127,
-        "weather_mwh_day": 4.184,
-        "total_mwh_day": 6.311,
-        "voll_gbp_m_day": 0.1073
-      },
-      {
-        "date": "2027-11-02",
-        "period": "P08_Nov",
-        "base_mwh_day": 2.233,
-        "weather_mwh_day": 4.236,
-        "total_mwh_day": 6.468,
-        "voll_gbp_m_day": 0.11
-      },
-      {
-        "date": "2027-11-03",
-        "period": "P08_Nov",
-        "base_mwh_day": 2.431,
-        "weather_mwh_day": 4.287,
-        "total_mwh_day": 6.718,
-        "voll_gbp_m_day": 0.1142
-      },
-      {
-        "date": "2027-11-04",
-        "period": "P08_Nov",
-        "base_mwh_day": 2.746,
-        "weather_mwh_day": 4.338,
-        "total_mwh_day": 7.085,
-        "voll_gbp_m_day": 0.1204
-      },
-      {
-        "date": "2027-11-05",
-        "period": "P08_Nov",
-        "base_mwh_day": 3.202,
-        "weather_mwh_day": 4.39,
-        "total_mwh_day": 7.591,
-        "voll_gbp_m_day": 0.1291
-      },
-      {
-        "date": "2027-11-06",
-        "period": "P08_Nov",
-        "base_mwh_day": 3.819,
-        "weather_mwh_day": 4.44,
-        "total_mwh_day": 8.259,
-        "voll_gbp_m_day": 0.1404
-      },
-      {
-        "date": "2027-11-07",
-        "period": "P08_Nov",
-        "base_mwh_day": 4.62,
-        "weather_mwh_day": 4.49,
-        "total_mwh_day": 9.11,
-        "voll_gbp_m_day": 0.1549
-      },
-      {
-        "date": "2027-11-08",
-        "period": "P08_Nov",
-        "base_mwh_day": 5.62,
-        "weather_mwh_day": 4.54,
-        "total_mwh_day": 10.16,
-        "voll_gbp_m_day": 0.1727
-      },
-      {
-        "date": "2027-11-09",
-        "period": "P08_Nov",
-        "base_mwh_day": 6.828,
-        "weather_mwh_day": 4.59,
-        "total_mwh_day": 11.418,
-        "voll_gbp_m_day": 0.1941
-      },
-      {
-        "date": "2027-11-10",
-        "period": "P08_Nov",
-        "base_mwh_day": 8.249,
-        "weather_mwh_day": 4.639,
-        "total_mwh_day": 12.888,
-        "voll_gbp_m_day": 0.2191
-      },
-      {
-        "date": "2027-11-11",
-        "period": "P08_Nov",
-        "base_mwh_day": 9.879,
-        "weather_mwh_day": 4.687,
-        "total_mwh_day": 14.567,
-        "voll_gbp_m_day": 0.2476
-      },
-      {
-        "date": "2027-11-12",
-        "period": "P08_Nov",
-        "base_mwh_day": 11.705,
-        "weather_mwh_day": 4.735,
-        "total_mwh_day": 16.44,
-        "voll_gbp_m_day": 0.2795
-      },
-      {
-        "date": "2027-11-13",
-        "period": "P08_Nov",
-        "base_mwh_day": 13.703,
-        "weather_mwh_day": 4.783,
-        "total_mwh_day": 18.486,
-        "voll_gbp_m_day": 0.3143
-      },
-      {
-        "date": "2027-11-14",
-        "period": "P08_Nov",
-        "base_mwh_day": 15.843,
-        "weather_mwh_day": 4.831,
-        "total_mwh_day": 20.674,
-        "voll_gbp_m_day": 0.3515
-      },
-      {
-        "date": "2027-11-15",
-        "period": "P08_Nov",
-        "base_mwh_day": 18.085,
-        "weather_mwh_day": 4.877,
-        "total_mwh_day": 22.962,
-        "voll_gbp_m_day": 0.3904
-      },
-      {
-        "date": "2027-11-16",
-        "period": "P08_Nov",
-        "base_mwh_day": 20.378,
-        "weather_mwh_day": 4.924,
-        "total_mwh_day": 25.302,
-        "voll_gbp_m_day": 0.4301
-      },
-      {
-        "date": "2027-11-17",
-        "period": "P08_Nov",
-        "base_mwh_day": 22.669,
-        "weather_mwh_day": 4.97,
-        "total_mwh_day": 27.639,
-        "voll_gbp_m_day": 0.4699
-      },
-      {
-        "date": "2027-11-18",
-        "period": "P08_Nov",
-        "base_mwh_day": 24.898,
-        "weather_mwh_day": 5.015,
-        "total_mwh_day": 29.913,
-        "voll_gbp_m_day": 0.5085
-      },
-      {
-        "date": "2027-11-19",
-        "period": "P08_Nov",
-        "base_mwh_day": 27.003,
-        "weather_mwh_day": 5.06,
-        "total_mwh_day": 32.063,
-        "voll_gbp_m_day": 0.5451
-      },
-      {
-        "date": "2027-11-20",
-        "period": "P08_Nov",
-        "base_mwh_day": 28.92,
-        "weather_mwh_day": 5.104,
-        "total_mwh_day": 34.025,
-        "voll_gbp_m_day": 0.5784
-      },
-      {
-        "date": "2027-11-21",
-        "period": "P08_Nov",
-        "base_mwh_day": 30.592,
-        "weather_mwh_day": 5.148,
-        "total_mwh_day": 35.739,
-        "voll_gbp_m_day": 0.6076
-      },
-      {
-        "date": "2027-11-22",
-        "period": "P08_Nov",
-        "base_mwh_day": 31.962,
-        "weather_mwh_day": 5.191,
-        "total_mwh_day": 37.153,
-        "voll_gbp_m_day": 0.6316
-      },
-      {
-        "date": "2027-11-23",
-        "period": "P08_Nov",
-        "base_mwh_day": 32.986,
-        "weather_mwh_day": 5.234,
-        "total_mwh_day": 38.219,
-        "voll_gbp_m_day": 0.6497
-      },
-      {
-        "date": "2027-11-24",
-        "period": "P08_Nov",
-        "base_mwh_day": 33.626,
-        "weather_mwh_day": 5.276,
-        "total_mwh_day": 38.901,
-        "voll_gbp_m_day": 0.6613
-      },
-      {
-        "date": "2027-11-25",
-        "period": "P08_Nov",
-        "base_mwh_day": 33.858,
-        "weather_mwh_day": 5.317,
-        "total_mwh_day": 39.175,
-        "voll_gbp_m_day": 0.666
-      },
-      {
-        "date": "2027-11-26",
-        "period": "P08_Nov",
-        "base_mwh_day": 33.673,
-        "weather_mwh_day": 5.358,
-        "total_mwh_day": 39.031,
-        "voll_gbp_m_day": 0.6635
-      },
-      {
-        "date": "2027-11-27",
-        "period": "P08_Nov",
-        "base_mwh_day": 33.073,
-        "weather_mwh_day": 5.398,
-        "total_mwh_day": 38.471,
-        "voll_gbp_m_day": 0.654
-      },
-      {
-        "date": "2027-11-28",
-        "period": "P08_Nov",
-        "base_mwh_day": 32.075,
-        "weather_mwh_day": 5.437,
-        "total_mwh_day": 37.513,
-        "voll_gbp_m_day": 0.6377
-      },
-      {
-        "date": "2027-11-29",
-        "period": "P09_Dec",
-        "base_mwh_day": 30.713,
-        "weather_mwh_day": 5.477,
-        "total_mwh_day": 36.19,
-        "voll_gbp_m_day": 0.6152
-      },
-      {
-        "date": "2027-11-30",
-        "period": "P09_Dec",
-        "base_mwh_day": 29.029,
-        "weather_mwh_day": 5.515,
-        "total_mwh_day": 34.544,
-        "voll_gbp_m_day": 0.5873
-      },
-      {
-        "date": "2027-12-01",
-        "period": "P09_Dec",
-        "base_mwh_day": 27.079,
-        "weather_mwh_day": 5.552,
-        "total_mwh_day": 32.631,
-        "voll_gbp_m_day": 0.5547
-      },
-      {
-        "date": "2027-12-02",
-        "period": "P09_Dec",
-        "base_mwh_day": 24.924,
-        "weather_mwh_day": 5.589,
-        "total_mwh_day": 30.514,
-        "voll_gbp_m_day": 0.5187
-      },
-      {
-        "date": "2027-12-03",
-        "period": "P09_Dec",
-        "base_mwh_day": 22.634,
-        "weather_mwh_day": 5.625,
-        "total_mwh_day": 28.26,
-        "voll_gbp_m_day": 0.4804
-      },
-      {
-        "date": "2027-12-04",
-        "period": "P09_Dec",
-        "base_mwh_day": 20.279,
-        "weather_mwh_day": 5.661,
-        "total_mwh_day": 25.94,
-        "voll_gbp_m_day": 0.441
-      },
-      {
-        "date": "2027-12-05",
-        "period": "P09_Dec",
-        "base_mwh_day": 17.927,
-        "weather_mwh_day": 5.696,
-        "total_mwh_day": 23.623,
-        "voll_gbp_m_day": 0.4016
-      },
-      {
-        "date": "2027-12-06",
-        "period": "P09_Dec",
-        "base_mwh_day": 15.645,
-        "weather_mwh_day": 5.73,
-        "total_mwh_day": 21.375,
-        "voll_gbp_m_day": 0.3634
-      },
-      {
-        "date": "2027-12-07",
-        "period": "P09_Dec",
-        "base_mwh_day": 13.491,
-        "weather_mwh_day": 5.763,
-        "total_mwh_day": 19.254,
-        "voll_gbp_m_day": 0.3273
-      },
-      {
-        "date": "2027-12-08",
-        "period": "P09_Dec",
-        "base_mwh_day": 11.514,
-        "weather_mwh_day": 5.796,
-        "total_mwh_day": 17.309,
-        "voll_gbp_m_day": 0.2943
-      },
-      {
-        "date": "2027-12-09",
-        "period": "P09_Dec",
-        "base_mwh_day": 9.752,
-        "weather_mwh_day": 5.827,
-        "total_mwh_day": 15.579,
-        "voll_gbp_m_day": 0.2648
-      },
-      {
-        "date": "2027-12-10",
-        "period": "P09_Dec",
-        "base_mwh_day": 8.23,
-        "weather_mwh_day": 5.859,
-        "total_mwh_day": 14.089,
-        "voll_gbp_m_day": 0.2395
-      },
-      {
-        "date": "2027-12-11",
-        "period": "P09_Dec",
-        "base_mwh_day": 6.962,
-        "weather_mwh_day": 5.888,
-        "total_mwh_day": 12.85,
-        "voll_gbp_m_day": 0.2185
-      },
-      {
-        "date": "2027-12-12",
-        "period": "P09_Dec",
-        "base_mwh_day": 5.947,
-        "weather_mwh_day": 5.918,
-        "total_mwh_day": 11.865,
-        "voll_gbp_m_day": 0.2017
-      },
-      {
-        "date": "2027-12-13",
-        "period": "P09_Dec",
-        "base_mwh_day": 5.173,
-        "weather_mwh_day": 5.947,
-        "total_mwh_day": 11.12,
-        "voll_gbp_m_day": 0.189
-      },
-      {
-        "date": "2027-12-14",
-        "period": "P09_Dec",
-        "base_mwh_day": 4.619,
-        "weather_mwh_day": 5.974,
-        "total_mwh_day": 10.594,
-        "voll_gbp_m_day": 0.1801
-      },
-      {
-        "date": "2027-12-15",
-        "period": "P09_Dec",
-        "base_mwh_day": 4.255,
-        "weather_mwh_day": 6.001,
-        "total_mwh_day": 10.257,
-        "voll_gbp_m_day": 0.1744
-      },
-      {
-        "date": "2027-12-16",
-        "period": "P09_Dec",
-        "base_mwh_day": 4.046,
-        "weather_mwh_day": 6.028,
-        "total_mwh_day": 10.073,
-        "voll_gbp_m_day": 0.1712
-      },
-      {
-        "date": "2027-12-17",
-        "period": "P09_Dec",
-        "base_mwh_day": 3.952,
-        "weather_mwh_day": 6.053,
-        "total_mwh_day": 10.006,
-        "voll_gbp_m_day": 0.1701
-      },
-      {
-        "date": "2027-12-18",
-        "period": "P09_Dec",
-        "base_mwh_day": 3.937,
-        "weather_mwh_day": 6.078,
-        "total_mwh_day": 10.015,
-        "voll_gbp_m_day": 0.1703
-      },
-      {
-        "date": "2027-12-19",
-        "period": "P09_Dec",
-        "base_mwh_day": 3.966,
-        "weather_mwh_day": 6.102,
-        "total_mwh_day": 10.068,
-        "voll_gbp_m_day": 0.1712
-      },
-      {
-        "date": "2027-12-20",
-        "period": "P09_Dec",
-        "base_mwh_day": 4.009,
-        "weather_mwh_day": 6.124,
-        "total_mwh_day": 10.133,
-        "voll_gbp_m_day": 0.1723
-      },
-      {
-        "date": "2027-12-21",
-        "period": "P09_Dec",
-        "base_mwh_day": 4.043,
-        "weather_mwh_day": 6.146,
-        "total_mwh_day": 10.19,
-        "voll_gbp_m_day": 0.1732
-      },
-      {
-        "date": "2027-12-22",
-        "period": "P09_Dec",
-        "base_mwh_day": 4.056,
-        "weather_mwh_day": 6.168,
-        "total_mwh_day": 10.224,
-        "voll_gbp_m_day": 0.1738
-      },
-      {
-        "date": "2027-12-23",
-        "period": "P09_Dec",
-        "base_mwh_day": 4.042,
-        "weather_mwh_day": 6.188,
-        "total_mwh_day": 10.231,
-        "voll_gbp_m_day": 0.1739
-      },
-      {
-        "date": "2027-12-24",
-        "period": "P09_Dec",
-        "base_mwh_day": 4.008,
-        "weather_mwh_day": 6.207,
-        "total_mwh_day": 10.215,
-        "voll_gbp_m_day": 0.1737
-      },
-      {
-        "date": "2027-12-25",
-        "period": "P09_Dec",
-        "base_mwh_day": 3.967,
-        "weather_mwh_day": 6.226,
-        "total_mwh_day": 10.193,
-        "voll_gbp_m_day": 0.1733
-      },
-      {
-        "date": "2027-12-26",
-        "period": "P09_Dec",
-        "base_mwh_day": 3.94,
-        "weather_mwh_day": 6.244,
-        "total_mwh_day": 10.184,
-        "voll_gbp_m_day": 0.1731
-      },
-      {
-        "date": "2027-12-27",
-        "period": "P10_Jan",
-        "base_mwh_day": 3.955,
-        "weather_mwh_day": 6.261,
-        "total_mwh_day": 10.216,
-        "voll_gbp_m_day": 0.1737
-      },
-      {
-        "date": "2027-12-28",
-        "period": "P10_Jan",
-        "base_mwh_day": 4.043,
-        "weather_mwh_day": 6.276,
-        "total_mwh_day": 10.319,
-        "voll_gbp_m_day": 0.1754
-      },
-      {
-        "date": "2027-12-29",
-        "period": "P10_Jan",
-        "base_mwh_day": 4.233,
-        "weather_mwh_day": 6.291,
-        "total_mwh_day": 10.525,
-        "voll_gbp_m_day": 0.1789
-      },
-      {
-        "date": "2027-12-30",
-        "period": "P10_Jan",
-        "base_mwh_day": 4.556,
-        "weather_mwh_day": 6.305,
-        "total_mwh_day": 10.861,
-        "voll_gbp_m_day": 0.1846
-      },
-      {
-        "date": "2027-12-31",
-        "period": "P10_Jan",
-        "base_mwh_day": 5.034,
-        "weather_mwh_day": 6.319,
-        "total_mwh_day": 11.353,
-        "voll_gbp_m_day": 0.193
-      },
-      {
-        "date": "2028-01-01",
-        "period": "P10_Jan",
-        "base_mwh_day": 5.687,
-        "weather_mwh_day": 6.331,
-        "total_mwh_day": 12.018,
-        "voll_gbp_m_day": 0.2043
-      },
-      {
-        "date": "2028-01-02",
-        "period": "P10_Jan",
-        "base_mwh_day": 6.522,
-        "weather_mwh_day": 6.342,
-        "total_mwh_day": 12.864,
-        "voll_gbp_m_day": 0.2187
-      },
-      {
-        "date": "2028-01-03",
-        "period": "P10_Jan",
-        "base_mwh_day": 7.536,
-        "weather_mwh_day": 6.353,
-        "total_mwh_day": 13.889,
-        "voll_gbp_m_day": 0.2361
-      },
-      {
-        "date": "2028-01-04",
-        "period": "P10_Jan",
-        "base_mwh_day": 8.719,
-        "weather_mwh_day": 6.362,
-        "total_mwh_day": 15.081,
-        "voll_gbp_m_day": 0.2564
-      },
-      {
-        "date": "2028-01-05",
-        "period": "P10_Jan",
-        "base_mwh_day": 10.045,
-        "weather_mwh_day": 6.371,
-        "total_mwh_day": 16.416,
-        "voll_gbp_m_day": 0.2791
-      },
-      {
-        "date": "2028-01-06",
-        "period": "P10_Jan",
-        "base_mwh_day": 11.481,
-        "weather_mwh_day": 6.379,
-        "total_mwh_day": 17.859,
-        "voll_gbp_m_day": 0.3036
-      },
-      {
-        "date": "2028-01-07",
-        "period": "P10_Jan",
-        "base_mwh_day": 12.983,
-        "weather_mwh_day": 6.385,
-        "total_mwh_day": 19.368,
-        "voll_gbp_m_day": 0.3293
-      },
-      {
-        "date": "2028-01-08",
-        "period": "P10_Jan",
-        "base_mwh_day": 14.502,
-        "weather_mwh_day": 6.391,
-        "total_mwh_day": 20.893,
-        "voll_gbp_m_day": 0.3552
-      },
-      {
-        "date": "2028-01-09",
-        "period": "P10_Jan",
-        "base_mwh_day": 15.984,
-        "weather_mwh_day": 6.396,
-        "total_mwh_day": 22.38,
-        "voll_gbp_m_day": 0.3805
-      },
-      {
-        "date": "2028-01-10",
-        "period": "P10_Jan",
-        "base_mwh_day": 17.373,
-        "weather_mwh_day": 6.4,
-        "total_mwh_day": 23.773,
-        "voll_gbp_m_day": 0.4041
-      },
-      {
-        "date": "2028-01-11",
-        "period": "P10_Jan",
-        "base_mwh_day": 18.614,
-        "weather_mwh_day": 6.403,
-        "total_mwh_day": 25.017,
-        "voll_gbp_m_day": 0.4253
-      },
-      {
-        "date": "2028-01-12",
-        "period": "P10_Jan",
-        "base_mwh_day": 19.659,
-        "weather_mwh_day": 6.405,
-        "total_mwh_day": 26.064,
-        "voll_gbp_m_day": 0.4431
-      },
-      {
-        "date": "2028-01-13",
-        "period": "P10_Jan",
-        "base_mwh_day": 20.463,
-        "weather_mwh_day": 6.406,
-        "total_mwh_day": 26.87,
-        "voll_gbp_m_day": 0.4568
-      },
-      {
-        "date": "2028-01-14",
-        "period": "P10_Jan",
-        "base_mwh_day": 20.995,
-        "weather_mwh_day": 6.406,
-        "total_mwh_day": 27.401,
-        "voll_gbp_m_day": 0.4658
-      },
-      {
-        "date": "2028-01-15",
-        "period": "P10_Jan",
-        "base_mwh_day": 21.23,
-        "weather_mwh_day": 6.406,
-        "total_mwh_day": 27.636,
-        "voll_gbp_m_day": 0.4698
-      },
-      {
-        "date": "2028-01-16",
-        "period": "P10_Jan",
-        "base_mwh_day": 21.162,
-        "weather_mwh_day": 6.404,
-        "total_mwh_day": 27.566,
-        "voll_gbp_m_day": 0.4686
-      },
-      {
-        "date": "2028-01-17",
-        "period": "P10_Jan",
-        "base_mwh_day": 20.792,
-        "weather_mwh_day": 6.402,
-        "total_mwh_day": 27.193,
-        "voll_gbp_m_day": 0.4623
-      },
-      {
-        "date": "2028-01-18",
-        "period": "P10_Jan",
-        "base_mwh_day": 20.137,
-        "weather_mwh_day": 6.398,
-        "total_mwh_day": 26.535,
-        "voll_gbp_m_day": 0.4511
-      },
-      {
-        "date": "2028-01-19",
-        "period": "P10_Jan",
-        "base_mwh_day": 19.225,
-        "weather_mwh_day": 6.394,
-        "total_mwh_day": 25.618,
-        "voll_gbp_m_day": 0.4355
-      },
-      {
-        "date": "2028-01-20",
-        "period": "P10_Jan",
-        "base_mwh_day": 18.094,
-        "weather_mwh_day": 6.388,
-        "total_mwh_day": 24.482,
-        "voll_gbp_m_day": 0.4162
-      },
-      {
-        "date": "2028-01-21",
-        "period": "P10_Jan",
-        "base_mwh_day": 16.791,
-        "weather_mwh_day": 6.382,
-        "total_mwh_day": 23.173,
-        "voll_gbp_m_day": 0.3939
-      },
-      {
-        "date": "2028-01-22",
-        "period": "P10_Jan",
-        "base_mwh_day": 15.368,
-        "weather_mwh_day": 6.374,
-        "total_mwh_day": 21.742,
-        "voll_gbp_m_day": 0.3696
-      },
-      {
-        "date": "2028-01-23",
-        "period": "P10_Jan",
-        "base_mwh_day": 13.878,
-        "weather_mwh_day": 6.366,
-        "total_mwh_day": 20.245,
-        "voll_gbp_m_day": 0.3442
-      },
-      {
-        "date": "2028-01-24",
-        "period": "P11_Feb",
-        "base_mwh_day": 12.378,
-        "weather_mwh_day": 6.357,
-        "total_mwh_day": 18.735,
-        "voll_gbp_m_day": 0.3185
-      },
-      {
-        "date": "2028-01-25",
-        "period": "P11_Feb",
-        "base_mwh_day": 10.917,
-        "weather_mwh_day": 6.347,
-        "total_mwh_day": 17.264,
-        "voll_gbp_m_day": 0.2935
-      },
-      {
-        "date": "2028-01-26",
-        "period": "P11_Feb",
-        "base_mwh_day": 9.543,
-        "weather_mwh_day": 6.336,
-        "total_mwh_day": 15.879,
-        "voll_gbp_m_day": 0.2699
-      },
-      {
-        "date": "2028-01-27",
-        "period": "P11_Feb",
-        "base_mwh_day": 8.293,
-        "weather_mwh_day": 6.324,
-        "total_mwh_day": 14.617,
-        "voll_gbp_m_day": 0.2485
-      },
-      {
-        "date": "2028-01-28",
-        "period": "P11_Feb",
-        "base_mwh_day": 7.196,
-        "weather_mwh_day": 6.312,
-        "total_mwh_day": 13.508,
-        "voll_gbp_m_day": 0.2296
-      },
-      {
-        "date": "2028-01-29",
-        "period": "P11_Feb",
-        "base_mwh_day": 6.272,
-        "weather_mwh_day": 6.298,
-        "total_mwh_day": 12.57,
-        "voll_gbp_m_day": 0.2137
-      },
-      {
-        "date": "2028-01-30",
-        "period": "P11_Feb",
-        "base_mwh_day": 5.529,
-        "weather_mwh_day": 6.283,
-        "total_mwh_day": 11.813,
-        "voll_gbp_m_day": 0.2008
-      },
-      {
-        "date": "2028-01-31",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.966,
-        "weather_mwh_day": 6.268,
-        "total_mwh_day": 11.233,
-        "voll_gbp_m_day": 0.191
-      },
-      {
-        "date": "2028-02-01",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.57,
-        "weather_mwh_day": 6.251,
-        "total_mwh_day": 10.821,
-        "voll_gbp_m_day": 0.184
-      },
-      {
-        "date": "2028-02-02",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.324,
-        "weather_mwh_day": 6.234,
-        "total_mwh_day": 10.558,
-        "voll_gbp_m_day": 0.1795
-      },
-      {
-        "date": "2028-02-03",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.202,
-        "weather_mwh_day": 6.216,
-        "total_mwh_day": 10.417,
-        "voll_gbp_m_day": 0.1771
-      },
-      {
-        "date": "2028-02-04",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.175,
-        "weather_mwh_day": 6.197,
-        "total_mwh_day": 10.372,
-        "voll_gbp_m_day": 0.1763
-      },
-      {
-        "date": "2028-02-05",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.213,
-        "weather_mwh_day": 6.177,
-        "total_mwh_day": 10.389,
-        "voll_gbp_m_day": 0.1766
-      },
-      {
-        "date": "2028-02-06",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.286,
-        "weather_mwh_day": 6.156,
-        "total_mwh_day": 10.442,
-        "voll_gbp_m_day": 0.1775
-      },
-      {
-        "date": "2028-02-07",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.366,
-        "weather_mwh_day": 6.134,
-        "total_mwh_day": 10.5,
-        "voll_gbp_m_day": 0.1785
-      },
-      {
-        "date": "2028-02-08",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.431,
-        "weather_mwh_day": 6.112,
-        "total_mwh_day": 10.543,
-        "voll_gbp_m_day": 0.1792
-      },
-      {
-        "date": "2028-02-09",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.464,
-        "weather_mwh_day": 6.088,
-        "total_mwh_day": 10.552,
-        "voll_gbp_m_day": 0.1794
-      },
-      {
-        "date": "2028-02-10",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.455,
-        "weather_mwh_day": 6.064,
-        "total_mwh_day": 10.52,
-        "voll_gbp_m_day": 0.1788
-      },
-      {
-        "date": "2028-02-11",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.402,
-        "weather_mwh_day": 6.039,
-        "total_mwh_day": 10.441,
-        "voll_gbp_m_day": 0.1775
-      },
-      {
-        "date": "2028-02-12",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.309,
-        "weather_mwh_day": 6.013,
-        "total_mwh_day": 10.322,
-        "voll_gbp_m_day": 0.1755
-      },
-      {
-        "date": "2028-02-13",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.186,
-        "weather_mwh_day": 5.987,
-        "total_mwh_day": 10.173,
-        "voll_gbp_m_day": 0.1729
-      },
-      {
-        "date": "2028-02-14",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.051,
-        "weather_mwh_day": 5.959,
-        "total_mwh_day": 10.01,
-        "voll_gbp_m_day": 0.1702
-      },
-      {
-        "date": "2028-02-15",
-        "period": "P11_Feb",
-        "base_mwh_day": 3.924,
-        "weather_mwh_day": 5.931,
-        "total_mwh_day": 9.855,
-        "voll_gbp_m_day": 0.1675
-      },
-      {
-        "date": "2028-02-16",
-        "period": "P11_Feb",
-        "base_mwh_day": 3.829,
-        "weather_mwh_day": 5.902,
-        "total_mwh_day": 9.731,
-        "voll_gbp_m_day": 0.1654
-      },
-      {
-        "date": "2028-02-17",
-        "period": "P11_Feb",
-        "base_mwh_day": 3.789,
-        "weather_mwh_day": 5.872,
-        "total_mwh_day": 9.661,
-        "voll_gbp_m_day": 0.1642
-      },
-      {
-        "date": "2028-02-18",
-        "period": "P11_Feb",
-        "base_mwh_day": 3.828,
-        "weather_mwh_day": 5.841,
-        "total_mwh_day": 9.669,
-        "voll_gbp_m_day": 0.1644
-      },
-      {
-        "date": "2028-02-19",
-        "period": "P11_Feb",
-        "base_mwh_day": 3.965,
-        "weather_mwh_day": 5.81,
-        "total_mwh_day": 9.775,
-        "voll_gbp_m_day": 0.1662
-      },
-      {
-        "date": "2028-02-20",
-        "period": "P11_Feb",
-        "base_mwh_day": 4.219,
-        "weather_mwh_day": 5.778,
-        "total_mwh_day": 9.996,
-        "voll_gbp_m_day": 0.1699
-      },
-      {
-        "date": "2028-02-21",
-        "period": "P12_Mar",
-        "base_mwh_day": 4.599,
-        "weather_mwh_day": 5.744,
-        "total_mwh_day": 10.343,
-        "voll_gbp_m_day": 0.1758
-      },
-      {
-        "date": "2028-02-22",
-        "period": "P12_Mar",
-        "base_mwh_day": 5.111,
-        "weather_mwh_day": 5.711,
-        "total_mwh_day": 10.822,
-        "voll_gbp_m_day": 0.184
-      },
-      {
-        "date": "2028-02-23",
-        "period": "P12_Mar",
-        "base_mwh_day": 5.756,
-        "weather_mwh_day": 5.676,
-        "total_mwh_day": 11.432,
-        "voll_gbp_m_day": 0.1943
-      },
-      {
-        "date": "2028-02-24",
-        "period": "P12_Mar",
-        "base_mwh_day": 6.526,
-        "weather_mwh_day": 5.641,
-        "total_mwh_day": 12.167,
-        "voll_gbp_m_day": 0.2068
-      },
-      {
-        "date": "2028-02-25",
-        "period": "P12_Mar",
-        "base_mwh_day": 7.409,
-        "weather_mwh_day": 5.605,
-        "total_mwh_day": 13.015,
-        "voll_gbp_m_day": 0.2212
-      },
-      {
-        "date": "2028-02-26",
-        "period": "P12_Mar",
-        "base_mwh_day": 8.388,
-        "weather_mwh_day": 5.569,
-        "total_mwh_day": 13.957,
-        "voll_gbp_m_day": 0.2373
-      },
-      {
-        "date": "2028-02-27",
-        "period": "P12_Mar",
-        "base_mwh_day": 9.443,
-        "weather_mwh_day": 5.532,
-        "total_mwh_day": 14.974,
-        "voll_gbp_m_day": 0.2546
-      },
-      {
-        "date": "2028-02-28",
-        "period": "P12_Mar",
-        "base_mwh_day": 10.549,
-        "weather_mwh_day": 5.494,
-        "total_mwh_day": 16.042,
-        "voll_gbp_m_day": 0.2727
-      },
-      {
-        "date": "2028-02-29",
-        "period": "P12_Mar",
-        "base_mwh_day": 11.113,
-        "weather_mwh_day": 5.475,
-        "total_mwh_day": 16.588,
-        "voll_gbp_m_day": 0.282
-      },
-      {
-        "date": "2028-03-01",
-        "period": "P12_Mar",
-        "base_mwh_day": 11.681,
-        "weather_mwh_day": 5.455,
-        "total_mwh_day": 17.137,
-        "voll_gbp_m_day": 0.2913
-      },
-      {
-        "date": "2028-03-02",
-        "period": "P12_Mar",
-        "base_mwh_day": 12.816,
-        "weather_mwh_day": 5.416,
-        "total_mwh_day": 18.232,
-        "voll_gbp_m_day": 0.3099
-      },
-      {
-        "date": "2028-03-03",
-        "period": "P12_Mar",
-        "base_mwh_day": 13.928,
-        "weather_mwh_day": 5.376,
-        "total_mwh_day": 19.304,
-        "voll_gbp_m_day": 0.3282
-      },
-      {
-        "date": "2028-03-04",
-        "period": "P12_Mar",
-        "base_mwh_day": 14.997,
-        "weather_mwh_day": 5.335,
-        "total_mwh_day": 20.333,
-        "voll_gbp_m_day": 0.3457
-      },
-      {
-        "date": "2028-03-05",
-        "period": "P12_Mar",
-        "base_mwh_day": 16.004,
-        "weather_mwh_day": 5.294,
-        "total_mwh_day": 21.298,
-        "voll_gbp_m_day": 0.3621
-      },
-      {
-        "date": "2028-03-06",
-        "period": "P12_Mar",
-        "base_mwh_day": 16.933,
-        "weather_mwh_day": 5.253,
-        "total_mwh_day": 22.185,
-        "voll_gbp_m_day": 0.3771
-      },
-      {
-        "date": "2028-03-07",
-        "period": "P12_Mar",
-        "base_mwh_day": 17.772,
-        "weather_mwh_day": 5.21,
-        "total_mwh_day": 22.982,
-        "voll_gbp_m_day": 0.3907
-      },
-      {
-        "date": "2028-03-08",
-        "period": "P12_Mar",
-        "base_mwh_day": 18.514,
-        "weather_mwh_day": 5.167,
-        "total_mwh_day": 23.681,
-        "voll_gbp_m_day": 0.4026
-      },
-      {
-        "date": "2028-03-09",
-        "period": "P12_Mar",
-        "base_mwh_day": 19.153,
-        "weather_mwh_day": 5.124,
-        "total_mwh_day": 24.277,
-        "voll_gbp_m_day": 0.4127
-      },
-      {
-        "date": "2028-03-10",
-        "period": "P12_Mar",
-        "base_mwh_day": 19.687,
-        "weather_mwh_day": 5.08,
-        "total_mwh_day": 24.767,
-        "voll_gbp_m_day": 0.421
-      },
-      {
-        "date": "2028-03-11",
-        "period": "P12_Mar",
-        "base_mwh_day": 20.115,
-        "weather_mwh_day": 5.035,
-        "total_mwh_day": 25.15,
-        "voll_gbp_m_day": 0.4276
-      },
-      {
-        "date": "2028-03-12",
-        "period": "P12_Mar",
-        "base_mwh_day": 20.44,
-        "weather_mwh_day": 4.99,
-        "total_mwh_day": 25.43,
-        "voll_gbp_m_day": 0.4323
-      },
-      {
-        "date": "2028-03-13",
-        "period": "P12_Mar",
-        "base_mwh_day": 20.662,
-        "weather_mwh_day": 4.944,
-        "total_mwh_day": 25.606,
-        "voll_gbp_m_day": 0.4353
-      },
-      {
-        "date": "2028-03-14",
-        "period": "P12_Mar",
-        "base_mwh_day": 20.783,
-        "weather_mwh_day": 4.898,
-        "total_mwh_day": 25.681,
-        "voll_gbp_m_day": 0.4366
-      },
-      {
-        "date": "2028-03-15",
-        "period": "P12_Mar",
-        "base_mwh_day": 20.806,
-        "weather_mwh_day": 4.852,
-        "total_mwh_day": 25.657,
-        "voll_gbp_m_day": 0.4362
-      },
-      {
-        "date": "2028-03-16",
-        "period": "P12_Mar",
-        "base_mwh_day": 20.73,
-        "weather_mwh_day": 4.804,
-        "total_mwh_day": 25.534,
-        "voll_gbp_m_day": 0.4341
-      },
-      {
-        "date": "2028-03-17",
-        "period": "P12_Mar",
-        "base_mwh_day": 20.555,
-        "weather_mwh_day": 4.757,
-        "total_mwh_day": 25.311,
-        "voll_gbp_m_day": 0.4303
-      },
-      {
-        "date": "2028-03-18",
-        "period": "P12_Mar",
-        "base_mwh_day": 20.28,
-        "weather_mwh_day": 4.709,
-        "total_mwh_day": 24.988,
-        "voll_gbp_m_day": 0.4248
-      },
-      {
-        "date": "2028-03-19",
-        "period": "P12_Mar",
-        "base_mwh_day": 19.903,
-        "weather_mwh_day": 4.66,
-        "total_mwh_day": 24.564,
-        "voll_gbp_m_day": 0.4176
-      }
-    ]
+    "hist_poll_hr": 1.5,
+    "hist_cache_ttl_hr": 6.0,
+    "plan_2028_poll_hr": 1.0,
+    "plan_2028_ttl_urban_suburban_hr": 3.0,
+    "plan_2028_ttl_alpine_hr": 4.0,
+    "n_polls_per_feeder": 1080,
+    "eb_prior_weights": [
+      0.01,
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "hist_lockouts_total": 169,
+    "spread_max": 1.14
   },
   "step3_golden": {
-    "P08_Nov": 1.438,
-    "P09_Dec": 2.214,
-    "P10_Jan": 1.58,
-    "P11_Feb": 2.485,
-    "P12_Mar": 1.365
+    "Bergamo": 13.46,
+    "Brescia": 20.03,
+    "Modena": 15.73,
+    "Novara": 11.64,
+    "Verona": 16.55
   },
-  "step3_exact": {
-    "P08_Nov": 1.4382593979731855,
-    "P09_Dec": 2.2141850217397177,
-    "P10_Jan": 1.5803307094450256,
-    "P11_Feb": 2.4851937739223704,
-    "P12_Mar": 1.365118441363305
-  },
-  "step3_total": 9.083,
   "step3_bands": {
-    "P08_Nov": [
-      1.331,
-      1.563
+    "Bergamo": [
+      13.05,
+      14.15
     ],
-    "P09_Dec": [
-      2.146,
-      2.283
+    "Brescia": [
+      19.42,
+      20.63
     ],
-    "P10_Jan": [
-      1.464,
-      1.713
+    "Modena": [
+      15.25,
+      16.2
     ],
-    "P11_Feb": [
-      2.402,
-      2.573
+    "Novara": [
+      11.29,
+      12.0
     ],
-    "P12_Mar": [
-      1.257,
-      1.495
+    "Verona": [
+      16.01,
+      17.05
     ]
   },
-  "step3_family_min": {
-    "P08_Nov": 1.37,
-    "P09_Dec": 2.168,
-    "P10_Jan": 1.505,
-    "P11_Feb": 2.431,
-    "P12_Mar": 1.296
+  "step3_direct_desk": {
+    "Bergamo": 8.72,
+    "Brescia": 10.76,
+    "Modena": 19.62,
+    "Novara": 12.69,
+    "Verona": 13.55
   },
-  "step3_family_max": {
-    "P08_Nov": 1.525,
-    "P09_Dec": 2.251,
-    "P10_Jan": 1.672,
-    "P11_Feb": 2.544,
-    "P12_Mar": 1.455
+  "step3_calibrated_ami": {
+    "Bergamo": 8.98,
+    "Brescia": 9.1,
+    "Modena": 22.92,
+    "Novara": 18.56,
+    "Verona": 10.11
   },
-  "step3_gross_bsp": {
-    "P08_Nov": 3.672,
-    "P09_Dec": 2.533,
-    "P10_Jan": 3.976,
-    "P11_Feb": 2.984,
-    "P12_Mar": 3.702
+  "step3_ofs_pool": {
+    "Bergamo": 9.59,
+    "Brescia": 14.75,
+    "Modena": 17.38,
+    "Novara": 8.33,
+    "Verona": 18.8
   },
-  "step3_gross_exact": {
-    "P08_Nov": 3.6723138096514027,
-    "P09_Dec": 2.53274726827535,
-    "P10_Jan": 3.976338856938949,
-    "P11_Feb": 2.9842500389771613,
-    "P12_Mar": 3.702491748514879
-  },
-  "step3_cogen_offset": {
-    "P08_Nov": 2.234,
-    "P09_Dec": 0.319,
-    "P10_Jan": 2.396,
-    "P11_Feb": 0.499,
-    "P12_Mar": 2.337
-  },
-  "step3_cogen_exact": {
-    "P08_Nov": 2.2340544116782173,
-    "P09_Dec": 0.31856224653563237,
-    "P10_Jan": 2.396008147493923,
-    "P11_Feb": 0.49905626505479095,
-    "P12_Mar": 2.337373307151574
-  },
-  "step3_routes": {
-    "direct": {
-      "P08_Nov": 3.443,
-      "P09_Dec": 2.534,
-      "P10_Jan": 3.508,
-      "P11_Feb": 3.053,
-      "P12_Mar": 3.508
-    },
-    "rigorous": {
-      "P08_Nov": 3.672,
-      "P09_Dec": 2.533,
-      "P10_Jan": 3.976,
-      "P11_Feb": 2.984,
-      "P12_Mar": 3.702
-    },
-    "onefact": {
-      "P08_Nov": 1.994,
-      "P09_Dec": 1.298,
-      "P10_Jan": 2.266,
-      "P11_Feb": 1.496,
-      "P12_Mar": 1.992
-    },
-    "over": {
-      "P08_Nov": 0.276,
-      "P09_Dec": 0.034,
-      "P10_Jan": 0.516,
-      "P11_Feb": -0.028,
-      "P12_Mar": 0.242
-    },
-    "cutoff": {
-      "P08_Nov": 2.926,
-      "P09_Dec": 1.984,
-      "P10_Jan": 3.216,
-      "P11_Feb": 2.322,
-      "P12_Mar": 2.942
-    },
-    "cutoff_sag55": {
-      "P08_Nov": 1.841,
-      "P09_Dec": 1.185,
-      "P10_Jan": 2.111,
-      "P11_Feb": 1.36,
-      "P12_Mar": 1.837
-    },
-    "cutoff_sag65": {
-      "P08_Nov": 3.145,
-      "P09_Dec": 2.145,
-      "P10_Jan": 3.439,
-      "P11_Feb": 2.517,
-      "P12_Mar": 3.166
-    },
-    "hedge": {
-      "P08_Nov": 3.121,
-      "P09_Dec": 2.153,
-      "P10_Jan": 3.38,
-      "P11_Feb": 2.537,
-      "P12_Mar": 3.147
-    },
-    "generous": {
-      "P08_Nov": 0.276,
-      "P09_Dec": 0.034,
-      "P10_Jan": 0.516,
-      "P11_Feb": -0.028,
-      "P12_Mar": 0.242
-    }
+  "step3_over": {
+    "Bergamo": 13.42,
+    "Brescia": 43.81,
+    "Modena": 14.99,
+    "Novara": 9.47,
+    "Verona": 154.77
   },
   "step3_variants": {
-    "v01_bsp_fe": {
-      "P08_Nov": 1.435,
-      "P09_Dec": 2.209,
-      "P10_Jan": 1.58,
-      "P11_Feb": 2.479,
-      "P12_Mar": 1.361
+    "V1_ols_exact": {
+      "Bergamo": 13.46,
+      "Brescia": 20.03,
+      "Modena": 15.73,
+      "Novara": 11.64,
+      "Verona": 16.55
     },
-    "v02_bsp_ols_lin": {
-      "P08_Nov": 1.37,
-      "P09_Dec": 2.168,
-      "P10_Jan": 1.505,
-      "P11_Feb": 2.431,
-      "P12_Mar": 1.296
+    "V2_noint_exact": {
+      "Bergamo": 13.47,
+      "Brescia": 20.01,
+      "Modena": 15.74,
+      "Novara": 11.64,
+      "Verona": 16.55
     },
-    "v03_bsp_gamma": {
-      "P08_Nov": 1.438,
-      "P09_Dec": 2.213,
-      "P10_Jan": 1.582,
-      "P11_Feb": 2.484,
-      "P12_Mar": 1.365
+    "V3_huber_exact": {
+      "Bergamo": 13.67,
+      "Brescia": 19.97,
+      "Modena": 15.67,
+      "Novara": 11.66,
+      "Verona": 16.47
     },
-    "v04_probit": {
-      "P08_Nov": 1.5,
-      "P09_Dec": 2.2,
-      "P10_Jan": 1.644,
-      "P11_Feb": 2.468,
-      "P12_Mar": 1.429
+    "V4_deming_exact": {
+      "Bergamo": 13.45,
+      "Brescia": 19.99,
+      "Modena": 15.73,
+      "Novara": 11.65,
+      "Verona": 16.53
     },
-    "v05_cloglog": {
-      "P08_Nov": 1.414,
-      "P09_Dec": 2.251,
-      "P10_Jan": 1.516,
-      "P11_Feb": 2.544,
-      "P12_Mar": 1.321
+    "V5_freelog_exact": {
+      "Bergamo": 13.46,
+      "Brescia": 20.02,
+      "Modena": 15.72,
+      "Novara": 11.64,
+      "Verona": 16.55
     },
-    "v06_reduced_lgt": {
-      "P08_Nov": 1.442,
-      "P09_Dec": 2.242,
-      "P10_Jan": 1.579,
-      "P11_Feb": 2.523,
-      "P12_Mar": 1.367
+    "V6_quant_exact": {
+      "Bergamo": 14.15,
+      "Brescia": 19.74,
+      "Modena": 15.28,
+      "Novara": 11.65,
+      "Verona": 16.27
     },
-    "v07_reduced_prb": {
-      "P08_Nov": 1.459,
-      "P09_Dec": 2.238,
-      "P10_Jan": 1.585,
-      "P11_Feb": 2.519,
-      "P12_Mar": 1.378
+    "V7_ebsig_exact": {
+      "Bergamo": 13.51,
+      "Brescia": 19.99,
+      "Modena": 15.72,
+      "Novara": 11.64,
+      "Verona": 16.55
     },
-    "v08_quad_sag": {
-      "P08_Nov": 1.439,
-      "P09_Dec": 2.214,
-      "P10_Jan": 1.582,
-      "P11_Feb": 2.485,
-      "P12_Mar": 1.366
+    "V8_ols_duan": {
+      "Bergamo": 13.45,
+      "Brescia": 20.04,
+      "Modena": 15.73,
+      "Novara": 11.66,
+      "Verona": 16.53
     },
-    "v09_per_rl_slp": {
-      "P08_Nov": 1.432,
-      "P09_Dec": 2.216,
-      "P10_Jan": 1.574,
-      "P11_Feb": 2.488,
-      "P12_Mar": 1.359
+    "V9_ols_amivar": {
+      "Bergamo": 13.4,
+      "Brescia": 19.83,
+      "Modena": 15.6,
+      "Novara": 11.74,
+      "Verona": 16.43
     },
-    "v10_rst_ols": {
-      "P08_Nov": 1.438,
-      "P09_Dec": 2.214,
-      "P10_Jan": 1.58,
-      "P11_Feb": 2.485,
-      "P12_Mar": 1.365
+    "V10_strat_cls": {
+      "Bergamo": 13.46,
+      "Brescia": 20.02,
+      "Modena": 15.73,
+      "Novara": 11.64,
+      "Verona": 16.55
     },
-    "v11_rst_emp": {
-      "P08_Nov": 1.438,
-      "P09_Dec": 2.214,
-      "P10_Jan": 1.58,
-      "P11_Feb": 2.485,
-      "P12_Mar": 1.365
+    "V11_cust_wls": {
+      "Bergamo": 13.09,
+      "Brescia": 20.05,
+      "Modena": 15.76,
+      "Novara": 11.72,
+      "Verona": 16.57
     },
-    "v12_fy_fe": {
-      "P08_Nov": 1.441,
-      "P09_Dec": 2.217,
-      "P10_Jan": 1.582,
-      "P11_Feb": 2.489,
-      "P12_Mar": 1.367
+    "V12_3yr_24_26": {
+      "Bergamo": 13.19,
+      "Brescia": 20.02,
+      "Modena": 15.74,
+      "Novara": 11.77,
+      "Verona": 16.01
     },
-    "v13_win_fy24": {
-      "P08_Nov": 1.482,
-      "P09_Dec": 2.214,
-      "P10_Jan": 1.627,
-      "P11_Feb": 2.487,
-      "P12_Mar": 1.411
+    "V13_deming_duan": {
+      "Bergamo": 13.44,
+      "Brescia": 20.01,
+      "Modena": 15.73,
+      "Novara": 11.66,
+      "Verona": 16.51
     },
-    "v14_win_fy25": {
-      "P08_Nov": 1.525,
-      "P09_Dec": 2.217,
-      "P10_Jan": 1.672,
-      "P11_Feb": 2.492,
-      "P12_Mar": 1.455
+    "V14_huber_amivar": {
+      "Bergamo": 13.55,
+      "Brescia": 19.79,
+      "Modena": 15.5,
+      "Novara": 11.76,
+      "Verona": 16.38
+    },
+    "V15_noint_amivar": {
+      "Bergamo": 13.4,
+      "Brescia": 19.82,
+      "Modena": 15.63,
+      "Novara": 11.74,
+      "Verona": 16.43
     }
   },
   "step3_diagnostics": {
-    "pilot_sag_max_pu": 0.045,
-    "pilot_bsp_reduction_pct": 64.9,
-    "pilot_duan_smearing": 1.0236,
-    "pilot_log_load_factor_t": 36.24,
-    "load_factor_28_min": 0.88,
-    "load_factor_28_max": 1.02,
-    "pilot_oot_rmse_with_lf": 0.216,
-    "pilot_oot_rmse_nolf": 0.2716,
-    "pilot_oot_lf_obs": 0.3505,
-    "pilot_oot_lf_with": 0.3637,
-    "pilot_oot_lf_nolf": -0.0084,
-    "pilot_oot_lf_ratio": 27.2,
-    "live_plus_pilot_lf_e3": {
-      "P08_Nov": 1.477,
-      "P09_Dec": 2.238,
-      "P10_Jan": 1.627,
-      "P11_Feb": 2.512,
-      "P12_Mar": 1.404
+    "k_hat": {
+      "Bergamo": 0.2023,
+      "Brescia": 0.3459,
+      "Modena": 0.2354,
+      "Novara": 0.716,
+      "Verona": 0.6809
     },
-    "direct_min": 2.534,
-    "direct_max": 3.508,
-    "sag_auto_reclose_pu": 0.2295,
-    "sag_wind_slope": 0.3624,
-    "sag_weakness_slope": 0.0816,
-    "sag_sigma": 0.0426,
-    "relay_sag_slope": 9.538,
-    "relay_sag_slope_4dp": 9.5375,
-    "exp_restart_hrs": {
-      "G59_LEGACY": 3.27,
-      "G99_FAST": 2.79,
-      "G99_RIDE_THROUGH": 2.4
+    "alpha_hat": {
+      "Bergamo": 0.7977,
+      "Brescia": 0.6541,
+      "Modena": 0.7646,
+      "Novara": 0.284,
+      "Verona": 0.3191
     },
-    "max_variant_spread": 0.166,
-    "worth_p12_mar": 2.34,
-    "sag_trip_curve": [
-      {
-        "sag_pu": 0.1,
-        "G59_LEGACY": 4.19,
-        "G99_FAST": 1.41,
-        "G99_RIDE_THROUGH": 0.21
-      },
-      {
-        "sag_pu": 0.15,
-        "G59_LEGACY": 6.58,
-        "G99_FAST": 2.26,
-        "G99_RIDE_THROUGH": 0.34
-      },
-      {
-        "sag_pu": 0.2,
-        "G59_LEGACY": 10.19,
-        "G99_FAST": 3.59,
-        "G99_RIDE_THROUGH": 0.55
-      },
-      {
-        "sag_pu": 0.25,
-        "G59_LEGACY": 15.45,
-        "G99_FAST": 5.65,
-        "G99_RIDE_THROUGH": 0.89
-      },
-      {
-        "sag_pu": 0.3,
-        "G59_LEGACY": 22.74,
-        "G99_FAST": 8.8,
-        "G99_RIDE_THROUGH": 1.42
-      },
-      {
-        "sag_pu": 0.35,
-        "G59_LEGACY": 32.17,
-        "G99_FAST": 13.46,
-        "G99_RIDE_THROUGH": 2.27
-      },
-      {
-        "sag_pu": 0.4,
-        "G59_LEGACY": 43.31,
-        "G99_FAST": 20.03,
-        "G99_RIDE_THROUGH": 3.6
-      },
-      {
-        "sag_pu": 0.45,
-        "G59_LEGACY": 55.18,
-        "G99_FAST": 28.75,
-        "G99_RIDE_THROUGH": 5.68
-      },
-      {
-        "sag_pu": 0.5,
-        "G59_LEGACY": 66.48,
-        "G99_FAST": 39.4,
-        "G99_RIDE_THROUGH": 8.84
-      },
-      {
-        "sag_pu": 0.55,
-        "G59_LEGACY": 76.16,
-        "G99_FAST": 51.16,
-        "G99_RIDE_THROUGH": 13.52
-      },
-      {
-        "sag_pu": 0.6,
-        "G59_LEGACY": 83.73,
-        "G99_FAST": 62.79,
-        "G99_RIDE_THROUGH": 20.11
-      },
-      {
-        "sag_pu": 0.65,
-        "G59_LEGACY": 89.24,
-        "G99_FAST": 73.11,
-        "G99_RIDE_THROUGH": 28.85
-      },
-      {
-        "sag_pu": 0.7,
-        "G59_LEGACY": 93.04,
-        "G99_FAST": 81.41,
-        "G99_RIDE_THROUGH": 39.52
-      },
-      {
-        "sag_pu": 0.75,
-        "G59_LEGACY": 95.56,
-        "G99_FAST": 87.59,
-        "G99_RIDE_THROUGH": 51.28
-      },
-      {
-        "sag_pu": 0.8,
-        "G59_LEGACY": 97.2,
-        "G99_FAST": 91.91,
-        "G99_RIDE_THROUGH": 62.9
-      }
-    ]
+    "k_pool": 0.4558,
+    "pilot_mean_log_gap": {
+      "Bergamo": -0.0115,
+      "Brescia": -0.0088,
+      "Modena": 0.0211,
+      "Novara": 0.0089,
+      "Verona": 0.0087
+    },
+    "legacy_share_pct": 84.0,
+    "pilot_share_pct": 16.0,
+    "spread_max": 1.06
   },
-  "combine": {
-    "net_voll_2dp": {
-      "P08_Nov": 15.96,
-      "P09_Dec": 9.2,
-      "P10_Jan": 15.41,
-      "P11_Feb": 6.46,
-      "P12_Mar": 15.5
-    },
-    "net_voll_3dp": {
-      "P08_Nov": 15.956,
-      "P09_Dec": 9.198,
-      "P10_Jan": 15.406,
-      "P11_Feb": 6.461,
-      "P12_Mar": 15.495
-    },
-    "net_voll_total": 62.52,
-    "margins_vs_12m": {
-      "P08_Nov": 3.96,
-      "P09_Dec": -2.8,
-      "P10_Jan": 3.41,
-      "P11_Feb": -5.54,
-      "P12_Mar": 3.5
-    },
-    "min_threshold_margin_gbp_m": 2.8,
-    "family_spread": {
-      "P08_Nov": 0.264,
-      "P09_Dec": 0.197,
-      "P10_Jan": 0.317,
-      "P11_Feb": 0.184,
-      "P12_Mar": 0.337
-    },
-    "margin_to_spread_ratio": {
-      "P08_Nov": 14.97,
-      "P09_Dec": 14.21,
-      "P10_Jan": 10.74,
-      "P11_Feb": 30.09,
-      "P12_Mar": 10.36
-    },
-    "cartesian_combos": 3375,
-    "cartesian_flips": 0,
-    "min_cartesian_margin_gbp_m": 2.6,
-    "single_drop_min_room_gbp_m": {
-      "S1": 0.78,
-      "S2": 0.75,
-      "S3": 1.01
-    }
+  "combine_totals": {
+    "Bergamo": 54.08,
+    "Brescia": 43.51,
+    "Modena": 41.33,
+    "Novara": 29.12,
+    "Verona": 53.12
   },
-  "lattice_net_voll": {
-    "golden": {
-      "P08_Nov": 15.96,
-      "P09_Dec": 9.2,
-      "P10_Jan": 15.41,
-      "P11_Feb": 6.46,
-      "P12_Mar": 15.5
-    },
-    "S1": {
-      "P08_Nov": 14.74,
-      "P09_Dec": 11.22,
-      "P10_Jan": 13.34,
-      "P11_Feb": 8.43,
-      "P12_Mar": 13.63
-    },
-    "S2": {
-      "P08_Nov": 13.75,
-      "P09_Dec": 11.25,
-      "P10_Jan": 14.52,
-      "P11_Feb": 7.38,
-      "P12_Mar": 14.38
-    },
-    "S3": {
-      "P08_Nov": 13.72,
-      "P09_Dec": 8.88,
-      "P10_Jan": 13.01,
-      "P11_Feb": 5.96,
-      "P12_Mar": 13.16
-    },
-    "S1+S2": {
-      "P08_Nov": 12.54,
-      "P09_Dec": 13.27,
-      "P10_Jan": 12.45,
-      "P11_Feb": 9.35,
-      "P12_Mar": 12.51
-    },
-    "S1+S3": {
-      "P08_Nov": 12.51,
-      "P09_Dec": 10.9,
-      "P10_Jan": 10.94,
-      "P11_Feb": 7.93,
-      "P12_Mar": 11.29
-    },
-    "S2+S3": {
-      "P08_Nov": 11.52,
-      "P09_Dec": 10.93,
-      "P10_Jan": 12.12,
-      "P11_Feb": 6.88,
-      "P12_Mar": 12.04
-    },
-    "S1+S2+S3": {
-      "P08_Nov": 10.31,
-      "P09_Dec": 12.95,
-      "P10_Jan": 10.05,
-      "P11_Feb": 8.85,
-      "P12_Mar": 10.18
-    },
-    "direct": {
-      "P08_Nov": 10.5,
-      "P09_Dec": 12.69,
-      "P10_Jan": 10.47,
-      "P11_Feb": 8.64,
-      "P12_Mar": 10.38
-    },
-    "cutoff": {
-      "P08_Nov": 10.26,
-      "P09_Dec": 15.19,
-      "P10_Jan": 11.24,
-      "P11_Feb": 10.72,
-      "P12_Mar": 10.61
-    },
-    "generous": {
-      "P08_Nov": 20.75,
-      "P09_Dec": 18.07,
-      "P10_Jan": 19.28,
-      "P11_Feb": 16.06,
-      "P12_Mar": 19.76
-    },
-    "hedge": {
-      "P08_Nov": 10.79,
-      "P09_Dec": 13.11,
-      "P10_Jan": 10.57,
-      "P11_Feb": 9.15,
-      "P12_Mar": 10.69
-    }
+  "combine_tiers": {
+    "Bergamo": "Activate",
+    "Brescia": "Hold",
+    "Modena": "Hold",
+    "Novara": "Defer",
+    "Verona": "Activate"
   },
-  "lattice_schedules": {
-    "golden": [
-      "P08_Nov",
-      "P10_Jan",
-      "P12_Mar"
-    ],
-    "S1": [
-      "P08_Nov",
-      "P10_Jan",
-      "P12_Mar"
-    ],
-    "S2": [
-      "P08_Nov",
-      "P10_Jan",
-      "P12_Mar"
-    ],
-    "S3": [
-      "P08_Nov",
-      "P10_Jan",
-      "P12_Mar"
-    ],
-    "S1+S2": [
-      "P08_Nov",
-      "P09_Dec",
-      "P10_Jan",
-      "P12_Mar"
-    ],
-    "S1+S3": [
-      "P08_Nov"
-    ],
-    "S2+S3": [
-      "P10_Jan",
-      "P12_Mar"
-    ],
-    "S1+S2+S3": [
-      "P09_Dec"
-    ],
-    "direct": [
-      "P09_Dec"
-    ],
-    "cutoff": [
-      "P09_Dec"
-    ],
-    "generous": [
-      "P08_Nov",
-      "P09_Dec",
-      "P10_Jan",
-      "P11_Feb",
-      "P12_Mar"
-    ],
-    "hedge": [
-      "P09_Dec"
-    ]
+  "combine_margins": {
+    "Bergamo": 6.08,
+    "Brescia": 4.49,
+    "Modena": 5.33,
+    "Novara": 6.88,
+    "Verona": 5.12
   },
-  "lattice_commitments": {
-    "golden": 36.0,
-    "S1": 36.0,
-    "S2": 36.0,
-    "S3": 36.0,
-    "S1+S2": 48.0,
-    "S1+S3": 12.0,
-    "S2+S3": 24.0,
-    "S1+S2+S3": 12.0,
-    "direct": 12.0,
-    "cutoff": 12.0,
-    "generous": 60.0,
-    "hedge": 12.0
-  },
-  "wrong_approach_diagnostics": {
-    "joint_g59_shortcut_net_voll": {
-      "P08_Nov": 11.05,
-      "P09_Dec": 13.5,
-      "P10_Jan": 10.81,
-      "P11_Feb": 9.51,
-      "P12_Mar": 10.94
-    },
-    "joint_g59_shortcut_schedule": [
-      "P09_Dec"
-    ],
-    "joint_g59_shortcut_commitment_gbp_m": 12.0,
-    "gross_auto_dcg": {
-      "P08_Nov": 3.454,
-      "P09_Dec": 0.383,
-      "P10_Jan": 3.821,
-      "P11_Feb": 0.606,
-      "P12_Mar": 3.669
-    },
-    "gross_auto_e3": {
-      "P08_Nov": 0.218,
-      "P09_Dec": 2.15,
-      "P10_Jan": 0.155,
-      "P11_Feb": 2.378,
-      "P12_Mar": 0.033
-    },
-    "gross_auto_net_voll": {
-      "P08_Nov": 17.18,
-      "P09_Dec": 9.26,
-      "P10_Jan": 16.83,
-      "P11_Feb": 6.57,
-      "P12_Mar": 16.83
-    },
-    "gross_auto_schedule": [
-      "P08_Nov",
-      "P10_Jan",
-      "P12_Mar"
-    ],
-    "gross_auto_commitment_gbp_m": 36.0
-  },
-  "valid_routes": {
-    "VR1_WLS_BSpline52_BSPFE_Probit": {
-      "E1": {
-        "P08_Nov": 6.645,
-        "P09_Dec": 3.466,
-        "P10_Jan": 7.506,
-        "P11_Feb": 3.496,
-        "P12_Mar": 7.349
-      },
-      "E2": {
-        "P08_Nov": 10.691,
-        "P09_Dec": 7.981,
-        "P10_Jan": 9.455,
-        "P11_Feb": 5.497,
-        "P12_Mar": 9.534
-      },
-      "E3": {
-        "P08_Nov": 1.496,
-        "P09_Dec": 2.196,
-        "P10_Jan": 1.644,
-        "P11_Feb": 2.462,
-        "P12_Mar": 1.424
-      },
-      "Net_VoLL": {
-        "P08_Nov": 15.84,
-        "P09_Dec": 9.25,
-        "P10_Jan": 15.32,
-        "P11_Feb": 6.53,
-        "P12_Mar": 15.46
-      },
-      "schedule": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "commitment_gbp_m": 36.0
-    },
-    "VR2_Gamma_Fourier20_GammaCloglog": {
-      "E1": {
-        "P08_Nov": 6.636,
-        "P09_Dec": 3.469,
-        "P10_Jan": 7.516,
-        "P11_Feb": 3.499,
-        "P12_Mar": 7.311
-      },
-      "E2": {
-        "P08_Nov": 10.658,
-        "P09_Dec": 8.019,
-        "P10_Jan": 9.446,
-        "P11_Feb": 5.47,
-        "P12_Mar": 9.475
-      },
-      "E3": {
-        "P08_Nov": 1.414,
-        "P09_Dec": 2.25,
-        "P10_Jan": 1.517,
-        "P11_Feb": 2.543,
-        "P12_Mar": 1.321
-      },
-      "Net_VoLL": {
-        "P08_Nov": 15.88,
-        "P09_Dec": 9.24,
-        "P10_Jan": 15.44,
-        "P11_Feb": 6.43,
-        "P12_Mar": 15.46
-      },
-      "schedule": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "commitment_gbp_m": 36.0
-    },
-    "VR3_Huber_Fourier16WLS_ReducedLogit": {
-      "E1": {
-        "P08_Nov": 6.644,
-        "P09_Dec": 3.46,
-        "P10_Jan": 7.517,
-        "P11_Feb": 3.494,
-        "P12_Mar": 7.311
-      },
-      "E2": {
-        "P08_Nov": 10.752,
-        "P09_Dec": 7.911,
-        "P10_Jan": 9.438,
-        "P11_Feb": 5.47,
-        "P12_Mar": 9.555
-      },
-      "E3": {
-        "P08_Nov": 1.442,
-        "P09_Dec": 2.242,
-        "P10_Jan": 1.579,
-        "P11_Feb": 2.523,
-        "P12_Mar": 1.367
-      },
-      "Net_VoLL": {
-        "P08_Nov": 15.95,
-        "P09_Dec": 9.13,
-        "P10_Jan": 15.38,
-        "P11_Feb": 6.44,
-        "P12_Mar": 15.5
-      },
-      "schedule": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "commitment_gbp_m": 36.0
-    },
-    "VR4_Usq_Fourier16Huber_PerRelayEmp": {
-      "E1": {
-        "P08_Nov": 6.639,
-        "P09_Dec": 3.448,
-        "P10_Jan": 7.493,
-        "P11_Feb": 3.484,
-        "P12_Mar": 7.3
-      },
-      "E2": {
-        "P08_Nov": 10.791,
-        "P09_Dec": 7.977,
-        "P10_Jan": 9.476,
-        "P11_Feb": 5.444,
-        "P12_Mar": 9.503
-      },
-      "E3": {
-        "P08_Nov": 1.432,
-        "P09_Dec": 2.216,
-        "P10_Jan": 1.574,
-        "P11_Feb": 2.488,
-        "P12_Mar": 1.359
-      },
-      "Net_VoLL": {
-        "P08_Nov": 16.0,
-        "P09_Dec": 9.21,
-        "P10_Jan": 15.39,
-        "P11_Feb": 6.44,
-        "P12_Mar": 15.44
-      },
-      "schedule": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "commitment_gbp_m": 36.0
-    },
-    "VR5_3yrFY24_GammaID_3yrFY24": {
-      "E1": {
-        "P08_Nov": 6.655,
-        "P09_Dec": 3.452,
-        "P10_Jan": 7.489,
-        "P11_Feb": 3.49,
-        "P12_Mar": 7.276
-      },
-      "E2": {
-        "P08_Nov": 10.817,
-        "P09_Dec": 7.903,
-        "P10_Jan": 9.448,
-        "P11_Feb": 5.481,
-        "P12_Mar": 9.632
-      },
-      "E3": {
-        "P08_Nov": 1.482,
-        "P09_Dec": 2.214,
-        "P10_Jan": 1.627,
-        "P11_Feb": 2.487,
-        "P12_Mar": 1.411
-      },
-      "Net_VoLL": {
-        "P08_Nov": 15.99,
-        "P09_Dec": 9.14,
-        "P10_Jan": 15.31,
-        "P11_Feb": 6.48,
-        "P12_Mar": 15.5
-      },
-      "schedule": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "commitment_gbp_m": 36.0
-    }
-  },
-  "falsification": {
-    "F1_n_te": 1164,
-    "F1_n_stress": 567,
-    "F1_n_relieve": 597,
-    "F1_obs_gap": 0.6839,
-    "F1_golden_gap": 0.7308,
-    "F1_rigorous_gap": 0.0615,
-    "F1_phys_gap": -0.0003,
-    "F1_pooled_delta_t": -0.89,
-    "F1_golden_err": 0.0469,
-    "F1_rigorous_err": 0.6224,
-    "F1_phys_err": 0.6842,
-    "F1_ratio": 13.3,
-    "F1_phys_ratio": 14.6,
-    "F1_oot_rmse_gold": 0.251,
-    "F1_oot_rmse_fe": 0.3473,
-    "F2_golden_mae": 0.163,
-    "F2_rigorous_mae": 0.773,
-    "F2_shift_1wk_mae": 1.623,
-    "F2_rigorous_ratio": 4.7,
-    "F2_shift_ratio": 10.0,
-    "F2_fy26_obs": {
-      "P08_Nov": 7.697,
-      "P09_Dec": 10.748,
-      "P10_Jan": 8.777,
-      "P11_Feb": 6.712,
-      "P12_Mar": 7.702
-    },
-    "F2_fy26_golden": {
-      "P08_Nov": 7.42,
-      "P09_Dec": 11.014,
-      "P10_Jan": 8.732,
-      "P11_Feb": 6.667,
-      "P12_Mar": 7.885
-    },
-    "F2_fy26_rigorous": {
-      "P08_Nov": 8.594,
-      "P09_Dec": 9.878,
-      "P10_Jan": 9.451,
-      "P11_Feb": 5.983,
-      "P12_Mar": 8.396
-    },
-    "F3_obs_gap": 4.109,
-    "F3_golden_gap": 4.177,
-    "F3_bsp_only_gap": 0.0,
-    "F3_flat_avg_gap": 0.0,
-    "F3_g59_only_gap": 1.334,
-    "F3_gross_gap": 7.163,
-    "F3_gross_obs_gap": 6.992,
-    "F3_golden_err": 0.0678,
-    "F3_bsp_only_err": 4.109,
-    "F3_g59_err": 2.775,
-    "F3_gross_err": 3.054
-  },
-  "r5_check_vector": {
-    "F1_err": 0.0469,
-    "F2_mae": 0.163,
-    "F3_err": 0.0678
-  },
-  "perturbations": [
+  "min_golden_margin": 4.49,
+  "cartesian_total": 3375,
+  "cartesian_flips": 0,
+  "min_cartesian_margin": 3.99,
+  "forcing_perturbations": [
     {
       "input": "E1_minus_20pct",
-      "answer": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "min_margin_gbp_m": 1.904
+      "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+      "min_margin": 0.76
     },
     {
       "input": "E1_plus_20pct",
-      "answer": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "min_margin_gbp_m": 2.109
+      "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+      "min_margin": 2.47
     },
     {
       "input": "E2_minus_20pct",
-      "answer": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "min_margin_gbp_m": 1.511
+      "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+      "min_margin": 1.31
     },
     {
       "input": "E2_plus_20pct",
-      "answer": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "min_margin_gbp_m": 1.212
+      "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+      "min_margin": 1.82
     },
     {
       "input": "E3_minus_20pct",
-      "answer": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "min_margin_gbp_m": 2.359
+      "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+      "min_margin": 1.81
     },
     {
       "input": "E3_plus_20pct",
-      "answer": [
-        "P08_Nov",
-        "P10_Jan",
-        "P12_Mar"
-      ],
-      "min_margin_gbp_m": 3.09
+      "answer": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+      "min_margin": 0.49
     }
-  ]
+  ],
+  "routes_totals": {
+    "golden": {
+      "Bergamo": 54.08,
+      "Brescia": 43.51,
+      "Modena": 41.33,
+      "Novara": 29.12,
+      "Verona": 53.12
+    },
+    "reflex": {
+      "Bergamo": 33.89,
+      "Brescia": 25.12,
+      "Modena": 39.21,
+      "Novara": 26.42,
+      "Verona": 39.24
+    },
+    "rigorous": {
+      "Bergamo": 28.93,
+      "Brescia": 20.59,
+      "Modena": 37.06,
+      "Novara": 23.98,
+      "Verona": 30.37
+    },
+    "calibrated": {
+      "Bergamo": 29.19,
+      "Brescia": 18.94,
+      "Modena": 40.35,
+      "Novara": 29.85,
+      "Verona": 26.92
+    },
+    "cutoff": {
+      "Bergamo": 45.0,
+      "Brescia": 36.1,
+      "Modena": 49.63,
+      "Novara": 35.36,
+      "Verona": 52.23
+    },
+    "generous": {
+      "Bergamo": 64.6,
+      "Brescia": 81.42,
+      "Modena": 85.43,
+      "Novara": 63.2,
+      "Verona": 210.84
+    },
+    "hedge": {
+      "Bergamo": 46.03,
+      "Brescia": 36.56,
+      "Modena": 59.32,
+      "Novara": 42.19,
+      "Verona": 53.36
+    },
+    "drop_S1": {
+      "Bergamo": 46.0,
+      "Brescia": 42.26,
+      "Modena": 39.78,
+      "Novara": 28.37,
+      "Verona": 50.92
+    },
+    "drop_S2": {
+      "Bergamo": 46.72,
+      "Brescia": 35.63,
+      "Modena": 36.87,
+      "Novara": 26.13,
+      "Verona": 44.44
+    },
+    "drop_S3": {
+      "Bergamo": 49.34,
+      "Brescia": 34.24,
+      "Modena": 45.23,
+      "Novara": 30.17,
+      "Verona": 50.12
+    },
+    "drop_S1_S2": {
+      "Bergamo": 38.63,
+      "Brescia": 34.39,
+      "Modena": 35.32,
+      "Novara": 25.37,
+      "Verona": 42.24
+    },
+    "drop_S1_S3": {
+      "Bergamo": 41.25,
+      "Brescia": 33.0,
+      "Modena": 43.67,
+      "Novara": 29.42,
+      "Verona": 47.92
+    },
+    "drop_S2_S3": {
+      "Bergamo": 41.98,
+      "Brescia": 26.37,
+      "Modena": 40.76,
+      "Novara": 27.17,
+      "Verona": 41.44
+    },
+    "alone_S1": {
+      "Bergamo": 41.98,
+      "Brescia": 26.37,
+      "Modena": 40.76,
+      "Novara": 27.17,
+      "Verona": 41.44
+    },
+    "alone_S2": {
+      "Bergamo": 41.25,
+      "Brescia": 33.0,
+      "Modena": 43.67,
+      "Novara": 29.42,
+      "Verona": 47.92
+    },
+    "alone_S3": {
+      "Bergamo": 38.63,
+      "Brescia": 34.39,
+      "Modena": 35.32,
+      "Novara": 25.37,
+      "Verona": 42.24
+    },
+    "over_S1": {
+      "Bergamo": 55.32,
+      "Brescia": 47.07,
+      "Modena": 48.6,
+      "Novara": 32.7,
+      "Verona": 59.09
+    },
+    "over_S2": {
+      "Bergamo": 63.41,
+      "Brescia": 54.08,
+      "Modena": 78.89,
+      "Novara": 61.8,
+      "Verona": 66.66
+    },
+    "over_S3": {
+      "Bergamo": 54.04,
+      "Brescia": 67.29,
+      "Modena": 40.6,
+      "Novara": 26.95,
+      "Verona": 191.34
+    },
+    "ofs_S1": {
+      "Bergamo": 52.72,
+      "Brescia": 42.71,
+      "Modena": 40.21,
+      "Novara": 28.59,
+      "Verona": 51.69
+    },
+    "ofs_S2": {
+      "Bergamo": 49.33,
+      "Brescia": 39.94,
+      "Modena": 44.35,
+      "Novara": 32.19,
+      "Verona": 47.8
+    },
+    "ofs_S3": {
+      "Bergamo": 50.21,
+      "Brescia": 38.23,
+      "Modena": 42.98,
+      "Novara": 25.81,
+      "Verona": 55.38
+    }
+  },
+  "routes_calls": {
+    "golden": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+    "reflex": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
+    "rigorous": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Defer",
+    "calibrated": "Bergamo:Defer, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Defer",
+    "cutoff": "Bergamo:Hold, Brescia:Hold, Modena:Activate, Novara:Defer, Verona:Activate",
+    "generous": "Bergamo:Activate, Brescia:Activate, Modena:Activate, Novara:Activate, Verona:Activate",
+    "hedge": "Bergamo:Hold, Brescia:Hold, Modena:Activate, Novara:Hold, Verona:Activate",
+    "drop_S1": "Bergamo:Hold, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+    "drop_S2": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
+    "drop_S3": "Bergamo:Activate, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Activate",
+    "drop_S1_S2": "Bergamo:Hold, Brescia:Defer, Modena:Defer, Novara:Defer, Verona:Hold",
+    "drop_S1_S3": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
+    "drop_S2_S3": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
+    "alone_S1": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
+    "alone_S2": "Bergamo:Hold, Brescia:Defer, Modena:Hold, Novara:Defer, Verona:Hold",
+    "alone_S3": "Bergamo:Hold, Brescia:Defer, Modena:Defer, Novara:Defer, Verona:Hold",
+    "over_S1": "Bergamo:Activate, Brescia:Hold, Modena:Activate, Novara:Defer, Verona:Activate",
+    "over_S2": "Bergamo:Activate, Brescia:Activate, Modena:Activate, Novara:Activate, Verona:Activate",
+    "over_S3": "Bergamo:Activate, Brescia:Activate, Modena:Hold, Novara:Defer, Verona:Activate",
+    "ofs_S1": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate",
+    "ofs_S2": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Hold",
+    "ofs_S3": "Bergamo:Activate, Brescia:Hold, Modena:Hold, Novara:Defer, Verona:Activate"
+  },
+  "falsification": {
+    "F1": {
+      "obs": 0.3964,
+      "golden": 0.4308,
+      "direct": 0.0,
+      "rigorous": 0.052,
+      "ofs": 0.1884
+    },
+    "F2": {
+      "obs": 0.0623,
+      "golden": 0.058,
+      "direct": -0.0728,
+      "indep": -0.0023,
+      "pool": 0.0
+    },
+    "F3": {
+      "obs": 0.4549,
+      "golden": 0.5002,
+      "direct": 0.0461,
+      "pool": 0.0211
+    },
+    "composite_golden": 0.105,
+    "composite_direct": 1.702,
+    "composite_rigorous": 1.162,
+    "composite_pooled": 0.982,
+    "ratio_direct_vs_golden": 16.2,
+    "ratio_rigorous_vs_golden": 11.0,
+    "ratio_pooled_vs_golden": 9.3
+  },
+  "falsification_composite_err": 0.105,
+  "rubric_points": {
+    "recommendation": 15.0,
+    "step1": 25.0,
+    "step2": 25.0,
+    "step3": 25.0,
+    "instruction_following": 10.0,
+    "golden_score": 100.0,
+    "one_step_lost": 60.0,
+    "two_steps_lost": 35.0,
+    "reflex_score": 10.0,
+    "rigorous_score": 10.0
+  }
 }
