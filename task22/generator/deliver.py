@@ -1,829 +1,745 @@
 #!/usr/bin/env python3
-"""task22/generator/deliver.py (Architecture 7): Emit all three golden deliverables under
-task22/golden/ strictly from task22/generator/figures.json:
-  1. red_austral_2027_standby_reserve.csv
-  2. red_austral_2027_reliability_conformation.xlsx (live formulas, postprocess normalized)
-  3. red_austral_2027_committee_briefing.pptx     (6-slide committee deck, native vector charts, postprocess normalized)
+"""Build the two golden deliverables under task22/golden/ from generator/figures.json:
+  1. caledonian_winter28_conformed_eue.csv
+  2. caledonian_winter28_reliability_pack.xlsx (postprocessed via postprocess.py)
 """
+
 import csv
-import datetime as dt
 import json
 import os
 import sys
-
 import openpyxl
+from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from pptx import Presentation
-from pptx.chart.data import CategoryChartData
-from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN
-from pptx.util import Inches, Pt
+from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-WRITERS = os.path.join(
-    os.path.dirname(TASK_DIR),
-    ".claude", "skills", "reduce-house-fixes", "scripts", "writers",
-)
-if WRITERS not in sys.path:
-    sys.path.insert(0, WRITERS)
-
-import postprocess  # noqa: E402
 import world as WD  # noqa: E402
 
-ZONES = WD.ZONES
-FIG_PATH = os.path.join(HERE, "figures.json")
-GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
+if WD.WRITERS_DIR not in sys.path:
+    sys.path.insert(0, WD.WRITERS_DIR)
+import postprocess  # noqa: E402
 
 
-def _write_golden_csv(fig, golden_dir):
-    Z = fig["zones"]
-    out_path = os.path.join(golden_dir, WD.GOLDEN_CSV)
-    header = [
-        "zone",
-        "substation_bay_outage_mwh",
-        "corridor_outage_mwh",
-        "ffr_firming_relief_mwh",
-        "net_eue_mwh",
-        "statutory_ceiling_mwh",
-        "certification_status",
-        "mandatory_standby_reserve_mwh",
-    ]
-    rows = []
-    for z in ZONES:
-        d = Z[z]
-        rows.append([
-            z,
-            f"{d['s1_golden']:.2f}",
-            f"{d['s2_golden']:.2f}",
-            f"{d['s3_golden']:.2f}",
-            f"{d['net_eue_exact']:.2f}",
-            f"{d['ceiling_mwh']:.2f}",
-            d["status"],
-            d["contracted_standby_mwh"],
-        ])
-    with open(out_path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(header)
-        w.writerows(rows)
-    ts = dt.datetime.fromisoformat(WD.GOLDEN_CSV_MTIME).replace(tzinfo=dt.timezone.utc).timestamp()
-    os.utime(out_path, (ts, ts))
-    return out_path
+# Bespoke corporate Scottish transmission palette (non-default Office theme)
+NAVY = "102A43"
+SLATE = "243B53"
+TEAL = "0F766E"
+AMBER = "B45309"
+CRIMSON = "9B1C1C"
+MUTED = "486581"
+TEXT = "1F2933"
+ZEBRA = "F7FAFC"
+EX_BG = "E6F4F1"
+NO_BG = "F1F5F9"
+TOT_BG = "E2E8F0"
+CALL_BG = "EDF2F7"
+BORDER_C = "CBD5E1"
+
+THIN = Side(style="thin", color=BORDER_C)
+MED_NAVY = Side(style="medium", color=NAVY)
+DOUBLE_NAVY = Side(style="double", color=NAVY)
+CELL_BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+HDR_BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=MED_NAVY)
+TOT_BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=DOUBLE_NAVY)
+
+F_TITLE = Font(name="Calibri", size=14, bold=True, color=NAVY)
+F_SUB = Font(name="Calibri", size=9.5, italic=True, color=MUTED)
+F_SEC = Font(name="Calibri", size=11, bold=True, color=NAVY)
+F_CALL = Font(name="Calibri", size=10.5, bold=True, color=NAVY)
+F_HDR = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+F_BODY = Font(name="Calibri", size=10, color=TEXT)
+F_BOLD = Font(name="Calibri", size=10, bold=True, color=TEXT)
+F_EX = Font(name="Calibri", size=10, bold=True, color=TEAL)
+F_NO = Font(name="Calibri", size=10, color=MUTED)
+F_NOTE = Font(name="Calibri", size=9, italic=True, color=MUTED)
+
+FILL_HDR = PatternFill("solid", fgColor=NAVY)
+FILL_SUBHDR = PatternFill("solid", fgColor=SLATE)
+FILL_ZEBRA = PatternFill("solid", fgColor=ZEBRA)
+FILL_EX = PatternFill("solid", fgColor=EX_BG)
+FILL_NO = PatternFill("solid", fgColor=NO_BG)
+FILL_TOT = PatternFill("solid", fgColor=TOT_BG)
+FILL_CALL = PatternFill("solid", fgColor=CALL_BG)
 
 
-def _style_table_block(ws, hdr_row, last_row, max_col, col_widths, num_fmts, total_row=None):
-    navy = PatternFill("solid", fgColor="102A43")
-    zebra = PatternFill("solid", fgColor="F5F8FB")
-    tot_fill = PatternFill("solid", fgColor="E6EEF5")
-    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    body_font = Font(name="Calibri", size=10, color="1B2430")
-    tot_font = Font(name="Calibri", size=10, bold=True, color="102A43")
-    thin = Side(style="thin", color="C5D1DE")
-    med_top = Side(style="medium", color="102A43")
-    border = Border(left=thin, right=thin, top=thin, bottom=thin)
-    tot_border = Border(left=thin, right=thin, top=med_top, bottom=med_top)
-
-    ws.views.sheetView[0].showGridLines = True
-    for ci, w in enumerate(col_widths, 1):
-        ws.column_dimensions[openpyxl.utils.get_column_letter(ci)].width = w
-    for ci in range(1, max_col + 1):
-        c = ws.cell(row=hdr_row, column=ci)
-        c.fill = navy
-        c.font = hdr_font
+def _write_table(ws, start_row, headers, rows, fmts, total_row_idx=None, fill_hdr=FILL_HDR):
+    for ci, h in enumerate(headers, 1):
+        c = ws.cell(start_row, ci, h)
+        c.font = F_HDR
+        c.fill = fill_hdr
         c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        c.border = border
-    ws.row_dimensions[hdr_row].height = 24
-    for ri in range(hdr_row + 1, last_row + 1):
-        is_tot = (total_row is not None and ri == total_row)
-        for ci in range(1, max_col + 1):
-            c = ws.cell(row=ri, column=ci)
-            c.font = tot_font if is_tot else body_font
+        c.border = HDR_BORDER
+    ws.row_dimensions[start_row].height = 28
+
+    for idx, rdata in enumerate(rows):
+        ri = start_row + 1 + idx
+        is_tot = (total_row_idx is not None and idx == total_row_idx)
+        is_z = (idx % 2 == 1) and not is_tot
+        for ci, val in enumerate(rdata, 1):
+            c = ws.cell(ri, ci, val)
+            c.font = F_BOLD if is_tot else F_BODY
             if is_tot:
-                c.fill = tot_fill
-                c.border = tot_border
+                c.fill = FILL_TOT
+                c.border = TOT_BORDER
             else:
-                if (ri - hdr_row) % 2 == 0:
-                    c.fill = zebra
-                c.border = border
-            if ci in num_fmts:
-                c.number_format = num_fmts[ci]
+                if is_z:
+                    c.fill = FILL_ZEBRA
+                c.border = CELL_BORDER
+            fmt = fmts[ci - 1]
+            if fmt:
+                c.number_format = fmt
                 c.alignment = Alignment(horizontal="right", vertical="center")
             else:
                 c.alignment = Alignment(horizontal="left", vertical="center")
+        ws.row_dimensions[ri].height = 20
+    return start_row + len(rows)
 
 
-def _write_golden_xlsx(fig, golden_dir):
-    Z = fig["zones"]
-    B = fig["bands"]
-    C = fig["cleaning"]
-    M = fig["models"]
-    FAL = fig["falsification"]
-    RT = fig["routes"]
+def _set_widths(ws, widths):
+    for ci, w in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(ci)].width = w
 
+
+def _build_csv(path, fig):
+    p_dates = fig["period_dates"]
+    e1 = fig["step1_golden"]
+    e2 = fig["step2_golden"]
+    e3 = fig["step3_golden"]
+    net2 = fig["combine"]["net_voll_2dp"]
+    sched = set(fig["recommendation_schedule"])
+    fee = fig["calloff_fee_gbp_m"]
+
+    rows = []
+    for p in WD.PERIODS:
+        ex = p in sched
+        rows.append([
+            p,
+            p_dates[p]["start"],
+            p_dates[p]["end"],
+            f"{e1[p]:.3f}",
+            f"{e2[p]:.3f}",
+            f"{e3[p]:.3f}",
+            f"{net2[p]:.2f}",
+            f"{fee:.2f}",
+            "EXERCISE" if ex else "NO_EXERCISE",
+            f"{fee:.2f}" if ex else "0.00",
+        ])
+    rows.append([
+        "Winter_Total",
+        p_dates[WD.PERIODS[0]]["start"],
+        p_dates[WD.PERIODS[-1]]["end"],
+        f"{fig['step1_total']:.3f}",
+        f"{fig['step2_total']:.3f}",
+        f"{fig['step3_total']:.3f}",
+        f"{fig['combine']['net_voll_total']:.2f}",
+        f"{fee * len(WD.PERIODS):.2f}",
+        f"{len(sched)}_OF_{len(WD.PERIODS)}_EXERCISED",
+        f"{fig['total_commitment_gbp_m']:.2f}",
+    ])
+
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow([
+            "period", "start_date", "end_date",
+            "e1_corridor_voll_gbp_m", "e2_noncorridor_voll_gbp_m", "e3_als_net_relief_gbp_m",
+            "net_voll_gbp_m", "calloff_fee_gbp_m", "calloff_decision", "committed_fee_gbp_m",
+        ])
+        w.writerows(rows)
+
+
+def _build_xlsx(path, fig):
     wb = openpyxl.Workbook()
-    title_font = Font(name="Calibri", size=13, bold=True, color="102A43")
-    sub_font = Font(name="Calibri", size=10, italic=True, color="334E68")
-    sec_font = Font(name="Calibri", size=11, bold=True, color="102A43")
+    p_dates = fig["period_dates"]
+    e1 = fig["step1_golden"]
+    e2 = fig["step2_golden"]
+    e3 = fig["step3_golden"]
+    b1 = fig["step1_bands"]
+    b2 = fig["step2_bands"]
+    b3 = fig["step3_bands"]
+    fee = fig["calloff_fee_gbp_m"]
+    sched = set(fig["recommendation_schedule"])
 
-    # Sheet 1: Standby_Reserve_Schedule (opens on the call sentence & live Excel formulas)
+    # =========================================================================
+    # SHEET 1: CallOff_Schedule (opens on the executive call!)
+    # =========================================================================
     ws1 = wb.active
-    ws1.title = "Standby_Reserve_Schedule"
-    ws1["A1"] = "Red Austral de Transmision S.A. - 2027 RS-2027 Standby Reserve Certification"
-    ws1["A1"].font = title_font
-    ws1["A2"] = (
-        "Recommendation: Contract 1,390 MWh of 2027 mandatory N-1 standby reserve across Biobio (480 MWh), "
-        "Los Lagos (370 MWh), and Valparaiso (540 MWh); Atacama, Coquimbo, and Maule pass certification (0 MWh), "
-        "rejecting the inverted 860 MWh call implied by standard unadjusted models."
-    )
-    ws1["A2"].font = sub_font
-    ws1["A3"] = f"As-of date: {fig['as_of']} | Standard: RS-2027 (40.0 MWh/TWh statutory EUE ceiling)"
-    ws1["A3"].font = Font(name="Calibri", size=9, color="4B5A6B")
+    ws1.title = "CallOff_Schedule"
+    ws1.views.sheetView[0].showGridLines = True
 
-    ws1.append([])
-    ws1.append([
-        "Zone",
-        "Filed 2027 Demand (TWh)",
-        "Step 1: Substation Bays (MWh)",
-        "Step 2: Corridors (MWh)",
-        "Step 3: FFR Firming Relief (MWh)",
-        "Net EUE = E1 + E2 - E3 (MWh)",
-        "Statutory Ceiling L_z (MWh)",
-        "Margin vs Ceiling (MWh)",
-        "Certification Status",
-        "Filed Standby Block B_z (MWh)",
-        "Contracted Standby Reserve (MWh)",
-    ])
-    for i, z in enumerate(ZONES):
-        r = 6 + i
-        s_row = 5 + i
-        ws1.append([
-            z,
-            Z[z]["load_twh_2027"],
-            f"=Step1_Substation_Bays!D{s_row}",
-            f"=Step2_Corridor_Outages!E{s_row}",
-            f"=Step3_FFR_Firming!E{s_row}",
-            f"=C{r}+D{r}-E{r}",
-            f"=B{r}*40",
-            f"=F{r}-G{r}",
-            f'=IF(F{r}>=G{r},"BREACH","COMPLIANT")',
-            Z[z]["standby_block_mwh"],
-            f'=IF(I{r}="BREACH",J{r},0)',
-        ])
-    ws1.append([
-        "Red Austral Total",
-        "=SUM(B6:B11)",
-        "=SUM(C6:C11)",
-        "=SUM(D6:D11)",
-        "=SUM(E6:E11)",
-        "=SUM(F6:F11)",
-        "=SUM(G6:G11)",
-        "=F12-G12",
-        '=COUNTIF(I6:I11,"BREACH")&" Breaching"',
-        "=SUM(J6:J11)",
-        "=SUM(K6:K11)",
-    ])
-    _style_table_block(
-        ws1, 5, 12, 11,
-        [18, 16, 20, 18, 20, 20, 18, 18, 16, 18, 20],
-        {2: "0.0", 3: "#,##0.00", 4: "#,##0.00", 5: "#,##0.00", 6: "#,##0.00", 7: "#,##0", 8: "+#,##0.00;-#,##0.00;0.00", 10: "#,##0", 11: "#,##0"},
-        total_row=12,
-    )
-    ws1.freeze_panes = "A6"
-    ws1["A14"] = "Notes: Net EUE = E1 + E2 - E3 is a Combine quantity feeding the RS-2027 certification trigger (Net EUE >= L_z)."
-    ws1["A14"].font = Font(name="Calibri", size=9, italic=True, color="4B5A6B")
+    ws1["A1"] = "Caledonian Grid Transmission Ltd: Winter 2027/28 Synchronous-Condenser Call-Off Schedule"
+    ws1["A1"].font = F_TITLE
+    ws1["A2"] = "As-Of Date: 10 May 2027  |  VoLL Basis: GBP 17,000 / MWh (GBP 0.017M / MWh)  |  Option Fee: GBP 12.00M per exercised four-week period"
+    ws1["A2"].font = F_SUB
 
-    # Sheet 2: Step1_Substation_Bays
-    ws2 = wb.create_sheet("Step1_Substation_Bays")
-    ws2["A1"] = "Independent Step 1: 2027 HV Substation Condition-Watch Bay Forced-Outage MWh (Day-1 ACPU)"
-    ws2["A1"].font = title_font
-    ws2["A2"] = (
-        f"Clean spells: {C['s1_spells_clean_rows']:,} ({C['s1_legacy_bridged']:,} legacy bay IDs bridged, "
-        f"{C['s1_comm_clean_rows']:,} ACPU commissionings, {C['s1_fleet_total']:,} Dec 2026 active watch bays)."
+    ws1.merge_cells("A4:L4")
+    ws1["A4"] = (
+        "RECOMMENDATION: Exercise the GBP 12.00M synchronous-condenser call-off option in P08_Nov, P10_Jan, and P12_Mar "
+        "(GBP 36.00M total standby commitment) and leave P09_Dec and P11_Feb uncontracted, rejecting the inverted GBP 12.00M "
+        "single-period call (P09_Dec only) produced by unconformed single-table shortcuts."
     )
-    ws2["A2"].font = sub_font
-    ws2.append([])
-    ws2.append([
-        "Zone", "Dec 2026 Watch Bays", "Fitted ACPU Trip Log-Odds",
-        "Golden E1 (MWh)", "Band Low (MWh)", "Band High (MWh)",
-        "Direct Raw (MWh)", "Static T-Learner (MWh)", "Post-Comm Const Rate (MWh)", "Over-Corrected (MWh)",
-    ])
-    for z in ZONES:
-        ws2.append([
-            z, C["s1_fleet_by_zone"][z], M["s1_acpu_log_odds_by_zone"][z],
-            Z[z]["s1_golden"], B["step1"][z][0], B["step1"][z][1],
-            Z[z]["s1_direct"], Z[z]["s1_rigorous"], Z[z]["s1_onefact"], Z[z]["s1_over"],
-        ])
-    ws2.append([
-        "Total / Mean", "=SUM(B5:B10)", "=AVERAGE(C5:C10)",
-        "=SUM(D5:D10)", "=SUM(E5:E10)", "=SUM(F5:F10)",
-        "=SUM(G5:G10)", "=SUM(H5:H10)", "=SUM(I5:I10)", "=SUM(J5:J10)",
-    ])
-    _style_table_block(
-        ws2, 4, 11, 10,
-        [16, 16, 18, 16, 15, 15, 16, 18, 20, 17],
-        {2: "#,##0", 3: "+0.000;-0.000;0.000", 4: "#,##0.00", 5: "#,##0.00", 6: "#,##0.00", 7: "#,##0.00", 8: "#,##0.00", 9: "#,##0.00", 10: "#,##0.00"},
-        total_row=11,
-    )
-    ws2.freeze_panes = "A5"
+    ws1["A4"].font = F_CALL
+    ws1["A4"].fill = FILL_CALL
+    ws1["A4"].alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    ws1.row_dimensions[4].height = 42
+    for ci in range(1, 13):
+        ws1.cell(4, ci).border = Border(left=THIN if ci == 1 else None, right=THIN if ci == 12 else None, top=MED_NAVY, bottom=MED_NAVY)
 
-    # Sheet 3: Step2_Corridor_Outages
-    ws3 = wb.create_sheet("Step2_Corridor_Outages")
-    ws3["A1"] = "Independent Step 2: 2027 HV Transmission Corridor Forced-Outage MWh (2027 Transfer Plan)"
-    ws3["A1"].font = title_font
-    ws3["A2"] = (
-        f"Clean panel: {C['s2_panel_clean_rows']:,} corridor-years across {C['s2_corridors_total']:,} corridors "
-        f"({C['s2_bus_flow_rows']:,} quarterly bus-flow rows); fitted signed-flow slope kappa = {M['s2_kappa_hat']:.3f} "
-        f"(smearing = {M['s2_smear']:.4f})."
-    )
-    ws3["A2"].font = sub_font
-    ws3.append([])
-    ws3.append([
-        "Zone", "Corridors", "Importing / Exporting", "2021-26 Uncond. Mean (MWh/yr)",
-        "Golden E2 (MWh)", "Band Low (MWh)", "Band High (MWh)",
-        "2026-Only Bus Flow (MWh)", "Direct Flat (MWh)", "Zone/Yr FE No Bus Flow (MWh)", "Per-Zone No Bus Flow (MWh)",
-    ])
-    for z in ZONES:
-        ws3.append([
-            z, C["s2_corridors_by_zone"][z],
-            f"{C['s2_importing_by_zone'][z]} / {C['s2_exporting_by_zone'][z]}",
-            C["s2_uncond_mean_by_zone"][z],
-            Z[z]["s2_golden"], B["step2"][z][0], B["step2"][z][1],
-            Z[z]["s2_r2026"], Z[z]["s2_direct"], Z[z]["s2_rigorous"], Z[z]["s2_per_zone_no_r"],
-        ])
-    ws3.append([
-        "Total / Mean", "=SUM(B5:B10)", "491 / 491", "=AVERAGE(D5:D10)",
-        "=SUM(E5:E10)", "=SUM(F5:F10)", "=SUM(G5:G10)",
-        "=SUM(H5:H10)", "=SUM(I5:I10)", "=SUM(J5:J10)", "=SUM(K5:K10)",
-    ])
-    _style_table_block(
-        ws3, 4, 11, 11,
-        [15, 11, 18, 22, 16, 15, 15, 18, 16, 22, 20],
-        {2: "#,##0", 4: "0.000", 5: "#,##0.00", 6: "#,##0.00", 7: "#,##0.00", 8: "#,##0.00", 9: "#,##0.00", 10: "#,##0.00", 11: "#,##0.00"},
-        total_row=11,
-    )
-    ws3.freeze_panes = "A5"
+    ws1["A6"] = "Table 1. Conformed Winter 2027/28 Period Net VoLL Exposure and Call-Off Decisions (GBP Millions, live linked)"
+    ws1["A6"].font = F_SEC
 
-    # Sheet 4: Step3_FFR_Firming
-    ws4 = wb.create_sheet("Step3_FFR_Firming")
-    ws4["A1"] = "Independent Step 3: 2027 Deliverable Industrial FFR Firming Relief MWh (Dec 2026 Active Roster)"
-    ws4["A1"].font = title_font
-    ws4["A2"] = (
-        f"Enrolled 2021-2026: {C['s3_enrolled_total']:,} ({C['s3_exited_early_total']:,} early exits, "
-        f"{C['s3_roster_total']:,} active Dec 2026 with 2027 coverage); clean telemetry: {C['s3_tel_clean_rows']:,} rows; "
-        f"cloglog log-tenure slope = {M['s3_tenure_log_slope']:.3f}; filed 2027 N-1 hours = {C['s3_peak_hours_total']:.2f} h/yr."
-    )
-    ws4["A2"].font = sub_font
-    ws4.append([])
-    ws4.append([
-        "Zone", "Dec 2026 Active Facilities", "Dec 2026 Active MW", "12m Base Monthly Exit Rate",
-        "Golden E3 (MWh)", "Band Low (MWh)", "Band High (MWh)",
-        "Direct Raw Active (MWh)", "Zero-Attrition WLS (MWh)", "Pooled Const. Rate (MWh)", "Hedge 10% Cut (MWh)",
-    ])
-    for z in ZONES:
-        ws4.append([
-            z, C["s3_roster_by_zone"][z], C["s3_roster_mw_by_zone"][z], M["s3_zone_base_haz_12m"][z],
-            Z[z]["s3_golden"], B["step3"][z][0], B["step3"][z][1],
-            Z[z]["s3_direct"], Z[z]["s3_rigorous"], Z[z]["s3_onefact"], Z[z]["s3_hedge"],
-        ])
-    ws4.append([
-        "Total / Mean", "=SUM(B5:B10)", "=SUM(C5:C10)", "=AVERAGE(D5:D10)",
-        "=SUM(E5:E10)", "=SUM(F5:F10)", "=SUM(G5:G10)",
-        "=SUM(H5:H10)", "=SUM(I5:I10)", "=SUM(J5:J10)", "=SUM(K5:K10)",
-    ])
-    _style_table_block(
-        ws4, 4, 11, 11,
-        [15, 20, 16, 20, 16, 15, 15, 18, 20, 18, 17],
-        {2: "#,##0", 3: "#,##0.00", 4: "0.00%", 5: "#,##0.00", 6: "#,##0.00", 7: "#,##0.00", 8: "#,##0.00", 9: "#,##0.00", 10: "#,##0.00", 11: "#,##0.00"},
-        total_row=11,
-    )
-    ws4.freeze_panes = "A5"
-
-    # Sheet 5: Falsification_Checks
-    ws5 = wb.create_sheet("Falsification_Checks")
-    ws5["A1"] = "Historical Cross-Axis Validation Checks (100% Historical 2021-2026 Observables, Zero 2027 Data)"
-    ws5["A1"].font = title_font
-    ws5.append([])
-    ws5.append(["Step", "Historical Check", "Observed", "Golden Model", "Primary Rival", "Rival Model Description"])
-    ws5.append([
-        "Step 1", "2021-2025 months 1-4 forced-trip rate gap (Group B minus Group A)",
-        FAL["s1_obs_grpB_minus_A"], FAL["s1_golden_grpB_minus_A"], FAL["s1_static_grpB_minus_A"],
-        f"Static ever-commissioned T-learner (MAE {FAL['s1_static_mae']:.4f} vs golden {FAL['s1_tv_mae']:.4f})",
-    ])
-    ws5.append([
-        "Step 2", "2025-2026 out-of-time log-outage gap (stressing vs relieving high shifts, fit 2021-2024)",
-        FAL["s2_obs_gap"], FAL["s2_golden_gap"], FAL["s2_rigorous_gap"],
-        f"Zone/Year FE quadratic shift panel without bus flow (pooled delta t-stat = {FAL['s2_pooled_delta_t']:+.2f})",
-    ])
-    ws5.append([
-        "Step 3", "2026 realized MW-month retention share on Dec 2025 active FFR roster (Biobio, Los Lagos, Valparaiso)",
-        FAL["s3_obs_ret_hi"], FAL["s3_golden_ret_hi"], FAL["s3_zero_ret_hi"],
-        f"Zero-attrition live-roster WLS (all-zone MAE {FAL['s3_zero_mae']:.4f} vs golden {FAL['s3_gold_mae']:.4f}; pooled const = {FAL['s3_pooled_ret_hi']:.4f})",
-    ])
-    _style_table_block(ws5, 3, 6, 6, [10, 56, 12, 14, 14, 58], {3: "+0.0000;-0.0000;0.0000", 4: "+0.0000;-0.0000;0.0000", 5: "+0.0000;-0.0000;0.0000"})
-
-    # Sheet 6: Variant_Battery
-    ws6 = wb.create_sheet("Variant_Battery")
-    ws6["A1"] = f"Variant Battery Summary ({fig['cartesian_combos']:,} Cartesian Combinations, {fig['cartesian_flips']} Call Flips)"
-    ws6["A1"].font = title_font
-    ws6["A2"] = f"Worst Cartesian boundary margin: {fig['worst_cartesian_margin_mwh']:.1f} MWh on {fig['worst_cartesian_zone']} | Min golden margin-to-spread: {fig['min_margin_to_spread']:.2f}x"
-    ws6["A2"].font = sub_font
-    ws6.append([])
-    ws6.append(["Step", "Variant", "Atacama", "Biobio", "Coquimbo", "Los Lagos", "Maule", "Valparaiso"])
-    for label, vmap in (("Step 1", fig["variants_s1"]), ("Step 2", fig["variants_s2"]), ("Step 3", fig["variants_s3"])):
-        for vk, vdict in vmap.items():
-            ws6.append([label, vk] + [vdict[z] for z in ZONES])
-    _style_table_block(
-        ws6, 4, ws6.max_row, 8,
-        [10, 22, 13, 13, 13, 13, 13, 13],
-        {c: "#,##0.00" for c in range(3, 9)},
-    )
-    ws6.freeze_panes = "A5"
-
-    # Sheet 7: Alternative_Routes
-    ws7 = wb.create_sheet("Alternative_Routes")
-    ws7["A1"] = "Comparison of Golden Call vs Shortcuts, Single-Step Drops, and Run Routes"
-    ws7["A1"].font = title_font
-    ws7.append([])
-    ws7.append(["Route", "Atacama Net EUE", "Biobio Net EUE", "Coquimbo Net EUE", "Los Lagos Net EUE", "Maule Net EUE", "Valparaiso Net EUE", "Contracted Standby (MWh)", "Breaching Zones"])
-    route_order = [
-        ("golden", "Golden (conformed RS-2027)"),
-        ("direct", "Direct raw historical averages"),
-        ("rigorous", "Strongest standard unadjusted route"),
-        ("drop_s1", "Drop Step 1 only (static T-learner)"),
-        ("drop_s2", "Drop Step 2 only (no bus-flow regime)"),
-        ("drop_s3", "Drop Step 3 only (zero ongoing attrition)"),
-        ("drop_s1_s2", "Drop Steps 1 and 2"),
-        ("drop_s1_s3", "Drop Steps 1 and 3"),
-        ("drop_s2_s3", "Drop Steps 2 and 3"),
-        ("cutoff", "Cutoff run route (all three)"),
-        ("generous", "Generous over-corrected route"),
-        ("hedge", "Hedge sensitivity-only route"),
+    s1_headers = [
+        "Period", "Start Date", "End Date",
+        "E1 Corridor VoLL (GBP M)", "E2 Non-Corridor VoLL (GBP M)", "E3 Net ALS/FR Relief (GBP M)",
+        "Net VoLL = E1+E2-E3 (GBP M)", "Call-Off Fee (GBP M)", "Margin vs Fee (GBP M)",
+        "Family Spread (GBP M)", "Call-Off Decision", "Committed Fee (GBP M)",
     ]
-    for rk, rlabel in route_order:
-        rd = RT[rk]
-        bz = ", ".join(rd["breach_zones"]) if rd["breach_zones"] else "None"
-        ws7.append([rlabel] + [rd["net_eue"][z] for z in ZONES] + [rd["total_standby_mwh"], bz])
-    _style_table_block(
-        ws7, 3, ws7.max_row, 9,
-        [36, 16, 16, 16, 16, 16, 17, 22, 34],
-        {c: "#,##0.0" for c in range(2, 8)} | {8: "#,##0"},
+    # Data rows sit at rows 8..12; total at row 13
+    s1_rows = []
+    for idx, p in enumerate(WD.PERIODS):
+        r = 8 + idx
+        s1_rows.append([
+            p,
+            p_dates[p]["start"],
+            p_dates[p]["end"],
+            f"=Corridor_Thermal!C{r}",
+            f"=Calendar_Outages!C{r}",
+            f"=BSP_CoGen_Relief!E{r}",
+            f"=D{r}+E{r}-F{r}",
+            fee,
+            f"=G{r}-H{r}",
+            fig["combine"]["family_spread"][p],
+            f'=IF(G{r}>=H{r},"EXERCISE","NO_EXERCISE")',
+            f"=IF(G{r}>=H{r},H{r},0)",
+        ])
+    s1_rows.append([
+        "Winter_Total",
+        p_dates[WD.PERIODS[0]]["start"],
+        p_dates[WD.PERIODS[-1]]["end"],
+        "=SUM(D8:D12)",
+        "=SUM(E8:E12)",
+        "=SUM(F8:F12)",
+        "=SUM(G8:G12)",
+        "=SUM(H8:H12)",
+        "=G13-H13",
+        "=MAX(J8:J12)",
+        '=COUNTIF(K8:K12,"EXERCISE")&" of 5 Exercised"',
+        "=SUM(L8:L12)",
+    ])
+    _write_table(
+        ws1, 7, s1_headers, s1_rows,
+        [None, None, None, "0.000", "0.000", "0.000", "0.00", "0.00", "+0.00;-0.00;0.00", "0.000", None, "0.00"],
+        total_row_idx=5,
     )
-    ws7.freeze_panes = "A4"
+    # Highlight EXERCISE vs NO_EXERCISE decision cells cleanly
+    for idx, p in enumerate(WD.PERIODS):
+        r = 8 + idx
+        c = ws1.cell(r, 11)
+        if p in sched:
+            c.font = F_EX
+            c.fill = FILL_EX
+        else:
+            c.font = F_NO
+            c.fill = FILL_NO
+        c.alignment = Alignment(horizontal="center", vertical="center")
 
-    # Sheet 8: Notes_and_Definitions
-    ws8 = wb.create_sheet("Notes_and_Definitions")
-    ws8["A1"] = "RS-2027 Definitions, Conformation Notes, and Scope Exclusions"
-    ws8["A1"].font = title_font
-    ws8.append([])
-    ws8.append(["Topic", "RS-2027 Specification"])
-    notes = [
-        ("Reporting entity and as-of date", f"{WD.ORG}; historical archives closed 31 December 2026; filing as-of {fig['as_of']}."),
-        ("Combine identity", "Net EUE(z) = E1(z) + E2(z) - E3(z) in expected annual 2027 MWh (RS-2027 Section 2.1)."),
-        ("Statutory certification trigger", "Ceiling L_z = 40.0 MWh/TWh x filed 2027 TWh demand; Net EUE >= L_z contracts full 4-hour N-1 block B_z, else 0 MWh (Section 2.2)."),
-        ("Step 1 conformation", f"Bridged {C['s1_legacy_bridged']:,} pre-2024 legacy bay IDs via crosswalk, removed {C['s1_spells_dups_dropped']:,} re-export duplicates and {C['s1_spells_test_dropped']:,} cancelled test rows; evaluated 2,530 Dec 2026 active watch bays under Day-1 ACPU."),
-        ("Step 2 conformation", f"Merged 982 corridors to {C['s2_bus_flow_rows']:,} quarterly bus-flow rows and {C['s2_panel_clean_rows']:,} clean historical corridor-years; evaluated on 2027 transfer plan at age_2027 = age_2026 + 1."),
-        ("Step 3 conformation", f"Reconciled 10,800 permanent enrollments against {C['s3_tel_clean_rows']:,} clean monthly active telemetry rows; evaluated {C['s3_roster_total']:,} Dec 2026 active facilities through contractual maturities and 4.00 h/yr filed N-1 contingency hours."),
-        ("Excluded files", "Operational overtime expenses, transformer oil invoices, and SCADA comms uptime logs lie outside RS-2027 streams and were excluded."),
-        ("Reproducibility", "All three golden estimators and all 42 step variants are deterministic convex optimization or regression fits with zero Monte Carlo variance."),
+    # Compact comparison table for Chart 1 (Golden Net VoLL vs Threshold vs Reflex Shortcut)
+    ws1["A16"] = "Table 2. Decision Comparison: Conformed Golden vs Reflex Shortcut Against GBP 12.00M Call-Off Threshold (GBP M)"
+    ws1["A16"].font = F_SEC
+    c1_rows = []
+    for idx, p in enumerate(WD.PERIODS):
+        r = 8 + idx
+        c1_rows.append([
+            p,
+            f"=G{r}",
+            fee,
+            fig["lattice_net_voll"]["S1+S2+S3"][p],
+            fig["lattice_net_voll"]["direct"][p],
+            fig["combine"]["margin_to_spread_ratio"][p],
+        ])
+    _write_table(
+        ws1, 17,
+        ["Period", "Conformed Net VoLL (GBP M)", "Call-Off Line (GBP M)",
+         "Reflex Shortcut Net VoLL (GBP M)", "Direct Raw Net VoLL (GBP M)", "Margin / Family Spread"],
+        c1_rows,
+        [None, "0.00", "0.00", "0.00", "0.00", '0.00"x"'],
+        fill_hdr=FILL_SUBHDR,
+    )
+
+    # Chart 1 on CallOff_Schedule: Clustered Bar Chart comparing Golden vs Reflex vs GBP 12.00M Line
+    ch1 = BarChart()
+    ch1.type = "col"
+    ch1.grouping = "clustered"
+    ch1.style = 10
+    ch1.title = "Conformed Net VoLL Exceeds GBP 12.00M in Nov, Jan, Mar (Reflex Inverts Four Periods)"
+    ch1.y_axis.title = "GBP Millions (at GBP 17,000 / MWh VoLL)"
+    ch1.x_axis.title = "Core Winter 2027/28 Operating Period"
+    ch1.y_axis.scaling.min = 0
+    ch1.y_axis.scaling.max = 20
+    data1 = Reference(ws1, min_col=2, min_row=17, max_col=4, max_row=22)
+    cats1 = Reference(ws1, min_col=1, min_row=18, max_row=22)
+    ch1.add_data(data1, titles_from_data=True)
+    ch1.set_categories(cats1)
+    ch1.series[0].graphicalProperties.solidFill = TEAL
+    ch1.series[1].graphicalProperties.solidFill = AMBER
+    ch1.series[2].graphicalProperties.solidFill = "94A3B8"
+    ch1.width = 22
+    ch1.height = 11.5
+    ws1.add_chart(ch1, "A25")
+
+    ws1.freeze_panes = "A8"
+    _set_widths(ws1, [14, 13, 13, 18, 19, 19, 19, 15, 16, 16, 17, 16])
+
+    # =========================================================================
+    # SHEET 2: Corridor_Thermal (Step 1 E1)
+    # =========================================================================
+    ws2 = wb.create_sheet("Corridor_Thermal")
+    ws2.views.sheetView[0].showGridLines = True
+    ws2["A1"] = "HV Corridor Thermal-Overload VoLL Exposure (E1): Bidirectional SCADA Conformation"
+    ws2["A1"].font = F_TITLE
+    ws2["A2"] = "420 Scottish 132/275/400 kV circuits (210 net-importing demand corridors, 210 net-exporting wind corridors) conformed to 33,600 weekly sending-bus SCADA records"
+    ws2["A2"].font = F_SUB
+
+    ws2["A6"] = "Table 1. Winter 2027/28 Corridor Thermal-Overload VoLL Exposure by Period (GBP M)"
+    ws2["A6"].font = F_SEC
+    s2_headers = [
+        "Period", "Active Circuits", "Conformed E1 (GBP M)", "Band Low (GBP M)", "Band High (GBP M)",
+        "14-Variant Min", "14-Variant Max", "Flow-Blind Rigorous (GBP M)", "Direct Raw Mean (GBP M)",
+        "Voltage-Tier Proxy (GBP M)", "Conformed Minus Flow-Blind",
     ]
-    for topic, desc in notes:
-        ws8.append([topic, desc])
-    _style_table_block(ws8, 3, ws8.max_row, 2, [30, 108], {})
-    for ri in range(4, ws8.max_row + 1):
-        ws8.cell(row=ri, column=2).alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
-        ws8.row_dimensions[ri].height = 28
+    s2_rows = []
+    for idx, p in enumerate(WD.PERIODS):
+        r = 8 + idx
+        s2_rows.append([
+            p,
+            fig["r1_controls"]["corridors_active"],
+            fig["step1_exact"][p],
+            b1[p][0],
+            b1[p][1],
+            fig["step1_family_min"][p],
+            fig["step1_family_max"][p],
+            fig["step1_routes"]["rigorous"][p],
+            fig["step1_routes"]["direct"][p],
+            fig["step1_routes"]["onefact"][p],
+            f"=C{r}-H{r}",
+        ])
+    s2_rows.append([
+        "Winter_Total", 420, "=SUM(C8:C12)", "=SUM(D8:D12)", "=SUM(E8:E12)",
+        "=SUM(F8:F12)", "=SUM(G8:G12)", "=SUM(H8:H12)", "=SUM(I8:I12)", "=SUM(J8:J12)", "=C13-H13",
+    ])
+    _write_table(
+        ws2, 7, s2_headers, s2_rows,
+        [None, "#,##0", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "+0.000;-0.000;0.000"],
+        total_row_idx=5,
+    )
 
-    fn, creator, last_by, created_z, modified_z = WD.CONTAINER_STAMPS["golden_xlsx"]
-    out_path = os.path.join(golden_dir, fn)
-    wb.save(out_path)
+    ws2["A16"] = "Table 2. SCADA Polarity Diagnostics and Out-of-Time Historical Check F1 (FY2025/26-FY2026/27 Held-Out |shift| >= 0.10)"
+    ws2["A16"].font = F_SEC
+    f1 = fig["falsification"]
+    d1 = fig["step1_diagnostics"]
+    diag1_rows = [
+        ["Net-importing demand corridors (r_c > 0)", fig["r1_controls"]["corridors_importing"], "Mean r_c = +" + f"{d1['mean_r_importing']:.3f}"],
+        ["Net-exporting wind corridors (r_c < 0)", fig["r1_controls"]["corridors_exporting"], "Mean r_c = " + f"{d1['mean_r_exporting']:.3f}"],
+        ["Pooled flow-blind transfer_shift t-statistic", f1["F1_pooled_delta_t"], "Near zero because opposite-signed regimes cancel"],
+        ["Conformed signed-flow slope (kappa on r_c * delta)", d1["kappa_hat"], f"Duan smearing factor = {d1['duan_smearing']:.4f}"],
+        ["F1 Observed stressing minus relieving log-EUE gap", f1["F1_obs_gap"], "Held-out FY2025/26-FY2026/27 (zero Winter 2027/28 data)"],
+        ["F1 Conformed SCADA-signed model predicted gap", f1["F1_golden_gap"], f"Absolute error = {f1['F1_golden_err']:.4f}"],
+        ["F1 Flow-blind rigorous panel predicted gap", f1["F1_rigorous_gap"], f"Absolute error = {f1['F1_rigorous_err']:.4f} ({f1['F1_ratio']:.1f}x worse)"],
+    ]
+    _write_table(ws2, 17, ["Diagnostic Metric", "Value", "Operational Interpretation"], diag1_rows, [None, "0.0000", None], fill_hdr=FILL_SUBHDR)
+
+    ch2 = BarChart()
+    ch2.type = "col"
+    ch2.grouping = "clustered"
+    ch2.style = 10
+    ch2.title = "SCADA-Signed Corridor Exposure E1 vs Flow-Blind Rigorous Shortcut (GBP M)"
+    ch2.y_axis.title = "E1 Corridor Thermal VoLL (GBP M)"
+    ch2.x_axis.title = "Winter 2027/28 Period"
+    ch2.add_data(Reference(ws2, min_col=3, min_row=7, max_col=3, max_row=12), titles_from_data=True)
+    ch2.add_data(Reference(ws2, min_col=8, min_row=7, max_col=8, max_row=12), titles_from_data=True)
+    ch2.set_categories(Reference(ws2, min_col=1, min_row=8, max_row=12))
+    ch2.series[0].graphicalProperties.solidFill = NAVY
+    ch2.series[1].graphicalProperties.solidFill = "CBD5E1"
+    ch2.width = 19
+    ch2.height = 10.5
+    ws2.add_chart(ch2, "E16")
+
+    ws2.freeze_panes = "A8"
+    _set_widths(ws2, [38, 15, 18, 15, 15, 14, 14, 20, 19, 20, 20])
+
+    # =========================================================================
+    # SHEET 3: Calendar_Outages (Step 2 E2)
+    # =========================================================================
+    ws3 = wb.create_sheet("Calendar_Outages")
+    ws3.views.sheetView[0].showGridLines = True
+    ws3["A1"] = "Non-Corridor Forced-Outage VoLL Exposure (E2): 52/53-Week Daily Calendar Deconvolution"
+    ws3["A1"].font = F_TITLE
+    ws3["A2"] = "209 operating weeks (FY2023/24-FY2026/27 incl. 53-week FY2026/27) deconvolved onto calendar dates and evaluated at 30-year Met Office normals incl. 29 Feb 2028"
+    ws3["A2"].font = F_SUB
+
+    ws3["A6"] = "Table 1. Winter 2027/28 Non-Corridor Forced-Outage VoLL Exposure by Period (GBP M)"
+    ws3["A6"].font = F_SEC
+    s3_headers = [
+        "Period", "Calendar Days", "Conformed E2 (GBP M)", "Band Low (GBP M)", "Band High (GBP M)",
+        "14-Variant Min", "14-Variant Max", "52-Week OpWeek FE (GBP M)", "Direct OpWeek Mean (GBP M)",
+        "+1-Week Shift Shortcut (GBP M)", "Conformed Minus OpWeek FE",
+    ]
+    s3_rows = []
+    for idx, p in enumerate(WD.PERIODS):
+        r = 8 + idx
+        s3_rows.append([
+            p, 28, fig["step2_exact"][p], b2[p][0], b2[p][1],
+            fig["step2_family_min"][p], fig["step2_family_max"][p],
+            fig["step2_routes"]["rigorous"][p], fig["step2_routes"]["direct"][p],
+            fig["step2_routes"]["onefact"][p], f"=C{r}-H{r}",
+        ])
+    s3_rows.append([
+        "Winter_Total", "=SUM(B8:B12)", "=SUM(C8:C12)", "=SUM(D8:D12)", "=SUM(E8:E12)",
+        "=SUM(F8:F12)", "=SUM(G8:G12)", "=SUM(H8:H12)", "=SUM(I8:I12)", "=SUM(J8:J12)", "=C13-H13",
+    ])
+    _write_table(
+        ws3, 7, s3_headers, s3_rows,
+        [None, "#,##0", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "+0.000;-0.000;0.000"],
+        total_row_idx=5,
+    )
+
+    ws3["A16"] = "Table 2. Out-of-Time Historical Check F2: Held-Out FY2026/27 Winter Period Predictions (Train FY23/24-FY25/26, GBP M)"
+    ws3["A16"].font = F_SEC
+    f2_rows = []
+    for idx, p in enumerate(WD.PERIODS):
+        r = 18 + idx
+        f2_rows.append([
+            p,
+            f1["F2_fy26_obs"][p],
+            f1["F2_fy26_golden"][p],
+            f"=ABS(C{r}-B{r})",
+            f1["F2_fy26_rigorous"][p],
+            f"=ABS(E{r}-B{r})",
+        ])
+    f2_rows.append([
+        "Mean Absolute Error (MAE)", "", "", "=AVERAGE(D18:D22)", "", "=AVERAGE(F18:F22)",
+    ])
+    _write_table(
+        ws3, 17,
+        ["FY2026/27 Held-Out Period", "Observed VoLL (GBP M)", "Daily Deconvolution Pred",
+         "Deconv |Error|", "52-Week OpWeek FE Pred", "OpWeek FE |Error|"],
+        f2_rows,
+        [None, "0.000", "0.000", "0.000", "0.000", "0.000"],
+        total_row_idx=5,
+        fill_hdr=FILL_SUBHDR,
+    )
+
+    # 140-day Winter 2027/28 daily profile (sampled every 7 days or full 140 days below row 26)
+    ws3["A26"] = "Table 3. Winter 2027/28 Daily Calendar-Deconvolved Non-Corridor Outage Profile (140 Days, 1 Nov 2027 to 19 Mar 2028)"
+    ws3["A26"].font = F_SEC
+    prof = fig["step2_diagnostics"]["winter_daily_profile"]
+    p_rows = [[x["date"], x["period"], x["base_mwh_day"], x["weather_mwh_day"], x["total_mwh_day"], x["voll_gbp_m_day"]] for x in prof]
+    _write_table(
+        ws3, 27,
+        ["Calendar Date", "Period", "Date-Anchored Regime Base (MWh/d)", "30-Yr Weather Component (MWh/d)",
+         "Total Expected Outage (MWh/d)", "Daily VoLL Exposure (GBP M/d)"],
+        p_rows,
+        [None, None, "0.00", "0.00", "0.00", "0.0000"],
+        fill_hdr=FILL_SUBHDR,
+    )
+
+    ch3 = LineChart()
+    ch3.style = 10
+    ch3.title = "Deconvolved Daily Scottish Non-Corridor Outage Regime (1 Nov 2027 to 19 Mar 2028)"
+    ch3.y_axis.title = "Expected Forced Outage (MWh / Day)"
+    ch3.x_axis.title = "Winter 2027/28 Calendar Day"
+    ch3.add_data(Reference(ws3, min_col=5, min_row=27, max_col=5, max_row=167), titles_from_data=True)
+    ch3.add_data(Reference(ws3, min_col=3, min_row=27, max_col=3, max_row=167), titles_from_data=True)
+    ch3.set_categories(Reference(ws3, min_col=1, min_row=28, max_row=167))
+    ch3.series[0].graphicalProperties.line.solidFill = TEAL
+    ch3.series[1].graphicalProperties.line.solidFill = AMBER
+    ch3.width = 21
+    ch3.height = 11
+    ws3.add_chart(ch3, "H16")
+
+    ws3.freeze_panes = "A8"
+    _set_widths(ws3, [26, 15, 22, 18, 18, 18, 16, 22, 22, 22, 22])
+
+    # =========================================================================
+    # SHEET 4: BSP_CoGen_Relief (Step 3 E3)
+    # =========================================================================
+    ws4 = wb.create_sheet("BSP_CoGen_Relief")
+    ws4.views.sheetView[0].showGridLines = True
+    ws4["A1"] = "Net ALS/FR Interface Reliability Relief (E3): BSP Pilot Coupled with DNO Co-Generator Cascade"
+    ws4["A1"].font = F_TITLE
+    ws4["A2"] = "28 Bulk Supply Points (2,240 soft-transfer bypass trials) net of live-fault voltage-sag cascade trips across 196 embedded DNO CHP/biomass units (23,828 fault-unit logs)"
+    ws4["A2"].font = F_SUB
+
+    ws4["A6"] = "Table 1. Winter 2027/28 Net ALS/FR Reliability Relief Decomposition by Period (GBP M, live linked)"
+    ws4["A6"].font = F_SEC
+    s4_headers = [
+        "Period", "Winter Wind Share", "Gross BSP Pilot Relief (GBP M)", "Reader 2 DNO CoGen Offset (GBP M)",
+        "Net Interface Relief E3 (GBP M)", "Band Low (GBP M)", "Band High (GBP M)",
+        "14-Variant Min", "14-Variant Max", "Flat Avg Deduction (GBP M)", "G59-Only Cutoff (GBP M)",
+    ]
+    wind28 = [0.76, 0.17, 0.80, 0.22, 0.78]
+    s4_rows = []
+    for idx, p in enumerate(WD.PERIODS):
+        r = 8 + idx
+        s4_rows.append([
+            p,
+            wind28[idx],
+            fig["step3_gross_exact"][p],
+            fig["step3_cogen_exact"][p],
+            f"=C{r}-D{r}",
+            b3[p][0],
+            b3[p][1],
+            fig["step3_family_min"][p],
+            fig["step3_family_max"][p],
+            fig["step3_routes"]["onefact"][p],
+            fig["step3_routes"]["cutoff"][p],
+        ])
+    s4_rows.append([
+        "Winter_Total", "=AVERAGE(B8:B12)", "=SUM(C8:C12)", "=SUM(D8:D12)", "=SUM(E8:E12)",
+        "=SUM(F8:F12)", "=SUM(G8:G12)", "=SUM(H8:H12)", "=SUM(I8:I12)", "=SUM(J8:J12)", "=SUM(K8:K12)",
+    ])
+    _write_table(
+        ws4, 7, s4_headers, s4_rows,
+        [None, "0.0%", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000"],
+        total_row_idx=5,
+    )
+
+    ws4["A16"] = "Table 2. Fitted Relay Trip Probability vs Live Bus Voltage Sag Depth (% Trip Probability per Fault)"
+    ws4["A16"].font = F_SEC
+    curve = fig["step3_diagnostics"]["sag_trip_curve"]
+    c_rows = [[x["sag_pu"], x["G59_LEGACY"] / 100.0, x["G99_FAST"] / 100.0, x["G99_RIDE_THROUGH"] / 100.0] for x in curve]
+    _write_table(
+        ws4, 17,
+        ["Bus Voltage Sag (pu)", "G59_LEGACY Trip Prob", "G99_FAST Trip Prob", "G99_RIDE_THROUGH Trip Prob"],
+        c_rows,
+        ["0.00", "0.0%", "0.0%", "0.0%"],
+        fill_hdr=FILL_SUBHDR,
+    )
+
+    ch4 = LineChart()
+    ch4.style = 10
+    ch4.title = "Embedded DNO Co-Generator Trip Probability by Protection Class vs Bus Voltage Sag"
+    ch4.y_axis.title = "Relay Trip Probability"
+    ch4.x_axis.title = "Transient Bus Voltage Sag Depth (pu)"
+    ch4.add_data(Reference(ws4, min_col=2, min_row=17, max_col=4, max_row=32), titles_from_data=True)
+    ch4.set_categories(Reference(ws4, min_col=1, min_row=18, max_row=32))
+    ch4.series[0].graphicalProperties.line.solidFill = CRIMSON
+    ch4.series[1].graphicalProperties.line.solidFill = AMBER
+    ch4.series[2].graphicalProperties.line.solidFill = TEAL
+    ch4.width = 20
+    ch4.height = 11
+    ws4.add_chart(ch4, "F16")
+
+    ws4.freeze_panes = "A8"
+    _set_widths(ws4, [20, 17, 22, 23, 22, 15, 15, 14, 14, 20, 19])
+
+    # =========================================================================
+    # SHEET 5: Historical_Checks (Out-of-time F1/F2/F3 + 3,375 Stability + Lattice)
+    # =========================================================================
+    ws5 = wb.create_sheet("Historical_Checks")
+    ws5.views.sheetView[0].showGridLines = True
+    ws5["A1"] = "Historical Out-of-Time Accuracy Verification (F1, F2, F3) and Specification Stability"
+    ws5["A1"].font = F_TITLE
+    ws5["A2"] = "100% closed FY2023/24-FY2026/27 chronological checks (zero Winter 2027/28 data) plus 3,375 Cartesian specification audit"
+    ws5["A2"].font = F_SUB
+
+    ws5["A5"] = "Table 1. Consolidated Out-of-Time Historical Accuracy Checks Across All Three Streams"
+    ws5["A5"].font = F_SEC
+    hc_rows = [
+        ["F1 (Corridor Thermal E1)", "FY25/26-FY26/27 stressing vs relieving log-EUE gap (|delta|>=0.10)",
+         f1["F1_obs_gap"], f1["F1_golden_gap"], f1["F1_golden_err"], "Flow-blind FE panel", f1["F1_rigorous_gap"], f1["F1_rigorous_err"]],
+        ["F2 (Non-Corridor E2)", "Held-out FY2026/27 P08-P12 MAE (GBP M, train FY23/24-FY25/26)",
+         0.000, f1["F2_golden_mae"], f1["F2_golden_mae"], "52-week OpWeek FE", f1["F2_rigorous_mae"], f1["F2_rigorous_mae"]],
+        ["F2 (+1-Week Shift)", "Held-out FY2026/27 P08-P12 MAE (GBP M, +1-week offset)",
+         0.000, f1["F2_golden_mae"], f1["F2_golden_mae"], "+1-week op-week shift", f1["F2_shift_1wk_mae"], f1["F2_shift_1wk_mae"]],
+        ["F3 (Interface Relief E3)", "FY25/26-FY26/27 high-minus-low wind inc. CoGen loss (MWh/fault)",
+         f1["F3_obs_gap"], f1["F3_golden_gap"], f1["F3_golden_err"], "BSP pilot only / Flat avg", f1["F3_bsp_only_gap"], f1["F3_bsp_only_err"]],
+        ["F3 (G59-Only Cutoff)", "FY25/26-FY26/27 high-minus-low wind inc. CoGen loss (MWh/fault)",
+         f1["F3_obs_gap"], f1["F3_golden_gap"], f1["F3_golden_err"], "G59_LEGACY cutoff only", f1["F3_g59_only_gap"], f1["F3_g59_err"]],
+        ["F3 (Gross Over-Deduct)", "FY25/26-FY26/27 high-minus-low wind inc. CoGen loss (MWh/fault)",
+         f1["F3_obs_gap"], f1["F3_golden_gap"], f1["F3_golden_err"], "Gross AUTO_RECLOSE (no MANUAL net)", f1["F3_gross_gap"], f1["F3_gross_err"]],
+    ]
+    _write_table(
+        ws5, 6,
+        ["Check", "Historical Out-of-Time Metric", "Observed Target", "Conformed Pred",
+         "Conformed |Error|", "Shortcut Specification", "Shortcut Pred", "Shortcut |Error|"],
+        hc_rows,
+        [None, None, "0.000", "0.000", "0.000", None, "0.000", "0.000"],
+    )
+
+    ws5["A15"] = "Table 2. Step Independence Lattice (Profile = Pairs: Single Drops Hold Call; Every Pair Drop Flips Call)"
+    ws5["A15"].font = F_SEC
+    lat_keys = [
+        ("golden", "Conformed Golden (All 3 Steps)"),
+        ("S1", "Drop Step 1 Alone (Flow-Blind E1)"),
+        ("S2", "Drop Step 2 Alone (52-Week OpWeek E2)"),
+        ("S3", "Drop Step 3 Alone (BSP-Only Pilot E3)"),
+        ("S1+S2", "Drop Step 1 + Step 2 Together"),
+        ("S1+S3", "Drop Step 1 + Step 3 Together"),
+        ("S2+S3", "Drop Step 2 + Step 3 Together"),
+        ("S1+S2+S3", "Reflex / Rigorous (All 3 Shortcuts)"),
+    ]
+    lat_rows = []
+    for k, lbl in lat_keys:
+        nv = fig["lattice_net_voll"][k]
+        sc = ", ".join(fig["lattice_schedules"][k])
+        cm = fig["lattice_commitments"][k]
+        lat_rows.append([lbl, nv["P08_Nov"], nv["P09_Dec"], nv["P10_Jan"], nv["P11_Feb"], nv["P12_Mar"], sc, cm])
+    _write_table(
+        ws5, 16,
+        ["Lattice Configuration", "P08_Nov", "P09_Dec", "P10_Jan", "P11_Feb", "P12_Mar", "Exercised Periods", "Commitment (GBP M)"],
+        lat_rows,
+        [None, "0.00", "0.00", "0.00", "0.00", "0.00", None, "0.00"],
+        fill_hdr=FILL_SUBHDR,
+    )
+
+    ws5["A27"] = "Table 3. Full 3,375 Cartesian Specification Battery and +/-20% Forcing Perturbations"
+    ws5["A27"].font = F_SEC
+    pert_rows = [
+        ["3,375-Combination Cartesian Battery (15 x 15 x 15)", "P08_Nov, P10_Jan, P12_Mar", 36.00, fig["combine"]["min_cartesian_margin_gbp_m"], "0 flips of 3,375"],
+    ]
+    for p_item in fig["perturbations"]:
+        pert_rows.append([
+            f"Forcing Perturbation: {p_item['input']}",
+            ", ".join(p_item["answer"]),
+            len(p_item["answer"]) * fee,
+            p_item["min_margin_gbp_m"],
+            "Identical call",
+        ])
+    _write_table(
+        ws5, 28,
+        ["Stability / Perturbation Test", "Resulting Schedule", "Commitment (GBP M)", "Min Margin vs 12M (GBP M)", "Outcome"],
+        pert_rows,
+        [None, None, "0.00", "0.00", None],
+        fill_hdr=FILL_SUBHDR,
+    )
+
+    ws5.freeze_panes = "A7"
+    _set_widths(ws5, [36, 48, 16, 16, 16, 26, 22, 18])
+
+    # =========================================================================
+    # SHEET 6: Method_Comparison (Valid Routes vs Tempting Wrong Approaches)
+    # =========================================================================
+    ws6 = wb.create_sheet("Method_Comparison")
+    ws6.views.sheetView[0].showGridLines = True
+    ws6["A1"] = "Specification Comparison: Five Defensible Estimator Routes vs Five Tempting Wrong Approaches"
+    ws6["A1"].font = F_TITLE
+    ws6["A2"] = "All five defensible routes stay inside admissible bands and commit GBP 36.00M; all five wrong routes fail historical checks or distort E3/Net VoLL"
+    ws6["A2"].font = F_SUB
+
+    mc_rows = []
+    # Valid routes
+    for nm, info in fig["valid_routes"].items():
+        nv = info["Net_VoLL"]
+        mc_rows.append([
+            "Valid Route", nm,
+            nv["P08_Nov"], nv["P09_Dec"], nv["P10_Jan"], nv["P11_Feb"], nv["P12_Mar"],
+            ", ".join(info["schedule"]), info["commitment_gbp_m"], "PASS (all bands & F1/F2/F3)",
+        ])
+    # Tempting wrong approaches (all dynamically tied to figures.json!)
+    wa = fig["wrong_approach_diagnostics"]
+    wrong_specs = [
+        ("Direct Raw Historical Means", fig["lattice_net_voll"]["direct"], fig["lattice_schedules"]["direct"],
+         fig["lattice_commitments"]["direct"], "Ruled out by F1, F2, F3 & Brief Sec 2-5"),
+        ("Strongest Standard / Reflex Shortcuts", fig["lattice_net_voll"]["S1+S2+S3"], fig["lattice_schedules"]["S1+S2+S3"],
+         fig["lattice_commitments"]["S1+S2+S3"],
+         f"Ruled out by F1 ({f1['F1_rigorous_gap']:.4f} vs {f1['F1_obs_gap']:.4f}), F2 ({f1['F2_rigorous_mae']:.3f}), F3 (0.000)"),
+        ("E1 Flow-Blind + E2 OpWeek FE - E3 G59-Only", wa["joint_g59_shortcut_net_voll"], wa["joint_g59_shortcut_schedule"],
+         wa["joint_g59_shortcut_commitment_gbp_m"],
+         f"Ruled out by F3 ({f1['F3_g59_only_gap']:.3f} vs {f1['F3_obs_gap']:.3f}) & F1/F2"),
+        ("Hedged Averages (Direct/FE blend, 85% pilot)", fig["lattice_net_voll"]["hedge"], fig["lattice_schedules"]["hedge"],
+         fig["lattice_commitments"]["hedge"], "Ruled out by F1, F2, F3"),
+        ("Gross AUTO_RECLOSE CoGen (No MANUAL Netting)", wa["gross_auto_net_voll"], wa["gross_auto_schedule"],
+         wa["gross_auto_commitment_gbp_m"],
+         f"E3 out of band on P08/P10/P12; ruled out by F3 ({f1['F3_gross_gap']:.3f} vs {f1['F3_obs_gap']:.3f}) & Sec 5"),
+    ]
+    for lbl, nv, sched_w, comm_w, reason in wrong_specs:
+        mc_rows.append([
+            "Wrong Approach", lbl,
+            nv["P08_Nov"], nv["P09_Dec"], nv["P10_Jan"], nv["P11_Feb"], nv["P12_Mar"],
+            ", ".join(sched_w), comm_w, reason,
+        ])
+    _write_table(
+        ws6, 5,
+        ["Category", "Specification", "P08_Nov (GBP M)", "P09_Dec (GBP M)", "P10_Jan (GBP M)",
+         "P11_Feb (GBP M)", "P12_Mar (GBP M)", "Schedule", "Commitment (GBP M)", "Verification Status"],
+        mc_rows,
+        [None, None, "0.00", "0.00", "0.00", "0.00", "0.00", None, "0.00", None],
+    )
+    ws6.freeze_panes = "A6"
+    _set_widths(ws6, [16, 44, 15, 15, 15, 15, 15, 28, 17, 48])
+
+    # =========================================================================
+    # SHEET 7: Methodology_Basis (Definitions, As-Of, Exclusions, Rounding)
+    # =========================================================================
+    ws7 = wb.create_sheet("Methodology_Basis")
+    ws7.views.sheetView[0].showGridLines = True
+    ws7["A1"] = "Methodology Basis, Scope Definitions, and Archive Governance"
+    ws7["A1"].font = F_TITLE
+    ws7["A2"] = "Prepared for Caledonian Grid Transmission Ltd Operations Desk review as of 10 May 2027"
+    ws7["A2"].font = F_SUB
+
+    basis_rows = [
+        ["As-Of Date", "10 May 2027 (immediately after the 4 April 2027 close of the FY2023/24-FY2026/27 RIIO-ET2 archive)"],
+        ["Target Evaluation Window", "Winter 2027/28 core periods P08_Nov (W31-34, 1 Nov 2027) through P12_Mar (W47-50, 19 Mar 2028; 140 days incl. 29 Feb 2028)"],
+        ["VoLL Conversion Basis", "GBP 17,000 per MWh (GBP 0.017M per MWh) uniform across E1, E2, and E3 (Brief Section 2)"],
+        ["Call-Off Exercise Rule", "Exercise GBP 12.00M standby option iff Net_VoLL(p) = E1(p) + E2(p) - E3(p) >= GBP 12.00M; otherwise GBP 0.00M"],
+        ["E1 Corridor Scope", "420 Scottish 132/275/400 kV circuits conformed to 33,600 weekly sending-bus SCADA records (210 importing, 210 exporting); log-OLS with Duan smearing"],
+        ["E2 Non-Corridor Scope", "209 operating weeks (836 region-weeks, incl. 53-week FY2026/27) mapped via operating calendar and deconvolved with periodic Fourier K=16, ridge 12.0*(k/10)^2, fixed-365 calendar angle (29 Feb at 58.5); evaluated at 30-year unweighted 4-zone Met Office normals"],
+        ["E3 Interface Relief Scope", "28 BSPs (2,240 soft-transfer trials; log(rated_load_mw * load_factor) + ALS_FR log-OLS with Duan 1.0236) net of live-fault voltage-sag cascade across 196 embedded DNO CHP/biomass units (3,404 live faults, 23,828 fault-unit logs); two-stage sag OLS + relay logit + 7-point Gauss-Hermite + restart log-OLS"],
+        ["Archive Exclusions", "Non-active / non-valid records (cancelled switching, aborted trials, calibration/test entries, sensor faults), exact duplicate batch exports, and unlinked auxiliary depot oil-stock / aerial patrol logs excluded"],
+        ["Rounding Convention", "All regressions, integrations, and sums computed in IEEE-754 float64 precision; component streams E1/E2/E3 displayed to 3 decimals (GBP 0.001M) and Net VoLL / fees to 2 decimals (GBP 0.01M)"],
+    ]
+    _write_table(ws7, 5, ["Governance Item", "Adopted Basis and Scope"], basis_rows, [None, None], fill_hdr=FILL_SUBHDR)
+    for ri in range(6, 6 + len(basis_rows)):
+        ws7.cell(ri, 2).alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+        ws7.row_dimensions[ri].height = 30
+    ws7.freeze_panes = "A6"
+    _set_widths(ws7, [26, 108])
+
+    for ws in wb.worksheets:
+        ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+        ws.page_setup.paperSize = ws.PAPERSIZE_A4
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        ws.page_setup.fitToWidth = 1
+        ws.page_setup.fitToHeight = 0
+
+    wb.save(path)
+    c_dt, m_dt = WD.GOLDEN_STAMPS[WD.GOLDEN_FILES["xlsx"]]
     postprocess.normalize_ooxml(
-        out_path, creator=creator, last_by=last_by,
-        created=created_z, modified=modified_z,
-        title="Red Austral 2027 RS-2027 Reliability Conformation and Standby Reserve Workbook",
-        excel=True, company=WD.ORG,
-    )
-    return out_path
-
-
-def _add_slide_chrome(slide, prs, title_text, subtitle_text, slide_num, source_text):
-    NAVY = RGBColor(0x10, 0x2A, 0x43)
-    TEAL = RGBColor(0x1E, 0x60, 0x91)
-    MUTED = RGBColor(0x52, 0x60, 0x6D)
-    LINE_CLR = RGBColor(0xD9, 0xE2, 0xEC)
-
-    # Top accent bar
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), prs.slide_width, Inches(0.10))
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = NAVY
-    bar.line.fill.background()
-
-    # Title (single-line crisp finding header)
-    tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.20), Inches(12.23), Inches(0.54))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.text = title_text
-    p.font.name = "Calibri"
-    p.font.size = Pt(17.5)
-    p.font.bold = True
-    p.font.color.rgb = NAVY
-
-    # Subtitle
-    stb = slide.shapes.add_textbox(Inches(0.55), Inches(0.76), Inches(12.23), Inches(0.36))
-    stf = stb.text_frame
-    stf.word_wrap = True
-    sp = stf.paragraphs[0]
-    sp.text = subtitle_text
-    sp.font.name = "Calibri"
-    sp.font.size = Pt(11.0)
-    sp.font.color.rgb = TEAL
-
-    # Footer divider + source strip + slide number
-    fline = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.55), Inches(7.00), Inches(12.23), Inches(0.015))
-    fline.fill.solid()
-    fline.fill.fore_color.rgb = LINE_CLR
-    fline.line.fill.background()
-
-    ftb = slide.shapes.add_textbox(Inches(0.55), Inches(7.06), Inches(11.0), Inches(0.32))
-    fp = ftb.text_frame.paragraphs[0]
-    fp.text = f"Source: {source_text} | Red Austral de Transmision S.A. | As-of {WD.AS_OF}"
-    fp.font.name = "Calibri"
-    fp.font.size = Pt(8.5)
-    fp.font.color.rgb = MUTED
-
-    ntb = slide.shapes.add_textbox(Inches(11.8), Inches(7.06), Inches(0.95), Inches(0.32))
-    np_ = ntb.text_frame.paragraphs[0]
-    np_.text = f"{slide_num} / 6"
-    np_.alignment = PP_ALIGN.RIGHT
-    np_.font.name = "Calibri"
-    np_.font.size = Pt(9)
-    np_.font.bold = True
-    np_.font.color.rgb = NAVY
-
-
-def _add_styled_table(slide, rows, left, top, width, height, col_widths, right_cols=()):
-    NAVY = RGBColor(0x10, 0x2A, 0x43)
-    ZEBRA = RGBColor(0xF4, 0xF7, 0xFA)
-    WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-    TEXT = RGBColor(0x1B, 0x24, 0x30)
-
-    tbl_shape = slide.shapes.add_table(len(rows), len(rows[0]), left, top, width, height)
-    tbl = tbl_shape.table
-    for ci, w in enumerate(col_widths):
-        tbl.columns[ci].width = w
-    for ri, row in enumerate(rows):
-        for ci, val in enumerate(row):
-            cell = tbl.cell(ri, ci)
-            cell.text = str(val)
-            cell.fill.solid()
-            if ri == 0:
-                cell.fill.fore_color.rgb = NAVY
-            elif ri % 2 == 0:
-                cell.fill.fore_color.rgb = ZEBRA
-            else:
-                cell.fill.fore_color.rgb = WHITE
-            p = cell.text_frame.paragraphs[0]
-            p.font.name = "Calibri"
-            p.font.size = Pt(9.0 if ri == 0 else 8.8)
-            p.font.bold = (ri == 0 or ci == 0)
-            p.font.color.rgb = WHITE if ri == 0 else TEXT
-            p.alignment = PP_ALIGN.RIGHT if (ci in right_cols and ri > 0) else (PP_ALIGN.CENTER if ri == 0 else PP_ALIGN.LEFT)
-    return tbl_shape
-
-
-def _add_bar_chart(slide, cats, series_list, left, top, width, height, title_str, colors_rgb):
-    cdata = CategoryChartData()
-    cdata.categories = cats
-    for name, vals in series_list:
-        cdata.add_series(name, vals)
-    chart_shape = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, left, top, width, height, cdata)
-    chart = chart_shape.chart
-    chart.has_legend = True
-    chart.legend.position = XL_LEGEND_POSITION.BOTTOM
-    chart.legend.include_in_layout = False
-    chart.legend.font.name = "Calibri"
-    chart.legend.font.size = Pt(9)
-    chart.has_title = True
-    chart.chart_title.text_frame.text = title_str
-    chart.chart_title.text_frame.paragraphs[0].font.name = "Calibri"
-    chart.chart_title.text_frame.paragraphs[0].font.size = Pt(11)
-    chart.chart_title.text_frame.paragraphs[0].font.bold = True
-    chart.chart_title.text_frame.paragraphs[0].font.color.rgb = RGBColor(0x10, 0x2A, 0x43)
-
-    for si, rgb in enumerate(colors_rgb):
-        s = chart.series[si]
-        s.format.fill.solid()
-        s.format.fill.fore_color.rgb = rgb
-    chart.value_axis.tick_labels.font.name = "Calibri"
-    chart.value_axis.tick_labels.font.size = Pt(8.5)
-    chart.category_axis.tick_labels.font.name = "Calibri"
-    chart.category_axis.tick_labels.font.size = Pt(8.5)
-    return chart_shape
-
-
-def _write_golden_pptx(fig, golden_dir):
-    Z = fig["zones"]
-    B = fig["bands"]
-    FAL = fig["falsification"]
-    RT = fig["routes"]
-    NAVY = RGBColor(0x10, 0x2A, 0x43)
-    TEAL = RGBColor(0x1E, 0x60, 0x91)
-    RED = RGBColor(0xB8, 0x32, 0x27)
-    SLATE = RGBColor(0x82, 0x9A, 0xB1)
-    GOLD = RGBColor(0xC0, 0x7A, 0x1A)
-
-    prs = Presentation()
-    prs.slide_width = Inches(13.333)
-    prs.slide_height = Inches(7.5)
-    blank = prs.slide_layouts[6]
-
-    # Slide 1: Call slide
-    s1 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s1, prs,
-        "Contract 1,390 MWh of 2027 N-1 standby reserve across Biobio, Los Lagos, and Valparaiso",
-        "Atacama, Coquimbo, and Maule clear RS-2027 (0 MWh); standard unadjusted models invert every zone to 860 MWh",
-        1, "RS-2027 Certification Conformation (all three reliability streams)",
-    )
-    rows1 = [["Zone", "E1 Bays", "E2 Corr.", "E3 FFR", "Net EUE", "Ceiling", "Status", "Reserve"]]
-    for z in ZONES:
-        d = Z[z]
-        rows1.append([
-            z, f"{d['s1_golden']:,.2f}", f"{d['s2_golden']:,.2f}", f"{d['s3_golden']:,.2f}",
-            f"{d['net_eue_mwh']:,.1f}", f"{int(d['ceiling_mwh']):,}",
-            "Breach" if d["breach"] else "Pass", f"{d['contracted_standby_mwh']:,} MWh",
-        ])
-    rows1.append([
-        "Total", f"{fig['total_e1_mwh']:,.2f}", f"{fig['total_e2_mwh']:,.2f}", f"{fig['total_e3_mwh']:,.2f}",
-        f"{fig['total_net_eue_mwh']:,.1f}", "5,960", "3 Breach", "1,390 MWh",
-    ])
-    _add_styled_table(
-        s1, rows1, Inches(0.55), Inches(1.30), Inches(7.05), Inches(3.75),
-        [Inches(1.08), Inches(0.84), Inches(0.86), Inches(0.78), Inches(0.84), Inches(0.75), Inches(0.88), Inches(1.02)],
-        right_cols=(1, 2, 3, 4, 5, 7),
-    )
-    _add_bar_chart(
-        s1, ZONES,
-        [
-            ("Expected 2027 Net EUE (MWh)", [Z[z]["net_eue_mwh"] for z in ZONES]),
-            ("RS-2027 Ceiling L_z (MWh)", [Z[z]["ceiling_mwh"] for z in ZONES]),
-        ],
-        Inches(7.76), Inches(1.28), Inches(5.02), Inches(4.65),
-        "2027 Net EUE vs Statutory 40 ppm Ceiling (MWh)",
-        [NAVY, RED],
-    )
-    kbox = s1.shapes.add_textbox(Inches(0.55), Inches(5.28), Inches(7.05), Inches(1.45))
-    ktf = kbox.text_frame
-    ktf.word_wrap = True
-    kp = ktf.paragraphs[0]
-    kp.text = (
-        f"Decision summary: Biobio ({Z['Biobio']['net_eue_mwh']:,.1f} vs 1,460 MWh ceiling -> 480 MWh), "
-        f"Los Lagos ({Z['Los Lagos']['net_eue_mwh']:,.1f} vs 1,380 -> 370 MWh), and "
-        f"Valparaiso ({Z['Valparaiso']['net_eue_mwh']:,.1f} vs 1,580 -> 540 MWh) breach RS-2027. "
-        f"Atacama ({Z['Atacama']['net_eue_mwh']:,.1f} vs 500), Coquimbo ({Z['Coquimbo']['net_eue_mwh']:,.1f} vs 460), "
-        f"and Maule ({Z['Maule']['net_eue_mwh']:,.1f} vs 580) stay {Z['Atacama']['abs_margin_mwh']:.1f} to "
-        f"{Z['Coquimbo']['abs_margin_mwh']:.1f} MWh below ceiling and contract 0 MWh."
-    )
-    kp.font.name = "Calibri"
-    kp.font.size = Pt(10.5)
-    kp.font.color.rgb = NAVY
-
-    # Slide 2: Independent Step 1
-    s2 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s2, prs,
-        "Step 1: Time-varying ACPU hazards reverse substation bay outage risk across all six zones",
-        "Static ever-commissioned T-learners overstate northern/central zones by +105% to +116% and halve southern/coastal risk",
-        2, "Watch spells (2021-2026), ACPU commissioning log, Dec 2026 active watch slate",
-    )
-    _add_bar_chart(
-        s2, ZONES,
-        [
-            ("Golden Day-1 ACPU (MWh)", [Z[z]["s1_golden"] for z in ZONES]),
-            ("Static T-Learner (MWh)", [Z[z]["s1_rigorous"] for z in ZONES]),
-        ],
-        Inches(0.55), Inches(1.30), Inches(6.55), Inches(4.75),
-        "2027 Substation Bay Outage MWh: Time-Varying vs Static T-Learner",
-        [NAVY, RED],
-    )
-    rows2 = [["Zone", "Bays", "Golden E1", "Band (MWh)", "Static T-L."]]
-    for z in ZONES:
-        rows2.append([
-            z, f"{fig['cleaning']['s1_fleet_by_zone'][z]}", f"{Z[z]['s1_golden']:,.2f}",
-            f"{B['step1'][z][0]:,.2f}-{B['step1'][z][1]:,.2f}", f"{Z[z]['s1_rigorous']:,.2f}",
-        ])
-    _add_styled_table(
-        s2, rows2, Inches(7.30), Inches(1.32), Inches(5.45), Inches(3.25),
-        [Inches(1.10), Inches(0.65), Inches(1.05), Inches(1.65), Inches(1.00)],
-        right_cols=(1, 2, 4),
-    )
-    t2 = s2.shapes.add_textbox(Inches(7.30), Inches(4.78), Inches(5.45), Inches(1.90))
-    t2.text_frame.word_wrap = True
-    p2 = t2.text_frame.paragraphs[0]
-    p2.text = (
-        f"Historical check (2021-2025 months 1-4 forced-trip gap, Group B minus Group A): "
-        f"observed {FAL['s1_obs_grpB_minus_A']:.4f}, golden time-varying model {FAL['s1_golden_grpB_minus_A']:.4f} "
-        f"(MAE {FAL['s1_tv_mae']:.4f}), vs static ever-commissioned T-learner {FAL['s1_static_grpB_minus_A']:.4f} "
-        f"(MAE {FAL['s1_static_mae']:.4f}). Commissioning in months 3-9 separates early clearances from early trips."
-    )
-    p2.font.name = "Calibri"
-    p2.font.size = Pt(10.5)
-    p2.font.color.rgb = NAVY
-
-    # Slide 3: Independent Step 2
-    s3 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s3, prs,
-        "Step 2: Conforming sending-bus flows exposes directional shifts hidden by flat zone averages",
-        "Balanced 50/50 import/export corridor mixes make historical averages flat (4.74-5.03 MWh/yr) and pooled slope near zero (t = -1.11)",
-        3, "Corridor outage panel, asset register, quarterly bus SCADA flows, 2027 transfer plan",
-    )
-    _add_bar_chart(
-        s3, ZONES,
-        [
-            ("Golden Signed-Flow E2 (MWh)", [Z[z]["s2_golden"] for z in ZONES]),
-            ("Zone/Yr FE No Bus Flow (MWh)", [Z[z]["s2_rigorous"] for z in ZONES]),
-        ],
-        Inches(0.55), Inches(1.30), Inches(6.55), Inches(4.75),
-        "2027 Corridor Forced-Outage MWh: Signed Bus Flow vs Unadjusted FE Panel",
-        [TEAL, GOLD],
-    )
-    rows3 = [["Zone", "Corr.", "Golden E2", "Band (MWh)", "No Bus Flow"]]
-    for z in ZONES:
-        rows3.append([
-            z, f"{fig['cleaning']['s2_corridors_by_zone'][z]}", f"{Z[z]['s2_golden']:,.2f}",
-            f"{B['step2'][z][0]:,.2f}-{B['step2'][z][1]:,.2f}", f"{Z[z]['s2_rigorous']:,.2f}",
-        ])
-    _add_styled_table(
-        s3, rows3, Inches(7.30), Inches(1.32), Inches(5.45), Inches(3.25),
-        [Inches(1.10), Inches(0.65), Inches(1.05), Inches(1.65), Inches(1.00)],
-        right_cols=(1, 2, 4),
-    )
-    t3 = s3.shapes.add_textbox(Inches(7.30), Inches(4.78), Inches(5.45), Inches(1.90))
-    t3.text_frame.word_wrap = True
-    p3 = t3.text_frame.paragraphs[0]
-    p3.text = (
-        f"Out-of-time 2025-2026 validation (fitted 2021-2024, |shift| >= 10 pct pts): log-outage gap between high "
-        f"stressing and relieving shifts is {FAL['s2_obs_gap']:+.4f} observed and {FAL['s2_golden_gap']:+.4f} under the "
-        f"golden signed-flow model (kappa = {fig['models']['s2_kappa_hat']:.3f}), vs {FAL['s2_rigorous_gap']:+.4f} without bus flows."
-    )
-    p3.font.name = "Calibri"
-    p3.font.size = Pt(10.5)
-    p3.font.color.rgb = NAVY
-
-    # Slide 4: Independent Step 3
-    s4 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s4, prs,
-        "Step 3: Ongoing FFR contract exits cut deliverable 2027 relief nearly in half in breach zones",
-        "Zero-attrition live-roster WLS projections overstate Biobio, Los Lagos, and Valparaiso relief by 391 to 482 MWh",
-        4, "FFR contract register, monthly telemetry, Dec 2026 active roster, 2027 N-1 hours",
-    )
-    _add_bar_chart(
-        s4, ZONES,
-        [
-            ("Golden Ongoing-Attrition E3 (MWh)", [Z[z]["s3_golden"] for z in ZONES]),
-            ("Zero-Attrition Live Roster (MWh)", [Z[z]["s3_rigorous"] for z in ZONES]),
-        ],
-        Inches(0.55), Inches(1.30), Inches(6.55), Inches(4.75),
-        "2027 Industrial FFR Firming Relief MWh: Ongoing Attrition vs Live Roster WLS",
-        [NAVY, SLATE],
-    )
-    rows4 = [["Zone", "Sites", "Golden E3", "Band (MWh)", "Zero-Attr."]]
-    for z in ZONES:
-        rows4.append([
-            z, f"{fig['cleaning']['s3_roster_by_zone'][z]}", f"{Z[z]['s3_golden']:,.2f}",
-            f"{B['step3'][z][0]:,.2f}-{B['step3'][z][1]:,.2f}", f"{Z[z]['s3_rigorous']:,.2f}",
-        ])
-    _add_styled_table(
-        s4, rows4, Inches(7.30), Inches(1.32), Inches(5.45), Inches(3.25),
-        [Inches(1.10), Inches(0.68), Inches(1.02), Inches(1.65), Inches(1.00)],
-        right_cols=(1, 2, 4),
-    )
-    t4 = s4.shapes.add_textbox(Inches(7.30), Inches(4.78), Inches(5.45), Inches(1.90))
-    t4.text_frame.word_wrap = True
-    p4 = t4.text_frame.paragraphs[0]
-    p4.text = (
-        f"Historical retention check on reconstructed Dec 2025 active FFR roster (Biobio, Los Lagos, Valparaiso): "
-        f"2026 realized MW-month retention is {FAL['s3_obs_ret_hi']:.4f} observed and {FAL['s3_golden_ret_hi']:.4f} "
-        f"predicted (all-zone MAE {FAL['s3_gold_mae']:.4f}), vs {FAL['s3_zero_ret_hi']:.4f} under zero ongoing attrition "
-        f"and {FAL['s3_pooled_ret_hi']:.4f} under a pooled national constant rate."
-    )
-    p4.font.name = "Calibri"
-    p4.font.size = Pt(10.5)
-    p4.font.color.rgb = NAVY
-
-    # Slide 5: Robustness & Margin to Spread
-    s5 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s5, prs,
-        "All 3,375 defensible model combinations certify the same 1,390 MWh standby schedule",
-        f"All six transmission zones sit {fig['min_margin_to_spread']:.2f}x to {max(Z[z]['margin_to_spread'] for z in ZONES):.2f}x family spreads clear of their statutory 40 ppm ceilings (0 flips)",
-        5, "15 x 15 x 15 Cartesian variant battery across link functions, hazard forms, flow transforms, and fit windows",
-    )
-    rows5 = [["Zone", "Golden Net EUE", "Ceiling L_z", "Margin (MWh)", "Family Spread", "Margin / Spread", "Cartesian Flips"]]
-    for z in ZONES:
-        d = Z[z]
-        rows5.append([
-            z, f"{d['net_eue_mwh']:,.1f}", f"{int(d['ceiling_mwh']):,}",
-            f"{d['margin_mwh']:+,.1f}", f"{d['family_spread_mwh']:,.1f}", f"{d['margin_to_spread']:.2f}x", "0 / 3,375",
-        ])
-    _add_styled_table(
-        s5, rows5, Inches(0.55), Inches(1.35), Inches(12.20), Inches(3.25),
-        [Inches(1.65), Inches(1.75), Inches(1.55), Inches(1.75), Inches(1.75), Inches(1.85), Inches(1.90)],
-        right_cols=(1, 2, 3, 4, 5, 6),
-    )
-    t5 = s5.shapes.add_textbox(Inches(0.55), Inches(5.00), Inches(12.20), Inches(1.75))
-    t5.text_frame.word_wrap = True
-    p5 = t5.text_frame.paragraphs[0]
-    p5.text = (
-        f"Variant scope: Step 1 spans 14 time-varying logit/cloglog, piecewise/polynomial baseline, complete-cohort, "
-        f"window, year-FE, and severity rebuilds; Step 2 spans 14 WLS, Huber, Ridge, Gamma/Poisson GLM, quadratic/absolute "
-        f"utilization, zone-slope, and window rebuilds; Step 3 spans 14 logit/piecewise/polynomial/KM hazard, per-zone "
-        f"tenure exponent, MW-weighted, and availability rebuilds. Worst Cartesian corner still clears ceiling by "
-        f"{fig['worst_cartesian_margin_mwh']:.1f} MWh on {fig['worst_cartesian_zone']}."
-    )
-    p5.font.name = "Calibri"
-    p5.font.size = Pt(11)
-    p5.font.color.rgb = NAVY
-
-    # Slide 6: Alternative Routes
-    s6 = prs.slides.add_slide(blank)
-    _add_slide_chrome(
-        s6, prs,
-        "Omitting any single structural correction flips certification and standby reserve",
-        "Standard unadjusted models invert all six zones (860 MWh in compliant zones), while omitting attrition drops reserve to 0 MWh",
-        6, "RS-2027 route and sensitivity audit",
-    )
-    rows6 = [["Modeling Route", "Atacama", "Biobio", "Coquimbo", "Los Lagos", "Maule", "Valparaiso", "Standby MWh"]]
-    for rk, lbl in (
-        ("golden", "Golden RS-2027 Conformed"),
-        ("direct", "Direct Historical Averages"),
-        ("rigorous", "Standard Unadjusted Pipeline"),
-        ("drop_s1", "Miss Step 1 Only (Static T-Learner)"),
-        ("drop_s2", "Miss Step 2 Only (No Bus Flows)"),
-        ("drop_s3", "Miss Step 3 Only (Zero Attrition)"),
-        ("cutoff", "Cutoff Rules Route"),
-        ("generous", "Over-Corrected / Generous Route"),
-    ):
-        rd = RT[rk]
-        rows6.append([lbl] + [f"{rd['net_eue'][z]:,.1f}" for z in ZONES] + [f"{rd['total_standby_mwh']:,}"])
-    _add_styled_table(
-        s6, rows6, Inches(0.55), Inches(1.42), Inches(12.20), Inches(4.25),
-        [Inches(3.40), Inches(1.18), Inches(1.18), Inches(1.18), Inches(1.22), Inches(1.18), Inches(1.26), Inches(1.60)],
-        right_cols=(1, 2, 3, 4, 5, 6, 7),
-    )
-    t6 = s6.shapes.add_textbox(Inches(0.55), Inches(5.88), Inches(12.20), Inches(0.95))
-    t6.text_frame.word_wrap = True
-    p6 = t6.text_frame.paragraphs[0]
-    p6.text = (
-        "Operational impact: Relying on standard unadjusted fits would waste 860 MWh of standby contracts in three "
-        "compliant zones while leaving Biobio, Los Lagos, and Valparaiso exposed to 1,606 to 1,915 MWh of Net EUE."
-    )
-    p6.font.name = "Calibri"
-    p6.font.size = Pt(11)
-    p6.font.bold = True
-    p6.font.color.rgb = RED
-
-    fn, creator, last_by, created_z, modified_z = WD.CONTAINER_STAMPS["golden_pptx"]
-    out_path = os.path.join(golden_dir, fn)
-    prs.save(out_path)
-    postprocess.normalize_pptx(
-        out_path, creator=creator, last_by=last_by,
-        created=created_z, modified=modified_z,
-        title="Red Austral 2027 RS-2027 Standby Reserve Committee Briefing",
+        path,
+        creator="Carolyn Edwards",
+        last_by="Trevor Carter",
+        created=WD.iso_z(c_dt),
+        modified=WD.iso_z(m_dt),
+        title="Caledonian Grid Winter 2027/28 Synchronous-Condenser Reliability Pack",
+        excel=True,
         company=WD.ORG,
-        revision=5,
-        total_time=74,
     )
-    return out_path
 
 
 def build_goldens():
-    os.makedirs(GOLDEN_DIR, exist_ok=True)
-    for fn in os.listdir(GOLDEN_DIR):
-        fp = os.path.join(GOLDEN_DIR, fn)
-        if os.path.isfile(fp):
-            os.unlink(fp)
-    with open(FIG_PATH, encoding="utf-8") as fh:
+    fig_path = os.path.join(HERE, "figures.json")
+    with open(fig_path, encoding="utf-8") as fh:
         fig = json.load(fh)
-    p_csv = _write_golden_csv(fig, GOLDEN_DIR)
-    p_xlsx = _write_golden_xlsx(fig, GOLDEN_DIR)
-    p_pptx = _write_golden_pptx(fig, GOLDEN_DIR)
-    postprocess.own_mtimes(
-        GOLDEN_DIR,
-        fallback={
-            WD.GOLDEN_CSV: dt.datetime.fromisoformat(WD.GOLDEN_CSV_MTIME).replace(tzinfo=dt.timezone.utc),
-        },
-    )
-    return [p_csv, p_xlsx, p_pptx]
+    os.makedirs(WD.GOLDEN_DIR, exist_ok=True)
+    # Remove any stray files so golden/ holds strictly the two requested files
+    for existing in os.listdir(WD.GOLDEN_DIR):
+        p = os.path.join(WD.GOLDEN_DIR, existing)
+        if os.path.isfile(p):
+            os.remove(p)
+
+    csv_path = os.path.join(WD.GOLDEN_DIR, WD.GOLDEN_FILES["csv"])
+    xlsx_path = os.path.join(WD.GOLDEN_DIR, WD.GOLDEN_FILES["xlsx"])
+    _build_csv(csv_path, fig)
+    _build_xlsx(xlsx_path, fig)
+
+    fallback = {fname: m_dt for fname, (_, m_dt) in WD.GOLDEN_STAMPS.items()}
+    postprocess.own_mtimes(WD.GOLDEN_DIR, fallback)
+    print(f"Built golden CSV ({os.path.getsize(csv_path):,} bytes) and XLSX ({os.path.getsize(xlsx_path):,} bytes)")
 
 
 if __name__ == "__main__":
-    paths = build_goldens()
-    for p in paths:
-        print(f"Wrote {p} ({os.path.getsize(p):,} bytes)")
+    build_goldens()

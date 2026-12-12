@@ -1,0 +1,7 @@
+period,start_date,end_date,e1_corridor_voll_gbp_m,e2_noncorridor_voll_gbp_m,e3_als_net_relief_gbp_m,net_voll_gbp_m,calloff_fee_gbp_m,calloff_decision,committed_fee_gbp_m
+P08_Nov,2027-11-01,2027-11-28,6.646,10.749,1.438,15.96,12.00,EXERCISE,12.00
+P09_Dec,2027-11-29,2027-12-26,3.465,7.948,2.214,9.20,12.00,NO_EXERCISE,0.00
+P10_Jan,2027-12-27,2028-01-23,7.512,9.475,1.580,15.41,12.00,EXERCISE,12.00
+P11_Feb,2028-01-24,2028-02-20,3.500,5.446,2.485,6.46,12.00,NO_EXERCISE,0.00
+P12_Mar,2028-02-21,2028-03-19,7.316,9.545,1.365,15.50,12.00,EXERCISE,12.00
+Winter_Total,2027-11-01,2028-03-19,28.438,43.163,9.083,62.52,60.00,3_OF_5_EXERCISED,36.00

@@ -1,112 +1,157 @@
 {
   "task": "task22",
-  "architecture": "v7 (re-root into Chilean regional HV transmission grid reliability standby reserve certification; three independent all-hard steps built on undefeated Dec 2026 frontier losses L123, L127+customer_specific_response, L124/L125)",
-  "registered": "2026-12-11T13:31:38Z",
-  "architecture_spent": true,
+  "project": "sulfur",
+  "architecture": "v8",
+  "doctrine": "v6-2026-12-07",
+  "depth_level": 5,
+  "drawn": "2026-12-12",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
+  "client_domain": "energy-systems-utilities",
+  "client_subdomain": "grid-reliability-outage-analysis",
+  "niche": "Caledonian Grid Transmission Ltd Winter 2027/28 synchronous-condenser call-off conformation across five four-week Scottish operating periods (P08_Nov through P12_Mar)",
   "objective": "etl",
   "shape": "15",
-  "answer_shape": "defined-metric",
-  "weight": "attribution",
+  "answer_shape": "reconciled-table",
+  "weight": "assembly",
   "chain_signature": [
     "assembly-reconciliation",
-    "causal-reasoning",
-    "modeling",
     "missingness-measurement",
+    "modeling",
     "forecasting",
     "validation",
     "synthesis"
   ],
+  "results": [
+    "R1: 420 Scottish HV transmission corridors conformed to sending-bus SCADA signed net loading and 209 operating weeks mapped to exact calendar dates (exact support)",
+    "R2: Winter 2027/28 HV corridor thermal-overload VoLL exposure E1 by operating period in GBP millions (Step 1 hard, S1, 25 pts)",
+    "R3: Winter 2027/28 date-anchored non-corridor N-1 forced-outage VoLL exposure E2 by operating period in GBP millions (Step 2 hard, S2, 25 pts)",
+    "R4: Winter 2027/28 net ALS/FR interface reliability relief E3 after DNO embedded co-generator cascade losses by operating period in GBP millions (Step 3 hard, S3, 25 pts)",
+    "R5: Historical out-of-time validation across all three streams (F1 signed corridor gap, F2 held-out FY2026/27 deconvolution MAE, F3 high-minus-low wind cascade contrast)",
+    "R6: Winter 2027/28 condenser call-off schedule: Exercise P08_Nov, P10_Jan, and P12_Mar (GBP 36.00M commitment); leave P09_Dec and P11_Feb uncontracted (REC, 15 pts)"
+  ],
   "decision_type": "conformed_dataset",
-  "answer_unit": "count",
+  "answer_unit": "currency",
+  "answer": "Exercise the GBP 12.00M synchronous-condenser call-off option in three of the five Winter 2027/28 operating periods: P08_Nov (Net VoLL GBP 15.96M), P10_Jan (GBP 15.41M), and P12_Mar (GBP 15.50M), for a total commitment of GBP 36.00M; leave P09_Dec (GBP 9.20M) and P11_Feb (GBP 6.46M) uncontracted.",
+  "answer_source": "task22/generator/core.py (seed 22801)",
   "gap": [
-    "population",
-    "time"
+    "time",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G9",
-    "G6",
-    "G14"
+    "G14",
+    "G5",
+    "G19"
   ],
   "gate_g": "etl_conformance",
   "calibration_form": "none",
-  "context_artifact": "none",
-  "role_family": "capacity_planner",
-  "stakeholder_role": "Transmission Reliability & Reserve Adequacy Lead",
-  "forum": "committee_or_panel",
-  "forcing_event": "purchase_order_or_contract",
-  "org_family": "utility_or_infrastructure",
-  "stump_strategy": "population_selection",
-  "stump_class": "analytical",
+  "context_artifact": "monitoring_export",
+  "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
+  "stump_class": "analytical",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:immortal-time-retrofit-opposing-corridor-regime-ffr-attrition",
-  "scoring_unit": "per active unit per period",
+  "layer2_pattern": "own:bidirectional-flow-calendar-deconvolution-dual-reader-cascade",
+  "layer1": [
+    "duplicate batch exports across SCADA and DNO outage feeds",
+    "cancelled switching test records and mixed UK/ISO dates",
+    "trailing whitespace and casing drift in circuit and BSP keys",
+    "unlabelled operational distractors (substation transformer oil inventory and helicopter line-patrol logs)"
+  ],
+  "stakeholder_role": "Scottish Transmission Operations Desk Lead",
+  "role_family": "field_unit_lead",
+  "scoring_unit": "other",
+  "forum": "operations_desk",
+  "forcing_event": "season_or_peak",
+  "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "how-much",
+  "question_form": "whether",
   "deliverables": [
-    "red_austral_2027_standby_reserve.csv",
-    "red_austral_2027_reliability_conformation.xlsx",
-    "red_austral_2027_committee_briefing.pptx"
+    "caledonian_winter28_conformed_eue.csv",
+    "caledonian_winter28_reliability_pack.xlsx"
   ],
   "shell": {
-    "question form": "how-much",
-    "second-sentence opener": "since",
-    "deliverable set": "csv+pptx+xlsx"
+    "question form": "whether",
+    "second-sentence opener": "for",
+    "deliverable set": "csv+xlsx"
   },
   "world": {
-    "organisation": "Red Austral de Transmision S.A. (fictional Chilean high-voltage transmission and renewable-integration grid operator)",
-    "geography": "Chile (six regional HV transmission zones: Atacama, Biobio, Coquimbo, Los Lagos, Maule, Valparaiso)",
-    "currency": "USD (reliability metric in MWh)",
-    "as_of": "2027-01-12",
+    "organisation": "Caledonian Grid Transmission Ltd",
+    "geography": "Scotland, United Kingdom (Glasgow and Edinburgh)",
+    "currency": "GBP",
+    "org_type": "regional high-voltage electricity transmission system operator (420 HV circuits, 28 Bulk Supply Points, 196 embedded DNO industrial co-generators)",
+    "as_of": "2027-05-10",
+    "invented_names": [
+      "Caledonian Grid Transmission Ltd",
+      "Winter 2027/28 Condenser Call-Off Brief",
+      "Highland_West",
+      "Clyde_Forth",
+      "Grampian_North",
+      "Borders_South"
+    ],
     "people": [
-      "Rodrigo Fuenzalida",
-      "Camila Valdivieso",
-      "Patricio Bustamante",
-      "Francisca Aldunate"
+      "Trevor Carter",
+      "Rhys Brown",
+      "Kevin Fraser",
+      "Jill Kelly",
+      "Carolyn Edwards"
     ]
   },
-  "driver": "Each transmission zone's 2027 Net Expected Unserved Energy exposure (MWh) conforms three disjoint grid-reliability systems (Net EUE = E1 + E2 - E3) against a 40 ppm statutory ceiling triggering N-1 standby reserve blocks: staggered substation protection retrofits induce opposing immortal-time bias in static ever-commissioned T-learners (early benign self-clearance vs early forced trips), 50/50 balanced net-importing and net-exporting corridors cancel load-shift slopes to zero in pooled and per-zone regressions before asymmetric 2027 transfer shifts, and the survivor-selected Dec 2026 active industrial FFR roster faces steep ongoing zone- and tenure-varying contract attrition that zero-attrition live-roster WLS projections ignore.",
-  "niche": "Red Austral de Transmision S.A. 2027 regional HV grid reliability certification and mandatory N-1 standby reserve procurement across six Chilean transmission zones",
-  "analyst_test": "A careful analyst who cleans every migration crosswalk and duplicate, reconciles commissioning dates 1-to-1, checks unconditional zone flatness and pooled load-shift slopes, excludes broken FFR contracts from the live Dec 2026 roster, and fits a 5-covariate static T-learner for substation bays, a zone-and-year-FE quadratic load-shift panel for corridors, and a live-roster WLS availability model with contractual roll-offs for FFR lands 0 of 18 graded figures and completely inverts the standby reserve call (860 MWh across Atacama, Coquimbo, Maule instead of 1,390 MWh across Biobio, Los Lagos, Valparaiso).",
-  "domain_test": "Every term is native bulk-transmission reliability engineering: HV substation condition-watch bays with staggered online protection commissioning (ACPU), bidirectional power-flow thermal loading (bus_load - bus_gen)/rating separating importing thermal corridors from exporting renewable corridors, industrial Fast-Frequency-Response (FFR) N-1 contingency relief hours, and a 40 ppm EUE statutory ceiling triggering 4-hour N-1 contingency standby blocks; swapping nouns into another industry destroys the physical flow symmetry and N-1 reserve balance.",
+  "spine": {
+    "file": "hv_bus_scada_weekly_fy24_fy27.csv",
+    "rows": 33600,
+    "entity": "one row is one HV transmission corridor-week sending-bus load and generation telemetry reading (beside 43,832 daily Met Office weather rows and ~25,000 live-fault DNO co-generator records)",
+    "grain": "corridor-week / region-operating-week / fault-generator conformed to five four-week winter operating periods",
+    "source": "synthetic"
+  },
+  "driver": "Each forward period conforms three disjoint operational streams into a net exposure against a fixed per-period option fee where no single correction flips the schedule: units split evenly between opposite-signed flow regimes cancel slopes in pooled regressions until signed telemetry is interacted with planned shifts; weekly records keyed to a drifting 52/53-week operating calendar misalign date-anchored seasonal regimes after a 53-week long year and require daily calendar-date deconvolution; and a planned bypass trial reaches only the upstream revenue meter while live unplanned disturbances trigger voltage-dependent secondary trips across downstream embedded units.",
+  "driver_concrete": "Each Winter 2027/28 four-week operating period (P08_Nov through P12_Mar) conforms Net VoLL = E1 + E2 - E3 against the GBP 12.00M synchronous-condenser call-off fee: 210 net-importing and 210 net-exporting Scottish HV corridors cancel transfer-shift slopes until sending-bus SCADA loading is interacted with planned Winter 2027/28 shifts; four 52/53-week operating years ending in 53-week FY2026/27 shift weekly non-corridor outage archives -2 to -6 days behind FY2027/28 against date-anchored Scottish winter regimes; and the 2024-2025 soft-transfer BSP pilot reaches transmission meters only while live high-wind auto-reclose sags trip 196 DNO-connected CHP/biomass co-generators.",
+  "stump": "The strongest careful solver cleans duplicates and dates, fits a flow-blind corridor panel with period and year fixed effects, fits a 52-week operating-week fixed-effects weather regression, and projects gross BSP pilot relief without live DNO co-generator sag cascades, landing 0 of 15 graded period figures and completely inverting the call-off schedule (exercising only P09_Dec for GBP 12.00M instead of P08_Nov, P10_Jan, and P12_Mar for GBP 36.00M).",
+  "analyst_test": "A careful analyst who reconciles all 420 HV corridors, 209 operating weeks, and 2,240 BSP pilot trials, verifies flat unconditional corridor period means, fits an operating-week FE weather regression, and projects gross BSP pilot relief misses all 15 graded figures (0/15) and exercises only P09_Dec (GBP 12.00M) instead of P08_Nov, P10_Jan, and P12_Mar (GBP 36.00M).",
+  "domain_test": "Every mechanism is native Great Britain bulk-transmission reliability engineering: Ofgem GBP 17,000/MWh VoLL pricing, bidirectional HV bus thermal loading (bus_load - bus_gen)/rating, UK 52/53-week regulatory operating years vs fixed Scottish Triad and statutory winter outage moratorium dates, and G59/G99 under-voltage relay tripping of DNO-embedded CHP units during low-inertia high-wind auto-reclose faults; swapping nouns into another industry destroys both the thermal flow symmetry and the TSO-DNO voltage-sag physics.",
+  "one_fact_test": "Largest single hint names the soft-transfer BSP pilot missing live DNO co-generator trips; it rescues R4 only (1 of 6 results, 25% of rubric) and leaves four dependent estimation steps (sag model, G59/G99 trip logit, restart log-OLS, Gauss-Hermite integration), with the one-step flat-average shortcut landing 0/5 Step 3 figures.",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "notes": "stump_strategy=other (triple open-lesson structural conformation: opposite-signed corridor flow cancellation + 52/53-week calendar-grid daily deconvolution + single-reader BSP pilot vs live-fault DNO co-generator cascade); scoring_unit=other (GBP millions Expected Unserved Energy VoLL exposure per four-week winter operating period under GBP 17,000/MWh GB VoLL). Zero closed strategies, zero Fellow-ID approved method reuse, 0/6 house-template tells.",
   "skeleton": {
-    "decision_form": "certify_figure_against_line",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "reconciled_record_or_table",
+    "answer_pattern": "no_single_correction_clears",
     "lessons": [
-      "immortal_time_exposure",
       "customer_specific_response",
-      "survivor_selected_sample"
+      "calendar_grid_shift",
+      "experiment_reaches_one_reader"
     ],
     "mechanisms": [
-      "staggered_acpu_protection_immortal_time",
       "bidirectional_corridor_flow_regime_cancellation",
-      "industrial_ffr_roster_ongoing_attrition"
+      "operating_week_52_53_calendar_grid_drift",
+      "bsp_soft_transfer_pilot_omits_dno_cogen_voltage_sag_trips"
     ],
     "detection": [
-      "record_time_against_event_time",
       "naive_ignores_what_it_should_depend_on",
-      "second_source_at_other_grain"
+      "record_time_against_event_time",
+      "second_source_at_other_grain",
+      "back_test_on_held_out_period"
     ],
     "moves": [
-      "censored_survival_model",
       "per_unit_model_then_rank",
-      "comparison_group_same_selection"
+      "rekey_profile_to_event_dates",
+      "add_each_readers_loss_from_its_own_record",
+      "variant_sweep_holds_call"
     ],
     "file_roles": [
+      "governing_standard",
       "primary_record",
       "second_grain_source",
       "reference_register",
       "schedule_or_plan",
-      "frame_or_roster",
-      "crosswalk_or_migration_map",
-      "governing_standard",
+      "exogenous_long_record",
+      "test_or_trial_register",
+      "calendar_or_closures",
       "unused_distractor"
     ]
   },
@@ -853,33 +898,12 @@
       "question form": "how-much",
       "second-sentence opener": "since",
       "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "second-sentence opener": "since",
+      "deliverable set": "csv+pptx+xlsx"
     }
   ],
-  "spine": {
-    "file": "ffr_monthly_telemetry_2021_2026.csv",
-    "rows": 121330,
-    "entity": "one row is one active industrial FFR facility-month (or one HV bay watch spell / transmission corridor-year on the other two conformed operational tables)",
-    "grain": "facility-month / bay-spell / corridor-year conformed to zone-year",
-    "source": "synthetic"
-  },
-  "stump": "The strongest careful solver reconciles commissioning dates 1-to-1, checks unconditional zone flatness and pooled load-shift slopes, excludes broken FFR contracts from the live Dec 2026 roster, and fits a static ever-commissioned T-learner, a pooled/zone-FE corridor panel without signed bus flows, and a zero-attrition live-roster FFR WLS projection, landing 0 of 18 graded figures and completely inverting the standby reserve call (860 MWh across Atacama, Coquimbo, Maule instead of 1,390 MWh across Biobio, Los Lagos, Valparaiso).",
-  "drawn": "2026-12-11",
-  "project": "sulfur",
-  "doctrine": "v6-2026-12-07",
-  "depth_level": 5,
-  "client_domain": "energy-systems-utilities",
-  "client_subdomain": "grid-reliability-outage-analysis",
-  "answer": "Contract 1,390 MWh of 2027 mandatory N-1 standby reserve across three breaching zones: Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, and Maule pass RS-2027 certification (0 MWh).",
-  "answer_source": "generator/build.py -> generator/figures.json (seed 22701)",
-  "strategy_label": "three independent structural observation biases (immortal-time staggered retrofit conditioning, bidirectional corridor flow-regime cancellation, survivor-selected active FFR roster ongoing attrition)",
-  "one_fact_test": "largest single hint rescues 1 of 6 results (R2) and still leaves four dependent steps; every step coded one-fact shortcut lands 0 of 6 figures",
-  "layer1": "2024 substation bay ID migration crosswalk, SCADA export duplicates, mixed ISO/DMY date formats, cancelled test work orders, and unlabelled operational distractors",
-  "results": [
-    "R1: 2,530 active Dec 2026 HV condition-watch bays reconciled across 2024 ID migration (exact support)",
-    "R2: 2027 HV substation bay forced-outage MWh under Day-1 ACPU by zone (Step 1 hard, 25 pts)",
-    "R3: 982 transmission corridors conformed to sending/receiving bus net-flow regimes (exact support)",
-    "R4: 2027 transmission corridor forced-outage MWh under 2027 load-transfer plan by zone (Step 2 hard, 25 pts)",
-    "R5: 2027 deliverable industrial FFR firming relief MWh by zone (Step 3 hard, 25 pts)",
-    "R6: 2027 standby reserve certification call: 1,390 MWh across Biobio 480, Los Lagos 370, Valparaiso 540 (REC, 15 pts)"
-  ]
+  "registered": "2026-12-12T01:28:08Z"
 }

@@ -1,718 +1,748 @@
 #!/usr/bin/env python3
-"""task22/generator/pack.py (Architecture 7): Cut all 16 raw operational input files under
-task22/target/ strictly from frozen core.py worlds (seed 22701), with realistic Layer 1 mess,
-non-constant IDs (H37), anti-sort shuffling, distinct per-file stamps, and container normalization.
-"""
+"""Build all 15 CSV and XLSX files of the task22 v8 Caledonian Grid input pack directly from core.py."""
+
 import csv
 import datetime as dt
 import os
 import sys
-
 import numpy as np
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-WRITERS = os.path.join(
-    os.path.dirname(os.path.dirname(HERE)),
-    ".claude", "skills", "reduce-house-fixes", "scripts", "writers",
-)
-if WRITERS not in sys.path:
-    sys.path.insert(0, WRITERS)
-
-import core        # noqa: E402
-import docs        # noqa: E402
-import postprocess  # noqa: E402
+import core  # noqa: E402
 import world as WD  # noqa: E402
 
-F = WD.FILES
-ZONES = WD.ZONES
-NZ = WD.NZ
+if WD.WRITERS_DIR not in sys.path:
+    sys.path.insert(0, WD.WRITERS_DIR)
+import postprocess  # noqa: E402
+
+
+def _fmt_date(d, rng, uk_prob=0.0):
+    if uk_prob > 0.0 and rng.random() < uk_prob:
+        return d.strftime("%d/%m/%Y")
+    return d.isoformat()
+
+
+def _mess_key(val, rng, prob=0.015):
+    if rng.random() < prob:
+        r = rng.random()
+        if r < 0.45:
+            return f" {val} "
+        if r < 0.80:
+            return val.lower()
+        return f"  {val.lower()} "
+    return val
+
+
+def _period_code_for_week(op_week, nw):
+    if op_week == 53:
+        return "P13_W53"
+    for p_code, w0 in zip(WD.PERIODS, WD.PERIOD_W0):
+        if w0 <= op_week < w0 + 4:
+            return p_code
+    mapping = [
+        (1, 4, "P01_Apr"),
+        (5, 8, "P02_May"),
+        (9, 12, "P03_Jun"),
+        (13, 16, "P04_Jul"),
+        (17, 21, "P05_Aug"),
+        (22, 26, "P06_Sep"),
+        (27, 30, "P07_Oct"),
+        (51, 52, "P13_Mar"),
+    ]
+    for lo, hi, lbl in mapping:
+        if lo <= op_week <= hi:
+            return lbl
+    return "P13_Mar"
 
 
 def _write_csv(path, header, rows):
-    with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh, lineterminator="\n")
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
         w.writerow(header)
         w.writerows(rows)
 
 
-def _style_xlsx_sheet(ws, col_widths, num_fmts):
-    hdr_fill = PatternFill("solid", fgColor="1B365D")
+def _build_oil_inventory_xlsx(path, corr_meta, seed=WD.SEED):
+    """Unlabelled distractor #1: Substation dielectric ester oil inventory, moisture tests, and supplier invoices."""
+    rng = np.random.default_rng([seed, 901])
+    wb = openpyxl.Workbook()
+
+    # Palette: corporate slate navy and cool grey (non-default Office theme)
+    hdr_fill = PatternFill("solid", fgColor="243B53")
+    sub_fill = PatternFill("solid", fgColor="E6EDF5")
+    zebra_fill = PatternFill("solid", fgColor="F7F9FC")
     hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    body_font = Font(name="Calibri", size=10, color="1B2430")
-    zebra_fill = PatternFill("solid", fgColor="F5F8FB")
-    thin = Side(style="thin", color="D0D7DE")
-    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    title_font = Font(name="Calibri", size=12, bold=True, color="102A43")
+    body_font = Font(name="Calibri", size=10, color="1F2933")
+    thin = Side(style="thin", color="CBD2D9")
+    med_bot = Side(style="medium", color="243B53")
+    cell_border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    hdr_border = Border(left=thin, right=thin, top=thin, bottom=med_bot)
 
-    ws.freeze_panes = "A2"
-    ws.views.sheetView[0].showGridLines = True
-    for ci, w in enumerate(col_widths, 1):
-        col_letter = openpyxl.utils.get_column_letter(ci)
-        ws.column_dimensions[col_letter].width = w
-    for ci in range(1, len(col_widths) + 1):
-        c = ws.cell(row=1, column=ci)
-        c.fill = hdr_fill
-        c.font = hdr_font
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        c.border = border
-    ws.row_dimensions[1].height = 22
-    for ri in range(2, ws.max_row + 1):
-        is_alt = (ri % 2 == 1)
-        for ci in range(1, len(col_widths) + 1):
-            c = ws.cell(row=ri, column=ci)
-            c.font = body_font
-            if is_alt:
-                c.fill = zebra_fill
-            c.border = border
-            if ci in num_fmts:
-                c.number_format = num_fmts[ci]
-                c.alignment = Alignment(horizontal="right", vertical="center")
-            else:
-                c.alignment = Alignment(horizontal="left", vertical="center")
+    def _style_sheet(ws, title, subtitle, headers, rows, widths, fmts):
+        ws.views.sheetView[0].showGridLines = True
+        ws["A1"] = title
+        ws["A1"].font = title_font
+        ws["A2"] = subtitle
+        ws["A2"].font = Font(name="Calibri", size=9, italic=True, color="52606D")
+        start_r = 4
+        for ci, h in enumerate(headers, 1):
+            c = ws.cell(start_r, ci, h)
+            c.font = hdr_font
+            c.fill = hdr_fill
+            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            c.border = hdr_border
+        ws.row_dimensions[start_r].height = 24
+        for ri, rdata in enumerate(rows, start_r + 1):
+            is_zebra = (ri - start_r) % 2 == 0
+            for ci, val in enumerate(rdata, 1):
+                c = ws.cell(ri, ci, val)
+                c.font = body_font
+                if is_zebra:
+                    c.fill = zebra_fill
+                c.border = cell_border
+                if fmts[ci - 1]:
+                    c.number_format = fmts[ci - 1]
+                    c.alignment = Alignment(horizontal="right", vertical="center")
+                else:
+                    c.alignment = Alignment(horizontal="left", vertical="center")
+        ws.freeze_panes = f"A{start_r + 1}"
+        for ci, w in enumerate(widths, 1):
+            ws.column_dimensions[get_column_letter(ci)].width = w
 
-
-def _build_system1(target_dir, w1):
-    """Files 1-4: substation_watch_spells, acpu_commissioning_log, watch_fleet, bay_crosswalk."""
-    rng = np.random.default_rng([WD.SEED, 101])
-    n_tot = len(w1["z"])
-    n_fl = len(w1["z_fleet"])
-
-    # Invert exact physical covariates from frozen w1["X"] and w1["X_fleet"]
-    X = w1["X"]
-    age_yr = X[:, 0] * 10.0 + 20.0
-    load_pct = X[:, 1] * 12.0 + 70.0
-    dga_idx = X[:, 2] * 1.1 + 2.6
-    v_cat = np.where(X[:, 4] > 0.5, 2, np.where(X[:, 3] > 0.5, 1, 0))
-    volt_kv = np.array(WD.VOLT_S1)[v_cat]
-    bay_cls_idx = rng.choice(3, size=n_tot, p=[0.44, 0.38, 0.18])
-
-    Xf = w1["X_fleet"]
-    age_f = Xf[:, 0] * 10.0 + 20.0
-    load_f = Xf[:, 1] * 12.0 + 70.0
-    dga_f = Xf[:, 2] * 1.1 + 2.6
-    vf_cat = np.where(Xf[:, 4] > 0.5, 2, np.where(Xf[:, 3] > 0.5, 1, 0))
-    volt_f = np.array(WD.VOLT_S1)[vf_cat]
-    bay_cls_f = rng.choice(3, size=n_fl, p=[0.44, 0.38, 0.18])
-
-    # Non-constant IDs (H37)
-    spell_nums = WD.nonconst_id_nums(rng, n_tot + 800, start=40120, step_choices=(1, 2, 3, 5, 7, 9))
-    bay_nums = WD.nonconst_id_nums(rng, n_tot + n_fl + 400, start=10400, step_choices=(1, 2, 3, 4, 6, 8))
-    leg_nums = WD.nonconst_id_nums(rng, n_tot, start=20100, step_choices=(1, 2, 3, 5, 7))
-    comm_nums = WD.nonconst_id_nums(rng, int(np.sum(w1["comm_month"] > 0)) + 400, start=70200, step_choices=(1, 2, 3, 5, 7))
-
-    # Reconstruct exact entry calendar months matching max_obs_m for 2026 and uniform 1..12 for <2026
-    eyr = w1["entry_year"]
-    entry_m_rand = rng.integers(1, 13, size=n_tot)
-    entry_m = np.where(eyr == 2026, 13 - w1["max_obs_m"], entry_m_rand)
-    # Realistic full-month day spread (1..28) across entry, end, and commissioning dates
-    entry_day = rng.integers(1, 29, size=n_tot)
-    end_day_closed = rng.integers(1, 29, size=n_tot)
-    comm_day = rng.integers(1, 29, size=n_tot)
-
-    # Pre-2024 spells carry legacy BAY-OLD-* IDs in watch_spells and map 1-to-1 in crosswalk
-    is_legacy = eyr < 2024
-    # Mixed date formats: legacy pre-2024 rows use DD/MM/YYYY, post-2024 rows use YYYY-MM-DD
-    use_dmy = is_legacy
-
-    spell_rows = []
-    comm_rows = []
-    xwalk_rows = []
-    comm_ptr = 0
-
-    for i in range(n_tot):
-        zi = int(w1["z"][i])
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        sid = f"SW-{zcode}-{int(spell_nums[i])}"
-        canon_bay = f"BAY-{zcode}-{int(bay_nums[i])}"
-        if is_legacy[i]:
-            leg_bay = f"BAY-OLD-{zcode}-{int(leg_nums[i])}"
-            bay_in_spell = leg_bay
-            xwalk_rows.append([leg_bay, canon_bay, zname, "2024-01-01"])
-        else:
-            bay_in_spell = canon_bay
-
-        d_ent = dt.date(int(eyr[i]), int(entry_m[i]), int(entry_day[i]))
-        oc = int(w1["outcome"][i])
-        em_off = int(w1["end_month"][i]) - 1
-        ey_end, em_end = WD.ym_add(int(eyr[i]), int(entry_m[i]), em_off)
-
-        if oc == 1:
-            oc_str = "FORCED_TRIP"
-            ed_d = min(int(end_day_closed[i]), WD.month_last_day(ey_end, em_end))
-            if em_off == 0 and ed_d < d_ent.day:
-                ed_d = min(d_ent.day + int(rng.integers(0, max(1, WD.month_last_day(ey_end, em_end) - d_ent.day + 1))), WD.month_last_day(ey_end, em_end))
-            d_end = dt.date(ey_end, em_end, ed_d)
-            end_str = WD.fmt_date(d_end, dmy=bool(use_dmy[i]))
-            mwh_str = f"{w1['sev_mwh'][i]:.4f}"
-        elif oc == 2:
-            oc_str = "CLEARED_NO_TRIP"
-            ed_d = min(int(end_day_closed[i]), WD.month_last_day(ey_end, em_end))
-            if em_off == 0 and ed_d < d_ent.day:
-                ed_d = min(d_ent.day + int(rng.integers(0, max(1, WD.month_last_day(ey_end, em_end) - d_ent.day + 1))), WD.month_last_day(ey_end, em_end))
-            d_end = dt.date(ey_end, em_end, ed_d)
-            end_str = WD.fmt_date(d_end, dmy=bool(use_dmy[i]))
-            mwh_str = "0.0000"
-        else:
-            # Complete 12-month cycles (including Jan-Dec 2026 with end_month == 12) close as CYCLE_END_ACTIVE
-            if int(eyr[i]) < 2026 or int(w1["end_month"][i]) == 12:
-                oc_str = "CYCLE_END_ACTIVE"
-                d_end = dt.date(ey_end, em_end, WD.month_last_day(ey_end, em_end))
-                end_str = WD.fmt_date(d_end, dmy=bool(use_dmy[i]))
-            else:
-                oc_str = "OPEN_ACTIVE"
-                end_str = ""
-            mwh_str = "0.0000"
-
-        ent_str = WD.fmt_date(d_ent, dmy=bool(use_dmy[i]))
-        spell_rows.append([
-            sid, bay_in_spell, zname, WD.BAY_CLASSES[int(bay_cls_idx[i])],
-            int(volt_kv[i]), f"{age_yr[i]:.4f}", f"{load_pct[i]:.4f}", f"{dga_idx[i]:.4f}",
-            ent_str, end_str, oc_str, mwh_str, "2027-01-07", "ACTIVE",
-        ])
-
-        cm_off = int(w1["comm_month"][i])
-        if cm_off > 0:
-            cy, cmo = WD.ym_add(int(eyr[i]), int(entry_m[i]), cm_off - 1)
-            cd_d = min(int(comm_day[i]), WD.month_last_day(cy, cmo))
-            d_comm = dt.date(cy, cmo, cd_d)
-            cid = f"ACPU-{zcode}-{int(comm_nums[comm_ptr])}"
-            comm_ptr += 1
-            # Chronological firmware release rollout by commissioning year
-            if cy <= 2022:
-                fw = "ACPU-3.2" if (cy == 2021 or cmo <= 6) else "ACPU-3.4"
-            elif cy <= 2024:
-                fw = "ACPU-3.4" if (cy == 2023 and cmo <= 6) else "ACPU-4.0"
-            else:
-                fw = "ACPU-4.0" if (cy == 2025 and cmo <= 6) else "ACPU-4.1"
-            crew = WD.CREW_CODES[zname][int(rng.integers(0, len(WD.CREW_CODES[zname])))]
-            comm_rows.append([
-                cid, sid, canon_bay, zname, d_comm.strftime("%Y-%m-%d"), fw, crew, "2027-01-06", "ACTIVE",
+    # Sheet 1: Drum_Stock_Ledger
+    ws1 = wb.active
+    ws1.title = "Drum_Stock_Ledger"
+    depots = [
+        ("Beauly Stores", "Highland_West"), ("Fort Augustus Yard", "Highland_West"),
+        ("Inveraray Compound", "Highland_West"), ("Tain Transformer Bay", "Highland_West"),
+        ("Strathaven Central Depot", "Clyde_Forth"), ("Neilston Grid Stores", "Clyde_Forth"),
+        ("Portobello Fluid Store", "Clyde_Forth"), ("Grangemouth Bay 4", "Clyde_Forth"),
+        ("Kintore Oil Compound", "Grampian_North"), ("Peterhead Grid Store", "Grampian_North"),
+        ("Tealing Yard Dundee", "Grampian_North"), ("Elgin Substation Bay", "Grampian_North"),
+        ("Eccles Border Compound", "Borders_South"), ("Galashiels Yard", "Borders_South"),
+        ("Dumfries South Stores", "Borders_South"), ("Ayr Coastal Depot", "Borders_South"),
+    ]
+    grades = ["MIDEL_7131_Synthetic", "FR3_Natural_Ester", "Nynas_Nitro_10GBN"]
+    s1_rows = []
+    lot_num = 4108
+    for dep, reg in depots:
+        n_lots = int(rng.integers(2, 5))
+        chosen_grades = rng.choice(grades, size=n_lots, replace=False if n_lots <= 3 else True)
+        for gr in chosen_grades:
+            lot_num += int(rng.integers(7, 29))
+            drums = int(rng.integers(6, 38))
+            litres = drums * 205
+            unit_cost = round(float(rng.uniform(4.15, 6.85)), 2)
+            stock_val = round(litres * unit_cost, 2)
+            audit_d = dt.date(2027, 4, 1) + dt.timedelta(days=int(rng.integers(2, 30)))
+            custodian = WD.PEOPLE[int(rng.choice([2, 3]))]
+            s1_rows.append([
+                f"EST_{lot_num}", dep, reg, gr, drums, litres, unit_cost, stock_val,
+                audit_d.isoformat(), custodian,
             ])
-
-    # Layer-1 mess on watch_spells: 1,620 earlier re-export duplicates + 780 TEST_CANCELLED entries
-    dup_idx = rng.choice(n_tot, size=1620, replace=False)
-    for di in dup_idx:
-        row = list(spell_rows[int(di)])
-        row[12] = "2026-12-30"  # older export_date -> superseded by 2027-01-07
-        spell_rows.append(row)
-
-    for k in range(780):
-        zi = int(rng.integers(0, NZ))
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        sid = f"SW-{zcode}-{int(spell_nums[n_tot + k])}"
-        bid = f"BAY-{zcode}-{int(bay_nums[n_tot + n_fl + (k % 380)])}"
-        yr_t = int(rng.integers(2022, 2027))
-        mo_t = int(rng.integers(1, 13))
-        d_t = dt.date(yr_t, mo_t, int(rng.integers(1, 29)))
-        spell_rows.append([
-            sid, bid, zname, WD.BAY_CLASSES[int(rng.integers(0, 3))],
-            int(rng.choice(WD.VOLT_S1)), f"{rng.uniform(5, 34):.4f}",
-            f"{rng.uniform(50, 90):.4f}", f"{rng.uniform(1.0, 4.5):.4f}",
-            d_t.strftime("%Y-%m-%d"), d_t.strftime("%Y-%m-%d"),
-            "CLEARED_NO_TRIP", "0.0000", "2027-01-07", "TEST_CANCELLED",
-        ])
-
-    # Layer-1 mess on acpu_commissioning_log: 340 earlier re-export duplicates + 140 TEST_CANCELLED rows
-    n_comm_clean = len(comm_rows)
-    cdup = rng.choice(n_comm_clean, size=340, replace=False)
-    for ci in cdup:
-        row = list(comm_rows[int(ci)])
-        row[7] = "2026-12-29"
-        comm_rows.append(row)
-    for k in range(140):
-        zi = int(rng.integers(0, NZ))
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        cid = f"ACPU-{zcode}-{int(comm_nums[comm_ptr + k])}"
-        yr_t = int(rng.integers(2023, 2027))
-        d_t = dt.date(yr_t, int(rng.integers(1, 13)), int(rng.integers(1, 29)))
-        fw_t = "ACPU-4.0" if yr_t <= 2024 else "ACPU-4.1"
-        comm_rows.append([
-            cid, f"SW-{zcode}-{int(spell_nums[n_tot + k])}",
-            f"BAY-{zcode}-{int(bay_nums[n_tot + n_fl + (k % 380)])}",
-            zname, d_t.strftime("%Y-%m-%d"), fw_t, WD.CREW_CODES[zname][0],
-            "2027-01-06", "TEST_CANCELLED",
-        ])
-
-    # Watch fleet Dec 2026 (2,530 rows slated for fresh 1 Jan 2027 monitoring cycle; assessment_date in Dec 2026)
-    fleet_rows = []
-    for i in range(n_fl):
-        zi = int(w1["z_fleet"][i])
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        bid = f"BAY-{zcode}-{int(bay_nums[n_tot + i])}"
-        a_day = int(rng.integers(1, 31))
-        fleet_rows.append([
-            bid, zname, WD.BAY_CLASSES[int(bay_cls_f[i])], int(volt_f[i]),
-            f"{age_f[i]:.4f}", f"{load_f[i]:.4f}", f"{dga_f[i]:.4f}",
-            dt.date(2026, 12, a_day).strftime("%Y-%m-%d"),
-        ])
-
-    # Shuffle all four tables to prevent anti-sort tells
-    for lst in (spell_rows, comm_rows, fleet_rows, xwalk_rows):
-        perm = rng.permutation(len(lst))
-        lst[:] = [lst[int(j)] for j in perm]
-
-    _write_csv(
-        os.path.join(target_dir, F["watch_spells"]),
-        [
-            "spell_id", "bay_id", "zone", "bay_class", "voltage_kv",
-            "age_yr", "loading_pct", "dga_index", "entry_date", "end_date",
-            "spell_outcome", "forced_outage_mwh", "export_date", "record_status",
-        ],
-        spell_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, F["acpu_log"]),
-        [
-            "comm_record_id", "spell_id", "bay_id", "zone", "commissioning_date",
-            "firmware_rev", "crew_code", "export_date", "record_status",
-        ],
-        comm_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, F["watch_fleet"]),
-        [
-            "bay_id", "zone", "bay_class", "voltage_kv",
-            "age_yr", "loading_pct", "dga_index", "assessment_date",
-        ],
-        fleet_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, F["bay_xwalk"]),
-        ["legacy_bay_id", "canonical_bay_id", "zone", "migration_date"],
-        xwalk_rows,
+    _style_sheet(
+        ws1,
+        "Caledonian Grid Substation Dielectric Ester Oil Stock Ledger",
+        "Physical warehouse count across Scottish transmission maintenance depots as of May 2027 (GBP)",
+        ["Batch_Code", "Depot_Name", "Region_Band", "Fluid_Grade", "Sealed_Drums", "Volume_Litres",
+         "Unit_Cost_GBP_L", "Book_Value_GBP", "Last_Stocktake", "Depot_Custodian"],
+        s1_rows,
+        [14, 26, 16, 22, 14, 15, 16, 16, 15, 16],
+        [None, None, None, None, "#,##0", "#,##0", "#,##0.00", "#,##0.00", None, None],
     )
 
-
-def _build_system2(target_dir, w2):
-    """Files 5-8: corridor_outage_panel, corridor_asset_register, substation_bus_flows, grid_transfer_plan_2027.xlsx."""
-    rng = np.random.default_rng([WD.SEED, 102])
-    n_c = len(w2["z_c"])
-    ny = len(core.S2_YEARS)
-    n_p = len(w2["y_p"])
-
-    corr_nums = WD.nonconst_id_nums(rng, n_c, start=3100, step_choices=(1, 2, 3, 5, 7))
-    sbus_nums = WD.nonconst_id_nums(rng, n_c, start=14200, step_choices=(1, 2, 3, 4, 6))
-    rbus_nums = WD.nonconst_id_nums(rng, n_c, start=51800, step_choices=(1, 2, 3, 5, 7))
-    pan_nums = WD.nonconst_id_nums(rng, n_p + 500, start=80100, step_choices=(1, 2, 3, 5, 8))
-    flow_nums = WD.nonconst_id_nums(rng, n_c * ny * 4, start=110000, step_choices=(1, 2, 3, 4, 7))
-
-    corr_ids = []
-    sbus_ids = []
-    rbus_ids = []
-    reg_rows = []
-    plan_rows = []
-
-    for c in range(n_c):
-        zi = int(w2["z_c"][c])
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        cid = f"COR-{zcode}-{int(corr_nums[c])}"
-        sbid = f"BUS-{zcode}-{int(sbus_nums[c])}S"
-        rbid = f"BUS-{zcode}-{int(rbus_nums[c])}R"
-        corr_ids.append(cid)
-        sbus_ids.append(sbid)
-        rbus_ids.append(rbid)
-        reg_rows.append([
-            cid, zname, sbid, rbid, int(w2["volt_kv"][c]),
-            f"{w2['length_km'][c]:.4f}", f"{w2['rating_mw'][c]:.4f}", f"{w2['age_yr'][c]:.4f}",
+    # Sheet 2: Lab_Moisture_Tests
+    ws2 = wb.create_sheet("Lab_Moisture_Tests")
+    s2_rows = []
+    samp_id = 72011
+    for _ in range(74):
+        samp_id += int(rng.integers(5, 23))
+        dep, reg = depots[int(rng.integers(0, len(depots)))]
+        tx_no = f"SGT{int(rng.integers(1, 5))}"
+        sdate = dt.date(2026, 5, 4) + dt.timedelta(days=int(rng.integers(0, 355)))
+        moisture_ppm = round(float(rng.uniform(4.2, 18.6)), 1)
+        bdv_kv = round(float(rng.uniform(58.4, 78.9)), 1)
+        acidity = round(float(rng.uniform(0.014, 0.089)), 3)
+        status = "RESAMPLE_DUE" if moisture_ppm > 15.8 else "PASS_IEC60422"
+        analyst = WD.PEOPLE[int(rng.choice([2, 3]))]
+        s2_rows.append([
+            f"DGA_{samp_id}", sdate.isoformat(), dep, reg, tx_no,
+            moisture_ppm, bdv_kv, acidity, status, analyst,
         ])
-        proj = WD.TRANSFER_PROJECTS[zname][int(rng.integers(0, len(WD.TRANSFER_PROJECTS[zname])))]
-        plan_rows.append([
-            cid, zname, round(float(w2["delta_27"][c] * 100.0), 4), proj,
-        ])
-
-    # Historical corridor outage panel (5,892 clean + 290 earlier re-export duplicates + 90 TEST_CANCELLED)
-    panel_rows = []
-    for i in range(n_p):
-        c = int(w2["c_p"][i])
-        zi = int(w2["z_p"][i])
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        pid = f"CPN-{zcode}-{int(pan_nums[i])}"
-        y_val = float(w2["y_p"][i])
-        ev_cnt = max(1, int(rng.poisson(max(0.8, y_val / 2.2))))
-        panel_rows.append([
-            pid, corr_ids[c], zname, int(w2["yr_p"][i]), ev_cnt,
-            f"{y_val:.4f}", f"{w2['delta_p'][i] * 100.0:.4f}", "2027-01-07", "ACTIVE",
-        ])
-
-    pdup = rng.choice(n_p, size=290, replace=False)
-    for di in pdup:
-        row = list(panel_rows[int(di)])
-        row[7] = "2026-12-30"
-        panel_rows.append(row)
-    for k in range(90):
-        c = int(rng.integers(0, n_c))
-        zi = int(w2["z_c"][c])
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        panel_rows.append([
-            f"CPN-{zcode}-{int(pan_nums[n_p + k])}", corr_ids[c], zname,
-            int(rng.choice(core.S2_YEARS)), 0, "0.0000", "0.0000",
-            "2027-01-07", "TEST_CANCELLED",
-        ])
-
-    # Quarterly SCADA bus flows (23,568 rows = 982 x 6 x 4)
-    # Realistic Chilean seasonal load/gen oscillation whose exact 24-quarter (and per-year) mean preserves
-    # core.py's exact r_base = (bus_load_base - bus_gen_base) / rating_mw with zero attenuation!
-    q_load_seas = np.array([+0.035, +0.015, -0.025, -0.025])  # summer Q1 / winter Q2-Q3 variation, sum = 0
-    q_gen_seas = np.array([+0.030, -0.030, -0.020, +0.020])   # solar Q1/Q4 vs hydro Q2/Q3, sum = 0
-    flow_rows = []
-    f_ptr = 0
-    for c in range(n_c):
-        zi = int(w2["z_c"][c])
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        rat = float(w2["rating_mw"][c])
-        lb = float(w2["bus_load_base"][c])
-        gb = float(w2["bus_gen_base"][c])
-        # Small year-level zero-sum drift (<= 0.012*rat) + quarter zero-sum noise (<= 0.015*rat)
-        # Clamped safely inside positive load/gen bounds, then re-centered so 24-quarter mean is EXACT!
-        yr_l = rng.normal(0.0, 0.010 * rat, size=ny)
-        yr_l -= np.mean(yr_l)
-        yr_g = rng.normal(0.0, 0.010 * rat, size=ny)
-        yr_g -= np.mean(yr_g)
-        for yi, yr in enumerate(core.S2_YEARS):
-            ql = rng.normal(0.0, 0.012 * rat, size=4)
-            ql -= np.mean(ql)
-            qg = rng.normal(0.0, 0.012 * rat, size=4)
-            qg -= np.mean(qg)
-            # Keep strictly positive even for lowest gen (0.05*rat)
-            max_dev_g = min(0.035 * rat, 0.45 * gb)
-            max_dev_l = min(0.045 * rat, 0.45 * lb)
-            dev_l = np.clip(yr_l[yi] + q_load_seas * max_dev_l + ql, -0.48 * lb, 0.48 * lb)
-            dev_g = np.clip(yr_g[yi] + q_gen_seas * max_dev_g + qg, -0.48 * gb, 0.48 * gb)
-            # Center per-year to exact yr_l / yr_g so both 6-year and 2026-only means preserve r_base!
-            dev_l -= (np.mean(dev_l) - np.clip(yr_l[yi], -0.20 * lb, 0.20 * lb))
-            dev_g -= (np.mean(dev_g) - np.clip(yr_g[yi], -0.20 * gb, 0.20 * gb))
-            if yi == ny - 1:
-                pass
-            for qi in range(4):
-                load_q = lb + dev_l[qi]
-                gen_q = gb + dev_g[qi]
-                flow_rows.append([
-                    f"FLW-{zcode}-{int(flow_nums[f_ptr])}",
-                    sbus_ids[c], corr_ids[c], zname, int(yr), f"Q{qi + 1}",
-                    f"{load_q:.4f}", f"{gen_q:.4f}",
-                ])
-                f_ptr += 1
-
-    # Exact post-check & zero-mean correction per corridor across all 24 quarters so rounding keeps |r_rec - r_base| < 1e-4
-    # Re-center the final Q4 2026 row of each corridor if any tiny clip asymmetry occurred
-    for c in range(n_c):
-        base_idx = c * 24
-        l_vals = [float(flow_rows[base_idx + k][6]) for k in range(24)]
-        g_vals = [float(flow_rows[base_idx + k][7]) for k in range(24)]
-        dl = 24.0 * float(w2["bus_load_base"][c]) - sum(l_vals)
-        dg = 24.0 * float(w2["bus_gen_base"][c]) - sum(g_vals)
-        # Spread tiny residual across all 24 quarters evenly
-        for k in range(24):
-            flow_rows[base_idx + k][6] = f"{l_vals[k] + dl / 24.0:.4f}"
-            flow_rows[base_idx + k][7] = f"{g_vals[k] + dg / 24.0:.4f}"
-
-    # Shuffle CSVs and XLSX plan rows
-    for lst in (reg_rows, panel_rows, flow_rows, plan_rows):
-        perm = rng.permutation(len(lst))
-        lst[:] = [lst[int(j)] for j in perm]
-
-    _write_csv(
-        os.path.join(target_dir, F["corr_reg"]),
-        [
-            "corridor_id", "zone", "sending_bus_id", "receiving_bus_id",
-            "voltage_kv", "length_km", "thermal_rating_mw", "conductor_age_yr",
-        ],
-        reg_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, F["corr_panel"]),
-        [
-            "panel_record_id", "corridor_id", "zone", "year", "outage_events",
-            "forced_outage_mwh", "annual_net_load_shift_pct", "export_date", "record_status",
-        ],
-        panel_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, F["bus_flows"]),
-        [
-            "flow_record_id", "sending_bus_id", "corridor_id", "zone",
-            "year", "quarter", "mean_bus_load_mw", "mean_bus_gen_mw",
-        ],
-        flow_rows,
+    s2_rows.sort(key=lambda r: r[1])
+    _style_sheet(
+        ws2,
+        "Transformer Insulating Fluid Laboratory Test Register",
+        "Karl Fischer moisture, dielectric breakdown voltage, and acidity screening (FY2026/27)",
+        ["Sample_ID", "Sample_Date", "Substation_Depot", "Region_Band", "Transformer_Unit",
+         "Moisture_ppm", "Breakdown_kV", "Acidity_mgKOH_g", "Lab_Disposition", "Reviewed_By"],
+        s2_rows,
+        [14, 14, 26, 16, 17, 14, 14, 16, 16, 16],
+        [None, None, None, None, None, "0.0", "0.0", "0.000", None, None],
     )
 
-    # Write grid_transfer_plan_2027.xlsx and normalize via postprocess
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Transfer_Plan_2027"
-    ws.append(["corridor_id", "zone", "planned_net_load_shift_2027_pct", "transfer_project_code"])
-    for r in plan_rows:
-        ws.append(r)
-    _style_xlsx_sheet(ws, [18, 15, 30, 22], {3: "0.0000"})
-    fn, creator, last_by, created_z, modified_z = WD.CONTAINER_STAMPS["transfer_plan"]
-    out_xlsx = os.path.join(target_dir, fn)
-    wb.save(out_xlsx)
+    # Sheet 3: Supplier_Invoices
+    ws3 = wb.create_sheet("Supplier_Invoices")
+    suppliers = [
+        "Forth Valley Dielectric Supplies Ltd",
+        "Clydebank Transformer Fluids Ltd",
+        "Aberdeen Insulating Oils Ltd",
+        "Solway Industrial Lubricants Ltd",
+    ]
+    s3_rows = []
+    inv_no = 88304
+    for _ in range(41):
+        inv_no += int(rng.integers(11, 47))
+        idate = dt.date(2026, 4, 8) + dt.timedelta(days=int(rng.integers(0, 382)))
+        sup = suppliers[int(rng.integers(0, len(suppliers)))]
+        gr = grades[int(rng.integers(0, len(grades)))]
+        litres = int(rng.integers(6, 26)) * 205
+        rate = round(float(rng.uniform(4.25, 6.70)), 2)
+        net_gbp = round(litres * rate, 2)
+        vat_gbp = round(net_gbp * 0.20, 2)
+        gross_gbp = round(net_gbp + vat_gbp, 2)
+        approver = WD.PEOPLE[int(rng.choice([0, 2]))]
+        s3_rows.append([
+            f"PO_OIL_{inv_no}", idate.isoformat(), sup, gr, litres, rate, net_gbp, vat_gbp, gross_gbp, approver,
+        ])
+    s3_rows.sort(key=lambda r: r[1])
+    _style_sheet(
+        ws3,
+        "Dielectric Fluid Procurement Invoices",
+        "Settled purchase orders for bulk ester and mineral transformer oil replenishment (GBP)",
+        ["Purchase_Order", "Invoice_Date", "Supplier_Name", "Fluid_Grade", "Litres_Delivered",
+         "Rate_GBP_L", "Net_GBP", "VAT_20pct_GBP", "Gross_GBP", "Approved_By"],
+        s3_rows,
+        [16, 14, 34, 22, 16, 13, 14, 14, 14, 16],
+        [None, None, None, None, "#,##0", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", None],
+    )
+
+    wb.save(path)
+    c_dt, m_dt = WD.TARGET_STAMPS[WD.FILES["oil_inv"]]
     postprocess.normalize_ooxml(
-        out_xlsx, creator=creator, last_by=last_by,
-        created=created_z, modified=modified_z,
-        title="2027 Regional Corridor Net-Load Transfer Plan",
-        excel=True, company=WD.ORG,
+        path,
+        creator="Kevin Fraser",
+        last_by="Jill Kelly",
+        created=WD.iso_z(c_dt),
+        modified=WD.iso_z(m_dt),
+        title="Substation Ester Oil Inventory and Lab Register",
+        excel=True,
+        company=WD.ORG,
     )
 
 
-def _build_system3(target_dir, w3):
-    """Files 9-12: ffr_contract_register, ffr_monthly_telemetry, active_ffr_roster_2026_12, peak_contingency_hours_2027."""
-    rng = np.random.default_rng([WD.SEED, 103])
-    n_tot = len(w3["z"])
-    n_tel = len(w3["fac_rep"])
-
-    fac_nums = WD.nonconst_id_nums(rng, n_tot + 300, start=60100, step_choices=(1, 2, 3, 5, 7))
-    tel_nums = WD.nonconst_id_nums(rng, n_tel + 3000, start=200100, step_choices=(1, 2, 3, 4, 6))
-
-    fac_ids = []
-    reg_rows = []
-    for i in range(n_tot):
-        zi = int(w3["z"][i])
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        fid = f"FFR-{zcode}-{int(fac_nums[i])}"
-        fac_ids.append(fid)
-        term_m = int(w3["contract_end_m"][i] - w3["enroll_m"][i] + 1)
-        reg_rows.append([
-            fid, zname, core.S3_SECTORS[int(w3["sec"][i])],
-            f"{w3['mw'][i]:.4f}", WD.ym_to_str(w3["enroll_m"][i]),
-            term_m, WD.ym_to_str(w3["contract_end_m"][i]),
-        ])
-
-    # Active Dec 2026 availability lookup for active_ffr_roster_2026_12.csv
-    dec26_mask = w3["cal_rep"] == core.S3_MONTHS_HIST
-    dec26_av = {}
-    for fi, av in zip(w3["fac_rep"][dec26_mask], w3["avail_obs"][dec26_mask]):
-        dec26_av[int(fi)] = float(av)
-
-    roster_rows = []
-    r_idx = np.where(w3["roster_mask"])[0]
-    for i in r_idx:
-        zi = int(w3["z"][i])
-        zname = ZONES[zi]
-        roster_rows.append([
-            fac_ids[int(i)], zname, core.S3_SECTORS[int(w3["sec"][i])],
-            f"{w3['mw'][i]:.4f}", WD.ym_to_str(w3["enroll_m"][i]),
-            WD.ym_to_str(w3["contract_end_m"][i]), f"{dec26_av[int(i)]:.4f}",
-        ])
-
-    # Monthly active settlement telemetry (~215k clean + 3,600 re-export dups + 2,400 TEST_CANCELLED)
-    # Build cleanly with vectorized numpy where possible for speed
-    ym_strs = [WD.ym_to_str(m) for m in range(1, core.S3_MONTHS_HIST + 1)]
-    f_arr = w3["fac_rep"]
-    c_arr = w3["cal_rep"]
-    av_arr = w3["avail_obs"]
-    mw_rep = w3["mw"][f_arr]
-    avail_mw_arr = mw_rep * av_arr
-    z_rep = w3["z"][f_arr]
-    zcodes_by_z = [WD.ZONE_CODES[z] for z in ZONES]
-
-    tel_rows = []
-    for k in range(n_tel):
-        zi = int(z_rep[k])
-        fi = int(f_arr[k])
-        av = float(av_arr[k])
-        t_stat = "PASS" if av >= 0.72 else "MARGINAL"
-        tel_rows.append([
-            f"TEL-{zcodes_by_z[zi]}-{int(tel_nums[k])}",
-            fac_ids[fi], ZONES[zi], ym_strs[int(c_arr[k]) - 1],
-            f"{avail_mw_arr[k]:.4f}", f"{av:.4f}", t_stat, "2027-01-09", "ACTIVE",
-        ])
-
-    tdup = rng.choice(n_tel, size=3600, replace=False)
-    for di in tdup:
-        row = list(tel_rows[int(di)])
-        row[7] = "2027-01-03"  # superseded by 2027-01-09
-        tel_rows.append(row)
-
-    for k in range(2400):
-        zi = int(rng.integers(0, NZ))
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        tel_rows.append([
-            f"TEL-{zcode}-{int(tel_nums[n_tel + k])}",
-            f"FFR-{zcode}-{int(fac_nums[n_tot + (k % 280)])}",
-            zname, ym_strs[int(rng.integers(0, core.S3_MONTHS_HIST))],
-            f"{rng.uniform(0.3, 1.8):.4f}", f"{rng.uniform(0.65, 0.95):.4f}",
-            "PASS", "2027-01-09", "TEST_CANCELLED",
-        ])
-
-    # Peak contingency hours 2027 (12 monthly rows summing to 4.00 h/yr)
-    peak_rows = []
-    for m27 in range(1, 13):
-        peak_rows.append([
-            f"2027-{m27:02d}",
-            f"{core.S3_PEAK_HRS_2027[m27 - 1]:.2f}",
-            WD.SEASON_BANDS_CHILE[m27 - 1],
-        ])
-
-    for lst in (reg_rows, roster_rows, tel_rows):
-        perm = rng.permutation(len(lst))
-        lst[:] = [lst[int(j)] for j in perm]
-
-    _write_csv(
-        os.path.join(target_dir, F["ffr_reg"]),
-        [
-            "facility_id", "zone", "sector", "contracted_mw",
-            "enrollment_month", "contract_term_months", "contract_end_month",
-        ],
-        reg_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, F["ffr_roster"]),
-        [
-            "facility_id", "zone", "sector", "contracted_mw",
-            "enrollment_month", "contract_end_month", "dec2026_availability_ratio",
-        ],
-        roster_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, F["ffr_tel"]),
-        [
-            "telemetry_id", "facility_id", "zone", "month",
-            "available_mw", "availability_ratio", "dispatch_test_status",
-            "export_date", "record_status",
-        ],
-        tel_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, F["peak_hrs"]),
-        ["month", "expected_n1_contingency_hours", "season_band"],
-        peak_rows,
-    )
-
-
-def _build_distractors(target_dir):
-    """Files 14-16: Three realistic unlabelled operational distractors."""
-    rng = np.random.default_rng([WD.SEED, 104])
-
-    # 14. crew_overtime_expenses_2026.xlsx (72 zone-month rows, varied crew counts & overtime)
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Crew_Overtime_2026"
-    ws.append([
-        "month", "zone", "active_line_crews", "regular_hours",
-        "overtime_hours", "overtime_cost_usd", "weather_callout_events",
-    ])
-    base_crews = {"Atacama": 14, "Biobio": 26, "Coquimbo": 13, "Los Lagos": 23, "Maule": 17, "Valparaiso": 29}
-    ot_rows = []
-    for mo in range(1, 13):
-        winter = 1.28 if mo in (6, 7, 8) else (1.12 if mo in (1, 2) else 0.94)
-        for z in ZONES:
-            crews = base_crews[z] + int(rng.choice([-1, 0, 0, 1, 2]))
-            reg_h = crews * int(rng.integers(154, 173))
-            ot_h = round(float(crews * rng.uniform(11.5, 24.8) * winter), 1)
-            rate = float(rng.uniform(41.5, 52.0))
-            cost = round(ot_h * rate, 2)
-            calls = int(rng.poisson(max(2.0, crews * 0.42 * winter)))
-            ot_rows.append([f"2026-{mo:02d}", z, crews, reg_h, ot_h, cost, calls])
-    for r in ot_rows:
-        ws.append(r)
-    _style_xlsx_sheet(ws, [12, 14, 18, 15, 16, 19, 22], {3: "#,##0", 4: "#,##0", 5: "#,##0.0", 6: "$#,##0.00", 7: "#,##0"})
-    fn, creator, last_by, created_z, modified_z = WD.CONTAINER_STAMPS["dist_ot"]
-    out_ot = os.path.join(target_dir, fn)
-    wb.save(out_ot)
-    postprocess.normalize_ooxml(
-        out_ot, creator=creator, last_by=last_by,
-        created=created_z, modified=modified_z,
-        title="2026 Regional Field Crew Overtime Expenses",
-        excel=True, company=WD.ORG,
-    )
-
-    # 15. transformer_oil_vendor_invoices_2026.csv (~1,380 realistic invoices strictly 2026-01-02..2026-12-31)
-    n_inv = 1380
-    inv_nums = WD.nonconst_id_nums(rng, n_inv, start=90400, step_choices=(1, 2, 3, 5, 7, 11))
-    oil_rows = []
-    for k in range(n_inv):
-        zi = int(rng.choice(NZ, p=[0.11, 0.22, 0.10, 0.20, 0.13, 0.24]))
-        zname = ZONES[zi]
-        zcode = WD.ZONE_CODES[zname]
-        mo = int(rng.integers(1, 13))
-        min_d = 2 if mo == 1 else 1
-        dy = int(rng.integers(min_d, WD.month_last_day(2026, mo) + 1))
-        grade = str(rng.choice(["IEC-60296-INHIBITED", "IEC-60296-UNINHIBITED", "ESTER-MIDEL-7131"], p=[0.58, 0.27, 0.15]))
-        liters = int(rng.choice([208, 416, 624, 1000, 2000, 4000]))
-        if grade == "ESTER-MIDEL-7131":
-            unit_p = float(rng.uniform(8.20, 9.85))
-        elif grade == "IEC-60296-INHIBITED":
-            unit_p = float(rng.uniform(3.05, 3.68))
-        else:
-            unit_p = float(rng.uniform(2.75, 3.32))
-        amt = round(liters * unit_p, 2)
-        vendor = WD.OIL_VENDORS[int(rng.integers(0, len(WD.OIL_VENDORS)))]
-        oil_rows.append([
-            f"OIL-{zcode}-{int(inv_nums[k])}", dt.date(2026, mo, dy).strftime("%Y-%m-%d"),
-            zname, vendor, grade, liters, f"{amt:.2f}",
-        ])
-    perm = rng.permutation(len(oil_rows))
-    oil_rows = [oil_rows[int(j)] for j in perm]
-    _write_csv(
-        os.path.join(target_dir, F["dist_oil"]),
-        ["invoice_id", "invoice_date", "zone", "vendor_name", "oil_grade", "volume_liters", "invoice_amount_usd"],
-        oil_rows,
-    )
-
-    # 16. scada_comms_uptime_2026.csv (72 zone-month rows)
-    comm_rows = []
-    rtu_base = {"Atacama": 84, "Biobio": 132, "Coquimbo": 79, "Los Lagos": 118, "Maule": 96, "Valparaiso": 141}
-    for mo in range(1, 13):
-        for z in ZONES:
-            rtus = rtu_base[z] + int(rng.choice([0, 0, 1, 2]))
-            uptime = float(np.clip(rng.normal(99.84, 0.09), 99.31, 99.99))
-            lat_ms = float(np.clip(rng.normal(24.5, 4.2), 14.0, 42.0))
-            drops = int(rng.poisson(2.6))
-            comm_rows.append([
-                f"2026-{mo:02d}", z, rtus, f"{uptime:.3f}", f"{lat_ms:.1f}", drops,
-            ])
-    _write_csv(
-        os.path.join(target_dir, F["dist_comms"]),
-        ["month", "zone", "monitored_rtu_count", "telemetry_uptime_pct", "median_fiber_latency_ms", "link_failover_events"],
-        comm_rows,
-    )
-
-
-def _csv_fallback_map():
-    return {
-        fn: dt.datetime.fromisoformat(stamp).replace(tzinfo=dt.timezone.utc)
-        for fn, stamp in WD.CSV_MTIMES.items()
+def _build_helicopter_patrol_csv(path, corr_meta, seed=WD.SEED):
+    """Unlabelled distractor #2: Routine aerial LiDAR and infrared helicopter patrol log (FY2025/26-FY2026/27)."""
+    rng = np.random.default_rng([seed, 902])
+    aircraft = ["G_CGTA", "G_CGTB", "G_SCOT"]
+    airfields = {
+        "Highland_West": ["Inverness Dalcross", "Oban North Connel"],
+        "Clyde_Forth": ["Cumbernauld Airfield", "Glasgow Heliport"],
+        "Grampian_North": ["Aberdeen Dyce", "Perth Scone"],
+        "Borders_South": ["Carlisle Lake District", "Edinburgh Turnhouse"],
     }
+    crew_by_reg = {
+        "Highland_West": ["HeliCrew-North-1", "HeliCrew-West-2"],
+        "Clyde_Forth": ["HeliCrew-West-2", "HeliCrew-South-4"],
+        "Grampian_North": ["HeliCrew-North-1", "HeliCrew-East-3"],
+        "Borders_South": ["HeliCrew-East-3", "HeliCrew-South-4"],
+    }
+    skip_dates = {(12, 25), (12, 26), (1, 1), (1, 2)}
+    hotspot_codes = ["NONE", "NONE", "NONE", "NONE", "SPLICE_WARM", "INSULATOR_CORONA", "VEG_CLEARANCE"]
+    n_c = len(corr_meta["circuit_ids"])
+    rows = []
+    pat_seq = 14019
+    for _ in range(318):
+        pat_seq += int(rng.integers(3, 17))
+        ci = int(rng.integers(0, n_c))
+        cid = corr_meta["circuit_ids"][ci]
+        reg = corr_meta["region_bands"][ci]
+        while True:
+            fdate = dt.date(2025, 4, 10) + dt.timedelta(days=int(rng.integers(0, 748)))
+            if (fdate.month, fdate.day) not in skip_dates:
+                break
+        tail = aircraft[int(rng.integers(0, len(aircraft)))]
+        base = airfields[reg][int(rng.integers(0, len(airfields[reg])))]
+        fhrs = round(float(rng.uniform(0.85, 3.65)), 2)
+        km_done = round(float(rng.uniform(18.0, 89.5)), 1)
+        ir_code = hotspot_codes[int(rng.integers(0, len(hotspot_codes)))]
+        crew = crew_by_reg[reg][int(rng.integers(0, len(crew_by_reg[reg])))]
+        rows.append([
+            f"PAT_{pat_seq}", fdate.isoformat(), tail, base, reg, cid,
+            f"{fhrs:.2f}", f"{km_done:.1f}", ir_code, crew,
+        ])
+    rows.sort(key=lambda r: (r[1], r[0]))
+    _write_csv(
+        path,
+        ["patrol_id", "flight_date", "aircraft_reg", "base_airfield", "region_band",
+         "circuit_id", "flight_hours", "line_km_inspected", "ir_hotspot_code", "patrol_crew"],
+        rows,
+    )
+    return len(rows)
 
 
-def build_pack(target_dir):
-    os.makedirs(target_dir, exist_ok=True)
-    # Remove stale files so rebuild is always clean
-    for fn in os.listdir(target_dir):
-        fp = os.path.join(target_dir, fn)
-        if os.path.isfile(fp):
-            os.unlink(fp)
+def build_pack(out_dir=None, seed=WD.SEED):
+    out_dir = os.path.abspath(out_dir) if out_dir else WD.TARGET_DIR
+    os.makedirs(out_dir, exist_ok=True)
+    worlds = WD.build_worlds(seed=seed)
+    w1, w2, w3 = worlds["w1"], worlds["w2"], worlds["w3"]
+    scada_load, scada_gen = worlds["scada_load"], worlds["scada_gen"]
+    corr_meta = worlds["corr_meta"]
+    met_dates, met_frost, met_gust = worlds["met_dates"], worlds["met_frost"], worlds["met_gust"]
+    cogen_meta = worlds["cogen_meta"]
+    cal = w2["cal"]
 
-    w1 = core.s1_world()
-    w2 = core.s2_world()
-    w3 = core.s3_world()
+    rng_mess = np.random.default_rng([seed, 777])
+    counts = {}
 
-    _build_system1(target_dir, w1)
-    _build_system2(target_dir, w2)
-    _build_system3(target_dir, w3)
-    _build_distractors(target_dir)
-    docs.write_rs2027_pdf(target_dir)
-    postprocess.own_mtimes(target_dir, fallback=_csv_fallback_map())
-    return sorted(os.listdir(target_dir))
+    # 1. operating_calendar_fy24_fy28.csv (261 rows)
+    cal_rows = []
+    week_start_lookup = {}
+    period_dates_lookup = {}
+    for fy in range(2023, 2028):
+        st, nw = cal[fy]
+        fyl = WD.fy_label(fy)
+        for wk in range(1, nw + 1):
+            ws = st + dt.timedelta(days=7 * (wk - 1))
+            we = ws + dt.timedelta(days=6)
+            pc = _period_code_for_week(wk, nw)
+            cal_rows.append([fyl, wk, pc, ws.isoformat(), we.isoformat(), 7])
+            week_start_lookup[(fy, wk)] = ws
+        for pi, w0 in enumerate(WD.PERIOD_W0):
+            p_st = st + dt.timedelta(days=7 * (w0 - 1))
+            period_dates_lookup[(fy, pi)] = [p_st + dt.timedelta(days=k) for k in range(28)]
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["op_cal"]),
+        ["op_year", "op_week", "period_code", "week_start_date", "week_end_date", "n_days"],
+        cal_rows,
+    )
+    counts["op_cal"] = len(cal_rows)
+
+    # 2. hv_corridor_register.csv (420 rows; NO r_c or polarity column!)
+    reg_order = rng_mess.permutation(w1["n_c"])
+    corr_reg_rows = []
+    for ci in reg_order:
+        corr_reg_rows.append([
+            corr_meta["circuit_ids"][ci],
+            corr_meta["corridor_names"][ci],
+            corr_meta["region_bands"][ci],
+            int(w1["volt_kv"][ci]),
+            f"{w1['length_km'][ci]:.2f}",
+            f"{w1['rating_mw'][ci]:.2f}",
+            corr_meta["commissioned_dates"][ci].isoformat(),
+        ])
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["corridor_reg"]),
+        ["circuit_id", "corridor_name", "region_band", "voltage_kv", "length_km",
+         "thermal_rating_mw", "commissioned_date"],
+        corr_reg_rows,
+    )
+    counts["corridor_reg"] = len(corr_reg_rows)
+
+    # 3. hv_bus_scada_weekly_fy24_fy27.csv (33,600 clean + ~650 Layer-1 mess rows -> ~34,250 rows)
+    scada_rows = []
+    sc_seq = 510042
+    winter_slots = []
+    for fy in WD.HIST_FYS:
+        for wk in range(31, 51):  # 20 winter weeks per year -> 80 weeks total
+            winter_slots.append((fy, wk, week_start_lookup[(fy, wk)]))
+    assert len(winter_slots) == 80
+
+    clean_scada = []
+    for w_idx, (fy, wk, ws_d) in enumerate(winter_slots):
+        fyl = WD.fy_label(fy)
+        for ci in range(w1["n_c"]):
+            sc_seq += int(rng_mess.integers(2, 9))
+            rid = f"SCW_{sc_seq}"
+            cid = _mess_key(corr_meta["circuit_ids"][ci], rng_mess, prob=0.014)
+            dstr = _fmt_date(ws_d, rng_mess, uk_prob=0.11)
+            row = [
+                rid, fyl, wk, dstr, cid,
+                f"{scada_load[ci, w_idx]:.2f}",
+                f"{scada_gen[ci, w_idx]:.2f}",
+                "ACTIVE",
+            ]
+            clean_scada.append(row)
+    scada_rows.extend(clean_scada)
+
+    # Exact duplicates (retransmitted batches with same numeric values)
+    dup_idx = rng_mess.choice(len(clean_scada), size=412, replace=False)
+    for di in dup_idx:
+        r = list(clean_scada[di])
+        # Occasionally reformat date or casing on the duplicate retransmission
+        if rng_mess.random() < 0.35:
+            r[4] = r[4].strip().lower()
+        scada_rows.append(r)
+
+    # Cancelled/test telemetry rows (excluded per Brief Section 6)
+    for _ in range(238):
+        sc_seq += int(rng_mess.integers(3, 14))
+        w_idx = int(rng_mess.integers(0, 80))
+        fy, wk, ws_d = winter_slots[w_idx]
+        ci = int(rng_mess.integers(0, w1["n_c"]))
+        st_lbl = "CANCELLED_TEST" if rng_mess.random() < 0.6 else "TEST_SWITCH"
+        scada_rows.append([
+            f"SCW_{sc_seq}", WD.fy_label(fy), wk, _fmt_date(ws_d, rng_mess, uk_prob=0.12),
+            corr_meta["circuit_ids"][ci],
+            f"{rng_mess.uniform(5.0, 95.0):.2f}",
+            f"{rng_mess.uniform(5.0, 95.0):.2f}",
+            st_lbl,
+        ])
+    # Shuffle slightly inside each year-week block to reflect async SCADA batch ingestion
+    order_sc = rng_mess.permutation(len(scada_rows))
+    scada_rows = [scada_rows[i] for i in order_sc]
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["scada"]),
+        ["scada_record_id", "op_year", "op_week", "week_start_date", "circuit_id",
+         "bus_load_mw", "bus_gen_mw", "record_status"],
+        scada_rows,
+    )
+    counts["scada"] = len(scada_rows)
+
+    # 4. corridor_outages_fy24_fy27.csv (8,400 clean + ~180 Layer-1 mess rows)
+    co_clean = []
+    co_seq = 20411
+    for i in range(len(w1["y_mwh_p"])):
+        co_seq += int(rng_mess.integers(2, 11))
+        ci = int(w1["c_p"][i])
+        fy = int(w1["fy_p"][i])
+        pi = int(w1["per_p"][i])
+        co_clean.append([
+            f"COR_{co_seq}",
+            WD.fy_label(fy),
+            WD.PERIODS[pi],
+            _mess_key(corr_meta["circuit_ids"][ci], rng_mess, prob=0.015),
+            f"{w1['delta_p'][i]:.4f}",
+            f"{w1['y_mwh_p'][i]:.4f}",
+            "ACTIVE",
+        ])
+    co_rows = list(co_clean)
+    for di in rng_mess.choice(len(co_clean), size=112, replace=False):
+        co_rows.append(list(co_clean[di]))
+    for _ in range(68):
+        co_seq += int(rng_mess.integers(3, 15))
+        ci = int(rng_mess.integers(0, w1["n_c"]))
+        fy = int(rng_mess.choice(WD.HIST_FYS))
+        pi = int(rng_mess.integers(0, len(WD.PERIODS)))
+        st_lbl = "CANCELLED" if rng_mess.random() < 0.55 else "TEST_SWITCH"
+        co_rows.append([
+            f"COR_{co_seq}", WD.fy_label(fy), WD.PERIODS[pi], corr_meta["circuit_ids"][ci],
+            f"{rng_mess.uniform(-0.18, 0.18):.4f}", f"{rng_mess.uniform(0.05, 4.50):.4f}", st_lbl,
+        ])
+    co_rows = [co_rows[i] for i in rng_mess.permutation(len(co_rows))]
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["corridor_out"]),
+        ["outage_record_id", "op_year", "period_code", "circuit_id",
+         "transfer_shift", "thermal_eue_mwh", "record_status"],
+        co_rows,
+    )
+    counts["corridor_out"] = len(co_rows)
+
+    # 5. winter28_corridor_transfer_outlook.csv (2,100 rows)
+    plan_c_rows = []
+    for i in range(len(w1["c_28"])):
+        ci = int(w1["c_28"][i])
+        pi = int(w1["per_28"][i])
+        plan_c_rows.append([
+            WD.fy_label(WD.TARGET_FY),
+            WD.PERIODS[pi],
+            corr_meta["circuit_ids"][ci],
+            f"{w1['delta_28'][i]:.4f}",
+        ])
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["corridor_plan"]),
+        ["op_year", "period_code", "circuit_id", "transfer_shift"],
+        plan_c_rows,
+    )
+    counts["corridor_plan"] = len(plan_c_rows)
+
+    # 6. noncorridor_outages_weekly_fy24_fy27.csv (836 clean + 24 Layer-1 mess rows; NO daily dates!)
+    nc_clean = []
+    nc_seq = 9104
+    for r in w2["hist_weeks"]:
+        fyl = WD.fy_label(r["fy"])
+        for bi, rband in enumerate(WD.REGION_BANDS):
+            nc_seq += int(rng_mess.integers(2, 13))
+            nc_clean.append([
+                f"NCO_{nc_seq}", fyl, r["w"], rband, f"{r['band_y'][bi]:.3f}", "ACTIVE",
+            ])
+    nc_rows = list(nc_clean)
+    for di in rng_mess.choice(len(nc_clean), size=14, replace=False):
+        nc_rows.append(list(nc_clean[di]))
+    for _ in range(10):
+        nc_seq += int(rng_mess.integers(3, 17))
+        rr = w2["hist_weeks"][int(rng_mess.integers(0, len(w2["hist_weeks"])))]
+        rband = WD.REGION_BANDS[int(rng_mess.integers(0, len(WD.REGION_BANDS)))]
+        st_lbl = "CANCELLED" if rng_mess.random() < 0.5 else "TEST_ENTRY"
+        nc_rows.append([
+            f"NCO_{nc_seq}", WD.fy_label(rr["fy"]), rr["w"], rband,
+            f"{rng_mess.uniform(5.0, 48.0):.3f}", st_lbl,
+        ])
+    nc_rows = [nc_rows[i] for i in rng_mess.permutation(len(nc_rows))]
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["noncorr_out"]),
+        ["archive_id", "op_year", "op_week", "region_band", "forced_outage_mwh", "record_status"],
+        nc_rows,
+    )
+    counts["noncorr_out"] = len(nc_rows)
+
+    # 7. scotland_met_daily_1997_2027.csv (43,832 clean + 120 Layer-1 mess rows -> 43,952 rows, chronologically interleaved)
+    met_clean = []
+    met_tagged = []
+    for di, d in enumerate(met_dates):
+        for zi, rband in enumerate(WD.REGION_BANDS):
+            dstr = _fmt_date(d, rng_mess, uk_prob=0.06)
+            row = [
+                dstr, rband, f"{met_frost[di, zi]:.2f}", f"{met_gust[di, zi]:.2f}", "VALID",
+            ]
+            met_clean.append(row)
+            met_tagged.append((d, zi * 10, row))
+    for idx_d in rng_mess.choice(len(met_clean), size=74, replace=False):
+        idx_i = int(idx_d)
+        met_tagged.append((met_dates[idx_i // 4], (idx_i % 4) * 10 + 1, list(met_clean[idx_i])))
+    for _ in range(46):
+        di = int(rng_mess.integers(0, len(met_dates)))
+        zi = int(rng_mess.integers(0, 4))
+        st_lbl = "SENSOR_FAULT" if rng_mess.random() < 0.65 else "TEST_CAL"
+        d_bad = met_dates[di]
+        dstr_bad = _fmt_date(d_bad, rng_mess, uk_prob=0.10)
+        raw_f = float(rng_mess.uniform(0.0, 24.0))
+        raw_g = float(rng_mess.uniform(80.0, 125.0))
+        # Seasonally plausible out-of-range anomalies (zero frost in warm months; anemometer fault spikes year-round)
+        if d_bad.month in (5, 6, 7, 8, 9):
+            bad_f = 0.00
+        elif d_bad.month in (4, 10):
+            bad_f = round(raw_f * 0.20, 2)
+        else:
+            bad_f = round(float(met_frost[di, zi]) + 6.0 + 0.5 * raw_f, 2)
+        met_tagged.append((
+            d_bad,
+            zi * 10 + 2,
+            [dstr_bad, WD.REGION_BANDS[zi], f"{bad_f:.2f}", f"{raw_g:.2f}", st_lbl],
+        ))
+    met_tagged.sort(key=lambda item: (item[0], item[1]))
+    met_rows = [item[2] for item in met_tagged]
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["met_daily"]),
+        ["obs_date", "region_band", "frost_dd", "wind_gust_kt", "obs_status"],
+        met_rows,
+    )
+    counts["met_daily"] = len(met_rows)
+
+    # 8. bsp_register.csv (28 rows)
+    bsp_ids = [f"BSP_{i + 1:02d}" for i in range(w3["n_b"])]
+    bsp_reg_rows = []
+    for bi in rng_mess.permutation(w3["n_b"]):
+        nm, rband = WD.BSP_NAMES[bi]
+        bsp_reg_rows.append([
+            bsp_ids[bi], nm, rband,
+            f"{w3['bsp_load_mw'][bi]:.2f}",
+            f"{w3['bsp_weakness'][bi]:.4f}",
+            f"{w3['bsp_base_faults'][bi]:.4f}",
+        ])
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["bsp_reg"]),
+        ["bsp_id", "bsp_name", "region_band", "rated_load_mw", "bus_weakness_idx", "base_winter_fault_rate"],
+        bsp_reg_rows,
+    )
+    counts["bsp_reg"] = len(bsp_reg_rows)
+
+    # 9. bsp_soft_transfer_pilot_2024_2025.csv (2,240 clean + 50 aborted + 26 duplicates)
+    pil_clean = []
+    tr_seq = 61005
+    pil_start = dt.date(2024, 11, 4)
+    for i in range(len(w3["pil_bsp"])):
+        tr_seq += int(rng_mess.integers(2, 11))
+        bi = int(w3["pil_bsp"][i])
+        tdate = pil_start + dt.timedelta(days=int(rng_mess.integers(0, 138)))
+        arm = "ALS_FR" if int(w3["pil_arm"][i]) == 1 else "MANUAL"
+        pil_clean.append([
+            f"PLT_{tr_seq}", tdate.isoformat(), bsp_ids[bi], arm,
+            f"{w3['pil_load_fac'][i]:.4f}",
+            f"{w3['pil_sag'][i]:.4f}",
+            f"{w3['pil_eue_mwh'][i]:.4f}",
+            "COMPLETE",
+        ])
+    pil_rows = list(pil_clean)
+    for idx_d in rng_mess.choice(len(pil_clean), size=26, replace=False):
+        pil_rows.append(list(pil_clean[idx_d]))
+    for _ in range(50):
+        tr_seq += int(rng_mess.integers(3, 17))
+        bi = int(rng_mess.integers(0, w3["n_b"]))
+        tdate = pil_start + dt.timedelta(days=int(rng_mess.integers(0, 138)))
+        arm = "ALS_FR" if rng_mess.random() < 0.5 else "MANUAL"
+        pil_rows.append([
+            f"PLT_{tr_seq}", tdate.isoformat(), bsp_ids[bi], arm,
+            f"{rng_mess.uniform(0.65, 1.15):.4f}",
+            f"{rng_mess.uniform(0.01, 0.045):.4f}",
+            f"{rng_mess.uniform(0.4, 28.0):.4f}",
+            "ABORTED_TEST",
+        ])
+    pil_rows = [pil_rows[i] for i in rng_mess.permutation(len(pil_rows))]
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["bsp_pilot"]),
+        ["trial_id", "trial_date", "bsp_id", "switching_arm", "load_factor",
+         "bypass_sag_pu", "bsp_eue_mwh", "record_status"],
+        pil_rows,
+    )
+    counts["bsp_pilot"] = len(pil_rows)
+
+    # 10. bsp_live_winter_faults_fy24_fy27.csv (3,404 clean + 70 Layer-1 mess rows)
+    n_f = len(w3["lf_auto"])
+    fault_ids = []
+    fault_dates = []
+    flt_seq = 30114
+    lf_clean = []
+    for fi in range(n_f):
+        flt_seq += int(rng_mess.integers(3, 19))
+        fy = int(w3["lf_fy"][fi])
+        pi = int(w3["lf_per"][fi])
+        bi = int(w3["lf_bsp"][fi])
+        p_days = period_dates_lookup[(fy, pi)]
+        fd = p_days[int(rng_mess.integers(0, len(p_days)))]
+        fid = f"FLT{str(fy + 1)[-2:]}_{flt_seq}"
+        fault_ids.append(fid)
+        fault_dates.append(fd)
+        mode = "AUTO_RECLOSE" if int(w3["lf_auto"][fi]) == 1 else "MANUAL"
+        lf_clean.append([
+            fid, _fmt_date(fd, rng_mess, uk_prob=0.10), WD.fy_label(fy), WD.PERIODS[pi],
+            _mess_key(bsp_ids[bi], rng_mess, prob=0.014), mode,
+            f"{w3['lf_wind'][fi]:.4f}", f"{w3['lf_chp'][fi]:.4f}",
+            f"{w3['lf_sag'][fi]:.4f}", f"{w3['lf_bsp_mwh'][fi]:.4f}", "ACTIVE",
+        ])
+    lf_rows = list(lf_clean)
+    for idx_d in rng_mess.choice(len(lf_clean), size=42, replace=False):
+        lf_rows.append(list(lf_clean[idx_d]))
+
+    cancelled_fault_meta = []
+    for _ in range(28):
+        flt_seq += int(rng_mess.integers(5, 23))
+        fy = int(rng_mess.choice(WD.HIST_FYS))
+        pi = int(rng_mess.integers(0, len(WD.PERIODS)))
+        bi = int(rng_mess.integers(0, w3["n_b"]))
+        p_days = period_dates_lookup[(fy, pi)]
+        fd = p_days[int(rng_mess.integers(0, len(p_days)))]
+        fid = f"FLT{str(fy + 1)[-2:]}_{flt_seq}"
+        st_lbl = "CANCELLED" if rng_mess.random() < 0.55 else "TEST_SWITCH"
+        mode = "AUTO_RECLOSE" if rng_mess.random() < 0.45 else "MANUAL"
+        lf_rows.append([
+            fid, _fmt_date(fd, rng_mess, uk_prob=0.10), WD.fy_label(fy), WD.PERIODS[pi],
+            bsp_ids[bi], mode,
+            f"{rng_mess.uniform(0.20, 0.85):.4f}", f"{rng_mess.uniform(0.40, 0.92):.4f}",
+            f"{rng_mess.uniform(0.08, 0.72):.4f}", f"{rng_mess.uniform(1.0, 24.0):.4f}", st_lbl,
+        ])
+        cancelled_fault_meta.append((fid, fd, bi, st_lbl))
+
+    lf_rows = [lf_rows[i] for i in rng_mess.permutation(len(lf_rows))]
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["bsp_live"]),
+        ["fault_id", "fault_date", "op_year", "period_code", "bsp_id", "switching_mode",
+         "wind_share", "chp_load_factor", "voltage_sag_pu", "bsp_eue_mwh", "record_status"],
+        lf_rows,
+    )
+    counts["bsp_live"] = len(lf_rows)
+
+    # 11. dno_embedded_cogen_register.csv (196 rows)
+    cg_reg_rows = []
+    for gi in rng_mess.permutation(len(w3["g_bsp"])):
+        bi = int(w3["g_bsp"][gi])
+        rk = int(w3["g_relay"][gi])
+        cg_reg_rows.append([
+            cogen_meta["cogen_ids"][gi],
+            bsp_ids[bi],
+            cogen_meta["site_names"][gi],
+            cogen_meta["sectors"][gi],
+            WD.RELAY_CLASSES[rk],
+            f"{w3['g_mw'][gi]:.4f}",
+        ])
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["cogen_reg"]),
+        ["cogen_id", "bsp_id", "site_name", "sector", "relay_class", "rated_mw"],
+        cg_reg_rows,
+    )
+    counts["cogen_reg"] = len(cg_reg_rows)
+
+    # 12. dno_embedded_cogen_fault_log_fy24_fy27.csv (23,828 clean + ~420 Layer-1 mess rows -> ~24,250 rows)
+    cg_clean = []
+    log_seq = 801023
+    for i in range(len(w3["cg_trip"])):
+        log_seq += int(rng_mess.integers(2, 9))
+        fi = int(w3["cg_fault_idx"][i])
+        gi = int(w3["cg_id"][i])
+        bi = int(w3["cg_bsp"][i])
+        cg_clean.append([
+            f"DLOG_{log_seq}",
+            fault_ids[fi],
+            _fmt_date(fault_dates[fi], rng_mess, uk_prob=0.10),
+            _mess_key(cogen_meta["cogen_ids"][gi], rng_mess, prob=0.015),
+            _mess_key(bsp_ids[bi], rng_mess, prob=0.012),
+            int(w3["cg_trip"][i]),
+            f"{w3['cg_mwh'][i]:.4f}",
+            "ACTIVE",
+        ])
+    cg_rows = list(cg_clean)
+    for idx_d in rng_mess.choice(len(cg_clean), size=236, replace=False):
+        r = list(cg_clean[idx_d])
+        if rng_mess.random() < 0.30:
+            r[3] = r[3].strip().lower()
+        cg_rows.append(r)
+
+    # Add corresponding cancelled/test rows for the cancelled live faults (28 * 7 = 196 rows)
+    for fid, fd, bi, st_lbl in cancelled_fault_meta:
+        g_ids = np.where(w3["g_bsp"] == bi)[0]
+        for gi in g_ids:
+            log_seq += int(rng_mess.integers(2, 11))
+            tr_v = int(rng_mess.random() < 0.35)
+            mwh_v = round(float(rng_mess.uniform(0.3, 2.8)), 4) if tr_v else 0.0
+            cg_rows.append([
+                f"DLOG_{log_seq}", fid, _fmt_date(fd, rng_mess, uk_prob=0.10),
+                cogen_meta["cogen_ids"][int(gi)], bsp_ids[bi], tr_v, f"{mwh_v:.4f}", st_lbl,
+            ])
+
+    cg_rows = [cg_rows[i] for i in rng_mess.permutation(len(cg_rows))]
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["cogen_log"]),
+        ["log_entry_id", "fault_id", "fault_date", "cogen_id", "bsp_id",
+         "relay_tripped", "restart_outage_mwh", "record_status"],
+        cg_rows,
+    )
+    counts["cogen_log"] = len(cg_rows)
+
+    # 13. winter28_bsp_operating_outlook.csv (140 rows)
+    bsp_plan_rows = []
+    for pi, pcode in enumerate(WD.PERIODS):
+        for bi in range(w3["n_b"]):
+            bsp_plan_rows.append([
+                WD.fy_label(WD.TARGET_FY),
+                pcode,
+                bsp_ids[bi],
+                f"{w3['faults_28'][pi, bi]:.4f}",
+                f"{w3['load_fac_28'][pi]:.4f}",
+                f"{core.S3_WIND_SHARE_28[pi]:.4f}",
+                f"{core.S3_CHP_LOAD_28[pi]:.4f}",
+            ])
+    _write_csv(
+        os.path.join(out_dir, WD.FILES["bsp_plan"]),
+        ["op_year", "period_code", "bsp_id", "expected_faults", "load_factor",
+         "wind_share", "chp_load_factor"],
+        bsp_plan_rows,
+    )
+    counts["bsp_plan"] = len(bsp_plan_rows)
+
+    # 14-15. Two unlabelled distractors
+    _build_oil_inventory_xlsx(os.path.join(out_dir, WD.FILES["oil_inv"]), corr_meta, seed=seed)
+    counts["oil_inv"] = 1
+    counts["heli_log"] = _build_helicopter_patrol_csv(os.path.join(out_dir, WD.FILES["heli_log"]), corr_meta, seed=seed)
+
+    return counts
 
 
 if __name__ == "__main__":
-    tdir = os.path.join(os.path.dirname(HERE), "target")
-    files = build_pack(tdir)
-    print(f"Built {len(files)} files in {tdir}:")
-    for fn in files:
-        print(f"  {fn:45s} {os.path.getsize(os.path.join(tdir, fn)):>11,} bytes")
+    info = build_pack()
+    print("Pack CSV/XLSX counts:", info)
