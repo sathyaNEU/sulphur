@@ -6,7 +6,7 @@
  "stage": 2,
  "stage_name": "design",
  "updated": "2026-12-12",
- "architecture": 15,
+ "architecture": 16,
  "loops": 0,
  "returned": [
   {
@@ -120,7 +120,7 @@
    "commit": ""
   }
  ],
- "resume": "/build task6 from 2",
+ "resume": "/build task6 from 3",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -873,5 +873,6 @@
   "heart": "pre-pull WARN exit 0 (0 BLOCK on 8da21bf); post-pull 654b459 H31 BLOCK on 6 recency-window axis bans only (ban.answer_shape, ban.shape, ban.role, ban.forcing_event vs task22 v9; ban.artifact, ban.org_family vs ag_task12 v7) from parallel sessions pushed 7m after DRAWN 8da21bf with earlier local registered timestamps; max driver sim 0.08",
   "surface": "PASS exit 0 post-pull 654b459 (0/6 house-template tells; 0 promoted pairs across 50 builds; max surface sim 0.100)",
   "nearest": "task2 surface 0.100; task33 driver 0.08; skeleton severity none against all builds and client examples"
- }
+ },
+ "drawn_gates": "core.py CORE PASS level 5 (seed 61601, 0/1728 Cartesian flips, worst margin 1.01 EUR/kt, 5/5 seeds exact call, reflex/rigorous/run routes all 10/100); guard.py check 0 BLOCK; skeleton.py check 0 BLOCK (0 closed, 0 approved); voice-check.py 0 FAIL 0 WARN; precut.py 101 checks 0 FAIL"
 }

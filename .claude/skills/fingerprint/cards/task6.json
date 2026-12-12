@@ -1,101 +1,99 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v15",
+  "architecture": "v16",
   "drawn": "2026-12-12",
   "domain": "general-statistics-data-science",
   "subdomain": "exploratory-data-analysis-distribution-assessment",
   "client_domain": "general-statistics-data-science",
-  "niche": "Danube Industrial Systems Mutual FY2028 Austrian industrial process-equipment reliability loss distribution assessment and three-tier retention versus reinsurance cession call",
+  "niche": "Pohjola Massatutkimus Oy 2026 Finnish industrial bulk-mineral contract quality-guarantee surcharge dial setting across six processed mineral streams",
   "objective": "descriptive-distribution",
-  "shape": "14",
-  "answer_shape": "distribution-cut",
-  "weight": "validation",
-  "decision_type": "go_hold_or_stop",
-  "answer_unit": "named_option",
-  "scoring_unit": "per active unit per period",
-  "answer": "For FY2028 under Danube Industrial Systems Mutual retention bands (< EUR 265k Retain, EUR 265k to < EUR 365k Co-Insure, >= EUR 365k Cede per 1,000 unit-years), place Cryogenic Valves (EUR 433.4k), Hydraulic Actuators (EUR 426.1k), and Centrifugal Pumps (EUR 417.7k) in Full Reinsurance Cession; place Pressure Manifolds (EUR 320.7k) in 50% Quota-Share Co-Insurance; and Retain Optical Encoders (EUR 228.7k), Compressor Trains (EUR 211.9k), and Switchgear Breakers (EUR 209.7k) under self-insurance.",
-  "answer_source": "task6/generator/results.py and task6/submission.md, seed 61501",
+  "shape": "04",
+  "answer_shape": "defined-metric",
+  "weight": "measurement",
+  "decision_type": "dial_setting",
+  "answer_unit": "currency",
+  "scoring_unit": "per certified output",
+  "answer": "Set the 2026 contractual quality-guarantee surcharge dials across Pohjola Massatutkimus Oy six bulk mineral streams (< EUR 12 -> EUR 12/kt, [12, 18) -> EUR 18/kt, [18, 24) -> EUR 24/kt, >= EUR 24 -> EUR 30/kt on unrounded composite exposure E_g) to EUR 30/kt for Dolomite Gravel (EUR 27.23/kt) and Talc Powder (EUR 26.60/kt), EUR 24/kt for Quartz Sand (EUR 21.20/kt), and EUR 18/kt for Apatite Concentrate (EUR 15.73/kt), Olivine Grit (EUR 14.88/kt), and Feldspar Fines (EUR 14.57/kt).",
+  "answer_source": "task6/generator/core.py, seed 61601",
   "gap": [
-    "time",
-    "population"
+    "objective",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
+    "G7",
     "G17",
-    "G12",
     "G14"
   ],
   "gate_g": "method_or_model_selection",
   "calibration_form": "none",
-  "stump_strategy": "informative_censoring",
+  "stump_strategy": "composition_mix",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "planning_thread",
+  "context_artifact": "operations_log",
   "stump_class": "analytical",
-  "analyst_test": "After reconciling all 2024-2026 engineering records and reading the FY2028 underwriting basis literally, a careful hurried analyst applies Voronoi half-intervals, LOCF, or non-informative CTMC to irregular diagnostic visits without fitting opposite-signed state-dependent arrival rates (collapsing Hydraulic Actuators degraded occupancy from 405.0 to 191.8 and inflating Switchgear Breakers from 102.0 to 274.2), fits pooled interval-censored LogNormal MLE or empirical balanced shares to 3-edition rotated loss appraisals without inverting starting-point pull and (1-gamma) dispersion compression (collapsing Cryogenic Valves from 320.6 to 183.8 and inflating Optical Encoders from 38.2 to 85.0), and fits a CV-winning in-window servicing ramp plus per-class non-service load spline without reconstructing dormant residual backlog released on high-load surge days (collapsing Centrifugal Pumps SLA excess from 380.7 to 54.2 and inflating Compressor Trains from 40.8 to 326.8), misclassifying six of seven equipment classes (10/100 on v6 rubric).",
-  "domain_test": "Every graded step is a core statistical distribution estimation problem: continuous-time 2-state Markov-modulated Poisson process occupancy deconvolution under state-dependent observation intensity, multi-arm randomized bracketed appraisal mean and (1-gamma) dispersion decompression for upper-tail exceedance, and nonlinear latent cycle-backlog surge-release modeling for expected daily tail excess above an operational SLA tolerance.",
+  "analyst_test": "After cleaning all January 2023 through September 2025 mineral-processing records and reading the 2026 tariff specification literally, a careful hurried analyst evaluates commercial barge impurity rejection rates by raw empirical exceedance or lot-level block resampling without decomposing lot-level variance from multi-spear composite probe noise across sampling logs (pushing Feldspar Fines above EUR 18/kt empirically or below EUR 12/kt under block resampling), forecasts 2026 stale-certificate fallback hours by historical averages or linear TTL regression without deconvolving left-truncated upstream analyzer outage renewals across historical cache-validity regimes (collapsing Dolomite Gravel below EUR 24/kt and mispricing Olivine Grit and Apatite Concentrate), and projects 2026 chute contamination rates from bulk daily contaminant and density regressions onto 2026 quarry bench assays whose 1D marginal distributions are unchanged without recovering each silo chute's vertical density-stratum receptor weights from batch kiln records (collapsing Talc Powder below EUR 24/kt and inverting Apatite Concentrate and Olivine Grit), mispricing five of six streams (10/100 on v6 rubric).",
+  "domain_test": "Every independent step is a core statistical distribution estimation problem: heteroskedastic variance-component change-of-support deconvolution for upper-tail exceedance, left-truncated renewal-process survival and excess-time maximum likelihood estimation under shifted censoring thresholds, and stratified continuous-density receptor mixing recovery under marginal-preserving joint distribution shift.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:mmpp_state_dependent_occupancy_three_arm_anchoring_decompression_and_dormant_cycle_surge_sla_excess",
+  "layer2_pattern": "own:multi_spear_variance_component_support_cache_ttl_renewal_deconvolution_and_silo_density_stratum_mixing",
   "layer1": [
-    "asynchronous duplicate diagnostic inspection and claim-appraisal ingestion rows spaced across batch uploads",
-    "mixed Austrian DD.MM.YYYY and ISO YYYY-MM-DD timestamps plus trailing whitespace and UTF-8 BOM in auxiliary logs",
-    "superseded preliminary servicing timetable revision rows stamped by revision timestamp in fy2028_servicing_timetable.csv"
+    "asynchronous duplicate laboratory assay, fallback-spell, and kiln-batch ingestion rows across shift exports",
+    "mixed Finnish DD.MM.YYYY and ISO YYYY-MM-DD timestamps, trailing spaces, and UTF-8 BOM in operational logs",
+    "superseded preliminary 2026 operating parameter rows flagged by ratification timestamp in the controller schedule"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "compliance_or_audit",
-  "forum": "trustees_or_governors",
-  "forcing_event": "purchase_order_or_contract",
-  "org_family": "cooperative_or_member_body",
+  "role_family": "statistical_office_head",
+  "forum": "customer_or_counterparty",
+  "forcing_event": "audit_or_inspection",
+  "org_family": "manufacturer",
   "world": {
-    "geography": "Austria (Linz and Vienna; fictional Danube Industrial Systems Mutual GmbH)",
+    "geography": "Finland (Tampere and Turku; fictional Pohjola Massatutkimus Oy)",
     "currency": "EUR",
-    "org_type": "Austrian industrial process-equipment engineering assurance mutual covering seven industrial equipment classes",
+    "org_type": "Finnish industrial bulk-mineral processing and bulk-shipment quality assurance manufacturer serving six mineral product streams",
     "invented_names": [
-      "Danube Industrial Systems Mutual GmbH",
-      "Danube FY2028 Underwriting Basis",
-      "Hydraulic Actuators",
-      "Switchgear Breakers",
-      "Cryogenic Valves",
-      "Optical Encoders",
-      "Centrifugal Pumps",
-      "Compressor Trains",
-      "Pressure Manifolds"
+      "Pohjola Massatutkimus Oy",
+      "Quartz Sand",
+      "Feldspar Fines",
+      "Dolomite Gravel",
+      "Olivine Grit",
+      "Talc Powder",
+      "Apatite Concentrate"
     ],
     "people": [
-      "Markus Eberl",
-      "Anja Pock",
-      "Marvin Stock",
-      "Veronika Amon",
-      "Paulina Oberndorfer",
-      "Max Jungwirth",
-      "Patrik Walder"
+      "Reino Voutilainen",
+      "Birgitta Koistinen",
+      "Aapo Väisänen",
+      "Liisa Koski",
+      "Airi Myllymäki",
+      "Jani Lappalainen",
+      "Tapio Karvinen"
     ]
   },
   "spine": {
-    "file": "field_diagnostic_inspections_2024_2026.csv",
-    "rows": 46423,
-    "entity": "one row is one irregular field diagnostic visit on an insured industrial equipment unit with timestamp and instantaneous operating condition",
-    "grain": "equipment_unit x inspection_timestamp",
+    "file": "lot_impurity_assays_2023_2025.csv",
+    "rows": 54000,
+    "entity": "one row is one shipped 64-tonne barge lot composite laboratory impurity assay reading for one mineral stream",
+    "grain": "mineral_stream x barge_lot_id",
     "source": "synthetic"
   },
   "deliverables": [
-    "danube_fy2028_reliability_model.xlsx",
-    "danube_fy2028_committee_briefing.pptx"
+    "pohjola_2026_surcharge_dials.json",
+    "pohjola_2026_distribution_workbook.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "what",
+  "question_form": "how-much",
   "shell": {
     "question form": "what",
     "second-sentence opener": "under",
     "deliverable set": "pptx+xlsx"
   },
-  "driver": "Assigning Danube Industrial Systems Mutual seven Austrian process-equipment classes to FY2028 self-insured retention, quota-share co-insurance, or full reinsurance cession requires deconvolving three distinct statistical processes whose conventional estimators pass in-file checks yet invert six of seven tiers. On diagnostic maintenance visits, irregular event-driven inspections arrive at opposite-signed state-dependent Poisson rates while unvisited active equipment stays in scope, so Voronoi half-intervals, forward-fill LOCF, observed-window weighting, and non-informative Markov chains agree closely while reversing degraded occupancy on Hydraulic Actuators and Switchgear Breakers. On preliminary claim valuations, rotating three opening-reference appraisal worksheets shifts log-severity toward each worksheet benchmark and shrinks within-edition variance by one minus the class pull, so empirical balanced shares, middle-edition cuts, edition fixed effects, and mean-only adjustments invert upper-tail exceedance on Cryogenic Valves and Optical Encoders. On scheduled servicing logs, shortened overhaul windows reduce immediate disruption while depositing an uncounted dormant carryover stock that remains quiet on ordinary days and discharges with physical depletion only on high-load surge days above the daily SLA limit, so per-class load splines invert Centrifugal Pumps and Compressor Trains when FY2028 servicing schedules reverse.",
-  "driver_concrete": "Danube Industrial Systems Mutual places Cryogenic Valves (EUR 433.4k per 1,000 unit-years), Hydraulic Actuators (EUR 426.1k), and Centrifugal Pumps (EUR 417.7k) in Full Cession (>= EUR 365k), Pressure Manifolds (EUR 320.7k) in 50% Co-Insurance (EUR 265k to < EUR 365k), and Optical Encoders (EUR 228.7k), Compressor Trains (EUR 211.9k), and Switchgear Breakers (EUR 209.7k) in Self-Insured Retention (< EUR 265k) by fitting per-class continuous-time 2-state MMPP occupancy (Hydraulic Actuators 405.0 vs Switchgear Breakers 102.0 per 1,000 unit-days), 3-edition starting-point anchoring mean-and-SD decompression (Cryogenic Valves 320.6 vs Optical Encoders 38.2 per 1,000 claims), and dormant cycle-backlog surge-release SLA-excess modeling (Centrifugal Pumps 380.7 vs Compressor Trains 40.8 annual excess hours).",
-  "stump": "Three all-hard genuinely open statistical distribution stumps (S1 2-state continuous-time MMPP occupancy under opposite-signed state-dependent inspection intensity opening Hydraulic Actuators and trapping Switchgear Breakers; S2 3-edition independently rotated bracketed appraisal anchoring mean and (1-gamma) dispersion decompression opening Cryogenic Valves and trapping Optical Encoders; S3 uncounted dormant servicing-cycle backlog releasing with depletion on high-load surge days above the 2.0-hour SLA tolerance opening Centrifugal Pumps and trapping Compressor Trains; Pressure Manifolds guards over-correction on all three); reflex, rigorous, and calibrated routes earn 10/100 (cutoff/generous 18/100, hedge 27/100).",
+  "driver": "Setting Pohjola Massatutkimus Oy 2026 contractual quality-guarantee surcharge dials across six Finnish bulk mineral streams requires deconvolving three distinct statistical distributions whose conventional estimators pass routine diagnostics while mispricing five of six streams. First, historical barge laboratory assays homogenize varying numbers of 2-kg sampling spears recorded in a separate field sampling log with zero mean shift, so raw empirical exceedances and single-file lot block-resampling confound between-lot variance with within-lot probe noise and miss true commercial barge-lot rejection rates in opposite directions across Feldspar Fines, Quartz Sand, and Dolomite Gravel. Second, inline blending controllers serve cached quality certificates during upstream analyzer outages and log stale-certificate fallback spells only for outage duration past the active cache validity timer recorded in controller configuration history, left-truncating short outages so historical averages, linear TTL regressions, and untruncated duration fits misstate nonlinear 2026 exposure under ratified timer changes on Dolomite Gravel, Olivine Grit, and Apatite Concentrate. Third, daily silo discharge quality correlates closely with daily bulk quarry contaminant in 2023 to 2025 while each stream chute draws selectively from a specific vertical bulk-density stratum of incoming kiln batches, so bulk contaminant and density regressions predict no change against 2026 quarry bench assays whose one-dimensional marginal distributions are identical to history while their joint density-contaminant stratification reverses, mispricing Talc Powder, Apatite Concentrate, and Olivine Grit.",
+  "driver_concrete": "Pohjola Massatutkimus Oy sets 2026 quality-guarantee surcharge dials to EUR 30/kt for Dolomite Gravel (EUR 27.23/kt) and Talc Powder (EUR 26.60/kt), EUR 24/kt for Quartz Sand (EUR 21.20/kt), and EUR 18/kt for Apatite Concentrate (EUR 15.73/kt), Olivine Grit (EUR 14.88/kt), and Feldspar Fines (EUR 14.57/kt) by fitting per-stream heteroskedastic variance-component support models for true barge-lot impurity exceedance (> 14.0), left-truncated cache-TTL outage renewal MLEs for 2026 stale-certificate fallback hours, and vertical-silo density-stratum receptor mixing weights projected onto marginal-invariant 2026 quarry bench assays.",
+  "stump": "Three all-hard genuinely open statistical distribution stumps (S1 multi-spear probe variance-component barge-lot support deconvolution opening Feldspar Fines two-sided against empirical and L135 block-resampling; S2 left-truncated cache-TTL analyzer outage renewal deconvolution opening Dolomite Gravel and trapping Olivine Grit; S3 stratified vertical-silo density-layer receptor mixing under marginal-invariant 2026 quarry bench stratification reversal opening Talc Powder and trapping Apatite Concentrate); reflex, rigorous, calibrated, cutoff, generous, and hedge routes all earn 10/100.",
   "differentiation": {},
   "chain_signature": [
     "assembly-reconciliation",
@@ -105,8 +103,8 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 archive reconciliation; R2 Step 1 continuous-time degraded-state occupancy rate via 2-state MMPP MLE; R3 Step 2 unanchored severe-claim tail exceedance rate (> EUR 85k) via 3-edition anchoring decompression; R4 Step 3 FY2028 expected annual SLA-breach excess disruption hours (> 2.0 h/day) via dormant cycle-backlog surge-release model; R5 2026 chronological archive backtest suite F1-F3; R6 FY2028 three-tier Retain / Co-Insure / Cede underwriting call across all seven equipment classes",
-  "one_fact_test": "No single sentence rescues more than one-third of graded results or lands the call: naming state-dependent inspection intensity via pooled national arrival ratio or inverse-multiplicity weighting keeps 0% of Step 1 and misses Hydraulic Actuators and Switchgear Breakers; naming worksheet rotation via location-only debiasing without (1-gamma) dispersion decompression keeps 0% of Step 2 and misses Cryogenic Valves; naming compressed-cycle carryover via calendar-time exponential decay without surge-gated release keeps 0% of Step 3 and collapses Centrifugal Pumps SLA excess from 380.7 to 104.5.",
+  "results": "R1 archive reconciliation; R2 Step 1 true 64-tonne barge-lot impurity rejection rate (> 14.0 per 1,000 lots) via multi-spear variance-component deconvolution; R3 Step 2 2026 expected stale-certificate fallback hours (per 1,000 operating hours) via left-truncated cache-TTL outage renewal MLE; R4 Step 3 2026 expected chute contamination exceedance rate (per 1,000 kt) via stratified silo density-layer receptor mixing; R5 2025 chronological falsification checks F1-F3; R6 2026 contractual quality-guarantee surcharge dial call across all six mineral streams",
+  "one_fact_test": "No single sentence rescues more than one-third of graded results or lands the call: naming probe-count heteroskedasticity via pooled-ICC rescaling keeps 0% of Step 1 and misses Feldspar Fines, Quartz Sand, and Dolomite Gravel; naming cache-TTL truncation via untruncated duration fitting keeps 33% of Step 2 and drops Dolomite Gravel below EUR 24/kt; naming vertical density stratification via pooled cross-stream layer weights keeps 0% of Step 3 and collapses Talc Powder below EUR 24/kt.",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "lineage": [
@@ -219,6 +217,60 @@
       ],
       "decision_type": "ranked_slate_under_cap",
       "gate_g": "signal_vs_noise_or_hold"
+    },
+    {
+      "architecture": "v15",
+      "date": "2026-12-12",
+      "fate": "spent 2026-12-12: platform Response 1 cracked Step 1 full-window 2-state MMPP MLE (7/7, R173), Step 3 dormant servicing-cycle surge-release periodic steady-state model (7/7 fair, R174), and Step 2 3-edition log-shift MLE (0.00000000 NLL diff, R175), proving uncalibrated 3-arm anchoring cannot identify absolute location or (1-gamma) dispersion compression without a control arm; Holistic Audit v6 failed (score 1, not_pinned, 1.00 provisional / 0.60-0.66 post-pin counterfactual)",
+      "driver": "Assigning Danube Industrial Systems Mutual seven Austrian process-equipment classes to FY2028 self-insured retention, quota-share co-insurance, or full reinsurance cession requires deconvolving three distinct statistical processes whose conventional estimators pass in-file checks yet invert six of seven tiers. On diagnostic maintenance visits, irregular event-driven inspections arrive at opposite-signed state-dependent Poisson rates while unvisited active equipment stays in scope, so Voronoi half-intervals, forward-fill LOCF, observed-window weighting, and non-informative Markov chains agree closely while reversing degraded occupancy on Hydraulic Actuators and Switchgear Breakers. On preliminary claim valuations, rotating three opening-reference appraisal worksheets shifts log-severity toward each worksheet benchmark and shrinks within-edition variance by one minus the class pull, so empirical balanced shares, middle-edition cuts, edition fixed effects, and mean-only adjustments invert upper-tail exceedance on Cryogenic Valves and Optical Encoders. On scheduled servicing logs, shortened overhaul windows reduce immediate disruption while depositing an uncounted dormant carryover stock that remains quiet on ordinary days and discharges with physical depletion only on high-load surge days above the daily SLA limit, so per-class load splines invert Centrifugal Pumps and Compressor Trains when FY2028 servicing schedules reverse.",
+      "skeleton": {
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "uncounted_state_rebuilt_from_own_cycle",
+          "starting_point_anchoring",
+          "state_dependent_observation_intensity"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "naive_depends_on_what_it_should_not",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "one_pull_fitted_across_start_arms",
+          "joint_fit_of_recording_effects",
+          "replay_event_by_event",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "notes_file_or_email",
+          "decision_minute",
+          "reference_register",
+          "primary_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "unused_distractor"
+        ],
+        "mechanisms": [
+          "dormant_cycle_backlog_surge_release_sla_excess",
+          "three_arm_worksheet_anchoring_dispersion_decompression",
+          "opposite_signed_two_state_mmpp_inspection_occupancy"
+        ]
+      },
+      "gap": [
+        "time",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G17",
+        "G12",
+        "G14"
+      ],
+      "decision_type": "go_hold_or_stop",
+      "gate_g": "method_or_model_selection"
     }
   ],
   "lineage_shells": [
@@ -275,41 +327,45 @@
       "question form": "where",
       "second-sentence opener": "from",
       "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "under",
+      "deliverable set": "pptx+xlsx"
     }
   ],
   "skeleton": {
-    "decision_form": "go_hold_stop_on_figure",
+    "decision_form": "dial_or_cap_setting",
     "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "uncounted_state_rebuilt_from_own_cycle",
-      "starting_point_anchoring",
-      "state_dependent_observation_intensity"
+      "support_effect",
+      "served_state_outlives_source_failure",
+      "layered_receiving_body"
     ],
     "detection": [
+      "second_source_at_other_grain",
       "naive_ignores_what_it_should_depend_on",
-      "naive_depends_on_what_it_should_not",
       "back_test_on_held_out_period"
     ],
     "moves": [
-      "one_pull_fitted_across_start_arms",
-      "joint_fit_of_recording_effects",
-      "replay_event_by_event",
+      "variance_components",
+      "censored_survival_model",
+      "exposure_share_regression_unit_time_effects",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
+      "governing_standard",
       "notes_file_or_email",
-      "decision_minute",
-      "reference_register",
       "primary_record",
       "second_grain_source",
       "schedule_or_plan",
       "unused_distractor"
     ],
     "mechanisms": [
-      "dormant_cycle_backlog_surge_release_sla_excess",
-      "three_arm_worksheet_anchoring_dispersion_decompression",
-      "opposite_signed_two_state_mmpp_inspection_occupancy"
+      "multi_spear_probe_variance_component_barge_support_deconvolution",
+      "left_truncated_cache_ttl_outage_renewal_deconvolution",
+      "stratified_vertical_silo_density_layer_receptor_mixing"
     ]
   },
-  "registered": "2026-12-12T08:31:12Z"
+  "registered": "2026-12-12T20:51:08Z"
 }
