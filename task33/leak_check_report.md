@@ -4,11 +4,11 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: station, alp-klo, alp-mag, alp-sim, reflex, alp-alb, alp-bin, alp-eng, powerhouse, conductivity, golden, rigorous, in-window, hydropower, daily-mean, spline, misses, sub-daily, discharge, peaking, flushing, reference, splits, validation, non-flush
+Stump terms swept: nitrate, station, alp-klo, alp-mag, alp-sim, reflex, alp-alb, alp-bin, alp-eng, statutory, powerhouse, conductivity, golden, rigorous, in-window, hydropower, daily-mean, spline, misses, sub-daily, discharge, peaking, flushing, reference, splits
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `AHMI-WQM-2027_Statutory_Compliance_Standard.pdf`: 15 of 25 stump-paragraph terms appear (station, alp-klo, alp-mag, alp-sim, alp-alb, alp-bin); read whether the document names the move
-- **REVIEW** `AHMI_Cantonal_Filing_Notice_2026Q4.docx`: 10 of 25 stump-paragraph terms appear (station, alp-klo, alp-mag, alp-sim, alp-alb, alp-bin); read whether the document names the move
+- **REVIEW** `AHMI-WQM-2027_Statutory_Compliance_Standard.pdf`: 16 of 25 stump-paragraph terms appear (nitrate, station, alp-klo, alp-mag, alp-sim, alp-alb); read whether the document names the move
+- **REVIEW** `AHMI_Cantonal_Filing_Notice_2026Q4.docx`: 11 of 25 stump-paragraph terms appear (station, alp-klo, alp-mag, alp-sim, alp-alb, alp-bin); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 4, INFO 2)
 - **REVIEW** `AHMI-WQM-2027_Statutory_Compliance_Standard.pdf`: names 9 of 17 answer-set candidates beside numbers; confirm it does not rank them on the decision question

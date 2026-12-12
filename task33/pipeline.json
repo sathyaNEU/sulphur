@@ -190,6 +190,10 @@
   {
    "date": "2026-12-11",
    "event": "READY (architecture 6): Pass 1 leak-reader CLEAN and Pass 1 determinism-judge DETERMINISTIC (FIX_NOW) resolved in one generator pass (exact unbiased normalized Ch2 deconvolution ALP-BIN 279.60 / ALP-KLO 98.40, widened Ch3 bands covering joint_w2/joint_free/pb_only/5-7 across 7/7 stations, Rule 6 equations, Cover_Notice turbine ratio unit definition, PDF Sec 4.1/5.2 wording); rebuilt with 15/15 gates 0 FAIL (audit_containers PASS 0 FAIL 0 WARN, checks 177/177 PASS, verify 21/21 PASS, two byte-identical builds); Pass 2 leak-reader CLEAN and Pass 2 determinism-judge DETERMINISTIC / APPROVE (correctness: correct, Fix: none, 160/160 extended Sec 5.2 combinations holding 4-station FLAGGED call). target.zip 1dac562664583cac8be5b320f17b886c, task33_golden.zip c3eb1db968abc466637410a4530d2348."
+  },
+  {
+   "date": "2026-12-12",
+   "event": "prompt.txt rewritten on platform prompt-checker feedback (cut 3-threshold enumeration, ticker code, restatements, closing checklist, and AI-pattern phrases; 433 chars, voice-check 29/29 PASS draft & rewrite); all thresholds, 5-yr basis, APPROVED_2027, 48h TTL, SI hydraulics, and Sec 6.2 deliverables remain pinned in AHMI-WQM-2027_Statutory_Compliance_Standard.pdf; target.zip, golden ZIP, and submission.md unchanged; metadata.json descriptions cleaned of 340.0/650 literals so leak.py Sweep 13 stays CLEAN (0 LEAK)."
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -278,7 +282,7 @@
   "verdict": "WARN (template.chain_near against task29, repeat.deliverables against task39; 0 BLOCK); surface PASS"
  },
  "returned": [],
- "prompt_rewritten": false,
+ "prompt_rewritten": true,
  "architecture_4_record": {
   "core": {
    "file": "generator/core.py",
@@ -443,7 +447,7 @@
    "ahmi_inspectorate_briefing_2027.pptx"
   ],
   "md5": {
-   "prompt.txt": "b2be753334010fdb3cd46be758312300",
+   "prompt.txt": "46adbee14f46787eca5fc4f522c51a34",
    "target.zip": "1dac562664583cac8be5b320f17b886c",
    "task33_golden.zip": "c3eb1db968abc466637410a4530d2348",
    "submission.md": "8efc876bb7fb01add35491d316a66ad5"

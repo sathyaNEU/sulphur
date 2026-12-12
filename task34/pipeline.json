@@ -165,6 +165,10 @@
     {
       "date": "2026-12-11",
       "event": "READY (architecture 4): Pass 1 isolated leak-reader CLEAN (4 realism polish items noted) and Pass 1 determinism-judge DETERMINISTIC (SOLUTION_WRONG / FIX_NOW: WC 80-firm subsampling shortcut removed to exact full-pool Gauss-Legendre integration reproducing 0.000% across all 7 desks, widened Step 1 & Step 3 bands covering linear_q and per-quarter kernel_sumsf, accurate Step 2.2 diag(P1) and non-monotone diag(P2 - P1^2) prose, explicit 3-desk/7-desk LL diff scope, exact Step 3.2 F3 threshold and Step 3.3 kernel order of operations, non-truncated Combine over-corrections, Supplementary item 4 combined NetSpreads; plus WC performance_year Q4 prior-year booking <= 2025-12-19, removed TOP_K/HURDLE_BPS tokens from PDF, branch CSV mtime before Email 2, ASCII Tranas); rebuilt cleanly with 15/15 gates 0 FAIL (1 soft WARN leak REVIEW, audit_containers 0 FAIL 0 WARN, heart PASS 0 BLOCK 0 WARN, checks 164/164 PASS, verify 21/21 + 7/7 PASS, two byte-identical rebuilds); Pass 2 isolated leak-reader CLEAN and Pass 2 determinism-judge DETERMINISTIC / APPROVE (correctness: correct, Gates A-E ALL PASS, 0/2,197 Cartesian flips, min Top-3 clearance 31.95 bps, golden gap 44.84 bps). Call: FUND Linkoping (268.51), Uppsala (267.73), Malmo (260.98) at SEK 300M each; RUNNER_UP Umea (216.13). target.zip 5f3101adcc7997b37aefec2f1dec53bf, task34_golden.zip 4f6782b5a17abf54b1cd635e376a590e."
+    },
+    {
+      "date": "2026-12-12",
+      "event": "prompt.txt rewritten on platform prompt-checker feedback (cut methodology prescription, ticker code, 3-product sleeve taxonomy, imperative checklist, and AI-pattern phrases; 491 chars, voice-check 29/29 PASS draft & rewrite, gates.py 12/12 0 FAIL); all sleeve, hurdle, weight/LGD, NetSpread, estimand, and Sec 4.3 deliverable rules remain pinned in SKH_CRD_2027_credit_expansion_standard.pdf; target.zip, golden ZIP, and submission.md unchanged."
     }
   ],
   "resume": "upload prompt.txt + target.zip + task34_golden.zip + submission.md; paste Response 1 for /triage-runs task34",
@@ -346,13 +350,14 @@
     "verify": "PASS (21/21 PDs, 7/7 net spreads, Top-3 call LNK/UPP/MLM reconciled from target.zip and task34_golden.zip)",
     "rebuild": "PASS (two builds byte-identical)",
     "cut": "PASS",
-    "prompt_md5": "fbdaf2461518241868ad9fb4fb641119",
+    "prompt_md5": "784a09cf7baf9c0de003048dc49524b8",
     "target_zip_md5": "5f3101adcc7997b37aefec2f1dec53bf",
     "golden_zip_md5": "4f6782b5a17abf54b1cd635e376a590e",
     "submission_md5": "6a512e7b463228be4fa045f467b6e8a6"
   },
+  "prompt_rewritten": true,
   "md5": {
-    "prompt.txt": "fbdaf2461518241868ad9fb4fb641119",
+    "prompt.txt": "784a09cf7baf9c0de003048dc49524b8",
     "target.zip": "5f3101adcc7997b37aefec2f1dec53bf",
     "task34_golden.zip": "4f6782b5a17abf54b1cd635e376a590e",
     "submission.md": "6a512e7b463228be4fa045f467b6e8a6"

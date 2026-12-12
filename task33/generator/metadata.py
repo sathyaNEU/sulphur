@@ -27,7 +27,7 @@ def write_metadata():
         "as_of": WD.AS_OF,
         "decision": (
             "Identifying which Swiss alpine river catchments monitored by the Alpine Hydro-Chemical "
-            "Monitoring Institute reach or exceed the 340.0-hour annual statutory compliance trigger "
+            "Monitoring Institute reach or exceed the annual statutory compliance limit "
             "for calendar 2027 under Standard AHMI-WQM-2027"
         ),
         "deliverables": [
@@ -47,7 +47,7 @@ def write_metadata():
         ],
         "files": {
             F["standard_pdf"]: {
-                "covers": "Binding statutory compliance standard AHMI-WQM-2027 defining catchment perimeter, scope exclusions, permit supersession, three water-quality compliance streams, SCADA 48-hour cache TTL hardware specification, SI hydraulic convention, and 340.0-hour designation rule",
+                "covers": "Binding statutory compliance standard AHMI-WQM-2027 defining catchment perimeter, scope exclusions, permit supersession, three water-quality compliance streams, SCADA 48-hour cache TTL hardware specification, SI hydraulic convention, and annual designation rule",
                 "pulled": "2026-12-19",
                 "source": SOURCE,
                 "license": LIC,
@@ -65,7 +65,7 @@ def write_metadata():
                 "license": LIC,
             },
             F["turbidity_csv"]: {
-                "covers": "2022 to 2026 daily river turbidity exceedance-hours above 45 NTU and daily mean NTU readings across seven alpine catchment stations",
+                "covers": "2022 to 2026 daily river turbidity exceedance-hours above the statutory NTU limit and daily mean NTU readings across seven alpine catchment stations",
                 "pulled": "2027-01-05",
                 "source": SOURCE,
                 "license": LIC,
@@ -125,7 +125,7 @@ def write_metadata():
                 "license": LIC,
             },
             F["cond_csv"]: {
-                "covers": "WY2022 to WY2026 winter salting-season daily river discharge, road-salt load, flow-weighted mean specific conductance, and daily conductance exceedance-hours above 650 uS/cm",
+                "covers": "WY2022 to WY2026 winter salting-season daily river discharge, road-salt load, flow-weighted mean specific conductance, and daily conductance exceedance-hours above the statutory winter threshold",
                 "pulled": "2027-01-08",
                 "source": SOURCE,
                 "license": LIC,

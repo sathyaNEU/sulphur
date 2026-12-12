@@ -1,6 +1,6 @@
 {
   "as_of": "2027-01-12",
-  "decision": "Identifying which Swiss alpine river catchments monitored by the Alpine Hydro-Chemical Monitoring Institute reach or exceed the 340.0-hour annual statutory compliance trigger for calendar 2027 under Standard AHMI-WQM-2027",
+  "decision": "Identifying which Swiss alpine river catchments monitored by the Alpine Hydro-Chemical Monitoring Institute reach or exceed the annual statutory compliance limit for calendar 2027 under Standard AHMI-WQM-2027",
   "deliverables": [
     "ahmi_compliance_grid_2027.xlsx",
     "ahmi_inspectorate_briefing_2027.pptx"
@@ -60,7 +60,7 @@
   ],
   "files": {
     "AHMI-WQM-2027_Statutory_Compliance_Standard.pdf": {
-      "covers": "Binding statutory compliance standard AHMI-WQM-2027 defining catchment perimeter, scope exclusions, permit supersession, three water-quality compliance streams, SCADA 48-hour cache TTL hardware specification, SI hydraulic convention, and 340.0-hour designation rule",
+      "covers": "Binding statutory compliance standard AHMI-WQM-2027 defining catchment perimeter, scope exclusions, permit supersession, three water-quality compliance streams, SCADA 48-hour cache TTL hardware specification, SI hydraulic convention, and annual designation rule",
       "pulled": "2026-12-19",
       "source": "Generated deterministically by the Alpine Hydro-Chemical Monitoring Institute (AHMI) Swiss alpine river catchment hydrology, optical telemetry, and hydropower operations process simulator (no external or public downloads).",
       "license": "proprietary, internal Swiss alpine hydro-chemical monitoring and statutory compliance simulation"
@@ -78,7 +78,7 @@
       "license": "proprietary, internal Swiss alpine hydro-chemical monitoring and statutory compliance simulation"
     },
     "turbidity_daily_2022_2026.csv": {
-      "covers": "2022 to 2026 daily river turbidity exceedance-hours above 45 NTU and daily mean NTU readings across seven alpine catchment stations",
+      "covers": "2022 to 2026 daily river turbidity exceedance-hours above the statutory NTU limit and daily mean NTU readings across seven alpine catchment stations",
       "pulled": "2027-01-05",
       "source": "Generated deterministically by the Alpine Hydro-Chemical Monitoring Institute (AHMI) Swiss alpine river catchment hydrology, optical telemetry, and hydropower operations process simulator (no external or public downloads).",
       "license": "proprietary, internal Swiss alpine hydro-chemical monitoring and statutory compliance simulation"
@@ -138,7 +138,7 @@
       "license": "proprietary, internal Swiss alpine hydro-chemical monitoring and statutory compliance simulation"
     },
     "conductivity_daily_2022_2026.csv": {
-      "covers": "WY2022 to WY2026 winter salting-season daily river discharge, road-salt load, flow-weighted mean specific conductance, and daily conductance exceedance-hours above 650 uS/cm",
+      "covers": "WY2022 to WY2026 winter salting-season daily river discharge, road-salt load, flow-weighted mean specific conductance, and daily conductance exceedance-hours above the statutory winter threshold",
       "pulled": "2027-01-08",
       "source": "Generated deterministically by the Alpine Hydro-Chemical Monitoring Institute (AHMI) Swiss alpine river catchment hydrology, optical telemetry, and hydropower operations process simulator (no external or public downloads).",
       "license": "proprietary, internal Swiss alpine hydro-chemical monitoring and statutory compliance simulation"
