@@ -1,0 +1,668 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "title": "FY2027/28 Deployable Factoring Fee Revenue (CAD M)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step2": {
+      "title": "FY2027/28 Funded Working-Capital & EAD Carrying Charge (CAD M)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step3": {
+      "title": "FY2027/28 Expected Retained Stop-Loss Tranche ECL (CAD M)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "FY2027/28 deployable factoring fee revenue",
+      "graded_as": "Step 1 result",
+      "step": "step1",
+      "figure": "step1_golden",
+      "depends": [],
+      "independent": "facility_daily_balances.csv, import_lc_schedules.csv, fy28_facility_lc_plan.csv",
+      "golden": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "bands": {
+        "CORE_DISC": [
+          39.08,
+          41.49
+        ],
+        "XBDR_EXPT": [
+          48.22,
+          51.2
+        ],
+        "INDL_CONF": [
+          63.24,
+          67.15
+        ]
+      },
+      "precedent": [
+        "L09",
+        "L28",
+        "N38"
+      ],
+      "passes": {
+        "quick": {
+          "CORE_DISC": 43.736,
+          "XBDR_EXPT": 63.327,
+          "INDL_CONF": 78.439
+        },
+        "careful": {
+          "CORE_DISC": 43.736,
+          "XBDR_EXPT": 63.327,
+          "INDL_CONF": 78.439
+        },
+        "thorough": {
+          "CORE_DISC": 40.284,
+          "XBDR_EXPT": 49.712,
+          "INDL_CONF": 65.192
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "FY2027/28 funded working-capital & EAD carry",
+      "graded_as": "Step 2 result",
+      "step": "step2",
+      "figure": "step2_golden",
+      "depends": [],
+      "independent": "monthly_funded_balances.csv, shipment_lot_billings.csv, fy28_lane_lot_plan.csv",
+      "golden": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "bands": {
+        "CORE_DISC": [
+          6.78,
+          7.2
+        ],
+        "XBDR_EXPT": [
+          17.14,
+          18.2
+        ],
+        "INDL_CONF": [
+          32.75,
+          34.78
+        ]
+      },
+      "precedent": [
+        "L28",
+        "N01",
+        "N04",
+        "L102"
+      ],
+      "passes": {
+        "quick": {
+          "CORE_DISC": 11.979,
+          "XBDR_EXPT": 14.377,
+          "INDL_CONF": 16.738
+        },
+        "careful": {
+          "CORE_DISC": 11.979,
+          "XBDR_EXPT": 14.377,
+          "INDL_CONF": 16.738
+        },
+        "thorough": {
+          "CORE_DISC": 6.988,
+          "XBDR_EXPT": 17.673,
+          "INDL_CONF": 33.767
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Archive falsification checks F1-F3",
+      "graded_as": "Step-by-Step",
+      "figure": "r3_falsification_checks",
+      "depends": [],
+      "independent": "historical operational archives only (no FY2027/28 plan files)",
+      "golden": {
+        "f1_high_lc_mae": 0.0308,
+        "f2_erp_shift_mae": 0.0236,
+        "f3_heldout_v8_sd_mae": 0.00255,
+        "composite_error": 0.08,
+        "archive_hygiene_unique_daily": 27000,
+        "archive_hygiene_settled_obligor": 33120
+      },
+      "bands": {
+        "f1_high_lc_mae": [
+          0.0,
+          0.05
+        ],
+        "f2_erp_shift_mae": [
+          0.0,
+          0.05
+        ],
+        "f3_heldout_v8_sd_mae": [
+          0.0,
+          0.004
+        ],
+        "composite_error": [
+          0.0,
+          0.12
+        ],
+        "archive_hygiene_unique_daily": [
+          26999,
+          27001
+        ],
+        "archive_hygiene_settled_obligor": [
+          33119,
+          33121
+        ]
+      },
+      "partly_share": 0.3,
+      "precedent": [
+        "N38",
+        "N04"
+      ],
+      "passes": {
+        "quick": {
+          "f1_high_lc_mae": 0.3348,
+          "f2_erp_shift_mae": 0.2445,
+          "f3_heldout_v8_sd_mae": 0.01826,
+          "composite_error": 0.6437,
+          "archive_hygiene_unique_daily": 27540,
+          "archive_hygiene_settled_obligor": 34058
+        },
+        "careful": {
+          "f1_high_lc_mae": 0.3348,
+          "f2_erp_shift_mae": 0.2445,
+          "f3_heldout_v8_sd_mae": 0.00645,
+          "composite_error": 0.6437,
+          "archive_hygiene_unique_daily": 27000,
+          "archive_hygiene_settled_obligor": 33120
+        },
+        "thorough": {
+          "f1_high_lc_mae": 0.0308,
+          "f2_erp_shift_mae": 0.0236,
+          "f3_heldout_v8_sd_mae": 0.00255,
+          "composite_error": 0.08,
+          "archive_hygiene_unique_daily": 27000,
+          "archive_hygiene_settled_obligor": 33120
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "FY2027/28 expected retained stop-loss tranche ECL",
+      "graded_as": "Step 3 result",
+      "step": "step3",
+      "figure": "step3_golden",
+      "depends": [],
+      "independent": "obligor_loss_records.csv, fy28_tranche_treaty_terms.csv",
+      "golden": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      },
+      "bands": {
+        "CORE_DISC": [
+          20.61,
+          21.89
+        ],
+        "XBDR_EXPT": [
+          22.93,
+          24.34
+        ],
+        "INDL_CONF": [
+          23.31,
+          24.75
+        ]
+      },
+      "precedent": [
+        "L35",
+        "L114",
+        "L22"
+      ],
+      "passes": {
+        "quick": {
+          "CORE_DISC": 16.425,
+          "XBDR_EXPT": 12.599,
+          "INDL_CONF": 13.06
+        },
+        "careful": {
+          "CORE_DISC": 26.437,
+          "XBDR_EXPT": 26.627,
+          "INDL_CONF": 26.838
+        },
+        "thorough": {
+          "CORE_DISC": 21.252,
+          "XBDR_EXPT": 23.635,
+          "INDL_CONF": 24.031
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "FY2027/28 portfolio buyout recommendation",
+      "graded_as": "Recommendation",
+      "figure": "call",
+      "depends": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "independent": "",
+      "golden": "CORE_DISC",
+      "precedent": [
+        "L63",
+        "L11"
+      ],
+      "passes": {
+        "quick": "INDL_CONF",
+        "careful": "INDL_CONF",
+        "thorough": "CORE_DISC"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Reconstructing concurrent active import LCs from the trade-finance contract schedule to fit sector-specific upper-envelope utilization ceilings recovers Step 1 fee revenue.",
+      "rescues": [
+        "R1"
+      ]
+    },
+    {
+      "sentence": "Aggregating daily shipment lot billings to active trade lanes and mean lot size identifies the discrete lot-cycle component of funded receivables EAD.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Decomposing nested historical obligor-pool loss rates into sector-specific systematic and idiosyncratic variance components rescales quarterly tranche stop-loss dispersion to contractual FY2027/28 block sizes.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": "CORE_DISC",
+      "golden": true
+    },
+    {
+      "name": "reflex_raw_dso_clt",
+      "answer": "INDL_CONF"
+    },
+    {
+      "name": "rigorous_1to1_fe_clt",
+      "answer": "INDL_CONF"
+    },
+    {
+      "name": "S1_dropped_alone",
+      "answer": "XBDR_EXPT"
+    },
+    {
+      "name": "S2_dropped_alone",
+      "answer": "INDL_CONF"
+    },
+    {
+      "name": "S3_dropped_alone",
+      "answer": "PASS"
+    },
+    {
+      "name": "direct_obligor_raw",
+      "answer": "INDL_CONF"
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "CORE_DISC",
+    "golden_family": [
+      {
+        "name": "qr_95__wls_inv_v2__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.137
+      },
+      {
+        "name": "qr_95__huber_noint__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.142
+      },
+      {
+        "name": "qr_95__ols_noint__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.144
+      },
+      {
+        "name": "qr_95__ridge_small__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.146
+      },
+      {
+        "name": "qr_95__recent4y_ols__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.157
+      },
+      {
+        "name": "qr_95__wls_int__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.157
+      },
+      {
+        "name": "qr_95__huber_int__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.159
+      },
+      {
+        "name": "qr_95__ols_int__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.165
+      },
+      {
+        "name": "qr_96__wls_inv_v2__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.184
+      },
+      {
+        "name": "qr_96__huber_noint__anova_lognorm",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.189
+      },
+      {
+        "name": "bin16_p97__huber_noint__reml_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.524
+      },
+      {
+        "name": "recent4y_qr97__recent4y_ols__reml_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.524
+      },
+      {
+        "name": "recent4y_qr97__wls_int__reml_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.525
+      },
+      {
+        "name": "limw_qr97__ols_int__reml_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.525
+      },
+      {
+        "name": "bin16_p97__ols_noint__reml_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.525
+      },
+      {
+        "name": "recent4y_qr97__huber_int__reml_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.526
+      },
+      {
+        "name": "qr_97__ols_int__reml_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.527
+      },
+      {
+        "name": "bin16_p97__ridge_small__reml_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.527
+      },
+      {
+        "name": "qr_95__ols_int__anova_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.528
+      },
+      {
+        "name": "qr_98__wls_inv_v2__wls_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.531
+      },
+      {
+        "name": "recent4y_qr97__ols_int__reml_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.532
+      },
+      {
+        "name": "bin24_p98__wls_inv_v2__wls_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.532
+      },
+      {
+        "name": "qr_985__wls_int__recent4y_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.86
+      },
+      {
+        "name": "qr_985__huber_noint__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.861
+      },
+      {
+        "name": "qr_985__huber_int__recent4y_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.861
+      },
+      {
+        "name": "qr_985__ols_noint__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.863
+      },
+      {
+        "name": "qr_985__ridge_small__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.864
+      },
+      {
+        "name": "qr_985__ols_int__recent4y_gamma",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.867
+      },
+      {
+        "name": "qr_985__recent4y_ols__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.875
+      },
+      {
+        "name": "qr_985__wls_int__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.876
+      },
+      {
+        "name": "qr_985__huber_int__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.877
+      },
+      {
+        "name": "qr_985__ols_int__anova_beta",
+        "answer": "CORE_DISC",
+        "core_nc_cad_m": 8.883
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "reflex",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "rigorous",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "cutoff",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "generous",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "hedge",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "S1_dropped",
+        "answer": "XBDR_EXPT"
+      },
+      {
+        "name": "S2_dropped",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "S3_dropped",
+        "answer": "PASS"
+      },
+      {
+        "name": "S1_S2_dropped",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "S1_S3_dropped",
+        "answer": "XBDR_EXPT"
+      },
+      {
+        "name": "S2_S3_dropped",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "ofs_S1",
+        "answer": "XBDR_EXPT"
+      },
+      {
+        "name": "ofs_S2",
+        "answer": "INDL_CONF"
+      },
+      {
+        "name": "over_S1",
+        "answer": "PASS"
+      },
+      {
+        "name": "over_S2",
+        "answer": "PASS"
+      },
+      {
+        "name": "over_S3",
+        "answer": "XBDR_EXPT"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "phi_s -10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "phi_s +10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "c0_s -10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "c0_s +10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "tau_s -10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "tau_s +10%",
+        "answer": "CORE_DISC"
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": "CORE_DISC",
+    "reflex_route": {
+      "answer": "INDL_CONF"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "Sector-specific revolving facility LC capacity lock frontier (phi_s)",
+        "precedent": [
+          "L09",
+          "L28",
+          "N38"
+        ],
+        "dropped": {
+          "answer": "XBDR_EXPT",
+          "results_moved": [
+            "R1"
+          ]
+        },
+        "alone": {
+          "answer": "INDL_CONF",
+          "results_rescued": [
+            "R1"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "Discrete shipment billing-lot cycle-stock plus clearing-float EAD decomposition",
+        "precedent": [
+          "L28",
+          "N01",
+          "N04",
+          "L102"
+        ],
+        "dropped": {
+          "answer": "INDL_CONF",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "XBDR_EXPT",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "Change-of-support Krige variance-component rescaling for stop-loss tranche ECL",
+        "precedent": [
+          "L35",
+          "L114",
+          "L22"
+        ],
+        "dropped": {
+          "answer": "PASS",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "INDL_CONF",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R_HYG",
+        "kind": "reflex",
+        "name": "Layer-1 duplicate deduplication, mixed-date normalization, CAD suffix parsing, void exclusion",
+        "precedent": [
+          "R01",
+          "R02"
+        ]
+      }
+    ]
+  }
+}

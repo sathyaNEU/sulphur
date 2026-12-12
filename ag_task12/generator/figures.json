@@ -1,0 +1,1950 @@
+{
+  "seed": 20270514,
+  "call": "CORE_DISC",
+  "call_label": "Core Invoice Discounting",
+  "hurdle_cad_m": 5.0,
+  "fixed_amort_cad_m": {
+    "CORE_DISC": 3.4,
+    "XBDR_EXPT": 3.6,
+    "INDL_CONF": 3.8
+  },
+  "controls": {
+    "daily_raw_rows": 27540,
+    "daily_unique_rows": 27000,
+    "lc_raw_rows": 2978,
+    "lc_unique_rows": 2920,
+    "lc_void_rows": 379,
+    "lc_active_rows": 2541,
+    "monthly_rows": 1728,
+    "batch_raw_rows": 36842,
+    "batch_unique_rows": 36120,
+    "max_vol_recon_err_cad_m": 0.0,
+    "loss_raw_rows": 34058,
+    "loss_unique_rows": 33390,
+    "loss_void_rows": 270,
+    "loss_settled_rows": 33120
+  },
+  "step1_golden": {
+    "CORE_DISC": 40.284,
+    "XBDR_EXPT": 49.712,
+    "INDL_CONF": 65.192
+  },
+  "step1_bands": {
+    "CORE_DISC": [
+      39.08,
+      41.49
+    ],
+    "XBDR_EXPT": [
+      48.22,
+      51.2
+    ],
+    "INDL_CONF": [
+      63.24,
+      67.15
+    ]
+  },
+  "step1_variant_ranges": {
+    "CORE_DISC": [
+      40.147,
+      40.45
+    ],
+    "XBDR_EXPT": [
+      49.449,
+      50.176
+    ],
+    "INDL_CONF": [
+      64.9,
+      65.622
+    ]
+  },
+  "step1_params": {
+    "CORE_DISC": {
+      "alpha": 0.9728,
+      "phi": 0.3346
+    },
+    "XBDR_EXPT": {
+      "alpha": 0.9806,
+      "phi": 1.457
+    },
+    "INDL_CONF": {
+      "alpha": 0.9759,
+      "phi": 1.2889
+    }
+  },
+  "step1_variants": {
+    "qr_97": {
+      "CORE_DISC": 40.284,
+      "XBDR_EXPT": 49.712,
+      "INDL_CONF": 65.192
+    },
+    "qr_95": {
+      "CORE_DISC": 40.147,
+      "XBDR_EXPT": 49.449,
+      "INDL_CONF": 64.9
+    },
+    "qr_96": {
+      "CORE_DISC": 40.194,
+      "XBDR_EXPT": 49.558,
+      "INDL_CONF": 65.044
+    },
+    "qr_98": {
+      "CORE_DISC": 40.372,
+      "XBDR_EXPT": 49.872,
+      "INDL_CONF": 65.398
+    },
+    "qr_985": {
+      "CORE_DISC": 40.45,
+      "XBDR_EXPT": 49.975,
+      "INDL_CONF": 65.522
+    },
+    "bin16_p97": {
+      "CORE_DISC": 40.303,
+      "XBDR_EXPT": 50.176,
+      "INDL_CONF": 65.622
+    },
+    "bin20_p96": {
+      "CORE_DISC": 40.216,
+      "XBDR_EXPT": 49.934,
+      "INDL_CONF": 65.263
+    },
+    "bin24_p98": {
+      "CORE_DISC": 40.373,
+      "XBDR_EXPT": 50.148,
+      "INDL_CONF": 65.592
+    },
+    "recent4y_qr97": {
+      "CORE_DISC": 40.289,
+      "XBDR_EXPT": 49.706,
+      "INDL_CONF": 65.177
+    },
+    "limw_qr97": {
+      "CORE_DISC": 40.283,
+      "XBDR_EXPT": 49.705,
+      "INDL_CONF": 65.179
+    }
+  },
+  "step1_monthly_table": [
+    {
+      "sector": "CORE_DISC",
+      "month": "2027-07",
+      "limit": 268.0,
+      "lc": 64.0,
+      "demand": 250.0,
+      "lc_ratio": 0.23881,
+      "eff_cap": 239.3027,
+      "deployable": 239.3027,
+      "fee_cad_m": 3.35024,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2027-08",
+      "limit": 270.0,
+      "lc": 70.0,
+      "demand": 256.0,
+      "lc_ratio": 0.25926,
+      "eff_cap": 239.2409,
+      "deployable": 239.2409,
+      "fee_cad_m": 3.34937,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2027-09",
+      "limit": 274.0,
+      "lc": 82.0,
+      "demand": 264.0,
+      "lc_ratio": 0.29927,
+      "eff_cap": 239.1173,
+      "deployable": 239.1173,
+      "fee_cad_m": 3.34764,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2027-10",
+      "limit": 280.0,
+      "lc": 96.0,
+      "demand": 272.0,
+      "lc_ratio": 0.34286,
+      "eff_cap": 240.2701,
+      "deployable": 240.2701,
+      "fee_cad_m": 3.36378,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2027-11",
+      "limit": 284.0,
+      "lc": 102.0,
+      "demand": 276.0,
+      "lc_ratio": 0.35915,
+      "eff_cap": 242.154,
+      "deployable": 242.154,
+      "fee_cad_m": 3.39016,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2027-12",
+      "limit": 284.0,
+      "lc": 100.0,
+      "demand": 274.0,
+      "lc_ratio": 0.35211,
+      "eff_cap": 242.8231,
+      "deployable": 242.8231,
+      "fee_cad_m": 3.39952,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2028-01",
+      "limit": 280.0,
+      "lc": 92.0,
+      "demand": 268.0,
+      "lc_ratio": 0.32857,
+      "eff_cap": 241.6084,
+      "deployable": 241.6084,
+      "fee_cad_m": 3.38252,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2028-02",
+      "limit": 274.0,
+      "lc": 84.0,
+      "demand": 262.0,
+      "lc_ratio": 0.30657,
+      "eff_cap": 238.4481,
+      "deployable": 238.4481,
+      "fee_cad_m": 3.33827,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2028-03",
+      "limit": 272.0,
+      "lc": 76.0,
+      "demand": 258.0,
+      "lc_ratio": 0.27941,
+      "eff_cap": 239.1791,
+      "deployable": 239.1791,
+      "fee_cad_m": 3.34851,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2028-04",
+      "limit": 268.0,
+      "lc": 68.0,
+      "demand": 250.0,
+      "lc_ratio": 0.25373,
+      "eff_cap": 237.9644,
+      "deployable": 237.9644,
+      "fee_cad_m": 3.3315,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2028-05",
+      "limit": 268.0,
+      "lc": 64.0,
+      "demand": 248.0,
+      "lc_ratio": 0.23881,
+      "eff_cap": 239.3027,
+      "deployable": 239.3027,
+      "fee_cad_m": 3.35024,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "CORE_DISC",
+      "month": "2028-06",
+      "limit": 266.0,
+      "lc": 62.0,
+      "demand": 246.0,
+      "lc_ratio": 0.23308,
+      "eff_cap": 238.0262,
+      "deployable": 238.0262,
+      "fee_cad_m": 3.33237,
+      "fee_rate": 0.168
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2027-07",
+      "limit": 400.0,
+      "lc": 72.0,
+      "demand": 328.0,
+      "lc_ratio": 0.18,
+      "eff_cap": 287.3246,
+      "deployable": 287.3246,
+      "fee_cad_m": 4.40564,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2027-08",
+      "limit": 404.0,
+      "lc": 80.0,
+      "demand": 336.0,
+      "lc_ratio": 0.19802,
+      "eff_cap": 279.591,
+      "deployable": 279.591,
+      "fee_cad_m": 4.28706,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2027-09",
+      "limit": 410.0,
+      "lc": 96.0,
+      "demand": 350.0,
+      "lc_ratio": 0.23415,
+      "eff_cap": 262.1627,
+      "deployable": 262.1627,
+      "fee_cad_m": 4.01983,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2027-10",
+      "limit": 418.0,
+      "lc": 110.0,
+      "demand": 362.0,
+      "lc_ratio": 0.26316,
+      "eff_cap": 249.6096,
+      "deployable": 249.6096,
+      "fee_cad_m": 3.82735,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2027-11",
+      "limit": 424.0,
+      "lc": 116.0,
+      "demand": 370.0,
+      "lc_ratio": 0.27358,
+      "eff_cap": 246.7511,
+      "deployable": 246.7511,
+      "fee_cad_m": 3.78352,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2027-12",
+      "limit": 424.0,
+      "lc": 114.0,
+      "demand": 366.0,
+      "lc_ratio": 0.26887,
+      "eff_cap": 249.6651,
+      "deployable": 249.6651,
+      "fee_cad_m": 3.8282,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2028-01",
+      "limit": 418.0,
+      "lc": 104.0,
+      "demand": 356.0,
+      "lc_ratio": 0.2488,
+      "eff_cap": 258.3514,
+      "deployable": 258.3514,
+      "fee_cad_m": 3.96139,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2028-02",
+      "limit": 410.0,
+      "lc": 94.0,
+      "demand": 346.0,
+      "lc_ratio": 0.22927,
+      "eff_cap": 265.0767,
+      "deployable": 265.0767,
+      "fee_cad_m": 4.06451,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2028-03",
+      "limit": 408.0,
+      "lc": 84.0,
+      "demand": 336.0,
+      "lc_ratio": 0.20588,
+      "eff_cap": 277.6854,
+      "deployable": 277.6854,
+      "fee_cad_m": 4.25784,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2028-04",
+      "limit": 404.0,
+      "lc": 76.0,
+      "demand": 330.0,
+      "lc_ratio": 0.18812,
+      "eff_cap": 285.4189,
+      "deployable": 285.4189,
+      "fee_cad_m": 4.37642,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2028-05",
+      "limit": 400.0,
+      "lc": 72.0,
+      "demand": 326.0,
+      "lc_ratio": 0.18,
+      "eff_cap": 287.3246,
+      "deployable": 287.3246,
+      "fee_cad_m": 4.40564,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "month": "2028-06",
+      "limit": 400.0,
+      "lc": 68.0,
+      "demand": 324.0,
+      "lc_ratio": 0.17,
+      "eff_cap": 293.1525,
+      "deployable": 293.1525,
+      "fee_cad_m": 4.49501,
+      "fee_rate": 0.184
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2027-07",
+      "limit": 504.0,
+      "lc": 84.0,
+      "demand": 420.0,
+      "lc_ratio": 0.16667,
+      "eff_cap": 383.5831,
+      "deployable": 383.5831,
+      "fee_cad_m": 5.68982,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2027-08",
+      "limit": 508.0,
+      "lc": 94.0,
+      "demand": 430.0,
+      "lc_ratio": 0.18504,
+      "eff_cap": 374.5978,
+      "deployable": 374.5978,
+      "fee_cad_m": 5.55653,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2027-09",
+      "limit": 518.0,
+      "lc": 114.0,
+      "demand": 446.0,
+      "lc_ratio": 0.22008,
+      "eff_cap": 358.5791,
+      "deployable": 358.5791,
+      "fee_cad_m": 5.31892,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2027-10",
+      "limit": 526.0,
+      "lc": 130.0,
+      "demand": 462.0,
+      "lc_ratio": 0.24715,
+      "eff_cap": 345.7641,
+      "deployable": 345.7641,
+      "fee_cad_m": 5.12883,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2027-11",
+      "limit": 536.0,
+      "lc": 136.0,
+      "demand": 472.0,
+      "lc_ratio": 0.25373,
+      "eff_cap": 347.7898,
+      "deployable": 347.7898,
+      "fee_cad_m": 5.15888,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2027-12",
+      "limit": 536.0,
+      "lc": 134.0,
+      "demand": 468.0,
+      "lc_ratio": 0.25,
+      "eff_cap": 350.3675,
+      "deployable": 350.3675,
+      "fee_cad_m": 5.19712,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2028-01",
+      "limit": 526.0,
+      "lc": 124.0,
+      "demand": 454.0,
+      "lc_ratio": 0.23574,
+      "eff_cap": 353.4974,
+      "deployable": 353.4974,
+      "fee_cad_m": 5.24355,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2028-02",
+      "limit": 518.0,
+      "lc": 112.0,
+      "demand": 444.0,
+      "lc_ratio": 0.21622,
+      "eff_cap": 361.1569,
+      "deployable": 361.1569,
+      "fee_cad_m": 5.35716,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2028-03",
+      "limit": 514.0,
+      "lc": 102.0,
+      "demand": 434.0,
+      "lc_ratio": 0.19844,
+      "eff_cap": 370.1421,
+      "deployable": 370.1421,
+      "fee_cad_m": 5.49044,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2028-04",
+      "limit": 508.0,
+      "lc": 92.0,
+      "demand": 424.0,
+      "lc_ratio": 0.1811,
+      "eff_cap": 377.1756,
+      "deployable": 377.1756,
+      "fee_cad_m": 5.59477,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2028-05",
+      "limit": 504.0,
+      "lc": 84.0,
+      "demand": 418.0,
+      "lc_ratio": 0.16667,
+      "eff_cap": 383.5831,
+      "deployable": 383.5831,
+      "fee_cad_m": 5.68982,
+      "fee_rate": 0.178
+    },
+    {
+      "sector": "INDL_CONF",
+      "month": "2028-06",
+      "limit": 504.0,
+      "lc": 80.0,
+      "demand": 416.0,
+      "lc_ratio": 0.15873,
+      "eff_cap": 388.7386,
+      "deployable": 388.7386,
+      "fee_cad_m": 5.76629,
+      "fee_rate": 0.178
+    }
+  ],
+  "step2_golden": {
+    "CORE_DISC": 6.988,
+    "XBDR_EXPT": 17.673,
+    "INDL_CONF": 33.767
+  },
+  "step2_golden_unw": {
+    "CORE_DISC": 6.988,
+    "XBDR_EXPT": 17.674,
+    "INDL_CONF": 33.745
+  },
+  "step2_bands": {
+    "CORE_DISC": [
+      6.78,
+      7.2
+    ],
+    "XBDR_EXPT": [
+      17.14,
+      18.2
+    ],
+    "INDL_CONF": [
+      32.75,
+      34.78
+    ]
+  },
+  "step2_variant_ranges": {
+    "CORE_DISC": [
+      6.968,
+      6.995
+    ],
+    "XBDR_EXPT": [
+      17.658,
+      17.678
+    ],
+    "INDL_CONF": [
+      33.74,
+      33.959
+    ]
+  },
+  "step2_params": {
+    "CORE_DISC": {
+      "c0": 1.848,
+      "c1": 9.0238
+    },
+    "XBDR_EXPT": {
+      "c0": 1.3523,
+      "c1": 23.0044
+    },
+    "INDL_CONF": {
+      "c0": 2.3766,
+      "c1": 12.769
+    }
+  },
+  "step2_variants": {
+    "ols_noint": {
+      "CORE_DISC": 6.988,
+      "XBDR_EXPT": 17.673,
+      "INDL_CONF": 33.767
+    },
+    "ols_int": {
+      "CORE_DISC": 6.968,
+      "XBDR_EXPT": 17.673,
+      "INDL_CONF": 33.74
+    },
+    "wls_inv_v2": {
+      "CORE_DISC": 6.995,
+      "XBDR_EXPT": 17.678,
+      "INDL_CONF": 33.813
+    },
+    "wls_int": {
+      "CORE_DISC": 6.975,
+      "XBDR_EXPT": 17.678,
+      "INDL_CONF": 33.789
+    },
+    "huber_noint": {
+      "CORE_DISC": 6.99,
+      "XBDR_EXPT": 17.658,
+      "INDL_CONF": 33.959
+    },
+    "huber_int": {
+      "CORE_DISC": 6.973,
+      "XBDR_EXPT": 17.658,
+      "INDL_CONF": 33.943
+    },
+    "ridge_small": {
+      "CORE_DISC": 6.986,
+      "XBDR_EXPT": 17.675,
+      "INDL_CONF": 33.77
+    },
+    "recent4y_ols": {
+      "CORE_DISC": 6.975,
+      "XBDR_EXPT": 17.665,
+      "INDL_CONF": 33.773
+    }
+  },
+  "step2_table": [
+    {
+      "sector": "CORE_DISC",
+      "label": "Core Invoice Discounting",
+      "lanes": 375,
+      "lot_size": 0.07,
+      "cycle_exp": 26.25,
+      "daily_v": 5.38,
+      "c0": 1.848,
+      "c1": 9.0238,
+      "ead_fy28": 97.057,
+      "carry_rate": 0.072,
+      "carry_cad_m": 6.988,
+      "dso_carry_cad_m": 11.979,
+      "fe_glm_carry_cad_m": 11.806
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "label": "Cross-Border Export Factoring",
+      "lanes": 226,
+      "lot_size": 0.362,
+      "cycle_exp": 81.812,
+      "daily_v": 5.04,
+      "c0": 1.3523,
+      "c1": 23.0044,
+      "ead_fy28": 226.5781,
+      "carry_rate": 0.078,
+      "carry_cad_m": 17.673,
+      "dso_carry_cad_m": 14.377,
+      "fe_glm_carry_cad_m": 14.361
+    },
+    {
+      "sector": "INDL_CONF",
+      "label": "Industrial Supply-Chain Confirming",
+      "lanes": 244,
+      "lot_size": 0.665,
+      "cycle_exp": 162.26,
+      "daily_v": 5.06,
+      "c0": 2.3766,
+      "c1": 12.769,
+      "ead_fy28": 450.2322,
+      "carry_rate": 0.075,
+      "carry_cad_m": 33.767,
+      "dso_carry_cad_m": 16.738,
+      "fe_glm_carry_cad_m": 16.727
+    }
+  ],
+  "step3_golden": {
+    "CORE_DISC": 21.252,
+    "XBDR_EXPT": 23.635,
+    "INDL_CONF": 24.031
+  },
+  "step3_bands": {
+    "CORE_DISC": [
+      20.61,
+      21.89
+    ],
+    "XBDR_EXPT": [
+      22.93,
+      24.34
+    ],
+    "INDL_CONF": [
+      23.31,
+      24.75
+    ]
+  },
+  "step3_variant_ranges": {
+    "CORE_DISC": [
+      21.2,
+      21.615
+    ],
+    "XBDR_EXPT": [
+      23.585,
+      24.317
+    ],
+    "INDL_CONF": [
+      23.958,
+      24.613
+    ]
+  },
+  "step3_params": {
+    "CORE_DISC": {
+      "mu": 0.05757,
+      "tau": 0.03421,
+      "se": 0.06103
+    },
+    "XBDR_EXPT": {
+      "mu": 0.05951,
+      "tau": 0.02289,
+      "se": 0.10539
+    },
+    "INDL_CONF": {
+      "mu": 0.06045,
+      "tau": 0.02197,
+      "se": 0.09915
+    }
+  },
+  "step3_variants": {
+    "anova_gamma": {
+      "CORE_DISC": 21.252,
+      "XBDR_EXPT": 23.635,
+      "INDL_CONF": 24.031
+    },
+    "reml_gamma": {
+      "CORE_DISC": 21.39,
+      "XBDR_EXPT": 23.656,
+      "INDL_CONF": 24.253
+    },
+    "anova_lognorm": {
+      "CORE_DISC": 21.615,
+      "XBDR_EXPT": 23.78,
+      "INDL_CONF": 24.169
+    },
+    "anova_beta": {
+      "CORE_DISC": 21.2,
+      "XBDR_EXPT": 23.615,
+      "INDL_CONF": 24.012
+    },
+    "anova_norm": {
+      "CORE_DISC": 21.442,
+      "XBDR_EXPT": 23.585,
+      "INDL_CONF": 23.958
+    },
+    "anova_invgauss": {
+      "CORE_DISC": 21.516,
+      "XBDR_EXPT": 23.747,
+      "INDL_CONF": 24.141
+    },
+    "wls_gamma": {
+      "CORE_DISC": 21.446,
+      "XBDR_EXPT": 23.909,
+      "INDL_CONF": 24.613
+    },
+    "recent4y_gamma": {
+      "CORE_DISC": 21.216,
+      "XBDR_EXPT": 24.317,
+      "INDL_CONF": 24.005
+    }
+  },
+  "step3_table": [
+    {
+      "sector": "CORE_DISC",
+      "label": "Core Invoice Discounting",
+      "E_annual": 475.0,
+      "m_fy28": 120,
+      "D": 0.059,
+      "mu": 0.05757,
+      "tau": 0.03421,
+      "se": 0.06103,
+      "tau2": 0.0011705,
+      "se2": 0.0037251,
+      "block_var_m": 0.0012016,
+      "block_sd_m": 0.03466,
+      "retained_rate": 0.044741,
+      "retained_ecl_cad_m": 21.252,
+      "clt_ecl_cad_m": 26.437,
+      "obligor_ecl_cad_m": 16.425,
+      "pooled_vc_ecl_cad_m": 22.4
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "label": "Cross-Border Export Factoring",
+      "E_annual": 475.0,
+      "m_fy28": 180,
+      "D": 0.059,
+      "mu": 0.05951,
+      "tau": 0.02289,
+      "se": 0.10539,
+      "tau2": 0.0005242,
+      "se2": 0.0111063,
+      "block_var_m": 0.0005859,
+      "block_sd_m": 0.0242,
+      "retained_rate": 0.049757,
+      "retained_ecl_cad_m": 23.635,
+      "clt_ecl_cad_m": 26.627,
+      "obligor_ecl_cad_m": 12.599,
+      "pooled_vc_ecl_cad_m": 22.992
+    },
+    {
+      "sector": "INDL_CONF",
+      "label": "Industrial Supply-Chain Confirming",
+      "E_annual": 475.0,
+      "m_fy28": 160,
+      "D": 0.059,
+      "mu": 0.06045,
+      "tau": 0.02197,
+      "se": 0.09915,
+      "tau2": 0.0004826,
+      "se2": 0.009831,
+      "block_var_m": 0.0005441,
+      "block_sd_m": 0.02333,
+      "retained_rate": 0.050592,
+      "retained_ecl_cad_m": 24.031,
+      "clt_ecl_cad_m": 26.838,
+      "obligor_ecl_cad_m": 13.06,
+      "pooled_vc_ecl_cad_m": 23.215
+    }
+  ],
+  "summary_table": [
+    {
+      "sector": "CORE_DISC",
+      "label": "Core Invoice Discounting",
+      "step1_fee_cad_m": 40.284,
+      "step2_carry_cad_m": 6.988,
+      "step3_ecl_cad_m": 21.252,
+      "fixed_amort_cad_m": 3.4,
+      "net_contrib_cad_m": 8.644,
+      "vs_hurdle_cad_m": 3.644,
+      "decision": "ACQUIRE"
+    },
+    {
+      "sector": "XBDR_EXPT",
+      "label": "Cross-Border Export Factoring",
+      "step1_fee_cad_m": 49.712,
+      "step2_carry_cad_m": 17.673,
+      "step3_ecl_cad_m": 23.635,
+      "fixed_amort_cad_m": 3.6,
+      "net_contrib_cad_m": 4.805,
+      "vs_hurdle_cad_m": -0.195,
+      "decision": "REJECT"
+    },
+    {
+      "sector": "INDL_CONF",
+      "label": "Industrial Supply-Chain Confirming",
+      "step1_fee_cad_m": 65.192,
+      "step2_carry_cad_m": 33.767,
+      "step3_ecl_cad_m": 24.031,
+      "fixed_amort_cad_m": 3.8,
+      "net_contrib_cad_m": 3.594,
+      "vs_hurdle_cad_m": -1.406,
+      "decision": "REJECT"
+    }
+  ],
+  "golden_nc": {
+    "CORE_DISC": 8.644,
+    "XBDR_EXPT": 4.805,
+    "INDL_CONF": 3.594,
+    "PASS": 5.0
+  },
+  "golden_nc_full": {
+    "CORE_DISC": 8.644146,
+    "XBDR_EXPT": 4.804545,
+    "INDL_CONF": 3.593551,
+    "PASS": 5.0
+  },
+  "clearance_vs_xbdr_full_cad_m": 3.84,
+  "clearance_vs_xbdr_full_6dp": 3.839601,
+  "clearance_vs_xbdr_display_cad_m": 3.839,
+  "cartesian": {
+    "total": 640,
+    "flips": 0,
+    "min_clearance_cad_m": 3.644,
+    "max_spread_cad_m": 1.066,
+    "clearance_to_spread_ratio": 3.42,
+    "ranges": {
+      "CORE_DISC": [
+        8.137,
+        8.883
+      ],
+      "XBDR_EXPT": [
+        3.854,
+        5.334
+      ],
+      "INDL_CONF": [
+        2.528,
+        4.124
+      ],
+      "PASS": [
+        5.0,
+        5.0
+      ]
+    }
+  },
+  "falsification": {
+    "f1": {
+      "golden": 0.0308,
+      "rivals": {
+        "raw_headroom": 0.3348,
+        "one_to_one_lc": 0.1351,
+        "pooled_frontier": 0.1969
+      },
+      "ratios": {
+        "raw_headroom": 10.9,
+        "one_to_one_lc": 4.4,
+        "pooled_frontier": 6.4
+      },
+      "by_sector": {
+        "CORE_DISC": {
+          "med_lc_q4": 0.3354,
+          "obs_p97": 0.8654,
+          "golden_pred": 0.8606,
+          "raw_pred": 1.0,
+          "one_to_one_pred": 0.6646,
+          "pooled_pred": 0.8539
+        },
+        "XBDR_EXPT": {
+          "med_lc_q4": 0.3366,
+          "obs_p97": 0.5367,
+          "golden_pred": 0.4901,
+          "raw_pred": 1.0,
+          "one_to_one_pred": 0.6634,
+          "pooled_pred": 0.8535
+        },
+        "INDL_CONF": {
+          "med_lc_q4": 0.3285,
+          "obs_p97": 0.5936,
+          "golden_pred": 0.5525,
+          "raw_pred": 1.0,
+          "one_to_one_pred": 0.6715,
+          "pooled_pred": 0.8561
+        }
+      },
+      "ols_mean_slopes": {
+        "CORE_DISC": 0.176,
+        "XBDR_EXPT": -0.941,
+        "INDL_CONF": -0.786
+      },
+      "pooled_params": {
+        "alpha": 0.9628,
+        "phi": 0.3249
+      },
+      "core_lc_exceed_all_pct": 68.1,
+      "core_lc_exceed_q4_pct": 96.5
+    },
+    "f2": {
+      "golden": 0.0236,
+      "rivals": {
+        "dso_throughput": 0.2445,
+        "pooled_c0c1": 0.1208,
+        "pure_lot_1x": 0.6507
+      },
+      "ratios": {
+        "dso_throughput": 10.3,
+        "pooled_c0c1": 5.1,
+        "pure_lot_1x": 27.5
+      },
+      "by_sector": {
+        "CORE_DISC": {
+          "golden": 0.0214,
+          "dso": 0.2455,
+          "pooled": 0.1803,
+          "pure_lot": 0.5909
+        },
+        "XBDR_EXPT": {
+          "golden": 0.0269,
+          "dso": 0.1749,
+          "pooled": 0.0763,
+          "pure_lot": 0.6759
+        },
+        "INDL_CONF": {
+          "golden": 0.0226,
+          "dso": 0.3129,
+          "pooled": 0.1057,
+          "pure_lot": 0.6852
+        }
+      },
+      "within_program_r": {
+        "CORE_DISC": 0.939,
+        "XBDR_EXPT": 0.963,
+        "INDL_CONF": 0.944
+      },
+      "within_program_r_all": {
+        "CORE_DISC": 0.807,
+        "XBDR_EXPT": 0.878,
+        "INDL_CONF": 0.807
+      },
+      "pooled_params": {
+        "c0": 1.9905,
+        "c1": 14.1497
+      }
+    },
+    "f3": {
+      "golden": 0.00255,
+      "rivals": {
+        "clt_iid": 0.00645,
+        "unrescaled_pq": 0.01826,
+        "pooled_vc": 0.00323
+      },
+      "ratios": {
+        "clt_iid": 2.5,
+        "unrescaled_pq": 7.2,
+        "pooled_vc": 1.3
+      },
+      "by_sector": {
+        "CORE_DISC": {
+          "obs_sd_v8": 0.03828,
+          "golden_pred_v8": 0.04121,
+          "clt_pred_v8": 0.02525,
+          "unrescaled_pred_v8": 0.04996,
+          "pooled_vc_pred_v8": 0.04243
+        },
+        "XBDR_EXPT": {
+          "obs_sd_v8": 0.04343,
+          "golden_pred_v8": 0.04366,
+          "clt_pred_v8": 0.03834,
+          "unrescaled_pred_v8": 0.06362,
+          "pooled_vc_pred_v8": 0.04243
+        },
+        "INDL_CONF": {
+          "obs_sd_v8": 0.03789,
+          "golden_pred_v8": 0.04239,
+          "clt_pred_v8": 0.03666,
+          "unrescaled_pred_v8": 0.0608,
+          "pooled_vc_pred_v8": 0.04243
+        }
+      },
+      "emp_sd_by_v": {
+        "CORE_DISC": {
+          "v1": 0.07,
+          "v2": 0.058,
+          "v3": 0.052,
+          "v4": 0.048,
+          "v6": 0.0402,
+          "v8": 0.0383
+        },
+        "XBDR_EXPT": {
+          "v1": 0.1078,
+          "v2": 0.0813,
+          "v3": 0.0654,
+          "v4": 0.052,
+          "v6": 0.051,
+          "v8": 0.0434
+        },
+        "INDL_CONF": {
+          "v1": 0.1016,
+          "v2": 0.0735,
+          "v3": 0.0652,
+          "v4": 0.0534,
+          "v6": 0.048,
+          "v8": 0.0379
+        }
+      },
+      "within_sector_anova": {
+        "CORE_DISC": {
+          "F": 2.445,
+          "df1": 2399,
+          "df2": 8640,
+          "p": 1.3053548640699609e-191
+        },
+        "XBDR_EXPT": {
+          "F": 1.217,
+          "df1": 2399,
+          "df2": 8640,
+          "p": 4.2561657792979274e-10
+        },
+        "INDL_CONF": {
+          "F": 1.226,
+          "df1": 2399,
+          "df2": 8640,
+          "p": 9.93879578980479e-11
+        }
+      },
+      "cross_sector_levene_F": 333.03,
+      "cross_sector_levene_p": 6.367788664864766e-144,
+      "cross_sector_bartlett_chi2": 3442.5,
+      "cross_sector_bartlett_p": 0.0,
+      "cross_sector_lrt_chi2": 2803.1,
+      "cross_sector_lrt_df": 4,
+      "cross_sector_lrt_p": 0.0,
+      "nested_dispersion_anova_F": 5.95,
+      "nested_dispersion_anova_df1": 4,
+      "nested_dispersion_anova_df2": 7194,
+      "nested_dispersion_anova_p": 8.860627719036503e-05,
+      "pooled_params": {
+        "tau": 0.0269,
+        "se": 0.0907
+      }
+    },
+    "composite": {
+      "golden": 0.08,
+      "reflex_raw_dso_clt": 0.6437,
+      "rigorous_1to1_dso_clt": 0.444,
+      "pooled_all_steps": 0.35,
+      "unrescaled_pure_lot": 0.9684
+    },
+    "composite_ratios": {
+      "reflex_raw_dso_clt": 8.0,
+      "rigorous_1to1_dso_clt": 5.5,
+      "pooled_all_steps": 4.4,
+      "unrescaled_pure_lot": 12.1
+    }
+  },
+  "r3_falsification_checks": {
+    "f1_high_lc_mae": 0.0308,
+    "f2_erp_shift_mae": 0.0236,
+    "f3_heldout_v8_sd_mae": 0.00255,
+    "composite_error": 0.08,
+    "archive_hygiene_unique_daily": 27000,
+    "archive_hygiene_settled_obligor": 33120
+  },
+  "routes": {
+    "golden": {
+      "winner": "CORE_DISC",
+      "winner_label": "Core Invoice Discounting",
+      "nc": {
+        "CORE_DISC": 8.644,
+        "XBDR_EXPT": 4.805,
+        "INDL_CONF": 3.594,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "s2": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "s3": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      }
+    },
+    "reflex": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": 1.92,
+        "XBDR_EXPT": 18.723,
+        "INDL_CONF": 31.063,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 43.736,
+        "XBDR_EXPT": 63.327,
+        "INDL_CONF": 78.439
+      },
+      "s2": {
+        "CORE_DISC": 11.979,
+        "XBDR_EXPT": 14.377,
+        "INDL_CONF": 16.738
+      },
+      "s3": {
+        "CORE_DISC": 26.437,
+        "XBDR_EXPT": 26.627,
+        "INDL_CONF": 26.838
+      }
+    },
+    "direct": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": 11.932,
+        "XBDR_EXPT": 32.751,
+        "INDL_CONF": 44.841,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 43.736,
+        "XBDR_EXPT": 63.327,
+        "INDL_CONF": 78.439
+      },
+      "s2": {
+        "CORE_DISC": 11.979,
+        "XBDR_EXPT": 14.377,
+        "INDL_CONF": 16.738
+      },
+      "s3": {
+        "CORE_DISC": 16.425,
+        "XBDR_EXPT": 12.599,
+        "INDL_CONF": 13.06
+      }
+    },
+    "rigorous": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": -9.051,
+        "XBDR_EXPT": 14.047,
+        "INDL_CONF": 25.407,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 32.592,
+        "XBDR_EXPT": 58.635,
+        "INDL_CONF": 72.772
+      },
+      "s2": {
+        "CORE_DISC": 11.806,
+        "XBDR_EXPT": 14.361,
+        "INDL_CONF": 16.727
+      },
+      "s3": {
+        "CORE_DISC": 26.437,
+        "XBDR_EXPT": 26.627,
+        "INDL_CONF": 26.838
+      }
+    },
+    "cutoff": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": 8.424,
+        "XBDR_EXPT": 25.411,
+        "INDL_CONF": 37.803,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 42.726,
+        "XBDR_EXPT": 62.783,
+        "INDL_CONF": 77.355
+      },
+      "s2": {
+        "CORE_DISC": 10.93,
+        "XBDR_EXPT": 13.538,
+        "INDL_CONF": 14.876
+      },
+      "s3": {
+        "CORE_DISC": 19.973,
+        "XBDR_EXPT": 20.234,
+        "INDL_CONF": 20.876
+      }
+    },
+    "cutoff_strict": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": 8.301,
+        "XBDR_EXPT": 25.163,
+        "INDL_CONF": 37.814,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 42.652,
+        "XBDR_EXPT": 62.534,
+        "INDL_CONF": 77.105
+      },
+      "s2": {
+        "CORE_DISC": 10.9,
+        "XBDR_EXPT": 13.524,
+        "INDL_CONF": 14.808
+      },
+      "s3": {
+        "CORE_DISC": 20.051,
+        "XBDR_EXPT": 20.246,
+        "INDL_CONF": 20.683
+      }
+    },
+    "generous": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": -7.162,
+        "XBDR_EXPT": 15.851,
+        "INDL_CONF": 25.374,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 29.407,
+        "XBDR_EXPT": 54.105,
+        "INDL_CONF": 67.333
+      },
+      "s2": {
+        "CORE_DISC": 14.135,
+        "XBDR_EXPT": 16.964,
+        "INDL_CONF": 19.751
+      },
+      "s3": {
+        "CORE_DISC": 19.034,
+        "XBDR_EXPT": 17.689,
+        "INDL_CONF": 18.409
+      }
+    },
+    "hedge": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": -0.215,
+        "XBDR_EXPT": 16.447,
+        "INDL_CONF": 25.305,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 39.836,
+        "XBDR_EXPT": 61.684,
+        "INDL_CONF": 76.455
+      },
+      "s2": {
+        "CORE_DISC": 11.022,
+        "XBDR_EXPT": 15.738,
+        "INDL_CONF": 21.237
+      },
+      "s3": {
+        "CORE_DISC": 25.629,
+        "XBDR_EXPT": 25.9,
+        "INDL_CONF": 26.113
+      }
+    },
+    "hedge_20": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": 0.844,
+        "XBDR_EXPT": 17.552,
+        "INDL_CONF": 27.902,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 41.507,
+        "XBDR_EXPT": 62.388,
+        "INDL_CONF": 77.305
+      },
+      "s2": {
+        "CORE_DISC": 11.432,
+        "XBDR_EXPT": 15.154,
+        "INDL_CONF": 19.309
+      },
+      "s3": {
+        "CORE_DISC": 25.831,
+        "XBDR_EXPT": 26.082,
+        "INDL_CONF": 26.295
+      }
+    },
+    "hedge_50": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": -0.871,
+        "XBDR_EXPT": 15.705,
+        "INDL_CONF": 23.07,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 38.164,
+        "XBDR_EXPT": 60.981,
+        "INDL_CONF": 75.605
+      },
+      "s2": {
+        "CORE_DISC": 10.611,
+        "XBDR_EXPT": 16.321,
+        "INDL_CONF": 23.166
+      },
+      "s3": {
+        "CORE_DISC": 25.024,
+        "XBDR_EXPT": 25.355,
+        "INDL_CONF": 25.57
+      }
+    },
+    "S1_dropped": {
+      "winner": "XBDR_EXPT",
+      "winner_label": "Cross-Border Export Factoring",
+      "nc": {
+        "CORE_DISC": 12.096,
+        "XBDR_EXPT": 18.419,
+        "INDL_CONF": 16.84,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 43.736,
+        "XBDR_EXPT": 63.327,
+        "INDL_CONF": 78.439
+      },
+      "s2": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "s3": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      }
+    },
+    "S2_dropped": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": 3.653,
+        "XBDR_EXPT": 8.101,
+        "INDL_CONF": 20.623,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "s2": {
+        "CORE_DISC": 11.979,
+        "XBDR_EXPT": 14.377,
+        "INDL_CONF": 16.738
+      },
+      "s3": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      }
+    },
+    "S3_dropped": {
+      "winner": "PASS",
+      "winner_label": "Pass",
+      "nc": {
+        "CORE_DISC": 3.459,
+        "XBDR_EXPT": 1.812,
+        "INDL_CONF": 0.787,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "s2": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "s3": {
+        "CORE_DISC": 26.437,
+        "XBDR_EXPT": 26.627,
+        "INDL_CONF": 26.838
+      }
+    },
+    "S1_S2_dropped": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": 7.105,
+        "XBDR_EXPT": 21.715,
+        "INDL_CONF": 33.87,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 43.736,
+        "XBDR_EXPT": 63.327,
+        "INDL_CONF": 78.439
+      },
+      "s2": {
+        "CORE_DISC": 11.979,
+        "XBDR_EXPT": 14.377,
+        "INDL_CONF": 16.738
+      },
+      "s3": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      }
+    },
+    "S1_S3_dropped": {
+      "winner": "XBDR_EXPT",
+      "winner_label": "Cross-Border Export Factoring",
+      "nc": {
+        "CORE_DISC": 6.911,
+        "XBDR_EXPT": 15.427,
+        "INDL_CONF": 14.033,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 43.736,
+        "XBDR_EXPT": 63.327,
+        "INDL_CONF": 78.439
+      },
+      "s2": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "s3": {
+        "CORE_DISC": 26.437,
+        "XBDR_EXPT": 26.627,
+        "INDL_CONF": 26.838
+      }
+    },
+    "S2_S3_dropped": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": -1.532,
+        "XBDR_EXPT": 5.109,
+        "INDL_CONF": 17.816,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "s2": {
+        "CORE_DISC": 11.979,
+        "XBDR_EXPT": 14.377,
+        "INDL_CONF": 16.738
+      },
+      "s3": {
+        "CORE_DISC": 26.437,
+        "XBDR_EXPT": 26.627,
+        "INDL_CONF": 26.838
+      }
+    },
+    "S1_alone": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": -1.532,
+        "XBDR_EXPT": 5.109,
+        "INDL_CONF": 17.816,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "s2": {
+        "CORE_DISC": 11.979,
+        "XBDR_EXPT": 14.377,
+        "INDL_CONF": 16.738
+      },
+      "s3": {
+        "CORE_DISC": 26.437,
+        "XBDR_EXPT": 26.627,
+        "INDL_CONF": 26.838
+      }
+    },
+    "S2_alone": {
+      "winner": "XBDR_EXPT",
+      "winner_label": "Cross-Border Export Factoring",
+      "nc": {
+        "CORE_DISC": 6.911,
+        "XBDR_EXPT": 15.427,
+        "INDL_CONF": 14.033,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 43.736,
+        "XBDR_EXPT": 63.327,
+        "INDL_CONF": 78.439
+      },
+      "s2": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "s3": {
+        "CORE_DISC": 26.437,
+        "XBDR_EXPT": 26.627,
+        "INDL_CONF": 26.838
+      }
+    },
+    "S3_alone": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": 7.105,
+        "XBDR_EXPT": 21.715,
+        "INDL_CONF": 33.87,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 43.736,
+        "XBDR_EXPT": 63.327,
+        "INDL_CONF": 78.439
+      },
+      "s2": {
+        "CORE_DISC": 11.979,
+        "XBDR_EXPT": 14.377,
+        "INDL_CONF": 16.738
+      },
+      "s3": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      }
+    },
+    "ofs_S1": {
+      "winner": "XBDR_EXPT",
+      "winner_label": "Cross-Border Export Factoring",
+      "nc": {
+        "CORE_DISC": 0.952,
+        "XBDR_EXPT": 13.727,
+        "INDL_CONF": 11.174,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 32.592,
+        "XBDR_EXPT": 58.635,
+        "INDL_CONF": 72.772
+      },
+      "s2": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "s3": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      }
+    },
+    "ofs_S2": {
+      "winner": "INDL_CONF",
+      "winner_label": "Industrial Supply-Chain Confirming",
+      "nc": {
+        "CORE_DISC": 13.742,
+        "XBDR_EXPT": 16.096,
+        "INDL_CONF": 25.191,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "s2": {
+        "CORE_DISC": 1.89,
+        "XBDR_EXPT": 6.381,
+        "INDL_CONF": 12.17
+      },
+      "s3": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      }
+    },
+    "ofs_S3": {
+      "winner": "CORE_DISC",
+      "winner_label": "Core Invoice Discounting",
+      "nc": {
+        "CORE_DISC": 7.496,
+        "XBDR_EXPT": 5.447,
+        "INDL_CONF": 4.41,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "s2": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "s3": {
+        "CORE_DISC": 22.4,
+        "XBDR_EXPT": 22.992,
+        "INDL_CONF": 23.215
+      }
+    },
+    "over_S1": {
+      "winner": "PASS",
+      "winner_label": "Pass",
+      "nc": {
+        "CORE_DISC": -11.816,
+        "XBDR_EXPT": -1.939,
+        "INDL_CONF": -6.8,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 19.824,
+        "XBDR_EXPT": 42.969,
+        "INDL_CONF": 54.799
+      },
+      "s2": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "s3": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      }
+    },
+    "over_S2": {
+      "winner": "PASS",
+      "winner_label": "Pass",
+      "nc": {
+        "CORE_DISC": 2.357,
+        "XBDR_EXPT": -10.729,
+        "INDL_CONF": -48.465,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "s2": {
+        "CORE_DISC": 13.275,
+        "XBDR_EXPT": 33.206,
+        "INDL_CONF": 85.826
+      },
+      "s3": {
+        "CORE_DISC": 21.252,
+        "XBDR_EXPT": 23.635,
+        "INDL_CONF": 24.031
+      }
+    },
+    "over_S3": {
+      "winner": "XBDR_EXPT",
+      "winner_label": "Cross-Border Export Factoring",
+      "nc": {
+        "CORE_DISC": 13.471,
+        "XBDR_EXPT": 15.84,
+        "INDL_CONF": 14.564,
+        "PASS": 5.0
+      },
+      "s1": {
+        "CORE_DISC": 40.284,
+        "XBDR_EXPT": 49.712,
+        "INDL_CONF": 65.192
+      },
+      "s2": {
+        "CORE_DISC": 6.988,
+        "XBDR_EXPT": 17.673,
+        "INDL_CONF": 33.767
+      },
+      "s3": {
+        "CORE_DISC": 16.425,
+        "XBDR_EXPT": 12.599,
+        "INDL_CONF": 13.06
+      }
+    }
+  },
+  "valid_routes": [
+    {
+      "name": "Step 1 QR tau=0.95 frontier",
+      "step": "Step 1",
+      "s1": {
+        "CORE_DISC": 40.147,
+        "XBDR_EXPT": 49.449,
+        "INDL_CONF": 64.9
+      },
+      "nc_core": 8.507,
+      "winner": "CORE_DISC"
+    },
+    {
+      "name": "Step 1 16-quantile-bin mean-x P97 OLS frontier",
+      "step": "Step 1",
+      "s1": {
+        "CORE_DISC": 40.303,
+        "XBDR_EXPT": 50.176,
+        "INDL_CONF": 65.622
+      },
+      "nc_core": 8.663,
+      "winner": "CORE_DISC"
+    },
+    {
+      "name": "Step 2 WLS (1/V^2) cycle-stock model",
+      "step": "Step 2",
+      "s2": {
+        "CORE_DISC": 6.995,
+        "XBDR_EXPT": 17.678,
+        "INDL_CONF": 33.813
+      },
+      "nc_core": 8.637,
+      "winner": "CORE_DISC"
+    },
+    {
+      "name": "Step 2 Huber robust regression with intercept",
+      "step": "Step 2",
+      "s2": {
+        "CORE_DISC": 6.973,
+        "XBDR_EXPT": 17.658,
+        "INDL_CONF": 33.943
+      },
+      "nc_core": 8.659,
+      "winner": "CORE_DISC"
+    },
+    {
+      "name": "Step 3 exact profile REML variance components + Gamma",
+      "step": "Step 3",
+      "s3": {
+        "CORE_DISC": 21.39,
+        "XBDR_EXPT": 23.656,
+        "INDL_CONF": 24.253
+      },
+      "nc_core": 8.506,
+      "winner": "CORE_DISC"
+    },
+    {
+      "name": "Step 3 ANOVA variance components + Lognormal stop-loss",
+      "step": "Step 3",
+      "s3": {
+        "CORE_DISC": 21.615,
+        "XBDR_EXPT": 23.78,
+        "INDL_CONF": 24.169
+      },
+      "nc_core": 8.281,
+      "winner": "CORE_DISC"
+    }
+  ],
+  "perturbations": [
+    {
+      "input": "phi_s -10%",
+      "answer": "CORE_DISC",
+      "core_nc_cad_m": 9.094,
+      "runner_up": "XBDR_EXPT",
+      "runner_up_nc_cad_m": 7.231
+    },
+    {
+      "input": "phi_s +10%",
+      "answer": "CORE_DISC",
+      "core_nc_cad_m": 8.194,
+      "runner_up": "PASS",
+      "runner_up_nc_cad_m": 5.0
+    },
+    {
+      "input": "c0_s -10%",
+      "answer": "CORE_DISC",
+      "core_nc_cad_m": 8.993,
+      "runner_up": "INDL_CONF",
+      "runner_up_nc_cad_m": 6.486
+    },
+    {
+      "input": "c0_s +10%",
+      "answer": "CORE_DISC",
+      "core_nc_cad_m": 8.295,
+      "runner_up": "PASS",
+      "runner_up_nc_cad_m": 5.0
+    },
+    {
+      "input": "tau_s -10%",
+      "answer": "CORE_DISC",
+      "core_nc_cad_m": 8.051,
+      "runner_up": "PASS",
+      "runner_up_nc_cad_m": 5.0
+    },
+    {
+      "input": "tau_s +10%",
+      "answer": "CORE_DISC",
+      "core_nc_cad_m": 9.228,
+      "runner_up": "XBDR_EXPT",
+      "runner_up_nc_cad_m": 5.197
+    }
+  ],
+  "presentation_refs": {
+    "clearance_vs_xbdr_cad_m": 3.839,
+    "clearance_vs_xbdr_full_cad_m": 3.84,
+    "step1_fee_rates_pct": [
+      16.8,
+      18.4,
+      17.8
+    ],
+    "step2_carry_rates_pct": [
+      7.2,
+      7.8,
+      7.5
+    ],
+    "step3_deductible_pct": 5.9,
+    "step3_insured_exp_cad_m": 475.0,
+    "step3_tranche_obligors": [
+      120,
+      180,
+      160
+    ],
+    "step1_facility_count": 18,
+    "step1_business_days": 1500,
+    "step1_tau_golden": 0.97,
+    "step1_tau_low": 0.95,
+    "step1_tau_high": 0.985,
+    "step1_unit_alpha": 1.0,
+    "step1_naive_phi": 0.0,
+    "step1_one_to_one_phi": 1.0,
+    "step2_program_count": 24,
+    "step2_steady_program_count": 18,
+    "step2_month_count": 72,
+    "step2_bday_conv": 21,
+    "f2_train_rows": 1512,
+    "f2_test_rows": 216,
+    "step3_pool_qtrs_per_sec": 2400,
+    "step3_pool_qtrs_total": 7200,
+    "step3_quarters": 25,
+    "step3_pool_sizes": [
+      2,
+      3,
+      4,
+      6,
+      8
+    ],
+    "band_floor_pct": 3.0,
+    "perturbation_pct": 10.0,
+    "multi_seed_count": 5,
+    "lrt_p_exp": 30,
+    "levene_df1": 2,
+    "levene_df2": 33117,
+    "levene_p_exp": 143,
+    "core_anova_p_exp": 190,
+    "xbdr_anova_p_exp": 9,
+    "indl_anova_p_exp": 10,
+    "nest_p_val": 8.9e-05,
+    "f1_q4_pct": 75,
+    "f1_p97": 97,
+    "f2_shift_pct": 30,
+    "f2_pct_golden": 2.36,
+    "f2_pct_dso": 24.45,
+    "f2_pct_pooled": 12.08,
+    "f2_pct_pure": 65.07,
+    "s1_variant_count": 10,
+    "s2_variant_count": 8,
+    "s3_variant_count": 8,
+    "bin16_count": 16
+  }
+}
