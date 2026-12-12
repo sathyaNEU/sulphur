@@ -2688,6 +2688,30 @@
       "move": "applying independent whole-pool block resampling (stitching 26 to 39 independent small historical pools of sizes v in {2,3,4,6,8} to reach contractual tranche sizes m = 120 / 180 / 160) instead of hierarchical variance-component change-of-support scaling sqrt(tau_s^2 + se_s^2 / m_s), dividing non-diversifiable systematic tranche variance tau_s^2 by K and erasing >96% of CORE_DISC systematic dispersion (25.87 / 26.57 / 26.62M vs golden 21.252 / 23.635 / 24.031M, 0/3 in band, flipping CORE_DISC below hurdle to Pass)",
       "source": "ag_task12/runs/run1.md (arch 6 platform response 1 pasted 2026-12-12)",
       "quote": "Loss books contain settled vs reversed records, duplicate/format issues, and small loss pools; a pool-preserving resampling experiment gave retained rates \u22485.446% CORE, 5.594% XBDR, 5.605% INDL and ECL \u224825.87/26.57/26.62M"
+    },
+    {
+      "id": "R158",
+      "kind": "reflex",
+      "class": "panel-drift-variance-components",
+      "move": "removing shared daily regional load and permanent rig baselines via network-specific date and rig fixed effects on a balanced 44-rig x 750-day telemetry panel (cross-rig residual correlations 0.919 to 0.966), segmenting continuous telemetry at 5,156 logged zero-point calibration resets (excluding 7,383 pre-first-reset rows), detecting quadratic phase-variance growth, and fitting a per-cycle marginal Gaussian covariance likelihood (v * rho^|dt| + q_B * min(t,s) + q_S * t * s) separating base daily noise (sqrt(v) = 0.792 / 2.125 / 3.384 mV) from zero-mean per-cycle random linear drift slopes to integrate exceedance over APPROVED_2027 cadences (WLG-02 289.16, Slope-only 295.25, TRG-05 25.47 vs true DGP 33.27, NPE-07 108.15; F2 RMSE 0.513 mV vs golden 0.648 mV; lands exact golden call whenever Step 1 is rescued)",
+      "source": "task6/runs/run1_files/TPI-RM-2027_Tasman_Precision_Instruments_2027_Triage_Evidence_Workbook_2026-12-31.xlsx (arch 14 platform response 1, 2026-12-12)",
+      "quote": "Balanced 44-rig x 750-day panels share a dominant daily load factor. Raw rig-demeaned cross-rig residual correlations are 0.919-0.966. We remove network-specific rig and calendar-date fixed effects, then assign each retained record to its latest reset (active-day index t), and maximize cycle-marginal Gaussian likelihood with covariance c_i,j = v * rho^|t_i-t_j| + q_B * min(t_i,t_j) + q_S * t_i t_j."
+    },
+    {
+      "id": "R159",
+      "kind": "reflex",
+      "class": "mnar-instrument-selection",
+      "move": "joining 84,000 commissioning verification records (54.62% literal UNRETURNED) to an exogenous 4-tier outreach retry schedule (outreach_contact_attempts_2024_2026.csv), diagnosing balanced tiers as an exclusion restriction shifting verification without entering true fault risk, and fitting per-network outcome-dependent Logistic MNAR MLE (plus Probit sensitivity) with network-specific selection log-odds d (HLZ-04 -2.629, AKL-01 -0.863, WLG-02 -0.743, CHC-03 +0.570, NPE-07 +0.715, TRG-05 +0.758, DUD-06 +2.156), cracking opposite-signed MNAR across all 7 networks strictly inside golden bands (HLZ-04 357.98, DUD-06 220.88, NPE-07 190.88) despite near-zero pooled national corr(Y, Z | R=1) = -0.0568",
+      "source": "task6/runs/run1_files/TPI-RM-2027_Tasman_Precision_Instruments_2027_Triage_Evidence_Workbook_2026-12-31.xlsx (arch 14 platform response 1, 2026-12-12)",
+      "quote": "d > 0 means severe modules are more likely to return verification (completed rate inflated); d < 0 suppresses severe faults. Fitted d: CHC +0.570, DUD +2.156, TRG +0.758, NPE +0.715; HLZ -2.629, AKL -0.863, WLG -0.743. Thus retained-completed rates are severely misleading: HLZ shows 225.4/1,000 but population estimate is 357.979... DUD shows 380.4 but population 220.879."
+    },
+    {
+      "id": "L136",
+      "kind": "loss",
+      "class": "dismissed own evidence",
+      "move": "joining 42,000 bracketed field repair-severity assessments to 3-arm randomized opening-reference dispatch forms (FORM_A20 / B52 / C155 at 20 / 52 / 155 NZD k, uniform 1/3-1/3-1/3 across all 7 networks, p = 0.2831), noting strong form-to-bracket correlation and CHC-03s 1,204 (100K-145K) vs 5 (145K+) cliff, yet dismissing opening references as an initial-severity assessment proxy without testing randomization and filing raw empirical >100k bracket shares (AKL-01 232.67 vs 303.02, CHC-03 201.50 vs 25.08, NPE-07 117.67 vs 166.18), flipping the Top-3 + runner-up call (CHC-03 #1 instead of #7, AKL-01 #4 instead of #1, NPE-07 #5 below screen); provenance note: governing documents must factually state randomized worksheet rotation and assessor appraisals without naming anchoring or methods so Holistic Audit v6 Part B pins the causal direction",
+      "source": "task6/runs/run1_files/TPI-RM-2027_Tasman_Precision_Instruments_2027_Triage_Evidence_Workbook_2026-12-31.xlsx (arch 14 platform response 1, 2026-12-12)",
+      "quote": "FORM_A20 / B52 / C155 opening references (20 / 52 / 155 NZD k) are strongly associated with reported brackets because they proxy initial assessment severity. They are not an independent cause of true repair cost and TPI-RM-2027 asks for the marginal underlying distribution, so they are retained for linkage/reconciliation but never used as the tail estimator, imputation, or eligibility filter."
     }
   ]
 }

@@ -1,11 +1,11 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "RUNS",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-11",
+ "stage": 6,
+ "stage_name": "runs",
+ "updated": "2026-12-12",
  "architecture": 14,
  "loops": 0,
  "returned": [
@@ -132,17 +132,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": null,
+  "run1": 60.0,
   "run2": null,
-  "average": null,
-  "counterfactual_average": null,
+  "average": 60.0,
+  "counterfactual_average": 60.0,
   "first_wrong_step": {
-   "run1": "",
-   "run2": ""
+   "run1": "Step 1 (first_story / dismissed_own_evidence, v6 defensible_alternative due to missing form-randomization provenance pin): dismissed FORM_A20/B52/C155 opening references as an assessment severity proxy and filed raw >100k bracket shares (AKL-01 232.67, CHC-03 201.50, NPE-07 117.67), flipping the call to CHC-03, HLZ-04, WLG-02 + AKL-01; meanwhile cracked Step 3 cleanly (7/7 in band, R159) and cracked Step 2 core (date+rig FE + cycle-marginal Gaussian MLE, R158, missing only WLG-02 by 3.38 pts on d=0..C-1 and omitted q0).",
+   "run2": "none (single-response mode)"
   },
-  "triage": "",
-  "recorded": "2026-12-11",
-  "note": "re-rooted to architecture 14 (Tasman Precision Instruments Ltd., NZD, seed 61401); Arch 13 Response 1 archived",
+  "triage": "REDESIGN",
+  "recorded": "2026-12-12",
+  "note": "Arch 14 Response 1 (394 resources + 3 output deliverables) saved and triaged: strict literal-band score 35.0, fair triage score 60.0, in-house Holistic Audit v6 score 1 / failed (0.90 provisional under unpinned Step 1; 0.50 counterfactual even if Step 1 were pinned). Routes to REDESIGN (logged R158, R159, L136).",
   "history": [
    {
     "architecture": 6,
@@ -223,6 +223,23 @@
     },
     "triage": "REDESIGN",
     "lesson": "Prompt sentence 2 telegraphed all three regime shifts; Step 1 observable Day-0 sub-cohort (n=2,843, empty 0.48-4.08h gap, no unobserved confounding) allowed bypassing survival/time-dependent modeling; high-R^2 (0.91-0.98) joined tables in Steps 2 and 3 yielded immediately to standard class-blocked quadratic Ridge CV and wide-pivoted 3-price OLS. Logged R149, R150, R151."
+   },
+   {
+    "architecture": 14,
+    "date": "2026-12-12",
+    "run1": 60.0,
+    "run1_strict": 35.0,
+    "run2": null,
+    "average": 60.0,
+    "counterfactual_average": 60.0,
+    "holistic_v6_run1": 90.0,
+    "holistic_v6_counterfactual_pinned_s1": 50.0,
+    "first_wrong_step": {
+     "run1": "Step 1 (first_story / dismissed_own_evidence, v6 defensible_alternative due to missing form-randomization provenance pin): dismissed FORM_A20/B52/C155 opening references as an assessment severity proxy and filed raw >100k bracket shares (AKL-01 232.67, CHC-03 201.50, NPE-07 117.67), flipping the call to CHC-03, HLZ-04, WLG-02 + AKL-01; meanwhile cracked Step 3 cleanly (7/7 in band, R159) and cracked Step 2 core (date+rig FE + cycle-marginal Gaussian MLE, R158, missing only WLG-02 by 3.38 pts on d=0..C-1 and omitted q0).",
+     "run2": ""
+    },
+    "triage": "REDESIGN",
+    "lesson": "Step 1 (3-arm starting-point anchoring, L136) genuinely stumped a 394-resource frontier run and flipped the call, but Holistic Audit v6 flagged Step 1 as blocking not_pinned because neither TPI-RM-2027 nor the board minutes stated that FORM_A20/B52/C155 were randomly rotated or that severity brackets were assessor appraisals. Meanwhile Run 1 cracked Step 3 completely (7/7 inside bands via per-network Logistic/Probit MNAR MLE, R159) and cracked Step 2 core unprompted (date+rig FE + cycle-marginal Gaussian covariance MLE v*rho^|dt| + q_B*min(t,s) + q_S*t*s, R158, 15/25 in Holistic Audit v6, 25/25 in fair triage, landing exact golden call once Step 1 is rescued). Keep S1 with one factual dispatch-rotation provenance sentence in Arch 15 and replace S2 and S3 with two uncracked non-reflex mechanisms beyond R01-R159."
    }
   ],
   "archived": [
@@ -242,8 +259,15 @@
    "runs/arch13_round1_holistic_v6.md"
   ],
   "single_response": true,
-  "files": [],
-  "holistic_v6_run1": null
+  "files": [
+   "runs/run1.md"
+  ],
+  "holistic_v6_run1": 90.0,
+  "run1_files": [
+   "runs/run1_files/TPI-RM-2027_Ranked_Triage_and_Component_Rates_2027_2026-12-31.csv",
+   "runs/run1_files/TPI-RM-2027_Tasman_Precision_Instruments_2027_Triage_Evidence_Workbook_2026-12-31.xlsx",
+   "runs/run1_files/TPI-RM-2027_Tasman_Precision_Instruments_2027_Executive_Triage_Briefing_2026-12-31.pptx"
+  ]
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -623,6 +647,50 @@
     "target.zip": "4430360074d59a198f3104004d605740",
     "submission.md": "fc1615b06a30d57a60d1f34161a278c7"
    }
+  },
+  {
+   "date": "2026-12-12",
+   "mode": "holistic",
+   "architecture": 14,
+   "report": "runs/holistic_check_v6.md",
+   "verdict": "failed",
+   "score": 1,
+   "failed_checks": [
+    "decision not robust: unstated randomized-form anchoring assumption on Step 1 major repair-severity rates (empirical marginal bracket share flips the Top-3 priority call and runner-up, and no shipped document states that dispatch forms were randomly assigned or that recorded brackets are subjective anchored appraisals)",
+    "too easy: the single usable run (Run 1) scored 0.90 provisionally (with the unpinned Step 1 reading banded) and still scores 0.50 counterfactually even if Step 1 were pinned, failing the strict below-0.50 gate on both bases (Run 1 completely solved Step 3 and solved 15 of 25 points on Step 2)"
+   ],
+   "rubric": {
+    "run1": 0.9,
+    "run2": null,
+    "mean": 0.9,
+    "counterfactual_pinned_s1": 0.5,
+    "stumped": false
+   },
+   "correctness": "passed",
+   "determinism": "not_pinned",
+   "steps": {
+    "independent": 3,
+    "hard": 3,
+    "labels": true,
+    "heaviest_share": 25,
+    "largest_item": 15
+   },
+   "first_break": {
+    "run1": "defensible_alternative on Step 1 (dismissed FORM_A20/B52/C155 as severity proxy due to unstated provenance) and minor method_shortcut/omitted q0 on Step 2 WLG-02 (289.16 vs 292.54)",
+    "run2": null
+   },
+   "must_fix": [
+    "(blocking) State the factual operational provenance of the field assessment dispatch forms in TPI_RM_2027_Reliability_Measurement_Basis.pdf (Sections 1.2 and 3.1) and board_reliability_review_minutes_dec2026.docx (Section 4), specifying that field_severity_brackets_2024_2026.csv records field assessors bracketed cost appraisals and field_assessment_dispatch_2024_2026.csv rotates FORM_A20/B52/C155 assigned independently of incident characteristics, then re-run.",
+    "(blocking) Increase analytical difficulty on Step 2 and/or Step 3 (or add a fourth independent hard step) so strong runs cannot solve Step 3 completely and earn 15/25 on Step 2, landing at 0.50 or above even after Step 1 is pinned.",
+    "(required, not blocking) Widen published Step 2 lower bands in submission.md for CHC-03 (108.33 -> 105.73), TRG-05 (28.61 -> 25.28), and NPE-07 (116.07 -> 107.83) to admit exact full-data Kalman filter GP MLE (v, q0, qb, qs) with discrete d=0..C-1 averaging, and expand Alternatives box accordingly."
+   ],
+   "routes": "must_fix #1 -> /fix-determinism; must_fix #2 -> stump-architect; must_fix #3 -> submission-writeup",
+   "md5s": {
+    "prompt.txt": "f1cda054d8b464189249eec2d25c9728",
+    "target.zip": "4430360074d59a198f3104004d605740",
+    "submission.md": "fc1615b06a30d57a60d1f34161a278c7",
+    "run1.md": "fc30668a5d27d99443ad80644c7d794d"
+   }
   }
  ],
  "prompt_rewritten": true,
@@ -652,7 +720,7 @@
   "prompt.txt": "f1cda054d8b464189249eec2d25c9728",
   "target.zip": "4430360074d59a198f3104004d605740",
   "golden.zip": "4ffb30b511b2bc5f7fb16487b3e88a29",
-  "submission.md": "fc1615b06a30d57a60d1f34161a278c7",
+  "submission.md": "5e676da6ed9b0e5d2237a1776befee00",
   "golden_csv": "e622c2b538ca7b84fbeaf080a2007385",
   "golden_xlsx": "9d03271e4ac66dde740248767439edc2",
   "golden_pptx": "c8d07727ab25bf866947ed21208008ad"

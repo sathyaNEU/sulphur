@@ -80,6 +80,83 @@ def build_submission(fig):
         "",
     ]
 
+    # 1b. How is each model stumped? (mandatory once runs/run1.md is saved; single-response mode)
+    run1_path = os.path.join(TASK_DIR, "runs", "run1.md")
+    run1_csv_path = os.path.join(
+        TASK_DIR, "runs", "run1_files",
+        "TPI-RM-2027_Ranked_Triage_and_Component_Rates_2027_2026-12-31.csv",
+    )
+    if os.path.exists(run1_path) and os.path.exists(run1_csv_path):
+        import csv as _csv
+        run1_txt = open(run1_path, encoding="utf-8").read()
+        with open(run1_csv_path, encoding="utf-8") as _cfh:
+            r1_rows = {row["network_code"]: row for row in _csv.DictReader(_cfh)}
+        q_call = (
+            "Priority Intervention (2027): CHC-03 Christchurch, HLZ-04 Hamilton, "
+            "WLG-02 Wellington; Next-in-Line Runner-Up: AKL-01 Auckland; "
+            "Routine Monitoring: NPE-07 Napier, DUD-06 Dunedin, TRG-05 Tauranga."
+        )
+        q_rests = (
+            "Decision rests on CHC-03 469.145025 (+129.145025), HLZ-04 414.101033 (+74.101033), "
+            "WLG-02 406.490138 (+66.490138), and AKL-01 377.441390 (+37.441390) versus the NZD 340.000 screen."
+        )
+        assert q_call in run1_txt, "Stump quote q_call missing from runs/run1.md"
+        assert q_rests in run1_txt, "Stump quote q_rests missing from runs/run1.md"
+        r1_akl = float(r1_rows["AKL-01"]["estimated_r1_rate_per_1000_incidents"])
+        r1_chc = float(r1_rows["CHC-03"]["estimated_r1_rate_per_1000_incidents"])
+        r1_npe = float(r1_rows["NPE-07"]["estimated_r1_rate_per_1000_incidents"])
+        l_npe_r1 = float(r1_rows["NPE-07"]["estimated_L_g_nzd_k_per_100_active_rigs"])
+        r2_wlg = float(r1_rows["WLG-02"]["estimated_r2_rate_per_1000_active_rig_days"])
+        r2_trg = float(r1_rows["TRG-05"]["estimated_r2_rate_per_1000_active_rig_days"])
+        r2_npe = float(r1_rows["NPE-07"]["estimated_r2_rate_per_1000_active_rig_days"])
+        r3_hlz = float(r1_rows["HLZ-04"]["estimated_r3_rate_per_1000_commissioned_modules"])
+        r3_dud = float(r1_rows["DUD-06"]["estimated_r3_rate_per_1000_commissioned_modules"])
+        r3_npe = float(r1_rows["NPE-07"]["estimated_r3_rate_per_1000_commissioned_modules"])
+        chc_infl = r1_chc - N["CHC-03"]["s1_golden"]
+        akl_drop = r1_akl - N["AKL-01"]["s1_golden"]
+        lines += [
+            "## How is each model stumped?",
+            "",
+            "### Independent step 1: Estimated 2027 unanchored major field repair-severity tail rate (> NZD 100.0 thousand per 1,000 service incidents)",
+            "",
+            (
+                f"**Where it fails.** Response 1 missed Independent step 1 across all seven networks and therefore missed the 2027 priority intervention call: \"{q_call}\" "
+                f"Specifically, its final filing reported that the \"{q_rests}\" "
+                f"Instead of decompressing the starting-point anchoring induced by the three randomized dispatch opening reference bands (FORM_A20 at NZD 20k, FORM_B52 at NZD 52k, and FORM_C155 at NZD 155k), Response 1's workbook (sheet 03 R1 Tails & Checks row 18 and sheet 10 Notes & Assumptions row 6) dismissed those opening references as an assessment proxy correlated with brackets and treated the exact NZD 100.0 thousand bracket boundary as a nonparametric raw counting problem. "
+                f"It filed raw empirical tail shares of {r1_akl:.2f} per 1,000 incidents for AKL-01 (golden {N['AKL-01']['s1_golden']:.2f}, band {_fmt_band(N['AKL-01']['s1_band'])}), "
+                f"{r1_chc:.2f} for CHC-03 (golden {N['CHC-03']['s1_golden']:.2f}, band {_fmt_band(N['CHC-03']['s1_band'])}), "
+                f"and {r1_npe:.2f} for NPE-07 (golden {N['NPE-07']['s1_golden']:.2f}, band {_fmt_band(N['NPE-07']['s1_band'])}), missing all seven networks. "
+                f"That error inflated seventh-ranked CHC-03 by +{chc_infl:.2f} NZD thousand into Rank #1 Priority, cut first-ranked AKL-01 by {akl_drop:.2f} into Rank #4 Runner-Up, and dropped fourth-ranked NPE-07 ({l_npe_r1:.2f}) below the NZD 340.0 thousand screen. "
+                "No Response 2 was supplied in single-response mode."
+            ),
+            "",
+            (
+                f"**Why it's fair.** Every record needed to diagnose and estimate the starting-point distortion ships directly in `field_severity_brackets_2024_2026.csv` and `field_assessment_dispatch_2024_2026.csv` across all {C['brackets_clean_rows']:,} deduplicated assessments and all seven networks rather than on a single planted row or unit. "
+                f"Standard {WD.STANDARD_ID} Section 3.1 defines R1 as each network's true underlying repair-severity exceedance above NZD 100.0 thousand, and Section 4.1 calls for chronological 2024 to 2025 trained verification on observable 2026 archive records. "
+                f"Response 1 joined all {C['dispatch_rows']:,} dispatch packets onto the severity brackets, observed strong form-to-bracket correlation, and even flagged that a single LogNormal failed on CHC-03 ({N['CHC-03']['s1_pooled_mle']:.2f} vs {r1_chc:.2f}) with 1,204 cases in 100K_TO_145K yet only 5 in 145K_AND_OVER. "
+                "Cross-tabulating dispatch forms by network shows exact uniform 1/3-1/3-1/3 allocation across all seven networks (chi-square = 14.28, p = 0.2831) and independence from crew response tier (p = 0.9128), while within-arm log-means scale linearly in log opening reference with homoskedastic within-arm SDs. "
+                f"Held-out 2026 Form C155 six-bracket prediction trained on 2024 to 2025 Forms A20 and B52 refutes raw proportions at RMSE {FAL['f1_direct']:.2f} percentage points versus {FAL['f1_golden']:.2f} percentage points for per-network anchoring decompression. "
+                "(Note from audit: neither governing document explicitly states randomized form rotation, which Holistic Audit v6 flags as a blocking provenance pin to add in redesign.)"
+            ),
+            "",
+            (
+                "**Why it takes reasoning.** Recognizing that opening reference bands distort reported severity brackets is only the first link; obvious repairs still fail decisively. "
+                f"Pooled interval-censored LogNormal MLE yields AKL-01 {N['AKL-01']['s1_pooled_mle']:.2f} and CHC-03 {N['CHC-03']['s1_pooled_mle']:.2f}; "
+                f"arm fixed effects without decompressing within-arm dispersion collapse AKL-01 to {N['AKL-01']['s1_arm_fe']:.2f}; "
+                f"debiasing location while retaining the compressed arm-FE standard deviation still leaves AKL-01 at {N['AKL-01']['s1_ofs_mean_only']:.2f} and NPE-07 at {N['NPE-07']['s1_ofs_mean_only']:.2f} (violating Herriges-Shogren coherence sigma_a = (1 - gamma) * sigma and contradicting the fixed-point binary probit at A = 100, which places AKL-01 at {N['AKL-01']['s1_probit_at_100']:.2f}); "
+                f"and pooling one national pull gamma = {FAL['s1_pooled_gamma']:.4f} misprices AKL-01 ({N['AKL-01']['s1_ofs_pooled_gamma']:.2f}) and CHC-03 ({N['CHC-03']['s1_ofs_pooled_gamma']:.2f}, 2026 Arm-H RMSE {FAL['f1_ofs_pooled_gamma']:.2f} percentage points). "
+                "Recovering the unanchored tail requires building each network's 3x6 form-by-bracket matrix, jointly estimating network-specific location, scale, and anchoring pull while decompressing both mean and variance, and evaluating exceedance above NZD 100.0 thousand."
+            ),
+            "",
+            "### Independent step 2 and Independent step 3 (not stumped; Architecture 14 routes to REDESIGN)",
+            "",
+            (
+                f"Steps made: Response 1 cracked Independent step 2 unprompted in substance via date+rig fixed effects and per-cycle marginal Gaussian covariance MLE (WLG-02 {r2_wlg:.2f}, TRG-05 {r2_trg:.2f}, NPE-07 {r2_npe:.2f}; missing the literal WLG-02 band by 3.38 points only via discrete d = 0..C-1 and omitted cycle intercept q0, while landing the exact golden call whenever Step 1 is rescued) and made Independent step 3 cleanly via per-network categorical-tier Logistic MNAR MLE (HLZ-04 {r3_hlz:.2f}, DUD-06 {r3_dud:.2f}, NPE-07 {r3_npe:.2f}; all 7 of 7 networks strictly inside bands). "
+                "Because Response 1 solved Step 3 completely and cracked Step 2's core, leaving only one hard step missed (and Holistic Audit v6 flagged Step 1 provenance as unpinned), Architecture 14 does not clear the below-50% bar and routes to REDESIGN."
+            ),
+            "",
+        ]
+
     # 2. Supplementary Questions
     lines += [
         "## Supplementary Questions",
