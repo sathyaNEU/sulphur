@@ -33,7 +33,178 @@ def _vmap(fig, step_name):
     return {x["name"]: x["values"] for x in fig["single_step_variants"] if x["step"] == step_name}
 
 
-def build_submission(fig):
+def _build_stump_block(fig, run1_text):
+    """Emit ## How is each model stumped? strictly from figures.json + verified verbatim quotes in runs/run1.md."""
+    g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
+    b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
+    rt = fig["routes"]
+    fal = fig["falsification"]
+    am = fig["archive_meta"]
+    d1 = fig["step1_diag"]
+    d2 = fig["step2_diag"]
+    cs1 = d1["cycle_summary"]
+    p1d = d2["p1_diag_pct"]
+    ck = d2["ck_obs_pp"]
+    eps = d2["eps_2026_hats"]
+    dl = d2["d_latent_pct"]
+
+    quotes = [
+        "WC selected: positive-part utilisation, >=0.95 step, UC, equity, macro. Held-out log loss 0.206573, Brier 0.053909, AUC 0.738358.",
+        "Clearing flows were tested as ratios/counts but omitted from the final WC model: best pooled loss 0.206462 vs 0.206559 for the matched penalised challenger (0.000097; 0.000111 vs unpenalised MLE). This is a parsimony judgment; including them leaves the call intact in the sensitivity sense that WC specifications do not move the funding set.",
+        "ORB: WC 2.973341% PD, utilisation 0.3861, only 1.23% at >=0.95",
+        "TL selected: four Q4 grade dummies plus Q1/Q2/Q3 trajectory coefficients, no intercept. Held-out 0.133626/0.133627, Brier 0.035486, AUC 0.857144.",
+        "Rejected because stable G4 historically defaults at 25.37% vs 18.69% for newly entered G4 and 7.94% for G4-to-G3 repair, so trajectory is real information.",
+        "carries the worst TL book (7.849643% PD, 28.08% Q4 G4)",
+        "CRE selected: LTV, DSCR, own-maturity flag, and wall-quarter indicator x gap. Held-out 0.180171, Brier 0.047794, AUC 0.808998.",
+        "The kernel peaks at Q4-Q7, empirically, not at first sight of a wall.",
+    ]
+    for q in quotes:
+        assert q in run1_text, f"Verbatim Response 1 quote not found in runs/run1.md: {q!r}"
+
+    f1 = fal["F1_wc_accrual_gap_pp"]
+    f2 = fal["F2_tl_ck_excess_diag_pp"]
+    f1_err = fal["F1_err_pp"]
+
+    return [
+        "## How is each model stumped?",
+        "",
+        "### Independent step 1: 2027 SME working-capital overdraft default rate by regional desk",
+        "",
+        (
+            f"**Where it fails:** Response 1 missed this step completely, losing both graded desks and six of seven "
+            f"regional desks. After deduplicating all {am['wc_flows_unique']:,} rows of wc_clearing_flows_2022_2026.csv, "
+            f"Response 1 fitted a face-value overdraft balance scorecard on positive-part utilization and a 0.95 "
+            f"distress step: \"{quotes[0]}\" It tested the clearing ledger only as static summary features and then "
+            f"discarded it on parsimony: \"{quotes[1]}\" As a result, Response 1 took Orebro's artificially low "
+            f"year-end balance at face value (\"{quotes[2]}\"), severely understating Orebro at 2.973% against the "
+            f"golden {g1['ORB']:.3f}% (band {_band(b1['ORB'])}, off by -7.080 percentage points) while overstating "
+            f"late-December cleared Uppsala at 4.928% against the golden {g1['UPP']:.3f}% (band {_band(b1['UPP'])}, "
+            f"off by +2.745 percentage points). Across all seven desks, only mid-range Malmo (5.093% inside "
+            f"{_band(b1['MLM'])}) landed in band, while Linkoping (5.574%), Umea (4.574%), Jonkoping (4.998%), and "
+            f"Karlstad (5.133%) also missed. That single step miss alone flips Orebro to 345.01 bps and Jonkoping "
+            f"to 256.47 bps even if Steps 2 and 3 are golden, inverting the funded slate to Jonkoping, Malmo, and "
+            f"Orebro and pushing Uppsala below the 200.0 bps screen at 197.11 bps."
+        ),
+        "",
+        (
+            f"**Why it's fair:** The clearing-cycle accounting evidence runs across every borrower-year in "
+            f"wc_closed_book_2022_2025.csv ({am['wc_closed_unique']:,} snapshots), wc_active_book_2026q4.csv "
+            f"({am['wc_active_unique']:,} active lines), and wc_clearing_flows_2022_2026.csv "
+            f"({am['wc_flows_unique']:,} dated transactions), not in one planted row. Comparing each borrower's "
+            f"31 December net_drawn_sek / committed_limit_sek against recurring SUPPLIER_SETTLEMENT and "
+            f"TAX_REMITTANCE clearing dates and batch amounts shows an exact one-for-one accounting conservation "
+            f"slope of {d1['cons_slope']:.3f} (theoretical -1.000) across the closed 2022 to 2025 archive: every "
+            f"krona of unpaid accrued trade-supplier and Skatteverket VAT liabilities reduces year-end drawn "
+            f"overdraft balance by one krona until the next settlement date. Within the matched utilization band "
+            f"0.20 to 0.80 on the closed archive, high-accrual borrowers (a_tot >= 0.50) defaulted at "
+            f"{d1['f1_hi_obs_pct']:.2f}% versus {d1['f1_lo_obs_pct']:.2f}% for low-accrual borrowers "
+            f"(a_tot <= 0.15), an observed {f1['obs']:.2f} percentage point gap that Response 1's model predicts "
+            f"with the wrong sign (-1.87 percentage points, error 7.52 percentage points vs golden "
+            f"{f1['golden']:.2f} percentage points, error {f1_err['golden']:.3f} percentage points). On Response 1's "
+            f"own leave-one-snapshot-year-out benchmark under {WD.BRIEF_CODE} Section 4.1, cycle-rebuilt peak "
+            f"utilization cuts held-out log-loss from 0.206575 to 0.199021, raises AUC from 0.738359 to 0.772996, "
+            f"and improves in-sample log-likelihood by 165.26 points with one fewer parameter."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Knowing that year-end overdraft balances omit accrued payables does not "
+            f"make the step routine. Adding static annual clearing ratios, settlement counts, mean batch sizes, and "
+            f"December outflows in a region-FE scorecard still files Uppsala {rt['rigorous']['wc']['UPP']:.3f}% and "
+            f"Orebro {rt['rigorous']['wc']['ORB']:.3f}% (F1 gap {f1['rigorous']:.2f} percentage points). Adding raw "
+            f"elapsed days since the last supplier and VAT clearings without multiplying by each borrower's daily "
+            f"accrual run-rate fails because low-turnover Umea also clears early ({cs1['UME']['s_sup_mean_days']:.1f} "
+            f"and {cs1['UME']['s_tax_mean_days']:.1f} elapsed days versus Orebro's {cs1['ORB']['s_sup_mean_days']:.1f} "
+            f"and {cs1['ORB']['s_tax_mean_days']:.1f} days), filing Uppsala {rt['ofs_S1']['wc']['UPP']:.3f}%, "
+            f"Orebro {rt['ofs_S1']['wc']['ORB']:.3f}%, and Umea {rt['ofs_S1']['wc']['UME']:.3f}% (F1 gap "
+            f"{f1['one_fact']:.2f} percentage points, wrong call MLM, ORB, UPP). Rebuilding supplier accruals while "
+            f"omitting Skatteverket VAT files Uppsala {rt['sup_only_S1']['wc']['UPP']:.3f}% and Orebro "
+            f"{rt['sup_only_S1']['wc']['ORB']:.3f}% (wrong call LNK, MLM, ORB), while adding full batch sizes "
+            f"without pro-rating by elapsed days over-corrects Uppsala to {rt['over_S1']['wc']['UPP']:.3f}% at "
+            f"scoring time (call UME) or refits to Uppsala {rt['over_S1_refit']['wc']['UPP']:.3f}% and Orebro "
+            f"{rt['over_S1_refit']['wc']['ORB']:.3f}% (call LNK, MLM, ORB). Solving Step 1 requires parsing both "
+            f"recurring clearing rails per borrower-year, estimating firm-specific inter-event daily accrual "
+            f"run-rates normalized by committed limit, reconstructing peak utilization u_rebuilt = u_snap + a_sup + "
+            f"a_tax across all {am['wc_closed_unique']:,} closed and {am['wc_active_unique']:,} active facilities, "
+            f"verifying conservation and matched-band default calibration, and fitting the credit model on "
+            f"u_rebuilt at M_2027 = 0.00."
+        ),
+        "",
+        "### Independent step 2: 2027 active SME term-loan default rate by regional desk",
+        "",
+        (
+            f"**Where it fails:** Response 1 missed this step completely, losing both graded desks and all five noisy "
+            f"regional desks. It trained a seven-parameter logistic scorecard with four Q4 grade dummies and linear "
+            f"Q1, Q2, and Q3 trajectory terms on the {am['tl_hist_unique']:,} closed 2022 to 2025 loan-years and "
+            f"applied it unchanged to the {am['tl_2026_unique']:,} active 2026 loans: \"{quotes[3]}\" Relying on "
+            f"clean-period historical trajectory slopes (\"{quotes[4]}\"), Response 1 never checked whether 2026 "
+            f"quarterly rating transitions matched 2022 to 2025. Taking noisy 2026 grades at face value "
+            f"(\"{quotes[5]}\"), it overstated clean Linkoping at 3.575% against the golden {g2['LNK']:.3f}% "
+            f"(band {_band(b2['LNK'])}, off by +1.623 percentage points) and severely understated distressed "
+            f"Jonkoping at 7.850% against the golden {g2['JNK']:.3f}% (band {_band(b2['JNK'])}, off by -4.528 "
+            f"percentage points), missing Uppsala (3.008%), Malmo (3.340%), and Umea (4.072%) as well, and landing "
+            f"only the two near-zero-noise control desks Orebro (4.318%) and Karlstad (4.646%) inside band. That "
+            f"single miss alone promotes Jonkoping to 271.08 bps and drops Linkoping to 229.89 bps even if Steps 1 "
+            f"and 3 are golden, flipping Jonkoping into Response 1's funded slate as rank 1 at 345.63 bps."
+        ),
+        "",
+        (
+            f"**Why it's fair:** The transition-shift evidence spans all {am['tl_hist_unique']:,} closed loan-years "
+            f"in tl_quarterly_ratings_2022_2025.csv and all {am['tl_2026_unique']:,} active loans in "
+            f"tl_quarterly_ratings_2026.csv. In every 2022 to 2025 cohort and every desk, unweighted 4-grade 1-step "
+            f"retention mean(diag(P1)) averages {d2['hist_p1_diag_pct']:.1f}% and only 33.5% of loans change grade "
+            f"during the year. In 2026, 1-step retention stays near historical levels at Orebro ({p1d['ORB']:.1f}%) "
+            f"and Karlstad ({p1d['KRL']:.1f}%), but collapses to {p1d['LNK']:.1f}% at Linkoping and "
+            f"{p1d['JNK']:.1f}% at Jonkoping, where 96.3% and 96.0% of active loans switch grades within four "
+            f"quarters, alongside a non-monotone Chapman-Kolmogorov 2-step diagonal excess "
+            f"mean(diag(P2) - diag(P1^2)) peaking at {ck['UPP']:.3f} and {ck['MLM']:.3f} percentage points in "
+            f"moderate-noise Uppsala and Malmo and compressing to {ck['LNK']:.3f} and {ck['JNK']:.3f} percentage "
+            f"points in high-noise Linkoping and Jonkoping. Any analyst auditing 2026 active transition dynamics "
+            f"against the 2022 to 2025 training distribution under {WD.BRIEF_CODE} Section 4.1 immediately sees that "
+            f"the 2026 rating channel fractured regionally and cannot be scored at face value."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Recognizing that 2026 ratings are noisy does not resolve the step through "
+            f"cross-validation or simple smoothing. Leave-one-cohort-out validation inside 2022 to 2025 is "
+            f"self-confirming because baseline noise was uniformly low across all historical cohorts, and adding "
+            f"positive Q1, Q2, and Q3 trajectory slopes actually pushes noisy Jonkoping lower than Q4-only empirical "
+            f"rates (7.850% vs 8.806% against golden {g2['JNK']:.3f}%) by reading random misclassification jumps as "
+            f"recent entries or repairs. Smoothing each loan's four grades with a 4-quarter rounded median suffers "
+            f"inward boundary truncation at G1 and G4, filing Linkoping {rt['ofs_S2']['tl']['LNK']:.3f}% and "
+            f"Jonkoping {rt['ofs_S2']['tl']['JNK']:.3f}% (both out of band, predicting {f2['one_fact']:.2f} "
+            f"percentage points on Chapman-Kolmogorov excess against observed {f2['obs']:.2f} percentage points, "
+            f"wrong call JNK, MLM, UPP). Consecutive-G4 cutoffs cut Jonkoping to "
+            f"{rt['cutoff:tight']['tl']['JNK']:.3f}% to {rt['cutoff']['tl']['JNK']:.3f}%, while uniform high-noise "
+            f"matrix inversion (eps = 0.66) over-corrects clean desks and leaves only Jonkoping above 200.0 bps. "
+            f"Solving Step 2 requires jointly estimating the 4-state latent Markov transition matrix T4, historical "
+            f"baseline emission, and latent 12-month default rates ({dl[0]:.3f}%, {dl[1]:.3f}%, {dl[2]:.3f}%, "
+            f"{dl[3]:.3f}%) on 2022 to 2025, then fitting desk-specific symmetric ordinal emission matrices "
+            f"(eps_hat {eps['LNK']:.3f} Linkoping, {eps['JNK']:.3f} Jonkoping, {eps['UME']:.3f} Umea vs "
+            f"{eps['ORB']:.3f} Orebro and {eps['KRL']:.3f} Karlstad, beating Gaussian-binned boundary emission by "
+            f"{d2['sf11_delta_ll_total']:.2f} log-likelihood points on LNK, JNK, and UME and "
+            f"{d2['sf11_delta_ll_all7']:,.2f} across all seven desks) across the {d2['tl_path_state_count']} "
+            f"four-quarter 2026 path counts to deconvolve true year-end default probabilities."
+        ),
+        "",
+        (
+            f"Step independence is demonstrated directly by Response 1: Response 1 made Independent step 3: 2027 "
+            f"commercial real estate SPV default rate by regional desk unprompted (\"{quotes[6]}\" and "
+            f"\"{quotes[7]}\"), landing all seven CRE desks inside their golden bands (Malmo 3.337% vs golden "
+            f"{g3['MLM']:.3f}%, band {_band(b3['MLM'])}; Karlstad 10.950% vs golden {g3['KRL']:.3f}%, band "
+            f"{_band(b3['KRL'])}, matching admitted 8-quarter variant cre_buckets8_logit), while missing "
+            f"Independent step 1 (0 of 25 points, 1 of 7 desks in band) and Independent step 2 (0 of 25 points, "
+            f"2 of 7 desks in band) completely. Because all three steps operate on disjoint archives and each "
+            f"missed step independently breaks the Top-3 regional allocation call, missing Steps 1 and 2 pulls "
+            f"Response 1 off the golden funded slate (funding Jonkoping at 345.63 bps, Orebro at 344.58 bps, and "
+            f"Malmo at 262.95 bps with runner-up Karlstad at 205.59 bps, while declaring Uppsala ineligible at "
+            f"197.11 bps, instead of funding Uppsala, Linkoping, and Malmo with runner-up Umea) at an estimated "
+            f"v6 score of 35.0 out of 100."
+        ),
+        "",
+    ]
+
+
+def build_submission(fig, run1_text=None):
     g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
     b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
     rt = fig["routes"]
@@ -89,6 +260,8 @@ def build_submission(fig):
     third_row = reg_tbl[fig["top_k"] - 1]
     fourth_row = reg_tbl[fig["top_k"]]
 
+    stump_lines = _build_stump_block(fig, run1_text) if run1_text else []
+
     lines = [
         "## Tags",
         "",
@@ -111,6 +284,7 @@ def build_submission(fig):
             f"{g3['MLM']:.3f}% from bond-wall-exposed Karlstad at {g3['KRL']:.3f}%."
         ),
         "",
+        *stump_lines,
         "## Supplementary Questions",
         "",
         f"### {GF['csv']}",
@@ -443,7 +617,9 @@ def build_submission(fig):
 def main():
     with open(os.path.join(HERE, "figures.json"), "r", encoding="utf-8") as fh:
         fig = json.load(fh)
-    text = build_submission(fig)
+    run1_path = os.path.join(TASK_DIR, "runs", "run1.md")
+    run1_text = open(run1_path, "r", encoding="utf-8").read() if os.path.exists(run1_path) else None
+    text = build_submission(fig, run1_text=run1_text)
     assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"
     out_path = os.path.join(TASK_DIR, "submission.md")
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:

@@ -1,11 +1,11 @@
 {
   "task": "task34",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "banking-credit-financial-risk",
   "subdomain": "credit-scoring-pd-modeling",
   "objective": "forecasting",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-12",
   "doctrine": "throughout",
   "data_route": "simulated process (dataset-generation section 2): generator imports world_wc(SEED, return_events=True), world_tl(SEED), and world_cre(SEED) directly from task34/generator/core.py (SEED=3404) for Svealand Kredit- och Handelsbank AB (Sweden, SEK) across three independent SME lending archives (2022-2026 SME overdraft snapshots and transaction-grain operating-account clearing flows, 2022-2026 quarterly term-loan ratings, and commercial property SPVs linked to parent-group Nordic debt maturity schedules)",
@@ -201,9 +201,23 @@
       "status": "READY",
       "architecture": 5,
       "event": "READY (architecture 5): Pass 2 isolated leak-reader returned CLEAN (0 leaks, 0 forks, all 5 REVIEW items harmless, alphabetical IDs/distractors and aligned pull dates verified) and Pass 2 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report.md: correctness correct, 100% exact 3-dp match across all 21 PDs and 2-dp match across all 7 NetSpreads, 0/2,535 Cartesian flips min Top-3 clearance 37.43 bps, 0/19 adversarial flips incl. simultaneous MLP + unconstrained HMM at 48.80 bps clearance and simultaneous exposure-weighting at 44.68 bps clearance, Gates A-E ALL PASS, 0 blocking findings). gates.py --full 15 gates 0 FAIL 2 WARN, checks 253/253 PASS, verify PASS, figures 389/0 absent, audit_containers 0 FAIL 0 WARN, guard audit-queue CLEAR. Call: FUND Uppsala (267.97 bps), Linkoping (263.98 bps), Malmo (260.04 bps) at SEK 300.0M each (SEK 900.0M total); closest runner-up Umea (216.04 bps, gap 44.00 bps). target.zip 4edf5b6d3461d23e58364cf7432ab5db, task34_golden.zip 1c4b5cad7d0512d1724560926599e3b8, submission.md a948096f8079f537832f14377d3a1f3d, prompt.txt 45f7507e370565260092e220c2b42c61."
+    },
+    {
+      "date": "2026-12-12",
+      "stage": 6,
+      "status": "RUNS",
+      "architecture": 5,
+      "event": "RUNS (architecture 5 Response 1 saved verbatim to runs/run1.md, cut 23ce45b, single-response mode): call missed (FUND JNK 345.63, ORB 344.58, MLM 262.95, runner-up KRL 205.59 vs golden FUND UPP 267.97, LNK 263.98, MLM 260.04, runner-up UME 216.04); brand-new open Step 1 stumped (UPP 4.928% vs 2.183%, ORB 2.973% vs 10.053%), frozen Step 2 stumped (LNK 3.575% vs 1.952%, JNK 7.850% vs 12.378%), frozen Step 3 made (7/7 via Q1..Q8 wall indicator x gap); launching Stage 6 run-triage and Holistic Audit v6."
+    },
+    {
+      "date": "2026-12-12",
+      "stage": 6,
+      "status": "RUNS",
+      "architecture": 5,
+      "event": "Stage 6 triage & Holistic Audit v6 (architecture 5, single-response mode, runs/run1.md): run-triage VERDICT SUBMIT (exact v6 score 35.0/100, counterfactual 35.0/100, call missed: FUND JNK/ORB/MLM RU KRL vs golden UPP/LNK/MLM RU UME; Step 1 open WC clearing accruals missed 0/25 UPP 4.928% vs 2.183% / ORB 2.973% vs 10.053% unfinished_or_dismissed [logged L140]; Step 2 frozen TL 4-state HMM missed 0/25 LNK 3.575% vs 1.952% / JNK 7.850% vs 12.378% method_shortcut [logged L141, 2-for-2 undefeated]; Step 3 frozen CRE 8-quarter wall made 25/25 7/7 via Q1..Q8 indicator x gap [logged R169]); Holistic Audit v6 PASSED score 5/5 (Run 1 0.35, 0 failed checks, correctness passed, determinism pinned, 3 independent hard steps, heaviest 25%, largest item 15%, 0 blocking must_fix, 1 non-blocking suggestion to add Gaussian-binned TL emission to Alternatives box; 100% agreement with triage). Emitted mandatory ## How is each model stumped? directly after ## Final Recommendation via generator/writeup.py (md5 5e45b7855d105473bd611a1b0c8c468f; stump_block_check PASS 1,483 words, figures_check PASS 389/0 absent, steps_block_check PASS, audit_containers PASS 0 FAIL 0 WARN; target.zip, task34_golden.zip, and prompt.txt untouched)."
     }
   ],
-  "resume": "READY (architecture 5): Pass 2 isolated leak-reader CLEAN and Pass 2 determinism-judge DETERMINISTIC / APPROVE (exact 21/21 PD & 7/7 NetSpread match, 0/2,535 Cartesian flips min clearance 37.43 bps, 0/19 adversarial flips, Gates A-E PASS); 15/15 gates 0 FAIL, checks 253/253, verify PASS, audit_containers 0 FAIL 0 WARN, guard audit-queue CLEAR. Ready for platform upload.",
+  "resume": "RUNS (architecture 5, SUBMIT): Response 1 triaged SUBMIT at 35.0/100 (counterfactual 35.0/100, call missed: FUND JNK 345.63, ORB 344.58, MLM 262.95, RU KRL 205.59, UPP ineligible 197.11 vs golden FUND UPP 267.97, LNK 263.98, MLM 260.04, RU UME 216.04; brand-new open Step 1 stumped 1/7 [L140, unfinished_or_dismissed], frozen open Step 2 stumped 2/7 [L141, method_shortcut], frozen Step 3 made 7/7 [R169]); in-house Holistic Audit v6 PASSED score 5/5 (Run 1 0.35, 0 failed checks, 0 blocking must_fix, 100% agreement with triage); mandatory ## How is each model stumped? emitted via generator/writeup.py (stump_block_check PASS 1,483 words, figures_check PASS 389/0 absent, steps_block_check PASS, audit_containers PASS 0 FAIL 0 WARN). Awaiting author confirmation to mark SUBMITTED.",
   "precut": {
     "exit": 0,
     "date": "2026-12-12",
@@ -551,8 +565,8 @@
     "tells": "PASS (0 FAIL)",
     "voice": "PASS (29/29)",
     "leak": "WARN (REVIEW: 0 LEAK, 5 benign lines: 1 txt file, 3 generic design-note terms, 1 pinned 6-column accounting definitions in Brief)",
-    "figures": "PASS (389 figures in graded blocks, 0 absent)",
-    "stump": "PASS (no Arch 5 run yet)",
+    "figures": "PASS (389 figures in graded blocks, 0 absent from generator/figures.json)",
+    "stump": "PASS (1,483 words, Response 1 by name, 2 missed hard steps with all 3 parts + closing independence line, 8/8 verbatim quotes exact)",
     "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
     "containers": "PASS (0 FAIL, 0 WARN)",
     "heart": "WARN (0 BLOCK; 1 soft repeat.deliverables WARN against task33 v7)",
@@ -564,7 +578,7 @@
     "prompt_md5": "45f7507e370565260092e220c2b42c61",
     "target_zip_md5": "4edf5b6d3461d23e58364cf7432ab5db",
     "golden_zip_md5": "1c4b5cad7d0512d1724560926599e3b8",
-    "submission_md5": "a948096f8079f537832f14377d3a1f3d"
+    "submission_md5": "5e45b7855d105473bd611a1b0c8c468f"
   },
   "effort": {
     "architecture": 5,
@@ -584,6 +598,79 @@
     "prompt.txt": "45f7507e370565260092e220c2b42c61",
     "target.zip": "4edf5b6d3461d23e58364cf7432ab5db",
     "task34_golden.zip": "1c4b5cad7d0512d1724560926599e3b8",
-    "submission.md": "a948096f8079f537832f14377d3a1f3d"
-  }
+    "submission.md": "5e45b7855d105473bd611a1b0c8c468f"
+  },
+  "runs": {
+    "files": [
+      "runs/run1.md"
+    ],
+    "single_response": true,
+    "run1": {
+      "file": "runs/run1.md",
+      "saved": "2026-12-12",
+      "cut": "23ce45b",
+      "md5": "6a74850d83d5486d4ee218ea1f97315f",
+      "score": null,
+      "call": "FUND JNK (345.63), ORB (344.58), MLM (262.95), runner-up KRL (205.59); UPP (197.11) and UME (165.50) below 200 bps screen (missed: golden FUND UPP, LNK, MLM, runner-up UME)",
+      "score_triage_v6": 35.0,
+      "counterfactual": 35.0,
+      "score_holistic_v6": 0.35,
+      "steps": {
+        "1": "missed (hard, 0/25, 1/7 in-band, unfinished_or_dismissed): UPP 4.928% vs 2.183%, ORB 2.973% vs 10.053%; tested wc_clearing_flows_2022_2026.csv only as static ratios/counts, dropped on parsimony, predicted wrong sign -1.87 pp vs +5.65 pp on F1 (logged L140)",
+        "2": "missed (hard, 0/25, 2/7 in-band, method_shortcut): LNK 3.575% vs 1.952%, JNK 7.850% vs 12.378%; fitted clean 2022-2025 Q4-dummy + linear Q1-Q3 trajectory logit without auditing 2026 regional transition collapse (logged L141, 2-for-2 undefeated)",
+        "3": "made (hard, 25/25, 7/7 in-band): MLM 3.337% vs 3.289%, KRL 10.950% vs 10.569%; fitted Q1..Q8 parent wall-indicator x gap logistic regression matching cre_buckets8_logit (logged reflex R169)"
+      }
+    },
+    "triage": "runs/triage.md",
+    "holistic": "runs/holistic_check_v6.md",
+    "verdict": "SUBMIT",
+    "history": [
+      {
+        "date": "2026-12-12",
+        "event": "Response 1 pasted and saved to runs/run1.md (cut 23ce45b, single-response mode); spread: 65.0 pts lost across 2 of 3 independent hard steps (Step 1 unfinished_or_dismissed 0/25, Step 2 method_shortcut 0/25, REC OFF_CALL 0/15), 35.0 pts earned (Step 3 CRE 8-quarter wall 25/25 [R169], IF 10/10); triage 35.0/100 (counterfactual 35.0/100) and Holistic Audit v6 0.35 PASSED score 5/5; route SUBMIT; ## How is each model stumped? emitted via writeup.py (stump PASS 1,483 words, figures PASS 389/0 absent)."
+      }
+    ]
+  },
+  "holistic": [
+    {
+      "date": "2026-12-12",
+      "architecture": 5,
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.35,
+        "run2": null,
+        "mean": 0.35,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "Step 1 (unfinished_or_dismissed: discarded wc_clearing_flows_2022_2026.csv after static ratios/counts) and Step 2 (method_shortcut: applied 2022-2025 Q4-dummy + Q1-Q3 trajectory logit to noisy 2026 ratings)",
+        "run2": null
+      },
+      "blocking_must_fix": [],
+      "must_fix": [
+        "(required, not blocking) Add Gaussian-binned ordinal emission on Step 2 to the Alternatives box under Tempting wrong approaches, recording its active 2026 PDs (LNK 2.430%, JNK 7.152%), its call flip (JNK, MLM, UPP), and its empirical pin under SKH-2027-CAF Section 4.1 (loses by 9,360.06 LL points on 2022-2025 and 3,807.85 across all seven 2026 desks, forcing boundary retention to 67.2% vs observed JNK 24.3%-36.1%)."
+      ],
+      "md5": {
+        "prompt.txt": "45f7507e370565260092e220c2b42c61",
+        "target.zip": "4edf5b6d3461d23e58364cf7432ab5db",
+        "submission.md_audited": "a948096f8079f537832f14377d3a1f3d",
+        "submission.md_with_stump_block": "5e45b7855d105473bd611a1b0c8c468f",
+        "runs/run1.md": "6a74850d83d5486d4ee218ea1f97315f"
+      },
+      "disagreement": "Zero disagreement between triage and Holistic Audit v6: identical verdict (SUBMIT / passed 5/5), identical score (35.0/100 / 0.35), identical step map (Step 1 missed 0/25, Step 2 missed 0/25, Step 3 made 25/25, REC missed 0/15, IF earned 10/10), identical correctness (passed) and determinism (pinned)."
+    }
+  ]
 }

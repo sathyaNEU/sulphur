@@ -2808,6 +2808,30 @@
       "move": "once the governing term sheet factually pins portfolio-specific empirical credit-line drawdown capacity rather than uniform 1-to-1 LC subtraction (closing v6 hesitation in L134), reconstructing daily concurrent active import LCs across 27,000 facility-days, rejecting raw pooled OLS (positive CORE slope +0.185) and 1-to-1 subtraction, diagnosing high-LC utilization dispersion collapse, and fitting a two-component Normal(c*L - k*LC, sigma) + Uniform(-40, 0.3) binding-regime mixture MLE by BFGS per sector (recovering true DGP capacity 39.248 / 48.099 / 63.205 vs true 39.352 / 48.155 / 63.321 CAD M within 0.12%-0.27%, while also computing q95 = 40.147 / 49.449 / 64.900 and q99 = 40.539 / 50.145 / 65.697 CAD M and rightly rejecting upper-tail quantiles as +1.95*sigma above expected usable capacity; breaks L134 capacity_held_for_planned_use when a crisp sigma = 0.012 linear binding cluster is visible in high-LC windows)",
       "source": "ag_task12/runs/arch7_run1.md (arch 7 platform response 1 pasted 2026-12-12)",
       "quote": "In high-LC windows utilisation dispersion collapses, so I fit each sector’s high-LC facility-days as a two-component mixture: binding draws Normal(C = cL − k·LC, σ) vs below-capacity demand as a broad uniform negative-residual component (-40 to 0.3 CAD M), solved by BFGS. Windows and fits: CORE LC/limit > 0.32, n 1,447, c 0.954222503, k 0.348003697, σ 0.870982 CAD M, binding share π 0.892180; XBDR > 0.245, n 3,649, c 0.962881583, k 1.473769947, σ 0.913756, π 0.985437; INDL > 0.235, n 3,711, c 0.958711976, k 1.310212025, σ 0.776518, π 0.979397."
+    },
+    {
+      "id": "R169",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "joining all eight forward parent-group debt maturity quarters (Q1..Q8) to parent refinancing liquidity and consolidated assets, rejecting both 8-quarter un-timed shortfall (LOO log-loss 0.196415) and SPV-only models (0.207974), and fitting per-quarter wall-indicator x shortfall-gap logistic regression (LOO log-loss 0.180171, AUC 0.808998) that empirically recovers the Q4-Q7 pre-maturity cliff (Q5 +7.340, Q6 +6.934, Q7 +4.995 vs Q1 -1.263, Q2 -0.585) and matches golden CRE SPV PDs on 7/7 desks (MLM 3.337% vs 3.289%, KRL 10.950% vs 10.569%; previously stumped Arch 4 Response 1 at 0/25 when that run stopped at Q1-Q4)",
+      "source": "task34/runs/run1.md (arch 5 platform response 1 pasted 2026-12-12)",
+      "quote": "CRE selected: LTV, DSCR, own-maturity flag, and wall-quarter indicator x gap. Held-out 0.180171, Brier 0.047794, AUC 0.808998... Coefficients: intercept -4.222668, LTV 0.531756, DSCR -0.472356, own 0.204274, Q1 -1.262970, Q2 -0.585232, Q3 2.133717, Q4 5.802046, Q5 7.340472, Q6 6.933701, Q7 4.995221, Q8 1.248511. The kernel peaks at Q4-Q7, empirically, not at first sight of a wall."
+    },
+    {
+      "id": "L140",
+      "kind": "loss",
+      "class": "unfinished chain",
+      "move": "testing a 343,674-row transaction-grain operating-account clearing ledger (SUPPLIER_SETTLEMENT and TAX_REMITTANCE) only as static aggregate ratios and counts, discarding it on a parsimony judgment (0.0001 pooled log-loss gain) and scoring 31 December SME overdraft snapshots at face value (positive-part u_snap + >=0.95 step), missing exact -1.001 accounting conservation between year-end overdraft balance and off-ledger accrued payables since each borrower's recurring clearing dates (u_rebuilt = u_snap + a_sup + a_tax cuts LOO log-loss by -0.007554 with one fewer parameter and flips F1 matched-band gap from wrong-sign -1.87 pp to +5.47 pp vs observed +5.65 pp), missing 6/7 desks (UPP 4.928% vs 2.183%, ORB 2.973% vs 10.053%) and declaring Uppsala ineligible",
+      "source": "task34/runs/run1.md (arch 5 platform response 1 pasted 2026-12-12)",
+      "quote": "Clearing flows were tested as ratios/counts but omitted from the final WC model: best pooled loss 0.206462 vs 0.206559 for the matched penalised challenger (0.000097; 0.000111 vs unpenalised MLE). This is a parsimony judgment; including them leaves the call intact in the sensitivity sense that WC specifications do not move the funding set."
+    },
+    {
+      "id": "L141",
+      "kind": "loss",
+      "class": "self-confirming check",
+      "move": "fitting a 4-Q4-dummy plus linear Q1/Q2/Q3 trajectory logit validated solely by leave-one-cohort-out CV inside clean 2022-2025 term-loan cohorts (mean(diag(P1)) = 83.4%, 33.5% switching) and applying it directly to 2026 active ratings without auditing 2026 regional transition collapse (LNK 27.4% retention / 96.3% switching, JNK 30.0% / 96.0%, non-monotone Chapman-Kolmogorov excess 12.65-12.73 pp on UPP/MLM vs 0.98-3.43 pp on LNK/JNK), missing all 5 noisy desks (LNK 3.575% vs 1.952%, JNK 7.850% vs 12.378%) and promoting Jonkoping to rank 1 (2-for-2 undefeated across Arch 4 and Arch 5)",
+      "source": "task34/runs/run1.md (arch 5 platform response 1 pasted 2026-12-12)",
+      "quote": "TL selected: four Q4 grade dummies plus Q1/Q2/Q3 trajectory coefficients, no intercept. Held-out 0.133626/0.133627, Brier 0.035486, AUC 0.857144... Rejected because stable G4 historically defaults at 25.37% vs 18.69% for newly entered G4 and 7.94% for G4-to-G3 repair, so trajectory is real information."
     }
   ]
 }
