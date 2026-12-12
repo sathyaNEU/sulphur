@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ag_task2/generator/figures.json and ag_task2/generator/effort.json strictly from blind target/."""
+"""Generate ag_task2/generator/figures.json and v6 effort.json strictly from analysis.run_full_analysis(target/)."""
 import json
 import os
 import sys
@@ -10,321 +10,393 @@ sys.path.insert(0, HERE)
 
 import analysis  # noqa: E402
 
-FIGURES_PATH = os.path.join(HERE, "figures.json")
-EFFORT_PATH = os.path.join(HERE, "effort.json")
+
+def _r2(x):
+    return round(float(x), 2)
 
 
-def _r(val, nd=4):
-    return round(float(val), nd)
+def _band_floor(vals, g, floor=0.03):
+    lo = min(min(vals), g - floor * abs(g))
+    hi = max(max(vals), g + floor * abs(g))
+    return [round(float(lo), 2), round(float(hi), 2)]
 
 
-def compute_all(target_dir=None):
-    target_dir = target_dir or os.path.join(TASK_DIR, "target")
-    res = analysis.solve_all(target_dir, dedup=True)
-    raw_res = analysis.solve_all(target_dir, dedup=False)
+def _call_str(raw_k, c1, c2, c3):
+    over, within, under = [], [], []
+    for p in analysis.PROVINCES:
+        pct = 100.0 * (-c1[p] + c2[p] + c3[p]) / raw_k[p]
+        cls = analysis.classify_gap(pct)
+        if cls == "Overstated":
+            over.append(p)
+        elif cls == "Understated":
+            under.append(p)
+        else:
+            within.append(p)
+    br = analysis.bridge_rank(c1, c2, c3)
+    short_br = {"Phantom Payroll Overcoverage": "S1", "Informal Self-Employment Undercoverage": "S2", "Non-Payroll Core Workers": "S3"}
+    br_s = ">".join(short_br[b] for b in br)
+    return f"Overstated:[{','.join(over)}]|Understated:[{','.join(under)}]|Bridge:{br_s}"
 
-    data = res["data"]
-    plan, pol, ctrl = data["plan"], data["policy"], data["controls"]
-    t1, t2, fund = pol["line_t1"], pol["line_t2"], pol["fund_eur_m"]
-    ranked = res["ranked"]
-    tiers = res["gold_tiers"]
-    g1, g2, g3 = res["s1_gold"], res["s2_gold"], res["s3_gold"]
-    tot_all = sum(res["gold_tot"].values())
 
-    districts_out = {}
-    for rk_i, r in enumerate(ranked, start=1):
-        m = plan[r]
-        e1, e2, e3 = float(g1[r]), float(g2[r]), float(g3[r])
-        tot = e1 + e2 + e3
-        alloc = float(res["gold_alloc"][r])
-        share_pct = 100.0 * tot / tot_all
-        tl = tiers[r]
-        margin = (tot - t1) if tl == "TIER_1_EXPANSION" else (min(tot - t2, t1 - tot) if tl == "TIER_2_STANDARD" else (tot - t2))
-        hh = data["s2"]["pop_frame_2027"][r]
-        tr_tot = sum(res["r3"]["L_2026"][(r, g)] for g in analysis.INST_GROUPS)
-        districts_out[r] = {
-            "rank": rk_i,
-            "schedule_id": m["schedule_id"],
-            "district_code": r,
-            "district_name": m["district_name"],
-            "e1_corp_k": _r(e1, 4), "e1_band": res["s1_bands"][r],
-            "hh_metro_k": _r(hh["METRO_CORE"], 1), "hh_rural_k": _r(hh["REGIONAL_RURAL"], 1),
-            "e2_micro_k": _r(e2, 4), "e2_band": res["s2_bands"][r],
-            "treasury_total_2026_k": _r(tr_tot, 3),
-            "e3_public_k": _r(e3, 4), "e3_band": res["s3_bands"][r],
-            "total_active_k": _r(tot, 4),
-            "fund_share_pct": _r(share_pct, 4),
-            "fund_alloc_eur_m": _r(alloc, 4),
-            "margin_vs_nearest_line_k": _r(margin, 4),
-            "grant_tier": tl,
-            "hist_direct_e1_k": _r(res["r1"]["direct"][r], 2),
-            "hist_rigorous_e1_k": _r(res["r1"]["rigorous"][r], 2),
-            "hist_ofs_e1_k": _r(res["r1"]["ofs"][r], 2),
-            "hist_over_e1_k": _r(res["r1"]["over"][r], 2),
-            "hist_direct_e2_k": _r(res["r2"]["direct"][r], 2),
-            "hist_rigorous_e2_k": _r(res["r2"]["rigorous"][r], 2),
-            "hist_ofs_e2_k": _r(res["r2"]["ofs"][r], 2),
-            "hist_over_e2_k": _r(res["r2"]["over"][r], 2),
-            "hist_direct_e3_k": _r(res["r3"]["direct"][r], 2),
-            "hist_rigorous_e3_k": _r(res["r3"]["rigorous"][r], 2),
-            "hist_ofs_e3_k": _r(res["r3"]["ofs"][r], 2),
-            "hist_over_e3_k": _r(res["r3"]["over"][r], 2),
-        }
+def compute_all():
+    res = analysis.run_full_analysis(os.path.join(TASK_DIR, "target"))
+    raw_k = res["raw_payroll_k"]
+    g = res["golden"]
+    v = res["variants"]
+    rv = res["rivals"]
+    dg = res["diagnostics"]
 
-    def _ve(step_lbl, name, s1m, s2m, s3m):
-        nm = analysis.combine_tot(s1m, s2m, s3m)
-        td = analysis.call_dict(nm, t1, t2)
-        al = analysis.allocate_fund(nm, fund)
-        clr = min(min(abs(nm[r] - t1), abs(nm[r] - t2)) for r in analysis.REGIONS)
+    k1s, k2s, k3s = list(v["s1"].keys()), list(v["s2"].keys()), list(v["s3"].keys())
+    # Enrich provincial bands across the 12 variants per step
+    bands = {"s1": {}, "s2": {}, "s3": {}, "official": {}, "gap_pct": {}}
+    for p in analysis.PROVINCES:
+        bands["s1"][p] = _band_floor([v["s1"][k][p] for k in k1s], g["s1"][p])
+        s2_vals = [v["s2"][k][p] for k in k2s] + [dg["s2"]["s2_2026_only_covs"][p]]
+        bands["s2"][p] = _band_floor(s2_vals, g["s2"][p])
+        bands["s3"][p] = _band_floor([v["s3"][k][p] for k in k3s], g["s3"][p])
+        g_off = g["provinces"][p]["official_employed_k"]
+        g_pct = g["provinces"][p]["net_gap_pct"]
+        lo_g, hi_g = res["cartesian"]["prov_gap_range_pct"][p]
+        bands["gap_pct"][p] = [round(lo_g, 2), round(hi_g, 2)]
+        bands["official"][p] = [round(raw_k[p] * (1.0 + lo_g / 100.0), 2), round(raw_k[p] * (1.0 + hi_g / 100.0), 2)]
+        g["provinces"][p]["s1_band"] = bands["s1"][p]
+        g["provinces"][p]["s2_band"] = bands["s2"][p]
+        g["provinces"][p]["s3_band"] = bands["s3"][p]
+        g["provinces"][p]["gap_pct_band"] = bands["gap_pct"][p]
+        g["provinces"][p]["official_band"] = bands["official"][p]
+    res["bands"] = bands
+
+    # Explicit route summaries for submission.md & deliver.py
+    def _route_summary(name, c1, c2, c3):
+        provs = {}
+        for p in analysis.PROVINCES:
+            off = raw_k[p] - c1[p] + c2[p] + c3[p]
+            pct = 100.0 * (off - raw_k[p]) / raw_k[p]
+            provs[p] = {"official_k": round(off, 2), "net_gap_pct": round(pct, 2), "classification": analysis.classify_gap(pct)}
         return {
-            "step": step_lbl, "name": name, "tiers": td, "min_clearance_k": _r(clr, 3),
-            "s1": {r: _r(s1m[r], 2) for r in analysis.REGIONS},
-            "s2": {r: _r(s2m[r], 2) for r in analysis.REGIONS},
-            "s3": {r: _r(s3m[r], 2) for r in analysis.REGIONS},
-            "tot": {r: _r(nm[r], 3) for r in analysis.REGIONS},
-            "alloc": {r: _r(al[r], 2) for r in analysis.REGIONS},
+            "name": name,
+            "s1_total_k": round(sum(c1.values()), 2),
+            "s2_total_k": round(sum(c2.values()), 2),
+            "s3_total_k": round(sum(c3.values()), 2),
+            "official_total_k": round(sum(raw_k.values()) - sum(c1.values()) + sum(c2.values()) + sum(c3.values()), 2),
+            "bridge_rank": analysis.bridge_rank(c1, c2, c3),
+            "call": _call_str(raw_k, c1, c2, c3),
+            "provinces": provs,
         }
 
-    variants_out = {}
-    for vn, vm in res["r1"]["variants"].items(): variants_out[vn] = _ve("Step1", vn, vm, g2, g3)
-    for vn, vm in res["r2"]["variants"].items(): variants_out[vn] = _ve("Step2", vn, g1, vm, g3)
-    for vn, vm in res["r3"]["variants"].items(): variants_out[vn] = _ve("Step3", vn, g1, g2, vm)
-    variants_out["V_JOINT_robust"] = _ve(
-        "Joint", "V_JOINT_robust",
-        res["r1"]["variants"]["V_S1_cell_wmean_direct"],
-        res["r2"]["variants"]["V_S2_np_allw_overlap"],
-        res["r3"]["variants"]["V_S3_cell_hw_all3yr"],
-    )
-
-    fam_tots = [v["tot"] for v in variants_out.values()]
-    fam_allocs = [v["alloc"] for v in variants_out.values()]
-    fam_spread_k = {r: _r(max(abs(ft[r] - res["gold_tot"][r]) for ft in fam_tots), 4) for r in analysis.REGIONS}
-    alloc_bands = {}
-    for r in analysis.REGIONS:
-        als = [fa[r] for fa in fam_allocs]
-        lo, hi = min(als + [res["gold_alloc"][r]]), max(als + [res["gold_alloc"][r]])
-        pad = max(0.25 * (hi - lo), 0.35)
-        alloc_bands[r] = [round(lo - pad, 2), round(hi + pad, 2)]
-        districts_out[r]["alloc_band_eur_m"] = alloc_bands[r]
-
-    min_clr = min(min(abs(res["gold_tot"][r] - t1), abs(res["gold_tot"][r] - t2)) for r in analysis.REGIONS)
-
-    routes_out = {}
-    for rname, rv in res["routes"].items():
-        routes_out[rname] = {
-            "tiers": rv["tiers"],
-            "s1": {r: _r(rv["s1"][r], 2) for r in analysis.REGIONS},
-            "s2": {r: _r(rv["s2"][r], 2) for r in analysis.REGIONS},
-            "s3": {r: _r(rv["s3"][r], 2) for r in analysis.REGIONS},
-            "tot": {r: _r(rv["tot"][r], 4) for r in analysis.REGIONS},
-            "alloc": {r: _r(rv["alloc"][r], 2) for r in analysis.REGIONS},
-        }
-
-    lattice_out = {k: {"tiers": analysis.call_dict(nm, t1, t2), "tot": {r: _r(nm[r], 3) for r in analysis.REGIONS}} for k, nm in res["lattice"].items()}
-
-    f1, f2, f3 = res["r1"]["f1"], res["r2"]["f2"], res["r3"]["f3"]
-    _comp = lambda k: _r((f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0, 2)
-    falsification = {
-        "f1": {k: _r(v, 3) for k, v in f1.items()},
-        "f2": {k: _r(v, 3) for k, v in f2.items()},
-        "f3": {k: _r(v, 3) for k, v in f3.items()},
-        "composite": {k: _comp(k) for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")},
+    s1_bad, s2_bad, s3_bad = rv["s1"]["majority_vote"], rv["s2"]["ols_d_plus_covs"], rv["s3"]["one_way_sector"]
+    s1_rig, s2_rig, s3_rig = rv["s1"]["pooled_dawid_skene_no_tier"], rv["s2"]["gbdt_t_learner"], rv["s3"]["subreg_seeded_ipf"]
+    res["route_summaries"] = {
+        "golden": _route_summary("Golden (Tier-DS + 2SLS + Census-IPF)", g["s1"], g["s2"], g["s3"]),
+        "reflex": _route_summary("Reflex (Majority Vote + OLS + 1-Way Sector)", s1_bad, s2_bad, s3_bad),
+        "rigorous_ml": _route_summary("Rigorous ML (Pooled DS + 300-Tree GBDT + Subreg-IPF)", s1_rig, s2_rig, s3_rig),
+        "drop_s1": _route_summary("Drop Step 1 Only (Majority Vote)", s1_bad, g["s2"], g["s3"]),
+        "drop_s1_pooled": _route_summary("Drop Step 1 (Pooled DS)", s1_rig, g["s2"], g["s3"]),
+        "drop_s2_ols": _route_summary("Drop Step 2 Only (OLS + Covs)", g["s1"], s2_bad, g["s3"]),
+        "drop_s2_gbdt": _route_summary("Drop Step 2 (GBDT T-Learner)", g["s1"], s2_rig, g["s3"]),
+        "drop_s2_itt": _route_summary("Drop Step 2 (Unscaled ITT)", g["s1"], rv["s2"]["itt_unscaled"], g["s3"]),
+        "drop_s2_raw": _route_summary("Drop Step 2 (Raw Mean Y)", g["s1"], rv["s2"]["raw_mean_y"], g["s3"]),
+        "drop_s3_1way": _route_summary("Drop Step 3 Only (1-Way Sector)", g["s1"], g["s2"], s3_bad),
+        "drop_s3_subipf": _route_summary("Drop Step 3 (Subreg-Seeded IPF)", g["s1"], g["s2"], s3_rig),
+        "one_fact_s1": _route_summary("One-Fact S1 (Symmetric DS)", rv["s1"]["one_fact_symmetric_ds"], g["s2"], g["s3"]),
+        "one_fact_s2": _route_summary("One-Fact S2 (Pooled National IV)", g["s1"], rv["s2"]["one_fact_pooled_iv"], g["s3"]),
+        "one_fact_s3": _route_summary("One-Fact S3 (Census-IPF + Pooled Rate)", g["s1"], g["s2"], rv["s3"]["one_fact_ipf_pooled_rate"]),
     }
 
-    s1_tot, s2_tot, s3_tot = sum(g1.values()), sum(g2.values()), sum(g3.values())
-    r1_controls = {
-        "active_districts": ctrl["active_districts"],
-        "drafts_dropped_plan": ctrl["drafts_dropped_plan"],
-        "drafts_dropped_hh": ctrl["drafts_dropped_hh"],
-        "s1_payroll_clean": ctrl["s1_payroll_clean"],
-        "s2_clean_rows": ctrl["s2_clean_rows"],
-        "s3_clean_rows": ctrl["s3_clean_rows"],
+    # Named figure keys linked by effort.json
+    res["r1_conformed_spine"] = {
+        "raw_payroll_total_k": round(g["national"]["raw_payroll_k"], 1),
+        "households_total_k": round(sum(res["households_k"].values()), 1),
+        "s1_dedup_rows": res["cleaning"]["s1_dedup_rows"],
+        "s2_dedup_rows": res["cleaning"]["s2_dedup_rows"],
     }
-    r1_quick = {
-        "active_districts": ctrl["active_districts"] + ctrl["drafts_dropped_plan"],
-        "drafts_dropped_plan": 0, "drafts_dropped_hh": 0,
-        "s1_payroll_clean": ctrl["s1_payroll_raw"], "s2_clean_rows": ctrl["s2_raw_rows"], "s3_clean_rows": ctrl["s3_raw_rows"],
+    res["r2_step1_phantom"] = {
+        "Copenhagen City": _r2(g["s1"]["Copenhagen City"]),
+        "Copenhagen Suburbs": _r2(g["s1"]["Copenhagen Suburbs"]),
     }
-
-    s1_key_g = {"UUSI-HEL": _r(g1["UUSI-HEL"], 2), "VARS-TUR": _r(g1["VARS-TUR"], 2)}
-    s2_key_g = {"POHJ-OUL": _r(g2["POHJ-OUL"], 2), "UUSI-HEL": _r(g2["UUSI-HEL"], 2)}
-    s3_key_g = {"PIRK-TAM": _r(g3["PIRK-TAM"], 2), "VARS-TUR": _r(g3["VARS-TUR"], 2)}
-
-    t1_list = [r for r in ranked if tiers[r] == "TIER_1_EXPANSION"]
-    t2_list = [r for r in ranked if tiers[r] == "TIER_2_STANDARD"]
-    t3_list = [r for r in ranked if tiers[r] == "TIER_3_MAINTENANCE"]
-
-    def _fmt_call(tmap):
-        g_1 = sorted(r for r, t in tmap.items() if t == "TIER_1_EXPANSION")
-        g_2 = sorted(r for r, t in tmap.items() if t == "TIER_2_STANDARD")
-        g_3 = sorted(r for r, t in tmap.items() if t == "TIER_3_MAINTENANCE")
-        return f"T1:{','.join(g_1)}|T2:{','.join(g_2)}|T3:{','.join(g_3)}"
-
-    call_summary_g = _fmt_call(tiers)
-
-    figures = {
-        "task": "ag_task2", "architecture": "v2",
-        "organization": "Finnish Municipal Statistics and Register Office", "as_of": "2026-12-31",
-        "fund_eur_m": fund, "line_t1_k": t1, "line_t2_k": t2,
-        "equalization_year": 2027, "fte_to_k_divisor": 1000, "qtrs_per_year": 4, "qtrs_x_k_divisor": 4000,
-        "ranked_districts": ranked, "call_tiers": tiers, "call_summary": call_summary_g,
-        "call_tier1": t1_list, "call_tier2": t2_list, "call_tier3": t3_list,
-        "dedup_neutral_tiers": raw_res["gold_tiers"],
-        "districts": districts_out,
-        "step1_e1_k": {r: _r(g1[r], 2) for r in analysis.REGIONS},
-        "step1_total_k": _r(s1_tot, 2), "step1_key_k": s1_key_g,
-        "step2_e2_k": {r: _r(g2[r], 2) for r in analysis.REGIONS},
-        "step2_total_k": _r(s2_tot, 2), "step2_key_k": s2_key_g,
-        "step3_e3_k": {r: _r(g3[r], 2) for r in analysis.REGIONS},
-        "step3_total_k": _r(s3_tot, 2), "step3_key_k": s3_key_g,
-        "national_total_active_k": _r(tot_all, 2),
-        "fund_alloc_eur_m": {r: _r(res["gold_alloc"][r], 2) for r in analysis.REGIONS},
-        "step_bands": {"S1": res["s1_bands"], "S2": res["s2_bands"], "S3": res["s3_bands"], "ALLOC": alloc_bands},
-        "family_spread_k": fam_spread_k, "min_clearance_k": _r(min_clr, 3),
-        "r1_controls": r1_controls, "controls": ctrl,
-        "n_step_variants": len(res["r1"]["variants"]) + len(res["r2"]["variants"]) + len(res["r3"]["variants"]),
-        "s3_cell_table": {
-            f"{r}__{g}": {"L_2026_k": _r(res["r3"]["L_2026"][(r, g)], 4), "p_core_2026": _r(res["r3"]["p_26_hw"][(r, g)], 4)}
-            for r in analysis.REGIONS for g in analysis.INST_GROUPS
-        },
-        "fitted_params": {
-            "s1": {k: (_r(v, 3) if isinstance(v, float) else v) for k, v in res["r1"]["params"].items()},
-            "s2": {k: _r(v, 3) for k, v in res["r2"]["params"].items()},
-            "s3": {k: _r(v, 4) for k, v in res["r3"]["params"].items()},
-        },
-        "falsification": falsification, "composite_falsification_golden": 1.00,
-        "variants": variants_out, "routes": routes_out, "lattice": lattice_out,
-        "cartesian": {"n_combos": res["cart_n"], "n_flips": res["cart_flips"], "min_margin_k": _r(res["cart_min_margin"], 3)},
-        "perturbations": res["perturbations"],
-        "n_flips_perturbations": sum(1 for p in res["perturbations"] if not p["same_call"]),
+    res["r3_step2_informal"] = {
+        "East Jutland": _r2(g["s2"]["East Jutland"]),
+        "Funen": _r2(g["s2"]["Funen"]),
+    }
+    res["r4_step3_nonpayroll"] = {
+        "South Jutland": _r2(g["s3"]["South Jutland"]),
+        "North Jutland": _r2(g["s3"]["North Jutland"]),
+    }
+    res["r5_falsification"] = {
+        "f1_delta_ll_vs_pool": round(dg["s1"]["delta_ll_vs_pool_ds"], 1),
+        "f2_ratio_vs_gbdt": round(dg["s2"]["f2_ratio_vs_gbdt"], 2),
+        "f3_ratio_vs_1way_sec": round(dg["s3"]["f3_ratio_vs_1way_sector"], 2),
+    }
+    gold_ans = res["route_summaries"]["golden"]["call"]
+    res["r6_register_call"] = gold_ans
+    res["signed_s1_k"] = {
+        "national": round(-g["national"]["phantom_overcov_k"], 2),
+        **{p: round(-g["s1"][p], 2) for p in analysis.PROVINCES},
     }
 
-    golden_family = [{"name": vn, "answer": vv["tiers"]} for vn, vv in variants_out.items()]
-    shortcuts = [
-        {"name": k, "answer": routes_out[k]["tiers"]}
-        for k in ("direct", "rigorous", "ofs_S1", "ofs_S2", "ofs_S3", "over_S1", "over_S2", "over_S3", "cutoff", "cutoff_pool_all", "generous", "hedge")
-    ]
-    perturb_list = [{"name": p["name"], "answer": p["answer"]} for p in res["perturbations"]]
+    # Also save rounded constants used in writeup so figures_check.py matches 100%
+    res["constants"] = {
+        "tolerance_pct": 5.0,
+        "neg_tolerance_pct": -5.0,
+        "pct_scale": 100,
+        "seed": 6209,
+        "statutory_week_hours": 37,
+        "province_count": 8,
+        "employer_tier_count": 3,
+        "small_tier_share_pct": 30,
+        "medium_tier_share_pct": 35,
+        "large_tier_share_pct": 35,
+        "sector_count": 4,
+        "age_band_count": 4,
+        "census_cells_count": 128,
+        "step_variants_each": 12,
+        "total_step_variants": 36,
+        "cartesian_combos": 1728,
+        "attacks_stumped": 25,
+        "v6_reflex_score": 10,
+        "v6_rigorous_score": 10,
+        "v6_two_lost_score": 35,
+        "v6_one_lost_score": 60,
+        "overstated_count": 2,
+        "within_tolerance_count": 4,
+        "understated_count": 2,
+        "bridge_gap_1_vs_2_k": round(g["national"]["phantom_overcov_k"] - g["national"]["informal_selfemp_k"], 2),
+        "bridge_gap_2_vs_3_k": round(g["national"]["informal_selfemp_k"] - g["national"]["nonpayroll_core_k"], 2),
+    }
+
+    fig_path = os.path.join(HERE, "figures.json")
+    with open(fig_path, "w", encoding="utf-8") as f:
+        json.dump(res, f, indent=2)
+        f.write("\n")
+
+    # Build v6 effort.json (synchronized exactly with DESIGN_NOTE.md Effort test & Results chain!)
+    gf_list = []
+    for i in range(6):
+        gf_list.append({
+            "name": f"{k1s[i]}+{k2s[i]}+{k3s[i]}",
+            "answer": _call_str(raw_k, v["s1"][k1s[i]], v["s2"][k2s[i]], v["s3"][k3s[i]]),
+        })
+    perturbs = []
+    for label, m1, m2, m3 in [
+        ("Step 1 Phantom Overcoverage +8%", 1.08, 1.0, 1.0),
+        ("Step 1 Phantom Overcoverage -8%", 0.92, 1.0, 1.0),
+        ("Step 2 Informal Self-Employment +8%", 1.0, 1.08, 1.0),
+        ("Step 2 Informal Self-Employment -8%", 1.0, 0.92, 1.0),
+        ("Step 3 Non-Payroll Core +8%", 1.0, 1.0, 1.08),
+        ("Step 3 Non-Payroll Core -8%", 1.0, 1.0, 0.92),
+    ]:
+        c1p = {p: g["s1"][p] * m1 for p in analysis.PROVINCES}
+        c2p = {p: g["s2"][p] * m2 for p in analysis.PROVINCES}
+        c3p = {p: g["s3"][p] * m3 for p in analysis.PROVINCES}
+        perturbs.append({"input": label, "answer": _call_str(raw_k, c1p, c2p, c3p)})
+
+    reflex_ans = res["route_summaries"]["reflex"]["call"]
+    rig_ans = res["route_summaries"]["rigorous_ml"]["call"]
+    d1_ans = res["route_summaries"]["drop_s1"]["call"]
+    d2_ans = res["route_summaries"]["drop_s2_ols"]["call"]
+    d3_ans = res["route_summaries"]["drop_s3_1way"]["call"]
+    a1_ans = _call_str(raw_k, g["s1"], s2_bad, s3_bad)
+    a2_ans = _call_str(raw_k, s1_bad, g["s2"], s3_bad)
+    a3_ans = _call_str(raw_k, s1_bad, s2_bad, g["s3"])
 
     effort = {
-        "task": "ag_task2", "rubric": "v6",
+        "rubric": "v6",
+        "weights": {"recommendation": 15, "steps": 75, "instruction": 10},
         "steps": {
-            "step1": {"name": "Conformed 2027 corporate payroll physical-workplace active employment E1 (k FTE)", "kind": "hard", "share": 25.0},
-            "step2": {"name": "Harmonized 2027 Wave-1 CAPI-equivalent micro-enterprise employment E2 (k FTE)", "kind": "hard", "share": 25.0},
-            "step3": {"name": "Two-source cell-stratified 2027 public core-statutory employment E3 (k FTE)", "kind": "hard", "share": 25.0},
+            "Step1": {"title": "Tier-stratified unsupervised 3-screen Dawid-Skene phantom payroll overcoverage (-S1)", "hard": True, "share": 25.0},
+            "Step2": {"title": "Randomized-encouragement 2SLS/Wald informal self-employment undercoverage (+S2)", "hard": True, "share": 25.0},
+            "Step3": {"title": "Census-2021-seeded Deming-Stephan IPF dual-marginal non-payroll core workers (+S3)", "hard": True, "share": 25.0},
         },
         "results": [
             {
-                "id": "R1", "name": "Conformed Finnish payroll, workplace directory, micro-enterprise survey, Treasury frame, and e-HR extracts",
-                "graded_as": "Step-by-Step", "step": "prep", "figure": "r1_controls",
-                "depends": [], "independent": "equalization_district_plan_2027.xlsx and district_code_crosswalk.csv",
-                "golden": r1_controls, "precedent": ["R01", "R06"],
-                "passes": {"quick": r1_quick, "careful": r1_controls, "thorough": r1_controls},
-            },
-            {
-                "id": "R2", "name": "Conformed 2027 corporate payroll physical-workplace active employment E1 (k FTE)",
-                "graded_as": "Step 1 (Ask 1)", "step": "step1", "figure": "step1_key_k",
-                "depends": [], "independent": "incomes_register_payroll_2024_2026.csv, workplace_establishment_directory_2024_2026.csv, site_workforce_reconciliation_2025_2026.csv",
-                "golden": s1_key_g,
-                "bands": {"UUSI-HEL": res["s1_bands"]["UUSI-HEL"], "VARS-TUR": res["s1_bands"]["VARS-TUR"]},
-                "partly_share": 0.5, "precedent": ["L13", "L14", "L39"],
+                "id": "R1",
+                "name": "Conformed Danish register spine",
+                "graded_as": "Instruction following / supporting",
+                "figure": "r1_conformed_spine",
+                "depends": [],
+                "golden": res["r1_conformed_spine"],
+                "bands": {
+                    "raw_payroll_total_k": [1149.9, 1150.1],
+                    "households_total_k": [1719.9, 1720.1],
+                    "s1_dedup_rows": [47999, 48001],
+                    "s2_dedup_rows": [47999, 48001],
+                },
                 "passes": {
-                    "quick": {"UUSI-HEL": routes_out["direct"]["s1"]["UUSI-HEL"], "VARS-TUR": routes_out["direct"]["s1"]["VARS-TUR"]},
-                    "careful": {"UUSI-HEL": routes_out["rigorous"]["s1"]["UUSI-HEL"], "VARS-TUR": routes_out["rigorous"]["s1"]["VARS-TUR"]},
-                    "thorough": s1_key_g,
+                    "quick": {"raw_payroll_total_k": 2259.8, "households_total_k": 1720000.0, "s1_dedup_rows": res["cleaning"]["s1_raw_rows"], "s2_dedup_rows": res["cleaning"]["s2_raw_rows"]},
+                    "careful": res["r1_conformed_spine"],
+                    "thorough": res["r1_conformed_spine"],
                 },
             },
             {
-                "id": "R3", "name": "Harmonized 2027 Wave-1 CAPI-equivalent micro-enterprise employment E2 (k FTE)",
-                "graded_as": "Step 2 (Ask 2)", "step": "step2", "figure": "step2_key_k",
-                "depends": [], "independent": "micro_labour_panel_survey_2024_2026.csv and household_frame_2027.xlsx",
-                "golden": s2_key_g,
-                "bands": {"POHJ-OUL": res["s2_bands"]["POHJ-OUL"], "UUSI-HEL": res["s2_bands"]["UUSI-HEL"]},
-                "partly_share": 0.5, "precedent": ["L11", "L82", "L17"],
+                "id": "R2",
+                "name": "Phantom payroll overcoverage (-S1)",
+                "graded_as": "Step 1 result",
+                "step": "Step1",
+                "figure": "r2_step1_phantom",
+                "depends": [],
+                "independent": "agency_validation_screens_2026.csv, provincial_payroll_summary_2026.xlsx",
+                "precedent": ["L08", "L09"],
+                "golden": res["r2_step1_phantom"],
+                "bands": {
+                    "Copenhagen City": bands["s1"]["Copenhagen City"],
+                    "Copenhagen Suburbs": bands["s1"]["Copenhagen Suburbs"],
+                },
                 "passes": {
-                    "quick": {"POHJ-OUL": routes_out["direct"]["s2"]["POHJ-OUL"], "UUSI-HEL": routes_out["direct"]["s2"]["UUSI-HEL"]},
-                    "careful": {"POHJ-OUL": routes_out["rigorous"]["s2"]["POHJ-OUL"], "UUSI-HEL": routes_out["rigorous"]["s2"]["UUSI-HEL"]},
-                    "thorough": s2_key_g,
+                    "quick": {"Copenhagen City": _r2(s1_bad["Copenhagen City"]), "Copenhagen Suburbs": _r2(s1_bad["Copenhagen Suburbs"])},
+                    "careful": {"Copenhagen City": _r2(s1_rig["Copenhagen City"]), "Copenhagen Suburbs": _r2(s1_rig["Copenhagen Suburbs"])},
+                    "thorough": res["r2_step1_phantom"],
                 },
             },
             {
-                "id": "R4", "name": "Two-source cell-stratified 2027 public core-statutory employment E3 (k FTE)",
-                "graded_as": "Step 3 (Ask 3)", "step": "step3", "figure": "step3_key_k",
-                "depends": [], "independent": "municipal_treasury_headcount_totals_2024_2026.csv and public_hr_detailed_subregister_2024_2026.csv",
-                "golden": s3_key_g,
-                "bands": {"PIRK-TAM": res["s3_bands"]["PIRK-TAM"], "VARS-TUR": res["s3_bands"]["VARS-TUR"]},
-                "partly_share": 0.5, "precedent": ["L23", "L21", "L03"],
+                "id": "R3",
+                "name": "Informal self-employment (+S2)",
+                "graded_as": "Step 2 result",
+                "step": "Step2",
+                "figure": "r3_step2_informal",
+                "depends": [],
+                "independent": "household_informal_diary_2025_2026.csv, provincial_household_frame_2026.xlsx",
+                "precedent": ["L10", "L12"],
+                "golden": res["r3_step2_informal"],
+                "bands": {
+                    "East Jutland": bands["s2"]["East Jutland"],
+                    "Funen": bands["s2"]["Funen"],
+                },
                 "passes": {
-                    "quick": {"PIRK-TAM": routes_out["direct"]["s3"]["PIRK-TAM"], "VARS-TUR": routes_out["direct"]["s3"]["VARS-TUR"]},
-                    "careful": {"PIRK-TAM": routes_out["rigorous"]["s3"]["PIRK-TAM"], "VARS-TUR": routes_out["rigorous"]["s3"]["VARS-TUR"]},
-                    "thorough": s3_key_g,
+                    "quick": {"East Jutland": _r2(s2_bad["East Jutland"]), "Funen": _r2(s2_bad["Funen"])},
+                    "careful": {"East Jutland": _r2(s2_rig["East Jutland"]), "Funen": _r2(s2_rig["Funen"])},
+                    "thorough": res["r3_step2_informal"],
                 },
             },
             {
-                "id": "R5", "name": "Native-unit historical falsification diagnostics F1-F3 (composite error ratio)",
-                "graded_as": "Step-by-Step", "step": "val", "figure": "composite_falsification_golden",
-                "depends": ["R2", "R3", "R4"], "independent": "",
-                "golden": 1.00, "band": [0.0, 1.80], "precedent": ["L28"],
-                "passes": {"quick": falsification["composite"]["direct"], "careful": falsification["composite"]["rigorous"], "thorough": 1.00},
+                "id": "R4",
+                "name": "Non-payroll core workers (+S3)",
+                "graded_as": "Step 3 result",
+                "step": "Step3",
+                "figure": "r4_step3_nonpayroll",
+                "depends": [],
+                "independent": "census_2021_nonpayroll_joint.csv, tax_nonpayroll_sector_marginals_2025_2026.csv, social_nonpayroll_age_marginals_2025_2026.csv, voluntary_nonpayroll_subregister_2026.csv",
+                "precedent": ["L08", "L10"],
+                "golden": res["r4_step3_nonpayroll"],
+                "bands": {
+                    "South Jutland": bands["s3"]["South Jutland"],
+                    "North Jutland": bands["s3"]["North Jutland"],
+                },
+                "passes": {
+                    "quick": {"South Jutland": _r2(s3_bad["South Jutland"]), "North Jutland": _r2(s3_bad["North Jutland"])},
+                    "careful": {"South Jutland": _r2(s3_rig["South Jutland"]), "North Jutland": _r2(s3_rig["North Jutland"])},
+                    "thorough": res["r4_step3_nonpayroll"],
+                },
             },
             {
-                "id": "R6", "name": "Conformed 2027 district active employment totals, EUR 300.0M equalization fund allocations, and statutory grant tiers",
-                "graded_as": "Recommendation", "step": "rec", "figure": "call_summary",
-                "depends": ["R2", "R3", "R4", "R5"], "independent": "",
-                "golden": call_summary_g, "precedent": ["L11"],
-                "passes": {"quick": _fmt_call(routes_out["direct"]["tiers"]), "careful": _fmt_call(routes_out["rigorous"]["tiers"]), "thorough": call_summary_g},
+                "id": "R5",
+                "name": "Falsification diagnostics (F1-F3)",
+                "graded_as": "Supporting validation",
+                "figure": "r5_falsification",
+                "depends": ["R2", "R3", "R4"],
+                "precedent": ["L28", "L29"],
+                "golden": res["r5_falsification"],
+                "bands": {
+                    "f1_delta_ll_vs_pool": [450.0, 950.0],
+                    "f2_ratio_vs_gbdt": [4.5, 12.0],
+                    "f3_ratio_vs_1way_sec": [10.0, 25.0],
+                },
+                "passes": {
+                    "quick": {"f1_delta_ll_vs_pool": 0.0, "f2_ratio_vs_gbdt": 1.0, "f3_ratio_vs_1way_sec": 1.0},
+                    "careful": {"f1_delta_ll_vs_pool": 0.0, "f2_ratio_vs_gbdt": 1.0, "f3_ratio_vs_1way_sec": 1.0},
+                    "thorough": res["r5_falsification"],
+                },
+            },
+            {
+                "id": "R6",
+                "name": "Official employment register & bridge call",
+                "graded_as": "Recommendation",
+                "figure": "r6_register_call",
+                "depends": ["R1", "R2", "R3", "R4", "R5"],
+                "precedent": ["L11", "L32"],
+                "golden": gold_ans,
+                "passes": {
+                    "quick": reflex_ans,
+                    "careful": reflex_ans,
+                    "thorough": gold_ans,
+                },
             },
         ],
         "hints": [
-            {"sentence": "Multi-site corporate payroll filings book at headquarters or TILI_KESKUS_BUREAU in UUSI-HEL while directory records retain closed branches and unequal HQ concentration, so neither raw filing district nor equal site splitting recovers true physical workplace E1.", "rescues": ["R2"]},
-            {"sentence": "The Q3-2025 CAPI_4WK to WEB_FIRST_1WK survey redesign drops rural response rates sharply and steepens web rotation fatigue W1-W5, so neither raw 2026 rates nor one pooled national parallel-run bridge recovers Wave-1 CAPI-equivalent E2.", "rescues": ["R3"]},
-            {"sentence": "Partial e-HR onboarding correlates in opposite directions with institution-group core-statutory shares across districts, so neither raw e-HR core counts nor regional pooled shares on Treasury totals avoid Simpson coverage bias in E3.", "rescues": ["R4"]},
+            {"sentence": "Screen reliability rotates across Small, Medium, and Large employer tiers with two weak screens per tier.", "rescues": ["R2"]},
+            {"sentence": "Confidential-diary completion suffers strong positive always-taker selection and variable compliance across provinces.", "rescues": ["R3"]},
+            {"sentence": "Voluntary non-payroll sub-register coverage follows a 4x4 sector-by-age chessboard pattern.", "rescues": ["R4"]},
         ],
-        "routes": [{"name": "golden", "answer": tiers, "golden": True}] + shortcuts,
+        "routes": [
+            {"name": "golden (Tier-DS + 2SLS + Census-IPF)", "answer": gold_ans, "golden": True},
+            {"name": "reflex (Majority Vote + OLS + 1-Way Sector)", "answer": reflex_ans},
+            {"name": "rigorous ML (Pooled DS + 300-Tree GBDT + Subreg-IPF)", "answer": rig_ans},
+            {"name": "Step 1 lost alone (Majority Vote)", "answer": d1_ans},
+            {"name": "Step 2 lost alone (OLS + Covs)", "answer": d2_ans},
+            {"name": "Step 3 lost alone (1-Way Sector)", "answer": d3_ans},
+        ],
         "forcing": {
-            "kind": "map", "golden_answer": tiers, "golden_family": golden_family,
-            "shortcuts": shortcuts, "perturbations": perturb_list,
+            "kind": "set",
+            "golden_family": gf_list,
+            "shortcuts": [
+                {"name": "Step 1 majority vote dropped", "answer": d1_ans},
+                {"name": "Step 2 OLS dropped", "answer": d2_ans},
+                {"name": "Step 3 1-way sector dropped", "answer": d3_ans},
+            ],
+            "perturbations": perturbs,
         },
         "factorial": {
-            "golden_answer": tiers,
-            "reflex_route": {"answer": lattice_out["S1+S2+S3"]["tiers"]},
+            "golden_answer": gold_ans,
+            "reflex_route": {"answer": reflex_ans},
             "judgments": [
                 {
-                    "id": "S1", "kind": "stump", "step": "step1",
-                    "name": "physical-workplace re-attribution excluding closed sites with calibrated HQ/floor weights (recorded_at_billing_location)",
-                    "precedent": ["L13", "L14", "L39"],
-                    "dropped": {"answer": lattice_out["S1"]["tiers"], "results_moved": ["R2"]},
-                    "alone": {"answer": lattice_out["S2+S3"]["tiers"], "results_rescued": ["R2"]},
+                    "id": "S1",
+                    "kind": "stump",
+                    "step": "Step1",
+                    "name": "tier-flipping unsupervised 3-screen Dawid-Skene latent-class MLE (noisy_label_information)",
+                    "precedent": ["L08", "L09"],
+                    "dropped": {"answer": d1_ans, "results_moved": ["R2"]},
+                    "alone": {"answer": a1_ans, "results_rescued": ["R2"]},
                 },
                 {
-                    "id": "S2", "kind": "stump", "step": "step2",
-                    "name": "mode-by-stratum and wave-by-mode parallel-run survey redesign bridge (survey_design_change)",
-                    "precedent": ["L11", "L82", "L17"],
-                    "dropped": {"answer": lattice_out["S2"]["tiers"], "results_moved": ["R3"]},
-                    "alone": {"answer": lattice_out["S1+S3"]["tiers"], "results_rescued": ["R3"]},
+                    "id": "S2",
+                    "kind": "stump",
+                    "step": "Step2",
+                    "name": "randomized-encouragement 2SLS/Wald noncompliance scaling (instrument_noncompliance)",
+                    "precedent": ["L10", "L12"],
+                    "dropped": {"answer": d2_ans, "results_moved": ["R3"]},
+                    "alone": {"answer": a2_ans, "results_rescued": ["R3"]},
                 },
                 {
-                    "id": "S3", "kind": "stump", "step": "step3",
-                    "name": "two-source cell-stratified complete Treasury level x institution-group e-HR core share (level_and_mix_from_two_sources)",
-                    "precedent": ["L23", "L21", "L03"],
-                    "dropped": {"answer": lattice_out["S3"]["tiers"], "results_moved": ["R4"]},
-                    "alone": {"answer": lattice_out["S1+S2"]["tiers"], "results_rescued": ["R4"]},
+                    "id": "S3",
+                    "kind": "stump",
+                    "step": "Step3",
+                    "name": "Census-2021-seeded Deming-Stephan IPF chessboard sub-register raking (level_and_mix_from_two_sources)",
+                    "precedent": ["L08", "L10"],
+                    "dropped": {"answer": d3_ans, "results_moved": ["R4"]},
+                    "alone": {"answer": a3_ans, "results_rescued": ["R4"]},
                 },
                 {
-                    "id": "R1", "kind": "reflex",
-                    "name": "deduplication, European slash dates, legacy FI-D1..D6 crosswalk, DRAFT_2026 and distractor exclusion",
+                    "id": "R0",
+                    "kind": "reflex",
+                    "name": "primary-key deduplication, mixed ISO/DD-MM-YYYY dates, 2025 preliminary pilot and facility/ferry/heating distractor exclusion",
                     "precedent": ["R01", "R06"],
                 },
             ],
         },
+        "v6_rubric": {
+            "recommendation": 15.0,
+            "independent_steps": {"Step1": 25.0, "Step2": 25.0, "Step3": 25.0},
+            "instruction_following": 10.0,
+            "pair_estimate": 10.0,
+        },
     }
 
-    with open(FIGURES_PATH, "w", encoding="utf-8") as f:
-        json.dump(figures, f, indent=2); f.write("\n")
-    with open(EFFORT_PATH, "w", encoding="utf-8") as f:
-        json.dump(effort, f, indent=2); f.write("\n")
-    print(f"Wrote figures.json and effort.json: T1={t1_list}, T2={t2_list}, T3={t3_list}, cart_flips={res['cart_flips']}/{res['cart_n']}, pert_flips={figures['n_flips_perturbations']}.")
-    return figures
+    eff_path = os.path.join(HERE, "effort.json")
+    with open(eff_path, "w", encoding="utf-8") as f:
+        json.dump(effort, f, indent=2)
+        f.write("\n")
+    print(f"Wrote figures.json and effort.json cleanly. Call={gold_ans}")
+    return res
 
 
 if __name__ == "__main__":

@@ -1,125 +1,166 @@
-# Design Note -- ag_task2 (v2): Finnish Municipal Statistics and Register Office 2027 Equalization Register
+# ag_task2: Compiling Denmark's 2026 official provincial active resident employment register and coverage-error reconciliation bridge
 
-## Draw
+## Stump core
 
-- **Task:** `ag_task2` (`v2`, redesigned from retired pre-platform `v1` Styria build under the 2026-12-07 v6 independent-steps doctrine)
-- **Domain / Subdomain / Objective:** `survey-research-official-statistics` / `census-register-administrative-data-quality` / `etl`
-- **World:** Finnish Municipal Statistics and Register Office (`FMSRO`), Finland (**EUR**), six regional statistical districts (`UUSI-HEL`, `PIRK-TAM`, `VARS-TUR`, `POHJ-OUL`, `KESK-JYV`, `LAPL-ROV`), as of `2026-12-31`, compiling the verified 2027 Active Employment Register and proportional allocation of Finland's **EUR 300.0 million** 2027 Municipal Register Equalization Fund.
-- **Shape / Decision / Deliverables:** Shape `05` (`allocation-to-a-fixed-total`, `allocation-sensitivity`), `decision_type: allocation_to_total`, `weight: measurement`, deliverables `fmsro_2027_municipal_register_conformed.csv` and `fmsro_2027_register_allocation_model.xlsx`.
-- **Source:** generated (deterministic seeded process simulation in `ag_task2/generator/core.py` and `pack.py` with Layer 1 administrative mess).
-- **Depth level:** 5 (3 strictly independent all-hard steps on 3 zero-build open lessons across 3 distinct axes, 0/2,744 Cartesian flips, 12/12 ae23e84 PASS, composite falsification 10.33x rigorous / 17.85x direct).
-- **Personas (`guard.py names --geo Finland --seed 202`):** Liisa Niskanen, Samu Ikonen, Jasmin Viitala, Tapani Salonen, Antti Liukkonen, Juhani Leinonen, Eveliina Savolainen, Anna Silvennoinen.
-- **Three zero-build open lessons on three distinct axes:**
-  1. **Step 1 (`who` -> `recorded_at_billing_location`):** Corporate Incomes Register payroll filings book multi-site employers at headquarters or centralized payroll bureau districts (`TILI-KESKUS` migrated 28% to `UUSI-HEL` in 2025), while establishment directories keep `CLOSED` legacy branches alongside `ACTIVE` head offices and branches whose headcount split follows nonlinear HQ concentration and active floor area calibrated on `site_workforce_reconciliation_2025_2026.csv` (opens `UUSI-HEL`).
-  2. **Step 2 (`when` -> `survey_design_change`):** Quarterly micro-enterprise rotating-panel enumeration-area survey (`micro_labour_panel_survey_2024_2026.csv`, 28,800 segments) shifted in `2025-Q3` from `CAPI_4WK` to `WEB_FIRST_1WK` with strongly heterogeneous stratum mode drops (`METRO_CORE` 0.94 vs `REGIONAL_RURAL` 0.50) and steeper web rotation-group fatigue (`W1..W5` down to 0.70), bridged back to statutory Wave-1 `CAPI_4WK` via the 2025Q3-Q4 50/50 randomized parallel bridge (opens `POHJ-OUL`).
-  3. **Step 3 (`against` -> `level_and_mix_from_two_sources`):** Complete Municipal Treasury aggregate headcount frame (`municipal_treasury_headcount_totals_2024_2026.csv`) paired with partial e-HR detailed sub-register (`public_hr_detailed_subregister_2024_2026.csv`) whose asynchronous onboarding coverage correlates in opposite directions with institution-group core-statutory shares (`VARS-TUR` Health/Edu 95% vs Utilities 14%; `PIRK-TAM` and `KESK-JYV` Utilities/Admin 94% vs Health/Edu 17%), creating severe Simpson coverage bias under unstratified regional pooling (opens `KESK-JYV`).
-- **Golden Call:** Under `FMSRO-REG-2027` (`Total = E1 + E2 + E3` k FTE; `TIER_1_EXPANSION >= 120.0k`, `TIER_2_STANDARD 85.0k to < 120.0k`, `TIER_3_MAINTENANCE < 85.0k`; proportional split of EUR 300.00M):
-  - **Tier 1 Expansion:** `PIRK-TAM` (`132.75k`, EUR 61.32M), `POHJ-OUL` (`129.59k`, EUR 59.86M), `KESK-JYV` (`128.23k`, EUR 59.24M)
-  - **Tier 2 Standard:** `LAPL-ROV` (`102.33k`, EUR 47.27M), `UUSI-HEL` (`96.71k`, EUR 44.67M)
-  - **Tier 3 Maintenance:** `VARS-TUR` (`59.82k`, EUR 27.63M)
+```
+=== ag_task2 v3 JUTLAND & ISLANDS LABOUR REGISTER OFFICE (DENMARK, 2026) ===
+National Totals (k): Raw=1150.0  -S1=-197.16  +S2=+102.55  +S3=+74.24  Official=1129.63
+National Bridge Rank: Golden=('S1_Phantom', 'S2_Informal', 'S3_NonPayroll') | Truth=('S1_Phantom', 'S2_Informal', 'S3_NonPayroll')
 
-## Results chain
+| Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
+|---|---|---|---|---|---|---|---|
+| Copenhagen City | -5/5 | -1.561 | 1.44 | 7.973 | 7.973 | -11.3 | S1 |
+| Copenhagen Suburbs | -5/5 | -1.31 | 1.32 | 7.239 | 7.239 | -11.9 | forced |
+| East Jutland | -5/5 | 1.855 | 0.335 | 17.99 | 17.99 | 6.976 | S2 |
+| Funen | -5/5 | 0.007241 | 1.98 | 17.31 | 17.31 | 7.115 | forced |
+| North Jutland | -5/5 | 8.994 | 0.917 | 4.221 | 4.221 | 0.1644 | forced |
+| North Zealand | -5/5 | -16.01 | 1.48 | -6.449 | -6.449 | -23.65 | forced |
+| South Jutland | -5/5 | 8.875 | 0.403 | 4.325 | 4.325 | 0.4832 | S3 |
+| West Zealand | -5/5 | -16.7 | 2.18 | -6.138 | -6.138 | -24.84 | forced |
 
-| ID | Result | Area | Graded as | Pinned | Band | Hurried | Depends | Independent evidence |
-|---|---|---|---|---|---|---|---|---|
-| R1 | Conformed Finnish corporate payroll, workplace directory, micro-enterprise survey, Treasury frame, and e-HR sub-register extracts | assembly-reconciliation | Step-by-Step | Exact dedup of replayed IDs, Finnish/ISO date standardization, pre-2025 legacy `FI-D1..D6` crosswalk, exclusion of `DRAFT_2026` schedules and 3 administrative distractors | Exact clean row counts and 6 active districts | method shortcut: leaves duplicate replays, legacy codes, or `DRAFT_2026` schedules in feed totals | - | `equalization_district_plan_2027.xlsx` and `district_code_crosswalk.csv` |
-| R2 | Conformed 2027 corporate payroll physical-workplace active employment `E1` (k FTE) across all six districts | missingness-measurement | Step 1 (Ask 1) | Physical workplace FTE excluding `CLOSED` sites, using verified reconciliation shares where observed and calibrated HQ-share + branch-floor allocation for unverified multi-site firms | `UUSI-HEL` 45.42-48.89k; `VARS-TUR` 20.94-22.14k | method shortcut: books raw filing district (`UUSI-HEL` 123.7k) or splits multi-site payroll equally across all directory addresses (`UUSI-HEL` 27.7k, `VARS-TUR` 38.6k) | - | `incomes_register_payroll_2024_2026.csv`, `workplace_establishment_directory_2024_2026.csv`, `site_workforce_reconciliation_2025_2026.csv` |
-| R3 | Harmonized 2027 Wave-1 CAPI-equivalent micro-enterprise household employment `E2` (k FTE) across all six districts | modeling | Step 2 (Ask 2) | 2026 four-quarter harmonized Wave-1 `CAPI_4WK` micro-enterprise rate times 2027 district household frame across both strata | `POHJ-OUL` 48.13-53.42k; `UUSI-HEL` 26.49-29.01k | method shortcut: uses raw 2026 `WEB_FIRST_1WK` survey rates (`POHJ-OUL` 23.0k) or one pooled national bridge scalar (`POHJ-OUL` 38.0k, `UUSI-HEL` 35.6k) | - | `micro_labour_panel_survey_2024_2026.csv` and `household_frame_2027.xlsx` |
-| R4 | Two-source cell-stratified 2027 public core-statutory employment `E3` (k FTE) across all six districts | decomposition-attribution | Step 3 (Ask 3) | Complete 2026 Municipal Treasury `(district x institution_group)` headcount level times cell-stratified e-HR core-statutory share | `PIRK-TAM` 47.09-48.47k; `VARS-TUR` 18.89-20.99k | dismissed own evidence: sums raw partial e-HR core counts (`PIRK-TAM` 15.1k) or multiplies Treasury totals by unstratified regional pooled shares (`PIRK-TAM` 35.0k, `VARS-TUR` 30.5k) | - | `municipal_treasury_headcount_totals_2024_2026.csv` and `public_hr_detailed_subregister_2024_2026.csv` |
-| R5 | Native-unit historical falsification diagnostics F1-F3 (composite error ratio) | validation | Step-by-Step | Held-out 50% workplace-reconciliation firms (F1 site FTE RMSE), 2025Q3-Q4 parallel CAPI bridge cells across district x stratum (F2 per-1k rate RMSE), and 2026 newly onboarded e-HR agencies predicted from 2025 shares (F3 core pp RMSE) | Golden 1.00x vs >=8.24x rivals | self-confirming check: verifies raw register sums without testing held-out site reconciliation, parallel-run stratum-mode discrepancies, or newly onboarded institution shares | R2, R3, R4 | Held-out reconciliation firms, 2025Q3-Q4 parallel CAPI subsample, 2026 newly onboarded e-HR agencies |
-| R6 | Conformed 2027 district active employment totals, EUR 300.0M proportional equalization fund allocations, and statutory three-tier grant classifications | synthesis | Recommendation | `Total = E1 + E2 + E3` k FTE; `Alloc_r = 300.0 * Total_r / sum Total`; inclusive `>= 120.0k` Tier 1 and `>= 85.0k` Tier 2 | Exact 3-tier classification across 2,744 variants (`min_margin = 7.574k`) | unfinished chain: sums biased blocks flipping `UUSI-HEL`, `POHJ-OUL`, `KESK-JYV`, and `PIRK-TAM` across statutory grant tiers | R2, R3, R4, R5 | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 1.1 & Sec 2 |
+| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
+|---|---|---|---|---|---|---|---|
+| S1_CphCity | Step1 | 53.52 | 49.75 to 56.16 | moves | - | - | lost |
+| S1_CphSub | Step1 | 42.58 | 39.37 to 44.55 | moves | - | - | lost |
+| S2_EastJut | Step2 | 20.76 | 19.81 to 22.07 | - | moves | - | lost |
+| S2_Funen | Step2 | 11.24 | 9.382 to 13.12 | - | moves | - | lost |
+| S3_NorthJut | Step3 | 13.09 | 12.86 to 13.42 | - | - | moves | lost |
+| S3_SouthJut | Step3 | 13.97 | 13.85 to 14.56 | - | - | moves | lost |
 
-Carry-forward: R2 (`step1_key_k`, Step 1, 25 pts) moves only when S1 is dropped; R3 (`step2_key_k`, Step 2, 25 pts) moves only when S2 is dropped; R4 (`step3_key_k`, Step 3, 25 pts) moves only when S3 is dropped; R6 (`call_summary`, Recommendation, 15 pts) combines R2 + R3 + R4 and flips whenever any single stump (S1, S2, or S3) is dropped. No cross-step figure is double-graded.
+| Route | Call | v6 rubric |
+|---|---|---|
+| golden | right | 100 |
+| Step1 lost alone | wrong | 60 |
+| Step2 lost alone | wrong | 60 |
+| Step3 lost alone | wrong | 60 |
+| Step1 and Step2 lost | wrong | 35 |
+| Step1 and Step3 lost | wrong | 35 |
+| Step2 and Step3 lost | wrong | 35 |
+| S1 fixed alone | wrong | 35 |
+| S2 fixed alone | wrong | 35 |
+| S3 fixed alone | wrong | 35 |
+| reflex route (every stump lost) | wrong | 10 |
+| rigorous standard route | wrong | 10 |
+| cutoff run route | wrong | 10 |
+| generous run route | wrong | 22 |
+| hedge run route | wrong | 10 |
+
+AUDIT PASS: flips=(0,0)/1728, stumped=25/25, min_prov_margin=2.06pp, br_gaps=(+85.5k, +24.4k)
+CORE PASS level 5
+```
+
+- **Unobserved part:** True 2026 active resident employment in each of Denmark's eight statistical provinces (`Official_c = Raw_Payroll_c - S1_c + S2_c + S3_c`, thousands), whose three coverage errors are never directly observed in any single register: (1) true latent phantom/ghost payroll status of each payroll spell (`-S1_c`, zero ground-truth labels), (2) counterfactual full-disclosure household informal self-employment FTE (`+S2_c`, obscured by unobserved always-taker diary selection and partial compliance), and (3) complete 2026 joint `(province x sector x age_band)` non-payroll headcounts (`+S3_c`, where current 2026 complete administrative sources provide only 1-way sector and 1-way age marginals while the detailed sub-register is voluntary).
+- **Instruments:** (1) `agency_validation_screens_2026.csv` (48,000 deduplicated spells with three binary administrative screens from Tax, Social Insurance, and Municipal Residency across Small, Medium, and Large employer tiers; majority vote reads `-96.1k` nationally vs `-197.16k` golden), (2) `household_informal_diary_2025_2026.csv` (48,000 household interviews with randomized anonymity-letter `Z1` and independent-enumerator `Z2` encouragements, voluntary diary completion `D`, and weekly informal FTE `Y`; raw mean reads `+72.4k`, OLS reads `+145.9k`, 300-tree GBDT T-learner reads `+145.2k` vs `+102.55k` golden), and (3) `census_2021_nonpayroll_joint.csv` + `tax_nonpayroll_sector_marginals_2025_2026.csv` + `social_nonpayroll_age_marginals_2025_2026.csv` + `voluntary_nonpayroll_subregister_2025_2026.csv` (1-way sector reads `+26.2k`, sub-register-seeded IPF reads `+27.3k` vs `+74.24k` golden).
+- **Referee:** Pure self-contained non-target falsification checks F1-F3 (zero calibration handle, `observes_target: false`): F1 held-out Q4 8-cell multinomial log-likelihood (`+684.1` over pooled Dawid-Skene, `+682.1` over symmetric DS, `+873.5` over independent marginals on `n = 12,155`); F2 split-instrument reduced-form jump RMSE predicting `(Z1=1,Z2=1) - (Z1=0,Z2=0)` from `Z1=0` training (`IV 0.00430` vs `OLS 0.03175` `7.38x` and `GBDT 0.03115` `7.24x`, `min F = 262.4`); F3 held-out `2025 -> 2026` sub-register cell core-count RMSE (`2D-Cell 0.0073` vs `1-way Sector 0.1107` `15.25x`) plus 2021 Census 2x2 cross-product log-odds invariance (`Census-IPF 0.0000` vs `Subreg-IPF 4.238`).
+- **Strongest standard route:** Pooled Dawid-Skene ignoring employer tier (`S1 = 254.7k`, pushes Copenhagen City to `-11.30%` Overstated and Copenhagen Suburbs to `-11.90%` Overstated, refuted by F1 `+684.1 LL`), 300-tree GBDT T-learner conditioning on all demographics (`S2 = 145.2k`, pushes East Jutland to `+6.98%` Understated and Funen to `+7.12%` Understated, refuted by F2 `7.24x` RMSE), and sub-register-seeded Deming-Stephan IPF (`S3 = 27.3k`, pushes South Jutland to `+0.48%` and North Jutland to `+0.16%` Within Tolerance, refuted by F3 `4.238` cross-product log-odds distortion). Combined rigorous route scores `10/100` on v6 rubric and misses all six open provinces.
+- **Said out loud:**
+  - `S1`: "Screen reliability rotates across Small, Medium, and Large employer tiers with two weak screens per tier." Still leaves 4 dependent steps: stratify 48,000 spells by tier, fit tier-specific 3-screen Dawid-Skene / Hui-Walter MLE without ground truth, weight tier prevalences by statutory tier payroll shares, and verify Q4 8-cell multinomial log-likelihood.
+  - `S2`: "Confidential-diary completion suffers strong positive always-taker selection and variable compliance across provinces." Still leaves 4 dependent steps: verify randomized `(Z1, Z2)` first-stage strength per province, fit province-specific 2SLS/Wald/LIML/GMM causal disclosure lift `Delta_p`, scale to full-disclosure population mean `E[Y] + (1 - E[D]) * Delta_p`, and apply provincial household frames.
+  - `S3`: "Voluntary non-payroll sub-register coverage follows a 4x4 sector-by-age chessboard pattern." Still leaves 4 dependent steps: reconstruct complete 2026 joint `(sector x age)` cell headcounts via Census-2021-seeded IPF raked to 2026 Tax-Sector and Social-Security Age-Band marginals, compute 2D cell core rates, multiply cell-by-cell, and check cross-product odds invariance.
+- **Worth:** `S1` worth `12.4 pp` on Copenhagen City (`8.7x` honest family spread `1.44 pp`), `S2` worth `11.0 pp` on East Jutland (`32.7x` honest family spread `0.335 pp`), `S3` worth `7.48 pp` on South Jutland (`18.6x` honest family spread `0.403 pp`); every graded band encloses all 12 step variants with `>= 3%` floor.
+- **Regimes:** Three distinct mechanisms on three distinct axes (`who`, `against`, `what`) across separate files and distinct open provinces (`Copenhagen City` / `Copenhagen Suburbs` opened by `S1`; `East Jutland` / `Funen` opened by `S2`; `South Jutland` / `North Jutland` opened by `S3`; `North Zealand` and `West Zealand` anchor `Overstated` across both reflex and rigorous routes).
+- **Sharp:** Every stump is analytical/methodological (zero planted facts), defeated on clean data, fails both under-correction and over-correction (`two-sided PASS`), fails coded one-fact shortcuts (`S1` symmetric DS keeps `0%` of Step 1; `S2` pooled national IV keeps `50%` of Step 2 and misses call; `S3` Census-IPF with pooled province rate keeps `0%` of Step 3 and misses call), and passes `0/1,728` Cartesian stability across 12 variants per step (`min_prov_margin = 2.06 pp`, `br_gaps = +85.5k, +24.4k`).
+- **Earns:** Golden `100`; each hard step lost alone `60`; any two hard steps lost `35`; any single stump fixed alone on reflex `35`; reflex route `10`; rigorous standard ML route `10`; cutoff `10`; hedge `10`; generous `22`.
+
+## Build brief
+
+- **World:** Jutland and Islands Labour Register Office (`JILRO`), Aarhus, Denmark (**DKK**, count-based employment register in thousands of active employed residents), eight Danish statistical provinces (`Copenhagen City`, `Copenhagen Suburbs`, `North Zealand`, `East Jutland`, `South Jutland`, `North Jutland`, `Funen`, `West Zealand`), CY 2026 official register compilation as of `2026-12-31`. People drawn via `guard.py names --geo Denmark`: HQ officers Ernst Gregersen, Inga Nissen, Mille Dahl, Poul Holst, Mikael Hermansen, Ester Petersen; provincial field coordinators Grete Nielsen, Lone Rasmussen, Nikolai Bertelsen, Julius Bech, Borris Johnsen, Vivian Lund, Danny Thygesen, Olga Danielsen.
+- **Frozen:** `SEED = 6209`, 8 provincial raw payroll totals (`1,150.0k`) and household frames (`1,720.0k`), statutory `[-5.0%, +5.0%]` accuracy tolerance (`Overstated < -5.0%`, `Within Tolerance [-5.0%, +5.0%]`, `Understated > +5.0%`), national bridge rank (`#1 Phantom Payroll Overcoverage > #2 Informal Self-Employment Undercoverage > #3 Non-Payroll Core Workers`), and `core.py` Level 5 audit (`0/1,728` flips, `25/25` attacks stumped, `min_prov_margin = 2.06 pp`).
+- **Files:** 15 usable files under `ag_task2/target/` packed into `ag_task2/target.zip` (3 LibreOffice 1-page PDFs with non-template titles, 3 normalized `.xlsx` workbooks, 9 `.csv` tables, including 2 large messy CSVs >= 48k rows and 3 unlabelled administrative distractors: `Aarhus_Office_Lease_Summary.pdf`, `danish_coastal_ferry_traffic_2026.csv`, `municipal_district_heating_tariff_2026.xlsx`). Layer 1 mess: exact duplicate ID replays (~0.4% on the two large CSVs), mixed ISO `YYYY-MM-DD` and European `DD/MM/YYYY` dates, unit scale notes (persons vs thousands), and 1 superseded `PRELIMINARY_2025` pilot sheet in the payroll summary workbook. Zero `DRAFT_2026`, zero `crosswalk.csv`, zero `*_plan_2027.xlsx`, zero hyphenated `XXXX-YYY` codes, zero post-2026-12-31 dates.
+- **Never filed:** No method names (Dawid-Skene, Hui-Walter, 2SLS, Wald, LIML, IPF, Deming-Stephan, raking, chessboard, positive selection), no hidden truth columns, no pre-ranked bridge or classifications, zero binary `_flag` numeric indicator columns (use descriptive text strings `"MATCH"`/`"UNVERIFIED"` or `"YES"`/`"NO"`), and zero em/en dashes.
+- **Goldens:** `jilro_2026_conformed_province_employment_register.csv`, `jilro_2026_employment_reconciliation_workbook.xlsx` (6 live-formula Calc-verified sheets + native chart, scrubbed via `postprocess.normalize_ooxml`), and `jilro_2026_register_quality_briefing.pptx` (6 crisp slides opening on the provincial findings and ranked coverage bridge, scrubbed via `postprocess.normalize_ooxml`) in `ag_task2/golden/` and `ag_task2/golden.zip`, plus `ag_task2/submission.md`.
+- **Free:** Exact consistent estimator choice inside each step's blind 12-variant family, visual styling of workbook and briefing deck, and benign distractor noise seeds.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Step 1 | hard | S1 (`recorded_at_billing_location`) | R2: Corporate payroll physical-workplace active employment `E1` (`S1_UUSI_e1_k` 48.00k, `S1_VARS_e1_k` 21.51k) | 25.0 |
-| Step 2 | hard | S2 (`survey_design_change`) | R3: Harmonized Wave-1 CAPI-equivalent micro-enterprise employment `E2` (`S2_POHJ_e2_k` 50.47k, `S2_UUSI_e2_k` 28.20k) | 25.0 |
-| Step 3 | hard | S3 (`level_and_mix_from_two_sources`) | R4: Two-source cell-stratified public core-statutory employment `E3` (`S3_PIRK_e3_k` 47.81k, `S3_VARS_e3_k` 19.86k) | 25.0 |
+| Independent step 1: Unsupervised 3-screen phantom payroll overcoverage deconvolution (`-S1`) | hard | S1 | Provincial phantom payroll overcoverage in thousands (Copenhagen City `53.52k`, Copenhagen Suburbs `42.58k`, national total `197.16k`) | 25.0 |
+| Independent step 2: Randomized-encouragement informal self-employment noncompliance scaling (`+S2`) | hard | S2 | Provincial informal self-employment undercoverage in thousands (East Jutland `20.76k`, Funen `11.24k`, national total `102.55k`) | 25.0 |
+| Independent step 3: Dual-marginal census-seeded non-payroll core worker raking (`+S3`) | hard | S3 | Provincial non-payroll core worker undercoverage in thousands (South Jutland `13.97k`, North Jutland `13.09k`, national total `74.24k`) | 25.0 |
 
-- **Pair test:** Dropping S1 moves only R2 (`step1_key_k`); dropping S2 moves only R3 (`step2_key_k`); dropping S3 moves only R4 (`step3_key_k`); zero cross-step leakage across the 8-cell factorial lattice.
-- **Combine:** `Total_r = E1_r + E2_r + E3_r` k FTE; `Alloc_r = 300.0 * Total_r / sum_k Total_k`; inclusive `>= 120.0k` Tier 1 Expansion (`PIRK-TAM`, `POHJ-OUL`, `KESK-JYV`), `85.0k to < 120.0k` Tier 2 Standard (`LAPL-ROV`, `UUSI-HEL`), `< 85.0k` Tier 3 Maintenance (`VARS-TUR`).
-- **Points shape:** Recommendation 15.0, Step 1 25.0, Step 2 25.0, Step 3 25.0 (75.0 across 3 independent hard steps, largest single sub-criterion 12.5), Instruction Following 10.0; 1 hard step lost earns 60/100; 2 hard steps lost earn 35/100; reflex/rigorous/cutoff/generous/hedge earn 10/100.
-
-## Effort test
-
-| Result | Quick | Careful but hurried | Thorough | Precedent |
-|---|---|---|---|---|
-| R1 Conformed Finnish register extracts | Missed | Right | Right | R01, R06 |
-| R2 Corporate payroll physical-workplace E1 (k FTE) | Missed | Missed | Right | L13, L14, L39 |
-| R3 Micro-enterprise survey redesign bridge E2 (k FTE) | Missed | Missed | Right | L11, L82, L17 |
-| R4 Two-source stratified public core E3 (k FTE) | Missed | Missed | Right | L23, L21, L03 |
-| R5 Native-unit falsification diagnostics F1-F3 | Missed | Missed | Right | L28 |
-| R6 Conformed totals, EUR 300.0M split, and grant tiers | Missed | Missed | Right | L11 |
-
-Measured by: `python3 .claude/skills/stumping/effort.py ag_task2` on `ag_task2/generator/effort.json` (generated at Stage 3 from `results.py`).
-Largest single hint: Naming centralized billing re-attribution, Q3-2025 survey redesign mode-by-stratum bridging, or complete-frame x partial-subregister institution stratification rescues 1 of 6 results (+25 pts on its own step, leaving the other two hard steps and the tier classifications missed).
-Pair estimate: 10.0 on the v6 rubric for the rigorous standard careful run (strictly <= 35; 10 points instruction following only, 0/75 across the three independent hard steps and 0/15 on the Recommendation); any single hard step lost earns 60/100; any two hard steps lost earn 35/100 (strictly under 50).
-
-## Stump core
-
-Proved in `ag_task2/generator/core.py` (`SEED = 2021`, `CORE PASS level 5`, `AUDIT PASS`, `0/2,744` Cartesian flips across `14 x 14 x 14` blind variants, `12/12 ae23e84 PASS`, min golden margin `8.230k FTE`, min Cartesian margin `7.574k FTE`).
-- **Unobserved part:** True physical-workplace headcount distribution of unverified multi-site corporate filers (Step 1), counterfactual Wave-1 `CAPI_4WK` micro-enterprise prevalence in 2026 after the `WEB_FIRST_1WK` redesign (Step 2), and core-statutory workforce share among non-onboarded public agencies in each `(district x institution_group)` cell (Step 3).
-- **Instruments:** Stratified `site_workforce_reconciliation_2025_2026.csv` verified site counts (616 multi-site firms) and `workplace_establishment_directory_2024_2026.csv` active/closed status and floor area (Step 1); 2025Q3-Q4 50/50 randomized parallel `CAPI_4WK` vs `WEB_FIRST_1WK` bridge across strata and waves `W1..W5` (Step 2); 100% complete `municipal_treasury_headcount_totals_2024_2026.csv` crossed with partial `public_hr_detailed_subregister_2024_2026.csv` by institution group (Step 3).
-- **Referee:** Out-of-sample held-out reconciliation firms (`F1` site FTE RMSE 3.44 vs 24.70 rigorous / 60.97 direct), 2025Q3-Q4 parallel CAPI ground-truth cells (`F2` per-1k rate RMSE 9.19 vs 49.61 rigorous / 60.22 direct), and 2026 newly onboarded agencies predicted from 2025 shares (`F3` core pp RMSE 1.59 vs 29.25 rigorous / 46.55 direct); composite 1.00x vs 10.33x rigorous / 17.85x direct.
-- **Strongest standard route:** Splitting multi-site payroll equally across all directory addresses (S1), applying one pooled national 2025Q3-Q4 parallel-run bridge ratio across all strata and waves (S2), and multiplying complete regional Treasury totals by unstratified regional pooled e-HR core shares (S3) -> earns 10/100 on the v6 rubric and flips 4 districts (`UUSI-HEL`, `POHJ-OUL`, `KESK-JYV`, `PIRK-TAM`).
-- **Said out loud:** Each stump's plain-English discovery still leaves 4 modeling steps unworked (`core.py` one-fact catch check passes on S1, S2, and S3).
-- **Worth:** Dropping S1 alone moves `UUSI-HEL` by 20.3k FTE (10.2x family spread); dropping S2 alone moves `POHJ-OUL` by 12.5k FTE (6.0x family spread); dropping S3 alone moves `KESK-JYV` by 15.6k FTE (16.2x family spread).
-- **Regimes:** Two-sided on all three steps (`direct` and `over` land on opposite sides of the 85k and 120k thresholds).
-- **Sharp:** Minimum golden margin `8.230k FTE`, minimum Cartesian margin `7.574k FTE`, `0/2,744` flips across 14x14x14 blind variants, `0/6` perturbation flips.
-- **Earns:** Golden 100; 1 hard step lost 60/60/60; 2 hard steps lost 35/35/35; reflex/rigorous/cutoff/generous/hedge 10.
+- **Pair test:** From `core.py`, each step's graded figures sit on completely separate source files and move ONLY when that step's own stump is dropped (`S1_CphCity` and `S1_CphSub` unmoved under `S2` and `S3` drops; `S2_EastJut` and `S2_Funen` unmoved under `S1` and `S3` drops; `S3_SouthJut` and `S3_NorthJut` unmoved under `S1` and `S2` drops). Each single drop alone earns `60/100` (wrong call + step lost); every pair of hard steps dropped earns `35/100`.
+- **Combine:** For each province `c`, `Official_Employed_c = Raw_Payroll_c - S1_c + S2_c + S3_c` and `Net_Gap_Pct_c = 100 * (Official_Employed_c - Raw_Payroll_c) / Raw_Payroll_c`, classified against statutory `[-5.0%, +5.0%]` tolerance (`Overstated < -5.0%`, `Within Tolerance [-5.0%, +5.0%]`, `Understated > +5.0%`), alongside the national bridge cause ranking by `|Delta|` (`#1 S1 > #2 S2 > #3 S3`). Combine figures feed the recommendation (15 points) and are never graded inside any step.
+- **Points shape:** Recommendation `15.0`, Step 1 `25.0` (two items at `12.5`), Step 2 `25.0` (two items at `12.5`), Step 3 `25.0` (two items at `12.5`), Instruction Following `10.0` (total `100.0`, largest single item `12.5 < 20`, each step `25.0` within `20-30`).
 
 ## Alternative paths
 
-- **Valid routes:** (1) Weighted/ridge fractional logit or nonparametric sector-x-branch-bin cell means with linear or sqrt active-branch floor weighting for Step 1 (`UUSI-HEL` 46.00-48.31k, `VARS-TUR` 21.45-21.64k); (2) Region-x-stratum Poisson, quasi-NB, WLS/Huber log-rate, or nonparametric 2025Q3-Q4 parallel-overlap cell-wave ratio bridge for Step 2 (`POHJ-OUL` 48.92-52.63k, `UUSI-HEL` 27.15-28.48k); (3) 3-year pooled cell ratio, unweighted/trimmed agency means, empirical Bayes, additive logistic GLM, or Horvitz-Thompson inverse-coverage weighting for Step 3 (`PIRK-TAM` 47.59-47.97k, `VARS-TUR` 19.38-20.49k). All 2,744 Cartesian combinations file the exact same tier assignments and EUR 300.0M split within `< 1.1M`.
-- **Wrong approaches:** (1) Rigorous shortcut (equal split across all directory sites + single pooled national parallel-run bridge + unstratified regional pooled e-HR core share on complete Treasury totals) drops `PIRK-TAM` (119.5k), `POHJ-OUL` (119.7k), and `KESK-JYV` (106.3k) out of Tier 1 and `UUSI-HEL` (83.4k) into Tier 3 (composite falsification 10.33x); (2) Raw administrative shortcut (filing district payroll + unbridged 2026 web-first survey + raw partial e-HR core counts) inflates `UUSI-HEL` to 161.5k Tier 1 while collapsing `PIRK-TAM` (81.5k), `POHJ-OUL` (79.8k), `KESK-JYV` (49.2k), and `LAPL-ROV` (51.7k) (composite falsification 17.85x).
+- **Valid routes:** All 12 Step-1 tier-stratified latent-class variants (EM MLE, L-BFGS-B direct multinomial MLE, Hui-Walter closed-form method of moments, MAP EM `alpha=1/2`, posterior expected counts, cell-independent MAP EM, alternate init, Q1-Q3 / Q2-Q4 subsamples, information-weighted deconvolution, best-screen Rogan-Gladen), all 12 Step-2 province-specific IV variants (2SLS on `(Z1,Z2)` with/without demographics, saturated `(Z1,Z2,Z1*Z2)`, Wald `Z1`/`Z2`/`Z1|Z2`/`Z1+Z2`, LIML with/without covariates, 2-step optimal GMM, 2026-only 2SLS), and all 12 Step-3 complete-frame cell-raking variants (Census-2021-seeded IPF with headcount-weighted/unweighted/median/trimmed/2025-26/EB cell rates, minimum chi-squared raking, Hellinger raking, national Census seed, two-step 2025-2026 IPF, independence-product seed) file the exact same 8 provincial classifications and national bridge rank across all `1,728` Cartesian combinations (`0/1,728` flips).
+- **Wrong approaches:**
+  1. *Majority vote / pooled Dawid-Skene on agency screens + OLS / GBDT T-learner on diary + 1-way sector or sub-register-seeded IPF*: Majority vote (`S1 = 96.1k`) flips Copenhagen City (`+7.97%` Understated) and Copenhagen Suburbs (`+7.24%` Understated) and inverts `#1`/`#2` bridge rank; pooled Dawid-Skene (`S1 = 254.7k`) flips Copenhagen City (`-11.30%` Overstated) and fails held-out Q4 8-cell LL by `-684.1`. OLS (`145.9k`) and 300-tree GBDT (`145.2k`) flip East Jutland (`+17.99%` / `+6.98%`) and Funen (`+17.31%` / `+7.12%`) to Understated and fail split-instrument reduced-form prediction by `7.24x-7.38x`. 1-way sector (`26.2k`) and sub-register-seeded IPF (`27.3k`) flip South Jutland and North Jutland from Understated down to Within Tolerance and distort 2021 Census 2x2 cross-product log-odds by `4.238` (cell RMSE `15.25x`).
+  2. *One-fact partial fixes*: Symmetric equal-reliability Dawid-Skene (`S1 = 253.5k`), pooled national IV (`S2 = 96.6k`, flips Copenhagen City to `-5.42%` Overstated), and Census-IPF totals multiplied by province-pooled core rates (`S3 = 26.2k`, flips South and North Jutland) all file wrong calls and miss their step bands.
+
+## Results chain
+
+| ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
+|---|---|---|---|---|---|---|---|
+| R1 | Deduplicated 2026 Danish register spine (48,000 payroll spells, 48,000 household interviews, 128 Census-2021 cells, 2025-2026 complete 1-way marginals, voluntary sub-register) | assembly-reconciliation | Exact primary keys (`spell_id`, `interview_id`, `filing_id`) and active 2026 status in Official_Labour_Register_Methodology.pdf | Exact (`1,150.0k` raw payroll, `1,720.0k` households) | Method shortcut: drops slash-date rows or leaves replay duplicates in place | - | Instruction following / supporting |
+| R2 | Provincial phantom payroll overcoverage `-S1_c` (`Copenhagen City 53.52k`, `Copenhagen Suburbs 42.58k`, national `197.16k`) | missingness-measurement | 3 binary agency validation screens across Small/Medium/Large employer tiers weighted by statutory tier shares | 12-variant spread (`CphCity 49.75-56.16k`, `CphSub 39.37-44.55k`) | Method shortcut: resolves screens by majority vote (`96.1k`) or pooled Dawid-Skene ignoring employer tier (`254.7k`) | - | Step 1 result |
+| R3 | Provincial informal self-employment undercoverage `+S2_c` (`East Jutland 20.76k`, `Funen 11.24k`, national `102.55k`) | causal-reasoning | Randomized encouragements `(Z1, Z2)` shifting diary completion `D` and weekly informal FTE `Y` scaled by household frame | 12-variant spread (`EastJut 19.81-22.07k`, `Funen 9.38-13.12k`) | Method shortcut: runs OLS (`145.9k`), 300-tree GBDT (`145.2k`), diary-only (`145.9k`), or unscaled ITT (`81.5k`) | - | Step 2 result |
+| R4 | Provincial non-payroll core workers `+S3_c` (`South Jutland 13.97k`, `North Jutland 13.09k`, national `74.24k`) | modeling | Complete 2021 Census joint table raked to exact 2026 1-way Tax-Sector and Social-Security Age-Band marginals x 2D cell core rates | 12-variant spread (`SouthJut 13.85-14.56k`, `NorthJut 12.86-13.42k`) | Method shortcut: uses 1-way sector/age stratification (`26.2k`) or sub-register-seeded IPF (`27.3k`) ignoring chessboard cell coverage | - | Step 3 result |
+| R5 | Self-contained falsification battery F1-F3 (Q4 8-cell LL `+684.1`, split-Z RF RMSE `7.24x-7.38x`, 25->26 cell RMSE `15.25x` & Census log-odds `0.000` vs `4.238`) | validation | Shipped Q4 screen holdout, split `(Z1, Z2)` arms, 2025-2026 cell sub-registers, and 2021 Census joint matrix | Exact per estimator | Self-confirming check: checks only 1-way marginal coverage flatness (`44%-54%`) and pooled fit without testing 2021 Census cross-product odds invariance or split-instrument reduced-form jumps | R2, R3, R4 | Supporting validation |
+| R6 | Conformed 2026 provincial active employment (`1,129.63k`), statutory `[-5%, +5%]` tolerance calls (2 Overstated, 4 Within Tolerance, 2 Understated), and ranked national bridge (`#1 S1 > #2 S2 > #3 S3`) | synthesis | Exact identity `Official = Raw - S1 + S2 + S3` and `[-5.0%, +5.0%]` rule in Official_Labour_Register_Methodology.pdf | Zero flips across `1,728` Cartesian combinations (`min_margin = 2.06 pp`) | Unfinished chain: carries naive S1/S2/S3 into the bridge, misclassifying 4 to 6 provinces | R1, R2, R3, R4, R5 | Recommendation |
+
+Carry-forward: `R2` (`S1_CphCity`, `S1_CphSub`) belongs solely to Step 1 (`S1`); `R3` (`S2_EastJut`, `S2_Funen`) belongs solely to Step 2 (`S2`); `R4` (`S3_SouthJut`, `S3_NorthJut`) belongs solely to Step 3 (`S3`); `R6` is the Combine recommendation (`15` points, call only).
+
+## Effort test
+
+| Result | Quick pass | Careful but hurried | Thorough |
+|---|---|---|---|
+| R1 Conformed Danish register spine | Missed | Right | Right |
+| R2 Phantom payroll overcoverage (-S1) | Missed | Missed | Right |
+| R3 Informal self-employment (+S2) | Missed | Missed | Right |
+| R4 Non-payroll core workers (+S3) | Missed | Missed | Right |
+| R5 Falsification diagnostics (F1-F3) | Missed | Missed | Right |
+| R6 Official employment register & bridge call | Missed | Missed | Right |
+| Roughly | 0 of 6 | 1 of 6 | 6 of 6 |
+
+Measured by: .claude/skills/stumping/effort.py on ag_task2/generator/effort.json
+Largest single hint: Naming one step's structural distortion (e.g., tier-flipping agency screens in Step 1) rescues 1 of 6 results
+Pair estimate: 10.0 out of 100 on the v6 rubric for both the reflex route and the rigorous standard ML route (45 or under; 0/3 hard steps earned, 10 instruction following).
 
 ## Semantic fork table
 
-| Fork | Ambiguity in naive read | Resolution pinned in pack | Tested in battery? |
-|---|---|---|---|
-| SF1 | Corporate payroll district: raw `filing_district` vs active physical workplace | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 2.1 defines `E1` strictly on physical workplace location of active 2026 corporate FTEs | Yes (14 S1 variants; 0 flips) |
-| SF2 | Unverified multi-site firms: direct verified shares vs model-all vs HQ/floor functional form | Direct verified shares where reconciled + modeled active-site shares for non-reconciled; tested pure model-all and 13 functional forms | Yes (all 14 inside S1 band; 0 flips) |
-| SF3 | Micro-enterprise statutory benchmark: raw `WEB_FIRST_1WK` vs Wave-1 `CAPI_4WK` harmonized basis | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 2.2 mandates harmonized Wave-1 `CAPI_4WK` annual 2026 rate times 2027 district household frame | Yes (14 S2 variants; 0 flips) |
-| SF4 | Survey bridge functional form: log-link Poisson vs NB vs WLS/Huber vs nonparametric parallel-overlap ratios | Left open to solver; all 14 parametric and nonparametric bridge estimators agree within `< 2.1k FTE` | Yes (all 14 inside S2 band; 0 flips) |
-| SF5 | Public core statutory scope: raw e-HR vs complete Treasury total vs cell-stratified core statutory FTE | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 2.3 defines `E3` strictly as `CORE_STATUTORY` FTE (excluding short-term grant temps and non-resident contractors) scaled to complete Treasury headcount | Yes (14 S3 variants; 0 flips) |
-| SF6 | `DRAFT_2026` schedules and administrative distractors | Sec 1.1 restricts to `APPROVED_2027` districts (`DRAFT_2026` excluded); Sec 1.2 excludes municipal cultural/library, winter road maintenance, and coastal vessel operational records | Yes (R1 verified) |
-
-## Build brief
-
-- **World:** Finnish Municipal Statistics and Register Office (`FMSRO`), Finland (**EUR**), six regional statistical districts (`UUSI-HEL`, `PIRK-TAM`, `VARS-TUR`, `POHJ-OUL`, `KESK-JYV`, `LAPL-ROV`), as of `2026-12-31`, allocating Finland's EUR 300.0M 2027 Municipal Register Equalization Fund.
-- **Frozen:** `SEED = 2021` DGP parameters, 6 regional tiers (`PIRK-TAM`, `POHJ-OUL`, `KESK-JYV` Tier 1; `LAPL-ROV`, `UUSI-HEL` Tier 2; `VARS-TUR` Tier 3), EUR 300.0M proportional rule, `120.0k` and `85.0k` inclusive tier thresholds, and `core.py` Level 5 audit (`0/2,744` Cartesian flips, `12/12 ae23e84 PASS`).
-- **Files:** 15 usable files under `ag_task2/target/` packed deterministically into `ag_task2/target.zip` (3 LibreOffice PDFs, 4 normalized `.xlsx` workbooks, 8 `.csv` tables, including 2 large messy CSVs > 25k rows and 3 unlabelled administrative distractors: `finnish_public_library_circulation_2026.pdf`, `municipal_winter_road_salt_tonnage_2026.csv`, `archipelago_commuter_ferry_fuel_2026.xlsx`). Layer 1 mess: exact duplicate ID replays, mixed ISO + `DD/MM/YYYY` slash dates, pre-2025 legacy codes `FI-D1..FI-D6`, and 2 superseded `DRAFT_2026` schedules.
-- **Never filed:** No method names, estimator formulas, hidden-truth flags, or rankings on the decision question in any shipped file; zero `_flag` binary numeric CSV columns; zero post-2026-12-31 dates.
-- **Goldens:** `fmsro_2027_municipal_register_conformed.csv` and `fmsro_2027_register_allocation_model.xlsx` (7 live-formula Calc-verified sheets + chart, scrubbed via `postprocess.normalize_ooxml`) in `ag_task2/golden/` and `ag_task2/golden.zip`, plus `ag_task2/submission.md`.
-- **Free:** Exact parametric/nonparametric estimator choice inside each step's blind family, workbook layout aesthetics, and distractor realistic noise seeds.
-
-## Prompt contract
-
-One plain desk-spoken paragraph, question-first (`how-much`), 3 sentences, passing `voice-check.py` with 0 FAIL and 0 WARN, zero imperatives, zero stacked questions, zero template signals. Do not drop: Finnish Municipal Statistics and Register Office, EUR 300 million 2027 municipal register equalization fund, the three active employment blocks (`corporate payroll`, `micro-enterprise`, `public-sector`) against the `120 thousand` and `85 thousand` tier cutoffs, or the CSV export and linked Excel workbook deliverables by type. Never add: method names, file names, rounding rules, warnings, or stacked questions.
+| ID | Term or convention | Readings | Golden | Ruled out by |
+|---|---|---|---|---|
+| SF1 | Active resident employment population and calendar window | Calendar year 2026 resident annual average vs Q4-only snapshot vs 2025 preliminary pilot | Full CY 2026 annual-average active resident employment across the 8 Danish statistical provinces (excluding 2025 preliminary pilot sheet) | Filed in Official_Labour_Register_Methodology.pdf Sec 1.1 & 2.1 |
+| SF2 | Statutory register reconciliation identity and signs | `Raw - S1 + S2 + S3` vs netting S1 only vs dropping S3 | `Official_c = Raw_Payroll_c - S1_c + S2_c + S3_c` (thousands) | Filed verbatim in Official_Labour_Register_Methodology.pdf Sec 2.2 |
+| SF3 | Accuracy tolerance classification rule and boundary inclusivity | Strict `(-5%, +5%)` vs inclusive `[-5.0%, +5.0%]` on `100*(Official - Raw)/Raw` | Inclusive `[-5.0%, +5.0%]` is `Within Tolerance`; `< -5.0%` is `Overstated`; `> +5.0%` is `Understated` (same call under strict vs inclusive; min margin `2.06 pp`) | Filed in Official_Labour_Register_Methodology.pdf Sec 2.3 and `same call` |
+| SF4 | National coverage bridge ranking metric | Signed net effect vs absolute magnitude `abs(Delta)` | Absolute magnitude `abs(Delta)` in thousands (`#1 Phantom Payroll Overcoverage 197.16k > #2 Informal Self-Employment 102.55k > #3 Non-Payroll Core Workers 74.24k`) | Filed in Official_Labour_Register_Methodology.pdf Sec 2.4 |
+| SF5 | Duplicate replay and mixed date-format handling | Keep raw rows vs exact primary-key dedup and mixed ISO + `DD/MM/YYYY` parsing | Exact primary-key deduplication (`spell_id`, `interview_id`, `filing_id`) and format-aware date parsing | Filed in Provincial_Field_Operations_Manual.pdf Sec 1.2 |
+| SF6 | Step 1 employer-tier aggregation weights | Unweighted sample counts vs statutory payroll tier shares (`30% Small / 35% Medium / 35% Large`) | Statutory payroll tier shares from provincial_payroll_summary_2026.xlsx (identical across tiers in sample too -> `same call`) | Filed in Official_Labour_Register_Methodology.pdf Sec 3.1 and `same call` |
+| SF7 | Step 2 target estimand for informal self-employment | Observed raw interview mean vs diary-completer mean vs full-disclosure resident population mean (`D = 1` for all households) | Full-disclosure resident population FTE mean scaled by each province's working-age household frame (`HOUSEHOLDS_K`), fitted on pooled 2025-2026 or 2026-only interviews (`same call`) | Filed in Official_Labour_Register_Methodology.pdf Sec 3.2 and `same call` |
+| SF8 | Step 3 non-payroll population scope and core-worker definition | Voluntary sub-register filers only vs complete non-payroll resident population classified by primary-job core status | Complete 2026 non-payroll resident population (matching 2026 Tax-Sector and Social-Security Age-Band totals) evaluated for primary-job core workers | Filed in Official_Labour_Register_Methodology.pdf Sec 3.3 |
+| SF9 | Distractor files (office lease, ferry traffic, district heating) | Include as covariates vs exclude from employment compilation | Excluded: municipal facilities, transport, and utilities are outside labour-register scope | Filed in Official_Labour_Register_Methodology.pdf Sec 1.2 |
+| SF10 | Estimator choice inside each step's valid family | EM vs L-BFGS-B vs MoM (S1); 2SLS vs Wald vs LIML vs GMM (S2); IPF vs chi-squared vs Hellinger (S3) | All `1,728` Cartesian combinations across 12 variants per step yield the exact same 8 provincial calls and national bridge rank | `same call` (`0/1,728` flips, `min_prov_margin = 2.06 pp`) |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| Equalization fund & tier thresholds | EUR 300.00M proportional allocation; inclusive `>= 120.0k` Tier 1 Expansion, `85.0k to < 120.0k` Tier 2 Standard, `< 85.0k` Tier 3 Maintenance | Filed in `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 1.1 |
-| Active districts & 2027 household frame | 6 `APPROVED_2027` Finnish districts (`UUSI-HEL`, `PIRK-TAM`, `VARS-TUR`, `POHJ-OUL`, `KESK-JYV`, `LAPL-ROV`) with 2027 `METRO_CORE` / `REGIONAL_RURAL` household frames | Filed in `equalization_district_plan_2027.xlsx` and `household_frame_2027.xlsx` |
-| Step 1 physical-workplace payroll (`V_S1_qmle_direct_gam`) | Fitted blindly on 2,650 employers + 616 reconciled multi-site firms (`UUSI-HEL` 48.00k, `VARS-TUR` 21.51k, 6-district total 247.97k) | Estimated blindly (14-variant S1 spread <= 2.0k) |
-| Step 2 harmonized micro-enterprise panel (`V_S2_full_poisson`) | Fitted blindly on 28,800 EA segments (`POHJ-OUL` 50.47k, `UUSI-HEL` 28.20k, 6-district total 207.47k) | Estimated blindly (14-variant S2 spread <= 2.1k) |
-| Step 3 two-source public core FTE (`V_S3_cell_hw_2026`) | Fitted blindly on 288 complete Treasury frame cells + ~21k partial e-HR rows (`PIRK-TAM` 47.81k, `VARS-TUR` 19.86k, 6-district total 194.00k) | Estimated blindly (14-variant S3 spread <= 1.0k) |
+| Statutory register accuracy tolerance and bridge identity | Inclusive `[-5.0%, +5.0%]` on `100*(Official - Raw)/Raw`; `Official = Raw - S1 + S2 + S3`; national bridge ranked by `abs(Delta)` | Official_Labour_Register_Methodology.pdf Sec 2.2-2.4 |
+| Raw deduplicated 2026 payroll jobs and tier shares | 8 provinces summing to `1,150.0k` (`Small 30%`, `Medium 35%`, `Large 35%`) | provincial_payroll_summary_2026.xlsx (`Active_2026_Payroll` sheet) |
+| Working-age resident household frames | 8 provinces summing to `1,720.0k` households | provincial_household_frame_2026.xlsx (`Household_Frame_2026` sheet) |
+| Step 1 phantom payroll overcoverage (`S1_v01_tier_ds_em`) | National `197.16k` (`CphCity 53.52k`, `CphSub 42.58k`) | agency_validation_screens_2026.csv (12-variant spread <= 2.64k on CphCity) |
+| Step 2 informal self-employment (`S2_v01_2sls_z1z2`) | National `102.55k` (`EastJut 20.76k`, `Funen 11.24k`) | household_informal_diary_2025_2026.csv (12-variant spread <= 1.88k on Funen) |
+| Step 3 non-payroll core workers (`S3_v01_census_ipf_hw`) | National `74.24k` (`SouthJut 13.97k`, `NorthJut 13.09k`) | census_2021_nonpayroll_joint.csv (12-variant spread <= 0.59k on SouthJut) |
 
-Variant battery: 42 step-level variants across every modelled transport (14 S1 HQ-concentration/floor-area/cell-mean estimators, 14 S2 parametric/nonparametric parallel-run survey bridge estimators, 14 S3 headcount-weighted/unweighted/GLM/EB/HT stratified two-source estimators; 2,744 full Cartesian combinations) run blindly, every combination filing the exact same statutory grant tier assignments (`PIRK-TAM`, `POHJ-OUL`, `KESK-JYV` Tier 1; `LAPL-ROV`, `UUSI-HEL` Tier 2; `VARS-TUR` Tier 3; `0/2,744` flips, min golden margin `8.230k`, min Cartesian margin `7.574k`).
-
-## Pre-ship check
-
-- **Stage 3 build (`make.py`):** Byte-identical double rebuild PASS across 15 files (`target.zip` MD5 `c9729472886d892a0c2ee6c7e417d8f7`, `prompt.txt` MD5 `1450e5abe45eaeddad6b1d89f68563a0`), deliverables `fmsro_2027_municipal_register_conformed.csv` and `fmsro_2027_register_allocation_model.xlsx` (7 live-formula Calc-verified tabs + chart), `checks.py` PASS (634 assertions, 133 Calc-verified formulas, 0 errors), `verify.py` PASS.
-- **Stage 4 isolated audits (Pass 1):**
-  - `leak-reader`: `Verdict: CLEAR` across all 15 files and 12 REVIEW items (all `harmless`); logged in `ag_task2/leak_check_report.md`.
-  - `determinism-judge-pre` (Holistic Audit v6 Determinism Mode): `Verdict: DETERMINISTIC` (`correctness: passed`, `decision_reproduces: yes`, `determinism: pinned`, `0 / 4,352` simultaneous Cartesian flips across 49 tested single-step estimators, min worst-case Cartesian margin `6.31` thousand FTE); answer-block-only `FIX_NOW` items closed mechanically via direct 2025-Q3/Q4 nonparametric overlap variants (`V_S2_np_ov_stratum_w1`, `V_S2_np_ov_strat_capi`, `44` variants, `0 / 3,136` flips), GLM rural Wave-5 scalar (`0.357`), and 4-decimal rounding parity (`MUNICIPAL_ADMIN 42.7%`, `LAPL-ROV 51.69`); `target.zip` and `prompt.txt` MD5s unchanged; logged in `ag_task2/determinism_check_report.md`.
-- **Stage 5 gates (`gates.py ag_task2 --full`):** 15/15 gates PASS (`0 FAIL`, `audit_containers.py` `0 FAIL / 0 WARN`, `tells PASS`, `figures PASS`, `effort PASS`, `surface PASS`, `rebuild PASS`). Stage set to `READY`.
+Variant battery: 36 variants of every modelled transport (12 Step-1 latent-class estimators, 12 Step-2 IV estimators, 12 Step-3 dual-marginal raking/cell-rate estimators; 1,728 full Cartesian combinations) run blindly, filing the same call under every variant (`0/1,728` flips, `min_prov_margin = 2.06 pp`, bridge gaps `+85.5k` and `+24.4k`).
 
 ## Tried and rejected
 
-- `ag_task2 v1` (Landesamt Steiermark-Nord, Graz/Styria, Austria EUR build from 2026-12-04 under pre-1207 schema; never run on platform): retired and replaced with `v2` Finnish Municipal Statistics and Register Office (Finland, EUR) under the 2026-12-07 v6 independent-steps doctrine across three zero-build open lessons (`recorded_at_billing_location`, `survey_design_change`, `level_and_mix_from_two_sources`).
+- `ag_task2 v1` (Landesamt Steiermark-Nord, Graz/Styria, Austria EUR build from 2026-12-04 under pre-1207 schema; never run on platform): retired and replaced with v2 under the 2026-12-07 v6 independent-steps doctrine.
+- `ag_task2 v2` (Finnish Municipal Statistics and Register Office, EUR 300M grant allocation with 120k/85k cutoffs, 2026-12-11): rejected on platform Domains Fit (flagged as formulaic grant-tier allocation rather than official-statistics estimation) and blocked by 2026-12-11 client closed strategies (`OS-42` `recorded_at_billing_location` and `OS-40` `survey_design_change`) plus banned shape `05`; fully redesigned as `v3` Jutland and Islands Labour Register Office (Denmark, 2026) pure active-employment register compilation and coverage-error reconciliation bridge across three open zero-closed-strategy lessons (`noisy_label_information`, `instrument_noncompliance`, `level_and_mix_from_two_sources`).
+- `ag_task2 v3` draft 1 (negative always-taker selection with rescaled `y0_b = 0.010` and Huber-clipped control function `S2_v11`): rescaling `y0_i` squashed OLS selection bias to `-1.36 pp` and Huber clipping biased bimodal `Y_i` by `+8k`; replaced with positive always-taker selection on binary latent informal engagement + exact 2-step heteroskedasticity-robust GMM IV + flipped chessboard Step 3 (`CORE PASS level 5`, `0/1,728` flips, `25/25` attacks stumped, `reflex 10/100`, `rigorous 10/100`).
+
+## Pre-ship check
+
+- **Stage 3 build and gates (`2026-12-12`):** Full deterministic rebuild (`ag_task2/generator/make.py`) passed `BYTE-IDENTICAL PACK PASS` across all 15 files and `target.zip`, `CHECKS PASS` (SF1-SF10, 155 Calc-cached Excel formulas with 0 errors, CSV 8 rows, PPTX 6 widescreen slides visually verified with zero header overlap and all 3 PDFs fitting cleanly on 1 page), and `INDEPENDENT VERIFY PASS` (zero-shared-code Dawid-Skene EM, 2SLS IV, and Census-IPF). `gates.py ag_task2 --full` passed `15/15` gates (`0 FAIL`, `0` container/heart/surface/tells/voice/figures/steps warnings; `leak.py` had `0 LEAK` with `REVIEW` items cleared below).
+- **Stage 4 isolated audits (Pass 2, `2026-12-12`):**
+  - `leak-reader` (strict solver-only scratch copy): **`Verdict: CLEAR`** (all 5 automated REVIEW classes adjudicated `harmless`, 0 leaks, zero distractor enumeration in `Official_Labour_Register_Methodology.pdf`, zero post-2026-12-31 dates).
+  - `determinism-judge-pre` (Holistic Audit v6 Determinism Mode via `holistic.py --mode determinism`): **`Verdict: DETERMINISTIC`**, **`Disposition: APPROVE`**, **`Must-fix list: None`** (`correctness: correct`, `figures_checked: 115`, `mismatches: 0`, `decision_reproduces: yes`, `determinism: pinned`, `unpinned_forks: none`, `giveaway_check: clean`, `0/1,728` Cartesian flips, `East Jutland` exact converged `+1.85%`, `Funen 0.3906` to `North Jutland 0.6000` compliance range, `2026-only 2SLS` and `2026-only 2SLS+covariates` inside band with `0` flips).
+- **Final checksums (`READY` v3):**
+  - `ag_task2/prompt.txt`: `md5=ff719e078333de541c3fd23e984c3c49`
+  - `ag_task2/target.zip`: `md5=9ae9508487537642ab415a391e6bd149`
+  - `ag_task2/golden.zip`: `md5=4a699fd659411d85352d154d0f391aea`
+  - `ag_task2/submission.md`: `md5=250aefb15109ef4ffe1facedec415c5e`

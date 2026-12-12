@@ -1,0 +1,9 @@
+province,raw_payroll_jobs_k,phantom_payroll_overcoverage_k,informal_self_employment_k,nonpayroll_core_workers_k,official_active_employment_k,net_gap_k,net_gap_pct,tolerance_classification,official_band_low_k,official_band_high_k,national_bridge_rank_order
+Copenhagen City,220.00,53.52,32.99,17.09,216.57,-3.43,-1.56,Within Tolerance,214.03,220.36,Phantom Payroll Overcoverage > Informal Self-Employment Undercoverage > Non-Payroll Core Workers
+Copenhagen Suburbs,180.00,42.58,26.45,13.78,177.64,-2.36,-1.31,Within Tolerance,176.14,180.74,Phantom Payroll Overcoverage > Informal Self-Employment Undercoverage > Non-Payroll Core Workers
+North Zealand,140.00,30.88,3.75,4.72,117.58,-22.42,-16.01,Overstated,116.70,119.91,Phantom Payroll Overcoverage > Informal Self-Employment Undercoverage > Non-Payroll Core Workers
+East Jutland,170.00,22.54,20.76,4.94,173.15,3.15,1.85,Within Tolerance,171.71,174.98,Phantom Payroll Overcoverage > Informal Self-Employment Undercoverage > Non-Payroll Core Workers
+South Jutland,120.00,5.93,2.61,13.97,130.65,10.65,8.87,Understated,130.12,131.42,Phantom Payroll Overcoverage > Informal Self-Employment Undercoverage > Non-Payroll Core Workers
+North Jutland,110.00,5.68,2.48,13.09,119.89,9.89,8.99,Understated,118.66,120.69,Phantom Payroll Overcoverage > Informal Self-Employment Undercoverage > Non-Payroll Core Workers
+Funen,115.00,14.60,11.24,3.37,115.01,0.01,0.01,Within Tolerance,112.26,116.57,Phantom Payroll Overcoverage > Informal Self-Employment Undercoverage > Non-Payroll Core Workers
+West Zealand,95.00,21.42,2.27,3.28,79.14,-15.86,-16.70,Overstated,78.41,81.47,Phantom Payroll Overcoverage > Informal Self-Employment Undercoverage > Non-Payroll Core Workers

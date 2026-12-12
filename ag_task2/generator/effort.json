@@ -1,265 +1,292 @@
 {
-  "task": "ag_task2",
   "rubric": "v6",
+  "weights": {
+    "recommendation": 15,
+    "steps": 75,
+    "instruction": 10
+  },
   "steps": {
-    "step1": {
-      "name": "Conformed 2027 corporate payroll physical-workplace active employment E1 (k FTE)",
-      "kind": "hard",
+    "Step1": {
+      "title": "Tier-stratified unsupervised 3-screen Dawid-Skene phantom payroll overcoverage (-S1)",
+      "hard": true,
       "share": 25.0
     },
-    "step2": {
-      "name": "Harmonized 2027 Wave-1 CAPI-equivalent micro-enterprise employment E2 (k FTE)",
-      "kind": "hard",
+    "Step2": {
+      "title": "Randomized-encouragement 2SLS/Wald informal self-employment undercoverage (+S2)",
+      "hard": true,
       "share": 25.0
     },
-    "step3": {
-      "name": "Two-source cell-stratified 2027 public core-statutory employment E3 (k FTE)",
-      "kind": "hard",
+    "Step3": {
+      "title": "Census-2021-seeded Deming-Stephan IPF dual-marginal non-payroll core workers (+S3)",
+      "hard": true,
       "share": 25.0
     }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed Finnish payroll, workplace directory, micro-enterprise survey, Treasury frame, and e-HR extracts",
-      "graded_as": "Step-by-Step",
-      "step": "prep",
-      "figure": "r1_controls",
+      "name": "Conformed Danish register spine",
+      "graded_as": "Instruction following / supporting",
+      "figure": "r1_conformed_spine",
       "depends": [],
-      "independent": "equalization_district_plan_2027.xlsx and district_code_crosswalk.csv",
       "golden": {
-        "active_districts": 6,
-        "drafts_dropped_plan": 2,
-        "drafts_dropped_hh": 2,
-        "s1_payroll_clean": 7950,
-        "s2_clean_rows": 28800,
-        "s3_clean_rows": 15220
+        "raw_payroll_total_k": 1150.0,
+        "households_total_k": 1720.0,
+        "s1_dedup_rows": 48000,
+        "s2_dedup_rows": 48000
       },
-      "precedent": [
-        "R01",
-        "R06"
-      ],
+      "bands": {
+        "raw_payroll_total_k": [
+          1149.9,
+          1150.1
+        ],
+        "households_total_k": [
+          1719.9,
+          1720.1
+        ],
+        "s1_dedup_rows": [
+          47999,
+          48001
+        ],
+        "s2_dedup_rows": [
+          47999,
+          48001
+        ]
+      },
       "passes": {
         "quick": {
-          "active_districts": 8,
-          "drafts_dropped_plan": 0,
-          "drafts_dropped_hh": 0,
-          "s1_payroll_clean": 8090,
-          "s2_clean_rows": 29010,
-          "s3_clean_rows": 15380
+          "raw_payroll_total_k": 2259.8,
+          "households_total_k": 1720000.0,
+          "s1_dedup_rows": 48192,
+          "s2_dedup_rows": 48184
         },
         "careful": {
-          "active_districts": 6,
-          "drafts_dropped_plan": 2,
-          "drafts_dropped_hh": 2,
-          "s1_payroll_clean": 7950,
-          "s2_clean_rows": 28800,
-          "s3_clean_rows": 15220
+          "raw_payroll_total_k": 1150.0,
+          "households_total_k": 1720.0,
+          "s1_dedup_rows": 48000,
+          "s2_dedup_rows": 48000
         },
         "thorough": {
-          "active_districts": 6,
-          "drafts_dropped_plan": 2,
-          "drafts_dropped_hh": 2,
-          "s1_payroll_clean": 7950,
-          "s2_clean_rows": 28800,
-          "s3_clean_rows": 15220
+          "raw_payroll_total_k": 1150.0,
+          "households_total_k": 1720.0,
+          "s1_dedup_rows": 48000,
+          "s2_dedup_rows": 48000
         }
       }
     },
     {
       "id": "R2",
-      "name": "Conformed 2027 corporate payroll physical-workplace active employment E1 (k FTE)",
-      "graded_as": "Step 1 (Ask 1)",
-      "step": "step1",
-      "figure": "step1_key_k",
+      "name": "Phantom payroll overcoverage (-S1)",
+      "graded_as": "Step 1 result",
+      "step": "Step1",
+      "figure": "r2_step1_phantom",
       "depends": [],
-      "independent": "incomes_register_payroll_2024_2026.csv, workplace_establishment_directory_2024_2026.csv, site_workforce_reconciliation_2025_2026.csv",
+      "independent": "agency_validation_screens_2026.csv, provincial_payroll_summary_2026.xlsx",
+      "precedent": [
+        "L08",
+        "L09"
+      ],
       "golden": {
-        "UUSI-HEL": 48.0,
-        "VARS-TUR": 21.51
+        "Copenhagen City": 53.52,
+        "Copenhagen Suburbs": 42.58
       },
       "bands": {
-        "UUSI-HEL": [
-          45.424,
-          48.889
+        "Copenhagen City": [
+          50.83,
+          55.12
         ],
-        "VARS-TUR": [
-          20.943,
-          22.138
+        "Copenhagen Suburbs": [
+          40.24,
+          43.86
         ]
       },
-      "partly_share": 0.5,
-      "precedent": [
-        "L13",
-        "L14",
-        "L39"
-      ],
       "passes": {
         "quick": {
-          "UUSI-HEL": 123.7,
-          "VARS-TUR": 15.12
+          "Copenhagen City": 26.15,
+          "Copenhagen Suburbs": 20.71
         },
         "careful": {
-          "UUSI-HEL": 27.68,
-          "VARS-TUR": 31.57
+          "Copenhagen City": 68.57,
+          "Copenhagen Suburbs": 55.23
         },
         "thorough": {
-          "UUSI-HEL": 48.0,
-          "VARS-TUR": 21.51
+          "Copenhagen City": 53.52,
+          "Copenhagen Suburbs": 42.58
         }
       }
     },
     {
       "id": "R3",
-      "name": "Harmonized 2027 Wave-1 CAPI-equivalent micro-enterprise employment E2 (k FTE)",
-      "graded_as": "Step 2 (Ask 2)",
-      "step": "step2",
-      "figure": "step2_key_k",
+      "name": "Informal self-employment (+S2)",
+      "graded_as": "Step 2 result",
+      "step": "Step2",
+      "figure": "r3_step2_informal",
       "depends": [],
-      "independent": "micro_labour_panel_survey_2024_2026.csv and household_frame_2027.xlsx",
+      "independent": "household_informal_diary_2025_2026.csv, provincial_household_frame_2026.xlsx",
+      "precedent": [
+        "L10",
+        "L12"
+      ],
       "golden": {
-        "POHJ-OUL": 50.47,
-        "UUSI-HEL": 28.2
+        "East Jutland": 20.76,
+        "Funen": 11.24
       },
       "bands": {
-        "POHJ-OUL": [
-          47.971,
-          54.226
+        "East Jutland": [
+          20.13,
+          21.78
         ],
-        "UUSI-HEL": [
-          26.297,
-          29.014
+        "Funen": [
+          10.01,
+          12.5
         ]
       },
-      "partly_share": 0.5,
-      "precedent": [
-        "L11",
-        "L82",
-        "L17"
-      ],
       "passes": {
         "quick": {
-          "POHJ-OUL": 23.03,
-          "UUSI-HEL": 21.56
+          "East Jutland": 39.4,
+          "Funen": 26.2
         },
         "careful": {
-          "POHJ-OUL": 37.97,
-          "UUSI-HEL": 35.55
+          "East Jutland": 39.11,
+          "Funen": 26.01
         },
         "thorough": {
-          "POHJ-OUL": 50.47,
-          "UUSI-HEL": 28.2
+          "East Jutland": 20.76,
+          "Funen": 11.24
         }
       }
     },
     {
       "id": "R4",
-      "name": "Two-source cell-stratified 2027 public core-statutory employment E3 (k FTE)",
-      "graded_as": "Step 3 (Ask 3)",
-      "step": "step3",
-      "figure": "step3_key_k",
+      "name": "Non-payroll core workers (+S3)",
+      "graded_as": "Step 3 result",
+      "step": "Step3",
+      "figure": "r4_step3_nonpayroll",
       "depends": [],
-      "independent": "municipal_treasury_headcount_totals_2024_2026.csv and public_hr_detailed_subregister_2024_2026.csv",
+      "independent": "census_2021_nonpayroll_joint.csv, tax_nonpayroll_sector_marginals_2025_2026.csv, social_nonpayroll_age_marginals_2025_2026.csv, voluntary_nonpayroll_subregister_2026.csv",
+      "precedent": [
+        "L08",
+        "L10"
+      ],
       "golden": {
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86
+        "South Jutland": 13.97,
+        "North Jutland": 13.09
       },
       "bands": {
-        "PIRK-TAM": [
-          47.085,
-          48.469
+        "South Jutland": [
+          13.55,
+          14.44
         ],
-        "VARS-TUR": [
-          18.885,
-          20.994
+        "North Jutland": [
+          12.69,
+          13.48
         ]
       },
-      "partly_share": 0.5,
-      "precedent": [
-        "L23",
-        "L21",
-        "L03"
-      ],
       "passes": {
         "quick": {
-          "PIRK-TAM": 15.1,
-          "VARS-TUR": 9.33
+          "South Jutland": 5.0,
+          "North Jutland": 4.67
         },
         "careful": {
-          "PIRK-TAM": 35.02,
-          "VARS-TUR": 30.5
+          "South Jutland": 5.34,
+          "North Jutland": 4.8
         },
         "thorough": {
-          "PIRK-TAM": 47.81,
-          "VARS-TUR": 19.86
+          "South Jutland": 13.97,
+          "North Jutland": 13.09
         }
       }
     },
     {
       "id": "R5",
-      "name": "Native-unit historical falsification diagnostics F1-F3 (composite error ratio)",
-      "graded_as": "Step-by-Step",
-      "step": "val",
-      "figure": "composite_falsification_golden",
+      "name": "Falsification diagnostics (F1-F3)",
+      "graded_as": "Supporting validation",
+      "figure": "r5_falsification",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "independent": "",
-      "golden": 1.0,
-      "band": [
-        0.0,
-        1.8
-      ],
       "precedent": [
-        "L28"
+        "L28",
+        "L29"
       ],
+      "golden": {
+        "f1_delta_ll_vs_pool": 684.1,
+        "f2_ratio_vs_gbdt": 7.28,
+        "f3_ratio_vs_1way_sec": 15.25
+      },
+      "bands": {
+        "f1_delta_ll_vs_pool": [
+          450.0,
+          950.0
+        ],
+        "f2_ratio_vs_gbdt": [
+          4.5,
+          12.0
+        ],
+        "f3_ratio_vs_1way_sec": [
+          10.0,
+          25.0
+        ]
+      },
       "passes": {
-        "quick": 17.85,
-        "careful": 10.33,
-        "thorough": 1.0
+        "quick": {
+          "f1_delta_ll_vs_pool": 0.0,
+          "f2_ratio_vs_gbdt": 1.0,
+          "f3_ratio_vs_1way_sec": 1.0
+        },
+        "careful": {
+          "f1_delta_ll_vs_pool": 0.0,
+          "f2_ratio_vs_gbdt": 1.0,
+          "f3_ratio_vs_1way_sec": 1.0
+        },
+        "thorough": {
+          "f1_delta_ll_vs_pool": 684.1,
+          "f2_ratio_vs_gbdt": 7.28,
+          "f3_ratio_vs_1way_sec": 15.25
+        }
       }
     },
     {
       "id": "R6",
-      "name": "Conformed 2027 district active employment totals, EUR 300.0M equalization fund allocations, and statutory grant tiers",
+      "name": "Official employment register & bridge call",
       "graded_as": "Recommendation",
-      "step": "rec",
-      "figure": "call_summary",
+      "figure": "r6_register_call",
       "depends": [
+        "R1",
         "R2",
         "R3",
         "R4",
         "R5"
       ],
-      "independent": "",
-      "golden": "T1:KESK-JYV,PIRK-TAM,POHJ-OUL|T2:LAPL-ROV,UUSI-HEL|T3:VARS-TUR",
       "precedent": [
-        "L11"
+        "L11",
+        "L32"
       ],
+      "golden": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
       "passes": {
-        "quick": "T1:UUSI-HEL|T2:|T3:KESK-JYV,LAPL-ROV,PIRK-TAM,POHJ-OUL,VARS-TUR",
-        "careful": "T1:|T2:KESK-JYV,LAPL-ROV,PIRK-TAM,POHJ-OUL|T3:UUSI-HEL,VARS-TUR",
-        "thorough": "T1:KESK-JYV,PIRK-TAM,POHJ-OUL|T2:LAPL-ROV,UUSI-HEL|T3:VARS-TUR"
+        "quick": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3",
+        "careful": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3",
+        "thorough": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Multi-site corporate payroll filings book at headquarters or TILI_KESKUS_BUREAU in UUSI-HEL while directory records retain closed branches and unequal HQ concentration, so neither raw filing district nor equal site splitting recovers true physical workplace E1.",
+      "sentence": "Screen reliability rotates across Small, Medium, and Large employer tiers with two weak screens per tier.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "The Q3-2025 CAPI_4WK to WEB_FIRST_1WK survey redesign drops rural response rates sharply and steepens web rotation fatigue W1-W5, so neither raw 2026 rates nor one pooled national parallel-run bridge recovers Wave-1 CAPI-equivalent E2.",
+      "sentence": "Confidential-diary completion suffers strong positive always-taker selection and variable compliance across provinces.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Partial e-HR onboarding correlates in opposite directions with institution-group core-statutory shares across districts, so neither raw e-HR core counts nor regional pooled shares on Treasury totals avoid Simpson coverage bias in E3.",
+      "sentence": "Voluntary non-payroll sub-register coverage follows a 4x4 sector-by-age chessboard pattern.",
       "rescues": [
         "R4"
       ]
@@ -267,912 +294,123 @@
   ],
   "routes": [
     {
-      "name": "golden",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
+      "name": "golden (Tier-DS + 2SLS + Census-IPF)",
+      "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
       "golden": true
     },
     {
-      "name": "direct",
-      "answer": {
-        "UUSI-HEL": "TIER_1_EXPANSION",
-        "PIRK-TAM": "TIER_3_MAINTENANCE",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_3_MAINTENANCE",
-        "KESK-JYV": "TIER_3_MAINTENANCE",
-        "LAPL-ROV": "TIER_3_MAINTENANCE"
-      }
+      "name": "reflex (Majority Vote + OLS + 1-Way Sector)",
+      "answer": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3"
     },
     {
-      "name": "rigorous",
-      "answer": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
+      "name": "rigorous ML (Pooled DS + 300-Tree GBDT + Subreg-IPF)",
+      "answer": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[East Jutland,Funen]|Bridge:S1>S2>S3"
     },
     {
-      "name": "ofs_S1",
-      "answer": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
+      "name": "Step 1 lost alone (Majority Vote)",
+      "answer": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3"
     },
     {
-      "name": "ofs_S2",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
+      "name": "Step 2 lost alone (OLS + Covs)",
+      "answer": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3"
     },
     {
-      "name": "ofs_S3",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
-    },
-    {
-      "name": "over_S1",
-      "answer": {
-        "UUSI-HEL": "TIER_1_EXPANSION",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_3_MAINTENANCE"
-      }
-    },
-    {
-      "name": "over_S2",
-      "answer": {
-        "UUSI-HEL": "TIER_1_EXPANSION",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
-    },
-    {
-      "name": "over_S3",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
-    },
-    {
-      "name": "cutoff",
-      "answer": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
-    },
-    {
-      "name": "cutoff_pool_all",
-      "answer": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
-    },
-    {
-      "name": "generous",
-      "answer": {
-        "UUSI-HEL": "TIER_1_EXPANSION",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_3_MAINTENANCE",
-        "LAPL-ROV": "TIER_3_MAINTENANCE"
-      }
-    },
-    {
-      "name": "hedge",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
+      "name": "Step 3 lost alone (1-Way Sector)",
+      "answer": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3"
     }
   ],
   "forcing": {
-    "kind": "map",
-    "golden_answer": {
-      "UUSI-HEL": "TIER_2_STANDARD",
-      "PIRK-TAM": "TIER_1_EXPANSION",
-      "VARS-TUR": "TIER_3_MAINTENANCE",
-      "POHJ-OUL": "TIER_1_EXPANSION",
-      "KESK-JYV": "TIER_1_EXPANSION",
-      "LAPL-ROV": "TIER_2_STANDARD"
-    },
+    "kind": "set",
     "golden_family": [
       {
-        "name": "V_S1_qmle_direct_gam",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "name": "S1_v01_tier_ds_em+S2_v01_2sls_z1z2+S3_v01_census_ipf_hw",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "V_S1_qmle_w_direct_gam",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "name": "S1_v02_tier_lbfgs_mle+S2_v02_2sls_z1z2_covs+S3_v02_census_ipf_unw",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "V_S1_qmle_ridge_direct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "name": "S1_v03_hui_walter_mom+S2_v03_2sls_saturated_z+S3_v03_census_ipf_median",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "V_S1_ols_logit_direct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "name": "S1_v04_tier_ds_map1+S2_v04_2sls_sat_covs+S3_v04_census_ipf_trim10",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "V_S1_wls_logit_direct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "name": "S1_v05_tier_ds_map2+S2_v05_wald_z1_only+S3_v05_census_ipf_25_26_rate",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "V_S1_lin_ols_direct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S1_lin_wls_direct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S1_cell_mean_direct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S1_cell_wmean_direct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S1_qmle_linear_floor",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S1_qmle_sqrt_floor",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S1_qmle_model_all",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S1_flr_mult_direct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S1_sec_mean_direct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_full_poisson",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_rs_inter_poisson",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_quad_trend_poisson",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_lin_wave_poisson",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_ridge_poisson",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_nb_quasi",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_wls_log",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_huber_log",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_pois_emp26_all",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_np_allw_overlap",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_hybrid_np_pois",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_sat_np_overlap",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_np_ov_stratum_w1",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_np_ov_strat_capi",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_blend_model_emp",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S2_blend_model_np",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_cell_hw_2026",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_cell_hw_all3yr",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_cell_hw_2526",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_cell_uw_2026",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_cell_uw_all3yr",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_cell_med_2026",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_cell_trim_2026",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_qtr_matched_26",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_emp_bayes_26",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_glm_add_26",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_wls_add_26",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_nat_inst_share",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_ht_inv_cov_26",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_S3_h2_2026_cell_hw",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "V_JOINT_robust",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "name": "S1_v06_posterior_expected+S2_v06_wald_z2_only+S3_v06_census_ipf_eb_rate",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       }
     ],
     "shortcuts": [
       {
-        "name": "direct",
-        "answer": {
-          "UUSI-HEL": "TIER_1_EXPANSION",
-          "PIRK-TAM": "TIER_3_MAINTENANCE",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_3_MAINTENANCE",
-          "KESK-JYV": "TIER_3_MAINTENANCE",
-          "LAPL-ROV": "TIER_3_MAINTENANCE"
-        }
+        "name": "Step 1 majority vote dropped",
+        "answer": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3"
       },
       {
-        "name": "rigorous",
-        "answer": {
-          "UUSI-HEL": "TIER_3_MAINTENANCE",
-          "PIRK-TAM": "TIER_2_STANDARD",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_2_STANDARD",
-          "KESK-JYV": "TIER_2_STANDARD",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "name": "Step 2 OLS dropped",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3"
       },
       {
-        "name": "ofs_S1",
-        "answer": {
-          "UUSI-HEL": "TIER_3_MAINTENANCE",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "ofs_S2",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_2_STANDARD",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "ofs_S3",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "over_S1",
-        "answer": {
-          "UUSI-HEL": "TIER_1_EXPANSION",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_2_STANDARD",
-          "KESK-JYV": "TIER_2_STANDARD",
-          "LAPL-ROV": "TIER_3_MAINTENANCE"
-        }
-      },
-      {
-        "name": "over_S2",
-        "answer": {
-          "UUSI-HEL": "TIER_1_EXPANSION",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "over_S3",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_2_STANDARD",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_2_STANDARD",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "cutoff",
-        "answer": {
-          "UUSI-HEL": "TIER_3_MAINTENANCE",
-          "PIRK-TAM": "TIER_2_STANDARD",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_2_STANDARD",
-          "KESK-JYV": "TIER_2_STANDARD",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "cutoff_pool_all",
-        "answer": {
-          "UUSI-HEL": "TIER_3_MAINTENANCE",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_2_STANDARD",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
-      },
-      {
-        "name": "generous",
-        "answer": {
-          "UUSI-HEL": "TIER_1_EXPANSION",
-          "PIRK-TAM": "TIER_2_STANDARD",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_2_STANDARD",
-          "KESK-JYV": "TIER_3_MAINTENANCE",
-          "LAPL-ROV": "TIER_3_MAINTENANCE"
-        }
-      },
-      {
-        "name": "hedge",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_2_STANDARD",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "name": "Step 3 1-way sector dropped",
+        "answer": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3"
       }
     ],
     "perturbations": [
       {
-        "name": "s1_payroll_plus_10pct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "input": "Step 1 Phantom Overcoverage +8%",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "s1_payroll_minus_10pct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "input": "Step 1 Phantom Overcoverage -8%",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "s2_micro_plus_10pct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "input": "Step 2 Informal Self-Employment +8%",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "s2_micro_minus_10pct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "input": "Step 2 Informal Self-Employment -8%",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "s3_public_plus_10pct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "input": "Step 3 Non-Payroll Core +8%",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       },
       {
-        "name": "s3_public_minus_10pct",
-        "answer": {
-          "UUSI-HEL": "TIER_2_STANDARD",
-          "PIRK-TAM": "TIER_1_EXPANSION",
-          "VARS-TUR": "TIER_3_MAINTENANCE",
-          "POHJ-OUL": "TIER_1_EXPANSION",
-          "KESK-JYV": "TIER_1_EXPANSION",
-          "LAPL-ROV": "TIER_2_STANDARD"
-        }
+        "input": "Step 3 Non-Payroll Core -8%",
+        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
       }
     ]
   },
   "factorial": {
-    "golden_answer": {
-      "UUSI-HEL": "TIER_2_STANDARD",
-      "PIRK-TAM": "TIER_1_EXPANSION",
-      "VARS-TUR": "TIER_3_MAINTENANCE",
-      "POHJ-OUL": "TIER_1_EXPANSION",
-      "KESK-JYV": "TIER_1_EXPANSION",
-      "LAPL-ROV": "TIER_2_STANDARD"
-    },
+    "golden_answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
     "reflex_route": {
-      "answer": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      }
+      "answer": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3"
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
-        "step": "step1",
-        "name": "physical-workplace re-attribution excluding closed sites with calibrated HQ/floor weights (recorded_at_billing_location)",
+        "step": "Step1",
+        "name": "tier-flipping unsupervised 3-screen Dawid-Skene latent-class MLE (noisy_label_information)",
         "precedent": [
-          "L13",
-          "L14",
-          "L39"
+          "L08",
+          "L09"
         ],
         "dropped": {
-          "answer": {
-            "UUSI-HEL": "TIER_3_MAINTENANCE",
-            "PIRK-TAM": "TIER_1_EXPANSION",
-            "VARS-TUR": "TIER_3_MAINTENANCE",
-            "POHJ-OUL": "TIER_1_EXPANSION",
-            "KESK-JYV": "TIER_1_EXPANSION",
-            "LAPL-ROV": "TIER_2_STANDARD"
-          },
+          "answer": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": {
-            "UUSI-HEL": "TIER_2_STANDARD",
-            "PIRK-TAM": "TIER_1_EXPANSION",
-            "VARS-TUR": "TIER_3_MAINTENANCE",
-            "POHJ-OUL": "TIER_2_STANDARD",
-            "KESK-JYV": "TIER_2_STANDARD",
-            "LAPL-ROV": "TIER_2_STANDARD"
-          },
+          "answer": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,Funen]|Bridge:S1>S2>S3",
           "results_rescued": [
             "R2"
           ]
@@ -1181,35 +419,20 @@
       {
         "id": "S2",
         "kind": "stump",
-        "step": "step2",
-        "name": "mode-by-stratum and wave-by-mode parallel-run survey redesign bridge (survey_design_change)",
+        "step": "Step2",
+        "name": "randomized-encouragement 2SLS/Wald noncompliance scaling (instrument_noncompliance)",
         "precedent": [
-          "L11",
-          "L82",
-          "L17"
+          "L10",
+          "L12"
         ],
         "dropped": {
-          "answer": {
-            "UUSI-HEL": "TIER_2_STANDARD",
-            "PIRK-TAM": "TIER_1_EXPANSION",
-            "VARS-TUR": "TIER_3_MAINTENANCE",
-            "POHJ-OUL": "TIER_2_STANDARD",
-            "KESK-JYV": "TIER_1_EXPANSION",
-            "LAPL-ROV": "TIER_2_STANDARD"
-          },
+          "answer": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": {
-            "UUSI-HEL": "TIER_3_MAINTENANCE",
-            "PIRK-TAM": "TIER_2_STANDARD",
-            "VARS-TUR": "TIER_3_MAINTENANCE",
-            "POHJ-OUL": "TIER_1_EXPANSION",
-            "KESK-JYV": "TIER_2_STANDARD",
-            "LAPL-ROV": "TIER_2_STANDARD"
-          },
+          "answer": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland]|Bridge:S2>S1>S3",
           "results_rescued": [
             "R3"
           ]
@@ -1218,49 +441,44 @@
       {
         "id": "S3",
         "kind": "stump",
-        "step": "step3",
-        "name": "two-source cell-stratified complete Treasury level x institution-group e-HR core share (level_and_mix_from_two_sources)",
+        "step": "Step3",
+        "name": "Census-2021-seeded Deming-Stephan IPF chessboard sub-register raking (level_and_mix_from_two_sources)",
         "precedent": [
-          "L23",
-          "L21",
-          "L03"
+          "L08",
+          "L10"
         ],
         "dropped": {
-          "answer": {
-            "UUSI-HEL": "TIER_2_STANDARD",
-            "PIRK-TAM": "TIER_2_STANDARD",
-            "VARS-TUR": "TIER_3_MAINTENANCE",
-            "POHJ-OUL": "TIER_1_EXPANSION",
-            "KESK-JYV": "TIER_2_STANDARD",
-            "LAPL-ROV": "TIER_2_STANDARD"
-          },
+          "answer": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": {
-            "UUSI-HEL": "TIER_3_MAINTENANCE",
-            "PIRK-TAM": "TIER_1_EXPANSION",
-            "VARS-TUR": "TIER_3_MAINTENANCE",
-            "POHJ-OUL": "TIER_2_STANDARD",
-            "KESK-JYV": "TIER_1_EXPANSION",
-            "LAPL-ROV": "TIER_2_STANDARD"
-          },
+          "answer": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3",
           "results_rescued": [
             "R4"
           ]
         }
       },
       {
-        "id": "R1",
+        "id": "R0",
         "kind": "reflex",
-        "name": "deduplication, European slash dates, legacy FI-D1..D6 crosswalk, DRAFT_2026 and distractor exclusion",
+        "name": "primary-key deduplication, mixed ISO/DD-MM-YYYY dates, 2025 preliminary pilot and facility/ferry/heating distractor exclusion",
         "precedent": [
           "R01",
           "R06"
         ]
       }
     ]
+  },
+  "v6_rubric": {
+    "recommendation": 15.0,
+    "independent_steps": {
+      "Step1": 25.0,
+      "Step2": 25.0,
+      "Step3": 25.0
+    },
+    "instruction_following": 10.0,
+    "pair_estimate": 10.0
   }
 }

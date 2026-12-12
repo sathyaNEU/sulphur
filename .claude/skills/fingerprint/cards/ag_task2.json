@@ -1,98 +1,106 @@
 {
   "task": "ag_task2",
   "project": "sulfur",
-  "architecture": "v2",
-  "drawn": "2026-12-11",
-  "slot_note": "v2 Level 5 Finnish official statistics employment register ETL & fixed-fund allocation across three zero-build open lessons on three distinct axes",
+  "architecture": "v3",
+  "drawn": "2026-12-12",
+  "slot_note": "v3 Level 5 Danish official statistics active-employment register compilation and coverage-error reconciliation bridge across three open zero-closed-strategy lessons on three distinct axes (who/against/what)",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
-  "niche": "conformed 2027 Finnish regional active employment register and proportional EUR 300M municipal equalization allocation from centralized HQ/payroll-bureau workplace re-attribution, Q3-2025 rotating-panel CAPI-to-WEB survey redesign bridging, and complete-frame x partial e-HR subregister institution-group stratification",
+  "niche": "compiling Denmark's 2026 official provincial active resident employment register and coverage-error reconciliation bridge across eight provinces via tier-flipping unsupervised three-screen Dawid-Skene phantom payroll deconvolution, randomized-encouragement 2SLS informal diary noncompliance scaling, and Census-2021-seeded Deming-Stephan IPF dual-marginal non-payroll raking",
   "objective": "etl",
-  "shape": "05",
-  "decision_type": "allocation_to_total",
-  "answer_unit": "currency",
-  "answer": "Tier 1 Expansion (>= 120.0k FTE): PIRK-TAM (132.75k FTE, EUR 61.32M), POHJ-OUL (129.64k FTE, EUR 59.88M), KESK-JYV (128.23k FTE, EUR 59.23M); Tier 2 Standard (85.0k to < 120.0k FTE): LAPL-ROV (102.33k FTE, EUR 47.27M), UUSI-HEL (96.71k FTE, EUR 44.67M); Tier 3 Maintenance (< 85.0k FTE): VARS-TUR (59.82k FTE, EUR 27.63M); Total Conformed Base: 649.48k FTE allocated across EUR 300.00M",
+  "shape": "03",
+  "decision_type": "conformed_dataset",
+  "answer_unit": "count",
+  "answer": "Official 2026 active resident employment totals 1,129.63k vs 1,150.00k raw payroll (-20.37k / -1.77% net): Overstated (<-5.0%): West Zealand 79.14k (-16.70%), North Zealand 117.58k (-16.01%); Understated (>+5.0%): North Jutland 119.89k (+8.99%), South Jutland 130.65k (+8.87%); Within Tolerance [-5.0%, +5.0%]: Copenhagen City 216.57k (-1.56%), Copenhagen Suburbs 177.64k (-1.31%), East Jutland 173.15k (+1.85%), Funen 115.01k (+0.01%). National bridge cause ranking by |Delta|: #1 Phantom Payroll Overcoverage (-197.16k) > #2 Informal Self-Employment Undercoverage (+102.55k) > #3 Non-Payroll Core Workers (+74.24k).",
   "answer_source": "ag_task2/generator/figures.json",
   "gap": [
-    "time",
-    "population"
+    "population",
+    "rule"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
+    "G11",
     "G15",
-    "G7",
-    "G10"
+    "G7"
   ],
-  "gate_g": "method_or_model_selection",
-  "calibration_form": "parallel_run_overlap",
-  "stump_strategy": "composition_mix",
+  "gate_g": "etl_conformance",
+  "calibration_form": "none",
+  "stump_strategy": "classification_error",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "register",
+  "context_artifact": "filed_standard",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning duplicate feeds, legacy district codes, and mixed date formats, a careful analyst in a hurry books Incomes Register payroll at filing-HQ district or splits multi-site payroll equally across all directory addresses including closed legacy branches (misstating UUSI-HEL and VARS-TUR), reads raw 2026 WEB_FIRST micro-enterprise survey rates or applies one pooled national bridge scalar across urban/rural strata and rotation waves (misstating POHJ-OUL and UUSI-HEL), and sums raw partial e-HR subregister core counts or multiplies complete Treasury totals by unstratified regional pooled core shares (invoking opposite-direction Simpson coverage bias on PIRK-TAM, KESK-JYV, and VARS-TUR), flipping three to four districts across the 120k and 85k statutory tiers and misallocating over EUR 45M.",
-  "domain_test": "Every decisive quantity is a native official-statistics register production estimate: re-attributing enterprise-level payroll from centralized corporate billing hubs and national payroll bureaus onto active physical establishments via stratified workplace-reconciliation models, bridging a rotating-panel household-enterprise survey across a CAPI-to-WEB mode and wave-conditioning redesign via randomized parallel-run overlap, and combining a complete administrative aggregate frame with a partial detailed sub-register under institution-group coverage confounding; swapping official statistical registers for routing or portfolio assets breaks every estimator.",
+  "analyst_test": "After standard cleaning of duplicate replays, mixed date formats, and legacy records, a hurried analyst resolves the three agency validation screens by majority vote or pooled Dawid-Skene (missing tier-flipping screen reliability across Small, Medium, and Large employers and misstating Phantom Payroll Overcoverage by 58k to 101k), estimates informal self-employment by OLS, 300-tree GBDT T-learner, diary-only averages, or unscaled ITT (missing strong positive always-taker selection and variable provincial compliance by 21k to 43k), and scales non-payroll core workers by 1-way sector/age stratification or sub-register-seeded IPF (preserving 4x4 chessboard voluntary coverage bias by 47k to 62k), misclassifying four to six provinces and inverting the national reconciliation bridge.",
+  "domain_test": "Every decisive figure is a native official-statistics register estimation problem: unsupervised Hui-Walter/Dawid-Skene latent-class error deconvolution on three noisy administrative validation screens with zero ground truth, randomized-encouragement 2SLS/Wald/LIML noncompliance scaling for confidential household time-diary undercoverage, and Deming-Stephan iterative proportional fitting of a complete census joint sector-by-age cross-table to current 1-way tax and social-security marginals; swapping official statistical registers for routing, marketing, or finance nouns breaks every estimator and statistical structure.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:fmsro_finland_billing_reattribution_survey_bridge_two_source_etl",
+  "layer2_pattern": "own:jilro_denmark_tier_ds_encouragement_iv_census_ipf_bridge",
   "layer1": [
     "mixed_date_formats",
-    "re_keyed_identifiers",
-    "superseded_versions",
     "exact_duplicate_replays",
+    "unit_scale_variants",
+    "withdrawn_records",
     "unused_distractors"
   ],
-  "stakeholder_role": "Municipal Grant Allocation Planner",
-  "role_family": "capacity_planner",
+  "stakeholder_role": "Chief Register Statistician",
+  "role_family": "statistical_office_head",
   "scoring_unit": "other",
   "spine": {
-    "file": "micro_labour_panel_survey_2024_2026.csv",
-    "rows": 29010,
-    "entity": "enumeration-area micro-enterprise survey segment observation",
-    "grain": "segment_obs_id",
+    "file": "agency_validation_screens_2026.csv",
+    "rows": 48000,
+    "entity": "administrative payroll employment spell",
+    "grain": "spell_id",
     "source": "synthetic"
   },
-  "forum": "minister_or_cabinet",
-  "forcing_event": "period_close",
-  "org_family": "local_government",
+  "forum": "council_or_assembly",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "research_or_statistics_office",
   "world": {
-    "geography": "Finland (six statistical districts: Uusimaa Metro, Pirkanmaa, Southwest Finland, North Ostrobothnia, Central Finland, Lapland; fictional Finnish Municipal Statistics and Register Office)",
-    "currency": "EUR",
-    "org_type": "municipal regional statistics and register compilation office",
+    "geography": "Denmark (eight statistical provinces: Copenhagen City, Copenhagen Suburbs, North Zealand, East Jutland, South Jutland, North Jutland, Funen, West Zealand; fictional Jutland and Islands Labour Register Office)",
+    "currency": "DKK",
+    "org_type": "national regional labour statistics and register compilation office",
     "invented_names": [
-      "Finnish Municipal Statistics and Register Office",
-      "FMSRO",
-      "TILI-KESKUS",
-      "UUSI-HEL",
-      "PIRK-TAM",
-      "VARS-TUR",
-      "POHJ-OUL",
-      "KESK-JYV",
-      "LAPL-ROV"
+      "Jutland and Islands Labour Register Office",
+      "JILRO",
+      "Copenhagen City",
+      "Copenhagen Suburbs",
+      "North Zealand",
+      "East Jutland",
+      "South Jutland",
+      "North Jutland",
+      "Funen",
+      "West Zealand"
     ],
     "people": [
-      "Liisa Niskanen",
-      "Samu Ikonen",
-      "Jasmin Viitala",
-      "Tapani Salonen",
-      "Antti Liukkonen",
-      "Juhani Leinonen",
-      "Eveliina Savolainen",
-      "Anna Silvennoinen"
+      "Ernst Gregersen",
+      "Inga Nissen",
+      "Mille Dahl",
+      "Poul Holst",
+      "Mikael Hermansen",
+      "Ester Petersen",
+      "Grete Nielsen",
+      "Lone Rasmussen",
+      "Nikolai Bertelsen",
+      "Julius Bech",
+      "Borris Johnsen",
+      "Vivian Lund",
+      "Danny Thygesen",
+      "Olga Danielsen"
     ]
   },
   "deliverables": [
-    "fmsro_2027_municipal_register_conformed.csv",
-    "fmsro_2027_register_allocation_model.xlsx"
+    "jilro_2026_conformed_province_employment_register.csv",
+    "jilro_2026_employment_reconciliation_workbook.xlsx",
+    "jilro_2026_register_quality_briefing.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "how-much",
-  "driver": "Each regional district's conformed employment base and proportional equalization share reconcile three structural register distortions across independent sources: corporate payroll filings book multi-site firms at headquarters or centralized payroll bureaus while establishment directories retain closed branches and uneven head-office shares; a rotating-panel micro-enterprise survey shifted from interviewer-led to web-first mode with heterogeneous urban/rural drop-off and steeper web wave fatigue bridged only through parallel-run overlap; and public-sector core statutory employment combines a complete aggregate treasury frame with an asynchronously onboarded detailed sub-register whose reporting coverage correlates in opposite directions with institution-group core shares.",
-  "driver_concrete": "Under Standard FMSRO-REG-2027 (EUR 300.0M fixed fund allocated proportionally to conformed 2027 Total = E1 + E2 + E3 k FTE; Tier 1 Expansion >= 120.0k, Tier 2 Standard 85.0k to < 120.0k, Tier 3 Maintenance < 85.0k), each Finnish district's conformed active employment is built by (1) re-attributing corporate Incomes Register payroll from centralized HQ and TILI-KESKUS bureau filing districts onto active physical sites using verified site shares and a fractional-logit HQ concentration plus active-floor-area model calibrated on the stratified workplace reconciliation sample (opening UUSI-HEL), (2) bridging the 2024Q1-2026Q4 rotating-panel micro-enterprise enumeration-area survey across the Q3 2025 CAPI_4WK-to-WEB_FIRST_1WK redesign with stratum-specific mode and wave-conditioning factors identified by the 2025Q3-Q4 50/50 randomized parallel run (opening POHJ-OUL), and (3) combining the 100% complete Municipal Treasury headcount frame at the (region x institution_group) cell level with cell-stratified e-HR core-statutory shares rather than raw sub-register totals or unstratified regional pooled shares (opening KESK-JYV).",
-  "stump": "Careful solvers use raw payroll filing districts or split multi-site payroll equally across all directory addresses (misstating UUSI-HEL and VARS-TUR), read raw 2026 web-first survey rates or apply a single pooled national mode bridge (misstating POHJ-OUL and UUSI-HEL), and sum raw partial e-HR counts or multiply complete Treasury levels by unstratified regional pooled core shares (triggering Simpson bias on KESK-JYV, PIRK-TAM, and VARS-TUR), failing native-unit falsification F1-F3 by 10.33x to 17.85x and misclassifying three to four districts.",
-  "answer_shape": "allocation-sensitivity",
+  "question_form": "how-many",
+  "driver": "Reconciling Denmark's raw 2026 administrative payroll register to official active resident employment across eight provinces requires deconvolving three asymmetric noisy agency validation screens with rotating reliability across employer-size tiers via unsupervised latent-class MLE, correcting strong positive always-taker selection and variable provincial compliance in the confidential household informal-work diary via randomized-encouragement IV, and raking the complete 2021 Census sector-by-age matrix to current 2026 1-way administrative marginals to undo chessboard voluntary sub-register coverage distortion.",
+  "driver_concrete": "Under JILRO Official Labour Register Methodology (statutory [-5.0%, +5.0%] accuracy tolerance on Net Gap % = 100*(Official - Raw)/Raw, where Official_c = Raw_c - S1_c + S2_c + S3_c in thousands), (1) Phantom Payroll Overcoverage (-S1_c, 197.16k) is identified without ground truth via tier-stratified 3-screen Dawid-Skene/Hui-Walter MLE across 48,000 payroll spells whose crisp screen rotates by employer tier (Small: Municipal, Medium: Social Insurance, Large: Tax; opening Copenhagen City), (2) Informal Self-Employment Undercoverage (+S2_c, 102.55k) is identified via province-specific 2SLS/Wald/LIML/GMM using randomized anonymity-letter (Z1) and independent-enumerator (Z2) encouragements across 48,000 households with positive always-taker selection (opening East Jutland), and (3) Non-Payroll Core Workers (+S3_c, 74.24k) are identified via Census-2021-seeded Deming-Stephan IPF raked to exact 2026 1-way Tax-Sector and Social-Security Age-Band marginals paired with 2D cell core rates, undoing 84%-vs-10% chessboard sub-register coverage distortion (opening South Jutland).",
+  "stump": "Careful solvers resolve agency screens by majority vote or pooled Dawid-Skene (missing tier-flipping sensitivity/specificity by 58k-101k), estimate informal self-employment by OLS, 300-tree GBDT T-learner, diary-only, or unscaled ITT (missing positive always-taker selection and variable compliance by 21k-43k), and use 1-way sector/age stratification or sub-register-seeded IPF on non-payroll records (preserving chessboard cell-coverage bias by 47k-62k), failing out-of-sample checks F1 (+684.1 LL), F2 (7.24x-7.38x RMSE), and F3 (15.25x cell RMSE / 4.24 log-odds distortion) and misclassifying four to six provinces.",
+  "answer_shape": "bridge",
   "weight": "measurement",
   "chain_signature": [
     "assembly-reconciliation",
@@ -102,8 +110,8 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed Finnish register extracts (Incomes Register, Workplace Directory, Rotating-Panel Survey, Treasury Frame, e-HR Sub-Register); R2 conformed 2027 corporate payroll physical-workplace employment E1 (k FTE); R3 harmonized 2027 Wave-1 CAPI-equivalent micro-enterprise employment E2 (k FTE); R4 two-source cell-stratified 2027 public core-statutory employment E3 (k FTE); R5 native-unit falsification F1-F3; R6 conformed district totals, EUR 300.0M proportional equalization allocations, and statutory grant tier classifications.",
-  "one_fact_test": "Fixing only active-site filtering (equal split across active sites without HQ concentration), only avoiding the redesign via 2024 pre-redesign rates, or only applying a single national core share to complete Treasury totals still misses every corresponding step's graded band and fails composite falsification by 8.24x.",
+  "results": "R1 conformed Danish 2026 register extracts (48k validation spells, 48k household diary interviews, 2021 Census joint matrix, 2025-2026 complete 1-way non-payroll marginals, voluntary sub-register filings); R2 tier-stratified Dawid-Skene phantom payroll overcoverage (-S1, 197.16k); R3 randomized-encouragement 2SLS informal self-employment undercoverage (+S2, 102.55k); R4 Census-2021-seeded IPF non-payroll core workers (+S3, 74.24k); R5 self-contained falsification F1-F3; R6 conformed 2026 provincial active employment register (1,129.63k), statutory tolerance classifications (2 Overstated, 4 Within Tolerance, 2 Understated), and ranked national reconciliation bridge (#1 S1 > #2 S2 > #3 S3).",
+  "one_fact_test": "Fixing only equal-reliability symmetric Dawid-Skene (S1), only pooled national IV ignoring provincial Delta heterogeneity (S2), or only Census-IPF frame totals with province-pooled core rates (S3) still misses the province classification call and loses 50% to 100% of the step's graded band.",
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
   "differentiation": {},
@@ -149,34 +157,80 @@
         ]
       },
       "shell": "how-many | csv+pptx+xlsx"
+    },
+    {
+      "architecture": "v2",
+      "drawn": "2026-12-11",
+      "status": "retired_domains_fit_and_closed_strategies",
+      "reason": "Platform Domains Fit flagged v2 (Finnish Municipal Statistics and Register Office EUR 300M grant allocation with 120k/85k cutoffs) as applying stated tier rules rather than official-statistics estimation, and v2 used closed strategies OS-42 (recorded_at_billing_location) and OS-40 (survey_design_change) plus banned shape 05.",
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "recorded_at_billing_location",
+          "survey_design_change",
+          "level_and_mix_from_two_sources"
+        ],
+        "mechanisms": [
+          "hq_payroll_bureau_active_site_floor_concentration_reattribution",
+          "rotating_panel_capi_web_stratum_mode_wave_parallel_bridge",
+          "complete_treasury_frame_partial_ehr_institution_group_stratification"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "residual_by_subgroup",
+          "unchanged_signal_diverges",
+          "control_total_gap",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "frame_reconciliation_with_register",
+          "stratify_by_mix_and_reweight_to_target",
+          "joint_fit_of_recording_effects",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "frame_or_roster",
+          "panel_or_survey_sample",
+          "governing_standard",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "how-much | csv+xlsx"
     }
   ],
   "lineage_shells": [
     {
       "question form": "how-many",
       "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "deliverable set": "csv+xlsx"
     }
   ],
-  "notes": "v2 Level 5 drawn 2026-12-11: CORE PASS level 5, AUDIT PASS (0/2744 Cartesian flips, min golden margin 8.230k, cart min margin 7.574k, 12/12 ae23e84 PASS, composite F1-F3 10.33x rigorous / 17.85x direct, v6 rubric 100 / 60-60-60 / 35-35-35 / 10 reflex).",
+  "notes": "v3 Level 5 drawn 2026-12-12: CORE PASS level 5, AUDIT PASS (0/1,728 Cartesian flips on province classes and bridge rank, min_prov_margin 2.06pp, bridge gaps +85.5k / +24.4k, 25/25 adversarial attacks STUMPED including pooled DS, 300-tree GBDT, subreg-IPF, F1 +684.1 LL, F2 7.24x-7.38x, F3 15.25x / 4.24 lodds, v6 rubric 100 / 60-60-60 / 35-35-35 / 10 reflex / 10 rigorous).",
   "skeleton": {
-    "decision_form": "allocation_under_budget",
+    "decision_form": "ranked_causes_bridge",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "recorded_at_billing_location",
-      "survey_design_change",
+      "noisy_label_information",
+      "instrument_noncompliance",
       "level_and_mix_from_two_sources"
     ],
     "mechanisms": [
-      "hq_payroll_bureau_active_site_floor_concentration_reattribution",
-      "rotating_panel_capi_web_stratum_mode_wave_parallel_bridge",
-      "complete_treasury_frame_partial_ehr_institution_group_stratification"
+      "tier_flipping_unsupervised_three_screen_dawid_skene_overcoverage",
+      "randomized_encouragement_2sls_noncompliance_informal_disclosure",
+      "census_seeded_deming_stephan_ipf_chessboard_subregister_raking"
     ],
     "detection": [
-      "second_source_at_other_grain",
       "residual_by_subgroup",
-      "unchanged_signal_diverges",
-      "control_total_gap",
-      "naive_ignores_what_it_should_depend_on"
+      "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on",
+      "back_test_on_held_out_period"
     ],
     "moves": [
       "frame_reconciliation_with_register",
@@ -190,9 +244,13 @@
       "frame_or_roster",
       "panel_or_survey_sample",
       "governing_standard",
-      "schedule_or_plan",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-11T02:12:00Z"
+  "registered": "2026-12-12T19:49:03Z",
+  "shell": {
+    "question form": "how-much",
+    "second-sentence opener": "a",
+    "deliverable set": "csv+xlsx"
+  }
 }

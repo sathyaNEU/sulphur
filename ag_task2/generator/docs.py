@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Generate all three PDF documents for ag_task2 v2 via officepdf.build (LibreOffice Writer 24.2).
+"""Generate all three 1-page PDF documents for ag_task2 v3 via officepdf.build (LibreOffice Writer).
 
-Strict anti-leak & realism discipline:
-  - States ONLY statutory WHAT rules, accounting identities, register definitions, and operational facts.
-  - Zero statistical method names (no fractional logit, no Poisson GLM, no Simpson, no Horvitz-Thompson, no empirical Bayes).
-  - Zero verbatim snake_case column names; zero em/en dashes.
-  - Distractor PDF dated 18 Nov 2026 reports Jan-Oct 2026 YTD actuals; Sec 1.2 does not enumerate file names.
+Strict anti-leak & anti-template discipline:
+  - Zero house-template PDF filenames (no '2027' + 'Standard/Charter/Policy/Protocol').
+  - Zero statistical method names, estimator formulas, or verbatim snake_case column names.
+  - Zero mention of tier-flipping reliability, positive always-taker selection, or chessboard coverage.
+  - Zero em dashes or en dashes.
+  - Distinct pre-as-of Europe/Copenhagen timestamps (<= 2026-12-31).
 """
 import datetime as dt
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
@@ -22,237 +24,226 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes",
 
 import officepdf  # noqa: E402
 
+CPH = ZoneInfo("Europe/Copenhagen")
+
 
 def _styles():
-    navy = colors.HexColor("#102A43")
-    slate = colors.HexColor("#486581")
+    navy = colors.HexColor("#1B365D")
+    slate = colors.HexColor("#4A5568")
     return dict(
-        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=14.0, leading=17.5, textColor=navy, spaceAfter=4),
-        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=9.0, leading=12.0, textColor=slate, spaceAfter=8),
-        h1=ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.5, leading=13.5, textColor=navy, spaceBefore=8.5, spaceAfter=3.0),
-        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=9.1, leading=12.6, spaceAfter=4.0),
-        bul=ParagraphStyle("Bul", fontName="Helvetica", fontSize=8.9, leading=12.4, leftIndent=14, spaceAfter=3.0),
-        small=ParagraphStyle("Small", fontName="Helvetica-Oblique", fontSize=8.2, leading=10.8, textColor=slate, spaceBefore=6),
+        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=8.6, leading=11.2, textColor=slate, spaceAfter=3),
+        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=13.0, leading=15.8, textColor=navy, spaceAfter=4),
+        meta=ParagraphStyle("Meta", fontName="Helvetica-Oblique", fontSize=8.3, leading=10.8, textColor=slate, spaceAfter=6),
+        h2=ParagraphStyle("H2", fontName="Helvetica-Bold", fontSize=10.0, leading=12.6, textColor=navy, spaceBefore=5.5, spaceAfter=2.5),
+        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=8.7, leading=12.0, textColor=colors.HexColor("#1A202C"), spaceAfter=3.5),
+        bullet=ParagraphStyle("Bullet", fontName="Helvetica", fontSize=8.5, leading=11.6, leftIndent=12, firstLineIndent=-8, textColor=colors.HexColor("#1A202C"), spaceAfter=2.2),
     )
 
 
-def _build_standard_pdf(out_dir):
+def _p(text, style):
+    return Paragraph(text, style)
+
+
+def build_methodology_pdf(out_dir):
     st = _styles()
     story = [
-        Paragraph("FINNISH MUNICIPAL STATISTICS AND REGISTER OFFICE (FMSRO)", st["sub"]),
-        Paragraph("2027 Municipal Register Equalization Standard (FMSRO-REG-2027)", st["title"]),
-        Paragraph(
-            "Document Ref: FMSRO-REG-2027  |  Approved: 14 December 2026  |  "
-            "Issued by: Register Equalization Board (Liisa Niskanen, Helsinki)",
-            st["sub"],
-        ),
-        Paragraph("1. Equalization Fund Scope, Proportional Formula, and Statutory Tiers", st["h1"]),
-        Paragraph(
-            "<b>1.1 Eligible Districts and Allocation Rule:</b> As of 31 December 2026, Finland's fixed "
-            "<b>EUR 300 million</b> 2027 Municipal Register Equalization Fund is allocated across the six "
-            "approved regional statistical districts (status APPROVED_2027: UUSI-HEL, PIRK-TAM, VARS-TUR, "
-            "POHJ-OUL, KESK-JYV, and LAPL-ROV). Preliminary 2026 working drafts (DRAFT_2026) are superseded and "
-            "excluded. Each approved district receives a share of the EUR 300 million fund strictly proportional "
-            "to its Conformed 2027 Active Employment Base (expressed in thousands of full-time equivalents, k FTE) "
-            "divided by the six-district total. Independently, each district is assigned a statutory 2027 grant tier "
-            "from its Conformed 2027 Active Employment Base: <b>TIER_1_EXPANSION</b> at or above <b>120 thousand FTE</b> "
-            "(inclusive), <b>TIER_2_STANDARD</b> at or above <b>85 thousand FTE</b> (inclusive) and strictly below "
-            "120 thousand FTE, and <b>TIER_3_MAINTENANCE</b> strictly below 85 thousand FTE.",
+        _p("JUTLAND AND ISLANDS LABOUR REGISTER OFFICE (JILRO) | AARHUS, DENMARK", st["sub"]),
+        _p("Official Labour Register Methodology and Coverage Tolerance Notice (CY 2026)", st["title"]),
+        _p("Ref: JILRO-METH-2026-08 | Effective Date: 14 December 2026 | Approved by: Ernst Gregersen (Chief Register Statistician) and Inga Nissen (Head of Statistical Standards)", st["meta"]),
+        _p("1. Register Scope, Population, and Exclusions", st["h2"]),
+        _p(
+            "This notice governs the statutory compilation of Denmark's official calendar-year 2026 annual-average "
+            "active resident employment register across all eight statistical provinces (Copenhagen City, Copenhagen "
+            "Suburbs, North Zealand, East Jutland, South Jutland, North Jutland, Funen, and West Zealand), closed as "
+            "of 31 December 2026. All employment quantities are reported in thousands of active employed residents "
+            "(full-time equivalent basis for informal self-employment, 37 hours per week). Superseded 2025 preliminary "
+            "pilot schedules are excluded from active 2026 compilation. Compilation is restricted to active labour-market "
+            "register, household survey, and demographic frames covering working-age residents; general corporate "
+            "facilities and non-labour municipal administration records sit outside statistical register scope.",
             st["body"],
         ),
-        Paragraph(
-            "<b>1.2 Exclusions from Active Employment Equalization:</b> Municipal public library circulation, "
-            "winter road maintenance salt and plowing operations, and archipelago commuter ferry vessel fuel "
-            "schedules are administered under separate municipal service votes and excluded from register employment.",
+        _p("2. Statutory Reconciliation Identity, Accuracy Tolerance, and Bridge Ranking", st["h2"]),
+        _p(
+            "Raw administrative payroll totals require three mutually exclusive coverage reconciliations to arrive "
+            "at each province's official active resident employment count:",
             st["body"],
         ),
-        Paragraph("2. Three-Block Conformed Active Employment Accounting Identity", st["h1"]),
-        Paragraph(
-            "For every approved regional district, the Conformed 2027 Active Employment Base (in k FTE) equals the "
-            "exact additive sum of three mutually exclusive administrative employment blocks:",
+        _p(
+            "<b>Official Active Employment (k) = Raw Payroll Jobs (k) - Phantom Payroll Overcoverage (k) "
+            "+ Informal Self-Employment Undercoverage (k) + Non-Payroll Core Workers (k)</b>",
+            st["bullet"],
+        ),
+        _p(
+            "Each province's percentage register discrepancy is defined as Net Gap (%) = 100 times "
+            "(Official Active Employment minus Raw Payroll Jobs) divided by Raw Payroll Jobs. Under JILRO's statutory "
+            "5 percent accuracy tolerance, a province with Net Gap (%) strictly below -5.0% is classified as "
+            "<b>Overstated</b>, a province within [-5.0%, +5.0%] inclusive is classified as <b>Within Tolerance</b>, "
+            "and a province strictly above +5.0% is classified as <b>Understated</b>. For the national reconciliation "
+            "bridge, the three coverage-error channels are ranked from largest to smallest by their absolute national "
+            "magnitude in thousands.",
             st["body"],
         ),
-        Paragraph(
-            "<b>Conformed Active Employment (k FTE) = Corporate Payroll Physical-Workplace Employment (E1) "
-            "+ Harmonized Micro-Enterprise Household Employment (E2) "
-            "+ Public-Sector Core-Statutory Employment (E3)</b>",
-            st["bul"],
+        _p("3. Business Definitions of the Three Coverage Channels", st["h2"]),
+        _p(
+            "- <b>Phantom Payroll Overcoverage (subtracted):</b> Active payroll job records that correspond to "
+            "ghost, terminated, or non-resident spells rather than active resident employment. Provincial overcoverage "
+            "equals raw payroll jobs multiplied by the true phantom share, aggregated across Small, Medium, and Large "
+            "employer tiers using each province's statutory 2026 payroll tier shares.",
+            st["bullet"],
         ),
-        Paragraph(
-            "<b>2.1 Corporate Payroll Physical-Workplace Employment (E1, k FTE):</b> Active 2026 corporate Incomes "
-            "Register payroll FTEs attributed strictly to the regional districts where active physical workplaces "
-            "operate, excluding permanently closed legacy premises.",
-            st["bul"],
+        _p(
+            "- <b>Informal Self-Employment Undercoverage (added):</b> Unregistered informal self-employment resident "
+            "FTE outside administrative payroll. The provincial target is the full-disclosure resident population mean "
+            "informal FTE per working-age household (the expected informal FTE across all resident households under "
+            "complete confidential time-diary disclosure), multiplied by each province's 2026 working-age household "
+            "frame in thousands.",
+            st["bullet"],
         ),
-        Paragraph(
-            "<b>2.2 Micro-Enterprise Household Employment (E2, k FTE):</b> Annual 2026 micro-enterprise active FTE "
-            "rate per working-age household measured on the statutory Wave-1 four-week face-to-face reference "
-            "benchmark (CAPI_4WK, rotation wave 1), applied to each district's 2027 approved working-age household "
-            "frame (in thousands of households) across metro-core and regional-rural strata.",
-            st["bul"],
+        _p(
+            "- <b>Non-Payroll Core Workers (added):</b> Active resident primary-job core workers in non-payroll "
+            "sectors (Agriculture and Maritime, Construction Trades, Health and Care Co-ops, and Professional "
+            "Contractors). The provincial target covers the complete 2026 non-payroll resident population matching "
+            "national tax-sector and social-security age totals, counting only primary-job core workers rather than "
+            "incidental secondary filings.",
+            st["bullet"],
         ),
-        Paragraph(
-            "<b>2.3 Public-Sector Core-Statutory Employment (E3, k FTE):</b> Annual 2026 permanent core-statutory "
-            "public employment (excluding fixed-term project staff and external contractors) covering the full public "
-            "workforce recorded in the complete Municipal Treasury headcount frame across all four institutional groups.",
-            st["bul"],
-        ),
-        Paragraph("3. Required Review Deliverables", st["h1"]),
-        Paragraph(
-            "The statutory submission comprises a conformed district register CSV export and a linked Excel workbook "
-            "carrying each district's three conformed employment blocks (E1, E2, E3 in k FTE), total active employment, "
-            "EUR 300 million fund allocation, and 2027 grant tier alongside full supporting schedules.",
+        _p("4. Publication Release Specification", st["h2"]),
+        _p(
+            "The annual compilation release comprises three conformed publication artefacts: (a) a province-level CSV "
+            "carrying all eight provinces with raw payroll, each coverage channel, official active employment, net gap "
+            "percentage, and tolerance classification; (b) a linked Excel reconciliation workbook opening on the "
+            "provincial classifications and ranked national coverage bridge with supporting channel schedules; and "
+            "(c) a concise briefing slide deck opening on the provincial findings and ranked national coverage bridge.",
             st["body"],
-        ),
-        Paragraph(
-            "Approved by Liisa Niskanen (Chair, Register Equalization Board) and Samu Ikonen (Chief Statistician), "
-            "Finnish Municipal Statistics and Register Office, Tyopajankatu 13, 00580 Helsinki, 14 December 2026.",
-            st["small"],
         ),
     ]
+    out_path = os.path.join(out_dir, "Official_Labour_Register_Methodology.pdf")
     officepdf.build(
-        os.path.join(out_dir, "FMSRO_Register_Equalization_Standard_2027.pdf"),
+        out_path,
         story,
-        title="2027 Municipal Register Equalization Standard (FMSRO-REG-2027)",
-        author="Liisa Niskanen",
-        subject="Finnish Municipal Statistics and Register Office 2027 Equalization Governance Standard",
-        header="Finnish Municipal Statistics and Register Office  |  FMSRO-REG-2027",
-        footer="Municipal Register Equalization Standard (Effective 31 December 2026)",
-        created=dt.datetime(2026, 12, 11, 9, 20, 0),
-        modified=dt.datetime(2026, 12, 14, 15, 10, 0),
-        producer="LibreOffice 24.2",
+        title="Official Labour Register Methodology and Coverage Tolerance Notice (CY 2026)",
+        author="Ernst Gregersen",
+        subject="CY 2026 Danish Provincial Active Employment Register Compilation",
+        footer="Jutland and Islands Labour Register Office | Ref JILRO-METH-2026-08",
+        created=dt.datetime(2026, 12, 14, 10, 15, 0, tzinfo=CPH),
+        modified=dt.datetime(2026, 12, 14, 11, 42, 0, tzinfo=CPH),
     )
 
 
-def _build_guide_pdf(out_dir):
+def build_field_manual_pdf(out_dir):
     st = _styles()
     story = [
-        Paragraph("FINNISH MUNICIPAL STATISTICS AND REGISTER OFFICE (FMSRO)", st["sub"]),
-        Paragraph("Administrative Register Systems & Survey Operations Guide (FMSRO-OPS-2026)", st["title"]),
-        Paragraph(
-            "Document Ref: FMSRO-OPS-2026  |  Revision 4: 29 December 2026  |  "
-            "Maintained by: Register Engineering Unit (Jasmin Viitala, Helsinki)",
-            st["sub"],
-        ),
-        Paragraph("1. District Codes, Date Formats, and Replication Extracts", st["h1"]),
-        Paragraph(
-            "<b>1.1 Pre-2025 Legacy Regional Codes:</b> Prior to the 1 January 2025 statistical taxonomy reform, "
-            "administrative feeds tagged regional districts with numeric identifiers FI-D1 through FI-D6. From "
-            "1 January 2025 onward, systems emit canonical mnemonic codes (UUSI-HEL, PIRK-TAM, VARS-TUR, POHJ-OUL, "
-            "KESK-JYV, and LAPL-ROV). Legacy 2024 records map one-to-one through the district code crosswalk table.",
+        _p("JUTLAND AND ISLANDS LABOUR REGISTER OFFICE (JILRO) | REGISTER OPERATIONS DIVISION", st["sub"]),
+        _p("Provincial Field Operations and Administrative Feed Notes (2026 Release)", st["title"]),
+        _p("Ref: JILRO-OPS-2026-11 | Effective Date: 18 December 2026 | Prepared by: Mille Dahl (Director of Register Operations) and Mikael Hermansen (Data Engineering Lead)", st["meta"]),
+        _p("1. Extract Ingestion, Record Keys, and Calendar Conventions", st["h2"]),
+        _p(
+            "Provincial data extracts close on 30 December 2026 and are staged for year-end compilation. Nightly "
+            "replication jobs occasionally replay completed transmission batches, leaving exact duplicate record "
+            "identifiers across payroll validation extracts, household interview logs, and voluntary establishment "
+            "sub-register filings. Each unique spell, household interview, or establishment filing must be counted "
+            "once by its primary identifier. Regional collection desks record audit and interview dates in both "
+            "ISO (YYYY-MM-DD) and Danish day-first (DD/MM/YYYY) formats; both formats represent valid 2025-2026 "
+            "records and must be parsed according to format before date filtering.",
             st["body"],
         ),
-        Paragraph(
-            "<b>1.2 Date Formats and Extract Replays:</b> Regional transfer gateways emit both ISO dates (YYYY-MM-DD) "
-            "and European slash dates (DD/MM/YYYY). Nightly spool restarts occasionally replay exact duplicate lines "
-            "sharing identical primary record identifiers; conformed extracts retain one record per unique identifier.",
+        _p("2. Inter-Agency Payroll Validation Screens", st["h2"]),
+        _p(
+            "During 2026, JILRO sampled active payroll spells across all eight provinces and all three employer-size "
+            "tiers (Small, Medium, and Large) and routed each spell independently through three external agency "
+            "screening feeds: Tax Withholding verification, Social Insurance contribution checks, and Municipal "
+            "Residency confirmation. Each agency returns an independent binary outcome (PHANTOM or ACTIVE) without "
+            "seeing the other agencies' results. No manual physical audit verification is collected on these spells "
+            "during routine register production.",
             st["body"],
         ),
-        Paragraph("2. Corporate Incomes Register, Establishment Directory, and Workplace Reconciliation", st["h1"]),
-        Paragraph(
-            "The corporate payroll archive covers 2,650 registered employers across 2024 through 2026. Multi-site "
-            "employers frequently remit consolidated payroll through head offices or national payroll service bureaus; "
-            "in particular, employers using the TILI_KESKUS_BUREAU channel consolidated their statutory filing address "
-            "into Uusimaa Metro (UUSI-HEL) starting in 2025. The establishment directory lists every registered premise "
-            "with its district, role (SINGLE_SITE, HEAD_OFFICE, or BRANCH), operational status (ACTIVE or CLOSED), and "
-            "floor area in square metres; historical closed branches remain in the directory marked CLOSED. During "
-            "2025-2026, FMSRO field auditors conducted a stratified workplace reconciliation covering a subset of "
-            "multi-site employers, recording verified physical-workplace 2026 FTE counts by premise.",
+        _p("3. Household Informal-Work Interviews and Confidential Time Diary", st["h2"]),
+        _p(
+            "Across 2025 and 2026, JILRO's regional field teams interviewed working-age households in every province "
+            "on unregistered informal self-employment hours (converted to FTE on the 37-hour Danish statutory week). "
+            "Every household completed the baseline interview and could additionally complete a voluntary confidential "
+            "weekly time diary that provides a standardized weekly activity log and records additional unregistered "
+            "hours. Ahead of fieldwork, households were assigned independently by randomized 50/50 lotteries to two "
+            "operational outreach protocols: an advance statutory anonymity guarantee letter (SENT versus NOT_SENT) "
+            "and an independent university-affiliated field enumerator (INDEPENDENT_UNI versus STANDARD_STAFF). Both "
+            "assignments were executed prior to interview contact and are recorded on each household record.",
             st["body"],
         ),
-        Paragraph("3. Quarterly Micro-Enterprise Rotating-Panel Enumeration-Area Survey (2024-2026)", st["h1"]),
-        Paragraph(
-            "FMSRO fields a quarterly five-wave rotating-panel household enumeration-area survey across two geographic "
-            "strata (METRO_CORE and REGIONAL_RURAL), logging interviewed households and active micro-enterprise FTEs "
-            "per sampled segment. Through 2025-Q2, all segments used four-week face-to-face enumeration (CAPI_4WK). "
-            "Beginning in 2025-Q3, FMSRO introduced a one-week web-first instrument (WEB_FIRST_1WK). During 2025-Q3 "
-            "and 2025-Q4, sampled segments within every district and stratum were randomly split 50/50 between "
-            "CAPI_4WK and WEB_FIRST_1WK before transitioning fully to WEB_FIRST_1WK across all four quarters of 2026. "
-            "Approved 2027 working-age household counts by district and stratum are filed in the 2027 household frame.",
+        _p("4. Non-Payroll Administrative Frames and Voluntary Sub-Register", st["h2"]),
+        _p(
+            "Complete annual headcounts of Denmark's non-payroll working population are compiled independently by "
+            "the national Tax Authority (by four economic sectors) and the Social Security Directorate (by four age "
+            "bands) for 2025 and 2026, without a published 2026 two-way sector-by-age cross-tabulation. The last "
+            "complete joint province-by-sector-by-age cross-tabulation comes from the 2021 decennial register census. "
+            "Separately, JILRO operates a voluntary digital establishment sub-register for 2025 and 2026 in which "
+            "participating non-payroll entities report both total workers and primary-job core workers by sector and "
+            "age band; participation is voluntary and varies across operational groups.",
             st["body"],
-        ),
-        Paragraph("4. Municipal Treasury Frame and Public e-HR Sub-Register (2024-2026)", st["h1"]),
-        Paragraph(
-            "The Municipal Treasury quarterly headcount register provides 100 percent statutory coverage of total "
-            "public-sector FTEs across all six districts and four institutional groups (HEALTH_WELFARE, "
-            "EDUCATION_RESEARCH, MUNICIPAL_ADMIN, and PUBLIC_UTILITIES), without separating permanent core staff "
-            "from temporary hires or external contractors. A separate agency-level e-HR sub-register breaks down "
-            "total FTEs into core statutory, fixed-term project, and external contractor components as public "
-            "agencies complete staged technical onboarding between 2024 and 2026; onboarding pace varies across "
-            "regions and institutional groups, and non-onboarded agencies remain absent from the e-HR extract.",
-            st["body"],
-        ),
-        Paragraph(
-            "Compiled by Jasmin Viitala (Register Engineering), Tapani Salonen (Business Registers), "
-            "and Antti Liukkonen (Household Surveys), Helsinki, 29 December 2026.",
-            st["small"],
         ),
     ]
+    out_path = os.path.join(out_dir, "Provincial_Field_Operations_Manual.pdf")
     officepdf.build(
-        os.path.join(out_dir, "FMSRO_Administrative_Register_Guide_2026.pdf"),
+        out_path,
         story,
-        title="Administrative Register Systems & Survey Operations Guide (FMSRO-OPS-2026)",
-        author="Jasmin Viitala",
-        subject="Finnish Municipal Statistics and Register Office Data Operations Reference",
-        header="Finnish Municipal Statistics and Register Office  |  FMSRO-OPS-2026",
-        footer="Administrative Register Operations Guide (Rev. 4, December 2026)",
-        created=dt.datetime(2026, 12, 27, 10, 15, 0),
-        modified=dt.datetime(2026, 12, 29, 16, 20, 0),
-        producer="LibreOffice 24.2",
+        title="Provincial Field Operations and Administrative Feed Notes (2026 Release)",
+        author="Mille Dahl",
+        subject="Operational Architecture of 2026 Danish Labour Register Feeds",
+        footer="Jutland and Islands Labour Register Office | Ref JILRO-OPS-2026-11",
+        created=dt.datetime(2026, 12, 18, 9, 20, 0, tzinfo=CPH),
+        modified=dt.datetime(2026, 12, 18, 10, 55, 0, tzinfo=CPH),
     )
 
 
-def _build_distractor_pdf(out_dir):
+def build_lease_distractor_pdf(out_dir):
     st = _styles()
     story = [
-        Paragraph("FINNISH MUNICIPAL CULTURAL SERVICES CONSORTIUM", st["sub"]),
-        Paragraph("Public Library Circulation & Digital Reading Status Report (Jan-Oct 2026 YTD)", st["title"]),
-        Paragraph(
-            "Document Ref: FMCS-LIB-2026  |  Issued: 18 November 2026  |  "
-            "Prepared by: Municipal Cultural Statistics Desk (Anna Silvennoinen, Tampere)",
-            st["sub"],
-        ),
-        Paragraph("1. Print Circulation, E-Book Holds, and Reading-Room Attendance (Jan-Oct 2026 YTD)", st["h1"]),
-        Paragraph(
-            "Across January through October 2026 year-to-date, participating Finnish municipal library networks "
-            "recorded 67.4 million physical loans across 712 main and branch libraries and 128 mobile bookmobiles. "
-            "Digital e-book and audiobook checkouts through the national E-kirjasto platform rose 14.2 percent "
-            "compared with January-October 2025, reaching 4.82 million holds across 1.19 million active cardholders.",
+        _p("JUTLAND AND ISLANDS LABOUR REGISTER OFFICE | FACILITIES ADMINISTRATION", st["sub"]),
+        _p("Aarhus Headquarters Lease Renewal and Premises Summary (2026)", st["title"]),
+        _p("Ref: JILRO-FAC-2026-04 | Date: 22 December 2026 | Prepared by: Poul Holst (Facilities Manager) and Ester Petersen (Corporate Services)", st["meta"]),
+        _p("1. Premises Footprint and Lease Terms", st["h2"]),
+        _p(
+            "JILRO's central administrative offices at Dokk1 Nord, Aarhus C occupy 4,820 square metres across "
+            "floors 3 through 5 under a seven-year commercial lease expiring 31 December 2029. Contracted annual base "
+            "rent for calendar year 2026 is DKK 7,422,800 (DKK 1,540 per square metre), indexed annually to Denmark's "
+            "net consumer price index with a 2.5 percent floor and 4.0 percent ceiling. Common-area maintenance, "
+            "building security, and archival climate-control charges account for DKK 1,186,400 across the four quarters.",
             st["body"],
         ),
-        Paragraph("2. Mobile Bookmobile Fleet and Winter Reading-Room Hours", st["h1"]),
-        Paragraph(
-            "Evening self-service library access accounted for 31 percent of weekday visits during autumn 2026. "
-            "Municipal cultural committees budgeted EUR 1.85 million for 2027 bookmobile chassis maintenance and "
-            "RFID return-sorter replacements under separate local cultural service appropriations.",
+        _p("2. Regional Field Desk Leases and Parking", st["h2"]),
+        _p(
+            "Seven satellite fieldwork desks operate under municipal shared-office agreements in Copenhagen, "
+            "Glostrup, Hillerod, Odense, Aalborg, Aabenraa, and Roskilde, totaling 1,340 square metres at a combined "
+            "2026 contracted occupancy expense of DKK 2,094,500. Forty-two fleet parking bays and twelve EV charging "
+            "posts are allocated for survey enumerator vehicles; full-year 2026 fleet charging and maintenance costs "
+            "are budgeted at DKK 318,900.",
             st["body"],
         ),
-        Paragraph(
-            "Filed for municipal cultural administration reference, Tampere, 18 November 2026.",
-            st["small"],
+        _p("3. Planned 2027 Energy Retrofits", st["h2"]),
+        _p(
+            "LED luminaire replacement and automated HVAC setback controls scheduled for Q2 2027 are budgeted at "
+            "DKK 640,000 under the capital facilities account, targeting an 11 percent reduction in headquarters "
+            "electricity consumption during winter quarters. Approved by corporate services on 18 December 2026.",
+            st["body"],
         ),
     ]
+    out_path = os.path.join(out_dir, "Aarhus_Office_Lease_Summary.pdf")
     officepdf.build(
-        os.path.join(out_dir, "finnish_public_library_circulation_2026.pdf"),
+        out_path,
         story,
-        title="Public Library Circulation & Digital Reading Status Report (Jan-Oct 2026 YTD)",
-        author="Anna Silvennoinen",
-        subject="Finnish Municipal Public Library Circulation YTD Summary",
-        header="Finnish Municipal Cultural Services  |  Library Statistics",
-        footer="Public Library Circulation Summary (Jan-Oct 2026 YTD)",
-        created=dt.datetime(2026, 11, 17, 11, 30, 0),
-        modified=dt.datetime(2026, 11, 18, 14, 45, 0),
-        producer="LibreOffice 24.2",
+        title="Aarhus Headquarters Lease Renewal and Premises Summary (2026)",
+        author="Poul Holst",
+        subject="Facilities Lease and Administrative Occupancy Summary",
+        footer="Jutland and Islands Labour Register Office | Ref JILRO-FAC-2026-04",
+        created=dt.datetime(2026, 12, 22, 13, 10, 0, tzinfo=CPH),
+        modified=dt.datetime(2026, 12, 22, 14, 28, 0, tzinfo=CPH),
     )
 
 
-def build_all_pdfs(out_dir):
-    os.makedirs(out_dir, exist_ok=True)
-    _build_standard_pdf(out_dir)
-    _build_guide_pdf(out_dir)
-    _build_distractor_pdf(out_dir)
+def build_all_docs(out_dir):
+    build_methodology_pdf(out_dir)
+    build_field_manual_pdf(out_dir)
+    build_lease_distractor_pdf(out_dir)
 
 
 if __name__ == "__main__":
-    build_all_pdfs(os.path.join(TASK_DIR, "target"))
-    print("Built 3 LibreOffice Writer PDFs in ag_task2/target/.")
+    build_all_docs(os.path.join(TASK_DIR, "target"))

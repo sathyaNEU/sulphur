@@ -1,3925 +1,3057 @@
 {
-  "task": "ag_task2",
-  "architecture": "v2",
-  "organization": "Finnish Municipal Statistics and Register Office",
-  "as_of": "2026-12-31",
-  "fund_eur_m": 300.0,
-  "line_t1_k": 120.0,
-  "line_t2_k": 85.0,
-  "equalization_year": 2027,
-  "fte_to_k_divisor": 1000,
-  "qtrs_per_year": 4,
-  "qtrs_x_k_divisor": 4000,
-  "ranked_districts": [
-    "PIRK-TAM",
-    "POHJ-OUL",
-    "KESK-JYV",
-    "LAPL-ROV",
-    "UUSI-HEL",
-    "VARS-TUR"
-  ],
-  "call_tiers": {
-    "UUSI-HEL": "TIER_2_STANDARD",
-    "PIRK-TAM": "TIER_1_EXPANSION",
-    "VARS-TUR": "TIER_3_MAINTENANCE",
-    "POHJ-OUL": "TIER_1_EXPANSION",
-    "KESK-JYV": "TIER_1_EXPANSION",
-    "LAPL-ROV": "TIER_2_STANDARD"
+  "cleaning": {
+    "pilot_rows_excluded": 8,
+    "s1_raw_rows": 48192,
+    "s1_dedup_rows": 48000,
+    "s1_dups_removed": 192,
+    "s1_slash_dates": 12934,
+    "s1_iso_dates": 35066,
+    "s1_max_date": "2026-12-28",
+    "s2_raw_rows": 48184,
+    "s2_dedup_rows": 48000,
+    "s2_dups_removed": 184,
+    "s2_slash_dates": 11569,
+    "s2_iso_dates": 36431,
+    "s2_max_date": "2026-12-27",
+    "s3_2026_raw_rows": 16274,
+    "s3_2026_dedup_rows": 16202,
+    "s3_2026_dups_removed": 72,
+    "s3_2026_max_date": "2026-12-25",
+    "s3_2025_dedup_rows": 8766,
+    "s3_2025_max_date": "2025-12-25"
   },
-  "call_summary": "T1:KESK-JYV,PIRK-TAM,POHJ-OUL|T2:LAPL-ROV,UUSI-HEL|T3:VARS-TUR",
-  "call_tier1": [
-    "PIRK-TAM",
-    "POHJ-OUL",
-    "KESK-JYV"
-  ],
-  "call_tier2": [
-    "LAPL-ROV",
-    "UUSI-HEL"
-  ],
-  "call_tier3": [
-    "VARS-TUR"
-  ],
-  "dedup_neutral_tiers": {
-    "UUSI-HEL": "TIER_2_STANDARD",
-    "PIRK-TAM": "TIER_1_EXPANSION",
-    "VARS-TUR": "TIER_3_MAINTENANCE",
-    "POHJ-OUL": "TIER_1_EXPANSION",
-    "KESK-JYV": "TIER_1_EXPANSION",
-    "LAPL-ROV": "TIER_2_STANDARD"
+  "raw_payroll_k": {
+    "Copenhagen City": 220.0,
+    "Copenhagen Suburbs": 180.0,
+    "North Zealand": 140.0,
+    "East Jutland": 170.0,
+    "South Jutland": 120.0,
+    "North Jutland": 110.0,
+    "Funen": 115.0,
+    "West Zealand": 95.0
   },
-  "districts": {
-    "PIRK-TAM": {
-      "rank": 1,
-      "schedule_id": "EQP-2027-02",
-      "district_code": "PIRK-TAM",
-      "district_name": "Pirkanmaa",
-      "e1_corp_k": 53.1478,
-      "e1_band": [
-        52.392,
-        53.653
-      ],
-      "hh_metro_k": 130.0,
-      "hh_rural_k": 90.0,
-      "e2_micro_k": 31.7889,
-      "e2_band": [
-        29.684,
-        32.689
-      ],
-      "treasury_total_2026_k": 66.016,
-      "e3_public_k": 47.815,
-      "e3_band": [
-        47.085,
-        48.469
-      ],
-      "total_active_k": 132.7517,
-      "fund_share_pct": 20.4397,
-      "fund_alloc_eur_m": 61.319,
-      "margin_vs_nearest_line_k": 12.7517,
-      "grant_tier": "TIER_1_EXPANSION",
-      "hist_direct_e1_k": 46.5,
-      "hist_rigorous_e1_k": 51.72,
-      "hist_ofs_e1_k": 52.53,
-      "hist_over_e1_k": 46.5,
-      "hist_direct_e2_k": 19.85,
-      "hist_rigorous_e2_k": 32.74,
-      "hist_ofs_e2_k": 28.81,
-      "hist_over_e2_k": 55.57,
-      "hist_direct_e3_k": 15.1,
-      "hist_rigorous_e3_k": 35.02,
-      "hist_ofs_e3_k": 40.14,
-      "hist_over_e3_k": 18.48,
-      "alloc_band_eur_m": [
-        60.43,
-        61.82
-      ]
-    },
-    "POHJ-OUL": {
-      "rank": 2,
-      "schedule_id": "EQP-2027-04",
-      "district_code": "POHJ-OUL",
-      "district_name": "North Ostrobothnia",
-      "e1_corp_k": 39.5716,
-      "e1_band": [
-        38.992,
-        40.631
-      ],
-      "hh_metro_k": 25.0,
-      "hh_rural_k": 225.0,
-      "e2_micro_k": 50.4672,
-      "e2_band": [
-        47.971,
-        54.226
-      ],
-      "treasury_total_2026_k": 55.985,
-      "e3_public_k": 39.598,
-      "e3_band": [
-        38.669,
-        40.187
-      ],
-      "total_active_k": 129.6368,
-      "fund_share_pct": 19.9601,
-      "fund_alloc_eur_m": 59.8802,
-      "margin_vs_nearest_line_k": 9.6368,
-      "grant_tier": "TIER_1_EXPANSION",
-      "hist_direct_e1_k": 23.07,
-      "hist_rigorous_e1_k": 42.23,
-      "hist_ofs_e1_k": 44.67,
-      "hist_over_e1_k": 23.07,
-      "hist_direct_e2_k": 23.03,
-      "hist_rigorous_e2_k": 37.97,
-      "hist_ofs_e2_k": 32.37,
-      "hist_over_e2_k": 64.45,
-      "hist_direct_e3_k": 33.74,
-      "hist_rigorous_e3_k": 39.55,
-      "hist_ofs_e3_k": 34.04,
-      "hist_over_e3_k": 58.85,
-      "alloc_band_eur_m": [
-        59.21,
-        61.12
-      ]
-    },
-    "KESK-JYV": {
-      "rank": 3,
-      "schedule_id": "EQP-2027-05",
-      "district_code": "KESK-JYV",
-      "district_name": "Central Finland",
-      "e1_corp_k": 49.4642,
-      "e1_band": [
-        48.939,
-        50.777
-      ],
-      "hh_metro_k": 30.0,
-      "hh_rural_k": 180.0,
-      "e2_micro_k": 33.3363,
-      "e2_band": [
-        32.214,
-        35.181
-      ],
-      "treasury_total_2026_k": 63.001,
-      "e3_public_k": 45.4293,
-      "e3_band": [
-        44.824,
-        46.123
-      ],
-      "total_active_k": 128.2298,
-      "fund_share_pct": 19.7435,
-      "fund_alloc_eur_m": 59.2304,
-      "margin_vs_nearest_line_k": 8.2298,
-      "grant_tier": "TIER_1_EXPANSION",
-      "hist_direct_e1_k": 22.38,
-      "hist_rigorous_e1_k": 50.88,
-      "hist_ofs_e1_k": 55.51,
-      "hist_over_e1_k": 22.38,
-      "hist_direct_e2_k": 15.51,
-      "hist_rigorous_e2_k": 25.57,
-      "hist_ofs_e2_k": 31.07,
-      "hist_over_e2_k": 43.41,
-      "hist_direct_e3_k": 11.27,
-      "hist_rigorous_e3_k": 29.83,
-      "hist_ofs_e3_k": 38.31,
-      "hist_over_e3_k": 13.02,
-      "alloc_band_eur_m": [
-        58.83,
-        59.96
-      ]
-    },
-    "LAPL-ROV": {
-      "rank": 4,
-      "schedule_id": "EQP-2027-06",
-      "district_code": "LAPL-ROV",
-      "district_name": "Lapland",
-      "e1_corp_k": 36.2774,
-      "e1_band": [
-        35.748,
-        37.345
-      ],
-      "hh_metro_k": 12.0,
-      "hh_rural_k": 228.0,
-      "e2_micro_k": 45.2175,
-      "e2_band": [
-        43.214,
-        47.401
-      ],
-      "treasury_total_2026_k": 35.023,
-      "e3_public_k": 20.8361,
-      "e3_band": [
-        20.285,
-        21.723
-      ],
-      "total_active_k": 102.331,
-      "fund_share_pct": 15.7558,
-      "fund_alloc_eur_m": 47.2675,
-      "margin_vs_nearest_line_k": 17.331,
-      "grant_tier": "TIER_2_STANDARD",
-      "hist_direct_e1_k": 17.19,
-      "hist_rigorous_e1_k": 43.9,
-      "hist_ofs_e1_k": 41.64,
-      "hist_over_e1_k": 17.19,
-      "hist_direct_e2_k": 19.53,
-      "hist_rigorous_e2_k": 32.21,
-      "hist_ofs_e2_k": 39.66,
-      "hist_over_e2_k": 54.67,
-      "hist_direct_e3_k": 14.97,
-      "hist_rigorous_e3_k": 24.19,
-      "hist_ofs_e3_k": 21.29,
-      "hist_over_e3_k": 19.42,
-      "alloc_band_eur_m": [
-        46.68,
-        48.02
-      ]
-    },
-    "UUSI-HEL": {
-      "rank": 5,
-      "schedule_id": "EQP-2027-01",
-      "district_code": "UUSI-HEL",
-      "district_name": "Uusimaa Metro",
-      "e1_corp_k": 47.9959,
-      "e1_band": [
-        45.424,
-        48.889
-      ],
-      "hh_metro_k": 215.0,
-      "hh_rural_k": 15.0,
-      "e2_micro_k": 28.2031,
-      "e2_band": [
-        26.297,
-        29.014
-      ],
-      "treasury_total_2026_k": 36.989,
-      "e3_public_k": 20.5159,
-      "e3_band": [
-        19.96,
-        21.127
-      ],
-      "total_active_k": 96.7149,
-      "fund_share_pct": 14.8911,
-      "fund_alloc_eur_m": 44.6734,
-      "margin_vs_nearest_line_k": 11.7149,
-      "grant_tier": "TIER_2_STANDARD",
-      "hist_direct_e1_k": 123.7,
-      "hist_rigorous_e1_k": 27.68,
-      "hist_ofs_e1_k": 30.45,
-      "hist_over_e1_k": 77.35,
-      "hist_direct_e2_k": 21.56,
-      "hist_rigorous_e2_k": 35.55,
-      "hist_ofs_e2_k": 26.46,
-      "hist_over_e2_k": 60.35,
-      "hist_direct_e3_k": 16.25,
-      "hist_rigorous_e3_k": 20.18,
-      "hist_ofs_e3_k": 22.49,
-      "hist_over_e3_k": 18.8,
-      "alloc_band_eur_m": [
-        43.4,
-        45.17
-      ]
-    },
-    "VARS-TUR": {
-      "rank": 6,
-      "schedule_id": "EQP-2027-03",
-      "district_code": "VARS-TUR",
-      "district_name": "Southwest Finland",
-      "e1_corp_k": 21.5126,
-      "e1_band": [
-        20.943,
-        22.138
-      ],
-      "hh_metro_k": 100.0,
-      "hh_rural_k": 55.0,
-      "e2_micro_k": 18.4475,
-      "e2_band": [
-        17.208,
-        19.159
-      ],
-      "treasury_total_2026_k": 46.007,
-      "e3_public_k": 19.8558,
-      "e3_band": [
-        18.885,
-        20.994
-      ],
-      "total_active_k": 59.8159,
-      "fund_share_pct": 9.2098,
-      "fund_alloc_eur_m": 27.6295,
-      "margin_vs_nearest_line_k": -25.1841,
-      "grant_tier": "TIER_3_MAINTENANCE",
-      "hist_direct_e1_k": 15.12,
-      "hist_rigorous_e1_k": 31.57,
-      "hist_ofs_e1_k": 23.17,
-      "hist_over_e1_k": 15.12,
-      "hist_direct_e2_k": 11.96,
-      "hist_rigorous_e2_k": 19.73,
-      "hist_ofs_e2_k": 17.92,
-      "hist_over_e2_k": 33.49,
-      "hist_direct_e3_k": 9.33,
-      "hist_rigorous_e3_k": 30.5,
-      "hist_ofs_e3_k": 27.97,
-      "hist_over_e3_k": 11.22,
-      "alloc_band_eur_m": [
-        27.07,
-        28.25
-      ]
-    }
+  "households_k": {
+    "Copenhagen City": 310.0,
+    "Copenhagen Suburbs": 250.0,
+    "North Zealand": 190.0,
+    "East Jutland": 280.0,
+    "South Jutland": 170.0,
+    "North Jutland": 160.0,
+    "Funen": 215.0,
+    "West Zealand": 145.0
   },
-  "step1_e1_k": {
-    "UUSI-HEL": 48.0,
-    "PIRK-TAM": 53.15,
-    "VARS-TUR": 21.51,
-    "POHJ-OUL": 39.57,
-    "KESK-JYV": 49.46,
-    "LAPL-ROV": 36.28
-  },
-  "step1_total_k": 247.97,
-  "step1_key_k": {
-    "UUSI-HEL": 48.0,
-    "VARS-TUR": 21.51
-  },
-  "step2_e2_k": {
-    "UUSI-HEL": 28.2,
-    "PIRK-TAM": 31.79,
-    "VARS-TUR": 18.45,
-    "POHJ-OUL": 50.47,
-    "KESK-JYV": 33.34,
-    "LAPL-ROV": 45.22
-  },
-  "step2_total_k": 207.46,
-  "step2_key_k": {
-    "POHJ-OUL": 50.47,
-    "UUSI-HEL": 28.2
-  },
-  "step3_e3_k": {
-    "UUSI-HEL": 20.52,
-    "PIRK-TAM": 47.81,
-    "VARS-TUR": 19.86,
-    "POHJ-OUL": 39.6,
-    "KESK-JYV": 45.43,
-    "LAPL-ROV": 20.84
-  },
-  "step3_total_k": 194.05,
-  "step3_key_k": {
-    "PIRK-TAM": 47.81,
-    "VARS-TUR": 19.86
-  },
-  "national_total_active_k": 649.48,
-  "fund_alloc_eur_m": {
-    "UUSI-HEL": 44.67,
-    "PIRK-TAM": 61.32,
-    "VARS-TUR": 27.63,
-    "POHJ-OUL": 59.88,
-    "KESK-JYV": 59.23,
-    "LAPL-ROV": 47.27
-  },
-  "step_bands": {
-    "S1": {
-      "UUSI-HEL": [
-        45.424,
-        48.889
-      ],
-      "PIRK-TAM": [
-        52.392,
-        53.653
-      ],
-      "VARS-TUR": [
-        20.943,
-        22.138
-      ],
-      "POHJ-OUL": [
-        38.992,
-        40.631
-      ],
-      "KESK-JYV": [
-        48.939,
-        50.777
-      ],
-      "LAPL-ROV": [
-        35.748,
-        37.345
-      ],
-      "NATIONAL_TOTAL": [
-        246.969,
-        248.969
-      ]
-    },
-    "S2": {
-      "UUSI-HEL": [
-        26.297,
-        29.014
-      ],
-      "PIRK-TAM": [
-        29.684,
-        32.689
-      ],
-      "VARS-TUR": [
-        17.208,
-        19.159
-      ],
-      "POHJ-OUL": [
-        47.971,
-        54.226
-      ],
-      "KESK-JYV": [
-        32.214,
-        35.181
-      ],
-      "LAPL-ROV": [
-        43.214,
-        47.401
-      ],
-      "NATIONAL_TOTAL": [
-        198.723,
-        213.904
-      ]
-    },
-    "S3": {
-      "UUSI-HEL": [
-        19.96,
-        21.127
-      ],
-      "PIRK-TAM": [
-        47.085,
-        48.469
-      ],
-      "VARS-TUR": [
-        18.885,
-        20.994
-      ],
-      "POHJ-OUL": [
-        38.669,
-        40.187
-      ],
-      "KESK-JYV": [
-        44.824,
-        46.123
-      ],
-      "LAPL-ROV": [
-        20.285,
-        21.723
-      ],
-      "NATIONAL_TOTAL": [
-        192.764,
-        195.564
-      ]
-    },
-    "ALLOC": {
-      "UUSI-HEL": [
-        43.4,
-        45.17
-      ],
-      "PIRK-TAM": [
-        60.43,
-        61.82
-      ],
-      "VARS-TUR": [
-        27.07,
-        28.25
-      ],
-      "POHJ-OUL": [
-        59.21,
-        61.12
-      ],
-      "KESK-JYV": [
-        58.83,
-        59.96
-      ],
-      "LAPL-ROV": [
-        46.68,
-        48.02
-      ]
-    }
-  },
-  "family_spread_k": {
-    "UUSI-HEL": 1.9939,
-    "PIRK-TAM": 1.6047,
-    "VARS-TUR": 0.7389,
-    "POHJ-OUL": 2.7162,
-    "KESK-JYV": 1.3452,
-    "LAPL-ROV": 1.485
-  },
-  "min_clearance_k": 8.23,
-  "r1_controls": {
-    "active_districts": 6,
-    "drafts_dropped_plan": 2,
-    "drafts_dropped_hh": 2,
-    "s1_payroll_clean": 7950,
-    "s2_clean_rows": 28800,
-    "s3_clean_rows": 15220
-  },
-  "controls": {
-    "active_districts": 6,
-    "drafts_dropped_plan": 2,
-    "drafts_dropped_hh": 2,
-    "s1_employers": 2650,
-    "s1_payroll_raw": 8090,
-    "s1_payroll_clean": 7950,
-    "s1_payroll_dups": 140,
-    "s1_payroll_slash": 2226,
-    "s1_payroll_legacy": 2650,
-    "s1_sites_raw": 11315,
-    "s1_sites_clean": 11230,
-    "s1_sites_dups": 85,
-    "s1_recon_rows": 5357,
-    "s2_raw_rows": 29010,
-    "s2_clean_rows": 28800,
-    "s2_dups_dropped": 210,
-    "s2_slash_dates": 7470,
-    "s2_legacy_mapped": 9600,
-    "s3_frame_rows": 288,
-    "s3_frame_legacy": 96,
-    "s3_raw_rows": 15380,
-    "s3_clean_rows": 15220,
-    "s3_dups_dropped": 160,
-    "s3_slash_dates": 3990,
-    "s3_legacy_mapped": 3956
-  },
-  "n_step_variants": 44,
-  "s3_cell_table": {
-    "UUSI-HEL__HEALTH_WELFARE": {
-      "L_2026_k": 8.0022,
-      "p_core_2026": 0.8989
-    },
-    "UUSI-HEL__EDUCATION_RESEARCH": {
-      "L_2026_k": 6.9978,
-      "p_core_2026": 0.8713
-    },
-    "UUSI-HEL__MUNICIPAL_ADMIN": {
-      "L_2026_k": 9.9952,
-      "p_core_2026": 0.4194
-    },
-    "UUSI-HEL__PUBLIC_UTILITIES": {
-      "L_2026_k": 11.9935,
-      "p_core_2026": 0.253
-    },
-    "PIRK-TAM__HEALTH_WELFARE": {
-      "L_2026_k": 24.0004,
-      "p_core_2026": 0.9046
-    },
-    "PIRK-TAM__EDUCATION_RESEARCH": {
-      "L_2026_k": 22.014,
-      "p_core_2026": 0.8697
-    },
-    "PIRK-TAM__MUNICIPAL_ADMIN": {
-      "L_2026_k": 9.9914,
-      "p_core_2026": 0.4387
-    },
-    "PIRK-TAM__PUBLIC_UTILITIES": {
-      "L_2026_k": 10.0099,
-      "p_core_2026": 0.2573
-    },
-    "VARS-TUR__HEALTH_WELFARE": {
-      "L_2026_k": 5.0011,
-      "p_core_2026": 0.8784
-    },
-    "VARS-TUR__EDUCATION_RESEARCH": {
-      "L_2026_k": 4.5001,
-      "p_core_2026": 0.8513
-    },
-    "VARS-TUR__MUNICIPAL_ADMIN": {
-      "L_2026_k": 16.0033,
-      "p_core_2026": 0.4164
-    },
-    "VARS-TUR__PUBLIC_UTILITIES": {
-      "L_2026_k": 20.5027,
-      "p_core_2026": 0.2423
-    },
-    "POHJ-OUL__HEALTH_WELFARE": {
-      "L_2026_k": 19.5007,
-      "p_core_2026": 0.9114
-    },
-    "POHJ-OUL__EDUCATION_RESEARCH": {
-      "L_2026_k": 17.4859,
-      "p_core_2026": 0.8773
-    },
-    "POHJ-OUL__MUNICIPAL_ADMIN": {
-      "L_2026_k": 9.0037,
-      "p_core_2026": 0.4325
-    },
-    "POHJ-OUL__PUBLIC_UTILITIES": {
-      "L_2026_k": 9.9949,
-      "p_core_2026": 0.2591
-    },
-    "KESK-JYV__HEALTH_WELFARE": {
-      "L_2026_k": 22.9898,
-      "p_core_2026": 0.89
-    },
-    "KESK-JYV__EDUCATION_RESEARCH": {
-      "L_2026_k": 21.0159,
-      "p_core_2026": 0.8768
-    },
-    "KESK-JYV__MUNICIPAL_ADMIN": {
-      "L_2026_k": 9.4997,
-      "p_core_2026": 0.4261
-    },
-    "KESK-JYV__PUBLIC_UTILITIES": {
-      "L_2026_k": 9.4953,
-      "p_core_2026": 0.2628
-    },
-    "LAPL-ROV__HEALTH_WELFARE": {
-      "L_2026_k": 9.0096,
-      "p_core_2026": 0.891
-    },
-    "LAPL-ROV__EDUCATION_RESEARCH": {
-      "L_2026_k": 8.0031,
-      "p_core_2026": 0.8616
-    },
-    "LAPL-ROV__MUNICIPAL_ADMIN": {
-      "L_2026_k": 9.0109,
-      "p_core_2026": 0.4162
-    },
-    "LAPL-ROV__PUBLIC_UTILITIES": {
-      "L_2026_k": 8.9989,
-      "p_core_2026": 0.2403
-    }
-  },
-  "fitted_params": {
+  "golden": {
     "s1": {
-      "b0_hq": 0.593,
-      "b1_log_nbr": -0.751,
-      "b2_tech": 0.619,
-      "b3_forest": -0.301,
-      "gamma_floor": 0.847,
-      "hq_flr_mult": 1.525,
-      "n_recon_firms": 616,
-      "n_multi_firms": 1100,
-      "n_single_firms": 1550,
-      "n_closed_sites": 3067
+      "Copenhagen City": 53.51741790159822,
+      "Copenhagen Suburbs": 42.5840552140476,
+      "North Zealand": 30.884837980765507,
+      "East Jutland": 22.544277227933726,
+      "South Jutland": 5.93411771781494,
+      "North Jutland": 5.676819030764537,
+      "Funen": 14.602449961179488,
+      "West Zealand": 21.41993900156354
     },
     "s2": {
-      "mode_metro": 0.941,
-      "mode_rural": 0.499,
-      "web_w2": 0.912,
-      "web_w3": 0.806,
-      "web_w4": 0.743,
-      "web_w5": 0.716,
-      "capi_w5": 0.909,
-      "np_mode_metro": 0.993,
-      "np_mode_rural": 0.489,
-      "pooled_nat_scalar": 0.606,
-      "over_rur_w5_scalar": 0.357
+      "Copenhagen City": 32.9881398072935,
+      "Copenhagen Suburbs": 26.448969438239033,
+      "North Zealand": 3.7484405179078073,
+      "East Jutland": 20.755531004081572,
+      "South Jutland": 2.611687135555864,
+      "North Jutland": 2.483999913052486,
+      "Funen": 11.243235113714256,
+      "West Zealand": 2.2731590048840373
     },
     "s3": {
-      "p_nat_health_pct": 90.0325,
-      "p_nat_edu_pct": 86.9868,
-      "p_nat_admin_pct": 42.7465,
-      "p_nat_util_pct": 25.5396,
-      "p_nat_pool_pct": 60.8011,
-      "cov_vars_health_pct": 95.8017,
-      "cov_vars_util_pct": 16.792,
-      "cov_pirk_health_pct": 19.5524,
-      "cov_pirk_util_pct": 92.5952
+      "Copenhagen City": 17.09483613791585,
+      "Copenhagen Suburbs": 13.775461746299642,
+      "North Zealand": 4.720443160078907,
+      "East Jutland": 4.941800905392711,
+      "South Jutland": 13.971621836893647,
+      "North Jutland": 13.085436138476961,
+      "Funen": 3.3670730094584735,
+      "West Zealand": 3.2824747339506453
+    },
+    "provinces": {
+      "Copenhagen City": {
+        "raw_payroll_k": 220.0,
+        "phantom_overcov_k": 53.51741790159822,
+        "informal_selfemp_k": 32.9881398072935,
+        "nonpayroll_core_k": 17.09483613791585,
+        "official_employed_k": 216.56555804361113,
+        "net_gap_k": -3.4344419563888664,
+        "net_gap_pct": -1.5611099801767574,
+        "classification": "Within Tolerance",
+        "s1_band": [
+          50.83,
+          55.12
+        ],
+        "s2_band": [
+          32.0,
+          33.98
+        ],
+        "s3_band": [
+          16.58,
+          17.74
+        ],
+        "gap_pct_band": [
+          -2.71,
+          0.16
+        ],
+        "official_band": [
+          214.03,
+          220.36
+        ]
+      },
+      "Copenhagen Suburbs": {
+        "raw_payroll_k": 180.0,
+        "phantom_overcov_k": 42.5840552140476,
+        "informal_selfemp_k": 26.448969438239033,
+        "nonpayroll_core_k": 13.775461746299642,
+        "official_employed_k": 177.64037597049108,
+        "net_gap_k": -2.3596240295089217,
+        "net_gap_pct": -1.3109022386160676,
+        "classification": "Within Tolerance",
+        "s1_band": [
+          40.24,
+          43.86
+        ],
+        "s2_band": [
+          25.66,
+          27.24
+        ],
+        "s3_band": [
+          13.36,
+          14.19
+        ],
+        "gap_pct_band": [
+          -2.14,
+          0.41
+        ],
+        "official_band": [
+          176.14,
+          180.74
+        ]
+      },
+      "North Zealand": {
+        "raw_payroll_k": 140.0,
+        "phantom_overcov_k": 30.884837980765507,
+        "informal_selfemp_k": 3.7484405179078073,
+        "nonpayroll_core_k": 4.720443160078907,
+        "official_employed_k": 117.5840456972212,
+        "net_gap_k": -22.4159543027788,
+        "net_gap_pct": -16.011395930556287,
+        "classification": "Overstated",
+        "s1_band": [
+          28.8,
+          31.81
+        ],
+        "s2_band": [
+          3.64,
+          3.86
+        ],
+        "s3_band": [
+          4.58,
+          4.91
+        ],
+        "gap_pct_band": [
+          -16.65,
+          -14.35
+        ],
+        "official_band": [
+          116.7,
+          119.91
+        ]
+      },
+      "East Jutland": {
+        "raw_payroll_k": 170.0,
+        "phantom_overcov_k": 22.544277227933726,
+        "informal_selfemp_k": 20.755531004081572,
+        "nonpayroll_core_k": 4.941800905392711,
+        "official_employed_k": 173.15305468154057,
+        "net_gap_k": 3.153054681540567,
+        "net_gap_pct": 1.8547380479650395,
+        "classification": "Within Tolerance",
+        "s1_band": [
+          21.81,
+          23.4
+        ],
+        "s2_band": [
+          20.13,
+          21.78
+        ],
+        "s3_band": [
+          4.79,
+          5.1
+        ],
+        "gap_pct_band": [
+          1.01,
+          2.93
+        ],
+        "official_band": [
+          171.71,
+          174.98
+        ]
+      },
+      "South Jutland": {
+        "raw_payroll_k": 120.0,
+        "phantom_overcov_k": 5.93411771781494,
+        "informal_selfemp_k": 2.611687135555864,
+        "nonpayroll_core_k": 13.971621836893647,
+        "official_employed_k": 130.64919125463456,
+        "net_gap_k": 10.649191254634559,
+        "net_gap_pct": 8.874326045528798,
+        "classification": "Understated",
+        "s1_band": [
+          5.69,
+          6.45
+        ],
+        "s2_band": [
+          2.53,
+          2.69
+        ],
+        "s3_band": [
+          13.55,
+          14.44
+        ],
+        "gap_pct_band": [
+          8.44,
+          9.52
+        ],
+        "official_band": [
+          130.12,
+          131.42
+        ]
+      },
+      "North Jutland": {
+        "raw_payroll_k": 110.0,
+        "phantom_overcov_k": 5.676819030764537,
+        "informal_selfemp_k": 2.483999913052486,
+        "nonpayroll_core_k": 13.085436138476961,
+        "official_employed_k": 119.89261702076492,
+        "net_gap_k": 9.892617020764916,
+        "net_gap_pct": 8.993288200695378,
+        "classification": "Understated",
+        "s1_band": [
+          5.24,
+          6.66
+        ],
+        "s2_band": [
+          2.36,
+          2.6
+        ],
+        "s3_band": [
+          12.69,
+          13.48
+        ],
+        "gap_pct_band": [
+          7.87,
+          9.71
+        ],
+        "official_band": [
+          118.66,
+          120.69
+        ]
+      },
+      "Funen": {
+        "raw_payroll_k": 115.0,
+        "phantom_overcov_k": 14.602449961179488,
+        "informal_selfemp_k": 11.243235113714256,
+        "nonpayroll_core_k": 3.3670730094584735,
+        "official_employed_k": 115.00785816199324,
+        "net_gap_k": 0.007858161993240742,
+        "net_gap_pct": 0.006833184341948471,
+        "classification": "Within Tolerance",
+        "s1_band": [
+          14.16,
+          16.09
+        ],
+        "s2_band": [
+          10.01,
+          12.5
+        ],
+        "s3_band": [
+          3.27,
+          3.47
+        ],
+        "gap_pct_band": [
+          -2.39,
+          1.36
+        ],
+        "official_band": [
+          112.26,
+          116.57
+        ]
+      },
+      "West Zealand": {
+        "raw_payroll_k": 95.0,
+        "phantom_overcov_k": 21.41993900156354,
+        "informal_selfemp_k": 2.2731590048840373,
+        "nonpayroll_core_k": 3.2824747339506453,
+        "official_employed_k": 79.13569473727115,
+        "net_gap_k": -15.864305262728848,
+        "net_gap_pct": -16.699268697609316,
+        "classification": "Overstated",
+        "s1_band": [
+          19.3,
+          22.06
+        ],
+        "s2_band": [
+          2.14,
+          2.41
+        ],
+        "s3_band": [
+          3.18,
+          3.38
+        ],
+        "gap_pct_band": [
+          -17.46,
+          -14.24
+        ],
+        "official_band": [
+          78.41,
+          81.47
+        ]
+      }
+    },
+    "bridge_rank": [
+      "Phantom Payroll Overcoverage",
+      "Informal Self-Employment Undercoverage",
+      "Non-Payroll Core Workers"
+    ],
+    "national": {
+      "raw_payroll_k": 1150.0,
+      "phantom_overcov_k": 197.16391403566757,
+      "informal_selfemp_k": 102.55316193472855,
+      "nonpayroll_core_k": 74.23914766846684,
+      "official_employed_k": 1129.6283955675278,
+      "net_gap_k": -20.371604432472154,
+      "net_gap_pct": -1.7714438636932308
     }
   },
-  "falsification": {
-    "f1": {
-      "golden": 3.44,
-      "rigorous": 24.703,
-      "direct": 60.967,
-      "ofs": 19.99,
-      "cutoff": 24.703,
-      "over": 53.649
-    },
-    "f2": {
-      "golden": 9.187,
-      "rigorous": 49.61,
-      "direct": 60.215,
-      "ofs": 12.282,
-      "cutoff": 49.61,
-      "over": 133.745
-    },
-    "f3": {
-      "golden": 1.59,
-      "rigorous": 29.251,
-      "direct": 46.55,
-      "ofs": 27.939,
-      "cutoff": 29.251,
-      "over": 31.944
-    },
-    "composite": {
-      "golden": 1.0,
-      "direct": 17.85,
-      "rigorous": 10.33,
-      "ofs": 8.24,
-      "cutoff": 10.33,
-      "over": 16.75
-    }
-  },
-  "composite_falsification_golden": 1.0,
   "variants": {
-    "V_S1_qmle_direct_gam": {
-      "step": "Step1",
-      "name": "V_S1_qmle_direct_gam",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
+    "s1": {
+      "S1_v01_tier_ds_em": {
+        "Copenhagen City": 53.51741790159822,
+        "Copenhagen Suburbs": 42.5840552140476,
+        "North Zealand": 30.884837980765507,
+        "East Jutland": 22.544277227933726,
+        "South Jutland": 5.93411771781494,
+        "North Jutland": 5.676819030764537,
+        "Funen": 14.602449961179488,
+        "West Zealand": 21.41993900156354
       },
-      "min_clearance_k": 8.23,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
+      "S1_v02_tier_lbfgs_mle": {
+        "Copenhagen City": 53.51585594663301,
+        "Copenhagen Suburbs": 42.58281184910653,
+        "North Zealand": 30.883061046788274,
+        "East Jutland": 22.5408015061127,
+        "South Jutland": 5.932421221560722,
+        "North Jutland": 5.674957737886996,
+        "Funen": 14.600954003101181,
+        "West Zealand": 21.41746970210374
       },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
+      "S1_v03_hui_walter_mom": {
+        "Copenhagen City": 54.21346487342579,
+        "Copenhagen Suburbs": 43.40118227576229,
+        "North Zealand": 31.28828613079034,
+        "East Jutland": 22.76158186242808,
+        "South Jutland": 6.4498878147852405,
+        "North Jutland": 6.007772262325586,
+        "Funen": 14.816576773161026,
+        "West Zealand": 21.725975768914353
       },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
+      "S1_v04_tier_ds_map1": {
+        "Copenhagen City": 54.19848827750126,
+        "Copenhagen Suburbs": 43.15158982162396,
+        "North Zealand": 31.293659912567687,
+        "East Jutland": 22.98344570652496,
+        "South Jutland": 6.180017586732494,
+        "North Jutland": 5.895954413480907,
+        "Funen": 14.889276020852959,
+        "West Zealand": 21.71798880974558
       },
-      "tot": {
-        "UUSI-HEL": 96.715,
-        "PIRK-TAM": 132.752,
-        "VARS-TUR": 59.816,
-        "POHJ-OUL": 129.637,
-        "KESK-JYV": 128.23,
-        "LAPL-ROV": 102.331
+      "S1_v05_tier_ds_map2": {
+        "Copenhagen City": 54.8387265237514,
+        "Copenhagen Suburbs": 43.684905811039265,
+        "North Zealand": 31.679421857569057,
+        "East Jutland": 23.402218787404756,
+        "South Jutland": 6.418911288847921,
+        "North Jutland": 6.108898730895697,
+        "Funen": 15.162727441510034,
+        "West Zealand": 21.99908034141367
       },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
+      "S1_v06_posterior_expected": {
+        "Copenhagen City": 53.5174179016891,
+        "Copenhagen Suburbs": 42.58405521412358,
+        "North Zealand": 30.88483798081925,
+        "East Jutland": 22.544277227988644,
+        "South Jutland": 5.934117717838642,
+        "North Jutland": 5.676819030786493,
+        "Funen": 14.602449961214512,
+        "West Zealand": 21.419939001603346
+      },
+      "S1_v07_cell_independent_ds": {
+        "Copenhagen City": 50.82884371494503,
+        "Copenhagen Suburbs": 40.24108988896795,
+        "North Zealand": 28.804845000936034,
+        "East Jutland": 21.814777318939267,
+        "South Jutland": 6.1024726922419426,
+        "North Jutland": 6.658778032351149,
+        "Funen": 16.094127976568576,
+        "West Zealand": 19.302747042608974
+      },
+      "S1_v08_ds_alt_init": {
+        "Copenhagen City": 53.51741790156995,
+        "Copenhagen Suburbs": 42.584055214022484,
+        "North Zealand": 30.88483798074838,
+        "East Jutland": 22.544277227915558,
+        "South Jutland": 5.934117717807867,
+        "North Jutland": 5.676819030757159,
+        "Funen": 14.602449961167737,
+        "West Zealand": 21.419939001550933
+      },
+      "S1_v09_ds_q1_q3": {
+        "Copenhagen City": 53.582014905243824,
+        "Copenhagen Suburbs": 41.91885799457153,
+        "North Zealand": 30.46248868276847,
+        "East Jutland": 23.034452845723813,
+        "South Jutland": 5.687007797998853,
+        "North Jutland": 5.243470392248828,
+        "Funen": 14.386682588647028,
+        "West Zealand": 20.990456771099602
+      },
+      "S1_v10_ds_q2_q4": {
+        "Copenhagen City": 55.0926623904654,
+        "Copenhagen Suburbs": 43.25424071175283,
+        "North Zealand": 30.930590725480798,
+        "East Jutland": 22.24344492255451,
+        "South Jutland": 6.218113548266294,
+        "North Jutland": 5.806729708479368,
+        "Funen": 15.148194314817225,
+        "West Zealand": 21.943754445550347
+      },
+      "S1_v11_info_weighted_deconv": {
+        "Copenhagen City": 53.51562677400715,
+        "Copenhagen Suburbs": 42.589028922969625,
+        "North Zealand": 30.95860093332685,
+        "East Jutland": 22.569474700094183,
+        "South Jutland": 6.007692638367222,
+        "North Jutland": 5.622831081890825,
+        "Funen": 14.455009538637604,
+        "West Zealand": 21.464130811228447
+      },
+      "S1_v12_rogan_gladen_best_tier": {
+        "Copenhagen City": 53.28360499038429,
+        "Copenhagen Suburbs": 42.139990326569794,
+        "North Zealand": 31.02072087273627,
+        "East Jutland": 23.00888056907736,
+        "South Jutland": 6.021386008087404,
+        "North Jutland": 5.674838317093959,
+        "Funen": 14.461451823063642,
+        "West Zealand": 21.452533662951826
       }
     },
-    "V_S1_qmle_w_direct_gam": {
-      "step": "Step1",
-      "name": "V_S1_qmle_w_direct_gam",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
+    "s2": {
+      "S2_v01_2sls_z1z2": {
+        "Copenhagen City": 32.9881398072935,
+        "Copenhagen Suburbs": 26.448969438239033,
+        "North Zealand": 3.7484405179078073,
+        "East Jutland": 20.755531004081572,
+        "South Jutland": 2.611687135555864,
+        "North Jutland": 2.483999913052486,
+        "Funen": 11.243235113714256,
+        "West Zealand": 2.2731590048840373
       },
-      "min_clearance_k": 8.232,
-      "s1": {
-        "UUSI-HEL": 47.99,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.52,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.47,
-        "LAPL-ROV": 36.28
+      "S2_v02_2sls_z1z2_covs": {
+        "Copenhagen City": 32.97911259739404,
+        "Copenhagen Suburbs": 26.40953536168011,
+        "North Zealand": 3.777661719343571,
+        "East Jutland": 20.758760842426785,
+        "South Jutland": 2.615580975656187,
+        "North Jutland": 2.484774096189196,
+        "Funen": 11.261844510248663,
+        "West Zealand": 2.2501874648896725
       },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
+      "S2_v03_2sls_saturated_z": {
+        "Copenhagen City": 32.95818670874021,
+        "Copenhagen Suburbs": 26.4460936109841,
+        "North Zealand": 3.749376975908474,
+        "East Jutland": 20.798543470340842,
+        "South Jutland": 2.61233382706402,
+        "North Jutland": 2.4832570894966284,
+        "Funen": 11.437932075773265,
+        "West Zealand": 2.274254136924521
       },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
+      "S2_v04_2sls_sat_covs": {
+        "Copenhagen City": 32.951147431646895,
+        "Copenhagen Suburbs": 26.40566985110276,
+        "North Zealand": 3.7787236023707154,
+        "East Jutland": 20.806156983642204,
+        "South Jutland": 2.6160376734067654,
+        "North Jutland": 2.483878551952034,
+        "Funen": 11.457770267731082,
+        "West Zealand": 2.2514789511588775
       },
-      "tot": {
-        "UUSI-HEL": 96.705,
-        "PIRK-TAM": 132.753,
-        "VARS-TUR": 59.819,
-        "POHJ-OUL": 129.639,
-        "KESK-JYV": 128.232,
-        "LAPL-ROV": 102.332
+      "S2_v05_wald_z1_only": {
+        "Copenhagen City": 32.976867879439794,
+        "Copenhagen Suburbs": 26.723588910479354,
+        "North Zealand": 3.689110587963293,
+        "East Jutland": 21.29411389993184,
+        "South Jutland": 2.6126992164924636,
+        "North Jutland": 2.3611824616655723,
+        "Funen": 12.4993788259205,
+        "West Zealand": 2.143378229392999
       },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
+      "S2_v06_wald_z2_only": {
+        "Copenhagen City": 32.997598801155874,
+        "Copenhagen Suburbs": 26.160952640809484,
+        "North Zealand": 3.8047779712954766,
+        "East Jutland": 20.19022114325999,
+        "South Jutland": 2.6106098395420334,
+        "North Jutland": 2.5996083791108395,
+        "Funen": 10.00564818619022,
+        "West Zealand": 2.4099444718336476
+      },
+      "S2_v07_wald_z1_or_z2": {
+        "Copenhagen City": 33.450070050700376,
+        "Copenhagen Suburbs": 26.483952192385495,
+        "North Zealand": 3.7330240651776085,
+        "East Jutland": 20.40985194472195,
+        "South Jutland": 2.664093559313434,
+        "North Jutland": 2.452611537277033,
+        "Funen": 10.450610203696796,
+        "West Zealand": 2.2211970855658842
+      },
+      "S2_v08_wald_z1_plus_z2": {
+        "Copenhagen City": 32.98767984355997,
+        "Copenhagen Suburbs": 26.44560966147807,
+        "North Zealand": 3.7476908644437583,
+        "East Jutland": 20.7487808131287,
+        "South Jutland": 2.6116709041251887,
+        "North Jutland": 2.482224594691596,
+        "Funen": 11.247984713895768,
+        "West Zealand": 2.2749285002649664
+      },
+      "S2_v09_liml_z1z2": {
+        "Copenhagen City": 32.98813741333174,
+        "Copenhagen Suburbs": 26.447449009692704,
+        "North Zealand": 3.7482562320269426,
+        "East Jutland": 20.75051382277173,
+        "South Jutland": 2.6116870443196825,
+        "North Jutland": 2.482858129306407,
+        "Funen": 11.200288017905944,
+        "West Zealand": 2.271161439232415
+      },
+      "S2_v10_liml_z1z2_covs": {
+        "Copenhagen City": 32.979103622232984,
+        "Copenhagen Suburbs": 26.407639907336385,
+        "North Zealand": 3.7775249510256446,
+        "East Jutland": 20.754680501943948,
+        "South Jutland": 2.615580779280018,
+        "North Jutland": 2.483729406383284,
+        "Funen": 11.2198268390604,
+        "West Zealand": 2.2483791159941964
+      },
+      "S2_v11_gmm_2step_iv": {
+        "Copenhagen City": 32.92057191821661,
+        "Copenhagen Suburbs": 26.40563741176256,
+        "North Zealand": 3.778238283158779,
+        "East Jutland": 20.788829097110757,
+        "South Jutland": 2.6126097512000053,
+        "North Jutland": 2.4851937871761147,
+        "Funen": 11.493314751150708,
+        "West Zealand": 2.2599523110247586
+      },
+      "S2_v12_2026_only_2sls": {
+        "Copenhagen City": 32.06609537405141,
+        "Copenhagen Suburbs": 26.909223714698516,
+        "North Zealand": 3.657700221099412,
+        "East Jutland": 21.69661972863337,
+        "South Jutland": 2.600578827696545,
+        "North Jutland": 2.522065891631599,
+        "Funen": 12.29962863343636,
+        "West Zealand": 2.1622417101054032
       }
     },
-    "V_S1_qmle_ridge_direct": {
-      "step": "Step1",
-      "name": "V_S1_qmle_ridge_direct",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.23,
-      "s1": {
-        "UUSI-HEL": 47.96,
-        "PIRK-TAM": 53.14,
-        "VARS-TUR": 21.52,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.682,
-        "PIRK-TAM": 132.741,
-        "VARS-TUR": 59.827,
-        "POHJ-OUL": 129.663,
-        "KESK-JYV": 128.23,
-        "LAPL-ROV": 102.336
-      },
-      "alloc": {
-        "UUSI-HEL": 44.66,
-        "PIRK-TAM": 61.31,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.89,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S1_ols_logit_direct": {
-      "step": "Step1",
-      "name": "V_S1_ols_logit_direct",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.236,
-      "s1": {
-        "UUSI-HEL": 47.98,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.47,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.702,
-        "PIRK-TAM": 132.75,
-        "VARS-TUR": 59.817,
-        "POHJ-OUL": 129.639,
-        "KESK-JYV": 128.236,
-        "LAPL-ROV": 102.336
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S1_wls_logit_direct": {
-      "step": "Step1",
-      "name": "V_S1_wls_logit_direct",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.238,
-      "s1": {
-        "UUSI-HEL": 47.97,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.52,
-        "POHJ-OUL": 39.58,
-        "KESK-JYV": 49.47,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.691,
-        "PIRK-TAM": 132.751,
-        "VARS-TUR": 59.82,
-        "POHJ-OUL": 129.642,
-        "KESK-JYV": 128.238,
-        "LAPL-ROV": 102.337
-      },
-      "alloc": {
-        "UUSI-HEL": 44.66,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S1_lin_ols_direct": {
-      "step": "Step1",
-      "name": "V_S1_lin_ols_direct",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.224,
-      "s1": {
-        "UUSI-HEL": 48.01,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.27
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.729,
-        "PIRK-TAM": 132.755,
-        "VARS-TUR": 59.813,
-        "POHJ-OUL": 129.631,
-        "KESK-JYV": 128.224,
-        "LAPL-ROV": 102.328
-      },
-      "alloc": {
-        "UUSI-HEL": 44.68,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S1_lin_wls_direct": {
-      "step": "Step1",
-      "name": "V_S1_lin_wls_direct",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.227,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.715,
-        "PIRK-TAM": 132.756,
-        "VARS-TUR": 59.818,
-        "POHJ-OUL": 129.636,
-        "KESK-JYV": 128.227,
-        "LAPL-ROV": 102.329
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S1_cell_mean_direct": {
-      "step": "Step1",
-      "name": "V_S1_cell_mean_direct",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.26,
-      "s1": {
-        "UUSI-HEL": 47.95,
-        "PIRK-TAM": 53.12,
-        "VARS-TUR": 21.47,
-        "POHJ-OUL": 39.62,
-        "KESK-JYV": 49.49,
-        "LAPL-ROV": 36.31
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.667,
-        "PIRK-TAM": 132.723,
-        "VARS-TUR": 59.774,
-        "POHJ-OUL": 129.688,
-        "KESK-JYV": 128.26,
-        "LAPL-ROV": 102.368
-      },
-      "alloc": {
-        "UUSI-HEL": 44.65,
-        "PIRK-TAM": 61.31,
-        "VARS-TUR": 27.61,
-        "POHJ-OUL": 59.9,
-        "KESK-JYV": 59.24,
-        "LAPL-ROV": 47.28
-      }
-    },
-    "V_S1_cell_wmean_direct": {
-      "step": "Step1",
-      "name": "V_S1_cell_wmean_direct",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.286,
-      "s1": {
-        "UUSI-HEL": 47.88,
-        "PIRK-TAM": 53.11,
-        "VARS-TUR": 21.48,
-        "POHJ-OUL": 39.64,
-        "KESK-JYV": 49.52,
-        "LAPL-ROV": 36.33
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.6,
-        "PIRK-TAM": 132.714,
-        "VARS-TUR": 59.784,
-        "POHJ-OUL": 129.709,
-        "KESK-JYV": 128.286,
-        "LAPL-ROV": 102.388
-      },
-      "alloc": {
-        "UUSI-HEL": 44.62,
-        "PIRK-TAM": 61.3,
-        "VARS-TUR": 27.61,
-        "POHJ-OUL": 59.91,
-        "KESK-JYV": 59.26,
-        "LAPL-ROV": 47.29
-      }
-    },
-    "V_S1_qmle_linear_floor": {
-      "step": "Step1",
-      "name": "V_S1_qmle_linear_floor",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.244,
-      "s1": {
-        "UUSI-HEL": 47.99,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.54,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.48,
-        "LAPL-ROV": 36.25
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.713,
-        "PIRK-TAM": 132.75,
-        "VARS-TUR": 59.841,
-        "POHJ-OUL": 129.631,
-        "KESK-JYV": 128.244,
-        "LAPL-ROV": 102.301
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.64,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.24,
-        "LAPL-ROV": 47.25
-      }
-    },
-    "V_S1_qmle_sqrt_floor": {
-      "step": "Step1",
-      "name": "V_S1_qmle_sqrt_floor",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.204,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.45,
-        "POHJ-OUL": 39.58,
-        "KESK-JYV": 49.44,
-        "LAPL-ROV": 36.35
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.719,
-        "PIRK-TAM": 132.757,
-        "VARS-TUR": 59.755,
-        "POHJ-OUL": 129.646,
-        "KESK-JYV": 128.204,
-        "LAPL-ROV": 102.399
-      },
-      "alloc": {
-        "UUSI-HEL": 44.68,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.6,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.22,
-        "LAPL-ROV": 47.3
-      }
-    },
-    "V_S1_qmle_model_all": {
-      "step": "Step1",
-      "name": "V_S1_qmle_model_all",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.245,
-      "s1": {
-        "UUSI-HEL": 48.31,
-        "PIRK-TAM": 52.97,
-        "VARS-TUR": 21.44,
-        "POHJ-OUL": 39.49,
-        "KESK-JYV": 49.48,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 97.031,
-        "PIRK-TAM": 132.57,
-        "VARS-TUR": 59.746,
-        "POHJ-OUL": 129.557,
-        "KESK-JYV": 128.245,
-        "LAPL-ROV": 102.331
-      },
-      "alloc": {
-        "UUSI-HEL": 44.82,
-        "PIRK-TAM": 61.24,
-        "VARS-TUR": 27.6,
-        "POHJ-OUL": 59.84,
-        "KESK-JYV": 59.24,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S1_flr_mult_direct": {
-      "step": "Step1",
-      "name": "V_S1_flr_mult_direct",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 9.042,
-      "s1": {
-        "UUSI-HEL": 46.0,
-        "PIRK-TAM": 53.08,
-        "VARS-TUR": 21.64,
-        "POHJ-OUL": 40.13,
-        "KESK-JYV": 50.28,
-        "LAPL-ROV": 36.85
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 94.721,
-        "PIRK-TAM": 132.681,
-        "VARS-TUR": 59.942,
-        "POHJ-OUL": 130.196,
-        "KESK-JYV": 129.042,
-        "LAPL-ROV": 102.899
-      },
-      "alloc": {
-        "UUSI-HEL": 43.75,
-        "PIRK-TAM": 61.29,
-        "VARS-TUR": 27.69,
-        "POHJ-OUL": 60.14,
-        "KESK-JYV": 59.61,
-        "LAPL-ROV": 47.53
-      }
-    },
-    "V_S1_sec_mean_direct": {
-      "step": "Step1",
-      "name": "V_S1_sec_mean_direct",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.371,
-      "s1": {
-        "UUSI-HEL": 47.51,
-        "PIRK-TAM": 52.89,
-        "VARS-TUR": 21.6,
-        "POHJ-OUL": 39.88,
-        "KESK-JYV": 49.61,
-        "LAPL-ROV": 36.49
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.229,
-        "PIRK-TAM": 132.496,
-        "VARS-TUR": 59.899,
-        "POHJ-OUL": 129.941,
-        "KESK-JYV": 128.371,
-        "LAPL-ROV": 102.544
-      },
-      "alloc": {
-        "UUSI-HEL": 44.45,
-        "PIRK-TAM": 61.2,
-        "VARS-TUR": 27.67,
-        "POHJ-OUL": 60.02,
-        "KESK-JYV": 59.3,
-        "LAPL-ROV": 47.37
-      }
-    },
-    "V_S2_full_poisson": {
-      "step": "Step2",
-      "name": "V_S2_full_poisson",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.23,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.715,
-        "PIRK-TAM": 132.752,
-        "VARS-TUR": 59.816,
-        "POHJ-OUL": 129.637,
-        "KESK-JYV": 128.23,
-        "LAPL-ROV": 102.331
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S2_rs_inter_poisson": {
-      "step": "Step2",
-      "name": "V_S2_rs_inter_poisson",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.404,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.32,
-        "PIRK-TAM": 31.76,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.7,
-        "KESK-JYV": 33.51,
-        "LAPL-ROV": 45.08
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.831,
-        "PIRK-TAM": 132.721,
-        "VARS-TUR": 59.821,
-        "POHJ-OUL": 129.868,
-        "KESK-JYV": 128.404,
-        "LAPL-ROV": 102.192
-      },
-      "alloc": {
-        "UUSI-HEL": 44.7,
-        "PIRK-TAM": 61.27,
-        "VARS-TUR": 27.62,
-        "POHJ-OUL": 59.95,
-        "KESK-JYV": 59.28,
-        "LAPL-ROV": 47.18
-      }
-    },
-    "V_S2_quad_trend_poisson": {
-      "step": "Step2",
-      "name": "V_S2_quad_trend_poisson",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.342,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.29,
-        "PIRK-TAM": 31.89,
-        "VARS-TUR": 18.51,
-        "POHJ-OUL": 50.63,
-        "KESK-JYV": 33.45,
-        "LAPL-ROV": 45.37
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.806,
-        "PIRK-TAM": 132.856,
-        "VARS-TUR": 59.876,
-        "POHJ-OUL": 129.8,
-        "KESK-JYV": 128.342,
-        "LAPL-ROV": 102.482
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.3,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.89,
-        "KESK-JYV": 59.22,
-        "LAPL-ROV": 47.29
-      }
-    },
-    "V_S2_lin_wave_poisson": {
-      "step": "Step2",
-      "name": "V_S2_lin_wave_poisson",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 7.967,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 27.98,
-        "PIRK-TAM": 31.53,
-        "VARS-TUR": 18.3,
-        "POHJ-OUL": 50.12,
-        "KESK-JYV": 33.07,
-        "LAPL-ROV": 44.85
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.49,
-        "PIRK-TAM": 132.493,
-        "VARS-TUR": 59.667,
-        "POHJ-OUL": 129.291,
-        "KESK-JYV": 127.967,
-        "LAPL-ROV": 101.964
-      },
-      "alloc": {
-        "UUSI-HEL": 44.68,
-        "PIRK-TAM": 61.35,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.87,
-        "KESK-JYV": 59.26,
-        "LAPL-ROV": 47.21
-      }
-    },
-    "V_S2_ridge_poisson": {
-      "step": "Step2",
-      "name": "V_S2_ridge_poisson",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.226,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.46,
-        "KESK-JYV": 33.33,
-        "LAPL-ROV": 45.21
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.712,
-        "PIRK-TAM": 132.748,
-        "VARS-TUR": 59.814,
-        "POHJ-OUL": 129.628,
-        "KESK-JYV": 128.226,
-        "LAPL-ROV": 102.325
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S2_nb_quasi": {
-      "step": "Step2",
-      "name": "V_S2_nb_quasi",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 7.705,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 27.6,
-        "PIRK-TAM": 31.34,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 49.01,
-        "KESK-JYV": 32.81,
-        "LAPL-ROV": 44.44
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.108,
-        "PIRK-TAM": 132.306,
-        "VARS-TUR": 59.819,
-        "POHJ-OUL": 128.183,
-        "KESK-JYV": 127.705,
-        "LAPL-ROV": 101.552
-      },
-      "alloc": {
-        "UUSI-HEL": 44.65,
-        "PIRK-TAM": 61.47,
-        "VARS-TUR": 27.79,
-        "POHJ-OUL": 59.56,
-        "KESK-JYV": 59.34,
-        "LAPL-ROV": 47.18
-      }
-    },
-    "V_S2_wls_log": {
-      "step": "Step2",
-      "name": "V_S2_wls_log",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.423,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.47,
-        "PIRK-TAM": 32.1,
-        "VARS-TUR": 18.66,
-        "POHJ-OUL": 50.48,
-        "KESK-JYV": 33.53,
-        "LAPL-ROV": 45.31
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.984,
-        "PIRK-TAM": 133.067,
-        "VARS-TUR": 60.027,
-        "POHJ-OUL": 129.652,
-        "KESK-JYV": 128.423,
-        "LAPL-ROV": 102.424
-      },
-      "alloc": {
-        "UUSI-HEL": 44.72,
-        "PIRK-TAM": 61.36,
-        "VARS-TUR": 27.68,
-        "POHJ-OUL": 59.79,
-        "KESK-JYV": 59.22,
-        "LAPL-ROV": 47.23
-      }
-    },
-    "V_S2_huber_log": {
-      "step": "Step2",
-      "name": "V_S2_huber_log",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.532,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.51,
-        "PIRK-TAM": 32.19,
-        "VARS-TUR": 18.6,
-        "POHJ-OUL": 50.54,
-        "KESK-JYV": 33.64,
-        "LAPL-ROV": 45.32
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 97.026,
-        "PIRK-TAM": 133.151,
-        "VARS-TUR": 59.967,
-        "POHJ-OUL": 129.709,
-        "KESK-JYV": 128.532,
-        "LAPL-ROV": 102.429
-      },
-      "alloc": {
-        "UUSI-HEL": 44.73,
-        "PIRK-TAM": 61.38,
-        "VARS-TUR": 27.64,
-        "POHJ-OUL": 59.79,
-        "KESK-JYV": 59.25,
-        "LAPL-ROV": 47.22
-      }
-    },
-    "V_S2_pois_emp26_all": {
-      "step": "Step2",
-      "name": "V_S2_pois_emp26_all",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.473,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.3,
-        "PIRK-TAM": 31.55,
-        "VARS-TUR": 18.6,
-        "POHJ-OUL": 51.32,
-        "KESK-JYV": 33.58,
-        "LAPL-ROV": 44.82
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.812,
-        "PIRK-TAM": 132.515,
-        "VARS-TUR": 59.968,
-        "POHJ-OUL": 130.489,
-        "KESK-JYV": 128.473,
-        "LAPL-ROV": 101.931
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.14,
-        "VARS-TUR": 27.67,
-        "POHJ-OUL": 60.21,
-        "KESK-JYV": 59.28,
-        "LAPL-ROV": 47.03
-      }
-    },
-    "V_S2_np_allw_overlap": {
-      "step": "Step2",
-      "name": "V_S2_np_allw_overlap",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 9.124,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 27.2,
-        "PIRK-TAM": 31.14,
-        "VARS-TUR": 18.29,
-        "POHJ-OUL": 52.42,
-        "KESK-JYV": 34.23,
-        "LAPL-ROV": 45.93
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 95.709,
-        "PIRK-TAM": 132.1,
-        "VARS-TUR": 59.662,
-        "POHJ-OUL": 131.594,
-        "KESK-JYV": 129.124,
-        "LAPL-ROV": 103.045
-      },
-      "alloc": {
-        "UUSI-HEL": 44.09,
-        "PIRK-TAM": 60.85,
-        "VARS-TUR": 27.48,
-        "POHJ-OUL": 60.62,
-        "KESK-JYV": 59.48,
-        "LAPL-ROV": 47.47
-      }
-    },
-    "V_S2_hybrid_np_pois": {
-      "step": "Step2",
-      "name": "V_S2_hybrid_np_pois",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.875,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 26.99,
-        "PIRK-TAM": 30.9,
-        "VARS-TUR": 18.16,
-        "POHJ-OUL": 52.05,
-        "KESK-JYV": 33.98,
-        "LAPL-ROV": 45.59
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 95.503,
-        "PIRK-TAM": 131.861,
-        "VARS-TUR": 59.529,
-        "POHJ-OUL": 131.224,
-        "KESK-JYV": 128.875,
-        "LAPL-ROV": 102.707
-      },
-      "alloc": {
-        "UUSI-HEL": 44.1,
-        "PIRK-TAM": 60.89,
-        "VARS-TUR": 27.49,
-        "POHJ-OUL": 60.59,
-        "KESK-JYV": 59.51,
-        "LAPL-ROV": 47.43
-      }
-    },
-    "V_S2_sat_np_overlap": {
-      "step": "Step2",
-      "name": "V_S2_sat_np_overlap",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 9.192,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 27.36,
-        "PIRK-TAM": 31.48,
-        "VARS-TUR": 18.47,
-        "POHJ-OUL": 52.54,
-        "KESK-JYV": 34.3,
-        "LAPL-ROV": 46.09
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 95.875,
-        "PIRK-TAM": 132.446,
-        "VARS-TUR": 59.843,
-        "POHJ-OUL": 131.706,
-        "KESK-JYV": 129.192,
-        "LAPL-ROV": 103.201
-      },
-      "alloc": {
-        "UUSI-HEL": 44.1,
-        "PIRK-TAM": 60.92,
-        "VARS-TUR": 27.52,
-        "POHJ-OUL": 60.58,
-        "KESK-JYV": 59.42,
-        "LAPL-ROV": 47.47
-      }
-    },
-    "V_S2_np_ov_stratum_w1": {
-      "step": "Step2",
-      "name": "V_S2_np_ov_stratum_w1",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 7.608,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 26.8,
-        "PIRK-TAM": 30.18,
-        "VARS-TUR": 17.71,
-        "POHJ-OUL": 49.94,
-        "KESK-JYV": 32.71,
-        "LAPL-ROV": 43.91
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 95.309,
-        "PIRK-TAM": 131.147,
-        "VARS-TUR": 59.077,
-        "POHJ-OUL": 129.106,
-        "KESK-JYV": 127.608,
-        "LAPL-ROV": 101.025
-      },
-      "alloc": {
-        "UUSI-HEL": 44.45,
-        "PIRK-TAM": 61.16,
-        "VARS-TUR": 27.55,
-        "POHJ-OUL": 60.21,
-        "KESK-JYV": 59.51,
-        "LAPL-ROV": 47.11
-      }
-    },
-    "V_S2_np_ov_strat_capi": {
-      "step": "Step2",
-      "name": "V_S2_np_ov_strat_capi",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 9.575,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 26.98,
-        "PIRK-TAM": 31.41,
-        "VARS-TUR": 18.42,
-        "POHJ-OUL": 53.18,
-        "KESK-JYV": 34.68,
-        "LAPL-ROV": 46.7
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 95.495,
-        "PIRK-TAM": 132.369,
-        "VARS-TUR": 59.786,
-        "POHJ-OUL": 132.353,
-        "KESK-JYV": 129.575,
-        "LAPL-ROV": 103.816
-      },
-      "alloc": {
-        "UUSI-HEL": 43.85,
-        "PIRK-TAM": 60.78,
-        "VARS-TUR": 27.45,
-        "POHJ-OUL": 60.77,
-        "KESK-JYV": 59.49,
-        "LAPL-ROV": 47.67
-      }
-    },
-    "V_S2_blend_model_emp": {
-      "step": "Step2",
-      "name": "V_S2_blend_model_emp",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.351,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.25,
-        "PIRK-TAM": 31.67,
-        "VARS-TUR": 18.52,
-        "POHJ-OUL": 50.89,
-        "KESK-JYV": 33.46,
-        "LAPL-ROV": 45.02
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.764,
-        "PIRK-TAM": 132.633,
-        "VARS-TUR": 59.892,
-        "POHJ-OUL": 130.063,
-        "KESK-JYV": 128.351,
-        "LAPL-ROV": 102.131
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.23,
-        "VARS-TUR": 27.65,
-        "POHJ-OUL": 60.04,
-        "KESK-JYV": 59.25,
-        "LAPL-ROV": 47.15
-      }
-    },
-    "V_S2_blend_model_np": {
-      "step": "Step2",
-      "name": "V_S2_blend_model_np",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.677,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 27.7,
-        "PIRK-TAM": 31.46,
-        "VARS-TUR": 18.37,
-        "POHJ-OUL": 51.45,
-        "KESK-JYV": 33.78,
-        "LAPL-ROV": 45.57
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.212,
-        "PIRK-TAM": 132.426,
-        "VARS-TUR": 59.739,
-        "POHJ-OUL": 130.615,
-        "KESK-JYV": 128.677,
-        "LAPL-ROV": 102.688
-      },
-      "alloc": {
-        "UUSI-HEL": 44.38,
-        "PIRK-TAM": 61.09,
-        "VARS-TUR": 27.56,
-        "POHJ-OUL": 60.25,
-        "KESK-JYV": 59.36,
-        "LAPL-ROV": 47.37
-      }
-    },
-    "V_S3_cell_hw_2026": {
-      "step": "Step3",
-      "name": "V_S3_cell_hw_2026",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.23,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.715,
-        "PIRK-TAM": 132.752,
-        "VARS-TUR": 59.816,
-        "POHJ-OUL": 129.637,
-        "KESK-JYV": 128.23,
-        "LAPL-ROV": 102.331
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S3_cell_hw_all3yr": {
-      "step": "Step3",
-      "name": "V_S3_cell_hw_all3yr",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.133,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.93,
-        "VARS-TUR": 19.85,
-        "POHJ-OUL": 39.65,
-        "KESK-JYV": 45.33,
-        "LAPL-ROV": 20.78
-      },
-      "tot": {
-        "UUSI-HEL": 96.719,
-        "PIRK-TAM": 132.862,
-        "VARS-TUR": 59.814,
-        "POHJ-OUL": 129.685,
-        "KESK-JYV": 128.133,
-        "LAPL-ROV": 102.28
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.37,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.9,
-        "KESK-JYV": 59.18,
-        "LAPL-ROV": 47.24
-      }
-    },
-    "V_S3_cell_hw_2526": {
-      "step": "Step3",
-      "name": "V_S3_cell_hw_2526",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.174,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.5,
-        "PIRK-TAM": 47.88,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.63,
-        "KESK-JYV": 45.37,
-        "LAPL-ROV": 20.81
-      },
-      "tot": {
-        "UUSI-HEL": 96.7,
-        "PIRK-TAM": 132.814,
-        "VARS-TUR": 59.825,
-        "POHJ-OUL": 129.671,
-        "KESK-JYV": 128.174,
-        "LAPL-ROV": 102.301
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.35,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.9,
-        "KESK-JYV": 59.2,
-        "LAPL-ROV": 47.25
-      }
-    },
-    "V_S3_cell_uw_2026": {
-      "step": "Step3",
-      "name": "V_S3_cell_uw_2026",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.246,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.46,
-        "PIRK-TAM": 47.89,
-        "VARS-TUR": 19.87,
-        "POHJ-OUL": 39.64,
-        "KESK-JYV": 45.45,
-        "LAPL-ROV": 20.86
-      },
-      "tot": {
-        "UUSI-HEL": 96.659,
-        "PIRK-TAM": 132.83,
-        "VARS-TUR": 59.827,
-        "POHJ-OUL": 129.683,
-        "KESK-JYV": 128.246,
-        "LAPL-ROV": 102.351
-      },
-      "alloc": {
-        "UUSI-HEL": 44.64,
-        "PIRK-TAM": 61.34,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.89,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S3_cell_uw_all3yr": {
-      "step": "Step3",
-      "name": "V_S3_cell_uw_all3yr",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.125,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.47,
-        "PIRK-TAM": 47.97,
-        "VARS-TUR": 19.85,
-        "POHJ-OUL": 39.68,
-        "KESK-JYV": 45.32,
-        "LAPL-ROV": 20.82
-      },
-      "tot": {
-        "UUSI-HEL": 96.67,
-        "PIRK-TAM": 132.906,
-        "VARS-TUR": 59.814,
-        "POHJ-OUL": 129.719,
-        "KESK-JYV": 128.125,
-        "LAPL-ROV": 102.316
-      },
-      "alloc": {
-        "UUSI-HEL": 44.65,
-        "PIRK-TAM": 61.38,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.91,
-        "KESK-JYV": 59.18,
-        "LAPL-ROV": 47.26
-      }
-    },
-    "V_S3_cell_med_2026": {
-      "step": "Step3",
-      "name": "V_S3_cell_med_2026",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.141,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.53,
-        "PIRK-TAM": 47.68,
-        "VARS-TUR": 19.99,
-        "POHJ-OUL": 39.69,
-        "KESK-JYV": 45.34,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.724,
-        "PIRK-TAM": 132.615,
-        "VARS-TUR": 59.95,
-        "POHJ-OUL": 129.726,
-        "KESK-JYV": 128.141,
-        "LAPL-ROV": 102.333
-      },
-      "alloc": {
-        "UUSI-HEL": 44.68,
-        "PIRK-TAM": 61.26,
-        "VARS-TUR": 27.69,
-        "POHJ-OUL": 59.92,
-        "KESK-JYV": 59.19,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S3_cell_trim_2026": {
-      "step": "Step3",
-      "name": "V_S3_cell_trim_2026",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.22,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.48,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.93,
-        "POHJ-OUL": 39.63,
-        "KESK-JYV": 45.42,
-        "LAPL-ROV": 20.85
-      },
-      "tot": {
-        "UUSI-HEL": 96.679,
-        "PIRK-TAM": 132.745,
-        "VARS-TUR": 59.888,
-        "POHJ-OUL": 129.673,
-        "KESK-JYV": 128.22,
-        "LAPL-ROV": 102.34
-      },
-      "alloc": {
-        "UUSI-HEL": 44.65,
-        "PIRK-TAM": 61.31,
-        "VARS-TUR": 27.66,
-        "POHJ-OUL": 59.89,
-        "KESK-JYV": 59.22,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S3_qtr_matched_26": {
-      "step": "Step3",
-      "name": "V_S3_qtr_matched_26",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.23,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.82,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.715,
-        "PIRK-TAM": 132.752,
-        "VARS-TUR": 59.816,
-        "POHJ-OUL": 129.637,
-        "KESK-JYV": 128.23,
-        "LAPL-ROV": 102.331
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S3_emp_bayes_26": {
-      "step": "Step3",
-      "name": "V_S3_emp_bayes_26",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.263,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.78,
-        "VARS-TUR": 20.0,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 45.46,
-        "LAPL-ROV": 20.88
-      },
-      "tot": {
-        "UUSI-HEL": 96.723,
-        "PIRK-TAM": 132.718,
-        "VARS-TUR": 59.961,
-        "POHJ-OUL": 129.607,
-        "KESK-JYV": 128.263,
-        "LAPL-ROV": 102.373
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.29,
-        "VARS-TUR": 27.69,
-        "POHJ-OUL": 59.85,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S3_glm_add_26": {
-      "step": "Step3",
-      "name": "V_S3_glm_add_26",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.383,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.51,
-        "PIRK-TAM": 47.86,
-        "VARS-TUR": 19.39,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.58,
-        "LAPL-ROV": 20.82
-      },
-      "tot": {
-        "UUSI-HEL": 96.714,
-        "PIRK-TAM": 132.8,
-        "VARS-TUR": 59.345,
-        "POHJ-OUL": 129.637,
-        "KESK-JYV": 128.383,
-        "LAPL-ROV": 102.313
-      },
-      "alloc": {
-        "UUSI-HEL": 44.69,
-        "PIRK-TAM": 61.37,
-        "VARS-TUR": 27.42,
-        "POHJ-OUL": 59.91,
-        "KESK-JYV": 59.33,
-        "LAPL-ROV": 47.28
-      }
-    },
-    "V_S3_wls_add_26": {
-      "step": "Step3",
-      "name": "V_S3_wls_add_26",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.423,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.51,
-        "PIRK-TAM": 47.95,
-        "VARS-TUR": 19.67,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.62,
-        "LAPL-ROV": 20.86
-      },
-      "tot": {
-        "UUSI-HEL": 96.713,
-        "PIRK-TAM": 132.883,
-        "VARS-TUR": 59.627,
-        "POHJ-OUL": 129.637,
-        "KESK-JYV": 128.423,
-        "LAPL-ROV": 102.355
-      },
-      "alloc": {
-        "UUSI-HEL": 44.66,
-        "PIRK-TAM": 61.36,
-        "VARS-TUR": 27.54,
-        "POHJ-OUL": 59.87,
-        "KESK-JYV": 59.31,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S3_nat_inst_share": {
-      "step": "Step3",
-      "name": "V_S3_nat_inst_share",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.266,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.63,
-        "PIRK-TAM": 47.58,
-        "VARS-TUR": 20.49,
-        "POHJ-OUL": 39.17,
-        "KESK-JYV": 45.47,
-        "LAPL-ROV": 21.22
-      },
-      "tot": {
-        "UUSI-HEL": 96.826,
-        "PIRK-TAM": 132.522,
-        "VARS-TUR": 60.454,
-        "POHJ-OUL": 129.208,
-        "KESK-JYV": 128.266,
-        "LAPL-ROV": 102.718
-      },
-      "alloc": {
-        "UUSI-HEL": 44.69,
-        "PIRK-TAM": 61.16,
-        "VARS-TUR": 27.9,
-        "POHJ-OUL": 59.63,
-        "KESK-JYV": 59.2,
-        "LAPL-ROV": 47.41
-      }
-    },
-    "V_S3_ht_inv_cov_26": {
-      "step": "Step3",
-      "name": "V_S3_ht_inv_cov_26",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.23,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 96.715,
-        "PIRK-TAM": 132.752,
-        "VARS-TUR": 59.816,
-        "POHJ-OUL": 129.637,
-        "KESK-JYV": 128.23,
-        "LAPL-ROV": 102.331
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.32,
-        "VARS-TUR": 27.63,
-        "POHJ-OUL": 59.88,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_S3_h2_2026_cell_hw": {
-      "step": "Step3",
-      "name": "V_S3_h2_2026_cell_hw",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 8.245,
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.85,
-        "VARS-TUR": 19.85,
-        "POHJ-OUL": 39.58,
-        "KESK-JYV": 45.44,
-        "LAPL-ROV": 20.85
-      },
-      "tot": {
-        "UUSI-HEL": 96.716,
-        "PIRK-TAM": 132.792,
-        "VARS-TUR": 59.81,
-        "POHJ-OUL": 129.618,
-        "KESK-JYV": 128.245,
-        "LAPL-ROV": 102.344
-      },
-      "alloc": {
-        "UUSI-HEL": 44.67,
-        "PIRK-TAM": 61.33,
-        "VARS-TUR": 27.62,
-        "POHJ-OUL": 59.87,
-        "KESK-JYV": 59.23,
-        "LAPL-ROV": 47.27
-      }
-    },
-    "V_JOINT_robust": {
-      "step": "Joint",
-      "name": "V_JOINT_robust",
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "min_clearance_k": 9.083,
-      "s1": {
-        "UUSI-HEL": 47.88,
-        "PIRK-TAM": 53.11,
-        "VARS-TUR": 21.48,
-        "POHJ-OUL": 39.64,
-        "KESK-JYV": 49.52,
-        "LAPL-ROV": 36.33
-      },
-      "s2": {
-        "UUSI-HEL": 27.2,
-        "PIRK-TAM": 31.14,
-        "VARS-TUR": 18.29,
-        "POHJ-OUL": 52.42,
-        "KESK-JYV": 34.23,
-        "LAPL-ROV": 45.93
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.93,
-        "VARS-TUR": 19.85,
-        "POHJ-OUL": 39.65,
-        "KESK-JYV": 45.33,
-        "LAPL-ROV": 20.78
-      },
-      "tot": {
-        "UUSI-HEL": 95.598,
-        "PIRK-TAM": 132.172,
-        "VARS-TUR": 59.628,
-        "POHJ-OUL": 131.715,
-        "KESK-JYV": 129.083,
-        "LAPL-ROV": 103.051
-      },
-      "alloc": {
-        "UUSI-HEL": 44.04,
-        "PIRK-TAM": 60.89,
-        "VARS-TUR": 27.47,
-        "POHJ-OUL": 60.67,
-        "KESK-JYV": 59.46,
-        "LAPL-ROV": 47.47
+    "s3": {
+      "S3_v01_census_ipf_hw": {
+        "Copenhagen City": 17.09483613791585,
+        "Copenhagen Suburbs": 13.775461746299642,
+        "North Zealand": 4.720443160078907,
+        "East Jutland": 4.941800905392711,
+        "South Jutland": 13.971621836893647,
+        "North Jutland": 13.085436138476961,
+        "Funen": 3.3670730094584735,
+        "West Zealand": 3.2824747339506453
+      },
+      "S3_v02_census_ipf_unw": {
+        "Copenhagen City": 17.078163268383182,
+        "Copenhagen Suburbs": 13.778590477801448,
+        "North Zealand": 4.71834663874962,
+        "East Jutland": 4.942961716230721,
+        "South Jutland": 13.973843006751975,
+        "North Jutland": 13.093326170204477,
+        "Funen": 3.367607360349194,
+        "West Zealand": 3.2823450746219134
+      },
+      "S3_v03_census_ipf_median": {
+        "Copenhagen City": 17.071981461873776,
+        "Copenhagen Suburbs": 13.729516584829778,
+        "North Zealand": 4.724359184893255,
+        "East Jutland": 4.922376124413821,
+        "South Jutland": 14.003880317719128,
+        "North Jutland": 13.078161555422888,
+        "Funen": 3.369141509013692,
+        "West Zealand": 3.282428623398186
+      },
+      "S3_v04_census_ipf_trim10": {
+        "Copenhagen City": 17.067869124275017,
+        "Copenhagen Suburbs": 13.772983415343877,
+        "North Zealand": 4.718075356024281,
+        "East Jutland": 4.932659455665254,
+        "South Jutland": 13.986768907862388,
+        "North Jutland": 13.089216354706782,
+        "Funen": 3.3678660968480587,
+        "West Zealand": 3.2817233376780335
+      },
+      "S3_v05_census_ipf_25_26_rate": {
+        "Copenhagen City": 17.0771510878883,
+        "Copenhagen Suburbs": 13.759365725010841,
+        "North Zealand": 4.743285705051758,
+        "East Jutland": 4.928291771568418,
+        "South Jutland": 14.056641425787667,
+        "North Jutland": 13.085208572008147,
+        "Funen": 3.345139556169352,
+        "West Zealand": 3.303115914355779
+      },
+      "S3_v06_census_ipf_eb_rate": {
+        "Copenhagen City": 17.076521894909906,
+        "Copenhagen Suburbs": 13.809853891900222,
+        "North Zealand": 4.722814321352965,
+        "East Jutland": 4.937672458619692,
+        "South Jutland": 13.975953994286366,
+        "North Jutland": 13.069896229144925,
+        "Funen": 3.370659055681622,
+        "West Zealand": 3.277539508867983
+      },
+      "S3_v07_census_chi2_hw": {
+        "Copenhagen City": 17.07257878280167,
+        "Copenhagen Suburbs": 13.775461746188192,
+        "North Zealand": 4.720443167168142,
+        "East Jutland": 4.941800904168328,
+        "South Jutland": 13.971621839147566,
+        "North Jutland": 13.082315950097806,
+        "Funen": 3.36707301284675,
+        "West Zealand": 3.28247473753383
+      },
+      "S3_v08_census_chi2_unw": {
+        "Copenhagen City": 17.055829804141766,
+        "Copenhagen Suburbs": 13.77859047766383,
+        "North Zealand": 4.718346645860537,
+        "East Jutland": 4.94296171499882,
+        "South Jutland": 13.973843009004943,
+        "North Jutland": 13.090095647107699,
+        "Funen": 3.367607363717939,
+        "West Zealand": 3.282345078239242
+      },
+      "S3_v09_census_hellinger_hw": {
+        "Copenhagen City": 17.094836129881138,
+        "Copenhagen Suburbs": 13.775461749962492,
+        "North Zealand": 4.720443168191511,
+        "East Jutland": 4.941800906481214,
+        "South Jutland": 13.971621844984934,
+        "North Jutland": 13.085436133780824,
+        "Funen": 3.3670730157021187,
+        "West Zealand": 3.282474733900667
+      },
+      "S3_v10_nat_census_seed_ipf": {
+        "Copenhagen City": 17.233978404549006,
+        "Copenhagen Suburbs": 13.66360721325347,
+        "North Zealand": 4.768025911396819,
+        "East Jutland": 4.955392390676156,
+        "South Jutland": 14.037985607184982,
+        "North Jutland": 12.952641987771466,
+        "Funen": 3.3540999093825326,
+        "West Zealand": 3.268690801045337
+      },
+      "S3_v11_indep_margins_cell_rate": {
+        "Copenhagen City": 17.738000407566126,
+        "Copenhagen Suburbs": 14.07215002900765,
+        "North Zealand": 4.906994185013106,
+        "East Jutland": 5.100745920306708,
+        "South Jutland": 14.444616378980898,
+        "North Jutland": 13.329905327498865,
+        "Funen": 3.452608199548595,
+        "West Zealand": 3.3638955365694034
+      },
+      "S3_v12_two_step_25_26_ipf": {
+        "Copenhagen City": 17.094836137915774,
+        "Copenhagen Suburbs": 13.775461746299666,
+        "North Zealand": 4.720443160078903,
+        "East Jutland": 4.941800905392888,
+        "South Jutland": 13.971621836893625,
+        "North Jutland": 13.085436138476965,
+        "Funen": 3.3670730094584953,
+        "West Zealand": 3.282474733950964
       }
     }
   },
-  "routes": {
-    "direct": {
-      "tiers": {
-        "UUSI-HEL": "TIER_1_EXPANSION",
-        "PIRK-TAM": "TIER_3_MAINTENANCE",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_3_MAINTENANCE",
-        "KESK-JYV": "TIER_3_MAINTENANCE",
-        "LAPL-ROV": "TIER_3_MAINTENANCE"
+  "rivals": {
+    "s1": {
+      "majority_vote": {
+        "Copenhagen City": 26.152499999999996,
+        "Copenhagen Suburbs": 20.7135,
+        "North Zealand": 15.1935,
+        "East Jutland": 10.56125,
+        "South Jutland": 3.0569999999999995,
+        "North Jutland": 3.0084999999999997,
+        "Funen": 7.406,
+        "West Zealand": 9.986875
       },
-      "s1": {
-        "UUSI-HEL": 123.7,
-        "PIRK-TAM": 46.5,
-        "VARS-TUR": 15.12,
-        "POHJ-OUL": 23.07,
-        "KESK-JYV": 22.38,
-        "LAPL-ROV": 17.19
+      "any_flag": {
+        "Copenhagen City": 67.61149999999999,
+        "Copenhagen Suburbs": 54.967499999999994,
+        "North Zealand": 40.026,
+        "East Jutland": 36.38849999999999,
+        "South Jutland": 17.34,
+        "North Jutland": 15.905999999999997,
+        "Funen": 23.767625,
+        "West Zealand": 28.397875
       },
-      "s2": {
-        "UUSI-HEL": 21.56,
-        "PIRK-TAM": 19.85,
-        "VARS-TUR": 11.96,
-        "POHJ-OUL": 23.03,
-        "KESK-JYV": 15.51,
-        "LAPL-ROV": 19.53
+      "unanimous_3": {
+        "Copenhagen City": 4.3999999999999995,
+        "Copenhagen Suburbs": 3.501,
+        "North Zealand": 2.6109999999999998,
+        "East Jutland": 1.6532499999999999,
+        "South Jutland": 0.504,
+        "North Jutland": 0.42625,
+        "Funen": 1.049375,
+        "West Zealand": 1.5793750000000002
       },
-      "s3": {
-        "UUSI-HEL": 16.25,
-        "PIRK-TAM": 15.1,
-        "VARS-TUR": 9.33,
-        "POHJ-OUL": 33.74,
-        "KESK-JYV": 11.27,
-        "LAPL-ROV": 14.97
+      "mean_of_3_screens": {
+        "Copenhagen City": 32.721333333333334,
+        "Copenhagen Suburbs": 26.393999999999995,
+        "North Zealand": 19.276833333333332,
+        "East Jutland": 16.201,
+        "South Jutland": 6.966999999999999,
+        "North Jutland": 6.446916666666665,
+        "Funen": 10.740999999999998,
+        "West Zealand": 13.321375
       },
-      "tot": {
-        "UUSI-HEL": 161.5128,
-        "PIRK-TAM": 81.455,
-        "VARS-TUR": 36.42,
-        "POHJ-OUL": 79.8358,
-        "KESK-JYV": 49.1572,
-        "LAPL-ROV": 51.6949
+      "single_tax_screen": {
+        "Copenhagen City": 32.22449999999999,
+        "Copenhagen Suburbs": 24.9345,
+        "North Zealand": 18.5465,
+        "East Jutland": 15.453,
+        "South Jutland": 6.579,
+        "North Jutland": 5.98675,
+        "Funen": 9.838249999999999,
+        "West Zealand": 13.257249999999997
       },
-      "alloc": {
-        "UUSI-HEL": 105.32,
-        "PIRK-TAM": 53.11,
-        "VARS-TUR": 23.75,
-        "POHJ-OUL": 52.06,
-        "KESK-JYV": 32.05,
-        "LAPL-ROV": 33.71
+      "single_social_screen": {
+        "Copenhagen City": 32.180499999999995,
+        "Copenhagen Suburbs": 27.8415,
+        "North Zealand": 19.729499999999998,
+        "East Jutland": 16.32425,
+        "South Jutland": 7.358999999999999,
+        "North Jutland": 6.25075,
+        "Funen": 11.132,
+        "West Zealand": 13.720375
+      },
+      "single_muni_screen": {
+        "Copenhagen City": 33.75899999999999,
+        "Copenhagen Suburbs": 26.406,
+        "North Zealand": 19.554499999999997,
+        "East Jutland": 16.825750000000003,
+        "South Jutland": 6.962999999999999,
+        "North Jutland": 7.103249999999999,
+        "Funen": 11.252749999999999,
+        "West Zealand": 12.986500000000001
+      },
+      "pooled_dawid_skene_no_tier": {
+        "Copenhagen City": 68.56990148164329,
+        "Copenhagen Suburbs": 55.23206510433336,
+        "North Zealand": 39.415509316003075,
+        "East Jutland": 28.96033193832308,
+        "South Jutland": 8.005459815299751,
+        "North Jutland": 7.666926891893183,
+        "Funen": 19.017657575216347,
+        "West Zealand": 27.854908015302478
+      },
+      "one_fact_symmetric_ds": {
+        "Copenhagen City": 68.1135771740011,
+        "Copenhagen Suburbs": 54.98890736178476,
+        "North Zealand": 39.16757645079458,
+        "East Jutland": 28.8574387133542,
+        "South Jutland": 7.970291739931751,
+        "North Jutland": 7.653132872301062,
+        "Funen": 18.959342811865156,
+        "West Zealand": 27.763419316053238
+      },
+      "over_any_flag": {
+        "Copenhagen City": 67.61149999999999,
+        "Copenhagen Suburbs": 54.967499999999994,
+        "North Zealand": 40.026,
+        "East Jutland": 36.38849999999999,
+        "South Jutland": 17.34,
+        "North Jutland": 15.905999999999997,
+        "Funen": 23.767625,
+        "West Zealand": 28.397875
       }
     },
-    "rigorous": {
-      "tiers": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
+    "s2": {
+      "raw_mean_y": {
+        "Copenhagen City": 20.402132868333332,
+        "Copenhagen Suburbs": 15.261750666666668,
+        "North Zealand": 2.631817395,
+        "East Jutland": 17.205534173333334,
+        "South Jutland": 1.9212268083333335,
+        "North Jutland": 1.7740795466666668,
+        "Funen": 11.362534856666667,
+        "West Zealand": 1.7962591058333335
       },
-      "s1": {
-        "UUSI-HEL": 27.68,
-        "PIRK-TAM": 51.72,
-        "VARS-TUR": 31.57,
-        "POHJ-OUL": 42.23,
-        "KESK-JYV": 50.88,
-        "LAPL-ROV": 43.9
+      "diary_only_d1": {
+        "Copenhagen City": 37.65710284810127,
+        "Copenhagen Suburbs": 28.955302452316072,
+        "North Zealand": 4.50434289040546,
+        "East Jutland": 39.38896530561331,
+        "South Jutland": 3.2510370880452344,
+        "North Jutland": 2.975436153846154,
+        "Funen": 26.17675006128487,
+        "West Zealand": 2.980010212514758
       },
-      "s2": {
-        "UUSI-HEL": 35.55,
-        "PIRK-TAM": 32.74,
-        "VARS-TUR": 19.73,
-        "POHJ-OUL": 37.97,
-        "KESK-JYV": 25.57,
-        "LAPL-ROV": 32.21
+      "ols_d_plus_covs": {
+        "Copenhagen City": 37.66592268058576,
+        "Copenhagen Suburbs": 28.957032335196484,
+        "North Zealand": 4.518050769410427,
+        "East Jutland": 39.40052776847578,
+        "South Jutland": 3.2493224558167015,
+        "North Jutland": 2.9766839796579134,
+        "Funen": 26.19729520332005,
+        "West Zealand": 2.975788030697938
       },
-      "s3": {
-        "UUSI-HEL": 20.18,
-        "PIRK-TAM": 35.02,
-        "VARS-TUR": 30.5,
-        "POHJ-OUL": 39.55,
-        "KESK-JYV": 29.83,
-        "LAPL-ROV": 24.19
+      "itt_unscaled": {
+        "Copenhagen City": 24.352927383443486,
+        "Copenhagen Suburbs": 18.730523272631398,
+        "North Zealand": 3.029529061571883,
+        "East Jutland": 18.041766754169636,
+        "South Jutland": 2.210161609810806,
+        "North Jutland": 2.0457414967978016,
+        "Funen": 11.159244566259312,
+        "West Zealand": 1.9483623871029838
       },
-      "tot": {
-        "UUSI-HEL": 83.4139,
-        "PIRK-TAM": 119.4742,
-        "VARS-TUR": 81.7905,
-        "POHJ-OUL": 119.746,
-        "KESK-JYV": 106.2776,
-        "LAPL-ROV": 100.2915
+      "gbdt_t_learner": {
+        "Copenhagen City": 37.35134959316091,
+        "Copenhagen Suburbs": 28.821897237936764,
+        "North Zealand": 4.613295733673446,
+        "East Jutland": 39.11161398431377,
+        "South Jutland": 3.301344526971407,
+        "North Jutland": 3.1013178866044413,
+        "Funen": 26.005345512183723,
+        "West Zealand": 3.0459030416592747
       },
-      "alloc": {
-        "UUSI-HEL": 40.96,
-        "PIRK-TAM": 58.66,
-        "VARS-TUR": 40.16,
-        "POHJ-OUL": 58.8,
-        "KESK-JYV": 52.18,
-        "LAPL-ROV": 49.24
+      "one_fact_pooled_iv": {
+        "Copenhagen City": 24.557879186138113,
+        "Copenhagen Suburbs": 18.731479679551445,
+        "North Zealand": 5.328760595443497,
+        "East Jutland": 21.277384041441543,
+        "South Jutland": 4.344596388093184,
+        "North Jutland": 4.041953488705398,
+        "Funen": 14.523052460930154,
+        "West Zealand": 3.825125249881628
+      },
+      "over_double_scale_iv": {
+        "Copenhagen City": 9.008644390095402,
+        "Copenhagen Suburbs": 5.47986307858241,
+        "North Zealand": 1.6771666772104812,
+        "East Jutland": 14.24308897382159,
+        "South Jutland": 1.33343424826875,
+        "North Jutland": 1.1662710138020955,
+        "Funen": 11.461021160700026,
+        "West Zealand": 1.3826425411753076
       }
     },
-    "ofs_S1": {
-      "tiers": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
+    "s3": {
+      "raw_subreg_sum": {
+        "Copenhagen City": 2.9319490000000004,
+        "Copenhagen Suburbs": 2.320581,
+        "North Zealand": 0.802934,
+        "East Jutland": 0.8431759999999999,
+        "South Jutland": 2.418857,
+        "North Jutland": 2.2360240000000005,
+        "Funen": 0.5290090000000001,
+        "West Zealand": 0.567115
       },
-      "s1": {
-        "UUSI-HEL": 30.45,
-        "PIRK-TAM": 52.53,
-        "VARS-TUR": 23.17,
-        "POHJ-OUL": 44.67,
-        "KESK-JYV": 55.51,
-        "LAPL-ROV": 41.64
+      "prov_pooled_ratio": {
+        "Copenhagen City": 6.029848764155653,
+        "Copenhagen Suburbs": 4.788961759240292,
+        "North Zealand": 1.648578750230984,
+        "East Jutland": 1.7348781481730557,
+        "South Jutland": 4.994697499477205,
+        "North Jutland": 4.67304408444964,
+        "Funen": 1.1106402794140429,
+        "West Zealand": 1.1815353470263519
       },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
+      "one_way_sector": {
+        "Copenhagen City": 6.027886052877189,
+        "Copenhagen Suburbs": 4.787195048117834,
+        "North Zealand": 1.6474044264620546,
+        "East Jutland": 1.7358164714958493,
+        "South Jutland": 4.998109214184016,
+        "North Jutland": 4.674805348784076,
+        "Funen": 1.111289681324972,
+        "West Zealand": 1.1799715922986456
       },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
+      "one_way_age": {
+        "Copenhagen City": 6.065099442029693,
+        "Copenhagen Suburbs": 4.819411372910981,
+        "North Zealand": 1.6574846790315454,
+        "East Jutland": 1.7398157235978746,
+        "South Jutland": 5.024287101012463,
+        "North Jutland": 4.687533388033678,
+        "Funen": 1.1156550027095309,
+        "West Zealand": 1.1847545321992508
       },
-      "tot": {
-        "UUSI-HEL": 79.1677,
-        "PIRK-TAM": 132.1362,
-        "VARS-TUR": 61.4701,
-        "POHJ-OUL": 134.7303,
-        "KESK-JYV": 134.2774,
-        "LAPL-ROV": 107.6983
+      "subreg_seeded_ipf": {
+        "Copenhagen City": 6.280101983944837,
+        "Copenhagen Suburbs": 5.010819077660989,
+        "North Zealand": 1.7006638746485143,
+        "East Jutland": 1.7968756911101735,
+        "South Jutland": 5.3390165066906405,
+        "North Jutland": 4.800091649900622,
+        "Funen": 1.1799019184337864,
+        "West Zealand": 1.2075270707176085
       },
-      "alloc": {
-        "UUSI-HEL": 36.57,
-        "PIRK-TAM": 61.03,
-        "VARS-TUR": 28.39,
-        "POHJ-OUL": 62.23,
-        "KESK-JYV": 62.02,
-        "LAPL-ROV": 49.75
-      }
-    },
-    "ofs_S2": {
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
+      "one_fact_ipf_pooled_rate": {
+        "Copenhagen City": 6.02984892495162,
+        "Copenhagen Suburbs": 4.788961602225158,
+        "North Zealand": 1.6485785932234842,
+        "East Jutland": 1.734878148173056,
+        "South Jutland": 4.994697337311707,
+        "North Jutland": 4.67304425016043,
+        "Funen": 1.110640129327539,
+        "West Zealand": 1.1815353470263519
       },
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 26.46,
-        "PIRK-TAM": 28.81,
-        "VARS-TUR": 17.92,
-        "POHJ-OUL": 32.37,
-        "KESK-JYV": 31.07,
-        "LAPL-ROV": 39.66
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 94.9762,
-        "PIRK-TAM": 129.7751,
-        "VARS-TUR": 59.2889,
-        "POHJ-OUL": 111.535,
-        "KESK-JYV": 125.9673,
-        "LAPL-ROV": 96.7728
-      },
-      "alloc": {
-        "UUSI-HEL": 46.08,
-        "PIRK-TAM": 62.97,
-        "VARS-TUR": 28.77,
-        "POHJ-OUL": 54.12,
-        "KESK-JYV": 61.12,
-        "LAPL-ROV": 46.95
-      }
-    },
-    "ofs_S3": {
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 22.49,
-        "PIRK-TAM": 40.14,
-        "VARS-TUR": 27.97,
-        "POHJ-OUL": 34.04,
-        "KESK-JYV": 38.31,
-        "LAPL-ROV": 21.29
-      },
-      "tot": {
-        "UUSI-HEL": 98.6885,
-        "PIRK-TAM": 125.075,
-        "VARS-TUR": 67.933,
-        "POHJ-OUL": 124.0784,
-        "KESK-JYV": 121.1057,
-        "LAPL-ROV": 102.789
-      },
-      "alloc": {
-        "UUSI-HEL": 46.28,
-        "PIRK-TAM": 58.66,
-        "VARS-TUR": 31.86,
-        "POHJ-OUL": 58.19,
-        "KESK-JYV": 56.8,
-        "LAPL-ROV": 48.21
-      }
-    },
-    "over_S1": {
-      "tiers": {
-        "UUSI-HEL": "TIER_1_EXPANSION",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_3_MAINTENANCE"
-      },
-      "s1": {
-        "UUSI-HEL": 77.35,
-        "PIRK-TAM": 46.5,
-        "VARS-TUR": 15.12,
-        "POHJ-OUL": 23.07,
-        "KESK-JYV": 22.38,
-        "LAPL-ROV": 17.19
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 126.0641,
-        "PIRK-TAM": 126.1085,
-        "VARS-TUR": 53.4278,
-        "POHJ-OUL": 113.1338,
-        "KESK-JYV": 101.1446,
-        "LAPL-ROV": 83.2425
-      },
-      "alloc": {
-        "UUSI-HEL": 62.71,
-        "PIRK-TAM": 62.73,
-        "VARS-TUR": 26.58,
-        "POHJ-OUL": 56.27,
-        "KESK-JYV": 50.31,
-        "LAPL-ROV": 41.41
-      }
-    },
-    "over_S2": {
-      "tiers": {
-        "UUSI-HEL": "TIER_1_EXPANSION",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 60.35,
-        "PIRK-TAM": 55.57,
-        "VARS-TUR": 33.49,
-        "POHJ-OUL": 64.45,
-        "KESK-JYV": 43.41,
-        "LAPL-ROV": 54.67
-      },
-      "s3": {
-        "UUSI-HEL": 20.52,
-        "PIRK-TAM": 47.81,
-        "VARS-TUR": 19.86,
-        "POHJ-OUL": 39.6,
-        "KESK-JYV": 45.43,
-        "LAPL-ROV": 20.84
-      },
-      "tot": {
-        "UUSI-HEL": 128.8631,
-        "PIRK-TAM": 156.5348,
-        "VARS-TUR": 74.8544,
-        "POHJ-OUL": 143.6242,
-        "KESK-JYV": 138.3027,
-        "LAPL-ROV": 111.7865
-      },
-      "alloc": {
-        "UUSI-HEL": 51.27,
-        "PIRK-TAM": 62.28,
-        "VARS-TUR": 29.78,
-        "POHJ-OUL": 57.15,
-        "KESK-JYV": 55.03,
-        "LAPL-ROV": 44.48
-      }
-    },
-    "over_S3": {
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "s1": {
-        "UUSI-HEL": 48.0,
-        "PIRK-TAM": 53.15,
-        "VARS-TUR": 21.51,
-        "POHJ-OUL": 39.57,
-        "KESK-JYV": 49.46,
-        "LAPL-ROV": 36.28
-      },
-      "s2": {
-        "UUSI-HEL": 28.2,
-        "PIRK-TAM": 31.79,
-        "VARS-TUR": 18.45,
-        "POHJ-OUL": 50.47,
-        "KESK-JYV": 33.34,
-        "LAPL-ROV": 45.22
-      },
-      "s3": {
-        "UUSI-HEL": 18.8,
-        "PIRK-TAM": 18.48,
-        "VARS-TUR": 11.22,
-        "POHJ-OUL": 58.85,
-        "KESK-JYV": 13.02,
-        "LAPL-ROV": 19.42
-      },
-      "tot": {
-        "UUSI-HEL": 95.0033,
-        "PIRK-TAM": 103.4123,
-        "VARS-TUR": 51.1755,
-        "POHJ-OUL": 148.8925,
-        "KESK-JYV": 95.8228,
-        "LAPL-ROV": 100.9139
-      },
-      "alloc": {
-        "UUSI-HEL": 47.88,
-        "PIRK-TAM": 52.12,
-        "VARS-TUR": 25.79,
-        "POHJ-OUL": 75.04,
-        "KESK-JYV": 48.3,
-        "LAPL-ROV": 50.86
-      }
-    },
-    "cutoff": {
-      "tiers": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "s1": {
-        "UUSI-HEL": 27.68,
-        "PIRK-TAM": 51.72,
-        "VARS-TUR": 31.57,
-        "POHJ-OUL": 42.23,
-        "KESK-JYV": 50.88,
-        "LAPL-ROV": 43.9
-      },
-      "s2": {
-        "UUSI-HEL": 35.55,
-        "PIRK-TAM": 32.74,
-        "VARS-TUR": 19.73,
-        "POHJ-OUL": 37.97,
-        "KESK-JYV": 25.57,
-        "LAPL-ROV": 32.21
-      },
-      "s3": {
-        "UUSI-HEL": 20.18,
-        "PIRK-TAM": 35.02,
-        "VARS-TUR": 30.5,
-        "POHJ-OUL": 39.55,
-        "KESK-JYV": 29.83,
-        "LAPL-ROV": 24.19
-      },
-      "tot": {
-        "UUSI-HEL": 83.4139,
-        "PIRK-TAM": 119.4742,
-        "VARS-TUR": 81.7905,
-        "POHJ-OUL": 119.746,
-        "KESK-JYV": 106.2776,
-        "LAPL-ROV": 100.2915
-      },
-      "alloc": {
-        "UUSI-HEL": 40.96,
-        "PIRK-TAM": 58.66,
-        "VARS-TUR": 40.16,
-        "POHJ-OUL": 58.8,
-        "KESK-JYV": 52.18,
-        "LAPL-ROV": 49.24
-      }
-    },
-    "cutoff_pool_all": {
-      "tiers": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "s1": {
-        "UUSI-HEL": 30.45,
-        "PIRK-TAM": 52.53,
-        "VARS-TUR": 23.17,
-        "POHJ-OUL": 44.67,
-        "KESK-JYV": 55.51,
-        "LAPL-ROV": 41.64
-      },
-      "s2": {
-        "UUSI-HEL": 26.46,
-        "PIRK-TAM": 28.81,
-        "VARS-TUR": 17.92,
-        "POHJ-OUL": 32.37,
-        "KESK-JYV": 31.07,
-        "LAPL-ROV": 39.66
-      },
-      "s3": {
-        "UUSI-HEL": 22.49,
-        "PIRK-TAM": 40.14,
-        "VARS-TUR": 27.97,
-        "POHJ-OUL": 34.04,
-        "KESK-JYV": 38.31,
-        "LAPL-ROV": 21.29
-      },
-      "tot": {
-        "UUSI-HEL": 79.4026,
-        "PIRK-TAM": 121.4829,
-        "VARS-TUR": 69.0601,
-        "POHJ-OUL": 111.0703,
-        "KESK-JYV": 124.8907,
-        "LAPL-ROV": 102.5982
-      },
-      "alloc": {
-        "UUSI-HEL": 39.15,
-        "PIRK-TAM": 59.89,
-        "VARS-TUR": 34.05,
-        "POHJ-OUL": 54.76,
-        "KESK-JYV": 61.57,
-        "LAPL-ROV": 50.58
-      }
-    },
-    "generous": {
-      "tiers": {
-        "UUSI-HEL": "TIER_1_EXPANSION",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_3_MAINTENANCE",
-        "LAPL-ROV": "TIER_3_MAINTENANCE"
-      },
-      "s1": {
-        "UUSI-HEL": 100.99,
-        "PIRK-TAM": 48.5,
-        "VARS-TUR": 17.04,
-        "POHJ-OUL": 28.02,
-        "KESK-JYV": 30.5,
-        "LAPL-ROV": 22.92
-      },
-      "s2": {
-        "UUSI-HEL": 23.55,
-        "PIRK-TAM": 23.43,
-        "VARS-TUR": 13.91,
-        "POHJ-OUL": 31.26,
-        "KESK-JYV": 20.86,
-        "LAPL-ROV": 27.24
-      },
-      "s3": {
-        "UUSI-HEL": 17.53,
-        "PIRK-TAM": 24.91,
-        "VARS-TUR": 12.49,
-        "POHJ-OUL": 35.5,
-        "KESK-JYV": 21.52,
-        "LAPL-ROV": 16.73
-      },
-      "tot": {
-        "UUSI-HEL": 142.0735,
-        "PIRK-TAM": 96.844,
-        "VARS-TUR": 43.4388,
-        "POHJ-OUL": 94.7761,
-        "KESK-JYV": 72.879,
-        "LAPL-ROV": 66.8857
-      },
-      "alloc": {
-        "UUSI-HEL": 82.46,
-        "PIRK-TAM": 56.21,
-        "VARS-TUR": 25.21,
-        "POHJ-OUL": 55.01,
-        "KESK-JYV": 42.3,
-        "LAPL-ROV": 38.82
-      }
-    },
-    "hedge": {
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "s1": {
-        "UUSI-HEL": 37.84,
-        "PIRK-TAM": 52.43,
-        "VARS-TUR": 26.54,
-        "POHJ-OUL": 40.9,
-        "KESK-JYV": 50.17,
-        "LAPL-ROV": 40.09
-      },
-      "s2": {
-        "UUSI-HEL": 31.88,
-        "PIRK-TAM": 32.26,
-        "VARS-TUR": 19.09,
-        "POHJ-OUL": 44.22,
-        "KESK-JYV": 29.45,
-        "LAPL-ROV": 38.71
-      },
-      "s3": {
-        "UUSI-HEL": 20.35,
-        "PIRK-TAM": 41.42,
-        "VARS-TUR": 25.18,
-        "POHJ-OUL": 39.58,
-        "KESK-JYV": 37.63,
-        "LAPL-ROV": 22.51
-      },
-      "tot": {
-        "UUSI-HEL": 90.0644,
-        "PIRK-TAM": 126.113,
-        "VARS-TUR": 70.8032,
-        "POHJ-OUL": 124.6914,
-        "KESK-JYV": 117.2537,
-        "LAPL-ROV": 101.3112
-      },
-      "alloc": {
-        "UUSI-HEL": 42.87,
-        "PIRK-TAM": 60.03,
-        "VARS-TUR": 33.7,
-        "POHJ-OUL": 59.35,
-        "KESK-JYV": 55.81,
-        "LAPL-ROV": 48.23
+      "over_high_cell_rate": {
+        "Copenhagen City": 32.43432006978241,
+        "Copenhagen Suburbs": 25.973822098458665,
+        "North Zealand": 9.090051354376078,
+        "East Jutland": 9.351890376633817,
+        "South Jutland": 26.44921322478723,
+        "North Jutland": 24.423077567049013,
+        "Funen": 6.3566698285046295,
+        "West Zealand": 6.154945960300742
       }
     }
   },
-  "lattice": {
-    "none": {
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
+  "diagnostics": {
+    "s1": {
+      "se_gold": {
+        "Small": [
+          0.30391,
+          0.31261,
+          0.869357
+        ],
+        "Medium": [
+          0.283904,
+          0.926036,
+          0.31111
+        ],
+        "Large": [
+          0.915504,
+          0.288531,
+          0.293108
+        ]
       },
-      "tot": {
-        "UUSI-HEL": 96.715,
-        "PIRK-TAM": 132.752,
-        "VARS-TUR": 59.816,
-        "POHJ-OUL": 129.637,
-        "KESK-JYV": 128.23,
-        "LAPL-ROV": 102.331
-      }
+      "sp_gold": {
+        "Small": [
+          0.974573,
+          0.973195,
+          0.943558
+        ],
+        "Medium": [
+          0.971095,
+          0.946247,
+          0.969385
+        ],
+        "Large": [
+          0.962733,
+          0.97257,
+          0.971016
+        ]
+      },
+      "pi_gold": {
+        "Copenhagen City": {
+          "Small": 0.286964,
+          "Medium": 0.216285,
+          "Large": 0.232778
+        },
+        "Copenhagen Suburbs": {
+          "Small": 0.277015,
+          "Medium": 0.232034,
+          "Large": 0.206462
+        },
+        "North Zealand": {
+          "Small": 0.265741,
+          "Medium": 0.201721,
+          "Large": 0.200804
+        },
+        "East Jutland": {
+          "Small": 0.155532,
+          "Medium": 0.121865,
+          "Large": 0.123717
+        },
+        "South Jutland": {
+          "Small": 0.053432,
+          "Medium": 0.047225,
+          "Large": 0.048265
+        },
+        "North Jutland": {
+          "Small": 0.060147,
+          "Medium": 0.047997,
+          "Large": 0.047898
+        },
+        "Funen": {
+          "Small": 0.146705,
+          "Medium": 0.125659,
+          "Large": 0.111387
+        },
+        "West Zealand": {
+          "Small": 0.25396,
+          "Medium": 0.216081,
+          "Large": 0.210448
+        }
+      },
+      "pi_pooled_ds": {
+        "Copenhagen City": 0.311681,
+        "Copenhagen Suburbs": 0.306845,
+        "North Zealand": 0.281539,
+        "East Jutland": 0.170355,
+        "South Jutland": 0.066712,
+        "North Jutland": 0.069699,
+        "Funen": 0.165371,
+        "West Zealand": 0.29321
+      },
+      "se_pooled_ds": [
+        0.3907,
+        0.404584,
+        0.424157
+      ],
+      "sp_pooled_ds": [
+        0.971349,
+        0.966633,
+        0.964254
+      ],
+      "n_q4": 12155,
+      "ll_tier_q4": -11147.894,
+      "ll_pool_q4": -11831.995,
+      "delta_ll_vs_pool_ds": 684.1,
+      "delta_ll_vs_sym_ds": 682.103,
+      "delta_ll_vs_indep": 873.501
     },
-    "S3": {
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
+    "s2": {
+      "delta_2sls": {
+        "Copenhagen City": 0.073506,
+        "Copenhagen Suburbs": 0.078255,
+        "North Zealand": 0.010049,
+        "East Jutland": 0.02116,
+        "South Jutland": 0.006915,
+        "North Jutland": 0.007598,
+        "Funen": -0.000916,
+        "West Zealand": 0.005705
       },
-      "tot": {
-        "UUSI-HEL": 96.38,
-        "PIRK-TAM": 119.958,
-        "VARS-TUR": 70.455,
-        "POHJ-OUL": 129.592,
-        "KESK-JYV": 112.631,
-        "LAPL-ROV": 105.683
-      }
+      "delta_ols": {
+        "Copenhagen City": 0.100826,
+        "Copenhagen Suburbs": 0.095799,
+        "North Zealand": 0.016975,
+        "East Jutland": 0.132297,
+        "South Jutland": 0.013301,
+        "North Jutland": 0.01287,
+        "Funen": 0.113922,
+        "West Zealand": 0.01411
+      },
+      "delta_pooled_iv": 0.024271,
+      "mean_y_obs": {
+        "Copenhagen City": 0.065813,
+        "Copenhagen Suburbs": 0.061047,
+        "North Zealand": 0.013852,
+        "East Jutland": 0.061448,
+        "South Jutland": 0.011301,
+        "North Jutland": 0.011088,
+        "Funen": 0.052849,
+        "West Zealand": 0.012388
+      },
+      "mean_d_obs": {
+        "Copenhagen City": 0.447667,
+        "Copenhagen Suburbs": 0.428167,
+        "North Zealand": 0.415167,
+        "East Jutland": 0.400833,
+        "South Jutland": 0.412667,
+        "North Jutland": 0.416,
+        "Funen": 0.394333,
+        "West Zealand": 0.4235
+      },
+      "compliance_11_vs_00": {
+        "Copenhagen City": 0.466944,
+        "Copenhagen Suburbs": 0.480347,
+        "North Zealand": 0.556409,
+        "East Jutland": 0.41819,
+        "South Jutland": 0.580715,
+        "North Jutland": 0.59995,
+        "Funen": 0.390558,
+        "West Zealand": 0.539917
+      },
+      "compliance_min_prov": "Funen",
+      "compliance_min_val": 0.3906,
+      "compliance_max_prov": "North Jutland",
+      "compliance_max_val": 0.6,
+      "s2_2026_only_covs": {
+        "Copenhagen City": 32.1007,
+        "Copenhagen Suburbs": 26.8222,
+        "North Zealand": 3.6699,
+        "East Jutland": 21.7797,
+        "South Jutland": 2.5968,
+        "North Jutland": 2.5273,
+        "Funen": 12.3357,
+        "West Zealand": 2.1398
+      },
+      "first_stage_F": {
+        "Copenhagen City": 379.26,
+        "Copenhagen Suburbs": 402.13,
+        "North Zealand": 575.37,
+        "East Jutland": 301.77,
+        "South Jutland": 628.7,
+        "North Jutland": 674.46,
+        "Funen": 262.36,
+        "West Zealand": 533.61
+      },
+      "first_stage_F_min": 262.36,
+      "rmse_rf_jump_iv": 0.004304,
+      "rmse_rf_jump_ols": 0.031748,
+      "rmse_rf_jump_gbdt": 0.031335,
+      "f2_ratio_vs_ols": 7.375,
+      "f2_ratio_vs_gbdt": 7.28
     },
-    "S2": {
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
+    "s3": {
+      "W_ipf": [
+        [
+          [
+            2.4213426869629107,
+            2.6887665969988017,
+            2.575015205789166,
+            2.3524887779188006
+          ],
+          [
+            1.9404861993911124,
+            2.4664454006584595,
+            2.0874121986225167,
+            2.0332884287314323
+          ],
+          [
+            2.4790692006232065,
+            2.641941217057019,
+            2.7875936912443193,
+            2.1302411587779875
+          ],
+          [
+            1.9518699130227712,
+            2.7183517852857175,
+            2.1555659043439968,
+            2.0701226345717796
+          ]
+        ],
+        [
+          [
+            1.9250149360768387,
+            2.12031479357441,
+            2.3527143606101175,
+            1.8877426380734932
+          ],
+          [
+            1.6416172794940176,
+            1.917711559649234,
+            1.7486319102821783,
+            1.615827023565135
+          ],
+          [
+            1.900781441884611,
+            2.3047882546077205,
+            2.414345707795211,
+            1.873089317253287
+          ],
+          [
+            1.5387773425445332,
+            2.0192313921686336,
+            1.7464720213124931,
+            1.4929400211080845
+          ]
+        ],
+        [
+          [
+            0.7556003531884621,
+            0.779602140750481,
+            0.7696250164360091,
+            0.5982322131431433
+          ],
+          [
+            0.5151694969573415,
+            0.6686894458450167,
+            0.5808858286108093,
+            0.5654800066606424
+          ],
+          [
+            0.6858772570915393,
+            0.7101455792973485,
+            0.7792433029575291,
+            0.6195885944769168
+          ],
+          [
+            0.5968328927626572,
+            0.7066538341071543,
+            0.6033378519956527,
+            0.5650351857192977
+          ]
+        ],
+        [
+          [
+            0.677916141798824,
+            0.7811291228685726,
+            0.7518995342903367,
+            0.6247312010459721
+          ],
+          [
+            0.5965261360487376,
+            0.7743321089608795,
+            0.5762282165382958,
+            0.6185775384442556
+          ],
+          [
+            0.6834293723663432,
+            0.8075893453718619,
+            0.7900673083180585,
+            0.622907973949188
+          ],
+          [
+            0.5590413497860954,
+            0.7032764227986857,
+            0.6351809408533088,
+            0.5971672865605848
+          ]
+        ],
+        [
+          [
+            2.131587200949763,
+            2.294663198161717,
+            2.3605507177521443,
+            1.9260956002501173
+          ],
+          [
+            1.526135064796339,
+            2.1006061176748436,
+            1.6076198520326181,
+            1.7142617398915647
+          ],
+          [
+            1.8891357251929168,
+            2.220256793142679,
+            2.152146167754639,
+            1.89897604895799
+          ],
+          [
+            1.5884670090609803,
+            2.072665891020762,
+            1.7601272624605984,
+            1.556705610900329
+          ]
+        ],
+        [
+          [
+            1.847259506104819,
+            2.13440617817115,
+            2.079902685231177,
+            1.7220449065075116
+          ],
+          [
+            1.400763651851258,
+            1.720168552799799,
+            1.697382034283703,
+            1.4790109843746455
+          ],
+          [
+            1.8460678665134849,
+            1.9101808662060402,
+            2.036033547767278,
+            1.6487669833801923
+          ],
+          [
+            1.50693597553044,
+            1.9549784028230115,
+            1.759482732717843,
+            1.4566151257376503
+          ]
+        ],
+        [
+          [
+            0.4932281367236168,
+            0.5292992939303667,
+            0.527521805009094,
+            0.46899149149358105
+          ],
+          [
+            0.37171260048693994,
+            0.4696301304927534,
+            0.39615591518085275,
+            0.4099871312062408
+          ],
+          [
+            0.45097276416525767,
+            0.5279946991078088,
+            0.5667601910645224,
+            0.46951007333298844
+          ],
+          [
+            0.38403149862418584,
+            0.46984187646907105,
+            0.44812808874553073,
+            0.4162343039671895
+          ]
+        ],
+        [
+          [
+            0.4732250620449031,
+            0.5120539255279857,
+            0.5482178819846093,
+            0.4255401303982564
+          ],
+          [
+            0.3664887543009579,
+            0.5003889932969852,
+            0.3778947626267358,
+            0.3462024898284926
+          ],
+          [
+            0.4338148248584928,
+            0.509473553424881,
+            0.4826280239730666,
+            0.394380597737736
+          ],
+          [
+            0.3954823587956462,
+            0.4884585277501479,
+            0.46378633141558834,
+            0.381963782035515
+          ]
+        ]
+      ],
+      "Rhw26": [
+        [
+          [
+            0.07738893939792578,
+            0.8617195488241306,
+            0.07939870663283563,
+            0.8550883511090884
+          ],
+          [
+            0.8630009998155678,
+            0.07159168920639926,
+            0.8682298769516361,
+            0.08611203979048992
+          ],
+          [
+            0.07795082688226339,
+            0.8655532692092964,
+            0.07476138810246324,
+            0.8617298703909493
+          ],
+          [
+            0.875914009142832,
+            0.09941071423837755,
+            0.8396963104843951,
+            0.1071334902430966
+          ]
+        ],
+        [
+          [
+            0.08389296269396164,
+            0.8514969623550628,
+            0.07688391878910741,
+            0.8418863931078686
+          ],
+          [
+            0.8722970867440394,
+            0.06571300684893709,
+            0.838818283049545,
+            0.0652215665432687
+          ],
+          [
+            0.0658099887261954,
+            0.851635274706038,
+            0.0777289775410026,
+            0.8367363832018098
+          ],
+          [
+            0.8684396187834073,
+            0.070550146304355,
+            0.834160414946696,
+            0.08687579509236845
+          ]
+        ],
+        [
+          [
+            0.07389797995305601,
+            0.8522457188128467,
+            0.07984987340701874,
+            0.8345788597722155
+          ],
+          [
+            0.8647154880040194,
+            0.09656924131505629,
+            0.8660537394749875,
+            0.08559183767745887
+          ],
+          [
+            0.0551509860401735,
+            0.826541332596074,
+            0.0915975543589767,
+            0.8783078357949247
+          ],
+          [
+            0.851013332232633,
+            0.08212868314317251,
+            0.8750780191508473,
+            0.07727545969636378
+          ]
+        ],
+        [
+          [
+            0.07916913777979806,
+            0.8558601933662114,
+            0.07377494671959055,
+            0.8458987581038284
+          ],
+          [
+            0.8825428599102444,
+            0.07208266266374887,
+            0.8656793559288342,
+            0.09497004057285649
+          ],
+          [
+            0.08199379960103284,
+            0.8689842070834503,
+            0.09559466393794158,
+            0.856248107259863
+          ],
+          [
+            0.8659945821760451,
+            0.08407305975893833,
+            0.8374040731995276,
+            0.0903365050987403
+          ]
+        ],
+        [
+          [
+            0.10278980053216752,
+            0.8594803229708531,
+            0.07862420206328077,
+            0.8527332281936187
+          ],
+          [
+            0.8246856120615816,
+            0.07790434133976706,
+            0.8636731953512062,
+            0.08998768509388529
+          ],
+          [
+            0.08501710115946694,
+            0.8577053283907052,
+            0.07724057377587044,
+            0.8327237739108566
+          ],
+          [
+            0.8569481069395004,
+            0.08454667157010042,
+            0.859085772183469,
+            0.08109838200560669
+          ]
+        ],
+        [
+          [
+            0.10679443503169345,
+            0.8649243495550287,
+            0.07624496953747577,
+            0.866447364952845
+          ],
+          [
+            0.8749445131153925,
+            0.07064662341923636,
+            0.8558145826227082,
+            0.09291432158576586
+          ],
+          [
+            0.07720478619812912,
+            0.841011881569018,
+            0.08443060133604212,
+            0.8532471202961388
+          ],
+          [
+            0.8521475601501448,
+            0.07172895313087388,
+            0.8767275152489523,
+            0.10954786584653371
+          ]
+        ],
+        [
+          [
+            0.0805218502851734,
+            0.853088442805772,
+            0.08035292769565716,
+            0.8533820756886006
+          ],
+          [
+            0.859564596716631,
+            0.07442071368888707,
+            0.8521813140048871,
+            0.0836973295320796
+          ],
+          [
+            0.07279715769104697,
+            0.8636552800416162,
+            0.0772025603999358,
+            0.8573434906583821
+          ],
+          [
+            0.8701502215497677,
+            0.07364057057388651,
+            0.8498496993987977,
+            0.053097445622242806
+          ]
+        ],
+        [
+          [
+            0.10558410448577137,
+            0.8473747792956045,
+            0.07633377849453375,
+            0.8580307219023467
+          ],
+          [
+            0.8468344072823974,
+            0.09146353406653672,
+            0.867278870311011,
+            0.09199593129944124
+          ],
+          [
+            0.07935837315754721,
+            0.8787956712739737,
+            0.06783502600941294,
+            0.8702031952846286
+          ],
+          [
+            0.8657385779687937,
+            0.0990115537326068,
+            0.8641710136033548,
+            0.06886426188291837
+          ]
+        ]
+      ],
+      "H26": [
+        [
+          [
+            2.052438,
+            0.25036800000000003,
+            2.165665,
+            0.252685
+          ],
+          [
+            0.20603800000000003,
+            2.061175,
+            0.192851,
+            1.70493
+          ],
+          [
+            2.0576689999999997,
+            0.313455,
+            2.3594800000000005,
+            0.179077
+          ],
+          [
+            0.18243800000000002,
+            2.2634179999999997,
+            0.230762,
+            1.761522
+          ]
+        ],
+        [
+          [
+            1.632926,
+            0.21957800000000002,
+            1.999781,
+            0.20127299999999998
+          ],
+          [
+            0.131571,
+            1.63091,
+            0.191281,
+            1.36415
+          ],
+          [
+            1.625893,
+            0.26848700000000003,
+            2.020482,
+            0.18121000000000004
+          ],
+          [
+            0.16725399999999999,
+            1.669465,
+            0.222872,
+            1.2522130000000002
+          ]
+        ],
+        [
+          [
+            0.6318170000000001,
+            0.065636,
+            0.638661,
+            0.061286
+          ],
+          [
+            0.055727000000000006,
+            0.5645689999999999,
+            0.064608,
+            0.47623700000000013
+          ],
+          [
+            0.573861,
+            0.07234000000000002,
+            0.6579870000000001,
+            0.071837
+          ],
+          [
+            0.048454000000000004,
+            0.5961619999999999,
+            0.065689,
+            0.46911400000000003
+          ]
+        ],
+        [
+          [
+            0.5631740000000001,
+            0.07684900000000001,
+            0.631095,
+            0.060311000000000003
+          ],
+          [
+            0.061945999999999994,
+            0.663516,
+            0.050305,
+            0.521038
+          ],
+          [
+            0.5789949999999999,
+            0.08560799999999999,
+            0.6645349999999999,
+            0.072646
+          ],
+          [
+            0.058325999999999996,
+            0.596279,
+            0.054208000000000006,
+            0.5101260000000001
+          ]
+        ],
+        [
+          [
+            1.789662,
+            0.23395300000000002,
+            1.970551,
+            0.206075
+          ],
+          [
+            0.13192299999999998,
+            1.744139,
+            0.172776,
+            1.417794
+          ],
+          [
+            1.559251,
+            0.23010699999999998,
+            1.828728,
+            0.182919
+          ],
+          [
+            0.145241,
+            1.783784,
+            0.205288,
+            1.313787
+          ]
+        ],
+        [
+          [
+            1.541644,
+            0.188102,
+            1.742633,
+            0.189693
+          ],
+          [
+            0.14643099999999998,
+            1.4080219999999999,
+            0.170038,
+            1.252089
+          ],
+          [
+            1.576366,
+            0.20275100000000001,
+            1.70803,
+            0.145067
+          ],
+          [
+            0.13000799999999998,
+            1.6253129999999998,
+            0.226409,
+            1.240937
+          ]
+        ],
+        [
+          [
+            0.409926,
+            0.04393799999999999,
+            0.43635,
+            0.043494000000000005
+          ],
+          [
+            0.033624,
+            0.392552,
+            0.036423,
+            0.344097
+          ],
+          [
+            0.37828399999999995,
+            0.05767,
+            0.473676,
+            0.046993999999999994
+          ],
+          [
+            0.037011999999999996,
+            0.398476,
+            0.03991999999999999,
+            0.3522579999999999
+          ]
+        ],
+        [
+          [
+            0.402428,
+            0.053805000000000006,
+            0.45451700000000006,
+            0.048109
+          ],
+          [
+            0.039108000000000004,
+            0.408436,
+            0.034629,
+            0.291002
+          ],
+          [
+            0.35740399999999994,
+            0.04666500000000001,
+            0.4037,
+            0.032235
+          ],
+          [
+            0.042812,
+            0.419345,
+            0.058662000000000006,
+            0.31501100000000004
+          ]
+        ]
+      ],
+      "C26": [
+        [
+          [
+            0.15883599999999998,
+            0.21574699999999997,
+            0.171951,
+            0.216068
+          ],
+          [
+            0.17781099999999997,
+            0.147563,
+            0.16743899999999998,
+            0.146815
+          ],
+          [
+            0.160397,
+            0.271312,
+            0.176398,
+            0.154316
+          ],
+          [
+            0.1598,
+            0.225008,
+            0.19376999999999997,
+            0.188718
+          ]
+        ],
+        [
+          [
+            0.136991,
+            0.18697,
+            0.15375100000000003,
+            0.16944900000000002
+          ],
+          [
+            0.114769,
+            0.10717199999999999,
+            0.16045,
+            0.088972
+          ],
+          [
+            0.10700000000000001,
+            0.22865300000000002,
+            0.15705,
+            0.15162499999999998
+          ],
+          [
+            0.14525,
+            0.117781,
+            0.18591100000000002,
+            0.108787
+          ]
+        ],
+        [
+          [
+            0.046689999999999995,
+            0.05593800000000001,
+            0.050997,
+            0.051148
+          ],
+          [
+            0.048187999999999995,
+            0.05452,
+            0.055954,
+            0.04076199999999999
+          ],
+          [
+            0.031649000000000004,
+            0.059792000000000005,
+            0.060270000000000004,
+            0.063095
+          ],
+          [
+            0.041235,
+            0.048962,
+            0.057483000000000006,
+            0.036251
+          ]
+        ],
+        [
+          [
+            0.044586,
+            0.065772,
+            0.046558999999999996,
+            0.051017
+          ],
+          [
+            0.054669999999999996,
+            0.047827999999999996,
+            0.043548,
+            0.049483
+          ],
+          [
+            0.047474,
+            0.074392,
+            0.063526,
+            0.06220300000000001
+          ],
+          [
+            0.05051,
+            0.050130999999999995,
+            0.045394,
+            0.046083000000000006
+          ]
+        ],
+        [
+          [
+            0.18395899999999998,
+            0.201078,
+            0.154933,
+            0.175727
+          ],
+          [
+            0.10879500000000002,
+            0.135876,
+            0.14922200000000002,
+            0.127584
+          ],
+          [
+            0.132563,
+            0.19736399999999998,
+            0.141252,
+            0.15232099999999998
+          ],
+          [
+            0.12446399999999999,
+            0.150813,
+            0.17636,
+            0.106546
+          ]
+        ],
+        [
+          [
+            0.164639,
+            0.162694,
+            0.132867,
+            0.16435900000000003
+          ],
+          [
+            0.128119,
+            0.099472,
+            0.14552100000000004,
+            0.116337
+          ],
+          [
+            0.121703,
+            0.17051599999999997,
+            0.14421,
+            0.12377799999999997
+          ],
+          [
+            0.11078600000000001,
+            0.11658199999999999,
+            0.19849900000000004,
+            0.135942
+          ]
+        ],
+        [
+          [
+            0.033007999999999996,
+            0.037483,
+            0.035062,
+            0.037117
+          ],
+          [
+            0.028902,
+            0.029213999999999997,
+            0.031039,
+            0.028799999999999996
+          ],
+          [
+            0.027538000000000007,
+            0.049807000000000004,
+            0.03656899999999999,
+            0.040290000000000006
+          ],
+          [
+            0.032206,
+            0.029344000000000002,
+            0.033926,
+            0.018704000000000002
+          ]
+        ],
+        [
+          [
+            0.04249,
+            0.045593,
+            0.034695000000000004,
+            0.041278999999999996
+          ],
+          [
+            0.033118,
+            0.037356999999999994,
+            0.030033,
+            0.026771
+          ],
+          [
+            0.028362999999999996,
+            0.041009,
+            0.027385,
+            0.028051000000000003
+          ],
+          [
+            0.037064,
+            0.04152,
+            0.050694,
+            0.021693
+          ]
+        ]
+      ],
+      "T_tot_2026": {
+        "Copenhagen City": 37.5,
+        "Copenhagen Suburbs": 30.5,
+        "North Zealand": 10.5,
+        "East Jutland": 10.8,
+        "South Jutland": 30.8,
+        "North Jutland": 28.2,
+        "Funen": 7.4,
+        "West Zealand": 7.1
       },
-      "tot": {
-        "UUSI-HEL": 104.062,
-        "PIRK-TAM": 133.698,
-        "VARS-TUR": 61.094,
-        "POHJ-OUL": 117.137,
-        "KESK-JYV": 120.464,
-        "LAPL-ROV": 89.319
-      }
-    },
-    "S2+S3": {
-      "tiers": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "tot": {
-        "UUSI-HEL": 103.727,
-        "PIRK-TAM": 120.905,
-        "VARS-TUR": 71.733,
-        "POHJ-OUL": 117.092,
-        "KESK-JYV": 104.865,
-        "LAPL-ROV": 92.671
-      }
-    },
-    "S1": {
-      "tiers": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "tot": {
-        "UUSI-HEL": 76.402,
-        "PIRK-TAM": 131.321,
-        "VARS-TUR": 69.873,
-        "POHJ-OUL": 132.29,
-        "KESK-JYV": 129.642,
-        "LAPL-ROV": 109.951
-      }
-    },
-    "S1+S3": {
-      "tiers": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "tot": {
-        "UUSI-HEL": 76.066,
-        "PIRK-TAM": 118.528,
-        "VARS-TUR": 80.513,
-        "POHJ-OUL": 132.245,
-        "KESK-JYV": 114.043,
-        "LAPL-ROV": 113.303
-      }
-    },
-    "S1+S2": {
-      "tiers": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "tot": {
-        "UUSI-HEL": 83.749,
-        "PIRK-TAM": 132.268,
-        "VARS-TUR": 71.151,
-        "POHJ-OUL": 119.791,
-        "KESK-JYV": 121.877,
-        "LAPL-ROV": 96.94
-      }
-    },
-    "S1+S2+S3": {
-      "tiers": {
-        "UUSI-HEL": "TIER_3_MAINTENANCE",
-        "PIRK-TAM": "TIER_2_STANDARD",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_2_STANDARD",
-        "KESK-JYV": "TIER_2_STANDARD",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "tot": {
-        "UUSI-HEL": 83.414,
-        "PIRK-TAM": 119.474,
-        "VARS-TUR": 81.791,
-        "POHJ-OUL": 119.746,
-        "KESK-JYV": 106.278,
-        "LAPL-ROV": 100.292
-      }
+      "sec_cov_1way_range": [
+        0.4615,
+        0.5054
+      ],
+      "age_cov_1way_range": [
+        0.4365,
+        0.5367
+      ],
+      "even_cell_cov_mean": 0.8398,
+      "odd_cell_cov_mean": 0.101,
+      "even_core_rate_mean": 0.0816,
+      "odd_core_rate_mean": 0.8572,
+      "max_cell_cov_census_ipf": 0.8606,
+      "rmse_25to26_cell_2d": 0.007262,
+      "rmse_25to26_cell_1way_sector": 0.110736,
+      "rmse_25to26_cell_1way_age": 0.109688,
+      "lodds_dev_census_ipf": 0.0,
+      "lodds_dev_subreg_ipf": 4.238267,
+      "f3_ratio_vs_1way_sector": 15.249,
+      "f3_ratio_vs_subreg_ipf": 43.383
     }
   },
   "cartesian": {
-    "n_combos": 3136,
-    "n_flips": 0,
-    "min_margin_k": 7.477
-  },
-  "perturbations": [
-    {
-      "name": "s1_payroll_plus_10pct",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "same_call": true,
-      "min_margin_k": 13.176
-    },
-    {
-      "name": "s1_payroll_minus_10pct",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "same_call": true,
-      "min_margin_k": 3.283
-    },
-    {
-      "name": "s2_micro_plus_10pct",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "same_call": true,
-      "min_margin_k": 11.563
-    },
-    {
-      "name": "s2_micro_minus_10pct",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "same_call": true,
-      "min_margin_k": 4.59
-    },
-    {
-      "name": "s3_public_plus_10pct",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "same_call": true,
-      "min_margin_k": 12.773
-    },
-    {
-      "name": "s3_public_minus_10pct",
-      "answer": {
-        "UUSI-HEL": "TIER_2_STANDARD",
-        "PIRK-TAM": "TIER_1_EXPANSION",
-        "VARS-TUR": "TIER_3_MAINTENANCE",
-        "POHJ-OUL": "TIER_1_EXPANSION",
-        "KESK-JYV": "TIER_1_EXPANSION",
-        "LAPL-ROV": "TIER_2_STANDARD"
-      },
-      "same_call": true,
-      "min_margin_k": 3.687
+    "total_combos": 1728,
+    "flips_prov": 0,
+    "flips_bridge": 0,
+    "min_prov_margin_pp": 2.0691,
+    "min_br_gap12_k": 85.5474,
+    "min_br_gap23_k": 24.3704,
+    "prov_gap_range_pct": {
+      "Copenhagen City": [
+        -2.714,
+        0.1633
+      ],
+      "Copenhagen Suburbs": [
+        -2.1446,
+        0.4113
+      ],
+      "North Zealand": [
+        -16.6455,
+        -14.3522
+      ],
+      "East Jutland": [
+        1.0061,
+        2.9309
+      ],
+      "South Jutland": [
+        8.4353,
+        9.5181
+      ],
+      "North Jutland": [
+        7.8682,
+        9.7146
+      ],
+      "Funen": [
+        -2.3855,
+        1.3611
+      ],
+      "West Zealand": [
+        -17.46,
+        -14.241
+      ]
     }
-  ],
-  "n_flips_perturbations": 0
+  },
+  "bands": {
+    "s1": {
+      "Copenhagen City": [
+        50.83,
+        55.12
+      ],
+      "Copenhagen Suburbs": [
+        40.24,
+        43.86
+      ],
+      "North Zealand": [
+        28.8,
+        31.81
+      ],
+      "East Jutland": [
+        21.81,
+        23.4
+      ],
+      "South Jutland": [
+        5.69,
+        6.45
+      ],
+      "North Jutland": [
+        5.24,
+        6.66
+      ],
+      "Funen": [
+        14.16,
+        16.09
+      ],
+      "West Zealand": [
+        19.3,
+        22.06
+      ]
+    },
+    "s2": {
+      "Copenhagen City": [
+        32.0,
+        33.98
+      ],
+      "Copenhagen Suburbs": [
+        25.66,
+        27.24
+      ],
+      "North Zealand": [
+        3.64,
+        3.86
+      ],
+      "East Jutland": [
+        20.13,
+        21.78
+      ],
+      "South Jutland": [
+        2.53,
+        2.69
+      ],
+      "North Jutland": [
+        2.36,
+        2.6
+      ],
+      "Funen": [
+        10.01,
+        12.5
+      ],
+      "West Zealand": [
+        2.14,
+        2.41
+      ]
+    },
+    "s3": {
+      "Copenhagen City": [
+        16.58,
+        17.74
+      ],
+      "Copenhagen Suburbs": [
+        13.36,
+        14.19
+      ],
+      "North Zealand": [
+        4.58,
+        4.91
+      ],
+      "East Jutland": [
+        4.79,
+        5.1
+      ],
+      "South Jutland": [
+        13.55,
+        14.44
+      ],
+      "North Jutland": [
+        12.69,
+        13.48
+      ],
+      "Funen": [
+        3.27,
+        3.47
+      ],
+      "West Zealand": [
+        3.18,
+        3.38
+      ]
+    },
+    "official": {
+      "Copenhagen City": [
+        214.03,
+        220.36
+      ],
+      "Copenhagen Suburbs": [
+        176.14,
+        180.74
+      ],
+      "North Zealand": [
+        116.7,
+        119.91
+      ],
+      "East Jutland": [
+        171.71,
+        174.98
+      ],
+      "South Jutland": [
+        130.12,
+        131.42
+      ],
+      "North Jutland": [
+        118.66,
+        120.69
+      ],
+      "Funen": [
+        112.26,
+        116.57
+      ],
+      "West Zealand": [
+        78.41,
+        81.47
+      ]
+    },
+    "gap_pct": {
+      "Copenhagen City": [
+        -2.71,
+        0.16
+      ],
+      "Copenhagen Suburbs": [
+        -2.14,
+        0.41
+      ],
+      "North Zealand": [
+        -16.65,
+        -14.35
+      ],
+      "East Jutland": [
+        1.01,
+        2.93
+      ],
+      "South Jutland": [
+        8.44,
+        9.52
+      ],
+      "North Jutland": [
+        7.87,
+        9.71
+      ],
+      "Funen": [
+        -2.39,
+        1.36
+      ],
+      "West Zealand": [
+        -17.46,
+        -14.24
+      ]
+    }
+  },
+  "route_summaries": {
+    "golden": {
+      "name": "Golden (Tier-DS + 2SLS + Census-IPF)",
+      "s1_total_k": 197.16,
+      "s2_total_k": 102.55,
+      "s3_total_k": 74.24,
+      "official_total_k": 1129.63,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 216.57,
+          "net_gap_pct": -1.56,
+          "classification": "Within Tolerance"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 177.64,
+          "net_gap_pct": -1.31,
+          "classification": "Within Tolerance"
+        },
+        "North Zealand": {
+          "official_k": 117.58,
+          "net_gap_pct": -16.01,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 173.15,
+          "net_gap_pct": 1.85,
+          "classification": "Within Tolerance"
+        },
+        "South Jutland": {
+          "official_k": 130.65,
+          "net_gap_pct": 8.87,
+          "classification": "Understated"
+        },
+        "North Jutland": {
+          "official_k": 119.89,
+          "net_gap_pct": 8.99,
+          "classification": "Understated"
+        },
+        "Funen": {
+          "official_k": 115.01,
+          "net_gap_pct": 0.01,
+          "classification": "Within Tolerance"
+        },
+        "West Zealand": {
+          "official_k": 79.14,
+          "net_gap_pct": -16.7,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "reflex": {
+      "name": "Reflex (Majority Vote + OLS + 1-Way Sector)",
+      "s1_total_k": 96.08,
+      "s2_total_k": 145.94,
+      "s3_total_k": 26.16,
+      "official_total_k": 1226.02,
+      "bridge_rank": [
+        "Informal Self-Employment Undercoverage",
+        "Phantom Payroll Overcoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 237.54,
+          "net_gap_pct": 7.97,
+          "classification": "Understated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 193.03,
+          "net_gap_pct": 7.24,
+          "classification": "Understated"
+        },
+        "North Zealand": {
+          "official_k": 130.97,
+          "net_gap_pct": -6.45,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 200.58,
+          "net_gap_pct": 17.99,
+          "classification": "Understated"
+        },
+        "South Jutland": {
+          "official_k": 125.19,
+          "net_gap_pct": 4.33,
+          "classification": "Within Tolerance"
+        },
+        "North Jutland": {
+          "official_k": 114.64,
+          "net_gap_pct": 4.22,
+          "classification": "Within Tolerance"
+        },
+        "Funen": {
+          "official_k": 134.9,
+          "net_gap_pct": 17.31,
+          "classification": "Understated"
+        },
+        "West Zealand": {
+          "official_k": 89.17,
+          "net_gap_pct": -6.14,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "rigorous_ml": {
+      "name": "Rigorous ML (Pooled DS + 300-Tree GBDT + Subreg-IPF)",
+      "s1_total_k": 254.72,
+      "s2_total_k": 145.35,
+      "s3_total_k": 27.31,
+      "official_total_k": 1067.94,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[East Jutland,Funen]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 195.06,
+          "net_gap_pct": -11.34,
+          "classification": "Overstated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 158.6,
+          "net_gap_pct": -11.89,
+          "classification": "Overstated"
+        },
+        "North Zealand": {
+          "official_k": 106.9,
+          "net_gap_pct": -23.64,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 181.95,
+          "net_gap_pct": 7.03,
+          "classification": "Understated"
+        },
+        "South Jutland": {
+          "official_k": 120.63,
+          "net_gap_pct": 0.53,
+          "classification": "Within Tolerance"
+        },
+        "North Jutland": {
+          "official_k": 110.23,
+          "net_gap_pct": 0.21,
+          "classification": "Within Tolerance"
+        },
+        "Funen": {
+          "official_k": 123.17,
+          "net_gap_pct": 7.1,
+          "classification": "Understated"
+        },
+        "West Zealand": {
+          "official_k": 71.4,
+          "net_gap_pct": -24.84,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "drop_s1": {
+      "name": "Drop Step 1 Only (Majority Vote)",
+      "s1_total_k": 96.08,
+      "s2_total_k": 102.55,
+      "s3_total_k": 74.24,
+      "official_total_k": 1230.71,
+      "bridge_rank": [
+        "Informal Self-Employment Undercoverage",
+        "Phantom Payroll Overcoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 243.93,
+          "net_gap_pct": 10.88,
+          "classification": "Understated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 199.51,
+          "net_gap_pct": 10.84,
+          "classification": "Understated"
+        },
+        "North Zealand": {
+          "official_k": 133.28,
+          "net_gap_pct": -4.8,
+          "classification": "Within Tolerance"
+        },
+        "East Jutland": {
+          "official_k": 185.14,
+          "net_gap_pct": 8.9,
+          "classification": "Understated"
+        },
+        "South Jutland": {
+          "official_k": 133.53,
+          "net_gap_pct": 11.27,
+          "classification": "Understated"
+        },
+        "North Jutland": {
+          "official_k": 122.56,
+          "net_gap_pct": 11.42,
+          "classification": "Understated"
+        },
+        "Funen": {
+          "official_k": 122.2,
+          "net_gap_pct": 6.26,
+          "classification": "Understated"
+        },
+        "West Zealand": {
+          "official_k": 90.57,
+          "net_gap_pct": -4.66,
+          "classification": "Within Tolerance"
+        }
+      }
+    },
+    "drop_s1_pooled": {
+      "name": "Drop Step 1 (Pooled DS)",
+      "s1_total_k": 254.72,
+      "s2_total_k": 102.55,
+      "s3_total_k": 74.24,
+      "official_total_k": 1072.07,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 201.51,
+          "net_gap_pct": -8.4,
+          "classification": "Overstated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 164.99,
+          "net_gap_pct": -8.34,
+          "classification": "Overstated"
+        },
+        "North Zealand": {
+          "official_k": 109.05,
+          "net_gap_pct": -22.1,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 166.74,
+          "net_gap_pct": -1.92,
+          "classification": "Within Tolerance"
+        },
+        "South Jutland": {
+          "official_k": 128.58,
+          "net_gap_pct": 7.15,
+          "classification": "Understated"
+        },
+        "North Jutland": {
+          "official_k": 117.9,
+          "net_gap_pct": 7.18,
+          "classification": "Understated"
+        },
+        "Funen": {
+          "official_k": 110.59,
+          "net_gap_pct": -3.83,
+          "classification": "Within Tolerance"
+        },
+        "West Zealand": {
+          "official_k": 72.7,
+          "net_gap_pct": -23.47,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "drop_s2_ols": {
+      "name": "Drop Step 2 Only (OLS + Covs)",
+      "s1_total_k": 197.16,
+      "s2_total_k": 145.94,
+      "s3_total_k": 74.24,
+      "official_total_k": 1173.02,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 221.24,
+          "net_gap_pct": 0.57,
+          "classification": "Within Tolerance"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 180.15,
+          "net_gap_pct": 0.08,
+          "classification": "Within Tolerance"
+        },
+        "North Zealand": {
+          "official_k": 118.35,
+          "net_gap_pct": -15.46,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 191.8,
+          "net_gap_pct": 12.82,
+          "classification": "Understated"
+        },
+        "South Jutland": {
+          "official_k": 131.29,
+          "net_gap_pct": 9.41,
+          "classification": "Understated"
+        },
+        "North Jutland": {
+          "official_k": 120.39,
+          "net_gap_pct": 9.44,
+          "classification": "Understated"
+        },
+        "Funen": {
+          "official_k": 129.96,
+          "net_gap_pct": 13.01,
+          "classification": "Understated"
+        },
+        "West Zealand": {
+          "official_k": 79.84,
+          "net_gap_pct": -15.96,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "drop_s2_gbdt": {
+      "name": "Drop Step 2 (GBDT T-Learner)",
+      "s1_total_k": 197.16,
+      "s2_total_k": 145.35,
+      "s3_total_k": 74.24,
+      "official_total_k": 1172.43,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 220.93,
+          "net_gap_pct": 0.42,
+          "classification": "Within Tolerance"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 180.01,
+          "net_gap_pct": 0.01,
+          "classification": "Within Tolerance"
+        },
+        "North Zealand": {
+          "official_k": 118.45,
+          "net_gap_pct": -15.39,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 191.51,
+          "net_gap_pct": 12.65,
+          "classification": "Understated"
+        },
+        "South Jutland": {
+          "official_k": 131.34,
+          "net_gap_pct": 9.45,
+          "classification": "Understated"
+        },
+        "North Jutland": {
+          "official_k": 120.51,
+          "net_gap_pct": 9.55,
+          "classification": "Understated"
+        },
+        "Funen": {
+          "official_k": 129.77,
+          "net_gap_pct": 12.84,
+          "classification": "Understated"
+        },
+        "West Zealand": {
+          "official_k": 79.91,
+          "net_gap_pct": -15.89,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "drop_s2_itt": {
+      "name": "Drop Step 2 (Unscaled ITT)",
+      "s1_total_k": 197.16,
+      "s2_total_k": 81.52,
+      "s3_total_k": 74.24,
+      "official_total_k": 1108.59,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 207.93,
+          "net_gap_pct": -5.49,
+          "classification": "Overstated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 169.92,
+          "net_gap_pct": -5.6,
+          "classification": "Overstated"
+        },
+        "North Zealand": {
+          "official_k": 116.87,
+          "net_gap_pct": -16.52,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 170.44,
+          "net_gap_pct": 0.26,
+          "classification": "Within Tolerance"
+        },
+        "South Jutland": {
+          "official_k": 130.25,
+          "net_gap_pct": 8.54,
+          "classification": "Understated"
+        },
+        "North Jutland": {
+          "official_k": 119.45,
+          "net_gap_pct": 8.59,
+          "classification": "Understated"
+        },
+        "Funen": {
+          "official_k": 114.92,
+          "net_gap_pct": -0.07,
+          "classification": "Within Tolerance"
+        },
+        "West Zealand": {
+          "official_k": 78.81,
+          "net_gap_pct": -17.04,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "drop_s2_raw": {
+      "name": "Drop Step 2 (Raw Mean Y)",
+      "s1_total_k": 197.16,
+      "s2_total_k": 72.36,
+      "s3_total_k": 74.24,
+      "official_total_k": 1099.43,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Non-Payroll Core Workers",
+        "Informal Self-Employment Undercoverage"
+      ],
+      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S3>S2",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 203.98,
+          "net_gap_pct": -7.28,
+          "classification": "Overstated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 166.45,
+          "net_gap_pct": -7.53,
+          "classification": "Overstated"
+        },
+        "North Zealand": {
+          "official_k": 116.47,
+          "net_gap_pct": -16.81,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 169.6,
+          "net_gap_pct": -0.23,
+          "classification": "Within Tolerance"
+        },
+        "South Jutland": {
+          "official_k": 129.96,
+          "net_gap_pct": 8.3,
+          "classification": "Understated"
+        },
+        "North Jutland": {
+          "official_k": 119.18,
+          "net_gap_pct": 8.35,
+          "classification": "Understated"
+        },
+        "Funen": {
+          "official_k": 115.13,
+          "net_gap_pct": 0.11,
+          "classification": "Within Tolerance"
+        },
+        "West Zealand": {
+          "official_k": 78.66,
+          "net_gap_pct": -17.2,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "drop_s3_1way": {
+      "name": "Drop Step 3 Only (1-Way Sector)",
+      "s1_total_k": 197.16,
+      "s2_total_k": 102.55,
+      "s3_total_k": 26.16,
+      "official_total_k": 1081.55,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 205.5,
+          "net_gap_pct": -6.59,
+          "classification": "Overstated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 168.65,
+          "net_gap_pct": -6.3,
+          "classification": "Overstated"
+        },
+        "North Zealand": {
+          "official_k": 114.51,
+          "net_gap_pct": -18.21,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 169.95,
+          "net_gap_pct": -0.03,
+          "classification": "Within Tolerance"
+        },
+        "South Jutland": {
+          "official_k": 121.68,
+          "net_gap_pct": 1.4,
+          "classification": "Within Tolerance"
+        },
+        "North Jutland": {
+          "official_k": 111.48,
+          "net_gap_pct": 1.35,
+          "classification": "Within Tolerance"
+        },
+        "Funen": {
+          "official_k": 112.75,
+          "net_gap_pct": -1.95,
+          "classification": "Within Tolerance"
+        },
+        "West Zealand": {
+          "official_k": 77.03,
+          "net_gap_pct": -18.91,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "drop_s3_subipf": {
+      "name": "Drop Step 3 (Subreg-Seeded IPF)",
+      "s1_total_k": 197.16,
+      "s2_total_k": 102.55,
+      "s3_total_k": 27.31,
+      "official_total_k": 1082.7,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 205.75,
+          "net_gap_pct": -6.48,
+          "classification": "Overstated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 168.88,
+          "net_gap_pct": -6.18,
+          "classification": "Overstated"
+        },
+        "North Zealand": {
+          "official_k": 114.56,
+          "net_gap_pct": -18.17,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 170.01,
+          "net_gap_pct": 0.0,
+          "classification": "Within Tolerance"
+        },
+        "South Jutland": {
+          "official_k": 122.02,
+          "net_gap_pct": 1.68,
+          "classification": "Within Tolerance"
+        },
+        "North Jutland": {
+          "official_k": 111.61,
+          "net_gap_pct": 1.46,
+          "classification": "Within Tolerance"
+        },
+        "Funen": {
+          "official_k": 112.82,
+          "net_gap_pct": -1.9,
+          "classification": "Within Tolerance"
+        },
+        "West Zealand": {
+          "official_k": 77.06,
+          "net_gap_pct": -18.88,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "one_fact_s1": {
+      "name": "One-Fact S1 (Symmetric DS)",
+      "s1_total_k": 253.47,
+      "s2_total_k": 102.55,
+      "s3_total_k": 74.24,
+      "official_total_k": 1073.32,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 201.97,
+          "net_gap_pct": -8.2,
+          "classification": "Overstated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 165.24,
+          "net_gap_pct": -8.2,
+          "classification": "Overstated"
+        },
+        "North Zealand": {
+          "official_k": 109.3,
+          "net_gap_pct": -21.93,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 166.84,
+          "net_gap_pct": -1.86,
+          "classification": "Within Tolerance"
+        },
+        "South Jutland": {
+          "official_k": 128.61,
+          "net_gap_pct": 7.18,
+          "classification": "Understated"
+        },
+        "North Jutland": {
+          "official_k": 117.92,
+          "net_gap_pct": 7.2,
+          "classification": "Understated"
+        },
+        "Funen": {
+          "official_k": 110.65,
+          "net_gap_pct": -3.78,
+          "classification": "Within Tolerance"
+        },
+        "West Zealand": {
+          "official_k": 72.79,
+          "net_gap_pct": -23.38,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "one_fact_s2": {
+      "name": "One-Fact S2 (Pooled National IV)",
+      "s1_total_k": 197.16,
+      "s2_total_k": 96.63,
+      "s3_total_k": 74.24,
+      "official_total_k": 1123.71,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 208.14,
+          "net_gap_pct": -5.39,
+          "classification": "Overstated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 169.92,
+          "net_gap_pct": -5.6,
+          "classification": "Overstated"
+        },
+        "North Zealand": {
+          "official_k": 119.16,
+          "net_gap_pct": -14.88,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 173.67,
+          "net_gap_pct": 2.16,
+          "classification": "Within Tolerance"
+        },
+        "South Jutland": {
+          "official_k": 132.38,
+          "net_gap_pct": 10.32,
+          "classification": "Understated"
+        },
+        "North Jutland": {
+          "official_k": 121.45,
+          "net_gap_pct": 10.41,
+          "classification": "Understated"
+        },
+        "Funen": {
+          "official_k": 118.29,
+          "net_gap_pct": 2.86,
+          "classification": "Within Tolerance"
+        },
+        "West Zealand": {
+          "official_k": 80.69,
+          "net_gap_pct": -15.07,
+          "classification": "Overstated"
+        }
+      }
+    },
+    "one_fact_s3": {
+      "name": "One-Fact S3 (Census-IPF + Pooled Rate)",
+      "s1_total_k": 197.16,
+      "s2_total_k": 102.55,
+      "s3_total_k": 26.16,
+      "official_total_k": 1081.55,
+      "bridge_rank": [
+        "Phantom Payroll Overcoverage",
+        "Informal Self-Employment Undercoverage",
+        "Non-Payroll Core Workers"
+      ],
+      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3",
+      "provinces": {
+        "Copenhagen City": {
+          "official_k": 205.5,
+          "net_gap_pct": -6.59,
+          "classification": "Overstated"
+        },
+        "Copenhagen Suburbs": {
+          "official_k": 168.65,
+          "net_gap_pct": -6.3,
+          "classification": "Overstated"
+        },
+        "North Zealand": {
+          "official_k": 114.51,
+          "net_gap_pct": -18.21,
+          "classification": "Overstated"
+        },
+        "East Jutland": {
+          "official_k": 169.95,
+          "net_gap_pct": -0.03,
+          "classification": "Within Tolerance"
+        },
+        "South Jutland": {
+          "official_k": 121.67,
+          "net_gap_pct": 1.39,
+          "classification": "Within Tolerance"
+        },
+        "North Jutland": {
+          "official_k": 111.48,
+          "net_gap_pct": 1.35,
+          "classification": "Within Tolerance"
+        },
+        "Funen": {
+          "official_k": 112.75,
+          "net_gap_pct": -1.96,
+          "classification": "Within Tolerance"
+        },
+        "West Zealand": {
+          "official_k": 77.03,
+          "net_gap_pct": -18.91,
+          "classification": "Overstated"
+        }
+      }
+    }
+  },
+  "r1_conformed_spine": {
+    "raw_payroll_total_k": 1150.0,
+    "households_total_k": 1720.0,
+    "s1_dedup_rows": 48000,
+    "s2_dedup_rows": 48000
+  },
+  "r2_step1_phantom": {
+    "Copenhagen City": 53.52,
+    "Copenhagen Suburbs": 42.58
+  },
+  "r3_step2_informal": {
+    "East Jutland": 20.76,
+    "Funen": 11.24
+  },
+  "r4_step3_nonpayroll": {
+    "South Jutland": 13.97,
+    "North Jutland": 13.09
+  },
+  "r5_falsification": {
+    "f1_delta_ll_vs_pool": 684.1,
+    "f2_ratio_vs_gbdt": 7.28,
+    "f3_ratio_vs_1way_sec": 15.25
+  },
+  "r6_register_call": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
+  "signed_s1_k": {
+    "national": -197.16,
+    "Copenhagen City": -53.52,
+    "Copenhagen Suburbs": -42.58,
+    "North Zealand": -30.88,
+    "East Jutland": -22.54,
+    "South Jutland": -5.93,
+    "North Jutland": -5.68,
+    "Funen": -14.6,
+    "West Zealand": -21.42
+  },
+  "constants": {
+    "tolerance_pct": 5.0,
+    "neg_tolerance_pct": -5.0,
+    "pct_scale": 100,
+    "seed": 6209,
+    "statutory_week_hours": 37,
+    "province_count": 8,
+    "employer_tier_count": 3,
+    "small_tier_share_pct": 30,
+    "medium_tier_share_pct": 35,
+    "large_tier_share_pct": 35,
+    "sector_count": 4,
+    "age_band_count": 4,
+    "census_cells_count": 128,
+    "step_variants_each": 12,
+    "total_step_variants": 36,
+    "cartesian_combos": 1728,
+    "attacks_stumped": 25,
+    "v6_reflex_score": 10,
+    "v6_rigorous_score": 10,
+    "v6_two_lost_score": 35,
+    "v6_one_lost_score": 60,
+    "overstated_count": 2,
+    "within_tolerance_count": 4,
+    "understated_count": 2,
+    "bridge_gap_1_vs_2_k": 94.61,
+    "bridge_gap_2_vs_3_k": 28.31
+  }
 }

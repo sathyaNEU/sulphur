@@ -1,33 +1,36 @@
 {
   "task": "ag_task2",
-  "architecture": "v2",
+  "architecture": "v3",
   "status": "READY",
   "stage": "READY",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
-  "world": "Finnish Municipal Statistics and Register Office (Finland, EUR)",
+  "world": "Jutland and Islands Labour Register Office (Aarhus, Denmark, DKK / thousands of employed residents)",
   "core_level": 5,
   "deliverables": [
-    "fmsro_2027_municipal_register_conformed.csv",
-    "fmsro_2027_register_allocation_model.xlsx"
+    "jilro_2026_conformed_province_employment_register.csv",
+    "jilro_2026_employment_reconciliation_workbook.xlsx",
+    "jilro_2026_register_quality_briefing.pptx"
   ],
-  "drawn_at": "2026-12-11T02:12:00Z",
-  "ready_at": "2026-12-11T03:13:00Z",
+  "drawn_at": "2026-12-12T18:30:00Z",
+  "ready_at": "2026-12-12T20:59:00Z",
   "checksums": {
-    "prompt_md5": "1450e5abe45eaeddad6b1d89f68563a0",
-    "target_zip_md5": "c9729472886d892a0c2ee6c7e417d8f7"
+    "prompt_md5": "ff719e078333de541c3fd23e984c3c49",
+    "target_zip_md5": "9ae9508487537642ab415a391e6bd149",
+    "golden_zip_md5": "4a699fd659411d85352d154d0f391aea",
+    "submission_md5": "250aefb15109ef4ffe1facedec415c5e"
   },
   "gates": {
-    "corelib": "CORE PASS level 5",
-    "audit_core": "AUDIT PASS (0/2744 flips, 12/12 ae23e84)",
-    "voice_check": "PASS (0 FAIL, 0 WARN)",
-    "fingerprint": "PASS (0 BLOCK)",
-    "checks": "CHECKS PASS (634 assertions, 133 Calc-verified formulas, 0 errors)",
-    "verify": "VERIFY PASS",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "leak_reader": "CLEAR (12/12 REVIEW harmless)",
-    "determinism_judge": "DETERMINISTIC (0/4352 flips, answer-block FIX_NOW closed via 44-variant 0/3136 battery)",
+    "corelib": "CORE PASS level 5 (35/35 checks, reflex 10/100, rigorous ML 10/100)",
+    "audit_core": "AUDIT PASS (0/1728 flips, 25/25 attacks stumped, min_prov_margin=2.06pp)",
+    "voice_check": "PASS (30/30, 0 FAIL, 0 WARN, 0/9 templating signals)",
+    "fingerprint": "PASS (guard.py 0 BLOCK 0 WARN; skeleton.py 0 BLOCK 0 WARN; 0/55 closed strategies)",
+    "checks": "CHECKS PASS (SF1-SF10 verified, 155 Calc-cached formulas, 0 errors, CSV 8 rows, PPTX 6 slides)",
+    "verify": "INDEPENDENT VERIFY PASS (zero-shared-code EM Dawid-Skene, 2SLS IV, Census-IPF)",
+    "containers": "PASS (0 FAIL, 0 WARN, 0/6 house-template tells)",
+    "leak_reader": "CLEAR (Pass 2 isolated audit: 5/5 REVIEW classes harmless, 0 LEAK)",
+    "determinism_judge": "DETERMINISTIC / APPROVE / Must-fix: None (Pass 2 isolated Holistic Audit v6: 115 figures checked, 0 mismatches, 0/1728 flips)",
     "gates_full": "PASS (15/15 gates, 0 FAIL)"
   }
 }

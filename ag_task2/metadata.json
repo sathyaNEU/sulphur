@@ -1,184 +1,183 @@
 {
   "task": "ag_task2",
-  "architecture": "v2",
-  "organization": "Finnish Municipal Statistics and Register Office",
-  "country": "Finland",
-  "currency": "EUR",
-  "as_of": "2026-12-31",
-  "reporting_cutoff": "2026-12-31",
-  "stated_inputs": {
-    "equalization_fund_eur_m": 300.0,
-    "tier1_expansion_cutoff_k_fte": 120.0,
-    "tier2_standard_cutoff_k_fte": 85.0,
-    "valuation_as_of_date": "2026-12-31",
-    "equalization_year": 2027
-  },
-  "field_terms": [
-    "regional statistical district",
-    "equalization fund",
-    "physical workplace employment",
-    "rotating-panel enumeration survey",
-    "municipal treasury headcount frame",
-    "core-statutory public employment"
-  ],
+  "architecture": "v3",
+  "organization": "Jutland and Islands Labour Register Office (Aarhus, Denmark)",
+  "currency": "DKK",
+  "as_of_date": "2026-12-31",
+  "pull_date": "2026-12-31",
+  "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209)",
+  "license": "CC0-1.0 (synthetic benchmark data)",
   "file_count": 15,
-  "usable_file_count": 12,
-  "distractor_count": 3,
-  "distractor_files": [
-    "archipelago_commuter_ferry_fuel_2026.xlsx",
-    "finnish_public_library_circulation_2026.pdf",
-    "municipal_winter_road_salt_tonnage_2026.csv"
+  "categories": [
+    "csv",
+    "pdf",
+    "xlsx"
   ],
   "files": [
     {
-      "filename": "FMSRO_Administrative_Register_Guide_2026.pdf",
-      "role": "governing_standard",
-      "size_bytes": 47458,
-      "sha256": "e2b884f7fe0c4f882a5334fdcd7177b36af6d0aa4a0325fcf5b8ee63e95f54fa",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Operations guide FMSRO-OPS-2026 documenting pre-2025 legacy district codes, mixed date formats, extract replays, the corporate payroll and workplace directory, the rotating-panel micro-enterprise survey, and the Treasury and e-HR public employment extracts."
-    },
-    {
-      "filename": "FMSRO_Register_Equalization_Standard_2027.pdf",
-      "role": "governing_standard",
-      "size_bytes": 49849,
-      "sha256": "6cdae74b2ec445bc13a8ed7744d0219cc52db74dce905edf15aa9dd9095794d5",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Statutory standard FMSRO-REG-2027 setting out the EUR 300 million 2027 Municipal Register Equalization Fund formula, inclusive 120 thousand and 85 thousand FTE grant tier cutoffs, three-block accounting definitions, and exclusions."
-    },
-    {
-      "filename": "archipelago_commuter_ferry_fuel_2026.xlsx",
+      "filename": "Aarhus_Office_Lease_Summary.pdf",
+      "category": "pdf",
       "role": "unused_distractor",
-      "size_bytes": 10090,
-      "sha256": "f2a36a0f75a90970353583071878f983b9e7ef540fefefcfb031b0e92c018a8e",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "bytes": 40871,
+      "sha256": "895b29163f4b8ecd9879c1e3fdeecd69370e131c0a6f2c9606b1bfa51fb6b63d",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
       "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Monthly 2026 scheduled crossings, passenger counts, marine diesel fuel consumption, and fuel spend across six Finnish archipelago and inland commuter ferry lines."
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2026 Aarhus headquarters commercial lease renewal, satellite office occupancy, parking, and facilities lighting summary"
     },
     {
-      "filename": "district_code_crosswalk.csv",
-      "role": "reference_register",
-      "size_bytes": 554,
-      "sha256": "3107a850cc5818353a337321b0ebe952807dc537f9a37a6c2c6bec75ff0c82eb",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "filename": "Official_Labour_Register_Methodology.pdf",
+      "category": "pdf",
+      "role": "governing_standard",
+      "bytes": 48084,
+      "sha256": "192ec00f74161977ef52dab9461081bd848ef9c35390ba0279d53dde06a248fa",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
       "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Crosswalk linking pre-2025 legacy statistical area identifiers (FI-D1 through FI-D6) to canonical Finnish regional district codes."
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "JILRO CY 2026 official active resident employment scope, additive reconciliation identity, 5% tolerance rule, bridge ranking rule, and deliverable specifications"
     },
     {
-      "filename": "equalization_district_plan_2027.xlsx",
-      "role": "schedule_or_plan",
-      "size_bytes": 7067,
-      "sha256": "c7dd2aa13615cf7a338cf7f8b958518fa52ace7ee3f9b00f9b324f59f1dda7ca",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "filename": "Provincial_Field_Operations_Manual.pdf",
+      "category": "pdf",
+      "role": "governing_standard",
+      "bytes": 45502,
+      "sha256": "01468dce74bd2d2ac1c8f1114de42884c3bd02e0fbec929dcb26fea234e17558",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
       "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "2027 regional district equalization schedule listing approved districts, fund totals, statutory grant tier cutoffs, and superseded 2026 draft records."
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "JILRO 2026 operational feed notes covering record keys, mixed date formats, three agency screening feeds, household diary outreach protocols, and non-payroll register frames"
     },
     {
-      "filename": "finnish_public_library_circulation_2026.pdf",
-      "role": "unused_distractor",
-      "size_bytes": 41105,
-      "sha256": "aab8833ab5238c910526a691d88b7b44e73c75168532730b1e18b4ff4fd9a3d9",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "January through October 2026 year-to-date municipal public library physical loan, digital e-book checkout, mobile bookmobile, and reading-room summary."
-    },
-    {
-      "filename": "historical_register_monitoring_summary_2024_2026.xlsx",
-      "role": "incumbent_figure_or_method",
-      "size_bytes": 6836,
-      "sha256": "fa5df4138abb4a1792b122ac76cbf15cfc76acbf2a9a70ff1caef2bd738d8126",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Published 2024-2026 register monitoring table summarizing filed corporate payroll FTEs, observed micro-enterprise survey rates, and onboarded e-HR core FTE counts by regional district."
-    },
-    {
-      "filename": "household_frame_2027.xlsx",
-      "role": "schedule_or_plan",
-      "size_bytes": 7290,
-      "sha256": "06b06afdfcf4dd42668e7adcf73ec90c60129c4919d10a61ae9a7ade3244ee1e",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Approved 2027 working-age household population frame in thousands by regional district and urbanicity stratum alongside superseded 2026 draft figures."
-    },
-    {
-      "filename": "incomes_register_payroll_2024_2026.csv",
+      "filename": "agency_validation_screens_2026.csv",
+      "category": "csv",
       "role": "primary_record",
-      "size_bytes": 660418,
-      "sha256": "3aea1cae4846dc856649e0757acfec68f07c03b44936c2069ccefb2af63d9abd",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "bytes": 3194649,
+      "sha256": "637bbd1c997573b6ee2b3e3ea11216d227628dfca15b2328dd45e199de8321b1",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
       "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Annual corporate Incomes Register payroll filings from 2024 through 2026 across 2,650 employers recording industry sector, payroll filing channel, filing district, and annual active FTEs."
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2026 sampled payroll spells across eight provinces and three employer tiers screened independently by Tax, Social Insurance, and Municipal Residency agencies"
     },
     {
-      "filename": "micro_labour_panel_survey_2024_2026.csv",
-      "role": "primary_record",
-      "size_bytes": 1980456,
-      "sha256": "734e5022b12a1ac7019e5beb8d44aedc0c61021f49c83448194450fe79994142",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Quarterly rotating-panel enumeration-area household micro-enterprise survey from 2024-Q1 through 2026-Q4 recording geographic stratum, collection mode, rotation wave, households interviewed, and active micro-enterprise FTE counts."
-    },
-    {
-      "filename": "municipal_treasury_headcount_totals_2024_2026.csv",
+      "filename": "census_2021_nonpayroll_joint.csv",
+      "category": "csv",
       "role": "second_grain_source",
-      "size_bytes": 17723,
-      "sha256": "73103ee3cf1f8855ef932a9358ccdd43e98ed9375757c0aa05e40c03c60903f1",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "bytes": 7146,
+      "sha256": "45d1a2ebd98ec9928eca20f8576cc8fecf98987a69eef0af1478fa8329cfeca7",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
       "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Complete quarterly Municipal Treasury public-sector headcount frame from 2024 through 2026 across all six regional districts and four institutional groups."
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2021 decennial register baseline cross-tabulating non-payroll headcounts by province, economic group, and age band"
     },
     {
-      "filename": "municipal_winter_road_salt_tonnage_2026.csv",
+      "filename": "danish_coastal_ferry_traffic_2026.csv",
+      "category": "csv",
       "role": "unused_distractor",
-      "size_bytes": 5074,
-      "sha256": "1e357400ddbac681b79bc88cccd670d0dd28658f0871073e7547081f4eadbd6a",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "bytes": 5163,
+      "sha256": "85165ee8cb6850c6dc14bb341792d6f9b0a7dc47ff722e91444bcfec0b925e0c",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
       "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Monthly 2026 winter and shoulder-season highway depot road salt tonnage, brine volume, and snowplow kilometres across eight Finnish road maintenance depots."
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2026 monthly sailings, passenger counts, and vehicle volumes across eight Danish domestic coastal ferry routes"
     },
     {
-      "filename": "public_hr_detailed_subregister_2024_2026.csv",
+      "filename": "danish_province_reference_2026.csv",
+      "category": "csv",
+      "role": "frame_or_roster",
+      "bytes": 540,
+      "sha256": "8f2e42c28c0629cb643c57a89799692741e1e12d427f10d5c993b77ea20bf08a",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Descriptive geographic and regional office metadata for Denmark's eight statistical provinces"
+    },
+    {
+      "filename": "household_informal_diary_2025_2026.csv",
+      "category": "csv",
+      "role": "panel_or_survey_sample",
+      "bytes": 5274640,
+      "sha256": "9d27421ba14e814227f0a63df19ece2fff18a994b3cc885112077b0533b5a310",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2025-2026 provincial household informal-work interviews with randomized anonymity-letter and independent-enumerator outreach assignments, diary completion status, and weekly informal hours"
+    },
+    {
+      "filename": "municipal_district_heating_tariff_2026.xlsx",
+      "category": "xlsx",
+      "role": "unused_distractor",
+      "bytes": 7147,
+      "sha256": "20b7dd9e59396c66e8efe47f3f0e290d5d61a68f21195d50c2996c9bf5d60d9f",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2026 Danish municipal district heating variable MWh tariffs, fixed capacity charges, and renewable fuel shares"
+    },
+    {
+      "filename": "provincial_household_frame_2026.xlsx",
+      "category": "xlsx",
+      "role": "frame_or_roster",
+      "bytes": 6690,
+      "sha256": "4c7e1e573382610bfe92d78ce39f80742507007626dd596864e6a1ff0e8b0e4a",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2026 provincial working-age resident household frames in thousands and exact units"
+    },
+    {
+      "filename": "provincial_payroll_summary_2026.xlsx",
+      "category": "xlsx",
+      "role": "frame_or_roster",
+      "bytes": 7920,
+      "sha256": "c2336a54fc756eb59b4248c2b9d077173e560b833666d1b9da28f7b7b8741c1f",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Active 2026 deduplicated raw provincial payroll job totals and Small/Medium/Large employer tier shares alongside a superseded 2025 preliminary pilot sheet"
+    },
+    {
+      "filename": "social_nonpayroll_age_marginals_2025_2026.csv",
+      "category": "csv",
+      "role": "frame_or_roster",
+      "bytes": 2183,
+      "sha256": "df83af30811bcb962ebedc3fb8dd659940638af64c0327fb1d7611a5166d9b82",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Complete 2025 and 2026 Social Security Directorate one-way non-payroll worker totals by province and age band"
+    },
+    {
+      "filename": "tax_nonpayroll_sector_marginals_2025_2026.csv",
+      "category": "csv",
+      "role": "frame_or_roster",
+      "bytes": 3254,
+      "sha256": "3978e6a9aef04fa2d3778d3128c638a16816fc0dab854b3fb482e0e08b51e8a1",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Complete 2025 and 2026 Tax Authority one-way non-payroll worker totals by province and economic sector"
+    },
+    {
+      "filename": "voluntary_nonpayroll_subregister_2025.csv",
+      "category": "csv",
       "role": "primary_record",
-      "size_bytes": 1363120,
-      "sha256": "c9d1a6323f9ef89fc8c75525642b32f3d5516323f78a4a967da88ac735a7b556",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "bytes": 793656,
+      "sha256": "faa11f3380582d86ec4096fd75ee91ed9f247e3bc7e5a184e4686b4149bad39a",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
       "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "Agency-level quarterly public e-HR detailed employment sub-register from 2024 through 2026 breaking onboarded agency FTEs into core statutory, fixed-term project, and external contractor components."
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2025 voluntary digital non-payroll establishment filings reporting total workers and primary-job core workers by province, sector, and age band"
     },
     {
-      "filename": "site_workforce_reconciliation_2025_2026.csv",
-      "role": "test_or_trial_register",
-      "size_bytes": 437117,
-      "sha256": "ba4d7dd68121c439317ba5b6817c2d23a2a972e531f4b18f1b7caf28c6513c3b",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "filename": "voluntary_nonpayroll_subregister_2026.csv",
+      "category": "csv",
+      "role": "primary_record",
+      "bytes": 1475448,
+      "sha256": "936e2f71851ecd36434c0c64d278467bf09054006224c082957764147d6df1d6",
+      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=6209 + pack.py)",
       "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "2025-2026 stratified field workplace reconciliation archive reporting audited 2026 physical-workplace FTE counts by establishment for sampled multi-site employers."
-    },
-    {
-      "filename": "workplace_establishment_directory_2024_2026.csv",
-      "role": "reference_register",
-      "size_bytes": 742122,
-      "sha256": "b841e0acc99f3a09a3ceef1da382a61b0b8252f8cdb02a34b12e4f6be220536a",
-      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic official statistics archive)",
-      "description": "National workplace establishment directory listing premises by employer, district, site role, active or closed operational status, and floor area in square metres."
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2026 voluntary digital non-payroll establishment filings reporting total workers and primary-job core workers by province, sector, and age band"
     }
   ]
 }

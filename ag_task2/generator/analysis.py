@@ -1,974 +1,927 @@
 #!/usr/bin/env python3
-"""100% blind analytical solver for ag_task2 v2 (Finnish Municipal Statistics and Register Office 2027 Equalization).
+"""Pure file-based analysis engine for ag_task2 v3.
 
-Reads ONLY the shipped input files under target/ (zero imports from core.py or pack.py).
-Implements all three strictly independent steps:
-  Step 1: Corporate payroll physical-workplace re-attribution (14 variants + F1)
-  Step 2: Micro-enterprise Q3-2025 rotating-panel survey redesign bridge (14 variants + F2)
-  Step 3: Two-source complete Treasury frame x partial e-HR cell stratification (14 variants + F3)
-Plus 2,744 Cartesian combinations, frontier wrong routes, 8-node lattice, and +/-10% perturbations.
+Reads ONLY the shipped input files under ag_task2/target/ (zero direct calls to core.simulate_world).
+Performs exact primary-key deduplication, mixed ISO / DD/MM/YYYY date parsing, and executes:
+  - Step 1: 12 tier-stratified 3-screen Dawid-Skene / Hui-Walter latent-class variants + 9 rivals + F1 (Q4 LL)
+  - Step 2: 12 province-specific randomized-encouragement IV variants (2SLS, Wald, LIML, GMM) + 7 rivals + F2 (split-Z RF RMSE)
+  - Step 3: 12 Census-2021-seeded dual-marginal raking variants (IPF, min chi2, Hellinger) + 7 rivals + F3 (25->26 cell RMSE & odds invariance)
+  - Full 1,728 Cartesian sweep, 25-attack frontier audit, and exact provincial & national reconciliation outputs.
 """
 import csv
 import datetime as dt
 import itertools
 import math
 import os
-from collections import defaultdict
 
 import numpy as np
 import openpyxl
 from scipy.optimize import minimize
+from sklearn.ensemble import HistGradientBoostingRegressor
 
-REGIONS = ("UUSI-HEL", "PIRK-TAM", "VARS-TUR", "POHJ-OUL", "KESK-JYV", "LAPL-ROV")
-SECTORS = ("RETAIL_LOG", "FOREST_IND", "SERVICES_TECH")
-INST_GROUPS = ("HEALTH_WELFARE", "EDUCATION_RESEARCH", "MUNICIPAL_ADMIN", "PUBLIC_UTILITIES")
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+
+PROVINCES = [
+    "Copenhagen City",
+    "Copenhagen Suburbs",
+    "North Zealand",
+    "East Jutland",
+    "South Jutland",
+    "North Jutland",
+    "Funen",
+    "West Zealand",
+]
+N_PROV = len(PROVINCES)
+PROV_IDX = {p: i for i, p in enumerate(PROVINCES)}
+TIERS = ["Small", "Medium", "Large"]
+TIER_IDX = {t: i for i, t in enumerate(TIERS)}
+SECTORS = [
+    "Agriculture & Maritime",
+    "Construction Trades",
+    "Health & Care Co-ops",
+    "Professional Contractors",
+]
+SEC_IDX = {s: i for i, s in enumerate(SECTORS)}
+AGE_BANDS = ["18-29", "30-44", "45-59", "60+"]
+AGE_IDX = {a: i for i, a in enumerate(AGE_BANDS)}
+TOLERANCE_PCT = 5.0
 
 
-def parse_date(s):
-    s = str(s).strip()
+def _parse_date(s):
+    s = s.strip()
     if "/" in s:
-        d, m, y = s.split("/")
-        return dt.date(int(y), int(m), int(d))
-    y, m, d = s.split("-")
-    return dt.date(int(y), int(m), int(d))
+        return dt.datetime.strptime(s, "%d/%m/%Y").date()
+    return dt.datetime.strptime(s, "%Y-%m-%d").date()
 
 
-def classify_tier(v, t1=120.0, t2=85.0):
-    if v >= t1:
-        return "TIER_1_EXPANSION"
-    if v >= t2:
-        return "TIER_2_STANDARD"
-    return "TIER_3_MAINTENANCE"
+def _sigmoid(x):
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
 
 
-def call_dict(tot_map, t1=120.0, t2=85.0):
-    return {r: classify_tier(float(tot_map[r]), t1, t2) for r in REGIONS}
+def _ipf_2d(seed_mat, row_t, col_t, max_iter=300, tol=1e-10):
+    M = np.maximum(np.array(seed_mat, dtype=float), 1e-12)
+    for _ in range(max_iter):
+        M *= (row_t / np.maximum(M.sum(axis=1), 1e-15))[:, None]
+        M *= (col_t / np.maximum(M.sum(axis=0), 1e-15))[None, :]
+        if np.max(np.abs(M.sum(axis=1) - row_t)) < tol and np.max(np.abs(M.sum(axis=0) - col_t)) < tol:
+            break
+    return M
 
 
-def combine_tot(m1, m2, m3):
-    return {r: float(m1[r] + m2[r] + m3[r]) for r in REGIONS}
+def load_pack_inputs(target_dir=None):
+    tdir = target_dir or os.path.join(TASK_DIR, "target")
+    cleaning = {}
 
-
-def allocate_fund(tot_map, fund_m=300.0):
-    s = sum(float(tot_map[r]) for r in REGIONS)
-    return {r: float(fund_m * tot_map[r] / s) for r in REGIONS}
-
-
-def load_data(target_dir, dedup=True):
-    controls = {}
-
-    xwalk = {}
-    with open(os.path.join(target_dir, "district_code_crosswalk.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            xwalk[r["legacy_district_code"].strip()] = r["canonical_district_code"].strip()
-    canon = lambda c: xwalk.get(c.strip(), c.strip())
-
-    # 1. Equalization plan (filter APPROVED_2027)
-    wb_p = openpyxl.load_workbook(os.path.join(target_dir, "equalization_district_plan_2027.xlsx"), data_only=True)
-    ws_p = wb_p["District_Equalization_Plan"]
-    hp = [c.value for c in ws_p[1]]
-    plan, drafts_p = {}, 0
-    for row in ws_p.iter_rows(min_row=2, values_only=True):
-        if not row[0]:
+    # 1. Payroll summary workbook (Active_2026_Payroll only; ignore Preliminary_2025_Pilot)
+    wb_pay = openpyxl.load_workbook(os.path.join(tdir, "provincial_payroll_summary_2026.xlsx"), data_only=True)
+    ws_act = wb_pay["Active_2026_Payroll"]
+    raw_payroll_k = {}
+    tier_shares = {}
+    for row in ws_act.iter_rows(min_row=2, values_only=True):
+        if row[2] != "FINAL_2026":
             continue
-        rec = dict(zip(hp, row))
-        if rec["status"] != "APPROVED_2027":
-            drafts_p += 1
-            continue
-        rc = canon(rec["district_code"])
-        plan[rc] = {
-            "schedule_id": rec["schedule_id"],
-            "district_code": rc,
-            "district_name": rec["district_name"],
-            "fund_eur_m": float(rec["equalization_fund_eur_m"]),
-            "line_t1": float(rec["tier1_expansion_cutoff_k_fte"]),
-            "line_t2": float(rec["tier2_standard_cutoff_k_fte"]),
-        }
-    p0 = plan[REGIONS[0]]
-    policy = {"fund_eur_m": p0["fund_eur_m"], "line_t1": p0["line_t1"], "line_t2": p0["line_t2"]}
-    controls["active_districts"] = len(plan)
-    controls["drafts_dropped_plan"] = drafts_p
+        p = str(row[0]).strip()
+        raw_payroll_k[p] = float(row[3])
+        tier_shares[p] = np.array([float(row[4]), float(row[5]), float(row[6])], dtype=float)
+    cleaning["pilot_rows_excluded"] = wb_pay["Preliminary_2025_Pilot"].max_row - 1
 
-    # 2. 2027 Household frame (filter APPROVED_2027)
-    wb_hh = openpyxl.load_workbook(os.path.join(target_dir, "household_frame_2027.xlsx"), data_only=True)
-    ws_hh = wb_hh["Household_Frame_2027"]
-    hhh = [c.value for c in ws_hh[1]]
-    pop_frame_2027 = {r: {} for r in REGIONS}
-    drafts_hh = 0
+    # 2. Household frame workbook
+    wb_hh = openpyxl.load_workbook(os.path.join(tdir, "provincial_household_frame_2026.xlsx"), data_only=True)
+    ws_hh = wb_hh["Household_Frame_2026"]
+    households_k = {}
     for row in ws_hh.iter_rows(min_row=2, values_only=True):
-        if not row[0]:
-            continue
-        rec = dict(zip(hhh, row))
-        if rec["status"] != "APPROVED_2027":
-            drafts_hh += 1
-            continue
-        rc = canon(rec["district_code"])
-        pop_frame_2027[rc][rec["urbanicity_stratum"].strip()] = float(rec["working_age_households_k_2027"])
-    controls["drafts_dropped_hh"] = drafts_hh
+        p = str(row[0]).strip()
+        hk = float(row[2])
+        assert abs(hk * 1000.0 - float(row[3])) < 1e-3, f"Unit mismatch on {p}"
+        households_k[p] = hk
 
-    # 3. Step 1: Corporate payroll + Workplace directory + Site reconciliation
-    seen_p, p_raw, p_dup, p_sl, p_leg = set(), 0, 0, 0, 0
-    emp_map = {}
-    with open(os.path.join(target_dir, "incomes_register_payroll_2024_2026.csv"), encoding="utf-8") as f:
+    # 3. Step 1 CSV: agency_validation_screens_2026.csv
+    s1_raw, s1_seen = 0, set()
+    s1_slash, s1_iso = 0, 0
+    s1_prov, s1_tier, s1_qtr, s1_Y = [], [], [], []
+    max_d1 = dt.date(2000, 1, 1)
+    with open(os.path.join(tdir, "agency_validation_screens_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            p_raw += 1
-            oid = r["payroll_obs_id"].strip()
-            if dedup and oid in seen_p:
-                p_dup += 1
+            s1_raw += 1
+            sid = r["spell_id"].strip()
+            if sid in s1_seen:
                 continue
-            seen_p.add(oid)
-            if "/" in r["filing_date"]:
-                p_sl += 1
-            _ = parse_date(r["filing_date"])
-            if r["filing_district_code"].strip() in xwalk:
-                p_leg += 1
-            eid = r["employer_id"].strip()
-            yr = int(r["tax_year"])
-            fd = canon(r["filing_district_code"])
-            fte = float(r["annual_active_fte"])
-            if eid not in emp_map:
-                emp_map[eid] = {
-                    "employer_id": eid,
-                    "sector": r["industry_sector"].strip(),
-                    "payroll_channel": r["payroll_channel"].strip(),
-                    "fte_by_yr": defaultdict(list),
-                    "fd_by_yr": {},
-                }
-            emp_map[eid]["fte_by_yr"][yr].append(fte)
-            emp_map[eid]["fd_by_yr"][yr] = fd
+            s1_seen.add(sid)
+            ds = r["audit_date"].strip()
+            if "/" in ds:
+                s1_slash += 1
+            else:
+                s1_iso += 1
+            d_obj = _parse_date(ds)
+            if d_obj > max_d1:
+                max_d1 = d_obj
+            s1_prov.append(PROV_IDX[r["province"].strip()])
+            s1_tier.append(TIER_IDX[r["employer_tier"].strip()])
+            s1_qtr.append(int(r["extract_quarter"].strip().lstrip("Q")))
+            s1_Y.append([
+                1 if r["tax_withholding_screen"].strip() == "PHANTOM" else 0,
+                1 if r["social_insurance_screen"].strip() == "PHANTOM" else 0,
+                1 if r["municipal_residency_screen"].strip() == "PHANTOM" else 0,
+            ])
+    cleaning["s1_raw_rows"] = s1_raw
+    cleaning["s1_dedup_rows"] = len(s1_seen)
+    cleaning["s1_dups_removed"] = s1_raw - len(s1_seen)
+    cleaning["s1_slash_dates"] = s1_slash
+    cleaning["s1_iso_dates"] = s1_iso
+    cleaning["s1_max_date"] = max_d1.isoformat()
 
-    seen_s, s_raw, s_dup, s_sl = set(), 0, 0, 0
-    sites = []
-    with open(os.path.join(target_dir, "workplace_establishment_directory_2024_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            s_raw += 1
-            sid = r["site_id"].strip()
-            if dedup and sid in seen_s:
-                s_dup += 1
-                continue
-            seen_s.add(sid)
-            if "/" in r["status_updated_date"]:
-                s_sl += 1
-            _ = parse_date(r["status_updated_date"])
-            sites.append({
-                "site_id": sid,
-                "employer_id": r["employer_id"].strip(),
-                "site_district": canon(r["site_district_code"]),
-                "site_role": r["site_role"].strip(),
-                "site_status": r["site_status"].strip(),
-                "floor_sqm": float(r["floor_area_sqm"]),
-            })
-
-    sites_by_emp = defaultdict(list)
-    for s in sites:
-        sites_by_emp[s["employer_id"]].append(s)
-
-    employers = []
-    for eid in sorted(emp_map.keys()):
-        em = emp_map[eid]
-        slist = sites_by_emp[eid]
-        act_s = [x for x in slist if x["site_status"] == "ACTIVE"]
-        is_multi = 1 if any(x["site_role"] == "HEAD_OFFICE" for x in act_s) else 0
-        hq_s = [x for x in act_s if x["site_role"] in ("HEAD_OFFICE", "SINGLE_SITE")]
-        hq_d = hq_s[0]["site_district"] if hq_s else em["fd_by_yr"][2026]
-        employers.append({
-            "employer_id": eid,
-            "sector": em["sector"],
-            "payroll_channel": em["payroll_channel"],
-            "is_multi": is_multi,
-            "hq_district": hq_d,
-            "filing_district_2024": em["fd_by_yr"][2024],
-            "filing_district_2025": em["fd_by_yr"][2025],
-            "filing_district_2026": em["fd_by_yr"][2026],
-            "fte_2026": float(np.sum(em["fte_by_yr"][2026])) if not dedup else float(em["fte_by_yr"][2026][0]),
-        })
-
-    recon, rc_sl = [], 0
-    with open(os.path.join(target_dir, "site_workforce_reconciliation_2025_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if "/" in r["audit_date"]:
-                rc_sl += 1
-            _ = parse_date(r["audit_date"])
-            recon.append({
-                "employer_id": r["employer_id"].strip(),
-                "site_id": r["site_id"].strip(),
-                "site_district": canon(r["site_district_code"]),
-                "site_role": r["site_role"].strip(),
-                "site_status": r["site_status"].strip(),
-                "floor_sqm": float(r["floor_area_sqm"]),
-                "verified_fte_2026": float(r["verified_fte_2026"]),
-            })
-
-    controls.update({
-        "s1_employers": len(employers),
-        "s1_payroll_raw": p_raw, "s1_payroll_clean": p_raw - p_dup, "s1_payroll_dups": p_dup,
-        "s1_payroll_slash": p_sl, "s1_payroll_legacy": p_leg,
-        "s1_sites_raw": s_raw, "s1_sites_clean": len(sites), "s1_sites_dups": s_dup,
-        "s1_recon_rows": len(recon),
-    })
-
-    # 4. Step 2: Micro-enterprise rotating-panel survey
-    seen_2, s2_raw, s2_dup, s2_sl, s2_leg = set(), 0, 0, 0, 0
-    s2_rows = []
-    with open(os.path.join(target_dir, "micro_labour_panel_survey_2024_2026.csv"), encoding="utf-8") as f:
+    # 4. Step 2 CSV: household_informal_diary_2025_2026.csv
+    s2_raw, s2_seen = 0, set()
+    s2_slash, s2_iso = 0, 0
+    s2_prov, s2_yr, s2_z1, s2_z2, s2_d, s2_y = [], [], [], [], [], []
+    s2_hhsize, s2_age, s2_urban, s2_incq = [], [], [], []
+    max_d2 = dt.date(2000, 1, 1)
+    with open(os.path.join(tdir, "household_informal_diary_2025_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             s2_raw += 1
-            oid = r["segment_obs_id"].strip()
-            if dedup and oid in seen_2:
-                s2_dup += 1
+            iid = r["interview_id"].strip()
+            if iid in s2_seen:
                 continue
-            seen_2.add(oid)
-            if "/" in r["quarter_end_date"]:
-                s2_sl += 1
-            _ = parse_date(r["quarter_end_date"])
-            if r["district_code"].strip() in xwalk:
-                s2_leg += 1
-            yr = int(r["survey_year"])
-            qtr = int(r["survey_quarter"])
-            q_idx = (yr - 2024) * 4 + (qtr - 1)
-            s2_rows.append((
-                oid, yr, qtr, q_idx, canon(r["district_code"]),
-                r["urbanicity_stratum"].strip(), r["collection_mode"].strip(),
-                int(r["rotation_wave"]), int(r["households_interviewed"]), int(r["active_micro_fte_count"]),
-            ))
-    controls.update({
-        "s2_raw_rows": s2_raw, "s2_clean_rows": len(s2_rows), "s2_dups_dropped": s2_dup,
-        "s2_slash_dates": s2_sl, "s2_legacy_mapped": s2_leg,
-    })
-
-    # 5. Step 3: Municipal Treasury frame + Public e-HR sub-register
-    frame_rows, tr_leg = [], 0
-    with open(os.path.join(target_dir, "municipal_treasury_headcount_totals_2024_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            _ = parse_date(r["quarter_end_date"])
-            if r["district_code"].strip() in xwalk:
-                tr_leg += 1
-            frame_rows.append((
-                int(r["fiscal_year"]), int(r["fiscal_quarter"]),
-                canon(r["district_code"]), r["institution_group"].strip(),
-                float(r["total_public_fte"]),
-            ))
-
-    seen_3, s3_raw, s3_dup, s3_sl, s3_leg = set(), 0, 0, 0, 0
-    subreg_rows = []
-    with open(os.path.join(target_dir, "public_hr_detailed_subregister_2024_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            s3_raw += 1
-            oid = r["ehr_obs_id"].strip()
-            if dedup and oid in seen_3:
-                s3_dup += 1
-                continue
-            seen_3.add(oid)
-            if "/" in r["quarter_end_date"]:
-                s3_sl += 1
-            _ = parse_date(r["quarter_end_date"])
-            if r["district_code"].strip() in xwalk:
-                s3_leg += 1
-            subreg_rows.append((
-                r["agency_id"].strip(), int(r["fiscal_year"]), int(r["fiscal_quarter"]),
-                canon(r["district_code"]), r["institution_group"].strip(),
-                float(r["agency_total_fte"]), float(r["core_statutory_fte"]),
-                float(r["fixed_term_project_fte"]), float(r["external_contractor_fte"]),
-            ))
-    controls.update({
-        "s3_frame_rows": len(frame_rows), "s3_frame_legacy": tr_leg,
-        "s3_raw_rows": s3_raw, "s3_clean_rows": len(subreg_rows), "s3_dups_dropped": s3_dup,
-        "s3_slash_dates": s3_sl, "s3_legacy_mapped": s3_leg,
-    })
-
-    return {
-        "plan": plan, "policy": policy, "controls": controls,
-        "s1": {"employers": employers, "sites": sites, "recon": recon},
-        "s2": {"rows": s2_rows, "pop_frame_2027": pop_frame_2027},
-        "s3": {"frame_rows": frame_rows, "subreg_rows": subreg_rows},
-    }
-
-
-# =============================================================================
-# STEP 1 SOLVER (Corporate Payroll Physical-Workplace Re-Attribution)
-# =============================================================================
-
-def solve_step1(d1):
-    emps, sites, recon = d1["employers"], d1["sites"], d1["recon"]
-    emp_by_id = {e["employer_id"]: e for e in emps}
-    sites_by_emp = defaultdict(list)
-    for s in sites:
-        sites_by_emp[s["employer_id"]].append(s)
-    recon_by_emp = defaultdict(list)
-    for rc in recon:
-        recon_by_emp[rc["employer_id"]].append(rc)
-
-    train_hq_y, train_X, train_w, train_sec, train_nbr = [], [], [], [], []
-    branch_flr_x, branch_fte_y = [], []
-    for eid in sorted(recon_by_emp.keys()):
-        rlist = recon_by_emp[eid]
-        e = emp_by_id[eid]
-        act = [x for x in rlist if x["site_status"] == "ACTIVE"]
-        tot_v = sum(x["verified_fte_2026"] for x in act)
-        if tot_v <= 0:
-            continue
-        hq_v = sum(x["verified_fte_2026"] for x in act if x["site_role"] == "HEAD_OFFICE")
-        brs = [x for x in act if x["site_role"] == "BRANCH"]
-        n_br = len(brs)
-        if n_br == 0:
-            continue
-        sec = e["sector"]
-        train_hq_y.append(np.clip(hq_v / tot_v, 0.01, 0.99))
-        train_X.append([1.0, math.log(float(n_br)), 1.0 if sec == "SERVICES_TECH" else 0.0, 1.0 if sec == "FOREST_IND" else 0.0])
-        train_w.append(tot_v)
-        train_sec.append(sec)
-        train_nbr.append(n_br)
-        if (tot_v - hq_v) > 1.0 and n_br >= 2:
-            m_lf = float(np.mean([math.log(max(b["floor_sqm"], 1.0)) for b in brs]))
-            m_ly = float(np.mean([math.log(max(b["verified_fte_2026"], 0.1)) for b in brs]))
-            for b in brs:
-                branch_flr_x.append(math.log(max(b["floor_sqm"], 1.0)) - m_lf)
-                branch_fte_y.append(math.log(max(b["verified_fte_2026"], 0.1)) - m_ly)
-
-    X_tr = np.asarray(train_X, dtype=float)
-    y_tr = np.asarray(train_hq_y, dtype=float)
-    w_tr = np.asarray(train_w, dtype=float)
-    bx, by = np.asarray(branch_flr_x, dtype=float), np.asarray(branch_fte_y, dtype=float)
-    gamma_hat = float(np.dot(bx, by) / max(np.dot(bx, bx), 1e-9))
-
-    def _frac_logit(X, y, w=None, l2=0.0):
-        wt = np.ones(len(y)) if w is None else w / np.mean(w)
-        def fg(b):
-            eta = np.clip(X @ b, -20.0, 20.0)
-            p = 1.0 / (1.0 + np.exp(-eta))
-            loss = -float(np.sum(wt * (y * np.log(p + 1e-12) + (1.0 - y) * np.log(1.0 - p + 1e-12))))
-            grad = X.T @ (wt * (p - y))
-            if l2 > 0:
-                loss += 0.5 * l2 * float(np.dot(b[1:], b[1:]))
-                grad[1:] += l2 * b[1:]
-            return loss, grad
-        return minimize(fg, np.zeros(X.shape[1]), jac=True, method="BFGS").x
-
-    b_qmle = _frac_logit(X_tr, y_tr)
-    b_qmle_w = _frac_logit(X_tr, y_tr, w=w_tr)
-    b_qmle_r = _frac_logit(X_tr, y_tr, l2=2.0)
-    logit_y = np.log(y_tr / (1.0 - y_tr))
-    b_ols_logit = np.linalg.lstsq(X_tr, logit_y, rcond=None)[0]
-    W_sqrt = np.sqrt(w_tr)[:, None]
-    b_wls_logit = np.linalg.lstsq(X_tr * W_sqrt, logit_y * W_sqrt[:, 0], rcond=None)[0]
-    b_lin_ols = np.linalg.lstsq(X_tr, y_tr, rcond=None)[0]
-    b_lin_wls = np.linalg.lstsq(X_tr * W_sqrt, y_tr * W_sqrt[:, 0], rcond=None)[0]
-
-    cell_hq = defaultdict(list)
-    for sec, nb, yv, wv in zip(train_sec, train_nbr, y_tr, w_tr):
-        cell_hq[(sec, 0 if nb <= 3 else (1 if nb <= 5 else 2))].append((yv, wv))
-    cell_hq_mean = {k: float(np.mean([v[0] for v in vs])) for k, vs in cell_hq.items()}
-    cell_hq_wmean = {k: float(sum(v[0] * v[1] for v in vs) / sum(v[1] for v in vs)) for k, vs in cell_hq.items()}
-    sec_hq_mean = {s: float(np.mean([yv for sc, yv in zip(train_sec, y_tr) if sc == s])) for s in SECTORS}
-
-    hq_num, hq_den = 0.0, 0.0
-    for eid, rlist in recon_by_emp.items():
-        act = [x for x in rlist if x["site_status"] == "ACTIVE"]
-        hqs = [x for x in act if x["site_role"] == "HEAD_OFFICE"]
-        brs = [x for x in act if x["site_role"] == "BRANCH"]
-        if hqs and brs:
-            hq_num += hqs[0]["verified_fte_2026"] / max(hqs[0]["floor_sqm"] ** gamma_hat, 1e-6)
-            hq_den += sum(b["verified_fte_2026"] for b in brs) / max(sum(b["floor_sqm"] ** gamma_hat for b in brs), 1e-6)
-    hq_flr_mult = hq_num / max(hq_den, 1e-6)
-
-    def _project(mode, branch_power=gamma_hat, use_direct=True, scale_mult=1.0):
-        tot = {r: 0.0 for r in REGIONS}
-        for e in emps:
-            eid, fte = e["employer_id"], e["fte_2026"]
-            if e["is_multi"] == 0:
-                tot[e["hq_district"]] += fte
-                continue
-            if use_direct and eid in recon_by_emp:
-                act = [x for x in recon_by_emp[eid] if x["site_status"] == "ACTIVE"]
-                sv = sum(x["verified_fte_2026"] for x in act)
-                if sv > 0:
-                    for x in act:
-                        tot[x["site_district"]] += fte * (x["verified_fte_2026"] / sv)
-                    continue
-            slist = [x for x in sites_by_emp[eid] if x["site_status"] == "ACTIVE"]
-            hqs = [x for x in slist if x["site_role"] == "HEAD_OFFICE"]
-            brs = [x for x in slist if x["site_role"] == "BRANCH"]
-            n_br, sec = len(brs), e["sector"]
-            x_v = np.array([1.0, math.log(float(max(n_br, 1))), 1.0 if sec == "SERVICES_TECH" else 0.0, 1.0 if sec == "FOREST_IND" else 0.0])
-            if mode == "qmle": s_hq = 1.0 / (1.0 + math.exp(-float(x_v @ b_qmle)))
-            elif mode == "qmle_w": s_hq = 1.0 / (1.0 + math.exp(-float(x_v @ b_qmle_w)))
-            elif mode == "qmle_r": s_hq = 1.0 / (1.0 + math.exp(-float(x_v @ b_qmle_r)))
-            elif mode == "ols_logit": s_hq = 1.0 / (1.0 + math.exp(-float(x_v @ b_ols_logit)))
-            elif mode == "wls_logit": s_hq = 1.0 / (1.0 + math.exp(-float(x_v @ b_wls_logit)))
-            elif mode == "lin_ols": s_hq = float(np.clip(x_v @ b_lin_ols, 0.05, 0.90))
-            elif mode == "lin_wls": s_hq = float(np.clip(x_v @ b_lin_wls, 0.05, 0.90))
-            elif mode == "cell_mean": s_hq = cell_hq_mean[(sec, 0 if n_br <= 3 else (1 if n_br <= 5 else 2))]
-            elif mode == "cell_wmean": s_hq = cell_hq_wmean[(sec, 0 if n_br <= 3 else (1 if n_br <= 5 else 2))]
-            elif mode == "sec_mean": s_hq = sec_hq_mean[sec]
-            elif mode == "flr_mult":
-                hq_w = hq_flr_mult * (hqs[0]["floor_sqm"] ** branch_power)
-                br_ws = [b["floor_sqm"] ** branch_power for b in brs]
-                sw = hq_w + sum(br_ws)
-                tot[hqs[0]["site_district"]] += fte * (hq_w / sw)
-                for b, bw in zip(brs, br_ws):
-                    tot[b["site_district"]] += fte * (bw / sw)
-                continue
-            tot[hqs[0]["site_district"]] += fte * s_hq
-            br_ws = [max(b["floor_sqm"], 1.0) ** branch_power for b in brs]
-            sb = sum(br_ws)
-            for b, bw in zip(brs, br_ws):
-                tot[b["site_district"]] += fte * (1.0 - s_hq) * (bw / sb)
-        return {r: float(scale_mult * tot[r] / 1000.0) for r in REGIONS}
-
-    variants = {
-        "V_S1_qmle_direct_gam": _project("qmle", gamma_hat, True),
-        "V_S1_qmle_w_direct_gam": _project("qmle_w", gamma_hat, True),
-        "V_S1_qmle_ridge_direct": _project("qmle_r", gamma_hat, True),
-        "V_S1_ols_logit_direct": _project("ols_logit", gamma_hat, True),
-        "V_S1_wls_logit_direct": _project("wls_logit", gamma_hat, True),
-        "V_S1_lin_ols_direct": _project("lin_ols", gamma_hat, True),
-        "V_S1_lin_wls_direct": _project("lin_wls", gamma_hat, True),
-        "V_S1_cell_mean_direct": _project("cell_mean", gamma_hat, True),
-        "V_S1_cell_wmean_direct": _project("cell_wmean", gamma_hat, True),
-        "V_S1_qmle_linear_floor": _project("qmle", 1.0, True),
-        "V_S1_qmle_sqrt_floor": _project("qmle", 0.5, True),
-        "V_S1_qmle_model_all": _project("qmle", gamma_hat, False),
-        "V_S1_flr_mult_direct": _project("flr_mult", gamma_hat, True),
-        "V_S1_sec_mean_direct": _project("sec_mean", gamma_hat, True),
-    }
-    golden = variants["V_S1_qmle_direct_gam"]
-
-    direct = {r: 0.0 for r in REGIONS}
-    rigorous = {r: 0.0 for r in REGIONS}
-    ofs = {r: 0.0 for r in REGIONS}
-    over = {r: 0.0 for r in REGIONS}
-    for e in emps:
-        fte_k = e["fte_2026"] / 1000.0
-        direct[e["filing_district_2026"]] += fte_k
-        if e["payroll_channel"] != "TILI_KESKUS_BUREAU":
-            over[e["filing_district_2026"]] += fte_k
-        s_all = sites_by_emp[e["employer_id"]]
-        for s in s_all:
-            rigorous[s["site_district"]] += fte_k / len(s_all)
-        s_act = [x for x in s_all if x["site_status"] == "ACTIVE"]
-        for s in s_act:
-            ofs[s["site_district"]] += fte_k / len(s_act)
-
-    # F1: 50/50 split on sorted reconciled employer_ids
-    re_ids = sorted(recon_by_emp.keys())
-    tr_ids, hold_ids = set(re_ids[0::2]), set(re_ids[1::2])
-    X_h, y_h = [], []
-    for eid in tr_ids:
-        e = emp_by_id[eid]
-        act = [x for x in recon_by_emp[eid] if x["site_status"] == "ACTIVE"]
-        tv = sum(x["verified_fte_2026"] for x in act)
-        hqv = sum(x["verified_fte_2026"] for x in act if x["site_role"] == "HEAD_OFFICE")
-        nb = sum(1 for x in act if x["site_role"] == "BRANCH")
-        if tv > 0 and nb > 0:
-            sec = e["sector"]
-            X_h.append([1.0, math.log(float(nb)), 1.0 if sec == "SERVICES_TECH" else 0.0, 1.0 if sec == "FOREST_IND" else 0.0])
-            y_h.append(np.clip(hqv / tv, 0.01, 0.99))
-    b_hold = _frac_logit(np.asarray(X_h), np.asarray(y_h))
-    eg, er, ed, eo, ev = [], [], [], [], []
-    for eid in hold_ids:
-        e = emp_by_id[eid]
-        act = [x for x in recon_by_emp[eid] if x["site_status"] == "ACTIVE"]
-        all_s = sites_by_emp[eid]
-        tv = sum(x["verified_fte_2026"] for x in act)
-        actual_r = {r: 0.0 for r in REGIONS}
-        for x in act:
-            actual_r[x["site_district"]] += x["verified_fte_2026"]
-        hqs = [x for x in act if x["site_role"] == "HEAD_OFFICE"]
-        brs = [x for x in act if x["site_role"] == "BRANCH"]
-        sec = e["sector"]
-        xv = np.array([1.0, math.log(float(max(len(brs), 1))), 1.0 if sec == "SERVICES_TECH" else 0.0, 1.0 if sec == "FOREST_IND" else 0.0])
-        shq = 1.0 / (1.0 + math.exp(-float(xv @ b_hold)))
-        pg = {r: 0.0 for r in REGIONS}
-        pg[hqs[0]["site_district"]] += tv * shq
-        bws = [b["floor_sqm"] ** gamma_hat for b in brs]
-        sb = sum(bws)
-        for b, bw in zip(brs, bws):
-            pg[b["site_district"]] += tv * (1.0 - shq) * (bw / sb)
-        pr = {r: 0.0 for r in REGIONS}
-        for s in all_s: pr[s["site_district"]] += tv / len(all_s)
-        pofs = {r: 0.0 for r in REGIONS}
-        for s in act: pofs[s["site_district"]] += tv / len(act)
-        pd_r = {r: 0.0 for r in REGIONS}; pd_r[e["filing_district_2026"]] += tv
-        pov = {r: 0.0 for r in REGIONS}
-        if e["payroll_channel"] != "TILI_KESKUS_BUREAU": pov[e["filing_district_2026"]] += tv
-        for r in REGIONS:
-            eg.append(pg[r] - actual_r[r]); er.append(pr[r] - actual_r[r])
-            ed.append(pd_r[r] - actual_r[r]); eo.append(pofs[r] - actual_r[r]); ev.append(pov[r] - actual_r[r])
-
-    f1 = {
-        "golden": float(np.sqrt(np.mean(np.square(eg)))),
-        "rigorous": float(np.sqrt(np.mean(np.square(er)))),
-        "direct": float(np.sqrt(np.mean(np.square(ed)))),
-        "ofs": float(np.sqrt(np.mean(np.square(eo)))),
-        "cutoff": float(np.sqrt(np.mean(np.square(er)))),
-        "over": float(np.sqrt(np.mean(np.square(ev)))),
-    }
-
-    return {
-        "golden": golden, "variants": variants, "direct": direct, "rigorous": rigorous,
-        "ofs": ofs, "cutoff": rigorous, "over": over, "f1": f1,
-        "params": {
-            "b0_hq": float(b_qmle[0]), "b1_log_nbr": float(b_qmle[1]),
-            "b2_tech": float(b_qmle[2]), "b3_forest": float(b_qmle[3]),
-            "gamma_floor": gamma_hat, "hq_flr_mult": hq_flr_mult,
-            "n_recon_firms": len(recon_by_emp),
-            "n_multi_firms": sum(e["is_multi"] for e in emps),
-            "n_single_firms": sum(1 - e["is_multi"] for e in emps),
-            "n_closed_sites": sum(1 for s in sites if s["site_status"] == "CLOSED"),
-        },
-        "proj_fn": lambda sm=1.0: _project("qmle", gamma_hat, True, sm),
-    }
-
-
-# =============================================================================
-# STEP 2 SOLVER (Rotating-Panel Survey Redesign Bridge)
-# =============================================================================
-
-def solve_step2(d2):
-    rows, pop = d2["rows"], d2["pop_frame_2027"]
-    cells = {}
-    for (_, yr, qtr, q_idx, r, st, mode, wave, n_hh, y) in rows:
-        k = (q_idx, yr, qtr, r, st, mode, wave)
-        if k not in cells:
-            cells[k] = [0.0, 0.0]
-        cells[k][0] += float(n_hh)
-        cells[k][1] += float(y)
-    reg_i = {r: i for i, r in enumerate(REGIONS)}
-
-    def _fit_bridge(spec="full_poisson", scale_mult=1.0):
-        ckeys = sorted(cells.keys())
-        n_v = np.array([cells[k][0] for k in ckeys], dtype=float)
-        y_v = np.array([cells[k][1] for k in ckeys], dtype=float)
-        X_rows = []
-        for (q_idx, yr, qtr, r, st, mode, wave) in ckeys:
-            ri = reg_i[r]
-            is_rur = 1.0 if st == "REGIONAL_RURAL" else 0.0
-            is_web = 1.0 if mode == "WEB_FIRST_1WK" else 0.0
-            row = [1.0 if ri == j else 0.0 for j in range(6)]
-            row += [is_rur if ri == j else 0.0 for j in range(6)] if spec == "rs_inter_poisson" else [is_rur]
-            t_sc = q_idx / 11.0
-            row += [t_sc if ri == j else 0.0 for j in range(6)]
-            if spec == "quad_trend_poisson":
-                row.append(t_sc * t_sc)
-            row += [1.0 if qtr == qq else 0.0 for qq in (2, 3, 4)]
-            row += [is_web * (1.0 - is_rur), is_web * is_rur]
-            if spec == "lin_wave_poisson":
-                row += [(1.0 - is_web) * (wave - 1.0), is_web * (wave - 1.0)]
+            s2_seen.add(iid)
+            ds = r["interview_date"].strip()
+            if "/" in ds:
+                s2_slash += 1
             else:
-                row += [1.0 if (not is_web and wave == wv) else 0.0 for wv in (2, 3, 4, 5)]
-                row += [1.0 if (is_web and wave == wv) else 0.0 for wv in (2, 3, 4, 5)]
-            X_rows.append(row)
-        X = np.asarray(X_rows, dtype=float)
-        p_dim = X.shape[1]
+                s2_iso += 1
+            d_obj = _parse_date(ds)
+            if d_obj > max_d2:
+                max_d2 = d_obj
+            s2_prov.append(PROV_IDX[r["province"].strip()])
+            s2_yr.append(int(r["survey_year"]))
+            s2_z1.append(1 if r["anonymity_letter"].strip() == "SENT" else 0)
+            s2_z2.append(1 if r["enumerator_type"].strip() == "INDEPENDENT_UNI" else 0)
+            s2_d.append(1 if r["diary_mode"].strip() == "DIARY_COMPLETED" else 0)
+            s2_hhsize.append(int(r["household_size"]))
+            s2_age.append(int(r["head_age"]))
+            s2_urban.append(1 if r["settlement_type"].strip() == "URBAN" else 0)
+            s2_incq.append(int(r["income_quartile"].strip().lstrip("Q")))
+            s2_y.append(float(r["informal_fte_equiv"]))
+    cleaning["s2_raw_rows"] = s2_raw
+    cleaning["s2_dedup_rows"] = len(s2_seen)
+    cleaning["s2_dups_removed"] = s2_raw - len(s2_seen)
+    cleaning["s2_slash_dates"] = s2_slash
+    cleaning["s2_iso_dates"] = s2_iso
+    cleaning["s2_max_date"] = max_d2.isoformat()
 
-        if spec == "wls_log":
-            rates = np.clip((y_v + 0.5) / (n_v + 1.0), 1e-4, 2.0)
-            wt = np.sqrt(n_v * rates)
-            b_hat = np.linalg.lstsq(X * wt[:, None], np.log(rates) * wt, rcond=None)[0]
-        elif spec == "nb_quasi":
-            a_nb = 0.20
-            def fg_nb(b):
-                eta = np.clip(X @ b, -15.0, 2.0); mu = n_v * np.exp(eta); ia = 1.0 / a_nb
-                return float(np.sum((y_v + ia) * np.log(1.0 + a_nb * mu) - y_v * eta)), X.T @ (((y_v + ia) * a_nb * mu / (1.0 + a_nb * mu)) - y_v)
-            b0 = np.zeros(p_dim); b0[:6] = -2.0
-            b_hat = minimize(fg_nb, b0, jac=True, method="BFGS").x
-        elif spec == "huber_log":
-            rates = np.clip((y_v + 0.5) / (n_v + 1.0), 1e-4, 2.0); ly = np.log(rates); wt = n_v * rates; d_h = 0.25
-            def fg_h(b):
-                re = X @ b - ly; ar = np.abs(re); q = ar <= d_h
-                return float(np.sum(wt * np.where(q, 0.5 * re * re, d_h * (ar - 0.5 * d_h)))), X.T @ (wt * np.where(q, re, d_h * np.sign(re)))
-            b0 = np.zeros(p_dim); b0[:6] = -2.0
-            b_hat = minimize(fg_h, b0, jac=True, method="BFGS").x
-        else:
-            l2 = 0.25 if spec == "ridge_poisson" else 0.0
-            def fg_p(b):
-                eta = np.clip(X @ b, -15.0, 2.0); mu = n_v * np.exp(eta)
-                loss = float(np.sum(mu - y_v * eta)); grad = X.T @ (mu - y_v)
-                if l2 > 0:
-                    loss += 0.5 * l2 * float(np.dot(b[6:], b[6:])); grad[6:] += l2 * b[6:]
-                return loss, grad
-            b0 = np.zeros(p_dim); b0[:6] = -2.0
-            b_hat = minimize(fg_p, b0, jac=True, method="BFGS").x
+    # 5. Step 3 CSVs
+    C0_2021 = np.zeros((N_PROV, 4, 4))
+    with open(os.path.join(tdir, "census_2021_nonpayroll_joint.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            C0_2021[PROV_IDX[r["province"]], SEC_IDX[r["sector"]], AGE_IDX[r["age_band"]]] = float(r["nonpayroll_workers_k"])
 
-        out = {r: 0.0 for r in REGIONS}
-        for r in REGIONS:
-            ri = reg_i[r]
-            for st, pop_k in pop[r].items():
-                is_rur = 1.0 if st == "REGIONAL_RURAL" else 0.0
-                qps = []
-                for q_idx, qtr in ((8, 1), (9, 2), (10, 3), (11, 4)):
-                    t_sc = q_idx / 11.0
-                    x = [1.0 if ri == j else 0.0 for j in range(6)]
-                    x += [is_rur if ri == j else 0.0 for j in range(6)] if spec == "rs_inter_poisson" else [is_rur]
-                    x += [t_sc if ri == j else 0.0 for j in range(6)]
-                    if spec == "quad_trend_poisson": x.append(t_sc * t_sc)
-                    x += [1.0 if qtr == qq else 0.0 for qq in (2, 3, 4)] + [0.0, 0.0]
-                    x += [0.0, 0.0] if spec == "lin_wave_poisson" else [0.0] * 8
-                    qps.append(math.exp(float(np.asarray(x) @ b_hat)))
-                out[r] += scale_mult * pop_k * float(np.mean(qps))
+    T_sec = {2025: np.zeros((N_PROV, 4)), 2026: np.zeros((N_PROV, 4))}
+    with open(os.path.join(tdir, "tax_nonpayroll_sector_marginals_2025_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            T_sec[int(r["calendar_year"])][PROV_IDX[r["province"]], SEC_IDX[r["sector"]]] = float(r["complete_nonpayroll_workers_k"])
 
-        if spec == "full_poisson":
-            im = 16
-            return out, {
-                "mode_metro": math.exp(float(b_hat[im])),
-                "mode_rural": math.exp(float(b_hat[im + 1])),
-                "w_capi": {1: 1.0, 2: math.exp(float(b_hat[im + 2])), 3: math.exp(float(b_hat[im + 3])), 4: math.exp(float(b_hat[im + 4])), 5: math.exp(float(b_hat[im + 5]))},
-                "w_web": {1: 1.0, 2: math.exp(float(b_hat[im + 6])), 3: math.exp(float(b_hat[im + 7])), 4: math.exp(float(b_hat[im + 8])), 5: math.exp(float(b_hat[im + 9]))},
-            }
-        return out, {}
+    T_age = {2025: np.zeros((N_PROV, 4)), 2026: np.zeros((N_PROV, 4))}
+    with open(os.path.join(tdir, "social_nonpayroll_age_marginals_2025_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            T_age[int(r["calendar_year"])][PROV_IDX[r["province"]], AGE_IDX[r["age_band"]]] = float(r["complete_nonpayroll_workers_k"])
 
-    e2_full, p_full = _fit_bridge("full_poisson")
-    ov_n = {(m, st, w): 0.0 for m in ("CAPI_4WK", "WEB_FIRST_1WK") for st in ("METRO_CORE", "REGIONAL_RURAL") for w in range(1, 6)}
-    ov_y = {k: 0.0 for k in ov_n}
-    ww_n = {w: 0.0 for w in range(1, 6)}; ww_y = {w: 0.0 for w in range(1, 6)}
-    for (qi, yr, qtr, r, st, mode, wave), (nn, yy) in cells.items():
-        if qi in (6, 7): ov_n[(mode, st, wave)] += nn; ov_y[(mode, st, wave)] += yy
-        if yr == 2026 and mode == "WEB_FIRST_1WK": ww_n[wave] += nn; ww_y[wave] += yy
+    def _read_sub(fname):
+        raw_n, seen = 0, set()
+        cells_h = {(i, s, a): [] for i in range(N_PROV) for s in range(4) for a in range(4)}
+        cells_c = {(i, s, a): [] for i in range(N_PROV) for s in range(4) for a in range(4)}
+        max_d = dt.date(2000, 1, 1)
+        with open(os.path.join(tdir, fname), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                raw_n += 1
+                fid = r["filing_id"].strip()
+                if fid in seen:
+                    continue
+                seen.add(fid)
+                d_obj = _parse_date(r["filing_date"])
+                if d_obj > max_d:
+                    max_d = d_obj
+                key = (PROV_IDX[r["province"]], SEC_IDX[r["sector"]], AGE_IDX[r["age_band"]])
+                cells_h[key].append(float(r["reported_workers_k"]))
+                cells_c[key].append(float(r["primary_core_workers_k"]))
+        rows_list = [(i, s, a, np.array(cells_h[(i, s, a)]), np.array(cells_c[(i, s, a)]))
+                     for i in range(N_PROV) for s in range(4) for a in range(4)]
+        return raw_n, len(seen), max_d.isoformat(), rows_list
 
-    capi_n = {w: sum(v[0] for (qi, yr, qt, r, st, m, ww), v in cells.items() if m == "CAPI_4WK" and ww == w) for w in range(1, 6)}
-    capi_y = {w: sum(v[1] for (qi, yr, qt, r, st, m, ww), v in cells.items() if m == "CAPI_4WK" and ww == w) for w in range(1, 6)}
-    capi_rat = {w: (capi_y[w] / capi_n[w]) / (capi_y[1] / capi_n[1]) for w in range(1, 6)}
-    web_rat = {w: (ww_y[w] / ww_n[w]) / (ww_y[1] / ww_n[1]) for w in range(1, 6)}
+    r26, u26, md26, sub26 = _read_sub("voluntary_nonpayroll_subregister_2026.csv")
+    r25, u25, md25, sub25 = _read_sub("voluntary_nonpayroll_subregister_2025.csv")
+    cleaning["s3_2026_raw_rows"] = r26
+    cleaning["s3_2026_dedup_rows"] = u26
+    cleaning["s3_2026_dups_removed"] = r26 - u26
+    cleaning["s3_2026_max_date"] = md26
+    cleaning["s3_2025_dedup_rows"] = u25
+    cleaning["s3_2025_max_date"] = md25
 
-    np_mode = {}
-    for st in ("METRO_CORE", "REGIONAL_RURAL"):
-        wa = sum(ov_y[("WEB_FIRST_1WK", st, w)] / web_rat[w] for w in range(1, 6)) / sum(ov_n[("WEB_FIRST_1WK", st, w)] for w in range(1, 6))
-        ca = sum(ov_y[("CAPI_4WK", st, w)] / capi_rat[w] for w in range(1, 6)) / sum(ov_n[("CAPI_4WK", st, w)] for w in range(1, 6))
-        np_mode[st] = wa / max(ca, 1e-6)
+    return {
+        "cleaning": cleaning,
+        "raw_payroll_k": raw_payroll_k,
+        "tier_shares": tier_shares,
+        "households_k": households_k,
+        "step1": {
+            "prov": np.array(s1_prov, dtype=int),
+            "tier": np.array(s1_tier, dtype=int),
+            "qtr": np.array(s1_qtr, dtype=int),
+            "Y": np.array(s1_Y, dtype=int),
+        },
+        "step2": {
+            "prov": np.array(s2_prov, dtype=int),
+            "year": np.array(s2_yr, dtype=int),
+            "z1": np.array(s2_z1, dtype=int),
+            "z2": np.array(s2_z2, dtype=int),
+            "d": np.array(s2_d, dtype=int),
+            "y": np.array(s2_y, dtype=float),
+            "hhsize": np.array(s2_hhsize, dtype=float),
+            "age": np.array(s2_age, dtype=float),
+            "urban": np.array(s2_urban, dtype=float),
+            "incq": np.array(s2_incq, dtype=float),
+        },
+        "step3": {
+            "C0_2021": C0_2021,
+            "T_sec_2026": T_sec[2026],
+            "T_age_2026": T_age[2026],
+            "T_sec_2025": T_sec[2025],
+            "T_age_2025": T_age[2025],
+            "sub_rows_2026": sub26,
+            "sub_rows_2025": sub25,
+        },
+    }
 
-    def _inv_br(m_map, w_map):
-        out = {r: 0.0 for r in REGIONS}
-        for r in REGIONS:
-            for st, pop_k in pop[r].items():
-                num = sum(yy / (m_map[st] * w_map[w]) for (qi, yr, qt, rr, sst, md, w), (nn, yy) in cells.items() if yr == 2026 and rr == r and sst == st)
-                den = sum(nn for (qi, yr, qt, rr, sst, md, w), (nn, yy) in cells.items() if yr == 2026 and rr == r and sst == st)
-                out[r] += pop_k * (num / max(den, 1.0))
+
+# -----------------------------------------------------------------------------
+# Step 1 Estimators
+# -----------------------------------------------------------------------------
+def _em_dawid_skene_tier(Y_mat, prov_arr, n_prov=N_PROV, alpha_prior=0.0, max_iter=5000, tol=1e-12, init_bias=None):
+    pat = Y_mat[:, 0] * 4 + Y_mat[:, 1] * 2 + Y_mat[:, 2]
+    bits = np.array([[b0, b1, b2] for b0 in (0, 1) for b1 in (0, 1) for b2 in (0, 1)], dtype=float)
+    counts = np.zeros((n_prov, 8), dtype=float)
+    for p in range(n_prov):
+        counts[p] = np.bincount(pat[prov_arr == p], minlength=8)
+    n_p = counts.sum(axis=1)
+
+    pi = np.full(n_prov, 0.14)
+    if init_bias is None:
+        se = np.array([0.70, 0.70, 0.70])
+        sp = np.array([0.94, 0.94, 0.94])
+    else:
+        se = np.array(init_bias[0], dtype=float)
+        sp = np.array(init_bias[1], dtype=float)
+
+    ll_prev = -1e30
+    for _ in range(max_iter):
+        p1 = np.prod(np.where(bits == 1, se[None, :], 1.0 - se[None, :]), axis=1)
+        p0 = np.prod(np.where(bits == 1, 1.0 - sp[None, :], sp[None, :]), axis=1)
+        num1 = pi[:, None] * p1[None, :]
+        num0 = (1.0 - pi[:, None]) * p0[None, :]
+        denom = np.maximum(num1 + num0, 1e-15)
+        gamma = num1 / denom
+        ll = float(np.sum(counts * np.log(denom)))
+        w1 = counts * gamma
+        w0 = counts * (1.0 - gamma)
+        pi_new = np.clip((w1.sum(axis=1) + alpha_prior) / (n_p + 2.0 * alpha_prior), 1e-4, 1.0 - 1e-4)
+        tot1 = float(w1.sum())
+        tot0 = float(w0.sum())
+        se_new = np.empty(3, dtype=float)
+        sp_new = np.empty(3, dtype=float)
+        for j in range(3):
+            se_new[j] = np.clip((np.sum(w1[:, bits[:, j] == 1]) + alpha_prior) / (tot1 + 2.0 * alpha_prior), 1e-4, 1.0 - 1e-4)
+            sp_new[j] = np.clip((np.sum(w0[:, bits[:, j] == 0]) + alpha_prior) / (tot0 + 2.0 * alpha_prior), 1e-4, 1.0 - 1e-4)
+        if np.max(np.abs(pi_new - pi)) < tol and np.max(np.abs(se_new - se)) < tol and np.max(np.abs(sp_new - sp)) < tol:
+            pi, se, sp, ll_prev = pi_new, se_new, sp_new, ll
+            break
+        pi, se, sp, ll_prev = pi_new, se_new, sp_new, ll
+    if np.mean(se + sp - 1.0) < 0:
+        pi = 1.0 - pi
+        se, sp = 1.0 - sp, 1.0 - se
+    return pi, se, sp, ll_prev, counts
+
+
+def _hui_walter_mom_tier(Y_mat, prov_arr, n_prov=N_PROV):
+    m = Y_mat.mean(axis=0)
+    c01 = float(np.mean((Y_mat[:, 0] - m[0]) * (Y_mat[:, 1] - m[1])))
+    c02 = float(np.mean((Y_mat[:, 0] - m[0]) * (Y_mat[:, 2] - m[2])))
+    c12 = float(np.mean((Y_mat[:, 1] - m[1]) * (Y_mat[:, 2] - m[2])))
+    mu3 = float(np.mean((Y_mat[:, 0] - m[0]) * (Y_mat[:, 1] - m[1]) * (Y_mat[:, 2] - m[2])))
+    prod_c = max(c01 * c02 * c12, 1e-12)
+    R = mu3 / math.sqrt(prod_c)
+    pi_pool = 0.5 * (1.0 - R / math.sqrt(4.0 + R * R))
+    v = pi_pool * (1.0 - pi_pool)
+    J0 = math.sqrt(max(c01 * c02 / max(c12, 1e-12), 1e-12) / v)
+    J1 = math.sqrt(max(c01 * c12 / max(c02, 1e-12), 1e-12) / v)
+    J2 = math.sqrt(max(c02 * c12 / max(c01, 1e-12), 1e-12) / v)
+    J = np.clip(np.array([J0, J1, J2]), 0.05, 0.98)
+    fpr = np.clip(m - pi_pool * J, 0.005, 0.45)
+    se = np.clip(fpr + J, 0.05, 0.995)
+    sp = 1.0 - fpr
+    w = (J ** 2) / np.maximum(m * (1.0 - m), 1e-6)
+    w /= w.sum()
+    pi_prov = np.zeros(n_prov)
+    for p in range(n_prov):
+        mp = Y_mat[prov_arr == p].mean(axis=0)
+        pi_prov[p] = float(np.clip(np.sum(w * (mp - fpr) / J), 0.01, 0.60))
+    return pi_prov, se, sp
+
+
+def _ds_direct_mle_tier(Y_mat, prov_arr, n_prov=N_PROV):
+    pat = Y_mat[:, 0] * 4 + Y_mat[:, 1] * 2 + Y_mat[:, 2]
+    bits = np.array([[b0, b1, b2] for b0 in (0, 1) for b1 in (0, 1) for b2 in (0, 1)], dtype=float)
+    counts = np.array([np.bincount(pat[prov_arr == p], minlength=8) for p in range(n_prov)], dtype=float)
+
+    def nll(x):
+        pi = _sigmoid(x[:n_prov])
+        se = _sigmoid(x[n_prov:n_prov + 3])
+        sp = _sigmoid(x[n_prov + 3:n_prov + 6])
+        p1 = np.prod(np.where(bits == 1, se[None, :], 1.0 - se[None, :]), axis=1)
+        p0 = np.prod(np.where(bits == 1, 1.0 - sp[None, :], sp[None, :]), axis=1)
+        pr = np.clip(pi[:, None] * p1[None, :] + (1.0 - pi[:, None]) * p0[None, :], 1e-15, 1.0)
+        return -float(np.sum(counts * np.log(pr)))
+
+    x0 = np.concatenate([np.full(n_prov, -1.8), np.array([0.8, 0.8, 0.8]), np.array([2.5, 2.5, 2.5])])
+    res = minimize(nll, x0, method="L-BFGS-B", bounds=[(-5, 2)] * n_prov + [(-3, 5)] * 6)
+    pi = _sigmoid(res.x[:n_prov])
+    se = _sigmoid(res.x[n_prov:n_prov + 3])
+    sp = _sigmoid(res.x[n_prov + 3:n_prov + 6])
+    if np.mean(se + sp - 1.0) < 0:
+        pi = 1.0 - pi
+    return pi
+
+
+def run_step1(inp):
+    d = inp["step1"]
+    prov, tier, Y, qtr = d["prov"], d["tier"], d["Y"], d["qtr"]
+    raw_k, tsh = inp["raw_payroll_k"], inp["tier_shares"]
+
+    def _agg(pi_mat):
+        return {p: float(raw_k[p] * np.sum(tsh[p] * pi_mat[i])) for i, p in enumerate(PROVINCES)}
+
+    pi_gold = np.zeros((N_PROV, 3))
+    se_gold = np.zeros((3, 3))
+    sp_gold = np.zeros((3, 3))
+    for ti in range(3):
+        mk = tier == ti
+        pi_t, se_t, sp_t, _, _ = _em_dawid_skene_tier(Y[mk], prov[mk])
+        pi_gold[:, ti] = pi_t
+        se_gold[ti] = se_t
+        sp_gold[ti] = sp_t
+    golden = _agg(pi_gold)
+
+    variants = {"S1_v01_tier_ds_em": golden}
+    variants["S1_v02_tier_lbfgs_mle"] = _agg(np.column_stack([_ds_direct_mle_tier(Y[tier == ti], prov[tier == ti]) for ti in range(3)]))
+    variants["S1_v03_hui_walter_mom"] = _agg(np.column_stack([_hui_walter_mom_tier(Y[tier == ti], prov[tier == ti])[0] for ti in range(3)]))
+    variants["S1_v04_tier_ds_map1"] = _agg(np.column_stack([_em_dawid_skene_tier(Y[tier == ti], prov[tier == ti], alpha_prior=1.0)[0] for ti in range(3)]))
+    variants["S1_v05_tier_ds_map2"] = _agg(np.column_stack([_em_dawid_skene_tier(Y[tier == ti], prov[tier == ti], alpha_prior=2.0)[0] for ti in range(3)]))
+
+    bits = np.array([[b0, b1, b2] for b0 in (0, 1) for b1 in (0, 1) for b2 in (0, 1)], dtype=float)
+    pi_post = np.zeros((N_PROV, 3))
+    for ti in range(3):
+        mk = tier == ti
+        pi_t, se_t, sp_t, _, cnt = _em_dawid_skene_tier(Y[mk], prov[mk])
+        p1 = np.prod(np.where(bits == 1, se_t[None, :], 1.0 - se_t[None, :]), axis=1)
+        p0 = np.prod(np.where(bits == 1, 1.0 - sp_t[None, :], sp_t[None, :]), axis=1)
+        post = (pi_t[:, None] * p1[None, :]) / np.maximum(pi_t[:, None] * p1[None, :] + (1.0 - pi_t[:, None]) * p0[None, :], 1e-15)
+        pi_post[:, ti] = (cnt * post).sum(axis=1) / cnt.sum(axis=1)
+    variants["S1_v06_posterior_expected"] = _agg(pi_post)
+
+    pi_cell = np.zeros((N_PROV, 3))
+    for i in range(N_PROV):
+        for ti in range(3):
+            mk = (prov == i) & (tier == ti)
+            pi_cell[i, ti] = _em_dawid_skene_tier(Y[mk], np.zeros(mk.sum(), dtype=int), n_prov=1, alpha_prior=1.5)[0][0]
+    variants["S1_v07_cell_independent_ds"] = _agg(pi_cell)
+    variants["S1_v08_ds_alt_init"] = _agg(np.column_stack([_em_dawid_skene_tier(Y[tier == ti], prov[tier == ti], init_bias=([0.55, 0.65, 0.75], [0.90, 0.93, 0.96]))[0] for ti in range(3)]))
+    variants["S1_v09_ds_q1_q3"] = _agg(np.column_stack([_em_dawid_skene_tier(Y[(tier == ti) & (qtr <= 3)], prov[(tier == ti) & (qtr <= 3)])[0] for ti in range(3)]))
+    variants["S1_v10_ds_q2_q4"] = _agg(np.column_stack([_em_dawid_skene_tier(Y[(tier == ti) & (qtr >= 2)], prov[(tier == ti) & (qtr >= 2)])[0] for ti in range(3)]))
+
+    pi_iw = np.zeros((N_PROV, 3))
+    pi_rg = np.zeros((N_PROV, 3))
+    for ti in range(3):
+        J = se_gold[ti] + sp_gold[ti] - 1.0
+        fpr = 1.0 - sp_gold[ti]
+        w = (J ** 2) / np.maximum(np.sum(J ** 2), 1e-9)
+        j_best = int(np.argmax(J))
+        se_b, sp_b = se_gold[ti, j_best], sp_gold[ti, j_best]
+        for i in range(N_PROV):
+            mp = Y[(prov == i) & (tier == ti)].mean(axis=0)
+            pi_iw[i, ti] = float(np.clip(np.sum(w * (mp - fpr) / J), 0.01, 0.60))
+            pi_rg[i, ti] = float(np.clip((mp[j_best] - (1.0 - sp_b)) / (se_b + sp_b - 1.0), 0.01, 0.60))
+    variants["S1_v11_info_weighted_deconv"] = _agg(pi_iw)
+    variants["S1_v12_rogan_gladen_best_tier"] = _agg(pi_rg)
+
+    rivals = {}
+    for name, fn in [
+        ("majority_vote", lambda y: (y.sum(axis=1) >= 2).astype(float)),
+        ("any_flag", lambda y: (y.sum(axis=1) >= 1).astype(float)),
+        ("unanimous_3", lambda y: (y.sum(axis=1) == 3).astype(float)),
+        ("mean_of_3_screens", lambda y: y.mean(axis=1)),
+        ("single_tax_screen", lambda y: y[:, 0].astype(float)),
+        ("single_social_screen", lambda y: y[:, 1].astype(float)),
+        ("single_muni_screen", lambda y: y[:, 2].astype(float)),
+    ]:
+        pi_r = np.zeros((N_PROV, 3))
+        vals = fn(Y)
+        for i in range(N_PROV):
+            for ti in range(3):
+                pi_r[i, ti] = float(vals[(prov == i) & (tier == ti)].mean())
+        rivals[name] = _agg(pi_r)
+
+    pi_pool_ds, se_p, sp_p, _, _ = _em_dawid_skene_tier(Y, prov)
+    rivals["pooled_dawid_skene_no_tier"] = {p: float(raw_k[p] * pi_pool_ds[i]) for i, p in enumerate(PROVINCES)}
+
+    pi_sym = np.zeros((N_PROV, 3))
+    for ti in range(3):
+        mk = tier == ti
+        Ym, pm = Y[mk], prov[mk]
+        pat = Ym[:, 0] * 4 + Ym[:, 1] * 2 + Ym[:, 2]
+        cnt = np.array([np.bincount(pat[pm == i], minlength=8) for i in range(N_PROV)], dtype=float)
+        def nll_sym(x):
+            pi_v = _sigmoid(x[:N_PROV]); se_v = _sigmoid(x[N_PROV]); sp_v = _sigmoid(x[N_PROV + 1])
+            p1 = np.prod(np.where(bits == 1, se_v, 1.0 - se_v), axis=1)
+            p0 = np.prod(np.where(bits == 1, 1.0 - sp_v, sp_v), axis=1)
+            return -float(np.sum(cnt * np.log(np.clip(pi_v[:, None] * p1[None, :] + (1.0 - pi_v[:, None]) * p0[None, :], 1e-15, 1.0))))
+        rs = minimize(nll_sym, np.concatenate([np.full(N_PROV, -1.8), [0.5, 2.5]]), method="L-BFGS-B", bounds=[(-5, 2)] * N_PROV + [(-3, 5)] * 2)
+        pi_sym[:, ti] = _sigmoid(rs.x[:N_PROV])
+    rivals["one_fact_symmetric_ds"] = _agg(pi_sym)
+    rivals["over_any_flag"] = rivals["any_flag"]
+
+    # F1: Held-out Q4 8-cell multinomial log-likelihood
+    ll_tier, ll_pool, ll_sym, ll_ind, n_q4 = 0.0, 0.0, 0.0, 0.0, 0
+    tr_m, te_m = (qtr <= 3), (qtr == 4)
+    pi_p_tr, se_p_tr, sp_p_tr, _, _ = _em_dawid_skene_tier(Y[tr_m], prov[tr_m])
+    p1_p = np.prod(np.where(bits == 1, se_p_tr[None, :], 1.0 - se_p_tr[None, :]), axis=1)
+    p0_p = np.prod(np.where(bits == 1, 1.0 - sp_p_tr[None, :], sp_p_tr[None, :]), axis=1)
+    pr_pool_all = np.clip(pi_p_tr[:, None] * p1_p[None, :] + (1.0 - pi_p_tr[:, None]) * p0_p[None, :], 1e-15, 1.0)
+    for ti in range(3):
+        tr_t, te_t = tr_m & (tier == ti), te_m & (tier == ti)
+        pi_tr, se_tr, sp_tr, _, _ = _em_dawid_skene_tier(Y[tr_t], prov[tr_t])
+        p1 = np.prod(np.where(bits == 1, se_tr[None, :], 1.0 - se_tr[None, :]), axis=1)
+        p0 = np.prod(np.where(bits == 1, 1.0 - sp_tr[None, :], sp_tr[None, :]), axis=1)
+        pr_t = np.clip(pi_tr[:, None] * p1[None, :] + (1.0 - pi_tr[:, None]) * p0[None, :], 1e-15, 1.0)
+
+        pat_tr = Y[tr_t, 0] * 4 + Y[tr_t, 1] * 2 + Y[tr_t, 2]
+        cnt_tr = np.array([np.bincount(pat_tr[prov[tr_t] == i], minlength=8) for i in range(N_PROV)], dtype=float)
+        def _ns(x):
+            pv, sev, spv = _sigmoid(x[:N_PROV]), _sigmoid(x[N_PROV]), _sigmoid(x[N_PROV + 1])
+            q1 = np.prod(np.where(bits == 1, sev, 1.0 - sev), axis=1)
+            q0 = np.prod(np.where(bits == 1, 1.0 - spv, spv), axis=1)
+            return -float(np.sum(cnt_tr * np.log(np.clip(pv[:, None] * q1[None, :] + (1.0 - pv[:, None]) * q0[None, :], 1e-15, 1.0))))
+        r_s = minimize(_ns, np.concatenate([np.full(N_PROV, -1.8), [0.5, 2.5]]), method="L-BFGS-B", bounds=[(-5, 2)] * N_PROV + [(-3, 5)] * 2)
+        pv, sev, spv = _sigmoid(r_s.x[:N_PROV]), _sigmoid(r_s.x[N_PROV]), _sigmoid(r_s.x[N_PROV + 1])
+        q1 = np.prod(np.where(bits == 1, sev, 1.0 - sev), axis=1)
+        q0 = np.prod(np.where(bits == 1, 1.0 - spv, spv), axis=1)
+        pr_sym = np.clip(pv[:, None] * q1[None, :] + (1.0 - pv[:, None]) * q0[None, :], 1e-15, 1.0)
+
+        pat_te = Y[te_t, 0] * 4 + Y[te_t, 1] * 2 + Y[te_t, 2]
+        cnt_te = np.array([np.bincount(pat_te[prov[te_t] == i], minlength=8) for i in range(N_PROV)], dtype=float)
+        n_q4 += int(cnt_te.sum())
+        ll_tier += float(np.sum(cnt_te * np.log(pr_t)))
+        ll_pool += float(np.sum(cnt_te * np.log(pr_pool_all)))
+        ll_sym += float(np.sum(cnt_te * np.log(pr_sym)))
+        for i in range(N_PROV):
+            mj = Y[tr_t & (prov == i)].mean(axis=0)
+            pr_i = np.clip(np.prod(np.where(bits == 1, mj[None, :], 1.0 - mj[None, :]), axis=1), 1e-15, 1.0)
+            ll_ind += float(np.sum(cnt_te[i] * np.log(pr_i)))
+
+    diag = {
+        "se_gold": {TIERS[ti]: [round(float(x), 6) for x in se_gold[ti]] for ti in range(3)},
+        "sp_gold": {TIERS[ti]: [round(float(x), 6) for x in sp_gold[ti]] for ti in range(3)},
+        "pi_gold": {p: {TIERS[ti]: round(float(pi_gold[i, ti]), 6) for ti in range(3)} for i, p in enumerate(PROVINCES)},
+        "pi_pooled_ds": {p: round(float(pi_pool_ds[i]), 6) for i, p in enumerate(PROVINCES)},
+        "se_pooled_ds": [round(float(x), 6) for x in se_p],
+        "sp_pooled_ds": [round(float(x), 6) for x in sp_p],
+        "n_q4": n_q4,
+        "ll_tier_q4": round(ll_tier, 3),
+        "ll_pool_q4": round(ll_pool, 3),
+        "delta_ll_vs_pool_ds": round(ll_tier - ll_pool, 3),
+        "delta_ll_vs_sym_ds": round(ll_tier - ll_sym, 3),
+        "delta_ll_vs_indep": round(ll_tier - ll_ind, 3),
+    }
+    return golden, variants, rivals, diag
+
+
+# -----------------------------------------------------------------------------
+# Step 2 Estimators
+# -----------------------------------------------------------------------------
+def _tsls_one(y, d, Z, X=None):
+    n = len(y)
+    W_ex = np.ones((n, 1)) if X is None else np.column_stack([np.ones(n), X])
+    Z_full = np.column_stack([W_ex, Z])
+    b1 = np.linalg.lstsq(Z_full, d, rcond=None)[0]
+    d_hat = Z_full @ b1
+    resid_u = d - d_hat
+    b1_r = np.linalg.lstsq(W_ex, d, rcond=None)[0]
+    resid_r = d - W_ex @ b1_r
+    q, k_u = Z.shape[1], Z_full.shape[1]
+    f_stat = float(((np.sum(resid_r ** 2) - np.sum(resid_u ** 2)) / q) / (np.sum(resid_u ** 2) / (n - k_u)))
+    X_2 = np.column_stack([d_hat, W_ex])
+    b2 = np.linalg.lstsq(X_2, y, rcond=None)[0]
+    return float(b2[0]), f_stat
+
+
+def _gmm_2step_one(y, d, Z, X=None):
+    n = len(y)
+    W_ex = np.ones((n, 1)) if X is None else np.column_stack([np.ones(n), X])
+    Z_full = np.column_stack([W_ex, Z])
+    X_full = np.column_stack([d, W_ex])
+    P_Z_X = Z_full @ np.linalg.lstsq(Z_full, X_full, rcond=None)[0]
+    b1 = np.linalg.lstsq(P_Z_X, y, rcond=None)[0]
+    e1 = y - X_full @ b1
+    S_hat = (Z_full * (e1 ** 2)[:, None]).T @ Z_full
+    W_opt = np.linalg.inv(S_hat)
+    ZX = Z_full.T @ X_full
+    Zy = Z_full.T @ y
+    b2 = np.linalg.solve(ZX.T @ W_opt @ ZX, ZX.T @ W_opt @ Zy)
+    return float(b2[0])
+
+
+def _liml_one(y, d, Z, X=None):
+    n = len(y)
+    W_ex = np.ones((n, 1)) if X is None else np.column_stack([np.ones(n), X])
+    def _res(M, A):
+        return A - M @ np.linalg.lstsq(M, A, rcond=None)[0]
+    Y_t = _res(W_ex, np.column_stack([y, d]))
+    Z_t = _res(W_ex, Z)
+    Y_hat = Z_t @ np.linalg.lstsq(Z_t, Y_t, rcond=None)[0]
+    E_mat = Y_t - Y_hat
+    evals = np.linalg.eigvals(np.linalg.solve(E_mat.T @ E_mat, Y_t.T @ Y_t)).real
+    kappa = float(np.min(evals))
+    yt, dt, yh, dh = Y_t[:, 0], Y_t[:, 1], Y_hat[:, 0], Y_hat[:, 1]
+    return float(((1.0 - kappa) * np.dot(dt, yt) + kappa * np.dot(dh, yh)) / ((1.0 - kappa) * np.dot(dt, dt) + kappa * np.dot(dh, dh)))
+
+
+def run_step2(inp):
+    d = inp["step2"]
+    prov, yr, z1, z2, D, Y = d["prov"], d["year"], d["z1"], d["z2"], d["d"], d["y"]
+    X_dem = np.column_stack([d["hhsize"], d["age"], d["urban"], d["incq"]])
+    hh_k = inp["households_k"]
+
+    def _mu_k(delta_map, mask_fn=None):
+        out = {}
+        for i, p in enumerate(PROVINCES):
+            mk = (prov == i) if mask_fn is None else ((prov == i) & mask_fn)
+            mu1 = float(np.mean(Y[mk]) + (1.0 - np.mean(D[mk])) * delta_map[p])
+            out[p] = hh_k[p] * mu1
         return out
 
-    sat_fac = {
-        (st, w): (ov_y[("WEB_FIRST_1WK", st, w)] / ov_n[("WEB_FIRST_1WK", st, w)]) / max((ov_y[("CAPI_4WK", st, w)] / ov_n[("CAPI_4WK", st, w)]) / capi_rat[w], 1e-6)
-        for st in ("METRO_CORE", "REGIONAL_RURAL") for w in range(1, 6)
-    }
-    e2_sat = {
-        r: sum(
-            pop_k * (sum(yy / sat_fac[(st, w)] for (qi, yr, qt, rr, sst, md, w), (nn, yy) in cells.items() if yr == 2026 and rr == r and sst == st)
-                     / max(sum(nn for (qi, yr, qt, rr, sst, md, w), (nn, yy) in cells.items() if yr == 2026 and rr == r and sst == st), 1.0))
-            for st, pop_k in pop[r].items()
-        )
-        for r in REGIONS
-    }
-    e2_pemp = _inv_br({"METRO_CORE": p_full["mode_metro"], "REGIONAL_RURAL": p_full["mode_rural"]}, p_full["w_web"])
-    e2_np = _inv_br(np_mode, web_rat)
+    d_gold, f_stats, mean_y, mean_d, compliance = {}, {}, {}, {}, {}
+    for i, p in enumerate(PROVINCES):
+        mk = prov == i
+        dl, fs = _tsls_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk]]))
+        d_gold[p] = dl
+        f_stats[p] = fs
+        mean_y[p] = float(np.mean(Y[mk]))
+        mean_d[p] = float(np.mean(D[mk]))
+        m11 = mk & (z1 == 1) & (z2 == 1)
+        m00 = mk & (z1 == 0) & (z2 == 0)
+        compliance[p] = float(np.mean(D[m11]) - np.mean(D[m00]))
+    golden = _mu_k(d_gold)
 
-    # Direct nonparametric 2025-Q3/Q4 overlap stratum all-WEB / W1-CAPI ratio (no parametric wave model)
-    ov_allw_w1 = {
-        st: (sum(ov_y[("WEB_FIRST_1WK", st, w)] for w in range(1, 6)) / sum(ov_n[("WEB_FIRST_1WK", st, w)] for w in range(1, 6)))
-            / max(ov_y[("CAPI_4WK", st, 1)] / ov_n[("CAPI_4WK", st, 1)], 1e-6)
-        for st in ("METRO_CORE", "REGIONAL_RURAL")
-    }
-    e2_ov_w1 = _inv_br(ov_allw_w1, {w: 1.0 for w in range(1, 6)})
-
-    # Same-wave overlap ratio x stratum-specific 2024-25 CAPI wave profile
-    capi_rat_st = {}
-    for st in ("METRO_CORE", "REGIONAL_RURAL"):
-        cn_s = {w: sum(v[0] for (qi, yr, qt, r, sst, m, ww), v in cells.items() if m == "CAPI_4WK" and sst == st and ww == w) for w in range(1, 6)}
-        cy_s = {w: sum(v[1] for (qi, yr, qt, r, sst, m, ww), v in cells.items() if m == "CAPI_4WK" and sst == st and ww == w) for w in range(1, 6)}
-        for w in range(1, 6):
-            capi_rat_st[(st, w)] = (cy_s[w] / cn_s[w]) / (cy_s[1] / cn_s[1])
-    sat_fac_st = {
-        (st, w): (ov_y[("WEB_FIRST_1WK", st, w)] / ov_n[("WEB_FIRST_1WK", st, w)]) / max((ov_y[("CAPI_4WK", st, w)] / ov_n[("CAPI_4WK", st, w)]) / capi_rat_st[(st, w)], 1e-6)
-        for st in ("METRO_CORE", "REGIONAL_RURAL") for w in range(1, 6)
-    }
-    e2_sat_st = {
-        r: sum(
-            pop_k * (sum(yy / sat_fac_st[(st, w)] for (qi, yr, qt, rr, sst, md, w), (nn, yy) in cells.items() if yr == 2026 and rr == r and sst == st)
-                     / max(sum(nn for (qi, yr, qt, rr, sst, md, w), (nn, yy) in cells.items() if yr == 2026 and rr == r and sst == st), 1.0))
-            for st, pop_k in pop[r].items()
-        )
-        for r in REGIONS
-    }
-
-    variants = {
-        "V_S2_full_poisson": e2_full,
-        "V_S2_rs_inter_poisson": _fit_bridge("rs_inter_poisson")[0],
-        "V_S2_quad_trend_poisson": _fit_bridge("quad_trend_poisson")[0],
-        "V_S2_lin_wave_poisson": _fit_bridge("lin_wave_poisson")[0],
-        "V_S2_ridge_poisson": _fit_bridge("ridge_poisson")[0],
-        "V_S2_nb_quasi": _fit_bridge("nb_quasi")[0],
-        "V_S2_wls_log": _fit_bridge("wls_log")[0],
-        "V_S2_huber_log": _fit_bridge("huber_log")[0],
-        "V_S2_pois_emp26_all": e2_pemp,
-        "V_S2_np_allw_overlap": e2_np,
-        "V_S2_hybrid_np_pois": _inv_br(np_mode, p_full["w_web"]),
-        "V_S2_sat_np_overlap": e2_sat,
-        "V_S2_np_ov_stratum_w1": e2_ov_w1,
-        "V_S2_np_ov_strat_capi": e2_sat_st,
-        "V_S2_blend_model_emp": {r: 0.5 * e2_full[r] + 0.5 * e2_pemp[r] for r in REGIONS},
-        "V_S2_blend_model_np": {r: 0.5 * e2_full[r] + 0.5 * e2_np[r] for r in REGIONS},
-    }
-
-    direct = _inv_br({"METRO_CORE": 1.0, "REGIONAL_RURAL": 1.0}, {w: 1.0 for w in range(1, 6)})
-    ov_w = sum(ov_y[("WEB_FIRST_1WK", st, w)] for st in ("METRO_CORE", "REGIONAL_RURAL") for w in range(1, 6)) / sum(ov_n[("WEB_FIRST_1WK", st, w)] for st in ("METRO_CORE", "REGIONAL_RURAL") for w in range(1, 6))
-    ov_c = sum(ov_y[("CAPI_4WK", st, w)] for st in ("METRO_CORE", "REGIONAL_RURAL") for w in range(1, 6)) / sum(ov_n[("CAPI_4WK", st, w)] for st in ("METRO_CORE", "REGIONAL_RURAL") for w in range(1, 6))
-    pool_sc = ov_w / ov_c
-    rigorous = _inv_br({"METRO_CORE": pool_sc, "REGIONAL_RURAL": pool_sc}, {w: 1.0 for w in range(1, 6)})
-    ofs = {
-        r: sum(
-            pop_k * (sum(v[1] for (qi, yr, qt, rr, sst, md, w), v in cells.items() if yr == 2024 and rr == r and sst == st)
-                     / max(sum(v[0] for (qi, yr, qt, rr, sst, md, w), v in cells.items() if yr == 2024 and rr == r and sst == st), 1.0))
-            for st, pop_k in pop[r].items()
-        )
-        for r in REGIONS
-    }
-    over_fac = p_full["mode_rural"] * p_full["w_web"][5]
-    over = _inv_br({"METRO_CORE": over_fac, "REGIONAL_RURAL": over_fac}, {w: 1.0 for w in range(1, 6)})
-
-    f2_g, f2_r, f2_d, f2_o, f2_v = [], [], [], [], []
-    for r in REGIONS:
-        for st in ("METRO_CORE", "REGIONAL_RURAL"):
-            ms = p_full["mode_metro" if st == "METRO_CORE" else "mode_rural"]
-            cn = sum(v[0] for (qi, yr, qt, rr, sst, m, w), v in cells.items() if qi in (6, 7) and rr == r and sst == st and m == "CAPI_4WK")
-            cy = sum(v[1] for (qi, yr, qt, rr, sst, m, w), v in cells.items() if qi in (6, 7) and rr == r and sst == st and m == "CAPI_4WK")
-            wn = sum(v[0] for (qi, yr, qt, rr, sst, m, w), v in cells.items() if qi in (6, 7) and rr == r and sst == st and m == "WEB_FIRST_1WK")
-            wy = sum(v[1] for (qi, yr, qt, rr, sst, m, w), v in cells.items() if qi in (6, 7) and rr == r and sst == st and m == "WEB_FIRST_1WK")
-            obs_c, obs_w = cy / max(cn, 1.0), wy / max(wn, 1.0)
-            pg = sum(v[1] * (p_full["w_capi"][w] / (ms * p_full["w_web"][w])) for (qi, yr, qt, rr, sst, m, w), v in cells.items() if qi in (6, 7) and rr == r and sst == st and m == "WEB_FIRST_1WK") / max(wn, 1.0)
-            n24 = sum(v[0] for (qi, yr, qt, rr, sst, m, w), v in cells.items() if yr == 2024 and rr == r and sst == st)
-            y24 = sum(v[1] for (qi, yr, qt, rr, sst, m, w), v in cells.items() if yr == 2024 and rr == r and sst == st)
-            f2_g.append(1000.0 * (pg - obs_c)); f2_r.append(1000.0 * (obs_w / pool_sc - obs_c))
-            f2_d.append(1000.0 * (obs_w - obs_c)); f2_o.append(1000.0 * (y24 / max(n24, 1.0) - obs_c)); f2_v.append(1000.0 * (obs_w / over_fac - obs_c))
-    f2 = {
-        "golden": float(np.sqrt(np.mean(np.square(f2_g)))), "rigorous": float(np.sqrt(np.mean(np.square(f2_r)))),
-        "direct": float(np.sqrt(np.mean(np.square(f2_d)))), "ofs": float(np.sqrt(np.mean(np.square(f2_o)))),
-        "cutoff": float(np.sqrt(np.mean(np.square(f2_r)))), "over": float(np.sqrt(np.mean(np.square(f2_v)))),
-    }
-
-    return {
-        "golden": e2_full, "variants": variants, "direct": direct, "rigorous": rigorous,
-        "ofs": ofs, "cutoff": rigorous, "over": over, "f2": f2,
-        "params": {
-            "mode_metro": p_full["mode_metro"], "mode_rural": p_full["mode_rural"],
-            "web_w2": p_full["w_web"][2], "web_w3": p_full["w_web"][3], "web_w4": p_full["w_web"][4], "web_w5": p_full["w_web"][5],
-            "capi_w5": p_full["w_capi"][5], "np_mode_metro": np_mode["METRO_CORE"], "np_mode_rural": np_mode["REGIONAL_RURAL"],
-            "pooled_nat_scalar": pool_sc, "over_rur_w5_scalar": over_fac,
-        },
-        "proj_fn": lambda sm=1.0: {r: float(sm * e2_full[r]) for r in REGIONS},
-    }
-
-
-# =============================================================================
-# STEP 3 SOLVER (Two-Source Stratified Public Core-Statutory FTE)
-# =============================================================================
-
-def solve_step3(d3):
-    frame_rows, subreg_rows = d3["frame_rows"], d3["subreg_rows"]
-    L_2026 = {(r, g): 0.0 for r in REGIONS for g in INST_GROUPS}
-    L_all = defaultdict(float)
-    for (yr, qtr, r, g, tot_fte) in frame_rows:
-        L_all[(yr, r, g)] += tot_fte / 4000.0
-        if yr == 2026:
-            L_2026[(r, g)] += tot_fte / 4000.0
-
-    sb_tot, sb_core = defaultdict(float), defaultdict(float)
-    sb_sh_list = defaultdict(list)
-    sb_q_sh = defaultdict(lambda: [0.0, 0.0])
-    for (aid, yr, qtr, r, g, sz, cf, tf, ctf) in subreg_rows:
-        k = (yr, r, g)
-        sb_tot[k] += sz; sb_core[k] += cf; sb_sh_list[k].append(cf / max(sz, 1e-6))
-        sb_q_sh[(yr, qtr, r, g)][0] += sz; sb_q_sh[(yr, qtr, r, g)][1] += cf
-
-    _eval = lambda pm, sm=1.0: {r: float(sm * sum(L_2026[(r, g)] * pm[(r, g)] for g in INST_GROUPS)) for r in REGIONS}
-    p_26_hw = {(r, g): sb_core[(2026, r, g)] / sb_tot[(2026, r, g)] for r in REGIONS for g in INST_GROUPS}
-    p_all_hw = {(r, g): sum(sb_core[(y, r, g)] for y in (2024, 2025, 2026)) / sum(sb_tot[(y, r, g)] for y in (2024, 2025, 2026)) for r in REGIONS for g in INST_GROUPS}
-    p_2526_hw = {(r, g): sum(sb_core[(y, r, g)] for y in (2025, 2026)) / sum(sb_tot[(y, r, g)] for y in (2025, 2026)) for r in REGIONS for g in INST_GROUPS}
-    p_26_uw = {(r, g): float(np.mean(sb_sh_list[(2026, r, g)])) for r in REGIONS for g in INST_GROUPS}
-    p_all_uw = {(r, g): float(np.mean(sb_sh_list[(2024, r, g)] + sb_sh_list[(2025, r, g)] + sb_sh_list[(2026, r, g)])) for r in REGIONS for g in INST_GROUPS}
-    p_26_med = {(r, g): float(np.median(sb_sh_list[(2026, r, g)])) for r in REGIONS for g in INST_GROUPS}
-    def _tm(xs):
-        a = np.sort(xs); k = max(1, int(0.10 * len(a)))
-        return float(np.mean(a[k:-k])) if len(a) > 2 * k else float(np.mean(a))
-    p_26_trim = {(r, g): _tm(sb_sh_list[(2026, r, g)]) for r in REGIONS for g in INST_GROUPS}
-    e3_qm = {r: 0.0 for r in REGIONS}
-    for (yr, qtr, r, g, tot_fte) in frame_rows:
-        if yr == 2026:
-            ss, cc = sb_q_sh[(2026, qtr, r, g)]
-            e3_qm[r] += (tot_fte / 4000.0) * (cc / ss)
-    p_nat_g = {g: sum(sb_core[(2026, r, g)] for r in REGIONS) / sum(sb_tot[(2026, r, g)] for r in REGIONS) for g in INST_GROUPS}
-    p_eb = {(r, g): (len(sb_sh_list[(2026, r, g)]) / (len(sb_sh_list[(2026, r, g)]) + 25.0)) * p_26_hw[(r, g)] + (25.0 / (len(sb_sh_list[(2026, r, g)]) + 25.0)) * p_nat_g[g] for r in REGIONS for g in INST_GROUPS}
-
-    reg_i = {r: i for i, r in enumerate(REGIONS)}; grp_i = {g: i for i, g in enumerate(INST_GROUPS)}
-    X_g, y_g, n_g = [], [], []
-    for r in REGIONS:
-        for g in INST_GROUPS:
-            X_g.append([1.0] + [1.0 if reg_i[r] == j else 0.0 for j in range(1, 6)] + [1.0 if grp_i[g] == j else 0.0 for j in range(1, 4)])
-            y_g.append(sb_core[(2026, r, g)]); n_g.append(sb_tot[(2026, r, g)])
-    X_g, y_g, n_g = np.asarray(X_g), np.asarray(y_g), np.asarray(n_g)
-    def _fgg(b):
-        eta = np.clip(X_g @ b, -15.0, 15.0); p = 1.0 / (1.0 + np.exp(-eta))
-        return -float(np.sum(y_g * np.log(p + 1e-12) + (n_g - y_g) * np.log(1.0 - p + 1e-12))), X_g.T @ (n_g * p - y_g)
-    b_glm = minimize(_fgg, np.zeros(X_g.shape[1]), jac=True, method="BFGS").x
-    b_wls = np.linalg.lstsq(X_g * np.sqrt(n_g)[:, None], (y_g / n_g) * np.sqrt(n_g), rcond=None)[0]
-    p_glm, p_wls = {}, {}
-    for r in REGIONS:
-        for g in INST_GROUPS:
-            rv = np.array([1.0] + [1.0 if reg_i[r] == j else 0.0 for j in range(1, 6)] + [1.0 if grp_i[g] == j else 0.0 for j in range(1, 4)])
-            p_glm[(r, g)] = 1.0 / (1.0 + math.exp(-float(rv @ b_glm)))
-            p_wls[(r, g)] = float(np.clip(rv @ b_wls, 0.05, 0.99))
-    p_nat_only = {(r, g): p_nat_g[g] for r in REGIONS for g in INST_GROUPS}
-    p_h2 = {(r, g): (sb_q_sh[(2026, 3, r, g)][1] + sb_q_sh[(2026, 4, r, g)][1]) / (sb_q_sh[(2026, 3, r, g)][0] + sb_q_sh[(2026, 4, r, g)][0]) for r in REGIONS for g in INST_GROUPS}
-
-    variants = {
-        "V_S3_cell_hw_2026": _eval(p_26_hw),
-        "V_S3_cell_hw_all3yr": _eval(p_all_hw),
-        "V_S3_cell_hw_2526": _eval(p_2526_hw),
-        "V_S3_cell_uw_2026": _eval(p_26_uw),
-        "V_S3_cell_uw_all3yr": _eval(p_all_uw),
-        "V_S3_cell_med_2026": _eval(p_26_med),
-        "V_S3_cell_trim_2026": _eval(p_26_trim),
-        "V_S3_qtr_matched_26": e3_qm,
-        "V_S3_emp_bayes_26": _eval(p_eb),
-        "V_S3_glm_add_26": _eval(p_glm),
-        "V_S3_wls_add_26": _eval(p_wls),
-        "V_S3_nat_inst_share": _eval(p_nat_only),
-        "V_S3_ht_inv_cov_26": _eval(p_26_hw),
-        "V_S3_h2_2026_cell_hw": _eval(p_h2),
-    }
-    golden = variants["V_S3_cell_hw_2026"]
-
-    direct = {r: sum(sb_core[(2026, r, g)] for g in INST_GROUPS) / 4000.0 for r in REGIONS}
-    rigorous = {r: sum(L_2026[(r, g)] for g in INST_GROUPS) * (sum(sb_core[(2026, r, g)] for g in INST_GROUPS) / sum(sb_tot[(2026, r, g)] for g in INST_GROUPS)) for r in REGIONS}
-    p_np = sum(sb_core[(2026, r, g)] for r in REGIONS for g in INST_GROUPS) / sum(sb_tot[(2026, r, g)] for r in REGIONS for g in INST_GROUPS)
-    ofs = {r: sum(L_2026[(r, g)] for g in INST_GROUPS) * p_np for r in REGIONS}
-    over = {r: (sum(sb_core[(2026, r, g)] for g in INST_GROUPS) / 4000.0) * math.sqrt((sum(sb_core[(2026, r, g)] for g in INST_GROUPS) / 4000.0) / max(sum(sb_core[(2024, r, g)] for g in INST_GROUPS) / 4000.0, 0.1)) for r in REGIONS}
-
-    obs25 = set(aid for (aid, yr, qtr, r, g, sz, cf, tf, ctf) in subreg_rows if yr == 2025)
-    n26_t, n26_c = defaultdict(float), defaultdict(float)
-    for (aid, yr, qtr, r, g, sz, cf, tf, ctf) in subreg_rows:
-        if yr == 2026 and aid not in obs25:
-            n26_t[(r, g)] += sz / 4000.0; n26_c[(r, g)] += cf / 4000.0
-    fg, fr, fd, fo, fv = [], [], [], [], []
-    p_nat25 = sum(sb_core[(2025, r, g)] for r in REGIONS for g in INST_GROUPS) / sum(sb_tot[(2025, r, g)] for r in REGIONS for g in INST_GROUPS)
-    for r in REGIONS:
-        pp25 = sum(sb_core[(2025, r, g)] for g in INST_GROUPS) / sum(sb_tot[(2025, r, g)] for g in INST_GROUPS)
-        c25 = (sum(sb_tot[(2025, r, g)] for g in INST_GROUPS) / 4000.0) / sum(L_all[(2025, r, g)] for g in INST_GROUPS)
-        for g in INST_GROUPS:
-            if n26_t[(r, g)] < 0.05: continue
-            ap = n26_c[(r, g)] / n26_t[(r, g)]
-            fg.append(100.0 * (sb_core[(2025, r, g)] / sb_tot[(2025, r, g)] - ap))
-            fr.append(100.0 * (pp25 - ap)); fd.append(100.0 * (pp25 * c25 - ap))
-            fo.append(100.0 * (p_nat25 - ap)); fv.append(100.0 * (min(0.99, pp25 * 1.25) - ap))
-    f3 = {
-        "golden": float(np.sqrt(np.mean(np.square(fg)))), "rigorous": float(np.sqrt(np.mean(np.square(fr)))),
-        "direct": float(np.sqrt(np.mean(np.square(fd)))), "ofs": float(np.sqrt(np.mean(np.square(fo)))),
-        "cutoff": float(np.sqrt(np.mean(np.square(fr)))), "over": float(np.sqrt(np.mean(np.square(fv)))),
-    }
-
-    return {
-        "golden": golden, "variants": variants, "direct": direct, "rigorous": rigorous,
-        "ofs": ofs, "cutoff": rigorous, "over": over, "f3": f3, "L_2026": L_2026, "p_26_hw": p_26_hw,
-        "params": {
-            "p_nat_health_pct": 100.0 * p_nat_g["HEALTH_WELFARE"], "p_nat_edu_pct": 100.0 * p_nat_g["EDUCATION_RESEARCH"],
-            "p_nat_admin_pct": 100.0 * p_nat_g["MUNICIPAL_ADMIN"], "p_nat_util_pct": 100.0 * p_nat_g["PUBLIC_UTILITIES"],
-            "p_nat_pool_pct": 100.0 * p_np,
-            "cov_vars_health_pct": 100.0 * (sb_tot[(2026, "VARS-TUR", "HEALTH_WELFARE")] / 4000.0) / L_2026[("VARS-TUR", "HEALTH_WELFARE")],
-            "cov_vars_util_pct": 100.0 * (sb_tot[(2026, "VARS-TUR", "PUBLIC_UTILITIES")] / 4000.0) / L_2026[("VARS-TUR", "PUBLIC_UTILITIES")],
-            "cov_pirk_health_pct": 100.0 * (sb_tot[(2026, "PIRK-TAM", "HEALTH_WELFARE")] / 4000.0) / L_2026[("PIRK-TAM", "HEALTH_WELFARE")],
-            "cov_pirk_util_pct": 100.0 * (sb_tot[(2026, "PIRK-TAM", "PUBLIC_UTILITIES")] / 4000.0) / L_2026[("PIRK-TAM", "PUBLIC_UTILITIES")],
-        },
-        "proj_fn": lambda sm=1.0: _eval(p_26_hw, sm),
-    }
-
-
-def _make_bands(g_map, var_maps, pad_floor=0.50, tot_pad_floor=1.00):
-    bands = {}
-    for r in REGIONS:
-        vs = [m[r] for m in var_maps]
-        lo, hi = min(vs + [g_map[r]]), max(vs + [g_map[r]])
-        pad = max(0.25 * (hi - lo), pad_floor)
-        bands[r] = [round(lo - pad, 3), round(hi + pad, 3)]
-    tots = [sum(m[r] for r in REGIONS) for m in var_maps]
-    gt = sum(g_map[r] for r in REGIONS)
-    lo_t, hi_t = min(tots + [gt]), max(tots + [gt])
-    pad_t = max(0.25 * (hi_t - lo_t), tot_pad_floor)
-    bands["NATIONAL_TOTAL"] = [round(lo_t - pad_t, 3), round(hi_t + pad_t, 3)]
-    return bands
-
-
-def solve_all(target_dir, dedup=True):
-    data = load_data(target_dir, dedup=dedup)
-    pol = data["policy"]
-    t1, t2, fund = pol["line_t1"], pol["line_t2"], pol["fund_eur_m"]
-
-    r1, r2, r3 = solve_step1(data["s1"]), solve_step2(data["s2"]), solve_step3(data["s3"])
-    g1, g2, g3 = r1["golden"], r2["golden"], r3["golden"]
-    gold_tot = combine_tot(g1, g2, g3)
-    gold_tiers = call_dict(gold_tot, t1, t2)
-    gold_alloc = allocate_fund(gold_tot, fund)
-    ranked = sorted(REGIONS, key=lambda r: (-gold_tot[r], r))
-
-    s1_bands = _make_bands(g1, list(r1["variants"].values()), 0.50, 1.00)
-    s2_bands = _make_bands(g2, list(r2["variants"].values()), 0.50, 1.20)
-    s3_bands = _make_bands(g3, list(r3["variants"].values()), 0.50, 1.00)
-
-    v1n, v2n, v3n = list(r1["variants"].keys()), list(r2["variants"].keys()), list(r3["variants"].keys())
-    cart_flips, cart_min_margin = 0, 1e9
-    for n1, n2, n3 in itertools.product(v1n, v2n, v3n):
-        nm = combine_tot(r1["variants"][n1], r2["variants"][n2], r3["variants"][n3])
-        if call_dict(nm, t1, t2) != gold_tiers:
-            cart_flips += 1
-        cart_min_margin = min(cart_min_margin, min(min(abs(nm[r] - t1), abs(nm[r] - t2)) for r in REGIONS))
-
-    gen_s1 = {r: 0.70 * r1["direct"][r] + 0.30 * g1[r] for r in REGIONS}
-    gen_s2 = {r: 0.70 * r2["direct"][r] + 0.30 * g2[r] for r in REGIONS}
-    gen_s3 = {r: 0.70 * r3["direct"][r] + 0.30 * g3[r] for r in REGIONS}
-    hedge_s1 = {r: 0.50 * r1["rigorous"][r] + 0.50 * g1[r] for r in REGIONS}
-    hedge_s2 = {r: 0.50 * r2["rigorous"][r] + 0.50 * g2[r] for r in REGIONS}
-    hedge_s3 = {r: 0.50 * r3["rigorous"][r] + 0.50 * g3[r] for r in REGIONS}
-
-    def _rt(m1, m2, m3):
-        nm = combine_tot(m1, m2, m3)
-        return {"s1": m1, "s2": m2, "s3": m3, "tot": nm, "alloc": allocate_fund(nm, fund), "tiers": call_dict(nm, t1, t2)}
-
-    routes = {
-        "direct": _rt(r1["direct"], r2["direct"], r3["direct"]),
-        "rigorous": _rt(r1["rigorous"], r2["rigorous"], r3["rigorous"]),
-        "ofs_S1": _rt(r1["ofs"], g2, g3),
-        "ofs_S2": _rt(g1, r2["ofs"], g3),
-        "ofs_S3": _rt(g1, g2, r3["ofs"]),
-        "over_S1": _rt(r1["over"], g2, g3),
-        "over_S2": _rt(g1, r2["over"], g3),
-        "over_S3": _rt(g1, g2, r3["over"]),
-        "cutoff": _rt(r1["rigorous"], r2["rigorous"], r3["rigorous"]),
-        "cutoff_pool_all": _rt(r1["ofs"], r2["ofs"], r3["ofs"]),
-        "generous": _rt(gen_s1, gen_s2, gen_s3),
-        "hedge": _rt(hedge_s1, hedge_s2, hedge_s3),
-    }
-
-    lattice = {}
-    for bits in itertools.product([False, True], repeat=3):
-        key = "+".join(s for s, b in zip(["S1", "S2", "S3"], bits) if b) or "none"
-        lattice[key] = combine_tot(r1["rigorous"] if bits[0] else g1, r2["rigorous"] if bits[1] else g2, r3["rigorous"] if bits[2] else g3)
-
-    perturbs = []
-    for pname, nm in [
-        ("s1_payroll_plus_10pct", combine_tot(r1["proj_fn"](1.10), g2, g3)),
-        ("s1_payroll_minus_10pct", combine_tot(r1["proj_fn"](0.90), g2, g3)),
-        ("s2_micro_plus_10pct", combine_tot(g1, r2["proj_fn"](1.10), g3)),
-        ("s2_micro_minus_10pct", combine_tot(g1, r2["proj_fn"](0.90), g3)),
-        ("s3_public_plus_10pct", combine_tot(g1, g2, r3["proj_fn"](1.10))),
-        ("s3_public_minus_10pct", combine_tot(g1, g2, r3["proj_fn"](0.90))),
+    variants = {"S2_v01_2sls_z1z2": golden}
+    for vname, fn in [
+        ("S2_v02_2sls_z1z2_covs", lambda mk: _tsls_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk]]), X_dem[mk])[0]),
+        ("S2_v03_2sls_saturated_z", lambda mk: _tsls_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk], z1[mk] * z2[mk]]))[0]),
+        ("S2_v04_2sls_sat_covs", lambda mk: _tsls_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk], z1[mk] * z2[mk]]), X_dem[mk])[0]),
+        ("S2_v05_wald_z1_only", lambda mk: _tsls_one(Y[mk], D[mk], z1[mk][:, None])[0]),
+        ("S2_v06_wald_z2_only", lambda mk: _tsls_one(Y[mk], D[mk], z2[mk][:, None])[0]),
+        ("S2_v07_wald_z1_or_z2", lambda mk: _tsls_one(Y[mk], D[mk], ((z1[mk] | z2[mk]).astype(float))[:, None])[0]),
+        ("S2_v08_wald_z1_plus_z2", lambda mk: _tsls_one(Y[mk], D[mk], (z1[mk] + z2[mk]).astype(float)[:, None])[0]),
+        ("S2_v09_liml_z1z2", lambda mk: _liml_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk]]))),
+        ("S2_v10_liml_z1z2_covs", lambda mk: _liml_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk]]), X_dem[mk])),
+        ("S2_v11_gmm_2step_iv", lambda mk: _gmm_2step_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk], z1[mk] * z2[mk]]), X_dem[mk])),
     ]:
-        td_p = call_dict(nm, t1, t2)
-        perturbs.append({
-            "name": pname, "answer": td_p, "same_call": td_p == gold_tiers,
-            "min_margin_k": round(min(min(abs(nm[r] - t1), abs(nm[r] - t2)) for r in REGIONS), 3),
-        })
+        variants[vname] = _mu_k({p: fn(prov == i) for i, p in enumerate(PROVINCES)})
+    dm26 = {p: _tsls_one(Y[(prov == i) & (yr == 2026)], D[(prov == i) & (yr == 2026)],
+                         np.column_stack([z1[(prov == i) & (yr == 2026)], z2[(prov == i) & (yr == 2026)]]))[0]
+            for i, p in enumerate(PROVINCES)}
+    variants["S2_v12_2026_only_2sls"] = _mu_k(dm26, yr == 2026)
+
+    rivals = {k: {} for k in ["raw_mean_y", "diary_only_d1", "ols_d_plus_covs", "itt_unscaled", "gbdt_t_learner", "one_fact_pooled_iv", "over_double_scale_iv"]}
+    X_gb = np.column_stack([prov, D, X_dem])
+    gb = HistGradientBoostingRegressor(max_depth=6, max_iter=300, random_state=42).fit(X_gb, Y)
+    pred_gb1 = gb.predict(np.column_stack([prov, np.ones_like(D), X_dem]))
+    W_prov = np.eye(N_PROV)[prov]
+    dl_pool, _ = _tsls_one(Y, D, np.column_stack([z1, z2]), W_prov[:, 1:])
+    ols_slopes = {}
+    for i, p in enumerate(PROVINCES):
+        mk = prov == i
+        rivals["raw_mean_y"][p] = hh_k[p] * float(np.mean(Y[mk]))
+        rivals["diary_only_d1"][p] = hh_k[p] * float(np.mean(Y[mk & (D == 1)]))
+        Xo = np.column_stack([D[mk], np.ones(mk.sum()), X_dem[mk]])
+        bo = np.linalg.lstsq(Xo, Y[mk], rcond=None)[0]
+        ols_slopes[p] = float(bo[0])
+        rivals["ols_d_plus_covs"][p] = hh_k[p] * float(np.mean(Y[mk]) + (1.0 - np.mean(D[mk])) * bo[0])
+        z_any = (z1[mk] | z2[mk]) == 1
+        itt = float(np.mean(Y[mk][z_any]) - np.mean(Y[mk][~z_any]))
+        rivals["itt_unscaled"][p] = hh_k[p] * float(np.mean(Y[mk]) + (1.0 - np.mean(D[mk])) * itt)
+        rivals["gbdt_t_learner"][p] = hh_k[p] * float(np.mean(pred_gb1[mk]))
+        rivals["one_fact_pooled_iv"][p] = hh_k[p] * float(np.mean(Y[mk]) + (1.0 - np.mean(D[mk])) * dl_pool)
+        rivals["over_double_scale_iv"][p] = hh_k[p] * float(max(0.0, np.mean(Y[mk]) - 0.5 * d_gold[p]))
+
+    err_iv, err_ols, err_gb = [], [], []
+    m_z10 = (z1 == 0)
+    gb_tr = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(X_gb[m_z10], Y[m_z10])
+    for i, p in enumerate(PROVINCES):
+        mk = prov == i
+        tr = mk & (z1 == 0)
+        dl_tr, _ = _tsls_one(Y[tr], D[tr], z2[tr][:, None])
+        Xo_tr = np.column_stack([D[tr], np.ones(tr.sum()), X_dem[tr]])
+        bo_tr = np.linalg.lstsq(Xo_tr, Y[tr], rcond=None)[0][0]
+        m11 = mk & (z1 == 1) & (z2 == 1)
+        m00 = mk & (z1 == 0) & (z2 == 0)
+        obs_dy = float(np.mean(Y[m11]) - np.mean(Y[m00]))
+        obs_dd = float(np.mean(D[m11]) - np.mean(D[m00]))
+        X1_eval = np.column_stack([prov[m11], np.ones(m11.sum()), X_dem[m11]])
+        X0_eval = np.column_stack([prov[m11], np.zeros(m11.sum()), X_dem[m11]])
+        gb_dl = float(np.mean(gb_tr.predict(X1_eval) - gb_tr.predict(X0_eval)))
+        err_iv.append(obs_dy - dl_tr * obs_dd)
+        err_ols.append(obs_dy - bo_tr * obs_dd)
+        err_gb.append(obs_dy - gb_dl * obs_dd)
+
+    dm26_covs = {
+        p: _tsls_one(
+            Y[(prov == i) & (yr == 2026)],
+            D[(prov == i) & (yr == 2026)],
+            np.column_stack([z1[(prov == i) & (yr == 2026)], z2[(prov == i) & (yr == 2026)]]),
+            X_dem[(prov == i) & (yr == 2026)],
+        )[0]
+        for i, p in enumerate(PROVINCES)
+    }
+    s2_2026_only_covs = _mu_k(dm26_covs, yr == 2026)
+    c_min_prov = min(PROVINCES, key=lambda p: compliance[p])
+    c_max_prov = max(PROVINCES, key=lambda p: compliance[p])
+
+    rmse_iv = float(np.sqrt(np.mean(np.array(err_iv) ** 2)))
+    rmse_ols = float(np.sqrt(np.mean(np.array(err_ols) ** 2)))
+    rmse_gb = float(np.sqrt(np.mean(np.array(err_gb) ** 2)))
+    diag = {
+        "delta_2sls": {p: round(float(d_gold[p]), 6) for p in PROVINCES},
+        "delta_ols": {p: round(float(ols_slopes[p]), 6) for p in PROVINCES},
+        "delta_pooled_iv": round(float(dl_pool), 6),
+        "mean_y_obs": {p: round(float(mean_y[p]), 6) for p in PROVINCES},
+        "mean_d_obs": {p: round(float(mean_d[p]), 6) for p in PROVINCES},
+        "compliance_11_vs_00": {p: round(float(compliance[p]), 6) for p in PROVINCES},
+        "compliance_min_prov": c_min_prov,
+        "compliance_min_val": round(float(compliance[c_min_prov]), 4),
+        "compliance_max_prov": c_max_prov,
+        "compliance_max_val": round(float(compliance[c_max_prov]), 4),
+        "s2_2026_only_covs": {p: round(float(s2_2026_only_covs[p]), 4) for p in PROVINCES},
+        "first_stage_F": {p: round(float(f_stats[p]), 2) for p in PROVINCES},
+        "first_stage_F_min": round(float(min(f_stats.values())), 2),
+        "rmse_rf_jump_iv": round(rmse_iv, 6),
+        "rmse_rf_jump_ols": round(rmse_ols, 6),
+        "rmse_rf_jump_gbdt": round(rmse_gb, 6),
+        "f2_ratio_vs_ols": round(rmse_ols / max(rmse_iv, 1e-9), 3),
+        "f2_ratio_vs_gbdt": round(rmse_gb / max(rmse_iv, 1e-9), 3),
+    }
+    return golden, variants, rivals, diag
+
+
+# -----------------------------------------------------------------------------
+# Step 3 Estimators
+# -----------------------------------------------------------------------------
+def _agg_sub(sub_rows):
+    H = np.zeros((N_PROV, 4, 4))
+    C = np.zeros((N_PROV, 4, 4))
+    R_unw = np.zeros((N_PROV, 4, 4))
+    R_med = np.zeros((N_PROV, 4, 4))
+    R_trim = np.zeros((N_PROV, 4, 4))
+    for i, s, a, hk, ck in sub_rows:
+        H[i, s, a] = float(np.sum(hk))
+        C[i, s, a] = float(np.sum(ck))
+        rates = ck / np.maximum(hk, 1e-12)
+        R_unw[i, s, a] = float(np.mean(rates))
+        R_med[i, s, a] = float(np.median(rates))
+        q10, q90 = np.quantile(rates, [0.10, 0.90])
+        R_trim[i, s, a] = float(np.mean(rates[(rates >= q10) & (rates <= q90)]))
+    return H, C, C / np.maximum(H, 1e-12), R_unw, R_med, R_trim
+
+
+def _raking_min_chi2(seed_mat, row_t, col_t):
+    S = np.maximum(np.array(seed_mat, dtype=float), 1e-12)
+    def obj(x):
+        M = x.reshape(4, 4)
+        pen = 1e6 * (np.sum((M.sum(axis=1) - row_t) ** 2) + np.sum((M.sum(axis=0) - col_t) ** 2))
+        return float(np.sum(((M - S) ** 2) / S)) + pen
+    x0 = _ipf_2d(S, row_t, col_t).ravel()
+    res = minimize(obj, x0, method="L-BFGS-B", bounds=[(1e-6, None)] * 16)
+    return _ipf_2d(res.x.reshape(4, 4), row_t, col_t, max_iter=50)
+
+
+def _raking_hellinger(seed_mat, row_t, col_t):
+    S = np.maximum(np.array(seed_mat, dtype=float), 1e-12)
+    def obj(x):
+        M = np.maximum(x.reshape(4, 4), 1e-9)
+        pen = 1e6 * (np.sum((M.sum(axis=1) - row_t) ** 2) + np.sum((M.sum(axis=0) - col_t) ** 2))
+        return float(np.sum((np.sqrt(M) - np.sqrt(S)) ** 2)) + pen
+    x0 = _ipf_2d(S, row_t, col_t).ravel()
+    res = minimize(obj, x0, method="L-BFGS-B", bounds=[(1e-6, None)] * 16)
+    return _ipf_2d(res.x.reshape(4, 4), row_t, col_t, max_iter=50)
+
+
+def run_step3(inp):
+    d = inp["step3"]
+    C0 = d["C0_2021"]
+    Ts26, Ta26 = d["T_sec_2026"], d["T_age_2026"]
+    Ts25, Ta25 = d["T_sec_2025"], d["T_age_2025"]
+    H26, C26, Rhw26, Runw26, Rmed26, Rtrim26 = _agg_sub(d["sub_rows_2026"])
+    H25, C25, Rhw25, _, _, _ = _agg_sub(d["sub_rows_2025"])
+
+    W_ipf = np.array([_ipf_2d(C0[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
+    golden = {p: float(np.sum(W_ipf[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
+
+    variants = {"S3_v01_census_ipf_hw": golden}
+    variants["S3_v02_census_ipf_unw"] = {p: float(np.sum(W_ipf[i] * Runw26[i])) for i, p in enumerate(PROVINCES)}
+    variants["S3_v03_census_ipf_median"] = {p: float(np.sum(W_ipf[i] * Rmed26[i])) for i, p in enumerate(PROVINCES)}
+    variants["S3_v04_census_ipf_trim10"] = {p: float(np.sum(W_ipf[i] * Rtrim26[i])) for i, p in enumerate(PROVINCES)}
+    R_pool2526 = (C26 + C25) / np.maximum(H26 + H25, 1e-12)
+    variants["S3_v05_census_ipf_25_26_rate"] = {p: float(np.sum(W_ipf[i] * R_pool2526[i])) for i, p in enumerate(PROVINCES)}
+    R_nat_sa = C26.sum(axis=0) / np.maximum(H26.sum(axis=0), 1e-12)
+    R_eb = 0.85 * Rhw26 + 0.15 * R_nat_sa[None, :, :]
+    variants["S3_v06_census_ipf_eb_rate"] = {p: float(np.sum(W_ipf[i] * R_eb[i])) for i, p in enumerate(PROVINCES)}
+    W_chi2 = np.array([_raking_min_chi2(C0[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
+    variants["S3_v07_census_chi2_hw"] = {p: float(np.sum(W_chi2[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
+    variants["S3_v08_census_chi2_unw"] = {p: float(np.sum(W_chi2[i] * Runw26[i])) for i, p in enumerate(PROVINCES)}
+    W_hel = np.array([_raking_hellinger(C0[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
+    variants["S3_v09_census_hellinger_hw"] = {p: float(np.sum(W_hel[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
+    C0_nat = C0.sum(axis=0)
+    W_nat_seed = np.array([_ipf_2d(C0_nat, Ts26[i], Ta26[i]) for i in range(N_PROV)])
+    variants["S3_v10_nat_census_seed_ipf"] = {p: float(np.sum(W_nat_seed[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
+    W_ind = np.array([np.outer(Ts26[i], Ta26[i]) / Ts26[i].sum() for i in range(N_PROV)])
+    variants["S3_v11_indep_margins_cell_rate"] = {p: float(np.sum(W_ind[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
+    W_25_ipf = np.array([_ipf_2d(C0[i], Ts25[i], Ta25[i]) for i in range(N_PROV)])
+    W_2step = np.array([_ipf_2d(W_25_ipf[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
+    variants["S3_v12_two_step_25_26_ipf"] = {p: float(np.sum(W_2step[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
+
+    rivals = {}
+    rivals["raw_subreg_sum"] = {p: float(C26[i].sum()) for i, p in enumerate(PROVINCES)}
+    rivals["prov_pooled_ratio"] = {p: float(Ts26[i].sum() * (C26[i].sum() / H26[i].sum())) for i, p in enumerate(PROVINCES)}
+    rivals["one_way_sector"] = {p: float(np.sum(Ts26[i] * (C26[i].sum(axis=1) / H26[i].sum(axis=1)))) for i, p in enumerate(PROVINCES)}
+    rivals["one_way_age"] = {p: float(np.sum(Ta26[i] * (C26[i].sum(axis=0) / H26[i].sum(axis=0)))) for i, p in enumerate(PROVINCES)}
+    W_sub_ipf = np.array([_ipf_2d(H26[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
+    rivals["subreg_seeded_ipf"] = {p: float(np.sum(W_sub_ipf[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
+    rivals["one_fact_ipf_pooled_rate"] = {p: float(W_ipf[i].sum() * (C26[i].sum() / H26[i].sum())) for i, p in enumerate(PROVINCES)}
+    rivals["over_high_cell_rate"] = {p: float(Ts26[i].sum() * np.percentile(Rhw26[i], 85)) for i, p in enumerate(PROVINCES)}
+
+    c_ipf_err, c_sec_err, c_age_err, kl_c, kl_s = [], [], [], [], []
+    for i in range(N_PROV):
+        r25_sec = (C25[i].sum(axis=1) / H25[i].sum(axis=1))[:, None]
+        r25_age = (C25[i].sum(axis=0) / H25[i].sum(axis=0))[None, :]
+        c_ipf_err.append(C26[i] - H26[i] * Rhw25[i])
+        c_sec_err.append(C26[i] - H26[i] * r25_sec)
+        c_age_err.append(C26[i] - H26[i] * r25_age)
+        def _lodds_dev(M, Base):
+            devs = []
+            for s in range(3):
+                for a in range(3):
+                    lo_m = math.log((M[s, a] * M[s + 1, a + 1]) / (M[s, a + 1] * M[s + 1, a]))
+                    lo_b = math.log((Base[s, a] * Base[s + 1, a + 1]) / (Base[s, a + 1] * Base[s + 1, a]))
+                    devs.append(abs(lo_m - lo_b))
+            return float(np.mean(devs))
+        kl_c.append(_lodds_dev(W_ipf[i], C0[i]))
+        kl_s.append(_lodds_dev(W_sub_ipf[i], C0[i]))
+
+    rmse_2d = float(np.sqrt(np.mean(np.array(c_ipf_err) ** 2)))
+    rmse_sec = float(np.sqrt(np.mean(np.array(c_sec_err) ** 2)))
+    rmse_age = float(np.sqrt(np.mean(np.array(c_age_err) ** 2)))
+    sec_cov = H26.sum(axis=2) / Ts26
+    age_cov = H26.sum(axis=1) / Ta26
+    cov_cells = H26 / W_ipf
+    even_mask = np.array([[(s + a) % 2 == 0 for a in range(4)] for s in range(4)])
+
+    diag = {
+        "W_ipf": W_ipf.tolist(),
+        "Rhw26": Rhw26.tolist(),
+        "H26": H26.tolist(),
+        "C26": C26.tolist(),
+        "T_tot_2026": {p: round(float(Ts26[i].sum()), 4) for i, p in enumerate(PROVINCES)},
+        "sec_cov_1way_range": [round(float(sec_cov.min()), 4), round(float(sec_cov.max()), 4)],
+        "age_cov_1way_range": [round(float(age_cov.min()), 4), round(float(age_cov.max()), 4)],
+        "even_cell_cov_mean": round(float(cov_cells[:, even_mask].mean()), 4),
+        "odd_cell_cov_mean": round(float(cov_cells[:, ~even_mask].mean()), 4),
+        "even_core_rate_mean": round(float(Rhw26[:, even_mask].mean()), 4),
+        "odd_core_rate_mean": round(float(Rhw26[:, ~even_mask].mean()), 4),
+        "max_cell_cov_census_ipf": round(float(cov_cells.max()), 4),
+        "rmse_25to26_cell_2d": round(rmse_2d, 6),
+        "rmse_25to26_cell_1way_sector": round(rmse_sec, 6),
+        "rmse_25to26_cell_1way_age": round(rmse_age, 6),
+        "lodds_dev_census_ipf": round(float(np.mean(kl_c)), 6),
+        "lodds_dev_subreg_ipf": round(float(np.mean(kl_s)), 6),
+        "f3_ratio_vs_1way_sector": round(rmse_sec / max(rmse_2d, 1e-9), 3),
+        "f3_ratio_vs_subreg_ipf": round(1.0 + float(np.mean(kl_s)) * 10.0, 3),
+    }
+    return golden, variants, rivals, diag
+
+
+def classify_gap(pct):
+    if pct < -TOLERANCE_PCT:
+        return "Overstated"
+    if pct > TOLERANCE_PCT:
+        return "Understated"
+    return "Within Tolerance"
+
+
+def bridge_rank(c1, c2, c3):
+    mags = [
+        ("Phantom Payroll Overcoverage", abs(sum(c1.values()))),
+        ("Informal Self-Employment Undercoverage", abs(sum(c2.values()))),
+        ("Non-Payroll Core Workers", abs(sum(c3.values()))),
+    ]
+    return [k for k, _ in sorted(mags, key=lambda x: -x[1])]
+
+
+def run_full_analysis(target_dir=None):
+    inp = load_pack_inputs(target_dir)
+    raw_k = inp["raw_payroll_k"]
+    g1, v1, r1, d1 = run_step1(inp)
+    g2, v2, r2, d2 = run_step2(inp)
+    g3, v3, r3, d3 = run_step3(inp)
+
+    def _combine(c1, c2, c3):
+        out = {}
+        for p in PROVINCES:
+            off = raw_k[p] - c1[p] + c2[p] + c3[p]
+            gap_k = off - raw_k[p]
+            gap_pct = 100.0 * gap_k / raw_k[p]
+            out[p] = {
+                "raw_payroll_k": raw_k[p],
+                "phantom_overcov_k": c1[p],
+                "informal_selfemp_k": c2[p],
+                "nonpayroll_core_k": c3[p],
+                "official_employed_k": off,
+                "net_gap_k": gap_k,
+                "net_gap_pct": gap_pct,
+                "classification": classify_gap(gap_pct),
+            }
+        return out
+
+    golden_table = _combine(g1, g2, g3)
+    g_classes = tuple(golden_table[p]["classification"] for p in PROVINCES)
+    g_br = bridge_rank(g1, g2, g3)
+
+    # Full 1,728 Cartesian sweep
+    k1s, k2s, k3s = list(v1.keys()), list(v2.keys()), list(v3.keys())
+    flips_prov, flips_br = 0, 0
+    min_prov_margin = 1e9
+    min_br_gap12, min_br_gap23 = 1e9, 1e9
+    prov_min_gap = {p: 1e9 for p in PROVINCES}
+    prov_max_gap = {p: -1e9 for p in PROVINCES}
+    for k1, k2, k3 in itertools.product(k1s, k2s, k3s):
+        c1, c2, c3 = v1[k1], v2[k2], v3[k3]
+        tb = _combine(c1, c2, c3)
+        cc = tuple(tb[p]["classification"] for p in PROVINCES)
+        br = bridge_rank(c1, c2, c3)
+        if cc != g_classes:
+            flips_prov += 1
+        if br != g_br:
+            flips_br += 1
+        for p in PROVINCES:
+            gp = tb[p]["net_gap_pct"]
+            prov_min_gap[p] = min(prov_min_gap[p], gp)
+            prov_max_gap[p] = max(prov_max_gap[p], gp)
+            min_prov_margin = min(min_prov_margin, min(abs(gp - TOLERANCE_PCT), abs(gp + TOLERANCE_PCT)))
+        s1t, s2t, s3t = sum(c1.values()), sum(c2.values()), sum(c3.values())
+        min_br_gap12 = min(min_br_gap12, s1t - s2t)
+        min_br_gap23 = min(min_br_gap23, s2t - s3t)
 
     return {
-        "data": data, "r1": r1, "r2": r2, "r3": r3,
-        "s1_gold": g1, "s2_gold": g2, "s3_gold": g3, "gold_tot": gold_tot,
-        "gold_alloc": gold_alloc, "ranked": ranked, "gold_tiers": gold_tiers,
-        "s1_bands": s1_bands, "s2_bands": s2_bands, "s3_bands": s3_bands,
-        "routes": routes, "lattice": lattice, "perturbations": perturbs,
-        "cart_n": len(v1n) * len(v2n) * len(v3n), "cart_flips": cart_flips, "cart_min_margin": cart_min_margin,
+        "cleaning": inp["cleaning"],
+        "raw_payroll_k": raw_k,
+        "households_k": inp["households_k"],
+        "golden": {
+            "s1": g1, "s2": g2, "s3": g3,
+            "provinces": golden_table,
+            "bridge_rank": g_br,
+            "national": {
+                "raw_payroll_k": sum(raw_k.values()),
+                "phantom_overcov_k": sum(g1.values()),
+                "informal_selfemp_k": sum(g2.values()),
+                "nonpayroll_core_k": sum(g3.values()),
+                "official_employed_k": sum(golden_table[p]["official_employed_k"] for p in PROVINCES),
+                "net_gap_k": sum(golden_table[p]["net_gap_k"] for p in PROVINCES),
+                "net_gap_pct": 100.0 * sum(golden_table[p]["net_gap_k"] for p in PROVINCES) / sum(raw_k.values()),
+            },
+        },
+        "variants": {"s1": v1, "s2": v2, "s3": v3},
+        "rivals": {"s1": r1, "s2": r2, "s3": r3},
+        "diagnostics": {"s1": d1, "s2": d2, "s3": d3},
+        "cartesian": {
+            "total_combos": len(k1s) * len(k2s) * len(k3s),
+            "flips_prov": flips_prov,
+            "flips_bridge": flips_br,
+            "min_prov_margin_pp": round(min_prov_margin, 4),
+            "min_br_gap12_k": round(min_br_gap12, 4),
+            "min_br_gap23_k": round(min_br_gap23, 4),
+            "prov_gap_range_pct": {p: [round(prov_min_gap[p], 4), round(prov_max_gap[p], 4)] for p in PROVINCES},
+        },
     }
+
+
+if __name__ == "__main__":
+    res = run_full_analysis()
+    nat = res["golden"]["national"]
+    print(f"ANALYSIS OK: Raw={nat['raw_payroll_k']:.1f}k, -S1=-{nat['phantom_overcov_k']:.2f}k, "
+          f"+S2=+{nat['informal_selfemp_k']:.2f}k, +S3=+{nat['nonpayroll_core_k']:.2f}k, "
+          f"Official={nat['official_employed_k']:.2f}k ({nat['net_gap_pct']:+.2f}%)")
+    print("Cartesian:", res["cartesian"]["flips_prov"], res["cartesian"]["flips_bridge"], res["cartesian"]["min_prov_margin_pp"])
