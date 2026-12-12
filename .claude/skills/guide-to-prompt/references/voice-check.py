@@ -83,6 +83,8 @@ TELLS = [
     r"\bit is (important|worth) (to note|noting)\b", r"\bnote that\b", r"\bmake sure\b", r"\bensur\w*\b",
     r"\bplease\b", r"\bkey (insight|driver|finding|takeaway)s?\b", r"\bdeep[- ]dive\b", r"\bbest practice\b",
     r"\bstakeholders?\b", r"\brobustly\b", r"\bempower\w*\b", r"\bunlock\b", r"\bjourney\b", "\u2013", "\u2014",
+    r"\bhonestly support\b", r"\btightest figures\b", r"\bcommit to the tightest\b",
+    r"\bsafeguarding ceiling\b", r"\bleast[- ]disruptive\b",
 ]
 NOT_NAMES = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
              "November", "December", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
@@ -137,7 +139,7 @@ SOLVER_WARNING = [r"\bbe careful\b", r"\bwatch out\b", r"\bbeware\b", r"\bmake s
                   r"\bdo not forget\b", r"\bkeep in mind\b", r"\bbear in mind\b", r"\bnote that\b", r"\bbe aware\b",
                   r"\bpay (close )?attention\b", r"\btricky\b", r"\btraps?\b", r"\bpitfalls?\b", r"\bgotchas?\b",
                   r"\bmisleading\b", r"\bdon'?t be fooled\b", r"\bat face value\b"]
-# The client's templating checker (portal, 2026-11-07): seven signals, templated at three, borderline at two. The
+# The client's templating checker (portal, 9 signals): templated at three, borderline at two. The
 # gate counts them and FAILs at two in both modes, because the portal reads the rewrite the same way.
 UP_FRONT_FILES = r"\b(?:using|with|from|in|see) (?:the )?(?:attached|enclosed|supplied|provided) (?:files?|data|pack|documents?)\b"
 DICTATED = [r"\baccording to (?:the|our) (?:standard|manual|policy|procedure|guidelines?|method\w*)\b",
@@ -150,10 +152,25 @@ UK_SPELLING = [r"\blabell(?:ed|ing)\b", r"\bcolour\w*\b", r"\borganis\w*\b",
                r"\banalys(?:e|es|ed|ing)\b(?<!analyses)", r"\bbehaviour\w*\b", r"\bfavour\w*\b", r"\bcentre\w*\b",
                r"\bprogramme\w*\b", r"\bmodell(?:ed|ing)\b", r"\bcatalogue\w*\b", r"\blicence\b"]
 DOC_NOUNS = r"\b(?:memo|note|report|deck|slides?|workbook|spreadsheet|csv|chart|table|summary|brief|notebook|script|file|files|document|documents)\b"
+# Platform 9-signal additions (2026-12-12):
+# - Column / file-contents inventory ("loads a CSV containing/holding ...", "That table also carries ...")
+COLUMN_INVENTORY = [
+    r"\bloads?\s+a\s+csv\s+(?:containing|holding|with)\b[^.?!]{15,}",
+    r"\b(?:that|this|the)\s+table\s+also\s+(?:carries|holds|contains|includes|lists)\b",
+    r"\bcsv\s+(?:containing|holding)\s+each\b[^.?!]{10,}\band\b",
+]
+# - Explicit "show how you got from the records to every figure" working instruction
+WORKING_INSTR = [
+    r"\bshow(?:s|ing)?\s+how\s+you\s+(?:get|got)\s+from\s+(?:the\s+)?(?:historical\s+)?(?:records|data)\s+to\s+every\b",
+]
+# - Pre-emptive scope-guard clauses (AI-writing scan D): parenthetical full calendar span or "if none qualifies?"
+MONTH_NAME = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+PAREN_DATE_SPAN = re.compile(r"\(\s*\d{1,2}\s+%s\s+\d{4}\s+(?:to|through|-)\s+\d{1,2}\s+%s\s+\d{4}\s*\)" % (MONTH_NAME, MONTH_NAME), re.I)
+PREEMPTIVE_FALLBACK = re.compile(r",\s+or\s+(?:should\s+[^?]{1,80}\s+if\s+none\s+qualifies|leave\s+all\s+\w+\s+uncontracted)\?", re.I)
 
 
 def templating_signals(text):
-    """The client's seven templating signals found in a prompt, each with its evidence."""
+    """The client's templating signals found in a prompt, each with its evidence."""
     sents = sentences(text)
     found = []
     head = " ".join(sents[:2])
@@ -176,12 +193,33 @@ def templating_signals(text):
         elif len(sents) >= 2:
             imp_re = re.compile(r"^(?:Build|Deliver|Provide|Produce|Submit|Prepare|Create|Generate|Send|Return|Write|Compile|Present|Include|Give|Attach)\b")
             deliv_re = re.compile(r"\b(?:csv|spreadsheet|workbook|slide\s+deck|slides|deck|memo|report|pdf|docx)\b", re.I)
-            if imp_re.match(sents[-2]) and imp_re.match(last) and deliv_re.search(sents[-2]) and deliv_re.search(last):
-                found.append("back-to-back closing imperative deliverables (%r / %r)" % (sents[-2][:40], last[:40]))
+            decl_bundle = (
+                len(sents) >= 4
+                and deliv_re.search(sents[-2])
+                and deliv_re.search(last)
+                and (
+                    re.search(r"\bloads?\s+a\s+csv\b", sents[-2], re.I)
+                    or re.search(r"\bopening\s+(?:on|with)\b.*\b(?:carries|covers|holds|contains)\b", last, re.I)
+                )
+            )
+            if (imp_re.match(sents[-2]) and imp_re.match(last) and deliv_re.search(sents[-2]) and deliv_re.search(last)) or decl_bundle:
+                found.append("a closing list of documents (%r / %r)" % (sents[-2][:45], last[:45]))
     for pat in DICTATED:
         m = re.search(pat, text, re.I)
         if m:
             found.append("a dictated method (%r)" % m.group(0)); break
+    for pat in COLUMN_INVENTORY:
+        m = re.search(pat, text, re.I)
+        if m:
+            found.append("deliverable column inventory (%r)" % m.group(0)[:60]); break
+    for pat in WORKING_INSTR:
+        m = re.search(pat, text, re.I)
+        if m:
+            found.append("prescribed working instruction (%r)" % m.group(0)[:60]); break
+    if len(text.strip()) >= 850 and len(sents) >= 5 and PAREN_DATE_SPAN.search(head):
+        found.append("excessively wordy / over-contextualized (%d chars, %d sents with parenthetical exact dates)" % (len(text.strip()), len(sents)))
+    if re.search(r"\b(?:Also\s+(?:report|estimate|quantify)|And\s+(?:report|estimate|quantify))\b", text) and re.search(r"\b(?:reporting|estimate|quantify)\b[^.?!]{15,}\band\b[^.?!]{10,}\.", text, re.I):
+        found.append("prescribed multi-stream checklist (let the governing PDF define each sub-stream)")
     if re.search(INLINE_LIST, FILE_TOKEN.sub(" FILE ", text)):
         found.append("a list inside the prompt")
     uk = []
@@ -238,7 +276,7 @@ RUN_ON_WORDS, LONG_WORDS = 45, 35
 
 
 def ai_scan_signals(text):
-    """(rule, level, detail) rows for the scan's two signals: a run-on sentence and asks stacked in one sentence."""
+    """(rule, level, detail) rows for the scan's signals: run-on sentence, stacked asks, and pre-emptive scoping."""
     rows = []
     sents = sentences(text)
     lengths = [(len(re.findall(r"[A-Za-z0-9']+", s)), s) for s in sents]
@@ -257,6 +295,16 @@ def ai_scan_signals(text):
     rows.append(("no stacked asks", "FAIL" if stacked else "PASS",
                  "; ".join(stacked) + ": one or two asks a sentence, each said plainly" if stacked else
                  "no sentence carries three or more asks"))
+    scope_hits = []
+    head = " ".join(sents[:2])
+    m_date = PAREN_DATE_SPAN.search(head)
+    if m_date:
+        scope_hits.append("parenthetical exact date window %s (keep in governing PDF)" % m_date.group(0))
+    m_fb = PREEMPTIVE_FALLBACK.search(head)
+    if m_fb:
+        scope_hits.append("pre-emptive fallback clause %r (keep in governing PDF)" % m_fb.group(0).strip())
+    rows.append(("no pre-emptive scoping", "FAIL" if len(scope_hits) >= 2 else ("WARN" if scope_hits else "PASS"),
+                 "; ".join(scope_hits) if scope_hits else "no pre-emptive scope-guards in opener"))
     return rows
 
 
@@ -517,7 +565,8 @@ def _gate(text, task=None, legacy=False):
                  "a question in the first two sentences" if early else "no question mark in the first two sentences; lead with the question"))
 
     n = len(inner)
-    rows.append(("under 1,000 characters", "PASS" if n < CHARS else "FAIL", "%d characters" % n))
+    rows.append(("under 1,000 characters", "FAIL" if n >= CHARS else ("WARN" if n > 700 else "PASS"),
+                 "%d characters (aim 300 to 650; move schema and background pins into the governing PDF)" % n if n > 700 else "%d characters" % n))
 
     named, hints, warns = [], [], []
     for pat in METHOD_NAMED:
@@ -665,9 +714,9 @@ def _gate(text, task=None, legacy=False):
 
     sig = templating_signals(text)
     rows.append(("templating signals", "FAIL" if len(sig) >= 2 else ("WARN" if sig else "PASS"),
-                 ("%d of seven: " % len(sig) + "; ".join(sig) + " (the portal marks two as borderline and three as "
-                  "templated: one question, each file named in the sentence that gives its reason, no closing list)")
-                 if sig else "none of the client's seven templating signals"))
+                 ("%d of nine: " % len(sig) + "; ".join(sig) + " (the portal marks two as borderline and three as "
+                  "templated: one question, each output tied to its operational use, no column inventory, no closing list)")
+                 if sig else "none of the client's nine templating signals"))
     rows.extend(ai_scan_signals(text))
 
     files = deliverables(text)

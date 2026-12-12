@@ -62,11 +62,12 @@ learn the move, never the task).
 - **Every hard step reachable** from the prompt, data and documents; no unstated conventions (the business definition
   is pinned, never the method); the prompt never points the other way; every random step seeded (the seed stated in
   the blocks) and the call the same across seeds.
-- **Every definition the call depends on is pinned** in the prompt or a shipped file, the business meaning and never
-  the method: the decision rule and its test, the population the golden prices (never a group it recounts), the basis
-  and window, what each quantity means, how the results combine, cost and price conventions, exclusions, and how a
-  method is chosen where several are valid, in business words ("as tight as the record can honestly support"). A
-  second defensible recommendation means a pin is missing. Every figure the blocks claim, a shortcut's included,
+- **Every definition the call depends on is pinned** in a shipped governing document (and stated concisely in the prompt
+  only for the core decision and threshold), the business meaning and never the method: the decision rule and its test,
+  the population the golden prices (never a group it recounts), the basis and window, what each quantity means, how the
+  results combine, cost and price conventions, exclusions, and the historical-accuracy criterion for choosing among valid
+  specifications (filed in the governing document in plain operational words, never as a canned LLM hedge in `prompt.txt`).
+  A second defensible recommendation means a pin is missing. Every figure the blocks claim, a shortcut's included,
   reproduces from the shipped files.
 - **Only tasks in this spec are approved:** every build not APPROVED or RETIRED is re-rooted to it before any upload
   or re-ship (the gates refuse it until it is).
@@ -150,10 +151,14 @@ reusing our approved house-template pack/workbook/prompt frame (`surface.house_t
   optional Combine); Alternative Answers / Paths (up to six valid routes with figures, or why the method is forced;
   one or two tempting wrong approaches with the figure, the call and what rules each out). Every figure recomputes
   from `target/`.
-- **The prompt** (`guide-to-prompt`): one plain paragraph under 1,000 characters, question first; pins the question,
-  what each result is and the deliverables by type; never names the method, a step, an attached file or who is
-  asking, never warns, no rounding instruction. The author rewrites it for voice (the project lead runs a three-strike
-  policy on LLM-sounding prompts), gated by `voice-check.py --rewrite` and `leak.py`.
+- **The prompt** (`guide-to-prompt`): one short plain paragraph (aim 300 to 600 characters, hard ceiling 1,000), question
+  first; states the decision, threshold, high-level breakdown, and deliverables by type tied to why the reader needs
+  them, leaving exact calendar spans, unit rates, fallback clauses, prescribed sub-stream lists, CSV column inventories,
+  and accuracy criteria inside the governing PDF in `target/`. Never names the method, a step, an attached file or who is
+  asking, never warns, no working instruction (`showing how you got from the records to every figure`), no trailing list
+  of documents, no AI-hedging tells (`tightest figures`, `honestly support`), no rounding instruction. The author
+  rewrites it for voice (the project lead runs a three-strike policy on LLM-sounding prompts), gated by `voice-check.py
+  --rewrite` and `leak.py`.
 - **Domains and analysis types:** the client's 27 domains (21 subdomains and the six Business Operations and Finance
   domains of 2026-12-07) and nine analysis types (Experiment & Causal Analysis is over-represented: give the others a
   turn), claimed on the client's Tasking Hub (each starter kit used once). The call is forward facing by default. Gate G: no shipped artifact ranks the candidates and gets it wrong.

@@ -54,74 +54,79 @@ rate, the gap to a published total, the analysis on top) before any world is dra
 
 ## 3. The prompt contract
 
-Write it last, against the golden: one plain paragraph under 1,000 characters (aim for 55 to 120 words), a direct
-question in the first two sentences, then the asks and the files wanted back.
+Write it last, against the golden and the governing document: one plain paragraph under 700 characters (aim for 300 to
+600 characters, 3 to 4 short sentences, 55 to 110 words; 1,000 characters is the hard ceiling). Lead with a direct
+decision question in plain desk-spoken English, ask for the breakdown and why each output is needed, and stop. A prompt
+that over-contextualizes or inventories sub-components both fails the platform's 9-signal templating and AI-writing
+checks and hands the model the task's structure instead of stumping it.
 
-**It pins** three things in plain words, and with the governing document every definition the call depends on (an
-unpinned definition or a figure that does not reproduce is 49 per cent of the review guide's returns):
-- **the question**: the decision, its threshold where there is one, and the hold option on the same footing ("or none
-  this cycle"); the forcing fact once (a date, cut-over or stop rule that bounds the answer). The opening carries the
-  domain fit in one bare sentence: the answer has to be an estimate, and why in calendar terms where the calendar is
-  the reason (the register publishes after the decision; the quarter has not ended), never how;
-- **what each result is**: its population, outcome, window and unit. One main recommendation, resting on three or more
-  independent steps. One to four asks, each hard and multi-faceted (a figure per member, period or option), its unit
-  beside it. **Each independent step's result is asked for in the decision's words**, so each is graded on its own: a
-  hurried analyst reads the sentence and answers with the hurried figure, learning nothing about what needs
-  correcting. A quantity that exists only on the golden's route (a recording share, an adjustment factor, a restated
-  base) is never asked for by name; no ask needs two steps' results together; "none" stays a grammatical answer
-  ("whether any and, if so, how many"). A person may ask once to see the working ("show how you got from the data to
-  each figure");
-- **the decision's terms**, as both of the review guide's accepted prompts pin them: the decision rule and its test
-  ("only if its current hedge falls outside a 95% two-sided confidence range"); the population the golden prices,
-  never a group it recounts; the basis and window ("treat 2027 like the 52 weeks to 28 November 2026"); how the
-  results combine where the call needs a rule ("the package's extra units move with the price rise by the same
-  percentage"); cost and price conventions and exclusions; and how a method is chosen where several are valid, in
-  business words naming no method ("as tight as the record can honestly support"). Each sits in the prompt or the
-  governing document; the decision rule, the population and the selection criterion stay in the prompt, each in a
-  short sentence of its own (`voice-check.py` fails a sentence over 45 words or one carrying three or more asks). A
-  pin outranks the length: what does not fit moves to the governing document, never out of the pack (the guide's two
-  prompts run to about 1,900 characters to carry theirs);
-- **the deliverables by type**, as a person asks for them ("a spreadsheet with a before-and-after chart"), each in its
-  own sentence with the reason its reader uses it, never a closing list of documents.
+**Split the pins cleanly between `prompt.txt` and the governing document in `target/`** (an unpinned definition or a
+figure that does not reproduce is 49 per cent of returns, so every definition stays pinned, never dropped):
+- **In `prompt.txt` (short, natural, decision-first):**
+  - **The decision and threshold:** the core choice, the dollar or physical bar where there is one, and the short period
+    label (`FY2027/28`, `Winter 2027/28`). Let the governing document carry the full day-to-day calendar span, the unit
+    conversion rate, and any emergency/hold fallback clause unless the question itself makes no sense without it (do not
+    tack pre-emptive scope-guards like `, or should X trigger an emergency throttle if none qualifies?` or parenthetical
+    exact date ranges onto the opener).
+  - **The high-level asks without dictating sub-streams:** ask for the decision and the breakdown/drivers behind it in
+    plain business words (`each proposal's 2027 cost breakdown and ranking`, `which periods hit the threshold and the
+    period breakdown behind each call`, `each rule's FY2027/28 outflow breakdown`). Do **not** enumerate all three
+    prescribed exposure categories, dictating exact column inventories inside the prompt, or write `"showing how you get
+    from the records to every figure"`: the governing document defines the exact streams, formulas, and output schema,
+    forcing the solver to read the pack and derive the decomposition itself.
+  - **The deliverables by type, tied to operational use:** weave each output (one to three files from CSV, workbook,
+    deck) into a sentence explaining why the team or system needs it (`The operations desk needs a CSV for dispatch
+    loading and a spreadsheet backing up each call`, `Put together a short slide deck opening on the recommended rule
+    and the numbers behind it`). Never close with a trailing two-sentence list of documents, never inventory CSV columns
+    in the prompt, and never write `"Compliance systems load a CSV containing A, B, C, and D. A brief slide deck opening
+    with..."`.
+- **In the governing document inside `target/` (exact, complete, literal):**
+  - The full decision rule and tie-break or fallback (`Pass`, `leave uncontracted`, `emergency throttle`), exact calendar
+    dates and as-of date, exact population and exclusions, unit rates (`GBP 17,000 per MWh`), additive combination
+    identity, exact per-stream business definitions (WHAT each stream is, never HOW to model it), exact output table
+    columns, and the accuracy standard in plain operational wording (never the canned phrase `"tightest figures the
+    records honestly support"` in `prompt.txt`).
 
 **It never says**:
 - **a method, comparison, adjustment or step**: no difference-in-differences, control group, shrinkage, back-test, out
   of sample, stratify, reweight, standardise, deduplicate, adjust or control for, censoring, regression to the mean,
   mix effects, "compare A against B"; no methodology chain ("so we can see how A, B and C drive D"), no formula
-  walkthrough ("That burden combines A, B, and C") or middle-sentence restatement of how the deciding metric ranks
-  candidates (fold the threshold directly into the opening question and let the governing PDF define the formula),
-  and no parallel three-factor inventory;
+  walkthrough ("That burden combines A, B, and C"), no prescribed multi-stream decomposition listing all three sub-parts
+  by name, no `"showing how you get/got from the records to every figure"`, and no parallel three-factor inventory;
+- **a deliverable column inventory or trailing list of documents**: never write `"loads a CSV containing/holding [field
+  list]"` or `"That table also carries [columns]"` and never end with back-to-back deliverable sentences (imperative or
+  declarative) that list files instead of tying each output to why the reader needs it;
+- **over-contextualized governing-doc boilerplate or pre-emptive scoping**: do not pack exact parenthetical date windows
+  `(1 July 2027 to 30 June 2028)`, unit rates, as-of dates, fallback clauses (`if none qualifies`), and named exposure
+  categories into `prompt.txt` when the governing document already pins them;
+- **AI-writing tells and elevated puffery**: never write `"tightest figures the records honestly support"`, `"as tight
+  as the record can honestly support"`, `"safeguarding ceiling"`, `"least-disruptive"`, `"commit to the tightest"`, or
+  stacked coinages (`"conformed"`, `"efficiency screen"`, `"burden schedule"`, `"modernization slate"`); use plain,
+  direct desk English;
 - **a warning** (be careful, note that, make sure to account for, at face value, misleading);
 - **who is asking**: no name, title, role, sign-off, meeting or reader;
 - **an attached file**: no file name, no "in the ZIP" or "see the attached ZIP", no sentence explaining what a file is
   or how a field is coded, and no explanation of why the data need estimating (a metering gap, "nobody counts");
 - **a rounding instruction**: each graded figure's precision and band live in the answer blocks (`submission-writeup`);
-- **a count the data hold** ("which four of the eight", "our twelve zones"), a column-by-column spec, or stacked cuts
-  of one quantity: the schema and the formulas that define each reported figure (the WHAT, never a step of the
-  estimate) are filed in the organisation's governing document in `target/` and named by its practitioner name;
+- **a count the data hold** ("which four of the eight", "our twelve zones") or stacked cuts of one quantity;
 - **a claim made only to be rejected**. An incumbent figure that is the right computation of a shallower quantity may
   stay as the stakeholder's position when an ask prices it on the same footing as the golden.
-- **closing imperative inventories or stacked AI coinages**: never end with back-to-back imperative deliverable
-  sentences ("Build a ... CSV. Deliver a workbook..."); separate the system-loaded CSV from the closing decision
-  spreadsheet and write plain declarative sentences tied to operational use, and never stack formulaic coinages
-  ("conformed", "efficiency screen", "burden schedule", "modernization slate") in place of desk-spoken English.
 
-**Read it against the answer.** Follow each sentence literally to a figure (a window, a population, a unit, an "as
-of", a "for each"); if it lands anywhere but the golden, rewrite it or file the convention. Every hard step is
-reachable from the prompt, the data and the documents, and every business definition a graded figure needs (what
-"active" means, which denominator, which window) is pinned in an input document or the prompt, never the method. The
-population the prompt names is the one the golden prices: on it, the golden's own steps must give the golden's call
-(the guide's Fix and resubmit example priced a group the author recounted, and the call flipped between the two).
+**Read it against the answer and governing document.** Follow `prompt.txt` together with the governing document literally
+to every figure (window, population, unit, threshold, fallback, deliverables); if any literal reading lands anywhere but
+the golden, tighten the pin in the governing document (or add a single plain phrase to `prompt.txt` only where no file
+can pin it). Every hard step stays reachable from the prompt, data, and governing document, and the population named
+matches what the golden prices.
 
 **Vary the shell with the world**: the question's form from the decision (how many, which, whether, how much, when),
 the second sentence led by the deliverable, the rule, the date or the use. The platform's templating checker counts
 nine signals (files listed up front; "First... Then... Finally"; three or more stacked questions; a closing list of
-documents or back-to-back imperative deliverables; a dictated method or formula walkthrough; lists or sequenced
-requests inside the prompt; excessively wordy/over-contextualized restatement; UK spelling); `voice-check.py` fails
-at two templating signals or any formula walkthrough/coinage cluster. Its AI-writing scan also flags a run-on
-sentence (task6's report asks in one sentence of about a hundred words), asks stacked in one sentence as noun
-clauses, and technical-sounding vocabulary clusters; `voice-check.py` fails a sentence over 45 words or carrying
-three or more asks, so each ask gets a short sentence of its own in plain desk-spoken English.
+documents or back-to-back deliverable sentences; a dictated method, column inventory, or prescribed stream checklist;
+lists or sequenced requests inside the prompt; excessively wordy/over-contextualized restatement; naming out files or
+file inventories; UK spelling); `voice-check.py` fails at two templating signals or any methodology chain, column
+inventory, working instruction, coinage cluster, or canned AI-hedging phrase. Its AI-writing scan also flags run-on
+sentences, stacked asks, elevated puffery, pre-emptive scope-guards, and unnaturally polished structure; `voice-check.py`
+gates all of these directly so drafts pass cleanly on the first run.
 
 ## 4. The rewrite and the gate
 

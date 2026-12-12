@@ -81,9 +81,13 @@ selection criterion), since an unpinned definition is half of the review's retur
    `stumping/references/design-note-template.md`, every figure printed by core.py; forks settled by referees where the
    method is the work and by a filed sentence only for the WHAT; `## Build brief` for a reader with none of your
    context; the one-fact, clean-data and effort tests answered in writing.
-7. **`prompt.txt`** to `guide-to-prompt`: question first, one plain paragraph under 1,000 characters, a committed
-   figure asked, each step's result in the decision's words, no method, file name or role; `voice-check.py taskNN`
-   exits 0. Deliverables: a CSV, a workbook and at most a deck.
+7. **`prompt.txt`** to `guide-to-prompt`: question first, one short plain paragraph (aim 300 to 600 characters, 3 to 4
+   sentences, never over-contextualized), stating the decision, threshold, and deliverables by type tied to operational
+   use, leaving exact calendar date spans, unit rates, fallback clauses, prescribed sub-stream checklists, CSV column
+   inventories, and accuracy criteria inside the governing PDF in `target/`. No method, file name, role, working
+   instruction (`showing how you got from the records to every figure`), trailing document list, or AI-hedging tells
+   (`tightest figures`, `honestly support`); `voice-check.py taskNN` exits 0. Deliverables: a CSV, a workbook and at most
+   a deck.
 8. **`pipeline.json`**: status `DESIGN`, stage 2, precut exit 0 with the date, resume `/build taskNN from 3`.
 
 ## Speed and limits
