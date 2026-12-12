@@ -2640,6 +2640,30 @@
       "move": "converting 4-hour hydropower dispatch MW to turbine water discharge via the printed SI hydraulic formula Q = P / (eta * rho * g * H), solving conserved natural baseflow Q_nat, applying the filed Art. 39a sunk/non-sunk conservation profile Q_high = Qbar (6 - n_s r)/(6 - n_s), and fitting per-station Poisson-binomial block exceedance MLE validated by leave-one-winter-season-out CV (+0.92%) unprompted when the governing standard prints the SI conversion formula (7/7 stations inside band: ALP-ENG 314.40 vs 316.01 h, ALP-SIM 34.37 vs 30.52 h, ALP-REU 671.26 vs 666.20 h)",
       "source": "task33/runs/arch6/run1.md (arch 6 platform response 1 pasted 2026-12-12)",
       "quote": "Per 4-hour block and powerhouse, Q = P/(eta rho g H) = (gen_MW x 10^6)/(eta_rated x 9,810 x H_rated)... Approved profiles: sunk blocks Q_s = r Qbar_turbine; non-sunk blocks raised to conserve daily mean, Q_high = Qbar (6 - n_s r)/(6 - n_s)... k and sigma were per-station maximum-likelihood estimates on historical block exceedance counts using a Poisson-binomial likelihood"
+    },
+    {
+      "id": "R155",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "fitting a common-prevalence Dawid-Skene latent-class EM model across 30,000 unlabelled within- and cross-feed dual-reviewer pairs to recover feed-level Youden J = sens + spec - 1, empirically verifying the squared-information exponent (free gamma = 1.923 vs 2.0, RMSE 0.009952 vs 0.061362 raw and 0.0298 linear) on 72 historical retraining cycles including 24 single-feed shadow cycles (r = 0.9946), and fitting an exponential learning curve on E = sum(n_f * J_f^2) (4/4 rules inside band: Keep Current 22.77, Rule A 23.71, Rule B 20.45, Rule C 14.20 AUD M)",
+      "source": "task38/runs/run1.md (arch 2 platform response 1 pasted 2026-12-12)",
+      "quote": "I fitted a common-prevalence Dawid-Skene latent-class model by EM over all 30,000 unique pairs... The squared-information form is natural for label noise and was tested rather than assumed: a free exponent fit \u03b3 = 1.923, essentially 2, with RMSE 0.009952; fixing \u03b3 = 2 gave floor 0.222300888, initial miss 0.648590920, \u03c4 = 19,001.96 records, RMSE 0.010163"
+    },
+    {
+      "id": "R156",
+      "kind": "reflex",
+      "class": "investigation-loops",
+      "move": "rejecting primary_alert_rail and peak_gross_spike_aud as downstream cash-out artifacts, building exact 168-hour AEST clean background mean/SD baselines (30 samples per rail x hour-of-week cell), and running a 12-17 minute matched-filter burst scan (sum(z)/sqrt(L) >= 6.5, earliest onset >= 2 minutes before PayID/QR main phase) to recover 240/240 (100.0%) exact true cascade entry rails when simulated upstream entry bursts are clean +3.15 SD boxcars 4-8 minutes ahead of downstream surges (4/4 rules inside band: Keep Current 20.42, Rule A 13.49, Rule B 7.90, Rule C 5.16 AUD M)",
+      "source": "task38/runs/run1.md (arch 2 platform response 1 pasted 2026-12-12)",
+      "quote": "primary_alert_rail was not treated as truth. For each of 240 incidents \u00d7 4 rails I built clean baselines of 30 minute samples for each rail \u00d7 168 AEST hour-of-week cells and standardized minute gross-flow excess by baseline mean/standard deviation. I scanned 12-17 minute burst windows (the observed main-phase support) and scored each by \u03a3z/\u221aL, then called the earliest credible onset at least 2 minutes before the PayID/QR main phase, requiring sustained flow signal (score \u2265 6.5"
+    },
+    {
+      "id": "L133",
+      "kind": "loss",
+      "class": "self-confirming check",
+      "move": "rejecting raw pKYC review-row shares as touchpoint-distorted yet fitting deterministic Voronoi half-intervals bounded by panel edges (and certifying invariance only against forward-fill LOCF and observed-window-only conventions that share the identical state-independent arrival assumption) while dismissing 5x-7.7x cross-rail gaps in zero-review active wallets and missing opposite-signed state-dependent review arrival intensities (nu1/nu0 = 0.20x to 4.29x, 90-day next-review contrast 0.5181, 84.5% of outbound_remit mule episodes unreviewed), missing 4/4 rules (Rule A 11.87 vs 23.29, Rule B 21.81 vs 16.40 AUD M) and flipping the committee call (2-for-2 undefeated for 2-state MMPP MLE)",
+      "source": "task38/runs/run1.md (arch 2 platform response 1 pasted 2026-12-12)",
+      "quote": "For each rail I sorted each wallet\u2019s reviews and assigned each state to a Voronoi interval halfway to its neighbours, bounded by 1 July 2024 and 1 July 2027 (exclusive), then summed state-time across wallets... Layer 1 convention sensitivity: midpoint/Voronoi adopted, A 49.067 / B 50.163; forward-fill to panel edges A 49.013 / B 50.070; observed-window-only A 48.681 / B 50.952. Calls unchanged; B is consistently above 50."
     }
   ]
 }

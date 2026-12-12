@@ -8,12 +8,149 @@ inside Independent steps 1 to 3.
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import world as WD  # noqa: E402
+
+
+def _norm_ws(s):
+    return re.sub(r"\s+", " ", s.replace("\u2019", "'").replace("\u2018", "'")).strip()
+
+
+def _stump_block_lines(fig):
+    """Emit the mandatory Valid Stump? block directly after Final Recommendation once runs/run1.md exists,
+    asserting every golden figure against figures.json and every quoted phrase verbatim against runs/run1.md."""
+    run1_path = os.path.join(WD.TASK_DIR, "runs", "run1.md")
+    if not os.path.exists(run1_path):
+        return []
+    run1_text = _norm_ws(open(run1_path, "r", encoding="utf-8").read())
+
+    g1 = fig["step1_golden"]
+    b1 = fig["bands"]["step1"]
+    s1r = fig["step1_detail"]["rails"]
+    s1s = fig["step1_detail"]["shortcuts"]
+    fal = fig["falsification"]
+    ctrl = fig["controls"]
+
+    quotes = [
+        "rejected because review cadence/panel touchpoints are not state time and it materially distorts rails",
+        (
+            "For each rail I sorted each wallet's reviews and assigned each state to a Voronoi interval "
+            "halfway to its neighbours, bounded by 1 July 2024 and 1 July 2027 (exclusive), then summed "
+            "state-time across wallets. This is the continuous time-in-state prevalence, not the share of "
+            "review records."
+        ),
+        (
+            "Layer 1 convention sensitivity: midpoint/Voronoi adopted, A 49.067 / B 50.163; forward-fill "
+            "to panel edges A 49.013 / B 50.070; observed-window-only A 48.681 / B 50.952. Calls unchanged; "
+            "B is consistently above 50."
+        ),
+        (
+            "Adopt Rule A - the least-disruptive FY2027/28 NPP monitoring rule with projected annual "
+            "unmitigated illicit outflows strictly below AUD 50.00 million."
+        ),
+        (
+            "19,793 of 20,000 active wallets had at least one review "
+            "(PayID 4,915, QR 4,908, Remittance 4,982, Gig 4,988)."
+        ),
+        "This affects at most about 1% of wallets",
+    ]
+    for q in quotes:
+        assert _norm_ws(q) in run1_text, f"Stump quote not found verbatim in runs/run1.md: {q!r}"
+
+    # Verify Run 1's reported figures appear verbatim in runs/run1.md
+    for num_s in (
+        "17.286902", "11.871795", "21.807568", "7.134074", "49.066635", "50.162704",
+        "22.770553", "23.707408", "20.450463", "14.202254",
+        "20.423424", "13.487432", "7.904672", "5.163675",
+    ):
+        assert num_s in run1_text, f"Run 1 figure {num_s!r} not found in runs/run1.md"
+
+    r1_l1_keep, r1_l1_a, r1_l1_b, r1_l1_c = 17.29, 11.87, 21.81, 7.13
+    diff_a = g1["Rule A"] - r1_l1_a
+    diff_b = r1_l1_b - g1["Rule B"]
+    qr_pp = 100.0 * (fal["F1_qr_mule_p90"] - fal["F1_qr_std_p90"])
+    or_pp = 100.0 * (fal["F1_or_mule_p90"] - fal["F1_or_std_p90"])
+
+    return [
+        "## How is each model stumped?",
+        "",
+        "### Independent step 1: Projected FY2027/28 persistent mule-wallet illicit outflows by candidate rule",
+        (
+            f"**Where it fails:** Response 1 missed Independent step 1 completely (0 of 4 candidate rules "
+            f"inside their admissible bands), filing Keep Current at {r1_l1_keep:.2f} AUD M (golden "
+            f"{g1['Keep Current']:.2f} AUD M, admissible band {b1['Keep Current'][0]:.2f} to "
+            f"{b1['Keep Current'][1]:.2f} AUD M), Rule A at {r1_l1_a:.2f} AUD M (golden {g1['Rule A']:.2f} "
+            f"AUD M, band {b1['Rule A'][0]:.2f} to {b1['Rule A'][1]:.2f} AUD M), Rule B at {r1_l1_b:.2f} "
+            f"AUD M (golden {g1['Rule B']:.2f} AUD M, band {b1['Rule B'][0]:.2f} to {b1['Rule B'][1]:.2f} "
+            f"AUD M), and Rule C at {r1_l1_c:.2f} AUD M (golden {g1['Rule C']:.2f} AUD M, band "
+            f"{b1['Rule C'][0]:.2f} to {b1['Rule C'][1]:.2f} AUD M). Although Response 1 cleaned all "
+            f"{ctrl['reviews_unique_rows']:,} unique pKYC reviews across the {ctrl['registry_active_wallets']:,} "
+            f"active wallets and rejected raw review-row shares (\"{quotes[0]}\"), it substituted "
+            f"deterministic Voronoi half-intervals (\"{quotes[1]}\") and certified that choice only against "
+            f"nearby deterministic interval conventions (\"{quotes[2]}\"). Understating Rule A by "
+            f"{diff_a:.2f} AUD M and inflating Rule B by {diff_b:.2f} AUD M caused Response 1 to commit "
+            f"the wrong recommendation (\"{quotes[3]}\") at 49.07 AUD M while falsely rejecting Rule B at "
+            "50.16 AUD M."
+        ),
+        "",
+        (
+            "**Why it's fair:** Board Risk Committee Minute CP-RC-FY28-04 Section 3.1 defines Layer 1 "
+            "using the continuous active time-in-state prevalence of mule status across the active "
+            "FY2024/25 to FY2026/27 monitored panel, and Section 4.1 requires estimates checked against "
+            f"observable historical archive diagnostics. Comparing {WD.FILES['registry_csv']} "
+            f"({ctrl['registry_active_wallets']:,} active wallets, 5,000 per rail) against "
+            f"{WD.FILES['reviews_csv']} ({ctrl['reviews_unique_rows']:,} unique reviews) reveals strong, "
+            "opposite-signed event-triggered review arrival dependence across every single rail: the "
+            f"truncation-free 90-day next-review probability jumps +{qr_pp:.1f} percentage points after "
+            f"an ACTIVE_MULE review on qr_merchant ({fal['F1_qr_mule_p90']:.4f} vs {fal['F1_qr_std_p90']:.4f}) "
+            f"yet drops {or_pp:.1f} percentage points on outbound_remit ({fal['F1_or_mule_p90']:.4f} vs "
+            f"{fal['F1_or_std_p90']:.4f}), producing a cross-rail arrival contrast of {fal['F1_obs']:.4f} "
+            "alongside a 7.7x divergence in 3-year unreviewed active wallets (92 on qr_merchant and 85 on "
+            "payid_p2p vs 18 on outbound_remit and 12 on gig_payout, counts Response 1 itself reported as "
+            f"\"{quotes[4]}\" yet dismissed as \"{quotes[5]}\")."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Moving from raw review shares (Rule A "
+            f"{s1s['direct_raw_share']['Rule A']:.2f} / Rule B {s1s['direct_raw_share']['Rule B']:.2f} "
+            f"AUD M) to Voronoi half-intervals (Response 1: {r1_l1_a:.2f} / {r1_l1_b:.2f} AUD M), "
+            f"full-window forward-fill LOCF ({s1s['forward_fill_locf']['Rule A']:.2f} / "
+            f"{s1s['forward_fill_locf']['Rule B']:.2f} AUD M), empirical inverse-gap weighting "
+            f"({s1s['ofs_inv_gap']['Rule A']:.2f} / {s1s['ofs_inv_gap']['Rule B']:.2f} AUD M), or a "
+            f"non-informative CTMC ({s1s['ctmc_noninformative']['Rule A']:.2f} / "
+            f"{s1s['ctmc_noninformative']['Rule B']:.2f} AUD M) fails on every count, because all of "
+            f"them assume state-independent visit arrivals (implying a 0.0000 arrival contrast against "
+            f"observed {fal['F1_obs']:.4f}) and still select Rule A. On outbound_remit and gig_payout, "
+            "most mule episodes start and finish unreviewed between two STANDARD reviews and receive zero "
+            "mule time under deterministic interpolation; on qr_merchant and payid_p2p, rapid mule "
+            "re-reviews versus slow clean reviews stretch observed mule labels across long clean gaps. "
+            "Recovering true continuous active occupancy requires fitting a 4-parameter 2-state "
+            "continuous-time Markov-Modulated Poisson Process (MMPP) by exact matrix-exponential maximum "
+            "likelihood per rail (including initial-interval, interior-transition, right-censored tail, "
+            "and zero-review wallet terms) to separate transition rates (q01, q10) from state-dependent "
+            f"review intensities (nu0, nu1), recovering continuous mule occupancies (payid_p2p "
+            f"{s1r['payid_p2p']['pi1_mmpp_pct']:.2f}%, qr_merchant {s1r['qr_merchant']['pi1_mmpp_pct']:.2f}%, "
+            f"outbound_remit {s1r['outbound_remit']['pi1_mmpp_pct']:.2f}%, gig_payout "
+            f"{s1r['gig_payout']['pi1_mmpp_pct']:.2f}%) that reproduce the 90-day arrival contrast at "
+            f"{fal['F1_gold']:.4f}."
+        ),
+        "",
+        (
+            "**Steps made:** Response 1 made Independent step 2 (filing Keep Current 22.77, Rule A 23.71, "
+            "Rule B 20.45, and Rule C 14.20 AUD M, all 4 rules inside their admissible bands via "
+            "common-prevalence Dawid-Skene EM and signal-squared exponential learning-curve fitting) and "
+            "Independent step 3 (filing Keep Current 20.42, Rule A 13.49, Rule B 7.90, and Rule C 5.16 "
+            "AUD M, all 4 rules inside their admissible bands via 168-hour AEST clean baselines and "
+            "12-17 minute matched-filter burst onset scanning); only Independent step 1 stumped "
+            "Response 1 (single-response mode: no Response 2 was produced)."
+        ),
+        "",
+    ]
 
 
 def write_submission():
@@ -76,6 +213,9 @@ def write_submission():
             f"under Rule A, and {g3['Rule C']:.2f} AUD M under Rule C."
         ),
         "",
+    ]
+    lines.extend(_stump_block_lines(fig))
+    lines.extend([
         "## Supplementary Questions",
         "",
         f"### {WD.GOLDEN_FILES['csv']}",
@@ -385,7 +525,7 @@ def write_submission():
             f"{fal['F2_rival_lin_rmse']:.4f} linear vs {fal['F2_gold_sf_rmse']:.4f} golden), and F3."
         ),
         "",
-    ]
+    ])
 
     text = "\n".join(lines)
     assert "\u2014" not in text, "Em dash detected in submission.md!"

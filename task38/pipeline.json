@@ -3,8 +3,8 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "architecture": 2,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
@@ -87,10 +87,101 @@
     "target.zip": "6f12f9dadb66375c97a07988b71eaa9e",
     "golden.zip": "d6c120aca9a421b3ac9e8402a4a3a015",
     "prompt.txt": "0950556f32c458f247a8d0c90049211d",
-    "submission.md": "dc5405a24658e876e18227e0b1b668ca"
+    "submission.md": "663d7933e644a64e31fbb9b479bf4bc2"
   },
   "prompt_rewritten": false,
-  "resume": "Stage 5 READY: all 5 FIX_NOW edits applied cleanly with frozen prompt.txt/target.zip/golden.zip; ready for author /approve and platform run",
+  "runs": {
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "run_files_supplied": false,
+    "scores": {
+      "run1": null,
+      "run2": null,
+      "mean": null,
+      "in_house_v6": 0.6,
+      "counterfactual_v6": 0.6,
+      "note": "Platform rubric score not pasted yet; Response 1 saved verbatim (23m, 142 resources reviewed; committed Rule A at 49.07 AUD M vs golden Rule B at 45.31 AUD M; missed Step 1 MMPP 0/4 rules, cracked Step 2 via Dawid-Skene EM + J^2 4/4 rules, cracked Step 3 via 168-hr AEST clean baseline burst scan 4/4 rules with 240/240 exact origin recovery)."
+    },
+    "triage": {
+      "report": "task38/runs/triage.md",
+      "verdict": "REDESIGN",
+      "hard_steps_missed": 1,
+      "catches": 0,
+      "construction_tells": 0,
+      "new_reflexes": 2,
+      "reflex_ids": [
+        "R155",
+        "R156"
+      ],
+      "loss_ids": [
+        "L133"
+      ],
+      "first_wrong_step": "Independent step 1 (R1, persistent mule-wallet illicit outflows; house: method_shortcut / self_confirming_check; v6: method_shortcut)",
+      "date": "2026-12-12"
+    },
+    "date": "2026-12-12",
+    "history": [
+      {
+        "date": "2026-12-12",
+        "files": [
+          "runs/run1.md"
+        ],
+        "platform_score": null,
+        "v6_score": 0.6,
+        "counterfactual": 0.6,
+        "spread": "1 of 3 independent hard steps missed (Step 1 MMPP 0/4 rules in band; Step 2 made 4/4 -> R155; Step 3 made 4/4 -> R156); 1 distinct v6 deep class (method_shortcut); 0 catches, 0 construction tells, 2 new reflexes",
+        "route": "REDESIGN",
+        "disagreements_triage_vs_holistic": "none (both grade Run 1 at 0.60, find 1/3 hard independent steps missed on Step 1 MMPP with v6 first break method_shortcut, confirm correctness passed and determinism pinned, and route to REDESIGN / stump-architect)."
+      }
+    ],
+    "void": []
+  },
+  "holistic": [
+    {
+      "date": "2026-12-12",
+      "mode": "holistic",
+      "report": "task38/runs/holistic_check_v6.md",
+      "verdict": "failed",
+      "score": 2,
+      "failed_checks": [
+        "too easy: Run 1 scored 0.60 (at or above the 0.50 gate bar; gate rests on one usable run because Run 2 has no output), solving both Layer 2 and Layer 3 cleanly and missing only Layer 1 and the final recommendation."
+      ],
+      "rubric": {
+        "run1": 0.6,
+        "run2": null,
+        "mean": 0.6,
+        "stumped": false
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) Harden at least one of Layer 2 or Layer 3 (or introduce a harder independent analytical step) so a strong model misses at least two independent steps and scores strictly below 0.50: Run 1 solved Layer 2 in full (Dawid-Skene EM J^2 + exponential decay, aided by the tight r = 0.9946 retraining curve) and solved Layer 3 in full (12-to-17-minute standardized burst scan, prompted by the 'true starting entry rail' framing), earning 0.60 with only Layer 1 and the recommendation missed. Run a fresh solver evaluation (ideally with deliverable files saved locally and a second run if available) after hardening.",
+        "(required, not blocking) State the exact random seed used for the Steps 2 and 3 bootstrap standard errors cited in Combine step 3 (SE = 0.553 AUD M on Rule B).",
+        "(required, not blocking) In submission.md, widen the Supplementary Layer 2 Rule A upper band from 24.05 to 24.45 AUD M (admitting joint 2x2 symmetric concordance MLE at 24.45) and Layer 3 Rule A upper band from 13.79 to 13.95 AUD M (admitting Page CUSUM at 13.92); also clarify in Step 3 step 3 that the secondary F3 values +2.762 SD and +2.736 SD zero non-upstream-attributed cascades and align the flat 24/7 Keep Current claim (12.56 under flat 2-min z >= 2.0 vs stated 12.76).",
+        "(required, not blocking) Verify prompt_rewritten status in pipeline.json (holistic.py warned prompt_rewritten is false) so the audited prompt matches the uploaded prompt verbatim, and save the run deliverable files alongside the response text on the next run."
+      ],
+      "md5": {
+        "prompt.txt": "0950556f32c458f247a8d0c90049211d",
+        "target.zip": "6f12f9dadb66375c97a07988b71eaa9e",
+        "submission.md": "dc5405a24658e876e18227e0b1b668ca"
+      },
+      "disagreements_with_triage": "none"
+    }
+  ],
+  "resume": "Stage 6 RUNS triaged: REDESIGN (projected v6 0.60, Holistic Audit v6 failed / score 2). Keep undefeated Step 1 (2-state MMPP MLE, 2-for-2 undefeated) and CoralPay NPP world; replace cracked Step 2 (R155) and Step 3 (R156) in architecture 3 via /build task38 from 2 once author confirms.",
   "archived_architectures": [
     {
       "architecture": 1,
