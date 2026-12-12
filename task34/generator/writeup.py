@@ -3,6 +3,7 @@
 in exact 2026-12-07 paste order:
   - ## Tags
   - ## Final Recommendation (zero figures in call sentence; single-step deciding figures only; zero Combine figures)
+  - ## How is each model stumped? (emitted when runs/run1.md is present, with every quote asserted against runs/run1.md)
   - ## Supplementary Questions (grouped by the 3 golden files; all 7 desks across all 3 independent books with bands)
   - ## Step-by-Step (Independent step 1..3 + Combine; zero cross-step citations inside Independent steps)
   - ## Alternative Answers / Paths (6 valid routes + 2 tempting wrong approaches)
@@ -11,6 +12,7 @@ Zero markdown tables, zero em/en dashes, zero banned filler words.
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +34,221 @@ def _vmap(fig, step_name):
     return {x["name"]: x["values"] for x in fig["single_step_variants"] if x["step"] == step_name}
 
 
-def build_submission(fig):
+def _norm_ws(s):
+    return re.sub(r"\s+", " ", s.replace("\u2019", "'").replace("\u2018", "'")).strip()
+
+
+def _build_stump_block(fig, run1_text):
+    """Build mandatory '## How is each model stumped?' directly from figures.json + asserted runs/run1.md quotes."""
+    g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
+    b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
+    rt = fig["routes"]
+    fal = fig["falsification"]
+    am = fig["archive_meta"]
+    d1 = fig["step1_diag"]["pen_summary"]
+    d2 = fig["step2_diag"]
+    d3 = fig["step3_diag"]
+    p1d = d2["p1_diag_pct"]
+
+    # Verbatim quotes from runs/run1.md, asserted against the saved response verbatim.
+    quotes = [
+        "Realized wave rates were inadequate because pools deplete selectively",
+        "Target used December 2026 final removed fractions and predicted pool facilities, then averaged by desk/tier and weighted by plan counts.",
+        "I applied final removed fraction and pool covariate distribution at cohort level and did not simulate within-cohort depletion for oversized ORB plan, because plan counts select number drawn, not a further risk screen.",
+        "Penalized logistic (C=1.0) beat Q4-only and saturated path on leave-one-year-out: engineered 0.133484 log-loss, 0.035470 Brier, 0.85694 AUC",
+        "TL used engineered trajectory features, not a latent-class or saturated-path model; it was best on OOS but is an approximation to rating-path biology",
+        "so 58.928571% sits in G3/G4 versus 29.857434% across closed cohorts",
+        "bullet-group indicator (any bond/syndicated due Q1-Q4), 12-month debt coverage and, crucially, liquidity-scaled debt by instrument/forward quarter.",
+        "Adding liquidity/bullet helped (0.204510/0.69936), but Q4 wall concentration materially improved verification (0.200748, Brier 0.051579, AUC 0.72341)",
+    ]
+    hay = _norm_ws(run1_text)
+    for q in quotes:
+        assert _norm_ws(q) in hay, f"Quote not found verbatim in runs/run1.md: {q!r}"
+
+    # Response 1 reported figures, also asserted present in runs/run1.md.
+    r1_tokens = [
+        "312.769525", "282.191706", "277.490006", "253.912574",
+        "2.363368", "4.048836", "4.088690", "6.758608",
+        "3.832633", "8.463547", "4.336039", "4.667394",
+        "5.305430", "5.508118", "4.925637",
+        "+0.934127", "-1.116925", "+0.536294",
+    ]
+    run1_ascii_minus = run1_text.replace("\u2212", "-")
+    for tok in r1_tokens:
+        assert tok in run1_ascii_minus, f"Response 1 token missing from runs/run1.md: {tok!r}"
+
+    return [
+        "## How is each model stumped?",
+        "",
+        "Independent step 1: 2027 working-capital expansion default rate by regional desk.",
+        "",
+        (
+            "**Where it fails.** Response 1 missed this step on its decisive expansion desk and failed to integrate "
+            "2027 forward depletion. Response 1 detected historical deposit-pool selection "
+            f'("{quotes[0]}") and fitted a logistic regression on the {am["wc_waves_unique"]:,} closed 2022 to 2026 '
+            "facilities using pre-wave cumulative penetration logit(removed), then evaluated the entire 2027 "
+            f'expansion plan at the frozen December 2026 endpoint: "{quotes[1]}" It explicitly refused to integrate '
+            f'across Orebro\'s planned draw: "{quotes[2]}" That boundary plug-in landed lightly expanding Uppsala at '
+            f"2.363% inside the golden band (golden {g1['UPP']:.3f}%, band {_band(b1['UPP'])}), but severely "
+            f"understated aggressively expanding Orebro at 4.049% against the golden {g1['ORB']:.3f}% "
+            f"(band {_band(b1['ORB'])}, off by 4.290 percentage points), while also missing Malmo "
+            f"(4.089% against band {_band(b1['MLM'])}) and Karlstad (6.759% against band {_band(b1['KRL'])}). "
+            "That single miss alone pushes Orebro to 288.1 bps even if the other two books are golden, flipping "
+            "Orebro into Response 1's funded slate as rank 1 at 312.77 bps."
+        ),
+        "",
+        (
+            "**Why it's fair.** The evidence sits across every regional cell in sme_deposit_universe_2022_2026.csv, "
+            "wc_origination_waves_2022_2026.csv, sme_unbanked_pool_2026q4.csv, and WC_EXPANSION_PLAN_2027 in "
+            "book_parameters_2027.xlsx, not in a single planted row. Comparing pre_2022_banked_count and cumulative "
+            "2022 to 2026 originations against eligible_sme_count shows that realized 2025 to 2026 T1 and T2 default "
+            f"rates are {fal['F1_wc_penetration_gap_pp']['obs']:.2f} percentage points higher in heavily penetrated "
+            "cells than in lightly penetrated cells, and Jonkoping T1 reaches 76.8% penetration in the closed archive "
+            f"so Orebro's 2027 jump from {d1['ORB']['q_end26_pct']:.1f}% to {d1['ORB']['q_end27_pct']:.1f}% "
+            f"({d1['ORB']['planned_n27']:,} planned facilities, 12.1 times its 613-facility historical annual draw, "
+            "consuming 62.1% of its remaining unbanked pool) sits inside observed historical penetration support. "
+            "SKH-CRD-2027 Section 3.1 defines PD_WC as the expected 12-month default rate of the planned 2027 "
+            "expansion cohort drawn from the remaining unbanked universe, and evaluating all "
+            f"{d1['ORB']['planned_n27']:,} facilities at the December 2026 boundary {d1['ORB']['q_end26_pct']:.1f}% "
+            "contradicts Response 1's own fitted depletion slope (+0.934127 on logit(removed)) as well as "
+            "within-wave sequential depletion in the closed waves."
+        ),
+        "",
+        (
+            "**Why it takes reasoning.** Even after recognizing that the SME deposit pool depletes selectively, two "
+            "obvious repairs still fail. Fitting penetration on 2022 to 2026 waves while omitting "
+            f"pre_2022_banked_count files Uppsala {rt['ofs_S1']['wc']['UPP']:.3f}% and Orebro "
+            f"{rt['ofs_S1']['wc']['ORB']:.3f}%, misses both bands, predicts "
+            f"{fal['F1_wc_penetration_gap_pp']['one_fact']:.2f} percentage points on closed-archive check F1 against "
+            f"observed {fal['F1_wc_penetration_gap_pp']['obs']:.2f} percentage points, and calls the wrong funded "
+            "slate (JNK, LNK, MLM). Including pre-2022 stock in historical estimation while plugging the static "
+            "December 2026 removed fraction into 2027 (Response 1's route) still files Orebro 4.049%, because it "
+            "evaluates a nonlinear cohort integral at its best-quality lower endpoint; note too that an unscreened "
+            "random draw from the remaining depleted pool over [0.379, 1.0] would raise Orebro's PD above 14%, not "
+            "hold it at 4.049%. Getting Step 1 right requires reconciling full cumulative stock from pre-2022 "
+            "through 2026 per (region, UC tier) cell, estimating the nonlinear depletion hazard conditional on UC "
+            "tier, score, equity ratio, and macro index, and integrating predicted default probabilities across each "
+            "cell's 2027 penetration interval [q_end26, q_end27] over the unbanked pool covariates weighted by "
+            "WC_EXPANSION_PLAN_2027."
+        ),
+        "",
+        "Independent step 2: 2027 active SME term-loan default rate by regional desk.",
+        "",
+        (
+            "**Where it fails.** Response 1 missed this step completely, losing both graded figures and five of seven "
+            "regional desks. It trained a 20-feature L2-penalized trajectory logistic regression on the "
+            f"{am['tl_hist_unique']:,} closed 2022 to 2025 loan-years and applied it directly to the "
+            f'{am["tl_2026_unique"]:,} active 2026 loans: "{quotes[3]}" and "{quotes[4]}". Response 1 verified '
+            f'Jonkoping\'s raw 2026 Q4 grade shares ("{quotes[5]}") but never checked whether 2026 quarterly '
+            "transition dynamics matched 2022 to 2025. As a result, it overstated clean Linkoping at 3.833% against "
+            f"the golden {g2['LNK']:.3f}% (band {_band(b2['LNK'])}, off by +1.881 percentage points) and understated "
+            f"distressed Jonkoping at 8.464% against the golden {g2['JNK']:.3f}% (band {_band(b2['JNK'])}, off by "
+            "-3.914 percentage points), landing only near-zero-noise Orebro (4.336%) and Karlstad (4.667%) inside "
+            "their bands while missing Uppsala, Linkoping, Malmo, Umea, and Jonkoping. That single miss alone drops "
+            "Linkoping to 229.0 bps and promotes Jonkoping to 247.0 bps even if Steps 1 and 3 are golden, flipping "
+            "Jonkoping into Response 1's funded slate at 282.19 bps."
+        ),
+        "",
+        (
+            f"**Why it's fair.** The signal runs across all {am['tl_hist_unique']:,} closed 2022 to 2025 rows in "
+            f"tl_quarterly_ratings_2022_2025.csv and all {am['tl_2026_unique']:,} active rows in "
+            "tl_quarterly_ratings_2026.csv. In every 2022 to 2025 cohort and every region, 1-step quarterly diagonal "
+            "grade retention diag(P1) sits tightly around 83.4% and only 33.5% of loans change grade during the year. "
+            f"In 2026, diag(P1) stays high at Orebro ({p1d['ORB']:.1f}%) and Karlstad ({p1d['KRL']:.1f}%) but plunges "
+            f"to {p1d['LNK']:.1f}% at Linkoping and {p1d['JNK']:.1f}% at Jonkoping, where 96.3% and 96.0% of active "
+            "loans switch grades within four quarters, accompanied by a non-monotone Chapman-Kolmogorov 2-step "
+            f"diagonal excess diag(P2 - P1^2) across noise regimes (peaking at {d2['ck_obs_pp']['UPP']:.3f} and "
+            f"{d2['ck_obs_pp']['MLM']:.3f} percentage points in moderate-noise Uppsala and Malmo and compressing to "
+            f"{d2['ck_obs_pp']['LNK']:.3f} and {d2['ck_obs_pp']['JNK']:.3f} percentage points in extreme-noise "
+            "Linkoping and Jonkoping). Any analyst comparing 2026 active transition matrices against the 2022 to 2025 "
+            "training distribution immediately sees that the 2026 rating channel has shifted regionally and cannot be "
+            "scored at face value."
+        ),
+        "",
+        (
+            "**Why it takes reasoning.** Knowing that 2026 ratings are noisy does not solve the step by smoothing or "
+            "filtering. Leave-one-year-out validation on 2022 to 2025 is self-confirming because baseline "
+            "misclassification was uniformly low in 2022 to 2025, so a 4-quarter lagged logit still files Linkoping "
+            f"{rt['rigorous']['tl']['LNK']:.3f}% and Jonkoping {rt['rigorous']['tl']['JNK']:.3f}%. Smoothing each "
+            "loan's four noisy grades with a 4-quarter rounded median grade suffers inward boundary truncation on "
+            f"both G1 and G4, filing Linkoping {rt['ofs_S2']['tl']['LNK']:.3f}% and Jonkoping "
+            f"{rt['ofs_S2']['tl']['JNK']:.3f}% (both outside bands, calling JNK, MLM, UPP, and predicting "
+            f"{fal['F2_tl_ck_excess_diag_pp']['one_fact']:.2f} percentage points on F2 against observed "
+            f"{fal['F2_tl_ck_excess_diag_pp']['obs']:.2f} percentage points), while consecutive-G4 cutoff filters "
+            "push Jonkoping down to 3.15% to 5.19% and uniform high-noise matrix inversion over-corrects low-noise "
+            "desks until no desk clears 200 bps. Solving Step 2 requires jointly estimating the latent quarterly "
+            "transition matrix T4 and latent 12-month grade default rates "
+            f"({d2['d_latent_pct'][0]:.3f}%, {d2['d_latent_pct'][1]:.3f}%, {d2['d_latent_pct'][2]:.3f}%, "
+            f"{d2['d_latent_pct'][3]:.3f}%) from the labelled 2022 to 2025 panel, then fitting a desk-specific "
+            "4-state Hidden Markov Model with symmetric ordinal emission (beating Gaussian-binned emission by "
+            f"{d2['sf12_delta_ll_total']:.2f} log-likelihood points on LNK, JNK, and UME and "
+            f"{d2['sf12_delta_ll_all7']:.2f} across all seven desks) on each desk's 256 four-quarter 2026 path "
+            "counts to deconvolve true year-end latent default risk."
+        ),
+        "",
+        "Independent step 3: 2027 commercial real estate SPV default rate by regional desk.",
+        "",
+        (
+            "**Where it fails.** Response 1 missed this step completely, losing both graded figures and six of seven "
+            "regional desks. It joined parent_group_register.csv and nordic_debt_maturity_schedule.csv to the "
+            f"{am['cre_hist_unique']:,} closed SPV-years and {am['cre_book26_rows']:,} active performing SPVs, but "
+            f'restricted its parent debt features to the first four forward quarters: "{quotes[6]}" Stopping once Q4 '
+            f'concentration improved OOS verification ("{quotes[7]}"), it never examined forward_quarter_idx 5 '
+            "through 8 (2028 Q1 to Q4) and never interrogated why its own Q1 to Q4 bullet-group indicator carried a "
+            "large negative coefficient (-1.116925) alongside a positive Q4 wall coefficient (+0.536294). As a "
+            f"result, Response 1 overstated Malmo at 5.305% against the golden {g3['MLM']:.3f}% "
+            f"(band {_band(b3['MLM'])}, off by +2.016 percentage points) and severely understated Karlstad at 5.508% "
+            f"against the golden {g3['KRL']:.3f}% (band {_band(b3['KRL'])}, off by -5.061 percentage points), "
+            "missing every desk except Linkoping (4.926%). That single miss alone promotes Karlstad to 265.2 bps and "
+            "drops Malmo to 227.1 bps even if Steps 1 and 2 are golden, pushing Karlstad into Response 1's funded "
+            "slate at 277.49 bps."
+        ),
+        "",
+        (
+            "**Why it's fair.** The full 8-quarter forward maturity schedule (dq = 1 to 8) sits across all "
+            f"{am['cre_maturity_rows']:,} entries of nordic_debt_maturity_schedule.csv for every historical 2022 to "
+            "2025 snapshot and for the 2026Q4 active book, linked cleanly via parent_group_id to "
+            f"parent_group_register.csv and cre_spv_history_2022_2025.csv. Across the {am['cre_hist_unique']:,} "
+            "closed 2022 to 2025 SPV-years, SPVs whose parent faces an unrefinanced next-year Q1 to Q3 maturity "
+            "shortfall of at least 12% of consolidated assets (with same-year Q1 to Q2 shortfall below 5%) default "
+            f"at {d3['hist_next_q1q3_obs_pd_pct']:.2f}%, whereas performing SPVs with same-year Q1 to Q2 shortfall "
+            "of at least 12% (and next-year Q1 to Q3 shortfall below 5%) default at only "
+            f"{d3['hist_curr_q1q2_obs_pd_pct']:.2f}%, a {fal['F3_cre_premat_gap_pp']['obs']:.2f} percentage point "
+            "gap reflecting going-concern refinancing failure 3 to 15 months ahead of maturity and survival of "
+            "near-term Q1 to Q2 walls. Including dq = 5 to 8 cuts leave-one-year-out OOS log-loss from Response 1's "
+            "0.200748 (AUC 0.72341) to 0.179754 (AUC 0.81153), an in-sample likelihood-ratio gain of 1,451.86 points "
+            f"(NLL 6,952.77 down to {d3['kernel_mle_nll']:.2f}), directly meeting SKH-CRD-2027 Section 4.1."
+        ),
+        "",
+        (
+            "**Why it takes reasoning.** Recognizing that parent holding-group debt drives SPV cross-default is not "
+            "enough on its own. A parent-linked same-year (Q1 to Q4) refinancing-shortfall scorecard still files "
+            f"Malmo {rt['rigorous']['cre']['MLM']:.3f}% and Karlstad {rt['rigorous']['cre']['KRL']:.3f}% (F3 gap "
+            f"{fal['F3_cre_premat_gap_pp']['rigorous']:.2f} percentage points against observed "
+            f"{fal['F3_cre_premat_gap_pp']['obs']:.2f} percentage points), and Response 1's own Q4-wall plus Q1 to Q4 "
+            "bullet specification still files Malmo 5.305% and Karlstad 5.508% (F3 gap 4.41 percentage points). Even "
+            "summing all 24 months of parent maturities over consolidated assets fails because it lumps survived Q1 "
+            f"to Q2 2027 walls ({d3['wall_summary']['MLM']['share_q12_2027_shortfall_pct']:.1f}% of Malmo) together "
+            f"with lethal Q1 to Q3 2028 walls ({d3['wall_summary']['KRL']['share_q1_q3_2028_shortfall_pct']:.1f}% "
+            "of Karlstad) without netting liquidity or separating lead times, filing Malmo "
+            f"{rt['ofs_S3']['cre']['MLM']:.3f}% and Karlstad {rt['ofs_S3']['cre']['KRL']:.3f}% (F3 gap "
+            f"{fal['F3_cre_premat_gap_pp']['one_fact']:.2f} percentage points, wrong call KRL, LNK, UPP). Getting "
+            "Step 3 right requires linking all 8 forward maturity quarters to consolidated assets and refinancing "
+            "liquidity, netting liquidity against horizon-weighted maturities, and estimating the lead-time default "
+            "hazard profile (Gaussian kernel peaking at 5.36 quarters or non-parametric horizon-bucket shortfall "
+            f"GLMs) before scoring the {am['cre_book26_rows']:,} performing year-end 2026 SPVs."
+        ),
+        "",
+        (
+            "Response 1 made none of the three independent hard steps (it landed only Uppsala inside the Step 1 band "
+            "on light 2027 expansion, while missing Orebro on Step 1, both graded figures on Step 2, both graded "
+            "figures on Step 3, and the Top-3 funding call)."
+        ),
+        "",
+    ]
+
+
+def build_submission(fig, run1_text=None):
     g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
     b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
     rt = fig["routes"]
@@ -87,6 +303,8 @@ def build_submission(fig):
     third_row = reg_tbl[fig["top_k"] - 1]
     fourth_row = reg_tbl[fig["top_k"]]
 
+    stump_lines = _build_stump_block(fig, run1_text) if run1_text else []
+
     lines = [
         "## Tags",
         "",
@@ -109,6 +327,7 @@ def build_submission(fig):
             f"{g3['MLM']:.3f}% from bond-wall-exposed Karlstad at {g3['KRL']:.3f}%."
         ),
         "",
+        *stump_lines,
         "## Supplementary Questions",
         "",
         f"### {GF['csv']}",
@@ -416,7 +635,12 @@ def build_submission(fig):
 def main():
     with open(os.path.join(HERE, "figures.json"), "r", encoding="utf-8") as fh:
         fig = json.load(fh)
-    text = build_submission(fig)
+    run1_path = os.path.join(TASK_DIR, "runs", "run1.md")
+    run1_text = None
+    if os.path.exists(run1_path):
+        with open(run1_path, "r", encoding="utf-8") as fh:
+            run1_text = fh.read()
+    text = build_submission(fig, run1_text=run1_text)
     assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"
     out_path = os.path.join(TASK_DIR, "submission.md")
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
