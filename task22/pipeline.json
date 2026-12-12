@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "BUILD",
+  "status": "READY",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 3,
-  "stage_name": "build",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-12",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -37,14 +37,33 @@
     "surface": "PASS (guard.py surface, exit 0, 0 promoted, max surface 0.087, 0 unplanned people, 0/6 house-template tells, 2026-12-12)"
   },
   "leak": {
-    "verdict": "REVIEW (mechanical only; 0 LEAK, 1 benign REVIEW line on province/utility nouns in circular PDF; pending Stage 4 isolated leak-reader)",
-    "date": "2026-12-12",
-    "note": "leak.py exit 1 (0 LEAK, 1 benign REVIEW in sweep 4, sweeps 1-3 and 5-13 clean, container gate 0 FAIL / 0 WARN); Stage 4 leak-reader pending"
+    "verdict": "PASS",
+    "mechanical": "REVIEW (0 LEAK, 1 benign Sweep-4 REVIEW line on province/utility nouns in circular PDF; Sweeps 1-3 and 5-13 all CLEAN)",
+    "reader_pass": 1,
+    "reader_verdict": "NO LEAK (all 6 questions clean; Sweep-4 REVIEW ruled harmless; zero method hints or table recipes)",
+    "report": "task22/leak_check_report.md",
+    "date": "2026-12-12"
   },
   "judge": {
-    "mode": null,
-    "verdict": null,
-    "note": "Stage 3 BUILD complete and verified green; pending Stage 4 determinism-judge"
+    "mode": "determinism",
+    "pass": 1,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "correctness": "correct",
+    "figures_checked": 82,
+    "mismatches": 0,
+    "unpinned_forks": 0,
+    "giveaways": "none",
+    "part_d_closed_strategies": "ALL_3_CLEAR of OS-01..OS-55 (Step 1 coincidental_agreement_joint_frequencies, Step 2 served_state_outlives_source_failure, Step 3 anchored_second_reading where OS-36 pilot mean bias ~ 0)",
+    "rivals_checked": "20 semantic forks + strongest rivals (FPI-free stratified CMI GMM, Joint FPI+CMI, area x tier CTMC, Bayes-optimal Step 3, continuous sojourn refuted z=-4.2, inverse regression & linear ratio refuted OOS) + 3,375/3,375 Cartesian variants (0 flips, min margin 3.82) + 6/6 +/-20% forcing",
+    "report": "task22/determinism_check_report.md",
+    "md5": {
+      "prompt.txt": "a64bf763916eb4a525a9c3f7b9cea7b3",
+      "target.zip": "d23a84ee2cde9ab7aa6ee26b8b125dd3",
+      "golden.zip": "2af0e8dbc484569c51815c9c1e7d14ad",
+      "submission.md": "bb79d54c27b031ab3381943c2f0c76a5"
+    },
+    "date": "2026-12-12"
   },
   "paper_pair": 10.0,
   "effort": {
@@ -348,7 +367,7 @@
       "note": "architecture 8 spent after single-response platform run (1h 29m, 407 resources): landed exact P08_Nov/P10_Jan/P12_Mar call and cracked all 3 designed open mechanisms (R160, R161, R162); run-triage 80.0 / Holistic Audit v6 failed score 2 (0.63); re-rooting to architecture 9 with unobserved-process stumps lacking observable residual/phase/mediation cheat handles."
     }
   ],
-  "resume": "Stage 3 BUILD complete for Architecture 9 (Rete Elettrica Padana S.p.A., Northern Italy 20 kV DSO, seed 22902). All 15 free gates pass (0 FAIL, 2 non-blocking WARNs: leak 0 LEAK / 1 benign sweep-4 REVIEW, heart 0 BLOCK) and audit_containers.py passes 0 FAIL / 0 WARN. Ready for Stage 4 parallel leak-reader and determinism-judge.",
+  "resume": "Stage 5 READY (architecture 9): all 15 gates PASS, leak-reader NO LEAK, determinism-judge APPROVE (0 fix items, ALL_3_CLEAR of OS-01..OS-55, 0/6 house-template tells, 0/9 prompt templating signals). Ready for author voice rewrite / platform upload.",
   "approved": null,
   "submitted": null,
   "portal": {
