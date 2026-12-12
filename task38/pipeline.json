@@ -3,14 +3,14 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "architecture": 4,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "prompt_rewritten": false,
   "call": "Adopt Suite F (projected 2028 total prevented illicit losses CHF 81.74 M on cut pack vs 81.78 M core.py: Stream 1 CNP CHF 27.45 M, Stream 2 Instant-Wire Recall CHF 26.16 M, Stream 3 Merchant Bust-Out CHF 28.12 M) for Limmat Merchant Clearing AG over nine competing candidate suites (runner-up Suite J CHF 74.67 M, margin +7.07 M).",
-  "resume": "Stage 5 READY (architecture 4): 10-suite Limmat Merchant Clearing AG (Switzerland, CHF M), 15/15 free gates PASS, Pass-2 leak-reader NO LEAK, Pass-2 determinism-judge APPROVE (132/132 figures, 0 unpinned forks, Fix none). Ready for author voice rewrite / platform upload.",
+  "resume": "Stage 6 RUNS (architecture 4) triaged REDESIGN (75.0/100 v6 triage and 0.75 holistic audit, failed score 2/5, correctness passed, determinism pinned, zero disagreements): Response 1 landed Suite F (87.67 M vs golden 81.74 M), cracked Step 2 (R170, 10/10 in band) and Step 3 (R171, 10/10 in band), and conceptually penetrated Step 1 crossing (R172, missing bands only via log-bps OLS misspecification L142). Logged R170-R172 & L142 to precedents.json; re-rooting to fresh multi-dimensional Architecture 5.",
   "archived_architectures": [
     {
       "architecture": 3,
@@ -343,11 +343,93 @@
   },
   "runs": {
     "single_response": true,
-    "files": [],
+    "files": [
+      "runs/arch4_run1.md"
+    ],
     "run_files_supplied": false,
-    "scores": {}
+    "scores": {
+      "run1": null,
+      "run2": null,
+      "mean": null,
+      "in_house_v6": 0.75,
+      "counterfactual_v6": 0.75
+    },
+    "triage": {
+      "report": "task38/runs/arch4_triage.md",
+      "verdict": "REDESIGN",
+      "hard_steps_missed": 1,
+      "call_flipping_steps": 0,
+      "catches": 0,
+      "construction_tells": 0,
+      "reflex_ids": [
+        "R170",
+        "R171",
+        "R172"
+      ],
+      "loss_ids": [
+        "L142"
+      ],
+      "first_wrong_step": "Independent step 1 (R1, log(loss_bps) OLS + unweighted mean(y/factor) back-transform misspecification L142; v6: method_shortcut)",
+      "date": "2026-12-12"
+    },
+    "history": [
+      {
+        "date": "2026-12-12",
+        "files": [
+          "runs/arch4_run1.md"
+        ],
+        "platform_score": null,
+        "v6_score": 0.75,
+        "counterfactual": 0.75,
+        "spread": "1 of 3 independent hard steps missed numerically (R1 log-bps OLS L142, 0/10 in band) and 0 of 3 call-flipping; Step 2 (R170, 10/10) and Step 3 (R171, 10/10) fully cracked, Step 1 conceptually cracked (R172); Suite F landed (87.67 vs 81.74 M)",
+        "route": "REDESIGN",
+        "disagreements_triage_vs_holistic": "None (both grade Run 1 at 0.75, confirm correctness passed and determinism pinned with Step 1 log-bps refuted as method error, and route REDESIGN)."
+      }
+    ],
+    "void": []
   },
-  "stage_name": "ready",
+  "holistic": [
+    {
+      "date": "2026-12-12",
+      "mode": "holistic",
+      "report": "task38/runs/arch4_holistic_check_v6.md",
+      "verdict": "failed",
+      "score": 2,
+      "failed_checks": [
+        "too_easy (Run 1 0.75 >= 0.50)"
+      ],
+      "rubric": {
+        "run1": 0.75,
+        "run2": null,
+        "mean": 0.75,
+        "stumped": false
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) [Route: stump-architect] Redesign or deepen at least two independent analytical steps so strong solver runs score below 0.50; retire all three cracked Arch 4 handles (R170 burst-tail FIFO, R171 explicit lifecycle outlook flows, R172 telegraphed 5-sigma crossing)."
+      ],
+      "md5": {
+        "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
+        "target.zip": "ee47f99f97de9d4ea8c296d023579ff8",
+        "golden.zip": "31994a64e3c90a1d8ed881960dc89c60",
+        "submission.md": "eb69f73d81dad036eea335f66bc339ef"
+      },
+      "disagreements_with_triage": "none"
+    }
+  ],
+  "stage_name": "runs",
   "updated": "2026-12-12",
   "judge": {
     "mode": "determinism",
