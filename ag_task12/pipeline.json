@@ -1,9 +1,9 @@
 {
   "task": "ag_task12",
-  "architecture": 7,
-  "stage": 5,
-  "stage_name": "ready",
-  "status": "READY",
+  "architecture": 8,
+  "stage": 2,
+  "stage_name": "design",
+  "status": "DESIGN",
   "domain": "banking-credit-financial-risk",
   "subdomain": "expected-credit-loss-provisioning",
   "analysis_type": "opportunity-sizing-decision",
@@ -59,7 +59,7 @@
     "void": []
   },
   "holistic": [],
-  "resume": "Stage 5 READY (architecture 7): all 15 gates PASS, leak-reader NO LEAK, determinism-judge APPROVE (0 required fixes, all 3 steps CLEAR of OS-01..OS-55). Ready for author voice rewrite / platform upload.",
+  "resume": "Architecture 7 triaged REDESIGN (0.60 holistic/counterfactual; R167 & R168 logged; Step 3 support_effect L135 2-for-2 undefeated): designing architecture 8 preserving undefeated Step 3 support_effect alongside two genuinely open zero-overlap hard steps and expanded multi-option buyout decoys.",
   "v6_archived": {
     "date": "2026-12-12",
     "architecture": 6,
@@ -141,5 +141,22 @@
       "submission.md": "019e97c2c80027fdc04bc5fbf7a22fd9"
     },
     "date": "2026-12-12"
+  },
+  "v7_archived": {
+    "date": "2026-12-12",
+    "architecture": 7,
+    "runs": [
+      "runs/arch7_run1.md"
+    ],
+    "triage": "runs/arch7_triage.md",
+    "holistic": "runs/arch7_holistic_check_v6.md",
+    "triage_verdict": "REDESIGN (43.33 raw / 60.00 counterfactual; Step 3 support_effect L135 2-for-2 undefeated flipping call to PASS; Step 2 local_standards_linked_by_shared_raters cracked to 6dp as R167; Step 1 capacity_held_for_planned_use cracked via 2-component binding-mixture MLE defensible_alternative as R168)",
+    "holistic_verdict": "failed (score 2, mean 0.60, correctness passed, determinism pinned, must_fix 1 -> stump-architect: replace/harden Step 1 and Step 2 while keeping 2-for-2 undefeated Step 3 L135)",
+    "md5": {
+      "prompt.txt": "19844f621a6c7fbb8c23b0e2eb75e026",
+      "target.zip": "a47fa11f00ac39c5386cb050a64514a4",
+      "golden.zip": "11c6a97981b7c3266edd6128ac38abd7",
+      "submission.md": "019e97c2c80027fdc04bc5fbf7a22fd9"
+    }
   }
 }

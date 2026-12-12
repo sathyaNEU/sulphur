@@ -2792,6 +2792,22 @@
       "move": "after detecting periodic pre-remediation audit peaks and sawtooth reset cycles, fitting a strictly linear per-endpoint OLS ramp C(t) = B + A*q(t) (q_bar approx 0.500) plus precision-weighted pooled post-audit floor theta_hat = 348.53 AUD/wk without testing cycle curvature (q^2 TWFE rejects linearity at t = +47.67, +53.41, -59.83, -57.25, F = 2,273 to 3,580), where opposite-signed convex retail (p = 1.35-1.40) and concave cross-border (p = 0.50) linearity biases coincidentally collapsed per-rail V_peak - A_hat from true floors 380/420/220/200 into 332-362 AUD/wk (chi2/df = 0.914) to self-confirm pooling while missing 3/4 rules (Keep Current 13.56 vs 14.25, Rule A 13.14 vs 13.63, Rule B 21.02 vs 19.68; only Rule C 8.96 cancelling inside band)",
       "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
       "quote": "Per endpoint fit C(t)=B+A·q(t)+ε, q=k/(P−1), P spacing, peak q=1, V_peak≈θ+A. Pooled weighted θ̂=348.525521 AUD/week (SE≈4.494; χ²/df≈.914). All-week endpoint-equal rate=θ̂+(V_peak−θ̂)q̄, q̄≈.4996–.5005."
+    },
+    {
+      "id": "R167",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "solving a 3-hop 12-agent over-determined bilinear affine syndicate scale-equating network (5,900 co-lent facilities, 12,300 FINAL quotes, zero direct overlap between LAURENTIAN_REF and the 3 terminal seller agents, gentle per-hop slope ratios [0.64, 1.21] compounding to b = 0.382 / 1.675 / 0.359 and additive TWFE R^2 = 0.9928) unprompted by profiling out all 5,900 facility latent spreads via variable projection and fitting q = alpha_agent + beta_agent * theta_facility + eps jointly with scipy.optimize.least_squares (overall residual RMS 4.637855 bps), recovering all 3 buyout carrying charges to 6 decimal places (6.971654 / 17.681798 / 33.864054 CAD M vs converged ALS 6.971654 / 17.681798 / 33.864054; kills local_standards_linked_by_shared_raters even at 3 hops with high reliability)",
+      "source": "ag_task12/runs/arch7_run1.md (arch 7 platform response 1 pasted 2026-12-12)",
+      "quote": "Model q = α_agent + β_agent × θ_facility + ε with LAURENTIAN_REF pinned α = 0, β = 1, facility effects profiled out by variable projection, fitted jointly by least_squares over the connected quote graph (sellers not directly paired with LAU: ATL via BC/MAR, QC and WEST via ONT/PRR). Overall residual RMS 4.637855 bps (12,278 dof); per-agent RMS roughly 4.31-5.38 bps. Sellers: QC α 458.614141 ± 0.894858, β 0.382450410 ± 0.002067019; ATL α -119.169937 ± 1.573923, β 1.675049729 ± 0.005257407; WEST α 42.405963 ± 0.722488, β 0.358982280 ± 0.001961917."
+    },
+    {
+      "id": "R168",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "once the governing term sheet factually pins portfolio-specific empirical credit-line drawdown capacity rather than uniform 1-to-1 LC subtraction (closing v6 hesitation in L134), reconstructing daily concurrent active import LCs across 27,000 facility-days, rejecting raw pooled OLS (positive CORE slope +0.185) and 1-to-1 subtraction, diagnosing high-LC utilization dispersion collapse, and fitting a two-component Normal(c*L - k*LC, sigma) + Uniform(-40, 0.3) binding-regime mixture MLE by BFGS per sector (recovering true DGP capacity 39.248 / 48.099 / 63.205 vs true 39.352 / 48.155 / 63.321 CAD M within 0.12%-0.27%, while also computing q95 = 40.147 / 49.449 / 64.900 and q99 = 40.539 / 50.145 / 65.697 CAD M and rightly rejecting upper-tail quantiles as +1.95*sigma above expected usable capacity; breaks L134 capacity_held_for_planned_use when a crisp sigma = 0.012 linear binding cluster is visible in high-LC windows)",
+      "source": "ag_task12/runs/arch7_run1.md (arch 7 platform response 1 pasted 2026-12-12)",
+      "quote": "In high-LC windows utilisation dispersion collapses, so I fit each sector’s high-LC facility-days as a two-component mixture: binding draws Normal(C = cL − k·LC, σ) vs below-capacity demand as a broad uniform negative-residual component (-40 to 0.3 CAD M), solved by BFGS. Windows and fits: CORE LC/limit > 0.32, n 1,447, c 0.954222503, k 0.348003697, σ 0.870982 CAD M, binding share π 0.892180; XBDR > 0.245, n 3,649, c 0.962881583, k 1.473769947, σ 0.913756, π 0.985437; INDL > 0.235, n 3,711, c 0.958711976, k 1.310212025, σ 0.776518, π 0.979397."
     }
   ]
 }
