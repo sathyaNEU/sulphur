@@ -2616,6 +2616,30 @@
       "move": "reconciling all 10,800 permanent industrial FFR contracts against the 1,942 December 2026 active roster, discarding all 82,279 telemetry rows belonging to 8,534 unscheduled early exits and 324 maturities, fitting a saturating tenure availability ramp strictly on the 33,051 survivor facility-months (validated only on a survivor-conditioned July-Dec 2026 split), and projecting 2027 deliverable relief assuming zero ongoing 2027 early exits prior to contract end month despite 52.50% realized 2026 MW-month retention on the Dec 2025 active roster in high-attrition zones, missing 6/6 zones (+22.0% to +86.8%; extends L124/L125 to 6-for-6 undefeated)",
       "source": "task22/runs/v7_run1.md (arch 7 platform response 1 pasted 2026-12-11)",
       "quote": "Filtered telemetry to those facilities: 33,051 facility-months, all matching the expected enrollment... inactive/stopped facilities were not target population and were excluded from the primary availability fit... This directly honors the rule that no telemetry posts after a facility stops participating/reaches expiry, rather than treating absent months as zeros."
+    },
+    {
+      "id": "L132",
+      "kind": "loss",
+      "class": "self-confirming check",
+      "move": "fitting an in-window piecewise outflow-mass ramp (5-fold CV RMSE 0.3797 h/day, beating gradient boosting 0.4351 and random forest 0.4525) on historical reservoir flushing campaigns plus empirical station-specific non-flush discharge bins (Klontal 8.11 h/d vs Albula 2.19 h/d at 40-50 m3/s), treating the non-flush discharge slope gap as fixed catchment geology rather than recognizing that low-outflow flushing deposits dormant gravel-bed silt that rebounds weeks later during high-flow freshets (Q > Q90), missing 7/7 stations (ALP-ALB 83.09 vs 206.89 h, ALP-KLO 215.48 vs 85.80 h, ALP-REU 114.08 vs 202.26 h) and flipping the statutory call",
+      "source": "task33/runs/arch6/run1.md (arch 6 platform response 1 pasted 2026-12-12)",
+      "quote": "Five-fold CV over 180 campaigns gave RMSE 0.3797 and MAE 0.3075 h/day... Non-flush event behavior was non-linear in discharge... Klontal was markedly steeper (about 8.11 h/day at 40-50 m3/s versus Albula 2.19 h/day)... For each reference year I kept observed non-flush days with the 2027 schedule dates excluded; back-filled historical flush days not occupied by the 2027 schedule using per-station non-flush expected hours binned by discharge"
+    },
+    {
+      "id": "R153",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "inverting a 48-hour SCADA sub-sonde cache-TTL stale-value artifact chronologically via linear mixing deconvolution C(t) = (M(t) - sum_stale a_i C(t_i)) / (A - sum_stale a_i) with 6h lag verified against independent ISO 10304-1 laboratory splits (stale RMSE 0.6149 -> 0.0800 mg/L) unprompted when the governing standard explicitly states the 48-hour TTL cache-serving hardware specification on REFRESH_FAIL/REFRESH_OK events (7/7 stations inside band: ALP-BIN 277.20 vs 279.60 h, ALP-MAG 84.00 exact)",
+      "source": "task33/runs/arch6/run1.md (arch 6 platform response 1 pasted 2026-12-12)",
+      "quote": "The Standard describes a concentrator that serves a failed sub-sonde's last valid reading through a 48-hour TTL (eight 6-hour blocks)... Processing blocks chronologically, fresh blocks invert directly C(t) = M(t)/A; stale blocks solve C(t) = (M(t) - sum_stale a_i C(t_i))/(A - sum_stale a_i)... On the 309 splits during stale TTL, raw RMSE 0.6149 collapsed to 0.0800"
+    },
+    {
+      "id": "R154",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "converting 4-hour hydropower dispatch MW to turbine water discharge via the printed SI hydraulic formula Q = P / (eta * rho * g * H), solving conserved natural baseflow Q_nat, applying the filed Art. 39a sunk/non-sunk conservation profile Q_high = Qbar (6 - n_s r)/(6 - n_s), and fitting per-station Poisson-binomial block exceedance MLE validated by leave-one-winter-season-out CV (+0.92%) unprompted when the governing standard prints the SI conversion formula (7/7 stations inside band: ALP-ENG 314.40 vs 316.01 h, ALP-SIM 34.37 vs 30.52 h, ALP-REU 671.26 vs 666.20 h)",
+      "source": "task33/runs/arch6/run1.md (arch 6 platform response 1 pasted 2026-12-12)",
+      "quote": "Per 4-hour block and powerhouse, Q = P/(eta rho g H) = (gen_MW x 10^6)/(eta_rated x 9,810 x H_rated)... Approved profiles: sunk blocks Q_s = r Qbar_turbine; non-sunk blocks raised to conserve daily mean, Q_high = Qbar (6 - n_s r)/(6 - n_s)... k and sigma were per-station maximum-likelihood estimates on historical block exceedance counts using a Poisson-binomial likelihood"
     }
   ]
 }

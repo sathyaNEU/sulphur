@@ -1,15 +1,15 @@
 {
  "task": "task33",
- "status": "READY",
+ "status": "RUNS",
  "domain": "physical-environmental-sciences",
  "subdomain": "environmental-monitoring-exceedance",
  "objective": "data-quality-monitoring",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-11",
+ "stage": 6,
+ "stage_name": "runs",
+ "updated": "2026-12-12",
  "doctrine": "independent-steps-2026-12-07",
  "architecture": 6,
- "resume": "upload prompt.txt + target.zip + task33_golden.zip + submission.md; paste Response 1 for /triage-runs task33",
+ "resume": "arch 6 Response 1 scored 60.0/100 (S1 missed 0/7 and call missed, but S2 made 7/7 and S3 made 7/7); awaiting author go-ahead to REDESIGN Steps 2 & 3 (or re-root) while preserving S1 lesson L132",
  "history": [
   {
    "date": "2026-12-07",
@@ -194,6 +194,10 @@
   {
    "date": "2026-12-12",
    "event": "prompt.txt rewritten on platform prompt-checker feedback (cut 3-threshold enumeration, ticker code, restatements, closing checklist, and AI-pattern phrases; 433 chars, voice-check 29/29 PASS draft & rewrite); all thresholds, 5-yr basis, APPROVED_2027, 48h TTL, SI hydraulics, and Sec 6.2 deliverables remain pinned in AHMI-WQM-2027_Statutory_Compliance_Standard.pdf; target.zip, golden ZIP, and submission.md unchanged; metadata.json descriptions cleaned of 340.0/650 literals so leak.py Sweep 13 stays CLEAN (0 LEAK)."
+  },
+  {
+   "date": "2026-12-12",
+   "event": "RUNS (architecture 6 Response 1 saved verbatim to runs/arch6/run1.md): call missed (flagged Klontal 419.18 h and cleared Albula 295.15 h vs golden Albula 416.1 h flagged and Klontal 290.0 h routine), Step 1 Turbidity completely stumped (0/7 in-band: ALP-ALB 83.09 vs 206.89, ALP-KLO 215.48 vs 85.80, ALP-REU 114.08 vs 202.26; logged L132), but Step 2 Nitrate MADE 7/7 (ALP-BIN 277.20, ALP-MAG 84.00 exact; logged R153 because PDF Sec 4.1 stated the 48h cache-TTL mechanism) and Step 3 Conductance MADE 7/7 (ALP-ENG 314.40, ALP-SIM 34.37; logged R154 because PDF Sec 5.1 printed the SI hydraulic formula). Exact v6 counterfactual score 60.0/100 (0 REC + 0 S1 + 25 S2 + 25 S3 + 10 IF): fails the <50 bar (1 of 3 hard steps missed); route REDESIGN (keep S1 bed-silt freshet rebound, replace S2 & S3 with unhinted latent stumps)."
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -229,6 +233,22 @@
     },
     "counterfactual": 57.5,
     "verdict": "not a valid stump: the call is missed through one hard step only (step 2); steps 1 and 3 made, so about 57.5 on the v6 rubric"
+   },
+   "single_response": true
+  },
+  "architecture_6": {
+   "run1": {
+    "file": "runs/arch6/run1.md",
+    "saved": "2026-12-12",
+    "score": null,
+    "call": "4 Flagged (ALP-REU 1,074.53, ALP-ENG 548.83, ALP-BIN 468.98, ALP-KLO 419.18) | 3 Routine (ALP-ALB 295.15, ALP-MAG 286.32, ALP-SIM 272.85) (missed: golden flags ALP-ALB and clears ALP-KLO)",
+    "steps": {
+     "1": "missed (hard, 0/7 in-band): ALP-ALB 83.09 vs 206.89 (band 197.48-217.90), ALP-KLO 215.48 vs 85.80 (band 75.30-94.77), ALP-REU 114.08 vs 202.26 (band 195.52-210.26); fitted in-window outflow-mass ramp (CV RMSE 0.3797) + static non-flush discharge bins, completely missing post-window bed-silt freshet rebound (L132)",
+     "2": "made (hard, 7/7 in-band): ALP-BIN 277.20 vs 279.60 (band 254.09-287.99), ALP-MAG 84.00 exact (band 81.48-86.52); solved 48h TTL cache replay & algebraic deconvolution unprompted because PDF Sec 4.1 printed the cache-TTL spec (R153)",
+     "3": "made (hard, 7/7 in-band): ALP-ENG 314.40 vs 316.01 (band 306.52-325.49), ALP-SIM 34.37 vs 30.52 (band 26.05-35.59); solved SI hydraulic discharge Q=P/(eta*rho*g*H) + Poisson-binomial MLE unprompted because PDF Sec 5.1 printed the exact formula (R154)"
+    },
+    "counterfactual": 60.0,
+    "verdict": "NOT a valid stump (60.0/100 >= 50 bar): call and Step 1 completely missed (0/7), but Step 2 (7/7) and Step 3 (7/7) were both made; route REDESIGN"
    },
    "single_response": true
   },
