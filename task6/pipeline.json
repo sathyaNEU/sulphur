@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-12",
  "architecture": 16,
  "loops": 0,
@@ -118,9 +118,16 @@
    "portal": "Architecture 15 (Danube Industrial Systems Mutual GmbH, Austria, EUR, seed 61501) platform Response 1 cracked Step 1 exact full-window 2-state MMPP MLE including zero-visit survival (7/7 within 0.021, R173) and Step 3 dormant servicing-cycle backlog surge-release periodic steady-state model (6/7 strict / 7/7 fair, F3 = 0.371 h/day, R174) unprompted, while on Step 2 it cracked exact 3-edition log-shift MLE (0.00000000 NLL diff, identical F2 = 1.6612 pp, R175) and proved mathematically that without an unanchored control arm relative worksheet shifts cannot identify absolute severity location or (1 - gamma) variance compression, anchoring at WS_2 (Edition II Standard Field Appraisal Form). Holistic Audit v6 failed (score 1, determinism not_pinned, 1.00 provisional / 0.60-0.66 post-pin counterfactual) and run-triage routed REDESIGN.",
    "repair": "design (re-root to architecture 16: retire MMPP, dormant surge-release backlog, and uncalibrated 3-arm anchoring; build 3 genuinely fresh mathematically identified open mechanisms beyond R01-R175)",
    "commit": ""
+  },
+  {
+   "date": "2026-12-12",
+   "source": "runs",
+   "portal": "Architecture 16 (Pohjola Massatutkimus Oy, Finland, EUR, seed 61601) platform Response 1 (26m, 148 resources) cracked all 3 steps unprompted (18/18 component figures in band, exact 6-stream dial call, 100/100 triage & 1.00 Holistic Audit v6 score 2 failed too easy; determinism pinned; R181-R183 logged).",
+   "repair": "design (re-root to architecture 17: drop PDF mechanism telegraphing and modal cluster tells; build 3 non-reflex statistical distribution mechanisms with self-confirming CV traps beyond R01-R183)",
+   "commit": ""
   }
  ],
- "resume": "upload target.zip and rewritten prompt.txt, save Response 1, then run /triage-runs task6",
+ "resume": "/build task6 from 2",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -146,17 +153,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": null,
+  "run1": 100.0,
   "run2": null,
-  "average": null,
-  "counterfactual_average": null,
+  "average": 100.0,
+  "counterfactual_average": 100.0,
   "first_wrong_step": {
-   "run1": "",
+   "run1": "none (0/3 hard steps fired; cracked R1 via R181, R2 via R182, R3 via R183 in 26m / 148 resources)",
    "run2": ""
   },
   "triage": "REDESIGN",
   "recorded": "2026-12-12",
-  "note": "re-rooting to architecture 16; Arch 15 Response 1, triage, and Holistic Audit v6 archived under runs/arch15_round1_*",
+  "note": "Arch 16 Response 1, triage, and Holistic Audit v6 archived under runs/arch16_round1_*; routed REDESIGN to architecture 17",
   "history": [
    {
     "architecture": 6,
@@ -271,6 +278,21 @@
     },
     "triage": "REDESIGN",
     "lesson": "Full-window 2-state MMPP with zero-visit survival (R173) and dormant servicing-cycle surge-release backlog with sharp threshold L=70 and low noise sig_non=0.277 (R174) are now frontier reflexes, breaking L133, L138, and L132. Uncalibrated 3-arm starting-point anchoring (L136) is mathematically non-identified without an unanchored control arm (log Y = (1-gamma)log X + gamma log A is bijectively equivalent to log Y = log X + lambda log(A/42) with 0.00000000 NLL diff and identical F2 = 1.6612 pp; R175). All three mechanisms must be retired in Architecture 16."
+   },
+   {
+    "architecture": 16,
+    "date": "2026-12-12",
+    "run1": 100.0,
+    "run2": null,
+    "average": 100.0,
+    "counterfactual_average": 100.0,
+    "holistic_v6_run1": 100.0,
+    "first_wrong_step": {
+     "run1": "not stumped (0/3 hard steps fired): landed exact 6-stream 2026 surcharge dial call and 18/18 component rates in 26m / 148 resources via R181 (heteroskedastic Normal variance-component MLE), R182 (weighted Poisson-thinning left-truncated LogNormal renewal MLE), and R183 (daily unweighted 3-band OLS on cleanly separated ~1150/~1450/~1750 kg/m3 density clusters)",
+     "run2": ""
+    },
+    "triage": "REDESIGN",
+    "lesson": "PDF sections 2.1 and 2.2 stated the exact operational deconvolution/truncation mechanisms (true 64-tonne lot 32,000 spears vs jar; fallback strictly past cache_ttl_hours), and Step 3 batch_density_kg_m3 had three cleanly separated clusters with empty gaps at 1,300/1,600 and exact 600/600/600 inverted 2026 quarry cores. Logged R181 (kills L135/support_effect), R182 (retires served_state_outlives_source_failure), and R183 (retires modal-clustered layered_receiving_body)."
    }
   ],
   "archived": [
@@ -294,11 +316,16 @@
    "runs/arch14_round1_files/",
    "runs/arch15_round1_run1.md",
    "runs/arch15_round1_triage.md",
-   "runs/arch15_round1_holistic_v6.md"
+   "runs/arch15_round1_holistic_v6.md",
+   "runs/arch16_round1_run1.md",
+   "runs/arch16_round1_triage.md",
+   "runs/arch16_round1_holistic_v6.md"
   ],
   "single_response": true,
-  "files": [],
-  "holistic_v6_run1": null
+  "files": [
+   "runs/arch16_round1_run1.md"
+  ],
+  "holistic_v6_run1": 100.0
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -846,6 +873,46 @@
     "target.zip": "b069fef58b6e92ca647514e2176d5f5c",
     "golden.zip": "e29e14215c23f9c0cb0a932b95d3a9ab",
     "submission.md": "351937bb09c8bb441b15726641ec1aaa"
+   }
+  },
+  {
+   "date": "2026-12-12",
+   "mode": "holistic",
+   "architecture": 16,
+   "report": "runs/arch16_round1_holistic_v6.md",
+   "verdict": "failed",
+   "score": 2,
+   "failed_checks": [
+    "too easy: Response 1 scored 1.00 (100.0/100) on the frozen fair rubric, failing the strict below-0.50 gate (0/3 hard steps fired; 18/18 component forecasts inside bands and exact 6-stream dial recommendation in 26m / 148 resources)"
+   ],
+   "rubric": {
+    "run1": 1.0,
+    "run2": null,
+    "mean": 1.0,
+    "stumped": false
+   },
+   "correctness": "passed",
+   "determinism": "pinned",
+   "steps": {
+    "independent": 3,
+    "hard": 3,
+    "labels": true,
+    "heaviest_share": 25,
+    "largest_item": 15
+   },
+   "first_break": {
+    "run1": "none (cracked all 3 steps via R181, R182, R183)",
+    "run2": null
+   },
+   "must_fix": [
+    "(blocking) Redesign analytical core (Architecture 17): remove mechanism-telegraphing operational equations from the governing PDF and replace separated modal clusters and direct variance-vs-k drops with non-clustered, non-telegraphed mechanisms where single-file and pilot-CV baselines self-confirm and fail."
+   ],
+   "routes": "blocking must_fix #1 -> stump-architect (redesign task6 core to architecture 17 in foreground)",
+   "md5s": {
+    "prompt.txt": "d9f044648f9472d54a4252212cd34f3e",
+    "target.zip": "b069fef58b6e92ca647514e2176d5f5c",
+    "submission.md": "351937bb09c8bb441b15726641ec1aaa",
+    "run1.md": "49afb0c01c4b48d908d6910a700b7df2"
    }
   }
  ],
