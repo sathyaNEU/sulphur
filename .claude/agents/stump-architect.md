@@ -33,20 +33,30 @@ the call for `<= 35` with zero partial-credit leaks). It executes every file and
 **cracks on sight** any clean single-table or 1-to-1 parametric fit (`R113-R127`): nonlinear saturation/hinge/spline
 NLS (`R105-R108`, `R127`), explicit-formula benchmark stripping + 15-parameter two-class latent mixture MLE (`R126`),
 left-truncated or interval-censored Weibull/NHPP (`R116`, `R118`, `R121`, `R123`, `R124`), Gauss-Hermite EIV (`R117`),
-and 120-state duration Markov chains (`ag_task12 v3`). It STILL loses (`L120`, `L121`, `ag_task12 v3` Step 3, `L82-L119`)
-when a **sophisticated in-file model passes its own diagnostics while resting on a false structural assumption**
-refuted only by a non-obvious axis or cross-file record: non-proportional competing-risk duration hazards invalidated by
-naive row deletion (`L121`), an operational calendar/audit-lock/regime schedule dismissed as non-parameter context
-(`L120`), a calendar-time structural break hidden inside a high-AIC pooled parametric fit (`ag_task12 v3` Step 3), or
-wrong conditioning / reverse-Bayes / length-bias / joint-move cross-elasticity / clock-alignment traps (`L82-L119`).
-So every hard step must defeat a 90-minute JAX/SciPy solver (never relying on curve-fitting complexity alone), the
-prompt asks for a committed figure, and the prompt or governing document pins every WHAT definition the call depends on
-(the guide's list: decision rule and test, population priced, basis and window, combination identity, conventions,
-exclusions, and business selection criterion), since an unpinned definition is half of the review's returns.
+and 120-state duration Markov chains (`ag_task12 v3`). It STILL loses when a **sophisticated in-file model passes its
+own diagnostics while resting on a false structural assumption** refuted only by a non-obvious axis or cross-file record
+using a **genuinely OPEN lesson** (`skeleton.py open`): continuous-time hidden-state observation arrival intensity
+(`state_dependent_observation_intensity`, MMPP), opposite-signed unit-level regime cancellation
+(`customer_specific_response`), ISO-week vs date-anchored calendar drift (`calendar_grid_shift`), capacity silently
+ring-fenced for planned work (`capacity_held_for_planned_use`), unbilled accruals rebuilt from each unit's own cycle
+(`uncounted_state_rebuilt_from_own_cycle`), turnover vs stock decoupling (`turnover_not_stock_driver`), signal-squared
+noisy-label valuation (`noisy_label_information`), multi-hop propagation origin vs downstream victim
+(`propagation_source_vs_victim`), or secondary readers absent from a single-meter pilot
+(`experiment_reaches_one_reader`). **HARD BANS (2026-12-11):** (1) **Zero closed strategies per step** (per James,
+Handshake AI, 2026-12-11, NO independent step may rely on any of the 55 Overused Stumping Strategies in
+`guidelines/client/overused-stumping-strategies-2026-12-11.md` / `skeleton.py closed` to decide whether that step passes
+or fails); (2) **Zero Fellow-ID method reuse** (no repeating any lesson or synonym family already on our approved or
+submitted builds in `corpus/approved.json`, enforced by `skeleton.own_approved_lesson`); (3) **Zero house-template pack
+frames** (never build 5 to 8 hyphenated regional codes ranked across 3 channels under a 2027 Standard/Charter PDF,
+legacy crosswalk, `DRAFT_2026` 2027 plan XLSX, and `Step1/2/3` audit workbook; `surface.house_template` BLOCKs at 4/6).
+So every hard step must defeat a 90-minute JAX/SciPy solver on a genuinely open lesson, the prompt asks for a committed
+figure, and the prompt or governing document pins every WHAT definition the call depends on (the guide's list: decision
+rule and test, population priced, basis and window, combination identity, conventions, exclusions, and business
+selection criterion), since an unpinned definition is half of the review's returns.
 
 ## The work
-1. **Intake.** `status.py new`; `pipeline.json` status `DRAWING`; `guard.py recent`, `coverage`, `mechanisms`,
-   `slots`; `skeleton.py lessons --min 1`. Two hours to `precut.py` exit 0.
+1. **Intake.** `status.py new`; `pipeline.json` status `DRAWING`; `skeleton.py open`, `skeleton.py closed`,
+   `guard.py audit-queue`, `guard.py recent`, `coverage`, `mechanisms`, `slots`. Two hours to `precut.py` exit 0.
 2. **The observation process first**: who records what, when, by which route, what each record cannot see. Name the
    part of the decision's quantity no record holds; if there is none, change the world, never add an effect.
 3. **Three candidates.** Four to eight members that reached the record by different routes, a mixed golden outcome;

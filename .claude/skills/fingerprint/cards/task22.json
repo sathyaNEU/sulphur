@@ -2,7 +2,7 @@
   "task": "task22",
   "architecture": "v7 (re-root into Chilean regional HV transmission grid reliability standby reserve certification; three independent all-hard steps built on undefeated Dec 2026 frontier losses L123, L127+customer_specific_response, L124/L125)",
   "registered": "2026-12-11T13:31:38Z",
-  "architecture_spent": false,
+  "architecture_spent": true,
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
@@ -680,6 +680,147 @@
         ]
       },
       "fate": "spent 2026-12-11 on single-response platform run (runs/v6_run1.md, triage runs/triage.md, holistic runs/holistic_check_v6.md): Response 1 landed the 29-lot call and cracked Step 1 (R141, 6/6) and Step 2 (R142, 6/6) plus core joint burn-hour MLE (R143), missing only Step 3 via closed-interval truncation and nationwide photocell pooling (L129, 0/6, ~75/100; Holistic Audit v6 failed, score 2, mean 0.74). Re-rooted to architecture 7."
+    },
+    {
+      "task": "task22",
+      "architecture": "v7 (re-root into Chilean regional HV transmission grid reliability standby reserve certification; three independent all-hard steps built on undefeated Dec 2026 frontier losses L123, L127+customer_specific_response, L124/L125)",
+      "registered": "2026-12-11T13:31:38Z",
+      "architecture_spent": true,
+      "domain": "energy-systems-utilities",
+      "subdomain": "grid-reliability-outage-analysis",
+      "objective": "etl",
+      "shape": "15",
+      "answer_shape": "defined-metric",
+      "weight": "attribution",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "causal-reasoning",
+        "modeling",
+        "missingness-measurement",
+        "forecasting",
+        "validation",
+        "synthesis"
+      ],
+      "decision_type": "conformed_dataset",
+      "answer_unit": "count",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G9",
+        "G6",
+        "G14"
+      ],
+      "gate_g": "etl_conformance",
+      "calibration_form": "none",
+      "context_artifact": "none",
+      "role_family": "capacity_planner",
+      "stakeholder_role": "Transmission Reliability & Reserve Adequacy Lead",
+      "forum": "committee_or_panel",
+      "forcing_event": "purchase_order_or_contract",
+      "org_family": "utility_or_infrastructure",
+      "stump_strategy": "population_selection",
+      "stump_class": "analytical",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "layer2_family": "estimand_identification",
+      "layer2_pattern": "own:immortal-time-retrofit-opposing-corridor-regime-ffr-attrition",
+      "scoring_unit": "per active unit per period",
+      "opening_move": "question-first",
+      "question_form": "how-much",
+      "deliverables": [
+        "red_austral_2027_standby_reserve.csv",
+        "red_austral_2027_reliability_conformation.xlsx",
+        "red_austral_2027_committee_briefing.pptx"
+      ],
+      "shell": {
+        "question form": "how-much",
+        "second-sentence opener": "since",
+        "deliverable set": "csv+pptx+xlsx"
+      },
+      "world": {
+        "organisation": "Red Austral de Transmision S.A. (fictional Chilean high-voltage transmission and renewable-integration grid operator)",
+        "geography": "Chile (six regional HV transmission zones: Atacama, Biobio, Coquimbo, Los Lagos, Maule, Valparaiso)",
+        "currency": "USD (reliability metric in MWh)",
+        "as_of": "2027-01-12",
+        "people": [
+          "Rodrigo Fuenzalida",
+          "Camila Valdivieso",
+          "Patricio Bustamante",
+          "Francisca Aldunate"
+        ]
+      },
+      "driver": "Each transmission zone's 2027 Net Expected Unserved Energy exposure (MWh) conforms three disjoint grid-reliability systems (Net EUE = E1 + E2 - E3) against a 40 ppm statutory ceiling triggering N-1 standby reserve blocks: staggered substation protection retrofits induce opposing immortal-time bias in static ever-commissioned T-learners (early benign self-clearance vs early forced trips), 50/50 balanced net-importing and net-exporting corridors cancel load-shift slopes to zero in pooled and per-zone regressions before asymmetric 2027 transfer shifts, and the survivor-selected Dec 2026 active industrial FFR roster faces steep ongoing zone- and tenure-varying contract attrition that zero-attrition live-roster WLS projections ignore.",
+      "niche": "Red Austral de Transmision S.A. 2027 regional HV grid reliability certification and mandatory N-1 standby reserve procurement across six Chilean transmission zones",
+      "analyst_test": "A careful analyst who cleans every migration crosswalk and duplicate, reconciles commissioning dates 1-to-1, checks unconditional zone flatness and pooled load-shift slopes, excludes broken FFR contracts from the live Dec 2026 roster, and fits a 5-covariate static T-learner for substation bays, a zone-and-year-FE quadratic load-shift panel for corridors, and a live-roster WLS availability model with contractual roll-offs for FFR lands 0 of 18 graded figures and completely inverts the standby reserve call (860 MWh across Atacama, Coquimbo, Maule instead of 1,390 MWh across Biobio, Los Lagos, Valparaiso).",
+      "domain_test": "Every term is native bulk-transmission reliability engineering: HV substation condition-watch bays with staggered online protection commissioning (ACPU), bidirectional power-flow thermal loading (bus_load - bus_gen)/rating separating importing thermal corridors from exporting renewable corridors, industrial Fast-Frequency-Response (FFR) N-1 contingency relief hours, and a 40 ppm EUE statutory ceiling triggering 4-hour N-1 contingency standby blocks; swapping nouns into another industry destroys the physical flow symmetry and N-1 reserve balance.",
+      "skeleton": {
+        "decision_form": "certify_figure_against_line",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "immortal_time_exposure",
+          "customer_specific_response",
+          "survivor_selected_sample"
+        ],
+        "mechanisms": [
+          "staggered_acpu_protection_immortal_time",
+          "bidirectional_corridor_flow_regime_cancellation",
+          "industrial_ffr_roster_ongoing_attrition"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "naive_ignores_what_it_should_depend_on",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "censored_survival_model",
+          "per_unit_model_then_rank",
+          "comparison_group_same_selection"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "frame_or_roster",
+          "crosswalk_or_migration_map",
+          "governing_standard",
+          "unused_distractor"
+        ]
+      },
+      "spine": {
+        "file": "ffr_monthly_telemetry_2021_2026.csv",
+        "rows": 121330,
+        "entity": "one row is one active industrial FFR facility-month (or one HV bay watch spell / transmission corridor-year on the other two conformed operational tables)",
+        "grain": "facility-month / bay-spell / corridor-year conformed to zone-year",
+        "source": "synthetic"
+      },
+      "stump": "The strongest careful solver reconciles commissioning dates 1-to-1, checks unconditional zone flatness and pooled load-shift slopes, excludes broken FFR contracts from the live Dec 2026 roster, and fits a static ever-commissioned T-learner, a pooled/zone-FE corridor panel without signed bus flows, and a zero-attrition live-roster FFR WLS projection, landing 0 of 18 graded figures and completely inverting the standby reserve call (860 MWh across Atacama, Coquimbo, Maule instead of 1,390 MWh across Biobio, Los Lagos, Valparaiso).",
+      "drawn": "2026-12-11",
+      "project": "sulfur",
+      "doctrine": "v6-2026-12-07",
+      "depth_level": 5,
+      "client_domain": "energy-systems-utilities",
+      "client_subdomain": "grid-reliability-outage-analysis",
+      "answer": "Contract 1,390 MWh of 2027 mandatory N-1 standby reserve across three breaching zones: Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, and Maule pass RS-2027 certification (0 MWh).",
+      "answer_source": "generator/build.py -> generator/figures.json (seed 22701)",
+      "strategy_label": "three independent structural observation biases (immortal-time staggered retrofit conditioning, bidirectional corridor flow-regime cancellation, survivor-selected active FFR roster ongoing attrition)",
+      "one_fact_test": "largest single hint rescues 1 of 6 results (R2) and still leaves four dependent steps; every step coded one-fact shortcut lands 0 of 6 figures",
+      "layer1": "2024 substation bay ID migration crosswalk, SCADA export duplicates, mixed ISO/DMY date formats, cancelled test work orders, and unlabelled operational distractors",
+      "results": [
+        "R1: 2,530 active Dec 2026 HV condition-watch bays reconciled across 2024 ID migration (exact support)",
+        "R2: 2027 HV substation bay forced-outage MWh under Day-1 ACPU by zone (Step 1 hard, 25 pts)",
+        "R3: 982 transmission corridors conformed to sending/receiving bus net-flow regimes (exact support)",
+        "R4: 2027 transmission corridor forced-outage MWh under 2027 load-transfer plan by zone (Step 2 hard, 25 pts)",
+        "R5: 2027 deliverable industrial FFR firming relief MWh by zone (Step 3 hard, 25 pts)",
+        "R6: 2027 standby reserve certification call: 1,390 MWh across Biobio 480, Los Lagos 370, Valparaiso 540 (REC, 15 pts)"
+      ],
+      "fate": "spent 2026-12-11 before submission after closed-strategy & house-template audit: Step 1 (OS-21 immortal time, cracked by Run 1) and Step 3 (OS-03 survivorship, repeats ag_task5 v5 Step 2) are closed, and pack hits 5/6 house-template tells; carrying proven open Step 2 bidirectional corridor flow cancellation (customer_specific_response) into fresh v8 frame"
     }
   ],
   "lineage_shells": [
@@ -707,6 +848,11 @@
       "question form": "how-many",
       "second-sentence opener": "a",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "second-sentence opener": "since",
+      "deliverable set": "csv+pptx+xlsx"
     }
   ],
   "spine": {

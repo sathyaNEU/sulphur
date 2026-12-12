@@ -261,6 +261,130 @@
         ]
       },
       "spent": "2026-12-10: v4 platform run 1 (runs/arch4_run1.md, runs/arch4_triage.md, runs/arch4_holistic_check_v6.md) cracked Step 1 (R126: 15-param two-class latent mixture MLE) and Step 2 (R127: smooth-min + logistic-ramp spillover NLS), scoring 0.60 strict / 0.70 generous; only Step 3 (L121: Crown buyout route pre-emption) held; re-rooted to v5."
+    },
+    {
+      "task": "ag_task12",
+      "architecture": 5,
+      "status": "READY",
+      "registered": "2026-12-10T07:33:58Z",
+      "domain": "banking-credit-financial-risk",
+      "client_domain": "banking-credit-financial-risk",
+      "subdomain": "collections-recovery",
+      "objective": "opportunity-sizing-decision",
+      "analysis_type": "opportunity-sizing-decision",
+      "shape": "03",
+      "answer_shape": "bridge",
+      "weight": "attribution",
+      "chain_signature": [
+        "missingness-measurement",
+        "modeling",
+        "validation",
+        "decomposition-attribution",
+        "synthesis"
+      ],
+      "decision_type": "designation_set",
+      "answer_unit": "set_of_items",
+      "gap": [
+        "time",
+        "population",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G4",
+        "G12",
+        "G6"
+      ],
+      "gate_g": "decomposition_attribution",
+      "calibration_form": "none",
+      "stump_strategy": "population_selection",
+      "layer2_family": "estimation_fit",
+      "layer2_pattern": "own:immortal-time-survivor-plan-and-court-tariff-restatement",
+      "stump_class": "analytical",
+      "context_artifact": "monitoring_export",
+      "role_family": "portfolio_manager",
+      "stakeholder_role": "Head of Commercial Workout Portfolios",
+      "forum": "executive_team",
+      "forcing_event": "purchase_order_or_contract",
+      "org_family": "professional_services",
+      "scoring_unit": "per resolved case",
+      "opening_move": "question-first",
+      "question_form": "how-many",
+      "deliverable_formats": [
+        "csv",
+        "xlsx"
+      ],
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "conversion",
+        "deliverable set": "csv+xlsx"
+      },
+      "spine": {
+        "entity": "french_sme_default_workout_account",
+        "grain": "one_row_per_defaulted_account_or_payment_plan_or_litigation_case",
+        "source": "synthetic"
+      },
+      "world": {
+        "geography": "France (Auvergne-Rhone-Alpes / Lyon, Nouvelle-Aquitaine / Bordeaux, Occitanie / Toulouse, Hauts-de-France / Lille, Grand Est / Strasbourg, Pays de la Loire / Nantes; fictional specialist commercial credit servicer Valois Credit Recouvrement SAS)",
+        "currency": "EUR",
+        "organisation": "Valois Credit Recouvrement SAS",
+        "people": [
+          "Louis Guilbert",
+          "Monique Weber",
+          "Laetitia Chartier",
+          "Constance Buisson",
+          "Benjamin Chevalier",
+          "Sylvie Morin"
+        ]
+      },
+      "driver": "Sizing 2027 net conversion surplus across six French regional SME collections mandates turns on three independent observation biases: static ever-restructured comparisons absorb opposite-signed early self-cures and early write-offs into immortal pre-approval waiting time (S1), live active payment-plan tapes hide steep unmatured-vintage breakage hazards recoverable only by current-status survival against the permanent origination register excluding naturally matured plans (S2), and late-2025 regional commercial-court tariff reforms moved filing-date enforcement costs in opposite directions while right-censoring of slow contested cases conceals the shift on pooled and unstratified closed averages (S3).",
+      "analyst_test": "After cleaning all three archives, verifying 1-to-1 approval counts, balancing baseline workout covariates to SMD < 0.01 via AIPW, fitting nonlinear age/tier/season payment-ratio curves on 28,800 active-plan rows, and fitting a pooled 2021-2026 Gamma GLM with global year FE on 21,600 legal cases, the strong careful analyst converts LILL-HDF, NANT-PDL, and STRA-GES and rejects BORD-NAQ, LYON-ARA, and TOUL-OCC (exact 6-of-6 inversion, earning 10/100 on v6).",
+      "domain_test": "Every step turns on commercial banking collections-recovery mechanics: consensual restructuring committee lag against early self-cure vs rapid unviable write-off competing risks, unmatured installment-arrangement current-status breakage separated from scheduled 24m/36m payoff maturity, and filing-date regional commercial-tribunal cost tariffs (order to pay, asset seizure, contested insolvency) under litigation duration right-censoring.",
+      "skeleton": {
+        "decision_form": "ranked_list_under_cap",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "immortal_time_exposure",
+          "survivor_selected_sample",
+          "old_basis_restated_to_target"
+        ],
+        "mechanisms": [
+          "immortal_time_restructuring_approval_lag",
+          "unmatured_payment_plan_current_status_breakage",
+          "filing_date_tribunal_tariff_break_under_censoring"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "second_source_at_other_grain",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "censored_survival_model",
+          "frame_reconciliation_with_register",
+          "stratify_by_mix_and_reweight_to_target"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "schedule_or_plan",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "calendar_or_closures",
+          "unused_distractor"
+        ]
+      },
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "niche": "Valois Credit Recouvrement SAS (France, EUR): sizing 2027 regional SME workout mandate conversion across six French commercial-court jurisdictions",
+      "stump": "A careful analyst who balances workout covariates via static AIPW on workout_track, fits nonlinear age/tier/season payment-ratio curves on the Dec-2026 live survivor tape, and runs a pooled 2021-2026 Gamma GLM with global year FE on legal enforcement costs converts STRA-GES, NANT-PDL, and LILL-HDF (+16.90M, +16.61M, +13.15M) and rejects BORD-NAQ, LYON-ARA, and TOUL-OCC (-0.67M, -1.31M, -4.12M), inverting all six regions and earning 10/100 on v6.",
+      "differentiation": {
+        "task10": "task10 sizes winter electric-network primary reinforcement on cold-weather extrapolation, customer additions, and project commissioning slippage; ag_task12 v5 sizes French commercial SME collections mandate conversion on immortal pre-approval waiting time in restructuring workouts, unmatured payment-plan current-status breakage from an origination register, and opposite-signed late-2025 regional commercial-tribunal tariff reforms masked by litigation-duration right-censoring."
+      },
+      "fate": "returned 2026-12-11 on platform Duplicate check (Task ID ff19f7b8-9f67-4b79-8830-fe3f010d4379, reward 36; passed Stumped/Determinism/Solution/Task type/Stumped type, failed Duplicate): reused ag_task10/ag_task5 regional-books-under-cap frame and closed lessons OS-21 immortal time + OS-03 survivorship; re-rooted to v6",
+      "architecture_spent": true
     }
   ],
   "lineage_shells": [
@@ -278,6 +402,11 @@
       "question form": "what",
       "second-sentence opener": "the",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "conversion",
+      "deliverable set": "csv+xlsx"
     }
   ],
   "decisive_rule_filed": false,
@@ -287,5 +416,6 @@
   "stump": "A careful analyst who balances workout covariates via static AIPW on workout_track, fits nonlinear age/tier/season payment-ratio curves on the Dec-2026 live survivor tape, and runs a pooled 2021-2026 Gamma GLM with global year FE on legal enforcement costs converts STRA-GES, NANT-PDL, and LILL-HDF (+16.90M, +16.61M, +13.15M) and rejects BORD-NAQ, LYON-ARA, and TOUL-OCC (-0.67M, -1.31M, -4.12M), inverting all six regions and earning 10/100 on v6.",
   "differentiation": {
     "task10": "task10 sizes winter electric-network primary reinforcement on cold-weather extrapolation, customer additions, and project commissioning slippage; ag_task12 v5 sizes French commercial SME collections mandate conversion on immortal pre-approval waiting time in restructuring workouts, unmatured payment-plan current-status breakage from an origination register, and opposite-signed late-2025 regional commercial-tribunal tariff reforms masked by litigation-duration right-censoring."
-  }
+  },
+  "architecture_spent": true
 }

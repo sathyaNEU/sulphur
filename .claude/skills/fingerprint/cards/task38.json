@@ -109,7 +109,163 @@
   "depth_level": 5,
   "mechanism_source": "design_note",
   "differentiation": {},
-  "lineage": [],
+  "lineage": [
+    {
+      "task": "task38",
+      "project": "sulfur",
+      "architecture": "v1",
+      "drawn": "2026-12-10",
+      "slot_note": "Level 5 banking fraud and AML detection anomaly-detection draw in Denmark (DKK) for Kattegat PayRail A/S Group Internal Audit 1 January 2027 cutover 3-hub examination cap (KPR-AML-2027); three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) proved in task38/generator/core.py (seed 3801, CORE PASS level 5, 64/64 Cartesian variants 0 flips, 2.75x margin, 6/6 +/-20% forcing perturbations, 5/5 multi-seed stability).",
+      "domain": "banking-credit-financial-risk",
+      "client_domain": "banking-credit-financial-risk",
+      "subdomain": "fraud-aml-detection",
+      "niche": "2027 Group Internal Audit mandatory onsite AML and payment-fraud cutover examination triage across seven Danish regional clearing hubs under a three-hub capacity cap, summing unreported cross-border structuring leakage (regime-stratified dual-channel capture-recapture across operational close-freeze locks), post-sunset APP/BEC push-payment fraud (non-proportional competing-risk hazard integration after terminating the 2023-2026 bilateral clawback pilot), and perpetual-KYC mule-wallet activity (2-state continuous-time Markov-modulated Poisson process occupancy)",
+      "objective": "anomaly-detection",
+      "shape": "01",
+      "decision_type": "ranked_slate_under_cap",
+      "answer_unit": "set_of_items",
+      "answer": "Schedule ODE-FYN (57.34 bps), AAR-OST (56.15 bps), and ESB-VST (55.16 bps) for Group Internal Audit's three mandatory 2027 onsite AML and payment-fraud examinations for the 1 January 2027 cutover under KPR-AML-2027; leave ROS-SJL (46.50 bps), KOL-SYD (41.11 bps), CPH-MTR (39.28 bps), and AAL-NRD (28.59 bps) on routine monitoring.",
+      "answer_source": "task38/generator/results.py and figures.json from cut target/ (seed 3801, 15/15 gates 0 FAIL)",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G7",
+        "G12",
+        "G2"
+      ],
+      "gate_g": "signal_vs_noise_or_hold",
+      "calibration_form": "none",
+      "stump_strategy": "informative_censoring",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "operations_log",
+      "stump_class": "analytical",
+      "analyst_test": "After conforming all clearing logs, operational calendars, and staging drops and reading KPR-AML-2027 literally, a careful but hurried analyst fits hub-stratified capture-recapture without the operational close-freeze calendar (dropping ESB-VST from 34.74 to 20.26 bps), deletes discontinued bilateral clawback rows after checking year and amount balance (dropping AAR-OST from 30.34 to 15.22 bps while inflating CPH-MTR from 15.74 to 33.04 bps), and fits non-informative continuous-time Markov or time-weighted LOCF models to pKYC review dates (dropping ODE-FYN from 31.49 to 10.44 bps while inflating KOL-SYD from 11.36 to 27.98 bps), scheduling CPH-MTR, KOL-SYD, and ROS-SJL instead of ODE-FYN, AAR-OST, and ESB-VST (0 of 3 true hubs, 10/100 on the v6 rubric).",
+      "domain_test": "Every decisive estimate is native banking fraud and anti-money-laundering surveillance risk in basis points of cleared DKK volume: dual-channel automated transaction-monitoring versus Financial Intelligence Unit (FIU) structuring capture under quarterly regulatory reporting-pack freeze throttling, post-sunset Authorized Push Payment (APP) and Business Email Compromise (BEC) fraud hazard integration after termination of an interbank bilateral recall pilot, and perpetual-KYC (pKYC) event-triggered mule-wallet occupancy deconvolution; swapping payment clearing hubs and AML typologies for retail, ecology, or manufacturing destroys every operational mechanism.",
+      "layer2_family": "estimation_fit",
+      "layer2_pattern": "own:freeze_calendar_capture_recapture_clawback_competing_risks_and_pkyc_mmpp",
+      "layer1": [
+        "production clearing ETL ingestion script with getETLLastDate helper and 5-minute S3 landing dwell buffer (FILE_SETTLE_BUFFER_MINUTES = 5), S3 landing audit log, and staging drop pair a1-b5 where optimization-day shard b5 landed inside the dwell window (uniform non-deciding 0.015 bps texture), alongside out-of-scope treasury/custody distractor drops b7 and b8",
+        "mixed Danish DD-MM-YYYY and ISO-8601 timestamps across TM alerts, FIU RFIs, and pKYC review logs",
+        "legacy pre-2025 participant hub codes mapped through the clearing hub crosswalk",
+        "duplicate daily clearing-batch re-transmissions and superseded draft 2027 volume projections",
+        "unlabelled non-clearing retail card-issuance fee and branch ATM cash logistics distractors"
+      ],
+      "stakeholder_role": "not stated in the prompt",
+      "role_family": "capacity_planner",
+      "scoring_unit": "other",
+      "spine": {
+        "file": "pkyc_wallet_reviews_2024_2026.csv",
+        "rows": 183029,
+        "entity": "one row is one event-triggered perpetual-KYC wallet review with wallet identifier, clearing hub, review timestamp, and verified operating state",
+        "grain": "wallet x review_event",
+        "source": "synthetic"
+      },
+      "forum": "auditor",
+      "forcing_event": "cutover_or_migration",
+      "org_family": "software_or_platform",
+      "world": {
+        "geography": "Denmark (Copenhagen, Aarhus, Odense, Aalborg, Esbjerg, Roskilde, Kolding; fictional Kattegat PayRail A/S)",
+        "currency": "DKK",
+        "org_type": "licensed Danish instant account-to-account payment clearing and merchant settlement platform serving seven regional participant hubs",
+        "invented_names": [
+          "Kattegat PayRail A/S",
+          "KPR-AML-2027",
+          "AAL-NRD",
+          "AAR-OST",
+          "CPH-MTR",
+          "ESB-VST",
+          "KOL-SYD",
+          "ODE-FYN",
+          "ROS-SJL"
+        ],
+        "people": [
+          "Klaus Bruun",
+          "Tonny Jepsen",
+          "Nicolaj Andreasen",
+          "Benthe Carlsen",
+          "Benjamin Krogh",
+          "Clara Lassen"
+        ]
+      },
+      "deliverables": [
+        "kattegat_aml_triage_2027.csv",
+        "kattegat_aml_audit_2027.xlsx",
+        "kattegat_aml_briefing_2027.pptx"
+      ],
+      "opening_move": "question-first",
+      "question_form": "where",
+      "driver": "Ranking units under a fixed examination cap turns on summing three unobserved risk rates whose monitoring archives each fail on a different observation axis: two independent capture streams lose detection together during scheduled operational freeze blocks while true activity surges so marginal daily counts look flat and pooled capture-recapture understates freeze-exposed units; a discontinued fast early-exit route balanced on calendar year and amount pre-empted whichever standard outcome has the slower non-proportional duration hazard so deleting early exits flips units in opposite directions; and event-triggered state reviews arrive at state-dependent intensities so raw counts, time-weighted interpolation, and non-informative Markov chains all converge to visit-weighted shares rather than true continuous-time occupancy.",
+      "driver_concrete": "Kattegat PayRail schedules ODE-FYN (57.34 bps), AAR-OST (56.15 bps), and ESB-VST (55.16 bps) over ROS-SJL (46.50 bps), KOL-SYD (41.11 bps), CPH-MTR (39.28 bps), and AAL-NRD (28.59 bps) for Group Internal Audit's three 2027 onsite AML cutover examinations by separating freeze-block TM/FIU capture collapse from ESB-VST's 5.45x smurfing surge (34.74 vs 20.26 bps pooled), integrating opposite-signed non-proportional APP/BEC fraud vs clearing hazards without the sunset bilateral clawback pilot (AAR-OST 30.34 vs 15.22 bps deleted; CPH-MTR 15.74 vs 33.04 bps), and fitting exact 2-state MMPP occupancy on event-triggered pKYC wallet reviews (ODE-FYN 31.49 vs 10.44 bps non-informative CTMC; KOL-SYD 11.36 vs 27.98 bps).",
+      "stump": "A competent solver pooling TM/FIU capture across operational freeze locks, deleting discontinued bilateral clawback rows after year/amount balance checks, and fitting non-informative continuous-time Markov or LOCF models to pKYC review dates schedules CPH-MTR (62.51 bps), KOL-SYD (58.70 bps), and ROS-SJL (58.13 bps) instead of ODE-FYN, AAR-OST, and ESB-VST, scoring 10/100 on the v6 rubric.",
+      "answer_shape": "ranked-list-cap",
+      "weight": "triage",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "modeling",
+        "investigation-loops",
+        "validation",
+        "synthesis"
+      ],
+      "results": "R1 conformed 2023-2026 Kattegat clearing, TM/FIU, dispute, pKYC, and ETL staging archives; R2 Step 1 (Hard, S1, 25 pts): 2027 cross-border structuring leakage rate (bps) by hub via regime-stratified capture-recapture across operational freeze blocks; R3 Step 2 (Hard, S2, 25 pts): 2027 post-sunset APP/BEC fraud loss rate (bps) by hub via non-proportional competing-risk hazard integration; R4 Step 3 (Hard, S3, 25 pts): 2027 active mule-wallet illicit flow rate (bps) by hub via 2-state continuous-time MMPP occupancy MLE; R5 native-unit archive falsification diagnostics F1-F3 (golden 2.46 vs rivals 19.10 to 48.68); R6 Combine (15 pts REC): Top-3 Group Internal Audit 2027 cutover examination slate (ODE-FYN, AAR-OST, ESB-VST).",
+      "one_fact_test": "No single sentence rescues more than one-third of results or lands the call: naming freeze-block throttling alone (dropping freeze days and scaling normal-day rates) keeps 0% of Step 1 and drops ESB-VST to 16.98 bps; naming bilateral clawback pre-emption alone (50/50 clawback split) keeps 33% of Step 2 and drops AAR-OST to 24.66 bps; naming state-dependent pKYC review frequency alone (inverse empirical mean-gap weighting ignoring state switching) keeps 0% of Step 3 and leaves ODE-FYN at 12.72 bps; fixing any single stump fully on the reflex route lifts score from 10 to 35/100 and still misses the call.",
+      "strategy_label": "UNTESTED",
+      "doctrine": "independent-steps-2026-12-07",
+      "depth_level": 5,
+      "mechanism_source": "design_note",
+      "differentiation": {},
+      "notes": "Level 5 on the 2026-12-07 spec: three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three open lessons (fieldwork_season_mix, route_pre_emption, length_biased_sampling) on three distinct axes (when, who, what) and three disjoint banking AML/fraud archives. CORE PASS level 5 on seed 3801 (64/64 Cartesian variants 0 flips, 2.75x margin 8.66 vs 3.15 bps, 6/6 +/-20% forcing perturbations, 5/5 seeds 3801-3805 identical Top-3, falsification 7.8x-19.8x separation, all 5 reflex/rigorous/cutoff/generous/hedge routes earn 10/100).",
+      "skeleton": {
+        "decision_form": "ranked_list_under_cap",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "fieldwork_season_mix",
+          "route_pre_emption",
+          "length_biased_sampling"
+        ],
+        "mechanisms": [
+          "close_freeze_tm_fiu_capture_collapse_with_structuring_surge",
+          "bilateral_clawback_preemption_opposite_fraud_clearing_hazards",
+          "event_triggered_pkyc_state_dependent_review_rate_mmpp"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "record_time_against_event_time",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "stratify_by_mix_and_reweight_to_target",
+          "competing_risks_estimator",
+          "censored_survival_model",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "calendar_or_closures",
+          "schedule_or_plan",
+          "crosswalk_or_migration_map",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "where",
+        "second-sentence opener": "because",
+        "deliverable set": "csv+pptx+xlsx"
+      },
+      "registered": "2026-12-10T07:24:38Z",
+      "fate": "returned 2026-12-11 on platform Duplicate check (Task ID 60f7ae51-9f28-43dc-9c80-455137e810ce, reward 10; passed Stumped/Determinism/Solution/Task type/Stumped type, failed Duplicate): reviewer praised hidden-state MMPP mule-wallet step as strong new lesson but flagged reused 3-channel-rate 2027-standard crosswalk/plan frame and capture-recapture/competing-hazard repeats; rebuilding MMPP step inside fresh v2 frame",
+      "architecture_spent": true
+    }
+  ],
   "notes": "Level 5 on the 2026-12-07 spec: three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three open lessons (fieldwork_season_mix, route_pre_emption, length_biased_sampling) on three distinct axes (when, who, what) and three disjoint banking AML/fraud archives. CORE PASS level 5 on seed 3801 (64/64 Cartesian variants 0 flips, 2.75x margin 8.66 vs 3.15 bps, 6/6 +/-20% forcing perturbations, 5/5 seeds 3801-3805 identical Top-3, falsification 7.8x-19.8x separation, all 5 reflex/rigorous/cutoff/generous/hedge routes earn 10/100).",
   "skeleton": {
     "decision_form": "ranked_list_under_cap",
@@ -150,5 +306,13 @@
     "second-sentence opener": "because",
     "deliverable set": "csv+pptx+xlsx"
   },
-  "registered": "2026-12-10T07:24:38Z"
+  "registered": "2026-12-10T07:24:38Z",
+  "lineage_shells": [
+    {
+      "question form": "where",
+      "second-sentence opener": "because",
+      "deliverable set": "csv+pptx+xlsx"
+    }
+  ],
+  "architecture_spent": true
 }
