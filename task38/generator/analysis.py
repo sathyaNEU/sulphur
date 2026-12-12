@@ -258,6 +258,7 @@ def load_step2_pack(target_dir):
     pay_ct = np.zeros((C.N_CORR, C.N_MONTHS), dtype=float)
     sup_ct = np.zeros((C.N_CORR, C.N_MONTHS), dtype=float)
     out_ct = np.zeros((C.N_CORR, C.N_MONTHS), dtype=float)
+    pos_exc_ct = np.zeros((C.N_CORR, C.N_MONTHS), dtype=float)
     seen_b = set()
     b_raw = b_dups = b_excl = b_act = 0
     daily_neg_all = daily_neg_pre = daily_tot_pre = 0
@@ -282,6 +283,8 @@ def load_step2_pack(target_dir):
             out_ct[c, m] += o_v
             b_act += 1
             diff_d = o_v - p_v - s_v
+            if diff_d > 0.0:
+                pos_exc_ct[c, m] += diff_d
             if diff_d < 0.0:
                 daily_neg_all += 1
             if k_c_t[c, m] <= 5.0:
@@ -300,6 +303,8 @@ def load_step2_pack(target_dir):
     pre_mean_erp_bps = []
     pre_res_bps_all = []
     pre_k_all = []
+    rss_null_out = rss_full_out = 0.0
+    rss_null_pos = rss_full_pos = 0.0
     for c in range(C.N_CORR):
         pre = k_c_t[c] <= 5.0
         X_all = np.column_stack([np.ones(C.N_MONTHS), pay_ct[c], sup_ct[c]])
@@ -312,8 +317,27 @@ def load_step2_pack(target_dir):
         res_pre_bps = ((out_ct[c, pre] - X_all[pre] @ b_erp) / vol_c_t[c, pre]) * 10.0
         pre_res_bps_all.append(res_pre_bps)
         pre_k_all.append(k_c_t[c, pre])
+        # Nested hinge F-tests (k0 = 5.10) on monthly outflow (ERP-controlled) and on clipped positive excess
+        h_vec = (vol_c_t[c] * 0.1) * np.maximum(0.0, k_c_t[c] - 5.10)
+        b_n_out = np.linalg.lstsq(X_all, out_ct[c], rcond=None)[0]
+        rss_null_out += float(np.sum((out_ct[c] - X_all @ b_n_out) ** 2))
+        X_f_out = np.column_stack([X_all, h_vec])
+        b_f_out = np.linalg.lstsq(X_f_out, out_ct[c], rcond=None)[0]
+        rss_full_out += float(np.sum((out_ct[c] - X_f_out @ b_f_out) ** 2))
+        pos_bps = (pos_exc_ct[c] / vol_c_t[c]) * 10.0
+        rss_null_pos += float(np.sum((pos_bps - pos_bps.mean()) ** 2))
+        X_f_pos = np.column_stack([np.ones(C.N_MONTHS), np.maximum(0.0, k_c_t[c] - 5.10)])
+        b_f_pos = np.linalg.lstsq(X_f_pos, pos_bps, rcond=None)[0]
+        rss_full_pos += float(np.sum((pos_bps - X_f_pos @ b_f_pos) ** 2))
     lr_pre_erp = stats.linregress(pre_mean_erp_bps, pre_mean_exc_bps)
     lr_pre_k = stats.linregress(np.concatenate(pre_k_all), np.concatenate(pre_res_bps_all))
+    raw_erp_share_all_pct = 100.0 * float((pay_ct.sum() + sup_ct.sum()) / out_ct.sum())
+    pre_mask_all = k_c_t <= 5.0
+    raw_erp_share_pre_pct = 100.0 * float((pay_ct[pre_mask_all].sum() + sup_ct[pre_mask_all].sum()) / out_ct[pre_mask_all].sum())
+    fitted_erp_share_pct = 100.0 * float(erp_est.sum() / out_ct.sum())
+    # Joint hinge F(9, 288) on ERP-controlled outflows and F(9, 306) on clipped positive excess rate
+    f_hinge_out = ((rss_null_out - rss_full_out) / C.N_CORR) / (rss_full_out / (C.N_CORR * (C.N_MONTHS - 4)))
+    f_hinge_pos = ((rss_null_pos - rss_full_pos) / C.N_CORR) / (rss_full_pos / (C.N_CORR * (C.N_MONTHS - 2)))
 
     d2 = {
         "vol_c_t": vol_c_t,
@@ -323,6 +347,7 @@ def load_step2_pack(target_dir):
         "supplier_vol_c_t": sup_ct,
         "benign_erp_c_t": erp_est,
         "batch_outflow_c_t": out_ct,
+        "pos_exc_c_t": pos_exc_ct,
         "pre_plateau_refutation": {
             "pre_exc_erp_intercept_bps": float(lr_pre_erp.intercept),
             "pre_exc_erp_slope": float(lr_pre_erp.slope),
@@ -331,6 +356,11 @@ def load_step2_pack(target_dir):
             "daily_neg_diff_all_pct": 100.0 * daily_neg_all / max(1, b_act),
             "daily_neg_diff_pre_pct": 100.0 * daily_neg_pre / max(1, daily_tot_pre),
             "pre_resid_k_p": float(lr_pre_k.pvalue),
+            "raw_erp_share_all_pct": raw_erp_share_all_pct,
+            "raw_erp_share_pre_pct": raw_erp_share_pre_pct,
+            "fitted_erp_share_pct": fitted_erp_share_pct,
+            "f_hinge_out_9_288": float(f_hinge_out),
+            "f_hinge_pos_9_306": float(f_hinge_pos),
         },
     }
     return d2, hyg
@@ -1189,6 +1219,14 @@ def run_analysis(target_dir=TGT, write_outputs=True):
                 "prim_oos_r2": round(float(d2g["prim_oos_r2"]), 4),
                 "raw_batch_k_r": round(float(d2g["raw_batch_k_r"]), 4),
                 "benign_erp_share_pct": round(float(d2g["benign_erp_share"]) * 100.0, 2),
+                "raw_erp_share_all_pct": round(pre_ref["raw_erp_share_all_pct"], 2),
+                "raw_erp_share_pre_pct": round(pre_ref["raw_erp_share_pre_pct"], 2),
+                "fitted_erp_share_pct": round(pre_ref["fitted_erp_share_pct"], 2),
+                "f_hinge_out_9_288": round(pre_ref["f_hinge_out_9_288"], 2),
+                "f_hinge_pos_9_306": round(pre_ref["f_hinge_pos_9_306"], 2),
+                "static_pos_split_gig_pay_s2_sgd_m": round(float(e2["direct"][C.C_IDX["GIG_PAY"]] + (d2["pos_exc_c_t"][C.C_IDX["GIG_PAY"]].sum() / d2["vol_c_t"][C.C_IDX["GIG_PAY"]].sum()) * vol_2028_b[C.C_IDX["GIG_PAY"]]), 2),
+                "static_pos_split_gig_pay_total_sgd_m": round(float(g1[C.C_IDX["GIG_PAY"]] + e2["direct"][C.C_IDX["GIG_PAY"]] + (d2["pos_exc_c_t"][C.C_IDX["GIG_PAY"]].sum() / d2["vol_c_t"][C.C_IDX["GIG_PAY"]].sum()) * vol_2028_b[C.C_IDX["GIG_PAY"]] + g3[C.C_IDX["GIG_PAY"]]), 2),
+                "static_pos_split_b2b_api_s2_sgd_m": round(float(e2["direct"][C.C_IDX["B2B_API"]] + (d2["pos_exc_c_t"][C.C_IDX["B2B_API"]].sum() / d2["vol_c_t"][C.C_IDX["B2B_API"]].sum()) * vol_2028_b[C.C_IDX["B2B_API"]]), 2),
                 "pre_exc_erp_intercept_bps": round(pre_ref["pre_exc_erp_intercept_bps"], 4),
                 "pre_exc_erp_slope": round(pre_ref["pre_exc_erp_slope"], 4),
                 "pre_exc_erp_slope_pct": round(pre_ref["pre_exc_erp_slope"] * 100.0, 2),
