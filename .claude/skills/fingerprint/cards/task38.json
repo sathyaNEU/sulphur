@@ -1,104 +1,266 @@
 {
   "task": "task38",
   "project": "sulfur",
-  "architecture": "v4",
+  "architecture": "v5",
   "drawn": "2026-12-12",
-  "slot_note": "Level 5 banking fraud and AML anomaly-detection draw in Switzerland (CHF) for Limmat Merchant Clearing AG 2028 ten-suite fraud-control package selection (LMC-BRM-2028-03, rank_n_name_one across Suite A to Suite J); three strictly independent all-hard genuinely open lessons (25/25/25 + 15 REC + 10 IF) proved in task38/generator/core.py (seed 3804, CORE PASS level 5, 64/64 Cartesian variants 0 flips, 5.62x margin, 6/6 +/-20% forcing perturbations, 5/5 consecutive seeds 3804-3808 level 5, 0/30 band leakage, 0/6 house-template tells).",
+  "slot_note": "Level 5 banking fraud and AML anomaly-detection draw in Singapore (SGD) for Straits Interbank Clearing Pte. Ltd. 2028 Mandatory Remediation Escrow designation across nine functional payment corridors breaching SGD 20.00 M projected unmitigated anomaly loss (SIC-BRC-2028-07, set_over_threshold, no cap; 0/6 house-template tells).",
   "domain": "banking-credit-financial-risk",
   "client_domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
-  "niche": "2028 fraud-control suite selection across ten competing packages (Suite A through Suite J) for a Swiss commercial merchant acquirer and instant-payment clearing processor, maximizing total projected 2028 prevented illicit losses (CHF M) across card-not-present 3DS2 rival-benchmark crossing deflection, second-level instant-wire micro-burst FIFO recall queue replay, and merchant lifecycle gross-churn bust-out decomposition",
+  "niche": "2028 Mandatory Remediation Escrow designation across nine functional Singapore interbank payment corridors breaching SGD 20.00 M projected annual unmitigated anomaly loss via commingled Nostro off-rail settlement deconvolution, post-plateau sub-threshold batch-split evasion past velocity saturation, and corporate treasury credential staggered FIDO2 renewal roll-forward",
   "objective": "anomaly-detection",
-  "shape": "07",
-  "decision_type": "pick_one_of_n",
-  "answer_unit": "named_option",
-  "answer": "Adopt Suite F (projected 2028 total prevented illicit losses CHF 81.78 M: Stream 1 CNP CHF 27.45 M, Stream 2 Instant-Wire Recall CHF 26.21 M, Stream 3 Merchant Bust-Out CHF 28.12 M), beating runner-up Suite J (CHF 74.69 M) by CHF 7.09 M and defeating all eight decoy packages.",
-  "answer_source": "task38/generator/core.py (seed 3804, CORE PASS level 5; to be verified against cut target/ in stage 3)",
+  "shape": "10",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "Designate B2B_API (SGD 27.74 M), FAST_CORP (SGD 23.01 M), GIG_PAY (SGD 26.95 M), and TRADE_REM (SGD 26.92 M) into 2028 Mandatory Remediation Escrow (>= SGD 20.00 M); keep ECOM_CARD (13.63 M), LUX_ACQ (17.40 M), PAYNOW_RET (16.81 M), SGQR_MERCH (17.02 M), and TREAS_SWEEP (17.71 M) on Routine Surveillance.",
+  "answer_source": "task38/generator/core.py (seed 3805, 5/5 multi-seed verified 3805..3809)",
   "gap": [
-    "objective",
-    "time"
+    "population",
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G4",
-    "G2",
-    "G3"
+    "G5",
+    "G8",
+    "G13"
   ],
-  "gate_g": "forecasting",
+  "gate_g": "binding_constraint",
   "calibration_form": "none",
   "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "monitoring_export",
+  "context_artifact": "filed_standard",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning mixed Swiss/ISO timestamps, duplicate alert retries, and corporate distractors and reading Limmat Board Risk Mandate LMC-BRM-2028-03 literally, a strong analyst in a hurry fits smooth within-merchant linear or cubic-spline curves on raw 3DS2 challenge rates (panel R^2 = 0.930, crediting Suite F only CHF 6.25-6.58 M vs CHF 27.45 M while inflating Suite B/C to CHF 22.03-24.33 M), evaluates instant-wire recall via static zero-wait rates or hour-of-day Erlang-C M/M/c queuing (max hourly rho = 0.077, inflating Suite B/D to CHF 56.40-59.20 M vs CHF 13.37-16.17 M), and forecasts merchant bust-out losses from per-segment standing active stock and volume (stock-only R^2 = 0.801, dropping Suite F to CHF 21.95-22.08 M vs CHF 28.12 M while inflating Suite B/E to CHF 33.94-34.49 M), recommending Suite B (CHF 113.23-114.93 M) instead of Suite F (CHF 81.78 M) and scoring 10/100.",
-  "domain_test": "Every independent step estimates a native Swiss merchant-acquiring and instant-payment fraud mechanism in CHF millions: card-not-present 3DS2 challenge deflection against quarterly Swiss acquiring-scheme benchmarks across twelve merchant vertical-tiers, second-level SIC/SEPA Instant wire recall queue replay under the Fraud Operations Desk shift roster and interbank funds-drain curve, and merchant bust-out losses driven by timestamped account openings and closures as 2028 API self-onboarding decouples churn from standing active merchant stock. Swapping Swiss acquiring and instant-payment controls for clinics, schools, or factories breaks every mechanism.",
+  "analyst_test": "After cleaning all Singapore clearing logs and reading SIC-BRC-2028-07 literally, a strong analyst reconciles formal disputes to the Consortium benchmark (r = 0.9976) and dismisses Nostro suspense dominated 92.5% by holiday float (r = -0.0984), fits a high-R^2 (0.9746) primary velocity saturation curve while dismissing ERP-masked batch splits (r = -0.0253), and projects smooth 2027 FIDO2 adoption linearly or logistically (CV MAE = 1.21 pp), designating 0 of 4 true breachers (empty set) instead of B2B_API, FAST_CORP, GIG_PAY, and TRADE_REM and scoring 10/100.",
+  "domain_test": "Every independent step models a native Singapore interbank clearing and payment-fraud mechanism in SGD millions: bilateral off-rail anomaly write-offs commingled across six multi-corridor Nostro settlement suspense pools masked by self-clearing holiday float, adversarial micro-split batch payout migration past real-time single-transfer velocity saturation masked by recurring commercial ERP payroll and supplier runs, and corporate treasury FIDO2 hardware-token staggered conversion governed by credential expiry vintages, Enterprise HSM grace-extension deferrals, and Standard Token off-cycle early replacements. Swapping Singapore payment rails for clinics, schools, or factories breaks every mechanism.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:swiss_acquiring_benchmark_crossing_wire_microburst_fifo_queue_merchant_churn",
+  "layer2_pattern": "own:sg_interbank_nostro_deconv_batch_split_plateau_fido2_renewal_rollforward",
   "layer1": [
-    "mixed Swiss DD.MM.YYYY HH:MM:SS and ISO-8601 timestamps across instant-wire alerts, recall settlement cases, and merchant lifecycle events",
-    "duplicate batch alert retries and non-active pre-2025 closed accounts excluded from the active scope",
-    "two unlabelled corporate distractors (Zurich headquarters office leases and acquiring scheme interchange rebate tiers)"
+    "mixed DD/MM/YYYY and ISO-8601 timestamps",
+    "1.1%-1.4% duplicate clearing batch retries on primary keys",
+    "pre-2025 closed test accounts excluded per SIC-BRC-2028-07",
+    "two unlabelled Singapore corporate cost distractors (Marina Bay datacentre leases and MAS liquidity facility fees)"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "portfolio_manager",
+  "role_family": "finance_controller",
   "scoring_unit": "other",
   "spine": {
-    "file": "instant_wire_alerts_2025_2027.csv",
+    "file": "nostro_settlement_suspense_2025_2027.csv",
     "rows": 36000,
-    "entity": "one second-level timestamped anomalous instant-wire alert event across Limmat clearing corridors",
-    "grain": "wire_alert_event x timestamp_second",
+    "entity": "one Nostro settlement suspense entry across six commingled Singapore clearing pools",
+    "grain": "suspense_entry x settlement_date",
     "source": "synthetic"
   },
-  "forum": "board_of_directors",
-  "forcing_event": "budget_or_appropriation",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "vote_or_meeting",
   "org_family": "financial_institution",
   "world": {
-    "geography": "Switzerland (Zurich and Basel; fictional Limmat Merchant Clearing AG)",
-    "currency": "CHF",
-    "org_type": "licensed Swiss commercial merchant acquirer and instant-payment clearing processor",
+    "geography": "Singapore (fictional Straits Interbank Clearing Pte. Ltd.)",
+    "currency": "SGD",
+    "org_type": "MAS-regulated Singapore real-time retail and corporate interbank payment clearing switch",
     "invented_names": [
-      "Limmat Merchant Clearing AG",
-      "LMC-BRM-2028-03"
+      "Straits Interbank Clearing Pte. Ltd.",
+      "SIC-BRC-2028-07",
+      "B2B_API",
+      "ECOM_CARD",
+      "FAST_CORP",
+      "GIG_PAY",
+      "LUX_ACQ",
+      "PAYNOW_RET",
+      "SGQR_MERCH",
+      "TRADE_REM",
+      "TREAS_SWEEP",
+      "POOL_DOM_INST",
+      "POOL_MERCH_QR",
+      "POOL_XBORDER",
+      "POOL_CORP_API",
+      "POOL_CARD_DIG",
+      "POOL_TREAS_SWP"
     ],
     "people": [
-      "Milka Ott",
-      "Leano Stadelmann",
-      "Theres Wegmann",
-      "Lian Vogt",
-      "Caroline Koch"
+      "Samantha Hudson",
+      "Kieran Francis",
+      "Clive Evans",
+      "Oliver Hutchinson",
+      "Lucy Hyde"
     ]
   },
   "deliverables": [
-    "limmat_suite_ranking_2028.csv",
-    "limmat_suite_backup_2028.xlsx"
+    "straits_escrow_audit_2028.xlsx",
+    "straits_board_remediation_memo_2028.docx"
   ],
   "opening_move": "question-first",
   "question_form": "which",
-  "driver": "Selecting the highest-yield fraud-control package from ten competing suites requires summing three disjoint forward prevention streams whose historical records defeat smooth curve fits, steady-state queuing formulas, and stock-based loss rates: merchant card-testing deflection jumps sharply only where deployed friction crosses a time-varying external market benchmark so pooled and within-merchant smooth splines smear the crossing into a false concave curve while cross-sectional risk selection inverts raw benchmark comparisons; instant-wire recall recovery collapses during sub-hourly self-exciting micro-bursts packed with synchronized false alarms even at low hourly utilization and sub-capacity hourly volume so hour-of-day Erlang-C and hourly capacity caps miss SLA drain until second-level FIFO timestamp replay; and merchant bust-out losses scale with gross onboarding and offboarding churn timestamps rather than standing active account stock before the forward commercial plan decouples gross turnover from active stock across segments.",
-  "driver_concrete": "Limmat Merchant Clearing AG selects Suite F (CHF 81.78 M total prevented losses) over nine competing suites (runner-up Suite J CHF 74.69 M; decoys Suite A 26.95, Suite B 44.01, Suite C 59.43, Suite D 63.72, Suite E 67.10, Suite G 74.06, Suite H 42.75, Suite I 49.43 M) by estimating vertical-tier 3DS2 rival-benchmark crossing jumps (Suite F CHF 27.45 M vs 6.58 M cubic spline), replaying second-level instant-wire micro-bursts through the 8-slot shift-rostered FIFO desk queue (Suite F CHF 26.21 M vs 32.45 M Erlang-C; Suite D CHF 16.17 M vs 59.20 M), and decomposing bust-out fraud across standing stock, openings, and closures before 2028 turnover decoupling (Suite F CHF 28.12 M vs 21.95 M stock-volume GLM; Suite E CHF 17.52 M vs 33.94 M).",
-  "stump": "Smooth within-merchant splines on card friction, hour-of-day Erlang-C queuing on instant wires, and per-segment standing-stock bust-out rates elect Suite B (CHF 113.23-114.93 M) instead of Suite F (CHF 81.78 M), while dropping any single hard step flips cleanly to a distinct decoy suite (Suite C, Suite D, Suite E) and over-correction flips to Suite G or Suite J.",
-  "answer_shape": "defined-metric",
-  "weight": "attribution",
+  "driver": "Designating which operating payment corridors breach an annual unmitigated loss escrow threshold requires summing three disjoint forward loss streams where self-confirming historical validation checks mask a second structural path: an external consortium benchmark reconciles tightly to internal formal disputes because both omit bilateral off-rail write-offs commingled inside multi-corridor Nostro suspense pools dominated by benign T+1..T+3 holiday float, requiring float stripping and dynamic pool-mix deconvolution; primary single-transfer velocity controls plateau cleanly in-sample while excess tightening past saturation displaces adversaries into sub-threshold batch payouts buried under scheduled commercial ERP payroll cycles; and uniform hardware-token efficacy projects misleadingly along smooth 2027 adoption velocity and naive nominal expiry dates because corridor credential vintages, Enterprise HSM grace-extension deferrals, and Standard Token early replacements create opposing 2028 conversion cliffs.",
+  "driver_concrete": "Straits Interbank Clearing designates B2B_API (27.74 M), FAST_CORP (23.01 M), GIG_PAY (26.95 M), and TRADE_REM (26.92 M) into 2028 Mandatory Remediation Escrow (>= SGD 20.00 M) while keeping ECOM_CARD, LUX_ACQ, PAYNOW_RET, SGQR_MERCH, and TREAS_SWEEP on routine surveillance.",
+  "stump": "Reconciling formal disputes to the Consortium benchmark, fitting primary velocity saturation alone, and extrapolating 2027 FIDO2 adoption linearly or logistically misses all four true breachers (empty designation set) and earns 10/100; each single step lost flips two to three corridors onto a distinct wrong designation set.",
+  "answer_shape": "flagged-set",
+  "weight": "hard-to-measure",
   "chain_signature": [
+    "assembly-reconciliation",
+    "decomposition-attribution",
     "modeling",
     "missingness-measurement",
-    "decomposition-attribution",
-    "investigation-loops",
     "validation",
     "synthesis"
   ],
-  "results": "R1 Step 1 (Hard, S1, 25 pts): 2028 CNP card-testing prevented losses (CHF M) per suite via within-merchant benchmark-crossing TWFE; R2 Step 2 (Hard, S2, 25 pts): 2028 instant-wire recall recovery (CHF M) per suite via second-level FIFO micro-burst queue replay; R3 Step 3 (Hard, S3, 25 pts): 2028 merchant bust-out prevented losses (CHF M) per suite via timestamped stock-openings-closures decomposition; R4 archive-only falsification diagnostics F1-F3 (golden error 0.531 vs rivals 102-103, 192x separation); R5 Combine (15 pts REC): rank all ten suites and select Suite F (CHF 81.78 M).",
-  "one_fact_test": "No single hint rescues more than one-third of rubric points or breaks any hard step: naming rival-benchmark crossing alone (cross-sectional x >= R regression ignoring merchant FE) is sign-inverted (+4.68 bps), keeps 0% of Step 1, and misses Suite F by -30.55 M; naming burst queue delays alone (hourly-bin capacity cap ignoring sub-hourly 3-4 minute micro-bursts) keeps 0% of Step 2 and flips the call to Suite D (CHF 106.75 M); naming gross turnover alone (pure total-loss/turnover ratio dropping standing stock) keeps 25% of Step 3; fixing any single stump fully on the reflex route raises score from 10 to 35/100 and still elects a wrong decoy suite.",
+  "results": "H1 archive hygiene; R1 Step 1 Nostro off-rail deconvolution; R2 Step 2 post-plateau batch-split displacement; R3 Step 3 staggered FIDO2 renewal roll-forward; R4 archive falsification F1-F3; R5 Combine 4-corridor escrow designation set.",
+  "one_fact_test": "All three coded one-fact shortcuts (S1_ofs pro-rata pool allocation, S2_ofs pooled linear batch slope without plateau hinge, S3_ofs deterministic nominal-expiry roll-forward without grace deferral or early replacement) miss the golden designation set and keep 0%, 25%, and 0% of their own step.",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "mechanism_source": "design_note",
-  "differentiation": {},
+  "differentiation": {
+    "task8": "task8 (v12 lineage) is a spent non-banking operational audit build with completely different deciding lessons and file roles; task38 v5 is a Singapore interbank fraud-AML three-stream designation build turning on common_error_benchmark, second_channel_past_plateau, and staggered_conversion_at_renewal with zero shared lessons or mechanisms."
+  },
   "lineage": [
+    {
+      "task": "task38",
+      "project": "sulfur",
+      "architecture": "v4",
+      "drawn": "2026-12-12",
+      "slot_note": "Level 5 banking fraud and AML anomaly-detection draw in Switzerland (CHF) for Limmat Merchant Clearing AG 2028 ten-suite fraud-control package selection (LMC-BRM-2028-03, rank_n_name_one across Suite A to Suite J); three strictly independent all-hard genuinely open lessons (25/25/25 + 15 REC + 10 IF) proved in task38/generator/core.py (seed 3804, CORE PASS level 5, 64/64 Cartesian variants 0 flips, 5.62x margin, 6/6 +/-20% forcing perturbations, 5/5 consecutive seeds 3804-3808 level 5, 0/30 band leakage, 0/6 house-template tells).",
+      "domain": "banking-credit-financial-risk",
+      "client_domain": "banking-credit-financial-risk",
+      "subdomain": "fraud-aml-detection",
+      "niche": "2028 fraud-control suite selection across ten competing packages (Suite A through Suite J) for a Swiss commercial merchant acquirer and instant-payment clearing processor, maximizing total projected 2028 prevented illicit losses (CHF M) across card-not-present 3DS2 rival-benchmark crossing deflection, second-level instant-wire micro-burst FIFO recall queue replay, and merchant lifecycle gross-churn bust-out decomposition",
+      "objective": "anomaly-detection",
+      "shape": "07",
+      "decision_type": "pick_one_of_n",
+      "answer_unit": "named_option",
+      "answer": "Adopt Suite F (projected 2028 total prevented illicit losses CHF 81.78 M: Stream 1 CNP CHF 27.45 M, Stream 2 Instant-Wire Recall CHF 26.21 M, Stream 3 Merchant Bust-Out CHF 28.12 M), beating runner-up Suite J (CHF 74.69 M) by CHF 7.09 M and defeating all eight decoy packages.",
+      "answer_source": "task38/generator/core.py (seed 3804, CORE PASS level 5; to be verified against cut target/ in stage 3)",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G4",
+        "G2",
+        "G3"
+      ],
+      "gate_g": "forecasting",
+      "calibration_form": "none",
+      "stump_strategy": "other",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "monitoring_export",
+      "stump_class": "analytical",
+      "analyst_test": "After cleaning mixed Swiss/ISO timestamps, duplicate alert retries, and corporate distractors and reading Limmat Board Risk Mandate LMC-BRM-2028-03 literally, a strong analyst in a hurry fits smooth within-merchant linear or cubic-spline curves on raw 3DS2 challenge rates (panel R^2 = 0.930, crediting Suite F only CHF 6.25-6.58 M vs CHF 27.45 M while inflating Suite B/C to CHF 22.03-24.33 M), evaluates instant-wire recall via static zero-wait rates or hour-of-day Erlang-C M/M/c queuing (max hourly rho = 0.077, inflating Suite B/D to CHF 56.40-59.20 M vs CHF 13.37-16.17 M), and forecasts merchant bust-out losses from per-segment standing active stock and volume (stock-only R^2 = 0.801, dropping Suite F to CHF 21.95-22.08 M vs CHF 28.12 M while inflating Suite B/E to CHF 33.94-34.49 M), recommending Suite B (CHF 113.23-114.93 M) instead of Suite F (CHF 81.78 M) and scoring 10/100.",
+      "domain_test": "Every independent step estimates a native Swiss merchant-acquiring and instant-payment fraud mechanism in CHF millions: card-not-present 3DS2 challenge deflection against quarterly Swiss acquiring-scheme benchmarks across twelve merchant vertical-tiers, second-level SIC/SEPA Instant wire recall queue replay under the Fraud Operations Desk shift roster and interbank funds-drain curve, and merchant bust-out losses driven by timestamped account openings and closures as 2028 API self-onboarding decouples churn from standing active merchant stock. Swapping Swiss acquiring and instant-payment controls for clinics, schools, or factories breaks every mechanism.",
+      "layer2_family": "estimation_fit",
+      "layer2_pattern": "own:swiss_acquiring_benchmark_crossing_wire_microburst_fifo_queue_merchant_churn",
+      "layer1": [
+        "mixed Swiss DD.MM.YYYY HH:MM:SS and ISO-8601 timestamps across instant-wire alerts, recall settlement cases, and merchant lifecycle events",
+        "duplicate batch alert retries and non-active pre-2025 closed accounts excluded from the active scope",
+        "two unlabelled corporate distractors (Zurich headquarters office leases and acquiring scheme interchange rebate tiers)"
+      ],
+      "stakeholder_role": "not stated in the prompt",
+      "role_family": "portfolio_manager",
+      "scoring_unit": "other",
+      "spine": {
+        "file": "instant_wire_alerts_2025_2027.csv",
+        "rows": 36000,
+        "entity": "one second-level timestamped anomalous instant-wire alert event across Limmat clearing corridors",
+        "grain": "wire_alert_event x timestamp_second",
+        "source": "synthetic"
+      },
+      "forum": "board_of_directors",
+      "forcing_event": "budget_or_appropriation",
+      "org_family": "financial_institution",
+      "world": {
+        "geography": "Switzerland (Zurich and Basel; fictional Limmat Merchant Clearing AG)",
+        "currency": "CHF",
+        "org_type": "licensed Swiss commercial merchant acquirer and instant-payment clearing processor",
+        "invented_names": [
+          "Limmat Merchant Clearing AG",
+          "LMC-BRM-2028-03"
+        ],
+        "people": [
+          "Milka Ott",
+          "Leano Stadelmann",
+          "Theres Wegmann",
+          "Lian Vogt",
+          "Caroline Koch"
+        ]
+      },
+      "deliverables": [
+        "limmat_suite_ranking_2028.csv",
+        "limmat_suite_backup_2028.xlsx"
+      ],
+      "opening_move": "question-first",
+      "question_form": "which",
+      "driver": "Selecting the highest-yield fraud-control package from ten competing suites requires summing three disjoint forward prevention streams whose historical records defeat smooth curve fits, steady-state queuing formulas, and stock-based loss rates: merchant card-testing deflection jumps sharply only where deployed friction crosses a time-varying external market benchmark so pooled and within-merchant smooth splines smear the crossing into a false concave curve while cross-sectional risk selection inverts raw benchmark comparisons; instant-wire recall recovery collapses during sub-hourly self-exciting micro-bursts packed with synchronized false alarms even at low hourly utilization and sub-capacity hourly volume so hour-of-day Erlang-C and hourly capacity caps miss SLA drain until second-level FIFO timestamp replay; and merchant bust-out losses scale with gross onboarding and offboarding churn timestamps rather than standing active account stock before the forward commercial plan decouples gross turnover from active stock across segments.",
+      "driver_concrete": "Limmat Merchant Clearing AG selects Suite F (CHF 81.78 M total prevented losses) over nine competing suites (runner-up Suite J CHF 74.69 M; decoys Suite A 26.95, Suite B 44.01, Suite C 59.43, Suite D 63.72, Suite E 67.10, Suite G 74.06, Suite H 42.75, Suite I 49.43 M) by estimating vertical-tier 3DS2 rival-benchmark crossing jumps (Suite F CHF 27.45 M vs 6.58 M cubic spline), replaying second-level instant-wire micro-bursts through the 8-slot shift-rostered FIFO desk queue (Suite F CHF 26.21 M vs 32.45 M Erlang-C; Suite D CHF 16.17 M vs 59.20 M), and decomposing bust-out fraud across standing stock, openings, and closures before 2028 turnover decoupling (Suite F CHF 28.12 M vs 21.95 M stock-volume GLM; Suite E CHF 17.52 M vs 33.94 M).",
+      "stump": "Smooth within-merchant splines on card friction, hour-of-day Erlang-C queuing on instant wires, and per-segment standing-stock bust-out rates elect Suite B (CHF 113.23-114.93 M) instead of Suite F (CHF 81.78 M), while dropping any single hard step flips cleanly to a distinct decoy suite (Suite C, Suite D, Suite E) and over-correction flips to Suite G or Suite J.",
+      "answer_shape": "defined-metric",
+      "weight": "attribution",
+      "chain_signature": [
+        "modeling",
+        "missingness-measurement",
+        "decomposition-attribution",
+        "investigation-loops",
+        "validation",
+        "synthesis"
+      ],
+      "results": "R1 Step 1 (Hard, S1, 25 pts): 2028 CNP card-testing prevented losses (CHF M) per suite via within-merchant benchmark-crossing TWFE; R2 Step 2 (Hard, S2, 25 pts): 2028 instant-wire recall recovery (CHF M) per suite via second-level FIFO micro-burst queue replay; R3 Step 3 (Hard, S3, 25 pts): 2028 merchant bust-out prevented losses (CHF M) per suite via timestamped stock-openings-closures decomposition; R4 archive-only falsification diagnostics F1-F3 (golden error 0.531 vs rivals 102-103, 192x separation); R5 Combine (15 pts REC): rank all ten suites and select Suite F (CHF 81.78 M).",
+      "one_fact_test": "No single hint rescues more than one-third of rubric points or breaks any hard step: naming rival-benchmark crossing alone (cross-sectional x >= R regression ignoring merchant FE) is sign-inverted (+4.68 bps), keeps 0% of Step 1, and misses Suite F by -30.55 M; naming burst queue delays alone (hourly-bin capacity cap ignoring sub-hourly 3-4 minute micro-bursts) keeps 0% of Step 2 and flips the call to Suite D (CHF 106.75 M); naming gross turnover alone (pure total-loss/turnover ratio dropping standing stock) keeps 25% of Step 3; fixing any single stump fully on the reflex route raises score from 10 to 35/100 and still elects a wrong decoy suite.",
+      "strategy_label": "UNTESTED",
+      "doctrine": "independent-steps-2026-12-07",
+      "depth_level": 5,
+      "mechanism_source": "design_note",
+      "differentiation": {},
+      "notes": "Architecture v4 (2026-12-12): complete re-root into Switzerland (CHF, Limmat Merchant Clearing AG) with ten competing 2028 fraud-control suites (Suite A to Suite J, rank_n_name_one) and three fresh genuinely open timestamp-and-modeling hard lessons (response_at_crossing_point [virgin 0], queue_or_capacity_replay, turnover_not_stock_driver). Zero closed strategies (OS-01..OS-55), zero Fellow-ID approved reuse, zero in-flight RUNS collisions, 0/6 house-template tells, 35/35 CORE PASS level 5 across 5/5 seeds (3804-3808), 64/64 Cartesian variants 0 flips (5.62x margin), 6/6 +/-20% forcing perturbations, 0/30 band leakage, and 192x archive falsification separation.",
+      "skeleton": {
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "response_at_crossing_point",
+          "queue_or_capacity_replay",
+          "turnover_not_stock_driver"
+        ],
+        "mechanisms": [
+          "acquirer_rival_3ds2_benchmark_crossing_deflection",
+          "instant_wire_subhourly_microburst_fifo_recall_queue_replay",
+          "merchant_lifecycle_gross_churn_bustout_stock_decoupling"
+        ],
+        "detection": [
+          "residual_by_subgroup",
+          "record_time_against_event_time",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "measure_response_shape_from_events",
+          "replay_event_by_event",
+          "rate_on_driver_exposure",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "decision_minute",
+          "shortlist_or_candidates",
+          "primary_record",
+          "event_timeline",
+          "second_grain_source",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "fraud",
+        "deliverable set": "csv+xlsx"
+      },
+      "registered": "2026-12-12T10:13:50Z",
+      "fate": "triaged 2026-12-12 as REDESIGN (projected v6 75.0/100 in single-response mode; Response 1 in 45m cracked Step 2 queue_or_capacity_replay [R170] and Step 3 turnover_not_stock_driver [R171] unprompted and conceptually cracked Step 1 response_at_crossing_point [R172], missing only Step 1 bands via untested log(loss_bps) misspecification [L142] while still landing Suite F); complete re-root to Architecture v5 in Singapore SGD with three multi-dimensional self-confirming open lessons",
+      "architecture_spent": true
+    },
     {
       "task": "task38",
       "project": "sulfur",
@@ -562,47 +724,51 @@
       "question form": "which",
       "second-sentence opener": "estimate",
       "deliverable set": "csv+pptx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "fraud",
+      "deliverable set": "csv+xlsx"
     }
   ],
-  "notes": "Architecture v4 (2026-12-12): complete re-root into Switzerland (CHF, Limmat Merchant Clearing AG) with ten competing 2028 fraud-control suites (Suite A to Suite J, rank_n_name_one) and three fresh genuinely open timestamp-and-modeling hard lessons (response_at_crossing_point [virgin 0], queue_or_capacity_replay, turnover_not_stock_driver). Zero closed strategies (OS-01..OS-55), zero Fellow-ID approved reuse, zero in-flight RUNS collisions, 0/6 house-template tells, 35/35 CORE PASS level 5 across 5/5 seeds (3804-3808), 64/64 Cartesian variants 0 flips (5.62x margin), 6/6 +/-20% forcing perturbations, 0/30 band leakage, and 192x archive falsification separation.",
+  "notes": "Architecture v5 (2026-12-12): complete re-root into Singapore (SGD, Straits Interbank Clearing Pte. Ltd.) with nine functional payment corridors (set_over_threshold >= SGD 20.00 M, no cap) and three fresh genuinely open multi-dimensional self-confirming hard lessons (common_error_benchmark, second_channel_past_plateau, staggered_conversion_at_renewal). Zero closed strategies (OS-01..OS-55), zero Fellow-ID approved reuse, zero in-flight RUNS collisions, 0/6 house-template tells, 35/35 CORE PASS level 5 across 5/5 consecutive seeds (3805..3809), 64/64 Cartesian variants 0 flips (min clearance 9.52x spread), 6/6 +/-20% forcing perturbations, 0/27 band leakage, 64x archive falsification separation, and 0 construction tells.",
   "skeleton": {
-    "decision_form": "rank_n_name_one",
+    "decision_form": "set_over_threshold",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "response_at_crossing_point",
-      "queue_or_capacity_replay",
-      "turnover_not_stock_driver"
+      "common_error_benchmark",
+      "second_channel_past_plateau",
+      "staggered_conversion_at_renewal"
     ],
     "mechanisms": [
-      "acquirer_rival_3ds2_benchmark_crossing_deflection",
-      "instant_wire_subhourly_microburst_fifo_recall_queue_replay",
-      "merchant_lifecycle_gross_churn_bustout_stock_decoupling"
+      "shared_reporting_blindspot_nostro_pool_mix_deconvolution",
+      "post_plateau_velocity_displacement_into_erp_masked_batch_splits",
+      "corporate_credential_vintage_grace_deferral_early_replacement_rollforward"
     ],
     "detection": [
-      "residual_by_subgroup",
-      "record_time_against_event_time",
-      "second_source_at_other_grain"
+      "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on",
+      "residual_by_subgroup"
     ],
     "moves": [
+      "source_rates_fitted_to_pool_totals",
       "measure_response_shape_from_events",
       "replay_event_by_event",
-      "rate_on_driver_exposure",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
-      "decision_minute",
-      "shortlist_or_candidates",
+      "governing_standard",
       "primary_record",
-      "event_timeline",
       "second_grain_source",
+      "reference_register",
       "schedule_or_plan",
       "unused_distractor"
     ]
   },
   "shell": {
     "question form": "which",
-    "second-sentence opener": "fraud",
-    "deliverable set": "csv+xlsx"
+    "second-sentence opener": "escrow",
+    "deliverable set": "docx+xlsx"
   },
-  "registered": "2026-12-12T10:13:50Z"
+  "registered": "2026-12-12T19:29:31Z"
 }

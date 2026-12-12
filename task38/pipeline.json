@@ -3,15 +3,137 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "RUNS",
-  "stage": 6,
-  "architecture": 4,
+  "status": "DESIGN",
+  "stage": 2,
+  "stage_name": "design",
+  "architecture": 5,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "prompt_rewritten": false,
-  "call": "Adopt Suite F (projected 2028 total prevented illicit losses CHF 81.74 M on cut pack vs 81.78 M core.py: Stream 1 CNP CHF 27.45 M, Stream 2 Instant-Wire Recall CHF 26.16 M, Stream 3 Merchant Bust-Out CHF 28.12 M) for Limmat Merchant Clearing AG over nine competing candidate suites (runner-up Suite J CHF 74.67 M, margin +7.07 M).",
-  "resume": "Stage 6 RUNS (architecture 4) triaged REDESIGN (75.0/100 v6 triage and 0.75 holistic audit, failed score 2/5, correctness passed, determinism pinned, zero disagreements): Response 1 landed Suite F (87.67 M vs golden 81.74 M), cracked Step 2 (R170, 10/10 in band) and Step 3 (R171, 10/10 in band), and conceptually penetrated Step 1 crossing (R172, missing bands only via log-bps OLS misspecification L142). Logged R170-R172 & L142 to precedents.json; re-rooting to fresh multi-dimensional Architecture 5.",
+  "v4_hardened": true,
+  "call": "Designate B2B_API (SGD 27.74 M), FAST_CORP (SGD 23.01 M), GIG_PAY (SGD 26.95 M), and TRADE_REM (SGD 26.92 M) into 2028 Mandatory Remediation Escrow (>= SGD 20.00 M, no cap) under Straits Interbank Clearing Board Risk Escrow Directive SIC-BRC-2028-07; keep ECOM_CARD (13.63 M), LUX_ACQ (17.40 M), PAYNOW_RET (16.81 M), SGQR_MERCH (17.02 M), and TREAS_SWEEP (17.71 M) on Routine Surveillance.",
+  "resume": "Stage 2 DESIGN (Architecture 5) complete: core.py passes 35/35 CORE PASS level 5 across 5/5 consecutive seeds (3805..3809), 64/64 Cartesian variants (0 flips, min clearance 9.52x spread), 6/6 +/-20% forcing perturbations, 0/27 band leakage, 64x archive falsification separation, and 0 construction tells; guard.py and skeleton.py 0 BLOCK; prompt.txt 361 chars 0/9 template signals. Ready to commit DRAWN and enter Stage 3 (build pack, regenerate effort.json/figures.json/checks.py, goldens xlsx+docx, submission.md).",
   "archived_architectures": [
+    {
+      "architecture": 4,
+      "fate": "triaged 2026-12-12 as REDESIGN (75.0/100 v6 triage and 0.75 holistic audit, failed score 2/5, correctness passed, determinism pinned, zero disagreements): Response 1 landed Suite F (87.67 M vs golden 81.74 M), cracked Step 2 (R170, 10/10 in band) and Step 3 (R171, 10/10 in band), and conceptually penetrated Step 1 crossing (R172, missing bands only via log-bps OLS misspecification L142). Logged R170-R172 & L142 to precedents.json; re-rooted to Architecture 5 in Singapore SGD.",
+      "call": "Adopt Suite F (projected 2028 total prevented illicit losses CHF 81.74 M on cut pack vs 81.78 M core.py: Stream 1 CNP CHF 27.45 M, Stream 2 Instant-Wire Recall CHF 26.16 M, Stream 3 Merchant Bust-Out CHF 28.12 M) for Limmat Merchant Clearing AG over nine competing candidate suites (runner-up Suite J CHF 74.67 M, margin +7.07 M).",
+      "runs": {
+        "single_response": true,
+        "files": [
+          "runs/arch4_run1.md"
+        ],
+        "run_files_supplied": false,
+        "scores": {
+          "run1": null,
+          "run2": null,
+          "mean": null,
+          "in_house_v6": 0.75,
+          "counterfactual_v6": 0.75
+        },
+        "triage": {
+          "report": "task38/runs/arch4_triage.md",
+          "verdict": "REDESIGN",
+          "hard_steps_missed": 1,
+          "call_flipping_steps": 0,
+          "catches": 0,
+          "construction_tells": 0,
+          "reflex_ids": [
+            "R170",
+            "R171",
+            "R172"
+          ],
+          "loss_ids": [
+            "L142"
+          ],
+          "first_wrong_step": "Independent step 1 (R1, log(loss_bps) OLS + unweighted mean(y/factor) back-transform misspecification L142; v6: method_shortcut)",
+          "date": "2026-12-12"
+        },
+        "history": [
+          {
+            "date": "2026-12-12",
+            "files": [
+              "runs/arch4_run1.md"
+            ],
+            "platform_score": null,
+            "v6_score": 0.75,
+            "counterfactual": 0.75,
+            "spread": "1 of 3 independent hard steps missed numerically (R1 log-bps OLS L142, 0/10 in band) and 0 of 3 call-flipping; Step 2 (R170, 10/10) and Step 3 (R171, 10/10) fully cracked, Step 1 conceptually cracked (R172); Suite F landed (87.67 vs 81.74 M)",
+            "route": "REDESIGN",
+            "disagreements_triage_vs_holistic": "None (both grade Run 1 at 0.75, confirm correctness passed and determinism pinned with Step 1 log-bps refuted as method error, and route REDESIGN)."
+          }
+        ],
+        "void": []
+      },
+      "holistic": [
+        {
+          "date": "2026-12-12",
+          "mode": "holistic",
+          "report": "task38/runs/arch4_holistic_check_v6.md",
+          "verdict": "failed",
+          "score": 2,
+          "failed_checks": [
+            "too_easy (Run 1 0.75 >= 0.50)"
+          ],
+          "rubric": {
+            "run1": 0.75,
+            "run2": null,
+            "mean": 0.75,
+            "stumped": false
+          },
+          "correctness": "passed",
+          "determinism": "pinned",
+          "steps": {
+            "independent": 3,
+            "hard": 3,
+            "labels": "present",
+            "heaviest_share": 25,
+            "largest_item": 15
+          },
+          "first_break": {
+            "run1": "method_shortcut",
+            "run2": null
+          },
+          "must_fix": [
+            "(blocking) [Route: stump-architect] Redesign or deepen at least two independent analytical steps so strong solver runs score below 0.50; retire all three cracked Arch 4 handles (R170 burst-tail FIFO, R171 explicit lifecycle outlook flows, R172 telegraphed 5-sigma crossing)."
+          ],
+          "md5": {
+            "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
+            "target.zip": "ee47f99f97de9d4ea8c296d023579ff8",
+            "golden.zip": "31994a64e3c90a1d8ed881960dc89c60",
+            "submission.md": "eb69f73d81dad036eea335f66bc339ef"
+          },
+          "disagreements_with_triage": "none"
+        }
+      ],
+      "judge": {
+        "mode": "determinism",
+        "pass": 2,
+        "verdict": "DETERMINISTIC",
+        "disposition": "APPROVE",
+        "correctness": "correct",
+        "figures_checked": 132,
+        "mismatches": 0,
+        "unpinned_forks": 0,
+        "giveaways": "none",
+        "part_d_closed_strategies": "ALL 3 STEPS CLEAR of OS-01..OS-55 (Step 1 response_at_crossing_point virgin; Step 2 queue_or_capacity_replay micro-burst FIFO defeating Erlang-C; Step 3 turnover_not_stock_driver)",
+        "rivals_checked": "20 semantic forks + strongest rivals (Forks M2-M5 100% closed by uniform-tier WHAT-pin, 5-knot FE spline, static/Erlang-C/hourly-cap, stock+volume GLM, identity-link Gamma GLM inside bands) + 64/64 Cartesian & 140/140 extended grid (0 flips, min margin 6.62-6.76 M, 6.20x clearance) + 6/6 forcing + 10/10 MC seeds",
+        "report": "task38/determinism_check_report_pass2.md",
+        "md5": {
+          "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
+          "target.zip": "ee47f99f97de9d4ea8c296d023579ff8",
+          "golden.zip": "31994a64e3c90a1d8ed881960dc89c60",
+          "submission.md": "eb69f73d81dad036eea335f66bc339ef"
+        },
+        "date": "2026-12-12"
+      },
+      "md5": {
+        "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
+        "target.zip": "ee47f99f97de9d4ea8c296d023579ff8",
+        "golden.zip": "31994a64e3c90a1d8ed881960dc89c60",
+        "submission.md": "eb69f73d81dad036eea335f66bc339ef"
+      }
+    },
     {
       "architecture": 3,
       "fate": "triaged 2026-12-12 as REDESIGN (run-triage 50.0/56.25 on 10-IF rubric vs holistic 0.48 passed score 4 on 7-IF rubric with explicit 10-IF -> 0.50 fail caveat): Response 1 landed Adopt Rule B (48.92 < 50.00), nailed Step 3 4/4 via hard-zero EM (R164), and penetrated both Step 1 MMPP (R166; missed 4/4 only via interior-only right-truncation bug L138) and Step 2 constant-period sawtooth reset (R165; missed 3/4 only via linear ramp curvature miss L139), leaving 0 call-flipping steps. User requested architecture 4 redesign with many competing options, timestamp/statistical-modeling traps, and genuinely fresh open strategies.",
@@ -267,189 +389,17 @@
     }
   ],
   "core": {
-    "verdict": "CORE PASS level 5",
-    "seed": 3804,
-    "bootstrap_seed": 380401,
-    "variants": "64/64 Suite F (0 flips, max spread 1.261 M, margin +7.09 M = 5.62x)",
-    "forcing": "6/6 +/-20% layer perturbations hold Suite F",
-    "multi_seed": "5/5 seeds (3804-3808) pass CORE PASS level 5 on Suite F",
-    "band_leakage": "0/30 suite-step cells inside stretched 1.5x band under Direct or Rigorous",
-    "falsification": "golden 0.531 vs rivals 102-103 (192x separation; observes_target: false)",
-    "date": "2026-12-12"
-  },
-  "precut": {
-    "verdict": "PASS (121/121 checks, 0 FAIL, 0 WARN)",
-    "date": "2026-12-12"
-  },
-  "effort": {
-    "verdict": "PASS (29/29 checks, 0 FAIL, 0 WARN)",
-    "pair_estimate": 10.0,
-    "date": "2026-12-12"
-  },
-  "voice": {
-    "verdict": "PASS (30/30 checks, 0 FAIL, 0 WARN, 357 chars)",
-    "date": "2026-12-12"
-  },
-  "leak": {
-    "verdict": "PASS",
-    "mechanical": "REVIEW (0 LEAK, 2 benign Mandate PDF REVIEW lines on issuer name and generic banking nouns; Sweeps 1, 2, 5-13 all CLEAN)",
-    "reader_pass": 2,
-    "reader_verdict": "NO LEAK (Pass-2 isolated leak-reader verified Suite F summary neutral, Mandate Sec 3.1 / XLSX / JSON uniform-tier WHAT-pin zero method hint, Mandate Sec 1.3 generic, all 6 questions clean, both REVIEW lines harmless)",
-    "report": "task38/leak_check_report.md",
-    "date": "2026-12-12"
-  },
-  "containers": {
-    "verdict": "PASS (0 FAIL, 0 WARN across target/, target.zip, golden/, golden.zip)",
+    "verdict": "CORE PASS level 5 (35/35 checks, 5/5 consecutive seeds 3805..3809, 64/64 variants 0 flips, 6/6 forcing, 0/27 band leakage, 64x falsification)",
     "date": "2026-12-12"
   },
   "duplicate_check": {
-    "heart_verdict": "WARN (0 BLOCK; 1 benign repeat.deliverables WARN on csv+xlsx; max cross-task driver similarity 0.06)",
-    "surface_verdict": "PASS (0 BLOCK, 0/6 arch 4 house-template tells [audit-queue CLEAR frame=1/6 solely from archived arch 1 lineage codes in card], 0 persona collisions)",
-    "skeleton_verdict": "PASS (severity none, 0 BLOCK, 0 WARN, 0 closed strategies, 0 approved reuse)",
+    "guard_verdict": "WARN (0 BLOCK; 3 benign WARNs: prefer.formats docx, house_lesson common_error_benchmark on READY builds, house_shell generic set_over_threshold; max cross-task driver similarity 0.05; 0 repeat.deliverables; 0 persona collisions)",
+    "skeleton_verdict": "WARN (severity none against all tasks on file, 0 BLOCK, 0 closed strategies OS-01..OS-55, 0 Fellow-ID approved reuse, 0 in-flight RUNS collisions)",
     "date": "2026-12-12"
   },
-  "stage3_gates": {
-    "gates_full": "PASS (15 gates, 0 FAIL, 2 benign WARN: leak REVIEW 0 LEAK, heart csv+xlsx)",
-    "checks": "PASS (69/69 assertions: core parity <0.042 M, R1-R7, IG1-IG5, SF1-SF12, H29, H37, distractor deletion bit-identical, Calc 330/330 formulas 0 errors, PDF positive-control + 0 leaks, Stage 4 leak/WHAT-pin/band checks)",
-    "verify": "PASS (19/19 independent zero-generator-import assertions, 0 FAIL)",
-    "rebuild": "PASS (two consecutive scratch builds byte-identical)",
-    "tells": "PASS (0 construction tells)",
-    "figures": "PASS (255/255 graded figures matched in figures.json)",
-    "steps": "PASS (3 independent steps + Combine, 6 valid routes, 2 wrong approaches)",
-    "stump": "PASS (no arch 4 run yet)",
-    "holistic_check": "CHECK PASS (determinism mode: 12 files in target.zip; all 4 answer blocks present)",
+  "prompt_gate": {
+    "verdict": "PASS (voice-check.py exit 0, 361 chars, 0/9 templating signals, 0 FAIL, 1 benign deliverable formats WARN for formal MAS supervisory Word memo docx)",
     "date": "2026-12-12"
   },
-  "judge_pass1": {
-    "mode": "determinism",
-    "pass": 1,
-    "verdict": "NOT_DETERMINISTIC",
-    "disposition": "SEND_BACK",
-    "report": "task38/determinism_check_report_pass1.md",
-    "status": "fixed_in_single_pass_awaiting_pass2",
-    "md5": {
-      "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
-      "target.zip": "c924a3cd7b475242f51388f5242b26cf",
-      "golden.zip": "e5d0619eeb72599dec5f59ff38da03c2",
-      "submission.md": "2215819e2ef7e1e6f9c8eb5f2a52d11b"
-    },
-    "date": "2026-12-12"
-  },
-  "md5": {
-    "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
-    "target.zip": "ee47f99f97de9d4ea8c296d023579ff8",
-    "golden.zip": "31994a64e3c90a1d8ed881960dc89c60",
-    "submission.md": "eb69f73d81dad036eea335f66bc339ef"
-  },
-  "runs": {
-    "single_response": true,
-    "files": [
-      "runs/arch4_run1.md"
-    ],
-    "run_files_supplied": false,
-    "scores": {
-      "run1": null,
-      "run2": null,
-      "mean": null,
-      "in_house_v6": 0.75,
-      "counterfactual_v6": 0.75
-    },
-    "triage": {
-      "report": "task38/runs/arch4_triage.md",
-      "verdict": "REDESIGN",
-      "hard_steps_missed": 1,
-      "call_flipping_steps": 0,
-      "catches": 0,
-      "construction_tells": 0,
-      "reflex_ids": [
-        "R170",
-        "R171",
-        "R172"
-      ],
-      "loss_ids": [
-        "L142"
-      ],
-      "first_wrong_step": "Independent step 1 (R1, log(loss_bps) OLS + unweighted mean(y/factor) back-transform misspecification L142; v6: method_shortcut)",
-      "date": "2026-12-12"
-    },
-    "history": [
-      {
-        "date": "2026-12-12",
-        "files": [
-          "runs/arch4_run1.md"
-        ],
-        "platform_score": null,
-        "v6_score": 0.75,
-        "counterfactual": 0.75,
-        "spread": "1 of 3 independent hard steps missed numerically (R1 log-bps OLS L142, 0/10 in band) and 0 of 3 call-flipping; Step 2 (R170, 10/10) and Step 3 (R171, 10/10) fully cracked, Step 1 conceptually cracked (R172); Suite F landed (87.67 vs 81.74 M)",
-        "route": "REDESIGN",
-        "disagreements_triage_vs_holistic": "None (both grade Run 1 at 0.75, confirm correctness passed and determinism pinned with Step 1 log-bps refuted as method error, and route REDESIGN)."
-      }
-    ],
-    "void": []
-  },
-  "holistic": [
-    {
-      "date": "2026-12-12",
-      "mode": "holistic",
-      "report": "task38/runs/arch4_holistic_check_v6.md",
-      "verdict": "failed",
-      "score": 2,
-      "failed_checks": [
-        "too_easy (Run 1 0.75 >= 0.50)"
-      ],
-      "rubric": {
-        "run1": 0.75,
-        "run2": null,
-        "mean": 0.75,
-        "stumped": false
-      },
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "first_break": {
-        "run1": "method_shortcut",
-        "run2": null
-      },
-      "must_fix": [
-        "(blocking) [Route: stump-architect] Redesign or deepen at least two independent analytical steps so strong solver runs score below 0.50; retire all three cracked Arch 4 handles (R170 burst-tail FIFO, R171 explicit lifecycle outlook flows, R172 telegraphed 5-sigma crossing)."
-      ],
-      "md5": {
-        "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
-        "target.zip": "ee47f99f97de9d4ea8c296d023579ff8",
-        "golden.zip": "31994a64e3c90a1d8ed881960dc89c60",
-        "submission.md": "eb69f73d81dad036eea335f66bc339ef"
-      },
-      "disagreements_with_triage": "none"
-    }
-  ],
-  "stage_name": "runs",
-  "updated": "2026-12-12",
-  "judge": {
-    "mode": "determinism",
-    "pass": 2,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "correctness": "correct",
-    "figures_checked": 132,
-    "mismatches": 0,
-    "unpinned_forks": 0,
-    "giveaways": "none",
-    "part_d_closed_strategies": "ALL 3 STEPS CLEAR of OS-01..OS-55 (Step 1 response_at_crossing_point virgin; Step 2 queue_or_capacity_replay micro-burst FIFO defeating Erlang-C; Step 3 turnover_not_stock_driver)",
-    "rivals_checked": "20 semantic forks + strongest rivals (Forks M2-M5 100% closed by uniform-tier WHAT-pin, 5-knot FE spline, static/Erlang-C/hourly-cap, stock+volume GLM, identity-link Gamma GLM inside bands) + 64/64 Cartesian & 140/140 extended grid (0 flips, min margin 6.62-6.76 M, 6.20x clearance) + 6/6 forcing + 10/10 MC seeds",
-    "report": "task38/determinism_check_report_pass2.md",
-    "md5": {
-      "prompt.txt": "63916666f6cc12e68c1e6f7a3a432b9b",
-      "target.zip": "ee47f99f97de9d4ea8c296d023579ff8",
-      "golden.zip": "31994a64e3c90a1d8ed881960dc89c60",
-      "submission.md": "eb69f73d81dad036eea335f66bc339ef"
-    },
-    "date": "2026-12-12"
-  }
+  "updated": "2026-12-12"
 }
