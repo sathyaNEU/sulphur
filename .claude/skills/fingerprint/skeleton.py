@@ -36,9 +36,11 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 VOCAB = os.path.join(HERE, "skeleton_vocab.json")
 LIBRARY = os.path.join(HERE, "corpus", "client_skeletons.json")
 APPROVED = os.path.join(HERE, "corpus", "approved.json")
+CLOSED = os.path.join(HERE, "corpus", "closed_strategies.json")
 CARDS = os.path.join(HERE, "cards")
 RULE_FROM = "2026-11-11T15:58:00Z"
 LIST_KEYS = ("lessons", "mechanisms", "detection", "moves", "file_roles")
@@ -69,6 +71,49 @@ def _load_library_file():
 
 
 load_library = _load_library_file
+
+
+def load_closed():
+    """Load the client's 55 Overused Stumping Strategies, closed settings, and synonym lesson families."""
+    try:
+        data = json.load(open(CLOSED))
+    except Exception:
+        data = {}
+    by_key = {}
+    for s in data.get("strategies") or []:
+        for k in s.get("lesson_keys") or []:
+            by_key.setdefault(k, []).append(s)
+    fam_of = {}
+    for fam, keys in (data.get("synonym_families") or {}).items():
+        for k in keys:
+            fam_of[k] = fam
+    return {
+        "strategies": data.get("strategies") or [],
+        "by_key": by_key,
+        "fam_of": fam_of,
+        "families": data.get("synonym_families") or {},
+        "closed_settings": data.get("closed_settings") or [],
+        "as_of": data.get("as_of") or "",
+    }
+
+
+def pipeline_statuses():
+    """Live pipeline.json status per task folder, so approval/submission lag never creates a blind spot."""
+    out = {}
+    try:
+        for name in os.listdir(REPO):
+            p = os.path.join(REPO, name, "pipeline.json")
+            if os.path.isfile(p):
+                try:
+                    d = json.load(open(p))
+                    st = str(d.get("status") or "").upper()
+                    if st:
+                        out[name] = st
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return out
 
 
 def validate(sk, vocab):
@@ -188,9 +233,25 @@ def grandfathered(cand):
     return bool(reg) and reg < RULE_FROM
 
 
-def findings(cand, cards, vocab=None):
-    """Guard findings for a candidate card: [{level, rule, msg, against, fix}]. Never cleared by differentiation."""
+def _closed_setting_hits(cand, closed_settings):
+    text = " ".join(str(cand.get(k) or "") for k in ("niche", "driver", "driver_concrete", "stump", "domain_test")).lower()
+    if not text.strip():
+        return []
+    hits = []
+    for cs in closed_settings:
+        kws = [w.lower() for w in (cs.get("keywords") or [])]
+        matched = [w for w in kws if w in text]
+        if len(matched) >= 2:
+            hits.append((cs["id"], cs["title"], matched))
+    return hits
+
+
+def findings(cand, cards, vocab=None, enforce_closed=True):
+    """Guard findings for a candidate card: [{level, rule, msg, against, fix}]. Never cleared by differentiation.
+    Set enforce_closed=False only in selftest when replaying historical pre-closed-list accepted examples."""
     vocab = vocab or load_vocab()
+    closed = load_closed()
+    pstat = pipeline_statuses()
     out = []
     gf = grandfathered(cand)
     me = cand.get("task")
@@ -235,7 +296,30 @@ def findings(cand, cards, vocab=None):
                 "a re-root changes the deciding lessons and the decision form, not one correction (stumping §9)")
         elif r["severity"] == 3:
             add("WARN", "skeleton.own_lineage", "severity 3 against this slot's own %s: %s" % (e["id"], r["why"]), [e["id"]])
+
     lessons = list(sk.get("lessons") or [])
+    fam_of = closed["fam_of"]
+    by_key = closed["by_key"]
+
+    # Client 55-strategy closed list (2026-12-11) + James (Handshake AI) per-step ruling:
+    # Each independent step feeds the decision, so NO independent step may rely on an overused strategy
+    # to decide whether that step passes or fails. Any closed lesson in skeleton.lessons is a hard BLOCK.
+    if enforce_closed:
+        for les in lessons:
+            hits = by_key.get(les) or []
+            if hits:
+                tags = "; ".join("%s: %s (%d tasks)" % (s["id"], s["title"], s["accepted_tasks"]) for s in hits)
+                add("BLOCK", "skeleton.closed_strategy",
+                    "lesson %s is on the client's 55-strategy closed list (%s): no independent step may rely on "
+                    "a closed strategy to decide whether that step passes or fails (James 2026-12-11)" % (les, tags),
+                    [s["id"] for s in hits],
+                    "replace this step's deciding mechanism with an open lesson (python3 .claude/skills/fingerprint/skeleton.py open); "
+                    "a closed phenomenon may sit only as non-deciding texture inside a step decided by a new lesson")
+        for csid, cstitle, matched in _closed_setting_hits(cand, closed["closed_settings"]):
+            add("BLOCK", "skeleton.closed_setting",
+                "matches client closed setting %s (%s) via keywords: %s" % (csid, cstitle, ", ".join(matched)),
+                [csid], "redraw in an open setting; once two accepted tasks share a setting and decision, a third is a repeat")
+
     everyone = pool + own_entries
     sat = {}
     for les in lessons:
@@ -261,22 +345,76 @@ def findings(cand, cards, vocab=None):
         if lessons and len(sat[lessons[0]]) == 1:
             add("WARN", "skeleton.lesson_once", "the lesson the call turns on (%s) is already taught once (%s)"
                 % (lessons[0], sat[lessons[0]][0]), sat[lessons[0]])
-    ours_live = [e for e in entries_from_cards(others) if e["status"] == "on_file"]
+
+    # Own approved/submitted method non-reuse by exact key AND synonym family (so renaming a tag never hides a repeat,
+    # and live pipeline.json SUBMITTED/APPROVED status eliminates any 24-hour approval logging lag).
+    ours_entries = entries_from_cards(others)
+    own_committed = [e for e in ours_entries if not e["lineage"] and (
+        e["status"] == "approved" or pstat.get(e["task"]) in ("APPROVED", "SUBMITTED"))]
+    if enforce_closed and own_committed:
+        fam_to_committed = {}
+        for e in own_committed:
+            for cl in (e["skeleton"].get("lessons") or []):
+                fam_to_committed.setdefault(fam_of.get(cl, cl), []).append("%s (%s)" % (e["id"], cl))
+        for les in lessons:
+            fam = fam_of.get(les, les)
+            hits = sorted(set(fam_to_committed.get(fam, [])))
+            if hits:
+                add("BLOCK", "skeleton.own_approved_lesson",
+                    "lesson %s (family %s) repeats a method already used in our own approved/submitted tasks: "
+                    "reviewers flag Fellow-ID method reuse even in a new domain" % (les, fam),
+                    hits[:6],
+                    "replace this step with a method family none of our approved/submitted builds use (skeleton.py open)")
+
+    # Live in-flight collision check across synonym families (covers RUNS and READY builds).
+    ours_live = [e for e in ours_entries if not e["lineage"] and e["status"] == "on_file"
+                 and pstat.get(e["task"]) not in ("RETIRED", "RETURNED")]
     for les in lessons:
-        mine = [e["id"] for e in ours_live if les in (e["skeleton"].get("lessons") or [])]
+        fam = fam_of.get(les, les)
+        mine = [e["id"] for e in ours_live
+                if any(fam_of.get(x, x) == fam for x in (e["skeleton"].get("lessons") or []))]
         if len(mine) >= 2:
-            add("WARN", "skeleton.house_lesson", "%s is on %d of our live builds: once they are accepted the client "
-                "reads a third as a re-set" % (les, len(mine)), mine[:6])
+            add("WARN", "skeleton.house_lesson", "%s (family %s) is on %d of our live builds: once accepted the "
+                "client reads a repeat as a house template" % (les, fam, len(mine)), mine[:6])
+        else:
+            in_runs = [e["id"] for e in ours_live if pstat.get(e["task"]) == "RUNS"
+                       and any(fam_of.get(x, x) == fam for x in (e["skeleton"].get("lessons") or []))]
+            if in_runs:
+                add("WARN", "skeleton.inflight_collision",
+                    "%s (family %s) is already in RUNS on another build; do not submit both" % (les, fam), in_runs[:4])
+
+    # House shell check: never neutered by GENERIC_PATTERNS.
     form, pat = sk.get("decision_form"), sk.get("answer_pattern")
-    live = [c for c in others if not c.get("architecture_spent") and (c.get("skeleton") or {}).get("decision_form") == form]
+    live = [c for c in others if not c.get("architecture_spent")
+            and pstat.get(c.get("task")) not in ("RETIRED", "RETURNED")
+            and (c.get("skeleton") or {}).get("decision_form") == form]
+    committed_form = [e["id"] for e in own_committed if (e["skeleton"] or {}).get("decision_form") == form]
     shell = [c for c in live if form not in GENERIC_FORMS and pat and pat not in GENERIC_PATTERNS
              and (c.get("skeleton") or {}).get("answer_pattern") == pat]
-    if form and len(shell) >= 2:
+    if enforce_closed and form and form not in GENERIC_FORMS and len(committed_form) >= 2:
+        add("BLOCK", "skeleton.house_shell",
+            "decision form %s is already used by %d of our approved/submitted builds: reusing it again reads as a "
+            "house template" % (form, len(committed_form)), committed_form[:8],
+            "switch to a different decision form drawn from the domain's own decision (forecast with bands, bridge, "
+            "dial/ceiling, schedule, go/hold/stop, reconciled table, monitoring rule)")
+    elif enforce_closed and form and form not in GENERIC_FORMS and len(committed_form) >= 1 and len(live) >= 2:
+        add("BLOCK", "skeleton.house_shell",
+            "decision form %s is already on our approved/submitted build (%s) plus %d live builds: vary the frame "
+            "instead of repeating the same shell" % (form, ", ".join(committed_form), len(live) - len(committed_form)),
+            [c.get("task") for c in live][:8],
+            "switch to a different decision form and pack architecture")
+    elif form and len(shell) >= 2:
         add("BLOCK", "skeleton.house_shell", "decision form %s with answer pattern %s is on %d live builds: the "
             "client reads that shell on its third use as a house template" % (form, pat, len(shell)),
             [c.get("task") for c in shell][:8],
             "draw the decision form and the answer's shape from the decision's own unit (a ranked list of causes, a "
             "timeline, a forecast with bands, a bridge that adds up, per-unit diagnoses, a monitoring rule)")
+    elif enforce_closed and form and form not in GENERIC_FORMS and len(live) >= 3:
+        add("BLOCK", "skeleton.house_shell",
+            "non-generic decision form %s is already on %d live builds (even with generic answer_pattern %s): "
+            "the client flags repeated house shells" % (form, len(live), pat),
+            [c.get("task") for c in live][:8],
+            "switch to an under-used decision form")
     elif form and len(live) >= 4:
         add("WARN", "skeleton.house_shell", "decision form %s is on %d live builds; vary it where the decision allows"
             % (form, len(live)), [c.get("task") for c in live][:8])
@@ -475,14 +613,15 @@ def cmd_selftest():
         if not sk:
             continue
         probe = {"task": "probe_selftest", "architecture": 1, "skeleton": sk}
-        blocks = [f for f in findings(probe, [c for c in allc if c.get("task") != task]) if f["level"] == "BLOCK"]
+        blocks = [f for f in findings(probe, [c for c in allc if c.get("task") != task], enforce_closed=False)
+                  if f["level"] == "BLOCK"]
         good = {f["rule"] for f in blocks} == expected.get(label.split(" (")[0], set())
         ok &= good
         note = " as a new draw (an overlap the client's corpus holds)" if blocks else " as a new draw meets no skeleton BLOCK"
         print("  %s  %-58s %s" % ("PASS" if good else "FAIL", label + note,
               "; ".join(f["rule"] + ": " + f["msg"][:90] for f in blocks) if blocks else "no BLOCK"))
-    # Every handbook example passes as a new draw against the corpus minus itself, with every rule on, but for the
-    # overlaps in `expected`: the guard must never refuse what the client accepts.
+    # Every handbook example passes as a new draw against the corpus minus itself on historical structural rules
+    # (enforce_closed=False because those examples are what populated the closed list).
     global load_library
     base_lib = load_library()
     print("the client's accepted examples (the handbook's 17, the review guide's 2), each as a new draw against the rest:")
@@ -493,7 +632,7 @@ def cmd_selftest():
         load_library = (lambda rest=rest: rest)
         try:
             probe = {"task": "probe_" + re.sub(r"\W", "_", e["id"]), "architecture": 1, "skeleton": e["skeleton"]}
-            blocks = [f for f in findings(probe, allc) if f["level"] == "BLOCK"]
+            blocks = [f for f in findings(probe, allc, enforce_closed=False) if f["level"] == "BLOCK"]
         finally:
             load_library = _load_library_file
         rules = {f["rule"] for f in blocks}
@@ -503,41 +642,94 @@ def cmd_selftest():
             print("  %s  %-58s %s" % ("PASS" if good else "FAIL", e["id"] + (" (an overlap the client's corpus holds)" if rules else ""),
                   "; ".join(sorted(rules)) or "no BLOCK"))
     print("  %s  every other accepted example clears as a new draw" % ("PASS" if ok else "FAIL"))
-    # A plain forecast with lessons no task on file uses passes: the guard never refuses a form for being common.
+    # Closed-list and own-approved regression tests (enforce_closed=True):
+    # 1) ag_task12, task38, and task22 must all BLOCK on closed strategies / own approved method reuse / house shell.
+    print("closed-strategy and duplicate regression checks (2026-12-11 client 55-strategy list + James per-step ruling):")
+    for tname, must_have in (("ag_task12", {"skeleton.closed_strategy", "skeleton.own_approved_lesson", "skeleton.house_shell"}),
+                             ("task38", {"skeleton.closed_strategy", "skeleton.own_approved_lesson", "skeleton.house_shell"}),
+                             ("task22", {"skeleton.closed_strategy", "skeleton.own_approved_lesson"})):
+        c = cards.get(tname)
+        if not c:
+            continue
+        blocks = {f["rule"] for f in findings(c, allc, enforce_closed=True) if f["level"] == "BLOCK"}
+        good = must_have <= blocks
+        ok &= good
+        print("  %s  %-58s got %s" % ("PASS" if good else "FAIL", "%s blocked on %s" % (tname, ", ".join(sorted(must_have))),
+              ", ".join(sorted(blocks)) or "none"))
+    # 2) A plain forecast with genuinely open, non-closed, non-own-approved lessons passes with 0 BLOCK.
     vocab = load_vocab()
+    closed = load_closed()
+    fam_of = closed["fam_of"]
+    by_key = closed["by_key"]
+    pstat = pipeline_statuses()
     teach = library_entries() + entries_from_cards(allc)
-    fresh = [les for les in vocab["lessons"] if not carriers(les, teach)][:3]
+    own_fams = set()
+    for e in entries_from_cards(allc):
+        if not e["lineage"] and (e["status"] == "approved" or pstat.get(e["task"]) in ("APPROVED", "SUBMITTED")):
+            for cl in (e["skeleton"].get("lessons") or []):
+                own_fams.add(fam_of.get(cl, cl))
+    fresh = [les for les in vocab["lessons"]
+             if not carriers(les, teach) and les not in by_key and fam_of.get(les, les) not in own_fams][:3]
     probe = {"task": "probe_forecast", "architecture": 1, "skeleton": {
         "decision_form": "forecast_figure_with_range", "answer_pattern": "robust_call_figures_graded", "lessons": fresh,
         "mechanisms": ["probe_mechanism"], "detection": ["second_source_at_other_grain"],
         "moves": ["simulate_with_fitted_inputs"], "file_roles": ["primary_record", "second_grain_source", "schedule_or_plan"]}}
-    blocks = [f for f in findings(probe, allc) if f["level"] == "BLOCK"]
-    good = bool(fresh) and not blocks
+    blocks = [f for f in findings(probe, allc, enforce_closed=True) if f["level"] == "BLOCK"]
+    good = len(fresh) == 3 and not blocks
     ok &= good
-    print("  %s  %-58s %s" % ("PASS" if good else "FAIL", "a plain forecast with untaught lessons (%s)" % ", ".join(fresh),
+    print("  %s  %-58s %s" % ("PASS" if good else "FAIL", "fresh open draw (%s)" % ", ".join(fresh),
           "no BLOCK" if not blocks else "; ".join(f["rule"] for f in blocks)))
     print("SELFTEST %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
 
 def cmd_open():
-    """The open menu for a draw: every lesson that no accepted client task or approved build teaches, with the live
-    builds of ours that already lean on it."""
+    """The genuinely open menu for a draw: lessons NOT on the client's 55-strategy closed list, NOT taught by
+    accepted client tasks, and NOT already used (by key or synonym family) in our own approved/submitted builds."""
     vocab = load_vocab()
     cards = load_cards()
+    closed = load_closed()
+    pstat = pipeline_statuses()
+    by_key = closed["by_key"]
+    fam_of = closed["fam_of"]
     teach = library_entries() + [e for e in entries_from_cards(cards) if e.get("status") in TEACHING]
+    own_fams = set()
+    for e in entries_from_cards(cards):
+        if not e["lineage"] and (e["status"] == "approved" or pstat.get(e["task"]) in ("APPROVED", "SUBMITTED")):
+            for cl in (e["skeleton"].get("lessons") or []):
+                own_fams.add(fam_of.get(cl, cl))
     live = {}
     for c in cards:
+        if c.get("architecture_spent") or pstat.get(c.get("task")) in ("RETIRED", "RETURNED"):
+            continue
         for les in ((c.get("skeleton") or {}).get("lessons") or []):
             live.setdefault(les, []).append("%s v%s" % (c.get("task"), arch_num(c.get("architecture"))))
     rows = [(len(live.get(les, [])), les) for les in vocab["lessons"]
-            if not carriers(les, teach)]
+            if not carriers(les, teach) and les not in by_key and fam_of.get(les, les) not in own_fams]
     rows.sort()
-    print("open lessons (taught by no accepted task), least used by our live builds first:")
+    print("genuinely open lessons (off the 55-strategy closed list, untaught, and unused by our approved/submitted builds):")
     for n, les in rows:
         print("  %-42s %s%s" % (les, vocab["lessons"][les][:150],
                                 ("   [ours: " + ", ".join(live[les][:4]) + "]") if n else ""))
-    print("%d open of %d lessons. A lesson here is a prompt for a judgment built from the world's own records, never a chain." % (len(rows), len(vocab["lessons"])))
+    print("%d genuinely open of %d lessons (%d vocab keys mapped to the 55 closed strategies). "
+          "Per James (2026-12-11), every independent step must turn on an open lesson." % (len(rows), len(vocab["lessons"]), len(by_key)))
+    return 0
+
+
+def cmd_closed():
+    """Print the client's 55 closed Overused Stumping Strategies, their mapped vocab keys, and closed settings."""
+    closed = load_closed()
+    print("Client Overused Stumping Strategies (as of %s): %d closed strategies" % (closed["as_of"], len(closed["strategies"])))
+    print("Rule (James, Handshake AI, 2026-12-11): NO independent step may rely on any closed strategy to decide that step.\n")
+    for s in closed["strategies"]:
+        keys = ", ".join(s.get("lesson_keys") or []) or "(text/design check)"
+        print("  %-5s (%2d tasks) %-66s [%s]" % (s["id"], s["accepted_tasks"], s["title"][:66], keys))
+    print("\nClosed settings:")
+    for cs in closed["closed_settings"]:
+        print("  %-5s %s (keywords: %s)" % (cs["id"], cs["title"], ", ".join(cs["keywords"])))
+    print("\nSynonym families enforced against our approved/submitted builds:")
+    for fam, keys in sorted(closed["families"].items()):
+        print("  %-32s %s" % (fam, ", ".join(keys)))
     return 0
 
 
@@ -548,6 +740,8 @@ def main(argv):
     cmd = argv[0]
     if cmd == "open":
         return cmd_open()
+    if cmd == "closed":
+        return cmd_closed()
     if cmd == "check" and len(argv) > 1:
         return cmd_check(argv[1])
     if cmd == "lessons":

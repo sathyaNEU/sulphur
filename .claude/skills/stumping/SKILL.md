@@ -183,13 +183,19 @@ and it runs across the data the way the process makes it; a constructed factor o
 
 ## 7. The draw, fast
 
-1. **The card.** `guard.py recent`, `coverage`, `mechanisms --objective <analysis type>` and `slots`;
-   `skeleton.py lessons --min 2` (a lesson already taught twice never decides the chain); the card's skeleton
-   (decision form, lessons with the deciding one first, detection, moves, file roles, answer pattern) through
-   `skeleton.py check` to no BLOCK; `guard.py check`, then `register`; people from `guard.py names`.
-2. **The library.** Write the decision as a threshold and its estimate as two to four layers (a product or a sum),
-   each owned by a different file; take two or three hard steps from the library's menu or the open dimensions, each
-   where this world's process produces it, from different families (the library's generator recipe).
+1. **The card and originality screen.** Run `skeleton.py open`, `skeleton.py closed`, `guard.py audit-queue`,
+   `guard.py recent`, `coverage`, `mechanisms --objective <analysis type>`, and `slots`. Every independent hard step
+   must turn on a genuinely **open** lesson (off the 55-strategy closed list in
+   `guidelines/client/overused-stumping-strategies-2026-12-11.md`, and off every method family already used in our
+   approved or submitted builds): per James (Handshake AI, 2026-12-11), because every independent step feeds the
+   decision, **no independent step may rely on an overused strategy to decide whether that step passes or fails**.
+   Vary the task frame from our approved tasks: do not default to 5 to 8 hyphenated regional units ranked across 3
+   summed channels under a 2027 Standard/Charter PDF, legacy crosswalk, `DRAFT_2026` 2027 plan XLSX, and `Step1/2/3`
+   workbook (`guard.py surface` and `guard.py heart` BLOCK at 4 or more of those 6 tells). Run the card (with `drawn`
+   set) through `skeleton.py check` and `guard.py check` to 0 BLOCK, then `register`; people from `guard.py names`.
+2. **The library.** Write the decision in a form native to this domain (avoid repeating `ranked_list_under_cap` or any
+   saturated house shell); take two or three independent hard steps strictly from `skeleton.py open` or the open
+   dimensions, each where this world's process produces it, on disjoint files and axes.
 3. **Screen three candidates** through `references/stump-screen.md` (including the 90-minute JAX/SciPy solver test, item
    23), and build a **Level 5** core (three independent ALL-HARD steps, target score `< 40`, `<= 35` with two missed +
    call) with its margin designed in.

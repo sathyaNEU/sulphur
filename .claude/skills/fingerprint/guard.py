@@ -464,6 +464,8 @@ def validate_card(c, vocab, strict=False):
     if not ((c.get("world") or {}).get("geography") or "").strip():
         errs.append("world.geography is empty")
     if strict:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(c.get("drawn") or "")):
+            errs.append("drawn is missing or not YYYY-MM-DD (required so date-gated duplicate checks cannot be skipped)")
         if not c.get("gap"):
             errs.append("gap is empty: a draw names its decisive gap")
         if not (first(c.get("pattern")) or first(c.get("generators"))):
@@ -546,6 +548,9 @@ def check(cand, cards, vocab, status=None):
     def tasks(cs):
         return [label(c) + (" [%s]" % status.get(c.get("task")) if status.get(c.get("task")) else "") for c in cs]
 
+    # A card missing `drawn` is treated as newest (never empty string) so date-gated checks cannot be skipped.
+    drawn_eff = cand.get("drawn") or "9999-99-99"
+
     # Legality, which is spec rather than taste.
     if cand.get("domain") not in (LIVE_DOMAINS or []):
         add("BLOCK", "legal.domain", "domain %r is not a domain in vocab.json" % cand.get("domain"),
@@ -556,7 +561,7 @@ def check(cand, cards, vocab, status=None):
             fix="name the client domain it sits in: %s" % ", ".join(house[cand.get("domain")]["maps_to"]))
     # The two layers (client two-layer task design): every new draw names its Layer 2 family and pattern
     # and its Layer 1 techniques, and the same pattern on the same data structure is a duplicate.
-    if (cand.get("drawn") or "") >= "2026-10-11":
+    if drawn_eff >= "2026-10-11":
         missing = [f for f in ("layer2_family", "layer2_pattern", "layer1") if not cand.get(f)]
         if missing:
             add("BLOCK", "two_layer.fields", "the card does not name %s" % ", ".join(missing),
@@ -564,7 +569,7 @@ def check(cand, cards, vocab, status=None):
     # The three rules (client update, October 2026): the task really uses its domain, it has both layers, and
     # the step that decides the answer is analytical. A planted defect, decoy or hidden rule, a data-semantics
     # reading and a stated-rule application may sit in a task as lower rungs, never as the decisive stump.
-    if (cand.get("drawn") or "") >= THREE_RULES_FROM:
+    if drawn_eff >= THREE_RULES_FROM:
         sc = cand.get("stump_class")
         if not sc:
             add("BLOCK", "three_rules.class", "the card does not classify its decisive step (stump_class)", [],
@@ -615,7 +620,7 @@ def check(cand, cards, vocab, status=None):
     # Difficulty throughout (client bar of 2026-11-09): the card names the answer shape, where the weight sits and
     # the chain of areas its results run through; a chain repeated in the same order with the same answer shape is
     # a template ("A lesson can come back in a new task. A structure cannot."), and the weight and the shape rotate.
-    if (cand.get("drawn") or "") >= THROUGHOUT_FROM:
+    if drawn_eff >= THROUGHOUT_FROM:
         sig = list(cand.get("chain_signature") or [])
         for f, what in (("answer_shape", "one of the fourteen answer shapes in vocab.json"),
                         ("weight", "where the weight of the work sits, one of the eleven in vocab.json")):
@@ -1483,8 +1488,197 @@ def cmd_heart(args):
     if worst >= BLOCK_SIM and not any(f["rule"] == "driver.text" for f in findings):
         print("BLOCK  heart text similarity %.2f at or above %.2f" % (worst, BLOCK_SIM))
         v = "BLOCK"
+    frame_rc = house_frame_report(cand.get("task"), cand)
+    if frame_rc:
+        v = "BLOCK"
     print("\nHEART VERDICT: %s" % v)
     return 1 if v == "BLOCK" else 0
+
+
+def _xlsx_sheet_names(zbytes):
+    import io
+    import xml.etree.ElementTree as ET
+    import zipfile
+    try:
+        with zipfile.ZipFile(io.BytesIO(zbytes)) as xz:
+            root = ET.fromstring(xz.read("xl/workbook.xml"))
+            ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+            return [s.attrib.get("name", "") for s in root.findall(".//m:sheet", ns)]
+    except Exception:
+        return []
+
+
+def _xlsx_has_text(zbytes, needle):
+    import io
+    import zipfile
+    try:
+        needle_b = needle.encode("utf-8")
+        with zipfile.ZipFile(io.BytesIO(zbytes)) as xz:
+            for name in xz.namelist():
+                if name.endswith(".xml") and needle_b in xz.read(name):
+                    return True
+    except Exception:
+        pass
+    return False
+
+
+def house_frame_audit(task_name, cand=None):
+    """Detect the recurring house-template pack/workbook/prompt frame flagged by client Duplicate reviews
+    (ag_task10 / ag_task5 accepted; ag_task12 / task38 bounced for reusing the same frame):
+      1. 5 to 9 hyphenated regional/unit codes (XXXX-YYYY or XXX-NN)
+      2. 2027 governing Standard / Charter / Manual PDF
+      3. Legacy code crosswalk file or workbook sheet
+      4. 2027 plan / schedule / tariff / policy XLSX (with DRAFT_2026 supersession or alongside 2027 standard)
+      5. Prompt asking per-unit/region/hub/zone breakdown across 3 rates/channels/streams for 2027
+      6. Golden XLSX using the repeated Step1/Step2/Step3 + Falsification/Variant tab scaffold
+    Returns (findings_list, signals_list)."""
+    import zipfile
+    tdir = REPO / task_name
+    if not tdir.is_dir():
+        return [], []
+    # Gather input files from target/ or target.zip
+    target_names = []
+    target_xlsx = []
+    t_sub = tdir / "target"
+    t_zip = tdir / "target.zip"
+    if t_sub.is_dir():
+        for p in sorted(t_sub.rglob("*")):
+            if p.is_file():
+                rel = p.relative_to(t_sub).as_posix()
+                target_names.append(rel)
+                if rel.lower().endswith(".xlsx"):
+                    try:
+                        target_xlsx.append((rel, p.read_bytes()))
+                    except Exception:
+                        pass
+    elif t_zip.is_file():
+        try:
+            with zipfile.ZipFile(t_zip) as z:
+                for name in sorted(z.namelist()):
+                    if name.endswith("/"):
+                        continue
+                    target_names.append(name)
+                    if name.lower().endswith(".xlsx"):
+                        target_xlsx.append((name, z.read(name)))
+        except Exception:
+            pass
+    # Gather golden xlsx tabs from golden/ or golden.zip
+    golden_sheets = []
+    g_sub = tdir / "golden"
+    g_zip = tdir / "golden.zip"
+    if g_sub.is_dir():
+        for p in sorted(g_sub.rglob("*.xlsx")):
+            try:
+                golden_sheets.extend(_xlsx_sheet_names(p.read_bytes()))
+            except Exception:
+                pass
+    elif g_zip.is_file():
+        try:
+            with zipfile.ZipFile(g_zip) as z:
+                for name in sorted(z.namelist()):
+                    if name.lower().endswith(".xlsx"):
+                        golden_sheets.extend(_xlsx_sheet_names(z.read(name)))
+        except Exception:
+            pass
+    if not target_names and not golden_sheets:
+        return [], []
+
+    prompt_txt = (tdir / "prompt.txt").read_text(errors="ignore") if (tdir / "prompt.txt").is_file() else ""
+    sub_txt = (tdir / "submission.md").read_text(errors="ignore") if (tdir / "submission.md").is_file() else ""
+    card_txt = json.dumps(cand or {})
+    signals = []
+
+    # 1. 5 to 9 hyphenated unit codes (e.g. SLAS-HAUL, BORD-NAQ, ODE-FYN, PUMP-02, EHV-BRAB)
+    code_hits = set(re.findall(r"\b[A-Z]{3,5}-[A-Z0-9]{2,5}\b", prompt_txt + "\n" + sub_txt[:3500] + "\n" + card_txt))
+    code_hits = {c for c in code_hits if not re.fullmatch(r"(?:ISO|AFS|USD|EUR|PLN|DKK|SEK|NZD|CAD|NOK|GBP|CHF|AUD|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|CSV|PDF|XLSX|PPTX|DRAFT|FINAL|BIND|STEP|ARCH|SEED|KPR|ALCO|LCR|AML|EUE|FFR|ACPU|MMPP|CTMC|LOCF|SCADA|AIC|BIC|MAE|RMSE|WLS|OLS|GLM|MLE|IPCW|AIPW|LGD|EAD|ROAC|SII|KPI|EHS|MES|SKU|PLC|IMU|CMMS|OEM|API|SQL|ETL|SLA|HQ|IT|N|V|R|L|S|F|G|C|Q|H)\d*-[A-Z0-9]+", c)}
+    if len(code_hits) >= 5:
+        signals.append("regional_hyphen_codes(%d: %s)" % (len(code_hits), ", ".join(sorted(code_hits)[:5])))
+
+    # 2. 2027 governing Standard / Charter / Manual PDF
+    std_pdfs = [n for n in target_names if n.lower().endswith(".pdf") and "2027" in n
+                and any(w in n.lower() for w in ("standard", "charter", "manual", "policy", "protocol"))]
+    if std_pdfs:
+        signals.append("2027_standard_pdf(%s)" % std_pdfs[0])
+
+    # 3. Legacy code crosswalk file or workbook sheet
+    has_crosswalk = any("crosswalk" in n.lower() for n in target_names)
+    crosswalk_src = [n for n in target_names if "crosswalk" in n.lower()]
+    for xname, xb in target_xlsx:
+        for sh in _xlsx_sheet_names(xb):
+            if "crosswalk" in sh.lower():
+                has_crosswalk = True
+                crosswalk_src.append("%s:%s" % (xname, sh))
+    if has_crosswalk:
+        signals.append("legacy_crosswalk(%s)" % crosswalk_src[0])
+
+    # 4. 2027 plan / schedule / tariff / policy XLSX (especially with DRAFT_2026 supersession)
+    plan_xlsxs = [xname for xname, xb in target_xlsx if "2027" in xname
+                  and any(w in xname.lower() for w in ("plan", "schedule", "tariff", "policy", "transfer", "budget"))
+                  and not any(w in xname.lower() for w in ("hq", "headquarters", "lease", "overtime", "pool_car", "pallet"))]
+    draft_2026 = any(_xlsx_has_text(xb, "DRAFT_2026") for xname, xb in target_xlsx if xname in plan_xlsxs)
+    if plan_xlsxs and (draft_2026 or std_pdfs):
+        signals.append("2027_plan_xlsx(%s%s)" % (plan_xlsxs[0], "+DRAFT_2026" if draft_2026 else ""))
+
+    # 5. Prompt asking per-unit/region/hub/zone 2027 breakdown across channels/rates/streams
+    pl = prompt_txt.lower()
+    if ("2027" in pl
+            and any(w in pl for w in ("each region", "each book", "each hub", "each zone", "each cell", "each portfolio", "regional "))
+            and any(w in pl for w in ("channel", "hurdle", "cap", "slate", "per vehicle", "rate", "stream", "tranche"))):
+        signals.append("per_unit_2027_rate_prompt")
+
+    # 6. Golden XLSX using repeated Step1/Step2/Step3 + Falsification/Variant tab scaffold
+    gl = [s.lower() for s in golden_sheets]
+    has_steps = (sum(1 for s in gl if re.search(r"(^|_)s(tep)?[123]_", s)) >= 3)
+    has_audit_tabs = any(w in s for s in gl for w in ("falsif", "variant", "sensitiv", "rival", "routes"))
+    if has_steps and has_audit_tabs:
+        signals.append("step123_audit_workbook(%d tabs)" % len(golden_sheets))
+
+    findings = []
+    # Check whether card is approved (never block already-approved builds retrospectively)
+    appr = skeleton.approved_set()
+    is_appr = bool(cand and (task_name, skeleton.arch_num(cand.get("architecture"))) in appr)
+    if not is_appr:
+        if len(signals) >= 4:
+            findings.append((
+                "BLOCK", "surface.house_template",
+                "pack matches %d/6 tells of our already-approved house template (ag_task10/ag_task5: regional units "
+                "x 3 channels + 2027 standard PDF + crosswalk + 2027 plan XLSX + Step1/2/3 audit workbook): %s"
+                % (len(signals), "; ".join(signals)),
+                "break the template before submitting: use a genuinely different decision frame, unit/time structure, "
+                "file architecture (avoid boilerplate 2027 Standard PDF + crosswalk + DRAFT_2026 plan XLSX), and domain-native workbook tabs"
+            ))
+        elif len(signals) == 3:
+            findings.append((
+                "WARN", "surface.house_template",
+                "pack matches 3/6 tells of our house template (%s); verify the frame reads genuinely distinct from ag_task10 and ag_task5"
+                % "; ".join(signals),
+                "vary file roles, decision structure, and workbook architecture"
+            ))
+        if has_crosswalk and cand:
+            roles = set(((cand.get("skeleton") or {}).get("file_roles") or []))
+            if roles and "crosswalk_or_migration_map" not in roles:
+                findings.append((
+                    "BLOCK", "surface.missing_file_role",
+                    "pack ships a crosswalk (%s) but card skeleton.file_roles omits crosswalk_or_migration_map" % crosswalk_src[0],
+                    "add crosswalk_or_migration_map honestly to skeleton.file_roles and re-run skeleton.py check"
+                ))
+    return findings, signals
+
+
+def house_frame_report(task_name, cand=None):
+    findings, signals = house_frame_audit(task_name, cand)
+    if not signals and not findings:
+        return 0
+    print("\n== HOUSE-TEMPLATE FRAME AUDIT (%s: %d/6 tells) ==" % (task_name, len(signals)))
+    if signals:
+        print("  tells: %s" % "; ".join(signals))
+    for lvl, rule, msg, fix in findings:
+        print("  %-5s %-24s %s" % (lvl, rule, msg))
+        if fix:
+            print("        fix: %s" % fix)
+    if not findings:
+        print("  PASS  frame does not repeat the approved ag_task10/ag_task5 assembly-line template")
+    return 1 if any(f[0] == "BLOCK" for f in findings) else 0
 
 
 def cmd_surface(args):
@@ -1497,7 +1691,44 @@ def cmd_surface(args):
         return r.returncode
     rc = subprocess.run([sys.executable, str(CLONE_FP), "screen", "--focus", t], cwd=str(REPO)).returncode
     print("\n== PEOPLE IN THE CUT PACK (generators introduce names the card never planned) ==")
-    return max(rc, people_report(t))
+    prc = people_report(t)
+    cards = load_cards()
+    cand = next((c for c in cards if c.get("task") == t), None)
+    frc = house_frame_report(t, cand)
+    return max(rc, prc, frc)
+
+
+def cmd_audit_queue(args):
+    """Audit every non-approved, non-retired live build in RUNS / READY / SUBMITTED against the 55 closed
+    strategies, own approved method reuse, house shells, and the 6-tell pack house-template screen."""
+    load_vocab()
+    sv = skeleton.load_vocab()
+    cards = load_cards()
+    pstat = skeleton.pipeline_statuses()
+    appr = skeleton.approved_set()
+    wanted = set(s.upper() for s in (args.status or ["RUNS", "READY", "SUBMITTED"]))
+    rows = []
+    for c in cards:
+        t = c.get("task")
+        st = pstat.get(t, "?")
+        if st not in wanted:
+            continue
+        if (t, skeleton.arch_num(c.get("architecture"))) in appr:
+            continue
+        sfind = [f for f in skeleton.findings(c, cards, vocab=sv, enforce_closed=True) if f["level"] == "BLOCK"]
+        ffind, sigs = house_frame_audit(t, c)
+        fblocks = [f for f in ffind if f[0] == "BLOCK"]
+        rules = sorted({f["rule"] for f in sfind} | {f[1] for f in fblocks})
+        ver = "BLOCK" if rules else ("WARN" if len(sigs) >= 3 else "CLEAR")
+        rows.append((0 if ver == "BLOCK" else (1 if ver == "WARN" else 2), st, t, ver, len(sigs), rules))
+    rows.sort()
+    print("Duplicate / closed-strategy risk audit across %s builds (%d total):\n" % ("/".join(sorted(wanted)), len(rows)))
+    for _, st, t, ver, ns, rules in rows:
+        print("  %-5s %-9s %-10s frame=%d/6  %s" % (ver, st, t, ns, ", ".join(rules) if rules else "ok"))
+    blocked = sum(1 for r in rows if r[3] == "BLOCK")
+    print("\nSummary: %d BLOCK, %d WARN, %d CLEAR" % (
+        blocked, sum(1 for r in rows if r[3] == "WARN"), sum(1 for r in rows if r[3] == "CLEAR")))
+    return 1 if blocked else 0
 
 
 def people_report(t):
@@ -1645,6 +1876,7 @@ def main():
     s = sub.add_parser("surface"); s.add_argument("task"); s.set_defaults(fn=cmd_surface)
     s = sub.add_parser("heart"); s.add_argument("task"); s.add_argument("--n", type=int, default=10)
     s.set_defaults(fn=cmd_heart)
+    s = sub.add_parser("audit-queue"); s.add_argument("--status", nargs="*"); s.set_defaults(fn=cmd_audit_queue)
     s = sub.add_parser("people"); s.add_argument("task", nargs="?"); s.add_argument("--refresh", action="store_true")
     s.set_defaults(fn=cmd_people)
     s = sub.add_parser("slots"); s.add_argument("terms", nargs="*"); s.add_argument("--driver", default="")

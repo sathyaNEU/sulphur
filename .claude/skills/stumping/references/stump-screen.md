@@ -82,48 +82,67 @@ Every kept candidate answers yes to each line:
   size one value count shows (8); a response from natural step events too loose to pin (11); a split of flows that a
   gateway's net balance or a clock slice gives with no model (12).
 
-**Where to look first (proven to hold against frontier runs, aiming for score `< 40`):**
-- **Competing-risk / route pre-emption counterfactual traps (`L121`)**: discontinued exit route where naive row deletion
-  or exit-time conditioning passes balance checks while opposite-signed non-proportional duration hazards flip the call
-  once the exit is removed (contrast with status-quo Aalen-Johansen CIF `R133`, which frontier runs now solve on sight);
-- **Cross-file operational timelines dismissed as "context" (`L120`)**: audit locks, shift/policy calendars, staffing or
-  inspection-intensity regimes that silently modulate capture, reporting, or hazard homogeneity across time while 1D
-  workload surges mask raw calendar splits;
-- **Unconditional-vs-conditional cancellation (`L127`)**: historical balanced covariate means across units make pooled
-  unit-level checks agree within ~1 pp and hide a steep conditional interaction until forward policy levers diverge;
-- **Operational-time vs calendar-time re-indexing (`L126`)**: opposing throughput/capacity shifts break calendar-lag
-  extrapolations even when the solver spots the shift and retreats to grafting a historical tail ("do not manufacture a
-  factor"), whereas re-indexing onto process/operational completion stays strictly inside observed support;
-- **Hidden ongoing cohort attrition / stock leakage (`L125`, `L124`)**: active end-of-period rosters aged forward with
-  zero future exits even when the permanent historical register visibly holds departed members and no future turnover
-  schedule is filed;
-- **Structural breaks hidden inside high-AIC pooled parametric fits (`ag_task12 v3` Step 3, `L100`)**: pooled models
-  that beat simpler baselines on overall AIC while missing a sharp subgroup x calendar-time regime shift;
-- **Instruments with different blind spots, wrong conditioning / reverse-Bayes (`L86`), length-biased counts (`L97`),
-  joint-move cross-elasticities (`L118`), and lagged vs same-day clocks (`L115`)**.
+**Closed and refused at the screen (2026-12-11 client closed list + Fellow-ID non-reuse + house-template ban):**
+- **All 55 Overused Stumping Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`,
+  `skeleton.py closed`): per James (Handshake AI, 2026-12-11), because every independent step feeds the decision, **NO
+  independent step may rely on any closed strategy to decide whether that step passes or fails** (this explicitly
+  closes `immortal_time_exposure` / late entry OS-21, `survivor_selected_sample` / survivorship attrition OS-03,
+  `competing_risks` / `route_pre_emption` OS-19, `dependent_capture_channels` / `recording_completeness_by_group` /
+  `fieldwork_season_mix` OS-37/46/47, `old_basis_restated_to_target` OS-39, `open_follow_up_censoring` OS-15,
+  `length_biased_sampling` OS-06, `adverse_selection_into_option` OS-09, `extrapolation_beyond_observed_range` OS-52,
+  `non_parallel_pre_trend` OS-18, `projection_holds_moving_intermediate` OS-49, and every other card on the 55-strategy
+  page). A closed phenomenon may appear only as secondary texture inside a step whose own passing/failing determination
+  comes from an open lesson.
+- **Any method family already used in our own approved or submitted builds** (`corpus/approved.json`, checked by
+  `skeleton.own_approved_lesson`), including synonym tags (no repeating capture-recapture from `ag_task5`, competing
+  risks from `ag_task10`, live-roster survivor attrition from `ag_task5`, operational-time disposal development from
+  `ag_task10`, etc.).
+- **Closed settings**: wind farm direction-sector stops and their lost-energy calls (`OS` closed setting).
+- **Our spent house-template pack frame** (`surface.house_template` BLOCK at 4/6 tells): never default to 5 to 8
+  hyphenated regional codes (`XXXX-YYYY`) ranked/summed across 3 per-unit channels under a 2027 Standard/Charter PDF +
+  legacy code crosswalk + 2027 plan XLSX with `DRAFT_2026` rows + corporate HQ distractors + `Step1/2/3` audit workbook.
 
-## Transferable design lessons from approved 2026-12-07 builds (principles, never templates)
+**Where to look first (genuinely OPEN lessons from `skeleton.py open`, off the 55 closed strategies and off our approved builds):**
+- **Hidden-state continuous-time observation processes (`state_dependent_observation_intensity`)**: latent states
+  switching in continuous time while event-triggered reviews or inspections arrive at state-dependent rates (2-state
+  MMPP occupancy MLE, explicitly praised by client review on `task38` Step 3 as a strong new lesson); distinct from
+  static inverse-multiplicity weighting (`OS-06`);
+- **Opposite-signed unit-level cancellation (`customer_specific_response`)**: units responding in opposite directions
+  to a signed physical/economic driver from a separate table so pooled and per-group regressions cancel to zero until
+  the directional interaction is built from the second grain;
+- **Closed accounting/physical balance residuals (`conservation_residual_attribution`) & stock-flow draws
+  (`stock_flow_accounting`)**: an unobserved draw or loss recovered only as the residual of a conserved balance after
+  rebuilding internal storage/accumulation changes;
+- **Inverting a stored recording algorithm (`record_algorithm_inversion`)**: exception-only logging, rolling registers,
+  or billing-cycle cutoffs whose stored values are outputs of an algorithm that must be inverted unit by unit;
+- **Lagged unlabelled propagation (`leader_follower_spillover`) & reactivation pools (`stopped_units_return`)**:
+  unlabelled leader-follower lags across units, or stopped/dormant units returning at duration- and season-varying
+  hazards rather than exiting permanently;
+- **Flow/turnover vs standing stock (`turnover_not_stock_driver`) & cached/served state validity
+  (`served_state_outlives_source_failure`)**: costs/load driven by handoffs and churn rather than active stock, or
+  downstream exposures degraded according to entity-level refresh validity rather than upstream outage share;
+- **Network-adjusted local standards (`local_standards_linked_by_shared_raters`), anchored check readings
+  (`anchored_second_reading`), and inspection-reset cycles (`state_reset_at_inspection`)**;
+- **Irreversible-status error netting (`transitions_inflated_by_response_error`), noisy-label information scaling
+  (`noisy_label_information`), pre-trigger anticipation (`response_before_the_trigger`), secondary-channel spillover
+  past a cap (`second_channel_past_plateau`), and joint-move substitute cross-elasticities
+  (`joint_change_across_substitutes`)**.
 
-`ag_task10` v4 (Holistic Audit v6 score 5, run 1 `0.40`, approved 2026-12-10) and `ag_task5` v5 (score 5, run 1 `0.42`,
-approved 2026-12-10) both cleared client review on single-response runs. Their specific mechanisms and skeletons are now
-locked in `corpus/approved.json` and `shipped-ledger.md` and **must never be templated or reused**; carry forward only
-the four structural principles they proved:
+## Structural principles from approved 2026-12-07 builds (principles only, never templates)
 
-1. **Always build Level 5 (three independent hard steps) as crack-insurance.** In both approved builds, a strong run
-   cracked one hard step completely (`R133` in `ag_task10`, `R125` in `ag_task5`), yet both still landed under `0.50`
-   (`0.40` and `0.42`) and missed the call because the other two independent hard steps stayed strictly uncoupled,
-   necessary, and individually insufficient. A 2-hard-step draw would have jumped above `0.50` on that single crack.
-2. **Design for self-defeat via plausible default checks, not hidden facts.** In all four surviving losses (`L120`,
-   `L125`, `L126`, `L127`), the solver actually opened the right file and noticed the anomaly (departed register rows,
-   staffing/closure breaks, mid-term adjustment rows, safety calendar), then talked itself into a wrong default through
-   a reassuring check ("book averages differ by only 1 pp", "no 2027 forecast filter specified", "no future turnover
-   listed", "I did not manufacture a tail factor"). Build stumps where a surface check or conservative-extrapolation
-   habit actively reassures the wrong path while an out-of-time or cross-axis archive diagnostic refutes it.
-3. **Separate textbook status-quo estimation (reflex) from structural regime change (hard).** Status-quo competing-risks
-   CIF (`R133`) and explicit reset-clock piecewise regression (`R125`) are solved unprompted once clean inputs ship. Keep
-   every hard step anchored in a genuine structural shift, hidden flow, distorted clock/scale, or unrecorded-process
-   inversion native to the new domain rather than a textbook estimator applied to clean covariates.
-4. **Aim graded step items at the moving units, never flat controls.** Both approved builds avoided awarding partial
-   credit to unchanged control units where shortcuts accidentally sit inside band, keeping all graded bands `>= 3%` wide
-   across every defensible variant while enforcing zero construction tells.
+`ag_task10` v4 and `ag_task5` v5 both cleared client review on single-response runs. Their mechanisms, decision frames,
+and pack layouts are **spent and blocked from reuse** (`skeleton.own_approved_lesson`, `skeleton.house_shell`,
+`surface.house_template`); carry forward only four domain-free engineering principles:
+
+1. **Build Level 5 (three independent all-hard open steps) as crack-insurance.** Every hard step must turn on a
+   genuinely open lesson (`skeleton.py open`) so that even if a frontier run cracks one step, missing the other two plus
+   the call lands under `0.40` without relying on any closed strategy.
+2. **Design for self-defeat via plausible default checks, not hidden facts.** Build open-lesson stumps where a surface
+   check or conservative habit actively reassures the wrong path while a cross-axis archive diagnostic refutes it.
+3. **Separate textbook status-quo estimation (reflex) from structural inversion (hard).** Keep every hard step anchored
+   in a genuine hidden flow, observation-process inversion, conserved balance, or structural regime interaction native
+   to the new domain.
+4. **Aim graded step items at moving units with genuinely varied frames.** Keep all graded bands `>= 3%` wide across
+   defensible variants with zero construction tells, and derive the decision form, input file roles, and deliverable
+   structure freshly from the domain's real workflow.
 

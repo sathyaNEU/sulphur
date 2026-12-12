@@ -54,46 +54,63 @@ cleared by differentiation**:
   or fewer or the pair shares two, else WARN. Common forms and patterns (go or hold on a figure, a forecast with its
   range, rank and name one) identify nothing on their own.
 - **The slot's own lineage**: severity 1 or 2 BLOCKs, so a landed scaffold is never re-pointed.
-- **A lesson taught twice** (by the client's accepted tasks and our approved builds, `corpus/approved.json`) BLOCKs as
-  the deciding lesson of a one- or two-lesson chain, or in more than half a chain; else it WARNs, as does a lesson on
-  two of our live builds.
-- **The house shell**: a specific form with a specific pattern on two live builds BLOCKs; a form on four WARNs. A card
-  registered before `skeleton.RULE_FROM` meets these rules as WARN; one with no skeleton BLOCKs.
+- **The 55 closed Overused Stumping Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`,
+  `corpus/closed_strategies.json`): per James (Handshake AI, 2026-12-11), every independent step feeds the decision, so
+  **NO independent step may rely on any of the 55 closed strategies to decide whether that step passes or fails**. Every
+  entry in `skeleton.lessons` that maps to the 55 closed strategies BLOCKs (`skeleton.closed_strategy`). A closed
+  phenomenon may appear only as non-deciding texture inside a step whose own passing or failing determination comes from
+  an open lesson. Closed settings (wind farm direction-sector stops and lost-energy calls) also BLOCK
+  (`skeleton.closed_setting`).
+- **Own approved and submitted methods (including synonym families)**: reusing a lesson or synonym family already used
+  on any of our own approved (`corpus/approved.json`) or `SUBMITTED` (`pipeline.json`) builds BLOCKs
+  (`skeleton.own_approved_lesson`), because reviewers flag Fellow-ID method repeats across domains. Synonym families
+  (such as `survivor_selected_sample` + `attrition_from_age_structure_of_survivors`, `competing_risks` +
+  `route_pre_emption`, capture-recapture variants) ensure renaming a vocab key never hides a repeat.
+- **The house shell**: never neutered by `GENERIC_PATTERNS`. A non-generic `decision_form` already on two approved or
+  submitted builds, on one approved/submitted build plus another live build, or on three live builds BLOCKs
+  (`skeleton.house_shell`), as does a specific `(decision_form, answer_pattern)` pair on two live builds.
+- **A lesson taught twice** (by the client's accepted tasks and our approved builds) BLOCKs as the deciding lesson of a
+  one- or two-lesson chain, or in more than half a chain; else it WARNs, as does a synonym family on two live builds or
+  an in-flight `RUNS` build. A card registered before `skeleton.RULE_FROM` meets these rules as WARN; one with no
+  skeleton BLOCKs.
 
-The commands, all `python3 .claude/skills/fingerprint/skeleton.py ...`: `check <taskNN or scratch card>` (the
-element-by-element read), `lessons --min 2` (lessons already taught twice), `open` (lessons no accepted task teaches),
-`matrix` (every pair on file at 1 to 3) and `selftest`, which holds the rules to the client's readings of its five
-pairs (1, 2, 2, 3 and 3) and passes every approved build as a new draw (task2 v6, which the client published as
-handbook example 7, meets its own lessons there and is recorded as an overlap); change a rule only with it passing.
-Write the skeleton from the design note, never to pass: when two keys fit, take the one a reviewer holding both
-would use.
+The commands, all `python3 .claude/skills/fingerprint/skeleton.py ...`: `open` (genuinely open lessons off the
+55-strategy closed list and unused by our approved/submitted builds), `closed` (the 55 closed strategies, closed
+settings and synonym families), `check <taskNN or scratch card>` (the element-by-element read), `lessons --min 2`,
+`matrix` and `selftest`, which calibrates the client's five pairs (1, 2, 2, 3 and 3), verifies every approved pair stays
+apart, and regresses the closed-strategy and duplicate blocks (`ag_task12`, `task38`, `task22`); change a rule only with
+it passing. Write the skeleton from the design note, never to pass: when two keys fit, take the one a reviewer holding
+both would use.
 
 ## The procedure
 
-1. **Before choosing**: `guard.py recent`, `coverage`, `suggest` and `mechanisms --objective <o>` (every spent driver
-   there, lineage included). Then `slots` twice, on the candidate's mechanism nouns and on its setting nouns
-   (`--driver "<sentence>"` or terms): it greps every design note and `pipeline.json` for kills that never reached a
-   card. Read the `resume` line of every slot whose cell touches yours. A hit is not a repeat; read the line.
+1. **Before choosing**: run `skeleton.py open` (never pick any of the 55 closed strategies or any method family already
+   used in our approved/submitted builds), `guard.py recent`, `coverage`, `suggest`, `mechanisms --objective <o>`, and
+   `guard.py audit-queue`. Then `slots` twice, on the candidate's mechanism nouns and setting nouns.
 2. **When the draw is fixed**: personas only from `guard.py names --geo <geo> --seed <N>`. Fill a scratch card from
-   `guard.py new taskNN` with its skeleton, run `skeleton.py check`, then `guard.py check` and `register`. Clear every
-   BLOCK by redrawing its axis and answer each WARN in one note line (`--force` is the author's override, reason in
-   `notes`); commit the card at once with `DRAWN (taskNN)`.
+   `guard.py new taskNN` with `drawn` (`YYYY-MM-DD`, required in strict mode) and its honest `skeleton`, run
+   `skeleton.py check`, then `guard.py check` and `register`. Clear every BLOCK by redrawing its axis and answer each
+   WARN in one note line; commit the card at once with `DRAWN (taskNN)`.
 3. **The window moves**: the axis bans run against the last three live cards by filing time and `register` stamps it,
-   so `check` the registered card as the draw's last act and again before trusting a clear verdict at design.
+   so `check` the registered card as the draw's last act and again before trusting a clear verdict at design. Keep
+   `pipeline.json` statuses (`SUBMITTED`, `APPROVED`, `RETURNED`) and `corpus/approved.json` current immediately so no
+   logging lag blinds the next draw.
 4. **Re-root**: set `architecture_spent` on the old card the same day, move it into `lineage` with its fate, register.
-5. **After the cut**: `guard.py surface taskNN` (the clone screen's hard tells, persona names re-read off the pack) and
-   `guard.py heart taskNN` (`driver`, `driver_concrete` and `stump` against every driver, stump and ledger row, then the
-   full check); both run in `gates.py` and `/approve`. At submission, bring `answer`, `answer_source`, `spine.rows`,
-   `deliverables`, `opening_move` and `question_form` current; the ledger row is written at `APPROVED` only.
+5. **After the cut**: `guard.py surface taskNN` (clone-check mechanical screen, persona names, and the 6-tell
+   house-template frame audit + crosswalk file-role honesty check) and `guard.py heart taskNN` (`driver`,
+   `driver_concrete` and `stump` against every driver, stump and ledger row, the full card/skeleton check, and the
+   house-template frame audit); both run in `gates.py` and `/approve`. At submission, bring `answer`, `answer_source`,
+   `spine.rows`, `deliverables`, `opening_move` and `question_form` current; the ledger row and `corpus/approved.json`
+   entry are written at `APPROVED` immediately.
 
 ## What the guard decides
 
 BLOCK if any rule blocks, else WARN, else PASS; exit 1 on BLOCK. A `differentiation` line clears only the rules
-marked so, never an axis ban, a skeleton rule or a shell that repeats an approved build.
+marked so, never an axis ban, a skeleton rule, a house-template frame block or a shell that repeats an approved build.
 
 | Rule | Level | Against |
 |---|---|---|
-| `legal.*`, `three_rules.*`, `throughout.*` | BLOCK | the taxonomy (the task type serves the analysis type); a card missing `stump_class: analytical`, `analyst_test`, `domain_test`, `answer_shape`, `weight`, or a chain under four results or three areas |
+| `card`, `legal.*`, `three_rules.*`, `throughout.*` | BLOCK | missing `drawn` date (`YYYY-MM-DD`); the taxonomy (the task type serves the analysis type); missing `stump_class: analytical`, `analyst_test`, `domain_test`, `answer_shape`, `weight`, or a chain under four results or three areas |
 | `ban.pairing`, `.subdomain`, `.pattern`, `.calibration`, `.role`, `.artifact`, `.spine`, `.forum`, `.forcing_event`, `.org_family` | BLOCK | the last three live builds |
 | `ban.strategy` | WARN | the same stump strategy in the last three: vary where the hardness sits, never redraw a sound core for it |
 | `ban.shape`, `ban.weight`; `ban.answer_shape`; `ban.source` | BLOCK | the last two; the last one; the same real source dataset in the last three (else a WARN) |
@@ -101,7 +118,8 @@ marked so, never an axis ban, a skeleton rule or a shell that repeats an approve
 | `test.same_puzzle`, `test.same_driver` | BLOCK | gap, pattern and decision type (or Gate G) equal to one of the last twelve builds, lineage included |
 | `test.same_driver_older`, `test.same_puzzle_older`, `test.own_lineage`, `driver.text` | BLOCK unless differentiated | the same signature on an older build or the slot's lineage, or driver similarity 0.30 and up: each needs a `differentiation` line |
 | `shell.template`, `shell.lineage` | BLOCK | the prompt's shell and structural driver repeating an approved or delivered build; a re-root keeping a dead shell |
-| `skeleton.*` | as above | near copy, templated, variant, own lineage, lesson taught, house shell, missing or unknown keys |
+| `skeleton.closed_strategy`, `skeleton.closed_setting`, `skeleton.own_approved_lesson`, `skeleton.house_shell`, `skeleton.*` | BLOCK / WARN | any of the 55 closed strategies deciding an independent step, closed settings, reusing an approved/submitted method family, repeated non-generic house shell, near copy, templated, variant, own lineage, lesson taught |
+| `surface.house_template`, `surface.missing_file_role` | BLOCK | 4 or more of 6 recurring house-template pack/workbook/prompt tells (5+ hyphenated unit codes, 2027 standard/charter PDF, legacy crosswalk, 2027 plan XLSX with DRAFT_2026, per-unit 2027 3-channel prompt, Step1/2/3 + Falsification/Variant workbook tabs); or a shipped crosswalk omitted from `skeleton.file_roles` |
 | `people.*`, `tell.names` | BLOCK, else WARN | a reused full name, a first name in three builds, a surname in two, two personas sharing a name, a shared invented name |
 | `driver.near`, `shell.repeat`, `template.chain_near`, `overuse.*`, `repeat.*` | WARN | a near driver (0.12 to 0.30), a repeated shell, a near chain, axes spent across the corpus |
 

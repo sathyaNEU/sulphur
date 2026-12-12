@@ -187,7 +187,8 @@
   "outcome_carries_policy_under_review": "the recorded outcome already carries the policy being re-sized (a hedge, a rule or a treatment that was on), so the policy's own contribution is added back from its position record before the response is measured; the reported series' slope measures the remainder, not the response",
   "precision_at_the_grain_the_record_supports": "the call turns on an interval, so the precision is read at the finest grain the record honestly supports, over a lead-lag window the data choose and with errors robust to the dependence left over; a coarser grain kept for safety throws the information away and flags nothing",
   "forward_cost_at_current_terms": "a carrying cost is priced at the as-of book's market terms on the tenor it rolls at, not read off what the position happened to gain or lose over the history",
-  "joint_change_across_substitutes": "a change that moves every substitute's price at once is priced through cross-price responses identified where one moved at a time; own-price elasticities assume a cheaper substitute that no longer exists"
+  "joint_change_across_substitutes": "a change that moves every substitute's price at once is priced through cross-price responses identified where one moved at a time; own-price elasticities assume a cheaper substitute that no longer exists",
+  "state_dependent_observation_intensity": "unobserved latent states switch in continuous time while event-triggered reviews or inspections arrive at state-dependent rates, so raw visit shares, LOCF, inverse-multiplicity weights and non-informative Markov chains all converge to visit-weighted bias; true occupancy is recovered by jointly fitting state transitions and state-dependent observation intensities (e.g. a Markov-modulated Poisson process)"
  },
  "detections": {
   "naive_depends_on_what_it_should_not": "the naive figure moves with something it should be free of",

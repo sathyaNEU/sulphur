@@ -20,10 +20,12 @@ no Run 2 exists).
 
 Client text, which wins over any skill: `guidelines/client/guidelines-2026-12-07.md`,
 `batch-5-announcement-2026-12-07.md`, `deep-reasoning-2026-12-07.md`, `quality-checks/holistic-audit-v6-2026-12-07.md`,
-`quality-checks/input-files-2026-12-07.md`, `project-lead-review-2026-11-09.md`, and `review-guide-2026-12-08.md` (how
-the review reads a task, the pre-submit checklist, why tasks come back). **The example sources** are the handbook
-export `guidelines/client/examples-and-prompts-2026-12-08.md` (17 end-to-end examples, example prompts by domain
-group) and the review guide's two accepted examples (FX hedges, retail media), learned in
+`quality-checks/input-files-2026-12-07.md`, `project-lead-review-2026-11-09.md`, `review-guide-2026-12-08.md` (how
+the review reads a task, the pre-submit checklist, why tasks come back), and
+`overused-stumping-strategies-2026-12-11.md` (all 55 closed strategies, closed settings, and James's 2026-12-11 ruling
+that no independent step may rely on an overused strategy to decide whether that step passes or fails). **The example
+sources** are the handbook export `guidelines/client/examples-and-prompts-2026-12-08.md` (17 end-to-end examples,
+example prompts by domain group) and the review guide's two accepted examples (FX hedges, retail media), learned in
 `.claude/skills/stumping/references/client-examples-2026-12-08.md` (the stump library: read it before every draw;
 learn the move, never the task).
 
@@ -116,12 +118,17 @@ learn the move, never the task).
   clocks, re-keys) are reflex; when the pack ships the ingredients of the field's textbook chain, the whole chain is
   one reflex; no golden constant only the generator knows; a landed scaffold is never re-pointed.
 
-## Banned: one hidden or planted thing that flips the answer
+## Banned: one hidden or planted thing, closed strategies, or reused frames
 
 Rule application; data semantics (one field, clause, population or window read one way); a planted defect or decoy;
 a shallow hidden factor (a constructed confounder, subgroup or timing break one sentence makes routine, or one that
 sits only in the deciding units); a replay of a published figure; a single-fact surface stump; an unpinned ambiguity
-(two defensible readings with different answers); only one hard step.
+(two defensible readings with different answers); only one hard step; **any of the client's 55 closed Overused Stumping
+Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`, `skeleton.py closed`) deciding whether
+any independent step passes or fails (per James, Handshake AI, 2026-12-11, a closed strategy may appear only as
+non-deciding texture inside a step decided by a genuinely open lesson); closed settings (wind farm direction-sector
+stops); reusing any method family from our own approved or submitted builds (`skeleton.own_approved_lesson`); or
+reusing our approved house-template pack/workbook/prompt frame (`surface.house_template`).
 
 ## Data, deliverables, asks and answer blocks
 
