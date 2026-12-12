@@ -2888,6 +2888,30 @@
       "move": "once governing documents state independent worksheet rotation, joining 47,440 bracketed preliminary appraisals to 3 rotated opening-reference editions (WS_1=16, WS_2=42, WS_3=126), rejecting pooled interval MLE on 2024-25 to 2026 LL gains (+161.9 to +1732.1), fitting exact per-class 3-edition interval-censored LogNormal log-shift MLE (mu + lambda*ln(R/42) with constant sigma, recovering exact lambda_g = gamma_g with 0.00000000 NLL diff and identical F2 = 1.6612 pp RMSE), and proving that without an unanchored control arm relative worksheet shifts cannot statistically identify absolute severity location or (1 - gamma) variance compression; retires uncalibrated 3-arm anchoring (L136)",
       "source": "task6/runs/arch15_round1_run1.md (arch 15 platform response 1 pasted 2026-12-12)",
       "quote": "fit tied log-shift severity μ + λ ln(R/42) with constant σ across editions. WS_2 “Edition II Standard” at 42 €k was fixed as the primary neutral anchor because of its Standard Field Appraisal Form label... WS_2 is the primary neutral anchor. This is substantive analyst judgment, not statistically identified truth or causal audit of intake routing; relative worksheet shifts cannot identify absolute severity location."
+    },
+    {
+      "id": "R176",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "aggregating 26,242 transaction-grain lockbox wires to 864 desk-month cells, building a residual shortfall (face less cash, logged disputes, posted memos and seller rebate chargebacks) and recovering six portfolio-specific unlogged dilution rates by face-denominated no-intercept OLS on portfolio invoice-volume columns, then selecting portfolio-mix over two-group, desk and pooled specifications by a filed held-out error rule on three splits; retires unmetered_component when the residual identity is closed by the shipped files",
+      "source": "ag_task12/runs/arch8_run1.md (arch 8 platform response 1 pasted 2026-12-12)",
+      "quote": "Residual k = face - cash - logged dispute - posted memo - seller rebate chargeback ... Rates per portfolio came from face-denominated OLS of residual k on the six portfolio invoice-volume columns, no intercept (864 cells, loss of 6 df)."
+    },
+    {
+      "id": "R177",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "screening all 18 anchor-buyer stress indices at lags 0 to 5 per book on a balanced 96-month x 6-facility spread panel, finding error collapse at a book-specific lag and anchor pair (in-sample RMSE about 18 to 21 bps against at least 150 bps elsewhere) and projecting FY28 spreads with realized then scheduled stress at the fitted offsets; retires leader_follower_spillover when the leader series are shipped and the lag set is small",
+      "source": "ag_task12/runs/arch8_run1.md (arch 8 platform response 1 pasted 2026-12-12)",
+      "quote": "I screened all 18 anchors x lags 0-5 per book. Spread error collapsed only at a book-specific lag with two anchors: CHEM lag 3 anchors 04/11 (in-sample RMSE 21.005 bps versus at least 150.163 at other lags)"
+    },
+    {
+      "id": "R178",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "fitting a Gamma-Gamma pool-frailty model by pooled MLE over 2,400 pool-quarters per book with zero censoring, validating against independent-gamma and lognormal rivals on a held-out pool size, and pricing E[min(L_block, d)] at the contractual tranche block by quadrature over the frailty with a Monte Carlo cross-check, while disclosing the independent-pool stitching reading as the call-flipping alternative; defeats L135 (now 1-for-3)",
+      "source": "ag_task12/runs/arch8_run1.md (arch 8 platform response 1 pasted 2026-12-12)",
+      "quote": "Conditional on F, tranche loss L is Gamma with shape A = k x B_eff ... integrated over F by 7,000-node log-F quadrature, I obtained E[min(L_block, 5.90%)]"
     }
   ]
 }

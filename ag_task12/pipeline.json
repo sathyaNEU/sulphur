@@ -1,9 +1,9 @@
 {
   "task": "ag_task12",
   "architecture": 8,
-  "stage": 5,
-  "stage_name": "ready",
-  "status": "READY",
+  "stage": 6,
+  "stage_name": "runs",
+  "status": "RUNS",
   "domain": "banking-credit-financial-risk",
   "subdomain": "expected-credit-loss-provisioning",
   "analysis_type": "opportunity-sizing-decision",
@@ -44,14 +44,18 @@
   },
   "runs": {
     "single_response": true,
-    "files": [],
-    "run_files_supplied": false,
-    "scores": {},
+    "files": [
+      "runs/arch8_run1.md"
+    ],
+    "run_files_supplied": true,
+    "scores": {
+      "run1": "about 100 counterfactual (call and all 3 steps made)"
+    },
     "history": [],
     "void": []
   },
   "holistic": [],
-  "resume": "Stage 5 READY (architecture 8): NO LEAK (isolated leak-reader) + DETERMINISTIC (determinism-judge, all 4 FIX_NOW submission.md polish items applied with frozen prompt/target/golden MD5s, Part D ALL 3 STEPS CLEAR of OS-01..OS-55), 391/391 figures, 0 FAIL across all gates, 0 FAIL / 0 WARN containers, CLEAR READY in audit-queue. Ready for author voice rewrite and platform upload.",
+  "resume": "Stage 6 RUNS (architecture 8): Response 1 made the call and all 3 steps (R176-R178); route REDESIGN to architecture 9.",
   "v7_archived": {
     "date": "2026-12-12",
     "architecture": 7,
