@@ -3,8 +3,10 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "deposit-liquidity-behaviour",
   "objective": "forecasting",
-  "status": "RUNS",
-  "stage": 6,
+  "status": "APPROVED",
+  "stage": 7,
+  "approved": "2026-12-12",
+  "approval_source": "the author's report of 2026-12-12 (passed client review; in-house Holistic Audit v6 score 5, run 1 0.10, 3/3 hard steps missed)",
   "architecture": 1,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
@@ -154,5 +156,5 @@
     }
   ],
   "prompt_rewritten": false,
-  "resume": "Route SUBMIT: paste task39/submission.md blocks into the platform (with How is each model stumped? directly after Final Recommendation), share the platform rubric score once returned so we can set status SUBMITTED and push."
+  "resume": ""
 }
