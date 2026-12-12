@@ -1,17 +1,17 @@
 {
   "rubric": "v6",
   "steps": {
-    "step1": {
-      "title": "FY2027/28 Deployable Factoring Fee Revenue (CAD M)",
+    "Step1": {
+      "title": "FY2027/28 Net Collectible Fee Yield (CAD M)",
       "hard": true,
       "share": 25.0
     },
-    "step2": {
+    "Step2": {
       "title": "FY2027/28 Funded Carrying Charge (CAD M)",
       "hard": true,
       "share": 25.0
     },
-    "step3": {
+    "Step3": {
       "title": "FY2027/28 Expected Retained Stop-Loss Tranche ECL (CAD M)",
       "hard": true,
       "share": 25.0
@@ -20,244 +20,264 @@
   "results": [
     {
       "id": "R1",
-      "name": "FY2027/28 deployable factoring fee revenue",
+      "name": "FY2027/28 net collectible fee yield",
+      "step": "Step1",
       "graded_as": "Step 1 result",
-      "step": "step1",
-      "figure": "step1_golden",
+      "figure": "step1_golden_table",
       "depends": [],
-      "independent": "facility_daily_balances.csv, import_lc_schedules.csv, fy28_facility_lc_plan.csv",
+      "independent": "factoring_fee_ledger.csv, bank_lockbox_clearings.csv, seller_reserve_settlements.csv, fy28_portfolio_turnover_plan.csv",
       "golden": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
+        "CORE_DISC": 42.422555,
+        "FOOD_DIST": 42.625044,
+        "CHEM_PROC": 44.325806,
+        "MED_EQUIP": 77.743505,
+        "TRANS_FRT": 49.638372,
+        "INDL_CONF": 48.0061
       },
       "bands": {
         "CORE_DISC": [
-          39.08,
-          41.49
+          41.1499,
+          43.6952
         ],
-        "XBDR_EXPT": [
-          48.22,
-          51.2
+        "FOOD_DIST": [
+          41.3463,
+          43.9038
+        ],
+        "CHEM_PROC": [
+          42.996,
+          45.6556
+        ],
+        "MED_EQUIP": [
+          75.4112,
+          80.0758
+        ],
+        "TRANS_FRT": [
+          48.1492,
+          51.1275
         ],
         "INDL_CONF": [
-          63.24,
-          67.15
+          46.5659,
+          49.4463
         ]
       },
-      "precedent": [
-        "L134",
-        "L09",
-        "L28",
-        "N38"
-      ],
       "passes": {
         "quick": {
-          "CORE_DISC": 43.736,
-          "XBDR_EXPT": 63.327,
-          "INDL_CONF": 78.439
+          "CORE_DISC": 44.4285,
+          "FOOD_DIST": 56.7312,
+          "CHEM_PROC": 54.9294,
+          "MED_EQUIP": 88.7914,
+          "TRANS_FRT": 53.5039,
+          "INDL_CONF": 51.3824
         },
         "careful": {
-          "CORE_DISC": 43.736,
-          "XBDR_EXPT": 63.327,
-          "INDL_CONF": 78.439
+          "CORE_DISC": 44.4285,
+          "FOOD_DIST": 56.7312,
+          "CHEM_PROC": 54.9294,
+          "MED_EQUIP": 88.7914,
+          "TRANS_FRT": 53.5039,
+          "INDL_CONF": 51.3824
         },
         "thorough": {
-          "CORE_DISC": 40.284,
-          "XBDR_EXPT": 49.712,
-          "INDL_CONF": 65.192
+          "CORE_DISC": 42.422555,
+          "FOOD_DIST": 42.625044,
+          "CHEM_PROC": 44.325806,
+          "MED_EQUIP": 77.743505,
+          "TRANS_FRT": 49.638372,
+          "INDL_CONF": 48.0061
         }
-      }
+      },
+      "precedent": [
+        "L130",
+        "L114",
+        "L107",
+        "L136",
+        "L137",
+        "N21"
+      ]
     },
     {
       "id": "R2",
       "name": "FY2027/28 funded carrying charge",
+      "step": "Step2",
       "graded_as": "Step 2 result",
-      "step": "step2",
-      "figure": "step2_golden",
+      "figure": "step2_golden_table",
       "depends": [],
-      "independent": "syndicated_facility_quotes.csv, syndicate_facilities_register.csv, buyout_legacy_spread_quotes.csv, fy28_buyout_funding_schedules.csv",
+      "independent": "portfolio_funding_carry_monthly.csv, canadian_anchor_buyer_credit_monitor.csv, fy28_buyout_funding_schedules.csv",
       "golden": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
+        "CORE_DISC": 8.381024,
+        "FOOD_DIST": 14.604192,
+        "CHEM_PROC": 18.896976,
+        "MED_EQUIP": 46.84354,
+        "TRANS_FRT": 19.279634,
+        "INDL_CONF": 18.587909
       },
       "bands": {
         "CORE_DISC": [
-          6.76,
-          7.18
+          8.1296,
+          8.6325
         ],
-        "XBDR_EXPT": [
-          17.15,
-          18.21
+        "FOOD_DIST": [
+          14.1661,
+          15.0423
+        ],
+        "CHEM_PROC": [
+          18.3301,
+          19.4639
+        ],
+        "MED_EQUIP": [
+          45.4382,
+          48.2488
+        ],
+        "TRANS_FRT": [
+          18.7012,
+          19.858
         ],
         "INDL_CONF": [
-          32.85,
-          34.88
+          18.0303,
+          19.1455
         ]
+      },
+      "passes": {
+        "quick": {
+          "CORE_DISC": 10.2196,
+          "FOOD_DIST": 12.8636,
+          "CHEM_PROC": 12.4652,
+          "MED_EQUIP": 27.2902,
+          "TRANS_FRT": 14.3784,
+          "INDL_CONF": 15.1497
+        },
+        "careful": {
+          "CORE_DISC": 10.2196,
+          "FOOD_DIST": 12.8636,
+          "CHEM_PROC": 12.4652,
+          "MED_EQUIP": 27.2902,
+          "TRANS_FRT": 14.3784,
+          "INDL_CONF": 15.1497
+        },
+        "thorough": {
+          "CORE_DISC": 8.381024,
+          "FOOD_DIST": 14.604192,
+          "CHEM_PROC": 18.896976,
+          "MED_EQUIP": 46.84354,
+          "TRANS_FRT": 19.279634,
+          "INDL_CONF": 18.587909
+        }
       },
       "precedent": [
         "L28",
         "L37",
-        "L40",
-        "L78",
-        "L108"
-      ],
-      "passes": {
-        "quick": {
-          "CORE_DISC": 12.026,
-          "XBDR_EXPT": 21.165,
-          "INDL_CONF": 21.165
-        },
-        "careful": {
-          "CORE_DISC": 8.153,
-          "XBDR_EXPT": 21.943,
-          "INDL_CONF": 26.797
-        },
-        "thorough": {
-          "CORE_DISC": 6.972,
-          "XBDR_EXPT": 17.682,
-          "INDL_CONF": 33.864
-        }
-      }
+        "L136",
+        "L130",
+        "N02"
+      ]
     },
     {
       "id": "R3",
       "name": "Archive falsification checks F1-F3",
       "graded_as": "Step-by-Step",
-      "figure": "r3_falsification_checks",
+      "figure": "falsification_composite",
       "depends": [],
-      "independent": "historical operational archives only (no FY2027/28 target files)",
-      "golden": {
-        "f1_high_lc_mae": 0.0308,
-        "f2_terminal_spread_mae": 0.0671,
-        "f3_heldout_v8_sd_mae": 0.00151,
-        "composite_error": 0.1131,
-        "archive_hygiene_unique_daily": 27000,
-        "archive_hygiene_final_quotes": 12300,
-        "archive_hygiene_settled_obligor": 33120
-      },
-      "bands": {
-        "f1_high_lc_mae": [
-          0.0,
-          0.05
-        ],
-        "f2_terminal_spread_mae": [
-          0.0,
-          0.1
-        ],
-        "f3_heldout_v8_sd_mae": [
-          0.0,
-          0.004
-        ],
-        "composite_error": [
-          0.0,
-          0.15
-        ],
-        "archive_hygiene_unique_daily": [
-          26999,
-          27001
-        ],
-        "archive_hygiene_final_quotes": [
-          12299,
-          12301
-        ],
-        "archive_hygiene_settled_obligor": [
-          33119,
-          33121
-        ]
-      },
-      "partly_share": 0.35,
-      "precedent": [
-        "L134",
-        "N38"
+      "independent": "historical archive holdout checks F1-F3",
+      "golden": 0.2388,
+      "band": [
+        0.0,
+        0.35
+      ],
+      "partly": [
+        0.35,
+        2.5
       ],
       "passes": {
-        "quick": {
-          "f1_high_lc_mae": 0.3348,
-          "f2_terminal_spread_mae": 1.448,
-          "f3_heldout_v8_sd_mae": 0.016,
-          "composite_error": 1.8049,
-          "archive_hygiene_unique_daily": 27540,
-          "archive_hygiene_final_quotes": 25442,
-          "archive_hygiene_settled_obligor": 34058
-        },
-        "careful": {
-          "f1_high_lc_mae": 0.3348,
-          "f2_terminal_spread_mae": 0.3183,
-          "f3_heldout_v8_sd_mae": 0.00802,
-          "composite_error": 0.7332,
-          "archive_hygiene_unique_daily": 27000,
-          "archive_hygiene_final_quotes": 12300,
-          "archive_hygiene_settled_obligor": 33120
-        },
-        "thorough": {
-          "f1_high_lc_mae": 0.0308,
-          "f2_terminal_spread_mae": 0.0671,
-          "f3_heldout_v8_sd_mae": 0.00151,
-          "composite_error": 0.1131,
-          "archive_hygiene_unique_daily": 27000,
-          "archive_hygiene_final_quotes": 12300,
-          "archive_hygiene_settled_obligor": 33120
-        }
-      }
+        "quick": null,
+        "careful": 2.1831,
+        "thorough": 0.2388
+      },
+      "precedent": [
+        "N21",
+        "N02",
+        "N27"
+      ]
     },
     {
       "id": "R4",
       "name": "FY2027/28 expected retained stop-loss tranche ECL",
+      "step": "Step3",
       "graded_as": "Step 3 result",
-      "step": "step3",
-      "figure": "step3_golden",
+      "figure": "step3_golden_table",
       "depends": [],
       "independent": "obligor_loss_records.csv, fy28_tranche_treaty_terms.csv",
       "golden": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
+        "CORE_DISC": 20.509656,
+        "FOOD_DIST": 23.339896,
+        "CHEM_PROC": 23.732672,
+        "MED_EQUIP": 23.844214,
+        "TRANS_FRT": 23.927154,
+        "INDL_CONF": 23.604369
       },
       "bands": {
         "CORE_DISC": [
-          20.63,
-          21.91
+          19.8944,
+          21.3949
         ],
-        "XBDR_EXPT": [
-          23.57,
-          25.02
+        "FOOD_DIST": [
+          22.6397,
+          24.0401
+        ],
+        "CHEM_PROC": [
+          23.0207,
+          24.4447
+        ],
+        "MED_EQUIP": [
+          23.1289,
+          24.5595
+        ],
+        "TRANS_FRT": [
+          23.2093,
+          24.645
         ],
         "INDL_CONF": [
-          23.65,
-          25.11
+          22.8962,
+          24.3125
         ]
+      },
+      "passes": {
+        "quick": {
+          "CORE_DISC": 17.0791,
+          "FOOD_DIST": 13.7871,
+          "CHEM_PROC": 13.585,
+          "MED_EQUIP": 13.8135,
+          "TRANS_FRT": 12.0098,
+          "INDL_CONF": 14.3736
+        },
+        "careful": {
+          "CORE_DISC": 28.2064,
+          "FOOD_DIST": 25.7228,
+          "CHEM_PROC": 25.6654,
+          "MED_EQUIP": 25.8926,
+          "TRANS_FRT": 26.797,
+          "INDL_CONF": 26.5951
+        },
+        "thorough": {
+          "CORE_DISC": 20.509656,
+          "FOOD_DIST": 23.339896,
+          "CHEM_PROC": 23.732672,
+          "MED_EQUIP": 23.844214,
+          "TRANS_FRT": 23.927154,
+          "INDL_CONF": 23.604369
+        }
       },
       "precedent": [
         "L135",
         "L35",
         "L114",
         "L22"
-      ],
-      "passes": {
-        "quick": {
-          "CORE_DISC": 16.569,
-          "XBDR_EXPT": 12.932,
-          "INDL_CONF": 12.968
-        },
-        "careful": {
-          "CORE_DISC": 27.052,
-          "XBDR_EXPT": 27.027,
-          "INDL_CONF": 26.369
-        },
-        "thorough": {
-          "CORE_DISC": 21.268,
-          "XBDR_EXPT": 24.296,
-          "INDL_CONF": 24.381
-        }
-      }
+      ]
     },
     {
       "id": "R5",
       "name": "FY2027/28 portfolio buyout recommendation",
       "graded_as": "Recommendation",
-      "figure": "call",
+      "figure": "call_code",
       "depends": [
         "R1",
         "R2",
@@ -265,32 +285,31 @@
       ],
       "independent": "",
       "golden": "CORE_DISC",
-      "precedent": [
-        "L63",
-        "L11"
-      ],
       "passes": {
-        "quick": "INDL_CONF",
-        "careful": "INDL_CONF",
+        "quick": "MED_EQUIP",
+        "careful": "MED_EQUIP",
         "thorough": "CORE_DISC"
-      }
+      },
+      "precedent": [
+        "L63"
+      ]
     }
   ],
   "hints": [
     {
-      "sentence": "Reconstructing concurrent active import LCs from the trade-finance contract schedule to fit sector-specific upper-envelope utilization ceilings recovers Step 1 fee revenue.",
+      "sentence": "Reconciling commingled bank lockbox wires net of seller-reserve commercial rebate chargebacks across the 12 clearing desks recovers Step 1 net collectible fee yield.",
       "rescues": [
         "R1"
       ]
     },
     {
-      "sentence": "Linking regional syndicate agents onto LAURENTIAN_REF via multi-hop joint location-and-scale affine adjustment across co-lent facilities recovers Step 2 funded carrying charges.",
+      "sentence": "Screening unlabelled 1-to-3-month lagged Tier-1 corporate anchor-buyer stress series across 96 closed months recovers Step 2 funded carrying charge.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Decomposing nested historical obligor-pool loss rates into sector-specific systematic and idiosyncratic variance components rescales quarterly tranche stop-loss dispersion to contractual FY2027/28 block sizes.",
+      "sentence": "Decomposing nested underwriting pool-quarter losses into systematic and idiosyncratic variance components before rescaling to contractual tranche sizes recovers Step 3 retained ECL.",
       "rescues": [
         "R4"
       ]
@@ -298,326 +317,66 @@
   ],
   "routes": [
     {
-      "name": "golden",
+      "name": "Golden (WLS lockbox deconvolution + multi-lag anchor contagion + ANOVA-Gamma tranche ECL)",
       "answer": "CORE_DISC",
       "golden": true
     },
     {
-      "name": "reflex_raw_rawmean_clt",
-      "answer": "INDL_CONF"
+      "name": "Reflex (ERP-only + historical mean spread + i.i.d. CLT)",
+      "answer": "MED_EQUIP"
     },
     {
-      "name": "rigorous_1to1_twfe_clt",
-      "answer": "INDL_CONF"
+      "name": "Rigorous standard (unnetted lockbox + lag-0 Ridge + quarter-stratified pool stitching)",
+      "answer": "MED_EQUIP"
     },
     {
-      "name": "S1_dropped_alone",
-      "answer": "XBDR_EXPT"
+      "name": "Drop S1 alone (ERP-only on Step 1)",
+      "answer": "FOOD_DIST"
     },
     {
-      "name": "S2_dropped_alone",
-      "answer": "INDL_CONF"
+      "name": "Drop S2 alone (historical mean spread on Step 2)",
+      "answer": "MED_EQUIP"
     },
     {
-      "name": "S3_dropped_alone",
+      "name": "Drop S3 alone (i.i.d. CLT on Step 3)",
       "answer": "PASS"
     },
     {
-      "name": "direct_face_obligor",
-      "answer": "INDL_CONF"
+      "name": "Step 3 quarter-stratified pool stitching alone",
+      "answer": "PASS"
+    },
+    {
+      "name": "Step 3 obligor plug-in alone",
+      "answer": "TRANS_FRT"
     }
   ],
-  "forcing": {
-    "kind": "set",
-    "golden_answer": "CORE_DISC",
-    "golden_family": [
-      {
-        "name": "qr_95__recent4y_als__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 7.985
-      },
-      {
-        "name": "qr_95__graph_rma_geom__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 7.985
-      },
-      {
-        "name": "qr_95__huber_affine_als__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 7.998
-      },
-      {
-        "name": "qr_95__als_affine_full__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 7.999
-      },
-      {
-        "name": "qr_95__trimmed_5pct_als__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.003
-      },
-      {
-        "name": "qr_95__tranche_w_als__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.006
-      },
-      {
-        "name": "qr_95__graph_deming_tls__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.009
-      },
-      {
-        "name": "qr_95__lad_affine_l1__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.028
-      },
-      {
-        "name": "qr_96__recent4y_als__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.032
-      },
-      {
-        "name": "qr_96__graph_rma_geom__anova_lognorm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.032
-      },
-      {
-        "name": "qr_98__graph_rma_geom__recent4y_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.515
-      },
-      {
-        "name": "limw_qr97__tranche_w_als__wls_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.515
-      },
-      {
-        "name": "bin16_p97__shortest_path_ols__recent4y_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.515
-      },
-      {
-        "name": "bin16_p97__recent4y_als__wls_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.515
-      },
-      {
-        "name": "bin16_p97__graph_rma_geom__wls_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.515
-      },
-      {
-        "name": "recent4y_qr97__als_affine_full__wls_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.516
-      },
-      {
-        "name": "bin16_p97__lad_affine_l1__anova_norm",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.516
-      },
-      {
-        "name": "bin24_p98__recent4y_als__recent4y_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.516
-      },
-      {
-        "name": "bin24_p98__graph_rma_geom__recent4y_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.516
-      },
-      {
-        "name": "qr_97__tranche_w_als__wls_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.516
-      },
-      {
-        "name": "qr_95__graph_deming_tls__anova_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.518
-      },
-      {
-        "name": "limw_qr97__graph_deming_tls__wls_gamma",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.519
-      },
-      {
-        "name": "qr_985__recent4y_als__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.875
-      },
-      {
-        "name": "qr_985__graph_rma_geom__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.875
-      },
-      {
-        "name": "qr_985__huber_affine_als__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.888
-      },
-      {
-        "name": "qr_985__als_affine_full__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.889
-      },
-      {
-        "name": "qr_985__trimmed_5pct_als__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.892
-      },
-      {
-        "name": "qr_985__tranche_w_als__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.895
-      },
-      {
-        "name": "qr_985__graph_deming_tls__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.899
-      },
-      {
-        "name": "qr_985__lad_affine_l1__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.918
-      },
-      {
-        "name": "qr_985__graph_ols_gls__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.923
-      },
-      {
-        "name": "qr_985__shortest_path_ols__anova_beta",
-        "answer": "CORE_DISC",
-        "core_nc_cad_m": 8.944
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "direct",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "reflex",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "rigorous",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "cutoff",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "generous",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "hedge",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "S1_dropped",
-        "answer": "XBDR_EXPT"
-      },
-      {
-        "name": "S2_dropped",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "S3_dropped",
-        "answer": "PASS"
-      },
-      {
-        "name": "S1_S2_dropped",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "S1_S3_dropped",
-        "answer": "XBDR_EXPT"
-      },
-      {
-        "name": "S2_S3_dropped",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "ofs_S1",
-        "answer": "XBDR_EXPT"
-      },
-      {
-        "name": "ofs_S2",
-        "answer": "INDL_CONF"
-      },
-      {
-        "name": "pooled_S1",
-        "answer": "XBDR_EXPT"
-      },
-      {
-        "name": "over_S1",
-        "answer": "PASS"
-      },
-      {
-        "name": "over_S2",
-        "answer": "PASS"
-      },
-      {
-        "name": "over_S3",
-        "answer": "XBDR_EXPT"
-      }
-    ],
-    "perturbations": [
-      {
-        "input": "phi_s -10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "phi_s +10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "b_j -10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "b_j +10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "tau_s -10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "tau_s +10%",
-        "answer": "CORE_DISC"
-      }
-    ]
-  },
   "factorial": {
+    "profile": "each",
     "golden_answer": "CORE_DISC",
     "reflex_route": {
-      "answer": "INDL_CONF"
+      "answer": "MED_EQUIP"
     },
     "judgments": [
       {
         "id": "S1",
+        "name": "Commingled lockbox credit-dilution deconvolution net of seller rebates",
         "kind": "stump",
-        "step": "step1",
-        "name": "Sector-specific revolving facility LC capacity lock frontier (phi_s)",
+        "step": "Step1",
         "precedent": [
-          "L134",
-          "L09",
-          "L28",
-          "N38"
+          "L130",
+          "L107",
+          "L136",
+          "L137",
+          "N21"
         ],
         "dropped": {
-          "answer": "XBDR_EXPT",
+          "answer": "FOOD_DIST",
           "results_moved": [
             "R1"
           ]
         },
         "alone": {
-          "answer": "INDL_CONF",
+          "answer": "MED_EQUIP",
           "results_rescued": [
             "R1"
           ]
@@ -625,24 +384,24 @@
       },
       {
         "id": "S2",
+        "name": "Unlabelled multi-lag Tier-1 anchor-buyer funding contagion",
         "kind": "stump",
-        "step": "step2",
-        "name": "Multi-hop affine (location + scale) syndicated lender funding-spread network linking",
+        "step": "Step2",
         "precedent": [
           "L28",
           "L37",
-          "L40",
-          "L78",
-          "L108"
+          "L130",
+          "L136",
+          "N02"
         ],
         "dropped": {
-          "answer": "INDL_CONF",
+          "answer": "MED_EQUIP",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "XBDR_EXPT",
+          "answer": "FOOD_DIST",
           "results_rescued": [
             "R2"
           ]
@@ -650,9 +409,9 @@
       },
       {
         "id": "S3",
+        "name": "Hierarchical variance-component change-of-support stop-loss ECL",
         "kind": "stump",
-        "step": "step3",
-        "name": "Change-of-support Krige variance-component rescaling for stop-loss tranche ECL",
+        "step": "Step3",
         "precedent": [
           "L135",
           "L35",
@@ -666,7 +425,7 @@
           ]
         },
         "alone": {
-          "answer": "INDL_CONF",
+          "answer": "MED_EQUIP",
           "results_rescued": [
             "R4"
           ]
@@ -674,12 +433,145 @@
       },
       {
         "id": "R_HYG",
+        "name": "Layer 1 deduplication, date/unit parsing, and void exclusion",
         "kind": "reflex",
-        "name": "Layer-1 duplicate deduplication, mixed-date normalization, CAD/bps suffix parsing, void exclusion",
         "precedent": [
           "R01",
           "R02"
-        ]
+        ],
+        "dropped": {
+          "answer": "CORE_DISC",
+          "results_moved": []
+        },
+        "alone": {
+          "answer": "MED_EQUIP",
+          "results_rescued": []
+        }
+      }
+    ],
+    "pairs": [
+      {
+        "steps": [
+          "Step1",
+          "Step2"
+        ],
+        "answer": "MED_EQUIP"
+      },
+      {
+        "steps": [
+          "Step1",
+          "Step3"
+        ],
+        "answer": "FOOD_DIST"
+      },
+      {
+        "steps": [
+          "Step2",
+          "Step3"
+        ],
+        "answer": "MED_EQUIP"
+      }
+    ]
+  },
+  "forcing": {
+    "kind": "set",
+    "golden_answer": "CORE_DISC",
+    "golden_family": [
+      {
+        "name": "WLS Share + CCF Bonf OLS + ANOVA Gamma",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "Level OLS + Stepwise BIC + REML Gamma",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "Level NNLS + Post-LASSO OLS + ANOVA Lognormal",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "Share NNLS + Post-ElasticNet OLS + ANOVA Beta",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "Huber IRLS + Granger F OLS + ANOVA Clipped-Normal",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "LAD L1 + Huber Selected + ANOVA Inv-Gaussian",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "Trimmed-5% WLS + LAD Selected + WLS Gamma",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "Ridge WLS + Distributed-Lag 0..3 + Recent 4Y Gamma",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "Recent 4Y WLS + Recent 5Y CCF OLS + ANOVA Gamma",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "12-Desk Agg WLS + Stepwise AIC + REML Gamma",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "WLS Share + BH-FDR OLS + WLS Gamma",
+        "answer": "CORE_DISC"
+      },
+      {
+        "name": "Huber IRLS + Trimmed-5% Selected + ANOVA Lognormal",
+        "answer": "CORE_DISC"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Reflex route",
+        "answer": "MED_EQUIP"
+      },
+      {
+        "name": "Rigorous standard route",
+        "answer": "MED_EQUIP"
+      },
+      {
+        "name": "Drop S1 alone",
+        "answer": "FOOD_DIST"
+      },
+      {
+        "name": "Drop S2 alone",
+        "answer": "MED_EQUIP"
+      },
+      {
+        "name": "Drop S3 alone",
+        "answer": "PASS"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 silent dilution delta_p -10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "Step 1 silent dilution delta_p +10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "Step 2 contagion slopes beta_p -10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "Step 2 contagion slopes beta_p +10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "Step 3 systematic SD tau_p -10%",
+        "answer": "CORE_DISC"
+      },
+      {
+        "input": "Step 3 systematic SD tau_p +10%",
+        "answer": "CORE_DISC"
       }
     ]
   }

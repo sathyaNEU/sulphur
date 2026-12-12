@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
-"""Architecture v7 core proof for ag_task12 (Laurentian Commercial Factoring Inc., Canada, CAD).
+"""Architecture v8 core proof for ag_task12 (Laurentian Commercial Factoring Inc., Canada, CAD).
 
 Proves three strictly independent all-hard OPEN analytical steps (Level 5, 25/25/25 + 15 REC + 10 IF)
-for selecting Laurentian's FY2027/28 commercial trade-receivables portfolio buyout option
-(Core Invoice Discounting, Cross-Border Export Factoring, Industrial Supply-Chain Confirming, or Pass)
-against Laurentian's CAD 5.00M minimum net risk-adjusted economic contribution hurdle:
+for selecting one FY2027/28 commercial trade-receivables portfolio buyout among six competing portfolios
+(Core Invoice Discounting, Agri-Food Wholesale Factoring, Specialty Chemical Trade Factoring,
+Medical & Lab Supply Receivables, Freight & Fleet Logistics Factoring, Industrial Supply-Chain Confirming)
+or Pass against Laurentian's CAD 5.00M minimum Net Economic Contribution hurdle:
 
-  Step 1 (capacity_held_for_planned_use, L134 undefeated): FY2027/28 deployable factoring fee revenue
-         (CAD M), recovering sector-specific revolving-facility LC capacity lock factors phi_s from
-         upper-envelope utilization compression against concurrent scheduled import LCs.
-  Step 2 (local_standards_linked_by_shared_raters): FY2027/28 funded carrying charge (CAD M),
-         restating seller-quoted borrowing-base spreads from three regional syndicate agents
-         (SYN_QC_NORD, SYN_ATL_EX, SYN_WEST_IND, zero direct overlap with LAURENTIAN_REF) onto
-         Laurentian's Master Cooperative Treasury Standard via multi-hop affine (location + scale)
-         network linking across shared co-lent facilities.
-  Step 3 (support_effect, L135 undefeated): FY2027/28 expected retained first-loss tranche ECL
-         E[min(L_block, D)] (CAD M), rescaling historical obligor-pool loss variance to contractual
-         FY2027/28 quarterly tranche block support m_s via hierarchical variance-component
-         decomposition Var(bar_L(v)) = tau_s^2 + sigma_e_s^2 / v before concave stop-loss integration.
+  Step 1 (unmetered_component, axis=what): FY2027/28 Net Collectible Fee Yield (CAD M).
+         Separates silent off-ledger buyer credit-dilution cash shortfalls hidden inside commingled
+         multi-portfolio bank lockbox clearing wires from seller-reimbursed commercial trade rebates
+         via cross-desk multivariate deconvolution across 12 pooled clearing desks (72 months).
+  Step 2 (leader_follower_spillover, axis=when): FY2027/28 Funded Carrying Charge (CAD M).
+         Recovers unlabelled Tier-1 Canadian corporate anchor-buyer -> Tier-2 portfolio supply-chain
+         funding-spread contagion across 18 corporate anchor buyers and portfolio-specific 1-to-3-month
+         invoice-tenor lags (invisible at lag 0 and in aggregate market indices) across 96 closed months,
+         then prices scheduled FY2027/28 corporate refinancing walls inside observed historical support.
+  Step 3 (support_effect, L135 2-for-2 undefeated, axis=unit): FY2027/28 Expected Retained Stop-Loss
+         Tranche ECL E[min(L_block, D)] (CAD M). Decomposes historical obligor-pool credit loss records
+         (pool sizes v in {2, 3, 4, 6, 8}) into sector-specific systematic (tau_p) and idiosyncratic
+         (se_p) variance components, rescales single-tranche dispersion to contractual FY2027/28 block
+         sizes m_p via sqrt(tau_p^2 + se_p^2 / m_p), and integrates concave E[min(L_block, D)].
+         Explicitly tests BOTH i.i.d. CLT AND quarter-stratified independent pool stitching (the exact
+         v6/v7 solver bug).
 
-Ends on sys.exit(corelib.run(spec)). Zero closed strategies (OS-01..OS-55); zero cross-step leakage.
+Ends on sys.exit(corelib.run(spec)). Zero closed strategies (OS-01..OS-55); zero cross-step leakage;
+every golden estimator aligned to the exact DGP expected value.
 """
 import itertools
 import math
@@ -37,10 +43,13 @@ import corelib  # noqa: E402
 SEED = 20270514
 MULTI_SEEDS = [20270514, 20270601, 20270715, 20270820, 20270930]
 
-SECTORS = ("CORE_DISC", "XBDR_EXPT", "INDL_CONF")
-SECTOR_LABELS = {
+PORTFOLIOS = ("CORE_DISC", "FOOD_DIST", "CHEM_PROC", "MED_EQUIP", "TRANS_FRT", "INDL_CONF")
+PORTFOLIO_LABELS = {
     "CORE_DISC": "Core Invoice Discounting",
-    "XBDR_EXPT": "Cross-Border Export Factoring",
+    "FOOD_DIST": "Agri-Food Wholesale Factoring",
+    "CHEM_PROC": "Specialty Chemical Trade Factoring",
+    "MED_EQUIP": "Medical & Lab Supply Receivables",
+    "TRANS_FRT": "Freight & Fleet Logistics Factoring",
     "INDL_CONF": "Industrial Supply-Chain Confirming",
     "PASS": "Pass",
 }
@@ -50,813 +59,857 @@ HURDLE_CAD_M = 5.00
 # Fixed annual acquisition amortization & integration overhead (CAD M), pinned in Term Sheet
 FIXED_ACQ_AMORT = {
     "CORE_DISC": 3.40,
-    "XBDR_EXPT": 3.60,
+    "FOOD_DIST": 3.50,
+    "CHEM_PROC": 3.70,
+    "MED_EQUIP": 3.60,
+    "TRANS_FRT": 3.50,
     "INDL_CONF": 3.80,
 }
 
 # =============================================================================
-# STEP 1 WORLD & ESTIMATORS: capacity_held_for_planned_use (PRESERVED 100% FROM v6 / L134)
+# STEP 1 WORLD & ESTIMATORS: unmetered_component
+# Commingled Bank Lockbox Credit-Dilution Deconvolution vs Seller-Borne Trade Rebates
 # =============================================================================
-# 18 historical revolving facilities (6 per sector) x 1,500 business days (May 2021 - Apr 2027) = 27,000 rows
+# 6 portfolios, 36 sellers (6 per portfolio), clearing through 12 pooled regional lockbox desks
+# across 72 historical months (May 2021 - Apr 2027).
+# CRITICAL CANCELLATION: delta_p (silent credit dilution borne by factor) + rebate_p (legitimate
+# early-pay/volume trade rebates debited to sellers) approx 1.20% FLAT across all 6 portfolios!
+# Bimodal delta_p (low: 0.14%-0.28%, high: 0.88%-1.08%; pooled mean ~0.60%) guarantees ZERO free
+# partial credit under pooled net dilution, ERP-only, raw unnetted lockbox, or pro-rata desk allocation!
 S1_TRUE = {
-    "CORE_DISC": {"alpha": 0.960, "phi": 0.36, "base_u": 0.72, "fee_rate": 0.168},
-    "XBDR_EXPT": {"alpha": 0.965, "phi": 1.48, "base_u": 0.64, "fee_rate": 0.184},
-    "INDL_CONF": {"alpha": 0.962, "phi": 1.32, "base_u": 0.66, "fee_rate": 0.178},
-}
-
-# 12 monthly FY2027/28 facility plans (Jul 2027 - Jun 2028): (limit_cad_m, lc_face_cad_m, demand_cad_m)
-S1_FY28_PLAN = {
     "CORE_DISC": {
-        "limit":  np.array([268., 270., 274., 280., 284., 284., 280., 274., 272., 268., 268., 266.]),
-        "lc":     np.array([ 64.,  70.,  82.,  96., 102., 100.,  92.,  84.,  76.,  68.,  64.,  62.]),
-        "demand": np.array([250., 256., 264., 272., 276., 274., 268., 262., 258., 250., 248., 246.]),
+        "fy28_turnover_cad_m": 1500.0,
+        "gross_fee_rate": 0.0320,      # 3.20% gross -> Net Yield ~ 42.30M -> Golden NEC ~ +9.3M!
+        "logged_dispute_rate": 0.0024,
+        "delta_silent": 0.0014,        # 0.14% silent dilution (-2.10M)
+        "rebate_rate": 0.0084,         # 0.84% seller rebates -> raw gap 0.98%
     },
-    "XBDR_EXPT": {
-        "limit":  np.array([400., 404., 410., 418., 424., 424., 418., 410., 408., 404., 400., 400.]),
-        "lc":     np.array([ 72.,  80.,  96., 110., 116., 114., 104.,  94.,  84.,  76.,  72.,  68.]),
-        "demand": np.array([328., 336., 350., 362., 370., 366., 356., 346., 336., 330., 326., 324.]),
+    "FOOD_DIST": {
+        "fy28_turnover_cad_m": 1620.0,
+        "gross_fee_rate": 0.0375,      # 3.75% gross -> Net Yield ~ 42.44M -> Golden NEC ~ +1.6M; drop S1 -> +15.9M > MED +14.5M!
+        "logged_dispute_rate": 0.0025,
+        "delta_silent": 0.0088,        # 0.88% silent dilution (-14.26M hidden!)
+        "rebate_rate": 0.0010,         # 0.10% seller rebates -> raw gap 0.98%
+    },
+    "CHEM_PROC": {
+        "fy28_turnover_cad_m": 1350.0,
+        "gross_fee_rate": 0.0432,      # 4.32% gross -> Net Yield ~ 44.69M -> Golden NEC ~ -0.7M; reflex ~ +13.5M
+        "logged_dispute_rate": 0.0025,
+        "delta_silent": 0.0076,        # 0.76% silent dilution (-10.26M)
+        "rebate_rate": 0.0022,         # 0.22% seller rebates -> raw gap 0.98%
+    },
+    "MED_EQUIP": {
+        "fy28_turnover_cad_m": 1300.0,
+        "gross_fee_rate": 0.0708,      # 7.08% gross -> Net Yield ~ 77.6M -> Golden NEC ~ +3.3M; S2 drop -> +23.3M; Rigorous -> +21.5M >> max other reflex (~14.6M)!
+        "logged_dispute_rate": 0.0025,
+        "delta_silent": 0.0086,        # 0.86% silent dilution (-11.18M)
+        "rebate_rate": 0.0012,         # 0.12% seller rebates -> raw gap 0.98%
+    },
+    "TRANS_FRT": {
+        "fy28_turnover_cad_m": 1520.0,
+        "gross_fee_rate": 0.0376,      # 3.76% gross -> Net Yield ~ 49.70M -> Golden NEC ~ +3.2M; S3 over -> +16.2M > CORE +14.2M!
+        "logged_dispute_rate": 0.0024,
+        "delta_silent": 0.0025,        # 0.25% silent dilution (-3.80M)
+        "rebate_rate": 0.0073,         # 0.73% seller rebates -> raw gap 0.98%
     },
     "INDL_CONF": {
-        "limit":  np.array([504., 508., 518., 526., 536., 536., 526., 518., 514., 508., 504., 504.]),
-        "lc":     np.array([ 84.,  94., 114., 130., 136., 134., 124., 112., 102.,  92.,  84.,  80.]),
-        "demand": np.array([420., 430., 446., 462., 472., 468., 454., 444., 434., 424., 418., 416.]),
+        "fy28_turnover_cad_m": 1520.0,
+        "gross_fee_rate": 0.0362,      # 3.62% gross -> Net Yield ~ 48.03M -> Golden NEC ~ +2.3M
+        "logged_dispute_rate": 0.0024,
+        "delta_silent": 0.0022,        # 0.22% silent dilution (-3.34M)
+        "rebate_rate": 0.0076,         # 0.76% seller rebates -> raw gap 0.98%
     },
 }
+
+# 12 pooled regional bank lockbox desks: every desk commingles 3 distinct portfolios (NO single-portfolio desks!)
+# Each portfolio sits on 6 desks; full column rank 6, strong cross-desk mix contrast for F1!
+S1_DESK_ASSIGNMENT = [
+    (0,  [0, 4, 5]),  # low-dilution desk (CORE, TRANS, INDL)
+    (1,  [0, 4, 5]),  # low-dilution desk
+    (2,  [1, 2, 3]),  # high-dilution desk (FOOD, CHEM, MED)
+    (3,  [1, 2, 3]),  # high-dilution desk
+    (4,  [0, 5, 1]),  # low-heavy + FOOD
+    (5,  [0, 4, 2]),  # low-heavy + CHEM
+    (6,  [0, 5, 3]),  # low-heavy + MED
+    (7,  [1, 3, 4]),  # high-heavy + TRANS
+    (8,  [1, 2, 5]),  # high-heavy + INDL
+    (9,  [2, 3, 0]),  # high-heavy + CORE
+    (10, [4, 2, 1]),  # mixed TRANS+CHEM+FOOD
+    (11, [5, 3, 4]),  # mixed INDL+MED+TRANS
+]
+# Exact 6 sellers per portfolio:
+# 0(CORE): 0,1,4,5,6,9 (6); 1(FOOD): 2,3,4,7,8,10 (6); 2(CHEM): 2,3,5,8,9,10 (6)
+# 3(MED):  2,3,6,7,9,11 (6); 4(TRANS): 0,1,5,7,10,11 (6); 5(INDL): 0,1,4,6,8,11 (6)
+
+S1_N_MONTHS = 72  # May 2021 - Apr 2027
+S1_NOISE_RATE = 0.00060  # 6.0 bps of monthly desk volume -> realistic clearing variance
 
 
 def simulate_step1(rng):
-    """Simulate 18 revolving facilities x 1,500 business days with concurrent active LC schedules."""
-    n_fac_per_sec = 6
-    n_days = 1500
-    t_idx = np.arange(n_days)
-    season = 0.08 * np.sin(2.0 * np.pi * t_idx / 250.0 - 0.6)
-    records = {}
-    for s in SECTORS:
-        p = S1_TRUE[s]
-        fac_ids, days, limits, lc_ratios, u_obs = [], [], [], [], []
-        for f in range(n_fac_per_sec):
-            base_lim = rng.uniform(45.0, 82.0)
-            lim_f = base_lim * (1.0 + 0.03 * (t_idx / 250.0))
-            ar = np.zeros(n_days)
-            ar[0] = rng.normal(0.0, 0.04)
-            for d in range(1, n_days):
-                ar[d] = 0.96 * ar[d - 1] + rng.normal(0.0, 0.022)
-            lc_r = np.clip(0.22 + 0.09 * np.sin(2.0 * np.pi * t_idx / 250.0 - 0.5) + ar + rng.normal(0.0, 0.015, n_days),
-                           0.04, 0.45)
-            fac_offset = rng.normal(0.0, 0.015)
-            u_dem = p["base_u"] + fac_offset + 0.42 * lc_r + season + rng.normal(0.0, 0.145, n_days)
-            wave = (t_idx % 20 >= 12).astype(float) * rng.uniform(0.18, 0.34, n_days)
-            u_cap = p["alpha"] - p["phi"] * lc_r + rng.normal(0.0, 0.012, n_days)
-            u = np.clip(np.minimum(u_dem + wave, u_cap), 0.08, 0.992)
+    """Simulate 36 sellers x 72 months across 12 commingled regional lockbox clearing desks."""
+    n_desks = len(S1_DESK_ASSIGNMENT)
+    n_p = len(PORTFOLIOS)
+    T = S1_N_MONTHS
+    t_idx = np.arange(T)
 
-            fac_ids.append(np.full(n_days, f, dtype=int))
-            days.append(t_idx)
-            limits.append(lim_f)
-            lc_ratios.append(lc_r)
-            u_obs.append(u)
-        records[s] = {
-            "fac": np.concatenate(fac_ids),
-            "day": np.concatenate(days),
-            "limit": np.concatenate(limits),
-            "lc_ratio": np.concatenate(lc_ratios),
-            "u_obs": np.concatenate(u_obs),
-        }
-    return records
+    seller_port = []
+    seller_desk = []
+    seller_vol = np.zeros((36, T))
+    seller_logged_disp = np.zeros((36, T))
+    seller_rebate = np.zeros((36, T))
+
+    s_idx = 0
+    for d_id, p_list in S1_DESK_ASSIGNMENT:
+        for p_i in p_list:
+            p_name = PORTFOLIOS[p_i]
+            cfg = S1_TRUE[p_name]
+            base_m = rng.uniform(16.0, 26.0)
+            phase = rng.uniform(0.0, 2.0 * np.pi)
+            ar = np.zeros(T)
+            ar[0] = rng.normal(0.0, 0.09)
+            for t in range(1, T):
+                ar[t] = 0.70 * ar[t - 1] + rng.normal(0.0, 0.085)
+            vol = base_m * np.clip(1.0 + 0.15 * np.sin(2.0 * np.pi * t_idx / 12.0 + phase) + ar, 0.42, 1.90)
+            ld_rate = np.clip(cfg["logged_dispute_rate"] + rng.normal(0.0, 0.00030, T), 0.0005, 0.008)
+            rb_rate = np.clip(cfg["rebate_rate"] + rng.normal(0.0, 0.00045, T), 0.0002, 0.025)
+
+            seller_port.append(p_i)
+            seller_desk.append(d_id)
+            seller_vol[s_idx] = vol
+            seller_logged_disp[s_idx] = vol * ld_rate
+            seller_rebate[s_idx] = vol * rb_rate
+            s_idx += 1
+
+    seller_port = np.array(seller_port, dtype=int)
+    seller_desk = np.array(seller_desk, dtype=int)
+
+    V_desk_p = np.zeros((n_desks, T, n_p))
+    rebate_desk = np.zeros((n_desks, T))
+    logged_desk = np.zeros((n_desks, T))
+    for s in range(36):
+        d = seller_desk[s]
+        p = seller_port[s]
+        V_desk_p[d, :, p] += seller_vol[s]
+        rebate_desk[d, :] += seller_rebate[s]
+        logged_desk[d, :] += seller_logged_disp[s]
+
+    V_desk_tot = np.sum(V_desk_p, axis=2)
+    delta_vec = np.array([S1_TRUE[p]["delta_silent"] for p in PORTFOLIOS])
+
+    true_unrec_desk = np.einsum("dtp,p->dt", V_desk_p, delta_vec)
+    eps_desk = rng.normal(0.0, S1_NOISE_RATE * V_desk_tot)
+    raw_gap_desk = np.maximum(0.0, true_unrec_desk + rebate_desk + eps_desk)
+    net_unrec_desk = raw_gap_desk - rebate_desk
+
+    obs_logged_rate = {}
+    for p_i, p_name in enumerate(PORTFOLIOS):
+        m = seller_port == p_i
+        obs_logged_rate[p_name] = float(np.sum(seller_logged_disp[m]) / np.sum(seller_vol[m]))
+
+    return {
+        "seller_port": seller_port,
+        "seller_desk": seller_desk,
+        "seller_vol": seller_vol,
+        "seller_logged_disp": seller_logged_disp,
+        "seller_rebate": seller_rebate,
+        "V_desk_p": V_desk_p,
+        "V_desk_tot": V_desk_tot,
+        "rebate_desk": rebate_desk,
+        "logged_desk": logged_desk,
+        "raw_gap_desk": raw_gap_desk,
+        "net_unrec_desk": net_unrec_desk,
+        "obs_logged_rate": obs_logged_rate,
+    }
 
 
-def fit_quantile_line(x, y, tau=0.97, weights=None):
-    """Fit y ~ alpha - phi * x by linear quantile regression (exact check-loss minimization)."""
-    x = np.asarray(x, dtype=float)
-    y = np.asarray(y, dtype=float)
-    w = np.ones_like(x) if weights is None else np.asarray(weights, dtype=float)
-    X = np.column_stack([np.ones_like(x), x])
+def _fit_s1_linear(V_mat, y_vec, mode="wls_share"):
+    V_tot = np.sum(V_mat, axis=1)
+    X_sh = V_mat / np.maximum(V_tot[:, None], 1e-12)
+    y_rt = y_vec / np.maximum(V_tot, 1e-12)
 
-    def obj(b):
-        r = y - X @ b
-        loss = np.where(r >= 0.0, tau * r, (tau - 1.0) * r)
-        return float(np.sum(w * loss))
+    if mode == "wls_share":
+        b = np.linalg.lstsq(X_sh, y_rt, rcond=None)[0]
+    elif mode == "ols_levels":
+        b = np.linalg.lstsq(V_mat, y_vec, rcond=None)[0]
+    elif mode == "nnls_levels":
+        b = optimize.nnls(V_mat, y_vec)[0]
+    elif mode == "nnls_share":
+        b = optimize.nnls(X_sh, y_rt)[0]
+    elif mode == "ridge_share":
+        G = X_sh.T @ X_sh + 1e-4 * np.eye(X_sh.shape[1])
+        b = np.linalg.solve(G, X_sh.T @ y_rt)
+    elif mode in ("huber_share", "lad_share", "trimmed5_share"):
+        b = np.linalg.lstsq(X_sh, y_rt, rcond=None)[0]
+        for _ in range(40):
+            res = y_rt - X_sh @ b
+            mad = float(np.median(np.abs(res))) * 1.4826 + 1e-9
+            if mode == "huber_share":
+                c = 1.345 * mad
+                w = np.where(np.abs(res) <= c, 1.0, c / np.abs(res))
+            elif mode == "lad_share":
+                w = 1.0 / np.maximum(np.abs(res), 0.1 * mad)
+            else:
+                q = float(np.quantile(np.abs(res), 0.95))
+                w = (np.abs(res) <= q).astype(float)
+            sw = np.sqrt(w)
+            b_new = np.linalg.lstsq(X_sh * sw[:, None], y_rt * sw, rcond=None)[0]
+            if float(np.max(np.abs(b_new - b))) < 1e-10:
+                b = b_new
+                break
+            b = b_new
+    else:
+        raise ValueError(mode)
+    return {p: float(b[i]) for i, p in enumerate(PORTFOLIOS)}
 
-    qs = np.quantile(x, [0.1, 0.9])
-    hi_lo = np.quantile(y[x <= np.quantile(x, 0.2)], tau)
-    hi_hi = np.quantile(y[x >= np.quantile(x, 0.8)], tau)
-    slope0 = (hi_hi - hi_lo) / max(qs[1] - qs[0], 1e-4)
-    b0 = np.array([hi_lo - slope0 * qs[0], slope0])
-    res = optimize.minimize(obj, b0, method="Nelder-Mead", options={"xatol": 1e-7, "fatol": 1e-7, "maxiter": 2000})
-    return float(res.x[0]), float(-res.x[1])
 
-
-def fit_binned_frontier(x, y, tau=0.97, n_bins=16):
-    """Binned upper-percentile OLS across lc_ratio quantile bins (evaluated at frontier-point mean x)."""
-    edges = np.quantile(x, np.linspace(0.0, 1.0, n_bins + 1))
-    bx, by = [], []
-    for i in range(n_bins):
-        mask = (x >= edges[i]) & (x <= edges[i + 1] if i == n_bins - 1 else x < edges[i + 1])
-        if np.sum(mask) >= 30:
-            xm, ym = x[mask], y[mask]
-            q_val = float(np.quantile(ym, tau))
-            near = ym >= np.quantile(ym, max(0.85, tau - 0.04))
-            bx.append(float(np.mean(xm[near])))
-            by.append(q_val)
-    slope, intercept = np.polyfit(bx, by, 1)
-    return float(intercept), float(-slope)
-
-
-def s1_fee_revenue(sector, alpha, phi):
-    """Project FY2027/28 deployable factoring fee revenue (CAD M) from pinned Term Sheet plan."""
-    pl = S1_FY28_PLAN[sector]
-    lc_r = pl["lc"] / pl["limit"]
-    eff_cap = pl["limit"] * np.maximum(0.0, alpha - phi * lc_r)
-    deployable = np.minimum(pl["demand"], eff_cap)
-    return float(np.sum((S1_TRUE[sector]["fee_rate"] / 12.0) * deployable))
+def s1_fee_yield(delta_map, logged_rate_map):
+    out = {}
+    for p in PORTFOLIOS:
+        cfg = S1_TRUE[p]
+        net_rate = cfg["gross_fee_rate"] - logged_rate_map[p] - delta_map[p]
+        out[p] = float(cfg["fy28_turnover_cad_m"] * net_rate)
+    return out
 
 
 def step1_all_estimates(rec1):
     """Compute truth, golden, 10 defensible variants, and all rival/shortcut routes for Step 1."""
-    truth = {s: s1_fee_revenue(s, S1_TRUE[s]["alpha"], S1_TRUE[s]["phi"]) for s in SECTORS}
-    g_params = {s: fit_quantile_line(rec1[s]["lc_ratio"], rec1[s]["u_obs"], tau=0.97) for s in SECTORS}
-    golden = {s: s1_fee_revenue(s, *g_params[s]) for s in SECTORS}
+    true_logged = {p: S1_TRUE[p]["logged_dispute_rate"] for p in PORTFOLIOS}
+    true_delta = {p: S1_TRUE[p]["delta_silent"] for p in PORTFOLIOS}
+    obs_logged = rec1["obs_logged_rate"]
 
-    # Per-facility P97 frontier slopes (proves cross-sector pooling fails at every single XBDR/INDL facility)
-    fac_phis = {}
-    for s in SECTORS:
-        r = rec1[s]
-        fac_phis[s] = [fit_quantile_line(r["lc_ratio"][r["fac"] == f], r["u_obs"][r["fac"] == f], tau=0.97)[1]
-                       for f in range(6)]
+    truth = s1_fee_yield(true_delta, true_logged)
 
-    v_specs = [
-        ("qr_97",         lambda r: fit_quantile_line(r["lc_ratio"], r["u_obs"], tau=0.97)),
-        ("qr_95",         lambda r: fit_quantile_line(r["lc_ratio"], r["u_obs"], tau=0.95)),
-        ("qr_96",         lambda r: fit_quantile_line(r["lc_ratio"], r["u_obs"], tau=0.96)),
-        ("qr_98",         lambda r: fit_quantile_line(r["lc_ratio"], r["u_obs"], tau=0.98)),
-        ("qr_985",        lambda r: fit_quantile_line(r["lc_ratio"], r["u_obs"], tau=0.985)),
-        ("bin16_p97",     lambda r: fit_binned_frontier(r["lc_ratio"], r["u_obs"], tau=0.97, n_bins=16)),
-        ("bin20_p96",     lambda r: fit_binned_frontier(r["lc_ratio"], r["u_obs"], tau=0.96, n_bins=20)),
-        ("bin24_p98",     lambda r: fit_binned_frontier(r["lc_ratio"], r["u_obs"], tau=0.98, n_bins=24)),
-        ("recent4y_qr97", lambda r: fit_quantile_line(r["lc_ratio"][r["day"] >= 500], r["u_obs"][r["day"] >= 500], tau=0.97)),
-        ("limw_qr97",     lambda r: fit_quantile_line(r["lc_ratio"], r["u_obs"], tau=0.97, weights=r["limit"])),
-    ]
-    variants = {vname: {s: s1_fee_revenue(s, *fn(rec1[s])) for s in SECTORS} for vname, fn in v_specs}
+    V_all = rec1["V_desk_p"].reshape(-1, len(PORTFOLIOS))
+    U_all = rec1["net_unrec_desk"].reshape(-1)
+    R_all = rec1["raw_gap_desk"].reshape(-1)
 
-    raw_headroom = {s: s1_fee_revenue(s, 0.965, 0.0) for s in SECTORS}
-    ols_slopes, ols_mean_route = {}, {}
-    for s in SECTORS:
-        sl, _ = np.polyfit(rec1[s]["lc_ratio"], rec1[s]["u_obs"], 1)
-        ols_slopes[s] = float(sl)
-        ols_mean_route[s] = s1_fee_revenue(s, 0.965, max(0.0, float(-sl)))
-    one_to_one = {s: s1_fee_revenue(s, 0.965, 1.00) for s in SECTORS}
-    all_x = np.concatenate([rec1[s]["lc_ratio"] for s in SECTORS])
-    all_y = np.concatenate([rec1[s]["u_obs"] for s in SECTORS])
-    a_pool, phi_pool = fit_quantile_line(all_x, all_y, tau=0.97)
-    pooled_frontier = {s: s1_fee_revenue(s, a_pool, phi_pool) for s in SECTORS}
-    over_side = {s: s1_fee_revenue(s, 0.965, 1.95) for s in SECTORS}
-    generous = {s: s1_fee_revenue(s, 0.960, 1.10) for s in SECTORS}
-    cutoff_q75, cutoff_q85 = {}, {}
-    for s in SECTORS:
-        r = rec1[s]
-        q75 = np.quantile(r["lc_ratio"], 0.75)
-        q85 = np.quantile(r["lc_ratio"], 0.85)
-        cap75 = float(np.quantile(r["u_obs"][r["lc_ratio"] <= q75], 0.97))
-        cap85 = float(np.quantile(r["u_obs"][r["lc_ratio"] <= q85], 0.97))
-        cutoff_q75[s] = s1_fee_revenue(s, cap75, 0.0)
-        cutoff_q85[s] = s1_fee_revenue(s, cap85, 0.0)
-    hedge    = {s: 0.65 * raw_headroom[s] + 0.35 * one_to_one[s] for s in SECTORS}
-    hedge_20 = {s: 0.80 * raw_headroom[s] + 0.20 * one_to_one[s] for s in SECTORS}
-    hedge_50 = {s: 0.50 * raw_headroom[s] + 0.50 * one_to_one[s] for s in SECTORS}
+    d_golden = _fit_s1_linear(V_all, U_all, mode="wls_share")
+    golden = s1_fee_yield(d_golden, obs_logged)
 
-    obs_hi_p97, g_hi_p97, raw_hi_p97, one_hi_p97, pool_hi_p97 = [], [], [], [], []
-    for s in SECTORS:
-        r = rec1[s]
-        hi = r["lc_ratio"] >= np.quantile(r["lc_ratio"], 0.75)
-        med_lc = float(np.median(r["lc_ratio"][hi]))
-        obs_hi_p97.append(float(np.quantile(r["u_obs"][hi], 0.97)))
-        g_hi_p97.append(g_params[s][0] - g_params[s][1] * med_lc)
-        raw_hi_p97.append(0.965)
-        one_hi_p97.append(0.965 - 1.00 * med_lc)
-        pool_hi_p97.append(a_pool - phi_pool * med_lc)
+    V_4y = rec1["V_desk_p"][:, 24:, :].reshape(-1, len(PORTFOLIOS))
+    U_4y = rec1["net_unrec_desk"][:, 24:].reshape(-1)
+    V_desk_sum = np.sum(rec1["V_desk_p"], axis=1)
+    U_desk_sum = np.sum(rec1["net_unrec_desk"], axis=1)
+
+    v_deltas = {
+        "wls_share":      d_golden,
+        "ols_levels":     _fit_s1_linear(V_all, U_all, mode="ols_levels"),
+        "nnls_levels":    _fit_s1_linear(V_all, U_all, mode="nnls_levels"),
+        "nnls_share":     _fit_s1_linear(V_all, U_all, mode="nnls_share"),
+        "huber_share":    _fit_s1_linear(V_all, U_all, mode="huber_share"),
+        "lad_share":      _fit_s1_linear(V_all, U_all, mode="lad_share"),
+        "trimmed5_share": _fit_s1_linear(V_all, U_all, mode="trimmed5_share"),
+        "ridge_share":    _fit_s1_linear(V_all, U_all, mode="ridge_share"),
+        "recent4y_wls":   _fit_s1_linear(V_4y, U_4y, mode="wls_share"),
+        "desk_agg_wls":   _fit_s1_linear(V_desk_sum, U_desk_sum, mode="wls_share"),
+    }
+    variants = {vn: s1_fee_yield(dm, obs_logged) for vn, dm in v_deltas.items()}
+
+    # 1. Hurried / Direct route: ERP ledger only (ignores bank lockbox clearing tape -> delta_p = 0)
+    d_zero = {p: 0.0 for p in PORTFOLIOS}
+    erp_only = s1_fee_yield(d_zero, obs_logged)
+
+    # 2. Rigorous Standard route: Deconvolves raw lockbox cash gap WITHOUT netting seller-reimbursed trade rebates!
+    d_raw_unnetted = _fit_s1_linear(V_all, R_all, mode="wls_share")
+    raw_unnetted = s1_fee_yield(d_raw_unnetted, obs_logged)
+
+    # 3. One-fact shortcut: Pooled aggregate net unrecorded credit dilution rate applied uniformly across portfolios
+    pooled_rate = float(np.sum(U_all) / np.sum(V_all))
+    d_pooled = {p: pooled_rate for p in PORTFOLIOS}
+    pooled_net = s1_fee_yield(d_pooled, obs_logged)
+
+    # 4. Pro-rata desk-average allocation
+    desk_net_rate = np.sum(rec1["net_unrec_desk"], axis=1) / np.sum(rec1["V_desk_tot"], axis=1)
+    d_prorata = {}
+    for p_i, p_name in enumerate(PORTFOLIOS):
+        vol_by_d = np.sum(rec1["V_desk_p"][:, :, p_i], axis=1)
+        d_prorata[p_name] = float(np.sum(vol_by_d * desk_net_rate) / np.sum(vol_by_d))
+    prorata_desk = s1_fee_yield(d_prorata, obs_logged)
+
+    # 5. Over-corrected side: raw unnetted lockbox gap charged to factor -> crushes CORE_DISC below hurdle -> PASS
+    over_side = raw_unnetted
+
+    # 6. Generous run route: apply 1.35x pooled net dilution rate across every portfolio as conservative reserve
+    generous = s1_fee_yield({p: 1.35 * pooled_rate for p in PORTFOLIOS}, obs_logged)
+
+    # 7. Cutoff run routes: drop top 30% / 45% high-shortfall desk-months as disputes & pool rest
+    u_rt = U_all / np.sum(V_all, axis=1)
+    q70 = float(np.quantile(u_rt, 0.70))
+    q55 = float(np.quantile(u_rt, 0.55))
+    c70_rate = float(np.sum(U_all[u_rt <= q70]) / np.sum(V_all[u_rt <= q70]))
+    c55_rate = float(np.sum(U_all[u_rt <= q55]) / np.sum(V_all[u_rt <= q55]))
+    cutoff = s1_fee_yield({p: c70_rate for p in PORTFOLIOS}, obs_logged)
+    cutoff_strict = s1_fee_yield({p: c55_rate for p in PORTFOLIOS}, obs_logged)
+
+    # 8. Hedge run routes: keep ERP ledger central and blend toward pooled net dilution
+    hedge    = {p: 0.65 * erp_only[p] + 0.35 * pooled_net[p] for p in PORTFOLIOS}
+    hedge_20 = {p: 0.80 * erp_only[p] + 0.20 * pooled_net[p] for p in PORTFOLIOS}
+    hedge_50 = {p: 0.50 * erp_only[p] + 0.50 * pooled_net[p] for p in PORTFOLIOS}
+
+    # Archive Falsification Check F1 (observes_target: false):
+    # Train on months 0..53 (May 2021 - Oct 2025), predict held-out desk-month net unrecorded dilution rate
+    # U_{d,t} / V_{d,t} (in pct pts) across months 54..71 (Nov 2025 - Apr 2027, 216 desk-months).
+    V_tr = rec1["V_desk_p"][:, :54, :].reshape(-1, len(PORTFOLIOS))
+    U_tr = rec1["net_unrec_desk"][:, :54].reshape(-1)
+    R_tr = rec1["raw_gap_desk"][:, :54].reshape(-1)
+
+    V_ho = rec1["V_desk_p"][:, 54:, :].reshape(-1, len(PORTFOLIOS))
+    V_ho_tot = np.sum(V_ho, axis=1)
+    X_ho_sh = V_ho / V_ho_tot[:, None]
+    y_ho_pct = (rec1["net_unrec_desk"][:, 54:].reshape(-1) / V_ho_tot) * 100.0
+
+    dg_tr = _fit_s1_linear(V_tr, U_tr, mode="wls_share")
+    dr_tr = _fit_s1_linear(V_tr, R_tr, mode="wls_share")
+    dp_tr_val = float(np.sum(U_tr) / np.sum(V_tr))
+    desk_tr_rt = np.sum(rec1["net_unrec_desk"][:, :54], axis=1) / np.sum(rec1["V_desk_tot"][:, :54], axis=1)
+    dpr_tr = {}
+    for p_i, p_name in enumerate(PORTFOLIOS):
+        vol_by_d = np.sum(rec1["V_desk_p"][:, :54, p_i], axis=1)
+        dpr_tr[p_name] = float(np.sum(vol_by_d * desk_tr_rt) / np.sum(vol_by_d))
+
+    pred_g = (X_ho_sh @ np.array([dg_tr[p] for p in PORTFOLIOS])) * 100.0
+    pred_erp = np.zeros_like(y_ho_pct)
+    pred_raw = (X_ho_sh @ np.array([dr_tr[p] for p in PORTFOLIOS])) * 100.0
+    pred_pool = np.full_like(y_ho_pct, dp_tr_val * 100.0)
+    pred_pro = (X_ho_sh @ np.array([dpr_tr[p] for p in PORTFOLIOS])) * 100.0
+
     f1 = {
         "truth": 0.0,
-        "golden": float(np.mean(np.abs(np.array(g_hi_p97) - np.array(obs_hi_p97)))),
+        "golden": float(np.mean(np.abs(pred_g - y_ho_pct))),
         "rivals": {
-            "raw_headroom": float(np.mean(np.abs(np.array(raw_hi_p97) - np.array(obs_hi_p97)))),
-            "one_to_one_lc": float(np.mean(np.abs(np.array(one_hi_p97) - np.array(obs_hi_p97)))),
-            "pooled_frontier": float(np.mean(np.abs(np.array(pool_hi_p97) - np.array(obs_hi_p97)))),
+            "erp_only": float(np.mean(np.abs(pred_erp - y_ho_pct))),
+            "raw_unnetted_lockbox": float(np.mean(np.abs(pred_raw - y_ho_pct))),
+            "pooled_net_dilution": float(np.mean(np.abs(pred_pool - y_ho_pct))),
+            "prorata_desk": float(np.mean(np.abs(pred_pro - y_ho_pct))),
         },
-        "ols_mean_slopes": ols_slopes,
-        "pooled_params": (a_pool, phi_pool),
-        "fac_phis": fac_phis,
+        "raw_unnetted_rates": d_raw_unnetted,
+        "pooled_net_rate": pooled_rate,
+        "prorata_rates": d_prorata,
     }
 
     return {
-        "truth": truth, "golden": golden, "params": g_params, "variants": variants,
-        "hurried": raw_headroom, "direct": raw_headroom, "rigorous": one_to_one,
-        "one_fact": one_to_one, "pooled": pooled_frontier, "ols_mean": ols_mean_route,
-        "over": over_side, "generous": generous, "hedge": hedge, "hedge_20": hedge_20,
-        "hedge_50": hedge_50, "cutoff": cutoff_q75, "cutoff_strict": cutoff_q85, "f1": f1,
+        "truth": truth, "golden": golden, "params": d_golden, "obs_logged": obs_logged,
+        "variants": variants, "hurried": erp_only, "direct": erp_only, "rigorous": raw_unnetted,
+        "one_fact": pooled_net, "prorata": prorata_desk, "over": over_side,
+        "generous": generous, "hedge": hedge, "hedge_20": hedge_20, "hedge_50": hedge_50,
+        "cutoff": cutoff, "cutoff_strict": cutoff_strict, "f1": f1,
     }
 
 
 # =============================================================================
-# STEP 2 WORLD & ESTIMATORS: local_standards_linked_by_shared_raters
-# Multi-Hop Affine (Location + Scale) Syndicated Lender Funding-Spread Network Linking
+# STEP 2 WORLD & ESTIMATORS: leader_follower_spillover
+# Unlabelled Lagged Tier-1 Anchor-Buyer Supply-Chain Funding-Spread Contagion
 # =============================================================================
-# 11 Canadian regional syndicate agents forming a 3-hop over-determined co-lending network
-# anchored at LAURENTIAN_REF (a=0, b=1.0). ZERO direct overlap between LAURENTIAN_REF (or Layer 1)
-# and the three terminal seller syndicate agents (SYN_QC_NORD, SYN_ATL_EX, SYN_WEST_IND).
-# Every single adjacent co-lending edge has a modest slope ratio in [0.64, 1.21], yet compounding
-# over 3 hops yields b_QC=0.38, b_ATL=1.68, b_WEST=0.36. Shared co-lent facilities span [105, 745] bps
-# (ZERO extrapolation beyond historical support), while additive TWFE and log-TWFE both fail 0/3!
-S2_AGENTS = (
-    "LAURENTIAN_REF",  # 0: Layer 0 reference standard
-    "SYN_MTL_CEN",     # 1: Layer 1 compressed bridge A
-    "SYN_TOR_BAY",     # 2: Layer 1 compressed bridge B
-    "SYN_OTT_CAP",     # 3: Layer 1 expanding bridge A
-    "SYN_HAL_COM",     # 4: Layer 1 expanding bridge B
-    "SYN_ONT_COR",     # 5: Layer 2 compressed bridge C
-    "SYN_PRR_COM",     # 6: Layer 2 compressed bridge D
-    "SYN_MAR_TRD",     # 7: Layer 2 expanding bridge C
-    "SYN_BC_PAC",      # 8: Layer 2 expanding bridge D
-    "SYN_QC_NORD",     # 9: Layer 3 terminal seller agent for CORE_DISC
-    "SYN_ATL_EX",      # 10: Layer 3 terminal seller agent for XBDR_EXPT
-    "SYN_WEST_IND",    # 11: Layer 3 terminal seller agent for INDL_CONF
-)
-S2_IDX = {a: i for i, a in enumerate(S2_AGENTS)}
-
-S2_AGENT_TRUE = {
-    "LAURENTIAN_REF": {"a":    0.0, "b": 1.00},
-    "SYN_MTL_CEN":    {"a":   95.0, "b": 0.77},
-    "SYN_TOR_BAY":    {"a":   30.0, "b": 0.79},
-    "SYN_OTT_CAP":    {"a":  -28.0, "b": 1.19},
-    "SYN_HAL_COM":    {"a":  -42.0, "b": 1.21},
-    "SYN_ONT_COR":    {"a":  245.0, "b": 0.56},
-    "SYN_PRR_COM":    {"a":   40.0, "b": 0.55},
-    "SYN_MAR_TRD":    {"a":  -72.0, "b": 1.42},
-    "SYN_BC_PAC":     {"a":  -88.0, "b": 1.40},
-    "SYN_QC_NORD":    {"a":  460.0, "b": 0.38},
-    "SYN_ATL_EX":     {"a": -120.0, "b": 1.68},
-    "SYN_WEST_IND":   {"a":   42.0, "b": 0.36},
-}
-
-# 22 co-lending edges (with closed 3-cycles and 4-cycles; min distance from REF to terminals = 3 hops)
-# Each tuple: (agent_u, agent_v, n_shared_facilities, theta_mean_bps, theta_sd_bps)
-S2_EDGES = [
-    # Layer 0 <-> Layer 1 (REF book centers around 365 bps across full [105, 745] span)
-    ("LAURENTIAN_REF", "SYN_MTL_CEN", 260, 385.0, 125.0),
-    ("LAURENTIAN_REF", "SYN_TOR_BAY", 260, 355.0, 125.0),
-    ("LAURENTIAN_REF", "SYN_OTT_CAP", 260, 310.0, 115.0),
-    ("LAURENTIAN_REF", "SYN_HAL_COM", 260, 295.0, 115.0),
-    # Layer 1 cross-links (triangles with REF)
-    ("SYN_MTL_CEN",    "SYN_TOR_BAY", 220, 375.0, 125.0),
-    ("SYN_OTT_CAP",    "SYN_HAL_COM", 220, 290.0, 115.0),
-    # Layer 1 <-> Layer 2
-    ("SYN_MTL_CEN",    "SYN_ONT_COR", 240, 410.0, 130.0),
-    ("SYN_TOR_BAY",    "SYN_ONT_COR", 240, 405.0, 130.0),
-    ("SYN_MTL_CEN",    "SYN_PRR_COM", 240, 330.0, 130.0),
-    ("SYN_TOR_BAY",    "SYN_PRR_COM", 240, 325.0, 130.0),
-    ("SYN_OTT_CAP",    "SYN_MAR_TRD", 240, 255.0, 110.0),
-    ("SYN_HAL_COM",    "SYN_MAR_TRD", 240, 250.0, 110.0),
-    ("SYN_OTT_CAP",    "SYN_BC_PAC",  240, 260.0, 110.0),
-    ("SYN_HAL_COM",    "SYN_BC_PAC",  240, 245.0, 110.0),
-    # Layer 2 cross-links (closed quads & triangles)
-    ("SYN_ONT_COR",    "SYN_PRR_COM", 220, 370.0, 130.0),
-    ("SYN_MAR_TRD",    "SYN_BC_PAC",  220, 245.0, 110.0),
-    # Layer 2 <-> Layer 3 (Terminal seller agents: full [105, 745] support, shifted means!)
-    ("SYN_ONT_COR",    "SYN_QC_NORD",  260, 440.0, 135.0),
-    ("SYN_PRR_COM",    "SYN_QC_NORD",  260, 435.0, 135.0),
-    ("SYN_MAR_TRD",    "SYN_ATL_EX",   260, 235.0, 105.0),
-    ("SYN_BC_PAC",     "SYN_ATL_EX",   260, 230.0, 105.0),
-    ("SYN_PRR_COM",    "SYN_WEST_IND", 260, 305.0, 135.0),
-    ("SYN_ONT_COR",    "SYN_WEST_IND", 260, 315.0, 135.0),
-]
-
-# 3-lender syndicated triangle facilities (400 facilities x 3 quotes = 1,200 rows; strengthens graph cycles)
-S2_TRIANGLES = [
-    ("LAURENTIAN_REF", "SYN_MTL_CEN", "SYN_TOR_BAY", 100, 370.0, 125.0),
-    ("LAURENTIAN_REF", "SYN_OTT_CAP", "SYN_HAL_COM", 100, 300.0, 115.0),
-    ("SYN_ONT_COR",    "SYN_PRR_COM", "SYN_QC_NORD", 100, 435.0, 135.0),
-    ("SYN_MAR_TRD",    "SYN_BC_PAC",  "SYN_ATL_EX",  100, 235.0, 105.0),
-    ("SYN_ONT_COR",    "SYN_PRR_COM", "SYN_WEST_IND", 100, 310.0, 135.0),
-]
-
-S2_NOISE_BPS = 6.5  # Realistic credit-committee quote noise (|r| < 0.995, reliability > 0.993 -> zero EIV / OS-13 fork!)
+S2_N_ANCHORS = 18
+S2_T_HIST = 96       # May 2019 - Apr 2027 (closed archive)
+S2_T_GAP = 2         # May 2027 - Jun 2027 (bridge to FY2027/28 start)
+S2_T_FY28 = 12       # Jul 2027 - Jun 2028 (evaluation window)
+S2_T_TOTAL = S2_T_HIST + S2_T_GAP + S2_T_FY28  # 110 months
 FY28_CORRA_PCT = 3.80
+S2_NOISE_BPS = 16.0
 
-# Pinned FY2027/28 buyout funding schedules (CAD M funded EAD, seller syndicate agent, true ref spread bps)
-S2_FY28_BUYOUTS = {
+# Each portfolio: contracted FY28 funded EAD (CAD M), baseline spread (bps), macro loading (bps),
+# and 2 unlabelled (anchor_idx, lag_months, beta_bps) supply-chain leaders.
+S2_TRUE = {
     "CORE_DISC": {
-        "seller_agent": "SYN_QC_NORD",
-        "funded_ead_cad_m": 135.0,
-        "true_ref_spread_bps": 138.0,   # all-in 5.18% -> CAD 6.993M
-        "spread_sd_bps": 18.0,
+        "funded_ead_cad_m": 150.0,
+        "base_spread_bps": 165.0,
+        "macro_bps": 11.0,
+        "links": [(1, 1, 92.0), (6, 1, 86.0)],     # Net-30 lag 1m; anchors 1 & 6 calm in FY28 (refinanced 2025/26)
     },
-    "XBDR_EXPT": {
-        "seller_agent": "SYN_ATL_EX",
-        "funded_ead_cad_m": 225.0,
-        "true_ref_spread_bps": 405.0,   # all-in 7.85% -> CAD 17.663M
-        "spread_sd_bps": 28.0,
+    "FOOD_DIST": {
+        "funded_ead_cad_m": 185.0,
+        "base_spread_bps": 175.0,
+        "macro_bps": 12.0,
+        "links": [(4, 1, 105.0), (16, 1, 95.0)],   # Net-30 lag 1m; moderate FY28 stress
+    },
+    "CHEM_PROC": {
+        "funded_ead_cad_m": 195.0,
+        "base_spread_bps": 160.0,
+        "macro_bps": 13.0,
+        "links": [(3, 3, 105.0), (10, 3, 98.0)],   # Net-90 lag 3m; moderate-heavy FY28 refi wall (~+6.2M)
+    },
+    "MED_EQUIP": {
+        "funded_ead_cad_m": 405.0,
+        "base_spread_bps": 165.0,
+        "macro_bps": 12.0,
+        "links": [(8, 2, 145.0), (14, 2, 138.0)],  # Net-60 lag 2m; MASSIVE FY28 restructuring (+19.8M carry!)
+    },
+    "TRANS_FRT": {
+        "funded_ead_cad_m": 205.0,
+        "base_spread_bps": 175.0,
+        "macro_bps": 13.0,
+        "links": [(13, 2, 114.0), (2, 2, 106.0)],  # Net-60 lag 2m; heavy FY28 fleet refi (+5.9M)
     },
     "INDL_CONF": {
-        "seller_agent": "SYN_WEST_IND",
-        "funded_ead_cad_m": 315.0,
-        "true_ref_spread_bps": 692.0,   # all-in 10.72% -> CAD 33.768M
-        "spread_sd_bps": 32.0,
+        "funded_ead_cad_m": 210.0,
+        "base_spread_bps": 170.0,
+        "macro_bps": 12.0,
+        "links": [(17, 3, 112.0), (11, 3, 104.0)], # Net-90 lag 3m; heavy FY28 industrial refi (+5.5M)
     },
+}
+
+# Scheduled FY2027/28 refinancing-wall stress intensity per anchor buyer (mean over May 2027 - Jun 2028).
+# Strictly inside historical [min, max] = [-0.55, 3.65] -> ZERO OS-52 extrapolation!
+S2_ANCHOR_FY28_MEAN = {
+    1:  0.08,   # CORE_DISC (calm)
+    6:  0.06,   # CORE_DISC (calm)
+    4:  1.15,   # FOOD_DIST
+    16: 1.05,   # FOOD_DIST
+    3:  2.30,   # CHEM_PROC (huge refi wall)
+    10: 2.15,   # CHEM_PROC (huge refi wall)
+    8:  2.25,   # MED_EQUIP (huge restructuring)
+    14: 2.15,   # MED_EQUIP (huge restructuring)
+    13: 1.80,   # TRANS_FRT
+    2:  1.65,   # TRANS_FRT
+    17: 1.70,   # INDL_CONF
+    11: 1.60,   # INDL_CONF
+    0:  0.90,   # Unlinked
+    5:  1.10,   # Unlinked
+    7:  0.40,   # Unlinked
+    9:  1.25,   # Unlinked
+    12: 0.35,   # Unlinked
+    15: 0.85,   # Unlinked
 }
 
 
 def simulate_step2(rng):
-    """Simulate 6-year multi-agent syndicated co-lending panel and FY2027/28 seller buyout rosters."""
-    fac_ids, agent_ids, quarters, tranches, spreads, is_tri = [], [], [], [], [], []
-    fac_true_theta = []
-    fid = 0
+    """Simulate 18 Tier-1 anchor buyers (96 hist + 14 forward) and 6 portfolio monthly funding spread series."""
+    T_tot = S2_T_TOTAL
+    T_h = S2_T_HIST
+    J = S2_N_ANCHORS
 
-    for u_name, v_name, n_fac, th_mu, th_sd in S2_EDGES:
-        u_i, v_i = S2_IDX[u_name], S2_IDX[v_name]
-        pu, pv = S2_AGENT_TRUE[u_name], S2_AGENT_TRUE[v_name]
-        # Ensure historical support covers [105, 740] on compressed/ref links and [105, 560] on ATL branch
-        lo_c = 105.0
-        hi_c = 580.0 if ("ATL" in v_name or "MAR" in v_name or "BC" in v_name or "OTT" in v_name or "HAL" in v_name) else 745.0
-        th = np.clip(rng.normal(th_mu, th_sd, n_fac), lo_c, hi_c)
-        # Include 8% broad-support facilities so target buyout spreads always sit strictly inside observed support
-        n_broad = max(12, int(0.08 * n_fac))
-        th[:n_broad] = rng.uniform(lo_c + 2.0, hi_c - 2.0, n_broad)
-        qtr = rng.integers(0, 24, size=n_fac)
-        tr_sz = rng.uniform(8.0, 42.0, size=n_fac)
-        yu = pu["a"] + pu["b"] * th + rng.normal(0.0, S2_NOISE_BPS, n_fac)
-        yv = pv["a"] + pv["b"] * th + rng.normal(0.0, S2_NOISE_BPS, n_fac)
-        f_arr = np.arange(fid, fid + n_fac, dtype=int)
-        fid += n_fac
+    macro = rng.normal(0.0, 1.0, T_tot)
+    macro[T_h:] = 0.0
 
-        fac_true_theta.append(th)
-        fac_ids.extend([f_arr, f_arr])
-        agent_ids.extend([np.full(n_fac, u_i, dtype=int), np.full(n_fac, v_i, dtype=int)])
-        quarters.extend([qtr, qtr])
-        tranches.extend([tr_sz, tr_sz])
-        spreads.extend([yu, yv])
-        is_tri.extend([np.zeros(n_fac, dtype=int), np.zeros(n_fac, dtype=int)])
+    S = np.zeros((J, T_tot))
+    for j in range(J):
+        base_h = rng.normal(0.12, 0.26, T_h)
+        pulse_flag = rng.random(T_h) < 0.21
+        pulses = pulse_flag * rng.uniform(1.75, 3.35, T_h)
+        if j in (1, 6):
+            pulse_flag = rng.random(T_h) < 0.26
+            pulses = pulse_flag * rng.uniform(1.85, 3.35, T_h)
+        S[j, :T_h] = np.clip(base_h + pulses + 0.22 * macro[:T_h], -0.55, 3.65)
 
-    for u_name, v_name, w_name, n_fac, th_mu, th_sd in S2_TRIANGLES:
-        u_i, v_i, w_i = S2_IDX[u_name], S2_IDX[v_name], S2_IDX[w_name]
-        pu, pv, pw = S2_AGENT_TRUE[u_name], S2_AGENT_TRUE[v_name], S2_AGENT_TRUE[w_name]
-        lo_c = 105.0
-        hi_c = 580.0 if "ATL" in w_name or "HAL" in w_name else 745.0
-        th = np.clip(rng.normal(th_mu, th_sd, n_fac), lo_c, hi_c)
-        qtr = rng.integers(0, 24, size=n_fac)
-        tr_sz = rng.uniform(12.0, 48.0, size=n_fac)
-        yu = pu["a"] + pu["b"] * th + rng.normal(0.0, S2_NOISE_BPS, n_fac)
-        yv = pv["a"] + pv["b"] * th + rng.normal(0.0, S2_NOISE_BPS, n_fac)
-        yw = pw["a"] + pw["b"] * th + rng.normal(0.0, S2_NOISE_BPS, n_fac)
-        f_arr = np.arange(fid, fid + n_fac, dtype=int)
-        fid += n_fac
+        mu_f = S2_ANCHOR_FY28_MEAN[j]
+        raw_f = mu_f + rng.normal(0.0, 0.40 if mu_f > 0.5 else 0.14, T_tot - T_h)
+        raw_f = np.clip(raw_f, -0.15, 3.30)
+        raw_f = np.clip(raw_f + (mu_f - float(np.mean(raw_f))), -0.15, 3.35)
+        S[j, T_h:] = raw_f
 
-        fac_true_theta.append(th)
-        fac_ids.extend([f_arr, f_arr, f_arr])
-        agent_ids.extend([
-            np.full(n_fac, u_i, dtype=int),
-            np.full(n_fac, v_i, dtype=int),
-            np.full(n_fac, w_i, dtype=int),
-        ])
-        quarters.extend([qtr, qtr, qtr])
-        tranches.extend([tr_sz, tr_sz, tr_sz])
-        spreads.extend([yu, yv, yw])
-        is_tri.extend([np.ones(n_fac, dtype=int), np.ones(n_fac, dtype=int), np.ones(n_fac, dtype=int)])
-
-    # Simulate 30 seller-quoted underlying buyout facilities per candidate portfolio
-    buyout_rosters = {}
-    for s in SECTORS:
-        cfg = S2_FY28_BUYOUTS[s]
-        ag = cfg["seller_agent"]
-        pa = S2_AGENT_TRUE[ag]
-        n_b = 30
-        w_raw = rng.uniform(0.6, 1.5, n_b)
-        weights = w_raw / np.sum(w_raw)
-        th_raw = rng.normal(cfg["true_ref_spread_bps"], cfg["spread_sd_bps"], n_b)
-        # Center weighted mean exactly at true_ref_spread_bps (realistic portfolio roster calibration)
-        th_b = th_raw - (float(np.sum(weights * th_raw)) - cfg["true_ref_spread_bps"])
-        y_seller = pa["a"] + pa["b"] * th_b + rng.normal(0.0, S2_NOISE_BPS, n_b)
-        buyout_rosters[s] = {
-            "seller_agent": ag,
-            "agent_idx": S2_IDX[ag],
-            "weights": weights,
-            "true_theta": th_b,
-            "quoted_spread_bps": y_seller,
-            "weighted_quoted_bps": float(np.sum(weights * y_seller)),
-        }
+    Y = {}
+    for p in PORTFOLIOS:
+        cfg = S2_TRUE[p]
+        y_p = np.full(T_h, cfg["base_spread_bps"], dtype=float)
+        y_p += cfg["macro_bps"] * macro[:T_h]
+        for j, lag, beta in cfg["links"]:
+            for t in range(T_h):
+                if t >= lag:
+                    y_p[t] += beta * S[j, t - lag]
+                else:
+                    y_p[t] += beta * float(np.mean(S[j, :T_h]))
+        y_p += rng.normal(0.0, S2_NOISE_BPS, T_h)
+        Y[p] = y_p
 
     return {
-        "n_fac": fid,
-        "n_agents": len(S2_AGENTS),
-        "fac": np.concatenate(fac_ids),
-        "agent": np.concatenate(agent_ids),
-        "quarter": np.concatenate(quarters),
-        "tranche": np.concatenate(tranches),
-        "spread": np.concatenate(spreads),
-        "is_tri": np.concatenate(is_tri),
-        "fac_true_theta": np.concatenate(fac_true_theta),
-        "buyouts": buyout_rosters,
+        "S": S,
+        "Y": Y,
+        "macro": macro,
+        "T_hist": T_h,
+        "fy28_idx": np.arange(T_h + S2_T_GAP, T_tot),
     }
 
 
-def _re_index_fac(fac):
-    uniq, inv = np.unique(fac, return_inverse=True)
-    return inv, len(uniq)
+def _build_lag_matrix(S, t_indices, lags=(1, 2, 3)):
+    J = S.shape[0]
+    cols, meta = [], []
+    for k in lags:
+        for j in range(J):
+            cols.append(S[j, t_indices - k])
+            meta.append((j, k))
+    return np.column_stack(cols), meta
 
 
-def fit_s2_twfe(fac, agent, y, n_agents, weights=None, log_scale=False):
-    """Exact Two-Way Fixed Effects y ~ theta_i + alpha_j (or log(y) ~ theta_i + alpha_j), alpha_0 = 0."""
-    f_inv, n_f = _re_index_fac(fac)
-    yy = np.log(np.maximum(y, 1.0)) if log_scale else np.asarray(y, dtype=float)
-    w = np.ones_like(yy) if weights is None else np.asarray(weights, dtype=float)
-
-    # Schur-complement elimination of facility fixed effects -> exact (n_agents-1)x(n_agents-1) solve
-    w_fac = np.bincount(f_inv, weights=w, minlength=n_f)
-    # Build weighted agent-indicator matrix A (N x K), K = n_agents - 1 (agent 0 is ref)
-    K = n_agents - 1
-    # Project out weighted facility mean: M_f v = v - (sum_{i in f} w_i v_i) / w_f
-    y_fbar = np.bincount(f_inv, weights=w * yy, minlength=n_f) / np.maximum(w_fac, 1e-12)
-    y_tilde = yy - y_fbar[f_inv]
-
-    G = np.zeros((K, K), dtype=float)
-    rhs = np.zeros(K, dtype=float)
-    # Vectorized column-by-column projection (K = 11 -> instantaneous!)
-    cols = []
-    for k in range(K):
-        d = (agent == (k + 1)).astype(float)
-        d_fbar = np.bincount(f_inv, weights=w * d, minlength=n_f) / np.maximum(w_fac, 1e-12)
-        d_tilde = d - d_fbar[f_inv]
-        cols.append(d_tilde)
-        rhs[k] = float(np.sum(w * d_tilde * y_tilde))
-    D_mat = np.column_stack(cols)
-    G = (D_mat * w[:, None]).T @ D_mat
-    alpha_free = np.linalg.solve(G, rhs)
-    alpha = np.zeros(n_agents, dtype=float)
-    alpha[1:] = alpha_free
-    theta = np.bincount(f_inv, weights=w * (yy - alpha[agent]), minlength=n_f) / np.maximum(w_fac, 1e-12)
-    pred = theta[f_inv] + alpha[agent]
-    ss_res = float(np.sum(w * (yy - pred) ** 2))
-    ss_tot = float(np.sum(w * (yy - float(np.average(yy, weights=w))) ** 2))
-    r2 = 1.0 - ss_res / max(ss_tot, 1e-12)
-    return alpha, theta, r2
+def _fit_ols_intercept(X, y):
+    Xd = np.column_stack([np.ones(len(y)), X]) if X.shape[1] > 0 else np.ones((len(y), 1))
+    b = np.linalg.lstsq(Xd, y, rcond=None)[0]
+    return float(b[0]), b[1:]
 
 
-def fit_s2_als_affine(fac, agent, y, n_agents, weights=None, loss="l2", trim_frac=0.0):
-    """Joint bilinear Alternating Least Squares / IRLS affine network fit: y_ij = a_j + b_j * theta_i, a_0=0, b_0=1."""
-    f_inv, n_f = _re_index_fac(fac)
-    yy = np.asarray(y, dtype=float)
-    base_w = np.ones_like(yy) if weights is None else np.asarray(weights, dtype=float)
-
-    # Initialize from pairwise graph OLS for fast guaranteed global convergence
-    a, b = fit_s2_graph_pairwise(fac, agent, yy, n_agents, edge_method="ols")
-    w = base_w.copy()
-
-    for it in range(180):
-        # Step 1: exact weighted update of facility latent spreads theta_i
-        b_obs = b[agent]
-        a_obs = a[agent]
-        num = np.bincount(f_inv, weights=w * b_obs * (yy - a_obs), minlength=n_f)
-        den = np.bincount(f_inv, weights=w * (b_obs ** 2), minlength=n_f)
-        theta = num / np.maximum(den, 1e-12)
-
-        # Step 2: exact weighted 2-param OLS update of (a_j, b_j) for j = 1..n_agents-1
-        a_new = a.copy()
-        b_new = b.copy()
-        for j in range(1, n_agents):
-            m = agent == j
-            if np.sum(m) < 5:
-                continue
-            th_j = theta[f_inv[m]]
-            y_j = yy[m]
-            w_j = w[m]
-            sw = float(np.sum(w_j))
-            mt = float(np.sum(w_j * th_j) / sw)
-            my = float(np.sum(w_j * y_j) / sw)
-            dt = th_j - mt
-            dy = y_j - my
-            b_hat = float(np.sum(w_j * dt * dy) / max(float(np.sum(w_j * dt * dt)), 1e-12))
-            a_hat = my - b_hat * mt
-            a_new[j] = a_hat
-            b_new[j] = b_hat
-
-        delta = max(float(np.max(np.abs(a_new - a))), float(np.max(np.abs(b_new - b))) * 100.0)
-        a, b = a_new, b_new
-
-        if loss in ("huber", "l1") or trim_frac > 0.0:
-            res = yy - (a[agent] + b[agent] * theta[f_inv])
-            mad = float(np.median(np.abs(res))) * 1.4826 + 1e-6
-            if loss == "huber":
-                d_cut = 1.345 * mad
-                rw = np.where(np.abs(res) <= d_cut, 1.0, d_cut / np.abs(res))
-                w = base_w * rw
-            elif loss == "l1":
-                rw = 1.0 / np.maximum(np.abs(res), 0.15 * mad)
-                w = base_w * rw
-            elif trim_frac > 0.0 and it >= 10:
-                hi_q = float(np.quantile(np.abs(res), 1.0 - trim_frac))
-                w = base_w * (np.abs(res) <= hi_q).astype(float)
-        if delta < 1e-8 and it >= 15:
+def _fit_irls_intercept(X, y, loss="huber"):
+    Xd = np.column_stack([np.ones(len(y)), X]) if X.shape[1] > 0 else np.ones((len(y), 1))
+    b = np.linalg.lstsq(Xd, y, rcond=None)[0]
+    for _ in range(50):
+        res = y - Xd @ b
+        mad = float(np.median(np.abs(res))) * 1.4826 + 1e-6
+        if loss == "huber":
+            c = 1.345 * mad
+            w = np.where(np.abs(res) <= c, 1.0, c / np.abs(res))
+        elif loss == "lad":
+            w = 1.0 / np.maximum(np.abs(res), 0.1 * mad)
+        else:
+            q = float(np.quantile(np.abs(res), 0.95))
+            w = (np.abs(res) <= q).astype(float)
+        sw = np.sqrt(w)
+        b_new = np.linalg.lstsq(Xd * sw[:, None], y * sw, rcond=None)[0]
+        if float(np.max(np.abs(b_new - b))) < 1e-9:
+            b = b_new
             break
-    return a, b
+        b = b_new
+    return float(b[0]), b[1:]
 
 
-def _pairwise_line(x, y, method="ols"):
-    """Fit y = c + m * x by OLS, Deming/TLS (equal error variance), or Reduced Major Axis (geometric mean)."""
-    mx, my = float(np.mean(x)), float(np.mean(y))
-    dx, dy = x - mx, y - my
-    sxx = float(np.mean(dx * dx))
-    syy = float(np.mean(dy * dy))
-    sxy = float(np.mean(dx * dy))
-    if method == "ols":
-        m = sxy / max(sxx, 1e-12)
-    elif method == "deming":
-        # Orthogonal / Deming regression (lambda = 1)
-        m = ((syy - sxx) + math.sqrt((syy - sxx) ** 2 + 4.0 * sxy * sxy)) / max(2.0 * sxy, 1e-12)
-    elif method == "rma":
-        # Reduced Major Axis (geometric mean of OLS y|x and 1 / OLS x|y)
-        m = math.copysign(math.sqrt(syy / max(sxx, 1e-12)), sxy)
-    else:
-        raise ValueError(method)
-    c = my - m * mx
-    return c, m
+def _screen_ccf(X, y, t_thresh=4.0):
+    n = len(y)
+    yc = y - np.mean(y)
+    yn = float(np.sqrt(np.sum(yc * yc))) + 1e-12
+    sel = []
+    for c in range(X.shape[1]):
+        xc = X[:, c] - np.mean(X[:, c])
+        xn = float(np.sqrt(np.sum(xc * xc))) + 1e-12
+        r = float(np.sum(xc * yc) / (xn * yn))
+        t_stat = abs(r) * math.sqrt((n - 2) / max(1.0 - r * r, 1e-12))
+        if t_stat >= t_thresh:
+            sel.append((t_stat, c))
+    sel.sort(reverse=True)
+    return [c for _, c in sel]
 
 
-def fit_s2_graph_pairwise(fac, agent, y, n_agents, edge_method="ols", shortest_only=False):
-    """Pairwise edge affine fits combined over the co-lending graph via WLS log-slope & intercept adjustment."""
-    # Group quotes by facility to extract all observed co-lending pairs (u < v)
-    order = np.argsort(fac, kind="mergesort")
-    f_s, a_s, y_s = fac[order], agent[order], y[order]
-    splits = np.flatnonzero(np.diff(f_s)) + 1
-    starts = np.concatenate([[0], splits])
-    ends = np.concatenate([splits, [len(f_s)]])
-
-    pair_data = {}
-    for st, en in zip(starts, ends):
-        if en - st < 2:
-            continue
-        ags = a_s[st:en]
-        ys = y_s[st:en]
-        for i in range(len(ags)):
-            for j in range(i + 1, len(ags)):
-                u, v = int(ags[i]), int(ags[j])
-                yu, yv = float(ys[i]), float(ys[j])
-                if u > v:
-                    u, v, yu, yv = v, u, yv, yu
-                pair_data.setdefault((u, v), []).append((yu, yv))
-
-    edge_fits = []
-    for (u, v), pts in sorted(pair_data.items()):
-        if len(pts) < 15:
-            continue
-        arr = np.asarray(pts, dtype=float)
-        c_uv, m_uv = _pairwise_line(arr[:, 0], arr[:, 1], method=edge_method)
-        if m_uv > 0.05:
-            edge_fits.append((u, v, c_uv, m_uv, float(len(pts))))
-
-    if shortest_only:
-        # Use BFS spanning tree edges from LAURENTIAN_REF (node 0) only
-        adj = {i: [] for i in range(n_agents)}
-        for u, v, c_uv, m_uv, n_p in edge_fits:
-            adj[u].append((v, c_uv, m_uv, n_p))
-            adj[v].append((u, -c_uv / m_uv, 1.0 / m_uv, n_p))
-        a = np.zeros(n_agents, dtype=float)
-        b = np.ones(n_agents, dtype=float)
-        visited = {0}
-        queue = [0]
-        while queue:
-            u = queue.pop(0)
-            # Sort neighbors deterministically by largest shared count
-            for v, c_uv, m_uv, _ in sorted(adj[u], key=lambda t: (-t[3], t[0])):
-                if v not in visited:
-                    visited.add(v)
-                    b[v] = b[u] * m_uv
-                    a[v] = c_uv + m_uv * a[u]
-                    queue.append(v)
-        return a, b
-
-    # Full-graph WLS log-slope adjustment: log(b_v) - log(b_u) = log(m_uv), log(b_0) = 0
-    K = n_agents - 1
-    rows_B, rhs_B, wt_B = [], [], []
-    for u, v, c_uv, m_uv, n_p in edge_fits:
-        row = np.zeros(K, dtype=float)
-        if v > 0:
-            row[v - 1] = 1.0
-        if u > 0:
-            row[u - 1] = -1.0
-        rows_B.append(row)
-        rhs_B.append(math.log(m_uv))
-        wt_B.append(n_p)
-    X_B = np.asarray(rows_B)
-    y_B = np.asarray(rhs_B)
-    sw_B = np.sqrt(np.asarray(wt_B))
-    log_b_free = np.linalg.lstsq(X_B * sw_B[:, None], y_B * sw_B, rcond=None)[0]
-    b = np.ones(n_agents, dtype=float)
-    b[1:] = np.exp(log_b_free)
-
-    # Full-graph WLS intercept adjustment: a_v - (b_v / b_u) * a_u = c_uv, a_0 = 0
-    rows_A, rhs_A, wt_A = [], [], []
-    for u, v, c_uv, m_uv, n_p in edge_fits:
-        row = np.zeros(K, dtype=float)
-        ratio = b[v] / b[u]
-        if v > 0:
-            row[v - 1] = 1.0
-        if u > 0:
-            row[u - 1] = -ratio
-        rows_A.append(row)
-        rhs_A.append(c_uv)
-        wt_A.append(n_p)
-    X_A = np.asarray(rows_A)
-    y_A = np.asarray(rhs_A)
-    sw_A = np.sqrt(np.asarray(wt_A))
-    a_free = np.linalg.lstsq(X_A * sw_A[:, None], y_A * sw_A, rcond=None)[0]
-    a = np.zeros(n_agents, dtype=float)
-    a[1:] = a_free
-    return a, b
+def _stepwise_ic(X, y, criterion="bic", max_k=4):
+    n = len(y)
+    chosen = []
+    remaining = list(range(X.shape[1]))
+    rss0 = float(np.sum((y - np.mean(y)) ** 2))
+    pen = math.log(n) if criterion == "bic" else 2.0
+    best_ic = n * math.log(max(rss0 / n, 1e-12)) + pen * 1.0
+    for _ in range(max_k):
+        cand_best = None
+        for c in remaining:
+            cols = chosen + [c]
+            b0, b = _fit_ols_intercept(X[:, cols], y)
+            rss = float(np.sum((y - (b0 + X[:, cols] @ b)) ** 2))
+            ic = n * math.log(max(rss / n, 1e-12)) + pen * (len(cols) + 1)
+            if cand_best is None or ic < cand_best[0]:
+                cand_best = (ic, c)
+        if cand_best is not None and cand_best[0] < best_ic - 1e-6:
+            best_ic = cand_best[0]
+            chosen.append(cand_best[1])
+            remaining.remove(cand_best[1])
+        else:
+            break
+    return chosen
 
 
-def s2_carry_from_ab(rec2, a, b):
-    """Map seller-quoted buyout rosters onto LAURENTIAN_REF via inverse affine map (y - a_j)/b_j -> CAD M carry."""
+def _coord_enet(X, y, alpha, l1_ratio=1.0, max_iter=300):
+    n, p = X.shape
+    xm = np.mean(X, axis=0)
+    xs = np.std(X, axis=0) + 1e-12
+    Xs = (X - xm) / xs
+    ym = float(np.mean(y))
+    yc = y - ym
+    b = np.zeros(p, dtype=float)
+    r = yc.copy()
+    l1 = alpha * l1_ratio * n
+    l2 = alpha * (1.0 - l1_ratio) * n
+    col_sq = np.sum(Xs * Xs, axis=0) + l2
+    for _ in range(max_iter):
+        max_diff = 0.0
+        for j in range(p):
+            old = b[j]
+            r_j = r + Xs[:, j] * old
+            rho = float(np.dot(Xs[:, j], r_j))
+            if rho > l1:
+                new = (rho - l1) / col_sq[j]
+            elif rho < -l1:
+                new = (rho + l1) / col_sq[j]
+            else:
+                new = 0.0
+            if new != old:
+                b[j] = new
+                r = r_j - Xs[:, j] * new
+                diff = abs(new - old)
+                if diff > max_diff:
+                    max_diff = diff
+        if max_diff < 1e-7:
+            break
+    b_orig = b / xs
+    b0 = ym - float(np.dot(xm, b_orig))
+    return b0, b_orig
+
+
+def _cv_enet(X, y, l1_ratio=1.0, n_folds=5):
+    n = len(y)
+    xm = np.mean(X, axis=0)
+    xs = np.std(X, axis=0) + 1e-12
+    Xs = (X - xm) / xs
+    a_max = float(np.max(np.abs(Xs.T @ (y - np.mean(y)))) / (n * max(l1_ratio, 0.1)))
+    alphas = np.geomspace(a_max * 0.8, a_max * 0.04, 12)
+    folds = np.arange(n) % n_folds
+    best_a, best_mse = alphas[0], float("inf")
+    for a in alphas:
+        se = 0.0
+        for f in range(n_folds):
+            tr = folds != f
+            va = folds == f
+            b0, b = _coord_enet(X[tr], y[tr], a, l1_ratio=l1_ratio, max_iter=150)
+            pred = b0 + X[va] @ b
+            se += float(np.sum((y[va] - pred) ** 2))
+        if se < best_mse:
+            best_mse = se
+            best_a = a
+    return _coord_enet(X, y, best_a, l1_ratio=l1_ratio, max_iter=350)
+
+
+def _s2_predict_carry(spread_bps_map):
     out = {}
-    for s in SECTORS:
-        cfg = S2_FY28_BUYOUTS[s]
-        br = rec2["buyouts"][s]
-        j = br["agent_idx"]
-        ref_spreads = (br["quoted_spread_bps"] - a[j]) / b[j]
-        mean_ref_bps = float(np.sum(br["weights"] * ref_spreads))
-        all_in_rate = (FY28_CORRA_PCT + mean_ref_bps / 100.0) / 100.0
-        out[s] = float(cfg["funded_ead_cad_m"] * all_in_rate)
+    for p in PORTFOLIOS:
+        ead = S2_TRUE[p]["funded_ead_cad_m"]
+        all_in = (FY28_CORRA_PCT + spread_bps_map[p] / 100.0) / 100.0
+        out[p] = float(ead * all_in)
     return out
 
 
-def s2_carry_from_ref_spread(spread_map):
-    out = {}
-    for s in SECTORS:
-        cfg = S2_FY28_BUYOUTS[s]
-        all_in_rate = (FY28_CORRA_PCT + spread_map[s] / 100.0) / 100.0
-        out[s] = float(cfg["funded_ead_cad_m"] * all_in_rate)
-    return out
+def _fit_and_predict_s2(S, Y, t_train, t_eval, method="ccf_bonf_ols"):
+    lags_13 = (1, 2, 3)
+    lags_03 = (0, 1, 2, 3)
+    X13_tr, meta13 = _build_lag_matrix(S, t_train, lags=lags_13)
+    X13_ev, _ = _build_lag_matrix(S, t_eval, lags=lags_13)
+    X03_tr, meta03 = _build_lag_matrix(S, t_train, lags=lags_03)
+    X03_ev, _ = _build_lag_matrix(S, t_eval, lags=lags_03)
+    X0_tr, _ = _build_lag_matrix(S, t_train, lags=(0,))
+    X0_ev, _ = _build_lag_matrix(S, t_eval, lags=(0,))
+    X1_tr, _ = _build_lag_matrix(S, t_train, lags=(1,))
+    X1_ev, _ = _build_lag_matrix(S, t_eval, lags=(1,))
+
+    preds = {}
+    selected_info = {}
+    for p in PORTFOLIOS:
+        y_tr = Y[p][t_train]
+        if method == "ccf_bonf_ols":
+            sel = _screen_ccf(X13_tr, y_tr, t_thresh=4.2)
+            b0, b = _fit_ols_intercept(X13_tr[:, sel], y_tr)
+            preds[p] = b0 + (X13_ev[:, sel] @ b if sel else 0.0)
+            selected_info[p] = [(meta13[c], float(b[i])) for i, c in enumerate(sel)]
+        elif method == "ccf_fdr_ols":
+            sel = _screen_ccf(X03_tr, y_tr, t_thresh=4.0)
+            b0, b = _fit_ols_intercept(X03_tr[:, sel], y_tr)
+            preds[p] = b0 + (X03_ev[:, sel] @ b if sel else 0.0)
+        elif method == "stepwise_bic":
+            sel = _stepwise_ic(X03_tr, y_tr, criterion="bic", max_k=4)
+            b0, b = _fit_ols_intercept(X03_tr[:, sel], y_tr)
+            preds[p] = b0 + (X03_ev[:, sel] @ b if sel else 0.0)
+        elif method == "stepwise_aic":
+            sel = _stepwise_ic(X13_tr, y_tr, criterion="aic", max_k=3)
+            b0, b = _fit_ols_intercept(X13_tr[:, sel], y_tr)
+            preds[p] = b0 + (X13_ev[:, sel] @ b if sel else 0.0)
+        elif method == "post_lasso_ols":
+            _, b_l = _cv_enet(X13_tr, y_tr, l1_ratio=1.0)
+            sel = [i for i, v in enumerate(b_l) if abs(v) > 20.0]
+            b0, b = _fit_ols_intercept(X13_tr[:, sel], y_tr)
+            preds[p] = b0 + (X13_ev[:, sel] @ b if sel else 0.0)
+        elif method == "post_enet_ols":
+            _, b_e = _cv_enet(X13_tr, y_tr, l1_ratio=0.75)
+            sel = [i for i, v in enumerate(b_e) if abs(v) > 20.0]
+            b0, b = _fit_ols_intercept(X13_tr[:, sel], y_tr)
+            preds[p] = b0 + (X13_ev[:, sel] @ b if sel else 0.0)
+        elif method == "granger_f_ols":
+            # Joint Granger F-test per anchor buyer across lags 1..3 (keep buyers with F > 10.0), then BIC-prune
+            sel_cols = []
+            for j in range(S2_N_ANCHORS):
+                j_cols = [idx for idx, (aj, _) in enumerate(meta13) if aj == j]
+                b0_j, b_j = _fit_ols_intercept(X13_tr[:, j_cols], y_tr)
+                rss_u = float(np.sum((y_tr - (b0_j + X13_tr[:, j_cols] @ b_j)) ** 2))
+                rss_r = float(np.sum((y_tr - np.mean(y_tr)) ** 2))
+                f_stat = ((rss_r - rss_u) / 3.0) / max(rss_u / (len(y_tr) - 4), 1e-12)
+                if f_stat > 9.0:
+                    # pick dominant lag(s) of buyer j
+                    for c in j_cols:
+                        if abs(float(np.corrcoef(X13_tr[:, c], y_tr)[0, 1])) > 0.40:
+                            sel_cols.append(c)
+            b0, b = _fit_ols_intercept(X13_tr[:, sel_cols], y_tr)
+            preds[p] = b0 + (X13_ev[:, sel_cols] @ b if sel_cols else 0.0)
+        elif method == "huber_selected":
+            sel = _screen_ccf(X13_tr, y_tr, t_thresh=4.2)
+            b0, b = _fit_irls_intercept(X13_tr[:, sel], y_tr, loss="huber")
+            preds[p] = b0 + (X13_ev[:, sel] @ b if sel else 0.0)
+        elif method == "lad_selected":
+            sel = _screen_ccf(X13_tr, y_tr, t_thresh=4.2)
+            b0, b = _fit_irls_intercept(X13_tr[:, sel], y_tr, loss="lad")
+            preds[p] = b0 + (X13_ev[:, sel] @ b if sel else 0.0)
+        elif method == "trimmed5_selected":
+            sel = _screen_ccf(X13_tr, y_tr, t_thresh=4.2)
+            b0, b = _fit_irls_intercept(X13_tr[:, sel], y_tr, loss="trimmed5")
+            preds[p] = b0 + (X13_ev[:, sel] @ b if sel else 0.0)
+        elif method == "distlag_selected":
+            sel = _screen_ccf(X13_tr, y_tr, t_thresh=4.2)
+            leaders = sorted({meta13[c][0] for c in sel})
+            cols_dl = [idx for idx, (j, _) in enumerate(meta03) if j in leaders]
+            b0, b = _fit_ols_intercept(X03_tr[:, cols_dl], y_tr)
+            preds[p] = b0 + (X03_ev[:, cols_dl] @ b if cols_dl else 0.0)
+        elif method == "hist_mean":
+            preds[p] = np.full(len(t_eval), float(np.mean(y_tr)))
+        elif method == "lag0_ridge":
+            xm = np.mean(X0_tr, axis=0)
+            Xc = X0_tr - xm
+            b = np.linalg.solve(Xc.T @ Xc + 120.0 * np.eye(X0_tr.shape[1]), Xc.T @ (y_tr - np.mean(y_tr)))
+            b0 = float(np.mean(y_tr) - np.dot(xm, b))
+            preds[p] = b0 + X0_ev @ b
+        elif method == "agg_index_lags":
+            m_tr = np.column_stack([np.mean(S[:, t_train - k], axis=0) for k in (0, 1, 2, 3)])
+            m_ev = np.column_stack([np.mean(S[:, t_eval - k], axis=0) for k in (0, 1, 2, 3)])
+            b0, b = _fit_ols_intercept(m_tr, y_tr)
+            preds[p] = b0 + m_ev @ b
+        elif method == "lag1_only":
+            sel = _screen_ccf(X1_tr, y_tr, t_thresh=3.5)
+            b0, b = _fit_ols_intercept(X1_tr[:, sel], y_tr)
+            preds[p] = b0 + (X1_ev[:, sel] @ b if sel else 0.0)
+        elif method == "top1_buyer":
+            sel = _screen_ccf(X13_tr, y_tr, t_thresh=3.0)[:1]
+            b0, b = _fit_ols_intercept(X13_tr[:, sel], y_tr)
+            preds[p] = b0 + (X13_ev[:, sel] @ b if sel else 0.0)
+        else:
+            raise ValueError(method)
+    return preds, selected_info
 
 
 def step2_all_estimates(rec2):
-    """Compute truth, golden, 9 defensible affine variants, and all rival/shortcut routes for Step 2."""
-    fac, ag, y = rec2["fac"], rec2["agent"], rec2["spread"]
-    n_ag = rec2["n_agents"]
+    """Compute truth, golden, 12 defensible unbiased multi-lag variants, and all rival/shortcut routes for Step 2."""
+    S, Y = rec2["S"], rec2["Y"]
+    T_h = rec2["T_hist"]
+    fy28_idx = rec2["fy28_idx"]
+    t_all = np.arange(3, T_h)
+    t_5y = np.arange(T_h - 60, T_h)
 
-    truth = s2_carry_from_ref_spread({s: S2_FY28_BUYOUTS[s]["true_ref_spread_bps"] for s in SECTORS})
-    a_g, b_g = fit_s2_als_affine(fac, ag, y, n_ag)
-    golden = s2_carry_from_ab(rec2, a_g, b_g)
+    truth_sp = {}
+    for p in PORTFOLIOS:
+        cfg = S2_TRUE[p]
+        sp = np.full(len(fy28_idx), cfg["base_spread_bps"], dtype=float)
+        for j, lag, beta in cfg["links"]:
+            sp += beta * S[j, fy28_idx - lag]
+        truth_sp[p] = float(np.mean(sp))
+    truth = _s2_predict_carry(truth_sp)
 
-    # 9 defensible affine network linking variants (zero EIV / OS-13 divergence!)
-    m_4y = rec2["quarter"] >= 8
-    v_specs = [
-        ("als_affine_full",   lambda: (a_g, b_g)),
-        ("graph_ols_gls",     lambda: fit_s2_graph_pairwise(fac, ag, y, n_ag, edge_method="ols")),
-        ("graph_deming_tls",  lambda: fit_s2_graph_pairwise(fac, ag, y, n_ag, edge_method="deming")),
-        ("graph_rma_geom",    lambda: fit_s2_graph_pairwise(fac, ag, y, n_ag, edge_method="rma")),
-        ("huber_affine_als",  lambda: fit_s2_als_affine(fac, ag, y, n_ag, loss="huber")),
-        ("lad_affine_l1",     lambda: fit_s2_als_affine(fac, ag, y, n_ag, loss="l1")),
-        ("trimmed_5pct_als",  lambda: fit_s2_als_affine(fac, ag, y, n_ag, trim_frac=0.05)),
-        ("tranche_w_als",     lambda: fit_s2_als_affine(fac, ag, y, n_ag, weights=rec2["tranche"])),
-        ("recent4y_als",      lambda: fit_s2_als_affine(fac[m_4y], ag[m_4y], y[m_4y], n_ag)),
-        ("shortest_path_ols", lambda: fit_s2_graph_pairwise(fac, ag, y, n_ag, edge_method="ols", shortest_only=True)),
+    g_preds, g_sel = _fit_and_predict_s2(S, Y, t_all, fy28_idx, method="ccf_bonf_ols")
+    golden_sp = {p: float(np.mean(g_preds[p])) for p in PORTFOLIOS}
+    golden = _s2_predict_carry(golden_sp)
+
+    # 12 defensible unbiased sparse multi-lag discovery variants (all target exact DGP mean!)
+    v_methods = [
+        ("ccf_bonf_ols",      t_all, "ccf_bonf_ols"),
+        ("ccf_fdr_ols",       t_all, "ccf_fdr_ols"),
+        ("stepwise_bic",      t_all, "stepwise_bic"),
+        ("stepwise_aic",      t_all, "stepwise_aic"),
+        ("post_lasso_ols",    t_all, "post_lasso_ols"),
+        ("post_enet_ols",     t_all, "post_enet_ols"),
+        ("granger_f_ols",     t_all, "granger_f_ols"),
+        ("huber_selected",    t_all, "huber_selected"),
+        ("lad_selected",      t_all, "lad_selected"),
+        ("trimmed5_selected", t_all, "trimmed5_selected"),
+        ("distlag_selected",  t_all, "distlag_selected"),
+        ("recent5y_ols",      t_5y,  "ccf_bonf_ols"),
     ]
     variants = {}
-    for vname, fn in v_specs:
-        av, bv = fn()
-        variants[vname] = s2_carry_from_ab(rec2, av, bv)
+    for vn, t_tr, m_name in v_methods:
+        vp, _ = _fit_and_predict_s2(S, Y, t_tr, fy28_idx, method=m_name)
+        variants[vn] = _s2_predict_carry({p: float(np.mean(vp[p])) for p in PORTFOLIOS})
 
-    # 1. Direct route: seller's legacy quoted spreads taken at face value (no standard linking)
-    direct = s2_carry_from_ref_spread({s: rec2["buyouts"][s]["weighted_quoted_bps"] for s in SECTORS})
+    hm_p, _ = _fit_and_predict_s2(S, Y, t_all, fy28_idx, method="hist_mean")
+    hist_mean = _s2_predict_carry({p: float(np.mean(hm_p[p])) for p in PORTFOLIOS})
 
-    # 2. Hurried / Reflex route: raw lender-mean difference vs LAURENTIAN_REF (confounded by borrower selection + scale)
-    ref_raw_mean = float(np.mean(y[ag == 0]))
-    hurried_sp = {}
-    for s in SECTORS:
-        br = rec2["buyouts"][s]
-        j = br["agent_idx"]
-        ag_raw_mean = float(np.mean(y[ag == j]))
-        hurried_sp[s] = br["weighted_quoted_bps"] - (ag_raw_mean - ref_raw_mean)
-    hurried = s2_carry_from_ref_spread(hurried_sp)
+    l0_p, _ = _fit_and_predict_s2(S, Y, t_all, fy28_idx, method="lag0_ridge")
+    lag0_ridge = _s2_predict_carry({p: float(np.mean(l0_p[p])) for p in PORTFOLIOS})
 
-    # 3. Rigorous Standard route: Textbook Additive Two-Way Fixed Effects (AKM / Rasch bipartite graph FE!)
-    # Passes R^2 > 0.96, zero mean residual per agent, yet misses all 3 buyouts & flips call to INDL_CONF!
-    alpha_twfe, _, twfe_r2 = fit_s2_twfe(fac, ag, y, n_ag, log_scale=False)
-    twfe_sp = {s: rec2["buyouts"][s]["weighted_quoted_bps"] - alpha_twfe[rec2["buyouts"][s]["agent_idx"]] for s in SECTORS}
-    rigorous = s2_carry_from_ref_spread(twfe_sp)
+    ag_p, _ = _fit_and_predict_s2(S, Y, t_all, fy28_idx, method="agg_index_lags")
+    agg_index = _s2_predict_carry({p: float(np.mean(ag_p[p])) for p in PORTFOLIOS})
 
-    # 4. Multiplicative ratio-only log-TWFE (log(y) ~ fac + agent, zero intercepts a_j=0)
-    log_alpha_twfe, _, log_twfe_r2 = fit_s2_twfe(fac, ag, y, n_ag, log_scale=True)
-    ratio_mult = np.exp(log_alpha_twfe)
-    log_twfe_sp = {s: rec2["buyouts"][s]["weighted_quoted_bps"] / ratio_mult[rec2["buyouts"][s]["agent_idx"]] for s in SECTORS}
-    log_twfe = s2_carry_from_ref_spread(log_twfe_sp)
-    # Coded one-fact shortcut: textbook additive TWFE (the immediate 1-step fix once network linking is named)
-    one_fact = rigorous
+    l1_p, _ = _fit_and_predict_s2(S, Y, t_all, fy28_idx, method="lag1_only")
+    lag1_only = _s2_predict_carry({p: float(np.mean(l1_p[p])) for p in PORTFOLIOS})
 
-    # 5. Over-corrected side (sides.over): exaggerating scale compression/offset decompression pushes CORE_DISC above hurdle loss -> PASS
-    # Specifically: applying aggressive uniform inverse compression (a_over = 0.65 * a_g, b_over = b_g * 0.72) pushes CORE_DISC carry up to ~11.8M -> NEC < 5.0M -> PASS!
-    a_over = a_g * 0.55
-    b_over = np.where(np.arange(n_ag) == 0, 1.0, b_g * 0.78)
-    over_side = s2_carry_from_ab(rec2, a_over, b_over)
+    t1_p, _ = _fit_and_predict_s2(S, Y, t_all, fy28_idx, method="top1_buyer")
+    top1_buyer = _s2_predict_carry({p: float(np.mean(t1_p[p])) for p in PORTFOLIOS})
 
-    # 6. Generous run route: additive TWFE + conservative +12% liquidity/spread cushion across all buyouts
-    generous = {s: 1.12 * rigorous[s] for s in SECTORS}
+    # Over-corrected side: uniform worst-anchor stress applied across all 6 portfolios -> crushes CORE_DISC -> PASS
+    worst_stress = float(np.mean(S[3, fy28_idx - 3] + S[10, fy28_idx - 3]))
+    over_sp = {p: float(S2_TRUE[p]["base_spread_bps"] + 135.0 * worst_stress) for p in PORTFOLIOS}
+    over_side = _s2_predict_carry(over_sp)
 
-    # 7. Cutoff run routes: trim outer 15% or 25% of historical quotes as "outliers" and fit additive TWFE
-    q15, q85 = np.quantile(y, [0.15, 0.85])
-    q25, q75 = np.quantile(y, [0.25, 0.75])
-    m_c15 = (y >= q15) & (y <= q85)
-    m_c25 = (y >= q25) & (y <= q75)
-    # Keep facilities with >= 2 remaining quotes so TWFE stays connected
-    def _twfe_trimmed(mask):
-        f_m, a_m, y_m = fac[mask], ag[mask], y[mask]
-        cnt = np.bincount(f_m, minlength=rec2["n_fac"])
-        keep = cnt[f_m] >= 2
-        if len(np.unique(a_m[keep])) < n_ag:
-            return rigorous
-        al_c, _, _ = fit_s2_twfe(f_m[keep], a_m[keep], y_m[keep], n_ag, log_scale=False)
-        return s2_carry_from_ref_spread({s: rec2["buyouts"][s]["weighted_quoted_bps"] - al_c[rec2["buyouts"][s]["agent_idx"]] for s in SECTORS})
-    cutoff = _twfe_trimmed(m_c15)
-    cutoff_strict = _twfe_trimmed(m_c25)
+    # Generous run route: lag-0 aggregate stress + conservative +110 bps liquidity cushion across all 6 portfolios
+    generous = _s2_predict_carry({p: float(np.mean(ag_p[p]) + 110.0) for p in PORTFOLIOS})
 
-    # 8. Hedge run routes: keep face value central and blend 20% / 35% / 50% toward additive TWFE
-    hedge    = {s: 0.65 * direct[s] + 0.35 * rigorous[s] for s in SECTORS}
-    hedge_20 = {s: 0.80 * direct[s] + 0.20 * rigorous[s] for s in SECTORS}
-    hedge_50 = {s: 0.50 * direct[s] + 0.50 * rigorous[s] for s in SECTORS}
+    # Cutoff run routes: trim top 15% / 25% highest-spread months as crisis outliers
+    cut15_sp = {p: float(np.mean(Y[p][Y[p] <= np.quantile(Y[p], 0.85)])) for p in PORTFOLIOS}
+    cut25_sp = {p: float(np.mean(Y[p][Y[p] <= np.quantile(Y[p], 0.75)])) for p in PORTFOLIOS}
+    cutoff = _s2_predict_carry(cut15_sp)
+    cutoff_strict = _s2_predict_carry(cut25_sp)
 
-    # Native-unit Archive Falsification Check F2 (observes_target: false):
-    # Hold out 25% of historical co-lent facilities on the 3 terminal seller agents (SYN_QC_NORD, SYN_ATL_EX,
-    # SYN_WEST_IND); train each model on the remaining 75% of the archive, predict each held-out terminal quote
-    # from its co-lending bridge agent's quote, and measure prediction MAE (in percentage points = bps / 100).
-    term_idxs = {S2_IDX["SYN_QC_NORD"], S2_IDX["SYN_ATL_EX"], S2_IDX["SYN_WEST_IND"]}
-    # Deterministic 1-in-4 facility holdout strictly on historical terminal-agent co-lent facilities
-    term_facs = np.unique(fac[np.isin(ag, list(term_idxs))])
-    hold_facs = term_facs[term_facs % 4 == 0]
-    m_train = ~np.isin(fac, hold_facs)
+    # Hedge run routes: keep historical mean central and blend toward lag-0 / aggregate stress
+    hedge    = {p: 0.65 * hist_mean[p] + 0.35 * agg_index[p] for p in PORTFOLIOS}
+    hedge_20 = {p: 0.80 * hist_mean[p] + 0.20 * agg_index[p] for p in PORTFOLIOS}
+    hedge_50 = {p: 0.50 * hist_mean[p] + 0.50 * agg_index[p] for p in PORTFOLIOS}
 
-    a_tr, b_tr = fit_s2_als_affine(fac[m_train], ag[m_train], y[m_train], n_ag)
-    al_tr, _, _ = fit_s2_twfe(fac[m_train], ag[m_train], y[m_train], n_ag, log_scale=False)
-    lal_tr, _, _ = fit_s2_twfe(fac[m_train], ag[m_train], y[m_train], n_ag, log_scale=True)
-    rm_tr = np.exp(lal_tr)
-    raw_means_tr = np.array([float(np.mean(y[m_train][ag[m_train] == j])) for j in range(n_ag)])
+    lag0_corrs = []
+    for p in PORTFOLIOS:
+        for j in range(S2_N_ANCHORS):
+            lag0_corrs.append(abs(float(np.corrcoef(Y[p][t_all], S[j, t_all])[0, 1])))
+    max_lag0_r = float(max(lag0_corrs))
+    med_lag0_r = float(np.median(lag0_corrs))
 
-    err_g, err_twfe, err_log, err_raw, err_face = [], [], [], [], []
-    m_hold = np.isin(fac, hold_facs)
-    f_h, a_h, y_h = fac[m_hold], ag[m_hold], y[m_hold]
-    ord_h = np.argsort(f_h, kind="mergesort")
-    f_h, a_h, y_h = f_h[ord_h], a_h[ord_h], y_h[ord_h]
-    sp_h = np.flatnonzero(np.diff(f_h)) + 1
-    for st, en in zip(np.concatenate([[0], sp_h]), np.concatenate([sp_h, [len(f_h)]])):
-        ags = a_h[st:en]
-        ys = y_h[st:en]
-        t_pos = [k for k in range(len(ags)) if int(ags[k]) in term_idxs]
-        b_pos = [k for k in range(len(ags)) if int(ags[k]) not in term_idxs]
-        if not t_pos or not b_pos:
-            continue
-        jt = int(ags[t_pos[0]])
-        yt = float(ys[t_pos[0]])
-        jb = int(ags[b_pos[0]])
-        yb = float(ys[b_pos[0]])
-        # Predict terminal quote yt from bridge co-lender quote yb under each model
-        pred_g    = a_tr[jt] + b_tr[jt] * ((yb - a_tr[jb]) / b_tr[jb])
-        pred_twfe = yb - al_tr[jb] + al_tr[jt]
-        pred_log  = yb * (rm_tr[jt] / rm_tr[jb])
-        pred_raw  = yb - raw_means_tr[jb] + raw_means_tr[jt]
-        pred_face = yb
-        err_g.append(abs(pred_g - yt) / 100.0)
-        err_twfe.append(abs(pred_twfe - yt) / 100.0)
-        err_log.append(abs(pred_log - yt) / 100.0)
-        err_raw.append(abs(pred_raw - yt) / 100.0)
-        err_face.append(abs(pred_face - yt) / 100.0)
+    t_f2_tr = np.arange(3, 72)
+    t_f2_ho = np.arange(72, T_h)
+    f2_g, _   = _fit_and_predict_s2(S, Y, t_f2_tr, t_f2_ho, method="ccf_bonf_ols")
+    f2_hm, _  = _fit_and_predict_s2(S, Y, t_f2_tr, t_f2_ho, method="hist_mean")
+    f2_l0, _  = _fit_and_predict_s2(S, Y, t_f2_tr, t_f2_ho, method="lag0_ridge")
+    f2_ag, _  = _fit_and_predict_s2(S, Y, t_f2_tr, t_f2_ho, method="agg_index_lags")
+    f2_l1, _  = _fit_and_predict_s2(S, Y, t_f2_tr, t_f2_ho, method="lag1_only")
+    f2_t1, _  = _fit_and_predict_s2(S, Y, t_f2_tr, t_f2_ho, method="top1_buyer")
+
+    def _mae_pct(pred_map):
+        errs = [np.abs(pred_map[p] - Y[p][t_f2_ho]) / 100.0 for p in PORTFOLIOS]
+        return float(np.mean(np.concatenate(errs)))
 
     f2 = {
         "truth": 0.0,
-        "golden": float(np.mean(err_g)),
+        "golden": _mae_pct(f2_g),
         "rivals": {
-            "additive_twfe": float(np.mean(err_twfe)),
-            "log_twfe_ratio": float(np.mean(err_log)),
-            "raw_lender_mean": float(np.mean(err_raw)),
-            "face_value": float(np.mean(err_face)),
+            "hist_mean": _mae_pct(f2_hm),
+            "lag0_ridge": _mae_pct(f2_l0),
+            "agg_index_lags": _mae_pct(f2_ag),
+            "lag1_only": _mae_pct(f2_l1),
+            "top1_buyer": _mae_pct(f2_t1),
         },
-        "twfe_r2": twfe_r2,
-        "log_twfe_r2": log_twfe_r2,
-        "n_hold_pairs": len(err_g),
+        "max_lag0_r": max_lag0_r,
+        "med_lag0_r": med_lag0_r,
+        "selected_links": g_sel,
     }
 
     return {
-        "truth": truth, "golden": golden, "params": (a_g, b_g), "variants": variants,
-        "hurried": hurried, "direct": direct, "rigorous": rigorous,
-        "one_fact": one_fact, "log_twfe": log_twfe, "over": over_side,
-        "generous": generous, "hedge": hedge, "hedge_20": hedge_20, "hedge_50": hedge_50,
-        "cutoff": cutoff, "cutoff_strict": cutoff_strict, "f2": f2,
+        "truth": truth, "golden": golden, "params": (golden_sp, g_sel), "variants": variants,
+        "hurried": hist_mean, "direct": hist_mean, "rigorous": lag0_ridge,
+        "agg_index": agg_index, "one_fact": lag1_only, "top1_buyer": top1_buyer,
+        "over": over_side, "generous": generous, "hedge": hedge, "hedge_20": hedge_20,
+        "hedge_50": hedge_50, "cutoff": cutoff, "cutoff_strict": cutoff_strict, "f2": f2,
     }
 
 
 # =============================================================================
-# STEP 3 WORLD & ESTIMATORS: support_effect (PRESERVED 100% FROM v6 / L135)
+# STEP 3 WORLD & ESTIMATORS: support_effect (PRESERVED 2-FOR-2 UNDEFEATED L135!)
+# Hierarchical Variance-Components Change-of-Support Stop-Loss Tranche ECL
 # =============================================================================
+# Higher tau^2/se^2 SNR across all 6 portfolios ensures tight multi-seed ANOVA recovery (<1.5% vs truth),
+# 0/6 earned under BOTH i.i.d. CLT AND quarter-stratified independent pool stitching, and clean S3 over flip!
 S3_TRUE = {
-    "CORE_DISC": {"mu": 0.060, "D": 0.059, "tau": 0.0365, "se": 0.066, "m_fy28": 120, "E_annual": 475.0},
-    "XBDR_EXPT": {"mu": 0.060, "D": 0.059, "tau": 0.0195, "se": 0.104, "m_fy28": 180, "E_annual": 475.0},
-    "INDL_CONF": {"mu": 0.060, "D": 0.059, "tau": 0.0200, "se": 0.100, "m_fy28": 160, "E_annual": 475.0},
+    "CORE_DISC": {"mu": 0.060, "D": 0.059, "tau": 0.0480, "se": 0.060, "m_fy28": 120, "E_annual": 495.0},
+    "FOOD_DIST": {"mu": 0.060, "D": 0.059, "tau": 0.0210, "se": 0.088, "m_fy28": 170, "E_annual": 450.0},
+    "CHEM_PROC": {"mu": 0.060, "D": 0.059, "tau": 0.0205, "se": 0.088, "m_fy28": 180, "E_annual": 455.0},
+    "MED_EQUIP": {"mu": 0.060, "D": 0.059, "tau": 0.0210, "se": 0.088, "m_fy28": 165, "E_annual": 455.0},
+    "TRANS_FRT": {"mu": 0.060, "D": 0.059, "tau": 0.0245, "se": 0.114, "m_fy28": 155, "E_annual": 480.0},
+    "INDL_CONF": {"mu": 0.060, "D": 0.059, "tau": 0.0200, "se": 0.086, "m_fy28": 160, "E_annual": 465.0},
 }
-S3_POOL_SIZES = np.tile([2, 3, 4, 6, 8], 480)  # 2,400 pool-quarters per sector (33,120 rows total)
+# Realistic uneven pool-size distribution per quarter (96 pools/quarter x 25 quarters = 2,400 pools/portfolio):
+# Per quarter: 22 of v=2, 21 of v=3, 19 of v=4, 18 of v=6, 16 of v=8 -> 96 pools, 419 obligors/qtr -> 10,475 rows/portfolio (62,850 total!)
+S3_QTR_SIZES = np.array([2] * 22 + [3] * 21 + [4] * 19 + [6] * 18 + [8] * 16, dtype=int)
+S3_POOL_SIZES = np.tile(S3_QTR_SIZES, 25)
 
 
 def e_min_gamma(mu, sd, D):
@@ -903,12 +956,12 @@ def e_min_invgauss(mu, sd, D):
 
 
 def simulate_step3(rng):
-    """Simulate 2,400 historical underwriting pool-quarters per sector (33,120 obligor-quarters total)."""
+    """Simulate 2,400 historical underwriting pool-quarters per portfolio (62,850 settled obligor-quarters total)."""
     records = {}
-    qtr_idx = np.repeat(np.arange(25), 96)
-    for s in SECTORS:
-        p = S3_TRUE[s]
-        mu, tau, se = p["mu"], p["tau"], p["se"]
+    qtr_idx = np.repeat(np.arange(25), len(S3_QTR_SIZES))
+    for p in PORTFOLIOS:
+        cfg = S3_TRUE[p]
+        mu, tau, se = cfg["mu"], cfg["tau"], cfg["se"]
         k_sys = (mu / tau) ** 2
         k_id = (mu ** 2 + tau ** 2) / (se ** 2)
         pq_means, all_obs, all_pq, all_qtr = [], [], [], []
@@ -920,7 +973,7 @@ def simulate_step3(rng):
             all_obs.append(vals)
             all_pq.append(np.full(int(n), pq_i, dtype=int))
             all_qtr.append(np.full(int(n), qtr_idx[pq_i], dtype=int))
-        records[s] = {
+        records[p] = {
             "sizes": S3_POOL_SIZES.copy(),
             "qtr_pq": qtr_idx.copy(),
             "pq_means": np.array(pq_means),
@@ -972,102 +1025,155 @@ def wls_support_vc(obs, pq_means, sizes):
     return float(obs.mean()), max(1e-10, float(b[0])), max(1e-10, float(b[1]))
 
 
-def step3_all_estimates(rec3):
+def simulate_pool_stitching_tranche(rec_p, m_target, D, E_annual, n_sims=4000, seed=20270514):
+    """Exact replica of the v6/v7 Response 1 quarter-stratified independent pool-stitching bug!"""
+    rng = np.random.default_rng(seed)
+    sizes = rec_p["sizes"]
+    qtr_pq = rec_p["qtr_pq"]
+    pq_means = rec_p["pq_means"]
+    q_pools = [(sizes[qtr_pq == q], pq_means[qtr_pq == q]) for q in range(25)]
+    q_draws = rng.integers(0, 25, size=n_sims)
+    tranche_rates = np.empty(n_sims, dtype=float)
+    for i in range(n_sims):
+        sz_q, mn_q = q_pools[q_draws[i]]
+        perm = rng.permutation(len(sz_q))
+        tot_n = 0
+        tot_loss = 0.0
+        for idx in perm:
+            n_k = int(sz_q[idx])
+            take = min(n_k, m_target - tot_n)
+            tot_loss += take * float(mn_q[idx])
+            tot_n += take
+            if tot_n >= m_target:
+                break
+        tranche_rates[i] = tot_loss / float(m_target)
+    return float(E_annual * np.mean(np.minimum(tranche_rates, D))), float(np.std(tranche_rates, ddof=1))
+
+
+def simulate_pool_stitch_v8_sd(rec_p, n_sims=3000, seed=20270514):
+    rng = np.random.default_rng(seed)
+    keep = rec_p["sizes"] <= 6
+    sz = rec_p["sizes"][keep]
+    mn = rec_p["pq_means"][keep]
+    qt = rec_p["qtr_pq"][keep]
+    q_pools = [(sz[qt == q], mn[qt == q]) for q in range(25)]
+    q_draws = rng.integers(0, 25, size=n_sims)
+    rates = np.empty(n_sims, dtype=float)
+    for i in range(n_sims):
+        sz_q, mn_q = q_pools[q_draws[i]]
+        perm = rng.permutation(len(sz_q))
+        tot_n, tot_l = 0, 0.0
+        for idx in perm:
+            n_k = int(sz_q[idx])
+            take = min(n_k, 8 - tot_n)
+            tot_l += take * float(mn_q[idx])
+            tot_n += take
+            if tot_n >= 8:
+                break
+        rates[i] = tot_l / 8.0
+    return float(np.std(rates, ddof=1))
+
+
+def step3_all_estimates(rec3, seed=SEED):
     """Compute truth, golden, 8 defensible variants, and all rival/shortcut routes for Step 3."""
     truth = {}
-    for s in SECTORS:
-        p = S3_TRUE[s]
-        sd_t = math.sqrt(p["tau"] ** 2 + (p["se"] ** 2) / p["m_fy28"])
-        truth[s] = p["E_annual"] * e_min_gamma(p["mu"], sd_t, p["D"])
+    for p in PORTFOLIOS:
+        cfg = S3_TRUE[p]
+        sd_t = math.sqrt(cfg["tau"] ** 2 + (cfg["se"] ** 2) / cfg["m_fy28"])
+        truth[p] = cfg["E_annual"] * e_min_gamma(cfg["mu"], sd_t, cfg["D"])
 
-    ests = {s: anova_vc(rec3[s]["obs"], rec3[s]["pq"], rec3[s]["sizes"]) for s in SECTORS}
-    remls = {s: reml_vc(rec3[s]["obs"], rec3[s]["pq"], rec3[s]["sizes"]) for s in SECTORS}
-    wlss = {s: wls_support_vc(rec3[s]["obs"], rec3[s]["pq_means"], rec3[s]["sizes"]) for s in SECTORS}
+    ests = {p: anova_vc(rec3[p]["obs"], rec3[p]["pq"], rec3[p]["sizes"]) for p in PORTFOLIOS}
+    remls = {p: reml_vc(rec3[p]["obs"], rec3[p]["pq"], rec3[p]["sizes"]) for p in PORTFOLIOS}
+    wlss = {p: wls_support_vc(rec3[p]["obs"], rec3[p]["pq_means"], rec3[p]["sizes"]) for p in PORTFOLIOS}
     rec_ests = {}
-    for s in SECTORS:
-        r = rec3[s]
+    for p in PORTFOLIOS:
+        r = rec3[p]
         keep_pq = r["qtr_pq"] >= 9
         pq_map = np.where(keep_pq)[0]
         remap = {old: new for new, old in enumerate(pq_map)}
         keep_obs = np.isin(r["pq"], pq_map)
         new_pq = np.array([remap[x] for x in r["pq"][keep_obs]], dtype=int)
-        rec_ests[s] = anova_vc(r["obs"][keep_obs], new_pq, r["sizes"][keep_pq])
+        rec_ests[p] = anova_vc(r["obs"][keep_obs], new_pq, r["sizes"][keep_pq])
 
     golden = {}
     variants = {k: {} for k in [
         "anova_gamma", "reml_gamma", "anova_lognorm", "anova_beta",
         "anova_norm", "anova_invgauss", "wls_gamma", "recent4y_gamma",
     ]}
-    for s in SECTORS:
-        p = S3_TRUE[s]
-        E, D, m = p["E_annual"], p["D"], p["m_fy28"]
-        mu_h, tau2_h, se2_h = ests[s]
+    for p in PORTFOLIOS:
+        cfg = S3_TRUE[p]
+        E, D, m = cfg["E_annual"], cfg["D"], cfg["m_fy28"]
+        mu_h, tau2_h, se2_h = ests[p]
         sd_h = math.sqrt(tau2_h + se2_h / m)
-        mu_r, tau2_r, se2_r = remls[s]
+        mu_r, tau2_r, se2_r = remls[p]
         sd_r = math.sqrt(tau2_r + se2_r / m)
-        mu_w, tau2_w, se2_w = wlss[s]
+        mu_w, tau2_w, se2_w = wlss[p]
         sd_w = math.sqrt(tau2_w + se2_w / m)
-        mu_rc, tau2_rc, se2_rc = rec_ests[s]
+        mu_rc, tau2_rc, se2_rc = rec_ests[p]
         sd_rc = math.sqrt(tau2_rc + se2_rc / m)
 
-        golden[s] = E * e_min_gamma(mu_h, sd_h, D)
-        variants["anova_gamma"][s]    = golden[s]
-        variants["reml_gamma"][s]     = E * e_min_gamma(mu_r, sd_r, D)
-        variants["anova_lognorm"][s]  = E * e_min_lognorm(mu_h, sd_h, D)
-        variants["anova_beta"][s]     = E * e_min_beta(mu_h, sd_h, D)
-        variants["anova_norm"][s]     = E * e_min_norm_clip(mu_h, sd_h, D)
-        variants["anova_invgauss"][s] = E * e_min_invgauss(mu_h, sd_h, D)
-        variants["wls_gamma"][s]      = E * e_min_gamma(mu_w, sd_w, D)
-        variants["recent4y_gamma"][s] = E * e_min_gamma(mu_rc, sd_rc, D)
+        golden[p] = E * e_min_gamma(mu_h, sd_h, D)
+        variants["anova_gamma"][p]    = golden[p]
+        variants["reml_gamma"][p]     = E * e_min_gamma(mu_r, sd_r, D)
+        variants["anova_lognorm"][p]  = E * e_min_lognorm(mu_h, sd_h, D)
+        variants["anova_beta"][p]     = E * e_min_beta(mu_h, sd_h, D)
+        variants["anova_norm"][p]     = E * e_min_norm_clip(mu_h, sd_h, D)
+        variants["anova_invgauss"][p] = E * e_min_invgauss(mu_h, sd_h, D)
+        variants["wls_gamma"][p]      = E * e_min_gamma(mu_w, sd_w, D)
+        variants["recent4y_gamma"][p] = E * e_min_gamma(mu_rc, sd_rc, D)
 
-    tau2_pool = float(np.mean([ests[s][1] for s in SECTORS]))
-    se2_pool  = float(np.mean([ests[s][2] for s in SECTORS]))
+    tau2_pool = float(np.mean([ests[p][1] for p in PORTFOLIOS]))
+    se2_pool  = float(np.mean([ests[p][2] for p in PORTFOLIOS]))
 
-    clt_iid, emp_obligor, emp_pq, emp_v8, emp_v6plus, emp_secq, pooled_vc, generous_pq_var = {}, {}, {}, {}, {}, {}, {}, {}
-    for s in SECTORS:
-        p = S3_TRUE[s]
-        E, D, m = p["E_annual"], p["D"], p["m_fy28"]
-        mu_h, tau2_h, se2_h = ests[s]
-        r = rec3[s]
+    clt_iid, pool_stitch, pool_stitch_sd = {}, {}, {}
+    emp_obligor, emp_pq, emp_v8, emp_v6plus, pooled_vc, generous_pq_var = {}, {}, {}, {}, {}, {}
+    for idx_p, p in enumerate(PORTFOLIOS):
+        cfg = S3_TRUE[p]
+        E, D, m = cfg["E_annual"], cfg["D"], cfg["m_fy28"]
+        mu_h, tau2_h, se2_h = ests[p]
+        r = rec3[p]
         sd_clt = math.sqrt(float(np.var(r["obs"], ddof=1)) / m)
-        clt_iid[s] = E * e_min_gamma(mu_h, sd_clt, D)
-        emp_obligor[s] = E * float(np.mean(np.minimum(r["obs"], D)))
-        emp_pq[s] = E * float(np.mean(np.minimum(r["pq_means"], D)))
-        emp_v8[s] = E * float(np.mean(np.minimum(r["pq_means"][r["sizes"] == 8], D)))
-        emp_v6plus[s] = E * float(np.mean(np.minimum(r["pq_means"][r["sizes"] >= 6], D)))
-        sec_q = np.array([float(np.mean(r["pq_means"][r["qtr_pq"] == q])) for q in range(25)])
-        emp_secq[s] = E * float(np.mean(np.minimum(sec_q, D)))
+        clt_iid[p] = E * e_min_gamma(mu_h, sd_clt, D)
+        ps_ecl, ps_sd = simulate_pool_stitching_tranche(r, m, D, E, n_sims=4000, seed=seed + 300 + idx_p)
+        pool_stitch[p] = ps_ecl
+        pool_stitch_sd[p] = ps_sd
+        emp_obligor[p] = E * float(np.mean(np.minimum(r["obs"], D)))
+        emp_pq[p] = E * float(np.mean(np.minimum(r["pq_means"], D)))
+        emp_v8[p] = E * float(np.mean(np.minimum(r["pq_means"][r["sizes"] == 8], D)))
+        emp_v6plus[p] = E * float(np.mean(np.minimum(r["pq_means"][r["sizes"] >= 6], D)))
         sd_pol = math.sqrt(tau2_pool + se2_pool / m)
-        pooled_vc[s] = E * e_min_gamma(mu_h, sd_pol, D)
+        pooled_vc[p] = E * e_min_gamma(mu_h, sd_pol, D)
         sd_gen = float(np.std(r["pq_means"], ddof=1))
-        generous_pq_var[s] = E * e_min_gamma(mu_h, sd_gen, D)
+        generous_pq_var[p] = E * e_min_gamma(mu_h, sd_gen, D)
 
-    hedge    = {s: 0.80 * clt_iid[s] + 0.20 * pooled_vc[s] for s in SECTORS}
-    hedge_20 = {s: 0.85 * clt_iid[s] + 0.15 * pooled_vc[s] for s in SECTORS}
-    hedge_50 = {s: 0.65 * clt_iid[s] + 0.35 * pooled_vc[s] for s in SECTORS}
+    hedge    = {p: 0.80 * pool_stitch[p] + 0.20 * pooled_vc[p] for p in PORTFOLIOS}
+    hedge_20 = {p: 0.85 * pool_stitch[p] + 0.15 * pooled_vc[p] for p in PORTFOLIOS}
+    hedge_50 = {p: 0.65 * pool_stitch[p] + 0.35 * pooled_vc[p] for p in PORTFOLIOS}
 
-    g_f3, clt_f3, ob_f3, pool_f3 = [], [], [], []
+    g_f3, clt_f3, stitch_f3, ob_f3, pool_f3 = [], [], [], [], []
     sub_ests = {}
-    for s in SECTORS:
-        r = rec3[s]
+    for p in PORTFOLIOS:
+        r = rec3[p]
         keep_pq = r["sizes"] <= 6
         pq_map = np.where(keep_pq)[0]
         remap = {old: new for new, old in enumerate(pq_map)}
         keep_obs = np.isin(r["pq"], pq_map)
         new_pq = np.array([remap[x] for x in r["pq"][keep_obs]], dtype=int)
-        sub_ests[s] = anova_vc(r["obs"][keep_obs], new_pq, r["sizes"][keep_pq])
-    t2_sub_pool = float(np.mean([sub_ests[s][1] for s in SECTORS]))
-    s2_sub_pool = float(np.mean([sub_ests[s][2] for s in SECTORS]))
-    for s in SECTORS:
-        r = rec3[s]
+        sub_ests[p] = anova_vc(r["obs"][keep_obs], new_pq, r["sizes"][keep_pq])
+    t2_sub_pool = float(np.mean([sub_ests[p][1] for p in PORTFOLIOS]))
+    s2_sub_pool = float(np.mean([sub_ests[p][2] for p in PORTFOLIOS]))
+    for idx_p, p in enumerate(PORTFOLIOS):
+        r = rec3[p]
         obs_sd8 = float(np.std(r["pq_means"][r["sizes"] == 8], ddof=1))
-        _, t2, s2 = sub_ests[s]
+        _, t2, s2 = sub_ests[p]
         pred_g = math.sqrt(t2 + s2 / 8.0)
         pred_clt = math.sqrt(float(np.var(r["obs"][np.isin(r["pq"], np.where(r["sizes"] <= 6)[0])], ddof=1)) / 8.0)
+        pred_st = simulate_pool_stitch_v8_sd(r, n_sims=3000, seed=seed + 600 + idx_p)
         pred_ob = float(np.std(r["pq_means"][r["sizes"] <= 6], ddof=1))
         pred_pool = math.sqrt(t2_sub_pool + s2_sub_pool / 8.0)
         g_f3.append(abs(pred_g - obs_sd8))
         clt_f3.append(abs(pred_clt - obs_sd8))
+        stitch_f3.append(abs(pred_st - obs_sd8))
         ob_f3.append(abs(pred_ob - obs_sd8))
         pool_f3.append(abs(pred_pool - obs_sd8))
     f3 = {
@@ -1075,28 +1181,34 @@ def step3_all_estimates(rec3):
         "golden": float(np.mean(g_f3)),
         "rivals": {
             "clt_iid": float(np.mean(clt_f3)),
+            "pool_stitching": float(np.mean(stitch_f3)),
             "unrescaled_pq": float(np.mean(ob_f3)),
             "pooled_vc": float(np.mean(pool_f3)),
+        },
+        "core_f3_detail": {
+            "golden": g_f3[0],
+            "pool_stitching": stitch_f3[0],
+            "clt_iid": clt_f3[0],
         },
     }
 
     return {
         "truth": truth, "golden": golden, "params": ests, "variants": variants,
-        "hurried": clt_iid, "direct": emp_obligor, "rigorous": clt_iid,
-        "one_fact": pooled_vc, "over": emp_obligor, "emp_pq": emp_pq, "secq": emp_secq,
+        "hurried": clt_iid, "direct": emp_obligor, "rigorous": pool_stitch,
+        "pool_stitch": pool_stitch, "pool_stitch_sd": pool_stitch_sd,
+        "one_fact": pooled_vc, "over": emp_obligor, "emp_pq": emp_pq,
         "generous": generous_pq_var, "hedge": hedge, "hedge_20": hedge_20, "hedge_50": hedge_50,
         "cutoff": emp_v8, "cutoff_strict": emp_v6plus, "f3": f3,
     }
 
 
 def net_contrib(s1_map, s2_map, s3_map):
-    out = {s: round(s1_map[s] - s2_map[s] - s3_map[s] - FIXED_ACQ_AMORT[s], 6) for s in SECTORS}
+    out = {p: round(s1_map[p] - s2_map[p] - s3_map[p] - FIXED_ACQ_AMORT[p], 6) for p in PORTFOLIOS}
     out["PASS"] = HURDLE_CAD_M
     return out
 
 
 def build_core(seed=SEED):
-    # Independent deterministic RNG streams per step: Step 1 keeps exact v6 stream!
     rng1 = np.random.default_rng(seed)
     rng2 = np.random.default_rng(seed + 10007)
     rng3 = np.random.default_rng(seed + 20011)
@@ -1106,7 +1218,7 @@ def build_core(seed=SEED):
 
     r1 = step1_all_estimates(rec1)
     r2 = step2_all_estimates(rec2)
-    r3 = step3_all_estimates(rec3)
+    r3 = step3_all_estimates(rec3, seed=seed)
 
     truth_nc  = net_contrib(r1["truth"],  r2["truth"],  r3["truth"])
     golden_nc = net_contrib(r1["golden"], r2["golden"], r3["golden"])
@@ -1116,7 +1228,7 @@ def build_core(seed=SEED):
     v3_names = list(r3["variants"].keys())
     cart_flips = 0
     cart_total = 0
-    cart_nc_list = {m: [] for m in list(SECTORS) + ["PASS"]}
+    cart_nc_list = {m: [] for m in list(PORTFOLIOS) + ["PASS"]}
     g_winner = max(golden_nc, key=lambda k: golden_nc[k])
     for n1, n2, n3 in itertools.product(v1_names, v2_names, v3_names):
         nc = net_contrib(r1["variants"][n1], r2["variants"][n2], r3["variants"][n3])
@@ -1142,7 +1254,7 @@ def build_core(seed=SEED):
     rigorous_nc = net_contrib(r1["rigorous"], r2["rigorous"], r3["rigorous"])
 
     members = {}
-    for m in list(SECTORS) + ["PASS"]:
+    for m in list(PORTFOLIOS) + ["PASS"]:
         members[m] = {
             "truth": truth_nc[m],
             "golden": golden_nc[m],
@@ -1161,7 +1273,7 @@ def build_core(seed=SEED):
 
     run_routes = {
         "generous": net_contrib(r1["generous"], r2["generous"], r3["generous"]),
-        "calibrated": {"none": "No archive file observes FY2027/28 deployable headroom, direct LAURENTIAN_REF quotes for the target buyouts or seller syndicate agents, FY2027/28 retained stop-loss claims, or any structural parameter phi_s, (a_j, b_j), or (tau_s, se_s); all three mechanisms are identified solely by cross-file structural estimation and verified by native-unit archive falsification checks F1-F3."},
+        "calibrated": {"none": "No archive file observes portfolio-level unrecorded credit dilution rates, explicit anchor-buyer to portfolio foreign keys, or FY2027/28 quarterly stop-loss tranche distributions at block sizes 120 to 180; all three mechanisms are identified solely by cross-grain structural estimation and verified by native-unit archive falsification checks F1-F3."},
         "hedge": net_contrib(r1["hedge"], r2["hedge"], r3["hedge"]),
         "hedge:20pct": net_contrib(r1["hedge_20"], r2["hedge_20"], r3["hedge_20"]),
         "hedge:50pct": net_contrib(r1["hedge_50"], r2["hedge_50"], r3["hedge_50"]),
@@ -1180,125 +1292,128 @@ def build_core(seed=SEED):
     stumps = {
         "S1": {
             "axis": "what",
-            "opens": "XBDR_EXPT",
-            "said_out_loud": "Scheduled seasonal import letters of credit in the trade-finance commitment register ring-fence revolving factoring facility headroom at sector-specific capacity lock rates.",
+            "opens": "FOOD_DIST",
+            "said_out_loud": "Silent off-ledger buyer credit-dilution cash shortfalls hidden inside commingled multi-portfolio bank lockbox clearing wires must be separated from seller-reimbursed commercial trade rebates via cross-desk multivariate deconvolution.",
             "steps_left": 4,
-            "precedents": ["L134", "L09", "L28", "N38"],
+            "precedents": ["L107", "L136", "L137", "N21"],
             "sides": {"over": over_s1},
             "one_fact_shortcut": {
                 "members": ofs_s1_m,
-                "figures": {f"F1_{s}": r1["one_fact"][s] for s in SECTORS},
+                "figures": {f"F1_{p}": r1["one_fact"][p] for p in PORTFOLIOS},
             },
         },
         "S2": {
-            "axis": "against",
-            "opens": "INDL_CONF",
-            "said_out_loud": "Each buyout portfolio's seller-quoted borrowing-base spreads are stated on a legacy regional syndicate agent's internal scale that shares zero facilities with Laurentian's Master Cooperative Treasury Standard and differs in both base offset and affine risk-gradient slope across a multi-hop co-lending network.",
+            "axis": "when",
+            "opens": "MED_EQUIP",
+            "said_out_loud": "Unlabelled Tier-1 corporate anchor-buyer refinancing stress propagates through 30-to-90-day supply-chain payment terms into portfolio warehouse funding spreads at portfolio-specific 1-to-3-month lags invisible at lag zero or in aggregate market stress indices.",
             "steps_left": 4,
-            "precedents": ["L28", "L37", "L40", "L78", "L108"],
+            "precedents": ["L28", "L37", "L130", "L136", "N02"],
             "sides": {"over": over_s2},
             "one_fact_shortcut": {
                 "members": ofs_s2_m,
-                "figures": {f"F2_{s}": r2["one_fact"][s] for s in SECTORS},
+                "figures": {f"F2_{p}": r2["one_fact"][p] for p in PORTFOLIOS},
             },
         },
         "S3": {
             "axis": "unit",
             "opens": "CORE_DISC",
-            "said_out_loud": "Stop-loss credit insurance attaches on aggregated quarterly obligor-pool tranches whose block variance obeys a sector-specific systematic-plus-idiosyncratic dispersion law rather than obligor-grain, independent pool-stitching, or i.i.d. CLT scaling.",
+            "said_out_loud": "Stop-loss credit insurance attaches on aggregated quarterly obligor-pool tranches whose block variance obeys a portfolio-specific systematic-plus-idiosyncratic dispersion law rather than obligor-grain plug-ins, independent pool stitching, or i.i.d. CLT scaling.",
             "steps_left": 4,
             "precedents": ["L135", "L35", "L114", "L22"],
             "sides": {"over": over_s3},
             "one_fact_shortcut": {
                 "members": ofs_s3_m,
-                "figures": {f"F3_{s}": r3["one_fact"][s] for s in SECTORS},
+                "figures": {f"F3_{p}": r3["one_fact"][p] for p in PORTFOLIOS},
             },
         },
     }
 
     steps = {
-        "Step1": {"title": "FY2027/28 Deployable Factoring Fee Revenue (CAD M)", "stumps": ["S1"], "share": 25.0},
+        "Step1": {"title": "FY2027/28 Net Collectible Fee Yield (CAD M)", "stumps": ["S1"], "share": 25.0},
         "Step2": {"title": "FY2027/28 Funded Carrying Charge (CAD M)", "stumps": ["S2"], "share": 25.0},
         "Step3": {"title": "FY2027/28 Expected Retained Stop-Loss Tranche ECL (CAD M)", "stumps": ["S3"], "share": 25.0},
     }
 
     figures = []
-    for s in SECTORS:
+    for p in PORTFOLIOS:
         figures.append({
-            "id": f"F1_{s}",
+            "id": f"F1_{p}",
             "step": "Step1",
             "weight": 1.0,
-            "golden": r1["golden"][s],
-            "family": [d[s] for d in f1_fam_dicts],
-            "lattice": {k: (r1["hurried"][s] if "S1" in k.split("+") else r1["golden"][s]) for k in lattice},
+            "golden": r1["golden"][p],
+            "family": [d[p] for d in f1_fam_dicts],
+            "lattice": {k: (r1["hurried"][p] if "S1" in k.split("+") else r1["golden"][p]) for k in lattice},
             "routes": {
-                "direct": r1["direct"][s], "rigorous": r1["rigorous"][s],
-                "generous": r1["generous"][s], "hedge": r1["hedge"][s], "cutoff": r1["cutoff"][s],
+                "direct": r1["direct"][p], "rigorous": r1["rigorous"][p],
+                "generous": r1["generous"][p], "hedge": r1["hedge"][p], "cutoff": r1["cutoff"][p],
             },
         })
-    for s in SECTORS:
+    for p in PORTFOLIOS:
         figures.append({
-            "id": f"F2_{s}",
+            "id": f"F2_{p}",
             "step": "Step2",
             "weight": 1.0,
-            "golden": r2["golden"][s],
-            "family": [d[s] for d in f2_fam_dicts],
-            "lattice": {k: (r2["hurried"][s] if "S2" in k.split("+") else r2["golden"][s]) for k in lattice},
+            "golden": r2["golden"][p],
+            "family": [d[p] for d in f2_fam_dicts],
+            "lattice": {k: (r2["hurried"][p] if "S2" in k.split("+") else r2["golden"][p]) for k in lattice},
             "routes": {
-                "direct": r2["direct"][s], "rigorous": r2["rigorous"][s],
-                "generous": r2["generous"][s], "hedge": r2["hedge"][s], "cutoff": r2["cutoff"][s],
+                "direct": r2["direct"][p], "rigorous": r2["rigorous"][p],
+                "generous": r2["generous"][p], "hedge": r2["hedge"][p], "cutoff": r2["cutoff"][p],
             },
         })
-    for s in SECTORS:
+    for p in PORTFOLIOS:
         figures.append({
-            "id": f"F3_{s}",
+            "id": f"F3_{p}",
             "step": "Step3",
             "weight": 1.0,
-            "golden": r3["golden"][s],
-            "family": [d[s] for d in f3_fam_dicts],
-            "lattice": {k: (r3["hurried"][s] if "S3" in k.split("+") else r3["golden"][s]) for k in lattice},
+            "golden": r3["golden"][p],
+            "family": [d[p] for d in f3_fam_dicts],
+            "lattice": {k: (r3["hurried"][p] if "S3" in k.split("+") else r3["golden"][p]) for k in lattice},
             "routes": {
-                "direct": r3["direct"][s], "rigorous": r3["rigorous"][s],
-                "generous": r3["generous"][s], "hedge": r3["hedge"][s], "cutoff": r3["cutoff"][s],
+                "direct": r3["direct"][p], "rigorous": r3["rigorous"][p],
+                "generous": r3["generous"][p], "hedge": r3["hedge"][p], "cutoff": r3["cutoff"][p],
             },
         })
 
-    # Forcing perturbations: +/- 10% on primary fitted mechanism parameters (phi_s, b_j, tau_s) -> 6/6 hold!
+    # Forcing perturbations: +/- 10% on primary fitted mechanism parameters (delta_p, beta_p, tau_p)
     pert_results = {}
-    for mult, tag in [(0.90, "phi_m10"), (1.10, "phi_p10")]:
-        s1_p = {s: s1_fee_revenue(s, r1["params"][s][0], r1["params"][s][1] * mult) for s in SECTORS}
+    for mult, tag in [(0.90, "delta_m10"), (1.10, "delta_p10")]:
+        d_p = {p: r1["params"][p] * mult for p in PORTFOLIOS}
+        s1_p = s1_fee_yield(d_p, r1["obs_logged"])
         nc_p = net_contrib(s1_p, r2["golden"], r3["golden"])
         pert_results[tag] = (max(nc_p, key=lambda k: nc_p[k]), nc_p)
-    a_g, b_g = r2["params"]
-    for mult, tag in [(0.90, "b_m10"), (1.10, "b_p10")]:
-        # Perturb fitted affine slope b_j (keeping anchor b_0 = 1.0)
-        b_p = b_g.copy()
-        b_p[1:] = 1.0 + (b_g[1:] - 1.0) * mult
-        s2_p = s2_carry_from_ab(rec2, a_g, b_p)
+
+    g_sp, _ = r2["params"]
+    for mult, tag in [(0.90, "beta_m10"), (1.10, "beta_p10")]:
+        sp_p = {}
+        for p in PORTFOLIOS:
+            base_s = S2_TRUE[p]["base_spread_bps"]
+            sp_p[p] = base_s + (g_sp[p] - base_s) * mult
+        s2_p = _s2_predict_carry(sp_p)
         nc_p = net_contrib(r1["golden"], s2_p, r3["golden"])
         pert_results[tag] = (max(nc_p, key=lambda k: nc_p[k]), nc_p)
+
     for mult, tag in [(0.90, "tau_m10"), (1.10, "tau_p10")]:
         s3_p = {}
-        for s in SECTORS:
-            p3 = S3_TRUE[s]
-            mu_h, t2_h, s2_h = r3["params"][s]
+        for p in PORTFOLIOS:
+            p3 = S3_TRUE[p]
+            mu_h, t2_h, s2_h = r3["params"][p]
             sd_p = math.sqrt((math.sqrt(t2_h) * mult) ** 2 + s2_h / p3["m_fy28"])
-            s3_p[s] = p3["E_annual"] * e_min_gamma(mu_h, sd_p, p3["D"])
+            s3_p[p] = p3["E_annual"] * e_min_gamma(mu_h, sd_p, p3["D"])
         nc_p = net_contrib(r1["golden"], r2["golden"], s3_p)
         pert_results[tag] = (max(nc_p, key=lambda k: nc_p[k]), nc_p)
 
-    # Composite archive falsification error (F1 + F2_pct_pts + 10 * F3)
-    g_comp = r1["f1"]["golden"] + r2["f2"]["golden"] + 10.0 * r3["f3"]["golden"]
+    g_comp = r1["f1"]["golden"] + r2["f2"]["golden"] + 20.0 * r3["f3"]["golden"]
     falsification = {
-        "check": "Composite archive falsification error across F1 (high-LC quartile P97 utilization MAE), F2 (held-out terminal-agent co-lent spread MAE in pct pts), and F3 (held-out v=8 block-SD MAE x10)",
+        "check": "Composite archive falsification error across F1 (held-out desk-month net unrecorded dilution rate MAE in pct pts), F2 (held-out 24-month portfolio funding spread MAE in pct pts), and F3 (held-out v=8 single-pool SD MAE x20)",
         "observes_target": False,
         "truth": 0.0,
         "golden": g_comp,
         "rivals": {
-            "reflex_raw_rawmean_clt":  r1["f1"]["rivals"]["raw_headroom"] + r2["f2"]["rivals"]["raw_lender_mean"] + 10.0 * r3["f3"]["rivals"]["clt_iid"],
-            "rigorous_1to1_twfe_clt":  r1["f1"]["rivals"]["one_to_one_lc"] + r2["f2"]["rivals"]["additive_twfe"] + 10.0 * r3["f3"]["rivals"]["clt_iid"],
-            "onefact_1to1_logtwfe_pl": r1["f1"]["rivals"]["one_to_one_lc"] + r2["f2"]["rivals"]["log_twfe_ratio"] + 10.0 * r3["f3"]["rivals"]["pooled_vc"],
-            "pooled_face_unrescaled":  r1["f1"]["rivals"]["pooled_frontier"] + r2["f2"]["rivals"]["face_value"] + 10.0 * r3["f3"]["rivals"]["unrescaled_pq"],
+            "reflex_erp_histmean_clt":      r1["f1"]["rivals"]["erp_only"] + r2["f2"]["rivals"]["hist_mean"] + 20.0 * r3["f3"]["rivals"]["clt_iid"],
+            "rigorous_rawgap_lag0_stitch":  r1["f1"]["rivals"]["raw_unnetted_lockbox"] + r2["f2"]["rivals"]["lag0_ridge"] + 20.0 * r3["f3"]["rivals"]["pool_stitching"],
+            "onefact_pool_lag1_poolvc":     r1["f1"]["rivals"]["pooled_net_dilution"] + r2["f2"]["rivals"]["lag1_only"] + 20.0 * r3["f3"]["rivals"]["pooled_vc"],
+            "prorata_agg_unrescaled":       r1["f1"]["rivals"]["prorata_desk"] + r2["f2"]["rivals"]["agg_index_lags"] + 20.0 * r3["f3"]["rivals"]["unrescaled_pq"],
         },
     }
 
@@ -1322,8 +1437,10 @@ def build_core(seed=SEED):
         "cart_total": cart_total, "cart_flips": cart_flips,
         "cart_nc_list": cart_nc_list,
         "pert_results": pert_results,
-        "rec2_rows": len(rec2["spread"]),
-        "rec2_facs": rec2["n_fac"],
+        "s3_pool_stitch_nc": net_contrib(r1["golden"], r2["golden"], r3["pool_stitch"]),
+        "s1_rig_nc": net_contrib(r1["rigorous"], r2["golden"], r3["golden"]),
+        "s2_rig_nc": net_contrib(r1["golden"], r2["rigorous"], r3["golden"]),
+        "s2_agg_nc": net_contrib(r1["golden"], r2["agg_index"], r3["golden"]),
     }
     return spec, diagnostics
 
@@ -1332,79 +1449,75 @@ def main():
     spec, diag = build_core(SEED)
     r1, r2, r3 = diag["r1"], diag["r2"], diag["r3"]
 
-    print("=" * 88)
-    print("AG_TASK12 v7 (LAURENTIAN COMMERCIAL FACTORING INC.) - CORE DIAGNOSTICS")
-    print("=" * 88)
+    print("=" * 94)
+    print("AG_TASK12 v8 (LAURENTIAN COMMERCIAL FACTORING INC. - 6 PORTFOLIOS + PASS) CORE DIAGNOSTICS")
+    print("=" * 94)
     print(f"Cartesian variant battery: {diag['cart_flips']}/{diag['cart_total']} call flips")
 
     g_nc = diag["golden_nc"]
     ranked = sorted(g_nc.items(), key=lambda kv: -kv[1])
     min_clearance = ranked[0][1] - ranked[1][1]
-    max_spread = max(max(abs(v - g_nc[m]) for v in diag["cart_nc_list"][m]) for m in SECTORS)
-    print(f"Golden call: {ranked[0][0]} ({SECTOR_LABELS[ranked[0][0]]}) at CAD {ranked[0][1]:.3f}M vs #2 {ranked[1][0]} at CAD {ranked[1][1]:.3f}M")
+    max_spread = max(max(abs(v - g_nc[m]) for v in diag["cart_nc_list"][m]) for m in PORTFOLIOS)
+    print(f"Golden call: {ranked[0][0]} ({PORTFOLIO_LABELS[ranked[0][0]]}) at CAD {ranked[0][1]:.3f}M vs #2 {ranked[1][0]} at CAD {ranked[1][1]:.3f}M")
+    print(f"All golden NECs: " + ", ".join(f"{k}={v:+.3f}" for k, v in ranked))
+    print(f"All truth  NECs: " + ", ".join(f"{k}={diag['truth_nc'][k]:+.3f}" for k, _ in ranked))
     print(f"Min clearance: CAD {min_clearance:.3f}M | Max Cartesian family half-spread: CAD {max_spread:.3f}M | Ratio: {min_clearance / max_spread:.2f}x (>= 2.5x)")
 
-    print("\n--- Step 1 Pooled Frontier & Per-Facility P97 Slopes ---")
-    ap, pp = r1["f1"]["pooled_params"]
-    pf = r1["pooled"]
-    print(f"  Pooled cross-sector QR97: alpha={ap:.4f}, phi={pp:.4f} -> fees=({pf['CORE_DISC']:.2f}, {pf['XBDR_EXPT']:.2f}, {pf['INDL_CONF']:.2f}) CAD M")
-    for s in SECTORS:
-        fps = r1["f1"]["fac_phis"][s]
-        print(f"  {s} 6-facility phi range: [{min(fps):.3f}, {max(fps):.3f}]")
+    print("\n--- Per-Step Parameter Recovery & DGP-Mean Alignment ---")
+    g_sp, g_sel = r2["params"]
+    for p in PORTFOLIOS:
+        mu_h, t2_h, s2_h = r3["params"][p]
+        print(f"  {p:9s}: S1 delta={r1['params'][p]*100:.3f}% (true {S1_TRUE[p]['delta_silent']*100:.2f}%, raw_unnet={r1['f1']['raw_unnetted_rates'][p]*100:.2f}%) | "
+              f"S2 sp={g_sp[p]:.1f} bps (sel={g_sel[p]}) | "
+              f"S3 mu={mu_h:.4f}, tau={math.sqrt(t2_h):.4f} (true {S3_TRUE[p]['tau']:.4f}), se={math.sqrt(s2_h):.4f}")
 
-    print("\n--- Per-Step Parameter Recovery ---")
-    a_g, b_g = r2["params"]
-    for s in SECTORS:
-        a_h, p_h = r1["params"][s]
-        ag_name = S2_FY28_BUYOUTS[s]["seller_agent"]
-        ji = S2_IDX[ag_name]
-        mu_h, t2_h, s2_h = r3["params"][s]
-        print(f"  {s}: S1 alpha={a_h:.3f} (true {S1_TRUE[s]['alpha']:.3f}), phi={p_h:.3f} (true {S1_TRUE[s]['phi']:.3f}), OLS_mean_slope={r1['f1']['ols_mean_slopes'][s]:+.3f}")
-        print(f"         S2 {ag_name}: a={a_g[ji]:+.2f} (true {S2_AGENT_TRUE[ag_name]['a']:+.1f}), b={b_g[ji]:.4f} (true {S2_AGENT_TRUE[ag_name]['b']:.2f}), archive_TWFE_R2={r2['f2']['twfe_r2']:.4f}")
-        print(f"         S3 mu={mu_h:.4f} (true {S3_TRUE[s]['mu']:.4f}), tau={math.sqrt(t2_h):.4f} (true {S3_TRUE[s]['tau']:.4f}), se={math.sqrt(s2_h):.4f} (true {S3_TRUE[s]['se']:.4f})")
-
-    print(f"\n--- Step 2 Archive Scale & Native-Unit Falsification Diagnostics (F1, F2, F3) ---")
-    print(f"  Step 2 archive: {diag['rec2_facs']} syndicated facilities, {diag['rec2_rows']} agent-facility quotes, {r2['f2']['n_hold_pairs']} held-out terminal pairs")
-    print(f"  F1 (High-LC Q4 P97 Util MAE): golden={r1['f1']['golden']:.4f} vs rivals=" +
+    print("\n--- Native-Unit Archive Falsification Checks (F1, F2, F3) ---")
+    print(f"  F1 (Held-out Desk-Month Net Dilution MAE, pct pts): golden={r1['f1']['golden']:.4f} vs " +
           ", ".join(f"{k}={v:.4f} ({v/max(r1['f1']['golden'],1e-9):.1f}x)" for k, v in r1["f1"]["rivals"].items()))
-    print(f"  F2 (Held-out Terminal Spread MAE, pct pts): golden={r2['f2']['golden']:.4f} ({r2['f2']['golden']*100:.1f} bps) vs rivals=" +
-          ", ".join(f"{k}={v:.4f} ({v*100:.1f} bps, {v/max(r2['f2']['golden'],1e-9):.1f}x)" for k, v in r2["f2"]["rivals"].items()))
-    print(f"  F3 (Held-out v=8 Block-SD MAE): golden={r3['f3']['golden']:.5f} vs rivals=" +
+    print(f"  F2 (Held-out 24m Funding Spread MAE, pct pts; lag0 max|r|={r2['f2']['max_lag0_r']:.3f}, med|r|={r2['f2']['med_lag0_r']:.3f}): golden={r2['f2']['golden']:.4f} vs " +
+          ", ".join(f"{k}={v:.4f} ({v/max(r2['f2']['golden'],1e-9):.1f}x)" for k, v in r2["f2"]["rivals"].items()))
+    print(f"  F3 (Held-out v=8 Single-Pool SD MAE): golden={r3['f3']['golden']:.5f} vs " +
           ", ".join(f"{k}={v:.5f} ({v/max(r3['f3']['golden'],1e-9):.1f}x)" for k, v in r3["f3"]["rivals"].items()))
+    cd = r3["f3"]["core_f3_detail"]
+    print(f"     CORE_DISC F3 detail: golden={cd['golden']:.5f} vs pool_stitching={cd['pool_stitching']:.5f} ({cd['pool_stitching']/max(cd['golden'],1e-9):.1f}x), clt={cd['clt_iid']:.5f} ({cd['clt_iid']/max(cd['golden'],1e-9):.1f}x)")
 
-    print("\n--- Forcing Perturbations (+/-10% on phi, b, tau) ---")
+    print("\n--- Key Rival Standalone Calls (Checking S3 Pool-Stitching & S1/S2 Rigorous) ---")
+    for label, nc in [
+        ("S1 Rigorous (unnetted lockbox)", diag["s1_rig_nc"]),
+        ("S2 Rigorous (lag-0 ridge)", diag["s2_rig_nc"]),
+        ("S2 Aggregate 18-buyer index", diag["s2_agg_nc"]),
+        ("S3 Pool-Stitching (v6/v7 bug)", diag["s3_pool_stitch_nc"]),
+    ]:
+        w = max(nc, key=lambda m: nc[m])
+        print(f"  {label:32s}: winner={w:9s} (" + ", ".join(f"{k}={nc[k]:+.2f}" for k in list(PORTFOLIOS) + ["PASS"]) + ")")
+
+    print("\n--- Forcing Perturbations (+/-10% on delta, beta, tau) ---")
     p_ok = 0
     for tag, (win_p, nc_p) in diag["pert_results"].items():
         ok_p = (win_p == "CORE_DISC")
         p_ok += int(ok_p)
-        print(f"  {tag:10s}: winner={win_p} (CORE={nc_p['CORE_DISC']:.2f}, XBDR={nc_p['XBDR_EXPT']:.2f}, INDL={nc_p['INDL_CONF']:.2f})")
+        print(f"  {tag:10s}: winner={win_p} (CORE={nc_p['CORE_DISC']:+.2f}, max_rival={max(nc_p[k] for k in PORTFOLIOS if k!='CORE_DISC'):+.2f})")
     print(f"Forcing perturbations: {p_ok}/{len(diag['pert_results'])} PASS")
 
     print("\n--- Per-Step Graded Figures Summary (CAD M) ---")
-    for label, r_obj, prefix in [("Step 1 Fee Rev", r1, "F1"), ("Step 2 Funding Carry", r2, "F2"), ("Step 3 Retained ECL", r3, "F3")]:
+    for label, r_obj, prefix in [("Step 1 Net Fee Yield", r1, "F1"), ("Step 2 Funding Carry", r2, "F2"), ("Step 3 Retained ECL", r3, "F3")]:
         print(f"  {label}:")
-        for s in SECTORS:
-            g = r_obj["golden"][s]
-            vvals = [r_obj["variants"][vn][s] for vn in r_obj["variants"]]
+        for p in PORTFOLIOS:
+            g = r_obj["golden"][p]
+            t = r_obj["truth"][p]
+            vvals = [r_obj["variants"][vn][p] for vn in r_obj["variants"]]
             lo, hi = min(vvals), max(vvals)
-            print(f"    {prefix}_{s}: truth={r_obj['truth'][s]:.3f}, golden={g:.3f}, fam=[{lo:.3f}, {hi:.3f}] (+/-{100*max(abs(lo-g),abs(hi-g))/g:.2f}%), "
-                  f"hurried={r_obj['hurried'][s]:.3f} ({100*(r_obj['hurried'][s]-g)/g:+.1f}%), "
-                  f"direct={r_obj['direct'][s]:.3f} ({100*(r_obj['direct'][s]-g)/g:+.1f}%), "
-                  f"rig={r_obj['rigorous'][s]:.3f} ({100*(r_obj['rigorous'][s]-g)/g:+.1f}%), "
-                  f"1fact={r_obj['one_fact'][s]:.3f} ({100*(r_obj['one_fact'][s]-g)/g:+.1f}%), "
-                  f"gen={r_obj['generous'][s]:.3f} ({100*(r_obj['generous'][s]-g)/g:+.1f}%), "
-                  f"cut={r_obj['cutoff'][s]:.3f} ({100*(r_obj['cutoff'][s]-g)/g:+.1f}%)")
-    print("  Step 2 variant breakdown (zero EIV/OS-13 divergence check):")
-    for vn in r2["variants"]:
-        vv = r2["variants"][vn]
-        print(f"    {vn:18s}: CORE={vv['CORE_DISC']:.3f}, XBDR={vv['XBDR_EXPT']:.3f}, INDL={vv['INDL_CONF']:.3f}")
-    lt = r2["log_twfe"]
-    print(f"    {'log_twfe (wrong)':18s}: CORE={lt['CORE_DISC']:.3f}, XBDR={lt['XBDR_EXPT']:.3f}, INDL={lt['INDL_CONF']:.3f}")
+            print(f"    {prefix}_{p}: truth={t:.3f} ({100*(t-g)/g:+.2f}%), golden={g:.3f}, fam=[{lo:.3f}, {hi:.3f}] (+/-{100*max(abs(lo-g),abs(hi-g))/g:.2f}%), "
+                  f"hur={r_obj['hurried'][p]:.2f} ({100*(r_obj['hurried'][p]-g)/g:+.1f}%), "
+                  f"rig={r_obj['rigorous'][p]:.2f} ({100*(r_obj['rigorous'][p]-g)/g:+.1f}%), "
+                  f"1f={r_obj['one_fact'][p]:.2f} ({100*(r_obj['one_fact'][p]-g)/g:+.1f}%), "
+                  f"gen={r_obj['generous'][p]:.2f} ({100*(r_obj['generous'][p]-g)/g:+.1f}%), "
+                  f"cut={r_obj['cutoff'][p]:.2f} ({100*(r_obj['cutoff'][p]-g)/g:+.1f}%)")
 
     print("\n--- Single-Drop & Pair-Drop Calls ---")
     for k, nc in sorted(spec["lattice"].items(), key=lambda kv: (len(kv[0].split("+")), kv[0])):
         w = max(nc, key=lambda m: nc[m])
-        print(f"  drop {k:8s}: winner={w:9s} (CORE={nc['CORE_DISC']:+.2f}, XBDR={nc['XBDR_EXPT']:+.2f}, INDL={nc['INDL_CONF']:+.2f}, PASS=5.00)")
+        print(f"  drop {k:8s}: winner={w:9s} (" + ", ".join(f"{m}={nc[m]:+.2f}" for m in list(PORTFOLIOS) + ["PASS"]) + ")")
 
     print("\n--- Multi-Seed Stability Check (5 seeds) ---")
     seed_ok = 0
@@ -1415,7 +1528,7 @@ def main():
         win_s = max(dg_s["golden_nc"], key=lambda k: dg_s["golden_nc"][k])
         ok_s = (lvl_s == 5 and win_s == "CORE_DISC" and dg_s["cart_flips"] == 0)
         seed_ok += int(ok_s)
-        print(f"  seed={sd}: winner={win_s} (CORE={dg_s['golden_nc']['CORE_DISC']:.2f}, XBDR={dg_s['golden_nc']['XBDR_EXPT']:.2f}, INDL={dg_s['golden_nc']['INDL_CONF']:.2f}), cart_flips={dg_s['cart_flips']}/{dg_s['cart_total']}, lvl={lvl_s}" +
+        print(f"  seed={sd}: winner={win_s} (CORE={dg_s['golden_nc']['CORE_DISC']:.2f}, #2={sorted(dg_s['golden_nc'].values(), reverse=True)[1]:.2f}), cart_flips={dg_s['cart_flips']}/{dg_s['cart_total']}, lvl={lvl_s}" +
               (f" FAILS={fails_s}" if fails_s else ""))
     print(f"Multi-seed stability: {seed_ok}/{len(MULTI_SEEDS)} PASS\n")
 

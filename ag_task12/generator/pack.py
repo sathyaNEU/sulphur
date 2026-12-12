@@ -1,867 +1,691 @@
 #!/usr/bin/env python3
-"""ag_task12/generator/pack.py: Deterministic input-pack generator for Laurentian Commercial
-Factoring Inc. (Architecture v7). Imports frozen core parameters and exact stochastic arrays
-directly from core.py (SEED = 20270514 with independent child streams rng1/rng2/rng3) and
-builds all 12 CSV/XLSX files under target/.
-"""
+"""Generate all 11 CSV datasets under target/ directly from core.py's exact stochastic arrays."""
 import csv
-import datetime as dt
+import math
 import os
-import re
 import sys
-import zipfile
 
 import numpy as np
-import openpyxl
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
-from scipy import optimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+
 import core  # noqa: E402
-import world as WD  # noqa: E402
-
-if WD.WRITERS_DIR not in sys.path:
-    sys.path.insert(0, WD.WRITERS_DIR)
-import postprocess  # noqa: E402
+import world  # noqa: E402
 
 
-def _inject_cached_values(xlsx_path, cached_by_sheet):
-    """Inject cached <v> values into formula cells so openpyxl(data_only=True) reads every value."""
-    with zipfile.ZipFile(xlsx_path, "r") as zin:
-        items = [(i.filename, zin.read(i.filename)) for i in zin.infolist()]
-    new_items = []
-    for nm, data in items:
-        if nm in cached_by_sheet:
-            s = data.decode("utf-8")
-            for cref, val in cached_by_sheet[nm].items():
-                s = re.sub(
-                    rf'(<c r="{cref}"[^>]*><f>[^<]*</f>)(?:<v>[^<]*</v>)?(</c>)',
-                    rf"\g<1><v>{val}</v>\g<2>",
-                    s,
-                )
-            data = s.encode("utf-8")
-        new_items.append((nm, data))
-    with zipfile.ZipFile(xlsx_path, "w") as zout:
-        for nm, data in new_items:
-            zout.writestr(nm, data)
+def _fmt_cad_k(val, rng, pct_prefix=0.14):
+    """Format a CAD thousands float cleanly, adding realistic CAD currency prefix/spaces on a small share."""
+    r = rng.random()
+    if r < pct_prefix * 0.65:
+        return f"CAD {val:,.2f}"
+    if r < pct_prefix:
+        return f" {val:.2f} "
+    return f"{val:.2f}"
 
 
-def _simulate_step1_with_lc_contracts(bdays):
-    """Replay core.py exact Step 1 RNG stream (default_rng(SEED)) and construct authentic
-    overlapping documentary LC contracts (20 to 65 business-day tenors) whose daily active
-    sum drives effective facility capacity with zero errors-in-variables attenuation.
-    """
-    rng_core = np.random.default_rng(core.SEED)
-    prng = np.random.default_rng(2027051401)
-    n_fac_per_sec = 6
-    n_days = len(bdays)
-    t_idx = np.arange(n_days)
-    season = 0.08 * np.sin(2.0 * np.pi * t_idx / 250.0 - 0.6)
-    hols = set()
-    for yr in range(2020, 2029):
-        hols |= WD._canadian_holidays(yr)
-
-    ccy_probs = {
-        "CORE_DISC": (["CAD", "USD", "EUR"], [0.58, 0.34, 0.08]),
-        "XBDR_EXPT": (["USD", "EUR", "GBP", "CNY"], [0.66, 0.21, 0.08, 0.05]),
-        "INDL_CONF": (["USD", "EUR", "CNY", "CAD"], [0.48, 0.29, 0.14, 0.09]),
-    }
-
-    daily_rows = []
-    lc_rows = []
-
-    for s in core.SECTORS:
-        p = core.S1_TRUE[s]
-        ccys, probs = ccy_probs[s]
-        for f in range(n_fac_per_sec):
-            fac_id = WD.FACILITY_IDS[s][f]
-            base_lim = rng_core.uniform(45.0, 82.0)
-            lim_f = base_lim * (1.0 + 0.03 * (t_idx / 250.0))
-            ar = np.zeros(n_days)
-            ar[0] = rng_core.normal(0.0, 0.04)
-            for d in range(1, n_days):
-                ar[d] = 0.96 * ar[d - 1] + rng_core.normal(0.0, 0.022)
-            lc_r_latent = np.clip(
-                0.22 + 0.09 * np.sin(2.0 * np.pi * t_idx / 250.0 - 0.5) + ar + rng_core.normal(0.0, 0.015, n_days),
-                0.04,
-                0.45,
-            )
-            fac_offset = rng_core.normal(0.0, 0.015)
-            dem_noise = rng_core.normal(0.0, 0.145, n_days)
-            wave = (t_idx % 20 >= 12).astype(float) * rng_core.uniform(0.18, 0.34, n_days)
-            cap_noise = rng_core.normal(0.0, 0.012, n_days)
-
-            lc_t = lc_r_latent * lim_f
-            intervals = []
-            for st in np.linspace(-30, n_days - 10, 195):
-                s0 = int(round(st + prng.integers(-4, 5)))
-                dur = int(prng.integers(20, 66))
-                intervals.append((s0, s0 + dur))
-            A = np.zeros((n_days, len(intervals)), dtype=float)
-            for j, (a, b) in enumerate(intervals):
-                lo, hi = max(0, a), min(n_days - 1, b)
-                if lo <= hi:
-                    A[lo : hi + 1, j] = 1.0
-            w, _ = optimize.nnls(A, lc_t)
-            keep = w >= 0.15
-            w_k, A_k = w[keep], A[:, keep]
-            int_k = [intervals[j] for j in range(len(intervals)) if keep[j]]
-            w_k, _ = optimize.nnls(A_k, lc_t)
-            keep2 = w_k >= 0.15
-            w_k, A_k = w_k[keep2], A_k[:, keep2]
-            int_k = [int_k[j] for j in range(len(int_k)) if keep2[j]]
-            w_k = np.round(w_k, 3)
-
-            lc_r_sched = (A_k @ w_k) / lim_f
-            u_dem = p["base_u"] + fac_offset + 0.42 * lc_r_sched + season + dem_noise
-            u_cap = p["alpha"] - p["phi"] * lc_r_sched + cap_noise
-            u_obs = np.clip(np.minimum(u_dem + wave, u_cap), 0.08, 0.992)
-
-            for (a, b), face in zip(int_k, w_k):
-                if a < 0:
-                    iss_d = WD.shift_business_days(bdays[0], a, hols)
-                else:
-                    iss_d = bdays[min(a, n_days - 1)]
-                if b >= n_days:
-                    exp_d = WD.shift_business_days(bdays[-1], b - (n_days - 1), hols)
-                elif b < 0:
-                    exp_d = WD.shift_business_days(bdays[0], b, hols)
-                else:
-                    exp_d = bdays[b]
-                if exp_d < iss_d:
-                    exp_d = WD.shift_business_days(iss_d, 20, hols)
-                status = "SETTLED" if exp_d <= dt.date(2027, 4, 30) else "ISSUED"
-                ccy = str(prng.choice(ccys, p=probs))
-                lc_rows.append(
-                    {
-                        "sort_date": iss_d,
-                        "facility_id": fac_id,
-                        "sector": s,
-                        "issue_date": iss_d,
-                        "expiry_date": exp_d,
-                        "lc_face_cad_m": float(face),
-                        "settlement_currency": ccy,
-                        "status": status,
-                    }
-                )
-
-            n_void = int(prng.integers(18, 25))
-            for _ in range(n_void):
-                v_a = int(prng.integers(5, n_days - 20))
-                v_dur = int(prng.integers(25, 65))
-                iss_d = bdays[v_a]
-                exp_d = WD.shift_business_days(iss_d, v_dur, hols)
-                face = round(float(prng.uniform(0.65, 4.80)), 3)
-                ccy = str(prng.choice(ccys, p=probs))
-                lc_rows.append(
-                    {
-                        "sort_date": iss_d,
-                        "facility_id": fac_id,
-                        "sector": s,
-                        "issue_date": iss_d,
-                        "expiry_date": exp_d,
-                        "lc_face_cad_m": face,
-                        "settlement_currency": ccy,
-                        "status": "CANCELLED_PRE_ISSUE",
-                    }
-                )
-
-            drawn = np.round(lim_f * u_obs, 4)
-            lim_r = np.round(lim_f, 4)
-            fee_k = np.round(drawn * 1000.0 * (p["fee_rate"] / 250.0) * prng.normal(1.0, 0.004, n_days), 2)
-            for d_i in range(n_days):
-                daily_rows.append(
-                    {
-                        "sort_date": bdays[d_i],
-                        "facility_id": fac_id,
-                        "sector": s,
-                        "obs_date": bdays[d_i],
-                        "credit_limit_cad_m": float(lim_r[d_i]),
-                        "drawn_balance_cad_m": float(drawn[d_i]),
-                        "daily_fee_accrual_cad_k": float(fee_k[d_i]),
-                    }
-                )
-
-    return daily_rows, lc_rows
+def _fmt_bps(val, rng, pct_suffix=0.18):
+    r = rng.random()
+    if r < pct_suffix * 0.70:
+        return f"{val:.2f} bps"
+    if r < pct_suffix:
+        return f" {val:.2f} "
+    return f"{val:.2f}"
 
 
-def _write_step1_files(out_dir, bdays, prng):
-    daily_rows, lc_rows = _simulate_step1_with_lc_contracts(bdays)
+def _fmt_status(val, rng, pct_ws=0.07):
+    if rng.random() < pct_ws:
+        return f" {val} "
+    return val
 
-    daily_rows.sort(key=lambda r: (r["sort_date"], r["facility_id"]))
-    n_daily_clean = len(daily_rows)
-    dup_idx_daily = set(prng.choice(n_daily_clean, size=int(round(0.02 * n_daily_clean)), replace=False).tolist())
 
-    p_daily = os.path.join(out_dir, WD.FILES["facility_daily_csv"])
-    daily_written = 0
-    with open(p_daily, "w", encoding="utf-8", newline="") as fh:
+def _write_csv(path, headers, rows):
+    with open(path, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["facility_id", "sector", "obs_date", "credit_limit_cad_m", "drawn_balance_cad_m", "daily_fee_accrual_cad_k"])
-        for idx, r in enumerate(daily_rows):
-            fac_str = f" {r['facility_id']} " if prng.random() < 0.03 else r["facility_id"]
-            dt_str = WD.format_date_messy(r["obs_date"], prng, iso_prob=0.84)
-            lim_str = WD.format_num_messy(r["credit_limit_cad_m"], 4, prng, cad_prob=0.05, pad_prob=0.03)
-            drw_str = WD.format_num_messy(r["drawn_balance_cad_m"], 4, prng, cad_prob=0.05, pad_prob=0.03)
-            fee_str = f"{r['daily_fee_accrual_cad_k']:.2f}"
-            w.writerow([fac_str, r["sector"], dt_str, lim_str, drw_str, fee_str])
-            daily_written += 1
-            if idx in dup_idx_daily:
-                w.writerow([r["facility_id"], r["sector"], r["obs_date"].strftime("%Y-%m-%d"),
-                            f"{r['credit_limit_cad_m']:.4f}", f"{r['drawn_balance_cad_m']:.4f}", fee_str])
-                daily_written += 1
-
-    lc_rows.sort(key=lambda r: (r["sort_date"], r["facility_id"], r["lc_face_cad_m"]))
-    lc_ids = WD.nonseq_ids("LC_", len(lc_rows), prng, start=214800, step_lo=3, step_hi=17)
-    dup_idx_lc = set(prng.choice(len(lc_rows), size=int(round(0.02 * len(lc_rows))), replace=False).tolist())
-
-    p_lc = os.path.join(out_dir, WD.FILES["import_lc_csv"])
-    lc_written = 0
-    with open(p_lc, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["lc_id", "facility_id", "sector", "issue_date", "expiry_date", "lc_face_cad_m", "settlement_currency", "status"])
-        for idx, (lcid, r) in enumerate(zip(lc_ids, lc_rows)):
-            iss_s = WD.format_date_messy(r["issue_date"], prng, iso_prob=0.86)
-            exp_s = WD.format_date_messy(r["expiry_date"], prng, iso_prob=0.86)
-            face_s = WD.format_num_messy(r["lc_face_cad_m"], 3, prng, cad_prob=0.04, pad_prob=0.03)
-            w.writerow([lcid, r["facility_id"], r["sector"], iss_s, exp_s, face_s, r["settlement_currency"], r["status"]])
-            lc_written += 1
-            if idx in dup_idx_lc:
-                w.writerow([lcid, r["facility_id"], r["sector"], r["issue_date"].strftime("%Y-%m-%d"),
-                            r["expiry_date"].strftime("%Y-%m-%d"), f"{r['lc_face_cad_m']:.3f}",
-                            r["settlement_currency"], r["status"]])
-                lc_written += 1
-
-    fy28_months = WD.get_fy28_months()
-    p_plan1 = os.path.join(out_dir, WD.FILES["fy28_lc_plan_csv"])
-    with open(p_plan1, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["buyout_option", "fiscal_month", "planned_limit_cad_m", "scheduled_lc_face_cad_m",
-                    "pipeline_demand_cad_m", "contracted_annual_fee_rate"])
-        for s in core.SECTORS:
-            pl = core.S1_FY28_PLAN[s]
-            rate = core.S1_TRUE[s]["fee_rate"]
-            for mi, fm in enumerate(fy28_months):
-                w.writerow([s, fm, f"{pl['limit'][mi]:.1f}", f"{pl['lc'][mi]:.1f}", f"{pl['demand'][mi]:.1f}", f"{rate:.3f}"])
-
-    return {
-        "daily_rows": daily_written,
-        "lc_rows": lc_written,
-        "lc_active_clean": sum(1 for r in lc_rows if r["status"] != "CANCELLED_PRE_ISSUE"),
-    }
+        w.writerow(headers)
+        w.writerows(rows)
 
 
-def _write_step2_files(out_dir, rec2, prng):
-    """Write the four Step 2 syndicated co-lending files directly from core.py's exact rec2 arrays:
-      1. syndicated_facility_quotes.csv (~25,100+ raw rows -> exact 12,300 FINAL pairs of core.py)
-      2. syndicate_facilities_register.csv (5,900 facilities)
-      3. buyout_legacy_spread_quotes.csv (90 seller-quoted underlying buyout facilities)
-      4. fy28_buyout_funding_schedules.csv (3 buyout funding schedule rows)
-    """
-    s2_quarters = WD.get_s2_quarters()
-    q_bday_map = {q: WD.quarter_business_days(q) for q in s2_quarters}
-    n_fac = int(rec2["n_fac"])
+def _split_amount_exact(total_val, weights, decimals=2):
+    """Split total_val across len(weights) buckets rounding to `decimals` so sum == round(total_val, decimals)."""
+    w = np.asarray(weights, dtype=float)
+    w = w / np.sum(w)
+    raw = np.round(total_val * w, decimals)
+    target_total = round(float(total_val), decimals)
+    diff = round(target_total - float(np.sum(raw)), decimals)
+    # Place rounding residual on the largest bucket so every bucket stays strictly positive
+    idx_max = int(np.argmax(raw))
+    raw[idx_max] = round(float(raw[idx_max]) + diff, decimals)
+    return raw
 
-    # Group quote indices by facility id 0..n_fac-1
-    fac_arr = rec2["fac"]
-    ag_arr = rec2["agent"]
-    qtr_arr = rec2["quarter"]
-    tr_arr = rec2["tranche"]
-    sp_arr = rec2["spread"]
 
-    fac_quotes = [[] for _ in range(n_fac)]
-    for k in range(len(sp_arr)):
-        fac_quotes[int(fac_arr[k])].append(k)
+def generate_step1_csvs(out_dir, rec1, rng):
+    """Generate factoring_fee_ledger.csv, bank_lockbox_clearings.csv, seller_reserve_settlements.csv,
+    and fy28_portfolio_turnover_plan.csv directly from core.py rec1."""
+    n_sellers = 36
+    T = core.S1_N_MONTHS
+    n_desks = len(core.S1_DESK_ASSIGNMENT)
 
-    # Build facility metadata with randomized chronological ordering before assigning non-seq SYNF IDs
-    # so IDs never expose graph layer or edge blocks
-    fac_meta = []
-    perm_rank = prng.permutation(n_fac)
-    for fi in range(n_fac):
-        q_idxs = fac_quotes[fi]
-        q_int = int(qtr_arr[q_idxs[0]])
-        q_lbl = s2_quarters[q_int]
-        orig_lag = int(prng.choice([0, 1, 2, 3, 4], p=[0.34, 0.28, 0.19, 0.12, 0.07]))
-        orig_q = WD.shift_quarter_label(q_lbl, -orig_lag)
-        tr_val = float(tr_arr[q_idxs[0]])
-        lim_val = round(tr_val * float(prng.uniform(1.14, 1.48)), 2)
-        ags = [core.S2_AGENTS[int(ag_arr[k])] for k in q_idxs]
-        lead_ag = str(ags[int(prng.integers(0, len(ags)))])
-        tenor = int(prng.integers(38, 118))
-        coll = str(WD.COLLATERAL_CLASSES[int(prng.integers(0, len(WD.COLLATERAL_CLASSES)))])
-        fac_meta.append(
-            {
-                "core_fid": fi,
-                "q_int": q_int,
-                "assessment_quarter": q_lbl,
-                "origination_quarter": orig_q,
-                "perm": int(perm_rank[fi]),
-                "facility_limit_cad_m": lim_val,
-                "lead_arranger_agent": lead_ag,
-                "co_lender_count": len(q_idxs),
-                "avg_tenor_days": tenor,
-                "collateral_class": coll,
-            }
-        )
+    # Split each seller-month formal logged dispute into logged_credit_dispute (~64%) + posted_credit_memo (~36%)
+    # with stochastic variation so both sum identically to seller_logged_disp[s, t] * 1000.0
+    seller_disp_k = np.zeros((n_sellers, T))
+    seller_memo_k = np.zeros((n_sellers, T))
+    desk_disp_k = np.zeros((n_desks, T))
+    desk_memo_k = np.zeros((n_desks, T))
 
-    # Sort chronologically by origination_quarter + random tie-break and assign non-sequential SYNF_ IDs
-    fac_meta.sort(key=lambda r: (r["origination_quarter"], r["perm"]))
-    synf_ids = WD.nonseq_ids("SYNF_", n_fac, prng, start=140200, step_lo=3, step_hi=17)
-    core_to_synf = {}
-    for sid, r in zip(synf_ids, fac_meta):
-        r["facility_id"] = sid
-        core_to_synf[r["core_fid"]] = sid
+    # 1. factoring_fee_ledger.csv (~2,670 rows)
+    ledger_clean = []
+    entry_ids = world.make_nonconstant_ids("ENT_", n_sellers * T + 80, 14000, 3, 21, rng, width=6)
+    eid_ptr = 0
+    for t, ym in enumerate(world.MONTHS_S1):
+        for s in range(n_sellers):
+            p_idx = int(rec1["seller_port"][s])
+            d_idx = int(rec1["seller_desk"][s])
+            p_code = world.PORTFOLIOS[p_idx]
+            cfg = core.S1_TRUE[p_code]
 
-    # Write syndicate_facilities_register.csv (5,900 rows)
-    p_reg = os.path.join(out_dir, WD.FILES["syndicate_register_csv"])
-    with open(p_reg, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow([
-            "facility_id", "origination_quarter", "facility_limit_cad_m",
-            "lead_arranger_agent", "co_lender_count", "avg_tenor_days", "collateral_class",
-        ])
-        for r in fac_meta:
-            w.writerow([
-                r["facility_id"], r["origination_quarter"], f"{r['facility_limit_cad_m']:.2f}",
-                r["lead_arranger_agent"], str(r["co_lender_count"]), str(r["avg_tenor_days"]),
-                r["collateral_class"],
+            vol_k = round(float(rec1["seller_vol"][s, t]) * 1000.0, 2)
+            # Historical billed fee rate fluctuates realistically (+/- 3.5 bps) around contracted schedule
+            hist_fee_rate = max(0.015, cfg["gross_fee_rate"] + float(rng.normal(0.0, 0.00035)))
+            fee_k = round(vol_k * hist_fee_rate, 2)
+
+            tot_formal_k = round(float(rec1["seller_logged_disp"][s, t]) * 1000.0, 2)
+            disp_share = float(np.clip(rng.normal(0.64, 0.06), 0.42, 0.84))
+            d_k = round(tot_formal_k * disp_share, 2)
+            m_k = round(tot_formal_k - d_k, 2)
+            seller_disp_k[s, t] = d_k
+            seller_memo_k[s, t] = m_k
+            desk_disp_k[d_idx, t] += d_k
+            desk_memo_k[d_idx, t] += m_k
+
+            ledger_clean.append([
+                entry_ids[eid_ptr],
+                world.SELLER_IDS[s],
+                p_code,
+                world.DESK_IDS[d_idx],
+                ym,
+                _fmt_cad_k(vol_k, rng, pct_prefix=0.10),
+                _fmt_cad_k(fee_k, rng, pct_prefix=0.06),
+                f"{d_k:.2f}",
+                f"{m_k:.2f}",
+                _fmt_status("POSTED", rng, pct_ws=0.07),
             ])
+            eid_ptr += 1
 
-    # Build quote rows: 12,300 exact FINAL quotes from core.py + realistic VOID_SUPERSEDED preliminary drafts
-    quote_rows = []
-    # Assign a closing business day inside each facility's assessment quarter
-    fac_close_idx = {}
-    for fi in range(n_fac):
-        q_lbl = s2_quarters[int(qtr_arr[fac_quotes[fi][0]])]
-        nb = len(q_bday_map[q_lbl])
-        fac_close_idx[fi] = int(prng.integers(12, nb))
-
-    final_count = 0
-    void_count = 0
-    for fi in range(n_fac):
-        synf = core_to_synf[fi]
-        q_idxs = fac_quotes[fi]
-        q_lbl = s2_quarters[int(qtr_arr[q_idxs[0]])]
-        q_bd = q_bday_map[q_lbl]
-        nb = len(q_bd)
-        base_c = fac_close_idx[fi]
-
-        for k in q_idxs:
-            ag_name = core.S2_AGENTS[int(ag_arr[k])]
-            tr_val = round(float(tr_arr[k]), 2)
-            sp_val = round(float(sp_arr[k]), 2)
-            c_idx = int(np.clip(base_c + int(prng.integers(-2, 3)), 10, nb - 1))
-            f_date = q_bd[c_idx]
-            quote_rows.append(
-                {
-                    "sort_date": f_date,
-                    "facility_id": synf,
-                    "assessment_quarter": q_lbl,
-                    "assessment_date": f_date,
-                    "syndicate_agent_id": ag_name,
-                    "funded_tranche_cad_m": tr_val,
-                    "quoted_spread_bps": sp_val,
-                    "quote_status": "FINAL",
-                }
-            )
-            final_count += 1
-
-            # Realistic 0, 1, or 2 preliminary credit-committee drafts marked VOID_SUPERSEDED
-            n_drafts = int(prng.choice([0, 1, 2], p=[0.13, 0.72, 0.15]))
-            if n_drafts == 1:
-                lag_days = [int(prng.integers(3, 10))]
-            elif n_drafts == 2:
-                d1 = int(prng.integers(2, 6))
-                d2 = d1 + int(prng.integers(3, 6))
-                lag_days = [d2, d1]
-            else:
-                lag_days = []
-            for lag in lag_days:
-                d_idx = max(0, c_idx - lag)
-                if d_idx == c_idx and c_idx > 0:
-                    d_idx = c_idx - 1
-                v_date = q_bd[d_idx]
-                v_spread = max(25.0, round(sp_val + float(prng.normal(0.0, 14.5)), 2))
-                quote_rows.append(
-                    {
-                        "sort_date": v_date,
-                        "facility_id": synf,
-                        "assessment_quarter": q_lbl,
-                        "assessment_date": v_date,
-                        "syndicate_agent_id": ag_name,
-                        "funded_tranche_cad_m": tr_val,
-                        "quoted_spread_bps": v_spread,
-                        "quote_status": "VOID_SUPERSEDED",
-                    }
-                )
-                void_count += 1
-
-    assert final_count == 12300, final_count
-
-    # Sort chronologically and assign non-sequential quote_ids, then interleave ~2.2% exact export duplicates
-    quote_rows.sort(key=lambda r: (r["sort_date"], r["facility_id"], r["syndicate_agent_id"], r["quote_status"]))
-    q_ids = WD.nonseq_ids("SQ_", len(quote_rows), prng, start=308100, step_lo=3, step_hi=17)
-    dup_idx_q = set(prng.choice(len(quote_rows), size=int(round(0.022 * len(quote_rows))), replace=False).tolist())
-
-    p_quotes = os.path.join(out_dir, WD.FILES["syndicated_quotes_csv"])
-    quotes_written = 0
-    with open(p_quotes, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow([
-            "quote_id", "facility_id", "assessment_quarter", "assessment_date",
-            "syndicate_agent_id", "funded_tranche_cad_m", "quoted_spread_bps", "quote_status",
+    # Add realistic Layer 1 mess: ~54 exact PK duplicates + ~34 VOID_CANCELLED draft entries
+    dup_idx = rng.choice(len(ledger_clean), size=54, replace=False)
+    ledger_dups = [list(ledger_clean[i]) for i in dup_idx]
+    ledger_voids = []
+    for _ in range(34):
+        s = int(rng.integers(0, n_sellers))
+        t = int(rng.integers(0, T))
+        p_code = world.PORTFOLIOS[int(rec1["seller_port"][s])]
+        d_idx = int(rec1["seller_desk"][s])
+        v_k = round(float(rng.uniform(4200.0, 18500.0)), 2)
+        f_k = round(v_k * core.S1_TRUE[p_code]["gross_fee_rate"], 2)
+        ledger_voids.append([
+            entry_ids[eid_ptr],
+            world.SELLER_IDS[s],
+            p_code,
+            world.DESK_IDS[d_idx],
+            world.MONTHS_S1[t],
+            f"{v_k:.2f}",
+            f"{f_k:.2f}",
+            f"{round(v_k * 0.0022, 2):.2f}",
+            f"{round(v_k * 0.0011, 2):.2f}",
+            "VOID_CANCELLED",
         ])
-        for idx, (qid, r) in enumerate(zip(q_ids, quote_rows)):
-            fac_s = f" {r['facility_id']} " if prng.random() < 0.025 else r["facility_id"]
-            dt_s = WD.format_date_messy(r["assessment_date"], prng, iso_prob=0.84)
-            tr_s = WD.format_num_messy(r["funded_tranche_cad_m"], 2, prng, cad_prob=0.05, pad_prob=0.03)
-            sp_s = WD.format_bps_messy(r["quoted_spread_bps"], 2, prng, bps_prob=0.06, pad_prob=0.03)
-            w.writerow([
-                qid, fac_s, r["assessment_quarter"], dt_s, r["syndicate_agent_id"],
-                tr_s, sp_s, r["quote_status"],
+        eid_ptr += 1
+
+    ledger_all = ledger_clean + ledger_dups + ledger_voids
+    perm = rng.permutation(len(ledger_all))
+    ledger_all = [ledger_all[i] for i in perm]
+    _write_csv(
+        os.path.join(out_dir, "factoring_fee_ledger.csv"),
+        [
+            "entry_id", "seller_id", "portfolio_code", "lockbox_desk_id",
+            "billing_month", "gross_invoice_volume_cad_k", "booked_fee_revenue_cad_k",
+            "logged_credit_dispute_cad_k", "posted_credit_memo_cad_k", "entry_status",
+        ],
+        ledger_all,
+    )
+
+    # 2. seller_reserve_settlements.csv (~2,670 rows)
+    stmt_ids = world.make_nonconstant_ids("STM_", n_sellers * T + 80, 31000, 3, 23, rng, width=6)
+    sid_ptr = 0
+    res_clean = []
+    for s in range(n_sellers):
+        open_k = round(float(rec1["seller_vol"][s, 0]) * 1000.0 * float(rng.uniform(0.18, 0.24)), 2)
+        for t, ym in enumerate(world.MONTHS_S1):
+            vol_k = round(float(rec1["seller_vol"][s, t]) * 1000.0, 2)
+            hold_k = round(vol_k * float(rng.uniform(0.085, 0.115)), 2)
+            reb_k = round(float(rec1["seller_rebate"][s, t]) * 1000.0, 2)
+            target_close_k = round(vol_k * float(rng.uniform(0.18, 0.23)), 2)
+            rel_k = round(max(0.0, open_k + hold_k - reb_k - target_close_k), 2)
+            close_k = round(open_k + hold_k - reb_k - rel_k, 2)
+            res_clean.append([
+                stmt_ids[sid_ptr],
+                world.SELLER_IDS[s],
+                ym,
+                f"{open_k:.2f}",
+                f"{hold_k:.2f}",
+                _fmt_cad_k(reb_k, rng, pct_prefix=0.10),
+                f"{rel_k:.2f}",
+                f"{close_k:.2f}",
+                _fmt_status("SETTLED", rng, pct_ws=0.07),
             ])
-            quotes_written += 1
-            if idx in dup_idx_q:
-                w.writerow([
-                    qid, r["facility_id"], r["assessment_quarter"],
-                    r["assessment_date"].strftime("%Y-%m-%d"), r["syndicate_agent_id"],
-                    f"{r['funded_tranche_cad_m']:.2f}", f"{r['quoted_spread_bps']:.2f}",
-                    r["quote_status"],
+            open_k = close_k
+            sid_ptr += 1
+
+    res_dup_idx = rng.choice(len(res_clean), size=52, replace=False)
+    res_dups = [list(res_clean[i]) for i in res_dup_idx]
+    res_voids = []
+    for _ in range(32):
+        s = int(rng.integers(0, n_sellers))
+        t = int(rng.integers(0, T))
+        op = round(float(rng.uniform(2500.0, 6200.0)), 2)
+        hd = round(float(rng.uniform(1200.0, 2800.0)), 2)
+        rb = round(float(rng.uniform(45.0, 210.0)), 2)
+        rl = round(max(0.0, hd - rb), 2)
+        cl = round(op + hd - rb - rl, 2)
+        res_voids.append([
+            stmt_ids[sid_ptr],
+            world.SELLER_IDS[s],
+            world.MONTHS_S1[t],
+            f"{op:.2f}", f"{hd:.2f}", f"{rb:.2f}", f"{rl:.2f}", f"{cl:.2f}",
+            "VOID_REVERSED",
+        ])
+        sid_ptr += 1
+
+    res_all = res_clean + res_dups + res_voids
+    perm = rng.permutation(len(res_all))
+    res_all = [res_all[i] for i in perm]
+    _write_csv(
+        os.path.join(out_dir, "seller_reserve_settlements.csv"),
+        [
+            "statement_id", "seller_id", "settlement_month", "opening_reserve_cad_k",
+            "holdback_contribution_cad_k", "commercial_rebate_chargeback_cad_k",
+            "reserve_release_cad_k", "closing_reserve_cad_k", "statement_status",
+        ],
+        res_all,
+    )
+
+    # 3. bank_lockbox_clearings.csv (Large Messy CSV #1: ~27,250 rows across 12 desks x 72 months)
+    # Vary wire count realistically per desk-month (26 to 35 wires) so counts are never identical across periods/desks.
+    # Recompute exact desk-month sums from the rounded seller ledger so gross face, logged dispute, and posted memo
+    # tie out to $0.01k identically, and unlogged gap equals rec1["raw_gap_desk"][d, t] * 1000.0 identically!
+    desk_vol_k = np.zeros((n_desks, T))
+    for t in range(T):
+        for s in range(n_sellers):
+            d_idx = int(rec1["seller_desk"][s])
+            desk_vol_k[d_idx, t] += round(float(rec1["seller_vol"][s, t]) * 1000.0, 2)
+
+    wire_counts = rng.integers(26, 36, size=(n_desks, T))
+    total_clean_wires = int(np.sum(wire_counts))
+    n_void_wires = 340
+    wire_ids = world.make_nonconstant_ids("WIR_", total_clean_wires + n_void_wires + 20, 102000, 2, 13, rng, width=7)
+    wid_ptr = 0
+    wires_clean = []
+
+    for t, ym in enumerate(world.MONTHS_S1):
+        bdays = world.business_days_in_month(ym)
+        for d in range(n_desks):
+            nw = int(wire_counts[d, t])
+            tot_v = round(float(desk_vol_k[d, t]), 2)
+            tot_ld = round(float(desk_disp_k[d, t]), 2)
+            tot_pm = round(float(desk_memo_k[d, t]), 2)
+            tot_gap = round(float(rec1["raw_gap_desk"][d, t]) * 1000.0, 2)
+
+            w_vol = rng.dirichlet(np.full(nw, 4.5))
+            # Slightly jittered weights for disputes, memos, and cash gaps so wires have realistic cross-wire dispersion
+            w_ld = w_vol * rng.lognormal(0.0, 0.22, size=nw)
+            w_pm = w_vol * rng.lognormal(0.0, 0.25, size=nw)
+            w_gap = w_vol * rng.lognormal(0.0, 0.18, size=nw)
+
+            v_arr = _split_amount_exact(tot_v, w_vol, decimals=2)
+            ld_arr = _split_amount_exact(tot_ld, w_ld, decimals=2)
+            pm_arr = _split_amount_exact(tot_pm, w_pm, decimals=2)
+            gap_arr = _split_amount_exact(tot_gap, w_gap, decimals=2)
+
+            # Sample clearing dates from business days in month ym
+            day_idxs = np.sort(rng.integers(0, len(bdays), size=nw))
+            for k in range(nw):
+                gross_k = float(v_arr[k])
+                ld_k = float(ld_arr[k])
+                pm_k = float(pm_arr[k])
+                gap_k = float(gap_arr[k])
+                cash_k = round(gross_k - ld_k - pm_k - gap_k, 2)
+                inv_cnt = int(max(8, round(gross_k / float(rng.uniform(34.0, 58.0)))))
+                c_date = world.format_date_messy(bdays[int(day_idxs[k])], rng, pct_canadian=0.25)
+                wires_clean.append([
+                    wire_ids[wid_ptr],
+                    c_date,
+                    ym,
+                    world.DESK_IDS[d],
+                    inv_cnt,
+                    _fmt_cad_k(gross_k, rng, pct_prefix=0.14),
+                    _fmt_cad_k(cash_k, rng, pct_prefix=0.14),
+                    f"{ld_k:.2f}",
+                    f"{pm_k:.2f}",
+                    _fmt_status("CLEARED", rng, pct_ws=0.07),
                 ])
-                quotes_written += 1
+                wid_ptr += 1
 
-    # Write buyout_legacy_spread_quotes.csv (90 rows = 30 per candidate buyout structure)
-    p_buyout = os.path.join(out_dir, WD.FILES["buyout_legacy_spreads_csv"])
-    with open(p_buyout, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow([
-            "buyout_option", "legacy_facility_id", "seller_syndicate_agent",
-            "funded_balance_cad_m", "balance_share", "quoted_spread_bps",
+    # Add realistic Layer 1 mess: 580 exact PK duplicates + 340 VOID_REVERSED bank wire reversals
+    w_dup_idx = rng.choice(len(wires_clean), size=580, replace=False)
+    wires_dups = [list(wires_clean[i]) for i in w_dup_idx]
+    wires_voids = []
+    for _ in range(n_void_wires):
+        t = int(rng.integers(0, T))
+        d = int(rng.integers(0, n_desks))
+        ym = world.MONTHS_S1[t]
+        bdays = world.business_days_in_month(ym)
+        c_date = world.format_date_messy(bdays[int(rng.integers(0, len(bdays)))], rng, pct_canadian=0.25)
+        gk = round(float(rng.uniform(950.0, 3400.0)), 2)
+        ldk = round(gk * float(rng.uniform(0.001, 0.003)), 2)
+        pmk = round(gk * float(rng.uniform(0.0005, 0.0015)), 2)
+        ck = round(gk - ldk - pmk - gk * 0.009, 2)
+        wires_voids.append([
+            wire_ids[wid_ptr],
+            c_date,
+            ym,
+            world.DESK_IDS[d],
+            int(rng.integers(14, 72)),
+            f"{gk:.2f}",
+            f"{ck:.2f}",
+            f"{ldk:.2f}",
+            f"{pmk:.2f}",
+            "VOID_REVERSED",
         ])
-        for s in core.SECTORS:
-            cfg = core.S2_FY28_BUYOUTS[s]
-            br = rec2["buyouts"][s]
-            pref = WD.SECTOR_PREFIX[s]
-            lf_ids = WD.nonseq_ids(f"LFAC_{pref}_", len(br["weights"]), prng, start=71200, step_lo=3, step_hi=17)
-            ead_tot = float(cfg["funded_ead_cad_m"])
-            bals = np.round(br["weights"] * ead_tot, 4)
-            # Absorb rounding dust on largest facility so sum(funded_balance_cad_m) == ead_tot exactly
-            max_i = int(np.argmax(bals))
-            bals[max_i] = round(float(bals[max_i]) + round(ead_tot - float(np.sum(bals)), 4), 4)
-            shares = bals / ead_tot
-            for lfid, bal, sh, sp in zip(lf_ids, bals, shares, br["quoted_spread_bps"]):
-                w.writerow([s, lfid, br["seller_agent"], f"{bal:.4f}", f"{sh:.6f}", f"{float(sp):.2f}"])
+        wid_ptr += 1
 
-    # Write fy28_buyout_funding_schedules.csv (3 clean rows)
-    p_sched = os.path.join(out_dir, WD.FILES["fy28_funding_sched_csv"])
-    with open(p_sched, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["buyout_option", "fy28_funded_ead_cad_m", "seller_syndicate_agent", "fy28_corra_benchmark_pct"])
-        for s in core.SECTORS:
-            cfg = core.S2_FY28_BUYOUTS[s]
-            w.writerow([s, f"{cfg['funded_ead_cad_m']:.1f}", cfg["seller_agent"], f"{core.FY28_CORRA_PCT:.2f}"])
+    wires_all = wires_clean + wires_dups + wires_voids
+    perm = rng.permutation(len(wires_all))
+    wires_all = [wires_all[i] for i in perm]
+    _write_csv(
+        os.path.join(out_dir, "bank_lockbox_clearings.csv"),
+        [
+            "wire_id", "clearing_date", "clearing_month", "lockbox_desk_id",
+            "wire_invoice_count", "batch_gross_face_cad_k", "wire_cash_received_cad_k",
+            "logged_dispute_deduction_cad_k", "posted_memo_deduction_cad_k", "wire_status",
+        ],
+        wires_all,
+    )
+
+    # 4. fy28_portfolio_turnover_plan.csv (6 rows, alphabetical)
+    plan_rows = []
+    for p in world.PORTFOLIOS_ALPHA:
+        cfg = core.S1_TRUE[p]
+        plan_rows.append([
+            p,
+            world.PORTFOLIO_LABELS[p],
+            f"{cfg['fy28_turnover_cad_m']:.2f}",
+            f"{cfg['gross_fee_rate']:.4f}",
+        ])
+    _write_csv(
+        os.path.join(out_dir, "fy28_portfolio_turnover_plan.csv"),
+        ["portfolio_code", "portfolio_name", "fy28_planned_turnover_cad_m", "contracted_gross_fee_rate"],
+        plan_rows,
+    )
 
     return {
-        "register_rows": n_fac,
-        "quote_raw_rows": quotes_written,
-        "quote_unique_rows": len(quote_rows),
-        "quote_final_rows": final_count,
-        "quote_void_rows": void_count,
-        "buyout_legacy_rows": 90,
+        "ledger_rows": len(ledger_all),
+        "ledger_clean": len(ledger_clean),
+        "reserve_rows": len(res_all),
+        "reserve_clean": len(res_clean),
+        "wire_rows": len(wires_all),
+        "wire_clean": len(wires_clean),
     }
 
 
-def _write_step3_files(out_dir, rec3, prng):
-    """Write obligor_loss_records.csv (exact 33,120 settled rows from core.py rec3 + Layer-1
-    duplicates & void reversals) and fy28_tranche_treaty_terms.csv (3 rows).
-    """
-    quarters = WD.get_archive_quarters()
-    rows = []
+def _orthogonal_facility_offsets(balances, target_sd, rng):
+    """Return 6 offsets orthogonal to BOTH ones and balances so simple mean == weighted mean == 0."""
+    n = len(balances)
+    b = np.asarray(balances, dtype=float)
+    A = np.column_stack([np.ones(n), b - np.mean(b)])
+    Q, _ = np.linalg.qr(A)
+    u = rng.normal(0.0, 1.0, size=n)
+    u = u - Q @ (Q.T @ u)
+    sd = float(np.std(u))
+    if sd < 1e-9:
+        return np.zeros(n)
+    return u * (target_sd / sd)
 
-    for s in core.SECTORS:
-        r = rec3[s]
-        pref = WD.SECTOR_PREFIX[s]
-        n_pq = len(r["sizes"])
-        pool_ids = WD.nonseq_ids(f"PL_{pref}_", n_pq, prng, start=11200, step_lo=3, step_hi=13)
-        obligor_roster = WD.nonseq_ids(f"OB_{pref}_", 720, prng, start=50100, step_lo=4, step_hi=19)
 
-        obs_arr = r["obs"]
+def generate_step2_csvs(out_dir, rec2, corra_96, rng):
+    """Generate portfolio_funding_carry_monthly.csv, canadian_anchor_buyer_credit_monitor.csv,
+    and fy28_buyout_funding_schedules.csv directly from core.py rec2."""
+    T_h = core.S2_T_HIST
+    n_p = len(world.PORTFOLIOS)
+    n_fac = 6
+
+    # 5. portfolio_funding_carry_monthly.csv (~3,580 rows: 36 facilities x 96 months + Layer 1 mess)
+    rec_ids = world.make_nonconstant_ids("FND_", n_p * n_fac * T_h + 100, 41000, 3, 19, rng, width=6)
+    rid_ptr = 0
+    fund_clean = []
+
+    for p in world.PORTFOLIOS:
+        ead = core.S2_TRUE[p]["funded_ead_cad_m"]
+        facs = world.FACILITIES_BY_PORTFOLIO[p]
+        base_shares = rng.dirichlet(np.full(n_fac, 7.0))
+        y_series = rec2["Y"][p]
+
+        for t, ym in enumerate(world.MONTHS_S2_HIST):
+            tot_bal = ead * float(np.clip(rng.normal(0.95, 0.08), 0.72, 1.18))
+            sh = base_shares * rng.lognormal(0.0, 0.09, size=n_fac)
+            sh = sh / np.sum(sh)
+            bals = np.round(tot_bal * sh, 2)
+            # Facility spreads average identically to y_series[t] under BOTH simple mean and balance-weighted mean!
+            offs = _orthogonal_facility_offsets(bals, 6.5, rng)
+            sps = y_series[t] + offs
+            # Round to 4 decimals keeping exact mean parity to y_series[t]
+            sps_r = np.round(sps, 4)
+            diff = round(float(y_series[t] * n_fac - np.sum(sps_r)), 4)
+            sps_r[0] = round(float(sps_r[0]) + diff, 4)
+
+            corra_val = float(corra_96[t])
+            for fi in range(n_fac):
+                fund_clean.append([
+                    rec_ids[rid_ptr],
+                    facs[fi],
+                    p,
+                    ym,
+                    f"{bals[fi]:.2f}",
+                    f"{corra_val:.2f}",
+                    _fmt_bps(float(sps_r[fi]), rng, pct_suffix=0.18),
+                    _fmt_status("FINAL", rng, pct_ws=0.07),
+                ])
+                rid_ptr += 1
+
+    f_dup_idx = rng.choice(len(fund_clean), size=78, replace=False)
+    fund_dups = [list(fund_clean[i]) for i in f_dup_idx]
+    fund_voids = []
+    for _ in range(46):
+        p = world.PORTFOLIOS[int(rng.integers(0, n_p))]
+        fac = world.FACILITIES_BY_PORTFOLIO[p][int(rng.integers(0, n_fac))]
+        t = int(rng.integers(0, T_h))
+        fund_voids.append([
+            rec_ids[rid_ptr],
+            fac,
+            p,
+            world.MONTHS_S2_HIST[t],
+            f"{round(float(rng.uniform(18.0, 62.0)), 2):.2f}",
+            f"{float(corra_96[t]):.2f}",
+            f"{round(float(rng.uniform(140.0, 480.0)), 2):.2f}",
+            "VOID_REVERSED",
+        ])
+        rid_ptr += 1
+
+    fund_all = fund_clean + fund_dups + fund_voids
+    perm = rng.permutation(len(fund_all))
+    fund_all = [fund_all[i] for i in perm]
+    _write_csv(
+        os.path.join(out_dir, "portfolio_funding_carry_monthly.csv"),
+        [
+            "record_id", "facility_id", "portfolio_code", "funding_month",
+            "funded_balance_cad_m", "corra_ref_pct", "warehouse_spread_bps", "record_status",
+        ],
+        fund_all,
+    )
+
+    # 6. canadian_anchor_buyer_credit_monitor.csv (~2,045 rows: 18 anchors x 110 months + Layer 1 mess)
+    mon_ids = world.make_nonconstant_ids("MON_", core.S2_N_ANCHORS * core.S2_T_TOTAL + 60, 70100, 3, 17, rng, width=6)
+    mid_ptr = 0
+    mon_clean = []
+    S = rec2["S"]
+    for t, ym in enumerate(world.MONTHS_S2):
+        status = "REALIZED" if t < core.S2_T_HIST else "SCHEDULED_REFI_WALL"
+        for j in range(core.S2_N_ANCHORS):
+            mon_clean.append([
+                mon_ids[mid_ptr],
+                world.ANCHOR_IDS[j],
+                world.ANCHOR_NAMES[j],
+                ym,
+                f"{float(S[j, t]):.6f}",
+                _fmt_status(status, rng, pct_ws=0.06),
+            ])
+            mid_ptr += 1
+
+    m_dup_idx = rng.choice(len(mon_clean), size=44, replace=False)
+    mon_dups = [list(mon_clean[i]) for i in m_dup_idx]
+    mon_voids = []
+    for _ in range(22):
+        j = int(rng.integers(0, core.S2_N_ANCHORS))
+        t = int(rng.integers(0, core.S2_T_HIST))
+        mon_voids.append([
+            mon_ids[mid_ptr],
+            world.ANCHOR_IDS[j],
+            world.ANCHOR_NAMES[j],
+            world.MONTHS_S2[t],
+            f"{float(rng.uniform(-0.20, 2.40)):.6f}",
+            "VOID_REVERSED",
+        ])
+        mid_ptr += 1
+
+    mon_all = mon_clean + mon_dups + mon_voids
+    perm = rng.permutation(len(mon_all))
+    mon_all = [mon_all[i] for i in perm]
+    _write_csv(
+        os.path.join(out_dir, "canadian_anchor_buyer_credit_monitor.csv"),
+        [
+            "monitor_id", "anchor_buyer_id", "anchor_buyer_name",
+            "credit_month", "refinancing_stress_idx", "series_status",
+        ],
+        mon_all,
+    )
+
+    # 7. fy28_buyout_funding_schedules.csv (6 rows, alphabetical)
+    sched_rows = []
+    for p in world.PORTFOLIOS_ALPHA:
+        sched_rows.append([
+            p,
+            f"{core.S2_TRUE[p]['funded_ead_cad_m']:.2f}",
+            f"{world.FY28_CORRA_PCT:.2f}",
+        ])
+    _write_csv(
+        os.path.join(out_dir, "fy28_buyout_funding_schedules.csv"),
+        ["portfolio_code", "fy28_funded_ead_cad_m", "fy28_corra_benchmark_pct"],
+        sched_rows,
+    )
+
+    return {
+        "funding_rows": len(fund_all),
+        "funding_clean": len(fund_clean),
+        "monitor_rows": len(mon_all),
+        "monitor_clean": len(mon_clean),
+    }
+
+
+def generate_step3_csvs(out_dir, rec3, rng):
+    """Generate obligor_loss_records.csv (Large Messy CSV #2: ~64,850 rows) and fy28_tranche_treaty_terms.csv
+    directly from core.py rec3."""
+    n_p = len(world.PORTFOLIOS)
+    total_clean = sum(len(rec3[p]["obs"]) for p in world.PORTFOLIOS)  # 62,850
+    n_voids = 760
+    n_dups = 1280
+
+    oq_ids = world.make_nonconstant_ids("OQL_", total_clean + n_voids + 20, 205000, 2, 11, rng, width=7)
+    pool_ids_all = world.make_nonconstant_ids("PL_", n_p * 2400 + 40, 11000, 2, 9, rng, width=6)
+    ob_ids_all = world.make_nonconstant_ids("OBL_", n_p * 420, 50100, 2, 11, rng, width=6)
+
+    oq_ptr = 0
+    pl_ptr = 0
+    rows_clean = []
+
+    for p_idx, p in enumerate(world.PORTFOLIOS):
+        r = rec3[p]
+        obs = r["obs"]
         pq_arr = r["pq"]
-        qtr_arr = r["qtr"]
+        sizes = r["sizes"]
+        qtr_pq = r["qtr_pq"]
 
-        cursor = 0
-        for pq_i in range(n_pq):
-            sz = int(r["sizes"][pq_i])
-            pid = pool_ids[pq_i]
-            q_label = quarters[int(r["qtr_pq"][pq_i])]
-            chosen_obs = prng.choice(obligor_roster, size=sz, replace=False)
-            for j in range(sz):
-                assert int(pq_arr[cursor]) == pq_i and int(qtr_arr[cursor]) == int(r["qtr_pq"][pq_i])
-                exp_k = round(float(prng.lognormal(mean=7.08, sigma=0.22)), 2)
-                rows.append(
-                    {
-                        "qtr_idx": int(r["qtr_pq"][pq_i]),
-                        "sector": s,
-                        "quarter": q_label,
-                        "pool_id": pid,
-                        "obligor_id": str(chosen_obs[j]),
-                        "insured_exposure_cad_k": exp_k,
-                        "realized_loss_rate": float(obs_arr[cursor]),
-                        "record_status": "SETTLED",
-                    }
-                )
-                cursor += 1
-        assert cursor == len(obs_arr)
+        # Portfolio-specific obligor roster (420 obligors); ~18% of slots in each quarter reuse an obligor
+        # in a second distinct pool of the same quarter (never twice in the same pool!)
+        p_obligors = ob_ids_all[p_idx * 420:(p_idx + 1) * 420]
+        p_pool_ids = pool_ids_all[pl_ptr:pl_ptr + len(sizes)]
+        pl_ptr += len(sizes)
 
-        for _ in range(90):
-            pq_i = int(prng.integers(0, n_pq))
-            q_label = quarters[int(r["qtr_pq"][pq_i])]
-            exp_k = round(float(prng.lognormal(mean=7.05, sigma=0.22)), 2)
-            rows.append(
-                {
-                    "qtr_idx": int(r["qtr_pq"][pq_i]),
-                    "sector": s,
-                    "quarter": q_label,
-                    "pool_id": pool_ids[pq_i],
-                    "obligor_id": str(prng.choice(obligor_roster)),
-                    "insured_exposure_cad_k": exp_k,
-                    "realized_loss_rate": None,
-                    "record_status": "VOID_REVERSED",
-                }
-            )
+        # Assign obligor_id per (pq_i, slot) quarter by quarter
+        obs_by_pq = {}
+        for idx_row, pq_i in enumerate(pq_arr):
+            obs_by_pq.setdefault(int(pq_i), []).append(idx_row)
 
-    perm_rng = np.random.default_rng(2027051488)
-    unique_qp = sorted({(r["qtr_idx"], r["pool_id"]) for r in rows})
-    perm_order = perm_rng.permutation(len(unique_qp))
-    qp_rank = {qp: int(perm_order[i]) for i, qp in enumerate(unique_qp)}
-    rows.sort(key=lambda r: (r["qtr_idx"], qp_rank[(r["qtr_idx"], r["pool_id"])], r["obligor_id"], r["record_status"]))
-    oq_ids = WD.nonseq_ids("OQ_", len(rows), prng, start=601500, step_lo=3, step_hi=17)
-    dup_idx = set(prng.choice(len(rows), size=int(round(0.02 * len(rows))), replace=False).tolist())
+        for q_idx, q_str in enumerate(world.QUARTERS_S3):
+            s_dates = world.quarter_settlement_dates(q_str)
+            q_pqs = np.where(qtr_pq == q_idx)[0]
+            # 419 slots in quarter across 96 pools -> vary unique obligors (336..361) so repeat share varies naturally (~14%-20%)
+            n_unique_q = int(rng.integers(336, 362))
+            q_roster = list(rng.choice(p_obligors, size=n_unique_q, replace=False))
+            extra = list(rng.choice(q_roster, size=419 - n_unique_q, replace=False))
+            pool_bag = q_roster + extra
+            rng.shuffle(pool_bag)
 
-    p_loss = os.path.join(out_dir, WD.FILES["obligor_loss_csv"])
-    written = 0
-    with open(p_loss, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["obligor_qtr_id", "sector", "quarter", "pool_id", "obligor_id",
-                    "insured_exposure_cad_k", "realized_loss_rate", "record_status"])
-        for idx, (oqid, r) in enumerate(zip(oq_ids, rows)):
-            exp_s = WD.format_num_messy(r["insured_exposure_cad_k"], 2, prng, cad_prob=0.05, pad_prob=0.03)
-            loss_s = "" if r["realized_loss_rate"] is None else f"{r['realized_loss_rate']:.6f}"
-            sec_s = f" {r['sector']} " if prng.random() < 0.02 else r["sector"]
-            w.writerow([oqid, sec_s, r["quarter"], r["pool_id"], r["obligor_id"], exp_s, loss_s, r["record_status"]])
-            written += 1
-            if idx in dup_idx:
-                w.writerow([oqid, r["sector"], r["quarter"], r["pool_id"], r["obligor_id"],
-                            f"{r['insured_exposure_cad_k']:.2f}", loss_s, r["record_status"]])
-                written += 1
+            bag_ptr = 0
+            for pq_i in q_pqs:
+                row_idxs = obs_by_pq[int(pq_i)]
+                n_sz = len(row_idxs)
+                # Ensure no duplicate obligor inside the same pool_id
+                chosen = []
+                for _ in range(n_sz):
+                    cand = pool_bag[bag_ptr]
+                    bag_ptr += 1
+                    if cand in chosen:
+                        # Swap with a later slot in pool_bag not in chosen
+                        for sw in range(bag_ptr, len(pool_bag)):
+                            if pool_bag[sw] not in chosen:
+                                pool_bag[sw], cand = cand, pool_bag[sw]
+                                break
+                    chosen.append(cand)
 
-    p_tr = os.path.join(out_dir, WD.FILES["fy28_treaty_csv"])
-    with open(p_tr, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["buyout_option", "annual_insured_exposure_cad_m", "quarterly_tranche_obligors", "stop_loss_deductible_rate"])
-        for s in core.SECTORS:
-            p = core.S3_TRUE[s]
-            w.writerow([s, f"{p['E_annual']:.1f}", str(int(p["m_fy28"])), f"{p['D']:.4f}"])
+                p_date = s_dates[int(rng.integers(0, len(s_dates)))]
+                pool_base_k = float(rng.lognormal(mean=math.log(640.0), sigma=0.18))
+                for k, r_i in enumerate(row_idxs):
+                    exp_k = round(pool_base_k * float(rng.lognormal(mean=0.0, sigma=0.07)), 2)
+                    loss_rt = float(obs[r_i])
+                    rows_clean.append([
+                        oq_ids[oq_ptr],
+                        p,
+                        q_str,
+                        world.format_date_messy(p_date, rng, pct_canadian=0.24),
+                        p_pool_ids[int(pq_i)],
+                        chosen[k],
+                        _fmt_cad_k(exp_k, rng, pct_prefix=0.10),
+                        f"{loss_rt:.6f}",
+                        _fmt_status("SETTLED", rng, pct_ws=0.07),
+                    ])
+                    oq_ptr += 1
 
-    return {"obligor_rows": written, "settled_clean": sum(1 for r in rows if r["record_status"] == "SETTLED")}
+    # Add Layer 1 mess: 1,280 exact PK duplicates + 760 VOID_REVERSED rows
+    dup_idx = rng.choice(len(rows_clean), size=n_dups, replace=False)
+    rows_dups = [list(rows_clean[i]) for i in dup_idx]
+    rows_voids = []
+    for _ in range(n_voids):
+        p_idx = int(rng.integers(0, n_p))
+        p = world.PORTFOLIOS[p_idx]
+        q_idx = int(rng.integers(0, len(world.QUARTERS_S3)))
+        q_str = world.QUARTERS_S3[q_idx]
+        s_dates = world.quarter_settlement_dates(q_str)
+        p_date = s_dates[int(rng.integers(0, len(s_dates)))]
+        exp_k = round(float(rng.uniform(320.0, 980.0)), 2)
+        rows_voids.append([
+            oq_ids[oq_ptr],
+            p,
+            q_str,
+            world.format_date_messy(p_date, rng, pct_canadian=0.24),
+            pool_ids_all[int(rng.integers(0, n_p * 2400))],
+            ob_ids_all[int(rng.integers(0, len(ob_ids_all)))],
+            f"{exp_k:.2f}",
+            f"{float(rng.uniform(0.015, 0.145)):.6f}",
+            "VOID_REVERSED",
+        ])
+        oq_ptr += 1
 
-
-def _write_pro_forma_xlsx(out_dir):
-    """Write buyout_pro_forma_summary_fy28.xlsx (commercial schedules & fixed costs only;
-    NO DRAFT_2026 rows, NO crosswalk, NO rankings or projected net contributions).
-    """
-    wb = openpyxl.Workbook()
-    navy = PatternFill("solid", fgColor="1E3A5F")
-    sub_fill = PatternFill("solid", fgColor="EBF3FA")
-    zebra = PatternFill("solid", fgColor="F8FAFC")
-    tot_fill = PatternFill("solid", fgColor="DCE6F1")
-
-    f_title = Font(name="Calibri", size=12, bold=True, color="1E3A5F")
-    f_hdr = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    f_body = Font(name="Calibri", size=10, color="111827")
-    f_bold = Font(name="Calibri", size=10, bold=True, color="111827")
-    f_note = Font(name="Calibri", size=9, italic=True, color="475569")
-
-    thin = Side(style="thin", color="CBD5E1")
-    med = Side(style="medium", color="1E3A5F")
-    bdr = Border(left=thin, right=thin, top=thin, bottom=thin)
-    bdr_tot = Border(left=thin, right=thin, top=med, bottom=med)
-
-    # Sheet 1: Buyout Terms & Costs (alphabetical by buyout option name, never ranked)
-    ws1 = wb.active
-    ws1.title = "Buyout Terms & Costs"
-    ws1["A1"] = "Laurentian Commercial Factoring Inc. - FY2027/28 Portfolio Buyout Contracted Commercial Schedule"
-    ws1["A1"].font = f_title
-    ws1["A2"] = "Prepared for Investment Committee review (14 May 2027); all currency amounts in CAD millions (CAD M)."
-    ws1["A2"].font = f_note
-
-    hdr1 = [
-        "Buyout Option Code", "Portfolio Structure Name", "Contracted Annual Fee Rate",
-        "FY28 Funded Receivables EAD (CAD M)", "Seller Syndicate Agent",
-        "FY28 CORRA Benchmark", "Fixed Acquisition Amortization (CAD M)",
-        "Annual Insured Exposure (CAD M)", "Quarterly Tranche Obligors", "Stop-Loss Deductible Rate",
-    ]
-    for ci, h in enumerate(hdr1, 1):
-        c = ws1.cell(4, ci, h)
-        c.font = f_hdr
-        c.fill = navy
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        c.border = bdr
-    ws1.row_dimensions[4].height = 30
-
-    ordered_opts = sorted(core.SECTORS, key=lambda s: WD.SECTOR_LABELS[s])
-    for idx, s in enumerate(ordered_opts):
-        ri = 5 + idx
-        cfg2 = core.S2_FY28_BUYOUTS[s]
-        row_vals = [
-            s, WD.SECTOR_LABELS[s],
-            core.S1_TRUE[s]["fee_rate"],
-            cfg2["funded_ead_cad_m"],
-            cfg2["seller_agent"],
-            core.FY28_CORRA_PCT / 100.0,
-            core.FIXED_ACQ_AMORT[s],
-            core.S3_TRUE[s]["E_annual"],
-            int(core.S3_TRUE[s]["m_fy28"]),
-            core.S3_TRUE[s]["D"],
-        ]
-        fmts = {3: "0.0%", 4: "#,##0.0", 6: "0.00%", 7: "#,##0.00", 8: "#,##0.0", 9: "#,##0", 10: "0.00%"}
-        for ci, val in enumerate(row_vals, 1):
-            c = ws1.cell(ri, ci, val)
-            c.font = f_body
-            if idx % 2 == 1:
-                c.fill = zebra
-            c.border = bdr
-            if ci in fmts:
-                c.number_format = fmts[ci]
-                c.alignment = Alignment(horizontal="right", vertical="center")
-            else:
-                c.alignment = Alignment(horizontal="left", vertical="center")
-
-    ws1["A9"] = "Investment Committee Mandate Hurdle"
-    ws1["A9"].font = f_bold
-    ws1["A9"].fill = sub_fill
-    ws1["B9"] = "Minimum FY2027/28 Net Economic Contribution (CAD M)"
-    ws1["B9"].font = f_body
-    ws1["B9"].fill = sub_fill
-    ws1["C9"] = core.HURDLE_CAD_M
-    ws1["C9"].font = f_bold
-    ws1["C9"].fill = sub_fill
-    ws1["C9"].number_format = "#,##0.00"
-    for ci in (1, 2, 3):
-        ws1.cell(9, ci).border = bdr
-    ws1["A11"] = "Options listed alphabetically by portfolio structure name. Single structure mandate (or Pass if below CAD 5.00M hurdle)."
-    ws1["A11"].font = f_note
-
-    for ci, w in enumerate([20, 34, 18, 22, 20, 18, 22, 20, 18, 18], 1):
-        ws1.column_dimensions[get_column_letter(ci)].width = w
-    ws1.freeze_panes = "A5"
-
-    # Sheet 2: FY28 Facility Plan (36 monthly rows + sector average formulas)
-    ws2 = wb.create_sheet("FY28 Facility Plan")
-    ws2["A1"] = "FY2027/28 Monthly Revolving Credit Limits, Scheduled Import LCs, and Pipeline Demand (CAD M)"
-    ws2["A1"].font = f_title
-    hdr2 = [
-        "Buyout Option", "Fiscal Month", "Planned Limit (CAD M)",
-        "Scheduled LC Face (CAD M)", "Pipeline Demand (CAD M)", "Scheduled LC / Limit Ratio",
-    ]
-    for ci, h in enumerate(hdr2, 1):
-        c = ws2.cell(3, ci, h)
-        c.font = f_hdr
-        c.fill = navy
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        c.border = bdr
-    ws2.row_dimensions[3].height = 26
-
-    fy28_months = WD.get_fy28_months()
-    cached_s2 = {}
-    ri = 4
-    for s in ordered_opts:
-        pl = core.S1_FY28_PLAN[s]
-        start_r = ri
-        for mi, fm in enumerate(fy28_months):
-            lim_v = float(pl["limit"][mi])
-            lc_v = float(pl["lc"][mi])
-            dem_v = float(pl["demand"][mi])
-            ws2.cell(ri, 1, s)
-            ws2.cell(ri, 2, fm)
-            ws2.cell(ri, 3, lim_v)
-            ws2.cell(ri, 4, lc_v)
-            ws2.cell(ri, 5, dem_v)
-            ws2.cell(ri, 6, f"=D{ri}/C{ri}")
-            cached_s2[f"F{ri}"] = f"{lc_v / lim_v:.6f}"
-            for ci in range(1, 7):
-                c = ws2.cell(ri, ci)
-                c.font = f_body
-                if mi % 2 == 1:
-                    c.fill = zebra
-                c.border = bdr
-                if ci in (3, 4, 5):
-                    c.number_format = "#,##0.0"
-                    c.alignment = Alignment(horizontal="right", vertical="center")
-                elif ci == 6:
-                    c.number_format = "0.0%"
-                    c.alignment = Alignment(horizontal="right", vertical="center")
-                else:
-                    c.alignment = Alignment(horizontal="left", vertical="center")
-            ri += 1
-        end_r = ri - 1
-        ws2.cell(ri, 1, f"{s} 12-Month Avg")
-        ws2.cell(ri, 2, "FY2027/28")
-        ws2.cell(ri, 3, f"=AVERAGE(C{start_r}:C{end_r})")
-        ws2.cell(ri, 4, f"=AVERAGE(D{start_r}:D{end_r})")
-        ws2.cell(ri, 5, f"=AVERAGE(E{start_r}:E{end_r})")
-        ws2.cell(ri, 6, f"=D{ri}/C{ri}")
-        avg_lim = float(np.mean(pl["limit"]))
-        avg_lc = float(np.mean(pl["lc"]))
-        avg_dem = float(np.mean(pl["demand"]))
-        cached_s2[f"C{ri}"] = f"{avg_lim:.4f}"
-        cached_s2[f"D{ri}"] = f"{avg_lc:.4f}"
-        cached_s2[f"E{ri}"] = f"{avg_dem:.4f}"
-        cached_s2[f"F{ri}"] = f"{avg_lc / avg_lim:.6f}"
-        for ci in range(1, 7):
-            c = ws2.cell(ri, ci)
-            c.font = f_bold
-            c.fill = tot_fill
-            c.border = bdr_tot
-            if ci in (3, 4, 5):
-                c.number_format = "#,##0.0"
-                c.alignment = Alignment(horizontal="right", vertical="center")
-            elif ci == 6:
-                c.number_format = "0.0%"
-                c.alignment = Alignment(horizontal="right", vertical="center")
-        ri += 1
-
-    for ci, w in enumerate([22, 14, 20, 22, 20, 22], 1):
-        ws2.column_dimensions[get_column_letter(ci)].width = w
-    ws2.freeze_panes = "A4"
-
-    # Sheet 3: FY28 Funding & Treaty Terms
-    ws3 = wb.create_sheet("FY28 Funding & Treaty Terms")
-    ws3["A1"] = "FY2027/28 Contracted Buyout Funding Schedules and Stop-Loss Treaty Terms"
-    ws3["A1"].font = f_title
-    hdr3 = [
-        "Buyout Option", "FY28 Funded EAD (CAD M)", "Seller Syndicate Agent",
-        "Laurentian Funding Basis", "FY28 CORRA Benchmark", "Seller Roster Facilities",
-        "Annual Insured Exposure (CAD M)", "Quarterly Tranche Obligors", "Stop-Loss Deductible Rate",
-    ]
-    for ci, h in enumerate(hdr3, 1):
-        c = ws3.cell(3, ci, h)
-        c.font = f_hdr
-        c.fill = navy
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        c.border = bdr
-    ws3.row_dimensions[3].height = 28
-
-    for idx, s in enumerate(ordered_opts):
-        ri = 4 + idx
-        cfg2 = core.S2_FY28_BUYOUTS[s]
-        p3 = core.S3_TRUE[s]
-        vals = [
-            s, cfg2["funded_ead_cad_m"], cfg2["seller_agent"], "LAURENTIAN_REF",
-            core.FY28_CORRA_PCT / 100.0, 30, p3["E_annual"], int(p3["m_fy28"]), p3["D"],
-        ]
-        fmts = {2: "#,##0.0", 5: "0.00%", 6: "#,##0", 7: "#,##0.0", 8: "#,##0", 9: "0.00%"}
-        for ci, val in enumerate(vals, 1):
-            c = ws3.cell(ri, ci, val)
-            c.font = f_body
-            if idx % 2 == 1:
-                c.fill = zebra
-            c.border = bdr
-            if ci in fmts:
-                c.number_format = fmts[ci]
-                c.alignment = Alignment(horizontal="right", vertical="center")
-            else:
-                c.alignment = Alignment(horizontal="left", vertical="center")
-    for ci, w in enumerate([18, 22, 20, 22, 18, 20, 22, 20, 20], 1):
-        ws3.column_dimensions[get_column_letter(ci)].width = w
-    ws3.freeze_panes = "A4"
-
-    out_path = os.path.join(out_dir, WD.FILES["pro_forma_xlsx"])
-    wb.save(out_path)
-    _inject_cached_values(out_path, {"xl/worksheets/sheet2.xml": cached_s2})
-    c_dt, m_dt = WD.TARGET_STAMPS[WD.FILES["pro_forma_xlsx"]]
-    postprocess.normalize_ooxml(
-        out_path,
-        creator=WD.PERSONAS["vp_sourcing"][0],
-        last_by=WD.PERSONAS["treasury_dir"][0],
-        created=WD.iso_z(c_dt),
-        modified=WD.iso_z(m_dt),
-        title="Laurentian FY2027/28 Portfolio Buyout Pro Forma Commercial Summary",
-        excel=True,
-        company=WD.ORG_NAME,
+    rows_all = rows_clean + rows_dups + rows_voids
+    perm = rng.permutation(len(rows_all))
+    rows_all = [rows_all[i] for i in perm]
+    _write_csv(
+        os.path.join(out_dir, "obligor_loss_records.csv"),
+        [
+            "obligor_qtr_id", "portfolio_code", "quarter", "settlement_date",
+            "pool_id", "obligor_id", "insured_exposure_cad_k", "realized_loss_rate", "record_status",
+        ],
+        rows_all,
     )
-    return out_path
 
-
-def _write_distractors(out_dir, prng):
-    """Write two realistic, unlabelled Canadian banking distractors (strictly unused by golden)."""
-    months = WD.get_archive_months()
-    base_corra = np.interp(
-        np.arange(72),
-        [0, 10, 14, 20, 26, 36, 44, 54, 64, 71],
-        [0.24, 0.50, 2.48, 4.25, 5.01, 4.98, 3.74, 2.98, 2.75, 2.74],
+    # 9. fy28_tranche_treaty_terms.csv (6 rows, alphabetical)
+    treaty_rows = []
+    for p in world.PORTFOLIOS_ALPHA:
+        cfg = core.S3_TRUE[p]
+        treaty_rows.append([
+            p,
+            f"{cfg['E_annual']:.2f}",
+            int(cfg["m_fy28"]),
+            f"{cfg['D']:.4f}",
+        ])
+    _write_csv(
+        os.path.join(out_dir, "fy28_tranche_treaty_terms.csv"),
+        ["portfolio_code", "annual_insured_exposure_cad_m", "quarterly_tranche_obligors", "stop_loss_deductible_rate"],
+        treaty_rows,
     )
-    dist_rng = np.random.default_rng(2027051499)
-    fx_anchor = np.interp(
-        np.arange(72),
-        [0, 12, 24, 36, 48, 60, 71],
-        [1.326, 1.341, 1.356, 1.371, 1.387, 1.378, 1.367],
+
+    return {
+        "obligor_rows": len(rows_all),
+        "obligor_clean": len(rows_clean),
+    }
+
+
+def generate_distractor_csvs(out_dir, corra_96, rng):
+    """Generate two realistic unlabelled Canadian operational distractors."""
+    # Distractor #1: boc_corra_cad_yield_curve_2021_2027.csv (72 rows: 2021-05 .. 2027-04)
+    # Matches corra_96[24:] for exact cross-archive consistency
+    yc_rows = []
+    for idx, ym in enumerate(world.MONTHS_S1):
+        c_rate = float(corra_96[24 + idx])
+        tb3m = round(c_rate + float(rng.normal(0.04, 0.05)), 2)
+        y1 = round(c_rate + float(rng.normal(-0.08 if c_rate > 4.0 else 0.22, 0.08)), 2)
+        y2 = round(y1 + float(rng.normal(-0.22 if c_rate > 4.0 else 0.18, 0.09)), 2)
+        y5 = round(y2 + float(rng.normal(-0.15 if c_rate > 4.2 else 0.32, 0.11)), 2)
+        fx = round(float(np.clip(1.34 + 0.03 * math.sin(idx / 9.0) + rng.normal(0.0, 0.018), 1.21, 1.44)), 4)
+        yc_rows.append([ym, f"{c_rate:.2f}", f"{tb3m:.2f}", f"{y1:.2f}", f"{y2:.2f}", f"{y5:.2f}", f"{fx:.4f}"])
+    _write_csv(
+        os.path.join(out_dir, "boc_corra_cad_yield_curve_2021_2027.csv"),
+        [
+            "quote_month", "corra_avg_pct", "goc_3m_tbill_pct", "goc_1y_yield_pct",
+            "goc_2y_yield_pct", "goc_5y_yield_pct", "cad_usd_fx_avg",
+        ],
+        yc_rows,
     )
-    p_corra = os.path.join(out_dir, WD.FILES["dist_corra_csv"])
-    with open(p_corra, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["obs_month", "corra_overnight_pct", "corra_3m_term_pct", "goc_2y_yield_pct",
-                    "goc_5y_yield_pct", "goc_10y_yield_pct", "cad_usd_month_end_fx"])
-        fx = float(fx_anchor[0])
-        for i, ym in enumerate(months):
-            corra = max(0.18, float(base_corra[i] + dist_rng.normal(0.0, 0.03)))
-            c3m = corra + float(dist_rng.normal(0.08, 0.05))
-            g2y = corra + float(dist_rng.normal(0.15 if i < 16 else (-0.42 if i < 40 else 0.12), 0.11))
-            g5y = g2y + float(dist_rng.normal(0.28 if i < 18 else (-0.25 if i < 42 else 0.24), 0.09))
-            g10y = g5y + float(dist_rng.normal(0.35 if i < 20 else (0.05 if i < 44 else 0.34), 0.08))
-            fx = fx + 0.32 * (float(fx_anchor[i]) - fx) + float(dist_rng.normal(0.0, 0.010))
-            w.writerow([ym, f"{corra:.3f}", f"{c3m:.3f}", f"{g2y:.3f}", f"{g5y:.3f}", f"{g10y:.3f}", f"{fx:.4f}"])
 
-    staff_months = [ym for ym in months if ym >= "2024-01"]
-    p_staff = os.path.join(out_dir, WD.FILES["dist_staffing_csv"])
-    with open(p_staff, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["report_month", "ops_center", "credit_ops_fte", "trade_doc_checkers_fte",
-                    "tickets_closed", "median_sla_hours", "overtime_expense_cad_k"])
-        for i, ym in enumerate(staff_months):
-            for hub, base_fte, base_doc, base_tkt in (("Montreal", 41, 17, 1420), ("Toronto", 53, 22, 1890)):
-                fte = base_fte + int(round(0.18 * i + prng.normal(0.0, 1.4)))
-                doc_fte = base_doc + int(round(0.08 * i + prng.normal(0.0, 0.9)))
-                tkt = int(round(base_tkt * (1.0 + 0.07 * np.sin(2.0 * np.pi * i / 12.0)) + prng.normal(0.0, 54.0)))
-                sla = round(float(np.clip(4.6 + 0.55 * np.sin(2.0 * np.pi * i / 12.0 + 0.7) + prng.normal(0.0, 0.32), 2.8, 7.9)), 2)
-                ot_k = round(float(max(4.5, 14.2 + 2.8 * (sla - 4.5) + prng.normal(0.0, 2.4))), 2)
-                w.writerow([ym, hub, str(fte), str(doc_fte), str(tkt), f"{sla:.2f}", f"{ot_k:.2f}"])
+    # Distractor #2: montreal_toronto_backoffice_staffing_2024_2027.csv (72 rows: 2 offices x 36 months)
+    months_36 = world.MONTHS_S1[-36:]  # 2024-05 .. 2027-04
+    staff_rows = []
+    for city, base_fte, base_tix in [("Montreal", 46, 1180), ("Toronto", 58, 1520)]:
+        for i, ym in enumerate(months_36):
+            fte = int(round(base_fte + 0.14 * i + float(rng.normal(0.0, 1.6))))
+            analysts = int(round(fte * float(rng.uniform(0.32, 0.38))))
+            collectors = int(round(fte * float(rng.uniform(0.41, 0.47))))
+            tix = int(round(base_tix * (1.0 + 0.08 * math.sin(2.0 * math.pi * i / 12.0)) + float(rng.normal(0.0, 62.0))))
+            tat = round(float(np.clip(rng.normal(14.8, 1.9), 9.4, 23.5)), 1)
+            ot = round(float(np.clip(rng.normal(165.0 if city == "Toronto" else 128.0, 26.0), 42.0, 310.0)), 1)
+            staff_rows.append([ym, city, fte, analysts, collectors, tix, f"{tat:.1f}", f"{ot:.1f}"])
+    _write_csv(
+        os.path.join(out_dir, "montreal_toronto_backoffice_staffing_2024_2027.csv"),
+        [
+            "ops_month", "office_city", "active_fte_count", "credit_analysts_fte",
+            "collections_officers_fte", "sla_tickets_closed", "avg_ticket_turnaround_hrs", "overtime_hours",
+        ],
+        staff_rows,
+    )
+
+    return {"yield_rows": len(yc_rows), "staff_rows": len(staff_rows)}
 
 
-def build_pack(out_dir=WD.TARGET_DIR):
-    """Build all 12 CSV/XLSX input pack files under out_dir from frozen core.py child RNG streams."""
+def generate_all_csvs(out_dir, rec1, rec2, rec3, corra_96, seed=world.SEED):
     os.makedirs(out_dir, exist_ok=True)
-    # Exact independent core.py child RNG streams (v7 frozen spec)
-    rng2 = np.random.default_rng(core.SEED + 10007)
-    rng3 = np.random.default_rng(core.SEED + 20011)
-    rec2 = core.simulate_step2(rng2)
-    rec3 = core.simulate_step3(rng3)
-
-    prng = np.random.default_rng(2027051477)
-    bdays = WD.get_business_days(1500, end_date=dt.date(2027, 4, 30))
-
-    info = {}
-    info["step1"] = _write_step1_files(out_dir, bdays, prng)
-    info["step2"] = _write_step2_files(out_dir, rec2, prng)
-    info["step3"] = _write_step3_files(out_dir, rec3, prng)
-    _write_pro_forma_xlsx(out_dir)
-    _write_distractors(out_dir, prng)
-    info["bdays_range"] = (bdays[0].isoformat(), bdays[-1].isoformat())
-    return info
-
-
-if __name__ == "__main__":
-    res = build_pack()
-    print("Pack built:", res)
+    rng = np.random.default_rng(seed + 50021)
+    s1_info = generate_step1_csvs(out_dir, rec1, rng)
+    s2_info = generate_step2_csvs(out_dir, rec2, corra_96, rng)
+    s3_info = generate_step3_csvs(out_dir, rec3, rng)
+    d_info = generate_distractor_csvs(out_dir, corra_96, rng)
+    return {**s1_info, **s2_info, **s3_info, **d_info}

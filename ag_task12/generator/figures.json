@@ -1,2236 +1,1993 @@
 {
   "seed": 20270514,
-  "call": "CORE_DISC",
+  "pool_stitch_seed_base": 20270814,
+  "pool_stitch_seeds": [
+    20270814,
+    20270815,
+    20270816,
+    20270817,
+    20270818,
+    20270819
+  ],
+  "f3_stitch_seed_base": 20271114,
+  "f3_stitch_seeds": [
+    20271114,
+    20271115,
+    20271116,
+    20271117,
+    20271118,
+    20271119
+  ],
+  "call_code": "CORE_DISC",
   "call_label": "Core Invoice Discounting",
   "hurdle_cad_m": 5.0,
-  "fixed_amort_cad_m": {
+  "fy28_corra_pct": 3.8,
+  "stop_loss_deductible_pct": 5.9,
+  "fixed_acq_amort_cad_m": {
     "CORE_DISC": 3.4,
-    "XBDR_EXPT": 3.6,
+    "FOOD_DIST": 3.5,
+    "CHEM_PROC": 3.7,
+    "MED_EQUIP": 3.6,
+    "TRANS_FRT": 3.5,
     "INDL_CONF": 3.8
   },
-  "controls": {
-    "daily_raw_rows": 27540,
-    "daily_unique_rows": 27000,
-    "lc_raw_rows": 2978,
-    "lc_unique_rows": 2920,
-    "lc_void_rows": 379,
-    "lc_active_rows": 2541,
-    "syndicate_register_rows": 5900,
-    "quote_raw_rows": 25442,
-    "quote_unique_rows": 24894,
-    "quote_void_rows": 12594,
-    "quote_final_rows": 12300,
-    "quote_agent_count": 12,
-    "buyout_legacy_rows": 90,
-    "loss_raw_rows": 34058,
-    "loss_unique_rows": 33390,
-    "loss_void_rows": 270,
-    "loss_settled_rows": 33120
+  "min_clearance_cad_m": 5.1319,
+  "max_cartesian_half_spread_cad_m": 0.9678,
+  "clearance_to_spread_ratio": 5.3,
+  "cartesian_total": 960,
+  "cartesian_flips": 0,
+  "core_parity_max_drift": {
+    "step1": 2e-06,
+    "step2": 1e-06,
+    "step3": 0.0
   },
-  "step1_golden": {
-    "CORE_DISC": 40.284,
-    "XBDR_EXPT": 49.712,
-    "INDL_CONF": 65.192
+  "hygiene": {
+    "ledger": {
+      "total": 2680,
+      "duplicates_removed": 54,
+      "voids_excluded": 34,
+      "clean": 2592
+    },
+    "wires": {
+      "total": 27162,
+      "duplicates_removed": 580,
+      "voids_excluded": 340,
+      "clean": 26242
+    },
+    "reserves": {
+      "total": 2676,
+      "duplicates_removed": 52,
+      "voids_excluded": 32,
+      "clean": 2592
+    },
+    "funding": {
+      "total": 3580,
+      "duplicates_removed": 78,
+      "voids_excluded": 46,
+      "clean": 3456
+    },
+    "monitor": {
+      "total": 2046,
+      "duplicates_removed": 44,
+      "voids_excluded": 22,
+      "clean": 1980
+    },
+    "obligors": {
+      "total": 64890,
+      "duplicates_removed": 1280,
+      "voids_excluded": 760,
+      "clean": 62850
+    }
+  },
+  "step1_golden_table": {
+    "CORE_DISC": 42.422555,
+    "FOOD_DIST": 42.625044,
+    "CHEM_PROC": 44.325806,
+    "MED_EQUIP": 77.743505,
+    "TRANS_FRT": 49.638372,
+    "INDL_CONF": 48.0061
+  },
+  "step2_golden_table": {
+    "CORE_DISC": 8.381024,
+    "FOOD_DIST": 14.604192,
+    "CHEM_PROC": 18.896976,
+    "MED_EQUIP": 46.84354,
+    "TRANS_FRT": 19.279634,
+    "INDL_CONF": 18.587909
+  },
+  "step3_golden_table": {
+    "CORE_DISC": 20.509656,
+    "FOOD_DIST": 23.339896,
+    "CHEM_PROC": 23.732672,
+    "MED_EQUIP": 23.844214,
+    "TRANS_FRT": 23.927154,
+    "INDL_CONF": 23.604369
+  },
+  "net_contrib_golden": {
+    "CORE_DISC": 10.131875,
+    "FOOD_DIST": 1.180955,
+    "CHEM_PROC": -2.003842,
+    "MED_EQUIP": 3.455752,
+    "TRANS_FRT": 2.931584,
+    "INDL_CONF": 2.013822,
+    "PASS": 5.0
+  },
+  "net_contrib_truth": {
+    "CORE_DISC": 10.071351,
+    "FOOD_DIST": 1.432778,
+    "CHEM_PROC": -1.234074,
+    "MED_EQUIP": 3.76915,
+    "TRANS_FRT": 3.264974,
+    "INDL_CONF": 1.84281,
+    "PASS": 5.0
   },
   "step1_bands": {
     "CORE_DISC": [
-      39.08,
-      41.49
+      41.1499,
+      43.6952
     ],
-    "XBDR_EXPT": [
-      48.22,
-      51.2
+    "FOOD_DIST": [
+      41.3463,
+      43.9038
     ],
-    "INDL_CONF": [
-      63.24,
-      67.15
-    ]
-  },
-  "step1_variant_ranges": {
-    "CORE_DISC": [
-      40.147,
-      40.45
+    "CHEM_PROC": [
+      42.996,
+      45.6556
     ],
-    "XBDR_EXPT": [
-      49.449,
-      50.176
+    "MED_EQUIP": [
+      75.4112,
+      80.0758
+    ],
+    "TRANS_FRT": [
+      48.1492,
+      51.1275
     ],
     "INDL_CONF": [
-      64.9,
-      65.622
+      46.5659,
+      49.4463
     ]
-  },
-  "step1_params": {
-    "CORE_DISC": {
-      "alpha": 0.9728,
-      "phi": 0.3346
-    },
-    "XBDR_EXPT": {
-      "alpha": 0.9806,
-      "phi": 1.457
-    },
-    "INDL_CONF": {
-      "alpha": 0.9759,
-      "phi": 1.2889
-    }
-  },
-  "step1_variants": {
-    "qr_97": {
-      "CORE_DISC": 40.284,
-      "XBDR_EXPT": 49.712,
-      "INDL_CONF": 65.192
-    },
-    "qr_95": {
-      "CORE_DISC": 40.147,
-      "XBDR_EXPT": 49.449,
-      "INDL_CONF": 64.9
-    },
-    "qr_96": {
-      "CORE_DISC": 40.194,
-      "XBDR_EXPT": 49.558,
-      "INDL_CONF": 65.044
-    },
-    "qr_98": {
-      "CORE_DISC": 40.372,
-      "XBDR_EXPT": 49.872,
-      "INDL_CONF": 65.398
-    },
-    "qr_985": {
-      "CORE_DISC": 40.45,
-      "XBDR_EXPT": 49.975,
-      "INDL_CONF": 65.522
-    },
-    "bin16_p97": {
-      "CORE_DISC": 40.303,
-      "XBDR_EXPT": 50.176,
-      "INDL_CONF": 65.622
-    },
-    "bin20_p96": {
-      "CORE_DISC": 40.216,
-      "XBDR_EXPT": 49.934,
-      "INDL_CONF": 65.263
-    },
-    "bin24_p98": {
-      "CORE_DISC": 40.373,
-      "XBDR_EXPT": 50.148,
-      "INDL_CONF": 65.592
-    },
-    "recent4y_qr97": {
-      "CORE_DISC": 40.289,
-      "XBDR_EXPT": 49.706,
-      "INDL_CONF": 65.177
-    },
-    "limw_qr97": {
-      "CORE_DISC": 40.283,
-      "XBDR_EXPT": 49.705,
-      "INDL_CONF": 65.179
-    }
-  },
-  "step1_monthly_table": [
-    {
-      "sector": "CORE_DISC",
-      "month": "2027-07",
-      "limit": 268.0,
-      "lc": 64.0,
-      "demand": 250.0,
-      "lc_ratio": 0.23881,
-      "eff_cap": 239.3027,
-      "deployable": 239.3027,
-      "fee_cad_m": 3.35024,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2027-08",
-      "limit": 270.0,
-      "lc": 70.0,
-      "demand": 256.0,
-      "lc_ratio": 0.25926,
-      "eff_cap": 239.2409,
-      "deployable": 239.2409,
-      "fee_cad_m": 3.34937,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2027-09",
-      "limit": 274.0,
-      "lc": 82.0,
-      "demand": 264.0,
-      "lc_ratio": 0.29927,
-      "eff_cap": 239.1173,
-      "deployable": 239.1173,
-      "fee_cad_m": 3.34764,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2027-10",
-      "limit": 280.0,
-      "lc": 96.0,
-      "demand": 272.0,
-      "lc_ratio": 0.34286,
-      "eff_cap": 240.2701,
-      "deployable": 240.2701,
-      "fee_cad_m": 3.36378,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2027-11",
-      "limit": 284.0,
-      "lc": 102.0,
-      "demand": 276.0,
-      "lc_ratio": 0.35915,
-      "eff_cap": 242.154,
-      "deployable": 242.154,
-      "fee_cad_m": 3.39016,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2027-12",
-      "limit": 284.0,
-      "lc": 100.0,
-      "demand": 274.0,
-      "lc_ratio": 0.35211,
-      "eff_cap": 242.8231,
-      "deployable": 242.8231,
-      "fee_cad_m": 3.39952,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2028-01",
-      "limit": 280.0,
-      "lc": 92.0,
-      "demand": 268.0,
-      "lc_ratio": 0.32857,
-      "eff_cap": 241.6084,
-      "deployable": 241.6084,
-      "fee_cad_m": 3.38252,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2028-02",
-      "limit": 274.0,
-      "lc": 84.0,
-      "demand": 262.0,
-      "lc_ratio": 0.30657,
-      "eff_cap": 238.4481,
-      "deployable": 238.4481,
-      "fee_cad_m": 3.33827,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2028-03",
-      "limit": 272.0,
-      "lc": 76.0,
-      "demand": 258.0,
-      "lc_ratio": 0.27941,
-      "eff_cap": 239.1791,
-      "deployable": 239.1791,
-      "fee_cad_m": 3.34851,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2028-04",
-      "limit": 268.0,
-      "lc": 68.0,
-      "demand": 250.0,
-      "lc_ratio": 0.25373,
-      "eff_cap": 237.9644,
-      "deployable": 237.9644,
-      "fee_cad_m": 3.3315,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2028-05",
-      "limit": 268.0,
-      "lc": 64.0,
-      "demand": 248.0,
-      "lc_ratio": 0.23881,
-      "eff_cap": 239.3027,
-      "deployable": 239.3027,
-      "fee_cad_m": 3.35024,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "CORE_DISC",
-      "month": "2028-06",
-      "limit": 266.0,
-      "lc": 62.0,
-      "demand": 246.0,
-      "lc_ratio": 0.23308,
-      "eff_cap": 238.0262,
-      "deployable": 238.0262,
-      "fee_cad_m": 3.33237,
-      "fee_rate": 0.168
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2027-07",
-      "limit": 400.0,
-      "lc": 72.0,
-      "demand": 328.0,
-      "lc_ratio": 0.18,
-      "eff_cap": 287.3246,
-      "deployable": 287.3246,
-      "fee_cad_m": 4.40564,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2027-08",
-      "limit": 404.0,
-      "lc": 80.0,
-      "demand": 336.0,
-      "lc_ratio": 0.19802,
-      "eff_cap": 279.591,
-      "deployable": 279.591,
-      "fee_cad_m": 4.28706,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2027-09",
-      "limit": 410.0,
-      "lc": 96.0,
-      "demand": 350.0,
-      "lc_ratio": 0.23415,
-      "eff_cap": 262.1627,
-      "deployable": 262.1627,
-      "fee_cad_m": 4.01983,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2027-10",
-      "limit": 418.0,
-      "lc": 110.0,
-      "demand": 362.0,
-      "lc_ratio": 0.26316,
-      "eff_cap": 249.6096,
-      "deployable": 249.6096,
-      "fee_cad_m": 3.82735,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2027-11",
-      "limit": 424.0,
-      "lc": 116.0,
-      "demand": 370.0,
-      "lc_ratio": 0.27358,
-      "eff_cap": 246.7511,
-      "deployable": 246.7511,
-      "fee_cad_m": 3.78352,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2027-12",
-      "limit": 424.0,
-      "lc": 114.0,
-      "demand": 366.0,
-      "lc_ratio": 0.26887,
-      "eff_cap": 249.6651,
-      "deployable": 249.6651,
-      "fee_cad_m": 3.8282,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2028-01",
-      "limit": 418.0,
-      "lc": 104.0,
-      "demand": 356.0,
-      "lc_ratio": 0.2488,
-      "eff_cap": 258.3514,
-      "deployable": 258.3514,
-      "fee_cad_m": 3.96139,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2028-02",
-      "limit": 410.0,
-      "lc": 94.0,
-      "demand": 346.0,
-      "lc_ratio": 0.22927,
-      "eff_cap": 265.0767,
-      "deployable": 265.0767,
-      "fee_cad_m": 4.06451,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2028-03",
-      "limit": 408.0,
-      "lc": 84.0,
-      "demand": 336.0,
-      "lc_ratio": 0.20588,
-      "eff_cap": 277.6854,
-      "deployable": 277.6854,
-      "fee_cad_m": 4.25784,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2028-04",
-      "limit": 404.0,
-      "lc": 76.0,
-      "demand": 330.0,
-      "lc_ratio": 0.18812,
-      "eff_cap": 285.4189,
-      "deployable": 285.4189,
-      "fee_cad_m": 4.37642,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2028-05",
-      "limit": 400.0,
-      "lc": 72.0,
-      "demand": 326.0,
-      "lc_ratio": 0.18,
-      "eff_cap": 287.3246,
-      "deployable": 287.3246,
-      "fee_cad_m": 4.40564,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "month": "2028-06",
-      "limit": 400.0,
-      "lc": 68.0,
-      "demand": 324.0,
-      "lc_ratio": 0.17,
-      "eff_cap": 293.1525,
-      "deployable": 293.1525,
-      "fee_cad_m": 4.49501,
-      "fee_rate": 0.184
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2027-07",
-      "limit": 504.0,
-      "lc": 84.0,
-      "demand": 420.0,
-      "lc_ratio": 0.16667,
-      "eff_cap": 383.5831,
-      "deployable": 383.5831,
-      "fee_cad_m": 5.68982,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2027-08",
-      "limit": 508.0,
-      "lc": 94.0,
-      "demand": 430.0,
-      "lc_ratio": 0.18504,
-      "eff_cap": 374.5978,
-      "deployable": 374.5978,
-      "fee_cad_m": 5.55653,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2027-09",
-      "limit": 518.0,
-      "lc": 114.0,
-      "demand": 446.0,
-      "lc_ratio": 0.22008,
-      "eff_cap": 358.5791,
-      "deployable": 358.5791,
-      "fee_cad_m": 5.31892,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2027-10",
-      "limit": 526.0,
-      "lc": 130.0,
-      "demand": 462.0,
-      "lc_ratio": 0.24715,
-      "eff_cap": 345.7641,
-      "deployable": 345.7641,
-      "fee_cad_m": 5.12883,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2027-11",
-      "limit": 536.0,
-      "lc": 136.0,
-      "demand": 472.0,
-      "lc_ratio": 0.25373,
-      "eff_cap": 347.7898,
-      "deployable": 347.7898,
-      "fee_cad_m": 5.15888,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2027-12",
-      "limit": 536.0,
-      "lc": 134.0,
-      "demand": 468.0,
-      "lc_ratio": 0.25,
-      "eff_cap": 350.3675,
-      "deployable": 350.3675,
-      "fee_cad_m": 5.19712,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2028-01",
-      "limit": 526.0,
-      "lc": 124.0,
-      "demand": 454.0,
-      "lc_ratio": 0.23574,
-      "eff_cap": 353.4974,
-      "deployable": 353.4974,
-      "fee_cad_m": 5.24355,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2028-02",
-      "limit": 518.0,
-      "lc": 112.0,
-      "demand": 444.0,
-      "lc_ratio": 0.21622,
-      "eff_cap": 361.1569,
-      "deployable": 361.1569,
-      "fee_cad_m": 5.35716,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2028-03",
-      "limit": 514.0,
-      "lc": 102.0,
-      "demand": 434.0,
-      "lc_ratio": 0.19844,
-      "eff_cap": 370.1421,
-      "deployable": 370.1421,
-      "fee_cad_m": 5.49044,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2028-04",
-      "limit": 508.0,
-      "lc": 92.0,
-      "demand": 424.0,
-      "lc_ratio": 0.1811,
-      "eff_cap": 377.1756,
-      "deployable": 377.1756,
-      "fee_cad_m": 5.59477,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2028-05",
-      "limit": 504.0,
-      "lc": 84.0,
-      "demand": 418.0,
-      "lc_ratio": 0.16667,
-      "eff_cap": 383.5831,
-      "deployable": 383.5831,
-      "fee_cad_m": 5.68982,
-      "fee_rate": 0.178
-    },
-    {
-      "sector": "INDL_CONF",
-      "month": "2028-06",
-      "limit": 504.0,
-      "lc": 80.0,
-      "demand": 416.0,
-      "lc_ratio": 0.15873,
-      "eff_cap": 388.7386,
-      "deployable": 388.7386,
-      "fee_cad_m": 5.76629,
-      "fee_rate": 0.178
-    }
-  ],
-  "step2_golden": {
-    "CORE_DISC": 6.972,
-    "XBDR_EXPT": 17.682,
-    "INDL_CONF": 33.864
-  },
-  "step2_golden_share_w": {
-    "CORE_DISC": 6.972,
-    "XBDR_EXPT": 17.682,
-    "INDL_CONF": 33.864
   },
   "step2_bands": {
     "CORE_DISC": [
-      6.76,
-      7.18
+      8.1296,
+      8.6325
     ],
-    "XBDR_EXPT": [
-      17.15,
-      18.21
+    "FOOD_DIST": [
+      14.1661,
+      15.0423
     ],
-    "INDL_CONF": [
-      32.85,
-      34.88
-    ]
-  },
-  "step2_variant_ranges": {
-    "CORE_DISC": [
-      6.917,
-      6.986
+    "CHEM_PROC": [
+      18.3301,
+      19.4639
     ],
-    "XBDR_EXPT": [
-      17.682,
-      17.697
+    "MED_EQUIP": [
+      45.4382,
+      48.2488
+    ],
+    "TRANS_FRT": [
+      18.7012,
+      19.858
     ],
     "INDL_CONF": [
-      33.713,
-      34.037
+      18.0303,
+      19.1455
     ]
-  },
-  "step2_params": {
-    "CORE_DISC": {
-      "seller_agent": "SYN_QC_NORD",
-      "a_bps": 458.61,
-      "b_slope": 0.3825,
-      "weighted_quoted_bps": 510.79,
-      "restated_ref_bps": 136.42,
-      "all_in_rate_pct": 5.1642
-    },
-    "XBDR_EXPT": {
-      "seller_agent": "SYN_ATL_EX",
-      "a_bps": -119.16,
-      "b_slope": 1.675,
-      "weighted_quoted_bps": 560.66,
-      "restated_ref_bps": 405.86,
-      "all_in_rate_pct": 7.8586
-    },
-    "INDL_CONF": {
-      "seller_agent": "SYN_WEST_IND",
-      "a_bps": 42.41,
-      "b_slope": 0.359,
-      "weighted_quoted_bps": 291.92,
-      "restated_ref_bps": 695.05,
-      "all_in_rate_pct": 10.7505
-    }
-  },
-  "step2_agent_params": [
-    {
-      "agent": "LAURENTIAN_REF",
-      "hop_distance": 0,
-      "n_final_quotes": 1240,
-      "raw_mean_bps": 336.94,
-      "als_a_bps": 0.0,
-      "als_b_slope": 1.0,
-      "twfe_alpha_bps": 0.0,
-      "log_twfe_ratio": 1.0
-    },
-    {
-      "agent": "SYN_ATL_EX",
-      "hop_distance": 3,
-      "n_final_quotes": 620,
-      "raw_mean_bps": 302.38,
-      "als_a_bps": -119.16,
-      "als_b_slope": 1.675,
-      "twfe_alpha_bps": 62.95,
-      "log_twfe_ratio": 1.11
-    },
-    {
-      "agent": "SYN_BC_PAC",
-      "hop_distance": 2,
-      "n_final_quotes": 1060,
-      "raw_mean_bps": 267.45,
-      "als_a_bps": -87.87,
-      "als_b_slope": 1.3968,
-      "twfe_alpha_bps": 24.44,
-      "log_twfe_ratio": 0.9932
-    },
-    {
-      "agent": "SYN_HAL_COM",
-      "hop_distance": 1,
-      "n_final_quotes": 1060,
-      "raw_mean_bps": 296.96,
-      "als_a_bps": -42.3,
-      "als_b_slope": 1.2084,
-      "twfe_alpha_bps": 20.22,
-      "log_twfe_ratio": 1.0387
-    },
-    {
-      "agent": "SYN_MAR_TRD",
-      "hop_distance": 2,
-      "n_final_quotes": 1060,
-      "raw_mean_bps": 293.03,
-      "als_a_bps": -72.41,
-      "als_b_slope": 1.42,
-      "twfe_alpha_bps": 45.1,
-      "log_twfe_ratio": 1.1023
-    },
-    {
-      "agent": "SYN_MTL_CEN",
-      "hop_distance": 1,
-      "n_final_quotes": 1060,
-      "raw_mean_bps": 388.66,
-      "als_a_bps": 95.65,
-      "als_b_slope": 0.7681,
-      "twfe_alpha_bps": 9.52,
-      "log_twfe_ratio": 1.0573
-    },
-    {
-      "agent": "SYN_ONT_COR",
-      "hop_distance": 2,
-      "n_final_quotes": 1420,
-      "raw_mean_bps": 465.58,
-      "als_a_bps": 244.91,
-      "als_b_slope": 0.5609,
-      "twfe_alpha_bps": 80.33,
-      "log_twfe_ratio": 1.2646
-    },
-    {
-      "agent": "SYN_OTT_CAP",
-      "hop_distance": 1,
-      "n_final_quotes": 1060,
-      "raw_mean_bps": 316.57,
-      "als_a_bps": -27.89,
-      "als_b_slope": 1.1877,
-      "twfe_alpha_bps": 28.75,
-      "log_twfe_ratio": 1.0775
-    },
-    {
-      "agent": "SYN_PRR_COM",
-      "hop_distance": 2,
-      "n_final_quotes": 1420,
-      "raw_mean_bps": 238.59,
-      "als_a_bps": 41.02,
-      "als_b_slope": 0.5463,
-      "twfe_alpha_bps": -126.22,
-      "log_twfe_ratio": 0.6641
-    },
-    {
-      "agent": "SYN_QC_NORD",
-      "hop_distance": 3,
-      "n_final_quotes": 620,
-      "raw_mean_bps": 623.8,
-      "als_a_bps": 458.61,
-      "als_b_slope": 0.3825,
-      "twfe_alpha_bps": 218.53,
-      "log_twfe_ratio": 1.5985
-    },
-    {
-      "agent": "SYN_TOR_BAY",
-      "hop_distance": 1,
-      "n_final_quotes": 1060,
-      "raw_mean_bps": 319.09,
-      "als_a_bps": 30.46,
-      "als_b_slope": 0.7888,
-      "twfe_alpha_bps": -48.57,
-      "log_twfe_ratio": 0.8799
-    },
-    {
-      "agent": "SYN_WEST_IND",
-      "hop_distance": 3,
-      "n_final_quotes": 620,
-      "raw_mean_bps": 158.14,
-      "als_a_bps": 42.41,
-      "als_b_slope": 0.359,
-      "twfe_alpha_bps": -186.31,
-      "log_twfe_ratio": 0.4741
-    }
-  ],
-  "step2_variants": {
-    "als_affine_full": {
-      "CORE_DISC": 6.972,
-      "XBDR_EXPT": 17.682,
-      "INDL_CONF": 33.864
-    },
-    "graph_ols_gls": {
-      "CORE_DISC": 6.938,
-      "XBDR_EXPT": 17.684,
-      "INDL_CONF": 33.91
-    },
-    "graph_deming_tls": {
-      "CORE_DISC": 6.962,
-      "XBDR_EXPT": 17.684,
-      "INDL_CONF": 33.792
-    },
-    "graph_rma_geom": {
-      "CORE_DISC": 6.986,
-      "XBDR_EXPT": 17.688,
-      "INDL_CONF": 33.713
-    },
-    "huber_affine_als": {
-      "CORE_DISC": 6.973,
-      "XBDR_EXPT": 17.682,
-      "INDL_CONF": 33.912
-    },
-    "lad_affine_l1": {
-      "CORE_DISC": 6.943,
-      "XBDR_EXPT": 17.685,
-      "INDL_CONF": 33.991
-    },
-    "trimmed_5pct_als": {
-      "CORE_DISC": 6.968,
-      "XBDR_EXPT": 17.686,
-      "INDL_CONF": 33.961
-    },
-    "tranche_w_als": {
-      "CORE_DISC": 6.965,
-      "XBDR_EXPT": 17.683,
-      "INDL_CONF": 33.826
-    },
-    "recent4y_als": {
-      "CORE_DISC": 6.986,
-      "XBDR_EXPT": 17.696,
-      "INDL_CONF": 33.918
-    },
-    "shortest_path_ols": {
-      "CORE_DISC": 6.917,
-      "XBDR_EXPT": 17.697,
-      "INDL_CONF": 34.037
-    }
-  },
-  "step2_table": [
-    {
-      "sector": "CORE_DISC",
-      "label": "Core Invoice Discounting",
-      "seller_agent": "SYN_QC_NORD",
-      "funded_ead_cad_m": 135.0,
-      "corra_pct": 3.8,
-      "weighted_quoted_bps": 510.79,
-      "a_bps": 458.61,
-      "b_slope": 0.3825,
-      "restated_ref_bps": 136.42,
-      "all_in_rate_pct": 5.1642,
-      "carry_cad_m": 6.972,
-      "twfe_carry_cad_m": 9.075,
-      "log_twfe_carry_cad_m": 9.444,
-      "raw_mean_carry_cad_m": 8.153,
-      "face_carry_cad_m": 12.026
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "label": "Cross-Border Export Factoring",
-      "seller_agent": "SYN_ATL_EX",
-      "funded_ead_cad_m": 225.0,
-      "corra_pct": 3.8,
-      "weighted_quoted_bps": 560.66,
-      "a_bps": -119.16,
-      "b_slope": 1.675,
-      "restated_ref_bps": 405.86,
-      "all_in_rate_pct": 7.8586,
-      "carry_cad_m": 17.682,
-      "twfe_carry_cad_m": 19.749,
-      "log_twfe_carry_cad_m": 19.915,
-      "raw_mean_carry_cad_m": 21.943,
-      "face_carry_cad_m": 21.165
-    },
-    {
-      "sector": "INDL_CONF",
-      "label": "Industrial Supply-Chain Confirming",
-      "seller_agent": "SYN_WEST_IND",
-      "funded_ead_cad_m": 315.0,
-      "corra_pct": 3.8,
-      "weighted_quoted_bps": 291.92,
-      "a_bps": 42.41,
-      "b_slope": 0.359,
-      "restated_ref_bps": 695.05,
-      "all_in_rate_pct": 10.7505,
-      "carry_cad_m": 33.864,
-      "twfe_carry_cad_m": 27.034,
-      "log_twfe_carry_cad_m": 31.364,
-      "raw_mean_carry_cad_m": 26.797,
-      "face_carry_cad_m": 21.165
-    }
-  ],
-  "step3_golden": {
-    "CORE_DISC": 21.268,
-    "XBDR_EXPT": 24.296,
-    "INDL_CONF": 24.381
   },
   "step3_bands": {
     "CORE_DISC": [
-      20.63,
-      21.91
+      19.8944,
+      21.3949
     ],
-    "XBDR_EXPT": [
-      23.57,
-      25.02
+    "FOOD_DIST": [
+      22.6397,
+      24.0401
+    ],
+    "CHEM_PROC": [
+      23.0207,
+      24.4447
+    ],
+    "MED_EQUIP": [
+      23.1289,
+      24.5595
+    ],
+    "TRANS_FRT": [
+      23.2093,
+      24.645
     ],
     "INDL_CONF": [
-      23.65,
-      25.11
+      22.8962,
+      24.3125
     ]
   },
-  "step3_variant_ranges": {
+  "step1_bands_display": {
     "CORE_DISC": [
-      21.19,
-      21.776
+      41.14,
+      43.7
     ],
-    "XBDR_EXPT": [
-      24.201,
-      24.882
+    "FOOD_DIST": [
+      41.34,
+      43.91
+    ],
+    "CHEM_PROC": [
+      42.99,
+      45.66
+    ],
+    "MED_EQUIP": [
+      75.41,
+      80.08
+    ],
+    "TRANS_FRT": [
+      48.14,
+      51.13
     ],
     "INDL_CONF": [
-      24.053,
-      24.442
+      46.56,
+      49.45
     ]
   },
-  "step3_params": {
-    "CORE_DISC": {
-      "mu": 0.06058,
-      "tau": 0.03883,
-      "se": 0.06618
+  "step2_bands_display": {
+    "CORE_DISC": [
+      8.12,
+      8.64
+    ],
+    "FOOD_DIST": [
+      14.16,
+      15.05
+    ],
+    "CHEM_PROC": [
+      18.33,
+      19.47
+    ],
+    "MED_EQUIP": [
+      45.43,
+      48.25
+    ],
+    "TRANS_FRT": [
+      18.7,
+      19.86
+    ],
+    "INDL_CONF": [
+      18.03,
+      19.15
+    ]
+  },
+  "step3_bands_display": {
+    "CORE_DISC": [
+      19.89,
+      21.4
+    ],
+    "FOOD_DIST": [
+      22.63,
+      24.05
+    ],
+    "CHEM_PROC": [
+      23.02,
+      24.45
+    ],
+    "MED_EQUIP": [
+      23.12,
+      24.56
+    ],
+    "TRANS_FRT": [
+      23.2,
+      24.65
+    ],
+    "INDL_CONF": [
+      22.89,
+      24.32
+    ]
+  },
+  "step1_family_span": {
+    "CORE_DISC": [
+      42.3899,
+      42.4813
+    ],
+    "FOOD_DIST": [
+      42.5817,
+      42.6612
+    ],
+    "CHEM_PROC": [
+      44.319,
+      44.4097
+    ],
+    "MED_EQUIP": [
+      77.7012,
+      77.7842
+    ],
+    "TRANS_FRT": [
+      49.4339,
+      49.6384
+    ],
+    "INDL_CONF": [
+      47.905,
+      48.0611
+    ]
+  },
+  "step2_family_span": {
+    "CORE_DISC": [
+      8.3311,
+      8.4309
+    ],
+    "FOOD_DIST": [
+      14.3216,
+      14.676
+    ],
+    "CHEM_PROC": [
+      18.8836,
+      19.3412
+    ],
+    "MED_EQUIP": [
+      46.5376,
+      47.4852
+    ],
+    "TRANS_FRT": [
+      19.173,
+      19.3094
+    ],
+    "INDL_CONF": [
+      18.5164,
+      18.7587
+    ]
+  },
+  "step3_family_span": {
+    "CORE_DISC": [
+      20.3623,
+      21.3949
+    ],
+    "FOOD_DIST": [
+      22.9738,
+      23.4426
+    ],
+    "CHEM_PROC": [
+      23.0872,
+      23.788
+    ],
+    "MED_EQUIP": [
+      23.5787,
+      23.9917
+    ],
+    "TRANS_FRT": [
+      23.8574,
+      24.281
+    ],
+    "INDL_CONF": [
+      23.5086,
+      24.1782
+    ]
+  },
+  "step1_params": {
+    "delta_silent_pct": {
+      "CORE_DISC": 0.133727,
+      "FOOD_DIST": 0.870748,
+      "CHEM_PROC": 0.785453,
+      "MED_EQUIP": 0.849835,
+      "TRANS_FRT": 0.254313,
+      "INDL_CONF": 0.222125
     },
-    "XBDR_EXPT": {
-      "mu": 0.06139,
-      "tau": 0.02175,
-      "se": 0.10535
+    "obs_logged_pct": {
+      "CORE_DISC": 0.238102,
+      "FOOD_DIST": 0.248076,
+      "CHEM_PROC": 0.251154,
+      "MED_EQUIP": 0.249896,
+      "TRANS_FRT": 0.240004,
+      "INDL_CONF": 0.239579
+    },
+    "obs_rebate_pct": {
+      "CORE_DISC": 0.841582,
+      "FOOD_DIST": 0.103491,
+      "CHEM_PROC": 0.217513,
+      "MED_EQUIP": 0.119859,
+      "TRANS_FRT": 0.730073,
+      "INDL_CONF": 0.757882
+    },
+    "raw_unnetted_pct": {
+      "CORE_DISC": 0.988626,
+      "FOOD_DIST": 0.978005,
+      "CHEM_PROC": 1.00113,
+      "MED_EQUIP": 0.964141,
+      "TRANS_FRT": 0.981473,
+      "INDL_CONF": 0.972161
+    },
+    "pooled_net_pct": 0.515372,
+    "prorata_pct": {
+      "CORE_DISC": 0.38062,
+      "FOOD_DIST": 0.654726,
+      "CHEM_PROC": 0.630759,
+      "MED_EQUIP": 0.628316,
+      "TRANS_FRT": 0.420296,
+      "INDL_CONF": 0.386456
+    }
+  },
+  "step1_routes": {
+    "golden_wls_share": {
+      "CORE_DISC": 42.4226,
+      "FOOD_DIST": 42.625,
+      "CHEM_PROC": 44.3258,
+      "MED_EQUIP": 77.7435,
+      "TRANS_FRT": 49.6384,
+      "INDL_CONF": 48.0061
+    },
+    "total_net_direct_deconv": {
+      "CORE_DISC": 42.4252,
+      "FOOD_DIST": 42.712,
+      "CHEM_PROC": 44.2498,
+      "MED_EQUIP": 77.7178,
+      "TRANS_FRT": 49.6412,
+      "INDL_CONF": 48.0204
+    },
+    "erp_only": {
+      "CORE_DISC": 44.4285,
+      "FOOD_DIST": 56.7312,
+      "CHEM_PROC": 54.9294,
+      "MED_EQUIP": 88.7914,
+      "TRANS_FRT": 53.5039,
+      "INDL_CONF": 51.3824
+    },
+    "raw_unnetted_lockbox": {
+      "CORE_DISC": 29.5991,
+      "FOOD_DIST": 40.8875,
+      "CHEM_PROC": 41.4142,
+      "MED_EQUIP": 76.2575,
+      "TRANS_FRT": 38.5855,
+      "INDL_CONF": 36.6056
+    },
+    "pooled_net_dilution": {
+      "CORE_DISC": 36.6979,
+      "FOOD_DIST": 48.3822,
+      "CHEM_PROC": 47.9719,
+      "MED_EQUIP": 82.0915,
+      "TRANS_FRT": 45.6703,
+      "INDL_CONF": 43.5488
+    },
+    "prorata_desk": {
+      "CORE_DISC": 38.7192,
+      "FOOD_DIST": 46.1246,
+      "CHEM_PROC": 46.4142,
+      "MED_EQUIP": 80.6232,
+      "TRANS_FRT": 47.1154,
+      "INDL_CONF": 45.5083
+    },
+    "variants": {
+      "wls_share": {
+        "CORE_DISC": 42.4226,
+        "FOOD_DIST": 42.625,
+        "CHEM_PROC": 44.3258,
+        "MED_EQUIP": 77.7435,
+        "TRANS_FRT": 49.6384,
+        "INDL_CONF": 48.0061
+      },
+      "ols_levels": {
+        "CORE_DISC": 42.4813,
+        "FOOD_DIST": 42.6372,
+        "CHEM_PROC": 44.3525,
+        "MED_EQUIP": 77.7531,
+        "TRANS_FRT": 49.607,
+        "INDL_CONF": 47.9962
+      },
+      "nnls_levels": {
+        "CORE_DISC": 42.4813,
+        "FOOD_DIST": 42.6372,
+        "CHEM_PROC": 44.3525,
+        "MED_EQUIP": 77.7531,
+        "TRANS_FRT": 49.607,
+        "INDL_CONF": 47.9962
+      },
+      "nnls_share": {
+        "CORE_DISC": 42.4226,
+        "FOOD_DIST": 42.625,
+        "CHEM_PROC": 44.3258,
+        "MED_EQUIP": 77.7435,
+        "TRANS_FRT": 49.6384,
+        "INDL_CONF": 48.0061
+      },
+      "huber_share": {
+        "CORE_DISC": 42.4074,
+        "FOOD_DIST": 42.6306,
+        "CHEM_PROC": 44.3882,
+        "MED_EQUIP": 77.7372,
+        "TRANS_FRT": 49.6287,
+        "INDL_CONF": 48.0018
+      },
+      "lad_share": {
+        "CORE_DISC": 42.4497,
+        "FOOD_DIST": 42.6441,
+        "CHEM_PROC": 44.3675,
+        "MED_EQUIP": 77.7842,
+        "TRANS_FRT": 49.4339,
+        "INDL_CONF": 47.905
+      },
+      "trimmed5_share": {
+        "CORE_DISC": 42.4195,
+        "FOOD_DIST": 42.6612,
+        "CHEM_PROC": 44.4097,
+        "MED_EQUIP": 77.7012,
+        "TRANS_FRT": 49.6111,
+        "INDL_CONF": 48.0611
+      },
+      "ridge_share": {
+        "CORE_DISC": 42.4225,
+        "FOOD_DIST": 42.6251,
+        "CHEM_PROC": 44.3258,
+        "MED_EQUIP": 77.7435,
+        "TRANS_FRT": 49.6384,
+        "INDL_CONF": 48.0061
+      },
+      "recent4y_wls": {
+        "CORE_DISC": 42.4481,
+        "FOOD_DIST": 42.6352,
+        "CHEM_PROC": 44.319,
+        "MED_EQUIP": 77.7745,
+        "TRANS_FRT": 49.6111,
+        "INDL_CONF": 47.9545
+      },
+      "desk_agg_wls": {
+        "CORE_DISC": 42.3899,
+        "FOOD_DIST": 42.5817,
+        "CHEM_PROC": 44.3712,
+        "MED_EQUIP": 77.7766,
+        "TRANS_FRT": 49.6365,
+        "INDL_CONF": 48.0343
+      }
+    }
+  },
+  "step2_params": {
+    "CORE_DISC": {
+      "intercept_bps": 165.716,
+      "projected_spread_bps": 178.735,
+      "all_in_rate_pct": 5.5873,
+      "leaders": [
+        {
+          "anchor_idx": 1,
+          "anchor_id": "ANCHOR_02",
+          "anchor_name": "Rideau Integrated Group Ltd.",
+          "lag_months": 1,
+          "beta_bps": 91.631
+        },
+        {
+          "anchor_idx": 6,
+          "anchor_id": "ANCHOR_07",
+          "anchor_name": "Nipigon Commercial Holdings Ltd.",
+          "lag_months": 1,
+          "beta_bps": 86.834
+        }
+      ]
+    },
+    "FOOD_DIST": {
+      "intercept_bps": 170.785,
+      "projected_spread_bps": 409.416,
+      "all_in_rate_pct": 7.8942,
+      "leaders": [
+        {
+          "anchor_idx": 4,
+          "anchor_id": "ANCHOR_05",
+          "anchor_name": "Kawartha Diversified Partners Ltd.",
+          "lag_months": 1,
+          "beta_bps": 106.959
+        },
+        {
+          "anchor_idx": 16,
+          "anchor_id": "ANCHOR_17",
+          "anchor_name": "Chaudiere Commercial Group Ltd.",
+          "lag_months": 1,
+          "beta_bps": 95.115
+        }
+      ]
+    },
+    "CHEM_PROC": {
+      "intercept_bps": 159.15,
+      "projected_spread_bps": 589.076,
+      "all_in_rate_pct": 9.6908,
+      "leaders": [
+        {
+          "anchor_idx": 3,
+          "anchor_id": "ANCHOR_04",
+          "anchor_name": "Frontenac Commercial Corp.",
+          "lag_months": 3,
+          "beta_bps": 104.607
+        },
+        {
+          "anchor_idx": 10,
+          "anchor_id": "ANCHOR_11",
+          "anchor_name": "Saguenay Integrated Holdings Inc.",
+          "lag_months": 3,
+          "beta_bps": 96.378
+        }
+      ]
+    },
+    "MED_EQUIP": {
+      "intercept_bps": 166.077,
+      "projected_spread_bps": 776.631,
+      "all_in_rate_pct": 11.5663,
+      "leaders": [
+        {
+          "anchor_idx": 14,
+          "anchor_id": "ANCHOR_15",
+          "anchor_name": "Temiskaming National Group Corp.",
+          "lag_months": 2,
+          "beta_bps": 138.171
+        },
+        {
+          "anchor_idx": 8,
+          "anchor_id": "ANCHOR_09",
+          "anchor_name": "Kispiox National Enterprises Ltd.",
+          "lag_months": 2,
+          "beta_bps": 141.286
+        }
+      ]
+    },
+    "TRANS_FRT": {
+      "intercept_bps": 176.705,
+      "projected_spread_bps": 560.47,
+      "all_in_rate_pct": 9.4047,
+      "leaders": [
+        {
+          "anchor_idx": 2,
+          "anchor_id": "ANCHOR_03",
+          "anchor_name": "Matapedia National Enterprises Inc.",
+          "lag_months": 2,
+          "beta_bps": 105.836
+        },
+        {
+          "anchor_idx": 13,
+          "anchor_id": "ANCHOR_14",
+          "anchor_name": "Miramichi Commercial Holdings Ltd.",
+          "lag_months": 2,
+          "beta_bps": 113.076
+        }
+      ]
     },
     "INDL_CONF": {
-      "mu": 0.05831,
-      "tau": 0.01674,
-      "se": 0.09754
-    }
-  },
-  "step3_variants": {
-    "anova_gamma": {
-      "CORE_DISC": 21.268,
-      "XBDR_EXPT": 24.296,
-      "INDL_CONF": 24.381
-    },
-    "reml_gamma": {
-      "CORE_DISC": 21.298,
-      "XBDR_EXPT": 24.432,
-      "INDL_CONF": 24.103
-    },
-    "anova_lognorm": {
-      "CORE_DISC": 21.776,
-      "XBDR_EXPT": 24.436,
-      "INDL_CONF": 24.442
-    },
-    "anova_beta": {
-      "CORE_DISC": 21.19,
-      "XBDR_EXPT": 24.276,
-      "INDL_CONF": 24.373
-    },
-    "anova_norm": {
-      "CORE_DISC": 21.445,
-      "XBDR_EXPT": 24.201,
-      "INDL_CONF": 24.368
-    },
-    "anova_invgauss": {
-      "CORE_DISC": 21.651,
-      "XBDR_EXPT": 24.41,
-      "INDL_CONF": 24.427
-    },
-    "wls_gamma": {
-      "CORE_DISC": 21.402,
-      "XBDR_EXPT": 24.882,
-      "INDL_CONF": 24.053
-    },
-    "recent4y_gamma": {
-      "CORE_DISC": 21.472,
-      "XBDR_EXPT": 24.482,
-      "INDL_CONF": 24.211
-    }
-  },
-  "step3_table": [
-    {
-      "sector": "CORE_DISC",
-      "label": "Core Invoice Discounting",
-      "E_annual": 475.0,
-      "m_fy28": 120,
-      "D": 0.059,
-      "mu": 0.06058,
-      "tau": 0.03883,
-      "se": 0.06618,
-      "tau2": 0.0015075,
-      "se2": 0.0043794,
-      "block_var_m": 0.001544,
-      "block_sd_m": 0.03929,
-      "retained_rate": 0.044774,
-      "retained_ecl_cad_m": 21.268,
-      "clt_ecl_cad_m": 27.052,
-      "obligor_ecl_cad_m": 16.569,
-      "pooled_vc_ecl_cad_m": 23.103
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "label": "Cross-Border Export Factoring",
-      "E_annual": 475.0,
-      "m_fy28": 180,
-      "D": 0.059,
-      "mu": 0.06139,
-      "tau": 0.02175,
-      "se": 0.10535,
-      "tau2": 0.000473,
-      "se2": 0.0110979,
-      "block_var_m": 0.0005346,
-      "block_sd_m": 0.02312,
-      "retained_rate": 0.051149,
-      "retained_ecl_cad_m": 24.296,
-      "clt_ecl_cad_m": 27.027,
-      "obligor_ecl_cad_m": 12.932,
-      "pooled_vc_ecl_cad_m": 23.377
-    },
-    {
-      "sector": "INDL_CONF",
-      "label": "Industrial Supply-Chain Confirming",
-      "E_annual": 475.0,
-      "m_fy28": 160,
-      "D": 0.059,
-      "mu": 0.05831,
-      "tau": 0.01674,
-      "se": 0.09754,
-      "tau2": 0.0002803,
-      "se2": 0.0095149,
-      "block_var_m": 0.0003398,
-      "block_sd_m": 0.01843,
-      "retained_rate": 0.051329,
-      "retained_ecl_cad_m": 24.381,
-      "clt_ecl_cad_m": 26.369,
-      "obligor_ecl_cad_m": 12.968,
-      "pooled_vc_ecl_cad_m": 22.565
-    }
-  ],
-  "summary_table": [
-    {
-      "sector": "CORE_DISC",
-      "label": "Core Invoice Discounting",
-      "step1_fee_cad_m": 40.284,
-      "step2_carry_cad_m": 6.972,
-      "step3_ecl_cad_m": 21.268,
-      "fixed_amort_cad_m": 3.4,
-      "net_contrib_cad_m": 8.645,
-      "vs_hurdle_cad_m": 3.645,
-      "decision": "ACQUIRE"
-    },
-    {
-      "sector": "XBDR_EXPT",
-      "label": "Cross-Border Export Factoring",
-      "step1_fee_cad_m": 49.712,
-      "step2_carry_cad_m": 17.682,
-      "step3_ecl_cad_m": 24.296,
-      "fixed_amort_cad_m": 3.6,
-      "net_contrib_cad_m": 4.135,
-      "vs_hurdle_cad_m": -0.865,
-      "decision": "REJECT"
-    },
-    {
-      "sector": "INDL_CONF",
-      "label": "Industrial Supply-Chain Confirming",
-      "step1_fee_cad_m": 65.192,
-      "step2_carry_cad_m": 33.864,
-      "step3_ecl_cad_m": 24.381,
-      "fixed_amort_cad_m": 3.8,
-      "net_contrib_cad_m": 3.147,
-      "vs_hurdle_cad_m": -1.853,
-      "decision": "REJECT"
-    }
-  ],
-  "golden_nc": {
-    "CORE_DISC": 8.645,
-    "XBDR_EXPT": 4.135,
-    "INDL_CONF": 3.147,
-    "PASS": 5.0
-  },
-  "golden_nc_full": {
-    "CORE_DISC": 8.644895,
-    "XBDR_EXPT": 4.134919,
-    "INDL_CONF": 3.1469,
-    "PASS": 5.0
-  },
-  "clearance_vs_xbdr_full_cad_m": 4.51,
-  "clearance_vs_xbdr_full_6dp": 4.509976,
-  "clearance_vs_xbdr_display_cad_m": 4.51,
-  "cartesian": {
-    "total": 800,
-    "flips": 0,
-    "min_clearance_cad_m": 3.645,
-    "max_spread_cad_m": 0.91,
-    "clearance_to_spread_ratio": 4.0,
-    "ranges": {
-      "CORE_DISC": [
-        7.985,
-        8.944
-      ],
-      "XBDR_EXPT": [
-        3.271,
-        4.694
-      ],
-      "INDL_CONF": [
-        2.621,
-        4.057
-      ],
-      "PASS": [
-        5.0,
-        5.0
+      "intercept_bps": 172.432,
+      "projected_spread_bps": 505.139,
+      "all_in_rate_pct": 8.8514,
+      "leaders": [
+        {
+          "anchor_idx": 17,
+          "anchor_id": "ANCHOR_18",
+          "anchor_name": "Assiniboine Integrated Holdings Corp.",
+          "lag_months": 3,
+          "beta_bps": 111.248
+        },
+        {
+          "anchor_idx": 11,
+          "anchor_id": "ANCHOR_12",
+          "anchor_name": "Shuswap Diversified Group Ltd.",
+          "lag_months": 3,
+          "beta_bps": 103.344
+        }
       ]
     }
   },
-  "falsification": {
-    "f1": {
-      "golden": 0.0308,
-      "rivals": {
-        "raw_headroom": 0.3348,
-        "one_to_one_lc": 0.1351,
-        "pooled_frontier": 0.1969
-      },
-      "ratios": {
-        "raw_headroom": 10.9,
-        "one_to_one_lc": 4.4,
-        "pooled_frontier": 6.4
-      },
-      "by_sector": {
-        "CORE_DISC": {
-          "med_lc_q4": 0.3354,
-          "obs_p97": 0.8654,
-          "golden_pred": 0.8606,
-          "raw_pred": 1.0,
-          "one_to_one_pred": 0.6646,
-          "pooled_pred": 0.8539
-        },
-        "XBDR_EXPT": {
-          "med_lc_q4": 0.3366,
-          "obs_p97": 0.5367,
-          "golden_pred": 0.4901,
-          "raw_pred": 1.0,
-          "one_to_one_pred": 0.6634,
-          "pooled_pred": 0.8535
-        },
-        "INDL_CONF": {
-          "med_lc_q4": 0.3285,
-          "obs_p97": 0.5936,
-          "golden_pred": 0.5525,
-          "raw_pred": 1.0,
-          "one_to_one_pred": 0.6715,
-          "pooled_pred": 0.8561
-        }
-      },
-      "ols_mean_slopes": {
-        "CORE_DISC": 0.176,
-        "XBDR_EXPT": -0.941,
-        "INDL_CONF": -0.786
-      },
-      "pooled_params": {
-        "alpha": 0.9628,
-        "phi": 0.3249
-      },
-      "fac_phis": {
-        "CORE_DISC": [
-          0.3349,
-          0.325,
-          0.3393,
-          0.3313,
-          0.3422,
-          0.3352
-        ],
-        "XBDR_EXPT": [
-          1.4407,
-          1.4541,
-          1.4868,
-          1.4488,
-          1.4641,
-          1.4563
-        ],
-        "INDL_CONF": [
-          1.2865,
-          1.2866,
-          1.285,
-          1.2992,
-          1.2973,
-          1.2704
-        ]
-      },
-      "fac_phi_ranges": {
-        "CORE_DISC": [
-          0.325,
-          0.342
-        ],
-        "XBDR_EXPT": [
-          1.441,
-          1.487
-        ],
-        "INDL_CONF": [
-          1.27,
-          1.299
-        ],
-        "XBDR_INDL": [
-          1.27,
-          1.487
-        ]
-      },
-      "fac_slope_anova_F": 16633.0,
-      "fac_slope_anova_p": 8.020551762203664e-26,
-      "core_lc_exceed_all_pct": 68.1,
-      "core_lc_exceed_q4_pct": 96.5
+  "step2_routes": {
+    "golden_ccf_bonf_ols": {
+      "CORE_DISC": 8.381024,
+      "FOOD_DIST": 14.604192,
+      "CHEM_PROC": 18.896976,
+      "MED_EQUIP": 46.84354,
+      "TRANS_FRT": 19.279634,
+      "INDL_CONF": 18.587909
     },
-    "f2": {
-      "golden": 0.0671,
-      "rivals": {
-        "additive_twfe": 0.2245,
-        "log_twfe_ratio": 0.3075,
-        "raw_lender_mean": 0.3183,
-        "face_value": 1.448
+    "balance_weighted_facilities": {
+      "CORE_DISC": 8.381023,
+      "FOOD_DIST": 14.604192,
+      "CHEM_PROC": 18.896972,
+      "MED_EQUIP": 46.843536,
+      "TRANS_FRT": 19.279636,
+      "INDL_CONF": 18.587909
+    },
+    "hist_mean": {
+      "CORE_DISC": 10.2196,
+      "FOOD_DIST": 12.8636,
+      "CHEM_PROC": 12.4652,
+      "MED_EQUIP": 27.2902,
+      "TRANS_FRT": 14.3784,
+      "INDL_CONF": 15.1497
+    },
+    "lag0_ridge": {
+      "CORE_DISC": 10.6336,
+      "FOOD_DIST": 13.2014,
+      "CHEM_PROC": 12.7799,
+      "MED_EQUIP": 26.7943,
+      "TRANS_FRT": 15.4844,
+      "INDL_CONF": 15.0243
+    },
+    "agg_index_lags": {
+      "CORE_DISC": 11.7687,
+      "FOOD_DIST": 16.5643,
+      "CHEM_PROC": 15.4217,
+      "MED_EQUIP": 32.7679,
+      "TRANS_FRT": 18.8533,
+      "INDL_CONF": 17.6875
+    },
+    "lag1_only": {
+      "CORE_DISC": 8.381,
+      "FOOD_DIST": 14.6042,
+      "CHEM_PROC": 12.4652,
+      "MED_EQUIP": 27.2902,
+      "TRANS_FRT": 14.3784,
+      "INDL_CONF": 15.1497
+    },
+    "top1_buyer": {
+      "CORE_DISC": 8.9984,
+      "FOOD_DIST": 14.0517,
+      "CHEM_PROC": 16.3473,
+      "MED_EQUIP": 36.0128,
+      "TRANS_FRT": 16.3649,
+      "INDL_CONF": 16.8889
+    },
+    "variants": {
+      "ccf_bonf_ols": {
+        "CORE_DISC": 8.381,
+        "FOOD_DIST": 14.6042,
+        "CHEM_PROC": 18.897,
+        "MED_EQUIP": 46.8435,
+        "TRANS_FRT": 19.2796,
+        "INDL_CONF": 18.5879
       },
-      "ratios": {
-        "additive_twfe": 3.3,
-        "log_twfe_ratio": 4.6,
-        "raw_lender_mean": 4.7,
-        "face_value": 21.6
+      "ccf_fdr_ols": {
+        "CORE_DISC": 8.381,
+        "FOOD_DIST": 14.6042,
+        "CHEM_PROC": 18.897,
+        "MED_EQUIP": 46.8435,
+        "TRANS_FRT": 19.2796,
+        "INDL_CONF": 18.5879
       },
-      "golden_bps": 6.7,
-      "rivals_bps": {
-        "additive_twfe": 22.5,
-        "log_twfe_ratio": 30.7,
-        "raw_lender_mean": 31.8,
-        "face_value": 144.8
+      "stepwise_bic": {
+        "CORE_DISC": 8.3413,
+        "FOOD_DIST": 14.3749,
+        "CHEM_PROC": 18.9982,
+        "MED_EQUIP": 46.862,
+        "TRANS_FRT": 19.2196,
+        "INDL_CONF": 18.6653
       },
-      "by_agent": {
-        "SYN_QC_NORD": {
-          "n_pairs": 148,
-          "golden_bps": 5.63,
-          "twfe_bps": 19.56,
-          "log_twfe_bps": 61.2,
-          "raw_mean_bps": 30.63,
-          "face_bps": 218.84
-        },
-        "SYN_ATL_EX": {
-          "n_pairs": 156,
-          "golden_bps": 8.36,
-          "twfe_bps": 23.6,
-          "log_twfe_bps": 19.01,
-          "raw_mean_bps": 25.44,
-          "face_bps": 36.99
-        },
-        "SYN_WEST_IND": {
-          "n_pairs": 161,
-          "golden_bps": 6.11,
-          "twfe_bps": 24.01,
-          "log_twfe_bps": 14.12,
-          "raw_mean_bps": 39.12,
-          "face_bps": 181.19
-        }
+      "stepwise_aic": {
+        "CORE_DISC": 8.4193,
+        "FOOD_DIST": 14.3216,
+        "CHEM_PROC": 18.8836,
+        "MED_EQUIP": 46.9346,
+        "TRANS_FRT": 19.255,
+        "INDL_CONF": 18.7587
       },
-      "twfe_r2": 0.9928,
-      "twfe_max_agent_mean_resid_bps": 0.0,
-      "log_twfe_r2": 0.9874,
-      "n_hold_pairs": 465,
-      "terminal_hops": {
-        "SYN_QC_NORD": 3,
-        "SYN_ATL_EX": 3,
-        "SYN_WEST_IND": 3
+      "post_lasso_ols": {
+        "CORE_DISC": 8.381,
+        "FOOD_DIST": 14.6042,
+        "CHEM_PROC": 18.897,
+        "MED_EQUIP": 46.8435,
+        "TRANS_FRT": 19.2796,
+        "INDL_CONF": 18.5879
+      },
+      "post_enet_ols": {
+        "CORE_DISC": 8.381,
+        "FOOD_DIST": 14.6042,
+        "CHEM_PROC": 18.897,
+        "MED_EQUIP": 46.8435,
+        "TRANS_FRT": 19.2796,
+        "INDL_CONF": 18.5879
+      },
+      "granger_f_ols": {
+        "CORE_DISC": 8.381,
+        "FOOD_DIST": 14.6042,
+        "CHEM_PROC": 18.897,
+        "MED_EQUIP": 46.8435,
+        "TRANS_FRT": 19.2796,
+        "INDL_CONF": 18.5879
+      },
+      "huber_selected": {
+        "CORE_DISC": 8.372,
+        "FOOD_DIST": 14.6186,
+        "CHEM_PROC": 18.8926,
+        "MED_EQUIP": 46.8353,
+        "TRANS_FRT": 19.2963,
+        "INDL_CONF": 18.57
+      },
+      "lad_selected": {
+        "CORE_DISC": 8.3507,
+        "FOOD_DIST": 14.676,
+        "CHEM_PROC": 18.9859,
+        "MED_EQUIP": 46.8818,
+        "TRANS_FRT": 19.2739,
+        "INDL_CONF": 18.6196
+      },
+      "trimmed5_selected": {
+        "CORE_DISC": 8.3603,
+        "FOOD_DIST": 14.6195,
+        "CHEM_PROC": 18.9021,
+        "MED_EQUIP": 46.7602,
+        "TRANS_FRT": 19.2751,
+        "INDL_CONF": 18.5503
+      },
+      "distlag_selected": {
+        "CORE_DISC": 8.3311,
+        "FOOD_DIST": 14.6459,
+        "CHEM_PROC": 19.3412,
+        "MED_EQUIP": 47.4852,
+        "TRANS_FRT": 19.3094,
+        "INDL_CONF": 18.5426
+      },
+      "recent5y_ols": {
+        "CORE_DISC": 8.4309,
+        "FOOD_DIST": 14.6192,
+        "CHEM_PROC": 18.9137,
+        "MED_EQUIP": 46.5376,
+        "TRANS_FRT": 19.173,
+        "INDL_CONF": 18.5164
       }
-    },
-    "f3": {
-      "golden": 0.00151,
-      "rivals": {
-        "clt_iid": 0.00802,
-        "unrescaled_pq": 0.016,
-        "pooled_vc": 0.00227
-      },
-      "ratios": {
-        "clt_iid": 5.3,
-        "unrescaled_pq": 10.6,
-        "pooled_vc": 1.5
-      },
-      "by_sector": {
-        "CORE_DISC": {
-          "obs_sd_v8": 0.04434,
-          "golden_pred_v8": 0.04567,
-          "clt_pred_v8": 0.02746,
-          "unrescaled_pred_v8": 0.05292,
-          "pooled_vc_pred_v8": 0.04273
-        },
-        "XBDR_EXPT": {
-          "obs_sd_v8": 0.04121,
-          "golden_pred_v8": 0.04378,
-          "clt_pred_v8": 0.03844,
-          "unrescaled_pred_v8": 0.06387,
-          "pooled_vc_pred_v8": 0.04273
-        },
-        "INDL_CONF": {
-          "obs_sd_v8": 0.03904,
-          "golden_pred_v8": 0.0384,
-          "clt_pred_v8": 0.03464,
-          "unrescaled_pred_v8": 0.05578,
-          "pooled_vc_pred_v8": 0.04273
-        }
-      },
-      "emp_sd_by_v": {
-        "CORE_DISC": {
-          "v1": 0.0767,
-          "v2": 0.0588,
-          "v3": 0.0499,
-          "v4": 0.0505,
-          "v6": 0.0522,
-          "v8": 0.0443
-        },
-        "XBDR_EXPT": {
-          "v1": 0.1076,
-          "v2": 0.0838,
-          "v3": 0.0564,
-          "v4": 0.061,
-          "v6": 0.0488,
-          "v8": 0.0412
-        },
-        "INDL_CONF": {
-          "v1": 0.099,
-          "v2": 0.0662,
-          "v3": 0.0563,
-          "v4": 0.054,
-          "v6": 0.0446,
-          "v8": 0.039
-        }
-      },
-      "within_sector_anova": {
-        "CORE_DISC": {
-          "F": 2.583,
-          "df1": 2399,
-          "df2": 8640,
-          "p": 3.969964349894324e-217
-        },
-        "XBDR_EXPT": {
-          "F": 1.196,
-          "df1": 2399,
-          "df2": 8640,
-          "p": 1.1871601410644237e-08
-        },
-        "INDL_CONF": {
-          "F": 1.136,
-          "df1": 2399,
-          "df2": 8640,
-          "p": 3.97655536552079e-05
-        }
-      },
-      "cross_sector_levene_F": 265.16,
-      "cross_sector_levene_p": 5.690571621147991e-115,
-      "cross_sector_bartlett_chi2": 2465.2,
-      "cross_sector_bartlett_p": 0.0,
-      "cross_sector_lrt_chi2": 2019.6,
-      "cross_sector_lrt_df": 4,
-      "cross_sector_lrt_p": 0.0,
-      "nested_dispersion_anova_F": 7.15,
-      "nested_dispersion_anova_df1": 4,
-      "nested_dispersion_anova_df2": 7194,
-      "nested_dispersion_anova_p": 9.749783677217955e-06,
-      "pooled_params": {
-        "tau": 0.0275,
-        "se": 0.0913
-      }
-    },
-    "composite": {
-      "golden": 0.1131,
-      "reflex_raw_rawmean_clt": 0.7332,
-      "rigorous_1to1_twfe_clt": 0.4398,
-      "onefact_1to1_logtwfe_pl": 0.4653,
-      "pooled_face_unrescaled": 1.8049
-    },
-    "composite_ratios": {
-      "reflex_raw_rawmean_clt": 6.5,
-      "rigorous_1to1_twfe_clt": 3.9,
-      "onefact_1to1_logtwfe_pl": 4.1,
-      "pooled_face_unrescaled": 16.0
     }
   },
-  "r3_falsification_checks": {
-    "f1_high_lc_mae": 0.0308,
-    "f2_terminal_spread_mae": 0.0671,
-    "f3_heldout_v8_sd_mae": 0.00151,
-    "composite_error": 0.1131,
-    "archive_hygiene_unique_daily": 27000,
-    "archive_hygiene_final_quotes": 12300,
-    "archive_hygiene_settled_obligor": 33120
+  "step3_params": {
+    "CORE_DISC": {
+      "mu": 0.06067,
+      "tau": 0.048827,
+      "se": 0.05946,
+      "sd_tranche": 0.049128,
+      "retained_rate": 0.041434,
+      "pool_stitch_sd": 0.011618,
+      "clt_sd": 0.007023
+    },
+    "FOOD_DIST": {
+      "mu": 0.061139,
+      "tau": 0.019731,
+      "se": 0.08983,
+      "sd_tranche": 0.020899,
+      "retained_rate": 0.051866,
+      "pool_stitch_sd": 0.007716,
+      "clt_sd": 0.007054
+    },
+    "CHEM_PROC": {
+      "mu": 0.059157,
+      "tau": 0.016192,
+      "se": 0.088507,
+      "sd_tranche": 0.017484,
+      "retained_rate": 0.05216,
+      "pool_stitch_sd": 0.006853,
+      "clt_sd": 0.006706
+    },
+    "MED_EQUIP": {
+      "mu": 0.060582,
+      "tau": 0.017408,
+      "se": 0.089833,
+      "sd_tranche": 0.018761,
+      "retained_rate": 0.052405,
+      "pool_stitch_sd": 0.008173,
+      "clt_sd": 0.007124
+    },
+    "TRANS_FRT": {
+      "mu": 0.060256,
+      "tau": 0.023201,
+      "se": 0.116364,
+      "sd_tranche": 0.025013,
+      "retained_rate": 0.049848,
+      "pool_stitch_sd": 0.010568,
+      "clt_sd": 0.009531
+    },
+    "INDL_CONF": {
+      "mu": 0.061389,
+      "tau": 0.023113,
+      "se": 0.088453,
+      "sd_tranche": 0.024147,
+      "retained_rate": 0.050762,
+      "pool_stitch_sd": 0.007135,
+      "clt_sd": 0.007228
+    }
   },
-  "routes": {
-    "golden": {
-      "winner": "CORE_DISC",
-      "winner_label": "Core Invoice Discounting",
-      "nc": {
-        "CORE_DISC": 8.645,
-        "XBDR_EXPT": 4.135,
-        "INDL_CONF": 3.147,
-        "PASS": 5.0
+  "step3_scaling_table": {
+    "CORE_DISC": [
+      {
+        "v": 1,
+        "empirical_sd": 0.07693,
+        "anova_pred_sd": 0.07694
       },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
+      {
+        "v": 2,
+        "empirical_sd": 0.06291,
+        "anova_pred_sd": 0.06443
       },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
+      {
+        "v": 3,
+        "empirical_sd": 0.05774,
+        "anova_pred_sd": 0.05969
       },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
+      {
+        "v": 4,
+        "empirical_sd": 0.05528,
+        "anova_pred_sd": 0.05717
+      },
+      {
+        "v": 6,
+        "empirical_sd": 0.05724,
+        "anova_pred_sd": 0.05453
+      },
+      {
+        "v": 8,
+        "empirical_sd": 0.05367,
+        "anova_pred_sd": 0.05316
       }
+    ],
+    "FOOD_DIST": [
+      {
+        "v": 1,
+        "empirical_sd": 0.09197,
+        "anova_pred_sd": 0.09197
+      },
+      {
+        "v": 2,
+        "empirical_sd": 0.06431,
+        "anova_pred_sd": 0.06651
+      },
+      {
+        "v": 3,
+        "empirical_sd": 0.04975,
+        "anova_pred_sd": 0.05549
+      },
+      {
+        "v": 4,
+        "empirical_sd": 0.04581,
+        "anova_pred_sd": 0.04906
+      },
+      {
+        "v": 6,
+        "empirical_sd": 0.04462,
+        "anova_pred_sd": 0.04164
+      },
+      {
+        "v": 8,
+        "empirical_sd": 0.04186,
+        "anova_pred_sd": 0.03739
+      }
+    ],
+    "CHEM_PROC": [
+      {
+        "v": 1,
+        "empirical_sd": 0.08998,
+        "anova_pred_sd": 0.08998
+      },
+      {
+        "v": 2,
+        "empirical_sd": 0.06151,
+        "anova_pred_sd": 0.06464
+      },
+      {
+        "v": 3,
+        "empirical_sd": 0.04931,
+        "anova_pred_sd": 0.0536
+      },
+      {
+        "v": 4,
+        "empirical_sd": 0.05098,
+        "anova_pred_sd": 0.04712
+      },
+      {
+        "v": 6,
+        "empirical_sd": 0.04002,
+        "anova_pred_sd": 0.03959
+      },
+      {
+        "v": 8,
+        "empirical_sd": 0.0367,
+        "anova_pred_sd": 0.03523
+      }
+    ],
+    "MED_EQUIP": [
+      {
+        "v": 1,
+        "empirical_sd": 0.0915,
+        "anova_pred_sd": 0.0915
+      },
+      {
+        "v": 2,
+        "empirical_sd": 0.06575,
+        "anova_pred_sd": 0.06586
+      },
+      {
+        "v": 3,
+        "empirical_sd": 0.05553,
+        "anova_pred_sd": 0.05471
+      },
+      {
+        "v": 4,
+        "empirical_sd": 0.04444,
+        "anova_pred_sd": 0.04817
+      },
+      {
+        "v": 6,
+        "empirical_sd": 0.03875,
+        "anova_pred_sd": 0.0406
+      },
+      {
+        "v": 8,
+        "empirical_sd": 0.03993,
+        "anova_pred_sd": 0.03622
+      }
+    ],
+    "TRANS_FRT": [
+      {
+        "v": 1,
+        "empirical_sd": 0.11865,
+        "anova_pred_sd": 0.11865
+      },
+      {
+        "v": 2,
+        "empirical_sd": 0.08077,
+        "anova_pred_sd": 0.08549
+      },
+      {
+        "v": 3,
+        "empirical_sd": 0.07511,
+        "anova_pred_sd": 0.07108
+      },
+      {
+        "v": 4,
+        "empirical_sd": 0.06222,
+        "anova_pred_sd": 0.06264
+      },
+      {
+        "v": 6,
+        "empirical_sd": 0.05457,
+        "anova_pred_sd": 0.05287
+      },
+      {
+        "v": 8,
+        "empirical_sd": 0.04572,
+        "anova_pred_sd": 0.04723
+      }
+    ],
+    "INDL_CONF": [
+      {
+        "v": 1,
+        "empirical_sd": 0.09142,
+        "anova_pred_sd": 0.09142
+      },
+      {
+        "v": 2,
+        "empirical_sd": 0.06931,
+        "anova_pred_sd": 0.06668
+      },
+      {
+        "v": 3,
+        "empirical_sd": 0.05617,
+        "anova_pred_sd": 0.05606
+      },
+      {
+        "v": 4,
+        "empirical_sd": 0.04802,
+        "anova_pred_sd": 0.0499
+      },
+      {
+        "v": 6,
+        "empirical_sd": 0.04503,
+        "anova_pred_sd": 0.04287
+      },
+      {
+        "v": 8,
+        "empirical_sd": 0.03661,
+        "anova_pred_sd": 0.03889
+      }
+    ]
+  },
+  "step3_multipool_stats": {
+    "CORE_DISC": {
+      "multi_pool_repeat_slots": 1836,
+      "repeat_share": 0.1752744630071599,
+      "cross_pool_pair_count": 1836,
+      "cross_pool_corr": 0.002805205072017505
+    },
+    "FOOD_DIST": {
+      "multi_pool_repeat_slots": 1685,
+      "repeat_share": 0.16085918854415274,
+      "cross_pool_pair_count": 1685,
+      "cross_pool_corr": -0.01796991005246288
+    },
+    "CHEM_PROC": {
+      "multi_pool_repeat_slots": 1735,
+      "repeat_share": 0.16563245823389022,
+      "cross_pool_pair_count": 1735,
+      "cross_pool_corr": 0.05063758488367356
+    },
+    "MED_EQUIP": {
+      "multi_pool_repeat_slots": 1813,
+      "repeat_share": 0.17307875894988067,
+      "cross_pool_pair_count": 1813,
+      "cross_pool_corr": -0.019209550747535314
+    },
+    "TRANS_FRT": {
+      "multi_pool_repeat_slots": 1755,
+      "repeat_share": 0.1675417661097852,
+      "cross_pool_pair_count": 1755,
+      "cross_pool_corr": -0.00523484924368967
+    },
+    "INDL_CONF": {
+      "multi_pool_repeat_slots": 1790,
+      "repeat_share": 0.17088305489260144,
+      "cross_pool_pair_count": 1790,
+      "cross_pool_corr": 0.009297295533577615
+    }
+  },
+  "step3_routes": {
+    "golden_anova_gamma": {
+      "CORE_DISC": 20.5097,
+      "FOOD_DIST": 23.3399,
+      "CHEM_PROC": 23.7327,
+      "MED_EQUIP": 23.8442,
+      "TRANS_FRT": 23.9272,
+      "INDL_CONF": 23.6044
+    },
+    "exposure_weighted_anova_gamma": {
+      "CORE_DISC": 20.533,
+      "FOOD_DIST": 23.3719,
+      "CHEM_PROC": 23.766,
+      "MED_EQUIP": 23.685,
+      "TRANS_FRT": 24.0541,
+      "INDL_CONF": 23.6005
+    },
+    "clt_iid": {
+      "CORE_DISC": 28.2064,
+      "FOOD_DIST": 25.7228,
+      "CHEM_PROC": 25.6654,
+      "MED_EQUIP": 25.8926,
+      "TRANS_FRT": 26.797,
+      "INDL_CONF": 26.5951
+    },
+    "pool_stitching": {
+      "CORE_DISC": 27.2963,
+      "FOOD_DIST": 25.6423,
+      "CHEM_PROC": 25.6072,
+      "MED_EQUIP": 25.786,
+      "TRANS_FRT": 26.6111,
+      "INDL_CONF": 26.6181
+    },
+    "obligor_plugin": {
+      "CORE_DISC": 17.0791,
+      "FOOD_DIST": 13.7871,
+      "CHEM_PROC": 13.585,
+      "MED_EQUIP": 13.8135,
+      "TRANS_FRT": 12.0098,
+      "INDL_CONF": 14.3736
+    },
+    "pooled_vc": {
+      "CORE_DISC": 24.1646,
+      "FOOD_DIST": 22.1384,
+      "CHEM_PROC": 21.9073,
+      "MED_EQUIP": 22.2465,
+      "TRANS_FRT": 23.3751,
+      "INDL_CONF": 22.9274
+    },
+    "variants": {
+      "anova_gamma": {
+        "CORE_DISC": 20.5097,
+        "FOOD_DIST": 23.3399,
+        "CHEM_PROC": 23.7327,
+        "MED_EQUIP": 23.8442,
+        "TRANS_FRT": 23.9272,
+        "INDL_CONF": 23.6044
+      },
+      "reml_gamma": {
+        "CORE_DISC": 20.5936,
+        "FOOD_DIST": 22.9738,
+        "CHEM_PROC": 23.5676,
+        "MED_EQUIP": 23.7436,
+        "TRANS_FRT": 23.9189,
+        "INDL_CONF": 23.7201
+      },
+      "anova_lognorm": {
+        "CORE_DISC": 21.3949,
+        "FOOD_DIST": 23.4426,
+        "CHEM_PROC": 23.788,
+        "MED_EQUIP": 23.9208,
+        "TRANS_FRT": 24.0924,
+        "INDL_CONF": 23.7574
+      },
+      "anova_beta": {
+        "CORE_DISC": 20.3623,
+        "FOOD_DIST": 23.3259,
+        "CHEM_PROC": 23.7255,
+        "MED_EQUIP": 23.834,
+        "TRANS_FRT": 23.9044,
+        "INDL_CONF": 23.5831
+      },
+      "anova_norm": {
+        "CORE_DISC": 21.1805,
+        "FOOD_DIST": 23.2645,
+        "CHEM_PROC": 23.7076,
+        "MED_EQUIP": 23.7889,
+        "TRANS_FRT": 23.8574,
+        "INDL_CONF": 23.5086
+      },
+      "anova_invgauss": {
+        "CORE_DISC": 21.1581,
+        "FOOD_DIST": 23.4241,
+        "CHEM_PROC": 23.7757,
+        "MED_EQUIP": 23.9067,
+        "TRANS_FRT": 24.0572,
+        "INDL_CONF": 23.7284
+      },
+      "wls_gamma": {
+        "CORE_DISC": 20.5783,
+        "FOOD_DIST": 23.1965,
+        "CHEM_PROC": 23.4998,
+        "MED_EQUIP": 23.9917,
+        "TRANS_FRT": 23.9958,
+        "INDL_CONF": 23.9024
+      },
+      "recent4y_gamma": {
+        "CORE_DISC": 20.4613,
+        "FOOD_DIST": 22.9898,
+        "CHEM_PROC": 23.0872,
+        "MED_EQUIP": 23.5787,
+        "TRANS_FRT": 24.281,
+        "INDL_CONF": 24.1782
+      }
+    }
+  },
+  "desk_summary": [
+    {
+      "desk_id": "DESK_01",
+      "portfolios": "CORE_DISC, TRANS_FRT, INDL_CONF",
+      "gross_face_cad_m": 4465.603,
+      "raw_gap_pct": 0.9868,
+      "rebate_pct": 0.7782,
+      "net_unrec_pct": 0.2086
+    },
+    {
+      "desk_id": "DESK_02",
+      "portfolios": "CORE_DISC, TRANS_FRT, INDL_CONF",
+      "gross_face_cad_m": 4361.831,
+      "raw_gap_pct": 0.9776,
+      "rebate_pct": 0.7737,
+      "net_unrec_pct": 0.2039
+    },
+    {
+      "desk_id": "DESK_03",
+      "portfolios": "FOOD_DIST, CHEM_PROC, MED_EQUIP",
+      "gross_face_cad_m": 4271.599,
+      "raw_gap_pct": 0.9797,
+      "rebate_pct": 0.139,
+      "net_unrec_pct": 0.8407
+    },
+    {
+      "desk_id": "DESK_04",
+      "portfolios": "FOOD_DIST, CHEM_PROC, MED_EQUIP",
+      "gross_face_cad_m": 4151.971,
+      "raw_gap_pct": 0.9826,
+      "rebate_pct": 0.1448,
+      "net_unrec_pct": 0.8378
+    },
+    {
+      "desk_id": "DESK_05",
+      "portfolios": "CORE_DISC, INDL_CONF, FOOD_DIST",
+      "gross_face_cad_m": 5253.208,
+      "raw_gap_pct": 0.9805,
+      "rebate_pct": 0.5723,
+      "net_unrec_pct": 0.4082
+    },
+    {
+      "desk_id": "DESK_06",
+      "portfolios": "CORE_DISC, TRANS_FRT, CHEM_PROC",
+      "gross_face_cad_m": 5098.483,
+      "raw_gap_pct": 0.9905,
+      "rebate_pct": 0.5849,
+      "net_unrec_pct": 0.4056
+    },
+    {
+      "desk_id": "DESK_07",
+      "portfolios": "CORE_DISC, INDL_CONF, MED_EQUIP",
+      "gross_face_cad_m": 4282.175,
+      "raw_gap_pct": 0.9765,
+      "rebate_pct": 0.5525,
+      "net_unrec_pct": 0.424
+    },
+    {
+      "desk_id": "DESK_08",
+      "portfolios": "FOOD_DIST, MED_EQUIP, TRANS_FRT",
+      "gross_face_cad_m": 4550.628,
+      "raw_gap_pct": 0.9741,
+      "rebate_pct": 0.3333,
+      "net_unrec_pct": 0.6407
+    },
+    {
+      "desk_id": "DESK_09",
+      "portfolios": "FOOD_DIST, CHEM_PROC, INDL_CONF",
+      "gross_face_cad_m": 4392.998,
+      "raw_gap_pct": 0.9778,
+      "rebate_pct": 0.3673,
+      "net_unrec_pct": 0.6104
+    },
+    {
+      "desk_id": "DESK_10",
+      "portfolios": "CHEM_PROC, MED_EQUIP, CORE_DISC",
+      "gross_face_cad_m": 4773.181,
+      "raw_gap_pct": 0.9776,
+      "rebate_pct": 0.4128,
+      "net_unrec_pct": 0.5647
+    },
+    {
+      "desk_id": "DESK_11",
+      "portfolios": "TRANS_FRT, CHEM_PROC, FOOD_DIST",
+      "gross_face_cad_m": 4232.925,
+      "raw_gap_pct": 0.989,
+      "rebate_pct": 0.3381,
+      "net_unrec_pct": 0.6509
+    },
+    {
+      "desk_id": "DESK_12",
+      "portfolios": "INDL_CONF, MED_EQUIP, TRANS_FRT",
+      "gross_face_cad_m": 4229.066,
+      "raw_gap_pct": 0.9687,
+      "rebate_pct": 0.5203,
+      "net_unrec_pct": 0.4483
+    }
+  ],
+  "anchor_summary": [
+    {
+      "anchor_id": "ANCHOR_01",
+      "anchor_name": "Lillooet Mercantile Holdings Corp.",
+      "hist_mean": 0.5848,
+      "hist_min": -0.55,
+      "hist_max": 3.65,
+      "fwd_mean": 0.9,
+      "fy28_mean": 0.913
+    },
+    {
+      "anchor_id": "ANCHOR_02",
+      "anchor_name": "Rideau Integrated Group Ltd.",
+      "hist_mean": 0.8453,
+      "hist_min": -0.55,
+      "hist_max": 3.4706,
+      "fwd_mean": 0.08,
+      "fy28_mean": 0.096
+    },
+    {
+      "anchor_id": "ANCHOR_03",
+      "anchor_name": "Matapedia National Enterprises Inc.",
+      "hist_mean": 0.8267,
+      "hist_min": -0.55,
+      "hist_max": 3.65,
+      "fwd_mean": 1.65,
+      "fy28_mean": 1.6259
+    },
+    {
+      "anchor_id": "ANCHOR_04",
+      "anchor_name": "Frontenac Commercial Corp.",
+      "hist_mean": 0.5437,
+      "hist_min": -0.55,
+      "hist_max": 3.65,
+      "fwd_mean": 2.3,
+      "fy28_mean": 2.33
+    },
+    {
+      "anchor_id": "ANCHOR_05",
+      "anchor_name": "Kawartha Diversified Partners Ltd.",
+      "hist_mean": 0.7305,
+      "hist_min": -0.55,
+      "hist_max": 3.65,
+      "fwd_mean": 1.15,
+      "fy28_mean": 1.2436
+    },
+    {
+      "anchor_id": "ANCHOR_06",
+      "anchor_name": "Gatineau Consolidated Corp.",
+      "hist_mean": 0.8677,
+      "hist_min": -0.55,
+      "hist_max": 3.65,
+      "fwd_mean": 1.1,
+      "fy28_mean": 1.1626
+    },
+    {
+      "anchor_id": "ANCHOR_07",
+      "anchor_name": "Nipigon Commercial Holdings Ltd.",
+      "hist_mean": 0.679,
+      "hist_min": -0.55,
+      "hist_max": 3.4713,
+      "fwd_mean": 0.06,
+      "fy28_mean": 0.0853
+    },
+    {
+      "anchor_id": "ANCHOR_08",
+      "anchor_name": "Selkirk Canadian Group Inc.",
+      "hist_mean": 0.5061,
+      "hist_min": -0.4441,
+      "hist_max": 3.6498,
+      "fwd_mean": 0.4,
+      "fy28_mean": 0.4229
+    },
+    {
+      "anchor_id": "ANCHOR_09",
+      "anchor_name": "Kispiox National Enterprises Ltd.",
+      "hist_mean": 0.4308,
+      "hist_min": -0.5448,
+      "hist_max": 3.65,
+      "fwd_mean": 2.25,
+      "fy28_mean": 2.2426
+    },
+    {
+      "anchor_id": "ANCHOR_10",
+      "anchor_name": "Fundy Commercial Partners Corp.",
+      "hist_mean": 0.6779,
+      "hist_min": -0.55,
+      "hist_max": 3.5872,
+      "fwd_mean": 1.25,
+      "fy28_mean": 1.2636
+    },
+    {
+      "anchor_id": "ANCHOR_11",
+      "anchor_name": "Saguenay Integrated Holdings Inc.",
+      "hist_mean": 0.5126,
+      "hist_min": -0.55,
+      "hist_max": 3.65,
+      "fwd_mean": 2.15,
+      "fy28_mean": 2.0522
+    },
+    {
+      "anchor_id": "ANCHOR_12",
+      "anchor_name": "Shuswap Diversified Group Ltd.",
+      "hist_mean": 0.7269,
+      "hist_min": -0.55,
+      "hist_max": 3.412,
+      "fwd_mean": 1.6,
+      "fy28_mean": 1.6069
+    },
+    {
+      "anchor_id": "ANCHOR_13",
+      "anchor_name": "Kootenay Consolidated Partners Inc.",
+      "hist_mean": 0.6194,
+      "hist_min": -0.55,
+      "hist_max": 3.4985,
+      "fwd_mean": 0.35,
+      "fy28_mean": 0.3318
+    },
+    {
+      "anchor_id": "ANCHOR_14",
+      "anchor_name": "Miramichi Commercial Holdings Ltd.",
+      "hist_mean": 0.4866,
+      "hist_min": -0.55,
+      "hist_max": 3.4299,
+      "fwd_mean": 1.8,
+      "fy28_mean": 1.7734
+    },
+    {
+      "anchor_id": "ANCHOR_15",
+      "anchor_name": "Temiskaming National Group Corp.",
+      "hist_mean": 0.5112,
+      "hist_min": -0.55,
+      "hist_max": 3.6177,
+      "fwd_mean": 2.15,
+      "fy28_mean": 2.1318
+    },
+    {
+      "anchor_id": "ANCHOR_16",
+      "anchor_name": "Madawaska Diversified Enterprises Inc.",
+      "hist_mean": 0.6534,
+      "hist_min": -0.4974,
+      "hist_max": 3.5945,
+      "fwd_mean": 0.85,
+      "fy28_mean": 0.7858
+    },
+    {
+      "anchor_id": "ANCHOR_17",
+      "anchor_name": "Chaudiere Commercial Group Ltd.",
+      "hist_mean": 0.7272,
+      "hist_min": -0.55,
+      "hist_max": 3.65,
+      "fwd_mean": 1.05,
+      "fy28_mean": 1.1069
+    },
+    {
+      "anchor_id": "ANCHOR_18",
+      "anchor_name": "Assiniboine Integrated Holdings Corp.",
+      "hist_mean": 0.8098,
+      "hist_min": -0.55,
+      "hist_max": 3.65,
+      "fwd_mean": 1.7,
+      "fy28_mean": 1.7403
+    }
+  ],
+  "cartesian_summary": {
+    "CORE_DISC": {
+      "golden": 10.1319,
+      "min": 9.1641,
+      "max": 10.388,
+      "half_spread": 0.9678
+    },
+    "FOOD_DIST": {
+      "golden": 1.181,
+      "min": 0.963,
+      "max": 1.8658,
+      "half_spread": 0.6849
+    },
+    "CHEM_PROC": {
+      "golden": -2.0038,
+      "min": -2.5102,
+      "max": -1.2611,
+      "half_spread": 0.7428
+    },
+    "MED_EQUIP": {
+      "golden": 3.4558,
+      "min": 2.6243,
+      "max": 4.0679,
+      "half_spread": 0.8315
+    },
+    "TRANS_FRT": {
+      "golden": 2.9316,
+      "min": 2.3435,
+      "max": 3.108,
+      "half_spread": 0.5881
+    },
+    "INDL_CONF": {
+      "golden": 2.0138,
+      "min": 1.1681,
+      "max": 2.236,
+      "half_spread": 0.8458
+    },
+    "PASS": {
+      "golden": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "half_spread": 0.0
+    }
+  },
+  "lattice_nc": {
+    "S1": {
+      "CORE_DISC": 12.1378,
+      "FOOD_DIST": 15.2871,
+      "CHEM_PROC": 8.5998,
+      "MED_EQUIP": 14.5036,
+      "TRANS_FRT": 6.7971,
+      "INDL_CONF": 5.3901,
+      "PASS": 5.0
+    },
+    "S2": {
+      "CORE_DISC": 8.2933,
+      "FOOD_DIST": 2.9215,
+      "CHEM_PROC": 4.4279,
+      "MED_EQUIP": 23.0091,
+      "TRANS_FRT": 7.8329,
+      "INDL_CONF": 5.4521,
+      "PASS": 5.0
+    },
+    "S3": {
+      "CORE_DISC": 2.4351,
+      "FOOD_DIST": -1.202,
+      "CHEM_PROC": -3.9366,
+      "MED_EQUIP": 1.4073,
+      "TRANS_FRT": 0.0617,
+      "INDL_CONF": -0.9769,
+      "PASS": 5.0
+    },
+    "S1+S2": {
+      "CORE_DISC": 10.2992,
+      "FOOD_DIST": 17.0277,
+      "CHEM_PROC": 15.0315,
+      "MED_EQUIP": 34.0569,
+      "TRANS_FRT": 11.6984,
+      "INDL_CONF": 8.8284,
+      "PASS": 5.0
+    },
+    "S1+S3": {
+      "CORE_DISC": 4.441,
+      "FOOD_DIST": 12.9042,
+      "CHEM_PROC": 6.667,
+      "MED_EQUIP": 12.4552,
+      "TRANS_FRT": 3.9273,
+      "INDL_CONF": 2.3994,
+      "PASS": 5.0
+    },
+    "S2+S3": {
+      "CORE_DISC": 0.5965,
+      "FOOD_DIST": 0.5386,
+      "CHEM_PROC": 2.4951,
+      "MED_EQUIP": 20.9607,
+      "TRANS_FRT": 4.963,
+      "INDL_CONF": 2.4613,
+      "PASS": 5.0
+    },
+    "S1+S2+S3": {
+      "CORE_DISC": 2.6024,
+      "FOOD_DIST": 14.6448,
+      "CHEM_PROC": 13.0988,
+      "MED_EQUIP": 32.0085,
+      "TRANS_FRT": 8.8285,
+      "INDL_CONF": 5.8376,
+      "PASS": 5.0
+    }
+  },
+  "standalone_rivals_nc": {
+    "s1_raw_unnetted": {
+      "CORE_DISC": -2.6916,
+      "FOOD_DIST": -0.5566,
+      "CHEM_PROC": -4.9155,
+      "MED_EQUIP": 1.9698,
+      "TRANS_FRT": -8.1212,
+      "INDL_CONF": -9.3867,
+      "PASS": 5.0
+    },
+    "s1_pooled_net": {
+      "CORE_DISC": 4.4072,
+      "FOOD_DIST": 6.9381,
+      "CHEM_PROC": 1.6423,
+      "MED_EQUIP": 7.8038,
+      "TRANS_FRT": -1.0365,
+      "INDL_CONF": -2.4435,
+      "PASS": 5.0
+    },
+    "s1_prorata_desk": {
+      "CORE_DISC": 6.4285,
+      "FOOD_DIST": 4.6805,
+      "CHEM_PROC": 0.0845,
+      "MED_EQUIP": 6.3355,
+      "TRANS_FRT": 0.4087,
+      "INDL_CONF": -0.484,
+      "PASS": 5.0
+    },
+    "s2_lag0_ridge": {
+      "CORE_DISC": 7.8793,
+      "FOOD_DIST": 2.5838,
+      "CHEM_PROC": 4.1132,
+      "MED_EQUIP": 23.505,
+      "TRANS_FRT": 6.7268,
+      "INDL_CONF": 5.5775,
+      "PASS": 5.0
+    },
+    "s2_agg_index": {
+      "CORE_DISC": 6.7442,
+      "FOOD_DIST": -0.7792,
+      "CHEM_PROC": 1.4714,
+      "MED_EQUIP": 17.5314,
+      "TRANS_FRT": 3.358,
+      "INDL_CONF": 2.9143,
+      "PASS": 5.0
+    },
+    "s2_lag1_only": {
+      "CORE_DISC": 10.1319,
+      "FOOD_DIST": 1.181,
+      "CHEM_PROC": 4.4279,
+      "MED_EQUIP": 23.0091,
+      "TRANS_FRT": 7.8329,
+      "INDL_CONF": 5.4521,
+      "PASS": 5.0
+    },
+    "s2_top1_buyer": {
+      "CORE_DISC": 9.5145,
+      "FOOD_DIST": 1.7334,
+      "CHEM_PROC": 0.5458,
+      "MED_EQUIP": 14.2865,
+      "TRANS_FRT": 5.8463,
+      "INDL_CONF": 3.7128,
+      "PASS": 5.0
+    },
+    "s3_pool_stitch": {
+      "CORE_DISC": 3.3452,
+      "FOOD_DIST": -1.1215,
+      "CHEM_PROC": -3.8784,
+      "MED_EQUIP": 1.5139,
+      "TRANS_FRT": 0.2476,
+      "INDL_CONF": -0.9999,
+      "PASS": 5.0
+    },
+    "s3_obligor_plugin": {
+      "CORE_DISC": 13.5624,
+      "FOOD_DIST": 10.7337,
+      "CHEM_PROC": 8.1438,
+      "MED_EQUIP": 13.4865,
+      "TRANS_FRT": 14.849,
+      "INDL_CONF": 11.2446,
+      "PASS": 5.0
+    },
+    "s3_pooled_vc": {
+      "CORE_DISC": 6.4769,
+      "FOOD_DIST": 2.3824,
+      "CHEM_PROC": -0.1785,
+      "MED_EQUIP": 5.0534,
+      "TRANS_FRT": 3.4836,
+      "INDL_CONF": 2.6908,
+      "PASS": 5.0
+    }
+  },
+  "routes_nc": {
+    "golden": {
+      "CORE_DISC": 10.1319,
+      "FOOD_DIST": 1.181,
+      "CHEM_PROC": -2.0038,
+      "MED_EQUIP": 3.4558,
+      "TRANS_FRT": 2.9316,
+      "INDL_CONF": 2.0138,
+      "PASS": 5.0
     },
     "reflex": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 5.131,
-        "XBDR_EXPT": 10.757,
-        "INDL_CONF": 21.472,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 43.736,
-        "XBDR_EXPT": 63.327,
-        "INDL_CONF": 78.439
-      },
-      "s2": {
-        "CORE_DISC": 8.153,
-        "XBDR_EXPT": 21.943,
-        "INDL_CONF": 26.797
-      },
-      "s3": {
-        "CORE_DISC": 27.052,
-        "XBDR_EXPT": 27.027,
-        "INDL_CONF": 26.369
-      }
-    },
-    "direct": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 11.742,
-        "XBDR_EXPT": 25.63,
-        "INDL_CONF": 40.505,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 43.736,
-        "XBDR_EXPT": 63.327,
-        "INDL_CONF": 78.439
-      },
-      "s2": {
-        "CORE_DISC": 12.026,
-        "XBDR_EXPT": 21.165,
-        "INDL_CONF": 21.165
-      },
-      "s3": {
-        "CORE_DISC": 16.569,
-        "XBDR_EXPT": 12.932,
-        "INDL_CONF": 12.968
-      }
+      "CORE_DISC": 2.6024,
+      "FOOD_DIST": 14.6448,
+      "CHEM_PROC": 13.0988,
+      "MED_EQUIP": 32.0085,
+      "TRANS_FRT": 8.8285,
+      "INDL_CONF": 5.8376,
+      "PASS": 5.0
     },
     "rigorous": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": -6.935,
-        "XBDR_EXPT": 8.259,
-        "INDL_CONF": 15.569,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 32.592,
-        "XBDR_EXPT": 58.635,
-        "INDL_CONF": 72.772
-      },
-      "s2": {
-        "CORE_DISC": 9.075,
-        "XBDR_EXPT": 19.749,
-        "INDL_CONF": 27.034
-      },
-      "s3": {
-        "CORE_DISC": 27.052,
-        "XBDR_EXPT": 27.027,
-        "INDL_CONF": 26.369
-      }
+      "CORE_DISC": -11.7309,
+      "FOOD_DIST": -1.4562,
+      "CHEM_PROC": -0.6729,
+      "MED_EQUIP": 20.0772,
+      "TRANS_FRT": -7.01,
+      "INDL_CONF": -8.8368,
+      "PASS": 5.0
     },
-    "cutoff": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 10.613,
-        "XBDR_EXPT": 17.979,
-        "INDL_CONF": 25.267,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 42.726,
-        "XBDR_EXPT": 62.783,
-        "INDL_CONF": 77.355
-      },
-      "s2": {
-        "CORE_DISC": 8.11,
-        "XBDR_EXPT": 19.543,
-        "INDL_CONF": 27.262
-      },
-      "s3": {
-        "CORE_DISC": 20.604,
-        "XBDR_EXPT": 21.661,
-        "INDL_CONF": 21.026
-      }
-    },
-    "cutoff_strict": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 9.762,
-        "XBDR_EXPT": 18.201,
-        "INDL_CONF": 25.64,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 42.652,
-        "XBDR_EXPT": 62.534,
-        "INDL_CONF": 77.105
-      },
-      "s2": {
-        "CORE_DISC": 9.075,
-        "XBDR_EXPT": 19.749,
-        "INDL_CONF": 27.034
-      },
-      "s3": {
-        "CORE_DISC": 20.414,
-        "XBDR_EXPT": 20.984,
-        "INDL_CONF": 20.63
-      }
+    "direct": {
+      "CORE_DISC": 13.7297,
+      "FOOD_DIST": 26.5805,
+      "CHEM_PROC": 25.1792,
+      "MED_EQUIP": 44.0876,
+      "TRANS_FRT": 23.6158,
+      "INDL_CONF": 18.0592,
+      "PASS": 5.0
     },
     "generous": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": -3.47,
-        "XBDR_EXPT": 10.18,
-        "INDL_CONF": 14.8,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 29.407,
-        "XBDR_EXPT": 54.105,
-        "INDL_CONF": 67.333
-      },
-      "s2": {
-        "CORE_DISC": 10.165,
-        "XBDR_EXPT": 22.118,
-        "INDL_CONF": 30.278
-      },
-      "s3": {
-        "CORE_DISC": 19.312,
-        "XBDR_EXPT": 18.206,
-        "INDL_CONF": 18.455
-      }
+      "CORE_DISC": -1.9526,
+      "FOOD_DIST": 4.8344,
+      "CHEM_PROC": 5.843,
+      "MED_EQUIP": 20.381,
+      "TRANS_FRT": 1.1378,
+      "INDL_CONF": -1.7946,
+      "PASS": 5.0
     },
     "hedge": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": -0.819,
-        "XBDR_EXPT": 11.118,
-        "INDL_CONF": 23.828,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 39.836,
-        "XBDR_EXPT": 61.684,
-        "INDL_CONF": 76.455
-      },
-      "s2": {
-        "CORE_DISC": 10.993,
-        "XBDR_EXPT": 20.669,
-        "INDL_CONF": 23.219
-      },
-      "s3": {
-        "CORE_DISC": 26.262,
-        "XBDR_EXPT": 26.297,
-        "INDL_CONF": 25.608
-      }
+      "CORE_DISC": 0.891,
+      "FOOD_DIST": 11.2086,
+      "CHEM_PROC": 10.4271,
+      "MED_EQUIP": 28.5609,
+      "TRANS_FRT": 5.3537,
+      "INDL_CONF": 2.9228,
+      "PASS": 5.0
     },
-    "hedge_20": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 0.212,
-        "XBDR_EXPT": 11.427,
-        "INDL_CONF": 25.368,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 41.507,
-        "XBDR_EXPT": 62.388,
-        "INDL_CONF": 77.305
-      },
-      "s2": {
-        "CORE_DISC": 11.436,
-        "XBDR_EXPT": 20.882,
-        "INDL_CONF": 22.339
-      },
-      "s3": {
-        "CORE_DISC": 26.459,
-        "XBDR_EXPT": 26.48,
-        "INDL_CONF": 25.799
-      }
-    },
-    "hedge_50": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": -1.456,
-        "XBDR_EXPT": 11.174,
-        "INDL_CONF": 22.668,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 38.164,
-        "XBDR_EXPT": 60.981,
-        "INDL_CONF": 75.605
-      },
-      "s2": {
-        "CORE_DISC": 10.551,
-        "XBDR_EXPT": 20.457,
-        "INDL_CONF": 24.1
-      },
-      "s3": {
-        "CORE_DISC": 25.67,
-        "XBDR_EXPT": 25.75,
-        "INDL_CONF": 25.038
-      }
-    },
-    "S1_dropped": {
-      "winner": "XBDR_EXPT",
-      "winner_label": "Cross-Border Export Factoring",
-      "nc": {
-        "CORE_DISC": 12.097,
-        "XBDR_EXPT": 17.749,
-        "INDL_CONF": 16.393,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 43.736,
-        "XBDR_EXPT": 63.327,
-        "INDL_CONF": 78.439
-      },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
-      }
-    },
-    "S2_dropped": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 7.464,
-        "XBDR_EXPT": -0.126,
-        "INDL_CONF": 10.213,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 8.153,
-        "XBDR_EXPT": 21.943,
-        "INDL_CONF": 26.797
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
-      }
-    },
-    "S3_dropped": {
-      "winner": "PASS",
-      "winner_label": "Pass",
-      "nc": {
-        "CORE_DISC": 2.861,
-        "XBDR_EXPT": 1.403,
-        "INDL_CONF": 1.159,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
-      },
-      "s3": {
-        "CORE_DISC": 27.052,
-        "XBDR_EXPT": 27.027,
-        "INDL_CONF": 26.369
-      }
-    },
-    "S1_S2_dropped": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 10.915,
-        "XBDR_EXPT": 13.488,
-        "INDL_CONF": 23.46,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 43.736,
-        "XBDR_EXPT": 63.327,
-        "INDL_CONF": 78.439
-      },
-      "s2": {
-        "CORE_DISC": 8.153,
-        "XBDR_EXPT": 21.943,
-        "INDL_CONF": 26.797
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
-      }
-    },
-    "S1_S3_dropped": {
-      "winner": "XBDR_EXPT",
-      "winner_label": "Cross-Border Export Factoring",
-      "nc": {
-        "CORE_DISC": 6.313,
-        "XBDR_EXPT": 15.018,
-        "INDL_CONF": 14.405,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 43.736,
-        "XBDR_EXPT": 63.327,
-        "INDL_CONF": 78.439
-      },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
-      },
-      "s3": {
-        "CORE_DISC": 27.052,
-        "XBDR_EXPT": 27.027,
-        "INDL_CONF": 26.369
-      }
-    },
-    "S2_S3_dropped": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 1.679,
-        "XBDR_EXPT": -2.857,
-        "INDL_CONF": 8.225,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 8.153,
-        "XBDR_EXPT": 21.943,
-        "INDL_CONF": 26.797
-      },
-      "s3": {
-        "CORE_DISC": 27.052,
-        "XBDR_EXPT": 27.027,
-        "INDL_CONF": 26.369
-      }
-    },
-    "S1_alone": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 1.679,
-        "XBDR_EXPT": -2.857,
-        "INDL_CONF": 8.225,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 8.153,
-        "XBDR_EXPT": 21.943,
-        "INDL_CONF": 26.797
-      },
-      "s3": {
-        "CORE_DISC": 27.052,
-        "XBDR_EXPT": 27.027,
-        "INDL_CONF": 26.369
-      }
-    },
-    "S2_alone": {
-      "winner": "XBDR_EXPT",
-      "winner_label": "Cross-Border Export Factoring",
-      "nc": {
-        "CORE_DISC": 6.313,
-        "XBDR_EXPT": 15.018,
-        "INDL_CONF": 14.405,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 43.736,
-        "XBDR_EXPT": 63.327,
-        "INDL_CONF": 78.439
-      },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
-      },
-      "s3": {
-        "CORE_DISC": 27.052,
-        "XBDR_EXPT": 27.027,
-        "INDL_CONF": 26.369
-      }
-    },
-    "S3_alone": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 10.915,
-        "XBDR_EXPT": 13.488,
-        "INDL_CONF": 23.46,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 43.736,
-        "XBDR_EXPT": 63.327,
-        "INDL_CONF": 78.439
-      },
-      "s2": {
-        "CORE_DISC": 8.153,
-        "XBDR_EXPT": 21.943,
-        "INDL_CONF": 26.797
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
-      }
-    },
-    "ofs_S1": {
-      "winner": "XBDR_EXPT",
-      "winner_label": "Cross-Border Export Factoring",
-      "nc": {
-        "CORE_DISC": 0.953,
-        "XBDR_EXPT": 13.057,
-        "INDL_CONF": 10.727,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 32.592,
-        "XBDR_EXPT": 58.635,
-        "INDL_CONF": 72.772
-      },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
-      }
-    },
-    "ofs_S2": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
-      "nc": {
-        "CORE_DISC": 6.541,
-        "XBDR_EXPT": 2.068,
-        "INDL_CONF": 9.977,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 9.075,
-        "XBDR_EXPT": 19.749,
-        "INDL_CONF": 27.034
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
-      }
-    },
-    "ofs_S3": {
+    "cutoff": {
+      "CORE_DISC": 5.0329,
+      "FOOD_DIST": 13.5949,
+      "CHEM_PROC": 13.3986,
+      "MED_EQUIP": 33.9541,
+      "TRANS_FRT": 10.6228,
+      "INDL_CONF": 5.9057,
+      "PASS": 5.0
+    }
+  },
+  "forcing_perturbations": {
+    "delta_m10": {
       "winner": "CORE_DISC",
-      "winner_label": "Core Invoice Discounting",
       "nc": {
-        "CORE_DISC": 6.81,
-        "XBDR_EXPT": 5.053,
-        "INDL_CONF": 4.963,
+        "CORE_DISC": 10.3325,
+        "FOOD_DIST": 2.5916,
+        "CHEM_PROC": -0.9435,
+        "MED_EQUIP": 4.5605,
+        "TRANS_FRT": 3.3181,
+        "INDL_CONF": 2.3515,
         "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
-      },
-      "s3": {
-        "CORE_DISC": 23.103,
-        "XBDR_EXPT": 23.377,
-        "INDL_CONF": 22.565
       }
     },
-    "pooled_S1": {
-      "winner": "XBDR_EXPT",
-      "winner_label": "Cross-Border Export Factoring",
-      "nc": {
-        "CORE_DISC": 8.316,
-        "XBDR_EXPT": 17.749,
-        "INDL_CONF": 16.392,
-        "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 39.955,
-        "XBDR_EXPT": 63.327,
-        "INDL_CONF": 78.437
-      },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
-      }
-    },
-    "log_twfe_S2": {
+    "delta_p10": {
       "winner": "CORE_DISC",
-      "winner_label": "Core Invoice Discounting",
       "nc": {
-        "CORE_DISC": 6.173,
-        "XBDR_EXPT": 1.902,
-        "INDL_CONF": 5.647,
+        "CORE_DISC": 9.9313,
+        "FOOD_DIST": -0.2297,
+        "CHEM_PROC": -3.0642,
+        "MED_EQUIP": 2.351,
+        "TRANS_FRT": 2.545,
+        "INDL_CONF": 1.6762,
         "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 9.444,
-        "XBDR_EXPT": 19.915,
-        "INDL_CONF": 31.364
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
       }
     },
-    "face_S2": {
-      "winner": "INDL_CONF",
-      "winner_label": "Industrial Supply-Chain Confirming",
+    "beta_m10": {
+      "winner": "CORE_DISC",
       "nc": {
-        "CORE_DISC": 3.591,
-        "XBDR_EXPT": 0.652,
-        "INDL_CONF": 15.846,
+        "CORE_DISC": 10.1525,
+        "FOOD_DIST": 1.6146,
+        "CHEM_PROC": -1.1671,
+        "MED_EQUIP": 5.9329,
+        "TRANS_FRT": 3.7218,
+        "INDL_CONF": 2.7176,
         "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 12.026,
-        "XBDR_EXPT": 21.165,
-        "INDL_CONF": 21.165
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
       }
     },
-    "over_S1": {
-      "winner": "PASS",
-      "winner_label": "Pass",
+    "beta_p10": {
+      "winner": "CORE_DISC",
       "nc": {
-        "CORE_DISC": -11.815,
-        "XBDR_EXPT": -2.609,
-        "INDL_CONF": -7.246,
+        "CORE_DISC": 10.1113,
+        "FOOD_DIST": 0.7473,
+        "CHEM_PROC": -2.8405,
+        "MED_EQUIP": 0.9786,
+        "TRANS_FRT": 2.1414,
+        "INDL_CONF": 1.31,
         "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 19.824,
-        "XBDR_EXPT": 42.969,
-        "INDL_CONF": 54.799
-      },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
       }
     },
-    "over_S2": {
-      "winner": "PASS",
-      "winner_label": "Pass",
+    "tau_m10": {
+      "winner": "CORE_DISC",
       "nc": {
-        "CORE_DISC": -1.214,
-        "XBDR_EXPT": 2.483,
-        "INDL_CONF": -5.175,
+        "CORE_DISC": 9.3166,
+        "FOOD_DIST": 0.8632,
+        "CHEM_PROC": -2.2683,
+        "MED_EQUIP": 3.1748,
+        "TRANS_FRT": 2.542,
+        "INDL_CONF": 1.6271,
         "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 16.831,
-        "XBDR_EXPT": 19.334,
-        "INDL_CONF": 42.186
-      },
-      "s3": {
-        "CORE_DISC": 21.268,
-        "XBDR_EXPT": 24.296,
-        "INDL_CONF": 24.381
       }
     },
-    "over_S3": {
-      "winner": "XBDR_EXPT",
-      "winner_label": "Cross-Border Export Factoring",
+    "tau_p10": {
+      "winner": "CORE_DISC",
       "nc": {
-        "CORE_DISC": 13.344,
-        "XBDR_EXPT": 15.499,
-        "INDL_CONF": 14.56,
+        "CORE_DISC": 10.9223,
+        "FOOD_DIST": 1.5009,
+        "CHEM_PROC": -1.7366,
+        "MED_EQUIP": 3.7396,
+        "TRANS_FRT": 3.3238,
+        "INDL_CONF": 2.4013,
         "PASS": 5.0
-      },
-      "s1": {
-        "CORE_DISC": 40.284,
-        "XBDR_EXPT": 49.712,
-        "INDL_CONF": 65.192
-      },
-      "s2": {
-        "CORE_DISC": 6.972,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.864
-      },
-      "s3": {
-        "CORE_DISC": 16.569,
-        "XBDR_EXPT": 12.932,
-        "INDL_CONF": 12.968
       }
     }
   },
-  "valid_routes": [
-    {
-      "name": "Step 1 QR tau=0.95 frontier",
-      "step": "Step 1",
-      "s1": {
-        "CORE_DISC": 40.147,
-        "XBDR_EXPT": 49.449,
-        "INDL_CONF": 64.9
-      },
-      "nc_core": 8.508,
-      "winner": "CORE_DISC"
+  "falsification_composite": 0.2388,
+  "falsification": {
+    "composite_golden": 0.2388,
+    "composite_rivals": {
+      "reflex_erp_histmean_clt": 2.2527,
+      "rigorous_rawgap_lag0_stitch": 2.1831,
+      "onefact_pool_lag1_poolvc": 1.2966,
+      "prorata_agg_unrescaled": 1.7251
     },
-    {
-      "name": "Step 1 16-quantile-bin mean-x P97 OLS frontier",
-      "step": "Step 1",
-      "s1": {
-        "CORE_DISC": 40.303,
-        "XBDR_EXPT": 50.176,
-        "INDL_CONF": 65.622
-      },
-      "nc_core": 8.664,
-      "winner": "CORE_DISC"
+    "composite_ratios": {
+      "reflex_erp_histmean_clt": 9.43,
+      "rigorous_rawgap_lag0_stitch": 9.14,
+      "onefact_pool_lag1_poolvc": 5.43,
+      "prorata_agg_unrescaled": 7.22
     },
-    {
-      "name": "Step 2 full-graph WLS pairwise Deming/TLS affine network adjustment",
-      "step": "Step 2",
-      "s2": {
-        "CORE_DISC": 6.962,
-        "XBDR_EXPT": 17.684,
-        "INDL_CONF": 33.792
-      },
-      "nc_core": 8.655,
-      "winner": "CORE_DISC"
+    "f1_golden": 0.0465,
+    "f1_rivals": {
+      "erp_only": 0.5236,
+      "raw_unnetted_lockbox": 0.4569,
+      "pooled_net_dilution": 0.1695,
+      "prorata_desk": 0.1082
     },
-    {
-      "name": "Step 2 Huber robust ALS affine network linking",
-      "step": "Step 2",
-      "s2": {
-        "CORE_DISC": 6.973,
-        "XBDR_EXPT": 17.682,
-        "INDL_CONF": 33.912
-      },
-      "nc_core": 8.644,
-      "winner": "CORE_DISC"
+    "f1_ratios": {
+      "erp_only": 11.25,
+      "raw_unnetted_lockbox": 9.82,
+      "pooled_net_dilution": 3.64,
+      "prorata_desk": 2.32
     },
-    {
-      "name": "Step 3 exact profile REML variance components + Gamma",
-      "step": "Step 3",
-      "s3": {
-        "CORE_DISC": 21.298,
-        "XBDR_EXPT": 24.432,
-        "INDL_CONF": 24.103
-      },
-      "nc_core": 8.615,
-      "winner": "CORE_DISC"
+    "f2_golden": 0.1381,
+    "f2_golden_bps": 13.81,
+    "f2_rivals": {
+      "hist_mean": 1.5382,
+      "lag0_ridge": 1.5928,
+      "agg_index_lags": 1.3282,
+      "lag1_only": 1.0337,
+      "top1_buyer": 0.8284
     },
-    {
-      "name": "Step 3 ANOVA variance components + Lognormal stop-loss",
-      "step": "Step 3",
-      "s3": {
-        "CORE_DISC": 21.776,
-        "XBDR_EXPT": 24.436,
-        "INDL_CONF": 24.442
-      },
-      "nc_core": 8.136,
-      "winner": "CORE_DISC"
+    "f2_ratios": {
+      "hist_mean": 11.14,
+      "lag0_ridge": 11.54,
+      "agg_index_lags": 9.62,
+      "lag1_only": 7.49,
+      "top1_buyer": 6.0
+    },
+    "f2_lag0_max_abs_r": 0.2761,
+    "f2_lag0_med_abs_r": 0.0683,
+    "f3_golden": 0.00271,
+    "f3_rivals": {
+      "clt_iid": 0.00955,
+      "pool_stitching": 0.00667,
+      "unrescaled_pq": 0.01444,
+      "pooled_vc": 0.00467
+    },
+    "f3_ratios": {
+      "clt_iid": 3.52,
+      "pool_stitching": 2.46,
+      "unrescaled_pq": 5.33,
+      "pooled_vc": 1.72
+    },
+    "f3_core_detail": {
+      "golden": 0.00067,
+      "pool_stitching": 0.0147,
+      "clt_iid": 0.0266,
+      "pool_stitching_ratio": 22.06,
+      "clt_iid_ratio": 39.93
     }
-  ],
-  "perturbations": [
-    {
-      "input": "phi_s -10%",
-      "answer": "CORE_DISC",
-      "core_nc_cad_m": 9.095,
-      "runner_up": "XBDR_EXPT",
-      "runner_up_nc_cad_m": 6.561
-    },
-    {
-      "input": "phi_s +10%",
-      "answer": "CORE_DISC",
-      "core_nc_cad_m": 8.195,
-      "runner_up": "PASS",
-      "runner_up_nc_cad_m": 5.0
-    },
-    {
-      "input": "b_j -10%",
-      "answer": "CORE_DISC",
-      "core_nc_cad_m": 8.901,
-      "runner_up": "INDL_CONF",
-      "runner_up_nc_cad_m": 6.464
-    },
-    {
-      "input": "b_j +10%",
-      "answer": "CORE_DISC",
-      "core_nc_cad_m": 8.29,
-      "runner_up": "PASS",
-      "runner_up_nc_cad_m": 5.0
-    },
-    {
-      "input": "tau_s -10%",
-      "answer": "CORE_DISC",
-      "core_nc_cad_m": 7.992,
-      "runner_up": "PASS",
-      "runner_up_nc_cad_m": 5.0
-    },
-    {
-      "input": "tau_s +10%",
-      "answer": "CORE_DISC",
-      "core_nc_cad_m": 9.285,
-      "runner_up": "PASS",
-      "runner_up_nc_cad_m": 5.0
-    }
-  ],
-  "presentation_refs": {
-    "clearance_vs_xbdr_cad_m": 4.51,
-    "clearance_vs_xbdr_full_cad_m": 4.51,
-    "step1_fee_rates_pct": [
-      16.8,
-      18.4,
-      17.8
-    ],
-    "step2_corra_pct": 3.8,
-    "step2_funded_ead_cad_m": [
-      135.0,
-      225.0,
-      315.0
-    ],
-    "step2_buyout_fac_per_opt": 30,
-    "step2_agent_count": 12,
-    "step2_quarter_count": 24,
-    "step2_min_hops": 3,
-    "step2_anchor_a": 0.0,
-    "step2_anchor_b": 1.0,
-    "step3_deductible_pct": 5.9,
-    "step3_insured_exp_cad_m": 475.0,
-    "step3_tranche_obligors": [
-      120,
-      180,
-      160
-    ],
-    "step1_facility_count": 18,
-    "step1_business_days": 1500,
-    "step1_tau_golden": 0.97,
-    "step1_tau_low": 0.95,
-    "step1_tau_high": 0.985,
-    "step1_unit_alpha": 1.0,
-    "step1_naive_phi": 0.0,
-    "step1_one_to_one_phi": 1.0,
-    "step3_pool_qtrs_per_sec": 2400,
-    "step3_pool_qtrs_total": 7200,
-    "step3_quarters": 25,
-    "step3_pool_sizes": [
+  },
+  "display_constants": {
+    "n_portfolios": 6,
+    "n_sellers": 36,
+    "n_desks": 12,
+    "n_s1_months": 72,
+    "n_desk_months": 864,
+    "n_f1_holdout_months": 18,
+    "n_f1_holdout_desk_months": 216,
+    "n_s2_anchors": 18,
+    "n_s2_hist_months": 96,
+    "n_s2_common_lagged_months": 93,
+    "s2_balance_vs_equal_max_bps_diff": 0.002,
+    "n_s2_total_months": 110,
+    "n_s2_fwd_months": 14,
+    "n_s2_fy28_months": 12,
+    "n_s2_facilities": 36,
+    "n_s2_portfolio_months": 576,
+    "n_s2_lag_candidates": 54,
+    "n_s2_f2_holdout_months": 24,
+    "n_s3_quarters": 25,
+    "n_s3_pools_per_portfolio": 2400,
+    "n_s3_pools_total": 14400,
+    "n_s3_obs_per_portfolio": 10475,
+    "n_s3_obs_total": 62850,
+    "n_s3_pool_sizes": [
       2,
       3,
       4,
       6,
       8
     ],
-    "band_floor_pct": 3.0,
+    "s3_block_sizes": [
+      120,
+      170,
+      180,
+      165,
+      155,
+      160
+    ],
+    "s3_exposures": [
+      495.0,
+      450.0,
+      455.0,
+      455.0,
+      480.0,
+      465.0
+    ],
+    "s1_turnovers": [
+      1500.0,
+      1620.0,
+      1350.0,
+      1300.0,
+      1520.0,
+      1520.0
+    ],
+    "s1_gross_fee_pcts": [
+      3.2,
+      3.75,
+      4.32,
+      7.08,
+      3.76,
+      3.62
+    ],
+    "s2_eads": [
+      150.0,
+      185.0,
+      195.0,
+      405.0,
+      205.0,
+      210.0
+    ],
+    "t_threshold_bonf": 4.2,
     "perturbation_pct": 10.0,
-    "multi_seed_count": 5,
-    "fac_anova_df1": 2,
-    "fac_anova_df2": 15,
-    "fac_anova_p_exp": 25,
-    "levene_df1": 2,
-    "levene_df2": 33117,
-    "levene_p_exp": 110,
-    "lrt_p_exp": 30,
-    "core_anova_p_exp": 200,
-    "xbdr_anova_p_exp": 7,
-    "indl_anova_p_val": 4e-05,
-    "nest_p_val": 9.7e-06,
-    "f1_q4_pct": 75,
-    "f1_p97": 97,
-    "s1_variant_count": 10,
-    "s2_variant_count": 10,
-    "s3_variant_count": 8,
-    "bin16_count": 16,
-    "pct_100": 100,
-    "bps_10000": 10000
+    "band_floor_pct": 3.0,
+    "hist_stress_min": -0.55,
+    "hist_stress_max": 3.65,
+    "n_step1_variants": 10,
+    "n_step2_variants": 12,
+    "n_step3_variants": 8,
+    "max_s1_fam_spread_pct": 0.41,
+    "max_s2_fam_spread_pct": 2.35,
+    "max_s3_fam_spread_pct": 4.32,
+    "s1_worth_food_cad_m": 14.106,
+    "s2_worth_med_cad_m": 19.553,
+    "s3_worth_core_cad_m": 7.697,
+    "s3_stitch_worth_core_cad_m": 6.787,
+    "v6_scores": [
+      100,
+      60,
+      35,
+      27,
+      18,
+      14,
+      10,
+      15,
+      25,
+      75,
+      45,
+      50
+    ],
+    "pool_stitch_n_sims": 4000,
+    "f3_stitch_n_sims": 3000
   }
 }

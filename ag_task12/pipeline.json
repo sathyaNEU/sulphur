@@ -1,9 +1,9 @@
 {
   "task": "ag_task12",
   "architecture": 8,
-  "stage": 2,
-  "stage_name": "design",
-  "status": "DESIGN",
+  "stage": 5,
+  "stage_name": "ready",
+  "status": "READY",
   "domain": "banking-credit-financial-risk",
   "subdomain": "expected-credit-loss-provisioning",
   "analysis_type": "opportunity-sizing-decision",
@@ -13,7 +13,7 @@
   "score_target_max": 40,
   "updated": "2026-12-12",
   "prompt_rewritten": false,
-  "call": "Acquire Core Invoice Discounting (FY2027/28 net risk-adjusted economic contribution CAD 8.645M on cut pack / CAD 8.653M in core.py, clearing Laurentian's CAD 5.00M hurdle by CAD 3.645M); reject Cross-Border Export Factoring (CAD 4.135M), Industrial Supply-Chain Confirming (CAD 3.147M), and Pass.",
+  "call": "Acquire Core Invoice Discounting (FY2027/28 net risk-adjusted economic contribution CAD 10.132M, clearing Laurentian's CAD 5.00M hurdle by CAD 5.132M); reject Medical & Lab Supply Receivables (CAD 3.456M), Freight & Fleet Logistics Factoring (CAD 2.932M), Industrial Supply-Chain Confirming (CAD 2.014M), Agri-Food Wholesale Factoring (CAD 1.181M), Specialty Chemical Trade Factoring (-CAD 2.004M), and Pass.",
   "chain": [
     "missingness-measurement",
     "modeling",
@@ -21,34 +21,26 @@
     "uncertainty",
     "synthesis"
   ],
-  "core": "CORE PASS level 5 (0/800 Cartesian flips, min_clearance/spread=3.37x in core.py / 4.00x on cut pack [3.645M / 0.910M], 6/6 forcing perturbations PASS, 5/5 multi-seed Level 5 PASS, 0/6 cross-step leakage; reflex/rigorous/cutoff/generous=10/100, hedge=18/100; any 2 hard steps lost=35/100; 3 distinct single-drop wrong calls: S1->XBDR_EXPT, S2->INDL_CONF, S3->PASS; composite falsification rivals 3.9x-16.0x; Step 2 additive TWFE R^2=0.9928 yet F2 22.5 bps vs 6.7 bps = 3.3x and flips call to INDL_CONF)",
-  "precut": "PASS (2026-12-12, exit 0: 117 checks, 0 FAIL, 0 WARN)",
-  "effort": "PASS (2026-12-12, exit 0: quick 10.0, careful 10.0, thorough 100.0; level 5, 3/3 hard independent steps, 6/6 perturbations hold, note agrees)",
-  "tells": "PASS (2026-12-12, exit 0: 0 construction tells found)",
-  "voice_check": "PASS (2026-12-12, exit 0: 30/30 PASS, 0 FAIL, 0 WARN, 503 chars, longest sentence 30 words, what | size | xlsx)",
-  "leak": {
-    "verdict": "PASS",
-    "mechanical": "REVIEW (0 LEAK, 9 benign REVIEW lines; zero numeric figure collisions, metadata.json clean)",
-    "reader_pass": 1,
-    "reader_verdict": "NO LEAK (all 6 questions clean; all 9 REVIEW lines ruled harmless; Term Sheet Sec 3.2 and Sec 4 confirmed zero method hints)",
-    "report": "ag_task12/leak_check_report.md",
-    "date": "2026-12-12"
-  },
-  "figures_check": "PASS (2026-12-12, exit 0: 0 absent figures in submission.md)",
-  "steps_block": "PASS (2026-12-12, exit 0: 3 independent steps + Combine, 6 valid routes, 2 wrong approaches)",
-  "stump_block": "PASS (2026-12-12, exit 0: no v7 response on file yet)",
-  "containers": "PASS (2026-12-12, exit 0: 0 FAIL, 0 WARN across Term Sheet PDF, pro forma XLSX, golden XLSX, target.zip, golden.zip)",
-  "checks": "PASS (2026-12-12, exit 0: full Stage-3 assertion suite passed, 0 failures)",
-  "verify": "PASS (2026-12-12, exit 0: independent zero-generator-import verification matched target.zip, golden.zip, Calc 0 errors, and submission.md)",
-  "rebuild": "PASS (2026-12-12, exit 0: two consecutive builds byte-identical)",
-  "cut": "PASS (2026-12-12, exit 0: target.zip matches target/ byte for byte)",
-  "surface": "PASS (2026-12-12, exit 0: 0 promoted pairs across 50 builds, max surface sim 0.100 vs task34)",
-  "duplicate_check": "PASS (2026-12-12: guard.py validate 52 cards 0 invalid; guard.py check 0 BLOCK, max external driver sim 0.05 vs task6; skeleton.py check 0 BLOCK, severity none against every card/lineage/approved/client entry; 1 informational WARN skeleton.house_lesson on unsubmitted READY drafts task8 v20 and task29 v1)",
+  "core": "CORE PASS level 5 (0/960 Cartesian flips, min_clearance/spread=5.30x [5.132M / 0.968M], 6/6 forcing perturbations PASS, 5/5 consecutive seeds Level 5 PASS, 0/12 cross-step leakage; reflex=10/100, rigorous=14/100, cutoff=14/100, generous=18/100, hedge=27/100; any 2 hard steps lost=35/100; any 1 hard step lost=60/100; 3 distinct single-drop wrong calls: S1->FOOD_DIST, S2->MED_EQUIP, S3->PASS; S3 quarter-stratified pool stitching alone flips to PASS at CORE +3.35M; composite falsification rivals 5.4x-9.4x; all 3 golden estimators aligned to true DGP mean; cut-pack core parity max drift 0.0002%)",
+  "precut": "PASS (2026-12-12, exit 0: 0 FAIL, 0 WARN; all 14 semantic forks asserted in checks.py and effort.json measured)",
+  "effort": "PASS (2026-12-12, exit 0: v6 level 5, careful=10.0, two hard steps lost=35 <= 45, 0/15 hand-graded, 12 forcing family variants + 6 perturbations hold, note agrees)",
+  "tells": "PASS (2026-12-12, exit 0: 0 construction tells found on core.py and target.zip)",
+  "voice_check": "PASS (2026-12-12, exit 0: 30/30 PASS, 0 FAIL, 0 WARN, 519 bytes, longest sentence 33 words, what | report | xlsx)",
+  "leak": "PASS (2026-12-12: isolated leak-reader Pass 1 verdict NO LEAK across all 6 questions and all 5 mechanical REVIEW lines ruled harmless; 0 LEAK, zero method hints or candidate rankings)",
+  "determinism": "PASS (2026-12-12: determinism-judge Holistic Audit v6 determinism mode verdict DETERMINISTIC; 92 figures checked with all 24 primary figures exact to the cent, 0 unpinned forks across 24 forks & strongest rivals, 0/960 Cartesian flips at 5.30x clearance, 6/6 forcing PASS, 0 giveaways, Part D ALL 3 STEPS 100% CLEAR of OS-01..OS-55; prompt: none, input_files: none; all 4 FIX_NOW answer-block polish items applied to submission.md only while preserving frozen prompt.txt, target.zip, and golden.zip MD5s)",
+  "figures": "PASS (2026-12-12, exit 0: 391/391 figures in graded blocks matched in generator/figures.json, 0 absent)",
+  "steps": "PASS (2026-12-12, exit 0: 3 independent steps and Combine, each ending in Result; box: 6 valid routes, 2 wrong approaches)",
+  "stump": "PASS (2026-12-12, exit 0: no response on file yet for Architecture 8)",
+  "containers": "PASS (2026-12-12, exit 0: 0 FAIL, 0 WARN across target/, target.zip, golden/, and golden.zip)",
+  "duplicate_check": "PASS (2026-12-12: guard.py heart 0 BLOCK, guard.py surface exit 0, 5/5 registered personas exact match, 0/6 v8 pack house-template tells, guard.py audit-queue CLEAR READY; soft inflight WARN only vs BLOCKed task39 on leader_follower_spillover)",
+  "checks": "PASS (2026-12-12, exit 0: 57/57 assertions PASS including IG1-IG5, R1-R7, SF1-SF14, Pinning List, H29, realism sweep, distractor deletion invariance, Calc parity, 0 em dashes)",
+  "verify": "PASS (2026-12-12, exit 0: 100% independent zero-generator-import verification on target.zip, golden.zip, Calc formulas, dual PDF extraction, and submission.md)",
+  "rebuild": "PASS (2026-12-12, exit 0: two consecutive isolated scratch builds byte-identical)",
   "md5s": {
-    "prompt.txt": "19844f621a6c7fbb8c23b0e2eb75e026",
-    "target.zip": "a47fa11f00ac39c5386cb050a64514a4",
-    "golden.zip": "11c6a97981b7c3266edd6128ac38abd7",
-    "submission.md": "019e97c2c80027fdc04bc5fbf7a22fd9"
+    "prompt.txt": "62ae9cb4420ff75997d96203a1c2938d",
+    "target.zip": "86c5ed621a7bd89189cac98e363e160f",
+    "golden.zip": "90bb86d7da86f483a56d95e066dd1279",
+    "submission.md": "4481aeb16d2ecd843dfdd97fa410d3cb"
   },
   "runs": {
     "single_response": true,
@@ -59,7 +51,24 @@
     "void": []
   },
   "holistic": [],
-  "resume": "Architecture 7 triaged REDESIGN (0.60 holistic/counterfactual; R167 & R168 logged; Step 3 support_effect L135 2-for-2 undefeated): designing architecture 8 preserving undefeated Step 3 support_effect alongside two genuinely open zero-overlap hard steps and expanded multi-option buyout decoys.",
+  "resume": "Stage 5 READY (architecture 8): NO LEAK (isolated leak-reader) + DETERMINISTIC (determinism-judge, all 4 FIX_NOW submission.md polish items applied with frozen prompt/target/golden MD5s, Part D ALL 3 STEPS CLEAR of OS-01..OS-55), 391/391 figures, 0 FAIL across all gates, 0 FAIL / 0 WARN containers, CLEAR READY in audit-queue. Ready for author voice rewrite and platform upload.",
+  "v7_archived": {
+    "date": "2026-12-12",
+    "architecture": 7,
+    "runs": [
+      "runs/arch7_run1.md"
+    ],
+    "triage": "runs/arch7_triage.md",
+    "holistic": "runs/arch7_holistic_check_v6.md",
+    "triage_verdict": "REDESIGN (43.33 raw / 60.00 counterfactual; Step 3 support_effect L135 2-for-2 undefeated flipping call to PASS; Step 2 local_standards_linked_by_shared_raters cracked to 6dp as R167; Step 1 capacity_held_for_planned_use cracked via 2-component binding-mixture MLE defensible_alternative as R168)",
+    "holistic_verdict": "failed (score 2, mean 0.60, correctness passed, determinism pinned, must_fix 1 -> stump-architect: replace/harden Step 1 and Step 2 while keeping 2-for-2 undefeated Step 3 L135)",
+    "md5": {
+      "prompt.txt": "19844f621a6c7fbb8c23b0e2eb75e026",
+      "target.zip": "a47fa11f00ac39c5386cb050a64514a4",
+      "golden.zip": "11c6a97981b7c3266edd6128ac38abd7",
+      "submission.md": "019e97c2c80027fdc04bc5fbf7a22fd9"
+    }
+  },
   "v6_archived": {
     "date": "2026-12-12",
     "architecture": 6,
@@ -119,44 +128,5 @@
     "holistic": "runs/arch2_holistic_check_v6.md",
     "holistic_mean": 0.68,
     "verdict": "REDESIGN"
-  },
-  "judge": {
-    "mode": "determinism",
-    "pass": 1,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "correctness": "correct",
-    "figures_checked": 42,
-    "mismatches": 0,
-    "unpinned_forks": 0,
-    "giveaways": "none",
-    "gates_a_to_e": "PASS | PASS | PASS | PASS | PASS",
-    "part_d_closed_strategies": "ALL 3 STEPS CLEAR of OS-01..OS-55 (Step 2 local_standards_linked_by_shared_raters 100% clear of OS-49, OS-13, OS-52, OS-36; Term Sheet Sec 3.2 clean)",
-    "rivals_checked": "34 semantic forks + strongest rivals (pooled frontier phi=0.3249, Half-Normal SFA, additive TWFE, log-TWFE, Deming/RMA/OLS/LAD, REML/Beta/Lognormal/block bootstrap) + 800/800 Cartesian variants (0 flips, 3.79x-4.00x margin) + 6/6 forcing + 5/5 seeds",
-    "report": "ag_task12/determinism_check_report.md",
-    "md5": {
-      "prompt.txt": "19844f621a6c7fbb8c23b0e2eb75e026",
-      "target.zip": "a47fa11f00ac39c5386cb050a64514a4",
-      "golden.zip": "11c6a97981b7c3266edd6128ac38abd7",
-      "submission.md": "019e97c2c80027fdc04bc5fbf7a22fd9"
-    },
-    "date": "2026-12-12"
-  },
-  "v7_archived": {
-    "date": "2026-12-12",
-    "architecture": 7,
-    "runs": [
-      "runs/arch7_run1.md"
-    ],
-    "triage": "runs/arch7_triage.md",
-    "holistic": "runs/arch7_holistic_check_v6.md",
-    "triage_verdict": "REDESIGN (43.33 raw / 60.00 counterfactual; Step 3 support_effect L135 2-for-2 undefeated flipping call to PASS; Step 2 local_standards_linked_by_shared_raters cracked to 6dp as R167; Step 1 capacity_held_for_planned_use cracked via 2-component binding-mixture MLE defensible_alternative as R168)",
-    "holistic_verdict": "failed (score 2, mean 0.60, correctness passed, determinism pinned, must_fix 1 -> stump-architect: replace/harden Step 1 and Step 2 while keeping 2-for-2 undefeated Step 3 L135)",
-    "md5": {
-      "prompt.txt": "19844f621a6c7fbb8c23b0e2eb75e026",
-      "target.zip": "a47fa11f00ac39c5386cb050a64514a4",
-      "golden.zip": "11c6a97981b7c3266edd6128ac38abd7",
-      "submission.md": "019e97c2c80027fdc04bc5fbf7a22fd9"
-    }
   }
 }
