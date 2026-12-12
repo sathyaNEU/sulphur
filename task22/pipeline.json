@@ -1,368 +1,373 @@
 {
- "task": "task22",
- "status": "READY",
- "domain": "energy-systems-utilities",
- "subdomain": "grid-reliability-outage-analysis",
- "objective": "etl",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-12",
- "prompt_rewritten": false,
- "doctrine": "throughout",
- "call": "Exercise the GBP 12.00M synchronous-condenser call-off option in three of five core Winter 2027/28 operating periods: P08_Nov (Net VoLL GBP 15.96M), P10_Jan (GBP 15.41M), and P12_Mar (GBP 15.50M) for a total standby commitment of GBP 36.00M; leave P09_Dec (GBP 9.20M) and P11_Feb (GBP 6.46M) uncontracted; rejecting the inverted GBP 12.00M call (P09_Dec only) filed by both the direct raw route and the strongest standard route",
- "chain": "R1 420 HV corridors conformed to weekly sending-bus SCADA and 209 operating weeks mapped to exact calendar dates (exact foundation); R2 independent step 1 (hard, S1, 25): Winter 2027/28 HV corridor thermal-overload VoLL exposure E1 by period (GBP M); R3 independent step 2 (hard, S2, 25): Winter 2027/28 date-anchored non-corridor N-1 forced-outage VoLL exposure E2 under 30-year Met Office normal weather by period (GBP M); R4 independent step 3 (hard, S3, 25): Winter 2027/28 net ALS/FR interface reliability relief E3 after embedded DNO co-generator sag cascades by period (GBP M); R5 historical out-of-time validation F1/F2/F3; R6 recommendation (15): Winter 2027/28 synchronous-condenser call-off schedule",
- "architecture": 8,
- "loops": 0,
- "level": 5,
- "precut": {
-  "date": "2026-12-12",
-  "exit": 0,
-  "note": "PASS  task22: 118 checks, 0 FAIL, 0 WARN (Stage-3 full build: checks.py SF1-SF16 asserted, effort.py level 5 PASS, core.py CORE PASS level 5, construction_tells.py 0 FAIL / 0 WARN, voice-check.py 29/29 PASS)"
- },
- "core": {
-  "file": "generator/core.py",
+  "task": "task22",
+  "status": "READY",
+  "domain": "energy-systems-utilities",
+  "subdomain": "grid-reliability-outage-analysis",
+  "objective": "etl",
+  "stage": 5,
+  "stage_name": "ready",
+  "updated": "2026-12-12",
+  "prompt_rewritten": false,
+  "doctrine": "throughout",
+  "call": "Exercise the GBP 12.00M synchronous-condenser call-off option in three of five core Winter 2027/28 operating periods: P08_Nov (Net VoLL GBP 15.96M), P10_Jan (GBP 15.41M), and P12_Mar (GBP 15.50M) for a total standby commitment of GBP 36.00M; leave P09_Dec (GBP 9.20M) and P11_Feb (GBP 6.46M) uncontracted; rejecting the inverted GBP 12.00M call (P09_Dec only) filed by both the direct raw route and the strongest standard route",
+  "chain": "R1 420 HV corridors conformed to weekly sending-bus SCADA and 209 operating weeks mapped to exact calendar dates (exact foundation); R2 independent step 1 (hard, S1, 25): Winter 2027/28 HV corridor thermal-overload VoLL exposure E1 by period (GBP M); R3 independent step 2 (hard, S2, 25): Winter 2027/28 date-anchored non-corridor N-1 forced-outage VoLL exposure E2 under 30-year Met Office normal weather by period (GBP M); R4 independent step 3 (hard, S3, 25): Winter 2027/28 net ALS/FR interface reliability relief E3 after embedded DNO co-generator sag cascades by period (GBP M); R5 historical out-of-time validation F1/F2/F3; R6 recommendation (15): Winter 2027/28 synchronous-condenser call-off schedule",
   "architecture": 8,
-  "seed": 22801,
-  "exit": 0,
-  "corelib": "CORE PASS level 5  task22 architecture 8: Caledonian Grid Winter 2027/28 condenser call-off (seed 22801)",
-  "last_line": "CORE PASS level 5  task22 architecture 8: Caledonian Grid Winter 2027/28 condenser call-off (seed 22801)",
-  "profile": "pairs",
-  "steps": "3 all-hard independent steps, five graded period figures each: R1 S1 (HV corridor thermal-overload VoLL exposure E1, 25); R2 S2 (date-anchored non-corridor forced-outage VoLL exposure E2, 25); R3 S3 (net ALS/FR interface reliability relief E3 after DNO co-generator cascade, 25)",
-  "earns": "one hard step lost 75 (call holds with >=2x spread room under profile pairs); any two hard steps lost 35; any one stump fixed alone 35; reflex 10; rigorous 10; cutoff 10 (all 6 additional cutoff settings wrong); generous 15; hedge 20; 16 aligned variants and 3,375/3,375 Cartesian combinations hold the call; 5/5 multi-seed pass (22801..22805)"
- },
- "duplicate_check": {
-  "heart": "PASS (guard.py heart, 0 BLOCK, 0 WARN, max driver cosine 0.07, 2026-12-12)",
-  "skeleton": "PASS (skeleton.py check, 0 BLOCK, 0 WARN, severity none against every card, lineage entry, and client example; decision_form=reconciled_record_or_table, answer_pattern=no_single_correction_clears, lessons=customer_specific_response + calendar_grid_shift + experiment_reaches_one_reader, 0 closed strategies, 0 Fellow-ID reuse)",
-  "registered": "2026-12-12",
-  "surface": "PASS (guard.py surface, 50 builds / 49 pairs screened, 0 promoted, max surface=0.101, 0 unplanned people, 0/6 house-template tells, 2026-12-12)"
- },
- "leak": {
-  "verdict": "PASS",
-  "date": "2026-12-12",
-  "leak_py": "REVIEW (0 LEAK, 3 harmless REVIEW lines documented in DESIGN_NOTE.md Pre-ship check: PDF scope nouns, PDF Table 1 period weeks, operating_calendar_fy24_fy28.csv forward FY2027/28 dates; --asof 2027-05-10)",
-  "reader_pass": 2,
-  "reader": "PASS (0 leaks; Questions 1-6 clean; all 3 REVIEW lines ruled harmless after single-pass Section 6 trim and scotland_met_daily_1997_2027.csv chronological interleaving)",
-  "report": "task22/leak_check_report.md"
- },
- "judge": {
-  "mode": "determinism",
-  "pass": 2,
-  "verdict": "DETERMINISTIC",
-  "disposition": "APPROVE",
-  "correctness": "correct",
-  "figures_checked": 26,
-  "mismatches": 0,
-  "unpinned_forks": 0,
-  "giveaways": "none",
-  "rivals_checked": "22 forks + strongest rivals + independent 15x15x15 = 3,375 Cartesian grid (0/3,375 call flips, min margin 2.604 GBP M, margin-to-spread 7.34x to 14.83x)",
-  "report": "task22/determinism_check_report_pass2.md",
-  "md5": {
-   "prompt.txt": "ae6417d89c9cab376c42cf5fbaf1c8f9",
-   "target.zip": "a302952d00c5cf09d17bf2d7fe5d6f0b",
-   "golden.zip": "fe8c6cfcc751646828f5fa167f9c12e5",
-   "submission.md": "5a55aa5d2688b2154ac0f7a93e87653d"
+  "loops": 0,
+  "level": 5,
+  "precut": {
+    "date": "2026-12-12",
+    "exit": 0,
+    "note": "PASS  task22: 118 checks, 0 FAIL, 0 WARN (Stage-3 full build: checks.py SF1-SF16 asserted, effort.py level 5 PASS, core.py CORE PASS level 5, construction_tells.py 0 FAIL / 0 WARN, voice-check.py 29/29 PASS)"
   },
-  "date": "2026-12-12"
- },
- "paper_pair": 10.0,
- "effort": {
-  "rubric": "v6",
-  "quick": 10.0,
-  "careful": 10.0,
-  "thorough": 100.0,
-  "one_hard_step_lost": 75.0,
-  "two_hard_steps_lost": 35.0,
-  "largest_hint": "The 2024-2025 soft-transfer BSP pilot held distribution bus voltage steady below 0.05 pu via a bypass busbar and omitted live-fault G59/G99 voltage-sag trips on 196 embedded DNO co-generators (rescues R4 only, 1 of 6 results, 0% of step 3 under flat-average shortcut)"
- },
- "holistic": [
-  {
-   "date": "2026-12-11",
-   "architecture": 7,
-   "mode": "holistic",
-   "single_response": true,
-   "verdict": "passed",
-   "score": 5,
-   "run1_score": 0.35,
-   "run2_score": null,
-   "correctness": "passed",
-   "determinism": "pinned",
-   "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other+IF 10%; insight_type=none)",
-   "must_fix": [],
-   "report": "task22/runs/holistic_check_v6.md",
-   "note": "Holistic Audit v6 passed 5/5 (run1_score 0.35: Rec 0/15, Step 1 25/25, Step 2 0/25, Step 3 0/25, Other+IF 10/10; Run 2 omitted per No-output rule; 0/3,375 Cartesian flips; zero disagreement with run-triage SUBMIT verdict)"
-  }
- ],
- "runs": {
-  "files": [],
-  "single_response": true,
-  "run1": null,
-  "run2": null,
-  "average": null,
-  "route": null,
-  "history": [
-   {
-    "architecture": 7,
-    "recorded": "2026-12-11",
-    "single_response": true,
-    "file": "runs/v7_run1.md",
-    "triage_file": "runs/triage.md",
-    "holistic_file": "runs/holistic_check_v6.md",
-    "run1": null,
-    "run1_estimated": 35.0,
-    "holistic_run1": 35.0,
-    "run2": null,
-    "average": null,
-    "counterfactual_estimated": 35.0,
-    "spread": "run 1 lost 3 results (R4 step 2, R5 step 3, R6 recommendation; 12 of 18 step figures plus the call) to 2 deep classes (method_shortcut, unfinished_or_dismissed); spread across R4 and R5; hard steps missed: 2 of 3 (catches: 0)",
-    "first_wrong_step": {
-     "run1": "R4 (Independent step 2, S2) method_shortcut (L130): discarded substation_bus_flows_2021_2026.csv (23,568 rows) without empirical testing and fitted flow-blind Gamma/Ridge/LightGBM on unsigned |shift| under 50/50 bidirectional regime cancellation (0/6 in band, -30.6% to +59.2%); independently missed R5 (Independent step 3, S3) unfinished_or_dismissed (L131): discarded 82,279 non-survivor telemetry rows (8,534 early exits) and projected 1,942 Dec 2026 survivors with zero ongoing 2027 attrition (0/6 in band, +22.0% to +86.8%); landed Step 1 (6/6, reflex R152) and filed 0 MWh everywhere vs golden 1,390 MWh"
+  "core": {
+    "file": "generator/core.py",
+    "architecture": 8,
+    "seed": 22801,
+    "exit": 0,
+    "corelib": "CORE PASS level 5  task22 architecture 8: Caledonian Grid Winter 2027/28 condenser call-off (seed 22801)",
+    "last_line": "CORE PASS level 5  task22 architecture 8: Caledonian Grid Winter 2027/28 condenser call-off (seed 22801)",
+    "profile": "pairs",
+    "steps": "3 all-hard independent steps, five graded period figures each: R1 S1 (HV corridor thermal-overload VoLL exposure E1, 25); R2 S2 (date-anchored non-corridor forced-outage VoLL exposure E2, 25); R3 S3 (net ALS/FR interface reliability relief E3 after DNO co-generator cascade, 25)",
+    "earns": "one hard step lost 75 (call holds with >=2x spread room under profile pairs); any two hard steps lost 35; any one stump fixed alone 35; reflex 10; rigorous 10; cutoff 10 (all 6 additional cutoff settings wrong); generous 15; hedge 20; 16 aligned variants and 3,375/3,375 Cartesian combinations hold the call; 5/5 multi-seed pass (22801..22805)"
+  },
+  "duplicate_check": {
+    "heart": "PASS (guard.py heart, 0 BLOCK, 0 WARN, max driver cosine 0.07, 2026-12-12)",
+    "skeleton": "PASS (skeleton.py check, 0 BLOCK, 0 WARN, severity none against every card, lineage entry, and client example; decision_form=reconciled_record_or_table, answer_pattern=no_single_correction_clears, lessons=customer_specific_response + calendar_grid_shift + experiment_reaches_one_reader, 0 closed strategies, 0 Fellow-ID reuse)",
+    "registered": "2026-12-12",
+    "surface": "PASS (guard.py surface, 50 builds / 49 pairs screened, 0 promoted, max surface=0.101, 0 unplanned people, 0/6 house-template tells, 2026-12-12)"
+  },
+  "leak": {
+    "verdict": "PASS",
+    "date": "2026-12-12",
+    "leak_py": "REVIEW (0 LEAK, 3 harmless REVIEW lines documented in DESIGN_NOTE.md Pre-ship check: PDF scope nouns, PDF Table 1 period weeks, operating_calendar_fy24_fy28.csv forward FY2027/28 dates; --asof 2027-05-10)",
+    "reader_pass": 2,
+    "reader": "PASS (0 leaks; Questions 1-6 clean; all 3 REVIEW lines ruled harmless after single-pass Section 6 trim and scotland_met_daily_1997_2027.csv chronological interleaving)",
+    "report": "task22/leak_check_report.md"
+  },
+  "judge": {
+    "mode": "determinism",
+    "pass": 2,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "correctness": "correct",
+    "figures_checked": 26,
+    "mismatches": 0,
+    "unpinned_forks": 0,
+    "giveaways": "none",
+    "rivals_checked": "22 forks + strongest rivals + independent 15x15x15 = 3,375 Cartesian grid (0/3,375 call flips, min margin 2.604 GBP M, margin-to-spread 7.34x to 14.83x)",
+    "report": "task22/determinism_check_report_pass2.md",
+    "md5": {
+      "prompt.txt": "ae6417d89c9cab376c42cf5fbaf1c8f9",
+      "target.zip": "a302952d00c5cf09d17bf2d7fe5d6f0b",
+      "golden.zip": "fe8c6cfcc751646828f5fa167f9c12e5",
+      "submission.md": "5a55aa5d2688b2154ac0f7a93e87653d"
     },
-    "triage": "SUBMIT: Response 1 missed the call (0 MWh in all six zones vs golden 1,390 MWh across Biobio 480, Los Lagos 370, Valparaiso 540) and missed two independent hard steps (0/6 on Step 2, L130; 0/6 on Step 3, L131) for fair analytical reasons (0 catches, 0 surface risks, 0 determinism forks), scoring estimated 35.0/100 (counterfactual 35.0/100); Holistic Audit v6 passed 5/5 (run1_score 0.35, correctness passed, determinism pinned, must_fix none); Step 1 landed 6/6 as new reflex R152, leaving S2 and S3 necessary and insufficient. Stump block emitted into submission.md and verified PASS."
-   },
-   {
-    "architecture": 6,
-    "recorded": "2026-12-11",
+    "date": "2026-12-12"
+  },
+  "paper_pair": 10.0,
+  "effort": {
+    "rubric": "v6",
+    "quick": 10.0,
+    "careful": 10.0,
+    "thorough": 100.0,
+    "one_hard_step_lost": 75.0,
+    "two_hard_steps_lost": 35.0,
+    "largest_hint": "The 2024-2025 soft-transfer BSP pilot held distribution bus voltage steady below 0.05 pu via a bypass busbar and omitted live-fault G59/G99 voltage-sag trips on 196 embedded DNO co-generators (rescues R4 only, 1 of 6 results, 0% of step 3 under flat-average shortcut)"
+  },
+  "holistic": [
+    {
+      "date": "2026-12-11",
+      "architecture": 7,
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "passed",
+      "score": 5,
+      "run1_score": 0.35,
+      "run2_score": null,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other+IF 10%; insight_type=none)",
+      "must_fix": [],
+      "report": "task22/runs/holistic_check_v6.md",
+      "note": "Holistic Audit v6 passed 5/5 (run1_score 0.35: Rec 0/15, Step 1 25/25, Step 2 0/25, Step 3 0/25, Other+IF 10/10; Run 2 omitted per No-output rule; 0/3,375 Cartesian flips; zero disagreement with run-triage SUBMIT verdict)"
+    }
+  ],
+  "runs": {
+    "files": [],
     "single_response": true,
-    "file": "runs/v6_run1.md",
-    "triage_file": "runs/v6_triage.md",
-    "holistic_file": "runs/v6_holistic_check_v6.md",
-    "run1": null,
-    "run1_estimated": 75.0,
-    "holistic_run1": 74.0,
-    "run2": null,
-    "average": null,
-    "counterfactual_estimated": 75.0,
-    "spread": "run 1 lost 1 result (R5, 6 of 6 figures) to 1 deep class (method_shortcut); concentrated on R5; hard steps missed: 1 of 3 (catches: 0)",
-    "first_wrong_step": {
-     "run1": "R5 (Independent step 3, Step 3.3) method_shortcut: closed-interval truncation omitting 520,000 open spells + nationwide photocell pooling (scale 2,768.5 d) despite LRT 8,641.91 on 5 df; missed 6/6 on Step 3 (4.52, 6.69, 7.59, 4.22, 5.22, 6.77 vs 3.63, 7.46, 7.13, 2.96, 4.06, 8.15 GWh), while golden 1.88 to 2.17 GWh lot cushions preserved the exact 29-lot call"
-    },
-    "triage": "REDESIGN (architecture 6 spent): Response 1 landed the exact 29-lot call (3, 6, 6, 3, 4, 7), nailed Step 1 (6/6 in band within 0.37%, reflex R141) and Step 2 (6/6 exact to 0.0002 GWh, reflex R142), and cracked Step 3's core joint burn-hour MLE + per-lantern renewal simulation (reflex R143), missing only Step 3 via closed-only truncation + district pooling (loss L129). Holistic Audit v6 failed (score 2, mean 0.74, correctness passed, determinism pinned). Re-root to architecture 7 (/build task22 from 2)."
-   },
-   {
-    "architecture": 5,
-    "recorded": "2026-12-10",
-    "single_response": true,
-    "file": "runs/v5_run1.md",
-    "triage_file": "runs/v5_triage.md",
     "run1": null,
     "run2": null,
     "average": null,
-    "first_wrong_step": {
-     "run1": "R3 (Step 3, S3) Slatina's 2027 valve bypass: burden 2,090.27 against the golden 1,634.80 (+455.47 kCZK/km-yr, about +16,100 GJ of heat), flat across the response's three hydraulic variants (2,090.27 to 2,092.86), so the bypass figure sits near 38,600 to 39,800 GJ against the 20,300 to 25,038 band; Slatina filed runner-up over Kamenice; the class is not readable from the text, which never discusses valve bypass"
+    "route": null,
+    "history": [
+      {
+        "architecture": 7,
+        "recorded": "2026-12-11",
+        "single_response": true,
+        "file": "runs/v7_run1.md",
+        "triage_file": "runs/triage.md",
+        "holistic_file": "runs/holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 35.0,
+        "holistic_run1": 35.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 35.0,
+        "spread": "run 1 lost 3 results (R4 step 2, R5 step 3, R6 recommendation; 12 of 18 step figures plus the call) to 2 deep classes (method_shortcut, unfinished_or_dismissed); spread across R4 and R5; hard steps missed: 2 of 3 (catches: 0)",
+        "first_wrong_step": {
+          "run1": "R4 (Independent step 2, S2) method_shortcut (L130): discarded substation_bus_flows_2021_2026.csv (23,568 rows) without empirical testing and fitted flow-blind Gamma/Ridge/LightGBM on unsigned |shift| under 50/50 bidirectional regime cancellation (0/6 in band, -30.6% to +59.2%); independently missed R5 (Independent step 3, S3) unfinished_or_dismissed (L131): discarded 82,279 non-survivor telemetry rows (8,534 early exits) and projected 1,942 Dec 2026 survivors with zero ongoing 2027 attrition (0/6 in band, +22.0% to +86.8%); landed Step 1 (6/6, reflex R152) and filed 0 MWh everywhere vs golden 1,390 MWh"
+        },
+        "triage": "SUBMIT: Response 1 missed the call (0 MWh in all six zones vs golden 1,390 MWh across Biobio 480, Los Lagos 370, Valparaiso 540) and missed two independent hard steps (0/6 on Step 2, L130; 0/6 on Step 3, L131) for fair analytical reasons (0 catches, 0 surface risks, 0 determinism forks), scoring estimated 35.0/100 (counterfactual 35.0/100); Holistic Audit v6 passed 5/5 (run1_score 0.35, correctness passed, determinism pinned, must_fix none); Step 1 landed 6/6 as new reflex R152, leaving S2 and S3 necessary and insufficient. Stump block emitted into submission.md and verified PASS."
+      },
+      {
+        "architecture": 6,
+        "recorded": "2026-12-11",
+        "single_response": true,
+        "file": "runs/v6_run1.md",
+        "triage_file": "runs/v6_triage.md",
+        "holistic_file": "runs/v6_holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 75.0,
+        "holistic_run1": 74.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 75.0,
+        "spread": "run 1 lost 1 result (R5, 6 of 6 figures) to 1 deep class (method_shortcut); concentrated on R5; hard steps missed: 1 of 3 (catches: 0)",
+        "first_wrong_step": {
+          "run1": "R5 (Independent step 3, Step 3.3) method_shortcut: closed-interval truncation omitting 520,000 open spells + nationwide photocell pooling (scale 2,768.5 d) despite LRT 8,641.91 on 5 df; missed 6/6 on Step 3 (4.52, 6.69, 7.59, 4.22, 5.22, 6.77 vs 3.63, 7.46, 7.13, 2.96, 4.06, 8.15 GWh), while golden 1.88 to 2.17 GWh lot cushions preserved the exact 29-lot call"
+        },
+        "triage": "REDESIGN (architecture 6 spent): Response 1 landed the exact 29-lot call (3, 6, 6, 3, 4, 7), nailed Step 1 (6/6 in band within 0.37%, reflex R141) and Step 2 (6/6 exact to 0.0002 GWh, reflex R142), and cracked Step 3's core joint burn-hour MLE + per-lantern renewal simulation (reflex R143), missing only Step 3 via closed-only truncation + district pooling (loss L129). Holistic Audit v6 failed (score 2, mean 0.74, correctness passed, determinism pinned). Re-root to architecture 7 (/build task22 from 2)."
+      },
+      {
+        "architecture": 5,
+        "recorded": "2026-12-10",
+        "single_response": true,
+        "file": "runs/v5_run1.md",
+        "triage_file": "runs/v5_triage.md",
+        "run1": null,
+        "run2": null,
+        "average": null,
+        "first_wrong_step": {
+          "run1": "R3 (Step 3, S3) Slatina's 2027 valve bypass: burden 2,090.27 against the golden 1,634.80 (+455.47 kCZK/km-yr, about +16,100 GJ of heat), flat across the response's three hydraulic variants (2,090.27 to 2,092.86), so the bypass figure sits near 38,600 to 39,800 GJ against the 20,300 to 25,038 band; Slatina filed runner-up over Kamenice; the class is not readable from the text, which never discusses valve bypass"
+        },
+        "triage": "REDESIGN at the author's word (one hard step missed): the response awarded the golden's three loops and named Slatina runner-up over Kamenice; it made Step 1 (long-run climate normal, Bystrice 2,599.42) and Step 2 (low-temperature return pinch, Dolina 7,956.40 MWh in band), both checkable on the shipped held-out years, and missed Step 3 on Slatina and very likely Hradiste; score not supplied, about 60 on core.py's pricing; steps 1 and 2 recorded as reflexes R130 and R131; the response called its files working outputs, not a completed final submission"
+      },
+      {
+        "architecture": 4,
+        "recorded": "2026-12-09",
+        "single_response": true,
+        "file": "runs/arch4_run1_unfinished.md",
+        "run1": 57.5,
+        "run2": null,
+        "average": 57.5,
+        "first_wrong_step": {
+          "run1": "R5 (Step 3, S2) method_shortcut: took raw ledger F/XF customer-minutes at face value on all 12 circuits (0/12 in band), filing only ASH1 and MSF2"
+        },
+        "triage": "REDESIGN (unusable No output rollout + only 1 of 2 hard steps missed): Response 1 stopped before producing XLSX/CSV deliverables, yet cracked Step 1 (20/20 exact) and Step 2 (S1 recloser co-calling phase partition, 10/12 in band, exact 4-circuit call on independence check) unprompted, leaving only Step 3 (S2 first-call delay) at 57.5/100 >= 50. Re-rooting to architecture 5 (Level 5, 3 all-hard independent steps) in a fresh world."
+      },
+      {
+        "architecture": 2,
+        "recorded": "2026-11-13",
+        "run1": 49.0,
+        "run2": 46.0,
+        "average": 47.5,
+        "first_wrong_step": {
+          "run1": "R4 dismissed own evidence: 74 premises deducted as gas taken without authorization though it split 9 whole-load from 65 heating-season falls (L47); Lakeview 0.434 and out of Rule 1",
+          "run2": "R4 dismissed own evidence: 72 premises deducted though it named 16 whole-load or heating-only signatures (L47); Lakeview 0.264 and out of Rule 1; 603 changeouts against 668"
+        },
+        "triage": "none (returned at review before triage): both runs made every other priced judgment unprompted (R71 to R74), the Rule 2 set exact; one judgment carried the call",
+        "arch2": {
+          "subdomain": "distribution-losses-energy-balance",
+          "call": "Main replacement 2027-2029: Downtown, Lakeview, Old Town, Riverside and Sundquist; 2027 changeout: Elm Grove, Halvorsen, Lakeview, North End, Prairie Rose, Riverside and Sundquist",
+          "chain": "R1 each district's gas in and its corrector customers on one real-gas basis (four EVC-I station correctors and every customer corrector correct for pressure and temperature only); R2 the premises where gas was taken without authorization and their accounts, told from households away for the winter (May test) and dual-fuel heat pumps (cold-day response); R3 each district's leak loss share; R4 the main replacement set; R5 the gas taken without authorization by district; R6 the changeout set (reflex)",
+          "precut": {
+            "exit": 0,
+            "date": "2026-11-13",
+            "note": "on the retired spec; fails the spec of 2026-12-07"
+          },
+          "leak": {
+            "leak_py": "REVIEW (2026-11-13, --asof 2026-11-05: 12 REVIEW lines, each ruled harmless in the design note's Pre-ship check; no LEAK)",
+            "reader": "one isolated read on the redesigned pack (Sonnet, medium): no sentence hands over a priced step; its LEAK was the rules' thresholds and Rule 3's carve-out (the filed decision lines), ruled harmless (leak_check_report.md, Solver's-eye read); it read Schedule G-3's corrected volume as already at base conditions, the hurried reading R1 prices"
+          },
+          "duplicate_check": {
+            "heart": "WARN (strategy risk, driver near this slot's v2a, repeat.decision), 2026-11-13; weight, calibration, stump strategy, forcing event and context artifact redrawn at re-registration",
+            "nearest": "task4 arch 12, task4 v13, task9 v3 (skeleton severity none)"
+          },
+          "judge": {
+            "verdict": "DETERMINISTIC",
+            "disposition": "APPROVE",
+            "passes": "two on the redesign: the first cut, then once on the final cut after the prompt's 'any premises' and the rebates' numbering (no fix either time)",
+            "report": "task22/determinism_check_report.md"
+          },
+          "paper_pair": 14.0,
+          "effort": {
+            "quick": 7.0,
+            "careful": 14.0,
+            "thorough": 100.0,
+            "largest_hint": "Four of the station correctors and every customer corrector correct for pressure and temperature only; at 25 to 58 psig the gas is not an ideal gas (rescues R1, 1 of 6)"
+          }
+        }
+      },
+      {
+        "architecture": 1,
+        "recorded": "2026-11-12",
+        "run1": null,
+        "run2": null,
+        "average": null,
+        "first_wrong_step": {
+          "run1": "R4 near miss: APT-3's technical losses low (other demand by service-load shares), APT-3's residual 655.6 outside its band",
+          "run2": "R6 near miss: the bridge's non-technical part 0.008 outside its band"
+        },
+        "triage": "REDESIGN, architecture spent: both runs landed the call (CHL-2, APT-4, NTH-4, CHL-3) and all but one or two figures; every priced judgment made unprompted (runs/arch1_triage.md); scores not pasted",
+        "arch1": {
+          "call": "Sweep CHL-2, APT-4, NTH-4 and CHL-3 in 2027 (non-technical loss 1,310, 1,122, 700 and 699 MWh in the twelve months to September 2026, NTH-3 next at 503); 2027 technical losses 13,455 MWh on the fourteen feeders",
+          "chain": "R1 each feeder's energy in, metering gaps filled from the delivery point balance; R2 each feeder's customers and metered use with the switching log replayed on the network; R3 the unmetered lights' and own use's real consumption against what is billed; R4 each feeder's technical losses at the 2026 load positions; R5 each feeder's non-technical loss; R6 the line loss rise bridged; R7 the 2027 large loads' demand as a share of applied kW; R8 each feeder's 2027 technical losses; R9 the four feeders swept",
+          "precut": {
+            "exit": 0,
+            "date": "2026-11-12"
+          },
+          "leak": {
+            "leak_py": "REVIEW (2026-11-12, --asof 2026-11-05: 7 REVIEW lines ruled harmless, no LEAK)",
+            "reader": "two isolated reads: the first found the AMR meter split naming three of the four and the 2026 application numbering (both fixed in the generator); the second, on the final cut, no leak and no realism defect"
+          },
+          "duplicate_check": {
+            "heart": "WARN (overuse.forum, repeat.deliverables), 2026-11-12",
+            "nearest": "task13 v4"
+          },
+          "judge": {
+            "verdict": "DETERMINISTIC",
+            "disposition": "APPROVE",
+            "gate_h": "pass (one thing none; best hint one correction of three; first pass not cold, R7 re-priced Right gives pair 34.6)",
+            "report": "task22/determinism_check_report.md"
+          },
+          "paper_pair": 20.8,
+          "effort": {
+            "quick": 13.9,
+            "careful": 20.8,
+            "thorough": 100.0,
+            "largest_hint": "The GIS shows today's network; the switching log moved customers between feeders (rescues R2, 1 of 9)"
+          }
+        }
+      }
+    ]
+  },
+  "returned": [
+    {
+      "date": "2026-11-12",
+      "source": "triage",
+      "repair": "design",
+      "commit": ""
     },
-    "triage": "REDESIGN at the author's word (one hard step missed): the response awarded the golden's three loops and named Slatina runner-up over Kamenice; it made Step 1 (long-run climate normal, Bystrice 2,599.42) and Step 2 (low-temperature return pinch, Dolina 7,956.40 MWh in band), both checkable on the shipped held-out years, and missed Step 3 on Slatina and very likely Hradiste; score not supplied, about 60 on core.py's pricing; steps 1 and 2 recorded as reflexes R130 and R131; the response called its files working outputs, not a completed final submission"
-   },
-   {
-    "architecture": 4,
-    "recorded": "2026-12-09",
-    "single_response": true,
-    "file": "runs/arch4_run1_unfinished.md",
-    "run1": 57.5,
-    "run2": null,
-    "average": 57.5,
-    "first_wrong_step": {
-     "run1": "R5 (Step 3, S2) method_shortcut: took raw ledger F/XF customer-minutes at face value on all 12 circuits (0/12 in band), filing only ASH1 and MSF2"
-    },
-    "triage": "REDESIGN (unusable No output rollout + only 1 of 2 hard steps missed): Response 1 stopped before producing XLSX/CSV deliverables, yet cracked Step 1 (20/20 exact) and Step 2 (S1 recloser co-calling phase partition, 10/12 in band, exact 4-circuit call on independence check) unprompted, leaving only Step 3 (S2 first-call delay) at 57.5/100 >= 50. Re-rooting to architecture 5 (Level 5, 3 all-hard independent steps) in a fresh world."
-   },
-   {
-    "architecture": 2,
-    "recorded": "2026-11-13",
-    "run1": 49.0,
-    "run2": 46.0,
-    "average": 47.5,
-    "first_wrong_step": {
-     "run1": "R4 dismissed own evidence: 74 premises deducted as gas taken without authorization though it split 9 whole-load from 65 heating-season falls (L47); Lakeview 0.434 and out of Rule 1",
-     "run2": "R4 dismissed own evidence: 72 premises deducted though it named 16 whole-load or heating-only signatures (L47); Lakeview 0.264 and out of Rule 1; 603 changeouts against 668"
-    },
-    "triage": "none (returned at review before triage): both runs made every other priced judgment unprompted (R71 to R74), the Rule 2 set exact; one judgment carried the call",
-    "arch2": {
-     "subdomain": "distribution-losses-energy-balance",
-     "call": "Main replacement 2027-2029: Downtown, Lakeview, Old Town, Riverside and Sundquist; 2027 changeout: Elm Grove, Halvorsen, Lakeview, North End, Prairie Rose, Riverside and Sundquist",
-     "chain": "R1 each district's gas in and its corrector customers on one real-gas basis (four EVC-I station correctors and every customer corrector correct for pressure and temperature only); R2 the premises where gas was taken without authorization and their accounts, told from households away for the winter (May test) and dual-fuel heat pumps (cold-day response); R3 each district's leak loss share; R4 the main replacement set; R5 the gas taken without authorization by district; R6 the changeout set (reflex)",
-     "precut": {
-      "exit": 0,
+    {
       "date": "2026-11-13",
-      "note": "on the retired spec; fails the spec of 2026-12-07"
-     },
-     "leak": {
-      "leak_py": "REVIEW (2026-11-13, --asof 2026-11-05: 12 REVIEW lines, each ruled harmless in the design note's Pre-ship check; no LEAK)",
-      "reader": "one isolated read on the redesigned pack (Sonnet, medium): no sentence hands over a priced step; its LEAK was the rules' thresholds and Rule 3's carve-out (the filed decision lines), ruled harmless (leak_check_report.md, Solver's-eye read); it read Schedule G-3's corrected volume as already at base conditions, the hurried reading R1 prices"
-     },
-     "duplicate_check": {
-      "heart": "WARN (strategy risk, driver near this slot's v2a, repeat.decision), 2026-11-13; weight, calibration, stump strategy, forcing event and context artifact redrawn at re-registration",
-      "nearest": "task4 arch 12, task4 v13, task9 v3 (skeleton severity none)"
-     },
-     "judge": {
-      "verdict": "DETERMINISTIC",
-      "disposition": "APPROVE",
-      "passes": "two on the redesign: the first cut, then once on the final cut after the prompt's 'any premises' and the rebates' numbering (no fix either time)",
-      "report": "task22/determinism_check_report.md"
-     },
-     "paper_pair": 14.0,
-     "effort": {
-      "quick": 7.0,
-      "careful": 14.0,
-      "thorough": 100.0,
-      "largest_hint": "Four of the station correctors and every customer corrector correct for pressure and temperature only; at 25 to 58 psig the gas is not an ideal gas (rescues R1, 1 of 6)"
-     }
-    }
-   },
-   {
-    "architecture": 1,
-    "recorded": "2026-11-12",
-    "run1": null,
-    "run2": null,
-    "average": null,
-    "first_wrong_step": {
-     "run1": "R4 near miss: APT-3's technical losses low (other demand by service-load shares), APT-3's residual 655.6 outside its band",
-     "run2": "R6 near miss: the bridge's non-technical part 0.008 outside its band"
+      "source": "review",
+      "repair": "design",
+      "commit": "",
+      "note": "reward 71.0, stumped type match failed: the call rested on the unauthorized-use screen alone; golden fixes: premise 3135379 a furnace tap, the step 4 count, premises against accounts"
     },
-    "triage": "REDESIGN, architecture spent: both runs landed the call (CHL-2, APT-4, NTH-4, CHL-3) and all but one or two figures; every priced judgment made unprompted (runs/arch1_triage.md); scores not pasted",
-    "arch1": {
-     "call": "Sweep CHL-2, APT-4, NTH-4 and CHL-3 in 2027 (non-technical loss 1,310, 1,122, 700 and 699 MWh in the twelve months to September 2026, NTH-3 next at 503); 2027 technical losses 13,455 MWh on the fourteen feeders",
-     "chain": "R1 each feeder's energy in, metering gaps filled from the delivery point balance; R2 each feeder's customers and metered use with the switching log replayed on the network; R3 the unmetered lights' and own use's real consumption against what is billed; R4 each feeder's technical losses at the 2026 load positions; R5 each feeder's non-technical loss; R6 the line loss rise bridged; R7 the 2027 large loads' demand as a share of applied kW; R8 each feeder's 2027 technical losses; R9 the four feeders swept",
-     "precut": {
-      "exit": 0,
-      "date": "2026-11-12"
-     },
-     "leak": {
-      "leak_py": "REVIEW (2026-11-12, --asof 2026-11-05: 7 REVIEW lines ruled harmless, no LEAK)",
-      "reader": "two isolated reads: the first found the AMR meter split naming three of the four and the 2026 application numbering (both fixed in the generator); the second, on the final cut, no leak and no realism defect"
-     },
-     "duplicate_check": {
-      "heart": "WARN (overuse.forum, repeat.deliverables), 2026-11-12",
-      "nearest": "task13 v4"
-     },
-     "judge": {
-      "verdict": "DETERMINISTIC",
-      "disposition": "APPROVE",
-      "gate_h": "pass (one thing none; best hint one correction of three; first pass not cold, R7 re-priced Right gives pair 34.6)",
-      "report": "task22/determinism_check_report.md"
-     },
-     "paper_pair": 20.8,
-     "effort": {
-      "quick": 13.9,
-      "careful": 20.8,
-      "thorough": 100.0,
-      "largest_hint": "The GIS shows today's network; the switching log moved customers between feeders (rescues R2, 1 of 9)"
-     }
+    {
+      "date": "2026-12-08",
+      "source": "spec",
+      "repair": "design",
+      "commit": "",
+      "note": "Batch 5 (2026-12-07): every unapproved build re-rooted to three or more independent steps, two hard; the READY cut of 2026-11-13 fails precut, effort and the steps gate"
+    },
+    {
+      "date": "2026-12-08",
+      "source": "architect",
+      "repair": "redraw",
+      "commit": "",
+      "note": "architecture 3 (same world, three Schedule B lines: meters, gas taken without authorization, repaired leaks) reached corelib CORE PASS level 4 at seed 22083 and was withdrawn at the architect's Part D audit: the repaired-leak step is a catch (a simple walk-back on the district balance cannot be rejected in three of four graded districts and files the golden's call), so the world carries one hard step and a run that deducts every fall keeps 57.5; DESIGN_NOTE.md Tried and rejected, 2026-12-08"
+    },
+    {
+      "date": "2026-12-08",
+      "source": "architect",
+      "repair": "redraw",
+      "commit": "",
+      "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
+    },
+    {
+      "date": "2026-12-10",
+      "source": "triage",
+      "repair": "design",
+      "commit": "",
+      "note": "architecture 5 response 1 made two of three hard steps (Steps 1 and 2); the author asked for a level-up; runs/v5_triage.md"
+    },
+    {
+      "date": "2026-12-11",
+      "source": "architect",
+      "repair": "redraw",
+      "commit": "",
+      "note": "architecture 5 spent after its single-response run (one hard step missed, about 60: steps 1 and 2 were fitted and back-tested on shipped held-out years, R130 and R131); re-rooted to architecture 6 in a new world (an electricity operator's 2027 commercial-loss cover) with a new decision form (count to standard) and three new lessons; core proved at level 5; its pack, goldens, blocks, checks.py, effort.json, leak and judge records are architecture 5's and are dead"
+    },
+    {
+      "date": "2026-12-11",
+      "source": "triage",
+      "repair": "design",
+      "commit": "",
+      "note": "architecture 6 response 1 landed the 29-lot call and nailed Steps 1 (R141) and 2 (R142) plus Step 3's core joint burn-hour MLE + MC renewal structure (R143), missing only Step 3 via closed-interval truncation + district pooling (L129); estimated 75.0 (Holistic Audit v6 failed, score 2, mean 0.74, correctness passed, determinism pinned); route REDESIGN (/build task22 from 2, re-root to architecture 7); runs/triage.md and runs/holistic_check_v6.md"
+    },
+    {
+      "date": "2026-12-11",
+      "source": "architect",
+      "repair": "redraw",
+      "commit": "",
+      "note": "architecture 7 drawn on a fresh Chilean bulk-transmission grid reliability world (Red Austral de Transmision S.A., RS-2027 mandatory N-1 standby reserve certification across six zones, seed 22701): three independent all-hard steps built on undefeated Dec 2026 frontier losses L123 (immortal-time staggered ACPU protection), L127+customer_specific_response (opposing-sign bidirectional corridor flow cancellation), and L124/L125 (ongoing industrial FFR roster attrition); CORE PASS level 5 (35/35 PASS, 0/3,375 Cartesian flips); dead architecture 6 build artifacts removed (runs/ preserved)"
+    },
+    {
+      "date": "2026-12-12",
+      "source": "architect",
+      "repair": "redraw",
+      "commit": "",
+      "note": "architecture 7 retired before submission after 2026-12-11 closed-strategy and house-template audit (Step 1 OS-21 immortal time cracked by Run 1 as R152, Step 3 OS-03 survivorship attrition repeating approved ag_task5 v5, and 5/6 house-template tells); re-rooted to architecture 8 (Caledonian Grid Transmission Ltd, Scotland, GBP, Winter 2027/28 synchronous-condenser call-off across 5 four-week operating periods P08_Nov..P12_Mar, seed 22801) carrying forward only proven open Step 2 (customer_specific_response) alongside two virgin open lessons (calendar_grid_shift and experiment_reaches_one_reader), 0 closed strategies, 0 Fellow-ID reuse, 0/6 house-template tells; CORE PASS level 5 (35/35 PASS, 0 WARN across 5/5 seeds 22801..22805, 0/3,375 Cartesian flips)"
     }
-   }
-  ]
- },
- "returned": [
-  {
-   "date": "2026-11-12",
-   "source": "triage",
-   "repair": "design",
-   "commit": ""
+  ],
+  "resume": "Author voice rewrite on prompt.txt (voice-check.py --rewrite), then upload target.zip, golden.zip, and submission.md blocks to platform for Response 1",
+  "approved": null,
+  "submitted": null,
+  "portal": {
+    "status": "sent back for fixes",
+    "date": "2026-11-13",
+    "note": "version 13, reward 71.0, stumped failed, stumped type match failed, determinism and solution passed (runs/arch2_review_2026-11-13.md)"
   },
-  {
-   "date": "2026-11-13",
-   "source": "review",
-   "repair": "design",
-   "commit": "",
-   "note": "reward 71.0, stumped type match failed: the call rested on the unauthorized-use screen alone; golden fixes: premise 3135379 a furnace tap, the step 4 count, premises against accounts"
+  "redraw": {
+    "date": "2026-12-12",
+    "decision": "architecture 7 retired before submission after 2026-12-11 closed-strategy and house-template audit (OS-21 immortal time, OS-03 survivorship, 5/6 house-template tells); architecture 8 moves to Caledonian Grid Transmission Ltd (Scotland, GBP, Winter 2027/28 synchronous-condenser call-off across 5 four-week operating periods P08_Nov..P12_Mar, seed 22801) built strictly on three genuinely open lessons (customer_specific_response, calendar_grid_shift, experiment_reaches_one_reader) with 0 closed strategies, 0 Fellow-ID reuse, and 0/6 house-template tells",
+    "hard_step_test": "every hard step defeats a 90-minute JAX/SciPy in-file model passing its own diagnostics: flow-blind corridor FE panel under 50/50 bidirectional cancellation (L130, 0/5), 52-week operating-week FE weather model under -2 to -6 day 52/53-week drift (L120/N20, 0/5), and balanced 2,240-trial soft-transfer BSP pilot omitting Reader 2 DNO embedded co-generator voltage-sag cascades (L107/L92, 0/5)"
   },
-  {
-   "date": "2026-12-08",
-   "source": "spec",
-   "repair": "design",
-   "commit": "",
-   "note": "Batch 5 (2026-12-07): every unapproved build re-rooted to three or more independent steps, two hard; the READY cut of 2026-11-13 fails precut, effort and the steps gate"
+  "gates": {
+    "date": "2026-12-12",
+    "command": "python3 .claude/skills/build-pipeline/gates.py task22 --full",
+    "summary": "PASS task22: 15 gates, 0 FAIL, 1 WARN (leak REVIEW, 0 LEAK)",
+    "precut": "PASS (exit 0)",
+    "effort": "PASS (exit 0, level 5, quick 10.0, careful 10.0, thorough 100.0, 2-step lost 35)",
+    "tells": "PASS (exit 0, 0 construction tells)",
+    "voice": "PASS (exit 0, 29/29)",
+    "leak": "WARN (exit 1, 0 LEAK, 3 harmless REVIEW lines ruled harmless by Pass-2 leak-reader)",
+    "figures": "PASS (exit 0, 0 absent figures)",
+    "stump": "PASS (exit 0)",
+    "steps": "PASS (exit 0, 3 independent steps + Combine, 5 valid routes, 2 wrong approaches)",
+    "containers": "PASS (exit 0, 0 FAIL, 0 WARN)",
+    "heart": "PASS (exit 0, max cosine 0.07)",
+    "surface": "PASS (exit 0, 0 promoted, max surface 0.101, 0 unplanned people, 0/6 house-template tells)",
+    "checks": "PASS (exit 0, all IG1-IG5, R1-R7, SF1-SF16, 3,375 Cartesian, LibreOffice Calc 0 errors)",
+    "verify": "PASS (exit 0, 100% independent verifier with zero generator imports)",
+    "rebuild": "PASS (exit 0, 2 consecutive byte-identical rebuilds)",
+    "cut": "PASS (exit 0, target.zip matches target/ byte-for-byte)",
+    "md5": {
+      "target.zip": "a302952d00c5cf09d17bf2d7fe5d6f0b",
+      "golden.zip": "fe8c6cfcc751646828f5fa167f9c12e5",
+      "prompt.txt": "3c361ac422e02d6b657d5028c79a3ea6",
+      "submission.md": "5a55aa5d2688b2154ac0f7a93e87653d",
+      "metadata.json": "4a625f2d806abf24b92cf91fb3adbffc",
+      "figures.json": "b7a6b0138d24bbbf80ed05c7c411d119",
+      "effort.json": "87d5deac5cb3814249341acb7aa019a3"
+    }
   },
-  {
-   "date": "2026-12-08",
-   "source": "architect",
-   "repair": "redraw",
-   "commit": "",
-   "note": "architecture 3 (same world, three Schedule B lines: meters, gas taken without authorization, repaired leaks) reached corelib CORE PASS level 4 at seed 22083 and was withdrawn at the architect's Part D audit: the repaired-leak step is a catch (a simple walk-back on the district balance cannot be rejected in three of four graded districts and files the golden's call), so the world carries one hard step and a run that deducts every fall keeps 57.5; DESIGN_NOTE.md Tried and rejected, 2026-12-08"
-  },
-  {
-   "date": "2026-12-08",
-   "source": "architect",
-   "repair": "redraw",
-   "commit": "",
-   "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
-  },
-  {
-   "date": "2026-12-10",
-   "source": "triage",
-   "repair": "design",
-   "commit": "",
-   "note": "architecture 5 response 1 made two of three hard steps (Steps 1 and 2); the author asked for a level-up; runs/v5_triage.md"
-  },
-  {
-   "date": "2026-12-11",
-   "source": "architect",
-   "repair": "redraw",
-   "commit": "",
-   "note": "architecture 5 spent after its single-response run (one hard step missed, about 60: steps 1 and 2 were fitted and back-tested on shipped held-out years, R130 and R131); re-rooted to architecture 6 in a new world (an electricity operator's 2027 commercial-loss cover) with a new decision form (count to standard) and three new lessons; core proved at level 5; its pack, goldens, blocks, checks.py, effort.json, leak and judge records are architecture 5's and are dead"
-  },
-  {
-   "date": "2026-12-11",
-   "source": "triage",
-   "repair": "design",
-   "commit": "",
-   "note": "architecture 6 response 1 landed the 29-lot call and nailed Steps 1 (R141) and 2 (R142) plus Step 3's core joint burn-hour MLE + MC renewal structure (R143), missing only Step 3 via closed-interval truncation + district pooling (L129); estimated 75.0 (Holistic Audit v6 failed, score 2, mean 0.74, correctness passed, determinism pinned); route REDESIGN (/build task22 from 2, re-root to architecture 7); runs/triage.md and runs/holistic_check_v6.md"
-  },
-  {
-   "date": "2026-12-11",
-   "source": "architect",
-   "repair": "redraw",
-   "commit": "",
-   "note": "architecture 7 drawn on a fresh Chilean bulk-transmission grid reliability world (Red Austral de Transmision S.A., RS-2027 mandatory N-1 standby reserve certification across six zones, seed 22701): three independent all-hard steps built on undefeated Dec 2026 frontier losses L123 (immortal-time staggered ACPU protection), L127+customer_specific_response (opposing-sign bidirectional corridor flow cancellation), and L124/L125 (ongoing industrial FFR roster attrition); CORE PASS level 5 (35/35 PASS, 0/3,375 Cartesian flips); dead architecture 6 build artifacts removed (runs/ preserved)"
-  },
-  {
-   "date": "2026-12-12",
-   "source": "architect",
-   "repair": "redraw",
-   "commit": "",
-   "note": "architecture 7 retired before submission after 2026-12-11 closed-strategy and house-template audit (Step 1 OS-21 immortal time cracked by Run 1 as R152, Step 3 OS-03 survivorship attrition repeating approved ag_task5 v5, and 5/6 house-template tells); re-rooted to architecture 8 (Caledonian Grid Transmission Ltd, Scotland, GBP, Winter 2027/28 synchronous-condenser call-off across 5 four-week operating periods P08_Nov..P12_Mar, seed 22801) carrying forward only proven open Step 2 (customer_specific_response) alongside two virgin open lessons (calendar_grid_shift and experiment_reaches_one_reader), 0 closed strategies, 0 Fellow-ID reuse, 0/6 house-template tells; CORE PASS level 5 (35/35 PASS, 0 WARN across 5/5 seeds 22801..22805, 0/3,375 Cartesian flips)"
+  "v4_hardened": true,
+  "prompt_tightened_2026_12_12": {
+    "prompt_md5": "3c361ac422e02d6b657d5028c79a3ea6",
+    "chars": 435,
+    "note": "Tightened prompt.txt on platform 9-signal templating / AI-writing feedback (all operational pins verified intact in governing PDF; target.zip, golden.zip, and submission.md unchanged)."
   }
- ],
- "resume": "Author voice rewrite on prompt.txt (voice-check.py --rewrite), then upload target.zip, golden.zip, and submission.md blocks to platform for Response 1",
- "approved": null,
- "submitted": null,
- "portal": {
-  "status": "sent back for fixes",
-  "date": "2026-11-13",
-  "note": "version 13, reward 71.0, stumped failed, stumped type match failed, determinism and solution passed (runs/arch2_review_2026-11-13.md)"
- },
- "redraw": {
-  "date": "2026-12-12",
-  "decision": "architecture 7 retired before submission after 2026-12-11 closed-strategy and house-template audit (OS-21 immortal time, OS-03 survivorship, 5/6 house-template tells); architecture 8 moves to Caledonian Grid Transmission Ltd (Scotland, GBP, Winter 2027/28 synchronous-condenser call-off across 5 four-week operating periods P08_Nov..P12_Mar, seed 22801) built strictly on three genuinely open lessons (customer_specific_response, calendar_grid_shift, experiment_reaches_one_reader) with 0 closed strategies, 0 Fellow-ID reuse, and 0/6 house-template tells",
-  "hard_step_test": "every hard step defeats a 90-minute JAX/SciPy in-file model passing its own diagnostics: flow-blind corridor FE panel under 50/50 bidirectional cancellation (L130, 0/5), 52-week operating-week FE weather model under -2 to -6 day 52/53-week drift (L120/N20, 0/5), and balanced 2,240-trial soft-transfer BSP pilot omitting Reader 2 DNO embedded co-generator voltage-sag cascades (L107/L92, 0/5)"
- },
- "gates": {
-  "date": "2026-12-12",
-  "command": "python3 .claude/skills/build-pipeline/gates.py task22 --full",
-  "summary": "PASS task22: 15 gates, 0 FAIL, 1 WARN (leak REVIEW, 0 LEAK)",
-  "precut": "PASS (exit 0)",
-  "effort": "PASS (exit 0, level 5, quick 10.0, careful 10.0, thorough 100.0, 2-step lost 35)",
-  "tells": "PASS (exit 0, 0 construction tells)",
-  "voice": "PASS (exit 0, 29/29)",
-  "leak": "WARN (exit 1, 0 LEAK, 3 harmless REVIEW lines ruled harmless by Pass-2 leak-reader)",
-  "figures": "PASS (exit 0, 0 absent figures)",
-  "stump": "PASS (exit 0)",
-  "steps": "PASS (exit 0, 3 independent steps + Combine, 5 valid routes, 2 wrong approaches)",
-  "containers": "PASS (exit 0, 0 FAIL, 0 WARN)",
-  "heart": "PASS (exit 0, max cosine 0.07)",
-  "surface": "PASS (exit 0, 0 promoted, max surface 0.101, 0 unplanned people, 0/6 house-template tells)",
-  "checks": "PASS (exit 0, all IG1-IG5, R1-R7, SF1-SF16, 3,375 Cartesian, LibreOffice Calc 0 errors)",
-  "verify": "PASS (exit 0, 100% independent verifier with zero generator imports)",
-  "rebuild": "PASS (exit 0, 2 consecutive byte-identical rebuilds)",
-  "cut": "PASS (exit 0, target.zip matches target/ byte-for-byte)",
-  "md5": {
-   "target.zip": "a302952d00c5cf09d17bf2d7fe5d6f0b",
-   "golden.zip": "fe8c6cfcc751646828f5fa167f9c12e5",
-   "prompt.txt": "ae6417d89c9cab376c42cf5fbaf1c8f9",
-   "submission.md": "5a55aa5d2688b2154ac0f7a93e87653d",
-   "metadata.json": "4a625f2d806abf24b92cf91fb3adbffc",
-   "figures.json": "b7a6b0138d24bbbf80ed05c7c411d119",
-   "effort.json": "87d5deac5cb3814249341acb7aa019a3"
-  }
- },
- "v4_hardened": true
 }

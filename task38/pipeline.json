@@ -86,7 +86,7 @@
   "md5": {
     "target.zip": "6f12f9dadb66375c97a07988b71eaa9e",
     "golden.zip": "d6c120aca9a421b3ac9e8402a4a3a015",
-    "prompt.txt": "ef56c4d502eab5e3610613a6300bf1d9",
+    "prompt.txt": "0950556f32c458f247a8d0c90049211d",
     "submission.md": "dc5405a24658e876e18227e0b1b668ca"
   },
   "prompt_rewritten": false,
@@ -220,5 +220,10 @@
         "date": "2026-12-10"
       }
     }
-  ]
+  ],
+  "prompt_tightened_2026_12_12": {
+    "prompt_md5": "0950556f32c458f247a8d0c90049211d",
+    "chars": 366,
+    "note": "Tightened prompt.txt on platform 9-signal templating / AI-writing feedback (all operational pins verified intact in governing PDF; target.zip, golden.zip, and submission.md unchanged)."
+  }
 }

@@ -68,7 +68,7 @@
   "digests": {
     "target.zip": "b4356690e812b077b181ac4f597460e4",
     "golden.zip": "6731c1c40c0bc84cadba86daa1418aad",
-    "prompt.txt": "8127843ee89cb0735560e394386a1146",
+    "prompt.txt": "e1fb6c1a9a4baedd4f50c66f85e9e97f",
     "submission.md": "437cd392d99283171fee9429b8b2610c"
   },
   "duplicate_check": "PASS (skeleton.py check 0 BLOCK 0 WARN; guard.py check/heart/surface 0 BLOCK, max driver sim 0.05, max surface sim 0.100)",
@@ -95,7 +95,7 @@
     ],
     "triage": "runs/arch4_triage.md",
     "holistic": "runs/arch4_holistic_check_v6.md",
-    "holistic_mean": 0.60,
+    "holistic_mean": 0.6,
     "verdict": "REDESIGN",
     "note": "v4 (Waitemata Mutual Bank NZ SME expansion) passed correctness and determinism (pinned), but Run 1 (1h 43m, 230 resources) scored 0.60 >= 0.50 by cracking Step 1 via benchmark/grid stripping + 15-param 2-class mixture MLE in JAX (R126, 6/6 in band) and Step 2 via min_smooth primary + logistic-ramp sub-facility NLS (R127, 6/6 in band), missing only Step 3 (route_pre_emption competing-risks Crown buyout pre-emption, L121, 0/25) and Rec (0/15). Spent NZ SME world; re-rooted to fresh v5 world."
   },
@@ -107,7 +107,7 @@
     ],
     "triage": "runs/arch3_reship_triage.md",
     "holistic": "runs/arch3_reship_holistic_check_v6.md",
-    "holistic_mean": 0.60,
+    "holistic_mean": 0.6,
     "verdict": "REDESIGN",
     "note": "v3 reship (single-response mode) passed correctness and determinism (pinned), but Run 1 solved Step 2 (7/7 in band after SF13 pin, reflex) and cracked Step 1 core reactivation (120-state Markov, 0/7 flips), losing only Step 3 + Rec (0.60 >= 0.50). Spent Belgian distressed-credit world."
   },
@@ -121,5 +121,10 @@
     "holistic": "runs/arch2_holistic_check_v6.md",
     "holistic_mean": 0.68,
     "verdict": "REDESIGN"
+  },
+  "prompt_tightened_2026_12_12": {
+    "prompt_md5": "e1fb6c1a9a4baedd4f50c66f85e9e97f",
+    "chars": 456,
+    "note": "Tightened prompt.txt on platform 9-signal templating / AI-writing feedback (all operational pins verified intact in governing PDF; target.zip, golden.zip, and submission.md unchanged)."
   }
 }

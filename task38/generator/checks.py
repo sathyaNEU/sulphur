@@ -181,8 +181,9 @@ def main():
     check("SF1_strict_vs_le_ceiling", fig["combine_totals"]["Rule B"] < 50.0 and fig["combine_totals"]["Keep Current"] > 50.0 and fig["combine_totals"]["Rule A"] > 50.0 and fig["robustness"]["nearest_clearance_aud_m"] > 4.0)
     # SF2: ascending disruption order pinned in Minute Section 2.2 and rule catalogue JSON
     check("SF2_disruption_order_pinned", P["rules"] == ["Keep Current", "Rule A", "Rule B", "Rule C"] and [P["rule_ranks"][r] for r in P["rules"]] == [1, 2, 3, 4])
-    # SF3: as-of 30 June 2027 and FY2027/28 evaluation window pinned in prompt and Minute Section 1.2
-    check("SF3_window_and_asof", "30 June 2027" in prompt_text and "1 July 2027 to 30 June 2028" in prompt_text and "30 June 2027" in pdf_txt_pypdf)
+    # SF3: as-of 30 June 2027 and FY2027/28 evaluation window pinned in Minute Section 1.2 and prompt
+    pdf_flat = " ".join(pdf_txt_pypdf.split())
+    check("SF3_window_and_asof", "FY2027/28" in prompt_text and "June 2027" in prompt_text and "30 June 2027" in pdf_flat and "1 July 2027 to 30 June 2028" in pdf_flat)
     # SF4: active FY25-FY27 monitored wallet panel = 20,000 (5,000 per rail), pre-FY25 closed excluded
     check("SF4_active_wallet_panel", ctrl["registry_active_wallets"] == 20000 and all(d1[r]["n_obs_wallets"] + d1[r]["n_zero"] == 5000 for r in WD.RAILS))
     # SF5: primary-key deduplication & distractor exclusion pinned in Minute Sections 1.3 and 1.4

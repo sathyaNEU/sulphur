@@ -230,11 +230,11 @@ def main():
     # -------------------------------------------------------------------------
     # 4. Semantic Fork Table SF1-SF14 & Pinning List Assertions
     # -------------------------------------------------------------------------
-    check("SF1_window_pinned", "1 July 2027 to 30 June 2028" in prompt_txt and "1 July 2027 to 30 June 2028" in pdf_txt, "SF1")
-    check("SF2_asof_pinned", "30 April 2027" in prompt_txt and "30 April 2027" in pdf_txt and "14 May 2027" in pdf_txt, "SF2")
+    check("SF1_window_pinned", "FY2027/28" in prompt_txt and "1 July 2027 to 30 June 2028" in pdf_txt, "SF1")
+    check("SF2_asof_pinned", "April 2027" in prompt_txt and "30 April 2027" in pdf_txt and "14 May 2027" in pdf_txt, "SF2")
     check("SF3_currency_pinned", "CAD millions" in prompt_txt and "CAD M" in pdf_txt, "SF3")
     check("SF4_hurdle_pinned", "CAD 5.00M" in prompt_txt and "CAD 5.00M" in pdf_txt and fig["hurdle_cad_m"] == 5.0, "SF4")
-    check("SF5_single_structure_pinned", "Acquiring a single structure" in prompt_txt and "at most one buyout structure" in pdf_txt, "SF5")
+    check("SF5_single_structure_pinned", "buyout option" in prompt_txt and "at most one buyout structure" in pdf_txt, "SF5")
     check("SF6_identity_pinned", all(f"{v:.2f}" in pdf_txt for v in (3.40, 3.60, 3.80)) and "Fixed Annual Acquisition Amortization" in pdf_txt, "SF6")
     check("SF7_cancelled_lc_pinned", "CANCELLED_PRE_ISSUE" in pdf_txt and "ISSUED or SETTLED" in pdf_txt, "SF7")
     check("SF8_monthly_capping_pinned", "12 fiscal months" in pdf_txt and "16.8%" in pdf_txt and "18.4%" in pdf_txt and "17.8%" in pdf_txt, "SF8")
