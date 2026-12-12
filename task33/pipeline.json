@@ -214,6 +214,10 @@
   {
    "date": "2026-12-12",
    "event": "READY (architecture 7): Pass 2 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report.md: correctness correct, 0.00 h reproduction on all 21 subsystems and 7 totals, 0/96 core Cartesian flips min clearance 47.26 h, 0/168 expanded adversarial flips min clearance 39.54 h, 0 blocking findings); Pass 2 leak-reader flagged one row-ordering artifact in spectral_alert_events.csv (origin/victim emission order on EP0103 and 9 simultaneous ties plus one 2024-02-29 alert_clear_utc on EP0140), resolved in 3 lines in pack.py (chronological (alert_onset_hour_idx, observatory) sort + leap-day skip), rebuilt byte-identically (target.zip 4819f7f34d9940cb60eac9b09b552cb6; task33_golden.zip befafe9556320af7aee5afe801960416, submission.md 5b5ac7c81760012818837d8196449707, and prompt.txt c6cfa559640695d5bf3723639d60ad85 all 100% byte-identical to Pass 2 judged build); Pass 3 isolated leak-reader verified CLEAN across all 393 lines; gates.py --full PASS 15 gates 0 FAIL 2 WARN, audit_containers PASS 0 FAIL 0 WARN, guard audit-queue CLEAR. Call: 4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) vs 420.0 h/yr."
+  },
+  {
+   "date": "2026-12-12",
+   "event": "prompt.txt rewritten on platform Domains Fit feedback (removed compliance/registry/lead-auditor framing and anchored directly in Physical & Environmental Sciences radiometer calibration drift and fault forecasting under next season's planned operating schedules; 669 chars, voice-check 29/29 PASS draft & rewrite with 0 WARN, leak.py REVIEW 0 LEAK Sweep 11 clean, precut 117/0/0, checks 201/201, guard audit-queue CLEAR; prompt.txt md5 a049684d1e7b4f1d13150daa193db027; target.zip, task33_golden.zip, and submission.md 100% byte-identical and all estimands/rules unchanged)."
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -449,7 +453,7 @@
  "voice_check": {
   "date": "2026-12-12",
   "exit": 0,
-  "prompt": "architecture 7 prompt, 501 characters, 29/29 PASS, 0 WARN, 0 FAIL, shell how-many | for | csv+pptx+xlsx"
+  "prompt": "architecture 7 prompt (Domains Fit rewrite), 669 characters, 29/29 PASS, 0 WARN, 0 FAIL, shell how-many | for | csv+pptx+xlsx"
  },
  "precut": {
   "date": "2026-12-12",
@@ -463,7 +467,7 @@
    "precut": "PASS (exit 0)",
    "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; 0 < 1 < 8; 0/24 hand-graded)",
    "tells": "PASS (0 construction tells)",
-   "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL; 501 chars)",
+   "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL; 669 chars)",
    "leak": "WARN (REVIEW, 0 LEAK; 10 benign REVIEW lines: 1 PDF vocab check with 0 method hints, 9 routine candidate-row tables; Sweep 3 & Sweep 13 CLEAN)",
    "figures": "PASS (0 absent from generator/figures.json)",
    "stump": "PASS",
@@ -483,7 +487,7 @@
    "aurcc_accreditation_briefing.pptx"
   ],
   "md5": {
-   "prompt.txt": "c6cfa559640695d5bf3723639d60ad85",
+   "prompt.txt": "a049684d1e7b4f1d13150daa193db027",
    "target.zip": "4819f7f34d9940cb60eac9b09b552cb6",
    "task33_golden.zip": "befafe9556320af7aee5afe801960416",
    "submission.md": "5b5ac7c81760012818837d8196449707"

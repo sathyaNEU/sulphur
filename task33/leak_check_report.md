@@ -24,6 +24,9 @@ Stump terms swept: variants, huasco, spectral, copiapo, taltal, vallenar, contin
 - **INFO** `solar_observing_calendar.csv`: names 7 of 8 answer-set candidates; confirm it does not rank them on the decision question
 - **INFO** `spectral_duty_schedule.csv`: names 7 of 8 answer-set candidates; confirm it does not rank them on the decision question
 
+## 9 dates after the setting (INFO 1)
+- **INFO** `-`: no --asof given, sweep skipped (pass the fiction's as-of date)
+
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
@@ -42,7 +45,5 @@ Stump terms swept: variants, huasco, spectral, copiapo, taltal, vallenar, contin
 ## 7 hidden content (clean)
 
 ## 8 column names (clean)
-
-## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
