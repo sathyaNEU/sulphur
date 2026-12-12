@@ -1,12 +1,12 @@
 {
  "task": "task6",
- "status": "RUNS",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 6,
- "stage_name": "runs",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-12",
- "architecture": 14,
+ "architecture": 15,
  "loops": 0,
  "returned": [
   {
@@ -104,9 +104,16 @@
    "portal": "Architecture 13 (Boreal Intermodal Freight Corp., CAD, seed 61301) platform Response 1 (42m, 168 resources) landed exact Wave-1 call (TOR-05, HAL-07, PRU-02; 108/110 cw) and cracked all 3 mechanisms unprompted (Holistic Audit v6 score 2 / 1.00 fair rubric; R149 Day-0 <1.0h logit, R150 class-blocked quadratic Ridge, R151 wide 3x3 cross-price semi-log OLS).",
    "repair": "design (re-root to architecture 14: Tasman Precision Instruments Ltd., New Zealand, NZD, seed 61401, with 3 non-tabular missing-data/censoring/measurement-error stumps beyond R149-R151)",
    "commit": "e02f3e7"
+  },
+  {
+   "date": "2026-12-12",
+   "source": "runs",
+   "portal": "Architecture 14 (Tasman Precision Instruments Ltd., NZD, seed 61401) platform Response 1 (394 resources + 3 deliverables) missed call via Step 1 (L136), but cracked Step 3 cleanly (7/7, R159) and Step 2 core unprompted (15/25 Holistic Audit v6 / 25/25 fair triage, R158); in-house Holistic Audit v6 failed (score 1, determinism not_pinned on Step 1 form-randomization provenance, 0.90 provisional / 0.50 counterfactual pinned-S1); post-pull guard also flagged OS-07 closed strategy and 5/6 house-template tells.",
+   "repair": "design (re-root to architecture 15: completely fresh non-house-template General Statistics & Data Science world, 3 all-hard open-strategy stumps beyond R01-R159, 0 closed strategies, 0/6 house-template tells, targeting Response 1 in the 10-35 range)",
+   "commit": "fc14a57"
   }
  ],
- "resume": null,
+ "resume": "/build task6 from 3",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -132,17 +139,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": 60.0,
+  "run1": null,
   "run2": null,
-  "average": 60.0,
-  "counterfactual_average": 60.0,
+  "average": null,
+  "counterfactual_average": null,
   "first_wrong_step": {
-   "run1": "Step 1 (first_story / dismissed_own_evidence, v6 defensible_alternative due to missing form-randomization provenance pin): dismissed FORM_A20/B52/C155 opening references as an assessment severity proxy and filed raw >100k bracket shares (AKL-01 232.67, CHC-03 201.50, NPE-07 117.67), flipping the call to CHC-03, HLZ-04, WLG-02 + AKL-01; meanwhile cracked Step 3 cleanly (7/7 in band, R159) and cracked Step 2 core (date+rig FE + cycle-marginal Gaussian MLE, R158, missing only WLG-02 by 3.38 pts on d=0..C-1 and omitted q0).",
-   "run2": "none (single-response mode)"
+   "run1": "",
+   "run2": ""
   },
-  "triage": "REDESIGN",
+  "triage": "",
   "recorded": "2026-12-12",
-  "note": "Arch 14 Response 1 (394 resources + 3 output deliverables) saved and triaged: strict literal-band score 35.0, fair triage score 60.0, in-house Holistic Audit v6 score 1 / failed (0.90 provisional under unpinned Step 1; 0.50 counterfactual even if Step 1 were pinned). Routes to REDESIGN (logged R158, R159, L136).",
+  "note": "re-rooting to architecture 15; Arch 14 Response 1, triage, Holistic Audit v6, and deliverables archived under runs/arch14_round1_*",
   "history": [
    {
     "architecture": 6,
@@ -256,18 +263,15 @@
    "runs/arch12_round1_run1.md",
    "runs/arch13_round1_run1.md",
    "runs/arch13_round1_triage.md",
-   "runs/arch13_round1_holistic_v6.md"
+   "runs/arch13_round1_holistic_v6.md",
+   "runs/arch14_round1_run1.md",
+   "runs/arch14_round1_triage.md",
+   "runs/arch14_round1_holistic_v6.md",
+   "runs/arch14_round1_files/"
   ],
   "single_response": true,
-  "files": [
-   "runs/run1.md"
-  ],
-  "holistic_v6_run1": 90.0,
-  "run1_files": [
-   "runs/run1_files/TPI-RM-2027_Ranked_Triage_and_Component_Rates_2027_2026-12-31.csv",
-   "runs/run1_files/TPI-RM-2027_Tasman_Precision_Instruments_2027_Triage_Evidence_Workbook_2026-12-31.xlsx",
-   "runs/run1_files/TPI-RM-2027_Tasman_Precision_Instruments_2027_Executive_Triage_Briefing_2026-12-31.pptx"
-  ]
+  "files": [],
+  "holistic_v6_run1": null
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -693,41 +697,35 @@
    }
   }
  ],
- "prompt_rewritten": true,
+ "prompt_rewritten": false,
  "precut": {
   "exit": 0,
-  "date": "2026-12-11",
-  "note": "PASS task6: 101 checks, 0 FAIL, 0 WARN; corelib level 5; effort.py exit 0; skeleton severity none; guard 0 BLOCK; voice-check 29/29 PASS"
+  "date": "2026-12-12",
+  "note": "PASS task6: 101 checks, 0 FAIL, 2 WARN (stage-3 checks.py and effort.json pending); corelib level 5; skeleton severity none; guard 0 BLOCK; voice-check PASS (587 chars)"
  },
  "core": {
   "exit": 0,
-  "date": "2026-12-11",
-  "seed": 61401,
+  "date": "2026-12-12",
+  "seed": 61501,
   "level": 5,
-  "verdict": "CORE PASS level 5  task6 architecture 14 (seed 61401)",
-  "own_gates": "1,728 Cartesian crosses 0 flips (worst_gap34 NZD 51.11k, worst_gap45 NZD 48.36k, min_mrg/dev 3.06x on AKL-01); 35/35 corelib PASS; 5/5 seeds (61401-61405) hold exact Top-3 + runner-up; all S1/S2/S3 shortcuts 0/3 + flip call alone; F1 1.53 vs 28.25-31.28 pp, F2 0.648 vs 1.708-3.118 mV, F3 2.47 vs 16.58 pp (composite ratios 4.79x-10.05x); reflex/rigorous/cutoff/generous/hedge 10/100, calibrated 18/100",
-  "margins": "golden gap34 NZD 61.7k (HLZ-04 434.3 vs NPE-07 372.6); gap45 NZD 61.0k (NPE-07 372.6 vs TRG-05 311.6); worst Cartesian gap34 NZD 51.11k; min_mrg/dev 3.06x (AKL-01)"
+  "verdict": "CORE PASS level 5  task6 architecture 15 (seed 61501)",
+  "own_gates": "1,728 Cartesian crosses 0 flips (worst margin 24.18 EUR k on Optical Encoders); 35/35 corelib PASS; 5/5 seeds (61501-61505) hold exact 7-class tier call with 0/1,728 flips (worst margin 16.51 to 25.95 EUR k); all S1/S2/S3 coded one-fact shortcuts keep 0% of step and miss call; F1 3.39 vs 15.03 pp, F2 1.66 vs 26.09 pp, F3 0.308 vs 4.905-5.842 h/day (composite ratios 9.47x-12.96x); reflex/rigorous/calibrated 10/100, cutoff/generous 18/100, hedge 27/100, two-lost 35/100",
+  "margins": "Cede >= 365 (Cryogenic Valves 433.4, Hydraulic Actuators 426.1, Centrifugal Pumps 417.7, min margin +52.7); Co-Insure 265..365 (Pressure Manifolds 320.7, margins +55.7 / -44.3); Retain < 265 (Optical Encoders 228.7, Compressor Trains 211.9, Switchgear Breakers 209.7, min margin -36.3); worst Cartesian margin 24.18 EUR k"
  },
- "seed_world": 61401,
+ "seed_world": 61501,
  "precut_exit": 0,
  "paper_pair": 10.0,
- "call": "Prioritize AKL-01 Auckland (NZD 459.5k per 100 active rigs), WLG-02 Wellington (NZD 448.4k), and HLZ-04 Hamilton (NZD 434.3k) as the Top 3 regional sensor networks clearing the NZD 340.0 thousand screen under Protocol TPI-RM-2027, with NPE-07 Napier (NZD 372.6k) as #4 next-in-line runner-up, and defer TRG-05 Tauranga (NZD 311.6k), DUD-06 Dunedin (NZD 304.9k), and CHC-03 Christchurch (NZD 298.2k).",
- "stump": "Three all-hard independent non-tabular missing-data/censoring/measurement-error stumps on Tasman Precision Instruments Ltd. (New Zealand, NZD, seed 61401): S1 3-arm randomized 6-bracket starting-point anchoring with (1-gamma) variance compression (opens AKL-01, traps CHC-03); S2 continuous daily telemetry mixing shared region-day load, rig baselines, and zero-mean per-cycle random calibration-reset drift rates (opens WLG-02, traps TRG-05); S3 opposite-signed non-ignorable post-commissioning audit missingness identified by exogenous 4-tier outreach retries (opens HLZ-04, traps DUD-06); NPE-07 guards over-correction on all three.",
- "chain": "S1 2027 unanchored repair-severity tail rate > NZD 100k per 1,000 incidents (AKL-01 303.0, CHC-03 25.1, NPE-07 166.2); S2 2027 between-calibration out-of-tolerance rate > +/-4.0 mV per 1,000 rig-days (WLG-02 301.6, TRG-05 56.2, NPE-07 121.2); S3 2027 post-commissioning severe-fault prevalence per 1,000 modules (HLZ-04 345.6, DUD-06 215.3, NPE-07 187.1); Combine (ungraded): 1.00*S1 + 0.70*S2 + 0.65*S3 vs NZD 340.0k screen -> Top 3 {AKL-01, WLG-02, HLZ-04}, runner-up NPE-07.",
- "leak_verdict": "CLEAN (leak.py REVIEW-only, 0 LEAK; isolated leak-reader CLEAN, all 6 questions clean, all 6 REVIEW lines ruled harmless)",
- "gates": "15/15 gates PASS (0 FAIL): precut PASS (101 checks, 0 FAIL, 0 WARN), effort PASS (level 5, careful 10.0, two-lost 35, 9/9 perturbations hold), tells PASS, voice PASS (29/29), leak WARN (0 LEAK, 6/6 REVIEW harmless via isolated leak-reader), figures PASS (450/450), stump PASS, steps PASS, containers PASS (0 FAIL, 0 WARN), heart WARN (0 BLOCK, skeleton severity none, benign repeat.deliverables vs task22), surface PASS (0 BLOCK), checks PASS, verify PASS (standalone Two-Step Arm Inversion + Cycle REML + Heteroskedastic Heckit CF + LibreOffice Calc 0 errors), rebuild PASS (byte-identical), cut PASS",
+ "call": "For FY2028 under the Danube FY2028 Underwriting Basis retention lines (< EUR 265k Retain, EUR 265k to < EUR 365k Co-Insure, >= EUR 365k Cede per 1,000 unit-years), place Cryogenic Valves (EUR 433.4k), Hydraulic Actuators (EUR 426.1k), and Centrifugal Pumps (EUR 417.7k) in Full Reinsurance Cession; place Pressure Manifolds (EUR 320.7k) in 50% Quota-Share Co-Insurance; and Retain Optical Encoders (EUR 228.7k), Compressor Trains (EUR 211.9k), and Switchgear Breakers (EUR 209.7k) under self-insurance.",
+ "stump": "Three all-hard genuinely open statistical distribution stumps on Danube Industrial Systems Mutual GmbH (Austria, EUR, FY2028, seed 61501, 0 closed strategies, 0/6 house-template tells): S1 continuous-time 2-state MMPP occupancy under opposite-signed state-dependent diagnostic visit rates (opens Hydraulic Actuators, traps Switchgear Breakers); S2 3-edition independently rotated bracketed claim-appraisal anchoring mean and (1-gamma) dispersion decompression with factual operational provenance pin (opens Cryogenic Valves, traps Optical Encoders); S3 uncounted dormant servicing-cycle residual backlog discharging with depletion on high-load surge days above the 2.0 h/day SLA tolerance (opens Centrifugal Pumps, traps Compressor Trains); Pressure Manifolds guards over-correction on all three.",
+ "chain": "S1 continuous-time degraded occupancy per 1,000 unit-days (Hydraulic Actuators 405.0, Switchgear Breakers 102.0, Pressure Manifolds 202.4); S2 unanchored severe-claim exceedance > EUR 85k per 1,000 claims (Cryogenic Valves 320.6, Optical Encoders 38.2, Pressure Manifolds 140.5); S3 FY2028 expected annual SLA-breach excess disruption hours > 2.0 h/day (Centrifugal Pumps 380.7, Compressor Trains 40.8, Pressure Manifolds 103.0); Combine (ungraded): 0.55*S1 + 1.05*S2 + 0.60*S3 against [265, 365] EUR k -> Cede {Cryogenic Valves, Hydraulic Actuators, Centrifugal Pumps}, Co-Insure {Pressure Manifolds}, Retain {Optical Encoders, Compressor Trains, Switchgear Breakers}.",
+ "leak_verdict": null,
+ "gates": null,
  "md5s": {
-  "prompt.txt": "f1cda054d8b464189249eec2d25c9728",
-  "target.zip": "4430360074d59a198f3104004d605740",
-  "golden.zip": "4ffb30b511b2bc5f7fb16487b3e88a29",
-  "submission.md": "5e676da6ed9b0e5d2237a1776befee00",
-  "golden_csv": "e622c2b538ca7b84fbeaf080a2007385",
-  "golden_xlsx": "9d03271e4ac66dde740248767439edc2",
-  "golden_pptx": "c8d07727ab25bf866947ed21208008ad"
+  "prompt.txt": "4b11f37df9f811bcda0bc102f9a090af"
  },
  "duplicate_check": {
-  "heart": "WARN (0 BLOCK), 2026-12-11: skeleton severity none across all builds/lineages/client skeletons; guard 0 BLOCK (nearest drivers 0.05; benign repeat.deliverables vs task22)",
-  "surface": "PASS (0 BLOCK), 2026-12-11: zero promoted surface pairs across all builds",
-  "nearest": "task22 (csv+pptx+xlsx deliverables only; 0 BLOCKs)"
+  "heart": "pending stage 4 (card guard.py check 0 BLOCK, skeleton severity none, 2026-12-12)",
+  "surface": "pending stage 3 cut (Build brief targets 0/6 house-template tells)",
+  "nearest": "task6 v14 lineage text sim 0.10; skeleton severity none against all builds and client examples"
  }
 }

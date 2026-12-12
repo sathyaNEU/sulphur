@@ -1,113 +1,112 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v14",
-  "drawn": "2026-12-11",
+  "architecture": "v15",
+  "drawn": "2026-12-12",
   "domain": "general-statistics-data-science",
-  "subdomain": "missing-data-censoring-measurement-error",
+  "subdomain": "exploratory-data-analysis-distribution-assessment",
   "client_domain": "general-statistics-data-science",
-  "niche": "Tasman Precision Instruments Ltd. 2027 New Zealand regional industrial sensor-network quality-failure loss distribution estimation and top-three plus runner-up remediation triage under Protocol TPI-RM-2027",
+  "niche": "Danube Industrial Systems Mutual FY2028 Austrian industrial process-equipment reliability loss distribution assessment and three-tier retention versus reinsurance cession call",
   "objective": "descriptive-distribution",
-  "shape": "01",
-  "answer_shape": "ranked-list-cap",
+  "shape": "14",
+  "answer_shape": "distribution-cut",
   "weight": "validation",
-  "decision_type": "ranked_slate_under_cap",
-  "answer_unit": "set_of_items",
+  "decision_type": "go_hold_or_stop",
+  "answer_unit": "named_option",
   "scoring_unit": "per active unit per period",
-  "answer": "Prioritize AKL-01 Auckland (NZD 459.5k per 100 active rigs), WLG-02 Wellington (NZD 448.4k), and HLZ-04 Hamilton (NZD 434.3k) as the top three regional sensor networks exceeding the NZD 340.0 thousand screen in 2027, with NPE-07 Napier (NZD 372.6k) as next-in-line runner-up, and defer TRG-05 Tauranga (NZD 311.6k), DUD-06 Dunedin (NZD 304.9k), and CHC-03 Christchurch (NZD 298.2k) under Protocol TPI-RM-2027.",
-  "answer_source": "task6/generator/core.py, seed 61401",
+  "answer": "For FY2028 under Danube Industrial Systems Mutual retention bands (< EUR 265k Retain, EUR 265k to < EUR 365k Co-Insure, >= EUR 365k Cede per 1,000 unit-years), place Cryogenic Valves (EUR 433.4k), Hydraulic Actuators (EUR 426.1k), and Centrifugal Pumps (EUR 417.7k) in Full Reinsurance Cession; place Pressure Manifolds (EUR 320.7k) in 50% Quota-Share Co-Insurance; and Retain Optical Encoders (EUR 228.7k), Compressor Trains (EUR 211.9k), and Switchgear Breakers (EUR 209.7k) under self-insurance.",
+  "answer_source": "task6/generator/core.py, seed 61501",
   "gap": [
-    "population",
-    "objective"
+    "time",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G12",
     "G17",
-    "G3"
+    "G12",
+    "G14"
   ],
-  "gate_g": "signal_vs_noise_or_hold",
-  "calibration_form": "parallel_run_overlap",
-  "stump_strategy": "classification_error",
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "none",
+  "stump_strategy": "informative_censoring",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_standard",
+  "context_artifact": "planning_thread",
   "stump_class": "analytical",
-  "analyst_test": "After conforming all regional archives and reading Protocol TPI-RM-2027 literally, a careful hurried analyst fits pooled or arm-fixed-effect interval-censored models to 3-arm bracketed repair assessments without inverting starting-point anchoring mean pull and (1-gamma) dispersion compression (dropping AKL-01 from 303.0 to 196.7 or 32.3 while inflating CHC-03 from 25.1 to 127.3), uses raw peer-demeaned exceedance, two-way fixed effects, or per-rig slopes on daily telemetry without recovering per-cycle random drift variance components net of daily noise (dropping WLG-02 from 301.6 to 122.0 or 47.3 while inflating TRG-05 from 56.2 to 243.9), and fits MAR IPW or AIPW using covariates and outreach tiers on ~48%-missing commissioning verification outcomes without modeling opposite-signed MNAR outcome selection (dropping HLZ-04 from 345.6 to 156.0 while inflating DUD-06 from 215.3 to 387.7), selecting CHC-03, DUD-06, and TRG-05 instead of AKL-01, WLG-02, and HLZ-04 (0/3 true networks, 10/100 on v6 rubric).",
-  "domain_test": "Every graded step is a core missing-data, censoring, and measurement-error statistical distribution problem: 3-arm randomized bracketed starting-point anchoring mean and dispersion deconvolution, per-cycle random-slope calibration drift variance-components recovery net of region-day fixed effects and daily noise, and opposite-signed non-ignorable missingness (MNAR) selection deconvolution identified by an exogenous 4-tier outreach retry schedule.",
+  "analyst_test": "After reconciling all 2024-2026 engineering records and reading the FY2028 underwriting basis literally, a careful hurried analyst applies Voronoi half-intervals, LOCF, or non-informative CTMC to irregular diagnostic visits without fitting opposite-signed state-dependent arrival rates (collapsing Hydraulic Actuators degraded occupancy from 405.0 to 191.8 and inflating Switchgear Breakers from 102.0 to 274.2), fits pooled interval-censored LogNormal MLE or empirical balanced shares to 3-edition rotated loss appraisals without inverting starting-point pull and (1-gamma) dispersion compression (collapsing Cryogenic Valves from 320.6 to 183.8 and inflating Optical Encoders from 38.2 to 85.0), and fits a CV-winning in-window servicing ramp plus per-class non-service load spline without reconstructing dormant residual backlog released on high-load surge days (collapsing Centrifugal Pumps SLA excess from 380.7 to 54.2 and inflating Compressor Trains from 40.8 to 326.8), misclassifying six of seven equipment classes (10/100 on v6 rubric).",
+  "domain_test": "Every graded step is a core statistical distribution estimation problem: continuous-time 2-state Markov-modulated Poisson process occupancy deconvolution under state-dependent observation intensity, multi-arm randomized bracketed appraisal mean and (1-gamma) dispersion decompression for upper-tail exceedance, and nonlinear latent cycle-backlog surge-release modeling for expected daily tail excess above an operational SLA tolerance.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:three_arm_bracketed_anchoring_decompression_per_cycle_reset_drift_eb_and_opposite_signed_mnar_outreach_selection",
+  "layer2_pattern": "own:mmpp_state_dependent_occupancy_three_arm_anchoring_decompression_and_dormant_cycle_surge_sla_excess",
   "layer1": [
-    "legacy pre-2025 New Zealand regional depot codes mapped through network_code_crosswalk.csv",
-    "exact duplicate ingestion rows in field assessment, telemetry, and verification archives",
-    "superseded DRAFT_2026 calibration cadence sheet alongside APPROVED_2027 in network_calibration_plan_2027.xlsx"
+    "asynchronous duplicate diagnostic inspection and claim-appraisal ingestion rows spaced across batch uploads",
+    "mixed Austrian DD.MM.YYYY and ISO YYYY-MM-DD timestamps plus trailing whitespace and UTF-8 BOM in auxiliary logs",
+    "superseded preliminary servicing timetable revision rows stamped by revision timestamp in fy2028_servicing_timetable.csv"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "statistical_office_head",
-  "forum": "board_of_directors",
-  "forcing_event": "budget_or_appropriation",
-  "org_family": "manufacturer",
+  "role_family": "compliance_or_audit",
+  "forum": "trustees_or_governors",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "cooperative_or_member_body",
   "world": {
-    "geography": "New Zealand (Auckland, Wellington, Christchurch, Hamilton, Tauranga, Dunedin, Napier; fictional Tasman Precision Instruments Ltd.)",
-    "currency": "NZD",
-    "org_type": "New Zealand industrial precision weighing, torque, and metrology sensor manufacturer operating seven regional service networks",
+    "geography": "Austria (Linz and Vienna; fictional Danube Industrial Systems Mutual GmbH)",
+    "currency": "EUR",
+    "org_type": "Austrian industrial process-equipment engineering assurance mutual covering seven industrial equipment classes",
     "invented_names": [
-      "Tasman Precision Instruments Ltd.",
-      "TPI-RM-2027",
-      "AKL-01",
-      "WLG-02",
-      "CHC-03",
-      "HLZ-04",
-      "TRG-05",
-      "DUD-06",
-      "NPE-07"
+      "Danube Industrial Systems Mutual GmbH",
+      "Danube FY2028 Underwriting Basis",
+      "Hydraulic Actuators",
+      "Switchgear Breakers",
+      "Cryogenic Valves",
+      "Optical Encoders",
+      "Centrifugal Pumps",
+      "Compressor Trains",
+      "Pressure Manifolds"
     ],
     "people": [
-      "Vincent Gardiner",
-      "Bernard Beattie",
-      "Shane Hanson",
-      "Andrea Stokes",
-      "Sarah Robson",
-      "Lisa Franklin",
-      "Abby Gore"
+      "Markus Eberl",
+      "Anja Pock",
+      "Marvin Stock",
+      "Veronika Amon",
+      "Paulina Oberndorfer",
+      "Max Jungwirth",
+      "Patrik Walder"
     ]
   },
   "spine": {
-    "file": "daily_rig_telemetry_2024_2026.csv",
-    "rows": 231000,
-    "entity": "one row is one sensor rig reading on one operating day with regional network, rig id, date, and continuous output millivolts",
-    "grain": "rig x operating_day",
+    "file": "field_diagnostic_inspections_2024_2026.csv",
+    "rows": 48500,
+    "entity": "one row is one irregular field diagnostic visit on an insured industrial equipment unit with timestamp and instantaneous operating condition",
+    "grain": "equipment_unit x inspection_timestamp",
     "source": "synthetic"
   },
   "deliverables": [
-    "tasman_2027_network_triage.csv",
-    "tasman_2027_quality_loss_model.xlsx",
-    "tasman_2027_board_briefing.pptx"
+    "danube_fy2028_reliability_model.xlsx",
+    "danube_fy2028_committee_briefing.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "where",
+  "question_form": "what",
   "shell": {
-    "question form": "where",
-    "second-sentence opener": "from",
-    "deliverable set": "csv+pptx+xlsx"
+    "question form": "what",
+    "second-sentence opener": "under",
+    "deliverable set": "pptx+xlsx"
   },
-  "driver": "Three independent regional quality-loss distributions across seven New Zealand industrial sensor networks sit behind distinct missing-data, censoring, and measurement-error observation mechanisms whose standard estimators pass local diagnostics while reversing the top-three priority ranking and runner-up call. First, field repair-severity assessments are recorded in fixed dollar brackets after randomized assignment to three opening reference bands, pulling perceived values toward the anchor and compressing within-arm dispersion by one minus the anchoring pull so pooled, middle-arm, arm-fixed-effect, and mean-only interval models misstate upper-tail exceedance in opposite directions. Second, continuous sensor telemetry mixes large daily process variation, rig baselines, and zero-mean per-cycle random drift rates that reset on scheduled calibration dates recorded without as-found errors, so raw deviations, two-way fixed effects, per-rig slopes, and unshrunk per-cycle fits misstate out-of-tolerance operating-day shares. Third, nearly half of post-commissioning verification outcomes are missing with opposite-signed outcome selection across networks, leaving national outreach checks flat and causing covariate MAR, IPW, and AIPW estimators incorporating outreach tiers to move further from true prevalence.",
-  "driver_concrete": "Tasman Precision Instruments prioritizes AKL-01 (NZD 459.5k), WLG-02 (NZD 448.4k), and HLZ-04 (NZD 434.3k) with runner-up NPE-07 (NZD 372.6k) above the NZD 340.0 thousand per 100 active rigs screen by deconvolving 3-arm bracketed starting-point anchoring mean pull and (1-gamma) dispersion compression for major repair-severity tail exceedance (AKL-01 303.0 vs CHC-03 25.1), recovering per-cycle random calibration drift variance components net of region-day fixed effects and daily noise under 2027 calibration cadences (WLG-02 301.6 vs TRG-05 56.2), and fitting per-network MNAR selection models identified by exogenous 4-tier outreach retries on ~48%-missing commissioning verification audits (HLZ-04 345.6 vs DUD-06 215.3).",
-  "stump": "Three all-hard independent missing-data, censoring, and measurement-error stumps (S1 3-arm bracketed starting-point anchoring mean and variance decompression opening AKL-01 and trapping CHC-03, S2 per-cycle random calibration-reset drift variance-components deconvolution opening WLG-02 and trapping TRG-05, S3 opposite-signed MNAR verification missingness identified by exogenous 4-tier outreach retries opening HLZ-04 and trapping DUD-06; NPE-07 runner-up guards over-correction); reflex, rigorous, cutoff, generous, and hedge routes earn 10/100 (calibrated 18/100).",
+  "driver": "Assigning Danube Industrial Systems Mutual seven Austrian process-equipment classes to FY2028 self-insured retention, quota-share co-insurance, or full reinsurance cession requires deconvolving three distinct statistical processes whose conventional estimators pass in-file checks yet invert six of seven tiers. On diagnostic maintenance visits, irregular event-driven inspections arrive at opposite-signed state-dependent Poisson rates while unvisited active equipment stays in scope, so Voronoi half-intervals, forward-fill LOCF, observed-window weighting, and non-informative Markov chains agree closely while reversing degraded occupancy on Hydraulic Actuators and Switchgear Breakers. On preliminary claim valuations, rotating three opening-reference appraisal worksheets shifts log-severity toward each worksheet benchmark and shrinks within-edition variance by one minus the class pull, so empirical balanced shares, middle-edition cuts, edition fixed effects, and mean-only adjustments invert upper-tail exceedance on Cryogenic Valves and Optical Encoders. On scheduled servicing logs, shortened overhaul windows reduce immediate disruption while depositing an uncounted dormant carryover stock that remains quiet on ordinary days and discharges with physical depletion only on high-load surge days above the daily SLA limit, so per-class load splines invert Centrifugal Pumps and Compressor Trains when FY2028 servicing schedules reverse.",
+  "driver_concrete": "Danube Industrial Systems Mutual places Cryogenic Valves (EUR 433.4k per 1,000 unit-years), Hydraulic Actuators (EUR 426.1k), and Centrifugal Pumps (EUR 417.7k) in Full Cession (>= EUR 365k), Pressure Manifolds (EUR 320.7k) in 50% Co-Insurance (EUR 265k to < EUR 365k), and Optical Encoders (EUR 228.7k), Compressor Trains (EUR 211.9k), and Switchgear Breakers (EUR 209.7k) in Self-Insured Retention (< EUR 265k) by fitting per-class continuous-time 2-state MMPP occupancy (Hydraulic Actuators 405.0 vs Switchgear Breakers 102.0 per 1,000 unit-days), 3-edition starting-point anchoring mean-and-SD decompression (Cryogenic Valves 320.6 vs Optical Encoders 38.2 per 1,000 claims), and dormant cycle-backlog surge-release SLA-excess modeling (Centrifugal Pumps 380.7 vs Compressor Trains 40.8 annual excess hours).",
+  "stump": "Three all-hard genuinely open statistical distribution stumps (S1 2-state continuous-time MMPP occupancy under opposite-signed state-dependent inspection intensity opening Hydraulic Actuators and trapping Switchgear Breakers; S2 3-edition independently rotated bracketed appraisal anchoring mean and (1-gamma) dispersion decompression opening Cryogenic Valves and trapping Optical Encoders; S3 uncounted dormant servicing-cycle backlog releasing with depletion on high-load surge days above the 2.0-hour SLA tolerance opening Centrifugal Pumps and trapping Compressor Trains; Pressure Manifolds guards over-correction on all three); reflex, rigorous, and calibrated routes earn 10/100 (cutoff/generous 18/100, hedge 27/100).",
   "differentiation": {},
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
     "uncertainty",
+    "missingness-measurement",
     "modeling",
     "validation",
     "synthesis"
   ],
-  "results": "R1 archive conformance; R2 Step 1 major repair-severity tail exceedance rate via 3-arm anchoring-decompressed interval MLE; R3 Step 2 between-calibration out-of-tolerance operating-day rate via per-cycle random-slope variance-components deconvolution; R4 Step 3 post-commissioning severe-fault prevalence via opposite-signed MNAR outreach selection MLE; R5 2026 native-archive falsification checks F1-F3; R6 2027 Top-3 priority networks plus #4 runner-up triage above NZD 340k screen",
-  "one_fact_test": "No single sentence rescues more than one-third of results or lands the call: naming anchoring without variance decompression keeps 0% of Step 1 and drops AKL-01; naming calibration-reset drift without per-cycle noise-variance subtraction keeps 0% of Step 2 and inflates TRG-05 into Top 3; naming outreach-tier MNAR via pooled national selection keeps 0% of Step 3 and flips HLZ-04 and DUD-06.",
+  "results": "R1 archive reconciliation; R2 Step 1 continuous-time degraded-state occupancy rate via 2-state MMPP MLE; R3 Step 2 unanchored severe-claim tail exceedance rate (> EUR 85k) via 3-edition anchoring decompression; R4 Step 3 FY2028 expected annual SLA-breach excess disruption hours (> 2.0 h/day) via dormant cycle-backlog surge-release model; R5 2026 chronological archive backtest suite F1-F3; R6 FY2028 three-tier Retain / Co-Insure / Cede underwriting call across all seven equipment classes",
+  "one_fact_test": "No single sentence rescues more than one-third of graded results or lands the call: naming state-dependent inspection intensity via pooled national arrival ratio or inverse-multiplicity weighting keeps 0% of Step 1 and misses Hydraulic Actuators and Switchgear Breakers; naming worksheet rotation via location-only debiasing without (1-gamma) dispersion decompression keeps 0% of Step 2 and misses Cryogenic Valves; naming compressed-cycle carryover via calendar-time exponential decay without surge-gated release keeps 0% of Step 3 and collapses Centrifugal Pumps SLA excess from 380.7 to 104.5.",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "lineage": [
@@ -165,6 +164,61 @@
       ],
       "decision_type": "schedule_or_sequence",
       "gate_g": "decomposition_attribution"
+    },
+    {
+      "architecture": "v14",
+      "date": "2026-12-11",
+      "fate": "spent 2026-12-12: platform Response 1 (394 resources) missed call via Step 1 (L136), cracked Step 3 (R159) and Step 2 core (R158); Holistic Audit v6 failed (score 1, not_pinned on Step 1 form-randomization provenance, 0.90 provisional / 0.50 counterfactual); post-pull guard flagged OS-07 and 5/6 house-template tells",
+      "driver": "Three independent regional quality-loss distributions across seven New Zealand industrial sensor networks sit behind distinct missing-data, censoring, and measurement-error observation mechanisms whose standard estimators pass local diagnostics while reversing the top-three priority ranking and runner-up call. First, field repair-severity assessments are recorded in fixed dollar brackets after randomized assignment to three opening reference bands, pulling perceived values toward the anchor and compressing within-arm dispersion by one minus the anchoring pull so pooled, middle-arm, arm-fixed-effect, and mean-only interval models misstate upper-tail exceedance in opposite directions. Second, continuous sensor telemetry mixes large daily process variation, rig baselines, and zero-mean per-cycle random drift rates that reset on scheduled calibration dates recorded without as-found errors, so raw deviations, two-way fixed effects, per-rig slopes, and unshrunk per-cycle fits misstate out-of-tolerance operating-day shares. Third, nearly half of post-commissioning verification outcomes are missing with opposite-signed outcome selection across networks, leaving national outreach checks flat and causing covariate MAR, IPW, and AIPW estimators incorporating outreach tiers to move further from true prevalence.",
+      "skeleton": {
+        "decision_form": "top_k_with_screen_runner_up",
+        "answer_pattern": "bigger_unit_misses_out_runner_up",
+        "lessons": [
+          "state_reset_at_inspection",
+          "starting_point_anchoring",
+          "treatment_changes_who_is_observed"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "one_pull_fitted_across_start_arms",
+          "variance_components",
+          "joint_fit_of_recording_effects",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "decision_minute",
+          "crosswalk_or_migration_map",
+          "schedule_or_plan",
+          "primary_record",
+          "second_grain_source",
+          "sampling_dispositions",
+          "unused_distractor"
+        ],
+        "mechanisms": [
+          "per_cycle_random_drift_calibration_reset",
+          "three_arm_bracketed_anchoring_decompression",
+          "opposite_signed_mnar_outreach_selection"
+        ]
+      },
+      "gap": [
+        "population",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G12",
+        "G17",
+        "G3"
+      ],
+      "decision_type": "ranked_slate_under_cap",
+      "gate_g": "signal_vs_noise_or_hold"
     }
   ],
   "lineage_shells": [
@@ -216,42 +270,46 @@
       "question form": "whether",
       "second-sentence opener": "since",
       "deliverable set": "xlsx"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "from",
+      "deliverable set": "csv+pptx+xlsx"
     }
   ],
   "skeleton": {
-    "decision_form": "top_k_with_screen_runner_up",
-    "answer_pattern": "bigger_unit_misses_out_runner_up",
+    "decision_form": "go_hold_stop_on_figure",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "state_reset_at_inspection",
+      "uncounted_state_rebuilt_from_own_cycle",
       "starting_point_anchoring",
-      "treatment_changes_who_is_observed"
+      "state_dependent_observation_intensity"
     ],
     "detection": [
+      "naive_ignores_what_it_should_depend_on",
       "naive_depends_on_what_it_should_not",
-      "second_source_at_other_grain",
       "back_test_on_held_out_period"
     ],
     "moves": [
       "one_pull_fitted_across_start_arms",
-      "variance_components",
       "joint_fit_of_recording_effects",
+      "replay_event_by_event",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
-      "governing_standard",
+      "notes_file_or_email",
       "decision_minute",
-      "crosswalk_or_migration_map",
-      "schedule_or_plan",
+      "reference_register",
       "primary_record",
       "second_grain_source",
-      "sampling_dispositions",
+      "schedule_or_plan",
       "unused_distractor"
     ],
     "mechanisms": [
-      "per_cycle_random_drift_calibration_reset",
-      "three_arm_bracketed_anchoring_decompression",
-      "opposite_signed_mnar_outreach_selection"
+      "dormant_cycle_backlog_surge_release_sla_excess",
+      "three_arm_worksheet_anchoring_dispersion_decompression",
+      "opposite_signed_two_state_mmpp_inspection_occupancy"
     ]
   },
-  "registered": "2026-12-11T21:26:18Z"
+  "registered": "2026-12-12T08:31:12Z"
 }
