@@ -7,17 +7,17 @@
   },
   "steps": {
     "Step1": {
-      "title": "Projected 2027 event-date-anchored variance-carry cost (SGD M)",
+      "title": "Informative-observation CTMC 2027 gross alpha forecast (BRL M)",
       "hard": true,
       "share": 25.0
     },
     "Step2": {
-      "title": "Projected 2027 dealer-gamma-signed forward skew-basis cost (SGD M)",
+      "title": "B3 BTC lending-imbalance three-way 2027 adverse-selection drag forecast (BRL M)",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "Projected 2027 three-consumer volatility-feed interruption cost (SGD M)",
+      "title": "Intraday resting-book reservoir replay 2027 unfilled-opportunity drag forecast (BRL M)",
       "hard": true,
       "share": 25.0
     }
@@ -25,239 +25,236 @@
   "results": [
     {
       "id": "R1",
-      "name": "Step 1 event-date variance-carry forecast",
+      "name": "Step 1 informative-observation CTMC gross alpha",
       "graded_as": "Step 1 result",
       "step": "Step1",
-      "figure": "r1_step1_var_carry",
+      "figure": "r1_step1_gross_alpha",
       "depends": [],
       "precedent": [
-        "N48",
-        "L85",
-        "L100"
+        "L129",
+        "L122"
       ],
       "golden": {
-        "Straits Calendar Collar": 5.69,
-        "Harbour Dispersion Overlay": 2.1
+        "Itaim Mean-Reversion": 59.13,
+        "Vila Olimpia Carry": 35.43
       },
       "bands": {
-        "Straits Calendar Collar": [
-          5.52,
-          5.86
+        "Itaim Mean-Reversion": [
+          57.36,
+          60.9
         ],
-        "Harbour Dispersion Overlay": [
-          2.04,
-          2.17
+        "Vila Olimpia Carry": [
+          34.37,
+          37.58
         ]
       },
       "passes": {
         "quick": {
-          "Straits Calendar Collar": 2.82,
-          "Harbour Dispersion Overlay": 3.65
+          "Itaim Mean-Reversion": -13.16,
+          "Vila Olimpia Carry": 100.13
         },
         "careful": {
-          "Straits Calendar Collar": 2.38,
-          "Harbour Dispersion Overlay": 4.64
+          "Itaim Mean-Reversion": 6.77,
+          "Vila Olimpia Carry": 83.34
         },
         "thorough": {
-          "Straits Calendar Collar": 5.69,
-          "Harbour Dispersion Overlay": 2.1
+          "Itaim Mean-Reversion": 59.13,
+          "Vila Olimpia Carry": 35.43
         }
       }
     },
     {
       "id": "R2",
-      "name": "Step 2 dealer-gamma forward skew-basis forecast",
+      "name": "Step 2 B3 BTC three-way adverse-selection drag",
       "graded_as": "Step 2 result",
       "step": "Step2",
-      "figure": "r2_step2_skew_basis",
+      "figure": "r2_step2_adverse_selection",
       "depends": [],
-      "independent": "constituent_option_basis_2021_2026.csv, constituent_dealer_gamma_2021_2026.csv, macro_market_curves_2021_2026.csv",
+      "independent": "strategy_execution_fills_2023_2026.csv, b3_btc_lending_balances_2023_2026.csv, brazil_macro_ois_rates_2023_2026.csv",
       "precedent": [
         "L130",
-        "L24",
-        "L10"
+        "L107"
       ],
       "golden": {
-        "Marina Variance Shield": 7.04,
-        "Harbour Dispersion Overlay": 0.86
+        "Moema Earnings Drift": 40.6,
+        "Faria Lima Dispersion": 16.69
       },
       "bands": {
-        "Marina Variance Shield": [
-          6.83,
-          7.26
+        "Moema Earnings Drift": [
+          39.38,
+          41.82
         ],
-        "Harbour Dispersion Overlay": [
-          0.83,
-          0.95
+        "Faria Lima Dispersion": [
+          16.19,
+          17.19
         ]
       },
       "passes": {
         "quick": {
-          "Marina Variance Shield": 3.44,
-          "Harbour Dispersion Overlay": 3.28
+          "Moema Earnings Drift": 25.68,
+          "Faria Lima Dispersion": 25.65
         },
         "careful": {
-          "Marina Variance Shield": 3.96,
-          "Harbour Dispersion Overlay": 3.75
+          "Moema Earnings Drift": 33.22,
+          "Faria Lima Dispersion": 21.43
         },
         "thorough": {
-          "Marina Variance Shield": 7.04,
-          "Harbour Dispersion Overlay": 0.86
+          "Moema Earnings Drift": 40.6,
+          "Faria Lima Dispersion": 16.69
         }
       }
     },
     {
       "id": "R3",
-      "name": "Step 3 three-consumer feed-interruption cost",
+      "name": "Step 3 intraday reservoir replay unfilled drag",
       "graded_as": "Step 3 result",
       "step": "Step3",
-      "figure": "r3_step3_feed_drag",
+      "figure": "r3_step3_unfilled_opportunity",
       "depends": [],
-      "independent": "market_data_feed_incidents_2024_2026.csv, collar_roll_shadow_pilot_2026.csv, delta_hedge_session_fills_2024_2026.csv, ccp_variation_margin_ledger_2024_2026.csv",
+      "independent": "intraday_order_book_bars_2024_2026.csv, strategy_allocation_proposals.xlsx",
       "precedent": [
-        "L03",
-        "L115",
-        "L73"
+        "L122",
+        "L123"
       ],
       "golden": {
-        "Equatorial Dynamic Corridor": 8.57,
-        "Harbour Dispersion Overlay": 2.12
+        "Bela Vista Momentum": 22.68,
+        "Brooklin Pair-Arb": 1.93
       },
       "bands": {
-        "Equatorial Dynamic Corridor": [
-          8.32,
-          8.84
+        "Bela Vista Momentum": [
+          22.0,
+          23.36
         ],
-        "Harbour Dispersion Overlay": [
-          2.02,
-          2.6
+        "Brooklin Pair-Arb": [
+          1.87,
+          2.58
         ]
       },
       "passes": {
         "quick": {
-          "Equatorial Dynamic Corridor": 1.55,
-          "Harbour Dispersion Overlay": 0.38
+          "Bela Vista Momentum": 0.73,
+          "Brooklin Pair-Arb": 0.43
         },
         "careful": {
-          "Equatorial Dynamic Corridor": 1.55,
-          "Harbour Dispersion Overlay": 0.38
+          "Bela Vista Momentum": 3.25,
+          "Brooklin Pair-Arb": 0.0
         },
         "thorough": {
-          "Equatorial Dynamic Corridor": 8.57,
-          "Harbour Dispersion Overlay": 2.12
+          "Bela Vista Momentum": 22.68,
+          "Brooklin Pair-Arb": 1.93
         }
       }
     },
     {
       "id": "R4",
-      "name": "Three-consumer per-hour cost attribution",
-      "graded_as": "Step 3 supporting",
-      "step": "Step3",
-      "figure": "r4_three_reader_rates",
-      "depends": [
-        "R3"
-      ],
-      "precedent": [
-        "L58",
-        "L107"
-      ],
-      "golden": {
-        "Collar_Roll_R1": 16.31,
-        "Delta_Hedge_R2": 32.05,
-        "CCP_Margin_R3": 41.95
-      },
-      "bands": {
-        "Collar_Roll_R1": [
-          15.33,
-          17.29
-        ],
-        "Delta_Hedge_R2": [
-          30.13,
-          33.98
-        ],
-        "CCP_Margin_R3": [
-          39.43,
-          44.46
-        ]
-      },
-      "passes": {
-        "quick": {
-          "Collar_Roll_R1": 16.31,
-          "Delta_Hedge_R2": 0.0,
-          "CCP_Margin_R3": 0.0
-        },
-        "careful": {
-          "Collar_Roll_R1": 16.31,
-          "Delta_Hedge_R2": 0.0,
-          "CCP_Margin_R3": 0.0
-        },
-        "thorough": {
-          "Collar_Roll_R1": 16.31,
-          "Delta_Hedge_R2": 32.05,
-          "CCP_Margin_R3": 41.95
-        }
-      }
-    },
-    {
-      "id": "R5",
-      "name": "Held-out archive falsification F1-F3",
-      "graded_as": "supporting check",
-      "figure": "r5_falsification_ratios",
+      "name": "Structural regime, parity, and reservoir parameters",
+      "graded_as": "Supporting decomposition",
+      "figure": "r4_structural_params",
       "depends": [
         "R1",
         "R2",
         "R3"
       ],
       "precedent": [
-        "L84",
-        "L93"
+        "L107",
+        "L122"
       ],
       "golden": {
-        "F1_iso_ratio": 3.85,
-        "F2_pooled_ratio": 3.92,
-        "F3_rct_ratio": 10.44
+        "itaim_piB": 0.7504,
+        "beta_3way": 1.6504,
+        "bela_vista_Rmax": 6.3075
       },
       "bands": {
-        "F1_iso_ratio": [
-          3.0,
-          5.0
+        "itaim_piB": [
+          0.71,
+          0.79
         ],
-        "F2_pooled_ratio": [
-          3.0,
-          5.0
+        "beta_3way": [
+          1.55,
+          1.75
         ],
-        "F3_rct_ratio": [
-          6.0,
-          14.0
+        "bela_vista_Rmax": [
+          5.95,
+          6.65
         ]
       },
       "passes": {
         "quick": {
-          "F1_iso_ratio": 1.0,
-          "F2_pooled_ratio": 1.0,
-          "F3_rct_ratio": 1.0
+          "itaim_piB": 0.2045,
+          "beta_3way": 0.0,
+          "bela_vista_Rmax": 0.0
+        },
+        "careful": {
+          "itaim_piB": 0.37,
+          "beta_3way": 0.0,
+          "bela_vista_Rmax": 0.0
+        },
+        "thorough": {
+          "itaim_piB": 0.7504,
+          "beta_3way": 1.6504,
+          "bela_vista_Rmax": 6.3075
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Cross-archive structural falsification F1-F3",
+      "graded_as": "supporting check",
+      "figure": "r5_falsification_f1_f3",
+      "depends": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "precedent": [
+        "L127"
+      ],
+      "golden": {
+        "f1_delta_ll": 683.78,
+        "f2_ratio": 45.68,
+        "f3_ratio_lag1": 27.64
+      },
+      "bands": {
+        "f1_delta_ll": [
+          500.0,
+          900.0
+        ],
+        "f2_ratio": [
+          20.0,
+          80.0
+        ],
+        "f3_ratio_lag1": [
+          10.0,
+          60.0
+        ]
+      },
+      "passes": {
+        "quick": {
+          "f1_delta_ll": 0.0,
+          "f2_ratio": 1.0,
+          "f3_ratio_lag1": 1.0
         },
         "careful": {
           "value": {
-            "F1_iso_ratio": 1.0,
-            "F2_pooled_ratio": 1.0,
-            "F3_rct_ratio": 1.0
+            "f1_delta_ll": 0.0,
+            "f2_ratio": 1.0,
+            "f3_ratio_lag1": 1.0
           },
           "grade": "partly",
-          "why": "runs internal R^2 and Reader-1 RCT cross-check but omits cross-grain F1-F3 out-of-sample tests"
+          "why": "runs standard random-split CV on raw features without joint (dt, S), linked-BTC parity, or 4-bar burst falsification"
         },
         "thorough": {
-          "F1_iso_ratio": 3.85,
-          "F2_pooled_ratio": 3.92,
-          "F3_rct_ratio": 10.44
+          "f1_delta_ll": 683.78,
+          "f2_ratio": 45.68,
+          "f3_ratio_lag1": 27.64
         }
       }
     },
     {
       "id": "R6",
-      "name": "Final 2027 volatility-overlay recommendation",
+      "name": "Final 2027 Top-2 Funded + #3 Reserve call",
       "graded_as": "Recommendation",
-      "figure": "r6_recommendation",
+      "figure": "r6_funding_call",
       "depends": [
         "R1",
         "R2",
@@ -267,29 +264,29 @@
         "L06",
         "L63"
       ],
-      "golden": "Harbour Dispersion Overlay",
+      "golden": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion",
       "passes": {
-        "quick": "Equatorial Dynamic Corridor",
-        "careful": "Equatorial Dynamic Corridor",
-        "thorough": "Harbour Dispersion Overlay"
+        "quick": "Funded: Vila Olimpia Carry, Bela Vista Momentum; Reserve: Moema Earnings Drift",
+        "careful": "Funded: Vila Olimpia Carry, Bela Vista Momentum; Reserve: Moema Earnings Drift",
+        "thorough": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Daily realized variance jumps sit on floating Lunar New Year, MAS policy, and semi-annual index rebalance dates rather than fixed ISO weeks.",
+      "sentence": "Signal-audit timestamps arrive at state-dependent rates across BENIGN and CROWDED regimes.",
       "rescues": [
         "R1"
       ]
     },
     {
-      "sentence": "Constituent option skew sensitivity to the 12M rate-carry spread flips sign with quarterly net dealer gamma positioning.",
+      "sentence": "Post-fill adverse selection depends on a three-way interaction with stock-level B3 BTC margin balances.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Production volatility-surface outages hit intraday delta-hedging and T+1 CCP variation margin in addition to the collar-roll shadow pilot.",
+      "sentence": "Consecutive intraday order waves deplete a venue resting-book liquidity reservoir across bars.",
       "rescues": [
         "R3"
       ]
@@ -298,127 +295,122 @@
   "routes": [
     {
       "name": "golden (all 3 independent open steps)",
-      "answer": "Harbour Dispersion Overlay",
+      "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion",
       "golden": true
     },
     {
-      "name": "reflex (ISO-week + pooled FE + RCT-only)",
-      "answer": "Equatorial Dynamic Corridor"
+      "name": "reflex (row_mean + main_ols + static)",
+      "answer": "Funded: Vila Olimpia Carry, Bela Vista Momentum; Reserve: Moema Earnings Drift"
     },
     {
-      "name": "rigorous standard (HAR-ISO + per-sleeve + RCT+same-day)",
-      "answer": "Equatorial Dynamic Corridor"
+      "name": "rigorous ML (naive_ctmc + gbdt_raw_btc + lag1_gbdt)",
+      "answer": "Funded: Vila Olimpia Carry, Bela Vista Momentum; Reserve: Moema Earnings Drift"
     },
     {
-      "name": "Step 1 lost alone (ISO-week variance)",
-      "answer": "Straits Calendar Collar"
+      "name": "Step 1 lost alone",
+      "answer": "Funded: Vila Olimpia Carry, Moema Earnings Drift; Reserve: Bela Vista Momentum"
     },
     {
-      "name": "Step 2 lost alone (pooled/no-gamma skew)",
-      "answer": "Marina Variance Shield"
+      "name": "Step 2 lost alone",
+      "answer": "Funded: Itaim Mean-Reversion, Moema Earnings Drift; Reserve: Brooklin Pair-Arb"
     },
     {
-      "name": "Step 3 lost alone (RCT-only feed drag)",
-      "answer": "Equatorial Dynamic Corridor"
-    },
-    {
-      "name": "Step 3 partial (R1+R2 missing T+1 CCP)",
-      "answer": "Equatorial Dynamic Corridor"
+      "name": "Step 3 lost alone",
+      "answer": "Funded: Bela Vista Momentum, Itaim Mean-Reversion; Reserve: Brooklin Pair-Arb"
     }
   ],
   "forcing": {
     "kind": "set",
     "golden_family": [
       {
-        "name": "date_harm1_ols+gamma_sleeve_fe_ols+rct_sess_t1_ols_3y",
-        "answer": "Harbour Dispersion Overlay"
+        "name": "S1_v01_killed_ctmc_23_26+S2_v01_ratio_fy26_ols+S3_v01_nls_pool_ols_24_26",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "name": "date_all9_ols+gamma_quad_S2_ols+nat_r1_sess_t1_ols",
-        "answer": "Harbour Dispersion Overlay"
+        "name": "S1_v02_killed_ctmc_24_26+S2_v02_ratio_q4_26+S3_v02_nls_pool_huber",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "name": "date_harm2_ols+gamma_const_fe_ols+rct_diff_sess_t1_ols",
-        "answer": "Harbour Dispersion Overlay"
+        "name": "S1_v03_killed_ctmc_25_26+S2_v03_ratio_h2_26+S3_v03_nls_clipped_drift",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "name": "date_flat_ols+gamma_per_sleeve_ols+all_huber_3y",
-        "answer": "Harbour Dispersion Overlay"
+        "name": "S1_v04_killed_ctmc_l2_pen+S2_v04_ratio_dec26+S3_v04_nls_per_strat_drift",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "name": "date_harm1_huber+gamma_sleeve_fe_huber+sess_sum_acc_t1",
-        "answer": "Harbour Dispersion Overlay"
+        "name": "S1_v05_killed_ctmc_full_boundary+S2_v05_ratio_24_26_fit+S3_v05_l1_pool_ols",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "name": "bipower_plus_jump+gamma_saturated_ols+matched_r2_r3",
-        "answer": "Harbour Dispersion Overlay"
+        "name": "S1_v06_killed_ctmc_median_mu+S2_v06_ratio_25_26_fit+S3_v06_huber_pool_ols",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       }
     ],
     "shortcuts": [
       {
-        "name": "ISO-week variance only dropped",
-        "answer": "Straits Calendar Collar"
+        "name": "Step 1 audit intensity dropped",
+        "answer": "Funded: Vila Olimpia Carry, Moema Earnings Drift; Reserve: Bela Vista Momentum"
       },
       {
-        "name": "Pooled/no-gamma skew only dropped",
-        "answer": "Marina Variance Shield"
+        "name": "Step 2 B3 BTC parity dropped",
+        "answer": "Funded: Itaim Mean-Reversion, Moema Earnings Drift; Reserve: Brooklin Pair-Arb"
       },
       {
-        "name": "RCT-only feed drag only dropped",
-        "answer": "Equatorial Dynamic Corridor"
+        "name": "Step 3 reservoir replay dropped",
+        "answer": "Funded: Bela Vista Momentum, Itaim Mean-Reversion; Reserve: Brooklin Pair-Arb"
       }
     ],
     "perturbations": [
       {
-        "input": "Step 1 event jumps +15%",
-        "answer": "Harbour Dispersion Overlay"
+        "input": "Step 1 Gross Alpha +10%",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "input": "Step 1 event jumps -15%",
-        "answer": "Harbour Dispersion Overlay"
+        "input": "Step 1 Gross Alpha -10%",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "input": "Step 2 gamma slope +15%",
-        "answer": "Harbour Dispersion Overlay"
+        "input": "Step 2 Adverse Selection +10%",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "input": "Step 2 gamma slope -15%",
-        "answer": "Harbour Dispersion Overlay"
+        "input": "Step 2 Adverse Selection -10%",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "input": "Step 3 3-reader rate +15%",
-        "answer": "Harbour Dispersion Overlay"
+        "input": "Step 3 Unfilled Opportunity +10%",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       },
       {
-        "input": "Step 3 3-reader rate -15%",
-        "answer": "Harbour Dispersion Overlay"
+        "input": "Step 3 Unfilled Opportunity -10%",
+        "answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
       }
     ]
   },
   "factorial": {
-    "golden_answer": "Harbour Dispersion Overlay",
+    "golden_answer": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion",
     "reflex_route": {
-      "answer": "Equatorial Dynamic Corridor"
+      "answer": "Funded: Vila Olimpia Carry, Bela Vista Momentum; Reserve: Moema Earnings Drift"
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "Step1",
-        "name": "floating event-date jump variance decomposition across 2026 53-ISO-week boundary (calendar_grid_shift)",
+        "name": "state-dependent CTMC audit observation intensity (state_dependent_observation_intensity)",
         "precedent": [
-          "N48",
-          "L85",
-          "L100"
+          "L129",
+          "L122"
         ],
         "dropped": {
-          "answer": "Straits Calendar Collar",
+          "answer": "Funded: Vila Olimpia Carry, Moema Earnings Drift; Reserve: Bela Vista Momentum",
           "results_moved": [
             "R1"
           ]
         },
         "alone": {
-          "answer": "Equatorial Dynamic Corridor",
+          "answer": "Funded: Bela Vista Momentum, Itaim Mean-Reversion; Reserve: Moema Earnings Drift",
           "results_rescued": [
             "R1"
           ]
@@ -428,20 +420,19 @@
         "id": "S2",
         "kind": "stump",
         "step": "Step2",
-        "name": "rotating constituent dealer-gamma signed skew-basis interaction (customer_specific_response)",
+        "name": "zero-marginal three-way B3 BTC lending adverse-selection parity (exposure_seen_only_in_linked_record)",
         "precedent": [
           "L130",
-          "L24",
-          "L10"
+          "L107"
         ],
         "dropped": {
-          "answer": "Marina Variance Shield",
+          "answer": "Funded: Itaim Mean-Reversion, Moema Earnings Drift; Reserve: Brooklin Pair-Arb",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "Equatorial Dynamic Corridor",
+          "answer": "Funded: Vila Olimpia Carry, Bela Vista Momentum; Reserve: Moema Earnings Drift",
           "results_rescued": [
             "R2"
           ]
@@ -451,31 +442,28 @@
         "id": "S3",
         "kind": "stump",
         "step": "Step3",
-        "name": "multi-consumer intraday delta-hedge and T+1 CCP variation-margin outage drag beyond collar-roll RCT (experiment_reaches_one_reader)",
+        "name": "intraday multi-bar resting-book liquidity reservoir replay (device_setting_replay)",
         "precedent": [
-          "L03",
-          "L115",
-          "L73"
+          "L122",
+          "L123"
         ],
         "dropped": {
-          "answer": "Equatorial Dynamic Corridor",
+          "answer": "Funded: Bela Vista Momentum, Itaim Mean-Reversion; Reserve: Brooklin Pair-Arb",
           "results_moved": [
-            "R3",
-            "R4"
+            "R3"
           ]
         },
         "alone": {
-          "answer": "Marina Variance Shield",
+          "answer": "Funded: Vila Olimpia Carry, Moema Earnings Drift; Reserve: Bela Vista Momentum",
           "results_rescued": [
-            "R3",
-            "R4"
+            "R3"
           ]
         }
       },
       {
         "id": "R0",
         "kind": "reflex",
-        "name": "primary-key deduplication, mixed ISO/DD-Mon-YYYY dates, DECIMAL_PCT scaling, WITHDRAWN bid and non-derivatives distractor exclusion",
+        "name": "primary-key deduplication, mixed ISO/DD-MM-YYYY dates, PCT_PER_DAY scaling, WITHDRAWN pilot and office distractor exclusion",
         "precedent": [
           "R01",
           "R06"

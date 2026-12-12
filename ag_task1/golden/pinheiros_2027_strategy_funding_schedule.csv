@@ -1,0 +1,7 @@
+rank,proposal_id,strategy_name,funding_status,allocated_capital_brl_m,gross_alpha_brl_m,adverse_selection_drag_brl_m,unfilled_opportunity_drag_brl_m,annual_platform_fee_brl_m,net_return_2027_brl_m,net_return_pct,hurdle_margin_brl_m,net_band_low_brl_m,net_band_high_brl_m
+1,PET-2026-P01,Itaim Mean-Reversion,Funded,150.00,59.13,25.45,0.53,3.20,29.95,19.97,16.45,29.30,30.98
+2,PET-2026-P02,Brooklin Pair-Arb,Funded,150.00,54.35,26.11,1.93,3.40,22.91,15.27,9.41,21.15,24.45
+3,PET-2026-P03,Faria Lima Dispersion,Reserve,0.00,39.53,16.69,0.00,4.90,17.94,11.96,4.44,15.61,18.32
+4,PET-2026-P05,Moema Earnings Drift,Rejected,0.00,54.51,40.60,0.62,3.50,9.79,6.53,-3.71,9.44,11.92
+5,PET-2026-P06,Bela Vista Momentum,Rejected,0.00,61.58,25.95,22.68,3.30,9.65,6.43,-3.85,7.93,10.52
+6,PET-2026-P04,Vila Olimpia Carry,Rejected,0.00,35.43,25.50,0.50,3.10,6.33,4.22,-7.17,5.66,8.54

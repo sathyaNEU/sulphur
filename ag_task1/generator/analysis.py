@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Pure file-based analysis engine for ag_task1 v4.
+"""Pure file-based analysis for ag_task1 v5 reading ONLY from ag_task1/target/ files.
 
-Reads ONLY from target/ files (never imports core.py RNG or hidden ground truth),
-cleans Layer 1 mess (duplicates, mixed dates, DECIMAL_PCT units, withdrawn bid),
-fits all three golden estimators, all 14x14x14 = 2,744 Cartesian defensible variants,
-all 21 shortcut/adversarial routes, and all three 2025-2026 held-out falsification checks.
+Zero imports of core.py generative world arrays or parameters.
+Reproduces every golden figure, all 12 defensible variants per step (1,728 Cartesian
+combinations), held-out 2026 falsification checks F1-F3, and every shortcut route
+directly from the shipped target/ CSV and XLSX archives.
 """
 import csv
 import datetime as dt
@@ -14,892 +14,901 @@ import os
 
 import numpy as np
 import openpyxl
-
-MANDATE_ORDER = [
-    "Harbour Dispersion Overlay",
-    "Shenton Tail Protector",
-    "Equatorial Dynamic Corridor",
-    "Marina Variance Shield",
-    "Straits Calendar Collar",
-]
-
-SLEEVE_ORDER = [
-    "Singapore Banking",
-    "Singapore Industrial REITs",
-    "Japan Export Industrials",
-    "Taiwan Semiconductors",
-    "Australia Resources",
-    "ASEAN Telecoms",
-    "Asia Healthcare",
-    "Regional Maritime",
-]
-
-FEED_TIER_ORDER = [
-    "Direct SGX Multicast",
-    "Dual-Feed Redundant",
-    "Consolidated Vendor A",
-    "Dealer-Polled Composite",
-]
-
-SESSIONS = ["AM_OPEN", "MIDDAY", "PM_EARLY", "PM_CLOSE"]
+from scipy.optimize import minimize
+from sklearn.ensemble import HistGradientBoostingRegressor
 
 
 def _parse_date(s):
     s = str(s).strip()
-    if len(s) == 10 and s[4] == "-" and s[7] == "-":
-        return dt.date.fromisoformat(s)
-    return dt.datetime.strptime(s, "%d-%b-%Y").date()
+    if "/" in s:
+        return dt.datetime.strptime(s, "%d/%m/%Y").date()
+    return dt.date.fromisoformat(s[:10])
 
 
-def _read_csv(path):
-    with open(path, "r", encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+def _load_proposals(target_dir):
+    wb = openpyxl.load_workbook(os.path.join(target_dir, "strategy_allocation_proposals.xlsx"), data_only=True)
+    ws_m = wb["Mandate_Terms"]
+    hdr = [c.value for c in ws_m[1]]
+    active, withdrawn = {}, []
+    for row in ws_m.iter_rows(min_row=2, values_only=True):
+        d = dict(zip(hdr, row))
+        if d["proposal_status"] == "ACTIVE_PROPOSAL":
+            active[d["strategy_name"]] = {
+                "proposal_id": d["proposal_id"],
+                "submission_date": str(d["submission_date"]),
+                "capital_m": float(d["sleeve_capital_brl_m"]),
+                "turnover_m": float(d["planned_annual_turnover_brl_m"]),
+                "fee_m": float(d["annual_platform_fee_brl_m"]),
+                "hurdle_m": float(d["hurdle_net_return_brl_m"]),
+                "lead_researcher": str(d["lead_researcher"]),
+            }
+        else:
+            withdrawn.append(d)
+
+    ws_b = wb["Target_Baskets_2027"]
+    bhdr = [c.value for c in ws_b[1]]
+    baskets = {s: [] for s in active}
+    for row in ws_b.iter_rows(min_row=2, values_only=True):
+        d = dict(zip(bhdr, row))
+        if d["strategy_name"] in baskets:
+            baskets[d["strategy_name"]].append((
+                str(d["ticker"]),
+                1.0 if str(d["planned_side"]).upper() == "BUY" else -1.0,
+                float(d["planned_notional_brl_m"]),
+            ))
+
+    ws_w = wb["Intraday_Wave_Schedule_2027"]
+    whdr = [c.value for c in ws_w[1]]
+    waves = {s: np.zeros(8, dtype=float) for s in active}
+    for row in ws_w.iter_rows(min_row=2, values_only=True):
+        d = dict(zip(whdr, row))
+        if d["strategy_name"] in waves:
+            waves[d["strategy_name"]][int(d["bar_idx"]) - 1] = float(d["planned_slice_brl_m"])
+
+    ws_f = wb["Forward_Market_Assumptions"]
+    fhdr = [c.value for c in ws_f[1]]
+    fwd = {}
+    for row in ws_f.iter_rows(min_row=2, values_only=True):
+        d = dict(zip(fhdr, row))
+        fwd[str(d["parameter_name"])] = float(d["parameter_value"])
+
+    wb.close()
+    return active, withdrawn, baskets, waves, fwd
 
 
-def _huber_ols(X, y, delta=25.0, n_iter=20):
-    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
-    for _ in range(n_iter):
-        r = y - X @ beta
-        w = np.where(np.abs(r) <= delta, 1.0, delta / np.maximum(np.abs(r), 1e-9))
-        beta, *_ = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)
-    return beta
+def _killed_exp_entries(lam, nu, gB, gC, dt_arr):
+    a, b = lam + gB, nu + gC
+    tr = -(a + b)
+    det = a * b - lam * nu
+    disc = math.sqrt(max(tr * tr - 4.0 * det, 1e-18))
+    r1 = 0.5 * (tr + disc)
+    r2 = 0.5 * (tr - disc)
+    e1 = np.exp(r1 * dt_arr)
+    e2 = np.exp(r2 * dt_arr)
+    c1 = (e1 - e2) / disc
+    c0 = (r1 * e2 - r2 * e1) / disc
+    return c0 - a * c1, lam * c1, nu * c1, c0 - b * c1
 
 
-def _build_2027_trading_days(wb_proposals):
-    """Build exact 2027 Singapore trading calendar from Mon-Fri excluding SGX_2027_Closures."""
-    ws_h = wb_proposals["SGX_2027_Closures"]
-    hdr_h = [c.value for c in ws_h[1]]
-    hols_2027 = {
-        _parse_date(dict(zip(hdr_h, [c.value for c in row]))["closure_date"])
-        for row in ws_h.iter_rows(min_row=2)
-        if row[0].value is not None
-    }
-    days = []
-    cur = dt.date(2027, 1, 1)
-    end = dt.date(2027, 12, 31)
-    while cur <= end:
-        if cur.weekday() < 5 and cur not in hols_2027:
-            days.append(cur)
-        cur += dt.timedelta(days=1)
-    return days
+def _killed_ctmc_nll(params, dt_arr, s0, s1, l2=0.0):
+    lam, nu, gB, gC = np.exp(params)
+    e00, e01, e10, e11 = _killed_exp_entries(lam, nu, gB, gC, dt_arr)
+    prob = np.where((s0 == 0) & (s1 == 0), e00 * gB,
+           np.where((s0 == 0) & (s1 == 1), e01 * gC,
+           np.where((s0 == 1) & (s1 == 0), e10 * gB, e11 * gC)))
+    if np.any(prob <= 1e-300) or not np.all(np.isfinite(prob)):
+        return 1e12
+    reg = l2 * float(np.sum(params ** 2)) if l2 > 0.0 else 0.0
+    return float(-np.sum(np.log(prob))) + reg
+
+
+def _killed_ctmc_full_nll(params, dt_arr, s0, s1, dt_init, s_init, dt_tail, s_tail):
+    base = _killed_ctmc_nll(params, dt_arr, s0, s1, 0.0)
+    if base >= 1e11:
+        return base
+    lam, nu, gB, gC = np.exp(params)
+    piB = nu / (lam + nu)
+    piC = 1.0 - piB
+    i00, i01, i10, i11 = _killed_exp_entries(lam, nu, gB, gC, dt_init)
+    p_init = np.where(s_init == 0, (piB * i00 + piC * i10) * gB, (piB * i01 + piC * i11) * gC)
+    t00, t01, t10, t11 = _killed_exp_entries(lam, nu, gB, gC, dt_tail)
+    p_tail = np.where(s_tail == 0, t00 + t01, t10 + t11)
+    if np.any(p_init <= 1e-300) or np.any(p_tail <= 1e-300):
+        return 1e12
+    return base - float(np.sum(np.log(p_init)) + np.sum(np.log(p_tail)))
+
+
+def _pool_pod_trans(pods, t_min=0.0, t_max=1000.0):
+    dts, s0s, s1s, sts_all, als_all = [], [], [], [], []
+    for ts, sts, als in pods:
+        mk = (ts >= t_min) & (ts < t_max)
+        t_s, st_s, al_s = ts[mk], sts[mk], als[mk]
+        if len(t_s) >= 2:
+            dts.append(np.diff(t_s))
+            s0s.append(st_s[:-1])
+            s1s.append(st_s[1:])
+        sts_all.append(st_s)
+        als_all.append(al_s)
+    return (np.concatenate(dts), np.concatenate(s0s), np.concatenate(s1s),
+            np.concatenate(sts_all), np.concatenate(als_all))
+
+
+def _fit_killed_ctmc(pods, scale_m, t_min=0.0, t_max=1000.0, l2=0.0, method="BFGS", robust_mu=None, full_boundary=False):
+    dt_arr, s0, s1, st_all, al_all = _pool_pod_trans(pods, t_min, t_max)
+    if full_boundary:
+        dt_i, s_i, dt_t, s_t = [], [], [], []
+        for ts, sts, _ in pods:
+            mk = (ts >= t_min) & (ts < t_max)
+            t_s, st_s = ts[mk], sts[mk]
+            if len(t_s) >= 1:
+                dt_i.append(t_s[0] - t_min)
+                s_i.append(st_s[0])
+                dt_t.append(t_max - t_s[-1])
+                s_t.append(st_s[-1])
+        res = minimize(_killed_ctmc_full_nll, np.log([0.18, 0.30, 0.30, 0.40]),
+                       args=(dt_arr, s0, s1, np.array(dt_i), np.array(s_i, dtype=int), np.array(dt_t), np.array(s_t, dtype=int)),
+                       method=method)
+    else:
+        res = minimize(_killed_ctmc_nll, np.log([0.18, 0.30, 0.30, 0.40]),
+                       args=(dt_arr, s0, s1, l2), method=method)
+    lam, nu, gB, gC = [float(x) for x in np.exp(res.x)]
+    piB = nu / (lam + nu)
+    aB = al_all[st_all == 0]
+    aC = al_all[st_all == 1]
+    if robust_mu == "median":
+        muB, muC = float(np.median(aB)), float(np.median(aC))
+    elif robust_mu == "trim5":
+        qB = np.quantile(aB, [0.05, 0.95])
+        qC = np.quantile(aC, [0.05, 0.95])
+        muB = float(np.mean(aB[(aB >= qB[0]) & (aB <= qB[1])]))
+        muC = float(np.mean(aC[(aC >= qC[0]) & (aC <= qC[1])]))
+    else:
+        muB, muC = float(np.mean(aB)), float(np.mean(aC))
+    gross = scale_m * (piB * muB + (1.0 - piB) * muC)
+    return {"gross": gross, "piB": piB, "lam": lam, "nu": nu, "gB": gB, "gC": gC, "muB": muB, "muC": muC,
+            "n_obs": int(len(st_all)), "raw_share_B": float(np.mean(st_all == 0))}
+
+
+def _fit_grid_hmm(pods, scale_m, step=0.25, t_min=0.0, t_max=1000.0):
+    ks, s0s, s1s, st_all, al_all = [], [], [], [], []
+    for ts, sts, als in pods:
+        mk = (ts >= t_min) & (ts < t_max)
+        t_s, st_s, al_s = ts[mk] - t_min, sts[mk], als[mk]
+        st_all.append(st_s); al_all.append(al_s)
+        bins = (t_s / step).astype(int)
+        ub, fi = np.unique(bins, return_index=True)
+        ust = st_s[fi]
+        if len(ub) >= 2:
+            ks.append(np.diff(ub))
+            s0s.append(ust[:-1])
+            s1s.append(ust[1:])
+    k_arr = np.concatenate(ks).astype(float)
+    s0 = np.concatenate(s0s)
+    s1 = np.concatenate(s1s)
+    st_all = np.concatenate(st_all); al_all = np.concatenate(al_all)
+
+    def nll(params):
+        lam, nu, gB, gC = np.exp(params)
+        tot = lam + nu
+        e = math.exp(-tot * step)
+        p00, p01 = (nu + lam * e) / tot, (lam - lam * e) / tot
+        p10, p11 = (nu - nu * e) / tot, (lam + nu * e) / tot
+        qB = 1.0 - math.exp(-gB * step)
+        qC = 1.0 - math.exp(-gC * step)
+        a00, a01 = p00 * (1.0 - qB), p01 * (1.0 - qC)
+        a10, a11 = p10 * (1.0 - qB), p11 * (1.0 - qC)
+        tr = a00 + a11
+        det = a00 * a11 - a01 * a10
+        disc = math.sqrt(max(tr * tr - 4.0 * det, 1e-18))
+        w1 = 0.5 * (tr + disc)
+        w2 = 0.5 * (tr - disc)
+        if w1 <= 0.0 or w2 <= -1.0:
+            return 1e12
+        km1 = k_arr - 1.0
+        w1p = np.power(max(w1, 1e-300), km1)
+        w2p = np.power(max(w2, 1e-300), km1) if w2 > 0 else np.where(km1 == 0, 1.0, 0.0)
+        c1 = (w1p - w2p) / disc
+        c0 = (w1 * w2p - w2 * w1p) / disc
+        ak00, ak01, ak10, ak11 = c0 + c1 * a00, c1 * a01, c1 * a10, c0 + c1 * a11
+        m00 = (ak00 * p00 + ak01 * p10) * qB
+        m01 = (ak00 * p01 + ak01 * p11) * qC
+        m10 = (ak10 * p00 + ak11 * p10) * qB
+        m11 = (ak10 * p01 + ak11 * p11) * qC
+        prob = np.where((s0 == 0) & (s1 == 0), m00,
+               np.where((s0 == 0) & (s1 == 1), m01,
+               np.where((s0 == 1) & (s1 == 0), m10, m11)))
+        if np.any(prob <= 1e-300) or not np.all(np.isfinite(prob)):
+            return 1e12
+        return float(-np.sum(np.log(prob)))
+
+    res = minimize(nll, np.log([0.18, 0.30, 0.30, 0.40]), method="BFGS")
+    lam, nu, gB, gC = [float(x) for x in np.exp(res.x)]
+    piB = nu / (lam + nu)
+    muB = float(np.mean(al_all[st_all == 0]))
+    muC = float(np.mean(al_all[st_all == 1]))
+    return scale_m * (piB * muB + (1.0 - piB) * muC)
+
+
+def _replay_reservoir(Q_mat, V_mat, rm, kp, rh):
+    nd, nb = Q_mat.shape
+    F = np.zeros_like(Q_mat)
+    U = np.zeros_like(Q_mat)
+    R = np.minimum(rm, kp * V_mat[:, 0])
+    for b in range(nb):
+        if b > 0:
+            R = np.minimum(rm, np.maximum(0.0, R - F[:, b - 1]) + rh * V_mat[:, b])
+        F[:, b] = np.minimum(Q_mat[:, b], R)
+        U[:, b] = Q_mat[:, b] - F[:, b]
+    return F, U
+
+
+def _fit_reservoir(Q, V, U_obs, loss_kind="l2"):
+    def obj(p):
+        rm, kp, rh = np.exp(p)
+        _, Up = _replay_reservoir(Q, V, rm, kp, rh)
+        r = Up - U_obs
+        if loss_kind == "l1":
+            return float(np.mean(np.abs(r)))
+        if loss_kind == "huber":
+            return float(np.mean(np.where(np.abs(r) <= 0.15, 0.5 * r * r, 0.15 * (np.abs(r) - 0.075))))
+        return float(np.mean(r * r))
+    res = minimize(obj, np.log([5.5, 0.42, 0.055]), method="Nelder-Mead", options={"maxiter": 600})
+    return tuple(float(x) for x in np.exp(res.x))
+
+
+def _fit_drift(vol, U, V, drift, kind="ols"):
+    X = np.column_stack([np.ones(U.size), vol.ravel(), (U / V).ravel()])
+    y = drift.ravel()
+    if kind == "huber":
+        b = np.linalg.lstsq(X, y, rcond=None)[0]
+        for _ in range(10):
+            r = y - X @ b
+            w = np.where(np.abs(r) <= 4.0, 1.0, 4.0 / np.maximum(np.abs(r), 1e-9))
+            b = np.linalg.solve((X * w[:, None]).T @ X, (X * w[:, None]).T @ y)
+        return b
+    if kind == "u_only_clipped":
+        mk = U.ravel() > 1e-6
+        return np.linalg.lstsq(X[mk], y[mk], rcond=None)[0]
+    return np.linalg.lstsq(X, y, rcond=None)[0]
 
 
 def run_analysis(target_dir):
-    # =========================================================================
-    # 0. LOAD PROPOSALS & TERMS (Exclude WITHDRAWN!)
-    # =========================================================================
-    wb = openpyxl.load_workbook(os.path.join(target_dir, "dealer_overlay_proposals.xlsx"), data_only=True)
-    ws_terms = wb["Mandate_Terms"]
-    hdr_t = [c.value for c in ws_terms[1]]
-    terms_all = [dict(zip(hdr_t, [c.value for c in row])) for row in ws_terms.iter_rows(min_row=2)]
-    binding_terms = [r for r in terms_all if str(r["proposal_status"]).strip() == "BINDING_DEC_2026"]
-    withdrawn_terms = [r for r in terms_all if str(r["proposal_status"]).strip() != "BINDING_DEC_2026"]
-    assert len(binding_terms) == 5, f"Expected 5 binding bids, got {len(binding_terms)}"
-    assert len(withdrawn_terms) == 1
+    active, withdrawn, baskets, waves, fwd = _load_proposals(target_dir)
+    strategies = list(active.keys())
+    strat_idx = {s: i for i, s in enumerate(strategies)}
+    n_strat = len(strategies)
+    trading_days_2027 = int(round(fwd["trading_days_2027"]))
+    sleeve_cap = fwd["sleeve_capital_brl_m"]
+    hurdle = fwd["hurdle_net_return_brl_m"]
+    budget = fwd["budget_total_brl_m"]
+    slope_2027 = fwd["forward_di_curve_slope_bps"]
+    rv_2027 = fwd["implied_rv_20d_pct"]
+    scale_m = trading_days_2027 * sleeve_cap / 10000.0  # 3.75
 
-    fixed_fees = {r["mandate_name"]: float(r["fixed_structuring_fee_sgd_m"]) for r in binding_terms}
-    var_notional = {r["mandate_name"]: float(r["variance_notional_mult"]) for r in binding_terms}
-    mandate_feed = {r["mandate_name"]: str(r["designated_feed_tier"]) for r in binding_terms}
-    notional_m = float(binding_terms[0]["endowment_notional_sgd_m"])
+    # ================= STEP 1: LOAD & ANALYZE SIGNAL AUDITS =================
+    seen_aid = set()
+    raw_audit_rows = 0
+    pct_rows = 0
+    slash_audit = 0
+    pod_buckets = {s: {} for s in strategies}
+    with open(os.path.join(target_dir, "strategy_signal_audit_log_2023_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            raw_audit_rows += 1
+            aid = r["audit_id"]
+            if aid in seen_aid:
+                continue
+            seen_aid.add(aid)
+            if "/" in r["audit_timestamp"]:
+                slash_audit += 1
+            s = r["strategy_name"]
+            if s not in pod_buckets:
+                continue
+            val = float(r["realized_alpha_value"])
+            if r["alpha_unit"] == "PCT_PER_DAY":
+                val *= 100.0
+                pct_rows += 1
+            st_i = 0 if r["regime_state"] == "BENIGN" else 1
+            pod_buckets[s].setdefault(r["pod_id"], []).append((float(r["trading_day_t"]), st_i, val))
 
-    ws_win = wb["Coverage_Windows"]
-    hdr_w = [c.value for c in ws_win[1]]
-    windows_2027 = {m: [] for m in MANDATE_ORDER}
-    scheduled_days_check = {m: 0 for m in MANDATE_ORDER}
-    for row in ws_win.iter_rows(min_row=2):
-        r = dict(zip(hdr_w, [c.value for c in row]))
-        m = r["mandate_name"]
-        if m in windows_2027:
-            windows_2027[m].append((_parse_date(r["start_date"]), _parse_date(r["end_date"])))
-            scheduled_days_check[m] += int(r["scheduled_trading_days"])
+    s1_pods = {}
+    for s in strategies:
+        pods = []
+        for pid in sorted(pod_buckets[s].keys()):
+            arr = sorted(pod_buckets[s][pid], key=lambda x: x[0])
+            pods.append((
+                np.array([x[0] for x in arr]),
+                np.array([x[1] for x in arr], dtype=int),
+                np.array([x[2] for x in arr]),
+            ))
+        s1_pods[s] = pods
 
-    ws_sw = wb["Sleeve_Weights"]
-    hdr_s = [c.value for c in ws_sw[1]]
-    sleeve_weights = {m: {} for m in MANDATE_ORDER}
-    for row in ws_sw.iter_rows(min_row=2):
-        r = dict(zip(hdr_s, [c.value for c in row]))
-        m = r["mandate_name"]
-        if m in sleeve_weights:
-            sleeve_weights[m][r["sleeve_name"]] = float(r["contracted_weight_2027"])
+    s1_fits = {s: _fit_killed_ctmc(s1_pods[s], scale_m) for s in strategies}
+    g1 = {s: s1_fits[s]["gross"] for s in strategies}
 
-    # =========================================================================
-    # 1. STEP 1: DAILY REALIZED VARIANCE & FLOATING CALENDAR MILESTONES
-    # =========================================================================
-    rv_raw = _read_csv(os.path.join(target_dir, "sgx_daily_realized_variance_2021_2026.csv"))
-    seen_rv = set()
-    rv_clean = []
-    for r in rv_raw:
-        oid = r["var_obs_id"]
-        if oid in seen_rv:
-            continue
-        seen_rv.add(oid)
-        d = _parse_date(r["trade_date"])
-        rv_clean.append((d, float(r["total_rv"]), float(r["bipower_rv"]), float(r["open_to_close_rv"]), float(r["overnight_gap_rv"])))
-    rv_clean.sort(key=lambda x: x[0])
+    # 12 Step 1 defensible variants
+    v1 = {
+        "S1_v01_killed_ctmc_23_26": g1,
+        "S1_v02_killed_ctmc_24_26": {s: _fit_killed_ctmc(s1_pods[s], scale_m, t_min=250.0)["gross"] for s in strategies},
+        "S1_v03_killed_ctmc_25_26": {s: _fit_killed_ctmc(s1_pods[s], scale_m, t_min=500.0)["gross"] for s in strategies},
+        "S1_v04_killed_ctmc_l2_pen": {s: _fit_killed_ctmc(s1_pods[s], scale_m, l2=0.05)["gross"] for s in strategies},
+        "S1_v05_killed_ctmc_full_boundary": {s: _fit_killed_ctmc(s1_pods[s], scale_m, full_boundary=True)["gross"] for s in strategies},
+        "S1_v06_killed_ctmc_median_mu": {s: _fit_killed_ctmc(s1_pods[s], scale_m, robust_mu="median")["gross"] for s in strategies},
+        "S1_v07_killed_ctmc_trim5_mu": {s: _fit_killed_ctmc(s1_pods[s], scale_m, robust_mu="trim5")["gross"] for s in strategies},
+        "S1_v08_iiw_23_26": {},
+        "S1_v09_iiw_24_26": {},
+        "S1_v10_grid_hmm_025d": {s: _fit_grid_hmm(s1_pods[s], scale_m, step=0.25) for s in strategies},
+        "S1_v11_grid_hmm_050d": {s: _fit_grid_hmm(s1_pods[s], scale_m, step=0.50) for s in strategies},
+        "S1_v12_pod_mean_ctmc": {s: float(np.mean([_fit_killed_ctmc([p], scale_m)["gross"] for p in s1_pods[s]])) for s in strategies},
+    }
+    for s in strategies:
+        _, _, _, st_all, _ = _pool_pod_trans(s1_pods[s], 0.0, 1000.0)
+        f = s1_fits[s]
+        wB, wC = np.sum(st_all == 0) / f["gB"], np.sum(st_all == 1) / f["gC"]
+        v1["S1_v08_iiw_23_26"][s] = scale_m * ((wB / (wB + wC)) * f["muB"] + (wC / (wB + wC)) * f["muC"])
+        _, _, _, st24, _ = _pool_pod_trans(s1_pods[s], 250.0, 1000.0)
+        f24 = _fit_killed_ctmc(s1_pods[s], scale_m, t_min=250.0)
+        wB24, wC24 = np.sum(st24 == 0) / f24["gB"], np.sum(st24 == 1) / f24["gC"]
+        v1["S1_v09_iiw_24_26"][s] = scale_m * ((wB24 / (wB24 + wC24)) * f24["muB"] + (wC24 / (wB24 + wC24)) * f24["muC"])
 
-    hist_days = [x[0] for x in rv_clean]
-    y_rv = np.array([x[1] for x in rv_clean])
-    bp_rv = np.array([x[2] for x in rv_clean])
-    n_h = len(hist_days)
+    # Step 1 shortcuts & F1 held-out 2026
+    riv1 = {k: {} for k in ["row_mean", "locf_dt", "right_dt", "trapezoidal_dt", "discrete_markov", "naive_ctmc_no_gamma", "one_fact_inverse_dt_only", "over_squared_iiw"]}
+    nll_k26, nll_n26, n_obs26 = 0.0, 0.0, 0
+    for s in strategies:
+        dt_a, s0, s1_st, st_all, al_all = _pool_pod_trans(s1_pods[s], 0.0, 1000.0)
+        muB, muC = float(np.mean(al_all[st_all == 0])), float(np.mean(al_all[st_all == 1]))
+        riv1["row_mean"][s] = scale_m * float(np.mean(al_all))
+        pB_l = float(np.sum((s0 == 0) * dt_a) / np.sum(dt_a))
+        pB_r = float(np.sum((s1_st == 0) * dt_a) / np.sum(dt_a))
+        riv1["locf_dt"][s] = scale_m * (pB_l * muB + (1.0 - pB_l) * muC)
+        riv1["right_dt"][s] = scale_m * (pB_r * muB + (1.0 - pB_r) * muC)
+        pB_tr = 0.5 * (pB_l + pB_r)
+        riv1["trapezoidal_dt"][s] = scale_m * (pB_tr * muB + (1.0 - pB_tr) * muC)
+        p01 = float(np.sum((s0 == 0) & (s1_st == 1)) / np.sum(s0 == 0))
+        p10 = float(np.sum((s0 == 1) & (s1_st == 0)) / np.sum(s0 == 1))
+        pB_dm = p10 / (p01 + p10)
+        riv1["discrete_markov"][s] = scale_m * (pB_dm * muB + (1.0 - pB_dm) * muC)
+        def _nll_nv(p):
+            lm, nv = np.exp(p); tot = lm + nv; e = np.exp(-tot * dt_a)
+            pr = np.where((s0 == 0) & (s1_st == 0), (nv + lm * e) / tot,
+                 np.where((s0 == 0) & (s1_st == 1), (lm - lm * e) / tot,
+                 np.where((s0 == 1) & (s1_st == 0), (nv - nv * e) / tot, (lm + nv * e) / tot)))
+            return float(-np.sum(np.log(np.clip(pr, 1e-300, 1.0))))
+        lm_n, nv_n = np.exp(minimize(_nll_nv, np.log([0.2, 0.3]), method="BFGS").x)
+        pB_nc = nv_n / (lm_n + nv_n)
+        riv1["naive_ctmc_no_gamma"][s] = scale_m * (pB_nc * muB + (1.0 - pB_nc) * muC)
+        gB_nv = 1.0 / float(np.mean(dt_a[(s0 == 0) & (s1_st == 0)]))
+        gC_nv = 1.0 / float(np.mean(dt_a[(s0 == 1) & (s1_st == 1)]))
+        w1, w2 = np.sum(st_all == 0) / gB_nv, np.sum(st_all == 1) / gC_nv
+        riv1["one_fact_inverse_dt_only"][s] = scale_m * ((w1 / (w1 + w2)) * muB + (w2 / (w1 + w2)) * muC)
+        f = s1_fits[s]
+        wo1, wo2 = np.sum(st_all == 0) / (f["gB"] ** 2), np.sum(st_all == 1) / (f["gC"] ** 2)
+        riv1["over_squared_iiw"][s] = scale_m * ((wo1 / (wo1 + wo2)) * muB + (wo2 / (wo1 + wo2)) * muC)
 
-    cal_rows = _read_csv(os.path.join(target_dir, "asean_market_holidays_and_settlements_2021_2027.csv"))
-    fut_days = _build_2027_trading_days(wb)
-    all_days = hist_days + fut_days
-    d2i = {d: i for i, d in enumerate(all_days)}
+        # F1 held-out 2026
+        f25 = _fit_killed_ctmc(s1_pods[s], scale_m, 0.0, 750.0)
+        dt25, s0_25, s1_25, _, _ = _pool_pod_trans(s1_pods[s], 0.0, 750.0)
+        g_pl = 1.0 / float(np.mean(dt25))
+        def _nll_nv25(p):
+            lm, nv = np.exp(p); tot = lm + nv; e = np.exp(-tot * dt25)
+            pr = np.where((s0_25 == 0) & (s1_25 == 0), (nv + lm * e) / tot,
+                 np.where((s0_25 == 0) & (s1_25 == 1), (lm - lm * e) / tot,
+                 np.where((s0_25 == 1) & (s1_25 == 0), (nv - nv * e) / tot, (lm + nv * e) / tot)))
+            return float(-np.sum(np.log(np.clip(pr, 1e-300, 1.0))))
+        lm25, nv25 = np.exp(minimize(_nll_nv25, np.log([0.2, 0.3]), method="BFGS").x)
+        dt26, s0_26, s1_26, _, _ = _pool_pod_trans(s1_pods[s], 750.0, 1000.0)
+        n_obs26 += len(dt26)
+        nll_k26 += _killed_ctmc_nll(np.log([f25["lam"], f25["nu"], f25["gB"], f25["gC"]]), dt26, s0_26, s1_26)
+        nll_n26 += _killed_ctmc_nll(np.log([lm25, nv25, g_pl, g_pl]), dt26, s0_26, s1_26)
 
-    # Verify scheduled trading days match exact calendar
-    mandate_2027_days = {}
-    for m in MANDATE_ORDER:
-        ds = [d for d in fut_days if any(a <= d <= b for a, b in windows_2027[m])]
-        assert len(ds) == scheduled_days_check[m], f"Day count mismatch for {m}: {len(ds)} vs {scheduled_days_check[m]}"
-        mandate_2027_days[m] = ds
+    # ================= STEP 2: LOAD & ANALYZE FILLS + BTC + MACRO =================
+    macro_slope = {}
+    months_list = []
+    with open(os.path.join(target_dir, "brazil_macro_ois_rates_2023_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            ym = r["rate_month"]
+            months_list.append(ym)
+            macro_slope[ym] = float(r["di_curve_slope_bps"])
+    mo_idx_map = {ym: i for i, ym in enumerate(months_list)}
 
-    event_types_all = sorted({r["milestone_type"] for r in cal_rows})
-    event_occ = {et: {} for et in event_types_all}
-    for r in cal_rows:
-        et = r["milestone_type"]
-        d = _parse_date(r["milestone_date"])
-        while d not in d2i:
-            d += dt.timedelta(days=1)
-        idx0 = d2i[d]
-        for tau in (-1, 0, 1):
-            if 0 <= idx0 + tau < len(all_days):
-                event_occ[et][idx0 + tau] = tau
+    tickers_set = set()
+    btc_raw = {}
+    with open(os.path.join(target_dir, "b3_btc_lending_balances_2023_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            tk, ym = r["ticker"], r["balance_month"]
+            tickers_set.add(tk)
+            btc_raw[(tk, ym)] = (float(r["margin_long_shares"]), float(r["margin_short_shares"]), float(r["total_lending_pool_shares"]))
+    tickers = sorted(tickers_set)
+    tk_idx = {tk: i for i, tk in enumerate(tickers)}
+    n_tk, n_mo = len(tickers), len(months_list)
+    L_mat = np.zeros((n_tk, n_mo)); S_mat = np.zeros((n_tk, n_mo)); P_mat = np.zeros((n_tk, n_mo))
+    for (tk, ym), (lv, sv, pv) in btc_raw.items():
+        i, j = tk_idx[tk], mo_idx_map[ym]
+        L_mat[i, j], S_mat[i, j], P_mat[i, j] = lv, sv, pv
+    m_ratio = (L_mat - S_mat) / (L_mat + S_mat)
+    m_log = np.log(L_mat / S_mat)
+    m_pool = (L_mat - S_mat) / P_mat
+    m_sign = np.sign(L_mat - S_mat)
 
-    def _ev_mat(days_list, etypes):
-        cols = []
-        names = []
-        for et in etypes:
-            occ = event_occ[et]
-            for tau in (-1, 0, 1):
-                cols.append(np.array([1.0 if occ.get(d2i[d]) == tau else 0.0 for d in days_list]))
-                names.append((et, tau))
-        return np.column_stack(cols), names
+    seen_fid = set()
+    raw_fills = 0
+    slash_fills = 0
+    f_strat_l, f_mo_l, f_stk_l, f_side_l, f_rv_l, f_not_l, f_mk_l = [], [], [], [], [], [], []
+    with open(os.path.join(target_dir, "strategy_execution_fills_2023_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            raw_fills += 1
+            fid = r["fill_id"]
+            if fid in seen_fid:
+                continue
+            seen_fid.add(fid)
+            if "/" in r["trade_date"]:
+                slash_fills += 1
+            s = r["strategy_name"]
+            if s not in strat_idx:
+                continue
+            f_strat_l.append(strat_idx[s])
+            f_mo_l.append(mo_idx_map[r["trade_month"]])
+            f_stk_l.append(tk_idx[r["ticker"]])
+            f_side_l.append(1.0 if r["side"] == "BUY" else -1.0)
+            f_rv_l.append(float(r["realized_vol_20d_pct"]))
+            f_not_l.append(float(r["notional_brl_k"]))
+            f_mk_l.append(float(r["markout_5m_bps"]))
 
-    doy_h = np.array([2.0 * math.pi * (d.timetuple().tm_yday - 1) / 365.25 for d in hist_days])
-    doy_f = np.array([2.0 * math.pi * (d.timetuple().tm_yday - 1) / 365.25 for d in fut_days])
+    f_strat = np.array(f_strat_l, dtype=int)
+    f_mo = np.array(f_mo_l, dtype=int)
+    f_stk = np.array(f_stk_l, dtype=int)
+    f_side = np.array(f_side_l)
+    f_rv = np.array(f_rv_l)
+    f_not = np.array(f_not_l)
+    f_mk = np.array(f_mk_l)
+    slope_arr = np.array([macro_slope[ym] for ym in months_list])
+    f_slp = slope_arr[f_mo]
 
-    X_ev_all_h, ev_all_names = _ev_mat(hist_days, event_types_all)
-    X_ev_all_f, _ = _ev_mat(fut_days, event_types_all)
+    def _fit_s2(proxy, mask, win, huber=False, wls=False):
+        z = proxy[f_stk[mask], f_mo[mask]]
+        X = np.column_stack([np.eye(n_strat)[f_strat[mask]], f_rv[mask], np.abs(f_slp[mask]), z * f_side[mask] * f_slp[mask]])
+        y = f_mk[mask]
+        w = f_not[mask] if wls else np.ones_like(y)
+        if huber:
+            b = np.linalg.lstsq(X, y, rcond=None)[0]
+            for _ in range(12):
+                res_r = y - X @ b
+                hw = np.where(np.abs(res_r) <= 12.0, 1.0, 12.0 / np.maximum(np.abs(res_r), 1e-9)) * w
+                b = np.linalg.solve((X * hw[:, None]).T @ X, (X * hw[:, None]).T @ y)
+        else:
+            b = np.linalg.solve((X * w[:, None]).T @ X, (X * w[:, None]).T @ y)
+        out = {}
+        for s in strategies:
+            si = strat_idx[s]
+            stks = np.array([tk_idx[x[0]] for x in baskets[s]], dtype=int)
+            sides = np.array([x[1] for x in baskets[s]])
+            wts = np.array([x[2] for x in baskets[s]])
+            z27 = proxy[stks, win].mean(axis=1)
+            Xt = np.column_stack([np.eye(n_strat)[np.full(len(stks), si)], np.full(len(stks), rv_2027),
+                                  np.full(len(stks), abs(slope_2027)), z27 * sides * slope_2027])
+            out[s] = float(np.sum(wts * (Xt @ b)) / 10000.0)
+        return out, b
 
-    # Empirical screening of all 9 calendar milestones (no hardcoded labels!)
-    X_scr = np.column_stack([np.ones(n_h), np.cos(doy_h), np.sin(doy_h), X_ev_all_h])
-    b_scr, *_ = np.linalg.lstsq(X_scr, y_rv, rcond=None)
-    s2_scr = float(np.sum((y_rv - X_scr @ b_scr) ** 2) / (n_h - X_scr.shape[1]))
-    se_scr = np.sqrt(np.maximum(np.diag(s2_scr * np.linalg.pinv(X_scr.T @ X_scr)), 1e-12))
-    screened_types = []
-    event_tstats = {}
-    for j, (et, tau) in enumerate(ev_all_names):
-        if tau == 0:
-            tv = float(b_scr[3 + j] / se_scr[3 + j])
-            event_tstats[et] = round(tv, 3)
-            if tv > 4.0:
-                screened_types.append(et)
-
-    X_ev_scr_h, scr_names = _ev_mat(hist_days, screened_types)
-    X_ev_scr_f, _ = _ev_mat(fut_days, screened_types)
-
-    def _agg_s1(pred_f):
-        fmap = {d: float(pred_f[i]) for i, d in enumerate(fut_days)}
-        return {m: var_notional[m] * sum(fmap[d] for d in mandate_2027_days[m]) / 1000.0 for m in MANDATE_ORDER}
-
-    # Golden Step 1
-    X_g1_h = np.column_stack([np.ones(n_h), np.cos(doy_h), np.sin(doy_h), X_ev_scr_h])
-    X_g1_f = np.column_stack([np.ones(len(fut_days)), np.cos(doy_f), np.sin(doy_f), X_ev_scr_f])
-    b_g1, *_ = np.linalg.lstsq(X_g1_h, y_rv, rcond=None)
-    s1_golden = _agg_s1(X_g1_f @ b_g1)
-
-    # 14 Defensible Step 1 Variants
-    s1_fam = {"date_harm1_ols": s1_golden}
-    X_all9_f = np.column_stack([np.ones(len(fut_days)), np.cos(doy_f), np.sin(doy_f), X_ev_all_f])
-    s1_fam["date_all9_ols"] = _agg_s1(X_all9_f @ b_scr)
-
-    X_h2_h = np.column_stack([np.ones(n_h), np.cos(doy_h), np.sin(doy_h), np.cos(2 * doy_h), np.sin(2 * doy_h), X_ev_scr_h])
-    X_h2_f = np.column_stack([np.ones(len(fut_days)), np.cos(doy_f), np.sin(doy_f), np.cos(2 * doy_f), np.sin(2 * doy_f), X_ev_scr_f])
-    s1_fam["date_harm2_ols"] = _agg_s1(X_h2_f @ np.linalg.lstsq(X_h2_h, y_rv, rcond=None)[0])
-
-    X_fl_h = np.column_stack([np.ones(n_h), X_ev_scr_h])
-    X_fl_f = np.column_stack([np.ones(len(fut_days)), X_ev_scr_f])
-    s1_fam["date_flat_ols"] = _agg_s1(X_fl_f @ np.linalg.lstsq(X_fl_h, y_rv, rcond=None)[0])
-
-    s1_fam["date_harm1_huber"] = _agg_s1(X_g1_f @ _huber_ols(X_g1_h, y_rv, delta=35.0))
-
-    X_c_h = np.column_stack([np.ones(n_h), np.cos(doy_h), np.sin(doy_h)])
-    X_c_f = np.column_stack([np.ones(len(fut_days)), np.cos(doy_f), np.sin(doy_f)])
-    b_bp_c = np.linalg.lstsq(X_c_h, bp_rv, rcond=None)[0]
-    b_bp_j = np.linalg.lstsq(X_ev_scr_h, np.maximum(0.0, y_rv - bp_rv), rcond=None)[0]
-    s1_fam["bipower_plus_jump"] = _agg_s1(X_c_f @ b_bp_c + X_ev_scr_f @ b_bp_j)
-
-    cont_hat = y_rv - X_ev_scr_h @ b_g1[3:]
-    X_har = np.array([[1.0, cont_hat[i - 1], np.mean(cont_hat[i - 5:i]), np.mean(cont_hat[i - 22:i]), math.cos(doy_h[i]), math.sin(doy_h[i])] for i in range(22, n_h)])
-    b_har = np.linalg.lstsq(X_har, cont_hat[22:], rcond=None)[0]
-    c_buf = list(cont_hat[-22:])
-    pred_har_f = np.zeros(len(fut_days))
-    for i in range(len(fut_days)):
-        cn = b_har[0] + b_har[1] * c_buf[-1] + b_har[2] * np.mean(c_buf[-5:]) + b_har[3] * np.mean(c_buf[-22:]) + b_har[4] * math.cos(doy_f[i]) + b_har[5] * math.sin(doy_f[i])
-        c_buf.append(cn)
-        pred_har_f[i] = cn
-    s1_fam["har_cj_iterated"] = _agg_s1(pred_har_f + X_ev_scr_f @ b_g1[3:])
-
-    m_h = np.zeros((n_h, 12))
-    m_f = np.zeros((len(fut_days), 12))
-    for i, d in enumerate(hist_days):
-        m_h[i, d.month - 1] = 1.0
-    for i, d in enumerate(fut_days):
-        m_f[i, d.month - 1] = 1.0
-    b_mo = np.linalg.lstsq(np.column_stack([m_h, X_ev_scr_h]), y_rv, rcond=None)[0]
-    s1_fam["month_plus_event"] = _agg_s1(np.column_stack([m_f, X_ev_scr_f]) @ b_mo)
-
-    mask_23 = np.array([d.year >= 2023 for d in hist_days])
-    s1_fam["recent_4y_date_ols"] = _agg_s1(X_g1_f @ np.linalg.lstsq(X_g1_h[mask_23], y_rv[mask_23], rcond=None)[0])
-    mask_22 = np.array([d.year >= 2022 for d in hist_days])
-    s1_fam["recent_5y_date_ols"] = _agg_s1(X_g1_f @ np.linalg.lstsq(X_g1_h[mask_22], y_rv[mask_22], rcond=None)[0])
-
-    reg1 = np.eye(X_g1_h.shape[1]) * 0.15
-    reg1[0, 0] = 0.0
-    s1_fam["date_harm1_ridge"] = _agg_s1(X_g1_f @ np.linalg.solve(X_g1_h.T @ X_g1_h + reg1, X_g1_h.T @ y_rv))
-
-    is_ev = (np.sum(X_ev_scr_h, axis=1) > 0).astype(float)
-    w_wls1 = np.where(is_ev > 0, 0.25, 1.0)
-    s1_fam["date_harm1_wls"] = _agg_s1(X_g1_f @ np.linalg.lstsq(X_g1_h * np.sqrt(w_wls1)[:, None], y_rv * np.sqrt(w_wls1), rcond=None)[0])
-
-    non_ev_med = float(np.median(y_rv[is_ev == 0]))
-    j_med = np.array([float(np.median(y_rv[X_ev_scr_h[:, j] > 0]) - non_ev_med) for j in range(X_ev_scr_h.shape[1])])
-    s1_fam["nonparam_median_jump"] = _agg_s1(non_ev_med + X_ev_scr_f @ j_med)
-
-    j_trim = np.array([float(np.mean(np.sort(y_rv[X_ev_scr_h[:, j] > 0] - bp_rv[X_ev_scr_h[:, j] > 0])[1:-1])) for j in range(X_ev_scr_h.shape[1])])
-    s1_fam["bipower_trimmed_jump"] = _agg_s1(X_c_f @ b_bp_c + X_ev_scr_f @ j_trim)
-
-    # Step 1 Shortcuts & F1 Falsification
-    iso_h = np.array([d.isocalendar()[1] for d in hist_days])
-    iso_f = np.array([d.isocalendar()[1] for d in fut_days])
-    iso_means = {wk: float(np.mean(y_rv[iso_h == wk])) for wk in range(1, 54) if np.any(iso_h == wk)}
-    s1_iso = _agg_s1(np.array([iso_means.get(wk, float(np.mean(y_rv))) for wk in iso_f]))
-
-    X_har_iso = []
-    for i in range(22, n_h):
-        wv = np.zeros(52)
-        wv[min(iso_h[i], 52) - 1] = 1.0
-        X_har_iso.append(np.concatenate([[y_rv[i - 1], np.mean(y_rv[i - 5:i]), np.mean(y_rv[i - 22:i])], wv]))
-    X_har_iso = np.array(X_har_iso)
-    b_hi = np.linalg.solve(X_har_iso.T @ X_har_iso + 2.0 * np.eye(X_har_iso.shape[1]), X_har_iso.T @ y_rv[22:])
-    buf = list(y_rv[-22:])
-    pred_hi = np.zeros(len(fut_days))
-    for i in range(len(fut_days)):
-        wv = np.zeros(52)
-        wv[min(iso_f[i], 52) - 1] = 1.0
-        v = float(np.concatenate([[buf[-1], np.mean(buf[-5:]), np.mean(buf[-22:])], wv]) @ b_hi)
-        buf.append(v)
-        pred_hi[i] = v
-    s1_har_iso = _agg_s1(pred_hi)
-
-    mo_means = {mo: float(np.mean(y_rv[[d.month == mo for d in hist_days]])) for mo in range(1, 13)}
-    s1_month = _agg_s1(np.array([mo_means[d.month] for d in fut_days]))
-
-    F_h = np.column_stack([np.ones(n_h)] + [fn(k * doy_h) for k in range(1, 9) for fn in (np.cos, np.sin)])
-    F_f = np.column_stack([np.ones(len(fut_days))] + [fn(k * doy_f) for k in range(1, 9) for fn in (np.cos, np.sin)])
-    s1_fourier = _agg_s1(F_f @ np.linalg.lstsq(F_h, y_rv, rcond=None)[0])
-
-    # F1 2025-2026 held-out 10-day window RMSE
-    tr1 = np.array([d.year <= 2024 for d in hist_days])
-    te1 = np.array([d.year >= 2025 for d in hist_days])
-    pred_te_g1 = X_g1_h[te1] @ np.linalg.lstsq(X_g1_h[tr1], y_rv[tr1], rcond=None)[0]
-    iso_m_tr = {wk: float(np.mean(y_rv[tr1][iso_h[tr1] == wk])) for wk in range(1, 54) if np.any(iso_h[tr1] == wk)}
-    pred_te_iso = np.array([iso_m_tr.get(wk, float(np.mean(y_rv[tr1]))) for wk in iso_h[te1]])
-    pred_te_fou = F_h[te1] @ np.linalg.lstsq(F_h[tr1], y_rv[tr1], rcond=None)[0]
-    y_te1 = y_rv[te1]
-    n_win = len(y_te1) // 10
-    def _wrmse(p):
-        obs_w = np.array([np.sum(y_te1[k * 10:(k + 1) * 10]) for k in range(n_win)]) / 1000.0
-        pr_w = np.array([np.sum(p[k * 10:(k + 1) * 10]) for k in range(n_win)]) / 1000.0
-        return float(np.sqrt(np.mean((obs_w - pr_w) ** 2)))
-    f1_diag = {
-        "golden_rmse_kpts": _wrmse(pred_te_g1),
-        "iso_rmse_kpts": _wrmse(pred_te_iso),
-        "fourier_rmse_kpts": _wrmse(pred_te_fou),
-        "ratio_iso": _wrmse(pred_te_iso) / _wrmse(pred_te_g1),
-        "ratio_fourier": _wrmse(pred_te_fou) / _wrmse(pred_te_g1),
-        "event_tstats": event_tstats,
-        "screened_events": screened_types,
-        "jump_profile_coefs": {f"{et}_tau{tau:+d}": float(b_g1[3 + j]) for j, (et, tau) in enumerate(scr_names)},
-        "cont_coefs": {"intercept": float(b_g1[0]), "cos_doy": float(b_g1[1]), "sin_doy": float(b_g1[2])},
+    all_m = np.ones(len(f_mk), dtype=bool)
+    g2, b2_gold = _fit_s2(m_ratio, all_m, slice(36, 48))
+    v2 = {
+        "S2_v01_ratio_fy26_ols": g2,
+        "S2_v02_ratio_q4_26": _fit_s2(m_ratio, all_m, slice(45, 48))[0],
+        "S2_v03_ratio_h2_26": _fit_s2(m_ratio, all_m, slice(42, 48))[0],
+        "S2_v04_ratio_dec26": _fit_s2(m_ratio, all_m, slice(47, 48))[0],
+        "S2_v05_ratio_24_26_fit": _fit_s2(m_ratio, f_mo >= 12, slice(36, 48))[0],
+        "S2_v06_ratio_25_26_fit": _fit_s2(m_ratio, f_mo >= 24, slice(36, 48))[0],
+        "S2_v07_ratio_huber": _fit_s2(m_ratio, all_m, slice(36, 48), huber=True)[0],
+        "S2_v08_ratio_notional_wls": _fit_s2(m_ratio, all_m, slice(36, 48), wls=True)[0],
+        "S2_v09_log_ls_fy26": _fit_s2(m_log, all_m, slice(36, 48))[0],
+        "S2_v10_log_ls_q4_26": _fit_s2(m_log, all_m, slice(45, 48))[0],
+        "S2_v11_pool_norm_fy26": _fit_s2(m_pool, all_m, slice(36, 48))[0],
+        "S2_v12_sign_ls_fy26": _fit_s2(m_sign, all_m, slice(36, 48))[0],
     }
 
-    # =========================================================================
-    # 2. STEP 2: CONSTITUENT OPTION SKEW BASIS & DEALER GAMMA INVENTORY
-    # =========================================================================
-    mac_rows = _read_csv(os.path.join(target_dir, "macro_market_curves_2021_2026.csv"))
-    mac_hist = {}
-    fwd_row = None
-    for r in mac_rows:
-        if r["record_type"] == "FORWARD_STRIP_2027":
-            fwd_row = r
-        else:
-            d = _parse_date(r["quote_date"])
-            mac_hist[d] = (
-                float(r["rate_carry_spread_bps"]),
-                float(r["asia_equity_vix_idx"]),
-                [float(r["sora_overnight_pct"]), float(r["sofr_overnight_pct"]),
-                 float(r["sgs_10y_yield_pct"]), float(r["usd_sgd_spot"]),
-                 float(r["asean_ig_credit_oas_bps"]), float(r["brent_crude_usd"])],
+    # Step 2 shortcuts & F2
+    X_main = np.column_stack([np.eye(n_strat)[f_strat], f_rv, np.abs(f_slp)])
+    b_main = np.linalg.lstsq(X_main, f_mk, rcond=None)[0]
+    resid_main = f_mk - X_main @ b_main
+    r2_main = float(1.0 - np.var(resid_main) / np.var(f_mk))
+    m_tr = m_ratio[f_stk, f_mo]
+    X_full3 = np.column_stack([X_main, m_tr * f_side * f_slp])
+    resid_full3 = f_mk - X_full3 @ b2_gold
+    r2_full3 = float(1.0 - np.var(resid_full3) / np.var(f_mk))
+    # 2024-2025 BTC positioning shift & 18-month settled stationarity (2025-07..2026-12)
+    m23_mean = m_ratio[:, 0:12].mean(axis=1)
+    m26_mean = m_ratio[:, 36:48].mean(axis=1)
+    mh2_25 = m_ratio[:, 30:36].mean(axis=1)
+    m23_25 = m_ratio[:, 0:36].mean(axis=1)
+    btc_corr_23_26 = float(np.corrcoef(m23_mean, m26_mean)[0, 1])
+    btc_corr_h2_25_26 = float(np.corrcoef(mh2_25, m26_mean)[0, 1])
+    btc_oos_rmse_23_25 = float(np.sqrt(np.mean((m26_mean - m23_25) ** 2)))
+    btc_oos_rmse_h2_25 = float(np.sqrt(np.mean((m26_mean - mh2_25) ** 2)))
+    marg_corrs = {
+        "m": float(np.corrcoef(resid_main, m_tr)[0, 1]),
+        "side": float(np.corrcoef(resid_main, f_side)[0, 1]),
+        "slope": float(np.corrcoef(resid_main, f_slp)[0, 1]),
+        "m_side": float(np.corrcoef(resid_main, m_tr * f_side)[0, 1]),
+        "m_slope": float(np.corrcoef(resid_main, m_tr * f_slp)[0, 1]),
+        "side_slope": float(np.corrcoef(resid_main, f_side * f_slp)[0, 1]),
+        "m_side_slope": float(np.corrcoef(resid_main, m_tr * f_side * f_slp)[0, 1]),
+    }
+    riv2 = {}
+    riv2["main_ols_no_btc"] = {
+        s: float(active[s]["turnover_m"] * (b_main[strat_idx[s]] + b_main[6] * rv_2027 + b_main[7] * abs(slope_2027)) / 10000.0)
+        for s in strategies
+    }
+    X_2w = np.column_stack([X_main, m_tr, f_side, f_slp, m_tr * f_side, m_tr * f_slp, f_side * f_slp])
+    b_2w = np.linalg.lstsq(X_2w, f_mk, rcond=None)[0]
+    riv2["all_2way_ols_with_btc"] = {}
+    for s in strategies:
+        si = strat_idx[s]
+        stks = np.array([tk_idx[x[0]] for x in baskets[s]], dtype=int)
+        sides = np.array([x[1] for x in baskets[s]])
+        wts = np.array([x[2] for x in baskets[s]])
+        m26 = m_ratio[stks, 36:].mean(axis=1)
+        Xt = np.column_stack([np.eye(n_strat)[np.full(len(stks), si)], np.full(len(stks), rv_2027),
+                              np.full(len(stks), abs(slope_2027)), m26, sides, np.full(len(stks), slope_2027),
+                              m26 * sides, m26 * slope_2027, sides * slope_2027])
+        riv2["all_2way_ols_with_btc"][s] = float(np.sum(wts * (Xt @ b_2w)) / 10000.0)
+
+    for key, mfe in [("stock_fe_4yr_no_btc", all_m), ("stock_fe_2026_no_btc", f_mo >= 36)]:
+        out_fe = {}
+        for s in strategies:
+            si = strat_idx[s]
+            base_bps = b_main[si] + b_main[6] * rv_2027 + b_main[7] * abs(slope_2027)
+            tot_cost = 0.0
+            for tk, sd, wt in baskets[s]:
+                k = tk_idx[tk]
+                mk = mfe & (f_stk == k)
+                if mk.sum() >= 3:
+                    xk = f_side[mk] * f_slp[mk]
+                    bk = float(np.dot(xk, resid_main[mk]) / (np.dot(xk, xk) + 2e4))
+                else:
+                    bk = 0.0
+                tot_cost += wt * (base_bps + bk * sd * slope_2027) / 10000.0
+            out_fe[s] = float(tot_cost)
+        riv2[key] = out_fe
+
+    X_gb_raw = np.column_stack([f_strat, f_rv, np.abs(f_slp), f_slp, f_side, L_mat[f_stk, f_mo], S_mat[f_stk, f_mo], P_mat[f_stk, 0]])
+    gb_raw = HistGradientBoostingRegressor(max_depth=6, max_iter=300, random_state=42).fit(X_gb_raw, f_mk)
+    riv2["gbdt_raw_btc"] = {}
+    for s in strategies:
+        si = strat_idx[s]
+        stks = np.array([tk_idx[x[0]] for x in baskets[s]], dtype=int)
+        sides = np.array([x[1] for x in baskets[s]])
+        wts = np.array([x[2] for x in baskets[s]])
+        Xt = np.column_stack([np.full(len(stks), si), np.full(len(stks), rv_2027), np.full(len(stks), abs(slope_2027)),
+                              np.full(len(stks), slope_2027), sides, L_mat[stks, 36:].mean(1), S_mat[stks, 36:].mean(1), P_mat[stks, 0]])
+        riv2["gbdt_raw_btc"][s] = float(np.sum(wts * gb_raw.predict(Xt)) / 10000.0)
+    riv2["one_fact_4yr_avg_m"] = _fit_s2(m_ratio, all_m, slice(0, 48))[0]
+
+    # F2 held-out 2026
+    tr25 = f_mo < 36
+    te26 = (f_mo >= 36) & (np.abs(f_slp) >= 60.0)
+    _, b3_25 = _fit_s2(m_ratio, tr25, slice(24, 36))
+    bm_25 = np.linalg.lstsq(X_main[tr25], f_mk[tr25], rcond=None)[0]
+    p3_te = np.column_stack([X_main[te26], m_tr[te26] * f_side[te26] * f_slp[te26]]) @ b3_25
+    pm_te = X_main[te26] @ bm_25
+    gk = f_mo[te26] * 2 + (m_tr[te26] * f_side[te26] > 0).astype(int)
+    e3, em = [], []
+    for uk in np.unique(gk):
+        mk = gk == uk
+        e3.append(float(np.mean(f_mk[te26][mk] - p3_te[mk])))
+        em.append(float(np.mean(f_mk[te26][mk] - pm_te[mk])))
+    f2_rmse_3w = float(np.sqrt(np.mean(np.array(e3) ** 2)))
+    f2_rmse_mn = float(np.sqrt(np.mean(np.array(em) ** 2)))
+
+    # ================= STEP 3: LOAD & ANALYZE INTRADAY BARS =================
+    seen_bid = set()
+    raw_bars = 0
+    slash_bars = 0
+    bars_by_s = {s: {} for s in strategies}
+    with open(os.path.join(target_dir, "intraday_order_book_bars_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            raw_bars += 1
+            bid = r["bar_id"]
+            if bid in seen_bid:
+                continue
+            seen_bid.add(bid)
+            if "/" in r["trade_date"]:
+                slash_bars += 1
+            s = r["strategy_name"]
+            if s not in bars_by_s:
+                continue
+            td = _parse_date(r["trade_date"])
+            bi = int(r["bar_idx"]) - 1
+            bars_by_s[s].setdefault(td, [None] * 8)[bi] = (
+                float(r["lit_market_volume_brl_m"]),
+                float(r["intraday_vol_bps"]),
+                float(r["submitted_slice_brl_m"]),
+                float(r["executed_fill_brl_m"]),
+                float(r["unfilled_brl_m"]),
+                float(r["post_bar_drift_bps"]),
             )
-    assert fwd_row is not None
-    S_fwd = float(fwd_row["rate_carry_spread_bps"])
-    V_fwd = float(fwd_row["asia_equity_vix_idx"])
 
-    gam_rows = _read_csv(os.path.join(target_dir, "constituent_dealer_gamma_2021_2026.csv"))
-    gam_map = {}
-    mcap_map = {}
-    q4_g_by_sleeve = {s: [] for s in SLEEVE_ORDER}
-    q4_g_by_const = {}
-    const_to_sleeve = {}
-    for r in gam_rows:
-        q = r["quarter"]
-        cc = r["constituent_code"]
-        sl = r["sleeve_name"]
-        mcap = float(r["market_cap_sgd_m"])
-        g_val = float(r["net_dealer_gamma_sgd_m"]) / mcap
-        gam_map[(cc, q)] = g_val
-        mcap_map[cc] = mcap
-        const_to_sleeve[cc] = sl
-        if q == "2026Q4":
-            q4_g_by_sleeve[sl].append(g_val)
-            q4_g_by_const[cc] = g_val
+    s3_mats = {}
+    for s in strategies:
+        dates_s = sorted(bars_by_s[s].keys())
+        nd = len(dates_s)
+        V = np.zeros((nd, 8)); vol = np.zeros((nd, 8)); Q = np.zeros((nd, 8))
+        F = np.zeros((nd, 8)); U = np.zeros((nd, 8)); dr = np.zeros((nd, 8))
+        for di, td in enumerate(dates_s):
+            for bi in range(8):
+                V[di, bi], vol[di, bi], Q[di, bi], F[di, bi], U[di, bi], dr[di, bi] = bars_by_s[s][td][bi]
+        s3_mats[s] = {"V": V, "vol": vol, "Q": Q, "F": F, "U": U, "drift": dr}
 
-    bas_raw = _read_csv(os.path.join(target_dir, "constituent_option_basis_2021_2026.csv"))
-    seen_bas = set()
-    bas_clean = []
-    n_dec_converted = 0
-    for r in bas_raw:
-        oid = r["obs_id"]
-        if oid in seen_bas:
-            continue
-        seen_bas.add(oid)
-        d = _parse_date(r["settlement_date"])
-        val = float(r["reported_skew_basis"])
-        if r["basis_unit"] == "DECIMAL_PCT":
-            val *= 10000.0
-            n_dec_converted += 1
-        bas_clean.append((d, r["quarter"], r["sleeve_name"], r["constituent_code"], val))
+    all_vol = np.concatenate([s3_mats[s]["vol"].ravel() for s in strategies])
+    all_U = np.concatenate([s3_mats[s]["U"].ravel() for s in strategies])
+    all_V = np.concatenate([s3_mats[s]["V"].ravel() for s in strategies])
+    all_dr = np.concatenate([s3_mats[s]["drift"].ravel() for s in strategies])
+    bd_pool_ols = _fit_drift(all_vol, all_U, all_V, all_dr, "ols")
+    bd_pool_hub = _fit_drift(all_vol, all_U, all_V, all_dr, "huber")
+    bd_pool_clp = _fit_drift(all_vol, all_U, all_V, all_dr, "u_only_clipped")
+    rm_p, kp_p, rh_p = _fit_reservoir(
+        np.vstack([s3_mats[s]["Q"] for s in strategies]),
+        np.vstack([s3_mats[s]["V"] for s in strategies]),
+        np.vstack([s3_mats[s]["U"] for s in strategies]), "l2"
+    )
 
-    # Build numeric arrays
-    sl_to_i = {s: i for i, s in enumerate(SLEEVE_ORDER)}
-    const_list = sorted(const_to_sleeve.keys())
-    c_to_i = {c: i for i, c in enumerate(const_list)}
-    q_list = sorted({r["quarter"] for r in gam_rows})
-    q_to_i = {q: i for i, q in enumerate(q_list)}
+    def _s3_cost(Q27, Vm, volm, rm, kp, rh, bd):
+        _, U27 = _replay_reservoir(Q27, Vm, rm, kp, rh)
+        return float(np.sum(U27 * (bd[0] + bd[1] * volm + bd[2] * U27 / Vm) / 1e4) * (trading_days_2027 / Vm.shape[0]))
 
-    n_b = len(bas_clean)
-    s_idx = np.array([sl_to_i[x[2]] for x in bas_clean])
-    c_idx = np.array([c_to_i[x[3]] for x in bas_clean])
-    q_idx = np.array([q_to_i[x[1]] for x in bas_clean])
-    y2 = np.array([x[4] for x in bas_clean])
-    S_arr = np.array([mac_hist[x[0]][0] for x in bas_clean])
-    V_arr = np.array([mac_hist[x[0]][1] - 17.5 for x in bas_clean])
-    absS_arr = np.abs(S_arr)
-    g_arr = np.array([gam_map[(x[3], x[1])] for x in bas_clean])
-    gS_arr = g_arr * S_arr
-    mcap_arr = np.array([mcap_map[x[3]] for x in bas_clean])
-    M_arr = np.array([mac_hist[x[0]][2] for x in bas_clean])
-    M_mean = np.mean(M_arr, axis=0)
+    g3 = {}
+    s3_params = {}
+    v3 = {k: {} for k in [
+        "S3_v01_nls_pool_ols_24_26", "S3_v02_nls_pool_huber", "S3_v03_nls_clipped_drift",
+        "S3_v04_nls_per_strat_drift", "S3_v05_l1_pool_ols", "S3_v06_huber_pool_ols",
+        "S3_v07_nls_25_26_replay", "S3_v08_nls_26_only_replay", "S3_v09_nls_25_26_fit_all_rep",
+        "S3_v10_huber_25_26_replay", "S3_v11_l1_per_strat_drift", "S3_v12_pool_res_params",
+    ]}
+    riv3 = {k: {} for k in ["static_rate_x_mean_drift", "single_bar_gbdt", "lag1_gbdt", "one_fact_replay_mean_drift", "over_zero_refill"]}
+    f3_sq_r, f3_sq_g1, f3_sq_st, f3_n = 0.0, 0.0, 0.0, 0
 
-    D_sl = np.zeros((n_b, 8))
-    D_sl[np.arange(n_b), s_idx] = 1.0
-    g_q4_sl = np.array([float(np.mean(q4_g_by_sleeve[s])) for s in SLEEVE_ORDER])
-    g_q4_c = np.array([q4_g_by_const[c] for c in const_list])
-    const_sl_idx = np.array([sl_to_i[const_to_sleeve[c]] for c in const_list])
+    for s in strategies:
+        d = s3_mats[s]
+        Q, V, vol, U, dr = d["Q"], d["V"], d["vol"], d["U"], d["drift"]
+        nd = Q.shape[0]
+        Q27 = np.tile(waves[s], (nd, 1))
+        rm2, kp2, rh2 = _fit_reservoir(Q, V, U, "l2")
+        rm1, kp1, rh1 = _fit_reservoir(Q, V, U, "l1")
+        rmh, kph, rhh = _fit_reservoir(Q, V, U, "huber")
+        rm25, kp25, rh25 = _fit_reservoir(Q[250:], V[250:], U[250:], "l2")
+        bd_s = _fit_drift(vol, U, V, dr, "ols")
+        s3_params[s] = {"R_max": rm2, "kappa": kp2, "rho": rh2}
 
-    def _agg_s2(sl_bps):
-        return {
-            m: notional_m * float(np.dot([sleeve_weights[m][s] for s in SLEEVE_ORDER], sl_bps)) / 10000.0
-            for m in MANDATE_ORDER
+        g3[s] = _s3_cost(Q27, V, vol, rm2, kp2, rh2, bd_pool_ols)
+        v3["S3_v01_nls_pool_ols_24_26"][s] = g3[s]
+        v3["S3_v02_nls_pool_huber"][s] = _s3_cost(Q27, V, vol, rm2, kp2, rh2, bd_pool_hub)
+        v3["S3_v03_nls_clipped_drift"][s] = _s3_cost(Q27, V, vol, rm2, kp2, rh2, bd_pool_clp)
+        v3["S3_v04_nls_per_strat_drift"][s] = _s3_cost(Q27, V, vol, rm2, kp2, rh2, bd_s)
+        v3["S3_v05_l1_pool_ols"][s] = _s3_cost(Q27, V, vol, rm1, kp1, rh1, bd_pool_ols)
+        v3["S3_v06_huber_pool_ols"][s] = _s3_cost(Q27, V, vol, rmh, kph, rhh, bd_pool_ols)
+        v3["S3_v07_nls_25_26_replay"][s] = _s3_cost(Q27[250:], V[250:], vol[250:], rm2, kp2, rh2, bd_pool_ols)
+        v3["S3_v08_nls_26_only_replay"][s] = _s3_cost(Q27[500:], V[500:], vol[500:], rm2, kp2, rh2, bd_pool_ols)
+        v3["S3_v09_nls_25_26_fit_all_rep"][s] = _s3_cost(Q27, V, vol, rm25, kp25, rh25, bd_pool_ols)
+        v3["S3_v10_huber_25_26_replay"][s] = _s3_cost(Q27[250:], V[250:], vol[250:], rmh, kph, rhh, bd_pool_hub)
+        v3["S3_v11_l1_per_strat_drift"][s] = _s3_cost(Q27, V, vol, rm1, kp1, rh1, bd_s)
+        v3["S3_v12_pool_res_params"][s] = _s3_cost(Q27, V, vol, rm_p, kp_p, rh_p, bd_pool_ols)
+
+        u_rate = float(np.sum(U) / np.sum(Q))
+        mdr = float(np.mean(dr[Q > 0]))
+        riv3["static_rate_x_mean_drift"][s] = float(np.sum(Q27) * (trading_days_2027 / nd) * u_rate * mdr / 1e4)
+        bars_g = np.tile(np.arange(8), (nd, 1))
+        X_sb = np.column_stack([Q.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
+        X_sb27 = np.column_stack([Q27.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
+        gbu = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(X_sb, U.ravel())
+        gbd = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(X_sb, dr.ravel())
+        riv3["single_bar_gbdt"][s] = float(np.sum(np.clip(gbu.predict(X_sb27), 0, None) * gbd.predict(X_sb27) / 1e4) * (trading_days_2027 / nd))
+
+        Ql1 = np.hstack([np.zeros((nd, 1)), Q[:, :-1]])
+        Q27l1 = np.hstack([np.zeros((nd, 1)), Q27[:, :-1]])
+        Xl1 = np.column_stack([Q.ravel(), Ql1.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
+        Xl127 = np.column_stack([Q27.ravel(), Q27l1.ravel(), V.ravel(), vol.ravel(), bars_g.ravel()])
+        gbu1 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1, U.ravel())
+        gbd1 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1, dr.ravel())
+        riv3["lag1_gbdt"][s] = float(np.sum(np.clip(gbu1.predict(Xl127), 0, None) * gbd1.predict(Xl127) / 1e4) * (trading_days_2027 / nd))
+
+        _, U27_g = _replay_reservoir(Q27, V, rm2, kp2, rh2)
+        riv3["one_fact_replay_mean_drift"][s] = float(np.sum(U27_g) * mdr / 1e4 * (trading_days_2027 / nd))
+        riv3["over_zero_refill"][s] = _s3_cost(Q27, V, vol, rm2, kp2, 0.0, bd_pool_ols)
+
+        # F3 held-out 2026 burst days
+        rm24, kp24, rh24 = _fit_reservoir(Q[:500], V[:500], U[:500], "l2")
+        bd24 = _fit_drift(vol[:500], U[:500], V[:500], dr[:500], "ols")
+        gbu1_24 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1[:500 * 8], U[:500].ravel())
+        gbd1_24 = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(Xl1[:500 * 8], dr[:500].ravel())
+        ur24 = float(np.sum(U[:500]) / np.sum(Q[:500]))
+        mdr24 = float(np.mean(dr[:500][Q[:500] > 0]))
+        burst26 = np.sum(Q[500:] > 0, axis=1) >= 4
+        Qb, Vb, volb, Ub, drb = Q[500:][burst26], V[500:][burst26], vol[500:][burst26], U[500:][burst26], dr[500:][burst26]
+        act_c = np.sum(Ub * drb / 1e4, axis=1)
+        _, Upr = _replay_reservoir(Qb, Vb, rm24, kp24, rh24)
+        pr_res = np.sum(Upr * (bd24[0] + bd24[1] * volb + bd24[2] * Upr / Vb) / 1e4, axis=1)
+        ndb = Qb.shape[0]
+        Qbl1 = np.hstack([np.zeros((ndb, 1)), Qb[:, :-1]])
+        Xb = np.column_stack([Qb.ravel(), Qbl1.ravel(), Vb.ravel(), volb.ravel(), np.tile(np.arange(8), (ndb, 1)).ravel()])
+        pr_gb1 = np.sum((np.clip(gbu1_24.predict(Xb), 0, None) * gbd1_24.predict(Xb) / 1e4).reshape(ndb, 8), axis=1)
+        pr_st = np.sum(Qb, axis=1) * ur24 * mdr24 / 1e4
+        f3_sq_r += float(np.sum((act_c - pr_res) ** 2))
+        f3_sq_g1 += float(np.sum((act_c - pr_gb1) ** 2))
+        f3_sq_st += float(np.sum((act_c - pr_st) ** 2))
+        f3_n += ndb
+
+    # ================= COMBINE & CARTESIAN SWEEP =================
+    def _net(c1, c2, c3):
+        return {s: float(c1[s] - c2[s] - c3[s] - active[s]["fee_m"]) for s in strategies}
+
+    gold_net = _net(g1, g2, g3)
+    ranking = sorted(strategies, key=lambda s: (-gold_net[s], s))
+    g_top2 = tuple(sorted(ranking[:2]))
+    g_res3 = ranking[2]
+    g_elig = tuple(sorted(s for s in strategies if gold_net[s] >= hurdle))
+
+    k1s, k2s, k3s = list(v1.keys()), list(v2.keys()), list(v3.keys())
+    flips_t2, flips_r3, flips_el = 0, 0, 0
+    min_gap23, min_gap34, min_h3, max_h4 = 1e9, 1e9, 1e9, -1e9
+    net_min = {s: 1e9 for s in strategies}
+    net_max = {s: -1e9 for s in strategies}
+    for k1, k2, k3 in itertools.product(k1s, k2s, k3s):
+        nm = _net(v1[k1], v2[k2], v3[k3])
+        od = sorted(strategies, key=lambda s: (-nm[s], s))
+        if tuple(sorted(od[:2])) != g_top2: flips_t2 += 1
+        if od[2] != g_res3: flips_r3 += 1
+        if tuple(sorted(s for s in strategies if nm[s] >= hurdle)) != g_elig: flips_el += 1
+        min_gap23 = min(min_gap23, nm[od[1]] - nm[od[2]])
+        min_gap34 = min(min_gap34, nm[od[2]] - nm[od[3]])
+        min_h3 = min(min_h3, nm[g_res3] - hurdle)
+        max_h4 = max(max_h4, nm[ranking[3]] - hurdle)
+        for s in strategies:
+            net_min[s] = min(net_min[s], nm[s])
+            net_max[s] = max(net_max[s], nm[s])
+
+    strat_summary = {}
+    for rk, s in enumerate(ranking, 1):
+        status = "Funded" if rk <= 2 else ("Reserve" if rk == 3 else "Rejected")
+        alloc = sleeve_cap if rk <= 2 else 0.0
+        s1_vals = [v1[k][s] for k in k1s]
+        s2_vals = [v2[k][s] for k in k2s]
+        s3_vals = [v3[k][s] for k in k3s]
+        strat_summary[s] = {
+            "rank": rk,
+            "proposal_id": active[s]["proposal_id"],
+            "funding_status": status,
+            "allocated_capital_brl_m": alloc,
+            "gross_alpha_brl_m": round(g1[s], 4),
+            "adverse_selection_drag_brl_m": round(g2[s], 4),
+            "unfilled_opportunity_drag_brl_m": round(g3[s], 4),
+            "annual_platform_fee_brl_m": round(active[s]["fee_m"], 4),
+            "net_return_2027_brl_m": round(gold_net[s], 4),
+            "net_return_pct": round(gold_net[s] / sleeve_cap * 100.0, 4),
+            "hurdle_margin_brl_m": round(gold_net[s] - hurdle, 4),
+            "s1_band": [round(min(s1_vals), 4), round(max(s1_vals), 4)],
+            "s2_band": [round(min(s2_vals), 4), round(max(s2_vals), 4)],
+            "s3_band": [round(min(s3_vals), 4), round(max(s3_vals), 4)],
+            "net_band": [round(net_min[s], 4), round(net_max[s], 4)],
+            "ctmc": {k: round(float(v), 6) for k, v in s1_fits[s].items()},
+            "reservoir": {k: round(float(v), 6) for k, v in s3_params[s].items()},
+            "wave_2027": [round(float(x), 4) for x in waves[s]],
         }
 
-    # Golden Step 2
-    X_g2 = np.column_stack([D_sl, V_arr, absS_arr, gS_arr])
-    b_g2, *_ = np.linalg.lstsq(X_g2, y2, rcond=None)
-    sl_bps_g2 = b_g2[:8] + b_g2[8] * (V_fwd - 17.5) + b_g2[9] * abs(S_fwd) + b_g2[10] * g_q4_sl * S_fwd
-    s2_golden = _agg_s2(sl_bps_g2)
-
-    # Pooled check
-    X_p2 = np.column_stack([D_sl, V_arr, absS_arr, S_arr])
-    b_p2 = np.linalg.lstsq(X_p2, y2, rcond=None)[0]
-    res_p2 = y2 - X_p2 @ b_p2
-    se_p2 = np.sqrt(np.diag((np.sum(res_p2 ** 2) / (n_b - X_p2.shape[1])) * np.linalg.pinv(X_p2.T @ X_p2)))
-    pooled_S_tstat = float(b_p2[-1] / se_p2[-1])
-    s2_pooled = _agg_s2(b_p2[:8] + b_p2[8] * (V_fwd - 17.5) + b_p2[9] * abs(S_fwd) + b_p2[10] * S_fwd)
-
-    # 14 Defensible Step 2 Variants
-    s2_fam = {"gamma_sleeve_fe_ols": s2_golden}
-
-    X_s2q = np.column_stack([D_sl, V_arr, (S_arr / 100.0) ** 2, gS_arr])
-    b_s2q = np.linalg.lstsq(X_s2q, y2, rcond=None)[0]
-    s2_fam["gamma_quad_S2_ols"] = _agg_s2(b_s2q[:8] + b_s2q[8] * (V_fwd - 17.5) + b_s2q[9] * ((S_fwd / 100.0) ** 2) + b_s2q[10] * g_q4_sl * S_fwd)
-
-    # Constituent FE
-    y2_cm = np.array([float(np.mean(y2[c_idx == ci])) for ci in range(len(const_list))])
-    gS_cm = np.array([float(np.mean(gS_arr[c_idx == ci])) for ci in range(len(const_list))])
-    X_cfe = np.column_stack([V_arr - np.mean(V_arr), absS_arr - np.mean(absS_arr), gS_arr - gS_cm[c_idx]])
-    b_cfe = np.linalg.lstsq(X_cfe, y2 - y2_cm[c_idx], rcond=None)[0]
-    a_c = y2_cm - (b_cfe[0] * np.mean(V_arr) + b_cfe[1] * np.mean(absS_arr) + b_cfe[2] * gS_cm)
-    pred_c = a_c + b_cfe[0] * (V_fwd - 17.5) + b_cfe[1] * abs(S_fwd) + b_cfe[2] * g_q4_c * S_fwd
-    s2_fam["gamma_const_fe_ols"] = _agg_s2(np.array([float(np.mean(pred_c[const_sl_idx == s])) for s in range(8)]))
-
-    sl_per = np.zeros(8)
-    for s in range(8):
-        ms = (s_idx == s)
-        bs = np.linalg.lstsq(np.column_stack([np.ones(np.sum(ms)), V_arr[ms], absS_arr[ms], gS_arr[ms]]), y2[ms], rcond=None)[0]
-        sl_per[s] = bs[0] + bs[1] * (V_fwd - 17.5) + bs[2] * abs(S_fwd) + bs[3] * g_q4_sl[s] * S_fwd
-    s2_fam["gamma_per_sleeve_ols"] = _agg_s2(sl_per)
-
-    b_hub2 = _huber_ols(X_g2, y2, delta=20.0, n_iter=15)
-    s2_fam["gamma_sleeve_fe_huber"] = _agg_s2(b_hub2[:8] + b_hub2[8] * (V_fwd - 17.5) + b_hub2[9] * abs(S_fwd) + b_hub2[10] * g_q4_sl * S_fwd)
-
-    X_sat = np.column_stack([D_sl, V_arr, absS_arr, S_arr, g_arr, gS_arr])
-    b_sat = np.linalg.lstsq(X_sat, y2, rcond=None)[0]
-    s2_fam["gamma_saturated_ols"] = _agg_s2(b_sat[:8] + b_sat[8] * (V_fwd - 17.5) + b_sat[9] * abs(S_fwd) + b_sat[10] * S_fwd + b_sat[11] * g_q4_sl + b_sat[12] * g_q4_sl * S_fwd)
-
-    X_sgn = np.column_stack([D_sl, V_arr, absS_arr, np.sign(g_arr) * S_arr])
-    b_sgn = np.linalg.lstsq(X_sgn, y2, rcond=None)[0]
-    sgn_q4_sl = np.array([float(np.mean(np.sign(g_q4_c[const_sl_idx == s]))) for s in range(8)])
-    s2_fam["gamma_sign_interaction"] = _agg_s2(b_sgn[:8] + b_sgn[8] * (V_fwd - 17.5) + b_sgn[9] * abs(S_fwd) + b_sgn[10] * sgn_q4_sl * S_fwd)
-
-    X_as = np.column_stack([D_sl, V_arr, absS_arr, np.maximum(g_arr, 0.0) * S_arr, np.minimum(g_arr, 0.0) * S_arr])
-    b_as = np.linalg.lstsq(X_as, y2, rcond=None)[0]
-    gp_q4 = np.array([float(np.mean(np.maximum(g_q4_c[const_sl_idx == s], 0.0))) for s in range(8)])
-    gn_q4 = np.array([float(np.mean(np.minimum(g_q4_c[const_sl_idx == s], 0.0))) for s in range(8)])
-    s2_fam["gamma_asymmetric_pos_neg"] = _agg_s2(b_as[:8] + b_as[8] * (V_fwd - 17.5) + b_as[9] * abs(S_fwd) + b_as[10] * gp_q4 * S_fwd + b_as[11] * gn_q4 * S_fwd)
-
-    m24 = (q_idx >= 12)
-    b_24 = np.linalg.lstsq(X_g2[m24], y2[m24], rcond=None)[0]
-    s2_fam["gamma_recent_3y"] = _agg_s2(b_24[:8] + b_24[8] * (V_fwd - 17.5) + b_24[9] * abs(S_fwd) + b_24[10] * g_q4_sl * S_fwd)
-
-    m23 = (q_idx >= 8)
-    b_23 = np.linalg.lstsq(X_g2[m23], y2[m23], rcond=None)[0]
-    s2_fam["gamma_recent_4y"] = _agg_s2(b_23[:8] + b_23[8] * (V_fwd - 17.5) + b_23[9] * abs(S_fwd) + b_23[10] * g_q4_sl * S_fwd)
-
-    wt_mc = mcap_arr / np.mean(mcap_arr)
-    b_wls2 = np.linalg.lstsq(X_g2 * np.sqrt(wt_mc)[:, None], y2 * np.sqrt(wt_mc), rcond=None)[0]
-    s2_fam["gamma_mcap_wls"] = _agg_s2(b_wls2[:8] + b_wls2[8] * (V_fwd - 17.5) + b_wls2[9] * abs(S_fwd) + b_wls2[10] * g_q4_sl * S_fwd)
-
-    reg2 = np.eye(X_g2.shape[1]) * 10.0
-    reg2[:8, :8] = 0.0
-    b_rid2 = np.linalg.solve(X_g2.T @ X_g2 + reg2, X_g2.T @ y2)
-    s2_fam["gamma_ridge"] = _agg_s2(b_rid2[:8] + b_rid2[8] * (V_fwd - 17.5) + b_rid2[9] * abs(S_fwd) + b_rid2[10] * g_q4_sl * S_fwd)
-
-    X_allm = np.column_stack([D_sl, V_arr, absS_arr, gS_arr, M_arr - M_mean])
-    b_allm = np.linalg.lstsq(X_allm, y2, rcond=None)[0]
-    s2_fam["gamma_all_macro_controls"] = _agg_s2(b_allm[:8] + b_allm[8] * (V_fwd - 17.5) + b_allm[9] * abs(S_fwd) + b_allm[10] * g_q4_sl * S_fwd)
-
-    # Quarterly panel aggregation
-    cq_y = {}
-    cq_V = {}
-    cq_absS = {}
-    cq_S = {}
-    for x in bas_clean:
-        key = (x[3], x[1], x[2])
-        sv, vv, _ = mac_hist[x[0]]
-        cq_y.setdefault(key, []).append(x[4])
-        cq_V.setdefault(key, []).append(vv - 17.5)
-        cq_absS.setdefault(key, []).append(abs(sv))
-        cq_S.setdefault(key, []).append(sv)
-    keys_cq = sorted(cq_y.keys())
-    D_cq = np.zeros((len(keys_cq), 8))
-    for i, (_, _, sl) in enumerate(keys_cq):
-        D_cq[i, sl_to_i[sl]] = 1.0
-    X_cq = np.column_stack([
-        D_cq,
-        [np.mean(cq_V[k]) for k in keys_cq],
-        [np.mean(cq_absS[k]) for k in keys_cq],
-        [gam_map[(k[0], k[1])] * np.mean(cq_S[k]) for k in keys_cq],
-    ])
-    b_cq = np.linalg.lstsq(X_cq, [np.mean(cq_y[k]) for k in keys_cq], rcond=None)[0]
-    s2_fam["gamma_quarterly_panel"] = _agg_s2(b_cq[:8] + b_cq[8] * (V_fwd - 17.5) + b_cq[9] * abs(S_fwd) + b_cq[10] * g_q4_sl * S_fwd)
-
-    # Step 2 Shortcuts & F2 Falsification
-    sl_ps_nog = np.zeros(8)
-    for s in range(8):
-        ms = (s_idx == s)
-        bs = np.linalg.lstsq(np.column_stack([np.ones(np.sum(ms)), V_arr[ms], absS_arr[ms], S_arr[ms]]), y2[ms], rcond=None)[0]
-        sl_ps_nog[s] = bs[0] + bs[1] * (V_fwd - 17.5) + bs[2] * abs(S_fwd) + bs[3] * S_fwd
-    s2_per_sleeve_nog = _agg_s2(sl_ps_nog)
-    s2_hist_mean = _agg_s2(np.array([float(np.mean(y2[s_idx == s])) for s in range(8)]))
-
-    tr2 = (q_idx < 16)
-    te2 = (q_idx >= 16) & (np.abs(S_arr) > 60.0)
-    b_tr2_g = np.linalg.lstsq(X_g2[tr2], y2[tr2], rcond=None)[0]
-    b_tr2_p = np.linalg.lstsq(X_p2[tr2], y2[tr2], rcond=None)[0]
-    rmse2_g = float(np.sqrt(np.mean((y2[te2] - X_g2[te2] @ b_tr2_g) ** 2)))
-    rmse2_p = float(np.sqrt(np.mean((y2[te2] - X_p2[te2] @ b_tr2_p) ** 2)))
-    f2_diag = {
-        "hi_s_golden_rmse_bps": rmse2_g,
-        "hi_s_pooled_rmse_bps": rmse2_p,
-        "ratio_pooled": rmse2_p / rmse2_g,
-        "pooled_S_tstat": pooled_S_tstat,
-        "beta_gamma_hat": float(-b_g2[10]),
-        "gamma_V_hat": float(b_g2[8]),
-        "kappa_absS_hat": float(b_g2[9]),
-        "alpha_sleeve_hat": {SLEEVE_ORDER[i]: float(b_g2[i]) for i in range(8)},
-        "q4_sleeve_gamma": {SLEEVE_ORDER[i]: float(g_q4_sl[i]) for i in range(8)},
-        "sleeve_2027_bps": {SLEEVE_ORDER[i]: float(sl_bps_g2[i]) for i in range(8)},
-        "S_fwd_2027": S_fwd,
-        "V_fwd_2027": V_fwd,
-    }
-
-    # =========================================================================
-    # 3. STEP 3: THREE-CONSUMER VOLATILITY-SURFACE FEED INTERRUPTIONS
-    # =========================================================================
-    inc_raw = _read_csv(os.path.join(target_dir, "market_data_feed_incidents_2024_2026.csv"))
-    seen_inc = set()
-    inc_clean = []
-    for r in inc_raw:
-        iid = r["incident_id"]
-        if iid in seen_inc:
-            continue
-        seen_inc.add(iid)
-        inc_clean.append((_parse_date(r["incident_date"]), r["session_window"], r["feed_tier"], float(r["duration_hours"]), r["feed_bus_status"] == "LIVE"))
-
-    # Annual stationary outage hours per feed tier (3-year and 2-year)
-    ann_hrs_3y = {t: sum(x[3] for x in inc_clean if x[2] == t) / 3.0 for t in FEED_TIER_ORDER}
-    ann_hrs_2y = {t: sum(x[3] for x in inc_clean if x[2] == t and x[0].year >= 2025) / 2.0 for t in FEED_TIER_ORDER}
-
-    # Live incident maps
-    live_by_ds_tier = {}
-    live_by_day_tier = {}
-    for d, sw, ft, dur, is_live in inc_clean:
-        if is_live:
-            live_by_ds_tier[(d, sw, ft)] = live_by_ds_tier.get((d, sw, ft), 0.0) + dur
-            live_by_day_tier[(d, ft)] = live_by_day_tier.get((d, ft), 0.0) + dur
-
-    # Reader 1A: 2026 Randomized Shadow Pilot
-    rct_rows = _read_csv(os.path.join(target_dir, "collar_roll_shadow_pilot_2026.csv"))
-    rct_tr = np.array([1.0 if r["surface_mode"] == "FALLBACK_HOLD" else 0.0 for r in rct_rows])
-    rct_dur = np.array([float(r["window_hours"]) for r in rct_rows])
-    rct_nv = np.array([float(r["roll_notional_sgd_m"]) * float(r["session_rv_pct"]) for r in rct_rows])
-    rct_y = np.array([float(r["realized_roll_slippage_sgd_k"]) for r in rct_rows])
-    X_rct = np.column_stack([np.ones(len(rct_y)), rct_nv, rct_tr * rct_dur])
-    r1_rct = float(np.linalg.lstsq(X_rct, rct_y, rcond=None)[0][2])
-    r1_rct_diff = float((np.mean(rct_y[rct_tr == 1]) - np.mean(rct_y[rct_tr == 0])) / np.mean(rct_dur[rct_tr == 1]))
-    r1_huber = float(_huber_ols(X_rct, rct_y, delta=6.0)[2])
-
-    # Reader 1B: Natural production collar-roll sessions
-    r1n_rows = _read_csv(os.path.join(target_dir, "collar_roll_session_executions_2024_2026.csv"))
-    r1n_y = np.array([float(r["realized_roll_slippage_sgd_k"]) for r in r1n_rows])
-    r1n_nv = np.array([float(r["roll_notional_sgd_m"]) * float(r["session_rv_pct"]) for r in r1n_rows])
-    r1n_dur = np.array([live_by_ds_tier.get((_parse_date(r["trade_date"]), r["session_window"], r["active_feed_tier"]), 0.0) for r in r1n_rows])
-    r1n_yr = np.array([_parse_date(r["trade_date"]).year for r in r1n_rows])
-    r1n_dates = [_parse_date(r["trade_date"]) for r in r1n_rows]
-    X_r1n = np.column_stack([np.ones(len(r1n_y)), r1n_nv, r1n_dur])
-    r1_nat = float(np.linalg.lstsq(X_r1n, r1n_y, rcond=None)[0][2])
-
-    # Reader 2: Intraday Delta-Hedge Fills (24,000 clean + 220 dups)
-    r2_raw = _read_csv(os.path.join(target_dir, "delta_hedge_session_fills_2024_2026.csv"))
-    seen_r2 = set()
-    r2_clean = []
-    for r in r2_raw:
-        fid = r["fill_id"]
-        if fid in seen_r2:
-            continue
-        seen_r2.add(fid)
-        d = _parse_date(r["trade_date"])
-        r2_clean.append((d, r["session_window"], r["active_feed_tier"], float(r["hedge_notional_sgd_m"]) * float(r["session_rv_pct"]), float(r["realized_hedge_slippage_sgd_k"])))
-
-    r2_y_24k = np.array([x[4] for x in r2_clean])
-    r2_nv_24k = np.array([x[3] for x in r2_clean])
-    r2_dur_24k = np.array([live_by_ds_tier.get((x[0], x[1], x[2]), 0.0) for x in r2_clean])
-    X_r2_24k = np.column_stack([np.ones(len(r2_y_24k)), r2_nv_24k, r2_dur_24k])
-    r2_ols = float(np.linalg.lstsq(X_r2_24k, r2_y_24k, rcond=None)[0][2] * 8.0)
-
-    # Session-summed Reader 2 (3,000 sessions)
-    sess_acc = {}
-    for d, sw, ft, nv, slip in r2_clean:
-        key = (d, sw, ft)
-        if key not in sess_acc:
-            sess_acc[key] = [0.0, 0.0]
-        sess_acc[key][0] += nv
-        sess_acc[key][1] += slip
-    sess_keys = sorted(sess_acc.keys())
-    r2_sy = np.array([sess_acc[k][1] for k in sess_keys])
-    r2_snv = np.array([sess_acc[k][0] for k in sess_keys])
-    r2_sdur = np.array([live_by_ds_tier.get(k, 0.0) for k in sess_keys])
-    r2_syr = np.array([k[0].year for k in sess_keys])
-    X_r2_s = np.column_stack([np.ones(len(r2_sy)), r2_snv, r2_sdur])
-    b_r2_s = np.linalg.lstsq(X_r2_s, r2_sy, rcond=None)[0]
-    r2_sess_ols = float(b_r2_s[2])
-    r2_huber = float(_huber_ols(X_r2_s, r2_sy, delta=6.0)[2])
-    r2_2y = float(np.linalg.lstsq(X_r2_s[r2_syr >= 2025], r2_sy[r2_syr >= 2025], rcond=None)[0][2])
-
-    # Within-day matched Reader 2
-    res_r2 = r2_sy - (b_r2_s[0] + b_r2_s[1] * r2_snv)
-    by_day_r2 = {}
-    for i, k in enumerate(sess_keys):
-        by_day_r2.setdefault(k[0], []).append((r2_sdur[i], res_r2[i]))
-    diffs_r2, durs_r2 = [], []
-    for d, items in by_day_r2.items():
-        non_o = [v for dur, v in items if dur == 0.0]
-        o_it = [(dur, v) for dur, v in items if dur > 0.0]
-        if non_o and o_it:
-            base = float(np.mean(non_o))
-            for dur, v in o_it:
-                diffs_r2.append(v - base)
-                durs_r2.append(dur)
-    r2_matched = float(np.sum(diffs_r2) / np.sum(durs_r2))
-
-    # Reader 3: CCP Variation Margin Ledger (2,250 rows, T+1 morning settlement!)
-    r3_rows = _read_csv(os.path.join(target_dir, "ccp_variation_margin_ledger_2024_2026.csv"))
-    days_sorted_3 = sorted({_parse_date(r["settlement_date"]) for r in r3_rows})
-    prev_bday = {days_sorted_3[i]: days_sorted_3[i - 1] for i in range(1, len(days_sorted_3))}
-
-    day_acc3 = {}
-    for r in r3_rows:
-        d = _parse_date(r["settlement_date"])
-        ft = r["active_feed_tier"]
-        nv = float(r["portfolio_notional_sgd_m"]) * float(r["prior_day_vol_pct"])
-        ad = float(r["variation_margin_addon_sgd_k"])
-        if d not in day_acc3:
-            day_acc3[d] = [ft, 0.0, 0.0]
-        day_acc3[d][1] += nv
-        day_acc3[d][2] += ad
-
-    d3_valid = days_sorted_3[1:]
-    r3_dy = np.array([day_acc3[d][2] for d in d3_valid])
-    r3_dnv = np.array([day_acc3[d][1] for d in d3_valid])
-    r3_lag_dur = np.array([live_by_day_tier.get((prev_bday[d], day_acc3[d][0]), 0.0) for d in d3_valid])
-    r3_same_dur = np.array([sum(dur for (dd, _ft), dur in live_by_day_tier.items() if dd == d) for d in d3_valid])
-    r3_dyr = np.array([d.year for d in d3_valid])
-
-    X_r3 = np.column_stack([np.ones(len(r3_dy)), r3_dnv, r3_lag_dur])
-    b_r3 = np.linalg.lstsq(X_r3, r3_dy, rcond=None)[0]
-    r3_ols = float(b_r3[2])
-    r3_huber = float(_huber_ols(X_r3, r3_dy, delta=8.0)[2])
-    r3_2y = float(np.linalg.lstsq(X_r3[r3_dyr >= 2025], r3_dy[r3_dyr >= 2025], rcond=None)[0][2])
-
-    # Account-level Reader 3 OLS
-    r3_acc_rows = [r for r in r3_rows if _parse_date(r["settlement_date"]) in prev_bday]
-    r3_ay = np.array([float(r["variation_margin_addon_sgd_k"]) for r in r3_acc_rows])
-    r3_anv = np.array([float(r["portfolio_notional_sgd_m"]) * float(r["prior_day_vol_pct"]) for r in r3_acc_rows])
-    r3_adur = np.array([live_by_day_tier.get((prev_bday[_parse_date(r["settlement_date"])], r["active_feed_tier"]), 0.0) for r in r3_acc_rows])
-    r3_acc_ols = float(np.linalg.lstsq(np.column_stack([np.ones(len(r3_ay)), r3_anv, r3_adur]), r3_ay, rcond=None)[0][2] * 3.0)
-
-    res_r3 = r3_dy - (b_r3[0] + b_r3[1] * r3_dnv)
-    o3 = r3_lag_dur > 0
-    r3_matched = float((np.mean(res_r3[o3]) - np.mean(res_r3[~o3])) / np.mean(r3_lag_dur[o3]))
-
-    # Same-day check on Reader 3 (naive shortcut verification)
-    X_r3_same = np.column_stack([np.ones(len(r3_dy)), r3_dnv, r3_same_dur])
-    b_r3_s = np.linalg.lstsq(X_r3_same, r3_dy, rcond=None)[0]
-    se_r3_s = np.sqrt(np.diag((np.sum((r3_dy - X_r3_same @ b_r3_s) ** 2) / (len(r3_dy) - 3)) * np.linalg.pinv(X_r3_same.T @ X_r3_same)))
-    same_day_r3_tstat = float(b_r3_s[2] / se_r3_s[2])
-
-    def _agg_s3(rate, hmap):
-        return {m: hmap[mandate_feed[m]] * rate / 1000.0 for m in MANDATE_ORDER}
-
-    golden_rate_s3 = r1_rct + r2_ols + r3_ols
-    s3_golden = _agg_s3(golden_rate_s3, ann_hrs_3y)
-    s3_rct_only = _agg_s3(r1_rct, ann_hrs_3y)
-    s3_r1_r2 = _agg_s3(r1_rct + r2_ols, ann_hrs_3y)
-
-    s3_fam = {
-        "rct_sess_t1_ols_3y": s3_golden,
-        "nat_r1_sess_t1_ols": _agg_s3(r1_nat + r2_ols + r3_ols, ann_hrs_3y),
-        "rct_diff_sess_t1_ols": _agg_s3(r1_rct_diff + r2_ols + r3_ols, ann_hrs_3y),
-        "all_huber_3y": _agg_s3(r1_huber + r2_huber + r3_huber, ann_hrs_3y),
-        "sess_sum_acc_t1": _agg_s3(r1_rct + r2_sess_ols + r3_acc_ols, ann_hrs_3y),
-        "matched_r2_r3": _agg_s3(r1_rct + r2_matched + r3_matched, ann_hrs_3y),
-        "nat_r1_matched_r2_r3": _agg_s3(r1_nat + r2_matched + r3_matched, ann_hrs_3y),
-        "pooled_r1_nat_rct": _agg_s3(0.5 * (r1_rct + r1_nat) + r2_ols + r3_ols, ann_hrs_3y),
-        "recent_2y_rates_3y_hrs": _agg_s3(r1_rct + r2_2y + r3_2y, ann_hrs_3y),
-        "recent_2y_hrs": _agg_s3(golden_rate_s3, ann_hrs_2y),
-        "huber_r2_ols_r3": _agg_s3(r1_rct + r2_huber + r3_ols, ann_hrs_3y),
-        "ols_r2_huber_r3": _agg_s3(r1_rct + r2_ols + r3_huber, ann_hrs_3y),
-        "matched_r2_huber_r3": _agg_s3(r1_rct + r2_matched + r3_huber, ann_hrs_3y),
-        "nat_r1_huber_r2_r3": _agg_s3(r1_nat + r2_huber + r3_huber, ann_hrs_3y),
-    }
-
-    # F3 2026 held-out 3-reader outage-day RMSE
-    tr_r1 = (r1n_yr < 2026)
-    b1_tr = np.linalg.lstsq(X_r1n[tr_r1], r1n_y[tr_r1], rcond=None)[0]
-    b2_tr = np.linalg.lstsq(X_r2_s[r2_syr < 2026], r2_sy[r2_syr < 2026], rcond=None)[0]
-    b3_tr = np.linalg.lstsq(X_r3[r3_dyr < 2026], r3_dy[r3_dyr < 2026], rcond=None)[0]
-
-    r1_ex_by_d = {}
-    for i, d in enumerate(r1n_dates):
-        r1_ex_by_d[d] = r1_ex_by_d.get(d, 0.0) + (r1n_y[i] - (b1_tr[0] + b1_tr[1] * r1n_nv[i]))
-    r2_ex_by_d = {}
-    for i, k in enumerate(sess_keys):
-        r2_ex_by_d[k[0]] = r2_ex_by_d.get(k[0], 0.0) + (r2_sy[i] - (b2_tr[0] + b2_tr[1] * r2_snv[i]))
-    r3_ex_by_prevd = {}
-    for i, d in enumerate(d3_valid):
-        r3_ex_by_prevd[prev_bday[d]] = r3_dy[i] - (b3_tr[0] + b3_tr[1] * r3_dnv[i])
-
-    live_day_tot = {}
-    for (d, _ft), dur in live_by_day_tier.items():
-        live_day_tot[d] = live_day_tot.get(d, 0.0) + dur
-
-    obs_3r_26, hrs_26 = [], []
-    for d in sorted(live_day_tot.keys()):
-        if d.year == 2026 and d in r3_ex_by_prevd:
-            obs_3r_26.append(r1_ex_by_d[d] + r2_ex_by_d[d] + r3_ex_by_prevd[d])
-            hrs_26.append(live_day_tot[d])
-    obs_3r_26 = np.array(obs_3r_26)
-    hrs_26 = np.array(hrs_26)
-    rate_3r_tr = r1_rct + float(b2_tr[2]) + float(b3_tr[2])
-    rate_2r_tr = r1_rct + float(b2_tr[2])
-    rmse3_g = float(np.sqrt(np.mean((obs_3r_26 - rate_3r_tr * hrs_26) ** 2)))
-    rmse3_rct = float(np.sqrt(np.mean((obs_3r_26 - r1_rct * hrs_26) ** 2)))
-    rmse3_r12 = float(np.sqrt(np.mean((obs_3r_26 - rate_2r_tr * hrs_26) ** 2)))
-
-    f3_diag = {
-        "golden_rmse_k": rmse3_g,
-        "rct_only_rmse_k": rmse3_rct,
-        "r1_r2_rmse_k": rmse3_r12,
-        "ratio_rct": rmse3_rct / rmse3_g,
-        "ratio_r12": rmse3_r12 / rmse3_g,
-        "r1_rct_k_hr": r1_rct,
-        "r1_nat_k_hr": r1_nat,
-        "r2_sess_k_hr": r2_ols,
-        "r3_t1_k_hr": r3_ols,
-        "total_3reader_k_hr": golden_rate_s3,
-        "same_day_r3_tstat": same_day_r3_tstat,
-        "ann_hrs_3y": ann_hrs_3y,
-        "ann_hrs_2y": ann_hrs_2y,
-    }
-
-    # =========================================================================
-    # 4. COMBINE, BANDS, & FULL 2,744-COMBINATION CARTESIAN ROBUSTNESS
-    # =========================================================================
-    def _tot(c1, c2, c3):
-        return {m: fixed_fees[m] + c1[m] + c2[m] + c3[m] for m in MANDATE_ORDER}
-
-    gold_tot = _tot(s1_golden, s2_golden, s3_golden)
-    ranking = sorted(MANDATE_ORDER, key=lambda m: gold_tot[m])
-    winner = ranking[0]
-    runner_up = ranking[1]
-    golden_margin = gold_tot[runner_up] - gold_tot[winner]
-
-    flips = 0
-    min_cart_margin = 1e9
-    for c1, c2, c3 in itertools.product(s1_fam.values(), s2_fam.values(), s3_fam.values()):
-        t = _tot(c1, c2, c3)
-        ord_m = sorted(MANDATE_ORDER, key=lambda m: t[m])
-        if ord_m[0] != winner:
-            flips += 1
-        mg = t[ord_m[1]] - t[winner]
-        if mg < min_cart_margin:
-            min_cart_margin = mg
-
-    def _band(g, vals):
-        lo_f, hi_f = min(vals), max(vals)
-        pad = 0.25 * (hi_f - lo_f)
-        lo = min(lo_f - pad, g * 0.97)
-        hi = max(hi_f + pad, g * 1.03)
-        return [round(lo, 4), round(hi, 4)]
-
-    bands = {
-        "S1": {m: _band(s1_golden[m], [d[m] for d in s1_fam.values()]) for m in MANDATE_ORDER},
-        "S2": {m: _band(s2_golden[m], [d[m] for d in s2_fam.values()]) for m in MANDATE_ORDER},
-        "S3": {m: _band(s3_golden[m], [d[m] for d in s3_fam.values()]) for m in MANDATE_ORDER},
-    }
-
-    # Shortcut totals for comparison tables
-    reflex_tot = _tot(s1_iso, s2_pooled, s3_rct_only)
-    rigorous_tot = _tot(s1_har_iso, s2_per_sleeve_nog, s3_rct_only)
-    direct_tot = _tot(s1_month, s2_hist_mean, s3_rct_only)
-    drop_s1_tot = _tot(s1_iso, s2_golden, s3_golden)
-    drop_s2_tot = _tot(s1_golden, s2_pooled, s3_golden)
-    drop_s3_tot = _tot(s1_golden, s2_golden, s3_rct_only)
-    drop_s3_r12_tot = _tot(s1_golden, s2_golden, s3_r1_r2)
+    f3_rmse_res = math.sqrt(f3_sq_r / f3_n)
+    f3_rmse_gb1 = math.sqrt(f3_sq_g1 / f3_n)
+    f3_rmse_st = math.sqrt(f3_sq_st / f3_n)
 
     return {
-        "task": "ag_task1",
-        "architecture": "v4",
-        "organization": "Telok Ayer Endowment Foundation",
-        "endowment_notional_sgd_m": notional_m,
-        "recommended_mandate": winner,
-        "runner_up_mandate": runner_up,
-        "golden_margin_sgd_m": round(golden_margin, 6),
+        "as_of": "2026-12-31",
+        "budget_brl_m": budget,
+        "sleeve_capital_brl_m": sleeve_cap,
+        "hurdle_brl_m": hurdle,
+        "hurdle_pct": round(hurdle / sleeve_cap * 100.0, 2),
+        "trading_days_2027": trading_days_2027,
+        "forward_di_curve_slope_bps": slope_2027,
+        "implied_rv_20d_pct": rv_2027,
         "ranking": ranking,
-        "hygiene": {
-            "binding_proposals": len(binding_terms),
-            "withdrawn_proposals_excluded": len(withdrawn_terms),
-            "rv_raw_rows": len(rv_raw),
-            "rv_clean_rows": len(rv_clean),
-            "basis_raw_rows": len(bas_raw),
-            "basis_clean_rows": len(bas_clean),
-            "basis_decimal_pct_converted": n_dec_converted,
-            "gamma_rows": len(gam_rows),
-            "incidents_raw_rows": len(inc_raw),
-            "incidents_clean_rows": len(inc_clean),
-            "delta_fills_raw_rows": len(r2_raw),
-            "delta_fills_clean_rows": len(r2_clean),
-            "ccp_margin_rows": len(r3_rows),
+        "funded_pair": ranking[:2],
+        "reserve_strategy": ranking[2],
+        "rejected_strategies": ranking[3:],
+        "withdrawn_count": len(withdrawn),
+        "strategies": strat_summary,
+        "data_hygiene": {
+            "raw_audits": raw_audit_rows, "clean_audits": len(seen_aid),
+            "dup_audits": raw_audit_rows - len(seen_aid), "pct_unit_audits": pct_rows, "slash_audits": slash_audit,
+            "raw_fills": raw_fills, "clean_fills": len(seen_fid),
+            "dup_fills": raw_fills - len(seen_fid), "slash_fills": slash_fills,
+            "btc_rows": len(btc_raw), "tickers": n_tk, "macro_months": n_mo,
+            "raw_bars": raw_bars, "clean_bars": len(seen_bid),
+            "dup_bars": raw_bars - len(seen_bid), "slash_bars": slash_bars,
         },
-        "mandates": {
-            m: {
-                "rank": ranking.index(m) + 1,
-                "fixed_fee_sgd_m": round(fixed_fees[m], 6),
-                "var_notional_mult": var_notional[m],
-                "scheduled_trading_days_2027": len(mandate_2027_days[m]),
-                "designated_feed_tier": mandate_feed[m],
-                "var_carry_2027_sgd_m": round(s1_golden[m], 6),
-                "skew_basis_2027_sgd_m": round(s2_golden[m], 6),
-                "feed_drag_2027_sgd_m": round(s3_golden[m], 6),
-                "total_cost_2027_sgd_m": round(gold_tot[m], 6),
-                "total_cost_bps": round(gold_tot[m] / notional_m * 10000.0, 2),
-                "margin_vs_winner_sgd_m": round(gold_tot[m] - gold_tot[winner], 6),
-                "var_carry_band": bands["S1"][m],
-                "skew_basis_band": bands["S2"][m],
-                "feed_drag_band": bands["S3"][m],
-                "var_carry_iso_shortcut": round(s1_iso[m], 6),
-                "skew_basis_pooled_shortcut": round(s2_pooled[m], 6),
-                "feed_drag_rct_shortcut": round(s3_rct_only[m], 6),
-                "total_reflex_shortcut": round(reflex_tot[m], 6),
-                "total_rigorous_shortcut": round(rigorous_tot[m], 6),
-            }
-            for m in MANDATE_ORDER
+        "step1": {
+            "golden": {s: round(g1[s], 4) for s in strategies},
+            "variants": {k: {s: round(v1[k][s], 4) for s in strategies} for k in k1s},
+            "shortcuts": {k: {s: round(riv1[k][s], 4) for s in strategies} for k in riv1},
+            "f1": {
+                "nll_per_obs_killed": round(nll_k26 / n_obs26, 4),
+                "nll_per_obs_naive_ctmc": round(nll_n26 / n_obs26, 4),
+                "delta_ll_2026": round(nll_n26 - nll_k26, 2),
+                "n_obs_2026": int(n_obs26),
+            },
         },
-        "step1": f1_diag,
-        "step2": f2_diag,
-        "step3": f3_diag,
+        "step2": {
+            "golden": {s: round(g2[s], 4) for s in strategies},
+            "variants": {k: {s: round(v2[k][s], 4) for s in strategies} for k in k2s},
+            "shortcuts": {k: {s: round(riv2[k][s], 4) for s in strategies} for k in riv2},
+            "coeffs": {
+                "alphas": {s: round(float(b2_gold[strat_idx[s]]), 4) for s in strategies},
+                "gamma_rv": round(float(b2_gold[6]), 4),
+                "gamma_abs_slope": round(float(b2_gold[7]), 4),
+                "beta_3way": round(float(b2_gold[8]), 4),
+            },
+            "main_only_coeffs": {
+                "gamma_rv": round(float(b_main[6]), 4),
+                "gamma_abs_slope": round(float(b_main[7]), 4),
+            },
+            "r2_main_only": round(r2_main, 4),
+            "r2_full_3way": round(r2_full3, 4),
+            "btc_break": {
+                "corr_2023_vs_2026": round(btc_corr_23_26, 4),
+                "corr_h2_2025_vs_2026": round(btc_corr_h2_25_26, 4),
+                "oos26_rmse_23_25_mean": round(btc_oos_rmse_23_25, 4),
+                "oos26_rmse_h2_25_mean": round(btc_oos_rmse_h2_25, 4),
+                "oos26_rmse_ratio": round(btc_oos_rmse_23_25 / max(btc_oos_rmse_h2_25, 1e-9), 1),
+            },
+            "marginal_corrs": {k: round(v, 4) for k, v in marg_corrs.items()},
+            "f2": {
+                "rmse_3way_bps": round(f2_rmse_3w, 4),
+                "rmse_main_bps": round(f2_rmse_mn, 4),
+                "ratio": round(f2_rmse_mn / max(f2_rmse_3w, 1e-6), 2),
+                "abs_slope_threshold_bps": 60,
+            },
+        },
+        "step3": {
+            "golden": {s: round(g3[s], 4) for s in strategies},
+            "variants": {k: {s: round(v3[k][s], 4) for s in strategies} for k in k3s},
+            "shortcuts": {k: {s: round(riv3[k][s], 4) for s in strategies} for k in riv3},
+            "drift_coeffs": {
+                "d0": round(float(bd_pool_ols[0]), 4),
+                "d1_vol": round(float(bd_pool_ols[1]), 4),
+                "d2_u_over_v": round(float(bd_pool_ols[2]), 4),
+            },
+            "f3": {
+                "rmse_replay_brl_m": round(f3_rmse_res, 5),
+                "rmse_lag1_gbdt_brl_m": round(f3_rmse_gb1, 5),
+                "rmse_static_brl_m": round(f3_rmse_st, 5),
+                "ratio_vs_lag1_gbdt": round(f3_rmse_gb1 / max(f3_rmse_res, 1e-9), 2),
+                "ratio_vs_static": round(f3_rmse_st / max(f3_rmse_res, 1e-9), 2),
+                "n_burst_days_2026": int(f3_n),
+            },
+        },
         "cartesian": {
-            "total_combinations": len(s1_fam) * len(s2_fam) * len(s3_fam),
-            "flips": flips,
-            "min_margin_sgd_m": round(min_cart_margin, 6),
-            "s1_variants": {k: {m: round(v[m], 6) for m in MANDATE_ORDER} for k, v in s1_fam.items()},
-            "s2_variants": {k: {m: round(v[m], 6) for m in MANDATE_ORDER} for k, v in s2_fam.items()},
-            "s3_variants": {k: {m: round(v[m], 6) for m in MANDATE_ORDER} for k, v in s3_fam.items()},
+            "total": len(k1s) * len(k2s) * len(k3s),
+            "flips_top2": flips_t2,
+            "flips_res3": flips_r3,
+            "flips_elig": flips_el,
+            "min_gap_23_brl_m": round(min_gap23, 4),
+            "min_gap_34_brl_m": round(min_gap34, 4),
+            "min_hurdle_3_brl_m": round(min_h3, 4),
+            "max_hurdle_4_brl_m": round(max_h4, 4),
         },
-        "shortcuts": {
-            "reflex_winner": min(MANDATE_ORDER, key=lambda m: reflex_tot[m]),
-            "rigorous_winner": min(MANDATE_ORDER, key=lambda m: rigorous_tot[m]),
-            "direct_winner": min(MANDATE_ORDER, key=lambda m: direct_tot[m]),
-            "drop_s1_winner": min(MANDATE_ORDER, key=lambda m: drop_s1_tot[m]),
-            "drop_s2_winner": min(MANDATE_ORDER, key=lambda m: drop_s2_tot[m]),
-            "drop_s3_winner": min(MANDATE_ORDER, key=lambda m: drop_s3_tot[m]),
-            "drop_s3_r12_winner": min(MANDATE_ORDER, key=lambda m: drop_s3_r12_tot[m]),
-            "drop_s1_totals": {m: round(drop_s1_tot[m], 6) for m in MANDATE_ORDER},
-            "drop_s2_totals": {m: round(drop_s2_tot[m], 6) for m in MANDATE_ORDER},
-            "drop_s3_totals": {m: round(drop_s3_tot[m], 6) for m in MANDATE_ORDER},
-            "drop_s3_r12_totals": {m: round(drop_s3_r12_tot[m], 6) for m in MANDATE_ORDER},
-            "s1_har_iso": {m: round(s1_har_iso[m], 6) for m in MANDATE_ORDER},
-            "s1_fourier": {m: round(s1_fourier[m], 6) for m in MANDATE_ORDER},
-            "s1_month": {m: round(s1_month[m], 6) for m in MANDATE_ORDER},
-            "s2_per_sleeve_nog": {m: round(s2_per_sleeve_nog[m], 6) for m in MANDATE_ORDER},
-            "s2_hist_mean": {m: round(s2_hist_mean[m], 6) for m in MANDATE_ORDER},
-            "s3_r1_r2": {m: round(s3_r1_r2[m], 6) for m in MANDATE_ORDER},
-        },
-        "graded_figures": {
-            "S1_Straits": round(s1_golden["Straits Calendar Collar"], 6),
-            "S1_Harbour": round(s1_golden["Harbour Dispersion Overlay"], 6),
-            "S2_Marina": round(s2_golden["Marina Variance Shield"], 6),
-            "S2_Harbour": round(s2_golden["Harbour Dispersion Overlay"], 6),
-            "S3_Equatorial": round(s3_golden["Equatorial Dynamic Corridor"], 6),
-            "S3_Harbour": round(s3_golden["Harbour Dispersion Overlay"], 6),
+        "combined_routes": {
+            "reflex_net": {s: round(v, 4) for s, v in _net(riv1["row_mean"], riv2["main_ols_no_btc"], riv3["static_rate_x_mean_drift"]).items()},
+            "rigorous_ml_net": {s: round(v, 4) for s, v in _net(riv1["naive_ctmc_no_gamma"], riv2["gbdt_raw_btc"], riv3["lag1_gbdt"]).items()},
+            "drop_s1_only_net": {s: round(v, 4) for s, v in _net(riv1["row_mean"], g2, g3).items()},
+            "drop_s2_only_net": {s: round(v, 4) for s, v in _net(g1, riv2["main_ols_no_btc"], g3).items()},
+            "drop_s3_only_net": {s: round(v, 4) for s, v in _net(g1, g2, riv3["static_rate_x_mean_drift"]).items()},
+            "s1_naive_ctmc_only_net": {s: round(v, 4) for s, v in _net(riv1["naive_ctmc_no_gamma"], g2, g3).items()},
+            "s2_stock_fe_only_net": {s: round(v, 4) for s, v in _net(g1, riv2["stock_fe_2026_no_btc"], g3).items()},
+            "s2_gbdt_raw_only_net": {s: round(v, 4) for s, v in _net(g1, riv2["gbdt_raw_btc"], g3).items()},
+            "s3_lag1_gbdt_only_net": {s: round(v, 4) for s, v in _net(g1, g2, riv3["lag1_gbdt"]).items()},
         },
     }
 
 
 if __name__ == "__main__":
-    here = os.path.dirname(os.path.abspath(__file__))
-    res = run_analysis(os.path.join(os.path.dirname(here), "target"))
-    print(res["recommended_mandate"], res["golden_margin_sgd_m"], res["cartesian"]["flips"])
+    tdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target")
+    res = run_analysis(tdir)
+    print("RANKING:", res["ranking"])
+    print("CARTESIAN:", res["cartesian"])
+    for s in res["ranking"]:
+        st = res["strategies"][s]
+        print(f"  #{st['rank']} {s:24s} {st['funding_status']:8s} Gross={st['gross_alpha_brl_m']:6.2f} Adv={st['adverse_selection_drag_brl_m']:6.2f} Unf={st['unfilled_opportunity_drag_brl_m']:6.2f} Fee={st['annual_platform_fee_brl_m']:4.2f} Net={st['net_return_2027_brl_m']:6.2f}")

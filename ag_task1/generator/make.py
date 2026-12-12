@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Master build script for ag_task1 v4:
+"""Master build script for ag_task1 v5:
 1. Verifies byte-identical pack rebuilds across two isolated temporary directories
 2. Builds target/ and target.zip
 3. Generates metadata.json, figures.json, effort.json
-4. Builds golden deliverables (XLSX + PPTX) and golden.zip
+4. Builds golden deliverables (XLSX + CSV) and golden.zip
 5. Generates submission.md from figures.json
-6. Runs checks.py (SF1-SF12 + Calc-cached formula audit + PPTX audit)
+6. Runs checks.py (SF1-SF12 + Calc-cached formula audit + CSV audit)
 7. Runs verify.py (completely independent zero-shared-code verification)
 """
 import hashlib
@@ -35,25 +35,17 @@ def _sha256(path):
 
 
 def check_byte_identical_pack():
-    with tempfile.TemporaryDirectory(prefix="ag1_detA_") as d1, tempfile.TemporaryDirectory(prefix="ag1_detB_") as d2:
-        t1 = os.path.join(d1, "target")
-        z1 = os.path.join(d1, "target.zip")
-        t2 = os.path.join(d2, "target")
-        z2 = os.path.join(d2, "target.zip")
+    with tempfile.TemporaryDirectory(prefix="ag1v5_detA_") as d1, tempfile.TemporaryDirectory(prefix="ag1v5_detB_") as d2:
+        t1, z1 = os.path.join(d1, "target"), os.path.join(d1, "target.zip")
+        t2, z2 = os.path.join(d2, "target"), os.path.join(d2, "target.zip")
         build.build_pack(t1, z1)
         build.build_pack(t2, z2)
-        f1 = sorted(os.listdir(t1))
-        f2 = sorted(os.listdir(t2))
+        f1, f2 = sorted(os.listdir(t1)), sorted(os.listdir(t2))
         assert f1 == f2, f"File lists differ: {f1} vs {f2}"
-        diffs = []
-        for fn in f1:
-            h1 = _sha256(os.path.join(t1, fn))
-            h2 = _sha256(os.path.join(t2, fn))
-            if h1 != h2:
-                diffs.append((fn, h1[:12], h2[:12]))
+        diffs = [(fn, _sha256(os.path.join(t1, fn))[:12], _sha256(os.path.join(t2, fn))[:12])
+                 for fn in f1 if _sha256(os.path.join(t1, fn)) != _sha256(os.path.join(t2, fn))]
         assert not diffs, f"Non-deterministic pack files: {diffs}"
-        hz1 = _sha256(z1)
-        hz2 = _sha256(z2)
+        hz1, hz2 = _sha256(z1), _sha256(z2)
         assert hz1 == hz2, f"target.zip not byte-identical: {hz1[:12]} vs {hz2[:12]}"
         print(f"BYTE-IDENTICAL PACK PASS: all {len(f1)} files + target.zip SHA256={hz1[:16]}")
 
@@ -68,7 +60,7 @@ def run_all(skip_repro=False):
     writeup.write_submission()
     checks.check_all()
     verify.verify_independent()
-    print("MAKE ALL PASS: ag_task1 v4 built, verified, and reconciled.")
+    print("MAKE ALL PASS: ag_task1 v5 built, verified, and reconciled.")
 
 
 if __name__ == "__main__":

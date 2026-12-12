@@ -1,127 +1,183 @@
 {
   "task": "ag_task1",
-  "architecture": "v4",
-  "organization": "Telok Ayer Endowment Foundation (Singapore, fictional)",
-  "domain": "quantitative-finance",
-  "subdomain": "volatility-derivatives-pricing",
-  "objective": "forecasting",
-  "source": "Synthetic institutional derivatives, market-curve, execution, and clearing archives generated deterministically by ag_task1/generator/core.py and pack.py (seed 4109).",
-  "pull_date": "2026-12-31",
+  "architecture": "v5",
+  "organization": "Pinheiros Electronic Trading S.A. (Sao Paulo, Brazil)",
+  "currency": "BRL",
   "as_of_date": "2026-12-31",
-  "license": "CC-BY-4.0 (synthetic benchmark data)",
-  "file_count": 16,
+  "pull_date": "2026-12-31",
+  "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107)",
+  "license": "CC0-1.0 (synthetic benchmark data)",
+  "file_count": 15,
+  "categories": [
+    "csv",
+    "pdf",
+    "xlsx"
+  ],
   "files": [
     {
-      "filename": "IC_Mandate_Selection_Brief.pdf",
-      "category": "governance",
-      "bytes": 44172,
-      "sha256": "f434e673b530f4a7090baf77e0a89ddbd2187520edc9b11bf0ad584d8cbe487b",
-      "description": "Investment Committee evaluation memo defining 2027 mandate scope, SGD 480M notional, additive economic cost identity, and award rule."
+      "filename": "Investment_Committee_Allocation_Memo.pdf",
+      "category": "pdf",
+      "role": "governing_standard",
+      "bytes": 45150,
+      "sha256": "1571da069199577d9aab1832d548962b112e57374f951c7b134c45722f190011",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Pinheiros Electronic Trading S.A. CY 2027 capital budget mandate, funding slot rules, hurdle definition, and net return identity"
     },
     {
-      "filename": "Trading_Desk_Architecture_Note.pdf",
-      "category": "operations",
-      "bytes": 45320,
-      "sha256": "be12039984d7f6d1fdeed93fc63c171823c260ae8d2b90ce5dbc3710de627eed",
-      "description": "Quantitative trading and clearing operations briefing describing the volatility-surface market-data bus, 2026 collar-roll shadow exercise, intraday sessions, and T+1 CCP settlement."
+      "filename": "Sao_Paulo_Facilities_Review.pdf",
+      "category": "pdf",
+      "role": "unused_distractor",
+      "bytes": 42800,
+      "sha256": "ed029ca96352a8e066639d1fd8488f339d78b2a8f45021530f9b8af02fdd934d",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2026 Faria Lima office lease, HVAC maintenance, and workplace administration summary"
     },
     {
-      "filename": "asean_market_holidays_and_settlements_2021_2027.csv",
-      "category": "reference",
-      "bytes": 9655,
-      "sha256": "168910c5840a8a76a2b808d9cb1c0dfc7ac6c7812498493ce978cb260aec9d1a",
-      "description": "2021-2027 Singapore exchange market holiday reopenings, MAS policy statements, semi-annual index rebalances, and quarterly futures rolls."
+      "filename": "Trading_Operations_Desk_Briefing.pdf",
+      "category": "pdf",
+      "role": "changeover_note",
+      "bytes": 42894,
+      "sha256": "ec2a0694ee80540f88a9a785175dd507b90f5f08276d9a2826f1da622a5891fb",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "B3 regular session clock, pod-level signal audit logging, unit labels, and institutional fill recording conventions"
     },
     {
-      "filename": "ccp_variation_margin_ledger_2024_2026.csv",
-      "category": "clearing",
-      "bytes": 201670,
-      "sha256": "9233db3647e27d07d62a98aea1b3dd252acc9b888b556546955932d0b24c47c4",
-      "description": "Daily T+1 settled CCP variation-margin calls and fallback valuation add-ons across three clearing accounts (2024-2026)."
+      "filename": "b3_btc_lending_balances_2023_2026.csv",
+      "category": "csv",
+      "role": "second_grain_source",
+      "bytes": 952210,
+      "sha256": "9d39a6d2ea679518977d2943a1fd903bc97f3a497aee5f886810276ee11b2348",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Monthly B3 BTC securities-lending margin long/short share counts and total pool by ticker (2023-2026)"
     },
     {
-      "filename": "collar_roll_session_executions_2024_2026.csv",
-      "category": "executions",
-      "bytes": 222830,
-      "sha256": "9ec20c6400bb69bebe5c71c017af1df6a55854468222a66455f69d4a2a5936e7",
-      "description": "Natural production collar-roll session execution slippage log (2024-2026)."
+      "filename": "b3_market_turnover_benchmarks_2023_2026.xlsx",
+      "category": "xlsx",
+      "role": "exogenous_long_record",
+      "bytes": 8325,
+      "sha256": "da211bd07fc6a10706b400765d8e67ac268e284a0610641ca37e27b10dfd6b94",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Published monthly B3 exchange-wide cash-equity turnover and closing-auction share series (2023-2026)"
     },
     {
-      "filename": "collar_roll_shadow_pilot_2026.csv",
-      "category": "experiment",
-      "bytes": 28942,
-      "sha256": "2f3d55212fcad26181055221f9cded432ed6f156d417a7f5edef75213d838954",
-      "description": "Q2-Q3 2026 randomized 2-hour fallback shadow exercise conducted on the collar-roll execution desk."
+      "filename": "b3_trading_calendar_2023_2027.csv",
+      "category": "csv",
+      "role": "frame_or_roster",
+      "bytes": 50957,
+      "sha256": "a71558c143b8e539e0e2aa194c224982e39bfb501eee9d7dc0202d8d40c4478a",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Official B3 regular business dates across historical and plan calendar years"
     },
     {
-      "filename": "constituent_dealer_gamma_2021_2026.csv",
-      "category": "positioning",
-      "bytes": 265597,
-      "sha256": "6dc98d1a78b0d4522d217e8f55855cbd2b45e6a192fbe75d67c88d7a61a786ce",
-      "description": "Quarterly dealer call/put open interest, net dealer gamma balances, and constituent market capitalizations (2021Q1-2026Q4)."
+      "filename": "brazil_macro_ois_rates_2023_2026.csv",
+      "category": "csv",
+      "role": "exogenous_long_record",
+      "bytes": 2765,
+      "sha256": "1ca03f33525984fc8fe256ecd476f15b52b40df29f3b6e9d8a7a93d1ff4b2f5f",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Monthly Brazilian SELIC target, DI1 yields, curve slope, Ibovespa volatility, USD/BRL, IPCA, and CDI rates (2023-2026)"
     },
     {
-      "filename": "constituent_option_basis_2021_2026.csv",
-      "category": "market_data",
-      "bytes": 2079964,
-      "sha256": "56a53b71d393f38b74947d789249d4b491a94cfb13834523589122f5f67f182c",
-      "description": "Semi-monthly single-name and ETF option skew-basis quotes across 160 equity constituents in 8 regional sleeves (2021-2026)."
+      "filename": "equity_sector_reference_2026.csv",
+      "category": "csv",
+      "role": "frame_or_roster",
+      "bytes": 19628,
+      "sha256": "b54a19c645d1dbc59a664ac0da00d508841c802e284a9b68473ef9d4a47180a0",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "B3 equity ticker sector classifications, index tiers, average daily values, and listing years"
     },
     {
-      "filename": "dealer_overlay_proposals.xlsx",
-      "category": "proposals",
-      "bytes": 11802,
-      "sha256": "5393c5be012c1427beee6341f8593990c6983b6c009b9502e9b637f21ea89ec9",
-      "description": "Five binding December 2026 dealer volatility-overlay submissions (plus one withdrawn October RFP draft), 2027 coverage date windows, and contracted equity sleeve weights."
+      "filename": "intraday_order_book_bars_2024_2026.csv",
+      "category": "csv",
+      "role": "primary_record",
+      "bytes": 2967373,
+      "sha256": "44f151c44fb3af9b4620b6695f3007bf8fef7c76cd4e1a2ea9c21aaf78e23382",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Eight-bar order-book execution records (2024-2026) with lit volume, volatility, slices, fills, unfilled volume, and post-bar drift"
     },
     {
-      "filename": "delta_hedge_session_fills_2024_2026.csv",
-      "category": "executions",
-      "bytes": 2307359,
-      "sha256": "983812638c5aefa1b3db63c9c27336536fb7d9dcdb0c7778773e158ba95cbf42",
-      "description": "Intraday automated delta-hedging fills across four daily sessions and eight equity sleeves (2024-2026)."
+      "filename": "it_workstation_asset_inventory_2026.csv",
+      "category": "csv",
+      "role": "unused_distractor",
+      "bytes": 11134,
+      "sha256": "2ef151b20404e8099d1a51dde56e43011ed01a46de5b492fdd86fbc65662a233",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Sao Paulo office monitor, laptop, dock, and headset hardware inventory"
     },
     {
-      "filename": "foundation_grant_disbursements_2026.xlsx",
-      "category": "distractor",
-      "bytes": 11485,
-      "sha256": "271f2e12561feb905a9953aed7a74e9c692a868d465624b1574525b55509dc07",
-      "description": "2026 philanthropic grant disbursement ledger across Singapore community districts."
+      "filename": "office_vendor_invoices_2026.csv",
+      "category": "csv",
+      "role": "unused_distractor",
+      "bytes": 26145,
+      "sha256": "c0a3296a7765ed443e282f9b437eac0a815ded0d732545dab9e674d9236e0637",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2026 Sao Paulo office vendor invoices for catering, cleaning, courier, stationery, and HVAC"
     },
     {
-      "filename": "macro_market_curves_2021_2026.csv",
-      "category": "market_data",
-      "bytes": 12661,
-      "sha256": "9a29520583dc945a33c24b3fa992ad93c3730b8e70c17bfab51fd17ea58d7cb1",
-      "description": "Semi-monthly regional interest-rate, FX, volatility, credit, and commodity curves (2021-2026) plus closing 31 December 2026 2027 forward strip."
+      "filename": "staff_commuter_vale_transporte_2026.xlsx",
+      "category": "xlsx",
+      "role": "unused_distractor",
+      "bytes": 8504,
+      "sha256": "824a13146147451c6e2635b4fd280495aa697868d4a3c9dc744439b7fcb82917",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Monthly Sao Paulo staff commuter-benefit vouchers by department (2026)"
     },
     {
-      "filename": "market_data_feed_incidents_2024_2026.csv",
-      "category": "operations",
-      "bytes": 33602,
-      "sha256": "466bf78949331c2e64433f0d11df2438845b3180019e8b7556bee3360a73be9c",
-      "description": "Monitored live volatility-surface feed interruption log across all four feed tiers (2024-2026)."
+      "filename": "strategy_allocation_proposals.xlsx",
+      "category": "xlsx",
+      "role": "schedule_or_plan",
+      "bytes": 27969,
+      "sha256": "5a332f4a874cd2faa3e86cc6d74e9e88cdd2c35dfd3dfd5c9a5700b4277bbd21",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "2027 strategy proposal terms, constituent target baskets, daily execution bar schedules, and year-end market curve assumptions"
     },
     {
-      "filename": "sgx_daily_realized_variance_2021_2026.csv",
-      "category": "market_data",
-      "bytes": 117533,
-      "sha256": "3d55f05592b97f1c21f24411765d57fc9136b5e2dd0570e7ed10478fe7d5553c",
-      "description": "Daily Singapore equity-index realized variance, bipower variation, returns, and turnover from 2021 through 2026."
+      "filename": "strategy_execution_fills_2023_2026.csv",
+      "category": "csv",
+      "role": "primary_record",
+      "bytes": 2729436,
+      "sha256": "68915d6d979a1cc3a79ce6900e582c00bbba1c009000415348ce6a6cb685d63c",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Institutional equity execution fills (2023-2026) with five-minute post-fill markouts, 20-day realized volatility, mixed dates, and batch duplicates"
     },
     {
-      "filename": "singapore_office_utilities_2026.csv",
-      "category": "distractor",
-      "bytes": 21326,
-      "sha256": "d6fe0c6d35bf36f32df7c7b0dd5ba6ab3d0d49a7da1cdfce09f2ae7365914b20",
-      "description": "Secretariat office electricity, chilled-water, and potable-water meter log for 2026."
-    },
-    {
-      "filename": "trustee_grant_committee_summary_2026.pdf",
-      "category": "distractor",
-      "bytes": 42140,
-      "sha256": "3a4bfcf351af042a55761b3eaa4bd710905b2aad3fa3076365b3803e5a910343",
-      "description": "2026 civic grantmaking and community fellowship digest unrelated to derivatives pricing."
+      "filename": "strategy_signal_audit_log_2023_2026.csv",
+      "category": "csv",
+      "role": "primary_record",
+      "bytes": 2112189,
+      "sha256": "6bc4e043294e7f4aab9b8bb544c6ed89f92c6af81ab032ec23e31d1da5fdc667",
+      "source": "Synthetic deterministic simulation (ag_task1/generator/core.py SEED=5107 + pack.py)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic benchmark data)",
+      "description": "Pod-level signal-audit performance snapshots (2023-2026) with mixed timestamps, batch duplicates, and explicit unit labels"
     }
   ]
 }

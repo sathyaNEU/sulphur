@@ -1,20 +1,20 @@
 {
   "task": "ag_task1",
   "project": "sulfur",
-  "architecture": "v4",
+  "architecture": "v5",
   "drawn": "2026-12-12",
   "domain": "quantitative-finance",
-  "subdomain": "volatility-derivatives-pricing",
+  "subdomain": "strategy-backtesting-evaluation",
   "client_domain": "quantitative-finance",
-  "niche": "Singapore charitable endowment equity-index volatility overlay mandate pricing and selection",
+  "niche": "Brazilian institutional systematic equity strategy capital allocation across informative-observation CTMC alpha regimes, B3 BTC lending-imbalance adverse selection, and intraday resting-book reservoir depletion",
   "objective": "forecasting",
   "shape": "13",
-  "answer_shape": "forecast-bands-drivers",
+  "answer_shape": "ranked-list-cap",
   "weight": "modeling",
-  "decision_type": "pick_one_of_n",
-  "answer_unit": "named_option",
+  "decision_type": "ranked_slate_under_cap",
+  "answer_unit": "set_of_items",
   "scoring_unit": "other",
-  "answer": "Recommend Harbour Dispersion Overlay (SGD 10.03M total projected 2027 economic cost; lowest among the five binding December 2026 proposals, ahead of Equatorial Dynamic Corridor at SGD 11.58M, Shenton Tail Protector at SGD 11.94M, Straits Calendar Collar at SGD 12.66M, and Marina Variance Shield at SGD 12.91M).",
+  "answer": "Commit Pinheiros Electronic Trading S.A.'s BRL 300 million 2027 equity budget to Itaim Mean-Reversion (#1 Funded, BRL 29.95M projected 2027 net return) and Brooklin Pair-Arb (#2 Funded, BRL 22.91M), holding Faria Lima Dispersion as #3 Reserve (BRL 17.94M, clearing the inclusive BRL 13.50M / 9.00% hurdle), while rejecting Moema Earnings Drift (BRL 9.79M), Bela Vista Momentum (BRL 9.65M), and Vila Olimpia Carry (BRL 6.33M).",
   "answer_source": "ag_task1/generator/figures.json",
   "gap": [
     "time",
@@ -24,85 +24,86 @@
     "none"
   ],
   "generators": [
-    "G5",
-    "G6",
-    "G7"
+    "G3",
+    "G14",
+    "G17"
   ],
   "gate_g": "forecasting",
-  "calibration_form": "settled_transaction_ledger",
+  "calibration_form": "realised_outcome_roster",
   "stump_strategy": "forecast_method_backtest",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "close_out_summary",
+  "context_artifact": "published_series",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning mixed dates, duplicate export ticks, and basis-point vs decimal unit rows, a careful analyst in a hurry fits ISO-week or Fourier HAR-RV seasonal variance models (missing the 2026 53-ISO-week rollover and floating Lunar New Year, MAS policy, and semi-annual index-rebalance jumps crossing 2027 coverage windows, picking Straits Calendar Collar), screens eight macro curves in pooled, sleeve-FE, or static-constituent panels where rotating 50/50 long-gamma and short-gamma constituents cancel rate-carry skew beta to near zero (picking Marina Variance Shield), and prices volatility-feed outage drag solely from the clean 2026 randomized collar-roll shadow pilot (missing simultaneous session-level delta-hedging slippage and T+1 CCP fallback margin add-ons, picking Equatorial Dynamic Corridor).",
-  "domain_test": "Every decisive quantity is native Singapore institutional volatility-derivatives pricing in SGD millions: decomposing 2021-2026 daily realized variance into continuous HAR-RV diffusion plus floating Lunar New Year, MAS Monetary Policy Statement, and semi-annual index-rebalance jump variance across 2027 option coverage windows; estimating constituent-level dealer-gamma-signed forward skew-carry basis off the 31 Dec 2026 SORA-SOFR forward strip; and summing live volatility-surface feed interruption losses across collar-roll execution, intraday session delta-hedging, and T+1 CCP variation margin; swapping derivatives pricing for clinics or warehouses breaks every financial mechanism.",
+  "analyst_test": "After cleaning mixed dates, duplicate export ticks, currency-unit labels, a careful analyst in a hurry prices 2027 gross alpha with row means, trapezoidal time weights, or standard non-informative CTMC MLE (missing 9x-11x state-dependent audit intensity, promoting Vila Olimpia Carry), prices 2027 adverse selection with OLS, 2026 Stock-FE, or raw-BTC HistGradientBoostingRegressor (missing the zero-marginal three-way B3 BTC lending interaction across newly rotated tickers, promoting Moema Earnings Drift), and prices 2027 unfilled opportunity cost with static rates, single-bar GBDT, or 1-lag GBDT (missing 3-to-5-bar resting-book reservoir depletion, promoting Bela Vista Momentum).",
+  "domain_test": "Every decisive quantity is native Brazilian institutional quantitative equity strategy backtesting in BRL millions: continuous-time benign-versus-crowded alpha regime occupancy under informative event-triggered desk audits; five-minute post-fill adverse-selection markout driven by B3 BTC securities-lending margin imbalance interacting with order side and COPOM DI1-to-Selic curve slope across 500 Brazilian equities; and intraday eight-bar order-book liquidity replenishment reservoir depletion under 2027 smart-order-router wave schedules.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:event_jump_calendar_shift_gamma_signed_skew_multi_reader_feed_outage",
+  "layer2_pattern": "own:b3_three_way_lending_markout_book_reservoir_replay_lp_semi_markov",
   "layer1": [
     "mixed_date_formats",
     "duplicate_rows",
     "unit_inconsistency"
   ],
-  "stakeholder_role": "Director of Endowment Risk and Derivatives",
-  "role_family": "portfolio_manager",
-  "forum": "trustees_or_governors",
-  "forcing_event": "purchase_order_or_contract",
-  "org_family": "foundation_or_funder",
+  "stakeholder_role": "Head of Quantitative Execution Research",
+  "role_family": "research_desk",
+  "forum": "operations_desk",
+  "forcing_event": "period_close",
+  "org_family": "professional_services",
   "world": {
-    "geography": "Singapore (fictional Telok Ayer Endowment Foundation, SGD 480 million global-Asian equity endowment)",
-    "currency": "SGD",
-    "org_type": "independent charitable endowment foundation",
+    "geography": "Brazil (Sao Paulo; fictional Pinheiros Electronic Trading S.A.)",
+    "currency": "BRL",
+    "org_type": "independent institutional agency execution and market-microstructure advisory firm",
     "invented_names": [
-      "Telok Ayer Endowment Foundation",
-      "Harbour Dispersion Overlay",
-      "Shenton Tail Protector",
-      "Equatorial Dynamic Corridor",
-      "Marina Variance Shield",
-      "Straits Calendar Collar"
+      "Pinheiros Electronic Trading S.A.",
+      "Itaim Mean-Reversion",
+      "Brooklin Pair-Arb",
+      "Faria Lima Dispersion",
+      "Vila Olimpia Carry",
+      "Moema Earnings Drift",
+      "Bela Vista Momentum",
+      "Consolacao Legacy Arb"
     ],
     "people": [
-      "Chandani Garg",
-      "Daksha Garde",
-      "Dhriti Upadhyay",
-      "Dipta Ganguly",
-      "Clifford Woodward",
-      "Ronald Simpson",
-      "Natasha Grant",
-      "Leslie Watkins"
+      "Melissa Camargo",
+      "Sarah Ramos",
+      "Diogo Cardoso",
+      "Bento Carvalho",
+      "Alice Pinto",
+      "Lara Santos",
+      "Marcelo Nunes",
+      "Mariana Pacheco"
     ]
   },
   "spine": {
-    "file": "delta_hedge_session_fills_2024_2026.csv",
-    "rows": 24000,
-    "entity": "one intraday equity-sleeve delta-hedge execution session",
-    "grain": "sleeve x trading_date x session_window",
+    "file": "intraday_order_book_bars_2024_2026.csv",
+    "rows": 36000,
+    "entity": "one 30-minute intraday equity venue order-book execution bar",
+    "grain": "venue x trading_date x bar_idx",
     "source": "synthetic"
   },
   "deliverables": [
-    "telok_ayer_2027_overlay_cost_model.xlsx",
-    "telok_ayer_2027_overlay_ic_deck.pptx"
+    "pinheiros_2027_strategy_allocation_model.xlsx",
+    "pinheiros_2027_strategy_funding_schedule.csv"
   ],
   "opening_move": "question-first",
-  "question_form": "which",
+  "question_form": "whether",
   "shell": {
-    "question form": "which",
-    "second-sentence opener": "evaluate",
-    "deliverable set": "pptx+xlsx"
+    "question form": "whether",
+    "second-sentence opener": "compile",
+    "deliverable set": "csv+xlsx"
   },
-  "driver": "Selecting the lowest-cost 2027 volatility-overlay mandate turns on three separate forecasting failures across disjoint trading, market-curve, and clearing archives: floating Lunar New Year, policy-statement, and index-rebalance variance jumps smear across ISO-week grids and cross 2027 option window boundaries after the 53-week 2026 rollover; opposite-signed dealer-gamma constituent skew sensitivities cancel to zero in pooled and sleeve-level panels until linked to quarterly constituent gamma balances and evaluated on the 31 Dec 2026 forward strip; and a randomized 2026 fallback pilot prices only the collar-roll desk while production volatility-surface outages simultaneously inflict session-level delta-hedging slippage and T+1 clearinghouse margin add-ons.",
-  "driver_concrete": "Telok Ayer Endowment Foundation picks the single 2027 volatility-overlay mandate with lowest total projected 2027 economic cost (SGD M), summing fixed structuring fee plus (1) event-date-anchored continuous-plus-jump variance-carry cost across each mandate contracted 2027 date windows, (2) constituent dealer-gamma-signed forward skew-basis cost valued at the 31 Dec 2026 forward rate-carry strip, and (3) three-consumer live volatility-surface feed interruption loss across collar-roll execution, intraday session delta-hedging, and T+1 CCP fallback margin add-ons.",
-  "stump": "Careful solvers fit ISO-week or Fourier HAR-RV variance models (picking Straits Calendar Collar), fit pooled, sleeve-FE, or static-constituent panel models on macro curves without linking quarterly constituent dealer-gamma signs (picking Marina Variance Shield), and scale the 2026 collar-roll randomized shadow pilot without measuring session-matched delta-hedging slippage and T+1 CCP margin add-ons (picking Equatorial Dynamic Corridor), while only fixing all three identifies Harbour Dispersion Overlay (climbing from dead last #5 naively to #1).",
+  "driver": "Allocating a BRL 300 million systematic equity budget across six Brazilian strategy proposals turns on three separate execution-microstructure dynamics: signal-audit timestamps arrive at 9x to 11x different state-dependent intensities across benign and crowded continuous-time regimes so row means, time-weighted averages, and non-informative CTMC fits misprice gross alpha; post-fill adverse-selection markouts obey a zero-marginal three-way parity interaction of order side, DI1 curve slope, and stock-level B3 BTC margin balances recorded only in an unlinked exchange archive across a 300x stock-size spread; and consecutive multi-bar 2027 parent-order waves drain a venue resting-book liquidity reservoir bar by bar and amplify excess-demand unfilled drift.",
+  "driver_concrete": "Pinheiros Electronic Trading S.A. funds Top 2 strategies Itaim Mean-Reversion (BRL 29.95M) and Brooklin Pair-Arb (BRL 22.91M) with Faria Lima Dispersion as #3 Reserve (BRL 17.94M vs BRL 13.50M hurdle) by fitting killed-generator CTMC gross alpha (Itaim 59.13M vs -20.5M row mean; Vila Olimpia 35.43M vs 96.4M), three-way B3 BTC lending adverse selection (Moema 40.60M vs 25.0M OLS and 25.7M GBDT), and bar-by-bar intraday reservoir replay unfilled drag (Bela Vista 22.68M vs 0.64M static and 4.59M 1-lag GBDT).",
+  "stump": "Careful solvers and gradient-boosted baselines fail all three independent steps and score 10/100 on v6: fitting row means, trapezoidal time weights, or non-informative CTMC MLE elevates Vila Olimpia Carry to #1 and drops Itaim Mean-Reversion to #6; fitting OLS, 2026 Stock-FE, or raw-BTC GBDT misses the zero-marginal three-way parity interaction and elevates Moema Earnings Drift into Top 2; and fitting static, single-bar GBDT, or 1-lag GBDT misses multi-bar reservoir depletion and elevates Bela Vista Momentum into Top 2.",
   "chain_signature": [
     "assembly-reconciliation",
     "forecasting",
     "modeling",
-    "causal-reasoning",
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed daily variance, constituent option basis, dealer gamma inventory, intraday delta-hedge, and CCP margin archives; R2 event-date-anchored 2027 variance-carry cost per mandate; R3 dealer-gamma-signed 2027 forward skew-basis cost per mandate; R4 three-consumer 2027 volatility-feed interruption cost per mandate; R5 2025-2026 held-out falsification checks F1-F3; R6 recommended lowest-cost 2027 overlay mandate and full ranking.",
+  "results": "R1 conformed 2023-2026 signal-audit, institutional fill, B3 BTC lending balance, DI1 macro curve, and 2024-2026 intraday order-book archives; R2 Step 1 (Hard, S1, 25 pts): 2027 gross alpha (BRL M) via killed-generator CTMC; R3 Step 2 (Hard, S2, 25 pts): 2027 adverse-selection drag (BRL M) via three-way B3 BTC lending parity; R4 Step 3 (Hard, S3, 25 pts): 2027 unfilled-opportunity drag (BRL M) via bar-by-bar resting-book reservoir replay; R5 held-out 2026 falsification checks F1-F3; R6 Combine (15 pts REC): Top 2 funded strategies plus #3 Reserve.",
   "lineage": [
     {
       "architecture": 1,
@@ -226,6 +227,48 @@
         ]
       },
       "shell": "which | the | json+xlsx"
+    },
+    {
+      "architecture": 4,
+      "fate": "redesign_v4_not_stumped (platform run 2026-12-12, ag_task1/runs/v4_response1.txt: cracked S1 14x jump spikes, S2 bimodal gamma sign flip pointed by PDF, and S3 3-reader hourly rate pointed by PDF; landed Harbour #1 at SGD 9.588M despite missing S2 |S| convexity and discarding S3 standby telemetry)",
+      "driver": "Selecting the lowest-cost 2027 volatility-overlay mandate turns on three separate forecasting failures across disjoint trading, market-curve, and clearing archives: floating Lunar New Year, policy-statement, and index-rebalance variance jumps smear across ISO-week grids and cross 2027 option window boundaries after the 53-week 2026 rollover; opposite-signed dealer-gamma constituent skew sensitivities cancel to zero in pooled and sleeve-level panels until linked to quarterly constituent gamma balances and evaluated on the 31 Dec 2026 forward strip; and a randomized 2026 fallback pilot prices only the collar-roll desk while production volatility-surface outages simultaneously inflict session-level delta-hedging slippage and T+1 clearinghouse margin add-ons.",
+      "skeleton": {
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "naive_leader_drops_winner_climbs",
+        "lessons": [
+          "calendar_grid_shift",
+          "customer_specific_response",
+          "experiment_reaches_one_reader"
+        ],
+        "mechanisms": [
+          "sgx_floating_event_jump_variance_53_week_calendar_shift",
+          "dealer_gamma_inventory_signed_cross_sleeve_skew_basis",
+          "multi_consumer_vol_surface_outage_hedging_and_t1_ccp_margin_drag"
+        ],
+        "detection": [
+          "residual_by_subgroup",
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period",
+          "natural_experiment_in_record"
+        ],
+        "moves": [
+          "rekey_profile_to_event_dates",
+          "stratify_by_mix_and_reweight_to_target",
+          "add_each_readers_loss_from_its_own_record",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "decision_minute",
+          "shortlist_or_candidates",
+          "primary_record",
+          "calendar_or_closures",
+          "second_grain_source",
+          "exogenous_long_record",
+          "test_or_trial_register",
+          "unused_distractor"
+        ]
+      },
+      "shell": "which | evaluate | pptx+xlsx"
     }
   ],
   "lineage_shells": [
@@ -243,50 +286,54 @@
       "question form": "which",
       "second-sentence opener": "the",
       "deliverable set": "json+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "evaluate",
+      "deliverable set": "pptx+xlsx"
     }
   ],
   "differentiation": {},
   "skeleton": {
-    "decision_form": "rank_n_name_one",
-    "answer_pattern": "naive_leader_drops_winner_climbs",
+    "decision_form": "top_k_with_screen_runner_up",
+    "answer_pattern": "naive_set_swaps_members",
     "lessons": [
-      "calendar_grid_shift",
-      "customer_specific_response",
-      "experiment_reaches_one_reader"
+      "exposure_seen_only_in_linked_record",
+      "device_setting_replay",
+      "state_dependent_observation_intensity"
     ],
     "mechanisms": [
-      "sgx_floating_event_jump_variance_53_week_calendar_shift",
-      "dealer_gamma_inventory_signed_cross_sleeve_skew_basis",
-      "multi_consumer_vol_surface_outage_hedging_and_t1_ccp_margin_drag"
+      "b3_btc_margin_imbalance_three_way_rate_shock_adverse_selection",
+      "intraday_resting_book_reservoir_depletion_wave_replay",
+      "informative_event_triggered_ctmc_alpha_regime_occupancy"
     ],
     "detection": [
-      "residual_by_subgroup",
       "second_source_at_other_grain",
       "back_test_on_held_out_period",
-      "natural_experiment_in_record"
+      "residual_by_subgroup",
+      "naive_ignores_what_it_should_depend_on"
     ],
     "moves": [
-      "rekey_profile_to_event_dates",
-      "stratify_by_mix_and_reweight_to_target",
-      "add_each_readers_loss_from_its_own_record",
+      "link_records_by_parsed_key",
+      "replay_event_by_event",
+      "em_latent_fit",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
-      "decision_minute",
-      "shortlist_or_candidates",
+      "governing_standard",
       "primary_record",
-      "calendar_or_closures",
       "second_grain_source",
       "exogenous_long_record",
-      "test_or_trial_register",
+      "frame_or_roster",
+      "schedule_or_plan",
       "unused_distractor"
     ]
   },
-  "one_fact_test": "Naming any single mechanism rescues at most 1 of 6 results, while coded 1-step shortcuts (pooling all 9 holidays on S1, using historical average gamma on S2, adding only Reader 2 without T+1 Reader 3 on S3) each miss the call and keep 0% of their own step.",
-  "strategy_label": "WORKS IN FORM",
+  "one_fact_test": "Naming any single mechanism rescues at most one-third of results and still fails the funding call: reweighting by naive same-state inter-audit intervals ignores unobserved CTMC exits (0% of Step 1, promotes Vila Olimpia); linking B3 BTC balances with 4-year average positioning misses mid-sample flips (0% of Step 2, promotes Moema); replaying reservoir unfilled volume at unconditional mean drift misses excess-demand drift coupling (0% of Step 3, promotes Bela Vista).",
+  "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "mechanism_source": "design_note",
-  "notes": "v4 fresh non-templated redesign under 2026-12-11 rules: Singapore charitable endowment (foundation_or_funder, SGD) quantitative volatility-derivatives-pricing forecasting task across 3 zero-use open lessons (calendar_grid_shift, customer_specific_response, experiment_reaches_one_reader). 0/6 house-template tells, 0 BLOCK on guard.py & skeleton.py (severity none), CORE PASS level 5 and AUDIT PASS on seed 4109 (0/2,744 Cartesian flips, min margin +1.346 SGD M, 21/21 frontier adversarial attacks stumped, F1=3.85x, F2=3.92x, F3=10.44x).",
-  "registered": "2026-12-12T01:42:00Z"
+  "notes": "v5 fresh non-templated redesign under 2026-12-11 rules: Sao Paulo Brazilian systematic equity desk (Pinheiros Electronic Trading S.A., professional_services, BRL), quantitative-finance / strategy-backtesting-evaluation / forecasting, top_k_with_screen_runner_up across 6 active proposals (+1 withdrawn pilot) on 3 open lessons with 0 RUNS collisions & 0 approved reuse (exposure_seen_only_in_linked_record, device_setting_replay, state_dependent_observation_intensity). CORE PASS level 5 and AUDIT PASS on seed 5107: 0/1,728 Cartesian flips (Top 2, #3 Reserve, Eligibility), min(#2-#3)=+3.92M, min(#3-#4)=+4.40M, 24/24 frontier attacks (incl. naive CTMC & GBDTs) stumped, F1=+684 LL, F2=45.68x, F3=27.74x vs 1-lag GBDT.",
+  "registered": "2026-12-12T05:20:00Z"
 }

@@ -1,725 +1,1074 @@
 {
-  "task": "ag_task1",
-  "architecture": "v4",
-  "organization": "Telok Ayer Endowment Foundation",
-  "endowment_notional_sgd_m": 480.0,
-  "recommended_mandate": "Harbour Dispersion Overlay",
-  "runner_up_mandate": "Equatorial Dynamic Corridor",
-  "golden_margin_sgd_m": 1.550334,
+  "as_of": "2026-12-31",
+  "budget_brl_m": 300.0,
+  "sleeve_capital_brl_m": 150.0,
+  "hurdle_brl_m": 13.5,
+  "hurdle_pct": 9.0,
+  "trading_days_2027": 250,
+  "forward_di_curve_slope_bps": -110.0,
+  "implied_rv_20d_pct": 22.0,
   "ranking": [
-    "Harbour Dispersion Overlay",
-    "Equatorial Dynamic Corridor",
-    "Shenton Tail Protector",
-    "Straits Calendar Collar",
-    "Marina Variance Shield"
+    "Itaim Mean-Reversion",
+    "Brooklin Pair-Arb",
+    "Faria Lima Dispersion",
+    "Moema Earnings Drift",
+    "Bela Vista Momentum",
+    "Vila Olimpia Carry"
   ],
-  "hygiene": {
-    "binding_proposals": 5,
-    "withdrawn_proposals_excluded": 1,
-    "rv_raw_rows": 1517,
-    "rv_clean_rows": 1499,
-    "basis_raw_rows": 23280,
-    "basis_clean_rows": 23040,
-    "basis_decimal_pct_converted": 1892,
-    "gamma_rows": 3840,
-    "incidents_raw_rows": 358,
-    "incidents_clean_rows": 352,
-    "delta_fills_raw_rows": 24252,
-    "delta_fills_clean_rows": 24032,
-    "ccp_margin_rows": 2253
-  },
-  "mandates": {
-    "Harbour Dispersion Overlay": {
+  "funded_pair": [
+    "Itaim Mean-Reversion",
+    "Brooklin Pair-Arb"
+  ],
+  "reserve_strategy": "Faria Lima Dispersion",
+  "rejected_strategies": [
+    "Moema Earnings Drift",
+    "Bela Vista Momentum",
+    "Vila Olimpia Carry"
+  ],
+  "withdrawn_count": 1,
+  "strategies": {
+    "Itaim Mean-Reversion": {
       "rank": 1,
-      "fixed_fee_sgd_m": 4.95,
-      "var_notional_mult": 0.21,
-      "scheduled_trading_days_2027": 54,
-      "designated_feed_tier": "Dual-Feed Redundant",
-      "var_carry_2027_sgd_m": 2.102979,
-      "skew_basis_2027_sgd_m": 0.860377,
-      "feed_drag_2027_sgd_m": 2.121216,
-      "total_cost_2027_sgd_m": 10.034572,
-      "total_cost_bps": 209.05,
-      "margin_vs_winner_sgd_m": 0.0,
-      "var_carry_band": [
-        2.0399,
-        2.1661
+      "proposal_id": "PET-2026-P01",
+      "funding_status": "Funded",
+      "allocated_capital_brl_m": 150.0,
+      "gross_alpha_brl_m": 59.1295,
+      "adverse_selection_drag_brl_m": 25.4468,
+      "unfilled_opportunity_drag_brl_m": 0.5348,
+      "annual_platform_fee_brl_m": 3.2,
+      "net_return_2027_brl_m": 29.9479,
+      "net_return_pct": 19.9653,
+      "hurdle_margin_brl_m": 16.4479,
+      "s1_band": [
+        58.8022,
+        60.0432
       ],
-      "skew_basis_band": [
-        0.8346,
-        0.9461
+      "s2_band": [
+        25.3593,
+        25.7615
       ],
-      "feed_drag_band": [
-        2.0175,
-        2.5982
+      "s3_band": [
+        0.5067,
+        0.5361
       ],
-      "var_carry_iso_shortcut": 5.006815,
-      "skew_basis_pooled_shortcut": 3.774234,
-      "feed_drag_rct_shortcut": 0.383105,
-      "total_reflex_shortcut": 14.114154,
-      "total_rigorous_shortcut": 13.726091,
-      "weighted_q4_gamma": 0.6532
+      "net_band": [
+        29.3046,
+        30.9773
+      ],
+      "ctmc": {
+        "gross": 59.129481,
+        "piB": 0.750366,
+        "lam": 0.139077,
+        "nu": 0.418045,
+        "gB": 0.090761,
+        "gC": 1.05688,
+        "muB": 24.583735,
+        "muC": -10.731399,
+        "n_obs": 3305.0,
+        "raw_share_B": 0.204539,
+        "raw_share_B_pct": 20.45,
+        "piB_pct": 75.04,
+        "g_ratio_max_over_min": 11.6
+      },
+      "reservoir": {
+        "R_max": 6.200059,
+        "kappa": 0.438943,
+        "rho": 0.055249
+      },
+      "wave_2027": [
+        3.6,
+        0.0,
+        0.0,
+        3.6,
+        0.0,
+        0.0,
+        3.6,
+        0.0
+      ]
     },
-    "Shenton Tail Protector": {
-      "rank": 3,
-      "fixed_fee_sgd_m": 4.85,
-      "var_notional_mult": 0.2,
-      "scheduled_trading_days_2027": 52,
-      "designated_feed_tier": "Direct SGX Multicast",
-      "var_carry_2027_sgd_m": 2.668454,
-      "skew_basis_2027_sgd_m": 3.690157,
-      "feed_drag_2027_sgd_m": 0.730565,
-      "total_cost_2027_sgd_m": 11.939175,
-      "total_cost_bps": 248.73,
-      "margin_vs_winner_sgd_m": 1.904603,
-      "var_carry_band": [
-        2.5884,
-        2.7515
-      ],
-      "skew_basis_band": [
-        3.5795,
-        3.8009
-      ],
-      "feed_drag_band": [
-        0.6704,
-        1.017
-      ],
-      "var_carry_iso_shortcut": 2.042507,
-      "skew_basis_pooled_shortcut": 3.79864,
-      "feed_drag_rct_shortcut": 0.131945,
-      "total_reflex_shortcut": 10.823092,
-      "total_rigorous_shortcut": 10.701374,
-      "weighted_q4_gamma": 0.026
-    },
-    "Equatorial Dynamic Corridor": {
+    "Brooklin Pair-Arb": {
       "rank": 2,
-      "fixed_fee_sgd_m": 0.4,
-      "var_notional_mult": 0.145,
-      "scheduled_trading_days_2027": 58,
-      "designated_feed_tier": "Dealer-Polled Composite",
-      "var_carry_2027_sgd_m": 1.547841,
-      "skew_basis_2027_sgd_m": 1.062199,
-      "feed_drag_2027_sgd_m": 8.574867,
-      "total_cost_2027_sgd_m": 11.584907,
-      "total_cost_bps": 241.35,
-      "margin_vs_winner_sgd_m": 1.550334,
-      "var_carry_band": [
-        1.5014,
-        1.5943
+      "proposal_id": "PET-2026-P02",
+      "funding_status": "Funded",
+      "allocated_capital_brl_m": 150.0,
+      "gross_alpha_brl_m": 54.3457,
+      "adverse_selection_drag_brl_m": 26.1127,
+      "unfilled_opportunity_drag_brl_m": 1.9277,
+      "annual_platform_fee_brl_m": 3.4,
+      "net_return_2027_brl_m": 22.9052,
+      "net_return_pct": 15.2702,
+      "hurdle_margin_brl_m": 9.4052,
+      "s1_band": [
+        53.2948,
+        55.6354
       ],
-      "skew_basis_band": [
-        1.0303,
-        1.1364
+      "s2_band": [
+        25.8555,
+        26.1676
       ],
-      "feed_drag_band": [
-        8.3176,
-        8.8368
+      "s3_band": [
+        1.926,
+        2.5793
       ],
-      "var_carry_iso_shortcut": 1.543694,
-      "skew_basis_pooled_shortcut": 3.763081,
-      "feed_drag_rct_shortcut": 1.548675,
-      "total_reflex_shortcut": 7.25545,
-      "total_rigorous_shortcut": 7.130507,
-      "weighted_q4_gamma": 0.6056
+      "net_band": [
+        21.1478,
+        24.4539
+      ],
+      "ctmc": {
+        "gross": 54.345703,
+        "piB": 0.658116,
+        "lam": 0.170898,
+        "nu": 0.328973,
+        "gB": 0.195386,
+        "gC": 0.388101,
+        "muB": 25.394199,
+        "muC": -6.493818,
+        "n_obs": 2603.0,
+        "raw_share_B": 0.49174,
+        "raw_share_B_pct": 49.17,
+        "piB_pct": 65.81,
+        "g_ratio_max_over_min": 2.0
+      },
+      "reservoir": {
+        "R_max": 6.289151,
+        "kappa": 0.449194,
+        "rho": 0.058313
+      },
+      "wave_2027": [
+        2.8,
+        2.8,
+        0.0,
+        0.0,
+        2.8,
+        2.8,
+        0.0,
+        0.0
+      ]
     },
-    "Marina Variance Shield": {
-      "rank": 5,
-      "fixed_fee_sgd_m": 2.45,
-      "var_notional_mult": 0.195,
-      "scheduled_trading_days_2027": 56,
-      "designated_feed_tier": "Direct SGX Multicast",
-      "var_carry_2027_sgd_m": 2.689604,
-      "skew_basis_2027_sgd_m": 7.044799,
-      "feed_drag_2027_sgd_m": 0.730565,
-      "total_cost_2027_sgd_m": 12.914967,
-      "total_cost_bps": 269.06,
-      "margin_vs_winner_sgd_m": 2.880395,
-      "var_carry_band": [
-        2.6089,
-        2.7703
+    "Faria Lima Dispersion": {
+      "rank": 3,
+      "proposal_id": "PET-2026-P03",
+      "funding_status": "Reserve",
+      "allocated_capital_brl_m": 0.0,
+      "gross_alpha_brl_m": 39.5292,
+      "adverse_selection_drag_brl_m": 16.6907,
+      "unfilled_opportunity_drag_brl_m": 0.0,
+      "annual_platform_fee_brl_m": 4.9,
+      "net_return_2027_brl_m": 17.9385,
+      "net_return_pct": 11.959,
+      "hurdle_margin_brl_m": 4.4385,
+      "s1_band": [
+        37.6527,
+        39.8119
       ],
-      "skew_basis_band": [
-        6.8335,
-        7.2561
+      "s2_band": [
+        16.5959,
+        17.1394
       ],
-      "feed_drag_band": [
-        0.6704,
-        1.017
+      "s3_band": [
+        0.0,
+        0.0
       ],
-      "var_carry_iso_shortcut": 2.025582,
-      "skew_basis_pooled_shortcut": 3.928852,
-      "feed_drag_rct_shortcut": 0.131945,
-      "total_reflex_shortcut": 8.536379,
-      "total_rigorous_shortcut": 8.413726,
-      "weighted_q4_gamma": -0.6952
+      "net_band": [
+        15.6132,
+        18.316
+      ],
+      "ctmc": {
+        "gross": 39.529172,
+        "piB": 0.540821,
+        "lam": 0.232213,
+        "nu": 0.273501,
+        "gB": 0.099109,
+        "gC": 1.023689,
+        "muB": 25.291361,
+        "muC": -6.831761,
+        "n_obs": 5206.0,
+        "raw_share_B": 0.10315,
+        "raw_share_B_pct": 10.32,
+        "piB_pct": 54.08,
+        "g_ratio_max_over_min": 10.3
+      },
+      "reservoir": {
+        "R_max": 6.098592,
+        "kappa": 0.439522,
+        "rho": 0.054116
+      },
+      "wave_2027": [
+        3.3,
+        0.0,
+        0.0,
+        0.0,
+        3.3,
+        0.0,
+        0.0,
+        0.0
+      ]
     },
-    "Straits Calendar Collar": {
+    "Moema Earnings Drift": {
       "rank": 4,
-      "fixed_fee_sgd_m": 1.0,
-      "var_notional_mult": 0.215,
-      "scheduled_trading_days_2027": 49,
-      "designated_feed_tier": "Dual-Feed Redundant",
-      "var_carry_2027_sgd_m": 5.689058,
-      "skew_basis_2027_sgd_m": 3.85234,
-      "feed_drag_2027_sgd_m": 2.121216,
-      "total_cost_2027_sgd_m": 12.662613,
-      "total_cost_bps": 263.8,
-      "margin_vs_winner_sgd_m": 2.628041,
-      "var_carry_band": [
-        5.5184,
-        5.8597
+      "proposal_id": "PET-2026-P05",
+      "funding_status": "Rejected",
+      "allocated_capital_brl_m": 0.0,
+      "gross_alpha_brl_m": 54.5146,
+      "adverse_selection_drag_brl_m": 40.6023,
+      "unfilled_opportunity_drag_brl_m": 0.623,
+      "annual_platform_fee_brl_m": 3.5,
+      "net_return_2027_brl_m": 9.7893,
+      "net_return_pct": 6.5262,
+      "hurdle_margin_brl_m": -3.7107,
+      "s1_band": [
+        54.3437,
+        56.189
       ],
-      "skew_basis_band": [
-        3.7368,
-        3.9679
+      "s2_band": [
+        40.1943,
+        40.6927
       ],
-      "feed_drag_band": [
-        2.0175,
-        2.5982
+      "s3_band": [
+        0.5719,
+        0.7068
       ],
-      "var_carry_iso_shortcut": 2.480951,
-      "skew_basis_pooled_shortcut": 3.821633,
-      "feed_drag_rct_shortcut": 0.383105,
-      "total_reflex_shortcut": 7.685689,
-      "total_rigorous_shortcut": 7.588052,
-      "weighted_q4_gamma": -0.0052
+      "net_band": [
+        9.4442,
+        11.9229
+      ],
+      "ctmc": {
+        "gross": 54.514621,
+        "piB": 0.696617,
+        "lam": 0.144199,
+        "nu": 0.331105,
+        "gB": 0.336541,
+        "gC": 0.316126,
+        "muB": 23.704798,
+        "muC": -6.513001,
+        "n_obs": 3296.0,
+        "raw_share_B": 0.709951,
+        "raw_share_B_pct": 71.0,
+        "piB_pct": 69.66,
+        "g_ratio_max_over_min": 1.1
+      },
+      "reservoir": {
+        "R_max": 6.089221,
+        "kappa": 0.439008,
+        "rho": 0.055143
+      },
+      "wave_2027": [
+        3.6,
+        0.0,
+        0.0,
+        3.6,
+        0.0,
+        0.0,
+        3.6,
+        0.0
+      ]
+    },
+    "Bela Vista Momentum": {
+      "rank": 5,
+      "proposal_id": "PET-2026-P06",
+      "funding_status": "Rejected",
+      "allocated_capital_brl_m": 0.0,
+      "gross_alpha_brl_m": 61.5779,
+      "adverse_selection_drag_brl_m": 25.9477,
+      "unfilled_opportunity_drag_brl_m": 22.6833,
+      "annual_platform_fee_brl_m": 3.3,
+      "net_return_2027_brl_m": 9.6468,
+      "net_return_pct": 6.4312,
+      "hurdle_margin_brl_m": -3.8532,
+      "s1_band": [
+        60.0903,
+        61.8351
+      ],
+      "s2_band": [
+        25.7899,
+        26.0432
+      ],
+      "s3_band": [
+        22.2212,
+        22.8201
+      ],
+      "net_band": [
+        7.927,
+        10.524
+      ],
+      "ctmc": {
+        "gross": 61.577862,
+        "piB": 0.760637,
+        "lam": 0.12579,
+        "nu": 0.399731,
+        "gB": 0.322251,
+        "gC": 0.32335,
+        "muB": 23.673441,
+        "muC": -6.626521,
+        "n_obs": 3216.0,
+        "raw_share_B": 0.75995,
+        "raw_share_B_pct": 76.0,
+        "piB_pct": 76.06,
+        "g_ratio_max_over_min": 1.0
+      },
+      "reservoir": {
+        "R_max": 6.30748,
+        "kappa": 0.449384,
+        "rho": 0.052088
+      },
+      "wave_2027": [
+        0.0,
+        0.0,
+        0.0,
+        3.45,
+        3.45,
+        3.45,
+        3.45,
+        3.45
+      ]
+    },
+    "Vila Olimpia Carry": {
+      "rank": 6,
+      "proposal_id": "PET-2026-P04",
+      "funding_status": "Rejected",
+      "allocated_capital_brl_m": 0.0,
+      "gross_alpha_brl_m": 35.4314,
+      "adverse_selection_drag_brl_m": 25.4978,
+      "unfilled_opportunity_drag_brl_m": 0.5039,
+      "annual_platform_fee_brl_m": 3.1,
+      "net_return_2027_brl_m": 6.3296,
+      "net_return_pct": 4.2197,
+      "hurdle_margin_brl_m": -7.1704,
+      "s1_band": [
+        35.1702,
+        37.5816
+      ],
+      "s2_band": [
+        25.4806,
+        25.7963
+      ],
+      "s3_band": [
+        0.4619,
+        0.6156
+      ],
+      "net_band": [
+        5.6582,
+        8.5392
+      ],
+      "ctmc": {
+        "gross": 35.431366,
+        "piB": 0.351653,
+        "lam": 0.321605,
+        "nu": 0.174434,
+        "gB": 1.101246,
+        "gC": 0.10295,
+        "muB": 31.771026,
+        "muC": -2.659093,
+        "n_obs": 4523.0,
+        "raw_share_B": 0.852753,
+        "raw_share_B_pct": 85.28,
+        "piB_pct": 35.17,
+        "g_ratio_max_over_min": 10.7
+      },
+      "reservoir": {
+        "R_max": 6.188747,
+        "kappa": 0.448019,
+        "rho": 0.056362
+      },
+      "wave_2027": [
+        3.6,
+        0.0,
+        0.0,
+        3.6,
+        0.0,
+        0.0,
+        3.6,
+        0.0
+      ]
     }
   },
+  "data_hygiene": {
+    "raw_audits": 22289,
+    "clean_audits": 22149,
+    "dup_audits": 140,
+    "pct_unit_audits": 2490,
+    "slash_audits": 5319,
+    "raw_fills": 32180,
+    "clean_fills": 32000,
+    "dup_fills": 180,
+    "slash_fills": 6970,
+    "btc_rows": 24000,
+    "tickers": 500,
+    "macro_months": 48,
+    "raw_bars": 36150,
+    "clean_bars": 36000,
+    "dup_bars": 150,
+    "slash_bars": 7331
+  },
   "step1": {
-    "golden_rmse_kpts": 0.22265083291638438,
-    "iso_rmse_kpts": 0.8572291200219466,
-    "fourier_rmse_kpts": 0.9924904457786693,
-    "ratio_iso": 3.850105157001032,
-    "ratio_fourier": 4.457609400236985,
-    "event_tstats": {
-      "DEEPAVALI_REOPEN": 0.04,
-      "EASTER_REOPEN": 0.494,
-      "HARI_RAYA_REOPEN": -0.731,
-      "LNY_REOPEN": 112.401,
-      "MAS_MPS_RELEASE": 152.881,
-      "NATIONAL_DAY_REOPEN": 0.381,
-      "QUARTERLY_FUT_ROLL": 0.483,
-      "REGIONAL_INDEX_REBAL": 147.287,
-      "VESAK_REOPEN": 0.133
+    "golden": {
+      "Itaim Mean-Reversion": 59.1295,
+      "Brooklin Pair-Arb": 54.3457,
+      "Faria Lima Dispersion": 39.5292,
+      "Vila Olimpia Carry": 35.4314,
+      "Moema Earnings Drift": 54.5146,
+      "Bela Vista Momentum": 61.5779
     },
-    "screened_events": [
-      "LNY_REOPEN",
-      "MAS_MPS_RELEASE",
-      "REGIONAL_INDEX_REBAL"
-    ],
-    "jump_profile_coefs": {
-      "LNY_REOPEN_tau-1": 508.69057774778867,
-      "LNY_REOPEN_tau+0": 2406.2936318668567,
-      "LNY_REOPEN_tau+1": 974.5189692966611,
-      "MAS_MPS_RELEASE_tau-1": 410.59426176445436,
-      "MAS_MPS_RELEASE_tau+0": 2309.6587007934822,
-      "MAS_MPS_RELEASE_tau+1": 811.1420451500787,
-      "REGIONAL_INDEX_REBAL_tau-1": 368.75058286758303,
-      "REGIONAL_INDEX_REBAL_tau+0": 2225.121138390432,
-      "REGIONAL_INDEX_REBAL_tau+1": 662.685848997821
+    "variants": {
+      "S1_v01_killed_ctmc_23_26": {
+        "Itaim Mean-Reversion": 59.1295,
+        "Brooklin Pair-Arb": 54.3457,
+        "Faria Lima Dispersion": 39.5292,
+        "Vila Olimpia Carry": 35.4314,
+        "Moema Earnings Drift": 54.5146,
+        "Bela Vista Momentum": 61.5779
+      },
+      "S1_v02_killed_ctmc_24_26": {
+        "Itaim Mean-Reversion": 59.8967,
+        "Brooklin Pair-Arb": 54.6866,
+        "Faria Lima Dispersion": 37.6527,
+        "Vila Olimpia Carry": 36.0591,
+        "Moema Earnings Drift": 55.1707,
+        "Bela Vista Momentum": 61.8351
+      },
+      "S1_v03_killed_ctmc_25_26": {
+        "Itaim Mean-Reversion": 59.6853,
+        "Brooklin Pair-Arb": 55.6354,
+        "Faria Lima Dispersion": 38.363,
+        "Vila Olimpia Carry": 37.5816,
+        "Moema Earnings Drift": 56.189,
+        "Bela Vista Momentum": 60.3508
+      },
+      "S1_v04_killed_ctmc_l2_pen": {
+        "Itaim Mean-Reversion": 59.1279,
+        "Brooklin Pair-Arb": 54.3492,
+        "Faria Lima Dispersion": 39.5319,
+        "Vila Olimpia Carry": 35.4312,
+        "Moema Earnings Drift": 54.5126,
+        "Bela Vista Momentum": 61.5745
+      },
+      "S1_v05_killed_ctmc_full_boundary": {
+        "Itaim Mean-Reversion": 59.1578,
+        "Brooklin Pair-Arb": 54.3432,
+        "Faria Lima Dispersion": 39.8119,
+        "Vila Olimpia Carry": 35.3831,
+        "Moema Earnings Drift": 54.5977,
+        "Bela Vista Momentum": 61.6093
+      },
+      "S1_v06_killed_ctmc_median_mu": {
+        "Itaim Mean-Reversion": 59.3608,
+        "Brooklin Pair-Arb": 54.6024,
+        "Faria Lima Dispersion": 39.1243,
+        "Vila Olimpia Carry": 35.1702,
+        "Moema Earnings Drift": 54.6343,
+        "Bela Vista Momentum": 61.6394
+      },
+      "S1_v07_killed_ctmc_trim5_mu": {
+        "Itaim Mean-Reversion": 59.1633,
+        "Brooklin Pair-Arb": 54.3835,
+        "Faria Lima Dispersion": 39.4199,
+        "Vila Olimpia Carry": 35.3286,
+        "Moema Earnings Drift": 54.5177,
+        "Bela Vista Momentum": 61.5884
+      },
+      "S1_v08_iiw_23_26": {
+        "Itaim Mean-Reversion": 59.0331,
+        "Brooklin Pair-Arb": 54.3009,
+        "Faria Lima Dispersion": 39.7862,
+        "Vila Olimpia Carry": 35.3778,
+        "Moema Earnings Drift": 54.5465,
+        "Bela Vista Momentum": 61.5703
+      },
+      "S1_v09_iiw_24_26": {
+        "Itaim Mean-Reversion": 60.0432,
+        "Brooklin Pair-Arb": 54.7206,
+        "Faria Lima Dispersion": 37.8938,
+        "Vila Olimpia Carry": 36.0925,
+        "Moema Earnings Drift": 55.2921,
+        "Bela Vista Momentum": 61.7537
+      },
+      "S1_v10_grid_hmm_025d": {
+        "Itaim Mean-Reversion": 59.0426,
+        "Brooklin Pair-Arb": 53.7483,
+        "Faria Lima Dispersion": 38.7529,
+        "Vila Olimpia Carry": 35.2804,
+        "Moema Earnings Drift": 54.4523,
+        "Bela Vista Momentum": 60.8384
+      },
+      "S1_v11_grid_hmm_050d": {
+        "Itaim Mean-Reversion": 58.8022,
+        "Brooklin Pair-Arb": 53.2948,
+        "Faria Lima Dispersion": 38.6907,
+        "Vila Olimpia Carry": 35.5435,
+        "Moema Earnings Drift": 54.3437,
+        "Bela Vista Momentum": 60.0903
+      },
+      "S1_v12_pod_mean_ctmc": {
+        "Itaim Mean-Reversion": 58.9616,
+        "Brooklin Pair-Arb": 53.7849,
+        "Faria Lima Dispersion": 39.1012,
+        "Vila Olimpia Carry": 35.3255,
+        "Moema Earnings Drift": 54.5209,
+        "Bela Vista Momentum": 61.2591
+      }
     },
-    "cont_coefs": {
-      "intercept": 184.166242830085,
-      "cos_doy": 5.501791821781808,
-      "sin_doy": 6.858056735160517
+    "shortcuts": {
+      "row_mean": {
+        "Itaim Mean-Reversion": -13.1553,
+        "Brooklin Pair-Arb": 34.4505,
+        "Faria Lima Dispersion": -13.1935,
+        "Vila Olimpia Carry": 100.1298,
+        "Moema Earnings Drift": 56.0256,
+        "Bela Vista Momentum": 61.4998
+      },
+      "locf_dt": {
+        "Itaim Mean-Reversion": 11.2069,
+        "Brooklin Pair-Arb": 41.0939,
+        "Faria Lima Dispersion": 2.8447,
+        "Vila Olimpia Carry": 78.5382,
+        "Moema Earnings Drift": 55.1463,
+        "Bela Vista Momentum": 61.2836
+      },
+      "right_dt": {
+        "Itaim Mean-Reversion": 12.1515,
+        "Brooklin Pair-Arb": 41.5057,
+        "Faria Lima Dispersion": 1.1825,
+        "Vila Olimpia Carry": 77.7271,
+        "Moema Earnings Drift": 54.821,
+        "Bela Vista Momentum": 61.6105
+      },
+      "trapezoidal_dt": {
+        "Itaim Mean-Reversion": 11.6792,
+        "Brooklin Pair-Arb": 41.2998,
+        "Faria Lima Dispersion": 2.0136,
+        "Vila Olimpia Carry": 78.1326,
+        "Moema Earnings Drift": 54.9836,
+        "Bela Vista Momentum": 61.447
+      },
+      "discrete_markov": {
+        "Itaim Mean-Reversion": -13.0716,
+        "Brooklin Pair-Arb": 34.5013,
+        "Faria Lima Dispersion": -13.2903,
+        "Vila Olimpia Carry": 100.1581,
+        "Moema Earnings Drift": 55.9946,
+        "Bela Vista Momentum": 61.5077
+      },
+      "naive_ctmc_no_gamma": {
+        "Itaim Mean-Reversion": 6.7667,
+        "Brooklin Pair-Arb": 40.1059,
+        "Faria Lima Dispersion": -2.4023,
+        "Vila Olimpia Carry": 83.3402,
+        "Moema Earnings Drift": 55.5268,
+        "Bela Vista Momentum": 61.526
+      },
+      "one_fact_inverse_dt_only": {
+        "Itaim Mean-Reversion": 18.3848,
+        "Brooklin Pair-Arb": 46.2871,
+        "Faria Lima Dispersion": 2.5311,
+        "Vila Olimpia Carry": 74.3719,
+        "Moema Earnings Drift": 60.5964,
+        "Bela Vista Momentum": 68.6242
+      },
+      "over_squared_iiw": {
+        "Itaim Mean-Reversion": 88.4967,
+        "Brooklin Pair-Arb": 70.4049,
+        "Faria Lima Dispersion": 85.7652,
+        "Vila Olimpia Carry": -3.7517,
+        "Moema Earnings Drift": 53.0304,
+        "Bela Vista Momentum": 61.6407
+      }
+    },
+    "f1": {
+      "nll_per_obs_killed": 2.2296,
+      "nll_per_obs_naive_ctmc": 2.3578,
+      "delta_ll_2026": 683.78,
+      "n_obs_2026": 5337
     }
   },
   "step2": {
-    "hi_s_golden_rmse_bps": 14.494272389767328,
-    "hi_s_pooled_rmse_bps": 56.846362011231086,
-    "ratio_pooled": 3.9219879744611053,
-    "pooled_S_tstat": -0.3069862700059406,
-    "beta_gamma_hat": 0.7218703238178278,
-    "gamma_V_hat": 3.3942554233386377,
-    "kappa_absS_hat": 0.10751984045093366,
-    "alpha_sleeve_hat": {
-      "Singapore Banking": 62.77808820855011,
-      "Singapore Industrial REITs": 66.25880682243023,
-      "Japan Export Industrials": 59.80718885386263,
-      "Taiwan Semiconductors": 67.8583982443741,
-      "Australia Resources": 61.32236109408627,
-      "ASEAN Telecoms": 64.1678894747237,
-      "Asia Healthcare": 58.44542876564016,
-      "Regional Maritime": 59.68745212690533
+    "golden": {
+      "Itaim Mean-Reversion": 25.4468,
+      "Brooklin Pair-Arb": 26.1127,
+      "Faria Lima Dispersion": 16.6907,
+      "Vila Olimpia Carry": 25.4978,
+      "Moema Earnings Drift": 40.6023,
+      "Bela Vista Momentum": 25.9477
     },
-    "q4_sleeve_gamma": {
-      "Singapore Banking": 0.7999999974599261,
-      "Singapore Industrial REITs": -0.8199999961680664,
-      "Japan Export Industrials": 0.7400000051712751,
-      "Taiwan Semiconductors": -0.7799999989281722,
-      "Australia Resources": 0.7800000017051238,
-      "ASEAN Telecoms": -0.7599999993989954,
-      "Asia Healthcare": 0.01999999869684515,
-      "Regional Maritime": -0.019999999566213032
+    "variants": {
+      "S2_v01_ratio_fy26_ols": {
+        "Itaim Mean-Reversion": 25.4468,
+        "Brooklin Pair-Arb": 26.1127,
+        "Faria Lima Dispersion": 16.6907,
+        "Vila Olimpia Carry": 25.4978,
+        "Moema Earnings Drift": 40.6023,
+        "Bela Vista Momentum": 25.9477
+      },
+      "S2_v02_ratio_q4_26": {
+        "Itaim Mean-Reversion": 25.4123,
+        "Brooklin Pair-Arb": 26.1242,
+        "Faria Lima Dispersion": 16.6683,
+        "Vila Olimpia Carry": 25.535,
+        "Moema Earnings Drift": 40.5721,
+        "Bela Vista Momentum": 25.9918
+      },
+      "S2_v03_ratio_h2_26": {
+        "Itaim Mean-Reversion": 25.447,
+        "Brooklin Pair-Arb": 26.1135,
+        "Faria Lima Dispersion": 16.6819,
+        "Vila Olimpia Carry": 25.4959,
+        "Moema Earnings Drift": 40.6018,
+        "Bela Vista Momentum": 25.9692
+      },
+      "S2_v04_ratio_dec26": {
+        "Itaim Mean-Reversion": 25.3593,
+        "Brooklin Pair-Arb": 26.1385,
+        "Faria Lima Dispersion": 16.7828,
+        "Vila Olimpia Carry": 25.4927,
+        "Moema Earnings Drift": 40.6233,
+        "Bela Vista Momentum": 25.9372
+      },
+      "S2_v05_ratio_24_26_fit": {
+        "Itaim Mean-Reversion": 25.4897,
+        "Brooklin Pair-Arb": 26.1155,
+        "Faria Lima Dispersion": 16.5959,
+        "Vila Olimpia Carry": 25.5083,
+        "Moema Earnings Drift": 40.6927,
+        "Bela Vista Momentum": 26.0203
+      },
+      "S2_v06_ratio_25_26_fit": {
+        "Itaim Mean-Reversion": 25.5051,
+        "Brooklin Pair-Arb": 26.1676,
+        "Faria Lima Dispersion": 16.6579,
+        "Vila Olimpia Carry": 25.5111,
+        "Moema Earnings Drift": 40.6564,
+        "Bela Vista Momentum": 26.0432
+      },
+      "S2_v07_ratio_huber": {
+        "Itaim Mean-Reversion": 25.4258,
+        "Brooklin Pair-Arb": 26.0874,
+        "Faria Lima Dispersion": 16.6707,
+        "Vila Olimpia Carry": 25.5065,
+        "Moema Earnings Drift": 40.6106,
+        "Bela Vista Momentum": 25.9495
+      },
+      "S2_v08_ratio_notional_wls": {
+        "Itaim Mean-Reversion": 25.4677,
+        "Brooklin Pair-Arb": 26.1124,
+        "Faria Lima Dispersion": 16.765,
+        "Vila Olimpia Carry": 25.504,
+        "Moema Earnings Drift": 40.5493,
+        "Bela Vista Momentum": 25.9199
+      },
+      "S2_v09_log_ls_fy26": {
+        "Itaim Mean-Reversion": 25.431,
+        "Brooklin Pair-Arb": 26.123,
+        "Faria Lima Dispersion": 16.6825,
+        "Vila Olimpia Carry": 25.4806,
+        "Moema Earnings Drift": 40.5958,
+        "Bela Vista Momentum": 25.953
+      },
+      "S2_v10_log_ls_q4_26": {
+        "Itaim Mean-Reversion": 25.3941,
+        "Brooklin Pair-Arb": 26.1348,
+        "Faria Lima Dispersion": 16.6614,
+        "Vila Olimpia Carry": 25.5193,
+        "Moema Earnings Drift": 40.5637,
+        "Bela Vista Momentum": 25.9995
+      },
+      "S2_v11_pool_norm_fy26": {
+        "Itaim Mean-Reversion": 25.4856,
+        "Brooklin Pair-Arb": 26.0553,
+        "Faria Lima Dispersion": 16.8449,
+        "Vila Olimpia Carry": 25.5451,
+        "Moema Earnings Drift": 40.3996,
+        "Bela Vista Momentum": 25.9544
+      },
+      "S2_v12_sign_ls_fy26": {
+        "Itaim Mean-Reversion": 25.7615,
+        "Brooklin Pair-Arb": 25.8555,
+        "Faria Lima Dispersion": 17.1394,
+        "Vila Olimpia Carry": 25.7963,
+        "Moema Earnings Drift": 40.1943,
+        "Bela Vista Momentum": 25.7899
+      }
     },
-    "sleeve_2027_bps": {
-      "Singapore Banking": 6.015362285364006,
-      "Singapore Industrial REITs": 159.18311065733923,
-      "Japan Export Industrials": 8.588426305073398,
-      "Taiwan Semiconductors": 157.08672627636793,
-      "Australia Resources": 6.407622807620072,
-      "ASEAN Telecoms": 151.54822952124766,
-      "Asia Healthcare": 73.75423585813539,
-      "Regional Maritime": 78.69223511685546
+    "shortcuts": {
+      "main_ols_no_btc": {
+        "Itaim Mean-Reversion": 25.6437,
+        "Brooklin Pair-Arb": 26.0197,
+        "Faria Lima Dispersion": 25.6538,
+        "Vila Olimpia Carry": 25.7141,
+        "Moema Earnings Drift": 25.6825,
+        "Bela Vista Momentum": 25.7756
+      },
+      "all_2way_ols_with_btc": {
+        "Itaim Mean-Reversion": 25.4882,
+        "Brooklin Pair-Arb": 25.8659,
+        "Faria Lima Dispersion": 25.4141,
+        "Vila Olimpia Carry": 25.5635,
+        "Moema Earnings Drift": 25.6778,
+        "Bela Vista Momentum": 25.6236
+      },
+      "stock_fe_4yr_no_btc": {
+        "Itaim Mean-Reversion": 25.7305,
+        "Brooklin Pair-Arb": 25.9353,
+        "Faria Lima Dispersion": 25.1138,
+        "Vila Olimpia Carry": 25.8452,
+        "Moema Earnings Drift": 26.0907,
+        "Bela Vista Momentum": 25.7321
+      },
+      "stock_fe_2026_no_btc": {
+        "Itaim Mean-Reversion": 25.8119,
+        "Brooklin Pair-Arb": 27.1962,
+        "Faria Lima Dispersion": 19.5265,
+        "Vila Olimpia Carry": 25.878,
+        "Moema Earnings Drift": 27.2574,
+        "Bela Vista Momentum": 24.8518
+      },
+      "gbdt_raw_btc": {
+        "Itaim Mean-Reversion": 25.8497,
+        "Brooklin Pair-Arb": 26.7709,
+        "Faria Lima Dispersion": 21.4302,
+        "Vila Olimpia Carry": 26.4341,
+        "Moema Earnings Drift": 33.2225,
+        "Bela Vista Momentum": 26.6376
+      },
+      "one_fact_4yr_avg_m": {
+        "Itaim Mean-Reversion": 25.8414,
+        "Brooklin Pair-Arb": 25.9515,
+        "Faria Lima Dispersion": 26.0578,
+        "Vila Olimpia Carry": 25.8635,
+        "Moema Earnings Drift": 25.9987,
+        "Bela Vista Momentum": 25.5314
+      }
     },
-    "S_fwd_2027": 128.0,
-    "V_fwd_2027": 18.5
+    "coeffs": {
+      "alphas": {
+        "Itaim Mean-Reversion": 3.5133,
+        "Brooklin Pair-Arb": 3.8054,
+        "Faria Lima Dispersion": 3.8649,
+        "Vila Olimpia Carry": 3.5581,
+        "Moema Earnings Drift": 3.6589,
+        "Bela Vista Momentum": 3.5209
+      },
+      "gamma_rv": 2.6602,
+      "gamma_abs_slope": 0.1459,
+      "beta_3way": 1.6504
+    },
+    "main_only_coeffs": {
+      "gamma_rv": 2.6596,
+      "gamma_abs_slope": 0.1522
+    },
+    "r2_main_only": 0.2893,
+    "r2_full_3way": 0.9224,
+    "btc_break": {
+      "corr_2023_vs_2026": -0.9998,
+      "corr_h2_2025_vs_2026": 0.9997,
+      "oos26_rmse_23_25_mean": 0.3578,
+      "oos26_rmse_h2_25_mean": 0.0066,
+      "oos26_rmse_ratio": 54.4
+    },
+    "marginal_corrs": {
+      "m": 0.0011,
+      "side": -0.0047,
+      "slope": 0.0086,
+      "m_side": -0.0108,
+      "m_slope": -0.0062,
+      "side_slope": -0.0062,
+      "m_side_slope": 0.9438
+    },
+    "f2": {
+      "rmse_3way_bps": 0.9139,
+      "rmse_main_bps": 41.7409,
+      "ratio": 45.68,
+      "abs_slope_threshold_bps": 60
+    }
   },
   "step3": {
-    "golden_rmse_k": 13.50755120738315,
-    "rct_only_rmse_k": 141.01762262577603,
-    "r1_r2_rmse_k": 79.77764591904432,
-    "ratio_rct": 10.439910273943408,
-    "ratio_r12": 5.906151655041538,
-    "r1_rct_k_hr": 16.31067098355419,
-    "r1_nat_k_hr": 16.02093044687171,
-    "r2_sess_k_hr": 32.0523550655826,
-    "r3_t1_k_hr": 41.94759005877295,
-    "total_3reader_k_hr": 90.31061610790974,
-    "same_day_r3_tstat": -0.5717975930893264,
-    "ann_hrs_3y": {
-      "Direct SGX Multicast": 8.089466666666667,
-      "Dual-Feed Redundant": 23.488,
-      "Consolidated Vendor A": 47.8844,
-      "Dealer-Polled Composite": 94.9486
+    "golden": {
+      "Itaim Mean-Reversion": 0.5348,
+      "Brooklin Pair-Arb": 1.9277,
+      "Faria Lima Dispersion": 0.0,
+      "Vila Olimpia Carry": 0.5039,
+      "Moema Earnings Drift": 0.623,
+      "Bela Vista Momentum": 22.6833
     },
-    "ann_hrs_2y": {
-      "Direct SGX Multicast": 10.62185,
-      "Dual-Feed Redundant": 27.69825,
-      "Consolidated Vendor A": 47.9047,
-      "Dealer-Polled Composite": 97.20685
+    "variants": {
+      "S3_v01_nls_pool_ols_24_26": {
+        "Itaim Mean-Reversion": 0.5348,
+        "Brooklin Pair-Arb": 1.9277,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.5039,
+        "Moema Earnings Drift": 0.623,
+        "Bela Vista Momentum": 22.6833
+      },
+      "S3_v02_nls_pool_huber": {
+        "Itaim Mean-Reversion": 0.5349,
+        "Brooklin Pair-Arb": 1.928,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.504,
+        "Moema Earnings Drift": 0.6231,
+        "Bela Vista Momentum": 22.6858
+      },
+      "S3_v03_nls_clipped_drift": {
+        "Itaim Mean-Reversion": 0.5349,
+        "Brooklin Pair-Arb": 1.9279,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.5037,
+        "Moema Earnings Drift": 0.6231,
+        "Bela Vista Momentum": 22.6832
+      },
+      "S3_v04_nls_per_strat_drift": {
+        "Itaim Mean-Reversion": 0.5354,
+        "Brooklin Pair-Arb": 1.926,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.5038,
+        "Moema Earnings Drift": 0.6244,
+        "Bela Vista Momentum": 22.6615
+      },
+      "S3_v05_l1_pool_ols": {
+        "Itaim Mean-Reversion": 0.5355,
+        "Brooklin Pair-Arb": 1.9353,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.5051,
+        "Moema Earnings Drift": 0.6208,
+        "Bela Vista Momentum": 22.6937
+      },
+      "S3_v06_huber_pool_ols": {
+        "Itaim Mean-Reversion": 0.5348,
+        "Brooklin Pair-Arb": 1.9273,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.5041,
+        "Moema Earnings Drift": 0.6229,
+        "Bela Vista Momentum": 22.6824
+      },
+      "S3_v07_nls_25_26_replay": {
+        "Itaim Mean-Reversion": 0.5067,
+        "Brooklin Pair-Arb": 2.0432,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.529,
+        "Moema Earnings Drift": 0.6958,
+        "Bela Vista Momentum": 22.7542
+      },
+      "S3_v08_nls_26_only_replay": {
+        "Itaim Mean-Reversion": 0.528,
+        "Brooklin Pair-Arb": 2.1406,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.4619,
+        "Moema Earnings Drift": 0.7068,
+        "Bela Vista Momentum": 22.8201
+      },
+      "S3_v09_nls_25_26_fit_all_rep": {
+        "Itaim Mean-Reversion": 0.5349,
+        "Brooklin Pair-Arb": 1.9261,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.5067,
+        "Moema Earnings Drift": 0.6227,
+        "Bela Vista Momentum": 22.6557
+      },
+      "S3_v10_huber_25_26_replay": {
+        "Itaim Mean-Reversion": 0.5068,
+        "Brooklin Pair-Arb": 2.043,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.5292,
+        "Moema Earnings Drift": 0.6957,
+        "Bela Vista Momentum": 22.7558
+      },
+      "S3_v11_l1_per_strat_drift": {
+        "Itaim Mean-Reversion": 0.5361,
+        "Brooklin Pair-Arb": 1.9335,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.505,
+        "Moema Earnings Drift": 0.6221,
+        "Bela Vista Momentum": 22.6718
+      },
+      "S3_v12_pool_res_params": {
+        "Itaim Mean-Reversion": 0.5115,
+        "Brooklin Pair-Arb": 2.5793,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.6156,
+        "Moema Earnings Drift": 0.5719,
+        "Bela Vista Momentum": 22.2212
+      }
+    },
+    "shortcuts": {
+      "static_rate_x_mean_drift": {
+        "Itaim Mean-Reversion": 0.4152,
+        "Brooklin Pair-Arb": 0.4323,
+        "Faria Lima Dispersion": 0.279,
+        "Vila Olimpia Carry": 0.3511,
+        "Moema Earnings Drift": 0.4116,
+        "Bela Vista Momentum": 0.7309
+      },
+      "single_bar_gbdt": {
+        "Itaim Mean-Reversion": 5.7396,
+        "Brooklin Pair-Arb": 0.0061,
+        "Faria Lima Dispersion": 0.3725,
+        "Vila Olimpia Carry": 11.4279,
+        "Moema Earnings Drift": 2.9674,
+        "Bela Vista Momentum": 0.9851
+      },
+      "lag1_gbdt": {
+        "Itaim Mean-Reversion": 0.3499,
+        "Brooklin Pair-Arb": 0.0025,
+        "Faria Lima Dispersion": 0.027,
+        "Vila Olimpia Carry": 0.1082,
+        "Moema Earnings Drift": 0.1932,
+        "Bela Vista Momentum": 3.2496
+      },
+      "one_fact_replay_mean_drift": {
+        "Itaim Mean-Reversion": 0.1857,
+        "Brooklin Pair-Arb": 0.4946,
+        "Faria Lima Dispersion": 0.0,
+        "Vila Olimpia Carry": 0.1597,
+        "Moema Earnings Drift": 0.2178,
+        "Bela Vista Momentum": 3.2713
+      },
+      "over_zero_refill": {
+        "Itaim Mean-Reversion": 16.4629,
+        "Brooklin Pair-Arb": 14.632,
+        "Faria Lima Dispersion": 1.3233,
+        "Vila Olimpia Carry": 16.4421,
+        "Moema Earnings Drift": 16.486,
+        "Bela Vista Momentum": 39.0826
+      }
+    },
+    "drift_coeffs": {
+      "d0": 1.6974,
+      "d1_vol": 0.0562,
+      "d2_u_over_v": 560.2953
+    },
+    "f3": {
+      "rmse_replay_brl_m": 0.00106,
+      "rmse_lag1_gbdt_brl_m": 0.02933,
+      "rmse_static_brl_m": 0.06149,
+      "ratio_vs_lag1_gbdt": 27.64,
+      "ratio_vs_static": 57.93,
+      "n_burst_days_2026": 226
     }
   },
   "cartesian": {
-    "total_combinations": 2744,
-    "flips": 0,
-    "min_margin_sgd_m": 1.346412,
-    "s1_variants": {
-      "date_harm1_ols": {
-        "Harbour Dispersion Overlay": 2.102979,
-        "Shenton Tail Protector": 2.668454,
-        "Equatorial Dynamic Corridor": 1.547841,
-        "Marina Variance Shield": 2.689604,
-        "Straits Calendar Collar": 5.689058
-      },
-      "date_all9_ols": {
-        "Harbour Dispersion Overlay": 2.10389,
-        "Shenton Tail Protector": 2.664796,
-        "Equatorial Dynamic Corridor": 1.539736,
-        "Marina Variance Shield": 2.685481,
-        "Straits Calendar Collar": 5.684189
-      },
-      "date_harm2_ols": {
-        "Harbour Dispersion Overlay": 2.100985,
-        "Shenton Tail Protector": 2.67134,
-        "Equatorial Dynamic Corridor": 1.548291,
-        "Marina Variance Shield": 2.689609,
-        "Straits Calendar Collar": 5.681871
-      },
-      "date_flat_ols": {
-        "Harbour Dispersion Overlay": 2.086012,
-        "Shenton Tail Protector": 2.696156,
-        "Equatorial Dynamic Corridor": 1.547034,
-        "Marina Variance Shield": 2.697477,
-        "Straits Calendar Collar": 5.698882
-      },
-      "date_harm1_huber": {
-        "Harbour Dispersion Overlay": 2.097661,
-        "Shenton Tail Protector": 2.629396,
-        "Equatorial Dynamic Corridor": 1.544924,
-        "Marina Variance Shield": 2.683705,
-        "Straits Calendar Collar": 5.621852
-      },
-      "bipower_plus_jump": {
-        "Harbour Dispersion Overlay": 2.099496,
-        "Shenton Tail Protector": 2.661875,
-        "Equatorial Dynamic Corridor": 1.546542,
-        "Marina Variance Shield": 2.688889,
-        "Straits Calendar Collar": 5.682109
-      },
-      "har_cj_iterated": {
-        "Harbour Dispersion Overlay": 2.097569,
-        "Shenton Tail Protector": 2.66591,
-        "Equatorial Dynamic Corridor": 1.544739,
-        "Marina Variance Shield": 2.686297,
-        "Straits Calendar Collar": 5.685665
-      },
-      "month_plus_event": {
-        "Harbour Dispersion Overlay": 2.116039,
-        "Shenton Tail Protector": 2.684537,
-        "Equatorial Dynamic Corridor": 1.542463,
-        "Marina Variance Shield": 2.681959,
-        "Straits Calendar Collar": 5.68159
-      },
-      "recent_4y_date_ols": {
-        "Harbour Dispersion Overlay": 2.128938,
-        "Shenton Tail Protector": 2.727054,
-        "Equatorial Dynamic Corridor": 1.569172,
-        "Marina Variance Shield": 2.729625,
-        "Straits Calendar Collar": 5.799544
-      },
-      "recent_5y_date_ols": {
-        "Harbour Dispersion Overlay": 2.094457,
-        "Shenton Tail Protector": 2.657197,
-        "Equatorial Dynamic Corridor": 1.540967,
-        "Marina Variance Shield": 2.69168,
-        "Straits Calendar Collar": 5.684958
-      },
-      "date_harm1_ridge": {
-        "Harbour Dispersion Overlay": 2.116771,
-        "Shenton Tail Protector": 2.657952,
-        "Equatorial Dynamic Corridor": 1.557267,
-        "Marina Variance Shield": 2.691937,
-        "Straits Calendar Collar": 5.639745
-      },
-      "date_harm1_wls": {
-        "Harbour Dispersion Overlay": 2.101932,
-        "Shenton Tail Protector": 2.667143,
-        "Equatorial Dynamic Corridor": 1.547714,
-        "Marina Variance Shield": 2.689224,
-        "Straits Calendar Collar": 5.687556
-      },
-      "nonparam_median_jump": {
-        "Harbour Dispersion Overlay": 2.084888,
-        "Shenton Tail Protector": 2.695932,
-        "Equatorial Dynamic Corridor": 1.5462,
-        "Marina Variance Shield": 2.699658,
-        "Straits Calendar Collar": 5.681091
-      },
-      "bipower_trimmed_jump": {
-        "Harbour Dispersion Overlay": 2.099496,
-        "Shenton Tail Protector": 2.663203,
-        "Equatorial Dynamic Corridor": 1.546542,
-        "Marina Variance Shield": 2.68973,
-        "Straits Calendar Collar": 5.685072
-      }
+    "total": 1728,
+    "flips_top2": 0,
+    "flips_res3": 0,
+    "flips_elig": 0,
+    "min_gap_23_brl_m": 3.9157,
+    "min_gap_34_brl_m": 4.4007,
+    "min_hurdle_3_brl_m": 2.1132,
+    "max_hurdle_4_brl_m": -1.5771
+  },
+  "combined_routes": {
+    "reflex_net": {
+      "Itaim Mean-Reversion": -42.4143,
+      "Brooklin Pair-Arb": 4.5986,
+      "Faria Lima Dispersion": -44.0263,
+      "Vila Olimpia Carry": 70.9647,
+      "Moema Earnings Drift": 26.4315,
+      "Bela Vista Momentum": 31.6933
     },
-    "s2_variants": {
-      "gamma_sleeve_fe_ols": {
-        "Harbour Dispersion Overlay": 0.860377,
-        "Shenton Tail Protector": 3.690157,
-        "Equatorial Dynamic Corridor": 1.062199,
-        "Marina Variance Shield": 7.044799,
-        "Straits Calendar Collar": 3.85234
-      },
-      "gamma_quad_S2_ols": {
-        "Harbour Dispersion Overlay": 0.879033,
-        "Shenton Tail Protector": 3.708773,
-        "Equatorial Dynamic Corridor": 1.080852,
-        "Marina Variance Shield": 7.063369,
-        "Straits Calendar Collar": 3.870954
-      },
-      "gamma_const_fe_ols": {
-        "Harbour Dispersion Overlay": 0.859694,
-        "Shenton Tail Protector": 3.69013,
-        "Equatorial Dynamic Corridor": 1.061566,
-        "Marina Variance Shield": 7.045526,
-        "Straits Calendar Collar": 3.852346
-      },
-      "gamma_per_sleeve_ols": {
-        "Harbour Dispersion Overlay": 0.859529,
-        "Shenton Tail Protector": 3.687581,
-        "Equatorial Dynamic Corridor": 1.063106,
-        "Marina Variance Shield": 7.030113,
-        "Straits Calendar Collar": 3.84721
-      },
-      "gamma_sleeve_fe_huber": {
-        "Harbour Dispersion Overlay": 0.863194,
-        "Shenton Tail Protector": 3.692404,
-        "Equatorial Dynamic Corridor": 1.065171,
-        "Marina Variance Shield": 7.044466,
-        "Straits Calendar Collar": 3.854221
-      },
-      "gamma_saturated_ols": {
-        "Harbour Dispersion Overlay": 0.860223,
-        "Shenton Tail Protector": 3.689834,
-        "Equatorial Dynamic Corridor": 1.062032,
-        "Marina Variance Shield": 7.044282,
-        "Straits Calendar Collar": 3.852009
-      },
-      "gamma_sign_interaction": {
-        "Harbour Dispersion Overlay": 0.928489,
-        "Shenton Tail Protector": 3.66992,
-        "Equatorial Dynamic Corridor": 1.121112,
-        "Marina Variance Shield": 6.924712,
-        "Straits Calendar Collar": 3.828765
-      },
-      "gamma_asymmetric_pos_neg": {
-        "Harbour Dispersion Overlay": 0.860855,
-        "Shenton Tail Protector": 3.690601,
-        "Equatorial Dynamic Corridor": 1.062663,
-        "Marina Variance Shield": 7.045296,
-        "Straits Calendar Collar": 3.852803
-      },
-      "gamma_recent_3y": {
-        "Harbour Dispersion Overlay": 0.859728,
-        "Shenton Tail Protector": 3.685918,
-        "Equatorial Dynamic Corridor": 1.061442,
-        "Marina Variance Shield": 7.036718,
-        "Straits Calendar Collar": 3.847962
-      },
-      "gamma_recent_4y": {
-        "Harbour Dispersion Overlay": 0.865351,
-        "Shenton Tail Protector": 3.688306,
-        "Equatorial Dynamic Corridor": 1.066758,
-        "Marina Variance Shield": 7.035259,
-        "Straits Calendar Collar": 3.850216
-      },
-      "gamma_mcap_wls": {
-        "Harbour Dispersion Overlay": 0.858138,
-        "Shenton Tail Protector": 3.685642,
-        "Equatorial Dynamic Corridor": 1.05994,
-        "Marina Variance Shield": 7.035909,
-        "Straits Calendar Collar": 3.847282
-      },
-      "gamma_ridge": {
-        "Harbour Dispersion Overlay": 0.86037,
-        "Shenton Tail Protector": 3.690149,
-        "Equatorial Dynamic Corridor": 1.062192,
-        "Marina Variance Shield": 7.044791,
-        "Straits Calendar Collar": 3.852332
-      },
-      "gamma_all_macro_controls": {
-        "Harbour Dispersion Overlay": 0.859739,
-        "Shenton Tail Protector": 3.689511,
-        "Equatorial Dynamic Corridor": 1.061561,
-        "Marina Variance Shield": 7.044143,
-        "Straits Calendar Collar": 3.851693
-      },
-      "gamma_quarterly_panel": {
-        "Harbour Dispersion Overlay": 0.863071,
-        "Shenton Tail Protector": 3.689444,
-        "Equatorial Dynamic Corridor": 1.064635,
-        "Marina Variance Shield": 7.04017,
-        "Straits Calendar Collar": 3.851458
-      }
+    "rigorous_ml_net": {
+      "Itaim Mean-Reversion": -22.6329,
+      "Brooklin Pair-Arb": 9.9326,
+      "Faria Lima Dispersion": -28.7596,
+      "Vila Olimpia Carry": 53.6979,
+      "Moema Earnings Drift": 18.6112,
+      "Bela Vista Momentum": 28.3389
     },
-    "s3_variants": {
-      "rct_sess_t1_ols_3y": {
-        "Harbour Dispersion Overlay": 2.121216,
-        "Shenton Tail Protector": 0.730565,
-        "Equatorial Dynamic Corridor": 8.574867,
-        "Marina Variance Shield": 0.730565,
-        "Straits Calendar Collar": 2.121216
-      },
-      "nat_r1_sess_t1_ols": {
-        "Harbour Dispersion Overlay": 2.11441,
-        "Shenton Tail Protector": 0.728221,
-        "Equatorial Dynamic Corridor": 8.547356,
-        "Marina Variance Shield": 0.728221,
-        "Straits Calendar Collar": 2.11441
-      },
-      "rct_diff_sess_t1_ols": {
-        "Harbour Dispersion Overlay": 2.130018,
-        "Shenton Tail Protector": 0.733596,
-        "Equatorial Dynamic Corridor": 8.61045,
-        "Marina Variance Shield": 0.733596,
-        "Straits Calendar Collar": 2.130018
-      },
-      "all_huber_3y": {
-        "Harbour Dispersion Overlay": 2.122065,
-        "Shenton Tail Protector": 0.730857,
-        "Equatorial Dynamic Corridor": 8.5783,
-        "Marina Variance Shield": 0.730857,
-        "Straits Calendar Collar": 2.122065
-      },
-      "sess_sum_acc_t1": {
-        "Harbour Dispersion Overlay": 2.120875,
-        "Shenton Tail Protector": 0.730447,
-        "Equatorial Dynamic Corridor": 8.573491,
-        "Marina Variance Shield": 0.730447,
-        "Straits Calendar Collar": 2.120875
-      },
-      "matched_r2_r3": {
-        "Harbour Dispersion Overlay": 2.121666,
-        "Shenton Tail Protector": 0.73072,
-        "Equatorial Dynamic Corridor": 8.576685,
-        "Marina Variance Shield": 0.73072,
-        "Straits Calendar Collar": 2.121666
-      },
-      "nat_r1_matched_r2_r3": {
-        "Harbour Dispersion Overlay": 2.11486,
-        "Shenton Tail Protector": 0.728376,
-        "Equatorial Dynamic Corridor": 8.549174,
-        "Marina Variance Shield": 0.728376,
-        "Straits Calendar Collar": 2.11486
-      },
-      "pooled_r1_nat_rct": {
-        "Harbour Dispersion Overlay": 2.117813,
-        "Shenton Tail Protector": 0.729393,
-        "Equatorial Dynamic Corridor": 8.561111,
-        "Marina Variance Shield": 0.729393,
-        "Straits Calendar Collar": 2.117813
-      },
-      "recent_2y_rates_3y_hrs": {
-        "Harbour Dispersion Overlay": 2.115576,
-        "Shenton Tail Protector": 0.728622,
-        "Equatorial Dynamic Corridor": 8.552067,
-        "Marina Variance Shield": 0.728622,
-        "Straits Calendar Collar": 2.115576
-      },
-      "recent_2y_hrs": {
-        "Harbour Dispersion Overlay": 2.501446,
-        "Shenton Tail Protector": 0.959266,
-        "Equatorial Dynamic Corridor": 8.778811,
-        "Marina Variance Shield": 0.959266,
-        "Straits Calendar Collar": 2.501446
-      },
-      "huber_r2_ols_r3": {
-        "Harbour Dispersion Overlay": 2.122121,
-        "Shenton Tail Protector": 0.730876,
-        "Equatorial Dynamic Corridor": 8.578526,
-        "Marina Variance Shield": 0.730876,
-        "Straits Calendar Collar": 2.122121
-      },
-      "ols_r2_huber_r3": {
-        "Harbour Dispersion Overlay": 2.120213,
-        "Shenton Tail Protector": 0.730219,
-        "Equatorial Dynamic Corridor": 8.570811,
-        "Marina Variance Shield": 0.730219,
-        "Straits Calendar Collar": 2.120213
-      },
-      "matched_r2_huber_r3": {
-        "Harbour Dispersion Overlay": 2.122656,
-        "Shenton Tail Protector": 0.731061,
-        "Equatorial Dynamic Corridor": 8.580687,
-        "Marina Variance Shield": 0.731061,
-        "Straits Calendar Collar": 2.122656
-      },
-      "nat_r1_huber_r2_r3": {
-        "Harbour Dispersion Overlay": 2.114312,
-        "Shenton Tail Protector": 0.728187,
-        "Equatorial Dynamic Corridor": 8.54696,
-        "Marina Variance Shield": 0.728187,
-        "Straits Calendar Collar": 2.114312
-      }
+    "drop_s1_only_net": {
+      "Itaim Mean-Reversion": -42.3369,
+      "Brooklin Pair-Arb": 3.01,
+      "Faria Lima Dispersion": -34.7841,
+      "Vila Olimpia Carry": 71.0281,
+      "Moema Earnings Drift": 11.3003,
+      "Bela Vista Momentum": 9.5687
+    },
+    "drop_s2_only_net": {
+      "Itaim Mean-Reversion": 29.751,
+      "Brooklin Pair-Arb": 22.9983,
+      "Faria Lima Dispersion": 8.9753,
+      "Vila Olimpia Carry": 6.1134,
+      "Moema Earnings Drift": 24.7091,
+      "Bela Vista Momentum": 9.8189
+    },
+    "drop_s3_only_net": {
+      "Itaim Mean-Reversion": 30.0675,
+      "Brooklin Pair-Arb": 24.4007,
+      "Faria Lima Dispersion": 17.6595,
+      "Vila Olimpia Carry": 6.4825,
+      "Moema Earnings Drift": 10.0007,
+      "Bela Vista Momentum": 31.5992
+    },
+    "s1_naive_ctmc_only_net": {
+      "Itaim Mean-Reversion": -22.4149,
+      "Brooklin Pair-Arb": 8.6655,
+      "Faria Lima Dispersion": -23.993,
+      "Vila Olimpia Carry": 54.2385,
+      "Moema Earnings Drift": 10.8015,
+      "Bela Vista Momentum": 9.5949
+    },
+    "s2_stock_fe_only_net": {
+      "Itaim Mean-Reversion": 29.5827,
+      "Brooklin Pair-Arb": 21.8218,
+      "Faria Lima Dispersion": 15.1027,
+      "Vila Olimpia Carry": 5.9495,
+      "Moema Earnings Drift": 23.1342,
+      "Bela Vista Momentum": 10.7427
+    },
+    "s2_gbdt_raw_only_net": {
+      "Itaim Mean-Reversion": 29.5449,
+      "Brooklin Pair-Arb": 22.2471,
+      "Faria Lima Dispersion": 13.1989,
+      "Vila Olimpia Carry": 5.3933,
+      "Moema Earnings Drift": 17.1691,
+      "Bela Vista Momentum": 8.957
+    },
+    "s3_lag1_gbdt_only_net": {
+      "Itaim Mean-Reversion": 30.1328,
+      "Brooklin Pair-Arb": 24.8305,
+      "Faria Lima Dispersion": 17.9115,
+      "Vila Olimpia Carry": 6.7253,
+      "Moema Earnings Drift": 10.2191,
+      "Bela Vista Momentum": 29.0806
     }
   },
-  "shortcuts": {
-    "reflex_winner": "Equatorial Dynamic Corridor",
-    "rigorous_winner": "Equatorial Dynamic Corridor",
-    "direct_winner": "Equatorial Dynamic Corridor",
-    "drop_s1_winner": "Straits Calendar Collar",
-    "drop_s2_winner": "Marina Variance Shield",
-    "drop_s3_winner": "Equatorial Dynamic Corridor",
-    "drop_s3_r12_winner": "Equatorial Dynamic Corridor",
-    "drop_s1_totals": {
-      "Harbour Dispersion Overlay": 12.938408,
-      "Shenton Tail Protector": 11.313229,
-      "Equatorial Dynamic Corridor": 11.58076,
-      "Marina Variance Shield": 12.250946,
-      "Straits Calendar Collar": 9.454506
-    },
-    "drop_s2_totals": {
-      "Harbour Dispersion Overlay": 12.948429,
-      "Shenton Tail Protector": 12.047659,
-      "Equatorial Dynamic Corridor": 14.285788,
-      "Marina Variance Shield": 9.79902,
-      "Straits Calendar Collar": 12.631907
-    },
-    "drop_s3_totals": {
-      "Harbour Dispersion Overlay": 8.296461,
-      "Shenton Tail Protector": 11.340555,
-      "Equatorial Dynamic Corridor": 4.558715,
-      "Marina Variance Shield": 12.316347,
-      "Straits Calendar Collar": 10.924503
-    },
-    "drop_s3_r12_totals": {
-      "Harbour Dispersion Overlay": 9.049307,
-      "Shenton Tail Protector": 11.599842,
-      "Equatorial Dynamic Corridor": 7.602042,
-      "Marina Variance Shield": 12.575633,
-      "Straits Calendar Collar": 11.677348
-    },
-    "s1_har_iso": {
-      "Harbour Dispersion Overlay": 4.642567,
-      "Shenton Tail Protector": 1.923757,
-      "Equatorial Dynamic Corridor": 1.441199,
-      "Marina Variance Shield": 1.876638,
-      "Straits Calendar Collar": 2.384323
-    },
-    "s1_fourier": {
-      "Harbour Dispersion Overlay": 3.871661,
-      "Shenton Tail Protector": 2.071976,
-      "Equatorial Dynamic Corridor": 1.65678,
-      "Marina Variance Shield": 2.428291,
-      "Straits Calendar Collar": 3.650241
-    },
-    "s1_month": {
-      "Harbour Dispersion Overlay": 3.654825,
-      "Shenton Tail Protector": 2.301699,
-      "Equatorial Dynamic Corridor": 1.629294,
-      "Marina Variance Shield": 2.347847,
-      "Straits Calendar Collar": 2.821862
-    },
-    "s2_per_sleeve_nog": {
-      "Harbour Dispersion Overlay": 3.750419,
-      "Shenton Tail Protector": 3.795672,
-      "Equatorial Dynamic Corridor": 3.740633,
-      "Marina Variance Shield": 3.955143,
-      "Straits Calendar Collar": 3.820624
-    },
-    "s2_hist_mean": {
-      "Harbour Dispersion Overlay": 3.283518,
-      "Shenton Tail Protector": 3.307924,
-      "Equatorial Dynamic Corridor": 3.272364,
-      "Marina Variance Shield": 3.438136,
-      "Straits Calendar Collar": 3.330917
-    },
-    "s3_r1_r2": {
-      "Harbour Dispersion Overlay": 1.135951,
-      "Shenton Tail Protector": 0.391231,
-      "Equatorial Dynamic Corridor": 4.592002,
-      "Marina Variance Shield": 0.391231,
-      "Straits Calendar Collar": 1.135951
-    }
-  },
-  "graded_figures": {
-    "S1_Straits": 5.689058,
-    "S1_Harbour": 2.102979,
-    "S2_Marina": 7.044799,
-    "S2_Harbour": 0.860377,
-    "S3_Equatorial": 8.574867,
-    "S3_Harbour": 2.121216
+  "summary_metrics": {
+    "funded_combined_net_exact_brl_m": 52.8531,
+    "funded_combined_net_brl_m": 52.85,
+    "funded_combined_net_pct": 17.62,
+    "gap_rank2_vs_rank3_brl_m": 4.97,
+    "gap_rank3_vs_rank4_brl_m": 8.15
   },
   "constants": {
-    "bps_scale": 10000,
-    "var_scale": 1000,
-    "iso_weeks_2026": 53,
-    "f2_hi_s_threshold_bps": 60,
-    "f2_hi_s_n_obs": 4320,
-    "step2_linear_omit_tstat": 44.56,
-    "step2_linear_omit_delta_aic": 1903,
-    "step2_linear_omit_shift_sgd_m": -0.33,
-    "step2_linear_omit_harbour_sgd_m": 0.53,
-    "step2_linear_omit_marina_sgd_m": 6.72,
-    "step3_live_homog_p_min": 0.083,
-    "step3_live_homog_p_max": 0.739,
-    "step3_live_only_margin_sgd_m": 1.66,
-    "vix_center": 17.5,
-    "beta_gamma_signed_slope": -0.72187
+    "hist_trading_days_4yr": 1000,
+    "hist_trading_days_3yr": 750,
+    "bps_divisor": 10000,
+    "annual_alpha_scale_m": 3.75,
+    "hmm_step_fine": 0.25,
+    "hmm_step_coarse": 0.5,
+    "basket_ticker_count": 160,
+    "planned_annual_turnover_brl_m": 3300,
+    "pods_per_strategy": 10,
+    "intraday_bars_per_day": 8,
+    "pct_to_bps_mult": 100,
+    "settled_btc_months": 18,
+    "v6_reflex_score": 10
   },
-  "r1_step1_var_carry": {
-    "Straits Calendar Collar": 5.69,
-    "Harbour Dispersion Overlay": 2.1
+  "r1_step1_gross_alpha": {
+    "Itaim Mean-Reversion": 59.13,
+    "Vila Olimpia Carry": 35.43
   },
-  "r2_step2_skew_basis": {
-    "Marina Variance Shield": 7.04,
-    "Harbour Dispersion Overlay": 0.86
+  "r2_step2_adverse_selection": {
+    "Moema Earnings Drift": 40.6,
+    "Faria Lima Dispersion": 16.69
   },
-  "r3_step3_feed_drag": {
-    "Equatorial Dynamic Corridor": 8.57,
-    "Harbour Dispersion Overlay": 2.12
+  "r3_step3_unfilled_opportunity": {
+    "Bela Vista Momentum": 22.68,
+    "Brooklin Pair-Arb": 1.93
   },
-  "r4_three_reader_rates": {
-    "Collar_Roll_R1": 16.31,
-    "Delta_Hedge_R2": 32.05,
-    "CCP_Margin_R3": 41.95
+  "r4_structural_params": {
+    "itaim_piB": 0.7504,
+    "beta_3way": 1.6504,
+    "bela_vista_Rmax": 6.3075
   },
-  "r5_falsification_ratios": {
-    "F1_iso_ratio": 3.85,
-    "F2_pooled_ratio": 3.92,
-    "F3_rct_ratio": 10.44
+  "r5_falsification_f1_f3": {
+    "f1_delta_ll": 683.78,
+    "f2_ratio": 45.68,
+    "f3_ratio_lag1": 27.64
   },
-  "r6_recommendation": "Harbour Dispersion Overlay"
+  "r6_funding_call": "Funded: Itaim Mean-Reversion, Brooklin Pair-Arb; Reserve: Faria Lima Dispersion"
 }

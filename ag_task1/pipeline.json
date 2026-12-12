@@ -2,44 +2,44 @@
   "task": "ag_task1",
   "status": "READY",
   "stage": 5,
-  "architecture": "v4",
+  "architecture": "v5",
   "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
-  "subdomain": "volatility-derivatives-pricing",
+  "subdomain": "strategy-backtesting-evaluation",
   "objective": "forecasting",
   "drawn": "2026-12-12",
-  "design_passed_at": "2026-12-12T01:48:00Z",
-  "ready_at": "2026-12-12T02:49:00Z",
+  "design_passed_at": "2026-12-12T04:55:00Z",
+  "ready_at": "2026-12-12T06:16:00Z",
   "as_of": "2026-12-31",
   "deliverables": [
-    "telok_ayer_2027_overlay_cost_model.xlsx",
-    "telok_ayer_2027_overlay_ic_deck.pptx"
+    "pinheiros_2027_strategy_allocation_model.xlsx",
+    "pinheiros_2027_strategy_funding_schedule.csv"
   ],
   "checksums_md5": {
-    "prompt.txt": "2e5a337ca048e314d216fd629ba95c17",
-    "target.zip": "58d135bfb016c560e586a58a4a34fafa",
-    "golden.zip": "4d5b1e127104cc490ed4f531b9416fd8",
-    "submission.md": "140453d90f5bacc97e901907dd83450c"
+    "prompt.txt": "caddf2264f483e1481bb9a2dc3512d36",
+    "target.zip": "8d070c175612b35f70f1e8cf4aebc517",
+    "golden.zip": "3d5489e7ca99c40fea522b9e215ccc8a",
+    "submission.md": "6904fe574199a7d3ce5732fe5ac4b199"
   },
   "gates_stage2": {
-    "corelib": "CORE PASS level 5; AUDIT PASS (0/2,744 Cartesian flips, min margin +1.346 SGD M, 21/21 frontier adversarial attacks stumped, F1=3.85x, F2=3.92x, F3=10.44x)",
-    "precut": "PASS (122 checks, 0 FAIL, 0 WARN)",
-    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN)",
-    "guard_check": "PASS (0 BLOCK, max driver similarity 0.04)",
+    "corelib": "CORE PASS level 5 (35/35); AUDIT PASS (0/1,728 Cartesian flips, min #2-#3 clearance +3.92 BRL M, min #3-#4 clearance +4.40 BRL M, 24/24 frontier ML/CTMC attacks stumped, F1=+683.8 LL, F2=45.68x, F3=27.74x vs 1-lag GBDT)",
+    "precut": "PASS (0 FAIL, 0 WARN)",
+    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN, 437 chars, 3 sentences, question_form=whether)",
+    "guard_check": "PASS (0 BLOCK, 0 WARN, max driver similarity 0.08)",
     "skeleton_check": "PASS (0 BLOCK, 0 WARN, severity none)"
   },
   "gates_stage3_4": {
     "gates_full": "PASS (15/15 gates, 0 FAIL)",
-    "guard_surface": "PASS (0 BLOCK, 0/6 house-template tells, max surface similarity 0.102 across 50 builds)",
+    "guard_surface": "PASS (0 BLOCK, 0/6 house-template tells)",
     "guard_heart": "PASS (0 BLOCK)",
     "audit_containers": "PASS (0 FAIL, 0 WARN)",
-    "effort_check": "PASS (0 FAIL, pair estimate 10.0, 2-step-lost 35/35/35)",
-    "figures_check": "PASS (228/228 figures, 0 absent)",
+    "effort_check": "PASS (27/27, level 5, quick 10.0, careful 10.0, thorough 100.0, 2-step-lost 35/35/35)",
+    "figures_check": "PASS (326/326 figures, 0 absent)",
     "steps_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
-    "byte_identical_rebuild": "PASS (16/16 pack files + target.zip SHA256=fcca451524115eac)",
-    "independent_verify": "PASS (zero-shared-code match < 1e-3 SGD M on all 20 mandate figures)",
-    "leak_reader": "Verdict: CLEAR (Pass 2 isolated read)",
-    "determinism_judge_pre": "Verdict: DETERMINISTIC; Disposition: APPROVE; Must-fix list: None (Pass 3 isolated Holistic Audit v6; 0/2,744 defensible & 0/6,336 adversarial Cartesian flips)"
+    "byte_identical_rebuild": "PASS (15/15 pack files + target.zip SHA256=937e404797d86fb2)",
+    "independent_verify": "PASS (zero-shared-code match across all 24 strategy figures, max diff 0.00071 BRL M)",
+    "leak_reader": "Verdict: CLEAR (isolated read of prompt.txt + all 15 pack files)",
+    "determinism_judge_pre": "Verdict: DETERMINISTIC; Disposition: APPROVE; Must-fix list: None (isolated Holistic Audit v6 determinism mode; 64/64 figures reproduced to penny; 0 unpinned forks across 22 adversarial forks and 1,728 Cartesian combinations)"
   },
   "history": [
     {
@@ -63,19 +63,24 @@
       "note": "v3 Caledonia Quantitative Partners LLP (Edinburgh, UK, GBP) passed Stage 4 CLEAR + DETERMINISTIC/APPROVE locally, retired pre-push under 2026-12-11 rules (OS-19 route_pre_emption closed, own-approved reuse, 6-tell house template)."
     },
     {
-      "stage": "DESIGN",
-      "at": "2026-12-12T01:48:00Z",
-      "note": "v4 drawn & designed: Telok Ayer Endowment Foundation (Singapore, SGD, foundation_or_funder), quantitative-finance / volatility-derivatives-pricing / forecasting, rank_n_name_one across 5 binding proposals on 3 zero-use open lessons (calendar_grid_shift, customer_specific_response, experiment_reaches_one_reader), CORE PASS level 5, precut 0 FAIL, voice-check 29/29 PASS, skeleton severity none."
-    },
-    {
-      "stage": "READY",
-      "at": "2026-12-12T02:49:00Z",
-      "note": "v4 built, visually inspected, and cleared Stage 4: 15/15 gates PASS (0 FAIL, 0/6 template tells, 0 BLOCK heart/surface/skeleton), byte-identical pack rebuild, zero-shared-code verify PASS, isolated leak-reader Pass 2 CLEAR, isolated determinism-judge-pre Pass 3 DETERMINISTIC / APPROVE (0/6,336 adversarial Cartesian flips, all MD5s locked)."
-    },
-    {
       "stage": "READY",
       "at": "2026-12-12T02:56:00Z",
-      "note": "Tightened prompt.txt (463 chars, 3 sentences) on platform prompt-checker feedback removing redundant date/archive phrasing and prescriptive cost-component checklist while keeping all definitions pinned in IC_Mandate_Selection_Brief.pdf; voice-check 29/29 PASS and gates.py --full 15/15 PASS (0 FAIL)."
+      "note": "v4 Telok Ayer Endowment Foundation (Singapore, SGD) shipped READY with tightened prompt.txt."
+    },
+    {
+      "stage": "RUNS",
+      "at": "2026-12-12T03:45:00Z",
+      "note": "v4 platform Response 1 (ag_task1/runs/v4_response1.txt) solved all 3 steps and landed winning Harbour Dispersion Overlay call (SGD 9.588m). Routed to REDESIGN."
+    },
+    {
+      "stage": "DESIGN",
+      "at": "2026-12-12T04:55:00Z",
+      "note": "v5 drawn & designed: Pinheiros Electronic Trading S.A. (Sao Paulo, Brazil, BRL, SEED=5107), quantitative-finance / strategy-backtesting-evaluation / forecasting, top_k_with_screen_runner_up across 6 active proposals on 3 open independent all-hard steps (state_dependent_observation_intensity Killed-Generator CTMC, exposure_seen_only_in_linked_record zero-marginal 3-way B3 BTC lending parity, device_setting_replay daily-reset 8-bar resting-book reservoir), CORE PASS level 5, guard/skeleton severity none, voice-check 29/29 PASS."
+    },
+    {
+      "stage": "READY",
+      "at": "2026-12-12T06:16:00Z",
+      "note": "v5 built, visually inspected, and cleared Stage 4: 15/15 gates PASS (0 FAIL, 0/6 template tells, 0 BLOCK heart/surface/skeleton), byte-identical rebuild, zero-shared-code verify PASS, isolated leak-reader Verdict: CLEAR, isolated determinism-judge-pre Holistic Audit v6 Verdict: DETERMINISTIC / Disposition: APPROVE / Must-fix list: None (all 5 initial answer-block polish items resolved and re-verified on unchanged prompt.txt and target.zip)."
     }
   ]
 }

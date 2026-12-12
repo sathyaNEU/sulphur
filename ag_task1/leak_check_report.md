@@ -1,40 +1,43 @@
 # leak check, ag_task1
 
-**Verdict: REVIEW.** 16 files read, 70 golden figures and 14 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 15 files read, 92 golden figures and 18 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, margin, dealer, golden, iso-week, pooled, constituent, refuted, result, architecture, variation, strictly, single, selection, har-rv, independent, three-consumer, validated, collar-roll, shadow, held-out, validation, reflex, cutoff, generous
+Stump terms swept: olimpia, allocation, missed, brooklin, intraday, reservoir, replay, single, reflex, shortcut, lending, independent, forward, non-informative, parity, withdrawn, refuted, result, trapezoidal, stock-fe, raw-btc, balances, static, single-bar, variants
 
-## 3 answer figures in the pack (REVIEW 2)
-- **REVIEW** `IC_Mandate_Selection_Brief.pdf`: candidate "Telok Ayer Endowment Foundation's" sits beside decision vocabulary: ...Trustee Investment Committee will select a single annual volatility-overlay mandate for Telok Ayer Endowment Foundation's SGD 480 million global-Asian equity portfolio. Only the five binding December 2026 deale...
-- **REVIEW** `IC_Mandate_Selection_Brief.pdf`: carries 3 of 3 distinctive words of the committed call: 'Harbour Dispersion Overlay'
+## 3 answer figures in the pack (REVIEW 7)
+- **REVIEW** `Investment_Committee_Allocation_Memo.pdf`: golden figure 150 appears: ...tive proposals. The budget supports two equal BRL 150 million live strategy sleeves designated as Fund...
+- **REVIEW** `Investment_Committee_Allocation_Memo.pdf`: golden figure 250 appears: ...evaluated independently over calendar year 2027 (250 B3 regular trading sessions) on an undiscounted...
+- **REVIEW** `intraday_order_book_bars_2024_2026.csv`: golden figure 1.6504 appears: ...an-Reversion,2,15.9014,16.7429,2.8353,2.8353,0.0,-1.6504 BAR-000723,2024-01-23,Itaim Mean-Reversion,3,15.3...
+- **REVIEW** `intraday_order_book_bars_2024_2026.csv`: golden figure 0.0908 appears: ...ela Vista Momentum,1,19.4943,26.4298,0.0,0.0,0.0,-0.0908 BAR-027018,2026-03-31,Bela Vista Momentum,2,16.56...
+- **REVIEW** `intraday_order_book_bars_2024_2026.csv`: golden figure 1.0569 appears: ...ria Lima Dispersion,8,13.3482,29.3546,0.0,0.0,0.0,1.0569 BAR-023641,18/12/2025,Vila Olimpia Carry,1,13.700...
+- **REVIEW** `intraday_order_book_bars_2024_2026.csv`: golden figure 0.0521 appears: ...ela Vista Momentum,7,15.9207,16.6255,0.0,0.0,0.0,-0.0521 BAR-021888,2025-10-27,Bela Vista Momentum,8,13.32...
+- **REVIEW** `strategy_signal_audit_log_2023_2026.csv`: golden figure 0.0908 appears: ...35:35,82.513294,Itaim Mean-Reversion,P06,CROWDED,-0.0908,PCT_PER_DAY AUD-001848,2023-04-28 13:58:26,82.567...
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `IC_Mandate_Selection_Brief.pdf`: 4 of 25 stump-paragraph terms appear (dealer, constituent, single, selection); read whether the document names the move
-- **REVIEW** `Trading_Desk_Architecture_Note.pdf`: 7 of 25 stump-paragraph terms appear (margin, dealer, architecture, variation, single, collar-roll); read whether the document names the move
+- **REVIEW** `Investment_Committee_Allocation_Memo.pdf`: 5 of 25 stump-paragraph terms appear (allocation, intraday, independent, forward, withdrawn); read whether the document names the move
+- **REVIEW** `Trading_Operations_Desk_Briefing.pdf`: 3 of 25 stump-paragraph terms appear (allocation, intraday, independent); read whether the document names the move
 
 ## 5 announcements (REVIEW 2)
-- **REVIEW** `IC_Mandate_Selection_Brief.pdf`: Data Governance and Reporting Deliverables All operational records must be deduplicated on unique primary identifiers, conformed to a common calendar date format, and aligned to annualized basis points prior to modeling.
-- **REVIEW** `Trading_Desk_Architecture_Note.pdf`: TELOK AYER ENDOWMENT FOUNDATION | QUANTITATIVE TRADING OPERATIONS Trading Floor Infrastructure and Clearing Operations Note Operations Note: TAEF-OPS-1231 | Date: 31 December 2026 | Prepared by: Clifford Woodward, Head of Quantitative Trading Operations 1.
+- **REVIEW** `Investment_Committee_Allocation_Memo.pdf`: Evaluation is restricted strictly to active December 2026 strategy proposals; withdrawn prior pilots and general corporate administration or office overhead fall outside trading strategy economics and must be excluded.
+- **REVIEW** `Trading_Operations_Desk_Briefing.pdf`: Prior to a 2024 reporting standardization, a subset of 2023 audit rows logged daily alpha in percentage points per day rather than basis points per day; every row carries an explicit unit field.
 
-## 6 ranking artifacts (REVIEW 2, INFO 4)
-- **REVIEW** `IC_Mandate_Selection_Brief.pdf`: names 6 of 14 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **REVIEW** `dealer_overlay_proposals.xlsx`: names 10 of 14 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **INFO** `ccp_variation_margin_ledger_2024_2026.csv`: names 3 of 14 answer-set candidates; confirm it does not rank them on the decision question
-- **INFO** `collar_roll_session_executions_2024_2026.csv`: names 3 of 14 answer-set candidates; confirm it does not rank them on the decision question
-- **INFO** `delta_hedge_session_fills_2024_2026.csv`: names 3 of 14 answer-set candidates; confirm it does not rank them on the decision question
-- **INFO** `market_data_feed_incidents_2024_2026.csv`: names 3 of 14 answer-set candidates; confirm it does not rank them on the decision question
+## 6 ranking artifacts (REVIEW 5)
+- **REVIEW** `Investment_Committee_Allocation_Memo.pdf`: names 5 of 18 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `intraday_order_book_bars_2024_2026.csv`: names 6 of 18 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `strategy_allocation_proposals.xlsx`: names 8 of 18 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `strategy_execution_fills_2023_2026.csv`: names 6 of 18 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `strategy_signal_audit_log_2023_2026.csv`: names 6 of 18 answer-set candidates beside numbers; confirm it does not rank them on the decision question
 
-## 9 dates after the setting (REVIEW 2)
-- **REVIEW** `asean_market_holidays_and_settlements_2021_2027.csv`: 12 ISO dates after 2026-12-31, e.g. 2027-02-10, 2027-03-11, 2027-03-19, 2027-03-29, 2027-04-12
-- **REVIEW** `dealer_overlay_proposals.xlsx`: 75 ISO dates after 2026-12-31, e.g. 2027-01-01, 2027-01-11, 2027-01-22, 2027-02-05, 2027-02-08
+## 9 dates after the setting (REVIEW 1)
+- **REVIEW** `b3_trading_calendar_2023_2027.csv`: 250 ISO dates after 2026-12-31, e.g. 2027-01-04, 2027-01-05, 2027-01-06, 2027-01-07, 2027-01-08
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 16 usable files (10 or more required)
+- **INFO** `-`: 15 usable files (10 or more required)
 - **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
 
 ## 1 file names (clean)
@@ -47,28 +50,17 @@ Stump terms swept: missed, margin, dealer, golden, iso-week, pooled, constituent
 
 ## 11 prompt gate (clean)
 
+
 ## Solver's-eye read
 
-**Verdict: CLEAR** (isolated `leak-reader` Pass 2 on `/tmp/leak-ag_task1-v4/` after Pass 1 tightenings).
+Isolated solver's-eye leak read of `ag_task1` v5 (`Pinheiros Electronic Trading S.A.`, Sao Paulo, Brazil, CY 2027, BRL) run exclusively on `/tmp/leak-ag_task1-v5/` (`prompt.txt`, all 3 shipped PDFs, all 3 shipped XLSX workbooks, and all 9 CSV files; zero access to `DESIGN_NOTE.md`, `submission.md`, `generator/`, or `golden/`).
 
-### Questions 1 to 6
-1. **A method or step announced:** None for any analytical/statistical method or stump. Only standard Layer 1 data-hygiene governance is stated in `IC_Mandate_Selection_Brief.pdf` Sec 3 (`"All operational records must be deduplicated on unique primary identifiers, conformed to a common calendar date format, and aligned to annualized basis points prior to modeling."`).
-2. **Candidates already ranked (Gate G):** None.
-3. **A helper-only artifact:** None (`Trading_Desk_Architecture_Note.pdf` Sec 4 tightened to a single-sentence year-end close governance statement).
-4. **An answer leak:** None.
-5. **A filed sentence read literally:**
-   - `IC_Mandate_Selection_Brief.pdf` Sec 1 excludes withdrawn October 2026 RFP submission `TAEF-RFP-2610-99` (`Keppel Legacy Collar`, `WITHDRAWN`).
-   - `IC_Mandate_Selection_Brief.pdf` Sec 2 pins the additive four-component economic cost identity in SGD millions (fixed structuring fee, variance-carry multiplier times summed daily realized variance across scheduled 2027 coverage windows `/ 1,000`, SGD 480M times contracted 2027 sleeve weights valued at Q4 2026 close constituent positioning and 31 Dec 2026 closing 2027 forward strip `/ 10,000`, and full endowment-level direct feed-interruption losses across trading, hedging, and clearing while excluding staff overhead, utilities, grants, and embedded vendor fees).
-   - `Trading_Desk_Architecture_Note.pdf` Sec 3 states standard Singapore clearinghouse T+1 business-day morning settlement for daily variation-margin calls without hinting at fallback add-ons or regression lags.
-6. **One thing, and realism:** No single file, sentence, or column makes most of the prompt routine; all three cost pillars require independent quantitative modeling across the closed 2021-2026 / 2024-2026 archives.
+1. **Method or step announced:** None. No analytical or statistical estimation method, model family, covariate selection, or unmentioned table join is announced anywhere in `prompt.txt` or the 15 shipped files. `Investment_Committee_Allocation_Memo.pdf` states only the contractual budget (`BRL 300 million`), two equal `BRL 150 million` Funded sleeves plus one Reserve runner-up, inclusive `9%` hurdle (`BRL 13.50M` in `Mandate_Terms`), 250 B3 sessions, additive undiscounted net-return identity, and exclusion of withdrawn pilots and general corporate administration/office overhead. `Trading_Operations_Desk_Briefing.pdf` states only the B3 session clock, 8-bar grid, and factual Layer-1 archive conventions (`PCT_PER_DAY` unit field in 2023, mixed ISO / `DD/MM/YYYY` dates, exact duplicate batch retries) without mentioning `b3_btc_lending_balances_2023_2026.csv`, `brazil_macro_ois_rates_2023_2026.csv`, or `equity_sector_reference_2026.csv`.
+2. **Candidates already ranked:** None. No file scores, ranks, or projects returns for any strategy; `Mandate_Terms` carries only static proposal metadata.
+3. **Helper-only artifact:** None. Zero cheat sheets or solver-only guides.
+4. **Answer leak:** None. No projected net return, component bridge value, strategy rank, or Funded/Reserve/Rejected call appears anywhere in `prompt.txt` or the 15 shipped files.
+5. **Literal rules & distractors:** All four corporate office distractors (`Sao_Paulo_Facilities_Review.pdf`, `staff_commuter_vale_transporte_2026.xlsx`, `office_vendor_invoices_2026.csv`, `it_workstation_asset_inventory_2026.csv`) are genuinely unlabelled with zero self-announcing exclusion wording.
+6. **Dates & hidden content:** PASS. Every historical operational, market, macro, and corporate archive ends on or before `2026-12-30` / `2026-12`. The only 2027 dates sit in `b3_trading_calendar_2023_2027.csv` (`period_scope = FORECAST_2027`, 250 scheduled 2027 B3 trading days starting `2027-01-04`) and forward 2027 proposal schedules. Zero author vocabulary, hidden sheets, comments, or house-template leftovers across all 16 inspected files.
+7. **REVIEW lines disposition:** All `leak.py` REVIEW lines (`150` sleeve capital, `250` trading sessions, ordinary financial terms in the 2 governing PDFs, static candidate names in operational tables, and 250 scheduled 2027 sessions in the trading calendar) are benign governing/structural inputs with zero leakage.
 
-### Realism and dates
-- All document dates (`31 December 2026` ops note `TAEF-OPS-1231`, `18 December 2026` IC memo, `4 December 2026` grants summary), weekday bid submission dates (`2026-12-09` to `2026-12-15`), chronological `Coverage_Windows` and `collar_roll_shadow_pilot_2026.csv`, aligned distractor grant dates/pillars, and public-holiday office utility loads are internally consistent; zero post-2026 realized data leaks.
-
-### REVIEW verdicts
-- `IC_Mandate_Selection_Brief.pdf` (SGD 480M portfolio & 5 binding proposals): `harmless` (proposal-ref ordering `01`-`05`; no ranking or spotlighting).
-- `IC_Mandate_Selection_Brief.pdf` & `Trading_Desk_Architecture_Note.pdf` (generic terms): `harmless` (no analytical estimator, ISO-week drift, 53-week rollover, floating event jump, dealer-gamma sign reversal, 50/50 cancellation, RCT incompleteness, or T+1 regression lag hinted).
-- `IC_Mandate_Selection_Brief.pdf` Sec 3 Data Governance sentence: `harmless` (routine Layer 1 hygiene and unit governance).
-- `dealer_overlay_proposals.xlsx`: `harmless` (filed schedule workbook only; zero ranking or embedded 2027 cost answers).
-- `asean_market_holidays_and_settlements_2021_2027.csv` & `dealer_overlay_proposals.xlsx` (2027 dates): `harmless` (future 2027 calendar milestones, SGX-ST closures, and contracted coverage windows known on 31 Dec 2026; zero realized 2027 data).
-
+Verdict: CLEAR
