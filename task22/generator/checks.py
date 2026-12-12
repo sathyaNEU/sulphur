@@ -110,7 +110,7 @@ def main():
     # ------------------------------------------------------------------
     # 3. Bar Block R1 to R7
     # ------------------------------------------------------------------
-    # R1: raw material — no shipped column holds a precomputed SAIDI result or hidden ground truth
+    # R1: raw material: no shipped column holds a precomputed SAIDI result or hidden ground truth
     forbidden_cols = {"is_false", "true_min", "saidi_total", "readiness_tier", "alpha_a", "is_sticky", "k_true"}
     all_shipped_cols = set()
     for fn in files:
@@ -119,7 +119,7 @@ def main():
             all_shipped_cols |= cols
     check("R1_raw_material", forbidden_cols.isdisjoint(all_shipped_cols), "zero result/truth columns shipped")
 
-    # R2: neutral mess — Layer 1 cleaning reproduces exact clean counts matching core.py
+    # R2: neutral mess: Layer 1 cleaning reproduces exact clean counts matching core.py
     ctrl = data["controls"]
     check("R2_neutral_mess_counts", (
         ctrl["call_center_tickets"]["clean_rows"] == 25836
@@ -149,7 +149,7 @@ def main():
             r3_margins.append(dist)
     check("R3_min_hurried_distance", min(r3_margins) > 0.30, f"min_dist={min(r3_margins):.2f}")
 
-    # R4: no plant — no decoy memo, no copied blocks, zero ranking artifact
+    # R4: no plant: no decoy memo, no copied blocks, zero ranking artifact
     pdf_pypdf, pdf_layout = _extract_pdf_text(os.path.join(tdir, W.FILES["circular"]))
     check("R4_no_plant_positive_control", "Circular Ref. REP-TIQE-2028-04" in pdf_pypdf and "Circular Ref. REP-TIQE-2028-04" in pdf_layout,
           "positive control found in both pypdf and pdftotext")
@@ -157,20 +157,20 @@ def main():
     check("R4_no_plant_absence", all(t.lower() not in pdf_pypdf.lower() for t in banned_pdf_terms),
           "zero method names or golden answers in circular")
 
-    # R5: no one thing — every mechanism operates across all 5 areas (not confined to deciding areas)
+    # R5: no one thing: every mechanism operates across all 5 areas (not confined to deciding areas)
     s1_lifts = [abs(float(r1["golden"][i] - r1["direct"][i])) for i in range(5)]
     s2_lifts = [abs(float(r2["golden"][i] - r2["direct"][i])) for i in range(5)]
     s3_lifts = [abs(float(r3["golden"][i] - r3["direct"][i])) for i in range(5)]
     check("R5_footprint_all_5_areas", min(s1_lifts) > 0.70 and min(s2_lifts) > 2.50 and min(s3_lifts) > 1.00,
           f"min lifts E1={min(s1_lifts):.2f}, E2={min(s2_lifts):.2f}, E3={min(s3_lifts):.2f}")
 
-    # R6: one-fact test — each hint rescues strictly 1 of 6 results and leaves call wrong on reflex
+    # R6: one-fact test: each hint rescues strictly 1 of 6 results and leaves call wrong on reflex
     eff = json.load(open(eff_path, encoding="utf-8"))
     check("R6_one_fact_hints", len(eff["hints"]) == 3 and all(len(h["rescues"]) == 1 for h in eff["hints"]) and all(
         fig["routes_calls"][k] != fig["call_answer"] for k in ("alone_S1", "alone_S2", "alone_S3")
     ), "each hint rescues 1/6; alone_S1/S2/S3 all miss call")
 
-    # R7: rivals — all 15 variants per step sit inside bands, all 3,375 Cartesian combinations hold exact call
+    # R7: rivals: all 15 variants per step sit inside bands, all 3,375 Cartesian combinations hold exact call
     for i, area in enumerate(W.AREAS):
         for sname, vlist, bnd in [
             ("E1", r1["variants"], fig["step1_bands"][area]),
