@@ -8,6 +8,7 @@ Zero markdown tables, zero em dashes, zero LLM filler, zero typed figures.
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +28,163 @@ def _load_figures():
 
 def _fmt_band(lo, hi):
     return f"CAD {lo:.2f} million to CAD {hi:.2f} million"
+
+
+def _norm_ws(s):
+    return re.sub(r"\s+", " ", s.replace("\u2019", "'").replace("\u2018", "'")).strip()
+
+
+def _stump_block_lines(fig):
+    """Emit the mandatory Valid Stump? block directly after Final Recommendation once runs/run1.md exists,
+    asserting every golden figure from figures.json and every quoted phrase verbatim against runs/run1.md."""
+    run1_path = os.path.join(TASK_DIR, "runs", "run1.md")
+    if not os.path.exists(run1_path):
+        return []
+    run1_text = _norm_ws(open(run1_path, "r", encoding="utf-8").read())
+
+    s1 = fig["step1_golden"]
+    s3 = fig["step3_golden"]
+    b1 = fig["step1_bands"]
+    b3 = fig["step3_bands"]
+    p1 = fig["step1_params"]
+    rt = fig["routes"]
+    f1 = fig["falsification"]["f1"]
+    f3 = fig["falsification"]["f3"]
+    ctrl = fig["controls"]
+
+    quotes = [
+        (
+            "Historical yield facilities show suspicious LC-ratio behavior (e.g. large vs small LC response; "
+            "regime/noise differences around \u22480.24 for XBD/IND and \u22480.275 for CORE)"
+        ),
+        "mutually incompatible regimes and coefficients",
+        (
+            "CORE_DISC demand-capped monthly schedule, XBDR_EXPT \u2248318.67M average deployable / 58.63M fee, "
+            "INDL_CONF \u2248408.83M / 72.77M (CORE_DISC \u2248260.33M / 43.74M)"
+        ),
+        (
+            "I have not produced any workbook or other deliverable under /home/agent/workspace, and I have not "
+            "verified any FY2027/28 buyout call"
+        ),
+        (
+            "a pool-preserving resampling experiment gave retained rates \u22485.446% CORE, 5.594% XBDR, "
+            "5.605% INDL and ECL \u224825.87/26.57/26.62M"
+        ),
+    ]
+    for q in quotes:
+        assert _norm_ws(q) in run1_text, f"Stump quote not found verbatim in ag_task12/runs/run1.md: {q!r}"
+
+    for num_s in ("43.74M", "58.63M", "72.77M", "97.1M", "226.8M", "451.35M", "25.87/26.57/26.62M"):
+        assert num_s in run1_text, f"Run 1 figure {num_s!r} not found in ag_task12/runs/run1.md"
+
+    return [
+        "## How is each model stumped?",
+        "",
+        "### Independent step 1: FY2027/28 deployable factoring fee revenue by buyout option",
+        (
+            f"**Where it fails:** In single-response mode (Response 1 only; no Response 2 was produced), Response 1 "
+            f"failed Independent step 1 completely, landing outside all three canonical bands with indicative "
+            f"FY2027/28 deployable fee revenues of CAD 43.74 million for CORE_DISC (golden CAD {s1['CORE_DISC']:.3f} "
+            f"million, band {_fmt_band(*b1['CORE_DISC'])}), CAD 58.63 million for XBDR_EXPT (golden CAD "
+            f"{s1['XBDR_EXPT']:.3f} million, band {_fmt_band(*b1['XBDR_EXPT'])}), and CAD 72.77 million for INDL_CONF "
+            f"(golden CAD {s1['INDL_CONF']:.3f} million, band {_fmt_band(*b1['INDL_CONF'])}). After reviewing 275 "
+            f"resources, Response 1 observed nonlinear shifts in historical utilization versus LC ratio (\"{quotes[0]}\"), "
+            f"misdiagnosed demand-censoring against an upper capacity ceiling as \"{quotes[1]}\", and retreated to an "
+            f"inconsistent hybrid applying raw pipeline demand (zero LC lock) to CORE_DISC while applying 1-to-1 "
+            f"planned limit minus scheduled LC subtraction to XBDR_EXPT and INDL_CONF (\"{quotes[2]}\"). Because its "
+            f"unresolved Step 1 approaches flipped between INDL_CONF and XBDR_EXPT, Response 1 retracted its opening "
+            f"INDL_CONF call and produced no Excel workbook (\"{quotes[3]}\")."
+        ),
+        "",
+        (
+            f"**Why it's fair:** The capacity lock structure sits uniformly across all 18 historical revolving "
+            f"facilities and {ctrl['daily_unique_rows']:,} business-days in `facility_daily_balances.csv` joined with "
+            f"the {ctrl['lc_active_rows']:,} active ISSUED and SETTLED documentary contracts in "
+            f"`import_lc_schedules.csv`, as governed by Term Sheet Sections 2.3, 3.1, and 3.2 and the prompt "
+            f"instruction to size every FY2027/28 figure from the archived facility books. Comparing the joined "
+            f"facility ledger directly against naive 1-to-1 subtraction refutes literal limit minus LC on its face: "
+            f"on CORE_DISC, `drawn_balance + active_lc` exceeds `credit_limit` on {f1['core_lc_exceed_all_pct']:.1f}% "
+            f"of all facility-days and {f1['core_lc_exceed_q4_pct']:.1f}% of top-quartile active-LC days (across all "
+            f"six facilities), whereas on XBDR_EXPT and INDL_CONF observed top-quartile P97 ceilings never approach "
+            f"`1 - lc_ratio`. Estimating the upper envelope separately below and above Response 1's 0.24 and 0.275 "
+            f"cutoffs confirms one clean, unbroken linear frontier per sector across all six facilities in each sector."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Even once an analyst recognizes that concurrent import LCs constrain "
+            f"revolving capacity, neither mean OLS regression nor textbook 1-to-1 banking subtraction recovers "
+            f"effective capacity. Positive demand co-movement with LC usage bends OLS utilization slopes upward "
+            f"(+{f1['ols_mean_slopes']['CORE_DISC']:.3f} on CORE_DISC) at low LC ratios before observations pile up "
+            f"against the capacity frontier above 0.24 to 0.275, creating the exact two-regime mirage that tripped "
+            f"Response 1. Textbook 1-to-1 subtraction (phi = 1.0) still misses all three bands (CAD "
+            f"{rt['rigorous']['s1']['CORE_DISC']:.3f} / {rt['rigorous']['s1']['XBDR_EXPT']:.3f} / "
+            f"{rt['rigorous']['s1']['INDL_CONF']:.3f} million, F1 ceiling MAE {f1['rivals']['one_to_one_lc']:.4f} vs "
+            f"{f1['golden']:.4f}, {f1['ratios']['one_to_one_lc']:.1f}x worse) and flips the buyout to XBDR_EXPT, while "
+            f"a pooled cross-sector frontier (phi = {f1['pooled_params']['phi']:.4f}) misses XBDR_EXPT and INDL_CONF "
+            f"(F1 MAE {f1['rivals']['pooled_frontier']:.4f}, {f1['ratios']['pooled_frontier']:.1f}x worse). Recovering "
+            f"deployable revenue requires separating right-censored demand from the sector-specific upper-envelope "
+            f"frontier (alpha_s - phi_s * lc_ratio, via quantile regression or binned upper-percentile frontier "
+            f"estimation) to recover cross-collateralized domestic pooling (phi = {p1['CORE_DISC']['phi']:.4f} "
+            f"CORE_DISC) versus FX-haircut and milestone holdback locks (phi = {p1['XBDR_EXPT']['phi']:.4f} XBDR_EXPT, "
+            f"{p1['INDL_CONF']['phi']:.4f} INDL_CONF)."
+        ),
+        "",
+        "### Independent step 3: FY2027/28 expected retained first-loss credit-insurance losses under quarterly stop-loss terms",
+        (
+            f"**Where it fails:** Response 1 also missed Independent step 3 on all three buyouts, estimating indicative "
+            f"retained stop-loss ECL of CAD 25.87 million for CORE_DISC (golden CAD {s3['CORE_DISC']:.3f} million, "
+            f"band {_fmt_band(*b3['CORE_DISC'])}), CAD 26.57 million for XBDR_EXPT (golden CAD {s3['XBDR_EXPT']:.3f} "
+            f"million, band {_fmt_band(*b3['XBDR_EXPT'])}), and CAD 26.62 million for INDL_CONF (golden CAD "
+            f"{s3['INDL_CONF']:.3f} million, band {_fmt_band(*b3['INDL_CONF'])}). Instead of decomposing systematic "
+            f"and idiosyncratic pool dispersion to rescale variance to the contractual quarterly tranche support sizes "
+            f"(m = 120, 180, and 160 obligors), Response 1 ran a naive block bootstrap that averaged whole historical "
+            f"small pools together (\"{quotes[4]}\"). Averaging roughly 26 to 39 independent small historical pools "
+            f"to reach 120 to 180 obligors divided non-diversifiable systematic tranche variance tau_s^2 by the number "
+            f"of sampled pools, erasing over 96% of CORE_DISC's systematic dispersion and inflating retained ECL by "
+            f"10.8% to 21.7%, which on its own drops CORE_DISC below Laurentian's CAD 5.00 million hurdle and flips "
+            f"the call to Pass."
+        ),
+        "",
+        (
+            f"**Why it's fair:** The dispersion-volume law is directly observable across all "
+            f"{ctrl['loss_settled_rows']:,} settled obligor-quarter records and 7,200 underwriting pools in "
+            f"`obligor_loss_records.csv`, which span five pool support sizes (v = 2, 3, 4, 6, 8 obligors) uniformly "
+            f"across all three sectors and 25 quarters. Within-sector random-effects ANOVA rejects zero systematic "
+            f"variance in every sector (F = {f3['within_sector_anova']['CORE_DISC']['F']:.3f}, p < 1e-190 for "
+            f"CORE_DISC; F = {f3['within_sector_anova']['XBDR_EXPT']['F']:.3f}, p < 1e-9 for XBDR_EXPT; "
+            f"F = {f3['within_sector_anova']['INDL_CONF']['F']:.3f}, p < 1e-10 for INDL_CONF). Term Sheet Section 5.2 "
+            f"specifies that stop-loss protection attaches per quarterly obligor-pool tranche at 5.90% on contractual "
+            f"block sizes of 120, 180, and 160 obligors, directly asking for change-of-support tranche loss sizing."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Knowing that obligor losses inside a pool are correlated does not make "
+            f"rescaling routine. Raw obligor-grain plug-in min(L_i, 5.90%) drastically understates retained ECL "
+            f"(CAD {rt['direct']['s3']['CORE_DISC']:.3f} / {rt['direct']['s3']['XBDR_EXPT']:.3f} / "
+            f"{rt['direct']['s3']['INDL_CONF']:.3f} million, held-out v = 8 SD MAE {f3['rivals']['unrescaled_pq']:.5f} "
+            f"vs {f3['golden']:.5f}, {f3['ratios']['unrescaled_pq']:.1f}x worse), while naive i.i.d. CLT rescaling "
+            f"(Var/m) erases systematic variance and inflates retained ECL (CAD {rt['reflex']['s3']['CORE_DISC']:.3f} / "
+            f"{rt['reflex']['s3']['XBDR_EXPT']:.3f} / {rt['reflex']['s3']['INDL_CONF']:.3f} million, MAE "
+            f"{f3['rivals']['clt_iid']:.5f}, {f3['ratios']['clt_iid']:.1f}x worse). Crucially, Response 1's intuitive "
+            f"non-parametric repair of resampling whole historical pools fails for the exact same structural reason "
+            f"on held-out v <= 6 to v = 8 scaling, and pooling a single global (tau, se) across sectors still fails "
+            f"cross-sector dispersion tests (Levene F = {f3['cross_sector_levene_F']:.2f}, p < 1e-143; "
+            f"LRT chi2(4) = {f3['cross_sector_lrt_chi2']:.1f}). An analyst must fit sector-specific "
+            f"hierarchical variance components (mu_s, tau_s, se_s) via unbalanced ANOVA or REML, compute large-block "
+            f"tranche dispersion sqrt(tau_s^2 + se_s^2 / m_s) preserving non-diversifiable tau_s^2, and integrate "
+            f"concave E[min(L_block, 5.90%)] across the right-skewed tranche loss distribution."
+        ),
+        "",
+        (
+            "**Steps made:** Response 1 substantively solved Independent step 2: FY2027/28 funded working-capital "
+            "carrying charge by buyout option, identifying the May 2024 ERP billing-cadence shifts across six "
+            "programs and calibrating the lot-size cycle-stock plus throughput relationship to EADs of CAD 97.1M "
+            "(CORE_DISC), CAD 226.8M (XBDR_EXPT), and CAD 451.35M (INDL_CONF) (implied carrying charges CAD 6.99M, "
+            "CAD 17.69M, and CAD 33.85M, all within 0.25% of golden), though it retracted its opening recommendation "
+            "and delivered no Excel workbook; no Response 2 was produced in single-response mode."
+        ),
+        "",
+    ]
 
 
 def render_submission(fig):
@@ -131,6 +289,9 @@ def render_submission(fig):
             f"Export Factoring, and CAD {s3['INDL_CONF']:.3f} million for Industrial Supply-Chain Confirming."
         ),
         "",
+    ]
+    lines.extend(_stump_block_lines(fig))
+    lines.extend([
         "## Supplementary Questions",
         f"### {WD.GOLDEN_FILES['xlsx']}",
         (
@@ -380,7 +541,7 @@ def render_submission(fig):
             f"unrescaled v = 8 SD MAE {f3['rivals']['unrescaled_pq']:.5f} vs {f3['golden']:.5f}) and Term Sheet Section 3.1, Section 4.1, and Section 5.2."
         ),
         "",
-    ]
+    ])
     text = "\n".join(lines)
     assert "\u2014" not in text, "Em dash detected in submission.md!"
     out_path = os.path.join(TASK_DIR, "submission.md")

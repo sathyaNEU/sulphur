@@ -1,9 +1,9 @@
 {
   "task": "ag_task12",
   "architecture": 6,
-  "stage": 5,
-  "stage_name": "ready",
-  "status": "READY",
+  "stage": 6,
+  "stage_name": "runs",
+  "status": "RUNS",
   "domain": "banking-credit-financial-risk",
   "subdomain": "expected-credit-loss-provisioning",
   "analysis_type": "opportunity-sizing-decision",
@@ -69,10 +69,91 @@
     "target.zip": "b4356690e812b077b181ac4f597460e4",
     "golden.zip": "6731c1c40c0bc84cadba86daa1418aad",
     "prompt.txt": "e1fb6c1a9a4baedd4f50c66f85e9e97f",
-    "submission.md": "437cd392d99283171fee9429b8b2610c"
+    "submission.md": "c341bee1111914ca3523b4418bc06eb7"
   },
   "duplicate_check": "PASS (skeleton.py check 0 BLOCK 0 WARN; guard.py check/heart/surface 0 BLOCK, max driver sim 0.05, max surface sim 0.100)",
-  "resume": "Author voice rewrite on prompt.txt (voice-check.py --rewrite), then upload target.zip, golden.zip, and submission.md blocks to platform for Response 1",
+  "runs": {
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "run_files_supplied": false,
+    "scores": {
+      "run1": null,
+      "run2": null,
+      "mean": null,
+      "strict_v6": 0.0,
+      "substantive_v6": 0.25,
+      "counterfactual_v6": 0.35,
+      "holistic_gate": "OPEN (0 usable runs under Step 0 No-output rule; counterfactual 0.07 strict / 0.33 substantive)",
+      "note": "Platform score owed; Response 1 (275 resources) retracted its opening INDL_CONF call and built no Excel workbook, missing Step 1 LC frontier (0/3, 43.74/58.63/72.77M vs 40.284/49.712/65.192M) and Step 3 stop-loss variance components (0/3, 25.87/26.57/26.62M vs 21.252/23.635/24.031M) while recovering Step 2 EADs substantively (97.1/226.8/451.35M -> 6.991/17.690/33.851M vs 6.988/17.673/33.767M)."
+    },
+    "triage": {
+      "report": "ag_task12/runs/triage.md",
+      "verdict": "SUBMIT",
+      "hard_steps_missed": 2,
+      "catches": 0,
+      "construction_tells": 0,
+      "new_reflexes": 1,
+      "pending_precedent_append": "S2 lot_size_cycle_stock reflex + S1/S3 losses (append to precedents.json once parallel task38 build finishes)",
+      "first_wrong_step": "Independent step 1 (R1, LC upper-envelope frontier; house: method_shortcut / dismissed_own_evidence; v6: method_shortcut)",
+      "date": "2026-12-12"
+    },
+    "date": "2026-12-12",
+    "history": [
+      {
+        "date": "2026-12-12",
+        "files": [
+          "runs/run1.md"
+        ],
+        "platform_score": null,
+        "v6_score": 0.25,
+        "counterfactual": 0.35,
+        "spread": "2 of 3 independent hard steps missed (Step 1 LC frontier 0/3; Step 3 stop-loss variance components 0/3; Step 2 lot-cycle EAD made substantively 3/3 -> reflex); 2 distinct v6 deep classes (method_shortcut, unfinished_or_dismissed); 0 catches, 0 construction tells",
+        "route": "SUBMIT",
+        "disagreements_triage_vs_holistic": "Scoring treatment of Run 1's refusal/no-workbook only: triage grades Run 1 substantively at 0.25 (0.35 counterfactual, SUBMIT), whereas Holistic Audit v6 enforces Step 0 No-output -> OPEN (verdict passed, score 3, 0 must_fix, counterfactual 0.07 strict / 0.33 substantive). Both agree 100% on correctness passed, determinism pinned (all Run 1 Term Sheet objections refuted), 3 independent hard steps, 2 hard steps stumped (Steps 1 and 3), and zero required pack/prompt fixes."
+      }
+    ],
+    "void": []
+  },
+  "holistic": [
+    {
+      "date": "2026-12-12",
+      "mode": "holistic",
+      "report": "ag_task12/runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 3,
+      "failed_checks": [],
+      "rubric": {
+        "run1": null,
+        "run2": null,
+        "mean": null,
+        "stumped": null,
+        "gate_status": "OPEN (no usable solver run under No-output rule; counterfactual 0.07 strict / 0.33 substantive)"
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 26,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "formatting_or_no_output (substantively unfinished_or_dismissed on Steps 1 and 3)",
+        "run2": null
+      },
+      "must_fix": [],
+      "md5": {
+        "prompt.txt": "e1fb6c1a9a4baedd4f50c66f85e9e97f",
+        "target.zip": "b4356690e812b077b181ac4f597460e4",
+        "submission.md": "437cd392d99283171fee9429b8b2610c"
+      },
+      "disagreements_with_triage": "Triage grades Run 1 substantively at 0.25 (0.35 counterfactual, SUBMIT), while Holistic Audit v6 invokes Step 0 No-output -> OPEN (verdict passed, score 3, 0 must_fix, counterfactual 0.07/0.33); full agreement on correctness, pinned determinism, 3 independent hard steps, and zero defects."
+    }
+  ],
+  "resume": "Stage 6 RUNS triaged: SUBMIT (triage 0.25/0.35; Holistic Audit v6 passed score 3 OPEN, 0 must_fix, correctness passed, determinism pinned). Stump block emitted into submission.md (PASS 1,093 words); ready for platform holistic audit test / solver re-run if requested.",
   "v5_archived": {
     "date": "2026-12-11",
     "subdomain": "collections-recovery",
