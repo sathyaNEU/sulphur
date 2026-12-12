@@ -2728,6 +2728,30 @@
       "move": "exposing a planned bypass-busbar BSP pilot single-reader blind spot and recovering Reader 2 live-fault embedded DNO co-generator cascade losses to 0.27%-0.56% of golden on all 5 periods (2.240, 0.317, 2.403, 0.496, 2.344 vs 2.234, 0.319, 2.396, 0.499, 2.337 GBP M) via two-stage sag mediation OLS (0.0565 + 0.2295 auto + 0.3624 wind + 0.0816 weakness, sigma 0.0426), sag-noise-integrated per-relay trip logits (explicitly warning against conditioning on sag as a confounder), and class-specific lognormal restart durations (3.269, 2.792, 2.404 h) when three observable handles gave the mechanism away: (1) Brief Section 5 explicitly stated the TSO-DNO net deduction and named all five tables, (2) a 10x-20x non-overlapping sag gap separated pilot bypass_sag_pu (0.010-0.045, mean 0.0273) from live voltage_sag_pu (0.040-0.789, mean 0.300 MANUAL vs 0.531 AUTO_RECLOSE), and (3) live logs had textbook R^2=0.9212 sag linearity, 2.5x-6.6x raw auto/manual trip jumps (G59 0.679 vs 0.276, Fast 0.483 vs 0.118, Ride 0.145 vs 0.022), zero direct mode effect controlling for sag (p=0.09-0.89 vs sag z=11.6-33.3), and exact lognormal restart ratios",
       "source": "task22/runs/arch8_run1.md (arch 8 platform response 1 pasted 2026-12-12)",
       "quote": "DNO effects used mediation, not raw auto/manual contrasts: sag = 0.056498 + 0.229457 auto + 0.362441 wind share + 0.081623 bus weakness (residual around 0.042630-0.043489); trips logistic on sag by protection class with no direct mode coefficient (G59 intercept -3.98636/slope 9.29419; G99_FAST -5.34059/9.84329; RIDE_THROUGH -6.77454/8.92630), integrated over residual sag noise; restart severity = class ratio x rated MW x CHP load, with lognormal means G59 3.268537, Fast 2.791526, Ride 2.403535."
+    },
+    {
+      "id": "R163",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "fitting a 4-parameter continuous-time 2-state Markov-Modulated Poisson Process (MMPP) by maximum likelihood in pure Python stdlib via closed-form 2x2 matrix exponential [exp((Q-R)dt)]_{s0,s1} * r_{s1} (trace/half-trace and sinh/cosh, multi-start Nelder-Mead) unprompted when irregular inspections arrive on one single-stream cumulative clock per site with 4,000 to 23,000 observations and visibly skewed O-O vs I-I gaps (7/7 observatories inside band: Pampa Salar 303.65 vs 303.76 h, Vallenar Basin 94.25 vs 94.01 h, Atacama Crest 266.48 vs 266.60 h; contrast L133 where panel-level sparse wallet reviews with unreviewed units kept 2-state MMPP undefeated)",
+      "source": "task33/runs/run1.md (arch 7 platform response 1 pasted 2026-12-12)",
+      "quote": "Records are inspections at irregular cumulative daylight times with visibly state-dependent spacing (O-O gaps generally much shorter where OOT inspection is dense, e.g. Vallenar), so I modeled a stationary two-state continuous-time Markov chain on the daylight clock, generator Q=[[-lambda,lambda],[mu,-mu]], and checks as state-dependent Poisson events at rates r_I in tolerance and r_O out of tolerance."
+    },
+    {
+      "id": "L136",
+      "kind": "loss",
+      "class": "self-confirming check",
+      "move": "dismissing an unmentioned weekly facility barometry SCADA archive (65,520 rows, mixed kPa/hPa, masked by a 36.10 kPa Andean elevation gradient) as not a listed covariate, fitting a pooled unsigned |purge| Log-OLS Duan model on quarterly enclosure drift alone (log R^2 = 0.6989) self-confirmed by 5-fold CV where observatory FE beat enclosure FE (0.6288 vs 0.6477) and symmetric |P| beat P^2 (0.6119 vs 0.6144), overlooking a 6.9x log-residual heteroskedasticity blowup across |P| and the 50/50 per-site shuffled opposite-signed gauge-pressure polarity interaction (t = 425.16, F2 observed +1.723 vs -0.036 predicted), missing 7/7 observatories (Elqui Ridge 91.25 vs 265.83 h, Copiapo Mesa 202.42 vs 115.13 h) and flipping Elqui Ridge across the 420.0 h ceiling",
+      "source": "task33/runs/run1.md (arch 7 platform response 1 pasted 2026-12-12)",
+      "quote": "manifold_barometry_weekly.csv: 66,185 raw rows, mixed kPa/hPa (50,292/15,893), not a Section 4 covariate... Pressures were left unused; if read, hPa would be divided by 10 to kPa per Section 2.2... observatory intercepts beat enclosure intercepts in every fold, pooled log-RMSE 0.628804087 vs 0.647650040... purge term comparison under identical enclosure-FE design favored symmetric |P| (train log-RMSE 0.6119/held-2026 0.6356) over quadratic P^2 (0.6144/0.6380)"
+    },
+    {
+      "id": "L137",
+      "kind": "loss",
+      "class": "first story",
+      "move": "setting aside a 76,650-row continuous hourly residual telemetry archive (retained for spot checks only) and attributing all 322 spectral episodes strictly inside the alert log by dominant absolute peak residual, self-confirmed by 60/61 agreement with earliest alert timestamp and exact bulletin reconciliation on downstream receivers, missing cross-observatory regional synoptic aerosol stripping (SD 13.78 W/m^2), 3.6x quiet own-noise-floor differences (Huasco Bench 0.89 vs Taltal Bluff 3.16 W/m^2), and 100 misattributed episodes (42 dual-alert + 58 single-alert sub-15 W/m^2 upstream cascades; F3 lag-3 CCF asymmetry +0.229 observed vs -0.190 predicted), missing 7/7 observatories (Huasco Bench 64.48 vs 270.82 h, Taltal Bluff 252.78 vs 71.97 h) and inverting both sites across 420.0 h",
+      "source": "task33/runs/run1.md (arch 7 platform response 1 pasted 2026-12-12)",
+      "quote": "spectral_residuals_hourly.csv: 77,443 raw telemetry rows, retained for spot checks but not needed for Section 5 math... Origin rule: row with dominant absolute peak residual; source faults cluster around 25-60 W/m^2 while co-logged secondary rows cluster around 17-22 W/m^2... Spectral attribution reconciles exactly to bulletin raw h/yr for pure-source stations Pampa, Taltal, Vallenar"
     }
   ]
 }

@@ -1,15 +1,15 @@
 {
  "task": "task33",
- "status": "READY",
+ "status": "RUNS",
  "domain": "physical-environmental-sciences",
  "subdomain": "sensor-calibration-measurement",
  "objective": "data-quality-monitoring",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 6,
+ "stage_name": "runs",
  "updated": "2026-12-12",
  "doctrine": "independent-steps-2026-12-07",
  "architecture": 7,
- "resume": "READY (architecture 7): Pass 2 determinism-judge DETERMINISTIC / APPROVE (0.00 h match on 21/21 subsystems, 0/96 core & 0/168 expanded flips, min clearance 47.26 h / 39.54 h) and Pass 3 isolated leak-reader CLEAN (chronological sort + leap-day skip on spectral_alert_events.csv verified, task33_golden.zip & submission.md 100% byte-identical); 15/15 gates 0 FAIL, audit_containers 0 FAIL 0 WARN, guard audit-queue CLEAR. Ready for platform upload.",
+ "resume": "RUNS (architecture 7, SUBMIT): Response 1 triaged SUBMIT at 35.0/100 (counterfactual 35.0/100, call missed: 3 Suspended vs golden 4 Suspended; Step 1 made 7/7 [R163], Step 2 stumped 0/7 [L136, method_shortcut], Step 3 stumped 0/7 [L137, unfinished_or_dismissed]); in-house Holistic Audit v6 PASSED score 5/5 (Run 1 0.35, 0 failed checks, 0 blocking must_fix); mandatory ## How is each model stumped? emitted via generator/writeup.py (stump_block_check PASS 1,423 words, figures_check PASS 340/0 absent, steps_block_check PASS). Awaiting author confirmation to mark SUBMITTED.",
  "history": [
   {
    "date": "2026-12-07",
@@ -218,12 +218,40 @@
   {
    "date": "2026-12-12",
    "event": "prompt.txt rewritten on platform Domains Fit feedback (removed compliance/registry/lead-auditor framing and anchored directly in Physical & Environmental Sciences radiometer calibration drift and fault forecasting under next season's planned operating schedules; 669 chars, voice-check 29/29 PASS draft & rewrite with 0 WARN, leak.py REVIEW 0 LEAK Sweep 11 clean, precut 117/0/0, checks 201/201, guard audit-queue CLEAR; prompt.txt md5 a049684d1e7b4f1d13150daa193db027; target.zip, task33_golden.zip, and submission.md 100% byte-identical and all estimands/rules unchanged)."
+  },
+  {
+   "date": "2026-12-12",
+   "event": "RUNS (architecture 7 Response 1 saved verbatim to runs/run1.md, cut 4b22380, single-response mode): call missed (3 Suspended: Atacama Crest 618.77, Pampa Salar 581.87, Taltal Bluff 536.42 | 4 Certified: Copiapo Mesa 391.39, Elqui Ridge 294.09, Huasco Bench 253.36, Vallenar Basin 379.37 vs golden 4 Suspended: Atacama Crest, Pampa Salar, Elqui Ridge, Huasco Bench); Step 1 made (7/7 MMPP MLE), Steps 2 and 3 both completely stumped (0/7 each); launching Stage 6 run-triage and Holistic Audit v6."
+  },
+  {
+   "date": "2026-12-12",
+   "event": "Stage 6 triage & Holistic Audit v6 (architecture 7, single-response mode, runs/run1.md): run-triage VERDICT SUBMIT (exact v6 score 35.0/100, counterfactual 35.0/100, call missed 3 vs 4 Suspended; Step 1 made 7/7 in-band pure-stdlib MMPP MLE [logged R163]; Step 2 missed 0/7 Elqui Ridge 91.25 vs 265.83 h / Copiapo Mesa 202.42 vs 115.13 h method_shortcut [logged L136]; Step 3 missed 0/7 Huasco Bench 64.48 vs 270.82 h / Taltal Bluff 252.78 vs 71.97 h unfinished_or_dismissed [logged L137]); Holistic Audit v6 PASSED score 5/5 (Run 1 0.35, 0 failed checks, correctness passed, determinism pinned, 3 independent hard steps, heaviest 25%, largest item 15%, 0 blocking must_fix, 3 non-blocking writeup notes; 100% score/verdict agreement with triage). Emitted mandatory ## How is each model stumped? into submission.md directly after ## Final Recommendation via generator/writeup.py (md5 70696ad5bfb4553e5fbc77e5999044f8; stump_block_check PASS 1,423 words, figures_check PASS 340/0 absent, steps_block_check PASS; target.zip, task33_golden.zip, and prompt.txt untouched)."
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
  "level": 5,
  "call": "4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) against the uniform 420.0 h/yr AURCC-ACC-2627 ceiling, rejecting standard-pipeline estimates that invert all six open observatories; observatory totals are an ungraded Combine.",
  "runs": {
+  "files": [
+   "runs/run1.md"
+  ],
+  "single_response": true,
+  "run1": {
+   "file": "runs/run1.md",
+   "saved": "2026-12-12",
+   "cut": "4b22380",
+   "md5": "1b2106a270c9a59e7b887e55dd23e1a3",
+   "score": null,
+   "score_triage_v6": 35.0,
+   "counterfactual": 35.0,
+   "score_holistic_v6": 0.35,
+   "call": "3 Suspended (Atacama Crest 618.77, Pampa Salar 581.87, Taltal Bluff 536.42) | 4 Certified (Copiapo Mesa 391.39, Elqui Ridge 294.09, Huasco Bench 253.36, Vallenar Basin 379.37) (missed: golden suspends 4 incl. Elqui Ridge & Huasco Bench and certifies Taltal Bluff)",
+   "steps": {
+    "1": "made (hard, 7/7 in-band): Pampa Salar 303.65 vs 303.76 h, Vallenar Basin 94.25 vs 94.01 h; pure-stdlib closed-form 2x2 matrix-exponential 2-state MMPP MLE (logged reflex R163)",
+    "2": "missed (hard, 0/7 in-band, method_shortcut): Elqui Ridge 91.25 vs 265.83 h, Copiapo Mesa 202.42 vs 115.13 h; left manifold_barometry_weekly.csv unused and fitted unsigned |P|/10 Log-OLS Duan self-confirmed by 5-fold CV (logged L136)",
+    "3": "missed (hard, 0/7 in-band, unfinished_or_dismissed): Huasco Bench 64.48 vs 270.82 h, Taltal Bluff 252.78 vs 71.97 h; left spectral_residuals_hourly.csv out of estimation and attributed by dominant peak_residual_wm2 (logged L137)"
+   }
+  },
   "architecture_2": {
    "run1": {
     "file": "runs/arch2/run1.md",
@@ -272,7 +300,15 @@
    },
    "single_response": true
   },
-  "single_response": true
+  "triage": "runs/triage.md",
+  "holistic": "runs/holistic_check_v6.md",
+  "verdict": "SUBMIT",
+  "history": [
+   {
+    "date": "2026-12-12",
+    "event": "Response 1 pasted and saved to runs/run1.md (cut 4b22380, single-response mode); spread: 65.0 pts lost to deep analytical failures across two independent hard steps (Step 2 method_shortcut 0/7 -25 pts, Step 3 unfinished_or_dismissed 0/7 -25 pts, REC OFF_CALL -15 pts), 35.0 pts earned (Step 1 MMPP MLE 7/7 +25 pts [R163], IF +10 pts); triage 35.0/100 (counterfactual 35.0/100) and Holistic Audit v6 0.35 PASSED score 5/5; route SUBMIT; ## How is each model stumped? emitted via writeup.py (stump PASS 1,423 words, figures PASS 340/0 absent)."
+   }
+  ]
  },
  "loops": 0,
  "architecture_2_record": {
@@ -469,8 +505,8 @@
    "tells": "PASS (0 construction tells)",
    "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL; 669 chars)",
    "leak": "WARN (REVIEW, 0 LEAK; 10 benign REVIEW lines: 1 PDF vocab check with 0 method hints, 9 routine candidate-row tables; Sweep 3 & Sweep 13 CLEAN)",
-   "figures": "PASS (0 absent from generator/figures.json)",
-   "stump": "PASS",
+   "figures": "PASS (340 figures in graded blocks, 0 absent from generator/figures.json)",
+   "stump": "PASS (1,423 words, Response 1 by name, 2 missed hard steps with all 3 parts + closing independence line, 9/9 verbatim quotes exact)",
    "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
    "containers": "PASS (0 FAIL, 0 WARN across target PDF/DOCX and golden XLSX/PPTX)",
    "heart": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response)",
@@ -490,7 +526,7 @@
    "prompt.txt": "a049684d1e7b4f1d13150daa193db027",
    "target.zip": "4819f7f34d9940cb60eac9b09b552cb6",
    "task33_golden.zip": "befafe9556320af7aee5afe801960416",
-   "submission.md": "5b5ac7c81760012818837d8196449707"
+   "submission.md": "70696ad5bfb4553e5fbc77e5999044f8"
   }
  },
  "leak": {
@@ -600,5 +636,49 @@
    "passes": 2,
    "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
   }
- }
+ },
+ "holistic": [
+  {
+   "date": "2026-12-12",
+   "architecture": 7,
+   "mode": "holistic",
+   "report": "runs/holistic_check_v6.md",
+   "verdict": "passed",
+   "score": 5,
+   "failed_checks": [],
+   "rubric": {
+    "run1": 0.35,
+    "run2": null,
+    "mean": 0.35,
+    "stumped": true
+   },
+   "correctness": "passed",
+   "determinism": "pinned",
+   "steps": {
+    "independent": 3,
+    "hard": 3,
+    "labels": "present",
+    "heaviest_share": 25,
+    "largest_item": 15
+   },
+   "first_break": {
+    "run1": "Step 2 (method_shortcut: omitted manifold_barometry_weekly.csv, unsigned |P| Log-OLS Duan) and Step 3 (unfinished_or_dismissed: omitted spectral_residuals_hourly.csv, peak_residual_wm2 attribution)",
+    "run2": null
+   },
+   "blocking_must_fix": [],
+   "must_fix": [
+    "(required, not blocking) Reconcile Step 2 log-link Gamma GLM fit to exact converged MLE (slopes T=0.0922, dust=0.5584, age=0.0918, |purge|=0.0239, dir=0.0520; predictions 0.13% to 0.34% below default L-BFGS-B), clarify R^2=0.647 definition in Step 2.2, and state seasonal split behind Step 1 308.13/94.23 h row.",
+    "(required, not blocking) Add two answer-changing wrong approaches to Alternatives box: Step 3 de-synopted onset restricted to 61 multi-alert episodes only (Huasco 156.62 h, Taltal 166.84 h, call flips) and Step 2 unsigned |purge| Log-OLS Duan omitting barometry (Run 1 route: Elqui 91.25 h, Copiapo 202.42 h).",
+    "(required, not blocking) Confirm prompt.txt matches exact prompt uploaded to platform (holistic.py warned pipeline.json does not record prompt_rewritten)."
+   ],
+   "md5": {
+    "prompt.txt": "a049684d1e7b4f1d13150daa193db027",
+    "target.zip": "4819f7f34d9940cb60eac9b09b552cb6",
+    "submission.md_audited": "5b5ac7c81760012818837d8196449707",
+    "submission.md_with_stump_block": "70696ad5bfb4553e5fbc77e5999044f8",
+    "runs/run1.md": "1b2106a270c9a59e7b887e55dd23e1a3"
+   },
+   "disagreement": "Zero disagreement on verdict (SUBMIT / passed 5/5), score (0.35 / 35.0), correctness, determinism (pinned), or step map (Step 1 made, Steps 2 & 3 missed 0/7, REC missed); holistic audit slightly widened 6 Step 2/3 bands for exact IRLS MLE and LOO/trimmed variants with zero change to any pass/fail cell."
+  }
+ ]
 }
