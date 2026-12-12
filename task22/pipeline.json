@@ -1,17 +1,17 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "DESIGN",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-12",
   "prompt_rewritten": false,
   "doctrine": "throughout",
   "call": "Exercise the GBP 12.00M synchronous-condenser call-off option in three of five core Winter 2027/28 operating periods: P08_Nov (Net VoLL GBP 15.96M), P10_Jan (GBP 15.41M), and P12_Mar (GBP 15.50M) for a total standby commitment of GBP 36.00M; leave P09_Dec (GBP 9.20M) and P11_Feb (GBP 6.46M) uncontracted; rejecting the inverted GBP 12.00M call (P09_Dec only) filed by both the direct raw route and the strongest standard route",
   "chain": "R1 420 HV corridors conformed to weekly sending-bus SCADA and 209 operating weeks mapped to exact calendar dates (exact foundation); R2 independent step 1 (hard, S1, 25): Winter 2027/28 HV corridor thermal-overload VoLL exposure E1 by period (GBP M); R3 independent step 2 (hard, S2, 25): Winter 2027/28 date-anchored non-corridor N-1 forced-outage VoLL exposure E2 under 30-year Met Office normal weather by period (GBP M); R4 independent step 3 (hard, S3, 25): Winter 2027/28 net ALS/FR interface reliability relief E3 after embedded DNO co-generator sag cascades by period (GBP M); R5 historical out-of-time validation F1/F2/F3; R6 recommendation (15): Winter 2027/28 synchronous-condenser call-off schedule",
-  "architecture": 8,
+  "architecture": 9,
   "loops": 0,
   "level": 5,
   "precut": {
@@ -76,6 +76,24 @@
   },
   "holistic": [
     {
+      "date": "2026-12-12",
+      "architecture": 8,
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "failed",
+      "score": 2,
+      "run1_score": 0.63,
+      "run2_score": null,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, IF 10%)",
+      "must_fix": [
+        "(blocking) Reduce single-pass solvability below 0.50: Run 1 scored 0.63 (run-triage 0.80 per-period weighting), landing the exact call and cracking all 3 designed mechanisms (R160, R161, R162). Redesign core analytical difficulty."
+      ],
+      "report": "task22/runs/arch8_holistic_check_v6.md",
+      "disagreements_with_triage": "Rubric granularity only: holistic grouped-criterion scored Run 1 at 0.63 (Step 2 13/25, Step 3 0/25) vs run-triage per-period 5-pt weighting at 0.80 (Step 2 20/25, Step 3 10/25); both agree on REDESIGN, 0/3 designed stumps held, exact call landed, correctness passed, determinism pinned."
+    },
+    {
       "date": "2026-12-11",
       "architecture": 7,
       "mode": "holistic",
@@ -98,8 +116,27 @@
     "run1": null,
     "run2": null,
     "average": null,
-    "route": null,
+    "route": "REDESIGN",
     "history": [
+      {
+        "architecture": 8,
+        "recorded": "2026-12-12",
+        "single_response": true,
+        "file": "runs/arch8_run1.md",
+        "triage_file": "runs/arch8_triage.md",
+        "holistic_file": "runs/arch8_holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 80.0,
+        "holistic_run1": 63.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 80.0,
+        "spread": "0 of 3 designed stumps held (all 3 cracked unprompted as R160, R161, R162); exact call P08_Nov/P10_Jan/P12_Mar (GBP 36.00M) landed; only partial misses were 1st-order Taylor curvature on E2 P09_Dec (+0.158M) and omitting filed load_factor on incidental Reader 1 Gross BSP (3/5 OOB); Valid Stump?: no honest entry",
+        "first_wrong_step": {
+          "run1": "R3 (Step 2, E2_P09_Dec) method_shortcut: 1st-order Taylor shift (offset_days/7)*d(week_profile)/d(week) overshot P09_Dec by +0.158M after cracking the 52/53-week calendar drift (R161); R4 (Step 3) omitted filed load_factor on incidental Reader 1 Gross BSP while cracking designed Reader 2 DNO cascade to 0.27%-0.56% (R162)"
+        },
+        "triage": "REDESIGN (architecture 8 spent): Response 1 (1h 29m, 407 resources) landed the exact 3-period call and cracked all three designed open mechanisms unprompted via observable handles (R160 residual bowtie -> shift x net_loading; R161 53-week brief note + -41%/+57% boundary cliffs; R162 R^2=0.92 sag mediation + 10x-20x non-overlapping sag gap). Holistic Audit v6 failed (score 2, 0.63, correctness passed, determinism pinned); run-triage 0.80. Re-rooting to architecture 9."
+      },
       {
         "architecture": 7,
         "recorded": "2026-12-11",
@@ -320,9 +357,16 @@
       "repair": "redraw",
       "commit": "",
       "note": "architecture 7 retired before submission after 2026-12-11 closed-strategy and house-template audit (Step 1 OS-21 immortal time cracked by Run 1 as R152, Step 3 OS-03 survivorship attrition repeating approved ag_task5 v5, and 5/6 house-template tells); re-rooted to architecture 8 (Caledonian Grid Transmission Ltd, Scotland, GBP, Winter 2027/28 synchronous-condenser call-off across 5 four-week operating periods P08_Nov..P12_Mar, seed 22801) carrying forward only proven open Step 2 (customer_specific_response) alongside two virgin open lessons (calendar_grid_shift and experiment_reaches_one_reader), 0 closed strategies, 0 Fellow-ID reuse, 0/6 house-template tells; CORE PASS level 5 (35/35 PASS, 0 WARN across 5/5 seeds 22801..22805, 0/3,375 Cartesian flips)"
+    },
+    {
+      "date": "2026-12-12",
+      "source": "triage",
+      "repair": "design",
+      "commit": "",
+      "note": "architecture 8 spent after single-response platform run (1h 29m, 407 resources): landed exact P08_Nov/P10_Jan/P12_Mar call and cracked all 3 designed open mechanisms (R160, R161, R162); run-triage 80.0 / Holistic Audit v6 failed score 2 (0.63); re-rooting to architecture 9 with unobserved-process stumps lacking observable residual/phase/mediation cheat handles."
     }
   ],
-  "resume": "Author voice rewrite on prompt.txt (voice-check.py --rewrite), then upload target.zip, golden.zip, and submission.md blocks to platform for Response 1",
+  "resume": "Architecture 8 triaged REDESIGN (0/3 designed stumps held, call landed, R160-R162 logged; Holistic Audit v6 failed score 2 / 0.63; run-triage 0.80): re-rooting task22 to architecture 9 via stump-architect with 3 genuinely open unobserved-process stumps (zero closed strategies, zero Fellow-ID repeats, zero observable regression/phase/mediation cheat handles).",
   "approved": null,
   "submitted": null,
   "portal": {
