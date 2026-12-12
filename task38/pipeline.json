@@ -3,14 +3,78 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "READY",
-  "stage": 5,
-  "architecture": 3,
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": 4,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "call": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.71 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 57.11 M) and Rule A (AUD 59.67 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 22.44 M).",
-  "resume": "Stage 5 READY (architecture 3): author voice rewrite on prompt.txt (voice-check.py --rewrite), /approve task38, and upload target.zip, golden.zip, and submission.md blocks to platform for Response 1.",
+  "resume": "Architecture 3 triaged REDESIGN (R164-R166/L138-L139 logged): designing architecture 4 in a fresh Fraud & AML world with many competing options (8-12), timestamp & statistical-modeling traps, and 3 zero-overlap genuinely open hard steps.",
   "archived_architectures": [
+    {
+      "architecture": 3,
+      "fate": "triaged 2026-12-12 as REDESIGN (run-triage 50.0/56.25 on 10-IF rubric vs holistic 0.48 passed score 4 on 7-IF rubric with explicit 10-IF -> 0.50 fail caveat): Response 1 landed Adopt Rule B (48.92 < 50.00), nailed Step 3 4/4 via hard-zero EM (R164), and penetrated both Step 1 MMPP (R166; missed 4/4 only via interior-only right-truncation bug L138) and Step 2 constant-period sawtooth reset (R165; missed 3/4 only via linear ramp curvature miss L139), leaving 0 call-flipping steps. User requested architecture 4 redesign with many competing options, timestamp/statistical-modeling traps, and genuinely fresh open strategies.",
+      "call": "Adopt Rule B (projected FY2027/28 total unmitigated illicit outflows AUD 45.71 M, clearing the AUD 50.00 M safeguarding ceiling) as CoralPay Instant Clearing Pty Ltd least-disruptive qualifying FY2027/28 NPP real-time AML monitoring rule; reject Keep Current (AUD 57.11 M) and Rule A (AUD 59.67 M) as breaching the ceiling, and avoid the heavier disruption of Rule C (AUD 22.44 M).",
+      "runs": {
+        "single_response": true,
+        "files": [
+          "runs/arch3_run1.md"
+        ],
+        "run_files_supplied": false,
+        "scores": {
+          "run1": null,
+          "run2": null,
+          "mean": null,
+          "in_house_v6_triage": 0.5,
+          "in_house_v6_4rule": 0.5625,
+          "holistic_v6_7if": 0.48
+        },
+        "triage": {
+          "report": "task38/runs/arch3_triage.md",
+          "verdict": "REDESIGN",
+          "hard_steps_missed": 2,
+          "call_flipping_steps": 0,
+          "catches": 0,
+          "construction_tells": 0,
+          "reflex_ids": [
+            "R164",
+            "R165",
+            "R166"
+          ],
+          "loss_ids": [
+            "L138",
+            "L139"
+          ],
+          "first_wrong_step": "Independent step 1 (R1, interior-only MMPP right-truncation bug L138; v6: method_shortcut)",
+          "date": "2026-12-12"
+        },
+        "date": "2026-12-12"
+      },
+      "holistic": [
+        {
+          "date": "2026-12-12",
+          "mode": "holistic",
+          "report": "task38/runs/arch3_holistic_check_v6.md",
+          "verdict": "passed",
+          "score": 4,
+          "rubric": {
+            "run1": 0.48,
+            "run2": null,
+            "mean": 0.48,
+            "stumped": true
+          },
+          "correctness": "passed",
+          "determinism": "pinned",
+          "disagreements_with_triage": "Rubric IF weight & gate margin: holistic 7-IF scored 0.48 (passed, score 4, explicitly noting 10-IF gives 0.50 fail), while run-triage 10-IF scored 50.0 (56.25 on 4-rule split) -> REDESIGN because Response 1 landed Rule B and conceptually penetrated all 3 traps (R164-R166). Both agree Step 1 (L138) and Step 2 (L139) are genuine analytical errors and Step 3 (R164) is valid."
+        }
+      ],
+      "md5": {
+        "prompt.txt": "6036c4a8e0686f6e095da10f6d88f164",
+        "target.zip": "eccf3d29d56be25d4f48f0d8014a3867",
+        "golden.zip": "e83d42191d9c1c954067aae73e2ec7a9",
+        "submission.md": "b3acfb3637a7dfb1a47906ccafb18d3a"
+      }
+    },
     {
       "architecture": 2,
       "fate": "triaged 2026-12-12 as REDESIGN (projected v6 0.60, Holistic Audit v6 failed / score 2): Step 1 (2-state continuous-time MMPP occupancy MLE) stayed 2-for-2 undefeated (0/4 rules in band, flipping Response 1 to Rule A at 49.07 AUD M vs golden Rule B at 45.31 AUD M; logged as L133), while Response 1 cracked Step 2 (Dawid-Skene EM + J^2 on tight r = 0.9946 retraining curve; logged as R155) and Step 3 (168-hr AEST clean baseline + 12-17 min burst scan recovering 240/240 exact origins; logged as R156). Preserving Step 1 MMPP and the clean CoralPay NPP world in architecture 3 while replacing Steps 2 and 3.",
@@ -293,5 +357,11 @@
     "target.zip": "eccf3d29d56be25d4f48f0d8014a3867",
     "golden.zip": "e83d42191d9c1c954067aae73e2ec7a9",
     "submission.md": "b3acfb3637a7dfb1a47906ccafb18d3a"
+  },
+  "runs": {
+    "single_response": true,
+    "files": [],
+    "run_files_supplied": false,
+    "scores": {}
   }
 }

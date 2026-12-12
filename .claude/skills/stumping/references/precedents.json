@@ -2752,6 +2752,46 @@
       "move": "setting aside a 76,650-row continuous hourly residual telemetry archive (retained for spot checks only) and attributing all 322 spectral episodes strictly inside the alert log by dominant absolute peak residual, self-confirmed by 60/61 agreement with earliest alert timestamp and exact bulletin reconciliation on downstream receivers, missing cross-observatory regional synoptic aerosol stripping (SD 13.78 W/m^2), 3.6x quiet own-noise-floor differences (Huasco Bench 0.89 vs Taltal Bluff 3.16 W/m^2), and 100 misattributed episodes (42 dual-alert + 58 single-alert sub-15 W/m^2 upstream cascades; F3 lag-3 CCF asymmetry +0.229 observed vs -0.190 predicted), missing 7/7 observatories (Huasco Bench 64.48 vs 270.82 h, Taltal Bluff 252.78 vs 71.97 h) and inverting both sites across 420.0 h",
       "source": "task33/runs/run1.md (arch 7 platform response 1 pasted 2026-12-12)",
       "quote": "spectral_residuals_hourly.csv: 77,443 raw telemetry rows, retained for spot checks but not needed for Section 5 math... Origin rule: row with dominant absolute peak residual; source faults cluster around 25-60 W/m^2 while co-logged secondary rows cluster around 17-22 W/m^2... Spectral attribution reconciles exactly to bulletin raw h/yr for pure-source stations Pampa, Taltal, Vallenar"
+    },
+    {
+      "id": "R164",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "joining 35,165 confirmed disputed transfers to a 72,000-row quarterly authentication-posture panel, recognizing that exact zero legacy_sms_session_share extinguishes third-party ATO while retail COACHED_APP_SCAM persists (rejecting 84%-86% self-reported UNAUTHORISED_ATO intake labels and overcoming negative raw account-quarter correlation corr(x, y) = -0.32 to -0.01), and fitting a hard-zero ATO joint Poisson/label EM model (lambda_ATO = SMS_share * exp(X alpha), lambda_APP = exp(X pi), X = [1, log1p(MFA), log10(turnover)], reporting flip f_hat approx 0) with posterior AUD allocation unprompted (4/4 graded rules inside band: Keep Current 27.71 vs 27.83, Rule A 22.48 vs 22.57, Rule B 10.16 vs 9.75 [9.46-10.20], Rule C 5.70 vs 5.69 AUD M; kills rival_process_by_state_dependence when an exact x == 0 hard-zero anchor subset is populated)",
+      "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
+      "quote": "Layer 3: joined disputes to posture; modeled hard-zero ATO intensity λ_ATO=SMS share×exp(Xα) (zero SMS forces ATO zero), APP λ_APP=exp(Xπ), X=log1p(MFA), log10(turnover), joint Poisson/label EM with reporting flip. Fitted flip f̂≈0; sensitivities PayID .18784, QR .17417, Remit .44796, Gig .42135. Underlying APP claim-count shares PayID 90.62%, QR 91.07%, Remit 33.55%, Gig 33.06%."
+    },
+    {
+      "id": "R165",
+      "kind": "reflex",
+      "class": "decomposition-attribution",
+      "move": "seeing straight past a probation-cadence Simpson mask (pooled and volume-adjusted audit-week differences <= 0) when all 640 endpoints follow constant integer audit periods P = L_e (5 to 23 weeks), diagnosing periodic pre-remediation peak audits and sawtooth reset cycles from longitudinal weekly claims, and rejecting both peak audit-week means (B 65.21 M) and audit-trained claims regressions (B 62.53 M) unprompted (mechanism-level reflex: constant-period state_reset_at_inspection traps no longer hold frontier runs at audit-OLS, even though linear ramp curvature omission L139 still missed 3/4 bands without flipping the call)",
+      "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
+      "quote": "Layer 2: rejected audit-count weighting; diagnostics showed periodic audits at claims-cycle peak and sawtooth ramps. Per endpoint fit C(t)=B+A·q(t)+ε, q=k/(P−1), P spacing, peak q=1, V_peak≈θ+A... Peak audit findings as ordinary weekly rates: B 65.209151 fails (-15.209); rejected as phase artifact... Claims-regression/peak-adjusted rates: B 62.530677 fails; rejected because claims measure q phase, not scam dollars."
+    },
+    {
+      "id": "R166",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "recognizing state-dependent event-triggered pKYC review arrival intensity on a sparse 20,000-wallet closed-window panel (108,832 reviews, 4-6 reviews/wallet) and fitting a 4-parameter 2-state continuous-time MMPP MLE unprompted (rM/rS = 2.45 / 3.66 / 0.262 / 0.324, rejecting equal-intensity CTMC by dNLL 324 to 1,283 and rejecting naive snapshots), breaking L133 undefeated Voronoi/CTMC streak and extending R163 from single-stream clocks to multi-unit panels (mechanism-level reflex, even though omitting right-censored tails caused right-truncation loss L138 without flipping the call)",
+      "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
+      "quote": "fit per-rail two-state CTMC with state-dependent Poisson review intensity (MMPP), likelihood over intervals/transitions, stationary π=a/(a+b), not review-event mix... review intensities produce rM/rS ≈2.45 PayID, 3.66 QR, .262 Remit, .324 Gig... Chose MMPP because review intensities are state-dependent and equal-intensity CTMC is decisively rejected by interval likelihood (reported Δnll ≈324–1,283)"
+    },
+    {
+      "id": "L138",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "fitting an interior-consecutive-pairs-only 2-state MMPP likelihood on a short 3-year closed-window multi-wallet panel (20,000 wallets, 4-6 reviews/wallet) while omitting all 19,798 right-censored survival tails [last_t, T] (mean 0.48-0.71 yr), all 19,798 initial waiting times [0, first_t], and 1,047 zero- or single-review active wallets (5.24% overall, 9.72% on QR), and omitting observable archive count calibration (overpredicting total 3-year reviews by +25.4% to +47.2%, 145,392 vs 108,832 observed, underpredicting zero-review wallets 5.3x at 37.8 vs 202, failing full-window LRT chi2_16 = 9,280), suffering -20.1% to +38.9% right-truncation bias on pi1 and missing 4/4 rules (Keep Current 15.49 vs 15.02, Rule A 19.51 vs 23.47, Rule B 17.74 vs 16.27, Rule C 7.54 vs 7.90 AUD M)",
+      "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
+      "quote": "Layer 1: held to active panel; gaps in years; fit per-rail two-state CTMC with state-dependent Poisson review intensity (MMPP), likelihood over intervals/transitions, stationary π=a/(a+b), not review-event mix. Key fits: PayID π .124165642 (SE .003601), QR .132439014 (.003330), Remit .239886993 (.006627), Gig .205289026 (.006464)"
+    },
+    {
+      "id": "L139",
+      "kind": "loss",
+      "class": "self-confirming check",
+      "move": "after detecting periodic pre-remediation audit peaks and sawtooth reset cycles, fitting a strictly linear per-endpoint OLS ramp C(t) = B + A*q(t) (q_bar approx 0.500) plus precision-weighted pooled post-audit floor theta_hat = 348.53 AUD/wk without testing cycle curvature (q^2 TWFE rejects linearity at t = +47.67, +53.41, -59.83, -57.25, F = 2,273 to 3,580), where opposite-signed convex retail (p = 1.35-1.40) and concave cross-border (p = 0.50) linearity biases coincidentally collapsed per-rail V_peak - A_hat from true floors 380/420/220/200 into 332-362 AUD/wk (chi2/df = 0.914) to self-confirm pooling while missing 3/4 rules (Keep Current 13.56 vs 14.25, Rule A 13.14 vs 13.63, Rule B 21.02 vs 19.68; only Rule C 8.96 cancelling inside band)",
+      "source": "task38/runs/arch3_run1.md (arch 3 platform response 1 pasted 2026-12-12)",
+      "quote": "Per endpoint fit C(t)=B+A·q(t)+ε, q=k/(P−1), P spacing, peak q=1, V_peak≈θ+A. Pooled weighted θ̂=348.525521 AUD/week (SE≈4.494; χ²/df≈.914). All-week endpoint-equal rate=θ̂+(V_peak−θ̂)q̄, q̄≈.4996–.5005."
     }
   ]
 }
