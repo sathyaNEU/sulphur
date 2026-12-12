@@ -1,68 +1,85 @@
 # leak check, task6
 
-**Verdict: REVIEW.** 13 files read, 87 golden figures and 4 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 14 files read, 86 golden figures and 10 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, golden, pooled, reflex, rigorous, held-out, over-correction, dropping, yields, result, one-fact, per-cycle, verification, outreach, anchoring, calibrated, cutoff, generous, archive, direct, interval, per-rig, national, composite, single
+Stump terms swept: co-insure, missed, retain, classes, golden, rigorous, cryogenic, valves, hydraulic, actuators, centrifugal, pressure, manifolds, optical, encoders, compressor, trains, switchgear, breakers, reflex, held-out, one-fact, over-correction, pooled, dropping
 
-## 3 answer figures in the pack (REVIEW 3)
-- **REVIEW** `board_reliability_review_minutes_dec2026.docx`: candidate 'Standard TPI' sits beside decision vocabulary: ...lier DRAFT_2026 working draft in network_calibration_plan_2027.xlsx. Under Edition 3.1 of Standard TPI-RM-2027, the 2027 regional reliability triage identifies the top three networks clearing...
-- **REVIEW** `nz_industrial_power_tariffs_2024_2026.csv`: golden figure 182.59 appears: ..._220KV TPI-PWR-420192,TRG-05,North Island,2024-05,182.59,24.54,NI_GRID_220KV TPI-PWR-420195,DUD-06,South I...
-- **REVIEW** `nz_industrial_power_tariffs_2024_2026.csv`: golden figure 192.70 appears: ..._220KV TPI-PWR-420712,HLZ-04,North Island,2026-07,192.70,26.49,NI_GRID_220KV TPI-PWR-420713,TRG-05,North I...
+## 3 answer figures in the pack (REVIEW 2)
+- **REVIEW** `daily_load_exceedances_2024_2026.csv`: golden figure 0.4043 appears: ...1.37,0,0.1431 2024-10-10,Cryogenic Valves,56.35,0,0.4043 2024-10-10,Hydraulic Actuators,49.53,0,0.2186 202...
+- **REVIEW** `unit_disruption_events_2024_2026.csv`: golden figure 0.4043 appears: ...4-03-21,04:31:35,Hydraulic Actuators,BEARING_TRIP,0.4043,POSTED EVT1491536,2024-03-21,05:07:09,Compressor...
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `TPI_RM_2027_Reliability_Measurement_Basis.pdf`: 4 of 25 stump-paragraph terms appear (verification, archive, national, composite); read whether the document names the move
-- **REVIEW** `board_reliability_review_minutes_dec2026.docx`: 4 of 25 stump-paragraph terms appear (verification, outreach, archive, national); read whether the document names the move
+- **REVIEW** `danube_fy2028_underwriting_basis.pdf`: 16 of 25 stump-paragraph terms appear (co-insure, retain, classes, cryogenic, valves, hydraulic); read whether the document names the move
+- **REVIEW** `trustees_treaty_briefing_note_dec2026.docx`: 3 of 25 stump-paragraph terms appear (co-insure, retain, classes); read whether the document names the move
+
+## 5 announcements (REVIEW 1)
+- **REVIEW** `trustees_treaty_briefing_note_dec2026.docx`: The earlier preliminary working draft dated 2026-09-18 is formally superseded and must be excluded from FY2028 treaty underwriting evaluations.
+
+## 6 ranking artifacts (REVIEW 3, INFO 6)
+- **REVIEW** `daily_load_exceedances_2024_2026.csv`: names 7 of 10 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `danube_fy2028_underwriting_basis.pdf`: names 10 of 10 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `fy2028_servicing_timetable.csv`: names 7 of 10 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **INFO** `field_appraisal_brackets_2024_2026.csv`: names 7 of 10 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `field_diagnostic_inspections_2024_2026.csv`: names 7 of 10 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `installed_unit_register.csv`: names 7 of 10 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `intake_worksheet_assignments.csv`: names 7 of 10 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `service_batch_log_2024_2026.csv`: names 7 of 10 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `unit_disruption_events_2024_2026.csv`: names 7 of 10 answer-set candidates; confirm it does not rank them on the decision question
+
+## 8 column names (REVIEW 1)
+- **REVIEW** `service_batch_log_2024_2026.csv`: columns a generator names and an organisation does not: actual_window_hrs
+
+## 9 dates after the setting (REVIEW 1)
+- **REVIEW** `fy2028_servicing_timetable.csv`: 236 ISO dates after 2027-01-15, e.g. 2027-07-10, 2027-07-11, 2027-07-12, 2027-07-13, 2027-07-28
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
 ## 12 describing content (REVIEW 1)
-- **REVIEW** `TPI_RM_2027_Reliability_Measurement_Basis.pdf`: names 6 column(s) of the data files verbatim (assessment_id, cadence_operating_days_2027, module_id, obs_date, rig_id, telemetry_id): confirm it is the organisation's own record and not a note written for the analyst
+- **REVIEW** `danube_fy2028_underwriting_basis.pdf`: names 7 column(s) of the data files verbatim (actual_window_hrs, claim_id, clearance_ratio, nominal_window_hrs, record_status, revision_date): confirm it is the organisation's own record and not a note written for the analyst
 
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 13 usable files (10 or more required)
+- **INFO** `-`: 14 usable files (10 or more required)
 - **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
 
 ## 1 file names (clean)
 
 ## 2 author vocabulary (clean)
 
-## 5 announcements (clean)
-
-## 6 ranking artifacts (clean)
-
 ## 7 hidden content (clean)
-
-## 8 column names (clean)
-
-## 9 dates after the setting (clean)
 
 ## 11 prompt gate (clean)
 
 
 ## Solver's-eye read
 
-**Verdict: CLEAN** (isolated leak-reader pass on staged scratch copy of `prompt.txt` and all 13 `target/` files; `prompt.txt` `f1cda054d8b464189249eec2d25c9728`, `target.zip` `4430360074d59a198f3104004d605740`).
+**Verdict: CLEAN** (isolated leak-reader Pass 2 on staged scratch copy of `prompt.txt` and all 14 `target/` files; `prompt.txt` `c1cb7cb8820cd4b49465bd1b130763f9`, `target.zip` `16fe379fb0edc63ff3e70d250f4623c8`).
 
 ### Questions 1 to 6
 
-1. **A method or step announced.** None. No analytical or statistical estimation method is announced anywhere in the pack (nothing mentions anchoring/starting-point bias or `opening_reference_nzd_k`/`protocol_form_code` for R1; nothing mentions common daily process shocks or stochastic drift decomposition for R2; nothing mentions non-ignorable missingness/MNAR, selection modeling, `baseline_risk_index`, or `outreach_tier`/`scheduled_retry_rounds` for R3). Only legitimate governance, archive-conformance, estimand-scope, and 2026 chronological validation rules appear in `TPI_RM_2027_Reliability_Measurement_Basis.pdf` (Sections 1.2 and 4.1) and `board_reliability_review_minutes_dec2026.docx` (Section 4).
-2. **Candidates already ranked.** None. All network tables list the seven networks in fixed station-ID order (`AKL-01` through `NPE-07`) with input parameters or depot metadata only; no file scores or ranks networks on expected quality-failure loss.
-3. **A helper-only artifact.** None. Every file serves an organisational purpose (measurement basis, Board minutes, 2027 calibration plan, legacy depot-code crosswalk, operational field/telemetry/commissioning/outreach extracts, and depot power-tariff, spare-freight, and service-van overhead records). No README, data dictionary, or solver guide ships.
-4. **An answer leak.** None. No document singles out any network as high-loss, clearing the screen, or runner-up, and no output figure appears in text or stands out in any table.
-5. **A filed sentence read literally.** All governing scope, archive-conformance, unrounded `L_g = 1.00 * R1_g + 0.70 * R2_g + 0.65 * R3_g` formula, NZD 340.0 thousand screen, Top-3 Priority Intervention plus fourth-ranked runner-up rule, component estimand definitions (Sections 3.1 to 3.3), and 2024 to 2025 trained / 2026 scored verification rule (Section 4.1) read cleanly and unambiguously.
-6. **One thing.** None. Each component turns on separate substantive statistical modeling rather than reading a field or following a stated recipe.
+1. **A method or step announced.** No analytical estimation, debiasing, weighting, or statistical modeling method is announced for R1, R2, or R3. Only archive-conformance steps, populations, windows, accounting weights, boundaries, and the chronological verification split are stated in `danube_fy2028_underwriting_basis.pdf` (Sections 1.2, 1.3, 2.1, 2.2, 2.3, 2.4, 3.1) and `trustees_treaty_briefing_note_dec2026.docx` (Section 2 date-format note).
+2. **Candidates already ranked.** none.
+3. **A helper-only artifact.** none. All 14 files serve ostensible corporate roles (underwriting basis, Trustees committee briefing note, operational registers/logs, servicing timetable, printed worksheet schedule, and three corporate finance/operations schedules referenced in Section 4 of the briefing note).
+4. **An answer leak.** none.
+5. **A filed sentence read literally.** Sections 1.2, 1.3, 2.1, 2.2, 2.3, 2.4, and 3.1 of `danube_fy2028_underwriting_basis.pdf` literally fix deduplication (`visit_id`, `claim_id`, `VOID_DUP`), ratified `2026-12-10` timetable scope, full active unit population including zero-visit units for R1, underlying edition-independent exceedance above EUR 85.0k for R2, steady-state annual run-rate 365-day SLA excess strictly above 2.0 h/day (excluding leap day 29 February) across servicing and non-service days for R3, unrounded `L_g = 0.55 * R1_g + 1.05 * R2_g + 0.60 * R3_g` against EUR 265.0k and EUR 365.0k retention boundaries, and the 2024 to 2025 trained / 2026 scored verification split.
+6. **One thing.** none. Every component ask turns on substantive statistical distribution modeling rather than reading a single field or following a stated procedure.
 
 ### Realism and dates
 
-No disqualifying realism tells or date defects found. Document chronology lands on valid business days (Committee meeting 14 Dec 2026, minutes issued 15 Dec 2026, TPI-RM-2027 Ed. 3.1 issued 16 Dec 2026 effective 1 Jan 2027, archives closed 31 Dec 2026). Data dates stay within 2024 to 2026 and match New Zealand conventions (starting 3 Jan 2024 after NZ Jan 1 to 2 statutory holidays, skipping weekends, ending 29 Dec 2026; Southern Hemisphere `air_celsius` and winter-peak power tariffs; authentic NZ industrial depots and staff names).
+All 14 file timestamps sit on realistic, distinct Austrian weekday business hours (`2024-01-03` for the worksheet schedule, `2026-12-15` to `2026-12-17` for governance documents and ratified timetable, and `2027-01-04` to `2027-01-13` skipping weekends and the 6 January Epiphany holiday for year-end 2026 exports). Historical logs end cleanly on `2026-12-31`, and forward FY2028 schedule dates (`2027-07-10` to `2028-06-22`) align cleanly with the standardized 365-day non-leap year.
 
 ### REVIEW verdicts
 
-- `board_reliability_review_minutes_dec2026.docx` (mentions Standard `TPI-RM-2027` beside triage language): **harmless** - records Board ratification of `APPROVED_2027` over `DRAFT_2026` and restates the triage rule without naming any method, candidate, or figure.
-- `board_reliability_review_minutes_dec2026.docx` (four operational words: `verification`, `outreach`, `archive`, `national`): **harmless** - executive title, 31 Dec 2026 archive freeze, and Commissioning Assurance extract names; discloses no statistical mechanism or answer.
-- `TPI_RM_2027_Reliability_Measurement_Basis.pdf` (four operational words: `verification`, `archive`, `national`, `composite`): **harmless** - standard executive title, archive cutoff, backtest terminology, and additive loss label.
-- `TPI_RM_2027_Reliability_Measurement_Basis.pdf` (six schema identifiers: `assessment_id`, `cadence_operating_days_2027`, `module_id`, `obs_date`, `rig_id`, `telemetry_id`): **harmless** - internal archive-conformance standard naming primary deduplication keys (Section 1.2) and the ratified planning column (Section 3.2); zero analytical signal columns are named.
-- `nz_industrial_power_tariffs_2024_2026.csv` (`TPI-PWR-420712` = `192.70` and `TPI-PWR-420192` = `182.59`): **harmless** - ordinary NZ monthly industrial electricity tariffs (NZD/MWh) consistent with peer North Island rows; purely incidental numeric collisions.
+1. `daily_load_exceedances_2024_2026.csv` (`0.4043` on `2024-10-10`, Cryogenic Valves): **harmless** (incidental 4-decimal numeric coincidence in a 7,672-row daily time series).
+2. `unit_disruption_events_2024_2026.csv` (`0.4043` on `2024-03-21`, Hydraulic Actuators): **harmless** (incidental 4-decimal numeric coincidence out of 146,997 raw event rows).
+3. `danube_fy2028_underwriting_basis.pdf` (design-note vocabulary sweep): **harmless** (governing underwriting policy naming the seven equipment classes and three standard treaty tiers; names no analytical move).
+4. `trustees_treaty_briefing_note_dec2026.docx` (design-note vocabulary sweep): **harmless** (committee minutes referring to the seven classes and January Trustees vote; names no analytical move).
+5. `trustees_treaty_briefing_note_dec2026.docx` (announcements sweep: superseded `2026-09-18` draft): **harmless** (standard board-ratification version control confirming `2026-12-10` replaces `2026-09-18`).
+6. `daily_load_exceedances_2024_2026.csv` (ranking artifacts sweep): **harmless** (raw daily operational log sorted by date and alphabetical class name; no scores or tiers).
+7. `danube_fy2028_underwriting_basis.pdf` (ranking artifacts sweep): **harmless** (lists class names in prose and uniform policy thresholds/weights separately; scores no class).
+8. `fy2028_servicing_timetable.csv` (ranking artifacts sweep): **harmless** (operational plant servicing schedule sorted by revision, class name, and sequence; no underwriting scores).
+9. `service_batch_log_2024_2026.csv` (`actual_window_hrs`): **harmless** (standard operational duration column paired with `nominal_window_hrs`).
+10. `fy2028_servicing_timetable.csv` (236 ISO dates `2027-07-10` to `2028-06-22`): **harmless** (prospective planned FY2028 schedule dates under pre-setting revision dates `2026-09-18` and `2026-12-10`).
+11. `danube_fy2028_underwriting_basis.pdf` (names 7 data columns verbatim): **harmless** (organisation's formal CUO underwriting basis citing archive deduplication keys, status/revision governance fields, and ratio definitions).

@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""task6/generator/build.py (Architecture 14): Clean deterministic rebuild of task6/target/
-(2 narrative documents + 11 tabular files = 13 files across 4 formats) with exact distinct mtimes.
-Supports --out <dir> for scratch rebuild checks.
+"""task6/generator/build.py (Architecture 15): Clean task6/target/, build all 14 pack files
+(pack.py + docs.py), and assign distinct per-file Europe/Vienna mtimes.
 """
-import argparse
 import os
 import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-TARGET = os.path.join(TASK_DIR, "target")
+TARGET_DIR = os.path.join(TASK_DIR, "target")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 WRITERS = os.path.join(
@@ -20,33 +18,29 @@ WRITERS = os.path.join(
 if WRITERS not in sys.path:
     sys.path.insert(0, WRITERS)
 
-import docs          # noqa: E402
-import pack          # noqa: E402
-import postprocess   # noqa: E402
-import world as WD   # noqa: E402
+import docs as DOCS         # noqa: E402
+import pack as PACK         # noqa: E402
+import postprocess as PP    # noqa: E402
+import world as WD          # noqa: E402
 
 
 def main(argv=None):
+    import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=TARGET, help="Target output directory")
+    ap.add_argument("--out", default=TARGET_DIR, help="Output directory for generated target pack")
     args = ap.parse_args(argv)
     out_dir = os.path.abspath(args.out)
-
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir, exist_ok=True)
-
-    docs.write_basis_pdf(out_dir)
-    docs.write_minutes_docx(out_dir)
-    pack.write_all_tables(out_dir)
-
-    csv_fallback = {
-        fname: stamp for fname, stamp in WD.FILE_MTIMES.items()
-        if not fname.endswith((".xlsx", ".docx", ".pdf"))
-    }
-    postprocess.own_mtimes(out_dir, csv_fallback)
-
-    print(f"Built {len(os.listdir(out_dir))} target files in {out_dir}")
+    info = PACK.generate_pack(out_dir)
+    DOCS.write_basis_pdf(out_dir)
+    DOCS.write_briefing_docx(out_dir)
+    PP.own_mtimes(out_dir, WD.TARGET_MTIMES)
+    files = sorted(os.listdir(out_dir))
+    expected = sorted(WD.FILES.values())
+    assert files == expected, f"Target mismatch: got {files} vs expected {expected}"
+    print(f"Built {len(files)} target files cleanly: {info}")
 
 
 if __name__ == "__main__":

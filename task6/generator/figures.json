@@ -1,2376 +1,2010 @@
 {
   "task": "task6",
-  "architecture": 14,
-  "seed": 61401,
+  "architecture": 15,
+  "seed": 61501,
   "as_of": "2027-01-15",
-  "standard_id": "TPI-RM-2027",
-  "screen_nzd_k": 340.0,
-  "w1_nzd_k": 1.0,
-  "w2_nzd_k": 0.7,
-  "w3_nzd_k": 0.65,
-  "top3_ordered": [
-    "AKL-01",
-    "WLG-02",
-    "HLZ-04"
+  "basis_name": "Danube FY2028 Underwriting Basis",
+  "treaty_period": "FY2028",
+  "line_retain_eur_k": 265.0,
+  "line_cede_eur_k": 365.0,
+  "w1_eur_k": 0.55,
+  "w2_eur_k": 1.05,
+  "w3_eur_k": 0.6,
+  "s2_thresh_eur_k": 85.0,
+  "sla_tol_hrs": 2.0,
+  "cede_ordered": [
+    "Cryogenic Valves",
+    "Hydraulic Actuators",
+    "Centrifugal Pumps"
   ],
-  "runner_up": "NPE-07",
-  "deferred_ordered": [
-    "TRG-05",
-    "DUD-06",
-    "CHC-03"
+  "coinsure_ordered": [
+    "Pressure Manifolds"
   ],
-  "call_answer_list": [
-    "AKL-01",
-    "HLZ-04",
-    "WLG-02",
-    "RUNNER_UP:NPE-07"
+  "retain_ordered": [
+    "Optical Encoders",
+    "Compressor Trains",
+    "Switchgear Breakers"
   ],
-  "golden_gap34_nzd_k": 61.68,
-  "golden_gap45_nzd_k": 61.02,
-  "golden_npe_vs_screen_nzd_k": 32.59,
-  "min_cart_npe_vs_screen_nzd_k": 15.1,
-  "npe_screen_margin_ratio": 1.86,
-  "s2_support_capped_npe_loss_nzd_k": 343.38,
+  "call_answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
+  "call_summary": {
+    "Cede": [
+      "Cryogenic Valves",
+      "Hydraulic Actuators",
+      "Centrifugal Pumps"
+    ],
+    "Co-Insure": [
+      "Pressure Manifolds"
+    ],
+    "Retain": [
+      "Optical Encoders",
+      "Compressor Trains",
+      "Switchgear Breakers"
+    ]
+  },
   "cartesian_combos": 1728,
   "cartesian_flips": 0,
-  "worst_cartesian_gap34": 51.11,
-  "worst_cartesian_gap45": 48.36,
-  "nearest_margin_terminal": "AKL-01",
-  "nearest_margin_ratio_maxdev": 3.06,
+  "worst_cartesian_margin_eur_k": 24.17,
+  "worst_cartesian_class": "Optical Encoders",
+  "nearest_margin_class": "Cryogenic Valves",
+  "nearest_margin_ratio_maxdev": 1.61,
+  "nearest_halfband_class": "Optical Encoders",
+  "nearest_margin_ratio_halfband": 2.65,
   "core_drift": {
-    "max_s1": 0.0,
-    "max_s2": 0.0001,
-    "max_s3": 0.0
+    "max_s1": 0.0002,
+    "max_s2": 0.0,
+    "max_s3": 0.0076
+  },
+  "s3_fitted_physics": {
+    "alpha_in": 1.109,
+    "beta_in": 3.163,
+    "base_a0": 0.233,
+    "base_a1": -0.018,
+    "base_a2": 0.213,
+    "c_dep": 38.09,
+    "r_rel": 0.422,
+    "l_crit": 70.01,
+    "q_ref": 0.919,
+    "sig_in": 0.248,
+    "sig_non": 0.277
   },
   "cleaning": {
-    "brackets_raw_rows": 42347,
-    "brackets_clean_rows": 42000,
-    "brackets_dups_dropped": 347,
-    "brackets_legacy_remapped": 3408,
-    "dispatch_rows": 42000,
-    "dispatch_legacy_remapped": 3408,
-    "dispatch_dmy_parsed": 12000,
-    "telemetry_raw_rows": 232084,
-    "telemetry_clean_rows": 231000,
-    "telemetry_dups_dropped": 1084,
-    "telemetry_legacy_remapped": 18788,
-    "resets_rows": 5156,
-    "resets_legacy_remapped": 435,
-    "verif_raw_rows": 84518,
-    "verif_clean_rows": 84000,
-    "verif_dups_dropped": 518,
-    "verif_legacy_remapped": 6806,
-    "outreach_rows": 84000,
-    "outreach_legacy_remapped": 6806,
-    "operating_days": 750,
-    "total_rigs": 308
+    "units_total": 5464,
+    "units_zero_visit_total": 12,
+    "insp_raw_rows": 46423,
+    "insp_dups_dropped": 368,
+    "insp_clean_rows": 46055,
+    "insp_trimmed_class_rows": 1390,
+    "appr_raw_rows": 47962,
+    "appr_dups_dropped": 522,
+    "appr_clean_rows": 47440,
+    "ws_assign_rows": 47440,
+    "ws_assign_dmy_rows": 11738,
+    "daily_rows": 7672,
+    "ev_raw_rows": 146997,
+    "ev_void_dropped": 1311,
+    "ev_clean_rows": 145686,
+    "ev_recon_max_diff": 0.0,
+    "batch_rows": 354,
+    "tt_ratified_rows": 118,
+    "tt_superseded_rows": 118,
+    "s2_balance_chi2_cls": 10.79,
+    "s2_balance_p_cls": 0.5472,
+    "s2_balance_chi2_desk": 8.53,
+    "s2_balance_p_desk": 0.2018,
+    "zero_visit_by_class": {
+      "Hydraulic Actuators": 1,
+      "Switchgear Breakers": 8,
+      "Cryogenic Valves": 1,
+      "Optical Encoders": 1,
+      "Centrifugal Pumps": 0,
+      "Compressor Trains": 0,
+      "Pressure Manifolds": 1
+    },
+    "visits_by_class": {
+      "Hydraulic Actuators": 7947,
+      "Switchgear Breakers": 3953,
+      "Cryogenic Valves": 6450,
+      "Optical Encoders": 6892,
+      "Centrifugal Pumps": 6681,
+      "Compressor Trains": 5836,
+      "Pressure Manifolds": 8296
+    }
   },
-  "r1_controls": {
-    "brackets_clean_rows": 42000,
-    "telemetry_clean_rows": 231000,
-    "verif_clean_rows": 84000,
-    "approved_wlg_cadence": 88
+  "constants": {
+    "scale_per_1000": 1000,
+    "t_days": 1096,
+    "t_split": 731,
+    "std_year_days": 365,
+    "n_classes": 7,
+    "n_variants_per_step": 12,
+    "single_step_variants": 36,
+    "s2_arms": [
+      16.0,
+      42.0,
+      126.0
+    ],
+    "s2_edges": [
+      0,
+      22,
+      45,
+      85,
+      135,
+      200
+    ],
+    "f1_horizon_days": 90,
+    "s3_surge_cut": 70.0,
+    "s3_zero_b0_burnin_days": 60,
+    "s1_l2_pens": [
+      0.05,
+      0.15
+    ],
+    "s1_grids_days": [
+      1,
+      3,
+      7
+    ],
+    "s1_trim_pct": 2,
+    "s2_t_dfs": [
+      12,
+      20
+    ],
+    "s2_five_brackets": 5,
+    "quota_share_pct": 50,
+    "years": [
+      2024,
+      2025,
+      2026,
+      2027,
+      2028
+    ],
+    "claims_per_1000_uy": 15,
+    "excess_claim_cost_eur_k": 70.0,
+    "sla_penalty_eur": 600,
+    "s2_min_nll_penalty": 160.0,
+    "s2_max_nll_penalty": 1158.8,
+    "s2_tot_nll_penalty": 3967.6,
+    "steady_state_align_tol_pct": 1.9,
+    "s3_pm_drop_feb29": 101.08,
+    "ema_q_ref": 0.9,
+    "prob_floor": 1e-12
   },
   "step1_graded": {
-    "AKL-01": 303.02,
-    "CHC-03": 25.08,
-    "NPE-07": 166.18
+    "Hydraulic Actuators": 405.05,
+    "Switchgear Breakers": 102.04,
+    "Pressure Manifolds": 202.39
   },
   "step2_graded": {
-    "WLG-02": 301.59,
-    "TRG-05": 56.21,
-    "NPE-07": 121.15
+    "Cryogenic Valves": 320.62,
+    "Optical Encoders": 38.16,
+    "Pressure Manifolds": 140.54
   },
   "step3_graded": {
-    "HLZ-04": 345.63,
-    "DUD-06": 215.31,
-    "NPE-07": 187.08
+    "Centrifugal Pumps": 380.7,
+    "Compressor Trains": 40.77,
+    "Pressure Manifolds": 102.99
+  },
+  "r1_controls": {
+    "units_total": 5464,
+    "insp_clean_rows": 46055,
+    "appr_clean_rows": 47440,
+    "daily_rows": 7672
   },
   "r5_verification": {
-    "f1_rmse": 1.53,
-    "f2_rmse": 0.648,
-    "f3_rmse": 2.47
+    "f1_rmse": 3.39,
+    "f2_rmse": 1.66,
+    "f3_rmse": 0.308
   },
   "bands": {
     "step1": {
-      "AKL-01": [
-        290.59,
-        312.12
+      "Hydraulic Actuators": [
+        391.52,
+        417.2
       ],
-      "WLG-02": [
-        108.52,
-        122.12
+      "Switchgear Breakers": [
+        98.98,
+        105.11
       ],
-      "CHC-03": [
-        11.21,
-        26.54
+      "Cryogenic Valves": [
+        122.83,
+        135.45
       ],
-      "HLZ-04": [
-        111.45,
-        124.62
+      "Optical Encoders": [
+        173.3,
+        196.59
       ],
-      "TRG-05": [
-        107.45,
-        119.81
+      "Centrifugal Pumps": [
+        144.82,
+        153.79
       ],
-      "DUD-06": [
-        111.07,
-        124.75
+      "Compressor Trains": [
+        150.59,
+        165.11
       ],
-      "NPE-07": [
-        150.99,
-        171.17
+      "Pressure Manifolds": [
+        194.5,
+        221.14
       ]
     },
     "step2": {
-      "AKL-01": [
-        51.95,
-        69.97
+      "Hydraulic Actuators": [
+        125.11,
+        142.61
       ],
-      "WLG-02": [
-        292.54,
-        311.04
+      "Switchgear Breakers": [
+        87.3,
+        98.11
       ],
-      "CHC-03": [
-        108.33,
-        121.82
+      "Cryogenic Valves": [
+        284.79,
+        330.25
       ],
-      "HLZ-04": [
-        117.9,
-        131.1
+      "Optical Encoders": [
+        31.03,
+        42.53
       ],
-      "TRG-05": [
-        28.61,
-        58.2
+      "Centrifugal Pumps": [
+        93.11,
+        106.1
       ],
-      "DUD-06": [
-        57.58,
-        72.97
+      "Compressor Trains": [
+        85.95,
+        97.94
       ],
-      "NPE-07": [
-        116.07,
-        134.43
+      "Pressure Manifolds": [
+        128.3,
+        144.76
       ]
     },
     "step3": {
-      "AKL-01": [
-        157.52,
-        177.56
+      "Hydraulic Actuators": [
+        93.65,
+        99.45
       ],
-      "WLG-02": [
-        169.26,
-        197.05
+      "Switchgear Breakers": [
+        87.14,
+        92.54
       ],
-      "CHC-03": [
-        290.13,
-        308.92
+      "Cryogenic Valves": [
+        39.96,
+        42.92
       ],
-      "HLZ-04": [
-        335.25,
-        358.34
+      "Optical Encoders": [
+        140.79,
+        149.51
       ],
-      "TRG-05": [
-        232.65,
-        247.05
+      "Centrifugal Pumps": [
+        369.27,
+        392.12
       ],
-      "DUD-06": [
-        208.85,
-        223.69
+      "Compressor Trains": [
+        39.54,
+        42.0
       ],
-      "NPE-07": [
-        181.47,
-        192.7
+      "Pressure Manifolds": [
+        99.9,
+        106.08
       ]
     }
   },
-  "networks": {
-    "AKL-01": {
-      "network_code": "AKL-01",
-      "network_name": "Auckland",
-      "island": "North Island",
-      "active_rigs_2027": 198,
-      "cadence_operating_days_2027": 62,
-      "draft_cadence_operating_days_2027": 56,
-      "hist_cycle_min_days": 23,
-      "hist_cycle_max_days": 96,
-      "rank_2027": 1,
-      "clears_340k_screen": "YES",
-      "triage_designation": "Priority Intervention (2027)",
-      "s1_golden": 303.02,
-      "s1_unrounded": 303.02493962010567,
+  "classes": {
+    "Hydraulic Actuators": {
+      "equipment_class": "Hydraulic Actuators",
+      "primary_province": "Upper Austria",
+      "active_units": 842,
+      "zero_visit_units": 1,
+      "clean_visits": 7947,
+      "clean_claims": 6540,
+      "fy28_batches": 16,
+      "fy28_clearance_ratio": 0.74,
+      "hist_main_clearance_ratio": 0.74,
+      "hist_median_clearance_ratio": 0.731,
+      "hist_mean_clearance_ratio": 0.699,
+      "rank_by_burden": 2,
+      "tier": "Cede",
+      "tier_label": "Cede (Full Reinsurance)",
+      "s1_golden": 405.05,
+      "s1_unrounded": 405.0457668999671,
       "s1_band": [
-        290.59,
-        312.12
+        391.52,
+        417.2
       ],
-      "s1_probit_at_100": 301.58,
-      "s1_mu": 4.3084,
-      "s1_sigma": 0.5755,
-      "s1_gamma": 0.5571,
-      "s1_arm_obs_tail": [
+      "s1_q01": 0.00521,
+      "s1_q10": 0.00765,
+      "s1_nu0": 0.01269,
+      "s1_nu1": 0.00263,
+      "s1_nu_ratio": 0.21,
+      "s1_direct": 123.95,
+      "s1_voronoi": 191.79,
+      "s1_locf": 188.19,
+      "s1_obs_win": 178.85,
+      "s1_ctmc_noninf": 165.56,
+      "s1_inv_mult": 146.72,
+      "s1_pooled_ratio": 209.38,
+      "s1_over": 750.0,
+      "f1_2026_obs_pp": -27.56,
+      "f1_2026_pred_pp": -27.5,
+      "s2_golden": 138.45,
+      "s2_unrounded": 138.45044910806016,
+      "s2_band": [
+        125.11,
+        142.61
+      ],
+      "s2_mu": 3.9162,
+      "s2_sig": 0.4842,
+      "s2_gam": 0.2206,
+      "s2_arm_obs_tail": [
+        23.02,
+        61.89,
+        201.39
+      ],
+      "s2_probit_at_85": 140.31,
+      "s2_invgauss": 141.96,
+      "s2_direct": 95.41,
+      "s2_pooled_ic": 93.08,
+      "s2_mid_arm": 61.89,
+      "s2_arm_fe": 70.33,
+      "s2_mean_only": 81.51,
+      "s2_pooled_gamma": 241.43,
+      "s2_additive_lin": 95.97,
+      "s2_additive_nll_penalty": 532.3,
+      "s2_over": 199.72,
+      "s3_golden": 96.55,
+      "s3_unrounded": 96.54836170719705,
+      "s3_band": [
+        93.65,
+        99.45
+      ],
+      "s3_direct_hist": 116.47,
+      "s3_class_gam": 113.39,
+      "s3_pooled_load": 131.71,
+      "s3_calendar_ema": 120.78,
+      "s3_cutoff90": 23.2,
+      "s3_over": 191.32,
+      "s3_superseded": 107.08,
+      "w1_loss_eur_k": 222.78,
+      "w2_loss_eur_k": 145.37,
+      "w3_loss_eur_k": 57.93,
+      "total_burden_eur_k": 426.08,
+      "total_burden_unrounded": 426.0771603827633,
+      "margin_vs_retain_eur_k": 161.08,
+      "margin_vs_cede_eur_k": 61.08,
+      "nearest_line_margin_eur_k": 61.08,
+      "cart_min_eur_k": 403.72,
+      "cart_max_eur_k": 432.06,
+      "cart_max_dev_eur_k": 22.36,
+      "margin_to_dev_ratio": 2.73,
+      "margin_to_halfband_ratio": 4.31
+    },
+    "Switchgear Breakers": {
+      "equipment_class": "Switchgear Breakers",
+      "primary_province": "Vienna",
+      "active_units": 786,
+      "zero_visit_units": 8,
+      "clean_visits": 3953,
+      "clean_claims": 6020,
+      "fy28_batches": 15,
+      "fy28_clearance_ratio": 0.75,
+      "hist_main_clearance_ratio": 0.75,
+      "hist_median_clearance_ratio": 0.74,
+      "hist_mean_clearance_ratio": 0.717,
+      "rank_by_burden": 7,
+      "tier": "Retain",
+      "tier_label": "Retain (Self-Insure)",
+      "s1_golden": 102.04,
+      "s1_unrounded": 102.04496912250235,
+      "s1_band": [
+        98.98,
+        105.11
+      ],
+      "s1_q01": 0.00268,
+      "s1_q10": 0.02356,
+      "s1_nu0": 0.00336,
+      "s1_nu1": 0.01534,
+      "s1_nu_ratio": 4.56,
+      "s1_direct": 342.02,
+      "s1_voronoi": 274.23,
+      "s1_locf": 275.88,
+      "s1_obs_win": 272.31,
+      "s1_ctmc_noninf": 285.55,
+      "s1_inv_mult": 309.59,
+      "s1_pooled_ratio": 348.24,
+      "s1_over": 44.04,
+      "f1_2026_obs_pp": 20.53,
+      "f1_2026_pred_pp": 21.24,
+      "s2_golden": 94.95,
+      "s2_unrounded": 94.94828682728995,
+      "s2_band": [
+        87.3,
+        98.11
+      ],
+      "s2_mu": 3.8063,
+      "s2_sig": 0.4855,
+      "s2_gam": 0.2205,
+      "s2_arm_obs_tail": [
+        10.84,
+        40.22,
+        140.67
+      ],
+      "s2_probit_at_85": 94.26,
+      "s2_invgauss": 98.11,
+      "s2_direct": 64.12,
+      "s2_pooled_ic": 64.09,
+      "s2_mid_arm": 40.22,
+      "s2_arm_fe": 44.96,
+      "s2_mean_only": 46.31,
+      "s2_pooled_gamma": 183.26,
+      "s2_additive_lin": 49.4,
+      "s2_additive_nll_penalty": 485.3,
+      "s2_over": 142.96,
+      "s3_golden": 89.84,
+      "s3_unrounded": 89.8360933437372,
+      "s3_band": [
+        87.14,
+        92.54
+      ],
+      "s3_direct_hist": 102.55,
+      "s3_class_gam": 102.83,
+      "s3_pooled_load": 109.27,
+      "s3_calendar_ema": 102.66,
+      "s3_cutoff90": 22.22,
+      "s3_over": 172.69,
+      "s3_superseded": 84.99,
+      "w1_loss_eur_k": 56.12,
+      "w2_loss_eur_k": 99.7,
+      "w3_loss_eur_k": 53.9,
+      "total_burden_eur_k": 209.72,
+      "total_burden_unrounded": 209.72209019227307,
+      "margin_vs_retain_eur_k": -55.28,
+      "margin_vs_cede_eur_k": -155.28,
+      "nearest_line_margin_eur_k": 55.28,
+      "cart_min_eur_k": 201.26,
+      "cart_max_eur_k": 214.94,
+      "cart_max_dev_eur_k": 8.46,
+      "margin_to_dev_ratio": 6.53,
+      "margin_to_halfband_ratio": 8.08
+    },
+    "Cryogenic Valves": {
+      "equipment_class": "Cryogenic Valves",
+      "primary_province": "Styria",
+      "active_units": 718,
+      "zero_visit_units": 1,
+      "clean_visits": 6450,
+      "clean_claims": 8120,
+      "fy28_batches": 16,
+      "fy28_clearance_ratio": 0.87,
+      "hist_main_clearance_ratio": 0.87,
+      "hist_median_clearance_ratio": 0.852,
+      "hist_mean_clearance_ratio": 0.823,
+      "rank_by_burden": 1,
+      "tier": "Cede",
+      "tier_label": "Cede (Full Reinsurance)",
+      "s1_golden": 130.96,
+      "s1_unrounded": 130.9598680928764,
+      "s1_band": [
+        122.83,
+        135.45
+      ],
+      "s1_q01": 0.00256,
+      "s1_q10": 0.017,
+      "s1_nu0": 0.0081,
+      "s1_nu1": 0.00885,
+      "s1_nu_ratio": 1.09,
+      "s1_direct": 141.09,
+      "s1_voronoi": 135.78,
+      "s1_locf": 142.55,
+      "s1_obs_win": 139.06,
+      "s1_ctmc_noninf": 138.96,
+      "s1_inv_mult": 138.89,
+      "s1_pooled_ratio": 170.29,
+      "s1_over": 126.99,
+      "f1_2026_obs_pp": 2.31,
+      "f1_2026_pred_pp": 2.01,
+      "s2_golden": 320.62,
+      "s2_unrounded": 320.6221699714558,
+      "s2_band": [
+        284.79,
+        330.25
+      ],
+      "s2_mu": 4.181,
+      "s2_sig": 0.5616,
+      "s2_gam": 0.5796,
+      "s2_arm_obs_tail": [
         0.0,
-        25.05,
-        672.0
+        16.7,
+        690.19
       ],
-      "s1_direct": 232.67,
-      "s1_pooled_mle": 196.66,
-      "s1_arm_fe": 32.32,
-      "s1_mid_arm": 25.05,
-      "s1_ofs_mean_only": 122.0,
-      "s1_ofs_pooled_gamma": 229.69,
-      "s1_over": 392.93,
-      "s2_golden": 63.45,
-      "s2_unrounded": 63.4476078460742,
-      "s2_band": [
-        51.95,
-        69.97
-      ],
-      "s2_mu_eb": 0.0059,
-      "s2_sig_eb": 0.0552,
-      "s2_sig_eps": 1.147,
-      "s2_cycles_n": 562,
-      "s2_corr_y_tau": 0.0056,
-      "s2_twfe_mu": 0.0062,
-      "s2_cal_day_scaled": 62.64,
-      "s2_draft_2026": 46.49,
-      "s2_direct": 75.18,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 1.21,
-      "s2_ofs_unshrunk": 62.64,
-      "s2_over": 191.45,
-      "s3_golden": 172.39,
-      "s3_unrounded": 172.3877278464519,
+      "s2_probit_at_85": 328.6,
+      "s2_invgauss": 324.42,
+      "s2_direct": 234.36,
+      "s2_pooled_ic": 183.83,
+      "s2_mid_arm": 16.7,
+      "s2_arm_fe": 18.41,
+      "s2_mean_only": 133.84,
+      "s2_pooled_gamma": 232.58,
+      "s2_additive_lin": 230.59,
+      "s2_additive_nll_penalty": 1158.8,
+      "s2_over": 470.97,
+      "s3_golden": 41.2,
+      "s3_unrounded": 41.19776330993698,
       "s3_band": [
-        157.52,
-        177.56
+        39.96,
+        42.92
       ],
-      "s3_c0": -1.0504,
-      "s3_c1": 0.4954,
-      "s3_rho": -0.316,
-      "s3_return_rate": 0.458,
-      "s3_tier_obs_rates": [
-        136.3,
-        152.87,
-        140.67,
-        159.97
-      ],
-      "s3_direct_cc": 148.29,
-      "s3_aipw_x": 124.6,
-      "s3_aipw_xz": 115.43,
-      "s3_ipw_xz": 116.29,
-      "s3_tier4_only": 159.97,
-      "s3_ofs_pooled_rho": 115.39,
-      "s3_over": 322.02,
-      "w1_loss_nzd_k": 303.02,
-      "w2_loss_nzd_k": 44.41,
-      "w3_loss_nzd_k": 112.05,
-      "total_loss_nzd_k": 459.49,
-      "total_loss_unrounded": 459.4902882125514,
-      "margin_vs_screen_nzd_k": 119.49,
-      "cart_max_dev": 28.37,
-      "f1_2026_rmse_pp": 1.9,
-      "f2_2026_obs_mv": 2.973,
-      "f2_2026_pred_mv": 3.325,
-      "f3_2026_obs_pp": 2.72,
-      "f3_2026_pred_pp": 2.52
+      "s3_direct_hist": 59.06,
+      "s3_class_gam": 57.69,
+      "s3_pooled_load": 103.43,
+      "s3_calendar_ema": 93.46,
+      "s3_cutoff90": 29.78,
+      "s3_over": 62.7,
+      "s3_superseded": 49.64,
+      "w1_loss_eur_k": 72.03,
+      "w2_loss_eur_k": 336.65,
+      "w3_loss_eur_k": 24.72,
+      "total_burden_eur_k": 433.4,
+      "total_burden_unrounded": 433.3998639070728,
+      "margin_vs_retain_eur_k": 168.4,
+      "margin_vs_cede_eur_k": 68.4,
+      "nearest_line_margin_eur_k": 68.4,
+      "cart_min_eur_k": 390.94,
+      "cart_max_eur_k": 438.97,
+      "cart_max_dev_eur_k": 42.46,
+      "margin_to_dev_ratio": 1.61,
+      "margin_to_halfband_ratio": 2.85
     },
-    "WLG-02": {
-      "network_code": "WLG-02",
-      "network_name": "Wellington",
-      "island": "North Island",
-      "active_rigs_2027": 164,
-      "cadence_operating_days_2027": 88,
-      "draft_cadence_operating_days_2027": 52,
-      "hist_cycle_min_days": 18,
-      "hist_cycle_max_days": 96,
-      "rank_2027": 2,
-      "clears_340k_screen": "YES",
-      "triage_designation": "Priority Intervention (2027)",
-      "s1_golden": 118.56,
-      "s1_unrounded": 118.56300584929824,
+    "Optical Encoders": {
+      "equipment_class": "Optical Encoders",
+      "primary_province": "Lower Austria",
+      "active_units": 864,
+      "zero_visit_units": 1,
+      "clean_visits": 6892,
+      "clean_claims": 7480,
+      "fy28_batches": 16,
+      "fy28_clearance_ratio": 0.65,
+      "hist_main_clearance_ratio": 0.65,
+      "hist_median_clearance_ratio": 0.664,
+      "hist_mean_clearance_ratio": 0.707,
+      "rank_by_burden": 5,
+      "tier": "Retain",
+      "tier_label": "Retain (Self-Insure)",
+      "s1_golden": 184.54,
+      "s1_unrounded": 184.5396142036433,
       "s1_band": [
-        108.52,
-        122.12
+        173.3,
+        196.59
       ],
-      "s1_probit_at_100": 120.99,
-      "s1_mu": 4.0959,
-      "s1_sigma": 0.4307,
-      "s1_gamma": 0.3389,
-      "s1_arm_obs_tail": [
-        1.51,
-        30.89,
-        242.99
-      ],
-      "s1_direct": 93.0,
-      "s1_pooled_mle": 90.43,
-      "s1_arm_fe": 28.3,
-      "s1_mid_arm": 30.89,
-      "s1_ofs_mean_only": 36.86,
-      "s1_ofs_pooled_gamma": 167.6,
-      "s1_over": 309.84,
-      "s2_golden": 301.59,
-      "s2_unrounded": 301.5882591486866,
+      "s1_q01": 0.00351,
+      "s1_q10": 0.01551,
+      "s1_nu0": 0.00757,
+      "s1_nu1": 0.006,
+      "s1_nu_ratio": 0.79,
+      "s1_direct": 152.5,
+      "s1_voronoi": 163.17,
+      "s1_locf": 157.64,
+      "s1_obs_win": 160.57,
+      "s1_ctmc_noninf": 158.02,
+      "s1_inv_mult": 155.55,
+      "s1_pooled_ratio": 193.91,
+      "s1_over": 204.89,
+      "f1_2026_obs_pp": -10.82,
+      "f1_2026_pred_pp": -2.1,
+      "s2_golden": 38.16,
+      "s2_unrounded": 38.156439492693316,
       "s2_band": [
-        292.54,
-        311.04
+        31.03,
+        42.53
       ],
-      "s2_mu_eb": 0.0021,
-      "s2_sig_eb": 0.0933,
-      "s2_sig_eps": 0.796,
-      "s2_cycles_n": 733,
-      "s2_corr_y_tau": -0.0099,
-      "s2_twfe_mu": 0.0004,
-      "s2_cal_day_scaled": 299.24,
-      "s2_draft_2026": 141.54,
-      "s2_direct": 122.03,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 45.76,
-      "s2_ofs_unshrunk": 311.08,
-      "s2_over": 301.58,
-      "s3_golden": 182.59,
-      "s3_unrounded": 182.59323464597963,
-      "s3_band": [
-        169.26,
-        197.05
-      ],
-      "s3_c0": -1.0283,
-      "s3_c1": 0.5242,
-      "s3_rho": -0.3053,
-      "s3_return_rate": 0.4538,
-      "s3_tier_obs_rates": [
-        152.7,
-        149.6,
-        172.74,
-        176.88
-      ],
-      "s3_direct_cc": 165.26,
-      "s3_aipw_x": 135.6,
-      "s3_aipw_xz": 126.37,
-      "s3_ipw_xz": 125.89,
-      "s3_tier4_only": 176.88,
-      "s3_ofs_pooled_rho": 126.52,
-      "s3_over": 337.12,
-      "w1_loss_nzd_k": 118.56,
-      "w2_loss_nzd_k": 211.11,
-      "w3_loss_nzd_k": 118.69,
-      "total_loss_nzd_k": 448.36,
-      "total_loss_unrounded": 448.36038977326564,
-      "margin_vs_screen_nzd_k": 108.36,
-      "cart_max_dev": 19.86,
-      "f1_2026_rmse_pp": 0.97,
-      "f2_2026_obs_mv": 4.283,
-      "f2_2026_pred_mv": 4.403,
-      "f3_2026_obs_pp": 1.38,
-      "f3_2026_pred_pp": 1.83
-    },
-    "CHC-03": {
-      "network_code": "CHC-03",
-      "network_name": "Christchurch",
-      "island": "South Island",
-      "active_rigs_2027": 214,
-      "cadence_operating_days_2027": 72,
-      "draft_cadence_operating_days_2027": 66,
-      "hist_cycle_min_days": 26,
-      "hist_cycle_max_days": 102,
-      "rank_2027": 7,
-      "clears_340k_screen": "NO",
-      "triage_designation": "Routine Monitoring",
-      "s1_golden": 25.08,
-      "s1_unrounded": 25.0805398362115,
-      "s1_band": [
-        11.21,
-        26.54
-      ],
-      "s1_probit_at_100": 19.37,
-      "s1_mu": 4.0294,
-      "s1_sigma": 0.294,
-      "s1_gamma": 0.5982,
-      "s1_arm_obs_tail": [
+      "s2_mu": 3.6686,
+      "s2_sig": 0.4367,
+      "s2_gam": 0.5777,
+      "s2_arm_obs_tail": [
         0.0,
         0.0,
-        600.0
+        299.8
       ],
-      "s1_direct": 201.5,
-      "s1_pooled_mle": 127.31,
-      "s1_arm_fe": 0.0,
-      "s1_mid_arm": 0.0,
-      "s1_ofs_mean_only": 0.0,
-      "s1_ofs_pooled_gamma": 42.8,
-      "s1_over": 50.28,
-      "s2_golden": 111.68,
-      "s2_unrounded": 111.68492217078696,
-      "s2_band": [
-        108.33,
-        121.82
-      ],
-      "s2_mu_eb": 0.003,
-      "s2_sig_eb": 0.0599,
-      "s2_sig_eps": 1.146,
-      "s2_cycles_n": 540,
-      "s2_corr_y_tau": -0.019,
-      "s2_twfe_mu": 0.0006,
-      "s2_cal_day_scaled": 110.73,
-      "s2_draft_2026": 91.54,
-      "s2_direct": 102.88,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 3.66,
-      "s2_ofs_unshrunk": 117.43,
-      "s2_over": 237.29,
-      "s3_golden": 299.92,
-      "s3_unrounded": 299.9169259500536,
+      "s2_probit_at_85": null,
+      "s2_invgauss": 42.53,
+      "s2_direct": 100.8,
+      "s2_pooled_ic": 85.05,
+      "s2_mid_arm": 0.0,
+      "s2_arm_fe": 0.06,
+      "s2_mean_only": 0.01,
+      "s2_pooled_gamma": 49.28,
+      "s2_additive_lin": 1.82,
+      "s2_additive_nll_penalty": 160.0,
+      "s2_over": 106.77,
+      "s3_golden": 145.15,
+      "s3_unrounded": 145.1493275103221,
       "s3_band": [
-        290.13,
-        308.92
+        140.79,
+        149.51
       ],
-      "s3_c0": -0.6078,
-      "s3_c1": 0.5408,
-      "s3_rho": 0.2146,
-      "s3_return_rate": 0.4573,
-      "s3_tier_obs_rates": [
-        476.9,
-        417.46,
-        381.79,
-        330.12
-      ],
-      "s3_direct_cc": 390.49,
-      "s3_aipw_x": 346.51,
-      "s3_aipw_xz": 358.71,
-      "s3_ipw_xz": 358.99,
-      "s3_tier4_only": 330.12,
-      "s3_ofs_pooled_rho": 325.61,
-      "s3_over": 591.55,
-      "w1_loss_nzd_k": 25.08,
-      "w2_loss_nzd_k": 78.18,
-      "w3_loss_nzd_k": 194.95,
-      "total_loss_nzd_k": 298.21,
-      "total_loss_unrounded": 298.2059872232972,
-      "margin_vs_screen_nzd_k": -41.79,
-      "cart_max_dev": 19.27,
-      "f1_2026_rmse_pp": 1.91,
-      "f2_2026_obs_mv": 3.538,
-      "f2_2026_pred_mv": 3.789,
-      "f3_2026_obs_pp": -14.68,
-      "f3_2026_pred_pp": -15.14
+      "s3_direct_hist": 119.51,
+      "s3_class_gam": 115.07,
+      "s3_pooled_load": 111.18,
+      "s3_calendar_ema": 108.84,
+      "s3_cutoff90": 18.64,
+      "s3_over": 290.11,
+      "s3_superseded": 139.74,
+      "w1_loss_eur_k": 101.5,
+      "w2_loss_eur_k": 40.06,
+      "w3_loss_eur_k": 87.09,
+      "total_burden_eur_k": 228.65,
+      "total_burden_unrounded": 228.65064578552509,
+      "margin_vs_retain_eur_k": -36.35,
+      "margin_vs_cede_eur_k": -136.35,
+      "nearest_line_margin_eur_k": 36.35,
+      "cart_min_eur_k": 213.37,
+      "cart_max_eur_k": 240.83,
+      "cart_max_dev_eur_k": 15.28,
+      "margin_to_dev_ratio": 2.38,
+      "margin_to_halfband_ratio": 2.65
     },
-    "HLZ-04": {
-      "network_code": "HLZ-04",
-      "network_name": "Hamilton",
-      "island": "North Island",
-      "active_rigs_2027": 146,
-      "cadence_operating_days_2027": 72,
-      "draft_cadence_operating_days_2027": 64,
-      "hist_cycle_min_days": 23,
-      "hist_cycle_max_days": 101,
-      "rank_2027": 3,
-      "clears_340k_screen": "YES",
-      "triage_designation": "Priority Intervention (2027)",
-      "s1_golden": 120.98,
-      "s1_unrounded": 120.98149309693129,
+    "Centrifugal Pumps": {
+      "equipment_class": "Centrifugal Pumps",
+      "primary_province": "Upper Austria",
+      "active_units": 756,
+      "zero_visit_units": 0,
+      "clean_visits": 6681,
+      "clean_claims": 6280,
+      "fy28_batches": 20,
+      "fy28_clearance_ratio": 0.38,
+      "hist_main_clearance_ratio": 0.95,
+      "hist_median_clearance_ratio": 0.932,
+      "hist_mean_clearance_ratio": 0.825,
+      "rank_by_burden": 3,
+      "tier": "Cede",
+      "tier_label": "Cede (Full Reinsurance)",
+      "s1_golden": 149.3,
+      "s1_unrounded": 149.30275804886563,
       "s1_band": [
-        111.45,
-        124.62
+        144.82,
+        153.79
       ],
-      "s1_probit_at_100": 123.16,
-      "s1_mu": 4.1063,
-      "s1_sigma": 0.4264,
-      "s1_gamma": 0.3421,
-      "s1_arm_obs_tail": [
-        2.01,
-        23.67,
-        263.86
-      ],
-      "s1_direct": 97.33,
-      "s1_pooled_mle": 92.05,
-      "s1_arm_fe": 27.91,
-      "s1_mid_arm": 23.67,
-      "s1_ofs_mean_only": 37.61,
-      "s1_ofs_pooled_gamma": 169.56,
-      "s1_over": 315.38,
-      "s2_golden": 126.62,
-      "s2_unrounded": 126.61965300288442,
+      "s1_q01": 0.00274,
+      "s1_q10": 0.01564,
+      "s1_nu0": 0.00798,
+      "s1_nu1": 0.00851,
+      "s1_nu_ratio": 1.07,
+      "s1_direct": 158.36,
+      "s1_voronoi": 155.28,
+      "s1_locf": 155.75,
+      "s1_obs_win": 160.89,
+      "s1_ctmc_noninf": 155.66,
+      "s1_inv_mult": 158.12,
+      "s1_pooled_ratio": 190.04,
+      "s1_over": 144.4,
+      "f1_2026_obs_pp": 0.9,
+      "f1_2026_pred_pp": 1.5,
+      "s2_golden": 102.07,
+      "s2_unrounded": 102.07207008865649,
       "s2_band": [
-        117.9,
-        131.1
+        93.11,
+        106.1
       ],
-      "s2_mu_eb": 0.0048,
-      "s2_sig_eb": 0.0635,
-      "s2_sig_eps": 1.087,
-      "s2_cycles_n": 531,
-      "s2_corr_y_tau": -0.0167,
-      "s2_twfe_mu": -0.0017,
-      "s2_cal_day_scaled": 125.43,
-      "s2_draft_2026": 98.07,
-      "s2_direct": 109.88,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 5.39,
-      "s2_ofs_unshrunk": 137.44,
-      "s2_over": 237.29,
-      "s3_golden": 345.63,
-      "s3_unrounded": 345.6260898182659,
+      "s2_mu": 3.84,
+      "s2_sig": 0.4746,
+      "s2_gam": 0.2268,
+      "s2_arm_obs_tail": [
+        11.57,
+        38.76,
+        164.87
+      ],
+      "s2_probit_at_85": 106.35,
+      "s2_invgauss": 105.62,
+      "s2_direct": 70.7,
+      "s2_pooled_ic": 67.44,
+      "s2_mid_arm": 38.76,
+      "s2_arm_fe": 46.67,
+      "s2_mean_only": 50.27,
+      "s2_pooled_gamma": 193.18,
+      "s2_additive_lin": 53.84,
+      "s2_additive_nll_penalty": 517.9,
+      "s2_over": 154.17,
+      "s3_golden": 380.7,
+      "s3_unrounded": 380.6988882034481,
       "s3_band": [
-        335.25,
-        358.34
+        369.27,
+        392.12
       ],
-      "s3_c0": -0.452,
-      "s3_c1": 0.5394,
-      "s3_rho": -0.7216,
-      "s3_return_rate": 0.4521,
-      "s3_tier_obs_rates": [
-        149.6,
-        179.29,
-        247.6,
-        281.85
-      ],
-      "s3_direct_cc": 225.44,
-      "s3_aipw_x": 182.7,
-      "s3_aipw_xz": 156.05,
-      "s3_ipw_xz": 158.04,
-      "s3_tier4_only": 281.85,
-      "s3_ofs_pooled_rho": 175.25,
-      "s3_over": 370.18,
-      "w1_loss_nzd_k": 120.98,
-      "w2_loss_nzd_k": 88.63,
-      "w3_loss_nzd_k": 224.66,
-      "total_loss_nzd_k": 434.27,
-      "total_loss_unrounded": 434.2722085808232,
-      "margin_vs_screen_nzd_k": 94.27,
-      "cart_max_dev": 14.64,
-      "f1_2026_rmse_pp": 1.73,
-      "f2_2026_obs_mv": 3.963,
-      "f2_2026_pred_mv": 4.054,
-      "f3_2026_obs_pp": 15.65,
-      "f3_2026_pred_pp": 14.29
+      "s3_direct_hist": 97.16,
+      "s3_class_gam": 54.24,
+      "s3_pooled_load": 85.25,
+      "s3_calendar_ema": 104.54,
+      "s3_cutoff90": 6.22,
+      "s3_over": 748.55,
+      "s3_superseded": 40.39,
+      "w1_loss_eur_k": 82.12,
+      "w2_loss_eur_k": 107.18,
+      "w3_loss_eur_k": 228.42,
+      "total_burden_eur_k": 417.71,
+      "total_burden_unrounded": 417.71152344203426,
+      "margin_vs_retain_eur_k": 152.71,
+      "margin_vs_cede_eur_k": 52.71,
+      "nearest_line_margin_eur_k": 52.71,
+      "cart_min_eur_k": 402.86,
+      "cart_max_eur_k": 430.3,
+      "cart_max_dev_eur_k": 14.85,
+      "margin_to_dev_ratio": 3.55,
+      "margin_to_halfband_ratio": 3.84
     },
-    "TRG-05": {
-      "network_code": "TRG-05",
-      "network_name": "Tauranga",
-      "island": "North Island",
-      "active_rigs_2027": 132,
-      "cadence_operating_days_2027": 64,
-      "draft_cadence_operating_days_2027": 48,
-      "hist_cycle_min_days": 18,
-      "hist_cycle_max_days": 50,
-      "rank_2027": 5,
-      "clears_340k_screen": "NO",
-      "triage_designation": "Routine Monitoring",
-      "s1_golden": 116.32,
-      "s1_unrounded": 116.31525634271212,
+    "Compressor Trains": {
+      "equipment_class": "Compressor Trains",
+      "primary_province": "Carinthia",
+      "active_units": 684,
+      "zero_visit_units": 0,
+      "clean_visits": 5836,
+      "clean_claims": 5860,
+      "fy28_batches": 19,
+      "fy28_clearance_ratio": 0.96,
+      "hist_main_clearance_ratio": 0.38,
+      "hist_median_clearance_ratio": 0.39,
+      "hist_mean_clearance_ratio": 0.442,
+      "rank_by_burden": 6,
+      "tier": "Retain",
+      "tier_label": "Retain (Self-Insure)",
+      "s1_golden": 160.3,
+      "s1_unrounded": 160.29833287893203,
       "s1_band": [
-        107.45,
-        119.81
+        150.59,
+        165.11
       ],
-      "s1_probit_at_100": 116.46,
-      "s1_mu": 4.092,
-      "s1_sigma": 0.43,
-      "s1_gamma": 0.341,
-      "s1_arm_obs_tail": [
-        0.5,
-        24.56,
-        253.11
-      ],
-      "s1_direct": 93.0,
-      "s1_pooled_mle": 88.39,
-      "s1_arm_fe": 27.07,
-      "s1_mid_arm": 24.56,
-      "s1_ofs_mean_only": 35.06,
-      "s1_ofs_pooled_gamma": 164.22,
-      "s1_over": 305.5,
-      "s2_golden": 56.21,
-      "s2_unrounded": 56.21448647655761,
+      "s1_q01": 0.00286,
+      "s1_q10": 0.01496,
+      "s1_nu0": 0.00793,
+      "s1_nu1": 0.00702,
+      "s1_nu_ratio": 0.88,
+      "s1_direct": 144.45,
+      "s1_voronoi": 148.7,
+      "s1_locf": 147.47,
+      "s1_obs_win": 146.25,
+      "s1_ctmc_noninf": 147.79,
+      "s1_inv_mult": 146.75,
+      "s1_pooled_ratio": 180.84,
+      "s1_over": 170.87,
+      "f1_2026_obs_pp": -2.68,
+      "f1_2026_pred_pp": -0.99,
+      "s2_golden": 94.53,
+      "s2_unrounded": 94.52506625076018,
       "s2_band": [
-        28.61,
-        58.2
+        85.95,
+        97.94
       ],
-      "s2_mu_eb": -0.0032,
-      "s2_sig_eb": 0.0515,
-      "s2_sig_eps": 3.385,
-      "s2_cycles_n": 1190,
-      "s2_corr_y_tau": -0.0014,
-      "s2_twfe_mu": -0.0057,
-      "s2_cal_day_scaled": 56.35,
-      "s2_draft_2026": 19.58,
-      "s2_direct": 243.91,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 0.0,
-      "s2_ofs_unshrunk": 254.0,
-      "s2_over": 200.97,
-      "s3_golden": 239.85,
-      "s3_unrounded": 239.85299598109856,
+      "s2_mu": 3.829,
+      "s2_sig": 0.4673,
+      "s2_gam": 0.2176,
+      "s2_arm_obs_tail": [
+        7.69,
+        40.6,
+        142.79
+      ],
+      "s2_probit_at_85": 94.22,
+      "s2_invgauss": 97.93,
+      "s2_direct": 64.33,
+      "s2_pooled_ic": 64.14,
+      "s2_mid_arm": 40.6,
+      "s2_arm_fe": 43.95,
+      "s2_mean_only": 46.6,
+      "s2_pooled_gamma": 187.27,
+      "s2_additive_lin": 49.5,
+      "s2_additive_nll_penalty": 477.5,
+      "s2_over": 144.45,
+      "s3_golden": 40.77,
+      "s3_unrounded": 40.77278330858527,
       "s3_band": [
-        232.65,
-        247.05
+        39.54,
+        42.0
       ],
-      "s3_c0": -0.793,
-      "s3_c1": 0.5234,
-      "s3_rho": 0.2662,
-      "s3_return_rate": 0.4542,
-      "s3_tier_obs_rates": [
-        412.32,
-        373.31,
-        297.79,
-        279.65
-      ],
-      "s3_direct_cc": 328.07,
-      "s3_aipw_x": 291.24,
-      "s3_aipw_xz": 306.38,
-      "s3_ipw_xz": 307.65,
-      "s3_tier4_only": 279.65,
-      "s3_ofs_pooled_rho": 271.56,
-      "s3_over": 541.85,
-      "w1_loss_nzd_k": 116.32,
-      "w2_loss_nzd_k": 39.35,
-      "w3_loss_nzd_k": 155.9,
-      "total_loss_nzd_k": 311.57,
-      "total_loss_unrounded": 311.5698442640165,
-      "margin_vs_screen_nzd_k": -28.43,
-      "cart_max_dev": 29.11,
-      "f1_2026_rmse_pp": 0.66,
-      "f2_2026_obs_mv": 0.0,
-      "f2_2026_pred_mv": 1.466,
-      "f3_2026_obs_pp": -11.59,
-      "f3_2026_pred_pp": -15.4
+      "s3_direct_hist": 296.88,
+      "s3_class_gam": 326.78,
+      "s3_pooled_load": 124.7,
+      "s3_calendar_ema": 113.56,
+      "s3_cutoff90": 40.77,
+      "s3_over": 40.77,
+      "s3_superseded": 333.35,
+      "w1_loss_eur_k": 88.16,
+      "w2_loss_eur_k": 99.25,
+      "w3_loss_eur_k": 24.46,
+      "total_burden_eur_k": 211.88,
+      "total_burden_unrounded": 211.87907263186196,
+      "margin_vs_retain_eur_k": -53.12,
+      "margin_vs_cede_eur_k": -153.12,
+      "nearest_line_margin_eur_k": 53.12,
+      "cart_min_eur_k": 197.4,
+      "cart_max_eur_k": 214.58,
+      "cart_max_dev_eur_k": 14.48,
+      "margin_to_dev_ratio": 3.67,
+      "margin_to_halfband_ratio": 6.18
     },
-    "DUD-06": {
-      "network_code": "DUD-06",
-      "network_name": "Dunedin",
-      "island": "South Island",
-      "active_rigs_2027": 118,
-      "cadence_operating_days_2027": 66,
-      "draft_cadence_operating_days_2027": 60,
-      "hist_cycle_min_days": 22,
-      "hist_cycle_max_days": 97,
-      "rank_2027": 6,
-      "clears_340k_screen": "NO",
-      "triage_designation": "Routine Monitoring",
-      "s1_golden": 119.48,
-      "s1_unrounded": 119.4792394054196,
+    "Pressure Manifolds": {
+      "equipment_class": "Pressure Manifolds",
+      "primary_province": "Vorarlberg",
+      "active_units": 814,
+      "zero_visit_units": 1,
+      "clean_visits": 8296,
+      "clean_claims": 7140,
+      "fy28_batches": 16,
+      "fy28_clearance_ratio": 0.73,
+      "hist_main_clearance_ratio": 0.6,
+      "hist_median_clearance_ratio": 0.622,
+      "hist_mean_clearance_ratio": 0.681,
+      "rank_by_burden": 4,
+      "tier": "Co-Insure",
+      "tier_label": "Co-Insure (50% Quota Share)",
+      "s1_golden": 202.39,
+      "s1_unrounded": 202.39496713477246,
       "s1_band": [
-        111.07,
-        124.75
+        194.5,
+        221.14
       ],
-      "s1_probit_at_100": 117.37,
-      "s1_mu": 4.0931,
-      "s1_sigma": 0.4349,
-      "s1_gamma": 0.3483,
-      "s1_arm_obs_tail": [
-        0.99,
-        21.24,
-        262.74
-      ],
-      "s1_direct": 95.0,
-      "s1_pooled_mle": 90.51,
-      "s1_arm_fe": 27.09,
-      "s1_mid_arm": 21.24,
-      "s1_ofs_mean_only": 35.37,
-      "s1_ofs_pooled_gamma": 163.58,
-      "s1_over": 305.55,
-      "s2_golden": 64.97,
-      "s2_unrounded": 64.96976293040723,
+      "s1_q01": 0.00322,
+      "s1_q10": 0.01269,
+      "s1_nu0": 0.0106,
+      "s1_nu1": 0.00417,
+      "s1_nu_ratio": 0.39,
+      "s1_direct": 90.77,
+      "s1_voronoi": 116.94,
+      "s1_locf": 116.95,
+      "s1_obs_win": 113.87,
+      "s1_ctmc_noninf": 107.87,
+      "s1_inv_mult": 98.5,
+      "s1_pooled_ratio": 134.84,
+      "s1_over": 322.63,
+      "f1_2026_obs_pp": -16.4,
+      "f1_2026_pred_pp": -15.75,
+      "s2_golden": 140.54,
+      "s2_unrounded": 140.53687028272898,
       "s2_band": [
-        57.58,
-        72.97
+        128.3,
+        144.76
       ],
-      "s2_mu_eb": 0.0006,
-      "s2_sig_eb": 0.0526,
-      "s2_sig_eps": 1.145,
-      "s2_cycles_n": 557,
-      "s2_corr_y_tau": -0.0052,
-      "s2_twfe_mu": 0.0009,
-      "s2_cal_day_scaled": 64.84,
-      "s2_draft_2026": 48.76,
-      "s2_direct": 66.97,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 1.19,
-      "s2_ofs_unshrunk": 72.59,
-      "s2_over": 210.31,
-      "s3_golden": 215.31,
-      "s3_unrounded": 215.3136611861004,
+      "s2_mu": 3.8977,
+      "s2_sig": 0.5056,
+      "s2_gam": 0.4512,
+      "s2_arm_obs_tail": [
+        0.0,
+        14.21,
+        331.94
+      ],
+      "s2_probit_at_85": 143.15,
+      "s2_invgauss": 143.63,
+      "s2_direct": 116.25,
+      "s2_pooled_ic": 100.83,
+      "s2_mid_arm": 14.21,
+      "s2_arm_fe": 15.71,
+      "s2_mean_only": 24.77,
+      "s2_pooled_gamma": 126.57,
+      "s2_additive_lin": 52.96,
+      "s2_additive_nll_penalty": 635.8,
+      "s2_over": 228.7,
+      "s3_golden": 102.99,
+      "s3_unrounded": 102.98973728353833,
       "s3_band": [
-        208.85,
-        223.69
+        99.9,
+        106.08
       ],
-      "s3_c0": -0.9002,
-      "s3_c1": 0.5355,
-      "s3_rho": 0.679,
-      "s3_return_rate": 0.4569,
-      "s3_tier_obs_rates": [
-        612.59,
-        447.59,
-        331.56,
-        261.14
-      ],
-      "s3_direct_cc": 380.45,
-      "s3_aipw_x": 341.48,
-      "s3_aipw_xz": 387.68,
-      "s3_ipw_xz": 390.71,
-      "s3_tier4_only": 261.14,
-      "s3_ofs_pooled_rho": 320.02,
-      "s3_over": 593.88,
-      "w1_loss_nzd_k": 119.48,
-      "w2_loss_nzd_k": 45.48,
-      "w3_loss_nzd_k": 139.95,
-      "total_loss_nzd_k": 304.91,
-      "total_loss_unrounded": 304.9119532276699,
-      "margin_vs_screen_nzd_k": -35.09,
-      "cart_max_dev": 14.85,
-      "f1_2026_rmse_pp": 2.05,
-      "f2_2026_obs_mv": 3.66,
-      "f2_2026_pred_mv": 2.902,
-      "f3_2026_obs_pp": -35.2,
-      "f3_2026_pred_pp": -32.01
-    },
-    "NPE-07": {
-      "network_code": "NPE-07",
-      "network_name": "Napier",
-      "island": "North Island",
-      "active_rigs_2027": 128,
-      "cadence_operating_days_2027": 72,
-      "draft_cadence_operating_days_2027": 54,
-      "hist_cycle_min_days": 18,
-      "hist_cycle_max_days": 60,
-      "rank_2027": 4,
-      "clears_340k_screen": "YES",
-      "triage_designation": "Next-in-Line Runner-Up",
-      "s1_golden": 166.18,
-      "s1_unrounded": 166.17960261374154,
-      "s1_band": [
-        150.99,
-        171.17
-      ],
-      "s1_probit_at_100": 165.15,
-      "s1_mu": 4.1738,
-      "s1_sigma": 0.445,
-      "s1_gamma": 0.3284,
-      "s1_arm_obs_tail": [
-        3.34,
-        44.85,
-        311.29
-      ],
-      "s1_direct": 117.67,
-      "s1_pooled_mle": 112.49,
-      "s1_arm_fe": 50.71,
-      "s1_mid_arm": 44.85,
-      "s1_ofs_mean_only": 74.45,
-      "s1_ofs_pooled_gamma": 232.13,
-      "s1_over": 384.18,
-      "s2_golden": 121.15,
-      "s2_unrounded": 121.15345042399406,
-      "s2_band": [
-        116.07,
-        134.43
-      ],
-      "s2_mu_eb": 0.0048,
-      "s2_sig_eb": 0.0621,
-      "s2_sig_eps": 2.124,
-      "s2_cycles_n": 938,
-      "s2_corr_y_tau": 0.0053,
-      "s2_twfe_mu": 0.0106,
-      "s2_cal_day_scaled": 120.54,
-      "s2_draft_2026": 59.39,
-      "s2_direct": 106.12,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 2.17,
-      "s2_ofs_unshrunk": 195.74,
-      "s2_over": 237.29,
-      "s3_golden": 187.08,
-      "s3_unrounded": 187.08372419016024,
-      "s3_band": [
-        181.47,
-        192.7
-      ],
-      "s3_c0": -0.9994,
-      "s3_c1": 0.5119,
-      "s3_rho": 0.2632,
-      "s3_return_rate": 0.4446,
-      "s3_tier_obs_rates": [
-        348.23,
-        277.24,
-        250.28,
-        233.13
-      ],
-      "s3_direct_cc": 267.29,
-      "s3_aipw_x": 232.46,
-      "s3_aipw_xz": 245.66,
-      "s3_ipw_xz": 244.43,
-      "s3_tier4_only": 233.13,
-      "s3_ofs_pooled_rho": 214.65,
-      "s3_over": 494.92,
-      "w1_loss_nzd_k": 166.18,
-      "w2_loss_nzd_k": 84.81,
-      "w3_loss_nzd_k": 121.6,
-      "total_loss_nzd_k": 372.59,
-      "total_loss_unrounded": 372.5914386341415,
-      "margin_vs_screen_nzd_k": 32.59,
-      "cart_max_dev": 17.49,
-      "f1_2026_rmse_pp": 0.67,
-      "f2_2026_obs_mv": 2.078,
-      "f2_2026_pred_mv": 2.175,
-      "f3_2026_obs_pp": -9.02,
-      "f3_2026_pred_pp": -12.99
+      "s3_direct_hist": 128.79,
+      "s3_class_gam": 118.92,
+      "s3_pooled_load": 137.88,
+      "s3_calendar_ema": 129.29,
+      "s3_cutoff90": 22.69,
+      "s3_over": 202.31,
+      "s3_superseded": 166.8,
+      "w1_loss_eur_k": 111.32,
+      "w2_loss_eur_k": 147.56,
+      "w3_loss_eur_k": 61.79,
+      "total_burden_eur_k": 320.67,
+      "total_burden_unrounded": 320.6747880911133,
+      "margin_vs_retain_eur_k": 55.67,
+      "margin_vs_cede_eur_k": -44.33,
+      "nearest_line_margin_eur_k": 44.33,
+      "cart_min_eur_k": 302.08,
+      "cart_max_eur_k": 335.45,
+      "cart_max_dev_eur_k": 18.59,
+      "margin_to_dev_ratio": 2.38,
+      "margin_to_halfband_ratio": 2.66
     }
   },
-  "triage_table": [
-    {
-      "network_code": "AKL-01",
-      "network_name": "Auckland",
-      "island": "North Island",
-      "active_rigs_2027": 198,
-      "cadence_operating_days_2027": 62,
-      "draft_cadence_operating_days_2027": 56,
-      "hist_cycle_min_days": 23,
-      "hist_cycle_max_days": 96,
-      "rank_2027": 1,
-      "clears_340k_screen": "YES",
-      "triage_designation": "Priority Intervention (2027)",
-      "s1_golden": 303.02,
-      "s1_unrounded": 303.02493962010567,
-      "s1_band": [
-        290.59,
-        312.12
-      ],
-      "s1_probit_at_100": 301.58,
-      "s1_mu": 4.3084,
-      "s1_sigma": 0.5755,
-      "s1_gamma": 0.5571,
-      "s1_arm_obs_tail": [
-        0.0,
-        25.05,
-        672.0
-      ],
-      "s1_direct": 232.67,
-      "s1_pooled_mle": 196.66,
-      "s1_arm_fe": 32.32,
-      "s1_mid_arm": 25.05,
-      "s1_ofs_mean_only": 122.0,
-      "s1_ofs_pooled_gamma": 229.69,
-      "s1_over": 392.93,
-      "s2_golden": 63.45,
-      "s2_unrounded": 63.4476078460742,
-      "s2_band": [
-        51.95,
-        69.97
-      ],
-      "s2_mu_eb": 0.0059,
-      "s2_sig_eb": 0.0552,
-      "s2_sig_eps": 1.147,
-      "s2_cycles_n": 562,
-      "s2_corr_y_tau": 0.0056,
-      "s2_twfe_mu": 0.0062,
-      "s2_cal_day_scaled": 62.64,
-      "s2_draft_2026": 46.49,
-      "s2_direct": 75.18,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 1.21,
-      "s2_ofs_unshrunk": 62.64,
-      "s2_over": 191.45,
-      "s3_golden": 172.39,
-      "s3_unrounded": 172.3877278464519,
-      "s3_band": [
-        157.52,
-        177.56
-      ],
-      "s3_c0": -1.0504,
-      "s3_c1": 0.4954,
-      "s3_rho": -0.316,
-      "s3_return_rate": 0.458,
-      "s3_tier_obs_rates": [
-        136.3,
-        152.87,
-        140.67,
-        159.97
-      ],
-      "s3_direct_cc": 148.29,
-      "s3_aipw_x": 124.6,
-      "s3_aipw_xz": 115.43,
-      "s3_ipw_xz": 116.29,
-      "s3_tier4_only": 159.97,
-      "s3_ofs_pooled_rho": 115.39,
-      "s3_over": 322.02,
-      "w1_loss_nzd_k": 303.02,
-      "w2_loss_nzd_k": 44.41,
-      "w3_loss_nzd_k": 112.05,
-      "total_loss_nzd_k": 459.49,
-      "total_loss_unrounded": 459.4902882125514,
-      "margin_vs_screen_nzd_k": 119.49,
-      "cart_max_dev": 28.37,
-      "f1_2026_rmse_pp": 1.9,
-      "f2_2026_obs_mv": 2.973,
-      "f2_2026_pred_mv": 3.325,
-      "f3_2026_obs_pp": 2.72,
-      "f3_2026_pred_pp": 2.52
-    },
-    {
-      "network_code": "WLG-02",
-      "network_name": "Wellington",
-      "island": "North Island",
-      "active_rigs_2027": 164,
-      "cadence_operating_days_2027": 88,
-      "draft_cadence_operating_days_2027": 52,
-      "hist_cycle_min_days": 18,
-      "hist_cycle_max_days": 96,
-      "rank_2027": 2,
-      "clears_340k_screen": "YES",
-      "triage_designation": "Priority Intervention (2027)",
-      "s1_golden": 118.56,
-      "s1_unrounded": 118.56300584929824,
-      "s1_band": [
-        108.52,
-        122.12
-      ],
-      "s1_probit_at_100": 120.99,
-      "s1_mu": 4.0959,
-      "s1_sigma": 0.4307,
-      "s1_gamma": 0.3389,
-      "s1_arm_obs_tail": [
-        1.51,
-        30.89,
-        242.99
-      ],
-      "s1_direct": 93.0,
-      "s1_pooled_mle": 90.43,
-      "s1_arm_fe": 28.3,
-      "s1_mid_arm": 30.89,
-      "s1_ofs_mean_only": 36.86,
-      "s1_ofs_pooled_gamma": 167.6,
-      "s1_over": 309.84,
-      "s2_golden": 301.59,
-      "s2_unrounded": 301.5882591486866,
-      "s2_band": [
-        292.54,
-        311.04
-      ],
-      "s2_mu_eb": 0.0021,
-      "s2_sig_eb": 0.0933,
-      "s2_sig_eps": 0.796,
-      "s2_cycles_n": 733,
-      "s2_corr_y_tau": -0.0099,
-      "s2_twfe_mu": 0.0004,
-      "s2_cal_day_scaled": 299.24,
-      "s2_draft_2026": 141.54,
-      "s2_direct": 122.03,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 45.76,
-      "s2_ofs_unshrunk": 311.08,
-      "s2_over": 301.58,
-      "s3_golden": 182.59,
-      "s3_unrounded": 182.59323464597963,
-      "s3_band": [
-        169.26,
-        197.05
-      ],
-      "s3_c0": -1.0283,
-      "s3_c1": 0.5242,
-      "s3_rho": -0.3053,
-      "s3_return_rate": 0.4538,
-      "s3_tier_obs_rates": [
-        152.7,
-        149.6,
-        172.74,
-        176.88
-      ],
-      "s3_direct_cc": 165.26,
-      "s3_aipw_x": 135.6,
-      "s3_aipw_xz": 126.37,
-      "s3_ipw_xz": 125.89,
-      "s3_tier4_only": 176.88,
-      "s3_ofs_pooled_rho": 126.52,
-      "s3_over": 337.12,
-      "w1_loss_nzd_k": 118.56,
-      "w2_loss_nzd_k": 211.11,
-      "w3_loss_nzd_k": 118.69,
-      "total_loss_nzd_k": 448.36,
-      "total_loss_unrounded": 448.36038977326564,
-      "margin_vs_screen_nzd_k": 108.36,
-      "cart_max_dev": 19.86,
-      "f1_2026_rmse_pp": 0.97,
-      "f2_2026_obs_mv": 4.283,
-      "f2_2026_pred_mv": 4.403,
-      "f3_2026_obs_pp": 1.38,
-      "f3_2026_pred_pp": 1.83
-    },
-    {
-      "network_code": "HLZ-04",
-      "network_name": "Hamilton",
-      "island": "North Island",
-      "active_rigs_2027": 146,
-      "cadence_operating_days_2027": 72,
-      "draft_cadence_operating_days_2027": 64,
-      "hist_cycle_min_days": 23,
-      "hist_cycle_max_days": 101,
-      "rank_2027": 3,
-      "clears_340k_screen": "YES",
-      "triage_designation": "Priority Intervention (2027)",
-      "s1_golden": 120.98,
-      "s1_unrounded": 120.98149309693129,
-      "s1_band": [
-        111.45,
-        124.62
-      ],
-      "s1_probit_at_100": 123.16,
-      "s1_mu": 4.1063,
-      "s1_sigma": 0.4264,
-      "s1_gamma": 0.3421,
-      "s1_arm_obs_tail": [
-        2.01,
-        23.67,
-        263.86
-      ],
-      "s1_direct": 97.33,
-      "s1_pooled_mle": 92.05,
-      "s1_arm_fe": 27.91,
-      "s1_mid_arm": 23.67,
-      "s1_ofs_mean_only": 37.61,
-      "s1_ofs_pooled_gamma": 169.56,
-      "s1_over": 315.38,
-      "s2_golden": 126.62,
-      "s2_unrounded": 126.61965300288442,
-      "s2_band": [
-        117.9,
-        131.1
-      ],
-      "s2_mu_eb": 0.0048,
-      "s2_sig_eb": 0.0635,
-      "s2_sig_eps": 1.087,
-      "s2_cycles_n": 531,
-      "s2_corr_y_tau": -0.0167,
-      "s2_twfe_mu": -0.0017,
-      "s2_cal_day_scaled": 125.43,
-      "s2_draft_2026": 98.07,
-      "s2_direct": 109.88,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 5.39,
-      "s2_ofs_unshrunk": 137.44,
-      "s2_over": 237.29,
-      "s3_golden": 345.63,
-      "s3_unrounded": 345.6260898182659,
-      "s3_band": [
-        335.25,
-        358.34
-      ],
-      "s3_c0": -0.452,
-      "s3_c1": 0.5394,
-      "s3_rho": -0.7216,
-      "s3_return_rate": 0.4521,
-      "s3_tier_obs_rates": [
-        149.6,
-        179.29,
-        247.6,
-        281.85
-      ],
-      "s3_direct_cc": 225.44,
-      "s3_aipw_x": 182.7,
-      "s3_aipw_xz": 156.05,
-      "s3_ipw_xz": 158.04,
-      "s3_tier4_only": 281.85,
-      "s3_ofs_pooled_rho": 175.25,
-      "s3_over": 370.18,
-      "w1_loss_nzd_k": 120.98,
-      "w2_loss_nzd_k": 88.63,
-      "w3_loss_nzd_k": 224.66,
-      "total_loss_nzd_k": 434.27,
-      "total_loss_unrounded": 434.2722085808232,
-      "margin_vs_screen_nzd_k": 94.27,
-      "cart_max_dev": 14.64,
-      "f1_2026_rmse_pp": 1.73,
-      "f2_2026_obs_mv": 3.963,
-      "f2_2026_pred_mv": 4.054,
-      "f3_2026_obs_pp": 15.65,
-      "f3_2026_pred_pp": 14.29
-    },
-    {
-      "network_code": "NPE-07",
-      "network_name": "Napier",
-      "island": "North Island",
-      "active_rigs_2027": 128,
-      "cadence_operating_days_2027": 72,
-      "draft_cadence_operating_days_2027": 54,
-      "hist_cycle_min_days": 18,
-      "hist_cycle_max_days": 60,
-      "rank_2027": 4,
-      "clears_340k_screen": "YES",
-      "triage_designation": "Next-in-Line Runner-Up",
-      "s1_golden": 166.18,
-      "s1_unrounded": 166.17960261374154,
-      "s1_band": [
-        150.99,
-        171.17
-      ],
-      "s1_probit_at_100": 165.15,
-      "s1_mu": 4.1738,
-      "s1_sigma": 0.445,
-      "s1_gamma": 0.3284,
-      "s1_arm_obs_tail": [
-        3.34,
-        44.85,
-        311.29
-      ],
-      "s1_direct": 117.67,
-      "s1_pooled_mle": 112.49,
-      "s1_arm_fe": 50.71,
-      "s1_mid_arm": 44.85,
-      "s1_ofs_mean_only": 74.45,
-      "s1_ofs_pooled_gamma": 232.13,
-      "s1_over": 384.18,
-      "s2_golden": 121.15,
-      "s2_unrounded": 121.15345042399406,
-      "s2_band": [
-        116.07,
-        134.43
-      ],
-      "s2_mu_eb": 0.0048,
-      "s2_sig_eb": 0.0621,
-      "s2_sig_eps": 2.124,
-      "s2_cycles_n": 938,
-      "s2_corr_y_tau": 0.0053,
-      "s2_twfe_mu": 0.0106,
-      "s2_cal_day_scaled": 120.54,
-      "s2_draft_2026": 59.39,
-      "s2_direct": 106.12,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 2.17,
-      "s2_ofs_unshrunk": 195.74,
-      "s2_over": 237.29,
-      "s3_golden": 187.08,
-      "s3_unrounded": 187.08372419016024,
-      "s3_band": [
-        181.47,
-        192.7
-      ],
-      "s3_c0": -0.9994,
-      "s3_c1": 0.5119,
-      "s3_rho": 0.2632,
-      "s3_return_rate": 0.4446,
-      "s3_tier_obs_rates": [
-        348.23,
-        277.24,
-        250.28,
-        233.13
-      ],
-      "s3_direct_cc": 267.29,
-      "s3_aipw_x": 232.46,
-      "s3_aipw_xz": 245.66,
-      "s3_ipw_xz": 244.43,
-      "s3_tier4_only": 233.13,
-      "s3_ofs_pooled_rho": 214.65,
-      "s3_over": 494.92,
-      "w1_loss_nzd_k": 166.18,
-      "w2_loss_nzd_k": 84.81,
-      "w3_loss_nzd_k": 121.6,
-      "total_loss_nzd_k": 372.59,
-      "total_loss_unrounded": 372.5914386341415,
-      "margin_vs_screen_nzd_k": 32.59,
-      "cart_max_dev": 17.49,
-      "f1_2026_rmse_pp": 0.67,
-      "f2_2026_obs_mv": 2.078,
-      "f2_2026_pred_mv": 2.175,
-      "f3_2026_obs_pp": -9.02,
-      "f3_2026_pred_pp": -12.99
-    },
-    {
-      "network_code": "TRG-05",
-      "network_name": "Tauranga",
-      "island": "North Island",
-      "active_rigs_2027": 132,
-      "cadence_operating_days_2027": 64,
-      "draft_cadence_operating_days_2027": 48,
-      "hist_cycle_min_days": 18,
-      "hist_cycle_max_days": 50,
-      "rank_2027": 5,
-      "clears_340k_screen": "NO",
-      "triage_designation": "Routine Monitoring",
-      "s1_golden": 116.32,
-      "s1_unrounded": 116.31525634271212,
-      "s1_band": [
-        107.45,
-        119.81
-      ],
-      "s1_probit_at_100": 116.46,
-      "s1_mu": 4.092,
-      "s1_sigma": 0.43,
-      "s1_gamma": 0.341,
-      "s1_arm_obs_tail": [
-        0.5,
-        24.56,
-        253.11
-      ],
-      "s1_direct": 93.0,
-      "s1_pooled_mle": 88.39,
-      "s1_arm_fe": 27.07,
-      "s1_mid_arm": 24.56,
-      "s1_ofs_mean_only": 35.06,
-      "s1_ofs_pooled_gamma": 164.22,
-      "s1_over": 305.5,
-      "s2_golden": 56.21,
-      "s2_unrounded": 56.21448647655761,
-      "s2_band": [
-        28.61,
-        58.2
-      ],
-      "s2_mu_eb": -0.0032,
-      "s2_sig_eb": 0.0515,
-      "s2_sig_eps": 3.385,
-      "s2_cycles_n": 1190,
-      "s2_corr_y_tau": -0.0014,
-      "s2_twfe_mu": -0.0057,
-      "s2_cal_day_scaled": 56.35,
-      "s2_draft_2026": 19.58,
-      "s2_direct": 243.91,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 0.0,
-      "s2_ofs_unshrunk": 254.0,
-      "s2_over": 200.97,
-      "s3_golden": 239.85,
-      "s3_unrounded": 239.85299598109856,
-      "s3_band": [
-        232.65,
-        247.05
-      ],
-      "s3_c0": -0.793,
-      "s3_c1": 0.5234,
-      "s3_rho": 0.2662,
-      "s3_return_rate": 0.4542,
-      "s3_tier_obs_rates": [
-        412.32,
-        373.31,
-        297.79,
-        279.65
-      ],
-      "s3_direct_cc": 328.07,
-      "s3_aipw_x": 291.24,
-      "s3_aipw_xz": 306.38,
-      "s3_ipw_xz": 307.65,
-      "s3_tier4_only": 279.65,
-      "s3_ofs_pooled_rho": 271.56,
-      "s3_over": 541.85,
-      "w1_loss_nzd_k": 116.32,
-      "w2_loss_nzd_k": 39.35,
-      "w3_loss_nzd_k": 155.9,
-      "total_loss_nzd_k": 311.57,
-      "total_loss_unrounded": 311.5698442640165,
-      "margin_vs_screen_nzd_k": -28.43,
-      "cart_max_dev": 29.11,
-      "f1_2026_rmse_pp": 0.66,
-      "f2_2026_obs_mv": 0.0,
-      "f2_2026_pred_mv": 1.466,
-      "f3_2026_obs_pp": -11.59,
-      "f3_2026_pred_pp": -15.4
-    },
-    {
-      "network_code": "DUD-06",
-      "network_name": "Dunedin",
-      "island": "South Island",
-      "active_rigs_2027": 118,
-      "cadence_operating_days_2027": 66,
-      "draft_cadence_operating_days_2027": 60,
-      "hist_cycle_min_days": 22,
-      "hist_cycle_max_days": 97,
-      "rank_2027": 6,
-      "clears_340k_screen": "NO",
-      "triage_designation": "Routine Monitoring",
-      "s1_golden": 119.48,
-      "s1_unrounded": 119.4792394054196,
-      "s1_band": [
-        111.07,
-        124.75
-      ],
-      "s1_probit_at_100": 117.37,
-      "s1_mu": 4.0931,
-      "s1_sigma": 0.4349,
-      "s1_gamma": 0.3483,
-      "s1_arm_obs_tail": [
-        0.99,
-        21.24,
-        262.74
-      ],
-      "s1_direct": 95.0,
-      "s1_pooled_mle": 90.51,
-      "s1_arm_fe": 27.09,
-      "s1_mid_arm": 21.24,
-      "s1_ofs_mean_only": 35.37,
-      "s1_ofs_pooled_gamma": 163.58,
-      "s1_over": 305.55,
-      "s2_golden": 64.97,
-      "s2_unrounded": 64.96976293040723,
-      "s2_band": [
-        57.58,
-        72.97
-      ],
-      "s2_mu_eb": 0.0006,
-      "s2_sig_eb": 0.0526,
-      "s2_sig_eps": 1.145,
-      "s2_cycles_n": 557,
-      "s2_corr_y_tau": -0.0052,
-      "s2_twfe_mu": 0.0009,
-      "s2_cal_day_scaled": 64.84,
-      "s2_draft_2026": 48.76,
-      "s2_direct": 66.97,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 1.19,
-      "s2_ofs_unshrunk": 72.59,
-      "s2_over": 210.31,
-      "s3_golden": 215.31,
-      "s3_unrounded": 215.3136611861004,
-      "s3_band": [
-        208.85,
-        223.69
-      ],
-      "s3_c0": -0.9002,
-      "s3_c1": 0.5355,
-      "s3_rho": 0.679,
-      "s3_return_rate": 0.4569,
-      "s3_tier_obs_rates": [
-        612.59,
-        447.59,
-        331.56,
-        261.14
-      ],
-      "s3_direct_cc": 380.45,
-      "s3_aipw_x": 341.48,
-      "s3_aipw_xz": 387.68,
-      "s3_ipw_xz": 390.71,
-      "s3_tier4_only": 261.14,
-      "s3_ofs_pooled_rho": 320.02,
-      "s3_over": 593.88,
-      "w1_loss_nzd_k": 119.48,
-      "w2_loss_nzd_k": 45.48,
-      "w3_loss_nzd_k": 139.95,
-      "total_loss_nzd_k": 304.91,
-      "total_loss_unrounded": 304.9119532276699,
-      "margin_vs_screen_nzd_k": -35.09,
-      "cart_max_dev": 14.85,
-      "f1_2026_rmse_pp": 2.05,
-      "f2_2026_obs_mv": 3.66,
-      "f2_2026_pred_mv": 2.902,
-      "f3_2026_obs_pp": -35.2,
-      "f3_2026_pred_pp": -32.01
-    },
-    {
-      "network_code": "CHC-03",
-      "network_name": "Christchurch",
-      "island": "South Island",
-      "active_rigs_2027": 214,
-      "cadence_operating_days_2027": 72,
-      "draft_cadence_operating_days_2027": 66,
-      "hist_cycle_min_days": 26,
-      "hist_cycle_max_days": 102,
-      "rank_2027": 7,
-      "clears_340k_screen": "NO",
-      "triage_designation": "Routine Monitoring",
-      "s1_golden": 25.08,
-      "s1_unrounded": 25.0805398362115,
-      "s1_band": [
-        11.21,
-        26.54
-      ],
-      "s1_probit_at_100": 19.37,
-      "s1_mu": 4.0294,
-      "s1_sigma": 0.294,
-      "s1_gamma": 0.5982,
-      "s1_arm_obs_tail": [
-        0.0,
-        0.0,
-        600.0
-      ],
-      "s1_direct": 201.5,
-      "s1_pooled_mle": 127.31,
-      "s1_arm_fe": 0.0,
-      "s1_mid_arm": 0.0,
-      "s1_ofs_mean_only": 0.0,
-      "s1_ofs_pooled_gamma": 42.8,
-      "s1_over": 50.28,
-      "s2_golden": 111.68,
-      "s2_unrounded": 111.68492217078696,
-      "s2_band": [
-        108.33,
-        121.82
-      ],
-      "s2_mu_eb": 0.003,
-      "s2_sig_eb": 0.0599,
-      "s2_sig_eps": 1.146,
-      "s2_cycles_n": 540,
-      "s2_corr_y_tau": -0.019,
-      "s2_twfe_mu": 0.0006,
-      "s2_cal_day_scaled": 110.73,
-      "s2_draft_2026": 91.54,
-      "s2_direct": 102.88,
-      "s2_twfe": 0.0,
-      "s2_per_rig_reml": 3.66,
-      "s2_ofs_unshrunk": 117.43,
-      "s2_over": 237.29,
-      "s3_golden": 299.92,
-      "s3_unrounded": 299.9169259500536,
-      "s3_band": [
-        290.13,
-        308.92
-      ],
-      "s3_c0": -0.6078,
-      "s3_c1": 0.5408,
-      "s3_rho": 0.2146,
-      "s3_return_rate": 0.4573,
-      "s3_tier_obs_rates": [
-        476.9,
-        417.46,
-        381.79,
-        330.12
-      ],
-      "s3_direct_cc": 390.49,
-      "s3_aipw_x": 346.51,
-      "s3_aipw_xz": 358.71,
-      "s3_ipw_xz": 358.99,
-      "s3_tier4_only": 330.12,
-      "s3_ofs_pooled_rho": 325.61,
-      "s3_over": 591.55,
-      "w1_loss_nzd_k": 25.08,
-      "w2_loss_nzd_k": 78.18,
-      "w3_loss_nzd_k": 194.95,
-      "total_loss_nzd_k": 298.21,
-      "total_loss_unrounded": 298.2059872232972,
-      "margin_vs_screen_nzd_k": -41.79,
-      "cart_max_dev": 19.27,
-      "f1_2026_rmse_pp": 1.91,
-      "f2_2026_obs_mv": 3.538,
-      "f2_2026_pred_mv": 3.789,
-      "f3_2026_obs_pp": -14.68,
-      "f3_2026_pred_pp": -15.14
-    }
-  ],
   "variants_s1": {
-    "ln_joint_mle": {
-      "AKL-01": 303.02,
-      "WLG-02": 118.56,
-      "CHC-03": 25.08,
-      "HLZ-04": 120.98,
-      "TRG-05": 116.32,
-      "DUD-06": 119.48,
-      "NPE-07": 166.18
+    "mmpp_stationary": {
+      "Hydraulic Actuators": 405.05,
+      "Switchgear Breakers": 102.04,
+      "Cryogenic Valves": 130.96,
+      "Optical Encoders": 184.54,
+      "Centrifugal Pumps": 149.3,
+      "Compressor Trains": 160.3,
+      "Pressure Manifolds": 202.39
     },
-    "ll_joint_mle": {
-      "AKL-01": 291.33,
-      "WLG-02": 109.12,
-      "CHC-03": 18.38,
-      "HLZ-04": 112.02,
-      "TRG-05": 107.92,
-      "DUD-06": 111.7,
-      "NPE-07": 151.86
+    "mmpp_free_p0": {
+      "Hydraulic Actuators": 406.7,
+      "Switchgear Breakers": 103.64,
+      "Cryogenic Valves": 129.93,
+      "Optical Encoders": 186.89,
+      "Centrifugal Pumps": 152.77,
+      "Compressor Trains": 163.29,
+      "Pressure Manifolds": 205.25
     },
-    "t12_joint_mle": {
-      "AKL-01": 297.0,
-      "WLG-02": 111.82,
-      "CHC-03": 20.08,
-      "HLZ-04": 114.54,
-      "TRG-05": 110.35,
-      "DUD-06": 113.94,
-      "NPE-07": 156.99
+    "mmpp_l2_005": {
+      "Hydraulic Actuators": 405.03,
+      "Switchgear Breakers": 102.11,
+      "Cryogenic Valves": 131.03,
+      "Optical Encoders": 184.59,
+      "Centrifugal Pumps": 149.37,
+      "Compressor Trains": 160.37,
+      "Pressure Manifolds": 202.42
     },
-    "t20_joint_mle": {
-      "AKL-01": 299.45,
-      "WLG-02": 114.1,
-      "CHC-03": 21.89,
-      "HLZ-04": 116.73,
-      "TRG-05": 112.38,
-      "DUD-06": 115.8,
-      "NPE-07": 160.36
+    "mmpp_l2_015": {
+      "Hydraulic Actuators": 404.99,
+      "Switchgear Breakers": 102.25,
+      "Cryogenic Valves": 131.17,
+      "Optical Encoders": 184.69,
+      "Centrifugal Pumps": 149.49,
+      "Compressor Trains": 160.5,
+      "Pressure Manifolds": 202.47
     },
-    "min_chi2_ln": {
-      "AKL-01": 302.93,
-      "WLG-02": 119.05,
-      "CHC-03": 25.84,
-      "HLZ-04": 121.91,
-      "TRG-05": 116.44,
-      "DUD-06": 119.82,
-      "NPE-07": 166.34
+    "mmpp_grid_1d": {
+      "Hydraulic Actuators": 404.91,
+      "Switchgear Breakers": 102.13,
+      "Cryogenic Valves": 130.93,
+      "Optical Encoders": 184.6,
+      "Centrifugal Pumps": 149.28,
+      "Compressor Trains": 160.31,
+      "Pressure Manifolds": 202.3
     },
-    "wls_prop_ln": {
-      "AKL-01": 305.93,
-      "WLG-02": 117.18,
-      "CHC-03": 25.04,
-      "HLZ-04": 119.85,
-      "TRG-05": 115.03,
-      "DUD-06": 124.12,
-      "NPE-07": 159.77
+    "mmpp_grid_3d": {
+      "Hydraulic Actuators": 404.19,
+      "Switchgear Breakers": 102.58,
+      "Cryogenic Valves": 130.8,
+      "Optical Encoders": 184.55,
+      "Centrifugal Pumps": 149.29,
+      "Compressor Trains": 160.54,
+      "Pressure Manifolds": 201.45
     },
-    "two_step_arm_inv": {
-      "AKL-01": 303.43,
-      "WLG-02": 118.47,
-      "CHC-03": 11.91,
-      "HLZ-04": 120.92,
-      "TRG-05": 116.34,
-      "DUD-06": 119.5,
-      "NPE-07": 166.2
+    "mmpp_grid_7d": {
+      "Hydraulic Actuators": 400.37,
+      "Switchgear Breakers": 104.09,
+      "Cryogenic Valves": 130.73,
+      "Optical Encoders": 184.57,
+      "Centrifugal Pumps": 149.73,
+      "Compressor Trains": 160.15,
+      "Pressure Manifolds": 200.11
     },
-    "outer_arms_ln": {
-      "AKL-01": 301.09,
-      "WLG-02": 112.7,
-      "CHC-03": 21.89,
-      "HLZ-04": 123.33,
-      "TRG-05": 117.19,
-      "DUD-06": 120.35,
-      "NPE-07": 169.32
+    "mmpp_sub_2425": {
+      "Hydraulic Actuators": 406.16,
+      "Switchgear Breakers": 102.93,
+      "Cryogenic Valves": 135.45,
+      "Optical Encoders": 173.31,
+      "Centrifugal Pumps": 149.99,
+      "Compressor Trains": 150.6,
+      "Pressure Manifolds": 194.5
     },
-    "ln_5brk_collapse": {
-      "AKL-01": 300.63,
-      "WLG-02": 119.05,
-      "CHC-03": 25.07,
-      "HLZ-04": 121.11,
-      "TRG-05": 116.36,
-      "DUD-06": 119.54,
-      "NPE-07": 164.73
+    "mmpp_sub_2526": {
+      "Hydraulic Actuators": 391.53,
+      "Switchgear Breakers": 101.61,
+      "Cryogenic Valves": 122.84,
+      "Optical Encoders": 196.59,
+      "Centrifugal Pumps": 153.66,
+      "Compressor Trains": 156.48,
+      "Pressure Manifolds": 221.13
     },
-    "ln_2025_2026": {
-      "AKL-01": 302.97,
-      "WLG-02": 121.03,
-      "CHC-03": 25.11,
-      "HLZ-04": 122.76,
-      "TRG-05": 116.78,
-      "DUD-06": 118.53,
-      "NPE-07": 159.02
+    "mmpp_burn_90d": {
+      "Hydraulic Actuators": 407.13,
+      "Switchgear Breakers": 103.14,
+      "Cryogenic Valves": 128.9,
+      "Optical Encoders": 181.95,
+      "Centrifugal Pumps": 148.86,
+      "Compressor Trains": 161.19,
+      "Pressure Manifolds": 202.57
     },
-    "t20_2025_2026": {
-      "AKL-01": 299.45,
-      "WLG-02": 116.23,
-      "CHC-03": 21.67,
-      "HLZ-04": 118.58,
-      "TRG-05": 112.77,
-      "DUD-06": 115.24,
-      "NPE-07": 152.94
+    "mmpp_trim_98": {
+      "Hydraulic Actuators": 402.62,
+      "Switchgear Breakers": 103.11,
+      "Cryogenic Valves": 131.01,
+      "Optical Encoders": 184.21,
+      "Centrifugal Pumps": 147.51,
+      "Compressor Trains": 158.17,
+      "Pressure Manifolds": 198.12
     },
-    "ln_2024_2025": {
-      "AKL-01": 304.31,
-      "WLG-02": 115.2,
-      "CHC-03": 23.79,
-      "HLZ-04": 119.02,
-      "TRG-05": 113.84,
-      "DUD-06": 120.88,
-      "NPE-07": 165.12
+    "mmpp_burn60_freep0": {
+      "Hydraulic Actuators": 409.32,
+      "Switchgear Breakers": 104.15,
+      "Cryogenic Valves": 128.25,
+      "Optical Encoders": 183.3,
+      "Centrifugal Pumps": 151.01,
+      "Compressor Trains": 161.73,
+      "Pressure Manifolds": 208.51
     }
   },
   "variants_s2": {
-    "cycle_eb_ols": {
-      "AKL-01": 63.45,
-      "WLG-02": 301.59,
-      "CHC-03": 111.68,
-      "HLZ-04": 126.62,
-      "TRG-05": 56.21,
-      "DUD-06": 64.97,
-      "NPE-07": 121.15
+    "ln_joint_mle": {
+      "Hydraulic Actuators": 138.45,
+      "Switchgear Breakers": 94.95,
+      "Cryogenic Valves": 320.62,
+      "Optical Encoders": 38.16,
+      "Centrifugal Pumps": 102.07,
+      "Compressor Trains": 94.53,
+      "Pressure Manifolds": 140.54
     },
-    "cycle_reml_mle": {
-      "AKL-01": 59.1,
-      "WLG-02": 306.76,
-      "CHC-03": 113.09,
-      "HLZ-04": 129.35,
-      "TRG-05": 56.85,
-      "DUD-06": 65.8,
-      "NPE-07": 125.07
+    "t12_joint_mle": {
+      "Hydraulic Actuators": 130.19,
+      "Switchgear Breakers": 89.95,
+      "Cryogenic Valves": 301.85,
+      "Optical Encoders": 32.28,
+      "Centrifugal Pumps": 96.29,
+      "Compressor Trains": 88.93,
+      "Pressure Manifolds": 132.85
     },
-    "mom_tau2_wls": {
-      "AKL-01": 69.15,
-      "WLG-02": 302.59,
-      "CHC-03": 111.37,
-      "HLZ-04": 118.51,
-      "TRG-05": 29.96,
-      "DUD-06": 58.28,
-      "NPE-07": 116.9
+    "t20_joint_mle": {
+      "Hydraulic Actuators": 133.18,
+      "Switchgear Breakers": 91.64,
+      "Cryogenic Valves": 309.75,
+      "Optical Encoders": 34.11,
+      "Centrifugal Pumps": 98.27,
+      "Compressor Trains": 90.84,
+      "Pressure Manifolds": 135.72
     },
-    "reset_jump_var": {
-      "AKL-01": 65.24,
-      "WLG-02": 297.9,
-      "CHC-03": 112.03,
-      "HLZ-04": 126.39,
-      "TRG-05": 30.68,
-      "DUD-06": 66.0,
-      "NPE-07": 120.04
+    "ll_joint_mle": {
+      "Hydraulic Actuators": 125.12,
+      "Switchgear Breakers": 87.3,
+      "Cryogenic Valves": 284.79,
+      "Optical Encoders": 32.97,
+      "Centrifugal Pumps": 93.12,
+      "Compressor Trains": 85.95,
+      "Pressure Manifolds": 128.31
     },
-    "cycle_pm_eb": {
-      "AKL-01": 58.75,
-      "WLG-02": 307.26,
-      "CHC-03": 113.11,
-      "HLZ-04": 129.64,
-      "TRG-05": 55.69,
-      "DUD-06": 66.26,
-      "NPE-07": 129.01
+    "min_chi2_ln": {
+      "Hydraulic Actuators": 138.94,
+      "Switchgear Breakers": 95.72,
+      "Cryogenic Valves": 320.95,
+      "Optical Encoders": 38.53,
+      "Centrifugal Pumps": 102.46,
+      "Compressor Trains": 95.18,
+      "Pressure Manifolds": 141.24
     },
-    "cycle_unw_eb": {
-      "AKL-01": 58.07,
-      "WLG-02": 307.52,
-      "CHC-03": 112.81,
-      "HLZ-04": 129.58,
-      "TRG-05": 46.42,
-      "DUD-06": 67.31,
-      "NPE-07": 133.59
+    "huber_ln": {
+      "Hydraulic Actuators": 140.49,
+      "Switchgear Breakers": 95.25,
+      "Cryogenic Valves": 322.59,
+      "Optical Encoders": 31.15,
+      "Centrifugal Pumps": 105.08,
+      "Compressor Trains": 95.23,
+      "Pressure Manifolds": 143.63
     },
-    "cycle_eb_min12": {
-      "AKL-01": 63.42,
-      "WLG-02": 301.58,
-      "CHC-03": 111.68,
-      "HLZ-04": 126.65,
-      "TRG-05": 55.82,
-      "DUD-06": 64.97,
-      "NPE-07": 121.26
+    "twostep_wls": {
+      "Hydraulic Actuators": 138.28,
+      "Switchgear Breakers": 94.81,
+      "Cryogenic Valves": 321.79,
+      "Optical Encoders": 40.62,
+      "Centrifugal Pumps": 101.79,
+      "Compressor Trains": 94.47,
+      "Pressure Manifolds": 141.42
     },
-    "cycle_reml_min12": {
-      "AKL-01": 58.89,
-      "WLG-02": 306.47,
-      "CHC-03": 113.09,
-      "HLZ-04": 129.78,
-      "TRG-05": 56.77,
-      "DUD-06": 65.78,
-      "NPE-07": 125.22
+    "twostep_ols": {
+      "Hydraulic Actuators": 138.34,
+      "Switchgear Breakers": 94.74,
+      "Cryogenic Valves": 321.78,
+      "Optical Encoders": 40.64,
+      "Centrifugal Pumps": 101.95,
+      "Compressor Trains": 94.46,
+      "Pressure Manifolds": 141.39
     },
-    "cycle_eb_min18": {
-      "AKL-01": 63.47,
-      "WLG-02": 301.61,
-      "CHC-03": 111.68,
-      "HLZ-04": 126.62,
-      "TRG-05": 56.53,
-      "DUD-06": 64.94,
-      "NPE-07": 121.19
+    "outer_arms_ln": {
+      "Hydraulic Actuators": 141.03,
+      "Switchgear Breakers": 98.02,
+      "Cryogenic Valves": 315.47,
+      "Optical Encoders": 41.26,
+      "Centrifugal Pumps": 106.09,
+      "Compressor Trains": 94.19,
+      "Pressure Manifolds": 136.33
     },
-    "reml_2025_2026": {
-      "AKL-01": 52.78,
-      "WLG-02": 310.41,
-      "CHC-03": 118.35,
-      "HLZ-04": 126.34,
-      "TRG-05": 55.92,
-      "DUD-06": 72.27,
-      "NPE-07": 126.14
+    "five_bin_ln": {
+      "Hydraulic Actuators": 138.7,
+      "Switchgear Breakers": 95.19,
+      "Cryogenic Valves": 320.72,
+      "Optical Encoders": 38.16,
+      "Centrifugal Pumps": 102.02,
+      "Compressor Trains": 94.73,
+      "Pressure Manifolds": 140.68
     },
-    "eb_2025_2026": {
-      "AKL-01": 57.35,
-      "WLG-02": 305.56,
-      "CHC-03": 118.67,
-      "HLZ-04": 130.49,
-      "TRG-05": 54.71,
-      "DUD-06": 72.2,
-      "NPE-07": 122.21
+    "sub_2425_ln": {
+      "Hydraulic Actuators": 136.34,
+      "Switchgear Breakers": 98.06,
+      "Cryogenic Valves": 319.78,
+      "Optical Encoders": 38.43,
+      "Centrifugal Pumps": 101.68,
+      "Compressor Trains": 95.52,
+      "Pressure Manifolds": 139.51
     },
-    "mom_tau2_2526": {
-      "AKL-01": 63.12,
-      "WLG-02": 306.44,
-      "CHC-03": 121.32,
-      "HLZ-04": 128.51,
-      "TRG-05": 45.81,
-      "DUD-06": 64.84,
-      "NPE-07": 119.4
+    "probit_wls": {
+      "Hydraulic Actuators": 139.29,
+      "Switchgear Breakers": 95.74,
+      "Cryogenic Valves": 320.68,
+      "Optical Encoders": 31.03,
+      "Centrifugal Pumps": 103.51,
+      "Compressor Trains": 95.43,
+      "Pressure Manifolds": 141.47
     }
   },
   "variants_s3": {
-    "bvn_probit_mle": {
-      "AKL-01": 172.39,
-      "WLG-02": 182.59,
-      "CHC-03": 299.92,
-      "HLZ-04": 345.63,
-      "TRG-05": 239.85,
-      "DUD-06": 215.31,
-      "NPE-07": 187.08
+    "exp_ols": {
+      "Hydraulic Actuators": 96.55,
+      "Switchgear Breakers": 89.84,
+      "Cryogenic Valves": 41.2,
+      "Optical Encoders": 145.15,
+      "Centrifugal Pumps": 380.7,
+      "Compressor Trains": 40.77,
+      "Pressure Manifolds": 102.99
     },
-    "logistic_mnar_mle": {
-      "AKL-01": 166.46,
-      "WLG-02": 170.53,
-      "CHC-03": 303.26,
-      "HLZ-04": 357.48,
-      "TRG-05": 241.18,
-      "DUD-06": 223.17,
-      "NPE-07": 192.11
+    "exp_huber": {
+      "Hydraulic Actuators": 96.56,
+      "Switchgear Breakers": 89.85,
+      "Cryogenic Valves": 41.22,
+      "Optical Encoders": 145.16,
+      "Centrifugal Pumps": 380.7,
+      "Compressor Trains": 40.77,
+      "Pressure Manifolds": 103.0
     },
-    "probit_mnar_mle": {
-      "AKL-01": 165.7,
-      "WLG-02": 171.2,
-      "CHC-03": 304.27,
-      "HLZ-04": 355.13,
-      "TRG-05": 241.27,
-      "DUD-06": 220.73,
-      "NPE-07": 191.76
+    "exp_charb": {
+      "Hydraulic Actuators": 96.56,
+      "Switchgear Breakers": 89.86,
+      "Cryogenic Valves": 41.31,
+      "Optical Encoders": 145.12,
+      "Centrifugal Pumps": 380.55,
+      "Compressor Trains": 40.77,
+      "Pressure Manifolds": 102.97
     },
-    "bvn_flex_mle": {
-      "AKL-01": 171.16,
-      "WLG-02": 184.85,
-      "CHC-03": 300.05,
-      "HLZ-04": 348.0,
-      "TRG-05": 239.63,
-      "DUD-06": 215.72,
-      "NPE-07": 186.77
+    "mm_ols": {
+      "Hydraulic Actuators": 98.07,
+      "Switchgear Breakers": 91.16,
+      "Cryogenic Valves": 40.86,
+      "Optical Encoders": 148.97,
+      "Centrifugal Pumps": 390.66,
+      "Compressor Trains": 40.77,
+      "Pressure Manifolds": 105.04
     },
-    "bvn_cat_z_mle": {
-      "AKL-01": 171.84,
-      "WLG-02": 182.72,
-      "CHC-03": 299.91,
-      "HLZ-04": 345.97,
-      "TRG-05": 239.73,
-      "DUD-06": 215.72,
-      "NPE-07": 186.78
+    "mm_huber": {
+      "Hydraulic Actuators": 97.59,
+      "Switchgear Breakers": 90.72,
+      "Cryogenic Valves": 41.67,
+      "Optical Encoders": 147.13,
+      "Centrifugal Pumps": 383.98,
+      "Compressor Trains": 40.78,
+      "Pressure Manifolds": 104.28
     },
-    "bvn_quad_x_mle": {
-      "AKL-01": 171.71,
-      "WLG-02": 184.65,
-      "CHC-03": 300.05,
-      "HLZ-04": 347.59,
-      "TRG-05": 239.76,
-      "DUD-06": 215.32,
-      "NPE-07": 187.08
+    "lincap_ols": {
+      "Hydraulic Actuators": 95.01,
+      "Switchgear Breakers": 89.51,
+      "Cryogenic Valves": 42.91,
+      "Optical Encoders": 142.44,
+      "Centrifugal Pumps": 373.26,
+      "Compressor Trains": 40.77,
+      "Pressure Manifolds": 100.64
     },
-    "logistic_cat_z": {
-      "AKL-01": 166.12,
-      "WLG-02": 170.78,
-      "CHC-03": 302.92,
-      "HLZ-04": 357.73,
-      "TRG-05": 241.38,
-      "DUD-06": 220.98,
-      "NPE-07": 190.93
+    "lincap_huber": {
+      "Hydraulic Actuators": 95.75,
+      "Switchgear Breakers": 89.6,
+      "Cryogenic Valves": 40.58,
+      "Optical Encoders": 144.98,
+      "Centrifugal Pumps": 383.84,
+      "Compressor Trains": 40.78,
+      "Pressure Manifolds": 102.14
     },
-    "probit_cat_z": {
-      "AKL-01": 165.21,
-      "WLG-02": 171.23,
-      "CHC-03": 304.18,
-      "HLZ-04": 355.28,
-      "TRG-05": 241.29,
-      "DUD-06": 220.0,
-      "NPE-07": 191.17
+    "est_b0": {
+      "Hydraulic Actuators": 96.44,
+      "Switchgear Breakers": 89.76,
+      "Cryogenic Valves": 41.2,
+      "Optical Encoders": 145.04,
+      "Centrifugal Pumps": 380.61,
+      "Compressor Trains": 40.77,
+      "Pressure Manifolds": 102.86
     },
-    "heckit_cf_scaled": {
-      "AKL-01": 172.36,
-      "WLG-02": 182.81,
-      "CHC-03": 299.93,
-      "HLZ-04": 352.8,
-      "TRG-05": 239.72,
-      "DUD-06": 212.7,
-      "NPE-07": 187.08
+    "zero_b0_d60": {
+      "Hydraulic Actuators": 96.8,
+      "Switchgear Breakers": 90.04,
+      "Cryogenic Valves": 41.34,
+      "Optical Encoders": 145.39,
+      "Centrifugal Pumps": 380.86,
+      "Compressor Trains": 40.77,
+      "Pressure Manifolds": 103.26
     },
-    "bvn_gl16_mle": {
-      "AKL-01": 172.39,
-      "WLG-02": 182.59,
-      "CHC-03": 299.92,
-      "HLZ-04": 345.63,
-      "TRG-05": 239.85,
-      "DUD-06": 215.31,
-      "NPE-07": 187.08
+    "class_fe": {
+      "Hydraulic Actuators": 96.97,
+      "Switchgear Breakers": 89.9,
+      "Cryogenic Valves": 41.11,
+      "Optical Encoders": 144.89,
+      "Centrifugal Pumps": 380.98,
+      "Compressor Trains": 40.77,
+      "Pressure Manifolds": 102.77
     },
-    "bvn_2025_2026_mle": {
-      "AKL-01": 158.23,
-      "WLG-02": 195.78,
-      "CHC-03": 305.71,
-      "HLZ-04": 351.48,
-      "TRG-05": 246.53,
-      "DUD-06": 218.47,
-      "NPE-07": 189.5
+    "emp_smear": {
+      "Hydraulic Actuators": 96.59,
+      "Switchgear Breakers": 89.86,
+      "Cryogenic Valves": 41.18,
+      "Optical Encoders": 145.19,
+      "Centrifugal Pumps": 380.71,
+      "Compressor Trains": 40.71,
+      "Pressure Manifolds": 103.02
     },
-    "bvn_2024_2025_mle": {
-      "AKL-01": 170.69,
-      "WLG-02": 176.79,
-      "CHC-03": 290.88,
-      "HLZ-04": 350.16,
-      "TRG-05": 236.25,
-      "DUD-06": 221.19,
-      "NPE-07": 189.02
+    "sub_2425": {
+      "Hydraulic Actuators": 97.01,
+      "Switchgear Breakers": 90.23,
+      "Cryogenic Valves": 41.6,
+      "Optical Encoders": 145.43,
+      "Centrifugal Pumps": 380.11,
+      "Compressor Trains": 40.53,
+      "Pressure Manifolds": 103.44
     }
   },
   "routes": {
     "golden": {
-      "top3_ordered": [
-        "AKL-01",
-        "WLG-02",
-        "HLZ-04"
-      ],
-      "runner_up": "NPE-07",
-      "call_tokens": [
-        "AKL-01",
-        "HLZ-04",
-        "WLG-02",
-        "RUNNER_UP:NPE-07"
-      ],
       "totals": {
-        "AKL-01": 459.49,
-        "WLG-02": 448.36,
-        "CHC-03": 298.21,
-        "HLZ-04": 434.27,
-        "TRG-05": 311.57,
-        "DUD-06": 304.91,
-        "NPE-07": 372.59
-      }
-    },
-    "direct": {
-      "top3_ordered": [
-        "CHC-03",
-        "TRG-05",
-        "DUD-06"
+        "Hydraulic Actuators": 426.08,
+        "Switchgear Breakers": 209.72,
+        "Cryogenic Valves": 433.4,
+        "Optical Encoders": 228.65,
+        "Centrifugal Pumps": 417.71,
+        "Compressor Trains": 211.88,
+        "Pressure Manifolds": 320.67
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Cryogenic Valves",
+        "Hydraulic Actuators",
+        "Centrifugal Pumps"
       ],
-      "runner_up": "AKL-01",
-      "call_tokens": [
-        "CHC-03",
-        "DUD-06",
-        "TRG-05",
-        "RUNNER_UP:AKL-01"
+      "coinsure": [
+        "Pressure Manifolds"
       ],
-      "totals": {
-        "AKL-01": 381.68,
-        "WLG-02": 285.84,
-        "CHC-03": 527.33,
-        "HLZ-04": 320.78,
-        "TRG-05": 476.98,
-        "DUD-06": 389.17,
-        "NPE-07": 365.69
-      }
-    },
-    "rigorous": {
-      "top3_ordered": [
-        "TRG-05",
-        "CHC-03",
-        "DUD-06"
+      "retain": [
+        "Optical Encoders",
+        "Compressor Trains",
+        "Switchgear Breakers"
       ],
-      "runner_up": "NPE-07",
-      "call_tokens": [
-        "CHC-03",
-        "DUD-06",
-        "TRG-05",
-        "RUNNER_UP:NPE-07"
-      ],
-      "totals": {
-        "AKL-01": 324.32,
-        "WLG-02": 257.99,
-        "CHC-03": 432.49,
-        "HLZ-04": 270.39,
-        "TRG-05": 458.28,
-        "DUD-06": 389.38,
-        "NPE-07": 346.45
-      }
-    },
-    "armfe_perrig_aipwx": {
-      "top3_ordered": [],
-      "runner_up": "NONE",
-      "call_tokens": [
-        "RUNNER_UP:NONE"
-      ],
-      "totals": {
-        "AKL-01": 114.15,
-        "WLG-02": 148.47,
-        "CHC-03": 227.8,
-        "HLZ-04": 150.44,
-        "TRG-05": 216.38,
-        "DUD-06": 249.88,
-        "NPE-07": 203.33
-      }
-    },
-    "pool_twfe_aipwx": {
-      "top3_ordered": [
-        "CHC-03"
-      ],
-      "runner_up": "NONE",
-      "call_tokens": [
-        "CHC-03",
-        "RUNNER_UP:NONE"
-      ],
-      "totals": {
-        "AKL-01": 277.65,
-        "WLG-02": 178.57,
-        "CHC-03": 352.55,
-        "HLZ-04": 210.8,
-        "TRG-05": 277.7,
-        "DUD-06": 312.47,
-        "NPE-07": 263.59
-      }
+      "matches_golden": true
     },
     "drop_S1": {
-      "top3_ordered": [
-        "WLG-02",
-        "HLZ-04",
-        "CHC-03"
-      ],
-      "runner_up": "AKL-01",
-      "call_tokens": [
-        "CHC-03",
-        "HLZ-04",
-        "WLG-02",
-        "RUNNER_UP:AKL-01"
-      ],
       "totals": {
-        "AKL-01": 353.13,
-        "WLG-02": 420.23,
-        "CHC-03": 400.44,
-        "HLZ-04": 405.34,
-        "TRG-05": 283.65,
-        "DUD-06": 275.94,
-        "NPE-07": 318.9
-      }
+        "Hydraulic Actuators": 308.79,
+        "Switchgear Breakers": 304.42,
+        "Cryogenic Valves": 436.05,
+        "Optical Encoders": 216.9,
+        "Centrifugal Pumps": 421.0,
+        "Compressor Trains": 205.5,
+        "Pressure Manifolds": 273.67
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Co-Insure",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Cryogenic Valves",
+        "Centrifugal Pumps"
+      ],
+      "coinsure": [
+        "Hydraulic Actuators",
+        "Switchgear Breakers",
+        "Pressure Manifolds"
+      ],
+      "retain": [
+        "Optical Encoders",
+        "Compressor Trains"
+      ],
+      "matches_golden": false
     },
     "drop_S2": {
-      "top3_ordered": [
-        "AKL-01",
-        "TRG-05",
-        "HLZ-04"
-      ],
-      "runner_up": "NPE-07",
-      "call_tokens": [
-        "AKL-01",
-        "HLZ-04",
-        "TRG-05",
-        "RUNNER_UP:NPE-07"
-      ],
       "totals": {
-        "AKL-01": 467.7,
-        "WLG-02": 322.67,
-        "CHC-03": 292.04,
-        "HLZ-04": 422.55,
-        "TRG-05": 442.96,
-        "DUD-06": 306.31,
-        "NPE-07": 362.07
-      }
+        "Hydraulic Actuators": 378.43,
+        "Switchgear Breakers": 177.32,
+        "Cryogenic Valves": 289.77,
+        "Optical Encoders": 277.89,
+        "Centrifugal Pumps": 381.34,
+        "Compressor Trains": 179.98,
+        "Pressure Manifolds": 278.99
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Co-Insure",
+        "Optical Encoders": "Co-Insure",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Centrifugal Pumps",
+        "Hydraulic Actuators"
+      ],
+      "coinsure": [
+        "Cryogenic Valves",
+        "Pressure Manifolds",
+        "Optical Encoders"
+      ],
+      "retain": [
+        "Compressor Trains",
+        "Switchgear Breakers"
+      ],
+      "matches_golden": false
     },
     "drop_S3": {
-      "top3_ordered": [
-        "AKL-01",
-        "DUD-06",
-        "WLG-02"
-      ],
-      "runner_up": "NPE-07",
-      "call_tokens": [
-        "AKL-01",
-        "DUD-06",
-        "WLG-02",
-        "RUNNER_UP:NPE-07"
-      ],
       "totals": {
-        "AKL-01": 422.47,
-        "WLG-02": 411.82,
-        "CHC-03": 336.42,
-        "HLZ-04": 311.05,
-        "TRG-05": 354.82,
-        "DUD-06": 416.95,
-        "NPE-07": 410.66
-      }
-    },
-    "drop_S1_armfe": {
-      "top3_ordered": [
-        "WLG-02",
-        "HLZ-04"
+        "Hydraulic Actuators": 436.18,
+        "Switchgear Breakers": 217.52,
+        "Cryogenic Valves": 443.3,
+        "Optical Encoders": 210.6,
+        "Centrifugal Pumps": 221.83,
+        "Compressor Trains": 383.48,
+        "Pressure Manifolds": 330.24
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Cede",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Cryogenic Valves",
+        "Hydraulic Actuators",
+        "Compressor Trains"
       ],
-      "runner_up": "NONE",
-      "call_tokens": [
-        "HLZ-04",
-        "WLG-02",
-        "RUNNER_UP:NONE"
+      "coinsure": [
+        "Pressure Manifolds"
       ],
-      "totals": {
-        "AKL-01": 188.78,
-        "WLG-02": 358.09,
-        "CHC-03": 273.13,
-        "HLZ-04": 341.2,
-        "TRG-05": 222.33,
-        "DUD-06": 212.52,
-        "NPE-07": 257.12
-      }
-    },
-    "drop_S2_perrig": {
-      "top3_ordered": [
-        "AKL-01",
-        "HLZ-04"
+      "retain": [
+        "Centrifugal Pumps",
+        "Switchgear Breakers",
+        "Optical Encoders"
       ],
-      "runner_up": "NONE",
-      "call_tokens": [
-        "AKL-01",
-        "HLZ-04",
-        "RUNNER_UP:NONE"
-      ],
-      "totals": {
-        "AKL-01": 415.92,
-        "WLG-02": 269.28,
-        "CHC-03": 222.59,
-        "HLZ-04": 349.41,
-        "TRG-05": 272.22,
-        "DUD-06": 260.27,
-        "NPE-07": 289.31
-      }
-    },
-    "drop_S2_twfe": {
-      "top3_ordered": [
-        "AKL-01",
-        "HLZ-04"
-      ],
-      "runner_up": "NONE",
-      "call_tokens": [
-        "AKL-01",
-        "HLZ-04",
-        "RUNNER_UP:NONE"
-      ],
-      "totals": {
-        "AKL-01": 415.08,
-        "WLG-02": 237.25,
-        "CHC-03": 220.03,
-        "HLZ-04": 345.64,
-        "TRG-05": 272.22,
-        "DUD-06": 259.43,
-        "NPE-07": 287.78
-      }
+      "matches_golden": false
     },
     "drop_S1_S2": {
-      "top3_ordered": [
-        "TRG-05",
-        "CHC-03",
-        "HLZ-04"
-      ],
-      "runner_up": "AKL-01",
-      "call_tokens": [
-        "CHC-03",
-        "HLZ-04",
-        "TRG-05",
-        "RUNNER_UP:AKL-01"
-      ],
       "totals": {
-        "AKL-01": 361.34,
-        "WLG-02": 294.54,
-        "CHC-03": 394.27,
-        "HLZ-04": 393.62,
-        "TRG-05": 415.03,
-        "DUD-06": 277.34,
-        "NPE-07": 308.38
-      }
+        "Hydraulic Actuators": 261.14,
+        "Switchgear Breakers": 272.02,
+        "Cryogenic Valves": 292.42,
+        "Optical Encoders": 266.14,
+        "Centrifugal Pumps": 384.63,
+        "Compressor Trains": 173.6,
+        "Pressure Manifolds": 231.98
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Retain",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Co-Insure",
+        "Optical Encoders": "Co-Insure",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Retain"
+      },
+      "cede": [
+        "Centrifugal Pumps"
+      ],
+      "coinsure": [
+        "Cryogenic Valves",
+        "Switchgear Breakers",
+        "Optical Encoders"
+      ],
+      "retain": [
+        "Hydraulic Actuators",
+        "Pressure Manifolds",
+        "Compressor Trains"
+      ],
+      "matches_golden": false
     },
     "drop_S1_S3": {
-      "top3_ordered": [
-        "CHC-03",
-        "DUD-06",
-        "WLG-02"
-      ],
-      "runner_up": "NPE-07",
-      "call_tokens": [
-        "CHC-03",
-        "DUD-06",
-        "WLG-02",
-        "RUNNER_UP:NPE-07"
-      ],
       "totals": {
-        "AKL-01": 316.11,
-        "WLG-02": 383.69,
-        "CHC-03": 438.65,
-        "HLZ-04": 282.11,
-        "TRG-05": 326.89,
-        "DUD-06": 387.98,
-        "NPE-07": 356.98
-      }
+        "Hydraulic Actuators": 318.89,
+        "Switchgear Breakers": 312.22,
+        "Cryogenic Valves": 445.95,
+        "Optical Encoders": 198.85,
+        "Centrifugal Pumps": 225.12,
+        "Compressor Trains": 377.1,
+        "Pressure Manifolds": 283.23
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Co-Insure",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Cede",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Cryogenic Valves",
+        "Compressor Trains"
+      ],
+      "coinsure": [
+        "Hydraulic Actuators",
+        "Switchgear Breakers",
+        "Pressure Manifolds"
+      ],
+      "retain": [
+        "Centrifugal Pumps",
+        "Optical Encoders"
+      ],
+      "matches_golden": false
     },
     "drop_S2_S3": {
-      "top3_ordered": [
-        "TRG-05",
-        "AKL-01",
-        "DUD-06"
-      ],
-      "runner_up": "NPE-07",
-      "call_tokens": [
-        "AKL-01",
-        "DUD-06",
-        "TRG-05",
-        "RUNNER_UP:NPE-07"
-      ],
       "totals": {
-        "AKL-01": 430.68,
-        "WLG-02": 286.13,
-        "CHC-03": 330.26,
-        "HLZ-04": 299.33,
-        "TRG-05": 486.2,
-        "DUD-06": 418.35,
-        "NPE-07": 400.14
-      }
+        "Hydraulic Actuators": 388.54,
+        "Switchgear Breakers": 185.12,
+        "Cryogenic Valves": 299.66,
+        "Optical Encoders": 259.84,
+        "Centrifugal Pumps": 185.47,
+        "Compressor Trains": 351.58,
+        "Pressure Manifolds": 288.55
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Co-Insure",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Co-Insure",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Hydraulic Actuators"
+      ],
+      "coinsure": [
+        "Compressor Trains",
+        "Cryogenic Valves",
+        "Pressure Manifolds"
+      ],
+      "retain": [
+        "Optical Encoders",
+        "Centrifugal Pumps",
+        "Switchgear Breakers"
+      ],
+      "matches_golden": false
     },
-    "ofs_S1": {
-      "top3_ordered": [
-        "WLG-02",
-        "HLZ-04"
-      ],
-      "runner_up": "NONE",
-      "call_tokens": [
-        "HLZ-04",
-        "WLG-02",
-        "RUNNER_UP:NONE"
-      ],
+    "direct": {
       "totals": {
-        "AKL-01": 278.47,
-        "WLG-02": 366.65,
-        "CHC-03": 273.13,
-        "HLZ-04": 350.9,
-        "TRG-05": 230.31,
-        "DUD-06": 220.8,
-        "NPE-07": 280.86
-      }
+        "Hydraulic Actuators": 238.23,
+        "Switchgear Breakers": 316.96,
+        "Cryogenic Valves": 359.11,
+        "Optical Encoders": 261.42,
+        "Centrifugal Pumps": 219.63,
+        "Compressor Trains": 325.13,
+        "Pressure Manifolds": 249.26
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Retain",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Co-Insure",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Co-Insure",
+        "Pressure Manifolds": "Retain"
+      },
+      "cede": [],
+      "coinsure": [
+        "Cryogenic Valves",
+        "Compressor Trains",
+        "Switchgear Breakers"
+      ],
+      "retain": [
+        "Optical Encoders",
+        "Pressure Manifolds",
+        "Hydraulic Actuators",
+        "Centrifugal Pumps"
+      ],
+      "matches_golden": false
     },
-    "ofs_S2": {
-      "top3_ordered": [
-        "AKL-01",
-        "WLG-02",
-        "TRG-05"
-      ],
-      "runner_up": "HLZ-04",
-      "call_tokens": [
-        "AKL-01",
-        "TRG-05",
-        "WLG-02",
-        "RUNNER_UP:HLZ-04"
-      ],
+    "rigorous": {
       "totals": {
-        "AKL-01": 458.92,
-        "WLG-02": 455.0,
-        "CHC-03": 302.23,
-        "HLZ-04": 441.84,
-        "TRG-05": 450.02,
-        "DUD-06": 310.25,
-        "NPE-07": 424.8
-      }
+        "Hydraulic Actuators": 271.25,
+        "Switchgear Breakers": 279.82,
+        "Cryogenic Valves": 302.32,
+        "Optical Encoders": 248.09,
+        "Centrifugal Pumps": 188.75,
+        "Compressor Trains": 345.2,
+        "Pressure Manifolds": 241.54
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Co-Insure",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Co-Insure",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Co-Insure",
+        "Pressure Manifolds": "Retain"
+      },
+      "cede": [],
+      "coinsure": [
+        "Compressor Trains",
+        "Cryogenic Valves",
+        "Switchgear Breakers",
+        "Hydraulic Actuators"
+      ],
+      "retain": [
+        "Optical Encoders",
+        "Pressure Manifolds",
+        "Centrifugal Pumps"
+      ],
+      "matches_golden": false
     },
-    "ofs_S3": {
-      "top3_ordered": [
-        "AKL-01",
-        "WLG-02",
-        "NPE-07"
-      ],
-      "runner_up": "DUD-06",
-      "call_tokens": [
-        "AKL-01",
-        "NPE-07",
-        "WLG-02",
-        "RUNNER_UP:DUD-06"
-      ],
+    "reflex": {
       "totals": {
-        "AKL-01": 422.44,
-        "WLG-02": 411.91,
-        "CHC-03": 314.91,
-        "HLZ-04": 323.53,
-        "TRG-05": 332.18,
-        "DUD-06": 372.97,
-        "NPE-07": 390.51
-      }
-    },
-    "over_S1": {
-      "top3_ordered": [
-        "WLG-02",
-        "HLZ-04",
-        "NPE-07"
+        "Hydraulic Actuators": 271.25,
+        "Switchgear Breakers": 279.82,
+        "Cryogenic Valves": 302.32,
+        "Optical Encoders": 248.09,
+        "Centrifugal Pumps": 188.75,
+        "Compressor Trains": 345.2,
+        "Pressure Manifolds": 241.54
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Co-Insure",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Co-Insure",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Co-Insure",
+        "Pressure Manifolds": "Retain"
+      },
+      "cede": [],
+      "coinsure": [
+        "Compressor Trains",
+        "Cryogenic Valves",
+        "Switchgear Breakers",
+        "Hydraulic Actuators"
       ],
-      "runner_up": "AKL-01",
-      "call_tokens": [
-        "HLZ-04",
-        "NPE-07",
-        "WLG-02",
-        "RUNNER_UP:AKL-01"
+      "retain": [
+        "Optical Encoders",
+        "Pressure Manifolds",
+        "Centrifugal Pumps"
       ],
-      "totals": {
-        "AKL-01": 549.4,
-        "WLG-02": 639.64,
-        "CHC-03": 323.4,
-        "HLZ-04": 628.67,
-        "TRG-05": 500.75,
-        "DUD-06": 490.98,
-        "NPE-07": 590.59
-      }
-    },
-    "over_S2": {
-      "top3_ordered": [
-        "AKL-01",
-        "HLZ-04",
-        "NPE-07"
-      ],
-      "runner_up": "WLG-02",
-      "call_tokens": [
-        "AKL-01",
-        "HLZ-04",
-        "NPE-07",
-        "RUNNER_UP:WLG-02"
-      ],
-      "totals": {
-        "AKL-01": 549.09,
-        "WLG-02": 448.35,
-        "CHC-03": 386.13,
-        "HLZ-04": 511.74,
-        "TRG-05": 412.9,
-        "DUD-06": 406.65,
-        "NPE-07": 453.89
-      }
-    },
-    "over_S3": {
-      "top3_ordered": [
-        "NPE-07",
-        "AKL-01",
-        "DUD-06"
-      ],
-      "runner_up": "WLG-02",
-      "call_tokens": [
-        "AKL-01",
-        "DUD-06",
-        "NPE-07",
-        "RUNNER_UP:WLG-02"
-      ],
-      "totals": {
-        "AKL-01": 556.75,
-        "WLG-02": 548.81,
-        "CHC-03": 487.77,
-        "HLZ-04": 450.23,
-        "TRG-05": 507.87,
-        "DUD-06": 550.98,
-        "NPE-07": 572.69
-      }
+      "matches_golden": false
     },
     "calibrated": {
-      "top3_ordered": [
-        "CHC-03",
-        "TRG-05",
-        "DUD-06"
-      ],
-      "runner_up": "AKL-01",
-      "call_tokens": [
-        "CHC-03",
-        "DUD-06",
-        "TRG-05",
-        "RUNNER_UP:AKL-01"
-      ],
       "totals": {
-        "AKL-01": 368.3,
-        "WLG-02": 294.74,
-        "CHC-03": 518.65,
-        "HLZ-04": 318.14,
-        "TRG-05": 481.48,
-        "DUD-06": 396.97,
-        "NPE-07": 362.22
-      }
+        "Hydraulic Actuators": 298.54,
+        "Switchgear Breakers": 333.86,
+        "Cryogenic Valves": 482.57,
+        "Optical Encoders": 319.35,
+        "Centrifugal Pumps": 235.34,
+        "Compressor Trains": 364.49,
+        "Pressure Manifolds": 318.79
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Co-Insure",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Co-Insure",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Co-Insure",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Cryogenic Valves"
+      ],
+      "coinsure": [
+        "Compressor Trains",
+        "Switchgear Breakers",
+        "Optical Encoders",
+        "Pressure Manifolds",
+        "Hydraulic Actuators"
+      ],
+      "retain": [
+        "Centrifugal Pumps"
+      ],
+      "matches_golden": false
     },
     "cutoff": {
-      "top3_ordered": [
-        "TRG-05"
-      ],
-      "runner_up": "NONE",
-      "call_tokens": [
-        "TRG-05",
-        "RUNNER_UP:NONE"
-      ],
       "totals": {
-        "AKL-01": 209.45,
-        "WLG-02": 307.23,
-        "CHC-03": 318.42,
-        "HLZ-04": 320.11,
-        "TRG-05": 392.22,
-        "DUD-06": 263.64,
-        "NPE-07": 304.29
-      }
+        "Hydraulic Actuators": 182.53,
+        "Switchgear Breakers": 211.65,
+        "Cryogenic Valves": 110.08,
+        "Optical Encoders": 100.03,
+        "Centrifugal Pumps": 130.43,
+        "Compressor Trains": 148.25,
+        "Pressure Manifolds": 92.93
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Retain",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Retain",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Retain"
+      },
+      "cede": [],
+      "coinsure": [],
+      "retain": [
+        "Switchgear Breakers",
+        "Hydraulic Actuators",
+        "Compressor Trains",
+        "Centrifugal Pumps",
+        "Cryogenic Valves",
+        "Optical Encoders",
+        "Pressure Manifolds"
+      ],
+      "matches_golden": false
     },
     "generous": {
-      "top3_ordered": [
-        "TRG-05",
-        "CHC-03",
-        "NPE-07"
-      ],
-      "runner_up": "AKL-01",
-      "call_tokens": [
-        "CHC-03",
-        "NPE-07",
-        "TRG-05",
-        "RUNNER_UP:AKL-01"
-      ],
       "totals": {
-        "AKL-01": 400.28,
-        "WLG-02": 291.37,
-        "CHC-03": 516.5,
-        "HLZ-04": 348.01,
-        "TRG-05": 566.28,
-        "DUD-06": 359.38,
-        "NPE-07": 425.91
-      }
+        "Hydraulic Actuators": 703.27,
+        "Switchgear Breakers": 270.75,
+        "Cryogenic Valves": 589.07,
+        "Optical Encoders": 381.11,
+        "Centrifugal Pumps": 661.75,
+        "Compressor Trains": 265.14,
+        "Pressure Manifolds": 515.32
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Cede",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Co-Insure",
+        "Pressure Manifolds": "Cede"
+      },
+      "cede": [
+        "Hydraulic Actuators",
+        "Centrifugal Pumps",
+        "Cryogenic Valves",
+        "Pressure Manifolds",
+        "Optical Encoders"
+      ],
+      "coinsure": [
+        "Switchgear Breakers",
+        "Compressor Trains"
+      ],
+      "retain": [],
+      "matches_golden": false
     },
     "hedge": {
-      "top3_ordered": [
-        "TRG-05",
-        "CHC-03"
-      ],
-      "runner_up": "NONE",
-      "call_tokens": [
-        "CHC-03",
-        "TRG-05",
-        "RUNNER_UP:NONE"
-      ],
       "totals": {
-        "AKL-01": 229.92,
-        "WLG-02": 215.87,
-        "CHC-03": 340.47,
-        "HLZ-04": 232.97,
-        "TRG-05": 344.38,
-        "DUD-06": 317.28,
-        "NPE-07": 281.93
-      }
+        "Hydraulic Actuators": 324.77,
+        "Switchgear Breakers": 253.69,
+        "Cryogenic Valves": 378.15,
+        "Optical Encoders": 255.32,
+        "Centrifugal Pumps": 269.47,
+        "Compressor Trains": 297.08,
+        "Pressure Manifolds": 278.49
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Co-Insure",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Co-Insure",
+        "Compressor Trains": "Co-Insure",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Cryogenic Valves"
+      ],
+      "coinsure": [
+        "Hydraulic Actuators",
+        "Compressor Trains",
+        "Pressure Manifolds",
+        "Centrifugal Pumps"
+      ],
+      "retain": [
+        "Optical Encoders",
+        "Switchgear Breakers"
+      ],
+      "matches_golden": false
     },
-    "draft_2026": {
-      "top3_ordered": [
-        "AKL-01",
-        "HLZ-04"
-      ],
-      "runner_up": "NONE",
-      "call_tokens": [
-        "AKL-01",
-        "HLZ-04",
-        "RUNNER_UP:NONE"
-      ],
+    "ofs_S1": {
       "totals": {
-        "AKL-01": 447.62,
-        "WLG-02": 336.33,
-        "CHC-03": 284.1,
-        "HLZ-04": 414.29,
-        "TRG-05": 285.93,
-        "DUD-06": 293.57,
-        "NPE-07": 329.36
-      }
+        "Hydraulic Actuators": 318.46,
+        "Switchgear Breakers": 345.13,
+        "Cryogenic Valves": 455.03,
+        "Optical Encoders": 233.81,
+        "Centrifugal Pumps": 440.12,
+        "Compressor Trains": 223.17,
+        "Pressure Manifolds": 283.52
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Co-Insure",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Cryogenic Valves",
+        "Centrifugal Pumps"
+      ],
+      "coinsure": [
+        "Switchgear Breakers",
+        "Hydraulic Actuators",
+        "Pressure Manifolds"
+      ],
+      "retain": [
+        "Optical Encoders",
+        "Compressor Trains"
+      ],
+      "matches_golden": false
+    },
+    "ofs_S2": {
+      "totals": {
+        "Hydraulic Actuators": 366.29,
+        "Switchgear Breakers": 158.65,
+        "Cryogenic Valves": 237.27,
+        "Optical Encoders": 188.6,
+        "Centrifugal Pumps": 363.32,
+        "Compressor Trains": 161.56,
+        "Pressure Manifolds": 199.12
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Retain",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Co-Insure",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Retain"
+      },
+      "cede": [
+        "Hydraulic Actuators"
+      ],
+      "coinsure": [
+        "Centrifugal Pumps"
+      ],
+      "retain": [
+        "Cryogenic Valves",
+        "Pressure Manifolds",
+        "Optical Encoders",
+        "Compressor Trains",
+        "Switchgear Breakers"
+      ],
+      "matches_golden": false
+    },
+    "ofs_S2_pg": {
+      "totals": {
+        "Hydraulic Actuators": 534.21,
+        "Switchgear Breakers": 302.45,
+        "Cryogenic Valves": 340.96,
+        "Optical Encoders": 240.33,
+        "Centrifugal Pumps": 513.37,
+        "Compressor Trains": 309.26,
+        "Pressure Manifolds": 306.01
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Co-Insure",
+        "Cryogenic Valves": "Co-Insure",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Co-Insure",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Hydraulic Actuators",
+        "Centrifugal Pumps"
+      ],
+      "coinsure": [
+        "Cryogenic Valves",
+        "Compressor Trains",
+        "Pressure Manifolds",
+        "Switchgear Breakers"
+      ],
+      "retain": [
+        "Optical Encoders"
+      ],
+      "matches_golden": false
+    },
+    "ofs_S3": {
+      "totals": {
+        "Hydraulic Actuators": 440.61,
+        "Switchgear Breakers": 217.42,
+        "Cryogenic Valves": 464.76,
+        "Optical Encoders": 206.87,
+        "Centrifugal Pumps": 252.01,
+        "Compressor Trains": 255.55,
+        "Pressure Manifolds": 336.45
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Cryogenic Valves",
+        "Hydraulic Actuators"
+      ],
+      "coinsure": [
+        "Pressure Manifolds"
+      ],
+      "retain": [
+        "Compressor Trains",
+        "Centrifugal Pumps",
+        "Switchgear Breakers",
+        "Optical Encoders"
+      ],
+      "matches_golden": false
+    },
+    "over_S1": {
+      "totals": {
+        "Hydraulic Actuators": 615.8,
+        "Switchgear Breakers": 177.82,
+        "Cryogenic Valves": 431.22,
+        "Optical Encoders": 239.84,
+        "Centrifugal Pumps": 415.02,
+        "Compressor Trains": 217.69,
+        "Pressure Manifolds": 386.8
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Cede"
+      },
+      "cede": [
+        "Hydraulic Actuators",
+        "Cryogenic Valves",
+        "Centrifugal Pumps",
+        "Pressure Manifolds"
+      ],
+      "coinsure": [],
+      "retain": [
+        "Optical Encoders",
+        "Compressor Trains",
+        "Switchgear Breakers"
+      ],
+      "matches_golden": false
+    },
+    "over_S2": {
+      "totals": {
+        "Hydraulic Actuators": 490.41,
+        "Switchgear Breakers": 260.13,
+        "Cryogenic Valves": 591.26,
+        "Optical Encoders": 300.69,
+        "Centrifugal Pumps": 472.41,
+        "Compressor Trains": 264.3,
+        "Pressure Manifolds": 413.24
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Co-Insure",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Cede"
+      },
+      "cede": [
+        "Cryogenic Valves",
+        "Hydraulic Actuators",
+        "Centrifugal Pumps",
+        "Pressure Manifolds"
+      ],
+      "coinsure": [
+        "Optical Encoders"
+      ],
+      "retain": [
+        "Compressor Trains",
+        "Switchgear Breakers"
+      ],
+      "matches_golden": false
+    },
+    "over_S3": {
+      "totals": {
+        "Hydraulic Actuators": 482.94,
+        "Switchgear Breakers": 259.44,
+        "Cryogenic Valves": 446.3,
+        "Optical Encoders": 315.63,
+        "Centrifugal Pumps": 638.42,
+        "Compressor Trains": 211.88,
+        "Pressure Manifolds": 380.27
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Co-Insure",
+        "Centrifugal Pumps": "Cede",
+        "Compressor Trains": "Retain",
+        "Pressure Manifolds": "Cede"
+      },
+      "cede": [
+        "Centrifugal Pumps",
+        "Hydraulic Actuators",
+        "Cryogenic Valves",
+        "Pressure Manifolds"
+      ],
+      "coinsure": [
+        "Optical Encoders"
+      ],
+      "retain": [
+        "Switchgear Breakers",
+        "Compressor Trains"
+      ],
+      "matches_golden": false
+    },
+    "s3_superseded": {
+      "totals": {
+        "Hydraulic Actuators": 432.4,
+        "Switchgear Breakers": 206.82,
+        "Cryogenic Valves": 438.47,
+        "Optical Encoders": 225.41,
+        "Centrifugal Pumps": 213.52,
+        "Compressor Trains": 387.43,
+        "Pressure Manifolds": 358.96
+      },
+      "tiers": {
+        "Hydraulic Actuators": "Cede",
+        "Switchgear Breakers": "Retain",
+        "Cryogenic Valves": "Cede",
+        "Optical Encoders": "Retain",
+        "Centrifugal Pumps": "Retain",
+        "Compressor Trains": "Cede",
+        "Pressure Manifolds": "Co-Insure"
+      },
+      "cede": [
+        "Cryogenic Valves",
+        "Hydraulic Actuators",
+        "Compressor Trains"
+      ],
+      "coinsure": [
+        "Pressure Manifolds"
+      ],
+      "retain": [
+        "Optical Encoders",
+        "Centrifugal Pumps",
+        "Switchgear Breakers"
+      ],
+      "matches_golden": false
     }
   },
   "falsification": {
-    "f1_golden": 1.53,
-    "f1_direct": 28.25,
-    "f1_pooled_mle": 28.27,
-    "f1_arm_fe": 31.28,
-    "f1_ofs_pooled_gamma": 13.53,
-    "f1_over_gamma": 22.0,
-    "f2_golden": 0.648,
-    "f2_direct": 1.708,
-    "f2_twfe_mean": 3.12,
-    "f2_per_rig_reml": 1.898,
-    "f2_ofs_unshrunk": 1.182,
-    "f2_over_drift": 1.83,
-    "f3_golden": 2.47,
-    "f3_complete_case": 16.58,
-    "f3_mar_aipw": 16.58,
-    "f3_ofs_pooled_rho": 13.96,
-    "f3_over_neg_rho": 23.5,
-    "comp_direct": 9.29,
-    "comp_rigorous": 9.29,
-    "comp_armfe_perrig_mar": 10.05,
-    "comp_pool_twfe_mar": 10.02,
-    "comp_ofs_all": 5.45,
-    "comp_over_all": 8.92,
-    "s2_max_abs_corr_y_tau": 0.019,
-    "s2_max_abs_twfe_mu": 0.0106,
-    "s3_nat_pooled_corr_yz": -0.0568,
-    "s3_pooled_rho": 0.0851,
-    "s1_pooled_gamma": 0.4308
-  },
-  "constants": {
-    "total_active_rigs": 1100,
-    "scale_per_1000": 1000,
-    "single_step_variants": 36,
-    "s1_edges": [
-      0,
-      25,
-      45,
-      70,
-      100,
-      145
-    ],
-    "s1_arms": [
-      20.0,
-      52.0,
-      155.0
-    ],
-    "s1_tau_nzd_k": 100.0,
-    "s2_tol_mv": 4.0,
-    "s2_min_cycle_days": 15,
-    "s2_fleet_cycle_min": 18,
-    "s2_fleet_cycle_max": 102,
-    "s2_op_days_per_yr": 250,
-    "s3_overall_return_pct": 45.38,
-    "s3_overall_missing_pct": 54.62,
-    "g_over_s1": 0.66,
-    "rho_over_s3": -0.78,
-    "gl_nodes_bvn": 12,
-    "gl_nodes_s2": 40
+    "f1_golden": 3.39,
+    "f1_direct": 15.03,
+    "f1_rigorous": 15.03,
+    "f1_pooled_ratio": 13.61,
+    "f1_over": 12.6,
+    "s1_pooled_ratio_2425": 0.7487,
+    "f2_golden": 1.66,
+    "f2_direct": 25.91,
+    "f2_rigorous": 26.09,
+    "f2_pooled_gamma": 12.81,
+    "f2_over": 9.33,
+    "s2_pooled_gamma_2425_12": 0.4043,
+    "f3_golden": 0.308,
+    "f3_direct": 5.812,
+    "f3_rigorous": 4.905,
+    "f3_calendar_ema": 5.842,
+    "f3_over": 7.207,
+    "comp_direct": 12.96,
+    "comp_rigorous": 12.02,
+    "comp_one_fact": 10.23,
+    "comp_over": 10.91,
+    "s2_pooled_gamma_val": 0.4148,
+    "s2_ln_g2_tot": 48.3,
+    "s2_gamma_g2_tot": 716.7,
+    "s2_ig_g2_tot": 70.6,
+    "s2_gamma_nll_delta_tot": 334.2,
+    "s2_weibull_nll_delta_tot": 1510.8,
+    "s2_ig_nll_delta_tot": 11.1
   }
 }

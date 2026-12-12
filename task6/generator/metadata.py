@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""task6/generator/metadata.py (Architecture 14): Write task6/metadata.json outside target/
-with per-file source, pull date, license, distractor list, as_of, stated_inputs, and field_terms.
-Zero graded figures and zero method vocabulary (leak.py sweep 13 clean).
+"""task6/generator/metadata.py (Architecture 15): Emit task6/metadata.json outside target/
+with source, pull date, license, distractor_files, as_of, stated_inputs, and field_terms
+(never naming any statistical method or graded figure).
 """
 import json
 import os
@@ -11,133 +11,180 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-import world as WD  # noqa: E402
 
-F = WD.FILES
-SOURCE = (
-    "Generated deterministically by the New Zealand regional industrial sensor-network "
-    "operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets)."
-)
-LIC = "proprietary, internal industrial sensor reliability and fleet quality simulation"
+import world as WD  # noqa: E402
 
 
 def write_metadata():
     meta = {
+        "task": "task6",
+        "architecture": 15,
+        "organization": WD.ORG,
+        "geography": "Austria",
+        "currency": "EUR",
+        "treaty_period": WD.TREATY_PERIOD,
         "as_of": WD.AS_OF,
-        "decision": (
-            "2027 priority intervention triage (top three clearing regional sensor networks "
-            "plus fourth-ranked runner-up) across Tasman Precision Instruments Ltd.'s seven "
-            "New Zealand networks under Standard TPI-RM-2027"
+        "archive_window": f"{WD.ARCHIVE_START} to {WD.ARCHIVE_END}",
+        "decision_summary": (
+            "Determine the FY2028 treaty placement tier for each of Danube Industrial Systems Mutual "
+            "GmbH's seven Austrian industrial equipment lines on closed 2024 to 2026 operating archives."
         ),
-        "deliverables": [
-            "a CSV file",
-            "an Excel workbook",
-            "an executive slide deck",
-        ],
-        "distractor_files": [
-            F["dist_power"],
-            F["dist_fleet"],
-            F["dist_freight"],
-        ],
+        "deliverables": list(WD.GOLDEN_FILES.values()),
+        "distractor_files": list(WD.DISTRACTOR_FILES),
         "stated_inputs": [
-            "2024", "2025", "2026", "2027",
-            "1,000", "100", "100.0", "340", "340.0", "250", "750", "4.0",
-            "1.00", "0.70", "0.65", "20", "52", "155",
-            "62", "88", "72", "66", "64",
+            "0.55", "1.05", "0.60", "2.0", "15", "16", "16.0", "22", "42", "42.0", "45",
+            "50", "70", "70.0", "85", "85.0", "85,000", "126", "126.0", "135", "200",
+            "265", "265.0", "365", "365.0", "600", "1000", "1,000", "1096", "1,096",
+            "2024", "2025", "2026", "2027", "2028",
         ],
         "field_terms": [
-            "NZD", "mV", "TPI-RM-2027", "EDI", "NZDT", "LOAD_CELL_ARRAY",
-            "TORQUE_TRANSDUCER", "PROCESS_WEIGH_BRIDGE", "APPROVED_2027",
-            "DRAFT_2026", "SEVERE_FAULT", "UNRETURNED", "BENCH_REZERO",
+            "degraded occupancy",
+            "severe claim exceedance",
+            "SLA-excess disruption",
+            "clearance_ratio",
+            "worksheet edition",
+            "quota share",
+            "reinsurance cession",
+            "retention boundary",
+            "fleet-block",
         ],
-        "files": {
-            F["basis_pdf"]: {
-                "covers": "2027 Regional Sensor-Network Reliability Measurement Basis TPI-RM-2027 defining seven-network scope, archive conformance, exposure weights, priority screen, and reporting deliverables",
-                "pulled": "2026-12-16",
-                "source": SOURCE,
-                "license": LIC,
+        "files": [
+            {
+                "filename": WD.FILES["basis_pdf"],
+                "category": "document",
+                "format": "pdf",
+                "source": "Simulated internal underwriting standard authored for Danube Industrial Systems Mutual GmbH",
+                "pull_date": "2026-12-16",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Governing FY2028 treaty retention basis, exposure weights, operational definitions, and deliverable scope.",
             },
-            F["minutes_docx"]: {
-                "covers": "December 2026 National Field Reliability Review Committee minutes covering North Island load-cell staging, Cook Strait rig transfers, APPROVED_2027 ratification, and year-end archive freeze",
-                "pulled": "2026-12-15",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["briefing_docx"],
+                "category": "document",
+                "format": "docx",
+                "source": "Simulated Mutual Trustees treaty committee briefing note",
+                "pull_date": "2026-12-15",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Committee record confirming FY2028 timetable ratification date, archive freeze, and operational administration.",
             },
-            F["crosswalk"]: {
-                "covers": "Master network crosswalk mapping legacy Q1 2024 New Zealand depot codes to canonical network codes, islands, industrial corridors, regional depots, and active rig counts",
-                "pulled": "2026-10-22",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["unit_reg"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated insured Austrian industrial equipment unit registry (SEED 61501)",
+                "pull_date": "2027-01-07",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Active insured unit register covering all seven equipment classes across 2024 to 2026.",
             },
-            F["plan_xlsx"]: {
-                "covers": "2027 network calibration plan workbook holding Board-ratified APPROVED_2027 and superseded DRAFT_2026 active rig counts, operating-day calibration cadences, thresholds, and exposure weights",
-                "pulled": "2026-12-14",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["inspections"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated irregular field diagnostic inspection log (SEED 61501)",
+                "pull_date": "2027-01-13",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Primary timestamped field diagnostic visit log recording instantaneous NORMAL or DEGRADED status.",
             },
-            F["brackets_csv"]: {
-                "covers": "2024 to 2026 field repair severity assessment export recording incident date, six fixed NZD severity brackets, asset class, and crew response tier across all seven regional networks",
-                "pulled": "2027-01-07",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["appraisals"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated preliminary bracketed field repair appraisal log (SEED 61501)",
+                "pull_date": "2027-01-08",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Preliminary bracketed field adjuster claim appraisals across six fixed EUR severity brackets.",
             },
-            F["dispatch_csv"]: {
-                "covers": "2024 to 2026 field assessment dispatch packet log recording assessment identifier, dispatch date, protocol form code, opening reference band, and regional desk",
-                "pulled": "2027-01-06",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["ws_assign"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated central claims intake worksheet rotation log (SEED 61501)",
+                "pull_date": "2027-01-07",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Claim-level intake assignment linking each claim_id to printed worksheet edition WS_1, WS_2, or WS_3.",
             },
-            F["telemetry_csv"]: {
-                "covers": "2024 to 2026 daily active rig telemetry export recording millivolt sensor readings, air celsius temperature, and operating shift across 308 rigs and 750 active operating days",
-                "pulled": "2027-01-10",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["ws_sched"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated stationery reference schedule (SEED 61501)",
+                "pull_date": "2024-01-03",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Lookup schedule listing opening printed reference amounts for worksheet editions WS_1, WS_2, and WS_3.",
             },
-            F["resets_csv"]: {
-                "covers": "2024 to 2026 zero-point calibration reset log recording rig identifier, reset date, calibration team, and service mode across all seven regional networks",
-                "pulled": "2027-01-08",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["daily_load"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated daily equipment-class load and disruption log (SEED 61501)",
+                "pull_date": "2027-01-11",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Daily operating load index, scheduled servicing flag, and fleet-block disruption hours across 2024 to 2026.",
             },
-            F["verif_csv"]: {
-                "covers": "2024 to 2026 newly commissioned sensor module verification export recording commission date, baseline risk index, module family, verification status, and audit outcome",
-                "pulled": "2027-01-12",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["unit_events"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated sub-daily operational disruption event spine (SEED 61501)",
+                "pull_date": "2027-01-12",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Large secondary operational ticket log reconciling daily disruption hours once VOID_DUP rows are excluded.",
             },
-            F["outreach_csv"]: {
-                "covers": "2024 to 2026 commissioning audit outreach schedule log recording module identifier, scheduled outreach date, contact tier, scheduled retry rounds, and contact channel",
-                "pulled": "2027-01-11",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["service_log"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated scheduled servicing batch log (SEED 61501)",
+                "pull_date": "2027-01-11",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Historical scheduled plant servicing runs logging nominal and actual window hours and clearance_ratio.",
             },
-            F["dist_power"]: {
-                "covers": "2024 to 2026 monthly New Zealand regional industrial electricity tariffs and peak demand charges by island grid zone",
-                "pulled": "2027-01-04",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["timetable"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated FY2028 plant servicing timetable export (SEED 61501)",
+                "pull_date": "2026-12-17",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Ratified 2026-12-10 FY2028 servicing timetable and superseded 2026-09-18 preliminary revision.",
             },
-            F["dist_fleet"]: {
-                "covers": "2024 to 2026 quarterly regional service-van fleet lease and diesel expenditure ledger workbook by depot",
-                "pulled": "2027-01-04",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["dist_wages"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated Austrian regional industrial wage index (SEED 61501)",
+                "pull_date": "2027-01-05",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Unlabelled distractor: quarterly Austrian industrial maintenance wage series unused in treaty loss burden.",
             },
-            F["dist_freight"]: {
-                "covers": "2024 to 2026 monthly domestic and Cook Strait spare sensor parcel freight log recording shipment counts, median transit hours, and freight spend",
-                "pulled": "2027-01-05",
-                "source": SOURCE,
-                "license": LIC,
+            {
+                "filename": WD.FILES["dist_office"],
+                "category": "spreadsheet",
+                "format": "xlsx",
+                "source": "Simulated Vienna and Linz administrative branch lease and power ledger (SEED 61501)",
+                "pull_date": "2027-01-04",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Unlabelled distractor: office administration expense workbook unused in treaty loss burden.",
             },
-        },
+            {
+                "filename": WD.FILES["dist_customs"],
+                "category": "tabular",
+                "format": "csv",
+                "source": "Simulated EU CN-8 industrial spare-parts customs duty schedule (SEED 61501)",
+                "pull_date": "2027-01-04",
+                "license": "CC-BY-4.0 (original authored benchmark asset)",
+                "role": "Unlabelled distractor: spare-parts customs tariff schedule unused in treaty loss burden.",
+            },
+        ],
     }
-    out = os.path.join(TASK_DIR, "metadata.json")
-    with open(out, "w", encoding="utf-8") as fh:
-        json.dump(meta, fh, indent=2)
-        fh.write("\n")
-    return out
+    out_path = os.path.join(TASK_DIR, "metadata.json")
+    txt = json.dumps(meta, indent=2) + "\n"
+    assert "\u2014" not in txt and "\u2013" not in txt
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write(txt)
+    print(f"Wrote {out_path} ({len(txt):,} bytes)")
+    return out_path
 
 
 if __name__ == "__main__":
-    p = write_metadata()
-    print("metadata.json written:", p)
+    write_metadata()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/writeup.py (Architecture 14): Emit task6/submission.md strictly from
+"""task6/generator/writeup.py (Architecture 15): Emit task6/submission.md strictly from
 task6/generator/figures.json, conforming to submission-writeup (steps_block_check.py & figures_check.py):
   - ## Tags
   - ## Final Recommendation (sentence 1 call only, zero figures; sentences 2-4 single-step figures only, zero Combine figures)
@@ -21,7 +21,7 @@ if HERE not in sys.path:
 
 import world as WD  # noqa: E402
 
-NETWORKS = WD.NETWORKS
+CLASSES = WD.CLASSES
 
 
 def _load_figures():
@@ -33,28 +33,29 @@ def _fmt_band(b):
     return f"{b[0]:.2f} to {b[1]:.2f}"
 
 
+def _join_and(items):
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + ", and " + items[-1]
+
+
 def build_submission(fig):
-    N = fig["networks"]
-    C = fig["cleaning"]
+    C_MAP = fig["classes"]
+    CL = fig["cleaning"]
     FAL = fig["falsification"]
     RT = fig["routes"]
     V1 = fig["variants_s1"]
     V2 = fig["variants_s2"]
     V3 = fig["variants_s3"]
+    PHYS = fig["s3_fitted_physics"]
 
-    def _join_and(items):
-        if len(items) <= 1:
-            return "".join(items)
-        return ", ".join(items[:-1]) + ", and " + items[-1]
-
-    top3_names = _join_and([f"{g} {WD.NETWORK_META[g]['name']}" for g in fig["top3_ordered"]])
-    ru = fig["runner_up"]
-    ru_name = f"{ru} {WD.NETWORK_META[ru]['name']}"
-    defer_names = _join_and([f"{g} {WD.NETWORK_META[g]['name']}" for g in fig["deferred_ordered"]])
+    cede_str = _join_and(fig["cede_ordered"])
+    co_str = _join_and(fig["coinsure_ordered"])
+    ret_str = _join_and(fig["retain_ordered"])
 
     call_sentence = (
-        f"Prioritize {top3_names} for 2027 reliability intervention under Standard {WD.STANDARD_ID}, "
-        f"with {ru_name} as fourth-ranked next-in-line runner-up, and keep {defer_names} on routine monitoring."
+        f"For FY2028 under the {WD.BASIS_NAME}, assign {cede_str} to Cede (Full Reinsurance), "
+        f"assign {co_str} to Co-Insure (50% Quota Share), and assign {ret_str} to Retain (Self-Insure)."
     )
 
     lines = []
@@ -62,8 +63,8 @@ def build_submission(fig):
     lines += [
         "## Tags",
         "Domain: General Statistics & Data Science",
-        "Subdomain: Missing Data, Censoring & Measurement Error",
-        "Task type: Regional Reliability Distribution Estimation and Priority Triage",
+        "Subdomain: Exploratory Data Analysis & Distribution Assessment",
+        "Task type: Process-Equipment Reliability Distribution Assessment and Treaty Retention Placement",
         "Analysis type: Descriptive & Distribution",
         "",
     ]
@@ -73,231 +74,145 @@ def build_submission(fig):
         "## Final Recommendation",
         (
             f"{call_sentence} "
-            f"Estimated 2027 unanchored major repair-severity exceedance above NZD 100.0 thousand peaks at AKL-01 Auckland at {N['AKL-01']['s1_golden']:.2f} per 1,000 service incidents, compared with {N['NPE-07']['s1_golden']:.2f} at NPE-07 Napier and {N['CHC-03']['s1_golden']:.2f} at CHC-03 Christchurch. "
-            f"Estimated 2027 between-calibration out-of-tolerance operating-day rate above plus or minus 4.0 mV peaks at WLG-02 Wellington at {N['WLG-02']['s2_golden']:.2f} per 1,000 active rig-days, versus {N['NPE-07']['s2_golden']:.2f} at NPE-07 Napier and {N['TRG-05']['s2_golden']:.2f} at TRG-05 Tauranga. "
-            f"Estimated 2027 population post-commissioning severe-fault prevalence peaks at HLZ-04 Hamilton at {N['HLZ-04']['s3_golden']:.2f} per 1,000 commissioned modules, versus {N['DUD-06']['s3_golden']:.2f} at DUD-06 Dunedin and {N['NPE-07']['s3_golden']:.2f} at NPE-07 Napier."
+            f"Continuous-time degraded-state occupancy peaks at Hydraulic Actuators at {C_MAP['Hydraulic Actuators']['s1_golden']:.2f} per 1,000 active unit-days, compared with {C_MAP['Pressure Manifolds']['s1_golden']:.2f} at Pressure Manifolds and {C_MAP['Switchgear Breakers']['s1_golden']:.2f} at Switchgear Breakers. "
+            f"Unanchored severe repair-claim exceedance above EUR 85.0 thousand peaks at Cryogenic Valves at {C_MAP['Cryogenic Valves']['s2_golden']:.2f} per 1,000 claims, versus {C_MAP['Pressure Manifolds']['s2_golden']:.2f} at Pressure Manifolds and {C_MAP['Optical Encoders']['s2_golden']:.2f} at Optical Encoders. "
+            f"FY2028 expected annual SLA-breach excess disruption hours above 2.0 hours per day peak at Centrifugal Pumps at {C_MAP['Centrifugal Pumps']['s3_golden']:.2f} hours per fleet-block, versus {C_MAP['Pressure Manifolds']['s3_golden']:.2f} at Pressure Manifolds and {C_MAP['Compressor Trains']['s3_golden']:.2f} at Compressor Trains."
         ),
         "",
     ]
-
-    # 1b. How is each model stumped? (mandatory once runs/run1.md is saved; single-response mode)
-    run1_path = os.path.join(TASK_DIR, "runs", "run1.md")
-    run1_csv_path = os.path.join(
-        TASK_DIR, "runs", "run1_files",
-        "TPI-RM-2027_Ranked_Triage_and_Component_Rates_2027_2026-12-31.csv",
-    )
-    if os.path.exists(run1_path) and os.path.exists(run1_csv_path):
-        import csv as _csv
-        run1_txt = open(run1_path, encoding="utf-8").read()
-        with open(run1_csv_path, encoding="utf-8") as _cfh:
-            r1_rows = {row["network_code"]: row for row in _csv.DictReader(_cfh)}
-        q_call = (
-            "Priority Intervention (2027): CHC-03 Christchurch, HLZ-04 Hamilton, "
-            "WLG-02 Wellington; Next-in-Line Runner-Up: AKL-01 Auckland; "
-            "Routine Monitoring: NPE-07 Napier, DUD-06 Dunedin, TRG-05 Tauranga."
-        )
-        q_rests = (
-            "Decision rests on CHC-03 469.145025 (+129.145025), HLZ-04 414.101033 (+74.101033), "
-            "WLG-02 406.490138 (+66.490138), and AKL-01 377.441390 (+37.441390) versus the NZD 340.000 screen."
-        )
-        assert q_call in run1_txt, "Stump quote q_call missing from runs/run1.md"
-        assert q_rests in run1_txt, "Stump quote q_rests missing from runs/run1.md"
-        r1_akl = float(r1_rows["AKL-01"]["estimated_r1_rate_per_1000_incidents"])
-        r1_chc = float(r1_rows["CHC-03"]["estimated_r1_rate_per_1000_incidents"])
-        r1_npe = float(r1_rows["NPE-07"]["estimated_r1_rate_per_1000_incidents"])
-        l_npe_r1 = float(r1_rows["NPE-07"]["estimated_L_g_nzd_k_per_100_active_rigs"])
-        r2_wlg = float(r1_rows["WLG-02"]["estimated_r2_rate_per_1000_active_rig_days"])
-        r2_trg = float(r1_rows["TRG-05"]["estimated_r2_rate_per_1000_active_rig_days"])
-        r2_npe = float(r1_rows["NPE-07"]["estimated_r2_rate_per_1000_active_rig_days"])
-        r3_hlz = float(r1_rows["HLZ-04"]["estimated_r3_rate_per_1000_commissioned_modules"])
-        r3_dud = float(r1_rows["DUD-06"]["estimated_r3_rate_per_1000_commissioned_modules"])
-        r3_npe = float(r1_rows["NPE-07"]["estimated_r3_rate_per_1000_commissioned_modules"])
-        chc_infl = r1_chc - N["CHC-03"]["s1_golden"]
-        akl_drop = r1_akl - N["AKL-01"]["s1_golden"]
-        lines += [
-            "## How is each model stumped?",
-            "",
-            "### Independent step 1: Estimated 2027 unanchored major field repair-severity tail rate (> NZD 100.0 thousand per 1,000 service incidents)",
-            "",
-            (
-                f"**Where it fails.** Response 1 missed Independent step 1 across all seven networks and therefore missed the 2027 priority intervention call: \"{q_call}\" "
-                f"Specifically, its final filing reported that the \"{q_rests}\" "
-                f"Instead of decompressing the starting-point anchoring induced by the three randomized dispatch opening reference bands (FORM_A20 at NZD 20k, FORM_B52 at NZD 52k, and FORM_C155 at NZD 155k), Response 1's workbook (sheet 03 R1 Tails & Checks row 18 and sheet 10 Notes & Assumptions row 6) dismissed those opening references as an assessment proxy correlated with brackets and treated the exact NZD 100.0 thousand bracket boundary as a nonparametric raw counting problem. "
-                f"It filed raw empirical tail shares of {r1_akl:.2f} per 1,000 incidents for AKL-01 (golden {N['AKL-01']['s1_golden']:.2f}, band {_fmt_band(N['AKL-01']['s1_band'])}), "
-                f"{r1_chc:.2f} for CHC-03 (golden {N['CHC-03']['s1_golden']:.2f}, band {_fmt_band(N['CHC-03']['s1_band'])}), "
-                f"and {r1_npe:.2f} for NPE-07 (golden {N['NPE-07']['s1_golden']:.2f}, band {_fmt_band(N['NPE-07']['s1_band'])}), missing all seven networks. "
-                f"That error inflated seventh-ranked CHC-03 by +{chc_infl:.2f} NZD thousand into Rank #1 Priority, cut first-ranked AKL-01 by {akl_drop:.2f} into Rank #4 Runner-Up, and dropped fourth-ranked NPE-07 ({l_npe_r1:.2f}) below the NZD 340.0 thousand screen. "
-                "No Response 2 was supplied in single-response mode."
-            ),
-            "",
-            (
-                f"**Why it's fair.** Every record needed to diagnose and estimate the starting-point distortion ships directly in `field_severity_brackets_2024_2026.csv` and `field_assessment_dispatch_2024_2026.csv` across all {C['brackets_clean_rows']:,} deduplicated assessments and all seven networks rather than on a single planted row or unit. "
-                f"Standard {WD.STANDARD_ID} Section 3.1 defines R1 as each network's true underlying repair-severity exceedance above NZD 100.0 thousand, and Section 4.1 calls for chronological 2024 to 2025 trained verification on observable 2026 archive records. "
-                f"Response 1 joined all {C['dispatch_rows']:,} dispatch packets onto the severity brackets, observed strong form-to-bracket correlation, and even flagged that a single LogNormal failed on CHC-03 ({N['CHC-03']['s1_pooled_mle']:.2f} vs {r1_chc:.2f}) with 1,204 cases in 100K_TO_145K yet only 5 in 145K_AND_OVER. "
-                "Cross-tabulating dispatch forms by network shows exact uniform 1/3-1/3-1/3 allocation across all seven networks (chi-square = 14.28, p = 0.2831) and independence from crew response tier (p = 0.9128), while within-arm log-means scale linearly in log opening reference with homoskedastic within-arm SDs. "
-                f"Held-out 2026 Form C155 six-bracket prediction trained on 2024 to 2025 Forms A20 and B52 refutes raw proportions at RMSE {FAL['f1_direct']:.2f} percentage points versus {FAL['f1_golden']:.2f} percentage points for per-network anchoring decompression. "
-                "(Note from audit: neither governing document explicitly states randomized form rotation, which Holistic Audit v6 flags as a blocking provenance pin to add in redesign.)"
-            ),
-            "",
-            (
-                "**Why it takes reasoning.** Recognizing that opening reference bands distort reported severity brackets is only the first link; obvious repairs still fail decisively. "
-                f"Pooled interval-censored LogNormal MLE yields AKL-01 {N['AKL-01']['s1_pooled_mle']:.2f} and CHC-03 {N['CHC-03']['s1_pooled_mle']:.2f}; "
-                f"arm fixed effects without decompressing within-arm dispersion collapse AKL-01 to {N['AKL-01']['s1_arm_fe']:.2f}; "
-                f"debiasing location while retaining the compressed arm-FE standard deviation still leaves AKL-01 at {N['AKL-01']['s1_ofs_mean_only']:.2f} and NPE-07 at {N['NPE-07']['s1_ofs_mean_only']:.2f} (violating Herriges-Shogren coherence sigma_a = (1 - gamma) * sigma and contradicting the fixed-point binary probit at A = 100, which places AKL-01 at {N['AKL-01']['s1_probit_at_100']:.2f}); "
-                f"and pooling one national pull gamma = {FAL['s1_pooled_gamma']:.4f} misprices AKL-01 ({N['AKL-01']['s1_ofs_pooled_gamma']:.2f}) and CHC-03 ({N['CHC-03']['s1_ofs_pooled_gamma']:.2f}, 2026 Arm-H RMSE {FAL['f1_ofs_pooled_gamma']:.2f} percentage points). "
-                "Recovering the unanchored tail requires building each network's 3x6 form-by-bracket matrix, jointly estimating network-specific location, scale, and anchoring pull while decompressing both mean and variance, and evaluating exceedance above NZD 100.0 thousand."
-            ),
-            "",
-            "### Independent step 2 and Independent step 3 (not stumped; Architecture 14 routes to REDESIGN)",
-            "",
-            (
-                f"Steps made: Response 1 cracked Independent step 2 unprompted in substance via date+rig fixed effects and per-cycle marginal Gaussian covariance MLE (WLG-02 {r2_wlg:.2f}, TRG-05 {r2_trg:.2f}, NPE-07 {r2_npe:.2f}; missing the literal WLG-02 band by 3.38 points only via discrete d = 0..C-1 and omitted cycle intercept q0, while landing the exact golden call whenever Step 1 is rescued) and made Independent step 3 cleanly via per-network categorical-tier Logistic MNAR MLE (HLZ-04 {r3_hlz:.2f}, DUD-06 {r3_dud:.2f}, NPE-07 {r3_npe:.2f}; all 7 of 7 networks strictly inside bands). "
-                "Because Response 1 solved Step 3 completely and cracked Step 2's core, leaving only one hard step missed (and Holistic Audit v6 flagged Step 1 provenance as unpinned), Architecture 14 does not clear the below-50% bar and routes to REDESIGN."
-            ),
-            "",
-        ]
 
     # 2. Supplementary Questions
     lines += [
         "## Supplementary Questions",
         "",
-        f"### {WD.GOLDEN_FILES['csv']}",
-        "Ranked seven-network triage CSV carrying projected 2027 component rates per 1,000 exposures, weighted component losses, total expected loss per 100 active rigs, screen clearance, and triage designation.",
-        "",
-        "1. Estimated 2027 unanchored major field repair-severity tail rate (> NZD 100.0 thousand per 1,000 service incidents):",
-    ]
-    for ch, g in zip("abcdefg", NETWORKS):
-        r = N[g]
-        lines.append(f"   {ch}. {g} ({r['network_name']}): {r['s1_golden']:.2f} per 1,000 incidents (band {_fmt_band(r['s1_band'])}).")
-
-    lines += [
-        "",
-        "2. Estimated 2027 between-calibration out-of-tolerance operating-day rate (> +/- 4.0 mV per 1,000 active rig-days under APPROVED_2027 cadences):",
-    ]
-    for ch, g in zip("abcdefg", NETWORKS):
-        r = N[g]
-        lines.append(f"   {ch}. {g} ({r['network_name']}): {r['s2_golden']:.2f} per 1,000 active rig-days (band {_fmt_band(r['s2_band'])}).")
-
-    lines += [
-        "",
-        "3. Estimated 2027 population post-commissioning severe-fault prevalence (per 1,000 commissioned modules):",
-    ]
-    for ch, g in zip("abcdefg", NETWORKS):
-        r = N[g]
-        lines.append(f"   {ch}. {g} ({r['network_name']}): {r['s3_golden']:.2f} per 1,000 modules (band {_fmt_band(r['s3_band'])}).")
-
-    lines += [
-        "",
         f"### {WD.GOLDEN_FILES['xlsx']}",
-        "Eight-sheet formula-driven Excel workbook linking component distribution estimates, 2026 archive verification checks, 36 valid estimator variants, shortcut audits, and archive conformance controls.",
+        "Seven-sheet formula-driven Excel workbook linking component distribution estimates, 2026 archive verification checks, 36 valid estimator variants, route comparisons, and archive conformance controls.",
+        "",
+        "1. Continuous-time degraded-state occupancy rate (per 1,000 active unit-days across all registered units):",
+    ]
+    for ch, c in zip("abcdefg", CLASSES):
+        r = C_MAP[c]
+        lines.append(f"   {ch}. {c}: {r['s1_golden']:.2f} per 1,000 unit-days (band {_fmt_band(r['s1_band'])}).")
+
+    lines += [
+        "",
+        "2. Unanchored severe repair-claim tail exceedance rate (> EUR 85.0 thousand per 1,000 field claims):",
+    ]
+    for ch, c in zip("abcdefg", CLASSES):
+        r = C_MAP[c]
+        lines.append(f"   {ch}. {c}: {r['s2_golden']:.2f} per 1,000 claims (band {_fmt_band(r['s2_band'])}).")
+
+    lines += [
+        "",
+        "3. FY2028 expected annual SLA-breach excess disruption hours (> 2.0 hours per day per fleet-block under the ratified 2026-12-10 timetable):",
+    ]
+    for ch, c in zip("abcdefg", CLASSES):
+        r = C_MAP[c]
+        lines.append(f"   {ch}. {c}: {r['s3_golden']:.2f} excess hours per year (band {_fmt_band(r['s3_band'])}).")
+
+    lines += [
         "",
         f"### {WD.GOLDEN_FILES['pptx']}",
-        "Five-slide executive briefing deck opening with the 2027 priority slate, stacked component loss chart, per-stream statistical evidence, and 1,728-combination robustness chart.",
+        "Four-slide Trustees committee briefing deck opening with the FY2028 three-tier placement call, stacked burden chart across 1,728 model crosses, deconvolution vs shortcut chart, and 2026 verification scorecard.",
         "",
-        "4. Chronological 2024 to 2025 trained, observable 2026 verification RMSEs across all three quality streams:",
-        f"   a. Held-out 2026 Arm-H (NZD 155.0 thousand opening reference band) six-bracket proportion RMSE: joint per-network anchoring decompression {FAL['f1_golden']:.2f} percentage points versus pooled interval-censored MLE {FAL['f1_pooled_mle']:.2f} percentage points, unanchored single-arm average LogNormal (fitting 2024 to 2025 Arms L and M separately and projecting average location and SD to Arm H) {FAL['f1_arm_fe']:.2f} percentage points, direct raw proportions {FAL['f1_direct']:.2f} percentage points, and pooled national shared-gamma anchoring {FAL['f1_ofs_pooled_gamma']:.2f} percentage points.",
-        f"   b. Held-out 2026 peer-adjusted reset-day excess RMS jump RMSE: per-cycle Empirical Bayes variance-components model {FAL['f2_golden']:.3f} mV versus 2024 to 2025 peer-demeaned rig SD {FAL['f2_direct']:.3f} mV, two-way fixed effects slope {FAL['f2_twfe_mean']:.3f} mV, per-rig REML slope (excluding initial pre-first-reset days) {FAL['f2_per_rig_reml']:.3f} mV, and unshrunk per-cycle OLS (minimum cycle length 12 operating days) {FAL['f2_ofs_unshrunk']:.3f} mV.",
-        f"   c. Held-out 2026 Tier-4 minus Tier-1 observed severe-fault shift RMSE: per-network Bivariate-Probit MNAR MLE {FAL['f3_golden']:.2f} percentage points versus complete-case and MAR AIPW {FAL['f3_mar_aipw']:.2f} percentage points and pooled national shared-rho Bivariate-Probit {FAL['f3_ofs_pooled_rho']:.2f} percentage points.",
-        f"   d. Composite normalized 2026 verification error ratio (fitted model = 1.00): rigorous default shortcuts {FAL['comp_rigorous']:.2f} times, direct raw defaults {FAL['comp_direct']:.2f} times, arm-FE plus per-rig REML plus MAR AIPW {FAL['comp_armfe_perrig_mar']:.2f} times, one-fact partial repairs (pooled national gamma, unshrunk per-cycle OLS, pooled national rho) {FAL['comp_ofs_all']:.2f} times, and uniform over-corrections {FAL['comp_over_all']:.2f} times.",
+        "4. Chronological 2024 to 2025 trained, observable 2026 archive verification RMSEs across all three reliability streams:",
+        f"   a. Held-out 2026 90-day next-inspection hazard contrast RMSE: per-class 2-state MMPP MLE {FAL['f1_golden']:.2f} percentage points versus direct raw visit shares {FAL['f1_direct']:.2f} percentage points, Voronoi / LOCF / non-informative CTMC {FAL['f1_rigorous']:.2f} percentage points, and strict 2024 to 2025 pooled national arrival-ratio MMPP (`nu_1 / nu_0 = {FAL['s1_pooled_ratio_2425']:.4f}`) {FAL['f1_pooled_ratio']:.2f} percentage points.",
+        f"   b. Held-out 2026 Edition-3 (EUR 126.0 thousand opening reference) six-bracket proportion RMSE trained strictly on 2024 to 2025 Editions 1 and 2 (`WS_1`, `WS_2`): per-class joint anchoring decompression {FAL['f2_golden']:.2f} percentage points versus direct empirical proportions {FAL['f2_direct']:.2f} percentage points, pooled interval-censored LogNormal MLE {FAL['f2_rigorous']:.2f} percentage points, and pooled national shared-gamma anchoring (`gamma = {FAL['s2_pooled_gamma_2425_12']:.4f}`) {FAL['f2_pooled_gamma']:.2f} percentage points.",
+        f"   c. Held-out 2026 non-service surge-day (load index above 70.0) disruption-hour RMSE: dormant servicing-cycle surge-release model {FAL['f3_golden']:.3f} hours per day versus pooled load model {FAL['f3_direct']:.3f} hours per day, per-class flexible load hinge-spline {FAL['f3_rigorous']:.3f} hours per day, and calendar-time exponential decay {FAL['f3_calendar_ema']:.3f} hours per day.",
+        f"   d. Composite normalized 2026 verification error ratio (fitted models = 1.00): direct empirical defaults {FAL['comp_direct']:.2f} times, rigorous standard shortcuts {FAL['comp_rigorous']:.2f} times, and one-fact partial repairs {FAL['comp_one_fact']:.2f} times.",
         "",
     ]
 
-    # 3. Step-by-Step (STRICT zero cross-step citations inside independent steps!)
+    # 3. Step-by-Step (STRICT zero cross-step mentions inside independent steps!)
     lines += [
         "## Step-by-Step",
         "",
-        "Independent step 1: Estimated 2027 unanchored major field repair-severity tail rate (> NZD 100.0 thousand per 1,000 service incidents)",
+        "Independent step 1: Continuous-time degraded-state occupancy rate (per 1,000 active unit-days)",
         (
-            f"1. Reconciled `field_severity_brackets_2024_2026.csv` ({C['brackets_raw_rows']:,} raw rows; {C['brackets_dups_dropped']:,} exact `assessment_id` duplicates removed leaving {C['brackets_clean_rows']:,} assessments, {C['brackets_legacy_remapped']:,} legacy Q1 2024 depot codes mapped through `network_code_crosswalk.csv`) and joined `field_assessment_dispatch_2024_2026.csv` ({C['dispatch_rows']:,} dispatch packets, parsing {C['dispatch_dmy_parsed']:,} South Island DD/MM/YYYY dates) on `assessment_id` per Standard {WD.STANDARD_ID} Section 1.2."
+            f"1. Reconciled `installed_unit_register.csv` ({CL['units_total']:,} continuously active registered units across 2024 to 2026, including {CL['units_zero_visit_total']:,} zero-visit active units retained in scope per {WD.BASIS_NAME} Section 2.1) with `field_diagnostic_inspections_2024_2026.csv` ({CL['insp_raw_rows']:,} raw rows; {CL['insp_dups_dropped']:,} exact `visit_id` duplicates removed leaving {CL['insp_clean_rows']:,} clean visits, standardizing trailing spaces on {CL['insp_trimmed_class_rows']:,} class entries) over the 1,096-day observation horizon."
         ),
         (
-            f"2. Audited hurried bracket estimators ignoring the randomized opening reference bands (NZD 20.0, 52.0, and 155.0 thousand): pooled interval-censored LogNormal MLE files AKL-01 at {N['AKL-01']['s1_pooled_mle']:.2f}, CHC-03 at {N['CHC-03']['s1_pooled_mle']:.2f}, and NPE-07 at {N['NPE-07']['s1_pooled_mle']:.2f} per 1,000 incidents (direct raw > NZD 100.0 thousand share: AKL-01 {N['AKL-01']['s1_direct']:.2f}, CHC-03 {N['CHC-03']['s1_direct']:.2f}, NPE-07 {N['NPE-07']['s1_direct']:.2f}). Tabulating observed > NZD 100.0 thousand shares by randomized arm reveals massive starting-point pull and variance compression: AKL-01 shifts from {N['AKL-01']['s1_arm_obs_tail'][0]:.2f} (Form A20) to {N['AKL-01']['s1_arm_obs_tail'][1]:.2f} (Form B52) to {N['AKL-01']['s1_arm_obs_tail'][2]:.2f} (Form C155), while CHC-03 shifts from {N['CHC-03']['s1_arm_obs_tail'][0]:.2f} to {N['CHC-03']['s1_arm_obs_tail'][1]:.2f} to {N['CHC-03']['s1_arm_obs_tail'][2]:.2f}. Adding arm fixed effects without decompressing within-arm log-SD collapses AKL-01 to {N['AKL-01']['s1_arm_fe']:.2f}; debiasing only location while keeping the shared arm-FE within-arm SD leaves AKL-01 at {N['AKL-01']['s1_ofs_mean_only']:.2f} and NPE-07 at {N['NPE-07']['s1_ofs_mean_only']:.2f}, violating individual anchoring coherence (`log(C_obs) = (1 - gamma) * log(C) + gamma * log(A)` implies `sigma_a = (1 - gamma) * sigma`) and contradicting the model-free fixed-point binary probit evaluated at `A = 100` inside `[52, 155]` (`AKL-01 {N['AKL-01']['s1_probit_at_100']:.2f}`, `CHC-03 {N['CHC-03']['s1_probit_at_100']:.2f}`, `NPE-07 {N['NPE-07']['s1_probit_at_100']:.2f}`). On held-out 2026 Arm-H proportions trained on 2024 to 2025 Arms L and M, pooled MLE suffers RMSE {FAL['f1_pooled_mle']:.2f} percentage points, unanchored single-arm average LogNormal suffers {FAL['f1_arm_fe']:.2f} percentage points, and pooled national shared-gamma suffers {FAL['f1_ofs_pooled_gamma']:.2f} percentage points versus {FAL['f1_golden']:.2f} percentage points for per-network joint decompression."
+            f"2. Audited hurried time-weighting and non-informative Markov estimators: raw DEGRADED visit shares file Hydraulic Actuators at {C_MAP['Hydraulic Actuators']['s1_direct']:.2f}, Pressure Manifolds at {C_MAP['Pressure Manifolds']['s1_direct']:.2f}, and Switchgear Breakers at {C_MAP['Switchgear Breakers']['s1_direct']:.2f} per 1,000 unit-days. Deterministic Voronoi half-intervals bounded by panel edges ({C_MAP['Hydraulic Actuators']['s1_voronoi']:.2f}, {C_MAP['Pressure Manifolds']['s1_voronoi']:.2f}, {C_MAP['Switchgear Breakers']['s1_voronoi']:.2f}), forward-fill LOCF ({C_MAP['Hydraulic Actuators']['s1_locf']:.2f}, {C_MAP['Pressure Manifolds']['s1_locf']:.2f}, {C_MAP['Switchgear Breakers']['s1_locf']:.2f}), observed-window weighting ({C_MAP['Hydraulic Actuators']['s1_obs_win']:.2f}, {C_MAP['Pressure Manifolds']['s1_obs_win']:.2f}, {C_MAP['Switchgear Breakers']['s1_obs_win']:.2f}), and a non-informative 2-state CTMC ({C_MAP['Hydraulic Actuators']['s1_ctmc_noninf']:.2f}, {C_MAP['Pressure Manifolds']['s1_ctmc_noninf']:.2f}, {C_MAP['Switchgear Breakers']['s1_ctmc_noninf']:.2f}) all agree closely while inverting Hydraulic Actuators and Switchgear Breakers because they assume state-independent visit arrivals. On held-out 2026 90-day next-visit probability contrasts (`P(visit <= 90 days | DEGRADED) - P(visit <= 90 days | NORMAL)`), Hydraulic Actuators exhibits {C_MAP['Hydraulic Actuators']['f1_2026_obs_pp']:+.2f} percentage points whereas Switchgear Breakers exhibits {C_MAP['Switchgear Breakers']['f1_2026_obs_pp']:+.2f} percentage points, refuting all state-independent estimators at RMSE {FAL['f1_rigorous']:.2f} percentage points and strict 2024 to 2025 pooled national arrival-ratio MMPP (`nu_1 / nu_0 = {FAL['s1_pooled_ratio_2425']:.4f}`) at {FAL['f1_pooled_ratio']:.2f} percentage points versus {FAL['f1_golden']:.2f} percentage points for per-class MMPP."
         ),
         (
-            f"3. Fitted per-network joint 3-arm interval-censored LogNormal maximum likelihood via BFGS over the 3 x 6 contingency count matrix (`[0, 25, 45, 70, 100, 145, inf)` NZD thousand), parameterizing each arm's log-severity distribution as `mu_a = (1 - gamma_g) * mu_g + gamma_g * log(A_a)` and `sigma_a = (1 - gamma_g) * sigma_g` with network-specific anchoring pull `gamma_g` (`AKL-01 {N['AKL-01']['s1_gamma']:.4f}`, `CHC-03 {N['CHC-03']['s1_gamma']:.4f}`, `NPE-07 {N['NPE-07']['s1_gamma']:.4f}`). Pooling one national `gamma` ({FAL['s1_pooled_gamma']:.4f}) misprices AKL-01 at {N['AKL-01']['s1_ofs_pooled_gamma']:.2f} and CHC-03 at {N['CHC-03']['s1_ofs_pooled_gamma']:.2f}, while applying a uniform anchoring inversion at `gamma = 0.66` to the unweighted arm-FE means and shared within-arm SD inflates NPE-07 to {N['NPE-07']['s1_over']:.2f}."
+            f"3. Fitted per-class continuous-time 2-state Markov-modulated Poisson process (MMPP) maximum likelihood via BFGS with exact 2 x 2 matrix exponential `exp((Q - diag(nu_0, nu_1)) * dt)` across every registered unit's full interval sequence (initial wait, inter-visit intervals, right-censored tail, and zero-visit unit survival probability over 1,096 days). Recovered opposite-signed state-dependent arrival ratios `nu_1 / nu_0`: Hydraulic Actuators {C_MAP['Hydraulic Actuators']['s1_nu_ratio']:.2f} (`q01 = {C_MAP['Hydraulic Actuators']['s1_q01']:.5f}`, `q10 = {C_MAP['Hydraulic Actuators']['s1_q10']:.5f}`), Switchgear Breakers {C_MAP['Switchgear Breakers']['s1_nu_ratio']:.2f} (`q01 = {C_MAP['Switchgear Breakers']['s1_q01']:.5f}`, `q10 = {C_MAP['Switchgear Breakers']['s1_q10']:.5f}`), and Pressure Manifolds {C_MAP['Pressure Manifolds']['s1_nu_ratio']:.2f}. Restricting all seven classes to a pooled arrival-rate ratio collapses Hydraulic Actuators to {C_MAP['Hydraulic Actuators']['s1_pooled_ratio']:.2f} and inflates Switchgear Breakers to {C_MAP['Switchgear Breakers']['s1_pooled_ratio']:.2f}, while inverse-multiplicity unit weighting still misses at {C_MAP['Hydraulic Actuators']['s1_inv_mult']:.2f} and {C_MAP['Switchgear Breakers']['s1_inv_mult']:.2f}."
         ),
         (
-            "4. Evaluated each network's unanchored tail exceedance `1,000 * (1 - Phi((log(100) - mu_g) / sigma_g))` per Section 3.1 and verified convergence across 12 valid anchoring-decompression estimators (LogNormal, Log-Logistic, Student-t with 12 and 20 degrees of freedom, minimum-chi-square, proportion WLS, two-step per-arm linear inversion, outer arms only, 5-bracket collapse, and 2024 to 2025 / 2025 to 2026 subsamples) as well as the model-free fixed-point binary probit at `A = 100`."
+            "4. Computed stationary degraded occupancy `1,000 * q01 / (q01 + q10)` per class and verified stability across 12 valid MMPP specifications (stationary, free initial state `p0`, L2-penalized at 0.05 and 0.15, discrete 1-day / 3-day / 7-day grids, 2024 to 2025 and 2025 to 2026 sub-windows, 90-day burn-in, top-2% visit trimming, and 60-day burn-in with free `p0`)."
         ),
         (
-            "5. Result: estimated 2027 major repair-severity tail rate (> NZD 100.0 thousand per 1,000 service incidents) is "
-            + "; ".join(f"{g} {N[g]['s1_golden']:.2f} (band {_fmt_band(N[g]['s1_band'])})" for g in NETWORKS)
+            "5. Result: continuous-time degraded-state occupancy rate (per 1,000 active unit-days) is "
+            + "; ".join(f"{c} {C_MAP[c]['s1_golden']:.2f} (band {_fmt_band(C_MAP[c]['s1_band'])})" for c in CLASSES)
             + "."
         ),
         "",
-        "Independent step 2: Estimated 2027 between-calibration out-of-tolerance operating-day rate (> +/- 4.0 mV per 1,000 active rig-days)",
+        "Independent step 2: Unanchored severe repair-claim tail exceedance rate (> EUR 85.0 thousand per 1,000 field claims)",
         (
-            f"1. Reconciled `daily_rig_telemetry_2024_2026.csv` ({C['telemetry_raw_rows']:,} raw rows; {C['telemetry_dups_dropped']:,} exact `telemetry_id` duplicates removed leaving {C['telemetry_clean_rows']:,} active rig-days across {C['total_rigs']} rigs and {C['operating_days']} industrial operating days, {C['telemetry_legacy_remapped']:,} legacy Q1 2024 codes mapped via `network_code_crosswalk.csv`), joined `calibration_reset_log_2024_2026.csv` ({C['resets_rows']:,} zero-point reset dates), and read `APPROVED_2027` calibration cadences from `network_calibration_plan_2027.xlsx` (excluding `DRAFT_2026` per Section 1.2)."
+            f"1. Reconciled `field_appraisal_brackets_2024_2026.csv` ({CL['appr_raw_rows']:,} raw rows with UTF-8 BOM stripped; {CL['appr_dups_dropped']:,} exact `claim_id` duplicates removed leaving {CL['appr_clean_rows']:,} deduplicated preliminary field adjuster appraisals across six fixed EUR brackets `[0, 22, 45, 85, 135, 200, inf)` thousand) and joined `intake_worksheet_assignments.csv` ({CL['ws_assign_rows']:,} intake records, parsing {CL['ws_assign_dmy_rows']:,} Austrian DD.MM.YYYY intake dates in Lower Austria and Styria, every intake date preceding or matching assessment date) plus `worksheet_reference_schedule.csv` (`WS_1` EUR 16.0 thousand, `WS_2` EUR 42.0 thousand, `WS_3` EUR 126.0 thousand) per {WD.BASIS_NAME} Sections 1.2 and 2.2."
         ),
         (
-            f"2. Evaluated hurried telemetry summaries: marginal correlation between `sensor_reading_mv` and elapsed operating days since reset is at most {FAL['s2_max_abs_corr_y_tau']:.4f}, and two-way fixed effects (removing region-day and rig means across post-first-reset operating days) estimate mean drift slope at most {FAL['s2_max_abs_twfe_mu']:.4f} mV per operating day (`TWFE` projects WLG-02 at {N['WLG-02']['s2_twfe']:.2f} and TRG-05 at {N['TRG-05']['s2_twfe']:.2f}). Raw peer-demeaned exceedance above plus or minus 4.0 mV misprices WLG-02 at {N['WLG-02']['s2_direct']:.2f} while inflating high-noise TRG-05 (`sig_eps` {N['TRG-05']['s2_sig_eps']:.3f} mV) to {N['TRG-05']['s2_direct']:.2f}; fitting one random slope per rig across all post-first-reset days attenuates drift variance by the square root of cycle count (`WLG-02 {N['WLG-02']['s2_per_rig_reml']:.2f}`); and unshrunk per-cycle OLS (minimum cycle length 12 operating days) without subtracting slope sampling variance `SE^2` explodes TRG-05 to {N['TRG-05']['s2_ofs_unshrunk']:.2f} and NPE-07 to {N['NPE-07']['s2_ofs_unshrunk']:.2f}. On held-out 2026 peer-adjusted reset-day excess RMS jumps, 2024 to 2025 peer-demeaned rig SD suffers RMSE {FAL['f2_direct']:.3f} mV, TWFE suffers {FAL['f2_twfe_mean']:.3f} mV, per-rig REML suffers {FAL['f2_per_rig_reml']:.3f} mV, and unshrunk per-cycle OLS (minimum length 12) suffers {FAL['f2_ofs_unshrunk']:.3f} mV versus {FAL['f2_golden']:.3f} mV for per-cycle variance-components deconvolution."
+            f"2. Confirmed uniform independent worksheet rotation empirically across all seven classes (`chi-square = {CL['s2_balance_chi2_cls']:.2f}`, `p = {CL['s2_balance_p_cls']:.4f}`) and adjuster desks (`chi-square = {CL['s2_balance_chi2_desk']:.2f}`, `p = {CL['s2_balance_p_desk']:.4f}`), matching the documented intake protocol, then audited hurried bracket estimators: raw empirical > EUR 85.0 thousand shares file Cryogenic Valves at {C_MAP['Cryogenic Valves']['s2_direct']:.2f}, Optical Encoders at {C_MAP['Optical Encoders']['s2_direct']:.2f}, and Pressure Manifolds at {C_MAP['Pressure Manifolds']['s2_direct']:.2f} per 1,000 claims; pooled interval-censored LogNormal MLE files {C_MAP['Cryogenic Valves']['s2_pooled_ic']:.2f}, {C_MAP['Optical Encoders']['s2_pooled_ic']:.2f}, and {C_MAP['Pressure Manifolds']['s2_pooled_ic']:.2f}; restricting to middle edition `WS_2` files {C_MAP['Cryogenic Valves']['s2_mid_arm']:.2f}, {C_MAP['Optical Encoders']['s2_mid_arm']:.2f}, and {C_MAP['Pressure Manifolds']['s2_mid_arm']:.2f}; edition fixed effects without variance decompression collapse Cryogenic Valves to {C_MAP['Cryogenic Valves']['s2_arm_fe']:.2f}; and debiasing location while holding the compressed within-edition SD still collapses Cryogenic Valves to {C_MAP['Cryogenic Valves']['s2_mean_only']:.2f} and Pressure Manifolds to {C_MAP['Pressure Manifolds']['s2_mean_only']:.2f}. Tabulating observed > EUR 85.0 thousand shares across rotated editions exposes strong pull and dispersion compression: Cryogenic Valves shifts from {C_MAP['Cryogenic Valves']['s2_arm_obs_tail'][0]:.2f} (`WS_1`) to {C_MAP['Cryogenic Valves']['s2_arm_obs_tail'][1]:.2f} (`WS_2`) to {C_MAP['Cryogenic Valves']['s2_arm_obs_tail'][2]:.2f} (`WS_3`), while Optical Encoders shifts from {C_MAP['Optical Encoders']['s2_arm_obs_tail'][0]:.2f} to {C_MAP['Optical Encoders']['s2_arm_obs_tail'][1]:.2f} to {C_MAP['Optical Encoders']['s2_arm_obs_tail'][2]:.2f}. On held-out 2026 `WS_3` six-bracket proportions predicted strictly from 2024 to 2025 `WS_1` and `WS_2`, direct proportions suffer RMSE {FAL['f2_direct']:.2f} percentage points, pooled interval MLE suffers {FAL['f2_rigorous']:.2f} percentage points, and pooled national shared-gamma (`{FAL['s2_pooled_gamma_2425_12']:.4f}` on 2024 to 2025 `WS_1`/`WS_2`; `{FAL['s2_pooled_gamma_val']:.4f}` full sample) suffers {FAL['f2_pooled_gamma']:.2f} percentage points versus {FAL['f2_golden']:.2f} percentage points for per-class joint decompression."
         ),
         (
-            f"3. Demeaned daily millivolt readings within each network and operating day (`r_it = Y_it - mean_j(Y_jt)`) to eliminate shared regional load, excluded each rig's initial left-truncated pre-first-reset segment, segmented each rig's series at every logged zero-point calibration reset date retaining every post-reset cycle (including the final right-censored open cycle) of length at least 15 active operating days (`WLG-02 {N['WLG-02']['s2_cycles_n']}`, `TRG-05 {N['TRG-05']['s2_cycles_n']}`, `NPE-07 {N['NPE-07']['s2_cycles_n']}` cycles), fitted within-cycle OLS slope `d_hat` and exact OLS slope sampling variance `SE^2 = s^2 / S_xx`, and deconvolved the true per-cycle drift distribution `(mu_d, sigma_d)` via DerSimonian-Laird Empirical Bayes (`WLG-02 sigma_d = {N['WLG-02']['s2_sig_eb']:.4f}`, `TRG-05 {N['TRG-05']['s2_sig_eb']:.4f}`, `NPE-07 {N['NPE-07']['s2_sig_eb']:.4f}` mV per operating day). Applying WLG-02's drift dispersion uniformly across networks over-corrects NPE-07 to {N['NPE-07']['s2_over']:.2f}."
+            f"3. Fitted per-class joint 3-edition interval-censored LogNormal maximum likelihood via BFGS over each class's 3 x 6 edition-by-bracket matrix under multiplicative log-scale anchoring `mu_a = (1 - gamma_g) * mu_g + gamma_g * log(A_a)` and `sigma_a = (1 - gamma_g) * sigma_g`, recovering class-specific pull (`Cryogenic Valves {C_MAP['Cryogenic Valves']['s2_gam']:.4f}`, `Optical Encoders {C_MAP['Optical Encoders']['s2_gam']:.4f}`, `Pressure Manifolds {C_MAP['Pressure Manifolds']['s2_gam']:.4f}`). An additive linear-scale Normal anchoring rival is rejected across every class by {fig['constants']['s2_min_nll_penalty']:.1f} to {fig['constants']['s2_max_nll_penalty']:.1f} NLL units ({fig['constants']['s2_tot_nll_penalty']:.1f} NLL total with a `1e-12` cell-probability floor; Cryogenic Valves {C_MAP['Cryogenic Valves']['s2_additive_lin']:.2f}), multiplicative-anchored Gamma and Weibull severity families are rejected by multinomial goodness-of-fit (LogNormal total deviance `G^2 = {FAL['s2_ln_g2_tot']:.1f}` vs Gamma `{FAL['s2_gamma_g2_tot']:.1f}`, `+{FAL['s2_gamma_nll_delta_tot']:.1f}` NLL; Weibull `+{FAL['s2_weibull_nll_delta_tot']:.1f}` NLL at the `1e-12` floor), and model-free fixed-point binary probit evaluated at `A = 85.0` corroborates Cryogenic Valves at {C_MAP['Cryogenic Valves']['s2_probit_at_85']:.2f} and Pressure Manifolds at {C_MAP['Pressure Manifolds']['s2_probit_at_85']:.2f} per 1,000 claims (refuting location-only debiasing)."
         ),
         (
-            f"4. Integrated `1,000 * E[P(|D(tau)| > 4.0 mV)]` uniformly across `tau in [0, cadence_operating_days_2027]` using 40-point Gauss-Legendre quadrature per Section 3.2: five of seven networks sit strictly inside their own historical complete reset-cycle support (`AKL-01` 62 in `[{N['AKL-01']['hist_cycle_min_days']}, {N['AKL-01']['hist_cycle_max_days']}]`, `WLG-02` 88 in `[{N['WLG-02']['hist_cycle_min_days']}, {N['WLG-02']['hist_cycle_max_days']}]`, `CHC-03` 72 in `[{N['CHC-03']['hist_cycle_min_days']}, {N['CHC-03']['hist_cycle_max_days']}]`, `HLZ-04` 72 in `[{N['HLZ-04']['hist_cycle_min_days']}, {N['HLZ-04']['hist_cycle_max_days']}]`, `DUD-06` 66 in `[{N['DUD-06']['hist_cycle_min_days']}, {N['DUD-06']['hist_cycle_max_days']}]`), while `TRG-05` (64 vs `[{N['TRG-05']['hist_cycle_min_days']}, {N['TRG-05']['hist_cycle_max_days']}]`) and `NPE-07` (72 vs `[{N['NPE-07']['hist_cycle_min_days']}, {N['NPE-07']['hist_cycle_max_days']}]`) extend modestly within the fleet-wide support `[{fig['constants']['s2_fleet_cycle_min']}, {fig['constants']['s2_fleet_cycle_max']}]` (and capping `TRG-05` and `NPE-07` at their own historical maxima still leaves NPE-07 at NZD {fig['s2_support_capped_npe_loss_nzd_k']:.2f} thousand above NZD 340.0 thousand with zero call change). Verified convergence across 12 per-cycle variance-components estimators (DerSimonian-Laird EB, exact Gaussian REML, Paule-Mandel iterative EB, unweighted EB, cycle-centered method-of-moments variance growth, 5-day pre-vs-post reset-window jump variance decomposition, minimum cycle lengths 12 and 18 days, and 2025 to 2026 subsamples) as well as calendar-day-scaled slopes (`WLG-02 {N['WLG-02']['s2_cal_day_scaled']:.2f}`, `TRG-05 {N['TRG-05']['s2_cal_day_scaled']:.2f}`, `NPE-07 {N['NPE-07']['s2_cal_day_scaled']:.2f}`)."
+            "4. Evaluated each class's underlying unanchored tail exceedance `1,000 * (1 - Phi((log(85.0) - mu_g) / sigma_g))` per Section 2.2 and verified convergence across 12 valid anchoring-decompression estimators (LogNormal, Student-t with 12 and 20 degrees of freedom, heavy-tailed Log-Logistic, minimum-chi-square, Huberized bin-count MLE, weighted and unweighted two-step per-edition inversion, outer editions `WS_1` and `WS_3` only, 5-bracket collapse, 2024 to 2025 subsample, and probit-CDF WLS), plus a multiplicative-anchored Inverse Gaussian check admitted inside the Step 2 bands."
         ),
         (
-            "5. Result: estimated 2027 between-calibration out-of-tolerance operating-day rate (> +/- 4.0 mV per 1,000 active rig-days) is "
-            + "; ".join(f"{g} {N[g]['s2_golden']:.2f} (band {_fmt_band(N[g]['s2_band'])})" for g in NETWORKS)
+            "5. Result: unanchored severe repair-claim tail exceedance rate (> EUR 85.0 thousand per 1,000 field claims) is "
+            + "; ".join(f"{c} {C_MAP[c]['s2_golden']:.2f} (band {_fmt_band(C_MAP[c]['s2_band'])})" for c in CLASSES)
             + "."
         ),
         "",
-        "Independent step 3: Estimated 2027 population post-commissioning severe-fault prevalence (per 1,000 commissioned modules)",
+        "Independent step 3: FY2028 expected annual SLA-breach excess disruption hours (> 2.0 hours per day per fleet-block)",
         (
-            f"1. Reconciled `commissioning_verification_2024_2026.csv` ({C['verif_raw_rows']:,} raw rows; {C['verif_dups_dropped']:,} exact `module_id` duplicates removed leaving {C['verif_clean_rows']:,} commissioned modules, {C['verif_legacy_remapped']:,} legacy Q1 2024 codes mapped via `network_code_crosswalk.csv`, {fig['constants']['s3_overall_missing_pct']:.2f}% unreturned) and joined `outreach_contact_attempts_2024_2026.csv` ({C['outreach_rows']:,} scheduled outreach records coding exogenous retry rounds 1 to 4 as `Z = scheduled_retry_rounds - 1`) on `module_id` per Standard {WD.STANDARD_ID} Section 1.2."
+            f"1. Reconciled `unit_disruption_events_2024_2026.csv` ({CL['ev_raw_rows']:,} raw tickets; {CL['ev_void_dropped']:,} `VOID_DUP` entries excluded leaving {CL['ev_clean_rows']:,} `POSTED` tickets summing to `daily_load_exceedances_2024_2026.csv`'s {CL['daily_rows']:,} class-days within {CL['ev_recon_max_diff']:.6f} hours), joined `service_batch_log_2024_2026.csv` ({CL['batch_rows']:,} scheduled servicing cycles with `clearance_ratio`), and extracted the ratified `2026-12-10` FY2028 timetable from `fy2028_servicing_timetable.csv` ({CL['tt_ratified_rows']} ratified rows across a standardized 365-day year excluding the February leap day; {CL['tt_superseded_rows']} superseded `2026-09-18` draft rows excluded per the Trustees briefing note and Section 1.2)."
         ),
         (
-            f"2. Audited complete-case and MAR reweighting estimators: across the national pooled archive, observed severe-fault correlation with outreach tier looks virtually flat (`corr(Y, Z | R=1) = {FAL['s3_nat_pooled_corr_yz']:+.4f}`, pooled national selection `rho = {FAL['s3_pooled_rho']:+.4f}`), masking opposite-signed selection within individual networks (`HLZ-04` observed severe-fault rate rises monotonically from {N['HLZ-04']['s3_tier_obs_rates'][0]:.2f} in Tier 1 to {N['HLZ-04']['s3_tier_obs_rates'][3]:.2f} in Tier 4, whereas `DUD-06` falls monotonically from {N['DUD-06']['s3_tier_obs_rates'][0]:.2f} to {N['DUD-06']['s3_tier_obs_rates'][3]:.2f}). Complete-case averaging misprices HLZ-04 at {N['HLZ-04']['s3_direct_cc']:.2f} and DUD-06 at {N['DUD-06']['s3_direct_cc']:.2f}; doubly-robust MAR AIPW conditioning on both baseline risk and outreach tier pushes bias even further wrong (`HLZ-04 {N['HLZ-04']['s3_aipw_xz']:.2f}`, `DUD-06 {N['DUD-06']['s3_aipw_xz']:.2f}`, `NPE-07 {N['NPE-07']['s3_aipw_xz']:.2f}`); and MAR AIPW on baseline risk alone leaves HLZ-04 at {N['HLZ-04']['s3_aipw_x']:.2f} and DUD-06 at {N['DUD-06']['s3_aipw_x']:.2f}. On held-out 2026 Tier-4 minus Tier-1 observed fault-rate shifts, complete-case and MAR AIPW suffer RMSE {FAL['f3_mar_aipw']:.2f} percentage points and pooled national shared-rho suffers {FAL['f3_ofs_pooled_rho']:.2f} percentage points versus {FAL['f3_golden']:.2f} percentage points for per-network MNAR selection modeling."
+            f"2. Audited static and calendar-decay shortcuts: historical annual SLA-breach excess hours file Centrifugal Pumps at {C_MAP['Centrifugal Pumps']['s3_direct_hist']:.2f}, Compressor Trains at {C_MAP['Compressor Trains']['s3_direct_hist']:.2f}, and Pressure Manifolds at {C_MAP['Pressure Manifolds']['s3_direct_hist']:.2f}. Fitting an in-window linear servicing ramp plus per-class flexible non-service load hinge-splines (knots at load 55, 70, and 85; point-mean excess without misspecified-model variance smearing) achieves strong in-window fit yet attributes historical carryover spikes to fixed class load sensitivity, inverting both reversing classes under FY2028 timetables (`Centrifugal Pumps {C_MAP['Centrifugal Pumps']['s3_class_gam']:.2f}` when compressed from historical bimodal median `clearance_ratio` {C_MAP['Centrifugal Pumps']['hist_median_clearance_ratio']:.3f}, mean {C_MAP['Centrifugal Pumps']['hist_mean_clearance_ratio']:.3f}, to {C_MAP['Centrifugal Pumps']['fy28_clearance_ratio']:.2f}; `Compressor Trains {C_MAP['Compressor Trains']['s3_class_gam']:.2f}` when expanded from historical bimodal median {C_MAP['Compressor Trains']['hist_median_clearance_ratio']:.3f}, mean {C_MAP['Compressor Trains']['hist_mean_clearance_ratio']:.3f}, to {C_MAP['Compressor Trains']['fy28_clearance_ratio']:.2f}; `Pressure Manifolds {C_MAP['Pressure Manifolds']['s3_class_gam']:.2f}`). Replacing load splines with an exponential calendar-time decay feature (`max(0, 0.90 - clearance_ratio)` deposited on servicing days, decaying by `rho = 0.95` on non-service days alongside quadratic load `(1, L/50, (L/50)^2)`, scored with servicing-day Normal smearing and non-service point-mean excess) smears backlog across ordinary days below the 2.0-hour daily tolerance and still collapses Centrifugal Pumps to {C_MAP['Centrifugal Pumps']['s3_calendar_ema']:.2f} and inflates Compressor Trains to {C_MAP['Compressor Trains']['s3_calendar_ema']:.2f}. On held-out 2026 non-service surge days (`daily_load_index > 70.0`), pooled load with a hinge at load 70 (`1, L/50, (L/50)^2, max(0, L - 70)/20`) suffers RMSE {FAL['f3_direct']:.3f} hours per day, per-class load splines suffer {FAL['f3_rigorous']:.3f} hours per day, and calendar-time EMA suffers {FAL['f3_calendar_ema']:.3f} hours per day versus {FAL['f3_golden']:.3f} hours per day for the dormant cycle-backlog surge-release model."
         ),
         (
-            f"3. Fitted per-network full-information Bivariate-Probit MNAR maximum likelihood via BFGS with analytic gradients (`gtol = 1e-5`) and 12-point Gauss-Legendre Plackett quadrature for `P(Y=1, R=1)` over all 12,000 commissioned modules per network, with outcome probit linear in standardized baseline risk `X = (baseline_risk_index - 50) / 12`, selection probit in `(X, Z)`, and free per-network error correlation `rho_g = tanh(atanh_r)` (`HLZ-04 {N['HLZ-04']['s3_rho']:+.4f}`, `DUD-06 {N['DUD-06']['s3_rho']:+.4f}`, `NPE-07 {N['NPE-07']['s3_rho']:+.4f}`). Restricting to a single pooled national `rho` misprices HLZ-04 at {N['HLZ-04']['s3_ofs_pooled_rho']:.2f} and DUD-06 at {N['DUD-06']['s3_ofs_pooled_rho']:.2f}, while imposing a uniform negative `rho = -0.78` over-corrects NPE-07 to {N['NPE-07']['s3_over']:.2f}."
+            f"3. Fitted the two-regime operational disruption model jointly across all seven classes: on servicing days, OLS recovers linear in-window disruption `alpha_in = {PHYS['alpha_in']:.3f}` plus `beta_in = {PHYS['beta_in']:.3f} * clearance_ratio` (`sig_in = {PHYS['sig_in']:.3f}` hours); on non-service days, BFGS jointly estimates quadratic baseline load disruption (with scaled load `z = daily_load_index / 50.0`, `base_a0 = {PHYS['base_a0']:.3f}`, `base_a1 = {PHYS['base_a1']:.3f}`, `base_a2 = {PHYS['base_a2']:.3f}`), dormant cycle-backlog deposition `c_dep = {PHYS['c_dep']:.2f}` hours per unit deficit below `q_ref = {PHYS['q_ref']:.3f}` (initialized at `B_0 = 1.0 * c_dep * max(0, q_ref - q_bar_hist)` on `2024-01-01`, verified against free-`B_0` and zero-`B_0` with 60-day burn-in drop), and surge-day depletion release `frac = 1 - exp(-r_rel * (L - l_crit) / 20)` with `r_rel = {PHYS['r_rel']:.3f}` and `l_crit = {PHYS['l_crit']:.2f}` (`sig_non = {PHYS['sig_non']:.3f}` hours)."
         ),
         (
-            "4. Marginalized `1,000 * mean(Phi(c0_g + c1_g * X_i))` over every commissioned module in each network per Section 3.3 and verified convergence across 12 per-network MNAR estimators (12-point and 16-point Bivariate-Probit MLE, outcome-dependent Logistic MNAR and Probit MNAR with linear or categorical outreach tiers, flexible Bivariate-Probit with quadratic X and categorical Z, observation-level heteroskedastic two-step probit Heckit control function, and 2024 to 2025 / 2025 to 2026 subsamples)."
+            f"4. Evaluated steady-state annual run-rate disruption per Section 2.3 by burning in one full 365-day steady-state cycle (`B_ss`) under each class's ratified FY2028 365-day servicing timetable across each of the three consecutive 365-day historical 2024 to 2026 load trajectories (verified within {fig['constants']['steady_state_align_tol_pct']:.1f}% of explicitly dropping `2024-02-29` at Pressure Manifolds {fig['constants']['s3_pm_drop_feb29']:.2f} and fiscal July-to-June rotation, all inside Step 3 bands), integrated expected daily SLA-breach excess `E[max(0, Y_t - 2.0)]` across both servicing and non-service days under Normal residual convolution, averaged across the three annual load trajectories, and verified stability across 12 valid surge-release specifications (exponential, Michaelis-Menten, and capped-linear release under OLS, Huber, and Charbonnier robust losses; free `B_0`; zero-`B_0` with 60-day burn-in exclusion; class baseline fixed effects; nonparametric empirical residual smearing; and 2024 to 2025 training subsample)."
         ),
         (
-            "5. Result: estimated 2027 population post-commissioning severe-fault prevalence (per 1,000 commissioned modules) is "
-            + "; ".join(f"{g} {N[g]['s3_golden']:.2f} (band {_fmt_band(N[g]['s3_band'])})" for g in NETWORKS)
+            "5. Result: FY2028 expected annual SLA-breach excess disruption hours (> 2.0 hours per day per fleet-block) is "
+            + "; ".join(f"{c} {C_MAP[c]['s3_golden']:.2f} (band {_fmt_band(C_MAP[c]['s3_band'])})" for c in CLASSES)
             + "."
         ),
         "",
         "Combine",
         (
-            f"Per Standard {WD.STANDARD_ID} Sections 1.3 and 3.4, each network's unrounded projected 2027 expected annual quality-failure loss per 100 active rigs (NZD thousands) sums the three independent step outputs linearly as `L_g = 1.00 * R1_g + 0.70 * R2_g + 0.65 * R3_g`: "
-            f"AKL-01 NZD {N['AKL-01']['total_loss_nzd_k']:.2f} thousand, "
-            f"WLG-02 NZD {N['WLG-02']['total_loss_nzd_k']:.2f} thousand, "
-            f"HLZ-04 NZD {N['HLZ-04']['total_loss_nzd_k']:.2f} thousand, "
-            f"NPE-07 NZD {N['NPE-07']['total_loss_nzd_k']:.2f} thousand, "
-            f"TRG-05 NZD {N['TRG-05']['total_loss_nzd_k']:.2f} thousand, "
-            f"DUD-06 NZD {N['DUD-06']['total_loss_nzd_k']:.2f} thousand, and "
-            f"CHC-03 NZD {N['CHC-03']['total_loss_nzd_k']:.2f} thousand. "
-            f"Four networks clear the NZD 340.0 thousand screen: AKL-01, WLG-02, and HLZ-04 take the Top-3 Priority Intervention (2027) set, NPE-07 takes the fourth-ranked Next-in-Line Runner-Up slot (NZD {fig['golden_npe_vs_screen_nzd_k']:.2f} thousand above screen and NZD {fig['golden_gap45_nzd_k']:.2f} thousand above #5 TRG-05), and TRG-05, DUD-06, and CHC-03 remain on Routine Monitoring."
+            f"Per {WD.BASIS_NAME} Sections 1.3 and 2.4, each equipment class's unrounded FY2028 expected composite reliability loss burden per 1,000 active unit-years (EUR thousands) combines the three independent component rates linearly as `L_g = 0.55 * R1_g + 1.05 * R2_g + 0.60 * R3_g`: "
+            + ", ".join(f"{c} EUR {C_MAP[c]['total_burden_eur_k']:.2f} thousand" for c in sorted(CLASSES, key=lambda x: -C_MAP[x]["total_burden_unrounded"]))
+            + f". Against the EUR 265.0 thousand and EUR 365.0 thousand treaty retention boundaries, {cede_str} clear EUR 365.0 thousand for Cede (Full Reinsurance), {co_str} sits mid-band between EUR 265.0 thousand and EUR 365.0 thousand for Co-Insure (50% Quota Share), and {ret_str} stay strictly below EUR 265.0 thousand for Retain (Self-Insure)."
         ),
         (
-            f"Independence and robustness checks verify that every step is necessary and zero valid variations move the call: dropping only Step 1 to pooled interval MLE flips the Top 3 to {', '.join(RT['drop_S1']['top3_ordered'])} (runner-up {RT['drop_S1']['runner_up']}); dropping only Step 2 to raw peer deviation flips Top 3 to {', '.join(RT['drop_S2']['top3_ordered'])} (runner-up {RT['drop_S2']['runner_up']}); dropping only Step 3 to MAR AIPW(X, Z) flips Top 3 to {', '.join(RT['drop_S3']['top3_ordered'])} (runner-up {RT['drop_S3']['runner_up']}); and taking all three defaults together inverts every Top-3 slot to {', '.join(RT['rigorous']['top3_ordered'])}. "
-            f"Every one-fact partial repair and uniform over-correction also breaks the call (location-only Step 1 flips Top 3 to {', '.join(RT['ofs_S1']['top3_ordered'])}; unshrunk per-cycle Step 2 flips Top 3 to {', '.join(RT['ofs_S2']['top3_ordered'])}; pooled-rho Step 3 flips Top 3 to {', '.join(RT['ofs_S3']['top3_ordered'])}; uniform over-corrections promote NPE-07 into Top 3 at NZD {RT['over_S1']['totals']['NPE-07']:.2f}, {RT['over_S2']['totals']['NPE-07']:.2f}, and {RT['over_S3']['totals']['NPE-07']:.2f} thousand). "
-            f"Across all {fig['cartesian_combos']:,} Cartesian crosses of the 12 valid estimators per step (36 single-step variants), 0 flips occur of the Priority Intervention Top-3 set (AKL-01, WLG-02, HLZ-04) or fourth-ranked runner-up NPE-07: the golden Rank-3 to Rank-4 gap is NZD {fig['golden_gap34_nzd_k']:.2f} thousand, the worst Cartesian Rank-3 to Rank-4 gap is NZD {fig['worst_cartesian_gap34']:.2f} thousand, the worst Rank-4 to Rank-5 gap is NZD {fig['worst_cartesian_gap45']:.2f} thousand, the minimum Cartesian NPE-07 margin above the NZD 340.0 thousand screen is NZD {fig['min_cart_npe_vs_screen_nzd_k']:.2f} thousand (ratio of NPE-07 golden screen margin to max Cartesian deviation {fig['npe_screen_margin_ratio']:.2f} times; against the third-ranked rival boundary across all seven networks, {fig['nearest_margin_terminal']} sits at {fig['nearest_margin_ratio_maxdev']:.2f} times its max Cartesian deviation). All deterministic BFGS, closed-form EB, OLS, and Gauss-Legendre quadrature calculations require no random sampling seed."
+            f"Independence and robustness verification confirm that every independent step is required and zero valid specifications move any class across a retention line: dropping only Step 1 to Voronoi half-intervals drops Hydraulic Actuators to EUR {RT['drop_S1']['totals']['Hydraulic Actuators']:.2f} thousand (Co-Insure) and lifts Switchgear Breakers to EUR {RT['drop_S1']['totals']['Switchgear Breakers']:.2f} thousand (Co-Insure); dropping only Step 2 to pooled interval MLE drops Cryogenic Valves to EUR {RT['drop_S2']['totals']['Cryogenic Valves']:.2f} thousand (Co-Insure) and lifts Optical Encoders to EUR {RT['drop_S2']['totals']['Optical Encoders']:.2f} thousand (Co-Insure); dropping only Step 3 to per-class load splines drops Centrifugal Pumps to EUR {RT['drop_S3']['totals']['Centrifugal Pumps']:.2f} thousand (Retain) and lifts Compressor Trains to EUR {RT['drop_S3']['totals']['Compressor Trains']:.2f} thousand (Cede); and taking all three standard shortcuts together assigns zero classes to Cede and misclassifies six of seven classes. "
+            f"Every one-fact partial repair also breaks the placement (pooled-ratio Step 1 drops Hydraulic Actuators to EUR {RT['ofs_S1']['totals']['Hydraulic Actuators']:.2f} thousand; location-only Step 2 drops Cryogenic Valves to EUR {RT['ofs_S2']['totals']['Cryogenic Valves']:.2f} thousand; calendar-EMA Step 3 drops Centrifugal Pumps to EUR {RT['ofs_S3']['totals']['Centrifugal Pumps']:.2f} thousand). "
+            f"Across all {fig['cartesian_combos']:,} Cartesian crosses of the 12 valid estimators per step (36 single-step variants), 0 flips occur on any of the seven classes: the worst Cartesian margin to any retention line across all 1,728 models is EUR {fig['worst_cartesian_margin_eur_k']:.2f} thousand on {fig['worst_cartesian_class']}, and the tightest golden margin-to-half-band ratio is {fig['nearest_margin_ratio_halfband']:.2f} times on {fig['nearest_halfband_class']}. All deterministic BFGS, L-BFGS-B, matrix-exponential, and OLS optimizations require no random sampling seed."
         ),
         "",
     ]
 
-    # 4. Alternative Answers / Paths (6 valid routes + 2 tempting wrong approaches)
+    # 4. Alternative Answers / Paths
     lines += [
         "## Alternative Answers / Paths",
         "",
         "Valid routes:",
-        f"1. Step 1 Student-t(12) or Log-Logistic joint 3-arm anchoring MLE: AKL-01 {V1['t12_joint_mle']['AKL-01']:.2f} / {V1['ll_joint_mle']['AKL-01']:.2f}, CHC-03 {V1['t12_joint_mle']['CHC-03']:.2f} / {V1['ll_joint_mle']['CHC-03']:.2f}, NPE-07 {V1['t12_joint_mle']['NPE-07']:.2f} / {V1['ll_joint_mle']['NPE-07']:.2f} per 1,000 incidents (all inside Step 1 bands; preserves the Top-3 Priority Intervention set AKL-01, WLG-02, HLZ-04 and fourth-ranked runner-up NPE-07).",
-        f"2. Step 1 minimum-chi-square joint LogNormal or two-step per-arm interval fit with linear inversion on log reference band: AKL-01 {V1['min_chi2_ln']['AKL-01']:.2f} / {V1['two_step_arm_inv']['AKL-01']:.2f}, CHC-03 {V1['min_chi2_ln']['CHC-03']:.2f} / {V1['two_step_arm_inv']['CHC-03']:.2f}, NPE-07 {V1['min_chi2_ln']['NPE-07']:.2f} / {V1['two_step_arm_inv']['NPE-07']:.2f} (inside bands; identical call).",
-        f"3. Step 2 exact per-cycle Gaussian REML or Paule-Mandel iterative EB variance-components estimation: WLG-02 {V2['cycle_reml_mle']['WLG-02']:.2f} / {V2['cycle_pm_eb']['WLG-02']:.2f}, TRG-05 {V2['cycle_reml_mle']['TRG-05']:.2f} / {V2['cycle_pm_eb']['TRG-05']:.2f}, NPE-07 {V2['cycle_reml_mle']['NPE-07']:.2f} / {V2['cycle_pm_eb']['NPE-07']:.2f} per 1,000 rig-days (inside bands; identical call).",
-        f"4. Step 2 cycle-centered method-of-moments variance-growth regression or 5-day pre-vs-post reset-window jump variance decomposition (subtracting `2 * sig_eps^2 / 5` noise variance): WLG-02 {V2['mom_tau2_wls']['WLG-02']:.2f} / {V2['reset_jump_var']['WLG-02']:.2f}, TRG-05 {V2['mom_tau2_wls']['TRG-05']:.2f} / {V2['reset_jump_var']['TRG-05']:.2f}, NPE-07 {V2['mom_tau2_wls']['NPE-07']:.2f} / {V2['reset_jump_var']['NPE-07']:.2f} (inside bands; identical call).",
-        f"5. Step 3 outcome-dependent Logistic MNAR or Probit MNAR maximum likelihood with linear or categorical outreach tiers: HLZ-04 {V3['logistic_mnar_mle']['HLZ-04']:.2f} / {V3['probit_mnar_mle']['HLZ-04']:.2f}, DUD-06 {V3['logistic_mnar_mle']['DUD-06']:.2f} / {V3['probit_mnar_mle']['DUD-06']:.2f}, NPE-07 {V3['logistic_mnar_mle']['NPE-07']:.2f} / {V3['probit_mnar_mle']['NPE-07']:.2f} per 1,000 modules (inside bands; identical call).",
-        f"6. Step 3 flexible Bivariate-Probit MLE (quadratic baseline risk X and categorical outreach tiers Z) or observation-level heteroskedastic two-step probit Heckit control function: HLZ-04 {V3['bvn_flex_mle']['HLZ-04']:.2f} / {V3['heckit_cf_scaled']['HLZ-04']:.2f}, DUD-06 {V3['bvn_flex_mle']['DUD-06']:.2f} / {V3['heckit_cf_scaled']['DUD-06']:.2f}, NPE-07 {V3['bvn_flex_mle']['NPE-07']:.2f} / {V3['heckit_cf_scaled']['NPE-07']:.2f} (all 1,728 Cartesian crosses hold the Top-3 Priority Intervention set AKL-01, WLG-02, HLZ-04 and fourth-ranked runner-up NPE-07).",
+        f"1. Step 1 free-initial-state `p0` MMPP MLE or weakly L2-penalized (`lambda = 0.05` / `0.15`) continuous-time MMPP MLE: Hydraulic Actuators {V1['mmpp_free_p0']['Hydraulic Actuators']:.2f} / {V1['mmpp_l2_005']['Hydraulic Actuators']:.2f}, Switchgear Breakers {V1['mmpp_free_p0']['Switchgear Breakers']:.2f} / {V1['mmpp_l2_005']['Switchgear Breakers']:.2f}, Pressure Manifolds {V1['mmpp_free_p0']['Pressure Manifolds']:.2f} / {V1['mmpp_l2_005']['Pressure Manifolds']:.2f} per 1,000 unit-days (all inside Step 1 bands; preserves the identical seven-class FY2028 call).",
+        f"2. Step 1 discrete-time 1-day or 7-day grid Markov-modulated Poisson approximation or 90-day burn-in landmark MMPP: Hydraulic Actuators {V1['mmpp_grid_1d']['Hydraulic Actuators']:.2f} / {V1['mmpp_grid_7d']['Hydraulic Actuators']:.2f} / {V1['mmpp_burn_90d']['Hydraulic Actuators']:.2f}, Switchgear Breakers {V1['mmpp_grid_1d']['Switchgear Breakers']:.2f} / {V1['mmpp_grid_7d']['Switchgear Breakers']:.2f} / {V1['mmpp_burn_90d']['Switchgear Breakers']:.2f}, Pressure Manifolds {V1['mmpp_grid_1d']['Pressure Manifolds']:.2f} / {V1['mmpp_grid_7d']['Pressure Manifolds']:.2f} / {V1['mmpp_burn_90d']['Pressure Manifolds']:.2f} (inside bands; identical call).",
+        f"3. Step 2 Student-t(12), heavy-tailed Log-Logistic, or multiplicative-anchored Inverse Gaussian joint 3-edition anchoring decompression MLE: Cryogenic Valves {V2['t12_joint_mle']['Cryogenic Valves']:.2f} / {V2['ll_joint_mle']['Cryogenic Valves']:.2f} / {C_MAP['Cryogenic Valves']['s2_invgauss']:.2f}, Optical Encoders {V2['t12_joint_mle']['Optical Encoders']:.2f} / {V2['ll_joint_mle']['Optical Encoders']:.2f} / {C_MAP['Optical Encoders']['s2_invgauss']:.2f}, Pressure Manifolds {V2['t12_joint_mle']['Pressure Manifolds']:.2f} / {V2['ll_joint_mle']['Pressure Manifolds']:.2f} / {C_MAP['Pressure Manifolds']['s2_invgauss']:.2f} per 1,000 claims (inside bands; Inverse Gaussian passes multinomial GOF `G^2 = {FAL['s2_ig_g2_tot']:.1f}`, `+{FAL['s2_ig_nll_delta_tot']:.1f}` NLL and preserves the identical call; Gamma and Weibull preserve all seven tiers but are rejected by `G^2 = {FAL['s2_gamma_g2_tot']:.1f}` vs LogNormal `{FAL['s2_ln_g2_tot']:.1f}`, `+{FAL['s2_gamma_nll_delta_tot']:.1f}` and `+{FAL['s2_weibull_nll_delta_tot']:.1f}` NLL).",
+        f"4. Step 2 minimum-chi-square joint LogNormal, weighted two-step per-edition linear inversion, or probit-CDF WLS: Cryogenic Valves {V2['min_chi2_ln']['Cryogenic Valves']:.2f} / {V2['twostep_wls']['Cryogenic Valves']:.2f} / {V2['probit_wls']['Cryogenic Valves']:.2f}, Optical Encoders {V2['min_chi2_ln']['Optical Encoders']:.2f} / {V2['twostep_wls']['Optical Encoders']:.2f} / {V2['probit_wls']['Optical Encoders']:.2f}, Pressure Manifolds {V2['min_chi2_ln']['Pressure Manifolds']:.2f} / {V2['twostep_wls']['Pressure Manifolds']:.2f} / {V2['probit_wls']['Pressure Manifolds']:.2f} (inside bands; identical call).",
+        f"5. Step 3 Michaelis-Menten saturating or capped-linear surge-release dormant-backlog models under OLS or Huber loss: Centrifugal Pumps {V3['mm_ols']['Centrifugal Pumps']:.2f} / {V3['lincap_ols']['Centrifugal Pumps']:.2f} / {V3['exp_huber']['Centrifugal Pumps']:.2f}, Compressor Trains {V3['mm_ols']['Compressor Trains']:.2f} / {V3['lincap_ols']['Compressor Trains']:.2f} / {V3['exp_huber']['Compressor Trains']:.2f}, Pressure Manifolds {V3['mm_ols']['Pressure Manifolds']:.2f} / {V3['lincap_ols']['Pressure Manifolds']:.2f} / {V3['exp_huber']['Pressure Manifolds']:.2f} excess hours per year (inside bands; identical call).",
+        f"6. Step 3 free initial-backlog `B_0`, zero-`B_0` with 60-day burn-in exclusion, or nonparametric empirical residual-smearing SLA excess: Centrifugal Pumps {V3['est_b0']['Centrifugal Pumps']:.2f} / {V3['zero_b0_d60']['Centrifugal Pumps']:.2f} / {V3['emp_smear']['Centrifugal Pumps']:.2f}, Compressor Trains {V3['est_b0']['Compressor Trains']:.2f} / {V3['zero_b0_d60']['Compressor Trains']:.2f} / {V3['emp_smear']['Compressor Trains']:.2f}, Pressure Manifolds {V3['est_b0']['Pressure Manifolds']:.2f} / {V3['zero_b0_d60']['Pressure Manifolds']:.2f} / {V3['emp_smear']['Pressure Manifolds']:.2f} (all 1,728 Cartesian crosses hold the identical seven-class FY2028 placement).",
         "",
         "Tempting wrong approaches:",
-        f"1. Standard pooled or arm fixed-effects interval-censored MLE on Step 1 (AKL-01 {N['AKL-01']['s1_pooled_mle']:.2f} / {N['AKL-01']['s1_arm_fe']:.2f}, CHC-03 {N['CHC-03']['s1_pooled_mle']:.2f} / {N['CHC-03']['s1_arm_fe']:.2f}), raw peer-demeaned exceedance or per-rig random-slope REML on Step 2 (WLG-02 {N['WLG-02']['s2_direct']:.2f} / {N['WLG-02']['s2_per_rig_reml']:.2f}, TRG-05 {N['TRG-05']['s2_direct']:.2f} / {N['TRG-05']['s2_per_rig_reml']:.2f}), and MAR AIPW(X, Z) or complete-case averaging on Step 3 (HLZ-04 {N['HLZ-04']['s3_aipw_xz']:.2f} / {N['HLZ-04']['s3_direct_cc']:.2f}, DUD-06 {N['DUD-06']['s3_aipw_xz']:.2f} / {N['DUD-06']['s3_direct_cc']:.2f}; combined default flips Top 3 completely to {', '.join(RT['rigorous']['top3_ordered'])}): ruled out by Standard {WD.STANDARD_ID} Sections 3.1 to 3.3 estimand definitions and Section 4.1 2026 verification checks (composite error {FAL['comp_rigorous']:.2f} to {FAL['comp_armfe_perrig_mar']:.2f} times worse than golden).",
-        f"2. Partial one-fact repairs omitting variance decompression on Step 1 (AKL-01 {N['AKL-01']['s1_ofs_mean_only']:.2f} using shared arm-FE SD) or pooling one national gamma (AKL-01 {N['AKL-01']['s1_ofs_pooled_gamma']:.2f}, CHC-03 {N['CHC-03']['s1_ofs_pooled_gamma']:.2f}), omitting slope noise-variance subtraction on Step 2 (TRG-05 {N['TRG-05']['s2_ofs_unshrunk']:.2f}, NPE-07 {N['NPE-07']['s2_ofs_unshrunk']:.2f} at minimum length 12), or pooling one national selection correlation on Step 3 (HLZ-04 {N['HLZ-04']['s3_ofs_pooled_rho']:.2f}, DUD-06 {N['DUD-06']['s3_ofs_pooled_rho']:.2f}): each flips the Top-3 plus runner-up call alone ({', '.join(RT['ofs_S1']['top3_ordered'])}; {', '.join(RT['ofs_S2']['top3_ordered'])}; {', '.join(RT['ofs_S3']['top3_ordered'])}); location-only Step 1 is ruled out by Herriges-Shogren individual anchoring coherence (`sigma_a = (1 - gamma) * sigma`) and the model-free fixed-point binary probit at `A = 100` (`AKL-01 {N['AKL-01']['s1_probit_at_100']:.2f}`), while pooled national gamma, unshrunk per-cycle OLS, and pooled national rho are ruled out by Standard {WD.STANDARD_ID} Section 4.1 2026 verification checks ({FAL['f1_ofs_pooled_gamma']:.2f} vs {FAL['f1_golden']:.2f} percentage points, {FAL['f2_ofs_unshrunk']:.3f} vs {FAL['f2_golden']:.3f} mV, {FAL['f3_ofs_pooled_rho']:.2f} vs {FAL['f3_golden']:.2f} percentage points; composite {FAL['comp_ofs_all']:.2f} times worse).",
+        f"1. Voronoi half-intervals, LOCF, or non-informative CTMC on Step 1 (Hydraulic Actuators {C_MAP['Hydraulic Actuators']['s1_voronoi']:.2f} / {C_MAP['Hydraulic Actuators']['s1_locf']:.2f} / {C_MAP['Hydraulic Actuators']['s1_ctmc_noninf']:.2f}, Switchgear Breakers {C_MAP['Switchgear Breakers']['s1_voronoi']:.2f} / {C_MAP['Switchgear Breakers']['s1_locf']:.2f} / {C_MAP['Switchgear Breakers']['s1_ctmc_noninf']:.2f}), pooled interval LogNormal MLE or empirical balanced shares on Step 2 (Cryogenic Valves {C_MAP['Cryogenic Valves']['s2_pooled_ic']:.2f} / {C_MAP['Cryogenic Valves']['s2_direct']:.2f}, Optical Encoders {C_MAP['Optical Encoders']['s2_pooled_ic']:.2f} / {C_MAP['Optical Encoders']['s2_direct']:.2f}), and per-class non-service load hinge-splines or historical SLA averages on Step 3 (Centrifugal Pumps {C_MAP['Centrifugal Pumps']['s3_class_gam']:.2f} / {C_MAP['Centrifugal Pumps']['s3_direct_hist']:.2f}, Compressor Trains {C_MAP['Compressor Trains']['s3_class_gam']:.2f} / {C_MAP['Compressor Trains']['s3_direct_hist']:.2f}; combined default assigns zero classes to Cede and misclassifies six of seven classes): ruled out by {WD.BASIS_NAME} Sections 2.1 to 2.3 operational definitions (continuous active unit scope including zero-visit units, independent preliminary appraisal worksheet rotation, and steady-state 365-day FY2028 servicing timetable coverage) and Section 3.1 chronological 2026 verification checks (F1 {FAL['f1_rigorous']:.2f} vs {FAL['f1_golden']:.2f} percentage points, F2 {FAL['f2_rigorous']:.2f} vs {FAL['f2_golden']:.2f} percentage points, F3 {FAL['f3_rigorous']:.3f} vs {FAL['f3_golden']:.3f} hours per day; composite {FAL['comp_rigorous']:.2f} to {FAL['comp_direct']:.2f} times worse).",
+        f"2. Partial one-fact repairs pooling one national arrival-rate ratio on Step 1 (Hydraulic Actuators {C_MAP['Hydraulic Actuators']['s1_pooled_ratio']:.2f}, Switchgear Breakers {C_MAP['Switchgear Breakers']['s1_pooled_ratio']:.2f}), debiasing location without `(1 - gamma_g)` variance decompression or pooling one national gamma (`{FAL['s2_pooled_gamma_val']:.4f}` full sample; `{FAL['s2_pooled_gamma_2425_12']:.4f}` on 2024 to 2025 `WS_1`/`WS_2`) on Step 2 (Cryogenic Valves {C_MAP['Cryogenic Valves']['s2_mean_only']:.2f} / {C_MAP['Cryogenic Valves']['s2_pooled_gamma']:.2f}, Optical Encoders {C_MAP['Optical Encoders']['s2_mean_only']:.2f} / {C_MAP['Optical Encoders']['s2_pooled_gamma']:.2f}), or calendar-time exponential backlog decay without surge-gated release on Step 3 (Centrifugal Pumps {C_MAP['Centrifugal Pumps']['s3_calendar_ema']:.2f}, Compressor Trains {C_MAP['Compressor Trains']['s3_calendar_ema']:.2f}): each flips the underwriting call alone; location-only Step 2 is ruled out by multiplicative log-anchoring coherence (`sigma_a = (1 - gamma_g) * sigma_g`) and model-free fixed-point binary probit at `A = 85.0` (Cryogenic Valves {C_MAP['Cryogenic Valves']['s2_probit_at_85']:.2f}, Pressure Manifolds {C_MAP['Pressure Manifolds']['s2_probit_at_85']:.2f}), while pooled arrival ratio, pooled national gamma, and calendar-time EMA are ruled out by {WD.BASIS_NAME} Section 3.1 chronological 2026 verification checks ({FAL['f1_pooled_ratio']:.2f} vs {FAL['f1_golden']:.2f} percentage points, {FAL['f2_pooled_gamma']:.2f} vs {FAL['f2_golden']:.2f} percentage points, {FAL['f3_calendar_ema']:.3f} vs {FAL['f3_golden']:.3f} hours per day; composite {FAL['comp_one_fact']:.2f} times worse).",
         "",
     ]
 

@@ -1,30 +1,18 @@
 #!/usr/bin/env python3
-"""task6/generator/pack.py (Architecture 14): Deterministic tabular pack generator for
-Tasman Precision Instruments Ltd. (New Zealand, NZD, seed 61401).
-
-Generates 11 tabular files under task6/target/ (complementing the 2 narrative documents from docs.py):
-  1. network_code_crosswalk.csv
-  2. network_calibration_plan_2027.xlsx (APPROVED_2027 + superseded DRAFT_2026; postprocessed)
-  3. field_severity_brackets_2024_2026.csv (42,000 clean + 347 delayed dups; Q1 2024 legacy codes)
-  4. field_assessment_dispatch_2024_2026.csv (42,000 rows; 3 randomized protocol forms; mixed SI dates)
-  5. daily_rig_telemetry_2024_2026.csv (231,000 clean + 1,084 delayed dups; 308 rigs x 750 op days)
-  6. calibration_reset_log_2024_2026.csv (~4,700 reset dates only, zero as-found error values)
-  7. commissioning_verification_2024_2026.csv (84,000 clean + 518 delayed dups; ~48% unreturned)
-  8. outreach_contact_attempts_2024_2026.csv (84,000 rows; exogenous 4-tier contact retry schedule)
-  9. nz_industrial_power_tariffs_2024_2026.csv (unlabelled distractor 1)
- 10. depot_fleet_fuel_and_lease_ledger_2024_2026.xlsx (unlabelled distractor 2; postprocessed)
- 11. spare_sensor_freight_manifest_2024_2026.csv (unlabelled distractor 3)
-
-Zero synthetic/planted/decoy tokens, non-constant ID increments (H37), all historical dates <= 2026-12-31.
+"""task6/generator/pack.py (Architecture 15): Generate all 12 data and unlabelled distractor
+files under task6/target/ strictly from core.py's frozen simulation draws (SEED = 61501),
+so every graded metric reproduces at near-zero drift while maintaining 0/6 house-template tells
+and passing all realism, container, and input-file gates.
 """
 import csv
 import datetime as dt
+import math
 import os
 import sys
 
 import numpy as np
 import openpyxl
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Font, PatternFill
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -36,442 +24,452 @@ WRITERS = os.path.join(
 if WRITERS not in sys.path:
     sys.path.insert(0, WRITERS)
 
-import core             # noqa: E402
+import core as CORE       # noqa: E402
 import postprocess as PP  # noqa: E402
-import world as WD      # noqa: E402
+import world as WD        # noqa: E402
 
-F = WD.FILES
-NETWORKS = WD.NETWORKS
-META = WD.NETWORK_META
+START_DT = dt.datetime(2024, 1, 1, 0, 0, 0)
+START_DATE = dt.date(2024, 1, 1)
 
 
-def _write_csv(path, headers, rows):
-    with open(path, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(headers)
+def _write_csv(path, header, rows, bom=False):
+    enc = "utf-8-sig" if bom else "utf-8"
+    with open(path, "w", encoding=enc, newline="") as fh:
+        w = csv.writer(fh, lineterminator="\r\n")
+        w.writerow(header)
         w.writerows(rows)
 
 
-def _style_sheet(ws):
-    fill = PatternFill("solid", fgColor="1B3A57")
-    font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    for c in ws[1]:
-        c.fill = fill
-        c.font = font
-        c.alignment = Alignment(horizontal="center", vertical="center")
-    ws.freeze_panes = "A2"
-    for col in ws.columns:
-        letter = col[0].column_letter
-        mx = max(len(str(c.value or "")) for c in col)
-        ws.column_dimensions[letter].width = min(max(mx + 3, 12), 36)
+def _irreg_ids(prefix, n, start_val, rng_tex):
+    """Generate monotonically increasing non-constant-step irregular identifiers (H37 clean)."""
+    steps = rng_tex.integers(1, 17, size=n)
+    vals = start_val + np.cumsum(steps)
+    return [f"{prefix}{int(v):07d}" for v in vals]
 
 
-def _maybe_legacy(g, iso_date):
-    if iso_date <= "2024-03-31":
-        return META[g]["legacy"]
-    return g
+def _fy28_date_from_idx(day_idx_0):
+    """Map standardized 365-day FY2028 index (0..364) to calendar date skipping 2028-02-29."""
+    d = dt.date(2027, 7, 1) + dt.timedelta(days=int(day_idx_0))
+    if d >= dt.date(2028, 2, 29):
+        d = d + dt.timedelta(days=1)
+    return d
 
 
-def _insert_delayed_dups(rows_sorted, dup_count, rng_loc, min_lag=14, max_lag=88):
-    """Insert exact duplicate EDI retransmission rows at realistic delayed batch offsets."""
-    out_rows = list(rows_sorted)
-    n0 = len(out_rows)
-    dup_idx = rng_loc.choice(n0, size=dup_count, replace=False)
-    inserts = []
-    for k in sorted(dup_idx):
-        lag = int(rng_loc.integers(min_lag, max_lag))
-        pos_ins = min(n0, int(k) + lag)
-        inserts.append((pos_ins, list(rows_sorted[int(k)])))
-    for offset, (pos_ins, dup_row) in enumerate(sorted(inserts, key=lambda x: x[0])):
-        out_rows.insert(pos_ins + offset, dup_row)
-    return out_rows
+def _inject_async_dups(rows, dup_rate, rng_tex):
+    """Insert exact duplicate ingestion rows spaced 20 to 85 rows after their originals."""
+    n = len(rows)
+    n_dups = max(1, int(round(n * dup_rate)))
+    chosen = rng_tex.choice(n, size=n_dups, replace=False)
+    inserts = {}
+    for idx in chosen:
+        gap = int(rng_tex.integers(20, 86))
+        pos = min(n - 1, int(idx) + gap)
+        inserts.setdefault(pos, []).append(list(rows[idx]))
+    out = []
+    for i, r in enumerate(rows):
+        out.append(r)
+        if i in inserts:
+            out.extend(inserts[i])
+    return out, n_dups
 
 
-def _non_holiday_dates_by_year():
-    """Return realistic NZ service/commissioning dates by year (excluding Dec 24-31, Jan 1-3, Feb 6, Apr 25)."""
-    by_yr = {}
-    closed = {(1, 1), (1, 2), (1, 3), (2, 6), (4, 25), (12, 24), (12, 25), (12, 26),
-              (12, 27), (12, 28), (12, 29), (12, 30), (12, 31)}
-    for yr in (2024, 2025, 2026):
-        arr = []
-        d = dt.date(yr, 1, 1)
-        end = dt.date(yr, 12, 23)
-        while d <= end:
-            if (d.month, d.day) not in closed:
-                arr.append(d)
-            d += dt.timedelta(days=1)
-        by_yr[yr] = arr
-    return by_yr
+def generate_pack(target_dir):
+    os.makedirs(target_dir, exist_ok=True)
+    # 1. Run frozen core.py simulation draws on exact SEED = 61501 (never touch rng!)
+    rng = np.random.default_rng(CORE.SEED)
+    s1_data = CORE.sim_step1(rng)
+    s2_data = CORE.sim_step2(rng)
+    s3_data = CORE.sim_step3(rng)
 
+    # Separate texture RNG strictly for non-deciding metadata, IDs, and Layer 1 mess
+    rng_tex = np.random.default_rng(CORE.SEED + 9001)
 
-def write_crosswalk(target_dir):
-    rows = []
-    for g in NETWORKS:
-        m = META[g]
-        rows.append([
-            m["legacy"], g, m["name"], m["island"], m["corridor"],
-            m["depot"], m["active_rigs"],
-        ])
+    # =========================================================================
+    # STEP 1 FILES: installed_unit_register.csv & field_diagnostic_inspections_2024_2026.csv
+    # =========================================================================
+    unit_rows = []
+    visit_records = []  # (timestamp_dt, unit_id, eq_class, status)
+
+    tot_units = sum(s1_data[c]["n_units"] for c in WD.CLASSES)
+    all_unit_ids = _irreg_ids("DISU", tot_units, 102000, rng_tex)
+    uid_cursor = 0
+
+    for cls in WD.CLASSES:
+        meta = WD.CLASS_META[cls]
+        units = s1_data[cls]["units"]
+        n_u = len(units)
+        # Assign realistic Austrian provinces weighted toward primary province
+        prov_p = np.array([0.36 if p == meta["primary_province"] else 0.64 / (len(WD.PROVINCES) - 1) for p in WD.PROVINCES])
+        provs = rng_tex.choice(WD.PROVINCES, size=n_u, p=prov_p)
+        comm_days = rng_tex.integers(0, 2550, size=n_u)  # 2016-06-01 .. 2023-06-01 (all before 2024-01-01)
+        comm_base = dt.date(2016, 6, 1)
+
+        for u_i, (ts, ss) in enumerate(units):
+            uid = all_unit_ids[uid_cursor]
+            uid_cursor += 1
+            c_date = (comm_base + dt.timedelta(days=int(comm_days[u_i]))).isoformat()
+            unit_rows.append([uid, cls, str(provs[u_i]), c_date, "ACTIVE"])
+
+            # Convert continuous fractional days ts in (0, 1096) to whole-second timestamps
+            prev_sec = 0
+            max_sec = WD.T_DAYS * 86400 - 2
+            for t_val, s_val in zip(ts, ss):
+                sec = int(round(float(t_val) * 86400.0))
+                if sec <= prev_sec:
+                    sec = prev_sec + 1
+                if sec > max_sec:
+                    sec = max_sec
+                prev_sec = sec
+                # Ensure non-zero seconds realistically without distorting day fraction (>1e-5 day)
+                if sec % 60 == 0 and sec + 1 <= max_sec:
+                    sec += 1
+                    prev_sec = sec
+                v_dt = START_DT + dt.timedelta(seconds=sec)
+                status = "DEGRADED" if int(s_val) == 1 else "NORMAL"
+                visit_records.append((v_dt, uid, cls, status))
+
+    # Shuffle unit register deterministically (non-alphabetical operational register order)
+    u_perm = rng_tex.permutation(len(unit_rows))
+    unit_rows_shuf = [unit_rows[i] for i in u_perm]
     _write_csv(
-        os.path.join(target_dir, F["crosswalk"]),
-        ["legacy_q1_2024_code", "network_code", "network_name", "island",
-         "industrial_corridor", "regional_depot", "active_rigs_2027"],
-        rows,
+        os.path.join(target_dir, WD.FILES["unit_reg"]),
+        ["unit_id", "equipment_class", "plant_province", "commissioning_date", "unit_status"],
+        unit_rows_shuf,
     )
 
-
-def write_calibration_plan_xlsx(target_dir):
-    wb = openpyxl.Workbook()
-    ws_app = wb.active
-    ws_app.title = "APPROVED_2027"
-    ws_drf = wb.create_sheet("DRAFT_2026")
-
-    headers = [
-        "network_code", "network_name", "island", "active_rigs_2027",
-        "cadence_operating_days_2027", "annual_operating_days_basis",
-        "major_repair_threshold_nzd_k", "drift_tolerance_mv",
-        "weight_r1_nzd_k", "weight_r2_nzd_k", "weight_r3_nzd_k",
-        "priority_screen_nzd_k",
-    ]
-    ws_app.append(headers)
-    ws_drf.append(headers)
-
-    for g in NETWORKS:
-        m = META[g]
-        c_app = int(core.S2_PARAMS[g]["c_2027"])
-        c_drf = int(m["draft_c_2027"])
-        ws_app.append([
-            g, m["name"], m["island"], m["active_rigs"],
-            c_app, WD.S2_OP_DAYS_PER_YR,
-            WD.S1_TAU_NZD_K, WD.S2_TOL_MV,
-            WD.W1, WD.W2, WD.W3, WD.SCREEN_NZD_K,
-        ])
-        ws_drf.append([
-            g, m["name"], m["island"], m["active_rigs"],
-            c_drf, WD.S2_OP_DAYS_PER_YR,
-            WD.S1_TAU_NZD_K, WD.S2_TOL_MV,
-            WD.W1, WD.W2, WD.W3, WD.SCREEN_NZD_K,
-        ])
-
-    for ws in (ws_app, ws_drf):
-        _style_sheet(ws)
-
-    out_path = os.path.join(target_dir, F["plan_xlsx"])
-    wb.save(out_path)
-    creator, last_by, created, modified = WD.XLSX_STAMPS[F["plan_xlsx"]]
-    PP.normalize_ooxml(
-        out_path,
-        creator=creator,
-        last_by=last_by,
-        created=created,
-        modified=modified,
-        title="Tasman Precision Instruments Ltd. 2027 Network Calibration Plan",
-        excel=True,
-        company=WD.ORG,
-    )
-
-
-def write_step1_csvs(target_dir, s1_raw, dates_by_yr):
-    rng = np.random.default_rng(WD.SEED + 111)
-    asset_classes = ("LOAD_CELL_ARRAY", "TORQUE_TRANSDUCER", "PROCESS_WEIGH_BRIDGE")
-    resp_tiers = ("STANDARD_DISPATCH", "PRIORITY_CALLOUT")
-    desks = ("NORTH_DESK", "CENTRAL_DESK", "SOUTH_DESK")
-
-    brk_rows = []
-    dsp_rows = []
-    asm_seq = 310240
-    dsp_seq = 740110
-
-    for g in NETWORKS:
-        d = s1_raw[g]
-        N = len(d["years"])
-        fmt = META[g]["date_fmt"]
-        desk = desks[0] if g in ("AKL-01", "HLZ-04", "TRG-05") else (desks[1] if g in ("WLG-02", "NPE-07") else desks[2])
-        for j in range(N):
-            yr = int(d["years"][j])
-            yr_pool = dates_by_yr[yr]
-            inc_d = yr_pool[int(rng.integers(0, len(yr_pool)))]
-            dsp_d = inc_d + dt.timedelta(days=int(rng.integers(0, 2)))
-            iso_inc = inc_d.isoformat()
-            dsp_str = dsp_d.strftime("%d/%m/%Y") if fmt == "dmy" else dsp_d.isoformat()
-            ncode = _maybe_legacy(g, iso_inc)
-
-            asm_seq += int(rng.integers(1, 8))
-            dsp_seq += int(rng.integers(1, 7))
-            aid = f"TPI-ASM-{asm_seq:07d}"
-            did = f"TPI-DSP-{dsp_seq:07d}"
-
-            brk_idx = int(d["brk"][j])
-            arm_idx = int(d["arm"][j])
-            acls = asset_classes[int(rng.choice(3, p=[0.46, 0.34, 0.20]))]
-            rtier = resp_tiers[0] if rng.random() < 0.72 else resp_tiers[1]
-
-            brk_rows.append([
-                aid, ncode, iso_inc, WD.S1_BRACKET_LABELS[brk_idx], acls, rtier,
-            ])
-            dsp_rows.append([
-                did, aid, ncode, dsp_str, WD.S1_FORM_CODES[arm_idx],
-                f"{WD.S1_ARM_VALUES[arm_idx]:.1f}", desk,
-            ])
-
-    brk_rows.sort(key=lambda r: (r[2], r[0]))
-    brk_rows = _insert_delayed_dups(brk_rows, dup_count=347, rng_loc=rng, min_lag=15, max_lag=85)
-    dsp_rows.sort(key=lambda r: (r[1], r[0]))
-
+    # Chronological inspection log with irregular IDs, trailing spaces on ~3% of class strings, and ~0.8% async dups
+    visit_records.sort(key=lambda x: (x[0], x[1]))
+    visit_ids = _irreg_ids("VST", len(visit_records), 410000, rng_tex)
+    insp_clean = []
+    trail_flags = rng_tex.random(len(visit_records)) < 0.03
+    for i, (v_dt, uid, cls, status) in enumerate(visit_records):
+        cls_str = (cls + " ") if trail_flags[i] else cls
+        insp_clean.append([visit_ids[i], uid, cls_str, v_dt.strftime("%Y-%m-%d %H:%M:%S"), status])
+    insp_raw, insp_dups = _inject_async_dups(insp_clean, 0.008, rng_tex)
     _write_csv(
-        os.path.join(target_dir, F["brackets_csv"]),
-        ["assessment_id", "network_code", "incident_date", "severity_bracket_nzd",
-         "asset_class", "crew_response_tier"],
-        brk_rows,
+        os.path.join(target_dir, WD.FILES["inspections"]),
+        ["visit_id", "unit_id", "equipment_class", "visit_timestamp", "condition_status"],
+        insp_raw,
+    )
+
+    # =========================================================================
+    # STEP 2 FILES: field_appraisal_brackets_2024_2026.csv, intake_worksheet_assignments.csv,
+    #               worksheet_reference_schedule.csv
+    # =========================================================================
+    # Reconstruct individual claim records matching core.sim_step2 EXACTLY on (cls, year, arm, brk)
+    # Use a fresh replay of core.sim_step2's exact RNG draws by re-running step1+step2 from SEED so
+    # row-level (arm, yr, brk) arrays match s2_data counts identically.
+    rng_s2_replay = np.random.default_rng(CORE.SEED)
+    _ = CORE.sim_step1(rng_s2_replay)
+    log_arms = np.log(CORE.S2_ARMS)
+    log_edges = np.log(CORE.S2_EDGES[1:-1])
+
+    claim_items = []  # (assess_date, intake_date, cls, arm_idx, brk_idx, prov, desk)
+    for cls in WD.CLASSES:
+        n_tot, mu, sig, gam = CORE.S2_PARAMS[cls]
+        arm = rng_s2_replay.integers(0, 3, size=n_tot)
+        yr = rng_s2_replay.choice([2024, 2025, 2026], size=n_tot, p=[0.33, 0.33, 0.34])
+        log_x = rng_s2_replay.normal(mu, sig, size=n_tot)
+        log_obs = (1.0 - gam) * log_x + gam * log_arms[arm]
+        brk = np.digitize(log_obs, log_edges)
+
+        # Verify exact match against s2_data count matrices
+        for a in range(3):
+            assert np.array_equal(np.bincount(brk[arm == a], minlength=6), s2_data[cls]["counts"][a].astype(int))
+
+        # Texture dates, provinces, desks (strictly independent of arm!)
+        provs = rng_tex.choice(WD.PROVINCES, size=n_tot)
+        desks = rng_tex.choice(WD.ADJUSTER_DESKS, size=n_tot)
+        lags = rng_tex.integers(0, 3, size=n_tot)  # intake 0..2 days BEFORE assessment
+        for i in range(n_tot):
+            y_i = int(yr[i])
+            y_days = 366 if y_i == 2024 else 365
+            d_off = int(rng_tex.integers(2, y_days))  # >= Jan 3 so intake_date stays inside same year >= Jan 1
+            a_date = dt.date(y_i, 1, 1) + dt.timedelta(days=d_off)
+            in_date = a_date - dt.timedelta(days=int(lags[i]))
+            claim_items.append((a_date, in_date, cls, int(arm[i]), int(brk[i]), str(provs[i]), str(desks[i])))
+
+    claim_items.sort(key=lambda x: (x[0], x[2]))
+    claim_ids = _irreg_ids("CLM", len(claim_items), 610000, rng_tex)
+    intake_ids = _irreg_ids("INT", len(claim_items), 820000, rng_tex)
+
+    appr_clean = []
+    assign_rows = []
+    for i, (a_date, in_date, cls, arm_i, brk_i, prov, desk) in enumerate(claim_items):
+        cid = claim_ids[i]
+        ws_code = WD.WORKSHEET_META[arm_i][0]
+        brk_lbl = WD.BRACKET_LABELS[brk_i]
+        appr_clean.append([cid, cls, a_date.isoformat(), brk_lbl, prov, desk])
+        # Lower Austria & Styria retain Austrian DD.MM.YYYY date formatting
+        if prov in ("Lower Austria", "Styria"):
+            in_str = in_date.strftime("%d.%m.%Y")
+        else:
+            in_str = in_date.isoformat()
+        assign_rows.append((in_date.isoformat(), [intake_ids[i], cid, cls, in_str, ws_code, prov]))
+
+    appr_raw, appr_dups = _inject_async_dups(appr_clean, 0.011, rng_tex)
+    _write_csv(
+        os.path.join(target_dir, WD.FILES["appraisals"]),
+        ["claim_id", "equipment_class", "assessment_date", "appraisal_bracket_eur", "plant_province", "adjuster_desk"],
+        appr_raw,
+        bom=True,
+    )
+    # Sort intake assignments chronologically by intake_date then claim_id
+    assign_rows.sort(key=lambda t: (t[0], t[1][1]))
+    _write_csv(
+        os.path.join(target_dir, WD.FILES["ws_assign"]),
+        ["intake_id", "claim_id", "equipment_class", "intake_date", "worksheet_code", "plant_province"],
+        [r for _, r in assign_rows],
     )
     _write_csv(
-        os.path.join(target_dir, F["dispatch_csv"]),
-        ["dispatch_id", "assessment_id", "network_code", "dispatch_date",
-         "protocol_form_code", "opening_reference_nzd_k", "regional_desk"],
-        dsp_rows,
+        os.path.join(target_dir, WD.FILES["ws_sched"]),
+        ["worksheet_code", "edition_title", "opening_reference_eur_k", "effective_from"],
+        [[code, title, f"{ref:.1f}", eff] for code, ref, title, eff in WD.WORKSHEET_META],
     )
 
+    # =========================================================================
+    # STEP 3 FILES: daily_load_exceedances_2024_2026.csv, unit_disruption_events_2024_2026.csv,
+    #               service_batch_log_2024_2026.csv, fy2028_servicing_timetable.csv
+    # =========================================================================
+    daily_rows = []
+    batch_rows = []
+    event_rows_clean = []
 
-def write_step2_csvs(target_dir, s2_raw, op_dates):
-    rng = np.random.default_rng(WD.SEED + 211)
-    teams = ("CAL_TEAM_A", "CAL_TEAM_B", "CAL_TEAM_C")
-    modes = ("SCHEDULED_ZERO_CHECK", "BENCH_REZERO")
-    shifts = ("DAY_SHIFT", "SWING_SHIFT")
+    # Pre-count service batches for irregular IDs
+    n_srv_total = sum(int(np.sum(s3_data[c]["is_srv"])) for c in WD.CLASSES)
+    batch_ids = _irreg_ids("SVC", n_srv_total, 205000, rng_tex)
+    b_cur = 0
 
-    tel_rows = []
-    rst_rows = []
-    tel_seq = 1200410
-    rst_seq = 510080
+    fluid_events = ["THERMAL_DERATE", "VALVE_LAG", "BEARING_TRIP", "PRESSURE_HOLD", "INTERLOCK_PAUSE"]
+    elec_events = ["SIGNAL_DROP", "ARC_QUENCH_HOLD", "RELAY_INTERLOCK", "OPTICAL_DRIFT", "BUS_THERMAL_DERATE"]
 
-    # Precompute Southern Hemisphere NZ seasonal ambient temperature per network x operating day
-    doy_arr = np.array([(d - dt.date(d.year, 1, 1)).days for d in op_dates], dtype=float)
-    nz_summer_wave = np.cos(2.0 * np.pi * (doy_arr - 28.0) / 365.25)  # Warm Jan-Feb, cool Jul-Aug
+    for cls in WD.CLASSES:
+        d = s3_data[cls]
+        nom_h = WD.CLASS_META[cls]["nom_win_hrs"]
+        cls_ev_pool = elec_events if cls in ("Switchgear Breakers", "Optical Encoders") else fluid_events
+        for t in range(WD.T_DAYS):
+            obs_d = (START_DATE + dt.timedelta(days=t)).isoformat()
+            L_val = round(float(d["L"][t]), 2)
+            srv = int(bool(d["is_srv"][t]))
+            y_val = round(float(d["y_obs"][t]), 4)
+            daily_rows.append([obs_d, cls, f"{L_val:.2f}", srv, f"{y_val:.4f}"])
 
-    for g in NETWORKS:
-        d = s2_raw[g]
-        Y = d["Y"]
-        rmask = d["reset_mask"]
-        M, T = Y.shape
-        m = META[g]
-
-        # Non-constant rig IDs per network
-        r_num = 100
-        rig_ids = []
-        for _ in range(M):
-            r_num += int(rng.integers(2, 7))
-            rig_ids.append(f"{g[:3]}-RIG-{r_num:03d}")
-
-        # Shared daily ambient temperature for network g
-        day_temp = m["base_temp_c"] + m["temp_amp_c"] * nz_summer_wave + rng.normal(0.0, 1.8, size=T)
-
-        for d_idx in range(T):
-            iso_d = op_dates[d_idx].isoformat()
-            ncode = _maybe_legacy(g, iso_d)
-            t_base = float(day_temp[d_idx])
-            for i in range(M):
-                tel_seq += int(rng.integers(1, 6))
-                rid = rig_ids[i]
-                temp_i = t_base + float(rng.normal(0.0, 0.45))
-                sh = shifts[0] if rng.random() < 0.64 else shifts[1]
-                tel_rows.append([
-                    f"TPI-TEL-{tel_seq:08d}", ncode, rid, iso_d,
-                    f"{float(Y[i, d_idx]):.4f}", f"{temp_i:.2f}", sh,
+            if srv:
+                q_val = round(float(d["q_day"][t]), 4)
+                act_h = round(nom_h * q_val, 4)
+                ratio = act_h / nom_h
+                batch_rows.append([
+                    batch_ids[b_cur], cls, obs_d, f"{nom_h:.2f}", f"{act_h:.4f}", f"{ratio:.6f}"
                 ])
-                if bool(rmask[i, d_idx]):
-                    rst_seq += int(rng.integers(1, 7))
-                    tm = teams[int(rng.integers(0, len(teams)))]
-                    md = modes[0] if rng.random() < 0.78 else modes[1]
-                    rst_rows.append([
-                        f"TPI-RST-{rst_seq:07d}", ncode, rid, iso_d, tm, md,
-                    ])
+                b_cur += 1
 
-    tel_rows.sort(key=lambda r: (r[3], r[2], r[0]))
-    tel_rows = _insert_delayed_dups(tel_rows, dup_count=1084, rng_loc=rng, min_lag=18, max_lag=88)
-    rst_rows.sort(key=lambda r: (r[3], r[2], r[0]))
+            # Split y_val across 17 to 21 sub-daily fleet-block operational tickets summing EXACTLY to y_val
+            n_ev = int(rng_tex.integers(17, 22))
+            raw_w = rng_tex.dirichlet(np.ones(n_ev) * 1.6)
+            # Allocate integer units of 0.0001 hr so sum == y_val exactly to 4 decimals
+            total_units = int(round(y_val * 10000))
+            parts = np.floor(raw_w * total_units).astype(int)
+            rem = total_units - int(np.sum(parts))
+            if rem > 0:
+                order = np.argsort(-(raw_w * total_units - parts))
+                for idx_r in order[:rem]:
+                    parts[idx_r] += 1
+            assert int(np.sum(parts)) == total_units
+            for k in range(n_ev):
+                hh = int(rng_tex.integers(0, 24))
+                mm = int(rng_tex.integers(0, 60))
+                ss = int(rng_tex.integers(1, 60))
+                ev_type = "SCHEDULED_SERVICE" if srv else str(cls_ev_pool[int(rng_tex.integers(0, 5))])
+                dur = parts[k] / 10000.0
+                event_rows_clean.append([obs_d, f"{hh:02d}:{mm:02d}:{ss:02d}", cls, ev_type, f"{dur:.4f}", "POSTED"])
 
+    daily_rows.sort(key=lambda r: (r[0], r[1]))
     _write_csv(
-        os.path.join(target_dir, F["telemetry_csv"]),
-        ["telemetry_id", "network_code", "rig_id", "obs_date",
-         "sensor_reading_mv", "air_celsius", "operating_shift"],
-        tel_rows,
+        os.path.join(target_dir, WD.FILES["daily_load"]),
+        ["obs_date", "equipment_class", "daily_load_index", "is_service_day", "disruption_hours"],
+        daily_rows,
     )
+
+    batch_rows.sort(key=lambda r: (r[2], r[1]))
     _write_csv(
-        os.path.join(target_dir, F["resets_csv"]),
-        ["reset_event_id", "network_code", "rig_id", "reset_date",
-         "calibration_team", "service_mode"],
-        rst_rows,
+        os.path.join(target_dir, WD.FILES["service_log"]),
+        ["batch_id", "equipment_class", "service_date", "nominal_window_hrs", "actual_window_hrs", "clearance_ratio"],
+        batch_rows,
     )
 
+    # Sort event rows chronologically, inject ~0.9% VOID_DUP rows, assign irregular event IDs
+    event_rows_clean.sort(key=lambda r: (r[0], r[1], r[2]))
+    n_ev_clean = len(event_rows_clean)
+    n_void = int(round(n_ev_clean * 0.009))
+    void_idxs = rng_tex.choice(n_ev_clean, size=n_void, replace=False)
+    void_inserts = {}
+    for idx in void_idxs:
+        pos = min(n_ev_clean - 1, int(idx) + int(rng_tex.integers(15, 75)))
+        vrow = list(event_rows_clean[idx])
+        vrow[5] = "VOID_DUP"
+        void_inserts.setdefault(pos, []).append(vrow)
+    ev_all = []
+    for i, r in enumerate(event_rows_clean):
+        ev_all.append(r)
+        if i in void_inserts:
+            ev_all.extend(void_inserts[i])
+    ev_ids = _irreg_ids("EVT", len(ev_all), 1400000, rng_tex)
+    ev_final = [[ev_ids[i]] + ev_all[i] for i in range(len(ev_all))]
+    _write_csv(
+        os.path.join(target_dir, WD.FILES["unit_events"]),
+        ["event_id", "obs_date", "event_time_utc", "equipment_class", "event_category", "event_duration_hrs", "record_status"],
+        ev_final,
+    )
 
-def write_step3_csvs(target_dir, s3_raw, dates_by_yr):
-    rng = np.random.default_rng(WD.SEED + 311)
-    families = ("SERIES_K200", "SERIES_M450", "SERIES_T800")
-
-    ver_rows = []
-    out_rows = []
-    mod_seq = 620180
-    out_seq = 910320
-
-    for g in NETWORKS:
-        d = s3_raw[g]
-        N = len(d["years"])
-        for j in range(N):
-            yr = int(d["years"][j])
-            yr_pool = dates_by_yr[yr]
-            com_d = yr_pool[int(rng.integers(0, len(yr_pool)))]
-            sch_d = com_d + dt.timedelta(days=int(rng.integers(2, 6)))
-            iso_com = com_d.isoformat()
-            iso_sch = sch_d.isoformat()
-            ncode = _maybe_legacy(g, iso_com)
-
-            mod_seq += int(rng.integers(1, 7))
-            out_seq += int(rng.integers(1, 7))
-            mid = f"TPI-MOD-{mod_seq:07d}"
-            oid = f"TPI-OUT-{out_seq:07d}"
-
-            risk_idx = WD.RISK_IDX_BASE + WD.RISK_IDX_SCALE * float(d["X"][j])
-            fam = families[int(rng.choice(3, p=[0.42, 0.36, 0.22]))]
-            r_obs = int(round(float(d["R"][j])))
-            y_obs = int(round(float(d["Y"][j])))
-            z_idx = int(round(float(d["Z"][j])))
-
-            v_stat = "COMPLETED" if r_obs == 1 else "UNRETURNED"
-            a_out = ("SEVERE_FAULT" if y_obs == 1 else "PASS") if r_obs == 1 else ""
-
-            ver_rows.append([
-                mid, ncode, iso_com, f"{risk_idx:.4f}", fam, v_stat, a_out,
+    # fy2028_servicing_timetable.csv: ratified 2026-12-10 rows + superseded 2026-09-18 preliminary draft rows
+    tt_rows = []
+    # Superseded draft had old historical ratios (before FY2028 reversal on Pumps/Compressors/Manifolds)
+    superseded_q = {
+        "Hydraulic Actuators": 0.72,
+        "Switchgear Breakers": 0.76,
+        "Cryogenic Valves":    0.85,
+        "Optical Encoders":    0.66,
+        "Centrifugal Pumps":   0.92,
+        "Compressor Trains":   0.42,
+        "Pressure Manifolds":  0.61,
+    }
+    for cls in WD.CLASSES:
+        d = s3_data[cls]
+        srv_days_28 = np.flatnonzero(d["is_srv_28"])
+        nom_h = WD.CLASS_META[cls]["nom_win_hrs"]
+        for slot_i, day_0 in enumerate(srv_days_28, 1):
+            sched_d = _fy28_date_from_idx(day_0).isoformat()
+            q_rat = float(d["q_28"])
+            tt_rows.append([
+                cls, slot_i, int(day_0) + 1, sched_d, f"{nom_h:.2f}",
+                f"{round(nom_h * q_rat, 4):.4f}", f"{q_rat:.4f}",
+                WD.RATIFIED_REV_DATE, "RATIFIED",
             ])
-            out_rows.append([
-                oid, mid, ncode, iso_sch, WD.S3_TIER_LABELS[z_idx],
-                z_idx + 1, WD.S3_TIER_CHANNELS[z_idx],
+            q_old = superseded_q[cls]
+            tt_rows.append([
+                cls, slot_i, int(day_0) + 1, sched_d, f"{nom_h:.2f}",
+                f"{round(nom_h * q_old, 4):.4f}", f"{q_old:.4f}",
+                WD.SUPERSEDED_REV_DATE, "SUPERSEDED",
             ])
-
-    ver_rows.sort(key=lambda r: (r[2], r[0]))
-    ver_rows = _insert_delayed_dups(ver_rows, dup_count=518, rng_loc=rng, min_lag=16, max_lag=84)
-    out_rows.sort(key=lambda r: (r[3], r[0]))
-
+    tt_rows.sort(key=lambda r: (r[7], r[0], r[2]))
     _write_csv(
-        os.path.join(target_dir, F["verif_csv"]),
-        ["module_id", "network_code", "commission_date", "baseline_risk_index",
-         "module_family", "verification_status", "audit_outcome"],
-        ver_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, F["outreach_csv"]),
-        ["outreach_id", "module_id", "network_code", "scheduled_outreach_date",
-         "outreach_tier", "scheduled_retry_rounds", "contact_channel"],
-        out_rows,
+        os.path.join(target_dir, WD.FILES["timetable"]),
+        [
+            "equipment_class", "batch_seq", "plan_day_index", "scheduled_date",
+            "nominal_window_hrs", "planned_window_hrs", "planned_clearance_ratio",
+            "revision_date", "approval_status",
+        ],
+        tt_rows,
     )
 
-
-def write_distractors(target_dir):
-    rng = np.random.default_rng(WD.SEED + 411)
-
-    # 1. NZ industrial power tariffs (Southern Hemisphere winter peak Jun-Aug; 36 mos x 7 = 252 rows)
-    p_rows = []
-    p_seq = 420090
-    grid_zones = {"North Island": "NI_GRID_220KV", "South Island": "SI_GRID_220KV"}
+    # =========================================================================
+    # THREE UNLABELLED DISTRACTORS
+    # =========================================================================
+    # 1. austrian_industrial_wage_index_2024_2026.csv (smooth KV collective-agreement trajectory)
+    prov_shift = {p: (i - 3.5) * 0.45 for i, p in enumerate(WD.PROVINCES)}
+    wage_rows = []
     for yr in (2024, 2025, 2026):
-        for mo in range(1, 13):
-            ym = f"{yr}-{mo:02d}"
-            # Winter peak around July (mo=7) in New Zealand
-            win_wave = 16.5 * np.cos(2.0 * np.pi * (mo - 7.0) / 12.0)
-            for g in NETWORKS:
-                p_seq += int(rng.integers(1, 6))
-                m = META[g]
-                rate = m["tariff_base_nzd_mwh"] + win_wave + 4.8 * (yr - 2024) + float(rng.normal(0.0, 5.4))
-                pk_kw = 18.2 + 0.042 * rate + float(rng.normal(0.0, 0.85))
-                p_rows.append([
-                    f"TPI-PWR-{p_seq:06d}", g, m["island"], ym,
-                    f"{rate:.2f}", f"{pk_kw:.2f}", grid_zones[m["island"]],
+        for qtr in (1, 2, 3, 4):
+            for prov in WD.PROVINCES:
+                base = 112.4 + prov_shift[prov] + (yr - 2024) * 4.3 + (qtr - 1) * 0.95 + rng_tex.normal(0.0, 0.22)
+                ot_mult = 1.50 + (0.05 if prov in ("Vienna", "Upper Austria") else 0.0)
+                wage_rows.append([
+                    f"{yr}-Q{qtr}", prov, f"{base:.2f}", f"{base * 0.42:.2f}", f"{ot_mult:.2f}",
+                    "Metalworking & Plant Maintenance KV",
                 ])
     _write_csv(
-        os.path.join(target_dir, F["dist_power"]),
-        ["tariff_record_id", "network_code", "island", "billing_month",
-         "industrial_tariff_nzd_mwh", "peak_demand_charge_nzd_kw", "grid_zone"],
-        p_rows,
+        os.path.join(target_dir, WD.FILES["dist_wages"]),
+        ["quarter", "province", "wage_index_2021_100", "hourly_loaded_eur", "overtime_factor", "collective_agreement"],
+        wage_rows,
     )
 
-    # 2. Depot service-van fleet lease and diesel ledger XLSX (12 qtrs x 7 = 84 rows; postprocessed)
+    # 2. vienna_office_energy_and_lease_ledger.xlsx
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = "Depot_Fleet_Ledger"
-    ws.append([
-        "ledger_id", "network_code", "regional_depot", "calendar_quarter",
-        "service_vans_active", "diesel_litres", "lease_and_fuel_nzd",
-    ])
-    f_seq = 810040
+    ws.title = "Office Lease and Power"
+    hdr = ["month", "office_location", "leased_sqm", "monthly_lease_eur", "electricity_kwh", "power_cost_eur", "heating_eur"]
+    ws.append(hdr)
+    for cell in ws[1]:
+        cell.font = Font(name="Calibri", size=10, bold=True)
+        cell.fill = PatternFill("solid", fgColor="E4ECF2")
     for yr in (2024, 2025, 2026):
-        for q in range(1, 5):
-            yq = f"{yr}-Q{q}"
-            for g in NETWORKS:
-                f_seq += int(rng.integers(1, 6))
-                m = META[g]
-                vans = max(6, int(round(m["active_rigs"] / 15.0 + rng.normal(0.0, 0.7))))
-                litres = round(vans * float(rng.uniform(1180.0, 1520.0)), 1)
-                diesel_px = 2.18 + 0.05 * (yr - 2024) + float(rng.uniform(-0.08, 0.09))
-                spend = round(vans * 3840.0 + litres * diesel_px, 2)
-                ws.append([
-                    f"TPI-FLT-{f_seq:06d}", g, m["depot"], yq, vans, litres, spend,
-                ])
-    _style_sheet(ws)
-    out_path = os.path.join(target_dir, F["dist_fleet"])
-    wb.save(out_path)
-    creator, last_by, created, modified = WD.XLSX_STAMPS[F["dist_fleet"]]
+        for mo in range(1, 13):
+            for loc, sqm, rent, kwh_b in [
+                ("Linz Hauptplatz", 1420, 29820.0, 14800),
+                ("Vienna Landstrasse", 980, 27440.0, 11200),
+            ]:
+                kwh = int(round(kwh_b * (1.0 + 0.14 * math.cos(2.0 * math.pi * (mo - 1) / 12.0)) + rng_tex.normal(0, 420)))
+                p_rate = 0.218 + 0.008 * (yr - 2024)
+                heat = round((1850.0 if mo in (11, 12, 1, 2, 3) else 410.0) * (sqm / 1200.0) + rng_tex.normal(0, 65), 2)
+                ws.append([f"{yr}-{mo:02d}", loc, sqm, round(rent * (1.0 + 0.025 * (yr - 2024)), 2), kwh, round(kwh * p_rate, 2), max(120.0, heat)])
+    for col_i, w in enumerate([11, 20, 12, 18, 16, 15, 13], 1):
+        ws.column_dimensions[openpyxl.utils.get_column_letter(col_i)].width = w
+    dist_xlsx_path = os.path.join(target_dir, WD.FILES["dist_office"])
+    wb.save(dist_xlsx_path)
+    _, creator, last_by, created, modified = WD.DIST_XLSX_STAMP
     PP.normalize_ooxml(
-        out_path,
+        dist_xlsx_path,
+        excel=True,
         creator=creator,
         last_by=last_by,
         created=created,
         modified=modified,
-        title="Tasman Precision Instruments Ltd. Regional Depot Fleet Fuel and Lease Ledger",
-        excel=True,
         company=WD.ORG,
+        title="Vienna and Linz Office Lease and Energy Ledger 2024 to 2026",
     )
 
-    # 3. Spare sensor inter-island freight manifest CSV (36 mos x 7 = 252 rows)
-    fr_rows = []
-    fr_seq = 550120
-    base_hrs = {"AKL-01": 14.5, "WLG-02": 18.0, "CHC-03": 39.5, "HLZ-04": 19.0, "TRG-05": 22.5, "DUD-06": 48.0, "NPE-07": 26.0}
+    # 3. spare_parts_customs_tariff_schedule.csv (0 customs clearance days inside EU Customs Union)
+    cn_parts = [
+        ("84122180", "Linear hydraulic cylinder subassembly", 2.7),
+        ("85362090", "Automatic circuit breaker contact block", 2.3),
+        ("84818085", "Cryogenic stem seal and bellows kit", 2.2),
+        ("90318020", "Optical rotary encoder disc module", 0.0),
+        ("84137081", "Centrifugal impeller shaft cartridge", 1.7),
+        ("84148078", "Rotary compressor stator vane set", 2.2),
+        ("84814010", "High-pressure steel manifold relief block", 2.2),
+    ]
+    origins = ["EU_INTERNAL", "SWITZERLAND_EFTA", "UNITED_KINGDOM", "JAPAN_EPA", "UNITED_STATES", "SOUTH_KOREA_FTA"]
+    duty_mult = {"EU_INTERNAL": 0.0, "SWITZERLAND_EFTA": 0.0, "UNITED_KINGDOM": 0.0, "JAPAN_EPA": 0.25, "UNITED_STATES": 1.0, "SOUTH_KOREA_FTA": 0.0}
+    lead_ranges = {
+        "EU_INTERNAL": (0, 1),
+        "SWITZERLAND_EFTA": (2, 6),
+        "UNITED_KINGDOM": (4, 10),
+        "JAPAN_EPA": (8, 19),
+        "UNITED_STATES": (7, 21),
+        "SOUTH_KOREA_FTA": (9, 22),
+    }
+    cust_rows = []
     for yr in (2024, 2025, 2026):
-        for mo in range(1, 13):
-            ym = f"{yr}-{mo:02d}"
-            for g in NETWORKS:
-                fr_seq += int(rng.integers(1, 6))
-                m = META[g]
-                parcels = max(18, int(round(m["active_rigs"] * 0.42 + rng.normal(0.0, 9.0))))
-                hrs = max(8.0, base_hrs[g] + float(rng.normal(0.0, 3.2)))
-                spend = round(parcels * (28.5 if m["island"] == "North Island" else 44.0) * float(rng.uniform(0.92, 1.09)), 2)
-                fr_rows.append([
-                    f"TPI-FRT-{fr_seq:06d}", g, m["freight_lane"], ym,
-                    parcels, f"{hrs:.1f}", f"{spend:.2f}",
-                ])
+        for cn, desc, mfn in cn_parts:
+            for orig in origins:
+                eff = round(mfn * duty_mult[orig], 2)
+                lo_d, hi_d = lead_ranges[orig]
+                lead = int(rng_tex.integers(lo_d, hi_d))
+                cust_rows.append([yr, cn, desc, orig, f"{mfn:.2f}", f"{eff:.2f}", lead])
     _write_csv(
-        os.path.join(target_dir, F["dist_freight"]),
-        ["freight_log_id", "network_code", "freight_lane", "shipping_month",
-         "parcels_shipped", "median_transit_hours", "freight_spend_nzd"],
-        fr_rows,
+        os.path.join(target_dir, WD.FILES["dist_customs"]),
+        ["tariff_year", "eu_cn8_code", "part_description", "origin_zone", "mfn_duty_pct", "effective_duty_pct", "customs_clearance_days"],
+        cust_rows,
     )
 
-
-def write_all_tables(target_dir):
-    _, _, _, _, s1_raw = core.run_step1(WD.SEED)
-    _, _, _, _, s2_raw = core.run_step2(WD.SEED)
-    _, _, _, _, s3_raw = core.run_step3(WD.SEED)
-
-    dates_by_yr = _non_holiday_dates_by_year()
-    op_dates = WD.build_operating_calendar()
-
-    write_crosswalk(target_dir)
-    write_calibration_plan_xlsx(target_dir)
-    write_step1_csvs(target_dir, s1_raw, dates_by_yr)
-    write_step2_csvs(target_dir, s2_raw, op_dates)
-    write_step3_csvs(target_dir, s3_raw, dates_by_yr)
-    write_distractors(target_dir)
+    return {
+        "units": len(unit_rows_shuf),
+        "insp_clean": len(insp_clean),
+        "insp_raw": len(insp_raw),
+        "insp_dups": insp_dups,
+        "appr_clean": len(appr_clean),
+        "appr_raw": len(appr_raw),
+        "appr_dups": appr_dups,
+        "daily_rows": len(daily_rows),
+        "batch_rows": len(batch_rows),
+        "ev_clean": n_ev_clean,
+        "ev_raw": len(ev_final),
+        "ev_void": n_void,
+        "timetable_rows": len(tt_rows),
+    }
 
 
 if __name__ == "__main__":
     out_dir = os.path.join(os.path.dirname(HERE), "target")
-    os.makedirs(out_dir, exist_ok=True)
-    write_all_tables(out_dir)
-    print("Wrote 11 tabular files into", out_dir)
+    info = generate_pack(out_dir)
+    print("Generated pack:", info)

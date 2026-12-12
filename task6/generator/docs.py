@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""task6/generator/docs.py (Architecture 14): Governing narrative documents for
-Tasman Precision Instruments Ltd. (TPI, New Zealand, NZD):
-  1. TPI_RM_2027_Reliability_Measurement_Basis.pdf (Edition 3.1, issued 16 December 2026 via officepdf.py)
-  2. board_reliability_review_minutes_dec2026.docx (Meeting 14 Dec, issued 15 Dec via postprocess.normalize_docx)
+"""task6/generator/docs.py (Architecture 15): Governing narrative documents for
+Danube Industrial Systems Mutual GmbH (Linz & Vienna, Austria; EUR; FY2028):
+  1. danube_fy2028_underwriting_basis.pdf (2-page basis via officepdf.py / LibreOffice Writer)
+  2. trustees_treaty_briefing_note_dec2026.docx (briefing note via postprocess.normalize_docx)
 
-Zero statistical method hints, zero distractor callouts, zero em/en dashes.
+States every WHAT definition and every factual operational provenance condition (unit register
+continuous coverage including unvisited units, independent random rotation of preliminary appraisal
+worksheet editions WS_1/WS_2/WS_3, standardized 365-day FY2028 servicing + non-service SLA excess
+scope) with ZERO statistical method names, ZERO bias/anchoring hints, ZERO em/en dashes.
 """
 import os
 import sys
@@ -13,7 +16,7 @@ from docx import Document
 from docx.shared import Mm, Pt
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import PageBreak, Paragraph, Spacer, Table, TableStyle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -33,86 +36,101 @@ F = WD.FILES
 ORG = WD.ORG
 PEOPLE = WD.PEOPLE
 
-# Exact literal WHAT pins verified by checks.py and verify.py (zero HOW / method hints)
+# Exact literal WHAT and operational provenance pins (zero statistical methods or bias hints)
 LITERAL = {
     "scope": (
-        "This measurement basis governs the 2027 quality-failure loss triage across Tasman "
-        "Precision Instruments Ltd.'s seven New Zealand regional industrial sensor networks: "
-        "AKL-01 Auckland, WLG-02 Wellington, CHC-03 Christchurch, HLZ-04 Hamilton, "
-        "TRG-05 Tauranga, DUD-06 Dunedin, and NPE-07 Napier."
+        "This underwriting basis governs the FY2028 (1 July 2027 to 30 June 2028) reliability "
+        "loss assessment and treaty retention placement across Danube Industrial Systems Mutual "
+        "GmbH's seven Austrian industrial process-equipment classes: Hydraulic Actuators, "
+        "Switchgear Breakers, Cryogenic Valves, Optical Encoders, Centrifugal Pumps, Compressor "
+        "Trains, and Pressure Manifolds."
     ),
     "hygiene": (
-        "Legacy Q1 2024 regional depot identifiers map to canonical network codes through "
-        "network_code_crosswalk.csv. Exact duplicate ingestion rows in field severity bracket "
-        "exports, daily rig telemetry exports, or commissioning verification exports are removed "
-        "once on primary record keys (assessment_id, telemetry_id or rig_id plus obs_date, and "
-        "module_id). All 2027 planning parameters use the Board-ratified APPROVED_2027 worksheet "
-        "in network_calibration_plan_2027.xlsx and exclude the superseded DRAFT_2026 working "
-        "sheet. Historical archives close on 31 December 2026."
+        "Historical engineering and claims archives close on 31 December 2026 (1,096 calendar "
+        "days from 1 January 2024 through 31 December 2026). Routine duplicate batch ingestion "
+        "rows in diagnostic inspection logs and preliminary field appraisal exports are removed "
+        "once on primary record identifiers (visit_id and claim_id) after standardizing text "
+        "spacing; voided duplicate operational event rows marked record_status = VOID_DUP in "
+        "unit_disruption_events_2024_2026.csv are excluded. All FY2028 servicing schedules use "
+        "exclusively the Board-ratified revision_date = 2026-12-10 rows in "
+        "fy2028_servicing_timetable.csv and exclude the superseded 2026-09-18 preliminary "
+        "revision."
     ),
-    "triage": (
-        "Networks are evaluated on unrounded projected 2027 expected annual quality-failure loss "
-        "per 100 active rigs (NZD thousands) against the priority intervention screen of NZD "
-        "340.0 thousand per 100 active rigs. Ranked strictly descending among networks clearing "
-        "at least NZD 340.0 thousand, the top three networks are designated Priority Intervention "
-        "(2027), the fourth clearing network is designated Next-in-Line Runner-Up, and all "
-        "remaining networks are designated Routine Monitoring (or none if no network clears NZD "
-        "340.0 thousand)."
+    "tiers": (
+        "Each equipment class is evaluated independently on its unrounded projected FY2028 "
+        "expected composite reliability loss burden L_g (EUR thousands per 1,000 active "
+        "unit-years) against two treaty retention boundaries: classes strictly below EUR 265.0 "
+        "thousand are assigned Retain (Self-Insure); classes at least EUR 265.0 thousand and "
+        "strictly below EUR 365.0 thousand are assigned Co-Insure (50% Quota Share); and classes "
+        "at or above EUR 365.0 thousand are assigned Cede (Full Reinsurance)."
     ),
     "step1": (
-        "Major Field Repair-Severity Tail Rate (R1, per 1,000 service incidents) measures the "
-        "expected 2027 share of regional field service incidents whose true underlying repair "
-        "cost exceeds NZD 100.0 thousand, evaluated on each network's underlying repair-severity "
-        "distribution across 2024 to 2026 field repair incidents."
+        "Continuous-Time Degraded-State Occupancy Rate (R1, per 1,000 active unit-days) measures "
+        "the expected proportion of active operating time across 2024 to 2026 during which an "
+        "insured unit operates in DEGRADED condition. All equipment units listed in "
+        "installed_unit_register.csv operate continuously throughout the 1,096-day observation "
+        "horizon from 1 January 2024 through 31 December 2026 while "
+        "field_diagnostic_inspections_2024_2026.csv records irregular event-driven and scheduled "
+        "field diagnostic visits logging instantaneous NORMAL or DEGRADED status; active "
+        "registered units with zero logged inspections remain in the evaluated population."
     ),
     "step2": (
-        "Between-Calibration Out-of-Tolerance Operating-Day Rate (R2, per 1,000 active rig-days) "
-        "measures the expected 2027 proportion of active industrial operating days on which a "
-        "sensor rig's cumulative calibration drift from its most recent zero-point calibration "
-        "reset exceeds plus or minus 4.0 mV across a full calibration cycle of "
-        "cadence_operating_days_2027 active operating days as ratified in APPROVED_2027. Elapsed "
-        "between-calibration time is counted in active operating days (250 active operating days "
-        "per year, matching the logged operating-day cadence of daily_rig_telemetry_2024_2026.csv)."
+        "Underlying Severe Repair-Claim Tail Exceedance Rate (R2, per 1,000 claims) measures "
+        "each equipment class's underlying share of field repair claims whose true repair "
+        "severity exceeds EUR 85,000 (EUR 85.0 thousand). The archive "
+        "field_appraisal_brackets_2024_2026.csv records preliminary bracketed field adjuster "
+        "appraisals rather than finalized settlement invoices. At initial claim intake, central "
+        "intake assigns every incoming claim independently of claim attributes and class "
+        "severity to one of three printed appraisal worksheet editions (WS_1, WS_2, WS_3) logged "
+        "in intake_worksheet_assignments.csv whose opening printed reference amounts appear in "
+        "worksheet_reference_schedule.csv. R2 targets each class's underlying claim-severity "
+        "exceedance above EUR 85,000 independent of worksheet edition assignment."
     ),
     "step3": (
-        "Post-Commissioning Severe-Fault Prevalence (R3, per 1,000 commissioned modules) measures "
-        "the expected 2027 population rate of severe commissioning faults across all newly "
-        "commissioned sensor modules in each regional network, covering both verified and "
-        "unreturned commissioning records."
+        "FY2028 Expected Annual SLA-Breach Excess Disruption Hours (R3, hours per fleet-block "
+        "per year) measures expected annual cumulative daily disruption hours strictly exceeding "
+        "the 2.0-hour daily operational SLA tolerance, evaluated on a steady-state annual "
+        "run-rate basis summed across a standardized 365-day treaty year (excluding leap day "
+        "29 February) covering both scheduled servicing days and non-service operating days under "
+        "the ratified 2026-12-10 timetable in fy2028_servicing_timetable.csv and each class's "
+        "empirical 2024 to 2026 daily operating-load distribution (evaluated over the three "
+        "365-day annual load trajectories in daily_load_exceedances_2024_2026.csv, reconciled "
+        "against unit_disruption_events_2024_2026.csv). Historical scheduled servicing runs and "
+        "their actual-to-nominal window ratios (clearance_ratio = actual_window_hrs / "
+        "nominal_window_hrs) are recorded in service_batch_log_2024_2026.csv."
     ),
     "formula": (
-        "Each regional network's projected 2027 expected annual quality-failure loss per 100 "
-        "active rigs (L_g, in NZD thousands per 100 active rigs) is the additive sum of the three "
-        "disjoint component streams: L_g = 1.00 * R1_g + 0.70 * R2_g + 0.65 * R3_g. The three "
-        "weights reflect Tasman Precision Instruments' standardized operational exposure basis: "
-        "(a) 10 field service incidents per 100 active rigs per year at NZD 100 thousand excess "
-        "major-overhaul loss (1.00 NZD thousand per 1-per-1,000 point of R1); (b) 35,000 "
-        "rig-operating-day equivalents per 100 active rigs per year at NZD 20 off-spec quality "
-        "loss per out-of-tolerance rig-day (0.70 NZD thousand per 1-per-1,000 point of R2); and "
-        "(c) 10 newly commissioned modules per 100 active rigs per year at NZD 65 thousand severe "
-        "warranty rework cost (0.65 NZD thousand per 1-per-1,000 point of R3)."
+        "Each equipment class's expected FY2028 composite reliability loss burden per 1,000 "
+        "unit-years (L_g, in EUR thousands) is the additive sum of the three disjoint quality "
+        "streams: L_g = 0.55 * R1_g + 1.05 * R2_g + 0.60 * R3_g. The three exposure weights "
+        "reflect Danube Mutual's standardized FY2028 treaty exposure basis: (a) EUR 0.55 "
+        "thousand per 1-per-1,000 degraded unit-day occupancy point per 1,000 active unit-years; "
+        "(b) 15 field repair claims per 1,000 unit-years at EUR 70.0 thousand incremental "
+        "severe-overhaul loss above routine maintenance (EUR 1.05 thousand per 1-per-1,000 point "
+        "of R2); and (c) EUR 600 per excess SLA-breach fleet-block hour (EUR 0.60 thousand per "
+        "annual excess hour of R3)."
     ),
     "verification": (
-        "Every distribution estimate supporting the 2027 regional triage call shall be grounded "
-        "in the closed 2024 to 2026 operating archives, corroborated with chronological 2024 to "
-        "2025 trained verification checks scored on observable 2026 archive records across all "
-        "three quality streams, and accompanied by sensitivity across reasonable statistical "
-        "modeling specifications."
+        "Every distribution estimate supporting the FY2028 retention and cession placement shall "
+        "be derived from the closed 2024 to 2026 archives, corroborated with chronological 2024 "
+        "to 2025 trained verification checks scored on observable 2026 archive records across all "
+        "three streams, and documented alongside sensitivity across reasonable modeling "
+        "specifications."
     ),
 }
 
 
 def _styles():
     ss = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.0, leading=12.4, spaceAfter=4.5)
-    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=12.6, leading=15.6, spaceAfter=3.5)
+    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.9, leading=12.1, spaceAfter=4.2)
+    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=12.4, leading=15.2, spaceAfter=3.2)
     h2 = ParagraphStyle(
-        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.9, leading=12.8,
-        spaceBefore=7, spaceAfter=2.5, keepWithNext=1,
+        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.8, leading=12.5,
+        spaceBefore=6.5, spaceAfter=2.4, keepWithNext=1,
     )
-    meta = ParagraphStyle("meta", parent=ss["Normal"], fontName="Helvetica", fontSize=8.3, leading=10.8, spaceAfter=2.5)
-    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.2, leading=10.2)
-    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.2, leading=10.2)
+    meta = ParagraphStyle("meta", parent=ss["Normal"], fontName="Helvetica", fontSize=8.2, leading=10.6, spaceAfter=2.2)
+    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.1, leading=10.0)
+    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.1, leading=10.0)
     return body, h1, h2, meta, cell, hdr
 
 
@@ -121,10 +139,10 @@ def _grid(rows, widths, cell, hdr):
     t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EFF4")),
-        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#73879B")),
+        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#6D8196")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 2.5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.4),
         ("LEFTPADDING", (0, 0), (-1, -1), 4),
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
     ]))
@@ -134,63 +152,60 @@ def _grid(rows, widths, cell, hdr):
 def write_basis_pdf(target_dir):
     body, h1, h2, meta, cell, hdr = _styles()
     story = [
-        Paragraph("TASMAN PRECISION INSTRUMENTS LTD.", meta),
-        Paragraph("2027 Regional Sensor-Network Reliability Measurement Basis (TPI-RM-2027)", h1),
-        Paragraph("New Zealand Industrial Sensor Fleet Quality-Failure Loss Standard and Intervention Triage", meta),
+        Paragraph("DANUBE INDUSTRIAL SYSTEMS MUTUAL GMBH  |  LINZ & VIENNA", meta),
+        Paragraph("Danube FY2028 Underwriting Basis", h1),
+        Paragraph("Austrian Industrial Process-Equipment Reliability Loss Assessment and Treaty Retention Schedule", meta),
         Paragraph(
-            f"Document Owner: {PEOPLE['ops_dir']}, VP National Field Reliability  |  "
-            "Effective Date: 1 January 2027  |  Issue Date: 16 December 2026  |  Edition: 3.1",
+            f"Document Owner: {PEOPLE['chief_uw']}, Chief Underwriting Officer  |  "
+            "Treaty Period: FY2028 (1 July 2027 to 30 June 2028)  |  Issue Date: 16 December 2026",
             meta,
         ),
-        Spacer(1, 5),
-        Paragraph("1. Scope, Archive Conformance, and 2027 Priority Screen", h2),
-        Paragraph("1.1 Regional Network Scope. " + LITERAL["scope"], body),
-        Paragraph("1.2 Archive Conformance. " + LITERAL["hygiene"], body),
-        Paragraph("1.3 Priority Intervention Screen and Runner-Up Designation. " + LITERAL["triage"], body),
-        Spacer(1, 3),
+        Spacer(1, 4.5),
+        Paragraph("1. Scope, Archive Conformance, and Treaty Retention Lines", h2),
+        Paragraph("1.1 Equipment Class Scope. " + LITERAL["scope"], body),
+        Paragraph("1.2 Archive Freeze and Conformance. " + LITERAL["hygiene"], body),
+        Paragraph("1.3 Treaty Placement Boundaries. " + LITERAL["tiers"], body),
+        Spacer(1, 2.5),
         _grid(
             [
-                ["Triage Designation", "Eligibility Criterion (Unrounded 2027 Loss L_g)", "2027 Field Program Allocation"],
-                ["Priority Intervention (2027)", "Top 3 networks clearing L_g >= NZD 340.0 thousand / 100 rigs", "Immediate Q1-Q3 2027 reliability intervention"],
-                ["Next-in-Line Runner-Up", "Rank #4 network clearing L_g >= NZD 340.0 thousand / 100 rigs", "Standby remediation reserve"],
-                ["Routine Monitoring", "Networks below NZD 340.0 thousand or ranked beyond #4", "Standard scheduled depot servicing"],
+                ["FY2028 Treaty Tier", "Unrounded Composite Burden L_g (EUR k / 1,000 unit-years)", "Treaty Risk Structure"],
+                ["Retain (Self-Insure)", "L_g strictly below EUR 265.0 thousand", "100% Mutual balance-sheet retention"],
+                ["Co-Insure (50% Quota Share)", "EUR 265.0 thousand <= L_g < EUR 365.0 thousand", "50% Mutual / 50% Treaty Panel quota share"],
+                ["Cede (Full Reinsurance)", "L_g at or above EUR 365.0 thousand", "100% Excess/Facultative reinsurance cession"],
             ],
             [46, 74, 52],
             cell,
             hdr,
         ),
-        Spacer(1, 5),
-        Paragraph("2. Standardized Expected-Loss Exposure Basis", h2),
-        Paragraph("2.1 Exposure Weights. " + LITERAL["formula"], body),
-        Spacer(1, 3),
+        Spacer(1, 4.5),
+        Paragraph("2. Component Distribution Definitions and Exposure Weights", h2),
+        Paragraph("2.1 " + LITERAL["step1"], body),
+        Paragraph("2.2 " + LITERAL["step2"], body),
+        Paragraph("2.3 " + LITERAL["step3"], body),
+        PageBreak(),
+        Paragraph("2.4 Composite Exposure Formula. " + LITERAL["formula"], body),
+        Spacer(1, 2.5),
         _grid(
             [
-                ["Quality-Failure Stream", "Unit Basis (per 1,000 exposures)", "Loss Weight (NZD k / 100 rigs)"],
-                ["Major Field Repair Severity (R1)", "Underlying repair severity > NZD 100.0k per 1,000 incidents", "1.00 x R1_g"],
-                ["Calibration Drift Out-of-Tolerance (R2)", "Cumulative drift > +/- 4.0 mV per 1,000 active rig-days", "0.70 x R2_g"],
-                ["Post-Commissioning Severe Faults (R3)", "Population severe fault rate per 1,000 commissioned modules", "0.65 x R3_g"],
+                ["Reliability Loss Component", "Unit Basis", "FY2028 Exposure Weight"],
+                ["Degraded-State Occupancy (R1)", "Expected DEGRADED unit-days per 1,000 active unit-days", "0.55 x R1_g (EUR k)"],
+                ["Severe Repair-Claim Exceedance (R2)", "Underlying claims > EUR 85.0k per 1,000 field claims", "1.05 x R2_g (EUR k)"],
+                ["Annual SLA-Breach Excess Disruption (R3)", "Expected annual hours > 2.0 h/day per fleet-block", "0.60 x R3_g (EUR k)"],
             ],
             [56, 72, 44],
             cell,
             hdr,
         ),
-        Spacer(1, 5),
-        Paragraph("3. Component Distribution Definitions", h2),
-        Paragraph("3.1 " + LITERAL["step1"], body),
-        Paragraph("3.2 " + LITERAL["step2"], body),
-        Paragraph("3.3 " + LITERAL["step3"], body),
-        Paragraph("3.4 Composite Loss Formula. Total expected 2027 quality-failure loss per 100 active rigs is L_g = 1.00 * R1_g + 0.70 * R2_g + 0.65 * R3_g (NZD thousands), evaluated unrounded against NZD 340.0 thousand.", body),
-        Spacer(1, 4),
-        Paragraph("4. Historical Verification and Submission Deliverables", h2),
-        Paragraph("4.1 Chronological 2026 Verification. " + LITERAL["verification"], body),
+        Spacer(1, 4.5),
+        Paragraph("3. Historical Verification and Underwriting Deliverables", h2),
+        Paragraph("3.1 Chronological 2026 Verification. " + LITERAL["verification"], body),
         Paragraph(
-            "4.2 Filing Package. Each annual triage filing comprises: (i) a ranked network CSV table "
-            "carrying every network's projected 2027 component rates (R1, R2, R3 per 1,000 exposures), "
-            "weighted component losses, composite expected loss L_g (NZD thousands per 100 active rigs), "
-            "screen clearance, rank, and 2027 designation; (ii) a formula-linked Excel workbook "
-            "documenting archive reconciliation, statistical distribution estimates, 2026 verification "
-            "checks, and model-specification sensitivity; and (iii) a concise executive briefing deck "
-            "opening with the 2027 priority network call.",
+            "3.2 Submission Package. The FY2028 underwriting filing comprises: (i) a formula-linked "
+            "Excel workbook containing the seven-class treaty placement call, component distribution "
+            "estimates (R1, R2, R3), composite expected burdens L_g, archive reconciliation counts, "
+            "chronological 2026 verification checks, and specification sensitivity; and (ii) a "
+            "concise PowerPoint briefing deck opening with the FY2028 retention, co-insurance, and "
+            "cession call for the Mutual Trustees' vote.",
             body,
         ),
     ]
@@ -199,17 +214,17 @@ def write_basis_pdf(target_dir):
     O.build(
         out_path,
         story,
-        title="TPI-RM-2027 Regional Sensor-Network Reliability Measurement Basis",
+        title="Danube FY2028 Underwriting Basis",
         author=author,
-        subject="2027 New Zealand Industrial Sensor Fleet Quality-Failure Loss Standard",
-        footer="TPI-RM-2027 | Tasman Precision Instruments Ltd.",
+        subject="FY2028 Austrian Industrial Process-Equipment Treaty Retention and Cession Basis",
+        footer="Danube FY2028 Underwriting Basis | Danube Industrial Systems Mutual GmbH",
         created=created,
         modified=modified,
     )
     return out_path
 
 
-def write_minutes_docx(target_dir):
+def write_briefing_docx(target_dir):
     doc = Document()
     for sec in doc.sections:
         sec.top_margin = Mm(20)
@@ -222,61 +237,60 @@ def write_minutes_docx(target_dir):
     style.font.size = Pt(10.5)
 
     p = doc.add_paragraph()
-    r = p.add_run("TASMAN PRECISION INSTRUMENTS LTD.")
+    r = p.add_run("DANUBE INDUSTRIAL SYSTEMS MUTUAL GMBH")
     r.bold = True
     r.font.size = Pt(12)
 
     p = doc.add_paragraph()
-    r = p.add_run("National Field Reliability Review Committee Minutes (December 2026)")
+    r = p.add_run("Mutual Trustees Treaty Committee Briefing Note (December 2026)")
     r.bold = True
     r.font.size = Pt(13)
 
     doc.add_paragraph(
-        f"Date of Meeting: 14 December 2026  |  Issue Date: 15 December 2026  |  Location: Wellington HQ & Regional Bridge\n"
-        f"Chair: {PEOPLE['ops_dir']} (VP National Field Reliability)\n"
-        f"Attendees: {PEOPLE['sev_lead']} (Field Repair Assessment), {PEOPLE['cal_lead']} (Metrology & Calibration), "
-        f"{PEOPLE['comm_lead']} (Commissioning Assurance), {PEOPLE['plan_lead']} (Fleet Planning), "
-        f"{PEOPLE['gov_lead']} (Quality Standards, Recorder), {PEOPLE['fin_lead']} (Regional Depot Finance)"
+        f"Meeting Date: 14 December 2026  |  Issued: 15 December 2026  |  Location: Linz Headquarters & Vienna Office\n"
+        f"Chair: {PEOPLE['chief_uw']} (Chief Underwriting Officer)\n"
+        f"Secretary: {PEOPLE['trustee_sec']} (Trustees Committee Secretariat)\n"
+        f"Attendees: {PEOPLE['field_eng']} (Field Engineering), {PEOPLE['claims_dir']} (Claims Operations), "
+        f"{PEOPLE['ops_plan']} (Plant Servicing & Scheduling), {PEOPLE['actuary']} (Treaty Actuarial), "
+        f"{PEOPLE['finance']} (Mutual Finance)"
     )
 
     sections = [
         (
-            "1. North Island Dairy-Season Load-Cell Spare Readiness",
-            f"{PEOPLE['sev_lead']} reported that spare load-cell arrays and torque transducer bridges "
-            "for the Waikato and Hawke's Bay autumn processing peak cleared incoming QA inspection "
-            "at Penrose on schedule. Regional depot staging cages are fully stocked ahead of the "
-            "January factory restart."
+            "1. Ratification of the FY2028 Plant Servicing Timetable",
+            f"{PEOPLE['ops_plan']} confirmed that member plant operators and the Mutual Trustees "
+            "ratified the final FY2028 servicing timetable on 10 December 2026 (recorded under "
+            "revision_date = 2026-12-10 in fy2028_servicing_timetable.csv). The earlier preliminary "
+            "working draft dated 2026-09-18 is formally superseded and must be excluded from FY2028 "
+            "treaty underwriting evaluations. All seven equipment classes operate on the standardized "
+            "365-day annual servicing cycle."
         ),
         (
-            "2. Cook Strait Ferry Calibration-Rig Transfers and South Island Coverage",
-            f"{PEOPLE['cal_lead']} noted that mobile zero-point calibration vans moving between "
-            "Wellington, Christchurch, and Dunedin remain unaffected by December Cook Strait sailing "
-            "adjustments. South Island depots continue operating standard 250 active industrial "
-            "operating days per year after statutory holidays and the year-end shutdown."
+            "2. Field Inspection Coverage and Claims Intake Administration",
+            f"{PEOPLE['field_eng']} confirmed that installed_unit_register.csv lists every active "
+            "insured unit continuously covered across 2024 to 2026, including units that logged zero "
+            "field diagnostic visits during the period. "
+            f"{PEOPLE['claims_dir']} noted that regional adjusters log preliminary bracketed field "
+            "appraisals rather than final invoices in field_appraisal_brackets_2024_2026.csv, and "
+            "that central intake rotates three standard printed appraisal worksheet editions (WS_1, "
+            "WS_2, WS_3) independently across incoming claims prior to field inspection; regional "
+            "intake dates in Lower Austria and Styria retain DD.MM.YYYY formatting in "
+            "intake_worksheet_assignments.csv."
         ),
         (
-            "3. Ratification of 2027 Calibration Schedule and Priority Screen",
-            f"{PEOPLE['plan_lead']} confirmed that the Executive Operations Board formally ratified "
-            "the APPROVED_2027 calibration cadence schedule on 14 December 2026, superseding the "
-            "earlier DRAFT_2026 working draft in network_calibration_plan_2027.xlsx. Under Edition "
-            "3.1 of Standard TPI-RM-2027, the 2027 regional reliability triage identifies the top "
-            "three networks clearing NZD 340.0 thousand per 100 active rigs plus the fourth-ranked "
-            "clearing runner-up across all seven regional networks."
+            "3. Year-End Archive Freeze and Treaty Vote Schedule",
+            f"{PEOPLE['chief_uw']} noted that all 2024 to 2026 engineering, diagnostic, appraisal, "
+            "disruption, and servicing extracts freeze on 31 December 2026. Nightly EDI uploads "
+            "occasionally emit asynchronous duplicate rows carrying identical visit_id or claim_id "
+            "identifiers, and unit_disruption_events_2024_2026.csv flags cancelled duplicate entries "
+            "as VOID_DUP. The Trustees will vote on the FY2028 Retain / Co-Insure / Cede placement "
+            "table at the January underwriting session."
         ),
         (
-            "4. Year-End Operating Archive Freeze and Legacy Code Conformance",
-            f"{PEOPLE['comm_lead']} confirmed that all 2024 to 2026 field repair assessment, "
-            "daily telemetry, calibration reset, commissioning verification, and outreach contact "
-            "extracts will freeze at 23:59 NZDT on 31 December 2026 for January triage modeling. "
-            "Legacy Q1 2024 regional depot codes remain mapped in network_code_crosswalk.csv, South "
-            "Island field dispatch logs retain their historical DD/MM/YYYY date formatting, and "
-            "routine nightly batch retransmissions carry identical primary record identifiers."
-        ),
-        (
-            "5. Action Items",
-            f"(a) {PEOPLE['gov_lead']} to publish Edition 3.1 of TPI-RM-2027 on 16 December 2026; "
-            f"(b) {PEOPLE['plan_lead']} to lock APPROVED_2027 cadences in the planning workbook; "
-            f"(c) {PEOPLE['comm_lead']} to release frozen 2024 to 2026 regional archives by 12 January 2027."
+            "4. Year-End Finance and Office Operations Update",
+            f"{PEOPLE['finance']} noted that Vienna and Linz branch lease renewals, Q4 Austrian "
+            "collective-agreement maintenance wage updates, and EU spare-parts customs filings "
+            "closed on schedule ahead of the January accounting close."
         ),
     ]
     for title, text in sections:
@@ -286,7 +300,7 @@ def write_minutes_docx(target_dir):
         hr.font.size = Pt(11)
         doc.add_paragraph(text)
 
-    out_path = os.path.join(target_dir, F["minutes_docx"])
+    out_path = os.path.join(target_dir, F["briefing_docx"])
     doc.save(out_path)
     _, creator, last_by, created, modified = WD.DOCX_STAMP
     PP.normalize_docx(
@@ -295,10 +309,10 @@ def write_minutes_docx(target_dir):
         last_by=last_by,
         created=created,
         modified=modified,
-        revision=4,
-        total_time=52,
-        seed=WD.SEED + 19,
-        title="National Field Reliability Review Committee Minutes - December 2026",
+        revision=3,
+        total_time=44,
+        seed=WD.SEED + 23,
+        title="Mutual Trustees Treaty Committee Briefing Note - December 2026",
         company=ORG,
     )
     return out_path
@@ -308,4 +322,4 @@ if __name__ == "__main__":
     out_dir = os.path.join(os.path.dirname(HERE), "target")
     os.makedirs(out_dir, exist_ok=True)
     print("Wrote:", write_basis_pdf(out_dir))
-    print("Wrote:", write_minutes_docx(out_dir))
+    print("Wrote:", write_briefing_docx(out_dir))

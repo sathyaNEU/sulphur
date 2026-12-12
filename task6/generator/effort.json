@@ -1,0 +1,733 @@
+{
+  "task": "task6",
+  "architecture": 15,
+  "rubric": "v6",
+  "seed": 61501,
+  "steps": {
+    "Step1": {
+      "title": "Continuous-time degraded-state occupancy rate (per 1,000 unit-days) by equipment class (S1)",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Unanchored severe repair-claim tail exceedance rate (> EUR 85k per 1,000 claims) by equipment class (S2)",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "FY2028 expected annual SLA-breach excess disruption hours (> 2.0 h/day) by equipment class (S3)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Archive reconciliation",
+      "graded_as": "IF / Supporting",
+      "figure": "r1_controls",
+      "depends": [],
+      "independent": "installed_unit_register.csv, field_diagnostic_inspections_2024_2026.csv, field_appraisal_brackets_2024_2026.csv, daily_load_exceedances_2024_2026.csv, unit_disruption_events_2024_2026.csv, fy2028_servicing_timetable.csv",
+      "golden": {
+        "units_total": 5464,
+        "insp_clean_rows": 46055,
+        "appr_clean_rows": 47440,
+        "daily_rows": 7672
+      },
+      "passes": {
+        "quick": {
+          "units_total": 5452,
+          "insp_clean_rows": 46423,
+          "appr_clean_rows": 47962,
+          "daily_rows": 7672
+        },
+        "careful": {
+          "units_total": 5464,
+          "insp_clean_rows": 46055,
+          "appr_clean_rows": 47440,
+          "daily_rows": 7672
+        },
+        "thorough": {
+          "units_total": 5464,
+          "insp_clean_rows": 46055,
+          "appr_clean_rows": 47440,
+          "daily_rows": 7672
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Step 1 degraded-state occupancy",
+      "graded_as": "Step 1 result",
+      "step": "Step1",
+      "figure": "step1_graded",
+      "depends": [
+        "R1"
+      ],
+      "independent": "installed_unit_register.csv and field_diagnostic_inspections_2024_2026.csv",
+      "golden": {
+        "Hydraulic Actuators": 405.05,
+        "Switchgear Breakers": 102.04,
+        "Pressure Manifolds": 202.39
+      },
+      "bands": {
+        "Hydraulic Actuators": [
+          391.52,
+          417.2
+        ],
+        "Switchgear Breakers": [
+          98.98,
+          105.11
+        ],
+        "Pressure Manifolds": [
+          194.5,
+          221.14
+        ]
+      },
+      "precedent": [
+        "L133",
+        "L97",
+        "L08"
+      ],
+      "passes": {
+        "quick": {
+          "Hydraulic Actuators": 123.95,
+          "Switchgear Breakers": 342.02,
+          "Pressure Manifolds": 90.77
+        },
+        "careful": {
+          "Hydraulic Actuators": 191.79,
+          "Switchgear Breakers": 274.23,
+          "Pressure Manifolds": 116.94
+        },
+        "thorough": {
+          "Hydraulic Actuators": 405.05,
+          "Switchgear Breakers": 102.04,
+          "Pressure Manifolds": 202.39
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Step 2 severe-claim tail exceedance",
+      "graded_as": "Step 2 result",
+      "step": "Step2",
+      "figure": "step2_graded",
+      "depends": [
+        "R1"
+      ],
+      "independent": "field_appraisal_brackets_2024_2026.csv, intake_worksheet_assignments.csv, and worksheet_reference_schedule.csv",
+      "golden": {
+        "Cryogenic Valves": 320.62,
+        "Optical Encoders": 38.16,
+        "Pressure Manifolds": 140.54
+      },
+      "bands": {
+        "Cryogenic Valves": [
+          284.79,
+          330.25
+        ],
+        "Optical Encoders": [
+          31.03,
+          42.53
+        ],
+        "Pressure Manifolds": [
+          128.3,
+          144.76
+        ]
+      },
+      "precedent": [
+        "N40",
+        "L136"
+      ],
+      "passes": {
+        "quick": {
+          "Cryogenic Valves": 234.36,
+          "Optical Encoders": 100.8,
+          "Pressure Manifolds": 116.25
+        },
+        "careful": {
+          "Cryogenic Valves": 183.83,
+          "Optical Encoders": 85.05,
+          "Pressure Manifolds": 100.83
+        },
+        "thorough": {
+          "Cryogenic Valves": 320.62,
+          "Optical Encoders": 38.16,
+          "Pressure Manifolds": 140.54
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Step 3 FY2028 SLA-excess disruption",
+      "graded_as": "Step 3 result",
+      "step": "Step3",
+      "figure": "step3_graded",
+      "depends": [
+        "R1"
+      ],
+      "independent": "daily_load_exceedances_2024_2026.csv, unit_disruption_events_2024_2026.csv, service_batch_log_2024_2026.csv, and fy2028_servicing_timetable.csv",
+      "golden": {
+        "Centrifugal Pumps": 380.7,
+        "Compressor Trains": 40.77,
+        "Pressure Manifolds": 102.99
+      },
+      "bands": {
+        "Centrifugal Pumps": [
+          369.27,
+          392.12
+        ],
+        "Compressor Trains": [
+          39.54,
+          42.0
+        ],
+        "Pressure Manifolds": [
+          99.9,
+          106.08
+        ]
+      },
+      "precedent": [
+        "L132",
+        "L54"
+      ],
+      "passes": {
+        "quick": {
+          "Centrifugal Pumps": 97.16,
+          "Compressor Trains": 296.88,
+          "Pressure Manifolds": 128.79
+        },
+        "careful": {
+          "Centrifugal Pumps": 54.24,
+          "Compressor Trains": 326.78,
+          "Pressure Manifolds": 118.92
+        },
+        "thorough": {
+          "Centrifugal Pumps": 380.7,
+          "Compressor Trains": 40.77,
+          "Pressure Manifolds": 102.99
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "2026 chronological backtest suite",
+      "graded_as": "Supporting check",
+      "figure": "r5_verification",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "observable 2026 held-out archive slices across inspections, appraisals, and daily load exceedances",
+      "golden": {
+        "f1_rmse": 3.39,
+        "f2_rmse": 1.66,
+        "f3_rmse": 0.308
+      },
+      "bands": {
+        "f1_rmse": [
+          0.0,
+          6.0
+        ],
+        "f2_rmse": [
+          0.0,
+          4.0
+        ],
+        "f3_rmse": [
+          0.0,
+          0.8
+        ]
+      },
+      "precedent": [
+        "N40",
+        "L28"
+      ],
+      "passes": {
+        "quick": {
+          "f1_rmse": 15.03,
+          "f2_rmse": 25.91,
+          "f3_rmse": 5.812
+        },
+        "careful": {
+          "f1_rmse": 15.03,
+          "f2_rmse": 26.09,
+          "f3_rmse": 4.905
+        },
+        "thorough": {
+          "f1_rmse": 3.39,
+          "f2_rmse": 1.66,
+          "f3_rmse": 0.308
+        }
+      }
+    },
+    {
+      "id": "R6",
+      "name": "FY2028 three-tier underwriting call",
+      "graded_as": "Recommendation",
+      "figure": "call_answer",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
+      "precedent": [
+        "L33",
+        "L133",
+        "L132"
+      ],
+      "passes": {
+        "quick": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Switchgear Breakers | Retain: Centrifugal Pumps, Hydraulic Actuators, Optical Encoders, Pressure Manifolds",
+        "careful": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds",
+        "thorough": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Irregular field diagnostic inspection arrivals follow opposite-signed state-dependent Poisson intensities across equipment classes, including zero-visit registered units.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Bracketed field loss appraisals recorded on three independently rotated opening-reference worksheet editions pull reported log-severity toward the opening reference and compress within-edition dispersion by one minus the class anchoring pull.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Compressed scheduled servicing cycles deposit an unobserved dormant residual backlog that sits silent on normal operating days and releases with depletion only during high-load surge days above the daily SLA tolerance.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Switchgear Breakers | Retain: Centrifugal Pumps, Hydraulic Actuators, Optical Encoders, Pressure Manifolds"
+    },
+    {
+      "name": "rigorous",
+      "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
+    },
+    {
+      "name": "reflex",
+      "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
+    },
+    {
+      "name": "drop_S1",
+      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders"
+    },
+    {
+      "name": "drop_S2",
+      "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Cryogenic Valves, Optical Encoders, Pressure Manifolds | Retain: Compressor Trains, Switchgear Breakers"
+    },
+    {
+      "name": "drop_S3",
+      "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers"
+    },
+    {
+      "name": "ofs_S1",
+      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders"
+    },
+    {
+      "name": "ofs_S2",
+      "answer": "Cede: Hydraulic Actuators | Co-Insure: Centrifugal Pumps | Retain: Compressor Trains, Cryogenic Valves, Optical Encoders, Pressure Manifolds, Switchgear Breakers"
+    },
+    {
+      "name": "ofs_S2_pg",
+      "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Compressor Trains, Cryogenic Valves, Pressure Manifolds, Switchgear Breakers | Retain: Optical Encoders"
+    },
+    {
+      "name": "ofs_S3",
+      "answer": "Cede: Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Compressor Trains, Optical Encoders, Switchgear Breakers"
+    },
+    {
+      "name": "over_S1",
+      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: None | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+    },
+    {
+      "name": "over_S2",
+      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: Optical Encoders | Retain: Compressor Trains, Switchgear Breakers"
+    },
+    {
+      "name": "over_S3",
+      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: Optical Encoders | Retain: Compressor Trains, Switchgear Breakers"
+    },
+    {
+      "name": "calibrated",
+      "answer": "Cede: Cryogenic Valves | Co-Insure: Compressor Trains, Hydraulic Actuators, Optical Encoders, Pressure Manifolds, Switchgear Breakers | Retain: Centrifugal Pumps"
+    },
+    {
+      "name": "cutoff",
+      "answer": "Cede: None | Co-Insure: None | Retain: Centrifugal Pumps, Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Optical Encoders, Pressure Manifolds, Switchgear Breakers"
+    },
+    {
+      "name": "generous",
+      "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Optical Encoders, Pressure Manifolds | Co-Insure: Compressor Trains, Switchgear Breakers | Retain: None"
+    },
+    {
+      "name": "hedge",
+      "answer": "Cede: Cryogenic Valves | Co-Insure: Centrifugal Pumps, Compressor Trains, Hydraulic Actuators, Pressure Manifolds | Retain: Optical Encoders, Switchgear Breakers"
+    },
+    {
+      "name": "s3_superseded",
+      "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers"
+    }
+  ],
+  "forcing": {
+    "kind": "choice",
+    "golden_answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
+    "golden_family": [
+      {
+        "name": "S1_mmpp_stationary",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_free_p0",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_l2_005",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_l2_015",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_grid_1d",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_grid_3d",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_grid_7d",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_sub_2425",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_sub_2526",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_burn_90d",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_trim_98",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S1_mmpp_burn60_freep0",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_ln_joint_mle",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_t12_joint_mle",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_t20_joint_mle",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_ll_joint_mle",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_min_chi2_ln",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_huber_ln",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_twostep_wls",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_twostep_ols",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_outer_arms_ln",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_five_bin_ln",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_sub_2425_ln",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S2_probit_wls",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_exp_ols",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_exp_huber",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_exp_charb",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_mm_ols",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_mm_huber",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_lincap_ols",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_lincap_huber",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_est_b0",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_zero_b0_d60",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_class_fe",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_emp_smear",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "S3_sub_2425",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Switchgear Breakers | Retain: Centrifugal Pumps, Hydraulic Actuators, Optical Encoders, Pressure Manifolds"
+      },
+      {
+        "name": "rigorous",
+        "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
+      },
+      {
+        "name": "reflex",
+        "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
+      },
+      {
+        "name": "drop_S1",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders"
+      },
+      {
+        "name": "drop_S2",
+        "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Cryogenic Valves, Optical Encoders, Pressure Manifolds | Retain: Compressor Trains, Switchgear Breakers"
+      },
+      {
+        "name": "drop_S3",
+        "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "ofs_S1",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders"
+      },
+      {
+        "name": "ofs_S2",
+        "answer": "Cede: Hydraulic Actuators | Co-Insure: Centrifugal Pumps | Retain: Compressor Trains, Cryogenic Valves, Optical Encoders, Pressure Manifolds, Switchgear Breakers"
+      },
+      {
+        "name": "ofs_S2_pg",
+        "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Compressor Trains, Cryogenic Valves, Pressure Manifolds, Switchgear Breakers | Retain: Optical Encoders"
+      },
+      {
+        "name": "ofs_S3",
+        "answer": "Cede: Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "over_S1",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: None | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "over_S2",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: Optical Encoders | Retain: Compressor Trains, Switchgear Breakers"
+      },
+      {
+        "name": "over_S3",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Pressure Manifolds | Co-Insure: Optical Encoders | Retain: Compressor Trains, Switchgear Breakers"
+      },
+      {
+        "name": "calibrated",
+        "answer": "Cede: Cryogenic Valves | Co-Insure: Compressor Trains, Hydraulic Actuators, Optical Encoders, Pressure Manifolds, Switchgear Breakers | Retain: Centrifugal Pumps"
+      },
+      {
+        "name": "cutoff",
+        "answer": "Cede: None | Co-Insure: None | Retain: Centrifugal Pumps, Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Optical Encoders, Pressure Manifolds, Switchgear Breakers"
+      },
+      {
+        "name": "generous",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators, Optical Encoders, Pressure Manifolds | Co-Insure: Compressor Trains, Switchgear Breakers | Retain: None"
+      },
+      {
+        "name": "hedge",
+        "answer": "Cede: Cryogenic Valves | Co-Insure: Centrifugal Pumps, Compressor Trains, Hydraulic Actuators, Pressure Manifolds | Retain: Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "name": "s3_superseded",
+        "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "R1_minus_15pct",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "input": "R1_plus_15pct",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "input": "R2_minus_15pct",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "input": "R2_plus_15pct",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "input": "R3_minus_15pct",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      },
+      {
+        "input": "R3_plus_15pct",
+        "answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers"
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "Cede: Centrifugal Pumps, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Compressor Trains, Optical Encoders, Switchgear Breakers",
+    "reflex_route": {
+      "answer": "Cede: None | Co-Insure: Compressor Trains, Cryogenic Valves, Hydraulic Actuators, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders, Pressure Manifolds"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "Step1",
+        "name": "2-state continuous-time MMPP occupancy MLE under state-dependent inspection arrivals",
+        "precedent": [
+          "L133",
+          "L97",
+          "L08"
+        ],
+        "dropped": {
+          "answer": "Cede: Centrifugal Pumps, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Compressor Trains, Optical Encoders",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "Cede: Hydraulic Actuators | Co-Insure: Compressor Trains, Cryogenic Valves, Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "Step2",
+        "name": "Joint 3-edition starting-point anchoring mean and (1 - gamma_g) SD decompression MLE",
+        "precedent": [
+          "N40",
+          "L136"
+        ],
+        "dropped": {
+          "answer": "Cede: Centrifugal Pumps, Hydraulic Actuators | Co-Insure: Cryogenic Valves, Optical Encoders, Pressure Manifolds | Retain: Compressor Trains, Switchgear Breakers",
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": "Cede: Compressor Trains, Cryogenic Valves | Co-Insure: Hydraulic Actuators, Pressure Manifolds, Switchgear Breakers | Retain: Centrifugal Pumps, Optical Encoders",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "Step3",
+        "name": "Dormant servicing-cycle backlog deposition with surge-gated depletion release",
+        "precedent": [
+          "L132",
+          "L54"
+        ],
+        "dropped": {
+          "answer": "Cede: Compressor Trains, Cryogenic Valves, Hydraulic Actuators | Co-Insure: Pressure Manifolds | Retain: Centrifugal Pumps, Optical Encoders, Switchgear Breakers",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "Cede: Centrifugal Pumps | Co-Insure: Cryogenic Valves, Optical Encoders, Switchgear Breakers | Retain: Compressor Trains, Hydraulic Actuators, Pressure Manifolds",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "H1",
+        "kind": "reflex",
+        "name": "Layer-1 duplicate removal, whitespace trim, BOM strip, DD.MM.YYYY parsing, VOID_DUP filter, ratified timetable filter, and distractor exclusion",
+        "precedent": [
+          "R01",
+          "R02"
+        ]
+      }
+    ]
+  },
+  "v6_scores": {
+    "golden": 100.0,
+    "one_hard_step_lost": 60.0,
+    "two_hard_steps_lost": 35.0,
+    "reflex": 10.0,
+    "rigorous": 10.0,
+    "calibrated": 10.0,
+    "cutoff": 18.0,
+    "generous": 18.0,
+    "hedge": 27.0
+  }
+}

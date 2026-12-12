@@ -1,8 +1,0 @@
-rank_2027,network_code,network_name,island,active_rigs_2027,cadence_operating_days_2027,r1_major_repair_per_1k,r2_drift_oot_per_1k,r3_comm_fault_per_1k,loss_r1_nzd_k,loss_r2_nzd_k,loss_r3_nzd_k,total_loss_nzd_k_per_100_rigs,clears_340k_screen,triage_designation
-1,AKL-01,Auckland,North Island,198,62,303.02,63.45,172.39,303.02,44.41,112.05,459.49,YES,Priority Intervention (2027)
-2,WLG-02,Wellington,North Island,164,88,118.56,301.59,182.59,118.56,211.11,118.69,448.36,YES,Priority Intervention (2027)
-3,HLZ-04,Hamilton,North Island,146,72,120.98,126.62,345.63,120.98,88.63,224.66,434.27,YES,Priority Intervention (2027)
-4,NPE-07,Napier,North Island,128,72,166.18,121.15,187.08,166.18,84.81,121.60,372.59,YES,Next-in-Line Runner-Up
-5,TRG-05,Tauranga,North Island,132,64,116.32,56.21,239.85,116.32,39.35,155.90,311.57,NO,Routine Monitoring
-6,DUD-06,Dunedin,South Island,118,66,119.48,64.97,215.31,119.48,45.48,139.95,304.91,NO,Routine Monitoring
-7,CHC-03,Christchurch,South Island,214,72,25.08,111.68,299.92,25.08,78.18,194.95,298.21,NO,Routine Monitoring

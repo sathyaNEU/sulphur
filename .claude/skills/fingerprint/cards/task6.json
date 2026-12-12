@@ -15,7 +15,7 @@
   "answer_unit": "named_option",
   "scoring_unit": "per active unit per period",
   "answer": "For FY2028 under Danube Industrial Systems Mutual retention bands (< EUR 265k Retain, EUR 265k to < EUR 365k Co-Insure, >= EUR 365k Cede per 1,000 unit-years), place Cryogenic Valves (EUR 433.4k), Hydraulic Actuators (EUR 426.1k), and Centrifugal Pumps (EUR 417.7k) in Full Reinsurance Cession; place Pressure Manifolds (EUR 320.7k) in 50% Quota-Share Co-Insurance; and Retain Optical Encoders (EUR 228.7k), Compressor Trains (EUR 211.9k), and Switchgear Breakers (EUR 209.7k) under self-insurance.",
-  "answer_source": "task6/generator/core.py, seed 61501",
+  "answer_source": "task6/generator/results.py and task6/submission.md, seed 61501",
   "gap": [
     "time",
     "population"
@@ -77,7 +77,7 @@
   },
   "spine": {
     "file": "field_diagnostic_inspections_2024_2026.csv",
-    "rows": 48500,
+    "rows": 46423,
     "entity": "one row is one irregular field diagnostic visit on an insured industrial equipment unit with timestamp and instantaneous operating condition",
     "grain": "equipment_unit x inspection_timestamp",
     "source": "synthetic"

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""task6/generator/make.py (Architecture 14): End-to-end deterministic build orchestrator.
+"""task6/generator/make.py (Architecture 15): End-to-end deterministic build orchestrator.
 Runs build.py -> results.py -> deliver.py -> writeup.py -> metadata.py in order and cuts
-task6/target.zip and task6/golden.zip via postprocess.zip_folder so zips match disk byte-for-byte.
+task6/target.zip and task6/golden.zip via postprocess.zip_folder (Europe/Vienna) so zips
+match disk byte-for-byte.
 """
 import os
 import subprocess
@@ -32,8 +33,8 @@ def main():
     golden_dir = os.path.join(TASK_DIR, "golden")
     target_zip = os.path.join(TASK_DIR, "target.zip")
     golden_zip = os.path.join(TASK_DIR, "golden.zip")
-    postprocess.zip_folder(target_dir, target_zip, zone="Pacific/Auckland")
-    postprocess.zip_folder(golden_dir, golden_zip, zone="Pacific/Auckland")
+    postprocess.zip_folder(target_dir, target_zip, zone="Europe/Vienna")
+    postprocess.zip_folder(golden_dir, golden_zip, zone="Europe/Vienna")
     print(f"Cut {target_zip} ({os.path.getsize(target_zip):,} bytes)")
     print(f"Cut {golden_zip} ({os.path.getsize(golden_zip):,} bytes)")
 
