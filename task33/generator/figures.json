@@ -1,0 +1,2337 @@
+{
+  "seed": 3307,
+  "as_of": "2027-01-14",
+  "archive_close": "2026-12-31",
+  "ceiling_h": 420.0,
+  "n_observatories": 7,
+  "n_suspended": 4,
+  "n_certified": 3,
+  "call_suspended": [
+    "Atacama Crest",
+    "Elqui Ridge",
+    "Huasco Bench",
+    "Pampa Salar"
+  ],
+  "call_certified": [
+    "Copiapo Mesa",
+    "Taltal Bluff",
+    "Vallenar Basin"
+  ],
+  "cutoff_call": [
+    "Atacama Crest",
+    "Copiapo Mesa",
+    "Vallenar Basin"
+  ],
+  "cutoff_n_suspended": 3,
+  "cartesian_variant_count": 96,
+  "cartesian_flips": 0,
+  "cartesian_min_clearance_h": 47.26,
+  "min_margin_to_spread_ratio": 6.35,
+  "F1_PampaSalar_Pyranometer": 303.76,
+  "F2_VallenarBasin_Pyranometer": 94.01,
+  "F3_ElquiRidge_EnclosureDrift": 265.83,
+  "F4_CopiapoMesa_EnclosureDrift": 115.13,
+  "F5_HuascoBench_SpectralFaults": 270.82,
+  "F6_TaltalBluff_SpectralFaults": 71.97,
+  "conformed_archive_counts": {
+    "pyranometer_unique_rows": 82240,
+    "drift_unique_rows": 5040,
+    "baro_unique_rows": 65520,
+    "alerts_unique_rows": 383,
+    "residuals_unique_rows": 76650
+  },
+  "raw_archive_counts": {
+    "pyranometer_unique_rows": 83207,
+    "drift_unique_rows": 5111,
+    "baro_unique_rows": 66185,
+    "alerts_unique_rows": 391,
+    "residuals_unique_rows": 77443
+  },
+  "step1_golden": {
+    "Atacama Crest": 266.6,
+    "Copiapo Mesa": 118.4,
+    "Elqui Ridge": 135.18,
+    "Huasco Bench": 120.27,
+    "Pampa Salar": 303.76,
+    "Taltal Bluff": 138.84,
+    "Vallenar Basin": 94.01
+  },
+  "step2_golden": {
+    "Atacama Crest": 247.2,
+    "Copiapo Mesa": 115.13,
+    "Elqui Ridge": 265.83,
+    "Huasco Bench": 85.01,
+    "Pampa Salar": 101.46,
+    "Taltal Bluff": 125.97,
+    "Vallenar Basin": 140.41
+  },
+  "step3_golden": {
+    "Atacama Crest": 226.19,
+    "Copiapo Mesa": 98.39,
+    "Elqui Ridge": 116.89,
+    "Huasco Bench": 270.82,
+    "Pampa Salar": 122.82,
+    "Taltal Bluff": 71.97,
+    "Vallenar Basin": 109.3
+  },
+  "step1_golden_exact": {
+    "Atacama Crest": 266.597934,
+    "Copiapo Mesa": 118.404367,
+    "Elqui Ridge": 135.180345,
+    "Huasco Bench": 120.266672,
+    "Pampa Salar": 303.761198,
+    "Taltal Bluff": 138.841823,
+    "Vallenar Basin": 94.007686
+  },
+  "step2_golden_exact": {
+    "Atacama Crest": 247.200239,
+    "Copiapo Mesa": 115.134737,
+    "Elqui Ridge": 265.833133,
+    "Huasco Bench": 85.013635,
+    "Pampa Salar": 101.464543,
+    "Taltal Bluff": 125.96764,
+    "Vallenar Basin": 140.406238
+  },
+  "step3_golden_exact": {
+    "Atacama Crest": 226.188,
+    "Copiapo Mesa": 98.392,
+    "Elqui Ridge": 116.892,
+    "Huasco Bench": 270.816,
+    "Pampa Salar": 122.816,
+    "Taltal Bluff": 71.974,
+    "Vallenar Basin": 109.296
+  },
+  "total_golden": {
+    "Atacama Crest": 739.99,
+    "Copiapo Mesa": 331.93,
+    "Elqui Ridge": 517.91,
+    "Huasco Bench": 476.1,
+    "Pampa Salar": 528.04,
+    "Taltal Bluff": 336.78,
+    "Vallenar Basin": 343.71
+  },
+  "step1_bands": {
+    "Atacama Crest": [
+      258.6,
+      274.6
+    ],
+    "Copiapo Mesa": [
+      114.85,
+      121.96
+    ],
+    "Elqui Ridge": [
+      131.12,
+      139.24
+    ],
+    "Huasco Bench": [
+      116.66,
+      123.87
+    ],
+    "Pampa Salar": [
+      294.65,
+      312.87
+    ],
+    "Taltal Bluff": [
+      134.68,
+      143.6
+    ],
+    "Vallenar Basin": [
+      91.19,
+      96.83
+    ]
+  },
+  "step2_bands": {
+    "Atacama Crest": [
+      239.78,
+      254.62
+    ],
+    "Copiapo Mesa": [
+      111.68,
+      118.59
+    ],
+    "Elqui Ridge": [
+      257.86,
+      273.81
+    ],
+    "Huasco Bench": [
+      82.46,
+      87.56
+    ],
+    "Pampa Salar": [
+      98.42,
+      104.51
+    ],
+    "Taltal Bluff": [
+      122.19,
+      129.75
+    ],
+    "Vallenar Basin": [
+      136.19,
+      144.62
+    ]
+  },
+  "step3_bands": {
+    "Atacama Crest": [
+      217.74,
+      236.28
+    ],
+    "Copiapo Mesa": [
+      94.72,
+      101.34
+    ],
+    "Elqui Ridge": [
+      108.48,
+      120.4
+    ],
+    "Huasco Bench": [
+      258.39,
+      280.54
+    ],
+    "Pampa Salar": [
+      115.54,
+      128.88
+    ],
+    "Taltal Bluff": [
+      69.81,
+      81.92
+    ],
+    "Vallenar Basin": [
+      106.02,
+      113.5
+    ]
+  },
+  "observatory_table": [
+    {
+      "observatory": "Atacama Crest",
+      "region": "Antofagasta",
+      "elevation_m": 4120,
+      "pyranometer_oot_h": 266.6,
+      "enclosure_drift_oot_h": 247.2,
+      "spectral_fault_oot_h": 226.19,
+      "total_oot_h": 739.99,
+      "margin_vs_420_h": 319.99,
+      "certification_status": "SUSPEND",
+      "family_spread_h": 10.42,
+      "margin_to_spread_ratio": 30.71
+    },
+    {
+      "observatory": "Pampa Salar",
+      "region": "Antofagasta",
+      "elevation_m": 3840,
+      "pyranometer_oot_h": 303.76,
+      "enclosure_drift_oot_h": 101.46,
+      "spectral_fault_oot_h": 122.82,
+      "total_oot_h": 528.04,
+      "margin_vs_420_h": 108.04,
+      "certification_status": "SUSPEND",
+      "family_spread_h": 8.21,
+      "margin_to_spread_ratio": 13.16
+    },
+    {
+      "observatory": "Elqui Ridge",
+      "region": "Coquimbo",
+      "elevation_m": 2680,
+      "pyranometer_oot_h": 135.18,
+      "enclosure_drift_oot_h": 265.83,
+      "spectral_fault_oot_h": 116.89,
+      "total_oot_h": 517.91,
+      "margin_vs_420_h": 97.91,
+      "certification_status": "SUSPEND",
+      "family_spread_h": 7.36,
+      "margin_to_spread_ratio": 13.3
+    },
+    {
+      "observatory": "Huasco Bench",
+      "region": "Atacama",
+      "elevation_m": 1920,
+      "pyranometer_oot_h": 120.27,
+      "enclosure_drift_oot_h": 85.01,
+      "spectral_fault_oot_h": 270.82,
+      "total_oot_h": 476.1,
+      "margin_vs_420_h": 56.1,
+      "certification_status": "SUSPEND",
+      "family_spread_h": 8.84,
+      "margin_to_spread_ratio": 6.35
+    },
+    {
+      "observatory": "Vallenar Basin",
+      "region": "Atacama",
+      "elevation_m": 1450,
+      "pyranometer_oot_h": 94.01,
+      "enclosure_drift_oot_h": 140.41,
+      "spectral_fault_oot_h": 109.3,
+      "total_oot_h": 343.71,
+      "margin_vs_420_h": -76.29,
+      "certification_status": "CERTIFY",
+      "family_spread_h": 3.66,
+      "margin_to_spread_ratio": 20.82
+    },
+    {
+      "observatory": "Taltal Bluff",
+      "region": "Antofagasta",
+      "elevation_m": 320,
+      "pyranometer_oot_h": 138.84,
+      "enclosure_drift_oot_h": 125.97,
+      "spectral_fault_oot_h": 71.97,
+      "total_oot_h": 336.78,
+      "margin_vs_420_h": -83.22,
+      "certification_status": "CERTIFY",
+      "family_spread_h": 11.76,
+      "margin_to_spread_ratio": 7.08
+    },
+    {
+      "observatory": "Copiapo Mesa",
+      "region": "Atacama",
+      "elevation_m": 2190,
+      "pyranometer_oot_h": 118.4,
+      "enclosure_drift_oot_h": 115.13,
+      "spectral_fault_oot_h": 98.39,
+      "total_oot_h": 331.93,
+      "margin_vs_420_h": -88.07,
+      "certification_status": "CERTIFY",
+      "family_spread_h": 3.22,
+      "margin_to_spread_ratio": 27.32
+    }
+  ],
+  "routes": {
+    "golden": {
+      "s1": {
+        "Atacama Crest": 266.6,
+        "Copiapo Mesa": 118.4,
+        "Elqui Ridge": 135.18,
+        "Huasco Bench": 120.27,
+        "Pampa Salar": 303.76,
+        "Taltal Bluff": 138.84,
+        "Vallenar Basin": 94.01
+      },
+      "s2": {
+        "Atacama Crest": 247.2,
+        "Copiapo Mesa": 115.13,
+        "Elqui Ridge": 265.83,
+        "Huasco Bench": 85.01,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.97,
+        "Vallenar Basin": 140.41
+      },
+      "s3": {
+        "Atacama Crest": 226.19,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 122.82,
+        "Taltal Bluff": 71.97,
+        "Vallenar Basin": 109.3
+      },
+      "total": {
+        "Atacama Crest": 739.99,
+        "Copiapo Mesa": 331.93,
+        "Elqui Ridge": 517.91,
+        "Huasco Bench": 476.1,
+        "Pampa Salar": 528.04,
+        "Taltal Bluff": 336.78,
+        "Vallenar Basin": 343.71
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "n_suspended": 4,
+      "v6_score": 100.0
+    },
+    "direct": {
+      "s1": {
+        "Atacama Crest": 122.56,
+        "Copiapo Mesa": 229.89,
+        "Elqui Ridge": 63.09,
+        "Huasco Bench": 76.35,
+        "Pampa Salar": 40.35,
+        "Taltal Bluff": 84.67,
+        "Vallenar Basin": 600.69
+      },
+      "s2": {
+        "Atacama Crest": 105.67,
+        "Copiapo Mesa": 122.13,
+        "Elqui Ridge": 54.92,
+        "Huasco Bench": 51.3,
+        "Pampa Salar": 91.81,
+        "Taltal Bluff": 112.01,
+        "Vallenar Basin": 72.08
+      },
+      "s3": {
+        "Atacama Crest": 229.28,
+        "Copiapo Mesa": 96.63,
+        "Elqui Ridge": 95.06,
+        "Huasco Bench": 180.13,
+        "Pampa Salar": 156.95,
+        "Taltal Bluff": 252.78,
+        "Vallenar Basin": 190.87
+      },
+      "total": {
+        "Atacama Crest": 457.51,
+        "Copiapo Mesa": 448.65,
+        "Elqui Ridge": 213.08,
+        "Huasco Bench": 307.78,
+        "Pampa Salar": 289.12,
+        "Taltal Bluff": 449.46,
+        "Vallenar Basin": 863.65
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 4,
+      "v6_score": 10.0
+    },
+    "reflex": {
+      "s1": {
+        "Atacama Crest": 122.56,
+        "Copiapo Mesa": 229.89,
+        "Elqui Ridge": 63.09,
+        "Huasco Bench": 76.35,
+        "Pampa Salar": 40.35,
+        "Taltal Bluff": 84.67,
+        "Vallenar Basin": 600.69
+      },
+      "s2": {
+        "Atacama Crest": 190.55,
+        "Copiapo Mesa": 304.26,
+        "Elqui Ridge": 137.13,
+        "Huasco Bench": 76.08,
+        "Pampa Salar": 138.31,
+        "Taltal Bluff": 160.49,
+        "Vallenar Basin": 110.51
+      },
+      "s3": {
+        "Atacama Crest": 197.76,
+        "Copiapo Mesa": 70.56,
+        "Elqui Ridge": 67.73,
+        "Huasco Bench": 64.48,
+        "Pampa Salar": 156.95,
+        "Taltal Bluff": 252.78,
+        "Vallenar Basin": 190.87
+      },
+      "total": {
+        "Atacama Crest": 510.87,
+        "Copiapo Mesa": 604.71,
+        "Elqui Ridge": 267.95,
+        "Huasco Bench": 216.91,
+        "Pampa Salar": 335.61,
+        "Taltal Bluff": 497.94,
+        "Vallenar Basin": 902.07
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 4,
+      "v6_score": 10.0
+    },
+    "rigorous": {
+      "s1": {
+        "Atacama Crest": 160.03,
+        "Copiapo Mesa": 172.83,
+        "Elqui Ridge": 81.61,
+        "Huasco Bench": 90.04,
+        "Pampa Salar": 81.59,
+        "Taltal Bluff": 103.21,
+        "Vallenar Basin": 267.03
+      },
+      "s2": {
+        "Atacama Crest": 191.66,
+        "Copiapo Mesa": 306.66,
+        "Elqui Ridge": 138.2,
+        "Huasco Bench": 76.42,
+        "Pampa Salar": 138.97,
+        "Taltal Bluff": 161.21,
+        "Vallenar Basin": 111.07
+      },
+      "s3": {
+        "Atacama Crest": 197.76,
+        "Copiapo Mesa": 70.56,
+        "Elqui Ridge": 67.73,
+        "Huasco Bench": 67.81,
+        "Pampa Salar": 156.95,
+        "Taltal Bluff": 249.68,
+        "Vallenar Basin": 190.87
+      },
+      "total": {
+        "Atacama Crest": 549.45,
+        "Copiapo Mesa": 550.05,
+        "Elqui Ridge": 287.53,
+        "Huasco Bench": 234.28,
+        "Pampa Salar": 377.51,
+        "Taltal Bluff": 514.11,
+        "Vallenar Basin": 568.97
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 4,
+      "v6_score": 10.0
+    },
+    "generous": {
+      "s1": {
+        "Atacama Crest": 1470.48,
+        "Copiapo Mesa": 23.22,
+        "Elqui Ridge": 806.29,
+        "Huasco Bench": 369.01,
+        "Pampa Salar": 4332.06,
+        "Taltal Bluff": 463.94,
+        "Vallenar Basin": 0.78
+      },
+      "s2": {
+        "Atacama Crest": 977.05,
+        "Copiapo Mesa": 11.91,
+        "Elqui Ridge": 1261.45,
+        "Huasco Bench": 277.67,
+        "Pampa Salar": 20.75,
+        "Taltal Bluff": 27.51,
+        "Vallenar Basin": 476.02
+      },
+      "s3": {
+        "Atacama Crest": 205.67,
+        "Copiapo Mesa": 303.04,
+        "Elqui Ridge": 366.99,
+        "Huasco Bench": 474.21,
+        "Pampa Salar": 0.0,
+        "Taltal Bluff": 0.0,
+        "Vallenar Basin": 0.0
+      },
+      "total": {
+        "Atacama Crest": 2653.2,
+        "Copiapo Mesa": 338.17,
+        "Elqui Ridge": 2434.74,
+        "Huasco Bench": 1120.89,
+        "Pampa Salar": 4352.81,
+        "Taltal Bluff": 491.45,
+        "Vallenar Basin": 476.8
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 6,
+      "v6_score": 10.0
+    },
+    "hedge": {
+      "s1": {
+        "Atacama Crest": 122.56,
+        "Copiapo Mesa": 229.89,
+        "Elqui Ridge": 63.09,
+        "Huasco Bench": 76.35,
+        "Pampa Salar": 40.35,
+        "Taltal Bluff": 84.67,
+        "Vallenar Basin": 600.69
+      },
+      "s2": {
+        "Atacama Crest": 105.67,
+        "Copiapo Mesa": 122.13,
+        "Elqui Ridge": 54.92,
+        "Huasco Bench": 51.3,
+        "Pampa Salar": 91.81,
+        "Taltal Bluff": 112.01,
+        "Vallenar Basin": 72.08
+      },
+      "s3": {
+        "Atacama Crest": 229.28,
+        "Copiapo Mesa": 96.63,
+        "Elqui Ridge": 95.06,
+        "Huasco Bench": 180.13,
+        "Pampa Salar": 156.95,
+        "Taltal Bluff": 252.78,
+        "Vallenar Basin": 190.87
+      },
+      "total": {
+        "Atacama Crest": 457.51,
+        "Copiapo Mesa": 448.65,
+        "Elqui Ridge": 213.08,
+        "Huasco Bench": 307.78,
+        "Pampa Salar": 289.12,
+        "Taltal Bluff": 449.46,
+        "Vallenar Basin": 863.65
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 4,
+      "v6_score": 10.0
+    },
+    "hedge_locf_s1": {
+      "s1": {
+        "Atacama Crest": 175.56,
+        "Copiapo Mesa": 181.1,
+        "Elqui Ridge": 84.79,
+        "Huasco Bench": 90.82,
+        "Pampa Salar": 106.14,
+        "Taltal Bluff": 106.23,
+        "Vallenar Basin": 247.72
+      },
+      "s2": {
+        "Atacama Crest": 190.55,
+        "Copiapo Mesa": 304.26,
+        "Elqui Ridge": 137.13,
+        "Huasco Bench": 76.08,
+        "Pampa Salar": 138.31,
+        "Taltal Bluff": 160.49,
+        "Vallenar Basin": 110.51
+      },
+      "s3": {
+        "Atacama Crest": 197.76,
+        "Copiapo Mesa": 70.56,
+        "Elqui Ridge": 67.73,
+        "Huasco Bench": 67.81,
+        "Pampa Salar": 156.95,
+        "Taltal Bluff": 249.68,
+        "Vallenar Basin": 190.87
+      },
+      "total": {
+        "Atacama Crest": 563.87,
+        "Copiapo Mesa": 555.92,
+        "Elqui Ridge": 289.64,
+        "Huasco Bench": 234.71,
+        "Pampa Salar": 401.4,
+        "Taltal Bluff": 516.39,
+        "Vallenar Basin": 549.1
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 4,
+      "v6_score": 10.0
+    },
+    "hedge_mid_s1": {
+      "s1": {
+        "Atacama Crest": 175.04,
+        "Copiapo Mesa": 169.12,
+        "Elqui Ridge": 87.47,
+        "Huasco Bench": 91.05,
+        "Pampa Salar": 104.96,
+        "Taltal Bluff": 109.16,
+        "Vallenar Basin": 248.31
+      },
+      "s2": {
+        "Atacama Crest": 190.55,
+        "Copiapo Mesa": 304.26,
+        "Elqui Ridge": 137.13,
+        "Huasco Bench": 76.08,
+        "Pampa Salar": 138.31,
+        "Taltal Bluff": 160.49,
+        "Vallenar Basin": 110.51
+      },
+      "s3": {
+        "Atacama Crest": 197.76,
+        "Copiapo Mesa": 70.56,
+        "Elqui Ridge": 67.73,
+        "Huasco Bench": 67.81,
+        "Pampa Salar": 156.95,
+        "Taltal Bluff": 249.68,
+        "Vallenar Basin": 190.87
+      },
+      "total": {
+        "Atacama Crest": 563.35,
+        "Copiapo Mesa": 543.94,
+        "Elqui Ridge": 292.33,
+        "Huasco Bench": 234.94,
+        "Pampa Salar": 400.22,
+        "Taltal Bluff": 519.33,
+        "Vallenar Basin": 549.69
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 4,
+      "v6_score": 10.0
+    },
+    "cutoff": {
+      "s1": {
+        "Atacama Crest": 148.01,
+        "Copiapo Mesa": 162.77,
+        "Elqui Ridge": 96.09,
+        "Huasco Bench": 87.01,
+        "Pampa Salar": 96.0,
+        "Taltal Bluff": 115.29,
+        "Vallenar Basin": 282.28
+      },
+      "s2": {
+        "Atacama Crest": 184.03,
+        "Copiapo Mesa": 309.47,
+        "Elqui Ridge": 136.58,
+        "Huasco Bench": 73.43,
+        "Pampa Salar": 130.69,
+        "Taltal Bluff": 147.95,
+        "Vallenar Basin": 103.96
+      },
+      "s3": {
+        "Atacama Crest": 521.39,
+        "Copiapo Mesa": 61.54,
+        "Elqui Ridge": 45.7,
+        "Huasco Bench": 40.56,
+        "Pampa Salar": 122.61,
+        "Taltal Bluff": 138.9,
+        "Vallenar Basin": 82.96
+      },
+      "total": {
+        "Atacama Crest": 853.42,
+        "Copiapo Mesa": 533.78,
+        "Elqui Ridge": 278.37,
+        "Huasco Bench": 201.01,
+        "Pampa Salar": 349.31,
+        "Taltal Bluff": 402.15,
+        "Vallenar Basin": 469.21
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 3,
+      "v6_score": 10.0
+    },
+    "cutoff_gap_6h": {
+      "s1": {
+        "Atacama Crest": 175.05,
+        "Copiapo Mesa": 157.49,
+        "Elqui Ridge": 85.91,
+        "Huasco Bench": 89.76,
+        "Pampa Salar": 89.62,
+        "Taltal Bluff": 97.37,
+        "Vallenar Basin": 259.15
+      },
+      "s2": {
+        "Atacama Crest": 184.03,
+        "Copiapo Mesa": 309.47,
+        "Elqui Ridge": 136.58,
+        "Huasco Bench": 73.43,
+        "Pampa Salar": 130.69,
+        "Taltal Bluff": 147.95,
+        "Vallenar Basin": 103.96
+      },
+      "s3": {
+        "Atacama Crest": 521.39,
+        "Copiapo Mesa": 61.54,
+        "Elqui Ridge": 45.7,
+        "Huasco Bench": 40.56,
+        "Pampa Salar": 122.61,
+        "Taltal Bluff": 138.9,
+        "Vallenar Basin": 82.96
+      },
+      "total": {
+        "Atacama Crest": 880.47,
+        "Copiapo Mesa": 528.5,
+        "Elqui Ridge": 268.2,
+        "Huasco Bench": 203.75,
+        "Pampa Salar": 342.93,
+        "Taltal Bluff": 384.23,
+        "Vallenar Basin": 446.08
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 3,
+      "v6_score": 10.0
+    },
+    "cutoff_gap_24h": {
+      "s1": {
+        "Atacama Crest": 185.78,
+        "Copiapo Mesa": 187.18,
+        "Elqui Ridge": 100.19,
+        "Huasco Bench": 104.15,
+        "Pampa Salar": 72.32,
+        "Taltal Bluff": 139.33,
+        "Vallenar Basin": 249.23
+      },
+      "s2": {
+        "Atacama Crest": 184.03,
+        "Copiapo Mesa": 309.47,
+        "Elqui Ridge": 136.58,
+        "Huasco Bench": 73.43,
+        "Pampa Salar": 130.69,
+        "Taltal Bluff": 147.95,
+        "Vallenar Basin": 103.96
+      },
+      "s3": {
+        "Atacama Crest": 521.39,
+        "Copiapo Mesa": 61.54,
+        "Elqui Ridge": 45.7,
+        "Huasco Bench": 40.56,
+        "Pampa Salar": 122.61,
+        "Taltal Bluff": 138.9,
+        "Vallenar Basin": 82.96
+      },
+      "total": {
+        "Atacama Crest": 891.2,
+        "Copiapo Mesa": 558.19,
+        "Elqui Ridge": 282.47,
+        "Huasco Bench": 218.15,
+        "Pampa Salar": 325.63,
+        "Taltal Bluff": 426.19,
+        "Vallenar Basin": 436.15
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 4,
+      "v6_score": 10.0
+    },
+    "cutoff_shift_8pct": {
+      "s1": {
+        "Atacama Crest": 148.01,
+        "Copiapo Mesa": 162.77,
+        "Elqui Ridge": 96.09,
+        "Huasco Bench": 87.01,
+        "Pampa Salar": 96.0,
+        "Taltal Bluff": 115.29,
+        "Vallenar Basin": 282.28
+      },
+      "s2": {
+        "Atacama Crest": 189.7,
+        "Copiapo Mesa": 316.42,
+        "Elqui Ridge": 141.13,
+        "Huasco Bench": 73.69,
+        "Pampa Salar": 134.58,
+        "Taltal Bluff": 154.65,
+        "Vallenar Basin": 108.88
+      },
+      "s3": {
+        "Atacama Crest": 521.39,
+        "Copiapo Mesa": 61.54,
+        "Elqui Ridge": 45.7,
+        "Huasco Bench": 40.56,
+        "Pampa Salar": 122.61,
+        "Taltal Bluff": 138.9,
+        "Vallenar Basin": 82.96
+      },
+      "total": {
+        "Atacama Crest": 859.09,
+        "Copiapo Mesa": 540.73,
+        "Elqui Ridge": 282.92,
+        "Huasco Bench": 201.27,
+        "Pampa Salar": 353.2,
+        "Taltal Bluff": 408.85,
+        "Vallenar Basin": 474.12
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 3,
+      "v6_score": 10.0
+    },
+    "cutoff_shift_16pct": {
+      "s1": {
+        "Atacama Crest": 148.01,
+        "Copiapo Mesa": 162.77,
+        "Elqui Ridge": 96.09,
+        "Huasco Bench": 87.01,
+        "Pampa Salar": 96.0,
+        "Taltal Bluff": 115.29,
+        "Vallenar Basin": 282.28
+      },
+      "s2": {
+        "Atacama Crest": 176.62,
+        "Copiapo Mesa": 327.15,
+        "Elqui Ridge": 138.79,
+        "Huasco Bench": 65.31,
+        "Pampa Salar": 120.52,
+        "Taltal Bluff": 131.62,
+        "Vallenar Basin": 89.63
+      },
+      "s3": {
+        "Atacama Crest": 521.39,
+        "Copiapo Mesa": 61.54,
+        "Elqui Ridge": 45.7,
+        "Huasco Bench": 40.56,
+        "Pampa Salar": 122.61,
+        "Taltal Bluff": 138.9,
+        "Vallenar Basin": 82.96
+      },
+      "total": {
+        "Atacama Crest": 846.01,
+        "Copiapo Mesa": 551.46,
+        "Elqui Ridge": 280.58,
+        "Huasco Bench": 192.88,
+        "Pampa Salar": 339.13,
+        "Taltal Bluff": 385.81,
+        "Vallenar Basin": 454.88
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 3,
+      "v6_score": 10.0
+    },
+    "cutoff_raw_8wm2": {
+      "s1": {
+        "Atacama Crest": 148.01,
+        "Copiapo Mesa": 162.77,
+        "Elqui Ridge": 96.09,
+        "Huasco Bench": 87.01,
+        "Pampa Salar": 96.0,
+        "Taltal Bluff": 115.29,
+        "Vallenar Basin": 282.28
+      },
+      "s2": {
+        "Atacama Crest": 184.03,
+        "Copiapo Mesa": 309.47,
+        "Elqui Ridge": 136.58,
+        "Huasco Bench": 73.43,
+        "Pampa Salar": 130.69,
+        "Taltal Bluff": 147.95,
+        "Vallenar Basin": 103.96
+      },
+      "s3": {
+        "Atacama Crest": 702.05,
+        "Copiapo Mesa": 44.3,
+        "Elqui Ridge": 34.07,
+        "Huasco Bench": 26.83,
+        "Pampa Salar": 86.66,
+        "Taltal Bluff": 54.32,
+        "Vallenar Basin": 72.67
+      },
+      "total": {
+        "Atacama Crest": 1034.09,
+        "Copiapo Mesa": 516.53,
+        "Elqui Ridge": 266.74,
+        "Huasco Bench": 187.28,
+        "Pampa Salar": 313.35,
+        "Taltal Bluff": 317.57,
+        "Vallenar Basin": 458.91
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 3,
+      "v6_score": 10.0
+    },
+    "cutoff_raw_16wm2": {
+      "s1": {
+        "Atacama Crest": 148.01,
+        "Copiapo Mesa": 162.77,
+        "Elqui Ridge": 96.09,
+        "Huasco Bench": 87.01,
+        "Pampa Salar": 96.0,
+        "Taltal Bluff": 115.29,
+        "Vallenar Basin": 282.28
+      },
+      "s2": {
+        "Atacama Crest": 184.03,
+        "Copiapo Mesa": 309.47,
+        "Elqui Ridge": 136.58,
+        "Huasco Bench": 73.43,
+        "Pampa Salar": 130.69,
+        "Taltal Bluff": 147.95,
+        "Vallenar Basin": 103.96
+      },
+      "s3": {
+        "Atacama Crest": 465.15,
+        "Copiapo Mesa": 52.72,
+        "Elqui Ridge": 19.99,
+        "Huasco Bench": 59.49,
+        "Pampa Salar": 141.6,
+        "Taltal Bluff": 148.99,
+        "Vallenar Basin": 123.95
+      },
+      "total": {
+        "Atacama Crest": 797.19,
+        "Copiapo Mesa": 524.96,
+        "Elqui Ridge": 252.67,
+        "Huasco Bench": 219.94,
+        "Pampa Salar": 368.3,
+        "Taltal Bluff": 412.24,
+        "Vallenar Basin": 510.19
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 3,
+      "v6_score": 10.0
+    },
+    "S1_dropped": {
+      "s1": {
+        "Atacama Crest": 122.56,
+        "Copiapo Mesa": 229.89,
+        "Elqui Ridge": 63.09,
+        "Huasco Bench": 76.35,
+        "Pampa Salar": 40.35,
+        "Taltal Bluff": 84.67,
+        "Vallenar Basin": 600.69
+      },
+      "s2": {
+        "Atacama Crest": 247.2,
+        "Copiapo Mesa": 115.13,
+        "Elqui Ridge": 265.83,
+        "Huasco Bench": 85.01,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.97,
+        "Vallenar Basin": 140.41
+      },
+      "s3": {
+        "Atacama Crest": 226.19,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 122.82,
+        "Taltal Bluff": 71.97,
+        "Vallenar Basin": 109.3
+      },
+      "total": {
+        "Atacama Crest": 595.95,
+        "Copiapo Mesa": 443.42,
+        "Elqui Ridge": 445.82,
+        "Huasco Bench": 432.18,
+        "Pampa Salar": 264.63,
+        "Taltal Bluff": 282.61,
+        "Vallenar Basin": 850.4
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 5,
+      "v6_score": 60.0
+    },
+    "S2_dropped": {
+      "s1": {
+        "Atacama Crest": 266.6,
+        "Copiapo Mesa": 118.4,
+        "Elqui Ridge": 135.18,
+        "Huasco Bench": 120.27,
+        "Pampa Salar": 303.76,
+        "Taltal Bluff": 138.84,
+        "Vallenar Basin": 94.01
+      },
+      "s2": {
+        "Atacama Crest": 190.55,
+        "Copiapo Mesa": 304.26,
+        "Elqui Ridge": 137.13,
+        "Huasco Bench": 76.08,
+        "Pampa Salar": 138.31,
+        "Taltal Bluff": 160.49,
+        "Vallenar Basin": 110.51
+      },
+      "s3": {
+        "Atacama Crest": 226.19,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 122.82,
+        "Taltal Bluff": 71.97,
+        "Vallenar Basin": 109.3
+      },
+      "total": {
+        "Atacama Crest": 683.34,
+        "Copiapo Mesa": 521.05,
+        "Elqui Ridge": 389.2,
+        "Huasco Bench": 467.17,
+        "Pampa Salar": 564.88,
+        "Taltal Bluff": 371.31,
+        "Vallenar Basin": 313.81
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "n_suspended": 4,
+      "v6_score": 60.0
+    },
+    "S3_dropped": {
+      "s1": {
+        "Atacama Crest": 266.6,
+        "Copiapo Mesa": 118.4,
+        "Elqui Ridge": 135.18,
+        "Huasco Bench": 120.27,
+        "Pampa Salar": 303.76,
+        "Taltal Bluff": 138.84,
+        "Vallenar Basin": 94.01
+      },
+      "s2": {
+        "Atacama Crest": 247.2,
+        "Copiapo Mesa": 115.13,
+        "Elqui Ridge": 265.83,
+        "Huasco Bench": 85.01,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.97,
+        "Vallenar Basin": 140.41
+      },
+      "s3": {
+        "Atacama Crest": 197.76,
+        "Copiapo Mesa": 70.56,
+        "Elqui Ridge": 67.73,
+        "Huasco Bench": 64.48,
+        "Pampa Salar": 156.95,
+        "Taltal Bluff": 252.78,
+        "Vallenar Basin": 190.87
+      },
+      "total": {
+        "Atacama Crest": 711.56,
+        "Copiapo Mesa": 304.1,
+        "Elqui Ridge": 468.74,
+        "Huasco Bench": 269.76,
+        "Pampa Salar": 562.18,
+        "Taltal Bluff": 517.59,
+        "Vallenar Basin": 425.29
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Pampa Salar",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 5,
+      "v6_score": 60.0
+    },
+    "S1_alone": {
+      "s1": {
+        "Atacama Crest": 266.6,
+        "Copiapo Mesa": 118.4,
+        "Elqui Ridge": 135.18,
+        "Huasco Bench": 120.27,
+        "Pampa Salar": 303.76,
+        "Taltal Bluff": 138.84,
+        "Vallenar Basin": 94.01
+      },
+      "s2": {
+        "Atacama Crest": 190.55,
+        "Copiapo Mesa": 304.26,
+        "Elqui Ridge": 137.13,
+        "Huasco Bench": 76.08,
+        "Pampa Salar": 138.31,
+        "Taltal Bluff": 160.49,
+        "Vallenar Basin": 110.51
+      },
+      "s3": {
+        "Atacama Crest": 197.76,
+        "Copiapo Mesa": 70.56,
+        "Elqui Ridge": 67.73,
+        "Huasco Bench": 64.48,
+        "Pampa Salar": 156.95,
+        "Taltal Bluff": 252.78,
+        "Vallenar Basin": 190.87
+      },
+      "total": {
+        "Atacama Crest": 654.91,
+        "Copiapo Mesa": 493.22,
+        "Elqui Ridge": 340.03,
+        "Huasco Bench": 260.83,
+        "Pampa Salar": 599.02,
+        "Taltal Bluff": 552.11,
+        "Vallenar Basin": 395.39
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Pampa Salar",
+        "Taltal Bluff"
+      ],
+      "n_suspended": 4,
+      "v6_score": 35.0
+    },
+    "S2_alone": {
+      "s1": {
+        "Atacama Crest": 122.56,
+        "Copiapo Mesa": 229.89,
+        "Elqui Ridge": 63.09,
+        "Huasco Bench": 76.35,
+        "Pampa Salar": 40.35,
+        "Taltal Bluff": 84.67,
+        "Vallenar Basin": 600.69
+      },
+      "s2": {
+        "Atacama Crest": 247.2,
+        "Copiapo Mesa": 115.13,
+        "Elqui Ridge": 265.83,
+        "Huasco Bench": 85.01,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.97,
+        "Vallenar Basin": 140.41
+      },
+      "s3": {
+        "Atacama Crest": 197.76,
+        "Copiapo Mesa": 70.56,
+        "Elqui Ridge": 67.73,
+        "Huasco Bench": 64.48,
+        "Pampa Salar": 156.95,
+        "Taltal Bluff": 252.78,
+        "Vallenar Basin": 190.87
+      },
+      "total": {
+        "Atacama Crest": 567.53,
+        "Copiapo Mesa": 415.59,
+        "Elqui Ridge": 396.65,
+        "Huasco Bench": 225.84,
+        "Pampa Salar": 298.77,
+        "Taltal Bluff": 463.42,
+        "Vallenar Basin": 931.97
+      },
+      "call": [
+        "Atacama Crest",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 3,
+      "v6_score": 35.0
+    },
+    "S3_alone": {
+      "s1": {
+        "Atacama Crest": 122.56,
+        "Copiapo Mesa": 229.89,
+        "Elqui Ridge": 63.09,
+        "Huasco Bench": 76.35,
+        "Pampa Salar": 40.35,
+        "Taltal Bluff": 84.67,
+        "Vallenar Basin": 600.69
+      },
+      "s2": {
+        "Atacama Crest": 190.55,
+        "Copiapo Mesa": 304.26,
+        "Elqui Ridge": 137.13,
+        "Huasco Bench": 76.08,
+        "Pampa Salar": 138.31,
+        "Taltal Bluff": 160.49,
+        "Vallenar Basin": 110.51
+      },
+      "s3": {
+        "Atacama Crest": 226.19,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 122.82,
+        "Taltal Bluff": 71.97,
+        "Vallenar Basin": 109.3
+      },
+      "total": {
+        "Atacama Crest": 539.3,
+        "Copiapo Mesa": 632.54,
+        "Elqui Ridge": 317.11,
+        "Huasco Bench": 423.25,
+        "Pampa Salar": 301.47,
+        "Taltal Bluff": 317.13,
+        "Vallenar Basin": 820.5
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Huasco Bench",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 4,
+      "v6_score": 35.0
+    },
+    "ofs_S1": {
+      "s1": {
+        "Atacama Crest": 175.04,
+        "Copiapo Mesa": 169.12,
+        "Elqui Ridge": 87.47,
+        "Huasco Bench": 91.05,
+        "Pampa Salar": 104.96,
+        "Taltal Bluff": 109.16,
+        "Vallenar Basin": 248.31
+      },
+      "s2": {
+        "Atacama Crest": 247.2,
+        "Copiapo Mesa": 115.13,
+        "Elqui Ridge": 265.83,
+        "Huasco Bench": 85.01,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.97,
+        "Vallenar Basin": 140.41
+      },
+      "s3": {
+        "Atacama Crest": 226.19,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 122.82,
+        "Taltal Bluff": 71.97,
+        "Vallenar Basin": 109.3
+      },
+      "total": {
+        "Atacama Crest": 648.43,
+        "Copiapo Mesa": 382.64,
+        "Elqui Ridge": 470.2,
+        "Huasco Bench": 446.88,
+        "Pampa Salar": 329.24,
+        "Taltal Bluff": 307.1,
+        "Vallenar Basin": 498.01
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 4,
+      "v6_score": 60.0
+    },
+    "ofs_S2": {
+      "s1": {
+        "Atacama Crest": 266.6,
+        "Copiapo Mesa": 118.4,
+        "Elqui Ridge": 135.18,
+        "Huasco Bench": 120.27,
+        "Pampa Salar": 303.76,
+        "Taltal Bluff": 138.84,
+        "Vallenar Basin": 94.01
+      },
+      "s2": {
+        "Atacama Crest": 169.03,
+        "Copiapo Mesa": 258.21,
+        "Elqui Ridge": 116.13,
+        "Huasco Bench": 82.62,
+        "Pampa Salar": 125.5,
+        "Taltal Bluff": 174.57,
+        "Vallenar Basin": 121.41
+      },
+      "s3": {
+        "Atacama Crest": 226.19,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 122.82,
+        "Taltal Bluff": 71.97,
+        "Vallenar Basin": 109.3
+      },
+      "total": {
+        "Atacama Crest": 661.82,
+        "Copiapo Mesa": 475.01,
+        "Elqui Ridge": 368.2,
+        "Huasco Bench": 473.7,
+        "Pampa Salar": 552.08,
+        "Taltal Bluff": 385.39,
+        "Vallenar Basin": 324.71
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "n_suspended": 4,
+      "v6_score": 60.0
+    },
+    "ofs_S3": {
+      "s1": {
+        "Atacama Crest": 266.6,
+        "Copiapo Mesa": 118.4,
+        "Elqui Ridge": 135.18,
+        "Huasco Bench": 120.27,
+        "Pampa Salar": 303.76,
+        "Taltal Bluff": 138.84,
+        "Vallenar Basin": 94.01
+      },
+      "s2": {
+        "Atacama Crest": 247.2,
+        "Copiapo Mesa": 115.13,
+        "Elqui Ridge": 265.83,
+        "Huasco Bench": 85.01,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.97,
+        "Vallenar Basin": 140.41
+      },
+      "s3": {
+        "Atacama Crest": 229.28,
+        "Copiapo Mesa": 96.63,
+        "Elqui Ridge": 95.06,
+        "Huasco Bench": 180.13,
+        "Pampa Salar": 130.09,
+        "Taltal Bluff": 144.92,
+        "Vallenar Basin": 134.05
+      },
+      "total": {
+        "Atacama Crest": 743.08,
+        "Copiapo Mesa": 330.17,
+        "Elqui Ridge": 496.08,
+        "Huasco Bench": 385.41,
+        "Pampa Salar": 535.31,
+        "Taltal Bluff": 409.73,
+        "Vallenar Basin": 368.46
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Pampa Salar"
+      ],
+      "n_suspended": 3,
+      "v6_score": 60.0
+    },
+    "over_S1": {
+      "s1": {
+        "Atacama Crest": 1413.92,
+        "Copiapo Mesa": 22.33,
+        "Elqui Ridge": 775.28,
+        "Huasco Bench": 354.81,
+        "Pampa Salar": 4165.44,
+        "Taltal Bluff": 446.1,
+        "Vallenar Basin": 0.75
+      },
+      "s2": {
+        "Atacama Crest": 247.2,
+        "Copiapo Mesa": 115.13,
+        "Elqui Ridge": 265.83,
+        "Huasco Bench": 85.01,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.97,
+        "Vallenar Basin": 140.41
+      },
+      "s3": {
+        "Atacama Crest": 226.19,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 122.82,
+        "Taltal Bluff": 71.97,
+        "Vallenar Basin": 109.3
+      },
+      "total": {
+        "Atacama Crest": 1887.31,
+        "Copiapo Mesa": 235.85,
+        "Elqui Ridge": 1158.01,
+        "Huasco Bench": 710.64,
+        "Pampa Salar": 4389.72,
+        "Taltal Bluff": 644.04,
+        "Vallenar Basin": 250.45
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar",
+        "Taltal Bluff"
+      ],
+      "n_suspended": 5,
+      "v6_score": 60.0
+    },
+    "over_S2": {
+      "s1": {
+        "Atacama Crest": 266.6,
+        "Copiapo Mesa": 118.4,
+        "Elqui Ridge": 135.18,
+        "Huasco Bench": 120.27,
+        "Pampa Salar": 303.76,
+        "Taltal Bluff": 138.84,
+        "Vallenar Basin": 94.01
+      },
+      "s2": {
+        "Atacama Crest": 939.47,
+        "Copiapo Mesa": 11.45,
+        "Elqui Ridge": 1212.94,
+        "Huasco Bench": 266.99,
+        "Pampa Salar": 19.95,
+        "Taltal Bluff": 26.45,
+        "Vallenar Basin": 457.71
+      },
+      "s3": {
+        "Atacama Crest": 226.19,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 122.82,
+        "Taltal Bluff": 71.97,
+        "Vallenar Basin": 109.3
+      },
+      "total": {
+        "Atacama Crest": 1432.26,
+        "Copiapo Mesa": 228.25,
+        "Elqui Ridge": 1465.01,
+        "Huasco Bench": 658.08,
+        "Pampa Salar": 446.53,
+        "Taltal Bluff": 237.27,
+        "Vallenar Basin": 661.02
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar",
+        "Vallenar Basin"
+      ],
+      "n_suspended": 5,
+      "v6_score": 60.0
+    },
+    "over_S3": {
+      "s1": {
+        "Atacama Crest": 266.6,
+        "Copiapo Mesa": 118.4,
+        "Elqui Ridge": 135.18,
+        "Huasco Bench": 120.27,
+        "Pampa Salar": 303.76,
+        "Taltal Bluff": 138.84,
+        "Vallenar Basin": 94.01
+      },
+      "s2": {
+        "Atacama Crest": 247.2,
+        "Copiapo Mesa": 115.13,
+        "Elqui Ridge": 265.83,
+        "Huasco Bench": 85.01,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.97,
+        "Vallenar Basin": 140.41
+      },
+      "s3": {
+        "Atacama Crest": 197.76,
+        "Copiapo Mesa": 291.38,
+        "Elqui Ridge": 352.88,
+        "Huasco Bench": 455.97,
+        "Pampa Salar": 0.0,
+        "Taltal Bluff": 0.0,
+        "Vallenar Basin": 0.0
+      },
+      "total": {
+        "Atacama Crest": 711.56,
+        "Copiapo Mesa": 524.92,
+        "Elqui Ridge": 753.89,
+        "Huasco Bench": 661.25,
+        "Pampa Salar": 405.23,
+        "Taltal Bluff": 264.81,
+        "Vallenar Basin": 234.41
+      },
+      "call": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Elqui Ridge",
+        "Huasco Bench"
+      ],
+      "n_suspended": 4,
+      "v6_score": 60.0
+    }
+  },
+  "single_step_variants": [
+    {
+      "step": "step1",
+      "name": "mmpp_stationary_mle",
+      "values": {
+        "Atacama Crest": 266.6,
+        "Copiapo Mesa": 118.4,
+        "Elqui Ridge": 135.18,
+        "Huasco Bench": 120.27,
+        "Pampa Salar": 303.76,
+        "Taltal Bluff": 138.84,
+        "Vallenar Basin": 94.01
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step1",
+      "name": "mmpp_conditional_mle",
+      "values": {
+        "Atacama Crest": 266.62,
+        "Copiapo Mesa": 118.45,
+        "Elqui Ridge": 135.19,
+        "Huasco Bench": 120.28,
+        "Pampa Salar": 303.77,
+        "Taltal Bluff": 138.86,
+        "Vallenar Basin": 93.17
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step1",
+      "name": "mmpp_seasonal_mle",
+      "values": {
+        "Atacama Crest": 269.65,
+        "Copiapo Mesa": 118.66,
+        "Elqui Ridge": 136.61,
+        "Huasco Bench": 120.52,
+        "Pampa Salar": 308.13,
+        "Taltal Bluff": 142.65,
+        "Vallenar Basin": 94.23
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step1",
+      "name": "mmpp_map_l2_002",
+      "values": {
+        "Atacama Crest": 266.76,
+        "Copiapo Mesa": 118.48,
+        "Elqui Ridge": 135.41,
+        "Huasco Bench": 120.43,
+        "Pampa Salar": 303.94,
+        "Taltal Bluff": 138.97,
+        "Vallenar Basin": 94.09
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step2",
+      "name": "gamma_log_binary_sign",
+      "values": {
+        "Atacama Crest": 247.2,
+        "Copiapo Mesa": 115.13,
+        "Elqui Ridge": 265.83,
+        "Huasco Bench": 85.01,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.97,
+        "Vallenar Basin": 140.41
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step2",
+      "name": "log_ols_duan_smearing",
+      "values": {
+        "Atacama Crest": 246.63,
+        "Copiapo Mesa": 114.85,
+        "Elqui Ridge": 265.2,
+        "Huasco Bench": 84.91,
+        "Pampa Salar": 101.25,
+        "Taltal Bluff": 125.83,
+        "Vallenar Basin": 140.24
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step2",
+      "name": "gamma_log_continuous_dp",
+      "values": {
+        "Atacama Crest": 247.11,
+        "Copiapo Mesa": 115.27,
+        "Elqui Ridge": 266.09,
+        "Huasco Bench": 85.06,
+        "Pampa Salar": 101.46,
+        "Taltal Bluff": 125.86,
+        "Vallenar Basin": 140.49
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step2",
+      "name": "gamma_log_per_obs_sign",
+      "values": {
+        "Atacama Crest": 247.56,
+        "Copiapo Mesa": 115.09,
+        "Elqui Ridge": 266.92,
+        "Huasco Bench": 85.13,
+        "Pampa Salar": 101.4,
+        "Taltal Bluff": 125.7,
+        "Vallenar Basin": 140.33
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step3",
+      "name": "median_mad_z35",
+      "values": {
+        "Atacama Crest": 226.19,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 122.82,
+        "Taltal Bluff": 71.97,
+        "Vallenar Basin": 109.3
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step3",
+      "name": "trimmed_iqr_z30",
+      "values": {
+        "Atacama Crest": 233.19,
+        "Copiapo Mesa": 95.45,
+        "Elqui Ridge": 110.16,
+        "Huasco Bench": 262.08,
+        "Pampa Salar": 126.65,
+        "Taltal Bluff": 75.85,
+        "Vallenar Basin": 112.66
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step3",
+      "name": "huber_trimmedsd_z40",
+      "values": {
+        "Atacama Crest": 231.75,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 110.98,
+        "Huasco Bench": 262.08,
+        "Pampa Salar": 124.43,
+        "Taltal Bluff": 75.85,
+        "Vallenar Basin": 112.46
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step3",
+      "name": "median_mad_cusum",
+      "values": {
+        "Atacama Crest": 223.3,
+        "Copiapo Mesa": 96.63,
+        "Elqui Ridge": 114.65,
+        "Huasco Bench": 276.85,
+        "Pampa Salar": 118.98,
+        "Taltal Bluff": 74.11,
+        "Vallenar Basin": 111.87
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step3",
+      "name": "loo_median_mad_z35",
+      "values": {
+        "Atacama Crest": 231.75,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 110.98,
+        "Huasco Bench": 262.08,
+        "Pampa Salar": 124.43,
+        "Taltal Bluff": 75.85,
+        "Vallenar Basin": 112.46
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "step": "step3",
+      "name": "win10_6_median_mad_z35",
+      "values": {
+        "Atacama Crest": 220.83,
+        "Copiapo Mesa": 98.39,
+        "Elqui Ridge": 116.89,
+        "Huasco Bench": 270.82,
+        "Pampa Salar": 117.77,
+        "Taltal Bluff": 79.93,
+        "Vallenar Basin": 111.28
+      },
+      "call": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    }
+  ],
+  "perturbations": [
+    {
+      "input": "S1 fitted shift x0.80",
+      "name": "S1_effect_x0.80",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "holds": true,
+      "min_margin_h": 41.69
+    },
+    {
+      "input": "S1 fitted shift x1.20",
+      "name": "S1_effect_x1.20",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "holds": true,
+      "min_margin_h": 62.14
+    },
+    {
+      "input": "S2 fitted shift x0.80",
+      "name": "S2_effect_x0.80",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "holds": true,
+      "min_margin_h": 50.24
+    },
+    {
+      "input": "S2 fitted shift x1.20",
+      "name": "S2_effect_x1.20",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "holds": true,
+      "min_margin_h": 57.88
+    },
+    {
+      "input": "S3 fitted shift x0.80",
+      "name": "S3_effect_x0.80",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "holds": true,
+      "min_margin_h": 15.49
+    },
+    {
+      "input": "S3 fitted shift x1.20",
+      "name": "S3_effect_x1.20",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "holds": true,
+      "min_margin_h": 82.5
+    }
+  ],
+  "falsification": {
+    "F1_log_gap_ratio_contrast": {
+      "obs": 1.929,
+      "golden": 2.012,
+      "raw_locf_ctmc": 0.0
+    },
+    "F2_stress_relief_log_contrast": {
+      "obs": 1.723,
+      "golden": 1.726,
+      "unsigned_glm": 0.0,
+      "pooled_signed_glm": 0.0
+    },
+    "F3_desynopted_ccf_asym_ht": {
+      "obs": 0.229,
+      "golden": 0.19,
+      "earliest_peak_rival": -0.19,
+      "direct_rival": 0.0,
+      "transfer_gain_ghat": 0.821,
+      "same_sign_own_norm_lead_h": 3.88,
+      "same_sign_alert_lead_h": -1.04
+    },
+    "composite_rms": {
+      "golden": 0.101,
+      "direct": 1.0,
+      "reflex": 1.335,
+      "rigorous": 1.335
+    },
+    "composite_rms_ratios": {
+      "direct_over_golden": 9.9,
+      "reflex_over_golden": 13.2,
+      "rigorous_over_golden": 13.2
+    }
+  },
+  "step1_diag": {
+    "Atacama Crest": {
+      "n_checks": 11587,
+      "n_oot_checks": 317,
+      "raw_fail_pct": 2.74,
+      "mean_dt_after_ok_h": 1.868,
+      "mean_dt_after_oot_h": 2.691,
+      "log_gap_ratio": 0.365,
+      "lam01": 0.0275,
+      "lam10": 0.4346,
+      "mu0": 0.5472,
+      "mu1": 0.2432,
+      "mu1_over_mu0": 0.444,
+      "pi1_pct": 5.951,
+      "H_hist": 4380.0,
+      "H_2027": 4480.0,
+      "raw_hours": 122.56,
+      "locf_hours": 175.56,
+      "midpoint_hours": 175.04,
+      "ctmc_hours": 160.03
+    },
+    "Copiapo Mesa": {
+      "n_checks": 8383,
+      "n_oot_checks": 440,
+      "raw_fail_pct": 5.25,
+      "mean_dt_after_ok_h": 2.632,
+      "mean_dt_after_oot_h": 1.768,
+      "log_gap_ratio": -0.398,
+      "lam01": 0.01353,
+      "lam10": 0.48701,
+      "mu0": 0.3765,
+      "mu1": 0.7504,
+      "mu1_over_mu0": 1.993,
+      "pi1_pct": 2.703,
+      "H_hist": 4340.0,
+      "H_2027": 4380.0,
+      "raw_hours": 229.89,
+      "locf_hours": 181.1,
+      "midpoint_hours": 169.12,
+      "ctmc_hours": 172.83
+    },
+    "Elqui Ridge": {
+      "n_checks": 11330,
+      "n_oot_checks": 161,
+      "raw_fail_pct": 1.42,
+      "mean_dt_after_ok_h": 1.917,
+      "mean_dt_after_oot_h": 2.756,
+      "log_gap_ratio": 0.363,
+      "lam01": 0.01351,
+      "lam10": 0.43019,
+      "mu0": 0.5272,
+      "mu1": 0.242,
+      "mu1_over_mu0": 0.459,
+      "pi1_pct": 3.045,
+      "H_hist": 4370.0,
+      "H_2027": 4440.0,
+      "raw_hours": 63.09,
+      "locf_hours": 84.79,
+      "midpoint_hours": 87.47,
+      "ctmc_hours": 81.61
+    },
+    "Huasco Bench": {
+      "n_checks": 11040,
+      "n_oot_checks": 192,
+      "raw_fail_pct": 1.74,
+      "mean_dt_after_ok_h": 1.963,
+      "mean_dt_after_oot_h": 2.355,
+      "log_gap_ratio": 0.182,
+      "lam01": 0.01543,
+      "lam10": 0.54769,
+      "mu0": 0.5128,
+      "mu1": 0.3222,
+      "mu1_over_mu0": 0.628,
+      "pi1_pct": 2.74,
+      "H_hist": 4350.0,
+      "H_2027": 4390.0,
+      "raw_hours": 76.35,
+      "locf_hours": 90.82,
+      "midpoint_hours": 91.05,
+      "ctmc_hours": 90.04
+    },
+    "Pampa Salar": {
+      "n_checks": 22852,
+      "n_oot_checks": 204,
+      "raw_fail_pct": 0.89,
+      "mean_dt_after_ok_h": 0.951,
+      "mean_dt_after_oot_h": 2.481,
+      "log_gap_ratio": 0.959,
+      "lam01": 0.02894,
+      "lam10": 0.40164,
+      "mu0": 1.1013,
+      "mu1": 0.1377,
+      "mu1_over_mu0": 0.125,
+      "pi1_pct": 6.72,
+      "H_hist": 4410.0,
+      "H_2027": 4520.0,
+      "raw_hours": 40.35,
+      "locf_hours": 106.14,
+      "midpoint_hours": 104.96,
+      "ctmc_hours": 81.59
+    },
+    "Taltal Bluff": {
+      "n_checks": 13071,
+      "n_oot_checks": 255,
+      "raw_fail_pct": 1.95,
+      "mean_dt_after_ok_h": 1.638,
+      "mean_dt_after_oot_h": 2.182,
+      "log_gap_ratio": 0.287,
+      "lam01": 0.01561,
+      "lam10": 0.47225,
+      "mu0": 0.6144,
+      "mu1": 0.3699,
+      "mu1_over_mu0": 0.602,
+      "pi1_pct": 3.199,
+      "H_hist": 4310.0,
+      "H_2027": 4340.0,
+      "raw_hours": 84.67,
+      "locf_hours": 106.23,
+      "midpoint_hours": 109.16,
+      "ctmc_hours": 103.21
+    },
+    "Vallenar Basin": {
+      "n_checks": 3977,
+      "n_oot_checks": 553,
+      "raw_fail_pct": 13.9,
+      "mean_dt_after_ok_h": 5.958,
+      "mean_dt_after_oot_h": 2.26,
+      "log_gap_ratio": -0.97,
+      "lam01": 0.00894,
+      "lam10": 0.4019,
+      "mu0": 0.1616,
+      "mu1": 1.1779,
+      "mu1_over_mu0": 7.288,
+      "pi1_pct": 2.176,
+      "H_hist": 4330.0,
+      "H_2027": 4320.0,
+      "raw_hours": 600.69,
+      "locf_hours": 247.72,
+      "midpoint_hours": 248.31,
+      "ctmc_hours": 267.03
+    }
+  },
+  "step2_diag": {
+    "unsigned_r2": 0.647,
+    "pooled_signed_t": 0.32,
+    "beta_temp": 0.0922,
+    "beta_dust": 0.5597,
+    "beta_age": 0.0922,
+    "beta_abs_du": 0.024,
+    "beta_dir_du": 0.052,
+    "baro_min_obs": "Atacama Crest",
+    "baro_max_obs": "Taltal Bluff",
+    "baro_min_kpa": 61.67,
+    "baro_max_kpa": 97.77,
+    "baro_span_kpa": 36.1,
+    "min_baro_kpa": 61.67,
+    "max_baro_kpa": 97.77,
+    "mean_abs_dp_network_kpa": 1.25,
+    "hist_enc_per_obs": 36,
+    "hist_pos_per_obs": 18,
+    "hist_neg_per_obs": 18,
+    "total_enclosures": 252,
+    "dust_min_aod": 0.15,
+    "by_observatory": {
+      "Atacama Crest": {
+        "elevation_m": 4120,
+        "mean_baro_kpa": 61.67,
+        "mean_supply_kpa": 61.67,
+        "mean_abs_dp_kpa": 1.25,
+        "hist_pos_enc": 18,
+        "hist_neg_enc": 18,
+        "active_pos_enc": 14,
+        "active_neg_enc": 6,
+        "planned_purge_shift_pct": 18.0,
+        "direct_hours": 105.67,
+        "unsigned_glm_hours": 190.55,
+        "pooled_signed_hours": 191.66,
+        "raw_supply_split_hours": 169.03
+      },
+      "Copiapo Mesa": {
+        "elevation_m": 2190,
+        "mean_baro_kpa": 78.37,
+        "mean_supply_kpa": 78.37,
+        "mean_abs_dp_kpa": 1.251,
+        "hist_pos_enc": 18,
+        "hist_neg_enc": 18,
+        "active_pos_enc": 2,
+        "active_neg_enc": 18,
+        "planned_purge_shift_pct": 25.0,
+        "direct_hours": 122.13,
+        "unsigned_glm_hours": 304.26,
+        "pooled_signed_hours": 306.66,
+        "raw_supply_split_hours": 258.21
+      },
+      "Elqui Ridge": {
+        "elevation_m": 2680,
+        "mean_baro_kpa": 73.77,
+        "mean_supply_kpa": 73.77,
+        "mean_abs_dp_kpa": 1.253,
+        "hist_pos_enc": 18,
+        "hist_neg_enc": 18,
+        "active_pos_enc": 18,
+        "active_neg_enc": 2,
+        "planned_purge_shift_pct": 25.0,
+        "direct_hours": 54.92,
+        "unsigned_glm_hours": 137.13,
+        "pooled_signed_hours": 138.2,
+        "raw_supply_split_hours": 116.13
+      },
+      "Huasco Bench": {
+        "elevation_m": 1920,
+        "mean_baro_kpa": 80.86,
+        "mean_supply_kpa": 80.86,
+        "mean_abs_dp_kpa": 1.248,
+        "hist_pos_enc": 18,
+        "hist_neg_enc": 18,
+        "active_pos_enc": 13,
+        "active_neg_enc": 7,
+        "planned_purge_shift_pct": 14.0,
+        "direct_hours": 51.3,
+        "unsigned_glm_hours": 76.08,
+        "pooled_signed_hours": 76.42,
+        "raw_supply_split_hours": 82.62
+      },
+      "Pampa Salar": {
+        "elevation_m": 3840,
+        "mean_baro_kpa": 63.97,
+        "mean_supply_kpa": 63.97,
+        "mean_abs_dp_kpa": 1.249,
+        "hist_pos_enc": 18,
+        "hist_neg_enc": 18,
+        "active_pos_enc": 6,
+        "active_neg_enc": 14,
+        "planned_purge_shift_pct": 15.0,
+        "direct_hours": 91.81,
+        "unsigned_glm_hours": 138.31,
+        "pooled_signed_hours": 138.97,
+        "raw_supply_split_hours": 125.5
+      },
+      "Taltal Bluff": {
+        "elevation_m": 320,
+        "mean_baro_kpa": 97.77,
+        "mean_supply_kpa": 97.77,
+        "mean_abs_dp_kpa": 1.25,
+        "hist_pos_enc": 18,
+        "hist_neg_enc": 18,
+        "active_pos_enc": 7,
+        "active_neg_enc": 13,
+        "planned_purge_shift_pct": 14.0,
+        "direct_hours": 112.01,
+        "unsigned_glm_hours": 160.49,
+        "pooled_signed_hours": 161.21,
+        "raw_supply_split_hours": 174.57
+      },
+      "Vallenar Basin": {
+        "elevation_m": 1450,
+        "mean_baro_kpa": 85.37,
+        "mean_supply_kpa": 85.37,
+        "mean_abs_dp_kpa": 1.249,
+        "hist_pos_enc": 18,
+        "hist_neg_enc": 18,
+        "active_pos_enc": 14,
+        "active_neg_enc": 6,
+        "planned_purge_shift_pct": 16.0,
+        "direct_hours": 72.08,
+        "unsigned_glm_hours": 110.51,
+        "pooled_signed_hours": 111.07,
+        "raw_supply_split_hours": 121.41
+      }
+    }
+  },
+  "step3_diag": {
+    "episodes_total": 322,
+    "single_alert_episodes": 261,
+    "multi_alert_episodes": 61,
+    "trailing_gap_h": 55,
+    "f3_transfer_gain_ghat": 0.821,
+    "ccf_asym_obs": 0.229,
+    "ccf_asym_golden": 0.19,
+    "ccf_asym_rival": -0.19,
+    "same_sign_own_norm_lead_h": 3.88,
+    "same_sign_alert_lead_h": -1.04,
+    "by_observatory": {
+      "Atacama Crest": {
+        "raw_sd_wm2": 15.79,
+        "quiet_mad_sd_wm2": 1.58,
+        "duty_2027": 1.03,
+        "direct_raw_alert_hours": 229.28,
+        "earliest_alert_hours": 197.76,
+        "peak_residual_hours": 197.76,
+        "smaller_peak_ofs_hours": 229.28
+      },
+      "Copiapo Mesa": {
+        "raw_sd_wm2": 14.65,
+        "quiet_mad_sd_wm2": 1.56,
+        "duty_2027": 0.98,
+        "direct_raw_alert_hours": 96.63,
+        "earliest_alert_hours": 70.56,
+        "peak_residual_hours": 70.56,
+        "smaller_peak_ofs_hours": 96.63
+      },
+      "Elqui Ridge": {
+        "raw_sd_wm2": 14.33,
+        "quiet_mad_sd_wm2": 0.93,
+        "duty_2027": 1.02,
+        "direct_raw_alert_hours": 95.06,
+        "earliest_alert_hours": 67.73,
+        "peak_residual_hours": 67.73,
+        "smaller_peak_ofs_hours": 95.06
+      },
+      "Huasco Bench": {
+        "raw_sd_wm2": 14.95,
+        "quiet_mad_sd_wm2": 0.89,
+        "duty_2027": 1.04,
+        "direct_raw_alert_hours": 180.13,
+        "earliest_alert_hours": 67.81,
+        "peak_residual_hours": 64.48,
+        "smaller_peak_ofs_hours": 180.13
+      },
+      "Pampa Salar": {
+        "raw_sd_wm2": 15.7,
+        "quiet_mad_sd_wm2": 3.17,
+        "duty_2027": 1.01,
+        "direct_raw_alert_hours": 156.95,
+        "earliest_alert_hours": 156.95,
+        "peak_residual_hours": 156.95,
+        "smaller_peak_ofs_hours": 130.09
+      },
+      "Taltal Bluff": {
+        "raw_sd_wm2": 17.16,
+        "quiet_mad_sd_wm2": 3.16,
+        "duty_2027": 0.97,
+        "direct_raw_alert_hours": 252.78,
+        "earliest_alert_hours": 249.68,
+        "peak_residual_hours": 252.78,
+        "smaller_peak_ofs_hours": 144.92
+      },
+      "Vallenar Basin": {
+        "raw_sd_wm2": 16.57,
+        "quiet_mad_sd_wm2": 3.24,
+        "duty_2027": 0.99,
+        "direct_raw_alert_hours": 190.87,
+        "earliest_alert_hours": 190.87,
+        "peak_residual_hours": 190.87,
+        "smaller_peak_ofs_hours": 134.05
+      }
+    }
+  },
+  "model_constants": {
+    "l2_reg_map": 0.02,
+    "z_crit_median_mad": 3.5,
+    "z_crit_trimmed_iqr": 3.0,
+    "z_crit_huber_sd": 4.0,
+    "cusum_threshold": 5.5,
+    "cusum_slack": 1.5,
+    "cusum_floor": 2.5,
+    "quiet_mask_lo": 10,
+    "quiet_mask_hi": 22,
+    "onset_win_lo": 9,
+    "onset_win_hi": 10,
+    "alt_win_lo": 10,
+    "alt_win_hi": 6,
+    "f3_win_lo": 9,
+    "f3_win_hi": 20,
+    "alert_thresh_wm2": 15.0,
+    "n_years": 5,
+    "n_days": 1825,
+    "n_hours_s3": 10950,
+    "n_enc_hist": 36,
+    "n_enc_active": 20,
+    "n_quarters": 20,
+    "n_weeks": 260,
+    "quarter_age_step_yr": 0.25,
+    "hpa_per_kpa": 10.0,
+    "lag_hours_s3": 3,
+    "over_s1_mult": 3.45,
+    "over_s2_mult": 2.1,
+    "over_s3_mult": 1.45,
+    "perturb_pct": 20.0,
+    "band_floor_pct": 3.0,
+    "cut_s1_hours": [
+      6.0,
+      12.0,
+      24.0
+    ],
+    "cut_s2_pct": [
+      8.0,
+      12.0,
+      16.0
+    ],
+    "cut_s3_wm2": [
+      8.0,
+      12.0,
+      16.0
+    ]
+  },
+  "archive_meta": {
+    "pyranometer_raw_rows": 83207,
+    "pyranometer_unique_rows": 82240,
+    "pyranometer_dup_rows": 967,
+    "drift_raw_rows": 5111,
+    "drift_unique_rows": 5040,
+    "drift_dup_rows": 71,
+    "baro_raw_rows": 66185,
+    "baro_unique_rows": 65520,
+    "baro_dup_rows": 665,
+    "baro_hpa_rows": 15709,
+    "manifest_rows": 140,
+    "alerts_raw_rows": 391,
+    "alerts_unique_rows": 383,
+    "alerts_dup_rows": 8,
+    "episodes_unique": 322,
+    "residuals_raw_rows": 77443,
+    "residuals_unique_rows": 76650,
+    "residuals_dup_rows": 793,
+    "mount_rows": 329,
+    "bulletin_rows": 7,
+    "geomag_rows": 5277,
+    "geomag_unique_rows": 5208,
+    "geomag_dup_rows": 69,
+    "seismic_rows": 425,
+    "seismic_unique_rows": 420,
+    "seismic_dup_rows": 5
+  }
+}

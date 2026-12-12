@@ -12,7 +12,7 @@
   "shape": "10",
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "4 Suspended (Atacama Crest 815.1 h, Pampa Salar 512.0 h, Huasco Bench 497.5 h, Elqui Ridge 453.4 h) | 3 Certified (Copiapo Mesa 369.2 h, Vallenar Basin 344.7 h, Taltal Bluff 327.6 h) against 420.0 h/yr.",
+  "answer": "4 Suspended (Atacama Crest 740.0 h, Pampa Salar 528.0 h, Elqui Ridge 517.9 h, Huasco Bench 476.1 h) | 3 Certified (Vallenar Basin 343.7 h, Taltal Bluff 336.8 h, Copiapo Mesa 331.9 h) against 420.0 h/yr.",
   "answer_source": "task33/generator/core.py, seed 3307",
   "gap": [
     "objective",
@@ -93,7 +93,7 @@
     "deliverable set": "csv+pptx+xlsx"
   },
   "driver": "Certifying monitoring sites against a uniform annual quality-defect tolerance depends on combining three physically disjoint instrument evaluations whose standard in-file models pass diagnostic checks while inverting opposite sites on separate axes: irregular diagnostic checks arrive at continuous-time latent-state-dependent intensities that accelerate on faulted sites and drop on throttled sites so raw shares, duration interpolation, and non-informative Markov chains all misstate true occupancy; a balanced split of oppositely pressurized instrument housings cancels signed adjustment slopes to zero while a large elevation pressure gradient hides the small gauge-pressure sign interaction behind a high-fit unsigned stress curve; and high-gain downstream receivers cross uniform alarm thresholds earlier and peak higher than quiet slow-ramping fault origins so alert-time and severity attribution reverse causality unless shared atmospheric variance is stripped and departures are timed against each site own quiet noise floor.",
-  "driver_concrete": "AURCC suspends Atacama Crest (815.1 h), Pampa Salar (512.0 h), Huasco Bench (497.5 h), and Elqui Ridge (453.4 h) while certifying Copiapo Mesa (369.2 h), Vallenar Basin (344.7 h), and Taltal Bluff (327.6 h) against 420.0 out-of-tolerance hours/year by fitting bidirectional 2-state MMPP occupancy MLE on pyranometer verification checks, reconstructing gauge-pressure signs from weekly barometry across a 36 kPa Andean elevation gradient to model opposite-signed purge-flow thermal drift, and stripping shared synoptic aerosol variation to date multi-site spectral tracker cascades by earliest own-norm departure.",
+  "driver_concrete": "AURCC suspends Atacama Crest (740.0 h), Pampa Salar (528.0 h), Elqui Ridge (517.9 h), and Huasco Bench (476.1 h) while certifying Vallenar Basin (343.7 h), Taltal Bluff (336.8 h), and Copiapo Mesa (331.9 h) against 420.0 out-of-tolerance hours/year by fitting bidirectional 2-state MMPP occupancy MLE on pyranometer verification checks, reconstructing gauge-pressure signs from weekly barometry across 252 enclosures spanning a 36 kPa Andean elevation gradient to model opposite-signed purge-flow thermal drift, and stripping shared synoptic aerosol variation to date multi-site spectral tracker cascades by earliest own-norm departure.",
   "stump": "A careful solver computing non-informative CTMC or LOCF pyranometer occupancy, fitting an unsigned purge-magnitude drift GLM on quarterly enclosure records, and assigning spectral cascades by earliest alert timestamp or peak deviation suspends Atacama Crest, Copiapo Mesa, Taltal Bluff, and Vallenar Basin while certifying Elqui Ridge, Huasco Bench, and Pampa Salar, earning 10/100 on the v6 rubric.",
   "answer_shape": "defined-metric",
   "weight": "measurement",
@@ -106,7 +106,7 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed radiometry archives; R2 Step 1 pyranometer MMPP occupancy (Pampa Salar 303.8 h, Vallenar Basin 94.0 h); R3 Step 2 enclosure manifold-sign thermal drift (Elqui Ridge 200.7 h, Copiapo Mesa 150.0 h); R4 Step 3 de-synopted own-norm spectral tracker faults (Huasco Bench 270.4 h, Taltal Bluff 61.5 h); R5 archive falsification checks F1-F3; R6 ungraded Combine certification call.",
+  "results": "R0 conformed radiometry archives; R1a/R1b Step 1 pyranometer MMPP occupancy (Pampa Salar 303.76 h, Vallenar Basin 94.01 h); R2a/R2b Step 2 enclosure manifold-sign thermal drift (Elqui Ridge 265.83 h, Copiapo Mesa 115.13 h); R3a/R3b Step 3 de-synopted own-norm spectral tracker faults (Huasco Bench 270.82 h, Taltal Bluff 71.97 h); R7 ungraded Combine certification call verified by archive falsification checks F1-F3.",
   "one_fact_test": "No single sentence rescues more than one-third of results (every stump fixed alone adds 25/100 and leaves the call missed at 35/100; every coded one-fact shortcut keeps 0% of its step).",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
@@ -456,7 +456,7 @@
       "deliverable set": "pptx+xlsx"
     }
   ],
-  "notes": "Architecture 7 full refresh after arch 6 Response 1 (60.0/100) and 2026-12-11 open-lesson / house-template audit. Uses three genuinely open lessons (state_dependent_observation_intensity, customer_specific_response, dated_cause_by_own_metric), 0 closed strategies, 0/6 house-template tells, CORE PASS level 5 on seed 3307 with min margin/spread 5.15x.",
+  "notes": "Architecture 7 full refresh after arch 6 Response 1 (60.0/100) and 2026-12-11 open-lesson / house-template audit, with Stage 4 Pass 1 core repair (N_ENC_HIST=36 shuffled polarity across 252 enclosures, positive dust AOD >= 0.15, float-stride Step 3 episodes through late Dec 2026, 96-variant battery including LOO-Med/MAD and [-10,+6] window). Uses three genuinely open lessons (state_dependent_observation_intensity, customer_specific_response, dated_cause_by_own_metric), 0 closed strategies, 0/6 house-template tells, CORE PASS level 5 on seed 3307 with min margin/spread 6.35x.",
   "skeleton": {
     "decision_form": "certify_figure_against_line",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",

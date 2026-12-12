@@ -103,7 +103,7 @@ S1_PARAMS = {
 # ---------------------------------------------------------------------------
 # Step 2 (S2) parameters: Ventilated pyrheliometer enclosure thermal drift
 # ---------------------------------------------------------------------------
-N_ENC_HIST = 32       # 16 positive, 16 negative per observatory in 2022-2026 (exact 50/50)
+N_ENC_HIST = 36       # 18 positive, 18 negative per observatory in 2022-2026 (exact 50/50, 252 total)
 N_ENC_ACTIVE = 20     # 20 active enclosures in 2027/28 manifest per observatory
 N_QUARTERS = 20       # 5 years x 4 quarters
 N_WEEKS = 260         # 5 years x 52 weeks
@@ -219,10 +219,12 @@ def _sim_step1(rng):
 def _sim_step2(rng):
     n_tot_enc = N_OBS * N_ENC_HIST
     enc_obs = np.repeat(np.arange(N_OBS), N_ENC_HIST)
-    enc_sign_true = np.tile(np.concatenate([np.ones(N_ENC_HIST // 2), -np.ones(N_ENC_HIST // 2)]), N_OBS)
+    # Exact 18 positive (+1) and 18 negative (-1) per observatory, shuffled across enclosure IDs
+    base_half = np.concatenate([np.ones(N_ENC_HIST // 2), -np.ones(N_ENC_HIST // 2)])
+    enc_sign_true = np.concatenate([rng.permutation(base_half) for _ in range(N_OBS)])
     enc_age_base = rng.uniform(1.0, 6.5, size=n_tot_enc)
 
-    # Weekly facility barometry log (224 x 260 = 58,240 rows)
+    # Weekly facility barometry log (252 x 260 = 65,520 rows)
     syn_p = np.zeros(N_WEEKS)
     for w in range(1, N_WEEKS):
         syn_p[w] = 0.72 * syn_p[w - 1] + rng.normal(0.0, 0.55)
@@ -235,7 +237,7 @@ def _sim_step2(rng):
     season = np.cos(2.0 * np.pi * (q_idx % 4) / 4.0)
     obs_temp_base = np.array([2.0, 10.0, 8.0, 11.0, 4.0, 14.0, 12.0])
     T_q = obs_temp_base[:, None] + 7.5 * season[None, :] + rng.normal(0.0, 2.0, size=(N_OBS, N_QUARTERS))
-    D_q = 1.6 + 0.85 * season[None, :] + rng.normal(0.0, 0.45, size=(N_OBS, N_QUARTERS))
+    D_q = np.clip(1.6 + 0.85 * season[None, :] + rng.normal(0.0, 0.45, size=(N_OBS, N_QUARTERS)), 0.15, None)
     T_ref = 8.5
     D_ref = 1.6
     age_ref = 6.0
@@ -269,7 +271,7 @@ def _sim_step2(rng):
     mu_q = np.exp(log_mu)
     drift_h = rng.gamma(S2_GAMMA_SHAPE, mu_q / S2_GAMMA_SHAPE)
 
-    # 2027/28 active manifest: 20 active enclosures per observatory
+    # 2027/28 active manifest: 20 distinct active enclosures strictly inside each observatory's own 36
     T_clim_2027 = np.array([T_q[i].reshape(N_YEARS, 4).mean(axis=0) for i in range(N_OBS)])
     D_clim_2027 = np.array([D_q[i].reshape(N_YEARS, 4).mean(axis=0) for i in range(N_OBS)])
     manifest_enc = []
@@ -280,10 +282,15 @@ def _sim_step2(rng):
 
     for i, name in enumerate(OBSERVATORIES):
         n_pos, n_neg, du27 = S2_MANIFEST_2027[name]
-        base = i * N_ENC_HIST
-        pos_ids = np.arange(base, base + n_pos)
-        neg_ids = np.arange(base + N_ENC_HIST // 2, base + N_ENC_HIST // 2 + n_neg)
-        active = np.concatenate([pos_ids, neg_ids])
+        assert n_pos + n_neg == N_ENC_ACTIVE
+        assert n_pos <= N_ENC_HIST // 2 and n_neg <= N_ENC_HIST // 2
+        pos_pool = np.where((enc_obs == i) & (enc_sign_true > 0.0))[0]
+        neg_pool = np.where((enc_obs == i) & (enc_sign_true < 0.0))[0]
+        active = np.sort(np.concatenate([pos_pool[:n_pos], neg_pool[:n_neg]]))
+        assert len(active) == N_ENC_ACTIVE and len(set(active.tolist())) == N_ENC_ACTIVE
+        assert np.all(enc_obs[active] == i)
+        assert int(np.sum(enc_sign_true[active] > 0.0)) == n_pos
+        assert int(np.sum(enc_sign_true[active] < 0.0)) == n_neg
         ages27 = enc_age_base[active] + N_YEARS
         manifest_enc.append(active)
         manifest_obs.append(np.full(len(active), i, dtype=int))
@@ -368,14 +375,17 @@ def _sim_step3(rng):
 
     rng.shuffle(ep_specs)
     n_eps = len(ep_specs)
-    slot_len = (N_HOURS_S3 - 60) // n_eps
+    # Exact float stride so episodes span smoothly from Jan 2022 through late Dec 2026 (zero trailing gap)
+    slot_stride = (N_HOURS_S3 - 48) / float(n_eps)
+    jitter_max = max(1, int(math.floor(slot_stride)) - 23)
     episodes = []
     true_hours_5yr = np.zeros(N_OBS)
 
     for idx, (kind, o_i, v_i, dur, lag, gain, is_sub15) in enumerate(ep_specs):
-        t0 = 20 + idx * slot_len + int(rng.integers(0, max(1, slot_len - 26)))
+        slot_start = int(round(16.0 + idx * slot_stride))
+        t0 = slot_start + int(rng.integers(0, jitter_max))
         if t0 + 24 >= N_HOURS_S3:
-            continue
+            t0 = N_HOURS_S3 - 25
         sgn_dir = 1.0 if rng.random() < 0.5 else -1.0
         true_hours_5yr[o_i] += dur
 
@@ -485,10 +495,13 @@ def _sim_step3(rng):
 
 
 def world(seed=SEED):
-    rng = np.random.default_rng(seed)
-    s1 = _sim_step1(rng)
-    s2 = _sim_step2(rng)
-    s3 = _sim_step3(rng)
+    # Independent per-step RNG streams (Step 1 stays byte-identical on seed; Steps 2 & 3 decoupled)
+    rng1 = np.random.default_rng(seed)
+    rng2 = np.random.default_rng(seed + 1000)
+    rng3 = np.random.default_rng(seed + 2000)
+    s1 = _sim_step1(rng1)
+    s2 = _sim_step2(rng2)
+    s3 = _sim_step3(rng3)
     return {"seed": seed, "s1": s1, "s2": s2, "s3": s3}
 
 
@@ -869,9 +882,18 @@ def eval_step2(W):
 def _desynopt(R, method="median"):
     if method == "median":
         W_hat = np.median(R, axis=0)
+        return R - W_hat[None, :]
+    elif method == "loo_median":
+        # Leave-one-out cross-observatory median across the other 6 observatories
+        U = np.empty_like(R)
+        for i in range(N_OBS):
+            others = np.delete(R, i, axis=0)
+            U[i] = R[i] - np.median(others, axis=0)
+        return U
     elif method == "trimmed":
         sR = np.sort(R, axis=0)
         W_hat = np.mean(sR[1:-1, :], axis=0)
+        return R - W_hat[None, :]
     elif method == "huber":
         # Iteratively reweighted Huber M-estimator across the 7 observatories per hour (robust to cascade spikes!)
         W_hat = np.median(R, axis=0)
@@ -880,9 +902,9 @@ def _desynopt(R, method="median"):
             r = R - W_hat[None, :]
             wt = np.where(np.abs(r) <= delta, 1.0, delta / np.maximum(np.abs(r), 1e-6))
             W_hat = np.sum(wt * R, axis=0) / np.sum(wt, axis=0)
+        return R - W_hat[None, :]
     else:
         raise ValueError(method)
-    return R - W_hat[None, :]
 
 
 def _quiet_stats(U, alert_mask, method="mad"):
@@ -907,7 +929,7 @@ def _quiet_stats(U, alert_mask, method="mad"):
     return mu, sd
 
 
-def _attribute_own_norm(W, desyn="median", scale_m="mad", z_crit=3.5, cusum=False):
+def _attribute_own_norm(W, desyn="median", scale_m="mad", z_crit=3.5, cusum=False, win_before=9, win_after=10):
     s3 = W["s3"]
     R = s3["residuals_hourly"]
     eps = s3["episodes"]
@@ -928,8 +950,8 @@ def _attribute_own_norm(W, desyn="median", scale_m="mad", z_crit=3.5, cusum=Fals
     same_sign_leads = []
     for ep in eps:
         t_first = min(a["alert_onset_h"] for a in ep["alerts"])
-        w_lo = max(0, t_first - 9)
-        w_hi = min(N_HOURS_S3, t_first + 10)
+        w_lo = max(0, t_first - win_before)
+        w_hi = min(N_HOURS_S3, t_first + win_after)
         win = np.abs(Z[:, w_lo:w_hi])
 
         onsets = {}
@@ -981,6 +1003,8 @@ def eval_step3(W):
     v_trim, _, _, _ = _attribute_own_norm(W, desyn="trimmed", scale_m="iqr", z_crit=3.0, cusum=False)
     v_huber, _, _, _ = _attribute_own_norm(W, desyn="huber", scale_m="trimmed_sd", z_crit=4.0, cusum=False)
     v_cusum, _, _, _ = _attribute_own_norm(W, desyn="median", scale_m="mad", z_crit=3.5, cusum=True)
+    v_loo, _, _, _ = _attribute_own_norm(W, desyn="loo_median", scale_m="mad", z_crit=3.5, cusum=False)
+    v_win10, _, _, _ = _attribute_own_norm(W, desyn="median", scale_m="mad", z_crit=3.5, cusum=False, win_before=10, win_after=6)
 
     tot_direct = np.zeros(N_OBS)
     tot_earliest = np.zeros(N_OBS)
@@ -1075,7 +1099,7 @@ def eval_step3(W):
 
     return {
         "golden": golden,
-        "variants": [golden, v_trim, v_huber, v_cusum],
+        "variants": [golden, v_trim, v_huber, v_cusum, v_loo, v_win10],
         "hurried": _to_dict(tot_peak),
         "direct": _to_dict(tot_direct),
         "rigorous": _to_dict(tot_earliest),
@@ -1105,10 +1129,10 @@ def evaluate(W):
     truth = _sum3(W["s1"]["truth_hours"], W["s2"]["truth_hours"], W["s3"]["truth_hours"])
     golden = _sum3(r1["golden"], r2["golden"], r3["golden"])
 
-    # Full 4 x 4 x 4 = 64 Cartesian variant battery
+    # Full 4 x 4 x 6 = 96 Cartesian variant battery (including LOO-Med/MAD and [-10,+6] window on S3)
     v1s = r1["variants"][:4]
     v2s = r2["variants"][:4]
-    v3s = r3["variants"][:4]
+    v3s = r3["variants"][:6]
     fam_total = {name: [] for name in OBSERVATORIES}
     fam_s1 = {name: [] for name in OBSERVATORIES}
     fam_s2 = {name: [] for name in OBSERVATORIES}
@@ -1342,7 +1366,7 @@ def _print_diagnostics(spec, info):
     for label, d_g, d_r, vlist in [
         ("S1 (rigorous CTMC)", r1["golden"], r1["rigorous"], r1["variants"][:4]),
         ("S2 (rigorous pooled)", r2["golden"], r2["rigorous"], r2["variants"][:4]),
-        ("S3 (rigorous earliest)", r3["golden"], r3["rigorous"], r3["variants"][:4]),
+        ("S3 (rigorous earliest)", r3["golden"], r3["rigorous"], r3["variants"][:6]),
     ]:
         in_b = 0
         for m in OBSERVATORIES:

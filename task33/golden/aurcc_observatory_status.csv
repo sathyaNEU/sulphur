@@ -1,0 +1,8 @@
+observatory,region,elevation_m,pyranometer_oot_h,enclosure_drift_oot_h,spectral_fault_oot_h,total_oot_h,margin_vs_420_h,certification_status
+Atacama Crest,Antofagasta,4120,266.60,247.20,226.19,739.99,319.99,SUSPEND
+Pampa Salar,Antofagasta,3840,303.76,101.46,122.82,528.04,108.04,SUSPEND
+Elqui Ridge,Coquimbo,2680,135.18,265.83,116.89,517.91,97.91,SUSPEND
+Huasco Bench,Atacama,1920,120.27,85.01,270.82,476.10,56.10,SUSPEND
+Vallenar Basin,Atacama,1450,94.01,140.41,109.30,343.71,-76.29,CERTIFY
+Taltal Bluff,Antofagasta,320,138.84,125.97,71.97,336.78,-83.22,CERTIFY
+Copiapo Mesa,Atacama,2190,118.40,115.13,98.39,331.93,-88.07,CERTIFY

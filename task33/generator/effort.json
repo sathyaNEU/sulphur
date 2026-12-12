@@ -1,0 +1,819 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "title": "Broadband pyranometer out-of-tolerance daylight hours (2-state MMPP occupancy)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step2": {
+      "title": "Ventilated pyrheliometer enclosure thermal-drift hours (manifold pressure-sign interaction)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step3": {
+      "title": "Primary spectral-tracker fault hours (de-synopted own-norm cascade onset)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R0",
+      "name": "Conformed 2022-2026 radiometry archive row counts",
+      "graded_as": "Step-by-Step (ungraded Layer 1 conformance)",
+      "figure": "conformed_archive_counts",
+      "depends": [],
+      "independent": "AURCC_Accreditation_Terms_FY26_27.pdf Section 2.2 deduplication and unit rules",
+      "golden": {
+        "pyranometer_unique_rows": 82240,
+        "drift_unique_rows": 5040,
+        "baro_unique_rows": 65520,
+        "alerts_unique_rows": 383,
+        "residuals_unique_rows": 76650
+      },
+      "passes": {
+        "quick": {
+          "pyranometer_unique_rows": 83207,
+          "drift_unique_rows": 5111,
+          "baro_unique_rows": 66185,
+          "alerts_unique_rows": 391,
+          "residuals_unique_rows": 77443
+        },
+        "careful": {
+          "pyranometer_unique_rows": 82240,
+          "drift_unique_rows": 5040,
+          "baro_unique_rows": 65520,
+          "alerts_unique_rows": 383,
+          "residuals_unique_rows": 76650
+        },
+        "thorough": {
+          "pyranometer_unique_rows": 82240,
+          "drift_unique_rows": 5040,
+          "baro_unique_rows": 65520,
+          "alerts_unique_rows": 383,
+          "residuals_unique_rows": 76650
+        }
+      }
+    },
+    {
+      "id": "R1a",
+      "name": "Pampa Salar 2027/28 broadband pyranometer out-of-tolerance hours",
+      "graded_as": "Step 1 result",
+      "step": "step1",
+      "figure": "F1_PampaSalar_Pyranometer",
+      "depends": [],
+      "independent": "pyranometer_check_events.csv and solar_observing_calendar.csv",
+      "golden": 303.76,
+      "band": [
+        294.65,
+        312.87
+      ],
+      "precedent": [
+        "L22",
+        "L28"
+      ],
+      "passes": {
+        "quick": 40.35,
+        "careful": 81.59,
+        "thorough": 303.76
+      }
+    },
+    {
+      "id": "R1b",
+      "name": "Vallenar Basin 2027/28 broadband pyranometer out-of-tolerance hours",
+      "graded_as": "Step 1 result",
+      "step": "step1",
+      "figure": "F2_VallenarBasin_Pyranometer",
+      "depends": [],
+      "independent": "pyranometer_check_events.csv and solar_observing_calendar.csv",
+      "golden": 94.01,
+      "band": [
+        91.19,
+        96.83
+      ],
+      "precedent": [
+        "L22",
+        "N05"
+      ],
+      "passes": {
+        "quick": 600.69,
+        "careful": 267.03,
+        "thorough": 94.01
+      }
+    },
+    {
+      "id": "R2a",
+      "name": "Elqui Ridge 2027/28 pyrheliometer enclosure thermal-drift hours",
+      "graded_as": "Step 2 result",
+      "step": "step2",
+      "figure": "F3_ElquiRidge_EnclosureDrift",
+      "depends": [],
+      "independent": "enclosure_drift_quarterly.csv, manifold_barometry_weekly.csv, and purge_operating_roster.csv",
+      "golden": 265.83,
+      "band": [
+        257.86,
+        273.81
+      ],
+      "precedent": [
+        "L130",
+        "L24",
+        "L28"
+      ],
+      "passes": {
+        "quick": 137.13,
+        "careful": 138.2,
+        "thorough": 265.83
+      }
+    },
+    {
+      "id": "R2b",
+      "name": "Copiapo Mesa 2027/28 pyrheliometer enclosure thermal-drift hours",
+      "graded_as": "Step 2 result",
+      "step": "step2",
+      "figure": "F4_CopiapoMesa_EnclosureDrift",
+      "depends": [],
+      "independent": "enclosure_drift_quarterly.csv, manifold_barometry_weekly.csv, and purge_operating_roster.csv",
+      "golden": 115.13,
+      "band": [
+        111.68,
+        118.59
+      ],
+      "precedent": [
+        "L130",
+        "L03"
+      ],
+      "passes": {
+        "quick": 304.26,
+        "careful": 306.66,
+        "thorough": 115.13
+      }
+    },
+    {
+      "id": "R3a",
+      "name": "Huasco Bench 2027/28 primary spectral-tracker fault hours",
+      "graded_as": "Step 3 result",
+      "step": "step3",
+      "figure": "F5_HuascoBench_SpectralFaults",
+      "depends": [],
+      "independent": "spectral_residuals_hourly.csv, spectral_alert_events.csv, and spectral_duty_schedule.csv",
+      "golden": 270.82,
+      "band": [
+        258.39,
+        280.54
+      ],
+      "precedent": [
+        "L26",
+        "L28"
+      ],
+      "passes": {
+        "quick": 64.48,
+        "careful": 67.81,
+        "thorough": 270.82
+      }
+    },
+    {
+      "id": "R3b",
+      "name": "Taltal Bluff 2027/28 primary spectral-tracker fault hours",
+      "graded_as": "Step 3 result",
+      "step": "step3",
+      "figure": "F6_TaltalBluff_SpectralFaults",
+      "depends": [],
+      "independent": "spectral_residuals_hourly.csv, spectral_alert_events.csv, and spectral_duty_schedule.csv",
+      "golden": 71.97,
+      "band": [
+        69.81,
+        81.92
+      ],
+      "precedent": [
+        "L26",
+        "L32"
+      ],
+      "passes": {
+        "quick": 252.78,
+        "careful": 249.68,
+        "thorough": 71.97
+      }
+    },
+    {
+      "id": "R7",
+      "name": "2027/28 ISO-9060 Class-A certification suspension set",
+      "graded_as": "Recommendation",
+      "figure": "call_suspended",
+      "depends": [
+        "R1a",
+        "R1b",
+        "R2a",
+        "R2b",
+        "R3a",
+        "R3b"
+      ],
+      "independent": "",
+      "ordered": false,
+      "golden": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "precedent": [
+        "L107",
+        "N25"
+      ],
+      "passes": {
+        "quick": [
+          "Atacama Crest",
+          "Copiapo Mesa",
+          "Taltal Bluff",
+          "Vallenar Basin"
+        ],
+        "careful": [
+          "Atacama Crest",
+          "Copiapo Mesa",
+          "Taltal Bluff",
+          "Vallenar Basin"
+        ],
+        "thorough": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Pyranometer verification checks arrive at continuous-time state-dependent intensities that rise during faults on polled observatories and drop during faults on uplink-throttled observatories.",
+      "rescues": [
+        "R1a",
+        "R1b"
+      ]
+    },
+    {
+      "sentence": "Positively pressurized and negatively pressurized pyrheliometer enclosures respond with opposite signs to scheduled purge-flow shifts once local Andean barometric pressure is subtracted from supply pressure.",
+      "rescues": [
+        "R2a",
+        "R2b"
+      ]
+    },
+    {
+      "sentence": "High-gain downstream spectral trackers cross the uniform 15 W/m^2 alarm threshold earlier and peak higher than quiet slow-ramping upstream origins after regional synoptic aerosol variation is stripped.",
+      "rescues": [
+        "R3a",
+        "R3b"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar"
+      ],
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "reflex",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "rigorous",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "generous",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "hedge",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "hedge_locf_s1",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "hedge_mid_s1",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "cutoff",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "cutoff_gap_6h",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "cutoff_gap_24h",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "cutoff_shift_8pct",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "cutoff_shift_16pct",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "cutoff_raw_8wm2",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "cutoff_raw_16wm2",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "S1_dropped",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "S2_dropped",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "name": "S3_dropped",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Pampa Salar",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "ofs_S1",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "ofs_S2",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Huasco Bench",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "name": "ofs_S3",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Pampa Salar"
+      ]
+    },
+    {
+      "name": "over_S1",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar",
+        "Taltal Bluff"
+      ]
+    },
+    {
+      "name": "over_S2",
+      "answer": [
+        "Atacama Crest",
+        "Elqui Ridge",
+        "Huasco Bench",
+        "Pampa Salar",
+        "Vallenar Basin"
+      ]
+    },
+    {
+      "name": "over_S3",
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Elqui Ridge",
+        "Huasco Bench"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "Atacama Crest",
+      "Elqui Ridge",
+      "Huasco Bench",
+      "Pampa Salar"
+    ],
+    "golden_family": [
+      {
+        "name": "step1:mmpp_stationary_mle",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step1:mmpp_conditional_mle",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step1:mmpp_seasonal_mle",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step1:mmpp_map_l2_002",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step2:gamma_log_binary_sign",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step2:log_ols_duan_smearing",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step2:gamma_log_continuous_dp",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step2:gamma_log_per_obs_sign",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step3:median_mad_z35",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step3:trimmed_iqr_z30",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step3:huber_trimmedsd_z40",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step3:median_mad_cusum",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step3:loo_median_mad_z35",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      },
+      {
+        "name": "step3:win10_6_median_mad_z35",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "S1 fitted shift x0.80",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ],
+        "min_margin_h": 41.69
+      },
+      {
+        "input": "S1 fitted shift x1.20",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ],
+        "min_margin_h": 62.14
+      },
+      {
+        "input": "S2 fitted shift x0.80",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ],
+        "min_margin_h": 50.24
+      },
+      {
+        "input": "S2 fitted shift x1.20",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ],
+        "min_margin_h": 57.88
+      },
+      {
+        "input": "S3 fitted shift x0.80",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ],
+        "min_margin_h": 15.49
+      },
+      {
+        "input": "S3 fitted shift x1.20",
+        "answer": [
+          "Atacama Crest",
+          "Elqui Ridge",
+          "Huasco Bench",
+          "Pampa Salar"
+        ],
+        "min_margin_h": 82.5
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": [
+      "Atacama Crest",
+      "Elqui Ridge",
+      "Huasco Bench",
+      "Pampa Salar"
+    ],
+    "reflex_route": {
+      "answer": [
+        "Atacama Crest",
+        "Copiapo Mesa",
+        "Taltal Bluff",
+        "Vallenar Basin"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "continuous-time 2-state MMPP MLE for bidirectional state-dependent pyranometer check intensity",
+        "precedent": [
+          "L22",
+          "L28",
+          "N05"
+        ],
+        "dropped": {
+          "answer": [
+            "Atacama Crest",
+            "Copiapo Mesa",
+            "Elqui Ridge",
+            "Huasco Bench",
+            "Vallenar Basin"
+          ],
+          "results_moved": [
+            "R1a",
+            "R1b"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Atacama Crest",
+            "Copiapo Mesa",
+            "Pampa Salar",
+            "Taltal Bluff"
+          ],
+          "results_rescued": [
+            "R1a",
+            "R1b"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "altitude-masked manifold gauge-pressure sign interacted with signed purge-flow shift",
+        "precedent": [
+          "L130",
+          "L24",
+          "L03"
+        ],
+        "dropped": {
+          "answer": [
+            "Atacama Crest",
+            "Copiapo Mesa",
+            "Huasco Bench",
+            "Pampa Salar"
+          ],
+          "results_moved": [
+            "R2a",
+            "R2b"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Atacama Crest",
+            "Taltal Bluff",
+            "Vallenar Basin"
+          ],
+          "results_rescued": [
+            "R2a",
+            "R2b"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "cross-observatory synoptic aerosol stripping and own-norm onset dating of spectral tracker cascades",
+        "precedent": [
+          "L26",
+          "L28",
+          "L32"
+        ],
+        "dropped": {
+          "answer": [
+            "Atacama Crest",
+            "Elqui Ridge",
+            "Pampa Salar",
+            "Taltal Bluff",
+            "Vallenar Basin"
+          ],
+          "results_moved": [
+            "R3a",
+            "R3b"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Atacama Crest",
+            "Copiapo Mesa",
+            "Huasco Bench",
+            "Vallenar Basin"
+          ],
+          "results_rescued": [
+            "R3a",
+            "R3b"
+          ]
+        }
+      },
+      {
+        "id": "R0",
+        "kind": "reflex",
+        "name": "Layer 1 mixed date normalization, exact upload batch deduplication, and kPa/hPa unit harmonization",
+        "precedent": [
+          "R01",
+          "R02"
+        ]
+      }
+    ]
+  }
+}

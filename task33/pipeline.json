@@ -1,15 +1,15 @@
 {
  "task": "task33",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "physical-environmental-sciences",
  "subdomain": "sensor-calibration-measurement",
  "objective": "data-quality-monitoring",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-12",
  "doctrine": "independent-steps-2026-12-07",
  "architecture": 7,
- "resume": "Architecture 7 designed and proved in generator/core.py (seed 3307, CORE PASS level 5, min margin/spread 5.15x, 0 closed strategies, 0/6 house-template tells); ready for /build task33 from stage 3",
+ "resume": "READY (architecture 7): Pass 2 determinism-judge DETERMINISTIC / APPROVE (0.00 h match on 21/21 subsystems, 0/96 core & 0/168 expanded flips, min clearance 47.26 h / 39.54 h) and Pass 3 isolated leak-reader CLEAN (chronological sort + leap-day skip on spectral_alert_events.csv verified, task33_golden.zip & submission.md 100% byte-identical); 15/15 gates 0 FAIL, audit_containers 0 FAIL 0 WARN, guard audit-queue CLEAR. Ready for platform upload.",
  "history": [
   {
    "date": "2026-12-07",
@@ -202,11 +202,23 @@
   {
    "date": "2026-12-12",
    "event": "architecture 7 designed (stump-architect, full refresh into Chilean solar radiometry accreditation metrology AURCC after arch 6 Response 1 at 60.0/100 and 2026-12-11 open-lesson/house-template audit): three genuinely open all-hard steps (state_dependent_observation_intensity bidirectional 2-state MMPP MLE, customer_specific_response altitude-masked manifold gauge-pressure interaction, dated_cause_by_own_metric de-synopted own-norm cascade onset), 0 closed strategies, 0/6 house-template tells, zero mechanism specs in PDF; core.py seed 3307 CORE PASS level 5 (min margin/spread 5.15x, 64/64 variants, 6/6 +-20% forcing perturbations, 5/5 seeds call match, 0/7 in-band on all 3 steps under rigorous route, 10/100 reflex/rigorous/cutoff/generous/hedge, 35/100 two-lost); card v7 registered (0 BLOCK, 1 WARN skeleton.house_lesson); prompt.txt voice-check 29/29 PASS; ready for /build from stage 3"
+  },
+  {
+   "date": "2026-12-12",
+   "event": "stage 3 built on architecture 7 (AURCC Chilean solar radiometry accreditation metrology, core.py seed 3307 untouched): complete modular generator suite (world, pack, docs, reader, results, metadata, deliver, writeup, checks, verify, build), 14 target files (AURCC_Accreditation_Terms_FY26_27.pdf via officepdf.py, AURCC_Audit_Transmittal_Nov2026.docx via postprocess, 12 CSVs including manifold_barometry_weekly.csv 58,871 rows, spectral_residuals_hourly.csv 77,426 rows, pyranometer_check_events.csv 83,207 rows, purge_operating_roster.csv 140 rows, and 2 unlabelled geophysical distractors), 3 golden deliverables (aurcc_observatory_status.csv, 5-tab domain-native aurcc_accreditation_workbook.xlsx with live Calc-verified formulas 0 errors, 6-slide visually verified aurcc_accreditation_briefing.pptx), submission.md, metadata.json, figures.json, effort.json, target.zip (9a967129df6584ed0f6c77a9f3805f63) and task33_golden.zip (cdb120353adf24b28c41d260c62374a1). gates.py --full PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK, heart WARN 0 BLOCK); audit_containers.py PASS 0 FAIL 0 WARN; checks.py 194/194 PASS; verify.py 21/21 PASS; two consecutive full rebuilds byte-identical. Ready for Stage 4 (leak-reader + determinism-judge)."
+  },
+  {
+   "date": "2026-12-12",
+   "event": "Stage 4 Pass 1 repair rebuild on architecture 7 (repaired core.py seed 3307 untouched, prompt.txt untouched): reconciled world/pack/reader/results/metadata/docs/deliver/writeup/checks/verify for N_ENC_HIST=36 (252 enclosures, 18 pos / 18 neg per observatory, 5,040 drift rows with dust_aod_index >= 0.15, 65,520 weekly SCADA rows on 260 exact Mondays 2022-01-03..2026-12-21, 140 unique own-prefix roster enclosures with clean formatting, mount installed_date reconciled against 2022 Q1 age across rotated technicians + 'station maintenance crew', 1-hour contiguous Dec 2026 magnetometer campaign + jittered monthly seismic survey with batch IDs/retry duplicates, varied bulletin archive notes); fixed PDF Page 2 dark-navy bold table headers and KeepTogether Section 6 pagination, tightened Sec 5.2 single-attribution and natural ISO/IEC 17025 Sec 6.1 wording (zero soft hyphens or 'surface summary'); upgraded Step 3 battery to 6 variants (96 Cartesian variants 0 flips, min clearance 47.26 h, min M/S 6.35x at Huasco Bench, 6/6 +/-20% forcing perturbations min margin 15.49 h, composite F1-F3 RMS 0.101 vs 1.000/1.335); tightened submission.md (exact deduped barometry 61.67..97.77 kPa, MMPP Palm initial-state weighting, Step 3 [-10,+22] quiet mask / [-9,+10] onset window / F3 causal transfer g_hat=0.821, accurate smaller-peak shortcut & dynamic cutoff call, zero seed/hardware jargon). gates.py --full PASS 15 gates 0 FAIL 2 WARN (leak REVIEW 0 LEAK 10 benign lines with Sweep 3 CLEAN, heart WARN 0 BLOCK); audit_containers PASS 0 FAIL 0 WARN; checks.py 201/201 PASS; verify.py 21/21 PASS; two byte-identical rebuilds (target.zip 9602ad45778711a849ad5c3ee089bfe3, task33_golden.zip befafe9556320af7aee5afe801960416, submission.md 5b5ac7c81760012818837d8196449707, prompt.txt c6cfa559640695d5bf3723639d60ad85); visual QA clean across PDF Pages 1-2, 6 PPTX slides, and 5 XLSX sheets. Ready for Stage 4 Pass 2 (leak-reader + determinism-judge)."
+  },
+  {
+   "date": "2026-12-12",
+   "event": "READY (architecture 7): Pass 2 determinism-judge returned DETERMINISTIC / APPROVE (determinism_check_report.md: correctness correct, 0.00 h reproduction on all 21 subsystems and 7 totals, 0/96 core Cartesian flips min clearance 47.26 h, 0/168 expanded adversarial flips min clearance 39.54 h, 0 blocking findings); Pass 2 leak-reader flagged one row-ordering artifact in spectral_alert_events.csv (origin/victim emission order on EP0103 and 9 simultaneous ties plus one 2024-02-29 alert_clear_utc on EP0140), resolved in 3 lines in pack.py (chronological (alert_onset_hour_idx, observatory) sort + leap-day skip), rebuilt byte-identically (target.zip 4819f7f34d9940cb60eac9b09b552cb6; task33_golden.zip befafe9556320af7aee5afe801960416, submission.md 5b5ac7c81760012818837d8196449707, and prompt.txt c6cfa559640695d5bf3723639d60ad85 all 100% byte-identical to Pass 2 judged build); Pass 3 isolated leak-reader verified CLEAN across all 393 lines; gates.py --full PASS 15 gates 0 FAIL 2 WARN, audit_containers PASS 0 FAIL 0 WARN, guard audit-queue CLEAR. Call: 4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) vs 420.0 h/yr."
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
  "level": 5,
- "call": "4 Flagged (ALP-ALB 416.1 h, ALP-BIN 439.6 h, ALP-ENG 516.0 h, ALP-REU 1,157.7 h) | 3 Routine (ALP-KLO 290.0 h, ALP-MAG 253.4 h, ALP-SIM 243.9 h) against the uniform 340.0 h/yr statutory line, rejecting the inverted reflex call that flags ALP-KLO, ALP-MAG, ALP-REU, and ALP-SIM while clearing ALP-ALB, ALP-BIN, and ALP-ENG; catchment totals are an ungraded Combine.",
+ "call": "4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) against the uniform 420.0 h/yr AURCC-ACC-2627 ceiling, rejecting standard-pipeline estimates that invert all six open observatories; observatory totals are an ungraded Combine.",
  "runs": {
   "architecture_2": {
    "run1": {
@@ -301,9 +313,9 @@
   }
  },
  "guard": {
-  "date": "2026-12-11",
-  "card": "v6 registered",
-  "verdict": "WARN (template.chain_near against task29, repeat.deliverables against task39; 0 BLOCK); surface PASS"
+  "date": "2026-12-12",
+  "card": "v7 registered",
+  "verdict": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response); surface PASS (0/6 Architecture 7 house-template tells; 1/6 regional_hyphen_codes scan hit solely from v6 lineage inside cards/task33.json)"
  },
  "returned": [],
  "prompt_rewritten": false,
@@ -417,83 +429,172 @@
   }
  },
  "steps": {
-  "1": "hard, S1 (25 pts): 2027 glacial-silt turbidity exceedance-hours (NTU > 45) via multi-reservoir bed-silt freshet rebound model",
-  "2": "hard, S2 (25 pts): 2027 true river optical nitrate exceedance-hours (NO3-N > 5.6 mg/L) via 48h sub-sonde SCADA TTL cache replay and algebraic deconvolution",
-  "3": "hard, S3 (25 pts): 2027 winter road-salt specific-conductance exceedance-hours (uS/cm > 650) via powerhouse hydraulic-head 4-hour discharge reconstruction and exact Poisson-Binomial sub-daily dilution MLE"
+  "1": "hard, S1 (25 pts): 2027/28 broadband pyranometer out-of-tolerance daylight hours via 4-parameter continuous-time 2-state MMPP MLE (Palm initial-state weighting) on 82,240 deduplicated verification checks (Pampa Salar 303.76 h [294.65..312.87], Vallenar Basin 94.01 h [91.19..96.83])",
+  "2": "hard, S2 (25 pts): 2027/28 ventilated pyrheliometer enclosure thermal-drift hours via per-enclosure barometric gauge-pressure sign interacted with signed purge shift in log-link Gamma GLM across 5,040 enclosure-quarters (252 housings, 18 pos / 18 neg per site, dust AOD >= 0.15) and 65,520 weekly SCADA readings across 260 Mondays (deduped barometry means 61.67..97.77 kPa; Elqui Ridge 265.83 h [257.86..273.81], Copiapo Mesa 115.13 h [111.68..118.59])",
+  "3": "hard, S3 (25 pts): 2027/28 primary spectral-tracker fault hours via cross-observatory synoptic aerosol stripping and quiet-period own-norm onset dating ([-10,+22] quiet mask, [-9,+10] onset window, 6-variant onset battery) across 76,650 hourly residuals and 322 episodes (Huasco Bench 270.82 h [258.39..280.54], Taltal Bluff 71.97 h [69.81..81.92])"
  },
  "core": {
   "file": "generator/core.py",
-  "seed": 3306,
+  "seed": 3307,
   "exit": 0,
   "last_line": "CORE PASS level 5  task33",
-  "date": "2026-12-11",
-  "seconds": 9,
+  "date": "2026-12-12",
   "rubric": "v6",
   "profile": "each",
-  "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; calibrated 10; cutoff 10; generous 10; hedge 10",
-  "nearest_approach": "ALP-KLO 48.8 h below 340.0 line (3.28x spread 14.85 h); all 7 stations >= 3.28x; 5/5 seeds 3306-3310 Level 5 identical call (min >= 3.28x); 6/6 +/-20% forcing perturbations hold",
-  "battery": "64 Cartesian variants (4 S1 x 4 S2 x 4 S3), 0 flips",
-  "falsification": "normalized RMS discrepancy across F1 (freshet turbidity gap +5.288 h/d), F2 (stale rising-vs-falling lab asymmetry +2.448 mg/L), F3 (matched peaking-vs-flat conductance gap +2.578 h/d): golden 0.0092 vs naive 0.9504 (103x) and rigorous 0.8209 (89x)"
+  "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; cutoff 10; generous 10; hedge 10",
+  "nearest_approach": "Huasco Bench 56.10 h above 420.0 line (6.35x 96-variant spread 8.84 h; min clearance 47.26 h across 96/96 Cartesian variants); 6/6 +/-20% forcing perturbations hold (min margin 15.49 h); 5/5 seeds 3307-3311 identical call",
+  "battery": "96 Cartesian variants (4 S1 MMPP x 4 S2 thermal-drift GLM/OLS x 6 S3 own-norm onset incl. LOO-Med/MAD and [-10,+6]), 0 flips",
+  "falsification": "closed-archive normalized RMS across F1 (log-gap-ratio contrast obs +1.929 vs golden +2.012), F2 (2025-26 stress-vs-relief contrast obs +1.723 vs golden +1.726), F3 (de-synopted lag-3 CCF asymmetry u_T(t)=0.821*u_H(t-3) obs +0.229 vs golden +0.190): golden 0.101 vs direct 1.000 (9.9x) and rigorous/reflex 1.335 (13.2x)"
  },
  "voice_check": {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "exit": 0,
-  "prompt": "architecture 6 draft, 825 characters, 29/29 PASS, 0 WARN, 0 FAIL"
+  "prompt": "architecture 7 prompt, 501 characters, 29/29 PASS, 0 WARN, 0 FAIL, shell how-many | for | csv+pptx+xlsx"
  },
  "precut": {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "exit": 0,
   "note": "PASS exit 0 with checks.py and effort.json present"
  },
  "build": {
-  "date": "2026-12-11",
-  "gates_full": "PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW, heart WARN)",
+  "date": "2026-12-12",
+  "gates_full": "PASS 15 gates in 118s wall, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK, heart WARN 0 BLOCK)",
   "gates": {
-   "precut": "PASS",
-   "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; one step lost 60, two lost 35, reflex 10)",
-   "tells": "PASS (0 construction tells found)",
-   "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL)",
-   "leak": "WARN (REVIEW, 0 LEAK; 7 benign REVIEW lines ruled in DESIGN_NOTE.md ## Leak review)",
-   "figures": "PASS (295 figures in graded blocks, 0 absent from generator/figures.json)",
+   "precut": "PASS (exit 0)",
+   "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; 0 < 1 < 8; 0/24 hand-graded)",
+   "tells": "PASS (0 construction tells)",
+   "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL; 501 chars)",
+   "leak": "WARN (REVIEW, 0 LEAK; 10 benign REVIEW lines: 1 PDF vocab check with 0 method hints, 9 routine candidate-row tables; Sweep 3 & Sweep 13 CLEAN)",
+   "figures": "PASS (0 absent from generator/figures.json)",
    "stump": "PASS",
-   "steps": "PASS",
-   "containers": "PASS (0 FAIL, 0 WARN across all 5 target + 2 golden containers)",
-   "heart": "WARN (0 BLOCK; template.chain_near vs task29, repeat.deliverables vs task39)",
-   "surface": "PASS",
-   "checks": "PASS (177 assertions verified, including live LibreOffice Calc recalculation 0 formula errors)",
-   "verify": "PASS (21/21 channel figures and 4-station FLAGGED call independently verified from zips)",
-   "rebuild": "PASS (two byte-identical builds)",
+   "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
+   "containers": "PASS (0 FAIL, 0 WARN across target PDF/DOCX and golden XLSX/PPTX)",
+   "heart": "WARN (0 BLOCK; skeleton.house_lesson customer_specific_response)",
+   "surface": "PASS (0 BLOCK across filenames, columns, people, orgs)",
+   "checks": "PASS (201 assertions passed, 0 FAIL, including headless LibreOffice Calc live recalculation 0 formula errors)",
+   "verify": "PASS (21/21 observatory subsystem expectations + 7/7 totals + 4-Suspended / 3-Certified call independently verified from target.zip & task33_golden.zip)",
+   "rebuild": "PASS (two consecutive full builds byte-identical across target.zip, task33_golden.zip, submission.md, prompt.txt)",
    "cut": "PASS"
   },
-  "target_files": 19,
+  "target_files": 14,
   "golden_files": [
-   "ahmi_compliance_grid_2027.xlsx",
-   "ahmi_inspectorate_briefing_2027.pptx"
+   "aurcc_observatory_status.csv",
+   "aurcc_accreditation_workbook.xlsx",
+   "aurcc_accreditation_briefing.pptx"
   ],
   "md5": {
-   "prompt.txt": "46adbee14f46787eca5fc4f522c51a34",
-   "target.zip": "1dac562664583cac8be5b320f17b886c",
-   "task33_golden.zip": "c3eb1db968abc466637410a4530d2348",
-   "submission.md": "8efc876bb7fb01add35491d316a66ad5"
+   "prompt.txt": "c6cfa559640695d5bf3723639d60ad85",
+   "target.zip": "4819f7f34d9940cb60eac9b09b552cb6",
+   "task33_golden.zip": "befafe9556320af7aee5afe801960416",
+   "submission.md": "5b5ac7c81760012818837d8196449707"
   }
  },
  "leak": {
-  "date": "2026-12-11",
-  "sweep": "REVIEW (0 LEAK, 7 benign REVIEW lines)",
-  "reader": "CLEAN (Pass 1 and Pass 2 isolated leak-reader CLEAN, all 6 questions none, all 7 REVIEW lines harmless)",
+  "date": "2026-12-12",
+  "sweep": "REVIEW (0 LEAK; 10 benign REVIEW lines: 1 PDF vocab check with 0 method hints, 9 routine candidate-row tables; Sweep 3 decimal collisions 0/CLEAN)",
+  "reader": "CLEAN (Pass 3 isolated leak-reader verified CLEAN after chronological (alert_onset_hour_idx, observatory) sort + leap-day skip in spectral_alert_events.csv; all 9 simultaneous dt=0 ties alphabetical, EP0103 strictly chronological, 0 Feb-29 dates, peak_residual_wm2 harmless)",
   "report": "leak_check_report.md"
  },
  "determinism": {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "mode": "determinism",
+  "pass": 2,
   "verdict": "DETERMINISTIC",
   "disposition": "APPROVE",
   "correctness": "correct",
+  "decision_reproduces": "yes",
+  "determinism": "pinned",
   "unpinned_forks": "none",
   "giveaways": "none",
-  "fix": "none",
   "report": "determinism_check_report.md",
-  "passes": 2,
-  "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
+  "grid": "0/96 core Cartesian flips (min clearance 47.26 h; 47.23 h exact IRLS) and 0/168 expanded adversarial flips incl. Enclosure-FE & PCA-1/MAD (min clearance 39.54 h); 0.00 h match on all 21 subsystems and 7 totals"
+ },
+ "architecture_6_record": {
+  "call": "4 Flagged (ALP-ALB 416.1 h, ALP-BIN 439.6 h, ALP-ENG 516.0 h, ALP-REU 1,157.7 h) | 3 Routine (ALP-KLO 290.0 h, ALP-MAG 253.4 h, ALP-SIM 243.9 h) against the uniform 340.0 h/yr statutory line, rejecting the inverted reflex call that flags ALP-KLO, ALP-MAG, ALP-REU, and ALP-SIM while clearing ALP-ALB, ALP-BIN, and ALP-ENG; catchment totals are an ungraded Combine.",
+  "steps": {
+   "1": "hard, S1 (25 pts): 2027 glacial-silt turbidity exceedance-hours (NTU > 45) via multi-reservoir bed-silt freshet rebound model",
+   "2": "hard, S2 (25 pts): 2027 true river optical nitrate exceedance-hours (NO3-N > 5.6 mg/L) via 48h sub-sonde SCADA TTL cache replay and algebraic deconvolution",
+   "3": "hard, S3 (25 pts): 2027 winter road-salt specific-conductance exceedance-hours (uS/cm > 650) via powerhouse hydraulic-head 4-hour discharge reconstruction and exact Poisson-Binomial sub-daily dilution MLE"
+  },
+  "core": {
+   "file": "generator/core.py",
+   "seed": 3306,
+   "exit": 0,
+   "last_line": "CORE PASS level 5  task33",
+   "date": "2026-12-11",
+   "seconds": 9,
+   "rubric": "v6",
+   "profile": "each",
+   "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; calibrated 10; cutoff 10; generous 10; hedge 10",
+   "nearest_approach": "ALP-KLO 48.8 h below 340.0 line (3.28x spread 14.85 h); all 7 stations >= 3.28x; 5/5 seeds 3306-3310 Level 5 identical call (min >= 3.28x); 6/6 +/-20% forcing perturbations hold",
+   "battery": "64 Cartesian variants (4 S1 x 4 S2 x 4 S3), 0 flips",
+   "falsification": "normalized RMS discrepancy across F1 (freshet turbidity gap +5.288 h/d), F2 (stale rising-vs-falling lab asymmetry +2.448 mg/L), F3 (matched peaking-vs-flat conductance gap +2.578 h/d): golden 0.0092 vs naive 0.9504 (103x) and rigorous 0.8209 (89x)"
+  },
+  "guard": {
+   "date": "2026-12-11",
+   "card": "v6 registered",
+   "verdict": "WARN (template.chain_near against task29, repeat.deliverables against task39; 0 BLOCK); surface PASS"
+  },
+  "voice_check": {
+   "date": "2026-12-11",
+   "exit": 0,
+   "prompt": "architecture 6 draft, 825 characters, 29/29 PASS, 0 WARN, 0 FAIL"
+  },
+  "precut": {
+   "date": "2026-12-11",
+   "exit": 0,
+   "note": "PASS exit 0 with checks.py and effort.json present"
+  },
+  "build": {
+   "date": "2026-12-11",
+   "gates_full": "PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW, heart WARN)",
+   "gates": {
+    "precut": "PASS",
+    "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; one step lost 60, two lost 35, reflex 10)",
+    "tells": "PASS (0 construction tells found)",
+    "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL)",
+    "leak": "WARN (REVIEW, 0 LEAK; 7 benign REVIEW lines ruled in DESIGN_NOTE.md ## Leak review)",
+    "figures": "PASS (295 figures in graded blocks, 0 absent from generator/figures.json)",
+    "stump": "PASS",
+    "steps": "PASS",
+    "containers": "PASS (0 FAIL, 0 WARN across all 5 target + 2 golden containers)",
+    "heart": "WARN (0 BLOCK; template.chain_near vs task29, repeat.deliverables vs task39)",
+    "surface": "PASS",
+    "checks": "PASS (177 assertions verified, including live LibreOffice Calc recalculation 0 formula errors)",
+    "verify": "PASS (21/21 channel figures and 4-station FLAGGED call independently verified from zips)",
+    "rebuild": "PASS (two byte-identical builds)",
+    "cut": "PASS"
+   },
+   "target_files": 19,
+   "golden_files": [
+    "ahmi_compliance_grid_2027.xlsx",
+    "ahmi_inspectorate_briefing_2027.pptx"
+   ],
+   "md5": {
+    "prompt.txt": "46adbee14f46787eca5fc4f522c51a34",
+    "target.zip": "1dac562664583cac8be5b320f17b886c",
+    "task33_golden.zip": "c3eb1db968abc466637410a4530d2348",
+    "submission.md": "8efc876bb7fb01add35491d316a66ad5"
+   }
+  },
+  "leak": {
+   "date": "2026-12-11",
+   "sweep": "REVIEW (0 LEAK, 7 benign REVIEW lines)",
+   "reader": "CLEAN (Pass 1 and Pass 2 isolated leak-reader CLEAN, all 6 questions none, all 7 REVIEW lines harmless)",
+   "report": "leak_check_report.md"
+  },
+  "determinism": {
+   "date": "2026-12-11",
+   "mode": "determinism",
+   "verdict": "DETERMINISTIC",
+   "disposition": "APPROVE",
+   "correctness": "correct",
+   "unpinned_forks": "none",
+   "giveaways": "none",
+   "fix": "none",
+   "report": "determinism_check_report.md",
+   "passes": 2,
+   "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
+  }
  }
 }
