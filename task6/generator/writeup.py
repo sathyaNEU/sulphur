@@ -93,6 +93,26 @@ def build_submission(fig):
     ])
 
     # -------------------------------------------------------------------------
+    # 1b. How is each model stumped? (mandatory once Response 1 is saved)
+    # -------------------------------------------------------------------------
+    run1_path = os.path.join(TASK_DIR, "runs", "arch17_round1_run1.md")
+    if os.path.exists(run1_path):
+        lines.extend([
+            "## How is each model stumped?",
+            "",
+            "### Independent step 1: Projected 2026 annealing birefringence exceedance rates (> 18.0 nm/cm per 1,000 finished blanks)",
+            "",
+            f"**Where it fails.** Response 1 filed Gdansk Fluorite at 257.464270 per 1,000 blanks (golden {g1['Gdansk Fluorite']:.1f}, band {_band_str(b1['Gdansk Fluorite'])}) and Lublin Zinc at 7.625505 (golden {g1['Lublin Zinc']:.1f}, band {_band_str(b1['Lublin Zinc'])}), while landing the other four lines inside band (Wroclaw Silica 221.990596, Krakow Crown 40.202033, Tarnow Flint 20.339704, Poznan Barium 28.610934). Although Response 1 recognized predecessor-driven variance inflation inside Kiln A, it split Kiln B and Kiln C on soak temperature alone rather than applying the shared-chamber thermal-step mechanism uniformly across all three kilns: \"B/C split at 550 C (historical clusters end 545.33, resume 558.00); low B/C σ decreases log-linearly with soak; means carry soak/dwell slopes; apparent line-switch terms rejected as soak-cluster confounding.\" That inflated Gdansk Fluorite by +154.55 per 1,000 blanks and flipped the overhaul call from Wroclaw Silica (530.79 PLN k) to Gdansk Fluorite (556.160984 PLN k vs Wroclaw Silica 528.408226 PLN k).",
+            "",
+            f"**Why it's fair.** The physical shared-chamber layout across all three annealing chambers (Kiln A, Kiln B, Kiln C) sits openly in `kzop_2026_overhaul_notice.pdf` section 2.1, `krakow_metrology_review_minutes_dec2025.docx` section 2, `kiln_chamber_run_sequence_2023_2025.csv` (936 chamber runs), `annealing_birefringence_blanks_2023_2025.csv` (28,080 blanks), and `kiln_campaign_schedule_2026.csv` (312 ratified runs). However, post-run triage and Holistic Audit v6 also documented an identifiability defect in Kiln B history: because Kiln B alternated 568 C and 540 C across 2023-2025 with zero historical flat high-temperature runs (`corr(T, u_up) = 0.98864`), Response 1's 550 C regime split achieved nearly identical 2025 Gdansk holdout calibration (NLL 2.17523 vs golden 2.16803; Brier 0.19569 vs 0.19555) and diverged only when the 2026 schedule moved Gdansk Fluorite onto flat `dt = 0` runs, making the Step 1 call flip a `defensible_alternative` (`not_pinned`) rather than a clean analytical stump.",
+            "",
+            f"**Why it takes reasoning.** Identifying asymmetric cool-down variance inflation alongside warm-up mean shifts across interleaved shared-chamber schedules requires testing whether a single physical chamber-ramp law generalizes across all three chambers rather than fitting chamber-specific temperature cutoffs. Even after spotting \"predecessor-driven variance inflation, not a mean switch\" in Kiln A, stopping at a binary post-high indicator in Kiln A and a 550 C temperature split in Kiln B/C produces the wrong 2026 Gdansk projection (257.46 vs {g1['Gdansk Fluorite']:.1f}) and reverses the overhaul decision.",
+            "",
+            f"**Independence and overall outcome.** Response 1 landed Independent step 3 (6/6 in band via forward first-passage/survival Gaussian AR(1) MLE), Independent step 4 (6/6 exact to six decimals via unaffected-line common-mode stripping and maintenance-checked onset), and Independent step 2 (5/6 in band via ductile-limit profile-NLL additive jump and skew-normal residuals), and missed only Independent step 1 on Gdansk Fluorite and Lublin Zinc (calling Gdansk Fluorite at 556.160984 PLN k instead of Wroclaw Silica at {lt[winner]['B_pln_k']:.2f} PLN k). Because Response 1 solved three of four independent steps (0.63 strict / 0.95 fair on Holistic Audit v6, well above the 0.50 bar) and its sole call flip stemmed from Kiln B historical collinearity rather than a clean analytical stump, Architecture 17 does not meet the bar and routes to REDESIGN.",
+            "",
+        ])
+
+    # -------------------------------------------------------------------------
     # 2. Supplementary Questions (grouped by golden file, 4 asks, single-step figures only)
     # -------------------------------------------------------------------------
     lines.extend([

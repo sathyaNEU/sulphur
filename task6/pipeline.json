@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-13",
  "architecture": 17,
  "loops": 0,
@@ -125,9 +125,16 @@
    "portal": "Architecture 16 (Pohjola Massatutkimus Oy, Finland, EUR, seed 61601) platform Response 1 (26m, 148 resources) cracked all 3 steps unprompted (18/18 component figures in band, exact 6-stream dial call, 100/100 triage & 1.00 Holistic Audit v6 score 2 failed too easy; determinism pinned; R181-R183 logged).",
    "repair": "design (re-root to architecture 17: drop PDF mechanism telegraphing and modal cluster tells; build 3 non-reflex statistical distribution mechanisms with self-confirming CV traps beyond R01-R183)",
    "commit": ""
+  },
+  {
+   "date": "2026-12-13",
+   "source": "runs",
+   "portal": "Architecture 17 (KZOP Krakow optical glass, PLN, seed 61701) platform Response 1 (2h 39m, 904 resources, multi-agent specialist architecture) called Gdansk Fluorite (556.16 vs Wroclaw Silica 528.41) due solely to Kiln B/C historical collinearity (corr(T, u_up)=0.98864, 0 flat high runs, 2025 NLL 2.17523 vs 2.16803 -> not_pinned defensible_alternative), while cracking Step 1 Kiln A (4/6, R188), Step 2 ductile-brittle additive jump + skew-normal (5/6, R189), Step 3 CompMax-24h deadband forward survival AR(1) (6/6, R190), and Step 4 common-mode slurry onset (6/6 to 6 decimals, R191). Holistic Audit v6 FAILED score 1 (not_pinned + too easy: 0.63 strict / 0.95 fair >= 0.50).",
+   "repair": "design (re-root to architecture 18: retire all 4 cracked single-stream parametric DGP inversions R188-R191 and eliminate cross-group collinearity)",
+   "commit": ""
   }
  ],
- "resume": "upload to platform and paste response into /triage-runs task6",
+ "resume": "/build task6 from 2",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -153,17 +160,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": null,
+  "run1": 63.0,
   "run2": null,
-  "average": null,
-  "counterfactual_average": null,
+  "average": 63.0,
+  "counterfactual_average": 95.0,
   "first_wrong_step": {
-   "run1": "",
+   "run1": "Step 1 Kiln B/C (defensible_alternative / not_pinned due to corr(T, u_up)=0.98864 and 0 historical dt=0 high runs in Kiln B); meanwhile cracked Kiln A (R188), Step 2 (5/6, R189), Step 3 (6/6, R190), and Step 4 (6/6 to 6 decimals, R191)",
    "run2": ""
   },
-  "triage": "",
-  "recorded": "2026-12-12",
-  "note": "Arch 17 fresh build; all prior Arch 6-16 runs archived in runs.archived and runs.history.",
+  "triage": "REDESIGN",
+  "recorded": "2026-12-13",
+  "note": "Arch 17 Response 1, triage, and Holistic Audit v6 archived under runs/arch17_round1_*; routed REDESIGN to architecture 18",
   "history": [
    {
     "architecture": 6,
@@ -293,6 +300,21 @@
     },
     "triage": "REDESIGN",
     "lesson": "PDF sections 2.1 and 2.2 stated the exact operational deconvolution/truncation mechanisms (true 64-tonne lot 32,000 spears vs jar; fallback strictly past cache_ttl_hours), and Step 3 batch_density_kg_m3 had three cleanly separated clusters with empty gaps at 1,300/1,600 and exact 600/600/600 inverted 2026 quarry cores. Logged R181 (kills L135/support_effect), R182 (retires served_state_outlives_source_failure), and R183 (retires modal-clustered layered_receiving_body)."
+   },
+   {
+    "architecture": 17,
+    "date": "2026-12-13",
+    "run1": 63.0,
+    "run2": null,
+    "average": 63.0,
+    "counterfactual_average": 95.0,
+    "holistic_v6_run1": 95.0,
+    "first_wrong_step": {
+     "run1": "Step 1 Kiln B/C (defensible_alternative / not_pinned due to corr(T, u_up)=0.98864 and 0 historical dt=0 high runs in Kiln B); meanwhile cracked Kiln A (R188), Step 2 (5/6, R189), Step 3 (6/6, R190), and Step 4 (6/6 to 6 decimals, R191)",
+     "run2": ""
+    },
+    "triage": "REDESIGN",
+    "lesson": "Platform solver (2h 39m, 904 resources) spawns parallel specialist subagents per stream and reverse-engineers every large-N single-stream parametric DGP with sharp discontinuities/signatures (R188 Kiln A 4x variance jump, R189 282-NLL knife-edge ductile-brittle jump, R190 exact CompMax-24h hard deadband wall, R191 84% PC1 common-mode + 97/100 maintenance cutoff). Also exposed Kiln B historical T vs u_up collinearity (0.98864) when 2026 shifted Gdansk to dt=0."
    }
   ],
   "archived": [
@@ -319,11 +341,14 @@
    "runs/arch15_round1_holistic_v6.md",
    "runs/arch16_round1_run1.md",
    "runs/arch16_round1_triage.md",
-   "runs/arch16_round1_holistic_v6.md"
+   "runs/arch16_round1_holistic_v6.md",
+   "runs/arch17_round1_run1.md",
+   "runs/arch17_round1_triage.md",
+   "runs/arch17_round1_holistic_v6.md"
   ],
   "single_response": true,
   "files": [],
-  "holistic_v6_run1": null
+  "holistic_v6_run1": 95.0
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -936,6 +961,49 @@
     "target.zip": "0ae368a16d7cf0c59cee94dc491f96bf",
     "golden.zip": "2bb9d2bce9da59059614ee8e9c1dd70b",
     "submission.md": "1cc146292e9b0fc2079d4901f71bb73c"
+   }
+  },
+  {
+   "date": "2026-12-13",
+   "mode": "holistic",
+   "architecture": 17,
+   "report": "runs/arch17_round1_holistic_v6.md",
+   "verdict": "failed",
+   "score": 1,
+   "failed_checks": [
+    "decision not robust (not_pinned): Kiln B historical T vs u_up collinearity (0.98864) with zero dt=0 high runs makes Response 1 550C regime split empirically indistinguishable on 2025 Gdansk holdout (NLL 2.17523 vs 2.16803, Brier 0.19569 vs 0.19555) yet flips call to Gdansk Fluorite",
+    "too easy: Response 1 (904 resources) cracked Step 3 (6/6, R190), Step 4 (6/6 exact to 6 decimals, R191), Step 2 (5/6, R189), and Step 1 Kiln A (4/6, R188), scoring 0.63 strict / 0.95 provisional (both strictly >= 0.50)"
+   ],
+   "rubric": {
+    "run1": 0.63,
+    "run1_provisional": 0.95,
+    "run2": null,
+    "mean": 0.63,
+    "stumped": false
+   },
+   "correctness": "passed",
+   "determinism": "not_pinned",
+   "steps": {
+    "independent": 4,
+    "hard": 4,
+    "labels": true,
+    "heaviest_share": 17.5,
+    "largest_item": 15.0
+   },
+   "first_break": {
+    "run1": "Step 1 Kiln B/C (defensible_alternative / not_pinned); Steps 2-4 cracked",
+    "run2": null
+   },
+   "must_fix": [
+    "(blocking) Redesign analytical core beyond R01-R191 so a 904-resource parallel-subagent solver misses >= 2 hard independent steps and the call (< 0.50)",
+    "(blocking) Eliminate cross-group historical collinearity when forward schedules shift covariate support"
+   ],
+   "routes": "stump-architect (REDESIGN to Architecture 18)",
+   "md5s": {
+    "prompt.txt": "67fd5d25f8d48fd68073886385eb92fa",
+    "target.zip": "0ae368a16d7cf0c59cee94dc491f96bf",
+    "submission.md": "17eb35f98c63d8c7f7d2b9667d63ba0f",
+    "run1.md": "9020b4b83a3a73d1486ab03ab72b2264"
    }
   }
  ],
