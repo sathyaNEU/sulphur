@@ -60,6 +60,111 @@ def write_submission(task_dir):
             f"{g['S3_Offset_28_MWh']:.1f} MWh/yr of storm outage mitigation."
         ),
         "",
+    ]
+
+    run1_path = os.path.join(task_dir, "runs", "arch13_run1.md")
+    if os.path.exists(run1_path):
+        run1_txt = open(run1_path, "r", encoding="utf-8").read()
+        q_rec = "Recommendation. P1 Reject; P2 Approve; P3 Hold; P4 Approve."
+        q_ols = (
+            "Fitted separate overhead-corridor OLS models of quarterly outage MWh on crew-hours per 100 hours "
+            "with feeder and quarter fixed effects, weather stress and permit clearance: coastal coefficient "
+            "-3.536206 per 100 hours (SE 0.046121; R2 0.889500; residual 1.581978), inland -3.198575 "
+            "(SE 0.040462; R2 0.890925; residual 1.435301)."
+        )
+        q_conf = (
+            "Permit clearance is treated as a confounder because it predicts both crew-hour allocation "
+            "(correlation about 0.5) and outage (about +2.15 coastal/+2.08 inland MWh per index point); "
+            "omitting it biases the coefficient toward zero, so it is controlled rather than treated as a mediator."
+        )
+        q_sens = "-2.310/-2.046 and understates avoided energy at 418.167 MWh"
+        for q in (q_rec, q_ols, q_conf, q_sens):
+            assert q in run1_txt, f"Run 1 quote missing from arch13_run1.md: {q}"
+
+        lines.extend([
+            "## How is each model stumped?",
+            "",
+            "**Independent step 2: Projected 2028 steady-state causal corridor-maintenance savings**",
+            "",
+            (
+                f"- **Where it fails:** Response 1 missed Independent step 2 (0 of 2 graded figures in band), "
+                f"which alone flipped its 2028 board recommendation on `P2_Corridor_Maintenance` from "
+                f"**Hold (+{p2['net_value_dkk_m']:.2f} DKK M/yr)** to **Approve (+56.585 DKK M/yr)**: "
+                f"`\"{q_rec}\"` Against the golden steady-state causal avoided outage energy of "
+                f"{g['S2_Avoided_Coast_MWh']:.1f} MWh/yr on coastal-exposure overhead feeders (band "
+                f"{b['S2_Avoided_Coast_MWh'][0]:.1f} to {b['S2_Avoided_Coast_MWh'][1]:.1f}) and "
+                f"{g['S2_Avoided_Inland_MWh']:.1f} MWh/yr on sheltered inland overhead feeders (band "
+                f"{b['S2_Avoided_Inland_MWh'][0]:.1f} to {b['S2_Avoided_Inland_MWh'][1]:.1f}), Response 1 "
+                f"filed 339.476 MWh/yr coastal (+111.4%) and 307.063 MWh/yr inland (+168.3%), summing to "
+                f"646.539 MWh/yr (2.35x the golden {sd['s2_total_avoided_mwh']:.1f} MWh/yr). That "
+                f"overstatement also inflated `P4_Integrated_Package` net value from +{p4['net_value_dkk_m']:.2f} "
+                f"to +73.607 DKK M/yr and its statutory storm-mitigation overlap haircut from {p4['overlap_pct']:.2f}% "
+                f"to 16.327%. Although Response 1 cleanly joined all {cnt['quarterly_maintenance_rows']:,} "
+                f"feeder-quarters to all {cnt['xml_permit_quarters']:,} XML municipal permit records, it inserted "
+                f"`permit_clearance_index` directly into a contemporaneous two-way fixed-effects OLS regression "
+                f"as a control variable rather than using municipal permits as an excluded instrumental variable "
+                f"across a 3-quarter lag horizon: `\"{q_ols}\"` Response 1 misread the positive partial slope on "
+                f"`permit_clearance_index` inside its own OLS regression as confounding: `\"{q_conf}\"` Its only "
+                f"sensitivity check dropped permits from contemporaneous OLS (`\"{q_sens}\"`), still flipping "
+                f"`P2` to Approve (+29.180 DKK M/yr) and never testing either instrumental-variables estimation or "
+                f"lagged quarters t-1 and t-2. Response 2 was not filed in this single-response evaluation."
+            ),
+            (
+                f"- **Why it's fair:** Operating Standard `JFEN-REL-2028-04` Section 2 defines "
+                f"`P2_Corridor_Maintenance` on total steady-state annual avoided outage energy across "
+                f"coastal-exposure and sheltered inland overhead corridors with 25 crew-hours per feeder-quarter "
+                f"sustained, and Section 4 requires empirical reconciliation against the closed 2021-2025 archives "
+                f"(`quarterly_corridor_maintenance_2021_2025.csv`, `corridor_feeder_register` in "
+                f"`jfen_grid_telemetry.sqlite`, and `municipal_corridor_permits_2021_2025.xml`) covering all 240 "
+                f"feeders across 16 municipalities and 20 quarters with zero planted defects. Comparing those "
+                f"operational archives immediately refutes Response 1's confounder story on three independent "
+                f"diagnostics. First, regressing outages on `permit_clearance_index` without conditioning on "
+                f"maintenance hours reverses the sign from +2.15 / +2.08 to strongly negative (-0.304 MWh/index, "
+                f"t = -3.73 coastal and -0.292, t = -3.85 inland at lag 0; -1.116, t = -6.94 coastal and -0.961, "
+                f"t = -6.41 inland across 3 quarters), proving that the +2.15 / +2.08 partial slope is collider "
+                f"bias (`Z -> M <- u -> Y`) rather than confounding; mathematically, that +2.150 / +2.077 slope "
+                f"(t = +42.26 / +44.43) is identically `-pi * delta_WH`, the exact Durbin-Wu-Hausman test "
+                f"rejecting exogeneity (3-lag Wu-Hausman t = {d['s2_wh_t_coast']:.2f} coastal, "
+                f"{d['s2_wh_t_inland']:.2f} inland). Second, multiplying Response 1's fitted slopes by the "
+                f"first-stage permit response (F = {d['s2_fs_f_coast']:.1f} / {d['s2_fs_f_inland']:.1f}) implies "
+                f"a lag-0 reduced-form outage drop of -2.454 / -2.369 MWh (8.1x the observed -0.304 / -0.292, "
+                f"z = -26.3 / -27.4) and contradicts the 3-quarter reduced form by 2.2x to 2.5x (z = -8.5 / -9.4). "
+                f"Third, on the 48 underground cable feeders, permits have zero first stage (F = 0.2) and zero "
+                f"3-lag reduced-form effect (t = {d['s2_ug_placebo_t']:.2f}), confirming exclusion, yet Response 1's "
+                f"own TWFE OLS recovers a spurious -3.241 MWh / 100 hours (t = -18.26) where overhead maintenance "
+                f"has zero physical effect."
+            ),
+            (
+                f"- **Why it takes reasoning:** Controlling for an exogenous instrument inside OLS causes classic "
+                f"Z-bias amplification: `permit_clearance_index` absorbs 39.8% (coastal) and 41.3% (inland) of "
+                f"within-feeder maintenance variance, stripping out the exogenous variation and magnifying reactive "
+                f"emergency crowd-out bias by 1.7x (-2.310 / -2.046 blown out to -3.536 / -3.199). Simply dropping "
+                f"the permit control (418.167 MWh/yr) or fitting 3-lag distributed-lag TWFE OLS "
+                f"({sc['s2_rigorous_coast']:.1f} coastal / {sc['s2_rigorous_inland']:.1f} inland MWh/yr, despite "
+                f"high within-R^2 of {d['s2_r2_within_coast']:.3f} / {d['s2_r2_within_inland']:.3f}) still leaves "
+                f"reactive crowd-out unaddressed and falsely approves `P2`. Conversely, once an analyst rejects OLS "
+                f"and uses municipal permits as an instrument, the obvious lag-0 2SLS repair also fails: "
+                f"instrumenting only current-quarter maintenance recovers just {sc['s2_one_fact_coast']:.1f} "
+                f"coastal and {sc['s2_one_fact_inland']:.1f} inland MWh/yr (0/2 in band, reduced-form mismatch "
+                f"{d['s2_rf_err_one_fact']:.4f} vs {d['s2_rf_err_golden']:.4f}) and flips `P2` to Reject "
+                f"({sc['of_s2_p2']:.2f} DKK M/yr) and `P4` to Hold (+{sc['of_s2_p4']:.2f} DKK M/yr) because "
+                f"roughly 70% of causal maintenance savings materialize over quarters t-1 and t-2. Recovering the "
+                f"true steady-state savings requires verifying first-stage strength and underground exclusion, then "
+                f"estimating separate 3-quarter distributed-lag two-way fixed-effects 2SLS models for "
+                f"coastal-exposure ({g['S2_Avoided_Coast_MWh']:.1f} MWh/yr) and sheltered inland "
+                f"({g['S2_Avoided_Inland_MWh']:.1f} MWh/yr) overhead corridors."
+            ),
+            "",
+            (
+                "Response 1 made Independent step 1 (2/2 in band: 764.542 full and 102.565 targeted MWh/yr via an "
+                "AIC-selected 0.80 quadratic utilization hinge on paired substation-days) and Independent step 3 "
+                "(3/3 in band within -0.014%: 597.103 gale, 392.852 sleet, and 665.435 28-trailer offset MWh/yr "
+                "via T+1 shifted `EMERGENCY_ISLANDING` delivered add-back and 5-year empirical replay)."
+            ),
+            "",
+        ])
+
+    lines.extend([
         "## Supplementary Questions",
         "",
         "### jfen_2028_proposal_verdicts.csv",
@@ -304,7 +409,7 @@ def write_submission(task_dir):
             f"storm correlation ({d['s3_clock_corr_same']:.3f} vs {d['s3_clock_corr_next']:.3f} at T+1)."
         ),
         "",
-    ]
+    ])
 
     text = "\n".join(lines)
     assert "\u2014" not in text and "\u2013" not in text, "Em/en dash found in submission.md!"

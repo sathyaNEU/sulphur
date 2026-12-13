@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -18,7 +18,7 @@
     "prompt.txt": "5cb5ce3882a49d8c8389e4410061ea4c",
     "target.zip": "7c99177c868789d0b7a7a2ae5023f356",
     "golden.zip": "28499aecf43650315ea0e0a432a0cb9a",
-    "submission.md": "685f2126c1f56757e84aaecc6a10ac9b"
+    "submission.md": "d5b94942b8d65032e12fd0630fd13f61"
   },
   "precut": {
     "date": "2026-12-13",
@@ -52,6 +52,57 @@
     "two_hard_steps_lost": 35.0
   },
   "holistic": [
+    {
+      "date": "2026-12-13",
+      "architecture": 13,
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "failed",
+      "score": 2,
+      "failed_checks": [
+        "too easy: Run 1 scored 0.59 on the frozen rubric (at or above the 0.50 bar; single-response mode, Run 2 omitted)"
+      ],
+      "rubric": {
+        "run1": 0.59,
+        "run2": null,
+        "mean": 0.59,
+        "stumped": false
+      },
+      "run1_score": 0.59,
+      "run2_score": null,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 2,
+        "labels": "present",
+        "heaviest_share": 26,
+        "largest_item": 15
+      },
+      "independent_steps": "3 independent steps, 2 hard (R1 26%, R2 26%, R3 23% [catch], REC 15%, IF 10%)",
+      "first_break": {
+        "run1": "method_shortcut (Step 2 R2: merged maintenance and XML permits, saw ~0.5 permit-to-hours correlation, and inserted permit_clearance_index directly into lag-0 TWFE OLS as a control variable instead of 3-quarter distributed-lag 2SLS/IV, misreading the +2.15 / +2.08 collider-bias partial slope as confounding and omitting lags t-1 and t-2; filed 339.5 Coastal and 307.1 Inland MWh/yr vs 160.6 / 114.4, flipping P2 from Hold +12.00 to Approve +56.585 DKK M/yr)",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) Harden the task so strong solver runs miss at least two independent steps and average below 0.50 on the rubric: rebuild Step 3 into a genuine hard analytical estimation step without the noiseless 0.800000 delivered/gross flat-ratio construction tell or the 1 January 2026 closeout hint in JFEN-REL-2028-04 Section 1, and/or deepen Step 1 so a single-parameter 0.80 quadratic utilization hinge from one binned residual plot does not effortlessly land in band.",
+        "(required, not blocking) In submission.md Step-by-Step Independent step 1 item 2, correct the pooled sib_u high-load residual bias on L_joint >= 1.00 from 0.1733 (own-feeder baseline bias) to 0.1704, or attribute 0.1733 explicitly to the own-feeder baseline.",
+        "(required, not blocking) In submission.md Step-by-Step Independent step 2 items 2 and 3, state that F = 1142.3 / 1210.9, Wu-Hausman t = -42.81 / -44.12, and underground exclusion placebo t = 1.17 omit fixed-effect DoF adjustment, or update them to exact FE-adjusted values (F = 1066.3 / 1130.4 on 18 quarters [1181.6 / 1257.9 on 20 quarters], Wu-Hausman t = -41.30 / -42.56, 3-lag cumulative underground placebo t = 1.12 classical / 0.96 municipality-clustered).",
+        "(required, not blocking) In submission.md Alternatives box, clarify that 3-lag LIML and two-step GMM equal 2SLS algebraically when just-identified on permit_clearance_index (or cite over-identified 9-instrument figures: LIML 161.1 / 114.8, two-step municipality-clustered GMM 174.0 / 103.5), and add Run 1's lag-0 TWFE OLS with permit_clearance_index entered as a linear control (339.5 / 307.1 -> 646.5, P2 Approve +56.59) to tempting wrong approaches.",
+        "(required, not blocking) Confirm prompt.txt has completed the author's voice rewrite (pipeline.json flags prompt_rewritten: false)."
+      ],
+      "routes": [
+        "stump-architect",
+        "submission-writeup"
+      ],
+      "md5": {
+        "prompt.txt": "5cb5ce3882a49d8c8389e4410061ea4c",
+        "target.zip": "7c99177c868789d0b7a7a2ae5023f356",
+        "submission.md": "685f2126c1f56757e84aaecc6a10ac9b"
+      },
+      "report": "task22/runs/arch13_holistic_check_v6.md",
+      "disagreements_with_triage": "Minor rubric weighting and Step 3 classification only: holistic used 26/26/23 (downgrading Step 3 to catch due to the noiseless 0.800000 reach ratio and 1 January 2026 PDF note) + 15 REC + 10 IF giving 0.59, whereas run-triage used effort.json 25/25/25 + 15 REC + 10 IF giving 60.0; both fully agree on correctness passed, determinism pinned, Step 2 method_shortcut (L148) sole held step, Steps 1 and 3 cracked (R197, R198), and route REDESIGN."
+    },
     {
       "date": "2026-12-13",
       "architecture": 12,
@@ -198,6 +249,25 @@
   ],
   "runs": {
     "history": [
+      {
+        "architecture": 13,
+        "recorded": "2026-12-13",
+        "single_response": true,
+        "file": "runs/arch13_run1.md",
+        "triage_file": "runs/arch13_triage.md",
+        "holistic_file": "runs/arch13_holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 60.0,
+        "holistic_run1": 59.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 60.0,
+        "spread": "1 of 3 designed hard steps held (S2 L148 IV-as-control Z-bias amplification + omitted distributed lags: 0/2 in band, Coastal 339.476 vs 160.6 [+111.4%], Inland 307.063 vs 114.4 [+168.3%], flipped P2 from Hold +12.00 to Approve +56.585 DKK M/yr); S1 cracked 2/2 (+0.32% full, -4.04% targeted) via AIC 0.80 quadratic utilization hinge from +20.7-sigma binned closed-minus-open residuals (R197); S3 cracked 3/3 within -0.014% via exact 0/616 T+1 bijection + noiseless 4:1 (0.8000) reach-cap ratio + 1 January 2026 PDF note (R198)",
+        "first_wrong_step": {
+          "run1": "R3 (Independent step 2, S2) method_shortcut (L148, secondary unfinished_or_dismissed): after joining all 4,800 feeder-quarters to 320 XML municipal permits, placed exogenous instrument permit_clearance_index directly into contemporaneous TWFE OLS as a control variable (Y ~ M + W + Z + FE), misread the +2.150 / +2.077 (t = +42.26 / +44.43) collider-bias slope (identically -pi * delta_WH) as confounding, stripped 39.8%/41.3% of within-M variance blowing -2.310/-2.046 out to -3.536/-3.199, omitted lags t-1 and t-2, and filed 646.539 vs 275.0 MWh/yr (flipping P2 to Approve +56.585 DKK M/yr)"
+        },
+        "triage": "REDESIGN (architecture 13 spent): Response 1 (27m, 208 resources) missed the 2028 restructuring call (P2 Approve +56.585 vs Hold +12.00) solely via Step 2 (L148 IV-as-control Z-bias amplification, 0/2 in band), while cracking Step 1 (2/2, R197) and Step 3 (3/3 within -0.014%, R198). Holistic Audit v6 failed (score 2, 0.59, correctness passed, determinism pinned); run-triage 60.0 exact match to effort.json Step2-lost-alone. Only 1 of 3 hard steps held; stump block emitted and PASS (839 words); awaiting author confirmation to re-root to Architecture 14."
+      },
       {
         "architecture": 12,
         "recorded": "2026-12-13",
@@ -424,7 +494,16 @@
         }
       }
     ],
-    "single_response": true
+    "single_response": true,
+    "files": [
+      "runs/arch13_run1.md"
+    ],
+    "triage_file": "runs/arch13_triage.md",
+    "holistic_file": "runs/arch13_holistic_check_v6.md",
+    "run1_estimated": 60.0,
+    "holistic_run1": 59.0,
+    "counterfactual_estimated": 60.0,
+    "triage": "REDESIGN"
   },
   "returned": [
     {
@@ -509,9 +588,16 @@
       "repair": "design",
       "commit": "",
       "note": "architecture 9 spent after single-response platform run (44m, stdlib Python): landed exact 5-area call and cracked S1 (R170, 14x CMI log-ratio handle) and S2 (R171, 0.346 binary p11 chasm + CTMC), while S3 (L142, anchored_second_reading under 12.9-29.8 sigma legacy prior shift) held cleanly 0/5 and was confirmed pinned by Holistic Audit v6 (score 2, 0.75). Re-rooting to architecture 10."
+    },
+    {
+      "date": "2026-12-13",
+      "source": "triage",
+      "repair": "design",
+      "commit": "",
+      "note": "architecture 13 spent after single-response platform run (27m, 208 resources): missed P2 call solely via Step 2 (L148 IV-as-control Z-bias amplification, 0/2 in band), while cracking Step 1 (R197, +20.7-sigma binned utilization hinge) and Step 3 (R198, exact 0/616 T+1 bijection + noiseless 0.8000 flat reach ratio + 1 Jan 2026 PDF note); run-triage 60.0 / Holistic Audit v6 failed score 2 (0.59, correctness passed, determinism pinned). Awaiting author approval to re-root to Architecture 14."
     }
   ],
-  "resume": "READY for author voice rewrite (voice-check.py task22 --rewrite), upload (prompt.txt, target.zip, golden.zip, submission.md), platform run, and /triage-runs task22",
+  "resume": "REDESIGN (arch 13 spent, 0.59 holistic / 60.0 triage; awaiting author approval to re-root to Architecture 14 via /build task22 from 2)",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -531,7 +617,7 @@
     "tells": "PASS (0 construction tells)",
     "voice": "PASS (30/30, 0 WARN)",
     "figures": "PASS (236/236 in figures.json, 0 absent)",
-    "stump": "PASS",
+    "stump": "PASS (839 words, Response 1 single-response mode, every quote verified)",
     "steps": "PASS",
     "containers": "PASS (0 FAIL, 0 WARN)",
     "surface": "PASS (0 BLOCK, 0 WARN)",
@@ -592,6 +678,13 @@
       "status": "READY",
       "architecture": 13,
       "note": "Stage 3-5 complete for Architecture 13 (Jysk-Fynsk Elnet A/S 2028 Reliability Restructuring Verdicts, seed 22131): Approve P4_Integrated_Package (+34.83 DKK M/yr), Hold P2_Corridor_Maintenance (+12.00 DKK M/yr) and P3_GenSet_Renewal (+9.86 DKK M/yr), Reject P1_BusTie_Consolidation (-39.45 DKK M/yr); 0/2,016 cut-pack Cartesian flips and 0/5,616 judge stress-test flips; min hurdle buffers 38.72 P1, 9.23 P2, 9.09 P3, 9.62 P4 DKK M. Shipped 13 files across 9 formats (csv, json, jsonl, pdf, sqlite, tsv, txt, xlsx, xml) + 3 goldens (CSV, 6-tab live-formula XLSX, visually polished 5-slide Nordic-styled PPTX). Stage 4 Pass 1 caught helper-artifact leak in ot_migration_notice_2024.txt, realism/DST/trailer/leap-year items, and Step 3 floor=0.25 Sleet bias / Step 1 band & shortcut details; all fixed in one unified pass. Stage 4 Pass 2 confirmation: isolated leak-reader CLEAN (0 leaks, all 6 REVIEW sweeps harmless), determinism-judge DETERMINISTIC / APPROVE (correctness correct, 45 figures checked, 0 mismatches, unpinned_forks none, giveaways none). All gates PASS (figures 236/236, checks 70/70, verify 0 drift, containers 0 FAIL / 0 WARN, template 0 BLOCK / 0 WARN, skeleton 0 BLOCK / 0 WARN, surface 0 BLOCK / 0 WARN, byte-identical rebuild). Ready for author voice rewrite and upload."
+    },
+    {
+      "date": "2026-12-13",
+      "stage": 6,
+      "status": "RUNS",
+      "architecture": 13,
+      "note": "Stage 6 /triage-runs completed on Architecture 13 single-response platform run (runs/arch13_run1.md, 27m, 208 resources): Holistic Audit v6 failed (score 2, run1_score 0.59, correctness passed, determinism pinned, Step 3 downgraded to catch due to noiseless 0.800000 ratio + 1 Jan 2026 hint); run-triage 60.0 / counterfactual 60.0 -> REDESIGN. Step 2 (L148 IV-as-control collider Z-bias amplification + omitted lags t-1/t-2) held cleanly (0/2, flipping P2 Hold -> Approve), while Step 1 (R197) and Step 3 (R198) cracked unprompted. Recorded R197, R198, L148 in precedents.json; emitted How is each model stumped? block in submission.md (stump_block_check PASS 839 words, figures_check PASS 236/236). Awaiting author confirmation to re-root to Architecture 14."
     }
   ],
   "leak": {
