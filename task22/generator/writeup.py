@@ -79,6 +79,81 @@ def write_submission_and_metadata():
         "",
         f"Across all four mutually exclusive electrical reliability streams evaluated from closed operational archives through 31 December 2026, {winner} carries the highest projected 2028 expected annual forced outage energy at **{win_tot:,.2f} MWh/yr**, leading runner-up {runner} ({run_tot:,.2f} MWh/yr) by **+{lead:.2f} MWh/yr**, followed by Setubal ({et['Setubal']:,.2f} MWh/yr), Braga ({et['Braga']:,.2f} MWh/yr), Aveiro ({et['Aveiro']:,.2f} MWh/yr), and Leiria ({et['Leiria']:,.2f} MWh/yr). Full regional figures and live linked schedules are filed in `retn_2028_priority_grant_ranking.csv` and `retn_2028_district_reliability_model.xlsx` (opening on the `Grant Decision` tab).",
         "",
+    ]
+
+    run1_path = os.path.join(TASK_DIR, "runs", "arch11_run1.md")
+    if os.path.exists(run1_path):
+        run1_text = open(run1_path, encoding="utf-8").read()
+        q1 = "All 62 paired one-to-one; 742 events were attributed exactly once, with local/unpaired events retained at recorded district and paired energy charged wholly to the alarm origin."
+        q2 = "As a consistency check, not a second allocation key"
+        assert q1 in run1_text, "Stump quote q1 missing from runs/arch11_run1.md"
+        assert q2 in run1_text, "Stump quote q2 missing from runs/arch11_run1.md"
+        lines += [
+            "## How is each model stumped?",
+            "",
+            "Note: Architecture 11 routes to REDESIGN because only one of four designed hard steps held cleanly on Response 1 (projected score 0.66 holistic / 57.0 to 66.0 triage, above the 0.50 bar). This factual single-response entry covers only the one hard step Response 1 missed and records the steps Response 1 made.",
+            "",
+            "Independent step 2: 2028 60 kV sub-transmission originated cascade EUE (E2)",
+            "",
+            (
+                f"Where it fails: Response 1 missed Independent step 2 (1 of 6 districts in band, 5 of 6 severely off), "
+                f"which alone flipped its grant recommendation from {winner} to Braga (1,155.02 MWh/yr vs runner-up Setubal "
+                f"1,070.89, placing {winner} fourth at 1,009.92 against the golden ranking of {winner} {win_tot:,.2f} ahead "
+                f"of {runner} {run_tot:,.2f} MWh/yr). Response 1 filed projected 2028 E2 of Aveiro 326.27, Braga 234.75, "
+                f"Coimbra 143.80, Evora 238.89, Leiria 131.19, and Setubal 235.62 MWh/yr against the golden values of "
+                f"{e2['Aveiro']:.2f}, {e2['Braga']:.2f}, {e2['Coimbra']:.2f}, {e2['Evora']:.2f}, {e2['Leiria']:.2f}, and "
+                f"{e2['Setubal']:.2f} MWh/yr (overshooting Braga by +154.3% and understating Coimbra by -43.8% and Leiria "
+                f"by -41.0%). Instead of attributing downstream outages via hourly 60 kV bus voltage precursors, Response 1 "
+                f"stopped after pairing only the {diag['e2_backup_alarms_total']} zero-energy alarm records: \"{q1}\" "
+                f"Although Response 1 decomposed `grid_bus_voltage_hourly_2024_2026.csv` into a common voltage factor plus "
+                f"district locals, it evaluated residuals solely at the outage hour t \"{q2}\" and never examined upstream "
+                f"bus voltage residuals in the preceding 2 to 4 hours. (Response 2 was not filed in this single-response "
+                f"evaluation.)"
+            ),
+            "",
+            (
+                f"Why it's fair: Directive RETN-GRP-2028-09 Section 3 explicitly defines E2 as 60 kV disturbance energy "
+                f"attributed to the district where each disturbance originated, including downstream customer outages "
+                f"propagated across interconnected 60 kV corridors and excluding customer outages caused solely by "
+                f"disturbances originating in another district, and Section 5 requires empirical specification selection "
+                f"governed by quantitative consistency across the operational archives. The evidence sits across three "
+                f"standard operational files covering all six districts and all {diag['e2_voltage_hours_per_district']:,} "
+                f"hours of 2024 to 2026 (`subtransmission_outage_log_2024_2026.csv`, `subtransmission_corridors.csv`, and "
+                f"`grid_bus_voltage_hourly_2024_2026.csv`), with zero planted defects or isolated rows. Comparing the 62 "
+                f"alarm-paired events against the hourly voltage panel exposes the precursor signature (62 of 62 paired "
+                f"events exhibit an upstream standardized voltage dip Z < -3.6, median -9.25 sigma, 2 to 4 hours prior to "
+                f"the downstream trip), and checking the remaining 680 unpaired customer outages reveals 157 events carrying "
+                f"the exact same upstream precursor signature (152 below -5.0 sigma), including 59 unpaired Coimbra-to-Braga "
+                f"cascades where Coimbra's lag-3 pre-minus-post asymmetry on Braga's 121 unpaired outages alone is +3.308 "
+                f"sigma (t = 7.80, p < 1e-11)."
+            ),
+            "",
+            (
+                f"Why it takes reasoning: Simply checking raw upstream bus voltage dips before downstream outages fails "
+                f"because common Iberian grid voltage drift (SD {diag['e2_common_drift_sd_pct']:.2f}%) swamps Coimbra's "
+                f"-2.5% to -3.1% incipient dips and triggers false matches across quiet districts: a naive unstripped "
+                f"raw-voltage rule still files Braga 257.49 and Coimbra 114.68 MWh/yr (explaining only 0.592 of Braga's "
+                f"{f2['obs']:.3f} sigma lag-3 asymmetry) and awards the grant to Braga, while a -4.0% raw cutoff still "
+                f"files Braga 207.83 and Coimbra 177.59 MWh/yr. Recovering originated E2 requires stripping the shared "
+                f"cross-district voltage mode at each hour, standardizing each district's residual by its own robust quiet "
+                f"noise floor ({diag['e2_quiet_sigma_pct']['Coimbra']:.2f}% in Coimbra and "
+                f"{diag['e2_quiet_sigma_pct']['Leiria']:.2f}% in Leiria vs {diag['e2_quiet_sigma_pct']['Braga']:.2f}% in "
+                f"Braga, a 3.3x spread), constraining candidate origins to directed links in `subtransmission_corridors.csv`, "
+                f"and attributing downstream customer outages whose upstream hub exhibits a significant precursor dip across "
+                f"lags [t - 4h, t - 2h]."
+            ),
+            "",
+            (
+                "Steps Response 1 made: Response 1 made Independent step 1 (6 of 6 in band via contingency-event inversion "
+                "and pooled-suffix Tobit MLE) and Independent step 3 (6 of 6 in band within 0.22% via nighttime "
+                "zero-irradiance CLPU nonlinear regression and direct reclose deconvolution), and cracked the core 4.2 hr "
+                "segment-floor mechanism of Independent step 4 (5 of 6 in band, missing only Coimbra by +1.90 MWh past the "
+                "upper band via an S1-S5 vs S6-S8 index-proxy shortcut that did not move the grant call)."
+            ),
+            "",
+        ]
+
+    lines += [
         "## Supplementary Questions",
         "",
         f"1. **Projected 2028 60/15 kV tie-transformer transfer overload EUE (E1) by district and occupancy deconvolution:** What is each district's projected 2028 E1 once occupant-level live energized transfer fractions are separated from recallable planned-work bay bookings via substation busbar metering, and why does Aveiro's {e1_ave_util['mean_2028_booked_util_pct']:.1f}% headline booked utilization translate into only {e1['Aveiro']:.2f} MWh/yr while Coimbra reaches {e1['Coimbra']:.2f} MWh/yr?",

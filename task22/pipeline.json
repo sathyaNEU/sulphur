@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -17,7 +17,7 @@
   "md5": {
     "prompt.txt": "3f8388dd0d9cc0ee243b05a834c12f21",
     "target.zip": "261af3f065f1711ee6c3cedb45a09427",
-    "submission.md": "33a863f2fada08f98908a30c016c5902",
+    "submission.md": "6de900f515e6d45ba64040bf344cf635",
     "golden.zip": "e92d642d4495a08f255e12b1435bbedb"
   },
   "precut": {
@@ -79,6 +79,51 @@
   },
   "holistic": [
     {
+      "date": "2026-12-13",
+      "architecture": 11,
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "failed",
+      "score": 2,
+      "failed_checks": [
+        "too easy: Run 1 scored 0.66 on the frozen rubric (0.50 or above; single usable run, thin evidence)"
+      ],
+      "rubric": {
+        "run1": 0.66,
+        "run2": null,
+        "mean": 0.66,
+        "stumped": false
+      },
+      "run1_score": 0.66,
+      "run2_score": null,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 4,
+        "hard": 4,
+        "labels": "present",
+        "heaviest_share": 19,
+        "largest_item": 19
+      },
+      "independent_steps": "4 independent steps, 4 hard (R1 19%, R2 19%, R3 19%, R4 19%, REC 15%, IF 9%)",
+      "first_break": {
+        "run1": "method_shortcut (Step 2 E2: paired only 62 BACKUP_RELAY_ALARM rows and checked voltage only at lag 0, missing 157 silent upstream voltage-precursor cascades at lags [t-4h, t-2h] and flipping award from Coimbra to Braga)",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) Harden at least one or two of E1, E3, or E4 so a strong solver misses at least two hard steps and scores below 0.50 (break E1 cross-district 01..10 suffix-pooling Tobit bypass, break E3 direct nighttime-CLPU row division, break E4 pilot S1-S5 vs S6-S8 index collinearity).",
+        "(required, not blocking) Update Alternatives box (if pooled Tobit remains valid) and label 7.384 / 26.008 as 2026 72-95% contingency RMSEs in Step-by-Step 1.3.",
+        "(required, not blocking) Confirm prompt.txt matches uploaded prompt (prompt_rewritten: false) and collect two usable runs after redesign."
+      ],
+      "md5": {
+        "prompt.txt": "3f8388dd0d9cc0ee243b05a834c12f21",
+        "target.zip": "261af3f065f1711ee6c3cedb45a09427",
+        "submission.md": "33a863f2fada08f98908a30c016c5902"
+      },
+      "report": "task22/runs/arch11_holistic_check_v6.md",
+      "disagreements_with_triage": "Minor label & rubric granularity only: holistic used >=5/6 per-stream pass giving 0.66 (0.56 if Coimbra E4 split out) and tagged Run 1 first break as method_shortcut, whereas run-triage used strict 3-district grouped binary giving 57.0 (63.0 per-district / 66.0 corelib 1.5x) and tagged Step 2 first break as unfinished_or_dismissed; both fully agree on correctness passed, determinism pinned, 1/4 hard steps held (Step 2 L147 only; Steps 1, 3, 4 cracked as R184-R186), and route REDESIGN."
+    },
+    {
       "date": "2026-12-12",
       "architecture": 9,
       "mode": "holistic",
@@ -132,13 +177,34 @@
     }
   ],
   "runs": {
-    "files": [],
+    "files": [
+      "runs/arch11_run1.md"
+    ],
     "single_response": true,
     "run1": null,
     "run2": null,
     "average": null,
-    "route": null,
+    "route": "REDESIGN",
     "history": [
+      {
+        "architecture": 11,
+        "recorded": "2026-12-13",
+        "single_response": true,
+        "file": "runs/arch11_run1.md",
+        "triage_file": "runs/arch11_triage.md",
+        "holistic_file": "runs/arch11_holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 57.0,
+        "holistic_run1": 66.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 57.0,
+        "spread": "1 of 4 designed hard steps held (S2 L147 propagation_source_vs_victim: 1/6 in band, Braga +154.3%, Coimbra -43.8%, Leiria -41.0%, flipped call from Coimbra to Braga; Evora accidental IN); S1 cracked 6/6 via contingency inversion + pooled-suffix Tobit MLE bypassing busbar metering (R184); S3 cracked 6/6 within 0.22% via nighttime GHI=0 CLPU NLS + direct reclose/(1+CLU) (R185); S4 core 4.21 hr segment floor cracked 5/6 (R186), grazing only Coimbra +1.90 MWh via pilot S1-S5/S6-S8 index collinearity without flipping call",
+        "first_wrong_step": {
+          "run1": "R3 (Independent step 2, E2) unfinished_or_dismissed (holistic: method_shortcut, L147): paired only 62 BACKUP_RELAY_ALARM rows within +/-1 hr and |ID gap| <= 8 and checked common-factor voltage residuals only at event hour t, missing 157 silent upstream voltage-precursor cascades in [t-4h, t-2h] (152 below -5.0 sigma, Braga unpaired lag-3 asymmetry +3.308 sigma, t = 7.80, p < 1e-11), flipping award from Coimbra to Braga"
+        },
+        "triage": "REDESIGN (architecture 11 spent): Response 1 (34m, 239 resources) missed the grant call (Braga vs Coimbra) solely via Step 2 (L147, 1/6 in band), while cracking Step 1 (6/6, R184), Step 3 (6/6, R185), and Step 4 core segment floor (5/6, R186). Holistic Audit v6 failed (score 2, 0.66, correctness passed, determinism pinned); run-triage 57.0 strict / 63.0 per-district / 66.0 corelib. Only 1 of 4 hard steps held; awaiting author approval to re-root to Architecture 12."
+      },
       {
         "architecture": 9,
         "recorded": "2026-12-12",
@@ -413,7 +479,7 @@
       "note": "architecture 9 spent after single-response platform run (44m, stdlib Python): landed exact 5-area call and cracked S1 (R170, 14x CMI log-ratio handle) and S2 (R171, 0.346 binary p11 chasm + CTMC), while S3 (L142, anchored_second_reading under 12.9-29.8 sigma legacy prior shift) held cleanly 0/5 and was confirmed pinned by Holistic Audit v6 (score 2, 0.75). Re-rooting to architecture 10."
     }
   ],
-  "resume": "Stage 5 READY complete (Arch 11): awaiting author's own-voice rewrite of task22/prompt.txt (voice-check.py task22 --rewrite) and platform upload.",
+  "resume": "Stage 6 RUNS triage & Holistic Audit v6 complete (Arch 11): failed difficulty gate (0.66 holistic / 57.0-66.0 triage; only Step 2 L147 held; Steps 1, 3, 4 cracked as R184-R186; correctness passed, determinism pinned); route REDESIGN, awaiting author direction to re-root to Arch 12.",
   "approved": null,
   "submitted": null,
   "portal": {

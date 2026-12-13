@@ -2984,6 +2984,38 @@
       "move": "inspecting 54,458 kiln discharge batches against 6,024 daily silo discharge records and 10,800 2026 quarry bench cores, spotting three cleanly separated batch-density clusters (~1150, ~1450, ~1750 kg/m3 with empty gaps at 1,300/1,600) and the exact +12/24/36 to +36/24/12 quarry inversion (600 cores per band per stream), confirming daily unweighted 3-band OLS Y ~ 1 + c_low + c_mid + c_high beats bulk+density OLS on all 6 streams in Jan-Sep 2025 holdout, and predicting 6/6 within 1.5% (178.221, 128.474, 64.619, 170.524, 317.733, 80.577); retires modal-clustered layered_receiving_body when density bands separate cleanly in univariate EDA",
       "source": "task6/runs/arch16_round1_run1.md (arch 16 platform response 1 pasted 2026-12-12)",
       "quote": "Kiln batch density revealed three bands. Historical bulk daily fields equal unweighted batch means (verified to ~1e-4), and historical coupling is low ~12 ppm / mid ~24 / high ~36, while quarry 2026 inverts to low ~36 / mid ~24 / high ~12 (600 cores/band/stream)... Chose Y ~ 1 + c_low + c_mid + c_high."
+    },
+    {
+      "id": "R184",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "inverting positive-unserved tie-transformer contingency events directly via L = unserved_MWh / duration_h + rating_MW - surge_MW (sigma 0.5724 MW vs 2.2 MW busbar noise), spotting cross-district parameter sharing across occupant suffixes 01 to 10 (phi_base + N(0, 0.012)), fitting a 10-parameter left-censored pooled-suffix Tobit MLE plus pooled Gamma surge/duration integration, and nailing 6/6 districts in band (beating golden Busbar FE-OLS on 2026 OOT contingency RMSE 0.6041 vs 0.7308 MWh) without ever using substation_busbar_metering_2022_2026.csv; kills capacity_held_for_planned_use whenever contingency events carry low multiplicative noise and occupant portfolio suffixes share energized fractions across districts",
+      "source": "task22/runs/arch11_run1.md (arch 11 platform response 1 pasted 2026-12-13)",
+      "quote": "For positive-unserved events, actual pre-fault loading was recovered as unserved_MWh / duration_h + rating_MW - surge_MW. This showed paper bookings overstate transfer; occupant suffixes have partial exposure, not district totals. Fitted pooled-suffix Tobit maximum likelihood retaining zero-event censoring: residual sigma 0.572388 MW; rates 0.107931, 0.145838, 0.181967, 0.223930, 0.468620, 0.552307, 0.830979, 0.883988, 0.916540, 0.962922 for suffixes 01-10."
+    },
+    {
+      "id": "R185",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "isolating 6,832 zero-irradiance nighttime feeder outages (ghi_kwm2 = 0) in mv_feeder_outage_reclose_2022_2026.csv, fitting nonlinear cold-load pickup inrush CLU = 0.482782 * (1 - exp(-0.741487 * duration_h)) * (1 + 0.064760 * abs(temp_C - 18)) to 0.0361 OOT relative RMSE, rejecting SCADA net and export-registry benchmarks, and recovering gross demand directly per row via reclose_2min_MW / (1 + CLU) * duration_h (6/6 districts within 0.22% of golden); kills unmetered_component whenever a clean zero-driver nighttime slice sits beside post-reclose total load in the same outage table",
+      "source": "task22/runs/arch11_run1.md (arch 11 platform response 1 pasted 2026-12-13)",
+      "quote": "Fitted reclose behavior on 6,832 zero-irradiance events: CLU = 0.482782 x (1 - exp(-0.741487 x duration_h)) x (1 + 0.064760 x abs(temp_C - 18)); free cold/hot thresholds converged near 18 C. Held-out 2025-26 night relative RMSE 0.036078, MAE 0.029086, bias -0.001396. Recover gross MW as reclose_2min_MW / (1 + CLU), then gross MWh = gross MW x duration."
+    },
+    {
+      "id": "R186",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "descending from circuit_automation_panel_2022_2026.csv to segment_outage_panel_2022_2026.csv, rejecting aggregate fractional derating on 2025-26 OOT RMSE (0.2355 vs 0.6959 h), and recovering the exact 4.21 hr irreducible outage floor and 87.9% above-floor slope (post = 3.700695 + 0.120755 * pre on S6-S8, 5/6 districts in band, grazing only Coimbra by +1.90 MWh past upper band due to pilot S1-S5 vs S6-S8 index confounding, zero call impact); kills bounded_outcome_headroom whenever clean pre/post segment hours expose the floor directly in a univariate scatter (R^2 = 0.979)",
+      "source": "task22/runs/arch11_run1.md (arch 11 platform response 1 pasted 2026-12-13)",
+      "quote": "Circuit panel exactly aggregates segment MWh, but segment records reveal causality. Only segments 6-8 respond to pilot sectionalization; segments 1-5 are unchanged. Downstream post hours fit post = 3.700695 + 0.120755 x pre-deployment hours, stable by district/year; a percentage-only description conceals this hours-floor behavior."
+    },
+    {
+      "id": "L147",
+      "kind": "loss",
+      "class": "unfinished chain",
+      "move": "stopping 60 kV cascade origin attribution after 1-to-1 pairing of the 62 explicit zero-energy BACKUP_RELAY_ALARM rows within +/-1 hour and |ID gap| <= 8 on directed corridors, leaving all 680 remaining customer outages at their recorded downstream victim district and evaluating a common-factor voltage decomposition of grid_bus_voltage_hourly_2024_2026.csv only at event hour t as a consistency check rather than inspecting upstream hub voltage residuals at precursor lags [t-4h, t-2h] -- missing 157 silent upstream cascades (152 below -5.0 sigma, including 59 Coimbra->Braga where Braga's 121 unpaired outages retain +3.308 sigma lag-3 asymmetry, t = 7.80, p < 1e-11), overshooting Braga +154.3% (234.75 vs 92.32), understating Coimbra -43.8% (143.80 vs 255.70) and Leiria -41.0% (131.19 vs 222.44), and flipping the grant award from Coimbra to Braga; proves propagation_source_vs_victim with common-mode drift + heterogeneous noise floors + partial alarm decoy holds cleanly against frontier solvers",
+      "source": "task22/runs/arch11_run1.md (arch 11 platform response 1 pasted 2026-12-13)",
+      "quote": "All 62 paired one-to-one; 742 events were attributed exactly once, with local/unpaired events retained at recorded district and paired energy charged wholly to the alarm origin. ... As a consistency check, not a second allocation key, event voltage residuals (one common voltage factor plus district locals) were deeper for paired downstream events (n 62, mean -9.044136 pp, SD 1.263033) than unpaired events (n 680, mean -8.182435 pp, SD 1.135670); Welch t -5.184341, p 1.991e-06."
     }
   ]
 }
