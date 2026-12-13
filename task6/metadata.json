@@ -1,155 +1,134 @@
 {
   "task": "task6",
-  "architecture": 17,
-  "organization": "Krakowskie Zaklady Optyki Precyzyjnej S.A.",
-  "geography": "Poland",
-  "currency": "PLN",
-  "plan_year": 2026,
-  "as_of": "2025-12-31",
-  "archive_window": "2023-01-01 to 2025-12-31",
-  "decision_summary": "Select the single precision optical-glass production line at Krakowskie Zaklady Optyki Precyzyjnej S.A. carrying the highest projected 2026 non-conformance burden per 1,000 finished blanks for the company's sole 2026 metrology overhaul slot.",
+  "architecture": 18,
+  "organization": "Schelde Procesinstallaties NV",
+  "geography": "Belgium",
+  "currency": "EUR",
+  "plan_year": 2027,
+  "as_of": "2026-12-31",
+  "archive_window": "2022-01-01 to 2026-12-31",
+  "decision_summary": "Determine when in 2027 projected annualized severe-breach exposure at Schelde Procesinstallaties NV first crosses the EUR 2.40 million covenant ceiling and which 2027 quarters require external standby cover.",
   "deliverables": [
-    "kzop_2026_overhaul_selection_workbook.xlsx",
-    "kzop_2026_metrology_review_briefing.pptx"
+    "schelde_2027_covenant_forecast.json",
+    "schelde_2027_distribution_workbook.xlsx"
   ],
   "distractor_files": [
-    "polish_industrial_power_tariffs_2023_2025.csv",
-    "kzop_cullet_and_pad_inventory_2023_2025.xlsx"
+    "flanders_alloy_supplier_certificates.json",
+    "operator_pressure_vessel_certifications.xlsx",
+    "antwerp_port_cryogenic_tariff_bulletin.txt"
   ],
   "stated_inputs": [
-    "0.48",
-    "0.50",
-    "0.55",
     "2.4",
     "2.40",
-    "2.45",
-    "2.6",
-    "2.60",
-    "3.2",
-    "3.20",
-    "4.2",
-    "4.20",
-    "3",
-    "12.0",
-    "18.0",
-    "43.0",
-    "52",
-    "1000",
-    "1,000",
-    "1096",
-    "1,096",
+    "27.0",
+    "68.0",
+    "110",
+    "165",
+    "273.15",
+    "280.0",
+    "365",
+    "480",
+    "720",
+    "112,000",
+    "112000",
+    "0.112",
+    "2,500",
+    "2500",
+    "2022",
     "2023",
     "2024",
     "2025",
-    "2026"
+    "2026",
+    "2027"
   ],
   "field_terms": [
-    "optical-glass production line",
-    "annealing birefringence",
-    "grinding sub-surface crack",
-    "laser wavefront-RMS",
-    "slurry-contamination scratch",
-    "metrology overhaul",
-    "non-conformance burden"
+    "core embrittlement",
+    "mechanical seal",
+    "preventive replacement",
+    "thermal rise",
+    "ambient circulation",
+    "covenant ceiling",
+    "standby cover",
+    "eddy-current",
+    "ultrasonic attenuation"
   ],
   "sources": [
     {
-      "file": "kzop_2026_overhaul_notice.pdf",
+      "file": "SP_Covenant_2027_Specification.pdf",
       "category": "governing_document",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. internal quality notice (KZOP/QM/2025-12)",
-      "pull_date": "2025-12-15",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
+      "source": "Simulated Schelde Procesinstallaties NV technical covenant specification (SP-COV-2027)",
+      "pull_date": "2026-12-14",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
-      "file": "krakow_metrology_review_minutes_dec2025.docx",
+      "file": "engineering_operations_circular_dec2026.docx",
       "category": "narrative_memo",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. Krakow metrology review minutes",
-      "pull_date": "2025-12-18",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
+      "source": "Simulated Schelde Procesinstallaties NV Antwerp engineering operations circular (SP-OPS-2026-12)",
+      "pull_date": "2026-12-17",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
-      "file": "annealing_birefringence_blanks_2023_2025.csv",
-      "category": "metrology_log",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. annealing polariscope inspection archive (2023-2025)",
-      "pull_date": "2025-12-31",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
+      "file": "metrology_and_skid_register.sqlite",
+      "category": "database",
+      "source": "Simulated Schelde Procesinstallaties NV laboratory metrology bench, skid asset register, and firmware revision database (2022-2026)",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
-      "file": "kiln_chamber_run_sequence_2023_2025.csv",
-      "category": "process_sequence",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. annealing kiln chamber controller sequence log (2023-2025)",
-      "pull_date": "2025-12-30",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
+      "file": "field_inline_sensor_inspections_2026.csv",
+      "category": "inspection_log",
+      "source": "Simulated Schelde Procesinstallaties NV pre-campaign dual-probe inline inspection export (2026)",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
-      "file": "kiln_campaign_schedule_2026.csv",
-      "category": "operating_schedule",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. 2026 kiln campaign schedule export",
-      "pull_date": "2025-12-12",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
-    },
-    {
-      "file": "grinding_crack_runs_2023_2025.csv",
-      "category": "metrology_log",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. optical grinding sub-surface crack metrology log (2023-2025)",
-      "pull_date": "2025-12-31",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
-    },
-    {
-      "file": "slurry_lot_certificates_2023_2025.csv",
-      "category": "supplier_register",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. incoming abrasive slurry batch certificates (2023-2025)",
-      "pull_date": "2025-12-29",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
-    },
-    {
-      "file": "grinding_slurry_schedule_2026.csv",
-      "category": "operating_schedule",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. 2026 quarterly grinding and slurry allocation schedule",
-      "pull_date": "2025-12-12",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
-    },
-    {
-      "file": "wavefront_historian_events_2023_2025.csv",
-      "category": "historian_telemetry",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. cleanroom laser interferometer historian export (2023-2025)",
-      "pull_date": "2025-12-31",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
-    },
-    {
-      "file": "polishing_scratch_episodes_2023_2025.csv",
-      "category": "quality_events",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. polishing scratch quality-hold episode ledger (2023-2025)",
-      "pull_date": "2025-12-31",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
-    },
-    {
-      "file": "slurry_loop_particle_telemetry_2023_2025.csv",
-      "category": "historian_telemetry",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. shared polishing-slurry loop particle counter archive (2023-2025)",
-      "pull_date": "2025-12-31",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
-    },
-    {
-      "file": "polishing_maintenance_log_2023_2025.csv",
+      "file": "seal_replacement_lifecycle_2022_2026.csv",
       "category": "maintenance_log",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. polishing line scheduled maintenance outage register (2023-2025)",
-      "pull_date": "2025-12-31",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
+      "source": "Simulated Schelde Procesinstallaties NV mechanical seal replacement lifecycle archive (2022-2026)",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
-      "file": "polish_industrial_power_tariffs_2023_2025.csv",
-      "category": "auxiliary_commercial",
-      "source": "Simulated Polish regional industrial electricity tariff schedule (2023-2025)",
-      "pull_date": "2025-12-22",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
+      "file": "ambient_circulation_baseline_2023_2026.tsv",
+      "category": "historian_telemetry",
+      "source": "Simulated Schelde Procesinstallaties NV idle zero-load ambient circulation thermal baseline extract (2023-2026)",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
-      "file": "kzop_cullet_and_pad_inventory_2023_2025.xlsx",
+      "file": "active_thermal_telemetry_2023_2026.csv",
+      "category": "historian_telemetry",
+      "source": "Simulated Schelde Procesinstallaties NV active production outlet thermal telemetry extract (2023-2026)",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "covenant_2027_schedule.json",
+      "category": "operating_schedule",
+      "source": "Simulated Schelde Procesinstallaties NV ratified 2027 quarterly preventive replacement and campaign schedule",
+      "pull_date": "2026-12-15",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "flanders_alloy_supplier_certificates.json",
       "category": "auxiliary_commercial",
-      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. cullet recycling and polishing pad stockroom workbook (2023-2025)",
-      "pull_date": "2025-12-23",
-      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
+      "source": "Simulated European alloy mill EN 10204 Type 3.1 chemical batch certificates (2024-2026)",
+      "pull_date": "2026-12-21",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "operator_pressure_vessel_certifications.xlsx",
+      "category": "auxiliary_regulatory",
+      "source": "Simulated Schelde Procesinstallaties NV Belgian statutory pressure-vessel technician licensing roster (2026)",
+      "pull_date": "2026-12-18",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "antwerp_port_cryogenic_tariff_bulletin.txt",
+      "category": "auxiliary_commercial",
+      "source": "Simulated Antwerp chemical cluster industrial cryogenic nitrogen tariff bulletin (2026)",
+      "pull_date": "2026-12-22",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     }
   ]
 }

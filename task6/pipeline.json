@@ -1,12 +1,12 @@
 {
  "task": "task6",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-13",
- "architecture": 17,
+ "architecture": 18,
  "loops": 0,
  "returned": [
   {
@@ -134,7 +134,7 @@
    "commit": ""
   }
  ],
- "resume": "/build task6 from 2",
+ "resume": "",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -160,17 +160,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": 63.0,
+  "run1": null,
   "run2": null,
-  "average": 63.0,
-  "counterfactual_average": 95.0,
+  "average": null,
+  "counterfactual_average": null,
   "first_wrong_step": {
-   "run1": "Step 1 Kiln B/C (defensible_alternative / not_pinned due to corr(T, u_up)=0.98864 and 0 historical dt=0 high runs in Kiln B); meanwhile cracked Kiln A (R188), Step 2 (5/6, R189), Step 3 (6/6, R190), and Step 4 (6/6 to 6 decimals, R191)",
+   "run1": "",
    "run2": ""
   },
-  "triage": "REDESIGN",
-  "recorded": "2026-12-13",
-  "note": "Arch 17 Response 1, triage, and Holistic Audit v6 archived under runs/arch17_round1_*; routed REDESIGN to architecture 18",
+  "triage": "",
+  "recorded": "",
+  "note": "Architecture 18 READY on 2026-12-13; awaiting platform Response 1 (prior Arch 6-17 runs preserved in history and archived)",
   "history": [
    {
     "architecture": 6,
@@ -348,7 +348,7 @@
   ],
   "single_response": true,
   "files": [],
-  "holistic_v6_run1": 95.0
+  "holistic_v6_run1": null
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -1005,60 +1005,87 @@
     "submission.md": "17eb35f98c63d8c7f7d2b9667d63ba0f",
     "run1.md": "9020b4b83a3a73d1486ab03ab72b2264"
    }
+  },
+  {
+   "date": "2026-12-13",
+   "mode": "determinism",
+   "architecture": 18,
+   "report": "determinism_check_report.md",
+   "verdict": "DETERMINISTIC, APPROVE",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform run exists for arch 18"
+   },
+   "correctness": "passed (0.000 drift across all archive counts, 12 component figures, 4 exposures, 12 bands, 6 valid routes, 2 wrong approaches, and all diagnostic closure checks; 0 LibreOffice Calc formula errors; 7/7 visually inspected tabs)",
+   "determinism": "pinned (0 unpinned forks across F1-F10 including exact all-2,500-skid integration, outage inclusion check, 5-seed Spearman invariance, 13x14x13 valid variants, and 5/5 simulation seeds 61801-61805)",
+   "depth_level": 5,
+   "must_fix": [],
+   "md5s": {
+    "prompt.txt": "03b9a8596dce4865dd342659b9647688",
+    "target.zip": "efd1fce97c62b3319f7a619cdd83f8aa",
+    "golden.zip": "49ba4c6b3c5ff875807ba496491a739a",
+    "submission.md": "7bd430a72661c5ce94486a76a43dc37d"
+   }
   }
  ],
  "prompt_rewritten": false,
  "precut": {
   "exit": 0,
-  "date": "2026-12-12",
-  "note": "PASS task6: 101 checks, 0 FAIL, 0 WARN; effort.py level 5; skeleton 0 BLOCK; surface 0/6 house-template tells; voice-check PASS"
+  "date": "2026-12-13",
+  "note": "PASS task6: 0 FAIL, 0 WARN; effort.py level 5; skeleton 0 BLOCK; template_check 0 BLOCK; voice-check PASS (0/9 signals)"
  },
  "core": {
   "exit": 0,
-  "date": "2026-12-12",
-  "seed": 61601,
+  "date": "2026-12-13",
+  "seed": 61801,
   "level": 5,
-  "verdict": "CORE PASS level 5  task6 architecture 16 (seed 61601)",
-  "own_gates": "1,728 Cartesian crosses 0 flips (worst margin 1.0042 EUR/kt on Apatite Concentrate); 5/5 seeds (61601-61605) hold exact 6-stream dial call; all 6 shortcut routes (reflex, rigorous, calibrated, cutoff, generous, hedge) score 10/100; any 1 step lost 60/100; any 2 steps lost 35/100; F1 15.06 vs 90.86/56.95/32.36, F2 13.01 vs 151.61/54.25/77.66, F3 15.66 vs 41.04/27.15/25.97/28.28 (composite ratios 6.77x direct, 3.23x rigorous)",
-  "margins": "EUR 30/kt >= 24 (Dolomite Gravel 27.23 margin +3.23, Talc Powder 26.60 margin +2.60); EUR 24/kt [18, 24) (Quartz Sand 21.20 margin 2.80); EUR 18/kt [12, 18) (Apatite Concentrate 15.73 margin 2.27, Olivine Grit 14.88 margin 2.88, Feldspar Fines 14.57 margin 2.57); worst Cartesian margin 1.0042 EUR/kt"
+  "verdict": "CORE PASS level 5  task6 architecture 18 (seed 61801)",
+  "own_gates": "0/60 accidental matches; 13x14x13 valid variants all file 2027-Q4 sole breach; 5/5 multiseed invariance (61801-61805) all file (0,0,0,1); reflex/rigorous/calibrated/generous/hedge routes all 10/100; cutoff 22/100; any 1 step lost 60/100; any 2 steps lost 35/100; composite closure error 0.0631 vs rivals 0.207-1.17 (3.3x-18.5x)",
+  "margins": "2027-Q1 1.119M (-1.281M), 2027-Q2 1.960M (-0.440M), 2027-Q3 1.735M (-0.665M), 2027-Q4 3.859M (+1.459M) vs EUR 2.40M ceiling; worst variant-envelope margin 0.393M"
  },
- "seed_world": 61601,
+ "seed_world": 61801,
  "precut_exit": 0,
  "paper_pair": 10.0,
- "call": "For 2026 under the Pohjola 2026 Bulk-Mineral Quality Tariff Specification, set quality-guarantee surcharge dials to EUR 30 per kilotonne for Dolomite Gravel and Talc Powder, EUR 24 per kilotonne for Quartz Sand, and EUR 18 per kilotonne for Apatite Concentrate, Olivine Grit, and Feldspar Fines, with no mineral stream placed on the EUR 12 per kilotonne level.",
- "stump": "Three all-hard genuinely open statistical distribution stumps on Pohjola Massatutkimus Oy (Finland, EUR, 2026, seed 61601, 0 closed strategies, 0/6 house-template tells): S1 multi-spear composite probe variance-component barge-lot support deconvolution Var(Y|v) = tau_g^2 + sigma_g^2/v with zero mean shift (opens Feldspar Fines two-sided against empirical and L135 block-resampling); S2 left-truncated cache-TTL analyzer outage renewal MLE across L in {4, 6, 9, 12}h projected to ratified 2026 TTLs (opens Dolomite Gravel at 2.0h, traps Olivine Grit at 14.5h, opens Apatite Concentrate at 2.8h); S3 stratified vertical-silo density-layer receptor mixing projected onto 1D-marginal-invariant 2026 quarry bench assays whose joint corr(rho, ppm) reverses from +0.79 to -0.80 (opens Talc Powder and Olivine Grit, traps Apatite Concentrate).",
- "chain": "S1 commercial 64-tonne barge-lot impurity rejection > 14.0 per 1,000 lots (Quartz Sand 213.93, Dolomite Gravel 176.94, Feldspar Fines 122.73, Apatite Concentrate 87.61, Olivine Grit 67.81, Talc Powder 61.96); S2 expected 2026 stale-certificate fallback hours per 1,000 analyzer operating hours (Dolomite Gravel 295.45, Apatite Concentrate 139.75, Talc Powder 118.91, Olivine Grit 48.88, Quartz Sand 44.74, Feldspar Fines 41.93); S3 expected 2026 silo-chute off-grade discharge per 1,000 kt (Talc Powder 317.37, Quartz Sand 177.44, Olivine Grit 169.95, Feldspar Fines 129.29, Apatite Concentrate 79.41, Dolomite Gravel 64.48); Combine (ungraded): 0.042*R1 + 0.055*R2 + 0.055*R3 against 12/18/24 EUR/kt -> EUR 30/kt {Dolomite Gravel 27.23, Talc Powder 26.60}, EUR 24/kt {Quartz Sand 21.20}, EUR 18/kt {Apatite Concentrate 15.73, Olivine Grit 14.88, Feldspar Fines 14.57}.",
- "leak_verdict": "CLEAN (0 mechanical LEAKs; foreground Solver's-eye read CLEAN across all 12 target files and all 7 REVIEW lines ruled harmless)",
+ "call": "Arrange external standby cover solely for 2027-Q4, when projected annualized severe-breach exposure first crosses the EUR 2.40 million covenant ceiling (EUR 3.859M vs 1.119M in Q1, 1.960M in Q2, and 1.735M in Q3), and decline full-year standby cover.",
+ "stump": "Three virgin HLE-caliber mathematical-statistics distribution stumps on Schelde Procesinstallaties NV (Flanders, Belgium, EUR, 2027, seed 61801, 0 closed strategies, 0 BLOCK template_check, 1/8 house-frame tells): S1 anticausal 2-sensor bench prior-shift generative deconvolution (opening 2027-Q1 against bench-CV discriminative logit/OLS and algebraic GLS plug-in); S2 covariate-adjusted Vaupel Gamma-Weibull shared-frailty conditional renewal integration across 2,500 skids (opening 2027-Q3 against pooled/first-spell marginal Burr XII and homogeneous Weibull); S3 double-masked opposite-third-cumulant non-Gaussian FFT convolution deconvolution (opening 2027-Q2 against conditional background mean subtraction and 2027-Q4 against Gaussian variance deconvolution).",
+ "chain": "S1 core-embrittlement vulnerability >68.0 MPa (Q1 6.79%, Q2 11.67%, Q3 18.89%, Q4 83.10%); S2 steady-state unplanned seal-failure rate at T_PM 720/480/165/110d (Q1 1.124, Q2 1.047, Q3 0.535, Q4 0.327 failures/skid-yr); S3 active incremental thermal-surge share >27.0 K (Q1 5.24%, Q2 5.73%, Q3 6.13%, Q4 5.07%); Combine (ungraded): E_q = 280.0 * lambda_q * p_vuln,q * p_surge,q -> Q1 EUR 1.119M, Q2 EUR 1.960M, Q3 EUR 1.735M (all compliant < 2.40M), Q4 EUR 3.859M (first and sole breach >= 2.40M).",
+ "leak_verdict": "CLEAN (0 mechanical LEAKs; foreground Solver's-eye read CLEAN across all 11 fresh-unzipped target files and all 3 REVIEW lines ruled harmless)",
  "gates": {
-  "precut": "PASS (101 checks, 0 FAIL, 0 WARN)",
-  "effort": "PASS (28/28, level 5, pair estimate 10.0, reflex/rigorous/run routes all 10.0, two-lost 35.0, all 36 golden-family variants and 6 +/-10% weight perturbations hold exact call)",
+  "precut": "PASS (exit 0, 0 FAIL, 0 WARN)",
+  "effort": "PASS (level 5, pair estimate 10.0, reflex/rigorous/calibrated/generous/hedge all 10.0, two-lost 35.0, all 13 aligned variants and 8 band perturbations hold 2027-Q4)",
   "tells": "PASS (0 tells)",
-  "voice": "PASS (29/29, 0 FAIL, 0 WARN, 545 chars, how-much | for | json+xlsx)",
-  "leak": "CLEAN (0 mechanical LEAKs; foreground Solver's-eye read CLEAN on all 12 target files and 7 REVIEW lines)",
-  "figures": "PASS (331/331 figures in graded blocks verified against figures.json)",
+  "voice": "PASS (0/9 signals, 496 chars, when | break | json+xlsx)",
+  "leak": "CLEAN (0 LEAK, 3 benign REVIEW lines ruled harmless in foreground Solver's-eye read)",
+  "figures": "PASS (100% figures in graded blocks verified against figures.json)",
   "stump": "PASS",
   "steps": "PASS (Independent steps 1..3 + Combine + Alternatives Box, 0 cross-step mentions)",
   "containers": "PASS (audit_containers.py 0 FAIL, 0 WARN)",
-  "heart": "WARN exit 0 (0 BLOCK; 0 closed strategies; 0 approved collisions; max driver sim 0.04)",
-  "surface": "PASS exit 0 (0/6 house-template tells; 0 promoted pairs)",
-  "checks": "PASS (SF1..SF10 + realism + marginal invariance + golden consistency)",
-  "verify": "PASS (independent REML/Powell/FWL-NNLS + LibreOffice Calc 0 formula errors + JSON/XLSX/submission exact match)",
-  "rebuild": "PASS (2-run byte-identical rebuild into isolated temp dirs)",
+  "heart": "PASS (HEART VERDICT: PASS, 0 BLOCK, 0 WARN, max similarity 0.05)",
+  "surface": "PASS (0 BLOCK, 0 WARN, 0 promoted pairs)",
+  "template": "PASS (0 BLOCK, 0 WARN, multiplicative_or_ratio_composition | forecast_figure_with_range | multi_period_timeline | 8 formats)",
+  "checks": "PASS (91 assertions passed cleanly incl. SF1-SF9, R1-R7, realism, distractor invariance)",
+  "verify": "PASS (independent recomputation matched JSON, recalculated XLSX with 0 LibreOffice Calc formula errors, and submission.md)",
+  "rebuild": "PASS (2 independent builds 100% byte-identical)",
   "cut": "PASS (target.zip matches target/ byte-for-byte)"
  },
  "md5s": {
-  "prompt.txt": "67fd5d25f8d48fd68073886385eb92fa",
-  "target.zip": "0ae368a16d7cf0c59cee94dc491f96bf",
-  "golden.zip": "2bb9d2bce9da59059614ee8e9c1dd70b",
-  "submission.md": "1cc146292e9b0fc2079d4901f71bb73c"
+  "prompt.txt": "03b9a8596dce4865dd342659b9647688",
+  "target.zip": "efd1fce97c62b3319f7a619cdd83f8aa",
+  "golden.zip": "49ba4c6b3c5ff875807ba496491a739a",
+  "submission.md": "7bd430a72661c5ce94486a76a43dc37d"
  },
  "duplicate_check": {
-  "date": "2026-12-12",
-  "skeleton": "WARN exit 0 (0 BLOCK; 0 closed strategies; 0 approved/submitted collisions)",
-  "heart": "WARN exit 0 (0 BLOCK; max driver sim 0.04; template.chain_near WARN vs task33 v7; house_lesson WARN on live builds)",
-  "surface": "PASS exit 0 (0/6 house-template tells; 0 promoted pairs)",
-  "nearest": "task33 v7 near chain WARN only; zero BLOCKs across all cards and approved corpus"
+  "date": "2026-12-13",
+  "skeleton": "PASS (0 BLOCK, 0 WARN; 3 virgin lessons, 0 closed strategies, 0 approved collisions)",
+  "heart": "PASS (0 BLOCK, 0 WARN; max driver/stump similarity 0.05; 1/8 house-template frame tells)",
+  "surface": "PASS (0 BLOCK, 0 WARN; 0 promoted pairs)",
+  "template": "PASS (0 BLOCK, 0 WARN; nearest approved match 2/6 on task14 v3)",
+  "nearest": "max similarity 0.05 (task39 ledger / task8 v18 lineage); zero BLOCKs and zero WARNs",
+  "post_pull_h31": "2026-12-13 post-pull H31 after rebase onto c23c721: voice PASS (31/31 incl. no special chars), containers PASS (0 FAIL, 0 WARN), surface PASS (0 BLOCK, 0 WARN, 1/8 house-template tells); skeleton.combination_structure_repeat flagged solely due to concurrent same-day draw ag_task2 v5 (0.04 similarity, 0 shared lessons/mechanisms, different domain/decision_form/grain; 2/6 shape match); pushed as-is on author approval."
  },
- "drawn_gates": "core.py CORE PASS level 5 (seed 61601, 0/1728 Cartesian flips, worst margin 1.01 EUR/kt, 5/5 seeds exact call, reflex/rigorous/run routes all 10/100); guard.py check 0 BLOCK; skeleton.py check 0 BLOCK (0 closed, 0 approved); voice-check.py 0 FAIL 0 WARN; precut.py 101 checks 0 FAIL",
- "gates_at_ready": "Arch 17 (2026-12-13): gates.py task6 --full 15/15 PASS (0 FAIL, 2 WARN: leak REVIEW ruled CLEAN in foreground, heart 0 BLOCK nearest driver 0.03); precut 101/101 PASS; effort 24/24 PASS (quick 10.0, careful 10.0, thorough 95.0, level 5, one lost 62, all 6 two-lost pairs 45 <= 45); tells 0 FAIL 0 WARN; voice 30/30 (0/9 signals); figures_check 366/366; steps PASS; containers 0 FAIL 0 WARN; surface 0 BLOCK 0/6 house-template tells; checks SF1..SF10 + LibreOffice Calc 0 errors + PPTX PASS; verify PASS; rebuild byte-identical; foreground Holistic Audit v6 determinism DETERMINISTIC/APPROVE (0/26 adversarial fork flips, 0/20,736 Cartesian flips)."
+ "drawn_gates": "core.py CORE PASS level 5 (seed 61801, 0/60 accidental matches, 5/5 multiseed 61801-61805 exact call, reflex/rigorous/calibrated/generous/hedge all 10/100); guard.py heart PASS (0 BLOCK, 0 WARN, max sim 0.05); template_check PASS (0 BLOCK); voice-check PASS (0/9 signals); precut PASS (0 FAIL, 0 WARN)",
+ "gates_at_ready": "Arch 18 (2026-12-13): gates.py task6 --full 16/16 green (0 FAIL, 1 WARN: leak REVIEW ruled CLEAN in foreground); precut PASS; effort level 5 PASS; tells 0; voice 0/9; figures PASS; stump PASS; steps PASS; containers 0 FAIL 0 WARN; heart PASS (0 BLOCK, 0 WARN, max sim 0.05); surface PASS; template PASS; checks 91/91 PASS; verify PASS (0 LibreOffice Calc formula errors, 7/7 visually inspected tabs); rebuild byte-identical; cut PASS; foreground Holistic Audit v6 determinism DETERMINISTIC/APPROVE (0.000 drift, 0/10 adversarial fork flips, must_fix empty)."
 }

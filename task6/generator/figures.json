@@ -1,1528 +1,925 @@
 {
   "task": "task6",
-  "architecture": 17,
-  "seed": 61701,
-  "as_of": "2025-12-31",
-  "plan_year": 2026,
-  "organization": "Krakowskie Zaklady Optyki Precyzyjnej S.A.",
-  "currency": "PLN",
-  "weights": {
-    "W1": 0.48,
-    "W2": 0.55,
-    "W3": 0.5,
-    "W4": 0.48
+  "architecture": 18,
+  "organization": "Schelde Procesinstallaties NV",
+  "as_of": "2026-12-31",
+  "plan_year": 2027,
+  "ceiling_eur_m": 2.4,
+  "scale_eur_m": 280.0,
+  "contract_constants": {
+    "c1_mpa": 68.0,
+    "tau_k": 27.0,
+    "n_fleet": 2500,
+    "c_event_eur": 112000,
+    "h_days": 1825,
+    "fw32_divisor": 10.0,
+    "gen1_offset_k": 273.15,
+    "gl_nodes": 28,
+    "frailty_quantiles": 400,
+    "fft_dx_k": 0.25,
+    "fft_bw_k": 0.4
   },
-  "ceilings": {
-    "C1_biref_nm_cm": 18.0,
-    "C2_crack_um": 12.0,
-    "C3_wave_nm": 43.0,
-    "C3_consec_hrs": 3
-  },
-  "winner": "Wroclaw Silica",
-  "runner_up": "Tarnow Flint",
-  "winner_margin_pln_k": 35.6317,
-  "ordered_lines": [
-    "Wroclaw Silica",
-    "Tarnow Flint",
-    "Gdansk Fluorite",
-    "Krakow Crown",
-    "Poznan Barium",
-    "Lublin Zinc"
+  "first_breach_quarter": "2027-Q4",
+  "standby_cover_quarters": [
+    "2027-Q4"
   ],
-  "recommendation_text": "Assign KZOP's sole 2026 precision-metrology overhaul slot to Wroclaw Silica (projected 2026 non-conformance burden 530.79 PLN k per 1,000 finished blanks, +35.63 PLN k above runner-up Tarnow Flint at 495.16 PLN k); retain Tarnow Flint, Gdansk Fluorite, Krakow Crown, Poznan Barium, Lublin Zinc on standard 2026 preventive calibration.",
-  "audit": {
-    "kiln_seq": {
-      "raw": 960,
-      "dups": 24,
-      "clean": 936
+  "compliant_quarters": [
+    "2027-Q1",
+    "2027-Q2",
+    "2027-Q3"
+  ],
+  "archive_audit": {
+    "bench_rows": 3184,
+    "skid_count": 2500,
+    "field_rows": 40158,
+    "field_fw32_rows": 20214,
+    "seal_spells": 16292,
+    "seal_failures": 13792,
+    "idle_rows": 29925,
+    "active_raw_rows": 41143,
+    "active_outage_excluded": 947,
+    "active_operating_rows": 40196,
+    "active_gen1_conformed": 12194,
+    "field_by_quarter": {
+      "2027-Q1": 9842,
+      "2027-Q2": 10217,
+      "2027-Q3": 9935,
+      "2027-Q4": 10164
     },
-    "biref_blanks": {
-      "raw": 28320,
-      "dups": 240,
-      "clean": 28080
+    "idle_by_quarter": {
+      "2027-Q1": 7418,
+      "2027-Q2": 7634,
+      "2027-Q3": 7291,
+      "2027-Q4": 7582
     },
-    "kiln_sched_2026": {
-      "raw": 624,
-      "ratified": 312,
-      "preliminary": 312
+    "active_by_quarter": {
+      "2027-Q1": 9914,
+      "2027-Q2": 10328,
+      "2027-Q3": 9765,
+      "2027-Q4": 10189
     },
-    "slurry_certs": {
-      "raw": 228,
-      "dups": 0,
-      "clean": 228
-    },
-    "crack_runs": {
-      "raw": 22110,
-      "dups": 210,
-      "clean": 21900
-    },
-    "grind_sched_2026": {
-      "raw": 48,
-      "ratified": 24,
-      "preliminary": 24
-    },
-    "wavefront_events": {
-      "raw": 27853,
-      "dups": 260,
-      "clean": 27593
-    },
-    "scratch_episodes": {
-      "raw": 396,
-      "dups": 15,
-      "clean": 381
-    },
-    "particle_telemetry": {
-      "raw": 79252,
-      "dups": 340,
-      "clean": 78912
-    },
-    "maintenance_log": {
-      "raw": 374,
-      "dups": 0,
-      "clean": 374
+    "skids_by_site": {
+      "Antwerp": 742,
+      "Ghent": 681,
+      "Leuven": 563,
+      "Mechelen": 514
     }
   },
-  "lines": {
-    "Wroclaw Silica": {
-      "rank": 1,
-      "site": "Wroclaw",
-      "glass": "FS9P Fused Silica",
-      "chamber": "Kiln A",
-      "plan_k_2026": 4.2,
-      "M1": 212.8808,
-      "M2": 432.1001,
-      "M3": 166.5989,
-      "M4": 224.2849,
-      "C1_pln_k": 102.1828,
-      "C2_pln_k": 237.655,
-      "C3_pln_k": 83.2995,
-      "C4_pln_k": 107.6568,
-      "B_pln_k": 530.794,
-      "gap_vs_winner_pln_k": 0.0,
-      "recommendation": "OVERHAUL_2026"
-    },
-    "Tarnow Flint": {
-      "rank": 2,
-      "site": "Tarnow",
-      "glass": "LF4P Lanthanum Flint",
-      "chamber": "Kiln B",
-      "plan_k_2026": 3.2,
-      "M1": 19.5298,
-      "M2": 604.1408,
-      "M3": 96.5331,
-      "M4": 219.2583,
-      "C1_pln_k": 9.3743,
-      "C2_pln_k": 332.2775,
-      "C3_pln_k": 48.2665,
-      "C4_pln_k": 105.244,
-      "B_pln_k": 495.1623,
-      "gap_vs_winner_pln_k": -35.6317,
-      "recommendation": "RETAIN_STANDARD"
-    },
-    "Gdansk Fluorite": {
-      "rank": 3,
-      "site": "Gdansk",
-      "glass": "FC2P Fluorite Crown",
-      "chamber": "Kiln B",
-      "plan_k_2026": 2.45,
-      "M1": 102.9139,
-      "M2": 377.8885,
-      "M3": 56.5457,
-      "M4": 403.351,
-      "C1_pln_k": 49.3987,
-      "C2_pln_k": 207.8387,
-      "C3_pln_k": 28.2728,
-      "C4_pln_k": 193.6085,
-      "B_pln_k": 479.1187,
-      "gap_vs_winner_pln_k": -51.6754,
-      "recommendation": "RETAIN_STANDARD"
-    },
-    "Krakow Crown": {
-      "rank": 4,
-      "site": "Krakow-Czyzyny",
-      "glass": "BK7P Borosilicate Crown",
-      "chamber": "Kiln A",
-      "plan_k_2026": 2.6,
-      "M1": 43.7504,
-      "M2": 340.1368,
-      "M3": 199.8762,
-      "M4": 344.3705,
-      "C1_pln_k": 21.0002,
-      "C2_pln_k": 187.0753,
-      "C3_pln_k": 99.9381,
-      "C4_pln_k": 165.2978,
-      "B_pln_k": 473.3114,
-      "gap_vs_winner_pln_k": -57.4826,
-      "recommendation": "RETAIN_STANDARD"
-    },
-    "Poznan Barium": {
-      "rank": 5,
-      "site": "Poznan",
-      "glass": "BF6P Heavy Barium Flint",
-      "chamber": "Kiln C",
-      "plan_k_2026": 2.4,
-      "M1": 27.9167,
-      "M2": 333.3199,
-      "M3": 176.112,
-      "M4": 301.0778,
-      "C1_pln_k": 13.4,
-      "C2_pln_k": 183.326,
-      "C3_pln_k": 88.056,
-      "C4_pln_k": 144.5173,
-      "B_pln_k": 429.2993,
-      "gap_vs_winner_pln_k": -101.4947,
-      "recommendation": "RETAIN_STANDARD"
-    },
-    "Lublin Zinc": {
-      "rank": 6,
-      "site": "Lublin",
-      "glass": "ZC5P Zinc Crown",
-      "chamber": "Kiln C",
-      "plan_k_2026": 4.2,
-      "M1": 0.6153,
-      "M2": 33.3217,
-      "M3": 45.7293,
-      "M4": 82.2603,
-      "C1_pln_k": 0.2953,
-      "C2_pln_k": 18.3269,
-      "C3_pln_k": 22.8646,
-      "C4_pln_k": 39.485,
-      "B_pln_k": 80.9718,
-      "gap_vs_winner_pln_k": -449.8222,
-      "recommendation": "RETAIN_STANDARD"
-    }
+  "pm_schedule_days": {
+    "2027-Q1": 720.0,
+    "2027-Q2": 480.0,
+    "2027-Q3": 165.0,
+    "2027-Q4": 110.0
   },
-  "step1": {
-    "golden": {
-      "Krakow Crown": 43.7504,
-      "Tarnow Flint": 19.5298,
-      "Wroclaw Silica": 212.8808,
-      "Gdansk Fluorite": 102.9139,
-      "Poznan Barium": 27.9167,
-      "Lublin Zinc": 0.6153
-    },
-    "bands": {
-      "Krakow Crown": [
-        38.0053,
-        49.4955
-      ],
-      "Tarnow Flint": [
-        16.9092,
-        22.1504
-      ],
-      "Wroclaw Silica": [
-        197.7905,
-        227.9711
-      ],
-      "Gdansk Fluorite": [
-        96.4708,
-        109.3569
-      ],
-      "Poznan Barium": [
-        23.4706,
-        32.3629
-      ],
-      "Lublin Zinc": [
-        0.0,
-        1.6432
-      ]
-    },
-    "params": {
-      "Krakow Crown": {
-        "mu0": 12.0361,
-        "alpha_T": 0.02537,
-        "alpha_D": -0.10822,
-        "beta_up": 0.03727,
-        "sig0": 1.4482,
-        "phi_dn": 0.008646,
-        "pooled_sd": 3.5255,
-        "beta_dn_tstat": 1.294,
-        "corr_exc_dt": -0.1502,
-        "n_blanks": 4680
-      },
-      "Tarnow Flint": {
-        "mu0": 12.7513,
-        "alpha_T": 0.02033,
-        "alpha_D": -0.09057,
-        "beta_up": 0.04218,
-        "sig0": 1.6434,
-        "phi_dn": 0.005245,
-        "pooled_sd": 2.2801,
-        "beta_dn_tstat": 0.343,
-        "corr_exc_dt": -0.0232,
-        "n_blanks": 4680
-      },
-      "Wroclaw Silica": {
-        "mu0": 13.8882,
-        "alpha_T": 0.0553,
-        "alpha_D": -0.07106,
-        "beta_up": 0.01642,
-        "sig0": 1.4607,
-        "phi_dn": 0.008625,
-        "pooled_sd": 2.5278,
-        "beta_dn_tstat": 1.614,
-        "corr_exc_dt": -0.4286,
-        "n_blanks": 4680
-      },
-      "Gdansk Fluorite": {
-        "mu0": 15.6072,
-        "alpha_T": 0.0212,
-        "alpha_D": -0.12465,
-        "beta_up": 0.03818,
-        "sig0": 1.6356,
-        "phi_dn": 0.00554,
-        "pooled_sd": 2.3117,
-        "beta_dn_tstat": 0.583,
-        "corr_exc_dt": 0.1901,
-        "n_blanks": 4680
-      },
-      "Poznan Barium": {
-        "mu0": 13.0518,
-        "alpha_T": 0.02054,
-        "alpha_D": -0.11059,
-        "beta_up": 0.0424,
-        "sig0": 1.6557,
-        "phi_dn": 0.005109,
-        "pooled_sd": 2.2791,
-        "beta_dn_tstat": 1.049,
-        "corr_exc_dt": -0.0167,
-        "n_blanks": 4680
-      },
-      "Lublin Zinc": {
-        "mu0": 12.322,
-        "alpha_T": 0.03414,
-        "alpha_D": -0.1014,
-        "beta_up": 0.0216,
-        "sig0": 1.5335,
-        "phi_dn": 0.005005,
-        "pooled_sd": 2.183,
-        "beta_dn_tstat": -2.438,
-        "corr_exc_dt": -0.0708,
-        "n_blanks": 4680
-      }
-    },
-    "variants": {
-      "v01_free_beta_dn_mle": {
-        "Krakow Crown": 43.8044,
-        "Tarnow Flint": 19.6471,
-        "Wroclaw Silica": 219.2006,
-        "Gdansk Fluorite": 101.4376,
-        "Poznan Barium": 28.062,
-        "Lublin Zinc": 0.5374
-      },
-      "v02_both_var_terms_mle": {
-        "Krakow Crown": 43.9767,
-        "Tarnow Flint": 19.5127,
-        "Wroclaw Silica": 212.8697,
-        "Gdansk Fluorite": 102.6251,
-        "Poznan Barium": 27.9063,
-        "Lublin Zinc": 0.6005
-      },
-      "v03_full_free_asym_mle": {
-        "Krakow Crown": 44.0249,
-        "Tarnow Flint": 19.6378,
-        "Wroclaw Silica": 219.2007,
-        "Gdansk Fluorite": 101.6737,
-        "Poznan Barium": 28.062,
-        "Lublin Zinc": 0.5263
-      },
-      "v04_pooled_Td_mle": {
-        "Krakow Crown": 43.6588,
-        "Tarnow Flint": 19.5573,
-        "Wroclaw Silica": 212.0286,
-        "Gdansk Fluorite": 108.5165,
-        "Poznan Barium": 28.0018,
-        "Lublin Zinc": 0.3593
-      },
-      "v05_wls_e2": {
-        "Krakow Crown": 43.8383,
-        "Tarnow Flint": 19.5185,
-        "Wroclaw Silica": 213.1529,
-        "Gdansk Fluorite": 102.583,
-        "Poznan Barium": 27.9294,
-        "Lublin Zinc": 0.6285
-      },
-      "v06_wls_e2_both": {
-        "Krakow Crown": 44.3876,
-        "Tarnow Flint": 19.5022,
-        "Wroclaw Silica": 213.1907,
-        "Gdansk Fluorite": 101.6907,
-        "Poznan Barium": 31.7829,
-        "Lublin Zinc": 0.7689
-      },
-      "v07_gamma_glm_var": {
-        "Krakow Crown": 43.7447,
-        "Tarnow Flint": 19.5258,
-        "Wroclaw Silica": 212.8739,
-        "Gdansk Fluorite": 102.9412,
-        "Poznan Barium": 27.9174,
-        "Lublin Zinc": 0.6179
-      },
-      "v08_gamlss_log_var": {
-        "Krakow Crown": 42.8818,
-        "Tarnow Flint": 18.9323,
-        "Wroclaw Silica": 199.7588,
-        "Gdansk Fluorite": 102.8232,
-        "Poznan Barium": 27.5932,
-        "Lublin Zinc": 0.613
-      },
-      "v09_run_var_ols": {
-        "Krakow Crown": 48.7461,
-        "Tarnow Flint": 19.721,
-        "Wroclaw Silica": 212.4341,
-        "Gdansk Fluorite": 101.0181,
-        "Poznan Barium": 28.6826,
-        "Lublin Zinc": 1.3872
-      },
-      "v10_huber_wls": {
-        "Krakow Crown": 43.8367,
-        "Tarnow Flint": 19.5185,
-        "Wroclaw Silica": 213.1527,
-        "Gdansk Fluorite": 102.5822,
-        "Poznan Barium": 27.9295,
-        "Lublin Zinc": 0.6262
-      },
-      "v11_student_t18": {
-        "Krakow Crown": 44.5085,
-        "Tarnow Flint": 21.8086,
-        "Wroclaw Silica": 207.2609,
-        "Gdansk Fluorite": 102.0453,
-        "Poznan Barium": 29.7213,
-        "Lublin Zinc": 1.5091
-      },
-      "v12_empirical_std_resid": {
-        "Krakow Crown": 42.3693,
-        "Tarnow Flint": 19.6417,
-        "Wroclaw Silica": 209.8044,
-        "Gdansk Fluorite": 102.3751,
-        "Poznan Barium": 26.9436,
-        "Lublin Zinc": 0.4972
-      }
-    },
-    "shortcuts": {
-      "direct_homosked_TD": {
-        "Krakow Crown": 236.7284,
-        "Tarnow Flint": 38.0707,
-        "Wroclaw Silica": 40.6647,
-        "Gdansk Fluorite": 266.6306,
-        "Poznan Barium": 49.5054,
-        "Lublin Zinc": 17.8111
-      },
-      "piecewise_mean_homosked": {
-        "Krakow Crown": 244.7679,
-        "Tarnow Flint": 36.895,
-        "Wroclaw Silica": 45.3755,
-        "Gdansk Fluorite": 182.0567,
-        "Poznan Barium": 47.9373,
-        "Lublin Zinc": 12.9139
-      },
-      "symmetric_abs_dT_var": {
-        "Krakow Crown": 259.4601,
-        "Tarnow Flint": 31.5585,
-        "Wroclaw Silica": 214.5207,
-        "Gdansk Fluorite": 92.0742,
-        "Poznan Barium": 42.4347,
-        "Lublin Zinc": 1.8748
-      },
-      "within_line_lag": {
-        "Krakow Crown": 41.0114,
-        "Tarnow Flint": 20.2563,
-        "Wroclaw Silica": 35.7834,
-        "Gdansk Fluorite": 256.9076,
-        "Poznan Barium": 28.6753,
-        "Lublin Zinc": 7.6199
-      },
-      "linear_dT_logit": {
-        "Krakow Crown": 40.5944,
-        "Tarnow Flint": 24.7095,
-        "Wroclaw Silica": 196.6458,
-        "Gdansk Fluorite": 329.9265,
-        "Poznan Barium": 30.3647,
-        "Lublin Zinc": 7.6937
-      }
-    },
-    "f1": {
-      "golden_rmse": 15.6107,
-      "homoskedastic_rmse": 71.7296,
-      "symmetric_var_rmse": 66.9617,
-      "within_line_rmse": 38.6221
-    }
+  "step1_golden_pct": {
+    "2027-Q1": 6.79,
+    "2027-Q2": 11.67,
+    "2027-Q3": 18.89,
+    "2027-Q4": 83.1
   },
-  "step2": {
-    "golden": {
-      "Krakow Crown": 340.1368,
-      "Tarnow Flint": 604.1408,
-      "Wroclaw Silica": 432.1001,
-      "Gdansk Fluorite": 377.8885,
-      "Poznan Barium": 333.3199,
-      "Lublin Zinc": 33.3217
-    },
-    "bands": {
-      "Krakow Crown": [
-        321.4726,
-        358.8011
-      ],
-      "Tarnow Flint": [
-        579.4196,
-        628.8621
-      ],
-      "Wroclaw Silica": [
-        398.5843,
-        465.6158
-      ],
-      "Gdansk Fluorite": [
-        363.1443,
-        392.6326
-      ],
-      "Poznan Barium": [
-        319.4838,
-        347.156
-      ],
-      "Lublin Zinc": [
-        28.3941,
-        38.2493
-      ]
-    },
-    "params": {
-      "Krakow Crown": {
-        "a0": 1.6122,
-        "alpha_f": 0.08144,
-        "alpha_v": 0.01941,
-        "sig_duc": 0.2221,
-        "mu_brit": 4.2563,
-        "kappa_exc": 0.2836,
-        "sig_brit": 0.7252,
-        "n_ductile": 1907,
-        "n_crossing": 1743
-      },
-      "Tarnow Flint": {
-        "a0": 1.4591,
-        "alpha_f": 0.07976,
-        "alpha_v": 0.01646,
-        "sig_duc": 0.2227,
-        "mu_brit": 2.4159,
-        "kappa_exc": 0.1925,
-        "sig_brit": 0.5981,
-        "n_ductile": 1938,
-        "n_crossing": 1712
-      },
-      "Wroclaw Silica": {
-        "a0": 1.4668,
-        "alpha_f": 0.07961,
-        "alpha_v": 0.01903,
-        "sig_duc": 0.2118,
-        "mu_brit": 6.33,
-        "kappa_exc": 0.4953,
-        "sig_brit": 0.7591,
-        "n_ductile": 1934,
-        "n_crossing": 1716
-      },
-      "Gdansk Fluorite": {
-        "a0": 1.6711,
-        "alpha_f": 0.07893,
-        "alpha_v": 0.01841,
-        "sig_duc": 0.2261,
-        "mu_brit": 4.1978,
-        "kappa_exc": 0.3189,
-        "sig_brit": 0.5666,
-        "n_ductile": 1927,
-        "n_crossing": 1723
-      },
-      "Poznan Barium": {
-        "a0": 1.6281,
-        "alpha_f": 0.07776,
-        "alpha_v": 0.02047,
-        "sig_duc": 0.2237,
-        "mu_brit": 4.1618,
-        "kappa_exc": 0.2897,
-        "sig_brit": 0.6358,
-        "n_ductile": 1931,
-        "n_crossing": 1719
-      },
-      "Lublin Zinc": {
-        "a0": 1.4729,
-        "alpha_f": 0.07961,
-        "alpha_v": 0.01458,
-        "sig_duc": 0.2179,
-        "mu_brit": 3.5574,
-        "kappa_exc": 0.2471,
-        "sig_brit": 0.7332,
-        "n_ductile": 1887,
-        "n_crossing": 1763
-      }
-    },
-    "variants": {
-      "v01_wls_mom_conv": {
-        "Krakow Crown": 340.0568,
-        "Tarnow Flint": 605.6148,
-        "Wroclaw Silica": 422.1998,
-        "Gdansk Fluorite": 377.7635,
-        "Poznan Barium": 334.0572,
-        "Lublin Zinc": 36.4054
-      },
-      "v02_gamma_brittle": {
-        "Krakow Crown": 339.7675,
-        "Tarnow Flint": 605.1626,
-        "Wroclaw Silica": 420.3325,
-        "Gdansk Fluorite": 377.5528,
-        "Poznan Barium": 333.4689,
-        "Lublin Zinc": 37.2637
-      },
-      "v03_lognormal_brittle": {
-        "Krakow Crown": 339.6242,
-        "Tarnow Flint": 605.0173,
-        "Wroclaw Silica": 419.3312,
-        "Gdansk Fluorite": 377.457,
-        "Poznan Barium": 333.1887,
-        "Lublin Zinc": 37.6065
-      },
-      "v04_emp_duc_conv": {
-        "Krakow Crown": 341.6075,
-        "Tarnow Flint": 600.6393,
-        "Wroclaw Silica": 420.0145,
-        "Gdansk Fluorite": 379.1904,
-        "Poznan Barium": 336.9384,
-        "Lublin Zinc": 36.9361
-      },
-      "v05_mc_40k_conv": {
-        "Krakow Crown": 339.3062,
-        "Tarnow Flint": 607.5187,
-        "Wroclaw Silica": 422.95,
-        "Gdansk Fluorite": 377.4062,
-        "Poznan Barium": 333.3438,
-        "Lublin Zinc": 37.15
-      },
-      "v06_huber_add": {
-        "Krakow Crown": 323.9071,
-        "Tarnow Flint": 582.6441,
-        "Wroclaw Silica": 402.956,
-        "Gdansk Fluorite": 365.0674,
-        "Poznan Barium": 321.2885,
-        "Lublin Zinc": 32.2781
-      },
-      "v07_trimmed5_add": {
-        "Krakow Crown": 326.4048,
-        "Tarnow Flint": 587.4137,
-        "Wroclaw Silica": 403.2768,
-        "Gdansk Fluorite": 368.1225,
-        "Poznan Barium": 325.8071,
-        "Lublin Zinc": 33.3577
-      },
-      "v08_pooled_duc_mle": {
-        "Krakow Crown": 333.566,
-        "Tarnow Flint": 606.1136,
-        "Wroclaw Silica": 433.1398,
-        "Gdansk Fluorite": 378.7828,
-        "Poznan Barium": 334.6333,
-        "Lublin Zinc": 34.0745
-      },
-      "v09_pooled_duc_wls": {
-        "Krakow Crown": 332.7837,
-        "Tarnow Flint": 607.5217,
-        "Wroclaw Silica": 423.8273,
-        "Gdansk Fluorite": 378.7492,
-        "Poznan Barium": 335.1197,
-        "Lublin Zinc": 36.5103
-      },
-      "v10_spline_f_mle": {
-        "Krakow Crown": 334.0123,
-        "Tarnow Flint": 608.2806,
-        "Wroclaw Silica": 431.6082,
-        "Gdansk Fluorite": 377.0729,
-        "Poznan Barium": 335.1849,
-        "Lublin Zinc": 30.6875
-      },
-      "v11_window_24_25": {
-        "Krakow Crown": 334.085,
-        "Tarnow Flint": 618.6378,
-        "Wroclaw Silica": 432.1944,
-        "Gdansk Fluorite": 375.6232,
-        "Poznan Barium": 334.8529,
-        "Lublin Zinc": 35.3098
-      },
-      "v12_gamma_pooled": {
-        "Krakow Crown": 332.3977,
-        "Tarnow Flint": 607.2093,
-        "Wroclaw Silica": 421.8218,
-        "Gdansk Fluorite": 378.5422,
-        "Poznan Barium": 334.4934,
-        "Lublin Zinc": 37.2429
-      }
-    },
-    "shortcuts": {
-      "no_crossing_smooth": {
-        "Krakow Crown": 391.1378,
-        "Tarnow Flint": 504.5281,
-        "Wroclaw Silica": 205.9688,
-        "Gdansk Fluorite": 435.1393,
-        "Poznan Barium": 387.8577,
-        "Lublin Zinc": 68.3902
-      },
-      "multiplicative_log_Y": {
-        "Krakow Crown": 386.141,
-        "Tarnow Flint": 753.5179,
-        "Wroclaw Silica": 246.8328,
-        "Gdansk Fluorite": 417.056,
-        "Poznan Barium": 388.9157,
-        "Lublin Zinc": 60.9868
-      },
-      "binary_logit_no_int": {
-        "Krakow Crown": 352.3479,
-        "Tarnow Flint": 631.0051,
-        "Wroclaw Silica": 474.3111,
-        "Gdansk Fluorite": 394.835,
-        "Poznan Barium": 351.3628,
-        "Lublin Zinc": 34.7465
-      }
-    },
-    "f2": {
-      "golden_rmse": 19.9779,
-      "log_mult_rmse": 83.5441,
-      "no_cross_rmse": 168.145
-    }
+  "step1_golden_raw": {
+    "2027-Q1": 0.06788128128165838,
+    "2027-Q2": 0.11674265520717886,
+    "2027-Q3": 0.188850314179682,
+    "2027-Q4": 0.8310330282016465
   },
-  "step3": {
-    "golden": {
-      "Krakow Crown": 199.8762,
-      "Tarnow Flint": 96.5331,
-      "Wroclaw Silica": 166.5989,
-      "Gdansk Fluorite": 56.5457,
-      "Poznan Barium": 176.112,
-      "Lublin Zinc": 45.7293
-    },
-    "bands": {
-      "Krakow Crown": [
-        193.8799,
-        205.8725
-      ],
-      "Tarnow Flint": [
-        93.6371,
-        99.4291
-      ],
-      "Wroclaw Silica": [
-        161.601,
-        171.5969
-      ],
-      "Gdansk Fluorite": [
-        54.8493,
-        58.2421
-      ],
-      "Poznan Barium": [
-        169.7771,
-        182.4469
-      ],
-      "Lublin Zinc": [
-        44.1779,
-        47.2807
-      ]
-    },
-    "params": {
-      "Krakow Crown": {
-        "n_events": 3973,
-        "n_heartbeats_24h": 94,
-        "inferred_delta_nm": 7.401,
-        "mu_nm": 40.7154,
-        "rho_1h": 0.7922,
-        "sig_eps_nm": 3.854,
-        "sig_stat_nm": 6.3149
-      },
-      "Tarnow Flint": {
-        "n_events": 4895,
-        "n_heartbeats_24h": 58,
-        "inferred_delta_nm": 7.401,
-        "mu_nm": 38.5788,
-        "rho_1h": 0.7204,
-        "sig_eps_nm": 4.3908,
-        "sig_stat_nm": 6.3304
-      },
-      "Wroclaw Silica": {
-        "n_events": 4857,
-        "n_heartbeats_24h": 36,
-        "inferred_delta_nm": 5.4,
-        "mu_nm": 38.6971,
-        "rho_1h": 0.8877,
-        "sig_eps_nm": 3.2141,
-        "sig_stat_nm": 6.9817
-      },
-      "Gdansk Fluorite": {
-        "n_events": 4293,
-        "n_heartbeats_24h": 261,
-        "inferred_delta_nm": 13.5,
-        "mu_nm": 40.2908,
-        "rho_1h": 0.1421,
-        "sig_eps_nm": 6.785,
-        "sig_stat_nm": 6.8545
-      },
-      "Poznan Barium": {
-        "n_events": 4139,
-        "n_heartbeats_24h": 80,
-        "inferred_delta_nm": 7.5,
-        "mu_nm": 40.27,
-        "rho_1h": 0.7785,
-        "sig_eps_nm": 4.0104,
-        "sig_stat_nm": 6.389
-      },
-      "Lublin Zinc": {
-        "n_events": 5436,
-        "n_heartbeats_24h": 43,
-        "inferred_delta_nm": 7.201,
-        "mu_nm": 36.903,
-        "rho_1h": 0.6759,
-        "sig_eps_nm": 4.5337,
-        "sig_stat_nm": 6.1519
-      }
-    },
-    "variants": {
-      "v01_mid_M17": {
-        "Krakow Crown": 199.8762,
-        "Tarnow Flint": 96.9621,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5992,
-        "Poznan Barium": 174.0048,
-        "Lublin Zinc": 45.7435
-      },
-      "v02_mid_M25": {
-        "Krakow Crown": 199.8762,
-        "Tarnow Flint": 97.0983,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5681,
-        "Poznan Barium": 174.4929,
-        "Lublin Zinc": 45.7375
-      },
-      "v03_gauss_M15": {
-        "Krakow Crown": 199.8774,
-        "Tarnow Flint": 97.2687,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5457,
-        "Poznan Barium": 174.3581,
-        "Lublin Zinc": 45.6825
-      },
-      "v04_gauss_M19": {
-        "Krakow Crown": 199.8774,
-        "Tarnow Flint": 97.2687,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5457,
-        "Poznan Barium": 174.3581,
-        "Lublin Zinc": 45.6825
-      },
-      "v05_gauss_M27": {
-        "Krakow Crown": 199.8774,
-        "Tarnow Flint": 97.2687,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5457,
-        "Poznan Barium": 174.3581,
-        "Lublin Zinc": 45.6825
-      },
-      "v06_simpson_M17": {
-        "Krakow Crown": 199.8776,
-        "Tarnow Flint": 97.2399,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5457,
-        "Poznan Barium": 173.395,
-        "Lublin Zinc": 45.6641
-      },
-      "v07_simpson_M25": {
-        "Krakow Crown": 199.8774,
-        "Tarnow Flint": 97.2687,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5457,
-        "Poznan Barium": 174.357,
-        "Lublin Zinc": 45.677
-      },
-      "v08_delta_round_01": {
-        "Krakow Crown": 199.8804,
-        "Tarnow Flint": 97.215,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5457,
-        "Poznan Barium": 174.3581,
-        "Lublin Zinc": 45.7356
-      },
-      "v09_delta_minus_002": {
-        "Krakow Crown": 199.931,
-        "Tarnow Flint": 96.7208,
-        "Wroclaw Silica": 166.6059,
-        "Gdansk Fluorite": 56.6447,
-        "Poznan Barium": 175.6466,
-        "Lublin Zinc": 45.762
-      },
-      "v10_reg_rho": {
-        "Krakow Crown": 199.8773,
-        "Tarnow Flint": 97.2427,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5461,
-        "Poznan Barium": 174.4194,
-        "Lublin Zinc": 45.6635
-      },
-      "v11_mc_ar1_3h": {
-        "Krakow Crown": 199.7417,
-        "Tarnow Flint": 97.1333,
-        "Wroclaw Silica": 167.6167,
-        "Gdansk Fluorite": 57.9,
-        "Poznan Barium": 177.125,
-        "Lublin Zinc": 44.5667
-      },
-      "v12_window_24_25": {
-        "Krakow Crown": 200.9317,
-        "Tarnow Flint": 94.1466,
-        "Wroclaw Silica": 165.546,
-        "Gdansk Fluorite": 55.1667,
-        "Poznan Barium": 170.6034,
-        "Lublin Zinc": 47.0783
-      }
-    },
-    "shortcuts": {
-      "ffill_zoh_3h": {
-        "Krakow Crown": 273.4773,
-        "Tarnow Flint": 162.5352,
-        "Wroclaw Silica": 209.1856,
-        "Gdansk Fluorite": 235.8376,
-        "Poznan Barium": 245.6087,
-        "Lublin Zinc": 90.3353
-      },
-      "linear_interp_3h": {
-        "Krakow Crown": 253.6689,
-        "Tarnow Flint": 144.2856,
-        "Wroclaw Silica": 192.799,
-        "Gdansk Fluorite": 209.7559,
-        "Poznan Barium": 237.6625,
-        "Lublin Zinc": 76.6862
-      },
-      "raw_events_3h": {
-        "Krakow Crown": 48.3505,
-        "Tarnow Flint": 18.8024,
-        "Wroclaw Silica": 64.8816,
-        "Gdansk Fluorite": 3.2626,
-        "Poznan Barium": 37.7085,
-        "Lublin Zinc": 7.7291
-      },
-      "uncensored_ou_mle": {
-        "Krakow Crown": 110.9656,
-        "Tarnow Flint": 49.3519,
-        "Wroclaw Silica": 141.7322,
-        "Gdansk Fluorite": 62.0547,
-        "Poznan Barium": 101.8931,
-        "Lublin Zinc": 18.4218
-      },
-      "marginal_ffill_rho1": {
-        "Krakow Crown": 356.5617,
-        "Tarnow Flint": 249.6578,
-        "Wroclaw Silica": 272.1259,
-        "Gdansk Fluorite": 355.1551,
-        "Poznan Barium": 329.1895,
-        "Lublin Zinc": 163.1311
-      }
-    },
-    "f3": {
-      "golden_wait_rmse": 0.1597,
-      "uncens_ou_wait_rmse": 3.2192,
-      "ffill_ar1_wait_rmse": 0.9476
-    }
-  },
-  "step4": {
-    "golden": {
-      "Krakow Crown": 344.3705,
-      "Tarnow Flint": 219.2583,
-      "Wroclaw Silica": 224.2849,
-      "Gdansk Fluorite": 403.351,
-      "Poznan Barium": 301.0778,
-      "Lublin Zinc": 82.2603
-    },
-    "bands": {
-      "Krakow Crown": [
-        334.0394,
-        354.7016
-      ],
-      "Tarnow Flint": [
-        212.6806,
-        225.8361
-      ],
-      "Wroclaw Silica": [
-        217.5564,
-        231.0135
-      ],
-      "Gdansk Fluorite": [
-        391.2505,
-        415.4516
-      ],
-      "Poznan Barium": [
-        292.0454,
-        310.1101
-      ],
-      "Lublin Zinc": [
-        75.4662,
-        89.0544
-      ]
-    },
-    "params": {
-      "Krakow Crown": {
-        "quiet_median_ml": 213.73,
-        "quiet_mad_sigma_ml": 13.17,
-        "alarm_episodes": 39,
-        "plan_k_2026": 2.6,
-        "attributed_episodes": 72,
-        "attributed_scrap_3yr": 2686.09
-      },
-      "Tarnow Flint": {
-        "quiet_median_ml": 238.84,
-        "quiet_mad_sigma_ml": 12.54,
-        "alarm_episodes": 48,
-        "plan_k_2026": 3.2,
-        "attributed_episodes": 60,
-        "attributed_scrap_3yr": 2104.88
-      },
-      "Wroclaw Silica": {
-        "quiet_median_ml": 118.68,
-        "quiet_mad_sigma_ml": 8.39,
-        "alarm_episodes": 2,
-        "plan_k_2026": 4.2,
-        "attributed_episodes": 76,
-        "attributed_scrap_3yr": 2825.99
-      },
-      "Gdansk Fluorite": {
-        "quiet_median_ml": 184.24,
-        "quiet_mad_sigma_ml": 12.08,
-        "alarm_episodes": 50,
-        "plan_k_2026": 2.45,
-        "attributed_episodes": 83,
-        "attributed_scrap_3yr": 2964.63
-      },
-      "Poznan Barium": {
-        "quiet_median_ml": 417.99,
-        "quiet_mad_sigma_ml": 14.8,
-        "alarm_episodes": 193,
-        "plan_k_2026": 2.4,
-        "attributed_episodes": 61,
-        "attributed_scrap_3yr": 2167.76
-      },
-      "Lublin Zinc": {
-        "quiet_median_ml": 338.26,
-        "quiet_mad_sigma_ml": 18.21,
-        "alarm_episodes": 49,
-        "plan_k_2026": 4.2,
-        "attributed_episodes": 29,
-        "attributed_scrap_3yr": 1036.48
-      }
-    },
-    "variants": {
-      "v01_trimmed_cm_mad": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v02_mean_cm_mad": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v03_pca1_cm_mad": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v04_min2_cm_mad": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v05_med_cm_sd": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v06_med_cm_iqr": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v07_med_cm_trimsd": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v08_z_thresh_30": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 410.3442,
-        "Poznan Barium": 293.9389,
-        "Lublin Zinc": 82.2603
-      },
-      "v09_z_thresh_40": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v10_z_thresh_45": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v11_lookback_12": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
-      },
-      "v12_sustain_1_z45": {
-        "Krakow Crown": 339.4949,
-        "Tarnow Flint": 221.176,
-        "Wroclaw Silica": 228.5317,
-        "Gdansk Fluorite": 409.4789,
-        "Poznan Barium": 300.4542,
-        "Lublin Zinc": 76.3524
-      }
-    },
-    "shortcuts": {
-      "initial_alarm_line": {
-        "Krakow Crown": 179.0692,
-        "Tarnow Flint": 177.8802,
-        "Wroclaw Silica": 5.3048,
-        "Gdansk Fluorite": 253.0966,
-        "Poznan Barium": 972.4014,
-        "Lublin Zinc": 139.131
-      },
-      "raw_particle_peak": {
-        "Krakow Crown": 0.0,
-        "Tarnow Flint": 4.5406,
-        "Wroclaw Silica": 0.0,
-        "Gdansk Fluorite": 0.0,
-        "Poznan Barium": 1745.0042,
-        "Lublin Zinc": 93.5087
-      },
-      "demeaned_no_cm": {
-        "Krakow Crown": 326.3974,
-        "Tarnow Flint": 219.8958,
-        "Wroclaw Silica": 135.1857,
-        "Gdansk Fluorite": 338.1061,
-        "Poznan Barium": 383.2681,
-        "Lublin Zinc": 173.0937
-      },
-      "unstripped_z_onset": {
-        "Krakow Crown": 327.8141,
-        "Tarnow Flint": 227.026,
-        "Wroclaw Silica": 174.2603,
-        "Gdansk Fluorite": 309.8816,
-        "Poznan Barium": 395.5875,
-        "Lublin Zinc": 137.1341
-      }
-    },
-    "f4": {
-      "golden_clearance_rate": 0.945,
-      "golden_nonmatch_rate": 0.0,
-      "golden_drop_z": 3.9582,
-      "alarm_clearance_rate": 0.5784,
-      "alarm_nonmatch_rate": 0.4889,
-      "alarm_drop_z": 1.4695,
-      "dem_clearance_rate": 0.8544,
-      "dem_nonmatch_rate": 0.1685,
-      "dem_drop_z": 3.2895,
-      "golden_clearance_pct": 94.5,
-      "golden_nonmatch_pct": 0.0,
-      "alarm_clearance_pct": 57.8,
-      "alarm_nonmatch_pct": 48.9,
-      "dem_clearance_pct": 85.4,
-      "dem_nonmatch_pct": 16.9
-    }
-  },
-  "reference_constants": {
-    "per_thousand": 1000,
-    "archive_days": 1096,
-    "active_hours_3yr": 26304,
-    "ticks_2h_3yr": 13152,
-    "comp_max_hours": 24,
-    "runs_per_line_2026": 52,
-    "variants_per_step": 12,
-    "variants_total": 48,
-    "z_onset_threshold": 3.5,
-    "weight_perturb_pct": 10,
-    "mc_draws": 120000,
-    "multiseed_ids": [
-      61701,
-      61702,
-      61703,
-      61704,
-      61705
+  "step1_bands_pct": {
+    "2027-Q1": [
+      6.58,
+      7.21
+    ],
+    "2027-Q2": [
+      11.32,
+      12.03
+    ],
+    "2027-Q3": [
+      18.31,
+      19.77
+    ],
+    "2027-Q4": [
+      80.61,
+      85.6
     ]
   },
-  "r1_audit": {
-    "biref_unique": 28080,
-    "crack_unique": 21900,
-    "wavefront_unique": 27593,
-    "particle_unique": 78912,
-    "kiln_ratified": 312,
-    "grind_ratified": 24
-  },
-  "step1_golden": {
-    "Krakow Crown": 43.7504,
-    "Tarnow Flint": 19.5298,
-    "Wroclaw Silica": 212.8808,
-    "Gdansk Fluorite": 102.9139,
-    "Poznan Barium": 27.9167,
-    "Lublin Zinc": 0.6153
-  },
-  "step2_golden": {
-    "Krakow Crown": 340.1368,
-    "Tarnow Flint": 604.1408,
-    "Wroclaw Silica": 432.1001,
-    "Gdansk Fluorite": 377.8885,
-    "Poznan Barium": 333.3199,
-    "Lublin Zinc": 33.3217
-  },
-  "step3_golden": {
-    "Krakow Crown": 199.8762,
-    "Tarnow Flint": 96.5331,
-    "Wroclaw Silica": 166.5989,
-    "Gdansk Fluorite": 56.5457,
-    "Poznan Barium": 176.112,
-    "Lublin Zinc": 45.7293
-  },
-  "step4_golden": {
-    "Krakow Crown": 344.3705,
-    "Tarnow Flint": 219.2583,
-    "Wroclaw Silica": 224.2849,
-    "Gdansk Fluorite": 403.351,
-    "Poznan Barium": 301.0778,
-    "Lublin Zinc": 82.2603
-  },
-  "falsification_suite": {
-    "F1_rmse": 15.6107,
-    "F2_rmse": 19.9779,
-    "F3_wait_rmse": 0.1597,
-    "F4_clear_rate": 0.945
-  },
-  "final_call": "Overhaul Wroclaw Silica",
-  "falsification": {
-    "golden_composite": 44.5893,
-    "direct_composite": 304.6773,
-    "rigorous_composite": 216.269,
-    "direct_ratio": 6.83,
-    "rigorous_ratio": 4.85,
-    "f1_homosked_ratio": 4.6,
-    "f1_sym_ratio": 4.3,
-    "f1_within_ratio": 2.5,
-    "f2_logmult_ratio": 4.2,
-    "f2_nocross_ratio": 8.4,
-    "f3_ou_ratio": 20.2,
-    "f3_ffill_ratio": 5.9
-  },
-  "cartesian": {
-    "n_combinations": 20736,
-    "flips": 0,
-    "min_margin_pln_k": 21.3307,
-    "worst_challenger": "Tarnow Flint"
-  },
-  "routes": {
-    "golden": {
-      "winner": "Wroclaw Silica",
-      "burden": {
-        "Krakow Crown": 473.3114,
-        "Tarnow Flint": 495.1623,
-        "Wroclaw Silica": 530.794,
-        "Gdansk Fluorite": 479.1187,
-        "Poznan Barium": 429.2993,
-        "Lublin Zinc": 80.9718
-      }
+  "step1_variants_pct": {
+    "2027-Q1": {
+      "gls_normal_deconv": 6.79,
+      "joint_2d_gaussian_mle": 6.78,
+      "huber15_fwd_deconv": 6.91,
+      "huber20_fwd_deconv": 6.83,
+      "equal_weight_corr_deconv": 6.78,
+      "quad_wall_fwd_deconv": 6.81,
+      "cubic_wall_fwd_deconv": 6.86,
+      "bench_year_fe_deconv": 6.78,
+      "median_wall_strat_deconv": 6.8,
+      "tertile_wall_strat_deconv": 6.76,
+      "gmm2_em_deconv": 7.17,
+      "gmm3_em_deconv": 7.2,
+      "skewnorm_conv_deconv": 6.79
     },
+    "2027-Q2": {
+      "gls_normal_deconv": 11.67,
+      "joint_2d_gaussian_mle": 11.67,
+      "huber15_fwd_deconv": 11.85,
+      "huber20_fwd_deconv": 11.73,
+      "equal_weight_corr_deconv": 11.64,
+      "quad_wall_fwd_deconv": 11.67,
+      "cubic_wall_fwd_deconv": 11.72,
+      "bench_year_fe_deconv": 11.66,
+      "median_wall_strat_deconv": 11.68,
+      "tertile_wall_strat_deconv": 11.67,
+      "gmm2_em_deconv": 11.91,
+      "gmm3_em_deconv": 11.95,
+      "skewnorm_conv_deconv": 11.7
+    },
+    "2027-Q3": {
+      "gls_normal_deconv": 18.89,
+      "joint_2d_gaussian_mle": 18.88,
+      "huber15_fwd_deconv": 19.14,
+      "huber20_fwd_deconv": 18.97,
+      "equal_weight_corr_deconv": 18.86,
+      "quad_wall_fwd_deconv": 18.86,
+      "cubic_wall_fwd_deconv": 18.87,
+      "bench_year_fe_deconv": 18.87,
+      "median_wall_strat_deconv": 18.89,
+      "tertile_wall_strat_deconv": 18.89,
+      "gmm2_em_deconv": 19.36,
+      "gmm3_em_deconv": 19.76,
+      "skewnorm_conv_deconv": 18.91
+    },
+    "2027-Q4": {
+      "gls_normal_deconv": 83.1,
+      "joint_2d_gaussian_mle": 83.11,
+      "huber15_fwd_deconv": 83.34,
+      "huber20_fwd_deconv": 83.18,
+      "equal_weight_corr_deconv": 83.11,
+      "quad_wall_fwd_deconv": 83.1,
+      "cubic_wall_fwd_deconv": 83.02,
+      "bench_year_fe_deconv": 83.12,
+      "median_wall_strat_deconv": 83.14,
+      "tertile_wall_strat_deconv": 83.19,
+      "gmm2_em_deconv": 82.69,
+      "gmm3_em_deconv": 82.45,
+      "skewnorm_conv_deconv": 83.05
+    }
+  },
+  "step1_routes_pct": {
     "direct": {
-      "winner": "Poznan Barium",
-      "burden": {
-        "Krakow Crown": 551.4473,
-        "Tarnow Flint": 462.4145,
-        "Wroclaw Silica": 239.941,
-        "Gdansk Fluorite": 606.7145,
-        "Poznan Barium": 826.6414,
-        "Lublin Zinc": 158.1145
-      }
+      "2027-Q1": 22.32,
+      "2027-Q2": 26.58,
+      "2027-Q3": 33.28,
+      "2027-Q4": 69.6
     },
     "rigorous": {
-      "winner": "Poznan Barium",
-      "burden": {
-        "Krakow Crown": 552.558,
-        "Tarnow Flint": 598.7945,
-        "Wroclaw Silica": 264.6774,
-        "Gdansk Fluorite": 556.1732,
-        "Poznan Barium": 826.4705,
-        "Lublin Zinc": 151.6919
-      }
+      "2027-Q1": 24.07,
+      "2027-Q2": 26.74,
+      "2027-Q3": 31.54,
+      "2027-Q4": 57.76
     },
-    "calibrated": {
-      "winner": "Tarnow Flint",
-      "burden": {
-        "Krakow Crown": 549.0719,
-        "Tarnow Flint": 559.8089,
-        "Wroclaw Silica": 374.4832,
-        "Gdansk Fluorite": 466.8947,
-        "Poznan Barium": 469.1875,
-        "Lublin Zinc": 126.7385
-      }
+    "disc_ols_int": {
+      "2027-Q1": 24.27,
+      "2027-Q2": 26.97,
+      "2027-Q3": 31.72,
+      "2027-Q4": 57.58
     },
-    "cutoff": {
-      "winner": "Poznan Barium",
-      "burden": {
-        "Krakow Crown": 237.4519,
-        "Tarnow Flint": 370.4941,
-        "Wroclaw Silica": 387.7019,
-        "Gdansk Fluorite": 377.1553,
-        "Poznan Barium": 1064.2809,
-        "Lublin Zinc": 71.5523
-      }
+    "disc_logit": {
+      "2027-Q1": 24.1,
+      "2027-Q2": 26.79,
+      "2027-Q3": 31.57,
+      "2027-Q4": 57.74
     },
-    "hedge": {
-      "winner": "Poznan Barium",
-      "burden": {
-        "Krakow Crown": 520.7758,
-        "Tarnow Flint": 550.7512,
-        "Wroclaw Silica": 429.0842,
-        "Gdansk Fluorite": 497.7433,
-        "Poznan Barium": 646.2908,
-        "Lublin Zinc": 116.9536
-      }
+    "disc_ols_emp": {
+      "2027-Q1": 15.72,
+      "2027-Q2": 19.07,
+      "2027-Q3": 24.71,
+      "2027-Q4": 60.64
     },
-    "lattice": {
-      "S1": {
-        "burden": {
-          "Krakow Crown": 569.799822,
-          "Tarnow Flint": 503.49759,
-          "Wroclaw Silica": 450.391513,
-          "Gdansk Fluorite": 517.107226,
-          "Poznan Barium": 438.90917,
-          "Lublin Zinc": 86.875175
-        },
-        "winner": "Krakow Crown"
-      },
-      "S2": {
-        "burden": {
-          "Krakow Crown": 498.613673,
-          "Tarnow Flint": 577.319674,
-          "Wroclaw Silica": 428.897031,
-          "Gdansk Fluorite": 500.660776,
-          "Poznan Barium": 459.876989,
-          "Lublin Zinc": 96.187652
-        },
-        "winner": "Tarnow Flint"
-      },
-      "S1+S2": {
-        "burden": {
-          "Krakow Crown": 595.102088,
-          "Tarnow Flint": 585.65496,
-          "Wroclaw Silica": 348.494503,
-          "Gdansk Fluorite": 538.649352,
-          "Poznan Barium": 469.486843,
-          "Lublin Zinc": 102.09099
-        },
-        "winner": "Krakow Crown"
-      },
-      "S3": {
-        "burden": {
-          "Krakow Crown": 510.111958,
-          "Tarnow Flint": 528.16336,
-          "Wroclaw Silica": 552.087379,
-          "Gdansk Fluorite": 568.764597,
-          "Poznan Barium": 464.047666,
-          "Lublin Zinc": 103.274858
-        },
-        "winner": "Gdansk Fluorite"
-      },
-      "S1+S3": {
-        "burden": {
-          "Krakow Crown": 606.600374,
-          "Tarnow Flint": 536.498645,
-          "Wroclaw Silica": 471.68485,
-          "Gdansk Fluorite": 606.753173,
-          "Poznan Barium": 473.65752,
-          "Lublin Zinc": 109.178197
-        },
-        "winner": "Gdansk Fluorite"
-      },
-      "S2+S3": {
-        "burden": {
-          "Krakow Crown": 535.414225,
-          "Tarnow Flint": 610.320729,
-          "Wroclaw Silica": 450.190369,
-          "Gdansk Fluorite": 590.306722,
-          "Poznan Barium": 494.625339,
-          "Lublin Zinc": 118.490673
-        },
-        "winner": "Tarnow Flint"
-      },
-      "S1+S2+S3": {
-        "burden": {
-          "Krakow Crown": 631.90264,
-          "Tarnow Flint": 618.656015,
-          "Wroclaw Silica": 369.78784,
-          "Gdansk Fluorite": 628.295299,
-          "Poznan Barium": 504.235193,
-          "Lublin Zinc": 124.394012
-        },
-        "winner": "Krakow Crown"
-      },
-      "S4": {
-        "burden": {
-          "Krakow Crown": 393.966791,
-          "Tarnow Flint": 475.300805,
-          "Wroclaw Silica": 425.683565,
-          "Gdansk Fluorite": 406.996528,
-          "Poznan Barium": 751.53465,
-          "Lublin Zinc": 108.269741
-        },
-        "winner": "Poznan Barium"
-      },
-      "S1+S4": {
-        "burden": {
-          "Krakow Crown": 490.455207,
-          "Tarnow Flint": 483.63609,
-          "Wroclaw Silica": 345.281037,
-          "Gdansk Fluorite": 444.985104,
-          "Poznan Barium": 761.144504,
-          "Lublin Zinc": 114.17308
-        },
-        "winner": "Poznan Barium"
-      },
-      "S2+S4": {
-        "burden": {
-          "Krakow Crown": 419.269058,
-          "Tarnow Flint": 557.458174,
-          "Wroclaw Silica": 323.786555,
-          "Gdansk Fluorite": 428.538653,
-          "Poznan Barium": 782.112323,
-          "Lublin Zinc": 123.485556
-        },
-        "winner": "Poznan Barium"
-      },
-      "S1+S2+S4": {
-        "burden": {
-          "Krakow Crown": 515.757473,
-          "Tarnow Flint": 565.79346,
-          "Wroclaw Silica": 243.384027,
-          "Gdansk Fluorite": 466.527229,
-          "Poznan Barium": 791.722176,
-          "Lublin Zinc": 129.388895
-        },
-        "winner": "Poznan Barium"
-      },
-      "S3+S4": {
-        "burden": {
-          "Krakow Crown": 430.767343,
-          "Tarnow Flint": 508.30186,
-          "Wroclaw Silica": 446.976902,
-          "Gdansk Fluorite": 496.642474,
-          "Poznan Barium": 786.283,
-          "Lublin Zinc": 130.572763
-        },
-        "winner": "Poznan Barium"
-      },
-      "S1+S3+S4": {
-        "burden": {
-          "Krakow Crown": 527.255758,
-          "Tarnow Flint": 516.637145,
-          "Wroclaw Silica": 366.574374,
-          "Gdansk Fluorite": 534.631051,
-          "Poznan Barium": 795.892853,
-          "Lublin Zinc": 136.476101
-        },
-        "winner": "Poznan Barium"
-      },
-      "S2+S3+S4": {
-        "burden": {
-          "Krakow Crown": 456.06961,
-          "Tarnow Flint": 590.459229,
-          "Wroclaw Silica": 345.079892,
-          "Gdansk Fluorite": 518.1846,
-          "Poznan Barium": 816.860672,
-          "Lublin Zinc": 145.788578
-        },
-        "winner": "Poznan Barium"
-      },
-      "S1+S2+S3+S4": {
-        "burden": {
-          "Krakow Crown": 552.558025,
-          "Tarnow Flint": 598.794515,
-          "Wroclaw Silica": 264.677364,
-          "Gdansk Fluorite": 556.173176,
-          "Poznan Barium": 826.470526,
-          "Lublin Zinc": 151.691917
-        },
-        "winner": "Poznan Barium"
-      }
+    "inv_emp": {
+      "2027-Q1": 21.23,
+      "2027-Q2": 25.58,
+      "2027-Q3": 32.31,
+      "2027-Q4": 68.51
+    },
+    "cov_ipw": {
+      "2027-Q1": 24.1,
+      "2027-Q2": 26.76,
+      "2027-Q3": 31.44,
+      "2027-Q4": 57.52
     }
   },
-  "perturbations": [
-    {
-      "input": "W1_minus_10pct",
-      "answer": "Overhaul Wroclaw Silica",
-      "winner": "Wroclaw Silica",
-      "margin_pln_k": 26.3509
+  "step1_params": {
+    "alpha": [
+      -13.025009571971939,
+      14.464590098585257
+    ],
+    "beta": [
+      0.9382168206872208,
+      1.054444926816371
+    ],
+    "gamma_w": [
+      0.8426664278878264,
+      -0.849065071473584
+    ],
+    "sigma": [
+      [
+        158.80185773303282,
+        57.28612682932
+      ],
+      [
+        57.28612682932,
+        187.14422531461844
+      ]
+    ],
+    "v_eff": 115.97670054791678,
+    "sd_eff": 10.769247910040736,
+    "bench_r2": 0.6764595355803005,
+    "bench_rmse_ols": 8.853189287462211,
+    "bench_rmse_inv": 10.764173262192784,
+    "mu_est": {
+      "2027-Q1": 57.92871177220574,
+      "2027-Q2": 59.35335294399812,
+      "2027-Q3": 61.95094367769255,
+      "2027-Q4": 74.12006709769511
     },
-    {
-      "input": "W1_plus_10pct",
-      "answer": "Overhaul Wroclaw Silica",
-      "winner": "Wroclaw Silica",
-      "margin_pln_k": 44.9126
+    "sd_est": {
+      "2027-Q1": 6.751287617891371,
+      "2027-Q2": 7.257376512209209,
+      "2027-Q3": 6.857245217282673,
+      "2027-Q4": 6.386675765270059
     },
-    {
-      "input": "W2_minus_10pct",
-      "answer": "Overhaul Wroclaw Silica",
-      "winner": "Wroclaw Silica",
-      "margin_pln_k": 45.0939
+    "obs_t_sd": {
+      "2027-Q1": 12.71049114107752,
+      "2027-Q2": 12.98638573229221,
+      "2027-Q3": 12.767087080374399,
+      "2027-Q4": 12.520636081230245
     },
-    {
-      "input": "W2_plus_10pct",
-      "answer": "Overhaul Wroclaw Silica",
-      "winner": "Wroclaw Silica",
-      "margin_pln_k": 26.1694
+    "bench_y_min": 16.0,
+    "bench_y_max": 108.0
+  },
+  "step1_closure_by_q": {
+    "2027-Q1": {
+      "obs_z1_adj": 41.40217511465301,
+      "obs_z2_adj": 75.46872761898656,
+      "pred_z1_gold": 41.3246822134533,
+      "pred_z2_gold": 75.54722634379539,
+      "pred_z1_ols": 42.69067572620084,
+      "pred_z2_ols": 77.08244176289827,
+      "obs_t_sd": 12.71049114107752,
+      "pred_t_sd_inv": 16.65933028651893
     },
-    {
-      "input": "W3_minus_10pct",
-      "answer": "Overhaul Wroclaw Silica",
-      "winner": "Wroclaw Silica",
-      "margin_pln_k": 32.1284
+    "2027-Q2": {
+      "obs_z1_adj": 42.632009270220784,
+      "obs_z2_adj": 77.0791074934275,
+      "pred_z1_gold": 42.66130452427247,
+      "pred_z2_gold": 77.04943199992559,
+      "pred_z1_ols": 43.59491902867897,
+      "pred_z2_ols": 78.09870446665938,
+      "obs_t_sd": 12.98638573229221,
+      "pred_t_sd_inv": 16.870771023749906
     },
-    {
-      "input": "W3_plus_10pct",
-      "answer": "Overhaul Wroclaw Silica",
-      "winner": "Wroclaw Silica",
-      "margin_pln_k": 39.135
+    "2027-Q3": {
+      "obs_z1_adj": 45.12939874513025,
+      "obs_z2_adj": 79.75705522156925,
+      "pred_z1_gold": 45.09840784388585,
+      "pred_z2_gold": 79.7884483710149,
+      "pred_z1_ols": 45.24366489195029,
+      "pred_z2_ols": 79.95170014186216,
+      "obs_t_sd": 12.767087080374399,
+      "pred_t_sd_inv": 16.702551094541807
     },
-    {
-      "input": "W4_minus_10pct",
-      "answer": "Overhaul Wroclaw Silica",
-      "winner": "Wroclaw Silica",
-      "margin_pln_k": 35.3905
-    },
-    {
-      "input": "W4_plus_10pct",
-      "answer": "Overhaul Wroclaw Silica",
-      "winner": "Wroclaw Silica",
-      "margin_pln_k": 35.873
+    "2027-Q4": {
+      "obs_z1_adj": 56.16535619396097,
+      "obs_z2_adj": 92.97499386240375,
+      "pred_z1_gold": 56.51568412955105,
+      "pred_z2_gold": 92.62011882503889,
+      "pred_z1_ols": 52.966776473333965,
+      "pred_z2_ols": 88.63156565553072,
+      "obs_t_sd": 12.520636081230245,
+      "pred_t_sd_inv": 16.514933497490127
     }
-  ]
+  },
+  "step2_golden": {
+    "2027-Q1": 1.124,
+    "2027-Q2": 1.047,
+    "2027-Q3": 0.535,
+    "2027-Q4": 0.327
+  },
+  "step2_golden_raw": {
+    "2027-Q1": 1.1236932354050937,
+    "2027-Q2": 1.047449455759168,
+    "2027-Q3": 0.5352475261017613,
+    "2027-Q4": 0.3273140556164082
+  },
+  "step2_bands": {
+    "2027-Q1": [
+      1.089,
+      1.158
+    ],
+    "2027-Q2": [
+      1.016,
+      1.079
+    ],
+    "2027-Q3": [
+      0.519,
+      0.552
+    ],
+    "2027-Q4": [
+      0.317,
+      0.34
+    ]
+  },
+  "step2_variants": {
+    "2027-Q1": {
+      "gamma_weibull_frailty_gl28": 1.124,
+      "eb_posterior_gamma_weibull": 1.124,
+      "gamma_weibull_frailty_q800": 1.124,
+      "gamma_weibull_frailty_gl16": 1.124,
+      "gamma_weibull_frailty_gl44": 1.124,
+      "unadj_gamma_weibull_frailty": 1.136,
+      "heckman_singer_4pt": 1.115,
+      "heckman_singer_5pt": 1.117,
+      "heckman_singer_6pt": 1.119,
+      "heckman_singer_7pt": 1.129,
+      "heckman_singer_5pt_unadj": 1.122,
+      "gamma_weibull_2022_2025": 1.122,
+      "load_strat_gamma_weibull": 1.129,
+      "quad_load_gamma_weibull": 1.124
+    },
+    "2027-Q2": {
+      "gamma_weibull_frailty_gl28": 1.047,
+      "eb_posterior_gamma_weibull": 1.047,
+      "gamma_weibull_frailty_q800": 1.048,
+      "gamma_weibull_frailty_gl16": 1.047,
+      "gamma_weibull_frailty_gl44": 1.047,
+      "unadj_gamma_weibull_frailty": 1.064,
+      "heckman_singer_4pt": 1.039,
+      "heckman_singer_5pt": 1.04,
+      "heckman_singer_6pt": 1.042,
+      "heckman_singer_7pt": 1.052,
+      "heckman_singer_5pt_unadj": 1.046,
+      "gamma_weibull_2022_2025": 1.046,
+      "load_strat_gamma_weibull": 1.055,
+      "quad_load_gamma_weibull": 1.048
+    },
+    "2027-Q3": {
+      "gamma_weibull_frailty_gl28": 0.535,
+      "eb_posterior_gamma_weibull": 0.535,
+      "gamma_weibull_frailty_q800": 0.535,
+      "gamma_weibull_frailty_gl16": 0.535,
+      "gamma_weibull_frailty_gl44": 0.535,
+      "unadj_gamma_weibull_frailty": 0.546,
+      "heckman_singer_4pt": 0.54,
+      "heckman_singer_5pt": 0.532,
+      "heckman_singer_6pt": 0.529,
+      "heckman_singer_7pt": 0.544,
+      "heckman_singer_5pt_unadj": 0.544,
+      "gamma_weibull_2022_2025": 0.534,
+      "load_strat_gamma_weibull": 0.541,
+      "quad_load_gamma_weibull": 0.535
+    },
+    "2027-Q4": {
+      "gamma_weibull_frailty_gl28": 0.327,
+      "eb_posterior_gamma_weibull": 0.327,
+      "gamma_weibull_frailty_q800": 0.327,
+      "gamma_weibull_frailty_gl16": 0.327,
+      "gamma_weibull_frailty_gl44": 0.327,
+      "unadj_gamma_weibull_frailty": 0.331,
+      "heckman_singer_4pt": 0.339,
+      "heckman_singer_5pt": 0.328,
+      "heckman_singer_6pt": 0.325,
+      "heckman_singer_7pt": 0.337,
+      "heckman_singer_5pt_unadj": 0.339,
+      "gamma_weibull_2022_2025": 0.326,
+      "load_strat_gamma_weibull": 0.329,
+      "quad_load_gamma_weibull": 0.327
+    }
+  },
+  "step2_routes": {
+    "direct": {
+      "2027-Q1": 1.103,
+      "2027-Q2": 1.103,
+      "2027-Q3": 1.103,
+      "2027-Q4": 1.103
+    },
+    "pool_burr": {
+      "2027-Q1": 1.171,
+      "2027-Q2": 1.175,
+      "2027-Q3": 0.803,
+      "2027-Q4": 0.534
+    },
+    "first_burr": {
+      "2027-Q1": 0.737,
+      "2027-Q2": 0.745,
+      "2027-Q3": 0.464,
+      "2027-Q4": 0.294
+    },
+    "hom_weib": {
+      "2027-Q1": 1.093,
+      "2027-Q2": 1.044,
+      "2027-Q3": 0.852,
+      "2027-Q4": 0.776
+    }
+  },
+  "step2_params": {
+    "k_g": 2.5402108732890425,
+    "lam_g": 279.5470288881681,
+    "theta_g": 2.1286850743204226,
+    "bx_g": 0.5345795987511583,
+    "nll_g": 86840.83265252692,
+    "k_pb": 2.6059971563341318,
+    "lam_pb": 218.59497276123224,
+    "theta_pb": 1.4153049728110145,
+    "bx_pb": 0.5637601919926798,
+    "nll_pb": 90783.79829138503,
+    "k_b1": 2.6364589627732427,
+    "lam_b1": 274.4551856419001,
+    "theta_b1": 2.250421776039471,
+    "bx_b1": 0.5225946878641667,
+    "nll_b1": 16581.60056326833,
+    "k_hw": 1.2548372124787848,
+    "lam_hw": 356.69268747940754,
+    "bx_hw": 0.26441740758635324,
+    "nll_hw": 92832.54541566108,
+    "nll_hs5": 86951.43766824738,
+    "emp_rtf": 1.10336,
+    "n_pair_skids": 2071,
+    "rho_obs": 0.5203216372950146,
+    "rho_gold": 0.5462754739520783,
+    "rho_nf": 0.014439329833470814,
+    "check_seed": 99901
+  },
+  "step3_golden_pct": {
+    "2027-Q1": 5.24,
+    "2027-Q2": 5.73,
+    "2027-Q3": 6.13,
+    "2027-Q4": 5.07
+  },
+  "step3_golden_raw": {
+    "2027-Q1": 0.05240827958807781,
+    "2027-Q2": 0.05725385409085604,
+    "2027-Q3": 0.06130421202085323,
+    "2027-Q4": 0.050668544281645356
+  },
+  "step3_bands_pct": {
+    "2027-Q1": [
+      4.63,
+      5.4
+    ],
+    "2027-Q2": [
+      5.41,
+      5.9
+    ],
+    "2027-Q3": [
+      5.78,
+      6.32
+    ],
+    "2027-Q4": [
+      4.82,
+      5.22
+    ]
+  },
+  "step3_variants_pct": {
+    "2027-Q1": {
+      "shifted_gamma_conv_mle": 5.24,
+      "shifted_weibull_conv_mle": 5.2,
+      "shifted_lognorm_conv_mle": 4.96,
+      "shifted_invgauss_conv_mle": 5.1,
+      "cumulant_mom_gamma": 5.24,
+      "richardson_lucy_npmle": 4.64,
+      "quad_temp_gamma_mle": 5.24,
+      "quad_temp_weibull_mle": 5.17,
+      "cubic_temp_gamma_mle": 5.23,
+      "cubic_temp_weibull_mle": 5.3,
+      "spline_temp_gamma_mle": 5.23,
+      "fine_grid_gamma_mle": 5.24,
+      "coarse_grid_gamma_mle": 5.23
+    },
+    "2027-Q2": {
+      "shifted_gamma_conv_mle": 5.73,
+      "shifted_weibull_conv_mle": 5.81,
+      "shifted_lognorm_conv_mle": 5.5,
+      "shifted_invgauss_conv_mle": 5.61,
+      "cumulant_mom_gamma": 5.67,
+      "richardson_lucy_npmle": 5.42,
+      "quad_temp_gamma_mle": 5.73,
+      "quad_temp_weibull_mle": 5.81,
+      "cubic_temp_gamma_mle": 5.73,
+      "cubic_temp_weibull_mle": 5.81,
+      "spline_temp_gamma_mle": 5.73,
+      "fine_grid_gamma_mle": 5.74,
+      "coarse_grid_gamma_mle": 5.72
+    },
+    "2027-Q3": {
+      "shifted_gamma_conv_mle": 6.13,
+      "shifted_weibull_conv_mle": 6.2,
+      "shifted_lognorm_conv_mle": 5.84,
+      "shifted_invgauss_conv_mle": 5.97,
+      "cumulant_mom_gamma": 5.79,
+      "richardson_lucy_npmle": 5.79,
+      "quad_temp_gamma_mle": 6.14,
+      "quad_temp_weibull_mle": 6.18,
+      "cubic_temp_gamma_mle": 6.14,
+      "cubic_temp_weibull_mle": 6.18,
+      "spline_temp_gamma_mle": 6.14,
+      "fine_grid_gamma_mle": 6.09,
+      "coarse_grid_gamma_mle": 6.13
+    },
+    "2027-Q4": {
+      "shifted_gamma_conv_mle": 5.07,
+      "shifted_weibull_conv_mle": 5.13,
+      "shifted_lognorm_conv_mle": 4.83,
+      "shifted_invgauss_conv_mle": 4.95,
+      "cumulant_mom_gamma": 5.17,
+      "richardson_lucy_npmle": 5.1,
+      "quad_temp_gamma_mle": 5.07,
+      "quad_temp_weibull_mle": 5.13,
+      "cubic_temp_gamma_mle": 5.07,
+      "cubic_temp_weibull_mle": 5.13,
+      "spline_temp_gamma_mle": 5.07,
+      "fine_grid_gamma_mle": 5.07,
+      "coarse_grid_gamma_mle": 5.06
+    }
+  },
+  "step3_routes_pct": {
+    "direct": {
+      "2027-Q1": 8.5,
+      "2027-Q2": 9.42,
+      "2027-Q3": 9.98,
+      "2027-Q4": 8.09
+    },
+    "mean_sub": {
+      "2027-Q1": 8.5,
+      "2027-Q2": 9.42,
+      "2027-Q3": 9.98,
+      "2027-Q4": 8.09
+    },
+    "gauss_mom": {
+      "2027-Q1": 2.6,
+      "2027-Q2": 3.35,
+      "2027-Q3": 3.19,
+      "2027-Q4": 2.51
+    },
+    "gauss_mle": {
+      "2027-Q1": 4.37,
+      "2027-Q2": 4.93,
+      "2027-Q3": 5.51,
+      "2027-Q4": 4.06
+    }
+  },
+  "step3_diag": {
+    "2027-Q1": {
+      "t_idle_mean": 8.489584200593152,
+      "b0_idle": 18.06170531140469,
+      "b1_temp": 2.0910755977807844,
+      "mu_s": 14.176681235009557,
+      "sd_s": 6.601818125912609,
+      "loc_g": 6.954141354904035,
+      "a_g": 1.2047911471326351,
+      "sc_g": 6.016127355116485,
+      "skew_B_raw": -0.31678528785425636,
+      "skew_W_raw": 0.08310615341280837,
+      "skew_B_res": -1.3915194612769883,
+      "skew_W_res": -0.13783239705872746,
+      "skw_pred_gam": -0.160322128588744,
+      "skw_pred_gauss": -0.5112921184737905,
+      "nll_gam": 36845.055212768755,
+      "nll_gauss": 37240.669928320065,
+      "dnll": 395.6147155513099
+    },
+    "2027-Q2": {
+      "t_idle_mean": 14.460114265129683,
+      "b0_idle": 21.361084621430447,
+      "b1_temp": 1.9778968938844053,
+      "mu_s": 14.356492770551082,
+      "sd_s": 6.901000484768326,
+      "loc_g": 5.36473429730953,
+      "a_g": 1.6931784747574787,
+      "sc_g": 5.302081704370266,
+      "skew_B_raw": -0.26937257403407405,
+      "skew_W_raw": 0.12362628114815467,
+      "skew_B_res": -1.3058438447838359,
+      "skew_W_res": -0.1233762401826184,
+      "skw_pred_gam": -0.09020857216274898,
+      "skw_pred_gauss": -0.4509574849106925,
+      "nll_gam": 38529.459381704,
+      "nll_gauss": 38837.37407217649,
+      "dnll": 307.9146904724912
+    },
+    "2027-Q3": {
+      "t_idle_mean": 20.46666243313674,
+      "b0_idle": 23.88278151145247,
+      "b1_temp": 2.0915117558290217,
+      "mu_s": 14.815259733598976,
+      "sd_s": 6.575286522314507,
+      "loc_g": 7.246157549759312,
+      "a_g": 1.203591016410679,
+      "sc_g": 6.241616317613918,
+      "skew_B_raw": -0.3630300587749562,
+      "skew_W_raw": 0.15721990707676015,
+      "skew_B_res": -1.3885148880970861,
+      "skew_W_res": -0.0722801109801402,
+      "skw_pred_gam": -0.11207427737657501,
+      "skw_pred_gauss": -0.49446108771628106,
+      "nll_gam": 36460.59413582096,
+      "nll_gauss": 36820.02317677222,
+      "dnll": 359.4290409512614
+    },
+    "2027-Q4": {
+      "t_idle_mean": 12.53580741229227,
+      "b0_idle": 19.54960564494857,
+      "b1_temp": 1.9751862897761165,
+      "mu_s": 13.682373437434642,
+      "sd_s": 6.8017195980092895,
+      "loc_g": 5.878224245402338,
+      "a_g": 1.329144811606752,
+      "sc_g": 5.8796440154152725,
+      "skew_B_raw": -0.42504653074476334,
+      "skew_W_raw": 0.20317725554669797,
+      "skew_B_res": -1.4382755293452236,
+      "skew_W_res": -0.07069944436902789,
+      "skw_pred_gam": -0.11761230476811438,
+      "skw_pred_gauss": -0.49260576643082293,
+      "nll_gam": 37934.137563592056,
+      "nll_gauss": 38322.75919950545,
+      "dnll": 388.62163591339777
+    }
+  },
+  "exposure_eur_m": {
+    "2027-Q1": 1.119,
+    "2027-Q2": 1.96,
+    "2027-Q3": 1.735,
+    "2027-Q4": 3.859
+  },
+  "exposure_eur_m_raw": {
+    "2027-Q1": 1.1193237847087338,
+    "2027-Q2": 1.960312911585798,
+    "2027-Q3": 1.7350848840292792,
+    "2027-Q4": 3.8590410494293925
+  },
+  "exposure_bounds_eur_m": {
+    "2027-Q1": [
+      1.004,
+      1.187
+    ],
+    "2027-Q2": [
+      1.883,
+      2.007
+    ],
+    "2027-Q3": [
+      1.635,
+      1.812
+    ],
+    "2027-Q4": [
+      3.687,
+      4.025
+    ]
+  },
+  "exposure_spread_eur_m": {
+    "2027-Q1": 0.115,
+    "2027-Q2": 0.077,
+    "2027-Q3": 0.1,
+    "2027-Q4": 0.171
+  },
+  "exposure_margin_eur_m": {
+    "2027-Q1": 1.281,
+    "2027-Q2": 0.44,
+    "2027-Q3": 0.665,
+    "2027-Q4": 1.459
+  },
+  "routes_exposure_eur_m": {
+    "golden": {
+      "2027-Q1": 1.119,
+      "2027-Q2": 1.96,
+      "2027-Q3": 1.735,
+      "2027-Q4": 3.859
+    },
+    "direct": {
+      "2027-Q1": 5.864,
+      "2027-Q2": 7.737,
+      "2027-Q3": 10.265,
+      "2027-Q4": 17.389
+    },
+    "reflex": {
+      "2027-Q1": 6.709,
+      "2027-Q2": 8.289,
+      "2027-Q3": 7.078,
+      "2027-Q4": 6.982
+    },
+    "rigorous": {
+      "2027-Q1": 4.221,
+      "2027-Q2": 5.253,
+      "2027-Q3": 4.094,
+      "2027-Q4": 3.841
+    },
+    "calibrated": {
+      "2027-Q1": 1.304,
+      "2027-Q2": 1.882,
+      "2027-Q3": 1.317,
+      "2027-Q4": 1.189
+    },
+    "generous": {
+      "2027-Q1": 5.916,
+      "2027-Q2": 7.928,
+      "2027-Q3": 7.251,
+      "2027-Q4": 8.281
+    },
+    "cutoff": {
+      "2027-Q1": 4.09,
+      "2027-Q2": 5.251,
+      "2027-Q3": 5.886,
+      "2027-Q4": 10.653
+    },
+    "S1_only": {
+      "2027-Q1": 3.969,
+      "2027-Q2": 4.49,
+      "2027-Q3": 2.897,
+      "2027-Q4": 2.682
+    },
+    "S2_only": {
+      "2027-Q1": 1.166,
+      "2027-Q2": 2.199,
+      "2027-Q3": 2.602,
+      "2027-Q4": 6.294
+    },
+    "S3_only": {
+      "2027-Q1": 1.816,
+      "2027-Q2": 3.226,
+      "2027-Q3": 2.826,
+      "2027-Q4": 6.159
+    },
+    "S1_fixed_alone": {
+      "2027-Q1": 1.892,
+      "2027-Q2": 3.619,
+      "2027-Q3": 4.238,
+      "2027-Q4": 10.045
+    },
+    "S2_fixed_alone": {
+      "2027-Q1": 6.439,
+      "2027-Q2": 7.389,
+      "2027-Q3": 4.719,
+      "2027-Q4": 4.281
+    },
+    "S3_fixed_alone": {
+      "2027-Q1": 4.135,
+      "2027-Q2": 5.038,
+      "2027-Q3": 4.345,
+      "2027-Q4": 4.375
+    },
+    "S1_S2_lost": {
+      "2027-Q1": 4.135,
+      "2027-Q2": 5.038,
+      "2027-Q3": 4.345,
+      "2027-Q4": 4.375
+    },
+    "S1_S3_lost": {
+      "2027-Q1": 6.439,
+      "2027-Q2": 7.389,
+      "2027-Q3": 4.719,
+      "2027-Q4": 4.281
+    },
+    "S2_S3_lost": {
+      "2027-Q1": 1.892,
+      "2027-Q2": 3.619,
+      "2027-Q3": 4.238,
+      "2027-Q4": 10.045
+    },
+    "S1_one_fact": {
+      "2027-Q1": 3.5,
+      "2027-Q2": 4.294,
+      "2027-Q3": 2.969,
+      "2027-Q4": 3.181
+    },
+    "S2_one_fact": {
+      "2027-Q1": 1.166,
+      "2027-Q2": 2.199,
+      "2027-Q3": 2.602,
+      "2027-Q4": 6.294
+    },
+    "S3_one_fact": {
+      "2027-Q1": 0.556,
+      "2027-Q2": 1.146,
+      "2027-Q3": 0.904,
+      "2027-Q4": 1.913
+    }
+  },
+  "routes_calls": {
+    "golden": [
+      "2027-Q4"
+    ],
+    "direct": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "reflex": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "rigorous": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "calibrated": [],
+    "generous": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "cutoff": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S1_only": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S2_only": [
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S3_only": [
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S1_fixed_alone": [
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S2_fixed_alone": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S3_fixed_alone": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S1_S2_lost": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S1_S3_lost": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S2_S3_lost": [
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S1_one_fact": [
+      "2027-Q1",
+      "2027-Q2",
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S2_one_fact": [
+      "2027-Q3",
+      "2027-Q4"
+    ],
+    "S3_one_fact": []
+  },
+  "diagnostic_closure": {
+    "step1_2d_pushforward_err_golden": 0.182,
+    "step1_2d_pushforward_err_disc_ols": 2.103,
+    "step1_2d_pushforward_err_disc_logit": 2.067,
+    "step1_2d_pushforward_err_inv_emp": 2.787,
+    "step2_spearman_rho_observed": 0.52,
+    "step2_spearman_rho_golden": 0.546,
+    "step2_spearman_rho_nonfrailty": 0.014,
+    "step3_mean_skew_w_observed": -0.101,
+    "step3_mean_skew_w_gamma": -0.12,
+    "step3_mean_skew_w_gauss": -0.487,
+    "step3_min_dnll_vs_gauss": 307.9,
+    "step3_max_dnll_vs_gauss": 395.6
+  },
+  "r1_conformed_counts": {
+    "field_fw32_rows": 20214,
+    "active_gen1_conformed": 12194,
+    "active_operating_rows": 40196
+  },
+  "r5_closure_metrics": {
+    "step1_pushforward_err": 0.182,
+    "step2_spearman_rho": 0.546,
+    "step3_mean_skew_w": -0.12
+  }
 }

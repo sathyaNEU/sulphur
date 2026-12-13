@@ -1,99 +1,105 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v17",
+  "architecture": "v18",
   "drawn": "2026-12-13",
   "domain": "general-statistics-data-science",
   "subdomain": "exploratory-data-analysis-distribution-assessment",
   "client_domain": "general-statistics-data-science",
-  "niche": "Krakowskie Zaklady Optyki Precyzyjnej S.A. 2026 Polish precision optical-glass production-line metrology overhaul selection across six glass families",
+  "niche": "Schelde Procesinstallaties NV 2027 Belgian modular high-pressure process-skid fleet severe-breach covenant compliance forecast across four quarterly operating horizons",
   "objective": "descriptive-distribution",
-  "shape": "05",
-  "answer_shape": "composite-score",
-  "weight": "triage",
-  "decision_type": "pick_one_of_n",
+  "shape": "02",
+  "answer_shape": "distribution-cut",
+  "weight": "measurement",
+  "decision_type": "date_or_period",
   "answer_unit": "currency",
-  "scoring_unit": "per certified output",
-  "answer": "Assign KZOP single 2026 metrology overhaul slot to Wroclaw Silica Wroclaw Fused Silica (projected 2026 non-conformance burden 530.84 PLN k per 1,000 finished blanks vs #2 Tarnow Flint 495.15, #3 Gdansk Fluorite 479.46, #4 Krakow Crown 473.07, #5 Poznan Barium 429.29, #6 Lublin Zinc 80.95).",
-  "answer_source": "task6/generator/results.py and task6/submission.md, seed 61701",
+  "scoring_unit": "per active unit per period",
+  "answer": "Projected annualized severe-breach exposure first crosses the EUR 2.40 million covenant ceiling in 2027-Q4 (EUR 3.859 million), while 2027-Q1 (EUR 1.119 million), 2027-Q2 (EUR 1.960 million), and 2027-Q3 (EUR 1.735 million) stay compliant; activate external standby cover for 2027-Q4 only.",
+  "answer_source": "task6/generator/results.py and task6/submission.md, seed 61801",
   "gap": [
-    "rule",
-    "time"
+    "population",
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G14",
-    "G8",
-    "G17"
+    "G17",
+    "G16",
+    "G14"
   ],
   "gate_g": "method_or_model_selection",
-  "calibration_form": "none",
+  "calibration_form": "gold_standard_subsample",
   "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "operations_log",
+  "context_artifact": "close_out_summary",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning all 2023-2025 optical metrology logs and reading the KZOP Quality Charter literally, a careful hurried analyst fits homoskedastic annealing regressions (missing shared-chamber cooling quench variance explosion), multiplicative log-scale grinding crack models (inflating high-downfeed Tarnow Flint under an additive ductile-to-brittle crossing convolution), forward-fill/ZOH or uncensored OU estimates on the CompMax-24h deadband wavefront historian (inflating low-persistence Gdansk Fluorite 4x on 3-hour sustained exceedances), and initial_alarm_line counts on the slurry scratch log (blaming high-baseline downstream victim Poznan Barium rather than common-mode-stripped upstream source Wroclaw Silica).",
-  "domain_test": "Every independent step is a core mathematical-statistics distribution estimation problem: asymmetric location-scale conditional heteroskedasticity for upper-tail exceedance, exact LogNormal-Normal additive convolution vs multiplicative log-scale regression at a physical crossing, censored-Markov AR(1) inversion of a deadband-compressed time series for joint 3-hour tail probability, and common-mode-stripped standardized onset attribution across heterogeneous noise floors.",
+  "analyst_test": "After conforming all Flemish telemetry, SQLite bench tables, and JSON covenant schedules and reading SP-COV-2027 literally, a careful hurried analyst trains bench-CV discriminative regressions or logistic classifiers on the dual inline sensors (shrinking field prior shift back toward the broad lab bench and overstating Q1-Q2 while understating Q4), applies marginal covariate-adjusted Burr XII or homogeneous Weibull survival curves to the textbook renewal formula without unobserved skid frailty (overstating Q3-Q4 under pooled fits or understating Q1-Q2 under first-spell fits), and subtracts covariate-adjusted ambient means or assumes Gaussian increment variance on symmetric active residuals (ignoring negative background residual skewness), projecting breach in all four quarters (or zero quarters under Gaussian deconvolution) and scoring 10/100.",
+  "domain_test": "Every independent step is a pure mathematical-statistics distributional inference problem: anticausal forward-kernel generative deconvolution versus discriminative calibration under target prior shift, Vaupel shared-frailty individual wear-out versus population-averaged decreasing marginal hazard in conditional renewal expectations, and third-cumulant-cancelling non-Gaussian Fredholm convolution deconvolution against an empirical skewed background density; swapping nouns out of statistical distribution estimation leaves no meaningful task.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:asymmetric_quench_variance_ductile_crossing_additive_deadband_markov_and_slurry_loop_onset",
+  "layer2_pattern": "own:anticausal_2sensor_prior_shift_vaupel_frailty_renewal_and_cumulant_cancelling_convolution",
   "layer1": [
-    "duplicate metrology exports across shift handovers in annealing, grinding, wavefront historian, and slurry particle files",
-    "mixed Polish DD.MM.YYYY and ISO YYYY-MM-DD dates, trailing spaces, and UTF-8 BOM on shift CSV extracts",
-    "superseded DRAFT_2026 rows alongside RATIFIED_2026 rows in kiln and grinding production schedules",
-    "three unlabelled operational distractors (cleanroom power tariff schedule, glass cullet recycling ledger, optical polishing pad inventory)"
+    "mid-2026 inline eddy-current sensor firmware cutover (FW-3.2 micro-unit 10x scaling) documented in the SQLite revision catalog",
+    "scheduled maintenance-outage blank load periods and legacy Celsius-vs-Kelvin logger offset in active thermal telemetry",
+    "multi-format archive joining SQLite bench/register tables, tab-separated idle circulation baselines, JSON 2027 covenant schedules, and CSV field logs"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "field_unit_lead",
-  "forum": "executive_team",
-  "forcing_event": "audit_or_inspection",
+  "role_family": "compliance_or_audit",
+  "forum": "auditor",
+  "forcing_event": "period_close",
   "org_family": "manufacturer",
   "world": {
-    "geography": "Poland (Krakow, Tarnow, Wroclaw, Gdansk, Poznan, Lublin; fictional Krakowskie Zaklady Optyki Precyzyjnej S.A.)",
-    "currency": "PLN",
-    "org_type": "Polish precision optical-glass and laser-interferometer lens fabrication manufacturer",
+    "geography": "Belgium (Flanders: Antwerp, Ghent, Leuven, Mechelen; fictional Schelde Procesinstallaties NV)",
+    "currency": "EUR",
+    "org_type": "Belgian industrial high-pressure modular thermal-process equipment manufacturer and fleet operator",
+    "invented_names": [
+      "Schelde Procesinstallaties NV",
+      "SP-COV-2027"
+    ],
     "people": [
-      "Sandra Trzmiel",
-      "Marika Sugier",
-      "Kazimierz Freitag",
-      "Eryk Pych",
-      "Szymon Wiszowaty"
+      "Gert Demuynck",
+      "Jesse Dekeyser",
+      "Nancy Michiels",
+      "Virginie Rombaut",
+      "Herman Voet"
     ]
   },
   "spine": {
-    "file": "annealing_birefringence_blanks_2023_2025.csv",
-    "rows": 28320,
-    "entity": "one row is one finished optical blank birefringence inspection record from a shared-chamber kiln run",
-    "grain": "optical blank x kiln chamber run"
+    "file": "field_inline_sensor_inspections_2026.csv",
+    "rows": 40158,
+    "entity": "one row is one pre-campaign dual-sensor ultrasonic and eddy-current inspection of a process-skid vessel housing",
+    "grain": "campaign_quarter x skid_inspection_id",
+    "source": "synthetic"
   },
   "deliverables": [
-    "kzop_2026_overhaul_selection_workbook.xlsx",
-    "kzop_2026_metrology_review_briefing.pptx"
+    "schelde_2027_covenant_forecast.json",
+    "schelde_2027_distribution_workbook.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "where",
+  "question_form": "when",
   "shell": {
-    "question form": "where",
-    "second-sentence opener": "put",
-    "deliverable set": "pptx+xlsx"
+    "question form": "when",
+    "second-sentence opener": "break",
+    "deliverable set": "json+xlsx"
   },
-  "driver": "Selecting which single Polish optical-glass line receives KZOP 2026 metrology overhaul turns on combining four distinct quality-loss distributions: asymmetric kiln-chamber quench variance explosion, ductile-to-brittle additive crack convolution, CompMax 24h deadband-historian censored-Markov wavefront inversion, and common-mode-stripped slurry-loop onset attribution.",
-  "driver_concrete": "KZOP assigns the 2026 metrology overhaul slot to Wroclaw Silica Wroclaw Fused Silica (530.84 PLN k / 1,000 blanks) after all four non-standard distribution inversions overturn the naive Poznan Barium (826.69) and single-drop Krakow Crown, Tarnow Flint, Gdansk Fluorite, and Poznan Barium rankings.",
-  "stump": "Four all-hard out-of-the-box distribution stumps (17.5 pts each = 70 + 15 Rec + 10 IF): S1 zero-mean-shift asymmetric kiln-chamber quench variance explosion, S2 ductile-to-brittle slurry crossing additive crack convolution vs log-scale regression, S3 CompMax 24h deadband historian censored-Markov AR(1) 3-hour sustained wavefront inversion, and S4 common-mode-stripped per-line z-score onset attribution vs self-confirming sensitive-alarm slurry log.",
-  "differentiation": {},
+  "driver": "Determining which quarterly operating horizons of a single industrial fleet cross an annualized contractual severe-breach ceiling multiplies three independent non-standard distributional estimates: recovering latent target-population tail exceedance from paired dual-sensor lab calibration under continuous target prior shift where discriminative cross-validation self-confirms biased regression, integrating steady-state preventive-replacement renewal rates across unobserved unit-level frailty that masks steep individual wear-out behind a decreasing population hazard, and deconvolving a right-skewed active process increment from an independent left-skewed ambient background whose opposite third cumulants cancel to make the observed active residual appear Gaussian.",
+  "driver_concrete": "Schelde Procesinstallaties NV projects annualized severe-breach exposure of EUR 1.119M (2027-Q1), EUR 1.960M (2027-Q2), EUR 1.735M (2027-Q3), and EUR 3.859M (2027-Q4) against the EUR 2.40M covenant ceiling, activating external standby cover in 2027-Q4 only.",
+  "stump": "Three all-hard virgin mathematical-statistics distribution stumps (25/25/25 + 15 Rec + 10 IF = 100) combined multiplicatively: S1 2-sensor anticausal prior-shift generative deconvolution opening 2027-Q1, S2 covariate-adjusted Vaupel shared-frailty renewal crossover opening 2027-Q3, and S3 double-masked cumulant-cancelling non-Gaussian convolution deconvolution opening 2027-Q2; reflex, rigorous, calibrated, generous, and hedge routes all earn 10/100.",
+  "differentiation": {
+    "task19": "task19 rebuilds a census headcount via dual-list capture-recapture and linkage MNAR; task6 v18 forecasts four 2027 quarterly industrial covenant horizons multiplicatively via 2-sensor anticausal prior-shift deconvolution, shared-frailty Weibull renewal crossover, and cumulant-cancelling non-Gaussian background convolution."
+  },
   "chain_signature": [
     "assembly-reconciliation",
-    "uncertainty",
     "missingness-measurement",
     "modeling",
+    "uncertainty",
     "validation",
     "synthesis"
   ],
-  "results": "R1 archive conformance; R2 Step 1 2026 annealing birefringence >18 nm/cm rate via asymmetric chamber-quench location-scale MLE; R3 Step 2 2026 grinding crack >12 um rate via ductile-brittle additive convolution; R4 Step 3 2026 sustained 3-hour wavefront >43 nm rate via CompMax-24h deadband censored-Markov AR(1); R5 Step 4 2026 intrinsic slurry-contamination scratch rate via common-mode-stripped z-score onset attribution; R6 2025 out-of-sample checks F1-F4; R7 single-line 2026 overhaul call Wroclaw Silica.",
-  "one_fact_test": "No single sentence rescues more than one-third of graded results (max 18 pts, 28 total) or lands the call: naming chamber quench via symmetric variance or within-line lag misses call and keeps <=33% of R1; naming slurry crossing via log(Y) keeps 0% of R2 and flips to Tarnow Flint; naming deadband via uncensored OU keeps 0% of R3; naming loop propagation via unstripped demeaned onset keeps 17% of R4 and misses call.",
+  "results": "R1 multi-format archive conformation; R2 Step 1 2027 quarterly core-embrittlement vulnerability share (>68.0 MPa) via 2-sensor anticausal forward-kernel deconvolution; R3 Step 2 2027 quarterly steady-state unplanned seal-failure rate via covariate-adjusted shared-frailty Weibull renewal integration; R4 Step 3 2027 quarterly active thermal-surge escalation share (>27.0 K) via cumulant-cancelling non-Gaussian convolution deconvolution; R5 step-specific observable diagnostic closure checks; R6 multiplicative 2027 quarterly covenant forecast naming 2027-Q4 as first and sole breach above EUR 2.40M.",
+  "one_fact_test": "No single sentence rescues more than one-third of graded results (max 25 pts) or lands the call: naming forward-kernel inversion via algebraic GLS plug-in keeps 0% of Step 1 and flips Q1-Q3 above EUR 2.40M; naming skid frailty via pooled Burr XII renewal keeps 0% of Step 2 and flips Q3 above EUR 2.40M; naming background deconvolution via Gaussian variance subtraction keeps 0% of Step 3 and drops Q4 below EUR 2.40M.",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "lineage": [
@@ -465,6 +471,64 @@
         ]
       },
       "registered": "2026-12-12T20:51:08Z"
+    },
+    {
+      "architecture": "v17",
+      "date": "2026-12-13",
+      "fate": "spent 2026-12-13: platform Response 1 (2h 39m, 904 resources) missed call via Kiln B collinearity (not_pinned), cracked Kiln A quench variance (R188), ductile-brittle additive jump (R189), CompMax-24h deadband AR(1) (R190), and slurry onset (R191); Holistic Audit v6 score 1 (0.63 strict / 0.95 provisional), routed REDESIGN",
+      "driver": "Selecting which single Polish optical-glass line receives KZOP 2026 metrology overhaul turns on combining four distinct quality-loss distributions: asymmetric kiln-chamber quench variance explosion, ductile-to-brittle additive crack convolution, CompMax 24h deadband-historian censored-Markov wavefront inversion, and common-mode-stripped slurry-loop onset attribution.",
+      "skeleton": {
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "naive_leader_drops_winner_climbs",
+        "lessons": [
+          "asymmetric_response",
+          "response_at_crossing_point",
+          "record_algorithm_inversion",
+          "propagation_source_vs_victim"
+        ],
+        "mechanisms": [
+          "shared_kiln_chamber_quench_asymmetric_variance_explosion_zero_mean_shift",
+          "slurry_ductile_brittle_crossing_additive_crack_convolution_vs_log_scale",
+          "compmax_24h_deadband_historian_censored_markov_ar1_sustained_3h_wavefront",
+          "shared_slurry_loop_common_mode_stripped_zscore_onset_vs_sensitive_alarm_victim"
+        ],
+        "detection": [
+          "residual_by_subgroup",
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "onset_order_against_own_norm"
+        ],
+        "moves": [
+          "measure_response_shape_from_events",
+          "back_test_select_estimator",
+          "invert_recording_algorithm",
+          "changepoint_on_own_metric"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "decision_minute",
+          "primary_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "reference_register",
+          "event_timeline",
+          "unused_distractor"
+        ]
+      },
+      "gap": [
+        "rule",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G14",
+        "G8",
+        "G17"
+      ],
+      "decision_type": "pick_one_of_n",
+      "gate_g": "method_or_model_selection"
     }
   ],
   "lineage_shells": [
@@ -526,45 +590,47 @@
       "question form": "what",
       "second-sentence opener": "under",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "put",
+      "deliverable set": "pptx+xlsx"
     }
   ],
   "skeleton": {
-    "decision_form": "rank_n_name_one",
-    "answer_pattern": "naive_leader_drops_winner_climbs",
+    "combination_structure": "multiplicative_or_ratio_composition",
+    "decision_form": "forecast_figure_with_range",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "asymmetric_response",
-      "response_at_crossing_point",
-      "record_algorithm_inversion",
-      "propagation_source_vs_victim"
+      "anticausal_prior_shift_deconvolution",
+      "frailty_renewal_hazard_crossover",
+      "cumulant_cancelling_convolution_deconvolution"
     ],
     "mechanisms": [
-      "shared_kiln_chamber_quench_asymmetric_variance_explosion_zero_mean_shift",
-      "slurry_ductile_brittle_crossing_additive_crack_convolution_vs_log_scale",
-      "compmax_24h_deadband_historian_censored_markov_ar1_sustained_3h_wavefront",
-      "shared_slurry_loop_common_mode_stripped_zscore_onset_vs_sensitive_alarm_victim"
+      "two_sensor_anticausal_bench_prior_shift_generative_deconvolution",
+      "covariate_adjusted_vaupel_gamma_frailty_weibull_wearout_renewal_crossover",
+      "double_masked_opposite_third_cumulant_non_gaussian_convolution_deconvolution"
     ],
     "detection": [
-      "residual_by_subgroup",
       "second_source_at_other_grain",
-      "naive_ignores_what_it_should_depend_on",
-      "onset_order_against_own_norm"
+      "units_move_together",
+      "residual_by_subgroup"
     ],
     "moves": [
-      "measure_response_shape_from_events",
-      "back_test_select_estimator",
-      "invert_recording_algorithm",
-      "changepoint_on_own_metric"
+      "prior_shift_reestimate_on_unlabelled",
+      "shared_frailty_renewal_integration",
+      "non_gaussian_convolution_deconvolution",
+      "variant_sweep_holds_call"
     ],
     "file_roles": [
       "governing_standard",
-      "decision_minute",
       "primary_record",
       "second_grain_source",
-      "schedule_or_plan",
       "reference_register",
-      "event_timeline",
+      "schedule_or_plan",
+      "changeover_note",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-13T06:43:32Z"
+  "registered": "2026-12-13T14:13:04Z"
 }

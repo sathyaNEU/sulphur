@@ -1,360 +1,233 @@
 #!/usr/bin/env python3
-"""task6/generator/verify.py (Architecture 17): Independent zero-shared-code verifier.
-Reads ONLY files under task6/target/ (no imports from core.py, results.py, or world.py),
-re-estimates all four 2026 statistical quality distributions from first principles, and
-asserts tight agreement with task6/generator/figures.json.
+"""task6/generator/verify.py (Architecture 18): Independent end-to-end verifier reading ONLY the
+shipped files under task6/target/, task6/golden/, and task6/submission.md on a completely standalone
+code path sharing nothing with results.py or core.py.
 """
 import csv
 import datetime as dt
 import json
 import math
 import os
-import sys
+import sqlite3
+import subprocess
+import tempfile
 
 import numpy as np
-from scipy import optimize, special
+import openpyxl
+from pypdf import PdfReader
+from scipy import optimize, signal, special, stats
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
+TASK_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET_DIR = os.path.join(TASK_DIR, "target")
-FIG_PATH = os.path.join(HERE, "figures.json")
-
-LINES = [
-    "Krakow Crown",
-    "Tarnow Flint",
-    "Wroclaw Silica",
-    "Gdansk Fluorite",
-    "Poznan Barium",
-    "Lublin Zinc",
-]
-CHAMBERS = ("Kiln A", "Kiln B", "Kiln C")
-W1, W2, W3, W4 = 0.48, 0.55, 0.50, 0.48
-C1_BIREF = 18.0
-C2_CRACK = 12.0
-C3_WAVE = 43.0
-COMP_MAX = 24
-START_UTC = dt.datetime(2023, 1, 1, 0, 0, 0)
-
-
-def _norm_sf(x):
-    return 0.5 * special.erfc(x / math.sqrt(2.0))
-
-
-def _norm_cdf(x):
-    return 0.5 * (1.0 + special.erf(x / math.sqrt(2.0)))
-
-
-def _dedup_csv(path, pk):
-    seen, rows = set(), []
-    with open(path, "r", encoding="utf-8-sig", newline="") as fh:
-        for r in csv.DictReader(fh):
-            k = r[pk].strip()
-            if k in seen:
-                continue
-            seen.add(k)
-            rows.append({kk.strip(): vv.strip() for kk, vv in r.items()})
-    return rows
-
-
-def _utc_hr(s):
-    return int(round((dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ") - START_UTC).total_seconds() / 3600.0))
-
-
-def verify_step1():
-    seq = _dedup_csv(os.path.join(TARGET_DIR, "kiln_chamber_run_sequence_2023_2025.csv"), "run_id")
-    blks = _dedup_csv(os.path.join(TARGET_DIR, "annealing_birefringence_blanks_2023_2025.csv"), "blank_id")
-    sch = [r for r in _dedup_csv(os.path.join(TARGET_DIR, "kiln_campaign_schedule_2026.csv"), "sched_id")
-           if r["revision_status"] == "RATIFIED"]
-
-    by_run = {}
-    for b in blks:
-        by_run.setdefault(b["run_id"], []).append(float(b["birefringence_nm_cm"]))
-
-    hist_by_line = {ln: [] for ln in LINES}
-    sched_by_line = {ln: [] for ln in LINES}
-    for ch in CHAMBERS:
-        cseq = sorted([r for r in seq if r["kiln_chamber"] == ch], key=lambda x: int(x["chamber_seq"]))
-        prev_t = 540.0
-        for r in cseq:
-            t, d = float(r["soak_celsius"]), float(r["dwell_hours"])
-            step = t - prev_t
-            hist_by_line[r["line_name"]].append((t - 540.0, d - 12.0, max(step, 0.0), max(-step, 0.0), by_run[r["run_id"]]))
-            prev_t = t
-        c26 = sorted([r for r in sch if r["kiln_chamber"] == ch], key=lambda x: int(x["chamber_seq"]))
-        for r in c26:
-            t, d = float(r["soak_celsius"]), float(r["dwell_hours"])
-            step = t - prev_t
-            sched_by_line[r["line_name"]].append((t - 540.0, d - 12.0, max(step, 0.0), max(-step, 0.0)))
-            prev_t = t
-
-    out = {}
-    for ln in LINES:
-        rows = hist_by_line[ln]
-        X_list, dn_list, y_list = [], [], []
-        for t, d, up, dn, ys in rows:
-            for yv in ys:
-                X_list.append([1.0, t, d, up])
-                dn_list.append(dn)
-                y_list.append(yv)
-        X = np.array(X_list, dtype=float)
-        dn = np.array(dn_list, dtype=float)
-        y = np.array(y_list, dtype=float)
-        b0 = np.linalg.lstsq(X, y, rcond=None)[0]
-        v0 = max(float(np.var(y - X @ b0)), 1.0)
-
-        def nll(th):
-            mu = X @ th[:4]
-            var = math.exp(th[4]) + math.exp(th[5]) * (dn ** 2)
-            return 0.5 * float(np.sum(np.log(var) + ((y - mu) ** 2) / var))
-
-        res = optimize.minimize(
-            nll, np.concatenate([b0, [math.log(v0), math.log(0.005)]]),
-            method="L-BFGS-B", bounds=[(None, None)] * 4 + [(-2.0, 5.0), (-12.0, 1.0)],
-        )
-        b_hat = res.x[:4]
-        s0_sq, phi_dn = math.exp(res.x[4]), math.exp(res.x[5])
-        probs = []
-        for t, d, up, dn_26 in sched_by_line[ln]:
-            mu_26 = b_hat[0] + b_hat[1] * t + b_hat[2] * d + b_hat[3] * up
-            sd_26 = math.sqrt(s0_sq + phi_dn * (dn_26 ** 2))
-            probs.append(float(_norm_sf((C1_BIREF - mu_26) / sd_26)))
-        out[ln] = 1000.0 * float(np.mean(probs))
-    return out
-
-
-def verify_step2():
-    certs = _dedup_csv(os.path.join(TARGET_DIR, "slurry_lot_certificates_2023_2025.csv"), "slurry_lot_id")
-    vc = {r["slurry_lot_id"]: float(r["ductile_limit_ms"]) for r in certs}
-    runs = _dedup_csv(os.path.join(TARGET_DIR, "grinding_crack_runs_2023_2025.csv"), "grind_run_id")
-    sch = [r for r in _dedup_csv(os.path.join(TARGET_DIR, "grinding_slurry_schedule_2026.csv"), "alloc_id")
-           if r["revision_status"] == "RATIFIED"]
-
-    gh_x, gh_w = np.polynomial.hermite.hermgauss(55)
-    gh_z = math.sqrt(2.0) * gh_x
-    gh_p = gh_w / math.sqrt(math.pi)
-    log_gp = np.log(gh_p)[None, :]
-
-    out = {}
-    for ln in LINES:
-        sub = [r for r in runs if r["line_name"] == ln]
-        f = np.array([float(r["downfeed_um"]) for r in sub], dtype=float)
-        v = np.array([float(r["wheel_speed_ms"]) for r in sub], dtype=float)
-        c = np.array([vc[r["slurry_lot_id"]] for r in sub], dtype=float)
-        y = np.array([float(r["crack_depth_um"]) for r in sub], dtype=float)
-
-        m0, m1 = v <= c, v > c
-        X0 = np.column_stack([np.ones(np.sum(m0)), f[m0] - 12.0, v[m0] - 18.0])
-        ly0 = np.log(y[m0])
-        bd = np.linalg.lstsq(X0, ly0, rcond=None)[0]
-        sig_d = float(np.std(ly0 - X0 @ bd, ddof=3))
-
-        f1, v1, ex1, y1 = f[m1] - 12.0, v[m1] - 18.0, v[m1] - c[m1], y[m1]
-        mu_d1 = bd[0] + bd[1] * f1 + bd[2] * v1
-        yd_grid = np.exp(mu_d1[:, None] + sig_d * gh_z[None, :])
-        diff_base = y1[:, None] - yd_grid
-
-        def nll_b(th):
-            mb = th[0] + th[1] * ex1
-            sb = math.exp(th[2])
-            lp = -0.5 * ((diff_base - mb[:, None]) / sb) ** 2 - math.log(sb * math.sqrt(2.0 * math.pi)) + log_gp
-            mx = np.max(lp, axis=1, keepdims=True)
-            return -float(np.sum(mx[:, 0] + np.log(np.sum(np.exp(lp - mx), axis=1))))
-
-        res = optimize.minimize(
-            nll_b, [3.0, 0.3, math.log(0.7)], method="L-BFGS-B",
-            bounds=[(0.5, 15.0), (-0.5, 3.0), (math.log(0.2), math.log(3.0))],
-            options={"ftol": 1e-12, "gtol": 1e-7},
-        )
-        b0_b, b1_b, sb_b = res.x[0], res.x[1], math.exp(res.x[2])
-
-        qrows = [r for r in sch if r["line_name"] == ln]
-        probs = []
-        for qr in qrows:
-            fq, vq, cq = float(qr["downfeed_um"]), float(qr["wheel_speed_ms"]), vc[qr["slurry_lot_id"]]
-            mu_dq = bd[0] + bd[1] * (fq - 12.0) + bd[2] * (vq - 18.0)
-            if vq <= cq:
-                probs.append(float(_norm_sf((math.log(C2_CRACK) - mu_dq) / sig_d)))
-            else:
-                mb_q = b0_b + b1_b * (vq - cq)
-                yd_q = np.exp(mu_dq + sig_d * gh_z)
-                probs.append(float(np.sum(gh_p * _norm_sf((C2_CRACK - yd_q - mb_q) / sb_b))))
-        out[ln] = 1000.0 * float(np.mean(probs))
-    return out
-
-
-def verify_step3():
-    ev = _dedup_csv(os.path.join(TARGET_DIR, "wavefront_historian_events_2023_2025.csv"), "event_id")
-    gl_u, gl_w = np.polynomial.legendre.leggauss(21)
-    gh_x, gh_w = np.polynomial.hermite.hermgauss(27)
-    gh_z = math.sqrt(2.0) * gh_x
-    gh_p = gh_w / math.sqrt(math.pi)
-
-    out = {}
-    for ln in LINES:
-        sub = sorted([(_utc_hr(r["event_timestamp_utc"]), float(r["wavefront_rms_nm"]))
-                      for r in ev if r["line_name"] == ln], key=lambda x: x[0])
-        t = np.array([x[0] for x in sub], dtype=np.int64)
-        y = np.array([x[1] for x in sub], dtype=float)
-        gaps = np.diff(t)
-        ad = np.abs(np.diff(y))
-        delta = float(np.min(ad[gaps < COMP_MAX])) - 1e-4
-
-        y_prev = y[:-1]
-        y_curr = y[1:]
-        is_hb = (gaps == COMP_MAX) & (np.abs(y_curr - y_prev) < delta)
-
-        g1_m = gaps == 1
-        y_p1, y_c1 = y_prev[g1_m], y_curr[g1_m]
-        gt1_m = gaps > 1
-        y_pg, y_cg, gg, hbg = y_prev[gt1_m], y_curr[gt1_m], gaps[gt1_m], is_hb[gt1_m]
-
-        chunks = []
-        n_g = len(gg)
-        for lo in range(0, n_g, 600):
-            hi = min(n_g, lo + 600)
-            chunks.append((y_pg[lo:hi], y_cg[lo:hi], gg[lo:hi], hbg[lo:hi], int(np.max(gg[lo:hi]))))
-
-        def nll(th):
-            mu, rho, se = th[0], 1.0 / (1.0 + math.exp(-th[1])), math.exp(th[2])
-            if se < 0.25 or se > 35.0 or rho < 0.02 or rho > 0.992:
-                return 1e12
-            inv_2s2 = 0.5 / (se * se)
-            log_norm = -math.log(se * math.sqrt(2.0 * math.pi))
-            ll = 0.0
-            if len(y_p1):
-                m1 = mu + rho * (y_p1 - mu)
-                ll += float(np.sum(-inv_2s2 * ((y_c1 - m1) ** 2) + log_norm))
-            for yp, yc, g_arr, hb_arr, mg in chunks:
-                nc = len(g_arr)
-                z = yp[:, None] + delta * gl_u[None, :]
-                wt = delta * gl_w
-                m_init = mu + rho * (yp - mu)
-                p = np.exp(-inv_2s2 * ((z - m_init[:, None]) ** 2) + log_norm)
-                K = np.exp(-inv_2s2 * ((z[:, None, :] - (mu + rho * (z - mu))[:, :, None]) ** 2) + log_norm)
-                K_w = K * wt[None, :, None]
-                active = np.ones(nc, dtype=bool)
-                log_acc = np.zeros(nc, dtype=float)
-                sc0 = np.maximum(np.sum(p, axis=1), 1e-300)
-                log_acc += np.log(sc0)
-                p = p / sc0[:, None]
-                for s in range(2, mg + 1):
-                    hit = g_arr == s
-                    if np.any(hit):
-                        mz = mu + rho * (z[hit] - mu)
-                        dens = np.exp(-inv_2s2 * ((yc[hit, None] - mz) ** 2) + log_norm)
-                        lik = np.sum(p[hit] * wt[None, :] * dens, axis=1)
-                        ll += float(np.sum(log_acc[hit] + np.log(np.maximum(lik, 1e-300))))
-                        active[hit] = False
-                    if s < mg and np.any(active):
-                        p_next = np.einsum("ij,ijk->ik", p[active], K_w[active])
-                        sc = np.maximum(np.sum(p_next, axis=1), 1e-300)
-                        log_acc[active] += np.log(sc)
-                        p[active] = p_next / sc[:, None]
-            return -ll
-
-        mu0 = float(np.sum(y[:-1] * gaps) / np.sum(gaps))
-        x0 = [mu0, math.log(0.65 / 0.35), math.log(4.5)]
-        best = optimize.minimize(
-            nll, x0, method="L-BFGS-B",
-            bounds=[(10.0, 55.0), (-3.0, 4.5), (math.log(0.4), math.log(20.0))],
-            options={"maxiter": 90, "ftol": 1e-9},
-        )
-        mu_h = float(best.x[0])
-        rho_h = 1.0 / (1.0 + math.exp(-float(best.x[1])))
-        se_h = math.exp(float(best.x[2]))
-        ss_h = se_h / math.sqrt(max(1.0 - rho_h * rho_h, 1e-6))
-
-        # Exact 1D Gauss-Hermite integral for P(X_0 > C, X_1 > C, X_2 > C)
-        x1 = mu_h + ss_h * gh_z
-        p_cond = np.where(x1 > C3_WAVE, _norm_sf((C3_WAVE - (mu_h + rho_h * (x1 - mu_h))) / se_h) ** 2, 0.0)
-        # Use finer grid for exact integration above C3_WAVE
-        z_c = (C3_WAVE - mu_h) / ss_h
-        s_grid = np.linspace(0.0, 8.0, 401)
-        ds = s_grid[1] - s_grid[0]
-        z_vals = z_c + s_grid
-        phi_z = np.exp(-0.5 * z_vals * z_vals) / math.sqrt(2.0 * math.pi)
-        q_z = _norm_sf((z_c - rho_h * z_vals) / math.sqrt(max(1.0 - rho_h * rho_h, 1e-9)))
-        integrand = phi_z * (q_z ** 2)
-        p3 = float(np.trapezoid(integrand, dx=ds))
-        out[ln] = 1000.0 * p3
-    return out
-
-
-def verify_step4():
-    eps = _dedup_csv(os.path.join(TARGET_DIR, "polishing_scratch_episodes_2023_2025.csv"), "episode_id")
-    pts = _dedup_csv(os.path.join(TARGET_DIR, "slurry_loop_particle_telemetry_2023_2025.csv"), "reading_id")
-    sch = [r for r in _dedup_csv(os.path.join(TARGET_DIR, "grinding_slurry_schedule_2026.csv"), "alloc_id")
-           if r["revision_status"] == "RATIFIED"]
-
-    plan_k = {ln: sum(float(r["planned_blanks_k"]) for r in sch if r["line_name"] == ln) for ln in LINES}
-    idx = {ln: i for i, ln in enumerate(LINES)}
-    n_ticks = 1096 * 12
-    P = np.zeros((len(LINES), n_ticks), dtype=float)
-    for r in pts:
-        P[idx[r["line_name"]], _utc_hr(r["timestamp_utc"]) // 2] = float(r["particles_gt05_per_ml"])
-
-    quiet = np.ones(n_ticks, dtype=bool)
-    ep_list = []
-    for r in eps:
-        tk = _utc_hr(r["alarm_timestamp_utc"]) // 2
-        quiet[max(0, tk - 12):min(n_ticks, tk + 16)] = False
-        ep_list.append((tk, r["initial_alarm_line"], float(r["scrapped_blanks"])))
-
-    med_q = np.median(P[:, quiet], axis=1, keepdims=True)
-    Pc = P - med_q
-    C_hat = np.median(Pc, axis=0, keepdims=True)
-    R = Pc - C_hat
-    mu_r = np.median(R[:, quiet], axis=1, keepdims=True)
-    mad_s = 1.4826 * np.median(np.abs(R[:, quiet] - mu_r), axis=1, keepdims=True)
-    Z = (R - mu_r) / np.maximum(mad_s, 1.0)
-
-    scrap = {ln: 0.0 for ln in LINES}
-    for tk, init_ln, sc in ep_list:
-        lo, hi = max(0, tk - 10), min(n_ticks - 1, tk + 2)
-        bt, bln, bz = 10 ** 9, init_ln, -1e9
-        for i, ln in enumerate(LINES):
-            seg = Z[i, lo:hi + 1]
-            onset = None
-            for k in range(len(seg) - 1):
-                if seg[k] >= 3.5 and seg[k + 1] >= 3.5:
-                    onset = k
-                    break
-            if onset is not None:
-                pk = float(np.max(seg[onset:min(len(seg), onset + 4)]))
-                if onset < bt or (onset == bt and pk > bz):
-                    bt, bln, bz = onset, ln, pk
-        scrap[bln] += sc
-
-    return {ln: (scrap[ln] / 3.0) / plan_k[ln] for ln in LINES}
+GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
+QUARTERS = ("2027-Q1", "2027-Q2", "2027-Q3", "2027-Q4")
 
 
 def main():
-    with open(FIG_PATH, encoding="utf-8") as fh:
-        fig = json.load(fh)
+    # 1. Read PDF specification and verify governing constants are on disk
+    pdf_path = os.path.join(TARGET_DIR, "SP_Covenant_2027_Specification.pdf")
+    pdf_text = "\n".join(p.extract_text() or "" for p in PdfReader(pdf_path).pages)
+    for tok in ("SP-COV-2027", "2,500", "EUR 112,000", "280.0", "EUR 2.40 million", "68.0 MPa", "27.0 K", "2026-12-31"):
+        assert tok in pdf_text, f"Missing governing token in PDF: {tok}"
 
-    m1 = verify_step1()
-    m2 = verify_step2()
-    m3 = verify_step3()
-    m4 = verify_step4()
-    B = {ln: W1 * m1[ln] + W2 * m2[ln] + W3 * m3[ln] + W4 * m4[ln] for ln in LINES}
-    win = sorted(LINES, key=lambda ln: (-B[ln], ln))[0]
+    # 2. Read ratified schedule JSON
+    sched = json.load(open(os.path.join(TARGET_DIR, "covenant_2027_schedule.json"), encoding="utf-8"))
+    pm_days = {row["quarter"]: float(row["T_PM_days"]) for row in sched["quarters"]}
+    sw_to_q = {row["season_window"]: row["quarter"] for row in sched["quarters"]}
+    scale_eur_m = float(sched["active_skids_total"]) * float(sched["severe_shutdown_cost_eur"]) / 1e6
+    ceiling = float(sched["covenant_ceiling_eur_m"])
 
-    assert win == fig["winner"], f"Independent winner mismatch: {win} vs {fig['winner']}"
-    max_err = 0.0
-    for ln in LINES:
-        for name, got, want, band in [
-            ("M1", m1[ln], fig["step1"]["golden"][ln], fig["step1"]["bands"][ln]),
-            ("M2", m2[ln], fig["step2"]["golden"][ln], fig["step2"]["bands"][ln]),
-            ("M3", m3[ln], fig["step3"]["golden"][ln], fig["step3"]["bands"][ln]),
-            ("M4", m4[ln], fig["step4"]["golden"][ln], fig["step4"]["bands"][ln]),
-            ("B_g", B[ln], fig["lines"][ln]["B_pln_k"], None),
-        ]:
-            err = abs(got - want)
-            max_err = max(max_err, err)
-            assert err < 2.50, f"Mismatch on {ln} {name}: independent={got:.4f} vs figures.json={want:.4f}"
-            if band is not None:
-                assert band[0] <= got <= band[1], f"Out of band on {ln} {name}: {got:.4f} not in {band}"
-    print(f"INDEPENDENT VERIFY PASS: winner={win} ({B[win]:.2f} PLN k), 24/24 inside step bands, max abs diff = {max_err:.4f}")
+    # 3. Read SQLite tables
+    con = sqlite3.connect(os.path.join(TARGET_DIR, "metrology_and_skid_register.sqlite"))
+    fw_div = {r[0]: float(r[1]) for r in con.execute("SELECT revision_code, scale_divisor FROM sensor_firmware_revisions;")}
+    fw_off = {r[0]: float(r[1]) for r in con.execute("SELECT revision_code, additive_offset FROM sensor_firmware_revisions;")}
+    bench = con.execute("SELECT core_embrittlement_mpa, wall_thickness_mm, eddy_current_index, ultrasonic_atten_index FROM certification_bench;").fetchall()
+    skids = con.execute("SELECT skid_id, load_stress_index FROM skid_register;").fetchall()
+    con.close()
+
+    # 4. Independent Step 1: Forward 2-sensor GLS deconvolution
+    Y_b = np.array([r[0] for r in bench])
+    W_b = np.array([r[1] for r in bench])
+    Z_b = np.array([[r[2], r[3]] for r in bench])
+    Xb = np.column_stack([np.ones(len(Y_b)), Y_b, W_b])
+    coef, *_ = np.linalg.lstsq(Xb, Z_b, rcond=None)
+    res_b = Z_b - Xb @ coef
+    S_cov = (res_b.T @ res_b) / (len(Y_b) - 3)
+    S_inv = np.linalg.inv(S_cov)
+    a_v, b_v, g_v = coef[0], coef[1], coef[2]
+    v_eff = 1.0 / float(b_v @ S_inv @ b_v)
+
+    fld = {q: ([], [], []) for q in QUARTERS}
+    with open(os.path.join(TARGET_DIR, "field_inline_sensor_inspections_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            q = r["target_quarter"]
+            z1 = float(r["eddy_current_index"]) / fw_div[r["firmware_rev"]]
+            z2 = float(r["ultrasonic_atten_index"])
+            fld[q][0].append(z1)
+            fld[q][1].append(z2)
+            fld[q][2].append(float(r["wall_thickness_mm"]))
+
+    p1 = {}
+    for q in QUARTERS:
+        Zf = np.column_stack([fld[q][0], fld[q][1]])
+        Wf = np.array(fld[q][2])
+        T_stat = ((Zf - a_v[None, :] - np.outer(Wf, g_v)) @ S_inv @ b_v) * v_eff
+        mu_y = float(np.mean(T_stat))
+        sd_y = math.sqrt(float(np.var(T_stat, ddof=1)) - v_eff)
+        p1[q] = float(1.0 - stats.norm.cdf((68.0 - mu_y) / sd_y))
+
+    # 5. Independent Step 2: Shared-frailty Gamma-Weibull MLE & renewal integration
+    sid_idx = {r[0]: i for i, r in enumerate(skids)}
+    x_vec = np.array([r[1] for r in skids], dtype=float)
+    uid, dur, evt = [], [], []
+    with open(os.path.join(TARGET_DIR, "seal_replacement_lifecycle_2022_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            uid.append(sid_idx[r["skid_id"]])
+            dur.append(float(r["duration_days"]))
+            evt.append(int(r["failure_event"]))
+    uid = np.array(uid, dtype=int)
+    dur = np.array(dur, dtype=float)
+    evt = np.array(evt, dtype=int)
+    d_u = np.bincount(uid, weights=evt, minlength=len(x_vec))
+    x_sp = x_vec[uid]
+    n_f = int(evt.sum())
+    sum_lt = float(np.sum(np.log(dur[evt == 1])))
+    sum_xf = float(np.sum(x_sp[evt == 1]))
+
+    def gw_nll(p):
+        k, lam, th, bx = math.exp(p[0]), math.exp(p[1]), math.exp(p[2]), p[3]
+        if k < 0.3 or k > 8.0 or th < 1e-4 or th > 15.0:
+            return 1e15
+        a = 1.0 / th
+        H_u = np.bincount(uid, weights=((dur / lam) ** k) * np.exp(bx * x_sp), minlength=len(x_vec))
+        return -(
+            n_f * (math.log(k) - k * math.log(lam)) + (k - 1.0) * sum_lt + bx * sum_xf
+            + len(x_vec) * (a * math.log(a) - special.gammaln(a))
+            + float(np.sum(special.gammaln(a + d_u) - (a + d_u) * np.log(a + H_u)))
+        )
+
+    opt2 = optimize.minimize(gw_nll, [math.log(2.0), math.log(260.0), math.log(1.6), 0.4], method="Nelder-Mead", options={"maxiter": 3000})
+    k_hat, lam_hat, th_hat, bx_hat = math.exp(opt2.x[0]), math.exp(opt2.x[1]), math.exp(opt2.x[2]), float(opt2.x[3])
+
+    gl_x, gl_w = np.polynomial.legendre.leggauss(32)
+    gl_v = 0.5 * (gl_x + 1.0)
+    gl_vw = 0.5 * gl_w
+    a_hat = 1.0 / th_hat
+    z_q = stats.gamma.ppf((np.arange(1, 501) - 0.5) / 500.0, a=a_hat, scale=1.0 / a_hat)
+    ex_all = np.exp(bx_hat * np.quantile(x_vec, (np.arange(1, 41) - 0.5) / 40.0))
+    lam2 = {}
+    for q in QUARTERS:
+        T = pm_days[q]
+        mult = np.outer(z_q, ex_all).ravel() * ((T / lam_hat) ** k_hat)
+        den = T * (np.exp(-mult[:, None] * (gl_v ** k_hat)[None, :]) @ gl_vw)
+        lam2[q] = 365.0 * float(np.mean((1.0 - np.exp(-mult)) / den))
+
+    # 6. Independent Step 3: Non-Gaussian Shifted-Gamma FFT convolution MLE
+    idle_d = {q: ([], []) for q in QUARTERS}
+    with open(os.path.join(TARGET_DIR, "ambient_circulation_baseline_2023_2026.tsv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            q = sw_to_q[r["season_window"]]
+            idle_d[q][0].append(float(r["intake_water_celsius"]))
+            idle_d[q][1].append(float(r["idle_delta_t_k"]))
+
+    act_d = {q: ([], []) for q in QUARTERS}
+    with open(os.path.join(TARGET_DIR, "active_thermal_telemetry_2023_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            ld = (r["active_load_mw"] or "").strip()
+            if not ld or float(ld) <= 0.0:
+                continue
+            q = sw_to_q[r["season_window"]]
+            act_d[q][0].append(float(r["intake_water_celsius"]))
+            act_d[q][1].append(float(r["active_delta_t_raw"]) - fw_off[r["logger_gen"]])
+
+    p3 = {}
+    dx, bw = 0.25, 0.40
+    for q in QUARTERS:
+        ti, bi = np.array(idle_d[q][0]), np.array(idle_d[q][1])
+        ta, wa = np.array(act_d[q][0]), np.array(act_d[q][1])
+        Xi = np.column_stack([np.ones(len(ti)), ti])
+        bl, *_ = np.linalg.lstsq(Xi, bi, rcond=None)
+        rb = bi - Xi @ bl
+        rw = wa - (bl[0] + bl[1] * ta)
+        mu_s = float(np.mean(rw) - np.mean(rb))
+        sd_s = math.sqrt(float(np.var(rw, ddof=1) - np.var(rb, ddof=1)))
+        be = np.arange(-55.0, 55.0 + dx, dx)
+        bm = 0.5 * (be[:-1] + be[1:])
+        bh, _ = np.histogram(rb, bins=be, density=True)
+        half = max(4, int(round(3.5 * bw / dx)))
+        ksm = stats.norm.pdf(np.arange(-half, half + 1) * dx, 0.0, bw); ksm /= ksm.sum()
+        bpdf = np.maximum(np.convolve(bh, ksm, mode="same"), 1e-12); bpdf /= (bpdf.sum() * dx)
+        sg = np.arange(-20.0, 75.0 + dx / 2.0, dx)
+        w0 = sg[0] + bm[0]
+        nc = len(sg) + len(bm) - 1
+        wc = np.bincount(np.clip(np.round((rw - w0) / dx).astype(int), 0, nc - 1), minlength=nc)
+
+        def nll3(p):
+            loc, a, sc = p[0], math.exp(p[1]), math.exp(p[2])
+            if a < 0.45 or a > 25.0 or sc < 0.5 or sc > 25.0:
+                return 1e12
+            sp = np.maximum(stats.gamma.pdf(sg - loc, a=a, scale=sc), 0.0)
+            tot = float(sp.sum()) * dx
+            if tot <= 0.0:
+                return 1e12
+            wp = np.maximum(signal.fftconvolve(sp / tot, bpdf, mode="full") * dx, 1e-15)
+            return -float(np.sum(wc * np.log(wp)))
+
+        o3 = optimize.minimize(nll3, [mu_s - 1.3 * sd_s, math.log(1.5), math.log(sd_s / math.sqrt(1.5))],
+                               method="Nelder-Mead", options={"maxiter": 1000})
+        p3[q] = float(1.0 - stats.gamma.cdf(27.0 - o3.x[0], a=math.exp(o3.x[1]), scale=math.exp(o3.x[2])))
+
+    # 7. Independent Combine & Comparison against Golden JSON, Golden XLSX (recalculated via LibreOffice), and submission.md
+    E_ind = {q: scale_eur_m * p1[q] * lam2[q] * p3[q] for q in QUARTERS}
+    breach_ind = [q for q in QUARTERS if E_ind[q] >= ceiling]
+    assert breach_ind == ["2027-Q4"], f"Independent call mismatch: {breach_ind} ({E_ind})"
+
+    gjson = json.load(open(os.path.join(GOLDEN_DIR, "schelde_2027_covenant_forecast.json"), encoding="utf-8"))
+    assert gjson["first_breach_quarter"] == breach_ind[0]
+    assert gjson["standby_cover_quarters"] == breach_ind
+    for q_obj in gjson["quarters"]:
+        q = q_obj["quarter"]
+        assert abs(q_obj["core_embrittlement_exceedance_pct"] - 100.0 * p1[q]) < 0.02, (q, q_obj, p1[q])
+        assert abs(q_obj["unplanned_seal_failure_rate_per_skid_yr"] - lam2[q]) < 0.005, (q, q_obj, lam2[q])
+        assert abs(q_obj["thermal_surge_exceedance_pct"] - 100.0 * p3[q]) < 0.02, (q, q_obj, p3[q])
+        assert abs(q_obj["annualized_exposure_eur_m"] - E_ind[q]) < 0.01, (q, q_obj, E_ind[q])
+
+    # Recalculate golden workbook via LibreOffice Calc and assert zero formula errors + exact cell agreement
+    xlsx_path = os.path.join(GOLDEN_DIR, "schelde_2027_distribution_workbook.xlsx")
+    tmpd = tempfile.mkdtemp(prefix="verify-xlsx-")
+    try:
+        prof = "file://" + os.path.join(tmpd, "profile")
+        subprocess.run(
+            ["soffice", "-env:UserInstallation=" + prof, "--headless", "--convert-to", "xlsx", "--outdir", tmpd, xlsx_path],
+            check=True, capture_output=True, timeout=120,
+        )
+        recalc = os.path.join(tmpd, os.path.basename(xlsx_path))
+        wb = openpyxl.load_workbook(recalc, data_only=True)
+        for ws in wb.worksheets:
+            for row in ws.iter_rows(values_only=True):
+                for val in row:
+                    if isinstance(val, str) and val.startswith("#"):
+                        raise AssertionError(f"Formula error {val} in sheet {ws.title}")
+        ws_sum = wb["Covenant Summary"]
+        for i, q in enumerate(QUARTERS):
+            r = 8 + i
+            assert ws_sum.cell(r, 1).value == q
+            assert abs(float(ws_sum.cell(r, 2).value) - 100.0 * p1[q]) < 0.02
+            assert abs(float(ws_sum.cell(r, 3).value) - lam2[q]) < 0.005
+            assert abs(float(ws_sum.cell(r, 4).value) - 100.0 * p3[q]) < 0.02
+            assert abs(float(ws_sum.cell(r, 5).value) - E_ind[q]) < 0.01
+    finally:
+        import shutil
+        shutil.rmtree(tmpd, ignore_errors=True)
+
+    sub_txt = open(os.path.join(TASK_DIR, "submission.md"), encoding="utf-8").read()
+    assert "fourth quarter of the 2027 operating year" in sub_txt
+    for q in QUARTERS:
+        assert f"{100.0 * p1[q]:.2f}%" in sub_txt
+        assert f"{lam2[q]:.3f}" in sub_txt
+        assert f"{100.0 * p3[q]:.2f}%" in sub_txt
+
+    print(f"VERIFY PASS: independent recomputation matched JSON, recalculated XLSX (0 formula errors), and submission.md | E_q={ {q: round(v, 3) for q, v in E_ind.items()} }")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,175 @@
+{
+  "organization": "Schelde Procesinstallaties NV",
+  "specification": "SP-COV-2027",
+  "as_of": "2026-12-31",
+  "plan_year": 2027,
+  "active_skids": 2500,
+  "severe_shutdown_cost_eur": 112000,
+  "covenant_ceiling_eur_m": 2.4,
+  "recommendation": "Projected 2027 annualized severe-breach exposure at Schelde Procesinstallaties NV first crosses the EUR 2.40 million covenant ceiling in 2027-Q4, so arrange external standby cover for 2027-Q4 only and decline full-year standby cover.",
+  "first_breach_quarter": "2027-Q4",
+  "standby_cover_quarters": [
+    "2027-Q4"
+  ],
+  "compliant_quarters": [
+    "2027-Q1",
+    "2027-Q2",
+    "2027-Q3"
+  ],
+  "quarters": [
+    {
+      "quarter": "2027-Q1",
+      "campaign_code": "CMP_Q1_2027",
+      "alloy_grade": "316Ti-CR1",
+      "thermal_regime": "Winter Schelde Intake",
+      "T_PM_days": 720,
+      "core_embrittlement_exceedance_pct": 6.79,
+      "core_embrittlement_band_pct": [
+        6.58,
+        7.21
+      ],
+      "unplanned_seal_failure_rate_per_skid_yr": 1.124,
+      "unplanned_seal_failure_band": [
+        1.089,
+        1.158
+      ],
+      "thermal_surge_exceedance_pct": 5.24,
+      "thermal_surge_band_pct": [
+        4.63,
+        5.4
+      ],
+      "annualized_exposure_eur_m": 1.119,
+      "exposure_sensitivity_range_eur_m": [
+        1.004,
+        1.187
+      ],
+      "margin_to_ceiling_eur_m": -1.281,
+      "covenant_status": "COMPLIANT",
+      "standby_cover_required": false
+    },
+    {
+      "quarter": "2027-Q2",
+      "campaign_code": "CMP_Q2_2027",
+      "alloy_grade": "316Ti-CR2",
+      "thermal_regime": "Spring Transition Intake",
+      "T_PM_days": 480,
+      "core_embrittlement_exceedance_pct": 11.67,
+      "core_embrittlement_band_pct": [
+        11.32,
+        12.03
+      ],
+      "unplanned_seal_failure_rate_per_skid_yr": 1.047,
+      "unplanned_seal_failure_band": [
+        1.016,
+        1.079
+      ],
+      "thermal_surge_exceedance_pct": 5.73,
+      "thermal_surge_band_pct": [
+        5.41,
+        5.9
+      ],
+      "annualized_exposure_eur_m": 1.96,
+      "exposure_sensitivity_range_eur_m": [
+        1.883,
+        2.007
+      ],
+      "margin_to_ceiling_eur_m": -0.44,
+      "covenant_status": "COMPLIANT",
+      "standby_cover_required": false
+    },
+    {
+      "quarter": "2027-Q3",
+      "campaign_code": "CMP_Q3_2027",
+      "alloy_grade": "321H-CR3",
+      "thermal_regime": "Summer Peak Intake",
+      "T_PM_days": 165,
+      "core_embrittlement_exceedance_pct": 18.89,
+      "core_embrittlement_band_pct": [
+        18.31,
+        19.77
+      ],
+      "unplanned_seal_failure_rate_per_skid_yr": 0.535,
+      "unplanned_seal_failure_band": [
+        0.519,
+        0.552
+      ],
+      "thermal_surge_exceedance_pct": 6.13,
+      "thermal_surge_band_pct": [
+        5.78,
+        6.32
+      ],
+      "annualized_exposure_eur_m": 1.735,
+      "exposure_sensitivity_range_eur_m": [
+        1.635,
+        1.812
+      ],
+      "margin_to_ceiling_eur_m": -0.665,
+      "covenant_status": "COMPLIANT",
+      "standby_cover_required": false
+    },
+    {
+      "quarter": "2027-Q4",
+      "campaign_code": "CMP_Q4_2027",
+      "alloy_grade": "347H-CR4",
+      "thermal_regime": "Autumn Cooling Intake",
+      "T_PM_days": 110,
+      "core_embrittlement_exceedance_pct": 83.1,
+      "core_embrittlement_band_pct": [
+        80.61,
+        85.6
+      ],
+      "unplanned_seal_failure_rate_per_skid_yr": 0.327,
+      "unplanned_seal_failure_band": [
+        0.317,
+        0.34
+      ],
+      "thermal_surge_exceedance_pct": 5.07,
+      "thermal_surge_band_pct": [
+        4.82,
+        5.22
+      ],
+      "annualized_exposure_eur_m": 3.859,
+      "exposure_sensitivity_range_eur_m": [
+        3.687,
+        4.025
+      ],
+      "margin_to_ceiling_eur_m": 1.459,
+      "covenant_status": "BREACH",
+      "standby_cover_required": true
+    }
+  ],
+  "diagnostic_checks": {
+    "embrittlement_bench_r2": 0.676,
+    "embrittlement_bench_ols_rmse_mpa": 8.85,
+    "embrittlement_bench_gls_inv_rmse_mpa": 10.76,
+    "embrittlement_2d_pushforward_error_adopted": 0.182,
+    "embrittlement_2d_pushforward_error_disc_ols": 2.103,
+    "embrittlement_2d_pushforward_error_disc_logit": 2.067,
+    "seal_consecutive_spell_spearman_observed": 0.52,
+    "seal_consecutive_spell_spearman_adopted": 0.546,
+    "seal_consecutive_spell_spearman_nonfrailty": 0.014,
+    "thermal_active_residual_skew_observed_mean": -0.101,
+    "thermal_active_residual_skew_adopted_mean": -0.12,
+    "thermal_active_residual_skew_gaussian_mean": -0.487,
+    "thermal_min_dnll_vs_gaussian": 307.9,
+    "thermal_max_dnll_vs_gaussian": 395.6
+  },
+  "archive_reconciliation": {
+    "bench_rows": 3184,
+    "field_inspections_total": 40158,
+    "field_fw32_conformed": 20214,
+    "active_skids": 2500,
+    "seal_lifecycle_spells": 16292,
+    "seal_unplanned_failures": 13792,
+    "idle_baseline_rows": 29925,
+    "active_telemetry_raw_rows": 41143,
+    "scheduled_outage_rows_excluded": 947,
+    "active_operating_rows_used": 40196,
+    "active_gen1_offset_conformed": 12194,
+    "excluded_administrative_files": [
+      "flanders_alloy_supplier_certificates.json",
+      "operator_pressure_vessel_certifications.xlsx",
+      "antwerp_port_cryogenic_tariff_bulletin.txt"
+    ]
+  }
+}

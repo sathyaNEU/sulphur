@@ -1,772 +1,744 @@
 {
   "rubric": "v6",
-  "core_prices": {
-    "golden": 100.0,
-    "S1": 62.0,
-    "S2": 62.0,
-    "S3": 62.0,
-    "S4": 62.0,
-    "S1+S2": 45.0,
-    "S1+S3": 45.0,
-    "S1+S4": 45.0,
-    "S2+S3": 45.0,
-    "S2+S4": 45.0,
-    "S3+S4": 45.0,
-    "reflex": 10.0,
-    "rigorous": 10.0,
-    "calibrated": 19.0,
-    "cutoff": 36.0,
-    "generous": 10.0,
-    "hedge": 25.0
-  },
+  "profile": "each",
   "steps": {
     "step1": {
-      "title": "2026 annealing birefringence tail exceedance rates (> 18.0 nm/cm per 1,000 blanks)",
+      "title": "2027 quarterly core-embrittlement vulnerability share (>68.0 MPa)",
       "hard": true,
-      "share": 17.5
+      "share": 25.0
     },
     "step2": {
-      "title": "2026 grinding sub-surface crack exceedance rates (> 12.0 um per 1,000 blanks)",
+      "title": "2027 quarterly steady-state unplanned seal-failure rate under scheduled PM intervals",
       "hard": true,
-      "share": 17.5
+      "share": 25.0
     },
     "step3": {
-      "title": "2026 sustained 3-hour laser wavefront-RMS exceedance rates (> 43.0 nm per 1,000 operating hours)",
+      "title": "2027 quarterly active incremental thermal-surge escalation share (>27.0 K)",
       "hard": true,
-      "share": 17.5
-    },
-    "step4": {
-      "title": "2026 intrinsic slurry-contamination scratch scrap rates (per 1,000 planned blanks)",
-      "hard": true,
-      "share": 17.5
+      "share": 25.0
     }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2023-2025 KZOP optical metrology archive panel and ratified 2026 schedules",
-      "graded_as": "Ungraded (hygiene)",
-      "figure": "r1_audit",
+      "name": "Conformed multi-format archive",
+      "graded_as": "Ungraded (instruction following)",
+      "figure": "r1_conformed_counts",
       "depends": [],
-      "independent": "raw operational CSVs and 2026 schedule CSVs",
+      "independent": "raw operational SQLite, CSV, TSV, and JSON files",
       "golden": {
-        "biref_unique": 28080,
-        "crack_unique": 21900,
-        "wavefront_unique": 27593,
-        "particle_unique": 78912,
-        "kiln_ratified": 312,
-        "grind_ratified": 24
+        "field_fw32_rows": 20214,
+        "active_gen1_conformed": 12194,
+        "active_operating_rows": 40196
       },
       "bands": {
-        "biref_unique": [
-          28060.0,
-          28100.0
+        "field_fw32_rows": [
+          20214.0,
+          20214.0
         ],
-        "crack_unique": [
-          21880.0,
-          21920.0
+        "active_gen1_conformed": [
+          12194.0,
+          12194.0
         ],
-        "wavefront_unique": [
-          27568.0,
-          27618.0
-        ],
-        "particle_unique": [
-          78882.0,
-          78942.0
-        ],
-        "kiln_ratified": [
-          312.0,
-          312.0
-        ],
-        "grind_ratified": [
-          24.0,
-          24.0
+        "active_operating_rows": [
+          40196.0,
+          40196.0
         ]
       },
       "passes": {
         "quick": {
-          "biref_unique": 28320,
-          "crack_unique": 22110,
-          "wavefront_unique": 27853,
-          "particle_unique": 79252,
-          "kiln_ratified": 624,
-          "grind_ratified": 48
+          "field_fw32_rows": 0,
+          "active_gen1_conformed": 0,
+          "active_operating_rows": 41143
         },
         "careful": {
-          "biref_unique": 28080,
-          "crack_unique": 21900,
-          "wavefront_unique": 27593,
-          "particle_unique": 78912,
-          "kiln_ratified": 312,
-          "grind_ratified": 24
+          "field_fw32_rows": 20214,
+          "active_gen1_conformed": 12194,
+          "active_operating_rows": 40196
         },
         "thorough": {
-          "biref_unique": 28080,
-          "crack_unique": 21900,
-          "wavefront_unique": 27593,
-          "particle_unique": 78912,
-          "kiln_ratified": 312,
-          "grind_ratified": 24
+          "field_fw32_rows": 20214,
+          "active_gen1_conformed": 12194,
+          "active_operating_rows": 40196
         }
       }
     },
     {
       "id": "R2",
-      "name": "Per-line 2026 annealing birefringence exceedance rates (> 18.0 nm/cm per 1,000 blanks)",
+      "name": "Step 1 core-embrittlement vulnerability share (>68.0 MPa)",
       "graded_as": "Step 1 result",
       "step": "step1",
-      "figure": "step1_golden",
+      "figure": "step1_golden_pct",
       "depends": [
         "R1"
       ],
-      "independent": "annealing_birefringence_blanks_2023_2025.csv, kiln_chamber_run_sequence_2023_2025.csv, kiln_campaign_schedule_2026.csv",
-      "precedent": [
-        "L136",
-        "L139"
-      ],
+      "independent": "certification_bench in SQLite and field_inline_sensor_inspections_2026.csv",
       "golden": {
-        "Krakow Crown": 43.7504,
-        "Tarnow Flint": 19.5298,
-        "Wroclaw Silica": 212.8808,
-        "Gdansk Fluorite": 102.9139,
-        "Poznan Barium": 27.9167,
-        "Lublin Zinc": 0.6153
+        "2027-Q1": 6.79,
+        "2027-Q2": 11.67,
+        "2027-Q3": 18.89,
+        "2027-Q4": 83.1
       },
       "bands": {
-        "Krakow Crown": [
-          38.0053,
-          49.4955
+        "2027-Q1": [
+          6.58,
+          7.21
         ],
-        "Tarnow Flint": [
-          16.9092,
-          22.1504
+        "2027-Q2": [
+          11.32,
+          12.03
         ],
-        "Wroclaw Silica": [
-          197.7905,
-          227.9711
+        "2027-Q3": [
+          18.31,
+          19.77
         ],
-        "Gdansk Fluorite": [
-          96.4708,
-          109.3569
-        ],
-        "Poznan Barium": [
-          23.4706,
-          32.3629
-        ],
-        "Lublin Zinc": [
-          0.0,
-          1.6432
+        "2027-Q4": [
+          80.61,
+          85.6
         ]
       },
+      "precedent": [
+        "L143",
+        "L141"
+      ],
       "passes": {
         "quick": {
-          "Krakow Crown": 236.7284,
-          "Tarnow Flint": 38.0707,
-          "Wroclaw Silica": 40.6647,
-          "Gdansk Fluorite": 266.6306,
-          "Poznan Barium": 49.5054,
-          "Lublin Zinc": 17.8111
+          "2027-Q1": 22.32,
+          "2027-Q2": 26.58,
+          "2027-Q3": 33.28,
+          "2027-Q4": 69.6
         },
         "careful": {
-          "Krakow Crown": 244.7679,
-          "Tarnow Flint": 36.895,
-          "Wroclaw Silica": 45.3755,
-          "Gdansk Fluorite": 182.0567,
-          "Poznan Barium": 47.9373,
-          "Lublin Zinc": 12.9139
+          "2027-Q1": 24.07,
+          "2027-Q2": 26.74,
+          "2027-Q3": 31.54,
+          "2027-Q4": 57.76
         },
         "thorough": {
-          "Krakow Crown": 43.7504,
-          "Tarnow Flint": 19.5298,
-          "Wroclaw Silica": 212.8808,
-          "Gdansk Fluorite": 102.9139,
-          "Poznan Barium": 27.9167,
-          "Lublin Zinc": 0.6153
+          "2027-Q1": 6.79,
+          "2027-Q2": 11.67,
+          "2027-Q3": 18.89,
+          "2027-Q4": 83.1
         }
       }
     },
     {
       "id": "R3",
-      "name": "Per-line 2026 grinding sub-surface crack exceedance rates (> 12.0 um per 1,000 blanks)",
+      "name": "Step 2 steady-state unplanned seal-failure rate (failures/skid-yr)",
       "graded_as": "Step 2 result",
       "step": "step2",
       "figure": "step2_golden",
       "depends": [
         "R1"
       ],
-      "independent": "grinding_crack_runs_2023_2025.csv, slurry_lot_certificates_2023_2025.csv, grinding_slurry_schedule_2026.csv",
-      "precedent": [
-        "L142"
-      ],
+      "independent": "skid_register in SQLite, seal_replacement_lifecycle_2022_2026.csv, covenant_2027_schedule.json",
       "golden": {
-        "Krakow Crown": 340.1368,
-        "Tarnow Flint": 604.1408,
-        "Wroclaw Silica": 432.1001,
-        "Gdansk Fluorite": 377.8885,
-        "Poznan Barium": 333.3199,
-        "Lublin Zinc": 33.3217
+        "2027-Q1": 1.124,
+        "2027-Q2": 1.047,
+        "2027-Q3": 0.535,
+        "2027-Q4": 0.327
       },
       "bands": {
-        "Krakow Crown": [
-          321.4726,
-          358.8011
+        "2027-Q1": [
+          1.089,
+          1.158
         ],
-        "Tarnow Flint": [
-          579.4196,
-          628.8621
+        "2027-Q2": [
+          1.016,
+          1.079
         ],
-        "Wroclaw Silica": [
-          398.5843,
-          465.6158
+        "2027-Q3": [
+          0.519,
+          0.552
         ],
-        "Gdansk Fluorite": [
-          363.1443,
-          392.6326
-        ],
-        "Poznan Barium": [
-          319.4838,
-          347.156
-        ],
-        "Lublin Zinc": [
-          28.3941,
-          38.2493
+        "2027-Q4": [
+          0.317,
+          0.34
         ]
       },
+      "precedent": [
+        "L135",
+        "L144"
+      ],
       "passes": {
         "quick": {
-          "Krakow Crown": 391.1378,
-          "Tarnow Flint": 504.5281,
-          "Wroclaw Silica": 205.9688,
-          "Gdansk Fluorite": 435.1393,
-          "Poznan Barium": 387.8577,
-          "Lublin Zinc": 68.3902
+          "2027-Q1": 1.103,
+          "2027-Q2": 1.103,
+          "2027-Q3": 1.103,
+          "2027-Q4": 1.103
         },
         "careful": {
-          "Krakow Crown": 386.141,
-          "Tarnow Flint": 753.5179,
-          "Wroclaw Silica": 246.8328,
-          "Gdansk Fluorite": 417.056,
-          "Poznan Barium": 388.9157,
-          "Lublin Zinc": 60.9868
+          "2027-Q1": 1.171,
+          "2027-Q2": 1.175,
+          "2027-Q3": 0.803,
+          "2027-Q4": 0.534
         },
         "thorough": {
-          "Krakow Crown": 340.1368,
-          "Tarnow Flint": 604.1408,
-          "Wroclaw Silica": 432.1001,
-          "Gdansk Fluorite": 377.8885,
-          "Poznan Barium": 333.3199,
-          "Lublin Zinc": 33.3217
+          "2027-Q1": 1.124,
+          "2027-Q2": 1.047,
+          "2027-Q3": 0.535,
+          "2027-Q4": 0.327
         }
       }
     },
     {
       "id": "R4",
-      "name": "Per-line 2026 sustained 3-hour laser wavefront-RMS exceedance rates (> 43.0 nm per 1,000 operating hours)",
+      "name": "Step 3 active thermal-surge escalation share (>27.0 K)",
       "graded_as": "Step 3 result",
       "step": "step3",
-      "figure": "step3_golden",
+      "figure": "step3_golden_pct",
       "depends": [
         "R1"
       ],
-      "independent": "wavefront_historian_events_2023_2025.csv",
-      "precedent": [
-        "L138",
-        "L144"
-      ],
+      "independent": "ambient_circulation_baseline_2023_2026.tsv and active_thermal_telemetry_2023_2026.csv",
       "golden": {
-        "Krakow Crown": 199.8762,
-        "Tarnow Flint": 96.5331,
-        "Wroclaw Silica": 166.5989,
-        "Gdansk Fluorite": 56.5457,
-        "Poznan Barium": 176.112,
-        "Lublin Zinc": 45.7293
+        "2027-Q1": 5.24,
+        "2027-Q2": 5.73,
+        "2027-Q3": 6.13,
+        "2027-Q4": 5.07
       },
       "bands": {
-        "Krakow Crown": [
-          193.8799,
-          205.8725
+        "2027-Q1": [
+          4.63,
+          5.4
         ],
-        "Tarnow Flint": [
-          93.6371,
-          99.4291
+        "2027-Q2": [
+          5.41,
+          5.9
         ],
-        "Wroclaw Silica": [
-          161.601,
-          171.5969
+        "2027-Q3": [
+          5.78,
+          6.32
         ],
-        "Gdansk Fluorite": [
-          54.8493,
-          58.2421
-        ],
-        "Poznan Barium": [
-          169.7771,
-          182.4469
-        ],
-        "Lublin Zinc": [
-          44.1779,
-          47.2807
+        "2027-Q4": [
+          4.82,
+          5.22
         ]
       },
+      "precedent": [
+        "L132",
+        "L139",
+        "L145"
+      ],
       "passes": {
         "quick": {
-          "Krakow Crown": 48.3505,
-          "Tarnow Flint": 18.8024,
-          "Wroclaw Silica": 64.8816,
-          "Gdansk Fluorite": 3.2626,
-          "Poznan Barium": 37.7085,
-          "Lublin Zinc": 7.7291
+          "2027-Q1": 8.5,
+          "2027-Q2": 9.42,
+          "2027-Q3": 9.98,
+          "2027-Q4": 8.09
         },
         "careful": {
-          "Krakow Crown": 273.4773,
-          "Tarnow Flint": 162.5352,
-          "Wroclaw Silica": 209.1856,
-          "Gdansk Fluorite": 235.8376,
-          "Poznan Barium": 245.6087,
-          "Lublin Zinc": 90.3353
+          "2027-Q1": 8.5,
+          "2027-Q2": 9.42,
+          "2027-Q3": 9.98,
+          "2027-Q4": 8.09
         },
         "thorough": {
-          "Krakow Crown": 199.8762,
-          "Tarnow Flint": 96.5331,
-          "Wroclaw Silica": 166.5989,
-          "Gdansk Fluorite": 56.5457,
-          "Poznan Barium": 176.112,
-          "Lublin Zinc": 45.7293
+          "2027-Q1": 5.24,
+          "2027-Q2": 5.73,
+          "2027-Q3": 6.13,
+          "2027-Q4": 5.07
         }
       }
     },
     {
       "id": "R5",
-      "name": "Per-line 2026 intrinsic slurry-contamination scratch scrap rates (per 1,000 planned blanks)",
-      "graded_as": "Step 4 result",
-      "step": "step4",
-      "figure": "step4_golden",
+      "name": "Observable diagnostic closure checks",
+      "graded_as": "Step-by-Step support (ungraded)",
+      "figure": "r5_closure_metrics",
       "depends": [
-        "R1"
+        "R2",
+        "R3",
+        "R4"
       ],
-      "independent": "polishing_scratch_episodes_2023_2025.csv, slurry_loop_particle_telemetry_2023_2025.csv, polishing_maintenance_log_2023_2025.csv",
-      "precedent": [
-        "L137"
-      ],
+      "independent": "observed field Z, observed consecutive spell durations, observed active W residuals",
       "golden": {
-        "Krakow Crown": 344.3705,
-        "Tarnow Flint": 219.2583,
-        "Wroclaw Silica": 224.2849,
-        "Gdansk Fluorite": 403.351,
-        "Poznan Barium": 301.0778,
-        "Lublin Zinc": 82.2603
+        "step1_pushforward_err": 0.182,
+        "step2_spearman_rho": 0.546,
+        "step3_mean_skew_w": -0.12
       },
       "bands": {
-        "Krakow Crown": [
-          334.0394,
-          354.7016
+        "step1_pushforward_err": [
+          0.0,
+          0.55
         ],
-        "Tarnow Flint": [
-          212.6806,
-          225.8361
+        "step2_spearman_rho": [
+          0.46,
+          0.59
         ],
-        "Wroclaw Silica": [
-          217.5564,
-          231.0135
-        ],
-        "Gdansk Fluorite": [
-          391.2505,
-          415.4516
-        ],
-        "Poznan Barium": [
-          292.0454,
-          310.1101
-        ],
-        "Lublin Zinc": [
-          75.4662,
-          89.0544
+        "step3_mean_skew_w": [
+          -0.18,
+          -0.02
         ]
       },
+      "precedent": [
+        "L128",
+        "L134"
+      ],
       "passes": {
         "quick": {
-          "Krakow Crown": 0.0,
-          "Tarnow Flint": 4.5406,
-          "Wroclaw Silica": 0.0,
-          "Gdansk Fluorite": 0.0,
-          "Poznan Barium": 1745.0042,
-          "Lublin Zinc": 93.5087
+          "step1_pushforward_err": 2.787,
+          "step2_spearman_rho": 0.014,
+          "step3_mean_skew_w": -0.49
         },
         "careful": {
-          "Krakow Crown": 179.0692,
-          "Tarnow Flint": 177.8802,
-          "Wroclaw Silica": 5.3048,
-          "Gdansk Fluorite": 253.0966,
-          "Poznan Barium": 972.4014,
-          "Lublin Zinc": 139.131
+          "step1_pushforward_err": 2.067,
+          "step2_spearman_rho": 0.014,
+          "step3_mean_skew_w": -0.487
         },
         "thorough": {
-          "Krakow Crown": 344.3705,
-          "Tarnow Flint": 219.2583,
-          "Wroclaw Silica": 224.2849,
-          "Gdansk Fluorite": 403.351,
-          "Poznan Barium": 301.0778,
-          "Lublin Zinc": 82.2603
+          "step1_pushforward_err": 0.182,
+          "step2_spearman_rho": 0.546,
+          "step3_mean_skew_w": -0.12
         }
       }
     },
     {
       "id": "R6",
-      "name": "Chronological 2025 held-out validation suite F1-F4",
-      "graded_as": "Ungraded (falsification)",
-      "figure": "falsification_suite",
-      "depends": [
-        "R2",
-        "R3",
-        "R4",
-        "R5"
-      ],
-      "independent": "2023-2024 trained vs 2025 held-out observable slices",
-      "precedent": [
-        "L141"
-      ],
-      "golden": {
-        "F1_rmse": 15.6107,
-        "F2_rmse": 19.9779,
-        "F3_wait_rmse": 0.1597,
-        "F4_clear_rate": 0.945
-      },
-      "bands": {
-        "F1_rmse": [
-          10.0,
-          22.0
-        ],
-        "F2_rmse": [
-          12.0,
-          28.0
-        ],
-        "F3_wait_rmse": [
-          0.05,
-          0.35
-        ],
-        "F4_clear_rate": [
-          0.85,
-          1.0
-        ]
-      },
-      "passes": {
-        "quick": {
-          "F1_rmse": 71.7296,
-          "F2_rmse": 168.145,
-          "F3_wait_rmse": 0.9476,
-          "F4_clear_rate": 0.5784
-        },
-        "careful": {
-          "F1_rmse": 66.9617,
-          "F2_rmse": 83.5441,
-          "F3_wait_rmse": 3.2192,
-          "F4_clear_rate": 0.5784
-        },
-        "thorough": {
-          "F1_rmse": 15.6107,
-          "F2_rmse": 19.9779,
-          "F3_wait_rmse": 0.1597,
-          "F4_clear_rate": 0.945
-        }
-      }
-    },
-    {
-      "id": "R7",
-      "name": "Final 2026 single-slot metrology overhaul allocation call (Wroclaw Silica)",
+      "name": "2027 quarterly covenant recommendation",
       "graded_as": "Recommendation",
-      "figure": "final_call",
+      "figure": "standby_cover_quarters",
       "depends": [
         "R2",
         "R3",
-        "R4",
-        "R5"
+        "R4"
       ],
-      "independent": "B_g = 0.48 M1 + 0.55 M2 + 0.50 M3 + 0.48 M4 unrounded ranking",
+      "independent": "",
+      "golden": [
+        "2027-Q4"
+      ],
+      "ordered": true,
       "precedent": [
         "L140",
         "L146"
       ],
-      "golden": "Overhaul Wroclaw Silica",
-      "bands": [
-        "Overhaul Wroclaw Silica",
-        "Overhaul Wroclaw Silica"
-      ],
       "passes": {
-        "quick": "Overhaul Poznan Barium",
-        "careful": "Overhaul Poznan Barium",
-        "thorough": "Overhaul Wroclaw Silica"
+        "quick": [
+          "2027-Q1",
+          "2027-Q2",
+          "2027-Q3",
+          "2027-Q4"
+        ],
+        "careful": [
+          "2027-Q1",
+          "2027-Q2",
+          "2027-Q3",
+          "2027-Q4"
+        ],
+        "thorough": [
+          "2027-Q4"
+        ]
       }
     }
   ],
   "hints": [
     {
-      "hint": "Check whether shared-chamber cool-down temperature drops inflate birefringence variance asymmetrically",
+      "sentence": "Invert the forward 2-sensor measurement kernel from the laboratory bench instead of fitting a discriminative calibration regression of Y on Z.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "hint": "Check whether exceeding a slurry batch ductile limit adds brittle crack depth linearly rather than multiplicatively in log space",
+      "sentence": "Model recurrent seal lifetimes per skid rather than treating spells as independent marginal draws.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "hint": "Check whether the wavefront historian compresses hourly states via a deadband with 24h heartbeats",
+      "sentence": "Deconvolve the active thermal increment from the idle ambient background rather than subtracting the conditional background mean.",
       "rescues": [
         "R4"
       ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden (2-sensor forward deconvolution + shared-frailty renewal + non-Gaussian convolution)",
+      "answer": [
+        "2027-Q4"
+      ],
+      "golden": true
     },
     {
-      "hint": "Check whether slurry contamination propagates from low-background lines before tripping sensitive alarms",
-      "rescues": [
-        "R5"
+      "name": "reflex (bench-CV logit + pooled Burr XII + background mean subtraction)",
+      "answer": [
+        "2027-Q1",
+        "2027-Q2",
+        "2027-Q3",
+        "2027-Q4"
+      ]
+    },
+    {
+      "name": "rigorous (bench-CV logit + first-spell Burr XII + background mean subtraction)",
+      "answer": [
+        "2027-Q1",
+        "2027-Q2",
+        "2027-Q3",
+        "2027-Q4"
+      ]
+    },
+    {
+      "name": "calibrated (bench OLS + first-spell Burr XII + Gaussian variance deconvolution)",
+      "answer": []
+    },
+    {
+      "name": "direct (raw sensor threshold + flat RTF rate + background mean subtraction)",
+      "answer": [
+        "2027-Q1",
+        "2027-Q2",
+        "2027-Q3",
+        "2027-Q4"
+      ]
+    },
+    {
+      "name": "Step 1 lost alone (discriminative bench logit)",
+      "answer": [
+        "2027-Q1",
+        "2027-Q2",
+        "2027-Q3",
+        "2027-Q4"
+      ]
+    },
+    {
+      "name": "Step 2 lost alone (pooled marginal Burr XII)",
+      "answer": [
+        "2027-Q3",
+        "2027-Q4"
+      ]
+    },
+    {
+      "name": "Step 3 lost alone (background mean subtraction)",
+      "answer": [
+        "2027-Q2",
+        "2027-Q3",
+        "2027-Q4"
       ]
     }
   ],
   "forcing": {
-    "kind": "rank_n_name_one",
-    "golden_answer": "Overhaul Wroclaw Silica",
+    "kind": "set",
     "golden_family": [
       {
-        "variant": "aligned_v01",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_1_gls_normal_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v02",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_2_joint_2d_gaussian_mle",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v03",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_3_huber15_fwd_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v04",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_4_huber20_fwd_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v05",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_5_equal_weight_corr_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v06",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_6_quad_wall_fwd_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v07",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_7_cubic_wall_fwd_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v08",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_8_bench_year_fe_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v09",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_9_median_wall_strat_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v10",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_10_tertile_wall_strat_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v11",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_11_gmm2_em_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "variant": "aligned_v12",
-        "answer": "Overhaul Wroclaw Silica"
+        "name": "aligned_variant_12_gmm3_em_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
+      },
+      {
+        "name": "aligned_variant_13_skewnorm_conv_deconv",
+        "answer": [
+          "2027-Q4"
+        ]
       }
     ],
     "shortcuts": [
       {
-        "name": "S1_drop_homoskedastic",
-        "answer": "Overhaul Krakow Crown"
+        "name": "reflex_all_three_hurried",
+        "answer": [
+          "2027-Q1",
+          "2027-Q2",
+          "2027-Q3",
+          "2027-Q4"
+        ]
       },
       {
-        "name": "S1_over_symmetric_var",
-        "answer": "Overhaul Krakow Crown"
+        "name": "calibrated_gaussian_deconv",
+        "answer": []
       },
       {
-        "name": "S2_drop_log_mult",
-        "answer": "Overhaul Tarnow Flint"
+        "name": "step1_discriminative_only",
+        "answer": [
+          "2027-Q1",
+          "2027-Q2",
+          "2027-Q3",
+          "2027-Q4"
+        ]
       },
       {
-        "name": "S2_no_crossing",
-        "answer": "Overhaul Gdansk Fluorite"
+        "name": "step2_pooled_burr_only",
+        "answer": [
+          "2027-Q3",
+          "2027-Q4"
+        ]
       },
       {
-        "name": "S3_drop_ffill_zoh",
-        "answer": "Overhaul Gdansk Fluorite"
-      },
-      {
-        "name": "S3_over_marginal_ffill",
-        "answer": "Overhaul Gdansk Fluorite"
-      },
-      {
-        "name": "S4_drop_initial_alarm",
-        "answer": "Overhaul Poznan Barium"
-      },
-      {
-        "name": "S4_over_raw_peak",
-        "answer": "Overhaul Poznan Barium"
-      },
-      {
-        "name": "all_direct",
-        "answer": "Overhaul Poznan Barium"
-      },
-      {
-        "name": "all_rigorous",
-        "answer": "Overhaul Poznan Barium"
+        "name": "step3_mean_subtraction_only",
+        "answer": [
+          "2027-Q2",
+          "2027-Q3",
+          "2027-Q4"
+        ]
       }
     ],
     "perturbations": [
       {
-        "input": "W1_minus_10pct",
-        "answer": "Overhaul Wroclaw Silica",
-        "winner": "Wroclaw Silica",
-        "margin_pln_k": 26.3509
+        "input": "Step 1 shifted to upper band edge",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "input": "W1_plus_10pct",
-        "answer": "Overhaul Wroclaw Silica",
-        "winner": "Wroclaw Silica",
-        "margin_pln_k": 44.9126
+        "input": "Step 1 shifted to lower band edge",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "input": "W2_minus_10pct",
-        "answer": "Overhaul Wroclaw Silica",
-        "winner": "Wroclaw Silica",
-        "margin_pln_k": 45.0939
+        "input": "Step 2 shifted to upper band edge",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "input": "W2_plus_10pct",
-        "answer": "Overhaul Wroclaw Silica",
-        "winner": "Wroclaw Silica",
-        "margin_pln_k": 26.1694
+        "input": "Step 2 shifted to lower band edge",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "input": "W3_minus_10pct",
-        "answer": "Overhaul Wroclaw Silica",
-        "winner": "Wroclaw Silica",
-        "margin_pln_k": 32.1284
+        "input": "Step 3 shifted to upper band edge",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "input": "W3_plus_10pct",
-        "answer": "Overhaul Wroclaw Silica",
-        "winner": "Wroclaw Silica",
-        "margin_pln_k": 39.135
+        "input": "Step 3 shifted to lower band edge",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "input": "W4_minus_10pct",
-        "answer": "Overhaul Wroclaw Silica",
-        "winner": "Wroclaw Silica",
-        "margin_pln_k": 35.3905
+        "input": "All three steps at simultaneous upper variant envelope",
+        "answer": [
+          "2027-Q4"
+        ]
       },
       {
-        "input": "W4_plus_10pct",
-        "answer": "Overhaul Wroclaw Silica",
-        "winner": "Wroclaw Silica",
-        "margin_pln_k": 35.873
+        "input": "All three steps at simultaneous lower variant envelope",
+        "answer": [
+          "2027-Q4"
+        ]
       }
     ]
   },
   "factorial": {
-    "golden_answer": "Overhaul Wroclaw Silica",
+    "golden_answer": [
+      "2027-Q4"
+    ],
     "reflex_route": {
-      "answer": "Overhaul Poznan Barium"
+      "answer": [
+        "2027-Q1",
+        "2027-Q2",
+        "2027-Q3",
+        "2027-Q4"
+      ]
     },
+    "pairs": [
+      {
+        "steps": [
+          "step1",
+          "step2"
+        ],
+        "answer": [
+          "2027-Q1",
+          "2027-Q2",
+          "2027-Q3",
+          "2027-Q4"
+        ]
+      },
+      {
+        "steps": [
+          "step1",
+          "step3"
+        ],
+        "answer": [
+          "2027-Q1",
+          "2027-Q2",
+          "2027-Q3",
+          "2027-Q4"
+        ]
+      },
+      {
+        "steps": [
+          "step2",
+          "step3"
+        ],
+        "answer": [
+          "2027-Q2",
+          "2027-Q3",
+          "2027-Q4"
+        ]
+      }
+    ],
     "judgments": [
       {
-        "id": "S1",
+        "id": "J1",
+        "name": "Step 1 anticausal 2-sensor forward-kernel deconvolution",
         "kind": "stump",
         "step": "step1",
-        "name": "shared-kiln-chamber zero-mean-shift asymmetric quench variance explosion",
         "precedent": [
-          "L136",
-          "L139"
+          "L143",
+          "L141"
         ],
         "dropped": {
-          "answer": "Overhaul Krakow Crown",
+          "answer": [
+            "2027-Q1",
+            "2027-Q2",
+            "2027-Q3",
+            "2027-Q4"
+          ],
           "results_moved": [
-            "R2"
+            "R2",
+            "R6"
           ]
         },
         "alone": {
-          "answer": "Overhaul Poznan Barium",
+          "answer": [
+            "2027-Q2",
+            "2027-Q3",
+            "2027-Q4"
+          ],
           "results_rescued": [
             "R2"
           ]
         }
       },
       {
-        "id": "S2",
+        "id": "J2",
+        "name": "Step 2 covariate-adjusted Vaupel shared-frailty conditional renewal",
         "kind": "stump",
         "step": "step2",
-        "name": "ductile-to-brittle slurry crossing additive crack convolution vs log-scale regression",
         "precedent": [
-          "L142"
-        ],
-        "dropped": {
-          "answer": "Overhaul Tarnow Flint",
-          "results_moved": [
-            "R3"
-          ]
-        },
-        "alone": {
-          "answer": "Overhaul Poznan Barium",
-          "results_rescued": [
-            "R3"
-          ]
-        }
-      },
-      {
-        "id": "S3",
-        "kind": "stump",
-        "step": "step3",
-        "name": "CompMax-24h deadband historian censored-Markov AR(1) 3-hour sustained wavefront inversion",
-        "precedent": [
-          "L138",
+          "L135",
           "L144"
         ],
         "dropped": {
-          "answer": "Overhaul Gdansk Fluorite",
+          "answer": [
+            "2027-Q3",
+            "2027-Q4"
+          ],
           "results_moved": [
-            "R4"
+            "R3",
+            "R6"
           ]
         },
         "alone": {
-          "answer": "Overhaul Poznan Barium",
+          "answer": [
+            "2027-Q1",
+            "2027-Q2",
+            "2027-Q3",
+            "2027-Q4"
+          ],
           "results_rescued": [
-            "R4"
+            "R3"
           ]
         }
       },
       {
-        "id": "S4",
+        "id": "J3",
+        "name": "Step 3 cumulant-cancelling non-Gaussian convolution deconvolution",
         "kind": "stump",
-        "step": "step4",
-        "name": "shared slurry-loop common-mode-stripped quiet-floor z-score onset attribution",
+        "step": "step3",
         "precedent": [
-          "L137"
+          "L132",
+          "L139",
+          "L145"
         ],
         "dropped": {
-          "answer": "Overhaul Poznan Barium",
+          "answer": [
+            "2027-Q2",
+            "2027-Q3",
+            "2027-Q4"
+          ],
           "results_moved": [
-            "R5"
+            "R4",
+            "R6"
           ]
         },
         "alone": {
-          "answer": "Overhaul Krakow Crown",
+          "answer": [
+            "2027-Q1",
+            "2027-Q2",
+            "2027-Q3",
+            "2027-Q4"
+          ],
           "results_rescued": [
-            "R5"
+            "R4"
           ]
         }
       },
       {
-        "id": "R1",
+        "id": "J4",
+        "name": "Firmware FW-3.2/GEN-1 unit conformance and outage exclusion",
         "kind": "reflex",
-        "name": "primary-key deduplication, Polish/ISO date normalization, and RATIFIED 2026 schedule filtering",
         "precedent": [
-          "R01",
-          "R06"
+          "R01"
         ]
       }
     ]

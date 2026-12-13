@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""task6/generator/writeup.py (Architecture 17): Emit task6/submission.md strictly from
-task6/generator/figures.json in exact 2026-12-07 client paste order:
-  - ## Tags (not pasted)
-  - ## Final Recommendation (no figure in sentence 1; only single-step figures thereafter)
-  - ## Supplementary Questions (4 multi-faceted asks grouped by golden file)
-  - ## Step-by-Step (Independent step 1..4 ending on Result:, plus Combine)
-  - ## Alternative Answers / Paths (6 valid routes + 2 tempting wrong approaches)
-Zero em/en dashes, zero markdown tables, zero filler words, 100% figures_check.py clean.
+"""task6/generator/writeup.py (Architecture 18): Emit task6/submission.md strictly from
+task6/generator/figures.json in the 2026-12-07 answer-block format, free of em/en dashes,
+markdown tables, filler words, F1/F2/F3 or drop-one/Cartesian closeout boilerplate, and
+cross-step references inside independent steps.
 """
 import json
 import os
@@ -14,217 +10,325 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-FIG_PATH = os.path.join(HERE, "figures.json")
-SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import world as WD  # noqa: E402
 
-LINES = WD.LINES
-LETTERS = ["a", "b", "c", "d", "e", "f"]
 
+def write_submission():
+    with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as fh:
+        f = json.load(fh)
 
-def _band_str(bd):
-    return f"{bd[0]:.1f} to {bd[1]:.1f}"
+    q_list = WD.QUARTERS
+    s1g = f["step1_golden_pct"]
+    s1b = f["step1_bands_pct"]
+    s1v = f["step1_variants_pct"]
+    s1r = f["step1_routes_pct"]
+    s1p = f["step1_params"]
 
+    s2g = f["step2_golden"]
+    s2b = f["step2_bands"]
+    s2v = f["step2_variants"]
+    s2r = f["step2_routes"]
+    s2p = f["step2_params"]
 
-def _format_result_list(vals, bands, unit):
-    parts = [f"{ln} {vals[ln]:.1f} (band {_band_str(bands[ln])})" for ln in LINES]
-    return f"{unit}: " + "; ".join(parts) + "."
+    s3g = f["step3_golden_pct"]
+    s3b = f["step3_bands_pct"]
+    s3v = f["step3_variants_pct"]
+    s3r = f["step3_routes_pct"]
+    s3d = f["step3_diag"]
 
+    eg = f["exposure_eur_m"]
+    eb = f["exposure_bounds_eur_m"]
+    em = f["exposure_margin_eur_m"]
+    re_ = f["routes_exposure_eur_m"]
+    dc = f["diagnostic_closure"]
+    aud = f["archive_audit"]
+    pm = f["pm_schedule_days"]
 
-def build_submission(fig):
-    winner = fig["winner"]
-    ordered = fig["ordered_lines"]
-    runner_up = fig["runner_up"]
-    rejected = ", ".join(ordered[1:-1]) + f", and {ordered[-1]}"
+    def _fmt_band_pct(q, bd):
+        return f"{bd[q][0]:.2f}% to {bd[q][1]:.2f}%"
 
-    s1 = fig["step1"]
-    s2 = fig["step2"]
-    s3 = fig["step3"]
-    s4 = fig["step4"]
-    g1, g2, g3, g4 = s1["golden"], s2["golden"], s3["golden"], s4["golden"]
-    b1, b2, b3, b4 = s1["bands"], s2["bands"], s3["bands"], s4["bands"]
-    f1, f2, f3, f4 = s1["f1"], s2["f2"], s3["f3"], s4["f4"]
-    fal = fig["falsification"]
-    au = fig["audit"]
-    rt = fig["routes"]
-    lt = fig["lines"]
-    cart = fig["cartesian"]
+    def _fmt_band_rate(q, bd):
+        return f"{bd[q][0]:.3f} to {bd[q][1]:.3f}"
 
-    # Pick representative valid variant values from figures.json
-    v1_wls = s1["variants"]["v05_wls_e2"]
-    v1_st = s1["variants"]["v11_student_t18"]
-    v2_gam = s2["variants"]["v02_gamma_brittle"]
-    v2_emp = s2["variants"]["v04_emp_duc_conv"]
-    v3_sim = s3["variants"]["v07_simpson_M25"]
-    v3_mc = s3["variants"]["v11_mc_ar1_3h"]
-    v4_pca = s4["variants"]["v03_pca1_cm_mad"]
-    v4_z40 = s4["variants"]["v09_z_thresh_40"]
-    v1_emp = s1["variants"]["v12_empirical_std_resid"]
-    v2_2425 = s2["variants"]["v11_window_24_25"]
-    v3_2425 = s3["variants"]["v12_window_24_25"]
-    v4_sd = s4["variants"]["v05_med_cm_sd"]
-
-    lines = []
-
-    # -------------------------------------------------------------------------
-    # 0. Tags (not pasted)
-    # -------------------------------------------------------------------------
-    lines.extend([
+    lines = [
         "## Tags",
-        "Domain: General Statistics & Data Science",
-        "Subdomain: Exploratory Data Analysis & Distribution Assessment",
-        "Task type: Production-line quality distribution modeling and overhaul allocation",
-        "Analysis type: Descriptive & Distribution",
+        "Domain: General Statistics & Data Science / Exploratory Data Analysis & Distribution Assessment",
+        "Task type: Exploratory Data Analysis & Distribution Assessment",
+        "Analysis type: Descriptive & Distribution Analysis",
         "",
-    ])
-
-    # -------------------------------------------------------------------------
-    # 1. Final Recommendation (no figure in sentence 1; ONLY single-step figures after)
-    # -------------------------------------------------------------------------
-    lines.extend([
         "## Final Recommendation",
-        f"Assign Krakowskie Zaklady Optyki Precyzyjnej's single 2026 metrology overhaul slot to {winner}, rejecting overhaul allocation to {rejected}.",
-        f"Under the ratified 2026 production schedules, {winner} projects {g1[winner]:.1f} annealing birefringence rejects per 1,000 finished blanks, {g2[winner]:.1f} grinding sub-surface crack rejects per 1,000 finished blanks, {g3[winner]:.1f} sustained 3-hour wavefront exceedance hours per 1,000 active operating hours, and {g4[winner]:.1f} line-originated slurry-contamination scratch blanks per 1,000 planned blanks.",
-        f"Across the five retained lines, Tarnow Flint posts {g2['Tarnow Flint']:.1f} grinding crack rejects alongside {g1['Tarnow Flint']:.1f} birefringence rejects and {g3['Tarnow Flint']:.1f} wavefront hours, Gdansk Fluorite posts {g4['Gdansk Fluorite']:.1f} originated scratch blanks alongside {g3['Gdansk Fluorite']:.1f} wavefront hours, Krakow Crown posts {g3['Krakow Crown']:.1f} wavefront hours alongside {g1['Krakow Crown']:.1f} birefringence rejects, Poznan Barium posts {g4['Poznan Barium']:.1f} originated scratch blanks alongside {g1['Poznan Barium']:.1f} birefringence rejects, and Lublin Zinc remains lowest across all four defect distributions.",
+        (
+            "Arrange external standby cover solely for the fourth quarter of the 2027 operating year, "
+            "when projected annualized severe-breach exposure first breaches the covenant ceiling, and "
+            "decline full-year standby cover."
+        ),
+        (
+            f"True core-embrittlement vulnerability above 68.0 MPa remains low through the first three "
+            f"campaigns at {s1g['2027-Q1']:.2f}% in 2027-Q1, {s1g['2027-Q2']:.2f}% in 2027-Q2, and "
+            f"{s1g['2027-Q3']:.2f}% in 2027-Q3 before surging to {s1g['2027-Q4']:.2f}% in 2027-Q4. "
+            f"Tighter preventive seal-replacement intervals bring steady-state unplanned seal failures "
+            f"down from {s2g['2027-Q1']:.3f} failures per skid-year in 2027-Q1 and {s2g['2027-Q2']:.3f} "
+            f"in 2027-Q2 to {s2g['2027-Q3']:.3f} in 2027-Q3 and {s2g['2027-Q4']:.3f} in 2027-Q4. "
+            f"Active incremental thermal surges above 27.0 K stay bounded across all four seasons at "
+            f"{s3g['2027-Q1']:.2f}% in 2027-Q1, {s3g['2027-Q2']:.2f}% in 2027-Q2, "
+            f"{s3g['2027-Q3']:.2f}% in 2027-Q3, and {s3g['2027-Q4']:.2f}% in 2027-Q4."
+        ),
         "",
-    ])
-
-    # -------------------------------------------------------------------------
-    # 1b. How is each model stumped? (mandatory once Response 1 is saved)
-    # -------------------------------------------------------------------------
-    run1_path = os.path.join(TASK_DIR, "runs", "arch17_round1_run1.md")
-    if os.path.exists(run1_path):
-        lines.extend([
-            "## How is each model stumped?",
-            "",
-            "### Independent step 1: Projected 2026 annealing birefringence exceedance rates (> 18.0 nm/cm per 1,000 finished blanks)",
-            "",
-            f"**Where it fails.** Response 1 filed Gdansk Fluorite at 257.464270 per 1,000 blanks (golden {g1['Gdansk Fluorite']:.1f}, band {_band_str(b1['Gdansk Fluorite'])}) and Lublin Zinc at 7.625505 (golden {g1['Lublin Zinc']:.1f}, band {_band_str(b1['Lublin Zinc'])}), while landing the other four lines inside band (Wroclaw Silica 221.990596, Krakow Crown 40.202033, Tarnow Flint 20.339704, Poznan Barium 28.610934). Although Response 1 recognized predecessor-driven variance inflation inside Kiln A, it split Kiln B and Kiln C on soak temperature alone rather than applying the shared-chamber thermal-step mechanism uniformly across all three kilns: \"B/C split at 550 C (historical clusters end 545.33, resume 558.00); low B/C σ decreases log-linearly with soak; means carry soak/dwell slopes; apparent line-switch terms rejected as soak-cluster confounding.\" That inflated Gdansk Fluorite by +154.55 per 1,000 blanks and flipped the overhaul call from Wroclaw Silica (530.79 PLN k) to Gdansk Fluorite (556.160984 PLN k vs Wroclaw Silica 528.408226 PLN k).",
-            "",
-            f"**Why it's fair.** The physical shared-chamber layout across all three annealing chambers (Kiln A, Kiln B, Kiln C) sits openly in `kzop_2026_overhaul_notice.pdf` section 2.1, `krakow_metrology_review_minutes_dec2025.docx` section 2, `kiln_chamber_run_sequence_2023_2025.csv` (936 chamber runs), `annealing_birefringence_blanks_2023_2025.csv` (28,080 blanks), and `kiln_campaign_schedule_2026.csv` (312 ratified runs). However, post-run triage and Holistic Audit v6 also documented an identifiability defect in Kiln B history: because Kiln B alternated 568 C and 540 C across 2023-2025 with zero historical flat high-temperature runs (`corr(T, u_up) = 0.98864`), Response 1's 550 C regime split achieved nearly identical 2025 Gdansk holdout calibration (NLL 2.17523 vs golden 2.16803; Brier 0.19569 vs 0.19555) and diverged only when the 2026 schedule moved Gdansk Fluorite onto flat `dt = 0` runs, making the Step 1 call flip a `defensible_alternative` (`not_pinned`) rather than a clean analytical stump.",
-            "",
-            f"**Why it takes reasoning.** Identifying asymmetric cool-down variance inflation alongside warm-up mean shifts across interleaved shared-chamber schedules requires testing whether a single physical chamber-ramp law generalizes across all three chambers rather than fitting chamber-specific temperature cutoffs. Even after spotting \"predecessor-driven variance inflation, not a mean switch\" in Kiln A, stopping at a binary post-high indicator in Kiln A and a 550 C temperature split in Kiln B/C produces the wrong 2026 Gdansk projection (257.46 vs {g1['Gdansk Fluorite']:.1f}) and reverses the overhaul decision.",
-            "",
-            f"**Independence and overall outcome.** Response 1 landed Independent step 3 (6/6 in band via forward first-passage/survival Gaussian AR(1) MLE), Independent step 4 (6/6 exact to six decimals via unaffected-line common-mode stripping and maintenance-checked onset), and Independent step 2 (5/6 in band via ductile-limit profile-NLL additive jump and skew-normal residuals), and missed only Independent step 1 on Gdansk Fluorite and Lublin Zinc (calling Gdansk Fluorite at 556.160984 PLN k instead of Wroclaw Silica at {lt[winner]['B_pln_k']:.2f} PLN k). Because Response 1 solved three of four independent steps (0.63 strict / 0.95 fair on Holistic Audit v6, well above the 0.50 bar) and its sole call flip stemmed from Kiln B historical collinearity rather than a clean analytical stump, Architecture 17 does not meet the bar and routes to REDESIGN.",
-            "",
-        ])
-
-    # -------------------------------------------------------------------------
-    # 2. Supplementary Questions (grouped by golden file, 4 asks, single-step figures only)
-    # -------------------------------------------------------------------------
-    lines.extend([
         "## Supplementary Questions",
         "",
-        f"### {WD.GOLDEN_FILES['workbook']}",
-        "Nine-tab engineering workbook holding the line ranking, archive audit, four fitted 2026 distribution schedules, 2025 holdout checks, and sensitivity tables.",
+        "### schelde_2027_covenant_forecast.json",
+        (
+            "Machine-readable quarterly covenant decision (first_breach_quarter = 2027-Q4, "
+            "standby_cover_quarters = [2027-Q4]), annualized exposure forecasts, three quarterly "
+            "risk-driver rates with sensitivity bands, and observable archive diagnostics."
+        ),
         "",
-        "1. Projected 2026 annealing birefringence exceedance rates strictly above 18.0 nm/cm per 1,000 finished blanks (sheet Kiln Annealing):",
-    ])
-    for ch, ln in zip(LETTERS, LINES):
-        lines.append(f"   {ch}. {ln}: {g1[ln]:.1f} per 1,000 finished blanks (band {_band_str(b1[ln])}).")
-
-    lines.extend([
+        "### schelde_2027_distribution_workbook.xlsx",
+        (
+            "Formula-linked distribution workbook carrying Covenant Summary (executive call and ceiling "
+            "comparison chart), Quarterly Forecast, Embrittlement Analysis, Seal Survival Renewal, "
+            "Thermal Surge Model, Diagnostic Checks, and Archive Reconciliation."
+        ),
         "",
-        "2. Projected 2026 grinding sub-surface micro-crack exceedance rates strictly above 12.0 um per 1,000 finished blanks (sheet Grinding Cracks):",
-    ])
-    for ch, ln in zip(LETTERS, LINES):
-        lines.append(f"   {ch}. {ln}: {g2[ln]:.1f} per 1,000 finished blanks (band {_band_str(b2[ln])}).")
-
-    lines.extend([
+        "1. Projected 2027 quarterly core-embrittlement vulnerability share strictly above 68.0 MPa (% of installed skids):",
+        f"a. 2027-Q1: {s1g['2027-Q1']:.2f}% (band {_fmt_band_pct('2027-Q1', s1b)})",
+        f"b. 2027-Q2: {s1g['2027-Q2']:.2f}% (band {_fmt_band_pct('2027-Q2', s1b)})",
+        f"c. 2027-Q3: {s1g['2027-Q3']:.2f}% (band {_fmt_band_pct('2027-Q3', s1b)})",
+        f"d. 2027-Q4: {s1g['2027-Q4']:.2f}% (band {_fmt_band_pct('2027-Q4', s1b)})",
         "",
-        "3. Projected 2026 sustained 3-hour laser wavefront-RMS exceedance rates strictly above 43.0 nm per 1,000 active operating hours (sheet Wavefront Stability):",
-    ])
-    for ch, ln in zip(LETTERS, LINES):
-        lines.append(f"   {ch}. {ln}: {g3[ln]:.1f} per 1,000 active operating hours (band {_band_str(b3[ln])}).")
-
-    lines.extend([
+        "2. Projected 2027 quarterly steady-state unplanned mechanical seal-failure rate under ratified preventive replacement intervals (unplanned failures per skid-year):",
+        f"a. 2027-Q1 (720 days): {s2g['2027-Q1']:.3f} failures per skid-year (band {_fmt_band_rate('2027-Q1', s2b)})",
+        f"b. 2027-Q2 (480 days): {s2g['2027-Q2']:.3f} failures per skid-year (band {_fmt_band_rate('2027-Q2', s2b)})",
+        f"c. 2027-Q3 (165 days): {s2g['2027-Q3']:.3f} failures per skid-year (band {_fmt_band_rate('2027-Q3', s2b)})",
+        f"d. 2027-Q4 (110 days): {s2g['2027-Q4']:.3f} failures per skid-year (band {_fmt_band_rate('2027-Q4', s2b)})",
         "",
-        "4. Projected 2026 line-originated slurry-contamination scratch scrap rates per 1,000 planned finished blanks (sheet Slurry Loop Onset):",
-    ])
-    for ch, ln in zip(LETTERS, LINES):
-        lines.append(f"   {ch}. {ln}: {g4[ln]:.1f} per 1,000 planned blanks (band {_band_str(b4[ln])}).")
-
-    lines.extend([
+        "3. Projected 2027 quarterly active incremental thermal-surge share strictly above 27.0 K above ambient circulation drift (% of active operating hours):",
+        f"a. 2027-Q1: {s3g['2027-Q1']:.2f}% (band {_fmt_band_pct('2027-Q1', s3b)})",
+        f"b. 2027-Q2: {s3g['2027-Q2']:.2f}% (band {_fmt_band_pct('2027-Q2', s3b)})",
+        f"c. 2027-Q3: {s3g['2027-Q3']:.2f}% (band {_fmt_band_pct('2027-Q3', s3b)})",
+        f"d. 2027-Q4: {s3g['2027-Q4']:.2f}% (band {_fmt_band_pct('2027-Q4', s3b)})",
         "",
-        f"### {WD.GOLDEN_FILES['deck']}",
-        "Seven-slide executive briefing deck opening on Slide 1 with the Wroclaw Silica overhaul call and charting all four fitted 2026 defect distributions, 2025 holdout verification checks, and sensitivity comparisons.",
-        "",
-    ])
-
-    # -------------------------------------------------------------------------
-    # 3. Step-by-Step (4 Independent steps + Combine; ZERO cross-step references inside 1..4)
-    # -------------------------------------------------------------------------
-    lines.extend([
         "## Step-by-Step",
         "",
-        "Independent step 1: Projected 2026 annealing birefringence exceedance rates (> 18.0 nm/cm per 1,000 finished blanks)",
-        f"1. Conformed `annealing_birefringence_blanks_2023_2025.csv` ({au['biref_blanks']['clean']:,} unique blank inspections after removing {au['biref_blanks']['dups']} duplicate `blank_id` rows) and `kiln_chamber_run_sequence_2023_2025.csv` ({au['kiln_seq']['clean']} unique chamber runs) in chronological `chamber_seq` order across Kiln A, Kiln B, and Kiln C, then filtered `kiln_campaign_schedule_2026.csv` to the {au['kiln_sched_2026']['ratified']} ratified 2026 runs ({52} runs per line) per `kzop_2026_overhaul_notice.pdf` section 1.2.",
-        f"2. Computed physical inter-run thermal steps from the immediately preceding run in the same shared chamber (`u_up = max(0, T_curr - T_prev)` and `u_dn = max(0, T_prev - T_curr)`). While cool-down temperature drops produce no shift in mean birefringence, conditional residual variance expands asymmetrically with squared cool-down drop (`sig0^2 + phi_dn * u_dn^2`) whereas warm-up steps shift only the mean.",
-        f"3. Fitted per-line asymmetric Gaussian location-scale MLEs across all {au['biref_blanks']['clean']:,} blanks and integrated exact tail probability strictly above 18.0 nm/cm across each line's 52 ratified 2026 runs. By contrast, hurried homoskedastic OLS drops cool-down steps and predicts {s1['shortcuts']['piecewise_mean_homosked']['Wroclaw Silica']:.1f} on Wroclaw Silica and {s1['shortcuts']['piecewise_mean_homosked']['Krakow Crown']:.1f} on Krakow Crown, while symmetric absolute-step variance inflates Krakow Crown to {s1['shortcuts']['symmetric_abs_dT_var']['Krakow Crown']:.1f}; the chronological 2023-2024 to 2025 chamber ramp-regime check rules out both rivals (RMSE {f1['golden_rmse']:.2f} vs {f1['homoskedastic_rmse']:.2f} homoskedastic, {f1['symmetric_var_rmse']:.2f} symmetric variance, and {f1['within_line_rmse']:.2f} within-line lag).",
-        "4. Result: " + _format_result_list(g1, b1, "Expected 2026 annealing birefringence rejects (> 18.0 nm/cm) per 1,000 finished blanks"),
+        "Independent step 1: 2027 quarterly core-embrittlement vulnerability share above 68.0 MPa",
+        (
+            f"1. Loaded the {aud['bench_rows']:,} destructive tests from certification_bench and firmware rules "
+            f"from sensor_firmware_revisions in metrology_and_skid_register.sqlite alongside the "
+            f"{aud['field_rows']:,} pre-campaign inspections in field_inline_sensor_inspections_2026.csv, "
+            f"dividing eddy_current_index by 10.0 on the {aud['field_fw32_rows']:,} FW-3.2 records per SP-COV-2027."
+        ),
+        (
+            f"2. Fitted the forward bivariate sensor measurement kernel Z = alpha + beta*Y + gamma*wall_thickness + e "
+            f"on certification_bench (effective GLS measurement variance {s1p['v_eff']:.2f} MPa^2, SD "
+            f"{s1p['sd_eff']:.2f} MPa) and evaluated the wall-adjusted GLS sufficient statistic T on each "
+            f"campaign's field scans. Although discriminative bench regression achieves R^2 = {s1p['bench_r2']:.3f} "
+            f"and lower bench RMSE ({s1p['bench_rmse_ols']:.2f} MPa vs {s1p['bench_rmse_inv']:.2f} MPa for GLS "
+            f"inversion), applying a bench-fitted quadratic logistic classifier directly under campaign prior shift "
+            f"files inflated early shares ({s1r['rigorous']['2027-Q1']:.2f}%, {s1r['rigorous']['2027-Q2']:.2f}%, "
+            f"{s1r['rigorous']['2027-Q3']:.2f}%) and an understated 2027-Q4 share ({s1r['rigorous']['2027-Q4']:.2f}%), "
+            f"while raw algebraic GLS plug-in retains sensor noise ({s1r['inv_emp']['2027-Q1']:.2f}%, "
+            f"{s1r['inv_emp']['2027-Q2']:.2f}%, {s1r['inv_emp']['2027-Q3']:.2f}%, {s1r['inv_emp']['2027-Q4']:.2f}%)."
+        ),
+        (
+            f"3. Deconvolved each campaign's true embrittlement distribution by subtracting effective measurement "
+            f"variance from sample GLS variance (yielding deconvolved mean / SD in MPa of "
+            f"{s1p['mu_est']['2027-Q1']:.2f} / {s1p['sd_est']['2027-Q1']:.2f} in 2027-Q1, "
+            f"{s1p['mu_est']['2027-Q2']:.2f} / {s1p['sd_est']['2027-Q2']:.2f} in 2027-Q2, "
+            f"{s1p['mu_est']['2027-Q3']:.2f} / {s1p['sd_est']['2027-Q3']:.2f} in 2027-Q3, and "
+            f"{s1p['mu_est']['2027-Q4']:.2f} / {s1p['sd_est']['2027-Q4']:.2f} in 2027-Q4) and confirmed "
+            f"2D field-sensor push-forward closure error of {dc['step1_2d_pushforward_err_golden']:.3f} MPa-eq "
+            f"versus {dc['step1_2d_pushforward_err_disc_logit']:.3f} for discriminative calibration and "
+            f"{dc['step1_2d_pushforward_err_inv_emp']:.3f} for un-deconvolved GLS inversion."
+        ),
+        (
+            f"4. Result: 2027 quarterly core-embrittlement vulnerability share (>68.0 MPa), "
+            f"2027-Q1 {s1g['2027-Q1']:.2f}% (band {_fmt_band_pct('2027-Q1', s1b)}), "
+            f"2027-Q2 {s1g['2027-Q2']:.2f}% (band {_fmt_band_pct('2027-Q2', s1b)}), "
+            f"2027-Q3 {s1g['2027-Q3']:.2f}% (band {_fmt_band_pct('2027-Q3', s1b)}), "
+            f"2027-Q4 {s1g['2027-Q4']:.2f}% (band {_fmt_band_pct('2027-Q4', s1b)})."
+        ),
         "",
-        "Independent step 2: Projected 2026 grinding sub-surface crack exceedance rates (> 12.0 um per 1,000 finished blanks)",
-        f"1. Conformed `grinding_crack_runs_2023_2025.csv` ({au['crack_runs']['clean']:,} unique runs after removing {au['crack_runs']['dups']} duplicate `grind_run_id` rows), joined `slurry_lot_certificates_2023_2025.csv` ({au['slurry_certs']['clean']} certified lots) on `slurry_lot_id` to recover each batch's `ductile_limit_ms`, and filtered `grinding_slurry_schedule_2026.csv` to the {au['grind_sched_2026']['ratified']} ratified 2026 quarterly allocations per `kzop_2026_overhaul_notice.pdf` section 1.2.",
-        "2. Partitioned historical runs into ductile operation (`wheel_speed_ms <= ductile_limit_ms`) and brittle-crossing operation (`wheel_speed_ms > ductile_limit_ms`). On ductile runs, crack depth follows a LogNormal baseline in downfeed and wheel speed; on crossing runs, brittle fracture convolves an additive Normal crack increment in microns onto the LogNormal ductile baseline rather than multiplying crack depth proportionally in log space.",
-        f"3. Fitted per-line LogNormal ductile baselines and exact Gauss-Hermite additive convolution MLEs on crossing runs, then integrated exact probability strictly above 12.0 um equal-weighted across each line's four ratified 2026 quarters. By contrast, hurried multiplicative `log(Y)` crossing regression overstates high-downfeed Tarnow Flint at {s2['shortcuts']['multiplicative_log_Y']['Tarnow Flint']:.1f} (vs {g2['Tarnow Flint']:.1f}) and understates Wroclaw Silica at {s2['shortcuts']['multiplicative_log_Y']['Wroclaw Silica']:.1f} (vs {g2['Wroclaw Silica']:.1f}), while ignoring slurry crossing drops Wroclaw Silica to {s2['shortcuts']['no_crossing_smooth']['Wroclaw Silica']:.1f}; the chronological 2025 crossing downfeed-quartile check rules out both rivals (RMSE {f2['golden_rmse']:.2f} vs {f2['log_mult_rmse']:.2f} multiplicative and {f2['no_cross_rmse']:.2f} no-crossing).",
-        "4. Result: " + _format_result_list(g2, b2, "Expected 2026 grinding sub-surface crack rejects (> 12.0 um) per 1,000 finished blanks"),
+        "Independent step 2: 2027 quarterly steady-state unplanned seal-failure rate under scheduled replacement intervals",
+        (
+            f"1. Joined the {aud['seal_spells']:,} right-censored recurrent spells ({aud['seal_failures']:,} "
+            f"unplanned failures across {aud['skid_count']:,} active skids over 1,825 days) in "
+            f"seal_replacement_lifecycle_2022_2026.csv to load_stress_index in skid_register "
+            f"(metrology_and_skid_register.sqlite) and read the ratified 2027 preventive replacement intervals "
+            f"(720, 480, 165, and 110 days) from covenant_2027_schedule.json."
+        ),
+        (
+            f"2. Fitted the covariate-adjusted Gamma-Weibull shared-frailty survival likelihood jointly over each "
+            f"skid's complete recurrent history, obtaining wear-out shape k = {s2p['k_g']:.3f}, scale "
+            f"{s2p['lam_g']:.1f} days, frailty variance theta = {s2p['theta_g']:.3f}, and load coefficient "
+            f"{s2p['bx_g']:.3f}. Ignoring skid-level persistence with a pooled covariate Burr XII marginal fit "
+            f"overstates tight-interval failure rates ({s2r['pool_burr']['2027-Q3']:.3f} in 2027-Q3 and "
+            f"{s2r['pool_burr']['2027-Q4']:.3f} in 2027-Q4), homogeneous Weibull flattens shape to "
+            f"k = {s2p['k_hw']:.3f} ({s2r['hom_weib']['2027-Q3']:.3f} and {s2r['hom_weib']['2027-Q4']:.3f}), and "
+            f"first-spell Burr XII understates long-interval rates ({s2r['first_burr']['2027-Q1']:.3f} and "
+            f"{s2r['first_burr']['2027-Q2']:.3f})."
+        ),
+        (
+            f"3. Verified persistent unit heterogeneity via the observed within-skid consecutive-failure Spearman "
+            f"rank correlation of {dc['step2_spearman_rho_observed']:.3f} across {s2p['n_pair_skids']:,} skids "
+            f"with two or more failures, matched by the shared-frailty simulation ({dc['step2_spearman_rho_golden']:.3f}, "
+            f"fixed check seed {s2p['check_seed']}; holds across seeds) while non-frailty renewal collapses to "
+            f"{dc['step2_spearman_rho_nonfrailty']:.3f}. Integrated each skid's conditional age-replacement renewal "
+            f"rate over the Gamma frailty distribution (400 midpoint quantiles, 28-node Gauss-Legendre quadrature) "
+            f"per SP-COV-2027."
+        ),
+        (
+            f"4. Result: 2027 quarterly steady-state unplanned seal-failure rate, "
+            f"2027-Q1 {s2g['2027-Q1']:.3f} failures per skid-year (band {_fmt_band_rate('2027-Q1', s2b)}), "
+            f"2027-Q2 {s2g['2027-Q2']:.3f} (band {_fmt_band_rate('2027-Q2', s2b)}), "
+            f"2027-Q3 {s2g['2027-Q3']:.3f} (band {_fmt_band_rate('2027-Q3', s2b)}), "
+            f"2027-Q4 {s2g['2027-Q4']:.3f} (band {_fmt_band_rate('2027-Q4', s2b)})."
+        ),
         "",
-        "Independent step 3: Projected 2026 sustained 3-hour laser wavefront-RMS exceedance rates (> 43.0 nm per 1,000 active operating hours)",
-        f"1. Conformed `wavefront_historian_events_2023_2025.csv` ({au['wavefront_events']['clean']:,} unique events after removing {au['wavefront_events']['dups']} duplicate `event_id` rows across 26,304 active operating hours per line over 1,096 days). Inspecting inter-event gaps reveals PLC deadband exception reporting paired with a 24-hour CompMax heartbeat: every gap strictly under 24 hours reflects a sharp line-specific deadband floor (`delta_g` ranging from {s3['params']['Wroclaw Silica']['inferred_delta_nm']:.1f} nm on Wroclaw Silica to {s3['params']['Gdansk Fluorite']['inferred_delta_nm']:.1f} nm on Gdansk Fluorite).",
-        "2. Built the exact censored-Markov AR(1) likelihood via 21-point Gauss-Legendre quadrature over each unobserved deadband corridor `|X_t - anchor| < delta_g`, conditioning explicitly on the survival probability of staying inside the deadband through intermediate hours and either exiting on exception ticks or remaining inside on 24-hour heartbeat ticks.",
-        f"3. Evaluated each line's exact stationary 3-consecutive-hour joint Gaussian exceedance probability `P(X_t > 43.0, X_{{t+1}} > 43.0, X_{{t+2}} > 43.0)` per 1,000 active operating hours per `kzop_2026_overhaul_notice.pdf` section 2.3. By contrast, hurried forward-fill/ZOH holds transient excursions flat across wide deadbands and inflates low-persistence Gdansk Fluorite from {g3['Gdansk Fluorite']:.1f} to {s3['shortcuts']['ffill_zoh_3h']['Gdansk Fluorite']:.1f}, linear interpolation inflates it to {s3['shortcuts']['linear_interp_3h']['Gdansk Fluorite']:.1f}, and uncensored irregular-time OU MLE distorts persistence across all lines (Krakow Crown {s3['shortcuts']['uncensored_ou_mle']['Krakow Crown']:.1f} vs {g3['Krakow Crown']:.1f}); the chronological 2025 inter-event wait duration check rules out both rivals (wait RMSE {f3['golden_wait_rmse']:.3f} hours vs {f3['uncens_ou_wait_rmse']:.3f} uncensored OU and {f3['ffill_ar1_wait_rmse']:.3f} forward-fill AR(1)).",
-        "4. Result: " + _format_result_list(g3, b3, "Expected 2026 sustained 3-hour wavefront-RMS exceedances (> 43.0 nm) per 1,000 active operating hours"),
-        "",
-        "Independent step 4: Projected 2026 line-originated slurry-contamination scratch scrap rates (per 1,000 planned blanks)",
-        f"1. Conformed `polishing_scratch_episodes_2023_2025.csv` ({au['scratch_episodes']['clean']} unique episodes), `slurry_loop_particle_telemetry_2023_2025.csv` ({au['particle_telemetry']['clean']:,} unique 2-hour inline particle readings across 13,152 ticks), and `polishing_maintenance_log_2023_2025.csv` ({au['maintenance_log']['clean']} scheduled isolation shutdowns), extracting ratified 2026 annual line volumes (`planned_blanks_k`) from `grinding_slurry_schedule_2026.csv` per `kzop_2026_overhaul_notice.pdf` section 2.4.",
-        f"2. Masked active episode windows to isolate quiet-state loop ticks, removed line-specific quiet medians (ranging from {s4['params']['Wroclaw Silica']['quiet_median_ml']:.2f} /ml on Wroclaw Silica to {s4['params']['Poznan Barium']['quiet_median_ml']:.2f} /ml on Poznan Barium), stripped plant-wide common-mode supply drift via cross-line median at each 2-hour tick, and normalized each line's residual series by its quiet-tick MAD scale.",
-        f"3. Attributed each episode's total loop-wide `scrapped_blanks` to the line showing the earliest sustained two-tick onset at `z >= 3.5` inside the pre-alarm propagation window, annualized over the 3-year archive, and normalized per 1,000 planned 2026 blanks. By contrast, hurried attribution to `initial_alarm_line` blames high-baseline downstream victim Poznan Barium at {s4['shortcuts']['initial_alarm_line']['Poznan Barium']:.1f} (vs {g4['Poznan Barium']:.1f}) and drops upstream source Wroclaw Silica to {s4['shortcuts']['initial_alarm_line']['Wroclaw Silica']:.1f} (vs {g4['Wroclaw Silica']:.1f}), while demeaned onset without common-mode stripping drops Wroclaw Silica to {s4['shortcuts']['demeaned_no_cm']['Wroclaw Silica']:.1f}; the observable 2025 scheduled-maintenance shutdown check rules out both rivals (loop clearance {f4['golden_clearance_pct']:.1f}% with {f4['golden_nonmatch_pct']:.1f}% false clearances and +{f4['golden_drop_z']:.2f} sigma drop vs {f4['alarm_clearance_pct']:.1f}% with {f4['alarm_nonmatch_pct']:.1f}% false clearances and +{f4['alarm_drop_z']:.2f} sigma drop for `initial_alarm_line`, and {f4['dem_clearance_pct']:.1f}% for demeaned unstripped onset).",
-        "4. Result: " + _format_result_list(g4, b4, "Expected 2026 line-originated slurry-contamination scratch scrap per 1,000 planned blanks"),
+        "Independent step 3: 2027 quarterly active incremental thermal-surge share above 27.0 K",
+        (
+            f"1. Loaded the {aud['idle_rows']:,} idle circulation records from ambient_circulation_baseline_2023_2026.tsv "
+            f"and {aud['active_raw_rows']:,} records from active_thermal_telemetry_2023_2026.csv, subtracting 273.15 K "
+            f"on the {aud['active_gen1_conformed']:,} active GEN-1 logger rows per sensor_firmware_revisions and "
+            f"excluding {aud['active_outage_excluded']:,} scheduled maintenance-outage rows with blank or zero "
+            f"active_load_mw to obtain {aud['active_operating_rows']:,} active operating hours per SP-COV-2027."
+        ),
+        (
+            f"2. Regressed seasonal idle ambient drift on intake_water_celsius to obtain empirical residualized "
+            f"background densities (negatively skewed at {s3d['2027-Q1']['skew_B_res']:.2f}, "
+            f"{s3d['2027-Q2']['skew_B_res']:.2f}, {s3d['2027-Q3']['skew_B_res']:.2f}, and "
+            f"{s3d['2027-Q4']['skew_B_res']:.2f}) and residualized active rises W|T (near-symmetric at "
+            f"{s3d['2027-Q1']['skew_W_res']:.2f}, {s3d['2027-Q2']['skew_W_res']:.2f}, "
+            f"{s3d['2027-Q3']['skew_W_res']:.2f}, and {s3d['2027-Q4']['skew_W_res']:.2f} due to opposite third "
+            f"cumulants). Subtracting only the conditional idle mean retains ambient variance and inflates shares "
+            f"to {s3r['mean_sub']['2027-Q1']:.2f}%, {s3r['mean_sub']['2027-Q2']:.2f}%, "
+            f"{s3r['mean_sub']['2027-Q3']:.2f}%, and {s3r['mean_sub']['2027-Q4']:.2f}%, whereas Gaussian variance "
+            f"deconvolution understates upper-tail mass at {s3r['gauss_mom']['2027-Q1']:.2f}%, "
+            f"{s3r['gauss_mom']['2027-Q2']:.2f}%, {s3r['gauss_mom']['2027-Q3']:.2f}%, and "
+            f"{s3r['gauss_mom']['2027-Q4']:.2f}%."
+        ),
+        (
+            f"3. Fitted shifted-Gamma FFT convolution maximum likelihood (0.25 K grid step, 0.40 K kernel bandwidth) "
+            f"convolving each seasonal empirical idle-residual density against active process surge S. The skewed "
+            f"convolution matches observed active residual skewness (mean {dc['step3_mean_skew_w_gamma']:.3f} vs "
+            f"{dc['step3_mean_skew_w_observed']:.3f} observed) while Gaussian deconvolution predicts "
+            f"{dc['step3_mean_skew_w_gauss']:.3f} and loses {dc['step3_min_dnll_vs_gauss']:.1f} to "
+            f"{dc['step3_max_dnll_vs_gauss']:.1f} log-likelihood points per season."
+        ),
+        (
+            f"4. Result: 2027 quarterly active incremental thermal-surge share (>27.0 K), "
+            f"2027-Q1 {s3g['2027-Q1']:.2f}% (band {_fmt_band_pct('2027-Q1', s3b)}), "
+            f"2027-Q2 {s3g['2027-Q2']:.2f}% (band {_fmt_band_pct('2027-Q2', s3b)}), "
+            f"2027-Q3 {s3g['2027-Q3']:.2f}% (band {_fmt_band_pct('2027-Q3', s3b)}), "
+            f"2027-Q4 {s3g['2027-Q4']:.2f}% (band {_fmt_band_pct('2027-Q4', s3b)})."
+        ),
         "",
         "Combine",
-        f"1. Combined the four independent 2026 distributions using KZOP's contractual unit weights (`B_g = 0.48 * M1 + 0.55 * M2 + 0.50 * M3 + 0.48 * M4` PLN thousands per 1,000 finished blanks, excluding `polish_industrial_power_tariffs_2023_2025.csv` and `kzop_cullet_and_pad_inventory_2023_2025.xlsx` per `kzop_2026_overhaul_notice.pdf` section 3.1): {ordered[0]} {lt[ordered[0]]['B_pln_k']:.2f}, {ordered[1]} {lt[ordered[1]]['B_pln_k']:.2f}, {ordered[2]} {lt[ordered[2]]['B_pln_k']:.2f}, {ordered[3]} {lt[ordered[3]]['B_pln_k']:.2f}, {ordered[4]} {lt[ordered[4]]['B_pln_k']:.2f}, and {ordered[5]} {lt[ordered[5]]['B_pln_k']:.2f} PLN k.",
-        f"2. Single-winner margin and independence: {winner} leads runner-up {runner_up} by +{fig['winner_margin_pln_k']:.2f} PLN k (the thinnest margin against any challenger). Dropping any single independent step flips the overhaul call to a different wrong line: dropping step 1 calls {rt['lattice']['S1']['winner']} ({rt['lattice']['S1']['burden'][rt['lattice']['S1']['winner']]:.2f} vs {winner} {rt['lattice']['S1']['burden'][winner]:.2f}), dropping step 2 calls {rt['lattice']['S2']['winner']} ({rt['lattice']['S2']['burden'][rt['lattice']['S2']['winner']]:.2f} vs {winner} {rt['lattice']['S2']['burden'][winner]:.2f}), dropping step 3 calls {rt['lattice']['S3']['winner']} ({rt['lattice']['S3']['burden'][rt['lattice']['S3']['winner']]:.2f} vs {winner} {rt['lattice']['S3']['burden'][winner]:.2f}), and dropping step 4 calls {rt['lattice']['S4']['winner']} ({rt['lattice']['S4']['burden'][rt['lattice']['S4']['winner']]:.2f} vs {winner} {rt['lattice']['S4']['burden'][winner]:.2f}); dropping any pair of steps or taking all four shortcuts also misses the call (rigorous shortcut route calls {rt['rigorous']['winner']} at {rt['rigorous']['burden'][rt['rigorous']['winner']]:.2f} vs {winner} {rt['rigorous']['burden'][winner]:.2f}).",
-        f"3. Determinism and invariance: Across all 48 tested honest estimator variants (12 per stream) and all {cart['n_combinations']:,} Cartesian combinations, {winner} remains #1 with 0 flips and a worst-case margin of +{cart['min_margin_pln_k']:.2f} PLN k over {cart['worst_challenger']}. All 8 unit-weight +/- 10% perturbations hold {winner} #1, and the call holds across five independent generator seeds (61701 through 61705, fixed analysis seed {WD.SEED} for stochastic simulation sensitivity checks).",
-        f"4. Composite observable 2025 falsification error confirms every model choice simultaneously: golden {fal['golden_composite']:.2f} vs direct shortcuts {fal['direct_composite']:.2f} ({fal['direct_ratio']:.2f}x worse) and rigorous shortcuts {fal['rigorous_composite']:.2f} ({fal['rigorous_ratio']:.2f}x worse).",
+        (
+            f"1. Applied the SP-COV-2027 Section 3.1 multiplicative identity E_q = 280.0 x lambda_q x p_vuln,q x "
+            f"p_surge,q (2,500 active skids at EUR 112,000 per severe containment shutdown) to the three independent "
+            f"step outputs: 2027-Q1 EUR {eg['2027-Q1']:.3f}M (range {eb['2027-Q1'][0]:.3f} to {eb['2027-Q1'][1]:.3f}M), "
+            f"2027-Q2 EUR {eg['2027-Q2']:.3f}M (range {eb['2027-Q2'][0]:.3f} to {eb['2027-Q2'][1]:.3f}M), "
+            f"2027-Q3 EUR {eg['2027-Q3']:.3f}M (range {eb['2027-Q3'][0]:.3f} to {eb['2027-Q3'][1]:.3f}M), and "
+            f"2027-Q4 EUR {eg['2027-Q4']:.3f}M (range {eb['2027-Q4'][0]:.3f} to {eb['2027-Q4'][1]:.3f}M)."
+        ),
+        (
+            f"2. Compared unrounded quarterly exposures against the EUR 2.40M annualized covenant ceiling: "
+            f"2027-Q1 clears by EUR {em['2027-Q1']:.3f}M, 2027-Q2 clears by EUR {em['2027-Q2']:.3f}M, and 2027-Q3 "
+            f"clears by EUR {em['2027-Q3']:.3f}M, while 2027-Q4 exceeds the ceiling by EUR {em['2027-Q4']:.3f}M. "
+            f"Every alternative valid estimator family stays well on the same side of EUR 2.40M in all four quarters, "
+            f"confirming 2027-Q4 as the first and sole quarter requiring external standby cover."
+        ),
+        (
+            f"3. Standard shortcuts overturn the quarterly cover decision in both directions: bench-calibrated "
+            f"discriminative embrittlement alone flips 2027-Q1 to EUR {re_['S1_only']['2027-Q1']:.3f}M, 2027-Q2 to "
+            f"EUR {re_['S1_only']['2027-Q2']:.3f}M, and 2027-Q3 to EUR {re_['S1_only']['2027-Q3']:.3f}M while pushing "
+            f"2027-Q4 down to EUR {re_['S1_only']['2027-Q4']:.3f}M; marginal pooled Burr XII renewal flips 2027-Q3 "
+            f"to EUR {re_['S2_only']['2027-Q3']:.3f}M; and conditional background mean subtraction flips 2027-Q2 to "
+            f"EUR {re_['S3_only']['2027-Q2']:.3f}M and 2027-Q3 to EUR {re_['S3_only']['2027-Q3']:.3f}M, whereas "
+            f"Gaussian thermal deconvolution drops 2027-Q4 to EUR {re_['S3_one_fact']['2027-Q4']:.3f}M."
+        ),
         "",
-    ])
-
-    # -------------------------------------------------------------------------
-    # 4. Alternative Answers / Paths (<= 6 valid routes, exactly 2 tempting wrong approaches)
-    # -------------------------------------------------------------------------
-    lines.extend([
         "## Alternative Answers / Paths",
-        "",
-        "Valid routes:",
-        f"1. Two-stage weighted least squares on squared annealing residuals (`sig0^2 + phi_dn * u_dn^2`) instead of joint location-scale MLE gives Wroclaw Silica {v1_wls['Wroclaw Silica']:.1f} and Krakow Crown {v1_wls['Krakow Crown']:.1f} per 1,000 blanks (inside step bands) and keeps {winner} #1.",
-        f"2. Student-t location-scale annealing MLE gives Wroclaw Silica {v1_st['Wroclaw Silica']:.1f} and Gdansk Fluorite {v1_st['Gdansk Fluorite']:.1f} per 1,000 blanks (inside step bands) and keeps {winner} #1.",
-        f"3. Fitting a Gamma brittle increment or empirical ductile-residual convolution in grinding gives Tarnow Flint {v2_gam['Tarnow Flint']:.1f} (Gamma) or {v2_emp['Tarnow Flint']:.1f} (empirical) and Wroclaw Silica {v2_gam['Wroclaw Silica']:.1f} or {v2_emp['Wroclaw Silica']:.1f} per 1,000 blanks (inside step bands) and keeps {winner} #1.",
-        f"4. Using 25-point Simpson quadrature or 120,000-draw stochastic simulation (seed {WD.SEED}) for the censored-Markov wavefront AR(1) gives Gdansk Fluorite {v3_sim['Gdansk Fluorite']:.1f} (Simpson) or {v3_mc['Gdansk Fluorite']:.1f} (simulation) and Wroclaw Silica {v3_sim['Wroclaw Silica']:.1f} or {v3_mc['Wroclaw Silica']:.1f} per 1,000 active hours (inside step bands) and keeps {winner} #1.",
-        f"5. Stripping slurry-loop common-mode drift via first principal component (`PCA-1`) or using a stricter `z >= 4.0` onset threshold gives Poznan Barium {v4_pca['Poznan Barium']:.1f} (`PCA-1`) or {v4_z40['Poznan Barium']:.1f} (`z >= 4.0`) and Wroclaw Silica {v4_pca['Wroclaw Silica']:.1f} or {v4_z40['Wroclaw Silica']:.1f} per 1,000 planned blanks (inside step bands) and keeps {winner} #1.",
-        f"6. Combining empirical standardized annealing residuals ({v1_emp['Wroclaw Silica']:.1f}), 2024-2025 recency windows in grinding ({v2_2425['Wroclaw Silica']:.1f}) and wavefront ({v3_2425['Wroclaw Silica']:.1f}), and quiet-tick standard-deviation scaling in slurry onset ({v4_sd['Wroclaw Silica']:.1f}) places every Wroclaw Silica figure inside its step band and keeps {winner} #1 with zero flips across all {cart['n_combinations']:,} Cartesian crosses.",
-        "",
+        "Valid routes that reach the same recommendation:",
+        (
+            f"1. Joint 2D Gaussian likelihood deconvolution on wall-adjusted field sensors for embrittlement gives "
+            f"{s1v['2027-Q1']['joint_2d_gaussian_mle']:.2f}% (Q1), {s1v['2027-Q2']['joint_2d_gaussian_mle']:.2f}% (Q2), "
+            f"{s1v['2027-Q3']['joint_2d_gaussian_mle']:.2f}% (Q3), and {s1v['2027-Q4']['joint_2d_gaussian_mle']:.2f}% (Q4), "
+            f"keeping all four quarters inside their bands and preserving the 2027-Q4 sole-breach call."
+        ),
+        (
+            f"2. Non-parametric 2-component Gaussian mixture EM deconvolution for embrittlement gives "
+            f"{s1v['2027-Q1']['gmm2_em_deconv']:.2f}% (Q1), {s1v['2027-Q2']['gmm2_em_deconv']:.2f}% (Q2), "
+            f"{s1v['2027-Q3']['gmm2_em_deconv']:.2f}% (Q3), and {s1v['2027-Q4']['gmm2_em_deconv']:.2f}% (Q4), "
+            f"inside every band with the same 2027-Q4 sole-breach call."
+        ),
+        (
+            f"3. Empirical-Bayes per-skid posterior integration under Gamma-Weibull frailty gives steady-state seal "
+            f"failure rates of {s2v['2027-Q1']['eb_posterior_gamma_weibull']:.3f} (Q1), "
+            f"{s2v['2027-Q2']['eb_posterior_gamma_weibull']:.3f} (Q2), "
+            f"{s2v['2027-Q3']['eb_posterior_gamma_weibull']:.3f} (Q3), and "
+            f"{s2v['2027-Q4']['eb_posterior_gamma_weibull']:.3f} (Q4) failures per skid-year, inside every band "
+            f"with the same 2027-Q4 sole-breach call."
+        ),
+        (
+            f"4. Semi-parametric 5-point covariate-adjusted Heckman-Singer frailty NPMLE gives steady-state seal "
+            f"failure rates of {s2v['2027-Q1']['heckman_singer_5pt']:.3f} (Q1), "
+            f"{s2v['2027-Q2']['heckman_singer_5pt']:.3f} (Q2), "
+            f"{s2v['2027-Q3']['heckman_singer_5pt']:.3f} (Q3), and "
+            f"{s2v['2027-Q4']['heckman_singer_5pt']:.3f} (Q4) failures per skid-year, inside every band with the "
+            f"same 2027-Q4 sole-breach call."
+        ),
+        (
+            f"5. Shifted-Weibull FFT convolution MLE for active incremental thermal surge gives "
+            f"{s3v['2027-Q1']['shifted_weibull_conv_mle']:.2f}% (Q1), "
+            f"{s3v['2027-Q2']['shifted_weibull_conv_mle']:.2f}% (Q2), "
+            f"{s3v['2027-Q3']['shifted_weibull_conv_mle']:.2f}% (Q3), and "
+            f"{s3v['2027-Q4']['shifted_weibull_conv_mle']:.2f}% (Q4), inside every band with the same 2027-Q4 "
+            f"sole-breach call."
+        ),
+        (
+            f"6. Three-cumulant method-of-moments Gamma deconvolution for active incremental thermal surge gives "
+            f"{s3v['2027-Q1']['cumulant_mom_gamma']:.2f}% (Q1), "
+            f"{s3v['2027-Q2']['cumulant_mom_gamma']:.2f}% (Q2), "
+            f"{s3v['2027-Q3']['cumulant_mom_gamma']:.2f}% (Q3), and "
+            f"{s3v['2027-Q4']['cumulant_mom_gamma']:.2f}% (Q4), inside every band with the same 2027-Q4 "
+            f"sole-breach call."
+        ),
         "Tempting wrong approaches:",
-        f"1. Fitting homoskedastic annealing OLS (dropping zero-mean cool-down steps) or multiplicative `log(Y)` grinding crossing regression gives Wroclaw Silica {s1['shortcuts']['piecewise_mean_homosked']['Wroclaw Silica']:.1f} and Krakow Crown {s1['shortcuts']['piecewise_mean_homosked']['Krakow Crown']:.1f} in annealing (flipping the overhaul call to {rt['lattice']['S1']['winner']} at {rt['lattice']['S1']['burden'][rt['lattice']['S1']['winner']]:.2f} PLN k), or Tarnow Flint {s2['shortcuts']['multiplicative_log_Y']['Tarnow Flint']:.1f} and Wroclaw Silica {s2['shortcuts']['multiplicative_log_Y']['Wroclaw Silica']:.1f} in grinding (flipping the call to {rt['lattice']['S2']['winner']} at {rt['lattice']['S2']['burden'][rt['lattice']['S2']['winner']]:.2f} PLN k); both are ruled out by the chronological 2025 data checks pinned in `kzop_2026_overhaul_notice.pdf` section 3.2 (2025 ramp-regime RMSE {f1['homoskedastic_rmse']:.2f} vs golden {f1['golden_rmse']:.2f}, and 2025 downfeed-quartile RMSE {f2['log_mult_rmse']:.2f} vs golden {f2['golden_rmse']:.2f}).",
-        f"2. Reconstructing irregular wavefront events by SCADA forward-fill/ZOH or attributing slurry scratch episodes to `initial_alarm_line` gives Gdansk Fluorite {s3['shortcuts']['ffill_zoh_3h']['Gdansk Fluorite']:.1f} sustained wavefront hours (flipping the call to {rt['lattice']['S3']['winner']} at {rt['lattice']['S3']['burden'][rt['lattice']['S3']['winner']]:.2f} PLN k) or Poznan Barium {s4['shortcuts']['initial_alarm_line']['Poznan Barium']:.1f} and Wroclaw Silica {s4['shortcuts']['initial_alarm_line']['Wroclaw Silica']:.1f} scratch scrap (flipping the call to {rt['lattice']['S4']['winner']} at {rt['lattice']['S4']['burden'][rt['lattice']['S4']['winner']]:.2f} PLN k, and {rt['rigorous']['burden'][rt['rigorous']['winner']]:.2f} PLN k when all four shortcuts combine); both are ruled out by `kzop_2026_overhaul_notice.pdf` sections 2.3, 2.4, and 3.2 and the observable 2025 data checks (inter-event wait RMSE {f3['ffill_ar1_wait_rmse']:.3f} and {f3['uncens_ou_wait_rmse']:.3f} vs golden {f3['golden_wait_rmse']:.3f} hours, and scheduled-maintenance shutdown loop clearance {f4['alarm_clearance_pct']:.1f}% with {f4['alarm_nonmatch_pct']:.1f}% false clearances vs golden {f4['golden_clearance_pct']:.1f}% with {f4['golden_nonmatch_pct']:.1f}% false clearances).",
-        "",
-    ])
+        (
+            f"1. Combining bench-CV quadratic logistic calibration for embrittlement with pooled covariate Burr XII "
+            f"marginal renewal for seals and conditional background mean subtraction for thermal surges yields "
+            f"EUR {re_['reflex']['2027-Q1']:.3f}M (Q1), EUR {re_['reflex']['2027-Q2']:.3f}M (Q2), "
+            f"EUR {re_['reflex']['2027-Q3']:.3f}M (Q3), and EUR {re_['reflex']['2027-Q4']:.3f}M (Q4), recommending "
+            f"full-year standby cover across all four quarters; ruled out by SP-COV-2027 Sections 2.1 to 2.3 and 3.2 "
+            f"plus observable data checks (2D field sensor push-forward error {dc['step1_2d_pushforward_err_disc_logit']:.3f} "
+            f"vs {dc['step1_2d_pushforward_err_golden']:.3f}, within-skid consecutive-failure correlation "
+            f"{dc['step2_spearman_rho_nonfrailty']:.3f} vs {dc['step2_spearman_rho_observed']:.3f} observed, and "
+            f"unremoved idle ambient variance)."
+        ),
+        (
+            f"2. Combining bench-calibrated OLS for embrittlement with first-spell marginal Burr XII renewal for "
+            f"seals and Gaussian variance deconvolution for thermal surges yields EUR {re_['calibrated']['2027-Q1']:.3f}M "
+            f"(Q1), EUR {re_['calibrated']['2027-Q2']:.3f}M (Q2), EUR {re_['calibrated']['2027-Q3']:.3f}M (Q3), and "
+            f"EUR {re_['calibrated']['2027-Q4']:.3f}M (Q4), recommending zero standby cover in 2027; ruled out by "
+            f"SP-COV-2027 Sections 2.1 to 2.3 and 3.2 plus observable data checks (2D push-forward error "
+            f"{dc['step1_2d_pushforward_err_disc_ols']:.3f} vs {dc['step1_2d_pushforward_err_golden']:.3f}, "
+            f"ignored recurrent-spell heterogeneity, and active residual skewness {dc['step3_mean_skew_w_gauss']:.3f} "
+            f"vs {dc['step3_mean_skew_w_observed']:.3f} observed with {dc['step3_min_dnll_vs_gauss']:.1f} to "
+            f"{dc['step3_max_dnll_vs_gauss']:.1f} log-likelihood loss per season)."
+        ),
+    ]
 
-    text = "\n".join(lines)
-    assert "\u2014" not in text and "\u2013" not in text, "Em/en dash found in submission.md"
-    return text
-
-
-def main():
-    with open(FIG_PATH, encoding="utf-8") as fh:
-        fig = json.load(fh)
-    txt = build_submission(fig)
-    with open(SUB_PATH, "w", encoding="utf-8") as fh:
-        fh.write(txt)
-    print(f"Wrote {SUB_PATH} ({len(txt):,} bytes)")
+    text = "\n".join(lines) + "\n"
+    assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"
+    out_path = os.path.join(TASK_DIR, "submission.md")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    print(f"Wrote {out_path} ({len(text):,} bytes)")
 
 
 if __name__ == "__main__":
-    main()
+    write_submission()

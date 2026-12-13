@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""task6/generator/make.py (Architecture 17): Single-command reproducible build.
+"""task6/generator/make.py (Architecture 18): Single-command reproducible build.
 Runs build.py -> results.py -> deliver.py -> writeup.py -> metadata.py in order and cuts
-task6/target.zip and task6/golden.zip via postprocess.zip_folder (Europe/Warsaw).
+task6/target.zip and task6/golden.zip via postprocess.zip_folder (Europe/Brussels).
 """
 import os
 import subprocess
@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 REPO_DIR = os.path.dirname(TASK_DIR)
 WRITERS = os.path.join(REPO_DIR, ".claude", "skills", "reduce-house-fixes", "scripts", "writers")
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 if WRITERS not in sys.path:
     sys.path.insert(0, WRITERS)
 

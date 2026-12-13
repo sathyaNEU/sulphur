@@ -1,108 +1,128 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py (Architecture 17): Single source of truth for
-Krakowskie Zaklady Optyki Precyzyjnej S.A. (KZOP, Krakow, Poland, PLN)
-2026 precision optical-glass production-line metrology overhaul selection.
-"""
-import os
-import sys
+"""Shared domain constants, file map, and Belgian business-day stamps for task6 (Architecture 18)."""
+import datetime as dt
+from zoneinfo import ZoneInfo
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-if HERE not in sys.path:
-    sys.path.insert(0, HERE)
+ORG = "Schelde Procesinstallaties NV"
+GEOGRAPHY = "Belgium"
+CURRENCY = "EUR"
+ZONE = "Europe/Brussels"
+TZ = ZoneInfo(ZONE)
 
-import core as CORE  # noqa: E402
+SEED = 61801
+PLAN_YEAR = 2027
+AS_OF = "2026-12-31"
+ARCHIVE_START = "2022-01-01"
+ARCHIVE_END = "2026-12-31"
 
-SEED = CORE.SEED
-ORG = "Krakowskie Zaklady Optyki Precyzyjnej S.A."
-ORG_SHORT = "KZOP"
-PLAN_YEAR = 2026
-ARCHIVE_START = "2023-01-01"
-ARCHIVE_END = "2025-12-31"
-AS_OF = "2025-12-31"
-RATIFIED_DATE = "2025-12-12"
-PRELIM_DATE = "2025-10-08"
-ZONE = "Europe/Warsaw"
-
-# Authorized Polish personas from guard.py names --geo Poland --seed 61701
+# Personas generated via guard.py names --geo Belgium --seed 61801 (pure ASCII)
 PEOPLE = {
-    "director": "Sandra Trzmiel",
-    "metrology_lead": "Marika Sugier",
-    "furnace_lead": "Kazimierz Freitag",
-    "grinding_lead": "Eryk Pych",
-    "slurry_lead": "Szymon Wiszowaty",
+    "director": "Gert Demuynck",
+    "metrology": "Jesse Dekeyser",
+    "seals": "Nancy Michiels",
+    "thermal": "Virginie Rombaut",
+    "controller": "Herman Voet",
 }
 
-LINES = list(CORE.LINES)
-LINE_META = CORE.LINE_META
-CHAMBERS = CORE.CHAMBERS
+SITES = (
+    ("Antwerp", 742),
+    ("Ghent", 681),
+    ("Leuven", 563),
+    ("Mechelen", 514),
+)
 
-W1, W2, W3, W4 = CORE.W1, CORE.W2, CORE.W3, CORE.W4
-C1_BIREF = CORE.C1_BIREF
-C2_CRACK = CORE.C2_CRACK
-C3_WAVE = CORE.C3_WAVE
-COMP_MAX = CORE.COMP_MAX
+QUARTERS = ("2027-Q1", "2027-Q2", "2027-Q3", "2027-Q4")
 
-PLAN_K = {ln: CORE.S4_LINE_BG[ln]["plan_k"] for ln in LINES}
+CAMPAIGN_META = {
+    "2027-Q1": {
+        "campaign_code": "CMP_Q1_2027",
+        "alloy_grade": "316Ti-CR1",
+        "thermal_regime": "Winter Schelde Intake",
+        "season_window": "Q1",
+        "pm_interval_days": 720,
+    },
+    "2027-Q2": {
+        "campaign_code": "CMP_Q2_2027",
+        "alloy_grade": "316Ti-CR2",
+        "thermal_regime": "Spring Transition Intake",
+        "season_window": "Q2",
+        "pm_interval_days": 480,
+    },
+    "2027-Q3": {
+        "campaign_code": "CMP_Q3_2027",
+        "alloy_grade": "321H-CR3",
+        "thermal_regime": "Summer Peak Intake",
+        "season_window": "Q3",
+        "pm_interval_days": 165,
+    },
+    "2027-Q4": {
+        "campaign_code": "CMP_Q4_2027",
+        "alloy_grade": "347H-CR4",
+        "thermal_regime": "Autumn Cooling Intake",
+        "season_window": "Q4",
+        "pm_interval_days": 110,
+    },
+}
 
-# 14 realistic Polish industrial metrology files under task6/target/ across 4 categories (PDF, DOCX, CSV, XLSX)
 FILES = {
-    "notice_pdf": "kzop_2026_overhaul_notice.pdf",
-    "memo_docx": "krakow_metrology_review_minutes_dec2025.docx",
-    "biref_csv": "annealing_birefringence_blanks_2023_2025.csv",
-    "kiln_seq_csv": "kiln_chamber_run_sequence_2023_2025.csv",
-    "kiln_sched_csv": "kiln_campaign_schedule_2026.csv",
-    "crack_csv": "grinding_crack_runs_2023_2025.csv",
-    "slurry_cert_csv": "slurry_lot_certificates_2023_2025.csv",
-    "grind_sched_csv": "grinding_slurry_schedule_2026.csv",
-    "wavefront_csv": "wavefront_historian_events_2023_2025.csv",
-    "scratch_ep_csv": "polishing_scratch_episodes_2023_2025.csv",
-    "particle_csv": "slurry_loop_particle_telemetry_2023_2025.csv",
-    "maint_csv": "polishing_maintenance_log_2023_2025.csv",
-    "power_csv": "polish_industrial_power_tariffs_2023_2025.csv",
-    "cullet_xlsx": "kzop_cullet_and_pad_inventory_2023_2025.xlsx",
+    "spec_pdf": "SP_Covenant_2027_Specification.pdf",
+    "circular_docx": "engineering_operations_circular_dec2026.docx",
+    "sqlite_db": "metrology_and_skid_register.sqlite",
+    "field_csv": "field_inline_sensor_inspections_2026.csv",
+    "seals_csv": "seal_replacement_lifecycle_2022_2026.csv",
+    "idle_tsv": "ambient_circulation_baseline_2023_2026.tsv",
+    "active_csv": "active_thermal_telemetry_2023_2026.csv",
+    "schedule_json": "covenant_2027_schedule.json",
+    "alloy_json": "flanders_alloy_supplier_certificates.json",
+    "operator_xlsx": "operator_pressure_vessel_certifications.xlsx",
+    "tariff_txt": "antwerp_port_cryogenic_tariff_bulletin.txt",
 }
 
-DISTRACTOR_FILES = [
-    FILES["power_csv"],
-    FILES["cullet_xlsx"],
-]
+DISTRACTOR_FILES = (
+    FILES["alloy_json"],
+    FILES["operator_xlsx"],
+    FILES["tariff_txt"],
+)
 
 GOLDEN_FILES = {
-    "workbook": "kzop_2026_overhaul_selection_workbook.xlsx",
-    "deck": "kzop_2026_metrology_review_briefing.pptx",
+    "json": "schelde_2027_covenant_forecast.json",
+    "xlsx": "schelde_2027_distribution_workbook.xlsx",
 }
 
-# Distinct per-file Poland (Europe/Warsaw, CET = UTC+1) business-day timestamps
-# Strictly skipping weekends and Polish holidays (Dec 25-26, Jan 1, Jan 6)
-# All target pack timestamps <= 2026-01-05 (archive close 2025-12-31, final extract export Jan 2-5 2026)
-# Wait: keep all target mtimes <= 2025-12-31 so zero post-as_of dates appear in target!
-import datetime as _dt
+
+def _brussels(y, m, d, H, M, S=0):
+    return dt.datetime(y, m, d, H, M, S, tzinfo=TZ)
+
+
+# Distinct stamps for every container and every target export (strictly on or before 2026-12-31)
+SPEC_CREATED = _brussels(2026, 12, 11, 10, 14, 0)
+SPEC_MODIFIED = _brussels(2026, 12, 14, 15, 32, 0)
+
+CIRCULAR_CREATED_UTC = "2026-12-16T08:40:00Z"
+CIRCULAR_MODIFIED_UTC = "2026-12-17T14:22:00Z"
+
+OP_XLSX_CREATED_UTC = "2026-12-09T09:15:00Z"
+OP_XLSX_MODIFIED_UTC = "2026-12-18T11:48:00Z"
 
 TARGET_MTIMES = {
-    k: _dt.datetime.fromisoformat(v)
-    for k, v in {
-        FILES["notice_pdf"]:     "2025-12-15T14:22:18+01:00",
-        FILES["memo_docx"]:      "2025-12-18T16:40:00+01:00",
-        FILES["kiln_sched_csv"]: "2025-12-12T15:11:34+01:00",
-        FILES["grind_sched_csv"]:"2025-12-12T15:28:47+01:00",
-        FILES["slurry_cert_csv"]:"2025-12-29T10:14:22+01:00",
-        FILES["kiln_seq_csv"]:   "2025-12-30T11:32:09+01:00",
-        FILES["biref_csv"]:      "2025-12-31T08:45:16+01:00",
-        FILES["crack_csv"]:      "2025-12-31T09:18:41+01:00",
-        FILES["wavefront_csv"]:  "2025-12-31T10:04:53+01:00",
-        FILES["scratch_ep_csv"]: "2025-12-31T11:27:30+01:00",
-        FILES["particle_csv"]:   "2025-12-31T12:12:44+01:00",
-        FILES["maint_csv"]:      "2025-12-31T13:05:19+01:00",
-        FILES["power_csv"]:      "2025-12-22T14:50:12+01:00",
-        FILES["cullet_xlsx"]:    "2025-12-23T15:36:48+01:00",
-    }.items()
+    FILES["spec_pdf"]: SPEC_MODIFIED,
+    FILES["circular_docx"]: _brussels(2026, 12, 17, 15, 22, 0),
+    FILES["operator_xlsx"]: _brussels(2026, 12, 18, 12, 48, 0),
+    FILES["schedule_json"]: _brussels(2026, 12, 15, 16, 5, 18),
+    FILES["alloy_json"]: _brussels(2026, 12, 21, 10, 17, 42),
+    FILES["tariff_txt"]: _brussels(2026, 12, 22, 14, 9, 30),
+    FILES["sqlite_db"]: _brussels(2026, 12, 31, 17, 42, 14),
+    FILES["field_csv"]: _brussels(2026, 12, 31, 18, 11, 26),
+    FILES["seals_csv"]: _brussels(2026, 12, 31, 18, 24, 52),
+    FILES["idle_tsv"]: _brussels(2026, 12, 31, 18, 37, 8),
+    FILES["active_csv"]: _brussels(2026, 12, 31, 18, 49, 34),
 }
 
-# Golden deliverables stamped on distinct Polish business days strictly AFTER as_of (2025-12-31), skipping Jan 1 & Jan 6
+# Distinct golden stamps strictly after archive close 2026-12-31
+GOLDEN_XLSX_CREATED_UTC = "2027-01-04T09:12:00Z"
+GOLDEN_XLSX_MODIFIED_UTC = "2027-01-05T15:36:00Z"
+
 GOLDEN_MTIMES = {
-    k: _dt.datetime.fromisoformat(v)
-    for k, v in {
-        GOLDEN_FILES["workbook"]: "2026-01-08T15:42:17+01:00",
-        GOLDEN_FILES["deck"]:     "2026-01-09T11:19:44+01:00",
-    }.items()
+    GOLDEN_FILES["json"]: _brussels(2027, 1, 5, 16, 18, 44),
+    GOLDEN_FILES["xlsx"]: _brussels(2027, 1, 5, 16, 36, 0),
 }

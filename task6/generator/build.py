@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""task6/generator/build.py (Architecture 17): Clean target directory, build all 14 pack files
-(pack.py + docs.py), and assign distinct per-file Europe/Warsaw business-day mtimes.
+"""task6/generator/build.py (Architecture 18): Clean target directory, generate all 11 multi-format
+pack files (pack.py + docs.py), and assign distinct per-file Europe/Brussels business-day mtimes.
 """
 import argparse
 import os
@@ -35,7 +35,7 @@ def main(argv=None):
     os.makedirs(out_dir, exist_ok=True)
     info = PACK.generate_pack(out_dir)
     DOCS.write_spec_pdf(out_dir)
-    DOCS.write_memo_docx(out_dir)
+    DOCS.write_circular_docx(out_dir)
     PP.own_mtimes(out_dir, WD.TARGET_MTIMES)
     files = sorted(os.listdir(out_dir))
     expected = sorted(WD.FILES.values())
