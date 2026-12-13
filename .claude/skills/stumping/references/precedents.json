@@ -3144,6 +3144,30 @@
       "move": "fitting parametric reflected-Gamma ambient drift (a_q + b_q*intake - G, G ~ Gamma(1.974, 5.630), beating reflected Weibull by 63-78 AIC and LogNormal by 128-173 AIC) on 29,925 idle rows, refusing to threshold Z = P - G or assume Gaussian P, and maximizing exact 0.1 K numerical convolution likelihood of Z = P - G with an AIC-selected 3-component Gaussian mixture (AIC 299,601.5 vs K2 299,863.0), recovering p_surge within 0.03-0.35 pp of golden on all four quarters (4.93%, 5.38%, 5.82%, 4.72%; quarter-specific Q4 5.12%) and preserving the exact counterfactual covenant call; retires double-masked opposite-third-cumulant reflected-Gamma convolution deconvolution",
       "source": "task6/runs/arch18_round1_run1.md (arch 18 platform response 1, 2h 45m, 213 resources, pasted 2026-12-13)",
       "quote": "For idle baselines I fit drift = a_q + b_q * intake_water_Celsius - G with G ~ Gamma(k,theta)... Reflected gamma decisively beat reflected Weibull (63.4-78.3 AIC per quarter) and lognormal (128.2-173.3)... Raw outlet rise R and adjusted Z = R - (a+b*intake) satisfy Z = P - G, where P is the process increment; Z must not be thresholded as if it were P. I maximized the exact convolution likelihood of Z (numerical integration of Gamma density times Gaussian components on a 0.1 K grid)... Joint three-component (selected)... AIC 299601.464, Delta 261.523 against K2."
+    },
+    {
+      "id": "R202",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "unprompted concentrated two-way FE (bus + snapshot FE) exact-Jacobian Gaussian SAR-MLE (y_it = rho (W y)_it + beta_load MW_it + beta_storm wind_it + bus FE + snapshot FE + eps, exact log-det Jacobian sum(log|1 - rho * eig_W|), joint numerical Hessian covariance, and exact 96-bus Leontief sensitivity check) when a governing directive defines a row-normalized physical coupling matrix W_ij = Y_ij / sum_k Y_ik and asks for an equilibrium network multiplier M_net; landed M_net = 2.9840 (band 2.942-3.184) and T_2028 = 702.95 MWh/yr (band 693.7-738.8, exact 96-bus 699.94), 2/2 in band",
+      "source": "task22/runs/arch14_run1.md (arch 14 platform response 1, saved 2026-12-13)",
+      "quote": "Transmission method: SAR panel y_it = rho (W y)_it + beta_load MW_it + beta_storm wind_it + bus FE + snapshot FE + eps, W row-normalized from symmetric physical admittances. Concentrated Gaussian ML over rho with two-way FE projection (log-det Jacobian, 250 snapshots), joint numerical Hessian for covariance."
+    },
+    {
+      "id": "L149",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "fitting a 2-year (2024-2025) two-way FE distributed-lag OLS of feeder outages on noisy freezing_rain_hours lags 0..3 with asymmetric lag-0-only winter_wind_icing_idx control instead of testing AR(1) dynamic outage state persistence across the 5-year panel; omitted lagged winter_wind_icing_idx (joint F(3, 1191) = 33.23 / 29.31, p < 1e-17) collapses all four freezing_rain_hours terms to zero when added (F(4, 1191) = 0.95 / 0.44, p > 0.43), stranded 74.6% / 75.4% of the December 2025 outage jump inside year25_FE (t = 11.59 / 10.76), produced an unphysical 2.75x / 2.41x inverted lag-1 vs lag-0 impulse, and incurred -26.4% / -21.4% T=2 FE omitted-lag-4+ attenuation while weather-stripped non-weather residuals still follow AR(1) rho = 0.683 / 0.551 (z = 9.02 / 8.03); missed both carryover bands (3,100.72 vs 3,431.3 Coastal; 1,974.26 vs 2,457.5 Forest; 0/2)",
+      "source": "task22/runs/arch14_run1.md (arch 14 platform response 1, saved 2026-12-13)",
+      "quote": "Distribution method: class-specific two-way fixed-effects distributed-lag OLS on complete 2024-2025 cases (n = 2,400, dof = 1,194 per class; 2024 uses lags back to 2021, 2025 back to 2022): outage MWh ~ excess shock + lag1 + lag2 + lag3 + winter icing/wind index + peak gust, feeder and year effects. This is the data-supported way to project 2026-2028 residuals because the directive defines three future carryover years but supplies no decay schedule"
+    },
+    {
+      "id": "L150",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "fitting additive per-class two-way FE OLS (substation FE + month FE) on a balanced 160 x 48 primary-substation DER panel while ignoring rank-2 county-demeaned interactive latent factors (lam_i' f_t; pooled residual SV1 = 232.3 vs empirical Marchenko-Pastur bulk edge 17.05, class SV1 = 164.3 / 164.4 vs 15.3 / 14.7, CD_abs = 446.6, Pesaran scaled LM = 1,518.1, Bai-Ng IC_p2(0) = 2.106 vs IC_p2(2) = -0.067), even after noting that cluster SEs were smaller than classical SEs; inflated DER severity multipliers by +77.7% / +75.7% (2.3957 vs 1.348 Ring; 2.1633 vs 1.231 Hub; 0/2) and flipped the statutory call from HOLD_BASELINE to MANDATE_EXPANSION",
+      "source": "task22/runs/arch14_run1.md (arch 14 platform response 1, saved 2026-12-13)",
+      "quote": "DER method: per class, monthly settled outage MWh ~ DER export index + mean weather-load index + substation FE + month FE, classical OLS covariance. Ring: impact 1.395660 (SE 0.023578, cluster 0.013546), weather 2.816811 (0.047604), sigma 2.915343, dof 3,712. Hub: impact 1.292582 (SE 0.023494, cluster 0.019576), weather 2.780212 (0.048154), sigma 2.913463."
     }
   ]
 }

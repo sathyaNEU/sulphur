@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -18,7 +18,7 @@
     "prompt.txt": "54e07729bc090ac165e56fccdbcc1f4b",
     "target.zip": "e2fe046b00465ddb8c215c9236f27725",
     "golden.zip": "e578fa742e5a91ee6725a86be00f621d",
-    "submission.md": "3ba6284eb8798d980559aded27fc599a"
+    "submission.md": "5ac2ac525383e95348def262738479c3"
   },
   "precut": {
     "date": "2026-12-13",
@@ -51,6 +51,52 @@
     "two_hard_steps_lost": 35.0
   },
   "holistic": [
+    {
+      "date": "2026-12-13",
+      "architecture": 14,
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.35,
+        "run2": null,
+        "mean": 0.35,
+        "stumped": true
+      },
+      "run1_score": 0.35,
+      "run2_score": null,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other 1% + IF 9%)",
+      "first_break": {
+        "run1": "method_shortcut (Step 1 R2: fitted asymmetric 2024-2025 TWFE distributed-lag OLS on noisy freezing_rain_hours omitting lagged winter_wind_icing_idx [F(3,1191)=33.23/29.31, p<1e-17], collapsing freezing_rain_hours to zero when wi lags are added [F(4,1191)=0.95/0.44], stranding 75% of the 2025 storm jump in year25_FE, and inverting 2026 vs 2025 decay 2.75x/2.41x [3,100.72/1,974.26 vs 3,431.3/2,457.5]; Step 2 R3: fitted additive TWFE OLS ignoring rank-2 county-demeaned interactive factors [SV1=232.3 vs 17.05, Pesaran LM=1,518], filing 2.3957/2.1633 vs 1.348/1.231 and flipping HOLD_BASELINE to MANDATE_EXPANSION)",
+        "run2": null
+      },
+      "must_fix": [
+        "(required, not blocking) Expand Alternative Answers / Paths in submission.md to document why Run 1's asymmetric 2024-2025 TWFE distributed-lag OLS on freezing_rain_hours (3,100.7 / 1,974.3) is empirically refuted on the shipped archives (F(3,1191)=33.23/29.31 omitted wi lags; F(4,1191)=0.95/0.44 zero partial freezing-rain effect; 2.75x/2.41x inverted decay; unconstrained wi_2021..2025 IRF convergence to 3,496.3/2,355.5) and add 2-way Bus+Snapshot FE SAR-MLE (2.984/702.95) and unconstrained wi IRF (3,496.3/2,355.5) under Valid routes.",
+        "(required, not blocking) Nudge upper band edges in submission.md to 738.9 MWh/yr for T_2028 (+3.01% strictly >= 3.00%) and 3,700.0 MWh/yr for C_coast (covering exact Kiviet LSDVC at 3,699.4 MWh/yr).",
+        "(required, not blocking) Confirm prompt.txt (md5 54e07729bc090ac165e56fccdbcc1f4b) matches the uploaded author-voice prompt and save run1_files/ on future pulls."
+      ],
+      "routes": [
+        "submission-writeup"
+      ],
+      "md5": {
+        "prompt.txt": "54e07729bc090ac165e56fccdbcc1f4b",
+        "target.zip": "e2fe046b00465ddb8c215c9236f27725",
+        "submission.md": "3ba6284eb8798d980559aded27fc599a"
+      },
+      "report": "task22/runs/arch14_holistic_check_v6.md",
+      "disagreements_with_triage": "None: both run-triage (SUBMIT, 35.0, counterfactual 35.0) and Holistic Audit v6 (passed, score 5, 0.35) agree on correctness passed, determinism pinned, Step 1 freezing-rain DL-OLS empirically refuted on target.zip, Step 2 additive TWFE missing rank-2 IFE, Step 3 cracked validly via 2-way FE SAR-MLE, and recommendation MANDATE_EXPANSION missed."
+    },
     {
       "date": "2026-12-13",
       "architecture": 13,
@@ -248,6 +294,30 @@
   ],
   "runs": {
     "history": [
+      {
+        "architecture": 14,
+        "recorded": "2026-12-13",
+        "single_response": true,
+        "file": "runs/arch14_run1.md",
+        "triage_file": "runs/arch14_triage.md",
+        "holistic_file": "runs/arch14_holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 35.0,
+        "holistic_run1": 35.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 35.0,
+        "precedents": [
+          "R202",
+          "L149",
+          "L150"
+        ],
+        "spread": "2 of 3 independent all-hard steps held cleanly (S1 L149: 0/2 in band, C_coast 3,100.72 vs 3,431.3 [-9.63%], C_forest 1,974.26 vs 2,457.5 [-19.66%] via refuted T=2 TWFE distributed-lag OLS on noisy freezing_rain_hours; S2 L150: 0/2 in band, m_ring 2.3957 vs 1.348 [+77.72%], m_hub 2.1633 vs 1.231 [+75.74%] via additive TWFE OLS missing rank-2 interactive factors, flipping call to MANDATE_EXPANSION); S3 cracked 2/2 (M_net 2.9840, T_2028 702.95) via concentrated 2-way FE exact-Jacobian Gaussian SAR-MLE (R202); IF 10/10",
+        "first_wrong_step": {
+          "run1": "R2 (Independent step 1, S1) method_shortcut (L149, secondary unfinished_or_dismissed): fitted 2024-2025 TWFE distributed-lag OLS on freezing_rain_hours with asymmetric lag-0 W_t control, omitting lagged W (F=33.21/28.84, p<1e-17) and AR(1) Y_{t-1} persistence (weather-stripped rho=0.683/0.551, z=9.02/8.03), stranding 74.6%/75.4% of the 2025 storm jump in year25_FE, and inverting lag-1 vs lag-0 decay 2.75x/2.41x; followed independently by R3 (Step 2, S2, L150) additive TWFE OLS missing rank-2 IFE (SV1=232.3 vs 17.0, Pesaran LM=1,518.1), flipping verdict from HOLD_BASELINE to MANDATE_EXPANSION"
+        },
+        "triage": "SUBMIT (bar met cleanly): Response 1 scored 35.0 / counterfactual 35.0 (Holistic Audit v6 passed, score 5, 0.35 < 0.50, correctness passed, determinism pinned, 0 catches, 0 construction tells). Lost 2 of 3 independent all-hard steps (Step 1 L149, Step 2 L150) and the recommendation; post-reflex factorial preserves 2 necessary and insufficient stumps (S1, S2). Stump block emitted into submission.md."
+      },
       {
         "architecture": 13,
         "recorded": "2026-12-13",
@@ -495,14 +565,14 @@
     ],
     "single_response": true,
     "files": [
-      "runs/arch13_run1.md"
+      "runs/arch14_run1.md"
     ],
-    "triage_file": "runs/arch13_triage.md",
-    "holistic_file": "runs/arch13_holistic_check_v6.md",
-    "run1_estimated": 60.0,
-    "holistic_run1": 59.0,
-    "counterfactual_estimated": 60.0,
-    "triage": "REDESIGN"
+    "triage_file": "runs/arch14_triage.md",
+    "holistic_file": "runs/arch14_holistic_check_v6.md",
+    "run1_estimated": 35.0,
+    "holistic_run1": 35.0,
+    "counterfactual_estimated": 35.0,
+    "triage": "SUBMIT"
   },
   "returned": [
     {
@@ -596,7 +666,7 @@
       "note": "architecture 13 spent after single-response platform run (27m, 208 resources): missed P2 call solely via Step 2 (L148 IV-as-control Z-bias amplification, 0/2 in band), while cracking Step 1 (R197, +20.7-sigma binned utilization hinge) and Step 3 (R198, exact 0/616 T+1 bijection + noiseless 0.8000 flat reach ratio + 1 Jan 2026 PDF note); run-triage 60.0 / Holistic Audit v6 failed score 2 (0.59, correctness passed, determinism pinned). Awaiting author approval to re-root to Architecture 14."
     }
   ],
-  "resume": "Stage 4: run leak-reader and determinism-judge (determinism mode) in parallel",
+  "resume": "SUBMIT ready: Holistic Audit v6 passed (score 5, Run 1 0.35) and run-triage SUBMIT (35.0); awaiting author confirmation (and optional non-blocking Alternatives Box / upper-band polish) before pasting submission.md and marking SUBMITTED",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -611,21 +681,22 @@
   },
   "gates": {
     "date": "2026-12-13",
-    "precut": "PASS (107 checks, 0 FAIL, 0 WARN)",
-    "effort": "PASS (quick 10.0, careful 10.0, thorough 100.0, Level 5)",
-    "tells": "PASS (0 construction tells)",
-    "voice": "PASS (30/30, 0 WARN)",
-    "figures": "PASS (236/236 in figures.json, 0 absent)",
-    "stump": "PASS (839 words, Response 1 single-response mode, every quote verified)",
-    "steps": "PASS",
+    "precut": "PASS (122 checks, 0 FAIL, 0 WARN)",
+    "effort": "PASS",
+    "tells": "PASS",
+    "voice": "PASS (30/30)",
+    "leak": "REVIEW (0 LEAK, 15 harmless REVIEW lines; isolated leak-reader CLEAN)",
+    "figures": "PASS (282/282)",
+    "stump": "PASS (1,005 words, Response 1 single-response mode, every quote verified)",
+    "steps": "PASS (3 independent steps + Combine, 4 valid routes, 2 wrong approaches)",
     "containers": "PASS (0 FAIL, 0 WARN)",
+    "heart": "0 WARN, 0 controllable BLOCK (only client-assigned ban.pairing/ban.subdomain vs ag_task13 v3)",
     "surface": "PASS (0 BLOCK, 0 WARN)",
     "template": "PASS (0 BLOCK, 0 WARN)",
-    "heart": "0 WARN (only unavoidable client-assigned ban.pairing against ag_task14)",
-    "checks": "PASS (70/70, 0 FAIL)",
-    "verify": "PASS (0 drift across target.zip, CSV, LibreOffice-recalculated XLSX, PPTX, submission.md)",
+    "checks": "PASS (70/70)",
+    "verify": "PASS (0 drift)",
     "rebuild": "PASS (byte-identical)",
-    "cut": "PASS (target.zip exact match)"
+    "cut": "PASS"
   },
   "v4_hardened": true,
   "history": [
@@ -691,6 +762,13 @@
       "status": "READY",
       "architecture": 14,
       "note": "Stage 3-5 complete for Architecture 14 (Baltijos Tinklo Operavimas AB 2028 Statutory Grid Adequacy Certification, Lithuania, EUR, seed 22141): Certify HOLD_BASELINE at E_2028 = 1,841.3 MWh/yr, two-sided 95% CI [1,732.4, 1,957.0] strictly inside statutory [1,450.0, 2,250.0] MWh/yr deadband (+282.4 / +293.0 MWh/yr buffers; 0/2,520 Cartesian flips across 15x14x12 consistent estimators; 0/5 SE-propagation flips; 5/5 consecutive seeds 22141..22145 CORE PASS level 5). Three virgin all-hard semi-parametric econometric steps (dynamic-panel Nickell bias 3,431.3 / 2,457.5 MWh/yr; Bai rank-2 interactive fixed effects 1.348 / 1.231; exact-Jacobian SAR-MLE 3.069 / 717.3 MWh/yr) at 25/25/25 + 15 REC + 10 IF = 100.0 (careful/reflex 10.0, 2 hard steps lost 35.0). Shipped 12 files across 9 formats in target.zip (1,933,093 bytes) + 3 goldens (JSON portal payload, 9-row CSV component summary, 5-tab landscape formula-linked XLSX opening on 00 Adequacy Verdict) after full golden-realism pass. Stage 4 isolated leak-reader CLEAN (0 leaks, all REVIEW items harmless) and determinism-judge DETERMINISTIC (disposition FIX_NOW: all 5 answer-block edits applied in submission.md/goldens without touching prompt.txt or target.zip; MD5s preserved identically). Full 16-gate gates.py --full: precut, effort, tells, voice, figures (282/282), steps, containers (0 FAIL / 0 WARN), surface (0 BLOCK / 0 WARN), template (0 BLOCK / 0 WARN), checks (70/70), verify (0 drift), rebuild (byte-identical), cut all PASS; leak REVIEW (0 LEAK, 15 harmless REVIEW lines); stump WARN (expected historical runs/); heart 0 WARN and 0 controllable BLOCK (only client-assigned ban.pairing/ban.subdomain against ag_task13 v3). Ready for author voice rewrite and upload."
+    },
+    {
+      "date": "2026-12-13",
+      "stage": 6,
+      "status": "RUNS",
+      "architecture": 14,
+      "note": "Stage 6 /triage-runs completed on Architecture 14 single-response platform run (runs/arch14_run1.md): Holistic Audit v6 PASSED (score 5/5, run1_score 0.35 < 0.50, correctness passed, determinism pinned, 0 failed checks); run-triage SUBMIT (35.0 / counterfactual 35.0, 0 catches, 0 construction tells). Response 1 missed Step 1 (L149: refuted T=2 TWFE distributed-lag OLS on noisy freezing_rain_hours, 0/2 in band), missed Step 2 (L150: additive TWFE OLS missing rank-2 IFE, 0/2 in band, flipping call to MANDATE_EXPANSION), and cracked Step 3 (R202: 2-way FE exact-Jacobian SAR-MLE, 2/2 in band). Recorded R202, L149, L150 in precedents.json and emitted How is each model stumped? into submission.md."
     }
   ],
   "leak": {
@@ -728,29 +806,9 @@
     "checks_py": "PASS (70/70 assertions, 0 FAIL)",
     "verify_py": "PASS (0 drift across target.zip, JSON, CSV, recalculated XLSX, submission.md)"
   },
-  "gates": {
-    "date": "2026-12-13",
-    "precut": "PASS (122 checks, 0 FAIL, 0 WARN)",
-    "effort": "PASS",
-    "tells": "PASS",
-    "voice": "PASS (30/30)",
-    "leak": "REVIEW (0 LEAK, 15 harmless REVIEW lines; isolated leak-reader CLEAN)",
-    "figures": "PASS (282/282)",
-    "stump": "WARN (historical arch 1-13 runs/ preserved untouched)",
-    "steps": "PASS (3 independent steps + Combine, 4 valid routes, 2 wrong approaches)",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "heart": "0 WARN, 0 controllable BLOCK (only client-assigned ban.pairing/ban.subdomain vs ag_task13 v3)",
-    "surface": "PASS (0 BLOCK, 0 WARN)",
-    "template": "PASS (0 BLOCK, 0 WARN)",
-    "checks": "PASS (70/70)",
-    "verify": "PASS (0 drift)",
-    "rebuild": "PASS (byte-identical)",
-    "cut": "PASS"
-  },
   "template_check": {
     "date": "2026-12-13",
     "exit": 0,
     "note": "PASS template_check (task22 v14, drawn 2026-12-13): 0 BLOCK, 0 WARN; combo=single_figure_and_uncertainty_bound, form=act_if_interval_clears_line, grain=system_macro_figure, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=csv+json+xlsx, cleaning=custom_domain_hygiene; max structural overlap 2/6"
-  },
-  "resume": "READY for author voice rewrite on task22/prompt.txt (voice-check.py task22 --rewrite), upload (prompt.txt, target.zip, golden.zip, submission.md), platform run, and /triage-runs task22"
+  }
 }
