@@ -1,7 +1,7 @@
 {
   "task": "ag_task14",
   "project": "sulfur",
-  "architecture": "v2",
+  "architecture": "v3",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-13",
@@ -9,136 +9,181 @@
   "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "distribution-losses-energy-balance",
-  "niche": "Aotearoa Distributed Flex Ltd FY2028 distributed-energy settlement remediation capital budget allocation across five candidate engineering programmes from unlabelled 4-model edge-AI NILM event streams, ADMS hosting-capacity and planned switching-hold logs with parent substation bay telemetry, and staggered residential/C&I inverter OTA calibration archives processed through a 1,150-line production ETL pipeline",
+  "niche": "Torrens Valley Energy Co-operative Ltd South Australia FY2028-FY2031 statutory Unrecovered Distribution Loss Ratio reopener trigger year from underground MV cable-joint lifecycle SQLite logs, multi-engine AMI hub outage NDJSON records, and hierarchical feeder-lateral-premise SCADA telemetry conformed through a 1,100-line ETL pipeline",
   "objective": "etl",
-  "shape": "01",
-  "answer_shape": "ranked-list-cap",
-  "weight": "allocation",
+  "shape": "17",
+  "answer_shape": "timeline",
+  "weight": "attribution",
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
     "modeling",
-    "validation",
+    "missingness-measurement",
+    "uncertainty",
     "synthesis"
   ],
   "results": [
-    "R1: Staged 2025-2027 Aotearoa Distributed Flex NILM event streams (36,000 events), ADMS feeder headroom and planned switching-hold archives (26,280 hours), parent substation bay metering (26,280 hours), and inverter/gateway calibration logs (14,400 checks) via the 1,150-line staging ETL pipeline (10 pts IF)",
-    "R2: Edge-AI NILM latent-class error deconvolution and Bayes-optimal settlement dispatch recovery for P1_NILM_Bayes_Filter: GridPulse-v3 error rate 0.064, net recovery 5,191 MWh/yr, 3-year net value NZD 2,221k (Step 1 hard, S1, 25 pts)",
-    "R3: Substation planned switching-hold physical occupancy deconvolution for P2_Urban_DOE_Unlock and P5_Rural_Static_Waiver: energized hold occupancy alpha_phys 0.280, P2 urban unlock 4,785 MWh/yr, P2 3-year net value NZD 1,956k (Step 2 hard, S2, 25 pts)",
-    "R4: Within-cycle nonlinear inverter and C&I gateway calibration drift acceleration savings (12 to 6 months) for P3_Res_OTA_Cadence and P4_CI_Field_Calibration: Residential savings 3,322 MWh/yr (concave p=0.40), C&I savings 4,271 MWh/yr (convex p=1.74), P3 3-year net value NZD 1,163k (Step 3 hard, S3, 25 pts)",
-    "R5: Composite within-data structural diagnostic checks across 16-cell NILM contingency TVD, substation bay hold-hour load identity, and early/late calibration-cycle bin error (support)",
-    "R6: Fund P1_NILM_Bayes_Filter (NZD 660k) and P2_Urban_DOE_Unlock (NZD 700k) under the NZD 1.40M FY2028 capital budget cap (combined capex NZD 1,360k, combined 3-year net value NZD 4,177k), rejecting P3_Res_OTA_Cadence, P4_CI_Field_Calibration, and P5_Rural_Static_Waiver (REC, 15 pts)"
+    "R1: Conformed 2016-2027 vault lifecycle SQLite logs, AMI hub and downstream settlement NDJSON streams, and feeder-lateral-premise SCADA archives via 1,100-line staging ETL (10 pts IF)",
+    "R2: Underground MV cable-joint shared-vault frailty wear-out in-vault renewal fault energy loss trajectory FY2028-FY2031 (Step 1 hard, 25 pts)",
+    "R3: Three-engine AMI hub outage unbilled settlement leakage across retail, embedded-network, and solar-export readers FY2028-FY2031 (Step 2 hard, 25 pts)",
+    "R4: Hierarchical feeder-lateral-transformer-premise spatial support variance deconvolution for distribution transformer copper and overload loss FY2028-FY2031 (Step 3 hard, 25 pts)",
+    "R5: First fiscal year in FY2028-FY2031 breaching the 8.50% Unrecovered Distribution Loss Ratio statutory reopener ceiling (REC, 15 pts)"
   ],
-  "decision_type": "ranked_slate_under_cap",
+  "decision_type": "date_or_period",
   "answer_unit": "named_option",
   "scoring_unit": "other",
-  "answer": "Allocate Aotearoa Distributed Flex Ltd's NZD 1.40 million FY2028 capital budget to fund P1_NILM_Bayes_Filter (NZD 660k, 3-year net value NZD 2,221k) and P2_Urban_DOE_Unlock (NZD 700k, 3-year net value NZD 1,956k), spending NZD 1,360k for NZD 4,177k combined 3-year net value and deferring P4_CI_Field_Calibration, P3_Res_OTA_Cadence, and P5_Rural_Static_Waiver.",
-  "answer_source": "ag_task14/generator/core.py seed 142028 (confirmed 5/5 consecutive seeds Level 5 PASS, 0/448 internal variant flips)",
+  "answer": "FY2029 (Unrecovered Distribution Loss Ratio first breaches the 8.50% statutory reopener ceiling in FY2029).",
+  "answer_source": "ag_task14/generator/core.py seed 143028",
   "gap": [
-    "time"
+    "rule"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G12",
-    "G14",
-    "G6"
+    "G11",
+    "G15",
+    "G19"
   ],
-  "gate_g": "binding_constraint",
-  "calibration_form": "parallel_run_overlap",
-  "context_artifact": "capacity_report",
-  "stump_strategy": "classification_error",
+  "gate_g": "decomposition_attribution",
+  "calibration_form": "none",
+  "context_artifact": "operations_log",
+  "stump_strategy": "decomposition_attribution",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "After staging all NZ DER event, ADMS, substation bay, and inverter calibration feeds through the ETL, a careful analyst evaluates edge-AI NILM dispatch by conservative 3-of-4 consensus or pairwise-agreement weighting rather than latent-class Bayes log-odds fusion (understating P1), excludes planned switching-hold hours from Dynamic Operating Envelopes rather than deconvolving energized occupancy against parent bay meters (crushing P2), and fits segment-stratified linear-in-age calibration drift slopes rather than opposite-signed concave/convex within-cycle curves (inflating P3 to #1 and starving P4), funding P3 and P4 instead of P1 and P2 and scoring 10/100.",
-  "domain_test": "Every step is native New Zealand distributed-energy flexibility and Transpower/EDB network engineering: unlabelled 4-model edge-AI NILM event consensus under asymmetric settlement false-dispatch clawbacks, ADMS hosting-capacity vs planned N-1 switching-hold deconvolution against parent zone-substation bay metering (separating urban SCADA-monitored DOE from unmonitored rural static waivers), and smart-inverter/C&I-gateway periodic OTA calibration resets with opposite-signed within-cycle drift curvature under a fixed FY2028 capital budget cap.",
-  "layer2_family": "allocation_constraints",
-  "layer2_pattern": "own:nz_der_capital_slate_nilm_latent_doe_hold_ota_curvature",
+  "analyst_test": "Careful analysts fit marginal Weibull or Kaplan-Meier survival on underground MV cable joints (missing shared-vault frailty Jensen renewal amplification), extrapolate a single-reader retail billing RCT across all three AMI settlement engines (or fit storm-confounded hub outages), and apply lateral-spur or i.i.d. premise variance to unmonitored pole transformers, falsely projecting no ULR reopener breach before FY2032.",
+  "domain_test": "Every step is native South Australian high-DER electricity distribution engineering: underground MV vault shared-frailty dielectric wear-out, multi-engine AMI settlement-hub leakage across retail, embedded-network, and solar-export readers, and feeder-lateral-transformer spatial variance deconvolution for quadratic I2R and thermal-overload losses.",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:sa_co_op_ulr_reopener_frailty_multireader_spatial_support",
   "layer1": [
-    "Pacific/Auckland NZDT/NZST timezone offset alignment with unsigned 16-bit edge sequence rollover resolution guarded by a load-bearing 1-line staging ETL realignment",
-    "out-of-order delayed MQTT/IEC-61850 edge telemetry frames requiring monotonic sequence supersession",
-    "mixed kW/MW and Wh/kWh telemetry unit scaling and bench-diagnostic run_mode filtering",
-    "three unlabelled NZ utility distractors (transformer dissolved-gas oil lab logs, overhead LiDAR vegetation clearance records, and Waikato pole-attachment consent tariff)"
+    "Australia/Adelaide ACST/ACDT half-hour (+09:30/+10:30) DST offset alignment and 16-bit counter wraparound resolution guarded by a 1-line ETL synchronizer",
+    "SQLite vault-inspection record extraction and NDJSON downstream settlement batch supersession",
+    "Mixed kVA/MVA and Wh/kWh telemetry unit scaling and commissioning test-frame quarantine",
+    "Three unlabelled South Australian utility distractors (relay protection calibration logs, community BESS warranty register, streetlighting luminaire tariff)"
   ],
-  "stakeholder_role": "Head of Distributed Flexibility & Network Capacity Planning",
-  "role_family": "capacity_planner",
-  "forum": "executive_team",
-  "forcing_event": "launch_or_rollout",
-  "org_family": "software_or_platform",
+  "stakeholder_role": "Head of Network Regulatory Affairs and Energy Balance",
+  "role_family": "policy_adviser",
+  "forum": "trustees_or_governors",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "cooperative_or_member_body",
   "opening_move": "question-first",
-  "question_form": "how-much",
+  "question_form": "when",
   "deliverables": [
-    "aotearoa_fy2028_remediation_slate.csv",
-    "aotearoa_fy2028_der_allocation.xlsx",
-    "aotearoa_fy2028_remediation_pipeline.py"
+    "torrens_fy2028_ulr_reopener_model.xlsx",
+    "torrens_fy2028_ulr_regulatory_brief.pptx",
+    "torrens_fy2028_ulr_pipeline.py"
   ],
+  "shell": {
+    "question form": "when",
+    "second-sentence opener": "statutory",
+    "deliverable set": "pptx+py+xlsx"
+  },
   "world": {
-    "organisation": "Aotearoa Distributed Flex Ltd",
-    "geography": "New Zealand (Waikato, Canterbury, Auckland, Wellington zones)",
-    "currency": "NZD",
-    "org_type": "virtual power plant software and distributed energy resource aggregation platform",
-    "as_of": "2028-03-15",
+    "organisation": "Torrens Valley Energy Co-operative Ltd",
+    "geography": "South Australia (Adelaide Hills, Barossa, Fleurieu, Eyre zones)",
+    "currency": "AUD",
+    "org_type": "member-owned electricity distribution co-operative",
+    "as_of": "2028-02-14",
     "invented_names": [
-      "Aotearoa Distributed Flex Ltd",
-      "Schedule ADF-FLEX-2028"
+      "Torrens Valley Energy Co-operative Ltd",
+      "Schedule TVEC-ULR-2028"
     ],
     "people": [
-      "Ava Smith",
-      "John Russell",
-      "Amanda Joe",
-      "Gregory Wall",
-      "Mila Pedersen",
-      "Mahi Bright",
-      "Amaia Gordon",
-      "Michael Gray",
-      "Xavier Hodson",
-      "Terence Fox",
-      "Sharon Pratt",
-      "Murray Kendall"
+      "Travis Chavez",
+      "Linda Palmer",
+      "Jim Andrade",
+      "Christine Clements",
+      "Nicholas Cabrera",
+      "Dana Sullivan"
     ]
   },
   "spine": {
-    "file": "nilm_classifier_events_2025_2027.csv",
-    "rows": 36000,
-    "entity": "one half-hour behind-the-meter DER curtailment event candidate scored by four edge-AI NILM classifiers",
-    "grain": "event_id",
+    "file": "feeder_hourly_scada_2025_2027.csv",
+    "rows": 26280,
+    "entity": "one hourly distribution feeder SCADA interval across 12 member feeders",
+    "grain": "feeder_hour",
     "source": "synthetic"
   },
-  "driver": "Allocating a binding annual capital budget across five competing distributed-flexibility remediation programmes turns on three disjoint non-additive telemetry estimation problems: recovering latent heterogeneous misclassification rates across four unlabelled edge-AI event detectors to price Bayes-optimal dispatch under asymmetric clawbacks, deconvolving physically energized versus empty administrative switching holds by reconciling feeder hosting registers against parent substation bay metering, and integrating opposite-signed concave residential versus convex commercial within-cycle calibration drift curves across an accelerated maintenance cadence.",
-  "driver_concrete": "Aotearoa Distributed Flex funds P1_NILM_Bayes_Filter (NZD 660k) and P2_Urban_DOE_Unlock (NZD 700k) under its NZD 1.40M FY2028 capital cap, deferring P3, P4, and P5.",
-  "stump": "Careful solvers understate P1 via 3-of-4 consensus or pairwise-agreement NILM weighting (S1), crush P2 by excluding planned switching-hold hours as physically occupied rather than deconvolving parent bay metering (S2), and invert P3 and P4 via linear-in-age calibration drift models ignoring opposite-signed concave residential vs convex C&I curvature (S3), funding P3 and P4 with 0/2 overlap and scoring 10/100.",
-  "differentiation": {
-    "ag_task10": "ag_task10 v4 evaluates healthcare/clinical competing-risk survival with open follow-up censoring and intensive-margin response; ag_task14 v2 allocates a binding NZD 1.40M New Zealand DER capital cap across five engineering programs via unlabelled 4-model NILM Dawid-Skene deconvolution, ADMS-vs-substation-bay switching-hold occupancy, and opposite-signed concave/convex inverter calibration drift.",
-    "ag_task13": "ag_task13 v2 sets a single-plant discrete 2028 AESO FFR MW bid dial (policy_dial_or_rule_optimization) via HMI anchoring, additive scarcity crossings, and Process Historian pressure-state purge separation; ag_task14 v2 allocates a binding NZD 1.40M capital budget across five NZ DER engineering programs (constrained_allocation_or_schedule, top-2 slate) via unlabelled 4-model NILM Dawid-Skene fusion, substation switching-hold occupancy deconvolution, and opposite-signed concave/convex inverter calibration drift.",
-    "task22": "task22 v12 determines a regional Austrian utility mutual-aid mobilization timeline (multi_period_trajectory_or_timing) via level/mix two-source fusion, instrument noncompliance, and turnover-vs-stock drivers; ag_task14 v2 solves a New Zealand DER capital budget allocation across five competing remediation programs using unlabelled edge-AI classifier deconvolution, substation planned-hold occupancy, and within-cycle calibration curvature.",
-    "ag_task2": "ag_task2 v5 sets a Slovenian municipal housing equalization ceiling (multiplicative_or_ratio_composition); ag_task14 v2 allocates a binding New Zealand DER flexibility remediation capital cap across five engineering programs."
-  },
+  "driver": "Identifying the first fiscal year in which a member-owned electricity distribution network breaches a statutory unrecovered energy loss ratio ceiling turns on three disjoint non-additive estimations: vault-clustered shared-frailty wear-out in-vault renewal integration across original-cohort cable joints, three-engine settlement-hub leakage identification beyond a single-reader retail billing pilot entering both numerator and denominator, and hierarchical multi-grain spatial variance deconvolution from lateral reclosers to unmonitored pole-transformer supports.",
+  "driver_concrete": "Torrens Valley Energy Co-operative Ltd breaches its 8.50% Unrecovered Distribution Loss Ratio reopener ceiling first in FY2029.",
+  "stump": "Careful solvers fit marginal Weibull or Kaplan-Meier survival on underground MV cable joints (understating in-vault renewal fault energy), extrapolate the 2026 single-reader retail RCT across all three AMI settlement engines (overstating verified billed sales in the denominator), and apply lateral-average or i.i.d. premise-resampling variance to pole transformers (understating quadratic overload losses), falsely projecting no reopener breach before FY2032.",
+  "lineage": [
+    {
+      "architecture": "v2",
+      "drawn": "2026-12-13",
+      "driver": "Allocating a binding annual capital budget across five competing distributed-flexibility remediation programmes turns on three disjoint non-additive telemetry estimation problems: recovering latent heterogeneous misclassification rates across four unlabelled edge-AI event detectors to price Bayes-optimal dispatch under asymmetric clawbacks, deconvolving physically energized versus empty administrative switching holds by reconciling feeder hosting registers against parent substation bay metering, and integrating opposite-signed concave residential versus convex commercial within-cycle calibration drift curves across an accelerated maintenance cadence.",
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "combination_structure": "constrained_allocation_or_schedule",
+        "lessons": [
+          "noisy_label_information",
+          "capacity_held_for_planned_use",
+          "state_reset_at_inspection"
+        ],
+        "mechanisms": [
+          "unlabelled_four_model_edge_nilm_dawid_skene_bayes_dispatch",
+          "adms_planned_switching_hold_occupancy_deconvolution_against_substation_bay_meter",
+          "inverter_ota_calibration_reset_opposite_signed_concave_res_convex_ci_drift"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "residual_by_subgroup",
+          "conflict_marker_in_linked_pairs"
+        ],
+        "moves": [
+          "em_latent_fit",
+          "joint_fit_of_recording_effects",
+          "measure_response_shape_from_events"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "reference_register",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "how-much",
+        "second-sentence opener": "capacity",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v2_run1.md): Response 1 landed exact P1+P2 call and cracked all 3 steps unprompted (R197 Dawid-Skene EM, R198 ADMS-minus-bay subtraction, R199 log-log power-law drift), scoring 100/100; retired and re-rooted to v3 in fresh world, topology, and mechanisms."
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "how-much",
+      "second-sentence opener": "capacity",
+      "deliverable set": "csv+py+xlsx"
+    }
+  ],
   "skeleton": {
-    "decision_form": "allocation_under_budget",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
-    "combination_structure": "constrained_allocation_or_schedule",
+    "combination_structure": "multi_period_trajectory_or_timing",
+    "decision_form": "timing_or_schedule_choice",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "noisy_label_information",
-      "capacity_held_for_planned_use",
-      "state_reset_at_inspection"
+      "frailty_renewal_hazard_crossover",
+      "experiment_reaches_one_reader",
+      "support_effect"
     ],
     "mechanisms": [
-      "unlabelled_four_model_edge_nilm_dawid_skene_bayes_dispatch",
-      "adms_planned_switching_hold_occupancy_deconvolution_against_substation_bay_meter",
-      "inverter_ota_calibration_reset_opposite_signed_concave_res_convex_ci_drift"
+      "mv_vault_shared_gamma_frailty_weibull_wearout_renewal",
+      "three_engine_ami_hub_leakage_beyond_retail_pilot",
+      "feeder_lateral_transformer_spatial_support_variance"
     ],
     "detection": [
       "second_source_at_other_grain",
-      "residual_by_subgroup",
-      "conflict_marker_in_linked_pairs"
+      "units_move_together",
+      "naive_ignores_what_it_should_depend_on"
     ],
     "moves": [
-      "em_latent_fit",
-      "joint_fit_of_recording_effects",
-      "measure_response_shape_from_events"
+      "shared_frailty_renewal_integration",
+      "add_each_readers_loss_from_its_own_record",
+      "variance_components"
     ],
     "file_roles": [
       "governing_standard",
@@ -149,11 +194,5 @@
       "unused_distractor"
     ]
   },
-  "notes": "v2 non-templated architecture (2026-12-13): New Zealand FY2028 DER remediation capital allocation under NZD 1.40M budget cap (constrained_allocation_or_schedule, allocation_under_budget, 0/8 house-template tells, 0 overlap with ag_task13/ag_task2/task22, 5/5 consecutive seeds 35/35 CORE PASS level 5, 0/448 internal variant flips).",
-  "registered": "2026-12-13T11:40:00Z",
-  "shell": {
-    "question form": "how-much",
-    "second-sentence opener": "capacity",
-    "deliverable set": "csv+py+xlsx"
-  }
+  "notes": "v3 redesign after v2 Response 1 solved R197/R198/R199 unprompted. User explicitly requested two sequential energy-systems-utilities / etl tasks (ag_task13 and ag_task14), so ban.pairing reflects the explicit user assignment while every other axis (world, topology, decision form, answer shape, question form, deliverables, file formats, and all 3 stumping lessons) is completely distinct."
 }

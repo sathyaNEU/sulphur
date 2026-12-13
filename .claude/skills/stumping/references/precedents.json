@@ -3168,6 +3168,30 @@
       "move": "fitting additive per-class two-way FE OLS (substation FE + month FE) on a balanced 160 x 48 primary-substation DER panel while ignoring rank-2 county-demeaned interactive latent factors (lam_i' f_t; pooled residual SV1 = 232.3 vs empirical Marchenko-Pastur bulk edge 17.05, class SV1 = 164.3 / 164.4 vs 15.3 / 14.7, CD_abs = 446.6, Pesaran scaled LM = 1,518.1, Bai-Ng IC_p2(0) = 2.106 vs IC_p2(2) = -0.067), even after noting that cluster SEs were smaller than classical SEs; inflated DER severity multipliers by +77.7% / +75.7% (2.3957 vs 1.348 Ring; 2.1633 vs 1.231 Hub; 0/2) and flipped the statutory call from HOLD_BASELINE to MANDATE_EXPANSION",
       "source": "task22/runs/arch14_run1.md (arch 14 platform response 1, saved 2026-12-13)",
       "quote": "DER method: per class, monthly settled outage MWh ~ DER export index + mean weather-load index + substation FE + month FE, classical OLS covariance. Ring: impact 1.395660 (SE 0.023578, cluster 0.013546), weather 2.816811 (0.047604), sigma 2.915343, dof 3,712. Hub: impact 1.292582 (SE 0.023494, cluster 0.019576), weather 2.780212 (0.048154), sigma 2.913463."
+    },
+    {
+      "id": "R203",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "collapsing 36,000 unlabelled four-classifier binary NILM vote rows into 16 vote patterns, fitting a 9-parameter two-class Dawid-Skene latent-class EM model across 30 deterministic starts (checking saturated likelihood-ratio chi2 = 6.347 on 6 df, p = 0.386, plus symmetric Se=Sp sensitivity), deriving the exact Bayes posterior cutoff q > 1.75/2.75 = 0.63636364 from asymmetric +1.00/-1.75 settlement payoffs, selecting the exact 7 positive-EV patterns (GridPulse AND at least one peer), and recovering GridPulse error 6.33% and P1 annual net recovery 5,133.40 MWh/yr (NZD 2,189.04k) cleanly inside band; retires textbook 4-classifier unlabelled binary Dawid-Skene noisy_label_information",
+      "source": "ag_task14/runs/v2_run1.md (v2 single-response platform run 1, saved 2026-12-13)",
+      "quote": "No ground-truth labels exist, so I fit a two-class Dawid-Skene latent-class model by EM over pattern counts, with separate sensitivity/specificity per classifier (9 parameters), 30 deterministic starts, labels canonicalized to the higher-accuracy genuine class, highest-likelihood fit retained... Expected net settled MWh per candidate MWh dispatched under +1.00/-1.75 is EV(q) = q(1.00) + (1-q)(-1.75) = 2.75q - 1.75; dispatch iff EV > 0 iff q > 1.75/2.75 = 0.63636364... Annual recovery is the dispatched pattern sum of staged MWh x EV divided by 3: 15,400.194619 net MWh over three years / 3 = 5,133.398206 MWh/yr."
+    },
+    {
+      "id": "R204",
+      "kind": "reflex",
+      "class": "assembly-reconciliation",
+      "move": "joining 8,345 staged switching-hold bookings onto 26,280 substation-hour ADMS headroom and bay SCADA rows on (slot, substation), verifying zero non-booking meter gap (mean -0.000113 MW, std 0.152 MW over 17,935 non-hold rows), and computing alpha_phys = 1 - sum(ADMS allocated - bay load)/sum(booked_hold_mw) = 0.27980639 (cross-checked against unweighted ratio and through-origin OLS) to nail P2 = 4,785.01 MWh/yr and P5 = 275.21 MWh/yr to 4 significant figures; retires direct algebraic gap-subtraction capacity_held_for_planned_use when ADMS allocation and physical bay meter ship on the same grain",
+      "source": "ag_task14/runs/v2_run1.md (v2 single-response platform run 1, saved 2026-12-13)",
+      "quote": "I joined each staged booking to its substation-hour bay SCADA row and ADMS headroom row on slot x substation (8,345 matched, zero unmatched) and computed gap = ADMS allocated MW - bay load MW. Outside booked windows the gap is meter noise: n = 17,935 non-booking rows, mean -0.000113 MW, sample std 0.152375 MW... alpha_phys = 1 - 32,911.401900/45,697.991900 = 0.27980639... P2 = 1,040 + (1-0.27980639) x 5,200 = 4,785.006788; P5 = 620 + (1 - 3.80 x 0.27980639) x 5,450 = 275.209728."
+    },
+    {
+      "id": "R205",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "fitting separate segment power-law drift curves drift = A * t^p by OLS on log(age) vs log(drift) with lognormal bias correction A = exp(intercept + sigma^2/2) (cross-checked by Gauss-Newton NLS within 0.14%), spotting concave residential p = 0.4035 vs convex C&I p = 1.7482 immediately from flat log-residual scatter, and integrating (1/T) int_0^T A t^p dt from 12 to 6 months to nail P3 = 3,321.32 MWh/yr and P4 = 4,277.07 MWh/yr; retires clean bivariate power-law state_reset_at_inspection",
+      "source": "ag_task14/runs/v2_run1.md (v2 single-response platform run 1, saved 2026-12-13)",
+      "quote": "Both segments are strictly positive with multiplicative noise: log-residual sigma is flat across age (residential 0.141591; C&I 0.150466), so I fit drift = A t^p by OLS on log age vs log drift (residential n = 9,600; C&I n = 4,800) and used the lognormal-corrected mean A = exp(intercept + sigma^2/2), not the median... residential A 24.337494, p 0.40353231... C&I A 15.088542, p 1.74821975... savings 3,321.324887 MWh/yr... 4,277.068500 MWh/yr."
     }
   ]
 }

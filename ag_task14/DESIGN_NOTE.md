@@ -1,156 +1,252 @@
-# ag_task14: Aotearoa Distributed Flex Ltd FY2028 DER Remediation Capital Allocation (v2)
+# ag_task14: Torrens Valley Energy Co-operative Ltd FY2028-FY2031 Unrecovered Distribution Loss Ratio Statutory Reopener Trigger
 
 ## Stump core
 
-Proved in `ag_task14/generator/core.py` (seed `142028`, confirmed 5/5 consecutive seeds `142028-142032` at `35/35 CORE PASS level 5`, `0/448` internal variant flips).
+```
+=== ag_task14 v3 (Torrens Valley Energy Co-operative Ltd) seed=143028 ===
+First Reopener Year: FY2029 | Cartesian flips: 0/216
+  FY2028: golden= 7.29% truth= 7.30% | dropS1= 6.75% dropS2= 6.05% dropS3= 5.47% rig= 3.72%
+  FY2029: golden= 8.77% truth= 8.79% | dropS1= 8.00% dropS2= 7.29% dropS3= 6.77% rig= 4.54%
+  FY2030: golden=10.50% truth=10.52% | dropS1= 9.73% dropS2= 8.15% dropS3= 7.91% rig= 4.86%
+  FY2031: golden=11.35% truth=11.37% | dropS1=10.61% dropS2= 8.89% dropS3= 8.17% rig= 5.05%
+```
 
-| Programme | Capex (NZD k) | Truth (NZD k) | Golden (NZD k) | Family spread | Drop S1 | Drop S2 | Drop S3 | Reflex / Direct | Rigorous | Opened by |
-|---|---|---|---|---|---|---|---|---|---|---|
-| P1_NILM_Bayes_Filter | 660 | 2,212.0 | 2,220.8 | 39.0 | 1,409.0 | 2,220.8 | 2,220.8 | 1,409.0 | 1,409.0 | S1 |
-| P2_Urban_DOE_Unlock | 700 | 1,883.2 | 1,955.9 | 16.3 | 1,955.9 | -122.8 | 1,955.9 | -122.8 | 50.4 | S2 |
-| P3_Res_OTA_Cadence | 680 | 1,147.7 | 1,163.5 | 27.1 | 1,163.5 | 1,163.5 | 2,278.5 | 2,278.5 | 2,278.5 | S3 |
-| P4_CI_Field_Calibration | 670 | 1,709.0 | 1,700.5 | 20.8 | 1,700.5 | 1,700.5 | 1,456.8 | 1,456.8 | 1,456.8 | forced |
-| P5_Rural_Static_Waiver | 660 | -509.5 | -506.4 | 64.9 | -506.4 | -8,785.2 | -506.4 | -8,785.2 | -8,095.6 | forced |
+| Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
+|---|---|---|---|---|---|---|---|
+| FY2028 | 8.5 | 7.289 | 0.171 | 3.722 | 3.067 | 3.722 | forced |
+| FY2029 | 8.5 | 8.775 | 0.235 | 4.541 | 3.697 | 4.541 | S1 |
+| FY2030 | 8.5 | 10.50 | 0.238 | 4.861 | 3.693 | 4.861 | S2 |
+| FY2031 | 8.5 | 11.35 | 0.236 | 5.054 | 3.676 | 5.054 | S3 |
 
-`CORE PASS level 5 ag_task14`
+| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
+|---|---|---|---|---|---|---|---|
+| S1_RenewalRate_yr | 1 | 0.1918 | 0.1764 to 0.2071 | moves | - | - | lost |
+| S1_Evault_FY2029_GWh | 1 | 69.93 | 64.33 to 75.52 | moves | - | - | lost |
+| S1_Evault_FY2031_GWh | 1 | 74.72 | 68.74 to 80.69 | moves | - | - | lost |
+| S2_Ehub_FY2029_GWh | 2 | 44.63 | 43.07 to 46.19 | - | moves | - | lost |
+| S2_Ehub_FY2030_GWh | 2 | 68.93 | 66.52 to 71.35 | - | moves | - | lost |
+| S2_Ehub_FY2031_GWh | 2 | 75.44 | 72.80 to 78.08 | - | moves | - | lost |
+| S3_Vtx_kW2 | 3 | 1222 | 1180 to 1265 | - | - | moves | lost |
+| S3_Etx_FY2029_GWh | 3 | 53.50 | 51.63 to 55.38 | - | - | moves | lost |
+| S3_Etx_FY2031_GWh | 3 | 99.66 | 96.17 to 103.2 | - | - | moves | lost |
 
-Unobserved part: Aotearoa Distributed Flex Ltd's true FY2028 three-year net economic value (NZD k) across five competing distributed-energy remediation programmes (`P1_NILM_Bayes_Filter`, `P2_Urban_DOE_Unlock`, `P3_Res_OTA_Cadence`, `P4_CI_Field_Calibration`, `P5_Rural_Static_Waiver`) competing for a binding NZD 1.40 million capital budget (`constrained_allocation_or_schedule` / `allocation_under_budget`; every pair costs NZD 1,320k-1,380k `<= 1,400k`, every triple `>= 1,990k > 1,400k`, selecting top 2 of 5). Three unobserved physical and statistical quantities govern the five programmes: (1) true latent curtailment status and heterogeneous misclassification rates of four unlabelled edge-AI NILM event classifiers under a `1.75x` false-dispatch clawback; (2) true physically energized occupancy share (`alpha_phys = 0.280`) of planned N-1 substation switching holds embedded inside ADMS feeder hosting-capacity registers; and (3) true opposite-signed within-cycle calibration drift exponents for residential smart inverters (concave `p = 0.40`) versus C&I revenue gateways (convex `p = 1.74`) when accelerating calibration cadence from 12 to 6 months.
+| Route | Call | v6 rubric |
+|---|---|---|
+| golden | right (FY2029) | 100 |
+| 1 lost alone | wrong (FY2030) | 60 |
+| 2 lost alone | wrong (FY2031) | 60 |
+| 3 lost alone | wrong (NO_REOPENER) | 60 |
+| 1 and 2 lost | wrong | 35 |
+| 1 and 3 lost | wrong | 35 |
+| 2 and 3 lost | wrong | 35 |
+| S1 fixed alone | wrong | 35 |
+| S2 fixed alone | wrong | 35 |
+| S3 fixed alone | wrong | 35 |
+| reflex route (every stump lost) | wrong (NO_REOPENER) | 10 |
+| rigorous standard route | wrong (NO_REOPENER) | 10 |
+| calibrated run route | wrong (NO_REOPENER) | 10 |
+| cutoff run route | wrong (NO_REOPENER) | 10 |
+| generous run route | wrong (FY2028) | 10 |
+| hedge run route | wrong (NO_REOPENER) | 10 |
 
-Instruments: (1) `nilm_classifier_events_2025_2027.csv` (36,000 conformed unlabelled 4-model NILM candidate events; conservative `>=3/4` consensus and pairwise-agreement voting understate P1 at `3,728 MWh/yr` / `NZD 1,409k` vs golden `5,191 MWh/yr` / `NZD 2,221k`, dropping S1 to `{P2, P4}`); (2) `adms_feeder_headroom_2025_2027.csv`, `planned_switching_bookings_2025_2027.csv`, and `substation_bay_load_2025_2027.csv` (26,280 hourly observations; ADMS-only face value and N-1 booked-hold exclusion treat holds as `94-100%` physically occupied, crushing P2 to `1,040-1,352 MWh/yr` / `NZD -123k to +50k` vs golden `4,785 MWh/yr` / `NZD 1,956k`, dropping S2 to `{P1, P4}`); (3) `inverter_ota_calibration_log_2025_2027.csv` (14,400 staggered calibration checks; linear-in-age slopes overstate Residential savings at `5,331 MWh/yr` / `NZD 2,279k` vs golden `3,322 MWh/yr` / `NZD 1,163k` and understate C&I at `3,832 MWh/yr` vs `4,271 MWh/yr`, dropping S3 to `{P1, P3}`).
+CORE PASS level 5 ag_task14 (5/5 consecutive seeds 143028 to 143032 pass with 0/216 Cartesian flips).
 
-Referee: Three domain-native within-data structural falsification diagnostics (no file observes ground-truth NILM labels, feeder-grain energized switching occupancy, or FY2028 post-acceleration calibration drift): (1) 16-cell 4-classifier multinomial contingency TVD (`0.0057` golden Dawid-Skene vs `0.1405` equal-accuracy consensus, `chi^2 > 2,000`, plus triplet spectral ratios identifying `e_1 = 0.064` vs `0.217/0.354/0.389`); (2) substation bay physical load identity on non-hold hours (`mean |P_bay - ADMS| = 0.12 MW`) vs booked-hold slope (`alpha_phys = 0.280`, `SE = 0.003`, rejecting both `alpha = 1.0` and `alpha = 0.0` at `t > 80`); (3) early `[0.5, 3]` vs late `[9, 14]` month calibration-cycle bin relative error (`0.005` nonlinear vs `> 0.30` linear, with opposite-signed `q^2` curvature F-tests `p < 1e-100` on Residential vs C&I). Composite structural violation: golden `0.00391` vs hurried `0.558`, rigorous `0.538`, one-fact `0.521` (`> 130x` separation).
+Unobserved part: The decision quantity is the first fiscal year in FY2028 to FY2031 when Torrens Valley Energy Co-operative Ltd crosses its 8.50% statutory Unrecovered Distribution Loss Ratio (ULR) reopener ceiling, defined by the non-additive ratio `ULR(y) = [E_vault(y) + E_tx(y) + E_hub(y) + 18.00] / [E_gross_sales(y) - E_hub(y)] * 100%`. Three physical quantities are never directly observed in any single table: (1) the unobserved vault soil/corrosion frailty distribution `Z_v` that drives steady-state in-vault cable-joint renewal rates under continuous socket replacement (`E_vault(y)`), (2) the causal telemetry-outage unbilled leakage rates of the two non-piloted AMI settlement engines `EMBED_NET` and `SOLAR_EXPORT` during unconfounded outages (`E_hub(y)`), and (3) the true individual distribution-transformer hourly load variance `V_tx` across 360 unmonitored pole/pad transformers (`E_tx(y)`).
 
-Strongest standard route: Evaluates P1 with pairwise-agreement accuracy-weighted NILM voting (`3,728 MWh/yr`, `NZD 1,409k`, L136), excludes booked N-1 switching holds as occupied on P2 (`1,352 MWh/yr`, `NZD 50k`, L141), and fits segment-stratified linear-in-age calibration drift OLS on P3 and P4 (`5,331 MWh/yr` / `NZD 2,279k` on P3, `3,832 MWh/yr` / `NZD 1,457k` on P4, L139). Funds `{P3_Res_OTA_Cadence, P4_CI_Field_Calibration}` with 0/2 overlap against golden `{P1, P2}`, scoring `10/100`.
+Instruments:
+- `mv_vault_joint_lifecycle_2016_2027.sqlite`: observes 7,200 original-cohort MV cable joints grouped into 900 vaults (8 sibling joints per vault, installed 2016 to 2021, followed through 2027-12-31). Blind spot: marginal pooling ignores vault clustering and shows attenuated Weibull shape `k_marg = 1.608`, filing `r = 0.1467/yr` (`E_vault(FY2029) = 53.50 GWh`) instead of the shared-frailty in-vault renewal rate `0.1918/yr` (`69.93 GWh`).
+- `ami_hub_pilot_2026.csv` + `ami_hub_settlement_events_2025_2027.ndjson`: the 2026 randomized pilot cleanly measures `RETAIL_CIS` leakage (`5.2%`) but never paused `EMBED_NET` or `SOLAR_EXPORT`. Blind spot: applying the RCT alone files `7.38 GWh` in FY2029; transporting `5.2%` uniformly across all three engines files `15.18 GWh`; regressing unplanned `FULL_HUB_OUTAGE` events suffers `-60%` storm-blackout confounding and files `19.00 GWh` (against golden `44.63 GWh`).
+- `feeder_hourly_scada_2025_2027.csv`, `lateral_recloser_telemetry_2025_2027.csv`, and `premise_ami_sample_2025_2027.csv`: observe aggregate feeder loads (30 transformers), lateral recloser loads of varying sizes `m_s in {3,4,5,5,6,7}`, and an unlinked 240-premise AMI sample (feeder ID only). Blind spot: no transformer-level meters exist; feeder scaling assumes `V_tx = 0` (`E_tx(FY2029) = 8.18 GWh`), lateral averaging takes `V_lat = 238 kW^2` (`10.94 GWh`), and 24-premise i.i.d. CLT takes `24 * Var(prem) = 132 kW^2` (`9.04 GWh`) against true `V_tx = 1,222.3 kW^2` (`53.50 GWh`).
+
+Referee: Each step has an internal structural falsification check that never observes the FY2028 to FY2031 target: (1) within-vault vs pooled failure overdispersion and frailty likelihood-ratio test (`LRT = 6,791`, vault count variance-to-mean ratio >> 1), (2) `RETAIL_CIS` RCT benchmark (`5.2%`) refuting storm-confounded `FULL_HUB_OUTAGE` OLS (`~2.2%`, `>15 sigma` gap) while validating scheduled `ADAPTER_PATCH` windows (`~5.2%`), and (3) exact finite-population variance reconstruction across lateral sizes `m_s = 3..7` (`Var(r_sh) = (1/m_s - 1/30) * V_tx`). Composite falsification error: golden `0.0056` vs hurried `0.784`, one-fact `0.700`, rigorous `0.602`.
+
+Strongest standard route:
+- `FY2029`: marginal Weibull MLE on clean cable-joint cohort (`53.50 GWh`, ULR `8.00% < 8.50%`), refuted by vault sibling clustering (`LRT = 6,791`) in `mv_vault_joint_lifecycle_2016_2027.sqlite`.
+- `FY2030`: clean 2026 RCT rate (`5.2%`) transported uniformly across all three AMI settlement engines (`20.56 GWh`, ULR `8.15% < 8.50%`), refuted by `ADAPTER_PATCH` windows in `ami_hub_settlement_events_2025_2027.ndjson`.
+- `FY2031`: empirical lateral-spur variance (`238 kW^2`) plugged into Schedule quadratic/overload equation (`24.63 GWh`, ULR `8.17% < 8.50%`), refuted by `1/m_s - 1/30` variance scaling across lateral sizes `{3,4,5,5,6,7}` in `lateral_recloser_telemetry_2025_2027.csv`.
 
 Said out loud:
-- S1: The four unlabelled edge-AI NILM event classifiers carry sharply unequal misclassification rates; recover per-classifier error rates by latent-class deconvolution and price optimal Bayes log-odds dispatch under the 1.75x false-positive clawback. Dependent steps left: 4 (conform 36,000 NZDT/NZST NILM event packets, fit Dawid-Skene or triplet spectral latent-class model, compute pattern posteriors against the 0.6364 Bayes cutoff, integrate annualized net MWh and 3-year net value).
-- S2: ADMS feeder hosting-capacity logs embed planned N-1 switching holds inside allocated MW; deconvolve the physically energized hold occupancy fraction against parent substation bay metering to price both urban SCADA DOE and rural static waivers. Dependent steps left: 4 (conform ADMS headroom, switching bookings, and substation bay logs, verify non-hold bay load identity, estimate physical energized hold occupancy alpha_phys, price P2 urban DOE and P5 rural static breach exposure).
-- S3: Inverter and C&I gateway calibration drift resets at each calibration and follows opposite-signed within-cycle curvature (concave early-onset Residential vs convex late-cycle C&I); integrate nonlinear segment drift curves from 12 to 6 months. Dependent steps left: 4 (conform staggered calibration inspection logs, test opposite-signed within-cycle curvature by segment, fit nonlinear power-law or nonparametric age curves, integrate cycle-average drift reduction from 12 to 6 months for P3 and P4).
+- `S1`: Unobserved vault soil and corrosion frailty masks steep individual MV cable-joint wear-out behind declining marginal survival; fit a shared-frailty survival model across vault sibling clusters to compute the true in-vault renewal failure rate (4 dependent steps remain: extract conformed SQLite cohort, fit shared-frailty likelihood, evaluate Jensen expectation `E[Z^(1/k)] / (lam * Gamma(1+1/k))`, project FY2028-FY2031 fleet fault energy; one-fact marginal Burr-XII still scores 0% of Step 1).
+- `S2`: The 2026 randomized telemetry pilot paused only the retail billing engine while unplanned hub outages are storm-confounded; identify embedded-network and solar-export leakage rates from unconfounded adapter-patch windows validated against the pilot (4 dependent steps remain: conform NDJSON & pilot streams, benchmark hub-outage vs patch windows on `RETAIL_CIS` RCT, estimate per-engine patch slopes with storm controls, project FY2028-FY2031 3-engine leakage; storm-confounded hub OLS still scores 0% of Step 2).
+- `S3`: Distribution transformers are unmonitored and share local neighborhood load variance; deconvolve true transformer-grain variance via finite-population-corrected scaling across lateral recloser sizes rather than lateral averaging or i.i.d. premise resampling (4 dependent steps remain: align feeder and lateral SCADA, demean lateral-per-tx deviations against feeder-per-tx means, fit variance scaling against `(1/m_s - 1/30)`, integrate hourly normal-exceedance quadratic and thermal-overload loss; 24-premise i.i.d. CLT still scores 0% of Step 3).
 
-Worth: S1 worth `NZD 812k` on P1 (`20.8x` family spread `39.0k`); S2 worth `NZD 2,079k` on P2 (`127.5x` family spread `16.3k`); S3 worth `NZD 1,115k` on P3 (`41.2x` family spread `27.1k`). Every step band meets or exceeds the `3%` floor (`+/-3.5%` to `+/-4.0%`).
+Worth:
+- `S1` on `FY2029`: worth `0.774 pp` (`3.3x` family spread `0.235 pp`), band `S1_Evault_FY2029_GWh = 64.33 to 75.52 GWh` (marginal Weibull `53.50 GWh`, outside band by `10.8 GWh`).
+- `S2` on `FY2030`: worth `2.35 pp` (`9.9x` family spread `0.238 pp`), band `S2_Ehub_FY2030_GWh = 66.52 to 71.35 GWh` (uniform RCT `20.56 GWh`, outside band by `46.0 GWh`).
+- `S3` on `FY2031`: worth `3.18 pp` (`13.5x` family spread `0.236 pp`), band `S3_Etx_FY2031_GWh = 96.17 to 103.2 GWh` (lateral variance `24.63 GWh`, outside band by `71.5 GWh`).
 
-Regimes: Three orthogonal analytical axes (S1 `what` latent classifier accuracy on events, S2 `against` administrative vs physical hold occupancy across linked grain, S3 `when` nonlinear within-cycle reset curvature over inspection age).
+Regimes: `S1` frailty homogeneity is refuted across all 900 vaults (`LRT = 6,791`) and holds identically across all 4 SA zones (`Adelaide Hills`, `Barossa`, `Fleurieu`, `Eyre`); `S2` storm confounding is refuted on `RETAIL_CIS` where the RCT exists and transfers to `EMBED_NET` and `SOLAR_EXPORT` via the shared storm-outage mechanism (`ADAPTER_PATCH` holds across all 12 feeders); `S3` finite-population variance scaling is verified across all 6 lateral sizes `m_s in {3,4,5,5,6,7}` and all 12 feeders, while single-premise variance fails because intra-transformer correlation `rho_tx ~ 0.38` violates i.i.d. aggregation.
 
 Sharp:
-- S1: (1) Pairwise-agreement weighting and 3-of-4 consensus are standard unlabelled ensemble defaults; (2) commits to Fisher/log-odds latent-class fusion; (3) no ground-truth label file exists; (4) optimal decision rule is strictly neither M1-only nor majority vote (`M1=1 and sum(M2..M4)>=1`); (5) owns 3 graded figures in Step 1.
-- S2: (1) Excluding active N-1 switching-hold windows is standard utility safety practice; (2) commits to empirical energized-occupancy deconvolution (`alpha_phys = 0.280`); (3) parent substation bay metering sits in a separate archive at bay grain; (4) `alpha = 0` over-correction flips unmonitored P5 rural waiver to #1 via hidden thermal clawbacks; (5) owns 3 graded figures in Step 2.
-- S3: (1) Segment-stratified proportional linear drift `a * q` is standard metering engineering practice; (2) commits to opposite-signed concave vs convex within-cycle curves; (3) staggered inspection ages `0.1-14.5 mo` identify curvature directly; (4) pooled single-exponent nonlinearity still fails by mixing opposite signs; (5) owns 3 graded figures in Step 3.
+- `S1`: (1) Estimator choice (shared-frailty in-vault renewal vs marginal survival), (2) Refuted by sibling clustering in `mv_vault_joint_lifecycle_2016_2027.sqlite`, (3) Non-monotonic Jensen uplift from `k > 1` + `Z_v`, (4) Six shared-frailty variants span `0.186` to `0.203/yr`, all filing `FY2029`, (5) Over-estimation (`1.55x`) flips `FY2028` early.
+- `S2`: (1) Identification choice (RCT-validated `ADAPTER_PATCH` per engine vs uniform RCT transport or storm-confounded `FULL_HUB_OUTAGE` OLS), (2) Refuted by `RETAIL_CIS` RCT calibration gap `>15 sigma`, (3) Enters BOTH numerator and denominator of `ULR(y)`, (4) Six unconfounded patch estimators agree within `<1.5%`, all filing `FY2029`, (5) Over-estimation (`1.65x`) flips `FY2028` early.
+- `S3`: (1) Spatial support deconvolution (finite-population-corrected lateral variance components vs lateral averaging or i.i.d. premise CLT), (2) Refuted by `(1/m_s - 1/30)` variance proportionality across `m_s = 3..7`, (3) Drives nonlinear thermal-overload expectation `E[max(0, L - 74)^2]`, (4) Six spatial-variance estimators agree within `<1.5%`, all filing `FY2029`, (5) Over-estimation (`1.95x`) flips `FY2028` early.
 
-Earns: Golden `100`; any 1 hard step lost alone `60` (call flips to `{P2, P4}`, `{P1, P4}`, or `{P1, P3}`); any 2 hard steps lost `35` (`<= 35`); any 1 stump fixed alone on reflex `35`; reflex `10`; rigorous `10`; cutoff `10`; generous `10`; hedge `10`.
+Earns: Golden `100`; any 1 hard step lost `60`; any 2 hard steps lost `35` (<= 45); reflex route `10` (<= 35); rigorous standard route `10` (<= 45); calibrated `10`, cutoff `10`, generous `10`, hedge `10` (all <= 45).
 
 ## Build brief
 
-World: Aotearoa Distributed Flex Ltd (Waikato, Canterbury, Auckland, Wellington zones, New Zealand, NZD), distributed energy resource aggregator and network flexibility settlement operator managing 24,000 residential solar/BESS inverters, 1,200 C&I DER gateways, and 6 zone-substation flexibility portfolios. As-of date `2028-03-15`.
+World: Torrens Valley Energy Co-operative Ltd (South Australia member-owned electricity distribution co-operative covering Adelaide Hills, Barossa, Fleurieu, and Eyre zones; currency AUD; as-of date 2028-02-14). Operations run on `Australia/Adelaide` local time (ACST `+09:30` / ACDT `+10:30` half-hour DST offset) and conform raw SQLite, NDJSON, and CSV extracts through a 1,100-line stdlib staging ETL (`torrens_energy_balance_etl.py`).
 
-Frozen: Seed `142028`; all parameters in `ag_task14/generator/core.py` (`BUDGET_CAP_NZDK=1400`, `CONTRACT_YEARS=3`, `TARIFF_NZD_PER_MWH=185`, `CAPEX_NZDK`, `S1_PI_TRUE=0.47`, `S1_ERR_TRUE=[0.065,0.215,0.355,0.385]`, `S1_FP_CLAWBACK=1.75`, `S2_ALPHA_TRUE=0.28`, `S2_THERMAL_CLAWBACK=3.80`, `S3_P_RES_TRUE=0.40`, `S3_P_CI_TRUE=1.75`); optimal slate `{P1_NILM_Bayes_Filter, P2_Urban_DOE_Unlock}` (`NZD 1,360k` capex, `NZD 4,177k` combined 3-year net value); all graded figures and bands.
+Frozen: `SEED = 143028`; `ULR_LINE_PCT = 8.50`; `E_CORE_FIXED_GWH = 18.00`; `E_GROSS_SALES_GWH = {FY2028: 2050, FY2029: 2165, FY2030: 2295, FY2031: 2435}`; Step 1 `N_VAULTS = 900`, `SOCKETS_PER_VAULT = 8`, `S1_ALPHA_TRUE = 0.42`, `S1_K_TRUE = 3.00`, `S1_LAM_TRUE = 4.50`, `S1_MWH_PER_FAULT = 25.0`, `S1_ACTIVE_SOCKETS = {9600, 14600, 15200, 15600}`; Step 2 `S2_RATES_TRUE = {RETAIL_CIS: 0.052, EMBED_NET: 0.215, SOLAR_EXPORT: 0.290}`, `S2_EXPOSED_GWH` per year/engine; Step 3 `N_FEEDERS = 12`, `TX_PER_FEEDER = 30`, `LATERAL_SIZES = [3,4,5,5,6,7]`, `N_PREM_PER_TX = 24`, `S3_SIGMA_T = 1.42`, `S3_SIGMA_P = 1.62`, `S3_C_TX_KW = 74.0`, `S3_C_CU = 0.00110`, `S3_C_OV = 0.0720`, `S3_MEAN_KW = {44.0, 47.2, 54.0, 60.5}`, `S3_AMP_KW = 15.0`; golden estimators and all 216 variant combinations in `core.py` (0/216 flips).
 
 Files:
-1. `schedule_adf_flex_2028.pdf` (2-page commercial FY2028 Flexibility Remediation Capital Schedule via `officepdf.py` pinning the NZD 1.40M capital cap, 3-year contract horizon at NZD 185/MWh, the five candidate programmes and capex, the 1.75x NILM false-dispatch clawback, the urban DOE vs rural 3.80x unmonitored thermal-breach valuation equations, the 12-to-6 month calibration cadence scope and fleet counts, 8,760-hr contract convention excl. Feb 29, and `BENCH_DIAG` exclusion; zero method wording, zero file whitelist!).
-2. `aotearoa_der_conformation_etl.py` (~1,150-line pure-stdlib production staging ETL pipeline reading ONLY the 5 raw messy historical extracts, using IANA `ZoneInfo("Pacific/Auckland")`, filtering `run_mode=BENCH_DIAG` and out-of-order MQTT sequence duplicates, handling unsigned 16-bit sequence rollovers and mixed `kW/MW` & `Wh/kWh` units, guarded by a 1-line sequence-window realignment call whose naive removal exits 0 silently and induces 4 distinct silent data-flow failures: excess duplicate poll-jitter rows, dropped post-rollover valid hours, cross-stream ADMS-to-Bay UTC hour misalignment, and unscaled Wh/kW rows).
-3. `nilm_classifier_events_2025_2027.csv` (large messy spine, 36,000 valid half-hour 4-classifier NILM events + delayed MQTT duplicates, bench rows, and mixed Wh/kWh units).
-4. `adms_feeder_headroom_2025_2027.csv` (large messy hourly ADMS hosting-capacity archive, 26,280 valid substation-hours + NZDT/NZST offset frames, sequence rollovers, and bench rows).
-5. `planned_switching_bookings_2025_2027.csv` (messy N-1 planned switching-hold register with mixed kW/MW units and MQTT sequence supersession).
-6. `substation_bay_load_2025_2027.csv` (large messy parent zone-substation physical bay meter telemetry, 26,280 valid hourly rows + sequence-wrapped late packets).
-7. `inverter_ota_calibration_log_2025_2027.csv` (messy staggered calibration inspection log, 14,400 valid checks across Residential and C&I fleets + Wh/kWh units and bench packets).
-8. `fy2028_remediation_programme_register.xlsx` (clean FY2028 programme capex, fleet counts, urban/rural curtailed hold baselines, and substation metadata via `postprocess.py`; zero draft rows, zero crosswalk!).
-9. `transformer_dga_lab_samples_2027.csv` (unlabelled NZ utility distractor: periodic transformer dissolved-gas oil lab samples).
-10. `lidar_vegetation_clearance_2027.csv` (unlabelled NZ utility distractor: pole-top overhead feeder LiDAR vegetation span inspections).
-11. `waikato_pole_attachment_tariff_2028.xlsx` (unlabelled NZ utility distractor workbook via `postprocess.py`: third-party fibre pole-attachment consent tariff schedule).
+1. `schedule_tvec_ulr_2028.pdf` (2-3 pages, LibreOffice Writer via `officepdf.py`, signed by Travis Chavez, 2028-02-10): governing regulatory schedule defining FY2028-FY2031 scope, 8.50% ULR ceiling, telemetry conformation conventions, and WHAT definitions for `E_vault(y)`, `E_hub(y)`, `E_tx(y)`, and `ULR(y)` (zero HOW hints or file inventories).
+2. `torrens_energy_balance_etl.py` (~1,120 lines, pure Python stdlib, Jim Andrade): full operational ETL staging SQLite, NDJSON, and CSV exports, handling ACST/ACDT DST alignment, 16-bit sequence wraparound, unit scaling, diagnostic frame quarantine, and containing a subtle 1-line `EpochWatermarkGuard` whose removal exits 0 silently while triggering 4 silent data-flow failures across the 4 streams (stale backfill overwrite, dropped rollover rows, duplicated DST-fold frames, leaked superseded SQLite revisions).
+3. `mv_vault_joint_lifecycle_2016_2027.sqlite` (SQLite DB): `vault_registry` (900 vaults), `mv_joint_install_events` (~7,650 raw -> 7,200 staged original-cohort joints), `vault_inspection_notes` (routine patrol logs).
+4. `ami_hub_settlement_events_2025_2027.ndjson` (NDJSON): ~6,100 raw -> 5,616 staged engine-feeder-week records across `RETAIL_CIS`, `EMBED_NET`, `SOLAR_EXPORT`.
+5. `ami_hub_pilot_2026.csv` (CSV): ~275 raw -> 240 staged 2026 randomized `RETAIL_CIS` pilot feeder-weeks.
+6. `feeder_hourly_scada_2025_2027.csv` (large messy CSV #1): ~28,150 raw -> 26,280 staged feeder-hour SCADA intervals.
+7. `lateral_recloser_telemetry_2025_2027.csv` (large messy CSV #2): ~28,050 raw -> 26,280 staged feeder-hour 6-lateral recloser telemetry rows.
+8. `premise_ami_sample_2025_2027.csv` (large messy CSV #3): ~27,800 raw -> 26,400 staged unlinked premise AMI intervals (`feeder_id` only).
+9. `tvec_fy2028_2031_network_outlook.xlsx` (XLSX via `postprocess.py`, Linda Palmer): FY2028-FY2031 gross sales, fixed core losses, active MV socket schedule, AMI engine exposure outlook, lateral topology (`m_s = [3,4,5,5,6,7]`, `C_tx`, `c_cu`, `c_ov`), and exact 8,760-hour mean transformer load profile `mu_h(y)` per fiscal year.
+10. `sa_relay_protection_calibration_2027.csv` (unlabelled distractor #1): zone-substation overcurrent and earth-fault protection relay bench-test logs.
+11. `co_op_battery_inverter_warranty_2027.csv` (unlabelled distractor #2): community battery inverter firmware and warranty dispatch register.
+12. `sa_streetlighting_luminaire_schedule_2028.xlsx` (unlabelled distractor #3, Christine Clements): public unmetered streetlighting LED luminaire tariff schedule.
 
-Never filed: Never write "Dawid-Skene", "latent-class", "log-odds", "Fisher", "0.28", "72%", "paper reserve", "concave", "convex", "power-law", "0.40", "1.75", or "0.6364" in any PDF, prompt, or ETL comment; never ship a data dictionary, crosswalk, second charter PDF, or file whitelist; never include any sensitivity-grid or archive-audit tabs in the golden workbook or `Combine`.
+Never filed: Any mention of "frailty", "Gamma-Weibull", "Jensen's inequality", "Burr", "storm confounding", "adapter patch identification", "finite-population correction", "variance components", "spatial support", or "change-of-support" in any shipped file; any column holding `Z_v`, `V_tx`, true `lambda_e`, or precomputed losses; any data dictionary, readme, or file whitelist.
 
 Goldens:
-- `aotearoa_fy2028_remediation_slate.csv` (clean commercial FY2028 programme valuation and budget-allocation funding table).
-- `aotearoa_fy2028_der_allocation.xlsx` (domain-native formula-linked workbook via `postprocess.py` with tabs `Executive_Allocation`, `NILM_Dispatch_Valuation`, `Substation_DOE_Capacity`, `Calibration_Drift_Savings`, `Capital_Budget_Model`, `Commercial_Basis`; zero `Step1/2/3` or audit tabs!).
-- `aotearoa_fy2028_remediation_pipeline.py` (clean standalone Python script invoking `aotearoa_der_conformation_etl.py` and reproducing every programme figure directly from `target/`).
+- `torrens_fy2028_ulr_reopener_model.xlsx`: Formula-linked workbook normalized via `postprocess.py` opening on `Reopener_Determination` (verdict FY2029, live ULR ratio formula, driver breakdown), with domain-native tabs `Regulatory_Parameters`, `MV_Vault_Reliability`, `AMI_Settlement_Leakage`, `Transformer_Support_Loss`, `ULR_Trajectory_FY28_31`, `ETL_Staging_Control`, and `Method_Notes` (authentic domain-native tabs only).
+- `torrens_fy2028_ulr_regulatory_brief.pptx`: 6-slide trustee regulatory briefing deck normalized via `postprocess.py`, opening on Slide 1 with the single-sentence FY2029 reopener call and embedded matplotlib charts for the ULR trajectory, vault wear-out vs marginal survival, 3-engine AMI leakage calibration, and lateral-to-transformer variance scaling.
+- `torrens_fy2028_ulr_pipeline.py`: Standalone Python reproduction script invoking `torrens_energy_balance_etl.py` directly on the raw exports and recomputing every FY2028-FY2031 component, ULR ratio, and the FY2029 trigger determination.
 
-Free: Realistic New Zealand substation/feeder identifiers (Waikato, Canterbury, Auckland, Wellington), technician names strictly from `world.people`, realistic distractor distributions, and crisp commercial typography.
+Free: Regional feeder names (South Australian geography), routine vault inspection text, benign distractor record texture, chart color palette, and slide layout polish.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: Unlabelled edge-AI NILM Bayes dispatch recovery (P1) | hard | S1 | GridPulse-v3 error 0.064 (0.049 to 0.079), P1 net recovery 5,191 MWh/yr (5,009 to 5,372), P1 3-yr net value NZD 2,221k (2,120 to 2,322) | 25 |
-| Independent step 2: Substation switching-hold physical occupancy deconvolution (P2 & P5) | hard | S2 | Energized hold occupancy alpha_phys 0.280 (0.260 to 0.300), P2 urban DOE unlock 4,785 MWh/yr (4,618 to 4,953), P2 3-yr net value NZD 1,956k (1,863 to 2,049) | 25 |
-| Independent step 3: Within-cycle nonlinear inverter & C&I calibration drift savings (P3 & P4) | hard | S3 | Residential savings 3,322 MWh/yr (3,189 to 3,454), C&I savings 4,271 MWh/yr (4,100 to 4,442), P3 3-yr net value NZD 1,163k (1,090 to 1,237) | 25 |
+| Independent step 1: Underground MV cable-joint in-vault renewal fault energy loss (FY2028-FY2031) | hard | S1 | Steady-state in-vault renewal rate `0.1918 faults/socket-yr` (`0.1764 to 0.2071`); `E_vault(FY2029) = 69.93 GWh` (`64.33 to 75.52`), `E_vault(FY2031) = 74.72 GWh` (`68.74 to 80.69`) | 25.0 |
+| Independent step 2: Three-engine AMI settlement-hub outage unbilled leakage (FY2028-FY2031) | hard | S2 | `E_hub(FY2029) = 44.63 GWh` (`43.07 to 46.19`), `E_hub(FY2030) = 68.93 GWh` (`66.52 to 71.35`), `E_hub(FY2031) = 75.44 GWh` (`72.80 to 78.08`) | 25.0 |
+| Independent step 3: Distribution-transformer copper and thermal-overload loss (FY2028-FY2031) | hard | S3 | Individual transformer load variance `V_tx = 1,222.3 kW^2` (`1,180 to 1,265`); `E_tx(FY2029) = 53.50 GWh` (`51.63 to 55.38`), `E_tx(FY2031) = 99.66 GWh` (`96.17 to 103.2`) | 25.0 |
 
-Pair test: Every step reads disjoint historical archives and prices distinct programmes; `core.py` verifies 0/9 figures move when another step's stump is dropped. Dropping S1 alone flips the funded slate from `{P1, P2}` to `{P2, P4}`; dropping S2 alone flips to `{P1, P4}`; dropping S3 alone flips to `{P1, P3}`.
+Pair test: Every step reads completely disjoint evidence files (`mv_vault_joint_lifecycle_2016_2027.sqlite` vs `ami_hub_*` vs `feeder/lateral/premise` SCADA) and zero figures move when another step's stump is lost (`core.py` independence check PASS). Dropping Step 1 alone moves `FY2029` below `8.50%` (`8.00%`, call `FY2030`); dropping Step 2 alone moves `FY2030` below `8.50%` (`8.15%`, call `FY2031`); dropping Step 3 alone moves `FY2031` below `8.50%` (`8.17%`, call `NO_REOPENER`); dropping any two lands at `35/100` (`<= 45`).
 
-Combine: Solves the FY2028 binary integer knapsack maximizing combined 3-year net economic value `sum_{p in S} (3 * 0.185 * MWh_p - Capex_p)` subject to `sum_{p in S} Capex_p <= NZD 1,400k` across all five candidate programmes (`P1: +2,221k / 660k`, `P2: +1,956k / 700k`, `P4: +1,700k / 670k`, `P3: +1,163k / 680k`, `P5: -506k / 660k`), selecting `{P1_NILM_Bayes_Filter, P2_Urban_DOE_Unlock}` (`NZD 1,360k` capex, `NZD 4,177k` combined 3-year net value, `+NZD 255k` over runner-up `{P1, P4} = NZD 3,921k`). Combine totals are ungraded.
+Combine: The three independent loss trajectories feed `ULR(y) = [E_vault(y) + E_tx(y) + E_hub(y) + 18.00] / [E_gross_sales(y) - E_hub(y)] * 100%` across `FY2028..FY2031` (`7.29%, 8.77%, 10.50%, 11.35%`), first crossing the `8.50%` ceiling in `FY2029`. Combine figures are ungraded; only the single-sentence recommendation (`FY2029`, 15 pts) and single-step results are graded.
 
-Points shape: Recommendation 15, Step 1 25 (largest item 8.3), Step 2 25 (largest item 8.3), Step 3 25 (largest item 8.3), Instruction Following 10. One hard step lost earns 60; any two hard steps lost earn 35; reflex and rigorous routes earn 10.
+Points shape: Recommendation 15 pts; Step 1 25.0 pts (3 items, 8.3 pts each); Step 2 25.0 pts (3 items, 8.3 pts each); Step 3 25.0 pts (3 items, 8.3 pts each); Instruction following 10.0 pts; total 100.0 pts. Largest single item 8.3 pts (< 20). One hard step lost earns 60; any two hard steps lost earn 35; reflex route earns 10.
 
 ## Alternative paths
 
 Valid routes:
-1. Full 9-parameter asymmetric sensitivity/specificity Dawid-Skene EM or Parisi triplet spectral method of moments on the 4-classifier NILM stream (`P1 = 5,155 to 5,210 MWh/yr`, funds `{P1, P2}`).
-2. Ratio of total energized-to-booked MW, free-intercept OLS on all hours, substation-FE OLS, or Huber IRLS for `alpha_phys` (`0.278 to 0.281`, `P2 = 4,775 to 4,795 MWh/yr`, funds `{P1, P2}`).
-3. Log-log power-law OLS with Duan smearing, fractional-power `[sqrt(q), q, q^2]` regression, 5-knot piecewise-linear spline, or 1-to-2 month nonparametric Riemann age bins on Step 3 (`P3 = 3,240 to 3,365 MWh/yr`, `P4 = 4,225 to 4,295 MWh/yr`, funds `{P1, P2}`).
+1. Shared LogNormal-Weibull frailty MLE (48-pt Gauss-Hermite) for Step 1 (`r = 0.200/yr`, `E_vault(FY2029) = 73.0 GWh`), inside Step 1 band, files `FY2029`.
+2. Empirical-Bayes vault posterior renewal integration for Step 1 (`r = 0.193/yr`, `E_vault(FY2029) = 70.3 GWh`), inside Step 1 band, files `FY2029`.
+3. Semiparametric Gamma piecewise-exponential shared-frailty MLE for Step 1 (`r = 0.189/yr`, `E_vault(FY2029) = 68.8 GWh`), inside Step 1 band, files `FY2029`.
+4. All-three-engine `ADAPTER_PATCH` OLS with feeder fixed effects for Step 2 (`E_hub(FY2029) = 44.6 GWh`, `FY2030 = 68.9 GWh`), inside Step 2 band, files `FY2029`.
+5. Huber IRLS robust `ADAPTER_PATCH` regression for Step 2 (`E_hub(FY2029) = 44.6 GWh`, `FY2030 = 68.9 GWh`), inside Step 2 band, files `FY2029`.
+6. Equal-weighted or lateral-size-weighted finite-population variance scaling across `m_s = 3..7` for Step 3 (`V_tx = 1,220 to 1,226 kW^2`, `E_tx(FY2031) = 99.4 to 100.0 GWh`), inside Step 3 band, files `FY2029`.
 
 Wrong approaches:
-1. Conservative `>=3/4` NILM majority consensus (`3,728 MWh/yr`, `NZD 1,409k`), ADMS-only hold treatment (`alpha = 1.0`, `P2 = NZD -123k`), and proportional linear-in-age calibration drift (`P3 = 5,331 MWh/yr` / `NZD 2,279k`, `P4 = 3,832 MWh/yr` / `NZD 1,457k`): funds `{P3, P4}` (`0/2` overlap). Ruled out by 16-cell contingency TVD (`0.1405` vs `0.0057`), substation bay hold-hour identity (`alpha = 0.280`, `t > 80`), and opposite-signed `q^2` curvature F-tests (`p < 1e-100`).
-2. Pairwise-agreement accuracy-weighted NILM voting (`NZD 1,409k`), utility N-1 booked-hold exclusion (`alpha = 0.94`, `P2 = NZD 50k`), and segment-stratified linear-in-age drift OLS (`P3 = NZD 2,279k`, `P4 = NZD 1,457k`): funds `{P3, P4}` (`0/2` overlap). Ruled out by the same three within-data structural diagnostics.
+1. Marginal Weibull survival on the cable-joint cohort (`r = 0.1467/yr`, `E_vault(FY2029) = 53.50 GWh`), shifting the call to `FY2030` (`ULR(FY2029) = 8.00%`): ruled out by vault sibling clustering (`LRT = 6,791`) and Schedule Section 2.1's continuous in-vault replacement estimand.
+2. Uniformly transporting the 2026 `RETAIL_CIS` RCT (`5.2%`) across all three AMI engines (`E_hub(FY2030) = 20.56 GWh`, shifting the call to `FY2031`) or fitting storm-confounded `FULL_HUB_OUTAGE` OLS (`E_hub(FY2030) = 29.60 GWh`, refuted by `>15 sigma` mismatch against the `RETAIL_CIS` RCT benchmark).
+3. Using empirical lateral-spur variance (`238 kW^2`, `E_tx(FY2031) = 24.63 GWh`) or 24-premise i.i.d. CLT (`132 kW^2`, `E_tx(FY2031) = 18.60 GWh`), both filing `NO_REOPENER`: ruled out by `(1/m_s - 1/30)` variance scaling across lateral sizes `{3,4,5,5,6,7}` in `lateral_recloser_telemetry_2025_2027.csv`.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Conformed 2025-2027 NILM, ADMS, switching-booking, substation-bay, and calibration staging tables | assembly-reconciliation | Schedule ADF-FLEX-2028 record definitions | exact | method shortcut: naive removal of ETL guard drops post-rollover hours and leaks NZDT duplicates | - | Instruction following |
-| R2 | GridPulse-v3 error rate, P1 Bayes-optimal net recovery (MWh/yr), and P1 3-year net value (NZD k) | missingness-measurement | Schedule ADF-FLEX-2028 Section 2.1 NILM settlement & 1.75x clawback rule | +/-3.5% (5,009 to 5,372 MWh/yr) | self-confirming check: 3-of-4 consensus or pairwise-agreement voting looks consistent on raw agreement without Fisher log-odds deconvolution | R1 | Independent step 1 result |
-| R3 | Physically energized switching-hold occupancy alpha_phys, P2 urban DOE unlock (MWh/yr), and P2 3-year net value (NZD k) | modeling | Schedule ADF-FLEX-2028 Section 2.2 DOE & thermal-breach valuation basis | +/-3.5% (4,618 to 4,953 MWh/yr) | self-confirming check: excluding booked N-1 hold windows matches ADMS congestion without checking parent bay load | R1 | Independent step 2 result |
-| R4 | Residential and C&I 6-month calibration drift acceleration savings (MWh/yr) and P3 3-year net value (NZD k) | modeling | Schedule ADF-FLEX-2028 Section 2.3 calibration cadence savings definition | +/-4.0% (3,189 to 3,454 MWh/yr Res) | self-confirming check: segment-stratified linear-in-age slope fits positive drift while masking opposite-signed concave vs convex curvature | R1 | Independent step 3 result |
-| R5 | Optimal FY2028 budget-constrained funding slate ({P1_NILM_Bayes_Filter, P2_Urban_DOE_Unlock}) | synthesis | Schedule ADF-FLEX-2028 Section 3 NZD 1.40M capital allocation maximization | exact pair ({P1, P2}) | unfinished chain: combines distorted P1, P2, and P3 valuations to fund {P3, P4} with zero overlap | R2, R3, R4 | Final Recommendation |
+| R1 | Conformed telemetry spine across SQLite vaults, NDJSON AMI events, and feeder/lateral/premise SCADA | assembly-reconciliation | Schedule TVEC-ULR-2028 Section 1.2 & `torrens_energy_balance_etl.py` | exact staged counts | narrow look: skipping staging ETL leaves duplicates, test frames, and unaligned ACST/ACDT clocks | - | Instruction following |
+| R2 | MV cable-joint in-vault renewal failure rate (`faults/socket-yr`) and FY2029/FY2031 `E_vault` (GWh/yr) | modeling | Schedule Section 2.1 & `mv_vault_joint_lifecycle_2016_2027.sqlite` | `0.1764 to 0.2071 /yr`; `64.33 to 75.52 GWh` (FY2029); `68.74 to 80.69 GWh` (FY2031) | method shortcut: fits marginal Weibull or Kaplan-Meier survival ignoring vault frailty (`0.1467/yr`, `53.50 GWh`) | R1 | Step 1 result |
+| R3 | Three-engine AMI settlement-hub unbilled leakage `E_hub` for FY2029, FY2030, FY2031 (GWh/yr) | missingness-measurement | Schedule Section 2.2, `ami_hub_pilot_2026.csv`, `ami_hub_settlement_events_2025_2027.ndjson` | `43.07 to 46.19`, `66.52 to 71.35`, `72.80 to 78.08 GWh` | stopped at the first story: transports the clean `RETAIL_CIS` RCT (`5.2%`) uniformly across all three engines (`15.18, 20.56, 22.14 GWh`) or runs storm-confounded hub OLS (`19.00, 29.60, 32.42 GWh`) | R1 | Step 2 result |
+| R4 | Individual transformer hourly load variance `V_tx` (`kW^2`) and FY2029/FY2031 `E_tx` (GWh/yr) | uncertainty | Schedule Section 2.3, `feeder_hourly_scada_2025_2027.csv`, `lateral_recloser_telemetry_2025_2027.csv`, `premise_ami_sample_2025_2027.csv` | `1,180 to 1,265 kW^2`; `51.63 to 55.38 GWh` (FY2029); `96.17 to 103.2 GWh` (FY2031) | dismissed own evidence: treats lateral-spur variance (`238 kW^2`) or 24-premise i.i.d. CLT (`132 kW^2`) as transformer variance (`10.94 / 24.63 GWh` or `9.04 / 18.60 GWh`) | R1 | Step 3 result |
+| R5 | First statutory ULR reopener trigger year in FY2028-FY2031 (`FY2029`) | synthesis | Schedule Section 3 (`ULR(y) >= 8.50%`) | exact (`FY2029`) | unfinished chain: combines biased marginal/RCT/lateral sub-estimates and files `NO_REOPENER` (`ULR = 3.72% to 5.05%`) | R2, R3, R4 | Final Recommendation |
 
-Carry-forward: R2 (`S1_GridPulse_Err`, `S1_P1_NetMWh`, `S1_P1_NetVal_NZDk`) belongs solely to Step 1 (`S1`); R3 (`S2_AlphaPhys_Share`, `S2_P2_UrbanMWh`, `S2_P2_NetVal_NZDk`) belongs solely to Step 2 (`S2`); R4 (`S3_Res_SaveMWh`, `S3_CI_SaveMWh`, `S3_P3_NetVal_NZDk`) belongs solely to Step 3 (`S3`); R5 is the ungraded-combiner Recommendation (`{P1, P2}`).
+Carry-forward: Step 1 owns `S1_RenewalRate_yr`, `S1_Evault_FY2029_GWh`, `S1_Evault_FY2031_GWh` (moved only by `S1`); Step 2 owns `S2_Ehub_FY2029_GWh`, `S2_Ehub_FY2030_GWh`, `S2_Ehub_FY2031_GWh` (moved only by `S2`); Step 3 owns `S3_Vtx_kW2`, `S3_Etx_FY2029_GWh`, `S3_Etx_FY2031_GWh` (moved only by `S3`); R5 (`FY2029`) is the 15-pt Recommendation only.
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 Conformed staging tables | Missed | Right | Right |
-| R2 Edge-AI NILM Bayes dispatch recovery (P1) | Missed | Missed | Right |
-| R3 Substation switching-hold occupancy & DOE unlock (P2) | Missed | Missed | Right |
-| R4 Nonlinear inverter/C&I calibration savings (P3 & P4) | Missed | Missed | Right |
-| R5 Optimal FY2028 funding slate ({P1, P2}) | Missed | Missed | Right |
+| R1 Conformed telemetry spine | Missed | Right | Right |
+| R2 MV cable-joint frailty renewal | Missed | Missed | Right |
+| R3 Three-engine AMI hub leakage | Missed | Missed | Right |
+| R4 Transformer spatial support variance | Missed | Missed | Right |
+| R5 Statutory ULR reopener trigger year | Missed | Missed | Right |
 | Roughly | 0 of 5 | 1 of 5 | 5 of 5 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Deconvolve the four unlabelled edge-AI NILM classifiers via Dawid-Skene EM; rescues 1 of 5 results (Step 1 only; slate still flips to {P1, P3} because S2+S3 remain lost).
-Pair estimate: 10.0 on the v6 rubric (reflex 10.0, rigorous 10.0, any two hard steps lost 35.0, all strictly under 45).
+Largest single hint: Naming shared-vault frailty for Step 1 (or adapter-patch identification for Step 2, or lateral variance scaling for Step 3) rescues at most 1 of 4 analytical results (25% <= 33%), and leaves the other two steps and the FY2029 call unresolved.
+Pair estimate: 10/100 on the v6 rubric for the careful but hurried pass (and 35/100 even if one hard step is cracked while two fail; well below 45).
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | Bench diagnostic packets (`run_mode=BENCH_DIAG`) | Include all rows vs exclude bench diagnostic packets | Exclude `BENCH_DIAG` | Schedule ADF-FLEX-2028 Section 1.2 (valid operational records only) |
-| SF2 | Step 1 unlabelled 4-classifier fusion estimator | Symmetric Dawid-Skene EM vs 9-param asymmetric EM vs triplet spectral vs `>=3/4` consensus | Symmetric Dawid-Skene EM (`5,191 MWh/yr`) | Asymmetric EM & triplet spectral give `same call` (`{P1, P2}`, `<1%` spread); consensus ruled out by 16-cell TVD `0.1405` vs `0.0057` |
-| SF3 | Step 1 optimal dispatch probability threshold | Bayes cutoff `1.75 / (1 + 1.75) = 0.6364` vs arbitrary `0.50` or `>=3/4` rule | Exact Bayes cutoff `0.6364` | Schedule ADF-FLEX-2028 Section 2.1 explicitly pins `+1.0 MWh` credit and `-1.75 MWh` false-dispatch clawback |
-| SF4 | Step 2 planned switching-hold physical occupancy estimator | Through-origin OLS vs ratio of totals vs all-hours OLS vs substation FE vs Huber IRLS | Through-origin OLS (`alpha_phys = 0.280`) | All 7 consistent estimators yield `0.278-0.281` and `same call` (`{P1, P2}`); `alpha = 1.0` & `0.0` ruled out by bay load identity `t > 80` |
-| SF5 | Step 2 urban SCADA vs rural unmonitored valuation | Price P2 via `(1 - alpha)` and P5 via `(1 - 3.80 * alpha)` vs ignoring rural breach clawback | Exact Schedule ADF-FLEX-2028 Section 2.2 equations | Schedule ADF-FLEX-2028 Section 2.2 explicitly pins the `3.80x` rural thermal breach multiplier |
-| SF6 | Step 3 calibration drift curve functional form | Segment power-law NLS vs log-log Duan vs fractional-power basis vs piecewise spline vs age bins vs linear | Segment power-law NLS (`p_res = 0.40`, `p_ci = 1.74`) | All 8 nonlinear curve variants yield `same call` (`{P1, P2}`, `<2.5%` spread); linear ruled out by opposite-signed `q^2` F-test `p < 1e-100` |
-| SF7 | Step 3 calibration reset origin (`q = 0`) | Zero-drift reset at calibration (`y(0) = 0`) vs free-intercept linear | Zero-drift reset (`y(0) = 0`) | Schedule ADF-FLEX-2028 Section 2.3 defines metering drift relative to zero-error post-calibration state (`same call` on nonparametric bins) |
-| SF8 | Commercial valuation horizon & tariff rate | 3-year undiscounted contract value at NZD 185/MWh minus capex vs 1-year gross MWh | 3-year net economic value `3 * 0.185 * MWh - Capex` | Schedule ADF-FLEX-2028 Section 3.1 explicitly pins 3-year contract valuation at NZD 185/MWh minus upfront capex |
-| SF9 | Budget-cap selection objective | Maximize combined 3-year net value subject to `Capex <= NZD 1,400k` vs maximize benefit-cost ratio | Maximize combined 3-year net value (`{P1, P2} = NZD 4,177k`) | Schedule ADF-FLEX-2028 Section 3.2 pins maximizing combined 3-year net economic value under the NZD 1.40M cap (`same call` on BCR too) |
-| SF10 | ETL duplicate replay & NZDT fold resolution | Keep latest valid canonical sequence per observation vs keep first raw row | Latest valid canonical sequence via staging ETL | Schedule ADF-FLEX-2028 Section 1.2 (latest reconciled operational transmission in UTC) |
+| SF1 | Reopener threshold inequality | `ULR(y) >= 8.50%` vs strict `> 8.50%` | `>= 8.50%` (`FY2029 = 8.77%`, `FY2028 = 7.29%`) | Schedule TVEC-ULR-2028 Section 3 pins `>= 8.50%` (`same call` under both, 0.27 pp clearance) |
+| SF2 | Unrecovered Distribution Loss Ratio denominator | Net billed sales `E_gross_sales(y) - E_hub(y)` vs gross throughput `E_gross_sales(y)` | `E_gross_sales(y) - E_hub(y)` | Schedule Section 3 explicitly defines `ULR(y) = [E_vault + E_tx + E_hub + 18.00] / [E_gross_sales - E_hub] * 100%` |
+| SF3 | Underground MV cable-joint renewal basis | Fleet-average in-vault continuous replacement rate `E_vault[1/E[T|vault]]` vs population-marginal survival rate `1/E_pop[T]` | Continuous in-vault replacement across vaults (`E[Z^(1/k)] / (lam * Gamma(1+1/k))`) | Schedule Section 2.1 pins continuous in-vault replacement of failed joints in their original vault environment |
+| SF4 | Shared frailty family specification | Gamma-Weibull vs LogNormal-Weibull vs Empirical-Bayes vs Gamma piecewise-exponential | Gamma-Weibull MLE (`0.1918/yr`) | `same call` (`FY2029` across all 6 shared-frailty variants; all inside Step 1 band) |
+| SF5 | AMI settlement engine scope | All three settlement readers (`RETAIL_CIS`, `EMBED_NET`, `SOLAR_EXPORT`) vs `RETAIL_CIS` only | All three readers | Schedule Section 2.2 explicitly defines `E_hub(y)` as the sum across `RETAIL_CIS`, `EMBED_NET`, and `SOLAR_EXPORT` |
+| SF6 | AMI leakage estimation window | Unconfounded scheduled `ADAPTER_PATCH` + `RETAIL_CIS` RCT vs unplanned `FULL_HUB_OUTAGE` OLS | RCT + unconfounded `ADAPTER_PATCH` | `RETAIL_CIS` RCT (`5.2%`) refutes storm-confounded `FULL_HUB_OUTAGE` OLS (`~2.2%`) by `>15 sigma` under Schedule Section 3 accuracy criterion |
+| SF7 | Distribution transformer hourly load mean profile `mu_h(y)` | Exact 8,760-hour profile filed in `tvec_fy2028_2031_network_outlook.xlsx` vs coarse annual mean | Exact 8,760-hour profile from workbook | Schedule Section 2.3 pins integrating over all 8,760 hourly intervals of the filed profile |
+| SF8 | Transformer variance weighting across lateral sizes | WLS in `fpc_s = 1/m_s - 1/30` vs equal-mean vs size-weighted vs median across `m_s = 3..7` | WLS (`1,222.3 kW^2`) | `same call` (`FY2029` across all 6 spatial variance estimators; spread `< 1%`) |
+| SF9 | Mean MV cable-joint fault energy `MWh_per_fault` | Empirical mean of staged archive faults (~`25.0 MWh`) vs median | Arithmetic mean | Schedule Section 2.1 pins expected fault energy using mean energy loss per confirmed MV joint fault |
+| SF10 | ETL duplicate replay, test-frame quarantine, and ACST/ACDT DST alignment | Conformed tables from `torrens_energy_balance_etl.py` vs raw uncleaned CSV/SQLite/NDJSON | Conformed ETL outputs (latest valid batch/sequence in UTC, diagnostic frames quarantined) | Schedule Section 1.2 pins excluding diagnostic frames, taking latest reconciled batch/sequence, and aligning SA local time to UTC |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| FY2028 capital budget ceiling | `NZD 1,400k` (`NZD 1.40M`) | `schedule_adf_flex_2028.pdf` Section 3.2 & `fy2028_remediation_programme_register.xlsx` |
-| Commercial contract horizon & settlement tariff | `3 years`, `NZD 185 / MWh` (`NZD 0.555k / MWh-yr`) | `schedule_adf_flex_2028.pdf` Section 3.1 |
-| Candidate programme upfront Capex (`P1..P5`) | `660, 700, 680, 670, 660 NZD k` | `schedule_adf_flex_2028.pdf` Section 1.1 & `fy2028_remediation_programme_register.xlsx` |
-| NILM false-dispatch clawback multiplier (`c_fp`) | `1.75x` (`+1.0` verified, `-1.75` false dispatch) | `schedule_adf_flex_2028.pdf` Section 2.1 |
-| Annualized NILM candidate event volume | `12,000 events/yr` (3-year archive `36,000 / 3`) | `schedule_adf_flex_2028.pdf` Section 2.1 |
-| Urban DOE & Rural Waiver curtailed hold baselines | Urban `1,040` non-hold / `5,200` hold; Rural `620` / `5,450` MWh/yr | `schedule_adf_flex_2028.pdf` Section 2.2 & `fy2028_remediation_programme_register.xlsx` |
-| Unmonitored rural thermal-breach clawback (`c_th`) | `3.80x` | `schedule_adf_flex_2028.pdf` Section 2.2 |
-| Calibration fleet counts & cadence shift | `24,000` Residential, `1,200` C&I; `12 -> 6` months | `schedule_adf_flex_2028.pdf` Section 2.3 & `fy2028_remediation_programme_register.xlsx` |
-| GridPulse-v3 error rate & NILM Bayes net recovery | `0.064`, `5,191 MWh/yr` | Estimated from `nilm_classifier_events_2025_2027.csv`, 8-variant spread in Step 1 band |
-| Physically energized switching-hold occupancy (`alpha_phys`) | `0.280` (`spread 0.278 to 0.281`) | Estimated from `adms_feeder_headroom_2025_2027.csv` + `planned_switching_bookings_2025_2027.csv` + `substation_bay_load_2025_2027.csv`, 7-variant spread |
-| Residential & C&I drift exponents (`p_res`, `p_ci`) | `0.404`, `1.738` | Estimated from `inverter_ota_calibration_log_2025_2027.csv`, 8-variant spread in Step 3 band |
+| Statutory ULR reopener ceiling | `8.50%` (`>= 8.50%`, FY2028-FY2031) | `schedule_tvec_ulr_2028.pdf` Section 3 & `tvec_fy2028_2031_network_outlook.xlsx` |
+| Fixed core and station auxiliary loss (`E_core_fixed`) | `18.00 GWh/yr` | `schedule_tvec_ulr_2028.pdf` Section 3 & `tvec_fy2028_2031_network_outlook.xlsx` |
+| Gross metered sales baseline (`E_gross_sales`) | `2050, 2165, 2295, 2435 GWh/yr` (FY28-FY31) | `tvec_fy2028_2031_network_outlook.xlsx` (`Fiscal_Sales_and_Sockets`) |
+| Active underground MV cable-joint sockets (`N_active_sockets`) | `9600, 14600, 15200, 15600` (FY28-FY31) | `tvec_fy2028_2031_network_outlook.xlsx` (`Fiscal_Sales_and_Sockets`) |
+| AMI outage-exposed throughput by engine (`Exposed_GWh`) | `RETAIL_CIS`, `EMBED_NET`, `SOLAR_EXPORT` table FY28-FY31 | `tvec_fy2028_2031_network_outlook.xlsx` (`AMI_Hub_Exposure_Outlook`) |
+| Distribution transformer count, knee, and loss coefficients | `360` tx (`12 x 30`), `m_s = [3,4,5,5,6,7]`, `24` prem/tx, `C_tx = 74.0 kW`, `c_cu = 0.00110`, `c_ov = 0.0720` | `schedule_tvec_ulr_2028.pdf` Section 2.3 & `tvec_fy2028_2031_network_outlook.xlsx` (`Lateral_Topology_and_Load`) |
+| Hourly mean transformer load profile `mu_h(y)` | 8,760 hourly kW values per year FY28-FY31 | `tvec_fy2028_2031_network_outlook.xlsx` (`Hourly_Tx_Mean_Profile`) |
+| MV joint in-vault renewal rate (`r_renewal`) | `0.1918 faults/socket-yr` (`spread 0.186 to 0.203`) | Estimated from `mv_vault_joint_lifecycle_2016_2027.sqlite`, 6-variant spread in Step 1 band |
+| Three-engine AMI hub leakage rates (`lambda_e`) | `~0.052, 0.215, 0.290` (`spread < 0.003`) | Estimated from `ami_hub_pilot_2026.csv` & `ami_hub_settlement_events_2025_2027.ndjson`, 6-variant spread in Step 2 band |
+| Individual transformer hourly load variance (`V_tx`) | `1,222.3 kW^2` (`spread 1,218 to 1,228`) | Estimated from `feeder_hourly_scada_2025_2027.csv` & `lateral_recloser_telemetry_2025_2027.csv`, 6-variant spread in Step 3 band |
 
-Variant battery: 448 variants across every modelled transport (8 Step 1 x 7 Step 2 x 8 Step 3 defensible estimator forms), every variant filing one answer (`{P1_NILM_Bayes_Filter, P2_Urban_DOE_Unlock}`, 0 flips). Internal sweep stays inside `core.py` and `checks.py`, never shipped in `submission.md` or deliverables.
+Variant battery: 216 variants across every modelled transport (6 Step 1 shared-frailty variants x 6 Step 2 unconfounded AMI patch variants x 6 Step 3 spatial-variance estimators), every variant filing one answer (`FY2029`, 0/216 flips). Internal sweep stays strictly inside `core.py` and `checks.py`, never pasted into `submission.md` or deliverables.
+
+## Draw
+
+Analysis type: Data Extraction & Conformation (ETL / Pipeline Build)
+Answer shape: timeline
+Weight: attribution
+Data-native sentence: Torrens Valley Energy Co-operative Ltd must identify the first fiscal year in FY2028 to FY2031 when its statutory Unrecovered Distribution Loss Ratio breaches 8.50% by conforming heterogeneous South Australian SQLite, NDJSON, and SCADA telemetry streams and estimating underground MV cable-joint in-vault renewal losses, three-engine AMI settlement-hub unbilled leakage, and distribution-transformer spatial-support overload losses.
+People: Travis Chavez, Linda Palmer, Jim Andrade, Christine Clements, Nicholas Cabrera, Dana Sullivan
+
+## Closure table
+
+| Axis | Closure |
+|---|---|
+| 1. Population | C4: Schedule Sections 1.1 & 2 pin all 900 MV vaults (7,200 original-cohort joints), all 3 AMI settlement engines across 12 feeders, and all 360 distribution transformers. |
+| 2. Unit of account | C4: Annual energy in GWh/yr (and per-socket rate /yr, variance kW^2) feeding annual percentage ULR(y). |
+| 3. Attribution window | C1: Historical archives close cleanly on 2027-12-31 UTC (before 2028-02-14 as-of); forward regulatory window is FY2028-FY2031. |
+| 4. As-of dating | C4: Filed as-of date 2028-02-14 in Schedule Section 1.1; all historical records predate as-of. |
+| 5. Version basis | C4: Schedule Section 1.2 pins latest reconciled export batch/sequence via staging ETL. |
+| 6. Denominator | C4: Schedule Section 3 explicitly pins net billed sales `E_gross_sales(y) - E_hub(y)`. |
+| 7. Weighting | C4: Step 1 averages in-vault renewal equally across vaults (original-cohort 8 sockets/vault); Step 2 weights by filed `Exposed_GWh(y,e)`; Step 3 sums across all 360 equal-rated transformers. |
+| 8. Window length | C1: Trimming the youngest 2021 installation cohort (`v_trim_recent`) or pilot-excluded patch rows (`v_patch_only_no_pilot`) lands inside band and files `FY2029`. |
+| 9. Boundary inclusivity | C1: `FY2028 = 7.29%` (-1.21 pp) and `FY2029 = 8.77%` (+0.27 pp) sit far clear of `8.50%`. |
+| 10. Rounding path | C1: Unrounded floating-point combination to final ULR percentage; rounding intermediates to 2 decimals yields identical `FY2029` call. |
+| 11. Tie-break | C4: Earliest fiscal year in FY2028..FY2031 with `ULR(y) >= 8.50%` (strictly ordered timeline, no tie possible). |
+| 12. Maturity and censoring | C4: Right-censored original-cohort MV joints (installed 2016-2021, followed to 2027-12-31) handled via survival likelihood with censoring indicator. |
+| 13. Order of operations | C4: Stage telemetry via ETL -> estimate each independent component -> evaluate `ULR(y)` formula in Schedule Section 3. |
+| 14. Row order | C1: Every estimator and ETL deduplication key is strictly invariant to input row order (asserted in `checks.py`). |
+| 15. Duplicate resolution | C4: Schedule Section 1.2 pins latest `(export_batch_rank, unwrapped_seq_16bit)` per natural key. |
+| 16. Identity normalisation | C4: Canonical `vault_id`, `feeder_id`, `lateral_id`, and `engine_id` keys enforced across SQLite, NDJSON, CSV, and XLSX. |
+| 17. Netting against gross | C4: Gross sales baseline reduced by `E_hub(y)` unbilled leakage per Schedule Section 3; no negative losses. |
+| 18. Dimensional units | C4: Canonical kW, MWh, GWh/yr, and years after `UnitConformationEngine` converts mixed kVA/MVA and Wh/kWh telemetry. |
+| 19. Code and status semantics | C4: Diagnostic frames (`COMMISSION_TEST`, `LOOPBACK_DRILL`, `METER_LAB_BENCH`) quarantined per Schedule Section 1.2. |
+| 20. Integerisation | C1: Continuous energy and ratio quantities; trigger year is a discrete fiscal year label (`FY2029`). |
+| 21. Clause scope | C4: Schedule TVEC-ULR-2028 governs FY2028-FY2031 ULR statutory reopener determination exclusively. |
+| 22. Forward window contents | C4: All FY2028-FY2031 driver paths (`E_gross_sales`, `N_active_sockets`, `Exposed_GWh`, `mu_h(y)`) are filed in `tvec_fy2028_2031_network_outlook.xlsx`. |
+
+## Literal reader
+
+Executing `prompt.txt` together with `schedule_tvec_ulr_2028.pdf` and `tvec_fy2028_2031_network_outlook.xlsx` word for word produces: (1) conformed SQLite/NDJSON/CSV archives via `torrens_energy_balance_etl.py`, (2) Step 1 in-vault renewal rate `0.1918/yr` and `E_vault = [45.98, 69.93, 72.80, 74.72] GWh`, (3) Step 2 3-engine AMI leakage `E_hub = [37.01, 44.63, 68.93, 75.44] GWh`, (4) Step 3 transformer variance `1,222.3 kW^2` and `E_tx = [45.74, 53.50, 74.01, 99.66] GWh`, and (5) `ULR(FY2028..FY2031) = [7.29%, 8.77%, 10.50%, 11.35%]` -> first statutory reopener breach in `FY2029`. Zero alternative literal readings move the call.
+
+## Prompt contract
+
+Must keep on rewrite: Torrens Valley Energy Co-operative Ltd, first fiscal year crossing the 8.50 percent Unrecovered Distribution Loss Ratio reopener ceiling across FY2028 to FY2031, annual loss drivers/breakdown, and three deliverables by type tied to purpose (slide deck, workbook, Python script). Must never add: method names, sub-stream inventories, CSV/file names, column lists, stakeholder personal names/titles, rounding instructions, warnings, `&`/`&amp;`, or em dashes.
 
 ## Tried and rejected
 
-- Initial Step 3 calibration scale with `S3_RES_BASE_DRIFT_MWH_YR = 10,400` and `q >= 0.5` months left linear-in-age P3 slightly below P2 on Drop S3 (`+1,581k` vs `+1,884k`) and slightly biased 1-month early-cycle Riemann bins; dialing `S3_RES_BASE_DRIFT_MWH_YR = 13,600`, `S3_CI_BASE_DRIFT_MWH_YR = 6,100`, `S1_FP_CLAWBACK = 1.75`, and `q >= 0.1` months yields clean 0/2 overlap on Reflex/Rigorous (`{P3, P4}` vs `{P1, P2}`), all 3 stumps strictly two-sided, and 5/5 consecutive seeds `35/35 CORE PASS level 5` with `0/448` variant flips.
+- v2 architecture (`ag_task14/runs/v2_run1.md`, Aotearoa Distributed Flex Ltd FY2028 NZD 1.40M capital allocation across 5 remediation programmes): tested 2026-12-13 on platform Response 1, which landed `{P1, P2}` and solved all three v2 steps unprompted (`R197` 4-classifier binary Dawid-Skene EM, `R198` direct ADMS-minus-bay subtraction, `R199` clean bivariate log-log power-law drift), scoring 100/100; retired and logged to `precedents.json` (`R197..R199`).
+- v3 initial draft Step 2 (`coincidental_agreement_joint_frequencies`): dropped before build because `skeleton.py check` flagged `inflight_collision` with live `task16 v4`; replaced with zero-collision `experiment_reaches_one_reader`.
+- v3 initial draft Step 3 temporal change-of-support (`{5, 10, 15, 30, 60}` min -> `0 min` extrapolation): dropped on paper because OU vs Matern-3/2 kernels produced an `-18%` determinism fork at identical empirical fit; replaced with algebraic finite-population spatial support scaling (`Feeder -> Lateral(m_s) -> Transformer`, `< 1%` estimator spread).
+- v3 initial draft Step 1 multi-spell recurrent archive (`core.py` first run): dropped because sampling all recurrent spells accidentally size-biased marginal Weibull toward high-frailty vaults; replaced with original-installation first-failure sibling cohort (`900 vaults x 8 joints`, `alpha = 0.42, k = 3.00, lam = 4.50`) + 48-point Gauss-Hermite quadrature, clearing `35/35 CORE PASS level 5` across `5/5` consecutive seeds (`143028..143032`) with `0/216` Cartesian flips.
