@@ -4,10 +4,10 @@
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "updated": "2026-12-13",
-  "resume": "Upload target.zip and prompt.txt to the platform, then run /triage-runs ag_task13 after platform runs.",
+  "resume": "Author decision on REDESIGN route (/build ag_task13 from 2: preserve Step 1 HMI anchoring L143; replace reflex Steps 2 and 3 with two frontier-hard stumps).",
   "audits": {
     "leak_verdict": "NO LEAK",
     "determinism_verdict": "DETERMINISTIC",
@@ -21,7 +21,57 @@
     "prompt.txt": "f93aab9bf67bd4fa19f02d2e5aca8f1e",
     "target.zip": "89621a444b000a8c78dabc97383e61e0",
     "golden.zip": "400eb0fa016e4795de1ccd5a2d234f73",
-    "submission.md": "beb5e990a03fafa61358f1f1313d3d98"
+    "submission.md": "dda188fce1853f3e8bb5b5ff92a928d7"
   },
-  "notes": "v2 non-templated re-root after 2026-12-13 client structural-template audit: single-facility Alberta 2028 AESO Firm FFR discrete MW dial optimization (policy_dial_or_rule_optimization, 0/8 house-template tells, 5/5 seeds CORE PASS level 5, optimal tier T100 = CAD 37.07M, Pass 2 NO LEAK + DETERMINISTIC)."
+  "runs": {
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "scores": null,
+    "history": [
+      {
+        "date": "2026-12-13",
+        "architecture": "v2",
+        "single_response": true,
+        "run1_call": "T140 (OFF_CALL vs golden T100)",
+        "run1_score_projected": 60.0,
+        "run1_holistic_v6": 0.57,
+        "counterfactual": 60.0,
+        "hard_steps_missed": "1 of 3 (Step 1 only)",
+        "first_wrong_step": "R2 (Independent step 1): dismissed_own_evidence / unfinished_or_dismissed",
+        "reflexes_logged": [
+          "R194",
+          "R195"
+        ],
+        "route": "REDESIGN",
+        "lesson": "Step 1 (HMI anchoring L143) held cleanly and flipped call to T140 (+22.65 MW); Step 2 (clean 450 MW gap, R^2=0.995) and Step 3 (bimodal 1.80 bar gap cued by Sec 2.3 & w_highP lookup) collapsed into unprompted reflexes, yielding 0.57 holistic / 60.0 triage (>= 0.50 bar, Level 3)."
+      }
+    ],
+    "triage_verdict": "REDESIGN",
+    "triage_report": "runs/triage.md",
+    "projected_score_run1": 60.0,
+    "counterfactual_score_run1": 60.0
+  },
+  "notes": "v2 non-templated re-root after 2026-12-13 client structural-template audit: single-facility Alberta 2028 AESO Firm FFR discrete MW dial optimization (policy_dial_or_rule_optimization, 0/8 house-template tells, 5/5 seeds CORE PASS level 5, optimal tier T100 = CAD 37.07M, Pass 2 NO LEAK + DETERMINISTIC). Response 1 saved 2026-12-13.",
+  "holistic": {
+    "date": "2026-12-13",
+    "mode": "holistic",
+    "single_response": true,
+    "correctness": "passed",
+    "determinism": "pinned",
+    "run1_score": 0.57,
+    "mean_score": 0.57,
+    "gate": "failed",
+    "independent_steps": 3,
+    "hard_steps_missed": 1,
+    "predicted_verdict": "FAIL",
+    "audit_score": 1,
+    "triage_comparison": "triage scored 60.0 (25/25/25) vs holistic 0.57 (28/25/22); both agree FAIL / REDESIGN because Steps 2 and 3 collapsed into reflexes and Step 1 alone cannot push any valid v6 rubric under 0.50",
+    "must_fix": [
+      "Harden Step 2 (eliminate R^2=0.995, r=1.000 base_pool/load collinearity, and 449.2-452.8 MW reserve gap) and/or Step 3 (remove Section 2.3 cueing and 1.795-1.802 bar bimodal gap) so at least two independent steps genuinely stump a frontier solver and score < 0.50.",
+      "Re-run after hardening and save both Response 1 text and generated deliverable files (.json, .xlsx, .py) before re-auditing."
+    ],
+    "report": "runs/holistic_check_v6.md"
+  }
 }
