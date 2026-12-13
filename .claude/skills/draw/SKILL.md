@@ -19,11 +19,12 @@ first core that clears level 4 with its margin designed in, and keep to the two-
 - `taskNN repair <finding>`: a returned build whose core must change (not difficult enough, a forced member, a figure
   the audit found unforced). The world is kept only where the reviewer asked; the core is re-proved in core.py.
 
-When `generator/core.py` and `precut.py taskNN` exit 0 and `voice-check.py taskNN` passes the draft prompt, show the
-author the draw in ten lines, the core table (member, golden and band, family spread, the hurried, direct and rigorous
-routes, opened by), what each route earns on the v6 rubric (each step's share, each step lost alone, any two hard
-steps, the reflex, rigorous and four run routes), the referee and its scores, and any assertion with little room.
-Commit `DRAWN (taskNN)` on `main` with the task folder and card, push, and name the next step: `/build taskNN from 3`.
+When `generator/core.py`, `python3 .claude/skills/fingerprint/template_check.py taskNN` (**0 BLOCK**), `precut.py taskNN`,
+and `voice-check.py taskNN` all exit 0, show the author the draw in ten lines, the core table (member, golden and band,
+family spread, the hurried, direct and rigorous routes, opened by), what each route earns on the v6 rubric (each step's
+share, each step lost alone, any two hard steps, the reflex, rigorous and four run routes), the referee and its scores,
+and any assertion with little room. Commit `DRAWN (taskNN)` on `main` with the task folder and card, push, and name the
+next step: `/build taskNN from 3`.
 
 Do not build the pack, the goldens or `submission.md` here. A core that will not hold is dropped and redrawn in this
 thread, never handed on.

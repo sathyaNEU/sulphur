@@ -85,11 +85,15 @@ decoy. Test: would the export look exactly like this if nobody had designed a ta
   file clean, the task is still hard.
 - **Good mess:** re-pulls with a later `pull_date`, catch-up transfers, mixed date formats, dated schema drift,
   visible sentinels. **Bad mess:** corruption, unreadable files, filler, decorative documents.
-- **Vary the pack architecture across tasks.** Never default to the same boilerplate kit (5 to 8 hyphenated unit
-  codes + legacy crosswalk CSV + exact duplicate replays + mixed date formats + `DRAFT_2026` plan XLSX + Standard/Charter
-  PDF pair + facilities/energy/fleet distractors). Let the pack look like the actual domain's real exports: clean
-  statistical microdata, multi-sheet agency tables, SQLite/JSON/parquet/XML/text operational logs, real-world geographic
-  or entity names, and domain-authentic distractors (`surface.house_template` BLOCKs at 3/8 tells).
+- **Vary the pack architecture AND cleaning role across tasks (`template_check.py` enforces this as a BLOCK).** Never
+  default to the client-banned boilerplate opening (mixed ISO/day-first dates + exact batch-retry duplicate rows +
+  `TEST`/`CANCELLED`/`SANDBOX` status rows + two generic fleet/fuel/vegetation/facilities CSV distractors) or the
+  old boilerplate kit (5 to 8 hyphenated unit codes + legacy crosswalk CSV + `DRAFT_2026` plan XLSX + Standard/Charter
+  PDF pair). Let the pack look like the actual domain's real exports: include a 3rd domain-native format (SQLite `.db`,
+  JSON/NDJSON, multi-sheet `.xlsx` agency tables, semicolon/TSV exports, XML/HTML, or plain-text operational logs)
+  alongside the two required large messy CSVs, and use varied process-native hygiene (schema cutovers, vintage
+  restatements, unaligned fiscal/reporting calendars, partial-period extracts, unit/basis transitions, irregular
+  timestamps, or natural-language log notes). `template_check.py` and `surface.house_template` BLOCK boilerplate packs.
 - **A governing definition says what a row is, never what it explains.**
 - **Two files that observe one event stream need two detection logics**; no two producers share a bound set.
 - **The file a hard step reads carries its genre's spread**, and the rows the step uses are a minority of it.

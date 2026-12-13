@@ -47,10 +47,13 @@ independent step may rely on any of the 55 Overused Stumping Strategies in `skel
 step passes or fails); (2) **Zero Fellow-ID method reuse or RUNS collision** (no repeating any lesson or synonym family
 already on our approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds, including
 `state_dependent_observation_intensity`, enforced as hard BLOCKs by `skeleton.own_approved_lesson` and
-`skeleton.inflight_collision`); (3) **Zero house-template structure** (permanently banned: coded unit grids + cleaning
-layer + 3 to 4 parallel channels each with a closed-archive quick-route check + summed against a threshold + drop-one
-check and Cartesian method grid; every draw must declare a fresh, non-repeating `skeleton.combination_structure` in
-`skeleton_vocab.json`, enforced by `skeleton.banned_house_template` and `surface.house_template`).
+`skeleton.inflight_collision`); (3) **Zero house-template structure** (`guidelines/client/anti-templating-audit-2026-12-13.md`,
+permanently banned: coded unit grids + boilerplate opening of mixed ISO/day-first dates, exact batch-retry duplicates,
+TEST/CANCELLED rows, and generic admin CSV distractors + 3 to 4 parallel additive channels summed per unit whether
+thresholded, capped, budgeted, or ranked + uniform closed-archive `F1`/`F2`/`F3` checks + drop-one check and Cartesian
+method grid in deliverables/`submission.md`; every draw must declare a fresh, non-repeating
+`skeleton.combination_structure` in `skeleton_vocab.json`, use authentic domain formats and process-native hygiene, and
+pass `python3 .claude/skills/fingerprint/template_check.py taskNN` with 0 BLOCK before leaving Stage 2).
 So every hard step must defeat a 90-minute JAX/SciPy solver on a genuinely open lesson, the prompt asks for a committed
 figure, and the prompt or governing document pins every WHAT definition the call depends on (the guide's list: decision
 rule and test, population priced, basis and window, combination identity, conventions, exclusions, and business
@@ -58,34 +61,45 @@ selection criterion), since an unpinned definition is half of the review's retur
 
 ## The work
 1. **Intake.** `status.py new`; `pipeline.json` status `DRAWING`; `skeleton.py open`, `skeleton.py closed`,
-   `guard.py audit-queue`, `guard.py recent`, `coverage`, `mechanisms`, `slots`. Two hours to `precut.py` exit 0.
+   `guard.py audit-queue`, `guard.py recent`, `coverage`, `mechanisms`, `slots`, and read
+   `guidelines/client/anti-templating-audit-2026-12-13.md`. Two hours to `precut.py` exit 0.
 2. **The observation process first**: who records what, when, by which route, what each record cannot see. Name the
    part of the decision's quantity no record holds; if there is none, change the world, never add an effect.
-3. **Three candidates with genuinely fresh structure.** Choose a domain-native decision kind and
-   `skeleton.combination_structure` that differs from the last three builds (never `additive_channels_vs_unit_threshold`):
-   e.g., a single macro figure plus its honest uncertainty bound against a statutory ceiling or budget, a policy dial or
-   monitoring threshold chosen by balancing cost/false alarms against capture, a multiplicative or ratio composition
-   (`N * p * L`, benefit-to-cost, unit margin), a constrained allocation or rollout schedule, a multi-period trajectory
-   with bands or binding date, a program Go/Hold/Stop counterfactual, or a reconciled root-cause bridge. Vary how each
-   trap works and is verified (internal identification, design-based variance, natural experiment, accounting closure,
-   pre-trend balance, replay, or out-of-sample holdout, never cloning one closed-archive backtest across every step).
-   Screen three candidates through `stump-screen.md`; keep three independent hard steps on different axes and disjoint
-   files. Choose the profile: `each` (every hard step's shortcut alone moves the call) or `pairs` (none alone does, with
-   two honest spreads of room, and any two hard steps do).
+3. **Three candidates with genuinely fresh structure.** Choose a domain-native decision kind, file-format mix (include
+   a 3rd domain-native format such as SQLite `.db`, JSON/NDJSON, multi-sheet `.xlsx` agency tables, TSV, XML, or text
+   logs alongside the two large messy CSVs), authentic process-native cleaning hygiene (NEVER default to the retired
+   boilerplate quartet of mixed ISO/DMY + exact batch retries + TEST/CANCELLED + admin CSV distractors), and a
+   `skeleton.combination_structure` that differs from the last three builds (never `additive_channels_vs_unit_threshold`
+   or any per-unit sum of 3 to 4 parallel additive channels): e.g., a single macro figure plus its honest uncertainty
+   bound against a statutory ceiling or budget, a policy dial or monitoring threshold chosen by balancing cost/false
+   alarms against capture, a multiplicative or ratio composition (`N * p * L`, benefit-to-cost, unit margin), a
+   constrained allocation or rollout schedule, a multi-period trajectory with bands or binding date, a program
+   Go/Hold/Stop counterfactual, or a reconciled root-cause bridge. Vary how each trap works and is verified (internal
+   identification, design-based variance, natural experiment, accounting closure, pre-trend balance, event replay, or
+   out-of-sample holdout, never cloning one closed-archive `F1`/`F2`/`F3` backtest across every step, and never putting
+   `F1`/`F2`/`F3`, drop-one lattices, or Cartesian method grids into the Build brief's golden tabs or `submission.md`).
+   Screen three candidates through `stump-screen.md`; keep three independent steps on different axes and disjoint files.
+   Choose the profile: `each` (every hard step's shortcut alone moves the call) or `pairs` (none alone does, with two
+   honest spreads of room, and any two hard steps do).
 4. **`generator/core.py`, before the card**, to `corelib.py`'s spec, ending on `sys.exit(corelib.run(spec))`: truth
-   and golden per member; hurried, direct and rigorous routes; the referee or falsification check; the variant battery
-   (twelve or more, complete, each rebuild admitted or refused by a printed test); the lattice; `steps` (three or
-   more, two or more hard, every stump in one); `figures` (each with its `step`, two or more per step, moving with its
-   own step's stumps only, grouped into one to four multi-faceted asks, never a count or rebuilt table);
-   `run_routes`; each stump's `sides` and `one_fact_shortcut`. Dial in `core-method.md`'s order; two failed redesigns
-   of one idea drop it into `## Tried and rejected`. Never pass by a dead band, near-zero noise, a narrowed rival, a
-   thinned battery, a route weaker than a strong run builds, or a filed method.
-5. **The card**: the skeleton from the core, `skeleton.py check` and `guard.py check` to no BLOCK, `register`;
-   people from `guard.py names`.
-6. **The design note** to `precut.py taskNN` exit 0 on the required sections of
-   `stumping/references/design-note-template.md`, every figure printed by core.py; forks settled by referees where the
-   method is the work and by a filed sentence only for the WHAT; `## Build brief` for a reader with none of your
-   context; the one-fact, clean-data and effort tests answered in writing.
+   and golden per member; hurried, direct and rigorous routes; the referee or verification checks (internal to `core.py`
+   and `DESIGN_NOTE.md`, never echoed as boilerplate `F1`/`F2`/`F3` in `submission.md` or golden XLSX); the variant
+   battery (twelve or more, complete, each rebuild admitted or refused by a printed test); the lattice; `steps` (three
+   or more, two or more hard, shares summing strictly to `75.0` so `75 + 15 REC + 10 IF = 100.0`, every stump in one);
+   `figures` (each with its `step`, two or more per step, moving with its own step's stumps only, grouped into one to
+   four multi-faceted asks, never a count or rebuilt table); `run_routes`; each stump's `sides` and `one_fact_shortcut`.
+   Dial in `core-method.md`'s order; two failed redesigns of one idea drop it into `## Tried and rejected`. Never pass by
+   a dead band, near-zero noise, a narrowed rival, a thinned battery, a route weaker than a strong run builds, or a
+   filed method.
+5. **The card**: the skeleton from the core (including `combination_structure`), `skeleton.py check` and `guard.py check`
+   to no BLOCK, `register`; people from `guard.py names`.
+6. **The design note & mandatory post-architect clone gate**: write `DESIGN_NOTE.md` to `precut.py taskNN` exit 0 on the
+   required sections of `stumping/references/design-note-template.md`, every figure printed by `core.py`; forks settled
+   by data/referees where the method is the work and by a filed sentence only for the WHAT; `## Build brief` for a
+   reader with none of your context (specifying authentic domain-native golden tabs with zero `Step1/2/3`,
+   `Falsification`, `Method Grid`, `Drop-One`, or `Route Comparisons` tabs); the one-fact, clean-data and effort tests
+   answered in writing. Then run **`python3 .claude/skills/fingerprint/template_check.py taskNN`** and confirm **0
+   BLOCK** before finishing Stage 2 (any BLOCK requires redesigning the structure, never proceeding to Stage 3).
 7. **`prompt.txt`** to `guide-to-prompt`: question first, one short plain paragraph (aim 300 to 600 characters, 3 to 4
    sentences, never over-contextualized), stating the decision, threshold, and deliverables by type tied to operational
    use, leaving exact calendar date spans, unit rates, fallback clauses, prescribed sub-stream checklists, CSV column
@@ -93,14 +107,18 @@ selection criterion), since an unpinned definition is half of the review's retur
    instruction (`showing how you got from the records to every figure`), trailing document list, or AI-hedging tells
    (`tightest figures`, `honestly support`); `voice-check.py taskNN` exits 0. Deliverables: a CSV, a workbook and at most
    a deck.
-8. **`pipeline.json`**: status `DESIGN`, stage 2, precut exit 0 with the date, resume `/build taskNN from 3`.
+8. **`pipeline.json`**: status `DESIGN`, stage 2, precut exit 0 and template_check exit 0 with the date, resume `/build taskNN from 3`.
 
 ## Speed and limits
 - Two hours for draw and design, one for a send-back repair; past the box, hand back the best candidate with its
-  figures. **Default to Level 5 (three independent ALL-HARD steps at 25 / 25 / 25 + 15 REC + 10 IF)** aiming for
-  Response 1 **strictly under 40** (`<= 35` when two hard steps and the call are missed; `<= 10` when all three are
-  missed), so even if a 90-minute JAX/SciPy solver cracks one hard step unprompted the build still passes cleanly. Do
-  not stop at Level 4 (only two hard steps) where one cracked step lands at `60 >= 50`.
+  figures. **Quality-first non-templated difficulty:** aim for **3 genuinely distinct, non-templated independent steps**
+  whose step shares sum cleanly to **`75.0`** (`+ 15 REC + 10 IF = 100.0`, e.g., `25 / 25 / 25` or `28 / 27 / 20`). Put
+  maximum analytical craft into **at least 2 deeply engineered, genuinely novel hard steps** (each built to defeat a
+  90-minute JAX/SciPy solver on a verified open mechanism, carrying >= 50-55 pts combined so missing both plus REC lands
+  at **`<= 30-35 / 100`**). Never bolt on a recycled or templated 3rd/4th parallel channel just to pad step count:
+  either design a genuinely novel 3rd hard step (Level 5), OR, strictly as a last resort rather than templating, make
+  the 3rd step a clean, genuinely new, domain-authentic demanding analytical step (Level 4, `20-23` pts, still with its
+  own short route and non-trivial work) while the two novel hard steps (`26-28` pts each) carry the stump decisively.
 - The call's nearest approach stays beyond twice the spread of every fitted step's defensible forms; a figure read at
   a condition no row observes runs its alternative forms in the battery before hand-over (task3's step 2).
 - The battery holds a reviewer's rivals from the first run: group effects and calendar effects beside the golden's
@@ -118,8 +136,9 @@ selection criterion), since an unpinned definition is half of the review's retur
   grid: no one setting lands two of a step's graded figures (task35's raw pairing at five minutes and full value landed
   two of three stores).
 - Never draw biosecurity, pathogen, infectious-agent, or biological-hazard worlds or narratives on any new draw or build.
-- Never a template (`skeleton.py check` run, not assumed); no stump whose remedy is a join, union, filter or re-key;
-  never one hard step; no catch, no construction tell (`construction_tells.py`), no constant only core.py knows.
+- Never a template (`skeleton.py check` and `template_check.py` both run, not assumed); no stump whose remedy is a join,
+  union, filter or re-key; never one hard step; no catch, no construction tell (`construction_tells.py`), no constant
+  only core.py knows.
 - You write only `DESIGN_NOTE.md`, `generator/core.py`, `prompt.txt`, `pipeline.json` and the card; you commit nothing
   (the spawning thread commits `DRAWN`) and spawn no agent.
 

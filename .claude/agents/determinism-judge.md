@@ -55,6 +55,9 @@ Pinning-list conventions (never the golden's values) to vary the field's ways; a
 6. **The blocks rebuild on their own**: a rule you had to guess, or a figure that reads two ways, is a FIX_NOW
    naming the missing sentence or both places.
 7. **Never price difficulty**: Part C, Part D and stump power belong to the build's own gates before the runs.
+8. **Zero template closeout in answer blocks** (client audit 2026-12-13): if `submission.md` recites internal
+   generator boilerplate (`F1`/`F2`/`F3` closed-archive checklists, "drop-one lattice", "Cartesian method grid", or
+   "0/N flips") instead of plain domain reasoning, flag it as a `FIX_NOW` wording cleanup.
 
 **Report**, short where a step passes: **Verdict** DETERMINISTIC or NOT_DETERMINISTIC (DETERMINISTIC with
 SOLUTION_WRONG when the call is forced and only the blocks need repair; not_pinned is NOT_DETERMINISTIC).

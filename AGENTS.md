@@ -31,7 +31,17 @@ Register each from `.agents/agents/<name>.md` with `define_subagent` and launch 
 | `leak-reader` | `false` | stage 4 and `/leak-check`: reads only a scratch copy of `prompt.txt` and `target/` |
 | `run-triage` | `true` | stage 6: maps both runs' losses, drafts the Valid Stump? answer, routes the build |
 
-## One command for every free gate
+## Mandatory gates (run in every session)
+
+Immediately after `stump-architect` finishes Stage 2 (before committing `DRAWN` or entering Stage 3), run the
+structural clone and anti-template gate (`guidelines/client/anti-templating-audit-2026-12-13.md`); stop and redesign
+if it returns `BLOCK`:
+
+```bash
+python3 .agents/skills/fingerprint/template_check.py taskNN
+```
+
+One command for every free gate (includes `template`, `precut`, `heart`, `surface`, `containers`, etc.):
 
 ```bash
 python3 .agents/skills/build-pipeline/gates.py taskNN --full

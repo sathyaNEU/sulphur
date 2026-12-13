@@ -130,12 +130,22 @@ any independent step passes or fails (per James, Handshake AI, 2026-12-11, a clo
 non-deciding texture inside a step decided by a genuinely open lesson); closed settings (wind farm direction-sector
 stops); reusing any method family from our own approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds
 (`skeleton.own_approved_lesson`, `skeleton.inflight_collision`, including `state_dependent_observation_intensity`); or
-reusing the **retired house template** (`skeleton.banned_house_template`, `surface.house_template`): coded regional/unit
-grids + cleaning layer + 3 to 4 parallel channels each ruled out by a closed-archive check + summed against a flat
-threshold + drop-one check and Cartesian method grid closing out deliverables or `submission.md`. Every new draw must
-declare a fresh `skeleton.combination_structure` that varies decision kind, step combination math (ratio, product,
-single figure plus uncertainty bound, optimal dial/ceiling, constrained allocation/schedule, program counterfactual,
-multi-period forecast, or root-cause bridge), trap verification mode, and domain-native pack and deliverable formats.
+reusing the **retired house template** (`guidelines/client/anti-templating-audit-2026-12-13.md`,
+`skeleton.banned_house_template`, `template_check.py`, `surface.house_template`): coded regional/unit grids +
+boilerplate Layer-1 opening (mixed ISO/day-first dates + exact batch-retry duplicates + TEST/CANCELLED/SANDBOX rows +
+generic administrative CSV distractor pair) + 3 to 4 parallel additive channels summed per unit (whether compared
+against a threshold, funded in blocks, capped, or ranked to pick a winner) + uniform closed-archive `F1`/`F2`/`F3`
+checks + drop-one lattice and Cartesian method grid closing out deliverables or `submission.md`. Every new draw must
+declare a fresh `skeleton.combination_structure` that varies decision kind, non-additive step combination topology
+(ratio/product, single macro figure plus uncertainty bound, optimal dial/ceiling, constrained schedule/queue, program
+Go/Hold/Stop counterfactual, multi-period trajectory/binding date, reconciled root-cause bridge, or entity conformance),
+varied trap verification modes, domain-native data formats/hygiene, and authentic workbook tabs. **Quality over padded
+step count:** prioritize at least **two maximum-craft, genuinely novel, non-templated hard steps** (carrying >= 50-55
+pts + 15 REC so missing both lands <= 35/100); never bolt on a recycled or templated 3rd/4th channel just to pad step
+count (a clean, genuinely new non-templated 3rd demanding step is strictly preferable as a last resort to a templated
+3rd step). **Post-architect clone gate (mandatory):** immediately after `stump-architect` finishes Stage 2, run
+`python3 .claude/skills/fingerprint/template_check.py taskNN` (also wired into `precut.py` and `gates.py`); never commit
+`DRAWN` or proceed to Stage 3 if it BLOCKs.
 
 ## Data, deliverables, asks and answer blocks
 

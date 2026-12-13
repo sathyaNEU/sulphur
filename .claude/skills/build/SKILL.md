@@ -21,11 +21,14 @@ and re-rooting are its business. The bar and the banned designs are in `CLAUDE.m
 
 **Run the stages in order**, each stage's skills invoked before its work and each left only when its gate holds.
 
-1. **Stages 0 to 2 are the architect's.** Unless a note with its Stump core and Build brief passes `precut.py`, spawn
-   one `stump-architect` (this command licenses it) with the number, the domain, the analysis type, any starter kit
-   and, for a re-root, the paths of `runs/` and the reviews; do no design work while it runs. On its return run
-   `precut.py taskNN` and `python3 taskNN/generator/core.py` (both exit 0, or resume it with the output), show the draw
-   in ten lines, commit `DRAWN (taskNN)` and carry on without stopping. A build `/draw` designed starts at stage 3.
+1. **Stages 0 to 2 are the architect's.** Unless a note with its Stump core and Build brief passes `precut.py` and
+   `template_check.py`, spawn one `stump-architect` (this command licenses it) with the number, the domain, the analysis
+   type, any starter kit and, for a re-root, the paths of `runs/` and the reviews; do no design work while it runs. On
+   its return run `python3 .claude/skills/fingerprint/template_check.py taskNN`, `precut.py taskNN`, and
+   `python3 taskNN/generator/core.py` (**all three exit 0, 0 BLOCK**, or resume the architect immediately with the
+   blocking output; never enter Stage 3 on a templated or cloned structure), show the draw in ten lines, commit
+   `DRAWN (taskNN)` and carry on without stopping. A build `/draw` designed starts at stage 3 only after
+   `template_check.py taskNN` exits 0.
 2. **The brief is executed, not improved.** Read `## Stump core` and `## Build brief` first. The generator imports the
    world from `core.py` and adds the organisation's systems, the files, the mess and the documents. If the cut pack
    breaks a core assertion, a route lands on the wrong side of its line, a member turns forced, or settling a fork

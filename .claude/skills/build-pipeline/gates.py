@@ -70,6 +70,7 @@ def gates(d, full):
         ("containers", [PY, os.path.join(SK, "reduce-house-fixes", "scripts", "audit_containers.py"), t]),
         ("heart", [PY, os.path.join(SK, "fingerprint", "guard.py"), "heart", t]),
         ("surface", [PY, os.path.join(SK, "fingerprint", "guard.py"), "surface", t]),
+        ("template", [PY, os.path.join(SK, "fingerprint", "template_check.py"), t]),
     ]
     if os.path.exists(os.path.join(d, "generator", "effort.json")):
         g.insert(1, ("effort", [PY, os.path.join(SK, "stumping", "effort.py"), d, "--check-note"]))

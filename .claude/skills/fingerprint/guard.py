@@ -1633,7 +1633,7 @@ def house_frame_audit(task_name, cand=None):
         signals.append("superseded_plan_xlsx(%s+%s)" % (plan_xlsxs[0], superseded_tag))
         sig_keys.add("superseded_plan_xlsx")
 
-    # 5. Additive parallel-channels-summed-against-threshold frame
+    # 5. Additive parallel-channels frame (thresholded, capped, budgeted, OR ranked to pick winner)
     note_txt = (tdir / "DESIGN_NOTE.md").read_text(errors="ignore") if (tdir / "DESIGN_NOTE.md").is_file() else ""
     blob = (prompt_txt + "\n" + sub_txt + "\n" + card_txt + "\n" + note_txt[:4000]).lower()
     step_blocks = re.split(r"(?im)^(?:#{2,6}\s*|\*\*\s*)?Independent step\s+\d+\b", sub_txt)[1:]
@@ -1647,20 +1647,21 @@ def house_frame_audit(task_name, cand=None):
     same_unit_channels = len(result_units) >= 3 and len(set(result_units)) == 1
     has_add_sum = same_unit_channels or bool(re.search(
         r"\b(?:c1\s*\+\s*c2\s*\+\s*c3|e1\s*\+\s*e2\s*\+\s*e3|s1\s*\+\s*s2\s*\+\s*s3|"
-        r"(?:three|four)\s+(?:additive|disjoint|independent)\s+(?:channels|streams|components|rates|layers)|"
-        r"sum(?:ming|med)?\s+(?:of\s+)?(?:the\s+)?(?:three|four)\s+(?:independent\s+)?(?:channels|streams|components|rates|exposures)|"
+        r"(?:three|four)\s+(?:mutually\s+exclusive\s+|additive\s+|disjoint\s+|independent\s+){1,2}(?:channels|streams|components|subsystems|rates|layers)|"
+        r"sum(?:ming|med)?\s+(?:of\s+)?(?:the\s+)?(?:three|four)\s+(?:mutually\s+exclusive\s+|additive\s+|disjoint\s+|independent\s+)?(?:channels|streams|components|subsystems|rates|exposures)|"
         r"net\s+(?:strategy\s+)?return\s*=\s*gross[^=\n]{0,60}-\s*[^=\n]{0,60}-\s*|"
         r"net\s+spread\s*=\s*[^=\n]{0,60}-\s*[^=\n]{0,60}-\s*|"
-        r"total\s+(?:annual\s+)?(?:error|risk|overrun|loss|shortfall|exposure|imbalance|outage)\s*(?:rate)?\s*=\s*[^=\n]{0,50}\+\s*[^=\n]{0,50}\+)",
+        r"total\s+(?:annual\s+)?(?:error|risk|overrun|loss|shortfall|exposure|imbalance|outage|eue|burden)\s*(?:rate)?\s*=\s*[^=\n]{0,50}\+\s*[^=\n]{0,50}\+)",
         blob,
     ))
-    has_unit_thresh = bool(re.search(
-        r"\b(?:(?:each|which)\s+(?:supply\s+|mainland\s+|coastal\s+|regional\s+|flexibility\s+|statistical\s+|payment\s+)?(?:region|district|cluster|book|cell|corridor|zone|branch|desk|sleeve|county|counties|province|proposal|strategy)s?|per[- ]unit).{0,220}\b(?:threshold|ceiling|cap|hurdle|floor|line|screen|wave\s*1|reserve\s+hold|certify|grant|breach)\b",
+    has_unit_decision = bool(re.search(
+        r"\b(?:(?:each|which)\s+(?:supply\s+|mainland\s+|coastal\s+|regional\s+|flexibility\s+|statistical\s+|payment\s+)?(?:region|district|cluster|book|cell|corridor|zone|branch|desk|sleeve|county|counties|province|proposal|strategy)s?|per[- ]unit).{0,220}"
+        r"\b(?:threshold|ceiling|cap|hurdle|floor|line|screen|wave\s*1|reserve\s+hold|certify|grant|breach|rank(?:ing|ed)?|highest|top[- ]?\d|budget)\b",
         blob, re.S,
     ))
     combo_decl = ((cand or {}).get("skeleton") or {}).get("combination_structure")
-    if combo_decl == "additive_channels_vs_unit_threshold" or (has_add_sum and has_unit_thresh):
-        signals.append("additive_channels_vs_threshold_frame")
+    if combo_decl == "additive_channels_vs_unit_threshold" or (has_add_sum and has_unit_decision):
+        signals.append("additive_channels_parallel_frame")
         sig_keys.add("additive_channels_vs_threshold_frame")
 
     # 6. Uniform closed-archive F1/F2/F3 backtest scaffold in submission/deliverables
@@ -1674,7 +1675,7 @@ def house_frame_audit(task_name, cand=None):
     # 7. Drop-one check + Cartesian method grid / Step1-2-3 audit tabs closing out deliverables or submission.md
     gl = [s.lower() for s in golden_sheets]
     has_step_tabs = (sum(1 for s in gl if re.search(r"(^|[ _])s(tep)?[1234]([ _]|$)", s)) >= 3)
-    has_grid_tabs = any(any(w in s for w in ("falsif", "method grid", "variant", "drop-one", "drop_one", "robustness & routes", "routes")) for s in gl)
+    has_grid_tabs = any(any(w in s for w in ("falsif", "method grid", "variant", "drop-one", "drop_one", "robustness & routes", "route comparisons", "routes")) for s in gl)
     has_grid_prose = bool(re.search(r"\b(?:cartesian|drop-one|leave-one-out\s+lattice|method\s+grid|\d[\d,]*\s+combinations.{0,30}0\s+flips|0\s*/\s*\d[\d,]*\s+flips|leaving\s+out\s+step\s+1)\b", sub_txt, re.I))
     if has_grid_prose or (has_step_tabs and has_grid_tabs) or has_grid_tabs:
         signals.append("drop_one_method_grid_closeout(%s)" % ("prose+tabs" if (has_grid_prose and has_grid_tabs) else ("prose" if has_grid_prose else "tabs")))
@@ -1687,29 +1688,45 @@ def house_frame_audit(task_name, cand=None):
         signals.append("boilerplate_facilities_energy_distractors")
         sig_keys.add("boilerplate_facilities_energy_distractors")
 
+    # 9. Boilerplate Layer-1 cleaning opening (mixed ISO/DMY + exact batch retries + TEST/CANCELLED + admin CSV distractors)
+    l1_blob = (" ".join((cand or {}).get("layer1") or []) + "\n" + note_txt[:6000]).lower()
+    clean_hits = 0
+    if re.search(r"(?:dd/mm/yyyy|day-first).{0,60}(?:iso|yyyy-mm-dd)|(?:iso|yyyy-mm-dd).{0,60}(?:dd/mm/yyyy|day-first)", l1_blob, re.S):
+        clean_hits += 1
+    if re.search(r"\b(?:batch\s+retr|retransmission\s+dup|exact\s+(?:batch\s+)?dup|duplicate\s+(?:nightly|batch|scada|extract|retry)|retried\s+(?:batch|rows))", l1_blob):
+        clean_hits += 1
+    if re.search(r"\b(?:test\s*/\s*cancelled|cancelled\s*/\s*test|sandbox\s+(?:rows|entries|records)|cancelled\s+test)\b", l1_blob):
+        clean_hits += 1
+    if len(set(re.findall(r"\b(?:fleet|fuel|diesel|vegetation|trimming|facilities|office_lease|lighting|pallet|bucket_inspection|sf6_gas)\b", " ".join(names).lower() + " " + l1_blob))) >= 2:
+        clean_hits += 1
+    if clean_hits >= 3:
+        signals.append("boilerplate_cleaning_opening(%d/4)" % clean_hits)
+        sig_keys.add("boilerplate_cleaning_opening")
+
     findings = []
     appr = skeleton.approved_set()
     is_appr = bool(cand and (task_name, skeleton.arch_num(cand.get("architecture"))) in appr)
     if not is_appr:
         combo_block = ("additive_channels_vs_threshold_frame" in sig_keys and (
-            "drop_one_method_grid_closeout" in sig_keys or "coded_unit_grid" in sig_keys or "closed_archive_f123_scaffold" in sig_keys
+            "drop_one_method_grid_closeout" in sig_keys or "coded_unit_grid" in sig_keys
+            or "closed_archive_f123_scaffold" in sig_keys or "boilerplate_cleaning_opening" in sig_keys
         ))
         if len(signals) >= 3 or combo_block:
             findings.append((
                 "BLOCK", "surface.house_template",
-                "pack/deliverables match %d/8 tells of the client-banned 9-submission house template "
-                "(coded units + cleaning layer + parallel channels summed vs threshold + closed-archive check + drop-one/method grid): %s"
+                "pack/deliverables match %d/9 tells of the client-banned 9-submission house template "
+                "(coded units + boilerplate cleaning + parallel channels summed + closed-archive check + drop-one/method grid): %s"
                 % (len(signals), "; ".join(signals)),
                 "redesign at the root (client audit 2026-12-13): use a genuinely different decision kind, non-additive step "
-                "combination structure, varied trap verification modes, authentic domain pack files (no crosswalk/standard-charter/"
-                "facilities-distractor boilerplate), and domain-native workbook tabs without drop-one or Cartesian method-grid closeout"
+                "combination structure, varied trap verification modes, authentic domain pack files and cleaning hygiene, "
+                "and domain-native workbook tabs without drop-one or Cartesian method-grid closeout"
             ))
         elif len(signals) == 2:
             findings.append((
                 "WARN", "surface.house_template",
-                "pack/deliverables match 2/8 tells of the banned house template (%s); verify the decision frame, step graph, and deliverables are genuinely fresh"
+                "pack/deliverables match 2/9 tells of the banned house template (%s); verify the decision frame, step graph, and deliverables are genuinely fresh"
                 % "; ".join(signals),
-                "remove boilerplate PDF pairs, crosswalks, facilities distractors, or drop-one/method-grid closeout"
+                "remove boilerplate PDF pairs, crosswalks, boilerplate cleaning quartets, or drop-one/method-grid closeout"
             ))
         if has_crosswalk and cand:
             roles = set(((cand.get("skeleton") or {}).get("file_roles") or []))

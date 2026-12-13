@@ -1588,6 +1588,16 @@ def frontier_rows(task_dir, secs):
                                                                             for f in blocks[:3]))
     except Exception as e:
         row("skeleton screen", False, "did not run: %s" % e)
+    try:
+        import template_check as TC
+        tc_res = TC.evaluate(task_dir)
+        tc_blocks = [f for f in tc_res["findings"] if f["level"] == "BLOCK"]
+        tc_warns = [f for f in tc_res["findings"] if f["level"] == "WARN"]
+        row("template/clone gate (post-architect 2026-12-13)", not tc_blocks,
+            ("clear, %d WARN" % len(tc_warns)) if not tc_blocks else "; ".join(
+                "%s: %s" % (f["rule"], f["msg"][:110]) for f in tc_blocks[:3]))
+    except Exception as e:
+        row("template/clone gate (post-architect 2026-12-13)", False, "did not run: %s" % e)
     return rows
 
 
