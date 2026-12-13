@@ -1,7 +1,7 @@
 {
   "task": "task22",
   "project": "sulfur",
-  "architecture": "v11",
+  "architecture": "v12",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-13",
@@ -9,77 +9,73 @@
   "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "grid-reliability-outage-analysis",
-  "niche": "Redes Eletricas do Tejo e Norte 2028 Priority Grid Hardening Grant selection across six mainland Portuguese 60/15 kV districts from tie-transformer bay booking telemetry, 60 kV sub-transmission bus voltage disturbance feeds, 15 kV breaker reclose anti-islanding logs, and segment-level sectionalizer automation cohorts",
+  "niche": "Steiermark Netzbetrieb GmbH 2028 monthly emergency restoration-capacity utilization timeline and mutual-aid crew mobilization schedule across 32 Styrian 110/20 kV substations and 16 field depots from SQLite SCADA/ADMS outage databases, staggered RFI-Kit work-order revision streams, and monthly lineworker roster turnover ledgers",
   "objective": "etl",
-  "shape": "12",
-  "answer_shape": "ranked-causes",
-  "weight": "attribution",
+  "shape": "06",
+  "answer_shape": "timeline",
+  "weight": "modeling",
   "chain_signature": [
     "assembly-reconciliation",
-    "modeling",
-    "causal-reasoning",
     "missingness-measurement",
-    "validation",
+    "causal-reasoning",
+    "modeling",
     "synthesis"
   ],
   "results": [
-    "R1: Conformed 2022-2026 Portuguese tie-bay booking and busbar telemetry, 60 kV hourly voltage and disturbance feeds (157,824 active hourly rows), 15 kV breaker reclose logs, and segment-level sectionalizer cohorts across six mainland districts (10 pts IF)",
-    "R2: Projected 2028 tie-transformer transfer overload EUE E1 via cross-bay occupant energized-fraction deconvolution: Aveiro 53.31, Braga 322.00, Coimbra 285.63, Evora 262.89, Leiria 103.15, Setubal 208.17 MWh/yr (Step 1 hard, S1, 17.5 pts)",
-    "R3: Projected 2028 60 kV originated cascade disturbance EUE E2 via common-mode drift stripping and MAD-standardized precursor attribution: Aveiro 304.80, Braga 92.32, Coimbra 255.70, Evora 232.30, Leiria 222.44, Setubal 199.27 MWh/yr (Step 2 hard, S2, 17.5 pts)",
-    "R4: Projected 2028 15 kV MV feeder gross interrupted demand EUE E3 via joint nighttime CLPU and daytime anti-islanding BTM deconvolution: Aveiro 345.31, Braga 328.68, Coimbra 296.17, Evora 294.88, Leiria 211.24, Setubal 238.24 MWh/yr (Step 3 hard, S3, 17.5 pts)",
-    "R5: Projected 2028 post-automation distribution residual EUE E4 via segment-level bounded-headroom floor estimation: Aveiro 258.79, Braga 265.42, Coimbra 287.11, Evora 241.77, Leiria 163.86, Setubal 384.28 MWh/yr (Step 4 hard, S4, 17.5 pts)",
-    "R6: Closed-archive cross-grain falsification checks F1-F4 composite normalized error 0.0506 vs raw 4.4247, rigorous 3.1593, one-fact 3.1298 (support)",
-    "R7: Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.60 MWh/yr), ahead of Evora (1,031.84), Setubal (1,029.96), Braga (1,008.43), Aveiro (962.22), and Leiria (700.69) (REC, 15 pts)"
+    "R1: Conformed 2022-2026 Steiermark Netzbetrieb SQLite SCADA/OMS/ADMS fault databases (bridging the July 2024 OMS-to-ADMS schema cutover), append-only NDJSON work-order revision logs, kVA-to-MW hourly feeder weather records, and monthly lineworker roster ledgers (10 pts IF)",
+    "R2: Projected 2028 monthly system fault arrivals by feeder class via cross-substation SCADA conservation against circuit-km mixes: Alpine Overhead 3,015 faults/yr (Nov 449), Urban Cable 1,774 faults/yr (Jul 336), Valley Overhead 2,334 faults/yr (Step 1 hard, S1, 28.0 pts)",
+    "R3: Mandatory 2028 100%-deployment RFI-Kit restoration duration per fault via staggered procurement-wave two-stage least squares: Alpine Overhead 13.53 crew-hrs/fault (causal saving 3.18 hrs), Valley Overhead 9.20 crew-hrs/fault (saving 2.30 hrs), Urban Cable 8.41 crew-hrs/fault (Step 2 hard, S2, 27.0 pts)",
+    "R4: Projected 2028 monthly net available emergency restoration crew-hours accounting for hire induction, lag-1 mentoring, and retirement handover drag: Oct 10,148, Nov 8,060, Dec 11,173 crew-hrs, with Q4 turnover drag 10,431 crew-hrs (Step 3 hard, S3, 20.0 pts)",
+    "R5: Mobilize mutual-aid crews first in 2028-07 (91.01%), with subsequent breaches in 2028-11 (108.24%) and 2028-12 (103.06%), keeping all nine other calendar months including 2028-10 (81.36%) under the statutory 85.0% ceiling (REC, 15.0 pts)"
   ],
-  "decision_type": "pick_one_of_n",
-  "answer_unit": "named_option",
-  "scoring_unit": "per covered member",
-  "answer": "Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.60 MWh/yr), ahead of Evora (1,031.84), Setubal (1,029.96), Braga (1,008.43), Aveiro (962.22), and Leiria (700.69).",
-  "answer_source": "task22/generator/analysis.py (cut pack, seed 22111)",
+  "decision_type": "date_or_period",
+  "answer_unit": "date_or_period",
+  "scoring_unit": "per active unit per period",
+  "answer": "First mobilize mutual-aid emergency restoration crews in 2028-07, covering the three 2028 calendar months reaching or exceeding the 85.0% utilization ceiling (2028-07, 2028-11, and 2028-12), while holding baseline Styrian crews alone across all nine remaining months including 2028-10.",
+  "answer_source": "task22/generator/core.py (seed 22121; pending cut pack)",
   "gap": [
-    "objective",
-    "population"
+    "population",
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G3",
-    "G4",
-    "G12",
-    "G8"
+    "G11",
+    "G9",
+    "G16"
   ],
-  "gate_g": "binding_constraint",
-  "calibration_form": "physical_verification",
-  "context_artifact": "monitoring_export",
-  "stump_strategy": "decomposition_attribution",
-  "notes": "Architecture 11 (v6 Level 5, four independent all-hard zero-warning open-lesson ETL steps at 17.5/17.5/17.5/17.5 + 15 REC + 10 IF): S1 capacity_held_for_planned_use, S2 propagation_source_vs_victim, S3 unmetered_component, S4 bounded_outcome_headroom.",
+  "gate_g": "forecasting",
+  "calibration_form": "none",
+  "context_artifact": "planning_thread",
+  "stump_strategy": "causal_design",
+  "notes": "Architecture 12 (v6 Level 5, non-templated multi_period_trajectory_or_timing / timing_or_schedule_choice, non-additive product/ratio U(m) = [sum_c Lambda_c(m)*D_c]/Cap_avail(m)*100 across 3 distinct physical units, 28/27/20 + 15 REC + 10 IF = 100.0): S1 level_and_mix_from_two_sources, S2 instrument_noncompliance, S3 turnover_not_stock_driver. Client-assigned Tasking Hub slot energy-systems-utilities/grid-reliability-outage-analysis/etl re-rooted from Arch 11 (--force clears only ban.pairing against concurrent ag_task13; all other guard, skeleton, and template_check rules 0 BLOCK / 0 WARN).",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:four-subsystem-planned-hold-deconv-voltage-cascade-clpu-btm-segment-headroom",
+  "layer2_pattern": "own:scada-conservation-staggered-wave-iv-turnover-drag-monthly-utilization-timeline",
   "layer1": [
-    "duplicate nightly SCADA and maintenance archive batch retries",
-    "cancelled test trips and commissioning breaker reclose rows",
-    "mixed Portuguese DD/MM/YYYY and ISO YYYY-MM-DD timestamps plus mixed kW/MW meter exports",
-    "two unlabelled operational distractors (substation vegetation trimming contracts and fleet vehicle fuel logs)"
+    "July 2024 OMS-to-ADMS database schema cutover shifting duration from local-time minutes to UTC seconds across SQLite tables",
+    "append-only NDJSON work-order revision streams keyed by revision_seq requiring latest settled revision extraction",
+    "pre-2025 kVA apparent-power feeder load headers transitioning to post-2025 MW real-power exports with power factor in the feeder weather CSV",
+    "two non-administrative domain distractors in varied formats (EAG PV feed-in tariff settlements XLSX and biennial 110 kV transformer dissolved-gas chromatography assays JSON)"
   ],
-  "stakeholder_role": "Head of Grid Reliability Planning",
-  "role_family": "programme_officer",
-  "forum": "line_manager_or_team",
-  "forcing_event": "purchase_order_or_contract",
+  "stakeholder_role": "Director of Grid Operations",
+  "role_family": "operations_director",
+  "forum": "operations_desk",
+  "forcing_event": "season_or_peak",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "where",
+  "question_form": "when",
   "deliverables": [
-    "retn_2028_priority_grant_ranking.csv",
-    "retn_2028_district_reliability_model.xlsx"
+    "stnb_2028_monthly_utilization_timeline.csv",
+    "stnb_2028_mobilization_schedule_model.xlsx"
   ],
   "shell": {
-    "question form": "where",
-    "second-sentence opener": "grid",
+    "question form": "when",
+    "second-sentence opener": "roster",
     "deliverable set": "csv+xlsx"
   },
   "lineage_shells": [
@@ -132,76 +128,83 @@
       "question form": "when",
       "second-sentence opener": "asset",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "grid",
+      "deliverable set": "csv+xlsx"
     }
   ],
   "world": {
-    "organisation": "Redes Eletricas do Tejo e Norte, S.A.",
-    "geography": "Mainland Portugal (Aveiro, Braga, Coimbra, Evora, Leiria, Setubal)",
+    "organisation": "Steiermark Netzbetrieb GmbH",
+    "geography": "Styria, Austria (32 110/20 kV substations and 16 field depots)",
     "currency": "EUR",
-    "org_type": "regional 60/15 kV power distribution operator serving six mainland Portuguese districts",
-    "as_of": "2027-05-14",
+    "org_type": "Austrian regional 110/20 kV electric power distribution system operator",
+    "as_of": "2027-06-18",
     "invented_names": [
-      "Redes Eletricas do Tejo e Norte, S.A.",
-      "2028 Priority Grid Hardening Grant"
+      "Steiermark Netzbetrieb GmbH",
+      "RFI-Kit Portable Fault-Location Program",
+      "STNB-OPS-2028-MA"
     ],
     "people": [
-      "Alice Vicente",
-      "Manuel Miranda",
-      "Micael Pacheco",
-      "Matilde Silva",
-      "Isaac Leal"
+      "Eda Steinlechner",
+      "Marc Martin",
+      "Michaela Hagen",
+      "Carlo Reichmann",
+      "Ajna Grassl",
+      "Sandro Heinz",
+      "Amelie Boeck",
+      "Lilli Heindl"
     ]
   },
   "spine": {
-    "file": "grid_bus_voltage_hourly_2024_2026.csv",
-    "rows": 157824,
-    "entity": "one row is one hourly 60 kV regional busbar voltage-deviation observation across six mainland districts",
-    "grain": "four disjoint grid-reliability archives conformed to six mainland Portuguese districts",
+    "file": "field_crew_timesheets_2022_2026.csv",
+    "rows": 32400,
+    "entity": "one row is one depot-week-shift field restoration crew timesheet record across 16 Styrian depots",
+    "grain": "monthly 2028 system-wide utilization trajectory across 12 calendar months from three orthogonal physical-unit archives",
     "source": "synthetic"
   },
-  "driver": "Selecting which single regional district receives a fixed annual hardening grant turns on four orthogonal physical distortions across disjoint utility archives: tie-transformer transfer bookings recorded near thermal limits mix live energized load with recallable planned-work ring-fences recoverable only by cross-bay occupant deconvolution; upstream sub-transmission faults trip weaker downstream victims first so true cascade origin requires common-mode grid-drift stripping and noise-standardized precursor attribution; behind-the-meter self-consumption disconnects on mandatory anti-islanding reclose delays masked by cold-load pickup inrush; and circuit-level automation pilot gains obscure irreducible segment-level outage floors scrambled by within-circuit load-hour covariance.",
-  "driver_concrete": "Redes Eletricas do Tejo e Norte directs its single 2028 Priority Grid Hardening Grant across six mainland Portuguese districts from conformed tie-bay booking, 60 kV bus voltage, 15 kV breaker reclose, and segment-level sectionalizer reliability archives.",
-  "stump": "Careful solvers scale historical tie-bay EUE by 2028 booked capacity directly (S1), attribute 60 kV outages by recorded victim or earliest trip timestamp (S2), trust metered SCADA net load or export permit registries without separating cold-load pickup from zero-export self-consumption (S3), and extrapolate circuit-level pilot percentage cuts without segment-level outage floors (S4), awarding the grant to Aveiro, Braga, Evora, or Setubal instead of Coimbra (10/100).",
-  "analyst_test": "A careful analyst who fits quadratic booked-utilization regressions on tie contingencies, clusters outage logs by earliest trip, adds the official grid-export permit register to SCADA net load, and fits a nonlinear circuit-level pilot floor model awards the grant to Aveiro (1,280 MWh) or Setubal (1,119 MWh) with Coimbra buried at #6 (560.6 MWh), earning 10/100.",
-  "domain_test": "All four mechanisms are native 60/15 kV electric power-grid engineering: N-1 tie-transformer planned clearance recallability, weak-grid under-voltage relay cascade propagation, EN 50549 5-minute anti-islanding lockout vs cold-load pickup inrush, and segment-level trunk vs lateral sectionalizer restoration floors; swapping nouns breaks the engineering.",
+  "driver": "Determining which 2028 calendar months breach Steiermark Netzbetrieb's 85.0% restoration-capacity utilization ceiling combines three distinct physical units via a non-additive workload-to-capacity ratio: monthly feeder-class fault arrivals distorted by class-specific ADMS ticket under-reporting recoverable only via cross-substation SCADA conservation; mandatory 100%-deployment RFI-Kit restoration duration confounded by unobserved field damage severity under two-sided compliance requiring staggered procurement-wave instrumental variables; and monthly net available emergency crew-hours pulled down by Q4 retirement handovers, new-hire induction, and lag-1 mentoring drag rather than scaling with rising FTE stock.",
+  "driver_concrete": "Steiermark Netzbetrieb GmbH sets its 2028 monthly mutual-aid crew mobilization schedule across 12 calendar months from SQLite SCADA/ADMS outage databases, staggered RFI-Kit work-order revisions, and lineworker roster turnover ledgers.",
+  "stump": "Careful solvers pro-rata gross up ADMS class counts to substation SCADA totals (S1, delaying first breach from July to November), fit covariate- and FE-adjusted As-Treated OLS on RFI-Kit usage (S2, overstating savings 2.4x so zero months breach) or unscaled Wave DiD ITT (pushing October above 85%), and regress available crew-hours on FTE stock plus seasonal dummies and trend (S3, dropping November below 85% despite its generational retirement wave), earning 10/100 on the rigorous standard route and 30/100 when missing Steps 1 and 2.",
+  "analyst_test": "A careful analyst who runs substation-month pro-rata SCADA reconciliation, fits depot/month-FE + weather-covariate As-Treated OLS passing 5-fold CV, and fits an R^2=0.96 FTE + month-FE + trend capacity model predicts zero 2028 months breaching 85.0% (peak July 64.9%, Nov 45.9%, Dec 58.8%), earning 10/100.",
+  "domain_test": "Every mechanism is native Austrian 110/20 kV electric DSO emergency operations: substation SCADA circuit-breaker trip counters vs incomplete ADMS fault tickets during alpine wet-snow radio fallback, portable radio-frequency fault-locator (RFI-Kit) compliance selected by unobserved storm damage severity on overhead feeders with underground cables as an exact physical placebo, and certified high-voltage lineworker mentoring/handover standby drag during an autumn retirement wave; swapping nouns breaks the engineering.",
   "differentiation": {
-    "task22_v10": "Completely re-rooted to mainland Portugal 60/15 kV single-district Priority Grant ranking (rank_n_name_one) on four 100% distinct zero-warning open lessons (capacity_held_for_planned_use, propagation_source_vs_victim, unmetered_component, bounded_outcome_headroom)."
+    "task22_v11": "Completely redesigned away from per-unit additive channels (E1+E2+E3+E4) and boilerplate CSV cleaning to a non-templated 12-month timing trajectory (multi_period_trajectory_or_timing / timing_or_schedule_choice) combining three orthogonal physical units via workload/capacity ratio on three zero-collision open lessons (level_and_mix_from_two_sources, instrument_noncompliance, turnover_not_stock_driver) with SQLite/NDJSON/XLSX/TSV/JSON multi-format archives."
   },
   "skeleton": {
-    "decision_form": "rank_n_name_one",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "combination_structure": "multi_period_trajectory_or_timing",
+    "decision_form": "timing_or_schedule_choice",
+    "answer_pattern": "naive_choice_wrong_window",
     "lessons": [
-      "capacity_held_for_planned_use",
-      "propagation_source_vs_victim",
-      "unmetered_component",
-      "bounded_outcome_headroom"
+      "level_and_mix_from_two_sources",
+      "instrument_noncompliance",
+      "turnover_not_stock_driver"
     ],
     "mechanisms": [
-      "tie_transformer_booked_capacity_ring_fenced_empty_for_planned_clearance",
-      "subtransmission_60kv_upstream_precursor_trips_weak_downstream_victim_first",
-      "anti_islanding_5min_reclose_lockout_separates_unmetered_btm_from_clpu",
-      "segment_level_irreducible_outage_floor_scrambled_in_circuit_aggregates"
+      "substation_scada_total_deconvolves_class_specific_adms_ticket_underreporting",
+      "staggered_depot_procurement_wave_iv_corrects_severity_selected_rfi_kit_usage",
+      "lineworker_onboarding_lag1_mentoring_and_retirement_handover_capacity_drag"
     ],
     "detection": [
-      "second_source_at_other_grain",
-      "layout_or_physics",
-      "naive_ignores_what_it_should_depend_on",
-      "back_test_on_held_out_period"
+      "control_total_gap",
+      "natural_experiment_in_record",
+      "naive_ignores_what_it_should_depend_on"
     ],
     "moves": [
-      "fixed_plus_covariate_fit",
-      "changepoint_on_own_metric",
-      "joint_fit_of_recording_effects",
-      "extrapolate_form_chosen_at_edge",
+      "source_rates_fitted_to_pool_totals",
+      "instrument_on_assignment",
+      "lead_lag_sum_with_robust_errors",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "second_grain_source",
-      "reference_register",
+      "changeover_note",
       "schedule_or_plan",
-      "test_or_trial_register",
+      "calendar_or_closures",
+      "frame_or_roster",
       "unused_distractor"
     ]
   },
@@ -1180,7 +1183,72 @@
       },
       "fate": "replaced 2026-12-13 before upload by architecture 11 at author request after ag_task12 v9 pushed all four v10 lessons onto skeleton.house_lesson warnings; re-rooted to four 100% zero-warning open lessons and zero PDF telegraphing",
       "architecture_spent": true
+    },
+    {
+      "architecture": "v11",
+      "fate": "spent 2026-12-13 on first single-response platform run (runs/arch11_run1.md, arch11_triage.md, arch11_holistic_check_v6.md): Response 1 (34m, 239 resources) missed the Coimbra award solely via Step 2 (E2, L147 propagation_source_vs_victim, 1/6 in band) while cracking Step 1 (R184 pooled-suffix Tobit MLE bypassing busbar metering, 6/6), Step 3 (R185 GHI=0 CLPU NLS + direct reclose division, 6/6), and Step 4 core segment floor (R186, 5/6); Holistic Audit v6 failed (score 2, 0.66, correctness passed, determinism pinned); run-triage REDESIGN (57.0 strict / 66.0 corelib). Re-rooted to Architecture 12 on a completely non-templated multi-period timing/trajectory shape (multi_period_trajectory_or_timing / timing_or_schedule_choice) after Michael's 2026-12-13 anti-templating ruling.",
+      "driver": "Selecting which single regional district receives a fixed annual hardening grant turns on four orthogonal physical distortions across disjoint utility archives: tie-transformer transfer bookings recorded near thermal limits mix live energized load with recallable planned-work ring-fences recoverable only by cross-bay occupant deconvolution; upstream sub-transmission faults trip weaker downstream victims first so true cascade origin requires common-mode grid-drift stripping and noise-standardized precursor attribution; behind-the-meter self-consumption disconnects on mandatory anti-islanding reclose delays masked by cold-load pickup inrush; and circuit-level automation pilot gains obscure irreducible segment-level outage floors scrambled by within-circuit load-hour covariance.",
+      "stump": "Careful solvers scale historical tie-bay EUE by 2028 booked capacity directly (S1), attribute 60 kV outages by recorded victim or earliest trip timestamp (S2), trust metered SCADA net load or export permit registries without separating cold-load pickup from zero-export self-consumption (S3), and extrapolate circuit-level pilot percentage cuts without segment-level outage floors (S4), awarding the grant to Aveiro, Braga, Evora, or Setubal instead of Coimbra (10/100).",
+      "answer": "Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.60 MWh/yr), ahead of Evora (1,031.84), Setubal (1,029.96), Braga (1,008.43), Aveiro (962.22), and Leiria (700.69).",
+      "decision_type": "pick_one_of_n",
+      "question_form": "where",
+      "answer_shape": "ranked-causes",
+      "weight": "attribution",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "modeling",
+        "causal-reasoning",
+        "missingness-measurement",
+        "validation",
+        "synthesis"
+      ],
+      "gap": [
+        "objective",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "gate_g": "binding_constraint",
+      "skeleton": {
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "capacity_held_for_planned_use",
+          "propagation_source_vs_victim",
+          "unmetered_component",
+          "bounded_outcome_headroom"
+        ],
+        "mechanisms": [
+          "tie_transformer_booked_capacity_ring_fenced_empty_for_planned_clearance",
+          "subtransmission_60kv_upstream_precursor_trips_weak_downstream_victim_first",
+          "anti_islanding_5min_reclose_lockout_separates_unmetered_btm_from_clpu",
+          "segment_level_irreducible_outage_floor_scrambled_in_circuit_aggregates"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "layout_or_physics",
+          "naive_ignores_what_it_should_depend_on",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "fixed_plus_covariate_fit",
+          "changepoint_on_own_metric",
+          "joint_fit_of_recording_effects",
+          "extrapolate_form_chosen_at_edge",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "test_or_trial_register",
+          "unused_distractor"
+        ]
+      }
     }
   ],
-  "registered": "2026-12-13T07:27:48Z"
+  "registered": "2026-12-13T10:48:35Z"
 }

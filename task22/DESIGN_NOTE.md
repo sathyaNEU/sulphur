@@ -1,75 +1,62 @@
-# task22: Redes Eletricas do Tejo e Norte 2028 Priority Grid Hardening Grant
+# task22: When in 2028 does Steiermark Netzbetrieb GmbH breach its 85.0% monthly restoration-capacity ceiling and require mutual-aid crew mobilization?
 
 ## Stump core
 
 ```
+=== ARCH 12 SEED 22121 SUMMARY ===
+Full 12-month golden U(m)%: [47.31, 44.87, 36.33, 32.15, 36.62, 49.04, 91.01, 57.99, 43.12, 81.36, 108.24, 103.06]
+Full 12-month truth  U(m)%: [46.79, 42.91, 35.8, 32.77, 34.86, 48.61, 93.27, 58.13, 40.84, 78.52, 108.31, 102.2]
+First breach month: 2028-07 | 343 full-battery flips: 0 | min margins (pp): jul 4.21, oct 2.04, nov 20.36, dec 17.40
+Step 2 IV diagnostics: ALPINE_OVERHEAD fs_pi=0.4160 (F=1194.7, Wu-Hausman t=-20.45); VALLEY_OVERHEAD fs_pi=0.4277 (F=1256.0, Wu-Hausman t=-20.37)
+
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| Aveiro | top-k | 962.2 | 6.83 | 1253 | 1253 | 1280 | S1 |
-| Braga | top-k | 1008 | 9.85 | 967 | 967 | 980.7 | S2 |
-| Coimbra | top-k | 1125 | 13.5 | 506.3 | 506.3 | 560.6 | S3 |
-| Evora | top-k | 1032 | 16.5 | 873.9 | 873.9 | 876.8 | forced |
-| Leiria | top-k | 700.7 | 12.2 | 603.3 | 603.3 | 615.3 | forced |
-| Setubal | top-k | 1030 | 4.12 | 1098 | 1098 | 1119 | S4 |
+| 2028-02 | 85 | 44.87 | 0.937 | 31.73 | 35.64 | 31.73 | forced |
+| 2028-07 | 85 | 91.01 | 0.794 | 64.94 | 69.88 | 64.94 | S1 |
+| 2028-10 | 85 | 81.36 | 1.33 | 44.91 | 50.91 | 44.91 | forced |
+| 2028-11 | 85 | 108.2 | 2.54 | 45.91 | 50.67 | 45.91 | S3 |
+| 2028-12 | 85 | 103.1 | 1.1 | 58.8 | 64.59 | 58.8 | S2 |
 
-| Run route | Call | Aveiro | Braga | Coimbra | Evora | Leiria | Setubal |
+| Run route | Call | 2028-02 | 2028-07 | 2028-10 | 2028-11 | 2028-12 |
+|---|---|---|---|---|---|---|
+| calibrated | wrong | 31.73 | 64.94 | 44.91 | 45.91 | 58.8 |
+| cutoff | wrong | 31.06 | 59.97 | 45.21 | 40.61 | 53.94 |
+| generous | wrong | 80.85 | 147.1 | 179.2 | 577.3 | 162.8 |
+| hedge | wrong | 42.14 | 81.33 | 66.35 | 65.74 | 83.62 |
+
+| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
 |---|---|---|---|---|---|---|---|
-| calibrated | wrong | 1280 | 980.7 | 560.6 | 876.8 | 615.3 | 1119 |
-| cutoff | wrong | 2651 | 886.4 | 850.3 | 887 | 707.9 | 1226 |
-| generous | wrong | 1400 | 869.3 | 947.1 | 1010 | 1276 | 1001 |
-| hedge | wrong | 1253 | 967 | 506.3 | 873.9 | 603.3 | 1098 |
-
-| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | S4 lost | Reflex route |
-|---|---|---|---|---|---|---|---|---|
-| E1_Aveiro | Step1 | 53.31 | 49.4 to 57.22 | moves | - | - | - | lost |
-| E1_Braga | Step1 | 322 | 312.3 to 331.7 | moves | - | - | - | lost |
-| E1_Coimbra | Step1 | 285.6 | 272.8 to 298.5 | moves | - | - | - | lost |
-| E1_Evora | Step1 | 262.9 | 242.3 to 283.5 | moves | - | - | - | lost |
-| E1_Leiria | Step1 | 103.2 | 96.02 to 110.3 | moves | - | - | - | lost |
-| E1_Setubal | Step1 | 208.2 | 201.9 to 214.4 | moves | - | - | - | lost |
-| E2_Aveiro | Step2 | 304.8 | 295.7 to 313.9 | - | moves | - | - | lost |
-| E2_Braga | Step2 | 92.32 | 85.32 to 99.33 | - | moves | - | - | lost |
-| E2_Coimbra | Step2 | 255.7 | 248 to 263.4 | - | moves | - | - | lost |
-| E2_Evora | Step2 | 232.3 | 225.3 to 239.3 | - | moves | - | - | lost |
-| E2_Leiria | Step2 | 222.4 | 213.1 to 231.8 | - | moves | - | - | lost |
-| E2_Setubal | Step2 | 199.3 | 193.3 to 205.3 | - | moves | - | - | lost |
-| E3_Aveiro | Step3 | 345.3 | 335 to 355.7 | - | - | moves | - | lost |
-| E3_Braga | Step3 | 328.7 | 318.8 to 338.5 | - | - | moves | - | lost |
-| E3_Coimbra | Step3 | 296.2 | 287.3 to 305.1 | - | - | moves | - | lost |
-| E3_Evora | Step3 | 294.9 | 286 to 303.7 | - | - | moves | - | lost |
-| E3_Leiria | Step3 | 211.2 | 204.9 to 217.6 | - | - | moves | - | lost |
-| E3_Setubal | Step3 | 238.2 | 231.1 to 245.4 | - | - | moves | - | lost |
-| E4_Aveiro | Step4 | 258.8 | 251 to 266.6 | - | - | - | moves | lost |
-| E4_Braga | Step4 | 265.4 | 255.8 to 275 | - | - | - | moves | lost |
-| E4_Coimbra | Step4 | 287.1 | 278.5 to 295.7 | - | - | - | moves | lost |
-| E4_Evora | Step4 | 241.8 | 233.2 to 250.3 | - | - | - | moves | lost |
-| E4_Leiria | Step4 | 163.9 | 158.9 to 168.8 | - | - | - | moves | lost |
-| E4_Setubal | Step4 | 384.3 | 372.8 to 395.8 | - | - | - | moves | lost |
+| S1_Ann_Alpine | Step1 | 3015 | 3000 to 3035 | moves | - | - | lost |
+| S1_Ann_Urban | Step1 | 1774 | 1724 to 1824 | moves | - | - | lost |
+| S1_Jul_Urban | Step1 | 335.5 | 331.4 to 343 | moves | - | - | lost |
+| S1_Nov_Alpine | Step1 | 448.6 | 445.7 to 463.2 | moves | - | - | lost |
+| S2_D_Alpine | Step2 | 13.53 | 13.44 to 13.73 | - | moves | - | lost |
+| S2_D_Valley | Step2 | 9.198 | 9.099 to 9.26 | - | moves | - | lost |
+| S2_Sav_Alpine | Step2 | 3.185 | 2.924 to 3.301 | - | moves | - | lost |
+| S2_Sav_Valley | Step2 | 2.3 | 2.144 to 2.446 | - | moves | - | lost |
+| S3_Cap_Dec | Step3 | 11173 | 11020 to 11210 | - | - | moves | lost |
+| S3_Cap_Nov | Step3 | 8060 | 7979 to 8309 | - | - | moves | lost |
+| S3_Cap_Oct | Step3 | 10148 | 10100 to 10360 | - | - | moves | lost |
+| S3_Q4_Drag | Step3 | 10431 | 10080 to 10560 | - | - | moves | lost |
 
 | Step | Stumps | Share |
 |---|---|---|
-| Step1 | S1 | 17.5 |
-| Step2 | S2 | 17.5 |
-| Step3 | S3 | 17.5 |
-| Step4 | S4 | 17.5 |
+| Step1 | S1 | 28.0 |
+| Step2 | S2 | 27.0 |
+| Step3 | S3 | 20.0 |
 
 | Route | Call | v6 rubric |
 |---|---|---|
 | golden | right | 100 |
-| Step1 lost alone | wrong | 62 |
-| Step2 lost alone | wrong | 62 |
-| Step3 lost alone | wrong | 62 |
-| Step4 lost alone | wrong | 62 |
-| Step1 and Step2 lost | wrong | 45 |
-| Step1 and Step3 lost | wrong | 45 |
-| Step1 and Step4 lost | wrong | 45 |
-| Step2 and Step3 lost | wrong | 45 |
-| Step2 and Step4 lost | wrong | 45 |
-| Step3 and Step4 lost | wrong | 45 |
-| S1 fixed alone | wrong | 28 |
-| S2 fixed alone | wrong | 28 |
-| S3 fixed alone | wrong | 28 |
-| S4 fixed alone | wrong | 28 |
+| Step1 lost alone | wrong | 57 |
+| Step2 lost alone | wrong | 58 |
+| Step3 lost alone | wrong | 65 |
+| Step1 and Step2 lost | wrong | 30 |
+| Step1 and Step3 lost | wrong | 37 |
+| Step2 and Step3 lost | wrong | 38 |
+| S1 fixed alone | wrong | 38 |
+| S2 fixed alone | wrong | 37 |
+| S3 fixed alone | wrong | 30 |
 | reflex route (every stump lost) | wrong | 10 |
 | rigorous standard route | wrong | 10 |
 | calibrated run route | wrong | 10 |
@@ -77,189 +64,147 @@
 | generous run route | wrong | 10 |
 | hedge run route | wrong | 10 |
 
-CORE PASS level 5  task22 architecture 11: RETN Portugal 2028 Priority Grid Hardening Grant (seed 22111)
+CORE PASS level 5  task22 architecture 12: Steiermark Netzbetrieb 2028 Mutual-Aid Mobilization Timeline (seed 22121)
 ```
 
-5/5 consecutive seeds verified (`22111` to `22115`): every seed passes `39/39 CORE PASS level 5` (`0` FAIL, `0/2,401` Cartesian flips per seed = `0/12,005` total, `0/8` +/-20% forcing flips per seed = `0/40` total, minimum Coimbra lead `72.18` to `96.55 MWh/yr`).
-
-Unobserved part: Each Portuguese district's true projected 2028 total expected annual forced outage energy (`E_tot = E1 + E2 + E3 + E4`, MWh/yr) has four unobserved components across disjoint archives: (1) true live energized tie-bay loading net of empty recallable planned-work ring-fences on 2028 bay bookings (`E1`), (2) true upstream originating district of interconnected 60 kV voltage-collapse cascades where weak downstream relays trip first (`E2`), (3) unmetered behind-the-meter zero-export solar and CHP demand disconnected by anti-islanding relays during 15 kV feeder outages (`E3`), and (4) post-automation 2028 residual outage energy on non-pilot distribution circuits constrained by segment-level irreducible trunk/patrol floors (`E4`).
-
-Instruments: (1) `bay_occupant_bookings_2022_2026.csv` and `planned_bay_bookings_2028.csv` record booked MW per occupant portfolio without flagging planned-work holds vs firm transfers, while `substation_busbar_metering_2022_2026.csv` records total substation active MW dominated by native local demand (raw booked-exceedance scaling files Aveiro `272.0` vs golden `53.3` and Coimbra `78.3` vs `285.6`); (2) `subtransmission_outage_log_2024_2026.csv` logs outages at the tripped victim substation while `grid_bus_voltage_hourly_2024_2026.csv` carries common Iberian grid voltage drift (`SD 2.75%`) plus 3.4x quiet noise-floor heterogeneity (raw outage sums file Braga `295.8` vs golden `92.3` and Coimbra `80.5` vs `255.7`); (3) `mv_feeder_outage_reclose_2022_2026.csv` logs SCADA pre-trip net MW and 2-minute post-reclose MW confounded by Cold-Load Pickup inrush, while `grid_export_dg_registry_2022_2026.csv` omits unregistered zero-export self-consumption (raw SCADA net files Coimbra `130.4` vs golden `296.2`, export-registry adds only `11 kW/(kW/m^2)` net contrast, and raw reclose without CLPU stripping inflates Evora to `521.7` vs `294.9`); (4) `circuit_automation_panel_2022_2026.csv` records circuit aggregates where Coimbra (`4.424 hr/yr`) and Setubal (`4.458 hr/yr`) share matched load-weighted outage hours, while `segment_outage_panel_2022_2026.csv` exposes individual segment hours and loads (raw circuit DiD files Setubal `511.9` vs golden `384.3` and Coimbra `217.2` vs `287.1`).
-
-Referee: Closed-archive composite falsification error across four cross-grain diagnostics (`observes_target: false`, truth `0.0000`): F1 (2026 held-out contingency EUE gap between top- and bottom-quartile busbar-implied live load at fixed 72-95% booked utilization: obs `10.910` MWh/event, golden `11.308`, raw `-5.376`, rigorous `-0.808`, one-fact `-1.997`), F2 (Braga recorded outage lag-3 Coimbra standardized residual asymmetry: obs `3.606`, golden `3.631`, raw `0.000`, rigorous `0.237`, one-fact `0.592`), F3 (2026 Coimbra minus Evora CLPU-adjusted daytime BTM excess per `kW/m^2`: obs `669.6` kW, golden `669.9`, raw `0.0`, rigorous `11.0`, one-fact `763.0`), and F4 (PILOT_2024 `>8 hr` vs `2-4 hr` segment reduction gap: obs `52.50` pp, golden `52.83`, raw `0.00`, rigorous `43.41`, one-fact `0.00`). Composite normalized error: golden **`0.0501`** vs one-fact `3.1584` (63x worse), rigorous `3.1652` (63x worse), and raw `4.4927` (90x worse).
-
-Strongest standard route: Fits quadratic booked-utilization contingency regression on `tie_contingency_events` (`E1`), clusters 60 kV outage timestamps within 6h windows (`E2`), adds official `grid_export_dg_registry` capacity to SCADA net load (`E3`), and fits a nonlinear bounded-floor model at the circuit level on `circuit_MWh / circuit_MW` (`E4`). It awards the grant to **Aveiro (`1,280.0 MWh/yr`)** over Setubal (`1,119.0`), Braga (`980.7`), Evora (`876.8`), Leiria (`615.3`), and Coimbra (`560.6`, #6), missing 24 of 24 graded step figures and earning `10/100`, refuted by F1-F4 composite error `3.1652` vs golden `0.0501`.
-
-Said out loud:
-- S1: Booked tie-transformer transfer capacity includes recallable empty planned-work holds; deconvolve each occupant portfolio's live energized fraction from multi-occupant substation busbar telemetry and integrate bay-level thermal exceedance over the 2028 booking mix. Dependent steps left once stated: (1) join multi-occupant bay bookings to substation busbar metering at substation-period grain, (2) fit substation fixed-effects regression controlling for temperature and industrial activity across 60 occupant portfolios, (3) extract empirical N-1 contingency surge-duration distributions per bay, (4) integrate nonlinear bay-level thermal exceedance `E[max(0, L_live + S - R_b)*D]` over 1,728 bay-months in 2028 (4 dependent steps; one-fact district-pooled `phi` shortcut misses the call and keeps 0% of Step 1).
-- S2: Downstream weak-grid 60 kV victims trip first on propagating upstream hub faults; strip common national grid voltage drift, standardize by each district's quiet noise floor, and attribute cascade outages to the interconnected upstream precursor. Dependent steps left once stated: (1) align 157,680 hourly voltage telemetry observations across 6 districts, (2) strip common grid drift across districts, (3) estimate each district's quiet-period noise floor, (4) apply directed topology precursor attribution across lag `[t-4h, t-2h]` and annualize with 2028 exposure factors (4 dependent steps; raw unstripped voltage one-fact shortcut misses the call and keeps 0% of Step 2).
-- S3: Zero-export behind-the-meter generation trips offline under EN 50549 anti-islanding lockout at breaker reclosure; estimate cold-load pickup inrush on nighttime zero-irradiance recloses first, then deconvolve growing 2022-2026 unmetered BTM self-consumption on daytime recloses. Dependent steps left once stated: (1) isolate `GHI = 0` nighttime recloses and fit nonlinear `CLPU(duration, |temp - 18|)`, (2) deflate daytime reclose MW by fitted `CLPU` and compute implied BTM load, (3) estimate year-and-district BTM slope `theta_{d,y}` across 2022-2026, (4) reconstruct gross interrupted MWh per outage and scale to 2028 (4 dependent steps; unstripped raw reclose one-fact shortcut misses the call and keeps 0% of Step 3).
-- S4: Sectionalizer automation cannot cut outages below each segment's irreducible trunk/patrol floor, and within-circuit load-hour heterogeneity hides this bound in circuit averages; fit the segment-level bounded-headroom curve on pilot segments and aggregate load-weighted predictions across 2028 rollout segments. Dependent steps left once stated: (1) build 2022-2023 pre vs 2024-2026 post segment baselines on 1,920 pilot segments, (2) estimate segment-level bounded headroom `(h_floor, alpha)` via nonlinear regression, (3) score all 7,680 non-pilot rollout segments individually, (4) weight by `segment_load_mw`, add pilot baseline, and apply 2028 distribution factors (4 dependent steps; segment-level flat percentage one-fact shortcut misses the call and keeps 0% of Step 4).
-
-Worth: S1 worth `219 MWh` on Aveiro (`32.0x` family spread `6.83`, band `49.40-57.22`); S2 worth `203 MWh` on Braga (`20.7x` spread `9.85`, band `85.32-99.33`); S3 worth `166 MWh` on Coimbra (`12.3x` spread `13.5`, band `287.3-305.1`); S4 worth `128 MWh` on Setubal (`31.0x` spread `4.12`, band `372.8-395.8`).
-
-Regimes: Second stump structure across four disjoint physical subsystems (`E1`, `E2`, `E3`, `E4`) opening four distinct districts (`Aveiro` by S1, `Braga` by S2, `Coimbra` by S3, `Setubal` by S4) under profile `each`, with every mechanism active across all six districts and all historical years rather than confined to the winning district.
-
-Sharp:
-- S1: (1) Wrong route passes historical 2022-2025 -> 2026 booked-util CV (`R^2 ~ 0.80`) because historical portfolio mixes were steady; (2) golden commits to cross-bay busbar FE deconvolution forced by F1 (`11.31` vs obs `10.91` vs raw `-5.38`); (3) evidence sits in separate substation-period busbar telemetry swamped by `115-165 MW` native demand; (4) correction flips sign across districts (`Aveiro` down `-219 MWh`, `Coimbra` up `+207 MWh`); (5) owns 6 graded E1 figures (`Step 1`).
-- S2: (1) Earliest outage timestamp agrees 95%+ with recorded victim because upstream hubs rarely trip or trip after weak victims; (2) golden commits to common-mode-stripped, noise-standardized precursor attribution forced by F2 (`3.631` vs obs `3.606` vs raw `0.000`); (3) evidence sits in 157,680-row hourly 60 kV bus voltage telemetry masked by `2.75%` national grid drift; (4) correction differs by direction across every corridor (`Braga` down `-203`, `Coimbra` up `+175`); (5) owns 6 graded E2 figures (`Step 2`).
-- S3: (1) SCADA net load reconciles 100% and official export permit register matches export-only feeders; (2) golden commits to joint nighttime-CLPU + daytime-BTM deconvolution forced by F3 (`669.9` vs obs `669.6` vs export `11.0`); (3) evidence sits across nighttime vs daytime breaker reclosure dynamics confounded by `1.25x-1.88x` CLPU inrush; (4) correction varies `10x` across districts (`Coimbra` `+166`, `Evora` `+43` while unstripped CLPU explodes `Evora` `+227`); (5) owns 6 graded E3 figures (`Step 3`).
-- S4: (1) Circuit-level pilot DiD passes parallel pre-trends and circuit `MWh/MW` matches identically between Coimbra (`4.42 hr`) and Setubal (`4.46 hr`); (2) golden commits to segment-level bounded-headroom estimation forced by F4 (`52.83` vs obs `52.50` vs flat `0.00`); (3) evidence sits at finer 48,000-row segment grain; (4) correction flips opposite signs (`Coimbra` up `+70`, `Setubal` down `-128`); (5) owns 6 graded E4 figures (`Step 4`).
-
-Earns: Golden `100`; any 1 hard step lost `62`; any 2 hard steps lost `45` (all 6 pairs `<= 45`; platform `47-48`); any 3 hard steps lost `28` (platform `28-29`, targeting `~0.30`); reflex `10`; rigorous `10`; calibrated `10`; cutoff `10`; generous `10`; hedge `10`.
+Unobserved part: The 2028 monthly system-wide restoration workload-to-capacity load share `U(m) = [sum_c Lambda_c(m) * D_c] / Cap_avail(m) * 100` combines three unobserved 2028 quantities in three distinct physical units (`faults/month`, `crew-hours/fault`, and `available crew-hours/month`): (1) true monthly fault arrivals `Lambda_c(m)` by feeder class (`ALPINE_OVERHEAD`, `VALLEY_OVERHEAD`, `URBAN_CABLE`), which no single dispatch archive records completely because ADMS tickets drop unevenly across terrain and storms; (2) mandatory 100%-deployment 2028 RFI-Kit restoration duration `D_c` per fault, never observed under 100% compliance because 2024-2026 field crews selectively deployed RFI-Kits on less severe faults; and (3) 2028 monthly net available emergency restoration crew-hours `Cap_avail(m)` under an autumn generational retirement and apprentice onboarding surge far sharper than routine 2022-2026 turnover.
+Instruments: (1) `stnb_grid_operations.sqlite` holds 100%-complete substation SCADA monthly circuit-breaker trip totals (`scada_monthly_trips`, blind to feeder class) beside incomplete OMS/ADMS class-tagged fault tickets (`oms_adms_fault_tickets`, blind to unlogged mountain/valley trips; raw ADMS implies 970 Alpine and 3,609 Urban faults/yr); (2) `work_order_dispatch_archive_2022_2023.csv` + `work_order_dispatch_revisions_2024_2026.jsonl` hold 28,000 field work orders with depot procurement wave assignments (`WAVE_1_2024..WAVE_4_2028`, blind to exact individual compliance) and observed `rfi_kit_used` (confounded by unobserved storm damage severity; raw As-Treated implies 10.92 hr Alpine / 7.32 hr Valley); (3) `field_crew_timesheets_2022_2026.csv` and `depot_roster_transfers_2022_2026.tsv` hold monthly active headcount, hires, exits, and available emergency crew-hours across 60 months (blind to 2028's unprecedented Q4 retirement wave unless onboarding/lag-1 mentoring/handover flow slopes are separated from stock; raw per-FTE implies 12,180 crew-hrs in Nov 2028).
+Referee: Composite cross-archive structural check (never observing 2028 targets, `observes_target=False`): (a) Nov-Dec substation SCADA conservation RMSE vs theoretical Poisson noise floor `5.067` (golden `4.838`, pro-rata `10.558`, raw ADMS `12.871`, static-q one-fact `6.669`; plus pro-rata yields an impossible `+1.91 faults/100km/mo` Urban rate gap between high-Alpine and low-Alpine substations); (b) reduced-form staggered-wave ITT consistency on Alpine overhead faults (`obs_itt = 1.325 hr`, golden `fs_pi * 3.185 = 1.325 hr`, covariate+FE As-Treated implies `3.258 hr` = `2.46x` overstatement, unscaled ITT implies `0.551 hr`); (c) spiky-churn historical months (`hires >= 16` or `exits >= 12`) available-hours RMSE (golden `41.7 crew-hrs`, FTE+month-FE+trend `660.6`, flat per-FTE `696.8`, hires-only one-fact `412.3`). Composite normalized error: golden `0.0846` vs one-fact `0.987` (`11.7x`), rigorous `1.949` (`23.0x`), raw `2.125` (`25.1x`).
+Strongest standard route: For `2028-07` (`S1`), substation-month pro-rata ADMS gross-up (reconciling 100% to every substation's SCADA total) files `80.32%` (golden `91.01%`), refuted by the cross-substation Urban rate gap (`+1.91`) and Nov-Dec SCADA RMSE (`10.56` vs `4.84`). For `2028-12` (`S2`), depot/month-FE + wind/snow/customer covariate As-Treated OLS (passing 5-fold CV with higher R^2 than 2SLS) files `77.75%` (golden `103.06%`), refuted by Wu-Hausman endogeneity (`t = -20.45`) and reduced-form Wave ITT consistency (`3.26` vs observed `1.32 hr`). For `2028-11` (`S3`), `Cap_avail ~ FTE + month_FE + time_trend` (R^2 ~ 0.96 on 2022-2026 history) files `66.87%` (golden `108.24%`), refuted by spiky-churn historical residuals (`660.6` vs `41.7 crew-hrs` RMSE). All three rigorous routes combined file `64.94%` Jul, `45.91%` Nov, `58.80%` Dec (zero breaches).
+Said out loud: S1: "ADMS ticket logging completeness differs by feeder class and drops during November-December mountain storms, so class-specific monthly fault rates must be recovered from complete substation SCADA totals against substation circuit-km mixes" (4 dependent steps left: cross-substation SCADA conservation regression per calendar month across all 32 substations, weighting/regularization robustness, projection onto 2028 circuit-km mix, and verification against SCADA Nov-Dec totals; a static-q one-fact fix still misses the call and keeps 50% of Step 1). S2: "RFI-Kit deployment in 2024-2026 suffered two-sided noncompliance correlated with unobserved field damage severity, so mandatory 2028 overhead restoration duration must be estimated via staggered depot delivery-wave instrumental variables scaled by first-stage compliance" (4 dependent steps left: reconstruct latest settled work-order revisions across pre/post-2024 archives, verify depot wave assignment & underground cable placebo, run two-way FE 2SLS first-stage/reduced-form/Wald scaling per overhead class, and project 100%-compliance baseline+delta; unscaled Wave DiD ITT misses the call by pushing October to `91.37%` and keeps 0% of Step 2). S3: "Monthly available fault-restoration crew capacity is dragged down by new-hire induction, lag-1 senior mentoring, and retirement handovers rather than scaling strictly with headline FTE headcount" (4 dependent steps left: aggregate weekly depot timesheets and transfer ledgers to monthly stock/flow series, separate contemporaneous hires, lag-1 mentoring hires, and retirement exits alongside seasonal leave patterns, validate on spiky-churn months, and project onto the 2028 monthly roster plan; a hires-only one-fact fix keeps 0% of Step 3).
+Worth: S1 dropped alone moves `2028-07` by `10.7 pp` (`13.5x` family spread `0.794 pp`, band `90.22%` to `91.80%`); S2 dropped alone moves `2028-12` by `25.3 pp` (`22.9x` family spread `1.10 pp`, band `101.96%` to `104.16%`); S3 dropped alone moves `2028-11` by `41.4 pp` (`16.3x` family spread `2.54 pp`, band `105.70%` to `110.78%`).
+Regimes: Each step's structural check covers historical 2022-2026 regimes across all 32 substations, 16 depots, and 60 calendar months, while 2028's combined monthly utilization ratio `U(m)` is purely forward-facing (never observed in history). Underground cable (`URBAN_CABLE`) provides an in-archive physical placebo for Step 2 (`delta = 0.00 hr`, untouched by overhead RFI-Kits), and spiky historical turnover months (`hires >= 16` or `exits >= 12`) identify the Step 3 flow slopes outside the deciding 2028 Q4 retirement wave.
+Sharp: (1) Why each stump is analytical: all three turn on estimator/identification choices (deconvolving class mix from aggregate totals, instrumental-variables causal scaling under two-sided noncompliance, and stock-vs-flow distributed-lag capacity modeling) that fail on perfectly clean data under textbook defaults. (2) No validation handle scores the 2028 target: no file contains true class-level fault counts, true 100%-deployment 2028 durations, or 2028 monthly capacity realizations. (3) Both sides forced: dropping S1/S2/S3 alone yields three distinct wrong calls (`Nov+Dec`, `None`, `Dec only`) while over-correcting any single stump pushes `2028-10` above `85.0%` (`91.37%` to `123.24%`). (4) Five consecutive seeds (`22121..22125`) all clear `CORE PASS level 5` with `0/343` estimator-combination flips on every seed. (5) Zero closed strategies (`skeleton.py` 0 BLOCK, 0 WARN) and zero house-template framing (`multi_period_trajectory_or_timing` / `timing_or_schedule_choice`, non-additive product/ratio combination).
+Earns: Golden `100`; Step 1 lost alone `57`; Step 2 lost alone `58`; Step 3 lost alone `65`; Step 1 + Step 2 lost `30` (target `0.30` even if a strong solver cracks Step 3!); Step 1 + Step 3 lost `37`; Step 2 + Step 3 lost `38`; reflex route `10`; rigorous standard route `10`; calibrated `10`; cutoff `10`; generous `10`; hedge `10`.
 
 ## Build brief
 
-World: Redes Eletricas do Tejo e Norte, S.A. (`RETN`), regional 60/15 kV power distribution operator serving six mainland Portuguese districts (`Aveiro`, `Braga`, `Coimbra`, `Evora`, `Leiria`, `Setubal`), evaluated as of `2027-05-14` strictly from closed archives through `2026-12-31` for the single `2028 Priority Grid Hardening Grant` (planning year `2028`). Personas from `guard.py names --geo portugal --seed 22111`: Alice Vicente (Head of Grid Reliability Planning, Coimbra), Manuel Miranda (Aveiro & Braga Operations Lead), Micael Pacheco (Evora & Setubal Operations Lead), Matilde Silva (Leiria Regional Engineer), Isaac Leal (Substation SCADA Analytics Lead).
-
-Frozen: `core.py` seed `22111` physics, four open-lesson mechanisms (`capacity_held_for_planned_use`, `propagation_source_vs_victim`, `unmetered_component`, `bounded_outcome_headroom`), `PLAN_2028` district exposure factors, `DISTRICTS`, all four golden estimators and 7-per-step variant batteries, `top_k` (`k=1`) winner **Coimbra**, and 4-step `17.5 / 17.5 / 17.5 / 17.5` (`+ 15 REC + 10 IF`) rubric pricing.
-
-Files:
-1. `retn_2028_priority_grant_directive.pdf` (LibreOffice Writer via `officepdf.py`, 2-3 pages, strictly WHAT-only: pins scope, additive identity `E_tot = E1 + E2 + E3 + E4`, single highest-EUE grant award rule, pure operational definitions of E1-E4 with zero method/mechanism hints, archive conformance rules, general closed-archive OOT predictive accuracy and cross-archive consistency criterion, and required CSV + XLSX deliverables).
-2. `operating_plan_2028.csv` (6 rows: district, `scale_60kv`, `scale_mv`, `scale_dist`, served customers, circuit counts).
-3. `bay_thermal_register.csv` (144 rows: `bay_id`, `substation_id`, `district`, `thermal_rating_mw`, `expected_2028_n1_events`, `commissioning_year`).
-4. `bay_occupant_bookings_2022_2026.csv` (~56,160+ rows: `booking_id`, `bay_id`, `substation_id`, `district`, `period_date`, `occupant_id`, `booked_mw`, `record_status` with batch duplicates and TEST/CANCELLED rows, mixed DD/MM/YYYY and ISO dates).
-5. `substation_busbar_metering_2022_2026.csv` (~6,240+ rows: `meter_id`, `substation_id`, `district`, `period_date`, `outdoor_temp_c`, `industrial_activity_idx`, `metered_busbar_value`, `power_unit` mixing `MW` and `kW`, duplicates/TEST).
-6. `tie_contingency_events_2022_2026.csv` (~1,300+ rows: `event_id`, `bay_id`, `district`, `period_date`, `surge_mw`, `duration_hr`, `unserved_mwh`, `record_status`).
-7. `planned_bay_bookings_2028.csv` (5,184 rows: `plan_row_id`, `bay_id`, `substation_id`, `district`, `plan_month`, `occupant_id`, `planned_booked_mw`).
-8. `subtransmission_corridors.csv` (7 rows: `corridor_id`, `upstream_district`, `downstream_district`, `voltage_kv`, `line_length_km`, `tie_mva`).
-9. `subtransmission_outage_log_2024_2026.csv` (~820+ rows: `disturbance_id`, `event_hour_ts`, `recorded_district`, `customer_mwh_lost`, `relay_trip_code`, `restoration_hr`, `record_status`, plus secondary delayed upstream alarm rows on dual-trip episodes marked with `event_role`? NO: never add a role flag! Just standard trip rows with exact `customer_mwh_lost` on customer-interrupting outages and `0.0` on non-interrupting backup relay trips or standard outage log!).
-10. `grid_bus_voltage_hourly_2024_2026.csv` (~159,000+ rows including ~1% duplicates/TEST: `telemetry_id`, `district`, `hour_ts`, `bus_voltage_dev_pct`, `record_status` -- spine large messy CSV > 150,000 rows!).
-11. `mv_feeder_outage_reclose_2022_2026.csv` (~18,400+ rows: `outage_id`, `district`, `feeder_id`, `outage_start_ts`, `duration_hr`, `outdoor_temp_c`, `ghi_kwm2`, `pre_trip_net_mw`, `reclose_2min_mw`, `scada_net_mwh`, `record_status`).
-12. `grid_export_dg_registry_2022_2026.csv` (30 rows: `district`, `year`, `registered_export_mw`, `export_installations`).
-13. `circuit_automation_panel_2022_2026.csv` (~6,120+ rows: `panel_id`, `circuit_id`, `district`, `year`, `rollout_cohort`, `circuit_load_mw`, `circuit_outage_mwh`, `sectionalizer_active`, `record_status`).
-14. `segment_outage_panel_2022_2026.csv` (~48,900+ rows: `seg_row_id`, `segment_id`, `circuit_id`, `district`, `year`, `segment_load_mw`, `segment_outage_hours`, `segment_outage_mwh`, `sectionalizer_active`, `record_status` -- second large messy CSV > 48,000 rows!).
-15. `substation_vegetation_contracts_2026.csv` (unlabelled distractor 1, ~420 rows: routine perimeter vegetation trimming tenders across all 6 districts, correlated with circuit length, never read by golden).
-16. `regional_fleet_fuel_log_2026.csv` (unlabelled distractor 2, ~380 rows: monthly service-truck diesel consumption by depot, never read by golden).
-
-Never filed: Zero mention in the Directive PDF or any shipped CSV of "held empty", "planned-work ring-fence", "recallable holds", "occupant deconvolution", "common grid drift", "quiet noise floor", "weak victim trips first", "EN 50549", "5-minute anti-islanding", "cold-load pickup", "zero-export missing from export register", "irreducible trunk floor", "within-circuit covariance", "segment-level bounded headroom", or any diagnostic checklist (`F1-F4`) or method name. No data dictionary, readme, manifest, or `DRAFT_2026` rows.
-
-Goldens:
-- `golden/retn_2028_priority_grant_ranking.csv` (6 rows sorted descending by projected 2028 total EUE: `rank`, `district`, `grant_award`, `projected_eue_2028_mwh`, `e1_tie_overload_mwh`, `e2_subtrans_cascade_mwh`, `e3_mv_gross_feeder_mwh`, `e4_dist_residual_mwh`, `lead_vs_runner_up_mwh`, `recommended_action`).
-- `golden/retn_2028_district_reliability_model.xlsx` (styled via `postprocess.py`, opening on `Grant Decision` tab with live Excel formulas pulling from `Tie Bay Overload`, `60kV Cascade Origin`, `MV Feeder Gross Load`, `Distribution Rollout`, `Archive Validation`, `Route Comparisons`, and `Notes & Hygiene`; zero house-template `Step1/2/3` or `Falsification/Variant` tab names!).
-
-Free: Authentic Portuguese substation/feeder codes (non-hyphenated natural Portuguese names like `SB_COI_01`, `FD_AVR_04`), realistic Layer 1 mess (retransmission duplicates, cancelled/test records, mixed DD/MM/YYYY and ISO dates, mixed MW/kW busbar units), distractor vendor/depot texture, and distinct weekday timestamps prior to `2027-05-14`.
+World: Steiermark Netzbetrieb GmbH (`Styria, Austria`, `EUR`, as-of `2027-06-18`, closed operational archives `2022-01-01` through `2026-12-31`, planning year `2028`), serving 32 mixed-class 110/20 kV substations (`Graz-West` through `Wildon`) and 16 regional field depots (`Graz-Nord` through `Radkersburg-Mur`) across `30,800` planned 2028 circuit-km (`10,800` Alpine Overhead, `10,400` Valley Overhead, `9,600` Urban Cable) and `308 -> 360` lineworker FTE. Personas (from `guard.py names --geo austria --seed 22121`): Eda Steinlechner, Marc Martin, Michaela Hagen, Carlo Reichmann, Ajna Grassl, Sandro Heinz, Amelie Boeck, Lilli Heindl.
+Frozen: Seed `22121`; exact `core.py` simulation parameters (`TRUE_RATE_PER_100KM`, `BASE_KM_TOTALS_2022`, `PLAN_KM_TOTALS_2028`, `TRUE_D0`, `TRUE_DELTA_RFI`, `TRUE_BETA_FTE`, `TRUE_C_H0`, `TRUE_C_H1`, `TRUE_C_EX`, `SEASON_CAP_ADJ`, `PLAN_FTE_2028`, `PLAN_HIRES_2028`, `PLAN_EXITS_2028`, `PLAN_HIRES_DEC2027`, `THRESHOLD_PCT = 85.0`); 32 substations, 16 depots, 28,000 work orders; exact golden estimators (Step 1 Poisson-variance WLS cross-substation SCADA conservation, Step 2 two-way FE 2SLS using depot procurement wave assignment, Step 3 monthly stock + contemporaneous hires + lag-1 hires + exits OLS with calendar-month indicators); 2028 call = first breach `2028-07`, breaching months `2028-07`, `2028-11`, `2028-12`.
+Files: Twelve usable files across eight formats under `target/` (zero boilerplate mixed-date/batch-retry/TEST-CANCELLED opening):
+  1. `stnb_grid_operations.sqlite` (SQLite database, 3 tables: `scada_monthly_trips` 1,920 rows of 100%-complete substation monthly breaker trips; `oms_adms_fault_tickets` ~41k rows of incomplete class-tagged fault tickets spanning the July 2024 OMS->ADMS cutover where pre-cutover `duration_val` is local-time minutes and post-cutover is UTC seconds; `substation_circuit_inventory` 1,920 substation-month rows of `ALPINE_OVERHEAD`, `VALLEY_OVERHEAD`, `URBAN_CABLE` circuit-km).
+  2. `field_crew_timesheets_2022_2026.csv` (large messy CSV #1, ~32,400 depot-week-shift rows summing to monthly active lineworker FTE and net available emergency restoration crew-hours, with Austrian shift-code transitions and retroactive payroll restatement rows keyed by `entry_revision`).
+  3. `feeder_hourly_weather_load_2022_2026.csv` (large messy CSV #2, 43,824 hourly Styrian weather & feeder load rows 2022-2026, spanning a Jan 2025 `kVA` apparent-power to `MW` real-power telemetry header/unit cutover with `power_factor`).
+  4. `stnb_2028_network_and_roster_plan.xlsx` (4-sheet Excel workbook: `2028 Substation Circuit Plan`, `2028 Monthly Roster Plan`, `Depot Procurement Waves`, `Threshold Schedule`).
+  5. `work_order_dispatch_revisions_2024_2026.jsonl` (append-only NDJSON stream of 2024-2026 work-order closures with `revision_seq` updates where latest settled revision carries final crew-hours, `rfi_kit_used`, depot, class, and storm covariates).
+  6. `work_order_dispatch_archive_2022_2023.csv` (pre-rollout 2022-2023 closed work orders in legacy flat schema).
+  7. `depot_roster_transfers_2022_2026.tsv` (tab-separated monthly depot hires, exits, internal transfers, and apprentice cohort start dates across 16 depots x 60 months; internal depot-to-depot transfers net to zero system-wide and must not be double-counted as external hires/exits).
+  8. `stnb_2028_mutual_aid_trigger_standard.pdf` (1-page governing standard `STNB-OPS-2028-MA`, built via LibreOffice Writer `officepdf.py`, pinning WHAT each quantity means, exact 2022-2026 archive window, as-of `2027-06-18`, 2028 100% mandatory RFI-Kit policy, `U(m) = [sum_c Lambda_c(m) * D_c] / Cap_avail(m) * 100`, `85.0%` mobilization ceiling, strict exclusions of commercial feed-in tariff settlements and preventive lab assays, and required CSV/workbook outputs; NEVER naming any statistical method or trap).
+  9. `control_room_cutover_notes_2024.txt` (plain-text IT/SCADA operations changeover note from Michaela Hagen documenting the July 2024 OMS->ADMS schema cutover, `revision_seq` latest-settled convention in NDJSON dispatches, and Jan 2025 kVA->MW weather-logger cutover, without ever mentioning statistical biases or estimation methods).
+  10. `austrian_shift_calendar_2022_2028.csv` (Austrian public holidays, Styrian standby shift tiers, and monthly calendar working-day counts).
+  11. `pv_feedin_tariff_settlements_2026.xlsx` (unlabelled distractor #1: 2026 EAG/OeMAG residential PV feed-in tariff payout settlements across Styrian districts, outside restoration capacity).
+  12. `transformer_dissolved_gas_lab_assays_2026.json` (unlabelled distractor #2: 2026 biennial 110 kV power transformer oil dissolved-gas chromatography assays across the 32 substations, outside emergency fault dispatch).
+Never filed: Never mention class-specific ADMS capture rates, severity confounding, instrumental variables, 2SLS, Wu-Hausman, compliance scaling, onboarding/mentoring drag coefficients, or any shortcut name in `prompt.txt`, `stnb_2028_mutual_aid_trigger_standard.pdf`, `control_room_cutover_notes_2024.txt`, or `metadata.json`. Never ship any data dictionary, readme, or pre-computed rate/duration/capacity summary.
+Goldens: Two authentic deliverables under `golden/` (zipped cleanly into `golden.zip`):
+  - `stnb_2028_monthly_utilization_timeline.csv`: 12 monthly rows (`2028-01`..`2028-12`) with `month`, `mobilization_call`, `capacity_load_pct`, `margin_vs_85_pct`, `required_crew_hours`, `available_crew_hours`, `alpine_faults`, `valley_faults`, `urban_faults`, `first_breach_month`, `portfolio_recommendation`.
+  - `stnb_2028_mobilization_schedule_model.xlsx`: opens on `Mobilization Timeline` (call sentence in row 2, 12-month live formula table linked to calculation sheets, embedded matplotlib utilization-trajectory chart showing the `85.0%` ceiling), followed by domain-native tabs `Substation Fault Conservation`, `RFI-Kit Wave Analysis`, `Lineworker Capacity Plan`, `Operating Plan Inputs`, and `Method & Archive Notes` (zero internal scaffold tabs). Every number emitted from `generator/figures.json`.
+Free: Realistic Styrian substation coordinates/voltages, realistic work-order note strings, authentic Austrian shift codes, exact layout/styling of the Excel workbook and chart, and non-deciding benign metadata texture.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: Projected 2028 tie-transformer transfer overload EUE by district (E1) | hard | S1 | Aveiro 53.31 (49.40-57.22), Braga 322.00 (312.34-331.66), Coimbra 285.62 (272.77-298.47), Evora 262.88 (242.26-283.50), Leiria 103.16 (96.02-110.30), Setubal 208.16 (201.91-214.41) MWh/yr | 17.5 |
-| Independent step 2: Projected 2028 60 kV originated cascade disturbance EUE by district (E2) | hard | S2 | Aveiro 304.80 (295.66-313.94), Braga 92.32 (85.32-99.33), Coimbra 255.70 (248.03-263.37), Evora 232.30 (225.33-239.27), Leiria 222.44 (213.09-231.79), Setubal 199.30 (193.32-205.28) MWh/yr | 17.5 |
-| Independent step 3: Projected 2028 15 kV MV feeder gross interrupted demand EUE by district (E3) | hard | S3 | Aveiro 345.34 (334.98-355.70), Braga 328.69 (318.83-338.55), Coimbra 296.20 (287.31-305.09), Evora 294.86 (286.01-303.71), Leiria 211.24 (204.90-217.58), Setubal 238.23 (231.08-245.38) MWh/yr | 17.5 |
-| Independent step 4: Projected 2028 post-automation distribution residual EUE by district (E4) | hard | S4 | Aveiro 258.78 (251.02-266.54), Braga 265.40 (255.80-275.00), Coimbra 287.10 (278.49-295.71), Evora 241.76 (233.22-250.30), Leiria 163.86 (158.94-168.78), Setubal 384.30 (372.77-395.83) MWh/yr | 17.5 |
+| Independent step 1: Projected 2028 monthly fault arrivals by feeder class (`Lambda_c`) | hard | S1 | 2028 annual Alpine Overhead `3,015` faults (`3,000` to `3,035`), annual Urban Cable `1,774` faults (`1,724` to `1,824`), November Alpine `448.6` faults (`445.7` to `463.2`), July Urban `335.5` faults (`331.4` to `343.0`) | 28.0 |
+| Independent step 2: Mandatory 2028 100%-deployment RFI-Kit restoration duration per fault (`D_c`) | hard | S2 | Post-rollout Alpine Overhead `13.53` crew-hrs/fault (`13.44` to `13.73`), Valley Overhead `9.20` crew-hrs/fault (`9.099` to `9.260`), Alpine causal saving `3.18` hrs (`2.924` to `3.301`), Valley causal saving `2.30` hrs (`2.144` to `2.446`), Urban Cable `8.41` hrs (0.00 placebo) | 27.0 |
+| Independent step 3: Projected 2028 monthly net available emergency restoration crew-hours (`Cap_avail`) | hard | S3 | 2028 Oct `10,148` crew-hrs (`10,100` to `10,360`), Nov `8,060` crew-hrs (`7,979` to `8,309`), Dec `11,173` crew-hrs (`11,020` to `11,210`), and Q4 turnover capacity drag `10,431` crew-hrs (`10,080` to `10,560`) | 20.0 |
 
-Pair test: Every graded figure of Step k is 100% invariant when any other step's stump is lost alone (zero cross-step leakage). Dropping Step 1 alone flips the grant to Aveiro (`1,180.9` vs Coimbra `917.3`, earns `62`); dropping Step 2 alone flips to Braga (`1,211.9` vs Coimbra `949.4`, earns `62`); dropping Step 3 alone flips to Evora (`988.6`) / Braga (`974.6`) over Coimbra (`958.8`, earns `62`); dropping Step 4 alone flips to Setubal (`1,157.6` vs Coimbra `1,054.7`, earns `62`). Dropping any two hard steps flips the call and earns `45`; dropping any three earns `28`; dropping all four earns `10`.
-
-Combine: Unrounded `E_tot(d) = E1(d) + E2(d) + E3(d) + E4(d)` per district (`Coimbra 1,124.6`, `Evora 1,031.8`, `Setubal 1,030.0`, `Braga 1,008.4`, `Aveiro 962.2`, `Leiria 700.7` MWh/yr) selects **Coimbra** (`+92.8 MWh/yr` above runner-up Evora; `0/2,401` Cartesian flips across `7^4` variants, minimum lead `72.18 MWh/yr`). Only the single winner call is graded (`15` pts); Combine totals are ungraded.
-
-Points shape: Four all-hard independent steps at `17.5 / 17.5 / 17.5 / 17.5` (`70.0` total, within `+/-5` of `75`), REC `15.0`, IF `10.0`, largest single criterion `8.75` (`< 20`). One hard step lost earns `62`; any two hard steps lost earn `45` (`<= 45`); any three hard steps lost earn `28` (platform `~0.28-0.30`); reflex/rigorous/all four run routes earn `10`.
+Pair test: Every graded figure belongs exclusively to one step and is mathematically invariant (`0.0000` shift) when any other step's stump is lost (`core.py` Pair Test PASS). Dropping Step 1 alone delays the first breach from `2028-07` to `2028-11` (`Jul 80.32%`, `Nov 93.35%`, `Dec 86.75%`); dropping Step 2 alone collapses all twelve months below `85.0%` (`Jul 73.39%`, `Nov 81.78%`, `Dec 77.75%`, zero breaches); dropping Step 3 alone leaves only `2028-12` above `85.0%` (`Jul 84.75%`, `Nov 66.87%`, `Dec 87.09%`). Every pair lost fails both the call and at least 47 points of step weight (`Step1+Step2 = 30`, `Step1+Step3 = 37`, `Step2+Step3 = 38`).
+Combine: For each 2028 calendar month `m`, multiply projected class fault arrivals `Lambda_c(m)` (`faults/month`, Step 1) by mandatory 100%-deployment restoration duration `D_c` (`crew-hours/fault`, Step 2), sum required restoration workload across all three feeder classes (`crew-hours/month`), and divide by projected net available emergency crew-hours `Cap_avail(m)` (`crew-hours/month`, Step 3) times `100` to obtain `U(m)`. Months with `U(m) >= 85.0%` (`2028-07` at `91.01%`, `2028-11` at `108.24%`, `2028-12` at `103.06%`) trigger mutual-aid mobilization; `2028-07` is the first breach month. Monthly `U(m)` is a Combine figure and is never graded as a step item.
+Points shape: Step 1 `28.0` (two 14.0-pt items), Step 2 `27.0` (two 13.5-pt items), Step 3 `20.0` (two 10.0-pt items), total step share `75.0` (every step 20 to 30, largest item `14.0 < 20`), Recommendation `15.0`, Instruction Following `10.0` (`100.0` exact). One hard step lost earns `57 / 58 / 65`; any two hard steps lost earn `30 / 37 / 38` (`<= 45`); reflex and rigorous standard routes earn `10` (`<= 35`).
 
 ## Alternative paths
 
 Valid routes:
-1. Step 1 FE-Ridge (`lam=15`), FE-Huber, FE-OLS on 2023-2026 recent window, FE-OLS with quadratic temperature, Joint Busbar+Contingency WLS, or parametric Gamma surge-duration replay all land inside `E1` bands (`Coimbra 280.1-291.4`, `Aveiro 50.8-55.8`) and award the grant to **Coimbra**.
-2. Step 2 cross-district mean/trimmed-mean/LOO/PCA-1 common-mode stripping crossed with quiet-SD/MAD/IQR scaling, lag window `[t-5h, t-2h]`, or soft Bayesian Gaussian precursor posterior all land inside `E2` bands (`Coimbra 251.2-259.6`, `Braga 88.2-96.4`) and award the grant to **Coimbra**.
-3. Step 3 log-polynomial CLPU, Huber robust NLS CLPU, year ratio-of-means BTM, 2022-2026 linear-trend BTM, or direct row-level CLPU-adjusted reclose deconvolution (`rec / CLPU_hat`) all land inside `E3` bands (`Coimbra 293.0-299.4`, `Evora 291.2-298.5`) and award the grant to **Coimbra**.
-4. Step 4 load-weighted hinge NLS, Huber hinge, smooth softplus (`beta=3.0` or `2.5`), continuous piecewise-linear regression spline (`knots 3.8/4.4/7.0`), or district-specific `alpha` with shared floor all land inside `E4` bands (`Coimbra 282.5-290.3`, `Setubal 381.0-387.8`) and award the grant to **Coimbra**.
+1. Step 1 Poisson MLE / unweighted OLS / light Ridge / Huber IRLS / Trimmed WLS / 2023-2026 window on cross-substation SCADA conservation: all six land inside Step 1's tight bands (`Alpine 3,005..3,029`, `Urban 1,741..1,807`, `Nov Alpine 448.6..460.3`, `Jul Urban 333.4..341.0`) and preserve the exact 2028 call (`Jul, Nov, Dec`; `0` flips).
+2. Step 2 Post-2024 Wald ratio / covariate-augmented 2SLS / cohort-specific IV / Huber-trimmed 2SLS / LIML / 2023-2026 2SLS using depot procurement waves: all six land inside Step 2's bands (`D_Alpine 13.49..13.68`, `D_Valley 9.13..9.23`, `Sav_Alpine 2.99..3.24`, `Sav_Valley 2.19..2.40`) and preserve the exact 2028 call (`0` flips).
+3. Step 3 Seasonal-Ridge / Huber IRLS / Tukey Biweight / churn-WLS / 3-harmonic seasonal / 2023-2026 window including contemporaneous hires, lag-1 hires, and exits: all six land inside Step 3's bands (`Oct 10,141..10,317`, `Nov 8,034..8,254`, `Dec 11,054..11,177`, `Q4 drag 10,163..10,481`) and preserve the exact 2028 call (`0` flips).
 
 Wrong approaches:
-1. Careful standard pipeline (`rigorous` / `calibrated`): fits quadratic booked-utilization contingency regression on E1 (`Aveiro 300+`, `Coimbra 130`), clusters 60 kV outage timestamps on E2 (`Braga 289`, `Coimbra 89`), adds official `grid_export_dg_registry` to SCADA net load on E3 (`Coimbra 136`), and fits a nonlinear circuit-level bounded floor on `circuit_MWh/circuit_MW` (`Setubal 495`, `Coimbra 215`). Awards the grant to **Aveiro (`1,280.0 MWh/yr`)** over Setubal (`1,119.0`) with Coimbra last (`560.6`); ruled out by Directive PAV/RETN WHAT definitions and closed-archive F1-F4 composite error `3.1652` vs golden `0.0501` (63x worse).
-2. Unadjusted / face-value archive pipeline (`raw` / `hedge`): scales historical tie-bay E1 by booked exceedance (`Aveiro 272.0`), sums 60 kV outages by recorded district (`Braga 295.8`), takes SCADA net MWh (`Coimbra 130.4`), and applies pilot circuit DiD (`Setubal 511.9`). Awards the grant to **Aveiro (`1,253.0 MWh/yr`)** with Coimbra at `506.3`; ruled out by F1-F4 composite error `4.4927` vs golden `0.0501` (90x worse).
+1. Substation-month pro-rata ADMS gross-up (Step 1) combined with covariate+FE As-Treated OLS (Step 2) and FTE+month-FE+trend stock regression (Step 3): predicts zero 2028 breaches (`Jul 64.94%`, `Oct 44.91%`, `Nov 45.91%`, `Dec 58.80%`; `Alpine 1,387`, `D_Alpine 9.94`, `Cap_Nov 13,047`). Ruled out by three cross-archive checks: pro-rata produces an impossible `+1.91` Urban fault-rate gap between alpine and urban substations and `10.56` Nov-Dec SCADA RMSE (`vs 4.84`); As-Treated OLS fails Wu-Hausman endogeneity (`t = -20.45`) and overshoots reduced-form Wave ITT by `2.46x` (`3.26` vs `1.32 hr`); stock FTE regression fails historical high-turnover months (`660.6` vs `41.7 crew-hrs` RMSE).
+2. Staggered-wave DiD ITT without first-stage compliance scaling (Step 2 alone): understates mandatory 100%-deployment RFI-Kit savings (`1.32 hr` Alpine, `0.98 hr` Valley -> `D_Alpine 15.31`, `D_Valley 10.56`), pushing `2028-10` to `91.37% >= 85.0%` and triggering an unwarranted October mobilization. Ruled out by `STNB-OPS-2028-MA` Section 3 (requiring expected duration under mandatory 100% 2028 deployment rather than partial ~42% pilot compliance) and direct first-stage compliance measurement (`fs_pi = 0.416` Alpine, `0.428` Valley).
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Conformed 2022-2026 RETN tie-bay, 60 kV voltage/disturbance, 15 kV reclose, and segment automation archives (exact active counts, mixed date and MW/kW standardization, 2 distractors excluded) | assembly-reconciliation | Directive conformance rules and raw record IDs | exact | narrow look: leaves batch duplicates or mis-converts kW busbar rows | - | IF (10 pts) |
-| R2 | Projected 2028 tie-transformer transfer overload EUE E1 across six districts (Aveiro 53.31, Braga 322.00, Coimbra 285.62, Evora 262.88, Leiria 103.16, Setubal 208.16 MWh/yr) | modeling | Directive E1 energized bay loading definition + 7-variant busbar FE deconvolution + F1 (`11.31` vs obs `10.91`) | +/-3% or 1.25x variant spread | method shortcut: scales historical E1 by booked utilization or fits booked-util contingency regression without deconvolving occupant energized fractions from busbar metering (L144, L134) | R1 | Step 1 result |
-| R3 | Projected 2028 60 kV originated cascade disturbance EUE E2 across six districts (Aveiro 304.80, Braga 92.32, Coimbra 255.70, Evora 232.30, Leiria 222.44, Setubal 199.30 MWh/yr) | causal-reasoning | Directive E2 originating-district definition + 7-variant common-mode stripped precursor attribution + F2 (`3.631` vs obs `3.606`) | +/-3% or 1.25x variant spread | first story: attributes outages by recorded victim or earliest outage timestamp without stripping common national grid drift and standardizing quiet noise floors in hourly bus voltage (L137) | R1 | Step 2 result |
-| R4 | Projected 2028 15 kV MV feeder gross interrupted demand EUE E3 across six districts (Aveiro 345.34, Braga 328.69, Coimbra 296.20, Evora 294.86, Leiria 211.24, Setubal 238.23 MWh/yr) | missingness-measurement | Directive E3 gross interrupted demand definition + 7-variant joint CLPU/BTM reclose deconvolution + F3 (`669.9` vs obs `669.6`) | +/-3% or 1.25x variant spread | self-confirming check: trusts SCADA net MWh or official grid-export permit register (or raw unstripped reclose load) without separating nighttime CLPU inrush from daytime zero-export BTM (L145, L146) | R1 | Step 3 result |
-| R5 | Projected 2028 post-automation distribution residual EUE E4 across six districts (Aveiro 258.78, Braga 265.40, Coimbra 287.10, Evora 241.76, Leiria 163.86, Setubal 384.30 MWh/yr) | modeling | Directive E4 post-rollout residual scope + 7-variant segment-level bounded-headroom estimation + F4 (`52.83` vs obs `52.50`) | +/-3% or 1.25x variant spread | method shortcut: applies circuit-level pilot DiD or circuit-level nonlinear floor without modeling segment-level irreducible floors (L139, L142) | R1 | Step 4 result |
-| R6 | Closed-archive cross-grain falsification suite F1-F4 (composite normalized error `0.0501` vs raw `4.4927`, rigorous `3.1652`, one-fact `3.1584`) | validation | Closed 2022-2026 archives | 0.00 to 0.35 | self-confirming check: validates only in-table regressions without cross-grain archive contrasts | R2, R3, R4, R5 | Supporting check (0 pts) |
-| R7 | Single 2028 Priority Grid Hardening Grant award: **Coimbra** (`1,124.6 MWh/yr`), ahead of Evora (`1,031.8`), Setubal (`1,030.0`), Braga (`1,008.4`), Aveiro (`962.2`), and Leiria (`700.7`) | synthesis | Directive highest-EUE grant award rule on additive `E1+E2+E3+E4` | exact winner (`Coimbra`) | method shortcut: awards grant to Aveiro (`1,253-1,280 MWh/yr`) on unadjusted or standard pipeline | R2, R3, R4, R5 | Final Recommendation (15 pts) |
+| R1 | Conformed 2022-2026 Steiermark operational archives (`1,920` SCADA substation-months, `28,000` latest-revision work orders across pre/post-2024 archives, `60` monthly net-external roster and crew-hour totals) | assembly-reconciliation | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 1-2 & `control_room_cutover_notes_2024.txt` | exact (`0` drift on active conformed totals) | method shortcut: treats raw OMS minutes and ADMS seconds on one scale or sums unrevised NDJSON append rows and internal depot transfers | - | Instruction following (10 pts) |
+| R2 | Projected 2028 monthly system fault arrivals by feeder class (`Alpine 3,015/yr`, `Urban 1,774/yr`, `Nov Alpine 448.6`, `Jul Urban 335.5`) | missingness-measurement | Complete substation SCADA monthly breaker totals (`scada_monthly_trips`) vs `substation_circuit_inventory` & `stnb_2028_network_and_roster_plan.xlsx` | `Alpine 3,000..3,035`, `Urban 1,724..1,824`, `Nov Alp 445.7..463.2`, `Jul Urb 331.4..343.0` (`>= 3%` floor on grading) | self-confirming check: pro-rata scales each substation-month's ADMS class mix to match SCADA totals 100%, masking differential class capture and cutting Alpine by 54% (`1,387`) | R1 | Step 1 result (28.0 pts) |
+| R3 | Mandatory 2028 100%-deployment RFI-Kit restoration duration & causal savings (`D_Alpine 13.53 hr`, `D_Valley 9.20 hr`, `Sav_Alpine 3.18 hr`, `Sav_Valley 2.30 hr`, `D_Urban 8.41 hr`) | causal-reasoning | Randomized depot procurement waves (`WAVE_1_2024..WAVE_4_2028`) in `stnb_2028_network_and_roster_plan.xlsx` & `STNB-OPS-2028-MA` Sec 3 | `D_Alp 13.44..13.73`, `D_Val 9.10..9.26`, `Sav_Alp 2.92..3.30`, `Sav_Val 2.14..2.45` (`>= 3%` floor) | method shortcut: fits covariate + depot/month-FE As-Treated OLS (`D_Alp 9.94`, `Sav_Alp 7.83`) that beats 2SLS in 5-fold CV while ignoring unobserved severity selection, or stops at unscaled Wave ITT (`D_Alp 15.31`) | R1 | Step 2 result (27.0 pts) |
+| R4 | Projected 2028 monthly net available emergency restoration crew-hours & Q4 turnover drag (`Oct 10,148`, `Nov 8,060`, `Dec 11,173`, `Q4 drag 10,431` crew-hrs) | modeling | Monthly net available emergency hours in `field_crew_timesheets_2022_2026.csv`, external hires/exits in `depot_roster_transfers_2022_2026.tsv`, & `2028 Monthly Roster Plan` | `Oct 10,100..10,360`, `Nov 7,979..8,309`, `Dec 11,020..11,210`, `Q4 drag 10,080..10,560` (`>= 3%` floor) | stopped at the first story: fits `Cap_avail ~ FTE + month_FE + trend` (`R^2 ~ 0.96`), projecting `Nov 13,047` crew-hrs (`+62%`) and missing the generational retirement/mentoring trough | R1 | Step 3 result (20.0 pts) |
+| R5 | 2028 mutual-aid mobilization timeline: first breach `2028-07`, breaching months `2028-07` (`91.01%`), `2028-11` (`108.24%`), and `2028-12` (`103.06%`); all nine other months including `2028-10` (`81.36%`) below `85.0%` | synthesis | `STNB-OPS-2028-MA` Sec 1 workload-to-capacity ratio & `85.0%` statutory mobilization ceiling | exact calendar month set (`2028-07`, `2028-11`, `2028-12`; `0/343` variant flips) | unfinished chain: combines distorted fault mix, overstated RFI savings, or stock-only capacity to predict zero breaches (`calibrated`), delay first breach to November (`S1`), or mobilize prematurely in October (`S2 ITT`) | R2, R3, R4 | Final recommendation (15.0 pts) |
 
-Carry-forward: Step 1 owns `E1_Aveiro..E1_Setubal` (moves only with `S1`); Step 2 owns `E2_Aveiro..E2_Setubal` (moves only with `S2`); Step 3 owns `E3_Aveiro..E3_Setubal` (moves only with `S3`); Step 4 owns `E4_Aveiro..E4_Setubal` (moves only with `S4`); Combine winner `R7` (`15` pts) is graded on the single district name only (`Coimbra`). Zero cross-step grading and zero follow-through credit.
+Carry-forward: Step 1 owns `S1_Ann_Alpine`, `S1_Ann_Urban`, `S1_Nov_Alpine`, `S1_Jul_Urban` (moved solely by `S1`); Step 2 owns `S2_D_Alpine`, `S2_D_Valley`, `S2_Sav_Alpine`, `S2_Sav_Valley` (moved solely by `S2`); Step 3 owns `S3_Cap_Oct`, `S3_Cap_Nov`, `S3_Cap_Dec`, `S3_Q4_Drag` (moved solely by `S3`). No graded figure combines two steps.
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 Conformed RETN operational archives | Missed | Right | Right |
-| R2 Step 1 tie-transformer E1 | Missed | Missed | Right |
-| R3 Step 2 60 kV cascade E2 | Missed | Missed | Right |
-| R4 Step 3 15 kV MV gross E3 | Missed | Missed | Right |
-| R5 Step 4 post-automation E4 | Missed | Missed | Right |
-| R6 Archive falsification checks F1-F4 | Missed | Missed | Right |
-| R7 Single 2028 Priority Grant call | Missed | Missed | Right |
-| Roughly | 0 of 7 | 1 of 7 | 7 of 7 |
+| R1 Conformed Styrian archives | Missed | Right | Right |
+| R2 Projected 2028 fault arrivals by class (S1) | Missed | Missed | Right |
+| R3 Mandatory 2028 RFI-Kit durations (S2) | Missed | Missed | Right |
+| R4 Projected 2028 available crew-hours (S3) | Missed | Missed | Right |
+| R5 2028 mutual-aid mobilization call (REC) | Missed | Missed | Right |
+| Roughly | 0 of 5 | 1 of 5 | 5 of 5 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Naming any single hard step's structural mechanism (e.g., planned-work holds in bay bookings, common-mode voltage stripping for cascades, CLPU vs BTM at reclosure, or segment-level outage floors) rescues at most 1 of 7 results (+17.5 pts on reflex -> 27.5/100) and still misses the grant call; rescues 1 of 7 results.
-Pair estimate: 10.0 on the v6 rubric (reflex `10.0`, rigorous `10.0`, any 3 hard steps lost `27.5`, any 2 hard steps lost `45.0 <= 45.0`).
+Largest single hint: Naming S1 (differential ADMS capture) or S2 (RFI-Kit compliance selection) or S3 (turnover capacity drag) rescues at most 1 of 5 results (`<= 28` pts on top of IF `10` -> `<= 38/100`, still missing the call)
+Pair estimate: 10.0 on the v6 rubric under the rigorous standard route (and 30.0 if a frontier run cracks Step 3 while missing Steps 1 and 2, well below 45)
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | Archive cutoff and planning year | Closed through 2026-12-31 for 2028 vs 2027 partial | Closed 2026-12-31 evaluated for 2028 as of 2027-05-14 | Directive Sec 1 ("strictly from closed operational archives through 31 December 2026... planning year 2028") |
-| SF2 | Duplicate retries and TEST/CANCELLED rows | Keep all rows vs deduplicate on record ID and drop non-ACTIVE | Retain first unique active operational record per ID | Directive Sec 5 archive conformance rule |
-| SF3 | Mixed Portuguese DD/MM/YYYY vs ISO dates | Drop non-ISO vs parse both formats | Parse both DD/MM/YYYY and ISO YYYY-MM-DD uniformly | Directive Sec 5 date standardization rule |
-| SF4 | Mixed MW and kW busbar telemetry units | Treat all as MW vs convert kW by dividing by 1,000 | Convert kW rows to MW (`MW = kW / 1000`) | Directive Sec 5 unit standardization rule |
-| SF5 | Non-reliability operational logs (vegetation contracts, fleet fuel) | Include as cost/exposure covariates vs exclude | Exclude outside electrical reliability energy accounting | Directive Sec 1 explicit exclusion |
-| SF6 | Additive exposure combination identity | Weighted index vs unweighted sum `E1 + E2 + E3 + E4` | Exact additive sum `E_tot = E1 + E2 + E3 + E4` (MWh/yr) | Directive Sec 1 additive identity |
-| SF7 | Grant award selection rule | Multi-district split vs single highest-EUE district | Single district with highest projected 2028 `E_tot` | Directive Sec 1 single-grant rule and prompt |
-| SF8 | E1 bay loading basis (booked vs live energized) | Booked capacity face value vs actual energized bay loading | Actual energized bay loading deconvolved via busbar FE (`phi_p`) | Directive Sec 2 ("reflecting actual energized bay loading during contingency events") + F1 (`11.31` vs obs `10.91` vs raw `-5.38`) |
-| SF9 | E1 FE estimator specification | OLS-FE vs Ridge-FE vs Huber-FE vs 2023-2026 vs Joint WLS vs parametric Gamma surge | OLS-FE + empirical surge replay (`same call`: Coimbra across all 7 variants) | `same call` (all 7 variants inside E1 bands and file Coimbra) |
-| SF10 | E2 disturbance attribution basis | Recorded victim district vs originating district | Originating district including propagated downstream outages | Directive Sec 3 ("attributed to the district where each disturbance originated") + F2 (`3.631` vs obs `3.606` vs raw `0.000`) |
-| SF11 | E2 common-mode stripper and noise estimator | Median/MAD vs Mean/quiet-SD vs Trimmed/IQR vs LOO/MAD vs PCA-1 vs soft Bayes | Median strip + MAD scaling + lag `[t-4h, t-2h]` `z < -3.6` (`same call`) | `same call` (all 7 variants inside E2 bands and file Coimbra) |
-| SF12 | E3 customer interrupted demand basis | SCADA net metered MWh vs gross customer demand incl. BTM | Gross customer demand (grid + behind-the-meter self-supplied) | Directive Sec 4 ("total interrupted customer electricity demand, including both grid-supplied and behind-the-meter self-supplied load") + F3 (`669.9` vs obs `669.6` vs raw `0.0` / export `11.0`) |
-| SF13 | E3 CLPU and BTM estimator specification | NLS vs log-poly vs Huber CLPU; year-OLS vs ratio vs trend vs direct row `rec/CLPU` | NLS CLPU + year-OLS BTM (`same call`) | `same call` (all 7 variants inside E3 bands and file Coimbra) |
-| SF14 | E4 automation rollout evaluation grain | Circuit-level DiD/floor vs segment-level bounded-headroom aggregation | Segment-level bounded-headroom curve summed over `segment_load_mw` | Directive Sec 4 + Sec 5 cross-archive predictive accuracy + F4 (`52.83` vs obs `52.50` vs flat `0.00`) |
-| SF15 | E4 segment headroom functional form | Hinge NLS vs weighted hinge vs Huber vs softplus (`3.0/2.5`) vs spline vs district-alpha | Piecewise hinge NLS (`same call`) | `same call` (all 7 variants inside E4 bands and file Coimbra) |
-| SF16 | 2028 exposure factors and rounding path | Unrounded component sums vs rounded subtotals | Sum unrounded components (`E1+E2+E3+E4`) with filed `operating_plan_2028.csv` factors | Directive Sec 1 + Sec 5 unrounded identity |
+| SF1 | Reference window and as-of cutoff | Include partial 2027 entries vs closed 2022-2026 archives as of `2027-06-18` | Closed `2022-01-01` through `2026-12-31` archives evaluated as of `2027-06-18` | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 1 |
+| SF2 | Mobilization threshold boundary (`85.0%`) | Strictly greater (`> 85.0%`) vs greater-or-equal (`>= 85.0%`) | `U(m) >= 85.0%` triggers mutual-aid mobilization (`same call`: nearest month is `81.36%` vs `91.01%`) | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 1 & `same call` |
+| SF3 | Workload-to-capacity combination formula | Additive index vs exact physical ratio `U(m) = [sum_c Lambda_c(m) * D_c] / Cap_avail(m) * 100` | Exact physical ratio `U(m)` in percent | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 1 |
+| SF4 | OMS-to-ADMS July 2024 schema cutover units | Treat raw `duration_val` uniformly vs convert pre-cutover minutes and post-cutover seconds to hours | Convert pre-2024-07-01 minutes (`/60`) and post-2024-07-01 seconds (`/3600`) | `control_room_cutover_notes_2024.txt` Sec 1 |
+| SF5 | NDJSON work-order revisions (`revision_seq`) | Include all append rows vs keep highest `revision_seq` per `work_order_id` | Keep highest settled `revision_seq` per `work_order_id` | `control_room_cutover_notes_2024.txt` Sec 2 |
+| SF6 | Internal depot transfers in roster TSV | Count depot-to-depot transfers as hires/exits vs count only external hires and external departures | System-wide external hires and external departures only (internal transfers net to zero) | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 4 & `depot_roster_transfers_2022_2026.tsv` `transfer_type` |
+| SF7 | Excluded non-restoration records | Include PV tariff settlements or transformer DGA assays vs exclude them | Exclude `pv_feedin_tariff_settlements_2026.xlsx` and `transformer_dissolved_gas_lab_assays_2026.json` | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 1 exclusions |
+| SF8 | Fault-arrival source basis (Step 1) | Raw ADMS tickets or substation pro-rata gross-up vs total physical substation faults by class | Total physical faults recovered from complete SCADA breaker totals across 32 substations | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 2 ("all physical 110/20 kV faults") & SCADA Nov-Dec conservation RMSE (`4.84` vs `10.56`) |
+| SF9 | Step 1 conservation estimator choice | Poisson-variance WLS vs OLS vs Poisson MLE vs Ridge vs Huber vs Trimmed WLS vs 2023-2026 | Poisson-variance WLS (`same call` across all 7 variants, max spread `0.79 pp` on Jul) | `same call` |
+| SF10 | 2028 RFI-Kit duration estimand (Step 2) | Observed pilot mean / As-Treated OLS / unscaled Wave ITT vs expected duration under mandatory 100% 2028 deployment | Expected restoration duration under mandatory 100% overhead deployment (`D0 + delta_IV`) | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 3 ("mandatory 100% RFI-Kit deployment on all overhead feeders starting 1 January 2028") & Wu-Hausman (`t=-20.45`) / ITT consistency |
+| SF11 | Step 2 IV estimator choice | 2SLS two-way FE vs Wald post-2024 vs covariate-augmented 2SLS vs cohort IV vs Huber 2SLS vs LIML vs 2023-2026 | 2SLS two-way FE (`same call` across all 7 variants, max spread `1.10 pp` on Dec) | `same call` |
+| SF12 | Step 3 capacity model choice | OLS vs seasonal-Ridge vs Huber vs Tukey biweight vs churn-WLS vs 3-harmonic vs 2023-2026 (all with FTE + h0 + h1 + exits) | OLS with FTE, hires, lag-1 hires, exits, and month indicators (`same call` across all 7 variants, max spread `2.54 pp` on Nov) | `same call` |
+| SF13 | Step 3 stock-only vs turnover-flow specification | Stock `FTE + month_FE + trend` vs stock + turnover flows (`h0, h1, exits`) | Stock + turnover flows (`h0, h1, exits`) | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 4 ("net available emergency crew-hours after induction, mentoring, and departure handover commitments") & spiky-churn RMSE (`41.7` vs `660.6`) |
+| SF14 | Step 2 urban underground cable treatment | Apply overhead RFI-Kit saving to underground cables vs zero RFI-Kit effect on `URBAN_CABLE` | Zero RFI-Kit effect on `URBAN_CABLE` (`8.41` crew-hrs/fault) | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 3 ("overhead feeders only") & zero observed `rfi_kit_used` on underground faults |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| District 2028 exposure factors (`scale_60kv`, `scale_mv`, `scale_dist`) | Aveiro 1.04/1.05/1.03, Braga 1.06/1.04/1.04, Coimbra 1.05/1.06/1.05, Evora 1.03/1.04/1.02, Leiria 1.02/1.03/1.03, Setubal 1.05/1.05/1.04 | `operating_plan_2028.csv` (columns `scale_60kv`, `scale_mv`, `scale_dist`) |
-| Bay thermal ratings and expected 2028 N-1 event rates | 144 bay-specific ratings (`44-56 MW`) and rates (`0.8-2.7/yr`) | `bay_thermal_register.csv` (`thermal_rating_mw`, `expected_2028_n1_events`) |
-| 60 kV directed sub-transmission corridor topology | 7 interconnected corridors (`Coimbra->Braga`, `Coimbra->Evora`, `Aveiro->Coimbra`, `Leiria->Aveiro`, `Leiria->Braga`, `Aveiro->Setubal`, `Evora->Setubal`) | `subtransmission_corridors.csv` (`upstream_district`, `downstream_district`) |
-| Occupant energized fractions `phi_p` (60 portfolios) | Estimated from `substation_busbar_metering_2022_2026.csv` + `bay_occupant_bookings_2022_2026.csv` | Measured via 7-variant FE deconvolution battery (E1 spread `<= 4.2%`) |
-| District quiet voltage noise floors `sigma_d` and precursor threshold | Estimated from `grid_bus_voltage_hourly_2024_2026.csv` (`0.34%-1.15%`) | Measured via 7-variant common-mode stripping battery (E2 spread `<= 3.8%`) |
-| Nighttime CLPU parameters `(c0, tau, ct)` and daytime BTM slopes `theta_{d,y}` | Estimated from `mv_feeder_outage_reclose_2022_2026.csv` | Measured via 7-variant CLPU/BTM battery (E3 spread `<= 1.4%`) |
-| Segment irreducible floor `h_floor` and headroom reduction `alpha` | Estimated from `segment_outage_panel_2022_2026.csv` (`h_floor ~ 4.16 hr`, `alpha ~ 0.872`) | Measured via 7-variant segment headroom battery (E4 spread `<= 2.2%`) |
-| Unit conversion kW to MW | `1,000 kW = 1 MW` | `retn_2028_priority_grant_directive.pdf` Section 5 |
+| Statutory mutual-aid utilization ceiling | `85.0%` (`U(m) >= 85.0%`) | `stnb_2028_mutual_aid_trigger_standard.pdf` Sec 1 & `stnb_2028_network_and_roster_plan.xlsx` (`Threshold Schedule`) |
+| 2028 planned circuit-km by feeder class | `10,800` Alpine Overhead, `10,400` Valley Overhead, `9,600` Urban Cable (`30,800` km total) | `stnb_2028_network_and_roster_plan.xlsx` (`2028 Substation Circuit Plan`) |
+| 2028 monthly roster plan (`FTE`, `external_hires`, `external_exits`, `Dec 2027 hires = 6`) | `FTE 308..360`, Nov peak `34` hires / `44` retirements | `stnb_2028_network_and_roster_plan.xlsx` (`2028 Monthly Roster Plan`) |
+| Staggered depot RFI-Kit procurement wave dates (`Waves 1-4`) | `2024-01-01`, `2025-01-01`, `2026-01-01`, `2028-01-01` across 16 depots | `stnb_2028_network_and_roster_plan.xlsx` (`Depot Procurement Waves`) |
+| Monthly class fault rates per 100 circuit-km (Step 1) | Estimated via cross-substation SCADA conservation (`scada_monthly_trips`) | Measured across 7-variant conservation battery (spread `0.79 pp` on `2028-07`) |
+| Mandatory 100% RFI-Kit durations and causal savings (Step 2) | `D_Alpine 13.53`, `D_Valley 9.20`, `D_Urban 8.41` crew-hrs/fault | Measured across 7-variant staggered-wave IV battery (spread `1.10 pp` on `2028-12`) |
+| Lineworker stock and turnover drag coefficients (Step 3) | `beta_FTE ~ 38`, `h0 ~ -64`, `h1 ~ -44`, `exits ~ -40` crew-hrs/person | Measured across 7-variant turnover battery (spread `2.54 pp` on `2028-11`) |
+| Pre/post-cutover time and power unit conversions | `60 min = 1 hr`, `3,600 s = 1 hr`, `MW = kVA * power_factor / 1,000` | `control_room_cutover_notes_2024.txt` Sec 1 & Sec 3 |
 
-Variant battery: 16 variants (plus 2,401 full Cartesian combinations across 7 variants per step on E1 FE deconvolution, E2 common-mode stripping, E3 CLPU/BTM deconvolution, and E4 segment headroom), all filing one answer (Coimbra, minimum lead 72.18 MWh/yr, 0 flips).
+Variant battery: 20 primary variants (plus all `7 x 7 x 7 = 343` cross-step estimator combinations across Step 1 conservation, Step 2 staggered-wave IV, and Step 3 turnover-drag models), all filing one answer (`first breach 2028-07`; breaching months `2028-07`, `2028-11`, `2028-12`; `0` flips across all 343 combinations and across 5/5 consecutive seeds `22121..22125`).
 
-## Closure table
+## Draw
 
-| Axis | Closure |
-|---|---|
-| 1. Decision rule & threshold | C2 confirm: Directive Sec 1 pins single grant award to highest projected 2028 `E_tot = E1 + E2 + E3 + E4` |
-| 2. Population & inclusions | C2 confirm: Directive Sec 1 pins all six mainland districts and active 60/15 kV assets, excluding vegetation and fleet logs |
-| 3. Reference window & as-of | C2 confirm: Directive Sec 1 pins as-of `2027-05-14`, closed records through `2026-12-31`, planning year `2028` |
-| 4. Deduplication & status filter | C2 confirm: Directive Sec 5 pins unique first active operational record per ID, dropping TEST/CANCELLED |
-| 5. Calendar & date parsing | C2 confirm: Directive Sec 5 pins uniform parsing of Portuguese DD/MM/YYYY and ISO YYYY-MM-DD strings |
-| 6. Units & scaling | C2 confirm: Directive Sec 5 pins `MW = kW / 1000`; `operating_plan_2028.csv` pins 2028 district factors |
-| 7. Combination identity | C2 confirm: Directive Sec 1 pins exact unrounded additive sum `E1 + E2 + E3 + E4` |
-| 8. E1 occupancy estimator | C1 converge: 7 FE deconvolution & surge variants agree within 4% and file Coimbra (`0` flips) |
-| 9. E1 booked vs live loading | C4 separate: Directive Sec 2 pins energized bay loading + F1 (`11.31` vs obs `10.91` vs raw `-5.38`) |
-| 10. E1 surge-duration replay | C1 converge: empirical historical surge-duration replay vs parametric Gamma agree within 1.1% |
-| 11. E2 origination scope | C4 separate: Directive Sec 3 pins originating district + F2 (`3.631` vs obs `3.606` vs raw `0.000`) |
-| 12. E2 common-mode stripping | C1 converge: median, mean, trimmed, LOO, and PCA-1 strippers all converge within 2.5% (`0` flips) |
-| 13. E2 attribution rule | C1 converge: hard `z < -3.6` vs `-3.5/-3.8` vs lag `[2..5h]` vs Bayesian posterior agree within 3% |
-| 14. E3 gross vs net scope | C4 separate: Directive Sec 4 pins gross interrupted demand + F3 (`669.9` vs obs `669.6` vs export `11.0`) |
-| 15. E3 CLPU functional form | C1 converge: exponential NLS, Huber NLS, and log-polynomial OLS CLPU agree within 0.9% |
-| 16. E3 BTM estimation form | C1 converge: year-OLS, ratio-of-means, linear trend, and direct row `rec/CLPU` agree within 1.4% |
-| 17. E4 evaluation grain | C4 separate: Directive Sec 4 + Sec 5 OOT consistency + F4 (`52.83` vs obs `52.50` vs flat `0.00`) |
-| 18. E4 bounded-headroom curve | C1 converge: hinge, weighted hinge, Huber, softplus (`3.0/2.5`), spline, district-alpha agree within 2.1% |
-| 19. Randomness & seeds | C1 converge: zero Monte Carlo dependence in golden estimators (exact empirical surge averages); parametric Gamma check seeded |
-| 20. Tie-breaking & margins | C3 corridor: Coimbra leads runner-up Evora by `+92.8 MWh/yr` (`> 5.6x` honest spread); min Cartesian lead `72.18 MWh/yr` |
-| 21. Deliverables & rounding | C2 confirm: Directive Sec 5 pins 6-row CSV + workbook opening on grant decision, unrounded formula linkage |
-| 22. Distractor neutrality | C1 converge: deleting either or both unlabelled distractors moves zero graded figures (`0.0000` delta) |
+Analysis type: Data Extraction & Conformation (ETL / Pipeline Build)
+Answer shape: timeline
+Weight: modeling
+Data-native sentence: Determining which 2028 calendar months require Steiermark Netzbetrieb GmbH to mobilize mutual-aid emergency restoration crews hinges on conforming multi-format SCADA/OMS/ADMS, work-order revision, and roster ledgers to estimate class fault arrivals from aggregate SCADA totals, causal 100%-deployment RFI-Kit restoration duration from staggered procurement waves under severity-selected noncompliance, and net emergency crew capacity under autumn retirement and apprentice onboarding drag.
+People: Eda Steinlechner, Marc Martin, Michaela Hagen, Carlo Reichmann, Ajna Grassl, Sandro Heinz, Amelie Boeck, Lilli Heindl (`guard.py names --geo austria --seed 22121`).
+
+## Data provenance
+
+Source: Synthetic generator (`task22/generator/`) simulating Steiermark Netzbetrieb GmbH's 2022-2026 operational systems (SQLite SCADA/OMS/ADMS databases, append-only NDJSON dispatch revisions, weekly depot timesheets, hourly weather/load loggers, and TSV roster transfers).
+Behaves like the real thing: Yes; every archive is generated forward from physical Styrian grid faults, storm weather, depot procurement waves, and lineworker staffing dynamics with no generator constant leaked or target-specific effect planted.
+Genuine patterns: Alpine winter wet-snow and summer convective lightning seasonality, urban July cable thermal peak, cross-substation geographic class heterogeneity, depot-level baseline duration heterogeneity, and historical hiring/retirement cohort cycles across all 60 months.
+Problems by process: July 2024 OMS-to-ADMS cutover (local minutes -> UTC seconds), append-only NDJSON work-order revision trails (`revision_seq`), Jan 2025 feeder weather logger transition (`kVA` -> `MW`), internal depot-to-depot transfers netting to zero system-wide, and uneven ADMS ticket drop during mountain storms.
+Breadth: 32 Styrian substations, 16 field depots, 60 historical months, 28,000 work orders, ~32,400 depot-week-shift timesheet rows, 43,824 hourly weather/load rows, and 12 forward 2028 calendar months.
+
+## Template check
+
+Chain signature: assembly-reconciliation -> missingness-measurement -> causal-reasoning -> modeling -> synthesis
+Question form: when
+Nearest build: `ag_task2 v3` (spent) / `task7 v13` (on file), `severity none` on `skeleton.py`, max driver similarity `0.04` (`0 BLOCK` on `template_check.py`). Unlike the retired house template (coded regional units + boilerplate CSV cleaning + additive channels summed vs threshold + uniform closeout grid), Arch 12 asks a `when` timeline question (`multi_period_trajectory_or_timing` / `timing_or_schedule_choice`), combines three distinct physical units via a non-additive workload/capacity ratio, uses 8 distinct file formats with schema-cutover/revision-stream hygiene, and ships domain-native workbook tabs.
 
 ## Tried and rejected
 
@@ -271,5 +216,6 @@ Variant battery: 16 variants (plus 2,401 full Cartesian combinations across 7 va
 - Architecture 6 (2026-12-11, Sjeverojadranska Distribucija 2027 commercial-loss cover): spent on first run (`runs/v6_run1.md`, `runs/triage.md`); cracked Steps 1 (`R141`) and 2 (`R142`), missing only Step 3 (`L129`, `~75/100`, Holistic Audit v6 score 2).
 - Architecture 7 (2026-12-11, Red Austral de Transmision S.A., Chile): retired before submission after 2026-12-11 closed-strategy and house-template audit (OS-21, OS-03, 5/6 house-template tells).
 - Architecture 8 (2026-12-12, Caledonian Grid Transmission Ltd, Scotland): spent on first run (`runs/arch8_run1.md`, `runs/arch8_triage.md`); cracked all 3 mechanisms unprompted (`R160-R162`, `80/100`, Holistic Audit v6 score 2).
-- Architecture 9 (2026-12-12, Rete Elettrica Padana S.p.A., Northern Italy): spent on first run (`runs/arch9_run1.md`, `runs/arch9_triage.md`); 44m stdlib rollout cracked S1 (`R179`) and S2 (`R180`), while S3 (`L143`, `anchored_second_reading` under legacy prior shift) held 0/5 (`75/100`, Holistic Audit v6 score 2).
-- Architecture 10 (2026-12-12, Pohjanmaa Alueverkko Oy, Finland): reached READY (`NO LEAK`, `DETERMINISTIC / APPROVE`), then replaced 2026-12-13 before upload at author request after sibling draw `ag_task12 v9` pushed all four of Arch 10's lessons (`anchored_second_reading`, `customer_specific_response`, `uncounted_state_rebuilt_from_own_cycle`, `noisy_label_information`) onto `skeleton.house_lesson` warnings; re-rooted to Architecture 11 (`Redes Eletricas do Tejo e Norte, S.A.`, mainland Portugal) on four 100% zero-warning open lessons (`capacity_held_for_planned_use`, `propagation_source_vs_victim`, `unmetered_component`, `bounded_outcome_headroom`), `0 BLOCK / 0 WARN` on `skeleton.py` and `guard.py`, zero Directive PDF mechanism telegraphing, and 5/5 consecutive seeds passing `39/39 CORE PASS level 5`.
+- Architecture 9 (2026-12-12, Rete Elettrica Padana S.A., Northern Italy): spent on first run (`runs/arch9_run1.md`, `runs/arch9_triage.md`); 44m stdlib rollout cracked S1 (`R179`) and S2 (`R180`), while S3 (`L143`, `anchored_second_reading` under legacy prior shift) held 0/5 (`75/100`, Holistic Audit v6 score 2).
+- Architecture 10 (2026-12-12, Pohjanmaa Alueverkko Oy, Finland): reached READY (`NO LEAK`, `DETERMINISTIC / APPROVE`), then replaced 2026-12-13 before upload after sibling draw pushed its lessons onto `skeleton.house_lesson` warnings.
+- Architecture 11 (2026-12-13, Redes Eletricas do Tejo e Norte, S.A., Portugal): spent on first single-response run (`runs/arch11_run1.md`, `runs/arch11_triage.md`, `runs/arch11_holistic_check_v6.md`); Response 1 missed the Coimbra award solely via Step 2 (`E2`, `L147`, 1/6 in band) while cracking Step 1 (`R184` pooled-suffix Tobit MLE bypassing busbar metering), Step 3 (`R185` GHI=0 CLPU + direct reclose division), and Step 4 core segment floor (`R186`); Holistic Audit v6 failed (score 2, `0.66`, correctness passed, determinism pinned); run-triage `REDESIGN` (`57.0` strict / `66.0` corelib). Re-rooted to Architecture 12 on a completely non-templated multi-period timeline shape (`multi_period_trajectory_or_timing` / `timing_or_schedule_choice`) per Michael's 2026-12-13 anti-templating ruling.

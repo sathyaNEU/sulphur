@@ -1,81 +1,51 @@
 {
   "task": "task22",
-  "status": "RUNS",
+  "status": "DESIGN",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 6,
-  "stage_name": "runs",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.60 MWh/yr), ahead of Evora (1,031.84), Setubal (1,029.96), Braga (1,008.43), Aveiro (962.22), and Leiria (700.69), rejecting the rigorous standard pipeline (Aveiro 1,280.19 MWh/yr) and unadjusted archive baseline (Aveiro 1,252.84 MWh/yr)",
-  "chain": "R1 conformed 2022-2026 Portuguese RETN reliability archives (10 pts IF); R2 Step 1 (hard, S1, 17.5): 2028 tie-transformer transfer overload E1 via busbar FE occupant deconvolution; R3 Step 2 (hard, S2, 17.5): 2028 60 kV originated cascade E2 via common-mode drift stripping and MAD-standardized precursor attribution; R4 Step 3 (hard, S3, 17.5): 2028 15 kV MV gross demand E3 via joint nighttime CLPU and daytime anti-islanding BTM deconvolution; R5 Step 4 (hard, S4, 17.5): 2028 post-automation distribution residual E4 via segment-level bounded-headroom floor estimation; R6 cross-grain falsification checks F1-F4 (support); R7 single grant award Coimbra (15 pts REC)",
-  "architecture": 11,
+  "call": "First mobilize mutual-aid emergency restoration crews in 2028-07 (91.01%), covering the three 2028 calendar months reaching or exceeding the 85.0% utilization ceiling (2028-07, 2028-11 at 108.24%, and 2028-12 at 103.06%), while holding baseline Styrian crews alone across all nine remaining months including 2028-10 (81.36%).",
+  "chain": "R1 conformed 2022-2026 Steiermark Netzbetrieb multi-format archives (SQLite OMS->ADMS cutover, NDJSON revision_seq, kVA->MW weather, external roster transfers; 10 pts IF); R2 Step 1 (hard, S1, 28.0): 2028 monthly fault arrivals by class via cross-substation SCADA conservation; R3 Step 2 (hard, S2, 27.0): mandatory 2028 100%-deployment RFI-Kit restoration duration via staggered depot wave 2SLS; R4 Step 3 (hard, S3, 20.0): 2028 monthly net available emergency crew-hours under hire induction, lag-1 mentoring, and retirement handover drag; R5 2028 monthly mobilization timeline call (2028-07, 2028-11, 2028-12; 15.0 pts REC)",
+  "architecture": 12,
   "loops": 1,
   "level": 5,
   "md5": {
-    "prompt.txt": "3f8388dd0d9cc0ee243b05a834c12f21",
-    "target.zip": "261af3f065f1711ee6c3cedb45a09427",
-    "submission.md": "6de900f515e6d45ba64040bf344cf635",
-    "golden.zip": "e92d642d4495a08f255e12b1435bbedb"
+    "prompt.txt": "343c247db15f7be1c51b38bda4153f81"
   },
   "precut": {
     "date": "2026-12-13",
     "exit": 0,
-    "note": "PASS task22: 0 FAIL (Arch 11 core.py 39/39 CORE PASS level 5 across 5/5 seeds 22111..22115, voice-check.py 30/30 PASS, skeleton.py & guard.py 0 BLOCK / 0 WARN)"
+    "note": "PASS task22: 107 checks, 0 FAIL, 3 Stage-3 WARNs (Arch 12 core.py 37/37 CORE PASS level 5 across 5/5 seeds 22121..22125 with 0/343 flips, voice-check.py 30/30 PASS, skeleton.py 0 BLOCK/0 WARN, template_check.py 0 BLOCK/0 WARN)"
   },
   "core": {
     "file": "generator/core.py",
-    "architecture": 11,
-    "seed": 22111,
+    "architecture": 12,
+    "seed": 22121,
     "exit": 0,
-    "corelib": "CORE PASS level 5  task22 architecture 11: RETN Portugal 2028 Priority Grid Hardening Grant (seed 22111)",
-    "last_line": "CORE PASS level 5  task22 architecture 11: RETN Portugal 2028 Priority Grid Hardening Grant (seed 22111)",
+    "corelib": "CORE PASS level 5  task22 architecture 12: Steiermark Netzbetrieb 2028 Mutual-Aid Mobilization Timeline (seed 22121)",
+    "last_line": "CORE PASS level 5  task22 architecture 12: Steiermark Netzbetrieb 2028 Mutual-Aid Mobilization Timeline (seed 22121)",
     "profile": "each",
-    "steps": "4 all-hard independent zero-warning open steps at 17.5 pts each (70.0 + 15 REC + 10 IF; 19/19/19/18 on platform)",
-    "earns": "1 hard step lost 62; any 2 lost 45; any 3 lost 28 (~0.28-0.30 platform); reflex/rigorous/calibrated/cutoff/generous/hedge 10; 0/2,401 Cartesian flips (min Coimbra lead 72.16 MWh/yr); 0/8 +/-20% forcing flips; 5/5 consecutive seeds 22111..22115 CORE PASS level 5"
+    "steps": "3 all-hard independent zero-warning open steps at 28.0 / 27.0 / 20.0 + 15.0 REC + 10.0 IF = 100.0 exact",
+    "earns": "1 hard step lost 57/58/65; Step1+Step2 lost 30 (target ~0.30), Step1+Step3 37, Step2+Step3 38; reflex/rigorous/calibrated/cutoff/generous/hedge 10; 0/343 Cartesian flips; 5/5 consecutive seeds 22121..22125 CORE PASS level 5"
   },
   "duplicate_check": {
-    "heart": "PASS (post-rebase H31 guard.py heart exit 0: 0 BLOCK, 2 non-blocking WARNs vs concurrent task6 v17 / ag_task2 v4, max driver 0.06, 2026-12-13; card metadata set to programme_officer / monitoring_export / line_manager_or_team)",
-    "skeleton": "PASS (drawn 0 BLOCK, 0 WARN, severity none; post-rebase 0 BLOCK, 1 house_lesson WARN on propagation_source_vs_victim)",
-    "registered": "2026-12-13",
-    "surface": "PASS (post-rebase guard.py surface exit 0, max surface 0.090 pct 44, 2026-12-13)"
-  },
-  "leak": {
-    "date": "2026-12-13",
-    "leak_py": "REVIEW (0 LEAK, 7 REVIEW items all ruled harmless)",
-    "reader": "NO LEAK (Pass 2 isolated confirmation read on scratch/leak-task22-v2 after fixing Pass 1 E2 disturbance_id blocking, overlapping relay codes, 2024 leap-year 26,304h voltage telemetry, ghi_kwm2 header unit, and seasonal weather alignment; Questions 2/3/4/6 all none)",
-    "report": "task22/leak_check_report.md"
-  },
-  "judge": {
-    "date": "2026-12-13",
-    "mode": "determinism",
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE (Pass 2 DETERMINISTIC / unpinned_forks none / giveaways none / 0 flips across 29 forks + 2,401 Cartesian combos + 8 perturbations; Pass 2 FIX_NOW strict 2022-2025 OOT NumPy axis-slice bug fixed to 4dp exact parity 0.6712 / 12.0285 / 29.55 vs 25.15 MWh plus 3 wording polishes in submission.md, zero change to prompt.txt, target.zip, or any graded figure)",
-    "passes": 2,
-    "reports": [
-      "task22/determinism_check_report.md",
-      "task22/determinism_check_report_pass2.md"
-    ]
+    "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
+    "template_check": "PASS (0 BLOCK, 0 WARN; combo=multi_period_trajectory_or_timing, form=timing_or_schedule_choice, cleaning=custom_domain_hygiene)",
+    "registered": "2026-12-13 (--force clearing only client-assigned ban.pairing against concurrent ag_task13)"
   },
   "paper_pair": 10.0,
   "effort": {
     "rubric": "v6",
     "quick": 10.0,
     "careful": 10.0,
-    "thorough": 95.0,
-    "one_hard_step_lost": 62.0,
-    "two_hard_steps_lost": 45.0,
-    "three_hard_steps_lost": 27.5,
-    "uncited_losses": 0,
-    "largest_hint": "Any single hard step mechanism named rescues at most 1 of 7 results (+17.5 pts on reflex -> 27.5/100)"
-  },
-  "containers": {
-    "date": "2026-12-13",
-    "verdict": "PASS: 0 FAIL, 0 WARN",
-    "pdf": "target/retn_2028_priority_grant_directive.pdf (LibreOffice 24.2 Writer, Alice Vicente, 2027-05-07T10:30:00Z)",
-    "xlsx": "golden/retn_2028_district_reliability_model.xlsx (Microsoft Excel, Redes Eletricas do Tejo e Norte, S.A., Alice Vicente, created 2027-05-18T09:15:00Z, modified 2027-05-19T14:42:00Z)"
+    "thorough": 100.0,
+    "one_hard_step_lost": 57.0,
+    "two_hard_steps_lost": 30.0
   },
   "holistic": [
     {
@@ -177,14 +147,12 @@
     }
   ],
   "runs": {
-    "files": [
-      "runs/arch11_run1.md"
-    ],
+    "files": [],
     "single_response": true,
     "run1": null,
     "run2": null,
     "average": null,
-    "route": "REDESIGN",
+    "route": null,
     "history": [
       {
         "architecture": 11,
