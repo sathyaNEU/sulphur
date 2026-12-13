@@ -1,0 +1,148 @@
+{
+  "task": "ag_task13",
+  "project": "sulfur",
+  "architecture": "v1",
+  "doctrine": "v6-2026-12-07",
+  "depth_level": 5,
+  "drawn": "2026-12-13",
+  "domain": "energy-systems-utilities",
+  "subdomain": "distribution-losses-energy-balance",
+  "client_domain": "energy-systems-utilities",
+  "client_subdomain": "distribution-losses-energy-balance",
+  "niche": "Nordfjord Kraftsamvirke BA 2028 Elhub 15-minute settlement readiness certification across six Western Norway fjord balancing districts from daily feeder telemetry, calendar-date maritime dispatch logs, CT calibration registers, hourly imbalance ledgers, and 5-minute substation PQ ramps, processed through a production 1,050-line staging ETL pipeline",
+  "objective": "etl",
+  "shape": "14",
+  "answer_shape": "reconciled-table",
+  "weight": "validation",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "modeling",
+    "missingness-measurement",
+    "uncertainty",
+    "validation",
+    "synthesis"
+  ],
+  "results": [
+    "R1: Conformed 2021-2026 Elhub feeder telemetry, maritime dispatch schedules, CT meter reconciliation panels, hourly imbalance ledgers, and 5-minute PQ ramp archives via the 1,050-line production staging ETL (10 pts IF)",
+    "R2: Projected 2028 calendar-aligned quadratic technical line losses E1 across six Western Norway districts: Aurland 3,533, Gloppen 2,436, Norddal 3,249, Stryn 2,115, Sunnylven 2,285, Volda 2,085 MWh (Step 1 hard, S1, 25 pts)",
+    "R3: Projected 2028 unbilled CT harmonic-drift losses E2 via within-meter calibration-reset TWFE and 2028 reset replay: Aurland 652.5, Gloppen 1,258.0, Norddal 609.2, Stryn 574.0, Sunnylven 577.2, Volda 532.8 MWh (Step 2 hard, S2, 25 pts)",
+    "R4: Projected 2028 15-minute Elhub imbalance overshoot exposure E3 via 5-minute PQ variance-support ratios: Aurland 1,807.0, Gloppen 1,349.0, Norddal 86.7, Stryn 112.8, Sunnylven 2,078.7, Volda 173.6 MWh (Step 3 hard, S3, 25 pts)",
+    "R5: Closed-archive cross-grain falsification checks F1-F3 composite error 0.0192 vs reflex 1.19, direct 0.779, rigorous 0.784, one-fact 0.684 (support)",
+    "R6: Certify Norddal (3,944 vs 4,120), Stryn (2,802 vs 3,180), and Volda (2,791 vs 2,940 MWh) as 2028 Elhub compliant; place Aurland (5,992 vs 5,840), Gloppen (5,043 vs 4,780), and Sunnylven (4,941 vs 3,950 MWh) on statutory reserve hold (REC, 15 pts)"
+  ],
+  "decision_type": "structural_verdict",
+  "answer_unit": "set_of_items",
+  "scoring_unit": "per covered member",
+  "answer": "Certify Norddal, Stryn, and Volda as compliant for the 2028 Elhub 15-minute settlement transition; place Aurland, Gloppen, and Sunnylven on statutory reserve hold under Protocol NK-2028-B4.",
+  "answer_source": "ag_task13/generator/core.py (seed 130101; updated from cut pack at stage 3)",
+  "gap": [
+    "time",
+    "objective"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G6",
+    "G7",
+    "G15"
+  ],
+  "gate_g": "etl_conformance",
+  "calibration_form": "none",
+  "context_artifact": "capacity_report",
+  "stump_strategy": "other",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "stump_class": "analytical",
+  "analyst_test": "After cleanly ingesting all Norwegian settlement extracts through the staging ETL pipeline and reading Protocol NK-2028-B4 literally, a careful solver builds 2028 technical losses from ISO-week templates or smooth Gregorian splines, carries 2026 trailing meter discrepancies or cross-sectional OLS without meter FE forward, and scales hourly imbalance variance via textbook iid sqrt(4) or hourly-lag OU downscaling, inverting the certification status of all six districts and scoring 10/100.",
+  "domain_test": "All three steps are native Norwegian 15-minute Elhub electric distribution settlement engineering: quadratic I2R resistive coincidence between weekday residential base load and calendar-date fjord aquaculture berth campaigns across a 53-ISO-week and leap-year shift, transformer-rated CT/VT harmonic-burden under-registration resetting to zero upon field calibration, and 60-minute to 15-minute Elhub imbalance-band support variance amplification under fjord electric-ferry charging oscillations vs smooth run-of-river hydro.",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:norway_elhub_iso_calendar_ct_reset_pq_support_certification",
+  "layer1": [
+    "duplicate nightly Elhub SFTP batch replays across R0/R1/R2 revisions guarded by a load-bearing 1-line staging ETL watermark fence",
+    "mixed Norwegian DD.MM.YYYY and ISO-8601 timestamps plus mixed kWh/MWh telemetry units",
+    "cancelled SCADA commissioning test rows excluded per Protocol NK-2028-B4",
+    "two unlabelled cooperative distractors (substation snow-clearing invoices and member patronage dividend ledgers)"
+  ],
+  "stakeholder_role": "Grid Settlement Planning Lead",
+  "role_family": "capacity_planner",
+  "forum": "trustees_or_governors",
+  "forcing_event": "cutover_or_migration",
+  "org_family": "cooperative_or_member_body",
+  "opening_move": "question-first",
+  "question_form": "which",
+  "deliverables": [
+    "nordfjord_2028_loss_reserve_schedule.csv",
+    "nordfjord_2028_settlement_conformation.xlsx",
+    "nordfjord_2028_conformation_pipeline.py"
+  ],
+  "world": {
+    "organisation": "Nordfjord Kraftsamvirke BA",
+    "geography": "Western Norway (Vestland and More og Romsdal: Aurland, Gloppen, Norddal, Stryn, Sunnylven, Volda)",
+    "currency": "NOK",
+    "org_type": "member-owned regional electric distribution cooperative operating six fjord balancing districts",
+    "as_of": "2027-06-18",
+    "invented_names": [
+      "Nordfjord Kraftsamvirke BA",
+      "Protocol NK-2028-B4"
+    ],
+    "people": [
+      "Bente Lunde",
+      "Stian Svendsen",
+      "Andreas Hagen",
+      "Gerd Berg",
+      "Else Henriksen",
+      "Eivind Moe"
+    ]
+  },
+  "spine": {
+    "file": "elhub_feeder_daily_telemetry_2021_2026.csv",
+    "rows": 39438,
+    "entity": "one feeder-day 15-minute aggregated distribution settlement telemetry record",
+    "grain": "feeder_id x calendar_date",
+    "source": "synthetic"
+  },
+  "driver": "Certifying six regional balancing districts for a 15-minute electricity settlement migration against annual unhedged energy-balance ceilings requires resolving three orthogonal telemetry conformation failures across disjoint archives: ISO-week load profiling drifts against exact Gregorian calendar-date maritime dispatch campaigns across a 53-week and leap-year boundary altering quadratic resistive coincidence losses; periodic CT calibration visits reset progressive harmonic under-registration back to zero so trailing district discrepancies invert forward uncalibrated trajectories unless estimated within-meter net of calendar effects and replayed over scheduled 2028 resets; and migrating from hourly to quarter-hourly imbalance settlement exposes one-sided tolerance bands to sub-hourly spatial-temporal variance support scaling recoverable only from high-frequency substation power-quality ramp records.",
+  "driver_concrete": "Nordfjord Kraftsamvirke certifies Norddal, Stryn, and Volda and places Aurland, Gloppen, and Sunnylven on 2028 statutory reserve hold under Protocol NK-2028-B4 across three independent Elhub energy-balance streams.",
+  "stump": "Careful solvers project 2028 technical losses via ISO-week templates or smooth Gregorian splines (S1), extrapolate trailing 2026 meter discrepancies or cross-sectional OLS without meter FE and 2028 resets (S2), and price 15-minute imbalance overshoot at hourly grain, textbook iid sqrt(4), or hourly-lag OU downscaling (S3), inverting all six district certifications and scoring 10/100.",
+  "notes": "User-assigned Energy Systems & Utilities ETL batch build 1 of 2 (explicitly paired with energy-systems-utilities/etl after task22 by author request; --force clears only ban.pairing while skeleton.py and all other guard axes are 0 BLOCK, 0 WARN).",
+  "skeleton": {
+    "decision_form": "certify_figure_against_line",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "calendar_grid_shift",
+      "state_reset_at_inspection",
+      "support_effect"
+    ],
+    "mechanisms": [
+      "iso_week_53_and_leap_year_drift_vs_calendar_date_quadratic_i2r_coincidence",
+      "ct_harmonic_burden_underregistration_reset_at_periodic_calibration_cycle",
+      "hourly_to_15min_elhub_imbalance_support_variance_from_5min_pq_ramps"
+    ],
+    "detection": [
+      "record_time_against_event_time",
+      "second_source_at_other_grain",
+      "layout_or_physics"
+    ],
+    "moves": [
+      "replay_event_by_event",
+      "compute_on_joint_path",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "schedule_or_plan",
+      "reference_register",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-13T08:22:24Z",
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "settlement",
+    "deliverable set": "csv+py+xlsx"
+  }
+}

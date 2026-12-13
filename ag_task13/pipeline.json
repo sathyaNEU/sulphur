@@ -1,0 +1,22 @@
+{
+  "task": "ag_task13",
+  "status": "DESIGN",
+  "stage": 2,
+  "doctrine": "throughout",
+  "architecture": 1,
+  "domain": "energy-systems-utilities",
+  "subdomain": "distribution-losses-energy-balance",
+  "objective": "etl",
+  "resume": "Stage 3: build pack, 1050-line staging ETL pipeline, goldens, submission.md, checks.py, verify.py",
+  "call": "Certify Norddal, Stryn, and Volda as 2028 Elhub compliant; place Aurland, Gloppen, and Sunnylven on statutory reserve hold.",
+  "chain": [
+    "assembly-reconciliation",
+    "modeling",
+    "missingness-measurement",
+    "uncertainty",
+    "validation",
+    "synthesis"
+  ],
+  "core": "CORE PASS level 5 (seed 130101; 0/1,728 Cartesian flips; min margin 120.7 MWh; v6 100 / 60-60-60 / 35-35-35 / 10 reflex / 10 rigorous)",
+  "precut": "PASS (2026-12-13, exit 0: 122 checks, 0 FAIL, 2 WARN)"
+}
