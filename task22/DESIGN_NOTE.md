@@ -119,16 +119,16 @@ Files:
 2. `operating_plan_2028.csv` (6 rows: district, `scale_60kv`, `scale_mv`, `scale_dist`, served customers, circuit counts).
 3. `bay_thermal_register.csv` (144 rows: `bay_id`, `substation_id`, `district`, `thermal_rating_mw`, `expected_2028_n1_events`, `commissioning_year`).
 4. `bay_occupant_bookings_2022_2026.csv` (~56,160+ rows: `booking_id`, `bay_id`, `substation_id`, `district`, `period_date`, `occupant_id`, `booked_mw`, `record_status` with batch duplicates and TEST/CANCELLED rows, mixed DD/MM/YYYY and ISO dates).
-5. `substation_busbar_metering_2022_2026.csv` (~6,240+ rows: `meter_id`, `substation_id`, `district`, `period_date`, `ambient_temp_c`, `industrial_activity_idx`, `metered_busbar_value`, `power_unit` mixing `MW` and `kW`, duplicates/TEST).
+5. `substation_busbar_metering_2022_2026.csv` (~6,240+ rows: `meter_id`, `substation_id`, `district`, `period_date`, `outdoor_temp_c`, `industrial_activity_idx`, `metered_busbar_value`, `power_unit` mixing `MW` and `kW`, duplicates/TEST).
 6. `tie_contingency_events_2022_2026.csv` (~1,300+ rows: `event_id`, `bay_id`, `district`, `period_date`, `surge_mw`, `duration_hr`, `unserved_mwh`, `record_status`).
 7. `planned_bay_bookings_2028.csv` (5,184 rows: `plan_row_id`, `bay_id`, `substation_id`, `district`, `plan_month`, `occupant_id`, `planned_booked_mw`).
 8. `subtransmission_corridors.csv` (7 rows: `corridor_id`, `upstream_district`, `downstream_district`, `voltage_kv`, `line_length_km`, `tie_mva`).
 9. `subtransmission_outage_log_2024_2026.csv` (~820+ rows: `disturbance_id`, `event_hour_ts`, `recorded_district`, `customer_mwh_lost`, `relay_trip_code`, `restoration_hr`, `record_status`, plus secondary delayed upstream alarm rows on dual-trip episodes marked with `event_role`? NO: never add a role flag! Just standard trip rows with exact `customer_mwh_lost` on customer-interrupting outages and `0.0` on non-interrupting backup relay trips or standard outage log!).
 10. `grid_bus_voltage_hourly_2024_2026.csv` (~159,000+ rows including ~1% duplicates/TEST: `telemetry_id`, `district`, `hour_ts`, `bus_voltage_dev_pct`, `record_status` -- spine large messy CSV > 150,000 rows!).
-11. `mv_feeder_outage_reclose_2022_2026.csv` (~18,400+ rows: `outage_id`, `district`, `feeder_id`, `outage_start_ts`, `duration_hr`, `ambient_temp_c`, `ghi_wm2`, `pre_trip_net_mw`, `reclose_2min_mw`, `scada_net_mwh`, `record_status`).
+11. `mv_feeder_outage_reclose_2022_2026.csv` (~18,400+ rows: `outage_id`, `district`, `feeder_id`, `outage_start_ts`, `duration_hr`, `outdoor_temp_c`, `ghi_kwm2`, `pre_trip_net_mw`, `reclose_2min_mw`, `scada_net_mwh`, `record_status`).
 12. `grid_export_dg_registry_2022_2026.csv` (30 rows: `district`, `year`, `registered_export_mw`, `export_installations`).
-13. `circuit_automation_panel_2022_2026.csv` (~6,120+ rows: `panel_id`, `circuit_id`, `district`, `year`, `rollout_cohort`, `circuit_load_mw`, `circuit_outage_mwh`, `automated_flag`, `record_status`).
-14. `segment_outage_panel_2022_2026.csv` (~48,900+ rows: `seg_row_id`, `segment_id`, `circuit_id`, `district`, `year`, `segment_load_mw`, `segment_outage_hours`, `segment_outage_mwh`, `automated_flag`, `record_status` -- second large messy CSV > 48,000 rows!).
+13. `circuit_automation_panel_2022_2026.csv` (~6,120+ rows: `panel_id`, `circuit_id`, `district`, `year`, `rollout_cohort`, `circuit_load_mw`, `circuit_outage_mwh`, `sectionalizer_active`, `record_status`).
+14. `segment_outage_panel_2022_2026.csv` (~48,900+ rows: `seg_row_id`, `segment_id`, `circuit_id`, `district`, `year`, `segment_load_mw`, `segment_outage_hours`, `segment_outage_mwh`, `sectionalizer_active`, `record_status` -- second large messy CSV > 48,000 rows!).
 15. `substation_vegetation_contracts_2026.csv` (unlabelled distractor 1, ~420 rows: routine perimeter vegetation trimming tenders across all 6 districts, correlated with circuit length, never read by golden).
 16. `regional_fleet_fuel_log_2026.csv` (unlabelled distractor 2, ~380 rows: monthly service-truck diesel consumption by depot, never read by golden).
 

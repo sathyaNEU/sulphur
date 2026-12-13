@@ -23,19 +23,19 @@
     "synthesis"
   ],
   "results": [
-    "R1: Conformed 2022-2026 Portuguese tie-bay booking and busbar telemetry, 60 kV hourly voltage and disturbance feeds, 15 kV breaker reclose logs, and segment-level sectionalizer cohorts across six mainland districts (10 pts IF)",
-    "R2: Projected 2028 tie-transformer transfer overload EUE E1 via cross-bay occupant energized-fraction deconvolution: Aveiro 53.31, Braga 322.00, Coimbra 285.62, Evora 262.88, Leiria 103.16, Setubal 208.16 MWh/yr (Step 1 hard, S1, 17.5 pts)",
-    "R3: Projected 2028 60 kV originated cascade disturbance EUE E2 via common-mode drift stripping and noise-standardized precursor attribution: Aveiro 304.80, Braga 92.32, Coimbra 255.70, Evora 232.30, Leiria 222.44, Setubal 199.30 MWh/yr (Step 2 hard, S2, 17.5 pts)",
-    "R4: Projected 2028 15 kV MV feeder gross interrupted demand EUE E3 via joint nighttime CLPU and daytime anti-islanding BTM deconvolution: Aveiro 345.34, Braga 328.69, Coimbra 296.20, Evora 294.86, Leiria 211.24, Setubal 238.23 MWh/yr (Step 3 hard, S3, 17.5 pts)",
-    "R5: Projected 2028 post-automation distribution residual EUE E4 via segment-level bounded-headroom floor estimation: Aveiro 258.78, Braga 265.40, Coimbra 287.10, Evora 241.76, Leiria 163.86, Setubal 384.30 MWh/yr (Step 4 hard, S4, 17.5 pts)",
-    "R6: Closed-archive cross-grain falsification checks F1-F4 composite normalized error 0.0501 vs raw 4.4927, rigorous 3.1652, one-fact 3.1584 (support)",
-    "R7: Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.6 MWh/yr), ahead of Evora (1,031.8), Setubal (1,030.0), Braga (1,008.4), Aveiro (962.2), and Leiria (700.7) (REC, 15 pts)"
+    "R1: Conformed 2022-2026 Portuguese tie-bay booking and busbar telemetry, 60 kV hourly voltage and disturbance feeds (157,824 active hourly rows), 15 kV breaker reclose logs, and segment-level sectionalizer cohorts across six mainland districts (10 pts IF)",
+    "R2: Projected 2028 tie-transformer transfer overload EUE E1 via cross-bay occupant energized-fraction deconvolution: Aveiro 53.31, Braga 322.00, Coimbra 285.63, Evora 262.89, Leiria 103.15, Setubal 208.17 MWh/yr (Step 1 hard, S1, 17.5 pts)",
+    "R3: Projected 2028 60 kV originated cascade disturbance EUE E2 via common-mode drift stripping and MAD-standardized precursor attribution: Aveiro 304.80, Braga 92.32, Coimbra 255.70, Evora 232.30, Leiria 222.44, Setubal 199.27 MWh/yr (Step 2 hard, S2, 17.5 pts)",
+    "R4: Projected 2028 15 kV MV feeder gross interrupted demand EUE E3 via joint nighttime CLPU and daytime anti-islanding BTM deconvolution: Aveiro 345.31, Braga 328.68, Coimbra 296.17, Evora 294.88, Leiria 211.24, Setubal 238.24 MWh/yr (Step 3 hard, S3, 17.5 pts)",
+    "R5: Projected 2028 post-automation distribution residual EUE E4 via segment-level bounded-headroom floor estimation: Aveiro 258.79, Braga 265.42, Coimbra 287.11, Evora 241.77, Leiria 163.86, Setubal 384.28 MWh/yr (Step 4 hard, S4, 17.5 pts)",
+    "R6: Closed-archive cross-grain falsification checks F1-F4 composite normalized error 0.0506 vs raw 4.4247, rigorous 3.1593, one-fact 3.1298 (support)",
+    "R7: Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.60 MWh/yr), ahead of Evora (1,031.84), Setubal (1,029.96), Braga (1,008.43), Aveiro (962.22), and Leiria (700.69) (REC, 15 pts)"
   ],
   "decision_type": "pick_one_of_n",
   "answer_unit": "named_option",
   "scoring_unit": "per covered member",
-  "answer": "Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.6 MWh/yr), ahead of Evora (1,031.8), Setubal (1,030.0), Braga (1,008.4), Aveiro (962.2), and Leiria (700.7).",
-  "answer_source": "task22/generator/core.py (seed 22111; to be updated from analysis.py on cut pack)",
+  "answer": "Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.60 MWh/yr), ahead of Evora (1,031.84), Setubal (1,029.96), Braga (1,008.43), Aveiro (962.22), and Leiria (700.69).",
+  "answer_source": "task22/generator/analysis.py (cut pack, seed 22111)",
   "gap": [
     "objective",
     "population"
@@ -51,7 +51,7 @@
   ],
   "gate_g": "binding_constraint",
   "calibration_form": "physical_verification",
-  "context_artifact": "register",
+  "context_artifact": "monitoring_export",
   "stump_strategy": "decomposition_attribution",
   "notes": "Architecture 11 (v6 Level 5, four independent all-hard zero-warning open-lesson ETL steps at 17.5/17.5/17.5/17.5 + 15 REC + 10 IF): S1 capacity_held_for_planned_use, S2 propagation_source_vs_victim, S3 unmetered_component, S4 bounded_outcome_headroom.",
   "decisive_rule_filed": false,
@@ -66,9 +66,9 @@
     "mixed Portuguese DD/MM/YYYY and ISO YYYY-MM-DD timestamps plus mixed kW/MW meter exports",
     "two unlabelled operational distractors (substation vegetation trimming contracts and fleet vehicle fuel logs)"
   ],
-  "stakeholder_role": "Regional Grid Reliability Engineering Lead",
-  "role_family": "field_unit_lead",
-  "forum": "executive_team",
+  "stakeholder_role": "Head of Grid Reliability Planning",
+  "role_family": "programme_officer",
+  "forum": "line_manager_or_team",
   "forcing_event": "purchase_order_or_contract",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
@@ -154,7 +154,7 @@
   },
   "spine": {
     "file": "grid_bus_voltage_hourly_2024_2026.csv",
-    "rows": 157680,
+    "rows": 157824,
     "entity": "one row is one hourly 60 kV regional busbar voltage-deviation observation across six mainland districts",
     "grain": "four disjoint grid-reliability archives conformed to six mainland Portuguese districts",
     "source": "synthetic"

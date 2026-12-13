@@ -1,0 +1,7 @@
+rank,district,grant_award,projected_eue_2028_mwh,e1_tie_overload_mwh,e2_subtrans_cascade_mwh,e3_mv_gross_feeder_mwh,e4_dist_residual_mwh,lead_vs_runner_up_mwh,recommended_action
+1,Coimbra,AWARD,1124.5992,285.6263,255.6951,296.1700,287.1079,92.7621,Direct single 2028 Priority Grid Hardening Grant to Coimbra
+2,Evora,DECLINE,1031.8371,262.8869,232.2980,294.8812,241.7710,-92.7621,Retain baseline 2028 regional capital plan; no priority grant allocation
+3,Setubal,DECLINE,1029.9639,208.1734,199.2734,238.2387,384.2783,-94.6353,Retain baseline 2028 regional capital plan; no priority grant allocation
+4,Braga,DECLINE,1008.4271,321.9980,92.3242,328.6810,265.4239,-116.1721,Retain baseline 2028 regional capital plan; no priority grant allocation
+5,Aveiro,DECLINE,962.2175,53.3123,304.8047,345.3145,258.7860,-162.3817,Retain baseline 2028 regional capital plan; no priority grant allocation
+6,Leiria,DECLINE,700.6925,103.1519,222.4362,211.2398,163.8646,-423.9067,Retain baseline 2028 regional capital plan; no priority grant allocation

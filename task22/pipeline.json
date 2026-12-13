@@ -1,19 +1,25 @@
 {
   "task": "task22",
-  "status": "DESIGN",
+  "status": "READY",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 2,
-  "stage_name": "design",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.6 MWh/yr), ahead of Evora (1,031.8), Setubal (1,030.0), Braga (1,008.4), Aveiro (962.2), and Leiria (700.7), rejecting the rigorous standard pipeline (Aveiro 1,280.0 MWh/yr) and unadjusted archive baseline (Aveiro 1,253.0 MWh/yr)",
-  "chain": "R1 conformed 2022-2026 Portuguese RETN reliability archives (10 pts IF); R2 Step 1 (hard, S1, 17.5): 2028 tie-transformer transfer overload E1 via busbar FE occupant deconvolution; R3 Step 2 (hard, S2, 17.5): 2028 60 kV originated cascade E2 via common-mode drift stripping and noise-standardized precursor attribution; R4 Step 3 (hard, S3, 17.5): 2028 15 kV MV gross demand E3 via joint nighttime CLPU and daytime anti-islanding BTM deconvolution; R5 Step 4 (hard, S4, 17.5): 2028 post-automation distribution residual E4 via segment-level bounded-headroom floor estimation; R6 cross-grain falsification checks F1-F4 (support); R7 single grant award Coimbra (15 pts REC)",
+  "call": "Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.60 MWh/yr), ahead of Evora (1,031.84), Setubal (1,029.96), Braga (1,008.43), Aveiro (962.22), and Leiria (700.69), rejecting the rigorous standard pipeline (Aveiro 1,280.19 MWh/yr) and unadjusted archive baseline (Aveiro 1,252.84 MWh/yr)",
+  "chain": "R1 conformed 2022-2026 Portuguese RETN reliability archives (10 pts IF); R2 Step 1 (hard, S1, 17.5): 2028 tie-transformer transfer overload E1 via busbar FE occupant deconvolution; R3 Step 2 (hard, S2, 17.5): 2028 60 kV originated cascade E2 via common-mode drift stripping and MAD-standardized precursor attribution; R4 Step 3 (hard, S3, 17.5): 2028 15 kV MV gross demand E3 via joint nighttime CLPU and daytime anti-islanding BTM deconvolution; R5 Step 4 (hard, S4, 17.5): 2028 post-automation distribution residual E4 via segment-level bounded-headroom floor estimation; R6 cross-grain falsification checks F1-F4 (support); R7 single grant award Coimbra (15 pts REC)",
   "architecture": 11,
   "loops": 1,
   "level": 5,
+  "md5": {
+    "prompt.txt": "3f8388dd0d9cc0ee243b05a834c12f21",
+    "target.zip": "261af3f065f1711ee6c3cedb45a09427",
+    "submission.md": "33a863f2fada08f98908a30c016c5902",
+    "golden.zip": "e92d642d4495a08f255e12b1435bbedb"
+  },
   "precut": {
     "date": "2026-12-13",
     "exit": 0,
@@ -28,16 +34,31 @@
     "last_line": "CORE PASS level 5  task22 architecture 11: RETN Portugal 2028 Priority Grid Hardening Grant (seed 22111)",
     "profile": "each",
     "steps": "4 all-hard independent zero-warning open steps at 17.5 pts each (70.0 + 15 REC + 10 IF; 19/19/19/18 on platform)",
-    "earns": "1 hard step lost 62; any 2 lost 45; any 3 lost 28 (~0.28-0.30 platform); reflex/rigorous/calibrated/cutoff/generous/hedge 10; 0/2,401 Cartesian flips (min Coimbra lead 72.18 MWh/yr); 0/8 +/-20% forcing flips; 5/5 consecutive seeds 22111..22115 CORE PASS level 5"
+    "earns": "1 hard step lost 62; any 2 lost 45; any 3 lost 28 (~0.28-0.30 platform); reflex/rigorous/calibrated/cutoff/generous/hedge 10; 0/2,401 Cartesian flips (min Coimbra lead 72.16 MWh/yr); 0/8 +/-20% forcing flips; 5/5 consecutive seeds 22111..22115 CORE PASS level 5"
   },
   "duplicate_check": {
-    "heart": "PASS (guard.py check/register 0 BLOCK, 0 WARN, max driver 0.05, 2026-12-13)",
-    "skeleton": "PASS (skeleton.py check 0 BLOCK, 0 WARN, severity none; 0 house_lesson, 0 inflight_collision, 0 closed_strategy, 0 own_approved_lesson, 0 house_shell)",
+    "heart": "PASS (post-rebase H31 guard.py heart exit 0: 0 BLOCK, 2 non-blocking WARNs vs concurrent task6 v17 / ag_task2 v4, max driver 0.06, 2026-12-13; card metadata set to programme_officer / monitoring_export / line_manager_or_team)",
+    "skeleton": "PASS (drawn 0 BLOCK, 0 WARN, severity none; post-rebase 0 BLOCK, 1 house_lesson WARN on propagation_source_vs_victim)",
     "registered": "2026-12-13",
-    "surface": "pending Stage 3 cut"
+    "surface": "PASS (post-rebase guard.py surface exit 0, max surface 0.090 pct 44, 2026-12-13)"
   },
-  "leak": null,
-  "judge": null,
+  "leak": {
+    "date": "2026-12-13",
+    "leak_py": "REVIEW (0 LEAK, 7 REVIEW items all ruled harmless)",
+    "reader": "NO LEAK (Pass 2 isolated confirmation read on scratch/leak-task22-v2 after fixing Pass 1 E2 disturbance_id blocking, overlapping relay codes, 2024 leap-year 26,304h voltage telemetry, ghi_kwm2 header unit, and seasonal weather alignment; Questions 2/3/4/6 all none)",
+    "report": "task22/leak_check_report.md"
+  },
+  "judge": {
+    "date": "2026-12-13",
+    "mode": "determinism",
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE (Pass 2 DETERMINISTIC / unpinned_forks none / giveaways none / 0 flips across 29 forks + 2,401 Cartesian combos + 8 perturbations; Pass 2 FIX_NOW strict 2022-2025 OOT NumPy axis-slice bug fixed to 4dp exact parity 0.6712 / 12.0285 / 29.55 vs 25.15 MWh plus 3 wording polishes in submission.md, zero change to prompt.txt, target.zip, or any graded figure)",
+    "passes": 2,
+    "reports": [
+      "task22/determinism_check_report.md",
+      "task22/determinism_check_report_pass2.md"
+    ]
+  },
   "paper_pair": 10.0,
   "effort": {
     "rubric": "v6",
@@ -50,7 +71,12 @@
     "uncited_losses": 0,
     "largest_hint": "Any single hard step mechanism named rescues at most 1 of 7 results (+17.5 pts on reflex -> 27.5/100)"
   },
-  "containers": null,
+  "containers": {
+    "date": "2026-12-13",
+    "verdict": "PASS: 0 FAIL, 0 WARN",
+    "pdf": "target/retn_2028_priority_grant_directive.pdf (LibreOffice 24.2 Writer, Alice Vicente, 2027-05-07T10:30:00Z)",
+    "xlsx": "golden/retn_2028_district_reliability_model.xlsx (Microsoft Excel, Redes Eletricas do Tejo e Norte, S.A., Alice Vicente, created 2027-05-18T09:15:00Z, modified 2027-05-19T14:42:00Z)"
+  },
   "holistic": [
     {
       "date": "2026-12-12",
@@ -387,7 +413,7 @@
       "note": "architecture 9 spent after single-response platform run (44m, stdlib Python): landed exact 5-area call and cracked S1 (R170, 14x CMI log-ratio handle) and S2 (R171, 0.346 binary p11 chasm + CTMC), while S3 (L142, anchored_second_reading under 12.9-29.8 sigma legacy prior shift) held cleanly 0/5 and was confirmed pinned by Holistic Audit v6 (score 2, 0.75). Re-rooting to architecture 10."
     }
   ],
-  "resume": "Stage 2 DESIGN complete (Arch 11): proceeding immediately to Stage 3 BUILD.",
+  "resume": "Stage 5 READY complete (Arch 11): awaiting author's own-voice rewrite of task22/prompt.txt (voice-check.py task22 --rewrite) and platform upload.",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -430,6 +456,13 @@
       "status": "DESIGN",
       "architecture": 11,
       "note": "Re-rooted task22 to Architecture 11 (RETN Portugal 2028 Priority Grid Hardening Grant across Aveiro, Braga, Coimbra, Evora, Leiria, Setubal, seed 22111). Four 100% zero-warning open lessons (capacity_held_for_planned_use, propagation_source_vs_victim, unmetered_component, bounded_outcome_headroom), 0 BLOCK / 0 WARN on skeleton.py and guard.py, 5/5 consecutive seeds 39/39 CORE PASS level 5, 0/12,005 Cartesian flips, precut.py 0 FAIL, voice-check.py 30/30 PASS."
+    },
+    {
+      "date": "2026-12-13",
+      "stage": 5,
+      "status": "READY",
+      "architecture": 11,
+      "note": "Stage 3-5 complete for Architecture 11 (RETN Portugal 2028 Priority Grid Hardening Grant, seed 22111): Coimbra wins at 1,124.60 MWh/yr (+92.76 lead over Evora 1,031.84; 0/2,401 Cartesian flips, min lead 72.16 MWh/yr; 0/8 +/-20% forcing flips; F1-F4 composite error 0.0506 vs rigorous 3.1593 and raw 4.4247). 15/15 gates PASS (0 FAIL), audit_containers.py PASS (0 FAIL, 0 WARN), guard.py heart & surface 0 BLOCK / 0 WARN, skeleton.py 0 BLOCK / 0 WARN. Stage 4 Pass 2 confirmation: isolated leak-reader NO LEAK (after fixing Pass 1 E2 ID blocking, relay overlap, 2024 leap-year 26,304h voltage telemetry, ghi_kwm2 header, seasonal weather), determinism-judge DETERMINISTIC (unpinned_forks none, giveaways none, Pass 2 strict OOT NumPy slice fixed to 4dp exact parity 0.6712 / 12.0285 / 29.55 vs 25.15 MWh). Shipped target.zip, golden.zip, golden/, submission.md, metadata.json, and updated card committed and pushed."
     }
   ]
 }
