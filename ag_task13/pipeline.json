@@ -4,10 +4,10 @@
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "updated": "2026-12-13",
-  "resume": "Upload target.zip and prompt.txt to the platform, run model(s), save response(s) under ag_task13/runs/, and run /triage-runs.",
+  "resume": "Route SUBMIT: paste answer blocks from submission.md into platform (golden.zip and target.zip unchanged), and once author confirms submission set SUBMITTED.",
   "audits": {
     "corelib": "CORE PASS level 5 (0/336 Cartesian flips incl. Power-law Poisson)",
     "precut": "PASS (103/103 checks, 0 FAIL, 0 WARN)",
@@ -15,7 +15,9 @@
     "voice_check": "PASS (0 FAIL, 0 WARN)",
     "template_check": "PASS (0 BLOCK, 0 WARN, nearest 2/6, 0/8 house tells)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (0 ungrounded figures)",
+    "stump_block_check": "PASS (1,256 words, Response 1 by name, single-response mode, 3 hard steps named, every quote found)",
+    "steps_check": "PASS (6 valid routes, 2 tempting wrong approaches, independent-step headings verified)",
+    "figures_check": "PASS (216 figures in graded blocks, 0 absent from generator/figures.json)",
     "checks": "PASS (SF1-SF10, R1-R7, 0/336 Cartesian flips, 4/4 silent ETL guard failures)",
     "verify": "PASS (independent bundle-only recomputation matches golden deliverables and submission.md)",
     "rebuild": "PASS (byte-identical target.zip and golden.zip)",
@@ -27,10 +29,52 @@
     "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
     "target.zip": "e8950f4f896a5a9c3f62cd5088fbf425",
     "golden.zip": "3e1fc718ffcc2fc1e2d42a8b53caa89d",
-    "submission.md": "bd67f744e6d797dcac4bd92fa43d3790"
+    "submission.md": "bbeaf8c6ce7cc30369aedf270efce20c"
   },
+  "holistic": [
+    {
+      "date": "2026-12-13",
+      "architecture": "v3",
+      "mode": "holistic",
+      "single_response": true,
+      "report": "runs/v3_holistic_check_v6.md",
+      "verdict": "passed",
+      "disposition": "APPROVE",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.40,
+        "run2": null,
+        "mean": 0.40,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": true,
+        "heaviest_share": 26,
+        "largest_item": 19
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [],
+      "routes": "SUBMIT",
+      "md5": {
+        "prompt.txt": "3eefd8fe417e28cabc8697a436e5fcd2",
+        "target.zip": "e8950f4f896a5a9c3f62cd5088fbf425",
+        "submission.md": "bd67f744e6d797dcac4bd92fa43d3790"
+      }
+    }
+  ],
   "runs": {
-    "files": [],
+    "single_response": true,
+    "files": [
+      "runs/v3_run1.md"
+    ],
     "scores": null,
     "void": [
       {
@@ -61,8 +105,26 @@
         ],
         "route": "REDESIGN",
         "lesson": "Step 1 (HMI anchoring L143) held cleanly and flipped call to T140 (+22.65 MW); Step 2 (clean 450 MW gap, R^2=0.995) and Step 3 (bimodal 1.80 bar gap cued by Sec 2.3 and w_highP lookup) collapsed into unprompted reflexes, yielding 0.57 holistic / 60.0 triage (>= 0.50 bar, Level 3)."
+      },
+      {
+        "date": "2026-12-13",
+        "architecture": "v3",
+        "single_response": true,
+        "run1_call": "T080 (OFF_CALL vs golden T100)",
+        "run1_score_projected": 35.0,
+        "run1_holistic_v6": 0.40,
+        "counterfactual": 35.0,
+        "hard_steps_missed": "2 of 3 (Step 1 and Step 2)",
+        "spread": "lost 3 results (R2, R3, R5) across 2 deep v6 classes (unfinished_or_dismissed, method_shortcut); 0 catches",
+        "first_wrong_step": "R2 (Independent step 1): dismissed_own_evidence / unfinished_or_dismissed",
+        "second_wrong_step": "R3 (Independent step 2): method_shortcut / method_shortcut",
+        "reflexes_logged": [
+          "R196"
+        ],
+        "route": "SUBMIT",
+        "lesson": "Both Step 1 (L143 repowered HMI anchoring: checked only cancelling Bank C sum 25.18 vs 25.17 MW, giving 91.55 MW) and Step 2 (L147 endogenous competing supply: joined all 205 intertie maintenance blocks and put the exogenous instrument directly into OLS as a control, worsening supply attenuation to -0.0487 and giving R_net 2,354.8) held cleanly and flipped the call off T100 to T080 (fixing Step 1 alone flips to T120; fixing Step 2 alone stays at T080). Step 3 (L118 shared-bus 3-bank coupling) collapsed unprompted via log(own*other)+THD Poisson GLM (logged as R196), leaving Response 1 at 35.0 triage / 0.40 Holistic Audit v6 (APPROVE, 5/5, must_fix none)."
       }
     ]
   },
-  "notes": "v3 redesign READY (2026-12-13): preserves live-proven Step 1 (L143 repowered HMI anchoring, flips T100 -> T080) and replaces Steps 2-3 with endogenous_supply_instrument (L147, 2SLS via scheduled multi-day HVDC intertie maintenance derates, flips T100 -> T120) and joint_change_across_substitutes (L118, bilinear/power-law shared-bus 3-bank thermal coupling, flips T100 -> T120). Cleared Stage 4 NO LEAK and Pass 3 Holistic Audit v6 DETERMINISTIC / APPROVE (0/336 Cartesian flips)."
+  "notes": "v3 Response 1 triaged (2026-12-13): SUBMIT route confirmed by both run-triage (35.0/100 projected v6, counterfactual 35.0) and Holistic Audit v6 (APPROVE, 5/5, Response 1 0.40 < 0.50, must_fix none). Steps 1 (L143) and 2 (L147) both stumped Response 1 independently for deep analytical reasons while Step 3 (L118) was retired to reflex R196. submission.md rebuilt with verified How is each model stumped? block (stump_block_check PASS, steps_check PASS, figures_check PASS 216/216); target.zip and golden.zip unchanged."
 }

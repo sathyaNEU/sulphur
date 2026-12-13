@@ -3088,6 +3088,14 @@
       "move": "joining ETL-staged DCS trip events (578 rows) to Process Historian hourly differential pressure (26,280 rows) on UTC hour_index, spotting a bimodal pressure density valley at 1.80 bar (paired with a 12x jump in trip rate and a tier standby-share lookup column w_highP(K)), ruling out grid THD confounding, and linearly weighting regime intensities and severities by w_highP(K) to match golden curtailment exposure to 6 significant figures (lambda_G 9.086144, lambda_P 100.122829, E_trip(T120) 28,763.768194)",
       "source": "ag_task13/runs/run1.md (v2 single-response platform run 1, saved 2026-12-13)",
       "quote": "Trip model: pressure histogram is bimodal (broad normal mode to ~1.76 bar; a near-empty gap; elevated mode from ~1.81 to 2.55 bar), so I split at 1.80 bar rather than fitting a severity regression; joined every staged trip to the historian pressure of its UTC hour... Grid THD was checked as a confounder... Incremental elevated-pressure intensity = 100.122829 trips/1000 h."
+    },
+    {
+      "id": "R196",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "joining ETL-staged bank-tagged DCS trip events (1,329 events across 1,311 bank-hours) to 78,840 3-bank SCADA dispatch bank-hours on (hour_index, bank_id), constructing coincident other-bank load and own*other product immediately from a shared-bus symmetric 3-bank operating schedule, spotting the lone-medium (0.4-0.7%) vs three-bank all-moderate (~2.1%) and low-bank-in-high-total (~0.5%) interaction contrast, selecting a log-link Poisson GLM on log(own_load * other_bank_load) plus grid_thd over raw-product Poisson by deviance (9,928.066 vs 10,033.988) and non-explosive extrapolation, and applying exact Jensen expectation E[exp(gamma*THD)] = 1.300911 with event-weighted severity 45.787441 MWh to land all 3 simultaneous 3-bank curtailment figures cleanly inside the Power-law-admitting bands (T080 40,787, T100 60,071, T120 82,423 MWh/yr); retires unmasked shared-bus multiplicative cross-bank joint_change_across_substitutes when per-bank hourly telemetry and bank-tagged trips ship together on a shared-bus symmetric schedule",
+      "source": "ag_task13/runs/v3_run1.md (v3 single-response platform run 1, 16m, 160 resources, saved 2026-12-13)",
+      "quote": "Trip model evidence: Poisson event counts per bank-hour, log link, features log(own load \u00d7 coincident other-bank load) and grid THD. 78,840 bank-hours, 1,329 events in 1,311 bank-hours. Coefficients: intercept -9.945693, log-product 0.867520, THD 0.093267; deviance 9,928.066 vs 10,033.988 for the rejected raw-product model. Event-weighted severity 45.787441 MWh (SD 14.925742, median 44.1431); THD mean 2.795199%, adjustment factor E[exp(\u03b3\u00b7THD)] 1.300911."
     }
   ]
 }
