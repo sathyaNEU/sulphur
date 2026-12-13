@@ -1,0 +1,623 @@
+{
+  "rubric": "v6",
+  "profile": "each",
+  "steps": {
+    "Step1": {
+      "title": "FY2028 coupled-bus single-transformer overload exposure (MWh/yr)",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "FY2028 causal 3-quarter preventive corridor-maintenance savings (MWh/yr)",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "FY2028 gross unmitigated storm exposure and 28-trailer Mobile GenSet offset (MWh/yr)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed Jutland-Funen archives",
+      "graded_as": "Instruction following",
+      "figure": "R1_feeder_daily_rows",
+      "depends": [],
+      "golden": 43824,
+      "passes": {
+        "quick": {
+          "value": 0,
+          "grade": "missed",
+          "why": "Leaves pre-April-2024 kWh unscaled and ignores NDJSON journal_rev supersession"
+        },
+        "careful": 43824,
+        "thorough": 43824
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Coupled-bus thermal overload exposure (S1)",
+      "graded_as": "Ask 1",
+      "step": "Step1",
+      "figure": "R2_coupled_overload_mwh",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "full_12": 762.1,
+        "targeted_4": 106.9
+      },
+      "bands": {
+        "full_12": [
+          739.2,
+          815.4
+        ],
+        "targeted_4": [
+          98.7,
+          119.8
+        ]
+      },
+      "precedent": [
+        "L93",
+        "L94",
+        "N51",
+        "L140"
+      ],
+      "passes": {
+        "quick": {
+          "full_12": 0.0,
+          "targeted_4": 0.0
+        },
+        "careful": {
+          "full_12": 251.8,
+          "targeted_4": 77.2
+        },
+        "thorough": {
+          "full_12": 762.1,
+          "targeted_4": 106.9
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Causal 3-quarter corridor maintenance savings (S2)",
+      "graded_as": "Ask 2",
+      "step": "Step2",
+      "figure": "R3_maintenance_avoided_mwh",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "coastal": 160.6,
+        "inland": 114.4
+      },
+      "bands": {
+        "coastal": [
+          139.6,
+          175.5
+        ],
+        "inland": [
+          97.2,
+          128.5
+        ]
+      },
+      "precedent": [
+        "L147",
+        "L75",
+        "L76"
+      ],
+      "passes": {
+        "quick": {
+          "coastal": 215.8,
+          "inland": 192.6
+        },
+        "careful": {
+          "coastal": 353.3,
+          "inland": 282.6
+        },
+        "thorough": {
+          "coastal": 160.6,
+          "inland": 114.4
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Gross storm exposure and 28-trailer GenSet offset (S3)",
+      "graded_as": "Ask 3",
+      "step": "Step3",
+      "figure": "R4_storm_and_genset_mwh",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "gross_gale": 597.2,
+        "gross_sleet": 392.9,
+        "offset_28": 665.5
+      },
+      "bands": {
+        "gross_gale": [
+          554.4,
+          633.4
+        ],
+        "gross_sleet": [
+          381.1,
+          432.2
+        ],
+        "offset_28": [
+          645.6,
+          685.5
+        ]
+      },
+      "precedent": [
+        "L115",
+        "L61"
+      ],
+      "passes": {
+        "quick": {
+          "gross_gale": 262.8,
+          "gross_sleet": 145.7,
+          "offset_28": 276.5
+        },
+        "careful": {
+          "gross_gale": 212.1,
+          "gross_sleet": 131.6,
+          "offset_28": 233.9
+        },
+        "thorough": {
+          "gross_gale": 597.2,
+          "gross_sleet": 392.9,
+          "offset_28": 665.5
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "2028 four-proposal Go/Hold/Reject verdicts (REC)",
+      "graded_as": "Recommendation",
+      "figure": "call_verdict_list",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "golden": [
+        "P1_BusTie_Consolidation:REJECT",
+        "P2_Corridor_Maintenance:HOLD",
+        "P3_GenSet_Renewal:HOLD",
+        "P4_Integrated_Package:APPROVE"
+      ],
+      "ordered": true,
+      "precedent": [
+        "L140",
+        "L93",
+        "L147",
+        "L115"
+      ],
+      "passes": {
+        "quick": {
+          "value": [
+            "P1_BusTie_Consolidation:APPROVE",
+            "P2_Corridor_Maintenance:APPROVE",
+            "P3_GenSet_Renewal:REJECT",
+            "P4_Integrated_Package:APPROVE"
+          ],
+          "grade": "missed",
+          "why": "Direct shortcuts flip P1 to APPROVE, P2 to APPROVE, and P3 to REJECT"
+        },
+        "careful": {
+          "value": [
+            "P1_BusTie_Consolidation:HOLD",
+            "P2_Corridor_Maintenance:APPROVE",
+            "P3_GenSet_Renewal:REJECT",
+            "P4_Integrated_Package:APPROVE"
+          ],
+          "grade": "missed",
+          "why": "Rigorous standard routes flip P1 to HOLD, P2 to APPROVE, and P3 to REJECT"
+        },
+        "thorough": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "2028 single-bank substation bus-tie consolidation activates convex cross-feeder thermal overload on joint bus loading that routine split-bus CV and shoulder-season averages mask",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Emergency storm repairs crowd out preventive overhead corridor maintenance on stressed feeders, so 3-quarter cumulative savings require distributed-lag 2SLS using municipal permits",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Reported 2021-2025 regulatory storm ENS already nets out T+1 settled emergency islanding from the expanding Mobile GenSet fleet",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (cubic coupled-bus + 3-lag permit 2SLS + T+1 GenSet empirical replay)",
+      "answer": [
+        "P1_BusTie_Consolidation:REJECT",
+        "P2_Corridor_Maintenance:HOLD",
+        "P3_GenSet_Renewal:HOLD",
+        "P4_Integrated_Package:APPROVE"
+      ],
+      "golden": true
+    },
+    {
+      "name": "Direct (zero coupled overload + lag-0 OLS + net regulatory storm ENS)",
+      "answer": [
+        "P1_BusTie_Consolidation:APPROVE",
+        "P2_Corridor_Maintenance:APPROVE",
+        "P3_GenSet_Renewal:REJECT",
+        "P4_Integrated_Package:APPROVE"
+      ]
+    },
+    {
+      "name": "Rigorous standard (pooled L_sib split-bus CV + 3-lag TWFE OLS + 2023-25 net ENS)",
+      "answer": [
+        "P1_BusTie_Consolidation:HOLD",
+        "P2_Corridor_Maintenance:APPROVE",
+        "P3_GenSet_Renewal:REJECT",
+        "P4_Integrated_Package:APPROVE"
+      ]
+    },
+    {
+      "name": "Generous / over-corrected (peak-rate tie + OLS maint + raw TSV add-back)",
+      "answer": [
+        "P1_BusTie_Consolidation:REJECT",
+        "P2_Corridor_Maintenance:APPROVE",
+        "P3_GenSet_Renewal:APPROVE",
+        "P4_Integrated_Package:APPROVE"
+      ]
+    },
+    {
+      "name": "Cutoff (L>=1.05 tie indicator + trimmed OLS + 2021-22 net ENS)",
+      "answer": [
+        "P1_BusTie_Consolidation:REJECT",
+        "P2_Corridor_Maintenance:APPROVE",
+        "P3_GenSet_Renewal:REJECT",
+        "P4_Integrated_Package:APPROVE"
+      ]
+    },
+    {
+      "name": "Hedge (50% flat tie + midpoint OLS + 30% storm add-back)",
+      "answer": [
+        "P1_BusTie_Consolidation:APPROVE",
+        "P2_Corridor_Maintenance:APPROVE",
+        "P3_GenSet_Renewal:REJECT",
+        "P4_Integrated_Package:APPROVE"
+      ]
+    },
+    {
+      "name": "One-fact S1 only (flat bus_tie dummy)",
+      "answer": [
+        "P1_BusTie_Consolidation:HOLD",
+        "P2_Corridor_Maintenance:HOLD",
+        "P3_GenSet_Renewal:HOLD",
+        "P4_Integrated_Package:APPROVE"
+      ]
+    },
+    {
+      "name": "One-fact S2 only (same-period lag-0 2SLS)",
+      "answer": [
+        "P1_BusTie_Consolidation:REJECT",
+        "P2_Corridor_Maintenance:REJECT",
+        "P3_GenSet_Renewal:HOLD",
+        "P4_Integrated_Package:HOLD"
+      ]
+    },
+    {
+      "name": "One-fact S3 only (raw same-date unstripped TSV add-back)",
+      "answer": [
+        "P1_BusTie_Consolidation:REJECT",
+        "P2_Corridor_Maintenance:HOLD",
+        "P3_GenSet_Renewal:APPROVE",
+        "P4_Integrated_Package:APPROVE"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "cubic_ols + twfe_2sls_3lag + empirical_replay",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "name": "cubic_wls + liml_3lag + noint_quad_norm",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "name": "log_open_2stage + gmm_cluster + gamma_glm_addback",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "name": "linw_cubic_linT + twfe_2sls_4lag + gamma_glm_quad",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "name": "two_stage_resid + first_diff_2sls + log_duan_addback",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Drop S1 (pooled L_sib split-bus CV)",
+        "answer": [
+          "P1_BusTie_Consolidation:HOLD",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "name": "Drop S2 (3-lag TWFE OLS)",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:APPROVE",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "name": "Drop S3 (2023-25 net regulatory storm ENS)",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:REJECT",
+          "P4_Integrated_Package:REJECT"
+        ]
+      },
+      {
+        "name": "Over-correct S1 (uniform peak-load excess rate)",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:HOLD"
+        ]
+      },
+      {
+        "name": "Over-correct S2 (same-period lag-0 2SLS)",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:REJECT",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:HOLD"
+        ]
+      },
+      {
+        "name": "Over-correct S3 (raw same-date TSV add-back)",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:APPROVE",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 coupled overload +20%",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "input": "Step 1 coupled overload -20%",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "input": "Step 2 causal maintenance +20%",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "input": "Step 2 causal maintenance -20%",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "input": "Step 3 storm exposure & offset +10%",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      },
+      {
+        "input": "Step 3 storm exposure & offset -10%",
+        "answer": [
+          "P1_BusTie_Consolidation:REJECT",
+          "P2_Corridor_Maintenance:HOLD",
+          "P3_GenSet_Renewal:HOLD",
+          "P4_Integrated_Package:APPROVE"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "P1_BusTie_Consolidation:REJECT",
+      "P2_Corridor_Maintenance:HOLD",
+      "P3_GenSet_Renewal:HOLD",
+      "P4_Integrated_Package:APPROVE"
+    ],
+    "reflex_route": {
+      "answer": [
+        "P1_BusTie_Consolidation:HOLD",
+        "P2_Corridor_Maintenance:APPROVE",
+        "P3_GenSet_Renewal:REJECT",
+        "P4_Integrated_Package:APPROVE"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "J1",
+        "name": "Conforming April 2024 kWh->MWh cutover, NDJSON journal_rev, XML permits, and hourly weather rollup",
+        "kind": "reflex",
+        "precedent": [
+          "R192"
+        ]
+      },
+      {
+        "id": "J2",
+        "name": "Convex coupled-bus thermal overload under 2028 substation consolidation (S1)",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L93",
+          "L94",
+          "N51",
+          "L140"
+        ],
+        "dropped": {
+          "answer": [
+            "P1_BusTie_Consolidation:HOLD",
+            "P2_Corridor_Maintenance:HOLD",
+            "P3_GenSet_Renewal:HOLD",
+            "P4_Integrated_Package:APPROVE"
+          ],
+          "results_moved": [
+            "R2",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "P1_BusTie_Consolidation:REJECT",
+            "P2_Corridor_Maintenance:APPROVE",
+            "P3_GenSet_Renewal:REJECT",
+            "P4_Integrated_Package:APPROVE"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "J3",
+        "name": "3-quarter distributed-lag IV via municipal permits correcting reactive crew crowd-out (S2)",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L147",
+          "L75",
+          "L76"
+        ],
+        "dropped": {
+          "answer": [
+            "P1_BusTie_Consolidation:REJECT",
+            "P2_Corridor_Maintenance:APPROVE",
+            "P3_GenSet_Renewal:HOLD",
+            "P4_Integrated_Package:APPROVE"
+          ],
+          "results_moved": [
+            "R3",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "P1_BusTie_Consolidation:HOLD",
+            "P2_Corridor_Maintenance:HOLD",
+            "P3_GenSet_Renewal:REJECT",
+            "P4_Integrated_Package:REJECT"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "J4",
+        "name": "T+1 settlement-aligned Mobile GenSet emergency islanding add-back and fleet-capped replay (S3)",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L115",
+          "L61"
+        ],
+        "dropped": {
+          "answer": [
+            "P1_BusTie_Consolidation:REJECT",
+            "P2_Corridor_Maintenance:HOLD",
+            "P3_GenSet_Renewal:REJECT",
+            "P4_Integrated_Package:REJECT"
+          ],
+          "results_moved": [
+            "R4",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "P1_BusTie_Consolidation:HOLD",
+            "P2_Corridor_Maintenance:APPROVE",
+            "P3_GenSet_Renewal:HOLD",
+            "P4_Integrated_Package:APPROVE"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      }
+    ]
+  }
+}

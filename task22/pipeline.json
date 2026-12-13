@@ -1,26 +1,29 @@
 {
   "task": "task22",
-  "status": "DESIGN",
+  "status": "READY",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 2,
-  "stage_name": "design",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Approve P4_Integrated_Package (+36.26 DKK M/yr), Hold P2_Corridor_Maintenance (+12.00 DKK M/yr) and P3_GenSet_Renewal (+11.83 DKK M/yr), and Reject P1_BusTie_Consolidation (-37.97 DKK M/yr).",
-  "chain": "R1 conformed 2021-2025 Jysk-Fynsk Elnet multi-format archives (April 2024 kWh->MWh cutover, NDJSON journal_rev bus-tie closures, XML municipal permits, TSV T+1 generator run ledger; 10 pts IF); R2 Step 1 (hard, S1, 25.0): 2028 coupled-bus single-transformer overload exposure under full and targeted consolidation; R3 Step 2 (hard, S2, 25.0): 2028 causal 3-quarter avoided outage energy from corridor maintenance expansion via municipal permit 2SLS; R4 Step 3 (hard, S3, 25.0): 2028 gross unmitigated storm exposure and 28-trailer Mobile GenSet renewal offset after T+1 emergency islanding add-back; R5 2028 four-proposal Go/Hold/Reject verdicts (15.0 pts REC)",
+  "call": "Approve P4_Integrated_Package (+34.83 DKK M/yr), Hold P2_Corridor_Maintenance (+12.00 DKK M/yr) and P3_GenSet_Renewal (+9.86 DKK M/yr), and Reject P1_BusTie_Consolidation (-39.45 DKK M/yr).",
+  "chain": "R1 conformed 2021-2025 Jysk-Fynsk Elnet multi-format archives (April 2024 kWh->MWh cutover, NDJSON journal_rev bus-tie closures, XML municipal permits, Europe/Copenhagen DST hourly weather, TSV T+1 generator run ledger; 10 pts IF); R2 Step 1 (hard, S1, 25.0): 2028 coupled-bus single-transformer overload exposure under full (762.1) and targeted (106.9) consolidation; R3 Step 2 (hard, S2, 25.0): 2028 causal 3-quarter avoided outage energy from corridor maintenance expansion via municipal permit 2SLS (Coastal-Exposure 160.6, Sheltered Inland 114.4); R4 Step 3 (hard, S3, 25.0): 2028 gross unmitigated storm exposure (Gale 597.2, Sleet 392.9) and 28-trailer Mobile GenSet renewal offset (665.5) via direct 5-year empirical replay after T+1 emergency islanding add-back; R5 2028 four-proposal Go/Hold/Reject verdicts (15.0 pts REC)",
   "architecture": 13,
   "loops": 1,
   "level": 5,
   "md5": {
-    "prompt.txt": "5cb5ce3882a49d8c8389e4410061ea4c"
+    "prompt.txt": "5cb5ce3882a49d8c8389e4410061ea4c",
+    "target.zip": "7c99177c868789d0b7a7a2ae5023f356",
+    "golden.zip": "28499aecf43650315ea0e0a432a0cb9a",
+    "submission.md": "685f2126c1f56757e84aaecc6a10ac9b"
   },
   "precut": {
     "date": "2026-12-13",
     "exit": 0,
-    "note": "PASS task22: 107 checks, 0 FAIL, 2 pre-build WARNs (checks.py and effort.json owed at Stage 3); core.py 37/37 CORE PASS level 5 across 5/5 consecutive seeds 22131..22135 with 0/1,728 Cartesian flips; voice-check.py 30/30 PASS (0 WARN); skeleton.py PASS (0 BLOCK, 0 WARN); template_check.py PASS (0 BLOCK, 0 WARN)"
+    "note": "PASS task22: 107 checks, 0 FAIL, 0 WARN; core.py 37/37 CORE PASS level 5 across 5/5 consecutive seeds 22131..22135 with 0/2,016 Cartesian flips; voice-check.py 30/30 PASS (0 WARN); skeleton.py PASS (0 BLOCK, 0 WARN); template_check.py PASS (0 BLOCK, 0 WARN)"
   },
   "core": {
     "file": "generator/core.py",
@@ -31,12 +34,13 @@
     "last_line": "CORE PASS level 5  task22 architecture 13: Jysk-Fynsk Elnet A/S 2028 Reliability Restructuring Verdicts (seed 22131)",
     "profile": "each",
     "steps": "3 all-hard independent zero-warning open steps at 25.0 / 25.0 / 25.0 + 15.0 REC + 10.0 IF = 100.0 exact",
-    "earns": "1 hard step lost 60/60/60; any 2 hard steps lost 35/35/35; reflex/rigorous/calibrated/cutoff/generous/hedge 10; 0/1,728 Cartesian flips; 5/5 consecutive seeds 22131..22135 CORE PASS level 5"
+    "earns": "1 hard step lost 60/60/60; any 2 hard steps lost 35/35/35; reflex/rigorous/calibrated/cutoff/generous/hedge 10; 0/2,016 cut-pack Cartesian flips (0/5,616 judge expanded flips); 5/5 consecutive seeds 22131..22135 CORE PASS level 5"
   },
   "duplicate_check": {
     "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
     "template_check": "PASS (0 BLOCK, 0 WARN; combo=counterfactual_or_program_verdict, form=go_hold_stop_on_figure, grain=single_program_or_option_choice, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=csv+pptx+xlsx, cleaning=custom_domain_hygiene)",
-    "registered": "2026-12-13 (--force clearing only client-assigned ban.pairing against concurrent ag_task13/ag_task14; 0 other BLOCK/WARN)"
+    "surface": "PASS (0 BLOCK, 0 WARN across full corpus)",
+    "heart": "0 WARN; only unavoidable client-assigned ban.pairing (energy-systems-utilities/etl against ag_task14); max driver similarity 0.04; House-Template Frame Audit PASS (1/8)"
   },
   "paper_pair": 10.0,
   "effort": {
@@ -507,7 +511,7 @@
       "note": "architecture 9 spent after single-response platform run (44m, stdlib Python): landed exact 5-area call and cracked S1 (R170, 14x CMI log-ratio handle) and S2 (R171, 0.346 binary p11 chasm + CTMC), while S3 (L142, anchored_second_reading under 12.9-29.8 sigma legacy prior shift) held cleanly 0/5 and was confirmed pinned by Holistic Audit v6 (score 2, 0.75). Re-rooting to architecture 10."
     }
   ],
-  "resume": "/build task22 from 3",
+  "resume": "READY for author voice rewrite (voice-check.py task22 --rewrite), upload (prompt.txt, target.zip, golden.zip, submission.md), platform run, and /triage-runs task22",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -516,11 +520,28 @@
     "note": "version 13, reward 71.0, stumped failed, stumped type match failed, determinism and solution passed (runs/arch2_review_2026-11-13.md)"
   },
   "redraw": {
-    "date": "2026-12-12",
-    "decision": "architecture 8 spent after single-response platform run landed call and cracked all 3 mechanisms (R160-R162); architecture 9 re-rooted to Rete Elettrica Padana S.p.A. (Northern Italy 20 kV DSO, 2028 ARERA TIQE standby readiness classification across Bergamo, Brescia, Modena, Novara, Verona, seed 22902) on three genuinely open unobserved-process lessons (coincidental_agreement_joint_frequencies, served_state_outlives_source_failure, anchored_second_reading) with 0 closed strategies, 0 Fellow-ID reuse, and 0/6 house-template tells",
-    "hard_step_test": "every hard step defeats a careful standard pipeline passing its own diagnostics: deterministic or marginal-frequency overhead linkage under storm-day joint coincidence (S1, 0/5), static poll-snapshot or discrete-Markov FLISR unavailability under continuous-time cache-TTL masking (S2, 0/5), and face-value desk-audited underground cable outage sums under OMS-anchored audit compression recoverable via 2G AMI overlap (S3, 0/5)"
+    "date": "2026-12-13",
+    "decision": "architecture 12 spent after single-response platform run (26m, 191 resources, 0.60 holistic / 58.0 triage, S2 held, S1/S3 cracked); architecture 13 re-rooted to Jysk-Fynsk Elnet A/S (Jutland and Funen, Denmark, DKK, seed 22131) with non-templated counterfactual_or_program_verdict / go_hold_stop_on_figure across 4 restructuring proposals on 3 unused open lessons (forward_window_structure_change, endogenous_supply_instrument, outcome_carries_policy_under_review) across 9 file formats and csv+pptx+xlsx deliverables",
+    "hard_step_test": "every hard step defeats a careful standard pipeline passing its own diagnostics: routine split-bus CV + pooled sibling load (S1, 0/2, flips P1 to HOLD +21.78), 3-lag TWFE OLS / lag-0 2SLS (S2, 0/2, flips P2 to APPROVE +55.31 or REJECT -12.79), and reported 2023-25 net storm replay / raw unstripped TSV add-back (S3, 0/3, flips P3 to REJECT -41.94 or APPROVE +54.19)"
   },
-  "gates": null,
+  "gates": {
+    "date": "2026-12-13",
+    "precut": "PASS (107 checks, 0 FAIL, 0 WARN)",
+    "effort": "PASS (quick 10.0, careful 10.0, thorough 100.0, Level 5)",
+    "tells": "PASS (0 construction tells)",
+    "voice": "PASS (30/30, 0 WARN)",
+    "figures": "PASS (236/236 in figures.json, 0 absent)",
+    "stump": "PASS",
+    "steps": "PASS",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "surface": "PASS (0 BLOCK, 0 WARN)",
+    "template": "PASS (0 BLOCK, 0 WARN)",
+    "heart": "0 WARN (only unavoidable client-assigned ban.pairing against ag_task14)",
+    "checks": "PASS (70/70, 0 FAIL)",
+    "verify": "PASS (0 drift across target.zip, CSV, LibreOffice-recalculated XLSX, PPTX, submission.md)",
+    "rebuild": "PASS (byte-identical)",
+    "cut": "PASS (target.zip exact match)"
+  },
   "v4_hardened": true,
   "history": [
     {
@@ -564,10 +585,46 @@
       "status": "DESIGN",
       "architecture": 13,
       "note": "Re-rooted task22 to Architecture 13 (Jysk-Fynsk Elnet A/S, Denmark, DKK, seed 22131): non-templated counterfactual_or_program_verdict / go_hold_stop_on_figure across 4 proposals (P1 REJECT -37.97, P2 HOLD +12.00, P3 HOLD +11.83, P4 APPROVE +36.26 DKK M/yr) on 3 completely unused open lessons (forward_window_structure_change, endogenous_supply_instrument, outcome_carries_policy_under_review) at 25/25/25 + 15 REC + 10 IF = 100.0 (any 2 hard steps lost = 35, reflex/rigorous = 10); 5/5 consecutive seeds 22131..22135 CORE PASS level 5 with 0/1,728 Cartesian flips."
+    },
+    {
+      "date": "2026-12-13",
+      "stage": 5,
+      "status": "READY",
+      "architecture": 13,
+      "note": "Stage 3-5 complete for Architecture 13 (Jysk-Fynsk Elnet A/S 2028 Reliability Restructuring Verdicts, seed 22131): Approve P4_Integrated_Package (+34.83 DKK M/yr), Hold P2_Corridor_Maintenance (+12.00 DKK M/yr) and P3_GenSet_Renewal (+9.86 DKK M/yr), Reject P1_BusTie_Consolidation (-39.45 DKK M/yr); 0/2,016 cut-pack Cartesian flips and 0/5,616 judge stress-test flips; min hurdle buffers 38.72 P1, 9.23 P2, 9.09 P3, 9.62 P4 DKK M. Shipped 13 files across 9 formats (csv, json, jsonl, pdf, sqlite, tsv, txt, xlsx, xml) + 3 goldens (CSV, 6-tab live-formula XLSX, visually polished 5-slide Nordic-styled PPTX). Stage 4 Pass 1 caught helper-artifact leak in ot_migration_notice_2024.txt, realism/DST/trailer/leap-year items, and Step 3 floor=0.25 Sleet bias / Step 1 band & shortcut details; all fixed in one unified pass. Stage 4 Pass 2 confirmation: isolated leak-reader CLEAN (0 leaks, all 6 REVIEW sweeps harmless), determinism-judge DETERMINISTIC / APPROVE (correctness correct, 45 figures checked, 0 mismatches, unpinned_forks none, giveaways none). All gates PASS (figures 236/236, checks 70/70, verify 0 drift, containers 0 FAIL / 0 WARN, template 0 BLOCK / 0 WARN, skeleton 0 BLOCK / 0 WARN, surface 0 BLOCK / 0 WARN, byte-identical rebuild). Ready for author voice rewrite and upload."
     }
   ],
-  "leak": null,
-  "judge": null,
-  "containers": null,
-  "checks": null
+  "leak": {
+    "date": "2026-12-13",
+    "pass": 2,
+    "mechanical": "REVIEW (0 LEAK, 6 REVIEW items all ruled harmless)",
+    "reader": "CLEAN",
+    "report": "task22/leak_check_report.md",
+    "md5_target_zip": "7c99177c868789d0b7a7a2ae5023f356"
+  },
+  "judge": {
+    "date": "2026-12-13",
+    "pass": 2,
+    "mode": "determinism",
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "correctness": "correct",
+    "figures_checked": 45,
+    "mismatches": "none",
+    "decision_reproduces": "yes",
+    "determinism": "pinned",
+    "unpinned_forks": "none",
+    "giveaways": "none",
+    "report": "task22/determinism_check_report.md",
+    "md5_submission": "685f2126c1f56757e84aaecc6a10ac9b"
+  },
+  "containers": {
+    "date": "2026-12-13",
+    "verdict": "PASS: 0 FAIL, 0 WARN"
+  },
+  "checks": {
+    "date": "2026-12-13",
+    "checks_py": "PASS (70/70 assertions, 0 FAIL)",
+    "verify_py": "PASS (0 drift across target.zip, CSV, recalculated XLSX, PPTX, submission.md)"
+  }
 }

@@ -1,0 +1,508 @@
+{
+  "meta": {
+    "task": "task22",
+    "architecture": 13,
+    "seed": 22131,
+    "as_of": "2026-09-14",
+    "voll_dkk_m_per_mwh": 0.12,
+    "reject_below_dkk_m": 0.0,
+    "approve_at_dkk_m": 22.0,
+    "p4_overlap_coeff": 0.25,
+    "load_idx_2028": 1.16,
+    "trailer_cap_mwh": 0.45,
+    "islanding_reach_cap": 0.8,
+    "dispatch_avail_mean": 0.9,
+    "p1_capex_saving": 52.0,
+    "p2_maint_opex": 21.0,
+    "p3_genset28_lease": 70.0,
+    "p4_targeted_capex_saving": 20.0,
+    "p4_genset18_lease": 47.0,
+    "p4_net_cash_flow": -48.0,
+    "plan_coupled_days_2028": 210,
+    "plan_maint_coast_hrs": 9600,
+    "plan_maint_inland_hrs": 9600,
+    "plan_maint_total_hrs": 19200,
+    "plan_trailers_p3": 28,
+    "plan_trailers_p4": 18,
+    "kwh_to_mwh_divisor": 1000,
+    "hi_load_check_cutoff": 1.0,
+    "n_coast_feeders": 96,
+    "n_inland_feeders": 96,
+    "n_ug_feeders": 48,
+    "gale_threshold_ms": 14.0,
+    "cutover_year": 2024,
+    "excluded_tx_kv": 400,
+    "replay_years": 5,
+    "p1_voll_abs_dkk_m": 91.45,
+    "cv_seed": 42,
+    "s1_center_lj": 0.7,
+    "s1_center_temp_c": 10.0,
+    "s3_days_per_year": 365.25,
+    "s3_total_days": 1826,
+    "s3_quadrature_pts": 19
+  },
+  "counts": {
+    "sqlite_substations": 12,
+    "sqlite_corridor_feeders": 240,
+    "plan_2028_bustie_rows": 5040,
+    "ndjson_raw_lines": 4186,
+    "ndjson_unique_events": 3154,
+    "ndjson_settled_closed_substation_days": 2464,
+    "ndjson_cancelled_preliminary_orders": 690,
+    "feeder_daily_rows": 43824,
+    "dms_classic_kwh_rows": 28464,
+    "netcontrol_v5_mwh_rows": 15360,
+    "xml_permit_quarters": 320,
+    "quarterly_maintenance_rows": 4800,
+    "hourly_weather_rows": 43824,
+    "storm_ledger_rows": 3652,
+    "genset_tsv_total_tickets": 9462,
+    "genset_tsv_emergency_tickets": 6266,
+    "genset_tsv_exercise_tickets": 2064,
+    "genset_tsv_bypass_tickets": 1132
+  },
+  "graded": {
+    "S1_Full_Coupled_MWh": 762.1,
+    "S1_Full_Coupled_MWh_raw": 762.0838696575335,
+    "S1_Targeted_Coupled_MWh": 106.9,
+    "S1_Targeted_Coupled_MWh_raw": 106.87856737567715,
+    "S2_Avoided_Coast_MWh": 160.6,
+    "S2_Avoided_Coast_MWh_raw": 160.55567088649204,
+    "S2_Avoided_Inland_MWh": 114.4,
+    "S2_Avoided_Inland_MWh_raw": 114.44951342910878,
+    "S3_Gross_Gale_MWh": 597.2,
+    "S3_Gross_Gale_MWh_raw": 597.1847984418322,
+    "S3_Gross_Sleet_MWh": 392.9,
+    "S3_Gross_Sleet_MWh_raw": 392.9053638339902,
+    "S3_Offset_28_MWh": 665.5,
+    "S3_Offset_28_MWh_raw": 665.5257022582912,
+    "S3_Offset_18_MWh": 561.1,
+    "S3_Offset_18_MWh_raw": 561.0948500731381
+  },
+  "bands": {
+    "S1_Full_Coupled_MWh": [
+      739.2,
+      815.4
+    ],
+    "S1_Targeted_Coupled_MWh": [
+      98.7,
+      119.8
+    ],
+    "S2_Avoided_Coast_MWh": [
+      139.6,
+      175.5
+    ],
+    "S2_Avoided_Inland_MWh": [
+      97.2,
+      128.5
+    ],
+    "S3_Gross_Gale_MWh": [
+      554.4,
+      633.4
+    ],
+    "S3_Gross_Sleet_MWh": [
+      381.1,
+      432.2
+    ],
+    "S3_Offset_28_MWh": [
+      645.6,
+      685.5
+    ]
+  },
+  "bands_exact": {
+    "S1_Full_Coupled_MWh": [
+      739.22,
+      815.38
+    ],
+    "S1_Targeted_Coupled_MWh": [
+      98.71,
+      119.8
+    ],
+    "S2_Avoided_Coast_MWh": [
+      139.58,
+      175.47
+    ],
+    "S2_Avoided_Inland_MWh": [
+      97.22,
+      128.54
+    ],
+    "S3_Gross_Gale_MWh": [
+      554.41,
+      633.4
+    ],
+    "S3_Gross_Sleet_MWh": [
+      381.12,
+      432.25
+    ],
+    "S3_Offset_28_MWh": [
+      645.56,
+      685.49
+    ]
+  },
+  "proposals": {
+    "P1_BusTie_Consolidation": {
+      "verdict": "REJECT",
+      "net_value_dkk_m": -39.45,
+      "net_value_raw": -39.450064358904015,
+      "margin_dkk_m": -39.45,
+      "outage_mwh": -762.1,
+      "voll_impact_dkk_m": -91.45,
+      "net_cash_flow_dkk_m": 52.0,
+      "min_cart_margin": 38.72,
+      "cart_range": [
+        -44.42,
+        -38.72
+      ]
+    },
+    "P2_Corridor_Maintenance": {
+      "verdict": "HOLD",
+      "net_value_dkk_m": 12.0,
+      "net_value_raw": 12.00062211787209,
+      "margin_dkk_m": 10.0,
+      "outage_mwh": 275.0,
+      "voll_impact_dkk_m": 33.0,
+      "net_cash_flow_dkk_m": -21.0,
+      "min_cart_margin": 9.23,
+      "cart_range": [
+        10.02,
+        12.77
+      ]
+    },
+    "P3_GenSet_Renewal": {
+      "verdict": "HOLD",
+      "net_value_dkk_m": 9.86,
+      "net_value_raw": 9.863084270994932,
+      "margin_dkk_m": 9.86,
+      "outage_mwh": 665.5,
+      "voll_impact_dkk_m": 79.86,
+      "net_cash_flow_dkk_m": -70.0,
+      "min_cart_margin": 9.09,
+      "cart_range": [
+        9.09,
+        11.13
+      ]
+    },
+    "P4_Integrated_Package": {
+      "verdict": "APPROVE",
+      "net_value_dkk_m": 34.83,
+      "net_value_raw": 34.83112328356158,
+      "margin_dkk_m": 12.83,
+      "outage_mwh": 690.3,
+      "voll_impact_dkk_m": 82.83,
+      "net_cash_flow_dkk_m": -48.0,
+      "overlap_fraction": 0.0694,
+      "overlap_pct": 6.94,
+      "off18_after_overlap_mwh": 522.1,
+      "min_cart_margin": 9.62,
+      "cart_range": [
+        31.62,
+        37.37
+      ]
+    }
+  },
+  "step_details": {
+    "s1_mod365_check": [
+      762.2,
+      106.9
+    ],
+    "s2_access_days_iv_check": [
+      160.6,
+      114.4
+    ],
+    "s2_coast_iv_lags": [
+      -0.5377,
+      -0.6725,
+      -0.4622
+    ],
+    "s2_coast_ols_lags": [
+      -2.1084,
+      -1.0594,
+      -0.5122
+    ],
+    "s2_inland_iv_lags": [
+      -0.3912,
+      -0.5856,
+      -0.2154
+    ],
+    "s2_inland_ols_lags": [
+      -1.8492,
+      -0.8241,
+      -0.2704
+    ],
+    "s2_total_avoided_mwh": 275.0,
+    "s3_total_gross_mwh": 990.1,
+    "s1_variants": {
+      "cubic_ols": [
+        762.1,
+        106.9
+      ],
+      "cubic_wls": [
+        768.2,
+        104.6
+      ],
+      "cubic_wls2": [
+        773.9,
+        103.4
+      ],
+      "cubic_ridge": [
+        761.9,
+        107.5
+      ],
+      "cubic_notemp": [
+        787.4,
+        112.9
+      ],
+      "bspline_ols": [
+        757.5,
+        103.1
+      ],
+      "hinge_075": [
+        762.1,
+        106.5
+      ],
+      "hinge_080": [
+        763.4,
+        107.2
+      ],
+      "hinge_082": [
+        763.8,
+        107.4
+      ],
+      "quad_notemp": [
+        787.1,
+        113.0
+      ],
+      "cubic_2022_25": [
+        766.9,
+        107.8
+      ],
+      "two_stage_resid": [
+        761.2,
+        106.7
+      ],
+      "log_open_2stage": [
+        803.5,
+        116.3
+      ],
+      "linw_cubic_linT": [
+        756.0,
+        102.2
+      ]
+    },
+    "s2_variants": {
+      "twfe_2sls_3lag": [
+        160.6,
+        114.4
+      ],
+      "liml_3lag": [
+        160.6,
+        114.4
+      ],
+      "gmm_cluster": [
+        160.6,
+        114.4
+      ],
+      "huber_2sls": [
+        153.4,
+        111.9
+      ],
+      "trim_2sls": [
+        145.6,
+        112.9
+      ],
+      "no_weather_2sls": [
+        169.5,
+        111.9
+      ],
+      "mun_fe_2sls": [
+        160.0,
+        114.6
+      ],
+      "rf_wald_3lag": [
+        151.8,
+        123.3
+      ],
+      "twfe_2sls_4lag": [
+        166.0,
+        102.4
+      ],
+      "twfe_liml_4lag": [
+        166.0,
+        102.4
+      ],
+      "sub_2022_25_2sls": [
+        149.9,
+        121.1
+      ],
+      "first_diff_2sls": [
+        159.3,
+        108.4
+      ]
+    },
+    "s3_variants": {
+      "empirical_replay": [
+        597.2,
+        392.9,
+        665.5,
+        561.1
+      ],
+      "emp_replay_22_25": [
+        567.6,
+        424.4,
+        672.9,
+        567.8
+      ],
+      "mean_eff_replay": [
+        596.5,
+        393.3,
+        665.3,
+        561.1
+      ],
+      "noint_quad_norm": [
+        581.6,
+        400.0,
+        664.8,
+        559.9
+      ],
+      "quad_ols_norm": [
+        597.2,
+        393.0,
+        666.9,
+        564.3
+      ],
+      "cubic_ols_norm": [
+        597.2,
+        392.9,
+        672.3,
+        566.1
+      ],
+      "sqrt_ols_norm": [
+        597.4,
+        392.9,
+        672.7,
+        567.0
+      ],
+      "spline_ols_norm": [
+        597.2,
+        392.9,
+        673.2,
+        567.5
+      ],
+      "quad_wls_norm": [
+        597.3,
+        393.6,
+        676.1,
+        572.8
+      ],
+      "gamma_glm_addback": [
+        598.2,
+        394.0,
+        672.3,
+        570.7
+      ],
+      "gamma_glm_quad": [
+        620.2,
+        396.7,
+        659.1,
+        556.7
+      ],
+      "log_duan_addback": [
+        598.7,
+        393.3,
+        672.9,
+        571.1
+      ]
+    }
+  },
+  "diagnostics": {
+    "s1_r2_own": 0.513,
+    "s1_cv_r2_own": 0.512,
+    "s1_raw_open_mean": 0.3672,
+    "s1_raw_tie_mean": 0.4174,
+    "s1_open_sib_placebo_t": 0.07,
+    "s1_hi_bias_golden": 0.0021,
+    "s1_hi_bias_rigorous": 0.1733,
+    "s1_hi_bias_one_fact": 0.1018,
+    "s2_r2_within_coast": 0.721,
+    "s2_r2_within_inland": 0.679,
+    "s2_fs_f_coast": 1142.3,
+    "s2_fs_f_inland": 1210.9,
+    "s2_wh_t_coast": -42.81,
+    "s2_wh_t_inland": -44.12,
+    "s2_ug_placebo_t": 1.17,
+    "s2_rf_err_golden": 0.0547,
+    "s2_rf_err_rigorous": 1.4603,
+    "s2_rf_err_one_fact": 0.8588,
+    "s3_r2_net_gale": 0.747,
+    "s3_r2_net_gale_21_25": 0.747,
+    "s3_r2_net_gale_23_25": 0.81,
+    "s3_clock_corr_same": 0.037,
+    "s3_clock_corr_next": 0.873,
+    "s3_era_ratio_gross": 1.006,
+    "s3_era_ratio_net": 0.581,
+    "s3_era_ratio_raw": 1.207,
+    "cart_total": 2016,
+    "cart_flips": 0
+  },
+  "shortcuts": {
+    "s1_rigorous_full": 251.8,
+    "s1_rigorous_targ": 77.2,
+    "s1_one_fact_full": 403.4,
+    "s1_one_fact_targ": 134.5,
+    "s1_over_full": 1043.6,
+    "s1_over_targ": 347.9,
+    "s2_rigorous_coast": 353.3,
+    "s2_rigorous_inland": 282.6,
+    "s2_direct_coast": 215.8,
+    "s2_direct_inland": 192.6,
+    "s2_one_fact_coast": 35.3,
+    "s2_one_fact_inland": 33.1,
+    "s3_rigorous_gale": 212.1,
+    "s3_rigorous_sleet": 131.6,
+    "s3_rigorous_off28": 233.9,
+    "s3_one_fact_gale": 819.8,
+    "s3_one_fact_sleet": 564.1,
+    "s3_one_fact_off28": 1034.9,
+    "rigorous_proposals": {
+      "P1_BusTie_Consolidation": 21.78,
+      "P2_Corridor_Maintenance": 55.31,
+      "P3_GenSet_Renewal": -41.94,
+      "P4_Integrated_Package": 34.07
+    },
+    "direct_proposals": {
+      "P1_BusTie_Consolidation": 52.0,
+      "P2_Corridor_Maintenance": 28.01,
+      "P3_GenSet_Renewal": -36.82,
+      "P4_Integrated_Package": 22.54
+    },
+    "of_s1_p1": 3.59,
+    "of_s2_p2": -12.79,
+    "of_s2_p4": 13.55,
+    "of_s3_p3": 54.19,
+    "over_s1_p4": 5.91,
+    "drop_s1_p1": 21.78,
+    "drop_s2_p2": 55.31,
+    "drop_s3_p3": -41.94,
+    "drop_s3_p4": -7.79
+  },
+  "R1_feeder_daily_rows": 43824,
+  "R2_coupled_overload_mwh": {
+    "full_12": 762.1,
+    "targeted_4": 106.9
+  },
+  "R3_maintenance_avoided_mwh": {
+    "coastal": 160.6,
+    "inland": 114.4
+  },
+  "R4_storm_and_genset_mwh": {
+    "gross_gale": 597.2,
+    "gross_sleet": 392.9,
+    "offset_28": 665.5
+  },
+  "call_verdict_list": [
+    "P1_BusTie_Consolidation:REJECT",
+    "P2_Corridor_Maintenance:HOLD",
+    "P3_GenSet_Renewal:HOLD",
+    "P4_Integrated_Package:APPROVE"
+  ]
+}

@@ -22,17 +22,17 @@
     "synthesis"
   ],
   "results": [
-    "R1: Conformed 2021-2025 Jysk-Fynsk Elnet operational archives bridging the April 2024 DMS-to-NetControl kWh-to-MWh schema cutover, append-only NDJSON bus-tie journal revisions, XML municipal permits, and CET/UTC T+1 generator run ledgers (10 pts IF)",
-    "R2: Projected 2028 coupled-bus single-transformer thermal overload exposure from historical unplanned tie closures: full 12-substation consolidation 749.8 MWh/yr (727.3 to 772.2), targeted 4 low-coincidence substations 107.7 MWh/yr (102.0 to 113.0) (Step 1 hard, S1, 25.0 pts)",
-    "R3: Projected 2028 causal 3-quarter steady-state avoided outage energy from preventive overhead corridor maintenance via municipal permit 2SLS: Coastal West-Jutland 160.6 MWh/yr (139.6 to 175.5), Inland Jutland/Funen 114.4 MWh/yr (97.2 to 128.5) (Step 2 hard, S2, 25.0 pts)",
-    "R4: Projected 2028 gross unmitigated storm exposure and 28-trailer Mobile GenSet renewal offset after T+1 aligned emergency islanding add-back: Coastal Gale 580.6 MWh/yr (532.8 to 627.5), Kattegat Sleet 437.2 MWh/yr (365.9 to 486.5), 28-trailer offset 681.9 MWh/yr (659.8 to 702.4) (Step 3 hard, S3, 25.0 pts)",
-    "R5: 2028 restructuring verdicts against 0.0 and 22.0 DKK M/yr hurdles: Reject P1_BusTie_Consolidation (-37.97 DKK M), Hold P2_Corridor_Maintenance (+12.00 DKK M), Hold P3_GenSet_Renewal (+11.83 DKK M), Approve P4_Integrated_Package (+36.26 DKK M) (REC, 15.0 pts)"
+    "R1: Conformed 2021-2025 Jysk-Fynsk Elnet operational archives bridging the April 2024 DMS-to-NetControl kWh-to-MWh schema cutover, append-only NDJSON bus-tie journal revisions, XML municipal permits, and Europe/Copenhagen T+1 generator run ledgers (10 pts IF)",
+    "R2: Projected 2028 coupled-bus single-transformer thermal overload exposure from historical unplanned tie closures: full 12-substation consolidation 762.1 MWh/yr (739.2 to 815.4), targeted 4 low-coincidence substations 106.9 MWh/yr (98.7 to 119.8) (Step 1 hard, S1, 25.0 pts)",
+    "R3: Projected 2028 causal 3-quarter steady-state avoided outage energy from preventive overhead corridor maintenance via municipal permit 2SLS: Coastal-Exposure overhead 160.6 MWh/yr (139.6 to 175.5), Sheltered Inland overhead 114.4 MWh/yr (97.2 to 128.5) (Step 2 hard, S2, 25.0 pts)",
+    "R4: Projected 2028 gross unmitigated storm exposure and 28-trailer Mobile GenSet renewal offset via direct 5-year empirical replay after T+1 aligned emergency islanding add-back: West-Jutland Gale 597.2 MWh/yr (554.4 to 633.4), Kattegat Wet-Sleet 392.9 MWh/yr (381.1 to 432.2), 28-trailer offset 665.5 MWh/yr (645.6 to 685.5) (Step 3 hard, S3, 25.0 pts)",
+    "R5: 2028 restructuring verdicts against 0.0 and 22.0 DKK M/yr hurdles: Reject P1_BusTie_Consolidation (-39.45 DKK M), Hold P2_Corridor_Maintenance (+12.00 DKK M), Hold P3_GenSet_Renewal (+9.86 DKK M), Approve P4_Integrated_Package (+34.83 DKK M) (REC, 15.0 pts)"
   ],
   "decision_type": "go_hold_or_stop",
   "answer_unit": "named_option",
   "scoring_unit": "per certified output",
-  "answer": "Approve P4_Integrated_Package (+36.26 DKK M/yr), Hold P2_Corridor_Maintenance (+12.00 DKK M/yr) and P3_GenSet_Renewal (+11.83 DKK M/yr) for scope refinement, and Reject P1_BusTie_Consolidation (-37.97 DKK M/yr).",
-  "answer_source": "task22/generator/core.py (seed 22131)",
+  "answer": "Approve P4_Integrated_Package (+34.83 DKK M/yr), Hold P2_Corridor_Maintenance (+12.00 DKK M/yr) and P3_GenSet_Renewal (+9.86 DKK M/yr) for scope refinement, and Reject P1_BusTie_Consolidation (-39.45 DKK M/yr).",
+  "answer_source": "task22/generator/analysis.py (cut pack from core.py seed 22131)",
   "gap": [
     "objective",
     "time"
@@ -45,11 +45,11 @@
     "G7",
     "G16"
   ],
-  "gate_g": "method_or_model_selection",
+  "gate_g": "etl_conformance",
   "calibration_form": "settled_transaction_ledger",
   "context_artifact": "filed_standard",
   "stump_strategy": "causal_design",
-  "notes": "Architecture 13 (v6 Level 5, non-templated counterfactual_or_program_verdict / go_hold_stop_on_figure, 25/25/25 + 15 REC + 10 IF = 100.0): S1 forward_window_structure_change, S2 endogenous_supply_instrument, S3 outcome_carries_policy_under_review. Three completely fresh open lessons unused in task22 v1-v12; 0/1,728 Cartesian flips and 5/5 consecutive seeds Level 5.",
+  "notes": "Architecture 13 READY (v6 Level 5, non-templated counterfactual_or_program_verdict / go_hold_stop_on_figure, 25/25/25 + 15 REC + 10 IF = 100.0): S1 forward_window_structure_change, S2 endogenous_supply_instrument, S3 outcome_carries_policy_under_review. Three completely fresh open lessons unused in task22 v1-v12; 0/2,016 cut-pack Cartesian flips (0/5,616 judge stress-test flips) and 5/5 consecutive seeds Level 5; Pass 2 leak-reader CLEAN and determinism-judge DETERMINISTIC/APPROVE.",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
@@ -62,8 +62,8 @@
     "XML municipal road-occupation and shelterbelt pruning permits at municipality-quarter grain requiring hierarchy mapping to feeders",
     "CET/UTC timestamp alignment and T+1 post-demobilization settlement dates on the TSV mobile generator run ledger alongside two non-admin bulk-energy distractors (400 kV interconnector JSON and district heating CHP XLSX)"
   ],
-  "stakeholder_role": "Chief Regulatory Compliance Officer",
-  "role_family": "compliance_or_audit",
+  "stakeholder_role": "Capital Planning Director",
+  "role_family": "finance_controller",
   "forum": "regulator_or_inspector",
   "forcing_event": "budget_or_appropriation",
   "org_family": "utility_or_infrastructure",
@@ -171,13 +171,14 @@
   },
   "driver": "Issuing Go, Hold, or Reject verdicts across Jysk-Fynsk Elnet 2028 grid-reliability restructuring proposals requires conforming multi-format telemetry, switching, permit, and generator archives across three orthogonal distortions: convex cross-feeder thermal overload under 2028 single-bank bus-tie consolidation hidden inside routine split-bus CV and calm shoulder-season maintenance; reactive emergency crowd-out of preventive corridor maintenance requiring 3-quarter distributed-lag IV via municipal road-occupation permits; and gross storm exposure masked in reported regulatory ENS by expanding leased Mobile GenSet islanding settled at T+1.",
   "driver_concrete": "Jysk-Fynsk Elnet A/S decides Approve, Hold, or Reject across four 2028 grid-reliability restructuring proposals from SQLite/CSV feeder outage logs, NDJSON bus-tie switching journals, XML municipal corridor permits, and TSV mobile generator run ledgers.",
-  "stump": "Careful solvers rely on routine split-bus CV (approving standalone bus-tie consolidation at +44.5 DKK M instead of rejecting at -37.97 DKK M), fit 3-lag TWFE OLS on maintenance hours (approving standalone corridor maintenance at +55.31 DKK M instead of holding at +12.00 DKK M) or lag-0 2SLS (rejecting at -12.79 DKK M), and forecast storm risk from reported net ENS without T+1 emergency islanding add-back (rejecting 28-trailer renewal at -41.92 DKK M instead of holding at +11.83 DKK M), earning 10/100 on the rigorous route and 35/100 when missing any two hard steps.",
-  "analyst_test": "A careful analyst who runs routine split-bus CV with pooled sibling load, fits 3-lag TWFE + weather OLS passing 5-fold CV, and forecasts storm losses from the reported regulatory storm ledger approves P1 (+44.50 DKK M) and P2 (+55.31 DKK M) and rejects P3 (-41.92 DKK M), earning 10/100.",
+  "stump": "Careful solvers rely on routine split-bus CV with pooled sibling load (holding standalone bus-tie consolidation at +21.78 DKK M instead of rejecting at -39.45 DKK M), fit 3-lag TWFE OLS on maintenance hours (approving standalone corridor maintenance at +55.31 DKK M instead of holding at +12.00 DKK M) or lag-0 2SLS (rejecting at -12.79 DKK M), and forecast storm risk from reported net ENS without T+1 emergency islanding add-back (rejecting 28-trailer renewal at -41.94 DKK M instead of holding at +9.86 DKK M), earning 10/100 on the rigorous route and 35/100 when missing any two hard steps.",
+  "analyst_test": "A careful analyst who runs routine split-bus CV with unmodified pooled sibling load, fits 3-lag TWFE + weather OLS passing within-R^2 checks, and replays 2023-2025 reported regulatory storm ENS holds P1 (+21.78 DKK M), approves P2 (+55.31 DKK M), and rejects P3 (-41.94 DKK M), earning 10/100.",
   "domain_test": "Every step rests on native 60/10 kV Danish electric DSO engineering: dual-bank primary substation bus-tie breaker closures driving convex I^2R thermal overload during winter/summer peaks, municipal road-occupation and shelterbelt pruning permits shifting overhead corridor crew access while leaving underground cables untouched, and mobile emergency generator trailers islanding storm-faulted feeders with T+1 post-demobilization settlement alongside routine load-bank exercise cycles.",
   "differentiation": {
     "task22_v12": "Completely redesigned from Steiermark Austria 12-month mobilization timeline (multi_period_trajectory_or_timing) to Danish Jutland-Funen 4-proposal Go/Hold/Reject counterfactual restructuring verdicts (counterfactual_or_program_verdict / go_hold_stop_on_figure) on three completely fresh open lessons (forward_window_structure_change, endogenous_supply_instrument, outcome_carries_policy_under_review) with XML/NDJSON/SQLite/TSV multi-format archives and csv+pptx+xlsx deliverables.",
     "task22": "Re-rooted from Steiermark Austria Arch 12 timeline and all prior v1-v11 architectures into Danish Jutland-Funen counterfactual_or_program_verdict / go_hold_stop_on_figure with three completely unused open lessons (forward_window_structure_change, endogenous_supply_instrument, outcome_carries_policy_under_review).",
-    "task5": "Completely distinct world, decision form, and methods: task22 v13 evaluates four 2028 Danish 60/10 kV grid-reliability restructuring proposals (Approve/Hold/Reject) via coupled-bus thermal overload, municipal-permit 3-lag IV, and T+1 Mobile GenSet add-back rather than task5 v2 lineage."
+    "task5": "Completely distinct world, decision form, and methods: task22 v13 evaluates four 2028 Danish 60/10 kV grid-reliability restructuring proposals (Approve/Hold/Reject) via coupled-bus thermal overload, municipal-permit 3-lag IV, and T+1 Mobile GenSet add-back rather than task5 v2 lineage.",
+    "task26": "Completely distinct decision form, world, and mechanisms: task22 v13 issues Approve/Hold/Reject verdicts across four Danish 2028 grid-reliability restructuring proposals via coupled-bus thermal overload, municipal-permit 3-lag IV, and T+1 Mobile GenSet add-back rather than task26 v4 Norwegian firm-capacity relief scheduling."
   },
   "skeleton": {
     "combination_structure": "counterfactual_or_program_verdict",

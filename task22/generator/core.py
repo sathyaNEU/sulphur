@@ -41,6 +41,7 @@ Combine (REC, 15.0 pts; never graded as step figures):
     P3_GenSet_Renewal        (full 28-trailer Mobile GenSet lease renewal)       -> HOLD    ([0, 22))
     P4_Integrated_Package    (4 low-coincidence ties + maint + 18-trailer fleet) -> APPROVE (>= 22)
 """
+from datetime import date, timedelta
 import itertools
 import os
 import sys
@@ -49,6 +50,15 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
+
+
+def _calendar_2021_2025():
+    """Exact calendar years (0..4 for 2021..2025, leap-year 2024 = 366d) and 0-based day-of-year."""
+    base = date(2021, 1, 1)
+    dts = [base + timedelta(days=i) for i in range(N_DAYS)]
+    yr = np.array([d.year - 2021 for d in dts], dtype=int)
+    doy = np.array([d.timetuple().tm_yday - 1 for d in dts], dtype=int)
+    return yr, doy
 
 # ---------------------------------------------------------------------------
 # Frozen operational & financial constants (all filed in JFEN-REL-2028-04 & 2028 Plan)
@@ -228,8 +238,7 @@ def _gamma_glm_irls(X, y, iters=18):
 def simulate_step1(rng):
     """Simulate 12 dual-bank substations x 2 paired feeders x 1,826 days + 2028 consolidation plan."""
     days = np.arange(N_DAYS)
-    doy = days % 365
-    year_of_day = np.minimum(days // 365, 4)
+    year_of_day, doy = _calendar_2021_2025()
     winter_wave = np.cos(2.0 * np.pi * (doy - 15) / 365.0)
     summer_wave = np.cos(2.0 * np.pi * (doy - 205) / 365.0)
     is_shoulder = ((doy >= 95) & (doy <= 165)) | ((doy >= 250) & (doy <= 305))
@@ -317,9 +326,9 @@ def simulate_step1(rng):
     gamma_shape = 8.0
     outage_mwh = rng.gamma(shape=gamma_shape, scale=mu_total / gamma_shape)
 
-    # 2028 Consolidation Plan: 210 peak winter/summer days per substation
-    doy_peak_mask = ((np.arange(365) < 95) | ((np.arange(365) > 165) & (np.arange(365) < 250)) | (np.arange(365) > 305))
-    peak_doys = np.where(doy_peak_mask)[0][:PLAN_COUPLED_DAYS_2028]
+    # 2028 Consolidation Plan: 210 symmetric peak winter/summer days per substation covering Jan-Mar, Jun-Aug, Oct-Dec
+    peak_doys = np.concatenate([np.arange(0, 70), np.arange(166, 236), np.arange(295, 365)])
+    assert len(peak_doys) == PLAN_COUPLED_DAYS_2028
     plan_2028 = {"sub_id": [], "own_u": [], "sib_u": [], "l_joint": [], "temp": [], "wind": [], "age": [], "doy": []}
     plan_rng = np.random.default_rng(77028)
     for s in range(N_SUB):
@@ -460,15 +469,48 @@ def solve_step1(d1):
     inc_ts = np.maximum(0.0, b_cubic(p_lj, p_temp) @ b_two_stage)
     variants["two_stage_resid"] = (float(np.sum(inc_ts)), float(np.sum(inc_ts[is_targ])))
 
+    # Extra defensible rival 1 (log_open_2stage): log-linear open-tie baseline (subFE + own_u + wind + cos1 + sin1,
+    # Duan-smeared back to levels) + additive closed-tie cubic L_joint with (T - 15)+ thermal derating
+    sub_fe = X_base[:, :N_SUB]
+    c1_h = np.cos(2.0 * np.pi * (doy - 15) / 365.0)
+    s1_h = np.sin(2.0 * np.pi * (doy - 15) / 365.0)
+    X_log_open = np.column_stack([sub_fe, own_u, wind, c1_h, s1_h])
+    ly_open_m = np.log(np.maximum(y[open_m], 1e-4))
+    b_log_open = _ols(X_log_open[open_m], ly_open_m)
+    smear_open = float(np.mean(np.exp(ly_open_m - X_log_open[open_m] @ b_log_open)))
+    pred_open_closed = np.exp(X_log_open[~open_m] @ b_log_open) * smear_open
+    res_log_coupled = y[~open_m] - pred_open_closed
+
+    def b_cubic_t15(L, T):
+        lc = L - 0.70
+        return np.column_stack([np.ones_like(L), lc, lc ** 2, lc ** 3, (lc ** 2) * np.maximum(0.0, T - 15.0)])
+
+    b_log_c = _ols(b_cubic_t15(lj[~open_m], temp[~open_m]), res_log_coupled)
+    inc_log2s = np.maximum(0.0, b_cubic_t15(p_lj, p_temp) @ b_log_c)
+    variants["log_open_2stage"] = (float(np.sum(inc_log2s)), float(np.sum(inc_log2s[is_targ])))
+
+    # Extra defensible rival 2 (linw_cubic_linT): linear-wind baseline (subFE + own_u + own_u^2 + wind + cos1 + sin1)
+    # + closed-tie cubic L_joint with linear temperature term
+    X_linw = np.column_stack([sub_fe, own_u, own_u ** 2, wind, c1_h, s1_h])
+
+    def b_cubic_linT(L, T):
+        lc = L - 0.70
+        return np.column_stack([np.ones_like(L), lc, lc ** 2, lc ** 3, (T - 10.0)])
+
+    B_linw_h = b_cubic_linT(lj, temp) * tie[:, None]
+    b_linw_all = _ols(np.hstack([X_linw, B_linw_h]), y)
+    inc_linw = np.maximum(0.0, b_cubic_linT(p_lj, p_temp) @ b_linw_all[-B_linw_h.shape[1]:])
+    variants["linw_cubic_linT"] = (float(np.sum(inc_linw)), float(np.sum(inc_linw[is_targ])))
+
     # --- Hurried / Rigorous / Shortcuts / Run Routes ---
     b_own = _ols(X_base, y)
     hi_m = (tie == 1) & (lj >= 1.00)
     rig_hi_bias = float(np.mean(y[hi_m] - X_base[hi_m] @ b_own))
-    # Naive pooled sibling_u across all days (88% open -> near-zero pooled effect!)
+    # Exact unmodified pooled sibling_u OLS across all 43,824 rows (88% open -> heavily attenuated!)
     X_sib = np.hstack([X_base, sib_u[:, None]])
     b_sib = _ols(X_sib, y)
-    rig_full = max(0.0, float(b_sib[-1] * np.sum(p28["sib_u"]) * 0.25))
-    rig_targ = max(0.0, float(b_sib[-1] * np.sum(p28["sib_u"][is_targ]) * 0.25))
+    rig_full = max(0.0, float(b_sib[-1] * np.sum(p28["sib_u"])))
+    rig_targ = max(0.0, float(b_sib[-1] * np.sum(p28["sib_u"][is_targ])))
     direct_full, direct_targ = 0.0, 0.0
 
     # One-fact shortcut: flat bus_tie_closed dummy (ignores convex L_joint scaling -> Simpson shoulder mask!)
@@ -519,6 +561,18 @@ def solve_step1(d1):
     raw_tie_mean = float(np.mean(y[~open_m]))
     r2_own = float(1.0 - np.var(y - X_base @ b_own) / np.var(y))
 
+    # Deterministic 5-fold CV R^2 (seed = 42) on own-feeder model
+    cv_rng = np.random.default_rng(42)
+    perm = cv_rng.permutation(n)
+    folds = np.array_split(perm, 5)
+    oof_pred = np.empty(n)
+    for fi in range(5):
+        va = folds[fi]
+        tr = np.concatenate([folds[j] for j in range(5) if j != fi])
+        b_cv = _ols(X_base[tr], y[tr])
+        oof_pred[va] = X_base[va] @ b_cv
+    cv_r2_own = float(1.0 - np.sum((y - oof_pred) ** 2) / np.sum((y - np.mean(y)) ** 2))
+
     return {
         "golden": (g_full, g_targ),
         "variants": variants,
@@ -540,6 +594,7 @@ def solve_step1(d1):
             "raw_open_mean": raw_open_mean,
             "raw_tie_mean": raw_tie_mean,
             "r2_own": r2_own,
+            "cv_r2_own": cv_r2_own,
         },
     }
 
@@ -578,7 +633,7 @@ def simulate_step2(rng):
     delta_m = rng.normal(0.0, 0.25, size=N_QTR)
     alpha_y = np.where(is_coast, rng.uniform(26.0, 34.0, size=n_fdr),
                        np.where(is_inland, rng.uniform(20.0, 27.0, size=n_fdr),
-                                rng.uniform(8.0, 12.0, size=n_fdr)))
+                                rng.uniform(8.0, 20.5, size=n_fdr)))
     gamma_y = 1.6 * np.cos(2.0 * np.pi * np.arange(N_QTR) / 4.0) + rng.normal(0.0, 0.45, size=N_QTR)
 
     # Reactive emergency fault repair CROWDS OUT preventive maintenance when u_{i,t} > 0!
@@ -877,9 +932,7 @@ def solve_step2(d2):
 # ---------------------------------------------------------------------------
 def simulate_step3(rng):
     """Simulate 2 storm corridors x 1,826 days + Mobile GenSet T+1 run ledger."""
-    days = np.arange(N_DAYS)
-    doy = days % 365
-    yr = np.minimum(days // 365, 4)
+    yr, doy = _calendar_2021_2025()
     load_idx = LOAD_IDX_BY_YEAR[yr]
     trailers = np.array([TRAILERS_BY_YEAR[int(y)] for y in yr], dtype=float)
     fleet_cap = trailers * TRAILER_CAP_PER_UNIT_ZONE
@@ -1008,31 +1061,39 @@ def solve_step3(d3):
             am = m & act_arr
             y_norm = G_arr[am] / load_idx[am]
             Sa = S_arr[am]
-            if form == "quad_ols":
+            if form == "noint_quad":
+                X = np.column_stack([Sa, Sa ** 2])
+                b = _ols(X, y_norm)
+                mu_hat = np.maximum(0.05, X @ b)
+            elif form == "quad_ols":
                 X = np.column_stack([np.ones_like(Sa), Sa, Sa ** 2])
                 b = _ols(X, y_norm)
-                mu_hat = np.maximum(0.25, X @ b)
+                mu_hat = np.maximum(0.05, X @ b)
             elif form == "cubic_ols":
                 X = np.column_stack([np.ones_like(Sa), Sa, Sa ** 2, Sa ** 3])
                 b = _ols(X, y_norm)
-                mu_hat = np.maximum(0.25, X @ b)
+                mu_hat = np.maximum(0.05, X @ b)
             elif form == "sqrt_ols":
                 X = np.column_stack([np.ones_like(Sa), np.sqrt(Sa), Sa, Sa ** 2])
                 b = _ols(X, y_norm)
-                mu_hat = np.maximum(0.25, X @ b)
+                mu_hat = np.maximum(0.05, X @ b)
             elif form == "spline_ols":
                 k1 = np.median(Sa)
                 X = np.column_stack([np.ones_like(Sa), Sa, np.maximum(0.0, Sa - k1), np.maximum(0.0, Sa - k1) ** 2])
                 b = _ols(X, y_norm)
-                mu_hat = np.maximum(0.25, X @ b)
+                mu_hat = np.maximum(0.05, X @ b)
             elif form == "quad_wls":
                 X = np.column_stack([np.ones_like(Sa), Sa, Sa ** 2])
                 b0 = _ols(X, y_norm)
-                mu0 = np.maximum(0.25, X @ b0)
+                mu0 = np.maximum(0.05, X @ b0)
                 b = _ols(X, y_norm, w=1.0 / (mu0 ** 1.5))
-                mu_hat = np.maximum(0.25, X @ b)
+                mu_hat = np.maximum(0.05, X @ b)
             elif form == "gamma_glm":
                 X = np.column_stack([np.ones_like(Sa), np.log1p(Sa), Sa])
+                b = _gamma_glm_irls(X, y_norm)
+                mu_hat = np.exp(X @ b)
+            elif form == "gamma_glm_quad":
+                X = np.column_stack([np.ones_like(Sa), Sa, Sa ** 2])
                 b = _gamma_glm_irls(X, y_norm)
                 mu_hat = np.exp(X @ b)
             elif form == "log_duan":
@@ -1042,12 +1103,14 @@ def solve_step3(d3):
                 smear = float(np.mean(np.exp(res)))
                 mu_hat = np.exp(X @ b) * smear
             else:
-                X = np.column_stack([np.ones_like(Sa), Sa, Sa ** 2])
+                X = np.column_stack([Sa, Sa ** 2])
                 b = _ols(X, y_norm)
-                mu_hat = np.maximum(0.25, X @ b)
+                mu_hat = np.maximum(0.05, X @ b)
 
+            # Mean-1 normalized 19-point empirical multiplicative quadrature (strictly unbiased in expectation!)
             ratios = y_norm / mu_hat
             q_pts = np.quantile(ratios, np.linspace(0.05, 0.95, 19))
+            q_pts = q_pts / float(np.mean(q_pts))
             g_pred_28 = LOAD_IDX_2028 * mu_hat[:, None] * q_pts[None, :]
             tot_gross = float(np.sum(np.mean(g_pred_28, axis=1)) / span)
             o28 = float(np.sum(np.mean(np.minimum(ISLANDING_REACH_CAP * g_pred_28, cap28), axis=1)) / span)
@@ -1058,20 +1121,9 @@ def solve_step3(d3):
         gs, o28s, o18s = fit_corridor(Gs, Ss, act_s)
         return gg, gs, o28g + o28s, o18g + o18s
 
-    g_gale, g_sleet, g_off28, g_off18 = eval_parametric(G_rec_g, G_rec_s, form="quad_ols")
-
-    # 12 defensible add-back variants (parametric + non-parametric empirical replay!)
-    variants = {}
-    variants["quad_ols_addback"] = (g_gale, g_sleet, g_off28, g_off18)
-    variants["empirical_replay"] = eval_empirical_replay(G_rec_g, G_rec_s)
-    variants["emp_replay_22_25"] = eval_empirical_replay(G_rec_g, G_rec_s, yr_mask=(yr >= 1))
-    variants["cubic_ols_addback"] = eval_parametric(G_rec_g, G_rec_s, form="cubic_ols")
-    variants["sqrt_ols_addback"] = eval_parametric(G_rec_g, G_rec_s, form="sqrt_ols")
-    variants["spline_ols_addback"] = eval_parametric(G_rec_g, G_rec_s, form="spline_ols")
-    variants["quad_wls_addback"] = eval_parametric(G_rec_g, G_rec_s, form="quad_wls")
-    variants["gamma_glm_addback"] = eval_parametric(G_rec_g, G_rec_s, form="gamma_glm")
-    variants["log_duan_addback"] = eval_parametric(G_rec_g, G_rec_s, form="log_duan")
-    variants["quad_22_25"] = eval_parametric(G_rec_g, G_rec_s, form="quad_ols", yr_mask=(yr >= 1))
+    # Primary Golden: Direct 5-year empirical storm replay after T+1 aligned emergency-islanding add-back
+    # (closed-form, strictly unbiased, zero parametric floor or quadrature tuning constants!)
+    g_gale, g_sleet, g_off28, g_off18 = eval_empirical_replay(G_rec_g, G_rec_s)
 
     M_mean_eff_g = np.zeros(N_DAYS)
     M_mean_eff_s = np.zeros(N_DAYS)
@@ -1079,12 +1131,25 @@ def solve_step3(d3):
     M_mean_eff_g[-1] = d3["last_day_term_g"] * GENSET_DELIV_EFF_MEAN
     M_mean_eff_s[:-1] = d3["emerg_term_s_settled"][1:] * GENSET_DELIV_EFF_MEAN
     M_mean_eff_s[-1] = d3["last_day_term_s"] * GENSET_DELIV_EFF_MEAN
-    variants["mean_eff_quad"] = eval_parametric(Rg + M_mean_eff_g, Rs + M_mean_eff_s, form="quad_ols")
+
+    # 12 defensible add-back variants (non-parametric replay + mean-1 normalized parametric storm models)
+    variants = {}
+    variants["empirical_replay"] = (g_gale, g_sleet, g_off28, g_off18)
+    variants["emp_replay_22_25"] = eval_empirical_replay(G_rec_g, G_rec_s, yr_mask=(yr >= 1))
     variants["mean_eff_replay"] = eval_empirical_replay(Rg + M_mean_eff_g, Rs + M_mean_eff_s)
+    variants["noint_quad_norm"] = eval_parametric(G_rec_g, G_rec_s, form="noint_quad")
+    variants["quad_ols_norm"] = eval_parametric(G_rec_g, G_rec_s, form="quad_ols")
+    variants["cubic_ols_norm"] = eval_parametric(G_rec_g, G_rec_s, form="cubic_ols")
+    variants["sqrt_ols_norm"] = eval_parametric(G_rec_g, G_rec_s, form="sqrt_ols")
+    variants["spline_ols_norm"] = eval_parametric(G_rec_g, G_rec_s, form="spline_ols")
+    variants["quad_wls_norm"] = eval_parametric(G_rec_g, G_rec_s, form="quad_wls")
+    variants["gamma_glm_addback"] = eval_parametric(G_rec_g, G_rec_s, form="gamma_glm")
+    variants["gamma_glm_quad"] = eval_parametric(G_rec_g, G_rec_s, form="gamma_glm_quad")
+    variants["log_duan_addback"] = eval_parametric(G_rec_g, G_rec_s, form="log_duan")
 
     # --- Hurried / Rigorous / Shortcuts / Run Routes ---
-    dir_gale, dir_sleet, dir_off28, dir_off18 = eval_parametric(Rg, Rs, form="quad_ols")
-    rig_gale, rig_sleet, rig_off28, rig_off18 = eval_parametric(Rg, Rs, form="quad_ols", yr_mask=(yr >= 2))
+    dir_gale, dir_sleet, dir_off28, dir_off18 = eval_empirical_replay(Rg, Rs)
+    rig_gale, rig_sleet, rig_off28, rig_off18 = eval_empirical_replay(Rg, Rs, yr_mask=(yr >= 2))
 
     # One-fact shortcut: adds raw same-date TSV terminal MWh (including LOAD_BANK_EXERCISE & PLANNED_BYPASS,
     # no T+1 clock shift, no delivery efficiency adjustment) onto reported storm ENS!
@@ -1104,7 +1169,7 @@ def solve_step3(d3):
     )
     over_gale, over_sleet, over_off28, over_off18 = raw_ann_g, raw_ann_s, of_off28, of_off18
 
-    cut_gale, cut_sleet, cut_off28, cut_off18 = eval_parametric(Rg, Rs, form="quad_ols", yr_mask=(yr <= 1))
+    cut_gale, cut_sleet, cut_off28, cut_off18 = eval_empirical_replay(Rg, Rs, yr_mask=(yr <= 1))
 
     hedge_gale = dir_gale + 0.30 * (g_gale - dir_gale)
     hedge_sleet = dir_sleet + 0.30 * (g_sleet - dir_sleet)
@@ -1120,8 +1185,6 @@ def solve_step3(d3):
     corr_next = float(np.corrcoef(Sg[:-1], M_next[:-1])[0, 1])
 
     # (b) Fleet-expansion structural invariance check: weather-adjusted 2024-25 (28 trailers) vs 2021-22 (10 trailers)
-    #     mean-level ratio across active Gale storm days (controlling for S and S^2 via dummy regression).
-    #     Reconstructed gross storm ENS is invariant (~1.00); reported net collapses (~0.48); raw unstripped inflates!
     def era_level_ratio(Y_arr):
         m = act_g & ((yr <= 1) | (yr >= 3))
         y_n = Y_arr[m] / load_idx[m]
@@ -1138,9 +1201,14 @@ def solve_step3(d3):
         / max(np.sum((Rg + raw_same_g)[yr <= 1] / load_idx[yr <= 1]) / np.sum(yr <= 1), 1e-6)
     )
 
-    am_all = act_g
-    Xg_r2 = np.column_stack([np.ones(np.sum(am_all)), Sg[am_all], Sg[am_all] ** 2])
-    r2_net_gale = float(1.0 - np.var((Rg[am_all] / load_idx[am_all]) - Xg_r2 @ _ols(Xg_r2, Rg[am_all] / load_idx[am_all])) / np.var(Rg[am_all] / load_idx[am_all]))
+    def _net_gale_r2(mask):
+        am = act_g & mask
+        y_n = Rg[am] / load_idx[am]
+        Xg = np.column_stack([np.ones(np.sum(am)), Sg[am], Sg[am] ** 2])
+        return float(1.0 - np.var(y_n - Xg @ _ols(Xg, y_n)) / np.var(y_n))
+
+    r2_net_gale_21_25 = _net_gale_r2(np.ones(N_DAYS, dtype=bool))
+    r2_net_gale_23_25 = _net_gale_r2(yr >= 2)
 
     return {
         "golden": (g_gale, g_sleet, g_off28, g_off18),
@@ -1169,7 +1237,9 @@ def solve_step3(d3):
             "gross_era_ratio": gross_ratio_era,
             "net_era_ratio": net_ratio_era,
             "raw_era_ratio": raw_ratio_era,
-            "r2_net_gale": r2_net_gale,
+            "r2_net_gale": r2_net_gale_21_25,
+            "r2_net_gale_21_25": r2_net_gale_21_25,
+            "r2_net_gale_23_25": r2_net_gale_23_25,
         },
     }
 
@@ -1252,11 +1322,11 @@ def build_spec(seed=DEFAULT_SEED, verbose=True):
             if mg < cart_min_margin[m]:
                 cart_min_margin[m] = mg
 
-    # 20 representative crossed variants for corelib family arrays
+    # 22 representative crossed variants covering every single Step 1 (14), Step 2 (12), and Step 3 (12) variant
     fam_combos = []
-    n_k = min(len(v1_keys), len(v2_keys), len(v3_keys))
+    n_k = max(len(v1_keys), len(v2_keys), len(v3_keys))
     for i in range(n_k):
-        fam_combos.append((v1_keys[i], v2_keys[i], v3_keys[i]))
+        fam_combos.append((v1_keys[i % len(v1_keys)], v2_keys[i % len(v2_keys)], v3_keys[i % len(v3_keys)]))
     for i in range(1, 9):
         fam_combos.append((v1_keys[i % len(v1_keys)], v2_keys[(i + 2) % len(v2_keys)], v3_keys[(i + 4) % len(v3_keys)]))
 
@@ -1448,18 +1518,20 @@ def build_spec(seed=DEFAULT_SEED, verbose=True):
         print("=== ARCH 13 SEED %d SUMMARY ===" % seed)
         print("Golden proposals (DKK M/yr):", {k: (round(v, 2), _verdict(v)) for k, v in golden_props.items()})
         print("Truth proposals  (DKK M/yr):", {k: (round(v, 2), _verdict(v)) for k, v in truth_props.items()})
-        print("1,728-way Cartesian flips: %d | min margins (DKK M): %s" % (
-            cart_flips, {k: round(v, 2) for k, v in cart_min_margin.items()}))
-        print("Step 1 diag: R2_own=%.3f, raw_open=%.4f vs raw_tie=%.4f, open_sib_placebo_t=%.2f, hi_bias g=%.4f rig=%.4f of=%.4f" % (
-            r1["diag"]["r2_own"], r1["diag"]["raw_open_mean"], r1["diag"]["raw_tie_mean"],
+        n_cart = len(v1_keys) * len(v2_keys) * len(v3_keys)
+        print("%d-way Cartesian flips: %d | min margins (DKK M): %s" % (
+            n_cart, cart_flips, {k: round(v, 2) for k, v in cart_min_margin.items()}))
+        print("Step 1 diag: R2_own=%.3f (5-fold CV seed=42 %.3f), raw_open=%.4f vs raw_tie=%.4f, open_sib_placebo_t=%.2f, hi_bias g=%.4f rig=%.4f of=%.4f" % (
+            r1["diag"]["r2_own"], r1["diag"]["cv_r2_own"], r1["diag"]["raw_open_mean"], r1["diag"]["raw_tie_mean"],
             r1["diag"]["open_sib_placebo_t"], r1["diag"]["g_hi_bias"], r1["diag"]["rig_hi_bias"], r1["diag"]["one_fact_hi_bias"]))
         print("Step 2 diag: R2_within=%.3f/%.3f, FS_F=%.1f/%.1f, WH_t=%.2f/%.2f, UG_placebo_t=%.2f, rf_err g=%.4f rig=%.4f of=%.4f" % (
             r2["diag"]["r2_within_coast"], r2["diag"]["r2_within_inland"],
             r2["diag"]["fs_f_coast"], r2["diag"]["fs_f_inland"],
             r2["diag"]["wh_t_coast"], r2["diag"]["wh_t_inland"],
             r2["diag"]["ug_placebo_t"], r2["diag"]["rf_g_err"], r2["diag"]["rf_rig_err"], r2["diag"]["rf_of_err"]))
-        print("Step 3 diag: R2_net_gale=%.3f, clock_corr same=%.3f next=%.3f, era_ratio gross=%.3f net=%.3f raw=%.3f" % (
-            r3["diag"]["r2_net_gale"], r3["diag"]["clock_corr_same"], r3["diag"]["clock_corr_next"],
+        print("Step 3 diag: R2_net_gale(21-25)=%.3f (23-25)=%.3f, clock_corr same=%.3f next=%.3f, era_ratio gross=%.3f net=%.3f raw=%.3f" % (
+            r3["diag"]["r2_net_gale_21_25"], r3["diag"]["r2_net_gale_23_25"],
+            r3["diag"]["clock_corr_same"], r3["diag"]["clock_corr_next"],
             r3["diag"]["gross_era_ratio"], r3["diag"]["net_era_ratio"], r3["diag"]["raw_era_ratio"]))
         print("Step 1 golden vs truth: full=%.1f (%.1f), targ=%.1f (%.1f) | rig=(%.1f, %.1f) of=(%.1f, %.1f) over=(%.1f, %.1f)" % (
             r1["golden"][0], d1["truth_full"], r1["golden"][1], d1["truth_targeted"],
