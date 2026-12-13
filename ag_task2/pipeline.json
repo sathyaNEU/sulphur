@@ -1,8 +1,9 @@
 {
   "task": "ag_task2",
   "architecture": "v3",
-  "status": "READY",
-  "stage": "READY",
+  "status": "RUNS",
+  "stage": "RUNS",
+  "route": "REDESIGN",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
@@ -20,6 +21,27 @@
     "target_zip_md5": "9ae9508487537642ab415a391e6bd149",
     "golden_zip_md5": "4a699fd659411d85352d154d0f391aea",
     "submission_md5": "250aefb15109ef4ffe1facedec415c5e"
+  },
+  "runs": {
+    "single_response": true,
+    "files": {
+      "run1": "runs/v3_run1.md"
+    },
+    "stumped": false,
+    "steps_stumped": "0/3",
+    "estimated_v6_score": "75-100/100 (NOT STUMPED; Rec PASS, Step 1 PASS exact, Step 3 PASS exact, Step 2 bypassed IV via bimodal Y thresholding)",
+    "holistic_audit_skipped_reason": "Skipped per user rule: Response 1 nailed the main recommendation (8/8 provinces + bridge rank) and cracked all 3 steps; route straight to v4 REDESIGN",
+    "history": [
+      {
+        "architecture": "v3",
+        "date": "2026-12-12",
+        "run1_file": "runs/v3_run1.md",
+        "duration": "49m (188 resources)",
+        "verdict": "NOT_STUMPED",
+        "route": "REDESIGN",
+        "summary": "Frontier model cracked Step 1 to 0.001k via tier-stratified Hui-Walter BFGS MLE (reflex), cracked Step 3 to 0.001k via Census-2021 Deming-Stephan IPF + 128 cell core ratios (reflex), and bypassed Step 2 IV completely by thresholding the non-overlapping bimodal histogram of informal_fte_equiv into high/low classes (matching DGP truth even closer than 2SLS). All 8 provincial calls and national bridge rank exact."
+      }
+    ]
   },
   "gates": {
     "corelib": "CORE PASS level 5 (35/35 checks, reflex 10/100, rigorous ML 10/100)",
