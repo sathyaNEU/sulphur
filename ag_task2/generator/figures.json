@@ -1,58 +1,124 @@
 {
-  "bands_json": {
-    "resolution_ref": "DZ-RS-2026-418",
-    "filing_year": 2027,
-    "as_of_date": "2026-12-31",
-    "currency": "EUR",
-    "units": "EUR millions (undiscounted annual liability)",
-    "boundary_convention": "left_inclusive",
-    "appropriation_ceiling_tiers": [
-      {
-        "tier_code": "Tier I",
-        "tier_name": "Standard Reserve",
-        "min_liability_eur_m": 0.0,
-        "max_liability_eur_m_exclusive": 205.0,
-        "statutory_appropriation_cap_eur_m": 205.0
-      },
-      {
-        "tier_code": "Tier II",
-        "tier_name": "Enhanced Reserve",
-        "min_liability_eur_m": 205.0,
-        "max_liability_eur_m_exclusive": 230.0,
-        "statutory_appropriation_cap_eur_m": 230.0
-      },
-      {
-        "tier_code": "Tier III",
-        "tier_name": "Expanded Reserve",
-        "min_liability_eur_m": 230.0,
-        "max_liability_eur_m_exclusive": 255.0,
-        "statutory_appropriation_cap_eur_m": 255.0
-      },
-      {
-        "tier_code": "Tier IV",
-        "tier_name": "Emergency Reserve",
-        "min_liability_eur_m": 255.0,
-        "max_liability_eur_m_exclusive": null,
-        "statutory_appropriation_cap_eur_m": 295.0
-      }
-    ],
-    "cohesion_treasuries": [
-      {
-        "treasury": "Zahodna Slovenija",
-        "nuts2_code": "SI04",
-        "administrative_center": "Ljubljana",
-        "certified_2027_dwellings_k": 420.0,
-        "municipalities_count": 8
-      },
-      {
-        "treasury": "Vzhodna Slovenija",
-        "nuts2_code": "SI03",
-        "administrative_center": "Maribor",
-        "certified_2027_dwellings_k": 440.0,
-        "municipalities_count": 8
-      }
-    ]
+  "resolution_ref": "DZ-RS-2026-418",
+  "as_of_date": "2026-12-31",
+  "frame_k": {
+    "Zahodna Slovenija": 420.0,
+    "Vzhodna Slovenija": 440.0
   },
+  "municipalities": [
+    {
+      "nuts2": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3": "SI041",
+      "municipality": "Ljubljana",
+      "dwellings_k": 138.0
+    },
+    {
+      "nuts2": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3": "SI042",
+      "municipality": "Kranj",
+      "dwellings_k": 48.0
+    },
+    {
+      "nuts2": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3": "SI044",
+      "municipality": "Koper",
+      "dwellings_k": 46.0
+    },
+    {
+      "nuts2": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3": "SI041",
+      "municipality": "Domzale",
+      "dwellings_k": 39.0
+    },
+    {
+      "nuts2": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3": "SI041",
+      "municipality": "Kamnik",
+      "dwellings_k": 37.0
+    },
+    {
+      "nuts2": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3": "SI043",
+      "municipality": "Nova Gorica",
+      "dwellings_k": 42.0
+    },
+    {
+      "nuts2": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3": "SI042",
+      "municipality": "Skofja Loka",
+      "dwellings_k": 36.0
+    },
+    {
+      "nuts2": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3": "SI044",
+      "municipality": "Postojna",
+      "dwellings_k": 34.0
+    },
+    {
+      "nuts2": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3": "SI032",
+      "municipality": "Maribor",
+      "dwellings_k": 98.0
+    },
+    {
+      "nuts2": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3": "SI034",
+      "municipality": "Celje",
+      "dwellings_k": 62.0
+    },
+    {
+      "nuts2": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3": "SI037",
+      "municipality": "Novo mesto",
+      "dwellings_k": 54.0
+    },
+    {
+      "nuts2": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3": "SI034",
+      "municipality": "Velenje",
+      "dwellings_k": 48.0
+    },
+    {
+      "nuts2": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3": "SI032",
+      "municipality": "Ptuj",
+      "dwellings_k": 46.0
+    },
+    {
+      "nuts2": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3": "SI031",
+      "municipality": "Murska Sobota",
+      "dwellings_k": 45.0
+    },
+    {
+      "nuts2": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3": "SI036",
+      "municipality": "Krsko",
+      "dwellings_k": 44.0
+    },
+    {
+      "nuts2": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3": "SI033",
+      "municipality": "Slovenj Gradec",
+      "dwellings_k": 43.0
+    }
+  ],
   "bands": [
     {
       "tier_code": "Tier I",
@@ -65,465 +131,297 @@
       "tier_code": "Tier II",
       "tier_name": "Enhanced Reserve",
       "min_liability_eur_m": 205.0,
-      "max_liability_eur_m_exclusive": 230.0,
-      "statutory_appropriation_cap_eur_m": 230.0
+      "max_liability_eur_m_exclusive": 235.0,
+      "statutory_appropriation_cap_eur_m": 235.0
     },
     {
       "tier_code": "Tier III",
       "tier_name": "Expanded Reserve",
-      "min_liability_eur_m": 230.0,
-      "max_liability_eur_m_exclusive": 255.0,
-      "statutory_appropriation_cap_eur_m": 255.0
+      "min_liability_eur_m": 235.0,
+      "max_liability_eur_m_exclusive": 265.0,
+      "statutory_appropriation_cap_eur_m": 265.0
     },
     {
       "tier_code": "Tier IV",
       "tier_name": "Emergency Reserve",
-      "min_liability_eur_m": 255.0,
+      "min_liability_eur_m": 265.0,
       "max_liability_eur_m_exclusive": null,
-      "statutory_appropriation_cap_eur_m": 295.0
+      "statutory_appropriation_cap_eur_m": 305.0
     }
   ],
-  "ceiling_lines": [
-    205.0,
-    230.0,
-    255.0
-  ],
-  "frame_k": {
-    "Zahodna Slovenija": 420.0,
-    "Vzhodna Slovenija": 440.0
+  "grant_rule": {
+    "income_threshold_eur": 35000.0,
+    "annual_grant_below_threshold_eur": 1650.0,
+    "annual_grant_at_or_above_threshold_eur": 0.0,
+    "eligibility_unit": "individual_resident_household"
   },
-  "municipalities": [
-    {
-      "nuts2_code": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3_subregion": "SI041",
-      "municipality": "Ljubljana",
-      "dwellings_k": 138.0
-    },
-    {
-      "nuts2_code": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3_subregion": "SI042",
-      "municipality": "Kranj",
-      "dwellings_k": 48.0
-    },
-    {
-      "nuts2_code": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3_subregion": "SI044",
-      "municipality": "Koper",
-      "dwellings_k": 46.0
-    },
-    {
-      "nuts2_code": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3_subregion": "SI041",
-      "municipality": "Domzale",
-      "dwellings_k": 39.0
-    },
-    {
-      "nuts2_code": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3_subregion": "SI041",
-      "municipality": "Kamnik",
-      "dwellings_k": 37.0
-    },
-    {
-      "nuts2_code": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3_subregion": "SI043",
-      "municipality": "Nova Gorica",
-      "dwellings_k": 42.0
-    },
-    {
-      "nuts2_code": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3_subregion": "SI042",
-      "municipality": "Skofja Loka",
-      "dwellings_k": 36.0
-    },
-    {
-      "nuts2_code": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3_subregion": "SI044",
-      "municipality": "Postojna",
-      "dwellings_k": 34.0
-    },
-    {
-      "nuts2_code": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3_subregion": "SI032",
-      "municipality": "Maribor",
-      "dwellings_k": 98.0
-    },
-    {
-      "nuts2_code": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3_subregion": "SI034",
-      "municipality": "Celje",
-      "dwellings_k": 62.0
-    },
-    {
-      "nuts2_code": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3_subregion": "SI037",
-      "municipality": "Novo mesto",
-      "dwellings_k": 54.0
-    },
-    {
-      "nuts2_code": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3_subregion": "SI034",
-      "municipality": "Velenje",
-      "dwellings_k": 48.0
-    },
-    {
-      "nuts2_code": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3_subregion": "SI032",
-      "municipality": "Ptuj",
-      "dwellings_k": 46.0
-    },
-    {
-      "nuts2_code": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3_subregion": "SI031",
-      "municipality": "Murska Sobota",
-      "dwellings_k": 45.0
-    },
-    {
-      "nuts2_code": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3_subregion": "SI036",
-      "municipality": "Krsko",
-      "dwellings_k": 44.0
-    },
-    {
-      "nuts2_code": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3_subregion": "SI033",
-      "municipality": "Slovenj Gradec",
-      "dwellings_k": 43.0
-    }
-  ],
   "treasuries": {
     "Zahodna Slovenija": {
-      "nuts2_code": "SI04",
       "dwellings_k": 420.0,
-      "primary_share_pct": 95.5943,
-      "active_occupancy_pct": 95.8222,
-      "permit_lapse_k": 50.1155,
-      "eligible_households_k": 334.6069,
-      "entitlement_eur": 644.8,
-      "liability_eur_m": 215.7532,
-      "tier_code": "Tier II",
-      "tier_name": "Enhanced Reserve",
-      "appropriation_cap_eur_m": 230.0,
-      "headroom_to_nearest_band_eur_m": 10.7532,
-      "variant_liability_min_eur_m": 211.4459,
-      "variant_liability_max_eur_m": 218.3736
-    },
-    "Vzhodna Slovenija": {
-      "nuts2_code": "SI03",
-      "dwellings_k": 440.0,
-      "primary_share_pct": 81.6345,
-      "active_occupancy_pct": 83.9387,
-      "permit_lapse_k": 17.1113,
-      "eligible_households_k": 284.3893,
-      "entitlement_eur": 856.97,
-      "liability_eur_m": 243.7118,
+      "primary_share_pct": 95.91,
+      "active_occupancy_pct": 91.25,
+      "eligible_households_k": 367.57,
+      "entitlement_eur": 687.01,
+      "liability_eur_m": 252.53,
       "tier_code": "Tier III",
       "tier_name": "Expanded Reserve",
-      "appropriation_cap_eur_m": 255.0,
-      "headroom_to_nearest_band_eur_m": 11.2882,
-      "variant_liability_min_eur_m": 237.2206,
-      "variant_liability_max_eur_m": 251.1966
+      "appropriation_cap_eur_m": 265.0,
+      "headroom_to_nearest_band_eur_m": 12.47,
+      "variant_liability_min_eur_m": 244.49,
+      "variant_liability_max_eur_m": 257.75,
+      "variant_eligible_min_k": 358.88,
+      "variant_eligible_max_k": 374.23
+    },
+    "Vzhodna Slovenija": {
+      "dwellings_k": 440.0,
+      "primary_share_pct": 77.83,
+      "active_occupancy_pct": 60.84,
+      "eligible_households_k": 208.34,
+      "entitlement_eur": 1069.5,
+      "liability_eur_m": 222.82,
+      "tier_code": "Tier II",
+      "tier_name": "Enhanced Reserve",
+      "appropriation_cap_eur_m": 235.0,
+      "headroom_to_nearest_band_eur_m": 12.18,
+      "variant_liability_min_eur_m": 216.51,
+      "variant_liability_max_eur_m": 226.1,
+      "variant_eligible_min_k": 202.98,
+      "variant_eligible_max_k": 210.26
     }
   },
-  "national_eligible_k": 618.9963,
-  "national_liability_eur_m": 459.465,
-  "national_appropriation_cap_eur_m": 485.0,
+  "national_eligible_k": 575.91,
+  "national_liability_eur_m": 475.35,
+  "national_appropriation_cap_eur_m": 500.0,
+  "stability": {
+    "total_combinations": 1728,
+    "tier_flips": 0,
+    "min_margin_eur_m": 7.25
+  },
   "variants": {
     "S1": {
       "S1_v01_arm_gauss_em": {
-        "Zahodna Slovenija": 95.59432370947465,
-        "Vzhodna Slovenija": 81.63445941946709
+        "Zahodna Slovenija": 95.9072729130948,
+        "Vzhodna Slovenija": 77.82712656275528
       },
       "S1_v02_arm_lda_em": {
-        "Zahodna Slovenija": 95.5983572600185,
-        "Vzhodna Slovenija": 81.59125074475796
+        "Zahodna Slovenija": 95.9406751412619,
+        "Vzhodna Slovenija": 77.81445833393995
       },
       "S1_v03_arm_saerens_logit_em": {
-        "Zahodna Slovenija": 95.67545556543179,
-        "Vzhodna Slovenija": 81.63340641274479
+        "Zahodna Slovenija": 95.89153194550212,
+        "Vzhodna Slovenija": 77.77209376939771
       },
       "S1_v04_arm_bbse_soft": {
-        "Zahodna Slovenija": 95.69472683948584,
-        "Vzhodna Slovenija": 81.61730163794435
+        "Zahodna Slovenija": 95.79900208507364,
+        "Vzhodna Slovenija": 77.71375254476536
       },
       "S1_v05_arm_bbse_hard": {
-        "Zahodna Slovenija": 95.44384482757165,
-        "Vzhodna Slovenija": 82.0514629509992
+        "Zahodna Slovenija": 95.62986206868513,
+        "Vzhodna Slovenija": 77.58626470737529
       },
       "S1_v06_arm_probit_em": {
-        "Zahodna Slovenija": 95.72114859588216,
-        "Vzhodna Slovenija": 81.2322798750865
+        "Zahodna Slovenija": 95.95293937884868,
+        "Vzhodna Slovenija": 77.41431665921124
       },
-      "S1_v07_arm_diag_em": {
-        "Zahodna Slovenija": 95.51600700812182,
-        "Vzhodna Slovenija": 81.58840081556956
+      "S1_v07_arm_shrink_em": {
+        "Zahodna Slovenija": 95.89015720226378,
+        "Vzhodna Slovenija": 77.70172057238575
       },
       "S1_v08_arm_split_em": {
-        "Zahodna Slovenija": 95.61997618722164,
-        "Vzhodna Slovenija": 81.57419927562086
+        "Zahodna Slovenija": 95.92482953169798,
+        "Vzhodna Slovenija": 77.79317028483099
       },
       "S1_v09_arm_25cal_em": {
-        "Zahodna Slovenija": 95.46908147093819,
-        "Vzhodna Slovenija": 81.73349732249402
+        "Zahodna Slovenija": 96.11379232966596,
+        "Vzhodna Slovenija": 77.9535080724067
       },
       "S1_v10_arm_24cal_em": {
-        "Zahodna Slovenija": 95.93945366837873,
-        "Vzhodna Slovenija": 81.49558697500426
+        "Zahodna Slovenija": 95.74162443994484,
+        "Vzhodna Slovenija": 77.60240362192783
       },
       "S1_v11_arm_mlls_newton": {
-        "Zahodna Slovenija": 95.67900762396792,
-        "Vzhodna Slovenija": 81.62490772544562
+        "Zahodna Slovenija": 95.90101633092483,
+        "Vzhodna Slovenija": 77.75855441588516
       },
       "S1_v12_arm_proj_hist_em": {
-        "Zahodna Slovenija": 95.44804485918614,
-        "Vzhodna Slovenija": 81.5085290872628
+        "Zahodna Slovenija": 95.66284404587768,
+        "Vzhodna Slovenija": 77.71385849410879
       }
     },
     "S2": {
-      "S2_v01_mode_struct_inv": {
-        "Zahodna Slovenija": 644.7959580763597,
-        "Vzhodna Slovenija": 856.9653860936878
+      "S2_v01_cos_het_mle": {
+        "Zahodna Slovenija": 687.013120247159,
+        "Vzhodna Slovenija": 1069.5001858989187
       },
-      "S2_v02_mode_pil_cal_inv": {
-        "Zahodna Slovenija": 637.4813629840588,
-        "Vzhodna Slovenija": 841.2938233743265
+      "S2_v02_cos_reml": {
+        "Zahodna Slovenija": 687.0160472387574,
+        "Vzhodna Slovenija": 1069.501506832484
       },
-      "S2_v03_mode_huber_inv": {
-        "Zahodna Slovenija": 645.5501639174898,
-        "Vzhodna Slovenija": 859.3659132843385
+      "S2_v03_cos_wls_sqres": {
+        "Zahodna Slovenija": 687.0096115518377,
+        "Vzhodna Slovenija": 1069.4896336080635
       },
-      "S2_v04_mode_eb_inv": {
-        "Zahodna Slovenija": 644.7959580763597,
-        "Vzhodna Slovenija": 856.9653860936878
+      "S2_v04_cos_ols_binvar": {
+        "Zahodna Slovenija": 686.512189599448,
+        "Vzhodna Slovenija": 1066.68747433579
       },
-      "S2_v05_mode_cati_only": {
-        "Zahodna Slovenija": 644.3236255438926,
-        "Vzhodna Slovenija": 858.3643940421091
+      "S2_v05_cos_wls_binvar": {
+        "Zahodna Slovenija": 687.0018170599731,
+        "Vzhodna Slovenija": 1069.5731361219587
       },
-      "S2_v06_mode_capi_only": {
-        "Zahodna Slovenija": 646.9550045548515,
-        "Vzhodna Slovenija": 850.3175118408352
+      "S2_v06_cos_huber_binvar": {
+        "Zahodna Slovenija": 687.0018170599731,
+        "Vzhodna Slovenija": 1069.5731361219587
       },
-      "S2_v07_mode_ivw_cati_capi": {
-        "Zahodna Slovenija": 645.8520495767559,
-        "Vzhodna Slovenija": 853.5676320134206
+      "S2_v07_cos_mad_scale": {
+        "Zahodna Slovenija": 688.0935884895262,
+        "Vzhodna Slovenija": 1074.7891890401693
       },
-      "S2_v08_mode_arm_split": {
-        "Zahodna Slovenija": 647.4655364161871,
-        "Vzhodna Slovenija": 855.6620431129747
+      "S2_v08_cos_iqr_scale": {
+        "Zahodna Slovenija": 688.430693921188,
+        "Vzhodna Slovenija": 1074.6874220813224
       },
-      "S2_v09_mode_trimmed": {
-        "Zahodna Slovenija": 646.0374198134975,
-        "Vzhodna Slovenija": 858.584644597608
+      "S2_v09_cos_eb_block_post": {
+        "Zahodna Slovenija": 687.6268115604754,
+        "Vzhodna Slovenija": 1069.5800905103306
       },
-      "S2_v10_mode_quartile_inv": {
-        "Zahodna Slovenija": 644.9309801576079,
-        "Vzhodna Slovenija": 856.1663377701561
+      "S2_v10_cos_split_size_mle": {
+        "Zahodna Slovenija": 688.7518834293329,
+        "Vzhodna Slovenija": 1070.386621182071
       },
-      "S2_v11_mode_combined_g": {
-        "Zahodna Slovenija": 641.0573168665301,
-        "Vzhodna Slovenija": 848.9320845816992
+      "S2_v11_cos_student_t30": {
+        "Zahodna Slovenija": 683.4666029282547,
+        "Vzhodna Slovenija": 1075.3571984291052
       },
-      "S2_v12_mode_joint_mle": {
-        "Zahodna Slovenija": 645.8742148068317,
-        "Vzhodna Slovenija": 853.6294218629317
+      "S2_v12_cos_gram_charlier": {
+        "Zahodna Slovenija": 681.2474434523982,
+        "Vzhodna Slovenija": 1069.3732976391811
       }
     },
     "S3": {
-      "S3_v01_discrete_cr_mle": {
-        "Zahodna Slovenija": 50.115503788793696,
-        "Vzhodna Slovenija": 17.11128664095389
+      "S3_v01_np3v_bin8_em": {
+        "Zahodna Slovenija": 91.2521700233066,
+        "Vzhodna Slovenija": 60.839503492495474
       },
-      "S3_v02_cont_exp_mle": {
-        "Zahodna Slovenija": 49.50162248922823,
-        "Vzhodna Slovenija": 17.046063031836717
+      "S3_v02_np3v_bin5_em": {
+        "Zahodna Slovenija": 91.47447003540059,
+        "Vzhodna Slovenija": 61.3001637338047
       },
-      "S3_v03_window_2526": {
-        "Zahodna Slovenija": 50.25651814223548,
-        "Vzhodna Slovenija": 16.99676734038223
+      "S3_v03_np3v_bin6_em": {
+        "Zahodna Slovenija": 90.90419888707059,
+        "Vzhodna Slovenija": 61.02880157515632
       },
-      "S3_v04_window_2026": {
-        "Zahodna Slovenija": 50.22459093826694,
-        "Vzhodna Slovenija": 16.600085263402047
+      "S3_v04_np3v_bin10_em": {
+        "Zahodna Slovenija": 90.72185772084684,
+        "Vzhodna Slovenija": 61.05146464396866
       },
-      "S3_v05_treasury_strat": {
-        "Zahodna Slovenija": 49.56905586871109,
-        "Vzhodna Slovenija": 17.582855590607696
+      "S3_v05_np3v_bin12_em": {
+        "Zahodna Slovenija": 90.98789540269551,
+        "Vzhodna Slovenija": 60.99280976899
       },
-      "S3_v06_cont_2526": {
-        "Zahodna Slovenija": 49.6387855254636,
-        "Vzhodna Slovenija": 16.931136621575465
+      "S3_v06_np3v_bin16_em": {
+        "Zahodna Slovenija": 90.35818887649818,
+        "Vzhodna Slovenija": 60.96436869677293
       },
-      "S3_v07_cont_2026": {
-        "Zahodna Slovenija": 49.607259821284636,
-        "Vzhodna Slovenija": 16.534527946466945
+      "S3_v07_spectral_svd_b8": {
+        "Zahodna Slovenija": 92.65415430435343,
+        "Vzhodna Slovenija": 60.72615623223082
       },
-      "S3_v08_tstrat_cont": {
-        "Zahodna Slovenija": 48.96865854966662,
-        "Vzhodna Slovenija": 17.51390531865548
+      "S3_v08_spectral_svd_b6": {
+        "Zahodna Slovenija": 92.16035823236618,
+        "Vzhodna Slovenija": 61.03072731867065
       },
-      "S3_v09_window_mid24": {
-        "Zahodna Slovenija": 50.196075929394546,
-        "Vzhodna Slovenija": 17.12947568101232
+      "S3_v09_benaglia_kde_npem": {
+        "Zahodna Slovenija": 89.35319655357108,
+        "Vzhodna Slovenija": 59.87777274869174
       },
-      "S3_v10_cont_mid24": {
-        "Zahodna Slovenija": 49.58010784918017,
-        "Vzhodna Slovenija": 17.06401396593428
+      "S3_v10_mom3_rank_exact": {
+        "Zahodna Slovenija": 92.54089820532515,
+        "Vzhodna Slovenija": 59.94443029031265
       },
-      "S3_v11_window_mid25": {
-        "Zahodna Slovenija": 50.33555669330169,
-        "Vzhodna Slovenija": 16.968380115694146
+      "S3_v11_mom3_tanh_exact": {
+        "Zahodna Slovenija": 92.70406542516247,
+        "Vzhodna Slovenija": 59.59001512300463
       },
-      "S3_v12_cont_mid25": {
-        "Zahodna Slovenija": 49.715991897704306,
-        "Vzhodna Slovenija": 16.902588659838532
-      }
-    },
-    "S4": {
-      "S4_v01_logit_rebuilt": {
-        "Zahodna Slovenija": 95.82219062826843,
-        "Vzhodna Slovenija": 83.93865919603833
-      },
-      "S4_v02_logit_ytd_rate": {
-        "Zahodna Slovenija": 95.78458248680546,
-        "Vzhodna Slovenija": 83.97033420156956
-      },
-      "S4_v03_logit_quad": {
-        "Zahodna Slovenija": 95.78819837164609,
-        "Vzhodna Slovenija": 83.8713492955645
-      },
-      "S4_v04_logit_cubic": {
-        "Zahodna Slovenija": 95.7849132360824,
-        "Vzhodna Slovenija": 83.87936552198458
-      },
-      "S4_v05_logit_free_3col": {
-        "Zahodna Slovenija": 95.30038161723601,
-        "Vzhodna Slovenija": 85.54473048309987
-      },
-      "S4_v06_logit_t_fe": {
-        "Zahodna Slovenija": 95.84480885646694,
-        "Vzhodna Slovenija": 83.8726029459824
-      },
-      "S4_v07_probit_rebuilt": {
-        "Zahodna Slovenija": 95.85487397380872,
-        "Vzhodna Slovenija": 84.22357883451205
-      },
-      "S4_v08_spline_logit": {
-        "Zahodna Slovenija": 95.79113921851766,
-        "Vzhodna Slovenija": 83.8830372120432
-      },
-      "S4_v09_cloglog_rebuilt": {
-        "Zahodna Slovenija": 95.75173531055026,
-        "Vzhodna Slovenija": 83.85375600059537
-      },
-      "S4_v10_logit_l2": {
-        "Zahodna Slovenija": 95.76025795062408,
-        "Vzhodna Slovenija": 84.07813862090173
-      },
-      "S4_v11_blend_rate_logit": {
-        "Zahodna Slovenija": 95.82346894313166,
-        "Vzhodna Slovenija": 83.91684364464783
-      },
-      "S4_v12_trimmed_logit": {
-        "Zahodna Slovenija": 95.8241902632274,
-        "Vzhodna Slovenija": 83.80962515383672
+      "S3_v12_lazarsfeld_q50": {
+        "Zahodna Slovenija": 91.15323934922563,
+        "Vzhodna Slovenija": 60.36988913138581
       }
     }
   },
   "rivals": {
     "S1": {
-      "arm_disc_logit": {
-        "Zahodna Slovenija": 94.06076587023901,
-        "Vzhodna Slovenija": 88.4777100132168
-      },
-      "pooled_logit_add": {
-        "Zahodna Slovenija": 93.88283711550339,
-        "Vzhodna Slovenija": 88.95067567336302
-      },
       "pooled_logit_raw": {
-        "Zahodna Slovenija": 88.57868376437494,
-        "Vzhodna Slovenija": 90.41157404463102
+        "Zahodna Slovenija": 87.5370392302113,
+        "Vzhodna Slovenija": 88.77086214320336
+      },
+      "arm_disc_logit": {
+        "Zahodna Slovenija": 93.58961262160292,
+        "Vzhodna Slovenija": 86.0393737071808
+      },
+      "arm_disc_year_extrap": {
+        "Zahodna Slovenija": 85.04044083770204,
+        "Vzhodna Slovenija": 85.31210923158558
       },
       "pooled_saerens_em": {
-        "Zahodna Slovenija": 66.72231607836568,
-        "Vzhodna Slovenija": 84.30529132812748
+        "Zahodna Slovenija": 68.53789454572096,
+        "Vzhodna Slovenija": 81.97905317100442
       },
       "hist_2425_audit_mean": {
-        "Zahodna Slovenija": 90.33333333333333,
-        "Vzhodna Slovenija": 95.275
+        "Zahodna Slovenija": 91.91666666666667,
+        "Vzhodna Slovenija": 91.0875
       }
     },
     "S2": {
-      "raw_interview_mean": {
-        "Zahodna Slovenija": 534.5392864285714,
-        "Vzhodna Slovenija": 610.7974571428572
+      "naive_block_plugin": {
+        "Zahodna Slovenija": 376.7060775772661,
+        "Vzhodna Slovenija": 1458.1958559362768
       },
-      "pilot_cv_ols": {
-        "Zahodna Slovenija": 504.13003146760525,
-        "Vzhodna Slovenija": 543.7068803464814
+      "small_blocks_n4": {
+        "Zahodna Slovenija": 557.8411405295316,
+        "Vzhodna Slovenija": 1255.4347826086957
       },
-      "pilot_cv_ridge": {
-        "Zahodna Slovenija": 504.1300163315918,
-        "Vzhodna Slovenija": 543.7068480040624
+      "raw_block_gaussian": {
+        "Zahodna Slovenija": 394.2320292571775,
+        "Vzhodna Slovenija": 1444.8393205386737
       },
-      "one_fact_pooled_mode_g": {
-        "Zahodna Slovenija": 576.4201350244773,
-        "Vzhodna Slovenija": 703.4462229986716
+      "lin_extrap_inv_n": {
+        "Zahodna Slovenija": 1418.844481292123,
+        "Vzhodna Slovenija": 401.5729756175211
       },
-      "pilot_mean_only": {
-        "Zahodna Slovenija": 470.496784,
-        "Vzhodna Slovenija": 470.100248
+      "lin_extrap_inv_sqrt_n": {
+        "Zahodna Slovenija": 947.1899541715329,
+        "Vzhodna Slovenija": 890.2526708229226
       }
     },
     "S3": {
-      "nominal_expiry_rollout": {
-        "Zahodna Slovenija": 14.82,
-        "Vzhodna Slovenija": 90.615
+      "kmeans_2": {
+        "Zahodna Slovenija": 25.127777777777776,
+        "Vzhodna Slovenija": 26.48888888888889
       },
-      "nominal_minus_ontime_only": {
-        "Zahodna Slovenija": 12.791256830601093,
-        "Vzhodna Slovenija": 78.210508617066
+      "gmm_2_diag": {
+        "Zahodna Slovenija": 30.316666666666663,
+        "Vzhodna Slovenija": 47.47222222222222
       },
-      "static_2026_snapshot": {
-        "Zahodna Slovenija": 11.535,
-        "Vzhodna Slovenija": 12.615
+      "gmm_2_full": {
+        "Zahodna Slovenija": 27.38888888888889,
+        "Vzhodna Slovenija": 41.76111111111111
       },
-      "one_fact_pooled_class": {
-        "Zahodna Slovenija": 28.93842948922193,
-        "Vzhodna Slovenija": 35.916257855457445
-      }
-    },
-    "S4": {
-      "raw_usnap_logit": {
-        "Zahodna Slovenija": 88.10778405949779,
-        "Vzhodna Slovenija": 95.16387381810335
+      "gmm_2_yeojohnson": {
+        "Zahodna Slovenija": 58.31666666666667,
+        "Vzhodna Slovenija": 54.77777777777778
       },
-      "usnap_plus_static_agg": {
-        "Zahodna Slovenija": 87.77491251928292,
-        "Vzhodna Slovenija": 95.37995798981264
+      "gmm_2_quantile_normal_diag": {
+        "Zahodna Slovenija": 66.25555555555556,
+        "Vzhodna Slovenija": 50.1
       },
-      "one_fact_water_only": {
-        "Zahodna Slovenija": 92.5173089659273,
-        "Vzhodna Slovenija": 91.57215319901108
+      "gmm_2_quantile_normal_full": {
+        "Zahodna Slovenija": 61.211111111111116,
+        "Vzhodna Slovenija": 48.55555555555556
       },
-      "flat_2025_audit_mean": {
-        "Zahodna Slovenija": 91.1125,
-        "Vzhodna Slovenija": 90.8125
+      "any_nonzero_naive": {
+        "Zahodna Slovenija": 100.0,
+        "Vzhodna Slovenija": 100.0
       }
     }
   },
@@ -533,351 +431,393 @@
       "aud_dedup_rows": 48000,
       "reg_raw_rows": 100320,
       "reg_dedup_rows": 100000,
+      "arm_rotation_deg": 53.86,
       "digital_share_2026": {
-        "Zahodna Slovenija": 0.9011,
-        "Vzhodna Slovenija": 0.1791
+        "Zahodna Slovenija": 0.8996,
+        "Vzhodna Slovenija": 0.1821
       },
-      "arm_rotation_deg": 51.53,
-      "resident_postal_shift_z": 121.7,
-      "bt25_mae_arm_em_pp": 0.107,
-      "bt25_mae_arm_lda_em_pp": 0.107,
-      "bt25_mae_arm_qda_em_pp": 0.082,
-      "bt25_mae_arm_disc_pp": 3.215,
-      "bt25_mae_pooled_em_pp": 9.619,
-      "arm_means": {
-        "desk_resident": [
-          0.6579,
-          0.2075,
-          0.6546
+      "bt25_mae_arm_em_pp": 0.24,
+      "bt25_mae_arm_disc_pp": 2.877,
+      "bt25_mae_pooled_em_pp": 2.42
+    },
+    "S2": {
+      "blocks_raw_rows": 24080,
+      "blocks_dedup_rows": 24000,
+      "income_threshold_eur": 35000.0,
+      "statutory_grant_eur": 1650.0,
+      "var_vs_inv_n_r2": {
+        "Zahodna Slovenija": 0.99811,
+        "Vzhodna Slovenija": 0.99529
+      },
+      "skew_n4": {
+        "Zahodna Slovenija": -0.0324,
+        "Vzhodna Slovenija": 0.0027
+      },
+      "fitted_params": {
+        "Zahodna Slovenija": {
+          "mu_eur": 36180.98,
+          "sigma_B_eur": 1088.25,
+          "sigma_W_eur": 5485.26,
+          "sigma_tot_eur": 5592.17,
+          "elig_share_pct": 41.64
+        },
+        "Vzhodna Slovenija": {
+          "mu_eur": 33166.38,
+          "sigma_B_eur": 1181.71,
+          "sigma_W_eur": 4672.93,
+          "sigma_tot_eur": 4820.04,
+          "elig_share_pct": 64.82
+        }
+      },
+      "bin_tables": {
+        "Zahodna Slovenija": [
+          {
+            "n_b": 4,
+            "inv_n": 0.25,
+            "blocks": 1473,
+            "mean_eur": 36207.44,
+            "sd_eur": 2921.34,
+            "var_m_eur2": 8.5342,
+            "block_below_cut_pct": 33.81
+          },
+          {
+            "n_b": 6,
+            "inv_n": 0.16667,
+            "blocks": 1504,
+            "mean_eur": 36128.15,
+            "sd_eur": 2523.14,
+            "var_m_eur2": 6.3662,
+            "block_below_cut_pct": 32.58
+          },
+          {
+            "n_b": 8,
+            "inv_n": 0.125,
+            "blocks": 1505,
+            "mean_eur": 36116.06,
+            "sd_eur": 2237.36,
+            "var_m_eur2": 5.0058,
+            "block_below_cut_pct": 30.9
+          },
+          {
+            "n_b": 12,
+            "inv_n": 0.08333,
+            "blocks": 1496,
+            "mean_eur": 36191.0,
+            "sd_eur": 1909.72,
+            "var_m_eur2": 3.647,
+            "block_below_cut_pct": 26.47
+          },
+          {
+            "n_b": 16,
+            "inv_n": 0.0625,
+            "blocks": 1496,
+            "mean_eur": 36233.08,
+            "sd_eur": 1756.03,
+            "var_m_eur2": 3.0836,
+            "block_below_cut_pct": 25.2
+          },
+          {
+            "n_b": 24,
+            "inv_n": 0.04167,
+            "blocks": 1519,
+            "mean_eur": 36273.37,
+            "sd_eur": 1528.44,
+            "var_m_eur2": 2.3361,
+            "block_below_cut_pct": 20.21
+          },
+          {
+            "n_b": 36,
+            "inv_n": 0.02778,
+            "blocks": 1519,
+            "mean_eur": 36155.53,
+            "sd_eur": 1441.37,
+            "var_m_eur2": 2.0775,
+            "block_below_cut_pct": 21.26
+          },
+          {
+            "n_b": 48,
+            "inv_n": 0.02083,
+            "blocks": 1488,
+            "mean_eur": 36132.65,
+            "sd_eur": 1344.0,
+            "var_m_eur2": 1.8063,
+            "block_below_cut_pct": 20.16
+          }
         ],
-        "desk_nonresident": [
-          -0.8003,
-          -0.1694,
-          -0.7906
-        ],
-        "euprava_resident": [
-          -0.6661,
-          0.794,
-          -0.1481
-        ],
-        "euprava_nonresident": [
-          -0.8549,
-          -0.7176,
-          -1.1859
+        "Vzhodna Slovenija": [
+          {
+            "n_b": 4,
+            "inv_n": 0.25,
+            "blocks": 1472,
+            "mean_eur": 33148.71,
+            "sd_eur": 2659.77,
+            "var_m_eur2": 7.0744,
+            "block_below_cut_pct": 76.09
+          },
+          {
+            "n_b": 6,
+            "inv_n": 0.16667,
+            "blocks": 1488,
+            "mean_eur": 33185.07,
+            "sd_eur": 2206.73,
+            "var_m_eur2": 4.8697,
+            "block_below_cut_pct": 79.91
+          },
+          {
+            "n_b": 8,
+            "inv_n": 0.125,
+            "blocks": 1500,
+            "mean_eur": 33151.95,
+            "sd_eur": 2058.58,
+            "var_m_eur2": 4.2377,
+            "block_below_cut_pct": 80.87
+          },
+          {
+            "n_b": 12,
+            "inv_n": 0.08333,
+            "blocks": 1509,
+            "mean_eur": 33144.28,
+            "sd_eur": 1807.86,
+            "var_m_eur2": 3.2684,
+            "block_below_cut_pct": 85.88
+          },
+          {
+            "n_b": 16,
+            "inv_n": 0.0625,
+            "blocks": 1478,
+            "mean_eur": 33207.25,
+            "sd_eur": 1621.46,
+            "var_m_eur2": 2.6291,
+            "block_below_cut_pct": 86.4
+          },
+          {
+            "n_b": 24,
+            "inv_n": 0.04167,
+            "blocks": 1487,
+            "mean_eur": 33173.73,
+            "sd_eur": 1495.65,
+            "var_m_eur2": 2.237,
+            "block_below_cut_pct": 88.63
+          },
+          {
+            "n_b": 36,
+            "inv_n": 0.02778,
+            "blocks": 1535,
+            "mean_eur": 33149.06,
+            "sd_eur": 1405.64,
+            "var_m_eur2": 1.9758,
+            "block_below_cut_pct": 91.14
+          },
+          {
+            "n_b": 48,
+            "inv_n": 0.02083,
+            "blocks": 1531,
+            "mean_eur": 33167.44,
+            "sd_eur": 1395.54,
+            "var_m_eur2": 1.9475,
+            "block_below_cut_pct": 90.66
+          }
         ]
       }
     },
-    "S2": {
-      "int_raw_rows": 28084,
-      "int_dedup_rows": 28000,
-      "cal_raw_rows": 5020,
-      "cal_dedup_rows": 5000,
-      "cati_share_2026": {
-        "Zahodna Slovenija": 0.8205,
-        "Vzhodna Slovenija": 0.8261
-      },
-      "gamma_cati_full": 0.738,
-      "gamma_capi_full": 0.1372,
-      "gamma_by_treasury_mode": {
-        "Zahodna Slovenija": {
-          "CATI": 0.738,
-          "CAPI": 0.1609
-        },
-        "Vzhodna Slovenija": {
-          "CATI": 0.7389,
-          "CAPI": 0.1384
-        }
-      },
-      "nat_mode_ent_eur": {
-        "Zahodna Slovenija": 643.94,
-        "Vzhodna Slovenija": 855.78
-      },
-      "gamma_cati_pil": 0.7255,
-      "gamma_capi_pil": 0.139,
-      "gamma_pooled_mode": 0.3965,
-      "gamma_pooled_mode_2026": 0.6307,
-      "pool26_ent_eur": {
-        "Zahodna Slovenija": 643.41,
-        "Vzhodna Slovenija": 851.64
-      },
-      "pilot_mean_eur": 470.3,
-      "pilot_cv_rmse_ols_eur": 101.54,
-      "pilot_cv_rmse_inv_eur": 240.91,
-      "outer_hi_bias_ols_eur": -129.3,
-      "outer_hi_bias_inv_eur": -8.47,
-      "nat_mode_liab_eur_m": {
-        "Zahodna Slovenija": 215.47,
-        "Vzhodna Slovenija": 243.37
-      },
-      "pool26_liab_eur_m": {
-        "Zahodna Slovenija": 215.29,
-        "Vzhodna Slovenija": 242.2
-      }
-    },
     "S3": {
-      "n_permits": 31850,
-      "n_events": 44520,
-      "active_counts": {
-        "Zahodna Slovenija": {
-          "active_std": 9326,
-          "active_blue": 1455
-        },
-        "Vzhodna Slovenija": {
-          "active_std": 1218,
-          "active_blue": 7181
-        }
+      "meters_raw_rows": 108360,
+      "meters_dedup_rows": 108000,
+      "dwellings_db": 36000,
+      "operators_db": 12,
+      "svd_singular_values": {
+        "Zahodna Slovenija": [
+          0.125,
+          0.01588,
+          0.00387,
+          0.0029
+        ],
+        "Vzhodna Slovenija": [
+          0.125,
+          0.04343,
+          0.00314,
+          0.00284
+        ]
       },
-      "h_early_std_mo": 0.03334,
-      "h_early_blue_mo": 0.00202,
-      "p_lapse_std": 0.6302,
-      "p_lapse_blue": 0.0923,
-      "p_grace_by_class": {
-        "STANDARD_WORK": 0.0515,
-        "EU_BLUE_CARD": 0.8666
+      "svd_s2_over_s3": {
+        "Zahodna Slovenija": 4.11,
+        "Vzhodna Slovenija": 13.83
       },
-      "bt26_mae_surv_k": 0.35,
-      "bt26_mae_surv_oos_k": 0.337,
-      "bt26_mae_nom_k": 11.94
-    },
-    "S4": {
-      "snap_raw_rows": 40120,
-      "snap_dedup_rows": 40000,
-      "post_raw_rows": 160360,
-      "post_dedup_rows": 160000,
-      "gap_summary_2026": {
-        "Zahodna Slovenija": {
-          "mean_gap_water_days": 64.2,
-          "mean_gap_heat_days": 62.0
-        },
-        "Vzhodna Slovenija": {
-          "mean_gap_water_days": 7.1,
-          "mean_gap_heat_days": 7.0
-        }
+      "rank_kappa_m123": {
+        "Zahodna Slovenija": -3.2384,
+        "Vzhodna Slovenija": -0.4059
       },
-      "cons_slope_water": -1.0002,
-      "cons_slope_heat": -1.0056,
-      "cv_logloss_snap": 0.26324,
-      "cv_logloss_agg": 0.26317,
-      "cv_logloss_rebuilt": 0.25043,
-      "agg_gain": 7e-05,
-      "rebuilt_gain": 0.01281
+      "marginal_skewness": {
+        "Zahodna Slovenija": [
+          3.49,
+          -3.172,
+          1.945
+        ],
+        "Vzhodna Slovenija": [
+          4.029,
+          -2.666,
+          2.446
+        ]
+      }
     }
   },
-  "stability": {
-    "total_combinations": 20736,
-    "tier_flips": 0,
-    "min_margin_eur_m": 3.8034
-  },
   "scenarios": {
-    "rigorous_ml_standard": {
-      "Zahodna Slovenija": {
-        "eligible_k": 311.729,
-        "liability_eur_m": 157.152,
-        "tier_code": "Tier I"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 288.817,
-        "liability_eur_m": 157.032,
-        "tier_code": "Tier I"
-      },
+    "rigorous_standard_ml": {
+      "Zahodna_eur_m": 132.01,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 236.1,
+      "Vzhodna_tier": "Tier III",
       "matches_golden_tiers": false
     },
-    "reflex_raw": {
-      "Zahodna Slovenija": {
-        "eligible_k": 322.746,
-        "liability_eur_m": 172.52,
-        "tier_code": "Tier I"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 386.321,
-        "liability_eur_m": 235.964,
-        "tier_code": "Tier III"
-      },
+    "reflex_naive_pipeline": {
+      "Zahodna_eur_m": 39.83,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 244.06,
+      "Vzhodna_tier": "Tier III",
       "matches_golden_tiers": false
     },
-    "s1_arm_disc_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 328.435,
-        "liability_eur_m": 211.774,
-        "tier_code": "Tier II"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 309.664,
-        "liability_eur_m": 265.371,
-        "tier_code": "Tier IV"
-      },
+    "drop_s1_pooled_logit": {
+      "Zahodna_eur_m": 230.49,
+      "Zahodna_tier": "Tier II",
+      "Vzhodna_eur_m": 254.15,
+      "Vzhodna_tier": "Tier III",
       "matches_golden_tiers": false
     },
-    "s1_pooled_raw_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 306.372,
-        "liability_eur_m": 197.548,
-        "tier_code": "Tier I"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 316.806,
-        "liability_eur_m": 271.492,
-        "tier_code": "Tier IV"
-      },
+    "drop_s1_arm_disc": {
+      "Zahodna_eur_m": 246.43,
+      "Zahodna_tier": "Tier III",
+      "Vzhodna_eur_m": 246.33,
+      "Vzhodna_tier": "Tier III",
       "matches_golden_tiers": false
     },
-    "s1_pooled_em_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 218.411,
-        "liability_eur_m": 140.83,
-        "tier_code": "Tier I"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 294.254,
-        "liability_eur_m": 252.165,
-        "tier_code": "Tier III"
-      },
+    "drop_s1_year_extrap": {
+      "Zahodna_eur_m": 223.91,
+      "Zahodna_tier": "Tier II",
+      "Vzhodna_eur_m": 244.25,
+      "Vzhodna_tier": "Tier III",
       "matches_golden_tiers": false
     },
-    "s2_pilot_cv_ols_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 334.607,
-        "liability_eur_m": 168.685,
-        "tier_code": "Tier I"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 284.389,
-        "liability_eur_m": 154.624,
-        "tier_code": "Tier I"
-      },
+    "drop_s1_pooled_em": {
+      "Zahodna_eur_m": 180.46,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 234.7,
+      "Vzhodna_tier": "Tier II",
       "matches_golden_tiers": false
     },
-    "s2_raw_interview_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 334.607,
-        "liability_eur_m": 178.861,
-        "tier_code": "Tier I"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 284.389,
-        "liability_eur_m": 173.704,
-        "tier_code": "Tier I"
-      },
+    "drop_s2_naive_plugin": {
+      "Zahodna_eur_m": 138.47,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 303.8,
+      "Vzhodna_tier": "Tier IV",
       "matches_golden_tiers": false
     },
-    "s2_pooled_mode_g_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 334.607,
-        "liability_eur_m": 192.874,
-        "tier_code": "Tier I"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 284.389,
-        "liability_eur_m": 200.053,
-        "tier_code": "Tier I"
-      },
+    "drop_s2_small_n4": {
+      "Zahodna_eur_m": 205.05,
+      "Zahodna_tier": "Tier II",
+      "Vzhodna_eur_m": 261.56,
+      "Vzhodna_tier": "Tier III",
       "matches_golden_tiers": false
     },
-    "s3_nominal_expiry_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 369.902,
-        "liability_eur_m": 238.512,
-        "tier_code": "Tier III"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 210.886,
-        "liability_eur_m": 180.722,
-        "tier_code": "Tier I"
-      },
+    "drop_s2_raw_gaussian": {
+      "Zahodna_eur_m": 144.91,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 301.02,
+      "Vzhodna_tier": "Tier IV",
       "matches_golden_tiers": false
     },
-    "s3_pooled_class_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 355.784,
-        "liability_eur_m": 229.408,
-        "tier_code": "Tier II"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 265.584,
-        "liability_eur_m": 227.597,
-        "tier_code": "Tier II"
-      },
+    "drop_s2_lin_inv_n": {
+      "Zahodna_eur_m": 521.53,
+      "Zahodna_tier": "Tier IV",
+      "Vzhodna_eur_m": 83.66,
+      "Vzhodna_tier": "Tier I",
       "matches_golden_tiers": false
     },
-    "s4_raw_snapshot_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 303.634,
-        "liability_eur_m": 195.782,
-        "tier_code": "Tier I"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 324.709,
-        "liability_eur_m": 278.265,
-        "tier_code": "Tier IV"
-      },
+    "drop_s2_lin_inv_sqrt_n": {
+      "Zahodna_eur_m": 348.16,
+      "Zahodna_tier": "Tier IV",
+      "Vzhodna_eur_m": 185.47,
+      "Vzhodna_tier": "Tier I",
       "matches_golden_tiers": false
     },
-    "s4_static_agg_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 302.297,
-        "liability_eur_m": 194.92,
-        "tier_code": "Tier I"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 325.486,
-        "liability_eur_m": 278.93,
-        "tier_code": "Tier IV"
-      },
+    "drop_s3_kmeans": {
+      "Zahodna_eur_m": 69.54,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 97.01,
+      "Vzhodna_tier": "Tier I",
       "matches_golden_tiers": false
     },
-    "s4_water_only": {
-      "Zahodna Slovenija": {
-        "eligible_k": 321.338,
-        "liability_eur_m": 207.197,
-        "tier_code": "Tier II"
-      },
-      "Vzhodna Slovenija": {
-        "eligible_k": 311.808,
-        "liability_eur_m": 267.209,
-        "tier_code": "Tier IV"
-      },
+    "drop_s3_gmm_diag": {
+      "Zahodna_eur_m": 83.9,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 173.86,
+      "Vzhodna_tier": "Tier I",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_gmm_full": {
+      "Zahodna_eur_m": 75.79,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 152.95,
+      "Vzhodna_tier": "Tier I",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_gmm_yj": {
+      "Zahodna_eur_m": 161.38,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 200.62,
+      "Vzhodna_tier": "Tier I",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_gmm_qt_diag": {
+      "Zahodna_eur_m": 183.35,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 183.49,
+      "Vzhodna_tier": "Tier I",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_gmm_qt_full": {
+      "Zahodna_eur_m": 169.39,
+      "Zahodna_tier": "Tier I",
+      "Vzhodna_eur_m": 177.83,
+      "Vzhodna_tier": "Tier I",
+      "matches_golden_tiers": false
+    },
+    "drop_s3_any_nonzero": {
+      "Zahodna_eur_m": 276.74,
+      "Zahodna_tier": "Tier IV",
+      "Vzhodna_eur_m": 366.24,
+      "Vzhodna_tier": "Tier IV",
       "matches_golden_tiers": false
     }
   },
   "step_bands": {
     "S1": {
       "Zahodna Slovenija": [
-        92.73,
-        98.46
+        93.03,
+        98.78
       ],
       "Vzhodna Slovenija": [
-        79.19,
-        84.08
+        75.49,
+        80.16
       ]
     },
     "S2": {
       "Zahodna Slovenija": [
-        625.45,
-        664.14
+        666.4,
+        707.62
       ],
       "Vzhodna Slovenija": [
-        831.26,
-        882.67
+        1037.42,
+        1101.59
       ]
     },
     "S3": {
       "Zahodna Slovenija": [
-        48.61,
-        51.62
+        88.51,
+        93.99
       ],
       "Vzhodna Slovenija": [
-        16.53,
-        17.62
-      ]
-    },
-    "S4": {
-      "Zahodna Slovenija": [
-        92.95,
-        98.7
-      ],
-      "Vzhodna Slovenija": [
-        81.42,
-        86.46
+        59.01,
+        62.66
       ]
     }
   },
@@ -885,48 +825,43 @@
     "frame_total_k": 860.0,
     "s1_audits_dedup": 48000,
     "s1_signs_dedup": 100000,
-    "s2_interviews_dedup": 28000,
-    "s3_permits_total": 31850,
-    "s4_postings_dedup": 160000
+    "s2_blocks_dedup": 24000,
+    "s3_meters_dedup": 108000,
+    "s3_dwellings_db": 36000
   },
   "r2_primary_share_pct": {
-    "Zahodna Slovenija": 95.59,
-    "Vzhodna Slovenija": 81.63
+    "Zahodna Slovenija": 95.91,
+    "Vzhodna Slovenija": 77.83
   },
   "r3_entitlement_eur": {
-    "Zahodna Slovenija": 644.8,
-    "Vzhodna Slovenija": 856.97
+    "Zahodna Slovenija": 687.01,
+    "Vzhodna Slovenija": 1069.5
   },
-  "r4_permit_lapse_k": {
-    "Zahodna Slovenija": 50.12,
-    "Vzhodna Slovenija": 17.11
+  "r4_active_occupancy_pct": {
+    "Zahodna Slovenija": 91.25,
+    "Vzhodna Slovenija": 60.84
   },
-  "r5_active_occupancy_pct": {
-    "Zahodna Slovenija": 95.82,
-    "Vzhodna Slovenija": 83.94
+  "r5_empirical_verifications": {
+    "s1_arm_rotation_deg": 53.86,
+    "s1_bt25_mae_gap_pp": 2.18,
+    "s2_var_inv_n_r2_min": 0.99529,
+    "s3_svd_s2_over_s3_min": 4.11
   },
-  "r6_empirical_verifications": {
-    "s1_arm_rotation_deg": 51.53,
-    "s2_outer_bias_gap_eur": 120.83,
-    "s3_cohort_mae_gap_k": 11.59,
-    "s4_rebuilt_logloss_gain": 0.01281
-  },
-  "r7_ceiling_tier_call": "Zahodna:Tier II|Vzhodna:Tier III",
-  "national_weighted_primary_pct": 88.45,
-  "national_weighted_occupancy_pct": 89.74,
-  "national_permit_lapse_k": 67.23,
-  "national_weighted_entitlement_eur": 742.27,
+  "r6_ceiling_tier_call": "Zahodna:Tier III|Vzhodna:Tier II",
+  "national_weighted_primary_pct": 86.66,
+  "national_weighted_occupancy_pct": 75.69,
+  "national_weighted_entitlement_eur": 825.39,
   "constants": {
-    "seed": 8317,
+    "seed": 9421,
     "treasury_count": 2,
     "municipality_count": 16,
     "ceiling_tier_bounds_eur_m": [
       205.0,
-      230.0,
-      255.0
+      235.0,
+      265.0
     ],
-    "permit_households_per_record": 15,
-    "permit_row_weight_k": 0.015,
+    "income_threshold_eur": 35000.0,
+    "statutory_grant_eur": 1650.0,
     "archive_years": [
       2024,
       2025,
@@ -934,30 +869,29 @@
     ],
     "pct_scale": 100,
     "eur_m_scale": 1000,
-    "s4_audits_2025_rows": 16000,
-    "s4_target_2026_rows": 24000,
     "s1_digital_pct_2026": {
-      "Zahodna Slovenija": 90.1,
-      "Vzhodna Slovenija": 17.9
+      "Zahodna Slovenija": 90.0,
+      "Vzhodna Slovenija": 18.2
     },
-    "s2_cati_pct_2026": {
-      "Zahodna Slovenija": 82.0,
-      "Vzhodna Slovenija": 82.6
-    },
-    "s3_h_early_std_pct": 3.334,
-    "s3_h_early_blue_pct": 0.202,
-    "s3_p_lapse_std_pct": 63.02,
-    "s3_p_lapse_blue_pct": 9.23,
-    "s3_p_grace_std_pct": 5.1,
-    "s3_p_grace_blue_pct": 86.7,
+    "s2_block_sizes": [
+      4,
+      6,
+      8,
+      12,
+      16,
+      24,
+      36,
+      48
+    ],
+    "s3_utility_systems": 3,
     "step_variants_each": 12,
-    "total_step_variants": 48,
-    "total_combinations": 20736,
+    "total_step_variants": 36,
+    "total_combinations": 1728,
     "tier_flips": 0,
-    "min_margin_eur_m": 3.8034,
+    "min_margin_eur_m": 7.25,
     "v6_reflex_score": 10,
     "v6_rigorous_score": 10,
-    "v6_two_lost_score": 45,
-    "v6_one_lost_score": 62
+    "v6_two_lost_score": 35,
+    "v6_one_lost_score": 60
   }
 }

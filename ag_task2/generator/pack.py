@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
-"""Generate the 12 multi-format data/config/SQLite/TSV/XLSX/CSV/JSON input files for ag_task2 v5.
+"""Generate the 11 non-PDF multi-format data/config/SQLite/TSV/XLSX/CSV/JSON input files for ag_task2 v6.
 
-Non-template multi-format architecture (0/8 house-template tells):
+Non-template multi-format register-conformance architecture (0/8 house-template tells):
   - ZERO coded hyphenated unit IDs (2 real Eurostat NUTS-2 cohesion treasuries: Zahodna Slovenija, Vzhodna Slovenija)
-  - ZERO legacy crosswalk CSV
-  - ZERO DRAFT_2026 / superseded plan XLSX
-  - ZERO boilerplate facilities / energy / cargo distractors (3 genuine Slovenian official-statistics releases instead)
-  - 6 native formats across 13 total files: PDF (1), JSON (2), XLSX (2), CSV (6), TSV (1), SQLITE (1)
-  - Two large messy CSVs (>= 100k rows each): e_uprava_signs_of_life_2026.csv & municipal_utility_postings_2025_2026.csv
+  - ZERO legacy crosswalk CSV, ZERO DRAFT_2026 plan XLSX, ZERO boilerplate facilities/energy/cargo distractors
+  - 6 native formats across 12 total files: PDF (1), JSON (2), XLSX (2), CSV (5), TSV (1), SQLITE (1)
+  - Two large messy CSVs (>= 100k rows each): e_uprava_signs_of_life_2026.csv (100,320) & municipal_utility_meters_2026.csv (108,360)
   - Strict unimodality across all continuous columns and exact primary-key replay duplicates + mixed ISO/DD.MM.YYYY dates
   - 100% deterministic byte-identical rebuilds (normalized OOXML + deterministic SQLite PRAGMA & insert order)
 """
 import csv
 import datetime as dt
 import json
-import math
 import os
 import shutil
 import sqlite3
@@ -43,7 +40,7 @@ LJU = ZoneInfo("Europe/Ljubljana")
 
 
 def _recalc_and_normalize_xlsx(path, author, stamp, title):
-    with tempfile.TemporaryDirectory(prefix="calc_ag2v5_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="calc_ag2v6_") as tmp:
         prof = os.path.join(tmp, "profile")
         out_dir = os.path.join(tmp, "out")
         os.makedirs(out_dir, exist_ok=True)
@@ -118,7 +115,7 @@ def _recalc_and_normalize_xlsx(path, author, stamp, title):
         company="Statistical Office of Slovenia",
     )
 
-# Authentic Slovenian municipalities (8 per NUTS-2 cohesion treasury, summing to 420.0k and 440.0k dwellings)
+
 MUNICIPALITIES = {
     "Zahodna Slovenija": [
         ("Ljubljana",    138.0, "SI041"),
@@ -142,17 +139,25 @@ MUNICIPALITIES = {
     ],
 }
 
-# Clean zero-overlap Slovenian interviewer & administrative officer names
-FIELD_OFFICERS = [
-    "Spela Vodopivec", "Rok Vidmar", "Tjasa Hribar", "Matej Kovacic",
-    "Branka Mlakar", "Damjan Kosir", "Alenka Rozman", "Ursa Krajnc",
-    "Gregor Potocnik", "Darja Koren", "Anze Golob", "Vesna Zagar", "Tomaz Oblak",
-]
-
 NUTS2_CODES = {
     "Zahodna Slovenija": "SI04",
     "Vzhodna Slovenija": "SI03",
 }
+
+UTILITY_OPERATORS = [
+    ("OP-W-ZAH", "VOKA Snaga Zahod", "WATER_SUPPLY", "Ljubljana"),
+    ("OP-W-VZH", "Mariborski Vodovod", "WATER_SUPPLY", "Maribor"),
+    ("OP-W-OBL", "Rizanski Vodovod Koper", "WATER_SUPPLY", "Koper"),
+    ("OP-W-SAV", "Vodovod Celje", "WATER_SUPPLY", "Celje"),
+    ("OP-H-ZAH", "Energetika Ljubljana", "DISTRICT_HEATING", "Ljubljana"),
+    ("OP-H-VZH", "Energetika Maribor", "DISTRICT_HEATING", "Maribor"),
+    ("OP-H-VEL", "Komunalno Podjetje Velenje", "DISTRICT_HEATING", "Velenje"),
+    ("OP-H-GOR", "Domplan Kranj Toplota", "DISTRICT_HEATING", "Kranj"),
+    ("OP-E-ZAH", "Elektro Ljubljana", "ELECTRIC_GRID", "Ljubljana"),
+    ("OP-E-VZH", "Elektro Maribor", "ELECTRIC_GRID", "Maribor"),
+    ("OP-E-PRI", "Elektro Primorska", "ELECTRIC_GRID", "Nova Gorica"),
+    ("OP-E-CEL", "Elektro Celje", "ELECTRIC_GRID", "Celje"),
+]
 
 
 def _fmt_date(d, rng):
@@ -160,12 +165,6 @@ def _fmt_date(d, rng):
     if rng.random() < 0.28:
         return f"{d.day:02d}.{d.month:02d}.{d.year:04d}"
     return d.isoformat()
-
-
-def _month_to_date(m):
-    yr = 2024 + (m // 12)
-    mo = (m % 12) + 1
-    return dt.date(yr, mo, 15)
 
 
 def _style_sheet(ws, n_cols, header_row=3, numeric_cols=None):
@@ -205,6 +204,12 @@ def write_statutory_bands_json(out_dir):
         "currency": "EUR",
         "units": "EUR millions (undiscounted annual liability)",
         "boundary_convention": "left_inclusive",
+        "household_entitlement_rule": {
+            "income_threshold_eur": float(core.S2_INCOME_THRESHOLD_EUR),
+            "annual_grant_below_threshold_eur": float(core.S2_STATUTORY_GRANT_EUR),
+            "annual_grant_at_or_above_threshold_eur": 0.0,
+            "eligibility_unit": "individual_resident_household",
+        },
         "appropriation_ceiling_tiers": [
             {
                 "tier_code": "Tier I",
@@ -217,22 +222,22 @@ def write_statutory_bands_json(out_dir):
                 "tier_code": "Tier II",
                 "tier_name": "Enhanced Reserve",
                 "min_liability_eur_m": 205.0,
-                "max_liability_eur_m_exclusive": 230.0,
-                "statutory_appropriation_cap_eur_m": 230.0,
+                "max_liability_eur_m_exclusive": 235.0,
+                "statutory_appropriation_cap_eur_m": 235.0,
             },
             {
                 "tier_code": "Tier III",
                 "tier_name": "Expanded Reserve",
-                "min_liability_eur_m": 230.0,
-                "max_liability_eur_m_exclusive": 255.0,
-                "statutory_appropriation_cap_eur_m": 255.0,
+                "min_liability_eur_m": 235.0,
+                "max_liability_eur_m_exclusive": 265.0,
+                "statutory_appropriation_cap_eur_m": 265.0,
             },
             {
                 "tier_code": "Tier IV",
                 "tier_name": "Emergency Reserve",
-                "min_liability_eur_m": 255.0,
+                "min_liability_eur_m": 265.0,
                 "max_liability_eur_m_exclusive": None,
-                "statutory_appropriation_cap_eur_m": 295.0,
+                "statutory_appropriation_cap_eur_m": 305.0,
             },
         ],
         "cohesion_treasuries": [
@@ -241,14 +246,14 @@ def write_statutory_bands_json(out_dir):
                 "nuts2_code": "SI04",
                 "administrative_center": "Ljubljana",
                 "certified_2027_dwellings_k": 420.0,
-                "municipalities_count": 8,
+                "municipality_clusters_count": 8,
             },
             {
                 "treasury": "Vzhodna Slovenija",
                 "nuts2_code": "SI03",
                 "administrative_center": "Maribor",
                 "certified_2027_dwellings_k": 440.0,
-                "municipalities_count": 8,
+                "municipality_clusters_count": 8,
             },
         ],
     }
@@ -264,11 +269,10 @@ def write_cadastral_frame_xlsx(out_dir):
     ws1.title = "NUTS2_Treasury_Summary"
     ws1["A1"] = "Statistical Office of Slovenia - Certified 2027 Cadastral Dwelling Stock by NUTS-2 Cohesion Treasury"
     ws1["A1"].font = Font(name="Calibri", size=12, bold=True, color="1B365D")
-    ws1["A2"] = "Status: Certified CY 2027 Statutory Frame (as of 31 December 2026) | Source: Real Estate Register (REN) & Central Population Register"
+    ws1["A2"] = "Status: Certified CY 2027 Statutory Frame (Extract Date: 28 December 2026) | Source: Real Estate Register (REN) & Central Population Register"
     ws1["A2"].font = Font(name="Calibri", size=9, italic=True, color="4A5568")
 
     headers1 = ["NUTS2 Code", "Cohesion Treasury", "Administrative Center", "Certified 2027 Dwellings (k)", "Share of National Stock"]
-    ws1.append([])
     for ci, h in enumerate(headers1, 1):
         ws1.cell(4, ci, h)
     ws1.cell(5, 1, "SI04")
@@ -335,10 +339,13 @@ def write_step1_csvs(out_dir, s1_data):
     rng = np.random.default_rng(core.SEED + 1011)
     ch_names = {0: "MUNICIPAL_DESK", 1: "EUPRAVA_DIGITAL"}
 
-    # 1. field_residency_audits_2024_2025.csv (48,000 unique + 140 exact replays = 48,140 raw rows)
-    aud_rows = []
-    aid = 1
-    for yr, key in ((2024, "aud24"), (2025, "aud25")):
+    # Split annual verified residency audit releases: field_residency_audits_2024.csv & field_residency_audits_2025.csv
+    for yr, key, fn in (
+        (2024, "aud24", "field_residency_audits_2024.csv"),
+        (2025, "aud25", "field_residency_audits_2025.csv"),
+    ):
+        aud_rows = []
+        aid = 1
         for t in core.TREASURIES:
             d = s1_data[key][t]
             munis = [m[0] for m in MUNICIPALITIES[t]]
@@ -363,22 +370,21 @@ def write_step1_csvs(out_dir, s1_data):
                 ))
                 aid += 1
 
-    dup_idx = rng.choice(len(aud_rows), size=140, replace=False)
-    for idx in sorted(dup_idx):
-        aud_rows.append(aud_rows[int(idx)])
-    perm = rng.permutation(len(aud_rows))
-    out_aud = os.path.join(out_dir, "field_residency_audits_2024_2025.csv")
-    with open(out_aud, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "audit_id", "audit_year", "audit_date", "treasury", "municipality",
-            "filing_channel", "postal_receipt_index", "digital_tax_health_index",
-            "municipal_service_index", "verified_primary_resident",
-        ])
-        for p in perm:
-            w.writerow(aud_rows[int(p)])
+        dup_idx = rng.choice(len(aud_rows), size=70, replace=False)
+        for idx in sorted(dup_idx):
+            aud_rows.append(aud_rows[int(idx)])
+        perm = rng.permutation(len(aud_rows))
+        with open(os.path.join(out_dir, fn), "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow([
+                "audit_id", "audit_year", "audit_date", "treasury", "municipality",
+                "filing_channel", "postal_receipt_index", "digital_tax_health_index",
+                "municipal_service_index", "verified_primary_resident",
+            ])
+            for p in perm:
+                w.writerow(aud_rows[int(p)])
 
-    # 2. e_uprava_signs_of_life_2026.csv (large CSV #1: 100,000 unique + 320 exact replays = 100,320 raw rows)
+    # Large CSV #1: e_uprava_signs_of_life_2026.csv (100,000 unique + 320 exact replays = 100,320 raw rows)
     reg_rows = []
     rid = 1
     for t in core.TREASURIES:
@@ -408,8 +414,7 @@ def write_step1_csvs(out_dir, s1_data):
     for idx in sorted(dup_idx2):
         reg_rows.append(reg_rows[int(idx)])
     perm2 = rng.permutation(len(reg_rows))
-    out_reg = os.path.join(out_dir, "e_uprava_signs_of_life_2026.csv")
-    with open(out_reg, "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "e_uprava_signs_of_life_2026.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow([
             "record_id", "dwelling_id", "extract_date", "treasury", "municipality",
@@ -420,103 +425,56 @@ def write_step1_csvs(out_dir, s1_data):
             w.writerow(reg_rows[int(p)])
 
 
-def write_step2_files(out_dir, s2_data):
+def write_step2_tsv(out_dir, s2_data):
+    """Write household_income_survey_blocks_2026.tsv (24,000 unique GDPR k-anonymized building blocks + 80 replays)."""
     rng = np.random.default_rng(core.SEED + 2022)
-    mode_names = {0: "CAPI_TABLET", 1: "CATI_TELEPHONE"}
-    strat_names = {-1: "LOWER_TAIL", 0: "CORE_BAND", 1: "UPPER_TAIL"}
-
-    # 1. housing_entitlement_interviews_2026.tsv (tab-separated, 28,000 unique + 84 replays)
-    int_rows = []
-    iid = 1
+    rows = []
+    bid = 1
+    b_types = ["TOWNHOUSE_CLUSTER", "LOW_RISE_BLOCK", "MID_RISE_APARTMENT", "HIGH_RISE_TOWER"]
     for t in core.TREASURIES:
-        d = s2_data["full"][t]
+        d = s2_data[t]
+        n_b = d["n_b"]
+        x_bar = d["x_bar"]
         munis = [m[0] for m in MUNICIPALITIES[t]]
         m_probs = np.array([m[1] for m in MUNICIPALITIES[t]], dtype=float)
         m_probs /= m_probs.sum()
-        m_choices = rng.choice(munis, size=len(d["R"]), p=m_probs)
-        officers = rng.choice(FIELD_OFFICERS, size=len(d["R"]))
-        days = rng.integers(15, 355, size=len(d["R"]))
+        m_choices = rng.choice(munis, size=len(n_b), p=m_probs)
+        days = rng.integers(305, 360, size=len(n_b))
         base_d = dt.date(2026, 1, 1)
-        for i in range(len(d["R"])):
-            id_date = base_d + dt.timedelta(days=int(days[i]))
-            int_rows.append((
-                f"INT-2026-{iid:06d}",
-                _fmt_date(id_date, rng),
+        for i in range(len(n_b)):
+            nb = int(n_b[i])
+            bt = b_types[0] if nb <= 6 else (b_types[1] if nb <= 12 else (b_types[2] if nb <= 24 else b_types[3]))
+            rd = base_d + dt.timedelta(days=int(days[i]))
+            rows.append((
+                f"BLK-2026-{bid:06d}",
+                _fmt_date(rd, rng),
                 t,
                 str(m_choices[i]),
-                mode_names[int(d["mode"][i])],
-                f"{d['A'][i]:.2f}",
-                f"{d['R'][i]:.2f}",
-                str(officers[i]),
+                bt,
+                nb,
+                f"{float(x_bar[i]):.2f}",
             ))
-            iid += 1
+            bid += 1
 
-    dup_idx = rng.choice(len(int_rows), size=84, replace=False)
+    dup_idx = rng.choice(len(rows), size=80, replace=False)
     for idx in sorted(dup_idx):
-        int_rows.append(int_rows[int(idx)])
-    perm = rng.permutation(len(int_rows))
-    out_tsv = os.path.join(out_dir, "housing_entitlement_interviews_2026.tsv")
+        rows.append(rows[int(idx)])
+    perm = rng.permutation(len(rows))
+    out_tsv = os.path.join(out_dir, "household_income_survey_blocks_2026.tsv")
     with open(out_tsv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter="\t")
         w.writerow([
-            "interview_id", "interview_date", "treasury", "municipality",
-            "interview_mode", "opening_prompt_eur", "reported_entitlement_eur",
-            "interviewer_name",
+            "block_id", "release_date", "treasury", "municipality",
+            "building_stratum", "households_in_block", "block_mean_equivalized_income_eur",
         ])
         for p in perm:
-            w.writerow(int_rows[int(p)])
-
-    # 2. tax_verification_calibration_2025.csv (5,000 unique + 20 replays)
-    cal_rows = []
-    cid = 1
-    for t in core.TREASURIES:
-        d = s2_data["pilot"][t]
-        munis = [m[0] for m in MUNICIPALITIES[t]]
-        m_probs = np.array([m[1] for m in MUNICIPALITIES[t]], dtype=float)
-        m_probs /= m_probs.sum()
-        m_choices = rng.choice(munis, size=len(d["Y"]), p=m_probs)
-        days = rng.integers(20, 345, size=len(d["Y"]))
-        base_d = dt.date(2025, 1, 1)
-        for i in range(len(d["Y"])):
-            ad = base_d + dt.timedelta(days=int(days[i]))
-            cal_rows.append((
-                f"TAXCAL-2025-{cid:05d}",
-                _fmt_date(ad, rng),
-                t,
-                str(m_choices[i]),
-                mode_names[int(d["mode"][i])],
-                strat_names[int(d["stratum"][i])],
-                f"{d['A'][i]:.2f}",
-                f"{d['R'][i]:.2f}",
-                f"{d['Y'][i]:.2f}",
-            ))
-            cid += 1
-
-    dup_c = rng.choice(len(cal_rows), size=20, replace=False)
-    for idx in sorted(dup_c):
-        cal_rows.append(cal_rows[int(idx)])
-    perm_c = rng.permutation(len(cal_rows))
-    out_cal = os.path.join(out_dir, "tax_verification_calibration_2025.csv")
-    with open(out_cal, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "calibration_id", "audit_date", "treasury", "municipality",
-            "interview_mode", "sampling_stratum", "opening_prompt_eur",
-            "reported_entitlement_eur", "verified_tax_entitlement_eur",
-        ])
-        for p in perm_c:
-            w.writerow(cal_rows[int(p)])
+            w.writerow(rows[int(p)])
 
 
-def write_step3_sqlite(out_dir, s3_data):
-    """Deterministic SQLite database with permits and permit_status_events tables."""
+def write_step3_files(out_dir, s3_data):
+    """Write municipal_meter_registry_2026.sqlite (SQLite) and municipal_utility_meters_2026.csv (Large CSV #2: 108,360 rows)."""
     rng = np.random.default_rng(core.SEED + 3033)
-    cls_names = {0: "STANDARD_WORK", 1: "EU_BLUE_CARD"}
-    offices = {
-        "Zahodna Slovenija": ["UE Ljubljana", "UE Kranj", "UE Koper", "UE Nova Gorica"],
-        "Vzhodna Slovenija": ["UE Maribor", "UE Celje", "UE Novo mesto", "UE Murska Sobota"],
-    }
-    db_path = os.path.join(out_dir, "slovenia_permit_registry_2024_2026.sqlite")
+    db_path = os.path.join(out_dir, "municipal_meter_registry_2026.sqlite")
     if os.path.exists(db_path):
         os.remove(db_path)
 
@@ -526,175 +484,115 @@ def write_step3_sqlite(out_dir, s3_data):
     cur.execute("PRAGMA journal_mode = DELETE;")
     cur.execute("PRAGMA synchronous = FULL;")
     cur.execute("""
-        CREATE TABLE permits (
-            permit_id TEXT PRIMARY KEY,
-            treasury TEXT NOT NULL,
-            municipality TEXT NOT NULL,
-            permit_class TEXT NOT NULL,
-            households_covered INTEGER NOT NULL,
-            issue_month_idx INTEGER NOT NULL,
-            nominal_expiry_month_idx INTEGER NOT NULL,
-            issue_date TEXT NOT NULL,
-            nominal_expiry_date TEXT NOT NULL,
-            status_as_of_2026_12_31 TEXT NOT NULL
+        CREATE TABLE utility_operators (
+            operator_code TEXT PRIMARY KEY,
+            operator_name TEXT NOT NULL,
+            utility_system TEXT NOT NULL,
+            headquarters_city TEXT NOT NULL
         );
     """)
     cur.execute("""
-        CREATE TABLE permit_status_events (
-            event_id TEXT PRIMARY KEY,
-            permit_id TEXT NOT NULL,
-            event_month_idx INTEGER NOT NULL,
-            event_date TEXT NOT NULL,
-            event_type TEXT NOT NULL,
-            recorded_by_office TEXT NOT NULL,
-            FOREIGN KEY (permit_id) REFERENCES permits(permit_id)
+        CREATE TABLE dwellings (
+            dwelling_id TEXT PRIMARY KEY,
+            treasury TEXT NOT NULL,
+            municipality TEXT NOT NULL,
+            cadastral_zone TEXT NOT NULL
+        );
+    """)
+    cur.execute("""
+        CREATE TABLE meters (
+            meter_id TEXT PRIMARY KEY,
+            dwelling_id TEXT NOT NULL,
+            utility_system TEXT NOT NULL,
+            operator_code TEXT NOT NULL,
+            FOREIGN KEY (dwelling_id) REFERENCES dwellings(dwelling_id),
+            FOREIGN KEY (operator_code) REFERENCES utility_operators(operator_code)
         );
     """)
 
-    permit_batch = []
-    event_batch = []
-    ev_seq = 1
-    for idx, (t, cls, m_iss, m_exp, status, ev_m) in enumerate(s3_data["records"], start=1):
-        pid = f"PRM-SI-{idx:06d}"
-        munis = [m[0] for m in MUNICIPALITIES[t]]
-        muni = str(rng.choice(munis))
-        office = str(rng.choice(offices[t]))
-        iss_dt = _month_to_date(m_iss).isoformat()
-        exp_dt = _month_to_date(m_exp).isoformat()
-        permit_batch.append((
-            pid, t, muni, cls_names[cls], 15, int(m_iss), int(m_exp), iss_dt, exp_dt, status,
-        ))
-        event_batch.append((
-            f"PEV-{ev_seq:07d}", pid, int(m_iss), iss_dt, "ISSUED", office,
-        ))
-        ev_seq += 1
-        if status != "ACTIVE" and ev_m >= 0:
-            event_batch.append((
-                f"PEV-{ev_seq:07d}", pid, int(ev_m), _month_to_date(ev_m).isoformat(), status, office,
-            ))
-            ev_seq += 1
+    cur.executemany(
+        "INSERT INTO utility_operators(operator_code, operator_name, utility_system, headquarters_city) VALUES (?,?,?,?);",
+        UTILITY_OPERATORS,
+    )
 
-    cur.executemany(
-        "INSERT INTO permits VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        permit_batch,
-    )
-    cur.executemany(
-        "INSERT INTO permit_status_events VALUES (?, ?, ?, ?, ?, ?)",
-        event_batch,
-    )
-    cur.execute("CREATE INDEX idx_permits_treasury_status ON permits(treasury, status_as_of_2026_12_31);")
-    cur.execute("CREATE INDEX idx_events_permit ON permit_status_events(permit_id);")
+    # Geographically consistent Slovenian utility service territories
+    muni_op_map = {
+        "WATER_SUPPLY": {
+            "Ljubljana": "OP-W-ZAH", "Domzale": "OP-W-ZAH", "Kamnik": "OP-W-ZAH", "Kranj": "OP-W-ZAH", "Skofja Loka": "OP-W-ZAH",
+            "Koper": "OP-W-OBL", "Nova Gorica": "OP-W-OBL", "Postojna": "OP-W-OBL",
+            "Maribor": "OP-W-VZH", "Ptuj": "OP-W-VZH", "Murska Sobota": "OP-W-VZH", "Slovenj Gradec": "OP-W-VZH",
+            "Celje": "OP-W-SAV", "Velenje": "OP-W-SAV", "Novo mesto": "OP-W-SAV", "Krsko": "OP-W-SAV",
+        },
+        "DISTRICT_HEATING": {
+            "Ljubljana": "OP-H-ZAH", "Domzale": "OP-H-ZAH", "Kamnik": "OP-H-ZAH", "Koper": "OP-H-ZAH", "Postojna": "OP-H-ZAH",
+            "Kranj": "OP-H-GOR", "Skofja Loka": "OP-H-GOR", "Nova Gorica": "OP-H-GOR",
+            "Maribor": "OP-H-VZH", "Ptuj": "OP-H-VZH", "Murska Sobota": "OP-H-VZH",
+            "Velenje": "OP-H-VEL", "Celje": "OP-H-VEL", "Novo mesto": "OP-H-VEL", "Krsko": "OP-H-VEL", "Slovenj Gradec": "OP-H-VEL",
+        },
+        "ELECTRIC_GRID": {
+            "Ljubljana": "OP-E-ZAH", "Domzale": "OP-E-ZAH", "Kamnik": "OP-E-ZAH", "Kranj": "OP-E-ZAH", "Skofja Loka": "OP-E-ZAH",
+            "Koper": "OP-E-PRI", "Nova Gorica": "OP-E-PRI", "Postojna": "OP-E-PRI",
+            "Maribor": "OP-E-VZH", "Ptuj": "OP-E-VZH", "Murska Sobota": "OP-E-VZH",
+            "Celje": "OP-E-CEL", "Velenje": "OP-E-CEL", "Novo mesto": "OP-E-CEL", "Krsko": "OP-E-CEL", "Slovenj Gradec": "OP-E-CEL",
+        },
+    }
+    sys_names = ("WATER_SUPPLY", "DISTRICT_HEATING", "ELECTRIC_GRID")
+    sys_prefix = ("WTR", "HTG", "ELC")
+
+    dw_rows = []
+    mt_rows = []
+    read_rows = []
+    did = 1
+    rid = 1
+    base_d = dt.date(2026, 1, 1)
+
+    for t in core.TREASURIES:
+        X = s3_data[t]["X"]
+        N = len(X)
+        munis = [m[0] for m in MUNICIPALITIES[t]]
+        n3s = {m[0]: m[2] for m in MUNICIPALITIES[t]}
+        m_probs = np.array([m[1] for m in MUNICIPALITIES[t]], dtype=float)
+        m_probs /= m_probs.sum()
+        m_choices = rng.choice(munis, size=N, p=m_probs)
+        days = rng.integers(335, 364, size=(N, 3))
+
+        for i in range(N):
+            dw_id = f"UMD-2026-{did:06d}"
+            muni = str(m_choices[i])
+            dw_rows.append((dw_id, t, muni, n3s[muni]))
+            for j, (sname, pref) in enumerate(zip(sys_names, sys_prefix)):
+                m_id = f"MTR-{pref}-{did:06d}"
+                op_code = muni_op_map[sname][muni]
+                mt_rows.append((m_id, dw_id, sname, op_code))
+                rd = base_d + dt.timedelta(days=int(days[i, j]))
+                read_rows.append((
+                    f"MRD-2026-{rid:07d}",
+                    m_id,
+                    _fmt_date(rd, rng),
+                    f"{float(X[i, j]):.5f}",
+                ))
+                rid += 1
+            did += 1
+
+    cur.executemany("INSERT INTO dwellings(dwelling_id, treasury, municipality, cadastral_zone) VALUES (?,?,?,?);", dw_rows)
+    cur.executemany("INSERT INTO meters(meter_id, dwelling_id, utility_system, operator_code) VALUES (?,?,?,?);", mt_rows)
+    cur.execute("CREATE INDEX idx_meters_dwelling ON meters(dwelling_id);")
+    cur.execute("CREATE INDEX idx_dwellings_treasury ON dwellings(treasury);")
     conn.commit()
     cur.execute("VACUUM;")
     conn.close()
 
-
-def write_step4_csvs(out_dir, s4_data):
-    """Write utility_occupancy_snapshots_2025_2026.csv (40,120 rows) and
-    municipal_utility_postings_2025_2026.csv (large CSV #2: 160,360 transaction-grain rows).
-    Every posting carries exact calendar dates (H1 Jan 1-Jun 30, H2 Jul 1-(Dec 31 - gap)) so:
-      - gap_days = (date(yr, 12, 31) - max(period_end_date)).days matches core.py exact integers
-      - last_period_daily_rate = billed_h2 / (184 - gap) == r_est EXACTLY
-      - total_billed_ytd = billed_h1 + billed_h2 == ann_w / ann_h EXACTLY!
-    """
-    rng = np.random.default_rng(core.SEED + 4044)
-    snap_rows = []
-    post_rows = []
-    sid = 1
-    pid = 1
-
-    for yr, key in ((2025, "d25"), (2026, "d26")):
-        h1_start = dt.date(yr, 1, 1)
-        h1_end = dt.date(yr, 6, 30)
-        h2_start = dt.date(yr, 7, 1)
-        yr_end = dt.date(yr, 12, 31)
-
-        for t in core.TREASURIES:
-            d = s4_data[key][t]
-            n = len(d["u_snap"])
-            munis = [m[0] for m in MUNICIPALITIES[t]]
-            m_probs = np.array([m[1] for m in MUNICIPALITIES[t]], dtype=float)
-            m_probs /= m_probs.sum()
-            m_choices = rng.choice(munis, size=n, p=m_probs)
-
-            for i in range(n):
-                dw_id = f"UTDW-{yr}-{sid:06d}"
-                muni = str(m_choices[i])
-                vac_lbl = ("VACANT" if int(d["y_vac"][i]) == 1 else "OCCUPIED") if yr == 2025 else ""
-                snap_rows.append((
-                    f"USNP-{yr}-{sid:06d}",
-                    yr,
-                    _fmt_date(yr_end, rng),
-                    t,
-                    muni,
-                    dw_id,
-                    f"{d['u_snap'][i]:.5f}",
-                    vac_lbl,
-                ))
-
-                for stream, gap_arr, rest_arr, ann_arr in (
-                    ("WATER_SETTLEMENT", d["gap_w"], d["r_w_est"], d["ann_w"]),
-                    ("HEATING_LEVY", d["gap_h"], d["r_h_est"], d["ann_h"]),
-                ):
-                    gap_d = int(round(float(gap_arr[i])))
-                    h2_end = yr_end - dt.timedelta(days=gap_d)
-                    days_h2 = (h2_end - h2_start).days + 1  # = 184 - gap_d
-                    b_h2 = float(rest_arr[i]) * float(days_h2)
-                    b_h1 = max(0.05, float(ann_arr[i]) - b_h2)
-                    post_rows.append((
-                        f"UPST-{yr}-{pid:07d}",
-                        dw_id,
-                        yr,
-                        t,
-                        muni,
-                        stream,
-                        _fmt_date(h1_start, rng),
-                        _fmt_date(h1_end, rng),
-                        f"{b_h1:.5f}",
-                    ))
-                    pid += 1
-                    post_rows.append((
-                        f"UPST-{yr}-{pid:07d}",
-                        dw_id,
-                        yr,
-                        t,
-                        muni,
-                        stream,
-                        _fmt_date(h2_start, rng),
-                        _fmt_date(h2_end, rng),
-                        f"{b_h2:.5f}",
-                    ))
-                    pid += 1
-                sid += 1
-
-    # Inject exact primary-key replay duplicates (~0.3%)
-    for idx in sorted(rng.choice(len(snap_rows), size=120, replace=False)):
-        snap_rows.append(snap_rows[int(idx)])
-    for idx in sorted(rng.choice(len(post_rows), size=360, replace=False)):
-        post_rows.append(post_rows[int(idx)])
-
-    perm_s = rng.permutation(len(snap_rows))
-    out_snap = os.path.join(out_dir, "utility_occupancy_snapshots_2025_2026.csv")
-    with open(out_snap, "w", newline="", encoding="utf-8") as f:
+    # Large CSV #2: municipal_utility_meters_2026.csv (108,000 unique + 360 exact replays = 108,360 raw rows)
+    dup_idx = rng.choice(len(read_rows), size=360, replace=False)
+    for idx in sorted(dup_idx):
+        read_rows.append(read_rows[int(idx)])
+    perm = rng.permutation(len(read_rows))
+    out_csv = os.path.join(out_dir, "municipal_utility_meters_2026.csv")
+    with open(out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow([
-            "snapshot_id", "snapshot_year", "snapshot_date", "treasury",
-            "municipality", "dwelling_id", "utility_posted_index",
-            "verified_occupancy_status",
-        ])
-        for p in perm_s:
-            w.writerow(snap_rows[int(p)])
-
-    perm_p = rng.permutation(len(post_rows))
-    out_post = os.path.join(out_dir, "municipal_utility_postings_2025_2026.csv")
-    with open(out_post, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "posting_id", "dwelling_id", "billing_year", "treasury", "municipality",
-            "utility_stream", "period_start_date", "period_end_date", "billed_units",
-        ])
-        for p in perm_p:
-            w.writerow(post_rows[int(p)])
+        w.writerow(["reading_id", "meter_id", "reading_date", "annual_utility_index"])
+        for p in perm:
+            w.writerow(read_rows[int(p)])
 
 
 def write_distractors(out_dir):
@@ -718,7 +616,7 @@ def write_distractors(out_dir):
         w = csv.writer(f)
         w.writerow([
             "parcel_stratum_id", "census_year", "wine_region", "district",
-            "primary_cultivar", "registered_growers", "cultivated_hectares",
+            "holding_size_band", "primary_cultivar", "registered_growers", "cultivated_hectares",
             "harvest_tonnes_2025", "protected_designation_share_pct",
         ])
         seq = 1
@@ -728,7 +626,7 @@ def write_distractors(out_dir):
                 ha = round(float(rng.uniform(45.0, 920.0)), 1)
                 tonnes = round(ha * float(rng.uniform(4.8, 7.6)), 1)
                 pdo = round(float(rng.uniform(54.0, 92.0)), 1)
-                w.writerow([f"VIN-2025-{seq:03d}", 2025, wr, dist, cult, growers, ha, tonnes, pdo])
+                w.writerow([f"VIN-2025-{seq:03d}", 2025, wr, dist, band, cult, growers, ha, tonnes, pdo])
                 seq += 1
 
     # Distractor 2 (XLSX): industrial_producer_price_index_2024_2026.xlsx
@@ -737,7 +635,7 @@ def write_distractors(out_dir):
     ws.title = "Monthly_IPPI_NACE"
     ws["A1"] = "Statistical Office of Slovenia - Monthly Industrial Producer Price Indices (Base 2021 = 100)"
     ws["A1"].font = Font(name="Calibri", size=12, bold=True, color="1B365D")
-    ws["A2"] = "Domestic and non-domestic manufacturing divisions (NACE Rev. 2), January 2024 to December 2026"
+    ws["A2"] = "Domestic and non-domestic manufacturing divisions (NACE Rev. 2), January 2024 to November 2026 (Published 22 December 2026)"
     ws["A2"].font = Font(name="Calibri", size=9, italic=True, color="4A5568")
     headers = [
         "Reference Month", "Total Industry (B-E)", "Food & Beverages (C10-11)",
@@ -748,7 +646,8 @@ def write_distractors(out_dir):
     base_vals = np.array([118.4, 124.2, 121.0, 108.5, 114.8], dtype=float)
     r_i = 5
     for yr in (2024, 2025, 2026):
-        for mo in range(1, 13):
+        max_mo = 11 if yr == 2026 else 12
+        for mo in range(1, max_mo + 1):
             base_vals = base_vals + rng.normal(0.14, 0.38, size=5)
             ws.cell(r_i, 1, f"{yr}-{mo:02d}")
             for k in range(5):
@@ -797,17 +696,15 @@ def build_pack_data(out_dir):
     s1_data = core.simulate_step1()
     s2_data = core.simulate_step2()
     s3_data = core.simulate_step3()
-    s4_data = core.simulate_step4()
 
     write_statutory_bands_json(out_dir)
     write_cadastral_frame_xlsx(out_dir)
     write_step1_csvs(out_dir, s1_data)
-    write_step2_files(out_dir, s2_data)
-    write_step3_sqlite(out_dir, s3_data)
-    write_step4_csvs(out_dir, s4_data)
+    write_step2_tsv(out_dir, s2_data)
+    write_step3_files(out_dir, s3_data)
     write_distractors(out_dir)
 
 
 if __name__ == "__main__":
     build_pack_data(os.path.join(TASK_DIR, "target"))
-    print("Generated all 12 non-PDF data files for ag_task2 v5.")
+    print("Generated all 11 non-PDF data files for ag_task2 v6.")

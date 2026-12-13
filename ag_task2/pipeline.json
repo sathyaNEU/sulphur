@@ -1,6 +1,6 @@
 {
   "task": "ag_task2",
-  "architecture": "v5",
+  "architecture": "v6",
   "doctrine": "independent-steps-2026-12-07",
   "status": "READY",
   "stage": "READY",
@@ -15,33 +15,36 @@
     "slovenia_2027_housing_equalization_model.xlsx",
     "slovenia_2027_equalization_filing.json"
   ],
-  "drawn_at": "2026-12-13T09:30:00Z",
-  "ready_at": "2026-12-13T14:16:00Z",
+  "drawn_at": "2026-12-13T16:10:00Z",
+  "ready_at": "2026-12-13T18:25:00Z",
   "checksums_md5": {
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
-    "target.zip": "941c0afa5c44697bba81aba889638300",
-    "golden.zip": "0ded8dafb2fb1506d593a26af97d5642",
-    "submission.md": "d8983fe2f7ab99d1794e428077be9b12"
+    "target.zip": "1df4a88b5152920480378a7fbc3d62c4",
+    "golden.zip": "b01dab65e6b3b915bdd65190a5c2e9b6",
+    "submission.md": "be0d2a6375403d35182b2d2359862b12"
   },
   "checks": {
     "leak_verdict": "CLEAR",
     "determinism_verdict": "DETERMINISTIC",
     "determinism_disposition": "APPROVE",
     "must_fix": [],
+    "precut": "PASS (102/102, 0 FAIL, 0 WARN)",
+    "effort": "PASS (any 2 hard steps lost = 35/100 < 40%; reflex = 10/100)",
     "surface_house_template_tells": "0/8",
-    "surface_max_similarity": 0.089,
+    "template_check": "PASS (0 BLOCK, 0 WARN)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (275/275, 0 absent)",
-    "steps_block_check": "PASS",
-    "voice_check": "PASS (28/28, 0/9 signals)",
-    "byte_identical_rebuild": "PASS"
+    "figures_check": "PASS (221/221, 0 absent)",
+    "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
+    "voice_check": "PASS (0/9 signals)",
+    "byte_identical_rebuild": "PASS (target.zip SHA256=38e18dbe39fba075)"
   },
   "runs": {
     "single_response": true,
     "files": {},
     "void": [
       "runs/v3_run1.md",
-      "runs/v4_run1.md"
+      "runs/v4_run1.md",
+      "runs/v5_run1.md"
     ],
     "history": [
       {
@@ -61,6 +64,15 @@
         "verdict": "NOT_STUMPED",
         "route": "REDESIGN",
         "summary": "Frontier model cracked all 3 steps (printed 10-bin tables on C1/C2 and fitted flexible logit polynomial + identity-link hinge directly; spotted bimodal cumulative_error_impact_5yr_pp + Notice 'originated' hint on C3). Holistic audit skipped per user rule; routed straight to v5 non-template 4-step redesign."
+      },
+      {
+        "architecture": "v5",
+        "date": "2026-12-13",
+        "run1_file": "runs/v5_run1.md",
+        "duration": "2h 12m (219 resources)",
+        "verdict": "PARTIALLY_STUMPED",
+        "route": "REDESIGN",
+        "summary": "Stumped main recommendation (both tiers wrong: Zahodna Tier I vs III, Vzhodna Tier IV vs II) and Step 1 PrimaryShare (-13.0 / +9.5 pp via discriminative audit_year trend extrapolation), but cracked Steps 2-4 (~66/100). Holistic audit skipped; redesigned into v6 (3 all-hard independent steps at 25/25/25 so any 2 lost = 35/100 < 40%) keeping Step 1 and introducing support_effect GDPR block change-of-support + nonparametric_three_view_spectral_mixture_deconvolution."
       }
     ]
   }

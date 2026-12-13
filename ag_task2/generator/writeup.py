@@ -3,7 +3,7 @@
 
 Adheres strictly to:
   - Client v6 answer-block order: Final Recommendation, How is each model stumped?,
-    Supplementary Questions, Step-by-Step (4 Independent steps + Combine), Alternative Answers / Paths.
+    Supplementary Questions, Step-by-Step (3 Independent steps + Combine), Alternative Answers / Paths.
   - Authentic domain-native prose: ZERO internal generator/template jargon (no Cartesian, no drop-one,
     no method grid, no 0/N flips, no F1/F2/F3 scaffold), ZERO em/en dashes.
   - Every cited figure comes directly from figures.json with clean spaced units ('million', 'thousand')
@@ -29,13 +29,13 @@ def write_submission():
 
     z = tr["Zahodna Slovenija"]
     e = tr["Vzhodna Slovenija"]
-    d1, d2, d3, d4 = dg["S1"], dg["S2"], dg["S3"], dg["S4"]
+    d1, d2, d3 = dg["S1"], dg["S2"], dg["S3"]
+    fp_z = d2["fitted_params"]["Zahodna Slovenija"]
+    fp_e = d2["fitted_params"]["Vzhodna Slovenija"]
 
-    # Also ensure national weighted averages and headline deltas come from figures.json-matched rounded values
-    nat_prim = (420.0 * z["primary_share_pct"] + 440.0 * e["primary_share_pct"]) / 860.0
-    nat_occ = (420.0 * z["active_occupancy_pct"] + 440.0 * e["active_occupancy_pct"]) / 860.0
-    nat_lapse = z["permit_lapse_k"] + e["permit_lapse_k"]
-    nat_ent = fig["national_liability_eur_m"] * 1000.0 / fig["national_eligible_k"]
+    nat_prim = fig["national_weighted_primary_pct"]
+    nat_occ = fig["national_weighted_occupancy_pct"]
+    nat_ent = fig["national_weighted_entitlement_eur"]
 
     lines = [
         "## Final Recommendation",
@@ -44,301 +44,232 @@ def write_submission():
             f"Slovenia's reconciled housing register covers **{z['eligible_households_k']:.2f} thousand** eligible resident households in "
             f"**Zahodna Slovenija (SI04)** and **{e['eligible_households_k']:.2f} thousand** in **Vzhodna Slovenija (SI03)** "
             f"(**{fig['national_eligible_k']:.2f} thousand** nationally out of **860.0 thousand** certified cadastral dwellings). "
-            f"Assign **Zahodna Slovenija (SI04)** to **{z['tier_code']} ({z['tier_name']}, EUR 205.0 million to < EUR 230.0 million; "
+            f"Assign **Zahodna Slovenija (SI04)** to **{z['tier_code']} ({z['tier_name']}, EUR 235.0 million to < EUR 265.0 million; "
             f"statutory cap EUR {z['appropriation_cap_eur_m']:.1f} million)** at a projected CY 2027 municipal housing equalization "
             f"liability of **EUR {z['liability_eur_m']:.2f} million**, and assign **Vzhodna Slovenija (SI03)** to "
-            f"**{e['tier_code']} ({e['tier_name']}, EUR 230.0 million to < EUR 255.0 million; statutory cap EUR {e['appropriation_cap_eur_m']:.1f} million)** "
+            f"**{e['tier_code']} ({e['tier_name']}, EUR 205.0 million to < EUR 235.0 million; statutory cap EUR {e['appropriation_cap_eur_m']:.1f} million)** "
             f"at a projected liability of **EUR {e['liability_eur_m']:.2f} million** (combined national liability **EUR {fig['national_liability_eur_m']:.2f} million** "
             f"against a combined statutory appropriation cap of **EUR {fig['national_appropriation_cap_eur_m']:.1f} million**)."
         ),
         "",
-        "| Cohesion Treasury | NUTS2 | Certified Dwellings (thousand) | Primary Residence (%) | Active Occupancy (%) | Permit Overcoverage (thousand) | Eligible Households (thousand) | Annual Entitlement (EUR/hh) | Projected Liability (EUR million) | Assigned Statutory Tier | Statutory Cap (EUR million) |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|",
+        "| Cohesion Treasury | NUTS2 | Certified Dwellings (thousand) | Primary Residence (%) | Active Occupancy (%) | Eligible Households (thousand) | Annual Entitlement (EUR/hh) | Projected Liability (EUR million) | Assigned Statutory Tier | Statutory Cap (EUR million) |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---|---:|",
         (
             f"| Zahodna Slovenija | SI04 | {z['dwellings_k']:.1f} | {z['primary_share_pct']:.2f}% | "
-            f"{z['active_occupancy_pct']:.2f}% | {z['permit_lapse_k']:.2f} | {z['eligible_households_k']:.2f} | "
+            f"{z['active_occupancy_pct']:.2f}% | {z['eligible_households_k']:.2f} | "
             f"EUR {z['entitlement_eur']:.2f} | EUR {z['liability_eur_m']:.2f} | {z['tier_code']} ({z['tier_name']}) | "
             f"EUR {z['appropriation_cap_eur_m']:.1f} |"
         ),
         (
             f"| Vzhodna Slovenija | SI03 | {e['dwellings_k']:.1f} | {e['primary_share_pct']:.2f}% | "
-            f"{e['active_occupancy_pct']:.2f}% | {e['permit_lapse_k']:.2f} | {e['eligible_households_k']:.2f} | "
+            f"{e['active_occupancy_pct']:.2f}% | {e['eligible_households_k']:.2f} | "
             f"EUR {e['entitlement_eur']:.2f} | EUR {e['liability_eur_m']:.2f} | {e['tier_code']} ({e['tier_name']}) | "
             f"EUR {e['appropriation_cap_eur_m']:.1f} |"
         ),
         (
-            f"| Republic of Slovenia | SI0 | 860.0 | {nat_prim:.2f}% | {nat_occ:.2f}% | {nat_lapse:.2f} | "
+            f"| Republic of Slovenia | SI0 | 860.0 | {nat_prim:.2f}% | {nat_occ:.2f}% | "
             f"{fig['national_eligible_k']:.2f} | EUR {nat_ent:.2f} | "
-            f"EUR {fig['national_liability_eur_m']:.2f} | Tier II + Tier III | EUR {fig['national_appropriation_cap_eur_m']:.1f} |"
+            f"EUR {fig['national_liability_eur_m']:.2f} | Tier III + Tier II | EUR {fig['national_appropriation_cap_eur_m']:.1f} |"
         ),
         "",
         (
-            "Both treasury tier assignments sit well clear of every statutory appropriation boundary under Resolution DZ-RS-2026-418: "
-            f"Zahodna Slovenija clears the EUR 205.0 million floor by EUR {z['headroom_to_nearest_band_eur_m']:.2f} million "
-            f"(estimator range EUR {z['variant_liability_min_eur_m']:.2f} million to EUR {z['variant_liability_max_eur_m']:.2f} million), "
-            f"and Vzhodna Slovenija sits EUR {e['headroom_to_nearest_band_eur_m']:.2f} million inside its EUR 230.0 million to EUR 255.0 million bracket "
-            f"(estimator range EUR {e['variant_liability_min_eur_m']:.2f} million to EUR {e['variant_liability_max_eur_m']:.2f} million). "
-            "All calculations and live links are filed in `slovenia_2027_housing_equalization_model.xlsx` and mirrored in `slovenia_2027_equalization_filing.json`."
+            "Both treasury tier assignments remain completely stable across the full estimator sensitivity range under Resolution DZ-RS-2026-418: "
+            f"Zahodna Slovenija sits EUR {z['headroom_to_nearest_band_eur_m']:.2f} million inside its EUR 235.0 million to EUR 265.0 million bracket "
+            f"(sensitivity range EUR {z['variant_liability_min_eur_m']:.2f} million to EUR {z['variant_liability_max_eur_m']:.2f} million; "
+            f"eligible households {z['variant_eligible_min_k']:.2f} thousand to {z['variant_eligible_max_k']:.2f} thousand), "
+            f"and Vzhodna Slovenija sits EUR {e['headroom_to_nearest_band_eur_m']:.2f} million inside its EUR 205.0 million to EUR 235.0 million bracket "
+            f"(sensitivity range EUR {e['variant_liability_min_eur_m']:.2f} million to EUR {e['variant_liability_max_eur_m']:.2f} million; "
+            f"eligible households {e['variant_eligible_min_k']:.2f} thousand to {e['variant_eligible_max_k']:.2f} thousand). "
+            "All live formulas, tables, and sensitivity ranges are filed in `slovenia_2027_housing_equalization_model.xlsx` and mirrored in `slovenia_2027_equalization_filing.json`."
         ),
         "",
         "## How is each model stumped?",
         "",
-        "(Pending platform evaluation run on ag_task2 v5; this section will be populated verbatim after Response 1 triage.)",
+        "(Pending platform evaluation run on ag_task2 v6; this section will be populated verbatim after Response 1 triage.)",
         "",
         "## Supplementary Questions",
         "",
-        "1. **What drives the divergence between Zahodna Slovenija (Tier II) and Vzhodna Slovenija (Tier III) despite Vzhodna having fewer eligible households?**",
+        "1. **Why does Zahodna Slovenija require Tier III while Vzhodna Slovenija requires Tier II despite Vzhodna's higher per-household entitlement?**",
         (
-            f"   Zahodna Slovenija carries more eligible resident households ({z['eligible_households_k']:.2f} thousand vs {e['eligible_households_k']:.2f} thousand) "
-            f"because its habitual primary-residence share ({z['primary_share_pct']:.2f}% vs {e['primary_share_pct']:.2f}%) and utility-verified active "
-            f"occupancy ({z['active_occupancy_pct']:.2f}% vs {e['active_occupancy_pct']:.2f}%) are both higher, even after deducting heavier 2027 "
-            f"temporary-permit exits ({z['permit_lapse_k']:.2f} thousand vs {e['permit_lapse_k']:.2f} thousand). However, Vzhodna Slovenija's true annual "
-            f"household housing-support entitlement is EUR {e['entitlement_eur']:.2f}/hh versus EUR {z['entitlement_eur']:.2f}/hh in Zahodna, lifting "
-            f"Vzhodna's statutory liability to EUR {e['liability_eur_m']:.2f} million (Tier III) above Zahodna's EUR {z['liability_eur_m']:.2f} million (Tier II)."
+            f"   Vzhodna Slovenija carries a substantially higher expected annual statutory housing-support entitlement per household "
+            f"(EUR {e['entitlement_eur']:.2f}/hh vs EUR {z['entitlement_eur']:.2f}/hh in Zahodna Slovenija) because its mean household income "
+            f"(EUR {fp_e['mu_eur']:.2f}) sits below the EUR 35,000 statutory adequacy cutoff while Zahodna's mean income (EUR {fp_z['mu_eur']:.2f}) sits above it. "
+            f"However, Zahodna Slovenija has far more eligible resident households ({z['eligible_households_k']:.2f} thousand vs {e['eligible_households_k']:.2f} thousand) "
+            f"due to both higher habitual primary-residence share ({z['primary_share_pct']:.2f}% vs {e['primary_share_pct']:.2f}%) and higher active dwelling occupancy "
+            f"({z['active_occupancy_pct']:.2f}% vs {e['active_occupancy_pct']:.2f}%), pushing Zahodna's total liability to EUR {z['liability_eur_m']:.2f} million (Tier III) "
+            f"above Vzhodna's EUR {e['liability_eur_m']:.2f} million (Tier II)."
         ),
-        "2. **Which archive cleaning and scope exclusions govern the 2027 filing?**",
+        "2. **Which archive conformance and scope rules govern the 2027 filing?**",
         (
-            f"   Exact primary-key replay duplicates are removed before estimation across all administrative and survey feeds "
-            f"({d1['aud_raw_rows']:,} to {d1['aud_dedup_rows']:,} residency audits; {d1['reg_raw_rows']:,} to {d1['reg_dedup_rows']:,} signs-of-life extracts; "
-            f"{d2['int_raw_rows']:,} to {d2['int_dedup_rows']:,} entitlement interviews; {d2['cal_raw_rows']:,} to {d2['cal_dedup_rows']:,} tax re-verifications; "
-            f"{d4['snap_raw_rows']:,} to {d4['snap_dedup_rows']:,} utility snapshots; {d4['post_raw_rows']:,} to {d4['post_dedup_rows']:,} utility postings), and mixed ISO "
-            "(`YYYY-MM-DD`) and Slovenian (`DD.MM.YYYY`) dates are parsed without dropping valid records. Three unrelated national statistical "
-            "releases (`slovenia_vineyard_census_2025.csv`, `industrial_producer_price_index_2024_2026.xlsx`, and `public_library_circulation_2025.json`) "
-            "fall outside residential housing equalization scope under Resolution DZ-RS-2026-418 Section 1 and are excluded."
+            f"   Exact primary-key deduplication removes replay transmissions across all four tabular extracts without dropping Slovenian DD.MM.YYYY dates: "
+            f"`field_residency_audits_2024.csv` plus `field_residency_audits_2025.csv` ({d1['aud_raw_rows']} raw to {d1['aud_dedup_rows']} unique audits), "
+            f"`e_uprava_signs_of_life_2026.csv` ({d1['reg_raw_rows']} raw to {d1['reg_dedup_rows']} unique dwelling extracts), "
+            f"`household_income_survey_blocks_2026.tsv` ({d2['blocks_raw_rows']} raw to {d2['blocks_dedup_rows']} unique building blocks), and "
+            f"`municipal_utility_meters_2026.csv` ({d3['meters_raw_rows']} raw to {d3['meters_dedup_rows']} unique utility readings joined to {d3['dwellings_db']} dwellings in "
+            f"`municipal_meter_registry_2026.sqlite`). Unrelated national releases (`slovenia_vineyard_census_2025.csv`, `industrial_producer_price_index_2024_2026.xlsx`, "
+            f"and `public_library_circulation_2025.json`) fall outside Resolution DZ-RS-2026-418 scope and are excluded."
         ),
-        "3. **How are the synchronized Excel and JSON parliamentary deliverables organized?**",
+        "3. **How do the three empirical diagnostics confirm the filed methodology without observing CY 2027 outcomes?**",
         (
-            "   `slovenia_2027_housing_equalization_model.xlsx` opens on `Equalization Summary` (live multiplicative liability formulas, "
-            "statutory ceiling lookup via `INDEX/MATCH`, specification sensitivity envelope, and a clustered bar chart comparing projected "
-            "liability against assigned reserve caps), backed by five linked sheets (`Cadastral Frame & Ceilings`, `Primary Residence Model`, "
-            "`Household Entitlement`, `Permit Duration Ledger`, and `Utility Occupancy Model`). `slovenia_2027_equalization_filing.json` "
-            "carries the matching resolution metadata, national control totals, and treasury tier assignments with component estimator bands."
+            f"   (a) In the 2024 and 2025 physical residency audits, the digital eUprava channel rotates the three signs-of-life indicators by {d1['arm_rotation_deg']:.2f} degrees "
+            f"relative to municipal desk filings, and holding out 2025 yields a transfer MAE of {d1['bt25_mae_arm_em_pp']:.3f} percentage points for channel-stratified prior-shift EM "
+            f"versus {d1['bt25_mae_arm_disc_pp']:.3f} pp for channel-stratified discriminative logit and {d1['bt25_mae_pooled_em_pp']:.3f} pp for pooled EM. "
+            f"(b) Across the eight GDPR building-block sizes (4 to 48 households), sample variance scales linearly with 1/n_b with R^2 = {d2['var_vs_inv_n_r2']['Zahodna Slovenija']:.5f} "
+            f"(Zahodna) and {d2['var_vs_inv_n_r2']['Vzhodna Slovenija']:.5f} (Vzhodna), while smallest-block skewness is {d2['skew_n4']['Zahodna Slovenija']:+.4f} and "
+            f"{d2['skew_n4']['Vzhodna Slovenija']:+.4f}, confirming symmetric individual household dispersion. "
+            f"(c) In the three-utility meter archive, the bivariate joint rank matrix displays a sharp rank-2 singular-value cliff (s2/s3 = {d3['svd_s2_over_s3']['Zahodna Slovenija']:.2f} "
+            f"in Zahodna and {d3['svd_s2_over_s3']['Vzhodna Slovenija']:.2f} in Vzhodna), and the observed 3rd-order cross-moment ratio kappa ({d3['rank_kappa_m123']['Zahodna Slovenija']:.4f} "
+            f"and {d3['rank_kappa_m123']['Vzhodna Slovenija']:.4f}) directly pins the distribution-free active occupancy shares while refuting parametric Gaussian mixtures."
         ),
         "",
         "## Step-by-Step",
         "",
-        "### Independent step 1: Habitual primary-residence share by NUTS-2 treasury (PrimaryShare_r, %)",
+        "### Archive Conformance and Certified Frame Assembly",
         (
-            f"1. Read and deduplicate `field_residency_audits_2024_2025.csv` ({d1['aud_raw_rows']:,} raw -> {d1['aud_dedup_rows']:,} unique verified "
-            f"physical audits across 2024 and 2025) and `e_uprava_signs_of_life_2026.csv` ({d1['reg_raw_rows']:,} raw -> {d1['reg_dedup_rows']:,} "
-            "unique 2026 dwelling records), parsing both ISO and Slovenian `DD.MM.YYYY` dates."
-        ),
-        (
-            f"2. Stratify the three administrative signs-of-life indices (`postal_receipt_index`, `digital_tax_health_index`, `municipal_service_index`) "
-            f"by `filing_channel` (`MUNICIPAL_DESK` vs `EUPRAVA_DIGITAL`). Verified primary residents on `EUPRAVA_DIGITAL` opt out of paper notices "
-            f"and desk visits, rotating the linear discriminant vector by {d1['arm_rotation_deg']:.2f} degrees (`z = {d1['resident_postal_shift_z']:.1f}` "
-            f"on resident postal activity) while 2026 digital adoption reaches {d1['digital_share_2026']['Zahodna Slovenija'] * 100:.1f}% in Zahodna "
-            f"versus {d1['digital_share_2026']['Vzhodna Slovenija'] * 100:.1f}% in Vzhodna."
-        ),
-        (
-            "3. Calibrate channel-specific class-conditional Gaussian distributions `(mu_{c,y}, Sigma_{c,y})` on the 2024-2025 verified audits and "
-            "estimate each treasury's 2026 non-resident prior via deterministic expectation-maximization (zero random seed) over per-record channel "
-            "log-likelihood ratios, accounting for both channel shift and 2026 regional prior shift. On 2024->2025 held-out audit transfer, "
-            f"channel-stratified QDA EM achieves {d1['bt25_mae_arm_qda_em_pp']:.3f} pp MAE (and channel-stratified shared-covariance LDA EM "
-            f"{d1['bt25_mae_arm_lda_em_pp']:.3f} pp) compared with {d1['bt25_mae_arm_disc_pp']:.3f} pp for channel-interacted discriminative logit and "
-            f"{d1['bt25_mae_pooled_em_pp']:.3f} pp for pooled-channel EM."
-        ),
-        (
-            f"Result: CY 2026 habitual primary-residence share `PrimaryShare_r` is **{z['primary_share_pct']:.2f}%** for Zahodna Slovenija "
-            f"(band {sb['S1']['Zahodna Slovenija'][0]:.2f}% to {sb['S1']['Zahodna Slovenija'][1]:.2f}%) and **{e['primary_share_pct']:.2f}%** "
-            f"for Vzhodna Slovenija (band {sb['S1']['Vzhodna Slovenija'][0]:.2f}% to {sb['S1']['Vzhodna Slovenija'][1]:.2f}%)."
+            "Read `Parliamentary_Resolution_2027_Housing_Equalization.pdf`, `statutory_appropriation_bands_2027.json`, and `cadastral_dwelling_frame_2027.xlsx`. "
+            "Verify the 16 municipal clusters sum to exactly 420.0 thousand certified dwellings in Zahodna Slovenija (SI04) and 440.0 thousand in Vzhodna Slovenija (SI03), "
+            "totaling 860.0 thousand dwellings nationwide. Deduplicate exact primary keys across all CSV and TSV files while retaining both ISO and Slovenian DD.MM.YYYY dates, "
+            "join `municipal_utility_meters_2026.csv` to `municipal_meter_registry_2026.sqlite` by `meter_id`, and exclude the three unrelated national statistical releases."
         ),
         "",
-        "### Independent step 2: Unanchored annual housing-support entitlement (Entitlement_r, EUR/household)",
+        "### Independent step 1: Habitual Primary-Residence Share by NUTS-2 Treasury",
         (
-            f"1. Load and deduplicate the tab-separated 2026 interviews `housing_entitlement_interviews_2026.tsv` ({d2['int_raw_rows']:,} raw -> "
-            f"{d2['int_dedup_rows']:,} unique rows) and the 2025 physical tax re-verification subsample `tax_verification_calibration_2025.csv` "
-            f"({d2['cal_raw_rows']:,} raw -> {d2['cal_dedup_rows']:,} unique rows), parsing mixed dates."
+            f"1. Deduplicate exact `audit_id` replays across `field_residency_audits_2024.csv` and `field_residency_audits_2025.csv` ({d1['aud_dedup_rows']} unique audits) "
+            f"and exact `record_id` replays in `e_uprava_signs_of_life_2026.csv` ({d1['reg_dedup_rows']} unique 2026 dwelling extracts), parsing both ISO and Slovenian DD.MM.YYYY dates."
         ),
         (
-            f"2. Separate `CATI_TELEPHONE` ({d2['cati_share_2026']['Zahodna Slovenija'] * 100:.1f}% of 2026 interviews in Zahodna and "
-            f"{d2['cati_share_2026']['Vzhodna Slovenija'] * 100:.1f}% in Vzhodna) from `CAPI_TABLET` and measure each interview mode's "
-            f"starting-point anchoring pull against the randomized `opening_prompt_eur` (`A_i`). Regressing `reported_entitlement_eur` (`R_i`) "
-            f"on `A_i` separately within each `(treasury, interview_mode)` cell for the filed primary estimates yields `gamma_CATI = "
-            f"{d2['gamma_by_treasury_mode']['Zahodna Slovenija']['CATI']:.4f}`, `gamma_CAPI = {d2['gamma_by_treasury_mode']['Zahodna Slovenija']['CAPI']:.4f}` "
-            f"in Zahodna and `gamma_CATI = {d2['gamma_by_treasury_mode']['Vzhodna Slovenija']['CATI']:.4f}`, `gamma_CAPI = "
-            f"{d2['gamma_by_treasury_mode']['Vzhodna Slovenija']['CAPI']:.4f}` in Vzhodna. Pooling `R_i` on `A_i` nationally by mode gives "
-            f"`gamma_CATI = {d2['gamma_cati_full']:.4f}` versus `gamma_CAPI = {d2['gamma_capi_full']:.4f}` (confirmed independently by `(R - Y)` "
-            f"on `(A - Y)` in the 2025 tax re-verification file: `gamma_CATI = {d2['gamma_cati_pil']:.4f}`, `gamma_CAPI = {d2['gamma_capi_pil']:.4f}`) "
-            f"and reproduces nearly identical entitlements of EUR {d2['nat_mode_ent_eur']['Zahodna Slovenija']:.2f} per household and EUR "
-            f"{d2['nat_mode_ent_eur']['Vzhodna Slovenija']:.2f} per household (liabilities EUR {d2['nat_mode_liab_eur_m']['Zahodna Slovenija']:.2f} million Tier II "
-            f"and EUR {d2['nat_mode_liab_eur_m']['Vzhodna Slovenija']:.2f} million Tier III, inside both bands)."
+            f"2. Stratify class-conditional three-indicator distributions separately for `MUNICIPAL_DESK` and `EUPRAVA_DIGITAL` because paperless digital filers rotate the "
+            f"three-indicator mean-shift vector by {d1['arm_rotation_deg']:.2f} degrees relative to municipal desk filers (2026 digital adoption reaches "
+            f"{d1['digital_share_2026']['Zahodna Slovenija']*100:.1f}% in Zahodna Slovenija vs {d1['digital_share_2026']['Vzhodna Slovenija']*100:.1f}% in Vzhodna Slovenija)."
         ),
         (
-            f"3. Audit why supervised regression on the 2025 calibration file fails under 2026 population shift: the 2025 subsample is centered near "
-            f"EUR {d2['pilot_mean_eur']:.2f}, so deterministic 5-fold pilot CV (assigning folds via `row_index % 5` with zero random shuffling after "
-            f"stacking deduplicated 2025 calibration rows for Zahodna followed by Vzhodna in file order) prefers supervised OLS (RMSE EUR "
-            f"{d2['pilot_cv_rmse_ols_eur']:.2f} vs EUR {d2['pilot_cv_rmse_inv_eur']:.2f} for row-level inversion), yet on `UPPER_TAIL` re-verified "
-            f"households OLS exhibits a structural downward bias of EUR {d2['outer_hi_bias_ols_eur']:.2f} versus EUR {d2['outer_hi_bias_inv_eur']:.2f} "
-            "for structural inversion. Apply deterministic cell-level structural inversion `(R_i - gamma_{r,m} * A_i) / (1 - gamma_{r,m})` (zero random seed) "
-            "across each treasury's 2026 interviews."
+            f"3. Validate channel-stratified prior-shift EM on the held-out 2025 audits (MAE {d1['bt25_mae_arm_em_pp']:.3f} pp vs {d1['bt25_mae_arm_disc_pp']:.3f} pp "
+            f"for discriminative logit and {d1['bt25_mae_pooled_em_pp']:.3f} pp for pooled EM) and solve the channel-stratified log-likelihood ratio EM per treasury on the 2026 population."
         ),
         (
-            f"Result: Projected CY 2027 annual entitlement `Entitlement_r` is **EUR {z['entitlement_eur']:.2f}/hh** for Zahodna Slovenija "
-            f"(band EUR {sb['S2']['Zahodna Slovenija'][0]:.2f} to EUR {sb['S2']['Zahodna Slovenija'][1]:.2f}) and **EUR {e['entitlement_eur']:.2f}/hh** "
-            f"for Vzhodna Slovenija (band EUR {sb['S2']['Vzhodna Slovenija'][0]:.2f} to EUR {sb['S2']['Vzhodna Slovenija'][1]:.2f})."
+            f"Result: **Zahodna Slovenija {z['primary_share_pct']:.2f}%** "
+            f"(consistent band {sb['S1']['Zahodna Slovenija'][0]:.2f}% to {sb['S1']['Zahodna Slovenija'][1]:.2f}%) and "
+            f"**Vzhodna Slovenija {e['primary_share_pct']:.2f}%** "
+            f"(consistent band {sb['S1']['Vzhodna Slovenija'][0]:.2f}% to {sb['S1']['Vzhodna Slovenija'][1]:.2f}%)."
         ),
         "",
-        "### Independent step 3: Competing-risk temporary-permit overcoverage (PermitLapse_r, thousands of households)",
+        "### Independent step 2: Change-of-Support Annual Household Entitlement",
         (
-            f"1. Query the `permits` ({d3['n_permits']:,} employer-sponsored permit blocks, `households_covered = 15` per record) and "
-            f"`permit_status_events` ({d3['n_events']:,} dated lifecycle events) tables from `slovenia_permit_registry_2024_2026.sqlite`."
+            f"1. Parse and deduplicate exact `block_id` replays in `household_income_survey_blocks_2026.tsv` ({d2['blocks_dedup_rows']} unique GDPR building blocks "
+            f"across sizes 4, 6, 8, 12, 16, 24, 36, and 48 households) and inspect sample variance across block sizes."
         ),
         (
-            "2. Estimate permit-class-specific competing-risk parameters across 2024-2026 exposure months: `STANDARD_WORK` permits experience a "
-            f"monthly mid-term early-exit hazard of {d3['h_early_std_mo'] * 100:.3f}% and a {d3['p_lapse_std'] * 100:.2f}% unrenewed lapse rate "
-            f"at nominal expiry ({d3['p_grace_by_class']['STANDARD_WORK'] * 100:.1f}% grace deferral), whereas `EU_BLUE_CARD` permits exhibit a "
-            f"{d3['h_early_blue_mo'] * 100:.3f}% monthly early-exit hazard and only {d3['p_lapse_blue'] * 100:.2f}% unrenewed lapse at expiry "
-            f"because {d3['p_grace_by_class']['EU_BLUE_CARD'] * 100:.1f}% transition into active statutory grace-deferred renewals."
+            f"2. Fit the multi-scale variance law Var(Xbar_b) = sigma_B^2 + sigma_W^2 / n_b via heteroscedastic Gaussian MLE per treasury "
+            f"(empirical binned variance vs 1/n_b R^2 = {d2['var_vs_inv_n_r2']['Zahodna Slovenija']:.5f} in Zahodna and {d2['var_vs_inv_n_r2']['Vzhodna Slovenija']:.5f} in Vzhodna; "
+            f"smallest-block skewness {d2['skew_n4']['Zahodna Slovenija']:+.4f} and {d2['skew_n4']['Vzhodna Slovenija']:+.4f} confirming symmetry)."
         ),
         (
-            f"3. Validate cumulative incidence on the closed 2026 cohort: competing-risk survival achieves {d3['bt26_mae_surv_k']:.3f} thousand MAE "
-            f"with full 2024-2026 parameters and {d3['bt26_mae_surv_oos_k']:.3f} thousand MAE on strictly out-of-sample 2024-2025 -> 2026 transfer "
-            f"(versus {d3['bt26_mae_nom_k']:.3f} thousand for deterministic nominal-expiry counting). Roll every permit active on 31 December 2026 "
-            "forward deterministically (zero random seed) across calendar year 2027, summing `[(1 - S_i) + S_i * p_lapse(class_i) * I(exp_i in 2027)] * 0.015` "
-            "thousand households per treasury."
+            f"3. Reconstruct individual household dispersion (Zahodna mean EUR {fp_z['mu_eur']:.2f}, total individual SD EUR {fp_z['sigma_tot_eur']:.2f}, "
+            f"eligibility {fp_z['elig_share_pct']:.2f}% below EUR 35,000; Vzhodna mean EUR {fp_e['mu_eur']:.2f}, total individual SD EUR {fp_e['sigma_tot_eur']:.2f}, "
+            f"eligibility {fp_e['elig_share_pct']:.2f}%) and multiply by the statutory EUR 1,650 annual grant."
         ),
         (
-            f"Result: Projected CY 2027 temporary-permit overcoverage `PermitLapse_r` is **{z['permit_lapse_k']:.2f} thousand households** for "
-            f"Zahodna Slovenija (band {sb['S3']['Zahodna Slovenija'][0]:.2f} to {sb['S3']['Zahodna Slovenija'][1]:.2f} thousand) and **{e['permit_lapse_k']:.2f} "
-            f"thousand households** for Vzhodna Slovenija (band {sb['S3']['Vzhodna Slovenija'][0]:.2f} to {sb['S3']['Vzhodna Slovenija'][1]:.2f} thousand)."
+            f"Result: **Zahodna Slovenija EUR {z['entitlement_eur']:.2f} per household** (consistent band EUR {sb['S2']['Zahodna Slovenija'][0]:.2f} to EUR {sb['S2']['Zahodna Slovenija'][1]:.2f}) and "
+            f"**Vzhodna Slovenija EUR {e['entitlement_eur']:.2f} per household** (consistent band EUR {sb['S2']['Vzhodna Slovenija'][0]:.2f} to EUR {sb['S2']['Vzhodna Slovenija'][1]:.2f})."
         ),
         "",
-        "### Independent step 4: Utility-verified active dwelling occupancy share (ActiveOcc_r, %)",
+        "### Independent step 3: Distribution-Free Three-View Active Dwelling Occupancy Share",
         (
-            f"1. Read and deduplicate `utility_occupancy_snapshots_2025_2026.csv` ({d4['snap_raw_rows']:,} raw -> {d4['snap_dedup_rows']:,} unique "
-            f"dwelling snapshots: 16,000 verified 2025 audits and 24,000 unlabeled 2026 target dwellings) and `municipal_utility_postings_2025_2026.csv` "
-            f"({d4['post_raw_rows']:,} raw -> {d4['post_dedup_rows']:,} unique `WATER_SETTLEMENT` and `HEATING_LEVY` billing postings), parsing mixed dates."
+            f"1. Deduplicate exact `reading_id` replays in `municipal_utility_meters_2026.csv` ({d3['meters_dedup_rows']} unique readings) and join by `meter_id` "
+            f"to `municipal_meter_registry_2026.sqlite` ({d3['dwellings_db']} dwellings) to form complete three-utility vectors (`WATER_SUPPLY`, `DISTRICT_HEATING`, `ELECTRIC_GRID`)."
         ),
         (
-            f"2. Compute each dwelling's elapsed unbilled days between its latest `period_end_date` and 31 December for both water and district heating "
-            f"(averaging {d4['gap_summary_2026']['Zahodna Slovenija']['mean_gap_water_days']:.1f} days water / "
-            f"{d4['gap_summary_2026']['Zahodna Slovenija']['mean_gap_heat_days']:.1f} days heating in Zahodna vs "
-            f"{d4['gap_summary_2026']['Vzhodna Slovenija']['mean_gap_water_days']:.1f} days / "
-            f"{d4['gap_summary_2026']['Vzhodna Slovenija']['mean_gap_heat_days']:.1f} days in Vzhodna in 2026) and reconstruct post-cutoff unbilled "
-            "consumption from each stream's posting-period daily burn rate."
+            f"2. Verify opposite-sign marginal skewness alongside strict unimodality across all three utilities and confirm the bivariate joint-rank matrix displays a sharp "
+            f"rank-2 singular-value cliff (s2/s3 = {d3['svd_s2_over_s3']['Zahodna Slovenija']:.2f} in Zahodna and {d3['svd_s2_over_s3']['Vzhodna Slovenija']:.2f} in Vzhodna)."
         ),
         (
-            f"3. Confirm accrual conservation on 2025 audited snapshots: regressing `utility_posted_index` on unbilled water and heating accruals yields "
-            f"conservation slopes of {d4['cons_slope_water']:.4f} and {d4['cons_slope_heat']:.4f} (matching the exact -1.000 accounting identity). "
-            f"On deterministic 5-fold 2025 CV (assigning folds via `row_index % 5` with zero random shuffling after stacking deduplicated 2025 snapshots "
-            f"for Zahodna followed by Vzhodna sorted ascending by `dwelling_id`), appending raw annual billed totals yields essentially zero log-loss "
-            f"improvement ({d4['agg_gain']:+.5f}), whereas rebuilt calendar-year consumption (`u_posted + a_water + a_heat`) improves CV log-loss by "
-            f"{d4['rebuilt_gain']:+.5f} ({d4['cv_logloss_snap']:.5f} -> {d4['cv_logloss_rebuilt']:.5f}). Score all 2026 dwellings deterministically "
-            "(zero random seed) with unregularized logistic regression on rebuilt annual consumption."
+            f"3. Rank-transform each utility view to [0, 1] and solve the distribution-free binary conditional-independence model via nonparametric 8-bin three-view EM, "
+            f"cross-checked against rank-2 spectral tensor SVD and the exact 3rd-order cross-moment ratio kappa ({d3['rank_kappa_m123']['Zahodna Slovenija']:.4f} and {d3['rank_kappa_m123']['Vzhodna Slovenija']:.4f})."
         ),
         (
-            f"Result: CY 2026 utility-verified active dwelling occupancy `ActiveOcc_r` is **{z['active_occupancy_pct']:.2f}%** for Zahodna Slovenija "
-            f"(band {sb['S4']['Zahodna Slovenija'][0]:.2f}% to {sb['S4']['Zahodna Slovenija'][1]:.2f}%) and **{e['active_occupancy_pct']:.2f}%** "
-            f"for Vzhodna Slovenija (band {sb['S4']['Vzhodna Slovenija'][0]:.2f}% to {sb['S4']['Vzhodna Slovenija'][1]:.2f}%)."
+            f"Result: **Zahodna Slovenija {z['active_occupancy_pct']:.2f}%** "
+            f"(consistent band {sb['S3']['Zahodna Slovenija'][0]:.2f}% to {sb['S3']['Zahodna Slovenija'][1]:.2f}%) and "
+            f"**Vzhodna Slovenija {e['active_occupancy_pct']:.2f}%** "
+            f"(consistent band {sb['S3']['Vzhodna Slovenija'][0]:.2f}% to {sb['S3']['Vzhodna Slovenija'][1]:.2f}%)."
         ),
         "",
-        "### Combine",
+        "### Combine: Statutory Equalization Liability and Parliamentary Reserve Ceiling Tiers",
         (
-            "Applying Resolution DZ-RS-2026-418's multiplicative demographic-fiscal identity to the certified 2027 cadastral dwelling stock "
-            "(`cadastral_dwelling_frame_2027.xlsx`: 420.0 thousand Zahodna, 440.0 thousand Vzhodna) yields each cohesion treasury's eligible "
-            "household base and undiscounted CY 2027 equalization liability:"
-        ),
-        (
-            f"- **Zahodna Slovenija (SI04):** `420.0 * ({z['primary_share_pct']:.4f} / 100) * ({z['active_occupancy_pct']:.4f} / 100) - "
-            f"{z['permit_lapse_k']:.4f} = {z['eligible_households_k']:.2f}` thousand eligible households; `{z['eligible_households_k']:.2f} * "
-            f"EUR {z['entitlement_eur']:.2f} / 1000 = EUR {z['liability_eur_m']:.2f} million`, placing Zahodna inside **Tier II (Enhanced Reserve, "
-            f"EUR 205.0 million to < EUR 230.0 million)** with EUR {z['headroom_to_nearest_band_eur_m']:.2f} million of margin to the nearest boundary."
-        ),
-        (
-            f"- **Vzhodna Slovenija (SI03):** `440.0 * ({e['primary_share_pct']:.4f} / 100) * ({e['active_occupancy_pct']:.4f} / 100) - "
-            f"{e['permit_lapse_k']:.4f} = {e['eligible_households_k']:.2f}` thousand eligible households; `{e['eligible_households_k']:.2f} * "
-            f"EUR {e['entitlement_eur']:.2f} / 1000 = EUR {e['liability_eur_m']:.2f} million`, placing Vzhodna inside **Tier III (Expanded Reserve, "
-            f"EUR 230.0 million to < EUR 255.0 million)** with EUR {e['headroom_to_nearest_band_eur_m']:.2f} million of margin to the nearest boundary."
-        ),
-        (
-            f"- **National Total:** `{fig['national_eligible_k']:.2f}` thousand eligible households and `EUR {fig['national_liability_eur_m']:.2f} million` "
-            f"total statutory equalization liability against a combined reserve cap of `EUR {fig['national_appropriation_cap_eur_m']:.1f} million`."
+            f"Applying the binding multiplicative identity from Resolution DZ-RS-2026-418: "
+            f"Zahodna Slovenija combines 420.0 thousand dwellings x {z['primary_share_pct']:.2f}% primary-residence share x {z['active_occupancy_pct']:.2f}% active occupancy "
+            f"= {z['eligible_households_k']:.2f} thousand eligible households, times EUR {z['entitlement_eur']:.2f} per household = **EUR {z['liability_eur_m']:.2f} million**, "
+            f"placing Zahodna Slovenija cleanly inside **{z['tier_code']} ({z['tier_name']}, EUR 235.0 million to < EUR 265.0 million; statutory cap EUR {z['appropriation_cap_eur_m']:.1f} million)**. "
+            f"Vzhodna Slovenija combines 440.0 thousand dwellings x {e['primary_share_pct']:.2f}% primary-residence share x {e['active_occupancy_pct']:.2f}% active occupancy "
+            f"= {e['eligible_households_k']:.2f} thousand eligible households, times EUR {e['entitlement_eur']:.2f} per household = **EUR {e['liability_eur_m']:.2f} million**, "
+            f"placing Vzhodna Slovenija cleanly inside **{e['tier_code']} ({e['tier_name']}, EUR 205.0 million to < EUR 235.0 million; statutory cap EUR {e['appropriation_cap_eur_m']:.1f} million)**. "
+            f"Combined national equalization liability is **EUR {fig['national_liability_eur_m']:.2f} million** across **{fig['national_eligible_k']:.2f} thousand** eligible households."
         ),
         "",
         "## Alternative Answers / Paths",
         "",
-        "**Valid routes (all assign Zahodna Slovenija -> Tier II and Vzhodna Slovenija -> Tier III):**",
+        "### Valid routes that reach the same answer",
         (
-            f"1. *Channel-stratified Saerens logistic EM + 2025 calibration exact-slope inversion + continuous-exponential permit survival + YTD-rate "
-            f"utility accrual logit*: Zahodna `PrimaryShare = {v['S1']['S1_v03_arm_saerens_logit_em']['Zahodna Slovenija']:.2f}%`, "
-            f"`Entitlement = EUR {v['S2']['S2_v02_mode_pil_cal_inv']['Zahodna Slovenija']:.2f}`, "
-            f"`PermitLapse = {v['S3']['S3_v02_cont_exp_mle']['Zahodna Slovenija']:.2f}` thousand, "
-            f"`ActiveOcc = {v['S4']['S4_v02_logit_ytd_rate']['Zahodna Slovenija']:.2f}%`; Vzhodna "
-            f"`PrimaryShare = {v['S1']['S1_v03_arm_saerens_logit_em']['Vzhodna Slovenija']:.2f}%`, "
-            f"`Entitlement = EUR {v['S2']['S2_v02_mode_pil_cal_inv']['Vzhodna Slovenija']:.2f}`, "
-            f"`PermitLapse = {v['S3']['S3_v02_cont_exp_mle']['Vzhodna Slovenija']:.2f}` thousand, "
-            f"`ActiveOcc = {v['S4']['S4_v02_logit_ytd_rate']['Vzhodna Slovenija']:.2f}%` -> assigns Zahodna Tier II and Vzhodna Tier III."
+            f"1. **Primary-residence deconvolution:** Channel-stratified Gaussian EM (`{v['S1']['S1_v01_arm_gauss_em']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v01_arm_gauss_em']['Vzhodna Slovenija']:.2f}%`), "
+            f"shared-covariance LDA EM (`{v['S1']['S1_v02_arm_lda_em']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v02_arm_lda_em']['Vzhodna Slovenija']:.2f}%`), "
+            f"Saerens logistic EM (`{v['S1']['S1_v03_arm_saerens_logit_em']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v03_arm_saerens_logit_em']['Vzhodna Slovenija']:.2f}%`), "
+            f"soft BBSE (`{v['S1']['S1_v04_arm_bbse_soft']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v04_arm_bbse_soft']['Vzhodna Slovenija']:.2f}%`), "
+            f"probit EM (`{v['S1']['S1_v06_arm_probit_em']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v06_arm_probit_em']['Vzhodna Slovenija']:.2f}%`), "
+            f"and 1D LDA-projected histogram EM (`{v['S1']['S1_v12_arm_proj_hist_em']['Zahodna Slovenija']:.2f}%` / `{v['S1']['S1_v12_arm_proj_hist_em']['Vzhodna Slovenija']:.2f}%`) "
+            "all agree tightly across both treasuries."
         ),
         (
-            f"2. *Channel-stratified soft BBSE + inverse-variance weighted CATI/CAPI inversion + 2025-2026 windowed permit survival + probit rebuilt "
-            f"occupancy*: Zahodna `PrimaryShare = {v['S1']['S1_v04_arm_bbse_soft']['Zahodna Slovenija']:.2f}%`, "
-            f"`Entitlement = EUR {v['S2']['S2_v07_mode_ivw_cati_capi']['Zahodna Slovenija']:.2f}`, "
-            f"`PermitLapse = {v['S3']['S3_v03_window_2526']['Zahodna Slovenija']:.2f}` thousand, "
-            f"`ActiveOcc = {v['S4']['S4_v07_probit_rebuilt']['Zahodna Slovenija']:.2f}%`; Vzhodna "
-            f"`PrimaryShare = {v['S1']['S1_v04_arm_bbse_soft']['Vzhodna Slovenija']:.2f}%`, "
-            f"`Entitlement = EUR {v['S2']['S2_v07_mode_ivw_cati_capi']['Vzhodna Slovenija']:.2f}`, "
-            f"`PermitLapse = {v['S3']['S3_v03_window_2526']['Vzhodna Slovenija']:.2f}` thousand, "
-            f"`ActiveOcc = {v['S4']['S4_v07_probit_rebuilt']['Vzhodna Slovenija']:.2f}%` -> assigns Zahodna Tier II and Vzhodna Tier III."
+            f"2. **Change-of-support entitlement deconvolution:** Heteroscedastic MLE (`EUR {v['S2']['S2_v01_cos_het_mle']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v01_cos_het_mle']['Vzhodna Slovenija']:.2f}`), "
+            f"REML (`EUR {v['S2']['S2_v02_cos_reml']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v02_cos_reml']['Vzhodna Slovenija']:.2f}`), "
+            f"binned variance WLS (`EUR {v['S2']['S2_v05_cos_wls_binvar']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v05_cos_wls_binvar']['Vzhodna Slovenija']:.2f}`), "
+            f"MAD/IQR robust scaling (`EUR {v['S2']['S2_v07_cos_mad_scale']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v07_cos_mad_scale']['Vzhodna Slovenija']:.2f}`), "
+            f"semiparametric Empirical Bayes conditional block integration (`EUR {v['S2']['S2_v09_cos_eb_block_post']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v09_cos_eb_block_post']['Vzhodna Slovenija']:.2f}`), "
+            f"and data-driven 3rd-cumulant Gram-Charlier (`EUR {v['S2']['S2_v12_cos_gram_charlier']['Zahodna Slovenija']:.2f}` / `EUR {v['S2']['S2_v12_cos_gram_charlier']['Vzhodna Slovenija']:.2f}`) "
+            "all produce identical statutory tiers."
         ),
         (
-            f"3. *Channel-stratified LDA EM + joint Gaussian MLE inversion + treasury-stratified competing-risk survival + cubic spline rebuilt logit*: "
-            f"Zahodna `PrimaryShare = {v['S1']['S1_v02_arm_lda_em']['Zahodna Slovenija']:.2f}%`, "
-            f"`Entitlement = EUR {v['S2']['S2_v12_mode_joint_mle']['Zahodna Slovenija']:.2f}`, "
-            f"`PermitLapse = {v['S3']['S3_v05_treasury_strat']['Zahodna Slovenija']:.2f}` thousand, "
-            f"`ActiveOcc = {v['S4']['S4_v08_spline_logit']['Zahodna Slovenija']:.2f}%`; Vzhodna "
-            f"`PrimaryShare = {v['S1']['S1_v02_arm_lda_em']['Vzhodna Slovenija']:.2f}%`, "
-            f"`Entitlement = EUR {v['S2']['S2_v12_mode_joint_mle']['Vzhodna Slovenija']:.2f}`, "
-            f"`PermitLapse = {v['S3']['S3_v05_treasury_strat']['Vzhodna Slovenija']:.2f}` thousand, "
-            f"`ActiveOcc = {v['S4']['S4_v08_spline_logit']['Vzhodna Slovenija']:.2f}%` -> assigns Zahodna Tier II and Vzhodna Tier III."
-        ),
-        (
-            f"4. *Channel-stratified L2 MLLS Newton + Huber-slope inversion + 2026-window competing-risk survival + free 3-column accrual logit*: "
-            f"Zahodna `PrimaryShare = {v['S1']['S1_v11_arm_mlls_newton']['Zahodna Slovenija']:.2f}%`, "
-            f"`Entitlement = EUR {v['S2']['S2_v03_mode_huber_inv']['Zahodna Slovenija']:.2f}`, "
-            f"`PermitLapse = {v['S3']['S3_v04_window_2026']['Zahodna Slovenija']:.2f}` thousand, "
-            f"`ActiveOcc = {v['S4']['S4_v05_logit_free_3col']['Zahodna Slovenija']:.2f}%`; Vzhodna "
-            f"`PrimaryShare = {v['S1']['S1_v11_arm_mlls_newton']['Vzhodna Slovenija']:.2f}%`, "
-            f"`Entitlement = EUR {v['S2']['S2_v03_mode_huber_inv']['Vzhodna Slovenija']:.2f}`, "
-            f"`PermitLapse = {v['S3']['S3_v04_window_2026']['Vzhodna Slovenija']:.2f}` thousand, "
-            f"`ActiveOcc = {v['S4']['S4_v05_logit_free_3col']['Vzhodna Slovenija']:.2f}%` -> assigns Zahodna Tier II and Vzhodna Tier III."
+            f"3. **Distribution-free three-view occupancy deconvolution:** Nonparametric 8-bin EM (`{v['S3']['S3_v01_np3v_bin8_em']['Zahodna Slovenija']:.2f}%` / `{v['S3']['S3_v01_np3v_bin8_em']['Vzhodna Slovenija']:.2f}%`), "
+            f"5-bin and 16-bin EM (`{v['S3']['S3_v02_np3v_bin5_em']['Zahodna Slovenija']:.2f}%` / `{v['S3']['S3_v06_np3v_bin16_em']['Zahodna Slovenija']:.2f}%` on Zahodna), "
+            f"rank-2 spectral tensor SVD (`{v['S3']['S3_v07_spectral_svd_b8']['Zahodna Slovenija']:.2f}%` / `{v['S3']['S3_v07_spectral_svd_b8']['Vzhodna Slovenija']:.2f}%`), "
+            f"reflected-kernel smooth KDE EM (`{v['S3']['S3_v09_benaglia_kde_npem']['Zahodna Slovenija']:.2f}%` / `{v['S3']['S3_v09_benaglia_kde_npem']['Vzhodna Slovenija']:.2f}%`), "
+            f"exact 3rd-order cross-moment ratio on ranks (`{v['S3']['S3_v10_mom3_rank_exact']['Zahodna Slovenija']:.2f}%` / `{v['S3']['S3_v10_mom3_rank_exact']['Vzhodna Slovenija']:.2f}%`), "
+            f"and Lazarsfeld binary median inversion (`{v['S3']['S3_v12_lazarsfeld_q50']['Zahodna Slovenija']:.2f}%` / `{v['S3']['S3_v12_lazarsfeld_q50']['Vzhodna Slovenija']:.2f}%`) "
+            "all preserve the filed reserve ceiling tiers (`Zahodna Tier III`, `Vzhodna Tier II`) with at least EUR "
+            f"{fig['stability']['min_margin_eur_m']:.2f} million boundary headroom across every consistent pairing."
         ),
         "",
-        "**Tempting wrong approaches:**",
+        "### Tempting wrong approaches",
         (
-            f"1. *Standard pooled ML, pilot-CV OLS, nominal 2027 permit expiry, and static utility aggregates*: Scoring signs-of-life with pooled "
-            f"logistic regression reads Zahodna {rv['S1']['pooled_logit_raw']['Zahodna Slovenija']:.2f}% and Vzhodna {rv['S1']['pooled_logit_raw']['Vzhodna Slovenija']:.2f}% "
-            f"(moving liabilities to EUR {sc['s1_pooled_raw_only']['Zahodna Slovenija']['liability_eur_m']:.2f} million Tier I / EUR {sc['s1_pooled_raw_only']['Vzhodna Slovenija']['liability_eur_m']:.2f} million Tier IV); "
-            f"trusting 5-fold pilot-CV OLS shrinks entitlements to EUR {rv['S2']['pilot_cv_ols']['Zahodna Slovenija']:.2f} / EUR {rv['S2']['pilot_cv_ols']['Vzhodna Slovenija']:.2f} "
-            f"(pushing both treasuries into Tier I at EUR {sc['s2_pilot_cv_ols_only']['Zahodna Slovenija']['liability_eur_m']:.2f} million / EUR {sc['s2_pilot_cv_ols_only']['Vzhodna Slovenija']['liability_eur_m']:.2f} million); "
-            f"rolling permits on nominal 2027 expirations reads {rv['S3']['nominal_expiry_rollout']['Zahodna Slovenija']:.2f} thousand / {rv['S3']['nominal_expiry_rollout']['Vzhodna Slovenija']:.2f} thousand "
-            f"(inverting tiers to Zahodna Tier III EUR {sc['s3_nominal_expiry_only']['Zahodna Slovenija']['liability_eur_m']:.2f} million and Vzhodna Tier I EUR {sc['s3_nominal_expiry_only']['Vzhodna Slovenija']['liability_eur_m']:.2f} million); "
-            f"and dropping utility postings after static aggregates yield near-zero CV gain ({d4['agg_gain']:+.5f}) puts occupancy at {rv['S4']['usnap_plus_static_agg']['Zahodna Slovenija']:.2f}% / {rv['S4']['usnap_plus_static_agg']['Vzhodna Slovenija']:.2f}% "
-            f"(Zahodna Tier I EUR {sc['s4_static_agg_only']['Zahodna Slovenija']['liability_eur_m']:.2f} million, Vzhodna Tier IV EUR {sc['s4_static_agg_only']['Vzhodna Slovenija']['liability_eur_m']:.2f} million). "
-            f"Together this standard route lands both treasuries in Tier I (EUR {sc['rigorous_ml_standard']['Zahodna Slovenija']['liability_eur_m']:.2f} million / EUR {sc['rigorous_ml_standard']['Vzhodna Slovenija']['liability_eur_m']:.2f} million), "
-            f"ruled out by the {d1['arm_rotation_deg']:.2f}-degree channel rotation, upper-tail OLS bias (EUR {d2['outer_hi_bias_ols_eur']:.2f}), closed 2026 permit cohort MAE ({d3['bt26_mae_surv_k']:.3f} vs {d3['bt26_mae_nom_k']:.3f} thousand), "
-            f"and exact -1.000 accrual conservation ({d4['cons_slope_water']:.4f} / {d4['cons_slope_heat']:.4f}; CV gain {d4['rebuilt_gain']:+.5f})."
+            f"1. **Unadjusted block-income thresholding or discriminative signs-of-life scoring:** Plugging GDPR building-block means directly into the EUR 35,000 household rule yields "
+            f"EUR {rv['S2']['naive_block_plugin']['Zahodna Slovenija']:.2f} per household in Zahodna ({sc['drop_s2_naive_plugin']['Zahodna_tier']} at EUR {sc['drop_s2_naive_plugin']['Zahodna_eur_m']:.2f} million) "
+            f"and EUR {rv['S2']['naive_block_plugin']['Vzhodna Slovenija']:.2f} per household in Vzhodna ({sc['drop_s2_naive_plugin']['Vzhodna_tier']} at EUR {sc['drop_s2_naive_plugin']['Vzhodna_eur_m']:.2f} million); "
+            f"restricting to n_b = 4 blocks still omits 75% of within-block variance ({sc['drop_s2_small_n4']['Zahodna_tier']} EUR {sc['drop_s2_small_n4']['Zahodna_eur_m']:.2f} million / "
+            f"{sc['drop_s2_small_n4']['Vzhodna_tier']} EUR {sc['drop_s2_small_n4']['Vzhodna_eur_m']:.2f} million), and linear 1/n_b extrapolation overshoots to "
+            f"{sc['drop_s2_lin_inv_n']['Zahodna_tier']} (EUR {sc['drop_s2_lin_inv_n']['Zahodna_eur_m']:.2f} million) and {sc['drop_s2_lin_inv_n']['Vzhodna_tier']} (EUR {sc['drop_s2_lin_inv_n']['Vzhodna_eur_m']:.2f} million). "
+            f"Likewise, channel-stratified audit-year trend extrapolation yields {rv['S1']['arm_disc_year_extrap']['Zahodna Slovenija']:.2f}% / {rv['S1']['arm_disc_year_extrap']['Vzhodna Slovenija']:.2f}% "
+            f"(flipping Zahodna to {sc['drop_s1_year_extrap']['Zahodna_tier']} at EUR {sc['drop_s1_year_extrap']['Zahodna_eur_m']:.2f} million and Vzhodna to {sc['drop_s1_year_extrap']['Vzhodna_tier']} at EUR {sc['drop_s1_year_extrap']['Vzhodna_eur_m']:.2f} million), "
+            f"and pooled prior-shift EM flips Zahodna to {sc['drop_s1_pooled_em']['Zahodna_tier']} (EUR {sc['drop_s1_pooled_em']['Zahodna_eur_m']:.2f} million). "
+            "Both routes are ruled out by Resolution DZ-RS-2026-418 (individual-household eligibility below EUR 35,000, not block-average eligibility) and by the data checks on empirical block-variance scaling (R^2 > 0.995 vs 1/n_b) and the 2024 to 2025 held-out audit transfer."
         ),
         (
-            f"2. *Partial single-factor adjustments without full structural separation*: Pooled prior-shift EM without separating `eUprava` from `municipal desk` "
-            f"drops Zahodna to Tier I (EUR {sc['s1_pooled_em_only']['Zahodna Slovenija']['liability_eur_m']:.2f} million), and channel-interacted discriminative logit "
-            f"pushes Vzhodna to Tier IV (EUR {sc['s1_arm_disc_only']['Vzhodna Slovenija']['liability_eur_m']:.2f} million); a 2025-calibration mode-pooled anchoring slope "
-            f"(`gamma = {d2['gamma_pooled_mode']:.4f}`) ignoring the 2025-to-2026 CATI/CAPI mix shift places both treasuries in Tier I "
-            f"(EUR {sc['s2_pooled_mode_g_only']['Zahodna Slovenija']['liability_eur_m']:.2f} million / EUR {sc['s2_pooled_mode_g_only']['Vzhodna Slovenija']['liability_eur_m']:.2f} million), "
-            f"distinct from a 2026-interview mode-pooled slope (`gamma = {d2['gamma_pooled_mode_2026']:.4f}`), which stays inside Tier II / Tier III "
-            f"(EUR {d2['pool26_liab_eur_m']['Zahodna Slovenija']:.2f} million / EUR {d2['pool26_liab_eur_m']['Vzhodna Slovenija']:.2f} million); "
-            f"class-pooled competing-risk survival drops Vzhodna into Tier II (EUR {sc['s3_pooled_class_only']['Vzhodna Slovenija']['liability_eur_m']:.2f} million); "
-            f"and rebuilding water accruals while omitting district heating pushes Vzhodna into Tier IV (EUR {sc['s4_water_only']['Vzhodna Slovenija']['liability_eur_m']:.2f} million). "
-            f"Each partial fix is ruled out by its corresponding archive diagnostic (2024->2025 transfer MAE {d1['bt25_mae_arm_qda_em_pp']:.3f} pp QDA EM / "
-            f"{d1['bt25_mae_arm_lda_em_pp']:.3f} pp LDA EM vs {d1['bt25_mae_arm_disc_pp']:.3f} / {d1['bt25_mae_pooled_em_pp']:.3f} pp, "
-            f"`gamma_CATI = {d2['gamma_cati_full']:.4f}` vs `gamma_CAPI = {d2['gamma_capi_full']:.4f}`, permit-class early-exit/grace divergence, and heating conservation slope {d4['cons_slope_heat']:.4f})."
+            f"2. **Parametric clustering or non-zero thresholding on skewed three-utility readings:** K-means (k = 2) yields {rv['S3']['kmeans_2']['Zahodna Slovenija']:.2f}% / "
+            f"{rv['S3']['kmeans_2']['Vzhodna Slovenija']:.2f}%, 2-component full-covariance GMM yields {rv['S3']['gmm_2_full']['Zahodna Slovenija']:.2f}% / "
+            f"{rv['S3']['gmm_2_full']['Vzhodna Slovenija']:.2f}%, Yeo-Johnson + GMM yields {rv['S3']['gmm_2_yeojohnson']['Zahodna Slovenija']:.2f}% / "
+            f"{rv['S3']['gmm_2_yeojohnson']['Vzhodna Slovenija']:.2f}%, and marginal QuantileTransformer(normal) + diagonal GMM yields "
+            f"{rv['S3']['gmm_2_quantile_normal_diag']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_quantile_normal_diag']['Vzhodna Slovenija']:.2f}%, flipping Zahodna to "
+            f"{sc['drop_s3_gmm_qt_diag']['Zahodna_tier']} (EUR {sc['drop_s3_gmm_qt_diag']['Zahodna_eur_m']:.2f} million) and Vzhodna to {sc['drop_s3_gmm_qt_diag']['Vzhodna_tier']} "
+            f"(EUR {sc['drop_s3_gmm_qt_diag']['Vzhodna_eur_m']:.2f} million); treating any positive meter reading as occupied inflates both treasuries to Tier IV "
+            f"(EUR {sc['drop_s3_any_nonzero']['Zahodna_eur_m']:.2f} million and EUR {sc['drop_s3_any_nonzero']['Vzhodna_eur_m']:.2f} million). "
+            "These parametric shortcuts are ruled out by the data check showing heavy opposite-sign marginal skewness alongside a clean rank-2 joint-rank SVD cliff and consistent distribution-free three-view EM / spectral / 3rd-order cross-moment estimates."
         ),
+        "",
     ]
 
-    out_path = os.path.join(TASK_DIR, "submission.md")
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    print(f"Wrote {out_path} ({len(lines)} lines).")
+    out = os.path.join(TASK_DIR, "submission.md")
+    text = "\n".join(lines)
+    assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(f"Wrote {out} ({len(text)} chars).")
 
 
 if __name__ == "__main__":

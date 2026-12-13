@@ -2,29 +2,24 @@
   "rubric": "v6",
   "weights": {
     "recommendation": 15,
-    "steps": 70,
+    "steps": 75,
     "instruction": 10
   },
   "steps": {
     "Step1": {
       "title": "Habitual primary-residence share by NUTS-2 treasury (%)",
       "hard": true,
-      "share": 17.5
+      "share": 25.0
     },
     "Step2": {
-      "title": "Unanchored annual housing-support entitlement (EUR/household)",
+      "title": "Change-of-support annual household entitlement (EUR/household)",
       "hard": true,
-      "share": 17.5
+      "share": 25.0
     },
     "Step3": {
-      "title": "Competing-risk temporary-permit overcoverage (thousands of households)",
+      "title": "Distribution-free three-view active dwelling occupancy share (%)",
       "hard": true,
-      "share": 17.5
-    },
-    "Step4": {
-      "title": "Utility-verified active dwelling occupancy share (%)",
-      "hard": true,
-      "share": 17.5
+      "share": 25.0
     }
   },
   "results": [
@@ -38,9 +33,9 @@
         "frame_total_k": 860.0,
         "s1_audits_dedup": 48000,
         "s1_signs_dedup": 100000,
-        "s2_interviews_dedup": 28000,
-        "s3_permits_total": 31850,
-        "s4_postings_dedup": 160000
+        "s2_blocks_dedup": 24000,
+        "s3_meters_dedup": 108000,
+        "s3_dwellings_db": 36000
       },
       "bands": {
         "frame_total_k": [
@@ -55,17 +50,17 @@
           99999,
           100001
         ],
-        "s2_interviews_dedup": [
-          27999,
-          28001
+        "s2_blocks_dedup": [
+          23999,
+          24001
         ],
-        "s3_permits_total": [
-          31849,
-          31851
+        "s3_meters_dedup": [
+          107999,
+          108001
         ],
-        "s4_postings_dedup": [
-          159999,
-          160001
+        "s3_dwellings_db": [
+          35999,
+          36001
         ]
       },
       "passes": {
@@ -73,25 +68,25 @@
           "frame_total_k": 860.0,
           "s1_audits_dedup": 48140,
           "s1_signs_dedup": 100320,
-          "s2_interviews_dedup": 28084,
-          "s3_permits_total": 31850,
-          "s4_postings_dedup": 160360
+          "s2_blocks_dedup": 24080,
+          "s3_meters_dedup": 108360,
+          "s3_dwellings_db": 36000
         },
         "careful": {
           "frame_total_k": 860.0,
           "s1_audits_dedup": 48000,
           "s1_signs_dedup": 100000,
-          "s2_interviews_dedup": 28000,
-          "s3_permits_total": 31850,
-          "s4_postings_dedup": 160000
+          "s2_blocks_dedup": 24000,
+          "s3_meters_dedup": 108000,
+          "s3_dwellings_db": 36000
         },
         "thorough": {
           "frame_total_k": 860.0,
           "s1_audits_dedup": 48000,
           "s1_signs_dedup": 100000,
-          "s2_interviews_dedup": 28000,
-          "s3_permits_total": 31850,
-          "s4_postings_dedup": 160000
+          "s2_blocks_dedup": 24000,
+          "s3_meters_dedup": 108000,
+          "s3_dwellings_db": 36000
         }
       }
     },
@@ -102,377 +97,321 @@
       "step": "Step1",
       "figure": "r2_primary_share_pct",
       "depends": [],
-      "independent": "e_uprava_signs_of_life_2026.csv, field_residency_audits_2024_2025.csv",
+      "independent": "e_uprava_signs_of_life_2026.csv, field_residency_audits_2024.csv, field_residency_audits_2025.csv",
       "precedent": [
         "L08"
       ],
       "golden": {
-        "Zahodna Slovenija": 95.59,
-        "Vzhodna Slovenija": 81.63
+        "Zahodna Slovenija": 95.91,
+        "Vzhodna Slovenija": 77.83
       },
       "bands": {
         "Zahodna Slovenija": [
-          92.73,
-          98.46
+          93.03,
+          98.78
         ],
         "Vzhodna Slovenija": [
-          79.19,
-          84.08
+          75.49,
+          80.16
         ]
       },
       "passes": {
         "quick": {
-          "Zahodna Slovenija": 90.33,
-          "Vzhodna Slovenija": 95.28
+          "Zahodna Slovenija": 91.92,
+          "Vzhodna Slovenija": 91.09
         },
         "careful": {
-          "Zahodna Slovenija": 88.58,
-          "Vzhodna Slovenija": 90.41
+          "Zahodna Slovenija": 85.04,
+          "Vzhodna Slovenija": 85.31
         },
         "thorough": {
-          "Zahodna Slovenija": 95.59,
-          "Vzhodna Slovenija": 81.63
+          "Zahodna Slovenija": 95.91,
+          "Vzhodna Slovenija": 77.83
         }
       }
     },
     {
       "id": "R3",
-      "name": "Unanchored housing entitlement (Entitlement_r, EUR/hh)",
+      "name": "Change-of-support annual household entitlement (Entitlement_r, EUR/hh)",
       "graded_as": "Step 2 result",
       "step": "Step2",
       "figure": "r3_entitlement_eur",
       "depends": [],
-      "independent": "housing_entitlement_interviews_2026.tsv, tax_verification_calibration_2025.csv",
+      "independent": "household_income_survey_blocks_2026.tsv",
       "precedent": [
-        "L143"
+        "L144"
       ],
       "golden": {
-        "Zahodna Slovenija": 644.8,
-        "Vzhodna Slovenija": 856.97
+        "Zahodna Slovenija": 687.01,
+        "Vzhodna Slovenija": 1069.5
       },
       "bands": {
         "Zahodna Slovenija": [
-          625.45,
-          664.14
+          666.4,
+          707.62
         ],
         "Vzhodna Slovenija": [
-          831.26,
-          882.67
+          1037.42,
+          1101.59
         ]
       },
       "passes": {
         "quick": {
-          "Zahodna Slovenija": 534.54,
-          "Vzhodna Slovenija": 610.8
+          "Zahodna Slovenija": 376.71,
+          "Vzhodna Slovenija": 1458.2
         },
         "careful": {
-          "Zahodna Slovenija": 504.13,
-          "Vzhodna Slovenija": 543.71
+          "Zahodna Slovenija": 557.84,
+          "Vzhodna Slovenija": 1255.43
         },
         "thorough": {
-          "Zahodna Slovenija": 644.8,
-          "Vzhodna Slovenija": 856.97
+          "Zahodna Slovenija": 687.01,
+          "Vzhodna Slovenija": 1069.5
         }
       }
     },
     {
       "id": "R4",
-      "name": "Competing-risk permit overcoverage (PermitLapse_r, k)",
+      "name": "Distribution-free three-view active dwelling occupancy share (ActiveOcc_r, %)",
       "graded_as": "Step 3 result",
       "step": "Step3",
-      "figure": "r4_permit_lapse_k",
+      "figure": "r4_active_occupancy_pct",
       "depends": [],
-      "independent": "slovenia_permit_registry_2024_2026.sqlite",
+      "independent": "municipal_utility_meters_2026.csv, municipal_meter_registry_2026.sqlite",
       "precedent": [
-        "L137"
+        "L08"
       ],
       "golden": {
-        "Zahodna Slovenija": 50.12,
-        "Vzhodna Slovenija": 17.11
+        "Zahodna Slovenija": 91.25,
+        "Vzhodna Slovenija": 60.84
       },
       "bands": {
         "Zahodna Slovenija": [
-          48.61,
-          51.62
+          88.51,
+          93.99
         ],
         "Vzhodna Slovenija": [
-          16.53,
-          17.62
+          59.01,
+          62.66
         ]
       },
       "passes": {
         "quick": {
-          "Zahodna Slovenija": 11.54,
-          "Vzhodna Slovenija": 12.62
+          "Zahodna Slovenija": 27.39,
+          "Vzhodna Slovenija": 41.76
         },
         "careful": {
-          "Zahodna Slovenija": 14.82,
-          "Vzhodna Slovenija": 90.61
+          "Zahodna Slovenija": 66.26,
+          "Vzhodna Slovenija": 50.1
         },
         "thorough": {
-          "Zahodna Slovenija": 50.12,
-          "Vzhodna Slovenija": 17.11
+          "Zahodna Slovenija": 91.25,
+          "Vzhodna Slovenija": 60.84
         }
       }
     },
     {
       "id": "R5",
-      "name": "Utility-rebuilt active occupancy (ActiveOcc_r, %)",
-      "graded_as": "Step 4 result",
-      "step": "Step4",
-      "figure": "r5_active_occupancy_pct",
-      "depends": [],
-      "independent": "utility_occupancy_snapshots_2025_2026.csv, municipal_utility_postings_2025_2026.csv",
-      "precedent": [
-        "L01"
-      ],
-      "golden": {
-        "Zahodna Slovenija": 95.82,
-        "Vzhodna Slovenija": 83.94
-      },
-      "bands": {
-        "Zahodna Slovenija": [
-          92.95,
-          98.7
-        ],
-        "Vzhodna Slovenija": [
-          81.42,
-          86.46
-        ]
-      },
-      "passes": {
-        "quick": {
-          "Zahodna Slovenija": 88.11,
-          "Vzhodna Slovenija": 95.16
-        },
-        "careful": {
-          "Zahodna Slovenija": 87.77,
-          "Vzhodna Slovenija": 95.38
-        },
-        "thorough": {
-          "Zahodna Slovenija": 95.82,
-          "Vzhodna Slovenija": 83.94
-        }
-      }
-    },
-    {
-      "id": "R6",
-      "name": "Non-target empirical verifications",
+      "name": "Disjoint non-target structural empirical verifications",
       "graded_as": "Supporting validation",
-      "figure": "r6_empirical_verifications",
+      "figure": "r5_empirical_verifications",
       "depends": [
         "R2",
         "R3",
-        "R4",
-        "R5"
+        "R4"
       ],
       "precedent": [
         "L141"
       ],
       "golden": {
-        "s1_arm_rotation_deg": 51.53,
-        "s2_outer_bias_gap_eur": 120.83,
-        "s3_cohort_mae_gap_k": 11.59,
-        "s4_rebuilt_logloss_gain": 0.01281
+        "s1_arm_rotation_deg": 53.86,
+        "s1_bt25_mae_gap_pp": 2.18,
+        "s2_var_inv_n_r2_min": 0.99529,
+        "s3_svd_s2_over_s3_min": 4.11
       },
       "bands": {
         "s1_arm_rotation_deg": [
-          40.0,
-          65.0
+          48.0,
+          56.0
         ],
-        "s2_outer_bias_gap_eur": [
-          90.0,
-          160.0
+        "s1_bt25_mae_gap_pp": [
+          1.5,
+          10.0
         ],
-        "s3_cohort_mae_gap_k": [
-          8.0,
-          18.0
+        "s2_var_inv_n_r2_min": [
+          0.97,
+          1.0
         ],
-        "s4_rebuilt_logloss_gain": [
-          0.008,
-          0.025
+        "s3_svd_s2_over_s3_min": [
+          3.0,
+          20.0
         ]
       },
       "passes": {
         "quick": {
           "s1_arm_rotation_deg": 0.0,
-          "s2_outer_bias_gap_eur": 0.0,
-          "s3_cohort_mae_gap_k": 0.0,
-          "s4_rebuilt_logloss_gain": 0.0
+          "s1_bt25_mae_gap_pp": 0.0,
+          "s2_var_inv_n_r2_min": 0.0,
+          "s3_svd_s2_over_s3_min": 1.0
         },
         "careful": {
           "s1_arm_rotation_deg": 0.0,
-          "s2_outer_bias_gap_eur": 0.0,
-          "s3_cohort_mae_gap_k": 0.0,
-          "s4_rebuilt_logloss_gain": 0.0
+          "s1_bt25_mae_gap_pp": 0.0,
+          "s2_var_inv_n_r2_min": 0.0,
+          "s3_svd_s2_over_s3_min": 1.0
         },
         "thorough": {
-          "s1_arm_rotation_deg": 51.53,
-          "s2_outer_bias_gap_eur": 120.83,
-          "s3_cohort_mae_gap_k": 11.59,
-          "s4_rebuilt_logloss_gain": 0.01281
+          "s1_arm_rotation_deg": 53.86,
+          "s1_bt25_mae_gap_pp": 2.18,
+          "s2_var_inv_n_r2_min": 0.99529,
+          "s3_svd_s2_over_s3_min": 4.11
         }
       }
     },
     {
-      "id": "R7",
-      "name": "2027 statutory ceiling tier assignment",
+      "id": "R6",
+      "name": "CY 2027 multiplicative statutory housing equalization liability and reserve ceiling tier assignment",
       "graded_as": "Recommendation",
-      "figure": "r7_ceiling_tier_call",
+      "figure": "r6_ceiling_tier_call",
       "depends": [
         "R1",
         "R2",
         "R3",
         "R4",
-        "R5",
-        "R6"
+        "R5"
       ],
       "precedent": [
         "L140",
         "L146"
       ],
-      "golden": "Zahodna:Tier II|Vzhodna:Tier III",
+      "golden": "Zahodna:Tier III|Vzhodna:Tier II",
       "passes": {
         "quick": "Zahodna:Tier I|Vzhodna:Tier III",
-        "careful": "Zahodna:Tier I|Vzhodna:Tier I",
-        "thorough": "Zahodna:Tier II|Vzhodna:Tier III"
+        "careful": "Zahodna:Tier I|Vzhodna:Tier III",
+        "thorough": "Zahodna:Tier III|Vzhodna:Tier II"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Administrative signs-of-life proxies rotate across filing channels (eUprava digital vs municipal desk) and require arm-specific prior-shift deconvolution rather than pooled scoring or discriminative classification.",
+      "sentence": "Administrative signs-of-life proxies rotate across filing channels (eUprava digital vs municipal desk) and require arm-specific prior-shift deconvolution rather than discriminative classification or audit-year trend extrapolation.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Unfolding-bracket housing-need interviews are anchored strongly on CATI telephone scripts relative to CAPI tablet visits, and prior-shifted 2026 treasury means defeat pilot-trained supervised CV regressions.",
+      "sentence": "GDPR building-block mean incomes attenuate within-block household dispersion by 1/n_b, reversing threshold eligibility across Zahodna and Vzhodna and requiring Matheron multi-scale change-of-support variance deconvolution.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Temporary-residency permit overcoverage diverges from nominal expiry schedules because Standard Work permits exit early mid-term while EU Blue Cards defer renewals under statutory grace.",
+      "sentence": "Unlabelled water, district-heating, and electric-grid meter readings are conditionally independent given binary occupancy yet strongly non-Gaussian and skewed, requiring distribution-free rank-2 three-view deconvolution.",
       "rescues": [
         "R4"
-      ]
-    },
-    {
-      "sentence": "Year-end municipal utility snapshots cover only bills posted through each municipality's shifted billing cutoff and omit unbilled water and heating accruals since the last posting date.",
-      "rescues": [
-        "R5"
       ]
     }
   ],
   "routes": [
     {
-      "name": "golden (Arm EM + Mode Inversion + Competing-Risk Permit + Accrual Rebuild)",
-      "answer": "Zahodna:Tier II|Vzhodna:Tier III",
+      "name": "golden (Arm EM + Change-of-Support MLE + 3-View npEM)",
+      "answer": "Zahodna:Tier III|Vzhodna:Tier II",
       "golden": true
     },
     {
-      "name": "reflex (Historical Audit + Raw Interview + 2026 Snapshot + Raw Utility)",
+      "name": "reflex (Historical Audit + Block Plug-In + Full GMM)",
       "answer": "Zahodna:Tier I|Vzhodna:Tier III"
     },
     {
-      "name": "rigorous ML (Pooled Logit + Pilot-CV OLS + Nominal Expiry + Static Utility Agg)",
+      "name": "rigorous ML (Year-Trend Logit + n=4 Subsample + Quantile-Normal GMM)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier III"
+    },
+    {
+      "name": "Step 1 lost alone (Year-Trend Logit)",
+      "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+    },
+    {
+      "name": "Step 2 lost alone (Small-Block n=4 Plug-In)",
+      "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+    },
+    {
+      "name": "Step 3 lost alone (Quantile-Normal GMM)",
       "answer": "Zahodna:Tier I|Vzhodna:Tier I"
-    },
-    {
-      "name": "Step 1 lost alone (Pooled Signs-of-Life Logit)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
-    },
-    {
-      "name": "Step 2 lost alone (Pilot-CV Supervised OLS)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
-    },
-    {
-      "name": "Step 3 lost alone (Nominal 2027 Permit Expiry)",
-      "answer": "Zahodna:Tier III|Vzhodna:Tier I"
-    },
-    {
-      "name": "Step 4 lost alone (Static Utility Aggregates)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
     }
   ],
   "forcing": {
     "kind": "set",
     "golden_family": [
       {
-        "name": "S1_v01_arm_gauss_em+S2_v01_mode_struct_inv+S3_v01_discrete_cr_mle+S4_v01_logit_rebuilt",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "name": "S1_v01_arm_gauss_em+S2_v01_cos_het_mle+S3_v01_np3v_bin8_em",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v02_arm_lda_em+S2_v02_mode_pil_cal_inv+S3_v02_cont_exp_mle+S4_v02_logit_ytd_rate",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "name": "S1_v02_arm_lda_em+S2_v02_cos_reml+S3_v02_np3v_bin5_em",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v03_arm_saerens_logit_em+S2_v03_mode_huber_inv+S3_v03_window_2526+S4_v03_logit_quad",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "name": "S1_v03_arm_saerens_logit_em+S2_v03_cos_wls_sqres+S3_v03_np3v_bin6_em",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v04_arm_bbse_soft+S2_v04_mode_eb_inv+S3_v04_window_2026+S4_v04_logit_cubic",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "name": "S1_v04_arm_bbse_soft+S2_v04_cos_ols_binvar+S3_v04_np3v_bin10_em",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v05_arm_bbse_hard+S2_v05_mode_cati_only+S3_v05_treasury_strat+S4_v05_logit_free_3col",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "name": "S1_v05_arm_bbse_hard+S2_v05_cos_wls_binvar+S3_v05_np3v_bin12_em",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v06_arm_probit_em+S2_v06_mode_capi_only+S3_v06_cont_2526+S4_v06_logit_t_fe",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "name": "S1_v06_arm_probit_em+S2_v06_cos_huber_binvar+S3_v06_np3v_bin16_em",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       }
     ],
     "shortcuts": [
       {
-        "name": "Step 1 pooled logit dropped",
-        "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
+        "name": "Step 1 year-trend logit dropped",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "Step 2 pilot-CV OLS dropped",
+        "name": "Step 2 small-block n=4 plug-in dropped",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+      },
+      {
+        "name": "Step 3 quantile-normal GMM dropped",
         "answer": "Zahodna:Tier I|Vzhodna:Tier I"
-      },
-      {
-        "name": "Step 3 nominal expiry dropped",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier I"
-      },
-      {
-        "name": "Step 4 static utility aggregate dropped",
-        "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
       }
     ],
     "perturbations": [
       {
         "input": "Primary-residence share +1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
         "input": "Primary-residence share -1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
         "input": "Annual household entitlement +1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
         "input": "Annual household entitlement -1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "input": "Temporary-permit overcoverage +4.0%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "input": "Active dwelling occupancy +1.5%",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "input": "Utility-verified active occupancy -1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "input": "Active dwelling occupancy -1.5%",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       }
     ]
   },
   "factorial": {
-    "golden_answer": "Zahodna:Tier II|Vzhodna:Tier III",
+    "golden_answer": "Zahodna:Tier III|Vzhodna:Tier II",
     "reflex_route": {
-      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
+      "answer": "Zahodna:Tier I|Vzhodna:Tier III"
     },
     "judgments": [
       {
@@ -484,13 +423,13 @@
           "L08"
         ],
         "dropped": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier IV",
+          "answer": "Zahodna:Tier II|Vzhodna:Tier III",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier II",
           "results_rescued": [
             "R2"
           ]
@@ -500,18 +439,18 @@
         "id": "S2",
         "kind": "stump",
         "step": "Step2",
-        "name": "CATI vs CAPI unfolding-bracket anchoring inversion under population prior shift (starting_point_anchoring)",
+        "name": "GDPR building-block multi-scale variance change-of-support entitlement deconvolution (support_effect)",
         "precedent": [
-          "L143"
+          "L144"
         ],
         "dropped": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
+          "answer": "Zahodna:Tier II|Vzhodna:Tier III",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier III",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
           "results_rescued": [
             "R3"
           ]
@@ -521,48 +460,27 @@
         "id": "S3",
         "kind": "stump",
         "step": "Step3",
-        "name": "temporary-residency permit class competing-risk early-exit and grace-deferral survival (scheduled_completion_slippage)",
+        "name": "distribution-free rank-2 three-view spectral occupancy deconvolution (nonparametric_three_view_spectral_mixture_deconvolution)",
         "precedent": [
-          "L146"
+          "L08"
         ],
         "dropped": {
-          "answer": "Zahodna:Tier III|Vzhodna:Tier I",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
-          "results_rescued": [
-            "R4"
-          ]
-        }
-      },
-      {
-        "id": "S4",
-        "kind": "stump",
-        "step": "Step4",
-        "name": "municipal utility billing-cutoff unbilled water and heating accrual conservation (observation_window_coverage)",
-        "precedent": [
-          "L140"
-        ],
-        "dropped": {
           "answer": "Zahodna:Tier I|Vzhodna:Tier IV",
-          "results_moved": [
-            "R5"
-          ]
-        },
-        "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
           "results_rescued": [
-            "R5"
+            "R4"
           ]
         }
       },
       {
         "id": "R0",
         "kind": "reflex",
-        "name": "exact primary-key deduplication, ISO/Slovenian date parsing, and exclusion of vineyard/IPPI/library statistical releases",
+        "name": "exact primary-key deduplication, ISO/Slovenian date parsing, SQLite meter join, and exclusion of vineyard/IPPI/library statistical releases",
         "precedent": [
           "R01",
           "R06"
@@ -573,10 +491,9 @@
   "v6_rubric": {
     "recommendation": 15.0,
     "independent_steps": {
-      "Step1": 17.5,
-      "Step2": 17.5,
-      "Step3": 17.5,
-      "Step4": 17.5
+      "Step1": 25.0,
+      "Step2": 25.0,
+      "Step3": 25.0
     },
     "instruction_following": 10.0,
     "pair_estimate": 10.0

@@ -8,19 +8,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 
 FILE_INFO = {
-    "Parliamentary_Resolution_2027_Housing_Equalization.pdf": ("document", "governing_standard", "Parliamentary resolution establishing CY 2027 municipal housing equalization scope, formula, ceiling brackets, and required deliverables"),
-    "statutory_appropriation_bands_2027.json": ("structured", "governing_standard", "Official CY 2027 parliamentary reserve ceiling brackets and NUTS-2 cohesion treasury registry"),
-    "cadastral_dwelling_frame_2027.xlsx": ("spreadsheet", "reference_register", "Certified CY 2027 Slovenian municipal and NUTS-2 cadastral housing stock table"),
-    "e_uprava_signs_of_life_2026.csv": ("spreadsheet", "primary_record", "CY 2026 administrative activity extract by filing channel across Slovenian municipalities"),
-    "field_residency_audits_2024_2025.csv": ("spreadsheet", "panel_or_survey_sample", "CY 2024-2025 field residency verification sample linked to administrative activity indicators"),
-    "housing_entitlement_interviews_2026.tsv": ("spreadsheet", "panel_or_survey_sample", "CY 2026 household housing-support survey responses across telephone and in-person modes"),
-    "tax_verification_calibration_2025.csv": ("spreadsheet", "panel_or_survey_sample", "CY 2025 physical tax-record verification subsample linked to household survey responses"),
-    "slovenia_permit_registry_2024_2026.sqlite": ("database", "second_grain_source", "Longitudinal SQLite database of employer-sponsored temporary residency records and lifecycle events through December 2026"),
-    "utility_occupancy_snapshots_2025_2026.csv": ("spreadsheet", "primary_record", "Year-end municipal service meter summaries for 2025 checked properties and 2026 residential properties"),
-    "municipal_utility_postings_2025_2026.csv": ("spreadsheet", "second_grain_source", "Transaction-grain municipal water settlement and district heating billing ledger for 2025 and 2026"),
+    "Parliamentary_Resolution_2027_Housing_Equalization.pdf": ("document", "governing_standard", "Parliamentary resolution establishing CY 2027 housing equalization scope, accounting identity, grant rule, ceiling brackets, and required deliverables"),
+    "statutory_appropriation_bands_2027.json": ("structured", "governing_standard", "Official CY 2027 parliamentary reserve ceiling brackets, statutory household grant rule, and NUTS-2 cohesion treasury registry"),
+    "cadastral_dwelling_frame_2027.xlsx": ("spreadsheet", "reference_register", "Certified CY 2027 Slovenian regional and NUTS-2 cadastral housing stock table"),
+    "e_uprava_signs_of_life_2026.csv": ("spreadsheet", "primary_record", "CY 2026 administrative activity register extract by filing channel across Slovenian regions"),
+    "field_residency_audits_2024.csv": ("spreadsheet", "panel_or_survey_sample", "CY 2024 field residency verification sample linked to administrative activity indicators"),
+    "field_residency_audits_2025.csv": ("spreadsheet", "panel_or_survey_sample", "CY 2025 field residency verification sample linked to administrative activity indicators"),
+    "household_income_survey_blocks_2026.tsv": ("spreadsheet", "panel_or_survey_sample", "CY 2026 privacy-aggregated residential building-cluster household income survey extract"),
+    "municipal_utility_meters_2026.csv": ("spreadsheet", "primary_record", "CY 2026 annual residential water, district heating, and electricity metering extract"),
+    "municipal_meter_registry_2026.sqlite": ("database", "second_grain_source", "Relational database mapping meter identifiers to residential premises, NUTS-2 regions, and local network operators"),
     "slovenia_vineyard_census_2025.csv": ("spreadsheet", "unused_distractor", "2025 national viticulture and vineyard parcel census across Slovenian wine regions"),
     "industrial_producer_price_index_2024_2026.xlsx": ("spreadsheet", "unused_distractor", "2024-2026 monthly Slovenian industrial producer price indices across NACE Rev. 2 manufacturing divisions"),
-    "public_library_circulation_2025.json": ("structured", "unused_distractor", "2025 annual Slovenian municipal public library registered borrowers, holdings, and loan statistics"),
+    "public_library_circulation_2025.json": ("structured", "unused_distractor", "2025 annual Slovenian public library registered borrowers, holdings, and loan statistics"),
 }
 
 
@@ -44,21 +43,21 @@ def write_metadata():
             "role": role,
             "bytes": os.path.getsize(fpath),
             "sha256": _sha256(fpath),
-            "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=8317 + pack.py)",
+            "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9421 + pack.py)",
             "pull_date": "2026-12-31",
             "license": "CC0-1.0 (synthetic benchmark data)",
             "description": desc,
         })
     meta = {
         "task": "ag_task2",
-        "architecture": "v5",
+        "architecture": "v6",
         "organization": "Statistical Office of Slovenia - Register Transition Directorate (Ljubljana, Slovenia)",
         "currency": "EUR",
         "as_of_date": "2026-12-31",
         "pull_date": "2026-12-31",
-        "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=8317)",
+        "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9421)",
         "license": "CC0-1.0 (synthetic benchmark data)",
-        "stated_inputs": ["420.0", "440.0", "860.0", "205.0", "230.0", "255.0", "418"],
+        "stated_inputs": ["420.0", "440.0", "860.0", "205.0", "235.0", "265.0", "305.0", "35000", "35,000", "1650", "1,650", "418"],
         "file_count": len(files_meta),
         "categories": sorted({f["category"] for f in files_meta}),
         "distractors": [

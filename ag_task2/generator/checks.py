@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Comprehensive post-build audit for ag_task2 v5:
-  - Asserts all 10 semantic forks SF1..SF10 explicitly
-  - Asserts strict unimodality on every continuous data column in target/
+"""Comprehensive post-build audit for ag_task2 v6:
+  - Asserts all 9 semantic forks SF1..SF9 explicitly
+  - Asserts strict unimodality on every continuous data column in target/ (7 columns across 3 steps)
   - Asserts zero em/en dashes across prompt.txt, submission.md, target/ JSON & PDF, and golden/ deliverables
   - Asserts every formula in golden/slovenia_2027_housing_equalization_model.xlsx has a Calc-cached <v> with zero errors
   - Asserts exact reconciliation between figures.json, golden XLSX, and golden JSON manifest
-  - Asserts distractor-deletion invariance across the 3 excluded statistical releases
+  - Asserts distractor-deletion invariance across the 3 excluded Slovenian statistical releases
 """
 import csv
 import json
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 import zipfile
@@ -31,7 +32,6 @@ def _assert_unimodal(vals, name, bins=30):
     arr = np.asarray(vals, dtype=np.float64)
     lo, hi = np.quantile(arr, 0.01), np.quantile(arr, 0.99)
     hist, _ = np.histogram(arr[(arr >= lo) & (arr <= hi)], bins=bins)
-    # Smooth lightly (3-bin moving avg) and count strict interior local maxima > 15% of global peak
     sm = np.convolve(hist.astype(float), [0.25, 0.5, 0.25], mode="same")
     pk = float(sm.max())
     modes = [
@@ -42,7 +42,7 @@ def _assert_unimodal(vals, name, bins=30):
 
 
 def check_all():
-    with tempfile.TemporaryDirectory(prefix="chk_ag2v5_") as tdir:
+    with tempfile.TemporaryDirectory(prefix="chk_ag2v6_") as tdir:
         with zipfile.ZipFile(os.path.join(TASK_DIR, "target.zip"), "r") as zf:
             zf.extractall(tdir)
         _check_with_dir(tdir)
@@ -58,67 +58,61 @@ def _check_with_dir(tdir):
     assert fig["frame_k"]["Vzhodna Slovenija"] == 440.0, "SF1 Vzhodna frame mismatch"
     assert len(fig["municipalities"]) == 16, "SF1 municipality count mismatch"
 
-    # SF2: Exact multiplicative demographic-fiscal formula
+    # SF2: Exact 3-factor multiplicative demographic-fiscal formula
     for t in analysis.TREASURIES:
         tr = fig["treasuries"][t]
-        ek_chk = tr["dwellings_k"] * (tr["primary_share_pct"] / 100.0) * (tr["active_occupancy_pct"] / 100.0) - tr["permit_lapse_k"]
+        ek_chk = tr["dwellings_k"] * (tr["primary_share_pct"] / 100.0) * (tr["active_occupancy_pct"] / 100.0)
         lb_chk = ek_chk * tr["entitlement_eur"] / 1000.0
         assert abs(ek_chk - tr["eligible_households_k"]) < 0.05, f"SF2 eligible mismatch on {t}"
         assert abs(lb_chk - tr["liability_eur_m"]) < 0.05, f"SF2 liability mismatch on {t}"
 
-    # SF3: Left-inclusive ceiling tier assignment & large headroom
-    assert fig["treasuries"]["Zahodna Slovenija"]["tier_code"] == "Tier II", "SF3 Zahodna tier"
-    assert fig["treasuries"]["Vzhodna Slovenija"]["tier_code"] == "Tier III", "SF3 Vzhodna tier"
-    assert fig["stability"]["min_margin_eur_m"] >= 3.0, f"SF3 margin too thin: {fig['stability']}"
+    # SF3: Left-inclusive ceiling tier assignment & wide headroom
+    assert fig["treasuries"]["Zahodna Slovenija"]["tier_code"] == "Tier III", "SF3 Zahodna tier"
+    assert fig["treasuries"]["Vzhodna Slovenija"]["tier_code"] == "Tier II", "SF3 Vzhodna tier"
+    assert fig["stability"]["min_margin_eur_m"] >= 5.0, f"SF3 margin too thin: {fig['stability']}"
 
     # SF4: Exact deduplication counts & mixed date retention
-    d1, d2, d3, d4 = fig["diagnostics"]["S1"], fig["diagnostics"]["S2"], fig["diagnostics"]["S3"], fig["diagnostics"]["S4"]
+    d1, d2, d3 = fig["diagnostics"]["S1"], fig["diagnostics"]["S2"], fig["diagnostics"]["S3"]
     assert d1["aud_dedup_rows"] == 48000 and d1["aud_raw_rows"] > 48000, "SF4 audits"
     assert d1["reg_dedup_rows"] == 100000 and d1["reg_raw_rows"] > 100000, "SF4 signs"
-    assert d2["int_dedup_rows"] == 28000 and d2["int_raw_rows"] > 28000, "SF4 interviews"
-    assert d2["cal_dedup_rows"] == 5000 and d2["cal_raw_rows"] > 5000, "SF4 calibration"
-    assert d4["snap_dedup_rows"] == 40000 and d4["snap_raw_rows"] > 40000, "SF4 snapshots"
-    assert d4["post_dedup_rows"] == 160000 and d4["post_raw_rows"] > 160000, "SF4 postings"
+    assert d2["blocks_dedup_rows"] == 24000 and d2["blocks_raw_rows"] > 24000, "SF4 income blocks"
+    assert d3["meters_dedup_rows"] == 108000 and d3["meters_raw_rows"] > 108000, "SF4 utility meters"
+    assert d3["dwellings_db"] == 36000, "SF4 SQLite dwellings"
 
-    # SF5: Step 1 primary-residence share channel-stratified deconvolution & transfer diagnostic
+    # SF5: Step 1 arm rotation & 2024->2025 transfer MAE
     assert d1["arm_rotation_deg"] > 45.0, "SF5 arm rotation"
-    assert d1["bt25_mae_arm_em_pp"] < 0.5 and d1["bt25_mae_pooled_em_pp"] > 5.0, "SF5 transfer check"
+    assert d1["bt25_mae_arm_em_pp"] < 0.6 and d1["bt25_mae_pooled_em_pp"] > 1.8 and d1["bt25_mae_arm_disc_pp"] > 2.0, "SF5 transfer check"
 
-    # SF6: Step 2 unanchored annual entitlement mode-specific structural inversion
-    assert d2["gamma_cati_full"] > 0.70 and d2["gamma_capi_full"] < 0.20, "SF6 mode anchoring"
-    assert d2["pilot_cv_rmse_ols_eur"] < d2["pilot_cv_rmse_inv_eur"] * 0.6, "SF6 pilot CV trap"
-    assert abs(d2["outer_hi_bias_ols_eur"]) > 100.0 and abs(d2["outer_hi_bias_inv_eur"]) < 25.0, "SF6 outer bias"
+    # SF6: Step 2 multi-scale variance-vs-1/n_b R^2 & normality check
+    for t in analysis.TREASURIES:
+        assert d2["var_vs_inv_n_r2"][t] > 0.99, f"SF6 var_vs_inv_n_r2 low on {t}"
+        assert abs(d2["skew_n4"][t]) < 0.12, f"SF6 unexpected skewness on {t}"
 
-    # SF7: Step 3 competing-risk temporary-permit overcoverage weighted by households_covered=15
-    assert d3["h_early_std_mo"] > 0.025 and d3["h_early_blue_mo"] < 0.005, "SF7 early exit hazards"
-    assert d3["p_grace_by_class"]["EU_BLUE_CARD"] > 0.80, "SF7 blue card grace deferral"
-    assert d3["bt26_mae_surv_k"] < 1.0 and d3["bt26_mae_nom_k"] > 8.0, "SF7 closed 2026 cohort check"
+    # SF7: Step 3 rank-2 SVD singular-value cliff
+    for t in analysis.TREASURIES:
+        assert d3["svd_s2_over_s3"][t] > 3.5, f"SF7 rank-2 SVD cliff weak on {t}"
 
-    # SF8: Step 4 full-year utility-verified active occupancy & exact -1.000 conservation
-    assert abs(d4["cons_slope_water"] + 1.0) < 0.05 and abs(d4["cons_slope_heat"] + 1.0) < 0.05, "SF8 conservation slopes"
-    assert d4["rebuilt_gain"] > 0.008 and d4["agg_gain"] < 0.001, "SF8 CV log-loss trap"
-
-    # SF9: Distractor-deletion invariance (3 excluded Slovenian statistical releases)
+    # SF8: Distractor-deletion invariance across 3 excluded Slovenian releases
     distractors = [
         "slovenia_vineyard_census_2025.csv",
         "industrial_producer_price_index_2024_2026.xlsx",
         "public_library_circulation_2025.json",
     ]
-    with tempfile.TemporaryDirectory(prefix="sf9_ag2v5_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="sf8_ag2v6_") as tmp:
         for fn in os.listdir(tdir):
             if fn not in distractors:
                 shutil.copy2(os.path.join(tdir, fn), os.path.join(tmp, fn))
         res_nodist = analysis.run_full_analysis(tmp)
         for t in analysis.TREASURIES:
-            assert abs(res_nodist["treasuries"][t]["liability_eur_m"] - fig["treasuries"][t]["liability_eur_m"]) < 1e-6, "SF9 distractor leakage"
+            assert abs(res_nodist["treasuries"][t]["liability_eur_m"] - fig["treasuries"][t]["liability_eur_m"]) < 1e-6, "SF8 distractor leakage"
 
-    # SF10: Full 20,736-combination variant stability & all shortcuts miss tiers
-    assert fig["stability"]["total_combinations"] == 20736, "SF10 combo count"
-    assert fig["stability"]["tier_flips"] == 0, f"SF10 flips={fig['stability']['tier_flips']}"
+    # SF9: Full 1,728-combination stability & all 18 shortcut scenarios miss golden tiers
+    assert fig["stability"]["total_combinations"] == 1728, "SF9 combo count"
+    assert fig["stability"]["tier_flips"] == 0, f"SF9 flips={fig['stability']['tier_flips']}"
     for sname, sc in fig["scenarios"].items():
-        assert sc["matches_golden_tiers"] is False, f"SF10 unstumped scenario: {sname}"
+        assert sc["matches_golden_tiers"] is False, f"SF9 unstumped scenario: {sname}"
 
-    # Unimodality audit on continuous shipped columns
+    # Unimodality audit on ALL 7 continuous shipped columns across all 3 steps!
     x1, x2, x3 = [], [], []
     with open(os.path.join(tdir, "e_uprava_signs_of_life_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -129,17 +123,23 @@ def _check_with_dir(tdir):
     _assert_unimodal(x2, "e_uprava.digital_tax_health_index")
     _assert_unimodal(x3, "e_uprava.municipal_service_index")
 
-    rr = []
-    with open(os.path.join(tdir, "housing_entitlement_interviews_2026.tsv"), encoding="utf-8") as f:
+    inc_by_tr = {t: [] for t in analysis.TREASURIES}
+    with open(os.path.join(tdir, "household_income_survey_blocks_2026.tsv"), encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
-            rr.append(float(r["reported_entitlement_eur"]))
-    _assert_unimodal(rr, "interviews.reported_entitlement_eur")
+            inc_by_tr[r["treasury"]].append(float(r["block_mean_equivalized_income_eur"]))
+    for t in analysis.TREASURIES:
+        _assert_unimodal(inc_by_tr[t], f"income_blocks.{t}")
 
-    us = []
-    with open(os.path.join(tdir, "utility_occupancy_snapshots_2025_2026.csv"), encoding="utf-8") as f:
+    conn = sqlite3.connect(os.path.join(tdir, "municipal_meter_registry_2026.sqlite"))
+    mmap = {m: (tr_n, us) for m, tr_n, us in conn.execute("SELECT m.meter_id, d.treasury, m.utility_system FROM meters m JOIN dwellings d ON m.dwelling_id=d.dwelling_id")}
+    conn.close()
+    u_vals = {(t, u): [] for t in analysis.TREASURIES for u in ("WATER_SUPPLY", "DISTRICT_HEATING", "ELECTRIC_GRID")}
+    with open(os.path.join(tdir, "municipal_utility_meters_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            us.append(float(r["utility_posted_index"]))
-    _assert_unimodal(us, "utility_snapshots.utility_posted_index")
+            tr_n, us = mmap[r["meter_id"]]
+            u_vals[(tr_n, us)].append(float(r["annual_utility_index"]))
+    for (t, us), vals in u_vals.items():
+        _assert_unimodal(vals, f"utility_meters.{t}.{us}")
 
     # Zero em/en dashes across prose, PDF, JSON, XLSX
     bad_dash = ("\u2014", "\u2013")
@@ -178,21 +178,21 @@ def _check_with_dir(tdir):
                             assert not cv.startswith(err), f"Excel error at {sn}!{cell.coordinate}: {cv}"
 
     ws1 = wb_v["Equalization Summary"]
-    assert abs(float(ws1["I8"].value) - fig["treasuries"]["Zahodna Slovenija"]["liability_eur_m"]) < 0.02
-    assert abs(float(ws1["I9"].value) - fig["treasuries"]["Vzhodna Slovenija"]["liability_eur_m"]) < 0.02
-    assert ws1["J8"].value == "Tier II" and ws1["J9"].value == "Tier III"
-    assert abs(float(ws1["I10"].value) - fig["national_liability_eur_m"]) < 0.02
+    assert abs(float(ws1["H8"].value) - fig["treasuries"]["Zahodna Slovenija"]["liability_eur_m"]) < 0.02
+    assert abs(float(ws1["H9"].value) - fig["treasuries"]["Vzhodna Slovenija"]["liability_eur_m"]) < 0.02
+    assert ws1["I8"].value == "Tier III" and ws1["I9"].value == "Tier II"
+    assert abs(float(ws1["H10"].value) - fig["national_liability_eur_m"]) < 0.02
     wb_f.close()
     wb_v.close()
 
     with open(os.path.join(gdir, "slovenia_2027_equalization_filing.json"), encoding="utf-8") as f:
         man = json.load(f)
-    assert man["cohesion_treasuries"][0]["assigned_tier_code"] == "Tier II"
-    assert man["cohesion_treasuries"][1]["assigned_tier_code"] == "Tier III"
+    assert man["cohesion_treasuries"][0]["assigned_tier_code"] == "Tier III"
+    assert man["cohesion_treasuries"][1]["assigned_tier_code"] == "Tier II"
     assert abs(man["national_summary"]["projected_liability_eur_m"] - round(fig["national_liability_eur_m"], 2)) < 1e-6
 
     print(
-        f"CHECKS PASS: SF1-SF10 verified, 5 continuous columns strictly unimodal, "
+        f"CHECKS PASS: SF1-SF9 verified, all continuous columns strictly unimodal, "
         f"{n_formulas} Calc-cached formulas with 0 errors, JSON+XLSX reconciled, 0 em/en dashes."
     )
 
