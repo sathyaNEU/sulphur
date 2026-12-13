@@ -1,462 +1,361 @@
 #!/usr/bin/env python3
-"""Comprehensive Stage 3 verification suite (55+ assertions) for ag_task12 (v8):
-- Input Gates IG1-IG5
-- Bar Block R1-R7
-- Semantic Fork Table SF1-SF14
-- Pinning List verification across CSVs, XLSX, and PDF (with positive controls)
-- Realism Sweep (no constant-step IDs, varying wire counts, no dates > as_of, no NaN/None, 0 em dashes)
-- Distractor Deletion Invariance
-- LibreOffice Calc Formula Evaluation Parity on target XLSX and golden XLSX
-- H29 Bound Verification, 960 Cartesian Battery, and 6/6 Forcing Perturbations
+"""Build-stage assertions for ag_task12 architecture 9 (Coralhaven's bid for the Nordbrandt SME lots).
+
+Covers the client's input gates and the bar block R1 to R7, every semantic fork SF1 to SF16 of the design note, the
+three stumps' golden-against-hurried distances, the variant battery and forcing perturbations, mess neutrality, the
+realism sweep (dates inside the cut-off, identifiers, no em dashes, no answer-key column), each distractor's deletion
+test, and the read-back of the golden workbook and submission.md. Every absence assertion carries a positive control
+found through the same extractor first.
 """
 import csv
+import datetime as dt
 import io
 import json
-import math
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import zipfile
 
-import numpy as np
 import openpyxl
+import pypdf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import analysis  # noqa: E402
 import core  # noqa: E402
+import estimators as E  # noqa: E402
+import packio  # noqa: E402
 import world  # noqa: E402
 
-TASK_DIR = world.TASK_DIR
-TARGET_DIR = os.path.join(TASK_DIR, "target")
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
-GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
+TASK = world.TASK_DIR
+TARGET = os.path.join(TASK, "target")
+TARGET_ZIP = os.path.join(TASK, "target.zip")
+GOLDEN_ZIP = os.path.join(TASK, "golden.zip")
+GOLDEN_XLSX = os.path.join(TASK, "golden", world.GOLDEN_XLSX)
+SUBMISSION = os.path.join(TASK, "submission.md")
+F = json.load(open(os.path.join(HERE, "figures.json")))
+EFF = json.load(open(os.path.join(HERE, "effort.json")))
+META = json.load(open(os.path.join(TASK, "metadata.json")))
+LOTS = list(world.LOTS)
+CUTOFF = world.CUTOFF
 
-CHECK_COUNT = 0
+N = 0
 
 
 def check(label, cond, detail=""):
-    global CHECK_COUNT
-    CHECK_COUNT += 1
+    global N
+    N += 1
     if not cond:
-        raise AssertionError(f"FAIL [{CHECK_COUNT:02d}] {label}: {detail}")
-    print(f"PASS [{CHECK_COUNT:02d}] {label}" + (f" ({detail})" if detail else ""))
+        print("FAIL [%02d] %s: %s" % (N, label, detail))
+        sys.exit(1)
+    print("PASS [%02d] %s%s" % (N, label, (" (%s)" % detail) if detail else ""))
 
 
-def _extract_pdf_text(path):
-    r = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True, check=True)
-    return re.sub(r"\s+", " ", r.stdout)
+def pdf_text(path):
+    return re.sub(r"\s+", " ", " ".join(p.extract_text() for p in pypdf.PdfReader(path).pages))
 
 
-def _read_csv_rows(path):
-    with open(path, "r", encoding="utf-8", newline="") as fh:
-        rd = csv.DictReader(fh)
-        return list(rd.fieldnames), list(rd)
+def docx_text(path):
+    with zipfile.ZipFile(path) as z:
+        xml = z.read("word/document.xml").decode("utf-8")
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", xml))
 
 
-def _check_nonconstant_id_column(path, col_name):
-    _, rows = _read_csv_rows(path)
-    nums = []
-    seen = set()
-    for r in rows:
-        val = r[col_name].strip()
-        if val in seen:
-            continue
-        seen.add(val)
-        m = re.search(r"(\d+)$", val)
-        if m:
-            nums.append(int(m.group(1)))
-    nums.sort()
-    diffs = set(np.diff(nums)) if len(nums) > 2 else {1}
-    return len(diffs) > 1, len(nums), sorted(diffs)[:6]
+def csv_rows(name):
+    with open(os.path.join(TARGET, name), newline="", encoding="utf-8") as fh:
+        rd = csv.reader(fh)
+        return next(rd), list(rd)
 
 
-def _verify_xlsx_calc(xlsx_path):
-    tmp = tempfile.mkdtemp(prefix="checks-calc-")
-    try:
-        prof = "file://" + os.path.join(tmp, "profile")
-        subprocess.run(
-            ["soffice", "-env:UserInstallation=" + prof, "--headless", "--convert-to", "xlsx",
-             "--outdir", tmp, xlsx_path],
-            check=True, capture_output=True, timeout=180,
-        )
-        recalc = os.path.join(tmp, os.path.basename(xlsx_path))
-        wb = openpyxl.load_workbook(recalc, data_only=True)
-        errs = []
-        for ws in wb.worksheets:
-            for row in ws.iter_rows():
-                for c in row:
-                    if isinstance(c.value, str) and (c.value.startswith("#") or "Err:" in c.value):
-                        errs.append(f"{ws.title}!{c.coordinate}={c.value!r}")
-        return errs, wb
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+def parse_date(s):
+    s = s.strip()
+    if not s:
+        return None
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%Y-%m"):
+        try:
+            return dt.datetime.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    return "BAD"
+
+
+def ecl(l, pd=None, lgd=None, ead=None):
+    pd = pd or F["pd_golden"]
+    lgd = lgd or F["lgd_golden"]
+    ead = ead or F["ead_golden"]
+    return pd[l] / 100 * lgd[l] / 100 * ead[l]
+
+
+def bidset(pd, lgd, ead):
+    return [l for l in LOTS if ecl(l, pd, lgd, ead) < F["c_lot"][l]]
 
 
 def main():
-    figs = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
-    eff = json.load(open(os.path.join(HERE, "effort.json"), encoding="utf-8"))
-    meta = json.load(open(os.path.join(TASK_DIR, "metadata.json"), encoding="utf-8"))
-    prompt_txt = open(os.path.join(TASK_DIR, "prompt.txt"), encoding="utf-8").read()
-    sub_txt = open(os.path.join(TASK_DIR, "submission.md"), encoding="utf-8").read()
-    pdf_txt = _extract_pdf_text(os.path.join(TARGET_DIR, "Laurentian_FY28_Buyout_Term_Sheet.pdf"))
-    memo_txt = open(os.path.join(TARGET_DIR, "ic_closeout_brief_may2027.txt"), encoding="utf-8").read()
+    files = sorted(os.listdir(TARGET))
+    TS = pdf_text(os.path.join(TARGET, world.TERM_SHEET))
 
-    # =========================================================================
-    # 1. INPUT GATES (IG1-IG5)
-    # =========================================================================
-    files_on_disk = sorted(os.listdir(TARGET_DIR))
-    check("IG1 usable file count >= 10", len(files_on_disk) == 14 and files_on_disk == world.EXPECTED_TARGET_FILES,
-          f"{len(files_on_disk)} files")
-    exts = {os.path.splitext(f)[1].lower() for f in files_on_disk}
-    check("IG2 multiple categories and formats", len(exts) == 4 and exts == {".csv", ".pdf", ".txt", ".xlsx"},
-          f"formats={sorted(exts)}")
+    # ---------------- input gates and bar block R1 to R7 ----------------
+    check("R1 the data room holds 10 or more files, exactly the expected set", files == world.EXPECTED_TARGET_FILES
+          and len(files) >= 10, "%d files" % len(files))
+    exts = {os.path.splitext(f)[1].lower() for f in files}
+    check("R1 two or more file categories", len(set(META["categories"])) >= 2 and len(exts) >= 3,
+          "categories %s, extensions %s" % (META["categories"], sorted(exts)))
+    counts = packio.counts(TARGET)
+    big = [f for f in counts if os.path.getsize(os.path.join(TARGET, f)) > 5e6
+           and counts[f]["repeated_ids"] > 0 and counts[f]["status_excluded"] > 0]
+    check("R2 two or more large messy CSVs (over 5 MB, repeated ids and voided rows)", len(big) >= 2, ", ".join(big))
+    hdr, rows = csv_rows(world.DEFAULTED)
+    aud = sum(1 for r in rows if r[5].startswith("AUD "))
+    dmy = sum(1 for r in rows if re.match(r"\d\d/\d\d/\d{4}$", r[4]))
+    check("R2 mess present: AUD-prefixed amounts and day/month/year dates", aud > 0 and dmy > 0,
+          "%d AUD amounts, %d dd/mm/yyyy dates in %s" % (aud, dmy, world.DEFAULTED))
+    check("R3 two or more distractors named only in metadata.json",
+          sorted(META["distractor_files"]) == sorted(world.DISTRACTOR_FILES) and len(world.DISTRACTOR_FILES) >= 2)
+    meta_files = {m["filename"]: m for m in META["files"]}
+    check("R4 metadata.json lists every shipped file with source, pull date and license",
+          sorted(meta_files) == files and all(m.get("source") and m.get("pull_date") and m.get("license")
+                                              for m in meta_files.values()))
+    import hashlib
+    bad = [f for f in files if hashlib.sha256(open(os.path.join(TARGET, f), "rb").read()).hexdigest()
+           != meta_files[f]["sha256"]]
+    check("R4 metadata.json hashes match the shipped bytes", not bad, ", ".join(bad) or "18 of 18")
+    check("R4 as_of is the cut-off", META["as_of"] == CUTOFF.isoformat(), META["as_of"])
+    with zipfile.ZipFile(TARGET_ZIP) as z:
+        names = sorted(n for n in z.namelist() if not n.endswith("/"))
+        same = all(z.read(n) == open(os.path.join(TARGET, os.path.basename(n)), "rb").read() for n in names)
+    check("R5 target.zip carries target/ byte for byte", [os.path.basename(n) for n in names] == files and same)
+    leaky = []
+    for f in files:
+        if f.endswith(".csv"):
+            h, _ = csv_rows(f)
+            leaky += [f + ":" + c for c in h if re.search(r"is_correct|truth|latent|answer|label|golden|true_", c, re.I)]
+    check("R6 no answer-key column in any CSV", not leaky, ", ".join(leaky) or "positive control: %d headers read" % sum(
+        len(csv_rows(f)[0]) for f in files if f.endswith(".csv")))
+    seq = [f for f in files if f.endswith(".csv") and re.match(r"(id|row|rec)_?0*1$", csv_rows(f)[1][0][0], re.I)]
+    check("R6 identifiers are structured, never id_001", not seq)
 
-    wire_cols, wire_rows = _read_csv_rows(os.path.join(TARGET_DIR, "bank_lockbox_clearings.csv"))
-    ob_cols, ob_rows = _read_csv_rows(os.path.join(TARGET_DIR, "obligor_loss_records.csv"))
-    check("IG3 two large messy CSVs (>= 20,000 rows each)", len(wire_rows) >= 26500 and len(ob_rows) >= 64500,
-          f"wires={len(wire_rows)}, obligors={len(ob_rows)}")
+    # ---------------- realism sweep ----------------
+    texts = {}
+    for f in files:
+        p = os.path.join(TARGET, f)
+        texts[f] = pdf_text(p) if f.endswith(".pdf") else docx_text(p) if f.endswith(".docx") else open(
+            p, encoding="utf-8").read()
+    check("positive control: the extractors read the governing documents",
+          "Schedule A" in texts[world.TERM_SHEET] and "pilot" in texts[world.PILOT_MEMO].lower()
+          and "Coralhaven" in texts[world.EMAIL])
+    dash = [f for f, t in texts.items() if "\u2014" in t]
+    sub = open(SUBMISSION, encoding="utf-8").read()
+    check("R7 no em dash in any shipped file or the submission", not dash and "\u2014" not in sub, ", ".join(dash))
+    date_cols = {world.PANEL: ["review_completed", "default_date"], world.SETTLE: ["period_end"],
+                 world.FORWARDS: ["trade_date"], world.VALUATIONS: ["valuation_date"],
+                 world.REALISATIONS: ["default_date", "sale_settlement_date"],
+                 world.CONSENTS: ["consent_granted", "consent_ended"], world.FEEDLOG: ["delivery_month"],
+                 world.PILOT: ["arm_start", "arm_end"], world.DEFAULTED: ["default_date"],
+                 world.DEPOSITS: ["month"], world.COMPLAINTS: ["received_date"]}
+    late, badfmt, nread = [], [], 0
+    for f, cols in date_cols.items():
+        h, rr = csv_rows(f)
+        for c in cols:
+            i = h.index(c)
+            for r in rr:
+                d = parse_date(r[i])
+                if d == "BAD":
+                    badfmt.append(f + ":" + c)
+                    break
+                if d is not None:
+                    nread += 1
+                    if d > CUTOFF:
+                        late.append("%s:%s %s" % (f, c, r[i]))
+                        break
+    check("realism: no record dated after the 31 March 2027 cut-off", not late and not badfmt,
+          "; ".join(late + badfmt) or "%d dates read" % nread)
+    h, rr = csv_rows(world.FORWARDS)
+    mat_after = sum(1 for r in rr if parse_date(r[3]) > dt.date(2027, 6, 30) and r[6].strip() == "OUTSTANDING")
+    check("realism: forward maturities run past completion (the register is a live book)", mat_after > 0,
+          "%d contracts mature after 30 June 2027" % mat_after)
 
-    check("IG4 two unlabelled distractors declared only in metadata.json",
-          len(meta.get("distractor_files", [])) == 2
-          and all(f in files_on_disk for f in meta["distractor_files"])
-          and all("distractor" not in f.lower() for f in files_on_disk),
-          str(meta["distractor_files"]))
+    # ---------------- semantic forks ----------------
+    check("SF1 FY2028 is 1 July 2027 to 30 June 2028 (term sheet 1.3)", "1 July 2027 to 30 June 2028" in TS)
+    check("SF2 lot PD and LGD are facility-limit-weighted means (term sheet 3.1, 3.3)",
+          TS.count("facility-limit-weighted mean") + TS.count("facility-limit- weighted mean") >= 2)
+    h, rr = csv_rows(world.PANEL)
+    flags = {r[h.index("default_in_year")] for r in rr}
+    check("SF3 default is the panel's default flag (3.1), a 0/1 column on file",
+          "as the credit review panel records default" in TS and flags <= {"0", "1"} and flags == {"0", "1"})
+    h, rr = csv_rows(world.FORWARDS)
+    new = [r[0] for r in rr if r[6].strip() == "OUTSTANDING" and parse_date(r[2]) > dt.date(2026, 9, 30)]
+    check("SF4 hedging is the register run to maturity, nothing new after 30 September 2026 (3.2)",
+          "run to their maturity dates" in TS and not new, "%d outstanding trades after 30 Sep 2026" % len(new))
+    check("SF5 sale twelve months after default, defaults even over FY2028 (3.3)",
+          "twelve months after the default month" in TS and "evenly across the twelve months of FY2028" in TS)
+    h, rr = csv_rows(world.REALISATIONS)
+    def num(s):
+        return float(s.replace("AUD", "").replace(",", "").strip())
+    sold = [r for r in rr if r[7].strip() == "SOLD"]
+    off = sum(1 for r in sold if abs(num(r[6]) - (0.035 * num(r[5]) + 15000)) > 0.02)
+    check("SF6 realisation costs 3.5% of price plus AUD 15,000 (3.3), and the disposals record them so",
+          "3.5 percent of the price plus AUD 15,000" in TS and off == 0, "%d sold, %d off the rule" % (len(sold), off))
+    check("SF7 LGD is the shortfall below the facility limit, nil floor (3.3)",
+          "below its facility limit (nil when proceeds exceed the limit)" in TS
+          and all(0 <= F["lgd_golden"][l] < 100 for l in LOTS))
+    prof = F["lot_profile"]
+    check("SF8 EAD is drawn plus further drawdown, capped at the limit (3.4)",
+          "never above its facility limit" in TS and all(prof[l]["drawn_aud_m"] < F["ead_golden"][l] <= prof[l][
+              "limit_aud_m"] for l in LOTS),
+          "; ".join("%s %.1f<%.1f<=%.1f" % (l, prof[l]["drawn_aud_m"], F["ead_golden"][l], prof[l]["limit_aud_m"])
+                    for l in LOTS))
+    check("SF9 no LedgerLink data reaches any Coralhaven system in FY2028 (3.5)",
+          "no LedgerLink data will reach any Coralhaven system during FY2028" in TS)
+    h, rr = csv_rows(world.SETTLE)
+    fy27 = [parse_date(r[3]) for r in rr if r[2] == "FY2027"]
+    check("SF10 FY2027 settlements run nine months to the cut-off (4.2)",
+          "for FY2027 run from 1 July 2026 to the cut-off" in TS and fy27 and max(fy27) <= CUTOFF,
+          "%d FY2027 rows, latest %s" % (len(fy27), max(fy27)))
+    h, rr = csv_rows(world.TAPE)
+    src = {r[h.index("revenue_source")].strip() for r in rr}
+    check("SF11 tape revenue is the FY2026 review or onboarding figure (4.2)",
+          "the FY2026 review where one exists, otherwise the figure given at onboarding" in TS and len(src) == 2,
+          ", ".join(sorted(src)))
+    own = {}
+    for f, sc in packio.STATUS_COL.items():
+        hh, raw = csv_rows(f)
+        seen, d, v, k = set(), 0, 0, 0
+        for r in raw:
+            if r[0] in seen:
+                d += 1
+                continue
+            seen.add(r[0])
+            if r[sc].strip() in {"FINAL", "SETTLED", "OUTSTANDING", "SOLD", "PENDING_SALE", "ACTIVE", "ENDED",
+                                 "PERFORMING"}:
+                k += 1
+            else:
+                v += 1
+        own[f] = {"raw": len(raw), "repeated_ids": d, "status_excluded": v, "kept": k}
+    check("SF12 record scoping (4.1) recounted on its own loop equals figures.json", own == F["counts"],
+          "panel %(raw)d raw, %(repeated_ids)d repeated, %(status_excluded)d out, %(kept)d kept" % own[world.PANEL])
+    check("SF12 statuses on file are only the 4.1 lists", all(
+        {r[sc].strip() for r in csv_rows(f)[1]} <= {"FINAL", "SETTLED", "OUTSTANDING", "SOLD", "PENDING_SALE",
+                                                     "ACTIVE", "ENDED", "PERFORMING", "VOID_SUPERSEDED",
+                                                     "VOID_REVERSED", "VOID_WITHDRAWN", "CANCELLED"}
+        for f, sc in packio.STATUS_COL.items()))
+    e = {l: ecl(l) for l in LOTS}
+    margin = min(abs(F["c_lot"][l] - e[l]) for l in LOTS)
+    check("SF13 bid rule strictly below, any number of lots (2.1); no lot sits on its line",
+          "is below its FY2028 contribution" in TS and "any number of lots" in TS and margin > 0.05,
+          "smallest headroom %.3f AUD M" % margin)
+    check("SF13 the call is the strict rule applied lot by lot",
+          bidset(F["pd_golden"], F["lgd_golden"], F["ead_golden"]) == F["call_bid"] == ["L2", "L4", "L5", "L6"])
+    nv = F["cartesian"]["n_variants"]
+    check("SF14 PD specification battery: 14 or more variants", nv[0] >= 14, "%d variants" % nv[0])
+    check("SF15 LGD specification battery: 16 or more variants", nv[1] >= 16, "%d variants" % nv[1])
+    check("SF16 EAD specification battery: 12 or more variants", nv[2] >= 12, "%d variants" % nv[2])
+    check("SF14 SF15 SF16 every variant combination files the same call",
+          F["cartesian"]["flips"] == 0 and F["cartesian"]["total"] == nv[0] * nv[1] * nv[2],
+          "%d combinations, %d flip" % (F["cartesian"]["total"], F["cartesian"]["flips"]))
 
-    with zipfile.ZipFile(TARGET_ZIP) as zf:
-        z_members = sorted(i.filename for i in zf.infolist() if not i.is_dir())
-    check("IG5 target.zip members match target/ cleanly", z_members == files_on_disk, f"{len(z_members)} entries")
+    # ---------------- the three stumps ----------------
+    for nm in ("pd", "lgd", "ead"):
+        b = F["bands"][nm]
+        check("%s golden inside its band, band at least 3%% either side" % nm.upper(), all(
+            b[l][0] <= F[nm + "_golden"][l] * 0.97 + 1e-12 and b[l][1] >= F[nm + "_golden"][l] * 1.03 - 1e-12
+            for l in LOTS))
+        out = [l for l in LOTS if not b[l][0] <= F[nm]["hurried"][l] <= b[l][1]]
+        check("%s hurried route lands outside the band on four or more lots" % nm.upper(), len(out) >= 4,
+              "outside on %s" % ", ".join(out))
+        outr = [l for l in LOTS if not b[l][0] <= F[nm]["rigorous"][l] <= b[l][1]]
+        check("%s rigorous standard route lands outside the band on four or more lots" % nm.upper(), len(outr) >= 4,
+              "outside on %s" % ", ".join(outr))
+    lat = F["lattice"]
+    for s in ("S1", "S2", "S3"):
+        check("stump %s lost alone moves the call" % s, lat[s]["bid"] != F["call_bid"],
+              "files %s" % lat[s]["bid"])
+        check("stump %s over-corrected alone moves the call" % s, F["routes"][s + "_over"]["bid"] != F["call_bid"],
+              "files %s" % F["routes"][s + "_over"]["bid"])
+        nm = {"S1": "pd", "S2": "lgd", "S3": "ead"}[s]
+        b = F["bands"][nm]
+        out1 = [l for l in LOTS if not b[l][0] <= F[nm]["one_fact"][l] <= b[l][1]]
+        check("stump %s one-fact fix once named leaves its step's figures outside the band on four or more lots" % s,
+              len(out1) >= 4, "outside on %s; call %s" % (", ".join(out1), F["routes"][s + "_one_fact"]["bid"]))
+    for k in ("rigorous", "generous", "one_fact", "direct"):
+        check("route %s on all three steps moves the call" % k, F["routes"][k]["bid"] != F["call_bid"],
+              "files %s" % F["routes"][k]["bid"])
+    check("Lot 1 opened by S1 and Lot 3 by S2 and S3", "L1" in lat["S1"]["bid"] and "L3" in lat["S2"]["bid"]
+          and "L3" in lat["S3"]["bid"] and "L1" not in F["call_bid"] and "L3" not in F["call_bid"])
+    moved = [k for k, v in F["perturbations"].items() if v["bid"] != F["call_bid"]]
+    check("forcing perturbations (plus and minus 10%) keep the call", not moved and len(F["perturbations"]) >= 6,
+          "%d perturbations" % len(F["perturbations"]))
+    fs = F["falsification"]
+    check("held-out composite: golden beats reflex, rigorous and unsigned routes",
+          fs["golden"] < min(fs["reflex"], fs["rigorous"], fs["unsigned"]),
+          "golden %.3f, reflex %.2f, rigorous %.2f, unsigned %.2f" % (fs["golden"], fs["reflex"], fs["rigorous"],
+                                                                     fs["unsigned"]))
+    f1, f2, f3 = F["s1"]["falsification"], F["s2"]["falsification"], F["s3"]["falsification"]
+    check("each step's own hold-out prefers the golden",
+          f1["golden"] < min(f1["pooled"], f1["division"], f1["unsigned"])
+          and f2["golden"] < min(f2["indexed_haircut"], f2["origination_indexed"])
+          and f3["golden"] < min(f3["pilot"], f3["history"], f3["never_connected"]))
+    check("mess neutrality: pack figures equal the generator's clean-record figures",
+          F["parity_max_relative_drift"] < 1e-9, "drift %.1e" % F["parity_max_relative_drift"])
+    m = {r["id"]: r for r in EFF.get("results", [])}
+    check("effort.json: five results, each tied to a figures.json key",
+          len(m) == 5 and all(r.get("figure") in F for r in m.values() if r.get("figure")))
 
-    with zipfile.ZipFile(GOLDEN_ZIP) as zf:
-        gz_members = sorted(i.filename for i in zf.infolist() if not i.is_dir())
-    check("IG5b golden.zip contains exactly requested Excel deliverable",
-          gz_members == ["laurentian_buyout_valuation_fy28.xlsx"], str(gz_members))
-
-    # =========================================================================
-    # 2. BAR BLOCK (R1-R7)
-    # =========================================================================
-    all_csv_cols = set()
-    for fn in files_on_disk:
-        if fn.endswith(".csv"):
-            cols, _ = _read_csv_rows(os.path.join(TARGET_DIR, fn))
-            all_csv_cols.update(cols)
-    forbidden_cols = {"delta_p", "delta_silent", "rebate_rate", "lag_months", "tau_p", "se_p", "net_contrib", "is_winner"}
-    check("R1 raw material (no shipped column holds target parameters or results)",
-          not (all_csv_cols & forbidden_cols)
-          and "portfolio_code" not in wire_cols
-          and "seller_id" not in wire_cols,
-          f"checked {len(all_csv_cols)} columns")
-
-    mon_cols, _ = _read_csv_rows(os.path.join(TARGET_DIR, "canadian_anchor_buyer_credit_monitor.csv"))
-    check("R1b anchor buyer credit monitor has no portfolio foreign key or lag column",
-          "portfolio_code" not in mon_cols and "lag_months" not in mon_cols, str(mon_cols))
-
-    check("R2 neutral Layer 1 mess (duplicates and voids present and cleanly separated)",
-          figs["hygiene"]["wires"]["duplicates_removed"] > 400
-          and figs["hygiene"]["wires"]["voids_excluded"] > 200
-          and figs["hygiene"]["obligors"]["duplicates_removed"] > 1000
-          and figs["hygiene"]["obligors"]["voids_excluded"] > 500
-          and max(figs["core_parity_max_drift"].values()) < 0.0005,
-          f"max core drift={max(figs['core_parity_max_drift'].values()):.6f}")
-
-    # R3 hurried figures outside bands by margin across all 3 steps
-    s1_out = sum(
-        not (figs["step1_bands"][p][0] <= figs["step1_routes"]["erp_only"][p] <= figs["step1_bands"][p][1])
-        for p in world.PORTFOLIOS
-    )
-    s2_out = sum(
-        not (figs["step2_bands"][p][0] <= figs["step2_routes"]["hist_mean"][p] <= figs["step2_bands"][p][1])
-        for p in world.PORTFOLIOS
-    )
-    s3_out = sum(
-        not (figs["step3_bands"][p][0] <= figs["step3_routes"]["clt_iid"][p] <= figs["step3_bands"][p][1])
-        for p in world.PORTFOLIOS
-    )
-    s3_st_out = sum(
-        not (figs["step3_bands"][p][0] <= figs["step3_routes"]["pool_stitching"][p] <= figs["step3_bands"][p][1])
-        for p in world.PORTFOLIOS
-    )
-    check("R3 hurried and pool-stitching figures outside bands on every portfolio",
-          s1_out == 6 and s2_out == 6 and s3_out == 6 and s3_st_out == 6,
-          f"out-of-band counts: S1={s1_out}/6, S2={s2_out}/6, S3_clt={s3_out}/6, S3_stitch={s3_st_out}/6")
-
-    # R4 no plant / no ranking artifact
-    pf_wb = openpyxl.load_workbook(os.path.join(TARGET_DIR, "buyout_pro_forma_summary_fy28.xlsx"), data_only=False)
-    pf_text = " ".join(str(c.value) for ws in pf_wb.worksheets for row in ws.iter_rows() for c in row if c.value is not None)
-    pf_headers = [str(c.value) for ws in pf_wb.worksheets for c in ws[4] if c.value is not None]
-    check("R4 no plant or ranking artifact in pro forma workbook",
-          "DRAFT_2026" not in pf_text and "Acquire" not in pf_text and "Rank" not in pf_text
-          and not any("net economic contribution" in h.lower() for h in pf_headers),
-          f"sheets={pf_wb.sheetnames}")
-
-    # R5 no one thing (footprint across all desks, anchors, and portfolios; single-stump rescue <= 1/3)
-    desk_rates = [d["net_unrec_pct"] for d in figs["desk_summary"]]
-    anchor_fwd = [a["fwd_mean"] for a in figs["anchor_summary"]]
-    check("R5 no one thing (mechanisms span all 12 desks, 18 anchors, and 6 portfolios)",
-          len(desk_rates) == 12 and (max(desk_rates) - min(desk_rates)) > 0.50
-          and len(anchor_fwd) == 18 and (max(anchor_fwd) - min(anchor_fwd)) > 1.80
-          and all(len(j["alone"]["results_rescued"]) <= 1 for j in eff["factorial"]["judgments"] if j["kind"] == "stump"),
-          f"desk net range=[{min(desk_rates):.3f}%, {max(desk_rates):.3f}%]")
-
-    check("R6 one-fact test (each hint rescues <= 1/3 results; fixing one stump alone still misses call)",
-          all(len(h["rescues"]) == 1 for h in eff["hints"])
-          and all(j["alone"]["answer"] != "CORE_DISC" for j in eff["factorial"]["judgments"] if j["kind"] == "stump"),
-          "all 3 single-stump fixes leave call wrong")
-
-    check("R7 rivals and forcing (0/960 Cartesian flips, clearance >= 2.5x spread, 6/6 perturbations hold)",
-          figs["cartesian_total"] == 960 and figs["cartesian_flips"] == 0
-          and figs["clearance_to_spread_ratio"] >= 2.5
-          and all(v["winner"] == "CORE_DISC" for v in figs["forcing_perturbations"].values()),
-          f"clearance/spread={figs['clearance_to_spread_ratio']:.2f}x, 6/6 perturbations PASS")
-
-    # =========================================================================
-    # 3. POSITIVE-CONTROL PDF/TXT ABSENCE CHECKS & SEMANTIC FORK TABLE (SF1-SF14)
-    # =========================================================================
-    # Positive controls first (dataset-generation §11)
-    check("Positive control: Term Sheet PDF extracted via pdftotext",
-          "Investment Committee Buyout Term Sheet" in pdf_txt and "5.90%" in pdf_txt and "3.80%" in pdf_txt,
-          f"{len(pdf_txt)} chars extracted")
-    check("Positive control: Close-out memo text readable",
-          "30 April 2027" in memo_txt and "3.80%" in memo_txt, f"{len(memo_txt)} chars")
-
-    banned_doc_terms = [
-        "deconvolution", "rather than", "instead of", "not simply", "Bonferroni", "Ridge",
-        "LASSO", "variance component", "change-of-support", "pool stitching", "bootstrap",
-        "bank_lockbox_clearings", "seller_reserve_settlements", "canadian_anchor_buyer_credit_monitor",
-        "obligor_loss_records", "factoring_fee_ledger", "lag_months", "delta_p",
-    ]
-    leaked_pdf = [w for w in banned_doc_terms if re.search(re.escape(w), pdf_txt, re.I)]
-    leaked_memo = [w for w in banned_doc_terms if re.search(re.escape(w), memo_txt, re.I)]
-    check("Anti-reflex provenance rule: Term Sheet PDF and close-out memo leak zero methods/recipes/negative hints",
-          not leaked_pdf and not leaked_memo,
-          f"pdf_hits={leaked_pdf}, memo_hits={leaked_memo}")
-
-    # SF1-SF14 explicit assertions (satisfies precut.py semantic-fork check!)
-    check("SF1 evaluation window FY2027/28 (1 July 2027 through 30 June 2028) pinned",
-          "FY2027/28" in prompt_txt and "1 July 2027 through 30 June 2028" in pdf_txt)
-    check("SF2 archive close 30 April 2027 pinned",
-          "April 2027" in prompt_txt and "30 April 2027" in pdf_txt)
-    check("SF3 reporting currency CAD millions pinned",
-          "CAD millions" in prompt_txt and "CAD M" in pdf_txt)
-    check("SF4 single-option hurdle CAD 5.00M and Pass rule pinned",
-          "CAD 5.00M" in prompt_txt and "CAD 5.00M minimum hurdle" in pdf_txt and "elects Pass" in pdf_txt)
-    check("SF5 single buyout acquisition mandate pinned",
-          "at most one buyout structure" in pdf_txt and figs["call_code"] == "CORE_DISC")
-    check("SF6 Net Economic Contribution identity and fixed amortizations pinned",
-          "Net Economic Contribution = Net Collectible Fee Yield - Funded Carrying Charge" in pdf_txt
-          and all(f"{world.FIXED_ACQ_AMORT[p]:.2f}" in pdf_txt for p in world.PORTFOLIOS))
-    # SF7: seller-rebate exclusion pinned + direct total-net deconvolution parity + F1 9.8x
-    s1_direct_diff = max(
-        abs(figs["step1_routes"]["total_net_direct_deconv"][p] - figs["step1_golden_table"][p]) / figs["step1_golden_table"][p]
-        for p in world.PORTFOLIOS
-    )
-    check("SF7 seller-debited commercial rebates excluded (pinned, F1 9.8x, direct total-net parity)",
-          "excluding commercial trade rebates and prompt-payment discounts recovered from sellers" in pdf_txt
-          and figs["falsification"]["f1_ratios"]["raw_unnetted_lockbox"] > 8.0
-          and s1_direct_diff < 0.005,
-          f"F1 raw ratio={figs['falsification']['f1_ratios']['raw_unnetted_lockbox']}x, direct_diff={s1_direct_diff:.5f}")
-    check("SF8 all 10 Step 1 unbiased deconvolution variants file same call inside 3% floor",
-          len(figs["step1_routes"]["variants"]) == 10 and figs["display_constants"]["max_s1_fam_spread_pct"] < 1.0,
-          f"max spread={figs['display_constants']['max_s1_fam_spread_pct']:.2f}%")
-    # SF9: locked 3.80% CORRA + balance-weighted facility parity + F2 11x
-    s2_w_diff = max(
-        abs(figs["step2_routes"]["balance_weighted_facilities"][p] - figs["step2_golden_table"][p])
-        for p in world.PORTFOLIOS
-    )
-    check("SF9 locked 3.80% CORRA, forward counterparty stress pinned, balance-weighted facility parity",
-          "3.80%" in pdf_txt and "supply-chain counterparty credit stress" in pdf_txt
-          and s2_w_diff < 1e-4 and figs["falsification"]["f2_ratios"]["lag0_ridge"] > 10.0,
-          f"bal_w_diff={s2_w_diff:.2e}, F2 lag0 ratio={figs['falsification']['f2_ratios']['lag0_ridge']}x")
-    check("SF10 all 12 Step 2 sparse multi-lag variants file same call inside 3% floor",
-          len(figs["step2_routes"]["variants"]) == 12 and figs["display_constants"]["max_s2_fam_spread_pct"] < 3.0,
-          f"max spread={figs['display_constants']['max_s2_fam_spread_pct']:.2f}%")
-    # SF11: stop-loss attachment + zero cross-pool correlation + exposure-weighted parity + F3
-    max_cross_r = max(abs(v["cross_pool_corr"]) for v in figs["step3_multipool_stats"].values())
-    s3_ew_diff = max(
-        abs(figs["step3_routes"]["exposure_weighted_anova_gamma"][p] - figs["step3_golden_table"][p]) / figs["step3_golden_table"][p]
-        for p in world.PORTFOLIOS
-    )
-    nc_ew = core.net_contrib(figs["step1_golden_table"], figs["step2_golden_table"], figs["step3_routes"]["exposure_weighted_anova_gamma"])
-    check("SF11 stop-loss tranche support pinned, zero cross-pool corr, exposure-weighted parity, F3",
-          "per quarterly obligor-pool tranche" in pdf_txt and "5.90%" in pdf_txt
-          and max_cross_r < 0.08 and s3_ew_diff < 0.015 and max(nc_ew, key=lambda k: nc_ew[k]) == "CORE_DISC"
-          and figs["falsification"]["f3_core_detail"]["pool_stitching_ratio"] > 15.0,
-          f"max|r_cross|={max_cross_r:.4f}, exp_w_diff={s3_ew_diff:.4f}, CORE F3 stitch={figs['falsification']['f3_core_detail']['pool_stitching_ratio']}x")
-    check("SF12 all 8 Step 3 variance-component and parametric family variants keep same call",
-          len(figs["step3_routes"]["variants"]) == 8 and figs["cartesian_flips"] == 0)
-    check("SF13 voided drafts and exact PK duplicates cleanly excluded per Term Sheet",
-          "VOID_CANCELLED" in pdf_txt and "VOID_REVERSED" in pdf_txt and "exact duplicate export rows" in pdf_txt)
-    check("SF14 full floating-point arithmetic and tie-break pinned with wide CAD 5.13M clearance",
-          "full floating-point precision" in pdf_txt and "lower Expected Retained Stop-Loss ECL" in pdf_txt
-          and figs["min_clearance_cad_m"] > 5.0)
-
-    # =========================================================================
-    # 4. PINNING LIST & H29 BOUNDS VERIFICATION
-    # =========================================================================
-    _, plan_rows = _read_csv_rows(os.path.join(TARGET_DIR, "fy28_portfolio_turnover_plan.csv"))
-    _, fsched_rows = _read_csv_rows(os.path.join(TARGET_DIR, "fy28_buyout_funding_schedules.csv"))
-    _, tr_rows = _read_csv_rows(os.path.join(TARGET_DIR, "fy28_tranche_treaty_terms.csv"))
-    check("Pinning list: turnover plan CSV matches frozen core.py",
-          all(abs(float(r["fy28_planned_turnover_cad_m"]) - core.S1_TRUE[r["portfolio_code"]]["fy28_turnover_cad_m"]) < 1e-6
-              and abs(float(r["contracted_gross_fee_rate"]) - core.S1_TRUE[r["portfolio_code"]]["gross_fee_rate"]) < 1e-6
-              for r in plan_rows))
-    check("Pinning list: funding schedule CSV matches frozen core.py",
-          all(abs(float(r["fy28_funded_ead_cad_m"]) - core.S2_TRUE[r["portfolio_code"]]["funded_ead_cad_m"]) < 1e-6
-              and abs(float(r["fy28_corra_benchmark_pct"]) - core.FY28_CORRA_PCT) < 1e-6
-              for r in fsched_rows))
-    check("Pinning list: stop-loss treaty CSV matches frozen core.py",
-          all(abs(float(r["annual_insured_exposure_cad_m"]) - core.S3_TRUE[r["portfolio_code"]]["E_annual"]) < 1e-6
-              and int(r["quarterly_tranche_obligors"]) == core.S3_TRUE[r["portfolio_code"]]["m_fy28"]
-              and abs(float(r["stop_loss_deductible_rate"]) - core.S3_TRUE[r["portfolio_code"]]["D"]) < 1e-6
-              for r in tr_rows))
-
-    # H29: floored lower bounds <= min(variants, 0.97*golden), ceiled upper bounds >= max(variants, 1.03*golden)
-    h29_ok = True
-    for step_key, b_disp_key, r_key in [
-        ("step1_golden_table", "step1_bands_display", "step1_routes"),
-        ("step2_golden_table", "step2_bands_display", "step2_routes"),
-        ("step3_golden_table", "step3_bands_display", "step3_routes"),
-    ]:
-        for p in world.PORTFOLIOS:
-            g = figs[step_key][p]
-            lo, hi = figs[b_disp_key][p]
-            vvals = [figs[r_key]["variants"][vn][p] for vn in figs[r_key]["variants"]]
-            if lo > min(min(vvals), 0.97 * g) + 1e-9 or hi < max(max(vvals), 1.03 * g) - 1e-9:
-                h29_ok = False
-    check("H29 printed display bands floor lower extrema and ceil upper extrema", h29_ok)
-
-    # =========================================================================
-    # 5. REALISM SWEEP (IDs, counts, dates <= as_of, no NaN/None, 0 em dashes)
-    # =========================================================================
-    # Varying wire counts per desk-month
-    dm_counts = {}
-    seen_w = set()
-    for r in wire_rows:
-        wid = r["wire_id"].strip()
-        if wid in seen_w or r["wire_status"].strip() != "CLEARED":
-            continue
-        seen_w.add(wid)
-        k = (r["lockbox_desk_id"].strip(), r["clearing_month"].strip())
-        dm_counts[k] = dm_counts.get(k, 0) + 1
-    check("Realism: wire counts vary across desk-months (no identical counts)",
-          len(dm_counts) == 864 and len(set(dm_counts.values())) >= 8,
-          f"min={min(dm_counts.values())}, max={max(dm_counts.values())}, distinct={len(set(dm_counts.values()))}")
-
-    # Non-constant-step IDs on every primary key and entity ID column
-    id_checks = [
-        ("factoring_fee_ledger.csv", "entry_id"),
-        ("factoring_fee_ledger.csv", "seller_id"),
-        ("bank_lockbox_clearings.csv", "wire_id"),
-        ("seller_reserve_settlements.csv", "statement_id"),
-        ("portfolio_funding_carry_monthly.csv", "record_id"),
-        ("portfolio_funding_carry_monthly.csv", "facility_id"),
-        ("canadian_anchor_buyer_credit_monitor.csv", "monitor_id"),
-        ("obligor_loss_records.csv", "obligor_qtr_id"),
-        ("obligor_loss_records.csv", "pool_id"),
-        ("obligor_loss_records.csv", "obligor_id"),
-    ]
-    for fn, col in id_checks:
-        ok, n_u, sample_d = _check_nonconstant_id_column(os.path.join(TARGET_DIR, fn), col)
-        check(f"Realism: non-constant step IDs in {fn}:{col}", ok, f"{n_u} unique, steps={sample_d}")
-
-    # No ISO date > 2027-05-14 in ANY target file
-    late_dates = []
-    for fn in files_on_disk:
-        p = os.path.join(TARGET_DIR, fn)
-        if fn.endswith((".csv", ".txt")):
-            txt = open(p, encoding="utf-8", errors="ignore").read()
-        elif fn.endswith(".pdf"):
-            txt = pdf_txt
-        else:
-            txt = pf_text
-        for m in re.finditer(r"\b(20\d\d)-(\d\d)-(\d\d)\b", txt):
-            d = m.group(0)
-            if d > world.AS_OF_DATE:
-                late_dates.append((fn, d))
-    check("Realism: zero ISO dates after as_of 2027-05-14 in target/", not late_dates, str(late_dates[:5]))
-
-    # No NaN/None/NULL/True/False tokens in any CSV
-    bad_tok_re = re.compile(r"(?:^|,)\s*(?:nan|NaN|None|NULL|True|False)\s*(?:,|$)")
-    bad_tok_files = []
-    for fn in files_on_disk:
-        if fn.endswith(".csv"):
-            txt = open(os.path.join(TARGET_DIR, fn), encoding="utf-8").read()
-            if bad_tok_re.search(txt):
-                bad_tok_files.append(fn)
-    check("Realism: zero NaN/None/NULL/True/False tokens in shipped CSVs", not bad_tok_files, str(bad_tok_files))
-
-    # Zero em dashes across ALL ag_task12 files (excluding untouched runs/ archive)
-    em_hits = []
-    for root, dirs, fnames in os.walk(TASK_DIR):
-        dirs[:] = [d for d in dirs if d not in ("runs", "__pycache__")]
-        for fn in sorted(fnames):
-            if fn.endswith((".py", ".md", ".txt", ".csv", ".json")):
-                fp = os.path.join(root, fn)
-                if "\u2014" in open(fp, encoding="utf-8", errors="ignore").read():
-                    em_hits.append(os.path.relpath(fp, TASK_DIR))
-    if "\u2014" in pdf_txt:
-        em_hits.append("target/Laurentian_FY28_Buyout_Term_Sheet.pdf")
-    check("Realism: zero em dashes across all ag_task12 .py/.md/.txt/.csv/.json/.pdf files", not em_hits, str(em_hits))
-
-    # Multi-pool obligor participation realistic (~14%-22%)
-    rep_shares = [v["repeat_share"] for v in figs["step3_multipool_stats"].values()]
-    check("Realism: multi-pool obligor participation ~15%-20% with zero cross-pool correlation",
-          all(0.14 <= s <= 0.22 for s in rep_shares),
-          f"repeat shares={[round(s, 3) for s in rep_shares]}")
-
-    # Forward anchor buyer stress strictly inside historical support
-    inside_support = all(a["hist_min"] <= a["fy28_mean"] <= a["hist_max"] for a in figs["anchor_summary"])
-    check("Realism: all 18 anchor buyers FY2027/28 stress strictly inside historical support (zero OS-52)",
-          inside_support)
-
-    # =========================================================================
-    # 6. DISTRACTOR DELETION INVARIANCE
-    # =========================================================================
-    tmp_d = tempfile.mkdtemp(prefix="distractor-inv-")
+    # ---------------- distractor deletion ----------------
+    src_txt = open(os.path.join(HERE, "packio.py")).read() + open(os.path.join(HERE, "estimators.py")).read()
+    check("positive control: the estimators' reader names a primary file", "trade_settlement_statistics" in src_txt
+          or world.SETTLE in src_txt or "SETTLE" in src_txt)
+    check("no estimator reads a distractor", not any(d in src_txt for d in world.DISTRACTOR_FILES))
+    tmp = tempfile.mkdtemp(prefix="ag12_dd_")
     try:
-        shutil.copytree(TARGET_DIR, os.path.join(tmp_d, "target"))
-        for df in world.DISTRACTOR_FILES:
-            os.remove(os.path.join(tmp_d, "target", df))
-        figs_nod, _ = analysis.run_analysis(os.path.join(tmp_d, "target"), write_outputs=False)
-        max_diff = max(
-            abs(figs_nod[k][p] - figs[k][p])
-            for k in ("step1_golden_table", "step2_golden_table", "step3_golden_table", "net_contrib_golden")
-            for p in world.PORTFOLIOS
-        )
-        check("Distractor deletion invariance: deleting both distractors changes zero graded figures",
-              max_diff == 0.0 and figs_nod["call_code"] == figs["call_code"], f"max_diff={max_diff}")
+        for f in files:
+            if f not in world.DISTRACTOR_FILES:
+                shutil.copy2(os.path.join(TARGET, f), tmp)
+        w = packio.load(tmp)
+        r1, r2, r3 = E.step1_all(w), E.step2_all(w), E.step3_all(w)
+        drift = max(abs(r[ "golden"][l] - F[k][l]) / abs(F[k][l])
+                    for r, k in ((r1, "pd_golden"), (r2, "lgd_golden"), (r3, "ead_golden")) for l in LOTS)
+        check("deleting both distractors leaves every golden figure and the call unchanged",
+              drift < 1e-12 and bidset(r1["golden"], r2["golden"], r3["golden"]) == F["call_bid"],
+              "drift %.1e" % drift)
     finally:
-        shutil.rmtree(tmp_d, ignore_errors=True)
+        shutil.rmtree(tmp, ignore_errors=True)
 
-    # =========================================================================
-    # 7. LIBREOFFICE CALC FORMULA PARITY (TARGET XLSX + GOLDEN XLSX)
-    # =========================================================================
-    pf_errs, _ = _verify_xlsx_calc(os.path.join(TARGET_DIR, "buyout_pro_forma_summary_fy28.xlsx"))
-    check("Calc parity: target/buyout_pro_forma_summary_fy28.xlsx evaluates with 0 formula errors", not pf_errs, str(pf_errs))
-
-    g_errs, g_wb = _verify_xlsx_calc(os.path.join(GOLDEN_DIR, "laurentian_buyout_valuation_fy28.xlsx"))
-    check("Calc parity: golden/laurentian_buyout_valuation_fy28.xlsx evaluates with 0 formula errors", not g_errs, str(g_errs))
-    ws_call = g_wb["Buyout Call"]
-    check("Calc parity: Buyout Call tab evaluates Core Invoice Discounting = Acquire at CAD 10.13M",
-          ws_call["A6"].value == "CORE_DISC" and ws_call["I6"].value == "Acquire"
-          and abs(float(ws_call["G6"].value) - figs["net_contrib_golden"]["CORE_DISC"]) < 0.015,
-          f"G6={ws_call['G6'].value:.4f}, I6={ws_call['I6'].value}")
-
-    # =========================================================================
-    # 8. SUBMISSION WRITEUP CONSISTENCY
-    # =========================================================================
-    check("Submission has no How is each model stumped? block before first arch 8 run",
-          "## How is each model stumped?" not in sub_txt)
-    check("Submission Final Recommendation opens on call without figures and states all 3 steps cleanly",
-          "Acquire Core Invoice Discounting" in sub_txt and "Independent step 3:" in sub_txt)
-
-    print(f"\nALL {CHECK_COUNT} CHECKS PASSED (ag_task12 v8)")
+    # ---------------- read-back: golden workbook and submission ----------------
+    with zipfile.ZipFile(GOLDEN_ZIP) as z:
+        gx = [n for n in z.namelist() if n.endswith(".xlsx")]
+        check("golden.zip carries the one workbook the prompt asks for", [os.path.basename(n) for n in gx] == [
+            world.GOLDEN_XLSX])
+        wb = openpyxl.load_workbook(io.BytesIO(z.read(gx[0])), data_only=True)
+    check("workbook opens on the Bid Call tab", wb.active.title == "Bid Call" and wb.sheetnames[0] == "Bid Call",
+          ", ".join(wb.sheetnames))
+    cells = [str(c.value) for row in wb["Bid Call"].iter_rows() for c in row if c.value is not None]
+    nums = [c.value for row in wb["Bid Call"].iter_rows() for c in row if isinstance(c.value, (int, float))]
+    miss = []
+    for nm in ("pd_golden", "lgd_golden", "ead_golden"):
+        for l in LOTS:
+            if not any(abs(x - F[nm][l]) < 1e-9 * max(1, abs(F[nm][l])) for x in nums):
+                miss.append("%s %s" % (nm, l))
+    check("Bid Call tab carries every golden PD, LGD and EAD at full precision", not miss, ", ".join(miss))
+    joined = " ".join(cells)
+    check("Bid Call tab files BID and DECLINE as the call does", joined.count("Bid") + joined.count("BID") >= 4
+          and ("Decline" in joined or "DECLINE" in joined or "Do not bid" in joined))
+    fr = sub.split("## Final Recommendation", 1)[1].split("\n## ", 1)[0]
+    check("Final Recommendation names the bid set", "Bid for Lot 2, Lot 4, Lot 5 and Lot 6" in fr
+          and "do not bid for Lot 1 and Lot 3" in fr)
+    shown = []
+    for l, n in zip(LOTS, range(1, 7)):
+        seg = fr.split("Lot %d (" % n, 1)[1][:260]
+        want = ["%.2f%%" % F["pd_golden"][l], "%.1f%%" % F["lgd_golden"][l], "AUD %.1fM" % F["ead_golden"][l],
+                "AUD %.2fM" % F["c_lot"][l]]
+        shown += ["%s %s" % (l, x) for x in want if x not in seg]
+    check("Final Recommendation figures match figures.json at display precision", not shown, ", ".join(shown))
+    check("no ECL figure is asked or graded: the supplementary questions ask PD, LGD and EAD only",
+          "expected credit loss by lot" not in sub.lower() and sub.count("\n1. ") >= 1 and "\n4. " not in
+          sub.split("## Supplementary Questions", 1)[1].split("\n## ", 1)[0])
+    print("checks.py: %d assertions PASS" % N)
     return 0
 
 

@@ -1,44 +1,44 @@
 {
   "task": "ag_task12",
-  "architecture": 8,
+  "architecture": 9,
   "drawn": "2026-12-12",
   "domain": "banking-credit-financial-risk",
   "client_domain": "banking-credit-financial-risk",
   "subdomain": "expected-credit-loss-provisioning",
-  "niche": "Laurentian Commercial Factoring Inc. (Canada, CAD): selecting one FY2027/28 commercial trade-receivables portfolio buyout among six competing portfolios above a CAD 5.00M net economic hurdle",
+  "niche": "Coralhaven Business Finance Corporation (Commonwealth-owned SME lender, Australia, AUD): which of six lots of an exiting bank's SME lending book to bid for, each lot bid only where its FY2028 expected credit loss stays under its Schedule A contribution",
   "objective": "opportunity-sizing-decision",
   "analysis_type": "opportunity-sizing-decision",
-  "shape": "09",
+  "shape": "07",
   "answer_shape": "scenarios-flip",
-  "weight": "allocation",
+  "weight": "modeling",
   "chain_signature": [
-    "missingness-measurement",
     "modeling",
+    "missingness-measurement",
+    "causal-reasoning",
     "validation",
-    "uncertainty",
     "synthesis"
   ],
-  "results": "R1 FY28 net collectible fee yield via commingled lockbox credit-dilution deconvolution (Step 1) -> R2 FY28 funded carrying charge via unlabelled multi-lag Tier-1 anchor-buyer funding contagion (Step 2) -> R3 archive falsification controls F1-F3 -> R4 FY28 expected retained stop-loss tranche ECL via variance-component change-of-support scaling (Step 3) -> R5 FY28 buyout portfolio selection above CAD 5.00M hurdle",
-  "decision_type": "pick_one_of_n",
-  "answer_unit": "named_option",
+  "results": "R1 FY2028 PD by lot from a logit whose FX term is the signed net trade position after the forward cover still in force (Step 1) -> R2 FY2028 LGD by lot from revaluations unanchored by a disposal regression on the latest two readings and indexed to the sale months (Step 2) -> R3 FY2028 EAD by lot from the no-feed drawdown of connected and unconnected firms, the feed effect read off the outage that reached every reader (Step 3) -> R4 held-out checks -> R5 the bid set",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
   "scoring_unit": "other",
-  "answer": "Acquire Core Invoice Discounting (FY2027/28 net risk-adjusted economic contribution CAD 10.132M, clearing the CAD 5.00M hurdle by CAD 5.132M); reject Medical & Lab Supply Receivables (CAD 3.456M), Freight & Fleet Logistics Factoring (CAD 2.932M), Industrial Supply-Chain Confirming (CAD 2.014M), Agri-Food Wholesale Factoring (CAD 1.181M), Specialty Chemical Trade Factoring (-CAD 2.004M), and Pass.",
-  "answer_source": "generator/core.py seed 20270514 (confirmed 5/5 consecutive seeds Level 5 PASS, 0/960 Cartesian flips)",
+  "answer": "Bid L2 Port Botany Import Distributors, L4 Darling Downs Agribusiness Processors, L5 Adelaide and Hunter Manufacturers and L6 Moreton Bay Retail Wholesalers; decline L1 Pilbara and Goldfields Trade Services and L3 Southbank and Docklands Professional Firms, whose FY2028 ECL exceeds their Schedule A contribution",
+  "answer_source": "generator/core.py seed 20270331",
   "gap": [
-    "rule",
-    "objective"
+    "time",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G13",
-    "G5",
+    "G16",
+    "G9",
     "G2"
   ],
-  "gate_g": "decomposition_attribution",
+  "gate_g": "method_or_model_selection",
   "calibration_form": "none",
-  "stump_strategy": "decomposition_attribution",
+  "stump_strategy": "causal_design",
   "stump_class": "analytical",
   "layer1": [
     "duplicate_rows",
@@ -48,79 +48,80 @@
     "voided_amendments"
   ],
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:commingled-lockbox-dilution-lagged-anchor-contagion-and-tranche-support-effect",
+  "layer2_pattern": "own:net-fx-after-cover-runoff-anchored-revaluation-and-single-reader-pilot",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "close_out_summary",
-  "role_family": "procurement_lead",
-  "stakeholder_role": "VP of Portfolio Sourcing and Acquisitions",
-  "forum": "executive_team",
-  "forcing_event": "period_close",
-  "org_family": "professional_services",
+  "context_artifact": "other",
+  "role_family": "portfolio_manager",
+  "stakeholder_role": "Head of Portfolio Acquisitions, Business Banking",
+  "forum": "board_of_directors",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "government_agency",
   "opening_move": "question-first",
-  "question_form": "what",
+  "question_form": "which",
   "deliverables": [
-    "laurentian_buyout_valuation_fy28.xlsx"
+    "Coralhaven_Nordbrandt_SME_Bid_FY2028.xlsx"
   ],
   "deliverable_formats": [
     "xlsx"
   ],
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "report",
+    "question form": "which",
+    "second-sentence opener": "for",
     "deliverable set": "xlsx"
   },
   "spine": {
-    "file": "bank_lockbox_clearings.csv",
-    "rows": 25920,
-    "entity": "canadian_commercial_factoring_lockbox_clearing_wire",
-    "grain": "one_row_per_commingled_lockbox_wire_batch_plus_monthly_anchor_buyer_stress_monitor_and_obligor_loss_ledgers",
+    "file": "credit_review_panel.csv",
+    "rows": 234000,
+    "entity": "sme_borrower_review_year",
+    "grain": "one_row_per_borrower_per_annual_credit_review_plus_trade_settlement_valuation_and_feed_records",
     "source": "synthetic"
   },
   "world": {
-    "geography": "Canada (Montreal and Toronto; fictional commercial trade-receivables factoring provider Laurentian Commercial Factoring Inc.)",
-    "currency": "CAD",
-    "organisation": "Laurentian Commercial Factoring Inc.",
+    "geography": "Australia (Sydney head office; lots in WA, NSW, VIC, QLD and SA)",
+    "currency": "AUD",
+    "organisation": "Coralhaven Business Finance Corporation",
     "people": [
-      "Matthew Tucker",
-      "Justin French",
-      "Laura Pineda",
-      "Megan Hamilton",
-      "John Zavala"
+      "Steven Brooks",
+      "Rachel Miller",
+      "Angela Jensen",
+      "Jade Hayes",
+      "William Bradshaw"
     ]
   },
-  "driver": "Selecting one commercial receivables buyout among six competing portfolios above a CAD 5.00M hurdle turns on three disjoint cross-grain operational quantities whose naive and textbook estimators fail on opposite axes: silent off-ledger buyer credit-dilution shortfalls hidden inside commingled multi-portfolio bank lockbox wires cancel against seller-reimbursed commercial trade rebates into a flat 0.98% raw gap until deconvolved across twelve pooled clearing desks (S1); unlabelled Tier-1 Canadian corporate anchor-buyer refinancing stress propagates through 30-to-90-day supply-chain payment terms into portfolio warehouse funding spreads at portfolio-specific 1-to-3-month lags invisible at lag zero or in aggregate market indices (S2); and concave stop-loss credit-insurance first-loss retentions must be priced at aggregated contractual quarterly block support via hierarchical variance-component scaling rather than obligor plug-ins, independent pool stitching, or central-limit rescaling (S3).",
-  "driver_concrete": "Evaluating Laurentian FY2027/28 buyout options (Core Invoice Discounting, Agri-Food Wholesale Factoring, Specialty Chemical Trade Factoring, Medical & Lab Supply Receivables, Freight & Fleet Logistics Factoring, Industrial Supply-Chain Confirming, or Pass) against a CAD 5.00M hurdle turns on separating silent off-ledger credit dilution delta_p from seller-reimbursed commercial rebates via multivariate cross-desk deconvolution across 864 commingled desk-months (Step 1), recovering unlabelled two-leader lagged Tier-1 anchor-buyer funding contagion across 18 corporate buyers and lags 1 to 3 months over 96 closed months to price scheduled FY2027/28 refinancing walls strictly inside historical support (Step 2), and rescaling historical obligor-pool credit loss variance across 62,850 settled records to contractual quarterly stop-loss block sizes m_p before integrating E[min(L_block, D)] (Step 3).",
-  "stump": "A careful analyst who uses ERP-only credit disputes or unnetted raw lockbox shortfalls on Step 1, historical mean spreads or contemporaneous lag-0 Ridge / aggregate 18-buyer stress on Step 2, and i.i.d. CLT or quarter-stratified independent pool stitching on Step 3 selects Medical & Lab Supply Receivables (+CAD 20.08M rigorous / +CAD 32.01M reflex) over Core Invoice Discounting (-CAD 11.73M rigorous / +CAD 2.60M reflex), earning 10/100 reflex and 14/100 rigorous on v6.",
-  "analyst_test": "After cleaning all operational archives, reconciling 100% of gross invoice volumes and lockbox wires, checking raw lockbox cash gaps (uniform 0.96%-1.00% across all six books), verifying near-zero lag-0 anchor-buyer correlations (median |r| = 0.068) via lag-0 Ridge regression, and running quarter-stratified whole-pool block resampling across 62,850 settled obligor-quarter loss records, the strong careful analyst selects Medical & Lab Supply Receivables (+CAD 20.08M) and rejects Core Invoice Discounting (-CAD 11.73M), missing all three hard steps and the buyout call (14/100 on v6).",
-  "domain_test": "Every independent step turns on commercial trade-receivables factoring and IFRS 9 credit-risk mechanics: non-recourse buyer credit-dilution shortfalls versus seller-reserve-debited 2/10-net-30 early-payment trade rebates inside commingled regional lockbox accounts, Tier-1 corporate anchor-buyer refinancing-wall contagion cascading through 30-to-90-day B2B invoice payment terms into warehouse borrowing-base funding spreads, and quarterly aggregate stop-loss credit-insurance first-loss tranche valuation under obligor-pool systematic dispersion.",
+  "driver": "Whether each SME lot's FY2028 expected credit loss clears its contribution turns on three estimates whose standard reads err on different axes: a PD whose currency effect is each firm's signed net trade position after forward cover that runs off once the seller stops hedging, an LGD whose collateral values lean on the previous revaluation in a falling market, and an EAD whose drawdown curb from an accounting feed is priced by a pilot that withheld the feed from one of three readers.",
+  "driver_concrete": "Coralhaven Business Finance Corporation bids for lots of Nordbrandt Bank Australia's SME book at the 31 March 2027 cut-off; a lot is bid when FY2028 PD x LGD x EAD is under its Schedule A contribution.",
+  "stump": "A careful analyst who fits PD on lot and macro terms (or a division FX slope), indexes the latest valuation with a disposal haircut, and prices the feed with the 2024 pilot's randomised effect bids for every lot, including the two whose ECL exceeds the line.",
+  "analyst_test": "After cleaning every file, fitting a logit PD with macro and lot terms, applying the CRE index and a disposal haircut to the latest valuations and taking CCF from history or the pilot, would the analyst bid for L1 and L3? Yes, and both are losses.",
+  "domain_test": "Each step is an IFRS 9 / APS 220 ECL component on an Australian SME book: PD under an AUD appreciation with forward cover running off, LGD from CRE collateral under appraisal smoothing, and EAD from undrawn lines whose drawdown an open-banking feed curbs.",
   "differentiation": {
-    "ag_task12": "Architecture v8 replaces both cracked v7 steps (R168 LC drawdown ceiling and R167 affine syndicate graph) with commingled-lockbox silent credit-dilution deconvolution (unmetered_component) and unlabelled multi-lag Tier-1 anchor-buyer funding contagion (leader_follower_spillover), expands from 3 to 6 competing buyout portfolios plus Pass, aligns every golden estimator to the exact true DGP mean, and preserves only the 2-for-2 undefeated Step 3 stop-loss variance-component change-of-support ECL (L135).",
-    "ag_task3": "ag_task3 diagnoses IT service-operations alert propagation under look-back equalisation; ag_task12 v8 sizes six competing Canadian commercial factoring portfolio buyouts via commingled bank lockbox silent credit-dilution deconvolution, unlabelled multi-lag Tier-1 corporate anchor-buyer funding contagion, and hierarchical variance-component stop-loss tranche ECL."
+    "ag_task12": "Architecture 9 replaces the cracked v8 core (lockbox residual OLS, lag/anchor screen, Gamma-Gamma frailty) with signed net FX after cover runoff, anchored revaluation unanchoring and a single-reader pilot against an all-reader outage, on a set-over-line decision instead of rank-n-name-one.",
+    "ag_task3": "ag_task3 diagnoses IT service-operations alert propagation under look-back equalisation; ag_task12 v8 sizes six competing Canadian commercial factoring portfolio buyouts via commingled bank lockbox silent credit-dilution deconvolution, unlabelled multi-lag Tier-1 corporate anchor-buyer funding contagion, and hierarchical variance-component stop-loss tranche ECL.",
+    "task4": "task4 forecasts one forward workload through a crowding-dependent per-unit rate; this build prices three separate credit-loss factors per lot (an FX exposure net of hedges running off, collateral readings anchored on the prior reading, a drawdown effect read from an outage rather than a pilot) and files a bid set against per-lot lines."
   },
   "skeleton": {
-    "decision_form": "rank_n_name_one",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "set_over_threshold",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "unmetered_component",
-      "leader_follower_spillover",
-      "support_effect"
+      "customer_specific_response",
+      "anchored_second_reading",
+      "experiment_reaches_one_reader"
     ],
     "mechanisms": [
-      "commingled_lockbox_unrecorded_credit_dilution_deconvolution",
-      "unlabelled_lagged_anchor_buyer_supply_chain_funding_contagion",
-      "obligor_pool_change_of_support_stop_loss_tranche_ecl"
+      "signed_net_fx_trade_position_after_forward_cover_runoff",
+      "anchored_cre_revaluation_unanchored_by_disposal_regression",
+      "accounting_feed_outage_against_single_reader_pilot_drawdown"
     ],
     "detection": [
-      "control_total_gap",
       "second_source_at_other_grain",
-      "naive_ignores_what_it_should_depend_on"
+      "back_test_on_held_out_period",
+      "natural_experiment_in_record"
     ],
     "moves": [
-      "source_rates_fitted_to_pool_totals",
-      "lagged_pair_detection",
-      "variance_components"
+      "rate_on_driver_exposure",
+      "invert_recording_algorithm",
+      "add_each_readers_loss_from_its_own_record"
     ],
     "file_roles": [
       "governing_standard",
@@ -129,6 +130,8 @@
       "reference_register",
       "schedule_or_plan",
       "exogenous_long_record",
+      "test_or_trial_register",
+      "event_timeline",
       "notes_file_or_email",
       "unused_distractor"
     ]
@@ -548,6 +551,141 @@
         ]
       },
       "architecture_spent": true
+    },
+    {
+      "architecture": "v8",
+      "drawn": "2026-12-12",
+      "domain": "banking-credit-financial-risk",
+      "client_domain": "banking-credit-financial-risk",
+      "subdomain": "expected-credit-loss-provisioning",
+      "niche": "Laurentian Commercial Factoring Inc. (Canada, CAD): selecting one FY2027/28 commercial trade-receivables portfolio buyout among six competing portfolios above a CAD 5.00M net economic hurdle",
+      "objective": "opportunity-sizing-decision",
+      "analysis_type": "opportunity-sizing-decision",
+      "shape": "09",
+      "answer_shape": "scenarios-flip",
+      "weight": "allocation",
+      "chain_signature": [
+        "missingness-measurement",
+        "modeling",
+        "validation",
+        "uncertainty",
+        "synthesis"
+      ],
+      "results": "R1 FY28 net collectible fee yield via commingled lockbox credit-dilution deconvolution (Step 1) -> R2 FY28 funded carrying charge via unlabelled multi-lag Tier-1 anchor-buyer funding contagion (Step 2) -> R3 archive falsification controls F1-F3 -> R4 FY28 expected retained stop-loss tranche ECL via variance-component change-of-support scaling (Step 3) -> R5 FY28 buyout portfolio selection above CAD 5.00M hurdle",
+      "decision_type": "pick_one_of_n",
+      "answer_unit": "named_option",
+      "scoring_unit": "other",
+      "answer": "Acquire Core Invoice Discounting (FY2027/28 net risk-adjusted economic contribution CAD 10.132M, clearing the CAD 5.00M hurdle by CAD 5.132M); reject Medical & Lab Supply Receivables (CAD 3.456M), Freight & Fleet Logistics Factoring (CAD 2.932M), Industrial Supply-Chain Confirming (CAD 2.014M), Agri-Food Wholesale Factoring (CAD 1.181M), Specialty Chemical Trade Factoring (-CAD 2.004M), and Pass.",
+      "answer_source": "generator/core.py seed 20270514 (confirmed 5/5 consecutive seeds Level 5 PASS, 0/960 Cartesian flips)",
+      "gap": [
+        "rule",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G13",
+        "G5",
+        "G2"
+      ],
+      "gate_g": "decomposition_attribution",
+      "calibration_form": "none",
+      "stump_strategy": "decomposition_attribution",
+      "stump_class": "analytical",
+      "layer1": [
+        "duplicate_rows",
+        "mixed_date_formats",
+        "currency_unit_suffixes",
+        "trailing_whitespace",
+        "voided_amendments"
+      ],
+      "layer2_family": "estimation_fit",
+      "layer2_pattern": "own:commingled-lockbox-dilution-lagged-anchor-contagion-and-tranche-support-effect",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "close_out_summary",
+      "role_family": "procurement_lead",
+      "stakeholder_role": "VP of Portfolio Sourcing and Acquisitions",
+      "forum": "executive_team",
+      "forcing_event": "period_close",
+      "org_family": "professional_services",
+      "opening_move": "question-first",
+      "question_form": "what",
+      "deliverables": [
+        "laurentian_buyout_valuation_fy28.xlsx"
+      ],
+      "deliverable_formats": [
+        "xlsx"
+      ],
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "report",
+        "deliverable set": "xlsx"
+      },
+      "spine": {
+        "file": "bank_lockbox_clearings.csv",
+        "rows": 25920,
+        "entity": "canadian_commercial_factoring_lockbox_clearing_wire",
+        "grain": "one_row_per_commingled_lockbox_wire_batch_plus_monthly_anchor_buyer_stress_monitor_and_obligor_loss_ledgers",
+        "source": "synthetic"
+      },
+      "world": {
+        "geography": "Canada (Montreal and Toronto; fictional commercial trade-receivables factoring provider Laurentian Commercial Factoring Inc.)",
+        "currency": "CAD",
+        "organisation": "Laurentian Commercial Factoring Inc.",
+        "people": [
+          "Matthew Tucker",
+          "Justin French",
+          "Laura Pineda",
+          "Megan Hamilton",
+          "John Zavala"
+        ]
+      },
+      "driver": "Selecting one commercial receivables buyout among six competing portfolios above a CAD 5.00M hurdle turns on three disjoint cross-grain operational quantities whose naive and textbook estimators fail on opposite axes: silent off-ledger buyer credit-dilution shortfalls hidden inside commingled multi-portfolio bank lockbox wires cancel against seller-reimbursed commercial trade rebates into a flat 0.98% raw gap until deconvolved across twelve pooled clearing desks (S1); unlabelled Tier-1 Canadian corporate anchor-buyer refinancing stress propagates through 30-to-90-day supply-chain payment terms into portfolio warehouse funding spreads at portfolio-specific 1-to-3-month lags invisible at lag zero or in aggregate market indices (S2); and concave stop-loss credit-insurance first-loss retentions must be priced at aggregated contractual quarterly block support via hierarchical variance-component scaling rather than obligor plug-ins, independent pool stitching, or central-limit rescaling (S3).",
+      "driver_concrete": "Evaluating Laurentian FY2027/28 buyout options (Core Invoice Discounting, Agri-Food Wholesale Factoring, Specialty Chemical Trade Factoring, Medical & Lab Supply Receivables, Freight & Fleet Logistics Factoring, Industrial Supply-Chain Confirming, or Pass) against a CAD 5.00M hurdle turns on separating silent off-ledger credit dilution delta_p from seller-reimbursed commercial rebates via multivariate cross-desk deconvolution across 864 commingled desk-months (Step 1), recovering unlabelled two-leader lagged Tier-1 anchor-buyer funding contagion across 18 corporate buyers and lags 1 to 3 months over 96 closed months to price scheduled FY2027/28 refinancing walls strictly inside historical support (Step 2), and rescaling historical obligor-pool credit loss variance across 62,850 settled records to contractual quarterly stop-loss block sizes m_p before integrating E[min(L_block, D)] (Step 3).",
+      "stump": "A careful analyst who uses ERP-only credit disputes or unnetted raw lockbox shortfalls on Step 1, historical mean spreads or contemporaneous lag-0 Ridge / aggregate 18-buyer stress on Step 2, and i.i.d. CLT or quarter-stratified independent pool stitching on Step 3 selects Medical & Lab Supply Receivables (+CAD 20.08M rigorous / +CAD 32.01M reflex) over Core Invoice Discounting (-CAD 11.73M rigorous / +CAD 2.60M reflex), earning 10/100 reflex and 14/100 rigorous on v6.",
+      "analyst_test": "After cleaning all operational archives, reconciling 100% of gross invoice volumes and lockbox wires, checking raw lockbox cash gaps (uniform 0.96%-1.00% across all six books), verifying near-zero lag-0 anchor-buyer correlations (median |r| = 0.068) via lag-0 Ridge regression, and running quarter-stratified whole-pool block resampling across 62,850 settled obligor-quarter loss records, the strong careful analyst selects Medical & Lab Supply Receivables (+CAD 20.08M) and rejects Core Invoice Discounting (-CAD 11.73M), missing all three hard steps and the buyout call (14/100 on v6).",
+      "domain_test": "Every independent step turns on commercial trade-receivables factoring and IFRS 9 credit-risk mechanics: non-recourse buyer credit-dilution shortfalls versus seller-reserve-debited 2/10-net-30 early-payment trade rebates inside commingled regional lockbox accounts, Tier-1 corporate anchor-buyer refinancing-wall contagion cascading through 30-to-90-day B2B invoice payment terms into warehouse borrowing-base funding spreads, and quarterly aggregate stop-loss credit-insurance first-loss tranche valuation under obligor-pool systematic dispersion.",
+      "skeleton": {
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "unmetered_component",
+          "leader_follower_spillover",
+          "support_effect"
+        ],
+        "mechanisms": [
+          "commingled_lockbox_unrecorded_credit_dilution_deconvolution",
+          "unlabelled_lagged_anchor_buyer_supply_chain_funding_contagion",
+          "obligor_pool_change_of_support_stop_loss_tranche_ecl"
+        ],
+        "detection": [
+          "control_total_gap",
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "source_rates_fitted_to_pool_totals",
+          "lagged_pair_detection",
+          "variance_components"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "exogenous_long_record",
+          "notes_file_or_email",
+          "unused_distractor"
+        ]
+      },
+      "notes": "Architecture v8 built off 0/6 house-template tells, 6 competing commercial factoring buyout portfolios plus Pass, 3 genuinely open all-hard steps (zero OS-01..OS-55 closed strategies, zero approved/submitted reuse, zero DGP-mean bias across all 3 steps), preserving 2-for-2 undefeated Step 3 support_effect (L135). Scoring unit is CAD M net risk-adjusted economic contribution per candidate buyout portfolio.",
+      "registered": "2026-12-12T17:37:26Z",
+      "fate": "spent 2026-12-12: v8 platform run 1 cracked all three steps (R176 lockbox residual OLS on portfolio invoice shares, R177 lag/anchor screen of 18 anchors x lags 0-5, R178 Gamma-Gamma frailty defeating L135) with the term sheet's section 6.1 held-out rule handing it the model selection; scored about 100 counterfactual; re-rooted to Architecture 9 (new world, new decision form, new lessons)",
+      "architecture_spent": true
     }
   ],
   "lineage_shells": [
@@ -580,8 +718,13 @@
       "question form": "what",
       "second-sentence opener": "size",
       "deliverable set": "xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "report",
+      "deliverable set": "xlsx"
     }
   ],
-  "notes": "Architecture v8 built off 0/6 house-template tells, 6 competing commercial factoring buyout portfolios plus Pass, 3 genuinely open all-hard steps (zero OS-01..OS-55 closed strategies, zero approved/submitted reuse, zero DGP-mean bias across all 3 steps), preserving 2-for-2 undefeated Step 3 support_effect (L135). Scoring unit is CAD M net risk-adjusted economic contribution per candidate buyout portfolio.",
-  "registered": "2026-12-12T17:37:26Z"
+  "notes": "Architecture 9 re-roots after arch 8 was cracked on all three steps. New world (Australian SME book sale, not Canadian factoring buyout), new decision form (set over per-lot line, not rank-n-name-one), three open lessons none of which arch 2-8 used. No held-out selection rule in the term sheet. Context artifact (other): the seller's sale process letter and term sheet with Schedule A. Forcing event: the FY2028 capital allocation round that funds the bid.",
+  "registered": "2026-12-13T01:24:38Z"
 }

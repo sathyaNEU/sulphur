@@ -1,578 +1,825 @@
 {
-  "rubric": "v6",
-  "steps": {
-    "Step1": {
-      "title": "FY2027/28 Net Collectible Fee Yield (CAD M)",
-      "hard": true,
-      "share": 25.0
-    },
-    "Step2": {
-      "title": "FY2027/28 Funded Carrying Charge (CAD M)",
-      "hard": true,
-      "share": 25.0
-    },
-    "Step3": {
-      "title": "FY2027/28 Expected Retained Stop-Loss Tranche ECL (CAD M)",
-      "hard": true,
-      "share": 25.0
-    }
+ "rubric": "v6",
+ "steps": {
+  "Step1": {
+   "title": "FY2028 probability of default by lot (%)",
+   "hard": true,
+   "share": 25.0
   },
-  "results": [
-    {
-      "id": "R1",
-      "name": "FY2027/28 net collectible fee yield",
-      "step": "Step1",
-      "graded_as": "Step 1 result",
-      "figure": "step1_golden_table",
-      "depends": [],
-      "independent": "factoring_fee_ledger.csv, bank_lockbox_clearings.csv, seller_reserve_settlements.csv, fy28_portfolio_turnover_plan.csv",
-      "golden": {
-        "CORE_DISC": 42.422555,
-        "FOOD_DIST": 42.625044,
-        "CHEM_PROC": 44.325806,
-        "MED_EQUIP": 77.743505,
-        "TRANS_FRT": 49.638372,
-        "INDL_CONF": 48.0061
-      },
-      "bands": {
-        "CORE_DISC": [
-          41.1499,
-          43.6952
-        ],
-        "FOOD_DIST": [
-          41.3463,
-          43.9038
-        ],
-        "CHEM_PROC": [
-          42.996,
-          45.6556
-        ],
-        "MED_EQUIP": [
-          75.4112,
-          80.0758
-        ],
-        "TRANS_FRT": [
-          48.1492,
-          51.1275
-        ],
-        "INDL_CONF": [
-          46.5659,
-          49.4463
-        ]
-      },
-      "passes": {
-        "quick": {
-          "CORE_DISC": 44.4285,
-          "FOOD_DIST": 56.7312,
-          "CHEM_PROC": 54.9294,
-          "MED_EQUIP": 88.7914,
-          "TRANS_FRT": 53.5039,
-          "INDL_CONF": 51.3824
-        },
-        "careful": {
-          "CORE_DISC": 44.4285,
-          "FOOD_DIST": 56.7312,
-          "CHEM_PROC": 54.9294,
-          "MED_EQUIP": 88.7914,
-          "TRANS_FRT": 53.5039,
-          "INDL_CONF": 51.3824
-        },
-        "thorough": {
-          "CORE_DISC": 42.422555,
-          "FOOD_DIST": 42.625044,
-          "CHEM_PROC": 44.325806,
-          "MED_EQUIP": 77.743505,
-          "TRANS_FRT": 49.638372,
-          "INDL_CONF": 48.0061
-        }
-      },
-      "precedent": [
-        "L130",
-        "L114",
-        "L107",
-        "L136",
-        "L137",
-        "N21"
-      ]
-    },
-    {
-      "id": "R2",
-      "name": "FY2027/28 funded carrying charge",
-      "step": "Step2",
-      "graded_as": "Step 2 result",
-      "figure": "step2_golden_table",
-      "depends": [],
-      "independent": "portfolio_funding_carry_monthly.csv, canadian_anchor_buyer_credit_monitor.csv, fy28_buyout_funding_schedules.csv",
-      "golden": {
-        "CORE_DISC": 8.381024,
-        "FOOD_DIST": 14.604192,
-        "CHEM_PROC": 18.896976,
-        "MED_EQUIP": 46.84354,
-        "TRANS_FRT": 19.279634,
-        "INDL_CONF": 18.587909
-      },
-      "bands": {
-        "CORE_DISC": [
-          8.1296,
-          8.6325
-        ],
-        "FOOD_DIST": [
-          14.1661,
-          15.0423
-        ],
-        "CHEM_PROC": [
-          18.3301,
-          19.4639
-        ],
-        "MED_EQUIP": [
-          45.4382,
-          48.2488
-        ],
-        "TRANS_FRT": [
-          18.7012,
-          19.858
-        ],
-        "INDL_CONF": [
-          18.0303,
-          19.1455
-        ]
-      },
-      "passes": {
-        "quick": {
-          "CORE_DISC": 10.2196,
-          "FOOD_DIST": 12.8636,
-          "CHEM_PROC": 12.4652,
-          "MED_EQUIP": 27.2902,
-          "TRANS_FRT": 14.3784,
-          "INDL_CONF": 15.1497
-        },
-        "careful": {
-          "CORE_DISC": 10.2196,
-          "FOOD_DIST": 12.8636,
-          "CHEM_PROC": 12.4652,
-          "MED_EQUIP": 27.2902,
-          "TRANS_FRT": 14.3784,
-          "INDL_CONF": 15.1497
-        },
-        "thorough": {
-          "CORE_DISC": 8.381024,
-          "FOOD_DIST": 14.604192,
-          "CHEM_PROC": 18.896976,
-          "MED_EQUIP": 46.84354,
-          "TRANS_FRT": 19.279634,
-          "INDL_CONF": 18.587909
-        }
-      },
-      "precedent": [
-        "L28",
-        "L37",
-        "L136",
-        "L130",
-        "N02"
-      ]
-    },
-    {
-      "id": "R3",
-      "name": "Archive falsification checks F1-F3",
-      "graded_as": "Step-by-Step",
-      "figure": "falsification_composite",
-      "depends": [],
-      "independent": "historical archive holdout checks F1-F3",
-      "golden": 0.2388,
-      "band": [
-        0.0,
-        0.35
-      ],
-      "partly": [
-        0.35,
-        2.5
-      ],
-      "passes": {
-        "quick": null,
-        "careful": 2.1831,
-        "thorough": 0.2388
-      },
-      "precedent": [
-        "N21",
-        "N02",
-        "N27"
-      ]
-    },
-    {
-      "id": "R4",
-      "name": "FY2027/28 expected retained stop-loss tranche ECL",
-      "step": "Step3",
-      "graded_as": "Step 3 result",
-      "figure": "step3_golden_table",
-      "depends": [],
-      "independent": "obligor_loss_records.csv, fy28_tranche_treaty_terms.csv",
-      "golden": {
-        "CORE_DISC": 20.509656,
-        "FOOD_DIST": 23.339896,
-        "CHEM_PROC": 23.732672,
-        "MED_EQUIP": 23.844214,
-        "TRANS_FRT": 23.927154,
-        "INDL_CONF": 23.604369
-      },
-      "bands": {
-        "CORE_DISC": [
-          19.8944,
-          21.3949
-        ],
-        "FOOD_DIST": [
-          22.6397,
-          24.0401
-        ],
-        "CHEM_PROC": [
-          23.0207,
-          24.4447
-        ],
-        "MED_EQUIP": [
-          23.1289,
-          24.5595
-        ],
-        "TRANS_FRT": [
-          23.2093,
-          24.645
-        ],
-        "INDL_CONF": [
-          22.8962,
-          24.3125
-        ]
-      },
-      "passes": {
-        "quick": {
-          "CORE_DISC": 17.0791,
-          "FOOD_DIST": 13.7871,
-          "CHEM_PROC": 13.585,
-          "MED_EQUIP": 13.8135,
-          "TRANS_FRT": 12.0098,
-          "INDL_CONF": 14.3736
-        },
-        "careful": {
-          "CORE_DISC": 28.2064,
-          "FOOD_DIST": 25.7228,
-          "CHEM_PROC": 25.6654,
-          "MED_EQUIP": 25.8926,
-          "TRANS_FRT": 26.797,
-          "INDL_CONF": 26.5951
-        },
-        "thorough": {
-          "CORE_DISC": 20.509656,
-          "FOOD_DIST": 23.339896,
-          "CHEM_PROC": 23.732672,
-          "MED_EQUIP": 23.844214,
-          "TRANS_FRT": 23.927154,
-          "INDL_CONF": 23.604369
-        }
-      },
-      "precedent": [
-        "L135",
-        "L35",
-        "L114",
-        "L22"
-      ]
-    },
-    {
-      "id": "R5",
-      "name": "FY2027/28 portfolio buyout recommendation",
-      "graded_as": "Recommendation",
-      "figure": "call_code",
-      "depends": [
-        "R1",
-        "R2",
-        "R4"
-      ],
-      "independent": "",
-      "golden": "CORE_DISC",
-      "passes": {
-        "quick": "MED_EQUIP",
-        "careful": "MED_EQUIP",
-        "thorough": "CORE_DISC"
-      },
-      "precedent": [
-        "L63"
-      ]
-    }
-  ],
-  "hints": [
-    {
-      "sentence": "Reconciling commingled bank lockbox wires net of seller-reserve commercial rebate chargebacks across the 12 clearing desks recovers Step 1 net collectible fee yield.",
-      "rescues": [
-        "R1"
-      ]
-    },
-    {
-      "sentence": "Screening unlabelled 1-to-3-month lagged Tier-1 corporate anchor-buyer stress series across 96 closed months recovers Step 2 funded carrying charge.",
-      "rescues": [
-        "R2"
-      ]
-    },
-    {
-      "sentence": "Decomposing nested underwriting pool-quarter losses into systematic and idiosyncratic variance components before rescaling to contractual tranche sizes recovers Step 3 retained ECL.",
-      "rescues": [
-        "R4"
-      ]
-    }
-  ],
-  "routes": [
-    {
-      "name": "Golden (WLS lockbox deconvolution + multi-lag anchor contagion + ANOVA-Gamma tranche ECL)",
-      "answer": "CORE_DISC",
-      "golden": true
-    },
-    {
-      "name": "Reflex (ERP-only + historical mean spread + i.i.d. CLT)",
-      "answer": "MED_EQUIP"
-    },
-    {
-      "name": "Rigorous standard (unnetted lockbox + lag-0 Ridge + quarter-stratified pool stitching)",
-      "answer": "MED_EQUIP"
-    },
-    {
-      "name": "Drop S1 alone (ERP-only on Step 1)",
-      "answer": "FOOD_DIST"
-    },
-    {
-      "name": "Drop S2 alone (historical mean spread on Step 2)",
-      "answer": "MED_EQUIP"
-    },
-    {
-      "name": "Drop S3 alone (i.i.d. CLT on Step 3)",
-      "answer": "PASS"
-    },
-    {
-      "name": "Step 3 quarter-stratified pool stitching alone",
-      "answer": "PASS"
-    },
-    {
-      "name": "Step 3 obligor plug-in alone",
-      "answer": "TRANS_FRT"
-    }
-  ],
-  "factorial": {
-    "profile": "each",
-    "golden_answer": "CORE_DISC",
-    "reflex_route": {
-      "answer": "MED_EQUIP"
-    },
-    "judgments": [
-      {
-        "id": "S1",
-        "name": "Commingled lockbox credit-dilution deconvolution net of seller rebates",
-        "kind": "stump",
-        "step": "Step1",
-        "precedent": [
-          "L130",
-          "L107",
-          "L136",
-          "L137",
-          "N21"
-        ],
-        "dropped": {
-          "answer": "FOOD_DIST",
-          "results_moved": [
-            "R1"
-          ]
-        },
-        "alone": {
-          "answer": "MED_EQUIP",
-          "results_rescued": [
-            "R1"
-          ]
-        }
-      },
-      {
-        "id": "S2",
-        "name": "Unlabelled multi-lag Tier-1 anchor-buyer funding contagion",
-        "kind": "stump",
-        "step": "Step2",
-        "precedent": [
-          "L28",
-          "L37",
-          "L130",
-          "L136",
-          "N02"
-        ],
-        "dropped": {
-          "answer": "MED_EQUIP",
-          "results_moved": [
-            "R2"
-          ]
-        },
-        "alone": {
-          "answer": "FOOD_DIST",
-          "results_rescued": [
-            "R2"
-          ]
-        }
-      },
-      {
-        "id": "S3",
-        "name": "Hierarchical variance-component change-of-support stop-loss ECL",
-        "kind": "stump",
-        "step": "Step3",
-        "precedent": [
-          "L135",
-          "L35",
-          "L114",
-          "L22"
-        ],
-        "dropped": {
-          "answer": "PASS",
-          "results_moved": [
-            "R4"
-          ]
-        },
-        "alone": {
-          "answer": "MED_EQUIP",
-          "results_rescued": [
-            "R4"
-          ]
-        }
-      },
-      {
-        "id": "R_HYG",
-        "name": "Layer 1 deduplication, date/unit parsing, and void exclusion",
-        "kind": "reflex",
-        "precedent": [
-          "R01",
-          "R02"
-        ],
-        "dropped": {
-          "answer": "CORE_DISC",
-          "results_moved": []
-        },
-        "alone": {
-          "answer": "MED_EQUIP",
-          "results_rescued": []
-        }
-      }
-    ],
-    "pairs": [
-      {
-        "steps": [
-          "Step1",
-          "Step2"
-        ],
-        "answer": "MED_EQUIP"
-      },
-      {
-        "steps": [
-          "Step1",
-          "Step3"
-        ],
-        "answer": "FOOD_DIST"
-      },
-      {
-        "steps": [
-          "Step2",
-          "Step3"
-        ],
-        "answer": "MED_EQUIP"
-      }
-    ]
+  "Step2": {
+   "title": "FY2028 loss given default by lot (%)",
+   "hard": true,
+   "share": 25.0
   },
-  "forcing": {
-    "kind": "set",
-    "golden_answer": "CORE_DISC",
-    "golden_family": [
-      {
-        "name": "WLS Share + CCF Bonf OLS + ANOVA Gamma",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "Level OLS + Stepwise BIC + REML Gamma",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "Level NNLS + Post-LASSO OLS + ANOVA Lognormal",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "Share NNLS + Post-ElasticNet OLS + ANOVA Beta",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "Huber IRLS + Granger F OLS + ANOVA Clipped-Normal",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "LAD L1 + Huber Selected + ANOVA Inv-Gaussian",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "Trimmed-5% WLS + LAD Selected + WLS Gamma",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "Ridge WLS + Distributed-Lag 0..3 + Recent 4Y Gamma",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "Recent 4Y WLS + Recent 5Y CCF OLS + ANOVA Gamma",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "12-Desk Agg WLS + Stepwise AIC + REML Gamma",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "WLS Share + BH-FDR OLS + WLS Gamma",
-        "answer": "CORE_DISC"
-      },
-      {
-        "name": "Huber IRLS + Trimmed-5% Selected + ANOVA Lognormal",
-        "answer": "CORE_DISC"
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "Reflex route",
-        "answer": "MED_EQUIP"
-      },
-      {
-        "name": "Rigorous standard route",
-        "answer": "MED_EQUIP"
-      },
-      {
-        "name": "Drop S1 alone",
-        "answer": "FOOD_DIST"
-      },
-      {
-        "name": "Drop S2 alone",
-        "answer": "MED_EQUIP"
-      },
-      {
-        "name": "Drop S3 alone",
-        "answer": "PASS"
-      }
-    ],
-    "perturbations": [
-      {
-        "input": "Step 1 silent dilution delta_p -10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "Step 1 silent dilution delta_p +10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "Step 2 contagion slopes beta_p -10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "Step 2 contagion slopes beta_p +10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "Step 3 systematic SD tau_p -10%",
-        "answer": "CORE_DISC"
-      },
-      {
-        "input": "Step 3 systematic SD tau_p +10%",
-        "answer": "CORE_DISC"
-      }
-    ]
+  "Step3": {
+   "title": "FY2028 exposure at default by lot (AUD M)",
+   "hard": true,
+   "share": 25.0
   }
+ },
+ "results": [
+  {
+   "id": "R1",
+   "name": "FY2028 probability of default by lot",
+   "step": "Step1",
+   "graded_as": "Step 1 result",
+   "figure": "pd_golden",
+   "depends": [],
+   "independent": "credit_review_panel_fy2014_fy2026.csv, trade_settlement_statistics_fy2014_fy2027.csv, forward_contract_register_20270331.csv, macro_financial_year_series.csv, cutoff_loan_tape_20270331.csv",
+   "golden": {
+    "L1": 3.7048896141196215,
+    "L2": 1.5778139801544286,
+    "L3": 1.7301732894204966,
+    "L4": 3.392891461320213,
+    "L5": 2.7238983599559834,
+    "L6": 1.736902206168131
+   },
+   "bands": {
+    "L1": [
+     3.5706202675836343,
+     3.9772937050294104
+    ],
+    "L2": [
+     1.5304795607497956,
+     1.6251483995590617
+    ],
+    "L3": [
+     1.6782680907378817,
+     1.8343011082127842
+    ],
+    "L4": [
+     3.2911047174806063,
+     3.6959742676840484
+    ],
+    "L5": [
+     2.642181409157304,
+     2.913677060772626
+    ],
+    "L6": [
+     1.6662680842542887,
+     1.789009272353175
+    ]
+   },
+   "passes": {
+    "quick": {
+     "L1": 2.1364787759383876,
+     "L2": 2.3279092449052925,
+     "L3": 1.6962240354173639,
+     "L4": 2.2673763947179855,
+     "L5": 2.276850739784836,
+     "L6": 2.4540978561903786
+    },
+    "careful": {
+     "L1": 2.0802669821815676,
+     "L2": 2.2725008732809737,
+     "L3": 1.6521032688795951,
+     "L4": 2.206190120118283,
+     "L5": 2.224924092396976,
+     "L6": 2.385779719251799
+    },
+    "thorough": {
+     "L1": 3.7048896141196215,
+     "L2": 1.5778139801544286,
+     "L3": 1.7301732894204966,
+     "L4": 3.392891461320213,
+     "L5": 2.7238983599559834,
+     "L6": 1.736902206168131
+    }
+   },
+   "precedent": [
+    "L130",
+    "L140",
+    "L136"
+   ]
+  },
+  {
+   "id": "R2",
+   "name": "FY2028 loss given default by lot",
+   "step": "Step2",
+   "graded_as": "Step 2 result",
+   "figure": "lgd_golden",
+   "depends": [],
+   "independent": "collateral_valuation_history.csv, workout_realisations.csv, cre_capital_value_index_quarterly.csv, cre_index_projection_2027q2_2029q2.csv, cutoff_loan_tape_20270331.csv",
+   "golden": {
+    "L1": 10.79354073751198,
+    "L2": 9.490834814880786,
+    "L3": 33.36533147728058,
+    "L4": 10.247222609493596,
+    "L5": 13.619986455232722,
+    "L6": 19.247766917793225
+   },
+   "bands": {
+    "L1": [
+     10.469734515386621,
+     11.247636781845323
+    ],
+    "L2": [
+     9.206109770434363,
+     9.89519252786962
+    ],
+    "L3": [
+     32.36437153296216,
+     34.366291421598994
+    ],
+    "L4": [
+     9.939805931208788,
+     10.699011374420383
+    ],
+    "L5": [
+     13.21138686157574,
+     14.120989463493999
+    ],
+    "L6": [
+     18.670333910259426,
+     19.913531165603576
+    ]
+   },
+   "passes": {
+    "quick": {
+     "L1": 0.8377786265932732,
+     "L2": 0.7890894919352273,
+     "L3": 5.104534239285273,
+     "L4": 0.8645158211740753,
+     "L5": 1.3921781359233663,
+     "L6": 2.0361871512073844
+    },
+    "careful": {
+     "L1": 3.483365973056937,
+     "L2": 3.504510883771862,
+     "L3": 9.955505927682779,
+     "L4": 3.784608316670954,
+     "L5": 4.6794021377152095,
+     "L6": 7.985124551356794
+    },
+    "thorough": {
+     "L1": 10.79354073751198,
+     "L2": 9.490834814880786,
+     "L3": 33.36533147728058,
+     "L4": 10.247222609493596,
+     "L5": 13.619986455232722,
+     "L6": 19.247766917793225
+    }
+   },
+   "precedent": [
+    "L80",
+    "L141",
+    "L139"
+   ]
+  },
+  {
+   "id": "R3",
+   "name": "FY2028 exposure at default by lot",
+   "step": "Step3",
+   "graded_as": "Step 3 result",
+   "figure": "ead_golden",
+   "depends": [],
+   "independent": "defaulted_revolving_facilities.csv, ledgerlink_consent_register.csv, ledgerlink_feed_delivery_log_monthly.csv, collections_alert_pilot_2024_assignment.csv, cutoff_loan_tape_20270331.csv",
+   "golden": {
+    "L1": 656.4595378548777,
+    "L2": 681.1843007606916,
+    "L3": 675.0984541233123,
+    "L4": 633.0712426030622,
+    "L5": 642.5380090705697,
+    "L6": 693.4923858948741
+   },
+   "bands": {
+    "L1": [
+     636.7657517192314,
+     676.153323990524
+    ],
+    "L2": [
+     660.7487717378708,
+     701.6198297835124
+    ],
+    "L3": [
+     654.845500499613,
+     695.3514077470116
+    ],
+    "L4": [
+     614.0791053249703,
+     652.063379881154
+    ],
+    "L5": [
+     623.2618687984526,
+     661.8141493426868
+    ],
+    "L6": [
+     672.6876143180278,
+     714.2971574717204
+    ]
+   },
+   "passes": {
+    "quick": {
+     "L1": 599.8044099659703,
+     "L2": 588.7692997498968,
+     "L3": 582.2603985550124,
+     "L4": 589.9084478982511,
+     "L5": 588.2268640632255,
+     "L6": 593.3006453300549
+    },
+    "careful": {
+     "L1": 611.6245490634657,
+     "L2": 550.6881544138781,
+     "L3": 493.14385378785005,
+     "L4": 607.7697207821102,
+     "L5": 583.8073572269174,
+     "L6": 551.7141223130052
+    },
+    "thorough": {
+     "L1": 656.4595378548777,
+     "L2": 681.1843007606916,
+     "L3": 675.0984541233123,
+     "L4": 633.0712426030622,
+     "L5": 642.5380090705697,
+     "L6": 693.4923858948741
+    }
+   },
+   "precedent": [
+    "L78",
+    "L79",
+    "L73"
+   ]
+  },
+  {
+   "id": "R4",
+   "name": "held-out checks on the three estimates",
+   "graded_as": "Step-by-Step",
+   "figure": "falsification_golden",
+   "depends": [],
+   "independent": "historical records only",
+   "golden": 0.6533466326925719,
+   "band": [
+    0.0,
+    1.3066932653851437
+   ],
+   "partly": [
+    1.3066932653851437,
+    2.6133865307702875
+   ],
+   "passes": {
+    "quick": 4.177152211327567,
+    "careful": 0.6533466326925719,
+    "thorough": 0.6533466326925719
+   },
+   "precedent": [
+    "N02",
+    "N27"
+   ]
+  },
+  {
+   "id": "R5",
+   "name": "lots to bid for",
+   "graded_as": "Recommendation",
+   "figure": "call_bid",
+   "depends": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "independent": "",
+   "golden": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ],
+   "passes": {
+    "quick": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "L6"
+    ],
+    "careful": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "L6"
+    ],
+    "thorough": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   "precedent": [
+    "L63"
+   ]
+  }
+ ],
+ "hints": [
+  {
+   "sentence": "Each borrower's FX exposure is its signed net settlement position less the forward cover still running in FY2028.",
+   "rescues": [
+    "R1"
+   ]
+  },
+  {
+   "sentence": "Revaluations lean on the previous valuation, and the disposals measure how much.",
+   "rescues": [
+    "R2"
+   ]
+  },
+  {
+   "sentence": "The 2024 pilot touched one reader of the feed; the Tallyo outage touched all of them, and connected firms draw harder regardless.",
+   "rescues": [
+    "R3"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "name": "Golden",
+   "answer": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ],
+   "golden": true
+  },
+  {
+   "name": "Reflex route",
+   "answer": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  {
+   "name": "Rigorous standard route",
+   "answer": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  {
+   "name": "Drop S1 alone",
+   "answer": [
+    "L1",
+    "L4",
+    "L5"
+   ]
+  },
+  {
+   "name": "Drop S2 alone",
+   "answer": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  {
+   "name": "Drop S3 alone",
+   "answer": [
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  }
+ ],
+ "factorial": {
+  "profile": "each",
+  "golden_answer": [
+   "L2",
+   "L4",
+   "L5",
+   "L6"
+  ],
+  "reflex_route": {
+   "answer": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "judgments": [
+   {
+    "id": "S1",
+    "name": "signed net FX position after the forward cover still in force over FY2028",
+    "kind": "stump",
+    "step": "Step1",
+    "precedent": [
+     "L130",
+     "L140",
+     "L136"
+    ],
+    "dropped": {
+     "answer": [
+      "L1",
+      "L4",
+      "L5"
+     ],
+     "results_moved": [
+      "R1"
+     ]
+    },
+    "alone": {
+     "answer": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6"
+     ],
+     "results_rescued": [
+      "R1"
+     ]
+    }
+   },
+   {
+    "id": "S2",
+    "name": "revaluations unanchored from the prior figure before indexing to the sale months",
+    "kind": "stump",
+    "step": "Step2",
+    "precedent": [
+     "L80",
+     "L141",
+     "L139"
+    ],
+    "dropped": {
+     "answer": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6"
+     ],
+     "results_moved": [
+      "R2"
+     ]
+    },
+    "alone": {
+     "answer": [
+      "L1",
+      "L3",
+      "L4",
+      "L5",
+      "L6"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    }
+   },
+   {
+    "id": "S3",
+    "name": "feed effect read from the outage that reached every reader, net of the connection uplift, and set to nil after transfer",
+    "kind": "stump",
+    "step": "Step3",
+    "precedent": [
+     "L78",
+     "L79",
+     "L73"
+    ],
+    "dropped": {
+     "answer": [
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6"
+     ],
+     "results_moved": [
+      "R3"
+     ]
+    },
+    "alone": {
+     "answer": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    }
+   },
+   {
+    "id": "R_HYG",
+    "name": "record scoping: repeated ids, voided and superseded rows, date and amount formats",
+    "kind": "reflex",
+    "precedent": [
+     "R01",
+     "R02"
+    ],
+    "dropped": {
+     "answer": [
+      "L2",
+      "L4",
+      "L5",
+      "L6"
+     ],
+     "results_moved": []
+    },
+    "alone": {
+     "answer": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6"
+     ],
+     "results_rescued": []
+    }
+   }
+  ],
+  "pairs": [
+   {
+    "steps": [
+     "Step1",
+     "Step2"
+    ],
+    "answer": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "steps": [
+     "Step1",
+     "Step3"
+    ],
+    "answer": [
+     "L1",
+     "L3",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "steps": [
+     "Step2",
+     "Step3"
+    ],
+    "answer": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   }
+  ]
+ },
+ "forcing": {
+  "kind": "set",
+  "golden_answer": [
+   "L2",
+   "L4",
+   "L5",
+   "L6"
+  ],
+  "golden_family": [
+   {
+    "name": "PD nocash + LGD log_all_mean + EAD base",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD nolotfe + LGD log_post2014_mid + EAD since2018",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2014_cloglog_x25 + LGD ratio_anchored_mean + EAD full_overlap_diff",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2014_cloglog_x26 + LGD ratio_trim_mid + EAD to2025",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2014_cloglog_x27 + LGD log_post2014_mean + EAD interior",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2014_logit_x25 + LGD ratio_all_mid + EAD win7",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2014_logit_x26 + LGD ratio_trim_mean + EAD nodiv",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2014_logit_x27 + LGD log_anchored_mid + EAD excl_pilot",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2016_cloglog_x25 + LGD ratio_all_mean + EAD since2020",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2016_cloglog_x26 + LGD ratio_post2014_mid + EAD huber",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2016_cloglog_x27 + LGD log_anchored_mean + EAD win5",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "PD s2016_logit_x25 + LGD log_trim_mid + EAD lotfe",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   }
+  ],
+  "shortcuts": [
+   {
+    "name": "Reflex route",
+    "answer": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "Rigorous standard route",
+    "answer": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "Drop S1 alone",
+    "answer": [
+     "L1",
+     "L4",
+     "L5"
+    ]
+   },
+   {
+    "name": "Drop S2 alone",
+    "answer": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "name": "Drop S3 alone",
+    "answer": [
+     "L2",
+     "L3",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   }
+  ],
+  "perturbations": [
+   {
+    "input": "FX sensitivity -10%",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "input": "FX sensitivity +10%",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "input": "unanchoring correction -10%",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "input": "unanchoring correction +10%",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "input": "feed effect -10%",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   },
+   {
+    "input": "feed effect +10%",
+    "answer": [
+     "L2",
+     "L4",
+     "L5",
+     "L6"
+    ]
+   }
+  ]
+ }
 }

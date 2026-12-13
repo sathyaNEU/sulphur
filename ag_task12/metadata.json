@@ -1,195 +1,225 @@
 {
   "task": "ag_task12",
-  "architecture": 8,
-  "organization": "Laurentian Commercial Factoring Inc.",
-  "geography": "Canada (Montreal and Toronto)",
-  "currency": "CAD",
-  "as_of": "2027-05-14",
-  "archive_close": "2027-04-30",
-  "pull_date": "2027-05-14",
+  "architecture": 9,
+  "organization": "Coralhaven Business Finance Corporation",
+  "counterparty": "Nordbrandt Bank Australia Limited",
+  "geography": "Australia",
+  "currency": "AUD",
+  "as_of": "2027-03-31",
+  "pull_date": "2027-04-16",
   "license": "CC0-1.0",
-  "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-  "decision": "FY2027/28 single commercial trade-receivables portfolio buyout selection against a CAD 5.00M net economic contribution hurdle",
+  "source": "generated: simulated SME lending records (ag_task12/generator/sim.py, seed 20270331)",
+  "decision": "which of the six Nordbrandt SME lots to bid for, each lot bid when its FY2028 expected credit loss is below its Schedule A contribution",
   "deliverables": [
-    "laurentian_buyout_valuation_fy28.xlsx"
+    "Coralhaven_Nordbrandt_SME_Bid_FY2028.xlsx"
   ],
-  "file_count": 14,
+  "file_count": 18,
   "categories": [
     "document",
     "spreadsheet"
   ],
   "distractor_files": [
-    "boc_corra_cad_yield_curve_2021_2027.csv",
-    "montreal_toronto_backoffice_staffing_2024_2027.csv"
+    "nordbrandt_sme_deposit_balances_monthly.csv",
+    "business_banking_complaints_register_2025_2026.csv"
   ],
-  "field_terms": [],
-  "stated_inputs": {
-    "hurdle_cad_m": 5.0,
-    "fy28_corra_pct": 3.8,
-    "stop_loss_deductible_rate": 0.059,
-    "fixed_acq_amort_cad_m": {
-      "CORE_DISC": 3.4,
-      "FOOD_DIST": 3.5,
-      "CHEM_PROC": 3.7,
-      "MED_EQUIP": 3.6,
-      "TRANS_FRT": 3.5,
-      "INDL_CONF": 3.8
-    }
-  },
   "files": [
     {
-      "filename": "Laurentian_FY28_Buyout_Term_Sheet.pdf",
+      "filename": "LedgerLink_Alert_Pilot_Readout_2025.docx",
+      "category": "document",
+      "role": "context_memo",
+      "size_bytes": 9877,
+      "sha256": "c63fe758543cfe5059b311f7e3bfba870e6bd1545329ed71b6a72a56c02f17c4",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2025-04-14",
+      "license": "CC0-1.0",
+      "description": "Nordbrandt Business Banking Collections readout of the 2024 to 2025 LedgerLink alert pilot"
+    },
+    {
+      "filename": "Nordbrandt_SME_Portfolio_Sale_Term_Sheet.pdf",
       "category": "document",
       "role": "governing_standard",
-      "size_bytes": 71918,
-      "sha256": "7e47efbf70417ddec7efc141f4a173d00d05116a1ae7006522708e0d7f9c34b3",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-14",
+      "size_bytes": 55716,
+      "sha256": "dfb1c64ff7cab3ae20a97bb868898ba4d0d279da7f5bcf7437439d3b57db2900",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-16",
       "license": "CC0-1.0",
-      "description": "Laurentian Commercial Factoring Inc. FY2027/28 Investment Committee buyout term sheet stating mandate window, hurdle, commercial schedules, and valuation scope"
+      "description": "Term sheet for the sale of the six Nordbrandt SME lots to Coralhaven, issued 16 April 2027: bid rule, definitions of the FY2028 credit figures, record rules, Schedules A and B"
     },
     {
-      "filename": "bank_lockbox_clearings.csv",
-      "category": "spreadsheet",
-      "role": "second_grain_source",
-      "size_bytes": 2129430,
-      "sha256": "452e6e93ee9261688b0a99e8d135d6d3641d9492ac5c1b892577e787f3799774",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-05",
-      "license": "CC0-1.0",
-      "description": "Daily regional bank EFT lockbox clearing wire extract across twelve regional clearing desks from May 2021 to April 2027"
-    },
-    {
-      "filename": "boc_corra_cad_yield_curve_2021_2027.csv",
+      "filename": "business_banking_complaints_register_2025_2026.csv",
       "category": "spreadsheet",
       "role": "unused_distractor",
-      "size_bytes": 3062,
-      "sha256": "bab3210bae5ac2861174b854320bfa43eee0a7fe311a8e3e6d5418d670aa8322",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-01",
+      "size_bytes": 160256,
+      "sha256": "55e9f3e7882c58a439a0422e01ecd354382d2cafb00ba40a75baa7ac1adc4e08",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-12",
       "license": "CC0-1.0",
-      "description": "Monthly Bank of Canada CORRA, Government of Canada yield curve, and CAD/USD exchange-rate reference table for May 2021 to April 2027"
+      "description": "Business banking complaints register from July 2025"
     },
     {
-      "filename": "buyout_pro_forma_summary_fy28.xlsx",
-      "category": "spreadsheet",
-      "role": "schedule_or_plan",
-      "size_bytes": 9971,
-      "sha256": "1a819f9cc4e395b8f3b68a4c68751c8feed719d26337696a4923cf2a1c19d6ea",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-12",
-      "license": "CC0-1.0",
-      "description": "Deal-team commercial schedule workbook summarizing contracted FY2027/28 turnover, fee rates, acquisition amortizations, funded balances, and stop-loss treaty terms"
-    },
-    {
-      "filename": "canadian_anchor_buyer_credit_monitor.csv",
-      "category": "spreadsheet",
-      "role": "exogenous_long_record",
-      "size_bytes": 169681,
-      "sha256": "c3edb037bc6763653eb43897ec1586eac7581400fb43ad71e1ddf2606eeb2ece",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-07",
-      "license": "CC0-1.0",
-      "description": "Refinancing credit-stress index extract for 18 Tier-1 counterparties across realized May 2019 to April 2027 history and scheduled May 2027 to June 2028 maturity calendars"
-    },
-    {
-      "filename": "factoring_fee_ledger.csv",
+      "filename": "collateral_valuation_history.csv",
       "category": "spreadsheet",
       "role": "primary_record",
-      "size_bytes": 220414,
-      "sha256": "ed2af42402f0dc839c71759695a218ba05d58ead2600595673c36e657da8f27b",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-03",
+      "size_bytes": 14554425,
+      "sha256": "700a68c588ead2a5aaf748e5317309822743c3fa648335e6f79c675f5ddc035c",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-06",
       "license": "CC0-1.0",
-      "description": "Monthly seller factoring billing ledger covering 36 active sellers across May 2021 to April 2027 with gross invoice volume, booked fee revenue, credit disputes, and credit memos"
+      "description": "Collateral valuation history of the security properties, every valuation on file"
     },
     {
-      "filename": "fy28_buyout_funding_schedules.csv",
-      "category": "spreadsheet",
-      "role": "schedule_or_plan",
-      "size_bytes": 201,
-      "sha256": "53573ba5b0da832d69445f3bb1783e9d73bdd6451ffecd685d5c55eb0e3586fe",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-10",
-      "license": "CC0-1.0",
-      "description": "Contracted FY2027/28 funded receivables balances and locked 3.80% CORRA benchmark across the six candidate buyout books"
-    },
-    {
-      "filename": "fy28_portfolio_turnover_plan.csv",
-      "category": "spreadsheet",
-      "role": "schedule_or_plan",
-      "size_bytes": 435,
-      "sha256": "94cd4e163af99adc2b343b5d054b162bb8a7a3b69465f0216cd9b54d01d81d3b",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-10",
-      "license": "CC0-1.0",
-      "description": "Contracted FY2027/28 planned invoice turnover and gross factoring fee schedule across the six candidate buyout portfolios"
-    },
-    {
-      "filename": "fy28_tranche_treaty_terms.csv",
-      "category": "spreadsheet",
-      "role": "schedule_or_plan",
-      "size_bytes": 273,
-      "sha256": "5f798290d049bf6422da72fe914e1a552f45510aa7d2cd2785fe84df8b1c6631",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-11",
-      "license": "CC0-1.0",
-      "description": "Contractual FY2027/28 aggregate stop-loss credit-insurance exposure, quarterly tranche obligor block sizes, and 5.90% attachment deductible rate"
-    },
-    {
-      "filename": "ic_closeout_brief_may2027.txt",
-      "category": "document",
-      "role": "notes_file_or_email",
-      "size_bytes": 2797,
-      "sha256": "76097837941365b57c2edea7a1d506f17acb99733ee580f3d7cfac349acfe6c2",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-14",
-      "license": "CC0-1.0",
-      "description": "Internal May 2027 close-out correspondence confirming April 2027 archive freeze, locked FY2027/28 CORRA swap rate, and open six-portfolio mandate"
-    },
-    {
-      "filename": "montreal_toronto_backoffice_staffing_2024_2027.csv",
-      "category": "spreadsheet",
-      "role": "unused_distractor",
-      "size_bytes": 3198,
-      "sha256": "1eb91e2d713e0658e587c68de23f82dc87079790494fca16f9ceb8efd8811fc2",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-02",
-      "license": "CC0-1.0",
-      "description": "Monthly Montreal and Toronto commercial factoring back-office headcount, SLA ticket throughput, and overtime summary for May 2024 to April 2027"
-    },
-    {
-      "filename": "obligor_loss_records.csv",
-      "category": "spreadsheet",
-      "role": "second_grain_source",
-      "size_bytes": 5615766,
-      "sha256": "58b5fa4de73c93bbe031cbdb940dcf5ce7c9923e1b73a10eb7396c81cff68fda",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-08",
-      "license": "CC0-1.0",
-      "description": "Quarterly counterparty credit loss extract across six books and 25 closed quarters from Q1 2021 to Q1 2027 with underwriting pool identifiers, insured exposures, and realized loss rates"
-    },
-    {
-      "filename": "portfolio_funding_carry_monthly.csv",
-      "category": "spreadsheet",
-      "role": "primary_record",
-      "size_bytes": 224819,
-      "sha256": "4816927e70a2911a7dbc1a3c833c46a3e96f7e817770b640240153e2dab6d9b4",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-06",
-      "license": "CC0-1.0",
-      "description": "Warehouse borrowing-base balance and spread extract across 36 credit facilities from May 2019 to April 2027"
-    },
-    {
-      "filename": "seller_reserve_settlements.csv",
+      "filename": "collections_alert_pilot_2024_assignment.csv",
       "category": "spreadsheet",
       "role": "reference_register",
-      "size_bytes": 200752,
-      "sha256": "4cd7d2baa56066dc9f7e825d48f7fb85dca38519652f7a6499241e26dbb4a73c",
-      "source": "In-house operational archive simulation (ag_task12/generator/core.py, pack.py, docs.py)",
-      "pull_date": "2027-05-04",
+      "size_bytes": 203530,
+      "sha256": "4c5a9eb78012d7598a5a5e20272aa8830c184fb432c18c07f271a4c389fbde8f",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-08",
       "license": "CC0-1.0",
-      "description": "Monthly seller cash-reserve settlement statements across 36 sellers from May 2021 to April 2027 logging holdback contributions, commercial rebate chargebacks, and releases"
+      "description": "Borrower arm list of the 2024 collections alert pilot"
+    },
+    {
+      "filename": "cre_capital_value_index_quarterly.csv",
+      "category": "spreadsheet",
+      "role": "exogenous_long_record",
+      "size_bytes": 50920,
+      "sha256": "78bbeb0fd035fabe5ee6dd936cb9b5ef084a6771933e41e51f28fe7f9a686d51",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-02",
+      "license": "CC0-1.0",
+      "description": "Quarterly commercial property capital value index by property type and state"
+    },
+    {
+      "filename": "cre_index_projection_2027q2_2029q2.csv",
+      "category": "spreadsheet",
+      "role": "schedule_or_plan",
+      "size_bytes": 4963,
+      "sha256": "47aa22e55e37a9ac1971006633c59aaddc36bf733ce627c2809572a442a288b5",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-02",
+      "license": "CC0-1.0",
+      "description": "Projected commercial property capital value index, June 2027 to June 2029 quarters"
+    },
+    {
+      "filename": "credit_review_panel_fy2014_fy2026.csv",
+      "category": "spreadsheet",
+      "role": "primary_record",
+      "size_bytes": 17006732,
+      "sha256": "83752404730e589f9e13ebc3fd5727aa835a4904ee36867b36e0e647d0265d4c",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-04",
+      "license": "CC0-1.0",
+      "description": "Annual credit review panel of Nordbrandt SME borrowers, FY2014 to FY2026, with revenue, division, lot and default flag"
+    },
+    {
+      "filename": "cutoff_loan_tape_20270331.csv",
+      "category": "spreadsheet",
+      "role": "primary_record",
+      "size_bytes": 1584741,
+      "sha256": "a0a438670f3851e812566320044c86cead47a3e21c71777ff9b2768863176161",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-09",
+      "license": "CC0-1.0",
+      "description": "Cut-off loan tape of every facility offered, as at 31 March 2027"
+    },
+    {
+      "filename": "data_room_qa_thread_april2027.txt",
+      "category": "document",
+      "role": "notes_file_or_email",
+      "size_bytes": 2142,
+      "sha256": "9a54e5cd25102626e5441d5e36e9bbf59ef44f1c370e10956e3a9b1425474101",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-15",
+      "license": "CC0-1.0",
+      "description": "Data room question and answer thread between Coralhaven and Nordbrandt, April 2027"
+    },
+    {
+      "filename": "defaulted_revolving_facilities.csv",
+      "category": "spreadsheet",
+      "role": "primary_record",
+      "size_bytes": 363760,
+      "sha256": "327f6955e1d268d59a79550f3482a09d3007511f7ed6ee9221dae317ce011721",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-08",
+      "license": "CC0-1.0",
+      "description": "Revolving facilities that defaulted, with limit, drawn balances twelve months before default and at default"
+    },
+    {
+      "filename": "forward_contract_register_20270331.csv",
+      "category": "spreadsheet",
+      "role": "reference_register",
+      "size_bytes": 1287825,
+      "sha256": "2564f9921640c961bfa25256b77c8948ac6f583c086783af38fc650cce53a127",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-05",
+      "license": "CC0-1.0",
+      "description": "Register of forward foreign exchange contracts written for SME borrowers, as at the cut-off"
+    },
+    {
+      "filename": "ledgerlink_consent_register.csv",
+      "category": "spreadsheet",
+      "role": "reference_register",
+      "size_bytes": 595972,
+      "sha256": "44f2e628ac45243fa9a915dbcd4776fe7c12d8c8092e2ba97fd715e36e267c35",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-07",
+      "license": "CC0-1.0",
+      "description": "LedgerLink data-sharing consent register by borrower, with connection and end dates"
+    },
+    {
+      "filename": "ledgerlink_feed_delivery_log_monthly.csv",
+      "category": "spreadsheet",
+      "role": "second_grain_source",
+      "size_bytes": 35693,
+      "sha256": "984ca636ec1bdcd692f79bc9a10ec6ff0b75be5a4b5d87ac3c891b1b9f90d689",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-08",
+      "license": "CC0-1.0",
+      "description": "Monthly LedgerLink feed delivery log by accounting platform and consuming system"
+    },
+    {
+      "filename": "macro_financial_year_series.csv",
+      "category": "spreadsheet",
+      "role": "exogenous_long_record",
+      "size_bytes": 584,
+      "sha256": "55a78a6aaccc854a98fec9bbdf31792338732f2118855fe3a4a923dc36b4858e",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-01",
+      "license": "CC0-1.0",
+      "description": "Australian financial-year macro series (GDP growth, cash rate change, trade-weighted index), with the FY2028 Schedule B row"
+    },
+    {
+      "filename": "nordbrandt_sme_deposit_balances_monthly.csv",
+      "category": "spreadsheet",
+      "role": "unused_distractor",
+      "size_bytes": 25241,
+      "sha256": "93be57a6ce0d473dc8f7e9be849599a2c02c947eea50f5888c86f8b2486e7040",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-09",
+      "license": "CC0-1.0",
+      "description": "Monthly SME deposit balances by lot from July 2019"
+    },
+    {
+      "filename": "trade_settlement_statistics_fy2014_fy2027.csv",
+      "category": "spreadsheet",
+      "role": "second_grain_source",
+      "size_bytes": 32347225,
+      "sha256": "6210292e2ac49a2108098d558b4bdc53b0ae4a27e8bc3236dfb82b5c4cc56663",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-05",
+      "license": "CC0-1.0",
+      "description": "Borrower trade settlement statistics by financial year and currency flow, FY2014 to FY2027 (FY2027 to the cut-off)"
+    },
+    {
+      "filename": "workout_realisations.csv",
+      "category": "spreadsheet",
+      "role": "second_grain_source",
+      "size_bytes": 415399,
+      "sha256": "23a03bfe361fd748a9769418d0b02dfc92176137d6a3e757bda91125120fd46d",
+      "source": "generated (ag_task12/generator, seed 20270331)",
+      "pull_date": "2027-04-07",
+      "license": "CC0-1.0",
+      "description": "Receiver sales of security properties after default, with gross price and sale month"
     }
   ]
 }

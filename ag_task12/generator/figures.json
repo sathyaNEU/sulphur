@@ -1,1993 +1,1508 @@
 {
-  "seed": 20270514,
-  "pool_stitch_seed_base": 20270814,
-  "pool_stitch_seeds": [
-    20270814,
-    20270815,
-    20270816,
-    20270817,
-    20270818,
-    20270819
-  ],
-  "f3_stitch_seed_base": 20271114,
-  "f3_stitch_seeds": [
-    20271114,
-    20271115,
-    20271116,
-    20271117,
-    20271118,
-    20271119
-  ],
-  "call_code": "CORE_DISC",
-  "call_label": "Core Invoice Discounting",
-  "hurdle_cad_m": 5.0,
-  "fy28_corra_pct": 3.8,
-  "stop_loss_deductible_pct": 5.9,
-  "fixed_acq_amort_cad_m": {
-    "CORE_DISC": 3.4,
-    "FOOD_DIST": 3.5,
-    "CHEM_PROC": 3.7,
-    "MED_EQUIP": 3.6,
-    "TRANS_FRT": 3.5,
-    "INDL_CONF": 3.8
+ "seed": 20270331,
+ "parity_max_relative_drift": 5.427799487336733e-15,
+ "c_lot": {
+  "L1": 2.17,
+  "L2": 1.15,
+  "L3": 3.45,
+  "L4": 2.75,
+  "L5": 2.85,
+  "L6": 2.55
+ },
+ "call_bid": [
+  "L2",
+  "L4",
+  "L5",
+  "L6"
+ ],
+ "call_decline": [
+  "L1",
+  "L3"
+ ],
+ "pd": {
+  "golden": {
+   "L1": 3.7048896141196215,
+   "L2": 1.5778139801544286,
+   "L3": 1.7301732894204966,
+   "L4": 3.392891461320213,
+   "L5": 2.7238983599559834,
+   "L6": 1.736902206168131
   },
-  "min_clearance_cad_m": 5.1319,
-  "max_cartesian_half_spread_cad_m": 0.9678,
-  "clearance_to_spread_ratio": 5.3,
-  "cartesian_total": 960,
-  "cartesian_flips": 0,
-  "core_parity_max_drift": {
-    "step1": 2e-06,
-    "step2": 1e-06,
-    "step3": 0.0
+  "hurried": {
+   "L1": 2.0802669821815676,
+   "L2": 2.2725008732809737,
+   "L3": 1.6521032688795951,
+   "L4": 2.206190120118283,
+   "L5": 2.224924092396976,
+   "L6": 2.385779719251799
   },
-  "hygiene": {
-    "ledger": {
-      "total": 2680,
-      "duplicates_removed": 54,
-      "voids_excluded": 34,
-      "clean": 2592
-    },
-    "wires": {
-      "total": 27162,
-      "duplicates_removed": 580,
-      "voids_excluded": 340,
-      "clean": 26242
-    },
-    "reserves": {
-      "total": 2676,
-      "duplicates_removed": 52,
-      "voids_excluded": 32,
-      "clean": 2592
-    },
-    "funding": {
-      "total": 3580,
-      "duplicates_removed": 78,
-      "voids_excluded": 46,
-      "clean": 3456
-    },
-    "monitor": {
-      "total": 2046,
-      "duplicates_removed": 44,
-      "voids_excluded": 22,
-      "clean": 1980
-    },
-    "obligors": {
-      "total": 64890,
-      "duplicates_removed": 1280,
-      "voids_excluded": 760,
-      "clean": 62850
-    }
+  "rigorous": {
+   "L1": 2.1075940611721857,
+   "L2": 2.0579266080430756,
+   "L3": 1.6605640249703875,
+   "L4": 2.595662228627534,
+   "L5": 2.4150273255103096,
+   "L6": 2.0758413502886075
   },
-  "step1_golden_table": {
-    "CORE_DISC": 42.422555,
-    "FOOD_DIST": 42.625044,
-    "CHEM_PROC": 44.325806,
-    "MED_EQUIP": 77.743505,
-    "TRANS_FRT": 49.638372,
-    "INDL_CONF": 48.0061
+  "generous": {
+   "L1": 2.924310486261529,
+   "L2": 1.7741136525029912,
+   "L3": 1.6667461476170087,
+   "L4": 2.943895810696041,
+   "L5": 2.404581832899102,
+   "L6": 1.9055560796388533
   },
-  "step2_golden_table": {
-    "CORE_DISC": 8.381024,
-    "FOOD_DIST": 14.604192,
-    "CHEM_PROC": 18.896976,
-    "MED_EQUIP": 46.84354,
-    "TRANS_FRT": 19.279634,
-    "INDL_CONF": 18.587909
+  "one_fact": {
+   "L1": 2.748081297190512,
+   "L2": 1.793548944305358,
+   "L3": 1.6591534035468924,
+   "L4": 2.7675349834506395,
+   "L5": 2.315799291569465,
+   "L6": 1.943114606674107
   },
-  "step3_golden_table": {
-    "CORE_DISC": 20.509656,
-    "FOOD_DIST": 23.339896,
-    "CHEM_PROC": 23.732672,
-    "MED_EQUIP": 23.844214,
-    "TRANS_FRT": 23.927154,
-    "INDL_CONF": 23.604369
+  "over": {
+   "L1": 7.631811029494156,
+   "L2": 1.7037544166459575,
+   "L3": 2.115378262460052,
+   "L4": 6.12568332299101,
+   "L5": 4.691865781780605,
+   "L6": 1.85459452681799
   },
-  "net_contrib_golden": {
-    "CORE_DISC": 10.131875,
-    "FOOD_DIST": 1.180955,
-    "CHEM_PROC": -2.003842,
-    "MED_EQUIP": 3.455752,
-    "TRANS_FRT": 2.931584,
-    "INDL_CONF": 2.013822,
-    "PASS": 5.0
+  "direct": {
+   "L1": 2.1364787759383876,
+   "L2": 2.3279092449052925,
+   "L3": 1.6962240354173639,
+   "L4": 2.2673763947179855,
+   "L5": 2.276850739784836,
+   "L6": 2.4540978561903786
   },
-  "net_contrib_truth": {
-    "CORE_DISC": 10.071351,
-    "FOOD_DIST": 1.432778,
-    "CHEM_PROC": -1.234074,
-    "MED_EQUIP": 3.76915,
-    "TRANS_FRT": 3.264974,
-    "INDL_CONF": 1.84281,
-    "PASS": 5.0
+  "unsigned": {
+   "L1": 2.077886300883475,
+   "L2": 2.2703413164715043,
+   "L3": 1.66663728965429,
+   "L4": 2.2074225027028436,
+   "L5": 2.2267263032838267,
+   "L6": 2.3869118426779408
   },
-  "step1_bands": {
-    "CORE_DISC": [
-      41.1499,
-      43.6952
-    ],
-    "FOOD_DIST": [
-      41.3463,
-      43.9038
-    ],
-    "CHEM_PROC": [
-      42.996,
-      45.6556
-    ],
-    "MED_EQUIP": [
-      75.4112,
-      80.0758
-    ],
-    "TRANS_FRT": [
-      48.1492,
-      51.1275
-    ],
-    "INDL_CONF": [
-      46.5659,
-      49.4463
-    ]
+  "cutoff_0.05": {
+   "L1": 2.590308032003665,
+   "L2": 1.9945889583213878,
+   "L3": 1.4606131204288504,
+   "L4": 2.6011326698136132,
+   "L5": 2.296561467491873,
+   "L6": 2.097650855932067
   },
-  "step2_bands": {
-    "CORE_DISC": [
-      8.1296,
-      8.6325
-    ],
-    "FOOD_DIST": [
-      14.1661,
-      15.0423
-    ],
-    "CHEM_PROC": [
-      18.3301,
-      19.4639
-    ],
-    "MED_EQUIP": [
-      45.4382,
-      48.2488
-    ],
-    "TRANS_FRT": [
-      18.7012,
-      19.858
-    ],
-    "INDL_CONF": [
-      18.0303,
-      19.1455
-    ]
+  "cutoff_0.10": {
+   "L1": 2.5645570916852325,
+   "L2": 2.0065662411744376,
+   "L3": 1.4677921535170764,
+   "L4": 2.5910123480377547,
+   "L5": 2.2904004033927983,
+   "L6": 2.105743455402761
   },
-  "step3_bands": {
-    "CORE_DISC": [
-      19.8944,
-      21.3949
-    ],
-    "FOOD_DIST": [
-      22.6397,
-      24.0401
-    ],
-    "CHEM_PROC": [
-      23.0207,
-      24.4447
-    ],
-    "MED_EQUIP": [
-      23.1289,
-      24.5595
-    ],
-    "TRANS_FRT": [
-      23.2093,
-      24.645
-    ],
-    "INDL_CONF": [
-      22.8962,
-      24.3125
-    ]
-  },
-  "step1_bands_display": {
-    "CORE_DISC": [
-      41.14,
-      43.7
-    ],
-    "FOOD_DIST": [
-      41.34,
-      43.91
-    ],
-    "CHEM_PROC": [
-      42.99,
-      45.66
-    ],
-    "MED_EQUIP": [
-      75.41,
-      80.08
-    ],
-    "TRANS_FRT": [
-      48.14,
-      51.13
-    ],
-    "INDL_CONF": [
-      46.56,
-      49.45
-    ]
-  },
-  "step2_bands_display": {
-    "CORE_DISC": [
-      8.12,
-      8.64
-    ],
-    "FOOD_DIST": [
-      14.16,
-      15.05
-    ],
-    "CHEM_PROC": [
-      18.33,
-      19.47
-    ],
-    "MED_EQUIP": [
-      45.43,
-      48.25
-    ],
-    "TRANS_FRT": [
-      18.7,
-      19.86
-    ],
-    "INDL_CONF": [
-      18.03,
-      19.15
-    ]
-  },
-  "step3_bands_display": {
-    "CORE_DISC": [
-      19.89,
-      21.4
-    ],
-    "FOOD_DIST": [
-      22.63,
-      24.05
-    ],
-    "CHEM_PROC": [
-      23.02,
-      24.45
-    ],
-    "MED_EQUIP": [
-      23.12,
-      24.56
-    ],
-    "TRANS_FRT": [
-      23.2,
-      24.65
-    ],
-    "INDL_CONF": [
-      22.89,
-      24.32
-    ]
-  },
-  "step1_family_span": {
-    "CORE_DISC": [
-      42.3899,
-      42.4813
-    ],
-    "FOOD_DIST": [
-      42.5817,
-      42.6612
-    ],
-    "CHEM_PROC": [
-      44.319,
-      44.4097
-    ],
-    "MED_EQUIP": [
-      77.7012,
-      77.7842
-    ],
-    "TRANS_FRT": [
-      49.4339,
-      49.6384
-    ],
-    "INDL_CONF": [
-      47.905,
-      48.0611
-    ]
-  },
-  "step2_family_span": {
-    "CORE_DISC": [
-      8.3311,
-      8.4309
-    ],
-    "FOOD_DIST": [
-      14.3216,
-      14.676
-    ],
-    "CHEM_PROC": [
-      18.8836,
-      19.3412
-    ],
-    "MED_EQUIP": [
-      46.5376,
-      47.4852
-    ],
-    "TRANS_FRT": [
-      19.173,
-      19.3094
-    ],
-    "INDL_CONF": [
-      18.5164,
-      18.7587
-    ]
-  },
-  "step3_family_span": {
-    "CORE_DISC": [
-      20.3623,
-      21.3949
-    ],
-    "FOOD_DIST": [
-      22.9738,
-      23.4426
-    ],
-    "CHEM_PROC": [
-      23.0872,
-      23.788
-    ],
-    "MED_EQUIP": [
-      23.5787,
-      23.9917
-    ],
-    "TRANS_FRT": [
-      23.8574,
-      24.281
-    ],
-    "INDL_CONF": [
-      23.5086,
-      24.1782
-    ]
-  },
-  "step1_params": {
-    "delta_silent_pct": {
-      "CORE_DISC": 0.133727,
-      "FOOD_DIST": 0.870748,
-      "CHEM_PROC": 0.785453,
-      "MED_EQUIP": 0.849835,
-      "TRANS_FRT": 0.254313,
-      "INDL_CONF": 0.222125
-    },
-    "obs_logged_pct": {
-      "CORE_DISC": 0.238102,
-      "FOOD_DIST": 0.248076,
-      "CHEM_PROC": 0.251154,
-      "MED_EQUIP": 0.249896,
-      "TRANS_FRT": 0.240004,
-      "INDL_CONF": 0.239579
-    },
-    "obs_rebate_pct": {
-      "CORE_DISC": 0.841582,
-      "FOOD_DIST": 0.103491,
-      "CHEM_PROC": 0.217513,
-      "MED_EQUIP": 0.119859,
-      "TRANS_FRT": 0.730073,
-      "INDL_CONF": 0.757882
-    },
-    "raw_unnetted_pct": {
-      "CORE_DISC": 0.988626,
-      "FOOD_DIST": 0.978005,
-      "CHEM_PROC": 1.00113,
-      "MED_EQUIP": 0.964141,
-      "TRANS_FRT": 0.981473,
-      "INDL_CONF": 0.972161
-    },
-    "pooled_net_pct": 0.515372,
-    "prorata_pct": {
-      "CORE_DISC": 0.38062,
-      "FOOD_DIST": 0.654726,
-      "CHEM_PROC": 0.630759,
-      "MED_EQUIP": 0.628316,
-      "TRANS_FRT": 0.420296,
-      "INDL_CONF": 0.386456
-    }
-  },
-  "step1_routes": {
-    "golden_wls_share": {
-      "CORE_DISC": 42.4226,
-      "FOOD_DIST": 42.625,
-      "CHEM_PROC": 44.3258,
-      "MED_EQUIP": 77.7435,
-      "TRANS_FRT": 49.6384,
-      "INDL_CONF": 48.0061
-    },
-    "total_net_direct_deconv": {
-      "CORE_DISC": 42.4252,
-      "FOOD_DIST": 42.712,
-      "CHEM_PROC": 44.2498,
-      "MED_EQUIP": 77.7178,
-      "TRANS_FRT": 49.6412,
-      "INDL_CONF": 48.0204
-    },
-    "erp_only": {
-      "CORE_DISC": 44.4285,
-      "FOOD_DIST": 56.7312,
-      "CHEM_PROC": 54.9294,
-      "MED_EQUIP": 88.7914,
-      "TRANS_FRT": 53.5039,
-      "INDL_CONF": 51.3824
-    },
-    "raw_unnetted_lockbox": {
-      "CORE_DISC": 29.5991,
-      "FOOD_DIST": 40.8875,
-      "CHEM_PROC": 41.4142,
-      "MED_EQUIP": 76.2575,
-      "TRANS_FRT": 38.5855,
-      "INDL_CONF": 36.6056
-    },
-    "pooled_net_dilution": {
-      "CORE_DISC": 36.6979,
-      "FOOD_DIST": 48.3822,
-      "CHEM_PROC": 47.9719,
-      "MED_EQUIP": 82.0915,
-      "TRANS_FRT": 45.6703,
-      "INDL_CONF": 43.5488
-    },
-    "prorata_desk": {
-      "CORE_DISC": 38.7192,
-      "FOOD_DIST": 46.1246,
-      "CHEM_PROC": 46.4142,
-      "MED_EQUIP": 80.6232,
-      "TRANS_FRT": 47.1154,
-      "INDL_CONF": 45.5083
-    },
-    "variants": {
-      "wls_share": {
-        "CORE_DISC": 42.4226,
-        "FOOD_DIST": 42.625,
-        "CHEM_PROC": 44.3258,
-        "MED_EQUIP": 77.7435,
-        "TRANS_FRT": 49.6384,
-        "INDL_CONF": 48.0061
-      },
-      "ols_levels": {
-        "CORE_DISC": 42.4813,
-        "FOOD_DIST": 42.6372,
-        "CHEM_PROC": 44.3525,
-        "MED_EQUIP": 77.7531,
-        "TRANS_FRT": 49.607,
-        "INDL_CONF": 47.9962
-      },
-      "nnls_levels": {
-        "CORE_DISC": 42.4813,
-        "FOOD_DIST": 42.6372,
-        "CHEM_PROC": 44.3525,
-        "MED_EQUIP": 77.7531,
-        "TRANS_FRT": 49.607,
-        "INDL_CONF": 47.9962
-      },
-      "nnls_share": {
-        "CORE_DISC": 42.4226,
-        "FOOD_DIST": 42.625,
-        "CHEM_PROC": 44.3258,
-        "MED_EQUIP": 77.7435,
-        "TRANS_FRT": 49.6384,
-        "INDL_CONF": 48.0061
-      },
-      "huber_share": {
-        "CORE_DISC": 42.4074,
-        "FOOD_DIST": 42.6306,
-        "CHEM_PROC": 44.3882,
-        "MED_EQUIP": 77.7372,
-        "TRANS_FRT": 49.6287,
-        "INDL_CONF": 48.0018
-      },
-      "lad_share": {
-        "CORE_DISC": 42.4497,
-        "FOOD_DIST": 42.6441,
-        "CHEM_PROC": 44.3675,
-        "MED_EQUIP": 77.7842,
-        "TRANS_FRT": 49.4339,
-        "INDL_CONF": 47.905
-      },
-      "trimmed5_share": {
-        "CORE_DISC": 42.4195,
-        "FOOD_DIST": 42.6612,
-        "CHEM_PROC": 44.4097,
-        "MED_EQUIP": 77.7012,
-        "TRANS_FRT": 49.6111,
-        "INDL_CONF": 48.0611
-      },
-      "ridge_share": {
-        "CORE_DISC": 42.4225,
-        "FOOD_DIST": 42.6251,
-        "CHEM_PROC": 44.3258,
-        "MED_EQUIP": 77.7435,
-        "TRANS_FRT": 49.6384,
-        "INDL_CONF": 48.0061
-      },
-      "recent4y_wls": {
-        "CORE_DISC": 42.4481,
-        "FOOD_DIST": 42.6352,
-        "CHEM_PROC": 44.319,
-        "MED_EQUIP": 77.7745,
-        "TRANS_FRT": 49.6111,
-        "INDL_CONF": 47.9545
-      },
-      "desk_agg_wls": {
-        "CORE_DISC": 42.3899,
-        "FOOD_DIST": 42.5817,
-        "CHEM_PROC": 44.3712,
-        "MED_EQUIP": 77.7766,
-        "TRANS_FRT": 49.6365,
-        "INDL_CONF": 48.0343
-      }
-    }
-  },
-  "step2_params": {
-    "CORE_DISC": {
-      "intercept_bps": 165.716,
-      "projected_spread_bps": 178.735,
-      "all_in_rate_pct": 5.5873,
-      "leaders": [
-        {
-          "anchor_idx": 1,
-          "anchor_id": "ANCHOR_02",
-          "anchor_name": "Rideau Integrated Group Ltd.",
-          "lag_months": 1,
-          "beta_bps": 91.631
-        },
-        {
-          "anchor_idx": 6,
-          "anchor_id": "ANCHOR_07",
-          "anchor_name": "Nipigon Commercial Holdings Ltd.",
-          "lag_months": 1,
-          "beta_bps": 86.834
-        }
-      ]
-    },
-    "FOOD_DIST": {
-      "intercept_bps": 170.785,
-      "projected_spread_bps": 409.416,
-      "all_in_rate_pct": 7.8942,
-      "leaders": [
-        {
-          "anchor_idx": 4,
-          "anchor_id": "ANCHOR_05",
-          "anchor_name": "Kawartha Diversified Partners Ltd.",
-          "lag_months": 1,
-          "beta_bps": 106.959
-        },
-        {
-          "anchor_idx": 16,
-          "anchor_id": "ANCHOR_17",
-          "anchor_name": "Chaudiere Commercial Group Ltd.",
-          "lag_months": 1,
-          "beta_bps": 95.115
-        }
-      ]
-    },
-    "CHEM_PROC": {
-      "intercept_bps": 159.15,
-      "projected_spread_bps": 589.076,
-      "all_in_rate_pct": 9.6908,
-      "leaders": [
-        {
-          "anchor_idx": 3,
-          "anchor_id": "ANCHOR_04",
-          "anchor_name": "Frontenac Commercial Corp.",
-          "lag_months": 3,
-          "beta_bps": 104.607
-        },
-        {
-          "anchor_idx": 10,
-          "anchor_id": "ANCHOR_11",
-          "anchor_name": "Saguenay Integrated Holdings Inc.",
-          "lag_months": 3,
-          "beta_bps": 96.378
-        }
-      ]
-    },
-    "MED_EQUIP": {
-      "intercept_bps": 166.077,
-      "projected_spread_bps": 776.631,
-      "all_in_rate_pct": 11.5663,
-      "leaders": [
-        {
-          "anchor_idx": 14,
-          "anchor_id": "ANCHOR_15",
-          "anchor_name": "Temiskaming National Group Corp.",
-          "lag_months": 2,
-          "beta_bps": 138.171
-        },
-        {
-          "anchor_idx": 8,
-          "anchor_id": "ANCHOR_09",
-          "anchor_name": "Kispiox National Enterprises Ltd.",
-          "lag_months": 2,
-          "beta_bps": 141.286
-        }
-      ]
-    },
-    "TRANS_FRT": {
-      "intercept_bps": 176.705,
-      "projected_spread_bps": 560.47,
-      "all_in_rate_pct": 9.4047,
-      "leaders": [
-        {
-          "anchor_idx": 2,
-          "anchor_id": "ANCHOR_03",
-          "anchor_name": "Matapedia National Enterprises Inc.",
-          "lag_months": 2,
-          "beta_bps": 105.836
-        },
-        {
-          "anchor_idx": 13,
-          "anchor_id": "ANCHOR_14",
-          "anchor_name": "Miramichi Commercial Holdings Ltd.",
-          "lag_months": 2,
-          "beta_bps": 113.076
-        }
-      ]
-    },
-    "INDL_CONF": {
-      "intercept_bps": 172.432,
-      "projected_spread_bps": 505.139,
-      "all_in_rate_pct": 8.8514,
-      "leaders": [
-        {
-          "anchor_idx": 17,
-          "anchor_id": "ANCHOR_18",
-          "anchor_name": "Assiniboine Integrated Holdings Corp.",
-          "lag_months": 3,
-          "beta_bps": 111.248
-        },
-        {
-          "anchor_idx": 11,
-          "anchor_id": "ANCHOR_12",
-          "anchor_name": "Shuswap Diversified Group Ltd.",
-          "lag_months": 3,
-          "beta_bps": 103.344
-        }
-      ]
-    }
-  },
-  "step2_routes": {
-    "golden_ccf_bonf_ols": {
-      "CORE_DISC": 8.381024,
-      "FOOD_DIST": 14.604192,
-      "CHEM_PROC": 18.896976,
-      "MED_EQUIP": 46.84354,
-      "TRANS_FRT": 19.279634,
-      "INDL_CONF": 18.587909
-    },
-    "balance_weighted_facilities": {
-      "CORE_DISC": 8.381023,
-      "FOOD_DIST": 14.604192,
-      "CHEM_PROC": 18.896972,
-      "MED_EQUIP": 46.843536,
-      "TRANS_FRT": 19.279636,
-      "INDL_CONF": 18.587909
-    },
-    "hist_mean": {
-      "CORE_DISC": 10.2196,
-      "FOOD_DIST": 12.8636,
-      "CHEM_PROC": 12.4652,
-      "MED_EQUIP": 27.2902,
-      "TRANS_FRT": 14.3784,
-      "INDL_CONF": 15.1497
-    },
-    "lag0_ridge": {
-      "CORE_DISC": 10.6336,
-      "FOOD_DIST": 13.2014,
-      "CHEM_PROC": 12.7799,
-      "MED_EQUIP": 26.7943,
-      "TRANS_FRT": 15.4844,
-      "INDL_CONF": 15.0243
-    },
-    "agg_index_lags": {
-      "CORE_DISC": 11.7687,
-      "FOOD_DIST": 16.5643,
-      "CHEM_PROC": 15.4217,
-      "MED_EQUIP": 32.7679,
-      "TRANS_FRT": 18.8533,
-      "INDL_CONF": 17.6875
-    },
-    "lag1_only": {
-      "CORE_DISC": 8.381,
-      "FOOD_DIST": 14.6042,
-      "CHEM_PROC": 12.4652,
-      "MED_EQUIP": 27.2902,
-      "TRANS_FRT": 14.3784,
-      "INDL_CONF": 15.1497
-    },
-    "top1_buyer": {
-      "CORE_DISC": 8.9984,
-      "FOOD_DIST": 14.0517,
-      "CHEM_PROC": 16.3473,
-      "MED_EQUIP": 36.0128,
-      "TRANS_FRT": 16.3649,
-      "INDL_CONF": 16.8889
-    },
-    "variants": {
-      "ccf_bonf_ols": {
-        "CORE_DISC": 8.381,
-        "FOOD_DIST": 14.6042,
-        "CHEM_PROC": 18.897,
-        "MED_EQUIP": 46.8435,
-        "TRANS_FRT": 19.2796,
-        "INDL_CONF": 18.5879
-      },
-      "ccf_fdr_ols": {
-        "CORE_DISC": 8.381,
-        "FOOD_DIST": 14.6042,
-        "CHEM_PROC": 18.897,
-        "MED_EQUIP": 46.8435,
-        "TRANS_FRT": 19.2796,
-        "INDL_CONF": 18.5879
-      },
-      "stepwise_bic": {
-        "CORE_DISC": 8.3413,
-        "FOOD_DIST": 14.3749,
-        "CHEM_PROC": 18.9982,
-        "MED_EQUIP": 46.862,
-        "TRANS_FRT": 19.2196,
-        "INDL_CONF": 18.6653
-      },
-      "stepwise_aic": {
-        "CORE_DISC": 8.4193,
-        "FOOD_DIST": 14.3216,
-        "CHEM_PROC": 18.8836,
-        "MED_EQUIP": 46.9346,
-        "TRANS_FRT": 19.255,
-        "INDL_CONF": 18.7587
-      },
-      "post_lasso_ols": {
-        "CORE_DISC": 8.381,
-        "FOOD_DIST": 14.6042,
-        "CHEM_PROC": 18.897,
-        "MED_EQUIP": 46.8435,
-        "TRANS_FRT": 19.2796,
-        "INDL_CONF": 18.5879
-      },
-      "post_enet_ols": {
-        "CORE_DISC": 8.381,
-        "FOOD_DIST": 14.6042,
-        "CHEM_PROC": 18.897,
-        "MED_EQUIP": 46.8435,
-        "TRANS_FRT": 19.2796,
-        "INDL_CONF": 18.5879
-      },
-      "granger_f_ols": {
-        "CORE_DISC": 8.381,
-        "FOOD_DIST": 14.6042,
-        "CHEM_PROC": 18.897,
-        "MED_EQUIP": 46.8435,
-        "TRANS_FRT": 19.2796,
-        "INDL_CONF": 18.5879
-      },
-      "huber_selected": {
-        "CORE_DISC": 8.372,
-        "FOOD_DIST": 14.6186,
-        "CHEM_PROC": 18.8926,
-        "MED_EQUIP": 46.8353,
-        "TRANS_FRT": 19.2963,
-        "INDL_CONF": 18.57
-      },
-      "lad_selected": {
-        "CORE_DISC": 8.3507,
-        "FOOD_DIST": 14.676,
-        "CHEM_PROC": 18.9859,
-        "MED_EQUIP": 46.8818,
-        "TRANS_FRT": 19.2739,
-        "INDL_CONF": 18.6196
-      },
-      "trimmed5_selected": {
-        "CORE_DISC": 8.3603,
-        "FOOD_DIST": 14.6195,
-        "CHEM_PROC": 18.9021,
-        "MED_EQUIP": 46.7602,
-        "TRANS_FRT": 19.2751,
-        "INDL_CONF": 18.5503
-      },
-      "distlag_selected": {
-        "CORE_DISC": 8.3311,
-        "FOOD_DIST": 14.6459,
-        "CHEM_PROC": 19.3412,
-        "MED_EQUIP": 47.4852,
-        "TRANS_FRT": 19.3094,
-        "INDL_CONF": 18.5426
-      },
-      "recent5y_ols": {
-        "CORE_DISC": 8.4309,
-        "FOOD_DIST": 14.6192,
-        "CHEM_PROC": 18.9137,
-        "MED_EQUIP": 46.5376,
-        "TRANS_FRT": 19.173,
-        "INDL_CONF": 18.5164
-      }
-    }
-  },
-  "step3_params": {
-    "CORE_DISC": {
-      "mu": 0.06067,
-      "tau": 0.048827,
-      "se": 0.05946,
-      "sd_tranche": 0.049128,
-      "retained_rate": 0.041434,
-      "pool_stitch_sd": 0.011618,
-      "clt_sd": 0.007023
-    },
-    "FOOD_DIST": {
-      "mu": 0.061139,
-      "tau": 0.019731,
-      "se": 0.08983,
-      "sd_tranche": 0.020899,
-      "retained_rate": 0.051866,
-      "pool_stitch_sd": 0.007716,
-      "clt_sd": 0.007054
-    },
-    "CHEM_PROC": {
-      "mu": 0.059157,
-      "tau": 0.016192,
-      "se": 0.088507,
-      "sd_tranche": 0.017484,
-      "retained_rate": 0.05216,
-      "pool_stitch_sd": 0.006853,
-      "clt_sd": 0.006706
-    },
-    "MED_EQUIP": {
-      "mu": 0.060582,
-      "tau": 0.017408,
-      "se": 0.089833,
-      "sd_tranche": 0.018761,
-      "retained_rate": 0.052405,
-      "pool_stitch_sd": 0.008173,
-      "clt_sd": 0.007124
-    },
-    "TRANS_FRT": {
-      "mu": 0.060256,
-      "tau": 0.023201,
-      "se": 0.116364,
-      "sd_tranche": 0.025013,
-      "retained_rate": 0.049848,
-      "pool_stitch_sd": 0.010568,
-      "clt_sd": 0.009531
-    },
-    "INDL_CONF": {
-      "mu": 0.061389,
-      "tau": 0.023113,
-      "se": 0.088453,
-      "sd_tranche": 0.024147,
-      "retained_rate": 0.050762,
-      "pool_stitch_sd": 0.007135,
-      "clt_sd": 0.007228
-    }
-  },
-  "step3_scaling_table": {
-    "CORE_DISC": [
-      {
-        "v": 1,
-        "empirical_sd": 0.07693,
-        "anova_pred_sd": 0.07694
-      },
-      {
-        "v": 2,
-        "empirical_sd": 0.06291,
-        "anova_pred_sd": 0.06443
-      },
-      {
-        "v": 3,
-        "empirical_sd": 0.05774,
-        "anova_pred_sd": 0.05969
-      },
-      {
-        "v": 4,
-        "empirical_sd": 0.05528,
-        "anova_pred_sd": 0.05717
-      },
-      {
-        "v": 6,
-        "empirical_sd": 0.05724,
-        "anova_pred_sd": 0.05453
-      },
-      {
-        "v": 8,
-        "empirical_sd": 0.05367,
-        "anova_pred_sd": 0.05316
-      }
-    ],
-    "FOOD_DIST": [
-      {
-        "v": 1,
-        "empirical_sd": 0.09197,
-        "anova_pred_sd": 0.09197
-      },
-      {
-        "v": 2,
-        "empirical_sd": 0.06431,
-        "anova_pred_sd": 0.06651
-      },
-      {
-        "v": 3,
-        "empirical_sd": 0.04975,
-        "anova_pred_sd": 0.05549
-      },
-      {
-        "v": 4,
-        "empirical_sd": 0.04581,
-        "anova_pred_sd": 0.04906
-      },
-      {
-        "v": 6,
-        "empirical_sd": 0.04462,
-        "anova_pred_sd": 0.04164
-      },
-      {
-        "v": 8,
-        "empirical_sd": 0.04186,
-        "anova_pred_sd": 0.03739
-      }
-    ],
-    "CHEM_PROC": [
-      {
-        "v": 1,
-        "empirical_sd": 0.08998,
-        "anova_pred_sd": 0.08998
-      },
-      {
-        "v": 2,
-        "empirical_sd": 0.06151,
-        "anova_pred_sd": 0.06464
-      },
-      {
-        "v": 3,
-        "empirical_sd": 0.04931,
-        "anova_pred_sd": 0.0536
-      },
-      {
-        "v": 4,
-        "empirical_sd": 0.05098,
-        "anova_pred_sd": 0.04712
-      },
-      {
-        "v": 6,
-        "empirical_sd": 0.04002,
-        "anova_pred_sd": 0.03959
-      },
-      {
-        "v": 8,
-        "empirical_sd": 0.0367,
-        "anova_pred_sd": 0.03523
-      }
-    ],
-    "MED_EQUIP": [
-      {
-        "v": 1,
-        "empirical_sd": 0.0915,
-        "anova_pred_sd": 0.0915
-      },
-      {
-        "v": 2,
-        "empirical_sd": 0.06575,
-        "anova_pred_sd": 0.06586
-      },
-      {
-        "v": 3,
-        "empirical_sd": 0.05553,
-        "anova_pred_sd": 0.05471
-      },
-      {
-        "v": 4,
-        "empirical_sd": 0.04444,
-        "anova_pred_sd": 0.04817
-      },
-      {
-        "v": 6,
-        "empirical_sd": 0.03875,
-        "anova_pred_sd": 0.0406
-      },
-      {
-        "v": 8,
-        "empirical_sd": 0.03993,
-        "anova_pred_sd": 0.03622
-      }
-    ],
-    "TRANS_FRT": [
-      {
-        "v": 1,
-        "empirical_sd": 0.11865,
-        "anova_pred_sd": 0.11865
-      },
-      {
-        "v": 2,
-        "empirical_sd": 0.08077,
-        "anova_pred_sd": 0.08549
-      },
-      {
-        "v": 3,
-        "empirical_sd": 0.07511,
-        "anova_pred_sd": 0.07108
-      },
-      {
-        "v": 4,
-        "empirical_sd": 0.06222,
-        "anova_pred_sd": 0.06264
-      },
-      {
-        "v": 6,
-        "empirical_sd": 0.05457,
-        "anova_pred_sd": 0.05287
-      },
-      {
-        "v": 8,
-        "empirical_sd": 0.04572,
-        "anova_pred_sd": 0.04723
-      }
-    ],
-    "INDL_CONF": [
-      {
-        "v": 1,
-        "empirical_sd": 0.09142,
-        "anova_pred_sd": 0.09142
-      },
-      {
-        "v": 2,
-        "empirical_sd": 0.06931,
-        "anova_pred_sd": 0.06668
-      },
-      {
-        "v": 3,
-        "empirical_sd": 0.05617,
-        "anova_pred_sd": 0.05606
-      },
-      {
-        "v": 4,
-        "empirical_sd": 0.04802,
-        "anova_pred_sd": 0.0499
-      },
-      {
-        "v": 6,
-        "empirical_sd": 0.04503,
-        "anova_pred_sd": 0.04287
-      },
-      {
-        "v": 8,
-        "empirical_sd": 0.03661,
-        "anova_pred_sd": 0.03889
-      }
-    ]
-  },
-  "step3_multipool_stats": {
-    "CORE_DISC": {
-      "multi_pool_repeat_slots": 1836,
-      "repeat_share": 0.1752744630071599,
-      "cross_pool_pair_count": 1836,
-      "cross_pool_corr": 0.002805205072017505
-    },
-    "FOOD_DIST": {
-      "multi_pool_repeat_slots": 1685,
-      "repeat_share": 0.16085918854415274,
-      "cross_pool_pair_count": 1685,
-      "cross_pool_corr": -0.01796991005246288
-    },
-    "CHEM_PROC": {
-      "multi_pool_repeat_slots": 1735,
-      "repeat_share": 0.16563245823389022,
-      "cross_pool_pair_count": 1735,
-      "cross_pool_corr": 0.05063758488367356
-    },
-    "MED_EQUIP": {
-      "multi_pool_repeat_slots": 1813,
-      "repeat_share": 0.17307875894988067,
-      "cross_pool_pair_count": 1813,
-      "cross_pool_corr": -0.019209550747535314
-    },
-    "TRANS_FRT": {
-      "multi_pool_repeat_slots": 1755,
-      "repeat_share": 0.1675417661097852,
-      "cross_pool_pair_count": 1755,
-      "cross_pool_corr": -0.00523484924368967
-    },
-    "INDL_CONF": {
-      "multi_pool_repeat_slots": 1790,
-      "repeat_share": 0.17088305489260144,
-      "cross_pool_pair_count": 1790,
-      "cross_pool_corr": 0.009297295533577615
-    }
-  },
-  "step3_routes": {
-    "golden_anova_gamma": {
-      "CORE_DISC": 20.5097,
-      "FOOD_DIST": 23.3399,
-      "CHEM_PROC": 23.7327,
-      "MED_EQUIP": 23.8442,
-      "TRANS_FRT": 23.9272,
-      "INDL_CONF": 23.6044
-    },
-    "exposure_weighted_anova_gamma": {
-      "CORE_DISC": 20.533,
-      "FOOD_DIST": 23.3719,
-      "CHEM_PROC": 23.766,
-      "MED_EQUIP": 23.685,
-      "TRANS_FRT": 24.0541,
-      "INDL_CONF": 23.6005
-    },
-    "clt_iid": {
-      "CORE_DISC": 28.2064,
-      "FOOD_DIST": 25.7228,
-      "CHEM_PROC": 25.6654,
-      "MED_EQUIP": 25.8926,
-      "TRANS_FRT": 26.797,
-      "INDL_CONF": 26.5951
-    },
-    "pool_stitching": {
-      "CORE_DISC": 27.2963,
-      "FOOD_DIST": 25.6423,
-      "CHEM_PROC": 25.6072,
-      "MED_EQUIP": 25.786,
-      "TRANS_FRT": 26.6111,
-      "INDL_CONF": 26.6181
-    },
-    "obligor_plugin": {
-      "CORE_DISC": 17.0791,
-      "FOOD_DIST": 13.7871,
-      "CHEM_PROC": 13.585,
-      "MED_EQUIP": 13.8135,
-      "TRANS_FRT": 12.0098,
-      "INDL_CONF": 14.3736
-    },
-    "pooled_vc": {
-      "CORE_DISC": 24.1646,
-      "FOOD_DIST": 22.1384,
-      "CHEM_PROC": 21.9073,
-      "MED_EQUIP": 22.2465,
-      "TRANS_FRT": 23.3751,
-      "INDL_CONF": 22.9274
-    },
-    "variants": {
-      "anova_gamma": {
-        "CORE_DISC": 20.5097,
-        "FOOD_DIST": 23.3399,
-        "CHEM_PROC": 23.7327,
-        "MED_EQUIP": 23.8442,
-        "TRANS_FRT": 23.9272,
-        "INDL_CONF": 23.6044
-      },
-      "reml_gamma": {
-        "CORE_DISC": 20.5936,
-        "FOOD_DIST": 22.9738,
-        "CHEM_PROC": 23.5676,
-        "MED_EQUIP": 23.7436,
-        "TRANS_FRT": 23.9189,
-        "INDL_CONF": 23.7201
-      },
-      "anova_lognorm": {
-        "CORE_DISC": 21.3949,
-        "FOOD_DIST": 23.4426,
-        "CHEM_PROC": 23.788,
-        "MED_EQUIP": 23.9208,
-        "TRANS_FRT": 24.0924,
-        "INDL_CONF": 23.7574
-      },
-      "anova_beta": {
-        "CORE_DISC": 20.3623,
-        "FOOD_DIST": 23.3259,
-        "CHEM_PROC": 23.7255,
-        "MED_EQUIP": 23.834,
-        "TRANS_FRT": 23.9044,
-        "INDL_CONF": 23.5831
-      },
-      "anova_norm": {
-        "CORE_DISC": 21.1805,
-        "FOOD_DIST": 23.2645,
-        "CHEM_PROC": 23.7076,
-        "MED_EQUIP": 23.7889,
-        "TRANS_FRT": 23.8574,
-        "INDL_CONF": 23.5086
-      },
-      "anova_invgauss": {
-        "CORE_DISC": 21.1581,
-        "FOOD_DIST": 23.4241,
-        "CHEM_PROC": 23.7757,
-        "MED_EQUIP": 23.9067,
-        "TRANS_FRT": 24.0572,
-        "INDL_CONF": 23.7284
-      },
-      "wls_gamma": {
-        "CORE_DISC": 20.5783,
-        "FOOD_DIST": 23.1965,
-        "CHEM_PROC": 23.4998,
-        "MED_EQUIP": 23.9917,
-        "TRANS_FRT": 23.9958,
-        "INDL_CONF": 23.9024
-      },
-      "recent4y_gamma": {
-        "CORE_DISC": 20.4613,
-        "FOOD_DIST": 22.9898,
-        "CHEM_PROC": 23.0872,
-        "MED_EQUIP": 23.5787,
-        "TRANS_FRT": 24.281,
-        "INDL_CONF": 24.1782
-      }
-    }
-  },
-  "desk_summary": [
-    {
-      "desk_id": "DESK_01",
-      "portfolios": "CORE_DISC, TRANS_FRT, INDL_CONF",
-      "gross_face_cad_m": 4465.603,
-      "raw_gap_pct": 0.9868,
-      "rebate_pct": 0.7782,
-      "net_unrec_pct": 0.2086
-    },
-    {
-      "desk_id": "DESK_02",
-      "portfolios": "CORE_DISC, TRANS_FRT, INDL_CONF",
-      "gross_face_cad_m": 4361.831,
-      "raw_gap_pct": 0.9776,
-      "rebate_pct": 0.7737,
-      "net_unrec_pct": 0.2039
-    },
-    {
-      "desk_id": "DESK_03",
-      "portfolios": "FOOD_DIST, CHEM_PROC, MED_EQUIP",
-      "gross_face_cad_m": 4271.599,
-      "raw_gap_pct": 0.9797,
-      "rebate_pct": 0.139,
-      "net_unrec_pct": 0.8407
-    },
-    {
-      "desk_id": "DESK_04",
-      "portfolios": "FOOD_DIST, CHEM_PROC, MED_EQUIP",
-      "gross_face_cad_m": 4151.971,
-      "raw_gap_pct": 0.9826,
-      "rebate_pct": 0.1448,
-      "net_unrec_pct": 0.8378
-    },
-    {
-      "desk_id": "DESK_05",
-      "portfolios": "CORE_DISC, INDL_CONF, FOOD_DIST",
-      "gross_face_cad_m": 5253.208,
-      "raw_gap_pct": 0.9805,
-      "rebate_pct": 0.5723,
-      "net_unrec_pct": 0.4082
-    },
-    {
-      "desk_id": "DESK_06",
-      "portfolios": "CORE_DISC, TRANS_FRT, CHEM_PROC",
-      "gross_face_cad_m": 5098.483,
-      "raw_gap_pct": 0.9905,
-      "rebate_pct": 0.5849,
-      "net_unrec_pct": 0.4056
-    },
-    {
-      "desk_id": "DESK_07",
-      "portfolios": "CORE_DISC, INDL_CONF, MED_EQUIP",
-      "gross_face_cad_m": 4282.175,
-      "raw_gap_pct": 0.9765,
-      "rebate_pct": 0.5525,
-      "net_unrec_pct": 0.424
-    },
-    {
-      "desk_id": "DESK_08",
-      "portfolios": "FOOD_DIST, MED_EQUIP, TRANS_FRT",
-      "gross_face_cad_m": 4550.628,
-      "raw_gap_pct": 0.9741,
-      "rebate_pct": 0.3333,
-      "net_unrec_pct": 0.6407
-    },
-    {
-      "desk_id": "DESK_09",
-      "portfolios": "FOOD_DIST, CHEM_PROC, INDL_CONF",
-      "gross_face_cad_m": 4392.998,
-      "raw_gap_pct": 0.9778,
-      "rebate_pct": 0.3673,
-      "net_unrec_pct": 0.6104
-    },
-    {
-      "desk_id": "DESK_10",
-      "portfolios": "CHEM_PROC, MED_EQUIP, CORE_DISC",
-      "gross_face_cad_m": 4773.181,
-      "raw_gap_pct": 0.9776,
-      "rebate_pct": 0.4128,
-      "net_unrec_pct": 0.5647
-    },
-    {
-      "desk_id": "DESK_11",
-      "portfolios": "TRANS_FRT, CHEM_PROC, FOOD_DIST",
-      "gross_face_cad_m": 4232.925,
-      "raw_gap_pct": 0.989,
-      "rebate_pct": 0.3381,
-      "net_unrec_pct": 0.6509
-    },
-    {
-      "desk_id": "DESK_12",
-      "portfolios": "INDL_CONF, MED_EQUIP, TRANS_FRT",
-      "gross_face_cad_m": 4229.066,
-      "raw_gap_pct": 0.9687,
-      "rebate_pct": 0.5203,
-      "net_unrec_pct": 0.4483
-    }
-  ],
-  "anchor_summary": [
-    {
-      "anchor_id": "ANCHOR_01",
-      "anchor_name": "Lillooet Mercantile Holdings Corp.",
-      "hist_mean": 0.5848,
-      "hist_min": -0.55,
-      "hist_max": 3.65,
-      "fwd_mean": 0.9,
-      "fy28_mean": 0.913
-    },
-    {
-      "anchor_id": "ANCHOR_02",
-      "anchor_name": "Rideau Integrated Group Ltd.",
-      "hist_mean": 0.8453,
-      "hist_min": -0.55,
-      "hist_max": 3.4706,
-      "fwd_mean": 0.08,
-      "fy28_mean": 0.096
-    },
-    {
-      "anchor_id": "ANCHOR_03",
-      "anchor_name": "Matapedia National Enterprises Inc.",
-      "hist_mean": 0.8267,
-      "hist_min": -0.55,
-      "hist_max": 3.65,
-      "fwd_mean": 1.65,
-      "fy28_mean": 1.6259
-    },
-    {
-      "anchor_id": "ANCHOR_04",
-      "anchor_name": "Frontenac Commercial Corp.",
-      "hist_mean": 0.5437,
-      "hist_min": -0.55,
-      "hist_max": 3.65,
-      "fwd_mean": 2.3,
-      "fy28_mean": 2.33
-    },
-    {
-      "anchor_id": "ANCHOR_05",
-      "anchor_name": "Kawartha Diversified Partners Ltd.",
-      "hist_mean": 0.7305,
-      "hist_min": -0.55,
-      "hist_max": 3.65,
-      "fwd_mean": 1.15,
-      "fy28_mean": 1.2436
-    },
-    {
-      "anchor_id": "ANCHOR_06",
-      "anchor_name": "Gatineau Consolidated Corp.",
-      "hist_mean": 0.8677,
-      "hist_min": -0.55,
-      "hist_max": 3.65,
-      "fwd_mean": 1.1,
-      "fy28_mean": 1.1626
-    },
-    {
-      "anchor_id": "ANCHOR_07",
-      "anchor_name": "Nipigon Commercial Holdings Ltd.",
-      "hist_mean": 0.679,
-      "hist_min": -0.55,
-      "hist_max": 3.4713,
-      "fwd_mean": 0.06,
-      "fy28_mean": 0.0853
-    },
-    {
-      "anchor_id": "ANCHOR_08",
-      "anchor_name": "Selkirk Canadian Group Inc.",
-      "hist_mean": 0.5061,
-      "hist_min": -0.4441,
-      "hist_max": 3.6498,
-      "fwd_mean": 0.4,
-      "fy28_mean": 0.4229
-    },
-    {
-      "anchor_id": "ANCHOR_09",
-      "anchor_name": "Kispiox National Enterprises Ltd.",
-      "hist_mean": 0.4308,
-      "hist_min": -0.5448,
-      "hist_max": 3.65,
-      "fwd_mean": 2.25,
-      "fy28_mean": 2.2426
-    },
-    {
-      "anchor_id": "ANCHOR_10",
-      "anchor_name": "Fundy Commercial Partners Corp.",
-      "hist_mean": 0.6779,
-      "hist_min": -0.55,
-      "hist_max": 3.5872,
-      "fwd_mean": 1.25,
-      "fy28_mean": 1.2636
-    },
-    {
-      "anchor_id": "ANCHOR_11",
-      "anchor_name": "Saguenay Integrated Holdings Inc.",
-      "hist_mean": 0.5126,
-      "hist_min": -0.55,
-      "hist_max": 3.65,
-      "fwd_mean": 2.15,
-      "fy28_mean": 2.0522
-    },
-    {
-      "anchor_id": "ANCHOR_12",
-      "anchor_name": "Shuswap Diversified Group Ltd.",
-      "hist_mean": 0.7269,
-      "hist_min": -0.55,
-      "hist_max": 3.412,
-      "fwd_mean": 1.6,
-      "fy28_mean": 1.6069
-    },
-    {
-      "anchor_id": "ANCHOR_13",
-      "anchor_name": "Kootenay Consolidated Partners Inc.",
-      "hist_mean": 0.6194,
-      "hist_min": -0.55,
-      "hist_max": 3.4985,
-      "fwd_mean": 0.35,
-      "fy28_mean": 0.3318
-    },
-    {
-      "anchor_id": "ANCHOR_14",
-      "anchor_name": "Miramichi Commercial Holdings Ltd.",
-      "hist_mean": 0.4866,
-      "hist_min": -0.55,
-      "hist_max": 3.4299,
-      "fwd_mean": 1.8,
-      "fy28_mean": 1.7734
-    },
-    {
-      "anchor_id": "ANCHOR_15",
-      "anchor_name": "Temiskaming National Group Corp.",
-      "hist_mean": 0.5112,
-      "hist_min": -0.55,
-      "hist_max": 3.6177,
-      "fwd_mean": 2.15,
-      "fy28_mean": 2.1318
-    },
-    {
-      "anchor_id": "ANCHOR_16",
-      "anchor_name": "Madawaska Diversified Enterprises Inc.",
-      "hist_mean": 0.6534,
-      "hist_min": -0.4974,
-      "hist_max": 3.5945,
-      "fwd_mean": 0.85,
-      "fy28_mean": 0.7858
-    },
-    {
-      "anchor_id": "ANCHOR_17",
-      "anchor_name": "Chaudiere Commercial Group Ltd.",
-      "hist_mean": 0.7272,
-      "hist_min": -0.55,
-      "hist_max": 3.65,
-      "fwd_mean": 1.05,
-      "fy28_mean": 1.1069
-    },
-    {
-      "anchor_id": "ANCHOR_18",
-      "anchor_name": "Assiniboine Integrated Holdings Corp.",
-      "hist_mean": 0.8098,
-      "hist_min": -0.55,
-      "hist_max": 3.65,
-      "fwd_mean": 1.7,
-      "fy28_mean": 1.7403
-    }
-  ],
-  "cartesian_summary": {
-    "CORE_DISC": {
-      "golden": 10.1319,
-      "min": 9.1641,
-      "max": 10.388,
-      "half_spread": 0.9678
-    },
-    "FOOD_DIST": {
-      "golden": 1.181,
-      "min": 0.963,
-      "max": 1.8658,
-      "half_spread": 0.6849
-    },
-    "CHEM_PROC": {
-      "golden": -2.0038,
-      "min": -2.5102,
-      "max": -1.2611,
-      "half_spread": 0.7428
-    },
-    "MED_EQUIP": {
-      "golden": 3.4558,
-      "min": 2.6243,
-      "max": 4.0679,
-      "half_spread": 0.8315
-    },
-    "TRANS_FRT": {
-      "golden": 2.9316,
-      "min": 2.3435,
-      "max": 3.108,
-      "half_spread": 0.5881
-    },
-    "INDL_CONF": {
-      "golden": 2.0138,
-      "min": 1.1681,
-      "max": 2.236,
-      "half_spread": 0.8458
-    },
-    "PASS": {
-      "golden": 5.0,
-      "min": 5.0,
-      "max": 5.0,
-      "half_spread": 0.0
-    }
-  },
-  "lattice_nc": {
-    "S1": {
-      "CORE_DISC": 12.1378,
-      "FOOD_DIST": 15.2871,
-      "CHEM_PROC": 8.5998,
-      "MED_EQUIP": 14.5036,
-      "TRANS_FRT": 6.7971,
-      "INDL_CONF": 5.3901,
-      "PASS": 5.0
-    },
-    "S2": {
-      "CORE_DISC": 8.2933,
-      "FOOD_DIST": 2.9215,
-      "CHEM_PROC": 4.4279,
-      "MED_EQUIP": 23.0091,
-      "TRANS_FRT": 7.8329,
-      "INDL_CONF": 5.4521,
-      "PASS": 5.0
-    },
-    "S3": {
-      "CORE_DISC": 2.4351,
-      "FOOD_DIST": -1.202,
-      "CHEM_PROC": -3.9366,
-      "MED_EQUIP": 1.4073,
-      "TRANS_FRT": 0.0617,
-      "INDL_CONF": -0.9769,
-      "PASS": 5.0
-    },
-    "S1+S2": {
-      "CORE_DISC": 10.2992,
-      "FOOD_DIST": 17.0277,
-      "CHEM_PROC": 15.0315,
-      "MED_EQUIP": 34.0569,
-      "TRANS_FRT": 11.6984,
-      "INDL_CONF": 8.8284,
-      "PASS": 5.0
-    },
-    "S1+S3": {
-      "CORE_DISC": 4.441,
-      "FOOD_DIST": 12.9042,
-      "CHEM_PROC": 6.667,
-      "MED_EQUIP": 12.4552,
-      "TRANS_FRT": 3.9273,
-      "INDL_CONF": 2.3994,
-      "PASS": 5.0
-    },
-    "S2+S3": {
-      "CORE_DISC": 0.5965,
-      "FOOD_DIST": 0.5386,
-      "CHEM_PROC": 2.4951,
-      "MED_EQUIP": 20.9607,
-      "TRANS_FRT": 4.963,
-      "INDL_CONF": 2.4613,
-      "PASS": 5.0
-    },
-    "S1+S2+S3": {
-      "CORE_DISC": 2.6024,
-      "FOOD_DIST": 14.6448,
-      "CHEM_PROC": 13.0988,
-      "MED_EQUIP": 32.0085,
-      "TRANS_FRT": 8.8285,
-      "INDL_CONF": 5.8376,
-      "PASS": 5.0
-    }
-  },
-  "standalone_rivals_nc": {
-    "s1_raw_unnetted": {
-      "CORE_DISC": -2.6916,
-      "FOOD_DIST": -0.5566,
-      "CHEM_PROC": -4.9155,
-      "MED_EQUIP": 1.9698,
-      "TRANS_FRT": -8.1212,
-      "INDL_CONF": -9.3867,
-      "PASS": 5.0
-    },
-    "s1_pooled_net": {
-      "CORE_DISC": 4.4072,
-      "FOOD_DIST": 6.9381,
-      "CHEM_PROC": 1.6423,
-      "MED_EQUIP": 7.8038,
-      "TRANS_FRT": -1.0365,
-      "INDL_CONF": -2.4435,
-      "PASS": 5.0
-    },
-    "s1_prorata_desk": {
-      "CORE_DISC": 6.4285,
-      "FOOD_DIST": 4.6805,
-      "CHEM_PROC": 0.0845,
-      "MED_EQUIP": 6.3355,
-      "TRANS_FRT": 0.4087,
-      "INDL_CONF": -0.484,
-      "PASS": 5.0
-    },
-    "s2_lag0_ridge": {
-      "CORE_DISC": 7.8793,
-      "FOOD_DIST": 2.5838,
-      "CHEM_PROC": 4.1132,
-      "MED_EQUIP": 23.505,
-      "TRANS_FRT": 6.7268,
-      "INDL_CONF": 5.5775,
-      "PASS": 5.0
-    },
-    "s2_agg_index": {
-      "CORE_DISC": 6.7442,
-      "FOOD_DIST": -0.7792,
-      "CHEM_PROC": 1.4714,
-      "MED_EQUIP": 17.5314,
-      "TRANS_FRT": 3.358,
-      "INDL_CONF": 2.9143,
-      "PASS": 5.0
-    },
-    "s2_lag1_only": {
-      "CORE_DISC": 10.1319,
-      "FOOD_DIST": 1.181,
-      "CHEM_PROC": 4.4279,
-      "MED_EQUIP": 23.0091,
-      "TRANS_FRT": 7.8329,
-      "INDL_CONF": 5.4521,
-      "PASS": 5.0
-    },
-    "s2_top1_buyer": {
-      "CORE_DISC": 9.5145,
-      "FOOD_DIST": 1.7334,
-      "CHEM_PROC": 0.5458,
-      "MED_EQUIP": 14.2865,
-      "TRANS_FRT": 5.8463,
-      "INDL_CONF": 3.7128,
-      "PASS": 5.0
-    },
-    "s3_pool_stitch": {
-      "CORE_DISC": 3.3452,
-      "FOOD_DIST": -1.1215,
-      "CHEM_PROC": -3.8784,
-      "MED_EQUIP": 1.5139,
-      "TRANS_FRT": 0.2476,
-      "INDL_CONF": -0.9999,
-      "PASS": 5.0
-    },
-    "s3_obligor_plugin": {
-      "CORE_DISC": 13.5624,
-      "FOOD_DIST": 10.7337,
-      "CHEM_PROC": 8.1438,
-      "MED_EQUIP": 13.4865,
-      "TRANS_FRT": 14.849,
-      "INDL_CONF": 11.2446,
-      "PASS": 5.0
-    },
-    "s3_pooled_vc": {
-      "CORE_DISC": 6.4769,
-      "FOOD_DIST": 2.3824,
-      "CHEM_PROC": -0.1785,
-      "MED_EQUIP": 5.0534,
-      "TRANS_FRT": 3.4836,
-      "INDL_CONF": 2.6908,
-      "PASS": 5.0
-    }
-  },
-  "routes_nc": {
-    "golden": {
-      "CORE_DISC": 10.1319,
-      "FOOD_DIST": 1.181,
-      "CHEM_PROC": -2.0038,
-      "MED_EQUIP": 3.4558,
-      "TRANS_FRT": 2.9316,
-      "INDL_CONF": 2.0138,
-      "PASS": 5.0
-    },
-    "reflex": {
-      "CORE_DISC": 2.6024,
-      "FOOD_DIST": 14.6448,
-      "CHEM_PROC": 13.0988,
-      "MED_EQUIP": 32.0085,
-      "TRANS_FRT": 8.8285,
-      "INDL_CONF": 5.8376,
-      "PASS": 5.0
-    },
-    "rigorous": {
-      "CORE_DISC": -11.7309,
-      "FOOD_DIST": -1.4562,
-      "CHEM_PROC": -0.6729,
-      "MED_EQUIP": 20.0772,
-      "TRANS_FRT": -7.01,
-      "INDL_CONF": -8.8368,
-      "PASS": 5.0
-    },
-    "direct": {
-      "CORE_DISC": 13.7297,
-      "FOOD_DIST": 26.5805,
-      "CHEM_PROC": 25.1792,
-      "MED_EQUIP": 44.0876,
-      "TRANS_FRT": 23.6158,
-      "INDL_CONF": 18.0592,
-      "PASS": 5.0
-    },
-    "generous": {
-      "CORE_DISC": -1.9526,
-      "FOOD_DIST": 4.8344,
-      "CHEM_PROC": 5.843,
-      "MED_EQUIP": 20.381,
-      "TRANS_FRT": 1.1378,
-      "INDL_CONF": -1.7946,
-      "PASS": 5.0
-    },
-    "hedge": {
-      "CORE_DISC": 0.891,
-      "FOOD_DIST": 11.2086,
-      "CHEM_PROC": 10.4271,
-      "MED_EQUIP": 28.5609,
-      "TRANS_FRT": 5.3537,
-      "INDL_CONF": 2.9228,
-      "PASS": 5.0
-    },
-    "cutoff": {
-      "CORE_DISC": 5.0329,
-      "FOOD_DIST": 13.5949,
-      "CHEM_PROC": 13.3986,
-      "MED_EQUIP": 33.9541,
-      "TRANS_FRT": 10.6228,
-      "INDL_CONF": 5.9057,
-      "PASS": 5.0
-    }
-  },
-  "forcing_perturbations": {
-    "delta_m10": {
-      "winner": "CORE_DISC",
-      "nc": {
-        "CORE_DISC": 10.3325,
-        "FOOD_DIST": 2.5916,
-        "CHEM_PROC": -0.9435,
-        "MED_EQUIP": 4.5605,
-        "TRANS_FRT": 3.3181,
-        "INDL_CONF": 2.3515,
-        "PASS": 5.0
-      }
-    },
-    "delta_p10": {
-      "winner": "CORE_DISC",
-      "nc": {
-        "CORE_DISC": 9.9313,
-        "FOOD_DIST": -0.2297,
-        "CHEM_PROC": -3.0642,
-        "MED_EQUIP": 2.351,
-        "TRANS_FRT": 2.545,
-        "INDL_CONF": 1.6762,
-        "PASS": 5.0
-      }
-    },
-    "beta_m10": {
-      "winner": "CORE_DISC",
-      "nc": {
-        "CORE_DISC": 10.1525,
-        "FOOD_DIST": 1.6146,
-        "CHEM_PROC": -1.1671,
-        "MED_EQUIP": 5.9329,
-        "TRANS_FRT": 3.7218,
-        "INDL_CONF": 2.7176,
-        "PASS": 5.0
-      }
-    },
-    "beta_p10": {
-      "winner": "CORE_DISC",
-      "nc": {
-        "CORE_DISC": 10.1113,
-        "FOOD_DIST": 0.7473,
-        "CHEM_PROC": -2.8405,
-        "MED_EQUIP": 0.9786,
-        "TRANS_FRT": 2.1414,
-        "INDL_CONF": 1.31,
-        "PASS": 5.0
-      }
-    },
-    "tau_m10": {
-      "winner": "CORE_DISC",
-      "nc": {
-        "CORE_DISC": 9.3166,
-        "FOOD_DIST": 0.8632,
-        "CHEM_PROC": -2.2683,
-        "MED_EQUIP": 3.1748,
-        "TRANS_FRT": 2.542,
-        "INDL_CONF": 1.6271,
-        "PASS": 5.0
-      }
-    },
-    "tau_p10": {
-      "winner": "CORE_DISC",
-      "nc": {
-        "CORE_DISC": 10.9223,
-        "FOOD_DIST": 1.5009,
-        "CHEM_PROC": -1.7366,
-        "MED_EQUIP": 3.7396,
-        "TRANS_FRT": 3.3238,
-        "INDL_CONF": 2.4013,
-        "PASS": 5.0
-      }
-    }
-  },
-  "falsification_composite": 0.2388,
-  "falsification": {
-    "composite_golden": 0.2388,
-    "composite_rivals": {
-      "reflex_erp_histmean_clt": 2.2527,
-      "rigorous_rawgap_lag0_stitch": 2.1831,
-      "onefact_pool_lag1_poolvc": 1.2966,
-      "prorata_agg_unrescaled": 1.7251
-    },
-    "composite_ratios": {
-      "reflex_erp_histmean_clt": 9.43,
-      "rigorous_rawgap_lag0_stitch": 9.14,
-      "onefact_pool_lag1_poolvc": 5.43,
-      "prorata_agg_unrescaled": 7.22
-    },
-    "f1_golden": 0.0465,
-    "f1_rivals": {
-      "erp_only": 0.5236,
-      "raw_unnetted_lockbox": 0.4569,
-      "pooled_net_dilution": 0.1695,
-      "prorata_desk": 0.1082
-    },
-    "f1_ratios": {
-      "erp_only": 11.25,
-      "raw_unnetted_lockbox": 9.82,
-      "pooled_net_dilution": 3.64,
-      "prorata_desk": 2.32
-    },
-    "f2_golden": 0.1381,
-    "f2_golden_bps": 13.81,
-    "f2_rivals": {
-      "hist_mean": 1.5382,
-      "lag0_ridge": 1.5928,
-      "agg_index_lags": 1.3282,
-      "lag1_only": 1.0337,
-      "top1_buyer": 0.8284
-    },
-    "f2_ratios": {
-      "hist_mean": 11.14,
-      "lag0_ridge": 11.54,
-      "agg_index_lags": 9.62,
-      "lag1_only": 7.49,
-      "top1_buyer": 6.0
-    },
-    "f2_lag0_max_abs_r": 0.2761,
-    "f2_lag0_med_abs_r": 0.0683,
-    "f3_golden": 0.00271,
-    "f3_rivals": {
-      "clt_iid": 0.00955,
-      "pool_stitching": 0.00667,
-      "unrescaled_pq": 0.01444,
-      "pooled_vc": 0.00467
-    },
-    "f3_ratios": {
-      "clt_iid": 3.52,
-      "pool_stitching": 2.46,
-      "unrescaled_pq": 5.33,
-      "pooled_vc": 1.72
-    },
-    "f3_core_detail": {
-      "golden": 0.00067,
-      "pool_stitching": 0.0147,
-      "clt_iid": 0.0266,
-      "pool_stitching_ratio": 22.06,
-      "clt_iid_ratio": 39.93
-    }
-  },
-  "display_constants": {
-    "n_portfolios": 6,
-    "n_sellers": 36,
-    "n_desks": 12,
-    "n_s1_months": 72,
-    "n_desk_months": 864,
-    "n_f1_holdout_months": 18,
-    "n_f1_holdout_desk_months": 216,
-    "n_s2_anchors": 18,
-    "n_s2_hist_months": 96,
-    "n_s2_common_lagged_months": 93,
-    "s2_balance_vs_equal_max_bps_diff": 0.002,
-    "n_s2_total_months": 110,
-    "n_s2_fwd_months": 14,
-    "n_s2_fy28_months": 12,
-    "n_s2_facilities": 36,
-    "n_s2_portfolio_months": 576,
-    "n_s2_lag_candidates": 54,
-    "n_s2_f2_holdout_months": 24,
-    "n_s3_quarters": 25,
-    "n_s3_pools_per_portfolio": 2400,
-    "n_s3_pools_total": 14400,
-    "n_s3_obs_per_portfolio": 10475,
-    "n_s3_obs_total": 62850,
-    "n_s3_pool_sizes": [
-      2,
-      3,
-      4,
-      6,
-      8
-    ],
-    "s3_block_sizes": [
-      120,
-      170,
-      180,
-      165,
-      155,
-      160
-    ],
-    "s3_exposures": [
-      495.0,
-      450.0,
-      455.0,
-      455.0,
-      480.0,
-      465.0
-    ],
-    "s1_turnovers": [
-      1500.0,
-      1620.0,
-      1350.0,
-      1300.0,
-      1520.0,
-      1520.0
-    ],
-    "s1_gross_fee_pcts": [
-      3.2,
-      3.75,
-      4.32,
-      7.08,
-      3.76,
-      3.62
-    ],
-    "s2_eads": [
-      150.0,
-      185.0,
-      195.0,
-      405.0,
-      205.0,
-      210.0
-    ],
-    "t_threshold_bonf": 4.2,
-    "perturbation_pct": 10.0,
-    "band_floor_pct": 3.0,
-    "hist_stress_min": -0.55,
-    "hist_stress_max": 3.65,
-    "n_step1_variants": 10,
-    "n_step2_variants": 12,
-    "n_step3_variants": 8,
-    "max_s1_fam_spread_pct": 0.41,
-    "max_s2_fam_spread_pct": 2.35,
-    "max_s3_fam_spread_pct": 4.32,
-    "s1_worth_food_cad_m": 14.106,
-    "s2_worth_med_cad_m": 19.553,
-    "s3_worth_core_cad_m": 7.697,
-    "s3_stitch_worth_core_cad_m": 6.787,
-    "v6_scores": [
-      100,
-      60,
-      35,
-      27,
-      18,
-      14,
-      10,
-      15,
-      25,
-      75,
-      45,
-      50
-    ],
-    "pool_stitch_n_sims": 4000,
-    "f3_stitch_n_sims": 3000
+  "cutoff_0.20": {
+   "L1": 2.4985468322889566,
+   "L2": 2.0459981668752345,
+   "L3": 1.496269692832194,
+   "L4": 2.534066416631771,
+   "L5": 2.2803857482882743,
+   "L6": 2.1464028442636756
   }
+ },
+ "lgd": {
+  "golden": {
+   "L1": 10.79354073751198,
+   "L2": 9.490834814880786,
+   "L3": 33.36533147728058,
+   "L4": 10.247222609493596,
+   "L5": 13.619986455232722,
+   "L6": 19.247766917793225
+  },
+  "hurried": {
+   "L1": 3.483365973056937,
+   "L2": 3.504510883771862,
+   "L3": 9.955505927682779,
+   "L4": 3.784608316670954,
+   "L5": 4.6794021377152095,
+   "L6": 7.985124551356794
+  },
+  "rigorous": {
+   "L1": 6.479273513567772,
+   "L2": 5.749615920071044,
+   "L3": 23.183575685865634,
+   "L4": 6.159111906731191,
+   "L5": 8.560533876216788,
+   "L6": 12.410339964762935
+  },
+  "generous": {
+   "L1": 6.6551945004856625,
+   "L2": 6.05081454683721,
+   "L3": 26.382004913440852,
+   "L4": 6.493190362365673,
+   "L5": 9.389970810634335,
+   "L6": 14.83968429028547
+  },
+  "one_fact": {
+   "L1": 10.534771554095121,
+   "L2": 9.059108693425426,
+   "L3": 29.674879693093004,
+   "L4": 9.568514059490083,
+   "L5": 12.803490817962619,
+   "L6": 16.64917717221831
+  },
+  "over": {
+   "L1": 13.770006015237476,
+   "L2": 12.007343095856033,
+   "L3": 41.17638278800188,
+   "L4": 12.939931592428701,
+   "L5": 17.187043802936383,
+   "L6": 23.91771574579438
+  },
+  "direct": {
+   "L1": 0.8377786265932732,
+   "L2": 0.7890894919352273,
+   "L3": 5.104534239285273,
+   "L4": 0.8645158211740753,
+   "L5": 1.3921781359233663,
+   "L6": 2.0361871512073844
+  },
+  "calibrated": {
+   "L1": 7.438562702006627,
+   "L2": 6.637130055905113,
+   "L3": 24.67757660559665,
+   "L4": 7.151699795481586,
+   "L5": 9.608440289115713,
+   "L6": 13.814026233951408
+  },
+  "cutoff_6": {
+   "L1": 5.0054855828946705,
+   "L2": 4.383772591380023,
+   "L3": 20.629987351251433,
+   "L4": 4.649414039347254,
+   "L5": 6.904635813432842,
+   "L6": 10.132171887104295
+  },
+  "cutoff_12": {
+   "L1": 5.632585549362353,
+   "L2": 4.965371061856939,
+   "L3": 21.76035428328021,
+   "L4": 5.292278888214133,
+   "L5": 7.617757496131718,
+   "L6": 11.12112536542577
+  },
+  "cutoff_18": {
+   "L1": 5.934606183501489,
+   "L2": 5.245078357190177,
+   "L3": 22.282283245473224,
+   "L4": 5.601826391675002,
+   "L5": 7.957307769097377,
+   "L6": 11.58938763561577
+  }
+ },
+ "ead": {
+  "golden": {
+   "L1": 656.4595378548777,
+   "L2": 681.1843007606916,
+   "L3": 675.0984541233123,
+   "L4": 633.0712426030622,
+   "L5": 642.5380090705697,
+   "L6": 693.4923858948741
+  },
+  "hurried": {
+   "L1": 611.6245490634657,
+   "L2": 550.6881544138781,
+   "L3": 493.14385378785005,
+   "L4": 607.7697207821102,
+   "L5": 583.8073572269174,
+   "L6": 551.7141223130052
+  },
+  "rigorous": {
+   "L1": 588.3222724432836,
+   "L2": 482.7849902051972,
+   "L3": 416.2543001857826,
+   "L4": 595.1270602661542,
+   "L5": 549.4360724949962,
+   "L6": 487.12034149393094
+  },
+  "generous": {
+   "L1": 636.0161543600988,
+   "L2": 618.1902856071341,
+   "L3": 591.5310526313024,
+   "L4": 620.3103044376575,
+   "L5": 612.1890889678807,
+   "L6": 628.324795081803
+  },
+  "one_fact": {
+   "L1": 600.9200222063675,
+   "L2": 519.5295453626405,
+   "L3": 464.7695148795162,
+   "L4": 602.3872549084175,
+   "L5": 566.9013290392257,
+   "L6": 525.2787461230091
+  },
+  "over": {
+   "L1": 703.7409589434094,
+   "L2": 821.9492758679061,
+   "L3": 877.2938003264592,
+   "L4": 660.8114797881731,
+   "L5": 710.6594633733929,
+   "L6": 835.7993717143961
+  },
+  "direct": {
+   "L1": 599.8044099659703,
+   "L2": 588.7692997498968,
+   "L3": 582.2603985550124,
+   "L4": 589.9084478982511,
+   "L5": 588.2268640632255,
+   "L6": 593.3006453300549
+  },
+  "cutoff_1": {
+   "L1": 643.0758943690981,
+   "L2": 642.4879148353183,
+   "L3": 627.1160630360525,
+   "L4": 626.6820569938399,
+   "L5": 625.3453476944759,
+   "L6": 652.9682825663344
+  },
+  "cutoff_2": {
+   "L1": 646.1082274058483,
+   "L2": 651.3324887171643,
+   "L3": 638.7938857478463,
+   "L4": 628.4296173503318,
+   "L5": 629.5493107363184,
+   "L6": 662.1531761514972
+  },
+  "cutoff_3": {
+   "L1": 650.8046807544151,
+   "L2": 665.0308945718722,
+   "L3": 656.8804049111741,
+   "L4": 631.136224965195,
+   "L5": 636.0603753409741,
+   "L6": 676.3786664625806
+  }
+ },
+ "ecl": {
+  "golden": {
+   "L1": 2.6251079700303706,
+   "L2": 1.0200579494591764,
+   "L3": 3.897195212785295,
+   "L4": 2.201043996395547,
+   "L5": 2.383781237440641,
+   "L6": 2.318448294810549
+  }
+ },
+ "pd_golden": {
+  "L1": 3.7048896141196215,
+  "L2": 1.5778139801544286,
+  "L3": 1.7301732894204966,
+  "L4": 3.392891461320213,
+  "L5": 2.7238983599559834,
+  "L6": 1.736902206168131
+ },
+ "lgd_golden": {
+  "L1": 10.79354073751198,
+  "L2": 9.490834814880786,
+  "L3": 33.36533147728058,
+  "L4": 10.247222609493596,
+  "L5": 13.619986455232722,
+  "L6": 19.247766917793225
+ },
+ "ead_golden": {
+  "L1": 656.4595378548777,
+  "L2": 681.1843007606916,
+  "L3": 675.0984541233123,
+  "L4": 633.0712426030622,
+  "L5": 642.5380090705697,
+  "L6": 693.4923858948741
+ },
+ "headroom": {
+  "L1": -0.4551079700303706,
+  "L2": 0.12994205054082353,
+  "L3": -0.44719521278529495,
+  "L4": 0.5489560036044532,
+  "L5": 0.46621876255935923,
+  "L6": 0.2315517051894509
+ },
+ "headroom_pct": {
+  "L1": -20.972717512920305,
+  "L2": 11.299308742680308,
+  "L3": -12.962180080733187,
+  "L4": 19.962036494707387,
+  "L5": 16.358553072258218,
+  "L6": 9.080459027037291
+ },
+ "family": {
+  "pd": {
+   "variants": {
+    "nocash": {
+     "L1": 3.5706202675836343,
+     "L2": 1.595167326903043,
+     "L3": 1.7207465708166882,
+     "L4": 3.296667619567898,
+     "L5": 2.665732395808732,
+     "L6": 1.753078668548177
+    },
+    "nolotfe": {
+     "L1": 3.725291225169972,
+     "L2": 1.5930304794999433,
+     "L3": 1.8343011082127842,
+     "L4": 3.4247682095817935,
+     "L5": 2.683673724331703,
+     "L6": 1.6662680842542887
+    },
+    "s2014_cloglog_x25": {
+     "L1": 3.735783570233558,
+     "L2": 1.582062457465015,
+     "L3": 1.7328738147556506,
+     "L4": 3.4153654072766924,
+     "L5": 2.7339922997407426,
+     "L6": 1.7416920908453035
+    },
+    "s2014_cloglog_x26": {
+     "L1": 3.731565761847811,
+     "L2": 1.582137443941142,
+     "L3": 1.732981856583348,
+     "L4": 3.4124471204171454,
+     "L5": 2.7405092761677885,
+     "L6": 1.741481894410182
+    },
+    "s2014_cloglog_x27": {
+     "L1": 3.748071125078384,
+     "L2": 1.5936517578730234,
+     "L3": 1.7220438091432448,
+     "L4": 3.4293274771000384,
+     "L5": 2.736678796562188,
+     "L6": 1.741943759539243
+    },
+    "s2014_logit_x25": {
+     "L1": 3.70913308470185,
+     "L2": 1.5776631357333182,
+     "L3": 1.7304140843877638,
+     "L4": 3.395730288742827,
+     "L5": 2.7175964882199954,
+     "L6": 1.7372353475044742
+    },
+    "s2014_logit_x26": {
+     "L1": 3.7048896141196215,
+     "L2": 1.5778139801544286,
+     "L3": 1.7301732894204966,
+     "L4": 3.392891461320213,
+     "L5": 2.7238983599559834,
+     "L6": 1.736902206168131
+    },
+    "s2014_logit_x27": {
+     "L1": 3.719972942267975,
+     "L2": 1.5882656070152907,
+     "L3": 1.7202493045067646,
+     "L4": 3.4087738100874443,
+     "L5": 2.7202707230358554,
+     "L6": 1.7374862654126806
+    },
+    "s2016_cloglog_x25": {
+     "L1": 3.96008499821392,
+     "L2": 1.550718902212725,
+     "L3": 1.774531382422609,
+     "L4": 3.676664516726366,
+     "L5": 2.9053096081539325,
+     "L6": 1.709712329754466
+    },
+    "s2016_cloglog_x26": {
+     "L1": 3.955506310151904,
+     "L2": 1.5506417103294488,
+     "L3": 1.7747406710314475,
+     "L4": 3.67307583822113,
+     "L5": 2.913677060772626,
+     "L6": 1.7100084287009414
+    },
+    "s2016_cloglog_x27": {
+     "L1": 3.9772937050294104,
+     "L2": 1.5658443147798045,
+     "L3": 1.759988570212574,
+     "L4": 3.6959742676840484,
+     "L5": 2.9089660786008857,
+     "L6": 1.7102682267070344
+    },
+    "s2016_logit_x25": {
+     "L1": 3.9259513819084377,
+     "L2": 1.5445994230547628,
+     "L3": 1.7709631449629732,
+     "L4": 3.65012563996713,
+     "L5": 2.8820387133255414,
+     "L6": 1.703726194404523
+    },
+    "s2016_logit_x26": {
+     "L1": 3.9212292264311426,
+     "L2": 1.5446207514312442,
+     "L3": 1.7704984986893717,
+     "L4": 3.6466346665141613,
+     "L5": 2.890050693856613,
+     "L6": 1.7037932585902131
+    },
+    "s2016_logit_x27": {
+     "L1": 3.940851276465775,
+     "L2": 1.5581009841351579,
+     "L3": 1.7576520389179304,
+     "L4": 3.6680023890827615,
+     "L5": 2.88568211896083,
+     "L6": 1.70429738239246
+    }
+   },
+   "min": {
+    "L1": 3.5706202675836343,
+    "L2": 1.5445994230547628,
+    "L3": 1.7202493045067646,
+    "L4": 3.296667619567898,
+    "L5": 2.665732395808732,
+    "L6": 1.6662680842542887
+   },
+   "max": {
+    "L1": 3.9772937050294104,
+    "L2": 1.595167326903043,
+    "L3": 1.8343011082127842,
+    "L4": 3.6959742676840484,
+    "L5": 2.913677060772626,
+    "L6": 1.753078668548177
+   }
+  },
+  "lgd": {
+   "variants": {
+    "log_all_mean": {
+     "L1": 11.19562074478762,
+     "L2": 9.848966378905725,
+     "L3": 33.92902396945394,
+     "L4": 10.646906845895561,
+     "L5": 14.041262789748743,
+     "L6": 19.78765945044725
+    },
+    "log_all_mid": {
+     "L1": 11.238516336887361,
+     "L2": 9.887093338931148,
+     "L3": 34.12360085085065,
+     "L4": 10.69012177080447,
+     "L5": 14.110957719175167,
+     "L6": 19.90062267618674
+    },
+    "log_anchored_mean": {
+     "L1": 11.161391997545623,
+     "L2": 9.818134096030192,
+     "L3": 33.87005204795863,
+     "L4": 10.612680098021102,
+     "L5": 14.002422343821824,
+     "L6": 19.738480072363608
+    },
+    "log_anchored_mid": {
+     "L1": 11.205355892962798,
+     "L2": 9.857161068748999,
+     "L3": 34.06619489449428,
+     "L4": 10.657011913411903,
+     "L5": 14.073307050764942,
+     "L6": 19.852897530655746
+    },
+    "log_post2014_mean": {
+     "L1": 11.204750386872979,
+     "L2": 9.857054309779882,
+     "L3": 33.94490081427414,
+     "L4": 10.655794438018903,
+     "L5": 14.051302964450123,
+     "L6": 19.800568311945074
+    },
+    "log_post2014_mid": {
+     "L1": 11.247636781845323,
+     "L2": 9.89519252786962,
+     "L3": 34.13943805731442,
+     "L4": 10.699011374420383,
+     "L5": 14.120989463493999,
+     "L6": 19.913531165603576
+    },
+    "log_trim_mean": {
+     "L1": 11.168012191552636,
+     "L2": 9.825085678938361,
+     "L3": 33.871343286924045,
+     "L4": 10.620848749339755,
+     "L5": 14.00974797489923,
+     "L6": 19.746764552416934
+    },
+    "log_trim_mid": {
+     "L1": 11.210912568960099,
+     "L2": 9.863174452808973,
+     "L3": 34.06608774328572,
+     "L4": 10.664061589454812,
+     "L5": 14.079496568634088,
+     "L6": 19.85974650892728
+    },
+    "ratio_all_mean": {
+     "L1": 10.79354073751198,
+     "L2": 9.490834814880786,
+     "L3": 33.36533147728058,
+     "L4": 10.247222609493596,
+     "L5": 13.619986455232722,
+     "L6": 19.247766917793225
+    },
+    "ratio_all_mid": {
+     "L1": 10.830770063120282,
+     "L2": 9.523888220757192,
+     "L3": 33.5534164825393,
+     "L4": 10.28501682788641,
+     "L5": 13.684035821752978,
+     "L6": 19.352910193744
+    },
+    "ratio_anchored_mean": {
+     "L1": 10.724712532157564,
+     "L2": 9.429797648599687,
+     "L3": 33.249075159394515,
+     "L4": 10.17919491259927,
+     "L5": 13.544072633102289,
+     "L6": 19.150363525424734
+    },
+    "ratio_anchored_mid": {
+     "L1": 10.761905907168423,
+     "L2": 9.462705146970757,
+     "L3": 33.4373807524723,
+     "L4": 10.216970492987377,
+     "L5": 13.608115511837696,
+     "L6": 19.25526651120928
+    },
+    "ratio_post2014_mean": {
+     "L1": 10.805638305785056,
+     "L2": 9.501464519913004,
+     "L3": 33.3876448603777,
+     "L4": 10.259008595908726,
+     "L5": 13.633538878194909,
+     "L6": 19.265265927359604
+    },
+    "ratio_post2014_mid": {
+     "L1": 10.842885396730402,
+     "L2": 9.534533768843342,
+     "L3": 33.575744355972724,
+     "L4": 10.296793583119866,
+     "L5": 13.697615138792697,
+     "L6": 19.370416488669076
+    },
+    "ratio_trim_mean": {
+     "L1": 10.785197990066719,
+     "L2": 9.48354318478172,
+     "L3": 33.349023158351244,
+     "L4": 10.2391681576543,
+     "L5": 13.610530605213656,
+     "L6": 19.235519269252347
+    },
+    "ratio_trim_mid": {
+     "L1": 10.822421866426767,
+     "L2": 9.516589151048727,
+     "L3": 33.53712832616381,
+     "L4": 10.276965502455592,
+     "L5": 13.674573464327931,
+     "L6": 19.34065376255518
+    }
+   },
+   "min": {
+    "L1": 10.724712532157564,
+    "L2": 9.429797648599687,
+    "L3": 33.249075159394515,
+    "L4": 10.17919491259927,
+    "L5": 13.544072633102289,
+    "L6": 19.150363525424734
+   },
+   "max": {
+    "L1": 11.247636781845323,
+    "L2": 9.89519252786962,
+    "L3": 34.13943805731442,
+    "L4": 10.699011374420383,
+    "L5": 14.120989463493999,
+    "L6": 19.913531165603576
+   }
+  },
+  "ead": {
+   "variants": {
+    "base": {
+     "L1": 656.4595378548777,
+     "L2": 681.1843007606916,
+     "L3": 675.0984541233123,
+     "L4": 633.0712426030622,
+     "L5": 642.5380090705697,
+     "L6": 693.4923858948741
+    },
+    "excl_pilot": {
+     "L1": 656.9033112833583,
+     "L2": 683.1122930845024,
+     "L3": 677.6741368609811,
+     "L4": 633.2162055261736,
+     "L5": 643.0423058987399,
+     "L6": 695.7065567594703
+    },
+    "full_overlap_diff": {
+     "L1": 659.2657413508963,
+     "L2": 689.7097390976558,
+     "L3": 689.4648091972365,
+     "L4": 636.0124090429617,
+     "L5": 647.7906126240523,
+     "L6": 702.0070985161988
+    },
+    "huber": {
+     "L1": 656.9494824415887,
+     "L2": 682.539210992832,
+     "L3": 676.7612025397025,
+     "L4": 633.3030311187869,
+     "L5": 643.195681339292,
+     "L6": 695.1968222026286
+    },
+    "interior": {
+     "L1": 656.0277530119794,
+     "L2": 680.2132655345586,
+     "L3": 675.2264935561275,
+     "L4": 632.922167584898,
+     "L5": 642.2633806018815,
+     "L6": 692.3250371791785
+    },
+    "lotfe": {
+     "L1": 657.1735826518307,
+     "L2": 681.7217010278606,
+     "L3": 674.2194999897582,
+     "L4": 631.9245341802475,
+     "L5": 643.0964709479872,
+     "L6": 693.3474517940042
+    },
+    "nodiv": {
+     "L1": 650.3511918916657,
+     "L2": 679.1744845385234,
+     "L3": 691.6296392481596,
+     "L4": 631.3954046015576,
+     "L5": 646.2439320315423,
+     "L6": 685.855627821456
+    },
+    "since2018": {
+     "L1": 655.5975082793041,
+     "L2": 681.1372296961313,
+     "L3": 674.8489727236446,
+     "L4": 633.1895032353757,
+     "L5": 643.3310152308372,
+     "L6": 693.4793542952183
+    },
+    "since2020": {
+     "L1": 655.3752732424357,
+     "L2": 681.2665767664208,
+     "L3": 676.4227484311556,
+     "L4": 633.8900850090217,
+     "L5": 643.3276552797126,
+     "L6": 693.4324469561305
+    },
+    "to2025": {
+     "L1": 656.8120009532882,
+     "L2": 682.8879705454166,
+     "L3": 676.6530549015444,
+     "L4": 633.6158741114928,
+     "L5": 642.858041315643,
+     "L6": 694.9949595181372
+    },
+    "win5": {
+     "L1": 659.1209799590725,
+     "L2": 688.7081857566928,
+     "L3": 684.6531856172362,
+     "L4": 634.5556364362352,
+     "L5": 646.1471885219282,
+     "L6": 701.2508153721783
+    },
+    "win7": {
+     "L1": 653.6345318542081,
+     "L2": 673.0931068833786,
+     "L3": 664.460657786965,
+     "L4": 631.4839488610492,
+     "L5": 638.6452312246162,
+     "L6": 685.200777648397
+    }
+   },
+   "min": {
+    "L1": 650.3511918916657,
+    "L2": 673.0931068833786,
+    "L3": 664.460657786965,
+    "L4": 631.3954046015576,
+    "L5": 638.6452312246162,
+    "L6": 685.200777648397
+   },
+   "max": {
+    "L1": 659.2657413508963,
+    "L2": 689.7097390976558,
+    "L3": 691.6296392481596,
+    "L4": 636.0124090429617,
+    "L5": 647.7906126240523,
+    "L6": 702.0070985161988
+   }
+  }
+ },
+ "bands": {
+  "pd": {
+   "L1": [
+    3.5706202675836343,
+    3.9772937050294104
+   ],
+   "L2": [
+    1.5304795607497956,
+    1.6251483995590617
+   ],
+   "L3": [
+    1.6782680907378817,
+    1.8343011082127842
+   ],
+   "L4": [
+    3.2911047174806063,
+    3.6959742676840484
+   ],
+   "L5": [
+    2.642181409157304,
+    2.913677060772626
+   ],
+   "L6": [
+    1.6662680842542887,
+    1.789009272353175
+   ]
+  },
+  "lgd": {
+   "L1": [
+    10.469734515386621,
+    11.247636781845323
+   ],
+   "L2": [
+    9.206109770434363,
+    9.89519252786962
+   ],
+   "L3": [
+    32.36437153296216,
+    34.366291421598994
+   ],
+   "L4": [
+    9.939805931208788,
+    10.699011374420383
+   ],
+   "L5": [
+    13.21138686157574,
+    14.120989463493999
+   ],
+   "L6": [
+    18.670333910259426,
+    19.913531165603576
+   ]
+  },
+  "ead": {
+   "L1": [
+    636.7657517192314,
+    676.153323990524
+   ],
+   "L2": [
+    660.7487717378708,
+    701.6198297835124
+   ],
+   "L3": [
+    654.845500499613,
+    695.3514077470116
+   ],
+   "L4": [
+    614.0791053249703,
+    652.063379881154
+   ],
+   "L5": [
+    623.2618687984526,
+    661.8141493426868
+   ],
+   "L6": [
+    672.6876143180278,
+    714.2971574717204
+   ]
+  }
+ },
+ "cartesian": {
+  "total": 2688,
+  "flips": 0,
+  "n_variants": [
+   14,
+   16,
+   12
+  ],
+  "ecl_min": {
+   "L1": 2.490446785409204,
+   "L2": 0.9803776111046211,
+   "L3": 3.8004955854360345,
+   "L4": 2.118800220627117,
+   "L5": 2.305820508628225,
+   "L6": 2.186450983022253
+  },
+  "ecl_max": {
+   "L1": 2.949235510501293,
+   "L2": 1.0886714971896299,
+   "L3": 4.331123753674906,
+   "L4": 2.5150010878117937,
+   "L5": 2.665269895788608,
+   "L6": 2.4507058473832135
+  }
+ },
+ "lattice": {
+  "S1": {
+   "ecl": {
+    "L1": 1.4739779058204192,
+    "L2": 1.4691735591772963,
+    "L3": 3.7213433994585747,
+    "L4": 1.4312044974477385,
+    "L5": 1.947110943695881,
+    "L6": 3.1845816662849558
+   },
+   "bid": [
+    "L1",
+    "L4",
+    "L5"
+   ]
+  },
+  "S2": {
+   "ecl": {
+    "L1": 0.8471929648279805,
+    "L2": 0.376658561199771,
+    "L3": 1.1628402393856034,
+    "L4": 0.8129119207774215,
+    "L5": 0.8189928128775473,
+    "L6": 0.9618309739000909
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S3": {
+   "ecl": {
+    "L1": 2.4458178849214587,
+    "L2": 0.8246429475188723,
+    "L3": 2.846811238358211,
+    "L4": 2.1130763887141555,
+    "L5": 2.1658936977913235,
+    "L6": 1.8444624513777808
+   },
+   "bid": [
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S1+S2": {
+   "ecl": {
+    "L1": 0.47569232442218046,
+    "L2": 0.5424954525827296,
+    "L3": 1.1103697949915463,
+    "L4": 0.5285869791566149,
+    "L5": 0.6689665325473704,
+    "L6": 1.3211548829461937
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S1+S3": {
+   "ecl": {
+    "L1": 1.3733079039765936,
+    "L2": 1.1877203789246535,
+    "L3": 2.7183555436519686,
+    "L4": 1.3740045341805343,
+    "L5": 1.7691368887437346,
+    "L6": 2.5335226668441475
+   },
+   "bid": [
+    "L1",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S2+S3": {
+   "ecl": {
+    "L1": 0.7893312309481649,
+    "L2": 0.3045011572927579,
+    "L3": 0.849427981189626,
+    "L4": 0.780422830580415,
+    "L5": 0.744133456580258,
+    "L6": 0.7651933061874933
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S1+S2+S3": {
+   "ecl": {
+    "L1": 0.44320340651671153,
+    "L2": 0.43856826886217093,
+    "L3": 0.8110995314643953,
+    "L4": 0.5074613078460516,
+    "L5": 0.6078202035155266,
+    "L6": 1.0510566828266426
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  }
+ },
+ "routes": {
+  "rigorous": {
+   "ecl": {
+    "L1": 0.8033939735044082,
+    "L2": 0.5712450847249785,
+    "L3": 1.6024879690397982,
+    "L4": 0.9514280921413396,
+    "L5": 1.1358999183664256,
+    "L6": 1.2549144000842987
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "generous": {
+   "ecl": {
+    "L1": 1.2378054215714784,
+    "L2": 0.6636169290475193,
+    "L3": 2.601086559012514,
+    "L4": 1.1857402616549155,
+    "L5": 1.382258880325566,
+    "L6": 1.776767469570959
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "one_fact": {
+   "ecl": {
+    "L1": 1.7396880225657219,
+    "L2": 0.8441292587690145,
+    "L3": 2.2883009627976514,
+    "L4": 1.595193580803906,
+    "L5": 1.680880296057427,
+    "L6": 1.699342894815127
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "direct": {
+   "ecl": {
+    "L1": 0.1073587666921447,
+    "L2": 0.10815272381276168,
+    "L3": 0.5041463037394156,
+    "L4": 0.11563283729642766,
+    "L5": 0.1864550818972288,
+    "L6": 0.29647248213628846
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S1_over": {
+   "ecl": {
+    "L1": 5.407537078281205,
+    "L2": 1.101478538335546,
+    "L3": 4.7648649346856145,
+    "L4": 3.973866731546826,
+    "L5": 4.106020174474903,
+    "L6": 2.4755461205568468
+   },
+   "bid": [
+    "L2",
+    "L6"
+   ]
+  },
+  "S2_over": {
+   "ecl": {
+    "L1": 3.349017103566189,
+    "L2": 1.2905277581701913,
+    "L3": 4.809555151294872,
+    "L4": 2.7794222718356436,
+    "L5": 3.0080905498088573,
+    "L6": 2.8809569194927684
+   },
+   "bid": []
+  },
+  "S3_over": {
+   "ecl": {
+    "L1": 2.8141810631557314,
+    "L2": 1.2308502881892223,
+    "L3": 5.064424570899683,
+    "L4": 2.29749045993071,
+    "L5": 2.6365081459532314,
+    "L6": 2.794201735401191
+   },
+   "bid": [
+    "L4",
+    "L5"
+   ]
+  },
+  "S1_rigorous": {
+   "ecl": {
+    "L1": 1.4933405698475815,
+    "L2": 1.3304511319721213,
+    "L3": 3.7404011541558644,
+    "L4": 1.6838636985953748,
+    "L5": 2.113477107328981,
+    "L6": 2.770870358608998
+   },
+   "bid": [
+    "L1",
+    "L4",
+    "L5"
+   ]
+  },
+  "S2_rigorous": {
+   "ecl": {
+    "L1": 1.5758306707789516,
+    "L2": 0.6179584346373616,
+    "L3": 2.707928145108454,
+    "L4": 1.3229415229917563,
+    "L5": 1.4982716835786969,
+    "L6": 1.494860762404881
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S3_rigorous": {
+   "ecl": {
+    "L1": 2.3526346976143144,
+    "L2": 0.7229595082981694,
+    "L3": 2.402944720251148,
+    "L4": 2.0691207480935314,
+    "L5": 2.0383780917197067,
+    "L6": 1.6285158252268621
+   },
+   "bid": [
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S1_generous": {
+   "ecl": {
+    "L1": 2.0720268520477085,
+    "L2": 1.146965838331973,
+    "L3": 3.7543263135202967,
+    "L4": 1.90977055234924,
+    "L5": 2.1043358817720828,
+    "L6": 2.543570517565985
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S2_generous": {
+   "ecl": {
+    "L1": 1.6186165921076936,
+    "L2": 0.6503307242822399,
+    "L3": 3.0815166132052396,
+    "L4": 1.394699638055845,
+    "L5": 1.6434404183937896,
+    "L6": 1.7874821991185983
+   },
+   "bid": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S3_generous": {
+   "ecl": {
+    "L1": 2.543357175271722,
+    "L2": 0.9257258489483741,
+    "L3": 3.414778944387086,
+    "L4": 2.156677131424949,
+    "L5": 2.2711883864402425,
+    "L6": 2.1005833364195285
+   },
+   "bid": [
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S1_one_fact": {
+   "ecl": {
+    "L1": 1.9471592589568827,
+    "L2": 1.1595307694026955,
+    "L3": 3.7372237458047404,
+    "L4": 1.7953613693756123,
+    "L5": 2.0266390927342917,
+    "L6": 2.593704314766108
+   },
+   "bid": [
+    "L1",
+    "L4",
+    "L5"
+   ]
+  },
+  "S2_one_fact": {
+   "ecl": {
+    "L1": 2.5621724549565252,
+    "L2": 0.9736567981622185,
+    "L3": 3.466136674189802,
+    "L4": 2.0552613354525167,
+    "L5": 2.2408774991018383,
+    "L6": 2.005440765663314
+   },
+   "bid": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "S3_one_fact": {
+   "ecl": {
+    "L1": 2.403011684161855,
+    "L2": 0.7779836413350507,
+    "L3": 2.6830124071149863,
+    "L4": 2.0943627852524305,
+    "L5": 2.1031732482232797,
+    "L6": 1.7560850530141563
+   },
+   "bid": [
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  }
+ },
+ "perturbations": {
+  "FX sensitivity -10%": {
+   "ecl": {
+    "L1": 2.457400743485405,
+    "L2": 1.034063602187804,
+    "L3": 3.852800156641073,
+    "L4": 2.0911290446111446,
+    "L5": 2.2908387527058007,
+    "L6": 2.3447361109758282
+   },
+   "bid": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "FX sensitivity +10%": {
+   "ecl": {
+    "L1": 2.809857686625447,
+    "L2": 1.010383384433725,
+    "L3": 3.9489113886679177,
+    "L4": 2.321480862733577,
+    "L5": 2.489648308135918,
+    "L6": 2.3005341613631405
+   },
+   "bid": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "unanchoring correction -10%": {
+   "ecl": {
+    "L1": 2.5570478185886256,
+    "L2": 0.9949365955329483,
+    "L3": 3.807081554854252,
+    "L4": 2.1469990093537272,
+    "L5": 2.3236144649696224,
+    "L6": 2.263768359001329
+   },
+   "bid": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "unanchoring correction +10%": {
+   "ecl": {
+    "L1": 2.6941485216527137,
+    "L2": 1.0454709665297481,
+    "L3": 3.9876800079816586,
+    "L4": 2.255614890770037,
+    "L5": 2.444455226605943,
+    "L6": 2.3734475106172543
+   },
+   "bid": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "feed effect -10%": {
+   "ecl": {
+    "L1": 2.59549703209579,
+    "L2": 0.9877154792178955,
+    "L3": 3.732575066532984,
+    "L4": 2.186207055028497,
+    "L5": 2.345695486601253,
+    "L6": 2.2434647607556233
+   },
+   "bid": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  },
+  "feed effect +10%": {
+   "ecl": {
+    "L1": 2.6547189079649516,
+    "L2": 1.0524004197004568,
+    "L3": 4.061815359037606,
+    "L4": 2.2158809377625976,
+    "L5": 2.421866988280027,
+    "L6": 2.3934318288654732
+   },
+   "bid": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+   ]
+  }
+ },
+ "s1": {
+  "coef": {
+   "intercept": -3.7393522532530095,
+   "lot L2": -0.0032242953947310715,
+   "lot L3": -0.162964839705161,
+   "lot L4": 0.004533638907497392,
+   "lot L5": 0.026872516537260027,
+   "lot L6": 0.048577731978672246,
+   "division B": -0.14182132956160973,
+   "division C": -0.12925379223392175,
+   "division E": -0.038788392871813626,
+   "division F": -0.10739496601027142,
+   "division G": -0.07922621458270009,
+   "division I": -0.08709795633236267,
+   "division M": -0.2946980975556859,
+   "log revenue less 15.6": -0.16602653736719172,
+   "GDP growth less 2.5": -0.11599469066116117,
+   "cash rate change": 0.1373247388924127,
+   "TWI log change": 0.33787793563924323,
+   "net FX share x (1 - cover) x TWI log change": 31.38936113863532
+  },
+  "fy28_cover_in_force": {
+   "L1": 0.15042255098371507,
+   "L2": 0.07031145104180787,
+   "L3": 0.02178376450359362,
+   "L4": 0.18383131445905404,
+   "L5": 0.10878948476698017,
+   "L6": 0.05192175927296194
+  },
+  "fy26_cover": {
+   "L1": 0.3545044789551895,
+   "L2": 0.3623277606337289,
+   "L3": 0.07652203151121599,
+   "L4": 0.31726281493892095,
+   "L5": 0.30421540144622033,
+   "L6": 0.3243062286757121
+  },
+  "twi_log_change_fy28": 0.09899885975217841,
+  "falsification": {
+   "golden": 0.394005074716367,
+   "pooled": 1.4073149961195863,
+   "division": 1.2175381576262923,
+   "unsigned": 1.4082004263382806,
+   "observed": {
+    "2016": -0.892631359017981,
+    "2021": 1.941851837553523
+   }
+  }
+ },
+ "s2": {
+  "phi": 0.8451137905209469,
+  "fresh_weight": 0.4071178768603747,
+  "w": 0.4071178768603747,
+  "ageing_per_year": 0.02400000000000004,
+  "n_disposals": 5031,
+  "anchored_share_current": 0.7703806814743085,
+  "falsification": {
+   "golden": 0.0013111287735735444,
+   "indexed_haircut": 0.025774733168798733,
+   "latest_raw": 0.025774733168798733,
+   "origination_indexed": 0.04298376858358645
+  }
+ },
+ "s3": {
+  "coef": {
+   "intercept": 0.5513290179406745,
+   "connected": 0.1442494398910187,
+   "feed delivered share": -0.495370573679943,
+   "collections alerts withheld share": 0.03808382266698972,
+   "division B": 0.0014019986719590754,
+   "division C": -0.032995803316133734,
+   "division E": 0.01789645199286595,
+   "division F": -0.014920011079688236,
+   "division G": 0.010536968450400136,
+   "division I": -0.04042173414821293,
+   "division M": -0.07369035538124533
+  },
+  "delta_full_overlap": 0.516740726990894,
+  "pilot_effect": 0.0421386123962961,
+  "n_full_overlap": 31,
+  "n_pilot": 140,
+  "falsification": {
+   "observed": 0.695651886610553,
+   "golden": 0.02462302702404695,
+   "pilot": 0.46785801911029895,
+   "never_connected": 0.1629327204844485,
+   "history": 0.25120898835199934
+  }
+ },
+ "falsification_golden": 0.6533466326925719,
+ "falsification": {
+  "golden": 0.6533466326925719,
+  "reflex": 4.177152211327567,
+  "rigorous": 6.325956034565147,
+  "unsigned": 3.295274962870753
+ },
+ "lot_profile": {
+  "L1": {
+   "facilities": 2770,
+   "limit_aud_m": 955.58,
+   "drawn_aud_m": 257.08466355,
+   "connected_share": 0.21010830324909746
+  },
+  "L2": {
+   "facilities": 2738,
+   "limit_aud_m": 942.99,
+   "drawn_aud_m": 247.54738356000001,
+   "connected_share": 0.6194302410518627
+  },
+  "L3": {
+   "facilities": 2782,
+   "limit_aud_m": 930.145,
+   "drawn_aud_m": 247.1420663,
+   "connected_share": 0.8504672897196262
+  },
+  "L4": {
+   "facilities": 2780,
+   "limit_aud_m": 943.04,
+   "drawn_aud_m": 249.73571155000002,
+   "connected_share": 0.12446043165467625
+  },
+  "L5": {
+   "facilities": 2718,
+   "limit_aud_m": 936.925,
+   "drawn_aud_m": 252.32485147,
+   "connected_share": 0.2980132450331126
+  },
+  "L6": {
+   "facilities": 2735,
+   "limit_aud_m": 945.225,
+   "drawn_aud_m": 254.29080607,
+   "connected_share": 0.6588665447897624
+  }
+ },
+ "counts": {
+  "credit_review_panel_fy2014_fy2026.csv": {
+   "raw": 239280,
+   "repeated_ids": 2835,
+   "status_excluded": 2344,
+   "kept": 234101
+  },
+  "trade_settlement_statistics_fy2014_fy2027.csv": {
+   "raw": 457609,
+   "repeated_ids": 5372,
+   "status_excluded": 4409,
+   "kept": 447828
+  },
+  "forward_contract_register_20270331.csv": {
+   "raw": 17437,
+   "repeated_ids": 290,
+   "status_excluded": 331,
+   "kept": 16816
+  },
+  "collateral_valuation_history.csv": {
+   "raw": 202508,
+   "repeated_ids": 2419,
+   "status_excluded": 1551,
+   "kept": 198538
+  },
+  "workout_realisations.csv": {
+   "raw": 5511,
+   "repeated_ids": 78,
+   "status_excluded": 0,
+   "kept": 5433
+  },
+  "ledgerlink_consent_register.csv": {
+   "raw": 11848,
+   "repeated_ids": 132,
+   "status_excluded": 0,
+   "kept": 11716
+  },
+  "defaulted_revolving_facilities.csv": {
+   "raw": 4844,
+   "repeated_ids": 77,
+   "status_excluded": 53,
+   "kept": 4714
+  },
+  "cutoff_loan_tape_20270331.csv": {
+   "raw": 16620,
+   "repeated_ids": 97,
+   "status_excluded": 0,
+   "kept": 16523
+  }
+ },
+ "n_panel": 234101,
+ "n_defaulted_facilities": 4714,
+ "n_current": 16523
 }
