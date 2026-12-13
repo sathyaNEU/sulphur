@@ -19,7 +19,7 @@
     "gates_non_pairing": "15/15 PASS (heart has only user-assigned ban.pairing / ban.subdomain vs ag_task13, task22)"
   },
   "md5": {
-    "prompt.txt": "d1e24a4063a9ae146e3ec2d0a3870e66",
+    "prompt.txt": "cab05ee318f68f7ab1fcee1f5b92a996",
     "target.zip": "ac2719fa3fd2c07ac6b4d5a194c57c71",
     "golden.zip": "e6550d89fdc7ccd101b985556948e488",
     "submission.md": "7cdb75e041d1f84a6c5b8c4b8f7e0f3c"
