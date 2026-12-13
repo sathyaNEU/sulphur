@@ -28,9 +28,10 @@ second reading; when a realism move and a determinism gate collide, the gate win
 
 ## Per format
 
-- **Workbook.** Named sheets; a frozen header; widths set to content; number formats per column, never a
-  fourteen-decimal float; totals computed from unrounded source that tie to every file citing them; a notes sheet
-  with definitions, the as-of date and exclusions; the call as one sentence on the first sheet.
+- **Workbook.** Named domain-native sheets (never internal scaffold tabs like `Step1/2/3`, `Falsification`,
+  `Method Grid`, `Drop-One`, or `Robustness & Routes`); a frozen header; widths set to content; number formats per
+  column, never a fourteen-decimal float; totals computed from unrounded source that tie to every file citing them; a
+  notes sheet with definitions, the as-of date and exclusions; the call as one sentence on the first sheet.
 - **Deck.** Slide titles as finding sentences; the chart is the slide; slide numbers and a source strip; the call on
   the first slide.
 - **CSV.** Column names in the source systems' vocabulary; a stated, stable sort; one precision per column; ISO dates.

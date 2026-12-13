@@ -1523,20 +1523,25 @@ def _xlsx_has_text(zbytes, needle):
 
 
 def house_frame_audit(task_name, cand=None):
-    """Detect the recurring house-template pack/workbook/prompt frame flagged by client Duplicate reviews
-    (ag_task10 / ag_task5 accepted; ag_task12 / task38 bounced for reusing the same frame):
-      1. 5 to 9 hyphenated regional/unit codes (XXXX-YYYY or XXX-NN)
-      2. 2027 governing Standard / Charter / Manual PDF
+    """Detect the banned 9-submission house template flagged by the client auditor on 2026-12-13:
+    'coded units and a cleaning layer, then three [or four] channels, each with a quick route that a
+    closed-archive check rules out. The channels are summed against a threshold, and a drop-one check
+    and a method grid close it out.'
+    Eight structural, pack, and deliverable tells:
+      1. 5+ coded hyphenated unit IDs (e.g. MEL-EAST, VALV-01, LUIK-MAAS)
+      2. Boilerplate Governing Standard/Policy + Operations Charter/Manual PDF pair
       3. Legacy code crosswalk file or workbook sheet
-      4. 2027 plan / schedule / tariff / policy XLSX (with DRAFT_2026 supersession or alongside 2027 standard)
-      5. Prompt asking per-unit/region/hub/zone breakdown across 3 rates/channels/streams for 2027
-      6. Golden XLSX using the repeated Step1/Step2/Step3 + Falsification/Variant tab scaffold
+      4. Superseded DRAFT_2026 / PRELIM_2026 / INDICATIVE_2026 plan/frame/bid XLSX
+      5. Additive parallel-channels-summed-against-threshold frame (C1+C2+C3 or E1+E2+E3+E4 vs ceiling/hurdle)
+      6. Uniform closed-archive backtest scaffold (F1 / F2 / F3) across every step
+      7. Drop-one check + Cartesian method grid / falsification tabs closing out golden XLSX or submission.md
+      8. Uniform facilities/lease PDF + energy/fleet/pallet XLSX distractor boilerplate
+    Blocks at >= 3/8 tells (WARN at 2/8), and immediately blocks when tells 5 and 7 appear together.
     Returns (findings_list, signals_list)."""
     import zipfile
     tdir = REPO / task_name
     if not tdir.is_dir():
         return [], []
-    # Gather input files from target/ or target.zip
     target_names = []
     target_xlsx = []
     t_sub = tdir / "target"
@@ -1562,7 +1567,6 @@ def house_frame_audit(task_name, cand=None):
                         target_xlsx.append((name, z.read(name)))
         except Exception:
             pass
-    # Gather golden xlsx tabs from golden/ or golden.zip
     golden_sheets = []
     g_sub = tdir / "golden"
     g_zip = tdir / "golden.zip"
@@ -1580,25 +1584,29 @@ def house_frame_audit(task_name, cand=None):
                         golden_sheets.extend(_xlsx_sheet_names(z.read(name)))
         except Exception:
             pass
-    if not target_names and not golden_sheets:
-        return [], []
 
     prompt_txt = (tdir / "prompt.txt").read_text(errors="ignore") if (tdir / "prompt.txt").is_file() else ""
     sub_txt = (tdir / "submission.md").read_text(errors="ignore") if (tdir / "submission.md").is_file() else ""
     card_txt = json.dumps(cand or {})
+    if not target_names and not golden_sheets and not sub_txt and not prompt_txt:
+        return [], []
     signals = []
+    sig_keys = set()
 
-    # 1. 5 to 9 hyphenated unit codes (e.g. SLAS-HAUL, BORD-NAQ, ODE-FYN, PUMP-02, EHV-BRAB)
-    code_hits = set(re.findall(r"\b[A-Z]{3,5}-[A-Z0-9]{2,5}\b", prompt_txt + "\n" + sub_txt[:3500] + "\n" + card_txt))
-    code_hits = {c for c in code_hits if not re.fullmatch(r"(?:ISO|AFS|USD|EUR|PLN|DKK|SEK|NZD|CAD|NOK|GBP|CHF|AUD|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|CSV|PDF|XLSX|PPTX|DRAFT|FINAL|BIND|STEP|ARCH|SEED|KPR|ALCO|LCR|AML|EUE|FFR|ACPU|MMPP|CTMC|LOCF|SCADA|AIC|BIC|MAE|RMSE|WLS|OLS|GLM|MLE|IPCW|AIPW|LGD|EAD|ROAC|SII|KPI|EHS|MES|SKU|PLC|IMU|CMMS|OEM|API|SQL|ETL|SLA|HQ|IT|N|V|R|L|S|F|G|C|Q|H)\d*-[A-Z0-9]+", c)}
+    # 1. 5+ coded hyphenated unit IDs (e.g. SLAS-HAUL, BORD-NAQ, PUMP-02, LUIK-MAAS)
+    code_hits = set(re.findall(r"\b[A-Z]{3,5}-[A-Z0-9]{2,5}\b", prompt_txt + "\n" + sub_txt[:4000] + "\n" + card_txt))
+    code_hits = {c for c in code_hits if not re.fullmatch(r"(?:ISO|AFS|USD|EUR|PLN|DKK|SEK|NZD|CAD|NOK|GBP|CHF|AUD|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|CSV|PDF|XLSX|PPTX|DRAFT|FINAL|BIND|STEP|ARCH|SEED|KPR|ALCO|LCR|AML|EUE|FFR|ACPU|MMPP|CTMC|LOCF|SCADA|AIC|BIC|MAE|RMSE|WLS|OLS|GLM|MLE|IPCW|AIPW|LGD|EAD|ROAC|SII|KPI|EHS|MES|SKU|PLC|IMU|CMMS|OEM|API|SQL|ETL|SLA|HQ|IT|NUTS|SURS|SNRQ|N|V|R|L|S|F|G|C|Q|H)\d*-[A-Z0-9]+", c)}
     if len(code_hits) >= 5:
-        signals.append("regional_hyphen_codes(%d: %s)" % (len(code_hits), ", ".join(sorted(code_hits)[:5])))
+        signals.append("coded_unit_grid(%d: %s)" % (len(code_hits), ", ".join(sorted(code_hits)[:5])))
+        sig_keys.add("coded_unit_grid")
 
-    # 2. 2027 governing Standard / Charter / Manual PDF
-    std_pdfs = [n for n in target_names if n.lower().endswith(".pdf") and "2027" in n
-                and any(w in n.lower() for w in ("standard", "charter", "manual", "policy", "protocol"))]
-    if std_pdfs:
-        signals.append("2027_standard_pdf(%s)" % std_pdfs[0])
+    # 2. Boilerplate Governing Standard/Policy/Notice + Operations Charter/Manual/Circular PDF pair
+    pdf_low = [n.lower() for n in target_names if n.lower().endswith(".pdf")]
+    has_gov_pdf = any(any(w in n for w in ("standard", "policy", "notice", "directive", "mandate", "brief")) for n in pdf_low)
+    has_ops_pdf = any(any(w in n for w in ("charter", "manual", "handbook", "circular", "ops_note", "operations_note")) for n in pdf_low)
+    if has_gov_pdf and has_ops_pdf:
+        signals.append("standard_charter_pdf_pair")
+        sig_keys.add("standard_charter_pdf_pair")
 
     # 3. Legacy code crosswalk file or workbook sheet
     has_crosswalk = any("crosswalk" in n.lower() for n in target_names)
@@ -1610,49 +1618,83 @@ def house_frame_audit(task_name, cand=None):
                 crosswalk_src.append("%s:%s" % (xname, sh))
     if has_crosswalk:
         signals.append("legacy_crosswalk(%s)" % crosswalk_src[0])
+        sig_keys.add("legacy_crosswalk")
 
-    # 4. 2027 plan / schedule / tariff / policy XLSX (especially with DRAFT_2026 supersession)
-    plan_xlsxs = [xname for xname, xb in target_xlsx if "2027" in xname
-                  and any(w in xname.lower() for w in ("plan", "schedule", "tariff", "policy", "transfer", "budget"))
-                  and not any(w in xname.lower() for w in ("hq", "headquarters", "lease", "overtime", "pool_car", "pallet"))]
-    draft_2026 = any(_xlsx_has_text(xb, "DRAFT_2026") for xname, xb in target_xlsx if xname in plan_xlsxs)
-    if plan_xlsxs and (draft_2026 or std_pdfs):
-        signals.append("2027_plan_xlsx(%s%s)" % (plan_xlsxs[0], "+DRAFT_2026" if draft_2026 else ""))
+    # 4. Superseded DRAFT_2026 / PRELIM_2026 / INDICATIVE_2026 plan/frame/bid XLSX
+    plan_xlsxs = [xname for xname, xb in target_xlsx
+                  if any(w in xname.lower() for w in ("plan", "schedule", "tariff", "policy", "transfer", "budget", "frame", "quote", "bid", "proposal"))
+                  and not any(w in xname.lower() for w in ("hq", "headquarters", "lease", "overtime", "pool_car", "pallet", "transit", "lighting", "energy"))]
+    superseded_tag = ""
+    for tag in ("DRAFT_2026", "PRELIM_2026", "INDICATIVE_2026", "SUPERSEDED"):
+        if any(_xlsx_has_text(xb, tag) for xname, xb in target_xlsx if xname in plan_xlsxs):
+            superseded_tag = tag
+            break
+    if plan_xlsxs and superseded_tag:
+        signals.append("superseded_plan_xlsx(%s+%s)" % (plan_xlsxs[0], superseded_tag))
+        sig_keys.add("superseded_plan_xlsx")
 
-    # 5. Prompt asking per-unit/region/hub/zone 2027 breakdown across channels/rates/streams
-    pl = prompt_txt.lower()
-    if ("2027" in pl
-            and any(w in pl for w in ("each region", "each book", "each hub", "each zone", "each cell", "each portfolio", "regional "))
-            and any(w in pl for w in ("channel", "hurdle", "cap", "slate", "per vehicle", "rate", "stream", "tranche"))):
-        signals.append("per_unit_2027_rate_prompt")
+    # 5. Additive parallel-channels-summed-against-threshold frame
+    note_txt = (tdir / "DESIGN_NOTE.md").read_text(errors="ignore") if (tdir / "DESIGN_NOTE.md").is_file() else ""
+    blob = (prompt_txt + "\n" + sub_txt + "\n" + card_txt + "\n" + note_txt[:4000]).lower()
+    has_add_sum = bool(re.search(
+        r"\b(?:c1\s*\+\s*c2\s*\+\s*c3|e1\s*\+\s*e2\s*\+\s*e3|"
+        r"(?:three|four)\s+(?:additive|disjoint|independent)\s+(?:channels|streams|components|rates|layers)|"
+        r"sum\s+of\s+(?:the\s+)?(?:three|four)\s+(?:channels|streams|components|rates)|"
+        r"net\s+(?:strategy\s+)?return\s*=\s*gross[^=\n]{0,60}-\s*[^=\n]{0,60}-\s*|"
+        r"net\s+spread\s*=\s*[^=\n]{0,60}-\s*[^=\n]{0,60}-\s*|"
+        r"total\s+(?:error|risk|overrun|loss)\s*(?:rate)?\s*=\s*[^=\n]{0,50}\+\s*[^=\n]{0,50}\+)",
+        blob,
+    ))
+    has_unit_thresh = bool(re.search(r"\b(?:each\s+(?:region|book|cell|corridor|zone|branch|desk|sleeve|county|province|proposal|strategy)|per[- ]unit).{0,160}\b(?:threshold|ceiling|hurdle|floor|line|screen)\b", blob, re.S))
+    combo_decl = ((cand or {}).get("skeleton") or {}).get("combination_structure")
+    if combo_decl == "additive_channels_vs_unit_threshold" or (has_add_sum and has_unit_thresh):
+        signals.append("additive_channels_vs_threshold_frame")
+        sig_keys.add("additive_channels_vs_threshold_frame")
 
-    # 6. Golden XLSX using repeated Step1/Step2/Step3 + Falsification/Variant tab scaffold
+    # 6. Uniform closed-archive F1/F2/F3 backtest scaffold in submission/deliverables
+    if re.search(r"\bF1\b.{0,220}\bF2\b.{0,220}\bF3\b", sub_txt, re.S) or any("falsif" in s.lower() for s in golden_sheets):
+        signals.append("closed_archive_f123_scaffold")
+        sig_keys.add("closed_archive_f123_scaffold")
+
+    # 7. Drop-one check + Cartesian method grid / Step1-2-3 audit tabs closing out deliverables or submission.md
     gl = [s.lower() for s in golden_sheets]
-    has_steps = (sum(1 for s in gl if re.search(r"(^|_)s(tep)?[123]_", s)) >= 3)
-    has_audit_tabs = any(w in s for s in gl for w in ("falsif", "variant", "sensitiv", "rival", "routes"))
-    if has_steps and has_audit_tabs:
-        signals.append("step123_audit_workbook(%d tabs)" % len(golden_sheets))
+    has_step_tabs = (sum(1 for s in gl if re.search(r"(^|[ _])s(tep)?[1234]([ _]|$)", s)) >= 3)
+    has_grid_tabs = any(any(w in s for w in ("falsif", "method grid", "variant", "drop-one", "drop_one", "robustness & routes", "routes")) for s in gl)
+    has_grid_prose = bool(re.search(r"\b(?:cartesian|drop-one|leave-one-out\s+lattice|method\s+grid|\d[\d,]*\s+combinations.{0,30}0\s+flips|0\s*/\s*\d[\d,]*\s+flips|leaving\s+out\s+step\s+1)\b", sub_txt, re.I))
+    if has_grid_prose or (has_step_tabs and has_grid_tabs) or has_grid_tabs:
+        signals.append("drop_one_method_grid_closeout(%s)" % ("prose+tabs" if (has_grid_prose and has_grid_tabs) else ("prose" if has_grid_prose else "tabs")))
+        sig_keys.add("drop_one_method_grid_closeout")
+
+    # 8. Boilerplate facilities/office-lease PDF + energy/fleet/pallet/lighting XLSX distractor trio
+    has_fac_pdf = any(any(w in n for w in ("facilit", "headquarters", "office_lease", "vault", "commuting", "kiosk")) for n in pdf_low)
+    has_util_xlsx = any(any(w in n.lower() for w in ("energy", "lighting", "pallet", "fleet", "heating", "depot", "transit")) for n, _ in target_xlsx)
+    if has_fac_pdf and has_util_xlsx:
+        signals.append("boilerplate_facilities_energy_distractors")
+        sig_keys.add("boilerplate_facilities_energy_distractors")
 
     findings = []
-    # Check whether card is approved (never block already-approved builds retrospectively)
     appr = skeleton.approved_set()
     is_appr = bool(cand and (task_name, skeleton.arch_num(cand.get("architecture"))) in appr)
     if not is_appr:
-        if len(signals) >= 4:
+        combo_block = ("additive_channels_vs_threshold_frame" in sig_keys and (
+            "drop_one_method_grid_closeout" in sig_keys or "coded_unit_grid" in sig_keys or "closed_archive_f123_scaffold" in sig_keys
+        ))
+        if len(signals) >= 3 or combo_block:
             findings.append((
                 "BLOCK", "surface.house_template",
-                "pack matches %d/6 tells of our already-approved house template (ag_task10/ag_task5: regional units "
-                "x 3 channels + 2027 standard PDF + crosswalk + 2027 plan XLSX + Step1/2/3 audit workbook): %s"
+                "pack/deliverables match %d/8 tells of the client-banned 9-submission house template "
+                "(coded units + cleaning layer + parallel channels summed vs threshold + closed-archive check + drop-one/method grid): %s"
                 % (len(signals), "; ".join(signals)),
-                "break the template before submitting: use a genuinely different decision frame, unit/time structure, "
-                "file architecture (avoid boilerplate 2027 Standard PDF + crosswalk + DRAFT_2026 plan XLSX), and domain-native workbook tabs"
+                "redesign at the root (client audit 2026-12-13): use a genuinely different decision kind, non-additive step "
+                "combination structure, varied trap verification modes, authentic domain pack files (no crosswalk/standard-charter/"
+                "facilities-distractor boilerplate), and domain-native workbook tabs without drop-one or Cartesian method-grid closeout"
             ))
-        elif len(signals) == 3:
+        elif len(signals) == 2:
             findings.append((
                 "WARN", "surface.house_template",
-                "pack matches 3/6 tells of our house template (%s); verify the frame reads genuinely distinct from ag_task10 and ag_task5"
+                "pack/deliverables match 2/8 tells of the banned house template (%s); verify the decision frame, step graph, and deliverables are genuinely fresh"
                 % "; ".join(signals),
-                "vary file roles, decision structure, and workbook architecture"
+                "remove boilerplate PDF pairs, crosswalks, facilities distractors, or drop-one/method-grid closeout"
             ))
         if has_crosswalk and cand:
             roles = set(((cand.get("skeleton") or {}).get("file_roles") or []))
@@ -1669,7 +1711,7 @@ def house_frame_report(task_name, cand=None):
     findings, signals = house_frame_audit(task_name, cand)
     if not signals and not findings:
         return 0
-    print("\n== HOUSE-TEMPLATE FRAME AUDIT (%s: %d/6 tells) ==" % (task_name, len(signals)))
+    print("\n== HOUSE-TEMPLATE FRAME AUDIT (%s: %d/8 tells) ==" % (task_name, len(signals)))
     if signals:
         print("  tells: %s" % "; ".join(signals))
     for lvl, rule, msg, fix in findings:
@@ -1677,7 +1719,7 @@ def house_frame_report(task_name, cand=None):
         if fix:
             print("        fix: %s" % fix)
     if not findings:
-        print("  PASS  frame does not repeat the approved ag_task10/ag_task5 assembly-line template")
+        print("  PASS  frame does not repeat the client-banned 9-submission house template")
     return 1 if any(f[0] == "BLOCK" for f in findings) else 0
 
 

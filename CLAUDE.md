@@ -128,8 +128,14 @@ sits only in the deciding units); a replay of a published figure; a single-fact 
 Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`, `skeleton.py closed`) deciding whether
 any independent step passes or fails (per James, Handshake AI, 2026-12-11, a closed strategy may appear only as
 non-deciding texture inside a step decided by a genuinely open lesson); closed settings (wind farm direction-sector
-stops); reusing any method family from our own approved or submitted builds (`skeleton.own_approved_lesson`); or
-reusing our approved house-template pack/workbook/prompt frame (`surface.house_template`).
+stops); reusing any method family from our own approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds
+(`skeleton.own_approved_lesson`, `skeleton.inflight_collision`, including `state_dependent_observation_intensity`); or
+reusing the **retired house template** (`skeleton.banned_house_template`, `surface.house_template`): coded regional/unit
+grids + cleaning layer + 3 to 4 parallel channels each ruled out by a closed-archive check + summed against a flat
+threshold + drop-one check and Cartesian method grid closing out deliverables or `submission.md`. Every new draw must
+declare a fresh `skeleton.combination_structure` that varies decision kind, step combination math (ratio, product,
+single figure plus uncertainty bound, optimal dial/ceiling, constrained allocation/schedule, program counterfactual,
+multi-period forecast, or root-cause bridge), trap verification mode, and domain-native pack and deliverable formats.
 
 ## Data, deliverables, asks and answer blocks
 

@@ -1,7 +1,19 @@
 {
-  "_about": "Machine-readable mapping of the client's 55 Overused Stumping Strategies (guidelines/client/overused-stumping-strategies-2026-12-11.md), closed settings, and synonym lesson families so skeleton.py and guard.py refuse any new draw whose deciding step is closed, whose chain stacks closed strategies without at least two genuinely open lessons, or whose synonym tag masks a repeated mechanism from our approved/submitted builds.",
-  "as_of": "2026-12-11",
-  "source": "guidelines/client/overused-stumping-strategies-2026-12-11.md",
+  "_about": "Machine-readable mapping of the client's 55 Overused Stumping Strategies (guidelines/client/overused-stumping-strategies-2026-12-11.md), closed settings, synonym lesson families, and Fellow-ID retired lessons and house templates (updated 2026-12-13 after personal client audit of 60f7ae51, ff19f7b8, eb2d6d23, c6f70dbb).",
+  "as_of": "2026-12-13",
+  "source": "guidelines/client/overused-stumping-strategies-2026-12-11.md + client auditor feedback 2026-12-13",
+  "own_banned_lessons": [
+    {
+      "lesson": "state_dependent_observation_intensity",
+      "reason": "Returned on eb2d6d23 and c6f70dbb (2026-12-13 client audit): repeats observation intensity that depends on state across submissions."
+    }
+  ],
+  "banned_combination_structures": [
+    {
+      "id": "additive_channels_vs_unit_threshold",
+      "reason": "Permanently retired by client auditor on 2026-12-13 after 9 matching submissions: coded units + cleaning layer + 3-4 parallel channels each with a closed-archive quick-route check summed against a threshold + drop-one check + method grid."
+    }
+  ],
   "closed_settings": [
     {
       "id": "CS-01",

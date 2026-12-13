@@ -185,17 +185,20 @@ and it runs across the data the way the process makes it; a constructed factor o
 
 1. **The card and originality screen.** Run `skeleton.py open`, `skeleton.py closed`, `guard.py audit-queue`,
    `guard.py recent`, `coverage`, `mechanisms --objective <analysis type>`, and `slots`. Every independent hard step
-   must turn on a genuinely **open** lesson (off the 55-strategy closed list in
-   `guidelines/client/overused-stumping-strategies-2026-12-11.md`, and off every method family already used in our
-   approved or submitted builds): per James (Handshake AI, 2026-12-11), because every independent step feeds the
-   decision, **no independent step may rely on an overused strategy to decide whether that step passes or fails**.
-   Vary the task frame from our approved tasks: do not default to 5 to 8 hyphenated regional units ranked across 3
-   summed channels under a 2027 Standard/Charter PDF, legacy crosswalk, `DRAFT_2026` 2027 plan XLSX, and `Step1/2/3`
-   workbook (`guard.py surface` and `guard.py heart` BLOCK at 4 or more of those 6 tells). Run the card (with `drawn`
-   set) through `skeleton.py check` and `guard.py check` to 0 BLOCK, then `register`; people from `guard.py names`.
-2. **The library.** Write the decision in a form native to this domain (avoid repeating `ranked_list_under_cap` or any
-   saturated house shell); take two or three independent hard steps strictly from `skeleton.py open` or the open
-   dimensions, each where this world's process produces it, on disjoint files and axes.
+   must turn on a genuinely **open** lesson (off the 55-strategy closed list in `skeleton.py closed`, and off every
+   method family used in approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds such as
+   `state_dependent_observation_intensity`). Declare a fresh `skeleton.combination_structure` from `skeleton_vocab.json`
+   not used in the last 3 draws; `additive_channels_vs_unit_threshold` (coded units + cleaning layer + 3 to 4 parallel
+   channels each ruled out by a closed-archive check + summed against a threshold + drop-one check and method grid) is
+   permanently retired (`skeleton.banned_house_template`, `surface.house_template` BLOCK at 3/8 tells). Run the card
+   (with `drawn` set) through `skeleton.py check` and `guard.py check` to 0 BLOCK, then `register`; people from
+   `guard.py names`.
+2. **The library and structural diversity.** Build a decision kind, step combination math, trap verification mode, and
+   pack architecture native to this domain (e.g., single macro figure plus uncertainty bound, multiplicative or ratio
+   composition, optimal policy dial or monitoring trigger, constrained allocation or schedule, multi-period forecast
+   with bands, counterfactual Go/Hold/Stop verdict, or reconciled root-cause bridge; never repeat per-unit additive
+   channels summed against a threshold). Take three independent hard steps strictly from `skeleton.py open`, on disjoint
+   files and axes, with varied verification mechanics rather than cloning a closed-archive backtest across every step.
 3. **Screen three candidates** through `references/stump-screen.md` (including the 90-minute JAX/SciPy solver test, item
    23), and build a **Level 5** core (three independent ALL-HARD steps, target score `< 40`, `<= 35` with two missed +
    call) with its margin designed in.

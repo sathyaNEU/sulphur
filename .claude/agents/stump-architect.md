@@ -35,20 +35,22 @@ NLS (`R105-R108`, `R127`), explicit-formula benchmark stripping + 15-parameter t
 left-truncated or interval-censored Weibull/NHPP (`R116`, `R118`, `R121`, `R123`, `R124`), Gauss-Hermite EIV (`R117`),
 and 120-state duration Markov chains (`ag_task12 v3`). It STILL loses when a **sophisticated in-file model passes its
 own diagnostics while resting on a false structural assumption** refuted only by a non-obvious axis or cross-file record
-using a **genuinely OPEN lesson** (`skeleton.py open`): continuous-time hidden-state observation arrival intensity
-(`state_dependent_observation_intensity`, MMPP), opposite-signed unit-level regime cancellation
-(`customer_specific_response`), ISO-week vs date-anchored calendar drift (`calendar_grid_shift`), capacity silently
-ring-fenced for planned work (`capacity_held_for_planned_use`), unbilled accruals rebuilt from each unit's own cycle
-(`uncounted_state_rebuilt_from_own_cycle`), turnover vs stock decoupling (`turnover_not_stock_driver`), signal-squared
-noisy-label valuation (`noisy_label_information`), multi-hop propagation origin vs downstream victim
-(`propagation_source_vs_victim`), or secondary readers absent from a single-meter pilot
-(`experiment_reaches_one_reader`). **HARD BANS (2026-12-11):** (1) **Zero closed strategies per step** (per James,
-Handshake AI, 2026-12-11, NO independent step may rely on any of the 55 Overused Stumping Strategies in
-`guidelines/client/overused-stumping-strategies-2026-12-11.md` / `skeleton.py closed` to decide whether that step passes
-or fails); (2) **Zero Fellow-ID method reuse** (no repeating any lesson or synonym family already on our approved or
-submitted builds in `corpus/approved.json`, enforced by `skeleton.own_approved_lesson`); (3) **Zero house-template pack
-frames** (never build 5 to 8 hyphenated regional codes ranked across 3 channels under a 2027 Standard/Charter PDF,
-legacy crosswalk, `DRAFT_2026` 2027 plan XLSX, and `Step1/2/3` audit workbook; `surface.house_template` BLOCKs at 4/6).
+using a **genuinely OPEN lesson** (`skeleton.py open`, zero closed strategies, zero approved/submitted/RUNS/retired
+reuse): opposite-signed unit-level regime cancellation (`customer_specific_response`), ISO-week vs date-anchored
+calendar drift (`calendar_grid_shift`), capacity silently ring-fenced for planned work (`capacity_held_for_planned_use`),
+post-cutoff or unbilled window coverage (`observation_window_coverage`), arm-specific proxy-link rotation
+(`proxy_link_differs_by_arm`), unfolding-bracket anchoring under prior shift (`starting_point_anchoring`), scheduled
+completion slippage (`scheduled_completion_slippage`), signal-squared noisy-label valuation (`noisy_label_information`),
+multi-hop propagation origin vs downstream victim (`propagation_source_vs_victim`), or secondary readers absent from a
+single-meter pilot (`experiment_reaches_one_reader`). **HARD BANS:** (1) **Zero closed strategies per step** (no
+independent step may rely on any of the 55 Overused Stumping Strategies in `skeleton.py closed` to decide whether that
+step passes or fails); (2) **Zero Fellow-ID method reuse or RUNS collision** (no repeating any lesson or synonym family
+already on our approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds, including
+`state_dependent_observation_intensity`, enforced as hard BLOCKs by `skeleton.own_approved_lesson` and
+`skeleton.inflight_collision`); (3) **Zero house-template structure** (permanently banned: coded unit grids + cleaning
+layer + 3 to 4 parallel channels each with a closed-archive quick-route check + summed against a threshold + drop-one
+check and Cartesian method grid; every draw must declare a fresh, non-repeating `skeleton.combination_structure` in
+`skeleton_vocab.json`, enforced by `skeleton.banned_house_template` and `surface.house_template`).
 So every hard step must defeat a 90-minute JAX/SciPy solver on a genuinely open lesson, the prompt asks for a committed
 figure, and the prompt or governing document pins every WHAT definition the call depends on (the guide's list: decision
 rule and test, population priced, basis and window, combination identity, conventions, exclusions, and business
@@ -59,14 +61,17 @@ selection criterion), since an unpinned definition is half of the review's retur
    `guard.py audit-queue`, `guard.py recent`, `coverage`, `mechanisms`, `slots`. Two hours to `precut.py` exit 0.
 2. **The observation process first**: who records what, when, by which route, what each record cannot see. Name the
    part of the decision's quantity no record holds; if there is none, change the world, never add an effect.
-3. **Three candidates.** Four to eight members that reached the record by different routes, a mixed golden outcome;
-   the estimate as two to four layers, each owned by a different file; the five questions of every factor. Three
-   stumps from the library's recipe or the open dimensions, each with its routes and referee, through the stump
-   screen; keep two or three on different axes opening different members, each needing its own fitted estimator.
-   Each step is a different analysis on its own files (two steps on one pattern seen from two sides are one step),
-   and every step, the lighter one too, has a short route that goes wrong with its figure. Choose the profile:
-   `each` (every hard step's shortcut alone moves the call) or `pairs` (none alone does, with two honest spreads of
-   room, and any two hard steps do: the robust form for a go or no-go on summed estimates).
+3. **Three candidates with genuinely fresh structure.** Choose a domain-native decision kind and
+   `skeleton.combination_structure` that differs from the last three builds (never `additive_channels_vs_unit_threshold`):
+   e.g., a single macro figure plus its honest uncertainty bound against a statutory ceiling or budget, a policy dial or
+   monitoring threshold chosen by balancing cost/false alarms against capture, a multiplicative or ratio composition
+   (`N * p * L`, benefit-to-cost, unit margin), a constrained allocation or rollout schedule, a multi-period trajectory
+   with bands or binding date, a program Go/Hold/Stop counterfactual, or a reconciled root-cause bridge. Vary how each
+   trap works and is verified (internal identification, design-based variance, natural experiment, accounting closure,
+   pre-trend balance, replay, or out-of-sample holdout, never cloning one closed-archive backtest across every step).
+   Screen three candidates through `stump-screen.md`; keep three independent hard steps on different axes and disjoint
+   files. Choose the profile: `each` (every hard step's shortcut alone moves the call) or `pairs` (none alone does, with
+   two honest spreads of room, and any two hard steps do).
 4. **`generator/core.py`, before the card**, to `corelib.py`'s spec, ending on `sys.exit(corelib.run(spec))`: truth
    and golden per member; hurried, direct and rigorous routes; the referee or falsification check; the variant battery
    (twelve or more, complete, each rebuild admitted or refused by a printed test); the lattice; `steps` (three or

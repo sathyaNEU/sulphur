@@ -20,6 +20,17 @@
   "reconciled_record_or_table": "a conformed table or record with its control totals",
   "timing_or_schedule_choice": "which dates, block or schedule"
  },
+ "combination_structures": {
+  "additive_channels_vs_unit_threshold": "RETIRED 2026-12-13 (HARD BLOCK): coded units scored by summing 3-4 parallel additive channels against a flat threshold with closed-archive checks and drop-one/method-grid closeout",
+  "single_figure_and_uncertainty_bound": "one system-wide or national estimate plus its honest design-based or clustered uncertainty bound judged against a single standard, ceiling or budget",
+  "multiplicative_or_ratio_composition": "independent steps estimate structural factors, rates, denominators or unit economics combined via product, ratio or nonlinear formula (never a flat channel sum)",
+  "policy_dial_or_rule_optimization": "independent steps supply empirical inputs to select one optimal threshold, ceiling, cap, price, reserve level or monitoring trigger",
+  "constrained_allocation_or_schedule": "independent steps estimate inputs to a constrained allocator or scheduler under a binding capacity, budget or sequence limit",
+  "multi_period_trajectory_or_timing": "independent steps project a forward time path across periods with honest bands, or pinpoint the period/date when a constraint binds",
+  "counterfactual_or_program_verdict": "independent steps estimate direct lift, confounding/trend/spillover and external transport or cost to issue a Go, Hold, Modify or Stop verdict on one program",
+  "root_cause_reconciled_bridge": "independent steps decompose one observed aggregate movement or discrepancy into ranked, non-overlapping drivers that close the bridge",
+  "entity_or_schema_conformance_audit": "independent steps resolve linkage, measurement distortion and coverage to construct one authoritative conformed dataset and certify aggregate accuracy"
+ },
  "answer_patterns": {
   "naive_leader_drops_winner_climbs": "the naive leader falls and the true winner climbs from far down the ranking",
   "k_of_n_pass_budget_slack": "k of n pass a per-unit test and the budget does not bind",

@@ -85,6 +85,11 @@ decoy. Test: would the export look exactly like this if nobody had designed a ta
   file clean, the task is still hard.
 - **Good mess:** re-pulls with a later `pull_date`, catch-up transfers, mixed date formats, dated schema drift,
   visible sentinels. **Bad mess:** corruption, unreadable files, filler, decorative documents.
+- **Vary the pack architecture across tasks.** Never default to the same boilerplate kit (5 to 8 hyphenated unit
+  codes + legacy crosswalk CSV + exact duplicate replays + mixed date formats + `DRAFT_2026` plan XLSX + Standard/Charter
+  PDF pair + facilities/energy/fleet distractors). Let the pack look like the actual domain's real exports: clean
+  statistical microdata, multi-sheet agency tables, SQLite/JSON/parquet/XML/text operational logs, real-world geographic
+  or entity names, and domain-authentic distractors (`surface.house_template` BLOCKs at 3/8 tells).
 - **A governing definition says what a row is, never what it explains.**
 - **Two files that observe one event stream need two detection logics**; no two producers share a bound set.
 - **The file a hard step reads carries its genre's spread**, and the rows the step uses are a minority of it.
