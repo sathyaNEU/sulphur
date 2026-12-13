@@ -122,7 +122,9 @@ def main():
     bad = [f for f in files if hashlib.sha256(open(os.path.join(TARGET, f), "rb").read()).hexdigest()
            != meta_files[f]["sha256"]]
     check("R4 metadata.json hashes match the shipped bytes", not bad, ", ".join(bad) or "18 of 18")
-    check("R4 as_of is the cut-off", META["as_of"] == CUTOFF.isoformat(), META["as_of"])
+    check("R4 as_of is the setting (term sheet issue, the data room as delivered) and data_cut_off the cut-off",
+          META["as_of"] == world.TERM_SHEET_DATE.isoformat() and META["data_cut_off"] == CUTOFF.isoformat(),
+          "%s, cut-off %s" % (META["as_of"], META.get("data_cut_off")))
     with zipfile.ZipFile(TARGET_ZIP) as z:
         names = sorted(n for n in z.namelist() if not n.endswith("/"))
         same = all(z.read(n) == open(os.path.join(TARGET, os.path.basename(n)), "rb").read() for n in names)
@@ -284,6 +286,20 @@ def main():
               "files %s" % F["routes"][k]["bid"])
     check("Lot 1 opened by S1 and Lot 3 by S2 and S3", "L1" in lat["S1"]["bid"] and "L3" in lat["S2"]["bid"]
           and "L3" in lat["S3"]["bid"] and "L1" not in F["call_bid"] and "L3" not in F["call_bid"])
+    rv = F["review_routes"]
+    tf, cn = rv["turnover_fx"], rv["connection_nil"]
+    out_t = [l for l in LOTS if not F["bands"]["pd"][l][0] <= tf["pd"][l] <= F["bands"]["pd"][l][1]]
+    check("review wrong approach: turnover-scaled FX share leaves the PD band on four or more lots and moves the "
+          "call, refuted by its joint z", len(out_t) >= 4 and tf["bid"] != F["call_bid"]
+          and abs(tf["joint_z_turnover"]) < 2 < abs(tf["joint_z_revenue"]),
+          "outside on %s; files %s; z %.2f vs %.2f" % (", ".join(out_t), tf["bid"], tf["joint_z_turnover"],
+                                                      tf["joint_z_revenue"]))
+    out_n = [l for l in LOTS if not F["bands"]["ead"][l][0] <= cn["ead"][l] <= F["bands"]["ead"][l][1]]
+    check("review wrong approach: connection term at nil leaves the EAD band on four or more lots and moves the "
+          "call, refuted by the outage hold-out", len(out_n) >= 4 and cn["bid"] != F["call_bid"]
+          and cn["outage_miss"] > 3 * cn["outage_miss_golden"],
+          "outside on %s; files %s; outage miss %.4f vs golden %.4f" % (", ".join(out_n), cn["bid"], cn["outage_miss"],
+                                                                      cn["outage_miss_golden"]))
     moved = [k for k, v in F["perturbations"].items() if v["bid"] != F["call_bid"]]
     check("forcing perturbations (plus and minus 10%) keep the call", not moved and len(F["perturbations"]) >= 6,
           "%d perturbations" % len(F["perturbations"]))
@@ -348,8 +364,8 @@ def main():
     shown = []
     for l, n in zip(LOTS, range(1, 7)):
         seg = fr.split("Lot %d (" % n, 1)[1][:260]
-        want = ["%.2f%%" % F["pd_golden"][l], "%.1f%%" % F["lgd_golden"][l], "AUD %.1fM" % F["ead_golden"][l],
-                "AUD %.2fM" % F["c_lot"][l]]
+        want = ["%.2f%%" % F["pd_golden"][l], "%.1f%%" % F["lgd_golden"][l], "AUD %.1f million" % F["ead_golden"][l],
+                "AUD %.2f million" % F["c_lot"][l]]
         shown += ["%s %s" % (l, x) for x in want if x not in seg]
     check("Final Recommendation figures match figures.json at display precision", not shown, ", ".join(shown))
     check("no ECL figure is asked or graded: the supplementary questions ask PD, LGD and EAD only",

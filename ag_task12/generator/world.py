@@ -54,7 +54,7 @@ PILOT = "collections_alert_pilot_2024_assignment.csv"
 DEFAULTED = "defaulted_revolving_facilities.csv"
 TAPE = "cutoff_loan_tape_20270331.csv"
 DEPOSITS = "nordbrandt_sme_deposit_balances_monthly.csv"
-COMPLAINTS = "business_banking_complaints_register_2025_2026.csv"
+COMPLAINTS = "business_banking_complaints_register_fy2026_fy2027.csv"
 
 DISTRACTOR_FILES = [DEPOSITS, COMPLAINTS]
 

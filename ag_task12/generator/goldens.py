@@ -272,11 +272,13 @@ def notes_tab(wb, F):
     lines = [
         "Working notes (R. Miller, Credit Portfolio Analytics)",
         "",
+        "As-of. Data room cut-off 31 March 2027; internal bid term sheet CBF/ACQ/27-04 issued 16 April 2027. "
+        "Cells carry full-precision values and display rounded.",
         "PD. Panel FY2014 to FY2026, one row per borrower-year, default as the panel records it. Logit on lot, "
         "division, log revenue, GDP growth, cash rate change and TWI log change, with each borrower's net FX share "
-        "(exports less imports over settled turnover) times one less its forward cover, times the TWI change. "
-        "FY2028 uses the tape revenue, FY2027 settlement shares and only the forwards that run past 30 June 2027; "
-        "no new cover is written (clause 3.2).",
+        "(exports less imports over annual revenue) times one less its forward cover, times the TWI change. "
+        "FY2028 uses the tape revenue, FY2026 net FX shares (annualised FY2027 flows for borrowers onboarded in "
+        "FY2027) and only the forwards that run past 30 June 2027; no new cover is written (clause 3.2).",
         "LGD. Receiver sales regressed on the last two valuations before default; revaluations carry part of the "
         "previous figure, so the latest valuation is unwound to a fresh view before indexing to the sale months "
         "July 2028 to June 2029 on the projected CRE index. Net proceeds less 3.5% and AUD 15,000; shortfall on limit.",

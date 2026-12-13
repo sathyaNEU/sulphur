@@ -19,7 +19,7 @@ import sim  # noqa: E402
 
 DESCRIPTIONS = {
     world.TERM_SHEET: ("document", "governing_standard",
-                       "Term sheet for the sale of the six Nordbrandt SME lots to Coralhaven, issued 16 April 2027: "
+                       "Coralhaven internal bid term sheet for the six Nordbrandt SME lots, issued 16 April 2027: "
                        "bid rule, definitions of the FY2028 credit figures, record rules, Schedules A and B"),
     world.PILOT_MEMO: ("document", "context_memo",
                        "Nordbrandt Business Banking Collections readout of the 2024 to 2025 LedgerLink alert pilot"),
@@ -93,7 +93,7 @@ def write_metadata(target_dir, path):
                       "pull_date": world.TARGET_FILE_STAMPS[name].strftime("%Y-%m-%d"), "license": "CC0-1.0",
                       "description": desc})
     meta = {"task": "ag_task12", "architecture": 9, "organization": world.ORG, "counterparty": world.SELLER,
-            "geography": "Australia", "currency": "AUD", "as_of": world.CUTOFF.isoformat(),
+            "geography": "Australia", "currency": "AUD", "as_of": world.TERM_SHEET_DATE.isoformat(), "data_cut_off": world.CUTOFF.isoformat(),
             "pull_date": "2027-04-16", "license": "CC0-1.0",
             "source": "generated: simulated SME lending records (ag_task12/generator/sim.py, seed %d)" % world.SEED,
             "decision": "which of the six Nordbrandt SME lots to bid for, each lot bid when its FY2028 expected "

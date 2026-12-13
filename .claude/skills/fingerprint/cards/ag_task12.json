@@ -10,7 +10,7 @@
   "analysis_type": "opportunity-sizing-decision",
   "shape": "07",
   "answer_shape": "scenarios-flip",
-  "weight": "modeling",
+  "weight": "hard-to-measure",
   "chain_signature": [
     "modeling",
     "missingness-measurement",
@@ -32,9 +32,9 @@
     "none"
   ],
   "generators": [
-    "G16",
-    "G9",
-    "G2"
+    "G13",
+    "G3",
+    "G8"
   ],
   "gate_g": "method_or_model_selection",
   "calibration_form": "none",
@@ -98,7 +98,9 @@
   "differentiation": {
     "ag_task12": "Architecture 9 replaces the cracked v8 core (lockbox residual OLS, lag/anchor screen, Gamma-Gamma frailty) with signed net FX after cover runoff, anchored revaluation unanchoring and a single-reader pilot against an all-reader outage, on a set-over-line decision instead of rank-n-name-one.",
     "ag_task3": "ag_task3 diagnoses IT service-operations alert propagation under look-back equalisation; ag_task12 v8 sizes six competing Canadian commercial factoring portfolio buyouts via commingled bank lockbox silent credit-dilution deconvolution, unlabelled multi-lag Tier-1 corporate anchor-buyer funding contagion, and hierarchical variance-component stop-loss tranche ECL.",
-    "task4": "task4 forecasts one forward workload through a crowding-dependent per-unit rate; this build prices three separate credit-loss factors per lot (an FX exposure net of hedges running off, collateral readings anchored on the prior reading, a drawdown effect read from an outage rather than a pilot) and files a bid set against per-lot lines."
+    "task4": "task4 forecasts one forward workload through a crowding-dependent per-unit rate; this build prices three separate credit-loss factors per lot (an FX exposure net of hedges running off, collateral readings anchored on the prior reading, a drawdown effect read from an outage rather than a pilot) and files a bid set against per-lot lines.",
+    "task5": "task5 v3 sizes a period total over units whose late reports have two causes; ag_task12 estimates three FY2028 credit-loss factors per lot (signed FX exposure after hedge run-off, collateral readings anchored on the prior reading, a drawdown effect from an all-reader feed outage) and files a bid set against per-lot lines.",
+    "task7": "task7 carries a randomised effect over a forward life to a new population; ag_task12 sets its own randomised pilot aside because it cut one of three feed readers, reads the feed effect from an outage that cut all of them, and pairs it with an FX exposure step and a collateral reading step that the pilot never touches."
   },
   "skeleton": {
     "decision_form": "set_over_threshold",

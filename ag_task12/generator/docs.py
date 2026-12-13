@@ -40,10 +40,10 @@ def build_term_sheet(out_dir):
 
     P = Paragraph
     story = [
-        P("NORDBRANDT BANK AUSTRALIA LIMITED: SME LENDING PORTFOLIO SALE", st_t),
-        P("<b>Term sheet for the sale of six lots to Coralhaven Business Finance Corporation</b><br/>"
-          "Reference NBA/PS/27-04 | Issued 16 April 2027 | Prepared by Steven Brooks, Head of Portfolio Acquisitions, "
-          "Coralhaven, with Angela Jensen, Portfolio Sale Data Room Manager, Nordbrandt<br/>"
+        P("CORALHAVEN BUSINESS FINANCE CORPORATION: NORDBRANDT SME LENDING PORTFOLIO SALE", st_t),
+        P("<b>Internal bid term sheet for the six lots offered by Nordbrandt Bank Australia Limited</b><br/>"
+          "Reference CBF/ACQ/27-04 (sale offer NBA/PS/27-04) | Issued 16 April 2027 | Prepared by Steven Brooks, "
+          "Head of Portfolio Acquisitions<br/>"
           "For: Coralhaven Board (FY2028 capital allocation round), Credit Risk Committee", st_s),
 
         P("1. Scope", st_h),
@@ -106,11 +106,12 @@ def build_term_sheet(out_dir):
                         "cre_index_projection_2027q2_2029q2.csv (June 2027 quarter to June 2029 quarter), continuing "
                         "cre_capital_value_index_quarterly.csv.", st_b)]),
         Spacer(1, 6),
-        P("Issued for Coralhaven Business Finance Corporation and Nordbrandt Bank Australia Limited, Sydney, "
-          "16 April 2027. Non-binding except clauses 1, 3.2, 3.5 and 4.", st_s),
+        P("Issued within Coralhaven Business Finance Corporation, Sydney, 16 April 2027. Clauses 1, 3.2, 3.5 and 4 "
+          "restate Nordbrandt's sale offer NBA/PS/27-04 and its data room rules; the rest is Coralhaven's own "
+          "basis for the bid. Not for circulation outside Coralhaven.", st_s),
     ]
     officepdf.build(path=path, story=story, title="Nordbrandt SME Portfolio Sale Term Sheet", author=author,
-                    subject="Sale of six SME lending lots to Coralhaven Business Finance Corporation",
+                    subject="Coralhaven internal bid term sheet: Nordbrandt SME lending portfolio sale",
                     footer="Nordbrandt SME Portfolio Sale | Term sheet NBA/PS/27-04", created=created,
                     modified=modified, header="Commercial in confidence", page_of=True, body_pt=8.9)
     return path
@@ -203,7 +204,7 @@ Subject: RE: SME portfolio sale: data room questions (batch 1)
 
 Angela,
 
-Thanks. The term sheet goes out tomorrow with Schedule A as agreed with our pricing team. Bids are due to you by 14 May, after our board's capital allocation round on 11 May.
+Thanks, that covers what we need for our internal bid paper. Bids will reach you by 14 May, after our board's capital allocation round on 11 May.
 
 Steven
 """

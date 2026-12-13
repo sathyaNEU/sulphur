@@ -130,6 +130,14 @@ def compute(target):
                "fy26_cover": tbl(r1["cover26_mean"]), "twi_log_change_fy28": sim.DTWI_FY28,
                "falsification": {k: (float(v) if not isinstance(v, dict) else {str(a): float(b) for a, b in v.items()})
                                  for k, v in r1["falsification"].items()}}
+    F["s1"]["fy26_cover_pct"] = {l: 100.0 * v for l, v in F["s1"]["fy26_cover"].items()}
+    F["s1"]["fy28_cover_pct"] = {l: 100.0 * v for l, v in F["s1"]["fy28_cover_in_force"].items()}
+    # the governing documents' own constants as the write-up quotes them (term sheet 3.3, Schedule B)
+    F["terms"] = {"cost_pct_of_price": 100 * sim.COST_PCT, "cost_fixed_aud": sim.COST_FIXED, "sale_lag_months": 12,
+                  "twi_fy2027": sim.TWI[2027], "twi_fy2028": sim.TWI_FY28, "gdp_fy2028": sim.GDP_FY28,
+                  "cash_rate_change_fy2028": sim.CASH_CHG_FY28,
+                  # the method constants the Step-by-Step names (estimators.s1_falsification, step2_all grid)
+                  "exporter_threshold_pct": 8.0, "importer_threshold_pct": -8.0, "ageing_grid_step": 0.0005}
     phi, wgt, dl = r2["params"]
     F["s2"] = {"phi": float(phi), "fresh_weight": float(wgt), "w": float(wgt),
                "ageing_per_year": float(dl), "n_disposals": int(r2["n_disposals"]),
@@ -162,7 +170,85 @@ def compute(target):
     F["n_panel"] = len(w["panel"])
     F["n_defaulted_facilities"] = len(w["dfac"])
     F["n_current"] = int(len(cur))
+    F["review_routes"] = review_routes(w, target, r1, r2, r3, C)
+    # bands widened to every valid route the determinism review ran (determinism_check_report_pass2.md); the
+    # wrong approaches are asserted outside them in checks.py
+    for nm, env in REVIEW_ENVELOPE.items():
+        for l in LOTS:
+            lo_, hi_ = F["bands"][nm][l]
+            F["bands"][nm][l] = [min(lo_, env[l][0]), max(hi_, env[l][1])]
     return F, (r1, r2, r3)
+
+
+# valid-route envelope from the stage 4 determinism review (probit link, FY2014/FY2021 hold-out, ageing clock and
+# fitting-scale readings of the two-valuation model); PD and LGD in percent
+REVIEW_ENVELOPE = {
+    "pd": {"L1": (3.50, 4.10), "L2": (1.50, 1.64), "L3": (1.65, 1.83), "L4": (3.24, 3.82), "L5": (2.60, 2.95),
+           "L6": (1.65, 1.81)},
+    "lgd": {"L1": (10.5, 11.5), "L2": (9.2, 10.1), "L3": (32.4, 34.9), "L4": (9.9, 10.9), "L5": (13.2, 14.4),
+            "L6": (18.7, 20.4)},
+}
+
+
+def review_routes(w, target, r1, r2, r3, C):
+    """Two further wrong approaches the determinism review raised, each with the data check that rules it out:
+    the net FX share scaled by FX turnover instead of revenue, and the LedgerLink connection term set to nil
+    because consents lapse at completion."""
+    import csv
+    from sim import mi
+    B, cur = w["B"], w["current"]
+    T = E.step1_tables(w)
+    fy, y = T["fy"], T["y"]
+    gdp = np.array([sim.GDP[f] for f in fy])
+    cash = np.array([sim.CASH_CHG[f] for f in fy])
+    d = np.array([sim.dtwi(f) for f in fy])
+    gpos = T["xgross"] > 0
+    xt = np.where(gpos, T["xnet"] / np.where(gpos, T["xgross"], 1.0), 0.0)
+    lim = B["limit"][cur].astype(float)
+    lots_c, div_c = B["lot"][cur], B["div"][cur]
+    rev_c = np.array([w["tape_rev"][int(i)] for i in cur])
+    bid_c = B["bid"][cur]
+    has26 = np.array([(int(b), 2026) in T["net"] for b in bid_c])
+    net_c = np.where(has26, [T["net"].get((int(b), 2026), 0.0) for b in bid_c],
+                     np.array([T["net"].get((int(b), 2027), 0.0) for b in bid_c]) / 0.75)
+    gr_c = np.where(has26, [T["gross"].get((int(b), 2026), 0.0) for b in bid_c],
+                    np.array([T["gross"].get((int(b), 2027), 0.0) for b in bid_c]) / 0.75)
+    xt_c = np.where(gr_c > 0, net_c / np.where(gr_c > 0, gr_c, 1.0), 0.0)
+    cov = {}
+    for b_, side, tm, mm, notional in w["register"]:
+        if mi(2027, 7) <= mm <= mi(2028, 6):
+            cov[b_] = cov.get(b_, 0.0) + notional
+    h28 = np.array([min(cov.get(int(b), 0.0) / abs(e), 1.0) if abs(e) > 0 else 0.0 for b, e in zip(bid_c, net_c)])
+    n = len(cur)
+    X = E.s1_features(T["lot"], T["div"], T["lrev"], gdp, cash, d, [xt * (1 - T["cover"]) * d], {})
+    bt = E.logit_fit(X, y)
+    Xc = E.s1_features(lots_c, div_c, np.log(rev_c), np.full(n, sim.GDP_FY28), np.full(n, sim.CASH_CHG_FY28),
+                       np.full(n, sim.DTWI_FY28), [xt_c * (1 - h28) * sim.DTWI_FY28], {})
+    pd_t = E.wmean_by_lot(E.sigmoid(Xc @ bt) * 100.0, lots_c, lim)
+    e_t = ecl(pd_t, r2["golden"], r3["golden"])
+    # both scalings in one logit: Wald z of each
+    Xj = E.s1_features(T["lot"], T["div"], T["lrev"], gdp, cash, d,
+                       [T["xnet"] * (1 - T["cover"]) * d, xt * (1 - T["cover"]) * d], {})
+    bj = E.logit_fit(Xj, y)
+    pj = E.sigmoid(Xj @ bj)
+    se = np.sqrt(np.diag(np.linalg.inv(Xj.T @ (Xj * (pj * (1 - pj))[:, None]))))
+    # connection term at nil
+    b3 = r3["params"]["b"]
+    drawn = np.array([w["drawn_now"][int(i)] for i in cur])
+    Xn = np.column_stack([np.ones(n), np.zeros(n), np.zeros(n), np.zeros(n)]
+                         + [(div_c == v).astype(float) for v in sim.DIVS[1:]])
+    e_c = drawn + np.clip(Xn @ b3, 0, 1) * (lim - drawn)
+    ead_n = {l: float(e_c[lots_c == l].sum() / 1e6) for l in LOTS}
+    e_n = ecl(r1["golden"], r2["golden"], ead_n)
+    # the pin: the Tallyo outage is the pack's own FY2028 state (no feed to any system) for connected borrowers;
+    # their drawdown under it is predicted by the never-connected level (connection term at nil) and by the golden
+    f3 = r3["falsification"]
+    return {"turnover_fx": {"pd": tbl(pd_t), "coef": float(bt[-1]), "ecl": tbl(e_t), "bid": bidset(e_t, C),
+                            "joint_z_revenue": float(bj[-2] / se[-2]), "joint_z_turnover": float(bj[-1] / se[-1])},
+            "connection_nil": {"ead": ead_n, "ecl": tbl(e_n), "bid": bidset(e_n, C),
+                               "outage_miss": float(f3["never_connected"]), "outage_miss_golden": float(f3["golden"]),
+                               "outage_observed": float(f3["observed"]),
+                               "n_outage": int(r3["params"]["n_full_overlap"])}}
 
 
 def effort(F):

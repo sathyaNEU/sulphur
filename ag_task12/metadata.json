@@ -5,7 +5,8 @@
   "counterparty": "Nordbrandt Bank Australia Limited",
   "geography": "Australia",
   "currency": "AUD",
-  "as_of": "2027-03-31",
+  "as_of": "2027-04-16",
+  "data_cut_off": "2027-03-31",
   "pull_date": "2027-04-16",
   "license": "CC0-1.0",
   "source": "generated: simulated SME lending records (ag_task12/generator/sim.py, seed 20270331)",
@@ -20,7 +21,7 @@
   ],
   "distractor_files": [
     "nordbrandt_sme_deposit_balances_monthly.csv",
-    "business_banking_complaints_register_2025_2026.csv"
+    "business_banking_complaints_register_fy2026_fy2027.csv"
   ],
   "files": [
     {
@@ -38,15 +39,15 @@
       "filename": "Nordbrandt_SME_Portfolio_Sale_Term_Sheet.pdf",
       "category": "document",
       "role": "governing_standard",
-      "size_bytes": 55716,
-      "sha256": "dfb1c64ff7cab3ae20a97bb868898ba4d0d279da7f5bcf7437439d3b57db2900",
+      "size_bytes": 55785,
+      "sha256": "ea4e30c2dd990185002caf4657f99ceabf9bf8babf723ea1d7f7d9ca7f461bcb",
       "source": "generated (ag_task12/generator, seed 20270331)",
       "pull_date": "2027-04-16",
       "license": "CC0-1.0",
-      "description": "Term sheet for the sale of the six Nordbrandt SME lots to Coralhaven, issued 16 April 2027: bid rule, definitions of the FY2028 credit figures, record rules, Schedules A and B"
+      "description": "Coralhaven internal bid term sheet for the six Nordbrandt SME lots, issued 16 April 2027: bid rule, definitions of the FY2028 credit figures, record rules, Schedules A and B"
     },
     {
-      "filename": "business_banking_complaints_register_2025_2026.csv",
+      "filename": "business_banking_complaints_register_fy2026_fy2027.csv",
       "category": "spreadsheet",
       "role": "unused_distractor",
       "size_bytes": 160256,
@@ -126,8 +127,8 @@
       "filename": "data_room_qa_thread_april2027.txt",
       "category": "document",
       "role": "notes_file_or_email",
-      "size_bytes": 2142,
-      "sha256": "9a54e5cd25102626e5441d5e36e9bbf59ef44f1c370e10956e3a9b1425474101",
+      "size_bytes": 2113,
+      "sha256": "152eeaf82a0d4f811f9bc8c4017e1be27af83e3a4bf605e1a228306944f8d337",
       "source": "generated (ag_task12/generator, seed 20270331)",
       "pull_date": "2027-04-15",
       "license": "CC0-1.0",

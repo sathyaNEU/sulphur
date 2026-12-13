@@ -722,17 +722,17 @@ check("Final Recommendation first sentence names the bid set (positive control)"
 check("Final Recommendation: no declined lot in the bid clause; declines named", not (set(fr_bid) & set(DECLINE))
       and fr_dec == DECLINE, str(fr_dec))
 per = re.findall(r"Lot (\d) \([^)]*\): probability of default ([\d.]+)%, loss given default ([\d.]+)%, exposure at "
-                 r"default AUD ([\d.,]+)M, against a Schedule A contribution of AUD ([\d.]+)M", FR)
+                 r"default AUD ([\d.,]+) million, against a Schedule A contribution of AUD ([\d.]+) million", FR)
 check("Final Recommendation states figures for six lots", sorted("L" + p[0] for p in per) == list(LOTS))
 for lt, spd, slgd, sead, sc in per:
     l = "L" + lt
     ok = (spd == shown(PD[l], len(spd.split(".")[1])) and slgd == shown(LGD[l], len(slgd.split(".")[1]))
           and sead.replace(",", "") == shown(EAD[l], len(sead.split(".")[1])) and float(sc) == SCHED_A[l])
-    check("Final Recommendation %s PD %s%%, LGD %s%%, EAD AUD %sM, contribution %s" % (l, spd, slgd, sead, sc), ok)
+    check("Final Recommendation %s PD %s%%, LGD %s%%, EAD AUD %s million, contribution %s" % (l, spd, slgd, sead, sc), ok)
 
 SQ = section("Supplementary Questions")
 for qn, label, mine, unit in (("1", "probability of default", PD, "%"), ("2", "loss given default", LGD, "%"),
-                              ("3", "exposure at default", EAD, "M")):
+                              ("3", "exposure at default", EAD, " million")):
     blk = re.search(r"^%s\. FY2028 %s by lot.*?(?=^\d\. |\Z)" % (qn, label), SQ, re.S | re.M)
     got = re.findall(r"Lot (\d) \([^)]*\): (?:AUD )?([\d.,]+)%s \(band" % re.escape(unit), blk.group(0)) if blk else []
     check("Supplementary %s: six lots" % qn, sorted("L" + g[0] for g in got) == list(LOTS))
@@ -742,36 +742,36 @@ for qn, label, mine, unit in (("1", "probability of default", PD, "%"), ("2", "l
 
 SBS = section("Step-by-Step")
 for label, mine, unit in (("probability of default", PD, "%"), ("loss given default", LGD, "%"),
-                          ("exposure at default", EAD, "M")):
+                          ("exposure at default", EAD, " million")):
     m = re.search(r"Result: FY2028 %s (.*)" % label, SBS)
     got = re.findall(r"Lot (\d) (?:AUD )?([\d.,]+)%s \(band" % re.escape(unit), m.group(1)) if m else []
     check("Step-by-Step result line %s: six lots at display precision" % label,
           sorted("L" + g[0] for g in got) == list(LOTS)
           and all(s.replace(",", "") == shown(mine["L" + lt], len(s.split(".")[1])) for lt, s in got))
 m = re.search(r"Expected credit loss is PD x LGD x EAD.*?: (.*?), against Schedule A", SBS)
-got = re.findall(r"Lot (\d) AUD ([\d.]+)M", m.group(1)) if m else []
+got = re.findall(r"Lot (\d) AUD ([\d.]+) million", m.group(1)) if m else []
 check("Step-by-Step Combine ECL by lot at display precision", sorted("L" + g[0] for g in got) == list(LOTS)
       and all(s == shown(ECL["L" + lt], len(s.split(".")[1])) for lt, s in got))
 m = re.search(r"Bid where expected credit loss is below contribution: (.+?); decline (.+?)\.", SBS)
 check("Step-by-Step Combine bid and decline sets", m is not None
       and ["L" + x for x in re.findall(r"Lot (\d)", m.group(1))] == BID
       and ["L" + x for x in re.findall(r"Lot (\d)", m.group(2))] == DECLINE)
-m = re.search(r"The thinnest margin is Lot (\d), AUD ([\d.]+)M from its line", SBS)
+m = re.search(r"The thinnest margin is Lot (\d), AUD ([\d.]+) million from its line", SBS)
 check("Step-by-Step thinnest margin names the lot closest to its line (same lot as the workbook's Bid Call A15)",
       m is not None and "L" + m.group(1) == thin_wb and m.group(2) == shown(abs(HEAD[thin_wb]), 3),
       "submission says %s; closest by headroom is %s at AUD %.3fM (Lot 6 is closest only as a share of contribution, "
       "%.1f%%)" % (("Lot %s AUD %sM" % m.groups()) if m else "nothing", thin_wb, abs(HEAD[thin_wb]),
                    100 * min(abs(HEAD[l]) / SCHED_A[l] for l in LOTS)))
-m = re.search(r"Its coefficient is ([\d.]+)", SBS)
+m = re.search(r"Its coefficient is ([\d.]+)\.", SBS)
 check("Step-by-Step FX interaction coefficient", m is not None and m.group(1) == shown(FX_COEF, len(m.group(1).split(".")[1])))
-m = re.search(r"sale over fresh value ([\d.]+), weight on the fresh view ([\d.]+), ageing ([\d.]+) a year", SBS)
+m = re.search(r"Sale over fresh value b1 \+ b2 is ([\d.]+), weight on the fresh view 1 \+ b2/b1 is ([\d.]+), ageing ([\d.]+) a year", SBS)
 check("Step-by-Step sale ratio, fresh weight, ageing", m is not None and m.group(1) == shown(PHI, 4)
       and m.group(2) == shown(WFRESH, 3) and m.group(3) == shown(AGE, 4))
 m = re.search(r"Join ([\d,]+) receiver sales", SBS)
 check("Step-by-Step disposals joined", m is not None and int(m.group(1).replace(",", "")) == nD)
 m = re.search(r"\((\d+)% of current facilities\)", SBS)
 check("Step-by-Step anchored share of current facilities", m is not None and m.group(1) == shown(100 * anch_c.mean(), 0))
-m = re.search(r"whose whole window sat in it \((\d+)\) draw ([\d.]+) more", SBS)
+m = re.search(r"whose six window months all sat in it \((\d+)\) draw ([\d.]+) more", SBS)
 check("Step-by-Step full-outage defaults and outage difference", m is not None and int(m.group(1)) == int(full_out.sum())
       and m.group(2) == shown(DELTA_FULL, 4))
 m = re.search(r"Coefficients: connected ([\-\d.]+), feed delivered ([\-\d.]+)", SBS)
