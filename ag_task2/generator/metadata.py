@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write ag_task2/metadata.json documenting provenance, pull date, license, and SHA256 for every shipped file."""
+"""Write ag_task2/metadata.json documenting provenance, pull date, license, stated_inputs, and SHA256."""
 import hashlib
 import json
 import os
@@ -8,21 +8,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 
 FILE_INFO = {
-    "Dwelling_Register_Certification_Notice_2026.pdf": ("pdf", "governing_standard", "EMPDRO CY 2026 occupied dwelling census certification scope, additive error identity, 10.00% re-enumeration ceiling, component definitions, and deliverable specifications"),
-    "Estonian_Register_Operations_Circular_2026.pdf": ("pdf", "governing_standard", "EMPDRO 2026 operational archive circular covering primary keys, mixed date conventions, field schedules, property tax schedules, and civil-registry alerts"),
-    "Tallinn_Office_Facilities_Memo_2026.pdf": ("pdf", "unused_distractor", "2026 Tallinn headquarters lease renewal, regional office desks, vehicle pool, and scheduled 2027 building ventilation upgrades"),
-    "county_dwelling_frame_2026.xlsx": ("xlsx", "reference_register", "Active CY 2026 occupied dwelling counts across Estonia's eight statistical counties alongside an excluded 2025 preliminary frame sheet"),
-    "county_canvass_schedule_2026.xlsx": ("xlsx", "event_timeline", "Scheduled municipal canvass cycle lengths and latest full field canvass completion dates across all 96 Estonian municipalities"),
-    "municipal_street_lighting_energy_2026.xlsx": ("xlsx", "unused_distractor", "2026 municipal LED street lighting luminaire counts, electricity consumption, and grid energy costs by county"),
-    "municipal_canvass_audit_history_2020_2026.csv": ("csv", "primary_record", "2020-2026 municipal physical address-frame quality audit batches recording sampled dwellings and confirmed address errors"),
-    "municipal_field_canvass_register_2016_2026.csv": ("csv", "event_timeline", "2016-2026 municipal register timeline of full physical field canvass completions and interim desk spot checks"),
-    "dwelling_exemption_audits_2022_2026.csv": ("csv", "primary_record", "2022-2026 sampled parcel-batch primary-residence occupancy audits across 120 municipal tax districts"),
-    "municipal_tax_parameters_2022_2026.csv": ("csv", "reference_register", "2022-2026 statutory annual municipal tax parameters including primary-residence exemption caps in EUR, land tax rates, and surcharges"),
-    "parcel_valuation_roll_2026.csv": ("csv", "primary_record", "Active CY 2026 assessed parcel valuation roll across Estonia's eight statistical counties and 120 municipal tax districts"),
-    "daily_district_duplicate_telemetry_2022_2026.csv": ("csv", "exogenous_long_record", "Five-year (2022-2026) daily duplicate-registration telemetry per 10,000 dwellings across all 40 Estonian civil-registry districts"),
-    "duplication_incident_bulletins_2022_2026.csv": ("csv", "event_timeline", "2022-2026 certified duplication incident bulletins logging alert dates, primary alerting county, peak excess, and verified five-year cumulative error impacts"),
-    "estonian_county_reference_2026.csv": ("csv", "reference_register", "Descriptive NUTS3 codes, administrative centers, and regional coordinator directory for Estonia's eight statistical counties"),
-    "estonian_port_cargo_throughput_2026.csv": ("csv", "unused_distractor", "2026 monthly dry-bulk, ro-ro, and container cargo throughput across eight Estonian coastal ports"),
+    "Parliamentary_Resolution_2027_Housing_Equalization.pdf": ("document", "governing_standard", "Parliamentary resolution establishing CY 2027 municipal housing equalization scope, formula, ceiling brackets, and required deliverables"),
+    "statutory_appropriation_bands_2027.json": ("structured", "governing_standard", "Official CY 2027 parliamentary reserve ceiling brackets and NUTS-2 cohesion treasury registry"),
+    "cadastral_dwelling_frame_2027.xlsx": ("spreadsheet", "reference_register", "Certified CY 2027 Slovenian municipal and NUTS-2 cadastral housing stock table"),
+    "e_uprava_signs_of_life_2026.csv": ("spreadsheet", "primary_record", "CY 2026 administrative activity extract by filing channel across Slovenian municipalities"),
+    "field_residency_audits_2024_2025.csv": ("spreadsheet", "panel_or_survey_sample", "CY 2024-2025 field residency verification sample linked to administrative activity indicators"),
+    "housing_entitlement_interviews_2026.tsv": ("spreadsheet", "panel_or_survey_sample", "CY 2026 household housing-support survey responses across telephone and in-person modes"),
+    "tax_verification_calibration_2025.csv": ("spreadsheet", "panel_or_survey_sample", "CY 2025 physical tax-record verification subsample linked to household survey responses"),
+    "slovenia_permit_registry_2024_2026.sqlite": ("database", "second_grain_source", "Longitudinal SQLite database of employer-sponsored temporary residency records and lifecycle events through December 2026"),
+    "utility_occupancy_snapshots_2025_2026.csv": ("spreadsheet", "primary_record", "Year-end municipal service meter summaries for 2025 checked properties and 2026 residential properties"),
+    "municipal_utility_postings_2025_2026.csv": ("spreadsheet", "second_grain_source", "Transaction-grain municipal water settlement and district heating billing ledger for 2025 and 2026"),
+    "slovenia_vineyard_census_2025.csv": ("spreadsheet", "unused_distractor", "2025 national viticulture and vineyard parcel census across Slovenian wine regions"),
+    "industrial_producer_price_index_2024_2026.xlsx": ("spreadsheet", "unused_distractor", "2024-2026 monthly Slovenian industrial producer price indices across NACE Rev. 2 manufacturing divisions"),
+    "public_library_circulation_2025.json": ("structured", "unused_distractor", "2025 annual Slovenian municipal public library registered borrowers, holdings, and loan statistics"),
 }
 
 
@@ -46,22 +44,28 @@ def write_metadata():
             "role": role,
             "bytes": os.path.getsize(fpath),
             "sha256": _sha256(fpath),
-            "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=7409 + pack.py)",
+            "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=8317 + pack.py)",
             "pull_date": "2026-12-31",
             "license": "CC0-1.0 (synthetic benchmark data)",
             "description": desc,
         })
     meta = {
         "task": "ag_task2",
-        "architecture": "v4",
-        "organization": "Estonian Municipal Population and Dwelling Register Office (Tallinn, Estonia)",
+        "architecture": "v5",
+        "organization": "Statistical Office of Slovenia - Register Transition Directorate (Ljubljana, Slovenia)",
         "currency": "EUR",
         "as_of_date": "2026-12-31",
         "pull_date": "2026-12-31",
-        "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=7409)",
+        "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=8317)",
         "license": "CC0-1.0 (synthetic benchmark data)",
+        "stated_inputs": ["420.0", "440.0", "860.0", "205.0", "230.0", "255.0", "418"],
         "file_count": len(files_meta),
         "categories": sorted({f["category"] for f in files_meta}),
+        "distractors": [
+            "slovenia_vineyard_census_2025.csv",
+            "industrial_producer_price_index_2024_2026.xlsx",
+            "public_library_circulation_2025.json",
+        ],
         "files": files_meta,
     }
     out = os.path.join(TASK_DIR, "metadata.json")

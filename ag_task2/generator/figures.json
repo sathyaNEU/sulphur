@@ -1,2207 +1,963 @@
 {
-  "cleaning": {
-    "prelim_frame_rows_excluded": 8,
-    "active_dwellings_total_k": 584.0,
-    "s1_full_canvass_events": 400,
-    "s1_spot_check_events": 1061,
-    "s1_raw_rows": 24096,
-    "s1_dedup_rows": 24000,
-    "s1_dups_removed": 96,
-    "s1_iso_dates": 16687,
-    "s1_estonian_dates": 7313,
-    "s1_max_date": "2026-12-28",
-    "s2_tax_param_rows": 600,
-    "s2_raw_rows": 48192,
-    "s2_dedup_rows": 48000,
-    "s2_dups_removed": 192,
-    "s2_iso_dates": 33479,
-    "s2_estonian_dates": 14521,
-    "s2_max_date": "2026-12-27",
-    "s2_roll_rows": 24000,
-    "s3_raw_rows": 73240,
-    "s3_dedup_rows": 73000,
-    "s3_dups_removed": 240,
-    "s3_iso_dates": 52581,
-    "s3_estonian_dates": 20419,
-    "s3_max_date": "2026-12-30",
-    "s3_bulletin_count": 248
-  },
-  "dwellings_k": {
-    "Harju Urban": 235.0,
-    "Harju Rural": 88.0,
-    "Tartu": 76.0,
-    "Ida-Viru": 68.0,
-    "Parnu": 44.0,
-    "Laane-Viru": 31.0,
-    "Viljandi": 24.0,
-    "Saare": 18.0
-  },
-  "golden": {
-    "c1": {
-      "Harju Urban": 4.348266,
-      "Harju Rural": 2.582026,
-      "Tartu": 10.24186,
-      "Ida-Viru": 4.287419,
-      "Parnu": 1.684592,
-      "Laane-Viru": 0.512213,
-      "Viljandi": 3.282886,
-      "Saare": 3.650658
-    },
-    "c2": {
-      "Harju Urban": 5.910901,
-      "Harju Rural": 5.480774,
-      "Tartu": 0.470601,
-      "Ida-Viru": 2.195461,
-      "Parnu": 5.216037,
-      "Laane-Viru": 4.940329,
-      "Viljandi": 0.569158,
-      "Saare": 2.574582
-    },
-    "c3": {
-      "Harju Urban": 3.2904,
-      "Harju Rural": 2.98892,
-      "Tartu": 1.0179,
-      "Ida-Viru": 1.66552,
-      "Parnu": 1.60148,
-      "Laane-Viru": 3.46862,
-      "Viljandi": 1.24364,
-      "Saare": 5.22504
-    },
-    "counties": {
-      "Harju Urban": {
-        "dwellings_k": 235.0,
-        "c1_pct": 4.348266,
-        "c2_pct": 5.910901,
-        "c3_pct": 3.2904,
-        "total_error_pct": 13.549567,
-        "margin_vs_ceiling_pp": 3.549567,
-        "designation": "Mandatory Field Re-Enumeration",
-        "primary_driver": "Primary-Residence Misclassification (C2)",
-        "c1_band": [
-          4.17,
-          4.48
-        ],
-        "c2_band": [
-          5.73,
-          6.09
-        ],
-        "c3_band": [
-          3.19,
-          3.4
-        ],
-        "total_band": [
-          13.29,
-          13.68
-        ]
+  "bands_json": {
+    "resolution_ref": "DZ-RS-2026-418",
+    "filing_year": 2027,
+    "as_of_date": "2026-12-31",
+    "currency": "EUR",
+    "units": "EUR millions (undiscounted annual liability)",
+    "boundary_convention": "left_inclusive",
+    "appropriation_ceiling_tiers": [
+      {
+        "tier_code": "Tier I",
+        "tier_name": "Standard Reserve",
+        "min_liability_eur_m": 0.0,
+        "max_liability_eur_m_exclusive": 205.0,
+        "statutory_appropriation_cap_eur_m": 205.0
       },
-      "Harju Rural": {
-        "dwellings_k": 88.0,
-        "c1_pct": 2.582026,
-        "c2_pct": 5.480774,
-        "c3_pct": 2.98892,
-        "total_error_pct": 11.051719,
-        "margin_vs_ceiling_pp": 1.051719,
-        "designation": "Mandatory Field Re-Enumeration",
-        "primary_driver": "Primary-Residence Misclassification (C2)",
-        "c1_band": [
-          2.35,
-          2.68
-        ],
-        "c2_band": [
-          5.32,
-          5.65
-        ],
-        "c3_band": [
-          2.78,
-          3.09
-        ],
-        "total_band": [
-          10.66,
-          11.29
-        ]
+      {
+        "tier_code": "Tier II",
+        "tier_name": "Enhanced Reserve",
+        "min_liability_eur_m": 205.0,
+        "max_liability_eur_m_exclusive": 230.0,
+        "statutory_appropriation_cap_eur_m": 230.0
       },
-      "Tartu": {
-        "dwellings_k": 76.0,
-        "c1_pct": 10.24186,
-        "c2_pct": 0.470601,
-        "c3_pct": 1.0179,
-        "total_error_pct": 11.73036,
-        "margin_vs_ceiling_pp": 1.73036,
-        "designation": "Mandatory Field Re-Enumeration",
-        "primary_driver": "Address-Frame Drift (C1)",
-        "c1_band": [
-          9.93,
-          10.55
-        ],
-        "c2_band": [
-          0.45,
-          0.48
-        ],
-        "c3_band": [
-          0.99,
-          1.05
-        ],
-        "total_band": [
-          11.57,
-          11.99
-        ]
+      {
+        "tier_code": "Tier III",
+        "tier_name": "Expanded Reserve",
+        "min_liability_eur_m": 230.0,
+        "max_liability_eur_m_exclusive": 255.0,
+        "statutory_appropriation_cap_eur_m": 255.0
       },
-      "Ida-Viru": {
-        "dwellings_k": 68.0,
-        "c1_pct": 4.287419,
-        "c2_pct": 2.195461,
-        "c3_pct": 1.66552,
-        "total_error_pct": 8.1484,
-        "margin_vs_ceiling_pp": -1.8516,
-        "designation": "Direct Register Publication",
-        "primary_driver": "Address-Frame Drift (C1)",
-        "c1_band": [
-          4.16,
-          4.43
-        ],
-        "c2_band": [
-          2.13,
-          2.26
-        ],
-        "c3_band": [
-          1.62,
-          1.77
-        ],
-        "total_band": [
-          8.05,
-          8.32
-        ]
-      },
-      "Parnu": {
-        "dwellings_k": 44.0,
-        "c1_pct": 1.684592,
-        "c2_pct": 5.216037,
-        "c3_pct": 1.60148,
-        "total_error_pct": 8.502109,
-        "margin_vs_ceiling_pp": -1.497891,
-        "designation": "Direct Register Publication",
-        "primary_driver": "Primary-Residence Misclassification (C2)",
-        "c1_band": [
-          1.63,
-          1.76
-        ],
-        "c2_band": [
-          5.06,
-          5.37
-        ],
-        "c3_band": [
-          1.45,
-          1.76
-        ],
-        "total_band": [
-          8.23,
-          8.76
-        ]
-      },
-      "Laane-Viru": {
-        "dwellings_k": 31.0,
-        "c1_pct": 0.512213,
-        "c2_pct": 4.940329,
-        "c3_pct": 3.46862,
-        "total_error_pct": 8.921162,
-        "margin_vs_ceiling_pp": -1.078838,
-        "designation": "Direct Register Publication",
-        "primary_driver": "Primary-Residence Misclassification (C2)",
-        "c1_band": [
-          0.34,
-          0.95
-        ],
-        "c2_band": [
-          4.79,
-          5.09
-        ],
-        "c3_band": [
-          3.36,
-          3.57
-        ],
-        "total_band": [
-          8.67,
-          9.06
-        ]
-      },
-      "Viljandi": {
-        "dwellings_k": 24.0,
-        "c1_pct": 3.282886,
-        "c2_pct": 0.569158,
-        "c3_pct": 1.24364,
-        "total_error_pct": 5.095684,
-        "margin_vs_ceiling_pp": -4.904316,
-        "designation": "Direct Register Publication",
-        "primary_driver": "Address-Frame Drift (C1)",
-        "c1_band": [
-          3.18,
-          3.38
-        ],
-        "c2_band": [
-          0.54,
-          0.59
-        ],
-        "c3_band": [
-          1.21,
-          1.28
-        ],
-        "total_band": [
-          4.99,
-          5.1
-        ]
-      },
-      "Saare": {
-        "dwellings_k": 18.0,
-        "c1_pct": 3.650658,
-        "c2_pct": 2.574582,
-        "c3_pct": 5.22504,
-        "total_error_pct": 11.450279,
-        "margin_vs_ceiling_pp": 1.450279,
-        "designation": "Mandatory Field Re-Enumeration",
-        "primary_driver": "Inter-County Duplicate Burden (C3)",
-        "c1_band": [
-          3.54,
-          3.76
-        ],
-        "c2_band": [
-          2.5,
-          2.65
-        ],
-        "c3_band": [
-          5.07,
-          5.38
-        ],
-        "total_band": [
-          11.26,
-          11.52
-        ]
+      {
+        "tier_code": "Tier IV",
+        "tier_name": "Emergency Reserve",
+        "min_liability_eur_m": 255.0,
+        "max_liability_eur_m_exclusive": null,
+        "statutory_appropriation_cap_eur_m": 295.0
       }
-    },
-    "reenumeration_counties": [
-      "Harju Urban",
-      "Harju Rural",
-      "Tartu",
-      "Saare"
     ],
-    "direct_publication_counties": [
-      "Ida-Viru",
-      "Parnu",
-      "Laane-Viru",
-      "Viljandi"
-    ],
-    "call_vec": [
-      1,
-      1,
-      1,
-      0,
-      0,
-      0,
-      0,
-      1
+    "cohesion_treasuries": [
+      {
+        "treasury": "Zahodna Slovenija",
+        "nuts2_code": "SI04",
+        "administrative_center": "Ljubljana",
+        "certified_2027_dwellings_k": 420.0,
+        "municipalities_count": 8
+      },
+      {
+        "treasury": "Vzhodna Slovenija",
+        "nuts2_code": "SI03",
+        "administrative_center": "Maribor",
+        "certified_2027_dwellings_k": 440.0,
+        "municipalities_count": 8
+      }
     ]
   },
+  "bands": [
+    {
+      "tier_code": "Tier I",
+      "tier_name": "Standard Reserve",
+      "min_liability_eur_m": 0.0,
+      "max_liability_eur_m_exclusive": 205.0,
+      "statutory_appropriation_cap_eur_m": 205.0
+    },
+    {
+      "tier_code": "Tier II",
+      "tier_name": "Enhanced Reserve",
+      "min_liability_eur_m": 205.0,
+      "max_liability_eur_m_exclusive": 230.0,
+      "statutory_appropriation_cap_eur_m": 230.0
+    },
+    {
+      "tier_code": "Tier III",
+      "tier_name": "Expanded Reserve",
+      "min_liability_eur_m": 230.0,
+      "max_liability_eur_m_exclusive": 255.0,
+      "statutory_appropriation_cap_eur_m": 255.0
+    },
+    {
+      "tier_code": "Tier IV",
+      "tier_name": "Emergency Reserve",
+      "min_liability_eur_m": 255.0,
+      "max_liability_eur_m_exclusive": null,
+      "statutory_appropriation_cap_eur_m": 295.0
+    }
+  ],
+  "ceiling_lines": [
+    205.0,
+    230.0,
+    255.0
+  ],
+  "frame_k": {
+    "Zahodna Slovenija": 420.0,
+    "Vzhodna Slovenija": 440.0
+  },
+  "municipalities": [
+    {
+      "nuts2_code": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3_subregion": "SI041",
+      "municipality": "Ljubljana",
+      "dwellings_k": 138.0
+    },
+    {
+      "nuts2_code": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3_subregion": "SI042",
+      "municipality": "Kranj",
+      "dwellings_k": 48.0
+    },
+    {
+      "nuts2_code": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3_subregion": "SI044",
+      "municipality": "Koper",
+      "dwellings_k": 46.0
+    },
+    {
+      "nuts2_code": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3_subregion": "SI041",
+      "municipality": "Domzale",
+      "dwellings_k": 39.0
+    },
+    {
+      "nuts2_code": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3_subregion": "SI041",
+      "municipality": "Kamnik",
+      "dwellings_k": 37.0
+    },
+    {
+      "nuts2_code": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3_subregion": "SI043",
+      "municipality": "Nova Gorica",
+      "dwellings_k": 42.0
+    },
+    {
+      "nuts2_code": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3_subregion": "SI042",
+      "municipality": "Skofja Loka",
+      "dwellings_k": 36.0
+    },
+    {
+      "nuts2_code": "SI04",
+      "treasury": "Zahodna Slovenija",
+      "nuts3_subregion": "SI044",
+      "municipality": "Postojna",
+      "dwellings_k": 34.0
+    },
+    {
+      "nuts2_code": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3_subregion": "SI032",
+      "municipality": "Maribor",
+      "dwellings_k": 98.0
+    },
+    {
+      "nuts2_code": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3_subregion": "SI034",
+      "municipality": "Celje",
+      "dwellings_k": 62.0
+    },
+    {
+      "nuts2_code": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3_subregion": "SI037",
+      "municipality": "Novo mesto",
+      "dwellings_k": 54.0
+    },
+    {
+      "nuts2_code": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3_subregion": "SI034",
+      "municipality": "Velenje",
+      "dwellings_k": 48.0
+    },
+    {
+      "nuts2_code": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3_subregion": "SI032",
+      "municipality": "Ptuj",
+      "dwellings_k": 46.0
+    },
+    {
+      "nuts2_code": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3_subregion": "SI031",
+      "municipality": "Murska Sobota",
+      "dwellings_k": 45.0
+    },
+    {
+      "nuts2_code": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3_subregion": "SI036",
+      "municipality": "Krsko",
+      "dwellings_k": 44.0
+    },
+    {
+      "nuts2_code": "SI03",
+      "treasury": "Vzhodna Slovenija",
+      "nuts3_subregion": "SI033",
+      "municipality": "Slovenj Gradec",
+      "dwellings_k": 43.0
+    }
+  ],
+  "treasuries": {
+    "Zahodna Slovenija": {
+      "nuts2_code": "SI04",
+      "dwellings_k": 420.0,
+      "primary_share_pct": 95.5943,
+      "active_occupancy_pct": 95.8222,
+      "permit_lapse_k": 50.1155,
+      "eligible_households_k": 334.6069,
+      "entitlement_eur": 644.8,
+      "liability_eur_m": 215.7532,
+      "tier_code": "Tier II",
+      "tier_name": "Enhanced Reserve",
+      "appropriation_cap_eur_m": 230.0,
+      "headroom_to_nearest_band_eur_m": 10.7532,
+      "variant_liability_min_eur_m": 211.4459,
+      "variant_liability_max_eur_m": 218.3736
+    },
+    "Vzhodna Slovenija": {
+      "nuts2_code": "SI03",
+      "dwellings_k": 440.0,
+      "primary_share_pct": 81.6345,
+      "active_occupancy_pct": 83.9387,
+      "permit_lapse_k": 17.1113,
+      "eligible_households_k": 284.3893,
+      "entitlement_eur": 856.97,
+      "liability_eur_m": 243.7118,
+      "tier_code": "Tier III",
+      "tier_name": "Expanded Reserve",
+      "appropriation_cap_eur_m": 255.0,
+      "headroom_to_nearest_band_eur_m": 11.2882,
+      "variant_liability_min_eur_m": 237.2206,
+      "variant_liability_max_eur_m": 251.1966
+    }
+  },
+  "national_eligible_k": 618.9963,
+  "national_liability_eur_m": 459.465,
+  "national_appropriation_cap_eur_m": 485.0,
   "variants": {
-    "s1": {
-      "S1_v01_nls_wls": {
-        "Harju Urban": 4.348266,
-        "Harju Rural": 2.582026,
-        "Tartu": 10.24186,
-        "Ida-Viru": 4.287419,
-        "Parnu": 1.684592,
-        "Laane-Viru": 0.512213,
-        "Viljandi": 3.282886,
-        "Saare": 3.650658
+    "S1": {
+      "S1_v01_arm_gauss_em": {
+        "Zahodna Slovenija": 95.59432370947465,
+        "Vzhodna Slovenija": 81.63445941946709
       },
-      "S1_v02_nls_unw": {
-        "Harju Urban": 4.34201,
-        "Harju Rural": 2.575979,
-        "Tartu": 10.263109,
-        "Ida-Viru": 4.285076,
-        "Parnu": 1.672529,
-        "Laane-Viru": 0.523986,
-        "Viljandi": 3.278493,
-        "Saare": 3.654671
+      "S1_v02_arm_lda_em": {
+        "Zahodna Slovenija": 95.5983572600185,
+        "Vzhodna Slovenija": 81.59125074475796
       },
-      "S1_v03_spline_3k": {
-        "Harju Urban": 4.274681,
-        "Harju Rural": 2.592736,
-        "Tartu": 10.374089,
-        "Ida-Viru": 4.322342,
-        "Parnu": 1.704326,
-        "Laane-Viru": 0.550571,
-        "Viljandi": 3.263592,
-        "Saare": 3.613904
+      "S1_v03_arm_saerens_logit_em": {
+        "Zahodna Slovenija": 95.67545556543179,
+        "Vzhodna Slovenija": 81.63340641274479
       },
-      "S1_v04_spline_5k": {
-        "Harju Urban": 4.288707,
-        "Harju Rural": 2.575648,
-        "Tartu": 10.496037,
-        "Ida-Viru": 4.33345,
-        "Parnu": 1.675189,
-        "Laane-Viru": 0.603877,
-        "Viljandi": 3.263368,
-        "Saare": 3.620789
+      "S1_v04_arm_bbse_soft": {
+        "Zahodna Slovenija": 95.69472683948584,
+        "Vzhodna Slovenija": 81.61730163794435
       },
-      "S1_v05_poly4_wls": {
-        "Harju Urban": 4.260715,
-        "Harju Rural": 2.518845,
-        "Tartu": 10.200226,
-        "Ida-Viru": 4.342734,
-        "Parnu": 1.681669,
-        "Laane-Viru": 0.55306,
-        "Viljandi": 3.255639,
-        "Saare": 3.607727
+      "S1_v05_arm_bbse_hard": {
+        "Zahodna Slovenija": 95.44384482757165,
+        "Vzhodna Slovenija": 82.0514629509992
       },
-      "S1_v06_poly5_wls": {
-        "Harju Urban": 4.267435,
-        "Harju Rural": 2.593044,
-        "Tartu": 10.3392,
-        "Ida-Viru": 4.307243,
-        "Parnu": 1.683364,
-        "Laane-Viru": 0.581447,
-        "Viljandi": 3.243459,
-        "Saare": 3.597037
+      "S1_v06_arm_probit_em": {
+        "Zahodna Slovenija": 95.72114859588216,
+        "Vzhodna Slovenija": 81.2322798750865
       },
-      "S1_v07_poly4_huber": {
-        "Harju Urban": 4.196621,
-        "Harju Rural": 2.465849,
-        "Tartu": 10.100378,
-        "Ida-Viru": 4.293302,
-        "Parnu": 1.64465,
-        "Laane-Viru": 0.548319,
-        "Viljandi": 3.203583,
-        "Saare": 3.556087
+      "S1_v07_arm_diag_em": {
+        "Zahodna Slovenija": 95.51600700812182,
+        "Vzhodna Slovenija": 81.58840081556956
       },
-      "S1_v08_locquad_bw12": {
-        "Harju Urban": 4.213344,
-        "Harju Rural": 2.541543,
-        "Tartu": 10.45091,
-        "Ida-Viru": 4.244888,
-        "Parnu": 1.638717,
-        "Laane-Viru": 0.554456,
-        "Viljandi": 3.271764,
-        "Saare": 3.620885
+      "S1_v08_arm_split_em": {
+        "Zahodna Slovenija": 95.61997618722164,
+        "Vzhodna Slovenija": 81.57419927562086
       },
-      "S1_v09_locquad_bw18": {
-        "Harju Urban": 4.167831,
-        "Harju Rural": 2.580538,
-        "Tartu": 10.496467,
-        "Ida-Viru": 4.28952,
-        "Parnu": 1.668332,
-        "Laane-Viru": 0.580062,
-        "Viljandi": 3.286007,
-        "Saare": 3.605145
+      "S1_v09_arm_25cal_em": {
+        "Zahodna Slovenija": 95.46908147093819,
+        "Vzhodna Slovenija": 81.73349732249402
       },
-      "S1_v10_nls_2022_2026": {
-        "Harju Urban": 4.305189,
-        "Harju Rural": 2.549596,
-        "Tartu": 10.15966,
-        "Ida-Viru": 4.28505,
-        "Parnu": 1.676847,
-        "Laane-Viru": 0.476133,
-        "Viljandi": 3.261046,
-        "Saare": 3.667318
+      "S1_v10_arm_24cal_em": {
+        "Zahodna Slovenija": 95.93945366837873,
+        "Vzhodna Slovenija": 81.49558697500426
       },
-      "S1_v11_nls_2021_2025": {
-        "Harju Urban": 4.362489,
-        "Harju Rural": 2.577375,
-        "Tartu": 10.302075,
-        "Ida-Viru": 4.284639,
-        "Parnu": 1.685062,
-        "Laane-Viru": 0.506306,
-        "Viljandi": 3.27467,
-        "Saare": 3.655412
+      "S1_v11_arm_mlls_newton": {
+        "Zahodna Slovenija": 95.67900762396792,
+        "Vzhodna Slovenija": 81.62490772544562
       },
-      "S1_v12_fracpoly": {
-        "Harju Urban": 4.359835,
-        "Harju Rural": 2.664386,
-        "Tartu": 10.142403,
-        "Ida-Viru": 4.335241,
-        "Parnu": 1.744833,
-        "Laane-Viru": 0.343299,
-        "Viljandi": 3.269075,
-        "Saare": 3.608214
+      "S1_v12_arm_proj_hist_em": {
+        "Zahodna Slovenija": 95.44804485918614,
+        "Vzhodna Slovenija": 81.5085290872628
       }
     },
-    "s2": {
-      "S2_v01_add_wls": {
-        "Harju Urban": 5.910901,
-        "Harju Rural": 5.480774,
-        "Tartu": 0.470601,
-        "Ida-Viru": 2.195461,
-        "Parnu": 5.216037,
-        "Laane-Viru": 4.940329,
-        "Viljandi": 0.569158,
-        "Saare": 2.574582
+    "S2": {
+      "S2_v01_mode_struct_inv": {
+        "Zahodna Slovenija": 644.7959580763597,
+        "Vzhodna Slovenija": 856.9653860936878
       },
-      "S2_v02_add_ols": {
-        "Harju Urban": 5.91547,
-        "Harju Rural": 5.482455,
-        "Tartu": 0.471469,
-        "Ida-Viru": 2.19736,
-        "Parnu": 5.212646,
-        "Laane-Viru": 4.938378,
-        "Viljandi": 0.56875,
-        "Saare": 2.574576
+      "S2_v02_mode_pil_cal_inv": {
+        "Zahodna Slovenija": 637.4813629840588,
+        "Vzhodna Slovenija": 841.2938233743265
       },
-      "S2_v03_add_huber": {
-        "Harju Urban": 5.834076,
-        "Harju Rural": 5.416888,
-        "Tartu": 0.450646,
-        "Ida-Viru": 2.140912,
-        "Parnu": 5.142119,
-        "Laane-Viru": 4.861408,
-        "Viljandi": 0.543681,
-        "Saare": 2.52562
+      "S2_v03_mode_huber_inv": {
+        "Zahodna Slovenija": 645.5501639174898,
+        "Vzhodna Slovenija": 859.3659132843385
       },
-      "S2_v04_add_ridge": {
-        "Harju Urban": 5.910894,
-        "Harju Rural": 5.480783,
-        "Tartu": 0.470599,
-        "Ida-Viru": 2.195455,
-        "Parnu": 5.216026,
-        "Laane-Viru": 4.940319,
-        "Viljandi": 0.569155,
-        "Saare": 2.574576
+      "S2_v04_mode_eb_inv": {
+        "Zahodna Slovenija": 644.7959580763597,
+        "Vzhodna Slovenija": 856.9653860936878
       },
-      "S2_v05_add_per_cty": {
-        "Harju Urban": 5.899107,
-        "Harju Rural": 5.521583,
-        "Tartu": 0.470643,
-        "Ida-Viru": 2.19563,
-        "Parnu": 5.256896,
-        "Laane-Viru": 4.940722,
-        "Viljandi": 0.56958,
-        "Saare": 2.572314
+      "S2_v05_mode_cati_only": {
+        "Zahodna Slovenija": 644.3236255438926,
+        "Vzhodna Slovenija": 858.3643940421091
       },
-      "S2_v06_add_per_cty_unw": {
-        "Harju Urban": 5.90448,
-        "Harju Rural": 5.519857,
-        "Tartu": 0.471526,
-        "Ida-Viru": 2.197486,
-        "Parnu": 5.253431,
-        "Laane-Viru": 4.938665,
-        "Viljandi": 0.569053,
-        "Saare": 2.572105
+      "S2_v06_mode_capi_only": {
+        "Zahodna Slovenija": 646.9550045548515,
+        "Vzhodna Slovenija": 850.3175118408352
       },
-      "S2_v07_add_2022_2025": {
-        "Harju Urban": 5.921184,
-        "Harju Rural": 5.434073,
-        "Tartu": 0.470949,
-        "Ida-Viru": 2.192187,
-        "Parnu": 5.202351,
-        "Laane-Viru": 4.928973,
-        "Viljandi": 0.571274,
-        "Saare": 2.583442
+      "S2_v07_mode_ivw_cati_capi": {
+        "Zahodna Slovenija": 645.8520495767559,
+        "Vzhodna Slovenija": 853.5676320134206
       },
-      "S2_v08_add_2024_2026": {
-        "Harju Urban": 5.893354,
-        "Harju Rural": 5.492207,
-        "Tartu": 0.480291,
-        "Ida-Viru": 2.204988,
-        "Parnu": 5.242106,
-        "Laane-Viru": 4.953406,
-        "Viljandi": 0.564782,
-        "Saare": 2.577528
+      "S2_v08_mode_arm_split": {
+        "Zahodna Slovenija": 647.4655364161871,
+        "Vzhodna Slovenija": 855.6620431129747
       },
-      "S2_v09_add_2026_only": {
-        "Harju Urban": 5.838863,
-        "Harju Rural": 5.533141,
-        "Tartu": 0.469435,
-        "Ida-Viru": 2.209689,
-        "Parnu": 5.231646,
-        "Laane-Viru": 4.983366,
-        "Viljandi": 0.561006,
-        "Saare": 2.536614
+      "S2_v09_mode_trimmed": {
+        "Zahodna Slovenija": 646.0374198134975,
+        "Vzhodna Slovenija": 858.584644597608
       },
-      "S2_v10_id_binomial_irls": {
-        "Harju Urban": 5.920739,
-        "Harju Rural": 5.469272,
-        "Tartu": 0.471237,
-        "Ida-Viru": 2.19894,
-        "Parnu": 5.209671,
-        "Laane-Viru": 4.934993,
-        "Viljandi": 0.569994,
-        "Saare": 2.584195
+      "S2_v10_mode_quartile_inv": {
+        "Zahodna Slovenija": 644.9309801576079,
+        "Vzhodna Slovenija": 856.1663377701561
       },
-      "S2_v11_add_quad_excess": {
-        "Harju Urban": 5.910791,
-        "Harju Rural": 5.481669,
-        "Tartu": 0.470601,
-        "Ida-Viru": 2.195455,
-        "Parnu": 5.215761,
-        "Laane-Viru": 4.940315,
-        "Viljandi": 0.569153,
-        "Saare": 2.574565
+      "S2_v11_mode_combined_g": {
+        "Zahodna Slovenija": 641.0573168665301,
+        "Vzhodna Slovenija": 848.9320845816992
       },
-      "S2_v12_add_muni_fe": {
-        "Harju Urban": 5.906225,
-        "Harju Rural": 5.479755,
-        "Tartu": 0.471678,
-        "Ida-Viru": 2.195488,
-        "Parnu": 5.217744,
-        "Laane-Viru": 4.938357,
-        "Viljandi": 0.569485,
-        "Saare": 2.576746
+      "S2_v12_mode_joint_mle": {
+        "Zahodna Slovenija": 645.8742148068317,
+        "Vzhodna Slovenija": 853.6294218629317
       }
     },
-    "s3": {
-      "S3_v01_med_qmad_z45": {
-        "Harju Urban": 3.2904,
-        "Harju Rural": 2.98892,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.60148,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.22504
+    "S3": {
+      "S3_v01_discrete_cr_mle": {
+        "Zahodna Slovenija": 50.115503788793696,
+        "Vzhodna Slovenija": 17.11128664095389
       },
-      "S3_v02_med_qmad_z40": {
-        "Harju Urban": 3.28536,
-        "Harju Rural": 2.77824,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.76866,
-        "Parnu": 1.76032,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.17878
+      "S3_v02_cont_exp_mle": {
+        "Zahodna Slovenija": 49.50162248922823,
+        "Vzhodna Slovenija": 17.046063031836717
       },
-      "S3_v03_med_qmad_z50": {
-        "Harju Urban": 3.2904,
-        "Harju Rural": 2.98892,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.60148,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.22504
+      "S3_v03_window_2526": {
+        "Zahodna Slovenija": 50.25651814223548,
+        "Vzhodna Slovenija": 16.99676734038223
       },
-      "S3_v04_med_qmad_z55": {
-        "Harju Urban": 3.2904,
-        "Harju Rural": 3.0915,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.45046,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.27348
+      "S3_v04_window_2026": {
+        "Zahodna Slovenija": 50.22459093826694,
+        "Vzhodna Slovenija": 16.600085263402047
       },
-      "S3_v05_med_qmad_lb4": {
-        "Harju Urban": 3.2904,
-        "Harju Rural": 2.98892,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.60148,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.22504
+      "S3_v05_treasury_strat": {
+        "Zahodna Slovenija": 49.56905586871109,
+        "Vzhodna Slovenija": 17.582855590607696
       },
-      "S3_v06_med_qmad_lb3": {
-        "Harju Urban": 3.2904,
-        "Harju Rural": 2.98892,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.55304,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.27348
+      "S3_v06_cont_2526": {
+        "Zahodna Slovenija": 49.6387855254636,
+        "Vzhodna Slovenija": 16.931136621575465
       },
-      "S3_v07_med_qsd_z45": {
-        "Harju Urban": 3.2904,
-        "Harju Rural": 2.98892,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.60148,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.22504
+      "S3_v07_cont_2026": {
+        "Zahodna Slovenija": 49.607259821284636,
+        "Vzhodna Slovenija": 16.534527946466945
       },
-      "S3_v08_med_qiqr_z45": {
-        "Harju Urban": 3.28536,
-        "Harju Rural": 2.88138,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.76032,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.17878
+      "S3_v08_tstrat_cont": {
+        "Zahodna Slovenija": 48.96865854966662,
+        "Vzhodna Slovenija": 17.51390531865548
       },
-      "S3_v09_med_fmad_z45": {
-        "Harju Urban": 3.2904,
-        "Harju Rural": 2.98892,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.60148,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.22504
+      "S3_v09_window_mid24": {
+        "Zahodna Slovenija": 50.196075929394546,
+        "Vzhodna Slovenija": 17.12947568101232
       },
-      "S3_v10_trim_qmad_z45": {
-        "Harju Urban": 3.39794,
-        "Harju Rural": 2.88138,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.55304,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.27348
+      "S3_v10_cont_mid24": {
+        "Zahodna Slovenija": 49.58010784918017,
+        "Vzhodna Slovenija": 17.06401396593428
       },
-      "S3_v11_huber_qmad_z45": {
-        "Harju Urban": 3.39794,
-        "Harju Rural": 2.88138,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.55304,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.27348
+      "S3_v11_window_mid25": {
+        "Zahodna Slovenija": 50.33555669330169,
+        "Vzhodna Slovenija": 16.968380115694146
       },
-      "S3_v12_pca1_qmad_z45": {
-        "Harju Urban": 3.2904,
-        "Harju Rural": 3.0915,
-        "Tartu": 1.0179,
-        "Ida-Viru": 1.66552,
-        "Parnu": 1.45046,
-        "Laane-Viru": 3.46862,
-        "Viljandi": 1.24364,
-        "Saare": 5.27348
+      "S3_v12_cont_mid25": {
+        "Zahodna Slovenija": 49.715991897704306,
+        "Vzhodna Slovenija": 16.902588659838532
+      }
+    },
+    "S4": {
+      "S4_v01_logit_rebuilt": {
+        "Zahodna Slovenija": 95.82219062826843,
+        "Vzhodna Slovenija": 83.93865919603833
+      },
+      "S4_v02_logit_ytd_rate": {
+        "Zahodna Slovenija": 95.78458248680546,
+        "Vzhodna Slovenija": 83.97033420156956
+      },
+      "S4_v03_logit_quad": {
+        "Zahodna Slovenija": 95.78819837164609,
+        "Vzhodna Slovenija": 83.8713492955645
+      },
+      "S4_v04_logit_cubic": {
+        "Zahodna Slovenija": 95.7849132360824,
+        "Vzhodna Slovenija": 83.87936552198458
+      },
+      "S4_v05_logit_free_3col": {
+        "Zahodna Slovenija": 95.30038161723601,
+        "Vzhodna Slovenija": 85.54473048309987
+      },
+      "S4_v06_logit_t_fe": {
+        "Zahodna Slovenija": 95.84480885646694,
+        "Vzhodna Slovenija": 83.8726029459824
+      },
+      "S4_v07_probit_rebuilt": {
+        "Zahodna Slovenija": 95.85487397380872,
+        "Vzhodna Slovenija": 84.22357883451205
+      },
+      "S4_v08_spline_logit": {
+        "Zahodna Slovenija": 95.79113921851766,
+        "Vzhodna Slovenija": 83.8830372120432
+      },
+      "S4_v09_cloglog_rebuilt": {
+        "Zahodna Slovenija": 95.75173531055026,
+        "Vzhodna Slovenija": 83.85375600059537
+      },
+      "S4_v10_logit_l2": {
+        "Zahodna Slovenija": 95.76025795062408,
+        "Vzhodna Slovenija": 84.07813862090173
+      },
+      "S4_v11_blend_rate_logit": {
+        "Zahodna Slovenija": 95.82346894313166,
+        "Vzhodna Slovenija": 83.91684364464783
+      },
+      "S4_v12_trimmed_logit": {
+        "Zahodna Slovenija": 95.8241902632274,
+        "Vzhodna Slovenija": 83.80962515383672
       }
     }
   },
   "rivals": {
-    "s1": {
-      "mean_only": {
-        "Harju Urban": 3.896007,
-        "Harju Rural": 3.859517,
-        "Tartu": 5.411107,
-        "Ida-Viru": 3.946469,
-        "Parnu": 4.003161,
-        "Laane-Viru": 3.966755,
-        "Viljandi": 3.834047,
-        "Saare": 4.468326
+    "S1": {
+      "arm_disc_logit": {
+        "Zahodna Slovenija": 94.06076587023901,
+        "Vzhodna Slovenija": 88.4777100132168
       },
-      "linear_ols_unpooled": {
-        "Harju Urban": 4.011545,
-        "Harju Rural": 2.97132,
-        "Tartu": 7.878982,
-        "Ida-Viru": 3.746913,
-        "Parnu": 2.901006,
-        "Laane-Viru": 2.642328,
-        "Viljandi": 3.309636,
-        "Saare": 3.778844
+      "pooled_logit_add": {
+        "Zahodna Slovenija": 93.88283711550339,
+        "Vzhodna Slovenija": 88.95067567336302
       },
-      "linear_ols_pooled_floor": {
-        "Harju Urban": 4.06084,
-        "Harju Rural": 2.966715,
-        "Tartu": 7.804573,
-        "Ida-Viru": 3.711927,
-        "Parnu": 2.874859,
-        "Laane-Viru": 2.774373,
-        "Viljandi": 3.301953,
-        "Saare": 3.718963
+      "pooled_logit_raw": {
+        "Zahodna Slovenija": 88.57868376437494,
+        "Vzhodna Slovenija": 90.41157404463102
       },
-      "gbdt_no_canvass": {
-        "Harju Urban": 3.848046,
-        "Harju Rural": 3.597368,
-        "Tartu": 7.092517,
-        "Ida-Viru": 3.785735,
-        "Parnu": 3.967069,
-        "Laane-Viru": 4.544461,
-        "Viljandi": 3.767876,
-        "Saare": 4.108945
+      "pooled_saerens_em": {
+        "Zahodna Slovenija": 66.72231607836568,
+        "Vzhodna Slovenija": 84.30529132812748
       },
-      "over_wrong_curve": {
-        "Harju Urban": 7.609466,
-        "Harju Rural": 4.518545,
-        "Tartu": 17.923255,
-        "Ida-Viru": 7.502984,
-        "Parnu": 2.948036,
-        "Laane-Viru": 0.896372,
-        "Viljandi": 5.745051,
-        "Saare": 6.388651
+      "hist_2425_audit_mean": {
+        "Zahodna Slovenija": 90.33333333333333,
+        "Vzhodna Slovenija": 95.275
       }
     },
-    "s2": {
-      "hist_mean_only": {
-        "Harju Urban": 4.833459,
-        "Harju Rural": 0.616411,
-        "Tartu": 0.480828,
-        "Ida-Viru": 2.240571,
-        "Parnu": 3.391327,
-        "Laane-Viru": 4.840497,
-        "Viljandi": 0.58777,
-        "Saare": 2.407505
+    "S2": {
+      "raw_interview_mean": {
+        "Zahodna Slovenija": 534.5392864285714,
+        "Vzhodna Slovenija": 610.7974571428572
       },
-      "smooth_v_no_cap": {
-        "Harju Urban": 4.879078,
-        "Harju Rural": 0.617548,
-        "Tartu": 0.468352,
-        "Ida-Viru": 2.273485,
-        "Parnu": 3.382225,
-        "Laane-Viru": 4.81939,
-        "Viljandi": 0.588568,
-        "Saare": 2.41727
+      "pilot_cv_ols": {
+        "Zahodna Slovenija": 504.13003146760525,
+        "Vzhodna Slovenija": 543.7068803464814
       },
-      "gbdt_no_cap": {
-        "Harju Urban": 4.907985,
-        "Harju Rural": 0.60632,
-        "Tartu": 0.480658,
-        "Ida-Viru": 2.319154,
-        "Parnu": 3.403078,
-        "Laane-Viru": 4.797253,
-        "Viljandi": 0.603795,
-        "Saare": 2.441715
+      "pilot_cv_ridge": {
+        "Zahodna Slovenija": 504.1300163315918,
+        "Vzhodna Slovenija": 543.7068480040624
       },
-      "poisson_loglink_crossing": {
-        "Harju Urban": 6.103867,
-        "Harju Rural": 3.86553,
-        "Tartu": 0.474744,
-        "Ida-Viru": 2.199235,
-        "Parnu": 6.093149,
-        "Laane-Viru": 4.946661,
-        "Viljandi": 0.577343,
-        "Saare": 2.552295
+      "one_fact_pooled_mode_g": {
+        "Zahodna Slovenija": 576.4201350244773,
+        "Vzhodna Slovenija": 703.4462229986716
       },
-      "log_ols_crossing": {
-        "Harju Urban": 10.844458,
-        "Harju Rural": 3.021284,
-        "Tartu": 0.345448,
-        "Ida-Viru": 2.76136,
-        "Parnu": 11.666297,
-        "Laane-Viru": 8.084573,
-        "Viljandi": 0.437236,
-        "Saare": 3.268176
-      },
-      "over_double_jump": {
-        "Harju Urban": 10.086504,
-        "Harju Rural": 11.333078,
-        "Tartu": 0.480448,
-        "Ida-Viru": 3.054434,
-        "Parnu": 7.630972,
-        "Laane-Viru": 7.832886,
-        "Viljandi": 0.586924,
-        "Saare": 4.005919
+      "pilot_mean_only": {
+        "Zahodna Slovenija": 470.496784,
+        "Vzhodna Slovenija": 470.100248
       }
     },
-    "s3": {
-      "alert_log_primary": {
-        "Harju Urban": 4.07158,
-        "Harju Rural": 3.0915,
-        "Tartu": 1.0179,
-        "Ida-Viru": 5.19876,
-        "Parnu": 1.45046,
-        "Laane-Viru": 2.68744,
-        "Viljandi": 1.24364,
-        "Saare": 1.74024
+    "S3": {
+      "nominal_expiry_rollout": {
+        "Zahodna Slovenija": 14.82,
+        "Vzhodna Slovenija": 90.615
       },
-      "peak_residual_unstd": {
-        "Harju Urban": 4.07158,
-        "Harju Rural": 3.0915,
-        "Tartu": 1.0179,
-        "Ida-Viru": 5.19876,
-        "Parnu": 1.45046,
-        "Laane-Viru": 2.68744,
-        "Viljandi": 1.24364,
-        "Saare": 1.74024
+      "nominal_minus_ontime_only": {
+        "Zahodna Slovenija": 12.791256830601093,
+        "Vzhodna Slovenija": 78.210508617066
       },
-      "raw_threshold_15_no_z": {
-        "Harju Urban": 4.07158,
-        "Harju Rural": 3.0915,
-        "Tartu": 1.0179,
-        "Ida-Viru": 5.19876,
-        "Parnu": 1.45046,
-        "Laane-Viru": 2.68744,
-        "Viljandi": 1.24364,
-        "Saare": 1.74024
+      "static_2026_snapshot": {
+        "Zahodna Slovenija": 11.535,
+        "Vzhodna Slovenija": 12.615
       },
-      "over_low_z_18": {
-        "Harju Urban": 3.79606,
-        "Harju Rural": 1.4681,
-        "Tartu": 2.94574,
-        "Ida-Viru": 1.30526,
-        "Parnu": 4.3199,
-        "Laane-Viru": 1.21954,
-        "Viljandi": 2.61662,
-        "Saare": 2.8303
+      "one_fact_pooled_class": {
+        "Zahodna Slovenija": 28.93842948922193,
+        "Vzhodna Slovenija": 35.916257855457445
+      }
+    },
+    "S4": {
+      "raw_usnap_logit": {
+        "Zahodna Slovenija": 88.10778405949779,
+        "Vzhodna Slovenija": 95.16387381810335
+      },
+      "usnap_plus_static_agg": {
+        "Zahodna Slovenija": 87.77491251928292,
+        "Vzhodna Slovenija": 95.37995798981264
+      },
+      "one_fact_water_only": {
+        "Zahodna Slovenija": 92.5173089659273,
+        "Vzhodna Slovenija": 91.57215319901108
+      },
+      "flat_2025_audit_mean": {
+        "Zahodna Slovenija": 91.1125,
+        "Vzhodna Slovenija": 90.8125
       }
     }
   },
   "diagnostics": {
-    "s1": {
-      "q26_county": {
-        "Harju Urban": 0.5502,
-        "Harju Rural": 0.1002,
-        "Tartu": 0.9851,
-        "Ida-Viru": 0.4202,
-        "Parnu": 0.0521,
-        "Laane-Viru": 0.01,
-        "Viljandi": 0.2498,
-        "Saare": 0.2998
+    "S1": {
+      "aud_raw_rows": 48140,
+      "aud_dedup_rows": 48000,
+      "reg_raw_rows": 100320,
+      "reg_dedup_rows": 100000,
+      "digital_share_2026": {
+        "Zahodna Slovenija": 0.9011,
+        "Vzhodna Slovenija": 0.1791
       },
-      "muni_vs_cty_max_diff_pp": 1e-05,
-      "lin_b0": {
-        "Harju Urban": 2.698,
-        "Harju Rural": 2.752,
-        "Tartu": 2.822,
-        "Ida-Viru": 2.783,
-        "Parnu": 2.774,
-        "Laane-Viru": 2.615,
-        "Viljandi": 2.755,
-        "Saare": 2.807
-      },
-      "b0_pool": 2.748,
-      "chi2_per_df": 1.057,
-      "q2_tstats": {
-        "Harju Urban": -14.3,
-        "Harju Rural": -16.3,
-        "Tartu": 24.8,
-        "Ida-Viru": -17.8,
-        "Parnu": -17.7,
-        "Laane-Viru": -17.0,
-        "Viljandi": 10.5,
-        "Saare": 14.9
-      },
-      "q2_min_abs_t": 10.5,
-      "rmse_2026_nl": 1.697,
-      "rmse_2026_lin": 1.806,
-      "extra_valid": {
-        "poly3_wls": {
-          "Harju Urban": 4.4016,
-          "Harju Rural": 2.4252,
-          "Tartu": 10.155,
-          "Ida-Viru": 4.4141,
-          "Parnu": 1.7425,
-          "Laane-Viru": 0.899,
-          "Viljandi": 3.2514,
-          "Saare": 3.6191
-        },
-        "logit_poly4": {
-          "Harju Urban": 4.1978,
-          "Harju Rural": 2.3542,
-          "Tartu": 10.2094,
-          "Ida-Viru": 4.3851,
-          "Parnu": 1.6589,
-          "Laane-Viru": 0.93,
-          "Viljandi": 3.2553,
-          "Saare": 3.6059
-        }
+      "arm_rotation_deg": 51.53,
+      "resident_postal_shift_z": 121.7,
+      "bt25_mae_arm_em_pp": 0.107,
+      "bt25_mae_arm_lda_em_pp": 0.107,
+      "bt25_mae_arm_qda_em_pp": 0.082,
+      "bt25_mae_arm_disc_pp": 3.215,
+      "bt25_mae_pooled_em_pp": 9.619,
+      "arm_means": {
+        "desk_resident": [
+          0.6579,
+          0.2075,
+          0.6546
+        ],
+        "desk_nonresident": [
+          -0.8003,
+          -0.1694,
+          -0.7906
+        ],
+        "euprava_resident": [
+          -0.6661,
+          0.794,
+          -0.1481
+        ],
+        "euprava_nonresident": [
+          -0.8549,
+          -0.7176,
+          -1.1859
+        ]
       }
     },
-    "s2": {
-      "delta0_pp": 3.1,
-      "delta1_pp_per_10k": 0.314,
-      "county_base_pct": {
-        "Harju Urban": 2.28,
-        "Harju Rural": 0.392,
-        "Tartu": 0.462,
-        "Ida-Viru": 1.449,
-        "Parnu": 3.116,
-        "Laane-Viru": 2.425,
-        "Viljandi": 0.554,
-        "Saare": 1.33
+    "S2": {
+      "int_raw_rows": 28084,
+      "int_dedup_rows": 28000,
+      "cal_raw_rows": 5020,
+      "cal_dedup_rows": 5000,
+      "cati_share_2026": {
+        "Zahodna Slovenija": 0.8205,
+        "Vzhodna Slovenija": 0.8261
       },
-      "roll_cross_share_pct": {
-        "Harju Urban": 81.5,
-        "Harju Rural": 97.5,
-        "Tartu": 0.3,
-        "Ida-Viru": 20.6,
-        "Parnu": 53.2,
-        "Laane-Viru": 63.9,
-        "Viljandi": 0.5,
-        "Saare": 33.9
-      },
-      "county_jumps": {
-        "Harju Urban": {
-          "below_cap_pct": 2.32,
-          "above_cap_pct": 5.64,
-          "add_jump_pp": 3.32,
-          "log_ratio": 0.89
+      "gamma_cati_full": 0.738,
+      "gamma_capi_full": 0.1372,
+      "gamma_by_treasury_mode": {
+        "Zahodna Slovenija": {
+          "CATI": 0.738,
+          "CAPI": 0.1609
         },
-        "Harju Rural": {
-          "below_cap_pct": 0.39,
-          "above_cap_pct": 3.8,
-          "add_jump_pp": 3.4,
-          "log_ratio": 2.26
-        },
-        "Tartu": {
-          "below_cap_pct": 0.53,
-          "above_cap_pct": 3.4,
-          "add_jump_pp": 2.87,
-          "log_ratio": 1.86
-        },
-        "Ida-Viru": {
-          "below_cap_pct": 1.48,
-          "above_cap_pct": 4.77,
-          "add_jump_pp": 3.29,
-          "log_ratio": 1.17
-        },
-        "Parnu": {
-          "below_cap_pct": 3.16,
-          "above_cap_pct": 6.36,
-          "add_jump_pp": 3.19,
-          "log_ratio": 0.7
-        },
-        "Laane-Viru": {
-          "below_cap_pct": 2.39,
-          "above_cap_pct": 5.81,
-          "add_jump_pp": 3.41,
-          "log_ratio": 0.89
-        },
-        "Viljandi": {
-          "below_cap_pct": 0.56,
-          "above_cap_pct": 3.77,
-          "add_jump_pp": 3.22,
-          "log_ratio": 1.92
-        },
-        "Saare": {
-          "below_cap_pct": 1.33,
-          "above_cap_pct": 4.6,
-          "add_jump_pp": 3.26,
-          "log_ratio": 1.24
+        "Vzhodna Slovenija": {
+          "CATI": 0.7389,
+          "CAPI": 0.1384
         }
       },
-      "rmse_26_add_pp": 1.277,
-      "rmse_26_pois_pp": 1.897,
-      "rmse_26_lols_pp": 3.661,
-      "rmse_26_add_log": 0.9394,
-      "rmse_26_lols_log": 1.0883,
-      "add_jump_min": 2.87,
-      "add_jump_max": 3.41,
-      "log_ratio_min": 0.7,
-      "log_ratio_max": 2.26,
-      "log_ratio_collapse_x": 3.23,
-      "smooth_v_all_years": {
-        "Harju Urban": 5.0665,
-        "Harju Rural": 1.6033,
-        "Tartu": 0.476,
-        "Ida-Viru": 2.2569,
-        "Parnu": 3.7581,
-        "Laane-Viru": 4.8576,
-        "Viljandi": 0.5777,
-        "Saare": 2.4315
+      "nat_mode_ent_eur": {
+        "Zahodna Slovenija": 643.94,
+        "Vzhodna Slovenija": 855.78
+      },
+      "gamma_cati_pil": 0.7255,
+      "gamma_capi_pil": 0.139,
+      "gamma_pooled_mode": 0.3965,
+      "gamma_pooled_mode_2026": 0.6307,
+      "pool26_ent_eur": {
+        "Zahodna Slovenija": 643.41,
+        "Vzhodna Slovenija": 851.64
+      },
+      "pilot_mean_eur": 470.3,
+      "pilot_cv_rmse_ols_eur": 101.54,
+      "pilot_cv_rmse_inv_eur": 240.91,
+      "outer_hi_bias_ols_eur": -129.3,
+      "outer_hi_bias_inv_eur": -8.47,
+      "nat_mode_liab_eur_m": {
+        "Zahodna Slovenija": 215.47,
+        "Vzhodna Slovenija": 243.37
+      },
+      "pool26_liab_eur_m": {
+        "Zahodna Slovenija": 215.29,
+        "Vzhodna Slovenija": 242.2
       }
     },
-    "s3": {
-      "synoptic_wave_sd_10k": 13.52,
-      "quiet_days_count": 337,
-      "quiet_mad_est": {
-        "Harju Urban": 2.37,
-        "Harju Rural": 2.68,
-        "Tartu": 2.69,
-        "Ida-Viru": 2.87,
-        "Parnu": 0.85,
-        "Laane-Viru": 0.82,
-        "Viljandi": 0.86,
-        "Saare": 0.85
+    "S3": {
+      "n_permits": 31850,
+      "n_events": 44520,
+      "active_counts": {
+        "Zahodna Slovenija": {
+          "active_std": 9326,
+          "active_blue": 1455
+        },
+        "Vzhodna Slovenija": {
+          "active_std": 1218,
+          "active_blue": 7181
+        }
       },
-      "full_mad_c3": {
-        "Harju Urban": 3.29,
-        "Harju Rural": 2.99,
-        "Tartu": 1.02,
-        "Ida-Viru": 1.67,
-        "Parnu": 1.6,
-        "Laane-Viru": 3.47,
-        "Viljandi": 1.24,
-        "Saare": 5.23
+      "h_early_std_mo": 0.03334,
+      "h_early_blue_mo": 0.00202,
+      "p_lapse_std": 0.6302,
+      "p_lapse_blue": 0.0923,
+      "p_grace_by_class": {
+        "STANDARD_WORK": 0.0515,
+        "EU_BLUE_CARD": 0.8666
       },
-      "ccf_saare_to_idaviru_lag3": 0.521,
-      "ccf_idaviru_to_saare_lag3": 0.019,
-      "ccf_asym": 0.503,
-      "alert_peak_match_pct": 100.0,
-      "cascades_saare_to_idaviru": 71,
-      "cascades_laaneviru_to_harjuurban": 16
+      "bt26_mae_surv_k": 0.35,
+      "bt26_mae_surv_oos_k": 0.337,
+      "bt26_mae_nom_k": 11.94
+    },
+    "S4": {
+      "snap_raw_rows": 40120,
+      "snap_dedup_rows": 40000,
+      "post_raw_rows": 160360,
+      "post_dedup_rows": 160000,
+      "gap_summary_2026": {
+        "Zahodna Slovenija": {
+          "mean_gap_water_days": 64.2,
+          "mean_gap_heat_days": 62.0
+        },
+        "Vzhodna Slovenija": {
+          "mean_gap_water_days": 7.1,
+          "mean_gap_heat_days": 7.0
+        }
+      },
+      "cons_slope_water": -1.0002,
+      "cons_slope_heat": -1.0056,
+      "cv_logloss_snap": 0.26324,
+      "cv_logloss_agg": 0.26317,
+      "cv_logloss_rebuilt": 0.25043,
+      "agg_gain": 7e-05,
+      "rebuilt_gain": 0.01281
     }
   },
-  "cartesian": {
-    "total_combos": 1728,
-    "flips": 0,
-    "min_margin_pp": 0.661,
-    "county_total_range_pct": {
-      "Harju Urban": [
-        13.29,
-        13.68
-      ],
-      "Harju Rural": [
-        10.66,
-        11.29
-      ],
-      "Tartu": [
-        11.57,
-        11.99
-      ],
-      "Ida-Viru": [
-        8.05,
-        8.32
-      ],
-      "Parnu": [
-        8.23,
-        8.76
-      ],
-      "Laane-Viru": [
-        8.67,
-        9.06
-      ],
-      "Viljandi": [
-        4.99,
-        5.1
-      ],
-      "Saare": [
-        11.26,
-        11.52
-      ]
-    },
-    "attacks_stumped": 25,
-    "attacks_total": 25
+  "stability": {
+    "total_combinations": 20736,
+    "tier_flips": 0,
+    "min_margin_eur_m": 3.8034
   },
-  "bands": {
-    "c1": {
-      "Harju Urban": [
-        4.17,
-        4.48
+  "scenarios": {
+    "rigorous_ml_standard": {
+      "Zahodna Slovenija": {
+        "eligible_k": 311.729,
+        "liability_eur_m": 157.152,
+        "tier_code": "Tier I"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 288.817,
+        "liability_eur_m": 157.032,
+        "tier_code": "Tier I"
+      },
+      "matches_golden_tiers": false
+    },
+    "reflex_raw": {
+      "Zahodna Slovenija": {
+        "eligible_k": 322.746,
+        "liability_eur_m": 172.52,
+        "tier_code": "Tier I"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 386.321,
+        "liability_eur_m": 235.964,
+        "tier_code": "Tier III"
+      },
+      "matches_golden_tiers": false
+    },
+    "s1_arm_disc_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 328.435,
+        "liability_eur_m": 211.774,
+        "tier_code": "Tier II"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 309.664,
+        "liability_eur_m": 265.371,
+        "tier_code": "Tier IV"
+      },
+      "matches_golden_tiers": false
+    },
+    "s1_pooled_raw_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 306.372,
+        "liability_eur_m": 197.548,
+        "tier_code": "Tier I"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 316.806,
+        "liability_eur_m": 271.492,
+        "tier_code": "Tier IV"
+      },
+      "matches_golden_tiers": false
+    },
+    "s1_pooled_em_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 218.411,
+        "liability_eur_m": 140.83,
+        "tier_code": "Tier I"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 294.254,
+        "liability_eur_m": 252.165,
+        "tier_code": "Tier III"
+      },
+      "matches_golden_tiers": false
+    },
+    "s2_pilot_cv_ols_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 334.607,
+        "liability_eur_m": 168.685,
+        "tier_code": "Tier I"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 284.389,
+        "liability_eur_m": 154.624,
+        "tier_code": "Tier I"
+      },
+      "matches_golden_tiers": false
+    },
+    "s2_raw_interview_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 334.607,
+        "liability_eur_m": 178.861,
+        "tier_code": "Tier I"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 284.389,
+        "liability_eur_m": 173.704,
+        "tier_code": "Tier I"
+      },
+      "matches_golden_tiers": false
+    },
+    "s2_pooled_mode_g_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 334.607,
+        "liability_eur_m": 192.874,
+        "tier_code": "Tier I"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 284.389,
+        "liability_eur_m": 200.053,
+        "tier_code": "Tier I"
+      },
+      "matches_golden_tiers": false
+    },
+    "s3_nominal_expiry_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 369.902,
+        "liability_eur_m": 238.512,
+        "tier_code": "Tier III"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 210.886,
+        "liability_eur_m": 180.722,
+        "tier_code": "Tier I"
+      },
+      "matches_golden_tiers": false
+    },
+    "s3_pooled_class_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 355.784,
+        "liability_eur_m": 229.408,
+        "tier_code": "Tier II"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 265.584,
+        "liability_eur_m": 227.597,
+        "tier_code": "Tier II"
+      },
+      "matches_golden_tiers": false
+    },
+    "s4_raw_snapshot_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 303.634,
+        "liability_eur_m": 195.782,
+        "tier_code": "Tier I"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 324.709,
+        "liability_eur_m": 278.265,
+        "tier_code": "Tier IV"
+      },
+      "matches_golden_tiers": false
+    },
+    "s4_static_agg_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 302.297,
+        "liability_eur_m": 194.92,
+        "tier_code": "Tier I"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 325.486,
+        "liability_eur_m": 278.93,
+        "tier_code": "Tier IV"
+      },
+      "matches_golden_tiers": false
+    },
+    "s4_water_only": {
+      "Zahodna Slovenija": {
+        "eligible_k": 321.338,
+        "liability_eur_m": 207.197,
+        "tier_code": "Tier II"
+      },
+      "Vzhodna Slovenija": {
+        "eligible_k": 311.808,
+        "liability_eur_m": 267.209,
+        "tier_code": "Tier IV"
+      },
+      "matches_golden_tiers": false
+    }
+  },
+  "step_bands": {
+    "S1": {
+      "Zahodna Slovenija": [
+        92.73,
+        98.46
       ],
-      "Harju Rural": [
-        2.35,
-        2.68
-      ],
-      "Tartu": [
-        9.93,
-        10.55
-      ],
-      "Ida-Viru": [
-        4.16,
-        4.43
-      ],
-      "Parnu": [
-        1.63,
-        1.76
-      ],
-      "Laane-Viru": [
-        0.34,
-        0.95
-      ],
-      "Viljandi": [
-        3.18,
-        3.38
-      ],
-      "Saare": [
-        3.54,
-        3.76
+      "Vzhodna Slovenija": [
+        79.19,
+        84.08
       ]
     },
-    "c2": {
-      "Harju Urban": [
-        5.73,
-        6.09
+    "S2": {
+      "Zahodna Slovenija": [
+        625.45,
+        664.14
       ],
-      "Harju Rural": [
-        5.32,
-        5.65
-      ],
-      "Tartu": [
-        0.45,
-        0.48
-      ],
-      "Ida-Viru": [
-        2.13,
-        2.26
-      ],
-      "Parnu": [
-        5.06,
-        5.37
-      ],
-      "Laane-Viru": [
-        4.79,
-        5.09
-      ],
-      "Viljandi": [
-        0.54,
-        0.59
-      ],
-      "Saare": [
-        2.5,
-        2.65
+      "Vzhodna Slovenija": [
+        831.26,
+        882.67
       ]
     },
-    "c3": {
-      "Harju Urban": [
-        3.19,
-        3.4
+    "S3": {
+      "Zahodna Slovenija": [
+        48.61,
+        51.62
       ],
-      "Harju Rural": [
-        2.78,
-        3.09
-      ],
-      "Tartu": [
-        0.99,
-        1.05
-      ],
-      "Ida-Viru": [
-        1.62,
-        1.77
-      ],
-      "Parnu": [
-        1.45,
-        1.76
-      ],
-      "Laane-Viru": [
-        3.36,
-        3.57
-      ],
-      "Viljandi": [
-        1.21,
-        1.28
-      ],
-      "Saare": [
-        5.07,
-        5.38
+      "Vzhodna Slovenija": [
+        16.53,
+        17.62
       ]
     },
-    "total": {
-      "Harju Urban": [
-        13.29,
-        13.68
+    "S4": {
+      "Zahodna Slovenija": [
+        92.95,
+        98.7
       ],
-      "Harju Rural": [
-        10.66,
-        11.29
-      ],
-      "Tartu": [
-        11.57,
-        11.99
-      ],
-      "Ida-Viru": [
-        8.05,
-        8.32
-      ],
-      "Parnu": [
-        8.23,
-        8.76
-      ],
-      "Laane-Viru": [
-        8.67,
-        9.06
-      ],
-      "Viljandi": [
-        4.99,
-        5.1
-      ],
-      "Saare": [
-        11.26,
-        11.52
+      "Vzhodna Slovenija": [
+        81.42,
+        86.46
       ]
     }
   },
-  "route_summaries": {
-    "golden": {
-      "name": "Golden (Nonlinear Canvass + Additive Crossing + Synoptic Quiet-MAD)",
-      "reenumeration_count": 4,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Harju Rural",
-        "Tartu",
-        "Saare"
-      ],
-      "call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.35,
-          "c2_pct": 5.91,
-          "c3_pct": 3.29,
-          "total_pct": 13.55,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.58,
-          "c2_pct": 5.48,
-          "c3_pct": 2.99,
-          "total_pct": 11.05,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Tartu": {
-          "c1_pct": 10.24,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 11.73,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Ida-Viru": {
-          "c1_pct": 4.29,
-          "c2_pct": 2.2,
-          "c3_pct": 1.67,
-          "total_pct": 8.15,
-          "designation": "Direct Register Publication"
-        },
-        "Parnu": {
-          "c1_pct": 1.68,
-          "c2_pct": 5.22,
-          "c3_pct": 1.6,
-          "total_pct": 8.5,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 0.51,
-          "c2_pct": 4.94,
-          "c3_pct": 3.47,
-          "total_pct": 8.92,
-          "designation": "Direct Register Publication"
-        },
-        "Viljandi": {
-          "c1_pct": 3.28,
-          "c2_pct": 0.57,
-          "c3_pct": 1.24,
-          "total_pct": 5.1,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.65,
-          "c2_pct": 2.57,
-          "c3_pct": 5.23,
-          "total_pct": 11.45,
-          "designation": "Mandatory Field Re-Enumeration"
-        }
-      }
-    },
-    "reflex": {
-      "name": "Reflex (County Mean + Smooth V No Cap + Formal Bulletins)",
-      "reenumeration_count": 3,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Ida-Viru",
-        "Laane-Viru"
-      ],
-      "call": "ReEnum:[Harju Urban,Ida-Viru,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Parnu,Viljandi,Saare]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 3.9,
-          "c2_pct": 4.88,
-          "c3_pct": 4.07,
-          "total_pct": 12.85,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 3.86,
-          "c2_pct": 0.62,
-          "c3_pct": 3.09,
-          "total_pct": 7.57,
-          "designation": "Direct Register Publication"
-        },
-        "Tartu": {
-          "c1_pct": 5.41,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 6.9,
-          "designation": "Direct Register Publication"
-        },
-        "Ida-Viru": {
-          "c1_pct": 3.95,
-          "c2_pct": 2.27,
-          "c3_pct": 5.2,
-          "total_pct": 11.42,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Parnu": {
-          "c1_pct": 4.0,
-          "c2_pct": 3.38,
-          "c3_pct": 1.45,
-          "total_pct": 8.84,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 3.97,
-          "c2_pct": 4.82,
-          "c3_pct": 2.69,
-          "total_pct": 11.47,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Viljandi": {
-          "c1_pct": 3.83,
-          "c2_pct": 0.59,
-          "c3_pct": 1.24,
-          "total_pct": 5.67,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 4.47,
-          "c2_pct": 2.42,
-          "c3_pct": 1.74,
-          "total_pct": 8.63,
-          "designation": "Direct Register Publication"
-        }
-      }
-    },
-    "rigorous_ml": {
-      "name": "Rigorous ML (Pooled Linear Ramp + Poisson Log-Link + Formal Bulletins)",
-      "reenumeration_count": 4,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Ida-Viru",
-        "Parnu",
-        "Laane-Viru"
-      ],
-      "call": "ReEnum:[Harju Urban,Ida-Viru,Parnu,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Viljandi,Saare]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.06,
-          "c2_pct": 6.1,
-          "c3_pct": 4.07,
-          "total_pct": 14.24,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.97,
-          "c2_pct": 3.87,
-          "c3_pct": 3.09,
-          "total_pct": 9.92,
-          "designation": "Direct Register Publication"
-        },
-        "Tartu": {
-          "c1_pct": 7.8,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 9.3,
-          "designation": "Direct Register Publication"
-        },
-        "Ida-Viru": {
-          "c1_pct": 3.71,
-          "c2_pct": 2.2,
-          "c3_pct": 5.2,
-          "total_pct": 11.11,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Parnu": {
-          "c1_pct": 2.87,
-          "c2_pct": 6.09,
-          "c3_pct": 1.45,
-          "total_pct": 10.42,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Laane-Viru": {
-          "c1_pct": 2.77,
-          "c2_pct": 4.95,
-          "c3_pct": 2.69,
-          "total_pct": 10.41,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Viljandi": {
-          "c1_pct": 3.3,
-          "c2_pct": 0.58,
-          "c3_pct": 1.24,
-          "total_pct": 5.12,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.72,
-          "c2_pct": 2.55,
-          "c3_pct": 1.74,
-          "total_pct": 8.01,
-          "designation": "Direct Register Publication"
-        }
-      }
-    },
-    "drop_s1_mean": {
-      "name": "Drop Step 1 (County Mean)",
-      "reenumeration_count": 5,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Harju Rural",
-        "Parnu",
-        "Laane-Viru",
-        "Saare"
-      ],
-      "call": "ReEnum:[Harju Urban,Harju Rural,Parnu,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Viljandi]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 3.9,
-          "c2_pct": 5.91,
-          "c3_pct": 3.29,
-          "total_pct": 13.1,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 3.86,
-          "c2_pct": 5.48,
-          "c3_pct": 2.99,
-          "total_pct": 12.33,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Tartu": {
-          "c1_pct": 5.41,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 6.9,
-          "designation": "Direct Register Publication"
-        },
-        "Ida-Viru": {
-          "c1_pct": 3.95,
-          "c2_pct": 2.2,
-          "c3_pct": 1.67,
-          "total_pct": 7.81,
-          "designation": "Direct Register Publication"
-        },
-        "Parnu": {
-          "c1_pct": 4.0,
-          "c2_pct": 5.22,
-          "c3_pct": 1.6,
-          "total_pct": 10.82,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Laane-Viru": {
-          "c1_pct": 3.97,
-          "c2_pct": 4.94,
-          "c3_pct": 3.47,
-          "total_pct": 12.38,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Viljandi": {
-          "c1_pct": 3.83,
-          "c2_pct": 0.57,
-          "c3_pct": 1.24,
-          "total_pct": 5.65,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 4.47,
-          "c2_pct": 2.57,
-          "c3_pct": 5.23,
-          "total_pct": 12.27,
-          "designation": "Mandatory Field Re-Enumeration"
-        }
-      }
-    },
-    "drop_s1_lin_pool": {
-      "name": "Drop Step 1 (Linear OLS Pooled Floor)",
-      "reenumeration_count": 4,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Harju Rural",
-        "Laane-Viru",
-        "Saare"
-      ],
-      "call": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.06,
-          "c2_pct": 5.91,
-          "c3_pct": 3.29,
-          "total_pct": 13.26,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.97,
-          "c2_pct": 5.48,
-          "c3_pct": 2.99,
-          "total_pct": 11.44,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Tartu": {
-          "c1_pct": 7.8,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 9.29,
-          "designation": "Direct Register Publication"
-        },
-        "Ida-Viru": {
-          "c1_pct": 3.71,
-          "c2_pct": 2.2,
-          "c3_pct": 1.67,
-          "total_pct": 7.57,
-          "designation": "Direct Register Publication"
-        },
-        "Parnu": {
-          "c1_pct": 2.87,
-          "c2_pct": 5.22,
-          "c3_pct": 1.6,
-          "total_pct": 9.69,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 2.77,
-          "c2_pct": 4.94,
-          "c3_pct": 3.47,
-          "total_pct": 11.18,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Viljandi": {
-          "c1_pct": 3.3,
-          "c2_pct": 0.57,
-          "c3_pct": 1.24,
-          "total_pct": 5.11,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.72,
-          "c2_pct": 2.57,
-          "c3_pct": 5.23,
-          "total_pct": 11.52,
-          "designation": "Mandatory Field Re-Enumeration"
-        }
-      }
-    },
-    "drop_s1_lin_unpool": {
-      "name": "One-Fact S1 (Linear OLS Unpooled)",
-      "reenumeration_count": 4,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Harju Rural",
-        "Laane-Viru",
-        "Saare"
-      ],
-      "call": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.01,
-          "c2_pct": 5.91,
-          "c3_pct": 3.29,
-          "total_pct": 13.21,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.97,
-          "c2_pct": 5.48,
-          "c3_pct": 2.99,
-          "total_pct": 11.44,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Tartu": {
-          "c1_pct": 7.88,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 9.37,
-          "designation": "Direct Register Publication"
-        },
-        "Ida-Viru": {
-          "c1_pct": 3.75,
-          "c2_pct": 2.2,
-          "c3_pct": 1.67,
-          "total_pct": 7.61,
-          "designation": "Direct Register Publication"
-        },
-        "Parnu": {
-          "c1_pct": 2.9,
-          "c2_pct": 5.22,
-          "c3_pct": 1.6,
-          "total_pct": 9.72,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 2.64,
-          "c2_pct": 4.94,
-          "c3_pct": 3.47,
-          "total_pct": 11.05,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Viljandi": {
-          "c1_pct": 3.31,
-          "c2_pct": 0.57,
-          "c3_pct": 1.24,
-          "total_pct": 5.12,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.78,
-          "c2_pct": 2.57,
-          "c3_pct": 5.23,
-          "total_pct": 11.58,
-          "designation": "Mandatory Field Re-Enumeration"
-        }
-      }
-    },
-    "drop_s2_smooth": {
-      "name": "Drop Step 2 (Smooth V No Cap)",
-      "reenumeration_count": 3,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Tartu",
-        "Saare"
-      ],
-      "call": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.35,
-          "c2_pct": 4.88,
-          "c3_pct": 3.29,
-          "total_pct": 12.52,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.58,
-          "c2_pct": 0.62,
-          "c3_pct": 2.99,
-          "total_pct": 6.19,
-          "designation": "Direct Register Publication"
-        },
-        "Tartu": {
-          "c1_pct": 10.24,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 11.73,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Ida-Viru": {
-          "c1_pct": 4.29,
-          "c2_pct": 2.27,
-          "c3_pct": 1.67,
-          "total_pct": 8.23,
-          "designation": "Direct Register Publication"
-        },
-        "Parnu": {
-          "c1_pct": 1.68,
-          "c2_pct": 3.38,
-          "c3_pct": 1.6,
-          "total_pct": 6.67,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 0.51,
-          "c2_pct": 4.82,
-          "c3_pct": 3.47,
-          "total_pct": 8.8,
-          "designation": "Direct Register Publication"
-        },
-        "Viljandi": {
-          "c1_pct": 3.28,
-          "c2_pct": 0.59,
-          "c3_pct": 1.24,
-          "total_pct": 5.12,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.65,
-          "c2_pct": 2.42,
-          "c3_pct": 5.23,
-          "total_pct": 11.29,
-          "designation": "Mandatory Field Re-Enumeration"
-        }
-      }
-    },
-    "drop_s2_gbdt": {
-      "name": "Drop Step 2 (GBDT No Cap)",
-      "reenumeration_count": 3,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Tartu",
-        "Saare"
-      ],
-      "call": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.35,
-          "c2_pct": 4.91,
-          "c3_pct": 3.29,
-          "total_pct": 12.55,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.58,
-          "c2_pct": 0.61,
-          "c3_pct": 2.99,
-          "total_pct": 6.18,
-          "designation": "Direct Register Publication"
-        },
-        "Tartu": {
-          "c1_pct": 10.24,
-          "c2_pct": 0.48,
-          "c3_pct": 1.02,
-          "total_pct": 11.74,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Ida-Viru": {
-          "c1_pct": 4.29,
-          "c2_pct": 2.32,
-          "c3_pct": 1.67,
-          "total_pct": 8.27,
-          "designation": "Direct Register Publication"
-        },
-        "Parnu": {
-          "c1_pct": 1.68,
-          "c2_pct": 3.4,
-          "c3_pct": 1.6,
-          "total_pct": 6.69,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 0.51,
-          "c2_pct": 4.8,
-          "c3_pct": 3.47,
-          "total_pct": 8.78,
-          "designation": "Direct Register Publication"
-        },
-        "Viljandi": {
-          "c1_pct": 3.28,
-          "c2_pct": 0.6,
-          "c3_pct": 1.24,
-          "total_pct": 5.13,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.65,
-          "c2_pct": 2.44,
-          "c3_pct": 5.23,
-          "total_pct": 11.32,
-          "designation": "Mandatory Field Re-Enumeration"
-        }
-      }
-    },
-    "drop_s2_poisson": {
-      "name": "Drop Step 2 (Poisson Log-Link Crossing)",
-      "reenumeration_count": 3,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Tartu",
-        "Saare"
-      ],
-      "call": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.35,
-          "c2_pct": 6.1,
-          "c3_pct": 3.29,
-          "total_pct": 13.74,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.58,
-          "c2_pct": 3.87,
-          "c3_pct": 2.99,
-          "total_pct": 9.44,
-          "designation": "Direct Register Publication"
-        },
-        "Tartu": {
-          "c1_pct": 10.24,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 11.73,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Ida-Viru": {
-          "c1_pct": 4.29,
-          "c2_pct": 2.2,
-          "c3_pct": 1.67,
-          "total_pct": 8.15,
-          "designation": "Direct Register Publication"
-        },
-        "Parnu": {
-          "c1_pct": 1.68,
-          "c2_pct": 6.09,
-          "c3_pct": 1.6,
-          "total_pct": 9.38,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 0.51,
-          "c2_pct": 4.95,
-          "c3_pct": 3.47,
-          "total_pct": 8.93,
-          "designation": "Direct Register Publication"
-        },
-        "Viljandi": {
-          "c1_pct": 3.28,
-          "c2_pct": 0.58,
-          "c3_pct": 1.24,
-          "total_pct": 5.1,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.65,
-          "c2_pct": 2.55,
-          "c3_pct": 5.23,
-          "total_pct": 11.43,
-          "designation": "Mandatory Field Re-Enumeration"
-        }
-      }
-    },
-    "drop_s2_log_ols": {
-      "name": "One-Fact S2 (Log-OLS Crossing)",
-      "reenumeration_count": 5,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Tartu",
-        "Parnu",
-        "Laane-Viru",
-        "Saare"
-      ],
-      "call": "ReEnum:[Harju Urban,Tartu,Parnu,Laane-Viru,Saare]|DirectPub:[Harju Rural,Ida-Viru,Viljandi]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.35,
-          "c2_pct": 10.84,
-          "c3_pct": 3.29,
-          "total_pct": 18.48,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.58,
-          "c2_pct": 3.02,
-          "c3_pct": 2.99,
-          "total_pct": 8.59,
-          "designation": "Direct Register Publication"
-        },
-        "Tartu": {
-          "c1_pct": 10.24,
-          "c2_pct": 0.35,
-          "c3_pct": 1.02,
-          "total_pct": 11.61,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Ida-Viru": {
-          "c1_pct": 4.29,
-          "c2_pct": 2.76,
-          "c3_pct": 1.67,
-          "total_pct": 8.71,
-          "designation": "Direct Register Publication"
-        },
-        "Parnu": {
-          "c1_pct": 1.68,
-          "c2_pct": 11.67,
-          "c3_pct": 1.6,
-          "total_pct": 14.95,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Laane-Viru": {
-          "c1_pct": 0.51,
-          "c2_pct": 8.08,
-          "c3_pct": 3.47,
-          "total_pct": 12.07,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Viljandi": {
-          "c1_pct": 3.28,
-          "c2_pct": 0.44,
-          "c3_pct": 1.24,
-          "total_pct": 4.96,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.65,
-          "c2_pct": 3.27,
-          "c3_pct": 5.23,
-          "total_pct": 12.14,
-          "designation": "Mandatory Field Re-Enumeration"
-        }
-      }
-    },
-    "drop_s3_bulletins": {
-      "name": "Drop Step 3 (Formal Incident Bulletins)",
-      "reenumeration_count": 4,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Harju Rural",
-        "Tartu",
-        "Ida-Viru"
-      ],
-      "call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.35,
-          "c2_pct": 5.91,
-          "c3_pct": 4.07,
-          "total_pct": 14.33,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.58,
-          "c2_pct": 5.48,
-          "c3_pct": 3.09,
-          "total_pct": 11.15,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Tartu": {
-          "c1_pct": 10.24,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 11.73,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Ida-Viru": {
-          "c1_pct": 4.29,
-          "c2_pct": 2.2,
-          "c3_pct": 5.2,
-          "total_pct": 11.68,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Parnu": {
-          "c1_pct": 1.68,
-          "c2_pct": 5.22,
-          "c3_pct": 1.45,
-          "total_pct": 8.35,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 0.51,
-          "c2_pct": 4.94,
-          "c3_pct": 2.69,
-          "total_pct": 8.14,
-          "designation": "Direct Register Publication"
-        },
-        "Viljandi": {
-          "c1_pct": 3.28,
-          "c2_pct": 0.57,
-          "c3_pct": 1.24,
-          "total_pct": 5.1,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.65,
-          "c2_pct": 2.57,
-          "c3_pct": 1.74,
-          "total_pct": 7.97,
-          "designation": "Direct Register Publication"
-        }
-      }
-    },
-    "drop_s3_peak_unstd": {
-      "name": "Drop Step 3 (Unstandardized Peak Residual)",
-      "reenumeration_count": 4,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Harju Rural",
-        "Tartu",
-        "Ida-Viru"
-      ],
-      "call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.35,
-          "c2_pct": 5.91,
-          "c3_pct": 4.07,
-          "total_pct": 14.33,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.58,
-          "c2_pct": 5.48,
-          "c3_pct": 3.09,
-          "total_pct": 11.15,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Tartu": {
-          "c1_pct": 10.24,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 11.73,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Ida-Viru": {
-          "c1_pct": 4.29,
-          "c2_pct": 2.2,
-          "c3_pct": 5.2,
-          "total_pct": 11.68,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Parnu": {
-          "c1_pct": 1.68,
-          "c2_pct": 5.22,
-          "c3_pct": 1.45,
-          "total_pct": 8.35,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 0.51,
-          "c2_pct": 4.94,
-          "c3_pct": 2.69,
-          "total_pct": 8.14,
-          "designation": "Direct Register Publication"
-        },
-        "Viljandi": {
-          "c1_pct": 3.28,
-          "c2_pct": 0.57,
-          "c3_pct": 1.24,
-          "total_pct": 5.1,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.65,
-          "c2_pct": 2.57,
-          "c3_pct": 1.74,
-          "total_pct": 7.97,
-          "designation": "Direct Register Publication"
-        }
-      }
-    },
-    "drop_s3_raw15": {
-      "name": "One-Fact S3 (Synoptic-Stripped Raw 15/10k)",
-      "reenumeration_count": 4,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Harju Rural",
-        "Tartu",
-        "Ida-Viru"
-      ],
-      "call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.35,
-          "c2_pct": 5.91,
-          "c3_pct": 4.07,
-          "total_pct": 14.33,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.58,
-          "c2_pct": 5.48,
-          "c3_pct": 3.09,
-          "total_pct": 11.15,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Tartu": {
-          "c1_pct": 10.24,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 11.73,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Ida-Viru": {
-          "c1_pct": 4.29,
-          "c2_pct": 2.2,
-          "c3_pct": 5.2,
-          "total_pct": 11.68,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Parnu": {
-          "c1_pct": 1.68,
-          "c2_pct": 5.22,
-          "c3_pct": 1.45,
-          "total_pct": 8.35,
-          "designation": "Direct Register Publication"
-        },
-        "Laane-Viru": {
-          "c1_pct": 0.51,
-          "c2_pct": 4.94,
-          "c3_pct": 2.69,
-          "total_pct": 8.14,
-          "designation": "Direct Register Publication"
-        },
-        "Viljandi": {
-          "c1_pct": 3.28,
-          "c2_pct": 0.57,
-          "c3_pct": 1.24,
-          "total_pct": 5.1,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.65,
-          "c2_pct": 2.57,
-          "c3_pct": 1.74,
-          "total_pct": 7.97,
-          "designation": "Direct Register Publication"
-        }
-      }
-    },
-    "drop_s1_s2": {
-      "name": "Drop Steps 1 & 2 (Pooled Linear + Poisson Log-Link)",
-      "reenumeration_count": 4,
-      "reenumeration_counties": [
-        "Harju Urban",
-        "Parnu",
-        "Laane-Viru",
-        "Saare"
-      ],
-      "call": "ReEnum:[Harju Urban,Parnu,Laane-Viru,Saare]|DirectPub:[Harju Rural,Tartu,Ida-Viru,Viljandi]",
-      "counties": {
-        "Harju Urban": {
-          "c1_pct": 4.06,
-          "c2_pct": 6.1,
-          "c3_pct": 3.29,
-          "total_pct": 13.46,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Harju Rural": {
-          "c1_pct": 2.97,
-          "c2_pct": 3.87,
-          "c3_pct": 2.99,
-          "total_pct": 9.82,
-          "designation": "Direct Register Publication"
-        },
-        "Tartu": {
-          "c1_pct": 7.8,
-          "c2_pct": 0.47,
-          "c3_pct": 1.02,
-          "total_pct": 9.3,
-          "designation": "Direct Register Publication"
-        },
-        "Ida-Viru": {
-          "c1_pct": 3.71,
-          "c2_pct": 2.2,
-          "c3_pct": 1.67,
-          "total_pct": 7.58,
-          "designation": "Direct Register Publication"
-        },
-        "Parnu": {
-          "c1_pct": 2.87,
-          "c2_pct": 6.09,
-          "c3_pct": 1.6,
-          "total_pct": 10.57,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Laane-Viru": {
-          "c1_pct": 2.77,
-          "c2_pct": 4.95,
-          "c3_pct": 3.47,
-          "total_pct": 11.19,
-          "designation": "Mandatory Field Re-Enumeration"
-        },
-        "Viljandi": {
-          "c1_pct": 3.3,
-          "c2_pct": 0.58,
-          "c3_pct": 1.24,
-          "total_pct": 5.12,
-          "designation": "Direct Register Publication"
-        },
-        "Saare": {
-          "c1_pct": 3.72,
-          "c2_pct": 2.55,
-          "c3_pct": 5.23,
-          "total_pct": 11.5,
-          "designation": "Mandatory Field Re-Enumeration"
-        }
-      }
-    }
+  "r1_conformed_archives": {
+    "frame_total_k": 860.0,
+    "s1_audits_dedup": 48000,
+    "s1_signs_dedup": 100000,
+    "s2_interviews_dedup": 28000,
+    "s3_permits_total": 31850,
+    "s4_postings_dedup": 160000
   },
-  "r1_conformed_spine": {
-    "active_dwellings_total_k": 584.0,
-    "s1_dedup_rows": 24000,
-    "s2_dedup_rows": 48000,
-    "s3_dedup_rows": 73000
+  "r2_primary_share_pct": {
+    "Zahodna Slovenija": 95.59,
+    "Vzhodna Slovenija": 81.63
   },
-  "r2_step1_c1": {
-    "Tartu": 10.24,
-    "Laane-Viru": 0.51
+  "r3_entitlement_eur": {
+    "Zahodna Slovenija": 644.8,
+    "Vzhodna Slovenija": 856.97
   },
-  "r3_step2_c2": {
-    "Harju Rural": 5.48,
-    "Parnu": 5.22
+  "r4_permit_lapse_k": {
+    "Zahodna Slovenija": 50.12,
+    "Vzhodna Slovenija": 17.11
   },
-  "r4_step3_c3": {
-    "Saare": 5.23,
-    "Ida-Viru": 1.67
+  "r5_active_occupancy_pct": {
+    "Zahodna Slovenija": 95.82,
+    "Vzhodna Slovenija": 83.94
   },
-  "r5_falsification": {
-    "f1_q2_min_abs_t": 10.5,
-    "f2_log_ratio_collapse_x": 3.23,
-    "f3_ccf_asym": 0.503
+  "r6_empirical_verifications": {
+    "s1_arm_rotation_deg": 51.53,
+    "s2_outer_bias_gap_eur": 120.83,
+    "s3_cohort_mae_gap_k": 11.59,
+    "s4_rebuilt_logloss_gain": 0.01281
   },
-  "r6_certification_call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
+  "r7_ceiling_tier_call": "Zahodna:Tier II|Vzhodna:Tier III",
+  "national_weighted_primary_pct": 88.45,
+  "national_weighted_occupancy_pct": 89.74,
+  "national_permit_lapse_k": 67.23,
+  "national_weighted_entitlement_eur": 742.27,
   "constants": {
-    "ceiling_pct": 10.0,
-    "seed": 7409,
-    "county_count": 8,
-    "municipality_count": 96,
-    "tax_district_count": 120,
-    "registry_district_count": 40,
-    "s3_archive_years": 5,
-    "s3_archive_days": 1825,
-    "s3_alert_threshold_10k": 15.0,
+    "seed": 8317,
+    "treasury_count": 2,
+    "municipality_count": 16,
+    "ceiling_tier_bounds_eur_m": [
+      205.0,
+      230.0,
+      255.0
+    ],
+    "permit_households_per_record": 15,
+    "permit_row_weight_k": 0.015,
+    "archive_years": [
+      2024,
+      2025,
+      2026
+    ],
+    "pct_scale": 100,
+    "eur_m_scale": 1000,
+    "s4_audits_2025_rows": 16000,
+    "s4_target_2026_rows": 24000,
+    "s1_digital_pct_2026": {
+      "Zahodna Slovenija": 90.1,
+      "Vzhodna Slovenija": 17.9
+    },
+    "s2_cati_pct_2026": {
+      "Zahodna Slovenija": 82.0,
+      "Vzhodna Slovenija": 82.6
+    },
+    "s3_h_early_std_pct": 3.334,
+    "s3_h_early_blue_pct": 0.202,
+    "s3_p_lapse_std_pct": 63.02,
+    "s3_p_lapse_blue_pct": 9.23,
+    "s3_p_grace_std_pct": 5.1,
+    "s3_p_grace_blue_pct": 86.7,
     "step_variants_each": 12,
-    "total_step_variants": 36,
-    "cartesian_combos": 1728,
-    "attacks_stumped": 25,
+    "total_step_variants": 48,
+    "total_combinations": 20736,
+    "tier_flips": 0,
+    "min_margin_eur_m": 3.8034,
     "v6_reflex_score": 10,
     "v6_rigorous_score": 10,
-    "v6_two_lost_score": 35,
-    "v6_one_lost_score": 60,
-    "reenumeration_count": 4,
-    "direct_publication_count": 4,
-    "z_thresh_gold": 4.5,
-    "lookback_days_gold": 5
+    "v6_two_lost_score": 45,
+    "v6_one_lost_score": 62
   }
 }

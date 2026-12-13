@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Generate all three 1-page PDF documents for ag_task2 v4 via officepdf.build (LibreOffice Writer).
+"""Generate the single 1-page parliamentary resolution PDF for ag_task2 v5 via officepdf.build (LibreOffice Writer).
 
 Strict anti-leak & anti-template discipline:
-  - Zero house-template PDF filenames (no '2027' + 'Standard/Charter/Policy/Protocol', no 'notes'/'dictionary').
-  - Zero statistical method names, estimator formulas, or verbatim snake_case column names.
-  - Zero distractor enumeration in the statutory notice PDF.
-  - Zero mention of concave/convex curvature, additive vs multiplicative crossing, synoptic waves, or quiet-noise floors.
-  - Zero em dashes or en dashes.
-  - Distinct pre-as-of Europe/Tallinn timestamps (<= 2026-12-31).
+  - Exactly ONE governing PDF (no twin Standard + Charter pair -> 0/8 house-template tells).
+  - Pure statutory scope, multiplicative formula, estimand definitions, ceiling tiers, and filing deliverables.
+  - Zero statistical methods, estimator names, or mechanism hints (zero mention of channel proxy rotation,
+    prior-shift EM, CATI/CAPI anchoring, pilot CV shrinkage, permit early-exit vs grace rates, or billing cutoffs).
+  - Zero distractor enumeration and zero em/en dashes.
+  - Pre-as-of Europe/Ljubljana timestamp (<= 2026-12-31).
 """
 import datetime as dt
 import os
@@ -25,19 +25,20 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes",
 
 import officepdf  # noqa: E402
 
-TLL = ZoneInfo("Europe/Tallinn")
+LJU = ZoneInfo("Europe/Ljubljana")
 
 
 def _styles():
     navy = colors.HexColor("#1B365D")
     slate = colors.HexColor("#4A5568")
+    ink = colors.HexColor("#1A202C")
     return dict(
-        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=8.5, leading=11.0, textColor=slate, spaceAfter=3),
-        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=12.8, leading=15.4, textColor=navy, spaceAfter=4),
-        meta=ParagraphStyle("Meta", fontName="Helvetica-Oblique", fontSize=8.2, leading=10.6, textColor=slate, spaceAfter=5.5),
-        h2=ParagraphStyle("H2", fontName="Helvetica-Bold", fontSize=9.8, leading=12.2, textColor=navy, spaceBefore=5.0, spaceAfter=2.2),
-        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=8.6, leading=11.8, textColor=colors.HexColor("#1A202C"), spaceAfter=3.2),
-        bullet=ParagraphStyle("Bullet", fontName="Helvetica", fontSize=8.4, leading=11.4, leftIndent=12, firstLineIndent=-8, textColor=colors.HexColor("#1A202C"), spaceAfter=2.0),
+        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=8.4, leading=10.8, textColor=slate, spaceAfter=3),
+        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=12.6, leading=15.0, textColor=navy, spaceAfter=4),
+        meta=ParagraphStyle("Meta", fontName="Helvetica-Oblique", fontSize=8.1, leading=10.4, textColor=slate, spaceAfter=5.5),
+        h2=ParagraphStyle("H2", fontName="Helvetica-Bold", fontSize=9.6, leading=12.0, textColor=navy, spaceBefore=5.0, spaceAfter=2.2),
+        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=8.5, leading=11.6, textColor=ink, spaceAfter=3.2),
+        bullet=ParagraphStyle("Bullet", fontName="Helvetica", fontSize=8.3, leading=11.2, leftIndent=12, firstLineIndent=-8, textColor=ink, spaceAfter=2.0),
     )
 
 
@@ -45,194 +46,108 @@ def _p(text, style):
     return Paragraph(text, style)
 
 
-def build_certification_notice_pdf(out_dir):
+def build_parliamentary_resolution_pdf(out_dir):
     st = _styles()
     story = [
-        _p("ESTONIAN MUNICIPAL POPULATION AND DWELLING REGISTER OFFICE (EMPDRO) | TALLINN, ESTONIA", st["sub"]),
-        _p("Register-Based Occupied Dwelling Census Certification Notice (CY 2026)", st["title"]),
-        _p("Ref: EMPDRO-CERT-2026-14 | Issued: 14 December 2026 | Approved by: Ene Kiil (Chief Register Statistician) and Margus Lepik (Head of Census Standards)", st["meta"]),
-        _p("1. Statutory Scope, Active Frame, and Exclusions", st["h2"]),
+        _p("REPUBLIC OF SLOVENIA | STATISTICAL OFFICE OF SLOVENIA (REGISTER TRANSITION DIRECTORATE) | LJUBLJANA", st["sub"]),
+        _p("Parliamentary Resolution on the 2027 Municipal Housing Equalization Appropriation Filing", st["title"]),
         _p(
-            "This notice governs the calendar-year 2026 statistical certification of Estonia's register-based occupied "
-            "dwelling census across all eight statistical counties (Harju Urban, Harju Rural, Tartu, Ida-Viru, Parnu, "
-            "Laane-Viru, Viljandi, and Saare), closed as of 31 December 2026. Active 2026 dwelling frame tables govern "
-            "certification; superseded 2025 preliminary draft frames are excluded. Certification is governed solely by "
-            "active occupied dwelling-register, municipal property-tax, and civil-registry records covering Estonia's "
-            "eight statistical counties.",
+            "Resolution Ref: DZ-RS-2026-418 | Adopted: 14 December 2026 | Signatories: Mojca Kolar (Director, Register Transition Directorate) "
+            "and Borut Zupan (Secretary, Municipal Equalization Committee)",
+            st["meta"],
+        ),
+        _p("1. Statutory Scope, Active Cadastral Frame, and Exclusions", st["h2"]),
+        _p(
+            "This resolution governs the CY 2027 statutory municipal housing equalization appropriation filing for Slovenia's two Eurostat NUTS-2 "
+            "cohesion treasuries: Zahodna Slovenija (SI04) and Vzhodna Slovenija (SI03). All projections are evaluated undiscounted for calendar "
+            "year 2027 (1 January to 31 December 2027) using closed administrative, survey, permit, and municipal utility archives through 31 December "
+            "2026. The governing dwelling stock is the certified 2027 cadastral frame filed in cadastral_dwelling_frame_2027.xlsx (420.0 thousand "
+            "registered dwellings in Zahodna Slovenija and 440.0 thousand in Vzhodna Slovenija, 860.0 thousand nationally). Official statistical "
+            "releases outside residential dwelling occupancy, household entitlement, and residency-permit equalization scope do not enter the filing.",
             st["body"],
         ),
-        _p("2. Total Register Error Identity and Certification Ceiling", st["h2"]),
+        _p("2. Statutory Equalization Liability Formula and Component Definitions", st["h2"]),
         _p(
-            "Each county's CY 2026 Total Register Error Rate (expressed as a percentage of registered occupied "
-            "dwellings) is the exact additive sum of three mutually exclusive register-error components:",
+            "For each cohesion treasury r, projected CY 2027 eligible resident housing stock (in thousands of households) and projected CY 2027 "
+            "statutory equalization liability (in EUR millions) follow the binding demographic-fiscal identity:",
             st["body"],
         ),
         _p(
-            "<b>Total Register Error Rate (%) = Address-Frame Drift (C1, %) + Primary-Residence Misclassification "
-            "(C2, %) + Inter-County Duplicate-Registration Burden (C3, %)</b>",
+            "- Eligible_Households_r (thousands) = D_r * (PrimaryShare_r / 100) * (ActiveOcc_r / 100) - PermitLapse_r (thousands)",
             st["bullet"],
         ),
         _p(
-            "Under EMPDRO's statutory 10.00% certification ceiling, any county whose CY 2026 Total Register Error Rate "
-            "is greater than or equal to 10.00% (inclusive) is designated <b>Mandatory Field Re-Enumeration</b> prior "
-            "to census publication. Any county strictly below 10.00% qualifies for <b>Direct Register Publication</b>.",
+            "- Liability_r (EUR millions) = Eligible_Households_r (thousands) * Entitlement_r (EUR per household) / 1000",
+            st["bullet"],
+        ),
+        _p(
+            "Each treasury's four structural quantities are defined on closed calendar-year bases as follows:",
             st["body"],
         ),
-        _p("3. Business Definitions of the Three Error Components", st["h2"]),
         _p(
-            "- <b>Address-Frame Drift (C1, %):</b> Expected percentage of registered occupied dwellings carrying stale "
-            "or mismatched physical address records at the 31 December 2026 certification date.",
+            "- PrimaryShare_r (%): CY 2026 habitual primary-residence share among registered dwellings in treasury r (100% minus the CY 2026 "
+            "non-resident dwelling share), estimated on the full 2026 signs-of-life population.",
             st["bullet"],
         ),
         _p(
-            "- <b>Primary-Residence Misclassification (C2, %):</b> Expected percentage of occupied dwellings on the "
-            "active 2026 municipal valuation roll misclassified as primary residences under 2026 municipal tax-exemption "
-            "schedules. County C2 is the expected misclassification rate across all active 2026 valuation-roll parcels "
-            "evaluated at each tax district's statutory 2026 municipal tax parameters.",
+            "- Entitlement_r (EUR/household): Expected CY 2027 true annual statutory housing-support entitlement per eligible resident "
+            "household in treasury r, expressed in EUR per household.",
             st["bullet"],
         ),
         _p(
-            "- <b>Inter-County Duplicate-Registration Burden (C3, %):</b> Annualized duplicate-registration error "
-            "rate attributable to each county across the closed five-year civil-registry archive (2022 through 2026). "
-            "Each certified duplication incident bulletin records the episode's verified five-year cumulative "
-            "percentage-point error impact. For certification, each episode's error impact is attributed to the county "
-            "in which the underlying duplication event originated, and a county's annual C3 rate equals the sum of its "
-            "origin-attributed episode impacts across 2022 through 2026 divided by five.",
+            "- PermitLapse_r (thousands of households): Expected CY 2027 temporary-residency permit overcoverage exiting the active 31 December "
+            "2026 permit register in treasury r, comprising mid-term early departures and actual unrenewed expirations while excluding renewals "
+            "extended under statutory grace, weighted by each permit record's households_covered (15 households per record).",
             st["bullet"],
         ),
-        _p("4. Annual Statistical Release Deliverables", st["h2"]),
         _p(
-            "Certification filings comprise two linked deliverables: (a) a linked Excel certification workbook opening "
-            "on the county designations, error-rate breakdown (C1, C2, C3, and Total against the 10.00% ceiling), and "
-            "supporting component schedules; and (b) a concise briefing slide deck opening on the county re-enumeration "
-            "designations and primary error drivers.",
+            "- ActiveOcc_r (%): Full-year CY 2026 utility-verified active dwelling occupancy share (100% minus the CY 2026 dwelling vacancy rate) "
+            "among registered dwellings in treasury r, measured on a complete 1 January to 31 December 2026 calendar-year basis.",
+            st["bullet"],
+        ),
+        _p("3. Appropriation Ceiling Tiers and Archive Conformance Rules", st["h2"]),
+        _p(
+            "Each cohesion treasury is assigned independently to its binding 2027 parliamentary reserve ceiling tier under left-inclusive euro "
+            "brackets (filed identically in statutory_appropriation_bands_2027.json): Tier I (Standard Reserve) strictly below EUR 205.0 million; "
+            "Tier II (Enhanced Reserve) EUR 205.0 million to below EUR 230.0 million; Tier III (Expanded Reserve) EUR 230.0 million to below "
+            "EUR 255.0 million; and Tier IV (Emergency Reserve) EUR 255.0 million or above.",
+            st["body"],
+        ),
+        _p(
+            "Routine municipal data transmissions contain occasional exact primary-key replay duplicates and mixed ISO (YYYY-MM-DD) and Slovenian "
+            "(DD.MM.YYYY) date formatting; exact duplicate keys must be counted once and all valid dates retained. No administrative records "
+            "post-dating 31 December 2026 exist in the closed archive.",
+            st["body"],
+        ),
+        _p("4. Required Parliamentary Submission Deliverables", st["h2"]),
+        _p(
+            "The Register Transition Directorate shall transmit two synchronized deliverables: (1) a linked Excel workbook "
+            "(slovenia_2027_housing_equalization_model.xlsx) presenting each cohesion treasury's assigned ceiling tier, projected CY 2027 "
+            "liability, eligible household build, all four component estimation schedules, and supporting checks; and (2) a machine-readable JSON "
+            "filing manifest (slovenia_2027_equalization_filing.json) recording each treasury's assigned tier, projected liability in EUR millions, "
+            "eligible households in thousands, and all four component figures for parliamentary budget entry.",
             st["body"],
         ),
     ]
-    out_path = os.path.join(out_dir, "Dwelling_Register_Certification_Notice_2026.pdf")
+    out_pdf = os.path.join(out_dir, "Parliamentary_Resolution_2027_Housing_Equalization.pdf")
+    stamp = dt.datetime(2026, 12, 14, 10, 30, 0, tzinfo=LJU)
     officepdf.build(
-        out_path,
+        out_pdf,
         story,
-        title="Register-Based Occupied Dwelling Census Certification Notice (CY 2026)",
-        author="Ene Kiil",
-        subject="CY 2026 Estonian Dwelling Register Statistical Certification Rules",
-        footer="Estonian Municipal Population and Dwelling Register Office | Ref EMPDRO-CERT-2026-14",
-        created=dt.datetime(2026, 12, 14, 9, 40, 0, tzinfo=TLL),
-        modified=dt.datetime(2026, 12, 14, 11, 15, 0, tzinfo=TLL),
-    )
-
-
-def build_operations_circular_pdf(out_dir):
-    st = _styles()
-    story = [
-        _p("ESTONIAN MUNICIPAL POPULATION AND DWELLING REGISTER OFFICE (EMPDRO) | REGISTER OPERATIONS", st["sub"]),
-        _p("Estonian Register Operations and Administrative Archive Circular (2026 Release)", st["title"]),
-        _p("Ref: EMPDRO-OPS-2026-09 | Issued: 18 December 2026 | Prepared by: Oleg Nikiforov (Director of Register Operations) and Irina Filatov (Data Engineering Lead)", st["meta"]),
-        _p("1. Archive Cutoff, Primary Keys, and Date Formatting", st["h2"]),
-        _p(
-            "County and municipal register extracts close on 30 December 2026 ahead of year-end certification. "
-            "Overnight database replication jobs occasionally retransmit completed batches, creating exact duplicate "
-            "record identifiers across historical canvass audits, tax-exemption verification batches, and daily "
-            "civil-registry district telemetry extracts. Every unique audit batch or daily district telemetry record "
-            "must be counted once by its primary identifier. Regional municipal offices log event and audit dates in "
-            "both ISO (YYYY-MM-DD) and Estonian dot-separated day-first (DD.MM.YYYY) conventions; both represent "
-            "valid records and must be parsed according to format before date arithmetic or year filtering.",
-            st["body"],
-        ),
-        _p("2. Municipal Field Canvass Operations and Audit Batches", st["h2"]),
-        _p(
-            "Estonia's 96 statistical municipalities (twelve per county) schedule full physical field canvasses on "
-            "two-year (730-day), three-year (1,095-day), or four-year (1,460-day) statutory cycles to inspect dwelling "
-            "occupancy and address plates door-to-door; between full sweeps, municipal clerks also log interim desk "
-            "spot checks that review targeted correspondence without conducting a physical door-to-door sweep. "
-            "Between 2020 and 2026, EMPDRO's quality sampling teams conducted independent random dwelling address "
-            "audits across all 96 municipalities, logging audit date, sampled dwellings, and confirmed address-frame "
-            "error counts.",
-            st["body"],
-        ),
-        _p("3. Municipal Property-Tax Schedules and Exemption Audits", st["h2"]),
-        _p(
-            "Each county is divided into fifteen municipal tax districts (120 nationwide) that publish annual "
-            "statutory local tax parameters, including primary-residence homestead exemption ceilings (in EUR), land "
-            "tax rates, and commercial surcharges. Across 2022 through 2026, EMPDRO cross-checked sampled parcel "
-            "batches against tax declarations to count primary-residence occupancy misclassifications and assembled "
-            "the active 2026 assessed parcel valuation roll across all eight counties.",
-            st["body"],
-        ),
-        _p("4. Civil-Registry Daily Telemetry and Certified Duplication Bulletins", st["h2"]),
-        _p(
-            "The central population and dwelling registry records daily duplicate-registration rates per 10,000 "
-            "dwellings across 40 civil-registry districts (five per county) from 1 January 2022 through 30 December "
-            "2026. Automated monitoring issues a certified duplication incident bulletin whenever a county's monitored "
-            "daily duplicate rate exceeds the automated alert level (15.0 excess records per 10,000 dwellings above "
-            "baseline), recording the alert date, the county whose alert triggered, peak excess, and the episode's "
-            "verified five-year cumulative percentage-point error impact.",
-            st["body"],
-        ),
-    ]
-    out_path = os.path.join(out_dir, "Estonian_Register_Operations_Circular_2026.pdf")
-    officepdf.build(
-        out_path,
-        story,
-        title="Estonian Register Operations and Administrative Archive Circular (2026 Release)",
-        author="Oleg Nikiforov",
-        subject="Operational Architecture of CY 2026 Estonian Dwelling Register Archives",
-        footer="Estonian Municipal Population and Dwelling Register Office | Ref EMPDRO-OPS-2026-09",
-        created=dt.datetime(2026, 12, 18, 9, 10, 0, tzinfo=TLL),
-        modified=dt.datetime(2026, 12, 18, 10, 48, 0, tzinfo=TLL),
-    )
-
-
-def build_facilities_distractor_pdf(out_dir):
-    st = _styles()
-    story = [
-        _p("ESTONIAN MUNICIPAL POPULATION AND DWELLING REGISTER OFFICE | CORPORATE SERVICES", st["sub"]),
-        _p("Tallinn Central Office Premises and Facilities Review (2026)", st["title"]),
-        _p("Ref: EMPDRO-FAC-2026-05 | Date: 21 December 2026 | Prepared by: Natalja Beljajev (Facilities Administrator) and Meelis Olesk (Corporate Services Officer)", st["meta"]),
-        _p("1. Headquarters Lease and Occupancy Footprint", st["h2"]),
-        _p(
-            "EMPDRO's headquarters at Endla 15, Kesklinn, Tallinn occupies 3,640 square meters across floors 2 "
-            "through 4 under a six-year state-property rental agreement running through 31 December 2029. Contracted "
-            "annual office rent for 2026 is EUR 589,680 (EUR 162.00 per square meter per year), indexed annually to "
-            "Estonia's harmonized consumer price index within a 2.0 percent floor and 4.5 percent ceiling. Building "
-            "maintenance, reception security, and archival vault climate control are projected at EUR 114,820 across "
-            "Q1 to Q4.",
-            st["body"],
-        ),
-        _p("2. Regional Field Office Desks and Vehicle Pool", st["h2"]),
-        _p(
-            "Six regional administrative rooms operate inside county government buildings in Tartu, Johvi, Parnu, "
-            "Rakvere, Viljandi, and Kuressaare, covering 920 square meters at combined 2026 occupancy charges of "
-            "EUR 138,400. Twenty-eight shared parking bays and eight electric charging stalls support field-audit "
-            "vehicles; full-year 2026 charging, winter tire service, and fleet upkeep are budgeted at EUR 34,260.",
-            st["body"],
-        ),
-        _p("3. Scheduled 2027 Building Upgrades", st["h2"]),
-        _p(
-            "Window thermal sealing and heat-recovery ventilation balancing planned for spring 2027 are budgeted at "
-            "EUR 76,500 under the corporate facilities vote, targeting a 9 percent reduction in winter district "
-            "heating consumption at Endla 15. Reviewed by corporate services on 17 December 2026.",
-            st["body"],
-        ),
-    ]
-    out_path = os.path.join(out_dir, "Tallinn_Office_Facilities_Memo_2026.pdf")
-    officepdf.build(
-        out_path,
-        story,
-        title="Tallinn Central Office Premises and Facilities Review (2026)",
-        author="Natalja Beljajev",
-        subject="Headquarters Lease and Administrative Facilities Summary",
-        footer="Estonian Municipal Population and Dwelling Register Office | Ref EMPDRO-FAC-2026-05",
-        created=dt.datetime(2026, 12, 21, 13, 15, 0, tzinfo=TLL),
-        modified=dt.datetime(2026, 12, 21, 14, 32, 0, tzinfo=TLL),
+        title="Parliamentary Resolution on the 2027 Municipal Housing Equalization Appropriation Filing",
+        author="Mojca Kolar",
+        subject="DZ-RS-2026-418 CY 2027 Statutory Housing Equalization Ceiling Schedule",
+        footer="Republic of Slovenia | Resolution DZ-RS-2026-418 | Official Gazette Filing",
+        created=stamp,
+        modified=stamp,
     )
 
 
 def build_all_docs(out_dir):
-    build_certification_notice_pdf(out_dir)
-    build_operations_circular_pdf(out_dir)
-    build_facilities_distractor_pdf(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    build_parliamentary_resolution_pdf(out_dir)
 
 
 if __name__ == "__main__":
     build_all_docs(os.path.join(TASK_DIR, "target"))
+    print("Built Parliamentary_Resolution_2027_Housing_Equalization.pdf")

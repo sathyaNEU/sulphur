@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Master build script for ag_task2 v4 (Estonia EMPDRO):
-1. Verifies byte-identical pack rebuilds across two isolated temporary directories
-2. Builds target/ and target.zip (15 files)
+"""Master build script for ag_task2 v5 (Slovenia 2027 Municipal Housing Equalization Ceiling):
+1. Verifies byte-identical pack rebuilds across two isolated temporary directories (all 13 files + target.zip)
+2. Builds target/ and target.zip (13 multi-format files: PDF, JSON, XLSX, CSV, TSV, SQLITE)
 3. Generates metadata.json, figures.json, effort.json
-4. Builds golden deliverables (6-tab Calc-cached XLSX + 6-slide PPTX) and golden.zip
+4. Builds golden deliverables (6-tab Calc-cached XLSX + JSON filing manifest) and golden.zip
 5. Generates submission.md strictly from figures.json
-6. Runs checks.py (SF1-SF10 + Calc-cached formula audit + PPTX audit)
-7. Runs verify.py (completely independent zero-shared-code verification)
+6. Runs checks.py (SF1-SF10 + unimodality + Calc-cached formula audit + distractor invariance + 0 em/en dashes)
+7. Runs verify.py (completely independent zero-shared-code verification from target.zip)
 """
 import hashlib
 import os
@@ -35,7 +35,7 @@ def _sha256(path):
 
 
 def check_byte_identical_pack():
-    with tempfile.TemporaryDirectory(prefix="ag2v4_detA_") as d1, tempfile.TemporaryDirectory(prefix="ag2v4_detB_") as d2:
+    with tempfile.TemporaryDirectory(prefix="ag2v5_detA_") as d1, tempfile.TemporaryDirectory(prefix="ag2v5_detB_") as d2:
         t1, z1 = os.path.join(d1, "target"), os.path.join(d1, "target.zip")
         t2, z2 = os.path.join(d2, "target"), os.path.join(d2, "target.zip")
         build.build_pack(t1, z1)
@@ -60,7 +60,7 @@ def run_all(skip_repro=False):
     writeup.write_submission()
     checks.check_all()
     verify.verify_independent()
-    print("MAKE ALL PASS: ag_task2 v4 built, verified, and reconciled.")
+    print("MAKE ALL PASS: ag_task2 v5 built, verified, and reconciled.")
 
 
 if __name__ == "__main__":

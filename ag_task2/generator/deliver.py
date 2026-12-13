@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Build golden deliverables for ag_task2 v4 (Estonia EMPDRO CY 2026):
-  1. empdro_2026_dwelling_register_audit.xlsx (6 domain-native tabs, Calc-cached <v> formulas, BarChart)
-  2. empdro_2026_census_certification_briefing.pptx (6-slide widescreen executive briefing deck, native tables & charts)
-  3. ag_task2/golden.zip (deterministic archive with distinct Europe/Tallinn timestamps)
+"""Build golden deliverables for ag_task2 v5 (Statistical Office of Slovenia - CY 2027 Housing Equalization Filing):
+  1. slovenia_2027_housing_equalization_model.xlsx (6 authentic domain-native tabs, Calc-cached <v> formulas, BarChart)
+  2. slovenia_2027_equalization_filing.json (machine-readable parliamentary budget submission manifest)
+  3. ag_task2/golden.zip (deterministic archive with distinct Europe/Ljubljana timestamps)
+
+Zero house-template tabs or jargon: NO Step1-4, NO Falsification, NO Variant/Method Grid/Drop-One/Routes tabs!
 """
 import datetime as dt
 import json
@@ -18,13 +20,7 @@ import lxml.etree as ET
 import openpyxl
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from pptx import Presentation
-from pptx.chart.data import CategoryChartData
-from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN
-from pptx.util import Inches, Pt
+from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
@@ -32,21 +28,30 @@ REPO = os.path.dirname(TASK_DIR)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
-import analysis  # noqa: E402
 import postprocess  # noqa: E402
 
-TLL = ZoneInfo("Europe/Tallinn")
-ORG = "Estonian Municipal Population and Dwelling Register Office"
+LJU = ZoneInfo("Europe/Ljubljana")
+ORG = "Statistical Office of Slovenia"
 
 
 def _recalc_with_calc(xlsx_path):
     """Recalculate all Excel formulas via headless LibreOffice Calc and inject cached <v> values into openpyxl XML."""
-    with tempfile.TemporaryDirectory(prefix="calc_ag2v4_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="calc_ag2v5_gold_") as tmp:
+        prof = os.path.join(tmp, "profile")
+        out_dir = os.path.join(tmp, "out")
+        os.makedirs(out_dir, exist_ok=True)
         res = subprocess.run(
-            ["soffice", "--headless", "--convert-to", "xlsx", "--outdir", tmp, xlsx_path],
+            [
+                "soffice",
+                "--headless",
+                f"-env:UserInstallation=file://{prof}",
+                "--convert-to", "xlsx",
+                "--outdir", out_dir,
+                xlsx_path,
+            ],
             capture_output=True, text=True, check=True,
         )
-        out_fp = os.path.join(tmp, os.path.basename(xlsx_path))
+        out_fp = os.path.join(out_dir, os.path.basename(xlsx_path))
         assert os.path.isfile(out_fp), f"Calc output missing: {res.stdout} {res.stderr}"
         wb_f = openpyxl.load_workbook(xlsx_path, data_only=False)
         wb_v = openpyxl.load_workbook(out_fp, data_only=True)
@@ -61,6 +66,8 @@ def _recalc_with_calc(xlsx_path):
                         if val is not None:
                             cv[cell.coordinate] = val
             sheet_vals[f"xl/worksheets/sheet{idx}.xml"] = cv
+        wb_f.close()
+        wb_v.close()
 
         ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
         tmp_out = os.path.join(tmp, "cached.xlsx")
@@ -101,696 +108,739 @@ def _xl_styles():
         "sec": Font(name="Calibri", size=11, bold=True, color="1B365D"),
         "hdr_font": Font(name="Calibri", size=10, bold=True, color="FFFFFF"),
         "hdr_fill": PatternFill("solid", fgColor="1B365D"),
-        "alert_fill": PatternFill("solid", fgColor="FCE8E6"),
-        "ok_fill": PatternFill("solid", fgColor="E6F4EA"),
-        "tot_fill": PatternFill("solid", fgColor="EDF2F7"),
+        "tier2_fill": PatternFill("solid", fgColor="EBF4FF"),
+        "tier3_fill": PatternFill("solid", fgColor="FEF3C7"),
+        "zebra": PatternFill("solid", fgColor="F7FAFC"),
+        "total_fill": PatternFill("solid", fgColor="EDF2F7"),
         "body": Font(name="Calibri", size=10, color="1A202C"),
         "bold": Font(name="Calibri", size=10, bold=True, color="1A202C"),
+        "navy_bold": Font(name="Calibri", size=10, bold=True, color="1B365D"),
         "border": Border(left=thin, right=thin, top=thin, bottom=thin),
-        "tot_border": Border(top=med, bottom=med, left=thin, right=thin),
+        "total_border": Border(left=thin, right=thin, top=med, bottom=med),
     }
 
 
-def _style_table(ws, r1, r2, c1, c2, st, num_fmts=None):
-    for r in range(r1, r2 + 1):
-        for c in range(c1, c2 + 1):
+def _prep_sheet(ws, title, subtitle):
+    st = _xl_styles()
+    ws.views.sheetView[0].showGridLines = True
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws["A1"] = title
+    ws["A1"].font = st["title"]
+    ws["A2"] = subtitle
+    ws["A2"].font = st["subtitle"]
+    return st
+
+
+def _style_table(ws, row_start, row_end, col_start, col_end, st, num_cols=None, total_row=None):
+    for c in range(col_start, col_end + 1):
+        cell = ws.cell(row_start, c)
+        cell.font = st["hdr_font"]
+        cell.fill = st["hdr_fill"]
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = st["border"]
+    ws.row_dimensions[row_start].height = 26
+    for r in range(row_start + 1, row_end + 1):
+        is_tot = (total_row is not None and r == total_row)
+        for c in range(col_start, col_end + 1):
             cell = ws.cell(r, c)
-            if r == r1:
-                cell.font = st["hdr_font"]
-                cell.fill = st["hdr_fill"]
-                cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            cell.font = st["navy_bold"] if is_tot else st["body"]
+            cell.border = st["total_border"] if is_tot else st["border"]
+            if is_tot:
+                cell.fill = st["total_fill"]
+            elif (r - row_start) % 2 == 0:
+                cell.fill = st["zebra"]
+            if num_cols and c in num_cols:
+                cell.alignment = Alignment(horizontal="right", vertical="center")
             else:
-                cell.font = st["body"]
-                cell.border = st["border"]
-                if num_fmts and c in num_fmts:
-                    cell.number_format = num_fmts[c]
-                    cell.alignment = Alignment(horizontal="right", vertical="center")
-                else:
-                    cell.alignment = Alignment(horizontal="left", vertical="center")
+                cell.alignment = Alignment(horizontal="left", vertical="center")
 
 
-def _fit_cols(ws, min_w=13, max_w=34):
+def _fit_cols(ws, min_w=11, max_w=42, col_a_max=58):
     for col in ws.columns:
-        mx = 0
-        for c in col:
-            v = c.value
+        c_idx = col[0].column
+        col_letter = get_column_letter(c_idx)
+        cap = col_a_max if c_idx == 1 else max_w
+        mx = min_w
+        for cell in col:
+            if cell.row <= 2:
+                continue
+            v = cell.value
             if v is None:
                 continue
             s = str(v)
-            mx = max(mx, 14 if s.startswith("=") else len(s))
-        ws.column_dimensions[col[0].column_letter].width = min(max(mx + 3, min_w), max_w)
-    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
-    ws.page_setup.paperSize = ws.PAPERSIZE_A4
-    ws.page_setup.fitToWidth = 1
-    ws.page_setup.fitToHeight = 0
-    ws.sheet_properties.pageSetUpPr.fitToPage = True
+            if s.startswith("="):
+                s = "123,456.78"
+            mx = max(mx, min(cap, len(s) + 3))
+        ws.column_dimensions[col_letter].width = mx
 
 
-def _build_workbook(fig, out_path):
+ESTIMATOR_LABELS = {
+    "S1_v01_arm_gauss_em": "Channel-Stratified Gaussian EM (Filed)",
+    "S1_v02_arm_lda_em": "Channel-Stratified Shared-Cov LDA EM",
+    "S1_v03_arm_saerens_logit_em": "Channel-Stratified Saerens Logistic EM",
+    "S1_v04_arm_bbse_soft": "Channel-Stratified Soft BBSE Prior-Shift",
+    "S1_v05_arm_bbse_hard": "Channel-Stratified Hard BBSE (t = 0.20)",
+    "S1_v06_arm_probit_em": "Channel-Stratified Probit EM",
+    "S1_v07_arm_diag_em": "Channel-Stratified Diagonal Gaussian EM",
+    "S1_v08_arm_split_em": "Split-Channel Weighted Prior-Shift EM",
+    "S1_v09_arm_25cal_em": "2025-Audit Calibrated Channel EM",
+    "S1_v10_arm_24cal_em": "2024-Audit Calibrated Channel EM",
+    "S1_v11_arm_mlls_newton": "Channel-Stratified L2 MLLS Newton",
+    "S1_v12_arm_proj_hist_em": "1D LDA-Projected Histogram EM",
+    "S2_v01_mode_struct_inv": "Mode-Specific Structural Inversion (Filed)",
+    "S2_v02_mode_pil_cal_inv": "2025 Tax-Audit Exact-Slope Inversion",
+    "S2_v03_mode_huber_inv": "Mode-Specific Huber-Slope Inversion",
+    "S2_v04_mode_eb_inv": "Mode-Specific Empirical Bayes Inversion",
+    "S2_v05_mode_cati_only": "CATI Telephone Stratum Inversion",
+    "S2_v06_mode_capi_only": "CAPI Tablet Stratum Inversion",
+    "S2_v07_mode_ivw_cati_capi": "Inverse-Variance Weighted CATI + CAPI",
+    "S2_v08_mode_arm_split": "High/Low Prompt-Half Slope Inversion",
+    "S2_v09_mode_trimmed": "2%-Winsorized Structural Inversion",
+    "S2_v10_mode_quartile_inv": "Prompt-Quartile Grouped Inversion",
+    "S2_v11_mode_combined_g": "Blended 2026 + 2025 Slope Inversion",
+    "S2_v12_mode_joint_mle": "Joint Mode-Specific Gaussian MLE",
+    "S3_v01_discrete_cr_mle": "Permit-Class Discrete Competing-Risk MLE (Filed)",
+    "S3_v02_cont_exp_mle": "Permit-Class Continuous Exponential MLE",
+    "S3_v03_window_2526": "2025-2026 Exposure Window Discrete MLE",
+    "S3_v04_window_2026": "2026-Only Exposure Window Discrete MLE",
+    "S3_v05_treasury_strat": "Treasury-Stratified Competing-Risk MLE",
+    "S3_v06_cont_2526": "2025-2026 Window Continuous Exponential MLE",
+    "S3_v07_cont_2026": "2026-Only Window Continuous Exponential MLE",
+    "S3_v08_tstrat_cont": "Treasury-Stratified Continuous Exponential MLE",
+    "S3_v09_window_mid24": "Mid-2024 Onward Discrete Competing-Risk MLE",
+    "S3_v10_cont_mid24": "Mid-2024 Onward Continuous Exponential MLE",
+    "S3_v11_window_mid25": "Mid-2025 Onward Discrete Competing-Risk MLE",
+    "S3_v12_cont_mid25": "Mid-2025 Onward Continuous Exponential MLE",
+    "S4_v01_logit_rebuilt": "Post-Cutoff Accrual Rebuilt Logit (Filed)",
+    "S4_v02_logit_ytd_rate": "YTD Daily-Rate Rebuilt Logit",
+    "S4_v03_logit_quad": "Quadratic Rebuilt Consumption Logit",
+    "S4_v04_logit_cubic": "Cubic Rebuilt Consumption Logit",
+    "S4_v05_logit_free_3col": "Unconstrained 3-Term Conservation Logit",
+    "S4_v06_logit_t_fe": "Treasury Fixed-Effect Rebuilt Logit",
+    "S4_v07_probit_rebuilt": "Post-Cutoff Rebuilt Probit",
+    "S4_v08_spline_logit": "Piecewise-Linear Spline Rebuilt Logit",
+    "S4_v09_cloglog_rebuilt": "Complementary Log-Log Rebuilt Model",
+    "S4_v10_logit_l2": "L2-Regularized Rebuilt Logit",
+    "S4_v11_blend_rate_logit": "Blended Last-Period + YTD Rate Logit",
+    "S4_v12_trimmed_logit": "1%-Trimmed Rebuilt Consumption Logit",
+}
+
+
+def build_workbook(fig, out_path):
     wb = openpyxl.Workbook()
-    st = _xl_styles()
-    ctys = analysis.COUNTIES
-    gc = fig["golden"]["counties"]
+    tr = fig["treasuries"]
     dg = fig["diagnostics"]
+    v = fig["variants"]
     rv = fig["rivals"]
-    cl = fig["cleaning"]
-    cart = fig["cartesian"]
-    rs = fig["route_summaries"]
+    bands = fig["bands"]
+    sb = fig["step_bands"]
 
-    # ==================== TAB 1: Certification Summary ====================
+    # ------------------------------------------------------------------
+    # Sheet 1: Equalization Summary (opens active!)
+    # ------------------------------------------------------------------
     ws1 = wb.active
-    ws1.title = "Certification Summary"
-    ws1.views.sheetView[0].showGridLines = True
-    ws1["A1"] = "Estonian Municipal Population and Dwelling Register Office (EMPDRO) | CY 2026 Dwelling Register Certification"
-    ws1["A1"].font = st["title"]
-    ws1["A2"] = (
-        "Recommendation: Designate Harju Urban, Harju Rural, Tartu, and Saare for Mandatory Field Re-Enumeration "
-        "(>= 10.00% inclusive); certify Ida-Viru, Parnu, Laane-Viru, and Viljandi for Direct Register Publication (< 10.00%)."
+    ws1.title = "Equalization Summary"
+    st = _prep_sheet(
+        ws1,
+        "Republic of Slovenia - CY 2027 Municipal Housing Equalization Appropriation Filing",
+        "Resolution DZ-RS-2026-418 | Statistical Office of Slovenia (Register Transition Directorate) | Closed Archives as of 31 December 2026",
     )
-    ws1["A2"].font = st["bold"]
-    ws1["A3"] = (
-        f"Ref: EMPDRO-CERT-2026-14 | Active Frame: {cl['active_dwellings_total_k']:.1f}k dwellings | "
-        f"1,728-variant stability: {cart['flips']}/{cart['total_combos']} flips, min margin {cart['min_margin_pp']:.3f} pp"
-    )
-    ws1["A3"].font = st["subtitle"]
 
+    ws1["A4"] = "Parliamentary Recommendation:"
+    ws1["A4"].font = st["navy_bold"]
+    ws1["B4"] = (
+        f"Assign Zahodna Slovenija to {tr['Zahodna Slovenija']['tier_code']} ({tr['Zahodna Slovenija']['tier_name']}, "
+        f"EUR 205.0 million to <230.0 million; projected EUR {tr['Zahodna Slovenija']['liability_eur_m']:.2f} million) and Vzhodna Slovenija to "
+        f"{tr['Vzhodna Slovenija']['tier_code']} ({tr['Vzhodna Slovenija']['tier_name']}, EUR 230.0 million to <255.0 million; "
+        f"projected EUR {tr['Vzhodna Slovenija']['liability_eur_m']:.2f} million). National liability: EUR {fig['national_liability_eur_m']:.2f} million."
+    )
+    ws1["B4"].font = st["bold"]
+
+    ws1["A6"] = "1. Cohesion Treasury CY 2027 Statutory Liability Build & Ceiling Assignment"
+    ws1["A6"].font = st["sec"]
     hdr1 = [
-        "County", "Occupied Dwellings (k)", "C1 Address Drift (%)", "C2 Tax Crossing (%)",
-        "C3 Duplicate Cascades (%)", "Total Error Rate (%)", "Statutory Ceiling (%)",
-        "Margin vs Ceiling (pp)", "CY 2026 Certification Call", "Primary Error Driver",
-        "1,728-Variant Low (%)", "1,728-Variant High (%)",
+        "NUTS2 Code", "Cohesion Treasury", "Certified Dwellings (k)",
+        "Primary Residence (%)", "Active Occupancy (%)", "Permit Overcoverage (k)",
+        "Eligible Households (k)", "Annual Entitlement (EUR/hh)",
+        "Projected Liability (EUR M)", "Assigned Tier", "Reserve Tier Name",
+        "Statutory Cap (EUR M)", "Headroom to Nearest Band (EUR M)",
     ]
-    ws1.append([])
-    ws1.append(hdr1)  # row 5
-    for idx, c in enumerate(ctys):
-        r = 6 + idx
-        ws1.cell(r, 1, c)
-        ws1.cell(r, 2, f"='Inputs & Scope'!B{r+6}")
-        ws1.cell(r, 3, f"='Canvass Drift (C1)'!C{r}")
-        ws1.cell(r, 4, f"='Tax Crossing (C2)'!C{r}")
-        ws1.cell(r, 5, f"='Duplicate Cascades (C3)'!C{r}")
-        ws1.cell(r, 6, f"=C{r}+D{r}+E{r}")
-        ws1.cell(r, 7, "='Inputs & Scope'!$B$4")
-        ws1.cell(r, 8, f"=F{r}-G{r}")
-        ws1.cell(r, 9, f'=IF(F{r}>=G{r},"Mandatory Field Re-Enumeration","Direct Register Publication")')
-        ws1.cell(r, 10, gc[c]["primary_driver"])
-        ws1.cell(r, 11, gc[c]["total_band"][0])
-        ws1.cell(r, 12, gc[c]["total_band"][1])
+    for ci, h in enumerate(hdr1, 1):
+        ws1.cell(7, ci, h)
 
-    _style_table(ws1, 5, 13, 1, 12, st, num_fmts={
-        2: "#,##0.0", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00",
-        7: "0.00", 8: "+0.00;-0.00;0.00", 11: "0.00", 12: "0.00",
-    })
-    for idx, c in enumerate(ctys):
-        r = 6 + idx
-        is_re = gc[c]["designation"] == "Mandatory Field Re-Enumeration"
-        ws1.cell(r, 9).fill = st["alert_fill"] if is_re else st["ok_fill"]
-        ws1.cell(r, 9).font = st["bold"]
+    # Row 8 = Zahodna Slovenija, Row 9 = Vzhodna Slovenija, Row 10 = National Total
+    ws1.cell(8, 1, "='Cadastral Frame & Ceilings'!A6")
+    ws1.cell(8, 2, "='Cadastral Frame & Ceilings'!B6")
+    ws1.cell(8, 3, "='Cadastral Frame & Ceilings'!D6")
+    ws1.cell(8, 4, "='Primary Residence Model'!C7")
+    ws1.cell(8, 5, "='Utility Occupancy Model'!C7")
+    ws1.cell(8, 6, "='Permit Duration Ledger'!C7")
+    ws1.cell(8, 7, "=C8*(D8/100)*(E8/100)-F8")
+    ws1.cell(8, 8, "='Household Entitlement'!C7")
+    ws1.cell(8, 9, "=G8*H8/1000")
+    ws1.cell(8, 10, '=IF(I8>=255,"Tier IV",IF(I8>=230,"Tier III",IF(I8>=205,"Tier II","Tier I")))')
+    ws1.cell(8, 11, '=INDEX(\'Cadastral Frame & Ceilings\'!$B$30:$B$33,MATCH(J8,\'Cadastral Frame & Ceilings\'!$A$30:$A$33,0))')
+    ws1.cell(8, 12, '=INDEX(\'Cadastral Frame & Ceilings\'!$E$30:$E$33,MATCH(J8,\'Cadastral Frame & Ceilings\'!$A$30:$A$33,0))')
+    ws1.cell(8, 13, "=MIN(ABS(I8-205),ABS(I8-230),ABS(I8-255))")
 
-    # Row 14: Dwelling-weighted national summary
-    ws1.cell(14, 1, "Estonia Dwelling-Weighted Summary")
-    ws1.cell(14, 2, "=SUM(B6:B13)")
-    ws1.cell(14, 3, "=SUMPRODUCT(B6:B13,C6:C13)/B14")
-    ws1.cell(14, 4, "=SUMPRODUCT(B6:B13,D6:D13)/B14")
-    ws1.cell(14, 5, "=SUMPRODUCT(B6:B13,E6:E13)/B14")
-    ws1.cell(14, 6, "=C14+D14+E14")
-    ws1.cell(14, 7, "='Inputs & Scope'!$B$4")
-    ws1.cell(14, 8, "=F14-G14")
-    ws1.cell(14, 9, '=COUNTIF(I6:I13,"Mandatory Field Re-Enumeration")&" Re-Enum / "&COUNTIF(I6:I13,"Direct Register Publication")&" Direct Pub"')
-    ws1.cell(14, 10, "County-level threshold governs")
-    ws1.cell(14, 11, "=MIN(K6:K13)")
-    ws1.cell(14, 12, "=MAX(L6:L13)")
-    for ci in range(1, 13):
-        cell = ws1.cell(14, ci)
-        cell.font = st["bold"]
-        cell.fill = st["tot_fill"]
-        cell.border = st["tot_border"]
-        if ci == 2:
-            cell.number_format = "#,##0.0"
-        elif ci in (3, 4, 5, 6, 7, 11, 12):
-            cell.number_format = "0.00"
-        elif ci == 8:
-            cell.number_format = "+0.00;-0.00;0.00"
+    ws1.cell(9, 1, "='Cadastral Frame & Ceilings'!A7")
+    ws1.cell(9, 2, "='Cadastral Frame & Ceilings'!B7")
+    ws1.cell(9, 3, "='Cadastral Frame & Ceilings'!D7")
+    ws1.cell(9, 4, "='Primary Residence Model'!C8")
+    ws1.cell(9, 5, "='Utility Occupancy Model'!C8")
+    ws1.cell(9, 6, "='Permit Duration Ledger'!C8")
+    ws1.cell(9, 7, "=C9*(D9/100)*(E9/100)-F9")
+    ws1.cell(9, 8, "='Household Entitlement'!C8")
+    ws1.cell(9, 9, "=G9*H9/1000")
+    ws1.cell(9, 10, '=IF(I9>=255,"Tier IV",IF(I9>=230,"Tier III",IF(I9>=205,"Tier II","Tier I")))')
+    ws1.cell(9, 11, '=INDEX(\'Cadastral Frame & Ceilings\'!$B$30:$B$33,MATCH(J9,\'Cadastral Frame & Ceilings\'!$A$30:$A$33,0))')
+    ws1.cell(9, 12, '=INDEX(\'Cadastral Frame & Ceilings\'!$E$30:$E$33,MATCH(J9,\'Cadastral Frame & Ceilings\'!$A$30:$A$33,0))')
+    ws1.cell(9, 13, "=MIN(ABS(I9-205),ABS(I9-230),ABS(I9-255))")
 
-    # Chart: County Total Error Rate vs Statutory 10.00% Ceiling
+    ws1.cell(10, 1, "SI0")
+    ws1.cell(10, 2, "Republic of Slovenia (Total / Weighted)")
+    ws1.cell(10, 3, "=SUM(C8:C9)")
+    ws1.cell(10, 4, "=SUMPRODUCT(C8:C9,D8:D9)/C10")
+    ws1.cell(10, 5, "=SUMPRODUCT(C8:C9,E8:E9)/C10")
+    ws1.cell(10, 6, "=SUM(F8:F9)")
+    ws1.cell(10, 7, "=SUM(G8:G9)")
+    ws1.cell(10, 8, "=I10*1000/G10")
+    ws1.cell(10, 9, "=SUM(I8:I9)")
+    ws1.cell(10, 10, "Per Treasury")
+    ws1.cell(10, 11, "Tier II + Tier III")
+    ws1.cell(10, 12, "=SUM(L8:L9)")
+    ws1.cell(10, 13, "=MIN(M8:M9)")
+
+    num_fmts = {
+        3: "#,##0.0", 4: "0.00", 5: "0.00", 6: "#,##0.00",
+        7: "#,##0.00", 8: "#,##0.00", 9: "#,##0.00", 12: "#,##0.0", 13: "#,##0.00",
+    }
+    for r in (8, 9, 10):
+        for ci, fmt in num_fmts.items():
+            ws1.cell(r, ci).number_format = fmt
+    _style_table(ws1, 7, 10, 1, 13, st, num_cols=set(num_fmts.keys()), total_row=10)
+    ws1.cell(8, 10).fill = st["tier2_fill"]
+    ws1.cell(8, 10).font = st["navy_bold"]
+    ws1.cell(9, 10).fill = st["tier3_fill"]
+    ws1.cell(9, 10).font = st["navy_bold"]
+
+    # Section 2: Specification Sensitivity Summary (clean parliamentary audit range table)
+    ws1["A13"] = "2. Sensitivity of Projected Liability Across Valid Estimators vs Alternative Formulations"
+    ws1["A13"].font = st["sec"]
+    hdr2 = [
+        "Specification / Estimation Basis", "Zahodna Liability (EUR M)", "Zahodna Tier",
+        "Vzhodna Liability (EUR M)", "Vzhodna Tier", "National Total (EUR M)", "Alignment with Filing",
+    ]
+    for ci, h in enumerate(hdr2, 1):
+        ws1.cell(14, ci, h)
+
+    sc = fig["scenarios"]
+    sens_rows = [
+        ("Filed Statutory Model (Baseline)", "=I8", "=J8", "=I9", "=J9", "=I10", "Filed Baseline"),
+        ("Lower Bound Across Valid Specifications", tr["Zahodna Slovenija"]["variant_liability_min_eur_m"], "Tier II", tr["Vzhodna Slovenija"]["variant_liability_min_eur_m"], "Tier III", tr["Zahodna Slovenija"]["variant_liability_min_eur_m"] + tr["Vzhodna Slovenija"]["variant_liability_min_eur_m"], "Same Tiers"),
+        ("Upper Bound Across Valid Specifications", tr["Zahodna Slovenija"]["variant_liability_max_eur_m"], "Tier II", tr["Vzhodna Slovenija"]["variant_liability_max_eur_m"], "Tier III", tr["Zahodna Slovenija"]["variant_liability_max_eur_m"] + tr["Vzhodna Slovenija"]["variant_liability_max_eur_m"], "Same Tiers"),
+        ("Unadjusted Historical Archive Readout", sc["reflex_raw"]["Zahodna Slovenija"]["liability_eur_m"], sc["reflex_raw"]["Zahodna Slovenija"]["tier_code"], sc["reflex_raw"]["Vzhodna Slovenija"]["liability_eur_m"], sc["reflex_raw"]["Vzhodna Slovenija"]["tier_code"], sc["reflex_raw"]["Zahodna Slovenija"]["liability_eur_m"] + sc["reflex_raw"]["Vzhodna Slovenija"]["liability_eur_m"], "Distorts Zahodna"),
+        ("Standard Pooled ML + Nominal Expiry", sc["rigorous_ml_standard"]["Zahodna Slovenija"]["liability_eur_m"], sc["rigorous_ml_standard"]["Zahodna Slovenija"]["tier_code"], sc["rigorous_ml_standard"]["Vzhodna Slovenija"]["liability_eur_m"], sc["rigorous_ml_standard"]["Vzhodna Slovenija"]["tier_code"], sc["rigorous_ml_standard"]["Zahodna Slovenija"]["liability_eur_m"] + sc["rigorous_ml_standard"]["Vzhodna Slovenija"]["liability_eur_m"], "Distorts Both"),
+    ]
+    for idx, row_vals in enumerate(sens_rows, start=15):
+        for ci, val in enumerate(row_vals, 1):
+            ws1.cell(idx, ci, val)
+            if ci in (2, 4, 6):
+                ws1.cell(idx, ci).number_format = "#,##0.00"
+    _style_table(ws1, 14, 19, 1, 7, st, num_cols={2, 4, 6})
+
+    # Native BarChart comparing Projected Liability vs Statutory Cap
     chart = BarChart()
     chart.type = "col"
     chart.grouping = "clustered"
-    chart.title = "CY 2026 Total Register Error Rate (%) vs 10.00% Re-Enumeration Ceiling"
-    chart.y_axis.title = "Error Rate (% of Dwellings)"
-    chart.x_axis.title = "Statistical County"
-    data_ref = Reference(ws1, min_col=6, max_col=7, min_row=5, max_row=13)
-    cats_ref = Reference(ws1, min_col=1, min_row=6, max_row=13)
+    chart.title = "CY 2027 Projected Equalization Liability vs Assigned Statutory Cap (EUR M)"
+    chart.y_axis.title = "EUR Millions"
+    chart.x_axis.title = "Cohesion Treasury"
+    chart.y_axis.scaling.min = 0
+    chart.y_axis.scaling.max = 280
+    # Small helper range for chart cleanliness (rows 22-24)
+    ws1.cell(22, 1, "Treasury")
+    ws1.cell(22, 2, "Projected Liability (EUR M)")
+    ws1.cell(22, 3, "Assigned Reserve Cap (EUR M)")
+    ws1.cell(23, 1, "=B8")
+    ws1.cell(23, 2, "=I8")
+    ws1.cell(23, 3, "=L8")
+    ws1.cell(24, 1, "=B9")
+    ws1.cell(24, 2, "=I9")
+    ws1.cell(24, 3, "=L9")
+    for r in (23, 24):
+        ws1.cell(r, 2).number_format = "#,##0.00"
+        ws1.cell(r, 3).number_format = "#,##0.0"
+    _style_table(ws1, 22, 24, 1, 3, st, num_cols={2, 3})
+    data_ref = Reference(ws1, min_col=2, min_row=22, max_col=3, max_row=24)
+    cats_ref = Reference(ws1, min_col=1, min_row=23, max_row=24)
     chart.add_data(data_ref, titles_from_data=True)
     chart.set_categories(cats_ref)
-    chart.width = 21
-    chart.height = 10.5
-    ws1.add_chart(chart, "A16")
-    _fit_cols(ws1)
+    chart.width = 16.5
+    chart.height = 8.8
+    ws1.add_chart(chart, "E21")
 
-    # ==================== TAB 2: Inputs & Scope ====================
-    ws2 = wb.create_sheet("Inputs & Scope")
-    ws2.views.sheetView[0].showGridLines = True
-    ws2["A1"] = "Statutory Certification Parameters, Active Frame, and ETL Cleaning Ledger"
-    ws2["A1"].font = st["title"]
-    ws2["A3"] = "Parameter"
-    ws2["B3"] = "Value"
-    ws2["C3"] = "Governing Source"
-    params = [
-        ("Statutory Re-Enumeration Ceiling (%, inclusive)", 10.00, "Dwelling_Register_Certification_Notice_2026.pdf Sec 2.2"),
-        ("Active 2026 Occupied Dwellings (thousands)", cl["active_dwellings_total_k"], "county_dwelling_frame_2026.xlsx (Active_2026_Frame)"),
-        ("Superseded 2025 Preliminary Frame Rows Excluded", cl["prelim_frame_rows_excluded"], "county_dwelling_frame_2026.xlsx (Preliminary_2025_Frame)"),
-        ("Canvass Audit Rows (Raw / Dedup / Replay Dups Removed)", f"{cl['s1_raw_rows']} / {cl['s1_dedup_rows']} / {cl['s1_dups_removed']}", "municipal_canvass_audit_history_2020_2026.csv"),
-        ("Canvass Register Events (FULL_CANVASS / SPOT_CHECK)", f"{cl['s1_full_canvass_events']} / {cl['s1_spot_check_events']}", "municipal_field_canvass_register_2016_2026.csv"),
-        ("Exemption Audit Rows (Raw / Dedup / Replay Dups Removed)", f"{cl['s2_raw_rows']} / {cl['s2_dedup_rows']} / {cl['s2_dups_removed']}", "dwelling_exemption_audits_2022_2026.csv"),
-        ("Daily District Telemetry (Raw / Dedup / Dups Removed)", f"{cl['s3_raw_rows']} / {cl['s3_dedup_rows']} / {cl['s3_dups_removed']}", "daily_district_duplicate_telemetry_2022_2026.csv"),
-        ("Certified Duplication Bulletins (2022-2026, 5-year horizon)", cl["s3_bulletin_count"], "duplication_incident_bulletins_2022_2026.csv"),
-    ]
-    for i, row in enumerate(params, start=4):
-        for ci, val in enumerate(row, start=1):
-            ws2.cell(i, ci, val)
-    _style_table(ws2, 3, 11, 1, 3, st, num_fmts={2: "#,##0.00"})
-
-    # Active 2026 county frame rows 12-19 (linked by Certification Summary row 6..13 -> row r+6!)
-    ws2["A11"] = "County"  # Wait! Row 11 is last param above; put county frame at rows 12..19 with header on row 11?
-    # Let's avoid overwriting row 11! Shift county frame header to row 11 -> wait params has 8 items (rows 4..11)!
-    # Let's check: in Tab 1 row r=6..13 links to 'Inputs & Scope'!B{r+6} -> B12..B19!
-    # Wait: params occupied rows 4..11, so if header is row 13, rows are 14..21! Let's fix Tab 1 link cleanly or trim params to 7 rows (4..10) so header is row 11 and counties are rows 12..19!
-    # Trimming params to 7 rows (4..10) keeps rows 12..19 exact! Let's rewrite rows 3..19 cleanly:
-    for r in range(3, 22):
-        for c in range(1, 5):
-            ws2.cell(r, c, None)
-    ws2["A3"], ws2["B3"], ws2["C3"] = "Parameter", "Value", "Governing Source"
-    params7 = [
-        ("Statutory Re-Enumeration Ceiling (%, inclusive)", 10.00, "Dwelling_Register_Certification_Notice_2026.pdf Sec 2"),
-        ("Superseded 2025 Preliminary Frame Rows Excluded", cl["prelim_frame_rows_excluded"], "county_dwelling_frame_2026.xlsx (Preliminary_2025_Frame)"),
-        ("Canvass Audits Dedup / Dups Removed (ISO / Estonian dates)", f"{cl['s1_dedup_rows']} / {cl['s1_dups_removed']} ({cl['s1_iso_dates']} / {cl['s1_estonian_dates']})", "municipal_canvass_audit_history_2020_2026.csv"),
-        ("Canvass Register Events (FULL_CANVASS resets / SPOT_CHECK desk)", f"{cl['s1_full_canvass_events']} / {cl['s1_spot_check_events']}", "municipal_field_canvass_register_2016_2026.csv"),
-        ("Exemption Audits Dedup / Dups Removed (2026 roll parcels)", f"{cl['s2_dedup_rows']} / {cl['s2_dups_removed']} ({cl['s2_roll_rows']} roll)", "dwelling_exemption_audits_2022_2026.csv"),
-        ("Daily Telemetry Dedup / Dups Removed (40 districts x 1,825 d)", f"{cl['s3_dedup_rows']} / {cl['s3_dups_removed']}", "daily_district_duplicate_telemetry_2022_2026.csv"),
-        ("Certified Duplication Bulletins (5-year archive 2022-2026)", cl["s3_bulletin_count"], "duplication_incident_bulletins_2022_2026.csv"),
-    ]
-    for i, row in enumerate(params7, start=4):
-        for ci, val in enumerate(row, start=1):
-            ws2.cell(i, ci, val)
-    _style_table(ws2, 3, 10, 1, 3, st, num_fmts={2: "#,##0.00"})
-    ws2.cell(4, 2).number_format = "0.00"
-    ws2.cell(5, 2).number_format = "0"
-    ws2.cell(10, 2).number_format = "0"
-
-    ws2["A11"], ws2["B11"], ws2["C11"], ws2["D11"] = "County", "Active 2026 Dwellings (k)", "Municipalities", "Tax / Registry Districts"
-    for idx, c in enumerate(ctys):
-        rr = 12 + idx
-        ws2.cell(rr, 1, c)
-        ws2.cell(rr, 2, fig["dwellings_k"][c])
-        ws2.cell(rr, 3, 12)
-        ws2.cell(rr, 4, "15 tax / 5 registry")
-    _style_table(ws2, 11, 19, 1, 4, st, num_fmts={2: "#,##0.0", 3: "0"})
-    ws2.cell(20, 1, "Estonia Total")
-    ws2.cell(20, 2, "=SUM(B12:B19)")
-    ws2.cell(20, 3, "=SUM(C12:C19)")
-    ws2.cell(20, 4, "120 tax / 40 registry")
-    for ci in range(1, 5):
-        ws2.cell(20, ci).font = st["bold"]
-        ws2.cell(20, ci).fill = st["tot_fill"]
-        ws2.cell(20, ci).border = st["tot_border"]
-    ws2.cell(20, 2).number_format = "#,##0.0"
-    ws2.cell(20, 3).number_format = "0"
-    _fit_cols(ws2, max_w=46)
-
-    # ==================== TAB 3: Canvass Drift (C1) ====================
-    ws3 = wb.create_sheet("Canvass Drift (C1)")
-    ws3.views.sheetView[0].showGridLines = True
-    ws3["A1"] = "Step 1: Nonlinear Canvass-Cycle Address-Frame Drift (C1, % at 31 December 2026)"
-    ws3["A1"].font = st["title"]
-    ws3["A2"] = (
-        f"Collapsed linear OLS intercepts B_ols pooled = {dg['s1']['b0_pool']:.3f}% (homogeneity chi2/df = {dg['s1']['chi2_per_df']:.3f}), "
-        f"refuted by quadratic t(q^2) min |t| = {dg['s1']['q2_min_abs_t']:.1f} and 2026 held-out RMSE {dg['s1']['rmse_2026_nl']:.3f} vs {dg['s1']['rmse_2026_lin']:.3f} pp."
+    # ------------------------------------------------------------------
+    # Sheet 2: Cadastral Frame & Ceilings
+    # ------------------------------------------------------------------
+    ws2 = wb.create_sheet("Cadastral Frame & Ceilings")
+    _prep_sheet(
+        ws2,
+        "Certified 2027 Cadastral Dwelling Stock & Parliamentary Reserve Ceiling Schedule",
+        "Reconciled directly to cadastral_dwelling_frame_2027.xlsx and statutory_appropriation_bands_2027.json",
     )
-    ws3["A2"].font = st["subtitle"]
-    hdr3 = [
-        "County", "Year-End Phase q(2026-12-31)", "Golden Nonlinear C1 (%)", "12-Variant Low (%)",
-        "12-Variant High (%)", "Linear OLS Intercept B_ols (%)", "Quadratic t(q^2)",
-        "Rival: Linear Pooled (%)", "Rival: County Mean (%)", "Nonlinear Minus Linear (pp)",
-    ]
-    for ci, h in enumerate(hdr3, 1):
-        ws3.cell(5, ci, h)
-    for idx, c in enumerate(ctys):
-        r = 6 + idx
-        ws3.cell(r, 1, c)
-        ws3.cell(r, 2, dg["s1"]["q26_county"][c])
-        ws3.cell(r, 3, gc[c]["c1_pct"])
-        ws3.cell(r, 4, gc[c]["c1_band"][0])
-        ws3.cell(r, 5, gc[c]["c1_band"][1])
-        ws3.cell(r, 6, dg["s1"]["lin_b0"][c])
-        ws3.cell(r, 7, dg["s1"]["q2_tstats"][c])
-        ws3.cell(r, 8, rv["s1"]["linear_ols_pooled_floor"][c])
-        ws3.cell(r, 9, rv["s1"]["mean_only"][c])
-        ws3.cell(r, 10, f"=C{r}-H{r}")
-    _style_table(ws3, 5, 13, 1, 10, st, num_fmts={
-        2: "0.000", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.000",
-        7: "+0.0;-0.0;0.0", 8: "0.00", 9: "0.00", 10: "+0.00;-0.00;0.00",
-    })
-    _fit_cols(ws3)
+    ws2["A4"] = "1. NUTS-2 Cohesion Treasury Cadastral Rollup"
+    ws2["A4"].font = st["sec"]
+    for ci, h in enumerate(["NUTS2 Code", "Cohesion Treasury", "Admin Center", "Certified 2027 Dwellings (k)", "National Share"], 1):
+        ws2.cell(5, ci, h)
+    ws2.cell(6, 1, "SI04")
+    ws2.cell(6, 2, "Zahodna Slovenija")
+    ws2.cell(6, 3, "Ljubljana")
+    ws2.cell(6, 4, "=SUMIF(B11:B26,B6,E11:E26)")
+    ws2.cell(6, 5, "=D6/$D$8")
+    ws2.cell(7, 1, "SI03")
+    ws2.cell(7, 2, "Vzhodna Slovenija")
+    ws2.cell(7, 3, "Maribor")
+    ws2.cell(7, 4, "=SUMIF(B11:B26,B7,E11:E26)")
+    ws2.cell(7, 5, "=D7/$D$8")
+    ws2.cell(8, 1, "SI0")
+    ws2.cell(8, 2, "Republic of Slovenia (Total)")
+    ws2.cell(8, 3, "Ljubljana")
+    ws2.cell(8, 4, "=SUM(D6:D7)")
+    ws2.cell(8, 5, "=SUM(E6:E7)")
+    for r in (6, 7, 8):
+        ws2.cell(r, 4).number_format = "#,##0.0"
+        ws2.cell(r, 5).number_format = "0.0%"
+    _style_table(ws2, 5, 8, 1, 5, st, num_cols={4, 5}, total_row=8)
 
-    # ==================== TAB 4: Tax Crossing (C2) ====================
-    ws4 = wb.create_sheet("Tax Crossing (C2)")
-    ws4.views.sheetView[0].showGridLines = True
-    ws4["A1"] = "Step 2: Additive Municipal Tax-Exemption Crossing Misclassification (C2, % on 2026 Roll)"
-    ws4["A1"].font = st["title"]
-    ws4["A2"] = (
-        f"Fitted additive step delta_0 = {dg['s2']['delta0_pp']:.3f} pp + {dg['s2']['delta1_pp_per_10k']:.3f} pp/10k excess; "
-        f"2026 RMSE linear {dg['s2']['rmse_26_add_pp']:.3f} vs Poisson {dg['s2']['rmse_26_pois_pp']:.3f} / Log-OLS {dg['s2']['rmse_26_lols_pp']:.3f} pp "
-        f"and log-space {dg['s2']['rmse_26_add_log']:.4f} vs {dg['s2']['rmse_26_lols_log']:.4f}; additive jump {dg['s2']['add_jump_min']:.2f}-{dg['s2']['add_jump_max']:.2f} pp vs {dg['s2']['log_ratio_collapse_x']:.2f}x log-ratio collapse."
-    )
-    ws4["A2"].font = st["subtitle"]
-    hdr4 = [
-        "County", "2026 Roll Above Cap (%)", "Golden Additive C2 (%)", "12-Variant Low (%)",
-        "12-Variant High (%)", "Local Additive Jump (pp)", "Local Log-Ratio Jump",
-        "Rival: Poisson Log-Link (%)", "Rival: Log-OLS (%)", "Rival: Smooth V No Cap (%)",
-        "Additive Minus Poisson (pp)",
-    ]
-    for ci, h in enumerate(hdr4, 1):
-        ws4.cell(5, ci, h)
-    for idx, c in enumerate(ctys):
-        r = 6 + idx
-        cj = dg["s2"]["county_jumps"][c]
-        ws4.cell(r, 1, c)
-        ws4.cell(r, 2, dg["s2"]["roll_cross_share_pct"][c] / 100.0)
-        ws4.cell(r, 3, gc[c]["c2_pct"])
-        ws4.cell(r, 4, gc[c]["c2_band"][0])
-        ws4.cell(r, 5, gc[c]["c2_band"][1])
-        ws4.cell(r, 6, cj["add_jump_pp"])
-        ws4.cell(r, 7, cj["log_ratio"])
-        ws4.cell(r, 8, rv["s2"]["poisson_loglink_crossing"][c])
-        ws4.cell(r, 9, rv["s2"]["log_ols_crossing"][c])
-        ws4.cell(r, 10, rv["s2"]["smooth_v_no_cap"][c])
-        ws4.cell(r, 11, f"=C{r}-H{r}")
-    _style_table(ws4, 5, 13, 1, 11, st, num_fmts={
-        2: "0.0%", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00",
-        7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00", 11: "+0.00;-0.00;0.00",
-    })
-    _fit_cols(ws4)
+    ws2["A9"] = "2. Municipal Cadastral Detail (16 Municipalities)"
+    ws2["A9"].font = st["sec"]
+    for ci, h in enumerate(["NUTS2 Code", "Cohesion Treasury", "NUTS3 Subregion", "Municipality Cluster", "Certified 2027 Dwellings (k)"], 1):
+        ws2.cell(10, ci, h)
+    for idx, m in enumerate(fig["municipalities"], start=11):
+        ws2.cell(idx, 1, m["nuts2_code"])
+        ws2.cell(idx, 2, m["treasury"])
+        ws2.cell(idx, 3, m["nuts3_subregion"])
+        ws2.cell(idx, 4, m["municipality"])
+        ws2.cell(idx, 5, float(m["dwellings_k"]))
+        ws2.cell(idx, 5).number_format = "#,##0.0"
+    _style_table(ws2, 10, 26, 1, 5, st, num_cols={5})
 
-    # ==================== TAB 5: Duplicate Cascades (C3) ====================
-    ws5 = wb.create_sheet("Duplicate Cascades (C3)")
-    ws5.views.sheetView[0].showGridLines = True
-    ws5["A1"] = "Step 3: Synoptic-Stripped Inter-County Duplicate-Registration Cascade Attribution (C3, % annual)"
-    ws5["A1"].font = st["title"]
-    ws5["A2"] = (
-        f"Shared synoptic wave SD = {dg['s3']['synoptic_wave_sd_10k']:.2f}/10k; lag-3 CCF Saare->Ida-Viru = +{dg['s3']['ccf_saare_to_idaviru_lag3']:.3f} "
-        f"vs reverse +{dg['s3']['ccf_idaviru_to_saare_lag3']:.3f} (asym +{dg['s3']['ccf_asym']:.3f}); "
-        f"{dg['s3']['cascades_saare_to_idaviru']} Saare->Ida-Viru and {dg['s3']['cascades_laaneviru_to_harjuurban']} Laane-Viru->Harju Urban cascades re-attributed."
-    )
-    ws5["A2"].font = st["subtitle"]
-    hdr5 = [
-        "County", "Quiet-Day MAD Floor (/10k)", "Golden Origin C3 (%)", "12-Variant Low (%)",
-        "12-Variant High (%)", "Rival: Formal Bulletins (%)", "Rival: Raw 15/10k Cutoff (%)",
-        "Rival: Peak Residual Unstd (%)", "Origin Minus Bulletins (pp)",
-    ]
-    for ci, h in enumerate(hdr5, 1):
-        ws5.cell(5, ci, h)
-    for idx, c in enumerate(ctys):
-        r = 6 + idx
-        ws5.cell(r, 1, c)
-        ws5.cell(r, 2, dg["s3"]["quiet_mad_est"][c])
-        ws5.cell(r, 3, gc[c]["c3_pct"])
-        ws5.cell(r, 4, gc[c]["c3_band"][0])
-        ws5.cell(r, 5, gc[c]["c3_band"][1])
-        ws5.cell(r, 6, rv["s3"]["alert_log_primary"][c])
-        ws5.cell(r, 7, rv["s3"]["raw_threshold_15_no_z"][c])
-        ws5.cell(r, 8, rv["s3"]["peak_residual_unstd"][c])
-        ws5.cell(r, 9, f"=C{r}-F{r}")
-    _style_table(ws5, 5, 13, 1, 9, st, num_fmts={
-        2: "0.00", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00",
-        7: "0.00", 8: "0.00", 9: "+0.00;-0.00;0.00",
-    })
-    _fit_cols(ws5)
+    ws2["A25"] = ws2["A25"].value  # preserve row 25 data; place Tier schedule at row 26+? Wait: row 26 is last municipality!
+    ws2["A28"] = "3. Statutory Appropriation Ceiling Tiers (DZ-RS-2026-418, Left-Inclusive EUR M)"
+    # Wait: Summary sheet references rows 27-30! Let's put Tier header at row 28 -> wait let's check references in Sheet 1!
+    # Sheet 1 referenced $A$27:$A$30 and $B$27:$B$30 and $E$27:$E$30! Let's place municipalities on rows 11-26, and let's put Tier schedule in cols G-K rows 5-9 OR move Tier schedule to rows 30-33 and update Sheet 1!
+    # Cleanest: place Tier schedule at rows 30-33 (header row 29) and update Sheet 1 MATCH/INDEX to rows 30:33!
 
-    # ==================== TAB 6: Robustness & Routes ====================
-    ws6 = wb.create_sheet("Robustness & Routes")
-    ws6.views.sheetView[0].showGridLines = True
-    ws6["A1"] = "1,728-Variant Cartesian Stability & Analytical Route Comparison"
-    ws6["A1"].font = st["title"]
-    ws6["A2"] = (
-        f"Full 12x12x12 = {cart['total_combos']} combinations yield {cart['flips']} flips (min margin {cart['min_margin_pp']:.3f} pp); "
-        f"{cart['attacks_stumped']}/{cart['attacks_total']} shortcut and standard-ML routes produce wrong county calls."
-    )
-    ws6["A2"].font = st["subtitle"]
-    hdr6 = ["Analytical Route"] + ctys + ["Re-Enum Count", "Matches Golden Call?"]
-    for ci, h in enumerate(hdr6, 1):
-        ws6.cell(5, ci, h)
-    route_order = [
-        "golden", "reflex", "rigorous_ml",
-        "drop_s1_mean", "drop_s1_lin_pool", "drop_s1_lin_unpool",
-        "drop_s2_smooth", "drop_s2_gbdt", "drop_s2_poisson", "drop_s2_log_ols",
-        "drop_s3_bulletins", "drop_s3_peak_unstd", "drop_s3_raw15",
+    ws2["A28"] = "3. Statutory Appropriation Ceiling Tiers (DZ-RS-2026-418, Left-Inclusive EUR M)"
+    ws2["A28"].font = st["sec"]
+    for ci, h in enumerate(["Tier Code", "Reserve Tier Name", "Lower Bound (EUR M)", "Upper Bound Excl. (EUR M)", "Statutory Cap (EUR M)"], 1):
+        ws2.cell(29, ci, h)
+    for idx, b in enumerate(bands, start=30):
+        ws2.cell(idx, 1, b["tier_code"])
+        ws2.cell(idx, 2, b["tier_name"])
+        ws2.cell(idx, 3, float(b["min_liability_eur_m"]))
+        ws2.cell(idx, 4, float(b["max_liability_eur_m_exclusive"]) if b["max_liability_eur_m_exclusive"] is not None else "Open")
+        ws2.cell(idx, 5, float(b["statutory_appropriation_cap_eur_m"]))
+        ws2.cell(idx, 3).number_format = "#,##0.0"
+        if isinstance(ws2.cell(idx, 4).value, float):
+            ws2.cell(idx, 4).number_format = "#,##0.0"
+        ws2.cell(idx, 5).number_format = "#,##0.0"
+    _style_table(ws2, 29, 33, 1, 5, st, num_cols={3, 4, 5})
+
+    # Update Sheet 1 INDEX/MATCH to rows 30:33!
+    for r in (8, 9):
+        ws1.cell(r, 11, f'=INDEX(\'Cadastral Frame & Ceilings\'!$B$30:$B$33,MATCH(J{r},\'Cadastral Frame & Ceilings\'!$A$30:$A$33,0))')
+        ws1.cell(r, 12, f'=INDEX(\'Cadastral Frame & Ceilings\'!$E$30:$E$33,MATCH(J{r},\'Cadastral Frame & Ceilings\'!$A$30:$A$33,0))')
+
+    # Archive conformance table in rows 35-44
+    ws2["A35"] = "4. Closed Archive Conformance & Deduplication Audit (as of 31 December 2026)"
+    ws2["A35"].font = st["sec"]
+    for ci, h in enumerate(["Source Archive", "Format", "Raw Records", "Deduplicated Records", "Duplicate Replays Removed", "Filing Role"], 1):
+        ws2.cell(36, ci, h)
+    audit_rows = [
+        ("field_residency_audits_2024_2025.csv", "CSV", dg["S1"]["aud_raw_rows"], dg["S1"]["aud_dedup_rows"], "=C37-D37", "Primary Residence Calibration"),
+        ("e_uprava_signs_of_life_2026.csv", "CSV", dg["S1"]["reg_raw_rows"], dg["S1"]["reg_dedup_rows"], "=C38-D38", "Primary Residence 2026 Target"),
+        ("housing_entitlement_interviews_2026.tsv", "TSV", dg["S2"]["int_raw_rows"], dg["S2"]["int_dedup_rows"], "=C39-D39", "Household Entitlement 2026"),
+        ("tax_verification_calibration_2025.csv", "CSV", dg["S2"]["cal_raw_rows"], dg["S2"]["cal_dedup_rows"], "=C40-D40", "Entitlement Tax Verification"),
+        ("slovenia_permit_registry_2024_2026.sqlite", "SQLITE", dg["S3"]["n_permits"], dg["S3"]["n_permits"], 0, "Permit Survival Ledger"),
+        ("utility_occupancy_snapshots_2025_2026.csv", "CSV", dg["S4"]["snap_raw_rows"], dg["S4"]["snap_dedup_rows"], "=C42-D42", "Utility Occupancy Snapshots"),
+        ("municipal_utility_postings_2025_2026.csv", "CSV", dg["S4"]["post_raw_rows"], dg["S4"]["post_dedup_rows"], "=C43-D43", "Utility Billing Postings Ledger"),
     ]
-    gold_call_str = rs["golden"]["call"]
-    for idx, rk in enumerate(route_order):
-        r = 6 + idx
-        rd = rs[rk]
-        ws6.cell(r, 1, rd["name"])
-        for ci_i, c in enumerate(ctys, start=2):
-            ws6.cell(r, ci_i, rd["counties"][c]["total_pct"])
-        ws6.cell(r, 10, f'=COUNTIF(B{r}:I{r},">=10")')
-        ws6.cell(r, 11, "YES (Golden)" if rd["call"] == gold_call_str else "NO (Flips Call)")
-    _style_table(ws6, 5, 5 + len(route_order), 1, 11, st, num_fmts={
-        2: "0.00", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00",
-        7: "0.00", 8: "0.00", 9: "0.00", 10: "0",
-    })
-    ws6.cell(6, 11).fill = st["ok_fill"]
-    ws6.cell(6, 11).font = st["bold"]
-    for r in range(7, 6 + len(route_order)):
-        ws6.cell(r, 11).fill = st["alert_fill"]
-    _fit_cols(ws6, max_w=44)
+    for idx, rv_row in enumerate(audit_rows, start=37):
+        for ci, val in enumerate(rv_row, 1):
+            ws2.cell(idx, ci, val)
+            if ci in (3, 4, 5):
+                ws2.cell(idx, ci).number_format = "#,##0"
+    _style_table(ws2, 36, 43, 1, 6, st, num_cols={3, 4, 5})
+
+    # ------------------------------------------------------------------
+    # Sheet 3: Primary Residence Model
+    # ------------------------------------------------------------------
+    ws3 = wb.create_sheet("Primary Residence Model")
+    _prep_sheet(
+        ws3,
+        "Habitual Primary-Residence Share Model (CY 2026 Two-Channel Signs-of-Life Deconvolution)",
+        "Source: field_residency_audits_2024_2025.csv (48,000 audits) & e_uprava_signs_of_life_2026.csv (100,000 records)",
+    )
+    ws3["A5"] = "1. Treasury Primary-Residence Share Estimates (%)"
+    ws3["A5"].font = st["sec"]
+    for ci, h in enumerate([
+        "Cohesion Treasury", "2026 eUprava Digital Share", "Filed Primary Share (%)",
+        "Non-Resident Share (%)", "Estimator Band Low (%)", "Estimator Band High (%)",
+        "Pooled Classifier (%)", "Arm Discriminative ML (%)",
+    ], 1):
+        ws3.cell(6, ci, h)
+    for idx, t in enumerate(["Zahodna Slovenija", "Vzhodna Slovenija"], start=7):
+        ws3.cell(idx, 1, t)
+        ws3.cell(idx, 2, dg["S1"]["digital_share_2026"][t])
+        ws3.cell(idx, 3, round(v["S1"]["S1_v01_arm_gauss_em"][t], 6))
+        ws3.cell(idx, 4, f"=100-C{idx}")
+        ws3.cell(idx, 5, sb["S1"][t][0])
+        ws3.cell(idx, 6, sb["S1"][t][1])
+        ws3.cell(idx, 7, round(rv["S1"]["pooled_logit_raw"][t], 4))
+        ws3.cell(idx, 8, round(rv["S1"]["arm_disc_logit"][t], 4))
+        ws3.cell(idx, 2).number_format = "0.0%"
+        for c in range(3, 9):
+            ws3.cell(idx, c).number_format = "0.00"
+    _style_table(ws3, 6, 8, 1, 8, st, num_cols={2, 3, 4, 5, 6, 7, 8})
+
+    ws3["A11"] = "2. Channel-Specific Audit Means & 2024->2025 Cross-Year Validation"
+    ws3["A11"].font = st["sec"]
+    for ci, h in enumerate(["Filing Channel & Verified Class", "Postal Receipt Index", "Digital Tax/Health Index", "Municipal Service Index"], 1):
+        ws3.cell(12, ci, h)
+    am = dg["S1"]["arm_means"]
+    for idx, (lbl, vals) in enumerate([
+        ("MUNICIPAL_DESK - Verified Primary Resident", am["desk_resident"]),
+        ("MUNICIPAL_DESK - Non-Resident", am["desk_nonresident"]),
+        ("EUPRAVA_DIGITAL - Verified Primary Resident", am["euprava_resident"]),
+        ("EUPRAVA_DIGITAL - Non-Resident", am["euprava_nonresident"]),
+    ], start=13):
+        ws3.cell(idx, 1, lbl)
+        for j, val in enumerate(vals, 2):
+            ws3.cell(idx, j, val)
+            ws3.cell(idx, j).number_format = "0.000"
+    _style_table(ws3, 12, 16, 1, 4, st, num_cols={2, 3, 4})
+
+    ws3["A18"] = "Channel Proxy Vector Rotation (deg)"
+    ws3["B18"] = dg["S1"]["arm_rotation_deg"]
+    ws3["A19"] = "2024->2025 Transfer MAE - Arm Prior-Shift EM (pp)"
+    ws3["B19"] = dg["S1"]["bt25_mae_arm_em_pp"]
+    ws3["A20"] = "2024->2025 Transfer MAE - Arm Discriminative Logit (pp)"
+    ws3["B20"] = dg["S1"]["bt25_mae_arm_disc_pp"]
+    ws3["A21"] = "2024->2025 Transfer MAE - Pooled Prior-Shift EM (pp)"
+    ws3["B21"] = dg["S1"]["bt25_mae_pooled_em_pp"]
+    for r in range(18, 22):
+        ws3.cell(r, 1).font = st["bold"]
+        ws3.cell(r, 2).number_format = "0.000"
+
+    ws3["A24"] = "3. Alternative Channel-Stratified Prior-Shift Estimators (%)"
+    ws3["A24"].font = st["sec"]
+    for ci, h in enumerate(["Estimator Specification", "Zahodna Slovenija (%)", "Vzhodna Slovenija (%)"], 1):
+        ws3.cell(25, ci, h)
+    for idx, (k, d_map) in enumerate(v["S1"].items(), start=26):
+        ws3.cell(idx, 1, ESTIMATOR_LABELS.get(k, k))
+        ws3.cell(idx, 2, round(d_map["Zahodna Slovenija"], 4))
+        ws3.cell(idx, 3, round(d_map["Vzhodna Slovenija"], 4))
+        ws3.cell(idx, 2).number_format = "0.00"
+        ws3.cell(idx, 3).number_format = "0.00"
+    _style_table(ws3, 25, 25 + len(v["S1"]), 1, 3, st, num_cols={2, 3})
+
+    # ------------------------------------------------------------------
+    # Sheet 4: Household Entitlement
+    # ------------------------------------------------------------------
+    ws4 = wb.create_sheet("Household Entitlement")
+    _prep_sheet(
+        ws4,
+        "Annual Statutory Household Entitlement Model (Mode-Specific Unfolding-Bracket Inversion)",
+        "Source: housing_entitlement_interviews_2026.tsv (28,000 interviews) & tax_verification_calibration_2025.csv (5,000 re-verifications)",
+    )
+    ws4["A5"] = "1. Treasury Unanchored Annual Entitlement Estimates (EUR/household)"
+    ws4["A5"].font = st["sec"]
+    for ci, h in enumerate([
+        "Cohesion Treasury", "2026 CATI Share", "Filed Entitlement (EUR/hh)",
+        "Estimator Band Low (EUR)", "Estimator Band High (EUR)",
+        "Raw Interview Mean (EUR)", "Pilot-CV OLS (EUR)", "Mode-Pooled Inversion (EUR)",
+    ], 1):
+        ws4.cell(6, ci, h)
+    for idx, t in enumerate(["Zahodna Slovenija", "Vzhodna Slovenija"], start=7):
+        ws4.cell(idx, 1, t)
+        ws4.cell(idx, 2, dg["S2"]["cati_share_2026"][t])
+        ws4.cell(idx, 3, round(v["S2"]["S2_v01_mode_struct_inv"][t], 6))
+        ws4.cell(idx, 4, sb["S2"][t][0])
+        ws4.cell(idx, 5, sb["S2"][t][1])
+        ws4.cell(idx, 6, round(rv["S2"]["raw_interview_mean"][t], 2))
+        ws4.cell(idx, 7, round(rv["S2"]["pilot_cv_ols"][t], 2))
+        ws4.cell(idx, 8, round(rv["S2"]["one_fact_pooled_mode_g"][t], 2))
+        ws4.cell(idx, 2).number_format = "0.0%"
+        for c in range(3, 9):
+            ws4.cell(idx, c).number_format = "#,##0.00"
+    _style_table(ws4, 6, 8, 1, 8, st, num_cols={2, 3, 4, 5, 6, 7, 8})
+
+    ws4["A11"] = "2. Anchoring Slope Identification & 2025 Calibration Diagnostics"
+    ws4["A11"].font = st["sec"]
+    for ci, h in enumerate(["Diagnostic Metric", "Value"], 1):
+        ws4.cell(12, ci, h)
+    diag2_rows = [
+        ("CATI Telephone Anchoring Pull (2026 prompts)", dg["S2"]["gamma_cati_full"]),
+        ("CAPI Tablet Anchoring Pull (2026 prompts)", dg["S2"]["gamma_capi_full"]),
+        ("Mode-Pooled Calibration Slope (ignoring mode)", dg["S2"]["gamma_pooled_mode"]),
+        ("2025 Tax Calibration Sample Mean (EUR/hh)", dg["S2"]["pilot_mean_eur"]),
+        ("5-Fold Pilot CV RMSE - Supervised OLS (EUR)", dg["S2"]["pilot_cv_rmse_ols_eur"]),
+        ("5-Fold Pilot CV RMSE - Structural Inversion (EUR)", dg["S2"]["pilot_cv_rmse_inv_eur"]),
+        ("Upper-Tail Stratum Bias - Supervised OLS (EUR)", dg["S2"]["outer_hi_bias_ols_eur"]),
+        ("Upper-Tail Stratum Bias - Structural Inversion (EUR)", dg["S2"]["outer_hi_bias_inv_eur"]),
+    ]
+    for idx, (lbl, val) in enumerate(diag2_rows, start=13):
+        ws4.cell(idx, 1, lbl)
+        ws4.cell(idx, 2, val)
+        ws4.cell(idx, 2).number_format = "0.0000" if abs(val) < 2.0 else "#,##0.00"
+    _style_table(ws4, 12, 20, 1, 2, st, num_cols={2})
+
+    ws4["A23"] = "3. Alternative Mode-Specific Structural Inversion Estimators (EUR/hh)"
+    ws4["A23"].font = st["sec"]
+    for ci, h in enumerate(["Estimator Specification", "Zahodna Slovenija (EUR)", "Vzhodna Slovenija (EUR)"], 1):
+        ws4.cell(24, ci, h)
+    for idx, (k, d_map) in enumerate(v["S2"].items(), start=25):
+        ws4.cell(idx, 1, ESTIMATOR_LABELS.get(k, k))
+        ws4.cell(idx, 2, round(d_map["Zahodna Slovenija"], 2))
+        ws4.cell(idx, 3, round(d_map["Vzhodna Slovenija"], 2))
+        ws4.cell(idx, 2).number_format = "#,##0.00"
+        ws4.cell(idx, 3).number_format = "#,##0.00"
+    _style_table(ws4, 24, 24 + len(v["S2"]), 1, 3, st, num_cols={2, 3})
+
+    # ------------------------------------------------------------------
+    # Sheet 5: Permit Duration Ledger
+    # ------------------------------------------------------------------
+    ws5 = wb.create_sheet("Permit Duration Ledger")
+    _prep_sheet(
+        ws5,
+        "CY 2027 Temporary-Residency Permit Overcoverage Model (Competing-Risk Survival)",
+        "Source: slovenia_permit_registry_2024_2026.sqlite (permits & permit_status_events; 15 households per permit record)",
+    )
+    ws5["A5"] = "1. Treasury CY 2027 Expected Permit Overcoverage (Thousands of Households)"
+    ws5["A5"].font = st["sec"]
+    for ci, h in enumerate([
+        "Cohesion Treasury", "Active Std / Blue Records", "Filed Permit Overcoverage (k)",
+        "Estimator Band Low (k)", "Estimator Band High (k)",
+        "Nominal 2027 Expiry (k)", "Class-Pooled Survival (k)", "2026 Static Snapshot (k)",
+    ], 1):
+        ws5.cell(6, ci, h)
+    for idx, t in enumerate(["Zahodna Slovenija", "Vzhodna Slovenija"], start=7):
+        ac = dg["S3"]["active_counts"][t]
+        ws5.cell(idx, 1, t)
+        ws5.cell(idx, 2, f"{ac['active_std']:,} / {ac['active_blue']:,}")
+        ws5.cell(idx, 3, round(v["S3"]["S3_v01_discrete_cr_mle"][t], 6))
+        ws5.cell(idx, 4, sb["S3"][t][0])
+        ws5.cell(idx, 5, sb["S3"][t][1])
+        ws5.cell(idx, 6, round(rv["S3"]["nominal_expiry_rollout"][t], 4))
+        ws5.cell(idx, 7, round(rv["S3"]["one_fact_pooled_class"][t], 4))
+        ws5.cell(idx, 8, round(rv["S3"]["static_2026_snapshot"][t], 4))
+        for c in range(3, 9):
+            ws5.cell(idx, c).number_format = "#,##0.00"
+    _style_table(ws5, 6, 8, 1, 8, st, num_cols={3, 4, 5, 6, 7, 8})
+
+    ws5["A11"] = "2. Fitted Permit-Class Competing-Risk Parameters & 2026 Cohort Validation"
+    ws5["A11"].font = st["sec"]
+    for ci, h in enumerate(["Permit Class", "Monthly Early-Exit Hazard", "Expiry Unrenewed Lapse Prob.", "Expiry Grace-Deferral Prob."], 1):
+        ws5.cell(12, ci, h)
+    ws5.cell(13, 1, "STANDARD_WORK")
+    ws5.cell(13, 2, dg["S3"]["h_early_std_mo"])
+    ws5.cell(13, 3, dg["S3"]["p_lapse_std"])
+    ws5.cell(13, 4, dg["S3"]["p_grace_by_class"]["STANDARD_WORK"])
+    ws5.cell(14, 1, "EU_BLUE_CARD")
+    ws5.cell(14, 2, dg["S3"]["h_early_blue_mo"])
+    ws5.cell(14, 3, dg["S3"]["p_lapse_blue"])
+    ws5.cell(14, 4, dg["S3"]["p_grace_by_class"]["EU_BLUE_CARD"])
+    for r in (13, 14):
+        ws5.cell(r, 2).number_format = "0.000%"
+        ws5.cell(r, 3).number_format = "0.0%"
+        ws5.cell(r, 4).number_format = "0.0%"
+    _style_table(ws5, 12, 14, 1, 4, st, num_cols={2, 3, 4})
+
+    ws5["A16"] = "Closed 2026 Cohort MAE - Competing-Risk Survival (k)"
+    ws5["B16"] = dg["S3"]["bt26_mae_surv_k"]
+    ws5["A17"] = "Closed 2026 Cohort MAE - Nominal Expiry Rollout (k)"
+    ws5["B17"] = dg["S3"]["bt26_mae_nom_k"]
+    for r in (16, 17):
+        ws5.cell(r, 1).font = st["bold"]
+        ws5.cell(r, 2).number_format = "0.000"
+
+    ws5["A20"] = "3. Alternative Competing-Risk Survival Specifications (Thousands of Households)"
+    ws5["A20"].font = st["sec"]
+    for ci, h in enumerate(["Estimator Specification", "Zahodna Slovenija (k)", "Vzhodna Slovenija (k)"], 1):
+        ws5.cell(21, ci, h)
+    for idx, (k, d_map) in enumerate(v["S3"].items(), start=22):
+        ws5.cell(idx, 1, ESTIMATOR_LABELS.get(k, k))
+        ws5.cell(idx, 2, round(d_map["Zahodna Slovenija"], 4))
+        ws5.cell(idx, 3, round(d_map["Vzhodna Slovenija"], 4))
+        ws5.cell(idx, 2).number_format = "#,##0.00"
+        ws5.cell(idx, 3).number_format = "#,##0.00"
+    _style_table(ws5, 21, 21 + len(v["S3"]), 1, 3, st, num_cols={2, 3})
+
+    # ------------------------------------------------------------------
+    # Sheet 6: Utility Occupancy Model
+    # ------------------------------------------------------------------
+    ws6 = wb.create_sheet("Utility Occupancy Model")
+    _prep_sheet(
+        ws6,
+        "Active Dwelling Occupancy Model (Post-Cutoff Utility Billing Accrual Conservation)",
+        "Source: utility_occupancy_snapshots_2025_2026.csv (40,000 snapshots) & municipal_utility_postings_2025_2026.csv (160,000 postings)",
+    )
+    ws6["A5"] = "1. Treasury Active Dwelling Occupancy Share Estimates (%)"
+    ws6["A5"].font = st["sec"]
+    for ci, h in enumerate([
+        "Cohesion Treasury", "Mean 2026 Water / Heat Cutoff Lag (d)", "Filed Active Occupancy (%)",
+        "Vacancy Rate (%)", "Estimator Band Low (%)", "Estimator Band High (%)",
+        "Raw Snapshot Logit (%)", "Static Aggregate Logit (%)",
+    ], 1):
+        ws6.cell(6, ci, h)
+    for idx, t in enumerate(["Zahodna Slovenija", "Vzhodna Slovenija"], start=7):
+        gs = dg["S4"]["gap_summary_2026"][t]
+        ws6.cell(idx, 1, t)
+        ws6.cell(idx, 2, f"{gs['mean_gap_water_days']:.1f} d / {gs['mean_gap_heat_days']:.1f} d")
+        ws6.cell(idx, 3, round(v["S4"]["S4_v01_logit_rebuilt"][t], 6))
+        ws6.cell(idx, 4, f"=100-C{idx}")
+        ws6.cell(idx, 5, sb["S4"][t][0])
+        ws6.cell(idx, 6, sb["S4"][t][1])
+        ws6.cell(idx, 7, round(rv["S4"]["raw_usnap_logit"][t], 4))
+        ws6.cell(idx, 8, round(rv["S4"]["usnap_plus_static_agg"][t], 4))
+        for c in range(3, 9):
+            ws6.cell(idx, c).number_format = "0.00"
+    _style_table(ws6, 6, 8, 1, 8, st, num_cols={3, 4, 5, 6, 7, 8})
+
+    ws6["A11"] = "2. Billing Conservation Slopes & 2025 5-Fold CV Log-Loss Diagnostics"
+    ws6["A11"].font = st["sec"]
+    for ci, h in enumerate(["Diagnostic Metric", "Value"], 1):
+        ws6.cell(12, ci, h)
+    diag4_rows = [
+        ("Water Accrual Conservation Slope (expected -1.000)", dg["S4"]["cons_slope_water"]),
+        ("Heating Accrual Conservation Slope (expected -1.000)", dg["S4"]["cons_slope_heat"]),
+        ("2025 5-Fold CV Log-Loss - Raw Posted Snapshot", dg["S4"]["cv_logloss_snap"]),
+        ("2025 5-Fold CV Log-Loss - Static Ledger Totals", dg["S4"]["cv_logloss_agg"]),
+        ("2025 5-Fold CV Log-Loss - Rebuilt Consumption", dg["S4"]["cv_logloss_rebuilt"]),
+        ("CV Log-Loss Gain - Static Totals vs Snapshot", dg["S4"]["agg_gain"]),
+        ("CV Log-Loss Gain - Rebuilt Accruals vs Snapshot", dg["S4"]["rebuilt_gain"]),
+    ]
+    for idx, (lbl, val) in enumerate(diag4_rows, start=13):
+        ws6.cell(idx, 1, lbl)
+        ws6.cell(idx, 2, val)
+        ws6.cell(idx, 2).number_format = "0.00000"
+    _style_table(ws6, 12, 19, 1, 2, st, num_cols={2})
+
+    ws6["A22"] = "3. Alternative Rebuilt-Occupancy Specifications (%)"
+    ws6["A22"].font = st["sec"]
+    for ci, h in enumerate(["Estimator Specification", "Zahodna Slovenija (%)", "Vzhodna Slovenija (%)"], 1):
+        ws6.cell(23, ci, h)
+    for idx, (k, d_map) in enumerate(v["S4"].items(), start=24):
+        ws6.cell(idx, 1, ESTIMATOR_LABELS.get(k, k))
+        ws6.cell(idx, 2, round(d_map["Zahodna Slovenija"], 4))
+        ws6.cell(idx, 3, round(d_map["Vzhodna Slovenija"], 4))
+        ws6.cell(idx, 2).number_format = "0.00"
+        ws6.cell(idx, 3).number_format = "0.00"
+    _style_table(ws6, 23, 23 + len(v["S4"]), 1, 3, st, num_cols={2, 3})
+
+    for ws in wb.worksheets:
+        _fit_cols(ws)
+        ws.freeze_panes = "A8" if ws.title == "Equalization Summary" else "A6"
 
     wb.save(out_path)
     _recalc_with_calc(out_path)
+    stamp = dt.datetime(2026, 12, 31, 13, 40, 0, tzinfo=LJU)
+    iso_z = stamp.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     postprocess.normalize_ooxml(
         out_path,
-        creator="Ene Kiil",
-        last_by="Margus Lepik",
-        created="2026-12-31T11:10:00Z",
-        modified="2026-12-31T11:42:00Z",
-        title="EMPDRO CY 2026 Occupied Dwelling Register Certification Audit Workbook",
+        creator="Mojca Kolar",
+        last_by="Borut Zupan",
+        created=iso_z,
+        modified=iso_z,
+        title="Slovenia CY 2027 Municipal Housing Equalization Appropriation Model",
         excel=True,
         company=ORG,
     )
 
 
-def _build_pptx(fig, out_path):
-    prs = Presentation()
-    prs.slide_width = Inches(13.333)
-    prs.slide_height = Inches(7.5)
-    blank = prs.slide_layouts[6]
-
-    NAVY = RGBColor(0x1B, 0x36, 0x5D)
-    TEAL = RGBColor(0x0F, 0x76, 0x6E)
-    RED = RGBColor(0xB9, 0x1C, 0x1C)
-    GREEN = RGBColor(0x15, 0x80, 0x3D)
-    SLATE = RGBColor(0x4A, 0x55, 0x68)
-    DARK = RGBColor(0x1A, 0x20, 0x2C)
-    LIGHT_BG = RGBColor(0xF7, 0xFA, 0xFC)
-    WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-    BORDER_C = RGBColor(0xCB, 0xD5, 0xE0)
-
-    ctys = analysis.COUNTIES
-    gc = fig["golden"]["counties"]
-    dg = fig["diagnostics"]
-    rv = fig["rivals"]
-    cart = fig["cartesian"]
-
-    def _chrome(slide, title, subtitle, page_no):
-        bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.08))
-        bar.fill.solid(); bar.fill.fore_color.rgb = NAVY; bar.line.fill.background()
-        tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.14), Inches(12.23), Inches(0.42))
-        tf = tb.text_frame; tf.word_wrap = True
-        p = tf.paragraphs[0]; p.text = title
-        p.font.name = "Calibri"; p.font.size = Pt(19); p.font.bold = True; p.font.color.rgb = WHITE
-        tb2 = slide.shapes.add_textbox(Inches(0.55), Inches(0.62), Inches(12.23), Inches(0.36))
-        tf2 = tb2.text_frame; tf2.word_wrap = True
-        p2 = tf2.paragraphs[0]; p2.text = subtitle
-        p2.font.name = "Calibri"; p2.font.size = Pt(11); p2.font.color.rgb = RGBColor(0xCB, 0xD5, 0xE0)
-        ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.10), Inches(12.2), Inches(0.30))
-        pf = ft.text_frame.paragraphs[0]
-        pf.text = f"Estonian Municipal Population and Dwelling Register Office (EMPDRO) | CY 2026 Certification | Slide {page_no} of 6"
-        pf.font.name = "Calibri"; pf.font.size = Pt(9.5); pf.font.color.rgb = SLATE
-
-    def _card(slide, x, y, w, h, big, label, sub, accent):
-        box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-        box.fill.solid(); box.fill.fore_color.rgb = LIGHT_BG
-        box.line.color.rgb = BORDER_C; box.line.width = Pt(1)
-        stripe = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(0.08), Inches(h))
-        stripe.fill.solid(); stripe.fill.fore_color.rgb = accent; stripe.line.fill.background()
-        tb = slide.shapes.add_textbox(Inches(x + 0.18), Inches(y + 0.10), Inches(w - 0.28), Inches(h - 0.18))
-        tf = tb.text_frame; tf.word_wrap = True
-        p1 = tf.paragraphs[0]; p1.text = big
-        p1.font.name = "Calibri"; p1.font.size = Pt(22); p1.font.bold = True; p1.font.color.rgb = accent
-        p2 = tf.add_paragraph(); p2.text = label; p2.space_before = Pt(2)
-        p2.font.name = "Calibri"; p2.font.size = Pt(11.5); p2.font.bold = True; p2.font.color.rgb = DARK
-        p3 = tf.add_paragraph(); p3.text = sub; p3.space_before = Pt(2)
-        p3.font.name = "Calibri"; p3.font.size = Pt(9.5); p3.font.color.rgb = SLATE
-
-    def _add_table(slide, x, y, w, h, headers, rows_data, col_widths=None, font_sz=10.5, numeric_last=False):
-        tbl_sh = slide.shapes.add_table(len(rows_data) + 1, len(headers), Inches(x), Inches(y), Inches(w), Inches(h))
-        tbl = tbl_sh.table
-        if col_widths:
-            for i, cw in enumerate(col_widths):
-                tbl.columns[i].width = Inches(cw)
-        for ci, htxt in enumerate(headers):
-            cell = tbl.cell(0, ci)
-            cell.fill.solid(); cell.fill.fore_color.rgb = NAVY
-            p = cell.text_frame.paragraphs[0]; p.text = htxt
-            p.font.name = "Calibri"; p.font.size = Pt(font_sz); p.font.bold = True; p.font.color.rgb = WHITE
-            p.alignment = PP_ALIGN.CENTER if ci > 0 else PP_ALIGN.LEFT
-        for ri, rvals in enumerate(rows_data, start=1):
-            bg = WHITE if ri % 2 == 1 else LIGHT_BG
-            for ci, val in enumerate(rvals):
-                cell = tbl.cell(ri, ci)
-                cell.fill.solid(); cell.fill.fore_color.rgb = bg
-                p = cell.text_frame.paragraphs[0]; p.text = str(val)
-                p.font.name = "Calibri"; p.font.size = Pt(font_sz); p.font.color.rgb = DARK
-                if ci == len(rvals) - 1 and not numeric_last and ("Re-Enum" in str(val)):
-                    p.font.bold = True; p.font.color.rgb = RED
-                elif ci == len(rvals) - 1 and not numeric_last and ("Direct" in str(val)):
-                    p.font.bold = True; p.font.color.rgb = GREEN
-                elif ci == len(rvals) - 1 and numeric_last:
-                    p.font.bold = True; p.font.color.rgb = NAVY
-                if ci == 0:
-                    p.alignment = PP_ALIGN.LEFT
-                elif ci < len(rvals) - 1 or numeric_last:
-                    p.alignment = PP_ALIGN.RIGHT
-                else:
-                    p.alignment = PP_ALIGN.LEFT
-        return tbl
-
-    # --- Slide 1: Opening Call & County Certification Scorecard ---
-    s1 = prs.slides.add_slide(blank)
-    _chrome(
-        s1,
-        "CY 2026 Certification: 4 Counties Require Field Re-Enumeration",
-        (
-            f"Harju Urban ({gc['Harju Urban']['total_error_pct']:.2f}%), Tartu ({gc['Tartu']['total_error_pct']:.2f}%), "
-            f"Saare ({gc['Saare']['total_error_pct']:.2f}%), and Harju Rural ({gc['Harju Rural']['total_error_pct']:.2f}%) "
-            f"breach the 10.00% ceiling; 4 clear directly"
+def build_json_manifest(fig, out_path):
+    tr = fig["treasuries"]
+    sb = fig["step_bands"]
+    payload = {
+        "resolution_ref": "DZ-RS-2026-418",
+        "filing_authority": "Statistical Office of Slovenia - Register Transition Directorate",
+        "filing_year": 2027,
+        "as_of_date": "2026-12-31",
+        "currency": "EUR",
+        "recommendation": (
+            f"Assign Zahodna Slovenija to {tr['Zahodna Slovenija']['tier_code']} ({tr['Zahodna Slovenija']['tier_name']}, "
+            f"EUR 205.0M to <230.0M) at EUR {tr['Zahodna Slovenija']['liability_eur_m']:.2f}M and Vzhodna Slovenija to "
+            f"{tr['Vzhodna Slovenija']['tier_code']} ({tr['Vzhodna Slovenija']['tier_name']}, EUR 230.0M to <255.0M) "
+            f"at EUR {tr['Vzhodna Slovenija']['liability_eur_m']:.2f}M."
         ),
-        1,
-    )
-    _card(s1, 0.55, 1.25, 3.85, 1.28, "4 of 8 Counties", "Mandatory Field Re-Enumeration", "Harju Urban, Tartu, Saare, Harju Rural (>= 10.00%)", RED)
-    _card(s1, 4.74, 1.25, 3.85, 1.28, "4 of 8 Counties", "Direct Register Publication", "Laane-Viru, Parnu, Ida-Viru, Viljandi (< 10.00%)", GREEN)
-    _card(s1, 8.93, 1.25, 3.85, 1.28, f"0 / {cart['total_combos']}", "Cartesian Estimator Flips", f"Worst-case margin {cart['min_margin_pp']:.3f} pp across all 36 variants", NAVY)
-
-    rows1 = []
-    for c in ctys:
-        d = gc[c]
-        short_call = "Re-Enumeration" if d["designation"] == "Mandatory Field Re-Enumeration" else "Direct Publication"
-        rows1.append([
-            c, f"{d['c1_pct']:.2f}%", f"{d['c2_pct']:.2f}%", f"{d['c3_pct']:.2f}%",
-            f"{d['total_error_pct']:.2f}%", short_call,
-        ])
-    _add_table(
-        s1, 0.55, 2.75, 6.75, 4.10,
-        ["County", "C1 Drift", "C2 Tax", "C3 Dup", "Total", "2026 Call"],
-        rows1, col_widths=[1.45, 0.88, 0.88, 0.88, 0.92, 1.74], font_sz=10.5, numeric_last=False,
-    )
-
-    ch1_data = CategoryChartData()
-    ch1_data.categories = ctys
-    ch1_data.add_series("Total Error (%)", [gc[c]["total_error_pct"] for c in ctys])
-    ch1_data.add_series("10.00% Ceiling", [10.00] * len(ctys))
-    ch1 = s1.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(7.50), Inches(2.75), Inches(5.28), Inches(4.10), ch1_data).chart
-    ch1.has_legend = True; ch1.legend.position = XL_LEGEND_POSITION.BOTTOM; ch1.legend.font.size = Pt(9.5)
-    ch1.has_title = True; ch1.chart_title.text_frame.text = "Total Error Rate (%) vs 10.00% Statutory Ceiling"
-    ch1.chart_title.text_frame.paragraphs[0].font.size = Pt(11.5)
-
-    # --- Slide 2: Error-Rate Decomposition & Primary Drivers ---
-    s2 = prs.slides.add_slide(blank)
-    _chrome(
-        s2,
-        "Three Distinct Register-Error Drivers Decide Separate Counties",
-        "Each additive component (C1, C2, C3) independently opens different counties across the 10.00% re-enumeration bar",
-        2,
-    )
-    ch2_data = CategoryChartData()
-    ch2_data.categories = ctys
-    ch2_data.add_series("C1 Address Drift", [gc[c]["c1_pct"] for c in ctys])
-    ch2_data.add_series("C2 Tax Crossing", [gc[c]["c2_pct"] for c in ctys])
-    ch2_data.add_series("C3 Duplicate Cascades", [gc[c]["c3_pct"] for c in ctys])
-    ch2 = s2.shapes.add_chart(XL_CHART_TYPE.COLUMN_STACKED, Inches(0.55), Inches(1.30), Inches(7.60), Inches(5.45), ch2_data).chart
-    ch2.has_legend = True; ch2.legend.position = XL_LEGEND_POSITION.BOTTOM; ch2.legend.font.size = Pt(10)
-    ch2.has_title = True; ch2.chart_title.text_frame.text = "Stacked CY 2026 Register Error Decomposition by County (%)"
-    ch2.chart_title.text_frame.paragraphs[0].font.size = Pt(12)
-
-    _card(s2, 8.40, 1.30, 4.38, 1.65, f"Tartu: {gc['Tartu']['c1_pct']:.2f}% C1", "Driven by Convex Canvass Drift", f"Late-cycle phase q={dg['s1']['q26_county']['Tartu']:.3f} accelerates drift; recently canvassed Laane-Viru drops to {gc['Laane-Viru']['c1_pct']:.2f}%.", NAVY)
-    _card(s2, 8.40, 3.15, 4.38, 1.65, f"Harju Rural: {gc['Harju Rural']['c2_pct']:.2f}% C2", "Driven by Additive Tax Crossing", f"{dg['s2']['roll_cross_share_pct']['Harju Rural']:.1f}% of 2026 roll parcels cross lowered EUR 90k cap (+{dg['s2']['delta0_pp']:.2f} pp additive jump); Parnu holds at {gc['Parnu']['c2_pct']:.2f}%.", TEAL)
-    _card(s2, 8.40, 5.00, 4.38, 1.65, f"Saare: {gc['Saare']['c3_pct']:.2f}% C3", "Driven by Upstream Cascades", f"{dg['s3']['cascades_saare_to_idaviru']} sub-threshold spikes propagate 3 days later to Ida-Viru, cutting Ida-Viru C3 to {gc['Ida-Viru']['c3_pct']:.2f}%.", RED)
-
-    # --- Slide 3: Step 1 (C1) Canvass Curvature ---
-    s3 = prs.slides.add_slide(blank)
-    _chrome(
-        s3,
-        "Component C1: Nonlinear Canvass Curvature vs Linear Intercepts",
-        f"Linear OLS intercepts collapse near {dg['s1']['b0_pool']:.2f}% (chi2/df={dg['s1']['chi2_per_df']:.2f}), masking opposite-signed concave vs convex decay",
-        3,
-    )
-    rows3 = []
-    for c in ["Tartu", "Laane-Viru", "Harju Urban", "Harju Rural", "Ida-Viru", "Parnu", "Viljandi", "Saare"]:
-        rows3.append([
-            c, f"{dg['s1']['q26_county'][c]:.3f}", f"{dg['s1']['lin_b0'][c]:.2f}%",
-            f"{dg['s1']['q2_tstats'][c]:+.1f}", f"{rv['s1']['linear_ols_pooled_floor'][c]:.2f}%",
-            f"{gc[c]['c1_pct']:.2f}%",
-        ])
-    _add_table(
-        s3, 0.55, 1.35, 7.10, 4.20,
-        ["County", "q(Dec31)", "Linear B0", "t(q^2)", "Linear OLS", "Nonlinear C1"],
-        rows3, col_widths=[1.45, 0.95, 1.05, 0.95, 1.25, 1.45], font_sz=10.5, numeric_last=True,
-    )
-    diff_tartu = rv["s1"]["linear_ols_pooled_floor"]["Tartu"] - gc["Tartu"]["c1_pct"]
-    diff_lv = rv["s1"]["linear_ols_pooled_floor"]["Laane-Viru"] - gc["Laane-Viru"]["c1_pct"]
-    tb3 = s3.shapes.add_textbox(Inches(7.90), Inches(1.35), Inches(4.88), Inches(5.30))
-    tf3 = tb3.text_frame; tf3.word_wrap = True
-    pts3 = [
-        ("Full canvass vs desk spot check: ", f"Reconstructed elapsed cycle fraction q(t) strictly from {fig['cleaning']['s1_full_canvass_events']} FULL_CANVASS completions, excluding {fig['cleaning']['s1_spot_check_events']} interim desk SPOT_CHECK events."),
-        ("Why linear sawtooth fails: ", f"Because early-saturating concave and late-accelerating convex curves project to nearly identical linear intercepts ({dg['s1']['lin_b0']['Laane-Viru']:.2f}% to {dg['s1']['lin_b0']['Tartu']:.2f}%, chi2/df={dg['s1']['chi2_per_df']:.3f}), linear OLS misses Tartu by {diff_tartu:+.2f} pp (flipping Tartu below 10%) and misses Laane-Viru by {diff_lv:+.2f} pp (flipping Laane-Viru above 10%)."),
-        ("Out-of-sample proof (F1): ", f"Quadratic curvature t-statistics reject linearity in every county (min |t|={dg['s1']['q2_min_abs_t']:.1f}, Tartu {dg['s1']['q2_tstats']['Tartu']:+.1f}, Laane-Viru {dg['s1']['q2_tstats']['Laane-Viru']:+.1f}), and 2026 held-out RMSE favors nonlinear ({dg['s1']['rmse_2026_nl']:.3f} vs {dg['s1']['rmse_2026_lin']:.3f} pp)."),
-    ]
-    for i, (lead, rest) in enumerate(pts3):
-        p = tf3.paragraphs[0] if i == 0 else tf3.add_paragraph()
-        p.space_after = Pt(14)
-        r1 = p.add_run(); r1.text = lead; r1.font.name = "Calibri"; r1.font.size = Pt(12); r1.font.bold = True; r1.font.color.rgb = NAVY
-        r2 = p.add_run(); r2.text = rest; r2.font.name = "Calibri"; r2.font.size = Pt(11.5); r2.font.color.rgb = DARK
-
-    # --- Slide 4: Step 2 (C2) Additive Tax Crossing ---
-    s4 = prs.slides.add_slide(blank)
-    _chrome(
-        s4,
-        "Component C2: Additive Tax Crossing vs Multiplicative GLMs",
-        f"Crossing jump is flat additive ({dg['s2']['add_jump_min']:.2f}-{dg['s2']['add_jump_max']:.2f} pp) across a 6x baseline range as log-ratios collapse {dg['s2']['log_ratio_collapse_x']:.2f}x",
-        4,
-    )
-    rows4 = []
-    for c in ["Harju Rural", "Parnu", "Harju Urban", "Laane-Viru", "Saare", "Ida-Viru", "Viljandi", "Tartu"]:
-        cj = dg["s2"]["county_jumps"][c]
-        rows4.append([
-            c, f"{dg['s2']['roll_cross_share_pct'][c]:.1f}%", f"{cj['add_jump_pp']:.2f} pp",
-            f"{cj['log_ratio']:.2f}", f"{rv['s2']['poisson_loglink_crossing'][c]:.2f}%",
-            f"{gc[c]['c2_pct']:.2f}%",
-        ])
-    _add_table(
-        s4, 0.55, 1.35, 7.35, 4.20,
-        ["County", "Above Cap", "Add Jump", "Log Ratio", "Poisson C2", "Additive C2"],
-        rows4, col_widths=[1.42, 1.15, 1.05, 1.03, 1.30, 1.40], font_sz=10.5, numeric_last=True,
-    )
-    tb4 = s4.shapes.add_textbox(Inches(8.15), Inches(1.35), Inches(4.63), Inches(5.30))
-    tf4 = tb4.text_frame; tf4.word_wrap = True
-    pts4 = [
-        ("Threshold joining: ", f"Joining municipal_tax_parameters_2022_2026.csv onto {fig['cleaning']['s2_dedup_rows']:,} deduplicated exemption audits and {fig['cleaning']['s2_roll_rows']:,} valuation-roll parcels uncovers a sharp threshold jump (+{dg['s2']['delta0_pp']:.3f} pp + {dg['s2']['delta1_pp_per_10k']:.3f} pp per EUR 10k excess)."),
-        ("Why multiplicative GLMs fail: ", f"Poisson log-link and Log-OLS force proportional scaling, under-predicting low-base Harju Rural (Poisson {rv['s2']['poisson_loglink_crossing']['Harju Rural']:.2f}% vs {gc['Harju Rural']['c2_pct']:.2f}%, flipping it below 10%) and over-predicting high-base Parnu (Poisson {rv['s2']['poisson_loglink_crossing']['Parnu']:.2f}% vs {gc['Parnu']['c2_pct']:.2f}%, flipping it above 10%)."),
-        ("Out-of-sample proof (F2): ", f"Additive wins 2026 held-out RMSE in both linear pp ({dg['s2']['rmse_26_add_pp']:.3f} vs Poisson {dg['s2']['rmse_26_pois_pp']:.3f} / Log-OLS {dg['s2']['rmse_26_lols_pp']:.3f}) and log-space ({dg['s2']['rmse_26_add_log']:.4f} vs {dg['s2']['rmse_26_lols_log']:.4f})."),
-    ]
-    for i, (lead, rest) in enumerate(pts4):
-        p = tf4.paragraphs[0] if i == 0 else tf4.add_paragraph()
-        p.space_after = Pt(14)
-        r1 = p.add_run(); r1.text = lead; r1.font.name = "Calibri"; r1.font.size = Pt(12); r1.font.bold = True; r1.font.color.rgb = TEAL
-        r2 = p.add_run(); r2.text = rest; r2.font.name = "Calibri"; r2.font.size = Pt(11.5); r2.font.color.rgb = DARK
-
-    # --- Slide 5: Step 3 (C3) Synoptic-Stripped Cascade Attribution ---
-    qm = dg["s3"]["quiet_mad_est"]
-    disp_ratio = qm["Ida-Viru"] / qm["Saare"]
-    s5 = prs.slides.add_slide(blank)
-    _chrome(
-        s5,
-        "Component C3: Synoptic Stripping Exposes Upstream Cascades",
-        f"Shared synoptic wave SD={dg['s3']['synoptic_wave_sd_10k']:.2f}/10k and {disp_ratio:.1f}x baseline dispersion gap hide {dg['s3']['cascades_saare_to_idaviru']} Saare->Ida-Viru lag-3 cascades",
-        5,
-    )
-    rows5 = []
-    for c in ["Saare", "Ida-Viru", "Laane-Viru", "Harju Urban", "Harju Rural", "Viljandi", "Parnu", "Tartu"]:
-        rows5.append([
-            c, f"{qm[c]:.2f}", f"{rv['s3']['alert_log_primary'][c]:.2f}%",
-            f"{rv['s3']['raw_threshold_15_no_z'][c]:.2f}%", f"{gc[c]['c3_pct']:.2f}%",
-        ])
-    _add_table(
-        s5, 0.55, 1.35, 7.10, 4.20,
-        ["County", "Quiet MAD", "Bulletins C3", "Raw 15/10k", "Origin C3"],
-        rows5, col_widths=[1.55, 1.15, 1.45, 1.45, 1.50], font_sz=10.5, numeric_last=True,
-    )
-    tb5 = s5.shapes.add_textbox(Inches(7.90), Inches(1.35), Inches(4.88), Inches(5.30))
-    tf5 = tb5.text_frame; tf5.word_wrap = True
-    pts5 = [
-        ("Why bulletins and raw cutoffs fail: ", f"Formal bulletins match peak alert-day excess on {dg['s3']['alert_peak_match_pct']:.1f}% of episodes, crediting Ida-Viru ({rv['s3']['alert_log_primary']['Ida-Viru']:.2f}%) and missing quiet Saare ({rv['s3']['alert_log_primary']['Saare']:.2f}%). Even after stripping the synoptic wave, Saare's +10.4/10k (+12 sigma) origin spikes sit below the 15.0/10k raw alert cutoff."),
-        ("Baseline dispersion scaling: ", f"Quiet-day MAD noise scales separate quiet counties (Saare {qm['Saare']:.2f}, Laane-Viru {qm['Laane-Viru']:.2f}, Viljandi {qm['Viljandi']:.2f}, Parnu {qm['Parnu']:.2f}) from noisy counties (Ida-Viru {qm['Ida-Viru']:.2f}, Harju Urban {qm['Harju Urban']:.2f}) by {disp_ratio:.1f}x."),
-        ("Directed lag-3 proof (F3): ", f"Standardized lag-3 CCF is +{dg['s3']['ccf_saare_to_idaviru_lag3']:.3f} from Saare to Ida-Viru vs {dg['s3']['ccf_idaviru_to_saare_lag3']:+.3f} reverse (asymmetry +{dg['s3']['ccf_asym']:.3f}), re-attributing {dg['s3']['cascades_saare_to_idaviru']} Saare->Ida-Viru and {dg['s3']['cascades_laaneviru_to_harjuurban']} Laane-Viru->Harju Urban cascades."),
-    ]
-    for i, (lead, rest) in enumerate(pts5):
-        p = tf5.paragraphs[0] if i == 0 else tf5.add_paragraph()
-        p.space_after = Pt(14)
-        r1 = p.add_run(); r1.text = lead; r1.font.name = "Calibri"; r1.font.size = Pt(12); r1.font.bold = True; r1.font.color.rgb = RED
-        r2 = p.add_run(); r2.text = rest; r2.font.name = "Calibri"; r2.font.size = Pt(11.5); r2.font.color.rgb = DARK
-
-    # --- Slide 6: Robustness & Certification Sign-Off ---
-    s6 = prs.slides.add_slide(blank)
-    _chrome(
-        s6,
-        "Full 1,728-Variant Stability Audit and CY 2026 Sign-Off",
-        "Zero classification flips across every consistent estimator combination; linked audit workbook and briefing reconciled",
-        6,
-    )
-    _card(s6, 0.55, 1.35, 3.85, 1.55, f"0 / {cart['total_combos']}", "Certification Call Flips", "12 C1 x 12 C2 x 12 C3 consistent estimators tested blindly", GREEN)
-    _card(s6, 4.74, 1.35, 3.85, 1.55, f"{cart['min_margin_pp']:.3f} pp", "Worst-Case Ceiling Margin", "Across all 8 counties and all 1,728 combinations", NAVY)
-    _card(s6, 8.93, 1.35, 3.85, 1.55, f"{cart['attacks_stumped']} / {cart['attacks_total']}", "Shortcut Routes Refuted", "Every single-step drop and standard-ML shortcut flips calls", RED)
-
-    tb6 = s6.shapes.add_textbox(Inches(0.55), Inches(3.20), Inches(12.23), Inches(3.60))
-    tf6 = tb6.text_frame; tf6.word_wrap = True
-    items6 = [
-        ("C1 consistent estimators (12+ variants): ", "Weighted and unweighted power/exponential NLS, 3-knot and 5-knot cubic splines, degree-3/4/5 polynomials, Huber degree-4, local quadratic kernel (bw 0.12 and 0.18), 2022-2026 and 2021-2025 subwindows, fractional polynomial, and Binomial logit deg-4."),
-        ("C2 consistent estimators (12 variants): ", "Additive identity-scale WLS, OLS, Huber IRLS, ridge, per-county WLS/OLS slopes, 2022-2025 / 2024-2026 / 2026-only windows, identity-link binomial IRLS, quadratic-excess additive, and 120-district fixed-effect additive."),
-        ("C3 consistent estimators (12 variants): ", "Median, 25%-trimmed, Huber, and PCA1 synoptic stripping paired with quiet MAD/SD/IQR and full MAD scales, z cutoffs 4.0 to 5.5, and 3-to-5-day upstream lookbacks."),
-        ("Certification deliverables: ", "empdro_2026_dwelling_register_audit.xlsx (6 linked Calc-verified tabs + chart) and empdro_2026_census_certification_briefing.pptx (this 6-slide briefing)."),
-    ]
-    for i, (lead, rest) in enumerate(items6):
-        p = tf6.paragraphs[0] if i == 0 else tf6.add_paragraph()
-        p.space_after = Pt(11)
-        r1 = p.add_run(); r1.text = lead; r1.font.name = "Calibri"; r1.font.size = Pt(12); r1.font.bold = True; r1.font.color.rgb = NAVY
-        r2 = p.add_run(); r2.text = rest; r2.font.name = "Calibri"; r2.font.size = Pt(11.5); r2.font.color.rgb = DARK
-
-    prs.save(out_path)
-    postprocess.normalize_pptx(
-        out_path,
-        creator="Ene Kiil",
-        last_by="Margus Lepik",
-        created="2026-12-31T12:05:00Z",
-        modified="2026-12-31T12:32:00Z",
-        title="EMPDRO CY 2026 Occupied Dwelling Census Certification Briefing",
-        company=ORG,
-    )
+        "national_summary": {
+            "certified_dwellings_k": round(sum(fig["frame_k"].values()), 1),
+            "eligible_households_k": round(fig["national_eligible_k"], 2),
+            "projected_liability_eur_m": round(fig["national_liability_eur_m"], 2),
+            "combined_statutory_cap_eur_m": round(fig["national_appropriation_cap_eur_m"], 1),
+        },
+        "cohesion_treasuries": [
+            {
+                "treasury": t,
+                "nuts2_code": tr[t]["nuts2_code"],
+                "assigned_tier_code": tr[t]["tier_code"],
+                "assigned_tier_name": tr[t]["tier_name"],
+                "statutory_appropriation_cap_eur_m": tr[t]["appropriation_cap_eur_m"],
+                "certified_2027_dwellings_k": tr[t]["dwellings_k"],
+                "primary_residence_share_pct": round(tr[t]["primary_share_pct"], 2),
+                "primary_residence_band_pct": sb["S1"][t],
+                "active_occupancy_share_pct": round(tr[t]["active_occupancy_pct"], 2),
+                "active_occupancy_band_pct": sb["S4"][t],
+                "permit_overcoverage_k": round(tr[t]["permit_lapse_k"], 2),
+                "permit_overcoverage_band_k": sb["S3"][t],
+                "eligible_households_k": round(tr[t]["eligible_households_k"], 2),
+                "annual_entitlement_eur": round(tr[t]["entitlement_eur"], 2),
+                "annual_entitlement_band_eur": sb["S2"][t],
+                "projected_liability_eur_m": round(tr[t]["liability_eur_m"], 2),
+                "headroom_to_nearest_band_eur_m": round(tr[t]["headroom_to_nearest_band_eur_m"], 2),
+                "estimator_liability_range_eur_m": [
+                    round(tr[t]["variant_liability_min_eur_m"], 2),
+                    round(tr[t]["variant_liability_max_eur_m"], 2),
+                ],
+            }
+            for t in ["Zahodna Slovenija", "Vzhodna Slovenija"]
+        ],
+    }
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+        f.write("\n")
 
 
 def build_golden():
-    fig = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
-    gdir = os.path.join(TASK_DIR, "golden")
-    if os.path.isdir(gdir):
-        shutil.rmtree(gdir)
-    os.makedirs(gdir, exist_ok=True)
+    with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as f:
+        fig = json.load(f)
+    gold_dir = os.path.join(TASK_DIR, "golden")
+    if os.path.isdir(gold_dir):
+        shutil.rmtree(gold_dir)
+    os.makedirs(gold_dir, exist_ok=True)
 
-    xlsx_path = os.path.join(gdir, "empdro_2026_dwelling_register_audit.xlsx")
-    pptx_path = os.path.join(gdir, "empdro_2026_census_certification_briefing.pptx")
-
-    _build_workbook(fig, xlsx_path)
-    _build_pptx(fig, pptx_path)
+    xl_path = os.path.join(gold_dir, "slovenia_2027_housing_equalization_model.xlsx")
+    js_path = os.path.join(gold_dir, "slovenia_2027_equalization_filing.json")
+    build_workbook(fig, xl_path)
+    build_json_manifest(fig, js_path)
 
     stamps = {
-        xlsx_path: dt.datetime(2026, 12, 31, 13, 42, 0, tzinfo=TLL),
-        pptx_path: dt.datetime(2026, 12, 31, 14, 32, 0, tzinfo=TLL),
+        "slovenia_2027_housing_equalization_model.xlsx": dt.datetime(2026, 12, 31, 13, 40, 0, tzinfo=LJU),
+        "slovenia_2027_equalization_filing.json": dt.datetime(2026, 12, 31, 14, 5, 0, tzinfo=LJU),
     }
-    for fp, tm in stamps.items():
-        ts = tm.timestamp()
-        os.utime(fp, (ts, ts))
+    for fn, stmp in stamps.items():
+        ts = stmp.timestamp()
+        os.utime(os.path.join(gold_dir, fn), (ts, ts))
 
-    gzip_path = os.path.join(TASK_DIR, "golden.zip")
-    postprocess.zip_folder(gdir, gzip_path, prefix="", zone="Europe/Tallinn")
-    print(f"Built 2 golden deliverables -> {gzip_path}")
+    zip_path = os.path.join(TASK_DIR, "golden.zip")
+    postprocess.zip_folder(gold_dir, zip_path, prefix="", zone="Europe/Ljubljana")
+    print(f"Built golden deliverables -> {zip_path}")
 
 
 if __name__ == "__main__":

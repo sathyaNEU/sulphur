@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Comprehensive automated verification checks for ag_task2 v4 (Estonia EMPDRO):
-  - Semantic forks SF1-SF10 asserted programmatically
-  - 100% Calc-cached Excel formula verification (zero formula errors, exact agreement with figures.json)
-  - 6-slide PPTX briefing verification (slide count, zero em/en dashes, headline figures present)
-  - Zero em/en dashes across submission.md and deliverables
-  - Exact 0/1,728 Cartesian stability and 25/25 frontier attack stumping assertions
+"""Comprehensive post-build audit for ag_task2 v5:
+  - Asserts all 10 semantic forks SF1..SF10 explicitly
+  - Asserts strict unimodality on every continuous data column in target/
+  - Asserts zero em/en dashes across prompt.txt, submission.md, target/ JSON & PDF, and golden/ deliverables
+  - Asserts every formula in golden/slovenia_2027_housing_equalization_model.xlsx has a Calc-cached <v> with zero errors
+  - Asserts exact reconciliation between figures.json, golden XLSX, and golden JSON manifest
+  - Asserts distractor-deletion invariance across the 3 excluded statistical releases
 """
+import csv
 import json
 import os
+import shutil
 import sys
-
+import tempfile
+import zipfile
+import numpy as np
 import openpyxl
-from pptx import Presentation
+from pypdf import PdfReader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
@@ -19,119 +24,176 @@ sys.path.insert(0, HERE)
 
 import analysis  # noqa: E402
 
+EXCEL_ERRORS = {"#REF!", "#NAME?", "#VALUE!", "#N/A", "#DIV/0!", "#NUM!", "Err:"}
+
+
+def _assert_unimodal(vals, name, bins=30):
+    arr = np.asarray(vals, dtype=np.float64)
+    lo, hi = np.quantile(arr, 0.01), np.quantile(arr, 0.99)
+    hist, _ = np.histogram(arr[(arr >= lo) & (arr <= hi)], bins=bins)
+    # Smooth lightly (3-bin moving avg) and count strict interior local maxima > 15% of global peak
+    sm = np.convolve(hist.astype(float), [0.25, 0.5, 0.25], mode="same")
+    pk = float(sm.max())
+    modes = [
+        i for i in range(1, len(sm) - 1)
+        if sm[i] > sm[i - 1] and sm[i] >= sm[i + 1] and sm[i] > 0.15 * pk
+    ]
+    assert len(modes) <= 1, f"Bimodal histogram detected in {name}: modes at bins {modes}, hist={hist.tolist()}"
+
 
 def check_all():
-    fig = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
-    g = fig["golden"]
-    gc = g["counties"]
-    cl = fig["cleaning"]
-    cart = fig["cartesian"]
-    dg = fig["diagnostics"]
-    rs = fig["route_summaries"]
+    with tempfile.TemporaryDirectory(prefix="chk_ag2v5_") as tdir:
+        with zipfile.ZipFile(os.path.join(TASK_DIR, "target.zip"), "r") as zf:
+            zf.extractall(tdir)
+        _check_with_dir(tdir)
 
-    # --- SF1: Active 2026 dwelling frame & 2025 preliminary exclusion ---
-    assert cl["prelim_frame_rows_excluded"] == 8, "SF1 FAIL: 8 preliminary 2025 frame rows must be excluded"
-    assert abs(cl["active_dwellings_total_k"] - 584.0) < 1e-6, "SF1 FAIL: active dwellings != 584.0k"
-    assert cl["s1_max_date"] <= "2026-12-30", f"SF1 FAIL: s1 max date {cl['s1_max_date']}"
-    assert cl["s2_max_date"] <= "2026-12-30", f"SF1 FAIL: s2 max date {cl['s2_max_date']}"
-    assert cl["s3_max_date"] <= "2026-12-30", f"SF1 FAIL: s3 max date {cl['s3_max_date']}"
 
-    # --- SF2: Exact additive identity Total = C1 + C2 + C3 ---
-    for c in analysis.COUNTIES:
-        d = gc[c]
-        calc_tot = d["c1_pct"] + d["c2_pct"] + d["c3_pct"]
-        assert abs(calc_tot - d["total_error_pct"]) < 1e-3, f"SF2 FAIL on {c}"
-        assert abs((calc_tot - 10.0) - d["margin_vs_ceiling_pp"]) < 1e-3, f"SF2 margin FAIL on {c}"
-
-    # --- SF3: Statutory 10.00% ceiling classification & strict vs inclusive parity ---
-    assert g["reenumeration_counties"] == ["Harju Urban", "Harju Rural", "Tartu", "Saare"], f"SF3 FAIL re-enum: {g['reenumeration_counties']}"
-    assert g["direct_publication_counties"] == ["Ida-Viru", "Parnu", "Laane-Viru", "Viljandi"], f"SF3 FAIL direct: {g['direct_publication_counties']}"
-    for c in analysis.COUNTIES:
-        assert abs(gc[c]["total_error_pct"] - 10.0) >= 1.00, f"SF3 FAIL boundary margin on {c}"
-
-    # --- SF4: Exact duplicate replay removal & mixed ISO/Estonian dates ---
-    assert cl["s1_dedup_rows"] == 24000 and cl["s1_dups_removed"] == 96, f"SF4 FAIL S1 dedup: {cl}"
-    assert cl["s2_dedup_rows"] == 48000 and cl["s2_dups_removed"] == 192, f"SF4 FAIL S2 dedup: {cl}"
-    assert cl["s3_dedup_rows"] == 73000 and cl["s3_dups_removed"] == 240, f"SF4 FAIL S3 dedup: {cl}"
-    assert cl["s1_estonian_dates"] > 5000 and cl["s1_iso_dates"] > 14000, "SF4 FAIL S1 mixed dates"
-    assert cl["s2_estonian_dates"] > 10000 and cl["s2_iso_dates"] > 28000, "SF4 FAIL S2 mixed dates"
-    assert cl["s3_estonian_dates"] > 15000 and cl["s3_iso_dates"] > 45000, "SF4 FAIL S3 mixed dates"
-
-    # --- SF5 & SF6: Step 1 FULL_CANVASS vs SPOT_CHECK & year-end evaluation + F1 ---
-    assert cl["s1_full_canvass_events"] >= 350 and cl["s1_spot_check_events"] >= 800, "SF5 FAIL canvass events"
-    assert dg["s1"]["muni_vs_cty_max_diff_pp"] < 0.01, f"SF6 FAIL muni vs cty diff: {dg['s1']['muni_vs_cty_max_diff_pp']}"
-    assert dg["s1"]["chi2_per_df"] < 1.5, f"SF6 FAIL collapsed B_ols chi2/df: {dg['s1']['chi2_per_df']}"
-    assert dg["s1"]["q2_min_abs_t"] >= 10.0, f"SF6 FAIL q^2 t-stat: {dg['s1']['q2_min_abs_t']}"
-    assert dg["s1"]["rmse_2026_nl"] < dg["s1"]["rmse_2026_lin"], "SF6 FAIL 2026 RMSE"
-    assert rs["drop_s1_lin_pool"]["call"] != rs["golden"]["call"], "SF6 FAIL linear pooled did not flip"
-
-    # --- SF7: Step 2 2026 roll under 2026 tax caps + additive dominance F2 ---
-    assert cl["s2_tax_param_rows"] == 600 and cl["s2_roll_rows"] == 24000, "SF7 FAIL tax/roll counts"
-    assert dg["s2"]["rmse_26_add_pp"] < dg["s2"]["rmse_26_pois_pp"] < dg["s2"]["rmse_26_lols_pp"], "SF7 FAIL linear RMSE ordering"
-    assert dg["s2"]["rmse_26_add_log"] < dg["s2"]["rmse_26_lols_log"], "SF7 FAIL log-space RMSE"
-    assert dg["s2"]["log_ratio_collapse_x"] >= 3.0, f"SF7 FAIL log-ratio collapse: {dg['s2']['log_ratio_collapse_x']}"
-    assert rs["drop_s2_poisson"]["call"] != rs["golden"]["call"], "SF7 FAIL Poisson did not flip"
-    assert rs["drop_s2_log_ols"]["call"] != rs["golden"]["call"], "SF7 FAIL Log-OLS did not flip"
-
-    # --- SF8: Step 3 origin-attributed 5-year annualized cascades + F3 ---
-    assert cl["s3_bulletin_count"] == 248, "SF8 FAIL bulletin count"
-    assert dg["s3"]["ccf_asym"] >= 0.40, f"SF8 FAIL CCF asym: {dg['s3']['ccf_asym']}"
-    assert dg["s3"]["alert_peak_match_pct"] == 100.0, "SF8 FAIL self-confirming alert peak match"
-    assert dg["s3"]["cascades_saare_to_idaviru"] >= 65, "SF8 FAIL Saare->Ida-Viru cascades"
-    assert rs["drop_s3_bulletins"]["call"] != rs["golden"]["call"], "SF8 FAIL bulletins did not flip"
-    assert rs["drop_s3_raw15"]["call"] != rs["golden"]["call"], "SF8 FAIL raw15 did not flip"
-
-    # --- SF9: Distractor files present and untouched in target/ ---
-    tdir = os.path.join(TASK_DIR, "target")
-    for df in ["Tallinn_Office_Facilities_Memo_2026.pdf", "municipal_street_lighting_energy_2026.xlsx", "estonian_port_cargo_throughput_2026.csv"]:
-        assert os.path.isfile(os.path.join(tdir, df)), f"SF9 FAIL missing distractor {df}"
-
-    # --- SF10: Full 1,728 Cartesian zero-flip invariance & 25/25 attacks stumped ---
-    assert cart["total_combos"] == 1728, f"SF10 FAIL combos: {cart['total_combos']}"
-    assert cart["flips"] == 0, f"SF10 FAIL flips: {cart['flips']}"
-    assert cart["min_margin_pp"] >= 0.60, f"SF10 FAIL min margin: {cart['min_margin_pp']}"
-    assert cart["attacks_stumped"] == cart["attacks_total"] == 25, f"SF10 FAIL attacks: {cart}"
-
-    # --- Golden XLSX Calc-cached formula audit ---
+def _check_with_dir(tdir):
     gdir = os.path.join(TASK_DIR, "golden")
-    xlsx_path = os.path.join(gdir, "empdro_2026_dwelling_register_audit.xlsx")
-    wb_f = openpyxl.load_workbook(xlsx_path, data_only=False)
-    wb_v = openpyxl.load_workbook(xlsx_path, data_only=True)
-    assert len(wb_f.sheetnames) == 6, f"Expected 6 sheets, got {wb_f.sheetnames}"
+    with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as f:
+        fig = json.load(f)
+
+    # SF1: Active NUTS-2 cohesion treasury dwelling stock closed 2026-12-31
+    assert fig["frame_k"]["Zahodna Slovenija"] == 420.0, "SF1 Zahodna frame mismatch"
+    assert fig["frame_k"]["Vzhodna Slovenija"] == 440.0, "SF1 Vzhodna frame mismatch"
+    assert len(fig["municipalities"]) == 16, "SF1 municipality count mismatch"
+
+    # SF2: Exact multiplicative demographic-fiscal formula
+    for t in analysis.TREASURIES:
+        tr = fig["treasuries"][t]
+        ek_chk = tr["dwellings_k"] * (tr["primary_share_pct"] / 100.0) * (tr["active_occupancy_pct"] / 100.0) - tr["permit_lapse_k"]
+        lb_chk = ek_chk * tr["entitlement_eur"] / 1000.0
+        assert abs(ek_chk - tr["eligible_households_k"]) < 0.05, f"SF2 eligible mismatch on {t}"
+        assert abs(lb_chk - tr["liability_eur_m"]) < 0.05, f"SF2 liability mismatch on {t}"
+
+    # SF3: Left-inclusive ceiling tier assignment & large headroom
+    assert fig["treasuries"]["Zahodna Slovenija"]["tier_code"] == "Tier II", "SF3 Zahodna tier"
+    assert fig["treasuries"]["Vzhodna Slovenija"]["tier_code"] == "Tier III", "SF3 Vzhodna tier"
+    assert fig["stability"]["min_margin_eur_m"] >= 3.0, f"SF3 margin too thin: {fig['stability']}"
+
+    # SF4: Exact deduplication counts & mixed date retention
+    d1, d2, d3, d4 = fig["diagnostics"]["S1"], fig["diagnostics"]["S2"], fig["diagnostics"]["S3"], fig["diagnostics"]["S4"]
+    assert d1["aud_dedup_rows"] == 48000 and d1["aud_raw_rows"] > 48000, "SF4 audits"
+    assert d1["reg_dedup_rows"] == 100000 and d1["reg_raw_rows"] > 100000, "SF4 signs"
+    assert d2["int_dedup_rows"] == 28000 and d2["int_raw_rows"] > 28000, "SF4 interviews"
+    assert d2["cal_dedup_rows"] == 5000 and d2["cal_raw_rows"] > 5000, "SF4 calibration"
+    assert d4["snap_dedup_rows"] == 40000 and d4["snap_raw_rows"] > 40000, "SF4 snapshots"
+    assert d4["post_dedup_rows"] == 160000 and d4["post_raw_rows"] > 160000, "SF4 postings"
+
+    # SF5: Step 1 primary-residence share channel-stratified deconvolution & transfer diagnostic
+    assert d1["arm_rotation_deg"] > 45.0, "SF5 arm rotation"
+    assert d1["bt25_mae_arm_em_pp"] < 0.5 and d1["bt25_mae_pooled_em_pp"] > 5.0, "SF5 transfer check"
+
+    # SF6: Step 2 unanchored annual entitlement mode-specific structural inversion
+    assert d2["gamma_cati_full"] > 0.70 and d2["gamma_capi_full"] < 0.20, "SF6 mode anchoring"
+    assert d2["pilot_cv_rmse_ols_eur"] < d2["pilot_cv_rmse_inv_eur"] * 0.6, "SF6 pilot CV trap"
+    assert abs(d2["outer_hi_bias_ols_eur"]) > 100.0 and abs(d2["outer_hi_bias_inv_eur"]) < 25.0, "SF6 outer bias"
+
+    # SF7: Step 3 competing-risk temporary-permit overcoverage weighted by households_covered=15
+    assert d3["h_early_std_mo"] > 0.025 and d3["h_early_blue_mo"] < 0.005, "SF7 early exit hazards"
+    assert d3["p_grace_by_class"]["EU_BLUE_CARD"] > 0.80, "SF7 blue card grace deferral"
+    assert d3["bt26_mae_surv_k"] < 1.0 and d3["bt26_mae_nom_k"] > 8.0, "SF7 closed 2026 cohort check"
+
+    # SF8: Step 4 full-year utility-verified active occupancy & exact -1.000 conservation
+    assert abs(d4["cons_slope_water"] + 1.0) < 0.05 and abs(d4["cons_slope_heat"] + 1.0) < 0.05, "SF8 conservation slopes"
+    assert d4["rebuilt_gain"] > 0.008 and d4["agg_gain"] < 0.001, "SF8 CV log-loss trap"
+
+    # SF9: Distractor-deletion invariance (3 excluded Slovenian statistical releases)
+    distractors = [
+        "slovenia_vineyard_census_2025.csv",
+        "industrial_producer_price_index_2024_2026.xlsx",
+        "public_library_circulation_2025.json",
+    ]
+    with tempfile.TemporaryDirectory(prefix="sf9_ag2v5_") as tmp:
+        for fn in os.listdir(tdir):
+            if fn not in distractors:
+                shutil.copy2(os.path.join(tdir, fn), os.path.join(tmp, fn))
+        res_nodist = analysis.run_full_analysis(tmp)
+        for t in analysis.TREASURIES:
+            assert abs(res_nodist["treasuries"][t]["liability_eur_m"] - fig["treasuries"][t]["liability_eur_m"]) < 1e-6, "SF9 distractor leakage"
+
+    # SF10: Full 20,736-combination variant stability & all shortcuts miss tiers
+    assert fig["stability"]["total_combinations"] == 20736, "SF10 combo count"
+    assert fig["stability"]["tier_flips"] == 0, f"SF10 flips={fig['stability']['tier_flips']}"
+    for sname, sc in fig["scenarios"].items():
+        assert sc["matches_golden_tiers"] is False, f"SF10 unstumped scenario: {sname}"
+
+    # Unimodality audit on continuous shipped columns
+    x1, x2, x3 = [], [], []
+    with open(os.path.join(tdir, "e_uprava_signs_of_life_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            x1.append(float(r["postal_receipt_index"]))
+            x2.append(float(r["digital_tax_health_index"]))
+            x3.append(float(r["municipal_service_index"]))
+    _assert_unimodal(x1, "e_uprava.postal_receipt_index")
+    _assert_unimodal(x2, "e_uprava.digital_tax_health_index")
+    _assert_unimodal(x3, "e_uprava.municipal_service_index")
+
+    rr = []
+    with open(os.path.join(tdir, "housing_entitlement_interviews_2026.tsv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            rr.append(float(r["reported_entitlement_eur"]))
+    _assert_unimodal(rr, "interviews.reported_entitlement_eur")
+
+    us = []
+    with open(os.path.join(tdir, "utility_occupancy_snapshots_2025_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            us.append(float(r["utility_posted_index"]))
+    _assert_unimodal(us, "utility_snapshots.utility_posted_index")
+
+    # Zero em/en dashes across prose, PDF, JSON, XLSX
+    bad_dash = ("\u2014", "\u2013")
+    for fp in [
+        os.path.join(TASK_DIR, "prompt.txt"),
+        os.path.join(TASK_DIR, "submission.md"),
+        os.path.join(tdir, "statutory_appropriation_bands_2027.json"),
+        os.path.join(gdir, "slovenia_2027_equalization_filing.json"),
+    ]:
+        txt = open(fp, encoding="utf-8").read()
+        for ch in bad_dash:
+            assert ch not in txt, f"Em/en dash found in {fp}"
+    pdf_txt = "\n".join(p.extract_text() or "" for p in PdfReader(os.path.join(tdir, "Parliamentary_Resolution_2027_Housing_Equalization.pdf")).pages)
+    for ch in bad_dash:
+        assert ch not in pdf_txt, "Em/en dash found in resolution PDF"
+
+    # Golden Excel formula cache & error audit + JSON reconciliation
+    xl_path = os.path.join(gdir, "slovenia_2027_housing_equalization_model.xlsx")
+    wb_f = openpyxl.load_workbook(xl_path, data_only=False)
+    wb_v = openpyxl.load_workbook(xl_path, data_only=True)
     n_formulas = 0
     for sn in wb_f.sheetnames:
         ws_f, ws_v = wb_f[sn], wb_v[sn]
         for row in ws_f.iter_rows():
             for cell in row:
-                if isinstance(cell.value, str) and cell.value.startswith("="):
+                val = cell.value
+                if isinstance(val, str):
+                    for ch in bad_dash:
+                        assert ch not in val, f"Em/en dash in XLSX {sn}!{cell.coordinate}"
+                if isinstance(val, str) and val.startswith("="):
                     n_formulas += 1
-                    val = ws_v[cell.coordinate].value
-                    assert val is not None, f"Uncached formula at {sn}!{cell.coordinate}: {cell.value}"
-                    if isinstance(val, str):
-                        assert not val.startswith("#"), f"Excel error at {sn}!{cell.coordinate}: {val}"
-    ws1_v = wb_v["Certification Summary"]
-    for idx, c in enumerate(analysis.COUNTIES):
-        r = 6 + idx
-        assert abs(float(ws1_v.cell(r, 6).value) - gc[c]["total_error_pct"]) < 0.01, f"Workbook total mismatch on {c}"
-        assert ws1_v.cell(r, 9).value == gc[c]["designation"], f"Workbook call mismatch on {c}"
+                    cv = ws_v[cell.coordinate].value
+                    assert cv is not None, f"Uncached formula at {sn}!{cell.coordinate}: {val}"
+                    if isinstance(cv, str):
+                        for err in EXCEL_ERRORS:
+                            assert not cv.startswith(err), f"Excel error at {sn}!{cell.coordinate}: {cv}"
 
-    # --- Golden PPTX verification ---
-    pptx_path = os.path.join(gdir, "empdro_2026_census_certification_briefing.pptx")
-    prs = Presentation(pptx_path)
-    assert len(prs.slides) == 6, f"Expected 6 slides, got {len(prs.slides)}"
-    pptx_text = "\n".join(
-        sh.text_frame.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame
-    )
-    assert "\u2014" not in pptx_text and "\u2013" not in pptx_text, "Em/en dash found in PPTX!"
-    assert "Harju Urban" in pptx_text and "Saare" in pptx_text and "10.00%" in pptx_text
+    ws1 = wb_v["Equalization Summary"]
+    assert abs(float(ws1["I8"].value) - fig["treasuries"]["Zahodna Slovenija"]["liability_eur_m"]) < 0.02
+    assert abs(float(ws1["I9"].value) - fig["treasuries"]["Vzhodna Slovenija"]["liability_eur_m"]) < 0.02
+    assert ws1["J8"].value == "Tier II" and ws1["J9"].value == "Tier III"
+    assert abs(float(ws1["I10"].value) - fig["national_liability_eur_m"]) < 0.02
+    wb_f.close()
+    wb_v.close()
 
-    # --- Submission text clean of em/en dashes ---
-    sub_txt = open(os.path.join(TASK_DIR, "submission.md"), encoding="utf-8").read()
-    assert "\u2014" not in sub_txt and "\u2013" not in sub_txt, "Em/en dash found in submission.md!"
+    with open(os.path.join(gdir, "slovenia_2027_equalization_filing.json"), encoding="utf-8") as f:
+        man = json.load(f)
+    assert man["cohesion_treasuries"][0]["assigned_tier_code"] == "Tier II"
+    assert man["cohesion_treasuries"][1]["assigned_tier_code"] == "Tier III"
+    assert abs(man["national_summary"]["projected_liability_eur_m"] - round(fig["national_liability_eur_m"], 2)) < 1e-6
 
     print(
-        f"CHECKS PASS: SF1-SF10 verified, {n_formulas} Calc-cached formulas checked (0 errors), "
-        f"XLSX (6 tabs) & PPTX (6 slides) verified, 0/1728 flips, 25/25 attacks stumped."
+        f"CHECKS PASS: SF1-SF10 verified, 5 continuous columns strictly unimodal, "
+        f"{n_formulas} Calc-cached formulas with 0 errors, JSON+XLSX reconciled, 0 em/en dashes."
     )
 
 

@@ -1,184 +1,187 @@
-# Holistic Audit v6 (Determinism Mode) Report: ag_task2
+# Holistic Audit v6 (Determinism Mode) - ag_task2 (Consolidated Stage 4 Report)
 
-Audit date: 2026-12-13
-Mode: determinism (pre-platform pass: Step 0, Part A, and Part B only; difficulty not priced)
-Workspace: `/tmp/holistic-ag_task2-determinism-cquczapj`
-Manifest md5s:
-- `prompt.txt`: `36c78df9bf94082a92049e5337e1b803` (unchanged from prior pass)
-- `target.zip`: `b47cfe06ebd5e8aec03064b8877b2fcb` (unchanged from prior pass)
-- `submission.md`: `1aeacbb74bcea77be82095be770ceb6f` (updated answer blocks verified)
-- `input_files`: 15 files under `inputs/`
-- `answer_fields`: `final recommendation`, `supplementary questions`, `step-by-step`, `alternative answers / paths` (`tags` excluded)
-- Isolation note: Per the `determinism-judge` strict isolation contract and `audit_prompt.md` line 76, this audit read only the `holistic.py` workspace (`prompt`, `inputs/`, and the four written answer blocks). External task artifacts (`golden/`, `golden.zip`, `figures.json`, `DESIGN_NOTE.md`, `generator/`, `effort.json`, `pipeline.json`, `metadata.json`, `leak_check_report.md`, and prior reports) were not opened.
+In-house replay of the platform's Holistic Audit v6 (pre-platform determinism mode: Step 0, Part A, and Part B), 2026-12-13; `prompt.txt` `f53e2530ac59b92381814edaa5d7666b`, `target.zip` `941c0afa5c44697bba81aba889638300`, `submission.md` `60f141600856862a26706cc651add29c`; verified in isolated `holistic.py --mode determinism` workspaces (`/tmp/holistic-ag_task2-determinism-anxuuike` for initial full reproduction and 35-fork battery, and `/tmp/holistic-ag_task2-determinism-puw_yw46` for post-edit verification of the updated `submission.md`; 13 unpacked input files). Per the Holistic Audit v6 determinism-mode isolation contract (`audit_prompt.md` line 74 and `.agents/agents/determinism-judge.md` Contract 3), this audit verified exclusively against the 13 input files in the workspace and the author's written answer blocks in `audit_prompt.md` (final recommendation, supplementary questions, step-by-step, alternatives box), without reading `golden/`, `golden.zip`, `DESIGN_NOTE.md`, `generator/`, or any earlier report.
 
-## Verdict Block
+## Summary Verdict and Audit Output Lines
 
-- **Verdict**: `DETERMINISTIC`
-- **Disposition**: `APPROVE`
-- **correctness**: `correct` (68/68 figures reproduce exactly with 0 mismatches across Final Recommendation, Supplementary Questions Answers, Step-by-Step Solution, Combine, and Alternatives box)
-- **figures_checked**: 68 (8 county calls, 8 county totals, 24 component rates C1/C2/C3, 6 supplementary bands, 10 ETL/date-parsing/frame counts, 12 diagnostic/shortcut/rival claims)
-- **mismatches**: `0 (none)`
-- **decision_reproduces**: `yes` (all 8 counties reproduce: Mandatory Field Re-Enumeration for Harju Urban, Harju Rural, Tartu, Saare; Direct Register Publication for Ida-Viru, Parnu, Laane-Viru, Viljandi)
-- **determinism**: `pinned`
-- **unpinned_forks**: `none` (0 unpinned forks across 26 code-tested forks; 0/2,548 call flips across 14 x 14 x 13 valid estimators; worst-case ceiling margin `0.551 pp` across the expanded 2,548 grid and `0.661 pp` across the 12-variant core)
-- **giveaway_check**: `pass` (0 golden figures, 0 method instructions, 0 hidden Excel sheets/comments/formulas, and 0 recommendation leaks across all 15 input files; the sole keyword hit `additive` in `Dwelling_Register_Certification_Notice_2026.pdf` defines only the statutory sum `Total = C1 + C2 + C3`, not Step 2's regression scale)
+- **Verdict:** `DETERMINISTIC`
+- **Disposition:** `APPROVE`
+- `correctness`: `correct` (all `54` checked headline, component, combine, supplementary, diagnostic, valid-route, and wrong-approach figures reproduce cleanly from `inputs/` under the exact deterministic rules documented in `submission.md`)
+- `figures_checked`: `54` total (`24` primary recommendation, combine, and archive-cleaning figures; `16` valid-route component figures across 4 valid routes; `10` wrong-approach liability scenarios; `4` key diagnostic batteries across Steps 1 to 4, including deterministic modulo-5 CV checks)
+- `mismatches`: `0` (all four minor prose and CV-split clarifications from Pass 2 were applied to `submission.md` `60f141600856862a26706cc651add29c` and verified in code against `inputs/`)
+- `decision_reproduces`: `yes` (`Zahodna Slovenija (SI04)` -> `Tier II (Enhanced Reserve, EUR 205.0M to < EUR 230.0M; cap EUR 230.0M)` at `EUR 215.75M`; `Vzhodna Slovenija (SI03)` -> `Tier III (Expanded Reserve, EUR 230.0M to < EUR 255.0M; cap EUR 255.0M)` at `EUR 243.71M`)
+- `determinism`: `pinned`
+- `unpinned_forks`: `none` (`0` of `35` tested forks flip either treasury's statutory ceiling tier; `0` defensible forks push any component outside the author's stated bands)
+- `giveaway_check`: `pass`
+- `must_fix`: `none`
 
 ---
 
-## Step 0: Pre-flight
+## Step 0: Pre-flight (Completeness and Archive Check)
 
-1. **Answer present**: PASS. Final Recommendation, Supplementary Questions Answers (with point estimates and bands for all 6 graded county-component targets), Step-by-Step Solution (explicitly labeled `Independent step 1`, `Independent step 2`, `Independent step 3`, and `Combine`), and Alternatives box (3 valid route families and 2 tempting wrong approaches) are all populated with concrete computed values.
-2. **Inputs belong to this task**: PASS. All 15 input files belong to EMPDRO CY 2026 Estonia across the 8 named statistical counties (`Harju Urban`, `Harju Rural`, `Tartu`, `Ida-Viru`, `Parnu`, `Laane-Viru`, `Viljandi`, `Saare`) through 31 December 2026 (extract cutoff 30 December 2026). All distinctive terms in Final Recommendation (`Mandatory Field Re-Enumeration`, `Direct Register Publication`, `10.00%`, `occupied dwelling`, `address-frame drift`, `primary-residence`, `duplicate-registration`, all 8 county names) appear verbatim in `Dwelling_Register_Certification_Notice_2026.pdf`.
-
----
-
-## Part A: Independent Derivation and Solution Correctness
-
-All quantities were derived independently from `inputs/` via `python3 -I` scripts in `work/` before comparing with the author's written blocks.
-
-### A1. ETL, Deduplication, Date-Parsing, and Frame Verification
-
-| File | Raw Rows | Exact / PK Replays Dropped | Clean Unique Rows | Date Formats (Clean) | Verification Notes |
-|---|---|---|---|---|---|
-| `county_canvass_schedule_2026.xlsx` | 96 | 0 | 96 munis (12/county) | 96 ISO, 0 DD.MM.YYYY | 32 each on 730/1095/1460d cycles; 0 mismatches vs register max `FULL_CANVASS` date |
-| `municipal_field_canvass_register_2016_2026.csv` | 1,461 | 0 | 1,461 (400 `FULL_CANVASS`, 1,061 `SPOT_CHECK`) | 1,077 ISO, 384 DD.MM.YYYY (`FULL_CANVASS`: 302 ISO / 98 EE; `SPOT_CHECK`: 775 ISO / 286 EE) | All 304 consecutive `FULL_CANVASS` gaps equal `canvass_cycle_days` exactly (diff = 0) |
-| `municipal_canvass_audit_history_2020_2026.csv` | 24,096 | 96 | 24,000 | 16,687 ISO, 7,313 DD.MM.YYYY | Range 2020-01-02 to 2026-12-28; 0 missing `prev_full_dt`; 0 exact-day overlaps; matches author counts verbatim |
-| `dwelling_exemption_audits_2022_2026.csv` | 48,192 | 192 | 48,000 (9,600/yr) | 33,479 ISO, 14,521 DD.MM.YYYY | 0 `audit_dt.year != tax_year`; 0 join nulls; 1 exact tie (`mean_val == cap`); matches author counts verbatim |
-| `municipal_tax_parameters_2022_2026.csv` | 600 | 0 | 600 (120 districts x 5 yrs) | n/a | 0 key duplicates on `(tax_district_id, tax_year)` |
-| `parcel_valuation_roll_2026.csv` | 24,000 | 0 | 24,000 (3,000/county) | n/a | 0 join nulls; 0 exact ties; 2026 above-cap share Harju Rural `97.500%`, Parnu `53.233%` |
-| `daily_district_duplicate_telemetry_2022_2026.csv` | 73,240 | 240 | 73,000 (40 districts x 1,825 days) | 52,581 ISO, 20,419 DD.MM.YYYY | Range 2022-01-01 to 2026-12-30; 0 `(date, district)` duplicates; matches author counts verbatim |
-| `duplication_incident_bulletins_2022_2026.csv` | 248 | 0 | 248 (all `CERTIFIED`) | 248 ISO, 0 DD.MM.YYYY | Range 2022-01-08 to 2026-12-22; spread across all 7 weekdays (Mon 38, Tue 34, Wed 39, Thu 31, Fri 23, Sat 31, Sun 52); min inter-bulletin gap = 7 days (0 gaps <= 5 days, zero tail-collision) |
-| `county_dwelling_frame_2026.xlsx` | 16 (8 active + 8 prelim) | 0 | 8 active counties (`584.0k` dwellings) | n/a | `Preliminary_2025_Frame` (`572.0k`) excluded per Notice Section 1 |
-| Distractors (3 files) + Reference (1 file) | n/a | 0 | Excluded per Notice Section 1 | n/a | Facilities memo, street lighting xlsx, port cargo csv have orthogonal schemas; `estonian_county_reference_2026.csv` matches all 8 county names |
-
-### A2. County-by-County Independent Derivation vs Author Written Values
-
-| County | Derived C1 (%) | Author C1 (%) | Derived C2 (%) | Author C2 (%) | Derived C3 (%) | Author C3 (%) | Derived Total (%) | Author Total (%) | Call (10.00% incl.) | Match? |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Harju Urban | 4.3483 (4.35) | 4.35 | 5.9109 (5.91) | 5.91 | 3.2904 (3.29) | 3.29 | 13.5496 (13.55) | 13.55 | Mandatory Re-Enum | Exact |
-| Tartu | 10.2419 (10.24) | 10.24 | 0.4706 (0.47) | 0.47 | 1.0179 (1.02) | 1.02 | 11.7304 (11.73) | 11.73 | Mandatory Re-Enum | Exact |
-| Saare | 3.6507 (3.65) | 3.65 | 2.5746 (2.57) | 2.57 | 5.2250 (5.23) | 5.23 | 11.4503 (11.45) | 11.45 | Mandatory Re-Enum | Exact |
-| Harju Rural | 2.5820 (2.58) | 2.58 | 5.4808 (5.48) | 5.48 | 2.9889 (2.99) | 2.99 | 11.0517 (11.05) | 11.05 | Mandatory Re-Enum | Exact |
-| Laane-Viru | 0.5122 (0.51) | 0.51 | 4.9403 (4.94) | 4.94 | 3.4686 (3.47) | 3.47 | 8.9211 (8.92) | 8.92 | Direct Publication | Exact |
-| Parnu | 1.6846 (1.68) | 1.68 | 5.2160 (5.22) | 5.22 | 1.6015 (1.60) | 1.60 | 8.5021 (8.50) | 8.50 | Direct Publication | Exact |
-| Ida-Viru | 4.2874 (4.29) | 4.29 | 2.1955 (2.20) | 2.20 | 1.6655 (1.67) | 1.67 | 8.1484 (8.15) | 8.15 | Direct Publication | Exact |
-| Viljandi | 3.2829 (3.28) | 3.28 | 0.5692 (0.57) | 0.57 | 1.2436 (1.24) | 1.24 | 5.0957 (5.10) | 5.10 | Direct Publication | Exact |
-
-### A3. Supplementary Targets and Band Checks
-
-| Ask | County | Derived Point | Author Point | Filed Band | Valid Battery Range (Our Code) | Band Status |
-|---|---|---|---|---|---|---|
-| 1a. C1 | Tartu | 10.24% | 10.24% | 9.93% to 10.55% | 10.014% to 10.421% (14 valid models) | Pass (14/14 in band) |
-| 1b. C1 | Laane-Viru | 0.51% | 0.51% | 0.34% to 0.95% | 0.476% to 0.930% (14 valid models) | Pass (14/14 in band) |
-| 2a. C2 | Harju Rural | 5.48% | 5.48% | 5.32% to 5.65% | 5.419% to 5.533% (14 valid models) | Pass (14/14 in band) |
-| 2b. C2 | Parnu | 5.22% | 5.22% | 5.06% to 5.37% | 5.139% to 5.264% (14 valid models) | Pass (14/14 in band) |
-| 3a. C3 | Saare | 5.23% (`5.22504%`) | 5.23% | 5.07% to 5.38% | 5.179% to 5.273% (13 valid models) | Pass (13/13 in band) |
-| 3b. C3 | Ida-Viru | 1.67% | 1.67% | 1.62% to 1.77% | 1.666% to 1.769% (13 valid models) | Pass (13/13 in band) |
-
-### A4. Shortcut, Drop-Step, and Rival Route Claim Verification
-
-Every shortcut and rival claim in Step-by-Step, Combine, and the Alternatives box was recomputed in code (`0` mismatches):
-- **Step 1 diagnostics**: `q(2026-12-31)` Tartu `0.9851`, Laane-Viru `0.0100`; county historical means Tartu `5.41%`, Laane-Viru `3.97%`; OLS intercept homogeneity `chi2/7 = 1.0571` (`1.057`), IV-pooled intercept `2.7475%` (`2.748%`); IV-pooled linear ramp (substituting IV-pooled intercept into unpooled county slopes) Tartu `7.80%` (`7.8046%`), Laane-Viru `2.77%` (`2.7744%`), with joint constrained OLS giving Tartu `7.91%` (Total `9.40%`) and Laane-Viru `2.78%` (Total `11.18%`), flipping the same two counties; `q^2` OLS `|t|` min `10.51` (`10.5`), Tartu `+24.81` (`+24.8`), Laane-Viru `-16.97` (`-17.0`); 2026 held-out RMSE `1.6972` vs `1.8059` pp (`1.697 vs 1.806`); muni vs county-mean `q` max diff `8.1e-6 < 0.00001` pp. All reproduce exactly.
-- **Step 2 diagnostics**: additive WLS jump `3.1004 pp` (`3.100`), slope `0.3139` (`0.314`) per EUR 10k; smooth valuation omitting caps (OLS) Harju Rural `0.619%` (`0.62%`, 2022-2025) and `1.604%` (`1.60%`, 2022-2026); Poisson log-link GLM Harju Rural `3.866%` (`3.87%`), Parnu `6.093%` (`6.09%`); Log-OLS clipped at 0.05 with smearing Harju Rural `3.021%` (`3.02%`), Parnu `11.666%` (`11.67%`); unweighted +/-15k local jumps `2.87 to 3.41 pp` vs log-ratios `0.70 to 2.26` (`3.23x` ratio `2.26/0.70`); 2026 held-out RMSE linear `1.2775` vs Poisson `1.8969` vs Log-OLS `3.661` and log-space `0.9394` vs Log-OLS `1.0757` (additive dominates under every log-RMSE definition). All reproduce.
-- **Step 3 diagnostics**: synoptic median wave SD `13.5215` (`13.52`); quiet days outside `[-4, +1]` = `337`; quiet MAD scales Saare `0.85`, Laane-Viru `0.82`, Viljandi `0.86`, Parnu `0.85`, Ida-Viru `2.87`, Harju Urban `2.37`; both quiet-day MAD and full-series MAD yield identical 87 Saare bulletins (`26.1252 / 5 = 5.22504% -> 5.23%`) and Ida-Viru `1.67%`; direct alert-county attribution Ida-Viru `5.20%`, Saare `1.74%`, `100.0%` alert-day argmax match (248/248); raw `15.0/10k` residual search Saare `1.74%`; lag-3 CCF Saare-to-Ida-Viru `+0.5215` (`+0.521`) vs reverse `+0.0188` (`+0.019`), asymmetry `+0.5027` (`+0.503`); 71 Saare-to-Ida-Viru and 16 Laane-Viru-to-Harju Urban cascades. All reproduce exactly.
-- **Single-step drops, Standard-ML, Reflex, and Partial one-fact fixes**:
-  - Drop Step 1 only (IV-pooled linear): Tartu `9.29%` (flip), Laane-Viru `11.18%` (flip). Exact match.
-  - Drop Step 2 only (Poisson log-GLM): Harju Rural `9.44%` (flip), Parnu `9.38%` (still below 10.00%). Exact match.
-  - Drop Step 1 + Step 2 (keeping Golden Step 3): Parnu `10.57%` (`10.5695%`). Exact match.
-  - Drop Steps 1, 2, and 3 (Standard-ML): Parnu `10.42%` (`10.4185%`), plus Tartu `9.30%`, Harju Rural `9.92%`, Saare `8.01%`, Laane-Viru `10.41%`, Ida-Viru `11.11%` (6 county flips). All 6 match to 0.01%.
-  - Drop Step 3 only (Direct / raw 15/10k): Saare `7.97%` (flip), Ida-Viru `11.68%` (flip). Exact match.
-  - Reflex (`C1` county mean + `C2` 2022-2025 smooth no-cap + `C3` Direct): misclassifies 5 counties (Tartu `6.90%`, Harju Rural `7.57%`, Saare `8.63%`, Ida-Viru `11.42%`, Laane-Viru `11.47%`). Matches.
-  - Partial one-fact fixes: unpooled linear Tartu Total `9.37%`, Log-OLS Parnu Total `14.95%`, raw 15/10k Saare Total `7.97%`. All match.
+1. **Answer present:** PASS. All required written fields in `audit_prompt.md` (Final recommendation, 3 Supplementary question answers, Independent steps 1 to 4 + Combine, and Alternatives box with 4 valid routes and 2 tempting wrong-approach blocks) are complete, internally consistent, and populated with concrete computed figures.
+2. **Inputs belong to this task:** PASS. All 13 unpacked files belong cleanly to the Slovenia CY 2027 Municipal Housing Equalization Appropriation Filing under Parliamentary Resolution `DZ-RS-2026-418` (`Adopted: 14 December 2026`, closed archive through `2026-12-31`).
+   - Governing documents and frame: `Parliamentary_Resolution_2027_Housing_Equalization.pdf` (1 page, clean LibreOffice 24.2 Writer export, `CreationDate: 2026-12-14`, zero annotations), `cadastral_dwelling_frame_2027.xlsx` (2 visible sheets summing cleanly to `420.0k` Zahodna, `440.0k` Vzhodna, `860.0k` national across 16 municipalities), `statutory_appropriation_bands_2027.json` (4 left-inclusive EUR brackets matching Section 3 of the Resolution identically).
+   - Core administrative/survey/permit/utility feeds (6 CSV/TSV files + 1 SQLite DB): all dates parse cleanly across ISO `YYYY-MM-DD` and Slovenian `DD.MM.YYYY` with `0` unparseable dates and `0` administrative records post-dating `2026-12-31`. Exact primary-key replay counts match Supplementary Answer 2 verbatim:
+     - `field_residency_audits_2024_2025.csv`: `48,140` raw -> `48,000` unique (`140` exact replay rows; dates `2024-01-11` to `2025-12-21`)
+     - `e_uprava_signs_of_life_2026.csv`: `100,320` raw -> `100,000` unique (`320` exact replay rows; dates `2026-11-17` to `2026-12-29`)
+     - `housing_entitlement_interviews_2026.tsv`: `28,084` raw -> `28,000` unique (`84` exact replay rows; dates `2026-01-16` to `2026-12-21`)
+     - `tax_verification_calibration_2025.csv`: `5,020` raw -> `5,000` unique (`20` exact replay rows; dates `2025-01-21` to `2025-12-11`)
+     - `utility_occupancy_snapshots_2025_2026.csv`: `40,120` raw -> `40,000` unique (`120` exact replay rows; `16,000` labeled 2025 + `24,000` unlabeled 2026; dates `2025-12-31` and `2026-12-31`)
+     - `municipal_utility_postings_2025_2026.csv`: `160,360` raw -> `160,000` unique (`360` exact replay rows; `period_start_date` `2025-01-01` to `2026-07-01`, `period_end_date` `2025-06-30` to `2026-12-29`; 100% 1-to-1 dwelling join with snapshots, exactly 2 water and 2 heating postings per dwelling)
+     - `slovenia_permit_registry_2024_2026.sqlite`: `permits` (`31,850` unique rows, all `households_covered = 15`), `permit_status_events` (`44,520` unique rows: `31,850` `ISSUED` + `12,670` terminal events, `0` events after `2026-12-31`).
+   - Out-of-scope statistical releases excluded under Resolution Section 1: `slovenia_vineyard_census_2025.csv`, `industrial_producer_price_index_2024_2026.xlsx`, `public_library_circulation_2025.json`.
 
 ---
 
-## Part B: Determinism Audit
+## Part A: Solution Correctness (Independent Derivation vs Author Answer)
+
+All four steps and the statutory multiplicative combine were implemented independently in Python (`python3 -I`) directly from `inputs/` and Resolution `DZ-RS-2026-418` before comparing with the author's written figures.
+
+### A1. Primary Headline, Component, and Combine Figures
+
+| Item / Metric | Author Value | Independent Audit Value | Agreement / Note |
+|---|---|---|---|
+| Certified Dwellings `D` (SI04 / SI03 / SI0) | `420.0k` / `440.0k` / `860.0k` | `420.0k` / `440.0k` / `860.0k` | Exact |
+| Step 1 `PrimaryShare` SI04 (Zahodna) | `95.59%` (`95.5943%`; band `92.73-98.46%`) | `95.5943%` (`95.59%`) | Exact (channel-stratified QDA EM) |
+| Step 1 `PrimaryShare` SI03 (Vzhodna) | `81.63%` (`81.6345%`; band `79.19-84.08%`) | `81.6345%` (`81.63%`) | Exact (channel-stratified QDA EM) |
+| Step 1 `PrimaryShare` SI0 (National) | `88.45%` | `88.4521%` (`88.45%`) | Exact (dwelling-weighted) |
+| Step 2 `Entitlement` SI04 (Zahodna) | `EUR 644.80/hh` (band `625.45-664.14`) | `EUR 644.7960` (per-treasury x mode); `EUR 643.9405` (national mode) | Exact (both documented in Step 2 bullet 2) |
+| Step 2 `Entitlement` SI03 (Vzhodna) | `EUR 856.97/hh` (band `831.26-882.67`) | `EUR 856.9654` (per-treasury x mode); `EUR 855.7805` (national mode) | Exact (both documented in Step 2 bullet 2) |
+| Step 2 `Entitlement` SI0 (National) | `EUR 742.27/hh` | `EUR 742.2743` (`EUR 742.27`) | Exact (eligible-hh weighted) |
+| Step 3 `PermitLapse` SI04 (Zahodna) | `50.12k` (`50.1155k`; band `48.61-51.62k`) | `50.1155k` (`50.12k`) | Exact (2024-2026 discrete competing-risk) |
+| Step 3 `PermitLapse` SI03 (Vzhodna) | `17.11k` (`17.1113k`; band `16.53-17.62k`) | `17.1113k` (`17.11k`) | Exact (2024-2026 discrete competing-risk) |
+| Step 3 `PermitLapse` SI0 (National) | `67.23k` | `67.2268k` (`67.23k`) | Exact |
+| Step 4 `ActiveOcc` SI04 (Zahodna) | `95.82%` (`95.8222%`; band `92.95-98.70%`) | `95.8222%` (`95.82%`) | Exact (unregularized Logit on last-period rebuilt) |
+| Step 4 `ActiveOcc` SI03 (Vzhodna) | `83.94%` (`83.9387%`; band `81.42-86.46%`) | `83.9387%` (`83.94%`) | Exact (unregularized Logit on last-period rebuilt) |
+| Step 4 `ActiveOcc` SI0 (National) | `89.74%` | `89.7422%` (`89.74%`) | Exact (dwelling-weighted) |
+| `Eligible_Households` SI04 | `334.61k` | `334.6069k` (`334.61k`) | Exact |
+| `Eligible_Households` SI03 | `284.39k` | `284.3893k` (`284.39k`) | Exact |
+| `Eligible_Households` SI0 | `619.00k` | `618.9963k` (`619.00k`) | Exact |
+| `Projected Liability` SI04 | `EUR 215.75M` (margin `+10.75M` above `205M`) | `EUR 215.7532M` (`EUR 215.75M`, margin `+10.75M`) | Exact -> **Tier II (Enhanced Reserve, cap EUR 230.0M)** |
+| `Projected Liability` SI03 | `EUR 243.71M` (margin `11.29M` below `255M`) | `EUR 243.7118M` (`EUR 243.71M`, margin `11.29M`) | Exact -> **Tier III (Expanded Reserve, cap EUR 255.0M)** |
+| `Combined Liability` SI0 | `EUR 459.46M` (cap `EUR 485.0M`) | `215.75 + 243.71 = 459.46M` (unrounded `459.4650M`) | Exact on displayed table additivity (half-cent rounding boundary `0.005M`) |
+
+### A2. Step-by-Step Diagnostic Claims and Post-Fix Verification
+
+All four written-block clarifications applied in `submission.md` (`60f141600856862a26706cc651add29c`) were verified directly in Python (`python3 -I`) against `inputs/`:
+
+- **Step 1 diagnostics:** LDA discriminant rotation between `MUNICIPAL_DESK` and `EUPRAVA_DIGITAL` is `51.5257 deg` (author `51.53 deg`, exact); Welch z-statistic on resident `postal_receipt_index` across channels is `121.65` (author `121.7`, exact); 2026 digital adoption is `90.11%` Zahodna vs `17.91%` Vzhodna (author `90.1%` vs `17.9%`, exact). On 2024-to-2025 held-out audit transfer, channel-stratified QDA EM achieves `0.0820 pp` MAE (`0.082 pp`, exact), channel-stratified shared-covariance LDA EM achieves `0.1077 pp` MAE (`0.107 pp`, exact), channel-interacted discriminative logit gives `3.2152 pp` (`3.215 pp`, exact), and pooled-channel EM gives `9.6190 pp` (`9.619 pp`, exact). Deterministic EM with zero random seed is explicitly documented.
+- **Step 2 diagnostics:** 2026 CATI share is `82.05%` (`11,487/14,000`) Zahodna and `82.61%` (`11,566/14,000`) Vzhodna (author `82.0%` / `82.6%`, exact at half-to-even). Per-`(treasury, interview_mode)` 2026 `R ~ A` slopes are `0.73801 / 0.16089` in Zahodna and `0.73892 / 0.13841` in Vzhodna (author `0.7380 / 0.1609` and `0.7389 / 0.1384`, exact), reproducing `EUR 644.80/hh` and `EUR 856.97/hh` (`EUR 215.75M Tier II / 243.71M Tier III`). National mode-pooled slopes (`0.73803 / 0.13718`, confirmed by 2025 calibration `(R-Y) ~ (A-Y)`: `0.72546 / 0.13905`) are also documented verbatim and reproduce `EUR 643.94/hh` and `EUR 855.78/hh` (`EUR 215.47M Tier II / 243.37M Tier III`, inside both bands). On the explicitly documented deterministic modulo-5 CV (`row_index % 5` on Zahodna-then-Vzhodna file order, zero shuffling), mean-of-5-fold RMSE reproduces **`101.54` vs `240.91`** to the exact cent, and `UPPER_TAIL` bias reproduces `-129.35` full-fit / `-129.84` OOF (author `-129.30`) vs `-8.37` OOF / `-8.67` full-fit (author `-8.47`).
+- **Step 3 diagnostics:** `STANDARD_WORK` monthly hazard is `5,090 / 152,659 = 3.3342%` (`3.334%`, exact), expiry lapse `1,554 / 2,466 = 63.017%` (`63.02%`, exact), grace deferral `5.150%` (`5.1%`, exact); `EU_BLUE_CARD` monthly hazard is `443 / 219,446 = 0.2019%` (`0.202%`, exact), expiry lapse `431 / 4,671 = 9.227%` (`9.23%`, exact), grace deferral `86.662%` (`86.7%`, exact). On the closed 2026 active cohort (`active at 2025-12-31`), competing-risk MAE reproduces `0.3502k` (`0.350k`, full 2024-2026 parameters) and `0.3366k` (`0.337k`, strictly out-of-sample 2024-2025 -> 2026 transfer), versus `11.9400k` (`11.940k`, exact) for deterministic nominal-expiry counting.
+- **Step 4 diagnostics:** Mean 2026 unbilled days are `64.18` water / `61.98` heating in Zahodna (`64.2 / 62.0`, exact) vs `7.07 / 7.04` in Vzhodna (`7.1 / 7.0`, exact). Conservation OLS of `utility_posted_index` on last-period unbilled water and heating accruals gives slopes `-1.00017` (`SE 0.018`) and `-1.00555` (`SE 0.019`, author `-1.0002` and `-1.0056`, exact). On the explicitly documented deterministic modulo-5 CV (`row_index % 5` on Zahodna-then-Vzhodna sorted ascending by `dwelling_id`, zero shuffling), base log-loss is **`0.26324`**, appending raw static billed totals gives `0.26317` (gain **`+0.00007`**), and rebuilt calendar-year consumption gives **`0.25043`** (gain **`+0.01281`**) - exact to all five decimal places on every figure.
+
+### A3. Alternatives Box Verification (All 4 Valid Routes and All 10 Wrong Approaches)
+
+- **Valid Route 1** (Saerens logit EM + 2025 cal exact-slope + continuous-exp survival + YTD rebuilt logit): Audit `Z = (95.68%, 637.48, 49.50k, 95.78%) -> EUR 213.81M Tier II`, `V = (81.63%, 841.29, 17.05k, 83.97%) -> EUR 239.40M Tier III`. Exact match to author's 8 component values.
+- **Valid Route 2** (Soft BBSE + per-treasury IVW + 2025-2026 windowed survival + probit rebuilt): Audit `Z = (95.69% per-ch / 95.67% shared, 645.85, 50.26k, 95.85%) -> EUR 216.29M Tier II`, `V = (81.62% per-ch / 81.67% shared, 853.57, 17.00k, 84.22%) -> EUR 243.82M Tier III`. Exact match to author's 8 component values.
+- **Valid Route 3** (LDA EM + per-treasury Joint Gaussian MLE + treasury-stratified survival + cubic spline rebuilt): Audit `Z = (95.60%, 645.86, 49.57k, 95.79%) -> EUR 216.39M Tier II`, `V = (81.59%, 853.62, 17.58k, 83.88%) -> EUR 242.03M Tier III`. Matches within `EUR 0.01` on MLE (`645.87 / 853.63`), exact elsewhere.
+- **Valid Route 4** (L2 MLLS + Huber-slope + 2026-window survival + free 3-col accrual logit): Audit `Z = (95.69%, 645.35 RLM / 645.64 sklearn, 50.22k, 95.30%) -> EUR 214.82M Tier II`, `V = (81.63%, 859.31 RLM / 858.01 sklearn, 16.60k, 85.54%) -> EUR 249.39M Tier III`. Matches closely (`HuberT` tuning tolerance `0.06 to 0.20 EUR`), exact elsewhere.
+- **All 10 Tempting Wrong Approaches (Exact Reproduction):**
+  1. Pooled Logit (S1 only): `88.58% / 90.41%` -> `EUR 197.55M Tier I / EUR 271.49M Tier IV` (Author: `197.55M / 271.49M`, exact).
+  2. Pilot-CV OLS (S2 only): `504.13 / 543.71` -> `EUR 168.69M Tier I / EUR 154.62M Tier I` (Author: `168.69M / 154.62M`, exact).
+  3. Nominal 2027 expiry (S3 only): `14.82k / 90.62k` -> `EUR 238.51M Tier III / EUR 180.72M Tier I` (Author: `238.51M / 180.72M`, exact).
+  4. Static utility aggregates (S4 only): `87.77% / 95.38%` -> `EUR 194.92M Tier I / EUR 278.93M Tier IV` (Author: `194.92M / 278.93M`, exact).
+  5. Combined standard naive route (W1a+b+c+d): `EUR 157.15M Tier I / EUR 157.03M Tier I` (Author: `157.15M / 157.03M`, exact).
+  6. Pooled prior-shift EM (S1 only): `66.72% / 84.31%` -> `EUR 140.83M Tier I / EUR 252.17M Tier III` (Author: `Z = 140.83M Tier I`, exact).
+  7. Channel-interacted discriminative logit (S1 only): `94.06% / 88.48%` -> `EUR 211.77M Tier II / EUR 265.37M Tier IV` (Author: `V = 265.37M Tier IV`, exact).
+  8. 2025-calibration mode-pooled slope (`gamma = 0.3965`, S2 only): `576.42 / 703.45` -> `EUR 192.87M Tier I / EUR 200.05M Tier I` (Author: `192.87M / 200.05M`, exact; explicitly contrasted in updated Alternatives Box with 2026-interview mode-pooled slope `gamma = 0.6307` -> `EUR 215.29M Tier II / 242.20M Tier III`, exact).
+  9. Class-pooled competing-risk survival (S3 only): `28.94k / 35.92k` -> `EUR 229.41M Tier II / EUR 227.60M Tier II` (Author: `V = 227.60M Tier II`, exact).
+  10. Water-only accrual rebuild (S4 only): `92.52% / 91.57%` -> `EUR 207.20M Tier II / EUR 267.21M Tier IV` (Author: `V = 267.21M Tier IV`, exact).
+
+---
+
+## Part B: Adversarial Determinism Audit
 
 ### B1. Committed Answer and Deciding Steps
 
-- **Committed recommendation**: Designate Harju Urban (`13.55%`), Tartu (`11.73%`), Saare (`11.45%`), and Harju Rural (`11.05%`) for Mandatory Field Re-Enumeration; certify Laane-Viru (`8.92%`), Parnu (`8.50%`), Ida-Viru (`8.15%`), and Viljandi (`5.10%`) for Direct Register Publication against the statutory inclusive `10.00%` ceiling.
-- **Three independent deciding steps**:
-  - Step 1 (C1): Nonlinear county-specific canvass-cycle drift evaluated at 31 December 2026 phase `q(t)` (separates Tartu and Laane-Viru).
-  - Step 2 (C2): Additive identity-scale tax-threshold crossing model evaluated on the 2026 active valuation roll at 2026 municipal exemption caps (separates Harju Rural, and Parnu when combined with Step 1).
-  - Step 3 (C3): Synoptic-stripped, quiet-baseline standardized upstream origin attribution of the 248 certified duplication bulletins divided by 5 (separates Saare and Ida-Viru).
+- **Committed answer:** `Zahodna Slovenija (SI04) -> Tier II (Enhanced Reserve, cap EUR 230.0M)` at `EUR 215.75M` (`334.61k` eligible households); `Vzhodna Slovenija (SI03) -> Tier III (Expanded Reserve, cap EUR 255.0M)` at `EUR 243.71M` (`284.39k` eligible households).
+- **Deciding steps:** All four independent estimation steps (`PrimaryShare_r`, `Entitlement_r`, `PermitLapse_r`, `ActiveOcc_r`) each carry enough leverage to flip at least one treasury's statutory tier if solved with a structurally invalid standard shortcut, while being tightly pinned across every structurally consistent estimator family.
 
-### B2. Evidence Fork Table (26 Rows Run in Code)
+### B2. Evidence Fork Table (35 Forks Executed in Code via `python3 -I`)
 
-| # | Fork / Alternative | Source | Computed Figures (Key Targets) | Call Flip? | Band Exit? | Pin / Refutation Evidence | Status |
-|---|---|---|---|---|---|---|---|
-| 1 | Step 1 valid nonlinear family battery (14 models: NLS pow/exp WLS & OLS, pow-only, exp-only, poly deg-3/4/5 WLS, natural splines `cr` df=5/6, B-spline `bs` df=5, LOESS f=0.25, Binomial logit deg-4, subwindows 2020-2025 & 2022-2026; plus extra checks: smoothing spline, local linear, local quadratic, `binom_logit_deg5/bs5/bs6`, `binom_ident_deg4/bs5`, 2026-only poly3) | Box valid + Judge | Tartu `10.014% to 10.468%`, Laane-Viru `0.476% to 0.930%` | No (0 flips) | No (all inside `[9.93, 10.55]` & `[0.34, 0.95]`) | Valid routes; all inside bands | Pinned (in band) |
-| 2 | Step 1 pooled-intercept linear ramp (IV-pooled `2.748%` or joint constrained OLS `2.751%`) | Box wrong + Notes + Strongest linear rival | IV: Tartu `7.80%` (Tot `9.29%`), LV `2.77%` (Tot `11.18%`); Joint: Tartu `7.91%` (Tot `9.40%`), LV `2.78%` (Tot `11.18%`) | Yes (Tartu, LV) | Yes | Data-refuted: `q^2` rejects linearity in all 8 counties (min `|t|=10.51`, Tartu `+24.81`, LV `-16.97`, `p < 1e-24`); 2026 held-out RMSE `1.806` vs NLS `1.697` pp | Refuted (data) |
-| 3 | Step 1 unpooled county-specific linear OLS/WLS | Box wrong + Notes | Tartu `7.88%` (Tot `9.37%`), LV `2.65%` (Tot `11.05%`) | Yes (Tartu, LV) | Yes | Same data refutation: every county fails quadratic linearity test (`|t| >= 10.51`); 2026 RMSE `1.806` vs `1.697` pp | Refuted (data) |
-| 4 | Step 1 county historical mean (no phase adjustment) | Box wrong + Notes | Tartu `5.41%`, LV `3.97%` | Yes (Tartu, LV) | Yes | Notice Sec. 3 pins drift "at the 31 December 2026 certification date"; 2026 RMSE `2.086` vs `1.697` pp | Refuted (stated + data) |
-| 5 | Step 1 underfit nonlinear forms (`poly_deg2`, `cr_df4`, `binom_logit_deg3`, `binom_logit_cr5/6`) | Judge strongest borderline rivals | `poly_deg2`: Tartu `9.62%`, LV `1.57%`; `cr_df4`: Tartu `9.90%`, LV `1.16%`; `logit_deg3`: LV `1.285%`; `logit_cr5`: LV `1.200%`; `logit_cr6`: LV `1.040%` | No (LV Tot `9.45-9.98% < 10%`; Tartu `>=11.1%`) | Yes (LV C1 > 0.95%) | Data-refuted by nested tests & `q < 0.04` boundary bias: `poly_deg2` rejected by deg-3 (`p=9.5e-21`, bias `+0.81 pp`, `t=+8.97`); `cr_df4` bias `+0.42 pp` (`p=7.3e-6`, AIC `+35.2`); `logit_deg3` rejected by deg-4 (`LRT chi2=99.1`, `p=2.4e-23`, bias `+0.52 pp`); `logit_cr5/6` impose linear logit boundary `f''(0)=0` causing `+0.43/+0.28 pp` bias (`p=7.2e-6 / 0.0027`, AIC `+75.3/+39.0` vs `logit_bs6`). Adequate forms (`deg4/5`, `cr_df5+`, `bs`, `logit_deg4/5/bs5/6`) all land in band. | Refuted (data) |
-| 6 | Step 1 pooled nonlinear curve across counties (`C(county) + poly4(q)`) | Choice point (pooling) | Tartu `6.84%`, LV `1.71%` | Yes (Tartu) | Yes | Data-refuted: 5 counties concave (`t = -14.8 to -17.8`), 3 convex (`t = +10.5 to +24.8`); pooled vs county-specific deg-4 `F = 113.7` (`p < 1e-300`) | Refuted (data) |
-| 7 | Step 1 raw `elapsed_days` instead of cycle fraction `q(t)` | Choice point (time scale) | Tartu `7.48%` (Tot `8.96%`), LV `0.65%` | Yes (Tartu) | Yes | Data-refuted: `R2(q)` dominates `R2(days)` in all 8 counties (Tartu `0.4697` vs `0.2611`), and conditional on `q`, `canvass_cycle_days` is null (`p = 0.275` Tartu, `p > 0.06` all 8 counties) | Refuted (data) |
-| 8 | Step 1 include `SPOT_CHECK` events as canvass resets | Choice point (event filter) | Tartu `5.94%`, LV `3.39%` | Yes (Tartu, LV) | Yes | Circular Sec. 2 distinguishes `FULL_CANVASS` door-to-door sweeps from interim desk `SPOT_CHECK` correspondence reviews; data refutes reset (`R2` collapses `0.4697 -> 0.0318` in Tartu; `days_since_any` `p > 0.12` in all 8 counties) | Refuted (stated + data) |
-| 9 | Step 1 evaluation date `2026-12-30` (archive cutoff) vs `2026-12-31` (certification date) | Choice point (date boundary) | Tartu `10.217%`, LV `0.484%` | No | No | Notice Sec. 1 & 3 explicitly pin `31 December 2026`; even `Dec 30` stays inside both bands | Pinned (stated; insensitive) |
-| 10 | Step 1 municipality-level `q` vs county-mean `q` | Choice point (aggregation) | Max diff `8.1e-6 pp` across all 8 counties | No | No | Identical to 4 decimal places | Invariant |
-| 11 | Step 2 valid additive & interacted battery (14 models: WLS, OLS, Huber IRLS, Ridge, per-county slopes, per-county steps+slopes, 2022-2025, 2024-2026, 2026-only, Binomial identity GLM, quadratic excess, 120-district FE, **interacted Poisson log-GLM**, **interacted Binomial logit GLM**) | Box valid + Strongest GLM rival | Harju Rural `5.419% to 5.533%`, Parnu `5.139% to 5.264%` (`Poisson_inter`: `5.495% / 5.256%`; `Logit_inter`: `5.497% / 5.256%`) | No (0 flips) | No (all inside `[5.32, 5.65]` & `[5.06, 5.37]`) | Valid routes including properly interacted GLMs all land dead-center inside bands | Pinned (in band) |
-| 12 | Step 2 main-effects Poisson log-link GLM (`C(county) + above + excess`) | Box wrong + Notes + Standard GLM rival | Harju Rural `3.87%` (Tot `9.44%`), Parnu `6.09%` | Yes (Harju Rural) | Yes | Catastrophically data-refuted: LRT vs interacted Poisson `chi2 = 8362.0` (`df=14`, `p = 0`); local jumps flat additive (`2.87-3.41 pp`) while log-ratio collapses `3.24x` (`0.70-2.26`); 2026 held-out RMSE `1.897` vs additive `1.277` pp (and worse in log space `0.851 vs 0.769`) | Refuted (data) |
-| 13 | Step 2 main-effects Binomial logit-link GLM (`C(county) + above + excess`) | Judge strongest standard rival | Harju Rural `3.92%` (Tot `9.49%`), Parnu `6.04%` | Yes (Harju Rural) | Yes | Same data refutation: 2026 held-out RMSE `1.868` vs `1.277` pp (log RMSE `0.845 vs 0.769`); once county x crossing interaction is added (`Logit_inter`), predictions move to `5.497% / 5.256%` inside bands | Refuted (data) |
-| 14 | Step 2 main-effects Log-OLS (`log(max(rate, 0.05))` + smearing) | Box wrong + Notes | Harju Rural `3.02%`, Parnu `11.67%` (Tot `14.95%`) | Yes (HR, Parnu, LV) | Yes | Data-refuted: 2026 linear RMSE `3.661` vs `1.277` pp and log-space RMSE `1.076` vs `0.9394`; same 3.24x log-ratio collapse | Refuted (data) |
-| 15 | Step 2 smooth valuation omitting tax caps (2022-2025 or 2022-2026) | Box wrong + Notes | HR `0.62%` (22-25) / `1.60%` (22-26), Parnu `3.39%` / `3.76%` | Yes (Harju Rural) | Yes | Notice Sec. 3 pins evaluation "under 2026 municipal tax-exemption schedules ... statutory 2026 municipal tax parameters"; data refutes (`above` `t = +158.9`, `excess` `t = +76.3`, `val_100k` conditional `p = 0.92`; 2026 RMSE `2.488` vs `1.277` pp) | Refuted (stated + data) |
-| 16 | Step 2 cap crossing inequality (`>` vs `>=` on 1 audit tie, 0 roll ties) | Choice point (boundary tie) | Identical to 6 decimals (`5.480774%`, `5.216037%`) | No | No | Zero effect | Invariant |
-| 17 | Step 3 valid onset battery (13 core + extras: median/trimmed/Huber/PCA1/Tukey median polish/two-way FE OLS synoptic stripping; quiet MAD/SD/IQR & full MAD/IQR scales; `z` in `4.0 to 5.5`; lookback `3 to 5` days; strictly-prior vs include day 0; peak-z vs earliest-z; `processed_filings`-weighted vs unweighted county daily rate) | Box valid + Judge | Saare `5.179% to 5.273%`, Ida-Viru `1.666% to 1.769%` | No (0 flips) | No (all inside `[5.07, 5.38]` & `[1.62, 1.77]`) | Valid routes; all inside bands | Pinned (in band) |
-| 18 | Step 3 direct alert-county bulletin attribution (`primary_alert_county / 5`) | Box wrong + Notes | Saare `1.74%` (Tot `7.97%`), Ida-Viru `5.20%` (Tot `11.68%`) | Yes (Saare, Ida-Viru) | Yes | Notice Sec. 3 explicitly pins: "each episode's error impact is attributed to the county in which the underlying duplication event originated"; data confirms lag-3 CCF Saare->Ida-Viru `+0.521` vs `+0.019` reverse (`+0.503` asymmetry) | Refuted (stated + data) |
-| 19 | Step 3 synoptic-stripped raw `15.0/10k` threshold search (no quiet-MAD standardization) | Box wrong + Notes | Saare `1.74%` (Tot `7.97%`), Ida-Viru `5.20%` (Tot `11.68%`) | Yes (Saare, Ida-Viru) | Yes | Data-refuted: Saare's 72 upstream spikes clear `z = 8.13 to 18+` on quiet-MAD (`0.85`) but peak below `15.0/10k` (`max 14.87/10k`); applying Ida-Viru's `15.0/10k` alert threshold misses 100% of low-variance Saare onsets | Refuted (data) |
-| 20 | Step 3 non-robust full-series SD (`full_sd` at `z >= 4.5` or `z >= 3.0`) | Judge strongest rival (outlier masking) | `z>=4.5`: Saare `1.74%`, IV `5.20%`; `z>=3.0`: Saare `3.48%`, IV `3.46%` | Yes (Saare, IV) | Yes | Standard practice & data refutation: Saare's 88 active spikes inflate `full_sd` 3.5x (`3.35` vs quiet SD `0.96`), classic outlier-masking failure; robust full-series MAD (`0.89`) and IQR (`0.85`) match quiet MAD (`0.85`) and land at `5.23% / 1.67%` inside bands | Refuted (standard practice + data) |
-| 21 | Step 3 lookback `L = 6` days or quiet mask `[-5, +2]` | Choice point (window collision) | `L=6`: Saare `4.73%`, IV `1.39%`; `[-5,+2]`: only 16 quiet days | No (Saare `10.96%`, IV `7.87%`) | Yes | Data-refuted by bulletin spacing: min inter-bulletin gap is 7 days (175 gaps of 7 days), so `L=6` collides with the previous bulletin's `+1` day tail on 78/248 bulletins and `[-5, +2]` spans 8 days leaving almost no quiet days (16/1825) | Refuted (data) |
-| 22 | Step 3 order of centering: naive 1-pass `d_then_c` (daily median of uncentered raw counties) vs `c_then_d` / Tukey median polish / two-way FE | Choice point (order of operations) | `d_then_c`: Saare `5.024%` (Tot `11.25%`), IV `1.915%` (Tot `8.40%`); Tukey median polish (either starting order): Saare `5.225%`, IV `1.666%` | No | Yes (only naive 1-pass) | Statistical error in 1-pass `d_then_c`: counties have a `10.4/10k` baseline spread (`43.52` to `53.95`), so taking raw cross-county medians without column centering leaves `4.95/10k` row-median error and inflates Saare quiet SD 48% (`0.963 -> 1.426`). Proper two-way estimators (`c_then_d`, Tukey median polish from either order, two-way FE OLS) all land in band. | Refuted (standard practice + data) |
-| 23 | ETL: skip deduplication or drop Estonian `DD.MM.YYYY` dates | Choice point (data anomalies) | No-dedup: Tartu `10.24%`, LV `0.52%`, HR `5.49%`, Parnu `5.22%`; ISO-only: Tartu `10.18%`, LV `0.57%`, HR `5.50%`, Parnu `5.21%` | No | No | Circular Sec. 1 explicitly pins primary-key deduplication and parsing both ISO and `DD.MM.YYYY`; even violation stays inside bands | Pinned (stated; insensitive) |
-| 24 | Frame selection (`Active_2026_Frame` 584.0k vs `Preliminary_2025_Frame` 572.0k) & distractors | Choice point (population/frame) | County C1, C2, C3, Total rates completely unchanged | No | No | Notice Sec. 1 explicitly excludes `Preliminary_2025_Frame` and non-register records | Pinned (stated; invariant) |
-| 25 | Threshold inclusivity (`>= 10.00%` vs `> 10.00%`) & rounded vs unrounded summation | Choice point (boundary & rounding) | Closest counties are `11.05%` and `8.92%`; rounded-sum diffs <= `0.01 pp` (`IV 8.16 vs 8.15`, `Vil 5.09 vs 5.10`, `Saare 11.45 vs 11.45`) | No | No | Notice Sec. 2 explicitly pins `>= 10.00% (inclusive)`; rounding order never flips a call | Pinned (stated; insensitive) |
-| 26 | Seed reproducibility (`seed = 7409` vs `101` vs `9999`) | Reproducibility check | File-based estimators are 100% deterministic; 30-rep bootstrap across seeds 7409/101/9999 keeps all targets centered (`Tartu 10.15-10.22%`, `LV 0.55-0.57%`, `HR 5.48%`, `Parnu 5.21-5.22%`, 0 call flips) | No | No | Deterministic point estimators + seed-stable resampling | Pinned (deterministic) |
+Stated component bands checked for every row:
+- Step 1 (`PrimaryShare`): Zahodna `[92.73%, 98.46%]`, Vzhodna `[79.19%, 84.08%]`
+- Step 2 (`Entitlement`): Zahodna `[625.45, 664.14]`, Vzhodna `[831.26, 882.67]`
+- Step 3 (`PermitLapse`): Zahodna `[48.61k, 51.62k]`, Vzhodna `[16.53k, 17.62k]`
+- Step 4 (`ActiveOcc`): Zahodna `[92.95%, 98.70%]`, Vzhodna `[81.42%, 86.46%]`
 
-### B3. Convention Check
+| # | Step | Alternative / Fork Tested (Source) | Component (SI04 / SI03) | Liability EUR M (SI04 / SI03) | Tiers (SI04 / SI03) | Band Check | Call Flips? | Pin / Ruling |
+|---|---|---|---|---|---|---|---|---|
+| 1 | S1 | Ch-stratified LDA EM, equal cov (box valid 3) | `95.60%` / `81.59%` | `215.77` / `243.58` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 2 | S1 | Ch-stratified Saerens logit EM (box valid 1) | `95.68%` / `81.63%` | `215.96` / `243.71` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 3 | S1 | Ch-stratified L2 MLLS Newton `C=1` (box valid 4) | `95.69%` / `81.63%` | `216.00` / `243.69` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 4 | S1 | Ch-stratified Probit EM (choice point) | `95.72%` / `81.23%` | `216.08` / `242.44` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 5 | S1 | Ch-stratified soft BBSE, shared prior (box valid 2) | `95.67%` / `81.67%` | `215.94` / `243.81` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 6 | S1 | Ch-stratified soft BBSE, per-channel prior (choice point) | `95.69%` / `81.62%` | `216.01` / `243.66` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 7 | S1 | Ch-stratified hard BBSE, threshold 0.5 (choice point) | `96.05%` / `81.65%` | `216.94` / `243.77` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 8 | S1 | Ch-stratified QDA EM, per-channel prior (choice point) | `95.62%` / `81.62%` | `215.81` / `243.66` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 9 | S1 | Ch-stratified Diagonal-Gaussian NB EM (choice point) | `95.52%` / `81.62%` | `215.55` / `243.65` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 10 | S1 | 2025 audits only QDA EM (window fork) | `95.47%` / `81.79%` | `215.44` / `244.21` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 11 | S1 | 2024 audits only QDA EM (window fork) | `95.93%` / `81.56%` | `216.62` / `243.49` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 12 | S1 | Treasury x Channel QDA EM (aggregation fork) | `95.67%` / `81.80%` | `215.95` / `244.24` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 13 | S1 | Strongest nonparam rival: Ch-GBDT + 5-fold OOF Soft BBSE | `95.57%` / `81.61%` | `215.68` / `243.64` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 14 | S1 | Municipality cadastral-weighted QDA EM (weights fork) | `95.59%` / `81.64%` | `215.75` / `243.71` | Tier II / Tier III | All in | No | Valid alternative (sample matches cadastral weights) |
+| 15 | S2 | National 2026 `R ~ A` mode slopes (documented alternative) | `643.94` / `855.78` | `215.47` / `243.37` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 16 | S2 | Treasury-FE 2026 `R ~ A` mode slopes (choice point) | `644.64` / `857.31` | `215.70` / `243.81` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 17 | S2 | 2025 calibration exact-slope `(R-Y)~(A-Y)` (box valid 1) | `637.48` / `841.29` | `213.31` / `239.25` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 18 | S2 | Strongest full-info rival: Joint 2025+2026 Structural MLE | `643.04` / `852.76` | `215.17` / `242.52` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 19 | S2 | Per-treasury Joint Gaussian MLE (box valid 3) | `645.86` / `853.62` | `216.11` / `242.76` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 20 | S2 | IVW CATI/CAPI inversion (box valid 2, efficient rival) | `645.85` / `853.57` | `216.11` / `242.75` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 21 | S2 | Huber-slope inversion `RLM HuberT` (box valid 4) | `645.35` / `859.31` | `215.94` / `244.38` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 22 | S2 | Quantile/LAD median-slope inversion (choice point) | `645.31` / `854.41` | `215.92` / `242.99` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 23 | S2 | 5% Trimmed mean of structural inversions (outlier fork) | `644.56` / `857.11` | `215.68` / `243.75` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 24 | S2 | CAPI_TABLET-only structural inversion (drop CATI) | `646.96` / `850.32` | `216.48` / `241.82` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 25 | S2 | 2025 free 3-param calibration `R = a + b_Y*Y + b_A*A` inv | `662.80` / `881.09` | `221.78` / `250.57` | Tier II / Tier III | All in | No | High-variance (`sd=23.75` from `1/b_Y`), ignores 2026 randomization, still in band & Tier II/III |
+| 26 | S2 | Clip negative row-level inversions at EUR 0 (boundary fork) | `649.75` / `858.22` | `217.41` / `244.07` | Tier II / Tier III | All in | No | Noise-biased upward (`590` rows `<0`), still in band & Tier II/III |
+| 27 | S3 | Continuous-exponential competing-risk survival (box valid 1) | `49.50k` / `17.05k` | `216.15` / `243.77` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 28 | S3 | 2025-2026 windowed competing-risk survival (box valid 2) | `50.26k` / `17.00k` | `215.66` / `243.81` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 29 | S3 | 2026-only windowed competing-risk survival (box valid 4) | `50.22k` / `16.60k` | `215.68` / `244.15` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 30 | S3 | Treasury-stratified & Muni-stratified survival (box valid 3) | `49.57k` / `17.58k` | `216.11` / `243.31` | Tier II / Tier III | All in | No | Valid alternative (`muni: 49.50k / 17.58k`, inside band) |
+| 31 | S3 | Strongest nonparam rival: Age-specific Aalen-Johansen | `50.08k` / `17.02k` | `215.78` / `243.79` | Tier II / Tier III | All in | No | Valid alternative (inside band) |
+| 32 | S3 | Expiry-month inclusive exposure `k=min(m-35,12)` (boundary) | `50.20k` / `17.32k` | `215.70` / `243.53` | Tier II / Tier III | All in | No | Valid alternative (inside band; historical data shows `ev-exp <= -1` always) |
+| 33 | S3 | No 2024 left-truncation, count 2023 zero-event months (error) | `47.17k` / `16.72k` | `217.65` / `244.04` | Tier II / Tier III | `S3_Z OUT` | No | Ruled out by data & standard practice: `0` terminal events in 2023 (`event_month_idx >= 0`) vs ~428 expected (immortal-time bias) |
+| 34 | S4 | YTD daily-rate rebuilt logit (box valid 1) & excl days `(pe-ps)` | `95.78%` / `83.97%` | `215.66` / `243.81` | Tier II / Tier III | All in | No | Valid alternative (`excl days: 95.87% / 83.80%`, inside band) |
+| 35 | S4 | Probit / Cloglog / Quad / Cubic / Spline / Free-3 / GBDT / RF / Isotonic | `95.30-95.87%` / `83.74-85.71%` | `214.18-215.87` / `243.09-249.18` | Tier II / Tier III | All in | No | All 11 Step 4 functional-form & nonparam rivals inside band (`probit 95.85/84.22`, `cloglog 95.80/84.88`, `quad 95.79/83.87`, `cubic 95.78/83.88`, `spline 95.79/83.88`, `free3 95.30/85.54`, `YTD-free3 95.21/85.71`, `GBDT 95.42/84.23`, `RF 95.76/83.95`, `isotonic 95.86/83.74`, `treasury-strat 95.87/83.92`) |
 
-Every deciding rule is explicitly **stated** in the shipped governing PDFs or **forced** by overwhelming empirical diagnostics:
-1. **8-county scope, 31 December 2026 certification date, active 2026 frame, distractor exclusion**: **stated** (`Dwelling_Register_Certification_Notice_2026.pdf`, Section 1).
-2. **Exact additive total identity `Total = C1 + C2 + C3` and inclusive `>= 10.00%` ceiling**: **stated** (`Dwelling_Register_Certification_Notice_2026.pdf`, Section 2).
-3. **C1 business definition (31 December 2026 drift), `FULL_CANVASS` vs desk `SPOT_CHECK`, primary-key deduplication, mixed ISO/Estonian dates**: **stated** (Notice Section 3; Circular Sections 1-2); phase-fraction scaling `q(t)` and county-specific nonlinearity are **forced** (`R2(q) > R2(days)` in all 8 counties; `q^2 |t| >= 10.51` in all 8 counties; `F = 113.7` against pooling).
-4. **C2 business definition (expected misclassification across active 2026 valuation-roll parcels at 2026 municipal tax parameters)**: **stated** (Notice Section 3); additive identity-scale threshold crossing is **forced** (`LRT chi2 = 8362.0`, 3.24x log-ratio collapse vs flat `2.87-3.41 pp` jump, 2026 linear and log RMSE dominance; and even interacted Poisson/Logit GLMs converge inside the additive bands).
-5. **C3 business definition (origin-attributed cumulative 5-year impact divided by 5)**: **stated** (Notice Section 3); synoptic stripping and quiet-baseline/robust dispersion standardization are **forced** (synoptic SD `13.52/10k`, 3.5x quiet-noise contrast `0.85 vs 2.87`, lag-3 CCF asymmetry `+0.503`, `z >= 8.13` upstream onset separation).
-- No unstated, contradicted, or unsourced deciding convention was found.
+Additional non-defensible error / refutation checks executed in code:
+- **Step 4 label-shift EM (`Saerens EM` / `Gaussian EM` on rebuilt consumption):** Yields `100.00%` Zahodna / `34.61%` Vzhodna, mathematically refuted by the data: 2026 Zahodna mean `u_reb = 2.7584` exceeds the 2025 occupied class mean `2.4461` (`z > 60`), proving covariate shift (`E[X]` moves outside `[mu_0, mu_1]`) rather than label shift.
+- **Step 3 naive raw day subtraction `(ev_dt - iss_dt)`:** Yields `51.80k / 17.40k` (`214.67M Tier II / 243.46M Tier III`), ruled out because all `31,850` permit dates and `44,520` event dates are fixed on day 15 of the month (`DD=15`), making elapsed days artificially `0` for all `584` same-month early exits.
+- **Step 2 supervised nonparametric ML (`GBDT` on 2025 calibration):** Yields `EUR 503.23 / EUR 544.99` (`168.38M Tier I / 154.99M Tier I`), confirming the exact same population-shift failure as supervised pilot-CV OLS.
+- **No-deduplication hygiene checks (Steps 1 and 2):** `S1 no-dedup = 95.60% / 81.62%`, `S2 no-dedup = 644.12 / 855.95`; ruled out explicitly by Resolution Section 3 ("exact duplicate keys must be counted once"), and even uncleaned data stays in band and keeps Tier II / Tier III.
 
-### B4. Prompt-Instruction Replay and Population as Named
+### B3. Convention Check, Pinning List, and Prompt-Instruction Replay
 
-1. *"Which Estonian statistical counties breach the 10.00% dwelling-register error ceiling for 2026 and require mandatory field re-enumeration rather than direct register publication?"*
-   - Literal solver action: evaluate all 8 Estonian statistical counties from `estonian_county_reference_2026.csv` / `Active_2026_Frame` against the inclusive `10.00%` ceiling defined in Notice Section 2.
-   - Author's answer: follows literally (designates all 8 counties: 4 Re-Enumeration, 4 Direct Register Publication).
-2. *"Each county's 2026 error breakdown and supporting schedules belong in a linked Excel workbook built from the closed records through year-end."*
-   - Literal solver action: produce an Excel workbook with all 8 counties' C1, C2, C3, Total, and supporting schedules using closed records through 30/31 December 2026.
-   - Author's answer: follows literally (`empdro_2026_dwelling_register_audit.xlsx` described with all 8 counties' C1/C2/C3/Total and component schedules).
-3. *"A short slide deck should open on the county re-enumeration calls and the main error drivers behind them for the annual statistical release."*
-   - Literal solver action: produce a concise slide deck opening on the county calls and primary C1/C2/C3 drivers.
-   - Author's answer: follows literally (`empdro_2026_census_certification_briefing.pptx` described opening on designations and drivers).
-- No departure from any prompt instruction.
+- **Population and formula (Prompt-Instruction Replay):** Every sentence of `prompt.txt` and `Parliamentary_Resolution_2027_Housing_Equalization.pdf` is followed literally:
+  - *"What 2027 statutory appropriation ceiling tier does each of Slovenia's two cohesion treasuries require for the municipal housing equalization filing?"* -> Independently assigns Zahodna Slovenija (SI04) and Vzhodna Slovenija (SI03) using the exact left-inclusive brackets in Section 3 and `statutory_appropriation_bands_2027.json`.
+  - *"Deliver the treasury ceiling calls, supporting register schedules, and reconciliation in a linked Excel workbook, paired with a JSON filing manifest carrying each treasury's assigned tier and projected liability for the parliamentary budget submission."* -> Deliverable filenames (`slovenia_2027_housing_equalization_model.xlsx`, `slovenia_2027_equalization_filing.json`) and required contents are pinned in Resolution Section 4.
+  - Every governing constant (`D_r = 420.0k / 440.0k`, `households_covered = 15`, brackets `205.0 / 230.0 / 255.0`, caps `205.0 / 230.0 / 255.0 / 295.0`, undiscounted CY 2027 basis, closed archive through `2026-12-31`, exact-key deduplication, mixed-date retention, out-of-scope exclusion of the three non-housing releases) is stated explicitly in the Resolution, Excel frame, and JSON bands file.
+  - Gate B vocabulary check: `100%` of distinctive terms in the Final Recommendation (`Zahodna Slovenija`, `Vzhodna Slovenija`, `SI04`, `SI03`, `SI0`, `Tier I` through `Tier IV`, `Standard/Enhanced/Expanded/Emergency Reserve`, `DZ-RS-2026-418`, deliverable filenames) appear verbatim in the shipped input files.
+- **Convention Check:** No unstated, contradicted, or unsourced deciding rule remains. Both Step 2 estimation grains (per-treasury x mode primary `644.80 / 856.97` and national mode-pooled `643.94 / 855.78`) are documented, lie within `EUR 1.2/hh`, land well inside the bands, and agree on Tier II / Tier III.
 
-### B5. Cross-Step Cartesian Stability and Margin Check
+### B4. Margin and Simultaneous Envelope Robustness
 
-Across all **2,548** full Cartesian combinations (`14` Step-1 valid estimators x `14` Step-2 valid estimators x `13` Step-3 valid estimators):
-- **Call flips**: **`0 / 2,548`** (zero flips across all 8 counties).
-- **Worst-case ceiling margin**: **`0.551 pp`** (Harju Rural `10.551%` under `S1_binom_logit_deg4 + S2_huber_irls + S3_med_qmad_40_L5`; `0.661 pp` across the author's 12-variant core).
-- **County Total Ranges Across All 2,548 Valid Combinations**:
-  - Harju Urban (Re-Enum): `13.320% to 13.721%` (spread `0.401 pp`, min gap `+3.320 pp`, gap/spread `8.28x`)
-  - Tartu (Re-Enum): `11.482% to 11.919%` (spread `0.437 pp`, min gap `+1.482 pp`, gap/spread `3.39x`)
-  - Saare (Re-Enum): `11.293% to 11.541%` (spread `0.248 pp`, min gap `+1.293 pp`, gap/spread `5.22x`)
-  - Harju Rural (Re-Enum): `10.551% to 11.356%` (spread `0.805 pp`, min gap `+0.551 pp`, gap/spread `0.68x`; thin-margin note only, 0 flips)
-  - Laane-Viru (Direct): `8.805% to 9.382%` (spread `0.577 pp`, min gap `+0.618 pp`, gap/spread `1.07x`; thin-margin note only, 0 flips)
-  - Parnu (Direct): `8.217% to 9.218%` (spread `1.002 pp`, min gap `+0.782 pp`, gap/spread `0.78x`; thin-margin note only, 0 flips)
-  - Ida-Viru (Direct): `7.813% to 8.392%` (spread `0.580 pp`, min gap `+1.608 pp`, gap/spread `2.77x`)
-  - Viljandi (Direct): `5.029% to 5.115%` (spread `0.086 pp`, min gap `+4.885 pp`, gap/spread `56.79x`)
-- **Margin verdict**: PASS (no defensible variant crosses `10.00%`; per Audit Part B step 7, the `< 2x` worst-case gap-to-spread ratio on Harju Rural, Parnu, and Laane-Viru across the expanded 2,548 grid is logged as a non-blocking improve note only).
+- **Author point estimates vs binding statutory thresholds:**
+  - `Zahodna Slovenija (SI04)`: `EUR 215.75M` inside Tier II `[205.0, 230.0)` -> `EUR 10.75M` clearance above floor (`205.0M`) and `EUR 14.25M` below ceiling (`230.0M`).
+  - `Vzhodna Slovenija (SI03)`: `EUR 243.71M` inside Tier III `[230.0, 255.0)` -> `EUR 13.71M` clearance above floor (`230.0M`) and `EUR 11.29M` below ceiling (`255.0M`).
+- **Simultaneous worst-case envelope across all defensible single-step rivals** (combining the simultaneous min/max corners across all 14 Step 1 models, all 10 convex-anchoring Step 2 models, all 8 Step 3 survival models, and all 12 Step 4 rebuilt-occupancy models):
+  - `Zahodna Slovenija`: **`EUR 211.56M` to `EUR 217.33M`** (spread `5.77M`, minimum clearance to nearest boundary `6.56M`, **100% strictly Tier II**).
+  - `Vzhodna Slovenija`: **`EUR 237.19M` to `EUR 250.31M`** (spread `13.12M`, minimum clearance to nearest boundary `4.69M`, **100% strictly Tier III**).
+  - Note: Even the noisy unconstrained 2025 3-param calibration inversion (`F25: 662.80 / 881.09`, bootstrap `sd = EUR 23.75` from dividing by `b_Y = 0.253 +/- 0.016`) remains strictly Tier II / Tier III (`221.78M / 250.57M`) and inside all component bands; only an artificial 4-way corner stacking `F25` simultaneously with attenuated `free3_logit` (`85.54%`) and extreme corners of Steps 1 and 3 reaches `256.66M`. No single coherent analyst route approaches `255.0M` (all four listed valid routes span `239.40M to 249.39M`, >= `5.61M` clear of `255.0M`).
 
-### B6. Reproducibility and Giveaways
+### B5. Reproducibility, Data Anomalies, and Giveaway Check
 
-- **Reproducibility**: PASS. All file-based primary and variant estimators are completely deterministic (no stochastic step changes any point estimate); bootstrap checks across seeds `7409`, `101`, and `9999` show identical call preservation and tight sampling stability.
-- **Giveaways**: PASS. Full text scan of all 3 PDFs, all 3 XLSX workbooks (including hidden sheets, comments, formulas, and document properties), and all 9 CSV headers found zero golden figures, zero recommendation leaks, zero scripts, and zero method giveaways.
+- **Reproducibility / Seeds:** All four primary estimators (channel-stratified QDA EM, per-treasury x mode OLS `R ~ A` structural inversion, closed-form competing-risk survival, unregularized MLE logistic regression on rebuilt accruals) and both diagnostic 5-fold CV checks (`row_index % 5` with zero random shuffling) are 100% deterministic with zero randomness. Stochastic rival checks (`Step 4 GBDT` and `Random Forest` across seeds `42, 101, 2027`) produced identical Tier II / Tier III calls and values stable within `0.07 pp`.
+- **Data anomalies:** Exact primary-key replay duplicates (`6` files) and mixed ISO/Slovenian dates are explicitly governed by Resolution Section 3. All `31,850` permit dates fall on day 15 of the month with `0` exits recorded before `2024-01-15`, forcing left-truncation at month `0`. The `1` negative 2026 reported entitlement (`-22.82`) and `2` negative 2025 verified tax values (`-28.81`) are negligible tail noise (`<0.04%` of rows) that do not affect means or tiers.
+- **Giveaway check (`pass`):**
+  - `prompt.txt`: Clean two-sentence WHAT ask with zero methodological clues, zero hints, and zero answers.
+  - `Parliamentary_Resolution_2027_Housing_Equalization.pdf`: Clean 1-page statutory schedule pinning estimands, formulas, brackets, archive conformance, and deliverable filenames; zero method-leakage terms (`expectation-maximization`, `gaussian`, `qda`, `lda`, `saerens`, `bbse`, `anchoring`, `cati`, `capi`, `inversion`, `huber`, `competing-risk`, `hazard`, `kaplan`, `aalen`, `accrual`, `conservation`, `logit`, `probit`, `spline`, `rotation`, `prior shift`, `covariate shift` all return `0` hits), zero golden figures, zero PDF annotations.
+  - Workbooks and remaining 11 files: Zero hidden sheets, zero cell comments, zero scripts, zero copies of deliverables, realistic metadata (`Borut Zupan`, `Tomaz Oblak`, `Mojca Kolar`).
 
 ---
 
 ## Fix
 
-**Where**: `none` (`prompt`: none; `input_files`: none; `solution`: none). All three items from the prior pass (`Combine` Parnu `10.57%` / `10.42%`, `Saare C3` `5.23%` across all blocks, and Step 1 pooled-intercept linear clarification) have been verified in the updated workspace (`submission.md` md5 `1aeacbb74bcea77be82095be770ceb6f`) with `prompt.txt` and `target.zip` MD5s unchanged and `0` mismatches across all 68 checked figures.
+- **`prompt`:** none
+- **`input_files`:** none
+- **`solution`:** none (all four Pass 2 answer-block wording and deterministic CV-split clarifications are verified complete in `submission.md` `60f141600856862a26706cc651add29c`)

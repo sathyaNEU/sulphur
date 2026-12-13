@@ -1,940 +1,1139 @@
 #!/usr/bin/env python3
-"""Independent full analysis of ag_task2 v4 reading strictly from ag_task2/target/ files (ZERO imports from core.py).
+"""Pure file-based analytical solver for ag_task2 v5 (reads ONLY shipped target/ files; zero oracle imports).
 
-Computes:
-  - Full ETL cleaning counts (dedup, ISO vs Estonian DD.MM.YYYY dates, excluded 2025 frame)
-  - Step 1 (C1): 12 valid nonlinear canvass-cycle drift estimators + 5 rivals + F1 diagnostics
-  - Step 2 (C2): 12 valid additive tax-threshold crossing estimators + 6 rivals + F2 diagnostics
-  - Step 3 (C3): 12 valid synoptic-stripped quiet-floor cascade onset estimators + 4 rivals + F3 diagnostics
-  - Full 12x12x12 = 1,728 Cartesian sweep and 25/25 adversarial shortcut attack checks
+Reconstructs all four independent steps from the 10 active multi-format files in target/
+(JSON, XLSX, CSV, TSV, SQLITE), evaluates the 48-variant (20,736-combination) stability grid,
+computes all 19 adversarial/shortcut diagnostics and non-target empirical verifications, and
+returns the complete structured payload consumed by results.py, deliver.py, writeup.py, and checks.py.
 """
-import bisect
 import csv
 import datetime as dt
 import itertools
+import json
 import math
 import os
-from collections import defaultdict
-
+import sqlite3
 import numpy as np
 import openpyxl
-from scipy.optimize import least_squares, minimize
-from sklearn.ensemble import HistGradientBoostingRegressor
+from scipy import optimize, stats
 
-COUNTIES = [
-    "Harju Urban",
-    "Harju Rural",
-    "Tartu",
-    "Ida-Viru",
-    "Parnu",
-    "Laane-Viru",
-    "Viljandi",
-    "Saare",
-]
-N_CTY = len(COUNTIES)
-CTY_IDX = {c: i for i, c in enumerate(COUNTIES)}
-CEILING_PCT = 10.00
-ASOF_DATE = dt.date(2026, 12, 31)
+TREASURIES = ["Zahodna Slovenija", "Vzhodna Slovenija"]
 
 
-def parse_mixed_date(s):
+def _parse_date(s):
     s = s.strip()
-    if "." in s:
-        d, m, y = s.split(".")
-        return dt.date(int(y), int(m), int(d)), "estonian"
-    y, m, d = s.split("-")
-    return dt.date(int(y), int(m), int(d)), "iso"
+    if "-" in s:
+        y, m, d = s.split("-")
+        return dt.date(int(y), int(m), int(d))
+    d, m, y = s.split(".")
+    return dt.date(int(y), int(m), int(d))
 
 
-def classify_county(total_pct):
-    return "Mandatory Field Re-Enumeration" if total_pct >= CEILING_PCT else "Direct Register Publication"
+def _sigmoid(x):
+    x = np.clip(x, -30.0, 30.0)
+    return 1.0 / (1.0 + np.exp(-x))
 
 
-def call_vec(c1, c2, c3):
-    return tuple(1 if (c1[c] + c2[c] + c3[c]) >= CEILING_PCT else 0 for c in COUNTIES)
+def _mvnorm_logpdf(X, mu, cov):
+    d = X.shape[1]
+    inv_c = np.linalg.inv(cov)
+    _, logdet = np.linalg.slogdet(cov)
+    diff = X - mu[None, :]
+    q = np.einsum("ij,jk,ik->i", diff, inv_c, diff)
+    return -0.5 * (d * math.log(2.0 * math.pi) + logdet + q)
 
 
-# =============================================================================
-# STEP 1 ESTIMATORS (12 valid nonlinear + 5 rivals)
-# =============================================================================
-def _fit_s1_nonlinear_nls(q, y, w=None):
-    ww = np.ones_like(q) if w is None else np.sqrt(w)
-
-    def _fit_exp():
-        def res(p):
-            B, A, k = p
-            pred = B + A * (1.0 - np.exp(-k * q)) / (1.0 - np.exp(-k))
-            return ww * (pred - y)
-        sol = least_squares(res, [1.0, 3.0, 5.0], bounds=([0.0, 0.1, 0.3], [12.0, 20.0, 20.0]))
-        B, A, k = sol.x
-        sse = float(np.sum(sol.fun ** 2))
-        return sse, lambda x: float(B + A * (1.0 - np.exp(-k * x)) / (1.0 - np.exp(-k)))
-
-    def _fit_pow():
-        def res(p):
-            B, A, pw = p
-            pred = B + A * np.power(np.clip(q, 1e-6, 1.0), pw)
-            return ww * (pred - y)
-        sol = least_squares(res, [2.0, 4.0, 2.0], bounds=([0.0, 0.1, 0.15], [12.0, 20.0, 8.0]))
-        B, A, pw = sol.x
-        sse = float(np.sum(sol.fun ** 2))
-        return sse, lambda x: float(B + A * (max(x, 1e-6) ** pw))
-
-    s_e, f_e = _fit_exp()
-    s_p, f_p = _fit_pow()
-    return f_e if s_e <= s_p else f_p
+def _fit_gauss_params(X, y, ch=None, diag_cov=False, shared_cov=False, trim_q=0.0):
+    params = {}
+    arms = (0, 1) if ch is not None else (-1,)
+    for c in arms:
+        mc = (ch == c) if ch is not None else np.ones(len(y), dtype=bool)
+        Xc, yc = X[mc], y[mc]
+        if trim_q > 0.0:
+            lo = np.quantile(Xc, trim_q, axis=0)
+            hi = np.quantile(Xc, 1.0 - trim_q, axis=0)
+            Xc = np.clip(Xc, lo, hi)
+        X0, X1 = Xc[yc == 0], Xc[yc == 1]
+        mu0, mu1 = X0.mean(axis=0), X1.mean(axis=0)
+        if shared_cov:
+            R_all = np.vstack([X0 - mu0, X1 - mu1])
+            cov_p = np.cov(R_all.T, ddof=1)
+            if diag_cov:
+                cov_p = np.diag(np.diag(cov_p))
+            cov0 = cov1 = cov_p
+        else:
+            cov0 = np.cov(X0.T, ddof=1)
+            cov1 = np.cov(X1.T, ddof=1)
+            if diag_cov:
+                cov0 = np.diag(np.diag(cov0))
+                cov1 = np.diag(np.diag(cov1))
+        params[c] = (mu0, cov0, mu1, cov1, float(np.mean(yc)))
+    return params
 
 
-def _fit_s1_poly(q, y, deg, w=None, huber=False):
-    X = np.column_stack([q ** d for d in range(deg + 1)])
-    ww = np.ones_like(q) if w is None else np.sqrt(w)
-    beta = np.linalg.lstsq(X * ww[:, None], y * ww, rcond=None)[0]
-    if huber:
-        for _ in range(10):
-            r = y - X @ beta
-            s = max(1.4826 * np.median(np.abs(r)), 0.1)
-            wt = np.where(np.abs(r) <= 1.345 * s, 1.0, 1.345 * s / np.maximum(np.abs(r), 1e-9))
-            sw = np.sqrt(wt) * ww
-            beta = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)[0]
-    return lambda x: float(sum(beta[d] * (x ** d) for d in range(deg + 1)))
+def _em_prior_from_loglr(log_lr, pi_init=0.08, max_iter=400, tol=1e-10):
+    pi = float(np.clip(pi_init, 1e-4, 0.7))
+    lr = np.exp(np.clip(log_lr, -30.0, 30.0))
+    for _ in range(max_iter):
+        num = pi * lr
+        post = num / (num + (1.0 - pi))
+        pi_new = float(np.clip(np.mean(post), 1e-5, 0.7))
+        if abs(pi_new - pi) < tol:
+            return pi_new
+        pi = pi_new
+    return pi
 
 
-def _fit_s1_spline(q, y, knots, w=None):
-    cols = [np.ones_like(q), q, q ** 2, q ** 3] + [np.maximum(q - kn, 0.0) ** 3 for kn in knots]
-    X = np.column_stack(cols)
-    ww = np.ones_like(q) if w is None else np.sqrt(w)
-    XtX = (X * ww[:, None]).T @ (X * ww[:, None]) + 1e-6 * np.eye(X.shape[1])
-    Xty = (X * ww[:, None]).T @ (y * ww)
-    beta = np.linalg.solve(XtX, Xty)
-    return lambda x: float(
-        beta[0] + beta[1] * x + beta[2] * (x ** 2) + beta[3] * (x ** 3)
-        + sum(beta[4 + i] * (max(x - kn, 0.0) ** 3) for i, kn in enumerate(knots))
+def _mlls_newton_from_loglr(log_lr):
+    lr = np.exp(np.clip(log_lr, -30.0, 30.0))
+    def nll(pi):
+        return -float(np.mean(np.log(np.clip(pi * lr + (1.0 - pi), 1e-15, None))))
+    return float(optimize.minimize_scalar(nll, bounds=(1e-4, 0.7), method="bounded").x)
+
+
+def _gauss_em_prim(X_u, ch_u, g_params, split_channels=False, pooled=False):
+    if pooled:
+        mu0, cov0, mu1, cov1, _ = g_params[-1]
+        llr = _mvnorm_logpdf(X_u, mu1, cov1) - _mvnorm_logpdf(X_u, mu0, cov0)
+        return 100.0 * (1.0 - _em_prior_from_loglr(llr))
+    if split_channels:
+        tot, n_tot = 0.0, len(X_u)
+        for c in (0, 1):
+            mc = (ch_u == c)
+            if not np.any(mc):
+                continue
+            mu0, cov0, mu1, cov1, _ = g_params[c]
+            llr = _mvnorm_logpdf(X_u[mc], mu1, cov1) - _mvnorm_logpdf(X_u[mc], mu0, cov0)
+            tot += (float(np.sum(mc)) / n_tot) * _em_prior_from_loglr(llr)
+        return 100.0 * (1.0 - tot)
+    llr = np.empty(len(X_u), dtype=np.float64)
+    for c in (0, 1):
+        mc = (ch_u == c)
+        if np.any(mc):
+            mu0, cov0, mu1, cov1, _ = g_params[c]
+            llr[mc] = _mvnorm_logpdf(X_u[mc], mu1, cov1) - _mvnorm_logpdf(X_u[mc], mu0, cov0)
+    return 100.0 * (1.0 - _em_prior_from_loglr(llr))
+
+
+def _fit_logit(X, y, l2=1e-4):
+    p = X.shape[1]
+    def fg(b):
+        z = np.clip(X @ b, -30.0, 30.0)
+        pr = 1.0 / (1.0 + np.exp(-z))
+        loss = -float(np.sum(y * np.log(np.clip(pr, 1e-15, 1.0)) + (1.0 - y) * np.log(np.clip(1.0 - pr, 1e-15, 1.0))))
+        loss += 0.5 * l2 * float(np.sum(b[1:] ** 2))
+        g = X.T @ (pr - y)
+        g[1:] += l2 * b[1:]
+        return loss, g
+    return optimize.minimize(fg, np.zeros(p), jac=True, method="BFGS").x
+
+
+def _fit_probit(X, y, l2=1e-4):
+    p = X.shape[1]
+    def nll(b):
+        z = np.clip(X @ b, -8.0, 8.0)
+        pr = np.clip(stats.norm.cdf(z), 1e-15, 1.0 - 1e-15)
+        return -float(np.sum(y * np.log(pr) + (1.0 - y) * np.log(1.0 - pr))) + 0.5 * l2 * float(np.sum(b[1:] ** 2))
+    return optimize.minimize(nll, np.zeros(p), method="BFGS").x
+
+
+def _fit_cloglog(X, y):
+    def nll(b):
+        z = np.clip(X @ b, -20.0, 5.0)
+        pr = np.clip(1.0 - np.exp(-np.exp(z)), 1e-15, 1.0 - 1e-15)
+        return -float(np.sum(y * np.log(pr) + (1.0 - y) * np.log(1.0 - pr)))
+    return optimize.minimize(nll, np.zeros(X.shape[1]), method="BFGS").x
+
+
+def _tier_info(val, bands):
+    for b in bands:
+        lo = float(b["min_liability_eur_m"])
+        hi = b["max_liability_eur_m_exclusive"]
+        if val >= lo and (hi is None or val < float(hi)):
+            return b["tier_code"], b["tier_name"], float(b["statutory_appropriation_cap_eur_m"])
+    raise ValueError(f"Unclassified liability {val}")
+
+
+def load_frame_and_bands(target_dir):
+    with open(os.path.join(target_dir, "statutory_appropriation_bands_2027.json"), encoding="utf-8") as f:
+        bands_json = json.load(f)
+    bands = bands_json["appropriation_ceiling_tiers"]
+    ceiling_lines = sorted(
+        float(b["max_liability_eur_m_exclusive"])
+        for b in bands
+        if b["max_liability_eur_m_exclusive"] is not None
     )
 
-
-def _fit_s1_local_poly(q, y, q_eval, bw=0.14):
-    u = np.abs(q - q_eval) / bw
-    wt = np.where(u < 1.0, (1.0 - u ** 3) ** 3, 0.0)
-    if np.sum(wt > 0) < 25:
-        idx = np.argsort(np.abs(q - q_eval))[:80]
-        wt = np.zeros_like(q)
-        wt[idx] = 1.0
-    dx = q - q_eval
-    X = np.column_stack([np.ones_like(q), dx, dx ** 2])
-    sw = np.sqrt(wt)
-    beta = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)[0]
-    return float(beta[0])
-
-
-# =============================================================================
-# STEP 2 ESTIMATORS (12 valid additive + 6 rivals)
-# =============================================================================
-def _fit_s2_additive(cty, val_k, cap_k, rate, n_dw, rc, rv, rcap,
-                     weighted=True, huber=False, ridge=0.0, per_county_slope=False):
-    cr = (val_k > cap_k).astype(float)
-    ex = np.maximum(val_k - cap_k, 0.0) / 10.0
-    ww = np.sqrt(n_dw.astype(float)) if weighted else np.ones_like(rate)
-    out = {}
-    if not per_county_slope:
-        C_oh = np.eye(N_CTY)[cty]
-        X = np.column_stack([C_oh, cr, ex])
-        if not huber:
-            XtX = (X * ww[:, None]).T @ (X * ww[:, None]) + ridge * np.eye(X.shape[1])
-            Xty = (X * ww[:, None]).T @ (rate * ww)
-            beta = np.linalg.solve(XtX, Xty)
-        else:
-            beta = np.linalg.lstsq(X * ww[:, None], rate * ww, rcond=None)[0]
-            for _ in range(10):
-                r = rate - X @ beta
-                s = max(1.4826 * np.median(np.abs(r)), 0.1)
-                wt = np.where(np.abs(r) <= 1.345 * s, 1.0, 1.345 * s / np.maximum(np.abs(r), 1e-9))
-                sw = np.sqrt(wt) * ww
-                beta = np.linalg.lstsq(X * sw[:, None], rate * sw, rcond=None)[0]
-        for ci, c in enumerate(COUNTIES):
-            mr = rc == ci
-            rcr = (rv[mr] > rcap[mr]).astype(float)
-            rex = np.maximum(rv[mr] - rcap[mr], 0.0) / 10.0
-            out[c] = float(np.mean(beta[ci] + beta[N_CTY] * rcr + beta[N_CTY + 1] * rex))
-        return out, beta
-    for ci, c in enumerate(COUNTIES):
-        mk = cty == ci
-        X = np.column_stack([np.ones(mk.sum()), cr[mk], ex[mk]])
-        sw = ww[mk]
-        beta = np.linalg.lstsq(X * sw[:, None], rate[mk] * sw, rcond=None)[0]
-        mr = rc == ci
-        rcr = (rv[mr] > rcap[mr]).astype(float)
-        rex = np.maximum(rv[mr] - rcap[mr], 0.0) / 10.0
-        out[c] = float(np.mean(beta[0] + beta[1] * rcr + beta[2] * rex))
-    return out, None
+    wb = openpyxl.load_workbook(os.path.join(target_dir, "cadastral_dwelling_frame_2027.xlsx"), data_only=True)
+    ws_m = wb["Municipal_Cadastral_Stock"]
+    frame_k = {t: 0.0 for t in TREASURIES}
+    munis = []
+    for row in ws_m.iter_rows(min_row=5, values_only=True):
+        if row[1] in frame_k:
+            frame_k[row[1]] += float(row[4])
+            munis.append({
+                "nuts2_code": str(row[0]),
+                "treasury": str(row[1]),
+                "nuts3_subregion": str(row[2]),
+                "municipality": str(row[3]),
+                "dwellings_k": float(row[4]),
+            })
+    wb.close()
+    return bands_json, bands, ceiling_lines, frame_k, munis
 
 
-def _fit_s2_poisson_loglink(cty, val_k, cap_k, k_mis, n_dw, rc, rv, rcap):
-    cr = (val_k > cap_k).astype(float)
-    ex = np.maximum(val_k - cap_k, 0.0) / 10.0
-    C_oh = np.eye(N_CTY)[cty]
-    X = np.column_stack([C_oh, cr, ex])
-    log_n = np.log(n_dw.astype(float))
-
-    def nll_grad(beta):
-        eta = np.clip(X @ beta + log_n, -15.0, 10.0)
-        mu = np.exp(eta)
-        return float(np.sum(mu - k_mis * eta)), X.T @ (mu - k_mis)
-
-    b0 = np.zeros(X.shape[1])
-    b0[:N_CTY] = -4.2
-    sol = minimize(nll_grad, b0, jac=True, method="BFGS")
-    beta = sol.x
-    out = {}
-    for ci, c in enumerate(COUNTIES):
-        mr = rc == ci
-        rcr = (rv[mr] > rcap[mr]).astype(float)
-        rex = np.maximum(rv[mr] - rcap[mr], 0.0) / 10.0
-        out[c] = float(np.mean(100.0 * np.exp(beta[ci] + beta[N_CTY] * rcr + beta[N_CTY + 1] * rex)))
-    return out, beta
-
-
-def _fit_s2_log_ols(cty, val_k, cap_k, rate, rc, rv, rcap):
-    cr = (val_k > cap_k).astype(float)
-    ex = np.maximum(val_k - cap_k, 0.0) / 10.0
-    C_oh = np.eye(N_CTY)[cty]
-    X = np.column_stack([C_oh, cr, ex])
-    ly = np.log(np.maximum(rate, 0.05))
-    beta = np.linalg.lstsq(X, ly, rcond=None)[0]
-    duan = float(np.mean(np.exp(ly - X @ beta)))
-    out = {}
-    for ci, c in enumerate(COUNTIES):
-        mr = rc == ci
-        rcr = (rv[mr] > rcap[mr]).astype(float)
-        rex = np.maximum(rv[mr] - rcap[mr], 0.0) / 10.0
-        out[c] = float(np.mean(duan * np.exp(beta[ci] + beta[N_CTY] * rcr + beta[N_CTY + 1] * rex)))
-    return out, beta, duan
-
-
-# =============================================================================
-# STEP 3 ESTIMATORS (12 valid synoptic-stripped quiet-floor onset + 4 rivals)
-# =============================================================================
-def _strip_synoptic(tel, mode="median"):
-    centered = tel - np.median(tel, axis=1, keepdims=True)
-    if mode == "median":
-        common = np.median(centered, axis=0)
-    elif mode == "trim25":
-        s = np.sort(centered, axis=0)
-        common = np.mean(s[2:6], axis=0)
-    elif mode == "huber":
-        common = np.median(centered, axis=0)
-        for _ in range(5):
-            r = centered - common[None, :]
-            sc = np.maximum(1.4826 * np.median(np.abs(r), axis=0), 0.5)
-            wt = np.where(np.abs(r) <= 1.5 * sc[None, :], 1.0, 1.5 * sc[None, :] / np.maximum(np.abs(r), 1e-9))
-            common = np.sum(wt * centered, axis=0) / np.sum(wt, axis=0)
-    elif mode == "pca1":
-        U, S, Vt = np.linalg.svd(centered, full_matrices=False)
-        common = (S[0] * U[:, 0:1] @ Vt[0:1, :]).mean(axis=0)
-    else:
-        common = np.mean(centered, axis=0)
-    return centered - common[None, :]
-
-
-def _noise_scale(res, mode="quiet_mad", bul_days=None):
-    n_c, n_d = res.shape
-    quiet = np.ones(n_d, dtype=bool)
-    if bul_days is not None:
-        for d in bul_days:
-            quiet[max(0, d - 4):min(n_d, d + 2)] = False
-    sc = np.zeros(n_c)
-    for ci in range(n_c):
-        arr = res[ci, quiet] if mode.startswith("quiet") else res[ci]
-        if "mad" in mode:
-            sc[ci] = 1.4826 * float(np.median(np.abs(arr - np.median(arr))))
-        elif "iqr" in mode:
-            q75, q25 = np.percentile(arr, [75, 25])
-            sc[ci] = float((q75 - q25) / 1.349)
-        else:
-            sc[ci] = float(np.std(arr))
-    return np.maximum(sc, 0.1)
-
-
-def _attribute_cascades(z_mat, bulletins, z_thresh=4.5, lookback=5, min_lead=1, n_years=5.0):
-    totals = {c: 0.0 for c in COUNTIES}
-    flow_counts = defaultdict(int)
-    for b in bulletins:
-        t0 = b["day"]
-        alrt = b["alert_cty"]
-        best_c = alrt
-        best_t = t0
-        best_z = -1.0
-        for dt_back in range(lookback, min_lead - 1, -1):
-            td = t0 - dt_back
-            if td < 0:
+def solve_step1_from_files(target_dir):
+    aud_seen = set()
+    aud_raw = 0
+    aud_by_yt = {(2024, t): [[], [], []] for t in TREASURIES}
+    aud_by_yt.update({(2025, t): [[], [], []] for t in TREASURIES})
+    with open(os.path.join(target_dir, "field_residency_audits_2024_2025.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            aud_raw += 1
+            aid = r["audit_id"]
+            if aid in aud_seen:
                 continue
-            z_col = z_mat[:, td]
-            hits = np.where(z_col >= z_thresh)[0]
-            if len(hits) > 0:
-                pick = int(hits[np.argmax(z_col[hits])])
-                if td < best_t or (td == best_t and z_col[pick] > best_z):
-                    best_c = pick
-                    best_t = td
-                    best_z = float(z_col[pick])
-                break
-        totals[COUNTIES[best_c]] += b["burden_5yr_pp"]
-        flow_counts[(COUNTIES[best_c], COUNTIES[alrt])] += 1
-    return {c: totals[c] / float(n_years) for c in COUNTIES}, dict(flow_counts)
+            aud_seen.add(aid)
+            _ = _parse_date(r["audit_date"])
+            yr = int(r["audit_year"])
+            t = r["treasury"]
+            ch = 1 if r["filing_channel"] == "EUPRAVA_DIGITAL" else 0
+            y = 1 if r["verified_primary_resident"] == "NO" else 0
+            x = [float(r["postal_receipt_index"]), float(r["digital_tax_health_index"]), float(r["municipal_service_index"])]
+            aud_by_yt[(yr, t)][0].append(ch)
+            aud_by_yt[(yr, t)][1].append(y)
+            aud_by_yt[(yr, t)][2].append(x)
+
+    reg_seen = set()
+    reg_raw = 0
+    reg_by_t = {t: [[], []] for t in TREASURIES}
+    with open(os.path.join(target_dir, "e_uprava_signs_of_life_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            reg_raw += 1
+            rid = r["record_id"]
+            if rid in reg_seen:
+                continue
+            reg_seen.add(rid)
+            _ = _parse_date(r["extract_date"])
+            t = r["treasury"]
+            ch = 1 if r["filing_channel"] == "EUPRAVA_DIGITAL" else 0
+            x = [float(r["postal_receipt_index"]), float(r["digital_tax_health_index"]), float(r["municipal_service_index"])]
+            reg_by_t[t][0].append(ch)
+            reg_by_t[t][1].append(x)
+
+    aud24, aud25, reg26 = {}, {}, {}
+    for t in TREASURIES:
+        aud24[t] = {
+            "ch": np.array(aud_by_yt[(2024, t)][0], dtype=np.int8),
+            "y": np.array(aud_by_yt[(2024, t)][1], dtype=np.int8),
+            "X": np.array(aud_by_yt[(2024, t)][2], dtype=np.float64),
+        }
+        aud25[t] = {
+            "ch": np.array(aud_by_yt[(2025, t)][0], dtype=np.int8),
+            "y": np.array(aud_by_yt[(2025, t)][1], dtype=np.int8),
+            "X": np.array(aud_by_yt[(2025, t)][2], dtype=np.float64),
+        }
+        reg26[t] = {
+            "ch": np.array(reg_by_t[t][0], dtype=np.int8),
+            "X": np.array(reg_by_t[t][1], dtype=np.float64),
+        }
+
+    X24 = np.vstack([aud24[t]["X"] for t in TREASURIES])
+    y24 = np.concatenate([aud24[t]["y"] for t in TREASURIES])
+    c24 = np.concatenate([aud24[t]["ch"] for t in TREASURIES])
+    X25 = np.vstack([aud25[t]["X"] for t in TREASURIES])
+    y25 = np.concatenate([aud25[t]["y"] for t in TREASURIES])
+    c25 = np.concatenate([aud25[t]["ch"] for t in TREASURIES])
+    X_cal, y_cal, c_cal = np.vstack([X24, X25]), np.concatenate([y24, y25]), np.concatenate([c24, c25])
+
+    gp_full = _fit_gauss_params(X_cal, y_cal, c_cal, False, False)
+    gp_lda = _fit_gauss_params(X_cal, y_cal, c_cal, False, True)
+    gp_diag = _fit_gauss_params(X_cal, y_cal, c_cal, True, True)
+    gp_trim = _fit_gauss_params(X_cal, y_cal, c_cal, False, True, trim_q=0.01)
+    gp_25 = _fit_gauss_params(X25, y25, c25, False, True)
+    gp_24 = _fit_gauss_params(X24, y24, c24, False, True)
+    gp_24_qda = _fit_gauss_params(X24, y24, c24, False, False)
+    gp_pool = _fit_gauss_params(X_cal, y_cal, None, False, False)
+
+    logit_arm, logit_arm_l2, probit_arm, logit24_arm = {}, {}, {}, {}
+    for c in (0, 1):
+        mc = (c_cal == c)
+        Xa = np.column_stack([np.ones(int(np.sum(mc))), X_cal[mc]])
+        pi_c = float(np.mean(y_cal[mc]))
+        logit_arm[c] = (_fit_logit(Xa, y_cal[mc], l2=1e-4), pi_c)
+        logit_arm_l2[c] = (_fit_logit(Xa, y_cal[mc], l2=1.0), pi_c)
+        probit_arm[c] = (_fit_probit(Xa, y_cal[mc], l2=1e-4), pi_c)
+        mc24 = (c24 == c)
+        logit24_arm[c] = (_fit_logit(np.column_stack([np.ones(int(np.sum(mc24))), X24[mc24]]), y24[mc24]), float(np.mean(y24[mc24])))
+
+    b_pool = _fit_logit(np.column_stack([np.ones(len(X_cal)), X_cal]), y_cal)
+    b_add = _fit_logit(np.column_stack([np.ones(len(X_cal)), X_cal, c_cal]), y_cal)
+    gp24_pool = _fit_gauss_params(X24, y24, None, False, False)
+
+    err_em, err_qda, err_disc, err_pem = [], [], [], []
+    for t in TREASURIES:
+        d5 = aud25[t]
+        obs5 = 100.0 * (1.0 - float(np.mean(d5["y"])))
+        p_em5 = _gauss_em_prim(d5["X"], d5["ch"], gp_24)
+        p_qda5 = _gauss_em_prim(d5["X"], d5["ch"], gp_24_qda)
+        p_pem5 = _gauss_em_prim(d5["X"], d5["ch"], gp24_pool, pooled=True)
+        p_arr = np.empty(len(d5["X"]))
+        for c in (0, 1):
+            mc = (d5["ch"] == c)
+            if np.any(mc):
+                b, _ = logit24_arm[c]
+                p_arr[mc] = _sigmoid(np.column_stack([np.ones(int(np.sum(mc))), d5["X"][mc]]) @ b)
+        p_disc5 = 100.0 * (1.0 - float(np.mean(p_arr)))
+        err_em.append(abs(p_em5 - obs5))
+        err_qda.append(abs(p_qda5 - obs5))
+        err_disc.append(abs(p_disc5 - obs5))
+        err_pem.append(abs(p_pem5 - obs5))
+
+    w0 = np.linalg.solve(gp_lda[0][1], gp_lda[0][2] - gp_lda[0][0])
+    w1 = np.linalg.solve(gp_lda[1][1], gp_lda[1][2] - gp_lda[1][0])
+    rot_deg = math.degrees(math.acos(np.clip(float(np.dot(w0, w1) / (np.linalg.norm(w0) * np.linalg.norm(w1))), -1.0, 1.0)))
+    x1_c0, x1_c1 = X_cal[(y_cal == 0) & (c_cal == 0), 0], X_cal[(y_cal == 0) & (c_cal == 1), 0]
+    postal_z = float((x1_c0.mean() - x1_c1.mean()) / math.sqrt(x1_c0.var() / len(x1_c0) + x1_c1.var() / len(x1_c1)))
+
+    def _saerens(Xu, cu, models, use_mlls=False):
+        llr = np.empty(len(Xu), dtype=np.float64)
+        for c in (0, 1):
+            mc = (cu == c)
+            if np.any(mc):
+                b, pi_s = models[c]
+                llr[mc] = np.column_stack([np.ones(int(np.sum(mc))), Xu[mc]]) @ b - math.log(pi_s / (1.0 - pi_s))
+        fn = _mlls_newton_from_loglr if use_mlls else _em_prior_from_loglr
+        return 100.0 * (1.0 - fn(llr))
+
+    def _saerens_probit(Xu, cu):
+        llr = np.empty(len(Xu), dtype=np.float64)
+        for c in (0, 1):
+            mc = (cu == c)
+            if np.any(mc):
+                b, pi_s = probit_arm[c]
+                pr = np.clip(stats.norm.cdf(np.clip(np.column_stack([np.ones(int(np.sum(mc))), Xu[mc]]) @ b, -8.0, 8.0)), 1e-12, 1.0 - 1e-12)
+                llr[mc] = np.log(pr / (1.0 - pr)) - math.log(pi_s / (1.0 - pi_s))
+        return 100.0 * (1.0 - _em_prior_from_loglr(llr))
+
+    def _bbse(Xu, cu, soft=True, thresh=0.20):
+        num_w, den_w = 0.0, 0.0
+        for c in (0, 1):
+            mc_u, mc_c = (cu == c), (c_cal == c)
+            if not np.any(mc_u):
+                continue
+            b, _ = logit_arm[c]
+            p_u = _sigmoid(np.column_stack([np.ones(int(np.sum(mc_u))), Xu[mc_u]]) @ b)
+            p_c = _sigmoid(np.column_stack([np.ones(int(np.sum(mc_c))), X_cal[mc_c]]) @ b)
+            s_u = p_u if soft else (p_u >= thresh).astype(np.float64)
+            s_c = p_c if soft else (p_c >= thresh).astype(np.float64)
+            yc = y_cal[mc_c]
+            m1, m0 = float(np.mean(s_c[yc == 1])), float(np.mean(s_c[yc == 0]))
+            pi_c = float(np.clip((np.mean(s_u) - m0) / (m1 - m0), 0.001, 0.70))
+            wc = float(np.sum(mc_u))
+            num_w += wc * pi_c
+            den_w += wc
+        return 100.0 * (1.0 - num_w / max(den_w, 1.0))
+
+    def _proj_hist(Xu, cu, n_bins=20):
+        llr = np.zeros(len(Xu), dtype=np.float64)
+        for c in (0, 1):
+            mc_u, mc_c = (cu == c), (c_cal == c)
+            if not np.any(mc_u):
+                continue
+            mu0, cov0, mu1, cov1, _ = gp_trim[c]
+            wv = np.linalg.solve(0.5 * (cov0 + cov1), mu1 - mu0)
+            zc, zu, yc = X_cal[mc_c] @ wv, Xu[mc_u] @ wv, y_cal[mc_c]
+            edges = np.quantile(zc, np.linspace(0.0, 1.0, n_bins + 1))
+            edges[0], edges[-1] = -1e9, 1e9
+            bc = np.clip(np.digitize(zc, edges[1:-1]), 0, n_bins - 1)
+            bu = np.clip(np.digitize(zu, edges[1:-1]), 0, n_bins - 1)
+            c0 = np.bincount(bc[yc == 0], minlength=n_bins).astype(np.float64) + 1.0
+            c1 = np.bincount(bc[yc == 1], minlength=n_bins).astype(np.float64) + 0.5
+            llr[mc_u] = np.log((c1 / c1.sum())[bu] / (c0 / c0.sum())[bu])
+        return 100.0 * (1.0 - _em_prior_from_loglr(llr))
+
+    variants = {k: {} for k in [
+        "S1_v01_arm_gauss_em", "S1_v02_arm_lda_em", "S1_v03_arm_saerens_logit_em",
+        "S1_v04_arm_bbse_soft", "S1_v05_arm_bbse_hard", "S1_v06_arm_probit_em",
+        "S1_v07_arm_diag_em", "S1_v08_arm_split_em", "S1_v09_arm_25cal_em",
+        "S1_v10_arm_24cal_em", "S1_v11_arm_mlls_newton", "S1_v12_arm_proj_hist_em",
+    ]}
+    rivals = {k: {} for k in [
+        "arm_disc_logit", "pooled_logit_add", "pooled_logit_raw",
+        "pooled_saerens_em", "hist_2425_audit_mean",
+    ]}
+    ch_shares_26 = {}
+    for t in TREASURIES:
+        Xu, cu = reg26[t]["X"], reg26[t]["ch"]
+        ch_shares_26[t] = float(np.mean(cu))
+        variants["S1_v01_arm_gauss_em"][t] = _gauss_em_prim(Xu, cu, gp_full)
+        variants["S1_v02_arm_lda_em"][t] = _gauss_em_prim(Xu, cu, gp_lda)
+        variants["S1_v03_arm_saerens_logit_em"][t] = _saerens(Xu, cu, logit_arm, False)
+        variants["S1_v04_arm_bbse_soft"][t] = _bbse(Xu, cu, True)
+        variants["S1_v05_arm_bbse_hard"][t] = _bbse(Xu, cu, False, 0.20)
+        variants["S1_v06_arm_probit_em"][t] = _saerens_probit(Xu, cu)
+        variants["S1_v07_arm_diag_em"][t] = _gauss_em_prim(Xu, cu, gp_diag)
+        variants["S1_v08_arm_split_em"][t] = _gauss_em_prim(Xu, cu, gp_lda, split_channels=True)
+        variants["S1_v09_arm_25cal_em"][t] = _gauss_em_prim(Xu, cu, gp_25)
+        variants["S1_v10_arm_24cal_em"][t] = _gauss_em_prim(Xu, cu, gp_24)
+        variants["S1_v11_arm_mlls_newton"][t] = _saerens(Xu, cu, logit_arm_l2, True)
+        variants["S1_v12_arm_proj_hist_em"][t] = _proj_hist(Xu, cu, 20)
+
+        p_arm = np.empty(len(Xu))
+        for c in (0, 1):
+            mc = (cu == c)
+            if np.any(mc):
+                b, _ = logit_arm[c]
+                p_arm[mc] = _sigmoid(np.column_stack([np.ones(int(np.sum(mc))), Xu[mc]]) @ b)
+        rivals["arm_disc_logit"][t] = 100.0 * (1.0 - float(np.mean(p_arm)))
+        rivals["pooled_logit_add"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(np.column_stack([np.ones(len(Xu)), Xu, cu]) @ b_add))))
+        rivals["pooled_logit_raw"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(np.column_stack([np.ones(len(Xu)), Xu]) @ b_pool))))
+        rivals["pooled_saerens_em"][t] = _gauss_em_prim(Xu, cu, gp_pool, pooled=True)
+        rivals["hist_2425_audit_mean"][t] = 100.0 * (1.0 - float(np.mean(np.concatenate([aud24[t]["y"], aud25[t]["y"]]))))
+
+    diag = {
+        "aud_raw_rows": aud_raw,
+        "aud_dedup_rows": len(aud_seen),
+        "reg_raw_rows": reg_raw,
+        "reg_dedup_rows": len(reg_seen),
+        "digital_share_2026": {t: round(ch_shares_26[t], 4) for t in TREASURIES},
+        "arm_rotation_deg": round(rot_deg, 2),
+        "resident_postal_shift_z": round(postal_z, 1),
+        "bt25_mae_arm_em_pp": round(float(np.mean(err_em)), 3),
+        "bt25_mae_arm_lda_em_pp": round(float(np.mean(err_em)), 3),
+        "bt25_mae_arm_qda_em_pp": round(float(np.mean(err_qda)), 3),
+        "bt25_mae_arm_disc_pp": round(float(np.mean(err_disc)), 3),
+        "bt25_mae_pooled_em_pp": round(float(np.mean(err_pem)), 3),
+        "arm_means": {
+            "desk_resident": [round(float(x), 4) for x in gp_full[0][0]],
+            "desk_nonresident": [round(float(x), 4) for x in gp_full[0][2]],
+            "euprava_resident": [round(float(x), 4) for x in gp_full[1][0]],
+            "euprava_nonresident": [round(float(x), 4) for x in gp_full[1][2]],
+        },
+    }
+    return variants, rivals, diag
+
+
+def solve_step2_from_files(target_dir):
+    int_seen, int_raw = set(), 0
+    full_by_t = {t: [[], [], []] for t in TREASURIES}
+    with open(os.path.join(target_dir, "housing_entitlement_interviews_2026.tsv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            int_raw += 1
+            iid = r["interview_id"]
+            if iid in int_seen:
+                continue
+            int_seen.add(iid)
+            _ = _parse_date(r["interview_date"])
+            t = r["treasury"]
+            m = 1 if r["interview_mode"] == "CATI_TELEPHONE" else 0
+            full_by_t[t][0].append(m)
+            full_by_t[t][1].append(float(r["opening_prompt_eur"]))
+            full_by_t[t][2].append(float(r["reported_entitlement_eur"]))
+
+    cal_seen, cal_raw = set(), 0
+    pil_by_t = {t: [[], [], [], [], []] for t in TREASURIES}
+    strat_map = {"LOWER_TAIL": -1, "CORE_BAND": 0, "UPPER_TAIL": 1}
+    with open(os.path.join(target_dir, "tax_verification_calibration_2025.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            cal_raw += 1
+            cid = r["calibration_id"]
+            if cid in cal_seen:
+                continue
+            cal_seen.add(cid)
+            _ = _parse_date(r["audit_date"])
+            t = r["treasury"]
+            m = 1 if r["interview_mode"] == "CATI_TELEPHONE" else 0
+            pil_by_t[t][0].append(m)
+            pil_by_t[t][1].append(float(r["opening_prompt_eur"]))
+            pil_by_t[t][2].append(float(r["reported_entitlement_eur"]))
+            pil_by_t[t][3].append(float(r["verified_tax_entitlement_eur"]))
+            pil_by_t[t][4].append(strat_map[r["sampling_stratum"]])
+
+    full_rows = {
+        t: {
+            "mode": np.array(full_by_t[t][0], dtype=np.int8),
+            "A": np.array(full_by_t[t][1], dtype=np.float64),
+            "R": np.array(full_by_t[t][2], dtype=np.float64),
+        }
+        for t in TREASURIES
+    }
+    pilot_rows = {
+        t: {
+            "mode": np.array(pil_by_t[t][0], dtype=np.int8),
+            "A": np.array(pil_by_t[t][1], dtype=np.float64),
+            "R": np.array(pil_by_t[t][2], dtype=np.float64),
+            "Y": np.array(pil_by_t[t][3], dtype=np.float64),
+            "stratum": np.array(pil_by_t[t][4], dtype=np.int8),
+        }
+        for t in TREASURIES
+    }
+
+    A_p_all = np.concatenate([pilot_rows[t]["A"] for t in TREASURIES])
+    R_p_all = np.concatenate([pilot_rows[t]["R"] for t in TREASURIES])
+    Y_p_all = np.concatenate([pilot_rows[t]["Y"] for t in TREASURIES])
+    M_p_all = np.concatenate([pilot_rows[t]["mode"] for t in TREASURIES])
+    S_p_all = np.concatenate([pilot_rows[t]["stratum"] for t in TREASURIES])
+
+    A_f_all = np.concatenate([full_rows[t]["A"] for t in TREASURIES])
+    R_f_all = np.concatenate([full_rows[t]["R"] for t in TREASURIES])
+    M_f_all = np.concatenate([full_rows[t]["mode"] for t in TREASURIES])
+
+    g_full_ols, g_full_huber, g_pil_exact = {}, {}, {}
+    for m in (0, 1):
+        mf = (M_f_all == m)
+        Af, Rf = A_f_all[mf], R_f_all[mf]
+        g_full_ols[m] = float(np.cov(Af, Rf, ddof=1)[0, 1] / np.var(Af, ddof=1))
+        def hub(th):
+            r_ = Rf - (th[0] + th[1] * Af)
+            d = 120.0
+            a = np.abs(r_)
+            return float(np.sum(np.where(a <= d, 0.5 * r_ ** 2, d * (a - 0.5 * d))))
+        g_full_huber[m] = float(optimize.minimize(hub, np.array([float(Rf.mean()), g_full_ols[m]]), method="BFGS").x[1])
+        mp = (M_p_all == m)
+        dx = A_p_all[mp] - Y_p_all[mp]
+        dy = R_p_all[mp] - Y_p_all[mp]
+        g_pil_exact[m] = float(np.sum(dx * dy) / np.sum(dx ** 2))
+
+    g_pool_mode = float(np.sum((A_p_all - Y_p_all) * (R_p_all - Y_p_all)) / np.sum((A_p_all - Y_p_all) ** 2))
+    g_pool_mode_2026 = float(np.cov(A_f_all, R_f_all, ddof=1)[0, 1] / np.var(A_f_all, ddof=1))
+
+    Xp = np.column_stack([
+        (M_p_all == 0).astype(float), (M_p_all == 1).astype(float),
+        (M_p_all == 0) * R_p_all, (M_p_all == 1) * R_p_all,
+        (M_p_all == 0) * A_p_all, (M_p_all == 1) * A_p_all,
+    ])
+    b_pil_ols = np.linalg.lstsq(Xp, Y_p_all, rcond=None)[0]
+    reg_mat = np.eye(Xp.shape[1]) * 10.0
+    reg_mat[0, 0] = reg_mat[1, 1] = 0.0
+    b_pil_ridge = np.linalg.solve(Xp.T @ Xp + reg_mat, Xp.T @ Y_p_all)
+
+    kf_ols, kf_inv, outer_err_ols, outer_err_inv = [], [], [], []
+    n_p = len(Y_p_all)
+    for fold in range(5):
+        te = (np.arange(n_p) % 5 == fold)
+        tr = ~te
+        bf = np.linalg.lstsq(Xp[tr], Y_p_all[tr], rcond=None)[0]
+        pred_ols = Xp[te] @ bf
+        kf_ols.append(float(np.sqrt(np.mean((pred_ols - Y_p_all[te]) ** 2))))
+        pred_inv = np.empty(int(te.sum()))
+        for m in (0, 1):
+            mtr = tr & (M_p_all == m)
+            dx_t = A_p_all[mtr] - Y_p_all[mtr]
+            dy_t = R_p_all[mtr] - Y_p_all[mtr]
+            gm = float(np.sum(dx_t * dy_t) / np.sum(dx_t ** 2))
+            mte = (M_p_all[te] == m)
+            pred_inv[mte] = (R_p_all[te][mte] - gm * A_p_all[te][mte]) / (1.0 - gm)
+        kf_inv.append(float(np.sqrt(np.mean((pred_inv - Y_p_all[te]) ** 2))))
+        mo_hi = (S_p_all[te] == 1)
+        if np.any(mo_hi):
+            outer_err_ols.append(float(np.mean(pred_ols[mo_hi] - Y_p_all[te][mo_hi])))
+            outer_err_inv.append(float(np.mean(pred_inv[mo_hi] - Y_p_all[te][mo_hi])))
+
+    variants = {k: {} for k in [
+        "S2_v01_mode_struct_inv", "S2_v02_mode_pil_cal_inv", "S2_v03_mode_huber_inv",
+        "S2_v04_mode_eb_inv", "S2_v05_mode_cati_only", "S2_v06_mode_capi_only",
+        "S2_v07_mode_ivw_cati_capi", "S2_v08_mode_arm_split", "S2_v09_mode_trimmed",
+        "S2_v10_mode_quartile_inv", "S2_v11_mode_combined_g", "S2_v12_mode_joint_mle",
+    ]}
+    rivals = {k: {} for k in [
+        "raw_interview_mean", "pilot_cv_ols", "pilot_cv_ridge",
+        "one_fact_pooled_mode_g", "pilot_mean_only",
+    ]}
+    cati_shares = {}
+    gamma_by_treasury_mode = {}
+    nat_mode_ent_eur = {}
+    pool26_ent_eur = {}
+    for t in TREASURIES:
+        df = full_rows[t]
+        A, R, M = df["A"], df["R"], df["mode"]
+        cati_shares[t] = float(np.mean(M))
+
+        def _inv_mean(g_map, r_arr=R, a_arr=A, m_arr=M):
+            gv = np.where(m_arr == 1, g_map[1], g_map[0])
+            return float(np.mean((r_arr - gv * a_arr) / (1.0 - gv)))
+
+        g_t_ols, g_t_arm, g_t_q, mu_by_m, var_by_m = {}, {}, {}, {}, {}
+        for m in (0, 1):
+            mm = (M == m)
+            Am, Rm = A[mm], R[mm]
+            gm = float(np.cov(Am, Rm, ddof=1)[0, 1] / np.var(Am, ddof=1))
+            g_t_ols[m] = gm
+            hi = Am >= np.median(Am)
+            g_t_arm[m] = float((Rm[hi].mean() - Rm[~hi].mean()) / (Am[hi].mean() - Am[~hi].mean()))
+            qs = np.quantile(Am, [0.25, 0.50, 0.75])
+            bins = np.digitize(Am, qs)
+            aq = np.array([Am[bins == b].mean() for b in range(4)])
+            rq = np.array([Rm[bins == b].mean() for b in range(4)])
+            g_t_q[m] = float(np.cov(aq, rq, ddof=1)[0, 1] / np.var(aq, ddof=1))
+            yi = (Rm - gm * Am) / (1.0 - gm)
+            mu_by_m[m] = float(yi.mean())
+            var_by_m[m] = float(yi.var(ddof=1) / len(yi))
+
+        gamma_by_treasury_mode[t] = {"CATI": round(g_t_ols[1], 4), "CAPI": round(g_t_ols[0], 4)}
+        nat_mode_ent_eur[t] = round(_inv_mean(g_full_ols), 2)
+        pool26_ent_eur[t] = round(float(np.mean((R - g_pool_mode_2026 * A) / (1.0 - g_pool_mode_2026))), 2)
+
+        v1 = _inv_mean(g_t_ols)
+        variants["S2_v01_mode_struct_inv"][t] = v1
+        variants["S2_v02_mode_pil_cal_inv"][t] = _inv_mean(g_pil_exact)
+        variants["S2_v03_mode_huber_inv"][t] = _inv_mean(g_full_huber)
+        gv1 = np.where(M == 1, g_t_ols[1], g_t_ols[0])
+        y_inv1 = (R - gv1 * A) / (1.0 - gv1)
+        variants["S2_v04_mode_eb_inv"][t] = float(np.mean(v1 + 0.50 * (y_inv1 - v1)))
+        variants["S2_v05_mode_cati_only"][t] = mu_by_m[1]
+        variants["S2_v06_mode_capi_only"][t] = mu_by_m[0]
+        w0_iv, w1_iv = 1.0 / var_by_m[0], 1.0 / var_by_m[1]
+        variants["S2_v07_mode_ivw_cati_capi"][t] = float((w0_iv * mu_by_m[0] + w1_iv * mu_by_m[1]) / (w0_iv + w1_iv))
+        variants["S2_v08_mode_arm_split"][t] = _inv_mean(g_t_arm)
+        lo_r, hi_r = np.quantile(R, 0.02), np.quantile(R, 0.98)
+        variants["S2_v09_mode_trimmed"][t] = _inv_mean(g_t_ols, r_arr=np.clip(R, lo_r, hi_r))
+        variants["S2_v10_mode_quartile_inv"][t] = _inv_mean(g_t_q)
+        g_comb = {m: 0.5 * (g_t_ols[m] + g_pil_exact[m]) for m in (0, 1)}
+        variants["S2_v11_mode_combined_g"][t] = _inv_mean(g_comb)
+
+        def jnll(th):
+            mu_, g0_, g1_, ls0, ls1 = th
+            g0_c, g1_c = _sigmoid(g0_), _sigmoid(g1_)
+            s0, s1 = math.exp(ls0), math.exp(ls1)
+            m0, m1 = (M == 0), (M == 1)
+            r0 = R[m0] - ((1.0 - g0_c) * mu_ + g0_c * A[m0])
+            r1 = R[m1] - ((1.0 - g1_c) * mu_ + g1_c * A[m1])
+            return float(len(r0) * ls0 + 0.5 * np.sum((r0 / s0) ** 2) + len(r1) * ls1 + 0.5 * np.sum((r1 / s1) ** 2))
+        variants["S2_v12_mode_joint_mle"][t] = float(optimize.minimize(jnll, np.array([v1, -1.6, 1.0, 4.8, 4.8]), method="BFGS").x[0])
+
+        rivals["raw_interview_mean"][t] = float(np.mean(R))
+        Xf = np.column_stack([
+            (M == 0).astype(float), (M == 1).astype(float),
+            (M == 0) * R, (M == 1) * R,
+            (M == 0) * A, (M == 1) * A,
+        ])
+        rivals["pilot_cv_ols"][t] = float(np.mean(Xf @ b_pil_ols))
+        rivals["pilot_cv_ridge"][t] = float(np.mean(Xf @ b_pil_ridge))
+        rivals["one_fact_pooled_mode_g"][t] = float(np.mean((R - g_pool_mode * A) / (1.0 - g_pool_mode)))
+        rivals["pilot_mean_only"][t] = float(np.mean(pilot_rows[t]["Y"]))
+
+    diag = {
+        "int_raw_rows": int_raw,
+        "int_dedup_rows": len(int_seen),
+        "cal_raw_rows": cal_raw,
+        "cal_dedup_rows": len(cal_seen),
+        "cati_share_2026": {t: round(cati_shares[t], 4) for t in TREASURIES},
+        "gamma_cati_full": round(g_full_ols[1], 4),
+        "gamma_capi_full": round(g_full_ols[0], 4),
+        "gamma_by_treasury_mode": gamma_by_treasury_mode,
+        "nat_mode_ent_eur": nat_mode_ent_eur,
+        "gamma_cati_pil": round(g_pil_exact[1], 4),
+        "gamma_capi_pil": round(g_pil_exact[0], 4),
+        "gamma_pooled_mode": round(g_pool_mode, 4),
+        "gamma_pooled_mode_2026": round(g_pool_mode_2026, 4),
+        "pool26_ent_eur": pool26_ent_eur,
+        "pilot_mean_eur": round(float(np.mean(Y_p_all)), 2),
+        "pilot_cv_rmse_ols_eur": round(float(np.mean(kf_ols)), 2),
+        "pilot_cv_rmse_inv_eur": round(float(np.mean(kf_inv)), 2),
+        "outer_hi_bias_ols_eur": round(float(np.mean(outer_err_ols)), 2),
+        "outer_hi_bias_inv_eur": round(float(np.mean(outer_err_inv)), 2),
+    }
+    return variants, rivals, diag
+
+
+def solve_step3_from_files(target_dir):
+    db_path = os.path.join(target_dir, "slovenia_permit_registry_2024_2026.sqlite")
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT p.permit_id, p.treasury, p.permit_class, p.households_covered,
+               p.issue_month_idx, p.nominal_expiry_month_idx, p.status_as_of_2026_12_31,
+               COALESCE(MAX(CASE WHEN e.event_type != 'ISSUED' THEN e.event_month_idx END), -1) AS term_month_idx
+        FROM permits p
+        LEFT JOIN permit_status_events e ON p.permit_id = e.permit_id
+        GROUP BY p.permit_id
+        ORDER BY p.permit_id
+    """)
+    rows = cur.fetchall()
+    cur.execute("SELECT COUNT(*) FROM permit_status_events")
+    n_events = int(cur.fetchone()[0])
+    conn.close()
+
+    cls_id = {"STANDARD_WORK": 0, "EU_BLUE_CARD": 1}
+    recs = []
+    for _, t, pcls, hh_cov, mi, me, st, ev in rows:
+        recs.append((t, cls_id[pcls], float(hh_cov) / 1000.0, int(mi), int(me), st, int(ev)))
+
+    def _fit_project(cls_specific=True, wmin=0, cont_haz=False, t_strat=False):
+        def fit_p(sub):
+            out = {}
+            for cls in ([0, 1] if cls_specific else [-1]):
+                pm = ne = nre = nle = 0.0
+                for _, c_, _, mi, me, st, ev in sub:
+                    if cls != -1 and c_ != cls:
+                        continue
+                    t0 = max(wmin, mi)
+                    t1 = 36 if st == "ACTIVE" else ((ev + 1) if st == "EARLY_UNREPORTED_EXIT" else ev)
+                    if t1 > t0:
+                        pm += (t1 - t0)
+                    if st == "EARLY_UNREPORTED_EXIT" and ev >= wmin:
+                        ne += 1.0
+                    if st in ("EXPIRED_OVERCOVERAGE", "GRACE_DEFERRED_RENEWAL", "RENEWED_ON_TIME") and ev >= wmin:
+                        nre += 1.0
+                        if st == "EXPIRED_OVERCOVERAGE":
+                            nle += 1.0
+                out[cls] = (ne / max(pm, 1.0), nle / max(nre, 1.0))
+            return out
+
+        pg = fit_p(recs) if not t_strat else None
+        res = {}
+        for t in TREASURIES:
+            pmap = fit_p([x for x in recs if x[0] == t]) if t_strat else pg
+            exp_over = 0.0
+            for t_, c_, w_k, mi, me, st, ev in recs:
+                if t_ != t or st != "ACTIVE":
+                    continue
+                he, pl = pmap[c_ if cls_specific else -1]
+                if me >= 48:
+                    n_mo, reaches = 12, False
+                else:
+                    n_mo, reaches = max(0, me - 36), True
+                surv = math.exp(-he * n_mo) if cont_haz else (1.0 - he) ** n_mo
+                exp_over += ((1.0 - surv) + (surv * pl if reaches else 0.0)) * w_k
+            res[t] = exp_over
+        return res, pg
+
+    v1, pg = _fit_project(True, 0, False, False)
+    variants = {
+        "S3_v01_discrete_cr_mle": v1,
+        "S3_v02_cont_exp_mle":    _fit_project(True, 0, True, False)[0],
+        "S3_v03_window_2526":     _fit_project(True, 12, False, False)[0],
+        "S3_v04_window_2026":     _fit_project(True, 24, False, False)[0],
+        "S3_v05_treasury_strat":  _fit_project(True, 0, False, True)[0],
+        "S3_v06_cont_2526":       _fit_project(True, 12, True, False)[0],
+        "S3_v07_cont_2026":       _fit_project(True, 24, True, False)[0],
+        "S3_v08_tstrat_cont":     _fit_project(True, 0, True, True)[0],
+        "S3_v09_window_mid24":    _fit_project(True, 6, False, False)[0],
+        "S3_v10_cont_mid24":      _fit_project(True, 6, True, False)[0],
+        "S3_v11_window_mid25":    _fit_project(True, 18, False, False)[0],
+        "S3_v12_cont_mid25":      _fit_project(True, 18, True, False)[0],
+    }
+
+    rivals = {k: {} for k in [
+        "nominal_expiry_rollout", "nominal_minus_ontime_only",
+        "static_2026_snapshot", "one_fact_pooled_class",
+    ]}
+    pool_res, _ = _fit_project(False, 0, False, False)
+    n_ren = sum(1 for x in recs if x[5] == "RENEWED_ON_TIME")
+    n_term = sum(1 for x in recs if x[5] in ("EXPIRED_OVERCOVERAGE", "GRACE_DEFERRED_RENEWAL", "RENEWED_ON_TIME"))
+    p_not_ontime = 1.0 - n_ren / max(n_term, 1)
+
+    # Strictly out-of-sample 2024-2025 (months 0..23) competing-risk parameters for 2026 cohort validation
+    pg_oos = {}
+    for cls in (0, 1):
+        pm = ne = nre = nle = 0.0
+        for _, c_, _, mi, me, st, ev in recs:
+            if c_ != cls or mi >= 24:
+                continue
+            t0 = max(0, mi)
+            if st == "ACTIVE" or ev >= 24:
+                t1 = 24
+            else:
+                t1 = (ev + 1) if st == "EARLY_UNREPORTED_EXIT" else ev
+            if t1 > t0:
+                pm += (t1 - t0)
+            if st == "EARLY_UNREPORTED_EXIT" and 0 <= ev < 24:
+                ne += 1.0
+            if st in ("EXPIRED_OVERCOVERAGE", "GRACE_DEFERRED_RENEWAL", "RENEWED_ON_TIME") and 0 <= ev < 24:
+                nre += 1.0
+                if st == "EXPIRED_OVERCOVERAGE":
+                    nle += 1.0
+        pg_oos[cls] = (ne / max(pm, 1.0), nle / max(nre, 1.0))
+
+    bt26_obs_k, err_s, err_s_oos, err_n = {}, [], [], []
+    active_counts = {}
+    for t in TREASURIES:
+        rivals["nominal_expiry_rollout"][t] = sum(x[2] for x in recs if x[0] == t and x[5] == "ACTIVE" and 36 <= x[4] <= 47)
+        rivals["nominal_minus_ontime_only"][t] = rivals["nominal_expiry_rollout"][t] * p_not_ontime
+        rivals["one_fact_pooled_class"][t] = pool_res[t]
+        obs26 = sum(
+            x[2] for x in recs
+            if x[0] == t and x[3] < 24 and x[5] in ("EARLY_UNREPORTED_EXIT", "EXPIRED_OVERCOVERAGE") and 24 <= x[6] <= 35
+        )
+        bt26_obs_k[t] = obs26
+        rivals["static_2026_snapshot"][t] = obs26
+        active_counts[t] = {
+            "active_std": sum(1 for x in recs if x[0] == t and x[1] == 0 and x[5] == "ACTIVE"),
+            "active_blue": sum(1 for x in recs if x[0] == t and x[1] == 1 and x[5] == "ACTIVE"),
+        }
+
+        pred_s = pred_s_oos = pred_n = 0.0
+        for t_, c_, w_k, mi, me, st, ev in recs:
+            if t_ != t or mi >= 24:
+                continue
+            if st != "ACTIVE" and ev < 24:
+                continue
+            he, pl = pg[c_]
+            he_o, pl_o = pg_oos[c_]
+            if me >= 36:
+                nm, rch = 12, False
+            else:
+                nm, rch = max(0, me - 24), True
+                pred_n += w_k
+            sv = (1.0 - he) ** nm
+            pred_s += ((1.0 - sv) + (sv * pl if rch else 0.0)) * w_k
+            sv_o = (1.0 - he_o) ** nm
+            pred_s_oos += ((1.0 - sv_o) + (sv_o * pl_o if rch else 0.0)) * w_k
+        err_s.append(abs(pred_s - obs26))
+        err_s_oos.append(abs(pred_s_oos - obs26))
+        err_n.append(abs(pred_n - obs26))
+
+    # Grace deferral shares at expiry
+    grace_shares = {}
+    for cls, cname in ((0, "STANDARD_WORK"), (1, "EU_BLUE_CARD")):
+        nt = sum(1 for x in recs if x[1] == cls and x[5] in ("EXPIRED_OVERCOVERAGE", "GRACE_DEFERRED_RENEWAL", "RENEWED_ON_TIME"))
+        ng = sum(1 for x in recs if x[1] == cls and x[5] == "GRACE_DEFERRED_RENEWAL")
+        grace_shares[cname] = round(ng / max(nt, 1), 4)
+
+    diag = {
+        "n_permits": len(recs),
+        "n_events": n_events,
+        "active_counts": active_counts,
+        "h_early_std_mo": round(pg[0][0], 5),
+        "h_early_blue_mo": round(pg[1][0], 5),
+        "p_lapse_std": round(pg[0][1], 4),
+        "p_lapse_blue": round(pg[1][1], 4),
+        "p_grace_by_class": grace_shares,
+        "bt26_mae_surv_k": round(float(np.mean(err_s)), 3),
+        "bt26_mae_surv_oos_k": round(float(np.mean(err_s_oos)), 3),
+        "bt26_mae_nom_k": round(float(np.mean(err_n)), 3),
+    }
+    return variants, rivals, diag
+
+
+def solve_step4_from_files(target_dir):
+    # 1. Deduplicate snapshots
+    snap_seen, snap_raw = set(), 0
+    snaps = {}
+    with open(os.path.join(target_dir, "utility_occupancy_snapshots_2025_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            snap_raw += 1
+            sid = r["snapshot_id"]
+            if sid in snap_seen:
+                continue
+            snap_seen.add(sid)
+            _ = _parse_date(r["snapshot_date"])
+            snaps[r["dwelling_id"]] = (
+                int(r["snapshot_year"]),
+                r["treasury"],
+                float(r["utility_posted_index"]),
+                1 if r["verified_occupancy_status"] == "VACANT" else (0 if r["verified_occupancy_status"] == "OCCUPIED" else -1),
+            )
+
+    # 2. Deduplicate transaction-grain utility postings and compute exact post-cutoff accruals purely from dates & billed units!
+    post_seen, post_raw = set(), 0
+    # Per (dwelling_id, stream): track [tot_billed, tot_days, max_end_date, last_billed, last_days]
+    ledger = {}
+    with open(os.path.join(target_dir, "municipal_utility_postings_2025_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            post_raw += 1
+            pid = r["posting_id"]
+            if pid in post_seen:
+                continue
+            post_seen.add(pid)
+            d_s = _parse_date(r["period_start_date"])
+            d_e = _parse_date(r["period_end_date"])
+            days = (d_e - d_s).days + 1
+            bu = float(r["billed_units"])
+            key = (r["dwelling_id"], r["utility_stream"])
+            acc = ledger.get(key)
+            if acc is None:
+                ledger[key] = [bu, days, d_e, bu, days]
+            else:
+                acc[0] += bu
+                acc[1] += days
+                if d_e > acc[2]:
+                    acc[2] = d_e
+                    acc[3] = bu
+                    acc[4] = days
+
+    d25 = {t: {k: [] for k in ("us", "aw", "ah", "aw_ytd", "ah_ytd", "ann_w", "ann_h", "gw", "gh", "y")} for t in TREASURIES}
+    d26 = {t: {k: [] for k in ("us", "aw", "ah", "aw_ytd", "ah_ytd", "ann_w", "ann_h", "gw", "gh")} for t in TREASURIES}
+
+    for dw_id in sorted(snaps.keys()):
+        yr, t, us, yv = snaps[dw_id]
+        yr_end = dt.date(yr, 12, 31)
+        lw = ledger[(dw_id, "WATER_SETTLEMENT")]
+        lh = ledger[(dw_id, "HEATING_LEVY")]
+        gw = float((yr_end - lw[2]).days)
+        gh = float((yr_end - lh[2]).days)
+        aw_last = (lw[3] / float(lw[4])) * gw
+        ah_last = (lh[3] / float(lh[4])) * gh
+        aw_ytd = (lw[0] / float(lw[1])) * gw
+        ah_ytd = (lh[0] / float(lh[1])) * gh
+        store = d25[t] if yr == 2025 else d26[t]
+        store["us"].append(us)
+        store["aw"].append(aw_last)
+        store["ah"].append(ah_last)
+        store["aw_ytd"].append(aw_ytd)
+        store["ah_ytd"].append(ah_ytd)
+        store["ann_w"].append(lw[0])
+        store["ann_h"].append(lh[0])
+        store["gw"].append(gw)
+        store["gh"].append(gh)
+        if yr == 2025:
+            store["y"].append(yv)
+
+    for st_dict in (d25, d26):
+        for t in TREASURIES:
+            for k in st_dict[t]:
+                st_dict[t][k] = np.array(st_dict[t][k], dtype=np.int8 if k == "y" else np.float64)
+
+    us25 = np.concatenate([d25[t]["us"] for t in TREASURIES])
+    aw25 = np.concatenate([d25[t]["aw"] for t in TREASURIES])
+    ah25 = np.concatenate([d25[t]["ah"] for t in TREASURIES])
+    aw25_y = np.concatenate([d25[t]["aw_ytd"] for t in TREASURIES])
+    ah25_y = np.concatenate([d25[t]["ah_ytd"] for t in TREASURIES])
+    annw25 = np.concatenate([d25[t]["ann_w"] for t in TREASURIES])
+    annh25 = np.concatenate([d25[t]["ann_h"] for t in TREASURIES])
+    y25 = np.concatenate([d25[t]["y"] for t in TREASURIES])
+    t25 = np.concatenate([np.full(len(d25[t]["y"]), i) for i, t in enumerate(TREASURIES)])
+
+    ur25 = us25 + aw25 + ah25
+    ur25_ytd = us25 + aw25_y + ah25_y
+    ur25_blend = us25 + 0.5 * (aw25 + aw25_y) + 0.5 * (ah25 + ah25_y)
+
+    # Exact -1.000 conservation regression on 2025 snapshots
+    bc = np.linalg.lstsq(np.column_stack([np.ones(len(us25)), aw25, ah25]), us25, rcond=None)[0]
+
+    # 5-fold CV log-loss on 2025 audited dwellings
+    ll_s, ll_a, ll_r = [], [], []
+    for f in range(5):
+        te = (np.arange(len(y25)) % 5 == f)
+        tr = ~te
+        bs = _fit_logit(np.column_stack([np.ones(tr.sum()), us25[tr]]), y25[tr])
+        ba = _fit_logit(np.column_stack([np.ones(tr.sum()), us25[tr], annw25[tr], annh25[tr]]), y25[tr])
+        br = _fit_logit(np.column_stack([np.ones(tr.sum()), ur25[tr]]), y25[tr])
+        for b, Xte, acc in (
+            (bs, np.column_stack([np.ones(te.sum()), us25[te]]), ll_s),
+            (ba, np.column_stack([np.ones(te.sum()), us25[te], annw25[te], annh25[te]]), ll_a),
+            (br, np.column_stack([np.ones(te.sum()), ur25[te]]), ll_r),
+        ):
+            pr = np.clip(_sigmoid(Xte @ b), 1e-12, 1.0 - 1e-12)
+            acc.append(-float(np.mean(y25[te] * np.log(pr) + (1.0 - y25[te]) * np.log(1.0 - pr))))
+
+    b_logit = _fit_logit(np.column_stack([np.ones(len(ur25)), ur25]), y25)
+    b_ytd = _fit_logit(np.column_stack([np.ones(len(ur25)), ur25_ytd]), y25)
+    b_blend = _fit_logit(np.column_stack([np.ones(len(ur25)), ur25_blend]), y25)
+    b_q = _fit_logit(np.column_stack([np.ones(len(ur25)), ur25, ur25 ** 2]), y25)
+    b_c = _fit_logit(np.column_stack([np.ones(len(ur25)), ur25, ur25 ** 2, ur25 ** 3]), y25)
+    b_free = _fit_logit(np.column_stack([np.ones(len(ur25)), us25, aw25, ah25]), y25)
+    Xfe = np.column_stack([(t25 == 0).astype(float), (t25 == 1).astype(float), ur25])
+    b_fe = _fit_logit(Xfe, y25)
+    b_prob = _fit_probit(np.column_stack([np.ones(len(ur25)), ur25]), y25)
+    knots = np.quantile(ur25, [0.25, 0.50, 0.75])
+    def spl_x(u):
+        return np.column_stack([np.ones(len(u)), u, np.maximum(0.0, u - knots[0]), np.maximum(0.0, u - knots[1]), np.maximum(0.0, u - knots[2])])
+    b_spl = _fit_logit(spl_x(ur25), y25)
+    b_cll = _fit_cloglog(np.column_stack([np.ones(len(ur25)), ur25]), y25)
+    b_l2 = _fit_logit(np.column_stack([np.ones(len(ur25)), ur25]), y25, l2=5.0)
+    mtr = (ur25 >= np.quantile(ur25, 0.01)) & (ur25 <= np.quantile(ur25, 0.99))
+    b_trim = _fit_logit(np.column_stack([np.ones(mtr.sum()), ur25[mtr]]), y25[mtr])
+
+    b_snap = _fit_logit(np.column_stack([np.ones(len(us25)), us25]), y25)
+    b_agg = _fit_logit(np.column_stack([np.ones(len(us25)), us25, annw25, annh25]), y25)
+    b_wonly = _fit_logit(np.column_stack([np.ones(len(us25)), us25 + aw25]), y25)
+
+    variants = {k: {} for k in [
+        "S4_v01_logit_rebuilt", "S4_v02_logit_ytd_rate", "S4_v03_logit_quad",
+        "S4_v04_logit_cubic", "S4_v05_logit_free_3col", "S4_v06_logit_t_fe",
+        "S4_v07_probit_rebuilt", "S4_v08_spline_logit", "S4_v09_cloglog_rebuilt",
+        "S4_v10_logit_l2", "S4_v11_blend_rate_logit", "S4_v12_trimmed_logit",
+    ]}
+    rivals = {k: {} for k in [
+        "raw_usnap_logit", "usnap_plus_static_agg",
+        "one_fact_water_only", "flat_2025_audit_mean",
+    ]}
+
+    gap_summary_26 = {}
+    for ti, t in enumerate(TREASURIES):
+        d = d26[t]
+        us, aw, ah = d["us"], d["aw"], d["ah"]
+        ur = us + aw + ah
+        ur_ytd = us + d["aw_ytd"] + d["ah_ytd"]
+        ur_blend = us + 0.5 * (aw + d["aw_ytd"]) + 0.5 * (ah + d["ah_ytd"])
+        gap_summary_26[t] = {
+            "mean_gap_water_days": round(float(np.mean(d["gw"])), 1),
+            "mean_gap_heat_days": round(float(np.mean(d["gh"])), 1),
+        }
+
+        variants["S4_v01_logit_rebuilt"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_logit[0] + b_logit[1] * ur))))
+        variants["S4_v02_logit_ytd_rate"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_ytd[0] + b_ytd[1] * ur_ytd))))
+        variants["S4_v03_logit_quad"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_q[0] + b_q[1] * ur + b_q[2] * ur ** 2))))
+        variants["S4_v04_logit_cubic"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_c[0] + b_c[1] * ur + b_c[2] * ur ** 2 + b_c[3] * ur ** 3))))
+        variants["S4_v05_logit_free_3col"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_free[0] + b_free[1] * us + b_free[2] * aw + b_free[3] * ah))))
+        variants["S4_v06_logit_t_fe"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_fe[ti] + b_fe[2] * ur))))
+        variants["S4_v07_probit_rebuilt"][t] = 100.0 * (1.0 - float(np.mean(stats.norm.cdf(b_prob[0] + b_prob[1] * ur))))
+        variants["S4_v08_spline_logit"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(spl_x(ur) @ b_spl))))
+        variants["S4_v09_cloglog_rebuilt"][t] = 100.0 * (1.0 - float(np.mean(1.0 - np.exp(-np.exp(np.clip(b_cll[0] + b_cll[1] * ur, -20.0, 5.0))))))
+        variants["S4_v10_logit_l2"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_l2[0] + b_l2[1] * ur))))
+        variants["S4_v11_blend_rate_logit"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_blend[0] + b_blend[1] * ur_blend))))
+        variants["S4_v12_trimmed_logit"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_trim[0] + b_trim[1] * ur))))
+
+        rivals["raw_usnap_logit"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_snap[0] + b_snap[1] * us))))
+        rivals["usnap_plus_static_agg"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_agg[0] + b_agg[1] * us + b_agg[2] * d["ann_w"] + b_agg[3] * d["ann_h"]))))
+        rivals["one_fact_water_only"][t] = 100.0 * (1.0 - float(np.mean(_sigmoid(b_wonly[0] + b_wonly[1] * (us + aw)))))
+        rivals["flat_2025_audit_mean"][t] = 100.0 * (1.0 - float(np.mean(d25[t]["y"])))
+
+    diag = {
+        "snap_raw_rows": snap_raw,
+        "snap_dedup_rows": len(snap_seen),
+        "post_raw_rows": post_raw,
+        "post_dedup_rows": len(post_seen),
+        "gap_summary_2026": gap_summary_26,
+        "cons_slope_water": round(float(bc[1]), 4),
+        "cons_slope_heat": round(float(bc[2]), 4),
+        "cv_logloss_snap": round(float(np.mean(ll_s)), 5),
+        "cv_logloss_agg": round(float(np.mean(ll_a)), 5),
+        "cv_logloss_rebuilt": round(float(np.mean(ll_r)), 5),
+        "agg_gain": round(float(np.mean(ll_s) - np.mean(ll_a)), 5),
+        "rebuilt_gain": round(float(np.mean(ll_s) - np.mean(ll_r)), 5),
+    }
+    return variants, rivals, diag
 
 
 def run_full_analysis(target_dir):
-    cleaning = {}
+    bands_json, bands, ceiling_lines, frame_k, munis = load_frame_and_bands(target_dir)
+    v1, r1, d1 = solve_step1_from_files(target_dir)
+    v2, r2, d2 = solve_step2_from_files(target_dir)
+    v3, r3, d3 = solve_step3_from_files(target_dir)
+    v4, r4, d4 = solve_step4_from_files(target_dir)
 
-    # 1. Active dwelling frame (exclude Preliminary_2025_Frame)
-    wb_fr = openpyxl.load_workbook(os.path.join(target_dir, "county_dwelling_frame_2026.xlsx"), data_only=True)
-    ws_act = wb_fr["Active_2026_Frame"]
-    dwellings_k = {}
-    for row in list(ws_act.iter_rows(values_only=True))[1:]:
-        if row[0] and row[1] == "ACTIVE_2026":
-            dwellings_k[row[0]] = float(row[2])
-    ws_pre = wb_fr["Preliminary_2025_Frame"]
-    prelim_excluded = sum(1 for row in list(ws_pre.iter_rows(values_only=True))[1:] if row[0])
-    cleaning["prelim_frame_rows_excluded"] = prelim_excluded
-    cleaning["active_dwellings_total_k"] = round(sum(dwellings_k.values()), 1)
+    g1 = v1["S1_v01_arm_gauss_em"]
+    g2 = v2["S2_v01_mode_struct_inv"]
+    g3 = v3["S3_v01_discrete_cr_mle"]
+    g4 = v4["S4_v01_logit_rebuilt"]
 
-    # 2. Step 1 inputs: canvass schedule + field canvass register + audit history
-    wb_sc = openpyxl.load_workbook(os.path.join(target_dir, "county_canvass_schedule_2026.xlsx"), data_only=True)
-    ws_sc = wb_sc["Canvass_Schedule_2026"]
-    muni_cycle = {}
-    muni_county = {}
-    muni_q26 = {}
-    cty_q26_list = defaultdict(list)
-    for row in list(ws_sc.iter_rows(values_only=True))[1:]:
-        if not row[0]:
-            continue
-        mc, _, cty_n, cyc_d, last_fc_s, _, _ = row
-        last_fc, _ = parse_mixed_date(str(last_fc_s))
-        q26_val = (ASOF_DATE - last_fc).days / float(cyc_d)
-        muni_cycle[mc] = float(cyc_d)
-        muni_county[mc] = cty_n
-        muni_q26[mc] = q26_val
-        cty_q26_list[cty_n].append(q26_val)
-    q26_county = {c: float(np.mean(cty_q26_list[c])) for c in COUNTIES}
+    def _combine(p1, e2, l3, o4):
+        elig, liab = {}, {}
+        for t in TREASURIES:
+            ek = frame_k[t] * (p1[t] / 100.0) * (o4[t] / 100.0) - l3[t]
+            elig[t] = float(ek)
+            liab[t] = float(ek * e2[t] / 1000.0)
+        return elig, liab
 
-    # Canvass register: separate FULL_CANVASS (resets clock) from SPOT_CHECK (does NOT reset clock)
-    muni_full_dates = defaultdict(list)
-    n_full_ev = 0
-    n_spot_ev = 0
-    with open(os.path.join(target_dir, "municipal_field_canvass_register_2016_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            d_obj, _ = parse_mixed_date(r["event_date"])
-            if r["event_type"] == "FULL_CANVASS":
-                muni_full_dates[r["municipality_id"]].append(d_obj)
-                n_full_ev += 1
-            elif r["event_type"] == "SPOT_CHECK":
-                n_spot_ev += 1
-    for mc in muni_full_dates:
-        muni_full_dates[mc].sort()
-    cleaning["s1_full_canvass_events"] = n_full_ev
-    cleaning["s1_spot_check_events"] = n_spot_ev
+    def _tier_vec(liab):
+        return tuple(sum(1 for ln in ceiling_lines if liab[t] >= ln) for t in sorted(TREASURIES))
 
-    # Deduplicate audit history and reconstruct q(t) strictly from FULL_CANVASS dates
-    seen_aud = set()
-    s1_raw = 0
-    s1_iso = 0
-    s1_est = 0
-    s1_max_d = dt.date(2000, 1, 1)
-    s1_cty, s1_q, s1_n, s1_k, s1_rate, s1_yr = [], [], [], [], [], []
-    with open(os.path.join(target_dir, "municipal_canvass_audit_history_2020_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            s1_raw += 1
-            aid = r["audit_id"]
-            if aid in seen_aud:
-                continue
-            seen_aud.add(aid)
-            d_obj, fmt = parse_mixed_date(r["audit_date"])
-            if fmt == "iso":
-                s1_iso += 1
-            else:
-                s1_est += 1
-            if d_obj > s1_max_d:
-                s1_max_d = d_obj
-            mc = r["municipality_id"]
-            fds = muni_full_dates[mc]
-            pos = bisect.bisect_right(fds, d_obj) - 1
-            assert pos >= 0, f"No prior FULL_CANVASS for {mc} on {d_obj}"
-            el_days = (d_obj - fds[pos]).days
-            qv = el_days / muni_cycle[mc]
-            nd = int(r["sampled_dwellings"])
-            ke = int(r["frame_error_count"])
-            s1_cty.append(CTY_IDX[r["county"]])
-            s1_q.append(qv)
-            s1_n.append(nd)
-            s1_k.append(ke)
-            s1_rate.append(100.0 * ke / nd)
-            s1_yr.append(d_obj.year)
+    g_elig, g_liab = _combine(g1, g2, g3, g4)
+    g_vec = _tier_vec(g_liab)
 
-    cleaning["s1_raw_rows"] = s1_raw
-    cleaning["s1_dedup_rows"] = len(seen_aud)
-    cleaning["s1_dups_removed"] = s1_raw - len(seen_aud)
-    cleaning["s1_iso_dates"] = s1_iso
-    cleaning["s1_estonian_dates"] = s1_est
-    cleaning["s1_max_date"] = s1_max_d.strftime("%Y-%m-%d")
-
-    s1_cty = np.array(s1_cty, dtype=int)
-    s1_q = np.array(s1_q, dtype=float)
-    s1_n = np.array(s1_n, dtype=float)
-    s1_rate = np.array(s1_rate, dtype=float)
-    s1_yr = np.array(s1_yr, dtype=int)
-
-    # Fit Step 1 (12 valid nonlinear + 5 rivals + F1)
-    v1 = {k: {} for k in [
-        "S1_v01_nls_wls", "S1_v02_nls_unw", "S1_v03_spline_3k", "S1_v04_spline_5k",
-        "S1_v05_poly4_wls", "S1_v06_poly5_wls", "S1_v07_poly4_huber", "S1_v08_locquad_bw12",
-        "S1_v09_locquad_bw18", "S1_v10_nls_2022_2026", "S1_v11_nls_2021_2025", "S1_v12_fracpoly",
-    ]}
-    r1 = {k: {} for k in ["mean_only", "linear_ols_unpooled", "linear_ols_pooled_floor", "gbdt_no_canvass", "over_wrong_curve"]}
-    s1_extra = {"poly3_wls": {}, "logit_poly4": {}}
-    lin_b0, lin_se0, lin_b1, q2_tstats, muni_vs_cty_diff = {}, {}, {}, {}, {}
-
-    for ci, c in enumerate(COUNTIES):
-        mk = s1_cty == ci
-        qc, yc, wc, yrc = s1_q[mk], s1_rate[mk], s1_n[mk], s1_yr[mk]
-        qt = q26_county[c]
-        qms = cty_q26_list[c]
-
-        fn_v01 = _fit_s1_nonlinear_nls(qc, yc, wc)
-        v1["S1_v01_nls_wls"][c] = float(np.mean([fn_v01(qm) for qm in qms]))
-        muni_vs_cty_diff[c] = round(abs(v1["S1_v01_nls_wls"][c] - fn_v01(qt)), 5)
-        v1["S1_v02_nls_unw"][c] = float(np.mean([_fit_s1_nonlinear_nls(qc, yc, None)(qm) for qm in qms]))
-        fn_s3 = _fit_s1_spline(qc, yc, [0.25, 0.50, 0.75], wc)
-        v1["S1_v03_spline_3k"][c] = float(np.mean([fn_s3(qm) for qm in qms]))
-        fn_s5 = _fit_s1_spline(qc, yc, [0.15, 0.30, 0.50, 0.70, 0.85], wc)
-        v1["S1_v04_spline_5k"][c] = float(np.mean([fn_s5(qm) for qm in qms]))
-        fn_p4 = _fit_s1_poly(qc, yc, 4, wc)
-        v1["S1_v05_poly4_wls"][c] = float(np.mean([fn_p4(qm) for qm in qms]))
-        fn_p5 = _fit_s1_poly(qc, yc, 5, wc)
-        v1["S1_v06_poly5_wls"][c] = float(np.mean([fn_p5(qm) for qm in qms]))
-        fn_ph = _fit_s1_poly(qc, yc, 4, wc, huber=True)
-        v1["S1_v07_poly4_huber"][c] = float(np.mean([fn_ph(qm) for qm in qms]))
-        v1["S1_v08_locquad_bw12"][c] = _fit_s1_local_poly(qc, yc, qt, bw=0.12)
-        v1["S1_v09_locquad_bw18"][c] = _fit_s1_local_poly(qc, yc, qt, bw=0.18)
-        m22 = yrc >= 2022
-        fn_22 = _fit_s1_nonlinear_nls(qc[m22], yc[m22], wc[m22])
-        v1["S1_v10_nls_2022_2026"][c] = float(np.mean([fn_22(qm) for qm in qms]))
-        m25 = yrc <= 2025
-        fn_25 = _fit_s1_nonlinear_nls(qc[m25], yc[m25], wc[m25])
-        v1["S1_v11_nls_2021_2025"][c] = float(np.mean([fn_25(qm) for qm in qms]))
-        Xf = np.column_stack([np.ones_like(qc), np.sqrt(qc), qc, qc ** 2, qc ** 3, np.log(qc + 0.02)])
-        sw = np.sqrt(wc)
-        bf = np.linalg.lstsq(Xf * sw[:, None], yc * sw, rcond=None)[0]
-        v1["S1_v12_fracpoly"][c] = float(
-            np.mean([bf[0] + bf[1] * math.sqrt(qm) + bf[2] * qm + bf[3] * (qm ** 2) + bf[4] * (qm ** 3) + bf[5] * math.log(qm + 0.02) for qm in qms])
-        )
-        # Extra defensible nonlinear curves (cubic poly WLS & Binomial logit deg-4 MLE) for band coverage
-        fn_p3 = _fit_s1_poly(qc, yc, 3, wc)
-        s1_extra["poly3_wls"][c] = float(np.mean([fn_p3(qm) for qm in qms]))
-        Xlg = np.column_stack([qc ** d for d in range(5)])
-        kc_arr = np.round(wc * yc / 100.0)
-        def _bin_nll(b):
-            eta = np.clip(Xlg @ b, -12.0, 12.0)
-            p = 1.0 / (1.0 + np.exp(-eta))
-            nll = -float(np.sum(kc_arr * np.log(np.clip(p, 1e-12, 1.0)) + (wc - kc_arr) * np.log(np.clip(1.0 - p, 1e-12, 1.0))))
-            grad = Xlg.T @ (wc * p - kc_arr)
-            return nll, grad
-        b_lg = minimize(_bin_nll, np.array([-3.5, 0.5, 0.0, 0.0, 0.0]), jac=True, method="BFGS").x
-        s1_extra["logit_poly4"][c] = float(
-            np.mean([100.0 / (1.0 + math.exp(-sum(b_lg[d] * (qm ** d) for d in range(5)))) for qm in qms])
-        )
-
-        # Linear OLS diagnostics
-        Xl = np.column_stack([np.ones_like(qc), qc])
-        bl = np.linalg.lstsq(Xl, yc, rcond=None)[0]
-        res_l = yc - Xl @ bl
-        s2_l = float(np.sum(res_l ** 2) / (len(qc) - 2))
-        cov_l = s2_l * np.linalg.inv(Xl.T @ Xl)
-        lin_b0[c] = float(bl[0])
-        lin_se0[c] = float(math.sqrt(cov_l[0, 0]))
-        lin_b1[c] = float(bl[1])
-
-        Xq2 = np.column_stack([np.ones_like(qc), qc, qc ** 2])
-        bq2 = np.linalg.lstsq(Xq2, yc, rcond=None)[0]
-        r2 = yc - Xq2 @ bq2
-        s2_q = float(np.sum(r2 ** 2) / (len(qc) - 3))
-        se_q2 = float(math.sqrt(s2_q * np.linalg.inv(Xq2.T @ Xq2)[2, 2]))
-        q2_tstats[c] = float(bq2[2] / se_q2)
-
-        r1["mean_only"][c] = float(np.mean(yc))
-        r1["linear_ols_unpooled"][c] = float(bl[0] + bl[1] * qt)
-        r1["gbdt_no_canvass"][c] = float(np.mean(yc[yrc == 2026]))
-        r1["over_wrong_curve"][c] = float(1.75 * v1["S1_v01_nls_wls"][c])
-
-    w_iv = np.array([1.0 / (lin_se0[c] ** 2) for c in COUNTIES])
-    b0_arr = np.array([lin_b0[c] for c in COUNTIES])
-    b0_pool = float(np.sum(w_iv * b0_arr) / np.sum(w_iv))
-    chi2_df = float(np.sum(w_iv * ((b0_arr - b0_pool) ** 2)) / (N_CTY - 1))
-    for c in COUNTIES:
-        r1["linear_ols_pooled_floor"][c] = float(b0_pool + lin_b1[c] * q26_county[c])
-
-    # F1 held-out 2026 RMSE
-    err_nl, err_lin = [], []
-    for ci, c in enumerate(COUNTIES):
-        tr = (s1_cty == ci) & (s1_yr <= 2025)
-        te = (s1_cty == ci) & (s1_yr == 2026)
-        fn_nl = _fit_s1_nonlinear_nls(s1_q[tr], s1_rate[tr], s1_n[tr])
-        bl = np.linalg.lstsq(np.column_stack([np.ones(tr.sum()), s1_q[tr]]), s1_rate[tr], rcond=None)[0]
-        p_nl = np.array([fn_nl(x) for x in s1_q[te]])
-        p_ln = bl[0] + bl[1] * s1_q[te]
-        err_nl.extend((s1_rate[te] - p_nl).tolist())
-        err_lin.extend((s1_rate[te] - p_ln).tolist())
-
-    d1 = {
-        "q26_county": {c: round(q26_county[c], 4) for c in COUNTIES},
-        "muni_vs_cty_max_diff_pp": max(muni_vs_cty_diff.values()),
-        "lin_b0": {c: round(lin_b0[c], 3) for c in COUNTIES},
-        "b0_pool": round(b0_pool, 3),
-        "chi2_per_df": round(chi2_df, 3),
-        "q2_tstats": {c: round(q2_tstats[c], 1) for c in COUNTIES},
-        "q2_min_abs_t": round(min(abs(x) for x in q2_tstats.values()), 1),
-        "rmse_2026_nl": round(float(np.sqrt(np.mean(np.array(err_nl) ** 2))), 3),
-        "rmse_2026_lin": round(float(np.sqrt(np.mean(np.array(err_lin) ** 2))), 3),
-        "extra_valid": {k: {c: round(v, 4) for c, v in dd.items()} for k, dd in s1_extra.items()},
-    }
-
-    # 3. Step 2 inputs: tax parameters + exemption audits + 2026 valuation roll
-    td_cap = {}
-    td_list = sorted({f"TD{ci+1:02d}{loc+1:02d}" for ci in range(N_CTY) for loc in range(15)})
-    td_idx_map = {td: i for i, td in enumerate(td_list)}
-    with open(os.path.join(target_dir, "municipal_tax_parameters_2022_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            td_cap[(r["tax_district_id"], int(r["tax_year"]))] = float(r["primary_exemption_cap_eur"]) / 1000.0
-    cleaning["s2_tax_param_rows"] = len(td_cap)
-
-    seen_ex = set()
-    s2_raw = 0
-    s2_iso = 0
-    s2_est = 0
-    s2_max_d = dt.date(2000, 1, 1)
-    s2_cty, s2_muni, s2_yr, s2_val, s2_cap, s2_n, s2_k, s2_rate = [], [], [], [], [], [], [], []
-    with open(os.path.join(target_dir, "dwelling_exemption_audits_2022_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            s2_raw += 1
-            bid = r["batch_id"]
-            if bid in seen_ex:
-                continue
-            seen_ex.add(bid)
-            d_obj, fmt = parse_mixed_date(r["audit_date"])
-            if fmt == "iso":
-                s2_iso += 1
-            else:
-                s2_est += 1
-            if d_obj > s2_max_d:
-                s2_max_d = d_obj
-            yr = int(r["tax_year"])
-            assert yr == d_obj.year
-            td = r["tax_district_id"]
-            nd = int(r["audited_dwellings"])
-            km = int(r["misclassified_dwellings"])
-            s2_cty.append(CTY_IDX[r["county"]])
-            s2_muni.append(td_idx_map[td])
-            s2_yr.append(yr)
-            s2_val.append(float(r["mean_assessed_value_eur"]) / 1000.0)
-            s2_cap.append(td_cap[(td, yr)])
-            s2_n.append(nd)
-            s2_k.append(km)
-            s2_rate.append(100.0 * km / nd)
-
-    cleaning["s2_raw_rows"] = s2_raw
-    cleaning["s2_dedup_rows"] = len(seen_ex)
-    cleaning["s2_dups_removed"] = s2_raw - len(seen_ex)
-    cleaning["s2_iso_dates"] = s2_iso
-    cleaning["s2_estonian_dates"] = s2_est
-    cleaning["s2_max_date"] = s2_max_d.strftime("%Y-%m-%d")
-
-    rc, rm, rv, rcap = [], [], [], []
-    with open(os.path.join(target_dir, "parcel_valuation_roll_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            td = r["tax_district_id"]
-            rc.append(CTY_IDX[r["county"]])
-            rm.append(td_idx_map[td])
-            rv.append(float(r["assessed_value_eur"]) / 1000.0)
-            rcap.append(td_cap[(td, 2026)])
-    cleaning["s2_roll_rows"] = len(rc)
-
-    s2_cty = np.array(s2_cty, dtype=int)
-    s2_muni = np.array(s2_muni, dtype=int)
-    s2_yr = np.array(s2_yr, dtype=int)
-    s2_val = np.array(s2_val, dtype=float)
-    s2_cap = np.array(s2_cap, dtype=float)
-    s2_n = np.array(s2_n, dtype=float)
-    s2_k = np.array(s2_k, dtype=float)
-    s2_rate = np.array(s2_rate, dtype=float)
-    rc = np.array(rc, dtype=int)
-    rm = np.array(rm, dtype=int)
-    rv = np.array(rv, dtype=float)
-    rcap = np.array(rcap, dtype=float)
-
-    v2 = {}
-    v2["S2_v01_add_wls"], b_add_gold = _fit_s2_additive(s2_cty, s2_val, s2_cap, s2_rate, s2_n, rc, rv, rcap, weighted=True)
-    v2["S2_v02_add_ols"], _ = _fit_s2_additive(s2_cty, s2_val, s2_cap, s2_rate, s2_n, rc, rv, rcap, weighted=False)
-    v2["S2_v03_add_huber"], _ = _fit_s2_additive(s2_cty, s2_val, s2_cap, s2_rate, s2_n, rc, rv, rcap, weighted=True, huber=True)
-    v2["S2_v04_add_ridge"], _ = _fit_s2_additive(s2_cty, s2_val, s2_cap, s2_rate, s2_n, rc, rv, rcap, weighted=True, ridge=5.0)
-    v2["S2_v05_add_per_cty"], _ = _fit_s2_additive(s2_cty, s2_val, s2_cap, s2_rate, s2_n, rc, rv, rcap, weighted=True, per_county_slope=True)
-    v2["S2_v06_add_per_cty_unw"], _ = _fit_s2_additive(s2_cty, s2_val, s2_cap, s2_rate, s2_n, rc, rv, rcap, weighted=False, per_county_slope=True)
-    m25 = s2_yr <= 2025
-    v2["S2_v07_add_2022_2025"], _ = _fit_s2_additive(s2_cty[m25], s2_val[m25], s2_cap[m25], s2_rate[m25], s2_n[m25], rc, rv, rcap, weighted=True)
-    m24 = s2_yr >= 2024
-    v2["S2_v08_add_2024_2026"], _ = _fit_s2_additive(s2_cty[m24], s2_val[m24], s2_cap[m24], s2_rate[m24], s2_n[m24], rc, rv, rcap, weighted=True)
-    m26 = s2_yr == 2026
-    v2["S2_v09_add_2026_only"], _ = _fit_s2_additive(s2_cty[m26], s2_val[m26], s2_cap[m26], s2_rate[m26], s2_n[m26], rc, rv, rcap, weighted=True)
-
-    cr2 = (s2_val > s2_cap).astype(float)
-    ex2 = np.maximum(s2_val - s2_cap, 0.0) / 10.0
-    C_oh2 = np.eye(N_CTY)[s2_cty]
-    X_all2 = np.column_stack([C_oh2, cr2, ex2])
-    b_irls = np.linalg.lstsq(X_all2, s2_rate, rcond=None)[0]
-    for _ in range(8):
-        p_hat = np.clip((X_all2 @ b_irls) / 100.0, 0.002, 0.5)
-        w_v = np.sqrt(s2_n / (p_hat * (1.0 - p_hat)))
-        b_irls = np.linalg.lstsq(X_all2 * w_v[:, None], s2_rate * w_v, rcond=None)[0]
-    v2["S2_v10_id_binomial_irls"] = {
-        c: float(np.mean(b_irls[ci] + b_irls[N_CTY] * (rv[rc == ci] > rcap[rc == ci]) + b_irls[N_CTY + 1] * np.maximum(rv[rc == ci] - rcap[rc == ci], 0.0) / 10.0))
-        for ci, c in enumerate(COUNTIES)
-    }
-    sw2 = np.sqrt(s2_n)
-    X_q2 = np.column_stack([C_oh2, cr2, ex2, ex2 ** 2])
-    bq2 = np.linalg.lstsq(X_q2 * sw2[:, None], s2_rate * sw2, rcond=None)[0]
-    v2["S2_v11_add_quad_excess"] = {
-        c: float(np.mean(bq2[ci] + bq2[N_CTY] * (rv[rc == ci] > rcap[rc == ci]) + bq2[N_CTY + 1] * np.maximum(rv[rc == ci] - rcap[rc == ci], 0.0) / 10.0 + bq2[N_CTY + 2] * (np.maximum(rv[rc == ci] - rcap[rc == ci], 0.0) / 10.0) ** 2))
-        for ci, c in enumerate(COUNTIES)
-    }
-    M_oh2 = np.eye(N_CTY * 15)[s2_muni]
-    Xm2 = np.column_stack([M_oh2, cr2, ex2])
-    bm2 = np.linalg.lstsq(Xm2 * sw2[:, None], s2_rate * sw2, rcond=None)[0]
-    v2["S2_v12_add_muni_fe"] = {
-        c: float(np.mean(bm2[rm[rc == ci]] + bm2[N_CTY * 15] * (rv[rc == ci] > rcap[rc == ci]) + bm2[N_CTY * 15 + 1] * np.maximum(rv[rc == ci] - rcap[rc == ci], 0.0) / 10.0))
-        for ci, c in enumerate(COUNTIES)
-    }
-
-    # Step 2 rivals
-    r2 = {}
-    r2["hist_mean_only"] = {c: float(np.mean(s2_rate[(s2_cty == ci) & m25])) for ci, c in enumerate(COUNTIES)}
-    Xv2 = np.column_stack([C_oh2[m25], s2_val[m25] / 100.0, (s2_val[m25] / 100.0) ** 2, (s2_val[m25] / 100.0) ** 3])
-    bv2 = np.linalg.lstsq(Xv2, s2_rate[m25], rcond=None)[0]
-    r2["smooth_v_no_cap"] = {
-        c: float(np.mean(bv2[ci] + bv2[N_CTY] * (rv[rc == ci] / 100.0) + bv2[N_CTY + 1] * (rv[rc == ci] / 100.0) ** 2 + bv2[N_CTY + 2] * (rv[rc == ci] / 100.0) ** 3))
-        for ci, c in enumerate(COUNTIES)
-    }
-    Xv2_all = np.column_stack([C_oh2, s2_val / 100.0, (s2_val / 100.0) ** 2, (s2_val / 100.0) ** 3])
-    bv2_all = np.linalg.lstsq(Xv2_all, s2_rate, rcond=None)[0]
-    smooth_v_all = {
-        c: round(float(np.mean(bv2_all[ci] + bv2_all[N_CTY] * (rv[rc == ci] / 100.0) + bv2_all[N_CTY + 1] * (rv[rc == ci] / 100.0) ** 2 + bv2_all[N_CTY + 2] * (rv[rc == ci] / 100.0) ** 3)), 4)
-        for ci, c in enumerate(COUNTIES)
-    }
-    gb = HistGradientBoostingRegressor(max_depth=5, max_iter=200, random_state=42).fit(
-        np.column_stack([s2_cty[m25], s2_muni[m25], s2_val[m25]]), s2_rate[m25]
-    )
-    r2["gbdt_no_cap"] = {
-        c: float(np.mean(gb.predict(np.column_stack([rc[rc == ci], rm[rc == ci], rv[rc == ci]]))))
-        for ci, c in enumerate(COUNTIES)
-    }
-    r2["poisson_loglink_crossing"], _ = _fit_s2_poisson_loglink(s2_cty, s2_val, s2_cap, s2_k, s2_n, rc, rv, rcap)
-    r2["log_ols_crossing"], _, _ = _fit_s2_log_ols(s2_cty, s2_val, s2_cap, s2_rate, rc, rv, rcap)
-    r2["over_double_jump"] = {
-        c: float(v2["S2_v01_add_wls"][c] + 1.15 * (v2["S2_v01_add_wls"][c] - float(b_add_gold[ci])))
-        for ci, c in enumerate(COUNTIES)
-    }
-
-    # F2 falsification
-    C25 = np.eye(N_CTY)[s2_cty[m25]]
-    X25 = np.column_stack([C25, (s2_val[m25] > s2_cap[m25]).astype(float), np.maximum(s2_val[m25] - s2_cap[m25], 0.0) / 10.0])
-    b_add25 = np.linalg.lstsq(X25 * np.sqrt(s2_n[m25])[:, None], s2_rate[m25] * np.sqrt(s2_n[m25]), rcond=None)[0]
-    _, b_l25, d25 = _fit_s2_log_ols(s2_cty[m25], s2_val[m25], s2_cap[m25], s2_rate[m25], rc, rv, rcap)
-    _, b_p25 = _fit_s2_poisson_loglink(s2_cty[m25], s2_val[m25], s2_cap[m25], s2_k[m25], s2_n[m25], rc, rv, rcap)
-
-    C26 = np.eye(N_CTY)[s2_cty[m26]]
-    X26 = np.column_stack([C26, (s2_val[m26] > s2_cap[m26]).astype(float), np.maximum(s2_val[m26] - s2_cap[m26], 0.0) / 10.0])
-    p_add26 = np.maximum(X26 @ b_add25, 0.05)
-    p_lols26 = d25 * np.exp(X26 @ b_l25)
-    p_pois26 = 100.0 * np.exp(X26 @ b_p25)
-    y26 = s2_rate[m26]
-
-    county_jumps = {}
-    roll_cross_share = {}
-    for ci, c in enumerate(COUNTIES):
-        mk = s2_cty == ci
-        lo_m = mk & (s2_val <= s2_cap) & (s2_val >= s2_cap - 15.0)
-        hi_m = mk & (s2_val > s2_cap) & (s2_val <= s2_cap + 15.0)
-        m_lo = float(np.mean(s2_rate[lo_m]))
-        m_hi = float(np.mean(s2_rate[hi_m]))
-        county_jumps[c] = {
-            "below_cap_pct": round(m_lo, 2),
-            "above_cap_pct": round(m_hi, 2),
-            "add_jump_pp": round(m_hi - m_lo, 2),
-            "log_ratio": round(math.log(m_hi / max(m_lo, 0.05)), 2),
-        }
-        mr = rc == ci
-        roll_cross_share[c] = round(100.0 * float(np.mean(rv[mr] > rcap[mr])), 1)
-
-    add_j_vals = [x["add_jump_pp"] for x in county_jumps.values()]
-    log_j_vals = [x["log_ratio"] for x in county_jumps.values()]
-    d2 = {
-        "delta0_pp": round(float(b_add_gold[N_CTY]), 3),
-        "delta1_pp_per_10k": round(float(b_add_gold[N_CTY + 1]), 3),
-        "county_base_pct": {c: round(float(b_add_gold[ci]), 3) for ci, c in enumerate(COUNTIES)},
-        "roll_cross_share_pct": roll_cross_share,
-        "county_jumps": county_jumps,
-        "rmse_26_add_pp": round(float(np.sqrt(np.mean((y26 - p_add26) ** 2))), 3),
-        "rmse_26_pois_pp": round(float(np.sqrt(np.mean((y26 - p_pois26) ** 2))), 3),
-        "rmse_26_lols_pp": round(float(np.sqrt(np.mean((y26 - p_lols26) ** 2))), 3),
-        "rmse_26_add_log": round(float(np.sqrt(np.mean((np.log(np.maximum(y26, 0.05)) - np.log(p_add26)) ** 2))), 4),
-        "rmse_26_lols_log": round(float(np.sqrt(np.mean((np.log(np.maximum(y26, 0.05)) - np.log(p_lols26)) ** 2))), 4),
-        "add_jump_min": round(min(add_j_vals), 2),
-        "add_jump_max": round(max(add_j_vals), 2),
-        "log_ratio_min": round(min(log_j_vals), 2),
-        "log_ratio_max": round(max(log_j_vals), 2),
-        "log_ratio_collapse_x": round(max(log_j_vals) / max(min(log_j_vals), 1e-6), 2),
-        "smooth_v_all_years": smooth_v_all,
-    }
-
-    # 4. Step 3 inputs: 40-district daily telemetry + 248 incident bulletins
-    start_s3 = dt.date(2022, 1, 1)
-    n_days = 1825
-    tel_sum = np.zeros((N_CTY, n_days), dtype=float)
-    tel_cnt = np.zeros((N_CTY, n_days), dtype=int)
-    seen_tel = set()
-    s3_raw = 0
-    s3_iso = 0
-    s3_est = 0
-    s3_max_d = dt.date(2000, 1, 1)
-    with open(os.path.join(target_dir, "daily_district_duplicate_telemetry_2022_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            s3_raw += 1
-            tid = r["telemetry_id"]
-            if tid in seen_tel:
-                continue
-            seen_tel.add(tid)
-            d_obj, fmt = parse_mixed_date(r["record_date"])
-            if fmt == "iso":
-                s3_iso += 1
-            else:
-                s3_est += 1
-            if d_obj > s3_max_d:
-                s3_max_d = d_obj
-            t_idx = (d_obj - start_s3).days
-            ci = CTY_IDX[r["county"]]
-            tel_sum[ci, t_idx] += float(r["duplicate_rate_per_10k"])
-            tel_cnt[ci, t_idx] += 1
-    assert np.all(tel_cnt == 5), "Expected exactly 5 districts per county per day!"
-    tel = tel_sum / tel_cnt
-
-    cleaning["s3_raw_rows"] = s3_raw
-    cleaning["s3_dedup_rows"] = len(seen_tel)
-    cleaning["s3_dups_removed"] = s3_raw - len(seen_tel)
-    cleaning["s3_iso_dates"] = s3_iso
-    cleaning["s3_estonian_dates"] = s3_est
-    cleaning["s3_max_date"] = s3_max_d.strftime("%Y-%m-%d")
-
-    bulletins = []
-    with open(os.path.join(target_dir, "duplication_incident_bulletins_2022_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            ad, _ = parse_mixed_date(r["alert_date"])
-            bulletins.append({
-                "bulletin_id": r["bulletin_id"],
-                "day": (ad - start_s3).days,
-                "year": ad.year,
-                "alert_cty": CTY_IDX[r["primary_alert_county"]],
-                "burden_5yr_pp": float(r["cumulative_error_impact_5yr_pp"]),
-                "peak_excess_10k": float(r["peak_excess_per_10k"]),
-            })
-    cleaning["s3_bulletin_count"] = len(bulletins)
-    bul_days = [b["day"] for b in bulletins]
-
-    res_med = _strip_synoptic(tel, "median")
-    res_trm = _strip_synoptic(tel, "trim25")
-    res_hub = _strip_synoptic(tel, "huber")
-    res_pca = _strip_synoptic(tel, "pca1")
-
-    sc_qmad = _noise_scale(res_med, "quiet_mad", bul_days)
-    sc_qsd = _noise_scale(res_med, "quiet_sd", bul_days)
-    sc_qiqr = _noise_scale(res_med, "quiet_iqr", bul_days)
-    sc_fmad = _noise_scale(res_med, "full_mad", None)
-    z_gold = res_med / sc_qmad[:, None]
-
-    v3 = {}
-    v3["S3_v01_med_qmad_z45"], flows_gold = _attribute_cascades(z_gold, bulletins, z_thresh=4.5, lookback=5)
-    v3["S3_v02_med_qmad_z40"], _ = _attribute_cascades(z_gold, bulletins, z_thresh=4.0, lookback=5)
-    v3["S3_v03_med_qmad_z50"], _ = _attribute_cascades(z_gold, bulletins, z_thresh=5.0, lookback=5)
-    v3["S3_v04_med_qmad_z55"], _ = _attribute_cascades(z_gold, bulletins, z_thresh=5.5, lookback=5)
-    v3["S3_v05_med_qmad_lb4"], _ = _attribute_cascades(z_gold, bulletins, z_thresh=4.5, lookback=4)
-    v3["S3_v06_med_qmad_lb3"], _ = _attribute_cascades(z_gold, bulletins, z_thresh=4.5, lookback=3)
-    v3["S3_v07_med_qsd_z45"], _ = _attribute_cascades(res_med / sc_qsd[:, None], bulletins, z_thresh=4.5, lookback=5)
-    v3["S3_v08_med_qiqr_z45"], _ = _attribute_cascades(res_med / sc_qiqr[:, None], bulletins, z_thresh=4.5, lookback=5)
-    v3["S3_v09_med_fmad_z45"], _ = _attribute_cascades(res_med / sc_fmad[:, None], bulletins, z_thresh=4.5, lookback=5)
-    v3["S3_v10_trim_qmad_z45"], _ = _attribute_cascades(res_trm / _noise_scale(res_trm, "quiet_mad", bul_days)[:, None], bulletins, z_thresh=4.5, lookback=5)
-    v3["S3_v11_huber_qmad_z45"], _ = _attribute_cascades(res_hub / _noise_scale(res_hub, "quiet_mad", bul_days)[:, None], bulletins, z_thresh=4.5, lookback=5)
-    v3["S3_v12_pca1_qmad_z45"], _ = _attribute_cascades(res_pca / _noise_scale(res_pca, "quiet_mad", bul_days)[:, None], bulletins, z_thresh=4.5, lookback=5)
-
-    r_alrt = {c: 0.0 for c in COUNTIES}
-    peak_matches = 0
-    for b in bulletins:
-        r_alrt[COUNTIES[b["alert_cty"]]] += b["burden_5yr_pp"] / 5.0
-        if int(np.argmax(res_med[:, b["day"]])) == b["alert_cty"]:
-            peak_matches += 1
-    r_peak_raw = {c: 0.0 for c in COUNTIES}
-    for b in bulletins:
-        t0 = b["day"]
-        win = res_med[:, max(0, t0 - 5):min(n_days, t0 + 2)]
-        pick = int(np.argmax(np.max(win, axis=1)))
-        r_peak_raw[COUNTIES[pick]] += b["burden_5yr_pp"] / 5.0
-    r_raw15 = {c: 0.0 for c in COUNTIES}
-    for b in bulletins:
-        t0 = b["day"]
-        pick = b["alert_cty"]
-        for dt_back in range(5, 0, -1):
-            td = t0 - dt_back
-            hits = np.where(res_med[:, td] >= 15.0)[0]
-            if len(hits) > 0:
-                pick = int(hits[np.argmax(res_med[hits, td])])
-                break
-        r_raw15[COUNTIES[pick]] += b["burden_5yr_pp"] / 5.0
-    r_over, _ = _attribute_cascades(z_gold, bulletins, z_thresh=1.8, lookback=5)
-    r3 = {
-        "alert_log_primary": r_alrt,
-        "peak_residual_unstd": r_peak_raw,
-        "raw_threshold_15_no_z": r_raw15,
-        "over_low_z_18": r_over,
-    }
-
-    z_sa = z_gold[CTY_IDX["Saare"]]
-    z_iv = z_gold[CTY_IDX["Ida-Viru"]]
-    ccf_plus3 = float(np.corrcoef(z_sa[:-3], z_iv[3:])[0, 1])
-    ccf_minus3 = float(np.corrcoef(z_sa[3:], z_iv[:-3])[0, 1])
-    syn_sd = float(np.std(np.median(tel - np.median(tel, axis=1, keepdims=True), axis=0)))
-    quiet_mask_diag = np.ones(n_days, dtype=bool)
-    for d_b in bul_days:
-        quiet_mask_diag[max(0, d_b - 4):min(n_days, d_b + 2)] = False
-    d3 = {
-        "synoptic_wave_sd_10k": round(syn_sd, 2),
-        "quiet_days_count": int(np.sum(quiet_mask_diag)),
-        "quiet_mad_est": {c: round(float(sc_qmad[i]), 2) for i, c in enumerate(COUNTIES)},
-        "full_mad_c3": {c: round(float(v3["S3_v09_med_fmad_z45"][c]), 2) for c in COUNTIES},
-        "ccf_saare_to_idaviru_lag3": round(ccf_plus3, 3),
-        "ccf_idaviru_to_saare_lag3": round(ccf_minus3, 3),
-        "ccf_asym": round(ccf_plus3 - ccf_minus3, 3),
-        "alert_peak_match_pct": round(100.0 * peak_matches / len(bulletins), 1),
-        "cascades_saare_to_idaviru": flows_gold.get(("Saare", "Ida-Viru"), 0),
-        "cascades_laaneviru_to_harjuurban": flows_gold.get(("Laane-Viru", "Harju Urban"), 0),
-    }
-
-    # 5. Golden & full 1,728 Cartesian sweep
-    g1, g2, g3 = v1["S1_v01_nls_wls"], v2["S2_v01_add_wls"], v3["S3_v01_med_qmad_z45"]
-    g_call = call_vec(g1, g2, g3)
-    k1s, k2s, k3s = list(v1.keys()), list(v2.keys()), list(v3.keys())
+    # Full 20,736-combination stability sweep
+    k1s, k2s, k3s, k4s = list(v1.keys()), list(v2.keys()), list(v3.keys()), list(v4.keys())
     flips = 0
-    min_margin = 1e9
-    cty_lo = {c: 1e9 for c in COUNTIES}
-    cty_hi = {c: -1e9 for c in COUNTIES}
-    for k1, k2, k3 in itertools.product(k1s, k2s, k3s):
-        cc = call_vec(v1[k1], v2[k2], v3[k3])
-        if cc != g_call:
+    min_margin = 999.0
+    liab_min = {t: 999.0 for t in TREASURIES}
+    liab_max = {t: -999.0 for t in TREASURIES}
+    for k1, k2, k3, k4 in itertools.product(k1s, k2s, k3s, k4s):
+        _, lb = _combine(v1[k1], v2[k2], v3[k3], v4[k4])
+        if _tier_vec(lb) != g_vec:
             flips += 1
-        for c in COUNTIES:
-            tot = v1[k1][c] + v2[k2][c] + v3[k3][c]
-            min_margin = min(min_margin, abs(tot - CEILING_PCT))
-            cty_lo[c] = min(cty_lo[c], tot)
-            cty_hi[c] = max(cty_hi[c], tot)
+        for t in TREASURIES:
+            liab_min[t] = min(liab_min[t], lb[t])
+            liab_max[t] = max(liab_max[t], lb[t])
+            for ln in ceiling_lines:
+                min_margin = min(min_margin, abs(lb[t] - ln))
 
-    # 25-attack frontier battery
-    s1_ref, s2_ref, s3_ref = r1["mean_only"], r2["smooth_v_no_cap"], r3["alert_log_primary"]
-    s1_rig, s2_rig, s3_rig = r1["linear_ols_pooled_floor"], r2["poisson_loglink_crossing"], r3["alert_log_primary"]
-    attacks = [
-        ("S1_mean_only", r1["mean_only"], g2, g3),
-        ("S1_linear_unpooled", r1["linear_ols_unpooled"], g2, g3),
-        ("S1_linear_pooled_floor", r1["linear_ols_pooled_floor"], g2, g3),
-        ("S1_gbdt_no_canvass", r1["gbdt_no_canvass"], g2, g3),
-        ("S1_over_curve", r1["over_wrong_curve"], g2, g3),
-        ("S2_hist_mean", g1, r2["hist_mean_only"], g3),
-        ("S2_smooth_v_no_cap", g1, r2["smooth_v_no_cap"], g3),
-        ("S2_gbdt_no_cap", g1, r2["gbdt_no_cap"], g3),
-        ("S2_poisson_loglink_crossing", g1, r2["poisson_loglink_crossing"], g3),
-        ("S2_log_ols_crossing", g1, r2["log_ols_crossing"], g3),
-        ("S2_over_double_jump", g1, r2["over_double_jump"], g3),
-        ("S3_alert_log", g1, g2, r3["alert_log_primary"]),
-        ("S3_peak_unstd", g1, g2, r3["peak_residual_unstd"]),
-        ("S3_raw15_no_z", g1, g2, r3["raw_threshold_15_no_z"]),
-        ("S3_over_low_z18", g1, g2, r3["over_low_z_18"]),
-        ("S12_lin_pois", r1["linear_ols_pooled_floor"], r2["poisson_loglink_crossing"], g3),
-        ("S12_mean_gbdt", r1["mean_only"], r2["gbdt_no_cap"], g3),
-        ("S13_lin_alert", r1["linear_ols_pooled_floor"], g2, r3["alert_log_primary"]),
-        ("S13_mean_peak", r1["mean_only"], g2, r3["peak_residual_unstd"]),
-        ("S23_pois_alert", g1, r2["poisson_loglink_crossing"], r3["alert_log_primary"]),
-        ("S23_lols_raw15", g1, r2["log_ols_crossing"], r3["raw_threshold_15_no_z"]),
-        ("ALL_reflex", s1_ref, s2_ref, s3_ref),
-        ("ALL_rigorous_ml", s1_rig, s2_rig, s3_rig),
-        ("ALL_cutoff", r1["linear_ols_unpooled"], r2["smooth_v_no_cap"], r3["raw_threshold_15_no_z"]),
-        ("ALL_generous", r1["linear_ols_pooled_floor"], r2["log_ols_crossing"], r3["peak_residual_unstd"]),
-    ]
-    attacks_stumped = sum(1 for _, a1, a2, a3 in attacks if call_vec(a1, a2, a3) != g_call)
-
-    counties_out = {}
-    for c in COUNTIES:
-        tot = g1[c] + g2[c] + g3[c]
-        comp_map = {
-            "Address-Frame Drift (C1)": g1[c],
-            "Primary-Residence Misclassification (C2)": g2[c],
-            "Inter-County Duplicate Burden (C3)": g3[c],
-        }
-        primary_driver = max(comp_map.items(), key=lambda kv: kv[1])[0]
-        counties_out[c] = {
-            "dwellings_k": dwellings_k[c],
-            "c1_pct": round(g1[c], 6),
-            "c2_pct": round(g2[c], 6),
-            "c3_pct": round(g3[c], 6),
-            "total_error_pct": round(tot, 6),
-            "margin_vs_ceiling_pp": round(tot - CEILING_PCT, 6),
-            "designation": classify_county(tot),
-            "primary_driver": primary_driver,
+    treasury_results = {}
+    for t in TREASURIES:
+        t_code, t_name, t_cap = _tier_info(g_liab[t], bands)
+        b_match = [b for b in bands if b["tier_code"] == t_code][0]
+        lo_b = float(b_match["min_liability_eur_m"])
+        hi_b = b_match["max_liability_eur_m_exclusive"]
+        dist_lo = g_liab[t] - lo_b
+        dist_hi = (float(hi_b) - g_liab[t]) if hi_b is not None else 999.0
+        treasury_results[t] = {
+            "nuts2_code": "SI04" if t == "Zahodna Slovenija" else "SI03",
+            "dwellings_k": round(frame_k[t], 1),
+            "primary_share_pct": round(g1[t], 4),
+            "active_occupancy_pct": round(g4[t], 4),
+            "permit_lapse_k": round(g3[t], 4),
+            "eligible_households_k": round(g_elig[t], 4),
+            "entitlement_eur": round(g2[t], 2),
+            "liability_eur_m": round(g_liab[t], 4),
+            "tier_code": t_code,
+            "tier_name": t_name,
+            "appropriation_cap_eur_m": t_cap,
+            "headroom_to_nearest_band_eur_m": round(min(dist_lo, dist_hi), 4),
+            "variant_liability_min_eur_m": round(liab_min[t], 4),
+            "variant_liability_max_eur_m": round(liab_max[t], 4),
         }
 
-    reenum_list = [c for c in COUNTIES if counties_out[c]["designation"] == "Mandatory Field Re-Enumeration"]
-    direct_list = [c for c in COUNTIES if counties_out[c]["designation"] == "Direct Register Publication"]
+    # Build key shortcut / alternative scenarios
+    rig1, rig2, rig3, rig4 = r1["pooled_logit_raw"], r2["pilot_cv_ols"], r3["nominal_expiry_rollout"], r4["usnap_plus_static_agg"]
+    ref1, ref2, ref3, ref4 = r1["hist_2425_audit_mean"], r2["raw_interview_mean"], r3["static_2026_snapshot"], r4["raw_usnap_logit"]
+    scenario_specs = {
+        "rigorous_ml_standard": (rig1, rig2, rig3, rig4),
+        "reflex_raw": (ref1, ref2, ref3, ref4),
+        "s1_arm_disc_only": (r1["arm_disc_logit"], g2, g3, g4),
+        "s1_pooled_raw_only": (r1["pooled_logit_raw"], g2, g3, g4),
+        "s1_pooled_em_only": (r1["pooled_saerens_em"], g2, g3, g4),
+        "s2_pilot_cv_ols_only": (g1, r2["pilot_cv_ols"], g3, g4),
+        "s2_raw_interview_only": (g1, r2["raw_interview_mean"], g3, g4),
+        "s2_pooled_mode_g_only": (g1, r2["one_fact_pooled_mode_g"], g3, g4),
+        "s3_nominal_expiry_only": (g1, g2, r3["nominal_expiry_rollout"], g4),
+        "s3_pooled_class_only": (g1, g2, r3["one_fact_pooled_class"], g4),
+        "s4_raw_snapshot_only": (g1, g2, g3, r4["raw_usnap_logit"]),
+        "s4_static_agg_only": (g1, g2, g3, r4["usnap_plus_static_agg"]),
+        "s4_water_only": (g1, g2, g3, r4["one_fact_water_only"]),
+    }
+    scenarios = {}
+    for sname, (a1, a2, a3, a4) in scenario_specs.items():
+        el, lb = _combine(a1, a2, a3, a4)
+        scenarios[sname] = {
+            t: {
+                "eligible_k": round(el[t], 3),
+                "liability_eur_m": round(lb[t], 3),
+                "tier_code": _tier_info(lb[t], bands)[0],
+            }
+            for t in TREASURIES
+        }
+        scenarios[sname]["matches_golden_tiers"] = (_tier_vec(lb) == g_vec)
+
+    _, lb_nat_mode = _combine(g1, d2["nat_mode_ent_eur"], g3, g4)
+    _, lb_pool26 = _combine(g1, d2["pool26_ent_eur"], g3, g4)
+    d2["nat_mode_liab_eur_m"] = {t: round(lb_nat_mode[t], 2) for t in TREASURIES}
+    d2["pool26_liab_eur_m"] = {t: round(lb_pool26[t], 2) for t in TREASURIES}
 
     return {
-        "cleaning": cleaning,
-        "dwellings_k": dwellings_k,
-        "golden": {
-            "c1": {c: round(g1[c], 6) for c in COUNTIES},
-            "c2": {c: round(g2[c], 6) for c in COUNTIES},
-            "c3": {c: round(g3[c], 6) for c in COUNTIES},
-            "counties": counties_out,
-            "reenumeration_counties": reenum_list,
-            "direct_publication_counties": direct_list,
-            "call_vec": list(g_call),
+        "bands_json": bands_json,
+        "bands": bands,
+        "ceiling_lines": ceiling_lines,
+        "frame_k": frame_k,
+        "municipalities": munis,
+        "treasuries": treasury_results,
+        "national_eligible_k": round(sum(g_elig.values()), 4),
+        "national_liability_eur_m": round(sum(g_liab.values()), 4),
+        "national_appropriation_cap_eur_m": round(sum(treasury_results[t]["appropriation_cap_eur_m"] for t in TREASURIES), 1),
+        "variants": {"S1": v1, "S2": v2, "S3": v3, "S4": v4},
+        "rivals": {"S1": r1, "S2": r2, "S3": r3, "S4": r4},
+        "diagnostics": {"S1": d1, "S2": d2, "S3": d3, "S4": d4},
+        "stability": {
+            "total_combinations": len(k1s) * len(k2s) * len(k3s) * len(k4s),
+            "tier_flips": flips,
+            "min_margin_eur_m": round(min_margin, 4),
         },
-        "variants": {
-            "s1": {k: {c: round(v, 6) for c, v in d.items()} for k, d in v1.items()},
-            "s2": {k: {c: round(v, 6) for c, v in d.items()} for k, d in v2.items()},
-            "s3": {k: {c: round(v, 6) for c, v in d.items()} for k, d in v3.items()},
-        },
-        "rivals": {
-            "s1": {k: {c: round(v, 6) for c, v in d.items()} for k, d in r1.items()},
-            "s2": {k: {c: round(v, 6) for c, v in d.items()} for k, d in r2.items()},
-            "s3": {k: {c: round(v, 6) for c, v in d.items()} for k, d in r3.items()},
-        },
-        "diagnostics": {"s1": d1, "s2": d2, "s3": d3},
-        "cartesian": {
-            "total_combos": len(k1s) * len(k2s) * len(k3s),
-            "flips": flips,
-            "min_margin_pp": round(min_margin, 3),
-            "county_total_range_pct": {c: [round(cty_lo[c], 2), round(cty_hi[c], 2)] for c in COUNTIES},
-            "attacks_stumped": attacks_stumped,
-            "attacks_total": len(attacks),
-        },
+        "scenarios": scenarios,
     }
 
 
 if __name__ == "__main__":
-    here = os.path.dirname(os.path.abspath(__file__))
-    tdir = os.path.join(os.path.dirname(here), "target")
+    tdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target")
     res = run_full_analysis(tdir)
-    print("Re-Enumeration:", res["golden"]["reenumeration_counties"])
-    print("Direct Pub:    ", res["golden"]["direct_publication_counties"])
-    print("Cartesian:     ", res["cartesian"])
-    for c in COUNTIES:
-        d = res["golden"]["counties"][c]
-        print(f"{c:13s} | C1={d['c1_pct']:5.2f} C2={d['c2_pct']:5.2f} C3={d['c3_pct']:5.2f} | Tot={d['total_error_pct']:5.2f}% | {d['designation']}")
+    for t in TREASURIES:
+        tr = res["treasuries"][t]
+        print(
+            f"{t:18s} | Prim={tr['primary_share_pct']:6.2f}% | Occ={tr['active_occupancy_pct']:6.2f}% | "
+            f"Lapse={tr['permit_lapse_k']:6.2f}k | Elig={tr['eligible_households_k']:6.2f}k | "
+            f"Ent=EUR {tr['entitlement_eur']:6.2f} | Liab=EUR {tr['liability_eur_m']:6.2f}M -> {tr['tier_code']} ({tr['tier_name']})"
+        )
+    print(f"National Total: EUR {res['national_liability_eur_m']:.2f}M | Stability: {res['stability']}")
+    for sn, sc in res["scenarios"].items():
+        print(f"  scenario {sn:24s}: Zah={sc['Zahodna Slovenija']['liability_eur_m']:6.2f} ({sc['Zahodna Slovenija']['tier_code']}) "
+              f"Vzh={sc['Vzhodna Slovenija']['liability_eur_m']:6.2f} ({sc['Vzhodna Slovenija']['tier_code']}) match={sc['matches_golden_tiers']}")

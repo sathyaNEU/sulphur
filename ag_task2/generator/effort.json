@@ -2,411 +2,495 @@
   "rubric": "v6",
   "weights": {
     "recommendation": 15,
-    "steps": 75,
+    "steps": 70,
     "instruction": 10
   },
   "steps": {
     "Step1": {
-      "title": "Nonlinear canvass-cycle address-frame drift (C1)",
+      "title": "Habitual primary-residence share by NUTS-2 treasury (%)",
       "hard": true,
-      "share": 25.0
+      "share": 17.5
     },
     "Step2": {
-      "title": "Additive tax-threshold crossing misclassification (C2)",
+      "title": "Unanchored annual housing-support entitlement (EUR/household)",
       "hard": true,
-      "share": 25.0
+      "share": 17.5
     },
     "Step3": {
-      "title": "Synoptic-stripped duplicate-registration cascade source attribution (C3)",
+      "title": "Competing-risk temporary-permit overcoverage (thousands of households)",
       "hard": true,
-      "share": 25.0
+      "share": 17.5
+    },
+    "Step4": {
+      "title": "Utility-verified active dwelling occupancy share (%)",
+      "hard": true,
+      "share": 17.5
     }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed Estonian dwelling register spine",
+      "name": "Conformed multi-format Slovenian archives",
       "graded_as": "Instruction following / supporting",
-      "figure": "r1_conformed_spine",
+      "figure": "r1_conformed_archives",
       "depends": [],
       "golden": {
-        "active_dwellings_total_k": 584.0,
-        "s1_dedup_rows": 24000,
-        "s2_dedup_rows": 48000,
-        "s3_dedup_rows": 73000
+        "frame_total_k": 860.0,
+        "s1_audits_dedup": 48000,
+        "s1_signs_dedup": 100000,
+        "s2_interviews_dedup": 28000,
+        "s3_permits_total": 31850,
+        "s4_postings_dedup": 160000
       },
       "bands": {
-        "active_dwellings_total_k": [
-          583.9,
-          584.1
+        "frame_total_k": [
+          859.9,
+          860.1
         ],
-        "s1_dedup_rows": [
-          23999,
-          24001
-        ],
-        "s2_dedup_rows": [
+        "s1_audits_dedup": [
           47999,
           48001
         ],
-        "s3_dedup_rows": [
-          72999,
-          73001
+        "s1_signs_dedup": [
+          99999,
+          100001
+        ],
+        "s2_interviews_dedup": [
+          27999,
+          28001
+        ],
+        "s3_permits_total": [
+          31849,
+          31851
+        ],
+        "s4_postings_dedup": [
+          159999,
+          160001
         ]
       },
       "passes": {
         "quick": {
-          "active_dwellings_total_k": 1158.0,
-          "s1_dedup_rows": 24096,
-          "s2_dedup_rows": 48192,
-          "s3_dedup_rows": 73240
+          "frame_total_k": 860.0,
+          "s1_audits_dedup": 48140,
+          "s1_signs_dedup": 100320,
+          "s2_interviews_dedup": 28084,
+          "s3_permits_total": 31850,
+          "s4_postings_dedup": 160360
         },
         "careful": {
-          "active_dwellings_total_k": 584.0,
-          "s1_dedup_rows": 24000,
-          "s2_dedup_rows": 48000,
-          "s3_dedup_rows": 73000
+          "frame_total_k": 860.0,
+          "s1_audits_dedup": 48000,
+          "s1_signs_dedup": 100000,
+          "s2_interviews_dedup": 28000,
+          "s3_permits_total": 31850,
+          "s4_postings_dedup": 160000
         },
         "thorough": {
-          "active_dwellings_total_k": 584.0,
-          "s1_dedup_rows": 24000,
-          "s2_dedup_rows": 48000,
-          "s3_dedup_rows": 73000
+          "frame_total_k": 860.0,
+          "s1_audits_dedup": 48000,
+          "s1_signs_dedup": 100000,
+          "s2_interviews_dedup": 28000,
+          "s3_permits_total": 31850,
+          "s4_postings_dedup": 160000
         }
       }
     },
     {
       "id": "R2",
-      "name": "Nonlinear canvass-cycle address drift (C1)",
+      "name": "Habitual primary-residence share (PrimaryShare_r, %)",
       "graded_as": "Step 1 result",
       "step": "Step1",
-      "figure": "r2_step1_c1",
+      "figure": "r2_primary_share_pct",
       "depends": [],
-      "independent": "municipal_canvass_audit_history_2020_2026.csv, municipal_field_canvass_register_2016_2026.csv, county_canvass_schedule_2026.xlsx",
+      "independent": "e_uprava_signs_of_life_2026.csv, field_residency_audits_2024_2025.csv",
       "precedent": [
-        "L139"
+        "L08"
       ],
       "golden": {
-        "Tartu": 10.24,
-        "Laane-Viru": 0.51
+        "Zahodna Slovenija": 95.59,
+        "Vzhodna Slovenija": 81.63
       },
       "bands": {
-        "Tartu": [
-          9.93,
-          10.55
+        "Zahodna Slovenija": [
+          92.73,
+          98.46
         ],
-        "Laane-Viru": [
-          0.34,
-          0.95
+        "Vzhodna Slovenija": [
+          79.19,
+          84.08
         ]
       },
       "passes": {
         "quick": {
-          "Tartu": 5.41,
-          "Laane-Viru": 3.97
+          "Zahodna Slovenija": 90.33,
+          "Vzhodna Slovenija": 95.28
         },
         "careful": {
-          "Tartu": 7.8,
-          "Laane-Viru": 2.77
+          "Zahodna Slovenija": 88.58,
+          "Vzhodna Slovenija": 90.41
         },
         "thorough": {
-          "Tartu": 10.24,
-          "Laane-Viru": 0.51
+          "Zahodna Slovenija": 95.59,
+          "Vzhodna Slovenija": 81.63
         }
       }
     },
     {
       "id": "R3",
-      "name": "Additive tax-crossing misclassification (C2)",
+      "name": "Unanchored housing entitlement (Entitlement_r, EUR/hh)",
       "graded_as": "Step 2 result",
       "step": "Step2",
-      "figure": "r3_step2_c2",
+      "figure": "r3_entitlement_eur",
       "depends": [],
-      "independent": "dwelling_exemption_audits_2022_2026.csv, municipal_tax_parameters_2022_2026.csv, parcel_valuation_roll_2026.csv",
+      "independent": "housing_entitlement_interviews_2026.tsv, tax_verification_calibration_2025.csv",
       "precedent": [
-        "L142"
+        "L143"
       ],
       "golden": {
-        "Harju Rural": 5.48,
-        "Parnu": 5.22
+        "Zahodna Slovenija": 644.8,
+        "Vzhodna Slovenija": 856.97
       },
       "bands": {
-        "Harju Rural": [
-          5.32,
-          5.65
+        "Zahodna Slovenija": [
+          625.45,
+          664.14
         ],
-        "Parnu": [
-          5.06,
-          5.37
+        "Vzhodna Slovenija": [
+          831.26,
+          882.67
         ]
       },
       "passes": {
         "quick": {
-          "Harju Rural": 0.62,
-          "Parnu": 3.38
+          "Zahodna Slovenija": 534.54,
+          "Vzhodna Slovenija": 610.8
         },
         "careful": {
-          "Harju Rural": 3.87,
-          "Parnu": 6.09
+          "Zahodna Slovenija": 504.13,
+          "Vzhodna Slovenija": 543.71
         },
         "thorough": {
-          "Harju Rural": 5.48,
-          "Parnu": 5.22
+          "Zahodna Slovenija": 644.8,
+          "Vzhodna Slovenija": 856.97
         }
       }
     },
     {
       "id": "R4",
-      "name": "Synoptic-stripped duplicate cascade attribution (C3)",
+      "name": "Competing-risk permit overcoverage (PermitLapse_r, k)",
       "graded_as": "Step 3 result",
       "step": "Step3",
-      "figure": "r4_step3_c3",
+      "figure": "r4_permit_lapse_k",
       "depends": [],
-      "independent": "daily_district_duplicate_telemetry_2022_2026.csv, duplication_incident_bulletins_2022_2026.csv",
+      "independent": "slovenia_permit_registry_2024_2026.sqlite",
       "precedent": [
         "L137"
       ],
       "golden": {
-        "Saare": 5.23,
-        "Ida-Viru": 1.67
+        "Zahodna Slovenija": 50.12,
+        "Vzhodna Slovenija": 17.11
       },
       "bands": {
-        "Saare": [
-          5.07,
-          5.38
+        "Zahodna Slovenija": [
+          48.61,
+          51.62
         ],
-        "Ida-Viru": [
-          1.62,
-          1.77
+        "Vzhodna Slovenija": [
+          16.53,
+          17.62
         ]
       },
       "passes": {
         "quick": {
-          "Saare": 1.74,
-          "Ida-Viru": 5.2
+          "Zahodna Slovenija": 11.54,
+          "Vzhodna Slovenija": 12.62
         },
         "careful": {
-          "Saare": 1.74,
-          "Ida-Viru": 5.2
+          "Zahodna Slovenija": 14.82,
+          "Vzhodna Slovenija": 90.61
         },
         "thorough": {
-          "Saare": 5.23,
-          "Ida-Viru": 1.67
+          "Zahodna Slovenija": 50.12,
+          "Vzhodna Slovenija": 17.11
         }
       }
     },
     {
       "id": "R5",
-      "name": "Falsification diagnostics (F1-F3)",
-      "graded_as": "Supporting validation",
-      "figure": "r5_falsification",
-      "depends": [
-        "R2",
-        "R3",
-        "R4"
-      ],
+      "name": "Utility-rebuilt active occupancy (ActiveOcc_r, %)",
+      "graded_as": "Step 4 result",
+      "step": "Step4",
+      "figure": "r5_active_occupancy_pct",
+      "depends": [],
+      "independent": "utility_occupancy_snapshots_2025_2026.csv, municipal_utility_postings_2025_2026.csv",
       "precedent": [
-        "L28",
-        "L29"
+        "L01"
       ],
       "golden": {
-        "f1_q2_min_abs_t": 10.5,
-        "f2_log_ratio_collapse_x": 3.23,
-        "f3_ccf_asym": 0.503
+        "Zahodna Slovenija": 95.82,
+        "Vzhodna Slovenija": 83.94
       },
       "bands": {
-        "f1_q2_min_abs_t": [
-          10.0,
-          35.0
+        "Zahodna Slovenija": [
+          92.95,
+          98.7
         ],
-        "f2_log_ratio_collapse_x": [
-          2.2,
-          5.0
-        ],
-        "f3_ccf_asym": [
-          0.35,
-          0.7
+        "Vzhodna Slovenija": [
+          81.42,
+          86.46
         ]
       },
       "passes": {
         "quick": {
-          "f1_q2_min_abs_t": 0.0,
-          "f2_log_ratio_collapse_x": 1.0,
-          "f3_ccf_asym": 0.0
+          "Zahodna Slovenija": 88.11,
+          "Vzhodna Slovenija": 95.16
         },
         "careful": {
-          "f1_q2_min_abs_t": 0.0,
-          "f2_log_ratio_collapse_x": 1.0,
-          "f3_ccf_asym": 0.0
+          "Zahodna Slovenija": 87.77,
+          "Vzhodna Slovenija": 95.38
         },
         "thorough": {
-          "f1_q2_min_abs_t": 10.5,
-          "f2_log_ratio_collapse_x": 3.23,
-          "f3_ccf_asym": 0.503
+          "Zahodna Slovenija": 95.82,
+          "Vzhodna Slovenija": 83.94
         }
       }
     },
     {
       "id": "R6",
-      "name": "County 2026 census certification call",
-      "graded_as": "Recommendation",
-      "figure": "r6_certification_call",
+      "name": "Non-target empirical verifications",
+      "graded_as": "Supporting validation",
+      "figure": "r6_empirical_verifications",
       "depends": [
-        "R1",
         "R2",
         "R3",
         "R4",
         "R5"
       ],
       "precedent": [
-        "L11",
-        "L32"
+        "L141"
       ],
-      "golden": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
+      "golden": {
+        "s1_arm_rotation_deg": 51.53,
+        "s2_outer_bias_gap_eur": 120.83,
+        "s3_cohort_mae_gap_k": 11.59,
+        "s4_rebuilt_logloss_gain": 0.01281
+      },
+      "bands": {
+        "s1_arm_rotation_deg": [
+          40.0,
+          65.0
+        ],
+        "s2_outer_bias_gap_eur": [
+          90.0,
+          160.0
+        ],
+        "s3_cohort_mae_gap_k": [
+          8.0,
+          18.0
+        ],
+        "s4_rebuilt_logloss_gain": [
+          0.008,
+          0.025
+        ]
+      },
       "passes": {
-        "quick": "ReEnum:[Harju Urban,Ida-Viru,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Parnu,Viljandi,Saare]",
-        "careful": "ReEnum:[Harju Urban,Ida-Viru,Parnu,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Viljandi,Saare]",
-        "thorough": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "quick": {
+          "s1_arm_rotation_deg": 0.0,
+          "s2_outer_bias_gap_eur": 0.0,
+          "s3_cohort_mae_gap_k": 0.0,
+          "s4_rebuilt_logloss_gain": 0.0
+        },
+        "careful": {
+          "s1_arm_rotation_deg": 0.0,
+          "s2_outer_bias_gap_eur": 0.0,
+          "s3_cohort_mae_gap_k": 0.0,
+          "s4_rebuilt_logloss_gain": 0.0
+        },
+        "thorough": {
+          "s1_arm_rotation_deg": 51.53,
+          "s2_outer_bias_gap_eur": 120.83,
+          "s3_cohort_mae_gap_k": 11.59,
+          "s4_rebuilt_logloss_gain": 0.01281
+        }
+      }
+    },
+    {
+      "id": "R7",
+      "name": "2027 statutory ceiling tier assignment",
+      "graded_as": "Recommendation",
+      "figure": "r7_ceiling_tier_call",
+      "depends": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "precedent": [
+        "L140",
+        "L146"
+      ],
+      "golden": "Zahodna:Tier II|Vzhodna:Tier III",
+      "passes": {
+        "quick": "Zahodna:Tier I|Vzhodna:Tier III",
+        "careful": "Zahodna:Tier I|Vzhodna:Tier I",
+        "thorough": "Zahodna:Tier II|Vzhodna:Tier III"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Address-frame drift between staggered municipal field canvasses is nonlinear (concave saturation vs convex acceleration) rather than a linear sawtooth ramp.",
+      "sentence": "Administrative signs-of-life proxies rotate across filing channels (eUprava digital vs municipal desk) and require arm-specific prior-shift deconvolution rather than pooled scoring or discriminative classification.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "False-primary misclassification jumps when parcel assessments cross municipal exemption thresholds, and the jump is scale-invariant additive rather than multiplicative on log-rate.",
+      "sentence": "Unfolding-bracket housing-need interviews are anchored strongly on CATI telephone scripts relative to CAPI tablet visits, and prior-shifted 2026 treasury means defeat pilot-trained supervised CV regressions.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Inter-county duplicate-registration cascades originate 3 days earlier as sub-15/10k spikes in quiet-floor counties masked by a shared national synoptic wave.",
+      "sentence": "Temporary-residency permit overcoverage diverges from nominal expiry schedules because Standard Work permits exit early mid-term while EU Blue Cards defer renewals under statutory grace.",
       "rescues": [
         "R4"
+      ]
+    },
+    {
+      "sentence": "Year-end municipal utility snapshots cover only bills posted through each municipality's shifted billing cutoff and omit unbilled water and heating accruals since the last posting date.",
+      "rescues": [
+        "R5"
       ]
     }
   ],
   "routes": [
     {
-      "name": "golden (Nonlinear Canvass + Additive Crossing + Synoptic Quiet-MAD)",
-      "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
+      "name": "golden (Arm EM + Mode Inversion + Competing-Risk Permit + Accrual Rebuild)",
+      "answer": "Zahodna:Tier II|Vzhodna:Tier III",
       "golden": true
     },
     {
-      "name": "reflex (County Mean + Smooth V No Cap + Formal Bulletins)",
-      "answer": "ReEnum:[Harju Urban,Ida-Viru,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Parnu,Viljandi,Saare]"
+      "name": "reflex (Historical Audit + Raw Interview + 2026 Snapshot + Raw Utility)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier III"
     },
     {
-      "name": "rigorous ML (Linear Pooled + Poisson Log-Link + Formal Bulletins)",
-      "answer": "ReEnum:[Harju Urban,Ida-Viru,Parnu,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Viljandi,Saare]"
+      "name": "rigorous ML (Pooled Logit + Pilot-CV OLS + Nominal Expiry + Static Utility Agg)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
     },
     {
-      "name": "Step 1 lost alone (Linear OLS Pooled)",
-      "answer": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]"
+      "name": "Step 1 lost alone (Pooled Signs-of-Life Logit)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
     },
     {
-      "name": "Step 2 lost alone (Poisson Log-Link Crossing)",
-      "answer": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+      "name": "Step 2 lost alone (Pilot-CV Supervised OLS)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
     },
     {
-      "name": "Step 3 lost alone (Formal Bulletins)",
-      "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]"
+      "name": "Step 3 lost alone (Nominal 2027 Permit Expiry)",
+      "answer": "Zahodna:Tier III|Vzhodna:Tier I"
+    },
+    {
+      "name": "Step 4 lost alone (Static Utility Aggregates)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
     }
   ],
   "forcing": {
     "kind": "set",
     "golden_family": [
       {
-        "name": "S1_v01_nls_wls+S2_v01_add_wls+S3_v01_med_qmad_z45",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "name": "S1_v01_arm_gauss_em+S2_v01_mode_struct_inv+S3_v01_discrete_cr_mle+S4_v01_logit_rebuilt",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v02_nls_unw+S2_v02_add_ols+S3_v02_med_qmad_z40",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "name": "S1_v02_arm_lda_em+S2_v02_mode_pil_cal_inv+S3_v02_cont_exp_mle+S4_v02_logit_ytd_rate",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v03_spline_3k+S2_v03_add_huber+S3_v03_med_qmad_z50",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "name": "S1_v03_arm_saerens_logit_em+S2_v03_mode_huber_inv+S3_v03_window_2526+S4_v03_logit_quad",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v04_spline_5k+S2_v04_add_ridge+S3_v04_med_qmad_z55",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "name": "S1_v04_arm_bbse_soft+S2_v04_mode_eb_inv+S3_v04_window_2026+S4_v04_logit_cubic",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v05_poly4_wls+S2_v05_add_per_cty+S3_v05_med_qmad_lb4",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "name": "S1_v05_arm_bbse_hard+S2_v05_mode_cati_only+S3_v05_treasury_strat+S4_v05_logit_free_3col",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "name": "S1_v06_poly5_wls+S2_v06_add_per_cty_unw+S3_v06_med_qmad_lb3",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "name": "S1_v06_arm_probit_em+S2_v06_mode_capi_only+S3_v06_cont_2526+S4_v06_logit_t_fe",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       }
     ],
     "shortcuts": [
       {
-        "name": "Step 1 linear ramp dropped",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]"
+        "name": "Step 1 pooled logit dropped",
+        "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
       },
       {
-        "name": "Step 2 Poisson log-link dropped",
-        "answer": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "name": "Step 2 pilot-CV OLS dropped",
+        "answer": "Zahodna:Tier I|Vzhodna:Tier I"
       },
       {
-        "name": "Step 3 formal bulletins dropped",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]"
+        "name": "Step 3 nominal expiry dropped",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier I"
+      },
+      {
+        "name": "Step 4 static utility aggregate dropped",
+        "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
       }
     ],
     "perturbations": [
       {
-        "input": "Step 1 Address-Frame Drift +10%",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "input": "Primary-residence share +1.5%",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "input": "Step 1 Address-Frame Drift -10%",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "input": "Primary-residence share -1.5%",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "input": "Step 2 Tax-Crossing Misclassification +10%",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "input": "Annual household entitlement +1.5%",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "input": "Step 2 Tax-Crossing Misclassification -10%",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "input": "Annual household entitlement -1.5%",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "input": "Step 3 Duplicate Cascade Burden +10%",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "input": "Temporary-permit overcoverage +4.0%",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       },
       {
-        "input": "Step 3 Duplicate Cascade Burden -10%",
-        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
+        "input": "Utility-verified active occupancy -1.5%",
+        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
       }
     ]
   },
   "factorial": {
-    "golden_answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
+    "golden_answer": "Zahodna:Tier II|Vzhodna:Tier III",
     "reflex_route": {
-      "answer": "ReEnum:[Harju Urban,Ida-Viru,Parnu,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Viljandi,Saare]"
+      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "Step1",
-        "name": "concave vs convex nonlinear canvass-cycle drift curvature (state_reset_at_inspection)",
+        "name": "two-channel signs-of-life proxy rotation and prior-shift deconvolution (proxy_link_differs_by_arm)",
         "precedent": [
-          "L139"
+          "L08"
         ],
         "dropped": {
-          "answer": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier IV",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "ReEnum:[Harju Urban,Tartu,Ida-Viru]|DirectPub:[Harju Rural,Parnu,Laane-Viru,Viljandi,Saare]",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
           "results_rescued": [
             "R2"
           ]
@@ -416,18 +500,18 @@
         "id": "S2",
         "kind": "stump",
         "step": "Step2",
-        "name": "additive vs multiplicative municipal tax-threshold crossing jump (response_at_crossing_point)",
+        "name": "CATI vs CAPI unfolding-bracket anchoring inversion under population prior shift (starting_point_anchoring)",
         "precedent": [
-          "L142"
+          "L143"
         ],
         "dropped": {
-          "answer": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "ReEnum:[Harju Urban,Harju Rural,Ida-Viru,Laane-Viru]|DirectPub:[Tartu,Parnu,Viljandi,Saare]",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier III",
           "results_rescued": [
             "R3"
           ]
@@ -437,27 +521,48 @@
         "id": "S3",
         "kind": "stump",
         "step": "Step3",
-        "name": "synoptic-stripped quiet-floor sub-threshold cascade onset attribution (propagation_source_vs_victim)",
+        "name": "temporary-residency permit class competing-risk early-exit and grace-deferral survival (scheduled_completion_slippage)",
         "precedent": [
-          "L137"
+          "L146"
         ],
         "dropped": {
-          "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]",
+          "answer": "Zahodna:Tier III|Vzhodna:Tier I",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "ReEnum:[Harju Urban,Parnu,Laane-Viru,Saare]|DirectPub:[Harju Rural,Tartu,Ida-Viru,Viljandi]",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
           "results_rescued": [
             "R4"
           ]
         }
       },
       {
+        "id": "S4",
+        "kind": "stump",
+        "step": "Step4",
+        "name": "municipal utility billing-cutoff unbilled water and heating accrual conservation (observation_window_coverage)",
+        "precedent": [
+          "L140"
+        ],
+        "dropped": {
+          "answer": "Zahodna:Tier I|Vzhodna:Tier IV",
+          "results_moved": [
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
+          "results_rescued": [
+            "R5"
+          ]
+        }
+      },
+      {
         "id": "R0",
         "kind": "reflex",
-        "name": "primary-key deduplication, mixed ISO/DD.MM.YYYY Estonian dates, 2025 preliminary frame and facilities/lighting/port distractor exclusion",
+        "name": "exact primary-key deduplication, ISO/Slovenian date parsing, and exclusion of vineyard/IPPI/library statistical releases",
         "precedent": [
           "R01",
           "R06"
@@ -468,9 +573,10 @@
   "v6_rubric": {
     "recommendation": 15.0,
     "independent_steps": {
-      "Step1": 25.0,
-      "Step2": 25.0,
-      "Step3": 25.0
+      "Step1": 17.5,
+      "Step2": 17.5,
+      "Step3": 17.5,
+      "Step4": 17.5
     },
     "instruction_following": 10.0,
     "pair_estimate": 10.0

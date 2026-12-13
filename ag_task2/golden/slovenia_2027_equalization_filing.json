@@ -1,0 +1,86 @@
+{
+  "resolution_ref": "DZ-RS-2026-418",
+  "filing_authority": "Statistical Office of Slovenia - Register Transition Directorate",
+  "filing_year": 2027,
+  "as_of_date": "2026-12-31",
+  "currency": "EUR",
+  "recommendation": "Assign Zahodna Slovenija to Tier II (Enhanced Reserve, EUR 205.0M to <230.0M) at EUR 215.75M and Vzhodna Slovenija to Tier III (Expanded Reserve, EUR 230.0M to <255.0M) at EUR 243.71M.",
+  "national_summary": {
+    "certified_dwellings_k": 860.0,
+    "eligible_households_k": 619.0,
+    "projected_liability_eur_m": 459.46,
+    "combined_statutory_cap_eur_m": 485.0
+  },
+  "cohesion_treasuries": [
+    {
+      "treasury": "Zahodna Slovenija",
+      "nuts2_code": "SI04",
+      "assigned_tier_code": "Tier II",
+      "assigned_tier_name": "Enhanced Reserve",
+      "statutory_appropriation_cap_eur_m": 230.0,
+      "certified_2027_dwellings_k": 420.0,
+      "primary_residence_share_pct": 95.59,
+      "primary_residence_band_pct": [
+        92.73,
+        98.46
+      ],
+      "active_occupancy_share_pct": 95.82,
+      "active_occupancy_band_pct": [
+        92.95,
+        98.7
+      ],
+      "permit_overcoverage_k": 50.12,
+      "permit_overcoverage_band_k": [
+        48.61,
+        51.62
+      ],
+      "eligible_households_k": 334.61,
+      "annual_entitlement_eur": 644.8,
+      "annual_entitlement_band_eur": [
+        625.45,
+        664.14
+      ],
+      "projected_liability_eur_m": 215.75,
+      "headroom_to_nearest_band_eur_m": 10.75,
+      "estimator_liability_range_eur_m": [
+        211.45,
+        218.37
+      ]
+    },
+    {
+      "treasury": "Vzhodna Slovenija",
+      "nuts2_code": "SI03",
+      "assigned_tier_code": "Tier III",
+      "assigned_tier_name": "Expanded Reserve",
+      "statutory_appropriation_cap_eur_m": 255.0,
+      "certified_2027_dwellings_k": 440.0,
+      "primary_residence_share_pct": 81.63,
+      "primary_residence_band_pct": [
+        79.19,
+        84.08
+      ],
+      "active_occupancy_share_pct": 83.94,
+      "active_occupancy_band_pct": [
+        81.42,
+        86.46
+      ],
+      "permit_overcoverage_k": 17.11,
+      "permit_overcoverage_band_k": [
+        16.53,
+        17.62
+      ],
+      "eligible_households_k": 284.39,
+      "annual_entitlement_eur": 856.97,
+      "annual_entitlement_band_eur": [
+        831.26,
+        882.67
+      ],
+      "projected_liability_eur_m": 243.71,
+      "headroom_to_nearest_band_eur_m": 11.29,
+      "estimator_liability_range_eur_m": [
+        237.22,
+        251.2
+      ]
+    }
+  ]
+}
