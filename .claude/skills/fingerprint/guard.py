@@ -1697,7 +1697,7 @@ def house_frame_audit(task_name, cand=None):
         clean_hits += 1
     if re.search(r"\b(?:test\s*/\s*cancelled|cancelled\s*/\s*test|sandbox\s+(?:rows|entries|records)|cancelled\s+test)\b", l1_blob):
         clean_hits += 1
-    if len(set(re.findall(r"\b(?:fleet|fuel|diesel|vegetation|trimming|facilities|office_lease|lighting|pallet|bucket_inspection|sf6_gas)\b", " ".join(names).lower() + " " + l1_blob))) >= 2:
+    if len(set(re.findall(r"\b(?:fleet|fuel|diesel|vegetation|trimming|facilities|office_lease|lighting|pallet|bucket_inspection|sf6_gas)\b", " ".join(target_names).lower() + " " + l1_blob))) >= 2:
         clean_hits += 1
     if clean_hits >= 3:
         signals.append("boilerplate_cleaning_opening(%d/4)" % clean_hits)
