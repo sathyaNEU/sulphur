@@ -1,7 +1,7 @@
 {
   "task": "task22",
   "project": "sulfur",
-  "architecture": "v12",
+  "architecture": "v13",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-13",
@@ -9,74 +9,75 @@
   "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "grid-reliability-outage-analysis",
-  "niche": "Steiermark Netzbetrieb GmbH 2028 monthly emergency restoration-capacity utilization timeline and mutual-aid crew mobilization schedule across 32 Styrian 110/20 kV substations and 16 field depots from SQLite SCADA/ADMS outage databases, staggered RFI-Kit work-order revision streams, and monthly lineworker roster turnover ledgers",
+  "niche": "Jysk-Fynsk Elnet A/S 2028 grid-reliability restructuring verdicts (Approve, Hold, or Reject across four capital and operating proposals in Jutland and Funen, Denmark) conformed from feeder telemetry, append-only substation bus-tie switching journals, XML municipal road-occupation permits, and T+1 mobile emergency generator run ledgers",
   "objective": "etl",
-  "shape": "06",
-  "answer_shape": "timeline",
-  "weight": "modeling",
+  "shape": "13",
+  "answer_shape": "defined-metric",
+  "weight": "validation",
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
-    "causal-reasoning",
     "modeling",
+    "causal-reasoning",
+    "missingness-measurement",
     "synthesis"
   ],
   "results": [
-    "R1: Conformed 2022-2026 Steiermark Netzbetrieb SQLite SCADA/OMS/ADMS fault databases (1,920 substation-months, bridging the July 2024 OMS-to-ADMS schema cutover), append-only NDJSON work-order revision logs (28,000 settled work orders), kVA-to-MW hourly Graz-Thalerhof weather records (43,824 rows), and monthly lineworker timesheet/roster ledgers (34,560 settled timesheets; 10 pts IF)",
-    "R2: Projected 2028 monthly system fault arrivals by feeder class via cross-substation SCADA conservation against circuit-km mixes: Alpine Overhead 3,062.1 faults/yr (Nov 446.0), Urban Cable 1,812.8 faults/yr (Jul 322.5), Valley Overhead 2,225.6 faults/yr (Step 1 hard, S1, 28.0 pts)",
-    "R3: Mandatory 2028 100%-deployment RFI-Kit restoration duration per fault via staggered framework-tender-lot two-stage least squares: Alpine Overhead 13.51 crew-hrs/fault (causal saving 3.28 hrs), Valley Overhead 8.86 crew-hrs/fault (saving 2.77 hrs), Urban Cable 8.45 crew-hrs/fault (Step 2 hard, S2, 27.0 pts)",
-    "R4: Projected 2028 monthly net available emergency restoration crew-hours accounting for hire induction, lag-1 mentoring, and retirement handover drag: Oct 10,357.5, Nov 8,067.7, Dec 10,631.9 crew-hrs, with Q4 turnover drag 10,338.0 crew-hrs (Step 3 hard, S3, 20.0 pts)",
-    "R5: Mobilize mutual-aid crews first in 2028-07 (94.04%), with subsequent breaches in 2028-11 (107.07%) and 2028-12 (107.55%), keeping all nine other calendar months including 2028-10 (77.12%) under the statutory 85.0% ceiling (REC, 15.0 pts)"
+    "R1: Conformed 2021-2025 Jysk-Fynsk Elnet operational archives bridging the April 2024 DMS-to-NetControl kWh-to-MWh schema cutover, append-only NDJSON bus-tie journal revisions, XML municipal permits, and CET/UTC T+1 generator run ledgers (10 pts IF)",
+    "R2: Projected 2028 coupled-bus single-transformer thermal overload exposure from historical unplanned tie closures: full 12-substation consolidation 749.8 MWh/yr (727.3 to 772.2), targeted 4 low-coincidence substations 107.7 MWh/yr (102.0 to 113.0) (Step 1 hard, S1, 25.0 pts)",
+    "R3: Projected 2028 causal 3-quarter steady-state avoided outage energy from preventive overhead corridor maintenance via municipal permit 2SLS: Coastal West-Jutland 160.6 MWh/yr (139.6 to 175.5), Inland Jutland/Funen 114.4 MWh/yr (97.2 to 128.5) (Step 2 hard, S2, 25.0 pts)",
+    "R4: Projected 2028 gross unmitigated storm exposure and 28-trailer Mobile GenSet renewal offset after T+1 aligned emergency islanding add-back: Coastal Gale 580.6 MWh/yr (532.8 to 627.5), Kattegat Sleet 437.2 MWh/yr (365.9 to 486.5), 28-trailer offset 681.9 MWh/yr (659.8 to 702.4) (Step 3 hard, S3, 25.0 pts)",
+    "R5: 2028 restructuring verdicts against 0.0 and 22.0 DKK M/yr hurdles: Reject P1_BusTie_Consolidation (-37.97 DKK M), Hold P2_Corridor_Maintenance (+12.00 DKK M), Hold P3_GenSet_Renewal (+11.83 DKK M), Approve P4_Integrated_Package (+36.26 DKK M) (REC, 15.0 pts)"
   ],
-  "decision_type": "date_or_period",
-  "answer_unit": "date_or_period",
-  "scoring_unit": "per active unit per period",
-  "answer": "First mobilize mutual-aid emergency restoration crews in 2028-07 (94.04%), activating mutual-aid standby for 2028-07, 2028-11 (107.07%), and 2028-12 (107.55%), while holding internal Styrian crews alone across all nine remaining 2028 calendar months including 2028-10 (77.12%).",
-  "answer_source": "task22/submission.md & task22/golden/ (built from task22/target/, seed 22121)",
+  "decision_type": "go_hold_or_stop",
+  "answer_unit": "named_option",
+  "scoring_unit": "per certified output",
+  "answer": "Approve P4_Integrated_Package (+36.26 DKK M/yr), Hold P2_Corridor_Maintenance (+12.00 DKK M/yr) and P3_GenSet_Renewal (+11.83 DKK M/yr) for scope refinement, and Reject P1_BusTie_Consolidation (-37.97 DKK M/yr).",
+  "answer_source": "task22/generator/core.py (seed 22131)",
   "gap": [
-    "population",
-    "objective"
+    "objective",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G11",
-    "G9",
+    "G3",
+    "G7",
     "G16"
   ],
-  "gate_g": "forecasting",
-  "calibration_form": "none",
-  "context_artifact": "planning_thread",
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "settled_transaction_ledger",
+  "context_artifact": "filed_standard",
   "stump_strategy": "causal_design",
-  "notes": "Architecture 12 (v6 Level 5, non-templated multi_period_trajectory_or_timing / timing_or_schedule_choice, non-additive product/ratio U(m) = [sum_c Lambda_c(m)*D_c]/Cap_avail(m)*100 across 3 distinct physical units, 28/27/20 + 15 REC + 10 IF = 100.0): S1 level_and_mix_from_two_sources, S2 instrument_noncompliance, S3 turnover_not_stock_driver. Client-assigned Tasking Hub slot energy-systems-utilities/grid-reliability-outage-analysis/etl re-rooted from Arch 11 (--force clears only ban.pairing against concurrent ag_task13; all other guard, skeleton, and template_check rules 0 BLOCK / 0 WARN).",
+  "notes": "Architecture 13 (v6 Level 5, non-templated counterfactual_or_program_verdict / go_hold_stop_on_figure, 25/25/25 + 15 REC + 10 IF = 100.0): S1 forward_window_structure_change, S2 endogenous_supply_instrument, S3 outcome_carries_policy_under_review. Three completely fresh open lessons unused in task22 v1-v12; 0/1,728 Cartesian flips and 5/5 consecutive seeds Level 5.",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:scada-conservation-staggered-wave-iv-turnover-drag-monthly-utilization-timeline",
+  "layer2_pattern": "own:bus-tie-overload-corridor-permit-dl-iv-genset-t1-addback-program-verdicts",
   "layer1": [
-    "July 2024 OMS-to-ADMS database schema cutover shifting duration from local-time minutes to UTC seconds across SQLite tables",
-    "append-only NDJSON work-order revision streams keyed by revision_seq requiring latest settled revision extraction",
-    "pre-2025 kVA apparent-power feeder load headers transitioning to post-2025 MW real-power exports with power factor in the feeder weather CSV",
-    "two non-administrative domain distractors in varied formats (EAG PV feed-in tariff settlements XLSX and biennial 110 kV transformer dissolved-gas chromatography assays JSON)"
+    "April 2024 DMS-Classic to NetControl v5 SQLite schema cutover shifting outage energy units from kWh to MWh and renaming feeder columns",
+    "append-only NDJSON substation bus-tie switching journal with journal_rev superseding entries requiring latest settled closure intervals",
+    "XML municipal road-occupation and shelterbelt pruning permits at municipality-quarter grain requiring hierarchy mapping to feeders",
+    "CET/UTC timestamp alignment and T+1 post-demobilization settlement dates on the TSV mobile generator run ledger alongside two non-admin bulk-energy distractors (400 kV interconnector JSON and district heating CHP XLSX)"
   ],
-  "stakeholder_role": "Director of Grid Operations",
-  "role_family": "operations_director",
-  "forum": "operations_desk",
-  "forcing_event": "season_or_peak",
+  "stakeholder_role": "Chief Regulatory Compliance Officer",
+  "role_family": "compliance_or_audit",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "budget_or_appropriation",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "when",
+  "question_form": "whether",
   "deliverables": [
-    "stnb_2028_monthly_utilization_timeline.csv",
-    "stnb_2028_mobilization_schedule_model.xlsx"
+    "jfen_2028_proposal_verdicts.csv",
+    "jfen_2028_reliability_restructuring_model.xlsx",
+    "jfen_2028_board_reliability_briefing.pptx"
   ],
   "shell": {
-    "question form": "when",
-    "second-sentence opener": "roster",
-    "deliverable set": "csv+xlsx"
+    "question form": "whether",
+    "second-sentence opener": "proposals",
+    "deliverable set": "csv+pptx+xlsx"
   },
   "lineage_shells": [
     {
@@ -133,68 +134,74 @@
       "question form": "where",
       "second-sentence opener": "grid",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "when",
+      "second-sentence opener": "roster",
+      "deliverable set": "csv+xlsx"
     }
   ],
   "world": {
-    "organisation": "Steiermark Netzbetrieb GmbH",
-    "geography": "Styria, Austria (32 110/20 kV substations and 16 field depots)",
-    "currency": "EUR",
-    "org_type": "Austrian regional 110/20 kV electric power distribution system operator",
-    "as_of": "2027-06-18",
+    "organisation": "Jysk-Fynsk Elnet A/S",
+    "geography": "Jutland and Funen, Denmark (12 dual-bank 60/10 kV primary substations, 192 overhead feeders, and 48 underground cable feeders across 16 Danish municipalities)",
+    "currency": "DKK",
+    "org_type": "Danish regional 60/10 kV electric power distribution system operator",
+    "as_of": "2026-09-14",
     "invented_names": [
-      "Steiermark Netzbetrieb GmbH",
-      "RFI-Kit Portable Fault-Location Program",
-      "STNB-OPS-2028-MA"
+      "Jysk-Fynsk Elnet A/S",
+      "JFEN-REL-2028-04",
+      "NetControl v5"
     ],
     "people": [
-      "Eda Steinlechner",
-      "Marc Martin",
-      "Michaela Hagen",
-      "Carlo Reichmann",
-      "Ajna Grassl",
-      "Sandro Heinz",
-      "Amelie Boeck",
-      "Lilli Heindl"
+      "Marius Winther",
+      "Benjamin Klausen",
+      "Osvald Pedersen",
+      "Elna Iversen",
+      "Ellen Lassen",
+      "Britt Olesen",
+      "Benthe Nissen"
     ]
   },
   "spine": {
-    "file": "field_crew_timesheets_2022_2026.csv",
-    "rows": 35797,
-    "entity": "one row is one depot-week-shift field restoration crew timesheet record across 16 Styrian depots",
-    "grain": "monthly 2028 system-wide utilization trajectory across 12 calendar months from three orthogonal physical-unit archives",
+    "file": "feeder_daily_outage_telemetry_2021_2025.csv",
+    "rows": 43824,
+    "entity": "one row is one paired 10 kV feeder-day telemetry and outage energy record across 12 dual-bank substations",
+    "grain": "four FY2028 capital and operating restructuring proposals valued in DKK M/yr from three disjoint operational reliability archives",
     "source": "synthetic"
   },
-  "driver": "Determining which 2028 calendar months breach Steiermark Netzbetrieb's 85.0% restoration-capacity utilization ceiling combines three distinct physical units via a non-additive workload-to-capacity ratio: monthly feeder-class fault arrivals distorted by class-specific ADMS ticket under-reporting recoverable only via cross-substation SCADA conservation; mandatory 100%-deployment RFI-Kit restoration duration confounded by unobserved field damage severity under two-sided compliance requiring staggered procurement-wave instrumental variables; and monthly net available emergency crew-hours pulled down by Q4 retirement handovers, new-hire induction, and lag-1 mentoring drag rather than scaling with rising FTE stock.",
-  "driver_concrete": "Steiermark Netzbetrieb GmbH sets its 2028 monthly mutual-aid crew mobilization schedule across 12 calendar months from SQLite SCADA/ADMS outage databases, staggered RFI-Kit work-order revisions, and lineworker roster turnover ledgers.",
-  "stump": "Careful solvers pro-rata gross up ADMS class counts to substation SCADA totals (S1, delaying first breach from July to November), fit covariate- and FE-adjusted As-Treated OLS on RFI-Kit usage (S2, overstating savings 2.4x so zero months breach) or unscaled Wave DiD ITT (pushing October above 85%), and regress available crew-hours on FTE stock plus seasonal dummies and trend (S3, dropping November below 85% despite its generational retirement wave), earning 10/100 on the rigorous standard route and 30/100 when missing Steps 1 and 2.",
-  "analyst_test": "A careful analyst who runs substation-month pro-rata SCADA reconciliation, fits depot/month-FE + weather-covariate As-Treated OLS passing 5-fold CV, and fits an FTE + month-FE + trend capacity model predicts zero 2028 months breaching 85.0% (peak July 73.15%, Nov 50.15%, Dec 65.36%), earning 10/100.",
-  "domain_test": "Every mechanism is native Austrian 110/20 kV electric DSO emergency operations: substation SCADA circuit-breaker trip counters vs incomplete ADMS fault tickets during alpine wet-snow radio fallback, portable radio-frequency fault-locator (RFI-Kit) compliance selected by unobserved storm damage severity on overhead feeders with underground cables as an exact physical placebo, and certified high-voltage lineworker mentoring/handover standby drag during an autumn retirement wave; swapping nouns breaks the engineering.",
+  "driver": "Issuing Go, Hold, or Reject verdicts across Jysk-Fynsk Elnet 2028 grid-reliability restructuring proposals requires conforming multi-format telemetry, switching, permit, and generator archives across three orthogonal distortions: convex cross-feeder thermal overload under 2028 single-bank bus-tie consolidation hidden inside routine split-bus CV and calm shoulder-season maintenance; reactive emergency crowd-out of preventive corridor maintenance requiring 3-quarter distributed-lag IV via municipal road-occupation permits; and gross storm exposure masked in reported regulatory ENS by expanding leased Mobile GenSet islanding settled at T+1.",
+  "driver_concrete": "Jysk-Fynsk Elnet A/S decides Approve, Hold, or Reject across four 2028 grid-reliability restructuring proposals from SQLite/CSV feeder outage logs, NDJSON bus-tie switching journals, XML municipal corridor permits, and TSV mobile generator run ledgers.",
+  "stump": "Careful solvers rely on routine split-bus CV (approving standalone bus-tie consolidation at +44.5 DKK M instead of rejecting at -37.97 DKK M), fit 3-lag TWFE OLS on maintenance hours (approving standalone corridor maintenance at +55.31 DKK M instead of holding at +12.00 DKK M) or lag-0 2SLS (rejecting at -12.79 DKK M), and forecast storm risk from reported net ENS without T+1 emergency islanding add-back (rejecting 28-trailer renewal at -41.92 DKK M instead of holding at +11.83 DKK M), earning 10/100 on the rigorous route and 35/100 when missing any two hard steps.",
+  "analyst_test": "A careful analyst who runs routine split-bus CV with pooled sibling load, fits 3-lag TWFE + weather OLS passing 5-fold CV, and forecasts storm losses from the reported regulatory storm ledger approves P1 (+44.50 DKK M) and P2 (+55.31 DKK M) and rejects P3 (-41.92 DKK M), earning 10/100.",
+  "domain_test": "Every step rests on native 60/10 kV Danish electric DSO engineering: dual-bank primary substation bus-tie breaker closures driving convex I^2R thermal overload during winter/summer peaks, municipal road-occupation and shelterbelt pruning permits shifting overhead corridor crew access while leaving underground cables untouched, and mobile emergency generator trailers islanding storm-faulted feeders with T+1 post-demobilization settlement alongside routine load-bank exercise cycles.",
   "differentiation": {
-    "task22_v11": "Completely redesigned away from per-unit additive channels (E1+E2+E3+E4) and boilerplate CSV cleaning to a non-templated 12-month timing trajectory (multi_period_trajectory_or_timing / timing_or_schedule_choice) combining three orthogonal physical units via workload/capacity ratio on three zero-collision open lessons (level_and_mix_from_two_sources, instrument_noncompliance, turnover_not_stock_driver) with SQLite/NDJSON/XLSX/TSV/JSON multi-format archives."
+    "task22_v12": "Completely redesigned from Steiermark Austria 12-month mobilization timeline (multi_period_trajectory_or_timing) to Danish Jutland-Funen 4-proposal Go/Hold/Reject counterfactual restructuring verdicts (counterfactual_or_program_verdict / go_hold_stop_on_figure) on three completely fresh open lessons (forward_window_structure_change, endogenous_supply_instrument, outcome_carries_policy_under_review) with XML/NDJSON/SQLite/TSV multi-format archives and csv+pptx+xlsx deliverables.",
+    "task22": "Re-rooted from Steiermark Austria Arch 12 timeline and all prior v1-v11 architectures into Danish Jutland-Funen counterfactual_or_program_verdict / go_hold_stop_on_figure with three completely unused open lessons (forward_window_structure_change, endogenous_supply_instrument, outcome_carries_policy_under_review).",
+    "task5": "Completely distinct world, decision form, and methods: task22 v13 evaluates four 2028 Danish 60/10 kV grid-reliability restructuring proposals (Approve/Hold/Reject) via coupled-bus thermal overload, municipal-permit 3-lag IV, and T+1 Mobile GenSet add-back rather than task5 v2 lineage."
   },
   "skeleton": {
-    "combination_structure": "multi_period_trajectory_or_timing",
-    "decision_form": "timing_or_schedule_choice",
-    "answer_pattern": "naive_choice_wrong_window",
+    "combination_structure": "counterfactual_or_program_verdict",
+    "decision_form": "go_hold_stop_on_figure",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "level_and_mix_from_two_sources",
-      "instrument_noncompliance",
-      "turnover_not_stock_driver"
+      "forward_window_structure_change",
+      "endogenous_supply_instrument",
+      "outcome_carries_policy_under_review"
     ],
     "mechanisms": [
-      "substation_scada_total_deconvolves_class_specific_adms_ticket_underreporting",
-      "staggered_depot_procurement_wave_iv_corrects_severity_selected_rfi_kit_usage",
-      "lineworker_onboarding_lag1_mentoring_and_retirement_handover_capacity_drag"
+      "coupled_bus_single_transformer_convex_overload_masked_by_shoulder_maintenance",
+      "reactive_emergency_crowdout_of_corridor_maintenance_identified_by_row_permits",
+      "embedded_mobile_genset_storm_mitigation_rebuilt_via_t_plus_1_settlement_addback"
     ],
     "detection": [
-      "control_total_gap",
+      "layout_or_physics",
       "natural_experiment_in_record",
-      "naive_ignores_what_it_should_depend_on"
+      "record_time_against_event_time"
     ],
     "moves": [
-      "source_rates_fitted_to_pool_totals",
-      "instrument_on_assignment",
-      "lead_lag_sum_with_robust_errors",
+      "extrapolate_form_chosen_at_edge",
+      "instrument_outside_shock",
+      "add_policy_back_to_outcome",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -203,8 +210,8 @@
       "second_grain_source",
       "changeover_note",
       "schedule_or_plan",
-      "calendar_or_closures",
-      "frame_or_roster",
+      "exogenous_long_record",
+      "event_timeline",
       "unused_distractor"
     ]
   },
@@ -693,10 +700,10 @@
           "Slatina loop"
         ],
         "people": [
-          "Anton\u00edn Kratochv\u00edl",
-          "Helena Petrov\u00e1",
-          "Kamila Valentov\u00e1",
-          "J\u00e1n Kraus"
+          "Antonín Kratochvíl",
+          "Helena Petrová",
+          "Kamila Valentová",
+          "Ján Kraus"
         ]
       },
       "fate": "spent 2026-12-10 on its single-response platform run (runs/v5_run1.md, triage runs/v5_triage.md): response 1 filed the golden's three loops, made Step 1 (trunk loss carried to the climate normal, now reflex R130) and Step 2 (the low-temperature return pinch, now reflex R131), both checkable on shipped held-out years, and lost only Step 3 (valve bypass under state-dependent visits and the forward conversion wave), which moved only the runner-up: one hard step, about 60; re-rooted to architecture 6 in a new world (an electricity operator's commercial-loss cover) with a new decision form and three steps nothing shipped can score"
@@ -1248,8 +1255,107 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v12",
+      "drawn": "2026-12-13",
+      "domain": "energy-systems-utilities",
+      "subdomain": "grid-reliability-outage-analysis",
+      "niche": "Steiermark Netzbetrieb GmbH 2028 monthly emergency restoration-capacity utilization timeline and mutual-aid crew mobilization schedule across 32 Styrian 110/20 kV substations and 16 field depots from SQLite SCADA/ADMS outage databases, staggered RFI-Kit work-order revision streams, and monthly lineworker roster turnover ledgers",
+      "objective": "etl",
+      "shape": "06",
+      "answer_shape": "timeline",
+      "weight": "modeling",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "causal-reasoning",
+        "modeling",
+        "synthesis"
+      ],
+      "decision_type": "date_or_period",
+      "answer": "First mobilize mutual-aid emergency restoration crews in 2028-07 (94.04%), activating mutual-aid standby for 2028-07, 2028-11 (107.07%), and 2028-12 (107.55%), while holding internal Styrian crews alone across all nine remaining 2028 calendar months including 2028-10 (77.12%).",
+      "gap": [
+        "population",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G11",
+        "G9",
+        "G16"
+      ],
+      "gate_g": "forecasting",
+      "stump_strategy": "causal_design",
+      "driver": "Determining which 2028 calendar months breach Steiermark Netzbetrieb's 85.0% restoration-capacity utilization ceiling combines three distinct physical units via a non-additive workload-to-capacity ratio: monthly feeder-class fault arrivals distorted by class-specific ADMS ticket under-reporting recoverable only via cross-substation SCADA conservation; mandatory 100%-deployment RFI-Kit restoration duration confounded by unobserved field damage severity under two-sided compliance requiring staggered procurement-wave instrumental variables; and monthly net available emergency crew-hours pulled down by Q4 retirement handovers, new-hire induction, and lag-1 mentoring drag rather than scaling with rising FTE stock.",
+      "stump": "Careful solvers pro-rata gross up ADMS class counts to substation SCADA totals (S1, delaying first breach from July to November), fit covariate- and FE-adjusted As-Treated OLS on RFI-Kit usage (S2, overstating savings 2.4x so zero months breach) or unscaled Wave DiD ITT (pushing October above 85%), and regress available crew-hours on FTE stock plus seasonal dummies and trend (S3, dropping November below 85% despite its generational retirement wave), earning 10/100 on the rigorous standard route and 30/100 when missing Steps 1 and 2.",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "timing_or_schedule_choice",
+        "answer_pattern": "naive_choice_wrong_window",
+        "lessons": [
+          "level_and_mix_from_two_sources",
+          "instrument_noncompliance",
+          "turnover_not_stock_driver"
+        ],
+        "mechanisms": [
+          "substation_scada_total_deconvolves_class_specific_adms_ticket_underreporting",
+          "staggered_depot_procurement_wave_iv_corrects_severity_selected_rfi_kit_usage",
+          "lineworker_onboarding_lag1_mentoring_and_retirement_handover_capacity_drag"
+        ],
+        "detection": [
+          "control_total_gap",
+          "natural_experiment_in_record",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "source_rates_fitted_to_pool_totals",
+          "instrument_on_assignment",
+          "lead_lag_sum_with_robust_errors",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "changeover_note",
+          "schedule_or_plan",
+          "calendar_or_closures",
+          "frame_or_roster",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "when",
+        "second-sentence opener": "roster",
+        "deliverable set": "csv+xlsx"
+      },
+      "world": {
+        "organisation": "Steiermark Netzbetrieb GmbH",
+        "geography": "Styria, Austria (32 110/20 kV substations and 16 field depots)",
+        "currency": "EUR",
+        "org_type": "Austrian regional 110/20 kV electric power distribution system operator",
+        "as_of": "2027-06-18",
+        "invented_names": [
+          "Steiermark Netzbetrieb GmbH",
+          "RFI-Kit Portable Fault-Location Program",
+          "STNB-OPS-2028-MA"
+        ],
+        "people": [
+          "Eda Steinlechner",
+          "Marc Martin",
+          "Michaela Hagen",
+          "Carlo Reichmann",
+          "Ajna Grassl",
+          "Sandro Heinz",
+          "Amelie Boeck",
+          "Lilli Heindl"
+        ]
+      },
+      "fate": "spent 2026-12-13 on first single-response platform run (runs/arch12_run1.md, arch12_triage.md, arch12_holistic_check_v6.md): Response 1 (26m, 191 resources) cracked Step 1 (R192 SCADA identity-link Poisson GLM, 4/4 in band) and Step 3 (R193 iterative residual spike regression on low-noise timesheets, 4/4 in band), missing only Step 2 (L147 As-Treated OLS vs staggered-lot 2SLS, 0/4 in band) and flipping July below 85% (84.49%), scoring 58.0/100 (Holistic Audit v6 score 2, 0.60, determinism pinned); run-triage REDESIGN. Re-rooted to Architecture 13 in a fresh Danish DSO world with counterfactual_or_program_verdict / go_hold_stop_on_figure and three completely fresh open lessons."
     }
   ],
-  "registered": "2026-12-13T10:48:35Z",
-  "status": "READY"
+  "registered": "2026-12-13T15:27:14Z"
 }
