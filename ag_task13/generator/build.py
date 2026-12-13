@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full reproducible build orchestrator for ag_task13 v2.
+"""Full reproducible build orchestrator for ag_task13 v3.
 
 Supports `--out <dir>` for isolated byte-for-byte rebuild verification in gates.py.
 """
@@ -28,7 +28,7 @@ def sha256(path: str) -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build ag_task13 v2 pack and golden deliverables.")
+    parser = argparse.ArgumentParser(description="Build ag_task13 v3 pack and golden deliverables.")
     parser.add_argument("--out", default=None, help="Optional isolated output directory for rebuild checks.")
     args = parser.parse_args()
 
@@ -41,11 +41,11 @@ def main():
 
     print("[1/5] Building input pack under target/ and target.zip ...")
     pack.build_pack()
-    print("[2/5] Running shipped staging ETL and emitting figures.json & effort.json ...")
+    print("[2/5] Running shipped staging ETL and emitting figures.json and effort.json ...")
     analysis.analyze_bundle()
     print("[3/5] Building golden deliverables, golden.zip, and submission.md ...")
     goldens.build_goldens()
-    print("[4/5] Running checks.py (SF1-SF10, R1-R7, 252-combo sweep, 1-line ETL guard) ...")
+    print("[4/5] Running checks.py (SF1-SF10, R1-R7, 336-combo sweep, 1-line ETL guard) ...")
     checks.run_all_checks()
     print("[5/5] Running independent bundle-only verify.py ...")
     verify.verify()

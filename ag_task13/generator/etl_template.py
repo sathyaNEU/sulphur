@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Generate target/bow_valley_scada_historian_etl.py (~1,550 lines pure-stdlib Python).
+"""Generate target/bow_valley_scada_historian_etl.py (~1,650 lines pure-stdlib Python).
 
-Production staging ETL for Bow Valley Hydrogen & Storage Corp. (Strathmore, Alberta).
-Reads ONLY the four raw messy historical SCADA/market/historian CSV extracts, uses
-IANA ZoneInfo('America/Edmonton') clock rules, emits four clean row-level staged CSVs
-plus staging_pipeline_health.json, wires all helper classes into CLI flags, has ZERO
-dead sabotage stubs or DCS-to-Historian join leaks, and embeds a clean organic 1-line
-Modbus/DST realignment call whose removal exits 0 silently while inducing 4 distinct
-silent data-flow failures.
+Production staging ETL for Bow Valley Hydrogen and Storage Corp. (Strathmore, Alberta).
+Reads ONLY the four raw messy historical SCADA/market CSV extracts, uses IANA
+ZoneInfo('America/Edmonton') clock rules, emits four clean row-level staged CSVs plus
+staging_pipeline_health.json, wires all helper classes into CLI flags, has ZERO dead
+sabotage stubs or analytical leaks, and embeds a clean organic 1-line Modbus/DST
+realignment call whose removal exits 0 silently while inducing 4 distinct silent
+data-flow failures.
 """
 import os
 
 ETL_SCRIPT = r'''#!/usr/bin/env python3
-"""Bow Valley Hydrogen & Storage Corp. - Telemetry & Market Staging ETL Pipeline.
+"""Bow Valley Hydrogen and Storage Corp. - Telemetry and Market Staging ETL Pipeline.
 
 Conforms raw 2025-2027 historical operational exports from the Strathmore electrolysis
-and BESS facility (commissioning ramp test benches, AESO clearing feeds, DCS curtailment
-event logs, and Process Historian stack differential-pressure archives) into normalized
+and BESS facility (commissioning ramp test benches, AESO clearing feeds, bank-tagged
+DCS curtailment event logs, and 3-bank SCADA dispatch archives) into normalized
 row-level UTC staging tables ready for downstream engineering and commercial analysis.
 
 Usage:
@@ -44,7 +44,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
 
-PIPELINE_VERSION = "4.2.2"
+PIPELINE_VERSION = "4.3.0"
 FACILITY_CODE = "BVHS-STRATHMORE-AB"
 DEFAULT_TIMEZONE = "America/Edmonton"
 LOCAL_TZ = ZoneInfo(DEFAULT_TIMEZONE)
@@ -53,19 +53,20 @@ HISTORICAL_END_UTC = dt.datetime(2027, 12, 31, 23, 0, tzinfo=dt.timezone.utc)
 MODBUS_SEQ_MODULUS = 65536
 MODBUS_SEQ_HALF = 32768
 HOURS_IN_ARCHIVE = 26280
+BANK_HOURS_IN_ARCHIVE = HOURS_IN_ARCHIVE * 3
 
 RAW_STREAM_FILES = {
     "commissioning": "commissioning_ramp_tests_2025_2027.csv",
     "aeso_clearing": "aeso_ffr_clearing_hourly_2025_2027.csv",
     "dcs_trips": "dcs_curtailment_trips_2025_2027.csv",
-    "historian_pressure": "process_historian_pressure_2025_2027.csv",
+    "bank_dispatch": "bank_dispatch_telemetry_2025_2027.csv",
 }
 
 STAGED_OUTPUT_FILES = {
     "commissioning": "staged_commissioning_tests.csv",
     "aeso_clearing": "staged_aeso_clearing.csv",
     "dcs_trips": "staged_dcs_trips.csv",
-    "historian_pressure": "staged_historian_pressure.csv",
+    "bank_dispatch": "staged_bank_dispatch.csv",
 }
 
 REQUIRED_RAW_COLUMNS = {
@@ -90,15 +91,15 @@ REQUIRED_RAW_COLUMNS = {
         "local_ts",
         "wind_tranche",
         "load_index_z",
-        "base_pool_cad_mwh",
-        "reserve_margin_mw",
-        "ffr_spread_cad_mwh",
+        "competing_ffr_supply_mw",
+        "ffr_clearing_cad_mwh",
         "feed_status",
         "gateway_seq",
         "export_batch",
     ),
     "dcs_trips": (
         "event_id",
+        "bank_id",
         "event_ts_local",
         "alarm_code",
         "curtailment_mwh",
@@ -109,11 +110,12 @@ REQUIRED_RAW_COLUMNS = {
         "gateway_seq",
         "export_batch",
     ),
-    "historian_pressure": (
-        "historian_tag_id",
+    "bank_dispatch": (
+        "telemetry_id",
         "hour_index",
+        "bank_id",
         "local_ts",
-        "stack_diff_pressure_bar",
+        "bank_load_mw",
         "grid_thd_pct",
         "ambient_temp_c",
         "tag_quality",
@@ -141,13 +143,13 @@ STAGED_COLUMNS = {
         "settlement_ts_utc",
         "wind_tranche",
         "load_index_z",
-        "base_pool_cad_mwh",
-        "reserve_margin_mw",
-        "ffr_spread_cad_mwh",
+        "competing_ffr_supply_mw",
+        "ffr_clearing_cad_mwh",
         "gateway_seq",
     ),
     "dcs_trips": (
         "event_id",
+        "bank_id",
         "hour_index",
         "event_ts_utc",
         "alarm_code",
@@ -157,11 +159,12 @@ STAGED_COLUMNS = {
         "ambient_temp_c",
         "gateway_seq",
     ),
-    "historian_pressure": (
-        "historian_tag_id",
+    "bank_dispatch": (
+        "telemetry_id",
         "hour_index",
-        "historian_ts_utc",
-        "stack_diff_pressure_bar",
+        "bank_id",
+        "telemetry_ts_utc",
+        "bank_load_mw",
         "grid_thd_pct",
         "ambient_temp_c",
         "gateway_seq",
@@ -170,7 +173,7 @@ STAGED_COLUMNS = {
 
 VALID_BANKS = frozenset({"Bank_A", "Bank_B", "Bank_C"})
 VALID_TRANCHES = frozenset({"Low_Wind", "Moderate_Wind", "High_Wind"})
-EXCLUDED_STATUS_TOKENS = frozenset({"DRY_RUN_ABORT", "SIM_TEST_DRILL", "SENSOR_FAULT_DROP"})
+EXCLUDED_STATUS_TOKENS = frozenset({"DRY_RUN_ABORT", "BENCH_DIAG", "SIM_TEST_DRILL", "SENSOR_FAULT_DROP"})
 REPLAY_STATUS_TOKENS = frozenset({"REPLAY_SYNC", "BACKFILL_REPLAY", "GATEWAY_RETRY"})
 VALID_STATUS_TOKENS = frozenset({"VALID", "GOOD", "OK", "NORMAL"}) | REPLAY_STATUS_TOKENS
 
@@ -504,15 +507,15 @@ class SchemaRegistry:
             ColumnRule("local_ts", "ts"),
             ColumnRule("wind_tranche", "str", allowed=VALID_TRANCHES),
             ColumnRule("load_index_z", "float", min_val=-8.0, max_val=8.0),
-            ColumnRule("base_pool_cad_mwh", "float", min_val=0.0, max_val=999.0),
-            ColumnRule("reserve_margin_mw", "float", min_val=0.0, max_val=5000.0),
-            ColumnRule("ffr_spread_cad_mwh", "float", min_val=0.0, max_val=1500.0),
+            ColumnRule("competing_ffr_supply_mw", "float", min_val=0.0, max_val=2000.0),
+            ColumnRule("ffr_clearing_cad_mwh", "float", min_val=0.0, max_val=1500.0),
             ColumnRule("feed_status", "str"),
             ColumnRule("gateway_seq", "int", min_val=0, max_val=65535),
             ColumnRule("export_batch", "str"),
         ),
         "dcs_trips": (
             ColumnRule("event_id", "str"),
+            ColumnRule("bank_id", "str", allowed=VALID_BANKS),
             ColumnRule("event_ts_local", "ts"),
             ColumnRule("alarm_code", "str"),
             ColumnRule("curtailment_mwh", "float", min_val=0.0, max_val=500.0),
@@ -523,11 +526,12 @@ class SchemaRegistry:
             ColumnRule("gateway_seq", "int", min_val=0, max_val=65535),
             ColumnRule("export_batch", "str"),
         ),
-        "historian_pressure": (
-            ColumnRule("historian_tag_id", "str"),
+        "bank_dispatch": (
+            ColumnRule("telemetry_id", "str"),
             ColumnRule("hour_index", "int", min_val=0, max_val=HOURS_IN_ARCHIVE),
+            ColumnRule("bank_id", "str", allowed=VALID_BANKS),
             ColumnRule("local_ts", "ts"),
-            ColumnRule("stack_diff_pressure_bar", "float", min_val=0.0, max_val=10.0),
+            ColumnRule("bank_load_mw", "float", min_val=0.0, max_val=100.0),
             ColumnRule("grid_thd_pct", "float", min_val=0.0, max_val=25.0),
             ColumnRule("ambient_temp_c", "float", min_val=-55.0, max_val=55.0),
             ColumnRule("tag_quality", "str"),
@@ -562,7 +566,7 @@ class SchemaRegistry:
                 "commissioning": "test_status",
                 "aeso_clearing": "feed_status",
                 "dcs_trips": "dcs_status",
-                "historian_pressure": "tag_quality",
+                "bank_dispatch": "tag_quality",
             }[stream_name]
 
             for row in reader:
@@ -674,7 +678,7 @@ class PartitionExporter:
         "commissioning": "test_ts_utc",
         "aeso_clearing": "settlement_ts_utc",
         "dcs_trips": "event_ts_utc",
-        "historian_pressure": "historian_ts_utc",
+        "bank_dispatch": "telemetry_ts_utc",
     }
 
     def export_yearly_partitions(self, output_dir: str) -> Dict[str, Dict[str, Any]]:
@@ -717,7 +721,7 @@ class RollingWindowAnomalyProfiler:
         profile: Dict[str, Any] = {}
         for stream_name, ts_col in (
             ("aeso_clearing", "settlement_ts_utc"),
-            ("historian_pressure", "historian_ts_utc"),
+            ("bank_dispatch", "telemetry_ts_utc"),
             ("dcs_trips", "event_ts_utc"),
             ("commissioning", "test_ts_utc"),
         ):
@@ -803,10 +807,10 @@ class ModbusWindowRealigner:
                     fr.logical_key = f"{fr.payload['test_id']}|{fr.payload['module_id']}"
                 elif stream_name == "aeso_clearing":
                     fr.logical_key = f"HR:{utc_hour:06d}"
-                elif stream_name == "historian_pressure":
-                    fr.logical_key = f"HR:{utc_hour:06d}"
+                elif stream_name == "bank_dispatch":
+                    fr.logical_key = f"HR:{utc_hour:06d}|{fr.payload['bank_id']}"
                 elif stream_name == "dcs_trips":
-                    fr.logical_key = f"{fr.payload['event_id']}|HR:{utc_hour:06d}"
+                    fr.logical_key = f"{fr.payload['event_id']}|{fr.payload['bank_id']}|HR:{utc_hour:06d}"
 
             if stream_name == "commissioning":
                 unit_tok = fr.payload.get("reading_unit", "MW")
@@ -923,9 +927,8 @@ class TelemetryConformationEngine:
                     ts_utc, shifted = self.clock.parse_to_utc(row["local_ts"])
                     hr_raw = SafeNumericParser.parse_int(row["hour_index"])
                     load_z = SafeNumericParser.parse_float(row["load_index_z"])
-                    base_cad = SafeNumericParser.parse_float(row["base_pool_cad_mwh"])
-                    rm_mw = SafeNumericParser.parse_float(row["reserve_margin_mw"])
-                    sp_raw = SafeNumericParser.parse_float(row["ffr_spread_cad_mwh"])
+                    s_comp = SafeNumericParser.parse_float(row["competing_ffr_supply_mw"])
+                    p_ffr = SafeNumericParser.parse_float(row["ffr_clearing_cad_mwh"])
                     seq = SafeNumericParser.parse_int(row["gateway_seq"])
                 except ValueError:
                     met.malformed_rows_dropped += 1
@@ -939,9 +942,8 @@ class TelemetryConformationEngine:
                     "settlement_id": row["settlement_id"].strip(),
                     "wind_tranche": row["wind_tranche"].strip(),
                     "load_index_z": load_z,
-                    "base_pool_cad_mwh": base_cad,
-                    "reserve_margin_mw": rm_mw,
-                    "ffr_spread_cad_mwh": sp_raw,
+                    "competing_ffr_supply_mw": s_comp,
+                    "ffr_clearing_cad_mwh": p_ffr,
                 }
                 frames.append(
                     RawFrame(
@@ -980,6 +982,9 @@ class TelemetryConformationEngine:
                     continue
                 try:
                     ts_utc, shifted = self.clock.parse_to_utc(row["event_ts_local"])
+                    bank_id = row["bank_id"].strip()
+                    if bank_id not in VALID_BANKS:
+                        raise ValueError(f"Unknown bank_id: {bank_id}")
                     curt = SafeNumericParser.parse_float(row["curtailment_mwh"])
                     dur = SafeNumericParser.parse_float(row["duration_min"])
                     thd = SafeNumericParser.parse_float(row["grid_thd_pct"])
@@ -996,6 +1001,7 @@ class TelemetryConformationEngine:
                 mst_hour = self.clock.wall_clock_mst_hour_index(local_key)
                 payload = {
                     "event_id": row["event_id"].strip(),
+                    "bank_id": bank_id,
                     "alarm_code": row["alarm_code"].strip(),
                     "curtailment_mwh": curt,
                     "duration_min": dur,
@@ -1006,8 +1012,8 @@ class TelemetryConformationEngine:
                     RawFrame(
                         stream_name="dcs_trips",
                         row_num=row_num,
-                        raw_key=f"{payload['event_id']}|{local_key}",
-                        logical_key=f"{payload['event_id']}|{local_key}",
+                        raw_key=f"{payload['event_id']}|{bank_id}|{local_key}",
+                        logical_key=f"{payload['event_id']}|{bank_id}|{local_key}",
                         local_ts_raw=row["event_ts_local"].strip(),
                         ts_utc=ts_utc,
                         hour_index=mst_hour,
@@ -1022,7 +1028,7 @@ class TelemetryConformationEngine:
                 )
         return frames
 
-    def _parse_historian_pressure_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
+    def _parse_bank_dispatch_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
         frames: List[RawFrame] = []
         with open(path, "r", encoding="utf-8", newline="") as fh:
             for row_num, row in enumerate(csv.DictReader(fh), start=2):
@@ -1031,39 +1037,43 @@ class TelemetryConformationEngine:
                 batch_lbl = (row.get("export_batch") or "").strip()
                 if st in EXCLUDED_STATUS_TOKENS:
                     met.quarantined_aborts += 1
-                    self.quarantine.record("historian_pressure", row_num, "EXCLUDED_STATUS", row.get("historian_tag_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("bank_dispatch", row_num, "EXCLUDED_STATUS", row.get("telemetry_id", ""), st, -1, batch_lbl)
                     continue
                 if st not in VALID_STATUS_TOKENS:
                     met.malformed_rows_dropped += 1
-                    self.quarantine.record("historian_pressure", row_num, "UNKNOWN_STATUS", row.get("historian_tag_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("bank_dispatch", row_num, "UNKNOWN_STATUS", row.get("telemetry_id", ""), st, -1, batch_lbl)
                     continue
                 try:
                     ts_utc, shifted = self.clock.parse_to_utc(row["local_ts"])
                     hr_raw = SafeNumericParser.parse_int(row["hour_index"])
-                    dp_bar = SafeNumericParser.parse_float(row["stack_diff_pressure_bar"])
+                    bank_id = row["bank_id"].strip()
+                    if bank_id not in VALID_BANKS:
+                        raise ValueError(f"Unknown bank_id: {bank_id}")
+                    load_mw = SafeNumericParser.parse_float(row["bank_load_mw"])
                     thd = SafeNumericParser.parse_float(row["grid_thd_pct"])
                     amb = SafeNumericParser.parse_float(row["ambient_temp_c"])
                     seq = SafeNumericParser.parse_int(row["gateway_seq"])
                 except ValueError:
                     met.malformed_rows_dropped += 1
-                    self.quarantine.record("historian_pressure", row_num, "PARSE_ERROR", row.get("historian_tag_id", ""), st, -1, batch_lbl)
+                    self.quarantine.record("bank_dispatch", row_num, "PARSE_ERROR", row.get("telemetry_id", ""), st, -1, batch_lbl)
                     continue
 
                 if shifted:
                     met.dst_offset_resolutions += 1
                 local_key = self.clock.strip_local_key(row["local_ts"])
                 payload = {
-                    "historian_tag_id": row["historian_tag_id"].strip(),
-                    "stack_diff_pressure_bar": dp_bar,
+                    "telemetry_id": row["telemetry_id"].strip(),
+                    "bank_id": bank_id,
+                    "bank_load_mw": load_mw,
                     "grid_thd_pct": thd,
                     "ambient_temp_c": amb,
                 }
                 frames.append(
                     RawFrame(
-                        stream_name="historian_pressure",
+                        stream_name="bank_dispatch",
                         row_num=row_num,
-                        raw_key=f"LOC:{local_key}",
-                        logical_key=f"LOC:{local_key}",
+                        raw_key=f"LOC:{local_key}|{bank_id}",
+                        logical_key=f"LOC:{local_key}|{bank_id}",
                         local_ts_raw=row["local_ts"].strip(),
                         ts_utc=ts_utc,
                         hour_index=hr_raw,
@@ -1097,7 +1107,7 @@ class TelemetryConformationEngine:
             if fr.seq_unwrapped:
                 met.seq_wrap_unwraps += 1
 
-            if stream_name in ("aeso_clearing", "historian_pressure"):
+            if stream_name in ("aeso_clearing", "bank_dispatch"):
                 if high_watermark > 60000 and fr.unwrapped_seq < (high_watermark - 45000):
                     met.stale_sequence_frames_ignored += 1
                     self.quarantine.record(
@@ -1167,14 +1177,14 @@ class TelemetryConformationEngine:
                         ts_iso,
                         p["wind_tranche"],
                         f"{p['load_index_z']:.5f}",
-                        f"{p['base_pool_cad_mwh']:.4f}",
-                        f"{p['reserve_margin_mw']:.3f}",
-                        f"{p['ffr_spread_cad_mwh']:.4f}",
+                        f"{p['competing_ffr_supply_mw']:.3f}",
+                        f"{p['ffr_clearing_cad_mwh']:.4f}",
                         fr.gateway_seq,
                     ])
                 elif stream_name == "dcs_trips":
                     writer.writerow([
                         p["event_id"],
+                        p["bank_id"],
                         fr.hour_index,
                         ts_iso,
                         p["alarm_code"],
@@ -1184,12 +1194,13 @@ class TelemetryConformationEngine:
                         f"{p['ambient_temp_c']:.2f}",
                         fr.gateway_seq,
                     ])
-                elif stream_name == "historian_pressure":
+                elif stream_name == "bank_dispatch":
                     writer.writerow([
-                        p["historian_tag_id"],
+                        p["telemetry_id"],
                         fr.hour_index,
+                        p["bank_id"],
                         ts_iso,
-                        f"{p['stack_diff_pressure_bar']:.4f}",
+                        f"{p['bank_load_mw']:.2f}",
                         f"{p['grid_thd_pct']:.3f}",
                         f"{p['ambient_temp_c']:.2f}",
                         fr.gateway_seq,
@@ -1209,7 +1220,7 @@ class TelemetryConformationEngine:
             "commissioning": self._parse_commissioning_rows,
             "aeso_clearing": self._parse_aeso_clearing_rows,
             "dcs_trips": self._parse_dcs_trips_rows,
-            "historian_pressure": self._parse_historian_pressure_rows,
+            "bank_dispatch": self._parse_bank_dispatch_rows,
         }
         for stream_name, parse_fn in parsers.items():
             raw_path = self._raw_path(stream_name)
@@ -1236,12 +1247,13 @@ class StreamContinuityAuditor:
 
     def audit_continuity(self) -> Dict[str, Any]:
         aeso = self._load("aeso_clearing")
-        hist = self._load("historian_pressure")
+        disp = self._load("bank_dispatch")
         trips = self._load("dcs_trips")
 
         aeso_hrs = {int(r["hour_index"]) for r in aeso}
-        hist_hrs = {int(r["hour_index"]) for r in hist}
-        expected = set(range(HOURS_IN_ARCHIVE))
+        disp_keys = {(int(r["hour_index"]), r["bank_id"]) for r in disp}
+        expected_hrs = set(range(HOURS_IN_ARCHIVE))
+        expected_disp = {(h, b) for h in range(HOURS_IN_ARCHIVE) for b in VALID_BANKS}
 
         dcs_clock_ok = 0
         for r in trips:
@@ -1251,10 +1263,10 @@ class StreamContinuityAuditor:
                 dcs_clock_ok += 1
 
         return {
-            "aeso_missing_hours": len(expected - aeso_hrs),
-            "historian_missing_hours": len(expected - hist_hrs),
+            "aeso_missing_hours": len(expected_hrs - aeso_hrs),
+            "dispatch_missing_bank_hours": len(expected_disp - disp_keys),
             "aeso_duplicate_hours": len(aeso) - len(aeso_hrs),
-            "historian_duplicate_hours": len(hist) - len(hist_hrs),
+            "dispatch_duplicate_bank_hours": len(disp) - len(disp_keys),
             "dcs_trip_rows": len(trips),
             "dcs_utc_hour_consistent": dcs_clock_ok,
         }
@@ -1316,11 +1328,11 @@ class StagingVerifier:
 
         findings.append(
             VerificationFinding(
-                check_id="V04_HIST_HOURLY_CONTINUITY",
-                stream_name="historian_pressure",
-                passed=cont["historian_missing_hours"] == 0 and cont["historian_duplicate_hours"] == 0,
-                detail="Continuous 26,280-hour UTC Process Historian pressure spine",
-                observed=f"missing={cont['historian_missing_hours']}, dup={cont['historian_duplicate_hours']}",
+                check_id="V04_DISPATCH_BANK_HOUR_CONTINUITY",
+                stream_name="bank_dispatch",
+                passed=cont["dispatch_missing_bank_hours"] == 0 and cont["dispatch_duplicate_bank_hours"] == 0,
+                detail="Continuous 78,840 bank-hour UTC dispatch spine across all three banks",
+                observed=f"missing={cont['dispatch_missing_bank_hours']}, dup={cont['dispatch_duplicate_bank_hours']}",
                 expected="missing=0, dup=0",
             )
         )
@@ -1427,13 +1439,13 @@ def summarize_stream_distributions(output_dir: str) -> Dict[str, Dict[str, float
     if os.path.isfile(aeso_path):
         with open(aeso_path, "r", encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
-        sp_vals = [float(r["ffr_spread_cad_mwh"]) for r in rows]
-        rm_vals = [float(r["reserve_margin_mw"]) for r in rows]
+        p_vals = [float(r["ffr_clearing_cad_mwh"]) for r in rows]
+        s_vals = [float(r["competing_ffr_supply_mw"]) for r in rows]
         summary["aeso_clearing"] = {
             "rows": float(len(rows)),
-            "min_spread_cad": min(sp_vals) if sp_vals else 0.0,
-            "max_spread_cad": max(sp_vals) if sp_vals else 0.0,
-            "median_reserve_mw": statistics.median(rm_vals) if rm_vals else 0.0,
+            "min_clearing_cad": min(p_vals) if p_vals else 0.0,
+            "max_clearing_cad": max(p_vals) if p_vals else 0.0,
+            "median_supply_mw": statistics.median(s_vals) if s_vals else 0.0,
         }
 
     trips_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["dcs_trips"])
@@ -1447,15 +1459,15 @@ def summarize_stream_distributions(output_dir: str) -> Dict[str, Dict[str, float
             "max_curtailment_mwh": max(curt_vals) if curt_vals else 0.0,
         }
 
-    hist_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["historian_pressure"])
-    if os.path.isfile(hist_path):
-        with open(hist_path, "r", encoding="utf-8", newline="") as fh:
+    disp_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["bank_dispatch"])
+    if os.path.isfile(disp_path):
+        with open(disp_path, "r", encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
-        p_vals = [float(r["stack_diff_pressure_bar"]) for r in rows]
-        summary["historian_pressure"] = {
+        l_vals = [float(r["bank_load_mw"]) for r in rows]
+        summary["bank_dispatch"] = {
             "rows": float(len(rows)),
-            "min_pressure_bar": min(p_vals) if p_vals else 0.0,
-            "max_pressure_bar": max(p_vals) if p_vals else 0.0,
+            "min_bank_load_mw": min(l_vals) if l_vals else 0.0,
+            "max_bank_load_mw": max(l_vals) if l_vals else 0.0,
         }
 
     return summary
@@ -1516,7 +1528,7 @@ class StreamDiffComparator:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Bow Valley Hydrogen & Storage Corp. 2025-2027 SCADA & Market Staging ETL"
+        description="Bow Valley Hydrogen and Storage Corp. 2025-2027 SCADA and Market Staging ETL"
     )
     parser.add_argument(
         "--input-dir",

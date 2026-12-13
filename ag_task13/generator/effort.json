@@ -10,60 +10,60 @@
       "share": 25.0
     },
     "3": {
-      "title": "State-dependent forced curtailment risk envelope (trips per thousand hours and MWh/yr)",
+      "title": "Simultaneous 3-bank forced curtailment exposure (MWh/yr)",
       "share": 25.0
     }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2025-2027 commissioning, AESO clearing, DCS trip, and Process Historian staging tables",
+      "name": "Conformed 2025-2027 commissioning, AESO clearing, DCS bank trips, and 3-bank dispatch staging tables",
       "graded_as": "Instruction following",
       "figure": "R1_staged_rows",
       "depends": [],
       "independent": "raw historical CSV exports",
       "golden": {
-        "commissioning": 960,
+        "commissioning": 6720,
         "aeso_clearing": 26280,
-        "dcs_trips": 578,
-        "historian_pressure": 26280
+        "dcs_trips": 1329,
+        "bank_dispatch": 78840
       },
       "bands": {
         "commissioning": [
-          960,
-          960
+          6720,
+          6720
         ],
         "aeso_clearing": [
           26280,
           26280
         ],
         "dcs_trips": [
-          578,
-          578
+          1329,
+          1329
         ],
-        "historian_pressure": [
-          26280,
-          26280
+        "bank_dispatch": [
+          78840,
+          78840
         ]
       },
       "passes": {
         "quick": {
-          "commissioning": 1213,
-          "aeso_clearing": 28546,
-          "dcs_trips": 723,
-          "historian_pressure": 28244
+          "commissioning": 7859,
+          "aeso_clearing": 28597,
+          "dcs_trips": 1602,
+          "bank_dispatch": 82649
         },
         "careful": {
-          "commissioning": 960,
+          "commissioning": 6720,
           "aeso_clearing": 26280,
-          "dcs_trips": 578,
-          "historian_pressure": 26280
+          "dcs_trips": 1329,
+          "bank_dispatch": 78840
         },
         "thorough": {
-          "commissioning": 960,
+          "commissioning": 6720,
           "aeso_clearing": 26280,
-          "dcs_trips": 578,
-          "historian_pressure": 26280
+          "dcs_trips": 1329,
+          "bank_dispatch": 78840
         }
       }
     },
@@ -81,139 +81,139 @@
         "L143"
       ],
       "golden": {
-        "Bank_A": 36.7,
-        "Bank_B": 35.34,
-        "Facility_Ceff": 126.17
+        "Bank_A": 47.58,
+        "Bank_B": 48.42,
+        "Facility_Ceff": 121.19
       },
       "bands": {
         "Bank_A": [
-          35.42,
-          37.99
+          45.92,
+          49.25
         ],
         "Bank_B": [
-          34.1,
-          36.57
+          46.73,
+          50.12
         ],
         "Facility_Ceff": [
-          121.75,
-          130.58
+          116.95,
+          125.43
         ]
       },
       "passes": {
         "quick": {
-          "Bank_A": 47.6,
-          "Bank_B": 47.09,
-          "Facility_Ceff": 148.71
+          "Bank_A": 33.04,
+          "Bank_B": 33.33,
+          "Facility_Ceff": 91.54
         },
         "careful": {
-          "Bank_A": 48.78,
-          "Bank_B": 48.36,
-          "Facility_Ceff": 151.27
+          "Bank_A": 33.36,
+          "Bank_B": 33.66,
+          "Facility_Ceff": 92.2
         },
         "thorough": {
-          "Bank_A": 36.7,
-          "Bank_B": 35.34,
-          "Facility_Ceff": 126.17
+          "Bank_A": 47.58,
+          "Bank_B": 48.42,
+          "Facility_Ceff": 121.19
         }
       }
     },
     {
       "id": "R3",
-      "name": "Projected 2028 AESO wind-tranche clearing spreads and annual net margin R_net (CAD k/MW-yr)",
+      "name": "Projected 2028 Low-Wind and Moderate-Wind clearing prices and annual net margin R_net (CAD k/MW-yr)",
       "graded_as": "Ask 2",
       "step": "2",
       "figure": "R3_clearing_margin",
       "depends": [
         "R1"
       ],
-      "independent": "staged_aeso_clearing.csv and aeso_2028_wind_reserve_outlook.csv",
+      "independent": "staged_aeso_clearing.csv, aeso_intertie_maintenance_2025_2027.csv, and aeso_2028_wind_reserve_outlook.csv",
       "precedent": [
-        "L142"
+        "L147"
       ],
       "golden": {
-        "Low_Wind_CAD_MWh": 157.0,
-        "Moderate_Wind_CAD_MWh": 106.2,
-        "R_net_CAD_k_MWyr": 479.6
+        "Low_Wind_CAD_MWh": 195.4,
+        "Moderate_Wind_CAD_MWh": 156.4,
+        "R_net_CAD_k_MWyr": 1381.7
       },
       "bands": {
         "Low_Wind_CAD_MWh": [
-          151.5,
-          162.4
+          188.3,
+          202.6
         ],
         "Moderate_Wind_CAD_MWh": [
-          102.5,
-          109.9
+          150.9,
+          161.9
         ],
         "R_net_CAD_k_MWyr": [
-          462.8,
-          496.3
+          1333.3,
+          1430.0
         ]
       },
       "passes": {
         "quick": {
-          "Low_Wind_CAD_MWh": 66.6,
-          "Moderate_Wind_CAD_MWh": 66.6,
-          "R_net_CAD_k_MWyr": 291.6
+          "Low_Wind_CAD_MWh": 319.4,
+          "Moderate_Wind_CAD_MWh": 279.3,
+          "R_net_CAD_k_MWyr": 2463.3
         },
         "careful": {
-          "Low_Wind_CAD_MWh": 199.1,
-          "Moderate_Wind_CAD_MWh": 80.6,
-          "R_net_CAD_k_MWyr": 287.7
+          "Low_Wind_CAD_MWh": 291.8,
+          "Moderate_Wind_CAD_MWh": 252.0,
+          "R_net_CAD_k_MWyr": 2222.9
         },
         "thorough": {
-          "Low_Wind_CAD_MWh": 157.0,
-          "Moderate_Wind_CAD_MWh": 106.2,
-          "R_net_CAD_k_MWyr": 479.6
+          "Low_Wind_CAD_MWh": 195.4,
+          "Moderate_Wind_CAD_MWh": 156.4,
+          "R_net_CAD_k_MWyr": 1381.7
         }
       }
     },
     {
       "id": "R4",
-      "name": "Grid-harmonic trip rate, high-pressure purge trip rate, and 120 MW standby curtailment exposure",
+      "name": "Simultaneous 3-bank forced curtailment exposure at T080, T100, and T120 (MWh/yr)",
       "graded_as": "Ask 3",
       "step": "3",
       "figure": "R4_curtailment_risk",
       "depends": [
         "R1"
       ],
-      "independent": "staged_dcs_trips.csv and staged_historian_pressure.csv",
+      "independent": "staged_dcs_trips.csv and staged_bank_dispatch.csv",
       "precedent": [
-        "L137"
+        "L118"
       ],
       "golden": {
-        "lam_G_per_1000hr": 9.09,
-        "lam_P_per_1000hr": 100.12,
-        "E_trip_120_MWh_yr": 28764.0
+        "E_trip_080_MWh_yr": 40893.0,
+        "E_trip_100_MWh_yr": 62955.0,
+        "E_trip_120_MWh_yr": 89880.0
       },
       "bands": {
-        "lam_G_per_1000hr": [
-          8.77,
-          9.4
+        "E_trip_080_MWh_yr": [
+          39400.0,
+          42400.0
         ],
-        "lam_P_per_1000hr": [
-          96.62,
-          103.63
+        "E_trip_100_MWh_yr": [
+          58500.0,
+          65500.0
         ],
         "E_trip_120_MWh_yr": [
-          27757.0,
-          29771.0
+          79500.0,
+          93500.0
         ]
       },
       "passes": {
         "quick": {
-          "lam_G_per_1000hr": 21.99,
-          "lam_P_per_1000hr": 0.0,
-          "E_trip_120_MWh_yr": 7460.0
+          "E_trip_080_MWh_yr": 20284.0,
+          "E_trip_100_MWh_yr": 20284.0,
+          "E_trip_120_MWh_yr": 20284.0
         },
         "careful": {
-          "lam_G_per_1000hr": 21.99,
-          "lam_P_per_1000hr": 0.0,
-          "E_trip_120_MWh_yr": 7460.0
+          "E_trip_080_MWh_yr": 27650.0,
+          "E_trip_100_MWh_yr": 30621.0,
+          "E_trip_120_MWh_yr": 34636.0
         },
         "thorough": {
-          "lam_G_per_1000hr": 9.09,
-          "lam_P_per_1000hr": 100.12,
-          "E_trip_120_MWh_yr": 28764.0
+          "E_trip_080_MWh_yr": 40893.0,
+          "E_trip_100_MWh_yr": 62955.0,
+          "E_trip_120_MWh_yr": 89880.0
         }
       }
     },
@@ -229,17 +229,17 @@
       ],
       "independent": "",
       "precedent": [
-        "L147"
+        "L63"
       ],
       "golden": [
         "T100"
       ],
       "passes": {
         "quick": [
-          "T140"
+          "T080"
         ],
         "careful": [
-          "T140"
+          "T080"
         ],
         "thorough": [
           "T100"
@@ -255,7 +255,7 @@
   },
   "routes": [
     {
-      "name": "Golden (structural forward anchoring + additive CAD crossing + Process Historian purge separation)",
+      "name": "Golden (structural forward anchoring + 2SLS HVDC intertie IV + joint 3-bank bilinear coupling)",
       "answer": [
         "T100"
       ],
@@ -264,29 +264,29 @@
     {
       "name": "Hurried face-value / pooled historical",
       "answer": [
-        "T140"
+        "T080"
       ]
     },
     {
-      "name": "Rigorous pilot inverse OLS + log-price crossing + SCADA-only THD GLM",
-      "answer": [
-        "T140"
-      ]
-    },
-    {
-      "name": "Drop Step 1 anchoring only",
-      "answer": [
-        "T140"
-      ]
-    },
-    {
-      "name": "Drop Step 2 additive crossing only",
+      "name": "Rigorous pilot inverse OLS + standard OLS supply + per-bank own-load spline",
       "answer": [
         "T080"
       ]
     },
     {
-      "name": "Drop Step 3 purge state separation only",
+      "name": "Drop Step 1 anchoring only",
+      "answer": [
+        "T080"
+      ]
+    },
+    {
+      "name": "Drop Step 2 supply IV only",
+      "answer": [
+        "T120"
+      ]
+    },
+    {
+      "name": "Drop Step 3 cross-bank coupling only",
       "answer": [
         "T120"
       ]
@@ -314,19 +314,25 @@
         ]
       },
       {
-        "name": "Per-tranche additive crossing OLS (S2)",
+        "name": "Three-corridor 2SLS (S2)",
         "answer": [
           "T100"
         ]
       },
       {
-        "name": "Huber IRLS additive crossing (S2)",
+        "name": "Huber-weighted 2SLS (S2)",
         "answer": [
           "T100"
         ]
       },
       {
-        "name": "Duration-mixture purge split >32 min (S3)",
+        "name": "Identity-link Poisson IRLS joint bank-pair model (S3)",
+        "answer": [
+          "T100"
+        ]
+      },
+      {
+        "name": "Power-law Poisson GLM on log(L_i) and log(L_-i) (S3)",
         "answer": [
           "T100"
         ]
@@ -336,29 +342,35 @@
       {
         "name": "Face-value + pooled historical + pooled DCS",
         "answer": [
-          "T140"
+          "T080"
         ]
       },
       {
-        "name": "Pilot inverse OLS + log crossing + THD GLM",
-        "answer": [
-          "T140"
-        ]
-      },
-      {
-        "name": "Drop S1 anchoring",
-        "answer": [
-          "T140"
-        ]
-      },
-      {
-        "name": "Drop S2 additive crossing",
+        "name": "Pilot inverse OLS + OLS supply + own-load spline",
         "answer": [
           "T080"
         ]
       },
       {
-        "name": "Drop S3 pressure-state purge",
+        "name": "Drop S1 anchoring",
+        "answer": [
+          "T080"
+        ]
+      },
+      {
+        "name": "Drop S2 supply IV",
+        "answer": [
+          "T120"
+        ]
+      },
+      {
+        "name": "Drop S3 cross-bank coupling",
+        "answer": [
+          "T120"
+        ]
+      },
+      {
+        "name": "Plant-aggregate quadratic trip rival",
         "answer": [
           "T120"
         ]
@@ -390,13 +402,13 @@
         ]
       },
       {
-        "input": "Step 3 lam_P +6% upper band",
+        "input": "Step 3 E_trip +3.5% upper band",
         "answer": [
           "T100"
         ]
       },
       {
-        "input": "Step 3 lam_P -6% lower band",
+        "input": "Step 3 E_trip -3.5% lower band",
         "answer": [
           "T100"
         ]
@@ -409,13 +421,13 @@
     ],
     "reflex_route": {
       "answer": [
-        "T140"
+        "T080"
       ]
     },
     "judgments": [
       {
         "id": "J1",
-        "name": "Invert HMI-anchored Bank A/B ramp commissioning via structural forward Bank C EIV slope under legacy prior shift",
+        "name": "Invert HMI-anchored repowered Bank A/B ramp commissioning via structural forward Bank C EIV slope",
         "kind": "stump",
         "step": "1",
         "precedent": [
@@ -423,7 +435,7 @@
         ],
         "dropped": {
           "answer": [
-            "T140"
+            "T080"
           ],
           "results_moved": [
             "R2",
@@ -441,15 +453,15 @@
       },
       {
         "id": "J2",
-        "name": "Project 2028 AESO FFR clearing spreads on additive CAD/MWh scarcity scale across the 450 MW reserve crossing",
+        "name": "Estimate structural AESO FFR supply slope via 2SLS instrumented by scheduled HVDC intertie maintenance derates",
         "kind": "stump",
         "step": "2",
         "precedent": [
-          "L142"
+          "L147"
         ],
         "dropped": {
           "answer": [
-            "T080"
+            "T120"
           ],
           "results_moved": [
             "R3",
@@ -458,7 +470,7 @@
         },
         "alone": {
           "answer": [
-            "T140"
+            "T080"
           ],
           "results_rescued": [
             "R3"
@@ -467,11 +479,11 @@
       },
       {
         "id": "J3",
-        "name": "Separate Process Historian high-pressure electrolyzer purge interlocks from state-invariant DCS grid-harmonic trips",
+        "name": "Model bilinear cross-bank thermal trip coupling across shared 240 kV bus under simultaneous 3-bank Firm FFR dispatch",
         "kind": "stump",
         "step": "3",
         "precedent": [
-          "L137"
+          "L118"
         ],
         "dropped": {
           "answer": [
@@ -504,19 +516,19 @@
   },
   "hints": [
     {
-      "sentence": "Commissioning workbench readings anchor toward pre-populated nominal ratings; invert Bank A and B degradation via Bank C forward EIV regression rather than pilot inverse OLS.",
+      "sentence": "Commissioning workbench readings anchor toward legacy pre-populated nominal ratings; invert repowered Bank A and B uprating via Bank C forward EIV regression rather than pilot inverse OLS.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Below 450 MW system reserve margin, AESO FFR clearing spreads jump additively in CAD/MWh across all baseline price quartiles rather than multiplicatively in log space.",
+      "sentence": "Competing AESO FFR supply responds endogenously to unobserved real-time frequency stress; instrument supply with scheduled multi-day HVDC intertie maintenance derates via 2SLS.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Generic DCS FAST_TRIP_CURTAIL logs mix state-invariant grid trips below 1.50 bar with high-pressure electrolyzer purge trips surging at or above 1.80 bar in Process Historian.",
+      "sentence": "Three power-conversion banks share a 240 kV rectifier bus and cooling manifold so simultaneous sibling-bank load multiplies bank trip rates; fit a joint bank-pair bilinear model.",
       "rescues": [
         "R4"
       ]

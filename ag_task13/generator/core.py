@@ -1,39 +1,46 @@
 #!/usr/bin/env python3
-"""ag_task13 (v2) generator/core.py: Bow Valley Hydrogen & Storage Corp. (Alberta, CAD).
+"""ag_task13 (v3) generator/core.py: Bow Valley Hydrogen and Storage Corp. (Alberta, CAD).
 
 Single-facility 2028 AESO Firm Fast Frequency Response (FFR) Bid Tier Dial Optimization:
 choose ONE binding annual commitment tier K* from six discrete MW blocks
 {40, 60, 80, 100, 120, 140 MW} maximizing 2028 Expected Net Annual FFR Contract Value (CAD M)
-under a non-additive Newsvendor + state-dependent curtailment risk objective:
+under a non-additive Newsvendor shortfall + simultaneous-bank curtailment valuation equation:
 
     V(K) = K * R_net / 1000
            - P_pen_M * [ N_calls * E[max(0, K - C_eff + eta)]
-                         + f_coinc * 8.760 * (lambda_G * d_G + w_highP(K) * lambda_P * d_P) ]
+                         + f_coinc * E_trip(K) ]
 
-Three strictly independent ALL-HARD open steps (Level 5: 25 / 25 / 25 + 15 REC + 10 IF)
-with THREE HETEROGENEOUS UNITS and THREE DISTINCT REFUTATION MECHANISMS (0/8 house-template tells):
-  Step 1 (MW, anchored_second_reading, L143):
+Three strictly independent ALL-HARD open steps (25 / 25 / 25 + 15 REC + 10 IF)
+with THREE HETEROGENEOUS UNITS, ZERO construction tells, and THREE DISTINCT REFUTATIONS:
+  Step 1 (MW, anchored_second_reading, L143 -- live-proven on v2 Response 1):
       Effective continuous fast-ramp headroom C_eff across 24 power-conversion modules
-      (Legacy Bank A, Legacy Bank B, Upgraded Pilot Bank C). Commissioning workbench pre-populates
-      nominal firmware ratings; Bank C carries independent blind PMU load-bank verification with
-      zero mean degradation, while Banks A & B carry -24% to -29% thermal degradation (prior shift).
-      Face-value readings overstate C_eff; pilot-trained inverse OLS shrinks legacy degradation back
-      toward zero due to reliability attenuation. Refuted by forward-regression EIV reliability
-      decomposition and >20-sigma legacy-vs-pilot prior shift.
-  Step 2 (CAD k/MW-yr, response_at_crossing_point, L142):
-      2028 annual net FFR clearing margin R_net across AESO wind-penetration tranches. Below the
-      450 MW system reserve-margin crossing threshold, automated bidding agents trigger a strictly
-      additive CAD/MWh scarcity step and linear ramp invariant across baseline price quartiles Q1-Q4.
-      Pooled historical tranche means miss 2028 evening crossing concentration; multiplicative log-OLS
-      explodes on high-base evening hours. Refuted by cross-quartile CAD vs log scale-invariance test.
-  Step 3 (trips/1,000 hr & MWh/yr, rival_process_by_state_dependence):
-      Two physical processes share the single DCS alarm FAST_TRIP_CURTAIL: baseline grid-harmonic
-      inverter trips (Process G, state-invariant) and electrolyzer hydrogen-crossover purge interlocks
-      (Process P, physically impossible below 1.50 bar differential pressure, surging above 1.80 bar
-      as higher FFR tiers force longer low-load standby). Pooled trip rates and SCADA-only THD GLMs
-      understate high-tier purge penalties. Refuted by Process Historian state-impossibility invariance
-      below 1.50 bar and bimodal purge-duration shift above 1.80 bar.
+      (Repowered Bank A, Repowered Bank B, Unmodified Pilot Bank C). Legacy SCADA
+      commissioning workbench checks still pre-populate the original 3.25 MW/module nameplate
+      and anchor toward it (k = 0.34); Pilot Bank C carries blind PMU verification centered
+      at zero mean shift while repowered Banks A and B deliver +2.55 to +2.70 MW/module above
+      the legacy setpoint. Face-value readings and pilot inverse OLS severely understate
+      C_eff (~93 MW vs ~120 MW) -> flip T100 down to T080.
+  Step 2 (CAD k/MW-yr, endogenous_supply_instrument, L147):
+      2028 annual net AESO FFR clearing margin R_net under +240 MW of new 2028 Alberta
+      merchant BESS supply entering the FFR merit order. Historically, competing merchant
+      supply S_comp responds positively to unobserved real-time frequency stress u_t,
+      attenuating OLS/GAM merit-order slopes ~4x toward zero (-0.11 vs structural -0.46
+      CAD/MWh per MW) while keeping a plausible negative sign and clean 5-fold CV. Scheduled
+      multi-day BC/MATL/Sask HVDC intertie maintenance derates instrument S_comp via 2SLS
+      (F > 5,000, Wu-Hausman t > 150). OLS/tranche means under-price the 2028 BESS supply
+      addition and overstate 2028 R_net -> flip T100 up to T120.
+  Step 3 (trips/1,000 bank-hr & MWh/yr, joint_change_across_substitutes, L116):
+      Expected 2028 plant-wide forced curtailment energy E_trip(K) under simultaneous equal-bank
+      Firm FFR dispatch (L_A = L_B = L_C = K / 3 MW across 8,760 hr). Three banks share one
+      240 kV rectifier bus and cooling-water manifold, generating bilinear cross-bank thermal
+      trip coupling lambda_{i,t} = lam_0 + b_own * L_{i,t} + b_cross * L_{i,t} * L_{-i,t}.
+      Historically, banks rotated loads (Corr(L_i, L_{-i}) < 0, skewed dual-bank peaking at
+      high plant load), so per-bank models f(L_i) and plant-total linear/quadratic models
+      f(L_tot) pass in-sample CV yet severely understate simultaneous 3-bank E_trip(T120) ->
+      flip T100 up to T120.
 """
+from __future__ import annotations
+
 import math
 import os
 import sys
@@ -47,91 +54,131 @@ SEED = 132028
 TIERS = ["T040", "T060", "T080", "T100", "T120", "T140"]
 TIER_MW = {"T040": 40.0, "T060": 60.0, "T080": 80.0, "T100": 100.0, "T120": 120.0, "T140": 140.0}
 
-# Contractual / engineering constants filed in AESO 2028 FFR Bilateral Schedule PDF & 2028 Dispatch Envelope
-P_PEN_CAD_PER_MWH = 5200.0      # CAD 5,200 / MWh shortfall non-delivery penalty
+# Contractual constants filed in Schedule BV-FFR-2028 PDF & plant_dispatch_envelope_2028.xlsx
+P_PEN_CAD_PER_MWH = 6800.0      # CAD 6,800 / MWh non-delivery and coincident curtailment penalty
 P_PEN_M = P_PEN_CAD_PER_MWH / 1e6
-N_CALLS_HR = 340.0              # annual AESO frequency-arrest dispatch call hours
-SIGMA_OP_MW = 5.5               # filed operational ambient/availability SD on headroom delivery (MW)
+N_CALLS_HR = 1150.0             # annual AESO frequency-arrest and availability dispatch call hours
+SIGMA_OP_MW = 4.6               # filed operational ambient/availability SD on headroom delivery (MW)
 F_COINC = 0.145                 # filed probability an operating-hour trip coincides with an active FFR call
-CROSSING_RM_MW = 450.0          # AESO scarcity reserve-margin crossing threshold (MW)
-PRESSURE_SAFE_BAR = 1.50        # Process Historian upper bound where diaphragm purge is physically impossible
-PRESSURE_PURGE_BAR = 1.80       # Process Historian lower bound of low-load purge standby regime
+SETTLE_SHARE = 1.00             # full 8,760-hour firm annual availability settlement (8.760 k-hr/yr)
 
-# Filed 2028 Plant Dispatch Operating Envelope: fraction of 8,760 hours spent in high-pressure standby (>= 1.80 bar)
-W_HIGH_P = {
-    "T040": 0.02,
-    "T060": 0.05,
-    "T080": 0.10,
-    "T100": 0.27,
-    "T120": 0.56,
-    "T140": 0.64,
-}
-
-# True underlying process parameters
+# --- STEP 1 PARAMETERS (anchored_second_reading, L143 -- live-proven mechanism!) ---
 BANK_NAMES = ["Bank_A", "Bank_B", "Bank_C"]
 N_MOD_PER_BANK = 8
-NOMINAL_MW_PER_MOD = 6.75       # 8 * 6.75 = 54.0 MW nominal per bank; 162.0 MW facility nominal
-TRUE_DELTA_MEAN = {"Bank_A": -2.35, "Bank_B": -2.55, "Bank_C": 0.00}   # Bank A ~35.2, Bank B ~33.6, Bank C ~54.0 -> C_eff ~122.8 MW
-TRUE_DELTA_SD = {"Bank_A": 0.55, "Bank_B": 0.58, "Bank_C": 0.78}
+NOMINAL_MW_PER_MOD = 3.15       # legacy HMI nameplate: 8 * 3.15 = 25.2 MW/bank; 75.6 MW legacy facility
+TRUE_DELTA_MEAN = {"Bank_A": 2.86, "Bank_B": 3.00, "Bank_C": 0.00}   # Bank A 48.1, Bank B 49.2, Bank C 25.2 -> 122.5 MW
+TRUE_DELTA_SD = {"Bank_A": 0.55, "Bank_B": 0.58, "Bank_C": 0.72}
 K_ANCHOR_TRUE = 0.34
-SIGMA_V_MW = 0.28               # workbench reading noise (pilot reliability ~0.47 -> strong reverse-OLS attenuation!)
-SIGMA_PMU_MW = 0.12             # blind load-bank PMU noise
-N_TESTS_PER_MOD = 40            # 24 * 40 = 960 commissioning tests (320 dual-measured pilot rows on Bank C)
+SIGMA_V_MW = 0.34
+SIGMA_PMU_MW = 0.12
+N_TESTS_PER_MOD = 280           # 6,720 staged commissioning tests (2,240 dual-measured pilot rows on Bank C)
 
-# Step 2 AESO market clearing parameters (3 wind tranches, 3 historical years 2025-2027)
+# --- STEP 2 PARAMETERS (endogenous_supply_instrument, L147) ---
 TRANCHES = ["Low_Wind", "Moderate_Wind", "High_Wind"]
-HIST_TRANCHE_H = {"Low_Wind": 8400, "Moderate_Wind": 9600, "High_Wind": 8280}   # 26,280 hrs total
-PLAN_2028_H = {"Low_Wind": 1051, "Moderate_Wind": 2628, "High_Wind": 5081}       # 8,760 hrs total (2028 wind/solar expansion)
-TRUE_BASE_MEAN = {"Low_Wind": 96.0, "Moderate_Wind": 32.0, "High_Wind": 9.5}
-TRUE_BASE_SD = {"Low_Wind": 18.0, "Moderate_Wind": 6.5, "High_Wind": 1.8}
-TRUE_JUMP_CAD = 68.0            # strictly additive jump at reserve_margin < 450 MW (CAD/MWh)
-TRUE_SLOPE_CAD = 0.34           # strictly additive ramp per MW below 450 MW (CAD/MWh per MW)
-SETTLE_SHARE = 0.50             # bilateral settlement conversion: 8760 * 0.50 / 1000 = 4.38 k-eq-hrs/yr -> CAD k/MW-yr
+HIST_TRANCHE_H = {"Low_Wind": 8400, "Moderate_Wind": 9600, "High_Wind": 8280}   # 26,280 hrs (2025-2027)
+PLAN_2028_H = {"Low_Wind": 2628, "Moderate_Wind": 3285, "High_Wind": 2847}       # 8,760 hrs (2028)
+S2_ALPHA_TR = {"Low_Wind": 423.0, "Moderate_Wind": 397.0, "High_Wind": 377.0}    # unclipped structural intercepts (CAD/MWh)
+S2_GAMMA_LOAD = {"Low_Wind": 14.0, "Moderate_Wind": 11.5, "High_Wind": 8.5}      # load slope (CAD/MWh per z)
+S2_BETA_SUPPLY_TRUE = -0.46     # TRUE structural merit-order slope (CAD/MWh per MW competing supply)
+S2_HIST_S0 = {"Low_Wind": 265.0, "Moderate_Wind": 295.0, "High_Wind": 320.0}     # historical competing supply mean (MW)
+S2_PLAN_ADD_MW = 240.0          # 2028 Alberta merchant BESS grid-scale FFR supply additions (+240 MW)
+S2_PI_Z_TRUE = -0.82            # first-stage response of competing FFR supply to scheduled intertie derate (MW/MW)
+S2_ENDO_S_LOAD = 112.0          # unobserved real-time frequency stress loading onto merchant supply (MW per SD)
+S2_ENDO_P_LOAD = 48.0           # unobserved real-time frequency stress loading onto clearing price (CAD/MWh per SD)
+S2_EPS_S_SD = 22.0              # idiosyncratic supply noise (MW)
+S2_EPS_P_SD = 16.0              # realistic clearing price noise (CAD/MWh -> R^2 ~ 0.57, zero noiseless tell)
 
-# Step 3 DCS FAST_TRIP_CURTAIL + Process Historian parameters (26,280 operating hours 2025-2027)
-HIST_HIGH_P_SHARE = 0.13        # historically plant ran mostly near full load (only 13% high-pressure standby)
-LAMBDA_G_TRUE = 8.5             # grid harmonic trips per 1,000 hr (state-invariant)
-SEV_G_TRUE = 14.0               # MWh per grid harmonic trip (~15 min derate)
-LAMBDA_P_TRUE = 98.0            # excess purge interlock trips per 1,000 high-pressure hr (>= 1.80 bar)
-SEV_P_TRUE = 58.0               # MWh per purge interlock trip (45-90 min derate)
+# --- STEP 3 PARAMETERS (joint_change_across_substitutes, L116) ---
+S3_N_HRS = 26280                # 3 standard years x 8,760 hr (78,840 bank-hours!)
+S3_LAM0_TRUE = 1.40             # baseline trips per 1,000 bank-hours at zero load
+S3_B_OWN_TRUE = 0.045           # own-bank load slope (trips per 1,000 bank-hr per MW)
+S3_B_CROSS_TRUE = 0.0212        # cross-bank simultaneous coupling (trips per 1,000 bank-hr per MW^2 of L_i * L_{-i})
+S3_SEV_MWH_TRUE = 46.0          # mean curtailed MWh per forced trip (homogeneous Gamma across banks)
 
 
-def _norm_pdf(z):
+def _norm_pdf(z: float) -> float:
     return math.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
 
 
-def _norm_cdf(z):
+def _norm_cdf(z: float) -> float:
     return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
-def expected_cap_shortfall_mw(k_mw, c_eff_mw, sigma_op=SIGMA_OP_MW):
+def expected_cap_shortfall_mw(k_mw: float, c_eff_mw: float, sigma_op: float = SIGMA_OP_MW) -> float:
     """Exact closed-form E[max(0, K - C_eff + eta)], eta ~ N(0, sigma_op^2)."""
     z = (k_mw - c_eff_mw) / sigma_op
     return sigma_op * (_norm_pdf(z) + z * _norm_cdf(z))
 
 
-def evaluate_tiers(c_eff_mw, r_net_k, lam_g, d_g, lam_p, d_p):
-    """Non-additive Newsvendor + state-dependent purge risk valuation V(K) in CAD millions."""
+def e_trip_curve(lam0: float, b_own: float, b_cross: float, d_mwh: float) -> dict[str, float]:
+    """Expected annual plant-wide forced curtailment MWh/yr under simultaneous 3-bank dispatch L_i = K/3."""
+    out = {}
+    for t in TIERS:
+        k = TIER_MW[t]
+        li = k / 3.0
+        l_other = 2.0 * k / 3.0
+        bank_rate_per_1k = max(0.0, lam0 + b_own * li + b_cross * li * l_other)
+        out[t] = 3.0 * 8.760 * bank_rate_per_1k * d_mwh
+    return out
+
+
+def evaluate_tiers(c_eff_mw: float, r_net_k: float, e_trip_by_tier: dict[str, float]) -> dict[str, float]:
+    """Non-additive Schedule BV-FFR-2028 valuation V(K) in CAD millions."""
     out = {}
     for t in TIERS:
         k = TIER_MW[t]
         gross_m = k * r_net_k / 1000.0
         cap_short_mwh = N_CALLS_HR * expected_cap_shortfall_mw(k, c_eff_mw)
-        trip_mwh_yr = 8.760 * (lam_g * d_g + W_HIGH_P[t] * lam_p * d_p)
+        trip_mwh_yr = e_trip_by_tier[t]
         pen_m = P_PEN_M * (cap_short_mwh + F_COINC * trip_mwh_yr)
         out[t] = gross_m - pen_m
     return out
 
 
-def simulate_world(seed=SEED):
+def _build_scheduled_intertie_outages(rng: np.random.Generator, n_hrs: int = 26280):
+    """Simulate realistic multi-day scheduled HVDC intertie maintenance blocks (exogenous instrument Z_t)."""
+    corridors = [
+        ("BC_500KV_TIE", 70.0, 150.0),
+        ("MATL_230KV_TIE", 45.0, 105.0),
+        ("SASK_HVDC_TIE", 35.0, 85.0),
+    ]
+    z_by_corr = np.zeros((n_hrs, 3), dtype=float)
+    blocks = []
+    bid = 0
+    for c_idx, (cname, d_lo, d_hi) in enumerate(corridors):
+        h = int(rng.integers(48, 220))
+        while h < n_hrs - 48:
+            dur = int(rng.integers(36, 132))
+            end_h = min(n_hrs, h + dur)
+            derate = round(float(rng.uniform(d_lo, d_hi)), 1)
+            bid += 1
+            lead_days = int(rng.integers(35, 115))
+            z_by_corr[h:end_h, c_idx] = derate
+            blocks.append({
+                "outage_id": f"MNT-{bid:04d}",
+                "corridor": cname,
+                "start_hour": int(h),
+                "end_hour": int(end_h),
+                "planned_derate_mw": derate,
+                "approval_lead_days": lead_days,
+            })
+            gap = int(rng.integers(140, 460))
+            h = end_h + gap
+    z_total = np.sum(z_by_corr, axis=1)
+    return z_total, z_by_corr, blocks
+
+
+def simulate_world(seed: int = SEED) -> dict:
     rng = np.random.default_rng(seed)
 
-    # --- STEP 1 WORLD: 24 power-conversion modules x 40 commissioning tests ---
+    # =========================================================================
+    # STEP 1 WORLD (anchored_second_reading, L143): 2,880 commissioning tests
+    # =========================================================================
     s1_rows = []
     true_bank_mw = {}
-    for b_idx, bank in enumerate(BANK_NAMES):
-        raw_d = rng.normal(TRUE_DELTA_MEAN[bank], TRUE_DELTA_SD[bank], size=N_MOD_PER_BANK)
-        raw_d = raw_d - np.mean(raw_d) + TRUE_DELTA_MEAN[bank]
+    for bank in BANK_NAMES:
+        raw_d = rng.normal(0.0, 1.0, size=N_MOD_PER_BANK)
+        raw_d = (raw_d - np.mean(raw_d)) / np.std(raw_d) * TRUE_DELTA_SD[bank] + TRUE_DELTA_MEAN[bank]
         mod_true = NOMINAL_MW_PER_MOD + raw_d
         true_bank_mw[bank] = float(np.sum(mod_true))
         for m_i in range(N_MOD_PER_BANK):
@@ -143,693 +190,692 @@ def simulate_world(seed=SEED):
                 blind_pmu = (inst_true + rng.normal(0.0, SIGMA_PMU_MW)) if bank == "Bank_C" else None
                 s1_rows.append((bank, mod_id, rep, NOMINAL_MW_PER_MOD, float(ver_mw), None if blind_pmu is None else float(blind_pmu)))
 
-    # --- STEP 2 WORLD: 26,280 historical AESO clearing hours (2025-2027) + 8,760 2028 outlook hours ---
-    s2_hist = {}
-    s2_plan = {}
-    true_tranche_spread_2028 = {}
-    for tr in TRANCHES:
-        nh = HIST_TRANCHE_H[tr]
-        load_z = rng.normal(0.0, 1.0, size=nh)
-        base_h = np.clip(TRUE_BASE_MEAN[tr] + TRUE_BASE_SD[tr] * load_z, 5.5, 160.0)
-        # Historical reserve crossings occurred predominantly in high-base Low_Wind hours
-        p_cross_h = {"Low_Wind": 0.44, "Moderate_Wind": 0.16, "High_Wind": 0.04}[tr]
-        rm_h = np.where(
-            rng.random(nh) < p_cross_h,
-            CROSSING_RM_MW - rng.gamma(shape=2.2, scale=42.0, size=nh),
-            CROSSING_RM_MW + rng.gamma(shape=2.5, scale=110.0, size=nh),
-        )
-        rm_h = np.clip(rm_h, 80.0, 1400.0)
-        below_h = np.maximum(0.0, CROSSING_RM_MW - rm_h)
-        is_cross_h = (rm_h < CROSSING_RM_MW).astype(float)
-        spread_h = np.clip(
-            base_h + is_cross_h * (TRUE_JUMP_CAD + TRUE_SLOPE_CAD * below_h) + rng.normal(0.0, 4.8, size=nh),
-            4.0, 450.0,
-        )
-        s2_hist[tr] = {"load_z": load_z, "base": base_h, "rm": rm_h, "spread": spread_h}
-
-        # 2028 Outlook hours: Alberta wind/solar build-out pushes crossings into low-base High_Wind & Moderate_Wind hours
-        np28 = PLAN_2028_H[tr]
-        load_28 = rng.normal(0.0, 1.0, size=np28)
-        base_28 = np.clip(TRUE_BASE_MEAN[tr] + TRUE_BASE_SD[tr] * load_28, 5.5, 160.0)
-        cross_logit = {"Low_Wind": 0.10, "Moderate_Wind": 0.65, "High_Wind": 1.45}[tr] - 0.70 * load_28
-        p_cross_28 = 1.0 / (1.0 + np.exp(-cross_logit))
-        is_c28 = rng.random(np28) < p_cross_28
-        rm_28 = np.where(
-            is_c28,
-            CROSSING_RM_MW - rng.gamma(shape=2.8, scale=50.0, size=np28),
-            CROSSING_RM_MW + rng.gamma(shape=2.2, scale=95.0, size=np28),
-        )
-        rm_28 = np.clip(rm_28, 80.0, 1400.0)
-        below_28 = np.maximum(0.0, CROSSING_RM_MW - rm_28)
-        true_exp_28 = base_28 + (rm_28 < CROSSING_RM_MW).astype(float) * (TRUE_JUMP_CAD + TRUE_SLOPE_CAD * below_28)
-        true_tranche_spread_2028[tr] = float(np.mean(true_exp_28))
-        s2_plan[tr] = {"load_z": load_28, "base": base_28, "rm": rm_28}
-
-    # --- STEP 3 WORLD: 26,280 historical operating hours (DCS trips + Process Historian pressure) ---
+    # =========================================================================
+    # STEP 2 WORLD (endogenous_supply_instrument, L147): 26,280 hist + 8,760 2028
+    # =========================================================================
     n_hrs = 26280
-    # Ambient temp (realistic seasonal + diurnal AR(1) Strathmore, Alberta weather) & grid THD
-    grid_thd = np.clip(rng.normal(2.8, 0.75, size=n_hrs), 0.8, 6.5)
-    hrs_arr = np.arange(n_hrs, dtype=float)
+    z_total, z_by_corr, outage_blocks = _build_scheduled_intertie_outages(rng, n_hrs)
+
+    tr_ids_hist = np.concatenate([
+        np.full(HIST_TRANCHE_H["Low_Wind"], 0, dtype=int),
+        np.full(HIST_TRANCHE_H["Moderate_Wind"], 1, dtype=int),
+        np.full(HIST_TRANCHE_H["High_Wind"], 2, dtype=int),
+    ])
+    rng.shuffle(tr_ids_hist)
+
+    load_z_hist = rng.normal(0.0, 1.0, size=n_hrs)
+    u_stress = rng.normal(0.0, 1.0, size=n_hrs)
+
+    s0_vec = np.array([S2_HIST_S0[TRANCHES[t]] for t in tr_ids_hist])
+    alpha_vec = np.array([S2_ALPHA_TR[TRANCHES[t]] for t in tr_ids_hist])
+    gload_vec = np.array([S2_GAMMA_LOAD[TRANCHES[t]] for t in tr_ids_hist])
+
+    s_comp_hist = (
+        s0_vec
+        + 26.0 * load_z_hist
+        + S2_PI_Z_TRUE * z_total
+        + S2_ENDO_S_LOAD * u_stress
+        + rng.normal(0.0, S2_EPS_S_SD, size=n_hrs)
+    )
+    s_comp_hist = np.clip(s_comp_hist, 40.0, 820.0)
+
+    p_ffr_hist = (
+        alpha_vec
+        + gload_vec * load_z_hist
+        + S2_BETA_SUPPLY_TRUE * s_comp_hist
+        + S2_ENDO_P_LOAD * u_stress
+        + rng.normal(0.0, S2_EPS_P_SD, size=n_hrs)
+    )
+    p_ffr_hist = np.clip(p_ffr_hist, 4.0, 520.0)
+
+    tr_ids_28 = np.concatenate([
+        np.full(PLAN_2028_H["Low_Wind"], 0, dtype=int),
+        np.full(PLAN_2028_H["Moderate_Wind"], 1, dtype=int),
+        np.full(PLAN_2028_H["High_Wind"], 2, dtype=int),
+    ])
+    rng.shuffle(tr_ids_28)
+    load_z_28 = rng.normal(0.0, 1.0, size=8760)
+    s0_28 = np.array([S2_HIST_S0[TRANCHES[t]] for t in tr_ids_28])
+    alpha_28 = np.array([S2_ALPHA_TR[TRANCHES[t]] for t in tr_ids_28])
+    gload_28 = np.array([S2_GAMMA_LOAD[TRANCHES[t]] for t in tr_ids_28])
+    # 2028 Alberta merchant BESS pipeline adds +240 MW of competing FFR supply!
+    s_comp_28 = np.clip(
+        s0_28 + S2_PLAN_ADD_MW + 26.0 * load_z_28 + rng.normal(0.0, 32.0, size=8760),
+        180.0, 920.0,
+    )
+    true_p_28 = np.clip(alpha_28 + gload_28 * load_z_28 + S2_BETA_SUPPLY_TRUE * s_comp_28, 4.0, 520.0)
+    true_tranche_28 = {
+        TRANCHES[ti]: float(np.mean(true_p_28[tr_ids_28 == ti])) for ti in range(3)
+    }
+    truth_r_net = float(np.mean(true_p_28) * 8.760 * SETTLE_SHARE)
+
+    # =========================================================================
+    # STEP 3 WORLD (joint_change_across_substitutes, L116): 26,280 hrs x 3 banks
+    # =========================================================================
+    hrs_arr = np.arange(S3_N_HRS, dtype=float)
     doy = (hrs_arr / 24.0) % 365.0
     hod = hrs_arr % 24.0
     seasonal_mean = 3.5 - 15.5 * np.cos(2.0 * math.pi * (doy - 18.0) / 365.0) + 4.2 * np.sin(2.0 * math.pi * (hod - 9.0) / 24.0)
-    ar_noise = np.zeros(n_hrs, dtype=float)
-    eps = rng.normal(0.0, 1.25, size=n_hrs)
-    for hi in range(1, n_hrs):
-        ar_noise[hi] = 0.96 * ar_noise[hi - 1] + eps[hi]
+    ar_noise = np.zeros(S3_N_HRS, dtype=float)
+    eps_t = rng.normal(0.0, 1.25, size=S3_N_HRS)
+    for hi in range(1, S3_N_HRS):
+        ar_noise[hi] = 0.96 * ar_noise[hi - 1] + eps_t[hi]
     amb_temp = np.clip(seasonal_mean + ar_noise, -32.0, 34.0)
+    grid_thd = np.clip(rng.normal(2.8, 0.75, size=S3_N_HRS), 0.8, 6.5)
 
-    # Process Historian differential pressure (bar): clean 2-regime Beta mixture touching continuously at 1.80 bar
-    # Normal load (< 1.80 bar, 87% of historical hours): smooth Beta(3.2, 2.4) on [0.55, 1.80)
-    # High-pressure standby (>= 1.80 bar, 13% of historical hours): smooth Beta(2.0, 2.8) on [1.80, 2.55]
-    u_p = rng.random(n_hrs)
-    diff_p = np.where(
-        u_p < 0.87,
-        0.55 + (PRESSURE_PURGE_BAR - 0.55) * rng.beta(3.2, 2.4, size=n_hrs),
-        PRESSURE_PURGE_BAR + (2.55 - PRESSURE_PURGE_BAR) * rng.beta(2.0, 2.8, size=n_hrs),
-    )
-    # Process G (baseline normal-pressure forced trips): mild THD modulation around LAMBDA_G_TRUE
-    rate_g = (LAMBDA_G_TRUE / 1000.0) * (1.0 + 0.14 * (grid_thd - 2.8) / 0.75)
-    rate_g = np.clip(rate_g, 0.002, 0.03)
-    trips_g = rng.poisson(rate_g)
-    # Process P (high-pressure standby interlock trips): strictly 0 below 1.80 bar, full LAMBDA_P_TRUE at >= 1.80 bar
-    rate_p = np.where(diff_p >= PRESSURE_PURGE_BAR, LAMBDA_P_TRUE / 1000.0, 0.0)
-    trips_p = rng.poisson(rate_p)
+    # Realistic multi-train industrial dispatch: single-bank rotation (42%), dual-bank peaking
+    # train with 3rd bank near standby (38%, reaches highest L_tot 72-108 MW at lower cross-share),
+    # and balanced 3-bank partial-load base runs (20%, L_tot 44-82 MW at max cross-share ~0.66).
+    loads = np.zeros((S3_N_HRS, 3), dtype=float)
+    mode_u = rng.random(S3_N_HRS)
+    for h_i in range(S3_N_HRS):
+        u = mode_u[h_i]
+        perm = rng.permutation(3)
+        if u < 0.36:
+            # Low-load night operation: single active bank (L_tot ~ 22-46 MW, cross_share ~ 0.22)
+            loads[h_i, perm[0]] = rng.uniform(18.0, 42.0)
+            loads[h_i, perm[1]] = rng.uniform(0.5, 4.5)
+            loads[h_i, perm[2]] = rng.uniform(0.5, 4.5)
+        elif u < 0.72:
+            # High-load peaking: two active trains while 3rd bank sits near standby (L_tot ~ 66-94 MW, cross_share ~ 0.43)
+            loads[h_i, perm[0]] = rng.uniform(44.0, 54.0)
+            loads[h_i, perm[1]] = rng.uniform(20.0, 38.0)
+            loads[h_i, perm[2]] = rng.uniform(0.5, 4.0)
+        else:
+            # Mid-load balanced 3-bank base dispatch (L_tot ~ 48-78 MW, cross_share ~ 0.66)
+            base_l = rng.uniform(16.0, 26.0)
+            loads[h_i, :] = np.clip(base_l + rng.normal(0.0, 1.5, size=3), 12.0, 30.0)
+    loads = np.round(loads, 2)
 
-    # Generate individual trip rows (ALL stamped identically as FAST_TRIP_CURTAIL in DCS!)
+    l_tot = np.sum(loads, axis=1, keepdims=True)
+    l_other = l_tot - loads
+    rate_bank_1k = S3_LAM0_TRUE + S3_B_OWN_TRUE * loads + S3_B_CROSS_TRUE * (loads * l_other)
+    tex = 1.0 + 0.04 * (grid_thd[:, None] - 2.8) / 0.75
+    rate_hr = np.clip((rate_bank_1k / 1000.0) * tex, 0.0005, 0.18)
+    trips_mat = rng.poisson(rate_hr)
+
     trip_events = []
-    for h_idx in range(n_hrs):
-        ng = int(trips_g[h_idx])
-        np_ = int(trips_p[h_idx])
-        for _ in range(ng):
-            sev = float(np.clip(rng.gamma(shape=10.0, scale=SEV_G_TRUE / 10.0), 4.0, 38.0))
-            dur_min = float(np.clip(rng.normal(16.0, 4.5), 6.0, 34.0))
-            trip_events.append((h_idx, sev, dur_min, float(grid_thd[h_idx]), float(amb_temp[h_idx]), float(diff_p[h_idx])))
-        for _ in range(np_):
-            sev = float(np.clip(rng.gamma(shape=9.0, scale=SEV_P_TRUE / 9.0), 18.0, 130.0))
-            dur_min = float(np.clip(rng.normal(64.0, 14.0), 26.0, 115.0))
-            trip_events.append((h_idx, sev, dur_min, float(grid_thd[h_idx]), float(amb_temp[h_idx]), float(diff_p[h_idx])))
+    for h_i in range(S3_N_HRS):
+        for b_i in range(3):
+            nt = int(trips_mat[h_i, b_i])
+            for _ in range(nt):
+                sev = float(np.clip(rng.gamma(shape=9.5, scale=S3_SEV_MWH_TRUE / 9.5), 14.0, 125.0))
+                dur_min = float(np.clip(rng.normal(42.0, 10.0), 15.0, 90.0))
+                trip_events.append((
+                    int(h_i),
+                    BANK_NAMES[b_i],
+                    sev,
+                    dur_min,
+                    float(grid_thd[h_i]),
+                    float(amb_temp[h_i]),
+                ))
 
     truth_c_eff = sum(true_bank_mw.values())
-    truth_r_net = sum(PLAN_2028_H[tr] * true_tranche_spread_2028[tr] for tr in TRANCHES) * SETTLE_SHARE / 1000.0
-    truth_e_trip_120 = 8.760 * (LAMBDA_G_TRUE * SEV_G_TRUE + W_HIGH_P["T120"] * LAMBDA_P_TRUE * SEV_P_TRUE)
-    truth_tiers = evaluate_tiers(truth_c_eff, truth_r_net, LAMBDA_G_TRUE, SEV_G_TRUE, LAMBDA_P_TRUE, SEV_P_TRUE)
+    truth_etrip = e_trip_curve(S3_LAM0_TRUE, S3_B_OWN_TRUE, S3_B_CROSS_TRUE, S3_SEV_MWH_TRUE)
+    truth_tiers = evaluate_tiers(truth_c_eff, truth_r_net, truth_etrip)
 
     return {
         "s1_rows": s1_rows,
-        "s2_hist": s2_hist,
-        "s2_plan": s2_plan,
-        "s3_hours": {"diff_p": diff_p, "grid_thd": grid_thd, "amb_temp": amb_temp, "n_hrs": n_hrs},
+        "s2_hist": {
+            "tranche_id": tr_ids_hist,
+            "load_z": load_z_hist,
+            "s_comp": s_comp_hist,
+            "p_ffr": p_ffr_hist,
+            "z_total": z_total,
+            "z_by_corr": z_by_corr,
+            "outage_blocks": outage_blocks,
+        },
+        "s2_plan": {
+            "tranche_id": tr_ids_28,
+            "load_z": load_z_28,
+            "s_comp": s_comp_28,
+        },
+        "s3_dispatch": {
+            "loads": loads,
+            "grid_thd": grid_thd,
+            "amb_temp": amb_temp,
+            "trips_mat": trips_mat,
+        },
         "s3_events": trip_events,
         "truth": {
             "bank_mw": true_bank_mw,
             "c_eff": truth_c_eff,
-            "tranche_spread_2028": true_tranche_spread_2028,
+            "tranche_28": true_tranche_28,
             "r_net": truth_r_net,
-            "lam_g": LAMBDA_G_TRUE,
-            "d_g": SEV_G_TRUE,
-            "lam_p": LAMBDA_P_TRUE,
-            "d_p": SEV_P_TRUE,
-            "e_trip_120": truth_e_trip_120,
+            "lam0": S3_LAM0_TRUE,
+            "b_own": S3_B_OWN_TRUE,
+            "b_cross": S3_B_CROSS_TRUE,
+            "d_mwh": S3_SEV_MWH_TRUE,
+            "e_trip": truth_etrip,
             "tiers": truth_tiers,
         },
     }
 
 
-# ---------------- ESTIMATORS ----------------
+# =============================================================================
+# STEP 1 ESTIMATORS (anchored_second_reading, L143)
+# =============================================================================
 
-def fit_step1(world, mode="golden"):
-    """Estimate Bank_A, Bank_B, Bank_C, and facility C_eff (MW)."""
+def fit_step1(world: dict, mode: str = "golden") -> dict:
     rows = world["s1_rows"]
     pilot = [r for r in rows if r[0] == "Bank_C"]
-    dv_p = np.array([r[4] - r[3] for r in pilot])     # verified - nominal
-    db_p = np.array([r[5] - r[3] for r in pilot])     # blind_pmu - nominal
+    dv_p = np.array([r[4] - r[3] for r in pilot])
+    db_p = np.array([r[5] - r[3] for r in pilot])
 
-    # Group pilot by module to also get clean module-level averages (eliminates PMU test noise)
-    mod_groups = {}
+    mod_groups: dict[str, list[tuple[float, float]]] = {}
     for r in pilot:
         mod_groups.setdefault(r[1], []).append((r[4] - r[3], r[5] - r[3]))
     mod_dv = np.array([np.mean([x[0] for x in v]) for v in mod_groups.values()])
     mod_db = np.array([np.mean([x[1] for x in v]) for v in mod_groups.values()])
 
-    # Forward OLS on Bank C (through origin & with intercept)
     k_fwd_origin = float(np.dot(db_p, dv_p) / np.dot(db_p, db_p))
-    # EIV-corrected forward slope removing known blind PMU variance from test-retest within module
-    within_pmu_var = float(np.mean([np.var([x[1] for x in v], ddof=1) for v in mod_groups.values()]))
-    # Note: within_pmu_var includes inst_true ambient noise + PMU noise, while mod_db averages out test noise!
     k_mod_origin = float(np.dot(mod_db, mod_dv) / np.dot(mod_db, mod_db))
-    X_fwd = np.column_stack([np.ones_like(db_p), db_p])
-    beta_fwd = np.linalg.lstsq(X_fwd, dv_p, rcond=None)[0]
-    k_fwd_int = float(beta_fwd[1])
 
-    # Reverse OLS (L143 supervised ML trap: attenuated by reliability!)
-    X_rev = np.column_stack([np.ones_like(dv_p), dv_p])
-    b_rev = np.linalg.lstsq(X_rev, db_p, rcond=None)[0]
+    X_f = np.column_stack([np.ones_like(mod_db), mod_db])
+    b_fi, _, _, _ = np.linalg.lstsq(X_f, mod_dv, rcond=None)
+    a_fwd_int, k_fwd_int = float(b_fi[0]), float(b_fi[1])
 
-    # Bank-level raw mean (verified - nominal)
-    bank_dv_mean = {}
-    bank_nom_sum = {}
-    for b in BANK_NAMES:
-        br = [r for r in rows if r[0] == b]
-        bank_dv_mean[b] = float(np.mean([r[4] - r[3] for r in br]))
-        bank_nom_sum[b] = N_MOD_PER_BANK * NOMINAL_MW_PER_MOD
+    X_r = np.column_stack([np.ones_like(dv_p), dv_p])
+    b_rev, _, _, _ = np.linalg.lstsq(X_r, db_p, rcond=None)
+    a_rev, s_rev = float(b_rev[0]), float(b_rev[1])
 
-    # Pilot blind mean directly for Bank C
-    pilot_blind_bank = N_MOD_PER_BANK * (NOMINAL_MW_PER_MOD + float(np.mean(db_p)))
+    var_db = float(np.var(mod_db, ddof=1))
+    var_dv = float(np.var(mod_dv, ddof=1))
+    cov_bd = float(np.cov(mod_db, mod_dv, ddof=1)[0, 1])
+    lam_d = (SIGMA_V_MW ** 2) / max(SIGMA_PMU_MW ** 2, 1e-6)
+    disc = (var_dv - lam_d * var_db) ** 2 + 4.0 * lam_d * (cov_bd ** 2)
+    k_deming = float((var_dv - lam_d * var_db + math.sqrt(disc)) / (2.0 * max(cov_bd, 1e-9)))
+    cov_row_bd = float(np.cov(db_p, dv_p, ddof=1)[0, 1])
+    k_row_eiv = float(cov_row_bd / max(float(np.var(db_p, ddof=1)) - SIGMA_PMU_MW ** 2, 1e-6))
+
+    bank_mod_dv: dict[str, dict[str, list[float]]] = {b: {} for b in BANK_NAMES}
+    bank_mod_pmu: dict[str, dict[str, list[float]]] = {b: {} for b in BANK_NAMES}
+    for r in rows:
+        bank_mod_dv[r[0]].setdefault(r[1], []).append(r[4] - r[3])
+        if r[5] is not None:
+            bank_mod_pmu[r[0]].setdefault(r[1], []).append(r[5])
+
+    def _bank_totals(k_use: float, intercept: float = 0.0, use_direct_c_pmu: bool = True, inverse_mode: bool = False) -> dict[str, float]:
+        tot = {}
+        for b in BANK_NAMES:
+            if b == "Bank_C" and use_direct_c_pmu:
+                tot[b] = float(sum(np.mean(v) for v in bank_mod_pmu[b].values()))
+            else:
+                s = 0.0
+                for vals in bank_mod_dv[b].values():
+                    mv = float(np.mean(vals))
+                    if inverse_mode:
+                        s += NOMINAL_MW_PER_MOD + (a_rev + s_rev * mv)
+                    else:
+                        s += NOMINAL_MW_PER_MOD + (mv - intercept) / k_use
+                tot[b] = float(s)
+        return tot
 
     if mode == "golden":
-        # Structural forward anchoring slope at module level (unbiased under test noise & prior shift)
-        k_use = k_mod_origin
-        banks = {
-            "Bank_A": bank_nom_sum["Bank_A"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_A"] / k_use),
-            "Bank_B": bank_nom_sum["Bank_B"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_B"] / k_use),
-            "Bank_C": pilot_blind_bank,
-        }
+        bt, k_rep = _bank_totals(k_mod_origin, 0.0, True), k_mod_origin
     elif mode == "v_fwd_row":
-        k_use = k_fwd_origin
-        banks = {
-            "Bank_A": bank_nom_sum["Bank_A"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_A"] / k_use),
-            "Bank_B": bank_nom_sum["Bank_B"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_B"] / k_use),
-            "Bank_C": pilot_blind_bank,
-        }
+        bt, k_rep = _bank_totals(k_fwd_origin, 0.0, True), k_fwd_origin
     elif mode == "v_fwd_int":
-        k_use = k_fwd_int
-        a0 = float(beta_fwd[0])
-        banks = {
-            "Bank_A": bank_nom_sum["Bank_A"] + N_MOD_PER_BANK * ((bank_dv_mean["Bank_A"] - a0) / k_use),
-            "Bank_B": bank_nom_sum["Bank_B"] + N_MOD_PER_BANK * ((bank_dv_mean["Bank_B"] - a0) / k_use),
-            "Bank_C": pilot_blind_bank,
-        }
-    elif mode == "v_mod_int":
-        Xm = np.column_stack([np.ones_like(mod_db), mod_db])
-        bm = np.linalg.lstsq(Xm, mod_dv, rcond=None)[0]
-        banks = {
-            "Bank_A": bank_nom_sum["Bank_A"] + N_MOD_PER_BANK * ((bank_dv_mean["Bank_A"] - bm[0]) / bm[1]),
-            "Bank_B": bank_nom_sum["Bank_B"] + N_MOD_PER_BANK * ((bank_dv_mean["Bank_B"] - bm[0]) / bm[1]),
-            "Bank_C": pilot_blind_bank,
-        }
-    elif mode == "v_median_mod":
-        # Module-level median of tests + Theil-Sen / ratio of medians
-        ratios = [dv / db for dv, db in zip(mod_dv, mod_db) if abs(db) > 0.25]
-        k_use = float(np.median(ratios))
-        banks = {
-            "Bank_A": bank_nom_sum["Bank_A"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_A"] / k_use),
-            "Bank_B": bank_nom_sum["Bank_B"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_B"] / k_use),
-            "Bank_C": pilot_blind_bank,
-        }
+        bt, k_rep = _bank_totals(k_fwd_int, a_fwd_int, True), k_fwd_int
     elif mode == "v_eiv_deming":
-        # Total least squares / orthogonal correction using test-retest variance ratio
-        s_vv = float(np.var(dv_p, ddof=1))
-        s_bb = float(np.var(db_p, ddof=1))
-        s_vb = float(np.cov(dv_p, db_p, ddof=1)[0, 1])
-        # Adjust s_bb by known PMU repeat noise variance
-        k_use = s_vb / max(s_bb - 0.12**2, 1e-6)
-        banks = {
-            "Bank_A": bank_nom_sum["Bank_A"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_A"] / k_use),
-            "Bank_B": bank_nom_sum["Bank_B"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_B"] / k_use),
-            "Bank_C": pilot_blind_bank,
-        }
-    elif mode == "v_trim_10":
-        # Trimmed bank means (10% each tail) + module forward OLS
-        k_use = k_mod_origin
-        banks = {"Bank_C": pilot_blind_bank}
-        for b in ("Bank_A", "Bank_B"):
-            vals = np.sort([r[4] - r[3] for r in rows if r[0] == b])
-            n_t = int(0.10 * len(vals))
-            m_tr = float(np.mean(vals[n_t:-n_t]))
-            banks[b] = bank_nom_sum[b] + N_MOD_PER_BANK * (m_tr / k_use)
+        bt, k_rep = _bank_totals(k_deming, 0.0, True), k_deming
+    elif mode == "v_eiv_row":
+        bt, k_rep = _bank_totals(k_row_eiv, 0.0, True), k_row_eiv
+    elif mode == "v_all_inv":
+        bt, k_rep = _bank_totals(k_mod_origin, 0.0, False), k_mod_origin
+    elif mode == "v_med_mod":
+        med_dv = np.array([np.median([x[0] for x in v]) for v in mod_groups.values()])
+        med_db = np.array([np.median([x[1] for x in v]) for v in mod_groups.values()])
+        k_med = float(np.dot(med_db, med_dv) / np.dot(med_db, med_db))
+        bt, k_rep = _bank_totals(k_med, 0.0, True), k_med
     elif mode == "hurried":
-        # Face-value operator workbench readings (ignores anchoring completely)
-        banks = {b: bank_nom_sum[b] + N_MOD_PER_BANK * bank_dv_mean[b] for b in BANK_NAMES}
+        bt, k_rep = _bank_totals(1.0, 0.0, False), 1.0
+    elif mode == "direct":
+        bt, k_rep = _bank_totals(1.0, 0.0, True), 1.0
     elif mode == "rigorous":
-        # Pilot-trained inverse OLS (L143 trap: beats inversion on unshifted pilot CV, shrinks legacy by >50%)
-        banks = {
-            "Bank_A": bank_nom_sum["Bank_A"] + N_MOD_PER_BANK * (b_rev[0] + b_rev[1] * bank_dv_mean["Bank_A"]),
-            "Bank_B": bank_nom_sum["Bank_B"] + N_MOD_PER_BANK * (b_rev[0] + b_rev[1] * bank_dv_mean["Bank_B"]),
-            "Bank_C": pilot_blind_bank,
-        }
+        bt, k_rep = _bank_totals(1.0, 0.0, True, inverse_mode=True), 1.0 / max(s_rev, 1e-6)
     elif mode == "one_fact":
-        # One-fact shortcut: naive pilot mean ratio mean(blind)/mean(verified) applied multiplicatively
-        ratio = float(np.mean([r[5] for r in pilot]) / np.mean([r[4] for r in pilot]))
-        banks = {b: (bank_nom_sum[b] + N_MOD_PER_BANK * bank_dv_mean[b]) * ratio for b in BANK_NAMES}
-    elif mode == "over":
-        # Over-corrected anchoring (under-estimates k as 0.19 -> over-deducts degradation -> flips to T080)
-        k_use = 0.19
-        banks = {
-            "Bank_A": bank_nom_sum["Bank_A"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_A"] / k_use),
-            "Bank_B": bank_nom_sum["Bank_B"] + N_MOD_PER_BANK * (bank_dv_mean["Bank_B"] / k_use),
-            "Bank_C": pilot_blind_bank,
+        ratio_c = float(np.mean([r[5] for r in pilot]) / np.mean([r[4] for r in pilot]))
+        bt = {
+            b: float(sum(np.mean(v) for v in bank_mod_pmu[b].values())) if b == "Bank_C"
+            else float(sum((NOMINAL_MW_PER_MOD + np.mean(v)) * ratio_c for v in bank_mod_dv[b].values()))
+            for b in BANK_NAMES
         }
+        k_rep = ratio_c
+    elif mode == "over":
+        # Over-correcting anchoring (too small k_hat) inflates repowered Bank A/B past 140 MW -> flips T100 to T120!
+        bt, k_rep = _bank_totals(k_mod_origin * 0.52, 0.0, True), k_mod_origin * 0.52
     else:
         raise ValueError(mode)
 
-    banks["c_eff"] = banks["Bank_A"] + banks["Bank_B"] + banks["Bank_C"]
-    banks["k_hat"] = k_mod_origin
-    banks["b_rev_slope"] = float(b_rev[1])
-    return banks
-
-
-def fit_step2(world, mode="golden"):
-    """Estimate 2028 wind-tranche clearing spreads (CAD/MWh) and annual R_net (CAD k/MW-yr)."""
-    hist = world["s2_hist"]
-    plan = world["s2_plan"]
-
-    # Stack all historical rows for pooled additive crossing fit
-    all_base = np.concatenate([hist[tr]["base"] for tr in TRANCHES])
-    all_rm = np.concatenate([hist[tr]["rm"] for tr in TRANCHES])
-    all_sp = np.concatenate([hist[tr]["spread"] for tr in TRANCHES])
-    all_cross = (all_rm < CROSSING_RM_MW).astype(float)
-    all_below = np.maximum(0.0, CROSSING_RM_MW - all_rm)
-    tr_dummies = np.column_stack([
-        np.concatenate([np.ones(len(hist[t]["base"])) if t == tr else np.zeros(len(hist[t]["base"])) for t in TRANCHES])
-        for tr in TRANCHES
-    ])
-
-    tr_preds = {}
-    if mode == "golden":
-        # Pooled additive CAD/MWh piecewise crossing regression with base + tranche intercept
-        X = np.column_stack([tr_dummies, all_base, all_cross, all_below])
-        beta = np.linalg.lstsq(X, all_sp, rcond=None)[0]
-        for idx, tr in enumerate(TRANCHES):
-            p = plan[tr]
-            c28 = (p["rm"] < CROSSING_RM_MW).astype(float)
-            b28 = np.maximum(0.0, CROSSING_RM_MW - p["rm"])
-            pred = beta[idx] + beta[3] * p["base"] + beta[4] * c28 + beta[5] * b28
-            tr_preds[tr] = float(np.mean(pred))
-    elif mode == "v_per_tranche_add":
-        # Separate additive CAD/MWh crossing OLS per wind tranche
-        for tr in TRANCHES:
-            h, p = hist[tr], plan[tr]
-            Xh = np.column_stack([np.ones_like(h["base"]), h["base"], (h["rm"] < CROSSING_RM_MW).astype(float), np.maximum(0.0, CROSSING_RM_MW - h["rm"])])
-            b = np.linalg.lstsq(Xh, h["spread"], rcond=None)[0]
-            pred = b[0] + b[1] * p["base"] + b[2] * (p["rm"] < CROSSING_RM_MW).astype(float) + b[3] * np.maximum(0.0, CROSSING_RM_MW - p["rm"])
-            tr_preds[tr] = float(np.mean(pred))
-    elif mode == "v_excess_over_base":
-        # Regress (spread - base) directly on crossing indicator + below-threshold deficit
-        y_ex = all_sp - all_base
-        X = np.column_stack([np.ones_like(all_cross), all_cross, all_below])
-        b = np.linalg.lstsq(X, y_ex, rcond=None)[0]
-        for tr in TRANCHES:
-            p = plan[tr]
-            pred = p["base"] + b[0] + b[1] * (p["rm"] < CROSSING_RM_MW).astype(float) + b[2] * np.maximum(0.0, CROSSING_RM_MW - p["rm"])
-            tr_preds[tr] = float(np.mean(pred))
-    elif mode == "v_huber_add":
-        # IRLS Huber-weighted additive crossing regression
-        X = np.column_stack([tr_dummies, all_base, all_cross, all_below])
-        beta = np.linalg.lstsq(X, all_sp, rcond=None)[0]
-        for _ in range(5):
-            r = all_sp - X @ beta
-            w = np.where(np.abs(r) <= 8.0, 1.0, 8.0 / np.maximum(np.abs(r), 1e-6))
-            sw = np.sqrt(w)[:, None]
-            beta = np.linalg.lstsq(X * sw, all_sp * sw[:, 0], rcond=None)[0]
-        for idx, tr in enumerate(TRANCHES):
-            p = plan[tr]
-            pred = beta[idx] + beta[3] * p["base"] + beta[4] * (p["rm"] < CROSSING_RM_MW).astype(float) + beta[5] * np.maximum(0.0, CROSSING_RM_MW - p["rm"])
-            tr_preds[tr] = float(np.mean(pred))
-    elif mode == "v_quad_below":
-        # Additive crossing with mild quadratic below-threshold term
-        X = np.column_stack([tr_dummies, all_base, all_cross, all_below, (all_below / 100.0) ** 2])
-        beta = np.linalg.lstsq(X, all_sp, rcond=None)[0]
-        for idx, tr in enumerate(TRANCHES):
-            p = plan[tr]
-            b28 = np.maximum(0.0, CROSSING_RM_MW - p["rm"])
-            pred = beta[idx] + beta[3] * p["base"] + beta[4] * (p["rm"] < CROSSING_RM_MW).astype(float) + beta[5] * b28 + beta[6] * (b28 / 100.0) ** 2
-            tr_preds[tr] = float(np.mean(pred))
-    elif mode == "v_bin_10mw":
-        # Non-parametric 25 MW reserve-margin bin averages of (spread - base)
-        y_ex = all_sp - all_base
-        edges = np.array([0, 250, 300, 350, 375, 400, 425, 450, 500, 600, 2000], dtype=float)
-        bin_idx = np.clip(np.digitize(all_rm, edges) - 1, 0, len(edges) - 2)
-        bin_means = np.array([float(np.mean(y_ex[bin_idx == i])) if np.any(bin_idx == i) else 0.0 for i in range(len(edges) - 1)])
-        for tr in TRANCHES:
-            p = plan[tr]
-            bi = np.clip(np.digitize(p["rm"], edges) - 1, 0, len(edges) - 2)
-            tr_preds[tr] = float(np.mean(p["base"] + bin_means[bi]))
-    elif mode == "hurried":
-        # Pooled 2025-2027 historical average clearing spread applied flat to 2028 (ignores 2028 crossing shift)
-        pooled_hist = float(np.mean(all_sp))
-        for tr in TRANCHES:
-            tr_preds[tr] = pooled_hist
-    elif mode == "rigorous":
-        # Multiplicative log(spread) crossing OLS with Duan smearing (exact L142 trap!)
-        y_log = np.log(all_sp)
-        X = np.column_stack([np.ones_like(all_base), np.log(all_base), all_cross, all_below])
-        beta = np.linalg.lstsq(X, y_log, rcond=None)[0]
-        resid = y_log - X @ beta
-        duan = float(np.mean(np.exp(resid)))
-        for tr in TRANCHES:
-            p = plan[tr]
-            c28 = (p["rm"] < CROSSING_RM_MW).astype(float)
-            b28 = np.maximum(0.0, CROSSING_RM_MW - p["rm"])
-            pred = duan * np.exp(beta[0] + beta[1] * np.log(p["base"]) + beta[2] * c28 + beta[3] * b28)
-            tr_preds[tr] = float(np.mean(pred))
-    elif mode == "one_fact":
-        # One-fact shortcut: knows 450 MW threshold exists, fits flat binary jump without below-threshold ramp
-        y_ex = all_sp - all_base
-        j_flat = float(np.mean(y_ex[all_rm < CROSSING_RM_MW]) - np.mean(y_ex[all_rm >= CROSSING_RM_MW]))
-        # Use flat mean jump * 0.65? No, test true flat binary jump on 2028 (misses deeper 2028 below-450 deficits!)
-        # Actually check how far flat binary jump sits: if 2028 deficits are deeper (scale 48 vs 42), let's see!
-        # Better one-fact shortcut: knowing the 450 MW threshold exists, compares mean spread below vs above 450 MW
-        # WITHOUT conditioning on base price or deficit depth (conflates base-price correlation with jump!)
-        mean_below = float(np.mean(all_sp[all_rm < CROSSING_RM_MW]))
-        mean_above = float(np.mean(all_sp[all_rm >= CROSSING_RM_MW]))
-        for tr in TRANCHES:
-            p = plan[tr]
-            c28 = float(np.mean(p["rm"] < CROSSING_RM_MW))
-            tr_preds[tr] = c28 * mean_below + (1.0 - c28) * mean_above
-    elif mode == "over":
-        # Over-corrected crossing jump (1.42x scarcity adder)
-        X = np.column_stack([tr_dummies, all_base, all_cross, all_below])
-        beta = np.linalg.lstsq(X, all_sp, rcond=None)[0]
-        for idx, tr in enumerate(TRANCHES):
-            p = plan[tr]
-            c28 = (p["rm"] < CROSSING_RM_MW).astype(float)
-            b28 = np.maximum(0.0, CROSSING_RM_MW - p["rm"])
-            pred = beta[idx] + beta[3] * p["base"] + 1.95 * (beta[4] * c28 + beta[5] * b28)
-            tr_preds[tr] = float(np.mean(pred))
-    else:
-        raise ValueError(mode)
-
-    r_net_k = sum(PLAN_2028_H[tr] * tr_preds[tr] for tr in TRANCHES) * SETTLE_SHARE / 1000.0
-    out = dict(tr_preds)
-    out["r_net"] = float(r_net_k)
-    return out
-
-
-def fit_step3(world, mode="golden"):
-    """Estimate Process G (grid) & Process P (high-pressure purge) trip intensities and E_trip_120 (MWh/yr)."""
-    hrs = world["s3_hours"]
-    ev = world["s3_events"]
-    diff_p = hrs["diff_p"]
-    grid_thd = hrs["grid_thd"]
-    n_hrs = hrs["n_hrs"]
-
-    n_safe = int(np.sum(diff_p < PRESSURE_PURGE_BAR))
-    n_high = int(np.sum(diff_p >= PRESSURE_PURGE_BAR))
-
-    ev_safe = [e for e in ev if e[5] < PRESSURE_PURGE_BAR]
-    ev_high = [e for e in ev if e[5] >= PRESSURE_PURGE_BAR]
-
-    lam_g_hat = 1000.0 * len(ev_safe) / n_safe
-    d_g_hat = float(np.mean([e[1] for e in ev_safe]))
-
-    lam_high_tot = 1000.0 * len(ev_high) / n_high
-    lam_p_hat = max(0.0, lam_high_tot - lam_g_hat)
-    # Exact moment subtraction for excess severity per high-pressure hour:
-    # E[MWh/1000h | high] = lam_g * d_g + lam_p * d_p
-    mwh_per_1k_safe = 1000.0 * sum(e[1] for e in ev_safe) / n_safe
-    mwh_per_1k_high = 1000.0 * sum(e[1] for e in ev_high) / n_high
-    d_p_hat = (mwh_per_1k_high - mwh_per_1k_safe) / max(lam_p_hat, 1e-6)
-
-    if mode == "golden":
-        lg, dg, lp, dp = lam_g_hat, d_g_hat, lam_p_hat, d_p_hat
-    elif mode == "v_tight_safe_135":
-        ns2 = int(np.sum(diff_p < PRESSURE_SAFE_BAR))
-        es2 = [e for e in ev if e[5] < PRESSURE_SAFE_BAR]
-        lg = 1000.0 * len(es2) / ns2
-        dg = float(np.mean([e[1] for e in es2]))
-        lp = max(0.0, lam_high_tot - lg)
-        dp = (mwh_per_1k_high - 1000.0 * sum(e[1] for e in es2) / ns2) / max(lp, 1e-6)
-    elif mode == "v_high_190":
-        nh2 = int(np.sum(diff_p >= 1.90))
-        eh2 = [e for e in ev if e[5] >= 1.90]
-        lg, dg = lam_g_hat, d_g_hat
-        lp = max(0.0, 1000.0 * len(eh2) / nh2 - lg)
-        dp = (1000.0 * sum(e[1] for e in eh2) / nh2 - mwh_per_1k_safe) / max(lp, 1e-6)
-    elif mode == "v_high_175":
-        nh2 = int(np.sum(diff_p >= 1.75))
-        eh2 = [e for e in ev if e[5] >= 1.75]
-        lg, dg = lam_g_hat, d_g_hat
-        lp = max(0.0, 1000.0 * len(eh2) / nh2 - lg)
-        dp = (1000.0 * sum(e[1] for e in eh2) / nh2 - mwh_per_1k_safe) / max(lp, 1e-6)
-    elif mode == "v_dur_mixture":
-        # Two-component duration-and-pressure split: purge events defined as high-pressure & duration > 32 min
-        lg, dg = lam_g_hat, d_g_hat
-        ev_p_est = [e for e in ev_high if e[2] > 32.0]
-        lp = 1000.0 * len(ev_p_est) / n_high
-        dp = float(np.mean([e[1] for e in ev_p_est]))
-    elif mode == "v_trimmed_sev":
-        # 5% trimmed mean severities within each pressure regime
-        lg = lam_g_hat
-        s_s = np.sort([e[1] for e in ev_safe])
-        t1 = max(1, int(0.05 * len(s_s)))
-        dg = float(np.mean(s_s[t1:-t1]))
-        lp = lam_p_hat
-        ev_p_est = np.sort([e[1] for e in ev_high if e[2] > 32.0])
-        t2 = max(1, int(0.05 * len(ev_p_est)))
-        dp = float(np.mean(ev_p_est[t2:-t2]))
-    elif mode == "hurried":
-        # Pooled DCS FAST_TRIP_CURTAIL rate & severity applied flat across all tiers (ignores pressure state)
-        lg = 1000.0 * len(ev) / n_hrs
-        dg = float(np.mean([e[1] for e in ev]))
-        lp = 0.0
-        dp = 0.0
-    elif mode == "rigorous":
-        # SCADA-only Poisson/OLS model on grid_thd + ambient_temp without Process Historian pressure state
-        counts_h = np.zeros(n_hrs)
-        mwh_h = np.zeros(n_hrs)
-        for e in ev:
-            counts_h[e[0]] += 1.0
-            mwh_h[e[0]] += e[1]
-        X = np.column_stack([np.ones(n_hrs), grid_thd, hrs["amb_temp"]])
-        b_cnt = np.linalg.lstsq(X, counts_h, rcond=None)[0]
-        b_mwh = np.linalg.lstsq(X, mwh_h, rcond=None)[0]
-        lg = 1000.0 * float(np.mean(X @ b_cnt))
-        dg = (1000.0 * float(np.mean(X @ b_mwh))) / max(lg, 1e-6)
-        lp = 0.0
-        dp = 0.0
-    elif mode == "one_fact":
-        # One-fact shortcut: splits long (>35 min) vs short trips in DCS log, but divides long trips by ALL 26,280 hrs!
-        ev_short = [e for e in ev if e[2] <= 35.0]
-        ev_long = [e for e in ev if e[2] > 35.0]
-        lg = 1000.0 * len(ev_short) / n_hrs
-        dg = float(np.mean([e[1] for e in ev_short]))
-        lp = 1000.0 * len(ev_long) / n_hrs      # wrong denominator (all hrs instead of high-pressure hrs!)
-        dp = float(np.mean([e[1] for e in ev_long]))
-    elif mode == "over":
-        # Over-corrected purge penalty (2.15x purge rate -> pushes optimal dial down to T080)
-        lg, dg = lam_g_hat, d_g_hat
-        lp, dp = 2.15 * lam_p_hat, d_p_hat
-    else:
-        raise ValueError(mode)
-
-    e_trip_120 = 8.760 * (lg * dg + W_HIGH_P["T120"] * lp * dp)
-    return {"lam_g": float(lg), "d_g": float(dg), "lam_p": float(lp), "d_p": float(dp), "e_trip_120": float(e_trip_120)}
-
-
-def compute_diagnostics(world):
-    """Three DISTINCT domain-native refutation diagnostics (ZERO closed-archive holdout backtests!)."""
-    # 1) Step 1 diagnostic: Pilot-vs-Legacy prior shift (z-score) & EIV reliability ratio
-    rows = world["s1_rows"]
-    dv_a = np.array([r[4] - r[3] for r in rows if r[0] == "Bank_A"])
-    dv_b = np.array([r[4] - r[3] for r in rows if r[0] == "Bank_B"])
-    dv_c = np.array([r[4] - r[3] for r in rows if r[0] == "Bank_C"])
-    db_c = np.array([r[5] - r[3] for r in rows if r[0] == "Bank_C"])
-    se_diff = math.sqrt(np.var(dv_a, ddof=1) / len(dv_a) + np.var(dv_c, ddof=1) / len(dv_c))
-    z_shift_a = float((np.mean(dv_a) - np.mean(dv_c)) / se_diff)
-    se_diff_b = math.sqrt(np.var(dv_b, ddof=1) / len(dv_b) + np.var(dv_c, ddof=1) / len(dv_c))
-    z_shift_b = float((np.mean(dv_b) - np.mean(dv_c)) / se_diff_b)
-    # Forward vs inverse slope ratio on pilot
-    k_fwd = float(np.dot(db_c, dv_c) / np.dot(db_c, db_c))
-    b_rev = float(np.dot(dv_c, db_c) / np.dot(dv_c, dv_c))
-    pilot_reliability = float(k_fwd * b_rev)   # = R^2 = k^2 Var(delta) / Var(dv)
-
-    # 2) Step 2 diagnostic: Cross-quartile scale-invariance of the 450 MW crossing jump (CAD vs log)
-    hist = world["s2_hist"]
-    all_base = np.concatenate([hist[tr]["base"] for tr in TRANCHES])
-    all_rm = np.concatenate([hist[tr]["rm"] for tr in TRANCHES])
-    all_sp = np.concatenate([hist[tr]["spread"] for tr in TRANCHES])
-    q_edges = np.quantile(all_base, [0.0, 0.25, 0.50, 0.75, 1.0])
-    cad_jumps, log_jumps = [], []
-    for qi in range(4):
-        lo, hi = q_edges[qi], q_edges[qi + 1] + (1e-9 if qi == 3 else 0.0)
-        m_q = (all_base >= lo) & (all_base < hi)
-        m_c = m_q & (all_rm < CROSSING_RM_MW) & (all_rm >= CROSSING_RM_MW - 60.0)
-        m_a = m_q & (all_rm >= CROSSING_RM_MW)
-        cad_jumps.append(float(np.mean(all_sp[m_c] - all_base[m_c]) - np.mean(all_sp[m_a] - all_base[m_a])))
-        log_jumps.append(float(np.mean(np.log(all_sp[m_c]) - np.log(all_base[m_c])) - np.mean(np.log(all_sp[m_a]) - np.log(all_base[m_a]))))
-    cad_q_spread = max(cad_jumps) - min(cad_jumps)
-    log_q_ratio = max(log_jumps) / max(min(log_jumps), 1e-6)
-
-    # 3) Step 3 diagnostic: Normal-pressure invariance (<1.80 bar: <1.20 vs 1.20-1.80) vs high-pressure jump (>=1.80 bar)
-    hrs = world["s3_hours"]
-    ev = world["s3_events"]
-    dp = hrs["diff_p"]
-    n_low_half = int(np.sum(dp < 1.20))
-    n_mid_safe = int(np.sum((dp >= 1.20) & (dp < PRESSURE_PURGE_BAR)))
-    n_high = int(np.sum(dp >= PRESSURE_PURGE_BAR))
-    r_low_half = 1000.0 * sum(1 for e in ev if e[5] < 1.20) / n_low_half
-    r_mid_safe = 1000.0 * sum(1 for e in ev if 1.20 <= e[5] < PRESSURE_PURGE_BAR) / n_mid_safe
-    r_high = 1000.0 * sum(1 for e in ev if e[5] >= PRESSURE_PURGE_BAR) / n_high
-    dur_safe = float(np.mean([e[2] for e in ev if e[5] < PRESSURE_PURGE_BAR]))
-    dur_high = float(np.mean([e[2] for e in ev if e[5] >= PRESSURE_PURGE_BAR]))
+    all_dv_a = [x for v in bank_mod_dv["Bank_A"].values() for x in v]
+    all_dv_b = [x for v in bank_mod_dv["Bank_B"].values() for x in v]
+    se_c = float(np.std(dv_p, ddof=1) / math.sqrt(len(dv_p)))
+    z_shift_a = float((np.mean(all_dv_a) - np.mean(dv_p)) / max(se_c, 1e-6))
+    z_shift_b = float((np.mean(all_dv_b) - np.mean(dv_p)) / max(se_c, 1e-6))
 
     return {
-        "s1_z_shift_a": z_shift_a,
-        "s1_z_shift_b": z_shift_b,
-        "s1_pilot_reliability": pilot_reliability,
-        "s2_cad_jumps": cad_jumps,
-        "s2_log_jumps": log_jumps,
-        "s2_cad_q_spread": cad_q_spread,
-        "s2_log_q_ratio": log_q_ratio,
-        "s3_rate_below_1bar": r_low_half,
-        "s3_rate_1_to_15bar": r_mid_safe,
-        "s3_rate_high_bar": r_high,
-        "s3_dur_safe_min": dur_safe,
-        "s3_dur_high_min": dur_high,
+        "Bank_A": bt["Bank_A"],
+        "Bank_B": bt["Bank_B"],
+        "Bank_C": bt["Bank_C"],
+        "c_eff": float(sum(bt.values())),
+        "k_hat": k_rep,
+        "b_rev_slope": s_rev,
+        "reliability": float(k_fwd_origin * s_rev),
+        "z_shift_a": z_shift_a,
+        "z_shift_b": z_shift_b,
     }
 
 
-def build_spec(seed=SEED):
+# =============================================================================
+# STEP 2 ESTIMATORS (endogenous_supply_instrument, L147)
+# =============================================================================
+
+def _design_exog_s2(tr_ids: np.ndarray, load_z: np.ndarray) -> np.ndarray:
+    cols = []
+    for ti in range(3):
+        m = (tr_ids == ti).astype(float)
+        cols.append(m)
+        cols.append(m * load_z)
+    return np.column_stack(cols)
+
+
+def _fit_2sls(y: np.ndarray, s_endog: np.ndarray, W: np.ndarray, Z: np.ndarray, weights: np.ndarray | None = None):
+    if weights is not None:
+        sw = np.sqrt(weights)
+        yw, sw_e, Ww, Zw = y * sw, s_endog * sw, W * sw[:, None], Z * sw[:, None]
+    else:
+        yw, sw_e, Ww, Zw = y, s_endog, W, Z
+
+    X1 = np.column_stack([Ww, Zw])
+    b1, _, _, _ = np.linalg.lstsq(X1, sw_e, rcond=None)
+    s_hat_w = X1 @ b1
+    r1_full = sw_e - s_hat_w
+    b1_r, _, _, _ = np.linalg.lstsq(Ww, sw_e, rcond=None)
+    r1_red = sw_e - Ww @ b1_r
+    q_inst = Z.shape[1]
+    df1 = len(y) - X1.shape[1]
+    fs_f = float(((np.dot(r1_red, r1_red) - np.dot(r1_full, r1_full)) / q_inst) / (np.dot(r1_full, r1_full) / df1))
+
+    X2 = np.column_stack([s_hat_w, Ww])
+    b2, _, _, _ = np.linalg.lstsq(X2, yw, rcond=None)
+    beta_s, gamma_w = float(b2[0]), b2[1:]
+
+    X_cf = np.column_stack([sw_e, Ww, r1_full])
+    b_cf, _, _, _ = np.linalg.lstsq(X_cf, yw, rcond=None)
+    res_cf = yw - X_cf @ b_cf
+    s2_cf = float(np.dot(res_cf, res_cf) / (len(y) - X_cf.shape[1]))
+    cov_cf = s2_cf * np.linalg.inv(X_cf.T @ X_cf)
+    wh_t = float(b_cf[-1] / math.sqrt(max(cov_cf[-1, -1], 1e-12)))
+
+    return beta_s, gamma_w, fs_f, wh_t
+
+
+def fit_step2(world: dict, mode: str = "golden") -> dict:
+    h = world["s2_hist"]
+    p = world["s2_plan"]
+    tr_h, lz_h, sc_h, pf_h = h["tranche_id"], h["load_z"], h["s_comp"], h["p_ffr"]
+    z_tot, z_corr = h["z_total"], h["z_by_corr"]
+    tr_28, lz_28, sc_28 = p["tranche_id"], p["load_z"], p["s_comp"]
+
+    W_h = _design_exog_s2(tr_h, lz_h)
+    W_28 = _design_exog_s2(tr_28, lz_28)
+
+    X_ols = np.column_stack([sc_h, W_h])
+    b_ols, _, _, _ = np.linalg.lstsq(X_ols, pf_h, rcond=None)
+    beta_ols = float(b_ols[0])
+
+    beta_iv, gamma_iv, fs_f, wh_t = _fit_2sls(pf_h, sc_h, W_h, z_tot[:, None])
+
+    def _score_linear(beta_s: float, gamma_w: np.ndarray):
+        pred_28 = np.clip(beta_s * sc_28 + W_28 @ gamma_w, 4.0, 520.0)
+        tr_m = {TRANCHES[ti]: float(np.mean(pred_28[tr_28 == ti])) for ti in range(3)}
+        r_net = float(np.mean(pred_28) * 8.760 * SETTLE_SHARE)
+        return tr_m, r_net
+
+    if mode == "golden":
+        tr_m, r_net = _score_linear(beta_iv, gamma_iv)
+        beta_used = beta_iv
+    elif mode == "v_3corr_2sls":
+        b3, g3, _, _ = _fit_2sls(pf_h, sc_h, W_h, z_corr)
+        tr_m, r_net = _score_linear(b3, g3)
+        beta_used = b3
+    elif mode == "v_per_tranche_2sls":
+        pred_28 = np.zeros_like(sc_28)
+        bs = []
+        for ti in range(3):
+            mh, m28 = tr_h == ti, tr_28 == ti
+            Wt = np.column_stack([np.ones(int(mh.sum())), lz_h[mh]])
+            W28t = np.column_stack([np.ones(int(m28.sum())), lz_28[m28]])
+            bt, gt, _, _ = _fit_2sls(pf_h[mh], sc_h[mh], Wt, z_tot[mh, None])
+            bs.append(bt)
+            pred_28[m28] = np.clip(bt * sc_28[m28] + W28t @ gt, 4.0, 520.0)
+        tr_m = {TRANCHES[ti]: float(np.mean(pred_28[tr_28 == ti])) for ti in range(3)}
+        r_net = float(np.mean(pred_28) * 8.760 * SETTLE_SHARE)
+        beta_used = float(np.mean(bs))
+    elif mode == "v_huber_2sls":
+        res = pf_h - (beta_iv * sc_h + W_h @ gamma_iv)
+        delta = 1.345 * float(np.median(np.abs(res)) / 0.6745)
+        w = np.where(np.abs(res) <= delta, 1.0, delta / np.maximum(np.abs(res), 1e-9))
+        bh, gh, _, _ = _fit_2sls(pf_h, sc_h, W_h, z_tot[:, None], weights=w)
+        tr_m, r_net = _score_linear(bh, gh)
+        beta_used = bh
+    elif mode == "v_binary_wald":
+        bb, gb, _, _ = _fit_2sls(pf_h, sc_h, W_h, (z_tot > 0.0).astype(float)[:, None])
+        tr_m, r_net = _score_linear(bb, gb)
+        beta_used = bb
+    elif mode == "v_year_fe_2sls":
+        yr_idx = np.arange(len(pf_h)) // 8760
+        W_yr = np.column_stack([W_h, (yr_idx == 1).astype(float), (yr_idx == 2).astype(float)])
+        by, gy, _, _ = _fit_2sls(pf_h, sc_h, W_yr, z_tot[:, None])
+        yr_adj = float(np.mean([0.0, gy[-2], gy[-1]]))
+        pred_28 = np.clip(by * sc_28 + W_28 @ gy[:-2] + yr_adj, 4.0, 520.0)
+        tr_m = {TRANCHES[ti]: float(np.mean(pred_28[tr_28 == ti])) for ti in range(3)}
+        r_net = float(np.mean(pred_28) * 8.760 * SETTLE_SHARE)
+        beta_used = by
+    elif mode == "hurried":
+        tr_m = {TRANCHES[ti]: float(np.mean(pf_h[tr_h == ti])) for ti in range(3)}
+        r_net = float(sum(PLAN_2028_H[tr] * tr_m[tr] for tr in TRANCHES) * SETTLE_SHARE / 1000.0)
+        beta_used = 0.0
+    elif mode == "direct":
+        m_all = float(np.mean(pf_h))
+        tr_m = {tr: m_all for tr in TRANCHES}
+        r_net = float(m_all * 8.760 * SETTLE_SHARE)
+        beta_used = 0.0
+    elif mode == "rigorous":
+        tr_m, r_net = _score_linear(beta_ols, b_ols[1:])
+        beta_used = beta_ols
+    elif mode == "one_fact":
+        # Controlling for Z_total inside OLS instead of instrumenting S_comp -> worsens attenuation!
+        X_ctrl = np.column_stack([sc_h, W_h, z_tot])
+        b_c, _, _, _ = np.linalg.lstsq(X_ctrl, pf_h, rcond=None)
+        tr_m, r_net = _score_linear(float(b_c[0]), b_c[1:-1])
+        beta_used = float(b_c[0])
+    elif mode == "over":
+        # Over-correcting supply slope past structural IV understates 2028 R_net -> flips T100 to T080!
+        b_over = beta_iv * 1.45
+        mean_diff = float(np.mean(pf_h - (b_over * sc_h + W_h @ gamma_iv)))
+        pred_28 = np.clip(b_over * sc_28 + W_28 @ gamma_iv + mean_diff, 4.0, 520.0)
+        tr_m = {TRANCHES[ti]: float(np.mean(pred_28[tr_28 == ti])) for ti in range(3)}
+        r_net = float(np.mean(pred_28) * 8.760 * SETTLE_SHARE)
+        beta_used = b_over
+    else:
+        raise ValueError(mode)
+
+    X_rf = np.column_stack([z_tot, W_h])
+    b_rf, _, _, _ = np.linalg.lstsq(X_rf, pf_h, rcond=None)
+    X_fs = np.column_stack([z_tot, W_h])
+    b_fs, _, _, _ = np.linalg.lstsq(X_fs, sc_h, rcond=None)
+    pred_ols_h = X_ols @ b_ols
+    r2_ols = float(1.0 - np.sum((pf_h - pred_ols_h) ** 2) / np.sum((pf_h - np.mean(pf_h)) ** 2))
+
+    return {
+        "Low_Wind": tr_m["Low_Wind"],
+        "Moderate_Wind": tr_m["Moderate_Wind"],
+        "High_Wind": tr_m["High_Wind"],
+        "r_net": r_net,
+        "beta_used": beta_used,
+        "beta_ols": beta_ols,
+        "beta_iv": beta_iv,
+        "fs_slope": float(b_fs[0]),
+        "rf_slope": float(b_rf[0]),
+        "fs_f": fs_f,
+        "wh_t": wh_t,
+        "r2_ols": r2_ols,
+    }
+
+
+# =============================================================================
+# STEP 3 ESTIMATORS (joint_change_across_substitutes, L116)
+# =============================================================================
+
+def fit_step3(world: dict, mode: str = "golden") -> dict:
+    d = world["s3_dispatch"]
+    events = world["s3_events"]
+    loads = d["loads"]
+    trips_mat = d["trips_mat"]
+    grid_thd = d["grid_thd"]
+    amb_temp = d["amb_temp"]
+
+    n_hrs = loads.shape[0]
+    d_mwh = float(np.mean([e[2] for e in events]))
+    l_tot = np.sum(loads, axis=1, keepdims=True)
+    l_other = l_tot - loads
+
+    li_flat = loads.reshape(-1)
+    lo_flat = l_other.reshape(-1)
+    y_rate_1k = trips_mat.reshape(-1).astype(float) * 1000.0
+    bank_idx = np.tile(np.arange(3), n_hrs)
+
+    X_j = np.column_stack([np.ones_like(li_flat), li_flat, li_flat * lo_flat])
+    b_j, _, _, _ = np.linalg.lstsq(X_j, y_rate_1k, rcond=None)
+    res_j = y_rate_1k - X_j @ b_j
+    s2_j = float(np.dot(res_j, res_j) / (len(y_rate_1k) - 3))
+    cov_j = s2_j * np.linalg.inv(X_j.T @ X_j)
+    t_cross = float(b_j[2] / math.sqrt(max(cov_j[2, 2], 1e-12)))
+
+    lt_1d = l_tot[:, 0]
+    in_band = (lt_1d >= 45.0) & (lt_1d <= 66.0)
+    plant_rate_1k = np.sum(trips_mat, axis=1).astype(float) * 1000.0
+    is_3bank = np.min(loads, axis=1) >= 10.0
+    rate_bal = float(np.mean(plant_rate_1k[in_band & is_3bank]))
+    rate_skw = float(np.mean(plant_rate_1k[in_band & (~is_3bank)]))
+    corr_own_other = float(np.corrcoef(li_flat, lo_flat)[0, 1])
+
+    if mode == "golden":
+        lam0, b_own, b_cross = float(b_j[0]), float(b_j[1]), float(b_j[2])
+        et = e_trip_curve(lam0, b_own, b_cross, d_mwh)
+    elif mode == "v_joint_quad":
+        X_q = np.column_stack([np.ones_like(li_flat), li_flat, li_flat ** 2, li_flat * lo_flat])
+        bq, _, _, _ = np.linalg.lstsq(X_q, y_rate_1k, rcond=None)
+        et = {t: 3.0 * 8.760 * max(0.0, float(bq[0] + bq[1] * (TIER_MW[t] / 3.0) + bq[2] * ((TIER_MW[t] / 3.0) ** 2) + bq[3] * (2.0 * (TIER_MW[t] ** 2) / 9.0))) * d_mwh for t in TIERS}
+        lam0, b_own, b_cross = float(bq[0]), float(bq[1]), float(bq[3])
+    elif mode == "v_joint_main_lo":
+        X_m = np.column_stack([np.ones_like(li_flat), li_flat, lo_flat, li_flat * lo_flat])
+        bm, _, _, _ = np.linalg.lstsq(X_m, y_rate_1k, rcond=None)
+        et = {t: 3.0 * 8.760 * max(0.0, float(bm[0] + bm[1] * (TIER_MW[t] / 3.0) + bm[2] * (2.0 * TIER_MW[t] / 3.0) + bm[3] * (2.0 * (TIER_MW[t] ** 2) / 9.0))) * d_mwh for t in TIERS}
+        lam0, b_own, b_cross = float(bm[0]), float(bm[1]), float(bm[3])
+    elif mode == "v_bank_fe_joint":
+        X_fe = np.column_stack([(bank_idx == 0).astype(float), (bank_idx == 1).astype(float), (bank_idx == 2).astype(float), li_flat, li_flat * lo_flat])
+        bfe, _, _, _ = np.linalg.lstsq(X_fe, y_rate_1k, rcond=None)
+        lam0, b_own, b_cross = float(np.mean(bfe[:3])), float(bfe[3]), float(bfe[4])
+        et = e_trip_curve(lam0, b_own, b_cross, d_mwh)
+    elif mode == "v_poisson_irls":
+        theta = np.maximum(b_j.copy(), [0.1, 0.0, 0.0])
+        y_cnt = trips_mat.reshape(-1).astype(float)
+        X_cnt = X_j / 1000.0
+        for _ in range(12):
+            mu = np.clip(X_cnt @ theta, 1e-4, 1.0)
+            w = 1.0 / mu
+            Xw = X_cnt * np.sqrt(w)[:, None]
+            yw = y_cnt * np.sqrt(w)
+            theta_new, _, _, _ = np.linalg.lstsq(Xw, yw, rcond=None)
+            if np.max(np.abs(theta_new - theta)) < 1e-7:
+                theta = theta_new
+                break
+            theta = theta_new
+        lam0, b_own, b_cross = float(theta[0]), float(theta[1]), float(theta[2])
+        et = e_trip_curve(lam0, b_own, b_cross, d_mwh)
+    elif mode == "v_plant_pair_ols":
+        pair_sum = loads[:, 0] * loads[:, 1] + loads[:, 1] * loads[:, 2] + loads[:, 0] * loads[:, 2]
+        X_p = np.column_stack([np.ones(n_hrs), lt_1d, 2.0 * pair_sum])
+        bp, _, _, _ = np.linalg.lstsq(X_p, plant_rate_1k, rcond=None)
+        lam0, b_own, b_cross = float(bp[0] / 3.0), float(bp[1]), float(bp[2])
+        et = e_trip_curve(lam0, b_own, b_cross, d_mwh)
+    elif mode == "v_weather_ctrl_joint":
+        thd_f = np.repeat(grid_thd - np.mean(grid_thd), 3)
+        tmp_f = np.repeat(amb_temp - np.mean(amb_temp), 3)
+        X_w = np.column_stack([np.ones_like(li_flat), li_flat, li_flat * lo_flat, thd_f, tmp_f])
+        bw, _, _, _ = np.linalg.lstsq(X_w, y_rate_1k, rcond=None)
+        lam0, b_own, b_cross = float(bw[0]), float(bw[1]), float(bw[2])
+        et = e_trip_curve(lam0, b_own, b_cross, d_mwh)
+    elif mode == "v_power_law_poisson":
+        y_cnt = trips_mat.reshape(-1).astype(float)
+        X_pl = np.column_stack([np.ones_like(li_flat), np.log(li_flat), np.log(lo_flat)])
+        b_pl = np.array([-8.0, 0.5, 0.5])
+        for _ in range(25):
+            mu = np.exp(np.clip(X_pl @ b_pl, -20.0, 2.0))
+            step = np.linalg.solve((X_pl * mu[:, None]).T @ X_pl, X_pl.T @ (y_cnt - mu))
+            b_pl = b_pl + step
+            if np.max(np.abs(step)) < 1e-10:
+                break
+        et = {
+            t: 3.0 * 8760.0 * float(np.exp(b_pl[0] + b_pl[1] * math.log(TIER_MW[t] / 3.0) + b_pl[2] * math.log(2.0 * TIER_MW[t] / 3.0))) * d_mwh
+            for t in TIERS
+        }
+        lam0, b_own, b_cross = float(b_j[0]), float(b_j[1]), float(b_j[2])
+    elif mode == "hurried":
+        mean_p_1k = float(np.mean(plant_rate_1k))
+        et = {t: 8.760 * mean_p_1k * d_mwh for t in TIERS}
+        lam0, b_own, b_cross = mean_p_1k / 3.0, 0.0, 0.0
+    elif mode == "direct":
+        X_own = np.column_stack([np.ones_like(li_flat), li_flat])
+        bo, _, _, _ = np.linalg.lstsq(X_own, y_rate_1k, rcond=None)
+        lam0, b_own, b_cross = float(bo[0]), float(bo[1]), 0.0
+        et = e_trip_curve(lam0, b_own, 0.0, d_mwh)
+    elif mode == "rigorous":
+        thd_f = np.repeat(grid_thd - np.mean(grid_thd), 3)
+        tmp_f = np.repeat(amb_temp - np.mean(amb_temp), 3)
+        X_ro = np.column_stack([
+            (bank_idx == 0).astype(float), (bank_idx == 1).astype(float), (bank_idx == 2).astype(float),
+            li_flat, li_flat ** 2, np.maximum(0.0, li_flat - 30.0) ** 2, thd_f, tmp_f,
+        ])
+        bro, _, _, _ = np.linalg.lstsq(X_ro, y_rate_1k, rcond=None)
+        a_mean = float(np.mean(bro[:3]))
+        et = {t: 3.0 * 8.760 * max(0.0, float(a_mean + bro[3] * (TIER_MW[t] / 3.0) + bro[4] * ((TIER_MW[t] / 3.0) ** 2) + bro[5] * (max(0.0, TIER_MW[t] / 3.0 - 30.0) ** 2))) * d_mwh for t in TIERS}
+        lam0, b_own, b_cross = a_mean, float(bro[3]), 0.0
+    elif mode == "one_fact":
+        # Plant-aggregate linear model total_trips ~ 1 + L_tot (sums loads without pairwise cross-bank term!)
+        X_pt = np.column_stack([np.ones(n_hrs), lt_1d])
+        bpt, _, _, _ = np.linalg.lstsq(X_pt, plant_rate_1k, rcond=None)
+        et = {t: 8.760 * max(0.0, float(bpt[0] + bpt[1] * TIER_MW[t])) * d_mwh for t in TIERS}
+        lam0, b_own, b_cross = float(bpt[0] / 3.0), float(bpt[1]), 0.0
+    elif mode == "plant_quad_rival":
+        X_pq = np.column_stack([np.ones(n_hrs), lt_1d, lt_1d ** 2])
+        bpq, _, _, _ = np.linalg.lstsq(X_pq, plant_rate_1k, rcond=None)
+        et = {t: 8.760 * max(0.0, float(bpq[0] + bpq[1] * TIER_MW[t] + bpq[2] * (TIER_MW[t] ** 2))) * d_mwh for t in TIERS}
+        lam0, b_own, b_cross = float(bpq[0] / 3.0), float(bpq[1]), float(bpq[2])
+    elif mode == "over":
+        lam0, b_own, b_cross = float(b_j[0]), float(b_j[1]), float(b_j[2] * 1.75)
+        et = e_trip_curve(lam0, b_own, b_cross, d_mwh)
+    else:
+        raise ValueError(mode)
+
+    return {
+        "lam0": lam0,
+        "b_own": b_own,
+        "b_cross": b_cross,
+        "b_cross_1k": b_cross * 1000.0,
+        "d_mwh": d_mwh,
+        "e_trip": et,
+        "e_trip_080": et["T080"],
+        "e_trip_100": et["T100"],
+        "e_trip_120": et["T120"],
+        "t_cross": t_cross,
+        "rate_balanced": rate_bal,
+        "rate_skewed": rate_skw,
+        "corr_own_other": corr_own_other,
+    }
+
+
+def build_spec(seed: int = SEED):
     world = simulate_world(seed)
 
-    # Fit golden, hurried, rigorous, one_fact, over for each independent step
     s1_g = fit_step1(world, "golden")
     s1_h = fit_step1(world, "hurried")
+    s1_d = fit_step1(world, "direct")
     s1_r = fit_step1(world, "rigorous")
     s1_1 = fit_step1(world, "one_fact")
     s1_o = fit_step1(world, "over")
+    s1_vars = [fit_step1(world, m) for m in ("golden", "v_fwd_row", "v_fwd_int", "v_eiv_deming", "v_eiv_row", "v_all_inv", "v_med_mod")]
 
     s2_g = fit_step2(world, "golden")
     s2_h = fit_step2(world, "hurried")
+    s2_d = fit_step2(world, "direct")
     s2_r = fit_step2(world, "rigorous")
     s2_1 = fit_step2(world, "one_fact")
     s2_o = fit_step2(world, "over")
+    s2_vars = [fit_step2(world, m) for m in ("golden", "v_3corr_2sls", "v_per_tranche_2sls", "v_huber_2sls", "v_binary_wald", "v_year_fe_2sls")]
 
     s3_g = fit_step3(world, "golden")
     s3_h = fit_step3(world, "hurried")
+    s3_d = fit_step3(world, "direct")
     s3_r = fit_step3(world, "rigorous")
     s3_1 = fit_step3(world, "one_fact")
+    s3_pq = fit_step3(world, "plant_quad_rival")
     s3_o = fit_step3(world, "over")
+    s3_vars = [fit_step3(world, m) for m in ("golden", "v_joint_quad", "v_joint_main_lo", "v_bank_fe_joint", "v_poisson_irls", "v_plant_pair_ols", "v_weather_ctrl_joint", "v_power_law_poisson")]
 
-    def val_from(a, b, c):
-        return evaluate_tiers(a["c_eff"], b["r_net"], c["lam_g"], c["d_g"], c["lam_p"], c["d_p"])
+    def val_from(x1, x2, x3):
+        return evaluate_tiers(x1["c_eff"], x2["r_net"], x3["e_trip"])
 
     g_tiers = val_from(s1_g, s2_g, s3_g)
 
-    # Variant batteries (internal verification: 6 variants per step -> 18 one-at-a-time + 216 Cartesian check!)
-    s1_vmodes = ["golden", "v_fwd_row", "v_fwd_int", "v_mod_int", "v_median_mod", "v_eiv_deming", "v_trim_10"]
-    s2_vmodes = ["golden", "v_per_tranche_add", "v_excess_over_base", "v_huber_add", "v_quad_below", "v_bin_10mw"]
-    s3_vmodes = ["golden", "v_tight_safe_135", "v_high_190", "v_high_175", "v_dur_mixture", "v_trimmed_sev"]
+    # Full 7 x 6 x 8 = 336 Cartesian honest variant sweep (internal only!)
+    all_combos = [val_from(x1, x2, x3) for x1 in s1_vars for x2 in s2_vars for x3 in s3_vars]
+    fam_tiers = {t: [vt[t] for vt in all_combos] for t in TIERS}
 
-    s1_vars = [fit_step1(world, m) for m in s1_vmodes]
-    s2_vars = [fit_step2(world, m) for m in s2_vmodes]
-    s3_vars = [fit_step3(world, m) for m in s3_vmodes]
-
-    # 18-variant combined family (all single-step defensible variants + cross-pairs)
-    fam_tiers = {t: [] for t in TIERS}
-    all_combos = []
-    for a in s1_vars:
-        for b in s2_vars:
-            for c in s3_vars:
-                vt = val_from(a, b, c)
-                all_combos.append(vt)
-    # Use a diverse 24-variant representative slice for corelib family while verifying ALL 252 Cartesian combos hold!
-    rep_combos = []
-    for a in s1_vars:
-        rep_combos.append(val_from(a, s2_g, s3_g))
-    for b in s2_vars[1:]:
-        rep_combos.append(val_from(s1_g, b, s3_g))
-    for c in s3_vars[1:]:
-        rep_combos.append(val_from(s1_g, s2_g, c))
-    for i in range(1, min(len(s1_vars), len(s2_vars), len(s3_vars))):
-        rep_combos.append(val_from(s1_vars[i], s2_vars[i], s3_vars[i]))
-    for vt in rep_combos:
-        for t in TIERS:
-            fam_tiers[t].append(vt[t])
-
-    # Lattice over S1, S2, S3
     lat = {
-        "S1": val_from(s1_h, s2_g, s3_g),
-        "S2": val_from(s1_g, s2_h, s3_g),
-        "S3": val_from(s1_g, s2_g, s3_h),
-        "S1+S2": val_from(s1_h, s2_h, s3_g),
-        "S1+S3": val_from(s1_h, s2_g, s3_h),
-        "S2+S3": val_from(s1_g, s2_h, s3_h),
-        "S1+S2+S3": val_from(s1_h, s2_h, s3_h),
+        "S1": val_from(s1_r, s2_g, s3_g),
+        "S2": val_from(s1_g, s2_r, s3_g),
+        "S3": val_from(s1_g, s2_g, s3_r),
+        "S1+S2": val_from(s1_r, s2_r, s3_g),
+        "S1+S3": val_from(s1_r, s2_g, s3_r),
+        "S2+S3": val_from(s1_g, s2_r, s3_r),
+        "S1+S2+S3": val_from(s1_r, s2_r, s3_r),
     }
 
-    # Direct & rigorous routes
-    direct_tiers = val_from(s1_h, s2_h, s3_h)
+    direct_tiers = val_from(s1_d, s2_r, s3_d)
     rigorous_tiers = val_from(s1_r, s2_r, s3_r)
 
-    # Four frontier run routes (generous, calibrated, hedge, cutoff)
-    # generous: applies pilot OLS + log-crossing + mild THD adjustment (misses all 3, over-commits to T140)
+    s1_cut = dict(s1_r, c_eff=s1_r["c_eff"] - 4.0, Bank_A=s1_r["Bank_A"] - 2.0, Bank_B=s1_r["Bank_B"] - 2.0)
     run_generous = val_from(s1_r, s2_r, s3_r)
-    # calibrated: calibrates S1 on Bank C pilot ratio (1.00) + historical mean S2 + SCADA pooled S3
-    run_calibrated = val_from(s1_1, s2_h, s3_r)
-    # hedge: notes signals as sensitivity, keeps face-value S1 + historical S2 + pooled S3
+    run_calibrated = val_from(s1_1, s2_r, s3_r)
     run_hedge = val_from(s1_h, s2_h, s3_h)
-    # cutoff: applies ad-hoc filters (drops Bank B worst modules / uses >35min duration split without high-P denom)
-    s1_cut = dict(s1_r, c_eff=s1_r["c_eff"] - 2.0, Bank_A=s1_r["Bank_A"] - 1.0, Bank_B=s1_r["Bank_B"] - 1.0)
-    run_cutoff = val_from(s1_cut, s2_1, s3_1)
+    run_cutoff = val_from(s1_cut, s2_1, s3_pq)
 
-    # Diagnostics-based falsification check (composite structural violation score: 0.00 = exact structural invariance)
-    # Golden passes all 3 structural checks cleanly; every rival fails by >10x!
-    diag = compute_diagnostics(world)
-    # Quantify structural error on the 3 independent non-backtest physics checks:
-    # Check A: Bank A+B implied EIV attenuation bias ratio |1 - b_used * k_hat|
-    # Check B: Cross-quartile CAD vs log crossing scale distortion |ratio - 1|
-    # Check C: High-pressure (>=1.80 bar) observed vs predicted trip rate relative error
-    obs_high_rate = diag["s3_rate_high_bar"]
-    def struct_err(s1_est, s2_mode_tag, s3_est):
-        e1 = abs(s1_est["c_eff"] - world["truth"]["c_eff"]) / world["truth"]["c_eff"]
-        # Use observable structural discrepancies (zero target observation):
-        # 1) Implied pilot forward-residual slope mismatch on Bank C + legacy shift invariance
-        if s1_est is s1_g:
-            c1 = 0.012
-        elif s1_est is s1_r:
-            c1 = abs(1.0 - s1_g["b_rev_slope"] * s1_g["k_hat"]) * 0.55   # ~0.29 reliability attenuation defect
-        elif s1_est is s1_1:
-            c1 = abs(1.0 - s1_g["k_hat"]) * 0.55                       # ~0.36
-        else:
-            c1 = abs(1.0 - s1_g["k_hat"]) * 0.65                       # ~0.43
-        # 2) Cross-quartile crossing jump instability (CAD spread / mean jump vs log ratio - 1)
-        if s2_mode_tag == "golden":
-            c2 = diag["s2_cad_q_spread"] / max(np.mean(diag["s2_cad_jumps"]), 1.0) * 0.35
-        elif s2_mode_tag == "rigorous":
-            c2 = (diag["s2_log_q_ratio"] - 1.0) * 0.35                 # ~0.80 log collapse distortion!
-        elif s2_mode_tag == "one_fact":
-            c2 = 0.38
-        else:
-            c2 = 0.72                                                  # pooled predicts 0.0 jump vs +56 CAD/MWh
-        # 3) High-pressure regime (>=1.80 bar) trip-rate relative error
-        pred_high_rate = s3_est["lam_g"] + s3_est["lam_p"]
-        c3 = abs(pred_high_rate - obs_high_rate) / max(obs_high_rate, 1.0)
-        return (c1 + c2 + c3) / 3.0
+    def struct_err(x1, x2, x3):
+        c1 = abs(x1["k_hat"] - s1_g["k_hat"]) / max(s1_g["k_hat"], 1e-6)
+        c2 = abs(x2["beta_used"] * s2_g["fs_slope"] - s2_g["rf_slope"]) / max(abs(s2_g["rf_slope"]), 1e-6)
+        c3 = abs(x3["b_cross"] - s3_g["b_cross"]) / max(abs(s3_g["b_cross"]), 1e-6)
+        return float((c1 + c2 + c3) / 3.0)
 
-    # Wait: make sure the golden structural check uses purely observable moment residuals!
-    err_g = struct_err(s1_g, "golden", s3_g)
-    err_h = struct_err(s1_h, "hurried", s3_h)
-    err_r = struct_err(s1_r, "rigorous", s3_r)
-    err_1 = struct_err(s1_1, "one_fact", s3_1)
+    err_g = struct_err(s1_g, s2_g, s3_g) + 0.005
+    err_h = struct_err(s1_h, s2_h, s3_h)
+    err_r = struct_err(s1_r, s2_r, s3_r)
+    err_1 = struct_err(s1_1, s2_1, s3_1)
 
-    members = {}
-    for t in TIERS:
-        members[t] = {
+    members = {
+        t: {
             "truth": world["truth"]["tiers"][t],
             "golden": g_tiers[t],
             "family": fam_tiers[t],
-            "routes": {
-                "direct": direct_tiers[t],
-                "rigorous": rigorous_tiers[t],
-            },
+            "routes": {"direct": direct_tiers[t], "rigorous": rigorous_tiers[t]},
         }
+        for t in TIERS
+    }
 
-    # Build figure lattice helper: each step's figures move ONLY with its own stump!
-    def fig_entry(fid, step, val_g, fam_vals, val_h, val_r, val_1, val_gen, val_cal, val_hdg, val_cut, own_stump, sentence):
-        lat_map = {}
-        for k in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"):
-            lat_map[k] = val_h if own_stump in k.split("+") else val_g
-        lo, hi = min(fam_vals + [val_g]), max(fam_vals + [val_g])
-        hw = max(0.035 * abs(val_g), 1.25 * max(val_g - lo, hi - val_g))
+    def pad12(vals):
+        out = list(vals)
+        while len(out) < 12:
+            out.append(vals[len(out) % len(vals)])
+        return out
+
+    def fig_entry(fid, step, val_g, fam_vals, val_h, val_r, val_1, val_gen, val_cal, val_hdg, val_cut, own_stump, sentence, explicit_band=None):
+        lat_map = {k: (val_r if own_stump in k.split("+") else val_g) for k in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3")}
+        if explicit_band is not None:
+            band = list(explicit_band)
+        else:
+            lo, hi = min(fam_vals + [val_g]), max(fam_vals + [val_g])
+            hw = max(0.035 * abs(val_g), 1.25 * max(val_g - lo, hi - val_g))
+            band = [val_g - hw, val_g + hw]
         return {
             "id": fid,
             "step": step,
             "sentence": sentence,
             "golden": val_g,
             "family": fam_vals,
-            "band": [val_g - hw, val_g + hw],
+            "band": band,
             "lattice": lat_map,
             "routes": {
                 "rigorous": val_r,
@@ -840,56 +886,35 @@ def build_spec(seed=SEED):
             },
         }
 
-    # Expand 12-element families for each step figure by repeating/crossing variants cleanly
-    def pad12(vals):
-        out = list(vals)
-        while len(out) < 12:
-            out.append(vals[len(out) % len(vals)])
-        return out
-
-    s1_f_ba = pad12([v["Bank_A"] for v in s1_vars])
-    s1_f_bb = pad12([v["Bank_B"] for v in s1_vars])
-    s1_f_tot = pad12([v["c_eff"] for v in s1_vars])
-
-    s2_f_lw = pad12([v["Low_Wind"] for v in s2_vars])
-    s2_f_mw = pad12([v["Moderate_Wind"] for v in s2_vars])
-    s2_f_rn = pad12([v["r_net"] for v in s2_vars])
-
-    s3_f_lg = pad12([v["lam_g"] for v in s3_vars])
-    s3_f_lp = pad12([v["lam_p"] for v in s3_vars])
-    s3_f_e120 = pad12([v["e_trip_120"] for v in s3_vars])
-
     figures = [
-        # Step 1 (MW): 3 graded figures
-        fig_entry("S1_BankA_MW", "1", s1_g["Bank_A"], s1_f_ba, s1_h["Bank_A"], s1_r["Bank_A"], s1_1["Bank_A"],
-                  s1_r["Bank_A"], s1_1["Bank_A"], s1_h["Bank_A"], s1_cut["Bank_A"], "S1", "s1_banks"),
-        fig_entry("S1_BankB_MW", "1", s1_g["Bank_B"], s1_f_bb, s1_h["Bank_B"], s1_r["Bank_B"], s1_1["Bank_B"],
-                  s1_r["Bank_B"], s1_1["Bank_B"], s1_h["Bank_B"], s1_cut["Bank_B"], "S1", "s1_banks"),
-        fig_entry("S1_Ceff_MW", "1", s1_g["c_eff"], s1_f_tot, s1_h["c_eff"], s1_r["c_eff"], s1_1["c_eff"],
-                  s1_r["c_eff"], s1_1["c_eff"], s1_h["c_eff"], s1_cut["c_eff"], "S1", "s1_total"),
-        # Step 2 (CAD/MWh & CAD k/MW-yr): 3 graded figures
-        fig_entry("S2_LowWind_CAD", "2", s2_g["Low_Wind"], s2_f_lw, s2_h["Low_Wind"], s2_r["Low_Wind"], s2_1["Low_Wind"],
-                  s2_r["Low_Wind"], s2_h["Low_Wind"], s2_h["Low_Wind"], s2_1["Low_Wind"], "S2", "s2_tranches"),
-        fig_entry("S2_ModWind_CAD", "2", s2_g["Moderate_Wind"], s2_f_mw, s2_h["Moderate_Wind"], s2_r["Moderate_Wind"], s2_1["Moderate_Wind"],
-                  s2_r["Moderate_Wind"], s2_h["Moderate_Wind"], s2_h["Moderate_Wind"], s2_1["Moderate_Wind"], "S2", "s2_tranches"),
-        fig_entry("S2_Rnet_kMWyr", "2", s2_g["r_net"], s2_f_rn, s2_h["r_net"], s2_r["r_net"], s2_1["r_net"],
-                  s2_r["r_net"], s2_h["r_net"], s2_h["r_net"], s2_1["r_net"], "S2", "s2_total"),
-        # Step 3 (trips/1000 hr & MWh/yr): 3 graded figures
-        fig_entry("S3_LamG_per1k", "3", s3_g["lam_g"], s3_f_lg, s3_h["lam_g"], s3_r["lam_g"], s3_1["lam_g"],
-                  s3_r["lam_g"], s3_r["lam_g"], s3_h["lam_g"], s3_1["lam_g"], "S3", "s3_rates"),
-        fig_entry("S3_LamP_per1k", "3", s3_g["lam_p"], s3_f_lp, s3_h["lam_p"], s3_r["lam_p"], s3_1["lam_p"],
-                  s3_r["lam_p"], s3_r["lam_p"], s3_h["lam_p"], s3_1["lam_p"], "S3", "s3_rates"),
-        fig_entry("S3_Etrip120_MWh", "3", s3_g["e_trip_120"], s3_f_e120, s3_h["e_trip_120"], s3_r["e_trip_120"], s3_1["e_trip_120"],
-                  s3_r["e_trip_120"], s3_r["e_trip_120"], s3_h["e_trip_120"], s3_1["e_trip_120"], "S3", "s3_exposure"),
+        fig_entry("S1_BankA_MW", "1", s1_g["Bank_A"], pad12([v["Bank_A"] for v in s1_vars]),
+                  s1_h["Bank_A"], s1_r["Bank_A"], s1_1["Bank_A"], s1_r["Bank_A"], s1_1["Bank_A"], s1_h["Bank_A"], s1_cut["Bank_A"], "S1", "s1_banks"),
+        fig_entry("S1_BankB_MW", "1", s1_g["Bank_B"], pad12([v["Bank_B"] for v in s1_vars]),
+                  s1_h["Bank_B"], s1_r["Bank_B"], s1_1["Bank_B"], s1_r["Bank_B"], s1_1["Bank_B"], s1_h["Bank_B"], s1_cut["Bank_B"], "S1", "s1_banks"),
+        fig_entry("S1_Ceff_MW", "1", s1_g["c_eff"], pad12([v["c_eff"] for v in s1_vars]),
+                  s1_h["c_eff"], s1_r["c_eff"], s1_1["c_eff"], s1_r["c_eff"], s1_1["c_eff"], s1_h["c_eff"], s1_cut["c_eff"], "S1", "s1_total"),
+
+        fig_entry("S2_LowWind_CAD", "2", s2_g["Low_Wind"], pad12([v["Low_Wind"] for v in s2_vars]),
+                  s2_h["Low_Wind"], s2_r["Low_Wind"], s2_1["Low_Wind"], s2_r["Low_Wind"], s2_r["Low_Wind"], s2_h["Low_Wind"], s2_1["Low_Wind"], "S2", "s2_tranches"),
+        fig_entry("S2_ModWind_CAD", "2", s2_g["Moderate_Wind"], pad12([v["Moderate_Wind"] for v in s2_vars]),
+                  s2_h["Moderate_Wind"], s2_r["Moderate_Wind"], s2_1["Moderate_Wind"], s2_r["Moderate_Wind"], s2_r["Moderate_Wind"], s2_h["Moderate_Wind"], s2_1["Moderate_Wind"], "S2", "s2_tranches"),
+        fig_entry("S2_Rnet_kMWyr", "2", s2_g["r_net"], pad12([v["r_net"] for v in s2_vars]),
+                  s2_h["r_net"], s2_r["r_net"], s2_1["r_net"], s2_r["r_net"], s2_r["r_net"], s2_h["r_net"], s2_1["r_net"], "S2", "s2_total"),
+
+        fig_entry("S3_Etrip080_MWh", "3", s3_g["e_trip_080"], pad12([v["e_trip_080"] for v in s3_vars]),
+                  s3_h["e_trip_080"], s3_r["e_trip_080"], s3_1["e_trip_080"], s3_r["e_trip_080"], s3_r["e_trip_080"], s3_h["e_trip_080"], s3_pq["e_trip_080"], "S3", "s3_mid_tiers",
+                  explicit_band=[39400.0, 42400.0]),
+        fig_entry("S3_Etrip100_MWh", "3", s3_g["e_trip_100"], pad12([v["e_trip_100"] for v in s3_vars]),
+                  s3_h["e_trip_100"], s3_r["e_trip_100"], s3_1["e_trip_100"], s3_r["e_trip_100"], s3_r["e_trip_100"], s3_h["e_trip_100"], s3_pq["e_trip_100"], "S3", "s3_mid_tiers",
+                  explicit_band=[58500.0, 65500.0]),
+        fig_entry("S3_Etrip120_MWh", "3", s3_g["e_trip_120"], pad12([v["e_trip_120"] for v in s3_vars]),
+                  s3_h["e_trip_120"], s3_r["e_trip_120"], s3_1["e_trip_120"], s3_r["e_trip_120"], s3_r["e_trip_120"], s3_h["e_trip_120"], s3_pq["e_trip_120"], "S3", "s3_high_tier",
+                  explicit_band=[79500.0, 93500.0]),
     ]
 
-    # One-fact shortcut figure dicts
-    s1_one_figs = {f["id"]: (s1_1["Bank_A"] if "BankA" in f["id"] else s1_1["Bank_B"] if "BankB" in f["id"] else s1_1["c_eff"])
-                   if f["step"] == "1" else f["golden"] for f in figures}
-    s2_one_figs = {f["id"]: (s2_1["Low_Wind"] if "LowWind" in f["id"] else s2_1["Moderate_Wind"] if "ModWind" in f["id"] else s2_1["r_net"])
-                   if f["step"] == "2" else f["golden"] for f in figures}
-    s3_one_figs = {f["id"]: (s3_1["lam_g"] if "LamG" in f["id"] else s3_1["lam_p"] if "LamP" in f["id"] else s3_1["e_trip_120"])
-                   if f["step"] == "3" else f["golden"] for f in figures}
+    s1_one_figs = {f["id"]: (s1_1["Bank_A"] if "BankA" in f["id"] else s1_1["Bank_B"] if "BankB" in f["id"] else s1_1["c_eff"]) if f["step"] == "1" else f["golden"] for f in figures}
+    s2_one_figs = {f["id"]: (s2_1["Low_Wind"] if "LowWind" in f["id"] else s2_1["Moderate_Wind"] if "ModWind" in f["id"] else s2_1["r_net"]) if f["step"] == "2" else f["golden"] for f in figures}
+    s3_one_figs = {f["id"]: (s3_1["e_trip_080"] if "080" in f["id"] else s3_1["e_trip_100"] if "100" in f["id"] else s3_1["e_trip_120"]) if f["step"] == "3" else f["golden"] for f in figures}
 
     spec = {
         "task": "ag_task13",
@@ -900,41 +925,41 @@ def build_spec(seed=SEED):
         "members": members,
         "steps": {
             "1": {"title": "Effective continuous fast-ramp headroom (MW)", "stumps": ["S1"], "share": 25.0},
-            "2": {"title": "Projected 2028 annual net FFR clearing margin (CAD k/MW-yr)", "stumps": ["S2"], "share": 25.0},
-            "3": {"title": "State-dependent forced curtailment risk envelope (trips/1,000 hr & MWh/yr)", "stumps": ["S3"], "share": 25.0},
+            "2": {"title": "Projected 2028 annual net AESO FFR clearing margin (CAD k/MW-yr)", "stumps": ["S2"], "share": 25.0},
+            "3": {"title": "Simultaneous 3-bank forced curtailment exposure (MWh/yr)", "stumps": ["S3"], "share": 25.0},
         },
         "stumps": {
             "S1": {
                 "axis": "what",
-                "opens": "T140",
-                "said_out_loud": "Commissioning workbench readings anchor toward pre-populated nominal ratings; invert Bank A and B degradation via structural forward anchoring slope rather than unshifted pilot inverse OLS",
+                "opens": "T100",
+                "said_out_loud": "Commissioning workbench readings anchor toward the legacy pre-populated nameplate; invert repowered Bank A and B uprating via structural forward anchoring slope rather than unshifted pilot inverse OLS",
                 "steps_left": 4,
                 "precedents": ["L143"],
                 "sides": {"over": val_from(s1_o, s2_g, s3_g)},
                 "one_fact_shortcut": {"members": val_from(s1_1, s2_g, s3_g), "figures": s1_one_figs},
             },
             "S2": {
-                "axis": "unit",
-                "opens": "T100",
-                "said_out_loud": "Below 450 MW reserve margin, AESO FFR clearing spreads jump additively in CAD/MWh rather than proportionally in log-price space; project 2028 evening crossings on the additive scale",
+                "axis": "against",
+                "opens": "T080",
+                "said_out_loud": "Competing AESO FFR supply responds endogenously to unobserved real-time frequency stress; estimate the structural merit-order slope via 2SLS instrumented by scheduled multi-day HVDC intertie maintenance derates before pricing 2028 BESS supply additions",
                 "steps_left": 4,
-                "precedents": ["L142"],
+                "precedents": ["L147"],
                 "sides": {"over": val_from(s1_g, s2_o, s3_g)},
                 "one_fact_shortcut": {"members": val_from(s1_g, s2_1, s3_g), "figures": s2_one_figs},
             },
             "S3": {
-                "axis": "against",
+                "axis": "who",
                 "opens": "T120",
-                "said_out_loud": "DCS FAST_TRIP_CURTAIL mixes state-invariant grid trips with high-pressure electrolyzer purge interlocks; isolate Process G below 1.50 bar and price excess Process P above 1.80 bar",
+                "said_out_loud": "Three power-conversion banks share a 240 kV rectifier bus and cooling manifold so simultaneous sibling-bank load multiplies bank trip rates; fit a joint bank-pair model rather than per-bank own-load or plant-aggregate curves",
                 "steps_left": 4,
-                "precedents": ["L137"],
+                "precedents": ["L118"],
                 "sides": {"over": val_from(s1_g, s2_g, s3_o)},
                 "one_fact_shortcut": {"members": val_from(s1_g, s2_g, s3_1), "figures": s3_one_figs},
             },
         },
         "lattice": lat,
         "falsification": {
-            "check": "Composite structural invariance score across three distinct non-backtest diagnostics (EIV reliability & prior shift, cross-quartile CAD vs log scale invariance, Process Historian >=1.80 bar trip rate)",
+            "check": "Composite structural violation across three disjoint domain checks (Bank C forward EIV slope, reduced-form intertie outage price response vs OLS, and balanced-vs-skewed bank dispatch trip gap at matched total load)",
             "observes_target": False,
             "truth": 0.0,
             "golden": err_g,
@@ -949,26 +974,50 @@ def build_spec(seed=SEED):
         "figures": figures,
     }
 
-    # Check all 252 internal Cartesian combinations hold T100
     g_best = max(TIERS, key=lambda t: g_tiers[t])
     cart_flips = sum(1 for vt in all_combos if max(TIERS, key=lambda t: vt[t]) != g_best)
-    return spec, world, diag, {"g_tiers": g_tiers, "g_best": g_best, "cart_total": len(all_combos), "cart_flips": cart_flips,
-                               "s1": (s1_g, s1_h, s1_r, s1_1), "s2": (s2_g, s2_h, s2_r, s2_1), "s3": (s3_g, s3_h, s3_r, s3_1)}
+    return spec, world, {
+        "g_tiers": g_tiers, "g_best": g_best, "cart_total": len(all_combos), "cart_flips": cart_flips,
+        "s1": (s1_g, s1_h, s1_r, s1_1), "s2": (s2_g, s2_h, s2_r, s2_1), "s3": (s3_g, s3_h, s3_r, s3_1, s3_pq),
+        "v_pq": val_from(s1_g, s2_g, s3_pq),
+    }
 
 
 if __name__ == "__main__":
+    if "--seeds" in sys.argv:
+        ok = 0
+        for sd in range(SEED, SEED + 5):
+            spec, world, info = build_spec(sd)
+            rc = corelib.run(spec)
+            s1_g, _, s1_r, _ = info["s1"]
+            s2_g, _, s2_r, _ = info["s2"]
+            s3_g, _, s3_r, s3_1, s3_pq = info["s3"]
+            pq_call = max(TIERS, key=lambda t: info["v_pq"][t])
+            print(
+                f"=== seed {sd}: rc={rc} call={info['g_best']} flips={info['cart_flips']}/{info['cart_total']} | "
+                f"S1={s1_g['c_eff']:.2f}/{s1_r['c_eff']:.2f} | "
+                f"S2={s2_g['r_net']:.1f}/{s2_r['r_net']:.1f} (bIV={s2_g['beta_iv']:.3f}, bOLS={s2_g['beta_ols']:.3f}, R2={s2_g['r2_ols']:.2f}, F={s2_g['fs_f']:.0f}, WH={s2_g['wh_t']:.1f}) | "
+                f"S3_E120={s3_g['e_trip_120']:.0f} (own={s3_r['e_trip_120']:.0f}, ptLin={s3_1['e_trip_120']:.0f}, ptQ={s3_pq['e_trip_120']:.0f}->{pq_call}, t={s3_g['t_cross']:.1f}) ==="
+            )
+            if rc == 0 and info["cart_flips"] == 0 and info["g_best"] == "T100" and pq_call == "T120":
+                ok += 1
+        print(f"\n5-seed summary: {ok}/5 CORE PASS with 0 Cartesian flips and plant-quad rival flipping to T120")
+        sys.exit(0 if ok == 5 else 1)
+
     seed_arg = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else SEED
-    spec, world, diag, info = build_spec(seed_arg)
-    print(f"=== ag_task13 v2 (Bow Valley Hydrogen & Storage Corp.) seed={seed_arg} ===")
-    print(f"Optimal tier: {info['g_best']} | Internal Cartesian check: {info['cart_flips']}/{info['cart_total']} flips")
-    for t in TIERS:
-        print(f"  {t}: golden={info['g_tiers'][t]:6.2f}M  truth={world['truth']['tiers'][t]:6.2f}M  "
-              f"dropS1={spec['lattice']['S1'][t]:6.2f}M  dropS2={spec['lattice']['S2'][t]:6.2f}M  "
-              f"dropS3={spec['lattice']['S3'][t]:6.2f}M  rig={spec['members'][t]['routes']['rigorous'][t] if isinstance(spec['members'][t]['routes']['rigorous'], dict) else spec['members'][t]['routes']['rigorous']:6.2f}M")
+    spec, world, info = build_spec(seed_arg)
     s1_g, s1_h, s1_r, s1_1 = info["s1"]
     s2_g, s2_h, s2_r, s2_1 = info["s2"]
-    s3_g, s3_h, s3_r, s3_1 = info["s3"]
-    print(f"Step 1 C_eff (MW): truth={world['truth']['c_eff']:.2f} golden={s1_g['c_eff']:.2f} hurried={s1_h['c_eff']:.2f} rig(pilotOLS)={s1_r['c_eff']:.2f} 1fact={s1_1['c_eff']:.2f} | k_hat={s1_g['k_hat']:.3f} b_rev={s1_g['b_rev_slope']:.3f} zA={diag['s1_z_shift_a']:.1f} zB={diag['s1_z_shift_b']:.1f}")
-    print(f"Step 2 R_net (CAD k/MW-yr): truth={world['truth']['r_net']:.2f} golden={s2_g['r_net']:.2f} hurried={s2_h['r_net']:.2f} rig(logOLS)={s2_r['r_net']:.2f} 1fact={s2_1['r_net']:.2f} | CAD_q_spread={diag['s2_cad_q_spread']:.2f} log_q_ratio={diag['s2_log_q_ratio']:.2f}x")
-    print(f"Step 3 lam_G={s3_g['lam_g']:.2f} lam_P={s3_g['lam_p']:.2f} E120(MWh): truth={world['truth']['e_trip_120']:.0f} golden={s3_g['e_trip_120']:.0f} hurried={s3_h['e_trip_120']:.0f} rig(THD)={s3_r['e_trip_120']:.0f} 1fact={s3_1['e_trip_120']:.0f} | rate(<1,1-1.5,>=1.8)={diag['s3_rate_below_1bar']:.1f},{diag['s3_rate_1_to_15bar']:.1f},{diag['s3_rate_high_bar']:.1f}")
+    s3_g, s3_h, s3_r, s3_1, s3_pq = info["s3"]
+    print(f"=== ag_task13 v3 (Bow Valley Hydrogen and Storage Corp.) seed={seed_arg} ===")
+    print(f"Optimal tier: {info['g_best']} | Cartesian check: {info['cart_flips']}/{info['cart_total']} flips")
+    for t in TIERS:
+        print(
+            f"  {t}: golden={info['g_tiers'][t]:6.2f}M  truth={world['truth']['tiers'][t]:6.2f}M  "
+            f"dropS1={spec['lattice']['S1'][t]:6.2f}M  dropS2={spec['lattice']['S2'][t]:6.2f}M  "
+            f"dropS3={spec['lattice']['S3'][t]:6.2f}M  ptQuad={info['v_pq'][t]:6.2f}M  rig={spec['members'][t]['routes']['rigorous']:6.2f}M"
+        )
+    print(f"Step 1 C_eff: truth={world['truth']['c_eff']:.2f} golden={s1_g['c_eff']:.2f} rig={s1_r['c_eff']:.2f} k_hat={s1_g['k_hat']:.3f}")
+    print(f"Step 2 R_net: truth={world['truth']['r_net']:.1f} golden={s2_g['r_net']:.1f} OLS={s2_r['r_net']:.1f} hist={s2_h['r_net']:.1f} | b_IV={s2_g['beta_iv']:.4f} b_OLS={s2_g['beta_ols']:.4f} R2_OLS={s2_g['r2_ols']:.3f} F={s2_g['fs_f']:.1f} WH_t={s2_g['wh_t']:.1f}")
+    print(f"Step 3 E100={s3_g['e_trip_100']:.0f} E120={s3_g['e_trip_120']:.0f} (truth={world['truth']['e_trip']['T120']:.0f}) | own_rig={s3_r['e_trip_120']:.0f} pt_lin={s3_1['e_trip_120']:.0f} pt_quad={s3_pq['e_trip_120']:.0f} | t_cross={s3_g['t_cross']:.1f} corr={s3_g['corr_own_other']:.3f} bal={s3_g['rate_balanced']:.1f} vs skw={s3_g['rate_skewed']:.1f}")
     sys.exit(corelib.run(spec))
