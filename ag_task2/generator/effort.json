@@ -7,17 +7,17 @@
   },
   "steps": {
     "Step1": {
-      "title": "Tier-stratified unsupervised 3-screen Dawid-Skene phantom payroll overcoverage (-S1)",
+      "title": "Nonlinear canvass-cycle address-frame drift (C1)",
       "hard": true,
       "share": 25.0
     },
     "Step2": {
-      "title": "Randomized-encouragement 2SLS/Wald informal self-employment undercoverage (+S2)",
+      "title": "Additive tax-threshold crossing misclassification (C2)",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "Census-2021-seeded Deming-Stephan IPF dual-marginal non-payroll core workers (+S3)",
+      "title": "Synoptic-stripped duplicate-registration cascade source attribution (C3)",
       "hard": true,
       "share": 25.0
     }
@@ -25,175 +25,172 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed Danish register spine",
+      "name": "Conformed Estonian dwelling register spine",
       "graded_as": "Instruction following / supporting",
       "figure": "r1_conformed_spine",
       "depends": [],
       "golden": {
-        "raw_payroll_total_k": 1150.0,
-        "households_total_k": 1720.0,
-        "s1_dedup_rows": 48000,
-        "s2_dedup_rows": 48000
+        "active_dwellings_total_k": 584.0,
+        "s1_dedup_rows": 24000,
+        "s2_dedup_rows": 48000,
+        "s3_dedup_rows": 73000
       },
       "bands": {
-        "raw_payroll_total_k": [
-          1149.9,
-          1150.1
-        ],
-        "households_total_k": [
-          1719.9,
-          1720.1
+        "active_dwellings_total_k": [
+          583.9,
+          584.1
         ],
         "s1_dedup_rows": [
-          47999,
-          48001
+          23999,
+          24001
         ],
         "s2_dedup_rows": [
           47999,
           48001
+        ],
+        "s3_dedup_rows": [
+          72999,
+          73001
         ]
       },
       "passes": {
         "quick": {
-          "raw_payroll_total_k": 2259.8,
-          "households_total_k": 1720000.0,
-          "s1_dedup_rows": 48192,
-          "s2_dedup_rows": 48184
+          "active_dwellings_total_k": 1158.0,
+          "s1_dedup_rows": 24096,
+          "s2_dedup_rows": 48192,
+          "s3_dedup_rows": 73240
         },
         "careful": {
-          "raw_payroll_total_k": 1150.0,
-          "households_total_k": 1720.0,
-          "s1_dedup_rows": 48000,
-          "s2_dedup_rows": 48000
+          "active_dwellings_total_k": 584.0,
+          "s1_dedup_rows": 24000,
+          "s2_dedup_rows": 48000,
+          "s3_dedup_rows": 73000
         },
         "thorough": {
-          "raw_payroll_total_k": 1150.0,
-          "households_total_k": 1720.0,
-          "s1_dedup_rows": 48000,
-          "s2_dedup_rows": 48000
+          "active_dwellings_total_k": 584.0,
+          "s1_dedup_rows": 24000,
+          "s2_dedup_rows": 48000,
+          "s3_dedup_rows": 73000
         }
       }
     },
     {
       "id": "R2",
-      "name": "Phantom payroll overcoverage (-S1)",
+      "name": "Nonlinear canvass-cycle address drift (C1)",
       "graded_as": "Step 1 result",
       "step": "Step1",
-      "figure": "r2_step1_phantom",
+      "figure": "r2_step1_c1",
       "depends": [],
-      "independent": "agency_validation_screens_2026.csv, provincial_payroll_summary_2026.xlsx",
+      "independent": "municipal_canvass_audit_history_2020_2026.csv, municipal_field_canvass_register_2016_2026.csv, county_canvass_schedule_2026.xlsx",
       "precedent": [
-        "L08",
-        "L09"
+        "L139"
       ],
       "golden": {
-        "Copenhagen City": 53.52,
-        "Copenhagen Suburbs": 42.58
+        "Tartu": 10.24,
+        "Laane-Viru": 0.51
       },
       "bands": {
-        "Copenhagen City": [
-          50.83,
-          55.12
+        "Tartu": [
+          9.93,
+          10.55
         ],
-        "Copenhagen Suburbs": [
-          40.24,
-          43.86
+        "Laane-Viru": [
+          0.34,
+          0.95
         ]
       },
       "passes": {
         "quick": {
-          "Copenhagen City": 26.15,
-          "Copenhagen Suburbs": 20.71
+          "Tartu": 5.41,
+          "Laane-Viru": 3.97
         },
         "careful": {
-          "Copenhagen City": 68.57,
-          "Copenhagen Suburbs": 55.23
+          "Tartu": 7.8,
+          "Laane-Viru": 2.77
         },
         "thorough": {
-          "Copenhagen City": 53.52,
-          "Copenhagen Suburbs": 42.58
+          "Tartu": 10.24,
+          "Laane-Viru": 0.51
         }
       }
     },
     {
       "id": "R3",
-      "name": "Informal self-employment (+S2)",
+      "name": "Additive tax-crossing misclassification (C2)",
       "graded_as": "Step 2 result",
       "step": "Step2",
-      "figure": "r3_step2_informal",
+      "figure": "r3_step2_c2",
       "depends": [],
-      "independent": "household_informal_diary_2025_2026.csv, provincial_household_frame_2026.xlsx",
+      "independent": "dwelling_exemption_audits_2022_2026.csv, municipal_tax_parameters_2022_2026.csv, parcel_valuation_roll_2026.csv",
       "precedent": [
-        "L10",
-        "L12"
+        "L142"
       ],
       "golden": {
-        "East Jutland": 20.76,
-        "Funen": 11.24
+        "Harju Rural": 5.48,
+        "Parnu": 5.22
       },
       "bands": {
-        "East Jutland": [
-          20.13,
-          21.78
+        "Harju Rural": [
+          5.32,
+          5.65
         ],
-        "Funen": [
-          10.01,
-          12.5
+        "Parnu": [
+          5.06,
+          5.37
         ]
       },
       "passes": {
         "quick": {
-          "East Jutland": 39.4,
-          "Funen": 26.2
+          "Harju Rural": 0.62,
+          "Parnu": 3.38
         },
         "careful": {
-          "East Jutland": 39.11,
-          "Funen": 26.01
+          "Harju Rural": 3.87,
+          "Parnu": 6.09
         },
         "thorough": {
-          "East Jutland": 20.76,
-          "Funen": 11.24
+          "Harju Rural": 5.48,
+          "Parnu": 5.22
         }
       }
     },
     {
       "id": "R4",
-      "name": "Non-payroll core workers (+S3)",
+      "name": "Synoptic-stripped duplicate cascade attribution (C3)",
       "graded_as": "Step 3 result",
       "step": "Step3",
-      "figure": "r4_step3_nonpayroll",
+      "figure": "r4_step3_c3",
       "depends": [],
-      "independent": "census_2021_nonpayroll_joint.csv, tax_nonpayroll_sector_marginals_2025_2026.csv, social_nonpayroll_age_marginals_2025_2026.csv, voluntary_nonpayroll_subregister_2026.csv",
+      "independent": "daily_district_duplicate_telemetry_2022_2026.csv, duplication_incident_bulletins_2022_2026.csv",
       "precedent": [
-        "L08",
-        "L10"
+        "L137"
       ],
       "golden": {
-        "South Jutland": 13.97,
-        "North Jutland": 13.09
+        "Saare": 5.23,
+        "Ida-Viru": 1.67
       },
       "bands": {
-        "South Jutland": [
-          13.55,
-          14.44
+        "Saare": [
+          5.07,
+          5.38
         ],
-        "North Jutland": [
-          12.69,
-          13.48
+        "Ida-Viru": [
+          1.62,
+          1.77
         ]
       },
       "passes": {
         "quick": {
-          "South Jutland": 5.0,
-          "North Jutland": 4.67
+          "Saare": 1.74,
+          "Ida-Viru": 5.2
         },
         "careful": {
-          "South Jutland": 5.34,
-          "North Jutland": 4.8
+          "Saare": 1.74,
+          "Ida-Viru": 5.2
         },
         "thorough": {
-          "South Jutland": 13.97,
-          "North Jutland": 13.09
+          "Saare": 5.23,
+          "Ida-Viru": 1.67
         }
       }
     },
@@ -212,47 +209,47 @@
         "L29"
       ],
       "golden": {
-        "f1_delta_ll_vs_pool": 684.1,
-        "f2_ratio_vs_gbdt": 7.28,
-        "f3_ratio_vs_1way_sec": 15.25
+        "f1_q2_min_abs_t": 10.5,
+        "f2_log_ratio_collapse_x": 3.23,
+        "f3_ccf_asym": 0.503
       },
       "bands": {
-        "f1_delta_ll_vs_pool": [
-          450.0,
-          950.0
-        ],
-        "f2_ratio_vs_gbdt": [
-          4.5,
-          12.0
-        ],
-        "f3_ratio_vs_1way_sec": [
+        "f1_q2_min_abs_t": [
           10.0,
-          25.0
+          35.0
+        ],
+        "f2_log_ratio_collapse_x": [
+          2.2,
+          5.0
+        ],
+        "f3_ccf_asym": [
+          0.35,
+          0.7
         ]
       },
       "passes": {
         "quick": {
-          "f1_delta_ll_vs_pool": 0.0,
-          "f2_ratio_vs_gbdt": 1.0,
-          "f3_ratio_vs_1way_sec": 1.0
+          "f1_q2_min_abs_t": 0.0,
+          "f2_log_ratio_collapse_x": 1.0,
+          "f3_ccf_asym": 0.0
         },
         "careful": {
-          "f1_delta_ll_vs_pool": 0.0,
-          "f2_ratio_vs_gbdt": 1.0,
-          "f3_ratio_vs_1way_sec": 1.0
+          "f1_q2_min_abs_t": 0.0,
+          "f2_log_ratio_collapse_x": 1.0,
+          "f3_ccf_asym": 0.0
         },
         "thorough": {
-          "f1_delta_ll_vs_pool": 684.1,
-          "f2_ratio_vs_gbdt": 7.28,
-          "f3_ratio_vs_1way_sec": 15.25
+          "f1_q2_min_abs_t": 10.5,
+          "f2_log_ratio_collapse_x": 3.23,
+          "f3_ccf_asym": 0.503
         }
       }
     },
     {
       "id": "R6",
-      "name": "Official employment register & bridge call",
+      "name": "County 2026 census certification call",
       "graded_as": "Recommendation",
-      "figure": "r6_register_call",
+      "figure": "r6_certification_call",
       "depends": [
         "R1",
         "R2",
@@ -264,29 +261,29 @@
         "L11",
         "L32"
       ],
-      "golden": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
+      "golden": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
       "passes": {
-        "quick": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3",
-        "careful": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3",
-        "thorough": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "quick": "ReEnum:[Harju Urban,Ida-Viru,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Parnu,Viljandi,Saare]",
+        "careful": "ReEnum:[Harju Urban,Ida-Viru,Parnu,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Viljandi,Saare]",
+        "thorough": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Screen reliability rotates across Small, Medium, and Large employer tiers with two weak screens per tier.",
+      "sentence": "Address-frame drift between staggered municipal field canvasses is nonlinear (concave saturation vs convex acceleration) rather than a linear sawtooth ramp.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Confidential-diary completion suffers strong positive always-taker selection and variable compliance across provinces.",
+      "sentence": "False-primary misclassification jumps when parcel assessments cross municipal exemption thresholds, and the jump is scale-invariant additive rather than multiplicative on log-rate.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Voluntary non-payroll sub-register coverage follows a 4x4 sector-by-age chessboard pattern.",
+      "sentence": "Inter-county duplicate-registration cascades originate 3 days earlier as sub-15/10k spikes in quiet-floor counties masked by a shared national synoptic wave.",
       "rescues": [
         "R4"
       ]
@@ -294,123 +291,122 @@
   ],
   "routes": [
     {
-      "name": "golden (Tier-DS + 2SLS + Census-IPF)",
-      "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
+      "name": "golden (Nonlinear Canvass + Additive Crossing + Synoptic Quiet-MAD)",
+      "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
       "golden": true
     },
     {
-      "name": "reflex (Majority Vote + OLS + 1-Way Sector)",
-      "answer": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3"
+      "name": "reflex (County Mean + Smooth V No Cap + Formal Bulletins)",
+      "answer": "ReEnum:[Harju Urban,Ida-Viru,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Parnu,Viljandi,Saare]"
     },
     {
-      "name": "rigorous ML (Pooled DS + 300-Tree GBDT + Subreg-IPF)",
-      "answer": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[East Jutland,Funen]|Bridge:S1>S2>S3"
+      "name": "rigorous ML (Linear Pooled + Poisson Log-Link + Formal Bulletins)",
+      "answer": "ReEnum:[Harju Urban,Ida-Viru,Parnu,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Viljandi,Saare]"
     },
     {
-      "name": "Step 1 lost alone (Majority Vote)",
-      "answer": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3"
+      "name": "Step 1 lost alone (Linear OLS Pooled)",
+      "answer": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]"
     },
     {
-      "name": "Step 2 lost alone (OLS + Covs)",
-      "answer": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3"
+      "name": "Step 2 lost alone (Poisson Log-Link Crossing)",
+      "answer": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]"
     },
     {
-      "name": "Step 3 lost alone (1-Way Sector)",
-      "answer": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3"
+      "name": "Step 3 lost alone (Formal Bulletins)",
+      "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]"
     }
   ],
   "forcing": {
     "kind": "set",
     "golden_family": [
       {
-        "name": "S1_v01_tier_ds_em+S2_v01_2sls_z1z2+S3_v01_census_ipf_hw",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "name": "S1_v01_nls_wls+S2_v01_add_wls+S3_v01_med_qmad_z45",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "name": "S1_v02_tier_lbfgs_mle+S2_v02_2sls_z1z2_covs+S3_v02_census_ipf_unw",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "name": "S1_v02_nls_unw+S2_v02_add_ols+S3_v02_med_qmad_z40",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "name": "S1_v03_hui_walter_mom+S2_v03_2sls_saturated_z+S3_v03_census_ipf_median",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "name": "S1_v03_spline_3k+S2_v03_add_huber+S3_v03_med_qmad_z50",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "name": "S1_v04_tier_ds_map1+S2_v04_2sls_sat_covs+S3_v04_census_ipf_trim10",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "name": "S1_v04_spline_5k+S2_v04_add_ridge+S3_v04_med_qmad_z55",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "name": "S1_v05_tier_ds_map2+S2_v05_wald_z1_only+S3_v05_census_ipf_25_26_rate",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "name": "S1_v05_poly4_wls+S2_v05_add_per_cty+S3_v05_med_qmad_lb4",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "name": "S1_v06_posterior_expected+S2_v06_wald_z2_only+S3_v06_census_ipf_eb_rate",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "name": "S1_v06_poly5_wls+S2_v06_add_per_cty_unw+S3_v06_med_qmad_lb3",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       }
     ],
     "shortcuts": [
       {
-        "name": "Step 1 majority vote dropped",
-        "answer": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3"
+        "name": "Step 1 linear ramp dropped",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]"
       },
       {
-        "name": "Step 2 OLS dropped",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3"
+        "name": "Step 2 Poisson log-link dropped",
+        "answer": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "name": "Step 3 1-way sector dropped",
-        "answer": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3"
+        "name": "Step 3 formal bulletins dropped",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]"
       }
     ],
     "perturbations": [
       {
-        "input": "Step 1 Phantom Overcoverage +8%",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "input": "Step 1 Address-Frame Drift +10%",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "input": "Step 1 Phantom Overcoverage -8%",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "input": "Step 1 Address-Frame Drift -10%",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "input": "Step 2 Informal Self-Employment +8%",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "input": "Step 2 Tax-Crossing Misclassification +10%",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "input": "Step 2 Informal Self-Employment -8%",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "input": "Step 2 Tax-Crossing Misclassification -10%",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "input": "Step 3 Non-Payroll Core +8%",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "input": "Step 3 Duplicate Cascade Burden +10%",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       },
       {
-        "input": "Step 3 Non-Payroll Core -8%",
-        "answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3"
+        "input": "Step 3 Duplicate Cascade Burden -10%",
+        "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]"
       }
     ]
   },
   "factorial": {
-    "golden_answer": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
+    "golden_answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
     "reflex_route": {
-      "answer": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3"
+      "answer": "ReEnum:[Harju Urban,Ida-Viru,Parnu,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Viljandi,Saare]"
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "Step1",
-        "name": "tier-flipping unsupervised 3-screen Dawid-Skene latent-class MLE (noisy_label_information)",
+        "name": "concave vs convex nonlinear canvass-cycle drift curvature (state_reset_at_inspection)",
         "precedent": [
-          "L08",
-          "L09"
+          "L139"
         ],
         "dropped": {
-          "answer": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3",
+          "answer": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,Funen]|Bridge:S1>S2>S3",
+          "answer": "ReEnum:[Harju Urban,Tartu,Ida-Viru]|DirectPub:[Harju Rural,Parnu,Laane-Viru,Viljandi,Saare]",
           "results_rescued": [
             "R2"
           ]
@@ -420,19 +416,18 @@
         "id": "S2",
         "kind": "stump",
         "step": "Step2",
-        "name": "randomized-encouragement 2SLS/Wald noncompliance scaling (instrument_noncompliance)",
+        "name": "additive vs multiplicative municipal tax-threshold crossing jump (response_at_crossing_point)",
         "precedent": [
-          "L10",
-          "L12"
+          "L142"
         ],
         "dropped": {
-          "answer": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3",
+          "answer": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland]|Bridge:S2>S1>S3",
+          "answer": "ReEnum:[Harju Urban,Harju Rural,Ida-Viru,Laane-Viru]|DirectPub:[Tartu,Parnu,Viljandi,Saare]",
           "results_rescued": [
             "R3"
           ]
@@ -442,19 +437,18 @@
         "id": "S3",
         "kind": "stump",
         "step": "Step3",
-        "name": "Census-2021-seeded Deming-Stephan IPF chessboard sub-register raking (level_and_mix_from_two_sources)",
+        "name": "synoptic-stripped quiet-floor sub-threshold cascade onset attribution (propagation_source_vs_victim)",
         "precedent": [
-          "L08",
-          "L10"
+          "L137"
         ],
         "dropped": {
-          "answer": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3",
+          "answer": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3",
+          "answer": "ReEnum:[Harju Urban,Parnu,Laane-Viru,Saare]|DirectPub:[Harju Rural,Tartu,Ida-Viru,Viljandi]",
           "results_rescued": [
             "R4"
           ]
@@ -463,7 +457,7 @@
       {
         "id": "R0",
         "kind": "reflex",
-        "name": "primary-key deduplication, mixed ISO/DD-MM-YYYY dates, 2025 preliminary pilot and facility/ferry/heating distractor exclusion",
+        "name": "primary-key deduplication, mixed ISO/DD.MM.YYYY Estonian dates, 2025 preliminary frame and facilities/lighting/port distractor exclusion",
         "precedent": [
           "R01",
           "R06"

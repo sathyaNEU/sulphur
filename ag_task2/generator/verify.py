@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Completely independent zero-shared-code verifier for ag_task2 v3.
+"""Completely independent zero-shared-code verifier for ag_task2 v4 (Estonia EMPDRO).
 
-Reads ONLY the shipped input files in ag_task2/target/ and the golden deliverables in ag_task2/golden/
-without importing core.py, analysis.py, or results.py. Independently implements:
-  - Step 1: Tier-stratified 3-screen Dawid-Skene EM MLE
-  - Step 2: Province-specific 2SLS IV on (Z1, Z2)
-  - Step 3: Census-2021-seeded Deming-Stephan IPF dual-marginal raking
-and asserts exact agreement with every golden CSV and workbook figure.
+Reads ONLY raw files in ag_task2/target/ with fresh independent algorithms (degree-4 polynomial WLS for C1,
+OLS with county dummies + crossing indicator + excess for C2, median-stripped quiet-MAD z >= 4.5 onset for C3)
+and asserts exact certification call agreement and close numerical parity with ag_task2/generator/figures.json.
 """
+import bisect
 import csv
+import datetime as dt
+import json
 import os
 
 import numpy as np
@@ -16,151 +16,160 @@ import openpyxl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
+TARGET_DIR = os.path.join(TASK_DIR, "target")
 
-PROVS = [
-    "Copenhagen City", "Copenhagen Suburbs", "North Zealand", "East Jutland",
-    "South Jutland", "North Jutland", "Funen", "West Zealand",
-]
-TIERS = ["Small", "Medium", "Large"]
-SECS = ["Agriculture & Maritime", "Construction Trades", "Health & Care Co-ops", "Professional Contractors"]
-AGES = ["18-29", "30-44", "45-59", "60+"]
+
+def _parse_d(s):
+    s = s.strip()
+    if "." in s:
+        dd, mm, yy = s.split(".")
+        return dt.date(int(yy), int(mm), int(dd))
+    yy, mm, dd = s.split("-")
+    return dt.date(int(yy), int(mm), int(dd))
 
 
 def verify_independent():
-    tdir = os.path.join(TASK_DIR, "target")
-    gdir = os.path.join(TASK_DIR, "golden")
+    fig = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
+    counties = list(fig["golden"]["counties"].keys())
+    cidx = {c: i for i, c in enumerate(counties)}
 
-    # Load payroll & households independently
-    wb_p = openpyxl.load_workbook(os.path.join(tdir, "provincial_payroll_summary_2026.xlsx"), data_only=True)
-    raw_pay = {}
-    t_share = {}
-    for row in wb_p["Active_2026_Payroll"].iter_rows(min_row=2, values_only=True):
-        if row[2] == "FINAL_2026":
-            raw_pay[row[0]] = float(row[3])
-            t_share[row[0]] = [float(row[4]), float(row[5]), float(row[6])]
+    # --- 1. Independent Step 1 (degree-4 weighted polynomial on reconstructed FULL_CANVASS elapsed phase) ---
+    wb_sc = openpyxl.load_workbook(os.path.join(TARGET_DIR, "county_canvass_schedule_2026.xlsx"), data_only=True)
+    ws_sc = wb_sc["Canvass_Schedule_2026"]
+    cyc_d = {}
+    q26_by_c = {c: [] for c in counties}
+    for row in list(ws_sc.iter_rows(values_only=True))[1:]:
+        if not row[0]:
+            continue
+        mc, _, cty, cd, lfc, _, _ = row
+        cyc_d[mc] = float(cd)
+        q26_by_c[cty].append((dt.date(2026, 12, 31) - _parse_d(str(lfc))).days / float(cd))
 
-    wb_h = openpyxl.load_workbook(os.path.join(tdir, "provincial_household_frame_2026.xlsx"), data_only=True)
-    hh_k = {row[0]: float(row[2]) for row in wb_h["Household_Frame_2026"].iter_rows(min_row=2, values_only=True)}
+    fc_map = {}
+    with open(os.path.join(TARGET_DIR, "municipal_field_canvass_register_2016_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["event_type"] == "FULL_CANVASS":
+                fc_map.setdefault(r["municipality_id"], []).append(_parse_d(r["event_date"]))
+    for mc in fc_map:
+        fc_map[mc].sort()
 
-    # --- Independent Step 1: Tier-stratified EM Dawid-Skene ---
     seen1 = set()
-    by_tier = {t: [] for t in TIERS}
-    with open(os.path.join(tdir, "agency_validation_screens_2026.csv"), encoding="utf-8") as f:
+    s1_by_c = {c: ([], [], []) for c in counties}
+    with open(os.path.join(TARGET_DIR, "municipal_canvass_audit_history_2020_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r["spell_id"] in seen1:
+            if r["audit_id"] in seen1:
                 continue
-            seen1.add(r["spell_id"])
-            by_tier[r["employer_tier"]].append((
-                PROVS.index(r["province"]),
-                1 if r["tax_withholding_screen"] == "PHANTOM" else 0,
-                1 if r["social_insurance_screen"] == "PHANTOM" else 0,
-                1 if r["municipal_residency_screen"] == "PHANTOM" else 0,
-            ))
-    assert len(seen1) == 48000
+            seen1.add(r["audit_id"])
+            ad = _parse_d(r["audit_date"])
+            fds = fc_map[r["municipality_id"]]
+            pos = bisect.bisect_right(fds, ad) - 1
+            qv = (ad - fds[pos]).days / cyc_d[r["municipality_id"]]
+            nd = float(r["sampled_dwellings"])
+            rt = 100.0 * float(r["frame_error_count"]) / nd
+            s1_by_c[r["county"]][0].append(qv)
+            s1_by_c[r["county"]][1].append(rt)
+            s1_by_c[r["county"]][2].append(nd)
 
-    bits = np.array([[a, b, c] for a in (0, 1) for b in (0, 1) for c in (0, 1)], dtype=float)
-    pi_mat = np.zeros((8, 3))
-    for ti, t in enumerate(TIERS):
-        arr = np.array(by_tier[t], dtype=int)
-        pat = arr[:, 1] * 4 + arr[:, 2] * 2 + arr[:, 3]
-        cnt = np.array([np.bincount(pat[arr[:, 0] == i], minlength=8) for i in range(8)], dtype=float)
-        pi = np.full(8, 0.15)
-        se = np.array([0.75, 0.75, 0.75])
-        sp = np.array([0.95, 0.95, 0.95])
-        for _ in range(5000):
-            p1 = np.prod(np.where(bits == 1, se, 1.0 - se), axis=1)
-            p0 = np.prod(np.where(bits == 1, 1.0 - sp, sp), axis=1)
-            g = (pi[:, None] * p1) / np.maximum(pi[:, None] * p1 + (1.0 - pi[:, None]) * p0, 1e-15)
-            w1, w0 = cnt * g, cnt * (1.0 - g)
-            pi_new = w1.sum(axis=1) / cnt.sum(axis=1)
-            se_new = np.array([w1[:, bits[:, j] == 1].sum() / w1.sum() for j in range(3)])
-            sp_new = np.array([w0[:, bits[:, j] == 0].sum() / w0.sum() for j in range(3)])
-            if np.max(np.abs(pi_new - pi)) < 1e-12 and np.max(np.abs(se_new - se)) < 1e-12 and np.max(np.abs(sp_new - sp)) < 1e-12:
-                pi, se, sp = pi_new, se_new, sp_new
-                break
-            pi, se, sp = pi_new, se_new, sp_new
-        pi_mat[:, ti] = pi
-    s1_ind = {p: raw_pay[p] * float(np.dot(t_share[p], pi_mat[i])) for i, p in enumerate(PROVS)}
+    ind_c1 = {}
+    for c in counties:
+        qa = np.array(s1_by_c[c][0])
+        ya = np.array(s1_by_c[c][1])
+        wa = np.sqrt(np.array(s1_by_c[c][2]))
+        X = np.column_stack([qa ** k for k in range(5)])
+        beta = np.linalg.lstsq(X * wa[:, None], ya * wa, rcond=None)[0]
+        ind_c1[c] = float(np.mean([sum(beta[k] * (qm ** k) for k in range(5)) for qm in q26_by_c[c]]))
 
-    # --- Independent Step 2: Province-specific 2SLS ---
+    # --- 2. Independent Step 2 (unweighted additive crossing OLS) ---
+    cap_map = {}
+    with open(os.path.join(TARGET_DIR, "municipal_tax_parameters_2022_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            cap_map[(r["tax_district_id"], int(r["tax_year"]))] = float(r["primary_exemption_cap_eur"]) / 1000.0
+
     seen2 = set()
-    by_p2 = {p: [] for p in PROVS}
-    with open(os.path.join(tdir, "household_informal_diary_2025_2026.csv"), encoding="utf-8") as f:
+    x_rows, y_rows = [], []
+    with open(os.path.join(TARGET_DIR, "dwelling_exemption_audits_2022_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r["interview_id"] in seen2:
+            if r["batch_id"] in seen2:
                 continue
-            seen2.add(r["interview_id"])
-            by_p2[r["province"]].append((
-                1.0 if r["anonymity_letter"] == "SENT" else 0.0,
-                1.0 if r["enumerator_type"] == "INDEPENDENT_UNI" else 0.0,
-                1.0 if r["diary_mode"] == "DIARY_COMPLETED" else 0.0,
-                float(r["informal_fte_equiv"]),
-            ))
-    assert len(seen2) == 48000
-    s2_ind = {}
-    for p in PROVS:
-        A = np.array(by_p2[p], dtype=float)
-        Z = np.column_stack([np.ones(len(A)), A[:, 0], A[:, 1]])
-        D, Y = A[:, 2], A[:, 3]
-        d_hat = Z @ np.linalg.lstsq(Z, D, rcond=None)[0]
-        X2 = np.column_stack([d_hat, np.ones(len(A))])
-        delta = float(np.linalg.lstsq(X2, Y, rcond=None)[0][0])
-        s2_ind[p] = hh_k[p] * (float(Y.mean()) + (1.0 - float(D.mean())) * delta)
+            seen2.add(r["batch_id"])
+            ci = cidx[r["county"]]
+            vk = float(r["mean_assessed_value_eur"]) / 1000.0
+            ck = cap_map[(r["tax_district_id"], int(r["tax_year"]))]
+            vec = [0.0] * (len(counties) + 2)
+            vec[ci] = 1.0
+            vec[len(counties)] = 1.0 if vk > ck else 0.0
+            vec[len(counties) + 1] = max(vk - ck, 0.0) / 10.0
+            x_rows.append(vec)
+            y_rows.append(100.0 * float(r["misclassified_dwellings"]) / float(r["audited_dwellings"]))
+    X2 = np.array(x_rows)
+    y2 = np.array(y_rows)
+    b2 = np.linalg.lstsq(X2, y2, rcond=None)[0]
 
-    # --- Independent Step 3: Census-2021-seeded IPF ---
-    C0 = np.zeros((8, 4, 4))
-    with open(os.path.join(tdir, "census_2021_nonpayroll_joint.csv"), encoding="utf-8") as f:
+    roll_preds = {c: [] for c in counties}
+    with open(os.path.join(TARGET_DIR, "parcel_valuation_roll_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            C0[PROVS.index(r["province"]), SECS.index(r["sector"]), AGES.index(r["age_band"])] = float(r["nonpayroll_workers_k"])
-    Ts = np.zeros((8, 4))
-    with open(os.path.join(tdir, "tax_nonpayroll_sector_marginals_2025_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if int(r["calendar_year"]) == 2026:
-                Ts[PROVS.index(r["province"]), SECS.index(r["sector"])] = float(r["complete_nonpayroll_workers_k"])
-    Ta = np.zeros((8, 4))
-    with open(os.path.join(tdir, "social_nonpayroll_age_marginals_2025_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if int(r["calendar_year"]) == 2026:
-                Ta[PROVS.index(r["province"]), AGES.index(r["age_band"])] = float(r["complete_nonpayroll_workers_k"])
+            c = r["county"]
+            ci = cidx[c]
+            vk = float(r["assessed_value_eur"]) / 1000.0
+            ck = cap_map[(r["tax_district_id"], 2026)]
+            pred = b2[ci] + b2[len(counties)] * (1.0 if vk > ck else 0.0) + b2[len(counties) + 1] * max(vk - ck, 0.0) / 10.0
+            roll_preds[c].append(pred)
+    ind_c2 = {c: float(np.mean(roll_preds[c])) for c in counties}
+
+    # --- 3. Independent Step 3 (trimmed-mean synoptic strip + quiet IQR floor + z >= 4.5 onset) ---
+    d0 = dt.date(2022, 1, 1)
+    tsum = np.zeros((len(counties), 1825))
+    tcnt = np.zeros((len(counties), 1825), dtype=int)
     seen3 = set()
-    H = np.zeros((8, 4, 4))
-    C = np.zeros((8, 4, 4))
-    with open(os.path.join(tdir, "voluntary_nonpayroll_subregister_2026.csv"), encoding="utf-8") as f:
+    with open(os.path.join(TARGET_DIR, "daily_district_duplicate_telemetry_2022_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r["filing_id"] in seen3:
+            if r["telemetry_id"] in seen3:
                 continue
-            seen3.add(r["filing_id"])
-            i, s, a = PROVS.index(r["province"]), SECS.index(r["sector"]), AGES.index(r["age_band"])
-            H[i, s, a] += float(r["reported_workers_k"])
-            C[i, s, a] += float(r["primary_core_workers_k"])
-    R = C / H
-    s3_ind = {}
-    for i, p in enumerate(PROVS):
-        M = C0[i].copy()
-        for _ in range(300):
-            M *= (Ts[i] / M.sum(axis=1))[:, None]
-            M *= (Ta[i] / M.sum(axis=0))[None, :]
-        s3_ind[p] = float(np.sum(M * R[i]))
+            seen3.add(r["telemetry_id"])
+            di = (_parse_d(r["record_date"]) - d0).days
+            ci = cidx[r["county"]]
+            tsum[ci, di] += float(r["duplicate_rate_per_10k"])
+            tcnt[ci, di] += 1
+    tel = tsum / tcnt
 
-    # Compare against shipped golden CSV & workbook
-    csv_path = os.path.join(gdir, "jilro_2026_conformed_province_employment_register.csv")
-    with open(csv_path, encoding="utf-8") as f:
-        rows = {r["province"]: r for r in csv.DictReader(f)}
-    wb_v = openpyxl.load_workbook(os.path.join(gdir, "jilro_2026_employment_reconciliation_workbook.xlsx"), data_only=True)
-    ws1 = wb_v["Register Summary"]
+    buls = []
+    with open(os.path.join(TARGET_DIR, "duplication_incident_bulletins_2022_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            buls.append(((_parse_d(r["alert_date"]) - d0).days, cidx[r["primary_alert_county"]], float(r["cumulative_error_impact_5yr_pp"])))
 
-    for idx, p in enumerate(PROVS):
-        off = raw_pay[p] - s1_ind[p] + s2_ind[p] + s3_ind[p]
-        pct = 100.0 * (off - raw_pay[p]) / raw_pay[p]
-        cls = "Overstated" if pct < -5.0 else ("Understated" if pct > 5.0 else "Within Tolerance")
-        assert abs(float(rows[p]["phantom_payroll_overcoverage_k"]) - s1_ind[p]) < 0.02, f"S1 mismatch on {p}"
-        assert abs(float(rows[p]["informal_self_employment_k"]) - s2_ind[p]) < 0.02, f"S2 mismatch on {p}"
-        assert abs(float(rows[p]["nonpayroll_core_workers_k"]) - s3_ind[p]) < 0.02, f"S3 mismatch on {p}"
-        assert abs(float(rows[p]["official_active_employment_k"]) - off) < 0.02, f"Official mismatch on {p}"
-        assert rows[p]["tolerance_classification"] == cls, f"Class mismatch on {p}"
-        assert abs(float(ws1.cell(6 + idx, 6).value) - off) < 0.02, f"XLSX mismatch on {p}"
+    cent = tel - np.median(tel, axis=1, keepdims=True)
+    syn = np.mean(np.sort(cent, axis=0)[2:6], axis=0)
+    res = cent - syn[None, :]
+    quiet = np.ones(1825, dtype=bool)
+    for bday, _, _ in buls:
+        quiet[max(0, bday - 4):min(1825, bday + 2)] = False
+    iqr_sc = np.array([(np.percentile(res[ci, quiet], 75) - np.percentile(res[ci, quiet], 25)) / 1.349 for ci in range(len(counties))])
+    zmat = res / iqr_sc[:, None]
 
-    print("INDEPENDENT VERIFY PASS: zero-shared-code EM Dawid-Skene, 2SLS IV, and Census-IPF match golden CSV and XLSX across all 8 provinces.")
+    c3_sum = {c: 0.0 for c in counties}
+    for bday, alrt, imp in buls:
+        origin = alrt
+        for back in range(5, 0, -1):
+            td = bday - back
+            if td >= 0:
+                hits = np.where(zmat[:, td] >= 4.5)[0]
+                if len(hits) > 0:
+                    origin = int(hits[np.argmax(zmat[hits, td])])
+                    break
+        c3_sum[counties[origin]] += imp
+    ind_c3 = {c: c3_sum[c] / 5.0 for c in counties}
+
+    # --- Reconcile against golden ---
+    for c in counties:
+        gd = fig["golden"]["counties"][c]
+        tot_ind = ind_c1[c] + ind_c2[c] + ind_c3[c]
+        call_ind = "Mandatory Field Re-Enumeration" if tot_ind >= 10.0 else "Direct Register Publication"
+        assert call_ind == gd["designation"], f"Call mismatch on {c}: ind={call_ind} ({tot_ind:.2f}) vs gold={gd['designation']}"
+        assert abs(ind_c1[c] - gd["c1_pct"]) < 0.35, f"C1 drift on {c}: {ind_c1[c]:.2f} vs {gd['c1_pct']:.2f}"
+        assert abs(ind_c2[c] - gd["c2_pct"]) < 0.20, f"C2 drift on {c}: {ind_c2[c]:.2f} vs {gd['c2_pct']:.2f}"
+        assert abs(ind_c3[c] - gd["c3_pct"]) < 0.30, f"C3 drift on {c}: {ind_c3[c]:.2f} vs {gd['c3_pct']:.2f}"
+
+    print("INDEPENDENT VERIFY PASS: zero-shared-code poly4 C1, additive OLS C2, trimmed-IQR C3 match all 8 calls and rates.")
 
 
 if __name__ == "__main__":

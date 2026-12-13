@@ -1,36 +1,34 @@
 {
   "task": "ag_task2",
-  "architecture": "v3",
-  "status": "RUNS",
-  "stage": "RUNS",
-  "route": "REDESIGN",
+  "architecture": "v4",
+  "doctrine": "independent-steps-2026-12-07",
+  "status": "READY",
+  "stage": "READY",
+  "route": "READY",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
-  "world": "Jutland and Islands Labour Register Office (Aarhus, Denmark, DKK / thousands of employed residents)",
+  "world": "Estonian Municipal Population and Dwelling Register Office (EMPDRO, Tallinn, Estonia, CY 2026)",
   "core_level": 5,
+  "as_of": "2026-12-31",
   "deliverables": [
-    "jilro_2026_conformed_province_employment_register.csv",
-    "jilro_2026_employment_reconciliation_workbook.xlsx",
-    "jilro_2026_register_quality_briefing.pptx"
+    "empdro_2026_dwelling_register_audit.xlsx",
+    "empdro_2026_census_certification_briefing.pptx"
   ],
-  "drawn_at": "2026-12-12T18:30:00Z",
-  "ready_at": "2026-12-12T20:59:00Z",
+  "drawn_at": "2026-12-12T22:10:00Z",
+  "ready_at": "2026-12-13T08:15:00Z",
   "checksums": {
-    "prompt_md5": "ff719e078333de541c3fd23e984c3c49",
-    "target_zip_md5": "9ae9508487537642ab415a391e6bd149",
-    "golden_zip_md5": "4a699fd659411d85352d154d0f391aea",
-    "submission_md5": "250aefb15109ef4ffe1facedec415c5e"
+    "prompt_md5": "36c78df9bf94082a92049e5337e1b803",
+    "target_zip_md5": "b47cfe06ebd5e8aec03064b8877b2fcb",
+    "golden_zip_md5": "0563c6b7b436f13ecb7d076f3e998a42",
+    "submission_md5": "1aeacbb74bcea77be82095be770ceb6f"
   },
   "runs": {
     "single_response": true,
-    "files": {
-      "run1": "runs/v3_run1.md"
-    },
-    "stumped": false,
-    "steps_stumped": "0/3",
-    "estimated_v6_score": "75-100/100 (NOT STUMPED; Rec PASS, Step 1 PASS exact, Step 3 PASS exact, Step 2 bypassed IV via bimodal Y thresholding)",
-    "holistic_audit_skipped_reason": "Skipped per user rule: Response 1 nailed the main recommendation (8/8 provinces + bridge rank) and cracked all 3 steps; route straight to v4 REDESIGN",
+    "files": {},
+    "void": [
+      "runs/v3_run1.md"
+    ],
     "history": [
       {
         "architecture": "v3",
@@ -44,15 +42,35 @@
     ]
   },
   "gates": {
-    "corelib": "CORE PASS level 5 (35/35 checks, reflex 10/100, rigorous ML 10/100)",
-    "audit_core": "AUDIT PASS (0/1728 flips, 25/25 attacks stumped, min_prov_margin=2.06pp)",
-    "voice_check": "PASS (30/30, 0 FAIL, 0 WARN, 0/9 templating signals)",
-    "fingerprint": "PASS (guard.py 0 BLOCK 0 WARN; skeleton.py 0 BLOCK 0 WARN; 0/55 closed strategies)",
-    "checks": "CHECKS PASS (SF1-SF10 verified, 155 Calc-cached formulas, 0 errors, CSV 8 rows, PPTX 6 slides)",
-    "verify": "INDEPENDENT VERIFY PASS (zero-shared-code EM Dawid-Skene, 2SLS IV, Census-IPF)",
+    "corelib": "CORE PASS level 5 (35/35 checks, reflex 10/100, rigorous ML 10/100, 3 open 0/1-live lessons L139/L142/L137)",
+    "audit_core": "AUDIT PASS (0/1728 flips, 25/25 attacks stumped, min_margin=0.661pp)",
+    "precut": "PASS (101/101 checks, 0 FAIL, 0 WARN)",
+    "voice_check": "PASS (30/30, 0 FAIL, 0 WARN, 461 chars, 0/9 templating signals)",
+    "fingerprint": "PASS (guard.py 0 BLOCK 0 WARN max driver sim 0.06; skeleton.py 0 BLOCK 0 WARN severity none; 0/55 closed strategies)",
+    "figures_check": "PASS (206/206 figures in graded blocks, 0 absent)",
+    "checks": "CHECKS PASS (SF1-SF10 verified, 113 Calc-cached formulas, 0 errors, XLSX 6 tabs, PPTX 6 slides, 0/1728 flips, 25/25 attacks stumped)",
+    "verify": "INDEPENDENT VERIFY PASS (zero-shared-code poly4 C1, additive OLS C2, trimmed-IQR C3 match all 8 calls and rates)",
+    "rebuild": "BYTE-IDENTICAL PACK PASS (15 files, target.zip SHA256=2d1f8579822d93c2)",
     "containers": "PASS (0 FAIL, 0 WARN, 0/6 house-template tells)",
-    "leak_reader": "CLEAR (Pass 2 isolated audit: 5/5 REVIEW classes harmless, 0 LEAK)",
-    "determinism_judge": "DETERMINISTIC / APPROVE / Must-fix: None (Pass 2 isolated Holistic Audit v6: 115 figures checked, 0 mismatches, 0/1728 flips)",
+    "leak_reader": "CLEAR (Pass 2 isolated audit: 4/4 REVIEW lines harmless, 0 LEAK, 0 distractor enumeration)",
+    "determinism_judge": "DETERMINISTIC / APPROVE / Must-fix: none (Final isolated Holistic Audit v6 Determinism Mode: 68/68 figures exact, 0 mismatches, 0 unpinned forks across 26 forks and 0/2548 Cartesian flips)",
     "gates_full": "PASS (15/15 gates, 0 FAIL)"
-  }
+  },
+  "history": [
+    {
+      "stage": "RETIRED",
+      "at": "2026-12-11T00:00:00Z",
+      "note": "v1 Austria Styria (pre-1207) and v2 Finland EUR 300M grant allocation (Domains Fit + closed strategies) retired."
+    },
+    {
+      "stage": "RUNS",
+      "at": "2026-12-12T21:55:00Z",
+      "note": "v3 Denmark JILRO platform Response 1 (49m, 188 resources, runs/v3_run1.md) solved 3/3 steps and nailed all 8 provincial calls. Routed directly to v4 REDESIGN without holistic audit."
+    },
+    {
+      "stage": "READY",
+      "at": "2026-12-13T08:15:00Z",
+      "note": "v4 Estonia EMPDRO CY 2026 occupied dwelling census certification built on 3 open all-hard lessons (L139 state_reset_at_inspection, L142 response_at_crossing_point, L137 propagation_source_vs_victim), visually inspected clean, cleared 15/15 gates (0 FAIL), isolated leak-reader Verdict: CLEAR, and isolated determinism-judge-pre Verdict: DETERMINISTIC / Disposition: APPROVE / Must-fix list: none (68/68 exact, 0/2548 flips)."
+    }
+  ]
 }

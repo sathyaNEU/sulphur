@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Build golden deliverables for ag_task2 v3:
-  1. jilro_2026_conformed_province_employment_register.csv (province publication pipeline table)
-  2. jilro_2026_employment_reconciliation_workbook.xlsx (6 domain-native tabs, Calc-cached <v> formulas, BarChart)
-  3. jilro_2026_register_quality_briefing.pptx (6-slide widescreen executive briefing deck, native tables & charts)
-  4. ag_task2/golden.zip (deterministic archive with distinct Europe/Copenhagen timestamps)
+"""Build golden deliverables for ag_task2 v4 (Estonia EMPDRO CY 2026):
+  1. empdro_2026_dwelling_register_audit.xlsx (6 domain-native tabs, Calc-cached <v> formulas, BarChart)
+  2. empdro_2026_census_certification_briefing.pptx (6-slide widescreen executive briefing deck, native tables & charts)
+  3. ag_task2/golden.zip (deterministic archive with distinct Europe/Tallinn timestamps)
 """
-import csv
 import datetime as dt
 import json
 import os
@@ -37,13 +35,13 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes",
 import analysis  # noqa: E402
 import postprocess  # noqa: E402
 
-CPH = ZoneInfo("Europe/Copenhagen")
-ORG = "Jutland and Islands Labour Register Office"
+TLL = ZoneInfo("Europe/Tallinn")
+ORG = "Estonian Municipal Population and Dwelling Register Office"
 
 
 def _recalc_with_calc(xlsx_path):
     """Recalculate all Excel formulas via headless LibreOffice Calc and inject cached <v> values into openpyxl XML."""
-    with tempfile.TemporaryDirectory(prefix="calc_ag2v3_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="calc_ag2v4_") as tmp:
         res = subprocess.run(
             ["soffice", "--headless", "--convert-to", "xlsx", "--outdir", tmp, xlsx_path],
             capture_output=True, text=True, check=True,
@@ -103,9 +101,8 @@ def _xl_styles():
         "sec": Font(name="Calibri", size=11, bold=True, color="1B365D"),
         "hdr_font": Font(name="Calibri", size=10, bold=True, color="FFFFFF"),
         "hdr_fill": PatternFill("solid", fgColor="1B365D"),
-        "over_fill": PatternFill("solid", fgColor="FCE8E6"),
-        "within_fill": PatternFill("solid", fgColor="E6F4EA"),
-        "under_fill": PatternFill("solid", fgColor="FEF7E0"),
+        "alert_fill": PatternFill("solid", fgColor="FCE8E6"),
+        "ok_fill": PatternFill("solid", fgColor="E6F4EA"),
         "tot_fill": PatternFill("solid", fgColor="EDF2F7"),
         "body": Font(name="Calibri", size=10, color="1A202C"),
         "bold": Font(name="Calibri", size=10, bold=True, color="1A202C"),
@@ -132,7 +129,7 @@ def _style_table(ws, r1, r2, c1, c2, st, num_fmts=None):
                     cell.alignment = Alignment(horizontal="left", vertical="center")
 
 
-def _fit_cols(ws, min_w=12, max_w=34):
+def _fit_cols(ws, min_w=13, max_w=34):
     for col in ws.columns:
         mx = 0
         for c in col:
@@ -140,391 +137,346 @@ def _fit_cols(ws, min_w=12, max_w=34):
             if v is None:
                 continue
             s = str(v)
-            mx = max(mx, 13 if s.startswith("=") else len(s))
+            mx = max(mx, 14 if s.startswith("=") else len(s))
         ws.column_dimensions[col[0].column_letter].width = min(max(mx + 3, min_w), max_w)
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
 
 
 def _build_workbook(fig, out_path):
     wb = openpyxl.Workbook()
     st = _xl_styles()
-    provs = analysis.PROVINCES
-    gp = fig["golden"]["provinces"]
-    nat = fig["golden"]["national"]
+    ctys = analysis.COUNTIES
+    gc = fig["golden"]["counties"]
     dg = fig["diagnostics"]
+    rv = fig["rivals"]
+    cl = fig["cleaning"]
+    cart = fig["cartesian"]
+    rs = fig["route_summaries"]
 
-    # ==================== TAB 1: Register Summary ====================
+    # ==================== TAB 1: Certification Summary ====================
     ws1 = wb.active
-    ws1.title = "Register Summary"
+    ws1.title = "Certification Summary"
     ws1.views.sheetView[0].showGridLines = True
-    ws1["A1"] = "Jutland and Islands Labour Register Office (JILRO) | CY 2026 Provincial Active Employment Register"
+    ws1["A1"] = "Estonian Municipal Population and Dwelling Register Office (EMPDRO) | CY 2026 Dwelling Register Certification"
     ws1["A1"].font = st["title"]
     ws1["A2"] = (
-        f"Official 2026 active employment totals {nat['official_employed_k']:.2f}k vs {nat['raw_payroll_k']:.1f}k raw payroll "
-        f"({nat['net_gap_pct']:+.2f}% net): Overstated (<-5%): North Zealand, West Zealand; "
-        f"Understated (>+5%): South Jutland, North Jutland; Within Tolerance: Copenhagen City, Copenhagen Suburbs, East Jutland, Funen."
+        "Recommendation: Designate Harju Urban, Harju Rural, Tartu, and Saare for Mandatory Field Re-Enumeration "
+        "(>= 10.00% inclusive); certify Ida-Viru, Parnu, Laane-Viru, and Viljandi for Direct Register Publication (< 10.00%)."
     )
     ws1["A2"].font = st["bold"]
     ws1["A3"] = (
-        f"Ref: JILRO-METH-2026-08 | National Bridge Rank by |Delta|: #1 Phantom Payroll Overcoverage (-{nat['phantom_overcov_k']:.2f}k) "
-        f"> #2 Informal Self-Employment (+{nat['informal_selfemp_k']:.2f}k) > #3 Non-Payroll Core (+{nat['nonpayroll_core_k']:.2f}k)"
+        f"Ref: EMPDRO-CERT-2026-14 | Active Frame: {cl['active_dwellings_total_k']:.1f}k dwellings | "
+        f"1,728-variant stability: {cart['flips']}/{cart['total_combos']} flips, min margin {cart['min_margin_pp']:.3f} pp"
     )
     ws1["A3"].font = st["subtitle"]
 
     hdr1 = [
-        "Province", "Raw Payroll Jobs (k)", "Phantom Payroll Overcoverage (-k)",
-        "Informal Self-Employment (+k)", "Non-Payroll Core Workers (+k)",
-        "Official Active Employment (k)", "Net Gap (k)", "Net Gap (%)",
-        "Tolerance Classification", "Official Band Low (k)", "Official Band High (k)",
+        "County", "Occupied Dwellings (k)", "C1 Address Drift (%)", "C2 Tax Crossing (%)",
+        "C3 Duplicate Cascades (%)", "Total Error Rate (%)", "Statutory Ceiling (%)",
+        "Margin vs Ceiling (pp)", "CY 2026 Certification Call", "Primary Error Driver",
+        "1,728-Variant Low (%)", "1,728-Variant High (%)",
     ]
     ws1.append([])
     ws1.append(hdr1)  # row 5
-    for idx, p in enumerate(provs):
+    for idx, c in enumerate(ctys):
         r = 6 + idx
-        ws1.cell(r, 1, p)
+        ws1.cell(r, 1, c)
         ws1.cell(r, 2, f"='Inputs & Scope'!B{r+6}")
-        ws1.cell(r, 3, f"=-'Payroll Screen Deconv'!F{r}")
-        ws1.cell(r, 4, f"='Informal Diary IV'!I{r}")
-        ws1.cell(r, 5, f"='Non-Payroll IPF Raking'!F{r}")
-        ws1.cell(r, 6, f"=B{r}+C{r}+D{r}+E{r}")
-        ws1.cell(r, 7, f"=F{r}-B{r}")
-        ws1.cell(r, 8, f"=G{r}/B{r}")
-        ws1.cell(r, 9, f'=IF(H{r}<-\'Inputs & Scope\'!$B$4,"Overstated",IF(H{r}>\'Inputs & Scope\'!$B$4,"Understated","Within Tolerance"))')
-        ws1.cell(r, 10, gp[p]["official_band"][0])
-        ws1.cell(r, 11, gp[p]["official_band"][1])
+        ws1.cell(r, 3, f"='Canvass Drift (C1)'!C{r}")
+        ws1.cell(r, 4, f"='Tax Crossing (C2)'!C{r}")
+        ws1.cell(r, 5, f"='Duplicate Cascades (C3)'!C{r}")
+        ws1.cell(r, 6, f"=C{r}+D{r}+E{r}")
+        ws1.cell(r, 7, "='Inputs & Scope'!$B$4")
+        ws1.cell(r, 8, f"=F{r}-G{r}")
+        ws1.cell(r, 9, f'=IF(F{r}>=G{r},"Mandatory Field Re-Enumeration","Direct Register Publication")')
+        ws1.cell(r, 10, gc[c]["primary_driver"])
+        ws1.cell(r, 11, gc[c]["total_band"][0])
+        ws1.cell(r, 12, gc[c]["total_band"][1])
 
-    _style_table(ws1, 5, 13, 1, 11, st, num_fmts={
-        2: "#,##0.00", 3: "+#,##0.00;-#,##0.00;0.00", 4: "+#,##0.00;-#,##0.00;0.00",
-        5: "+#,##0.00;-#,##0.00;0.00", 6: "#,##0.00", 7: "+#,##0.00;-#,##0.00;0.00",
-        8: "+0.00%;-0.00%;0.00%", 10: "#,##0.00", 11: "#,##0.00",
+    _style_table(ws1, 5, 13, 1, 12, st, num_fmts={
+        2: "#,##0.0", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00",
+        7: "0.00", 8: "+0.00;-0.00;0.00", 11: "0.00", 12: "0.00",
     })
-    for idx, p in enumerate(provs):
+    for idx, c in enumerate(ctys):
         r = 6 + idx
-        cls = gp[p]["classification"]
-        fl = st["over_fill"] if cls == "Overstated" else (st["under_fill"] if cls == "Understated" else st["within_fill"])
-        ws1.cell(r, 9).fill = fl
+        is_re = gc[c]["designation"] == "Mandatory Field Re-Enumeration"
+        ws1.cell(r, 9).fill = st["alert_fill"] if is_re else st["ok_fill"]
         ws1.cell(r, 9).font = st["bold"]
 
-    # Row 14: National Total
-    ws1.cell(14, 1, "Denmark National Total")
-    for ci, col_l in [(2, "B"), (3, "C"), (4, "D"), (5, "E"), (6, "F"), (7, "G")]:
-        ws1.cell(14, ci, f"=SUM({col_l}6:{col_l}13)")
-    ws1.cell(14, 8, "=G14/B14")
-    ws1.cell(14, 9, '=COUNTIF(I6:I13,"Overstated")&" Over / "&COUNTIF(I6:I13,"Within Tolerance")&" Tol / "&COUNTIF(I6:I13,"Understated")&" Under"')
-    ws1.cell(14, 10, "=SUM(J6:J13)")
-    ws1.cell(14, 11, "=SUM(K6:K13)")
-    for ci in range(1, 12):
+    # Row 14: Dwelling-weighted national summary
+    ws1.cell(14, 1, "Estonia Dwelling-Weighted Summary")
+    ws1.cell(14, 2, "=SUM(B6:B13)")
+    ws1.cell(14, 3, "=SUMPRODUCT(B6:B13,C6:C13)/B14")
+    ws1.cell(14, 4, "=SUMPRODUCT(B6:B13,D6:D13)/B14")
+    ws1.cell(14, 5, "=SUMPRODUCT(B6:B13,E6:E13)/B14")
+    ws1.cell(14, 6, "=C14+D14+E14")
+    ws1.cell(14, 7, "='Inputs & Scope'!$B$4")
+    ws1.cell(14, 8, "=F14-G14")
+    ws1.cell(14, 9, '=COUNTIF(I6:I13,"Mandatory Field Re-Enumeration")&" Re-Enum / "&COUNTIF(I6:I13,"Direct Register Publication")&" Direct Pub"')
+    ws1.cell(14, 10, "County-level threshold governs")
+    ws1.cell(14, 11, "=MIN(K6:K13)")
+    ws1.cell(14, 12, "=MAX(L6:L13)")
+    for ci in range(1, 13):
         cell = ws1.cell(14, ci)
         cell.font = st["bold"]
         cell.fill = st["tot_fill"]
         cell.border = st["tot_border"]
-        if ci in (2, 6, 10, 11):
-            cell.number_format = "#,##0.00"
-        elif ci in (3, 4, 5, 7):
-            cell.number_format = "+#,##0.00;-#,##0.00;0.00"
+        if ci == 2:
+            cell.number_format = "#,##0.0"
+        elif ci in (3, 4, 5, 6, 7, 11, 12):
+            cell.number_format = "0.00"
         elif ci == 8:
-            cell.number_format = "+0.00%;-0.00%;0.00%"
+            cell.number_format = "+0.00;-0.00;0.00"
 
-    # Ranked National Coverage Bridge (rows 16-20)
-    ws1["A16"] = "National Coverage-Error Reconciliation Bridge (Ranked by Absolute Magnitude)"
-    ws1["A16"].font = st["sec"]
-    bhdr = ["Rank", "Coverage Error Channel", "Signed National Effect (k)", "Absolute Magnitude (k)", "Share of Gross Bridge (%)"]
-    for ci, h in enumerate(bhdr, 1):
-        ws1.cell(17, ci, h)
-    bridge_rows = [
-        ("Phantom Payroll Overcoverage", "=C14"),
-        ("Informal Self-Employment Undercoverage", "=D14"),
-        ("Non-Payroll Core Workers", "=E14"),
-    ]
-    for i, (lbl, fml) in enumerate(bridge_rows):
-        rr = 18 + i
-        ws1.cell(rr, 1, f"=RANK(D{rr},$D$18:$D$20)")
-        ws1.cell(rr, 2, lbl)
-        ws1.cell(rr, 3, fml)
-        ws1.cell(rr, 4, f"=ABS(C{rr})")
-        ws1.cell(rr, 5, f"=D{rr}/SUM($D$18:$D$20)")
-    _style_table(ws1, 17, 20, 1, 5, st, num_fmts={
-        1: "0", 3: "+#,##0.00;-#,##0.00;0.00", 4: "#,##0.00", 5: "0.0%",
-    })
-
-    # Native clustered column chart: Raw Payroll vs Official Active Employment
+    # Chart: County Total Error Rate vs Statutory 10.00% Ceiling
     chart = BarChart()
     chart.type = "col"
-    chart.style = 10
-    chart.title = "CY 2026 Raw Payroll vs Official Active Employment by Province (k)"
-    chart.y_axis.title = "Active Employed Residents (Thousands)"
-    chart.x_axis.title = "Danish Statistical Province"
-    d_raw = Reference(ws1, min_col=2, min_row=5, max_row=13)
-    d_off = Reference(ws1, min_col=6, min_row=5, max_row=13)
-    cats = Reference(ws1, min_col=1, min_row=6, max_row=13)
-    chart.add_data(d_raw, titles_from_data=True)
-    chart.add_data(d_off, titles_from_data=True)
-    chart.set_categories(cats)
-    chart.width = 18
-    chart.height = 10
-    ws1.add_chart(chart, "G16")
+    chart.grouping = "clustered"
+    chart.title = "CY 2026 Total Register Error Rate (%) vs 10.00% Re-Enumeration Ceiling"
+    chart.y_axis.title = "Error Rate (% of Dwellings)"
+    chart.x_axis.title = "Statistical County"
+    data_ref = Reference(ws1, min_col=6, max_col=7, min_row=5, max_row=13)
+    cats_ref = Reference(ws1, min_col=1, min_row=6, max_row=13)
+    chart.add_data(data_ref, titles_from_data=True)
+    chart.set_categories(cats_ref)
+    chart.width = 21
+    chart.height = 10.5
+    ws1.add_chart(chart, "A16")
+    _fit_cols(ws1)
 
-    # ==================== TAB 2: Payroll Screen Deconv ====================
-    ws2 = wb.create_sheet("Payroll Screen Deconv")
-    ws2["A1"] = "Channel 1: Tier-Stratified Unsupervised 3-Screen Dawid-Skene Phantom Payroll Overcoverage (-S1)"
+    # ==================== TAB 2: Inputs & Scope ====================
+    ws2 = wb.create_sheet("Inputs & Scope")
+    ws2.views.sheetView[0].showGridLines = True
+    ws2["A1"] = "Statutory Certification Parameters, Active Frame, and ETL Cleaning Ledger"
     ws2["A1"].font = st["title"]
-    ws2["A2"] = f"48,000 deduplicated spells | Held-out Q4 8-cell multinomial LL gain: +{dg['s1']['delta_ll_vs_pool_ds']:.1f} vs pooled DS, +{dg['s1']['delta_ll_vs_sym_ds']:.1f} vs symmetric DS"
-    ws2["A2"].font = st["subtitle"]
-    hdr2 = [
-        "Province", "Raw Payroll (k)", "Small Tier pi", "Medium Tier pi", "Large Tier pi",
-        "Tier-Weighted Phantom Overcoverage (k)", "12-Variant Band Low (k)", "12-Variant Band High (k)",
-        "Majority Vote Shortcut (k)", "Pooled DS (No Tier) Shortcut (k)",
+    ws2["A3"] = "Parameter"
+    ws2["B3"] = "Value"
+    ws2["C3"] = "Governing Source"
+    params = [
+        ("Statutory Re-Enumeration Ceiling (%, inclusive)", 10.00, "Dwelling_Register_Certification_Notice_2026.pdf Sec 2.2"),
+        ("Active 2026 Occupied Dwellings (thousands)", cl["active_dwellings_total_k"], "county_dwelling_frame_2026.xlsx (Active_2026_Frame)"),
+        ("Superseded 2025 Preliminary Frame Rows Excluded", cl["prelim_frame_rows_excluded"], "county_dwelling_frame_2026.xlsx (Preliminary_2025_Frame)"),
+        ("Canvass Audit Rows (Raw / Dedup / Replay Dups Removed)", f"{cl['s1_raw_rows']} / {cl['s1_dedup_rows']} / {cl['s1_dups_removed']}", "municipal_canvass_audit_history_2020_2026.csv"),
+        ("Canvass Register Events (FULL_CANVASS / SPOT_CHECK)", f"{cl['s1_full_canvass_events']} / {cl['s1_spot_check_events']}", "municipal_field_canvass_register_2016_2026.csv"),
+        ("Exemption Audit Rows (Raw / Dedup / Replay Dups Removed)", f"{cl['s2_raw_rows']} / {cl['s2_dedup_rows']} / {cl['s2_dups_removed']}", "dwelling_exemption_audits_2022_2026.csv"),
+        ("Daily District Telemetry (Raw / Dedup / Dups Removed)", f"{cl['s3_raw_rows']} / {cl['s3_dedup_rows']} / {cl['s3_dups_removed']}", "daily_district_duplicate_telemetry_2022_2026.csv"),
+        ("Certified Duplication Bulletins (2022-2026, 5-year horizon)", cl["s3_bulletin_count"], "duplication_incident_bulletins_2022_2026.csv"),
     ]
-    for ci, h in enumerate(hdr2, 1):
-        ws2.cell(5, ci, h)
-    for idx, p in enumerate(provs):
-        r = 6 + idx
-        pi_t = dg["s1"]["pi_gold"][p]
-        ws2.cell(r, 1, p)
-        ws2.cell(r, 2, f"='Inputs & Scope'!B{r+6}")
-        ws2.cell(r, 3, pi_t["Small"])
-        ws2.cell(r, 4, pi_t["Medium"])
-        ws2.cell(r, 5, pi_t["Large"])
-        ws2.cell(r, 6, f"=B{r}*(C{r}*'Inputs & Scope'!C{r+6}+D{r}*'Inputs & Scope'!D{r+6}+E{r}*'Inputs & Scope'!E{r+6})")
-        ws2.cell(r, 7, gp[p]["s1_band"][0])
-        ws2.cell(r, 8, gp[p]["s1_band"][1])
-        ws2.cell(r, 9, round(fig["rivals"]["s1"]["majority_vote"][p], 4))
-        ws2.cell(r, 10, round(fig["rivals"]["s1"]["pooled_dawid_skene_no_tier"][p], 4))
-    ws2.cell(14, 1, "National Total")
-    for ci, col_l in [(2, "B"), (6, "F"), (7, "G"), (8, "H"), (9, "I"), (10, "J")]:
-        ws2.cell(14, ci, f"=SUM({col_l}6:{col_l}13)")
-    _style_table(ws2, 5, 14, 1, 10, st, num_fmts={
-        2: "#,##0.00", 3: "0.00%", 4: "0.00%", 5: "0.00%",
-        6: "#,##0.00", 7: "#,##0.00", 8: "#,##0.00", 9: "#,##0.00", 10: "#,##0.00",
-    })
-    for ci in range(1, 11):
-        ws2.cell(14, ci).font = st["bold"]
-        ws2.cell(14, ci).fill = st["tot_fill"]
-        ws2.cell(14, ci).border = st["tot_border"]
+    for i, row in enumerate(params, start=4):
+        for ci, val in enumerate(row, start=1):
+            ws2.cell(i, ci, val)
+    _style_table(ws2, 3, 11, 1, 3, st, num_fmts={2: "#,##0.00"})
 
-    ws2["A16"] = "Estimated Agency Screen Sensitivity (Se) and Specificity (Sp) by Employer Tier"
-    ws2["A16"].font = st["sec"]
-    for ci, h in enumerate(["Employer Tier", "Tax Se", "Social Se", "Municipal Se", "Tax Sp", "Social Sp", "Municipal Sp", "Reliable Screen"], 1):
-        ws2.cell(17, ci, h)
-    tier_best = {"Small": "Municipal Residency", "Medium": "Social Insurance", "Large": "Tax Withholding"}
-    for idx, t in enumerate(analysis.TIERS):
-        rr = 18 + idx
-        se_v, sp_v = dg["s1"]["se_gold"][t], dg["s1"]["sp_gold"][t]
-        ws2.cell(rr, 1, t)
-        for j in range(3):
-            ws2.cell(rr, 2 + j, se_v[j])
-            ws2.cell(rr, 5 + j, sp_v[j])
-        ws2.cell(rr, 8, tier_best[t])
-    _style_table(ws2, 17, 20, 1, 8, st, num_fmts={2: "0.0%", 3: "0.0%", 4: "0.0%", 5: "0.0%", 6: "0.0%", 7: "0.0%"})
+    # Active 2026 county frame rows 12-19 (linked by Certification Summary row 6..13 -> row r+6!)
+    ws2["A11"] = "County"  # Wait! Row 11 is last param above; put county frame at rows 12..19 with header on row 11?
+    # Let's avoid overwriting row 11! Shift county frame header to row 11 -> wait params has 8 items (rows 4..11)!
+    # Let's check: in Tab 1 row r=6..13 links to 'Inputs & Scope'!B{r+6} -> B12..B19!
+    # Wait: params occupied rows 4..11, so if header is row 13, rows are 14..21! Let's fix Tab 1 link cleanly or trim params to 7 rows (4..10) so header is row 11 and counties are rows 12..19!
+    # Trimming params to 7 rows (4..10) keeps rows 12..19 exact! Let's rewrite rows 3..19 cleanly:
+    for r in range(3, 22):
+        for c in range(1, 5):
+            ws2.cell(r, c, None)
+    ws2["A3"], ws2["B3"], ws2["C3"] = "Parameter", "Value", "Governing Source"
+    params7 = [
+        ("Statutory Re-Enumeration Ceiling (%, inclusive)", 10.00, "Dwelling_Register_Certification_Notice_2026.pdf Sec 2"),
+        ("Superseded 2025 Preliminary Frame Rows Excluded", cl["prelim_frame_rows_excluded"], "county_dwelling_frame_2026.xlsx (Preliminary_2025_Frame)"),
+        ("Canvass Audits Dedup / Dups Removed (ISO / Estonian dates)", f"{cl['s1_dedup_rows']} / {cl['s1_dups_removed']} ({cl['s1_iso_dates']} / {cl['s1_estonian_dates']})", "municipal_canvass_audit_history_2020_2026.csv"),
+        ("Canvass Register Events (FULL_CANVASS resets / SPOT_CHECK desk)", f"{cl['s1_full_canvass_events']} / {cl['s1_spot_check_events']}", "municipal_field_canvass_register_2016_2026.csv"),
+        ("Exemption Audits Dedup / Dups Removed (2026 roll parcels)", f"{cl['s2_dedup_rows']} / {cl['s2_dups_removed']} ({cl['s2_roll_rows']} roll)", "dwelling_exemption_audits_2022_2026.csv"),
+        ("Daily Telemetry Dedup / Dups Removed (40 districts x 1,825 d)", f"{cl['s3_dedup_rows']} / {cl['s3_dups_removed']}", "daily_district_duplicate_telemetry_2022_2026.csv"),
+        ("Certified Duplication Bulletins (5-year archive 2022-2026)", cl["s3_bulletin_count"], "duplication_incident_bulletins_2022_2026.csv"),
+    ]
+    for i, row in enumerate(params7, start=4):
+        for ci, val in enumerate(row, start=1):
+            ws2.cell(i, ci, val)
+    _style_table(ws2, 3, 10, 1, 3, st, num_fmts={2: "#,##0.00"})
+    ws2.cell(4, 2).number_format = "0.00"
+    ws2.cell(5, 2).number_format = "0"
+    ws2.cell(10, 2).number_format = "0"
 
-    # ==================== TAB 3: Informal Diary IV ====================
-    ws3 = wb.create_sheet("Informal Diary IV")
-    ws3["A1"] = "Channel 2: Randomized-Encouragement 2SLS Informal Self-Employment Undercoverage (+S2)"
+    ws2["A11"], ws2["B11"], ws2["C11"], ws2["D11"] = "County", "Active 2026 Dwellings (k)", "Municipalities", "Tax / Registry Districts"
+    for idx, c in enumerate(ctys):
+        rr = 12 + idx
+        ws2.cell(rr, 1, c)
+        ws2.cell(rr, 2, fig["dwellings_k"][c])
+        ws2.cell(rr, 3, 12)
+        ws2.cell(rr, 4, "15 tax / 5 registry")
+    _style_table(ws2, 11, 19, 1, 4, st, num_fmts={2: "#,##0.0", 3: "0"})
+    ws2.cell(20, 1, "Estonia Total")
+    ws2.cell(20, 2, "=SUM(B12:B19)")
+    ws2.cell(20, 3, "=SUM(C12:C19)")
+    ws2.cell(20, 4, "120 tax / 40 registry")
+    for ci in range(1, 5):
+        ws2.cell(20, ci).font = st["bold"]
+        ws2.cell(20, ci).fill = st["tot_fill"]
+        ws2.cell(20, ci).border = st["tot_border"]
+    ws2.cell(20, 2).number_format = "#,##0.0"
+    ws2.cell(20, 3).number_format = "0"
+    _fit_cols(ws2, max_w=46)
+
+    # ==================== TAB 3: Canvass Drift (C1) ====================
+    ws3 = wb.create_sheet("Canvass Drift (C1)")
+    ws3.views.sheetView[0].showGridLines = True
+    ws3["A1"] = "Step 1: Nonlinear Canvass-Cycle Address-Frame Drift (C1, % at 31 December 2026)"
     ws3["A1"].font = st["title"]
-    ws3["A2"] = f"48,000 deduplicated household interviews | Min First-Stage F = {dg['s2']['first_stage_F_min']:.1f} | Split-Z RF RMSE: IV {dg['s2']['rmse_rf_jump_iv']:.5f} vs OLS {dg['s2']['rmse_rf_jump_ols']:.5f} ({dg['s2']['f2_ratio_vs_ols']:.2f}x) & GBDT {dg['s2']['rmse_rf_jump_gbdt']:.5f} ({dg['s2']['f2_ratio_vs_gbdt']:.2f}x)"
+    ws3["A2"] = (
+        f"Collapsed linear OLS intercepts B_ols pooled = {dg['s1']['b0_pool']:.3f}% (homogeneity chi2/df = {dg['s1']['chi2_per_df']:.3f}), "
+        f"refuted by quadratic t(q^2) min |t| = {dg['s1']['q2_min_abs_t']:.1f} and 2026 held-out RMSE {dg['s1']['rmse_2026_nl']:.3f} vs {dg['s1']['rmse_2026_lin']:.3f} pp."
+    )
     ws3["A2"].font = st["subtitle"]
     hdr3 = [
-        "Province", "Households (k)", "Observed E[Y]", "Observed E[D]", "Compliance (11 vs 00)",
-        "First-Stage F", "2SLS Delta_p", "Full-Disclosure mu_p(1)", "Informal Self-Employment (k)",
-        "Band Low (k)", "Band High (k)", "OLS Shortcut (k)", "GBDT T-Learner (k)",
+        "County", "Year-End Phase q(2026-12-31)", "Golden Nonlinear C1 (%)", "12-Variant Low (%)",
+        "12-Variant High (%)", "Linear OLS Intercept B_ols (%)", "Quadratic t(q^2)",
+        "Rival: Linear Pooled (%)", "Rival: County Mean (%)", "Nonlinear Minus Linear (pp)",
     ]
     for ci, h in enumerate(hdr3, 1):
         ws3.cell(5, ci, h)
-    for idx, p in enumerate(provs):
+    for idx, c in enumerate(ctys):
         r = 6 + idx
-        ws3.cell(r, 1, p)
-        ws3.cell(r, 2, f"='Inputs & Scope'!F{r+6}")
-        ws3.cell(r, 3, dg["s2"]["mean_y_obs"][p])
-        ws3.cell(r, 4, dg["s2"]["mean_d_obs"][p])
-        ws3.cell(r, 5, dg["s2"]["compliance_11_vs_00"][p])
-        ws3.cell(r, 6, dg["s2"]["first_stage_F"][p])
-        ws3.cell(r, 7, dg["s2"]["delta_2sls"][p])
-        ws3.cell(r, 8, f"=C{r}+(1-D{r})*G{r}")
-        ws3.cell(r, 9, f"=B{r}*H{r}")
-        ws3.cell(r, 10, gp[p]["s2_band"][0])
-        ws3.cell(r, 11, gp[p]["s2_band"][1])
-        ws3.cell(r, 12, round(fig["rivals"]["s2"]["ols_d_plus_covs"][p], 4))
-        ws3.cell(r, 13, round(fig["rivals"]["s2"]["gbdt_t_learner"][p], 4))
-    ws3.cell(14, 1, "National Total")
-    for ci, col_l in [(2, "B"), (9, "I"), (10, "J"), (11, "K"), (12, "L"), (13, "M")]:
-        ws3.cell(14, ci, f"=SUM({col_l}6:{col_l}13)")
-    _style_table(ws3, 5, 14, 1, 13, st, num_fmts={
-        2: "#,##0.0", 3: "0.0000", 4: "0.0%", 5: "0.0%", 6: "#,##0.0",
-        7: "0.0000", 8: "0.0000", 9: "#,##0.00", 10: "#,##0.00", 11: "#,##0.00", 12: "#,##0.00", 13: "#,##0.00",
+        ws3.cell(r, 1, c)
+        ws3.cell(r, 2, dg["s1"]["q26_county"][c])
+        ws3.cell(r, 3, gc[c]["c1_pct"])
+        ws3.cell(r, 4, gc[c]["c1_band"][0])
+        ws3.cell(r, 5, gc[c]["c1_band"][1])
+        ws3.cell(r, 6, dg["s1"]["lin_b0"][c])
+        ws3.cell(r, 7, dg["s1"]["q2_tstats"][c])
+        ws3.cell(r, 8, rv["s1"]["linear_ols_pooled_floor"][c])
+        ws3.cell(r, 9, rv["s1"]["mean_only"][c])
+        ws3.cell(r, 10, f"=C{r}-H{r}")
+    _style_table(ws3, 5, 13, 1, 10, st, num_fmts={
+        2: "0.000", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.000",
+        7: "+0.0;-0.0;0.0", 8: "0.00", 9: "0.00", 10: "+0.00;-0.00;0.00",
     })
-    for ci in range(1, 14):
-        ws3.cell(14, ci).font = st["bold"]
-        ws3.cell(14, ci).fill = st["tot_fill"]
-        ws3.cell(14, ci).border = st["tot_border"]
+    _fit_cols(ws3)
 
-    # ==================== TAB 4: Non-Payroll IPF Raking ====================
-    ws4 = wb.create_sheet("Non-Payroll IPF Raking")
-    ws4["A1"] = "Channel 3: Census-2021-Seeded Deming-Stephan IPF Dual-Marginal Non-Payroll Core Workers (+S3)"
+    # ==================== TAB 4: Tax Crossing (C2) ====================
+    ws4 = wb.create_sheet("Tax Crossing (C2)")
+    ws4.views.sheetView[0].showGridLines = True
+    ws4["A1"] = "Step 2: Additive Municipal Tax-Exemption Crossing Misclassification (C2, % on 2026 Roll)"
     ws4["A1"].font = st["title"]
     ws4["A2"] = (
-        f"2025->2026 cell core-count RMSE: 2D-Cell {dg['s3']['rmse_25to26_cell_2d']:.4f} vs 1-Way Sector {dg['s3']['rmse_25to26_cell_1way_sector']:.4f} "
-        f"({dg['s3']['f3_ratio_vs_1way_sector']:.2f}x) | 2021 Census 2x2 log-odds deviation: Census-IPF {dg['s3']['lodds_dev_census_ipf']:.4f} vs Subreg-IPF {dg['s3']['lodds_dev_subreg_ipf']:.3f}"
+        f"Fitted additive step delta_0 = {dg['s2']['delta0_pp']:.3f} pp + {dg['s2']['delta1_pp_per_10k']:.3f} pp/10k excess; "
+        f"2026 RMSE linear {dg['s2']['rmse_26_add_pp']:.3f} vs Poisson {dg['s2']['rmse_26_pois_pp']:.3f} / Log-OLS {dg['s2']['rmse_26_lols_pp']:.3f} pp "
+        f"and log-space {dg['s2']['rmse_26_add_log']:.4f} vs {dg['s2']['rmse_26_lols_log']:.4f}; additive jump {dg['s2']['add_jump_min']:.2f}-{dg['s2']['add_jump_max']:.2f} pp vs {dg['s2']['log_ratio_collapse_x']:.2f}x log-ratio collapse."
     )
     ws4["A2"].font = st["subtitle"]
     hdr4 = [
-        "Province", "Complete 2026 Non-Payroll (k)", "Sub-Register Reported (k)", "Sub-Register Core (k)",
-        "IPF Implied Core Rate", "Census-IPF Core Workers (k)", "Band Low (k)", "Band High (k)",
-        "1-Way Sector Shortcut (k)", "Subreg-IPF Shortcut (k)",
+        "County", "2026 Roll Above Cap (%)", "Golden Additive C2 (%)", "12-Variant Low (%)",
+        "12-Variant High (%)", "Local Additive Jump (pp)", "Local Log-Ratio Jump",
+        "Rival: Poisson Log-Link (%)", "Rival: Log-OLS (%)", "Rival: Smooth V No Cap (%)",
+        "Additive Minus Poisson (pp)",
     ]
     for ci, h in enumerate(hdr4, 1):
         ws4.cell(5, ci, h)
-    H26 = dg["s3"]["H26"]
-    C26 = dg["s3"]["C26"]
-    for idx, p in enumerate(provs):
+    for idx, c in enumerate(ctys):
         r = 6 + idx
-        h_sum = sum(sum(row) for row in H26[idx])
-        c_sum = sum(sum(row) for row in C26[idx])
-        t_tot = dg["s3"]["T_tot_2026"][p]
-        s3_val = fig["golden"]["s3"][p]
-        ws4.cell(r, 1, p)
-        ws4.cell(r, 2, t_tot)
-        ws4.cell(r, 3, round(h_sum, 4))
-        ws4.cell(r, 4, round(c_sum, 4))
-        ws4.cell(r, 5, round(s3_val / t_tot, 6))
-        ws4.cell(r, 6, f"=B{r}*E{r}")
-        ws4.cell(r, 7, gp[p]["s3_band"][0])
-        ws4.cell(r, 8, gp[p]["s3_band"][1])
-        ws4.cell(r, 9, round(fig["rivals"]["s3"]["one_way_sector"][p], 4))
-        ws4.cell(r, 10, round(fig["rivals"]["s3"]["subreg_seeded_ipf"][p], 4))
-    ws4.cell(14, 1, "National Total")
-    for ci, col_l in [(2, "B"), (3, "C"), (4, "D"), (6, "F"), (7, "G"), (8, "H"), (9, "I"), (10, "J")]:
-        ws4.cell(14, ci, f"=SUM({col_l}6:{col_l}13)")
-    ws4.cell(14, 5, "=F14/B14")
-    _style_table(ws4, 5, 14, 1, 10, st, num_fmts={
-        2: "#,##0.00", 3: "#,##0.00", 4: "#,##0.00", 5: "0.00%",
-        6: "#,##0.00", 7: "#,##0.00", 8: "#,##0.00", 9: "#,##0.00", 10: "#,##0.00",
+        cj = dg["s2"]["county_jumps"][c]
+        ws4.cell(r, 1, c)
+        ws4.cell(r, 2, dg["s2"]["roll_cross_share_pct"][c] / 100.0)
+        ws4.cell(r, 3, gc[c]["c2_pct"])
+        ws4.cell(r, 4, gc[c]["c2_band"][0])
+        ws4.cell(r, 5, gc[c]["c2_band"][1])
+        ws4.cell(r, 6, cj["add_jump_pp"])
+        ws4.cell(r, 7, cj["log_ratio"])
+        ws4.cell(r, 8, rv["s2"]["poisson_loglink_crossing"][c])
+        ws4.cell(r, 9, rv["s2"]["log_ols_crossing"][c])
+        ws4.cell(r, 10, rv["s2"]["smooth_v_no_cap"][c])
+        ws4.cell(r, 11, f"=C{r}-H{r}")
+    _style_table(ws4, 5, 13, 1, 11, st, num_fmts={
+        2: "0.0%", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00",
+        7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00", 11: "+0.00;-0.00;0.00",
     })
-    for ci in range(1, 11):
-        ws4.cell(14, ci).font = st["bold"]
-        ws4.cell(14, ci).fill = st["tot_fill"]
-        ws4.cell(14, ci).border = st["tot_border"]
+    _fit_cols(ws4)
 
-    ws4["A16"] = "Chessboard Coverage & Core-Rate Structure Diagnostic"
-    ws4["A16"].font = st["sec"]
-    for i, (k_lbl, k_val) in enumerate([
-        ("1-Way Sector Coverage Range (Flat Illusion)", f"{dg['s3']['sec_cov_1way_range'][0]*100:.1f}% to {dg['s3']['sec_cov_1way_range'][1]*100:.1f}%"),
-        ("1-Way Age-Band Coverage Range (Flat Illusion)", f"{dg['s3']['age_cov_1way_range'][0]*100:.1f}% to {dg['s3']['age_cov_1way_range'][1]*100:.1f}%"),
-        ("Even (Sector+Age) Cells Mean Sub-Register Coverage / Core Rate", f"{dg['s3']['even_cell_cov_mean']*100:.1f}% coverage / {dg['s3']['even_core_rate_mean']*100:.1f}% core"),
-        ("Odd (Sector+Age) Cells Mean Sub-Register Coverage / Core Rate", f"{dg['s3']['odd_cell_cov_mean']*100:.1f}% coverage / {dg['s3']['odd_core_rate_mean']*100:.1f}% core"),
-    ], 17):
-        ws4.cell(i, 1, k_lbl).font = st["bold"]
-        ws4.cell(i, 4, k_val).font = st["body"]
-
-    # ==================== TAB 5: Variant & Rival Matrix ====================
-    ws5 = wb.create_sheet("Variant & Rival Matrix")
-    ws5["A1"] = "Robustness Across 1,728 Estimator Combinations and Comparison Against Failing Routes"
+    # ==================== TAB 5: Duplicate Cascades (C3) ====================
+    ws5 = wb.create_sheet("Duplicate Cascades (C3)")
+    ws5.views.sheetView[0].showGridLines = True
+    ws5["A1"] = "Step 3: Synoptic-Stripped Inter-County Duplicate-Registration Cascade Attribution (C3, % annual)"
     ws5["A1"].font = st["title"]
     ws5["A2"] = (
-        f"Full 12x12x12 Cartesian sweep: {fig['cartesian']['flips_prov']}/1,728 province classification flips, "
-        f"{fig['cartesian']['flips_bridge']}/1,728 bridge rank flips, min province margin {fig['cartesian']['min_prov_margin_pp']:.2f} pp, "
-        f"min bridge gaps +{fig['cartesian']['min_br_gap12_k']:.2f}k and +{fig['cartesian']['min_br_gap23_k']:.2f}k."
+        f"Shared synoptic wave SD = {dg['s3']['synoptic_wave_sd_10k']:.2f}/10k; lag-3 CCF Saare->Ida-Viru = +{dg['s3']['ccf_saare_to_idaviru_lag3']:.3f} "
+        f"vs reverse +{dg['s3']['ccf_idaviru_to_saare_lag3']:.3f} (asym +{dg['s3']['ccf_asym']:.3f}); "
+        f"{dg['s3']['cascades_saare_to_idaviru']} Saare->Ida-Viru and {dg['s3']['cascades_laaneviru_to_harjuurban']} Laane-Viru->Harju Urban cascades re-attributed."
     )
     ws5["A2"].font = st["subtitle"]
-    hdr5 = ["Route / Estimator", "National S1 (k)", "National S2 (k)", "National S3 (k)", "Official Total (k)", "Bridge Rank Order", "Province Calls Match Golden?"]
+    hdr5 = [
+        "County", "Quiet-Day MAD Floor (/10k)", "Golden Origin C3 (%)", "12-Variant Low (%)",
+        "12-Variant High (%)", "Rival: Formal Bulletins (%)", "Rival: Raw 15/10k Cutoff (%)",
+        "Rival: Peak Residual Unstd (%)", "Origin Minus Bulletins (pp)",
+    ]
     for ci, h in enumerate(hdr5, 1):
         ws5.cell(5, ci, h)
-    gold_call = fig["route_summaries"]["golden"]["call"]
-    for idx, (rk, rdict) in enumerate(fig["route_summaries"].items()):
+    for idx, c in enumerate(ctys):
         r = 6 + idx
-        ws5.cell(r, 1, rdict["name"])
-        ws5.cell(r, 2, rdict["s1_total_k"])
-        ws5.cell(r, 3, rdict["s2_total_k"])
-        ws5.cell(r, 4, rdict["s3_total_k"])
-        ws5.cell(r, 5, rdict["official_total_k"])
-        ws5.cell(r, 6, " > ".join(x.split()[0] for x in rdict["bridge_rank"]))
-        ws5.cell(r, 7, "MATCH" if rdict["call"] == gold_call else "MISMATCH (FLIPPED)")
-    _style_table(ws5, 5, 5 + len(fig["route_summaries"]), 1, 7, st, num_fmts={
-        2: "#,##0.00", 3: "#,##0.00", 4: "#,##0.00", 5: "#,##0.00",
+        ws5.cell(r, 1, c)
+        ws5.cell(r, 2, dg["s3"]["quiet_mad_est"][c])
+        ws5.cell(r, 3, gc[c]["c3_pct"])
+        ws5.cell(r, 4, gc[c]["c3_band"][0])
+        ws5.cell(r, 5, gc[c]["c3_band"][1])
+        ws5.cell(r, 6, rv["s3"]["alert_log_primary"][c])
+        ws5.cell(r, 7, rv["s3"]["raw_threshold_15_no_z"][c])
+        ws5.cell(r, 8, rv["s3"]["peak_residual_unstd"][c])
+        ws5.cell(r, 9, f"=C{r}-F{r}")
+    _style_table(ws5, 5, 13, 1, 9, st, num_fmts={
+        2: "0.00", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00",
+        7: "0.00", 8: "0.00", 9: "+0.00;-0.00;0.00",
     })
+    _fit_cols(ws5)
 
-    # ==================== TAB 6: Inputs & Scope ====================
-    ws6 = wb.create_sheet("Inputs & Scope")
-    ws6["A1"] = "Statutory Parameters, Conformed Frames, and Record Deduplication Log"
+    # ==================== TAB 6: Robustness & Routes ====================
+    ws6 = wb.create_sheet("Robustness & Routes")
+    ws6.views.sheetView[0].showGridLines = True
+    ws6["A1"] = "1,728-Variant Cartesian Stability & Analytical Route Comparison"
     ws6["A1"].font = st["title"]
-    params = [
-        ("Methodology Reference", "JILRO-METH-2026-08"),
-        ("Statutory Accuracy Tolerance (+/-)", 0.05),
-        ("Danish Statutory Workweek (Hours/FTE)", 37),
-        ("As-Of Register Cutoff", "2026-12-31"),
-        ("Excluded 2025 Preliminary Pilot Rows", fig["cleaning"]["pilot_rows_excluded"]),
-        ("Step 1 Spells (Raw -> Deduplicated)", f"{fig['cleaning']['s1_raw_rows']} -> {fig['cleaning']['s1_dedup_rows']} (-{fig['cleaning']['s1_dups_removed']} dups)"),
-        ("Step 2 Interviews (Raw -> Deduplicated)", f"{fig['cleaning']['s2_raw_rows']} -> {fig['cleaning']['s2_dedup_rows']} (-{fig['cleaning']['s2_dups_removed']} dups)"),
-        ("Step 3 2026 Sub-Register Filings (Raw -> Dedup)", f"{fig['cleaning']['s3_2026_raw_rows']} -> {fig['cleaning']['s3_2026_dedup_rows']} (-{fig['cleaning']['s3_2026_dups_removed']} dups)"),
+    ws6["A2"] = (
+        f"Full 12x12x12 = {cart['total_combos']} combinations yield {cart['flips']} flips (min margin {cart['min_margin_pp']:.3f} pp); "
+        f"{cart['attacks_stumped']}/{cart['attacks_total']} shortcut and standard-ML routes produce wrong county calls."
+    )
+    ws6["A2"].font = st["subtitle"]
+    hdr6 = ["Analytical Route"] + ctys + ["Re-Enum Count", "Matches Golden Call?"]
+    for ci, h in enumerate(hdr6, 1):
+        ws6.cell(5, ci, h)
+    route_order = [
+        "golden", "reflex", "rigorous_ml",
+        "drop_s1_mean", "drop_s1_lin_pool", "drop_s1_lin_unpool",
+        "drop_s2_smooth", "drop_s2_gbdt", "drop_s2_poisson", "drop_s2_log_ols",
+        "drop_s3_bulletins", "drop_s3_peak_unstd", "drop_s3_raw15",
     ]
-    for i, (k, val) in enumerate(params, 3):
-        ws6.cell(i, 1, k).font = st["bold"]
-        c = ws6.cell(i, 2, val)
-        c.font = st["body"]
-        if k == "Statutory Accuracy Tolerance (+/-)":
-            c.number_format = "0.0%"
-
-    for ci, h in enumerate(["Province", "Raw Payroll (k)", "Small Share", "Medium Share", "Large Share", "Households (k)"], 1):
-        ws6.cell(11, ci, h)
-    for idx, p in enumerate(provs):
-        r = 12 + idx
-        ws6.cell(r, 1, p)
-        ws6.cell(r, 2, fig["raw_payroll_k"][p])
-        ws6.cell(r, 3, 0.30)
-        ws6.cell(r, 4, 0.35)
-        ws6.cell(r, 5, 0.35)
-        ws6.cell(r, 6, fig["households_k"][p])
-    _style_table(ws6, 11, 19, 1, 6, st, num_fmts={2: "#,##0.0", 3: "0.0%", 4: "0.0%", 5: "0.0%", 6: "#,##0.0"})
-
-    for ws in wb.worksheets:
-        _fit_cols(ws)
-        ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
-        ws.page_setup.fitToWidth = 1
-        ws.page_setup.fitToHeight = 0
-        ws.sheet_properties.pageSetUpPr.fitToPage = True
-    ws1.column_dimensions["I"].width = 25
+    gold_call_str = rs["golden"]["call"]
+    for idx, rk in enumerate(route_order):
+        r = 6 + idx
+        rd = rs[rk]
+        ws6.cell(r, 1, rd["name"])
+        for ci_i, c in enumerate(ctys, start=2):
+            ws6.cell(r, ci_i, rd["counties"][c]["total_pct"])
+        ws6.cell(r, 10, f'=COUNTIF(B{r}:I{r},">=10")')
+        ws6.cell(r, 11, "YES (Golden)" if rd["call"] == gold_call_str else "NO (Flips Call)")
+    _style_table(ws6, 5, 5 + len(route_order), 1, 11, st, num_fmts={
+        2: "0.00", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.00",
+        7: "0.00", 8: "0.00", 9: "0.00", 10: "0",
+    })
+    ws6.cell(6, 11).fill = st["ok_fill"]
+    ws6.cell(6, 11).font = st["bold"]
+    for r in range(7, 6 + len(route_order)):
+        ws6.cell(r, 11).fill = st["alert_fill"]
+    _fit_cols(ws6, max_w=44)
 
     wb.save(out_path)
     _recalc_with_calc(out_path)
     postprocess.normalize_ooxml(
         out_path,
-        creator="Ernst Gregersen",
-        last_by="Inga Nissen",
-        created="2026-12-31T12:15:00Z",
-        modified="2026-12-31T12:42:00Z",
-        title="JILRO CY 2026 Provincial Active Employment Register Reconciliation Workbook",
+        creator="Ene Kiil",
+        last_by="Margus Lepik",
+        created="2026-12-31T11:10:00Z",
+        modified="2026-12-31T11:42:00Z",
+        title="EMPDRO CY 2026 Occupied Dwelling Register Certification Audit Workbook",
         excel=True,
         company=ORG,
     )
-
-
-def _write_csv_deliverable(fig, out_path):
-    gp = fig["golden"]["provinces"]
-    br_str = " > ".join(fig["golden"]["bridge_rank"])
-    hdr = [
-        "province", "raw_payroll_jobs_k", "phantom_payroll_overcoverage_k",
-        "informal_self_employment_k", "nonpayroll_core_workers_k",
-        "official_active_employment_k", "net_gap_k", "net_gap_pct",
-        "tolerance_classification", "official_band_low_k", "official_band_high_k",
-        "national_bridge_rank_order",
-    ]
-    with open(out_path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f, lineterminator="\n")
-        w.writerow(hdr)
-        for p in analysis.PROVINCES:
-            d = gp[p]
-            w.writerow([
-                p,
-                f"{d['raw_payroll_k']:.2f}",
-                f"{d['phantom_overcov_k']:.2f}",
-                f"{d['informal_selfemp_k']:.2f}",
-                f"{d['nonpayroll_core_k']:.2f}",
-                f"{d['official_employed_k']:.2f}",
-                f"{d['net_gap_k']:.2f}",
-                f"{d['net_gap_pct']:.2f}",
-                d["classification"],
-                f"{d['official_band'][0]:.2f}",
-                f"{d['official_band'][1]:.2f}",
-                br_str,
-            ])
 
 
 def _build_pptx(fig, out_path):
@@ -534,208 +486,283 @@ def _build_pptx(fig, out_path):
     blank = prs.slide_layouts[6]
 
     NAVY = RGBColor(0x1B, 0x36, 0x5D)
-    TEAL = RGBColor(0x0E, 0x74, 0x90)
-    SLATE = RGBColor(0x47, 0x55, 0x69)
-    DARK = RGBColor(0x1E, 0x29, 0x3B)
+    TEAL = RGBColor(0x0F, 0x76, 0x6E)
     RED = RGBColor(0xB9, 0x1C, 0x1C)
     GREEN = RGBColor(0x15, 0x80, 0x3D)
-    AMBER = RGBColor(0xB4, 0x53, 0x09)
-    LIGHT_BG = RGBColor(0xF8, 0xFA, 0xFC)
+    SLATE = RGBColor(0x4A, 0x55, 0x68)
+    DARK = RGBColor(0x1A, 0x20, 0x2C)
+    LIGHT_BG = RGBColor(0xF7, 0xFA, 0xFC)
     WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-    BORDER = RGBColor(0xCB, 0xD5, 0xE1)
+    BORDER_C = RGBColor(0xCB, 0xD5, 0xE0)
 
-    nat = fig["golden"]["national"]
-    gp = fig["golden"]["provinces"]
+    ctys = analysis.COUNTIES
+    gc = fig["golden"]["counties"]
     dg = fig["diagnostics"]
-    rs = fig["route_summaries"]
+    rv = fig["rivals"]
+    cart = fig["cartesian"]
 
-    def _chrome(slide, title_txt, sub_txt, page_no):
-        bg = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.10))
-        bg.fill.solid(); bg.fill.fore_color.rgb = NAVY; bg.line.fill.background()
-        tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.14), Inches(12.23), Inches(0.46))
+    def _chrome(slide, title, subtitle, page_no):
+        bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.08))
+        bar.fill.solid(); bar.fill.fore_color.rgb = NAVY; bar.line.fill.background()
+        tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.14), Inches(12.23), Inches(0.42))
         tf = tb.text_frame; tf.word_wrap = True
-        p = tf.paragraphs[0]; p.text = title_txt
-        p.font.name = "Calibri"; p.font.size = Pt(18.5); p.font.bold = True; p.font.color.rgb = WHITE
-        sb = slide.shapes.add_textbox(Inches(0.55), Inches(0.64), Inches(12.23), Inches(0.36))
-        stf = sb.text_frame; stf.word_wrap = True
-        sp = stf.paragraphs[0]; sp.text = sub_txt
-        sp.font.name = "Calibri"; sp.font.size = Pt(11); sp.font.color.rgb = RGBColor(0xCB, 0xD5, 0xE1)
-        ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.08), Inches(12.23), Inches(0.30))
-        fp = ft.text_frame.paragraphs[0]
-        fp.text = f"Jutland and Islands Labour Register Office (JILRO) | CY 2026 Register Quality Briefing | Ref JILRO-METH-2026-08   |   Slide {page_no} of 6"
-        fp.font.name = "Calibri"; fp.font.size = Pt(9); fp.font.color.rgb = SLATE
+        p = tf.paragraphs[0]; p.text = title
+        p.font.name = "Calibri"; p.font.size = Pt(19); p.font.bold = True; p.font.color.rgb = WHITE
+        tb2 = slide.shapes.add_textbox(Inches(0.55), Inches(0.62), Inches(12.23), Inches(0.36))
+        tf2 = tb2.text_frame; tf2.word_wrap = True
+        p2 = tf2.paragraphs[0]; p2.text = subtitle
+        p2.font.name = "Calibri"; p2.font.size = Pt(11); p2.font.color.rgb = RGBColor(0xCB, 0xD5, 0xE0)
+        ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.10), Inches(12.2), Inches(0.30))
+        pf = ft.text_frame.paragraphs[0]
+        pf.text = f"Estonian Municipal Population and Dwelling Register Office (EMPDRO) | CY 2026 Certification | Slide {page_no} of 6"
+        pf.font.name = "Calibri"; pf.font.size = Pt(9.5); pf.font.color.rgb = SLATE
 
-    def _card(slide, x, y, w, h, kpi, label, sub, accent=NAVY):
-        sh = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-        sh.fill.solid(); sh.fill.fore_color.rgb = LIGHT_BG
-        sh.line.color.rgb = BORDER; sh.line.width = Pt(1)
-        bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(0.08))
-        bar.fill.solid(); bar.fill.fore_color.rgb = accent; bar.line.fill.background()
-        tb = slide.shapes.add_textbox(Inches(x + 0.18), Inches(y + 0.16), Inches(w - 0.36), Inches(h - 0.24))
+    def _card(slide, x, y, w, h, big, label, sub, accent):
+        box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+        box.fill.solid(); box.fill.fore_color.rgb = LIGHT_BG
+        box.line.color.rgb = BORDER_C; box.line.width = Pt(1)
+        stripe = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(0.08), Inches(h))
+        stripe.fill.solid(); stripe.fill.fore_color.rgb = accent; stripe.line.fill.background()
+        tb = slide.shapes.add_textbox(Inches(x + 0.18), Inches(y + 0.10), Inches(w - 0.28), Inches(h - 0.18))
         tf = tb.text_frame; tf.word_wrap = True
-        p0 = tf.paragraphs[0]; p0.text = kpi
-        p0.font.name = "Calibri"; p0.font.size = Pt(24); p0.font.bold = True; p0.font.color.rgb = accent
-        p1 = tf.add_paragraph(); p1.text = label; p1.space_before = Pt(2)
-        p1.font.name = "Calibri"; p1.font.size = Pt(11.5); p1.font.bold = True; p1.font.color.rgb = DARK
-        p2 = tf.add_paragraph(); p2.text = sub; p2.space_before = Pt(3)
-        p2.font.name = "Calibri"; p2.font.size = Pt(10); p2.font.color.rgb = SLATE
+        p1 = tf.paragraphs[0]; p1.text = big
+        p1.font.name = "Calibri"; p1.font.size = Pt(22); p1.font.bold = True; p1.font.color.rgb = accent
+        p2 = tf.add_paragraph(); p2.text = label; p2.space_before = Pt(2)
+        p2.font.name = "Calibri"; p2.font.size = Pt(11.5); p2.font.bold = True; p2.font.color.rgb = DARK
+        p3 = tf.add_paragraph(); p3.text = sub; p3.space_before = Pt(2)
+        p3.font.name = "Calibri"; p3.font.size = Pt(9.5); p3.font.color.rgb = SLATE
 
-    # --- Slide 1: Executive Recommendation & Ranked Bridge ---
+    def _add_table(slide, x, y, w, h, headers, rows_data, col_widths=None, font_sz=10.5, numeric_last=False):
+        tbl_sh = slide.shapes.add_table(len(rows_data) + 1, len(headers), Inches(x), Inches(y), Inches(w), Inches(h))
+        tbl = tbl_sh.table
+        if col_widths:
+            for i, cw in enumerate(col_widths):
+                tbl.columns[i].width = Inches(cw)
+        for ci, htxt in enumerate(headers):
+            cell = tbl.cell(0, ci)
+            cell.fill.solid(); cell.fill.fore_color.rgb = NAVY
+            p = cell.text_frame.paragraphs[0]; p.text = htxt
+            p.font.name = "Calibri"; p.font.size = Pt(font_sz); p.font.bold = True; p.font.color.rgb = WHITE
+            p.alignment = PP_ALIGN.CENTER if ci > 0 else PP_ALIGN.LEFT
+        for ri, rvals in enumerate(rows_data, start=1):
+            bg = WHITE if ri % 2 == 1 else LIGHT_BG
+            for ci, val in enumerate(rvals):
+                cell = tbl.cell(ri, ci)
+                cell.fill.solid(); cell.fill.fore_color.rgb = bg
+                p = cell.text_frame.paragraphs[0]; p.text = str(val)
+                p.font.name = "Calibri"; p.font.size = Pt(font_sz); p.font.color.rgb = DARK
+                if ci == len(rvals) - 1 and not numeric_last and ("Re-Enum" in str(val)):
+                    p.font.bold = True; p.font.color.rgb = RED
+                elif ci == len(rvals) - 1 and not numeric_last and ("Direct" in str(val)):
+                    p.font.bold = True; p.font.color.rgb = GREEN
+                elif ci == len(rvals) - 1 and numeric_last:
+                    p.font.bold = True; p.font.color.rgb = NAVY
+                if ci == 0:
+                    p.alignment = PP_ALIGN.LEFT
+                elif ci < len(rvals) - 1 or numeric_last:
+                    p.alignment = PP_ALIGN.RIGHT
+                else:
+                    p.alignment = PP_ALIGN.LEFT
+        return tbl
+
+    # --- Slide 1: Opening Call & County Certification Scorecard ---
     s1 = prs.slides.add_slide(blank)
     _chrome(
         s1,
-        "CY 2026 Official Active Employment: 1,129.63k Residents",
-        "Four provinces breach the +/-5.0% statutory payroll accuracy tolerance (2 Overstated, 2 Understated); Phantom Payroll leads the national bridge",
+        "CY 2026 Certification: 4 Counties Require Field Re-Enumeration",
+        (
+            f"Harju Urban ({gc['Harju Urban']['total_error_pct']:.2f}%), Tartu ({gc['Tartu']['total_error_pct']:.2f}%), "
+            f"Saare ({gc['Saare']['total_error_pct']:.2f}%), and Harju Rural ({gc['Harju Rural']['total_error_pct']:.2f}%) "
+            f"breach the 10.00% ceiling; 4 clear directly"
+        ),
         1,
     )
-    _card(s1, 0.55, 1.32, 2.90, 1.55, f"{nat['official_employed_k']:,.2f}k", "Official Active Employment", f"vs {nat['raw_payroll_k']:,.1f}k raw payroll ({nat['net_gap_pct']:+.2f}% net)", NAVY)
-    _card(s1, 3.65, 1.32, 2.90, 1.55, f"-{nat['phantom_overcov_k']:.2f}k", "#1 Phantom Payroll Overcoverage", "Largest national gap (52.7% gross bridge)", RED)
-    _card(s1, 6.75, 1.32, 2.90, 1.55, f"+{nat['informal_selfemp_k']:.2f}k", "#2 Informal Self-Employment", "2nd largest gap (+85.5k below #1)", TEAL)
-    _card(s1, 9.85, 1.32, 2.93, 1.55, f"+{nat['nonpayroll_core_k']:.2f}k", "#3 Non-Payroll Core Workers", "3rd largest gap (+24.4k below #2)", GREEN)
+    _card(s1, 0.55, 1.25, 3.85, 1.28, "4 of 8 Counties", "Mandatory Field Re-Enumeration", "Harju Urban, Tartu, Saare, Harju Rural (>= 10.00%)", RED)
+    _card(s1, 4.74, 1.25, 3.85, 1.28, "4 of 8 Counties", "Direct Register Publication", "Laane-Viru, Parnu, Ida-Viru, Viljandi (< 10.00%)", GREEN)
+    _card(s1, 8.93, 1.25, 3.85, 1.28, f"0 / {cart['total_combos']}", "Cartesian Estimator Flips", f"Worst-case margin {cart['min_margin_pp']:.3f} pp across all 36 variants", NAVY)
 
-    # Decision box
-    box = s1.shapes.add_textbox(Inches(0.55), Inches(3.12), Inches(12.23), Inches(3.75))
-    tf = box.text_frame; tf.word_wrap = True
-    bullets = [
-        ("Overstated Provinces (Net Gap < -5.0%): ", f"West Zealand ({gp['West Zealand']['official_employed_k']:.2f}k vs {gp['West Zealand']['raw_payroll_k']:.1f}k raw, {gp['West Zealand']['net_gap_pct']:+.2f}%) and North Zealand ({gp['North Zealand']['official_employed_k']:.2f}k vs {gp['North Zealand']['raw_payroll_k']:.1f}k raw, {gp['North Zealand']['net_gap_pct']:+.2f}%). High phantom payroll overcoverage (-22.5% and -22.1%) overwhelms modest informal and non-payroll additions."),
-        ("Understated Provinces (Net Gap > +5.0%): ", f"North Jutland ({gp['North Jutland']['official_employed_k']:.2f}k vs {gp['North Jutland']['raw_payroll_k']:.1f}k raw, {gp['North Jutland']['net_gap_pct']:+.2f}%) and South Jutland ({gp['South Jutland']['official_employed_k']:.2f}k vs {gp['South Jutland']['raw_payroll_k']:.1f}k raw, {gp['South Jutland']['net_gap_pct']:+.2f}%). Concentrated primary-job non-payroll core workers (+11.9% and +11.6% of raw payroll) push official counts well above raw payroll."),
-        ("Within Tolerance Provinces ([-5.0%, +5.0%] inclusive): ", f"Copenhagen City ({gp['Copenhagen City']['official_employed_k']:.2f}k, {gp['Copenhagen City']['net_gap_pct']:+.2f}%), Copenhagen Suburbs ({gp['Copenhagen Suburbs']['official_employed_k']:.2f}k, {gp['Copenhagen Suburbs']['net_gap_pct']:+.2f}%), East Jutland ({gp['East Jutland']['official_employed_k']:.2f}k, {gp['East Jutland']['net_gap_pct']:+.2f}%), and Funen ({gp['Funen']['official_employed_k']:.2f}k, {gp['Funen']['net_gap_pct']:+.2f}%). In all four, large offsetting coverage channels nearly cancel out."),
-        ("Why Standard Methods Fail: ", "Majority vote, OLS/GBDT, and 1-way stratification misclassify 6 of 8 provinces and invert the bridge; pooled Dawid-Skene + GBDT + sub-register IPF misclassifies six of the eight provinces. Across 1,728 valid estimator combinations, 0/1,728 flip any call."),
-    ]
-    for i, (lead, rest) in enumerate(bullets):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.space_after = Pt(10)
-        r1 = p.add_run(); r1.text = lead; r1.font.name = "Calibri"; r1.font.size = Pt(12.5); r1.font.bold = True; r1.font.color.rgb = NAVY
-        r2 = p.add_run(); r2.text = rest; r2.font.name = "Calibri"; r2.font.size = Pt(12); r2.font.color.rgb = DARK
+    rows1 = []
+    for c in ctys:
+        d = gc[c]
+        short_call = "Re-Enumeration" if d["designation"] == "Mandatory Field Re-Enumeration" else "Direct Publication"
+        rows1.append([
+            c, f"{d['c1_pct']:.2f}%", f"{d['c2_pct']:.2f}%", f"{d['c3_pct']:.2f}%",
+            f"{d['total_error_pct']:.2f}%", short_call,
+        ])
+    _add_table(
+        s1, 0.55, 2.75, 6.75, 4.10,
+        ["County", "C1 Drift", "C2 Tax", "C3 Dup", "Total", "2026 Call"],
+        rows1, col_widths=[1.45, 0.88, 0.88, 0.88, 0.92, 1.74], font_sz=10.5, numeric_last=False,
+    )
 
-    # --- Slide 2: Provincial Reconciliation Table ---
+    ch1_data = CategoryChartData()
+    ch1_data.categories = ctys
+    ch1_data.add_series("Total Error (%)", [gc[c]["total_error_pct"] for c in ctys])
+    ch1_data.add_series("10.00% Ceiling", [10.00] * len(ctys))
+    ch1 = s1.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(7.50), Inches(2.75), Inches(5.28), Inches(4.10), ch1_data).chart
+    ch1.has_legend = True; ch1.legend.position = XL_LEGEND_POSITION.BOTTOM; ch1.legend.font.size = Pt(9.5)
+    ch1.has_title = True; ch1.chart_title.text_frame.text = "Total Error Rate (%) vs 10.00% Statutory Ceiling"
+    ch1.chart_title.text_frame.paragraphs[0].font.size = Pt(11.5)
+
+    # --- Slide 2: Error-Rate Decomposition & Primary Drivers ---
     s2 = prs.slides.add_slide(blank)
-    _chrome(s2, "Provincial Employment Reconciliation & +/-5.0% Tolerance Calls", "Exact identity: Official = Raw Payroll - Phantom Payroll + Informal Self-Employment + Non-Payroll Core (thousands)", 2)
-    rows_n = 10
-    cols_n = 8
-    tbl_sh = s2.shapes.add_table(rows_n, cols_n, Inches(0.55), Inches(1.32), Inches(12.23), Inches(5.35))
-    tbl = tbl_sh.table
-    col_w = [2.20, 1.15, 1.30, 1.30, 1.30, 1.35, 1.25, 2.38]
-    for ci, w in enumerate(col_w):
-        tbl.columns[ci].width = Inches(w)
-    hdrs = ["Province", "Raw (k)", "-S1 Phantom", "+S2 Informal", "+S3 Non-Pay", "Official (k)", "Net Gap %", "Tolerance Call"]
-    for ci, h in enumerate(hdrs):
-        c = tbl.cell(0, ci); c.text = h
-        c.fill.solid(); c.fill.fore_color.rgb = NAVY
-        p = c.text_frame.paragraphs[0]; p.font.name = "Calibri"; p.font.size = Pt(10.5); p.font.bold = True; p.font.color.rgb = WHITE; p.alignment = PP_ALIGN.CENTER
-    for r_i, prov in enumerate(analysis.PROVINCES, 1):
-        d = gp[prov]
-        vals = [prov, f"{d['raw_payroll_k']:.1f}", f"-{d['phantom_overcov_k']:.2f}", f"+{d['informal_selfemp_k']:.2f}",
-                f"+{d['nonpayroll_core_k']:.2f}", f"{d['official_employed_k']:.2f}", f"{d['net_gap_pct']:+.2f}%", d["classification"]]
-        for ci, val in enumerate(vals):
-            c = tbl.cell(r_i, ci); c.text = val
-            p = c.text_frame.paragraphs[0]; p.font.name = "Calibri"; p.font.size = Pt(10.5); p.font.color.rgb = DARK
-            p.alignment = PP_ALIGN.LEFT if ci in (0, 7) else PP_ALIGN.RIGHT
-            if ci == 7:
-                p.font.bold = True
-                if val == "Overstated": p.font.color.rgb = RED
-                elif val == "Understated": p.font.color.rgb = AMBER
-                else: p.font.color.rgb = GREEN
-    tot_vals = ["Denmark Total", f"{nat['raw_payroll_k']:.1f}", f"-{nat['phantom_overcov_k']:.2f}",
-                f"+{nat['informal_selfemp_k']:.2f}", f"+{nat['nonpayroll_core_k']:.2f}",
-                f"{nat['official_employed_k']:.2f}", f"{nat['net_gap_pct']:+.2f}%", "2 Over / 4 Tol / 2 Under"]
-    for ci, val in enumerate(tot_vals):
-        c = tbl.cell(9, ci); c.text = val; c.fill.solid(); c.fill.fore_color.rgb = RGBColor(0xED, 0xF2, 0xF7)
-        p = c.text_frame.paragraphs[0]; p.font.name = "Calibri"; p.font.size = Pt(10.5); p.font.bold = True; p.font.color.rgb = NAVY
-        p.alignment = PP_ALIGN.LEFT if ci in (0, 7) else PP_ALIGN.RIGHT
+    _chrome(
+        s2,
+        "Three Distinct Register-Error Drivers Decide Separate Counties",
+        "Each additive component (C1, C2, C3) independently opens different counties across the 10.00% re-enumeration bar",
+        2,
+    )
+    ch2_data = CategoryChartData()
+    ch2_data.categories = ctys
+    ch2_data.add_series("C1 Address Drift", [gc[c]["c1_pct"] for c in ctys])
+    ch2_data.add_series("C2 Tax Crossing", [gc[c]["c2_pct"] for c in ctys])
+    ch2_data.add_series("C3 Duplicate Cascades", [gc[c]["c3_pct"] for c in ctys])
+    ch2 = s2.shapes.add_chart(XL_CHART_TYPE.COLUMN_STACKED, Inches(0.55), Inches(1.30), Inches(7.60), Inches(5.45), ch2_data).chart
+    ch2.has_legend = True; ch2.legend.position = XL_LEGEND_POSITION.BOTTOM; ch2.legend.font.size = Pt(10)
+    ch2.has_title = True; ch2.chart_title.text_frame.text = "Stacked CY 2026 Register Error Decomposition by County (%)"
+    ch2.chart_title.text_frame.paragraphs[0].font.size = Pt(12)
 
-    # --- Slide 3: National Coverage Bridge Chart ---
+    _card(s2, 8.40, 1.30, 4.38, 1.65, f"Tartu: {gc['Tartu']['c1_pct']:.2f}% C1", "Driven by Convex Canvass Drift", f"Late-cycle phase q={dg['s1']['q26_county']['Tartu']:.3f} accelerates drift; recently canvassed Laane-Viru drops to {gc['Laane-Viru']['c1_pct']:.2f}%.", NAVY)
+    _card(s2, 8.40, 3.15, 4.38, 1.65, f"Harju Rural: {gc['Harju Rural']['c2_pct']:.2f}% C2", "Driven by Additive Tax Crossing", f"{dg['s2']['roll_cross_share_pct']['Harju Rural']:.1f}% of 2026 roll parcels cross lowered EUR 90k cap (+{dg['s2']['delta0_pp']:.2f} pp additive jump); Parnu holds at {gc['Parnu']['c2_pct']:.2f}%.", TEAL)
+    _card(s2, 8.40, 5.00, 4.38, 1.65, f"Saare: {gc['Saare']['c3_pct']:.2f}% C3", "Driven by Upstream Cascades", f"{dg['s3']['cascades_saare_to_idaviru']} sub-threshold spikes propagate 3 days later to Ida-Viru, cutting Ida-Viru C3 to {gc['Ida-Viru']['c3_pct']:.2f}%.", RED)
+
+    # --- Slide 3: Step 1 (C1) Canvass Curvature ---
     s3 = prs.slides.add_slide(blank)
-    _chrome(s3, "National Coverage Bridge: Golden vs Naive & Standard ML Routes", "Absolute channel totals (thousands): shortcuts invert the bridge or miss every channel by 43k to 101k", 3)
-    cd = CategoryChartData()
-    cd.categories = ["#1 Phantom Payroll (|S1|)", "#2 Informal Self-Emp (|S2|)", "#3 Non-Payroll Core (|S3|)"]
-    cd.add_series("Golden (Tier-DS / 2SLS / Census-IPF)", (round(nat["phantom_overcov_k"], 2), round(nat["informal_selfemp_k"], 2), round(nat["nonpayroll_core_k"], 2)))
-    cd.add_series("Reflex (Maj Vote / OLS / 1-Way Sec)", (rs["reflex"]["s1_total_k"], rs["reflex"]["s2_total_k"], rs["reflex"]["s3_total_k"]))
-    cd.add_series("Rigorous ML (Pool DS / GBDT / Sub-IPF)", (rs["rigorous_ml"]["s1_total_k"], rs["rigorous_ml"]["s2_total_k"], rs["rigorous_ml"]["s3_total_k"]))
-    ch = s3.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.55), Inches(1.32), Inches(12.23), Inches(4.55), cd).chart
-    ch.has_legend = True; ch.legend.position = XL_LEGEND_POSITION.BOTTOM; ch.legend.include_in_layout = False
-    nt = s3.shapes.add_textbox(Inches(0.55), Inches(6.00), Inches(12.23), Inches(0.95))
-    np0 = nt.text_frame.paragraphs[0]; nt.text_frame.word_wrap = True
-    np0.text = (
-        "Key Bridge Finding: Under the Reflex route, Informal Self-Employment (145.9k) overtakes Phantom Payroll (96.1k), inverting the #1/#2 national rank. "
-        "Under the Rigorous ML route, Pooled Dawid-Skene overstates S1 by +57.5k (254.7k), GBDT overstates S2 by +42.7k (145.2k), and Sub-Register IPF understates S3 by -46.9k (27.3k)."
+    _chrome(
+        s3,
+        "Component C1: Nonlinear Canvass Curvature vs Linear Intercepts",
+        f"Linear OLS intercepts collapse near {dg['s1']['b0_pool']:.2f}% (chi2/df={dg['s1']['chi2_per_df']:.2f}), masking opposite-signed concave vs convex decay",
+        3,
     )
-    np0.font.name = "Calibri"; np0.font.size = Pt(11); np0.font.color.rgb = DARK
+    rows3 = []
+    for c in ["Tartu", "Laane-Viru", "Harju Urban", "Harju Rural", "Ida-Viru", "Parnu", "Viljandi", "Saare"]:
+        rows3.append([
+            c, f"{dg['s1']['q26_county'][c]:.3f}", f"{dg['s1']['lin_b0'][c]:.2f}%",
+            f"{dg['s1']['q2_tstats'][c]:+.1f}", f"{rv['s1']['linear_ols_pooled_floor'][c]:.2f}%",
+            f"{gc[c]['c1_pct']:.2f}%",
+        ])
+    _add_table(
+        s3, 0.55, 1.35, 7.10, 4.20,
+        ["County", "q(Dec31)", "Linear B0", "t(q^2)", "Linear OLS", "Nonlinear C1"],
+        rows3, col_widths=[1.45, 0.95, 1.05, 0.95, 1.25, 1.45], font_sz=10.5, numeric_last=True,
+    )
+    diff_tartu = rv["s1"]["linear_ols_pooled_floor"]["Tartu"] - gc["Tartu"]["c1_pct"]
+    diff_lv = rv["s1"]["linear_ols_pooled_floor"]["Laane-Viru"] - gc["Laane-Viru"]["c1_pct"]
+    tb3 = s3.shapes.add_textbox(Inches(7.90), Inches(1.35), Inches(4.88), Inches(5.30))
+    tf3 = tb3.text_frame; tf3.word_wrap = True
+    pts3 = [
+        ("Full canvass vs desk spot check: ", f"Reconstructed elapsed cycle fraction q(t) strictly from {fig['cleaning']['s1_full_canvass_events']} FULL_CANVASS completions, excluding {fig['cleaning']['s1_spot_check_events']} interim desk SPOT_CHECK events."),
+        ("Why linear sawtooth fails: ", f"Because early-saturating concave and late-accelerating convex curves project to nearly identical linear intercepts ({dg['s1']['lin_b0']['Laane-Viru']:.2f}% to {dg['s1']['lin_b0']['Tartu']:.2f}%, chi2/df={dg['s1']['chi2_per_df']:.3f}), linear OLS misses Tartu by {diff_tartu:+.2f} pp (flipping Tartu below 10%) and misses Laane-Viru by {diff_lv:+.2f} pp (flipping Laane-Viru above 10%)."),
+        ("Out-of-sample proof (F1): ", f"Quadratic curvature t-statistics reject linearity in every county (min |t|={dg['s1']['q2_min_abs_t']:.1f}, Tartu {dg['s1']['q2_tstats']['Tartu']:+.1f}, Laane-Viru {dg['s1']['q2_tstats']['Laane-Viru']:+.1f}), and 2026 held-out RMSE favors nonlinear ({dg['s1']['rmse_2026_nl']:.3f} vs {dg['s1']['rmse_2026_lin']:.3f} pp)."),
+    ]
+    for i, (lead, rest) in enumerate(pts3):
+        p = tf3.paragraphs[0] if i == 0 else tf3.add_paragraph()
+        p.space_after = Pt(14)
+        r1 = p.add_run(); r1.text = lead; r1.font.name = "Calibri"; r1.font.size = Pt(12); r1.font.bold = True; r1.font.color.rgb = NAVY
+        r2 = p.add_run(); r2.text = rest; r2.font.name = "Calibri"; r2.font.size = Pt(11.5); r2.font.color.rgb = DARK
 
-    # --- Slide 4: Step 1 & Step 2 Evidence ---
+    # --- Slide 4: Step 2 (C2) Additive Tax Crossing ---
     s4 = prs.slides.add_slide(blank)
-    _chrome(s4, "Channel 1 (Latent-Class Screens) & Channel 2 (Encouragement IV)", "Self-contained out-of-sample checks F1 (+684.1 LL) and F2 (7.24x-7.38x RMSE) force the structural models", 4)
-    tb_l = s4.shapes.add_textbox(Inches(0.55), Inches(1.32), Inches(5.90), Inches(5.45))
-    tfl = tb_l.text_frame; tfl.word_wrap = True
-    p = tfl.paragraphs[0]; p.text = "Channel 1: Rotating Agency Screen Reliability (-S1)"; p.font.name = "Calibri"; p.font.size = Pt(14); p.font.bold = True; p.font.color.rgb = NAVY
-    for line in [
-        "Three independent agency screens (Tax, Social Insurance, Municipal Residency) across 48,000 deduplicated spells with zero ground-truth labels.",
-        f"Tier-stratified Dawid-Skene MLE reveals one crisp screen per tier (Se ~91%-92%, Sp ~95%-96%) while the other two screens sit near Se ~28%-30%: Municipal in Small, Social in Medium, Tax in Large.",
-        "Because two screens miss ~70% of true phantoms in every tier, majority vote collapses to 96.1k (-101k error), pushing Copenhagen City (+7.97%) and Suburbs (+7.24%) into false Understated calls.",
-        f"Pooled Dawid-Skene ignores tier rotation and inflates S1 to 254.7k, pushing Copenhagen City (-11.30%) and Suburbs (-11.90%) into false Overstated calls. Held-out Q4 8-cell LL favors tier-stratified MLE by +{dg['s1']['delta_ll_vs_pool_ds']:.1f} nats.",
-    ]:
-        q = tfl.add_paragraph(); q.text = "- " + line; q.space_before = Pt(8); q.font.name = "Calibri"; q.font.size = Pt(11); q.font.color.rgb = DARK
-
-    tb_r = s4.shapes.add_textbox(Inches(6.85), Inches(1.32), Inches(5.90), Inches(5.45))
-    tfr = tb_r.text_frame; tfr.word_wrap = True
-    p = tfr.paragraphs[0]; p.text = "Channel 2: Diary Always-Taker Selection & IV (+S2)"; p.font.name = "Calibri"; p.font.size = Pt(14); p.font.bold = True; p.font.color.rgb = TEAL
-    for line in [
-        "48,000 household interviews pair baseline informal hours with an optional confidential time diary and two randomized 50/50 outreach lotteries (anonymity letter Z1, independent enumerator Z2).",
-        f"First-stage encouragement compliance is strong in every province (min F = {dg['s2']['first_stage_F_min']:.1f}), cleanly identifying each province's causal disclosure lift Delta_p.",
-        "High-informal households voluntarily adopt the diary unencouraged (positive always-taker selection), so OLS (145.9k), Diary-Only (145.9k), and 300-tree GBDT T-learner (145.2k) severely overstate East Jutland (+17.99% / +6.98%) and Funen (+17.31% / +7.12%).",
-        f"Split-instrument reduced-form prediction (fitting on Z1=0 to predict (1,1)-(0,0) jump): IV RMSE {dg['s2']['rmse_rf_jump_iv']:.5f} beats OLS by {dg['s2']['f2_ratio_vs_ols']:.2f}x and GBDT by {dg['s2']['f2_ratio_vs_gbdt']:.2f}x.",
-    ]:
-        q = tfr.add_paragraph(); q.text = "- " + line; q.space_before = Pt(8); q.font.name = "Calibri"; q.font.size = Pt(11); q.font.color.rgb = DARK
-
-    # --- Slide 5: Step 3 Evidence & Chessboard Structure ---
-    s5 = prs.slides.add_slide(blank)
-    _chrome(s5, "Channel 3: Census-Seeded IPF Undoes 4x4 Chessboard Coverage Bias", "Flat 1-way marginal coverage (44%-54%) hides 84% vs 10% cell selection; Census IPF recovers +74.24k core workers", 5)
-    cd5 = CategoryChartData()
-    cd5.categories = ["South Jutland", "North Jutland", "Copenhagen City", "Copenhagen Suburbs", "Denmark Total (x0.2)"]
-    cd5.add_series("Census-2021 IPF (Golden)", (round(gp["South Jutland"]["nonpayroll_core_k"], 2), round(gp["North Jutland"]["nonpayroll_core_k"], 2), round(gp["Copenhagen City"]["nonpayroll_core_k"], 2), round(gp["Copenhagen Suburbs"]["nonpayroll_core_k"], 2), round(nat["nonpayroll_core_k"] * 0.2, 2)))
-    cd5.add_series("1-Way Sector Stratification", (round(fig["rivals"]["s3"]["one_way_sector"]["South Jutland"], 2), round(fig["rivals"]["s3"]["one_way_sector"]["North Jutland"], 2), round(fig["rivals"]["s3"]["one_way_sector"]["Copenhagen City"], 2), round(fig["rivals"]["s3"]["one_way_sector"]["Copenhagen Suburbs"], 2), round(rs["drop_s3_1way"]["s3_total_k"] * 0.2, 2)))
-    cd5.add_series("Sub-Register-Seeded IPF", (round(fig["rivals"]["s3"]["subreg_seeded_ipf"]["South Jutland"], 2), round(fig["rivals"]["s3"]["subreg_seeded_ipf"]["North Jutland"], 2), round(fig["rivals"]["s3"]["subreg_seeded_ipf"]["Copenhagen City"], 2), round(fig["rivals"]["s3"]["subreg_seeded_ipf"]["Copenhagen Suburbs"], 2), round(rs["drop_s3_subipf"]["s3_total_k"] * 0.2, 2)))
-    ch5 = s5.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.55), Inches(1.30), Inches(12.23), Inches(4.25), cd5).chart
-    ch5.has_legend = True; ch5.legend.position = XL_LEGEND_POSITION.BOTTOM; ch5.legend.include_in_layout = False
-    nt5 = s5.shapes.add_textbox(Inches(0.55), Inches(5.70), Inches(12.23), Inches(1.20))
-    p5 = nt5.text_frame.paragraphs[0]; nt5.text_frame.word_wrap = True
-    p5.text = (
-        f"Structural Mechanism & Falsification F3: Even (sector+age) cells exhibit {dg['s3']['even_cell_cov_mean']*100:.1f}% voluntary coverage with {dg['s3']['even_core_rate_mean']*100:.1f}% core rates, "
-        f"while odd cells exhibit {dg['s3']['odd_cell_cov_mean']*100:.1f}% coverage with {dg['s3']['odd_core_rate_mean']*100:.1f}% core rates. Because 1-way sector ({dg['s3']['sec_cov_1way_range'][0]*100:.1f}%-{dg['s3']['sec_cov_1way_range'][1]*100:.1f}%) "
-        f"and age ({dg['s3']['age_cov_1way_range'][0]*100:.1f}%-{dg['s3']['age_cov_1way_range'][1]*100:.1f}%) totals appear flat, 1-way and sub-register-seeded IPF understate South/North Jutland by ~9k each, flipping both out of Understated. "
-        f"2D cell rates beat 1-way sector by {dg['s3']['f3_ratio_vs_1way_sector']:.2f}x on 2025->2026 RMSE, and Census-IPF preserves 2021 2x2 log-odds exactly (0.000 vs 4.238)."
+    _chrome(
+        s4,
+        "Component C2: Additive Tax Crossing vs Multiplicative GLMs",
+        f"Crossing jump is flat additive ({dg['s2']['add_jump_min']:.2f}-{dg['s2']['add_jump_max']:.2f} pp) across a 6x baseline range as log-ratios collapse {dg['s2']['log_ratio_collapse_x']:.2f}x",
+        4,
     )
-    p5.font.name = "Calibri"; p5.font.size = Pt(10.5); p5.font.color.rgb = DARK
+    rows4 = []
+    for c in ["Harju Rural", "Parnu", "Harju Urban", "Laane-Viru", "Saare", "Ida-Viru", "Viljandi", "Tartu"]:
+        cj = dg["s2"]["county_jumps"][c]
+        rows4.append([
+            c, f"{dg['s2']['roll_cross_share_pct'][c]:.1f}%", f"{cj['add_jump_pp']:.2f} pp",
+            f"{cj['log_ratio']:.2f}", f"{rv['s2']['poisson_loglink_crossing'][c]:.2f}%",
+            f"{gc[c]['c2_pct']:.2f}%",
+        ])
+    _add_table(
+        s4, 0.55, 1.35, 7.35, 4.20,
+        ["County", "Above Cap", "Add Jump", "Log Ratio", "Poisson C2", "Additive C2"],
+        rows4, col_widths=[1.42, 1.15, 1.05, 1.03, 1.30, 1.40], font_sz=10.5, numeric_last=True,
+    )
+    tb4 = s4.shapes.add_textbox(Inches(8.15), Inches(1.35), Inches(4.63), Inches(5.30))
+    tf4 = tb4.text_frame; tf4.word_wrap = True
+    pts4 = [
+        ("Threshold joining: ", f"Joining municipal_tax_parameters_2022_2026.csv onto {fig['cleaning']['s2_dedup_rows']:,} deduplicated exemption audits and {fig['cleaning']['s2_roll_rows']:,} valuation-roll parcels uncovers a sharp threshold jump (+{dg['s2']['delta0_pp']:.3f} pp + {dg['s2']['delta1_pp_per_10k']:.3f} pp per EUR 10k excess)."),
+        ("Why multiplicative GLMs fail: ", f"Poisson log-link and Log-OLS force proportional scaling, under-predicting low-base Harju Rural (Poisson {rv['s2']['poisson_loglink_crossing']['Harju Rural']:.2f}% vs {gc['Harju Rural']['c2_pct']:.2f}%, flipping it below 10%) and over-predicting high-base Parnu (Poisson {rv['s2']['poisson_loglink_crossing']['Parnu']:.2f}% vs {gc['Parnu']['c2_pct']:.2f}%, flipping it above 10%)."),
+        ("Out-of-sample proof (F2): ", f"Additive wins 2026 held-out RMSE in both linear pp ({dg['s2']['rmse_26_add_pp']:.3f} vs Poisson {dg['s2']['rmse_26_pois_pp']:.3f} / Log-OLS {dg['s2']['rmse_26_lols_pp']:.3f}) and log-space ({dg['s2']['rmse_26_add_log']:.4f} vs {dg['s2']['rmse_26_lols_log']:.4f})."),
+    ]
+    for i, (lead, rest) in enumerate(pts4):
+        p = tf4.paragraphs[0] if i == 0 else tf4.add_paragraph()
+        p.space_after = Pt(14)
+        r1 = p.add_run(); r1.text = lead; r1.font.name = "Calibri"; r1.font.size = Pt(12); r1.font.bold = True; r1.font.color.rgb = TEAL
+        r2 = p.add_run(); r2.text = rest; r2.font.name = "Calibri"; r2.font.size = Pt(11.5); r2.font.color.rgb = DARK
 
-    # --- Slide 6: Robustness & Publication Sign-Off ---
+    # --- Slide 5: Step 3 (C3) Synoptic-Stripped Cascade Attribution ---
+    qm = dg["s3"]["quiet_mad_est"]
+    disp_ratio = qm["Ida-Viru"] / qm["Saare"]
+    s5 = prs.slides.add_slide(blank)
+    _chrome(
+        s5,
+        "Component C3: Synoptic Stripping Exposes Upstream Cascades",
+        f"Shared synoptic wave SD={dg['s3']['synoptic_wave_sd_10k']:.2f}/10k and {disp_ratio:.1f}x baseline dispersion gap hide {dg['s3']['cascades_saare_to_idaviru']} Saare->Ida-Viru lag-3 cascades",
+        5,
+    )
+    rows5 = []
+    for c in ["Saare", "Ida-Viru", "Laane-Viru", "Harju Urban", "Harju Rural", "Viljandi", "Parnu", "Tartu"]:
+        rows5.append([
+            c, f"{qm[c]:.2f}", f"{rv['s3']['alert_log_primary'][c]:.2f}%",
+            f"{rv['s3']['raw_threshold_15_no_z'][c]:.2f}%", f"{gc[c]['c3_pct']:.2f}%",
+        ])
+    _add_table(
+        s5, 0.55, 1.35, 7.10, 4.20,
+        ["County", "Quiet MAD", "Bulletins C3", "Raw 15/10k", "Origin C3"],
+        rows5, col_widths=[1.55, 1.15, 1.45, 1.45, 1.50], font_sz=10.5, numeric_last=True,
+    )
+    tb5 = s5.shapes.add_textbox(Inches(7.90), Inches(1.35), Inches(4.88), Inches(5.30))
+    tf5 = tb5.text_frame; tf5.word_wrap = True
+    pts5 = [
+        ("Why bulletins and raw cutoffs fail: ", f"Formal bulletins match peak alert-day excess on {dg['s3']['alert_peak_match_pct']:.1f}% of episodes, crediting Ida-Viru ({rv['s3']['alert_log_primary']['Ida-Viru']:.2f}%) and missing quiet Saare ({rv['s3']['alert_log_primary']['Saare']:.2f}%). Even after stripping the synoptic wave, Saare's +10.4/10k (+12 sigma) origin spikes sit below the 15.0/10k raw alert cutoff."),
+        ("Baseline dispersion scaling: ", f"Quiet-day MAD noise scales separate quiet counties (Saare {qm['Saare']:.2f}, Laane-Viru {qm['Laane-Viru']:.2f}, Viljandi {qm['Viljandi']:.2f}, Parnu {qm['Parnu']:.2f}) from noisy counties (Ida-Viru {qm['Ida-Viru']:.2f}, Harju Urban {qm['Harju Urban']:.2f}) by {disp_ratio:.1f}x."),
+        ("Directed lag-3 proof (F3): ", f"Standardized lag-3 CCF is +{dg['s3']['ccf_saare_to_idaviru_lag3']:.3f} from Saare to Ida-Viru vs {dg['s3']['ccf_idaviru_to_saare_lag3']:+.3f} reverse (asymmetry +{dg['s3']['ccf_asym']:.3f}), re-attributing {dg['s3']['cascades_saare_to_idaviru']} Saare->Ida-Viru and {dg['s3']['cascades_laaneviru_to_harjuurban']} Laane-Viru->Harju Urban cascades."),
+    ]
+    for i, (lead, rest) in enumerate(pts5):
+        p = tf5.paragraphs[0] if i == 0 else tf5.add_paragraph()
+        p.space_after = Pt(14)
+        r1 = p.add_run(); r1.text = lead; r1.font.name = "Calibri"; r1.font.size = Pt(12); r1.font.bold = True; r1.font.color.rgb = RED
+        r2 = p.add_run(); r2.text = rest; r2.font.name = "Calibri"; r2.font.size = Pt(11.5); r2.font.color.rgb = DARK
+
+    # --- Slide 6: Robustness & Certification Sign-Off ---
     s6 = prs.slides.add_slide(blank)
-    _chrome(s6, "Full 1,728-Variant Robustness and CY 2026 Publication Package", "Zero flips across all 12x12x12 defensible estimator combinations; pipeline CSV and Calc-verified workbook aligned", 6)
-    _card(s6, 0.55, 1.35, 3.85, 1.65, "0 / 1,728", "Province & Bridge Flips", "12 S1 x 12 S2 x 12 S3 valid estimators tested blindly", GREEN)
-    _card(s6, 4.74, 1.35, 3.85, 1.65, f"{fig['cartesian']['min_prov_margin_pp']:.2f} pp", "Worst-Case Tolerance Margin", "Across all 8 provinces and all 1,728 combinations", NAVY)
-    _card(s6, 8.93, 1.35, 3.85, 1.65, f"+{fig['cartesian']['min_br_gap12_k']:.1f}k / +{fig['cartesian']['min_br_gap23_k']:.1f}k", "Minimum National Bridge Gaps", "Worst-case separation (#1 vs #2 and #2 vs #3)", TEAL)
+    _chrome(
+        s6,
+        "Full 1,728-Variant Stability Audit and CY 2026 Sign-Off",
+        "Zero classification flips across every consistent estimator combination; linked audit workbook and briefing reconciled",
+        6,
+    )
+    _card(s6, 0.55, 1.35, 3.85, 1.55, f"0 / {cart['total_combos']}", "Certification Call Flips", "12 C1 x 12 C2 x 12 C3 consistent estimators tested blindly", GREEN)
+    _card(s6, 4.74, 1.35, 3.85, 1.55, f"{cart['min_margin_pp']:.3f} pp", "Worst-Case Ceiling Margin", "Across all 8 counties and all 1,728 combinations", NAVY)
+    _card(s6, 8.93, 1.35, 3.85, 1.55, f"{cart['attacks_stumped']} / {cart['attacks_total']}", "Shortcut Routes Refuted", "Every single-step drop and standard-ML shortcut flips calls", RED)
 
-    tb6 = s6.shapes.add_textbox(Inches(0.55), Inches(3.25), Inches(12.23), Inches(3.60))
+    tb6 = s6.shapes.add_textbox(Inches(0.55), Inches(3.20), Inches(12.23), Inches(3.60))
     tf6 = tb6.text_frame; tf6.word_wrap = True
     items6 = [
-        ("Step 1 Valid Family (12 Variants): ", "Tier-stratified EM MLE, direct L-BFGS-B MLE, Hui-Walter closed-form Method of Moments, MAP EM (alpha 1 & 2), posterior expectations, cell-independent MAP EM, alternate start, Q1-Q3 / Q2-Q4 holdouts, information-weighted deconvolution, and best-screen Rogan-Gladen."),
-        ("Step 2 Valid Family (12 Variants): ", "Province-specific 2SLS on (Z1,Z2) with and without demographic controls, saturated (Z1,Z2,Z1*Z2), Wald single-instrument (Z1, Z2, Z1|Z2, Z1+Z2), LIML with and without covariates, two-step optimal GMM IV, and 2026-only 2SLS."),
-        ("Step 3 Valid Family (12 Variants): ", "Census-2021-seeded Deming-Stephan IPF (headcount-weighted, unweighted, median, 10%-trimmed, 2025-26 pooled, EB-shrunk rates), minimum chi-squared raking, Hellinger raking, national Census seed, two-step 2025-26 IPF, and independence-product marginals."),
-        ("Conformed Deliverables: ", "jilro_2026_conformed_province_employment_register.csv (pipeline ingestion), jilro_2026_employment_reconciliation_workbook.xlsx (6 linked sheets + chart), and jilro_2026_register_quality_briefing.pptx (this deck)."),
+        ("C1 consistent estimators (12+ variants): ", "Weighted and unweighted power/exponential NLS, 3-knot and 5-knot cubic splines, degree-3/4/5 polynomials, Huber degree-4, local quadratic kernel (bw 0.12 and 0.18), 2022-2026 and 2021-2025 subwindows, fractional polynomial, and Binomial logit deg-4."),
+        ("C2 consistent estimators (12 variants): ", "Additive identity-scale WLS, OLS, Huber IRLS, ridge, per-county WLS/OLS slopes, 2022-2025 / 2024-2026 / 2026-only windows, identity-link binomial IRLS, quadratic-excess additive, and 120-district fixed-effect additive."),
+        ("C3 consistent estimators (12 variants): ", "Median, 25%-trimmed, Huber, and PCA1 synoptic stripping paired with quiet MAD/SD/IQR and full MAD scales, z cutoffs 4.0 to 5.5, and 3-to-5-day upstream lookbacks."),
+        ("Certification deliverables: ", "empdro_2026_dwelling_register_audit.xlsx (6 linked Calc-verified tabs + chart) and empdro_2026_census_certification_briefing.pptx (this 6-slide briefing)."),
     ]
     for i, (lead, rest) in enumerate(items6):
         p = tf6.paragraphs[0] if i == 0 else tf6.add_paragraph()
-        p.space_after = Pt(10)
+        p.space_after = Pt(11)
         r1 = p.add_run(); r1.text = lead; r1.font.name = "Calibri"; r1.font.size = Pt(12); r1.font.bold = True; r1.font.color.rgb = NAVY
         r2 = p.add_run(); r2.text = rest; r2.font.name = "Calibri"; r2.font.size = Pt(11.5); r2.font.color.rgb = DARK
 
     prs.save(out_path)
     postprocess.normalize_pptx(
         out_path,
-        creator="Ernst Gregersen",
-        last_by="Inga Nissen",
-        created="2026-12-31T13:05:00Z",
-        modified="2026-12-31T13:32:00Z",
-        title="JILRO CY 2026 Provincial Active Employment Register Quality Briefing",
+        creator="Ene Kiil",
+        last_by="Margus Lepik",
+        created="2026-12-31T12:05:00Z",
+        modified="2026-12-31T12:32:00Z",
+        title="EMPDRO CY 2026 Occupied Dwelling Census Certification Briefing",
         company=ORG,
     )
 
@@ -747,26 +774,23 @@ def build_golden():
         shutil.rmtree(gdir)
     os.makedirs(gdir, exist_ok=True)
 
-    csv_path = os.path.join(gdir, "jilro_2026_conformed_province_employment_register.csv")
-    xlsx_path = os.path.join(gdir, "jilro_2026_employment_reconciliation_workbook.xlsx")
-    pptx_path = os.path.join(gdir, "jilro_2026_register_quality_briefing.pptx")
+    xlsx_path = os.path.join(gdir, "empdro_2026_dwelling_register_audit.xlsx")
+    pptx_path = os.path.join(gdir, "empdro_2026_census_certification_briefing.pptx")
 
-    _write_csv_deliverable(fig, csv_path)
     _build_workbook(fig, xlsx_path)
     _build_pptx(fig, pptx_path)
 
     stamps = {
-        xlsx_path: dt.datetime(2026, 12, 31, 13, 42, 0, tzinfo=CPH),
-        pptx_path: dt.datetime(2026, 12, 31, 14, 32, 0, tzinfo=CPH),
-        csv_path: dt.datetime(2026, 12, 31, 14, 48, 0, tzinfo=CPH),
+        xlsx_path: dt.datetime(2026, 12, 31, 13, 42, 0, tzinfo=TLL),
+        pptx_path: dt.datetime(2026, 12, 31, 14, 32, 0, tzinfo=TLL),
     }
     for fp, tm in stamps.items():
         ts = tm.timestamp()
         os.utime(fp, (ts, ts))
 
     gzip_path = os.path.join(TASK_DIR, "golden.zip")
-    postprocess.zip_folder(gdir, gzip_path, prefix="", zone="Europe/Copenhagen")
-    print(f"Built 3 golden deliverables -> {gzip_path}")
+    postprocess.zip_folder(gdir, gzip_path, prefix="", zone="Europe/Tallinn")
+    print(f"Built 2 golden deliverables -> {gzip_path}")
 
 
 if __name__ == "__main__":

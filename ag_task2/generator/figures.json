@@ -1,3045 +1,2196 @@
 {
   "cleaning": {
-    "pilot_rows_excluded": 8,
-    "s1_raw_rows": 48192,
-    "s1_dedup_rows": 48000,
-    "s1_dups_removed": 192,
-    "s1_slash_dates": 12934,
-    "s1_iso_dates": 35066,
+    "prelim_frame_rows_excluded": 8,
+    "active_dwellings_total_k": 584.0,
+    "s1_full_canvass_events": 400,
+    "s1_spot_check_events": 1061,
+    "s1_raw_rows": 24096,
+    "s1_dedup_rows": 24000,
+    "s1_dups_removed": 96,
+    "s1_iso_dates": 16687,
+    "s1_estonian_dates": 7313,
     "s1_max_date": "2026-12-28",
-    "s2_raw_rows": 48184,
+    "s2_tax_param_rows": 600,
+    "s2_raw_rows": 48192,
     "s2_dedup_rows": 48000,
-    "s2_dups_removed": 184,
-    "s2_slash_dates": 11569,
-    "s2_iso_dates": 36431,
+    "s2_dups_removed": 192,
+    "s2_iso_dates": 33479,
+    "s2_estonian_dates": 14521,
     "s2_max_date": "2026-12-27",
-    "s3_2026_raw_rows": 16274,
-    "s3_2026_dedup_rows": 16202,
-    "s3_2026_dups_removed": 72,
-    "s3_2026_max_date": "2026-12-25",
-    "s3_2025_dedup_rows": 8766,
-    "s3_2025_max_date": "2025-12-25"
+    "s2_roll_rows": 24000,
+    "s3_raw_rows": 73240,
+    "s3_dedup_rows": 73000,
+    "s3_dups_removed": 240,
+    "s3_iso_dates": 52581,
+    "s3_estonian_dates": 20419,
+    "s3_max_date": "2026-12-30",
+    "s3_bulletin_count": 248
   },
-  "raw_payroll_k": {
-    "Copenhagen City": 220.0,
-    "Copenhagen Suburbs": 180.0,
-    "North Zealand": 140.0,
-    "East Jutland": 170.0,
-    "South Jutland": 120.0,
-    "North Jutland": 110.0,
-    "Funen": 115.0,
-    "West Zealand": 95.0
-  },
-  "households_k": {
-    "Copenhagen City": 310.0,
-    "Copenhagen Suburbs": 250.0,
-    "North Zealand": 190.0,
-    "East Jutland": 280.0,
-    "South Jutland": 170.0,
-    "North Jutland": 160.0,
-    "Funen": 215.0,
-    "West Zealand": 145.0
+  "dwellings_k": {
+    "Harju Urban": 235.0,
+    "Harju Rural": 88.0,
+    "Tartu": 76.0,
+    "Ida-Viru": 68.0,
+    "Parnu": 44.0,
+    "Laane-Viru": 31.0,
+    "Viljandi": 24.0,
+    "Saare": 18.0
   },
   "golden": {
-    "s1": {
-      "Copenhagen City": 53.51741790159822,
-      "Copenhagen Suburbs": 42.5840552140476,
-      "North Zealand": 30.884837980765507,
-      "East Jutland": 22.544277227933726,
-      "South Jutland": 5.93411771781494,
-      "North Jutland": 5.676819030764537,
-      "Funen": 14.602449961179488,
-      "West Zealand": 21.41993900156354
+    "c1": {
+      "Harju Urban": 4.348266,
+      "Harju Rural": 2.582026,
+      "Tartu": 10.24186,
+      "Ida-Viru": 4.287419,
+      "Parnu": 1.684592,
+      "Laane-Viru": 0.512213,
+      "Viljandi": 3.282886,
+      "Saare": 3.650658
     },
-    "s2": {
-      "Copenhagen City": 32.9881398072935,
-      "Copenhagen Suburbs": 26.448969438239033,
-      "North Zealand": 3.7484405179078073,
-      "East Jutland": 20.755531004081572,
-      "South Jutland": 2.611687135555864,
-      "North Jutland": 2.483999913052486,
-      "Funen": 11.243235113714256,
-      "West Zealand": 2.2731590048840373
+    "c2": {
+      "Harju Urban": 5.910901,
+      "Harju Rural": 5.480774,
+      "Tartu": 0.470601,
+      "Ida-Viru": 2.195461,
+      "Parnu": 5.216037,
+      "Laane-Viru": 4.940329,
+      "Viljandi": 0.569158,
+      "Saare": 2.574582
     },
-    "s3": {
-      "Copenhagen City": 17.09483613791585,
-      "Copenhagen Suburbs": 13.775461746299642,
-      "North Zealand": 4.720443160078907,
-      "East Jutland": 4.941800905392711,
-      "South Jutland": 13.971621836893647,
-      "North Jutland": 13.085436138476961,
-      "Funen": 3.3670730094584735,
-      "West Zealand": 3.2824747339506453
+    "c3": {
+      "Harju Urban": 3.2904,
+      "Harju Rural": 2.98892,
+      "Tartu": 1.0179,
+      "Ida-Viru": 1.66552,
+      "Parnu": 1.60148,
+      "Laane-Viru": 3.46862,
+      "Viljandi": 1.24364,
+      "Saare": 5.22504
     },
-    "provinces": {
-      "Copenhagen City": {
-        "raw_payroll_k": 220.0,
-        "phantom_overcov_k": 53.51741790159822,
-        "informal_selfemp_k": 32.9881398072935,
-        "nonpayroll_core_k": 17.09483613791585,
-        "official_employed_k": 216.56555804361113,
-        "net_gap_k": -3.4344419563888664,
-        "net_gap_pct": -1.5611099801767574,
-        "classification": "Within Tolerance",
-        "s1_band": [
-          50.83,
-          55.12
+    "counties": {
+      "Harju Urban": {
+        "dwellings_k": 235.0,
+        "c1_pct": 4.348266,
+        "c2_pct": 5.910901,
+        "c3_pct": 3.2904,
+        "total_error_pct": 13.549567,
+        "margin_vs_ceiling_pp": 3.549567,
+        "designation": "Mandatory Field Re-Enumeration",
+        "primary_driver": "Primary-Residence Misclassification (C2)",
+        "c1_band": [
+          4.17,
+          4.48
         ],
-        "s2_band": [
-          32.0,
-          33.98
+        "c2_band": [
+          5.73,
+          6.09
         ],
-        "s3_band": [
-          16.58,
-          17.74
+        "c3_band": [
+          3.19,
+          3.4
         ],
-        "gap_pct_band": [
-          -2.71,
-          0.16
-        ],
-        "official_band": [
-          214.03,
-          220.36
+        "total_band": [
+          13.29,
+          13.68
         ]
       },
-      "Copenhagen Suburbs": {
-        "raw_payroll_k": 180.0,
-        "phantom_overcov_k": 42.5840552140476,
-        "informal_selfemp_k": 26.448969438239033,
-        "nonpayroll_core_k": 13.775461746299642,
-        "official_employed_k": 177.64037597049108,
-        "net_gap_k": -2.3596240295089217,
-        "net_gap_pct": -1.3109022386160676,
-        "classification": "Within Tolerance",
-        "s1_band": [
-          40.24,
-          43.86
+      "Harju Rural": {
+        "dwellings_k": 88.0,
+        "c1_pct": 2.582026,
+        "c2_pct": 5.480774,
+        "c3_pct": 2.98892,
+        "total_error_pct": 11.051719,
+        "margin_vs_ceiling_pp": 1.051719,
+        "designation": "Mandatory Field Re-Enumeration",
+        "primary_driver": "Primary-Residence Misclassification (C2)",
+        "c1_band": [
+          2.35,
+          2.68
         ],
-        "s2_band": [
-          25.66,
-          27.24
+        "c2_band": [
+          5.32,
+          5.65
         ],
-        "s3_band": [
-          13.36,
-          14.19
+        "c3_band": [
+          2.78,
+          3.09
         ],
-        "gap_pct_band": [
-          -2.14,
-          0.41
-        ],
-        "official_band": [
-          176.14,
-          180.74
+        "total_band": [
+          10.66,
+          11.29
         ]
       },
-      "North Zealand": {
-        "raw_payroll_k": 140.0,
-        "phantom_overcov_k": 30.884837980765507,
-        "informal_selfemp_k": 3.7484405179078073,
-        "nonpayroll_core_k": 4.720443160078907,
-        "official_employed_k": 117.5840456972212,
-        "net_gap_k": -22.4159543027788,
-        "net_gap_pct": -16.011395930556287,
-        "classification": "Overstated",
-        "s1_band": [
-          28.8,
-          31.81
+      "Tartu": {
+        "dwellings_k": 76.0,
+        "c1_pct": 10.24186,
+        "c2_pct": 0.470601,
+        "c3_pct": 1.0179,
+        "total_error_pct": 11.73036,
+        "margin_vs_ceiling_pp": 1.73036,
+        "designation": "Mandatory Field Re-Enumeration",
+        "primary_driver": "Address-Frame Drift (C1)",
+        "c1_band": [
+          9.93,
+          10.55
         ],
-        "s2_band": [
-          3.64,
-          3.86
+        "c2_band": [
+          0.45,
+          0.48
         ],
-        "s3_band": [
-          4.58,
-          4.91
+        "c3_band": [
+          0.99,
+          1.05
         ],
-        "gap_pct_band": [
-          -16.65,
-          -14.35
-        ],
-        "official_band": [
-          116.7,
-          119.91
+        "total_band": [
+          11.57,
+          11.99
         ]
       },
-      "East Jutland": {
-        "raw_payroll_k": 170.0,
-        "phantom_overcov_k": 22.544277227933726,
-        "informal_selfemp_k": 20.755531004081572,
-        "nonpayroll_core_k": 4.941800905392711,
-        "official_employed_k": 173.15305468154057,
-        "net_gap_k": 3.153054681540567,
-        "net_gap_pct": 1.8547380479650395,
-        "classification": "Within Tolerance",
-        "s1_band": [
-          21.81,
-          23.4
+      "Ida-Viru": {
+        "dwellings_k": 68.0,
+        "c1_pct": 4.287419,
+        "c2_pct": 2.195461,
+        "c3_pct": 1.66552,
+        "total_error_pct": 8.1484,
+        "margin_vs_ceiling_pp": -1.8516,
+        "designation": "Direct Register Publication",
+        "primary_driver": "Address-Frame Drift (C1)",
+        "c1_band": [
+          4.16,
+          4.43
         ],
-        "s2_band": [
-          20.13,
-          21.78
+        "c2_band": [
+          2.13,
+          2.26
         ],
-        "s3_band": [
+        "c3_band": [
+          1.62,
+          1.77
+        ],
+        "total_band": [
+          8.05,
+          8.32
+        ]
+      },
+      "Parnu": {
+        "dwellings_k": 44.0,
+        "c1_pct": 1.684592,
+        "c2_pct": 5.216037,
+        "c3_pct": 1.60148,
+        "total_error_pct": 8.502109,
+        "margin_vs_ceiling_pp": -1.497891,
+        "designation": "Direct Register Publication",
+        "primary_driver": "Primary-Residence Misclassification (C2)",
+        "c1_band": [
+          1.63,
+          1.76
+        ],
+        "c2_band": [
+          5.06,
+          5.37
+        ],
+        "c3_band": [
+          1.45,
+          1.76
+        ],
+        "total_band": [
+          8.23,
+          8.76
+        ]
+      },
+      "Laane-Viru": {
+        "dwellings_k": 31.0,
+        "c1_pct": 0.512213,
+        "c2_pct": 4.940329,
+        "c3_pct": 3.46862,
+        "total_error_pct": 8.921162,
+        "margin_vs_ceiling_pp": -1.078838,
+        "designation": "Direct Register Publication",
+        "primary_driver": "Primary-Residence Misclassification (C2)",
+        "c1_band": [
+          0.34,
+          0.95
+        ],
+        "c2_band": [
           4.79,
-          5.1
+          5.09
         ],
-        "gap_pct_band": [
-          1.01,
-          2.93
+        "c3_band": [
+          3.36,
+          3.57
         ],
-        "official_band": [
-          171.71,
-          174.98
+        "total_band": [
+          8.67,
+          9.06
         ]
       },
-      "South Jutland": {
-        "raw_payroll_k": 120.0,
-        "phantom_overcov_k": 5.93411771781494,
-        "informal_selfemp_k": 2.611687135555864,
-        "nonpayroll_core_k": 13.971621836893647,
-        "official_employed_k": 130.64919125463456,
-        "net_gap_k": 10.649191254634559,
-        "net_gap_pct": 8.874326045528798,
-        "classification": "Understated",
-        "s1_band": [
-          5.69,
-          6.45
-        ],
-        "s2_band": [
-          2.53,
-          2.69
-        ],
-        "s3_band": [
-          13.55,
-          14.44
-        ],
-        "gap_pct_band": [
-          8.44,
-          9.52
-        ],
-        "official_band": [
-          130.12,
-          131.42
-        ]
-      },
-      "North Jutland": {
-        "raw_payroll_k": 110.0,
-        "phantom_overcov_k": 5.676819030764537,
-        "informal_selfemp_k": 2.483999913052486,
-        "nonpayroll_core_k": 13.085436138476961,
-        "official_employed_k": 119.89261702076492,
-        "net_gap_k": 9.892617020764916,
-        "net_gap_pct": 8.993288200695378,
-        "classification": "Understated",
-        "s1_band": [
-          5.24,
-          6.66
-        ],
-        "s2_band": [
-          2.36,
-          2.6
-        ],
-        "s3_band": [
-          12.69,
-          13.48
-        ],
-        "gap_pct_band": [
-          7.87,
-          9.71
-        ],
-        "official_band": [
-          118.66,
-          120.69
-        ]
-      },
-      "Funen": {
-        "raw_payroll_k": 115.0,
-        "phantom_overcov_k": 14.602449961179488,
-        "informal_selfemp_k": 11.243235113714256,
-        "nonpayroll_core_k": 3.3670730094584735,
-        "official_employed_k": 115.00785816199324,
-        "net_gap_k": 0.007858161993240742,
-        "net_gap_pct": 0.006833184341948471,
-        "classification": "Within Tolerance",
-        "s1_band": [
-          14.16,
-          16.09
-        ],
-        "s2_band": [
-          10.01,
-          12.5
-        ],
-        "s3_band": [
-          3.27,
-          3.47
-        ],
-        "gap_pct_band": [
-          -2.39,
-          1.36
-        ],
-        "official_band": [
-          112.26,
-          116.57
-        ]
-      },
-      "West Zealand": {
-        "raw_payroll_k": 95.0,
-        "phantom_overcov_k": 21.41993900156354,
-        "informal_selfemp_k": 2.2731590048840373,
-        "nonpayroll_core_k": 3.2824747339506453,
-        "official_employed_k": 79.13569473727115,
-        "net_gap_k": -15.864305262728848,
-        "net_gap_pct": -16.699268697609316,
-        "classification": "Overstated",
-        "s1_band": [
-          19.3,
-          22.06
-        ],
-        "s2_band": [
-          2.14,
-          2.41
-        ],
-        "s3_band": [
+      "Viljandi": {
+        "dwellings_k": 24.0,
+        "c1_pct": 3.282886,
+        "c2_pct": 0.569158,
+        "c3_pct": 1.24364,
+        "total_error_pct": 5.095684,
+        "margin_vs_ceiling_pp": -4.904316,
+        "designation": "Direct Register Publication",
+        "primary_driver": "Address-Frame Drift (C1)",
+        "c1_band": [
           3.18,
           3.38
         ],
-        "gap_pct_band": [
-          -17.46,
-          -14.24
+        "c2_band": [
+          0.54,
+          0.59
         ],
-        "official_band": [
-          78.41,
-          81.47
+        "c3_band": [
+          1.21,
+          1.28
+        ],
+        "total_band": [
+          4.99,
+          5.1
+        ]
+      },
+      "Saare": {
+        "dwellings_k": 18.0,
+        "c1_pct": 3.650658,
+        "c2_pct": 2.574582,
+        "c3_pct": 5.22504,
+        "total_error_pct": 11.450279,
+        "margin_vs_ceiling_pp": 1.450279,
+        "designation": "Mandatory Field Re-Enumeration",
+        "primary_driver": "Inter-County Duplicate Burden (C3)",
+        "c1_band": [
+          3.54,
+          3.76
+        ],
+        "c2_band": [
+          2.5,
+          2.65
+        ],
+        "c3_band": [
+          5.07,
+          5.38
+        ],
+        "total_band": [
+          11.26,
+          11.52
         ]
       }
     },
-    "bridge_rank": [
-      "Phantom Payroll Overcoverage",
-      "Informal Self-Employment Undercoverage",
-      "Non-Payroll Core Workers"
+    "reenumeration_counties": [
+      "Harju Urban",
+      "Harju Rural",
+      "Tartu",
+      "Saare"
     ],
-    "national": {
-      "raw_payroll_k": 1150.0,
-      "phantom_overcov_k": 197.16391403566757,
-      "informal_selfemp_k": 102.55316193472855,
-      "nonpayroll_core_k": 74.23914766846684,
-      "official_employed_k": 1129.6283955675278,
-      "net_gap_k": -20.371604432472154,
-      "net_gap_pct": -1.7714438636932308
-    }
+    "direct_publication_counties": [
+      "Ida-Viru",
+      "Parnu",
+      "Laane-Viru",
+      "Viljandi"
+    ],
+    "call_vec": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
   },
   "variants": {
     "s1": {
-      "S1_v01_tier_ds_em": {
-        "Copenhagen City": 53.51741790159822,
-        "Copenhagen Suburbs": 42.5840552140476,
-        "North Zealand": 30.884837980765507,
-        "East Jutland": 22.544277227933726,
-        "South Jutland": 5.93411771781494,
-        "North Jutland": 5.676819030764537,
-        "Funen": 14.602449961179488,
-        "West Zealand": 21.41993900156354
+      "S1_v01_nls_wls": {
+        "Harju Urban": 4.348266,
+        "Harju Rural": 2.582026,
+        "Tartu": 10.24186,
+        "Ida-Viru": 4.287419,
+        "Parnu": 1.684592,
+        "Laane-Viru": 0.512213,
+        "Viljandi": 3.282886,
+        "Saare": 3.650658
       },
-      "S1_v02_tier_lbfgs_mle": {
-        "Copenhagen City": 53.51585594663301,
-        "Copenhagen Suburbs": 42.58281184910653,
-        "North Zealand": 30.883061046788274,
-        "East Jutland": 22.5408015061127,
-        "South Jutland": 5.932421221560722,
-        "North Jutland": 5.674957737886996,
-        "Funen": 14.600954003101181,
-        "West Zealand": 21.41746970210374
+      "S1_v02_nls_unw": {
+        "Harju Urban": 4.34201,
+        "Harju Rural": 2.575979,
+        "Tartu": 10.263109,
+        "Ida-Viru": 4.285076,
+        "Parnu": 1.672529,
+        "Laane-Viru": 0.523986,
+        "Viljandi": 3.278493,
+        "Saare": 3.654671
       },
-      "S1_v03_hui_walter_mom": {
-        "Copenhagen City": 54.21346487342579,
-        "Copenhagen Suburbs": 43.40118227576229,
-        "North Zealand": 31.28828613079034,
-        "East Jutland": 22.76158186242808,
-        "South Jutland": 6.4498878147852405,
-        "North Jutland": 6.007772262325586,
-        "Funen": 14.816576773161026,
-        "West Zealand": 21.725975768914353
+      "S1_v03_spline_3k": {
+        "Harju Urban": 4.274681,
+        "Harju Rural": 2.592736,
+        "Tartu": 10.374089,
+        "Ida-Viru": 4.322342,
+        "Parnu": 1.704326,
+        "Laane-Viru": 0.550571,
+        "Viljandi": 3.263592,
+        "Saare": 3.613904
       },
-      "S1_v04_tier_ds_map1": {
-        "Copenhagen City": 54.19848827750126,
-        "Copenhagen Suburbs": 43.15158982162396,
-        "North Zealand": 31.293659912567687,
-        "East Jutland": 22.98344570652496,
-        "South Jutland": 6.180017586732494,
-        "North Jutland": 5.895954413480907,
-        "Funen": 14.889276020852959,
-        "West Zealand": 21.71798880974558
+      "S1_v04_spline_5k": {
+        "Harju Urban": 4.288707,
+        "Harju Rural": 2.575648,
+        "Tartu": 10.496037,
+        "Ida-Viru": 4.33345,
+        "Parnu": 1.675189,
+        "Laane-Viru": 0.603877,
+        "Viljandi": 3.263368,
+        "Saare": 3.620789
       },
-      "S1_v05_tier_ds_map2": {
-        "Copenhagen City": 54.8387265237514,
-        "Copenhagen Suburbs": 43.684905811039265,
-        "North Zealand": 31.679421857569057,
-        "East Jutland": 23.402218787404756,
-        "South Jutland": 6.418911288847921,
-        "North Jutland": 6.108898730895697,
-        "Funen": 15.162727441510034,
-        "West Zealand": 21.99908034141367
+      "S1_v05_poly4_wls": {
+        "Harju Urban": 4.260715,
+        "Harju Rural": 2.518845,
+        "Tartu": 10.200226,
+        "Ida-Viru": 4.342734,
+        "Parnu": 1.681669,
+        "Laane-Viru": 0.55306,
+        "Viljandi": 3.255639,
+        "Saare": 3.607727
       },
-      "S1_v06_posterior_expected": {
-        "Copenhagen City": 53.5174179016891,
-        "Copenhagen Suburbs": 42.58405521412358,
-        "North Zealand": 30.88483798081925,
-        "East Jutland": 22.544277227988644,
-        "South Jutland": 5.934117717838642,
-        "North Jutland": 5.676819030786493,
-        "Funen": 14.602449961214512,
-        "West Zealand": 21.419939001603346
+      "S1_v06_poly5_wls": {
+        "Harju Urban": 4.267435,
+        "Harju Rural": 2.593044,
+        "Tartu": 10.3392,
+        "Ida-Viru": 4.307243,
+        "Parnu": 1.683364,
+        "Laane-Viru": 0.581447,
+        "Viljandi": 3.243459,
+        "Saare": 3.597037
       },
-      "S1_v07_cell_independent_ds": {
-        "Copenhagen City": 50.82884371494503,
-        "Copenhagen Suburbs": 40.24108988896795,
-        "North Zealand": 28.804845000936034,
-        "East Jutland": 21.814777318939267,
-        "South Jutland": 6.1024726922419426,
-        "North Jutland": 6.658778032351149,
-        "Funen": 16.094127976568576,
-        "West Zealand": 19.302747042608974
+      "S1_v07_poly4_huber": {
+        "Harju Urban": 4.196621,
+        "Harju Rural": 2.465849,
+        "Tartu": 10.100378,
+        "Ida-Viru": 4.293302,
+        "Parnu": 1.64465,
+        "Laane-Viru": 0.548319,
+        "Viljandi": 3.203583,
+        "Saare": 3.556087
       },
-      "S1_v08_ds_alt_init": {
-        "Copenhagen City": 53.51741790156995,
-        "Copenhagen Suburbs": 42.584055214022484,
-        "North Zealand": 30.88483798074838,
-        "East Jutland": 22.544277227915558,
-        "South Jutland": 5.934117717807867,
-        "North Jutland": 5.676819030757159,
-        "Funen": 14.602449961167737,
-        "West Zealand": 21.419939001550933
+      "S1_v08_locquad_bw12": {
+        "Harju Urban": 4.213344,
+        "Harju Rural": 2.541543,
+        "Tartu": 10.45091,
+        "Ida-Viru": 4.244888,
+        "Parnu": 1.638717,
+        "Laane-Viru": 0.554456,
+        "Viljandi": 3.271764,
+        "Saare": 3.620885
       },
-      "S1_v09_ds_q1_q3": {
-        "Copenhagen City": 53.582014905243824,
-        "Copenhagen Suburbs": 41.91885799457153,
-        "North Zealand": 30.46248868276847,
-        "East Jutland": 23.034452845723813,
-        "South Jutland": 5.687007797998853,
-        "North Jutland": 5.243470392248828,
-        "Funen": 14.386682588647028,
-        "West Zealand": 20.990456771099602
+      "S1_v09_locquad_bw18": {
+        "Harju Urban": 4.167831,
+        "Harju Rural": 2.580538,
+        "Tartu": 10.496467,
+        "Ida-Viru": 4.28952,
+        "Parnu": 1.668332,
+        "Laane-Viru": 0.580062,
+        "Viljandi": 3.286007,
+        "Saare": 3.605145
       },
-      "S1_v10_ds_q2_q4": {
-        "Copenhagen City": 55.0926623904654,
-        "Copenhagen Suburbs": 43.25424071175283,
-        "North Zealand": 30.930590725480798,
-        "East Jutland": 22.24344492255451,
-        "South Jutland": 6.218113548266294,
-        "North Jutland": 5.806729708479368,
-        "Funen": 15.148194314817225,
-        "West Zealand": 21.943754445550347
+      "S1_v10_nls_2022_2026": {
+        "Harju Urban": 4.305189,
+        "Harju Rural": 2.549596,
+        "Tartu": 10.15966,
+        "Ida-Viru": 4.28505,
+        "Parnu": 1.676847,
+        "Laane-Viru": 0.476133,
+        "Viljandi": 3.261046,
+        "Saare": 3.667318
       },
-      "S1_v11_info_weighted_deconv": {
-        "Copenhagen City": 53.51562677400715,
-        "Copenhagen Suburbs": 42.589028922969625,
-        "North Zealand": 30.95860093332685,
-        "East Jutland": 22.569474700094183,
-        "South Jutland": 6.007692638367222,
-        "North Jutland": 5.622831081890825,
-        "Funen": 14.455009538637604,
-        "West Zealand": 21.464130811228447
+      "S1_v11_nls_2021_2025": {
+        "Harju Urban": 4.362489,
+        "Harju Rural": 2.577375,
+        "Tartu": 10.302075,
+        "Ida-Viru": 4.284639,
+        "Parnu": 1.685062,
+        "Laane-Viru": 0.506306,
+        "Viljandi": 3.27467,
+        "Saare": 3.655412
       },
-      "S1_v12_rogan_gladen_best_tier": {
-        "Copenhagen City": 53.28360499038429,
-        "Copenhagen Suburbs": 42.139990326569794,
-        "North Zealand": 31.02072087273627,
-        "East Jutland": 23.00888056907736,
-        "South Jutland": 6.021386008087404,
-        "North Jutland": 5.674838317093959,
-        "Funen": 14.461451823063642,
-        "West Zealand": 21.452533662951826
+      "S1_v12_fracpoly": {
+        "Harju Urban": 4.359835,
+        "Harju Rural": 2.664386,
+        "Tartu": 10.142403,
+        "Ida-Viru": 4.335241,
+        "Parnu": 1.744833,
+        "Laane-Viru": 0.343299,
+        "Viljandi": 3.269075,
+        "Saare": 3.608214
       }
     },
     "s2": {
-      "S2_v01_2sls_z1z2": {
-        "Copenhagen City": 32.9881398072935,
-        "Copenhagen Suburbs": 26.448969438239033,
-        "North Zealand": 3.7484405179078073,
-        "East Jutland": 20.755531004081572,
-        "South Jutland": 2.611687135555864,
-        "North Jutland": 2.483999913052486,
-        "Funen": 11.243235113714256,
-        "West Zealand": 2.2731590048840373
+      "S2_v01_add_wls": {
+        "Harju Urban": 5.910901,
+        "Harju Rural": 5.480774,
+        "Tartu": 0.470601,
+        "Ida-Viru": 2.195461,
+        "Parnu": 5.216037,
+        "Laane-Viru": 4.940329,
+        "Viljandi": 0.569158,
+        "Saare": 2.574582
       },
-      "S2_v02_2sls_z1z2_covs": {
-        "Copenhagen City": 32.97911259739404,
-        "Copenhagen Suburbs": 26.40953536168011,
-        "North Zealand": 3.777661719343571,
-        "East Jutland": 20.758760842426785,
-        "South Jutland": 2.615580975656187,
-        "North Jutland": 2.484774096189196,
-        "Funen": 11.261844510248663,
-        "West Zealand": 2.2501874648896725
+      "S2_v02_add_ols": {
+        "Harju Urban": 5.91547,
+        "Harju Rural": 5.482455,
+        "Tartu": 0.471469,
+        "Ida-Viru": 2.19736,
+        "Parnu": 5.212646,
+        "Laane-Viru": 4.938378,
+        "Viljandi": 0.56875,
+        "Saare": 2.574576
       },
-      "S2_v03_2sls_saturated_z": {
-        "Copenhagen City": 32.95818670874021,
-        "Copenhagen Suburbs": 26.4460936109841,
-        "North Zealand": 3.749376975908474,
-        "East Jutland": 20.798543470340842,
-        "South Jutland": 2.61233382706402,
-        "North Jutland": 2.4832570894966284,
-        "Funen": 11.437932075773265,
-        "West Zealand": 2.274254136924521
+      "S2_v03_add_huber": {
+        "Harju Urban": 5.834076,
+        "Harju Rural": 5.416888,
+        "Tartu": 0.450646,
+        "Ida-Viru": 2.140912,
+        "Parnu": 5.142119,
+        "Laane-Viru": 4.861408,
+        "Viljandi": 0.543681,
+        "Saare": 2.52562
       },
-      "S2_v04_2sls_sat_covs": {
-        "Copenhagen City": 32.951147431646895,
-        "Copenhagen Suburbs": 26.40566985110276,
-        "North Zealand": 3.7787236023707154,
-        "East Jutland": 20.806156983642204,
-        "South Jutland": 2.6160376734067654,
-        "North Jutland": 2.483878551952034,
-        "Funen": 11.457770267731082,
-        "West Zealand": 2.2514789511588775
+      "S2_v04_add_ridge": {
+        "Harju Urban": 5.910894,
+        "Harju Rural": 5.480783,
+        "Tartu": 0.470599,
+        "Ida-Viru": 2.195455,
+        "Parnu": 5.216026,
+        "Laane-Viru": 4.940319,
+        "Viljandi": 0.569155,
+        "Saare": 2.574576
       },
-      "S2_v05_wald_z1_only": {
-        "Copenhagen City": 32.976867879439794,
-        "Copenhagen Suburbs": 26.723588910479354,
-        "North Zealand": 3.689110587963293,
-        "East Jutland": 21.29411389993184,
-        "South Jutland": 2.6126992164924636,
-        "North Jutland": 2.3611824616655723,
-        "Funen": 12.4993788259205,
-        "West Zealand": 2.143378229392999
+      "S2_v05_add_per_cty": {
+        "Harju Urban": 5.899107,
+        "Harju Rural": 5.521583,
+        "Tartu": 0.470643,
+        "Ida-Viru": 2.19563,
+        "Parnu": 5.256896,
+        "Laane-Viru": 4.940722,
+        "Viljandi": 0.56958,
+        "Saare": 2.572314
       },
-      "S2_v06_wald_z2_only": {
-        "Copenhagen City": 32.997598801155874,
-        "Copenhagen Suburbs": 26.160952640809484,
-        "North Zealand": 3.8047779712954766,
-        "East Jutland": 20.19022114325999,
-        "South Jutland": 2.6106098395420334,
-        "North Jutland": 2.5996083791108395,
-        "Funen": 10.00564818619022,
-        "West Zealand": 2.4099444718336476
+      "S2_v06_add_per_cty_unw": {
+        "Harju Urban": 5.90448,
+        "Harju Rural": 5.519857,
+        "Tartu": 0.471526,
+        "Ida-Viru": 2.197486,
+        "Parnu": 5.253431,
+        "Laane-Viru": 4.938665,
+        "Viljandi": 0.569053,
+        "Saare": 2.572105
       },
-      "S2_v07_wald_z1_or_z2": {
-        "Copenhagen City": 33.450070050700376,
-        "Copenhagen Suburbs": 26.483952192385495,
-        "North Zealand": 3.7330240651776085,
-        "East Jutland": 20.40985194472195,
-        "South Jutland": 2.664093559313434,
-        "North Jutland": 2.452611537277033,
-        "Funen": 10.450610203696796,
-        "West Zealand": 2.2211970855658842
+      "S2_v07_add_2022_2025": {
+        "Harju Urban": 5.921184,
+        "Harju Rural": 5.434073,
+        "Tartu": 0.470949,
+        "Ida-Viru": 2.192187,
+        "Parnu": 5.202351,
+        "Laane-Viru": 4.928973,
+        "Viljandi": 0.571274,
+        "Saare": 2.583442
       },
-      "S2_v08_wald_z1_plus_z2": {
-        "Copenhagen City": 32.98767984355997,
-        "Copenhagen Suburbs": 26.44560966147807,
-        "North Zealand": 3.7476908644437583,
-        "East Jutland": 20.7487808131287,
-        "South Jutland": 2.6116709041251887,
-        "North Jutland": 2.482224594691596,
-        "Funen": 11.247984713895768,
-        "West Zealand": 2.2749285002649664
+      "S2_v08_add_2024_2026": {
+        "Harju Urban": 5.893354,
+        "Harju Rural": 5.492207,
+        "Tartu": 0.480291,
+        "Ida-Viru": 2.204988,
+        "Parnu": 5.242106,
+        "Laane-Viru": 4.953406,
+        "Viljandi": 0.564782,
+        "Saare": 2.577528
       },
-      "S2_v09_liml_z1z2": {
-        "Copenhagen City": 32.98813741333174,
-        "Copenhagen Suburbs": 26.447449009692704,
-        "North Zealand": 3.7482562320269426,
-        "East Jutland": 20.75051382277173,
-        "South Jutland": 2.6116870443196825,
-        "North Jutland": 2.482858129306407,
-        "Funen": 11.200288017905944,
-        "West Zealand": 2.271161439232415
+      "S2_v09_add_2026_only": {
+        "Harju Urban": 5.838863,
+        "Harju Rural": 5.533141,
+        "Tartu": 0.469435,
+        "Ida-Viru": 2.209689,
+        "Parnu": 5.231646,
+        "Laane-Viru": 4.983366,
+        "Viljandi": 0.561006,
+        "Saare": 2.536614
       },
-      "S2_v10_liml_z1z2_covs": {
-        "Copenhagen City": 32.979103622232984,
-        "Copenhagen Suburbs": 26.407639907336385,
-        "North Zealand": 3.7775249510256446,
-        "East Jutland": 20.754680501943948,
-        "South Jutland": 2.615580779280018,
-        "North Jutland": 2.483729406383284,
-        "Funen": 11.2198268390604,
-        "West Zealand": 2.2483791159941964
+      "S2_v10_id_binomial_irls": {
+        "Harju Urban": 5.920739,
+        "Harju Rural": 5.469272,
+        "Tartu": 0.471237,
+        "Ida-Viru": 2.19894,
+        "Parnu": 5.209671,
+        "Laane-Viru": 4.934993,
+        "Viljandi": 0.569994,
+        "Saare": 2.584195
       },
-      "S2_v11_gmm_2step_iv": {
-        "Copenhagen City": 32.92057191821661,
-        "Copenhagen Suburbs": 26.40563741176256,
-        "North Zealand": 3.778238283158779,
-        "East Jutland": 20.788829097110757,
-        "South Jutland": 2.6126097512000053,
-        "North Jutland": 2.4851937871761147,
-        "Funen": 11.493314751150708,
-        "West Zealand": 2.2599523110247586
+      "S2_v11_add_quad_excess": {
+        "Harju Urban": 5.910791,
+        "Harju Rural": 5.481669,
+        "Tartu": 0.470601,
+        "Ida-Viru": 2.195455,
+        "Parnu": 5.215761,
+        "Laane-Viru": 4.940315,
+        "Viljandi": 0.569153,
+        "Saare": 2.574565
       },
-      "S2_v12_2026_only_2sls": {
-        "Copenhagen City": 32.06609537405141,
-        "Copenhagen Suburbs": 26.909223714698516,
-        "North Zealand": 3.657700221099412,
-        "East Jutland": 21.69661972863337,
-        "South Jutland": 2.600578827696545,
-        "North Jutland": 2.522065891631599,
-        "Funen": 12.29962863343636,
-        "West Zealand": 2.1622417101054032
+      "S2_v12_add_muni_fe": {
+        "Harju Urban": 5.906225,
+        "Harju Rural": 5.479755,
+        "Tartu": 0.471678,
+        "Ida-Viru": 2.195488,
+        "Parnu": 5.217744,
+        "Laane-Viru": 4.938357,
+        "Viljandi": 0.569485,
+        "Saare": 2.576746
       }
     },
     "s3": {
-      "S3_v01_census_ipf_hw": {
-        "Copenhagen City": 17.09483613791585,
-        "Copenhagen Suburbs": 13.775461746299642,
-        "North Zealand": 4.720443160078907,
-        "East Jutland": 4.941800905392711,
-        "South Jutland": 13.971621836893647,
-        "North Jutland": 13.085436138476961,
-        "Funen": 3.3670730094584735,
-        "West Zealand": 3.2824747339506453
+      "S3_v01_med_qmad_z45": {
+        "Harju Urban": 3.2904,
+        "Harju Rural": 2.98892,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.60148,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.22504
       },
-      "S3_v02_census_ipf_unw": {
-        "Copenhagen City": 17.078163268383182,
-        "Copenhagen Suburbs": 13.778590477801448,
-        "North Zealand": 4.71834663874962,
-        "East Jutland": 4.942961716230721,
-        "South Jutland": 13.973843006751975,
-        "North Jutland": 13.093326170204477,
-        "Funen": 3.367607360349194,
-        "West Zealand": 3.2823450746219134
+      "S3_v02_med_qmad_z40": {
+        "Harju Urban": 3.28536,
+        "Harju Rural": 2.77824,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.76866,
+        "Parnu": 1.76032,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.17878
       },
-      "S3_v03_census_ipf_median": {
-        "Copenhagen City": 17.071981461873776,
-        "Copenhagen Suburbs": 13.729516584829778,
-        "North Zealand": 4.724359184893255,
-        "East Jutland": 4.922376124413821,
-        "South Jutland": 14.003880317719128,
-        "North Jutland": 13.078161555422888,
-        "Funen": 3.369141509013692,
-        "West Zealand": 3.282428623398186
+      "S3_v03_med_qmad_z50": {
+        "Harju Urban": 3.2904,
+        "Harju Rural": 2.98892,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.60148,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.22504
       },
-      "S3_v04_census_ipf_trim10": {
-        "Copenhagen City": 17.067869124275017,
-        "Copenhagen Suburbs": 13.772983415343877,
-        "North Zealand": 4.718075356024281,
-        "East Jutland": 4.932659455665254,
-        "South Jutland": 13.986768907862388,
-        "North Jutland": 13.089216354706782,
-        "Funen": 3.3678660968480587,
-        "West Zealand": 3.2817233376780335
+      "S3_v04_med_qmad_z55": {
+        "Harju Urban": 3.2904,
+        "Harju Rural": 3.0915,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.45046,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.27348
       },
-      "S3_v05_census_ipf_25_26_rate": {
-        "Copenhagen City": 17.0771510878883,
-        "Copenhagen Suburbs": 13.759365725010841,
-        "North Zealand": 4.743285705051758,
-        "East Jutland": 4.928291771568418,
-        "South Jutland": 14.056641425787667,
-        "North Jutland": 13.085208572008147,
-        "Funen": 3.345139556169352,
-        "West Zealand": 3.303115914355779
+      "S3_v05_med_qmad_lb4": {
+        "Harju Urban": 3.2904,
+        "Harju Rural": 2.98892,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.60148,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.22504
       },
-      "S3_v06_census_ipf_eb_rate": {
-        "Copenhagen City": 17.076521894909906,
-        "Copenhagen Suburbs": 13.809853891900222,
-        "North Zealand": 4.722814321352965,
-        "East Jutland": 4.937672458619692,
-        "South Jutland": 13.975953994286366,
-        "North Jutland": 13.069896229144925,
-        "Funen": 3.370659055681622,
-        "West Zealand": 3.277539508867983
+      "S3_v06_med_qmad_lb3": {
+        "Harju Urban": 3.2904,
+        "Harju Rural": 2.98892,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.55304,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.27348
       },
-      "S3_v07_census_chi2_hw": {
-        "Copenhagen City": 17.07257878280167,
-        "Copenhagen Suburbs": 13.775461746188192,
-        "North Zealand": 4.720443167168142,
-        "East Jutland": 4.941800904168328,
-        "South Jutland": 13.971621839147566,
-        "North Jutland": 13.082315950097806,
-        "Funen": 3.36707301284675,
-        "West Zealand": 3.28247473753383
+      "S3_v07_med_qsd_z45": {
+        "Harju Urban": 3.2904,
+        "Harju Rural": 2.98892,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.60148,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.22504
       },
-      "S3_v08_census_chi2_unw": {
-        "Copenhagen City": 17.055829804141766,
-        "Copenhagen Suburbs": 13.77859047766383,
-        "North Zealand": 4.718346645860537,
-        "East Jutland": 4.94296171499882,
-        "South Jutland": 13.973843009004943,
-        "North Jutland": 13.090095647107699,
-        "Funen": 3.367607363717939,
-        "West Zealand": 3.282345078239242
+      "S3_v08_med_qiqr_z45": {
+        "Harju Urban": 3.28536,
+        "Harju Rural": 2.88138,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.76032,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.17878
       },
-      "S3_v09_census_hellinger_hw": {
-        "Copenhagen City": 17.094836129881138,
-        "Copenhagen Suburbs": 13.775461749962492,
-        "North Zealand": 4.720443168191511,
-        "East Jutland": 4.941800906481214,
-        "South Jutland": 13.971621844984934,
-        "North Jutland": 13.085436133780824,
-        "Funen": 3.3670730157021187,
-        "West Zealand": 3.282474733900667
+      "S3_v09_med_fmad_z45": {
+        "Harju Urban": 3.2904,
+        "Harju Rural": 2.98892,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.60148,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.22504
       },
-      "S3_v10_nat_census_seed_ipf": {
-        "Copenhagen City": 17.233978404549006,
-        "Copenhagen Suburbs": 13.66360721325347,
-        "North Zealand": 4.768025911396819,
-        "East Jutland": 4.955392390676156,
-        "South Jutland": 14.037985607184982,
-        "North Jutland": 12.952641987771466,
-        "Funen": 3.3540999093825326,
-        "West Zealand": 3.268690801045337
+      "S3_v10_trim_qmad_z45": {
+        "Harju Urban": 3.39794,
+        "Harju Rural": 2.88138,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.55304,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.27348
       },
-      "S3_v11_indep_margins_cell_rate": {
-        "Copenhagen City": 17.738000407566126,
-        "Copenhagen Suburbs": 14.07215002900765,
-        "North Zealand": 4.906994185013106,
-        "East Jutland": 5.100745920306708,
-        "South Jutland": 14.444616378980898,
-        "North Jutland": 13.329905327498865,
-        "Funen": 3.452608199548595,
-        "West Zealand": 3.3638955365694034
+      "S3_v11_huber_qmad_z45": {
+        "Harju Urban": 3.39794,
+        "Harju Rural": 2.88138,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.55304,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.27348
       },
-      "S3_v12_two_step_25_26_ipf": {
-        "Copenhagen City": 17.094836137915774,
-        "Copenhagen Suburbs": 13.775461746299666,
-        "North Zealand": 4.720443160078903,
-        "East Jutland": 4.941800905392888,
-        "South Jutland": 13.971621836893625,
-        "North Jutland": 13.085436138476965,
-        "Funen": 3.3670730094584953,
-        "West Zealand": 3.282474733950964
+      "S3_v12_pca1_qmad_z45": {
+        "Harju Urban": 3.2904,
+        "Harju Rural": 3.0915,
+        "Tartu": 1.0179,
+        "Ida-Viru": 1.66552,
+        "Parnu": 1.45046,
+        "Laane-Viru": 3.46862,
+        "Viljandi": 1.24364,
+        "Saare": 5.27348
       }
     }
   },
   "rivals": {
     "s1": {
-      "majority_vote": {
-        "Copenhagen City": 26.152499999999996,
-        "Copenhagen Suburbs": 20.7135,
-        "North Zealand": 15.1935,
-        "East Jutland": 10.56125,
-        "South Jutland": 3.0569999999999995,
-        "North Jutland": 3.0084999999999997,
-        "Funen": 7.406,
-        "West Zealand": 9.986875
+      "mean_only": {
+        "Harju Urban": 3.896007,
+        "Harju Rural": 3.859517,
+        "Tartu": 5.411107,
+        "Ida-Viru": 3.946469,
+        "Parnu": 4.003161,
+        "Laane-Viru": 3.966755,
+        "Viljandi": 3.834047,
+        "Saare": 4.468326
       },
-      "any_flag": {
-        "Copenhagen City": 67.61149999999999,
-        "Copenhagen Suburbs": 54.967499999999994,
-        "North Zealand": 40.026,
-        "East Jutland": 36.38849999999999,
-        "South Jutland": 17.34,
-        "North Jutland": 15.905999999999997,
-        "Funen": 23.767625,
-        "West Zealand": 28.397875
+      "linear_ols_unpooled": {
+        "Harju Urban": 4.011545,
+        "Harju Rural": 2.97132,
+        "Tartu": 7.878982,
+        "Ida-Viru": 3.746913,
+        "Parnu": 2.901006,
+        "Laane-Viru": 2.642328,
+        "Viljandi": 3.309636,
+        "Saare": 3.778844
       },
-      "unanimous_3": {
-        "Copenhagen City": 4.3999999999999995,
-        "Copenhagen Suburbs": 3.501,
-        "North Zealand": 2.6109999999999998,
-        "East Jutland": 1.6532499999999999,
-        "South Jutland": 0.504,
-        "North Jutland": 0.42625,
-        "Funen": 1.049375,
-        "West Zealand": 1.5793750000000002
+      "linear_ols_pooled_floor": {
+        "Harju Urban": 4.06084,
+        "Harju Rural": 2.966715,
+        "Tartu": 7.804573,
+        "Ida-Viru": 3.711927,
+        "Parnu": 2.874859,
+        "Laane-Viru": 2.774373,
+        "Viljandi": 3.301953,
+        "Saare": 3.718963
       },
-      "mean_of_3_screens": {
-        "Copenhagen City": 32.721333333333334,
-        "Copenhagen Suburbs": 26.393999999999995,
-        "North Zealand": 19.276833333333332,
-        "East Jutland": 16.201,
-        "South Jutland": 6.966999999999999,
-        "North Jutland": 6.446916666666665,
-        "Funen": 10.740999999999998,
-        "West Zealand": 13.321375
+      "gbdt_no_canvass": {
+        "Harju Urban": 3.848046,
+        "Harju Rural": 3.597368,
+        "Tartu": 7.092517,
+        "Ida-Viru": 3.785735,
+        "Parnu": 3.967069,
+        "Laane-Viru": 4.544461,
+        "Viljandi": 3.767876,
+        "Saare": 4.108945
       },
-      "single_tax_screen": {
-        "Copenhagen City": 32.22449999999999,
-        "Copenhagen Suburbs": 24.9345,
-        "North Zealand": 18.5465,
-        "East Jutland": 15.453,
-        "South Jutland": 6.579,
-        "North Jutland": 5.98675,
-        "Funen": 9.838249999999999,
-        "West Zealand": 13.257249999999997
-      },
-      "single_social_screen": {
-        "Copenhagen City": 32.180499999999995,
-        "Copenhagen Suburbs": 27.8415,
-        "North Zealand": 19.729499999999998,
-        "East Jutland": 16.32425,
-        "South Jutland": 7.358999999999999,
-        "North Jutland": 6.25075,
-        "Funen": 11.132,
-        "West Zealand": 13.720375
-      },
-      "single_muni_screen": {
-        "Copenhagen City": 33.75899999999999,
-        "Copenhagen Suburbs": 26.406,
-        "North Zealand": 19.554499999999997,
-        "East Jutland": 16.825750000000003,
-        "South Jutland": 6.962999999999999,
-        "North Jutland": 7.103249999999999,
-        "Funen": 11.252749999999999,
-        "West Zealand": 12.986500000000001
-      },
-      "pooled_dawid_skene_no_tier": {
-        "Copenhagen City": 68.56990148164329,
-        "Copenhagen Suburbs": 55.23206510433336,
-        "North Zealand": 39.415509316003075,
-        "East Jutland": 28.96033193832308,
-        "South Jutland": 8.005459815299751,
-        "North Jutland": 7.666926891893183,
-        "Funen": 19.017657575216347,
-        "West Zealand": 27.854908015302478
-      },
-      "one_fact_symmetric_ds": {
-        "Copenhagen City": 68.1135771740011,
-        "Copenhagen Suburbs": 54.98890736178476,
-        "North Zealand": 39.16757645079458,
-        "East Jutland": 28.8574387133542,
-        "South Jutland": 7.970291739931751,
-        "North Jutland": 7.653132872301062,
-        "Funen": 18.959342811865156,
-        "West Zealand": 27.763419316053238
-      },
-      "over_any_flag": {
-        "Copenhagen City": 67.61149999999999,
-        "Copenhagen Suburbs": 54.967499999999994,
-        "North Zealand": 40.026,
-        "East Jutland": 36.38849999999999,
-        "South Jutland": 17.34,
-        "North Jutland": 15.905999999999997,
-        "Funen": 23.767625,
-        "West Zealand": 28.397875
+      "over_wrong_curve": {
+        "Harju Urban": 7.609466,
+        "Harju Rural": 4.518545,
+        "Tartu": 17.923255,
+        "Ida-Viru": 7.502984,
+        "Parnu": 2.948036,
+        "Laane-Viru": 0.896372,
+        "Viljandi": 5.745051,
+        "Saare": 6.388651
       }
     },
     "s2": {
-      "raw_mean_y": {
-        "Copenhagen City": 20.402132868333332,
-        "Copenhagen Suburbs": 15.261750666666668,
-        "North Zealand": 2.631817395,
-        "East Jutland": 17.205534173333334,
-        "South Jutland": 1.9212268083333335,
-        "North Jutland": 1.7740795466666668,
-        "Funen": 11.362534856666667,
-        "West Zealand": 1.7962591058333335
+      "hist_mean_only": {
+        "Harju Urban": 4.833459,
+        "Harju Rural": 0.616411,
+        "Tartu": 0.480828,
+        "Ida-Viru": 2.240571,
+        "Parnu": 3.391327,
+        "Laane-Viru": 4.840497,
+        "Viljandi": 0.58777,
+        "Saare": 2.407505
       },
-      "diary_only_d1": {
-        "Copenhagen City": 37.65710284810127,
-        "Copenhagen Suburbs": 28.955302452316072,
-        "North Zealand": 4.50434289040546,
-        "East Jutland": 39.38896530561331,
-        "South Jutland": 3.2510370880452344,
-        "North Jutland": 2.975436153846154,
-        "Funen": 26.17675006128487,
-        "West Zealand": 2.980010212514758
+      "smooth_v_no_cap": {
+        "Harju Urban": 4.879078,
+        "Harju Rural": 0.617548,
+        "Tartu": 0.468352,
+        "Ida-Viru": 2.273485,
+        "Parnu": 3.382225,
+        "Laane-Viru": 4.81939,
+        "Viljandi": 0.588568,
+        "Saare": 2.41727
       },
-      "ols_d_plus_covs": {
-        "Copenhagen City": 37.66592268058576,
-        "Copenhagen Suburbs": 28.957032335196484,
-        "North Zealand": 4.518050769410427,
-        "East Jutland": 39.40052776847578,
-        "South Jutland": 3.2493224558167015,
-        "North Jutland": 2.9766839796579134,
-        "Funen": 26.19729520332005,
-        "West Zealand": 2.975788030697938
+      "gbdt_no_cap": {
+        "Harju Urban": 4.907985,
+        "Harju Rural": 0.60632,
+        "Tartu": 0.480658,
+        "Ida-Viru": 2.319154,
+        "Parnu": 3.403078,
+        "Laane-Viru": 4.797253,
+        "Viljandi": 0.603795,
+        "Saare": 2.441715
       },
-      "itt_unscaled": {
-        "Copenhagen City": 24.352927383443486,
-        "Copenhagen Suburbs": 18.730523272631398,
-        "North Zealand": 3.029529061571883,
-        "East Jutland": 18.041766754169636,
-        "South Jutland": 2.210161609810806,
-        "North Jutland": 2.0457414967978016,
-        "Funen": 11.159244566259312,
-        "West Zealand": 1.9483623871029838
+      "poisson_loglink_crossing": {
+        "Harju Urban": 6.103867,
+        "Harju Rural": 3.86553,
+        "Tartu": 0.474744,
+        "Ida-Viru": 2.199235,
+        "Parnu": 6.093149,
+        "Laane-Viru": 4.946661,
+        "Viljandi": 0.577343,
+        "Saare": 2.552295
       },
-      "gbdt_t_learner": {
-        "Copenhagen City": 37.35134959316091,
-        "Copenhagen Suburbs": 28.821897237936764,
-        "North Zealand": 4.613295733673446,
-        "East Jutland": 39.11161398431377,
-        "South Jutland": 3.301344526971407,
-        "North Jutland": 3.1013178866044413,
-        "Funen": 26.005345512183723,
-        "West Zealand": 3.0459030416592747
+      "log_ols_crossing": {
+        "Harju Urban": 10.844458,
+        "Harju Rural": 3.021284,
+        "Tartu": 0.345448,
+        "Ida-Viru": 2.76136,
+        "Parnu": 11.666297,
+        "Laane-Viru": 8.084573,
+        "Viljandi": 0.437236,
+        "Saare": 3.268176
       },
-      "one_fact_pooled_iv": {
-        "Copenhagen City": 24.557879186138113,
-        "Copenhagen Suburbs": 18.731479679551445,
-        "North Zealand": 5.328760595443497,
-        "East Jutland": 21.277384041441543,
-        "South Jutland": 4.344596388093184,
-        "North Jutland": 4.041953488705398,
-        "Funen": 14.523052460930154,
-        "West Zealand": 3.825125249881628
-      },
-      "over_double_scale_iv": {
-        "Copenhagen City": 9.008644390095402,
-        "Copenhagen Suburbs": 5.47986307858241,
-        "North Zealand": 1.6771666772104812,
-        "East Jutland": 14.24308897382159,
-        "South Jutland": 1.33343424826875,
-        "North Jutland": 1.1662710138020955,
-        "Funen": 11.461021160700026,
-        "West Zealand": 1.3826425411753076
+      "over_double_jump": {
+        "Harju Urban": 10.086504,
+        "Harju Rural": 11.333078,
+        "Tartu": 0.480448,
+        "Ida-Viru": 3.054434,
+        "Parnu": 7.630972,
+        "Laane-Viru": 7.832886,
+        "Viljandi": 0.586924,
+        "Saare": 4.005919
       }
     },
     "s3": {
-      "raw_subreg_sum": {
-        "Copenhagen City": 2.9319490000000004,
-        "Copenhagen Suburbs": 2.320581,
-        "North Zealand": 0.802934,
-        "East Jutland": 0.8431759999999999,
-        "South Jutland": 2.418857,
-        "North Jutland": 2.2360240000000005,
-        "Funen": 0.5290090000000001,
-        "West Zealand": 0.567115
+      "alert_log_primary": {
+        "Harju Urban": 4.07158,
+        "Harju Rural": 3.0915,
+        "Tartu": 1.0179,
+        "Ida-Viru": 5.19876,
+        "Parnu": 1.45046,
+        "Laane-Viru": 2.68744,
+        "Viljandi": 1.24364,
+        "Saare": 1.74024
       },
-      "prov_pooled_ratio": {
-        "Copenhagen City": 6.029848764155653,
-        "Copenhagen Suburbs": 4.788961759240292,
-        "North Zealand": 1.648578750230984,
-        "East Jutland": 1.7348781481730557,
-        "South Jutland": 4.994697499477205,
-        "North Jutland": 4.67304408444964,
-        "Funen": 1.1106402794140429,
-        "West Zealand": 1.1815353470263519
+      "peak_residual_unstd": {
+        "Harju Urban": 4.07158,
+        "Harju Rural": 3.0915,
+        "Tartu": 1.0179,
+        "Ida-Viru": 5.19876,
+        "Parnu": 1.45046,
+        "Laane-Viru": 2.68744,
+        "Viljandi": 1.24364,
+        "Saare": 1.74024
       },
-      "one_way_sector": {
-        "Copenhagen City": 6.027886052877189,
-        "Copenhagen Suburbs": 4.787195048117834,
-        "North Zealand": 1.6474044264620546,
-        "East Jutland": 1.7358164714958493,
-        "South Jutland": 4.998109214184016,
-        "North Jutland": 4.674805348784076,
-        "Funen": 1.111289681324972,
-        "West Zealand": 1.1799715922986456
+      "raw_threshold_15_no_z": {
+        "Harju Urban": 4.07158,
+        "Harju Rural": 3.0915,
+        "Tartu": 1.0179,
+        "Ida-Viru": 5.19876,
+        "Parnu": 1.45046,
+        "Laane-Viru": 2.68744,
+        "Viljandi": 1.24364,
+        "Saare": 1.74024
       },
-      "one_way_age": {
-        "Copenhagen City": 6.065099442029693,
-        "Copenhagen Suburbs": 4.819411372910981,
-        "North Zealand": 1.6574846790315454,
-        "East Jutland": 1.7398157235978746,
-        "South Jutland": 5.024287101012463,
-        "North Jutland": 4.687533388033678,
-        "Funen": 1.1156550027095309,
-        "West Zealand": 1.1847545321992508
-      },
-      "subreg_seeded_ipf": {
-        "Copenhagen City": 6.280101983944837,
-        "Copenhagen Suburbs": 5.010819077660989,
-        "North Zealand": 1.7006638746485143,
-        "East Jutland": 1.7968756911101735,
-        "South Jutland": 5.3390165066906405,
-        "North Jutland": 4.800091649900622,
-        "Funen": 1.1799019184337864,
-        "West Zealand": 1.2075270707176085
-      },
-      "one_fact_ipf_pooled_rate": {
-        "Copenhagen City": 6.02984892495162,
-        "Copenhagen Suburbs": 4.788961602225158,
-        "North Zealand": 1.6485785932234842,
-        "East Jutland": 1.734878148173056,
-        "South Jutland": 4.994697337311707,
-        "North Jutland": 4.67304425016043,
-        "Funen": 1.110640129327539,
-        "West Zealand": 1.1815353470263519
-      },
-      "over_high_cell_rate": {
-        "Copenhagen City": 32.43432006978241,
-        "Copenhagen Suburbs": 25.973822098458665,
-        "North Zealand": 9.090051354376078,
-        "East Jutland": 9.351890376633817,
-        "South Jutland": 26.44921322478723,
-        "North Jutland": 24.423077567049013,
-        "Funen": 6.3566698285046295,
-        "West Zealand": 6.154945960300742
+      "over_low_z_18": {
+        "Harju Urban": 3.79606,
+        "Harju Rural": 1.4681,
+        "Tartu": 2.94574,
+        "Ida-Viru": 1.30526,
+        "Parnu": 4.3199,
+        "Laane-Viru": 1.21954,
+        "Viljandi": 2.61662,
+        "Saare": 2.8303
       }
     }
   },
   "diagnostics": {
     "s1": {
-      "se_gold": {
-        "Small": [
-          0.30391,
-          0.31261,
-          0.869357
-        ],
-        "Medium": [
-          0.283904,
-          0.926036,
-          0.31111
-        ],
-        "Large": [
-          0.915504,
-          0.288531,
-          0.293108
-        ]
+      "q26_county": {
+        "Harju Urban": 0.5502,
+        "Harju Rural": 0.1002,
+        "Tartu": 0.9851,
+        "Ida-Viru": 0.4202,
+        "Parnu": 0.0521,
+        "Laane-Viru": 0.01,
+        "Viljandi": 0.2498,
+        "Saare": 0.2998
       },
-      "sp_gold": {
-        "Small": [
-          0.974573,
-          0.973195,
-          0.943558
-        ],
-        "Medium": [
-          0.971095,
-          0.946247,
-          0.969385
-        ],
-        "Large": [
-          0.962733,
-          0.97257,
-          0.971016
-        ]
+      "muni_vs_cty_max_diff_pp": 1e-05,
+      "lin_b0": {
+        "Harju Urban": 2.698,
+        "Harju Rural": 2.752,
+        "Tartu": 2.822,
+        "Ida-Viru": 2.783,
+        "Parnu": 2.774,
+        "Laane-Viru": 2.615,
+        "Viljandi": 2.755,
+        "Saare": 2.807
       },
-      "pi_gold": {
-        "Copenhagen City": {
-          "Small": 0.286964,
-          "Medium": 0.216285,
-          "Large": 0.232778
+      "b0_pool": 2.748,
+      "chi2_per_df": 1.057,
+      "q2_tstats": {
+        "Harju Urban": -14.3,
+        "Harju Rural": -16.3,
+        "Tartu": 24.8,
+        "Ida-Viru": -17.8,
+        "Parnu": -17.7,
+        "Laane-Viru": -17.0,
+        "Viljandi": 10.5,
+        "Saare": 14.9
+      },
+      "q2_min_abs_t": 10.5,
+      "rmse_2026_nl": 1.697,
+      "rmse_2026_lin": 1.806,
+      "extra_valid": {
+        "poly3_wls": {
+          "Harju Urban": 4.4016,
+          "Harju Rural": 2.4252,
+          "Tartu": 10.155,
+          "Ida-Viru": 4.4141,
+          "Parnu": 1.7425,
+          "Laane-Viru": 0.899,
+          "Viljandi": 3.2514,
+          "Saare": 3.6191
         },
-        "Copenhagen Suburbs": {
-          "Small": 0.277015,
-          "Medium": 0.232034,
-          "Large": 0.206462
-        },
-        "North Zealand": {
-          "Small": 0.265741,
-          "Medium": 0.201721,
-          "Large": 0.200804
-        },
-        "East Jutland": {
-          "Small": 0.155532,
-          "Medium": 0.121865,
-          "Large": 0.123717
-        },
-        "South Jutland": {
-          "Small": 0.053432,
-          "Medium": 0.047225,
-          "Large": 0.048265
-        },
-        "North Jutland": {
-          "Small": 0.060147,
-          "Medium": 0.047997,
-          "Large": 0.047898
-        },
-        "Funen": {
-          "Small": 0.146705,
-          "Medium": 0.125659,
-          "Large": 0.111387
-        },
-        "West Zealand": {
-          "Small": 0.25396,
-          "Medium": 0.216081,
-          "Large": 0.210448
+        "logit_poly4": {
+          "Harju Urban": 4.1978,
+          "Harju Rural": 2.3542,
+          "Tartu": 10.2094,
+          "Ida-Viru": 4.3851,
+          "Parnu": 1.6589,
+          "Laane-Viru": 0.93,
+          "Viljandi": 3.2553,
+          "Saare": 3.6059
         }
-      },
-      "pi_pooled_ds": {
-        "Copenhagen City": 0.311681,
-        "Copenhagen Suburbs": 0.306845,
-        "North Zealand": 0.281539,
-        "East Jutland": 0.170355,
-        "South Jutland": 0.066712,
-        "North Jutland": 0.069699,
-        "Funen": 0.165371,
-        "West Zealand": 0.29321
-      },
-      "se_pooled_ds": [
-        0.3907,
-        0.404584,
-        0.424157
-      ],
-      "sp_pooled_ds": [
-        0.971349,
-        0.966633,
-        0.964254
-      ],
-      "n_q4": 12155,
-      "ll_tier_q4": -11147.894,
-      "ll_pool_q4": -11831.995,
-      "delta_ll_vs_pool_ds": 684.1,
-      "delta_ll_vs_sym_ds": 682.103,
-      "delta_ll_vs_indep": 873.501
+      }
     },
     "s2": {
-      "delta_2sls": {
-        "Copenhagen City": 0.073506,
-        "Copenhagen Suburbs": 0.078255,
-        "North Zealand": 0.010049,
-        "East Jutland": 0.02116,
-        "South Jutland": 0.006915,
-        "North Jutland": 0.007598,
-        "Funen": -0.000916,
-        "West Zealand": 0.005705
+      "delta0_pp": 3.1,
+      "delta1_pp_per_10k": 0.314,
+      "county_base_pct": {
+        "Harju Urban": 2.28,
+        "Harju Rural": 0.392,
+        "Tartu": 0.462,
+        "Ida-Viru": 1.449,
+        "Parnu": 3.116,
+        "Laane-Viru": 2.425,
+        "Viljandi": 0.554,
+        "Saare": 1.33
       },
-      "delta_ols": {
-        "Copenhagen City": 0.100826,
-        "Copenhagen Suburbs": 0.095799,
-        "North Zealand": 0.016975,
-        "East Jutland": 0.132297,
-        "South Jutland": 0.013301,
-        "North Jutland": 0.01287,
-        "Funen": 0.113922,
-        "West Zealand": 0.01411
+      "roll_cross_share_pct": {
+        "Harju Urban": 81.5,
+        "Harju Rural": 97.5,
+        "Tartu": 0.3,
+        "Ida-Viru": 20.6,
+        "Parnu": 53.2,
+        "Laane-Viru": 63.9,
+        "Viljandi": 0.5,
+        "Saare": 33.9
       },
-      "delta_pooled_iv": 0.024271,
-      "mean_y_obs": {
-        "Copenhagen City": 0.065813,
-        "Copenhagen Suburbs": 0.061047,
-        "North Zealand": 0.013852,
-        "East Jutland": 0.061448,
-        "South Jutland": 0.011301,
-        "North Jutland": 0.011088,
-        "Funen": 0.052849,
-        "West Zealand": 0.012388
+      "county_jumps": {
+        "Harju Urban": {
+          "below_cap_pct": 2.32,
+          "above_cap_pct": 5.64,
+          "add_jump_pp": 3.32,
+          "log_ratio": 0.89
+        },
+        "Harju Rural": {
+          "below_cap_pct": 0.39,
+          "above_cap_pct": 3.8,
+          "add_jump_pp": 3.4,
+          "log_ratio": 2.26
+        },
+        "Tartu": {
+          "below_cap_pct": 0.53,
+          "above_cap_pct": 3.4,
+          "add_jump_pp": 2.87,
+          "log_ratio": 1.86
+        },
+        "Ida-Viru": {
+          "below_cap_pct": 1.48,
+          "above_cap_pct": 4.77,
+          "add_jump_pp": 3.29,
+          "log_ratio": 1.17
+        },
+        "Parnu": {
+          "below_cap_pct": 3.16,
+          "above_cap_pct": 6.36,
+          "add_jump_pp": 3.19,
+          "log_ratio": 0.7
+        },
+        "Laane-Viru": {
+          "below_cap_pct": 2.39,
+          "above_cap_pct": 5.81,
+          "add_jump_pp": 3.41,
+          "log_ratio": 0.89
+        },
+        "Viljandi": {
+          "below_cap_pct": 0.56,
+          "above_cap_pct": 3.77,
+          "add_jump_pp": 3.22,
+          "log_ratio": 1.92
+        },
+        "Saare": {
+          "below_cap_pct": 1.33,
+          "above_cap_pct": 4.6,
+          "add_jump_pp": 3.26,
+          "log_ratio": 1.24
+        }
       },
-      "mean_d_obs": {
-        "Copenhagen City": 0.447667,
-        "Copenhagen Suburbs": 0.428167,
-        "North Zealand": 0.415167,
-        "East Jutland": 0.400833,
-        "South Jutland": 0.412667,
-        "North Jutland": 0.416,
-        "Funen": 0.394333,
-        "West Zealand": 0.4235
-      },
-      "compliance_11_vs_00": {
-        "Copenhagen City": 0.466944,
-        "Copenhagen Suburbs": 0.480347,
-        "North Zealand": 0.556409,
-        "East Jutland": 0.41819,
-        "South Jutland": 0.580715,
-        "North Jutland": 0.59995,
-        "Funen": 0.390558,
-        "West Zealand": 0.539917
-      },
-      "compliance_min_prov": "Funen",
-      "compliance_min_val": 0.3906,
-      "compliance_max_prov": "North Jutland",
-      "compliance_max_val": 0.6,
-      "s2_2026_only_covs": {
-        "Copenhagen City": 32.1007,
-        "Copenhagen Suburbs": 26.8222,
-        "North Zealand": 3.6699,
-        "East Jutland": 21.7797,
-        "South Jutland": 2.5968,
-        "North Jutland": 2.5273,
-        "Funen": 12.3357,
-        "West Zealand": 2.1398
-      },
-      "first_stage_F": {
-        "Copenhagen City": 379.26,
-        "Copenhagen Suburbs": 402.13,
-        "North Zealand": 575.37,
-        "East Jutland": 301.77,
-        "South Jutland": 628.7,
-        "North Jutland": 674.46,
-        "Funen": 262.36,
-        "West Zealand": 533.61
-      },
-      "first_stage_F_min": 262.36,
-      "rmse_rf_jump_iv": 0.004304,
-      "rmse_rf_jump_ols": 0.031748,
-      "rmse_rf_jump_gbdt": 0.031335,
-      "f2_ratio_vs_ols": 7.375,
-      "f2_ratio_vs_gbdt": 7.28
+      "rmse_26_add_pp": 1.277,
+      "rmse_26_pois_pp": 1.897,
+      "rmse_26_lols_pp": 3.661,
+      "rmse_26_add_log": 0.9394,
+      "rmse_26_lols_log": 1.0883,
+      "add_jump_min": 2.87,
+      "add_jump_max": 3.41,
+      "log_ratio_min": 0.7,
+      "log_ratio_max": 2.26,
+      "log_ratio_collapse_x": 3.23,
+      "smooth_v_all_years": {
+        "Harju Urban": 5.0665,
+        "Harju Rural": 1.6033,
+        "Tartu": 0.476,
+        "Ida-Viru": 2.2569,
+        "Parnu": 3.7581,
+        "Laane-Viru": 4.8576,
+        "Viljandi": 0.5777,
+        "Saare": 2.4315
+      }
     },
     "s3": {
-      "W_ipf": [
-        [
-          [
-            2.4213426869629107,
-            2.6887665969988017,
-            2.575015205789166,
-            2.3524887779188006
-          ],
-          [
-            1.9404861993911124,
-            2.4664454006584595,
-            2.0874121986225167,
-            2.0332884287314323
-          ],
-          [
-            2.4790692006232065,
-            2.641941217057019,
-            2.7875936912443193,
-            2.1302411587779875
-          ],
-          [
-            1.9518699130227712,
-            2.7183517852857175,
-            2.1555659043439968,
-            2.0701226345717796
-          ]
-        ],
-        [
-          [
-            1.9250149360768387,
-            2.12031479357441,
-            2.3527143606101175,
-            1.8877426380734932
-          ],
-          [
-            1.6416172794940176,
-            1.917711559649234,
-            1.7486319102821783,
-            1.615827023565135
-          ],
-          [
-            1.900781441884611,
-            2.3047882546077205,
-            2.414345707795211,
-            1.873089317253287
-          ],
-          [
-            1.5387773425445332,
-            2.0192313921686336,
-            1.7464720213124931,
-            1.4929400211080845
-          ]
-        ],
-        [
-          [
-            0.7556003531884621,
-            0.779602140750481,
-            0.7696250164360091,
-            0.5982322131431433
-          ],
-          [
-            0.5151694969573415,
-            0.6686894458450167,
-            0.5808858286108093,
-            0.5654800066606424
-          ],
-          [
-            0.6858772570915393,
-            0.7101455792973485,
-            0.7792433029575291,
-            0.6195885944769168
-          ],
-          [
-            0.5968328927626572,
-            0.7066538341071543,
-            0.6033378519956527,
-            0.5650351857192977
-          ]
-        ],
-        [
-          [
-            0.677916141798824,
-            0.7811291228685726,
-            0.7518995342903367,
-            0.6247312010459721
-          ],
-          [
-            0.5965261360487376,
-            0.7743321089608795,
-            0.5762282165382958,
-            0.6185775384442556
-          ],
-          [
-            0.6834293723663432,
-            0.8075893453718619,
-            0.7900673083180585,
-            0.622907973949188
-          ],
-          [
-            0.5590413497860954,
-            0.7032764227986857,
-            0.6351809408533088,
-            0.5971672865605848
-          ]
-        ],
-        [
-          [
-            2.131587200949763,
-            2.294663198161717,
-            2.3605507177521443,
-            1.9260956002501173
-          ],
-          [
-            1.526135064796339,
-            2.1006061176748436,
-            1.6076198520326181,
-            1.7142617398915647
-          ],
-          [
-            1.8891357251929168,
-            2.220256793142679,
-            2.152146167754639,
-            1.89897604895799
-          ],
-          [
-            1.5884670090609803,
-            2.072665891020762,
-            1.7601272624605984,
-            1.556705610900329
-          ]
-        ],
-        [
-          [
-            1.847259506104819,
-            2.13440617817115,
-            2.079902685231177,
-            1.7220449065075116
-          ],
-          [
-            1.400763651851258,
-            1.720168552799799,
-            1.697382034283703,
-            1.4790109843746455
-          ],
-          [
-            1.8460678665134849,
-            1.9101808662060402,
-            2.036033547767278,
-            1.6487669833801923
-          ],
-          [
-            1.50693597553044,
-            1.9549784028230115,
-            1.759482732717843,
-            1.4566151257376503
-          ]
-        ],
-        [
-          [
-            0.4932281367236168,
-            0.5292992939303667,
-            0.527521805009094,
-            0.46899149149358105
-          ],
-          [
-            0.37171260048693994,
-            0.4696301304927534,
-            0.39615591518085275,
-            0.4099871312062408
-          ],
-          [
-            0.45097276416525767,
-            0.5279946991078088,
-            0.5667601910645224,
-            0.46951007333298844
-          ],
-          [
-            0.38403149862418584,
-            0.46984187646907105,
-            0.44812808874553073,
-            0.4162343039671895
-          ]
-        ],
-        [
-          [
-            0.4732250620449031,
-            0.5120539255279857,
-            0.5482178819846093,
-            0.4255401303982564
-          ],
-          [
-            0.3664887543009579,
-            0.5003889932969852,
-            0.3778947626267358,
-            0.3462024898284926
-          ],
-          [
-            0.4338148248584928,
-            0.509473553424881,
-            0.4826280239730666,
-            0.394380597737736
-          ],
-          [
-            0.3954823587956462,
-            0.4884585277501479,
-            0.46378633141558834,
-            0.381963782035515
-          ]
-        ]
-      ],
-      "Rhw26": [
-        [
-          [
-            0.07738893939792578,
-            0.8617195488241306,
-            0.07939870663283563,
-            0.8550883511090884
-          ],
-          [
-            0.8630009998155678,
-            0.07159168920639926,
-            0.8682298769516361,
-            0.08611203979048992
-          ],
-          [
-            0.07795082688226339,
-            0.8655532692092964,
-            0.07476138810246324,
-            0.8617298703909493
-          ],
-          [
-            0.875914009142832,
-            0.09941071423837755,
-            0.8396963104843951,
-            0.1071334902430966
-          ]
-        ],
-        [
-          [
-            0.08389296269396164,
-            0.8514969623550628,
-            0.07688391878910741,
-            0.8418863931078686
-          ],
-          [
-            0.8722970867440394,
-            0.06571300684893709,
-            0.838818283049545,
-            0.0652215665432687
-          ],
-          [
-            0.0658099887261954,
-            0.851635274706038,
-            0.0777289775410026,
-            0.8367363832018098
-          ],
-          [
-            0.8684396187834073,
-            0.070550146304355,
-            0.834160414946696,
-            0.08687579509236845
-          ]
-        ],
-        [
-          [
-            0.07389797995305601,
-            0.8522457188128467,
-            0.07984987340701874,
-            0.8345788597722155
-          ],
-          [
-            0.8647154880040194,
-            0.09656924131505629,
-            0.8660537394749875,
-            0.08559183767745887
-          ],
-          [
-            0.0551509860401735,
-            0.826541332596074,
-            0.0915975543589767,
-            0.8783078357949247
-          ],
-          [
-            0.851013332232633,
-            0.08212868314317251,
-            0.8750780191508473,
-            0.07727545969636378
-          ]
-        ],
-        [
-          [
-            0.07916913777979806,
-            0.8558601933662114,
-            0.07377494671959055,
-            0.8458987581038284
-          ],
-          [
-            0.8825428599102444,
-            0.07208266266374887,
-            0.8656793559288342,
-            0.09497004057285649
-          ],
-          [
-            0.08199379960103284,
-            0.8689842070834503,
-            0.09559466393794158,
-            0.856248107259863
-          ],
-          [
-            0.8659945821760451,
-            0.08407305975893833,
-            0.8374040731995276,
-            0.0903365050987403
-          ]
-        ],
-        [
-          [
-            0.10278980053216752,
-            0.8594803229708531,
-            0.07862420206328077,
-            0.8527332281936187
-          ],
-          [
-            0.8246856120615816,
-            0.07790434133976706,
-            0.8636731953512062,
-            0.08998768509388529
-          ],
-          [
-            0.08501710115946694,
-            0.8577053283907052,
-            0.07724057377587044,
-            0.8327237739108566
-          ],
-          [
-            0.8569481069395004,
-            0.08454667157010042,
-            0.859085772183469,
-            0.08109838200560669
-          ]
-        ],
-        [
-          [
-            0.10679443503169345,
-            0.8649243495550287,
-            0.07624496953747577,
-            0.866447364952845
-          ],
-          [
-            0.8749445131153925,
-            0.07064662341923636,
-            0.8558145826227082,
-            0.09291432158576586
-          ],
-          [
-            0.07720478619812912,
-            0.841011881569018,
-            0.08443060133604212,
-            0.8532471202961388
-          ],
-          [
-            0.8521475601501448,
-            0.07172895313087388,
-            0.8767275152489523,
-            0.10954786584653371
-          ]
-        ],
-        [
-          [
-            0.0805218502851734,
-            0.853088442805772,
-            0.08035292769565716,
-            0.8533820756886006
-          ],
-          [
-            0.859564596716631,
-            0.07442071368888707,
-            0.8521813140048871,
-            0.0836973295320796
-          ],
-          [
-            0.07279715769104697,
-            0.8636552800416162,
-            0.0772025603999358,
-            0.8573434906583821
-          ],
-          [
-            0.8701502215497677,
-            0.07364057057388651,
-            0.8498496993987977,
-            0.053097445622242806
-          ]
-        ],
-        [
-          [
-            0.10558410448577137,
-            0.8473747792956045,
-            0.07633377849453375,
-            0.8580307219023467
-          ],
-          [
-            0.8468344072823974,
-            0.09146353406653672,
-            0.867278870311011,
-            0.09199593129944124
-          ],
-          [
-            0.07935837315754721,
-            0.8787956712739737,
-            0.06783502600941294,
-            0.8702031952846286
-          ],
-          [
-            0.8657385779687937,
-            0.0990115537326068,
-            0.8641710136033548,
-            0.06886426188291837
-          ]
-        ]
-      ],
-      "H26": [
-        [
-          [
-            2.052438,
-            0.25036800000000003,
-            2.165665,
-            0.252685
-          ],
-          [
-            0.20603800000000003,
-            2.061175,
-            0.192851,
-            1.70493
-          ],
-          [
-            2.0576689999999997,
-            0.313455,
-            2.3594800000000005,
-            0.179077
-          ],
-          [
-            0.18243800000000002,
-            2.2634179999999997,
-            0.230762,
-            1.761522
-          ]
-        ],
-        [
-          [
-            1.632926,
-            0.21957800000000002,
-            1.999781,
-            0.20127299999999998
-          ],
-          [
-            0.131571,
-            1.63091,
-            0.191281,
-            1.36415
-          ],
-          [
-            1.625893,
-            0.26848700000000003,
-            2.020482,
-            0.18121000000000004
-          ],
-          [
-            0.16725399999999999,
-            1.669465,
-            0.222872,
-            1.2522130000000002
-          ]
-        ],
-        [
-          [
-            0.6318170000000001,
-            0.065636,
-            0.638661,
-            0.061286
-          ],
-          [
-            0.055727000000000006,
-            0.5645689999999999,
-            0.064608,
-            0.47623700000000013
-          ],
-          [
-            0.573861,
-            0.07234000000000002,
-            0.6579870000000001,
-            0.071837
-          ],
-          [
-            0.048454000000000004,
-            0.5961619999999999,
-            0.065689,
-            0.46911400000000003
-          ]
-        ],
-        [
-          [
-            0.5631740000000001,
-            0.07684900000000001,
-            0.631095,
-            0.060311000000000003
-          ],
-          [
-            0.061945999999999994,
-            0.663516,
-            0.050305,
-            0.521038
-          ],
-          [
-            0.5789949999999999,
-            0.08560799999999999,
-            0.6645349999999999,
-            0.072646
-          ],
-          [
-            0.058325999999999996,
-            0.596279,
-            0.054208000000000006,
-            0.5101260000000001
-          ]
-        ],
-        [
-          [
-            1.789662,
-            0.23395300000000002,
-            1.970551,
-            0.206075
-          ],
-          [
-            0.13192299999999998,
-            1.744139,
-            0.172776,
-            1.417794
-          ],
-          [
-            1.559251,
-            0.23010699999999998,
-            1.828728,
-            0.182919
-          ],
-          [
-            0.145241,
-            1.783784,
-            0.205288,
-            1.313787
-          ]
-        ],
-        [
-          [
-            1.541644,
-            0.188102,
-            1.742633,
-            0.189693
-          ],
-          [
-            0.14643099999999998,
-            1.4080219999999999,
-            0.170038,
-            1.252089
-          ],
-          [
-            1.576366,
-            0.20275100000000001,
-            1.70803,
-            0.145067
-          ],
-          [
-            0.13000799999999998,
-            1.6253129999999998,
-            0.226409,
-            1.240937
-          ]
-        ],
-        [
-          [
-            0.409926,
-            0.04393799999999999,
-            0.43635,
-            0.043494000000000005
-          ],
-          [
-            0.033624,
-            0.392552,
-            0.036423,
-            0.344097
-          ],
-          [
-            0.37828399999999995,
-            0.05767,
-            0.473676,
-            0.046993999999999994
-          ],
-          [
-            0.037011999999999996,
-            0.398476,
-            0.03991999999999999,
-            0.3522579999999999
-          ]
-        ],
-        [
-          [
-            0.402428,
-            0.053805000000000006,
-            0.45451700000000006,
-            0.048109
-          ],
-          [
-            0.039108000000000004,
-            0.408436,
-            0.034629,
-            0.291002
-          ],
-          [
-            0.35740399999999994,
-            0.04666500000000001,
-            0.4037,
-            0.032235
-          ],
-          [
-            0.042812,
-            0.419345,
-            0.058662000000000006,
-            0.31501100000000004
-          ]
-        ]
-      ],
-      "C26": [
-        [
-          [
-            0.15883599999999998,
-            0.21574699999999997,
-            0.171951,
-            0.216068
-          ],
-          [
-            0.17781099999999997,
-            0.147563,
-            0.16743899999999998,
-            0.146815
-          ],
-          [
-            0.160397,
-            0.271312,
-            0.176398,
-            0.154316
-          ],
-          [
-            0.1598,
-            0.225008,
-            0.19376999999999997,
-            0.188718
-          ]
-        ],
-        [
-          [
-            0.136991,
-            0.18697,
-            0.15375100000000003,
-            0.16944900000000002
-          ],
-          [
-            0.114769,
-            0.10717199999999999,
-            0.16045,
-            0.088972
-          ],
-          [
-            0.10700000000000001,
-            0.22865300000000002,
-            0.15705,
-            0.15162499999999998
-          ],
-          [
-            0.14525,
-            0.117781,
-            0.18591100000000002,
-            0.108787
-          ]
-        ],
-        [
-          [
-            0.046689999999999995,
-            0.05593800000000001,
-            0.050997,
-            0.051148
-          ],
-          [
-            0.048187999999999995,
-            0.05452,
-            0.055954,
-            0.04076199999999999
-          ],
-          [
-            0.031649000000000004,
-            0.059792000000000005,
-            0.060270000000000004,
-            0.063095
-          ],
-          [
-            0.041235,
-            0.048962,
-            0.057483000000000006,
-            0.036251
-          ]
-        ],
-        [
-          [
-            0.044586,
-            0.065772,
-            0.046558999999999996,
-            0.051017
-          ],
-          [
-            0.054669999999999996,
-            0.047827999999999996,
-            0.043548,
-            0.049483
-          ],
-          [
-            0.047474,
-            0.074392,
-            0.063526,
-            0.06220300000000001
-          ],
-          [
-            0.05051,
-            0.050130999999999995,
-            0.045394,
-            0.046083000000000006
-          ]
-        ],
-        [
-          [
-            0.18395899999999998,
-            0.201078,
-            0.154933,
-            0.175727
-          ],
-          [
-            0.10879500000000002,
-            0.135876,
-            0.14922200000000002,
-            0.127584
-          ],
-          [
-            0.132563,
-            0.19736399999999998,
-            0.141252,
-            0.15232099999999998
-          ],
-          [
-            0.12446399999999999,
-            0.150813,
-            0.17636,
-            0.106546
-          ]
-        ],
-        [
-          [
-            0.164639,
-            0.162694,
-            0.132867,
-            0.16435900000000003
-          ],
-          [
-            0.128119,
-            0.099472,
-            0.14552100000000004,
-            0.116337
-          ],
-          [
-            0.121703,
-            0.17051599999999997,
-            0.14421,
-            0.12377799999999997
-          ],
-          [
-            0.11078600000000001,
-            0.11658199999999999,
-            0.19849900000000004,
-            0.135942
-          ]
-        ],
-        [
-          [
-            0.033007999999999996,
-            0.037483,
-            0.035062,
-            0.037117
-          ],
-          [
-            0.028902,
-            0.029213999999999997,
-            0.031039,
-            0.028799999999999996
-          ],
-          [
-            0.027538000000000007,
-            0.049807000000000004,
-            0.03656899999999999,
-            0.040290000000000006
-          ],
-          [
-            0.032206,
-            0.029344000000000002,
-            0.033926,
-            0.018704000000000002
-          ]
-        ],
-        [
-          [
-            0.04249,
-            0.045593,
-            0.034695000000000004,
-            0.041278999999999996
-          ],
-          [
-            0.033118,
-            0.037356999999999994,
-            0.030033,
-            0.026771
-          ],
-          [
-            0.028362999999999996,
-            0.041009,
-            0.027385,
-            0.028051000000000003
-          ],
-          [
-            0.037064,
-            0.04152,
-            0.050694,
-            0.021693
-          ]
-        ]
-      ],
-      "T_tot_2026": {
-        "Copenhagen City": 37.5,
-        "Copenhagen Suburbs": 30.5,
-        "North Zealand": 10.5,
-        "East Jutland": 10.8,
-        "South Jutland": 30.8,
-        "North Jutland": 28.2,
-        "Funen": 7.4,
-        "West Zealand": 7.1
+      "synoptic_wave_sd_10k": 13.52,
+      "quiet_days_count": 337,
+      "quiet_mad_est": {
+        "Harju Urban": 2.37,
+        "Harju Rural": 2.68,
+        "Tartu": 2.69,
+        "Ida-Viru": 2.87,
+        "Parnu": 0.85,
+        "Laane-Viru": 0.82,
+        "Viljandi": 0.86,
+        "Saare": 0.85
       },
-      "sec_cov_1way_range": [
-        0.4615,
-        0.5054
-      ],
-      "age_cov_1way_range": [
-        0.4365,
-        0.5367
-      ],
-      "even_cell_cov_mean": 0.8398,
-      "odd_cell_cov_mean": 0.101,
-      "even_core_rate_mean": 0.0816,
-      "odd_core_rate_mean": 0.8572,
-      "max_cell_cov_census_ipf": 0.8606,
-      "rmse_25to26_cell_2d": 0.007262,
-      "rmse_25to26_cell_1way_sector": 0.110736,
-      "rmse_25to26_cell_1way_age": 0.109688,
-      "lodds_dev_census_ipf": 0.0,
-      "lodds_dev_subreg_ipf": 4.238267,
-      "f3_ratio_vs_1way_sector": 15.249,
-      "f3_ratio_vs_subreg_ipf": 43.383
+      "full_mad_c3": {
+        "Harju Urban": 3.29,
+        "Harju Rural": 2.99,
+        "Tartu": 1.02,
+        "Ida-Viru": 1.67,
+        "Parnu": 1.6,
+        "Laane-Viru": 3.47,
+        "Viljandi": 1.24,
+        "Saare": 5.23
+      },
+      "ccf_saare_to_idaviru_lag3": 0.521,
+      "ccf_idaviru_to_saare_lag3": 0.019,
+      "ccf_asym": 0.503,
+      "alert_peak_match_pct": 100.0,
+      "cascades_saare_to_idaviru": 71,
+      "cascades_laaneviru_to_harjuurban": 16
     }
   },
   "cartesian": {
     "total_combos": 1728,
-    "flips_prov": 0,
-    "flips_bridge": 0,
-    "min_prov_margin_pp": 2.0691,
-    "min_br_gap12_k": 85.5474,
-    "min_br_gap23_k": 24.3704,
-    "prov_gap_range_pct": {
-      "Copenhagen City": [
-        -2.714,
-        0.1633
+    "flips": 0,
+    "min_margin_pp": 0.661,
+    "county_total_range_pct": {
+      "Harju Urban": [
+        13.29,
+        13.68
       ],
-      "Copenhagen Suburbs": [
-        -2.1446,
-        0.4113
+      "Harju Rural": [
+        10.66,
+        11.29
       ],
-      "North Zealand": [
-        -16.6455,
-        -14.3522
+      "Tartu": [
+        11.57,
+        11.99
       ],
-      "East Jutland": [
-        1.0061,
-        2.9309
+      "Ida-Viru": [
+        8.05,
+        8.32
       ],
-      "South Jutland": [
-        8.4353,
-        9.5181
+      "Parnu": [
+        8.23,
+        8.76
       ],
-      "North Jutland": [
-        7.8682,
-        9.7146
+      "Laane-Viru": [
+        8.67,
+        9.06
       ],
-      "Funen": [
-        -2.3855,
-        1.3611
-      ],
-      "West Zealand": [
-        -17.46,
-        -14.241
-      ]
-    }
-  },
-  "bands": {
-    "s1": {
-      "Copenhagen City": [
-        50.83,
-        55.12
-      ],
-      "Copenhagen Suburbs": [
-        40.24,
-        43.86
-      ],
-      "North Zealand": [
-        28.8,
-        31.81
-      ],
-      "East Jutland": [
-        21.81,
-        23.4
-      ],
-      "South Jutland": [
-        5.69,
-        6.45
-      ],
-      "North Jutland": [
-        5.24,
-        6.66
-      ],
-      "Funen": [
-        14.16,
-        16.09
-      ],
-      "West Zealand": [
-        19.3,
-        22.06
-      ]
-    },
-    "s2": {
-      "Copenhagen City": [
-        32.0,
-        33.98
-      ],
-      "Copenhagen Suburbs": [
-        25.66,
-        27.24
-      ],
-      "North Zealand": [
-        3.64,
-        3.86
-      ],
-      "East Jutland": [
-        20.13,
-        21.78
-      ],
-      "South Jutland": [
-        2.53,
-        2.69
-      ],
-      "North Jutland": [
-        2.36,
-        2.6
-      ],
-      "Funen": [
-        10.01,
-        12.5
-      ],
-      "West Zealand": [
-        2.14,
-        2.41
-      ]
-    },
-    "s3": {
-      "Copenhagen City": [
-        16.58,
-        17.74
-      ],
-      "Copenhagen Suburbs": [
-        13.36,
-        14.19
-      ],
-      "North Zealand": [
-        4.58,
-        4.91
-      ],
-      "East Jutland": [
-        4.79,
+      "Viljandi": [
+        4.99,
         5.1
       ],
-      "South Jutland": [
-        13.55,
-        14.44
+      "Saare": [
+        11.26,
+        11.52
+      ]
+    },
+    "attacks_stumped": 25,
+    "attacks_total": 25
+  },
+  "bands": {
+    "c1": {
+      "Harju Urban": [
+        4.17,
+        4.48
       ],
-      "North Jutland": [
-        12.69,
-        13.48
+      "Harju Rural": [
+        2.35,
+        2.68
       ],
-      "Funen": [
-        3.27,
-        3.47
+      "Tartu": [
+        9.93,
+        10.55
       ],
-      "West Zealand": [
+      "Ida-Viru": [
+        4.16,
+        4.43
+      ],
+      "Parnu": [
+        1.63,
+        1.76
+      ],
+      "Laane-Viru": [
+        0.34,
+        0.95
+      ],
+      "Viljandi": [
         3.18,
         3.38
+      ],
+      "Saare": [
+        3.54,
+        3.76
       ]
     },
-    "official": {
-      "Copenhagen City": [
-        214.03,
-        220.36
+    "c2": {
+      "Harju Urban": [
+        5.73,
+        6.09
       ],
-      "Copenhagen Suburbs": [
-        176.14,
-        180.74
+      "Harju Rural": [
+        5.32,
+        5.65
       ],
-      "North Zealand": [
-        116.7,
-        119.91
+      "Tartu": [
+        0.45,
+        0.48
       ],
-      "East Jutland": [
-        171.71,
-        174.98
+      "Ida-Viru": [
+        2.13,
+        2.26
       ],
-      "South Jutland": [
-        130.12,
-        131.42
+      "Parnu": [
+        5.06,
+        5.37
       ],
-      "North Jutland": [
-        118.66,
-        120.69
+      "Laane-Viru": [
+        4.79,
+        5.09
       ],
-      "Funen": [
-        112.26,
-        116.57
+      "Viljandi": [
+        0.54,
+        0.59
       ],
-      "West Zealand": [
-        78.41,
-        81.47
+      "Saare": [
+        2.5,
+        2.65
       ]
     },
-    "gap_pct": {
-      "Copenhagen City": [
-        -2.71,
-        0.16
+    "c3": {
+      "Harju Urban": [
+        3.19,
+        3.4
       ],
-      "Copenhagen Suburbs": [
-        -2.14,
-        0.41
+      "Harju Rural": [
+        2.78,
+        3.09
       ],
-      "North Zealand": [
-        -16.65,
-        -14.35
+      "Tartu": [
+        0.99,
+        1.05
       ],
-      "East Jutland": [
-        1.01,
-        2.93
+      "Ida-Viru": [
+        1.62,
+        1.77
       ],
-      "South Jutland": [
-        8.44,
-        9.52
+      "Parnu": [
+        1.45,
+        1.76
       ],
-      "North Jutland": [
-        7.87,
-        9.71
+      "Laane-Viru": [
+        3.36,
+        3.57
       ],
-      "Funen": [
-        -2.39,
-        1.36
+      "Viljandi": [
+        1.21,
+        1.28
       ],
-      "West Zealand": [
-        -17.46,
-        -14.24
+      "Saare": [
+        5.07,
+        5.38
+      ]
+    },
+    "total": {
+      "Harju Urban": [
+        13.29,
+        13.68
+      ],
+      "Harju Rural": [
+        10.66,
+        11.29
+      ],
+      "Tartu": [
+        11.57,
+        11.99
+      ],
+      "Ida-Viru": [
+        8.05,
+        8.32
+      ],
+      "Parnu": [
+        8.23,
+        8.76
+      ],
+      "Laane-Viru": [
+        8.67,
+        9.06
+      ],
+      "Viljandi": [
+        4.99,
+        5.1
+      ],
+      "Saare": [
+        11.26,
+        11.52
       ]
     }
   },
   "route_summaries": {
     "golden": {
-      "name": "Golden (Tier-DS + 2SLS + Census-IPF)",
-      "s1_total_k": 197.16,
-      "s2_total_k": 102.55,
-      "s3_total_k": 74.24,
-      "official_total_k": 1129.63,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+      "name": "Golden (Nonlinear Canvass + Additive Crossing + Synoptic Quiet-MAD)",
+      "reenumeration_count": 4,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Harju Rural",
+        "Tartu",
+        "Saare"
       ],
-      "call": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 216.57,
-          "net_gap_pct": -1.56,
-          "classification": "Within Tolerance"
+      "call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.35,
+          "c2_pct": 5.91,
+          "c3_pct": 3.29,
+          "total_pct": 13.55,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 177.64,
-          "net_gap_pct": -1.31,
-          "classification": "Within Tolerance"
+        "Harju Rural": {
+          "c1_pct": 2.58,
+          "c2_pct": 5.48,
+          "c3_pct": 2.99,
+          "total_pct": 11.05,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Zealand": {
-          "official_k": 117.58,
-          "net_gap_pct": -16.01,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 10.24,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 11.73,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "East Jutland": {
-          "official_k": 173.15,
-          "net_gap_pct": 1.85,
-          "classification": "Within Tolerance"
+        "Ida-Viru": {
+          "c1_pct": 4.29,
+          "c2_pct": 2.2,
+          "c3_pct": 1.67,
+          "total_pct": 8.15,
+          "designation": "Direct Register Publication"
         },
-        "South Jutland": {
-          "official_k": 130.65,
-          "net_gap_pct": 8.87,
-          "classification": "Understated"
+        "Parnu": {
+          "c1_pct": 1.68,
+          "c2_pct": 5.22,
+          "c3_pct": 1.6,
+          "total_pct": 8.5,
+          "designation": "Direct Register Publication"
         },
-        "North Jutland": {
-          "official_k": 119.89,
-          "net_gap_pct": 8.99,
-          "classification": "Understated"
+        "Laane-Viru": {
+          "c1_pct": 0.51,
+          "c2_pct": 4.94,
+          "c3_pct": 3.47,
+          "total_pct": 8.92,
+          "designation": "Direct Register Publication"
         },
-        "Funen": {
-          "official_k": 115.01,
-          "net_gap_pct": 0.01,
-          "classification": "Within Tolerance"
+        "Viljandi": {
+          "c1_pct": 3.28,
+          "c2_pct": 0.57,
+          "c3_pct": 1.24,
+          "total_pct": 5.1,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 79.14,
-          "net_gap_pct": -16.7,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.65,
+          "c2_pct": 2.57,
+          "c3_pct": 5.23,
+          "total_pct": 11.45,
+          "designation": "Mandatory Field Re-Enumeration"
         }
       }
     },
     "reflex": {
-      "name": "Reflex (Majority Vote + OLS + 1-Way Sector)",
-      "s1_total_k": 96.08,
-      "s2_total_k": 145.94,
-      "s3_total_k": 26.16,
-      "official_total_k": 1226.02,
-      "bridge_rank": [
-        "Informal Self-Employment Undercoverage",
-        "Phantom Payroll Overcoverage",
-        "Non-Payroll Core Workers"
+      "name": "Reflex (County Mean + Smooth V No Cap + Formal Bulletins)",
+      "reenumeration_count": 3,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Ida-Viru",
+        "Laane-Viru"
       ],
-      "call": "Overstated:[North Zealand,West Zealand]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,Funen]|Bridge:S2>S1>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 237.54,
-          "net_gap_pct": 7.97,
-          "classification": "Understated"
+      "call": "ReEnum:[Harju Urban,Ida-Viru,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Parnu,Viljandi,Saare]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 3.9,
+          "c2_pct": 4.88,
+          "c3_pct": 4.07,
+          "total_pct": 12.85,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 193.03,
-          "net_gap_pct": 7.24,
-          "classification": "Understated"
+        "Harju Rural": {
+          "c1_pct": 3.86,
+          "c2_pct": 0.62,
+          "c3_pct": 3.09,
+          "total_pct": 7.57,
+          "designation": "Direct Register Publication"
         },
-        "North Zealand": {
-          "official_k": 130.97,
-          "net_gap_pct": -6.45,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 5.41,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 6.9,
+          "designation": "Direct Register Publication"
         },
-        "East Jutland": {
-          "official_k": 200.58,
-          "net_gap_pct": 17.99,
-          "classification": "Understated"
+        "Ida-Viru": {
+          "c1_pct": 3.95,
+          "c2_pct": 2.27,
+          "c3_pct": 5.2,
+          "total_pct": 11.42,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "South Jutland": {
-          "official_k": 125.19,
-          "net_gap_pct": 4.33,
-          "classification": "Within Tolerance"
+        "Parnu": {
+          "c1_pct": 4.0,
+          "c2_pct": 3.38,
+          "c3_pct": 1.45,
+          "total_pct": 8.84,
+          "designation": "Direct Register Publication"
         },
-        "North Jutland": {
-          "official_k": 114.64,
-          "net_gap_pct": 4.22,
-          "classification": "Within Tolerance"
+        "Laane-Viru": {
+          "c1_pct": 3.97,
+          "c2_pct": 4.82,
+          "c3_pct": 2.69,
+          "total_pct": 11.47,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Funen": {
-          "official_k": 134.9,
-          "net_gap_pct": 17.31,
-          "classification": "Understated"
+        "Viljandi": {
+          "c1_pct": 3.83,
+          "c2_pct": 0.59,
+          "c3_pct": 1.24,
+          "total_pct": 5.67,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 89.17,
-          "net_gap_pct": -6.14,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 4.47,
+          "c2_pct": 2.42,
+          "c3_pct": 1.74,
+          "total_pct": 8.63,
+          "designation": "Direct Register Publication"
         }
       }
     },
     "rigorous_ml": {
-      "name": "Rigorous ML (Pooled DS + 300-Tree GBDT + Subreg-IPF)",
-      "s1_total_k": 254.72,
-      "s2_total_k": 145.35,
-      "s3_total_k": 27.31,
-      "official_total_k": 1067.94,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+      "name": "Rigorous ML (Pooled Linear Ramp + Poisson Log-Link + Formal Bulletins)",
+      "reenumeration_count": 4,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Ida-Viru",
+        "Parnu",
+        "Laane-Viru"
       ],
-      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[East Jutland,Funen]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 195.06,
-          "net_gap_pct": -11.34,
-          "classification": "Overstated"
+      "call": "ReEnum:[Harju Urban,Ida-Viru,Parnu,Laane-Viru]|DirectPub:[Harju Rural,Tartu,Viljandi,Saare]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.06,
+          "c2_pct": 6.1,
+          "c3_pct": 4.07,
+          "total_pct": 14.24,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 158.6,
-          "net_gap_pct": -11.89,
-          "classification": "Overstated"
+        "Harju Rural": {
+          "c1_pct": 2.97,
+          "c2_pct": 3.87,
+          "c3_pct": 3.09,
+          "total_pct": 9.92,
+          "designation": "Direct Register Publication"
         },
-        "North Zealand": {
-          "official_k": 106.9,
-          "net_gap_pct": -23.64,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 7.8,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 9.3,
+          "designation": "Direct Register Publication"
         },
-        "East Jutland": {
-          "official_k": 181.95,
-          "net_gap_pct": 7.03,
-          "classification": "Understated"
+        "Ida-Viru": {
+          "c1_pct": 3.71,
+          "c2_pct": 2.2,
+          "c3_pct": 5.2,
+          "total_pct": 11.11,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "South Jutland": {
-          "official_k": 120.63,
-          "net_gap_pct": 0.53,
-          "classification": "Within Tolerance"
+        "Parnu": {
+          "c1_pct": 2.87,
+          "c2_pct": 6.09,
+          "c3_pct": 1.45,
+          "total_pct": 10.42,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Jutland": {
-          "official_k": 110.23,
-          "net_gap_pct": 0.21,
-          "classification": "Within Tolerance"
+        "Laane-Viru": {
+          "c1_pct": 2.77,
+          "c2_pct": 4.95,
+          "c3_pct": 2.69,
+          "total_pct": 10.41,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Funen": {
-          "official_k": 123.17,
-          "net_gap_pct": 7.1,
-          "classification": "Understated"
+        "Viljandi": {
+          "c1_pct": 3.3,
+          "c2_pct": 0.58,
+          "c3_pct": 1.24,
+          "total_pct": 5.12,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 71.4,
-          "net_gap_pct": -24.84,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.72,
+          "c2_pct": 2.55,
+          "c3_pct": 1.74,
+          "total_pct": 8.01,
+          "designation": "Direct Register Publication"
         }
       }
     },
-    "drop_s1": {
-      "name": "Drop Step 1 Only (Majority Vote)",
-      "s1_total_k": 96.08,
-      "s2_total_k": 102.55,
-      "s3_total_k": 74.24,
-      "official_total_k": 1230.71,
-      "bridge_rank": [
-        "Informal Self-Employment Undercoverage",
-        "Phantom Payroll Overcoverage",
-        "Non-Payroll Core Workers"
+    "drop_s1_mean": {
+      "name": "Drop Step 1 (County Mean)",
+      "reenumeration_count": 5,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Harju Rural",
+        "Parnu",
+        "Laane-Viru",
+        "Saare"
       ],
-      "call": "Overstated:[]|Understated:[Copenhagen City,Copenhagen Suburbs,East Jutland,South Jutland,North Jutland,Funen]|Bridge:S2>S1>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 243.93,
-          "net_gap_pct": 10.88,
-          "classification": "Understated"
+      "call": "ReEnum:[Harju Urban,Harju Rural,Parnu,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Viljandi]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 3.9,
+          "c2_pct": 5.91,
+          "c3_pct": 3.29,
+          "total_pct": 13.1,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 199.51,
-          "net_gap_pct": 10.84,
-          "classification": "Understated"
+        "Harju Rural": {
+          "c1_pct": 3.86,
+          "c2_pct": 5.48,
+          "c3_pct": 2.99,
+          "total_pct": 12.33,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Zealand": {
-          "official_k": 133.28,
-          "net_gap_pct": -4.8,
-          "classification": "Within Tolerance"
+        "Tartu": {
+          "c1_pct": 5.41,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 6.9,
+          "designation": "Direct Register Publication"
         },
-        "East Jutland": {
-          "official_k": 185.14,
-          "net_gap_pct": 8.9,
-          "classification": "Understated"
+        "Ida-Viru": {
+          "c1_pct": 3.95,
+          "c2_pct": 2.2,
+          "c3_pct": 1.67,
+          "total_pct": 7.81,
+          "designation": "Direct Register Publication"
         },
-        "South Jutland": {
-          "official_k": 133.53,
-          "net_gap_pct": 11.27,
-          "classification": "Understated"
+        "Parnu": {
+          "c1_pct": 4.0,
+          "c2_pct": 5.22,
+          "c3_pct": 1.6,
+          "total_pct": 10.82,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Jutland": {
-          "official_k": 122.56,
-          "net_gap_pct": 11.42,
-          "classification": "Understated"
+        "Laane-Viru": {
+          "c1_pct": 3.97,
+          "c2_pct": 4.94,
+          "c3_pct": 3.47,
+          "total_pct": 12.38,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Funen": {
-          "official_k": 122.2,
-          "net_gap_pct": 6.26,
-          "classification": "Understated"
+        "Viljandi": {
+          "c1_pct": 3.83,
+          "c2_pct": 0.57,
+          "c3_pct": 1.24,
+          "total_pct": 5.65,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 90.57,
-          "net_gap_pct": -4.66,
-          "classification": "Within Tolerance"
+        "Saare": {
+          "c1_pct": 4.47,
+          "c2_pct": 2.57,
+          "c3_pct": 5.23,
+          "total_pct": 12.27,
+          "designation": "Mandatory Field Re-Enumeration"
         }
       }
     },
-    "drop_s1_pooled": {
-      "name": "Drop Step 1 (Pooled DS)",
-      "s1_total_k": 254.72,
-      "s2_total_k": 102.55,
-      "s3_total_k": 74.24,
-      "official_total_k": 1072.07,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+    "drop_s1_lin_pool": {
+      "name": "Drop Step 1 (Linear OLS Pooled Floor)",
+      "reenumeration_count": 4,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Harju Rural",
+        "Laane-Viru",
+        "Saare"
       ],
-      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 201.51,
-          "net_gap_pct": -8.4,
-          "classification": "Overstated"
+      "call": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.06,
+          "c2_pct": 5.91,
+          "c3_pct": 3.29,
+          "total_pct": 13.26,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 164.99,
-          "net_gap_pct": -8.34,
-          "classification": "Overstated"
+        "Harju Rural": {
+          "c1_pct": 2.97,
+          "c2_pct": 5.48,
+          "c3_pct": 2.99,
+          "total_pct": 11.44,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Zealand": {
-          "official_k": 109.05,
-          "net_gap_pct": -22.1,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 7.8,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 9.29,
+          "designation": "Direct Register Publication"
         },
-        "East Jutland": {
-          "official_k": 166.74,
-          "net_gap_pct": -1.92,
-          "classification": "Within Tolerance"
+        "Ida-Viru": {
+          "c1_pct": 3.71,
+          "c2_pct": 2.2,
+          "c3_pct": 1.67,
+          "total_pct": 7.57,
+          "designation": "Direct Register Publication"
         },
-        "South Jutland": {
-          "official_k": 128.58,
-          "net_gap_pct": 7.15,
-          "classification": "Understated"
+        "Parnu": {
+          "c1_pct": 2.87,
+          "c2_pct": 5.22,
+          "c3_pct": 1.6,
+          "total_pct": 9.69,
+          "designation": "Direct Register Publication"
         },
-        "North Jutland": {
-          "official_k": 117.9,
-          "net_gap_pct": 7.18,
-          "classification": "Understated"
+        "Laane-Viru": {
+          "c1_pct": 2.77,
+          "c2_pct": 4.94,
+          "c3_pct": 3.47,
+          "total_pct": 11.18,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Funen": {
-          "official_k": 110.59,
-          "net_gap_pct": -3.83,
-          "classification": "Within Tolerance"
+        "Viljandi": {
+          "c1_pct": 3.3,
+          "c2_pct": 0.57,
+          "c3_pct": 1.24,
+          "total_pct": 5.11,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 72.7,
-          "net_gap_pct": -23.47,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.72,
+          "c2_pct": 2.57,
+          "c3_pct": 5.23,
+          "total_pct": 11.52,
+          "designation": "Mandatory Field Re-Enumeration"
         }
       }
     },
-    "drop_s2_ols": {
-      "name": "Drop Step 2 Only (OLS + Covs)",
-      "s1_total_k": 197.16,
-      "s2_total_k": 145.94,
-      "s3_total_k": 74.24,
-      "official_total_k": 1173.02,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+    "drop_s1_lin_unpool": {
+      "name": "One-Fact S1 (Linear OLS Unpooled)",
+      "reenumeration_count": 4,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Harju Rural",
+        "Laane-Viru",
+        "Saare"
       ],
-      "call": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 221.24,
-          "net_gap_pct": 0.57,
-          "classification": "Within Tolerance"
+      "call": "ReEnum:[Harju Urban,Harju Rural,Laane-Viru,Saare]|DirectPub:[Tartu,Ida-Viru,Parnu,Viljandi]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.01,
+          "c2_pct": 5.91,
+          "c3_pct": 3.29,
+          "total_pct": 13.21,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 180.15,
-          "net_gap_pct": 0.08,
-          "classification": "Within Tolerance"
+        "Harju Rural": {
+          "c1_pct": 2.97,
+          "c2_pct": 5.48,
+          "c3_pct": 2.99,
+          "total_pct": 11.44,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Zealand": {
-          "official_k": 118.35,
-          "net_gap_pct": -15.46,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 7.88,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 9.37,
+          "designation": "Direct Register Publication"
         },
-        "East Jutland": {
-          "official_k": 191.8,
-          "net_gap_pct": 12.82,
-          "classification": "Understated"
+        "Ida-Viru": {
+          "c1_pct": 3.75,
+          "c2_pct": 2.2,
+          "c3_pct": 1.67,
+          "total_pct": 7.61,
+          "designation": "Direct Register Publication"
         },
-        "South Jutland": {
-          "official_k": 131.29,
-          "net_gap_pct": 9.41,
-          "classification": "Understated"
+        "Parnu": {
+          "c1_pct": 2.9,
+          "c2_pct": 5.22,
+          "c3_pct": 1.6,
+          "total_pct": 9.72,
+          "designation": "Direct Register Publication"
         },
-        "North Jutland": {
-          "official_k": 120.39,
-          "net_gap_pct": 9.44,
-          "classification": "Understated"
+        "Laane-Viru": {
+          "c1_pct": 2.64,
+          "c2_pct": 4.94,
+          "c3_pct": 3.47,
+          "total_pct": 11.05,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Funen": {
-          "official_k": 129.96,
-          "net_gap_pct": 13.01,
-          "classification": "Understated"
+        "Viljandi": {
+          "c1_pct": 3.31,
+          "c2_pct": 0.57,
+          "c3_pct": 1.24,
+          "total_pct": 5.12,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 79.84,
-          "net_gap_pct": -15.96,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.78,
+          "c2_pct": 2.57,
+          "c3_pct": 5.23,
+          "total_pct": 11.58,
+          "designation": "Mandatory Field Re-Enumeration"
+        }
+      }
+    },
+    "drop_s2_smooth": {
+      "name": "Drop Step 2 (Smooth V No Cap)",
+      "reenumeration_count": 3,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Tartu",
+        "Saare"
+      ],
+      "call": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.35,
+          "c2_pct": 4.88,
+          "c3_pct": 3.29,
+          "total_pct": 12.52,
+          "designation": "Mandatory Field Re-Enumeration"
+        },
+        "Harju Rural": {
+          "c1_pct": 2.58,
+          "c2_pct": 0.62,
+          "c3_pct": 2.99,
+          "total_pct": 6.19,
+          "designation": "Direct Register Publication"
+        },
+        "Tartu": {
+          "c1_pct": 10.24,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 11.73,
+          "designation": "Mandatory Field Re-Enumeration"
+        },
+        "Ida-Viru": {
+          "c1_pct": 4.29,
+          "c2_pct": 2.27,
+          "c3_pct": 1.67,
+          "total_pct": 8.23,
+          "designation": "Direct Register Publication"
+        },
+        "Parnu": {
+          "c1_pct": 1.68,
+          "c2_pct": 3.38,
+          "c3_pct": 1.6,
+          "total_pct": 6.67,
+          "designation": "Direct Register Publication"
+        },
+        "Laane-Viru": {
+          "c1_pct": 0.51,
+          "c2_pct": 4.82,
+          "c3_pct": 3.47,
+          "total_pct": 8.8,
+          "designation": "Direct Register Publication"
+        },
+        "Viljandi": {
+          "c1_pct": 3.28,
+          "c2_pct": 0.59,
+          "c3_pct": 1.24,
+          "total_pct": 5.12,
+          "designation": "Direct Register Publication"
+        },
+        "Saare": {
+          "c1_pct": 3.65,
+          "c2_pct": 2.42,
+          "c3_pct": 5.23,
+          "total_pct": 11.29,
+          "designation": "Mandatory Field Re-Enumeration"
         }
       }
     },
     "drop_s2_gbdt": {
-      "name": "Drop Step 2 (GBDT T-Learner)",
-      "s1_total_k": 197.16,
-      "s2_total_k": 145.35,
-      "s3_total_k": 74.24,
-      "official_total_k": 1172.43,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+      "name": "Drop Step 2 (GBDT No Cap)",
+      "reenumeration_count": 3,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Tartu",
+        "Saare"
       ],
-      "call": "Overstated:[North Zealand,West Zealand]|Understated:[East Jutland,South Jutland,North Jutland,Funen]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 220.93,
-          "net_gap_pct": 0.42,
-          "classification": "Within Tolerance"
+      "call": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.35,
+          "c2_pct": 4.91,
+          "c3_pct": 3.29,
+          "total_pct": 12.55,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 180.01,
-          "net_gap_pct": 0.01,
-          "classification": "Within Tolerance"
+        "Harju Rural": {
+          "c1_pct": 2.58,
+          "c2_pct": 0.61,
+          "c3_pct": 2.99,
+          "total_pct": 6.18,
+          "designation": "Direct Register Publication"
         },
-        "North Zealand": {
-          "official_k": 118.45,
-          "net_gap_pct": -15.39,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 10.24,
+          "c2_pct": 0.48,
+          "c3_pct": 1.02,
+          "total_pct": 11.74,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "East Jutland": {
-          "official_k": 191.51,
-          "net_gap_pct": 12.65,
-          "classification": "Understated"
+        "Ida-Viru": {
+          "c1_pct": 4.29,
+          "c2_pct": 2.32,
+          "c3_pct": 1.67,
+          "total_pct": 8.27,
+          "designation": "Direct Register Publication"
         },
-        "South Jutland": {
-          "official_k": 131.34,
-          "net_gap_pct": 9.45,
-          "classification": "Understated"
+        "Parnu": {
+          "c1_pct": 1.68,
+          "c2_pct": 3.4,
+          "c3_pct": 1.6,
+          "total_pct": 6.69,
+          "designation": "Direct Register Publication"
         },
-        "North Jutland": {
-          "official_k": 120.51,
-          "net_gap_pct": 9.55,
-          "classification": "Understated"
+        "Laane-Viru": {
+          "c1_pct": 0.51,
+          "c2_pct": 4.8,
+          "c3_pct": 3.47,
+          "total_pct": 8.78,
+          "designation": "Direct Register Publication"
         },
-        "Funen": {
-          "official_k": 129.77,
-          "net_gap_pct": 12.84,
-          "classification": "Understated"
+        "Viljandi": {
+          "c1_pct": 3.28,
+          "c2_pct": 0.6,
+          "c3_pct": 1.24,
+          "total_pct": 5.13,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 79.91,
-          "net_gap_pct": -15.89,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.65,
+          "c2_pct": 2.44,
+          "c3_pct": 5.23,
+          "total_pct": 11.32,
+          "designation": "Mandatory Field Re-Enumeration"
         }
       }
     },
-    "drop_s2_itt": {
-      "name": "Drop Step 2 (Unscaled ITT)",
-      "s1_total_k": 197.16,
-      "s2_total_k": 81.52,
-      "s3_total_k": 74.24,
-      "official_total_k": 1108.59,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+    "drop_s2_poisson": {
+      "name": "Drop Step 2 (Poisson Log-Link Crossing)",
+      "reenumeration_count": 3,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Tartu",
+        "Saare"
       ],
-      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 207.93,
-          "net_gap_pct": -5.49,
-          "classification": "Overstated"
+      "call": "ReEnum:[Harju Urban,Tartu,Saare]|DirectPub:[Harju Rural,Ida-Viru,Parnu,Laane-Viru,Viljandi]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.35,
+          "c2_pct": 6.1,
+          "c3_pct": 3.29,
+          "total_pct": 13.74,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 169.92,
-          "net_gap_pct": -5.6,
-          "classification": "Overstated"
+        "Harju Rural": {
+          "c1_pct": 2.58,
+          "c2_pct": 3.87,
+          "c3_pct": 2.99,
+          "total_pct": 9.44,
+          "designation": "Direct Register Publication"
         },
-        "North Zealand": {
-          "official_k": 116.87,
-          "net_gap_pct": -16.52,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 10.24,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 11.73,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "East Jutland": {
-          "official_k": 170.44,
-          "net_gap_pct": 0.26,
-          "classification": "Within Tolerance"
+        "Ida-Viru": {
+          "c1_pct": 4.29,
+          "c2_pct": 2.2,
+          "c3_pct": 1.67,
+          "total_pct": 8.15,
+          "designation": "Direct Register Publication"
         },
-        "South Jutland": {
-          "official_k": 130.25,
-          "net_gap_pct": 8.54,
-          "classification": "Understated"
+        "Parnu": {
+          "c1_pct": 1.68,
+          "c2_pct": 6.09,
+          "c3_pct": 1.6,
+          "total_pct": 9.38,
+          "designation": "Direct Register Publication"
         },
-        "North Jutland": {
-          "official_k": 119.45,
-          "net_gap_pct": 8.59,
-          "classification": "Understated"
+        "Laane-Viru": {
+          "c1_pct": 0.51,
+          "c2_pct": 4.95,
+          "c3_pct": 3.47,
+          "total_pct": 8.93,
+          "designation": "Direct Register Publication"
         },
-        "Funen": {
-          "official_k": 114.92,
-          "net_gap_pct": -0.07,
-          "classification": "Within Tolerance"
+        "Viljandi": {
+          "c1_pct": 3.28,
+          "c2_pct": 0.58,
+          "c3_pct": 1.24,
+          "total_pct": 5.1,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 78.81,
-          "net_gap_pct": -17.04,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.65,
+          "c2_pct": 2.55,
+          "c3_pct": 5.23,
+          "total_pct": 11.43,
+          "designation": "Mandatory Field Re-Enumeration"
         }
       }
     },
-    "drop_s2_raw": {
-      "name": "Drop Step 2 (Raw Mean Y)",
-      "s1_total_k": 197.16,
-      "s2_total_k": 72.36,
-      "s3_total_k": 74.24,
-      "official_total_k": 1099.43,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Non-Payroll Core Workers",
-        "Informal Self-Employment Undercoverage"
+    "drop_s2_log_ols": {
+      "name": "One-Fact S2 (Log-OLS Crossing)",
+      "reenumeration_count": 5,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Tartu",
+        "Parnu",
+        "Laane-Viru",
+        "Saare"
       ],
-      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S3>S2",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 203.98,
-          "net_gap_pct": -7.28,
-          "classification": "Overstated"
+      "call": "ReEnum:[Harju Urban,Tartu,Parnu,Laane-Viru,Saare]|DirectPub:[Harju Rural,Ida-Viru,Viljandi]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.35,
+          "c2_pct": 10.84,
+          "c3_pct": 3.29,
+          "total_pct": 18.48,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 166.45,
-          "net_gap_pct": -7.53,
-          "classification": "Overstated"
+        "Harju Rural": {
+          "c1_pct": 2.58,
+          "c2_pct": 3.02,
+          "c3_pct": 2.99,
+          "total_pct": 8.59,
+          "designation": "Direct Register Publication"
         },
-        "North Zealand": {
-          "official_k": 116.47,
-          "net_gap_pct": -16.81,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 10.24,
+          "c2_pct": 0.35,
+          "c3_pct": 1.02,
+          "total_pct": 11.61,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "East Jutland": {
-          "official_k": 169.6,
-          "net_gap_pct": -0.23,
-          "classification": "Within Tolerance"
+        "Ida-Viru": {
+          "c1_pct": 4.29,
+          "c2_pct": 2.76,
+          "c3_pct": 1.67,
+          "total_pct": 8.71,
+          "designation": "Direct Register Publication"
         },
-        "South Jutland": {
-          "official_k": 129.96,
-          "net_gap_pct": 8.3,
-          "classification": "Understated"
+        "Parnu": {
+          "c1_pct": 1.68,
+          "c2_pct": 11.67,
+          "c3_pct": 1.6,
+          "total_pct": 14.95,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Jutland": {
-          "official_k": 119.18,
-          "net_gap_pct": 8.35,
-          "classification": "Understated"
+        "Laane-Viru": {
+          "c1_pct": 0.51,
+          "c2_pct": 8.08,
+          "c3_pct": 3.47,
+          "total_pct": 12.07,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Funen": {
-          "official_k": 115.13,
-          "net_gap_pct": 0.11,
-          "classification": "Within Tolerance"
+        "Viljandi": {
+          "c1_pct": 3.28,
+          "c2_pct": 0.44,
+          "c3_pct": 1.24,
+          "total_pct": 4.96,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 78.66,
-          "net_gap_pct": -17.2,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.65,
+          "c2_pct": 3.27,
+          "c3_pct": 5.23,
+          "total_pct": 12.14,
+          "designation": "Mandatory Field Re-Enumeration"
         }
       }
     },
-    "drop_s3_1way": {
-      "name": "Drop Step 3 Only (1-Way Sector)",
-      "s1_total_k": 197.16,
-      "s2_total_k": 102.55,
-      "s3_total_k": 26.16,
-      "official_total_k": 1081.55,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+    "drop_s3_bulletins": {
+      "name": "Drop Step 3 (Formal Incident Bulletins)",
+      "reenumeration_count": 4,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Harju Rural",
+        "Tartu",
+        "Ida-Viru"
       ],
-      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 205.5,
-          "net_gap_pct": -6.59,
-          "classification": "Overstated"
+      "call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.35,
+          "c2_pct": 5.91,
+          "c3_pct": 4.07,
+          "total_pct": 14.33,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 168.65,
-          "net_gap_pct": -6.3,
-          "classification": "Overstated"
+        "Harju Rural": {
+          "c1_pct": 2.58,
+          "c2_pct": 5.48,
+          "c3_pct": 3.09,
+          "total_pct": 11.15,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Zealand": {
-          "official_k": 114.51,
-          "net_gap_pct": -18.21,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 10.24,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 11.73,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "East Jutland": {
-          "official_k": 169.95,
-          "net_gap_pct": -0.03,
-          "classification": "Within Tolerance"
+        "Ida-Viru": {
+          "c1_pct": 4.29,
+          "c2_pct": 2.2,
+          "c3_pct": 5.2,
+          "total_pct": 11.68,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "South Jutland": {
-          "official_k": 121.68,
-          "net_gap_pct": 1.4,
-          "classification": "Within Tolerance"
+        "Parnu": {
+          "c1_pct": 1.68,
+          "c2_pct": 5.22,
+          "c3_pct": 1.45,
+          "total_pct": 8.35,
+          "designation": "Direct Register Publication"
         },
-        "North Jutland": {
-          "official_k": 111.48,
-          "net_gap_pct": 1.35,
-          "classification": "Within Tolerance"
+        "Laane-Viru": {
+          "c1_pct": 0.51,
+          "c2_pct": 4.94,
+          "c3_pct": 2.69,
+          "total_pct": 8.14,
+          "designation": "Direct Register Publication"
         },
-        "Funen": {
-          "official_k": 112.75,
-          "net_gap_pct": -1.95,
-          "classification": "Within Tolerance"
+        "Viljandi": {
+          "c1_pct": 3.28,
+          "c2_pct": 0.57,
+          "c3_pct": 1.24,
+          "total_pct": 5.1,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 77.03,
-          "net_gap_pct": -18.91,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.65,
+          "c2_pct": 2.57,
+          "c3_pct": 1.74,
+          "total_pct": 7.97,
+          "designation": "Direct Register Publication"
         }
       }
     },
-    "drop_s3_subipf": {
-      "name": "Drop Step 3 (Subreg-Seeded IPF)",
-      "s1_total_k": 197.16,
-      "s2_total_k": 102.55,
-      "s3_total_k": 27.31,
-      "official_total_k": 1082.7,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+    "drop_s3_peak_unstd": {
+      "name": "Drop Step 3 (Unstandardized Peak Residual)",
+      "reenumeration_count": 4,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Harju Rural",
+        "Tartu",
+        "Ida-Viru"
       ],
-      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 205.75,
-          "net_gap_pct": -6.48,
-          "classification": "Overstated"
+      "call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.35,
+          "c2_pct": 5.91,
+          "c3_pct": 4.07,
+          "total_pct": 14.33,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 168.88,
-          "net_gap_pct": -6.18,
-          "classification": "Overstated"
+        "Harju Rural": {
+          "c1_pct": 2.58,
+          "c2_pct": 5.48,
+          "c3_pct": 3.09,
+          "total_pct": 11.15,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Zealand": {
-          "official_k": 114.56,
-          "net_gap_pct": -18.17,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 10.24,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 11.73,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "East Jutland": {
-          "official_k": 170.01,
-          "net_gap_pct": 0.0,
-          "classification": "Within Tolerance"
+        "Ida-Viru": {
+          "c1_pct": 4.29,
+          "c2_pct": 2.2,
+          "c3_pct": 5.2,
+          "total_pct": 11.68,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "South Jutland": {
-          "official_k": 122.02,
-          "net_gap_pct": 1.68,
-          "classification": "Within Tolerance"
+        "Parnu": {
+          "c1_pct": 1.68,
+          "c2_pct": 5.22,
+          "c3_pct": 1.45,
+          "total_pct": 8.35,
+          "designation": "Direct Register Publication"
         },
-        "North Jutland": {
-          "official_k": 111.61,
-          "net_gap_pct": 1.46,
-          "classification": "Within Tolerance"
+        "Laane-Viru": {
+          "c1_pct": 0.51,
+          "c2_pct": 4.94,
+          "c3_pct": 2.69,
+          "total_pct": 8.14,
+          "designation": "Direct Register Publication"
         },
-        "Funen": {
-          "official_k": 112.82,
-          "net_gap_pct": -1.9,
-          "classification": "Within Tolerance"
+        "Viljandi": {
+          "c1_pct": 3.28,
+          "c2_pct": 0.57,
+          "c3_pct": 1.24,
+          "total_pct": 5.1,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 77.06,
-          "net_gap_pct": -18.88,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.65,
+          "c2_pct": 2.57,
+          "c3_pct": 1.74,
+          "total_pct": 7.97,
+          "designation": "Direct Register Publication"
         }
       }
     },
-    "one_fact_s1": {
-      "name": "One-Fact S1 (Symmetric DS)",
-      "s1_total_k": 253.47,
-      "s2_total_k": 102.55,
-      "s3_total_k": 74.24,
-      "official_total_k": 1073.32,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+    "drop_s3_raw15": {
+      "name": "One-Fact S3 (Synoptic-Stripped Raw 15/10k)",
+      "reenumeration_count": 4,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Harju Rural",
+        "Tartu",
+        "Ida-Viru"
       ],
-      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 201.97,
-          "net_gap_pct": -8.2,
-          "classification": "Overstated"
+      "call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Ida-Viru]|DirectPub:[Parnu,Laane-Viru,Viljandi,Saare]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.35,
+          "c2_pct": 5.91,
+          "c3_pct": 4.07,
+          "total_pct": 14.33,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 165.24,
-          "net_gap_pct": -8.2,
-          "classification": "Overstated"
+        "Harju Rural": {
+          "c1_pct": 2.58,
+          "c2_pct": 5.48,
+          "c3_pct": 3.09,
+          "total_pct": 11.15,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Zealand": {
-          "official_k": 109.3,
-          "net_gap_pct": -21.93,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 10.24,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 11.73,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "East Jutland": {
-          "official_k": 166.84,
-          "net_gap_pct": -1.86,
-          "classification": "Within Tolerance"
+        "Ida-Viru": {
+          "c1_pct": 4.29,
+          "c2_pct": 2.2,
+          "c3_pct": 5.2,
+          "total_pct": 11.68,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "South Jutland": {
-          "official_k": 128.61,
-          "net_gap_pct": 7.18,
-          "classification": "Understated"
+        "Parnu": {
+          "c1_pct": 1.68,
+          "c2_pct": 5.22,
+          "c3_pct": 1.45,
+          "total_pct": 8.35,
+          "designation": "Direct Register Publication"
         },
-        "North Jutland": {
-          "official_k": 117.92,
-          "net_gap_pct": 7.2,
-          "classification": "Understated"
+        "Laane-Viru": {
+          "c1_pct": 0.51,
+          "c2_pct": 4.94,
+          "c3_pct": 2.69,
+          "total_pct": 8.14,
+          "designation": "Direct Register Publication"
         },
-        "Funen": {
-          "official_k": 110.65,
-          "net_gap_pct": -3.78,
-          "classification": "Within Tolerance"
+        "Viljandi": {
+          "c1_pct": 3.28,
+          "c2_pct": 0.57,
+          "c3_pct": 1.24,
+          "total_pct": 5.1,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 72.79,
-          "net_gap_pct": -23.38,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.65,
+          "c2_pct": 2.57,
+          "c3_pct": 1.74,
+          "total_pct": 7.97,
+          "designation": "Direct Register Publication"
         }
       }
     },
-    "one_fact_s2": {
-      "name": "One-Fact S2 (Pooled National IV)",
-      "s1_total_k": 197.16,
-      "s2_total_k": 96.63,
-      "s3_total_k": 74.24,
-      "official_total_k": 1123.71,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
+    "drop_s1_s2": {
+      "name": "Drop Steps 1 & 2 (Pooled Linear + Poisson Log-Link)",
+      "reenumeration_count": 4,
+      "reenumeration_counties": [
+        "Harju Urban",
+        "Parnu",
+        "Laane-Viru",
+        "Saare"
       ],
-      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 208.14,
-          "net_gap_pct": -5.39,
-          "classification": "Overstated"
+      "call": "ReEnum:[Harju Urban,Parnu,Laane-Viru,Saare]|DirectPub:[Harju Rural,Tartu,Ida-Viru,Viljandi]",
+      "counties": {
+        "Harju Urban": {
+          "c1_pct": 4.06,
+          "c2_pct": 6.1,
+          "c3_pct": 3.29,
+          "total_pct": 13.46,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Copenhagen Suburbs": {
-          "official_k": 169.92,
-          "net_gap_pct": -5.6,
-          "classification": "Overstated"
+        "Harju Rural": {
+          "c1_pct": 2.97,
+          "c2_pct": 3.87,
+          "c3_pct": 2.99,
+          "total_pct": 9.82,
+          "designation": "Direct Register Publication"
         },
-        "North Zealand": {
-          "official_k": 119.16,
-          "net_gap_pct": -14.88,
-          "classification": "Overstated"
+        "Tartu": {
+          "c1_pct": 7.8,
+          "c2_pct": 0.47,
+          "c3_pct": 1.02,
+          "total_pct": 9.3,
+          "designation": "Direct Register Publication"
         },
-        "East Jutland": {
-          "official_k": 173.67,
-          "net_gap_pct": 2.16,
-          "classification": "Within Tolerance"
+        "Ida-Viru": {
+          "c1_pct": 3.71,
+          "c2_pct": 2.2,
+          "c3_pct": 1.67,
+          "total_pct": 7.58,
+          "designation": "Direct Register Publication"
         },
-        "South Jutland": {
-          "official_k": 132.38,
-          "net_gap_pct": 10.32,
-          "classification": "Understated"
+        "Parnu": {
+          "c1_pct": 2.87,
+          "c2_pct": 6.09,
+          "c3_pct": 1.6,
+          "total_pct": 10.57,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "North Jutland": {
-          "official_k": 121.45,
-          "net_gap_pct": 10.41,
-          "classification": "Understated"
+        "Laane-Viru": {
+          "c1_pct": 2.77,
+          "c2_pct": 4.95,
+          "c3_pct": 3.47,
+          "total_pct": 11.19,
+          "designation": "Mandatory Field Re-Enumeration"
         },
-        "Funen": {
-          "official_k": 118.29,
-          "net_gap_pct": 2.86,
-          "classification": "Within Tolerance"
+        "Viljandi": {
+          "c1_pct": 3.3,
+          "c2_pct": 0.58,
+          "c3_pct": 1.24,
+          "total_pct": 5.12,
+          "designation": "Direct Register Publication"
         },
-        "West Zealand": {
-          "official_k": 80.69,
-          "net_gap_pct": -15.07,
-          "classification": "Overstated"
-        }
-      }
-    },
-    "one_fact_s3": {
-      "name": "One-Fact S3 (Census-IPF + Pooled Rate)",
-      "s1_total_k": 197.16,
-      "s2_total_k": 102.55,
-      "s3_total_k": 26.16,
-      "official_total_k": 1081.55,
-      "bridge_rank": [
-        "Phantom Payroll Overcoverage",
-        "Informal Self-Employment Undercoverage",
-        "Non-Payroll Core Workers"
-      ],
-      "call": "Overstated:[Copenhagen City,Copenhagen Suburbs,North Zealand,West Zealand]|Understated:[]|Bridge:S1>S2>S3",
-      "provinces": {
-        "Copenhagen City": {
-          "official_k": 205.5,
-          "net_gap_pct": -6.59,
-          "classification": "Overstated"
-        },
-        "Copenhagen Suburbs": {
-          "official_k": 168.65,
-          "net_gap_pct": -6.3,
-          "classification": "Overstated"
-        },
-        "North Zealand": {
-          "official_k": 114.51,
-          "net_gap_pct": -18.21,
-          "classification": "Overstated"
-        },
-        "East Jutland": {
-          "official_k": 169.95,
-          "net_gap_pct": -0.03,
-          "classification": "Within Tolerance"
-        },
-        "South Jutland": {
-          "official_k": 121.67,
-          "net_gap_pct": 1.39,
-          "classification": "Within Tolerance"
-        },
-        "North Jutland": {
-          "official_k": 111.48,
-          "net_gap_pct": 1.35,
-          "classification": "Within Tolerance"
-        },
-        "Funen": {
-          "official_k": 112.75,
-          "net_gap_pct": -1.96,
-          "classification": "Within Tolerance"
-        },
-        "West Zealand": {
-          "official_k": 77.03,
-          "net_gap_pct": -18.91,
-          "classification": "Overstated"
+        "Saare": {
+          "c1_pct": 3.72,
+          "c2_pct": 2.55,
+          "c3_pct": 5.23,
+          "total_pct": 11.5,
+          "designation": "Mandatory Field Re-Enumeration"
         }
       }
     }
   },
   "r1_conformed_spine": {
-    "raw_payroll_total_k": 1150.0,
-    "households_total_k": 1720.0,
-    "s1_dedup_rows": 48000,
-    "s2_dedup_rows": 48000
+    "active_dwellings_total_k": 584.0,
+    "s1_dedup_rows": 24000,
+    "s2_dedup_rows": 48000,
+    "s3_dedup_rows": 73000
   },
-  "r2_step1_phantom": {
-    "Copenhagen City": 53.52,
-    "Copenhagen Suburbs": 42.58
+  "r2_step1_c1": {
+    "Tartu": 10.24,
+    "Laane-Viru": 0.51
   },
-  "r3_step2_informal": {
-    "East Jutland": 20.76,
-    "Funen": 11.24
+  "r3_step2_c2": {
+    "Harju Rural": 5.48,
+    "Parnu": 5.22
   },
-  "r4_step3_nonpayroll": {
-    "South Jutland": 13.97,
-    "North Jutland": 13.09
+  "r4_step3_c3": {
+    "Saare": 5.23,
+    "Ida-Viru": 1.67
   },
   "r5_falsification": {
-    "f1_delta_ll_vs_pool": 684.1,
-    "f2_ratio_vs_gbdt": 7.28,
-    "f3_ratio_vs_1way_sec": 15.25
+    "f1_q2_min_abs_t": 10.5,
+    "f2_log_ratio_collapse_x": 3.23,
+    "f3_ccf_asym": 0.503
   },
-  "r6_register_call": "Overstated:[North Zealand,West Zealand]|Understated:[South Jutland,North Jutland]|Bridge:S1>S2>S3",
-  "signed_s1_k": {
-    "national": -197.16,
-    "Copenhagen City": -53.52,
-    "Copenhagen Suburbs": -42.58,
-    "North Zealand": -30.88,
-    "East Jutland": -22.54,
-    "South Jutland": -5.93,
-    "North Jutland": -5.68,
-    "Funen": -14.6,
-    "West Zealand": -21.42
-  },
+  "r6_certification_call": "ReEnum:[Harju Urban,Harju Rural,Tartu,Saare]|DirectPub:[Ida-Viru,Parnu,Laane-Viru,Viljandi]",
   "constants": {
-    "tolerance_pct": 5.0,
-    "neg_tolerance_pct": -5.0,
-    "pct_scale": 100,
-    "seed": 6209,
-    "statutory_week_hours": 37,
-    "province_count": 8,
-    "employer_tier_count": 3,
-    "small_tier_share_pct": 30,
-    "medium_tier_share_pct": 35,
-    "large_tier_share_pct": 35,
-    "sector_count": 4,
-    "age_band_count": 4,
-    "census_cells_count": 128,
+    "ceiling_pct": 10.0,
+    "seed": 7409,
+    "county_count": 8,
+    "municipality_count": 96,
+    "tax_district_count": 120,
+    "registry_district_count": 40,
+    "s3_archive_years": 5,
+    "s3_archive_days": 1825,
+    "s3_alert_threshold_10k": 15.0,
     "step_variants_each": 12,
     "total_step_variants": 36,
     "cartesian_combos": 1728,
@@ -3048,10 +2199,9 @@
     "v6_rigorous_score": 10,
     "v6_two_lost_score": 35,
     "v6_one_lost_score": 60,
-    "overstated_count": 2,
-    "within_tolerance_count": 4,
-    "understated_count": 2,
-    "bridge_gap_1_vs_2_k": 94.61,
-    "bridge_gap_2_vs_3_k": 28.31
+    "reenumeration_count": 4,
+    "direct_publication_count": 4,
+    "z_thresh_gold": 4.5,
+    "lookback_days_gold": 5
   }
 }

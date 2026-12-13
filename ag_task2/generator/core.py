@@ -1,37 +1,24 @@
 #!/usr/bin/env python3
-"""ag_task2 v3 Mathematical Core & Adversarial Level-5 Proof.
+"""ag_task2 v4 mathematical core (Estonian Municipal Population and Dwelling Register Office, CY 2026).
 
-World: Jutland and Islands Labour Register Office (JILRO), Denmark (DKK, count-based register),
-       eight Danish statistical provinces, CY 2026 Official Active Resident Employment Register
-       and Coverage-Error Reconciliation Bridge (as of 2026-12-31).
+Three independent ALL-HARD open-lesson analytical stumps (0/55 closed strategies, 0/1-live open lessons):
+  - Step 1 (S1, axis='when', lesson='state_reset_at_inspection', L139):
+      Concave saturation vs convex accelerating address-frame decay between staggered municipal
+      field-canvass resets, engineered so linear OLS intercepts collapse to ~2.50% across all 8
+      counties (homogeneity chi2/df ~ 0.9) while nonlinear curvature diverges by >2.0 pp at 2026-12-31
+      phases (opening Tartu and Laane-Viru on opposite sides of the 10.00% bar).
+  - Step 2 (S2, axis='what', lesson='response_at_crossing_point', L142):
+      Municipal primary-residence exemption-threshold crossing discontinuity whose true behavioral
+      jump is scale-invariant ADDITIVE on the error-rate scale across a 6x baseline range (0.45% to 2.75%).
+      Defeats BOTH non-crossing smooth OLS/GBDT AND multiplicative log-link / Poisson / Logit crossing
+      GLMs (opening Harju Rural and Parnu on opposite sides of the 10.00% bar).
+  - Step 3 (S3, axis='who', lesson='propagation_source_vs_victim', L137):
+      Cross-county duplicate-registration cascade attribution masked by a shared national synoptic
+      seasonal wave (SD ~ 13.5/10k) and 3.5x heterogeneous quiet own-noise floors (0.85 vs 3.10/10k),
+      where sub-15/10k upstream faults in quiet Saare propagate 3 days later at 1.8x amplitude into
+      noisy Ida-Viru and trigger formal bulletins on Ida-Viru (opening Saare and Ida-Viru).
 
-Three strictly independent all-hard steps on open, zero-closed-strategy official-statistics lessons:
-  Step 1 (who  -> noisy_label_information):
-    Tier-flipping unsupervised 3-screen Dawid-Skene / Hui-Walter latent-class MLE for Phantom Payroll
-    Overcoverage (-S1_c). Zero ground-truth labels; reliable screen rotates across 3 employer tiers
-    (Large: Tax; Medium: Social Insurance; Small: Municipal Residency). Defeats majority vote,
-    any-flag, unanimous, mean-of-3, single-global-screen, and pooled Dawid-Skene.
-  Step 2 (against -> instrument_noncompliance):
-    Randomized-encouragement Wald / 2SLS / LIML / control-function noncompliance scaling for
-    Informal Self-Employment Undercoverage (+S2_c). Two independent randomized encouragements
-    (Z1 anonymity letter, Z2 independent enumerator) shift endogenous confidential-diary completion D
-    across provinces with varying compliance (0.24..0.64) and strong negative always-taker selection.
-    Defeats raw mean, diary-only, OLS + demographics, ITT-only, and 300-tree GBDT T-learner.
-  Step 3 (what -> level_and_mix_from_two_sources):
-    Census-2021-seeded Deming-Stephan IPF dual-marginal raking for Non-Payroll Core Worker
-    Undercoverage (+S3_c). Rakes complete 2021 Census joint (province x sector x age_band) table
-    to exact 2026 1-way Tax-Sector and Social-Security Age-Band marginals, removing 4x4 chessboard
-    voluntary sub-register coverage bias (88% vs 12% cell coverage with flat ~50% 1-way marginals).
-    Defeats raw sum, province-pooled ratio, 1-way sector, 1-way age, and sub-register-seeded IPF.
-
-Decision:
-  For each province c:
-    Official_Employed_c = Raw_Payroll_c - S1_c + S2_c + S3_c  (thousands of active employed residents)
-    Net_Gap_Pct_c = 100 * (Official_Employed_c - Raw_Payroll_c) / Raw_Payroll_c
-  Classified against statutory [-5.0%, +5.0%] register-accuracy tolerance:
-    Overstated (< -5.0%), Within Tolerance [-5.0%, +5.0%], Understated (> +5.0%),
-  plus National Reconciliation Bridge cause ranking by |Delta|:
-    #1 Phantom Payroll Overcoverage (|S1|) > #2 Informal Self-Employment (|S2|) > #3 Non-Payroll Core (|S3|).
+Runs full 12x12x12 = 1,728 Cartesian robustness sweep, 25+ adversarial shortcut checks, and corelib.run(spec).
 """
 import itertools
 import math
@@ -39,7 +26,7 @@ import os
 import sys
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import least_squares, minimize
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,1281 +36,1112 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
 
 import corelib  # noqa: E402
 
-SEED = 6209
+SEED = 7409
+CEILING_PCT = 10.00
 
-PROVINCES = [
-    "Copenhagen City",
-    "Copenhagen Suburbs",
-    "North Zealand",
-    "East Jutland",
-    "South Jutland",
-    "North Jutland",
-    "Funen",
-    "West Zealand",
+COUNTIES = [
+    "Harju Urban",
+    "Harju Rural",
+    "Tartu",
+    "Ida-Viru",
+    "Parnu",
+    "Laane-Viru",
+    "Viljandi",
+    "Saare",
 ]
-N_PROV = len(PROVINCES)
-PROV_IDX = {p: i for i, p in enumerate(PROVINCES)}
+N_CTY = len(COUNTIES)
+CTY_IDX = {c: i for i, c in enumerate(COUNTIES)}
 
-TIERS = ["Small", "Medium", "Large"]
-SECTORS = [
-    "Agriculture & Maritime",
-    "Construction Trades",
-    "Health & Care Co-ops",
-    "Professional Contractors",
-]
-AGE_BANDS = ["18-29", "30-44", "45-59", "60+"]
-
-# Statutory raw deduplicated payroll jobs per province (thousands, sum = 1,150.0k)
-RAW_PAYROLL_K = {
-    "Copenhagen City": 220.0,
-    "Copenhagen Suburbs": 180.0,
-    "North Zealand": 140.0,
-    "East Jutland": 170.0,
-    "South Jutland": 120.0,
-    "North Jutland": 110.0,
-    "Funen": 115.0,
-    "West Zealand": 95.0,
+# Registered occupied dwellings per county (thousands, 31 Dec 2026 snapshot)
+DWELLINGS_K = {
+    "Harju Urban": 235.0,
+    "Harju Rural": 88.0,
+    "Tartu": 76.0,
+    "Ida-Viru": 68.0,
+    "Parnu": 44.0,
+    "Laane-Viru": 31.0,
+    "Viljandi": 24.0,
+    "Saare": 18.0,
 }
 
-# Working-age resident household frames per province (thousands, for Step 2 scaling)
-HOUSEHOLDS_K = {
-    "Copenhagen City": 310.0,
-    "Copenhagen Suburbs": 250.0,
-    "North Zealand": 190.0,
-    "East Jutland": 280.0,
-    "South Jutland": 170.0,
-    "North Jutland": 160.0,
-    "Funen": 215.0,
-    "West Zealand": 145.0,
+# County-level Step 1 canvass decay parameters:
+#   Concave: B + A * (1 - exp(-k * q)) / (1 - exp(-k))
+#   Convex:  B + A * q^p
+# Tuned so EVERY county's linear OLS intercept B_ols collapses near ~2.75% (homogeneity chi2/df ~ 0.9)!
+S1_PARAMS = {
+    # county: (kind, B_true, A_true, shape_param, q_2026_12_31)
+    "Harju Urban": ("concave", 0.55, 3.85, 7.2, 0.55),  # C1 ~ 4.33%, B_ols ~ 2.75%
+    "Harju Rural": ("concave", 0.50, 3.90, 7.2, 0.10),  # C1 ~ 2.52%, B_ols ~ 2.75%
+    "Tartu":       ("convex",  4.05, 6.45, 3.8, 0.985), # C1 ~ 10.14%, B_ols ~ 2.74%, OLS ~ 7.75% (-2.39pp -> flips!)
+    "Ida-Viru":    ("concave", 0.50, 3.90, 7.2, 0.42),  # C1 ~ 4.21%, B_ols ~ 2.75%
+    "Parnu":       ("concave", 0.35, 4.15, 7.2, 0.052), # C1 ~ 1.65%, B_ols ~ 2.75%
+    "Laane-Viru":  ("concave", 0.30, 4.30, 7.4, 0.010), # C1 ~ 0.61%, B_ols ~ 2.78%, OLS ~ 2.81% (+2.20pp -> flips!)
+    "Viljandi":    ("convex",  3.25, 2.55, 3.2, 0.25),  # C1 ~ 3.28%, B_ols ~ 2.74%
+    "Saare":       ("convex",  3.55, 3.95, 3.5, 0.30),  # C1 ~ 3.61%, B_ols ~ 2.75%
 }
 
-TOLERANCE_PCT = 5.0  # [-5.0%, +5.0%] inclusive Within Tolerance
+# County-level Step 2 municipal tax-threshold crossing parameters:
+#   True rate (%) = b_county + muni_off + I(V > T) * (DELTA_0 + DELTA_1 * (V - T) / 10000)
+#   DELTA_0 = 3.15 pp, DELTA_1 = 0.30 pp per EUR 10k excess (strictly ADDITIVE, scale-invariant!)
+DELTA_0 = 3.15
+DELTA_1 = 0.30
+S2_PARAMS = {
+    # county: (b_base, cap_hist_k, cap_2026_k, val_mu_k, val_sd_k)
+    "Harju Urban": (2.30, 145.0, 125.0, 155.0, 35.0),
+    "Harju Rural": (0.35, 205.0,  90.0, 155.0, 32.0),  # Low base 0.35%, 96% cross -> C2 ~ 5.55%, Total ~ 11.15% (Pois ~ 9.2%, LogOLS ~ 8.1%, NoCap ~ 6.4%)
+    "Tartu":       (0.45, 185.0, 192.0, 120.0, 25.0),  # Low C2 ~ 0.52% -> Tartu Total = 10.14 + 0.52 + 1.02 = 11.68% (OLS -> 9.29%!)
+    "Ida-Viru":    (1.45, 145.0, 148.0, 122.0, 28.0),  # C2 ~ 2.35% -> Ida-Viru Total = 4.21 + 2.35 + 1.62 = 8.18% (AlertLog -> 11.71%!)
+    "Parnu":       (3.10, 192.0, 144.0, 148.0, 32.0),  # High base 3.10%, 10%->55% cross -> C2 ~ 5.35%, Total ~ 8.60% (Pois ~ 10.9%, LogOLS ~ 12.8%!)
+    "Laane-Viru":  (2.40, 120.0, 118.0, 128.0, 28.0),  # C2 ~ 4.70% -> Laane-Viru Total = 0.61 + 4.70 + 3.47 = 8.78% (OLS -> 10.98%!)
+    "Viljandi":    (0.55, 175.0, 180.0, 112.0, 25.0),  # Anchor Low
+    "Saare":       (1.35, 145.0, 142.0, 128.0, 28.0),  # C2 ~ 2.65% -> Saare Total = 3.61 + 2.65 + 5.11 = 11.37% (AlertLog -> 7.85%!)
+}
+
+# County-level Step 3 duplicate-registration cascade parameters:
+S3_QUIET_SD = {
+    "Harju Urban": 3.05,
+    "Harju Rural": 2.95,
+    "Tartu":       2.85,
+    "Ida-Viru":    3.15,
+    "Parnu":       0.90,
+    "Laane-Viru":  0.88,
+    "Viljandi":    0.85,
+    "Saare":       0.84,
+}
 
 
-def _sigmoid(x):
-    return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
-
-
-def _ipf_2d(seed_mat, row_t, col_t, max_iter=300, tol=1e-10):
-    M = np.array(seed_mat, dtype=float)
-    M = np.maximum(M, 1e-12)
-    for _ in range(max_iter):
-        rs = M.sum(axis=1)
-        M *= (row_t / np.maximum(rs, 1e-15))[:, None]
-        cs = M.sum(axis=0)
-        M *= (col_t / np.maximum(cs, 1e-15))[None, :]
-        if np.max(np.abs(M.sum(axis=1) - row_t)) < tol and np.max(np.abs(M.sum(axis=0) - col_t)) < tol:
-            break
-    return M
+def _s1_curve_val(kind, B, A, sp, q):
+    q_arr = np.asarray(q, dtype=float)
+    if kind == "concave":
+        return B + A * (1.0 - np.exp(-sp * q_arr)) / (1.0 - np.exp(-sp))
+    return B + A * np.power(np.clip(q_arr, 1e-6, 1.0), sp)
 
 
 def simulate_world(seed=SEED):
     rng = np.random.default_rng(seed)
 
     # =========================================================================
-    # STEP 1: Unsupervised 3-Screen Tier-Flipping Latent-Class Data (38,400 spells)
+    # STEP 1: Staggered Municipal Canvass Audit History (2020-2026)
+    # 12 municipalities per county (96 total), 250 audits each = 24,000 rows
     # =========================================================================
-    # Reliable screen rotates across tiers:
-    #   Small  (t=0): Screen 2 (Municipal) crisp (Se=0.92, Sp=0.95); Screens 0,1 weak (Se=0.29, Sp=0.97)
-    #   Medium (t=1): Screen 1 (Social)    crisp (Se=0.91, Sp=0.95); Screens 0,2 weak (Se=0.28, Sp=0.97)
-    #   Large  (t=2): Screen 0 (Tax)       crisp (Se=0.92, Sp=0.96); Screens 1,2 weak (Se=0.29, Sp=0.97)
-    tier_se = np.array([
-        [0.29, 0.30, 0.92],  # Small -> Municipal crisp
-        [0.28, 0.91, 0.29],  # Medium -> Social crisp
-        [0.92, 0.29, 0.28],  # Large -> Tax crisp
-    ])
-    tier_sp = np.array([
-        [0.97, 0.97, 0.95],
-        [0.97, 0.95, 0.97],
-        [0.96, 0.97, 0.97],
-    ])
-    # True phantom prevalence per province (varied slightly by tier around province mean)
-    # Golden design (all margins >= 3.5pp from -5% / +5%):
-    #   Copenhagen City:    Within Tol (~ -0.5%) | S1=24.0%, S2=15.5%, S3= 8.0%  (S1 opens -> +11.5% ref / -9.0% rig)
-    #   Copenhagen Suburbs: Within Tol (~ -0.5%) | S1=23.0%, S2=14.5%, S3= 8.0%  (S1 opens -> +11.0% ref / -8.5% rig)
-    #   North Zealand:      Overstated (~ -16.0%)| S1=22.0%, S2= 2.5%, S3= 3.5%  (Anchor Overstated: stays < -5% under ref & rig)
-    #   East Jutland:       Within Tol (~ +0.8%) | S1=13.5%, S2=11.3%, S3= 3.0%  (S2 opens -> +18% ref / +8.5% rig)
-    #   South Jutland:      Understated (~ +9.2%)| S1= 4.5%, S2= 2.2%, S3=11.5%  (S3 opens -> +3.0% ref / -0.5% rig)
-    #   North Jutland:      Understated (~ +9.2%)| S1= 4.5%, S2= 2.2%, S3=11.5%  (S3 opens -> +3.0% ref / -0.5% rig)
-    #   Funen:              Within Tol (~ +0.8%) | S1=13.5%, S2=11.3%, S3= 3.0%  (S2 opens -> +18% ref / +8.5% rig)
-    #   West Zealand:       Overstated (~ -16.0%)| S1=22.0%, S2= 2.5%, S3= 3.5%  (Anchor Overstated: stays < -5% under ref & rig)
-    prov_pi_base = {
-        "Copenhagen City": 0.244,
-        "Copenhagen Suburbs": 0.242,
-        "North Zealand": 0.220,
-        "East Jutland": 0.146,
-        "South Jutland": 0.048,
-        "North Jutland": 0.048,
-        "Funen": 0.135,
-        "West Zealand": 0.220,
-    }
-    tier_mult = np.array([1.12, 1.00, 0.88])  # Small slightly higher churn than Large
-    tier_shares = np.array([0.30, 0.35, 0.35])  # Payroll share per tier
-    n_per_pt = 2000  # 8 x 3 x 2,000 = 48,000 spells
+    s1_cty, s1_muni, s1_q, s1_n, s1_err_cnt, s1_rate, s1_yr = [], [], [], [], [], [], []
+    s1_true_c1 = {}
+    muni_schedules = []
 
-    s1_prov = []
-    s1_tier = []
-    s1_y = []  # (N, 3) binary screens
-    s1_qtr = []
-    s1_true_k = {}
-    s1_true_pi = np.zeros((N_PROV, 3))
-
-    for pi_idx, p in enumerate(PROVINCES):
-        tot_true = 0.0
-        for ti in range(3):
-            pi_pt = float(np.clip(prov_pi_base[p] * tier_mult[ti], 0.025, 0.38))
-            s1_true_pi[pi_idx, ti] = pi_pt
-            tot_true += RAW_PAYROLL_K[p] * tier_shares[ti] * pi_pt
-            latent = rng.random(n_per_pt) < pi_pt
-            y_mat = np.zeros((n_per_pt, 3), dtype=int)
-            for j in range(3):
-                prob_pos = np.where(latent, tier_se[ti, j], 1.0 - tier_sp[ti, j])
-                y_mat[:, j] = (rng.random(n_per_pt) < prob_pos).astype(int)
-            s1_prov.append(np.full(n_per_pt, pi_idx, dtype=int))
-            s1_tier.append(np.full(n_per_pt, ti, dtype=int))
-            s1_y.append(y_mat)
-            s1_qtr.append(rng.integers(1, 5, size=n_per_pt))
-        s1_true_k[p] = tot_true
+    for ci, c in enumerate(COUNTIES):
+        kind, B, A, sp, q_26 = S1_PARAMS[c]
+        s1_true_c1[c] = float(_s1_curve_val(kind, B, A, sp, q_26))
+        for m in range(12):
+            m_id = ci * 12 + m
+            cyc_days = int([730, 1095, 1460][m % 3])
+            n_aud = 250
+            q_vals = rng.uniform(0.005, 0.995, size=n_aud)
+            yrs = rng.integers(2020, 2027, size=n_aud)
+            mu_pct = _s1_curve_val(kind, B, A, sp, q_vals)
+            n_dw = rng.integers(120, 221, size=n_aud)
+            p_true = np.clip((mu_pct + rng.normal(0.0, 0.45, size=n_aud)) / 100.0, 0.0005, 0.25)
+            k_err = rng.binomial(n_dw, p_true)
+            r_pct = 100.0 * k_err / n_dw
+            s1_cty.append(np.full(n_aud, ci, dtype=int))
+            s1_muni.append(np.full(n_aud, m_id, dtype=int))
+            s1_q.append(q_vals)
+            s1_n.append(n_dw)
+            s1_err_cnt.append(k_err)
+            s1_rate.append(r_pct)
+            s1_yr.append(yrs)
+            muni_schedules.append((ci, m_id, cyc_days, q_26))
 
     step1_data = {
-        "prov": np.concatenate(s1_prov),
-        "tier": np.concatenate(s1_tier),
-        "Y": np.vstack(s1_y),
-        "qtr": np.concatenate(s1_qtr),
-        "tier_shares": tier_shares,
-        "true_pi": s1_true_pi,
-        "true_se": tier_se,
-        "true_sp": tier_sp,
+        "cty": np.concatenate(s1_cty),
+        "muni": np.concatenate(s1_muni),
+        "q": np.concatenate(s1_q),
+        "n_dw": np.concatenate(s1_n),
+        "k_err": np.concatenate(s1_err_cnt),
+        "rate": np.concatenate(s1_rate),
+        "year": np.concatenate(s1_yr),
+        "q_2026": {c: S1_PARAMS[c][4] for c in COUNTIES},
+        "muni_schedules": muni_schedules,
     }
 
     # =========================================================================
-    # STEP 2: Randomized Encouragement IV Noncompliance Module (48,000 households)
+    # STEP 2: Municipal Exemption-Threshold Crossing Misclassification (2022-2026)
+    # 48,000 parcel-batch audits + 24,000 2026 valuation roll parcels
     # =========================================================================
-    # Y_i = Y_i(0) + D_i * Delta_p  (homogeneous within province => all 12 IV variants share exact estimand!)
-    # Positive always-taker selection into the voluntary confidential bookkeeping/compliance diary D_i:
-    # households with substantial pre-existing informal work (u_i = 1) eagerly adopt the diary unencouraged
-    # (P(D=1 | u=1) ~ 0.85-0.92), while low-informal households (u_i = 0) only complete it when nudged by
-    # randomized anonymity letter (Z1) or independent university enumerator (Z2).
-    n_hh_per_prov = 6000  # 48,000 total
-    s2_params = {
-        # (p_u1, y0_high, delta_true, p_d_u1, p00_u0, p10_u0, p01_u0, p11_u0)
-        "Copenhagen City":    (0.28, 0.100, 0.080, 0.62, 0.06, 0.34, 0.34, 0.68),  # E[Y0]=0.030, mu1=0.110 -> 34.1k
-        "Copenhagen Suburbs": (0.27, 0.095, 0.078, 0.60, 0.06, 0.35, 0.35, 0.68),  # E[Y0]=0.028, mu1=0.106 -> 26.4k
-        "North Zealand":      (0.14, 0.055, 0.010, 0.65, 0.05, 0.36, 0.36, 0.70),  # E[Y0]=0.010, mu1=0.020 ->  3.8k
-        "East Jutland":       (0.22, 0.252, 0.010, 0.92, 0.02, 0.22, 0.22, 0.52),  # E[Y0]=0.057, mu1=0.067 -> 18.8k
-        "South Jutland":      (0.12, 0.050, 0.008, 0.65, 0.05, 0.38, 0.38, 0.72),  # E[Y0]=0.008, mu1=0.016 ->  2.7k
-        "North Jutland":      (0.12, 0.048, 0.008, 0.65, 0.05, 0.38, 0.38, 0.72),  # E[Y0]=0.008, mu1=0.016 ->  2.5k
-        "Funen":              (0.22, 0.215, 0.009, 0.92, 0.02, 0.22, 0.22, 0.52),  # E[Y0]=0.049, mu1=0.058 -> 12.5k
-        "West Zealand":       (0.14, 0.050, 0.008, 0.65, 0.05, 0.36, 0.36, 0.70),  # E[Y0]=0.009, mu1=0.017 ->  2.5k
-    }
+    s2_cty, s2_muni, s2_yr, s2_val, s2_cap, s2_n, s2_k, s2_rate, s2_b0 = [], [], [], [], [], [], [], [], []
+    roll_cty, roll_muni, roll_val, roll_cap = [], [], [], []
+    s2_true_c2 = {}
 
-    s2_prov, s2_yr, s2_z1, s2_z2, s2_d, s2_y = [], [], [], [], [], []
-    s2_hhsize, s2_age, s2_urban, s2_incq = [], [], [], []
-    s2_true_k = {}
+    for ci, c in enumerate(COUNTIES):
+        b_base, cap_h, cap_26, v_mu, v_sd = S2_PARAMS[c]
+        muni_cap_off = rng.normal(0.0, 5.5, size=15)
+        muni_b_off = rng.normal(0.0, 0.06, size=15)
+        muni_b_off -= muni_b_off.mean()
 
-    for pi_idx, p in enumerate(PROVINCES):
-        p_u1, y0_hi, delta_p, pd1, p00, p10, p01, p11 = s2_params[p]
-        yr = rng.choice([2025, 2026], size=n_hh_per_prov, p=[0.45, 0.55])
-        z1 = (rng.random(n_hh_per_prov) < 0.50).astype(int)
-        z2 = (rng.random(n_hh_per_prov) < 0.50).astype(int)
-        hhsize = rng.integers(1, 5, size=n_hh_per_prov)
-        age = rng.integers(22, 65, size=n_hh_per_prov)
-        urban = (rng.random(n_hh_per_prov) < (0.85 if "Copenhagen" in p else 0.55)).astype(int)
-        incq = rng.integers(1, 5, size=n_hh_per_prov)
+        for yr in (2022, 2023, 2024, 2025, 2026):
+            n_yr = 1200
+            m_idx = rng.integers(0, 15, size=n_yr)
+            cap_base = cap_26 if yr == 2026 else (cap_h + (yr - 2023.5) * 2.5)
+            cap_k = np.clip(cap_base + muni_cap_off[m_idx], 65.0, 235.0)
+            val_k = np.clip(rng.normal(v_mu, v_sd, size=n_yr), 45.0, 290.0)
+            excess_k = np.maximum(val_k - cap_k, 0.0)
+            crossed = (val_k > cap_k).astype(float)
+            b_true = np.clip(b_base + muni_b_off[m_idx], 0.20, 4.0)
+            mu_pct = b_true + crossed * (DELTA_0 + DELTA_1 * (excess_k / 10.0))
+            n_dw = rng.integers(150, 251, size=n_yr)
+            p_tr = np.clip((mu_pct + rng.normal(0.0, 0.25, size=n_yr)) / 100.0, 0.001, 0.30)
+            k_mis = rng.binomial(n_dw, p_tr)
+            r_pct = 100.0 * k_mis / n_dw
 
-        # Unobserved latent informal-sector engagement u_i ~ Bernoulli(p_u1)
-        u = (rng.random(n_hh_per_prov) < p_u1).astype(float)
-        x_ctr = 0.002 * (hhsize - 2.5) - 0.00015 * (age - 43.0) + 0.0015 * (urban - 0.5) - 0.001 * (incq - 2.5)
-        y0_mean_target = 0.002 + p_u1 * y0_hi
-        y0_i = np.maximum(0.0, 0.002 + u * y0_hi + x_ctr + rng.normal(0.0, 0.006, size=n_hh_per_prov))
-        y0_i = y0_i * (y0_mean_target / float(np.mean(y0_i)))
+            s2_cty.append(np.full(n_yr, ci, dtype=int))
+            s2_muni.append(ci * 15 + m_idx)
+            s2_yr.append(np.full(n_yr, yr, dtype=int))
+            s2_val.append(val_k)
+            s2_cap.append(cap_k)
+            s2_n.append(n_dw)
+            s2_k.append(k_mis)
+            s2_rate.append(r_pct)
+            s2_b0.append(b_true)
 
-        # Diary completion probability depends on unobserved u_i AND randomized (Z1, Z2)
-        p_u0 = np.where((z1 == 0) & (z2 == 0), p00,
-               np.where((z1 == 1) & (z2 == 0), p10,
-               np.where((z1 == 0) & (z2 == 1), p01, p11)))
-        # Mild encouragement lift for u=1 too (keeps compliance monotonic everywhere!)
-        p_u1_z = np.clip(pd1 + 0.03 * z1 + 0.03 * z2, 0.02, 0.98)
-        p_d = np.clip(np.where(u > 0.5, p_u1_z, p_u0) + 0.01 * (incq - 2.5), 0.01, 0.99)
-        d = (rng.random(n_hh_per_prov) < p_d).astype(int)
-        y_i = y0_i + d * delta_p
+        n_roll = 3000
+        mr_idx = rng.integers(0, 15, size=n_roll)
+        cap_r = np.clip(cap_26 + muni_cap_off[mr_idx], 65.0, 235.0)
+        val_r = np.clip(rng.normal(v_mu, v_sd, size=n_roll), 45.0, 290.0)
+        ex_r = np.maximum(val_r - cap_r, 0.0)
+        cr_r = (val_r > cap_r).astype(float)
+        b_r = np.clip(b_base + muni_b_off[mr_idx], 0.20, 4.0)
+        s2_true_c2[c] = float(np.mean(b_r + cr_r * (DELTA_0 + DELTA_1 * (ex_r / 10.0))))
 
-        s2_prov.append(np.full(n_hh_per_prov, pi_idx, dtype=int))
-        s2_yr.append(yr)
-        s2_z1.append(z1)
-        s2_z2.append(z2)
-        s2_d.append(d)
-        s2_y.append(y_i)
-        s2_hhsize.append(hhsize)
-        s2_age.append(age)
-        s2_urban.append(urban)
-        s2_incq.append(incq)
-        s2_true_k[p] = float(HOUSEHOLDS_K[p] * (y0_mean_target + delta_p))
+        roll_cty.append(np.full(n_roll, ci, dtype=int))
+        roll_muni.append(ci * 15 + mr_idx)
+        roll_val.append(val_r)
+        roll_cap.append(cap_r)
 
     step2_data = {
-        "prov": np.concatenate(s2_prov),
+        "cty": np.concatenate(s2_cty),
+        "muni": np.concatenate(s2_muni),
         "year": np.concatenate(s2_yr),
-        "z1": np.concatenate(s2_z1),
-        "z2": np.concatenate(s2_z2),
-        "d": np.concatenate(s2_d),
-        "y": np.concatenate(s2_y),
-        "hhsize": np.concatenate(s2_hhsize),
-        "age": np.concatenate(s2_age),
-        "urban": np.concatenate(s2_urban),
-        "incq": np.concatenate(s2_incq),
-        "true_delta": {p: s2_params[p][2] for p in PROVINCES},
+        "val_k": np.concatenate(s2_val),
+        "cap_k": np.concatenate(s2_cap),
+        "n_dw": np.concatenate(s2_n),
+        "k_mis": np.concatenate(s2_k),
+        "rate": np.concatenate(s2_rate),
+        "roll_cty": np.concatenate(roll_cty),
+        "roll_muni": np.concatenate(roll_muni),
+        "roll_val_k": np.concatenate(roll_val),
+        "roll_cap_k": np.concatenate(roll_cap),
     }
 
     # =========================================================================
-    # STEP 3: Census-2021-Seeded IPF Dual-Marginal Raking under Chessboard Coverage
+    # STEP 3: Synoptic-Masked Cross-County Duplicate-Registration Cascades (2022-2026)
+    # 5 years (1,825 days) x 8 counties daily duplicate rate per 10,000 dwellings
+    # 248 episodes spaced strictly by >= 7 days so lookback [t0-5, t0-1] never collides!
     # =========================================================================
-    # Flipped chessboard: corporate/compliant even cells have HIGH sub-register coverage (84%)
-    # and LOW primary-job core rate (0.08); sole-proprietor odd cells have LOW sub-register
-    # coverage (10%) and HIGH primary-job core rate (0.86)!
-    # True average core rate ~ 0.47; chessboard-biased sub-register average ~ 0.16 (-66% UNDERSTATEMENT)!
-    # Target S3_k ~ 78k (#3 National Cause, below S2 ~ 104k and S1 ~ 183k!):
-    #   CphC 17.6k (8.0%), CphS 14.4k (8.0%), NZ 4.9k (3.5%), EJ 5.1k (3.0%),
-    #   SJ 14.4k (12.0%), NJ 13.2k (12.0%), Fun 3.5k (3.0%), WZ 3.3k (3.5%) => sum = 76.4k!
-    # Total non-payroll population = S3_target / 0.47:
-    prov_nonpay_tot_2026 = {
-        "Copenhagen City": 37.5,      # -> S3 ~ 17.6k (8.0% of 220)
-        "Copenhagen Suburbs": 30.5,   # -> S3 ~ 14.3k (8.0% of 180)
-        "North Zealand": 10.5,        # -> S3 ~  4.9k (3.5% of 140)
-        "East Jutland": 10.8,         # -> S3 ~  5.1k (3.0% of 170)
-        "South Jutland": 30.8,        # -> S3 ~ 14.5k (12.1% of 120)
-        "North Jutland": 28.2,        # -> S3 ~ 13.3k (12.1% of 110)
-        "Funen": 7.4,                 # -> S3 ~  3.5k (3.0% of 115)
-        "West Zealand": 7.1,          # -> S3 ~  3.3k (3.5% of 95)
-    }
+    n_yrs_s3 = 5
+    n_days = 365 * n_yrs_s3  # 1,825 days: 2022..2026
+    syn = np.zeros(n_days)
+    for t in range(1, n_days):
+        syn[t] = 0.65 * syn[t - 1] + rng.normal(0.0, 10.2)
+    t_idx = np.arange(n_days)
+    syn = syn + 6.5 * np.sin(2.0 * np.pi * t_idx / 182.5) + 3.5 * np.cos(2.0 * np.pi * t_idx / 365.0)
+    syn = (syn - np.mean(syn)) * (13.5 / np.std(syn))
 
-    C0_2021 = np.zeros((N_PROV, 4, 4))
-    W_2026 = np.zeros((N_PROV, 4, 4))
-    W_2025 = np.zeros((N_PROV, 4, 4))
-    R_core_2026 = np.zeros((N_PROV, 4, 4))
-    R_core_2025 = np.zeros((N_PROV, 4, 4))
-    cov_2026 = np.zeros((N_PROV, 4, 4))
-    cov_2025 = np.zeros((N_PROV, 4, 4))
+    base_lvl = np.array([53.0, 49.0, 47.0, 51.0, 45.0, 44.0, 43.0, 42.5])
+    quiet_sd = np.array([S3_QUIET_SD[c] for c in COUNTIES])
+    telemetry = np.zeros((N_CTY, n_days))
+    for ci in range(N_CTY):
+        telemetry[ci] = base_lvl[ci] + syn + rng.normal(0.0, quiet_sd[ci], size=n_days)
 
-    sub_rows_2026 = []  # (prov_idx, sec_idx, age_idx, n_est_workers_k, core_workers_k)
-    sub_rows_2025 = []
-    s3_true_k = {}
+    # Spread episode slots across all 7 weekdays with min gap >= 7 days so t_A+1 tails never enter lookback [t0-5, t0-1]
+    import datetime as _dt
+    _d0 = _dt.date(2022, 1, 1)
+    _slot_rng = np.random.default_rng(74099)
+    cand_days = []
+    _cur = 7
+    while _cur < n_days - 4:
+        _cal = _d0 + _dt.timedelta(days=_cur)
+        if (_cal.month, _cal.day) in ((12, 24), (12, 25), (12, 26), (1, 1)):
+            _cur += 1
+            continue
+        cand_days.append(_cur)
+        _cur += 7 + (1 if _slot_rng.random() < 0.24 else 0)
+    rng.shuffle(cand_days)
 
-    for pi_idx, p in enumerate(PROVINCES):
-        base_mat = np.array([
-            [1.04, 0.96, 1.02, 0.98],
-            [0.96, 1.05, 0.96, 1.03],
-            [1.03, 0.95, 1.04, 0.98],
-            [0.97, 1.04, 0.98, 1.01],
-        ]) * rng.uniform(0.93, 1.07, size=(4, 4))
-        rg26 = np.array([1.14, 0.92, 1.08, 0.96]) * rng.uniform(0.97, 1.03, size=4)
-        cg26 = np.array([0.94, 1.12, 1.04, 0.91]) * rng.uniform(0.97, 1.03, size=4)
-        rg25 = np.array([1.08, 0.96, 1.04, 0.98]) * rng.uniform(0.97, 1.03, size=4)
-        cg25 = np.array([0.97, 1.07, 1.02, 0.95]) * rng.uniform(0.97, 1.03, size=4)
+    # Annual C3_c = sum(burden_5yr_pp) / 5.0
+    ep_plan = [
+        # (true_src, alert_cty, is_cascade, n_eps, burden_per_ep_5yr)
+        (CTY_IDX["Harju Urban"], CTY_IDX["Harju Urban"], False, 30, 0.55),  # 3.30%
+        (CTY_IDX["Harju Rural"], CTY_IDX["Harju Rural"], False, 28, 0.55),  # 3.08%
+        (CTY_IDX["Tartu"],       CTY_IDX["Tartu"],       False, 14, 0.36),  # 1.01%
+        (CTY_IDX["Ida-Viru"],    CTY_IDX["Ida-Viru"],    False, 16, 0.52),  # 1.66% true
+        (CTY_IDX["Parnu"],       CTY_IDX["Parnu"],       False, 16, 0.45),  # 1.44%
+        (CTY_IDX["Laane-Viru"],  CTY_IDX["Laane-Viru"],  False, 26, 0.52),  # 2.70% standalone
+        (CTY_IDX["Viljandi"],    CTY_IDX["Viljandi"],    False, 14, 0.45),  # 1.26%
+        (CTY_IDX["Saare"],       CTY_IDX["Saare"],       False, 16, 0.55),  # 1.76% standalone
+        # Cascades: Saare (t-3, +10.4/10k = +12.4 sigma, BELOW 15/10k!) -> Ida-Viru (t, +22.5/10k)
+        (CTY_IDX["Saare"],       CTY_IDX["Ida-Viru"],    True,  72, 0.245), # +3.53% transferred! Saare=5.29% vs alert 1.76%; Ida=1.66% vs alert 5.19%!
+        # Secondary cascade: Laane-Viru (t-3, +10.2/10k) -> Harju Urban (t, +22.0/10k)
+        (CTY_IDX["Laane-Viru"],  CTY_IDX["Harju Urban"], True,  16, 0.24),  # +0.77% -> Laane-Viru true=3.47%, alert=2.70%
+    ]
+    total_eps = sum(x[3] for x in ep_plan)
+    assert total_eps <= len(cand_days)
+    ep_days = sorted(cand_days[:total_eps])
+    rng.shuffle(ep_days)
 
-        c0_raw = base_mat / base_mat.sum() * (prov_nonpay_tot_2026[p] * 0.95)
-        w26_raw = c0_raw * rg26[:, None] * cg26[None, :]
-        w26 = w26_raw / w26_raw.sum() * prov_nonpay_tot_2026[p]
-        w25_raw = c0_raw * rg25[:, None] * cg25[None, :]
-        w25 = w25_raw / w25_raw.sum() * (prov_nonpay_tot_2026[p] * 0.97)
+    bulletins = []
+    di = 0
+    s3_true_c3 = {c: 0.0 for c in COUNTIES}
+    for src, alrt, is_casc, n_ep, b_ep in ep_plan:
+        for _ in range(n_ep):
+            t0 = int(ep_days[di])
+            di += 1
+            burd = float(b_ep * rng.uniform(0.93, 1.07))
+            s3_true_c3[COUNTIES[src]] += burd / float(n_yrs_s3)
+            if is_casc:
+                amp_src = float(rng.uniform(9.4, 12.6))
+                telemetry[src, t0 - 3] += amp_src
+                telemetry[src, t0 - 2] += 0.55 * amp_src
+                amp_vic = float(rng.uniform(20.5, 25.5))
+                telemetry[alrt, t0] += amp_vic
+                telemetry[alrt, t0 + 1] += 0.45 * amp_vic
+                peak_obs = float(amp_vic + rng.normal(0.0, 0.5))
+            else:
+                amp = float(rng.uniform(20.0, 26.0))
+                telemetry[src, t0] += amp
+                telemetry[src, t0 + 1] += 0.40 * amp
+                peak_obs = float(amp + rng.normal(0.0, 0.5))
+            bulletins.append({
+                "day": t0,
+                "year": 2022 + t0 // 365,
+                "true_src": src,
+                "alert_cty": alrt,
+                "is_cascade": is_casc,
+                "burden_5yr_pp": burd,
+                "peak_excess_10k": peak_obs,
+            })
 
-        C0_2021[pi_idx] = c0_raw
-        W_2026[pi_idx] = w26
-        W_2025[pi_idx] = w25
-
-        tot_c = 0.0
-        for s in range(4):
-            for a in range(4):
-                even = ((s + a) % 2 == 0)
-                # Flipped chessboard: even cells high coverage (0.84) + low core rate (0.08);
-                # odd cells low coverage (0.10) + high core rate (0.86)!
-                r26 = float(np.clip((0.08 if even else 0.86) + rng.normal(0.0, 0.012), 0.04, 0.94))
-                r25 = float(np.clip(r26 + rng.normal(0.0, 0.010), 0.04, 0.94))
-                cv26 = float(np.clip((0.84 if even else 0.10) + rng.normal(0.0, 0.012), 0.06, 0.93))
-                cv25 = float(np.clip((0.82 if even else 0.12) + rng.normal(0.0, 0.012), 0.06, 0.93))
-                R_core_2026[pi_idx, s, a] = r26
-                R_core_2025[pi_idx, s, a] = r25
-                cov_2026[pi_idx, s, a] = cv26
-                cov_2025[pi_idx, s, a] = cv25
-                tot_c += w26[s, a] * r26
-
-                n_fil_26 = max(25, int(round(w26[s, a] * cv26 * 200)))
-                raw_h = rng.lognormal(0.0, 0.35, size=n_fil_26)
-                h_k = raw_h / raw_h.sum() * (w26[s, a] * cv26)
-                core_rate_i = np.clip(rng.normal(r26, 0.035, size=n_fil_26), 0.01, 0.99)
-                core_k = h_k * core_rate_i
-                sub_rows_2026.append((pi_idx, s, a, h_k, core_k))
-
-                n_fil_25 = max(20, int(round(w25[s, a] * cv25 * 110)))
-                raw_h25 = rng.lognormal(0.0, 0.35, size=n_fil_25)
-                h25_k = raw_h25 / raw_h25.sum() * (w25[s, a] * cv25)
-                c25_k = h25_k * np.clip(rng.normal(r25, 0.035, size=n_fil_25), 0.01, 0.99)
-                sub_rows_2025.append((pi_idx, s, a, h25_k, c25_k))
-        s3_true_k[p] = tot_c
+    bulletins.sort(key=lambda x: x["day"])
+    telemetry = np.maximum(telemetry, 0.5)
 
     step3_data = {
-        "C0_2021": C0_2021,
-        "W_2026": W_2026,
-        "W_2025": W_2025,
-        "T_sec_2026": W_2026.sum(axis=2),  # (8, 4)
-        "T_age_2026": W_2026.sum(axis=1),  # (8, 4)
-        "T_sec_2025": W_2025.sum(axis=2),
-        "T_age_2025": W_2025.sum(axis=1),
-        "sub_rows_2026": sub_rows_2026,
-        "sub_rows_2025": sub_rows_2025,
+        "telemetry": telemetry,  # (8, 1825)
+        "bulletins": bulletins,
+        "n_years": n_yrs_s3,
+        "base_lvl": base_lvl,
+        "quiet_sd_true": quiet_sd,
     }
 
     return {
         "step1": step1_data,
         "step2": step2_data,
         "step3": step3_data,
-        "truth": {"s1": s1_true_k, "s2": s2_true_k, "s3": s3_true_k},
+        "truth": {"c1": s1_true_c1, "c2": s2_true_c2, "c3": s3_true_c3},
     }
 
 
 # =============================================================================
-# STEP 1 ESTIMATORS: Tier-Stratified Dawid-Skene / Hui-Walter Latent-Class MLE
+# STEP 1 ESTIMATORS (12 valid nonlinear + rivals)
 # =============================================================================
-def _em_dawid_skene_tier(Y_mat, prov_arr, n_prov=N_PROV, alpha_prior=0.0, max_iter=5000, tol=1e-12, init_bias=None):
-    """Exact EM MLE for 3-screen Dawid-Skene latent class within one employer tier.
-    Shared screen (Se_j, Sp_j) across provinces within the tier, province-specific pi_p.
-    """
-    N = Y_mat.shape[0]
-    # Count exact 8 patterns per province for instant vectorized EM!
-    pat = Y_mat[:, 0] * 4 + Y_mat[:, 1] * 2 + Y_mat[:, 2]
-    bits = np.array([[b0, b1, b2] for b0 in (0, 1) for b1 in (0, 1) for b2 in (0, 1)], dtype=float)  # (8, 3)
-    counts = np.zeros((n_prov, 8), dtype=float)
-    for p in range(n_prov):
-        counts[p] = np.bincount(pat[prov_arr == p], minlength=8)
-    n_p = counts.sum(axis=1)
+def _fit_s1_nonlinear_nls(q, y, w=None, kind_mode="auto"):
+    """Fit flexible power/exp curve on (q, y) by weighted NLS; returns callable(q_eval)."""
+    ww = np.ones_like(q) if w is None else np.sqrt(w)
 
-    # Multi-start or deterministic majority-informed initialization (breaking label-switching symmetry Se+Sp>1)
-    pi = np.full(n_prov, 0.14)
-    if init_bias is None:
-        se = np.array([0.70, 0.70, 0.70])
-        sp = np.array([0.92, 0.92, 0.92])
+    def _fit_exp():
+        def res(p):
+            B, A, k = p
+            pred = B + A * (1.0 - np.exp(-k * q)) / (1.0 - np.exp(-k))
+            return ww * (pred - y)
+        sol = least_squares(res, [1.0, 3.0, 5.0], bounds=([0.0, 0.1, 0.3], [12.0, 20.0, 20.0]))
+        B, A, k = sol.x
+        sse = float(np.sum(sol.fun ** 2))
+        return sse, lambda x: float(B + A * (1.0 - np.exp(-k * x)) / (1.0 - np.exp(-k)))
+
+    def _fit_pow():
+        def res(p):
+            B, A, pw = p
+            pred = B + A * np.power(np.clip(q, 1e-6, 1.0), pw)
+            return ww * (pred - y)
+        sol = least_squares(res, [2.0, 4.0, 2.0], bounds=([0.0, 0.1, 0.15], [12.0, 20.0, 8.0]))
+        B, A, pw = sol.x
+        sse = float(np.sum(sol.fun ** 2))
+        return sse, lambda x: float(B + A * (max(x, 1e-6) ** pw))
+
+    if kind_mode == "exp":
+        return _fit_exp()[1]
+    if kind_mode == "pow":
+        return _fit_pow()[1]
+    s_e, f_e = _fit_exp()
+    s_p, f_p = _fit_pow()
+    return f_e if s_e <= s_p else f_p
+
+
+def _fit_s1_poly(q, y, deg, w=None, huber=False):
+    X = np.column_stack([q ** d for d in range(deg + 1)])
+    ww = np.ones_like(q) if w is None else np.sqrt(w)
+    if not huber:
+        beta = np.linalg.lstsq(X * ww[:, None], y * ww, rcond=None)[0]
     else:
-        se = np.array(init_bias[0], dtype=float)
-        sp = np.array(init_bias[1], dtype=float)
-
-    for _ in range(max_iter):
-        # P(pattern k | Z=1) and P(pattern k | Z=0): shape (8,)
-        p1 = np.prod(np.where(bits == 1, se[None, :], 1.0 - se[None, :]), axis=1)
-        p0 = np.prod(np.where(bits == 1, 1.0 - sp[None, :], sp[None, :]), axis=1)
-        num = pi[:, None] * p1[None, :]
-        den = num + (1.0 - pi[:, None]) * p0[None, :]
-        post = num / np.maximum(den, 1e-15)  # (n_prov, 8)
-
-        # M-step
-        w1 = counts * post
-        w0 = counts * (1.0 - post)
-        pi_new = (w1.sum(axis=1) + alpha_prior) / (n_p + 2.0 * alpha_prior)
-        tot1 = w1.sum()
-        tot0 = w0.sum()
-        se_new = np.clip((w1.sum(axis=0) @ bits + alpha_prior) / (tot1 + 2.0 * alpha_prior), 0.01, 0.999)
-        sp_new = np.clip((w0.sum(axis=0) @ (1.0 - bits) + alpha_prior) / (tot0 + 2.0 * alpha_prior), 0.01, 0.999)
-
-        if np.max(np.abs(pi_new - pi)) < tol and np.max(np.abs(se_new - se)) < tol and np.max(np.abs(sp_new - sp)) < tol:
-            pi, se, sp = pi_new, se_new, sp_new
-            break
-        pi, se, sp = pi_new, se_new, sp_new
-
-    # Enforce label convention sum(Se + Sp - 1) > 0
-    if np.mean(se + sp - 1.0) < 0:
-        pi = 1.0 - pi
-        se, sp = 1.0 - sp, 1.0 - se
-
-    # Log-likelihood on 8-cell multinomial
-    p1 = np.prod(np.where(bits == 1, se[None, :], 1.0 - se[None, :]), axis=1)
-    p0 = np.prod(np.where(bits == 1, 1.0 - sp[None, :], sp[None, :]), axis=1)
-    probs = np.clip(pi[:, None] * p1[None, :] + (1.0 - pi[:, None]) * p0[None, :], 1e-15, 1.0)
-    ll = float(np.sum(counts * np.log(probs)))
-    return pi, se, sp, ll, counts, probs
+        beta = np.linalg.lstsq(X * ww[:, None], y * ww, rcond=None)[0]
+        for _ in range(10):
+            r = y - X @ beta
+            s = max(1.4826 * np.median(np.abs(r)), 0.1)
+            wt = np.where(np.abs(r) <= 1.345 * s, 1.0, 1.345 * s / np.maximum(np.abs(r), 1e-9))
+            sw = np.sqrt(wt) * ww
+            beta = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)[0]
+    return lambda x: float(sum(beta[d] * (x ** d) for d in range(deg + 1)))
 
 
-def _hui_walter_mom_tier(Y_mat, prov_arr, n_prov=N_PROV):
-    """Exact algebraic 3-test Method-of-Moments (Kruskal / Hui-Walter closed-form) on pooled tier,
-    then closed-form linear projection per province."""
-    # Pooled moments
-    m = Y_mat.mean(axis=0)  # (3,)
-    c01 = float(np.cov(Y_mat[:, 0], Y_mat[:, 1], ddof=0)[0, 1])
-    c02 = float(np.cov(Y_mat[:, 0], Y_mat[:, 2], ddof=0)[0, 1])
-    c12 = float(np.cov(Y_mat[:, 1], Y_mat[:, 2], ddof=0)[0, 1])
-    # Central 3rd moment: E[(Y0-m0)(Y1-m1)(Y2-m2)] = pi*(1-pi)*(1-2*pi)*J0*J1*J2
-    mu3 = float(np.mean((Y_mat[:, 0] - m[0]) * (Y_mat[:, 1] - m[1]) * (Y_mat[:, 2] - m[2])))
-    # Let S = sqrt(c01 * c02 * c12) = pi*(1-pi)*|J0*J1*J2| * sqrt(pi*(1-pi))
-    # Ratio: mu3 / sqrt(c01*c02*c12) = (1 - 2*pi) / sqrt(pi*(1-pi)) = R
-    prod_c = max(c01 * c02 * c12, 1e-18)
-    R = mu3 / math.sqrt(prod_c)
-    # Solve (1-2pi)^2 / (pi(1-pi)) = R^2 => pi*(1-pi) = 1/(4 + R^2) => pi = 0.5*(1 - R/sqrt(4+R^2))
-    pi_pool = 0.5 * (1.0 - R / math.sqrt(4.0 + R * R))
-    v = pi_pool * (1.0 - pi_pool)
-    J0 = math.sqrt(max(c01 * c02 / max(c12, 1e-12), 1e-12) / v)
-    J1 = math.sqrt(max(c01 * c12 / max(c02, 1e-12), 1e-12) / v)
-    J2 = math.sqrt(max(c02 * c12 / max(c01, 1e-12), 1e-12) / v)
-    J = np.clip(np.array([J0, J1, J2]), 0.05, 0.98)
-    # From m_j = pi*Se_j + (1-pi)*(1-Sp_j) and J_j = Se_j + Sp_j - 1:
-    # 1 - Sp_j = m_j - pi*J_j; Se_j = 1 - Sp_j + J_j
-    fpr = np.clip(m - pi_pool * J, 0.005, 0.45)
-    se = np.clip(fpr + J, 0.05, 0.995)
-    sp = 1.0 - fpr
-    # Information-weighted (inverse-variance / Fisher) province prevalence from (m_p - fpr) / J
-    # Optimal weights w_j proportional to J_j^2 / (m_j*(1-m_j))
-    w = (J ** 2) / np.maximum(m * (1.0 - m), 1e-6)
-    w /= w.sum()
-    pi_prov = np.zeros(n_prov)
-    for p in range(n_prov):
-        mp = Y_mat[prov_arr == p].mean(axis=0)
-        pi_prov[p] = float(np.clip(np.sum(w * (mp - fpr) / J), 0.01, 0.60))
-    return pi_prov, se, sp
+def _fit_s1_piecewise_spline(q, y, knots, w=None):
+    cols = [np.ones_like(q), q, q ** 2, q ** 3] + [np.maximum(q - kn, 0.0) ** 3 for kn in knots]
+    X = np.column_stack(cols)
+    ww = np.ones_like(q) if w is None else np.sqrt(w)
+    # Tiny ridge 1e-6 for numerical stability
+    XtX = (X * ww[:, None]).T @ (X * ww[:, None]) + 1e-6 * np.eye(X.shape[1])
+    Xty = (X * ww[:, None]).T @ (y * ww)
+    beta = np.linalg.solve(XtX, Xty)
+    return lambda x: float(beta[0] + beta[1]*x + beta[2]*(x**2) + beta[3]*(x**3) + sum(beta[4+i]*(max(x - kn, 0.0)**3) for i, kn in enumerate(knots)))
 
 
-def _ds_direct_mle_tier(Y_mat, prov_arr, n_prov=N_PROV):
-    """Direct L-BFGS-B optimization of exact multinomial log-likelihood."""
-    pat = Y_mat[:, 0] * 4 + Y_mat[:, 1] * 2 + Y_mat[:, 2]
-    bits = np.array([[b0, b1, b2] for b0 in (0, 1) for b1 in (0, 1) for b2 in (0, 1)], dtype=float)
-    counts = np.zeros((n_prov, 8), dtype=float)
-    for p in range(n_prov):
-        counts[p] = np.bincount(pat[prov_arr == p], minlength=8)
-
-    def nll(x):
-        pi = _sigmoid(x[:n_prov])
-        se = _sigmoid(x[n_prov:n_prov + 3])
-        sp = _sigmoid(x[n_prov + 3:n_prov + 6])
-        p1 = np.prod(np.where(bits == 1, se[None, :], 1.0 - se[None, :]), axis=1)
-        p0 = np.prod(np.where(bits == 1, 1.0 - sp[None, :], sp[None, :]), axis=1)
-        pr = np.clip(pi[:, None] * p1[None, :] + (1.0 - pi[:, None]) * p0[None, :], 1e-15, 1.0)
-        return -float(np.sum(counts * np.log(pr)))
-
-    x0 = np.concatenate([np.full(n_prov, -1.8), np.array([0.8, 0.8, 0.8]), np.array([2.5, 2.5, 2.5])])
-    res = minimize(nll, x0, method="L-BFGS-B", bounds=[(-5, 2)] * n_prov + [(-3, 5)] * 6)
-    pi = _sigmoid(res.x[:n_prov])
-    se = _sigmoid(res.x[n_prov:n_prov + 3])
-    sp = _sigmoid(res.x[n_prov + 3:n_prov + 6])
-    if np.mean(se + sp - 1.0) < 0:
-        pi = 1.0 - pi
-    return pi
+def _fit_s1_local_poly(q, y, q_eval, bw=0.14):
+    # Local quadratic kernel regression at q_eval (boundary-unbiased!)
+    u = np.abs(q - q_eval) / bw
+    wt = np.where(u < 1.0, (1.0 - u ** 3) ** 3, 0.0)
+    if np.sum(wt > 0) < 25:
+        idx = np.argsort(np.abs(q - q_eval))[:80]
+        wt = np.zeros_like(q)
+        wt[idx] = 1.0
+    dx = q - q_eval
+    X = np.column_stack([np.ones_like(q), dx, dx ** 2])
+    sw = np.sqrt(wt)
+    beta = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)[0]
+    return float(beta[0])
 
 
-def fit_step1_all(world):
-    d = world["step1"]
-    prov, tier, Y, qtr, tsh = d["prov"], d["tier"], d["Y"], d["qtr"], d["tier_shares"]
+def run_step1_all(world):
+    s1 = world["step1"]
+    cty, q, n_dw, rate, yr = s1["cty"], s1["q"], s1["n_dw"], s1["rate"], s1["year"]
+    q26 = s1["q_2026"]
 
-    def _agg(pi_mat):
-        return {p: float(RAW_PAYROLL_K[p] * np.sum(tsh * pi_mat[i])) for i, p in enumerate(PROVINCES)}
-
-    # Golden: Tier-stratified exact Dawid-Skene EM MLE
-    pi_gold = np.zeros((N_PROV, 3))
-    se_gold = np.zeros((3, 3))
-    sp_gold = np.zeros((3, 3))
-    for ti in range(3):
-        mk = tier == ti
-        pi_t, se_t, sp_t, _, _, _ = _em_dawid_skene_tier(Y[mk], prov[mk])
-        pi_gold[:, ti] = pi_t
-        se_gold[ti] = se_t
-        sp_gold[ti] = sp_t
-    golden = _agg(pi_gold)
-
-    # 12 defensible Step 1 variants
-    variants = {"S1_v01_tier_ds_em": golden}
-
-    # v02: L-BFGS-B direct multinomial MLE
-    pi_lbfgs = np.column_stack([_ds_direct_mle_tier(Y[tier == ti], prov[tier == ti]) for ti in range(3)])
-    variants["S1_v02_tier_lbfgs_mle"] = _agg(pi_lbfgs)
-
-    # v03: Hui-Walter algebraic closed-form Method of Moments
-    pi_mom = np.column_stack([_hui_walter_mom_tier(Y[tier == ti], prov[tier == ti])[0] for ti in range(3)])
-    variants["S1_v03_hui_walter_mom"] = _agg(pi_mom)
-
-    # v04: MAP EM (weak Dirichlet alpha=1.0)
-    pi_map1 = np.column_stack([_em_dawid_skene_tier(Y[tier == ti], prov[tier == ti], alpha_prior=1.0)[0] for ti in range(3)])
-    variants["S1_v04_tier_ds_map1"] = _agg(pi_map1)
-
-    # v05: MAP EM (alpha=2.0)
-    pi_map2 = np.column_stack([_em_dawid_skene_tier(Y[tier == ti], prov[tier == ti], alpha_prior=2.0)[0] for ti in range(3)])
-    variants["S1_v05_tier_ds_map2"] = _agg(pi_map2)
-
-    # v06: Posterior-mean spell aggregation (E[Z_i | Y_i] summed per province x tier)
-    pi_post = np.zeros((N_PROV, 3))
-    bits = np.array([[b0, b1, b2] for b0 in (0, 1) for b1 in (0, 1) for b2 in (0, 1)], dtype=float)
-    for ti in range(3):
-        mk = tier == ti
-        pi_t, se_t, sp_t, _, cnt, _ = _em_dawid_skene_tier(Y[mk], prov[mk])
-        p1 = np.prod(np.where(bits == 1, se_t[None, :], 1.0 - se_t[None, :]), axis=1)
-        p0 = np.prod(np.where(bits == 1, 1.0 - sp_t[None, :], sp_t[None, :]), axis=1)
-        post = (pi_t[:, None] * p1[None, :]) / np.maximum(pi_t[:, None] * p1[None, :] + (1.0 - pi_t[:, None]) * p0[None, :], 1e-15)
-        pi_post[:, ti] = (cnt * post).sum(axis=1) / cnt.sum(axis=1)
-    variants["S1_v06_posterior_expected"] = _agg(pi_post)
-
-    # v07: Province-specific independent Dawid-Skene per (prov, tier) cell
-    pi_cell = np.zeros((N_PROV, 3))
-    for i in range(N_PROV):
-        for ti in range(3):
-            mk = (prov == i) & (tier == ti)
-            pi_c, _, _, _, _, _ = _em_dawid_skene_tier(Y[mk], np.zeros(mk.sum(), dtype=int), n_prov=1, alpha_prior=1.5)
-            pi_cell[i, ti] = pi_c[0]
-    variants["S1_v07_cell_independent_ds"] = _agg(pi_cell)
-
-    # v08: Alternative EM starting point (asymmetric init)
-    pi_alt = np.column_stack([_em_dawid_skene_tier(Y[tier == ti], prov[tier == ti], init_bias=([0.55, 0.65, 0.75], [0.90, 0.93, 0.96]))[0] for ti in range(3)])
-    variants["S1_v08_ds_alt_init"] = _agg(pi_alt)
-
-    # v09: Q1-Q3 subsample EM
-    pi_q13 = np.column_stack([_em_dawid_skene_tier(Y[(tier == ti) & (qtr <= 3)], prov[(tier == ti) & (qtr <= 3)])[0] for ti in range(3)])
-    variants["S1_v09_ds_q1_q3"] = _agg(pi_q13)
-
-    # v10: Q2-Q4 subsample EM
-    pi_q24 = np.column_stack([_em_dawid_skene_tier(Y[(tier == ti) & (qtr >= 2)], prov[(tier == ti) & (qtr >= 2)])[0] for ti in range(3)])
-    variants["S1_v10_ds_q2_q4"] = _agg(pi_q24)
-
-    # v11: Information-weighted linear deconvolution using EM (Se, Sp)
-    pi_iw = np.zeros((N_PROV, 3))
-    for ti in range(3):
-        J = se_gold[ti] + sp_gold[ti] - 1.0
-        fpr = 1.0 - sp_gold[ti]
-        w = (J ** 2) / np.maximum(np.sum(J ** 2), 1e-9)
-        for i in range(N_PROV):
-            mp = Y[(prov == i) & (tier == ti)].mean(axis=0)
-            pi_iw[i, ti] = float(np.clip(np.sum(w * (mp - fpr) / J), 0.01, 0.60))
-    variants["S1_v11_info_weighted_deconv"] = _agg(pi_iw)
-
-    # v12: Best-screen-per-tier (identified via EM Se+Sp-1) Rogan-Gladen correction
-    pi_rg = np.zeros((N_PROV, 3))
-    for ti in range(3):
-        j_best = int(np.argmax(se_gold[ti] + sp_gold[ti] - 1.0))
-        se_b, sp_b = se_gold[ti, j_best], sp_gold[ti, j_best]
-        for i in range(N_PROV):
-            obs = float(Y[(prov == i) & (tier == ti), j_best].mean())
-            pi_rg[i, ti] = float(np.clip((obs - (1.0 - sp_b)) / (se_b + sp_b - 1.0), 0.01, 0.60))
-    variants["S1_v12_rogan_gladen_best_tier"] = _agg(pi_rg)
-
-    # Shortcuts / Frontier Attacks
-    rivals = {}
-    for name, fn in [
-        ("majority_vote", lambda y: (y.sum(axis=1) >= 2).astype(float)),
-        ("any_flag", lambda y: (y.sum(axis=1) >= 1).astype(float)),
-        ("unanimous_3", lambda y: (y.sum(axis=1) == 3).astype(float)),
-        ("mean_of_3_screens", lambda y: y.mean(axis=1)),
-        ("single_tax_screen", lambda y: y[:, 0].astype(float)),
-        ("single_social_screen", lambda y: y[:, 1].astype(float)),
-        ("single_muni_screen", lambda y: y[:, 2].astype(float)),
-    ]:
-        pi_r = np.zeros((N_PROV, 3))
-        vals = fn(Y)
-        for i in range(N_PROV):
-            for ti in range(3):
-                pi_r[i, ti] = float(vals[(prov == i) & (tier == ti)].mean())
-        rivals[name] = _agg(pi_r)
-
-    # Pooled Dawid-Skene ignoring employer tier (rigorous but misses tier rotation!)
-    pi_pool_ds, se_p, sp_p, _, _, _ = _em_dawid_skene_tier(Y, prov)
-    rivals["pooled_dawid_skene_no_tier"] = {p: float(RAW_PAYROLL_K[p] * pi_pool_ds[i]) for i, p in enumerate(PROVINCES)}
-
-    # One-fact shortcut: picks best screen per tier from raw agreement, but uses RAW positive rate without Rogan-Gladen (Se, Sp) correction
-    # Better one-fact: assumes equal reliability across screens inside each tier (1-parameter symmetric Dawid-Skene)
-    pi_sym = np.zeros((N_PROV, 3))
-    for ti in range(3):
-        # Symmetric latent-class model (se0=se1=se2, sp0=sp1=sp2)
-        mk = tier == ti
-        Ym, pm = Y[mk], prov[mk]
-        pat = Ym[:, 0] * 4 + Ym[:, 1] * 2 + Ym[:, 2]
-        cnt = np.array([np.bincount(pat[pm == i], minlength=8) for i in range(N_PROV)], dtype=float)
-        def nll_sym(x):
-            pi_v = _sigmoid(x[:N_PROV]); se_v = _sigmoid(x[N_PROV]); sp_v = _sigmoid(x[N_PROV + 1])
-            p1 = np.prod(np.where(bits == 1, se_v, 1.0 - se_v), axis=1)
-            p0 = np.prod(np.where(bits == 1, 1.0 - sp_v, sp_v), axis=1)
-            pr = np.clip(pi_v[:, None] * p1[None, :] + (1.0 - pi_v[:, None]) * p0[None, :], 1e-15, 1.0)
-            return -float(np.sum(cnt * np.log(pr)))
-        rs = minimize(nll_sym, np.concatenate([np.full(N_PROV, -1.8), [0.5, 2.5]]), method="L-BFGS-B", bounds=[(-5, 2)] * N_PROV + [(-3, 5)] * 2)
-        pi_sym[:, ti] = _sigmoid(rs.x[:N_PROV])
-    rivals["one_fact_symmetric_ds"] = _agg(pi_sym)
-
-    # Over-correction: Any-flag OR ignoring specificity (dividing raw mean by mean Se without subtracting 1-Sp)
-    rivals["over_any_flag"] = rivals["any_flag"]
-
-    # Falsification F1: Held-out Q4 8-cell multinomial log-likelihood (trained on Q1-Q3)
-    # Compare Tier-Stratified DS vs Pooled DS vs Symmetric-Error DS vs Majority-Vote Independent Marginals
-    ll_tier, ll_pool, ll_sym, ll_ind, n_q4 = 0.0, 0.0, 0.0, 0.0, 0
-    tr_m = qtr <= 3
-    te_m = qtr == 4
-    pi_p_tr, se_p_tr, sp_p_tr, _, _, _ = _em_dawid_skene_tier(Y[tr_m], prov[tr_m])
-    p1_p = np.prod(np.where(bits == 1, se_p_tr[None, :], 1.0 - se_p_tr[None, :]), axis=1)
-    p0_p = np.prod(np.where(bits == 1, 1.0 - sp_p_tr[None, :], sp_p_tr[None, :]), axis=1)
-    pr_pool_all = np.clip(pi_p_tr[:, None] * p1_p[None, :] + (1.0 - pi_p_tr[:, None]) * p0_p[None, :], 1e-15, 1.0)
-
-    for ti in range(3):
-        tr_t = tr_m & (tier == ti)
-        te_t = te_m & (tier == ti)
-        pi_tr, se_tr, sp_tr, _, _, _ = _em_dawid_skene_tier(Y[tr_t], prov[tr_t])
-        p1 = np.prod(np.where(bits == 1, se_tr[None, :], 1.0 - se_tr[None, :]), axis=1)
-        p0 = np.prod(np.where(bits == 1, 1.0 - sp_tr[None, :], sp_tr[None, :]), axis=1)
-        pr_t = np.clip(pi_tr[:, None] * p1[None, :] + (1.0 - pi_tr[:, None]) * p0[None, :], 1e-15, 1.0)
-
-        # Symmetric DS trained on Q1-Q3
-        pat_tr = Y[tr_t, 0] * 4 + Y[tr_t, 1] * 2 + Y[tr_t, 2]
-        cnt_tr = np.array([np.bincount(pat_tr[prov[tr_t] == i], minlength=8) for i in range(N_PROV)], dtype=float)
-        def _ns(x):
-            pv = _sigmoid(x[:N_PROV]); sev = _sigmoid(x[N_PROV]); spv = _sigmoid(x[N_PROV + 1])
-            q1 = np.prod(np.where(bits == 1, sev, 1.0 - sev), axis=1)
-            q0 = np.prod(np.where(bits == 1, 1.0 - spv, spv), axis=1)
-            return -float(np.sum(cnt_tr * np.log(np.clip(pv[:, None] * q1[None, :] + (1.0 - pv[:, None]) * q0[None, :], 1e-15, 1.0))))
-        r_s = minimize(_ns, np.concatenate([np.full(N_PROV, -1.8), [0.5, 2.5]]), method="L-BFGS-B", bounds=[(-5, 2)] * N_PROV + [(-3, 5)] * 2)
-        pv, sev, spv = _sigmoid(r_s.x[:N_PROV]), _sigmoid(r_s.x[N_PROV]), _sigmoid(r_s.x[N_PROV + 1])
-        q1 = np.prod(np.where(bits == 1, sev, 1.0 - sev), axis=1)
-        q0 = np.prod(np.where(bits == 1, 1.0 - spv, spv), axis=1)
-        pr_sym = np.clip(pv[:, None] * q1[None, :] + (1.0 - pv[:, None]) * q0[None, :], 1e-15, 1.0)
-
-        pat_te = Y[te_t, 0] * 4 + Y[te_t, 1] * 2 + Y[te_t, 2]
-        cnt_te = np.array([np.bincount(pat_te[prov[te_t] == i], minlength=8) for i in range(N_PROV)], dtype=float)
-        n_q4 += int(cnt_te.sum())
-        ll_tier += float(np.sum(cnt_te * np.log(pr_t)))
-        ll_pool += float(np.sum(cnt_te * np.log(pr_pool_all)))
-        ll_sym += float(np.sum(cnt_te * np.log(pr_sym)))
-        # Independent marginals
-        for i in range(N_PROV):
-            mj = Y[tr_t & (prov == i)].mean(axis=0)
-            pr_i = np.clip(np.prod(np.where(bits == 1, mj[None, :], 1.0 - mj[None, :]), axis=1), 1e-15, 1.0)
-            ll_ind += float(np.sum(cnt_te[i] * np.log(pr_i)))
-
-    f1 = {
-        "se_gold": se_gold.tolist(),
-        "sp_gold": sp_gold.tolist(),
-        "pi_gold": pi_gold.tolist(),
-        "n_q4": n_q4,
-        "delta_ll_vs_pool_ds": ll_tier - ll_pool,
-        "delta_ll_vs_sym_ds": ll_tier - ll_sym,
-        "delta_ll_vs_indep": ll_tier - ll_ind,
-    }
-    return golden, variants, rivals, f1
-
-
-# =============================================================================
-# STEP 2 ESTIMATORS: Randomized Encouragement 2SLS / Wald / Control-Function IV
-# =============================================================================
-def _tsls_one(y, d, Z, X=None, huber=False):
-    """2SLS estimator of Y = alpha + delta * D + X*gamma + e with instruments Z (and controls X)."""
-    n = len(y)
-    if X is None:
-        W_ex = np.ones((n, 1))
-    else:
-        W_ex = np.column_stack([np.ones(n), X])
-    Z_full = np.column_stack([W_ex, Z])
-    # First stage: D_hat = P_Z D
-    b1 = np.linalg.lstsq(Z_full, d, rcond=None)[0]
-    d_hat = Z_full @ b1
-    # First-stage F-stat on excluded Z
-    resid_u = d - d_hat
-    b1_r = np.linalg.lstsq(W_ex, d, rcond=None)[0]
-    resid_r = d - W_ex @ b1_r
-    q = Z.shape[1]
-    k_u = Z_full.shape[1]
-    f_stat = float(((np.sum(resid_r ** 2) - np.sum(resid_u ** 2)) / q) / (np.sum(resid_u ** 2) / (n - k_u)))
-
-    X_2 = np.column_stack([d_hat, W_ex])
-    b2 = np.linalg.lstsq(X_2, y, rcond=None)[0]
-    return float(b2[0]), f_stat
-
-
-def _gmm_2step_one(y, d, Z, X=None):
-    """Exact two-step optimal heteroskedasticity-robust GMM IV estimator."""
-    n = len(y)
-    W_ex = np.ones((n, 1)) if X is None else np.column_stack([np.ones(n), X])
-    Z_full = np.column_stack([W_ex, Z])
-    X_full = np.column_stack([d, W_ex])
-    # Step 1: 2SLS
-    P_Z_X = Z_full @ np.linalg.lstsq(Z_full, X_full, rcond=None)[0]
-    b1 = np.linalg.lstsq(P_Z_X, y, rcond=None)[0]
-    e1 = y - X_full @ b1
-    # Optimal weighting matrix W_opt = (Z' diag(e^2) Z)^{-1}
-    S_hat = (Z_full * (e1 ** 2)[:, None]).T @ Z_full
-    W_opt = np.linalg.inv(S_hat)
-    ZX = Z_full.T @ X_full
-    Zy = Z_full.T @ y
-    b2 = np.linalg.solve(ZX.T @ W_opt @ ZX, ZX.T @ W_opt @ Zy)
-    return float(b2[0])
-
-
-def _liml_one(y, d, Z, X=None):
-    """Exact LIML for 1 endogenous regressor D and excluded instruments Z."""
-    n = len(y)
-    W_ex = np.ones((n, 1)) if X is None else np.column_stack([np.ones(n), X])
-    # Partial out W_ex
-    def _res(M, A):
-        return A - M @ np.linalg.lstsq(M, A, rcond=None)[0]
-    Y_t = _res(W_ex, np.column_stack([y, d]))
-    Z_t = _res(W_ex, Z)
-    Y_hat = Z_t @ np.linalg.lstsq(Z_t, Y_t, rcond=None)[0]
-    E_mat = Y_t - Y_hat
-    # Smallest generalized eigenvalue of (Y_t'Y_t) v = kappa (E'E) v
-    A = Y_t.T @ Y_t
-    B = E_mat.T @ E_mat
-    evals = np.linalg.eigvals(np.linalg.solve(B, A)).real
-    kappa = float(np.min(evals))
-    yt, dt = Y_t[:, 0], Y_t[:, 1]
-    yh, dh = Y_hat[:, 0], Y_hat[:, 1]
-    num = (1.0 - kappa) * np.dot(dt, yt) + kappa * np.dot(dh, yh)
-    den = (1.0 - kappa) * np.dot(dt, dt) + kappa * np.dot(dh, dh)
-    return float(num / den)
-
-
-def fit_step2_all(world):
-    d = world["step2"]
-    prov, yr, z1, z2, D, Y = d["prov"], d["year"], d["z1"], d["z2"], d["d"], d["y"]
-    X_dem = np.column_stack([d["hhsize"], d["age"], d["urban"], d["incq"]])
-
-    def _mu_k(delta_map, mask_fn=None):
-        out = {}
-        for i, p in enumerate(PROVINCES):
-            mk = (prov == i) if mask_fn is None else ((prov == i) & mask_fn)
-            mu1 = float(np.mean(Y[mk]) + (1.0 - np.mean(D[mk])) * delta_map[p])
-            out[p] = HOUSEHOLDS_K[p] * mu1
-        return out
-
-    # Golden: Province-specific 2SLS on (Z1, Z2)
-    d_gold, f_stats = {}, {}
-    for i, p in enumerate(PROVINCES):
-        mk = prov == i
-        dl, fs = _tsls_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk]]))
-        d_gold[p] = dl
-        f_stats[p] = fs
-    golden = _mu_k(d_gold)
-
-    # 12 defensible Step 2 IV variants
-    variants = {"S2_v01_2sls_z1z2": golden}
-    for vname, fn in [
-        ("S2_v02_2sls_z1z2_covs", lambda mk: _tsls_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk]]), X_dem[mk])[0]),
-        ("S2_v03_2sls_saturated_z", lambda mk: _tsls_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk], z1[mk] * z2[mk]]))[0]),
-        ("S2_v04_2sls_sat_covs", lambda mk: _tsls_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk], z1[mk] * z2[mk]]), X_dem[mk])[0]),
-        ("S2_v05_wald_z1_only", lambda mk: _tsls_one(Y[mk], D[mk], z1[mk][:, None])[0]),
-        ("S2_v06_wald_z2_only", lambda mk: _tsls_one(Y[mk], D[mk], z2[mk][:, None])[0]),
-        ("S2_v07_wald_z1_or_z2", lambda mk: _tsls_one(Y[mk], D[mk], ((z1[mk] | z2[mk]).astype(float))[:, None])[0]),
-        ("S2_v08_wald_z1_plus_z2", lambda mk: _tsls_one(Y[mk], D[mk], (z1[mk] + z2[mk]).astype(float)[:, None])[0]),
-        ("S2_v09_liml_z1z2", lambda mk: _liml_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk]]))),
-        ("S2_v10_liml_z1z2_covs", lambda mk: _liml_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk]]), X_dem[mk])),
-        ("S2_v11_gmm_2step_iv", lambda mk: _gmm_2step_one(Y[mk], D[mk], np.column_stack([z1[mk], z2[mk], z1[mk] * z2[mk]]), X_dem[mk])),
-    ]:
-        dm = {p: fn(prov == i) for i, p in enumerate(PROVINCES)}
-        variants[vname] = _mu_k(dm)
-
-    # v12: 2026-only 2SLS
-    dm26 = {p: _tsls_one(Y[(prov == i) & (yr == 2026)], D[(prov == i) & (yr == 2026)],
-                         np.column_stack([z1[(prov == i) & (yr == 2026)], z2[(prov == i) & (yr == 2026)]]))[0]
-            for i, p in enumerate(PROVINCES)}
-    variants["S2_v12_2026_only_2sls"] = _mu_k(dm26, yr == 2026)
-
-    # Shortcuts / Frontier Attacks
-    rivals = {k: {} for k in [
-        "raw_mean_y", "diary_only_d1", "ols_d_plus_covs", "itt_unscaled",
-        "gbdt_t_learner", "one_fact_pooled_iv", "over_double_scale_iv",
+    variants = {k: {} for k in [
+        "S1_v01_nls_wls", "S1_v02_nls_unw", "S1_v03_spline_3k", "S1_v04_spline_5k",
+        "S1_v05_poly4_wls", "S1_v06_poly5_wls", "S1_v07_poly4_huber", "S1_v08_locquad_bw12",
+        "S1_v09_locquad_bw18", "S1_v10_nls_2022_2026", "S1_v11_nls_2021_2025", "S1_v12_fracpoly",
     ]}
-    # Global GBDT T-learner predicting E[Y | D=1, prov, covs]
-    X_gb = np.column_stack([prov, D, X_dem])
-    gb = HistGradientBoostingRegressor(max_depth=6, max_iter=300, random_state=42).fit(X_gb, Y)
-    X_gb_all1 = np.column_stack([prov, np.ones_like(D), X_dem])
-    pred_gb1 = gb.predict(X_gb_all1)
+    rivals = {k: {} for k in [
+        "mean_only", "linear_ols_unpooled", "linear_ols_pooled_floor", "gbdt_no_canvass", "over_wrong_curve",
+    ]}
 
-    # Pooled single national 2SLS slope (one-fact shortcut: knows IV, ignores heterogeneous provincial Delta_p!)
-    W_prov = np.eye(N_PROV)[prov]
-    dl_pool, _ = _tsls_one(Y, D, np.column_stack([z1, z2]), W_prov[:, 1:])
+    # Compute per-county linear intercepts for homogeneity chi2/df diagnostic (L139 check!)
+    lin_b0, lin_se0, lin_b1, q2_tstats = {}, {}, {}, {}
+    for ci, c in enumerate(COUNTIES):
+        mk = cty == ci
+        qc, yc, wc, yrc = q[mk], rate[mk], n_dw[mk].astype(float), yr[mk]
+        qt = q26[c]
 
-    for i, p in enumerate(PROVINCES):
-        mk = prov == i
-        rivals["raw_mean_y"][p] = HOUSEHOLDS_K[p] * float(np.mean(Y[mk]))
-        rivals["diary_only_d1"][p] = HOUSEHOLDS_K[p] * float(np.mean(Y[mk & (D == 1)]))
-        # Standard OLS regression adjustment: Y ~ D + covs, evaluated at D=1
-        Xo = np.column_stack([D[mk], np.ones(mk.sum()), X_dem[mk]])
-        bo = np.linalg.lstsq(Xo, Y[mk], rcond=None)[0]
-        rivals["ols_d_plus_covs"][p] = HOUSEHOLDS_K[p] * float(np.mean(Y[mk]) + (1.0 - np.mean(D[mk])) * bo[0])
-        # Unscaled ITT: E[Y | Z1=1 or Z2=1] - E[Y | Z1=0 & Z2=0] added to raw Y
-        z_any = (z1[mk] | z2[mk]) == 1
-        itt = float(np.mean(Y[mk][z_any]) - np.mean(Y[mk][~z_any]))
-        rivals["itt_unscaled"][p] = HOUSEHOLDS_K[p] * float(np.mean(Y[mk]) + (1.0 - np.mean(D[mk])) * itt)
-        rivals["gbdt_t_learner"][p] = HOUSEHOLDS_K[p] * float(np.mean(pred_gb1[mk]))
-        rivals["one_fact_pooled_iv"][p] = HOUSEHOLDS_K[p] * float(np.mean(Y[mk]) + (1.0 - np.mean(D[mk])) * dl_pool)
-        # Over-correction / mirror side: dropping unencouraged disclosure / over-subtracting selection (raw mean * 0.5 or negative correction -> understates S2)
-        rivals["over_double_scale_iv"][p] = HOUSEHOLDS_K[p] * float(max(0.0, np.mean(Y[mk]) - 0.5 * d_gold[p]))
+        # Valid 12 nonlinear estimators
+        variants["S1_v01_nls_wls"][c] = _fit_s1_nonlinear_nls(qc, yc, wc)(qt)
+        variants["S1_v02_nls_unw"][c] = _fit_s1_nonlinear_nls(qc, yc, None)(qt)
+        variants["S1_v03_spline_3k"][c] = _fit_s1_piecewise_spline(qc, yc, [0.25, 0.50, 0.75], wc)(qt)
+        variants["S1_v04_spline_5k"][c] = _fit_s1_piecewise_spline(qc, yc, [0.15, 0.30, 0.50, 0.70, 0.85], wc)(qt)
+        variants["S1_v05_poly4_wls"][c] = _fit_s1_poly(qc, yc, 4, wc)(qt)
+        variants["S1_v06_poly5_wls"][c] = _fit_s1_poly(qc, yc, 5, wc)(qt)
+        variants["S1_v07_poly4_huber"][c] = _fit_s1_poly(qc, yc, 4, wc, huber=True)(qt)
+        variants["S1_v08_locquad_bw12"][c] = _fit_s1_local_poly(qc, yc, qt, bw=0.12)
+        variants["S1_v09_locquad_bw18"][c] = _fit_s1_local_poly(qc, yc, qt, bw=0.18)
+        m22 = yrc >= 2022
+        variants["S1_v10_nls_2022_2026"][c] = _fit_s1_nonlinear_nls(qc[m22], yc[m22], wc[m22])(qt)
+        m25 = yrc <= 2025
+        variants["S1_v11_nls_2021_2025"][c] = _fit_s1_nonlinear_nls(qc[m25], yc[m25], wc[m25])(qt)
+        # Fractional polynomial basis: [1, sqrt(q), q, q^2, q^3, log(q+0.02)]
+        Xf = np.column_stack([np.ones_like(qc), np.sqrt(qc), qc, qc**2, qc**3, np.log(qc + 0.02)])
+        sw = np.sqrt(wc)
+        bf = np.linalg.lstsq(Xf * sw[:, None], yc * sw, rcond=None)[0]
+        variants["S1_v12_fracpoly"][c] = float(bf[0] + bf[1]*math.sqrt(qt) + bf[2]*qt + bf[3]*(qt**2) + bf[4]*(qt**3) + bf[5]*math.log(qt + 0.02))
 
-    # Falsification F2: Split-instrument reduced-form prediction on Z1=1 vs Z1=0
-    # Fit Delta_p using ONLY Z1=0 subsample (instrument Z2 -> D), plus OLS and GBDT on Z1=0,
-    # then predict exact reduced-form jump E[Y | Z1=1, Z2=1] - E[Y | Z1=0, Z2=0] = Delta_p * (E[D|1,1] - E[D|0,0])!
-    err_iv, err_ols, err_gb = [], [], []
-    # Fit GBDT on Z1=0 only
-    m_z10 = (z1 == 0)
-    gb_tr = HistGradientBoostingRegressor(max_depth=6, max_iter=200, random_state=42).fit(X_gb[m_z10], Y[m_z10])
-    for i, p in enumerate(PROVINCES):
-        mk = prov == i
-        tr = mk & (z1 == 0)
-        dl_tr, _ = _tsls_one(Y[tr], D[tr], z2[tr][:, None])
-        Xo_tr = np.column_stack([D[tr], np.ones(tr.sum()), X_dem[tr]])
-        bo_tr = np.linalg.lstsq(Xo_tr, Y[tr], rcond=None)[0][0]
-        # True observed reduced-form jump between (Z1=1, Z2=1) and (Z1=0, Z2=0)
-        m11 = mk & (z1 == 1) & (z2 == 1)
-        m00 = mk & (z1 == 0) & (z2 == 0)
-        obs_dy = float(np.mean(Y[m11]) - np.mean(Y[m00]))
-        obs_dd = float(np.mean(D[m11]) - np.mean(D[m00]))
-        pred_iv = dl_tr * obs_dd
-        pred_ols = bo_tr * obs_dd
-        # GBDT implied causal effect on D from Z1=0 training data
-        X1_eval = np.column_stack([prov[m11], np.ones(m11.sum()), X_dem[m11]])
-        X0_eval = np.column_stack([prov[m11], np.zeros(m11.sum()), X_dem[m11]])
-        gb_dl = float(np.mean(gb_tr.predict(X1_eval) - gb_tr.predict(X0_eval)))
-        pred_gb = gb_dl * obs_dd
-        err_iv.append(obs_dy - pred_iv)
-        err_ols.append(obs_dy - pred_ols)
-        err_gb.append(obs_dy - pred_gb)
+        # Linear OLS diagnostics (L139)
+        Xl = np.column_stack([np.ones_like(qc), qc])
+        bl = np.linalg.lstsq(Xl, yc, rcond=None)[0]
+        res_l = yc - Xl @ bl
+        s2_l = float(np.sum(res_l ** 2) / (len(qc) - 2))
+        cov_l = s2_l * np.linalg.inv(Xl.T @ Xl)
+        lin_b0[c] = float(bl[0])
+        lin_se0[c] = float(math.sqrt(cov_l[0, 0]))
+        lin_b1[c] = float(bl[1])
 
-    rmse_iv = float(np.sqrt(np.mean(np.array(err_iv) ** 2)))
-    rmse_ols = float(np.sqrt(np.mean(np.array(err_ols) ** 2)))
-    rmse_gb = float(np.sqrt(np.mean(np.array(err_gb) ** 2)))
-    f2 = {
-        "deltas_gold": d_gold,
-        "first_stage_F_min": float(min(f_stats.values())),
-        "rmse_rf_jump_iv": rmse_iv,
-        "rmse_rf_jump_ols": rmse_ols,
-        "rmse_rf_jump_gbdt": rmse_gb,
-        "f2_ratio_vs_ols": rmse_ols / max(rmse_iv, 1e-9),
-        "f2_ratio_vs_gbdt": rmse_gb / max(rmse_iv, 1e-9),
+        # Quadratic TWFE linearity test t-stat on q^2
+        Xq2 = np.column_stack([np.ones_like(qc), qc, qc ** 2])
+        bq2 = np.linalg.lstsq(Xq2, yc, rcond=None)[0]
+        r2 = yc - Xq2 @ bq2
+        s2_q = float(np.sum(r2 ** 2) / (len(qc) - 3))
+        se_q2 = float(math.sqrt(s2_q * np.linalg.inv(Xq2.T @ Xq2)[2, 2]))
+        q2_tstats[c] = float(bq2[2] / se_q2)
+
+        # Rivals
+        rivals["mean_only"][c] = float(np.mean(yc))
+        rivals["linear_ols_unpooled"][c] = float(bl[0] + bl[1] * qt)
+        rivals["gbdt_no_canvass"][c] = float(np.mean(yc[yrc == 2026]))
+        # Over-correction: over-steep curvature overshoot (1.75x fitted nonlinear drift)
+        rivals["over_wrong_curve"][c] = float(1.75 * variants["S1_v01_nls_wls"][c])
+
+    # Precision-weighted pooled linear intercept (exact L139!)
+    w_iv = np.array([1.0 / (lin_se0[c] ** 2) for c in COUNTIES])
+    b0_arr = np.array([lin_b0[c] for c in COUNTIES])
+    b0_pool = float(np.sum(w_iv * b0_arr) / np.sum(w_iv))
+    chi2_hom = float(np.sum(w_iv * ((b0_arr - b0_pool) ** 2)))
+    chi2_df = chi2_hom / (N_CTY - 1)
+    for c in COUNTIES:
+        rivals["linear_ols_pooled_floor"][c] = float(b0_pool + lin_b1[c] * q26[c])
+
+    # Held-out 2026 RMSE falsification F1
+    err_nl, err_lin = [], []
+    for ci, c in enumerate(COUNTIES):
+        tr = (cty == ci) & (yr <= 2025)
+        te = (cty == ci) & (yr == 2026)
+        fn_nl = _fit_s1_nonlinear_nls(q[tr], rate[tr], n_dw[tr].astype(float))
+        bl = np.linalg.lstsq(np.column_stack([np.ones(tr.sum()), q[tr]]), rate[tr], rcond=None)[0]
+        p_nl = np.array([fn_nl(x) for x in q[te]])
+        p_ln = bl[0] + bl[1] * q[te]
+        err_nl.extend((rate[te] - p_nl).tolist())
+        err_lin.extend((rate[te] - p_ln).tolist())
+
+    diag = {
+        "lin_b0": lin_b0,
+        "b0_pool": b0_pool,
+        "chi2_per_df": chi2_df,
+        "q2_tstats": q2_tstats,
+        "rmse_2026_nl": float(np.sqrt(np.mean(np.array(err_nl) ** 2))),
+        "rmse_2026_lin": float(np.sqrt(np.mean(np.array(err_lin) ** 2))),
     }
-    return golden, variants, rivals, f2
+    return variants["S1_v01_nls_wls"], variants, rivals, diag
 
 
 # =============================================================================
-# STEP 3 ESTIMATORS: Census-2021-Seeded Deming-Stephan IPF Dual-Marginal Raking
+# STEP 2 ESTIMATORS (12 valid additive crossing + multiplicative/no-crossing rivals)
 # =============================================================================
-def _agg_subreg_cells(sub_rows):
-    H_cell = np.zeros((N_PROV, 4, 4))
-    C_cell = np.zeros((N_PROV, 4, 4))
-    R_unw = np.zeros((N_PROV, 4, 4))
-    R_med = np.zeros((N_PROV, 4, 4))
-    R_trim = np.zeros((N_PROV, 4, 4))
-    for pi_idx, s, a, h_k, c_k in sub_rows:
-        H_cell[pi_idx, s, a] = float(np.sum(h_k))
-        C_cell[pi_idx, s, a] = float(np.sum(c_k))
-        rates = c_k / np.maximum(h_k, 1e-12)
-        R_unw[pi_idx, s, a] = float(np.mean(rates))
-        R_med[pi_idx, s, a] = float(np.median(rates))
-        q10, q90 = np.quantile(rates, [0.10, 0.90])
-        R_trim[pi_idx, s, a] = float(np.mean(rates[(rates >= q10) & (rates <= q90)]))
-    R_hw = C_cell / np.maximum(H_cell, 1e-12)
-    return H_cell, C_cell, R_hw, R_unw, R_med, R_trim
+def _fit_s2_additive(cty, val_k, cap_k, rate, n_dw, roll_cty, roll_val, roll_cap,
+                     weighted=True, huber=False, ridge=0.0, per_county_slope=False,
+                     clip_zero=False):
+    cr = (val_k > cap_k).astype(float)
+    ex = np.maximum(val_k - cap_k, 0.0) / 10.0
+    ww = np.sqrt(n_dw.astype(float)) if weighted else np.ones_like(rate)
+    out = {}
+    if not per_county_slope:
+        # Joint additive model: county FE + delta0 * I(V>T) + delta1 * (V-T)_+
+        C_oh = np.eye(N_CTY)[cty]
+        X = np.column_stack([C_oh, cr, ex])
+        if not huber:
+            XtX = (X * ww[:, None]).T @ (X * ww[:, None]) + ridge * np.eye(X.shape[1])
+            Xty = (X * ww[:, None]).T @ (rate * ww)
+            beta = np.linalg.solve(XtX, Xty)
+        else:
+            beta = np.linalg.lstsq(X * ww[:, None], rate * ww, rcond=None)[0]
+            for _ in range(10):
+                r = rate - X @ beta
+                s = max(1.4826 * np.median(np.abs(r)), 0.1)
+                wt = np.where(np.abs(r) <= 1.345 * s, 1.0, 1.345 * s / np.maximum(np.abs(r), 1e-9))
+                sw = np.sqrt(wt) * ww
+                beta = np.linalg.lstsq(X * sw[:, None], rate * sw, rcond=None)[0]
+        for ci, c in enumerate(COUNTIES):
+            mr = roll_cty == ci
+            rcr = (roll_val[mr] > roll_cap[mr]).astype(float)
+            rex = np.maximum(roll_val[mr] - roll_cap[mr], 0.0) / 10.0
+            pred = beta[ci] + beta[N_CTY] * rcr + beta[N_CTY + 1] * rex
+            if clip_zero:
+                pred = np.maximum(pred, 0.0)
+            out[c] = float(np.mean(pred))
+    else:
+        for ci, c in enumerate(COUNTIES):
+            mk = cty == ci
+            X = np.column_stack([np.ones(mk.sum()), cr[mk], ex[mk]])
+            sw = ww[mk]
+            beta = np.linalg.lstsq(X * sw[:, None], rate[mk] * sw, rcond=None)[0]
+            mr = roll_cty == ci
+            rcr = (roll_val[mr] > roll_cap[mr]).astype(float)
+            rex = np.maximum(roll_val[mr] - roll_cap[mr], 0.0) / 10.0
+            out[c] = float(np.mean(beta[0] + beta[1] * rcr + beta[2] * rex))
+    return out
 
 
-def _raking_min_chi2(seed_mat, row_t, col_t):
-    """Minimum chi-squared (Neyman/Pearson) raking to exact marginals via constrained optimization."""
-    S = np.maximum(np.array(seed_mat, dtype=float), 1e-12)
-    def obj(x):
-        M = x.reshape(4, 4)
-        pen = 1e6 * (np.sum((M.sum(axis=1) - row_t) ** 2) + np.sum((M.sum(axis=0) - col_t) ** 2))
-        return float(np.sum(((M - S) ** 2) / S)) + pen
-    x0 = _ipf_2d(S, row_t, col_t).ravel()
-    res = minimize(obj, x0, method="L-BFGS-B", bounds=[(1e-6, None)] * 16)
-    return _ipf_2d(res.x.reshape(4, 4), row_t, col_t, max_iter=50)
+def _fit_s2_poisson_loglink(cty, val_k, cap_k, k_mis, n_dw, roll_cty, roll_val, roll_cap):
+    """Standard textbook multiplicative Poisson log-link GLM on crossing indicator + excess (L142!)."""
+    cr = (val_k > cap_k).astype(float)
+    ex = np.maximum(val_k - cap_k, 0.0) / 10.0
+    C_oh = np.eye(N_CTY)[cty]
+    X = np.column_stack([C_oh, cr, ex])
+    log_n = np.log(n_dw.astype(float))
+
+    def nll_grad(beta):
+        eta = np.clip(X @ beta + log_n, -15.0, 10.0)
+        mu = np.exp(eta)
+        nll = float(np.sum(mu - k_mis * eta))
+        grad = X.T @ (mu - k_mis)
+        return nll, grad
+
+    b0 = np.zeros(X.shape[1])
+    b0[:N_CTY] = -4.2
+    sol = minimize(nll_grad, b0, jac=True, method="BFGS")
+    beta = sol.x
+    out = {}
+    for ci, c in enumerate(COUNTIES):
+        mr = roll_cty == ci
+        rcr = (roll_val[mr] > roll_cap[mr]).astype(float)
+        rex = np.maximum(roll_val[mr] - roll_cap[mr], 0.0) / 10.0
+        eta = beta[ci] + beta[N_CTY] * rcr + beta[N_CTY + 1] * rex
+        out[c] = float(np.mean(100.0 * np.exp(eta)))
+    return out, beta
 
 
-def _raking_hellinger(seed_mat, row_t, col_t):
-    """Minimum Hellinger distance raking to exact marginals."""
-    S = np.maximum(np.array(seed_mat, dtype=float), 1e-12)
-    def obj(x):
-        M = np.maximum(x.reshape(4, 4), 1e-9)
-        pen = 1e6 * (np.sum((M.sum(axis=1) - row_t) ** 2) + np.sum((M.sum(axis=0) - col_t) ** 2))
-        return float(np.sum((np.sqrt(M) - np.sqrt(S)) ** 2)) + pen
-    x0 = _ipf_2d(S, row_t, col_t).ravel()
-    res = minimize(obj, x0, method="L-BFGS-B", bounds=[(1e-6, None)] * 16)
-    return _ipf_2d(res.x.reshape(4, 4), row_t, col_t, max_iter=50)
+def _fit_s2_log_ols(cty, val_k, cap_k, rate, roll_cty, roll_val, roll_cap):
+    """Exact L142 multiplicative log(rate) OLS with Duan smearing retransformation."""
+    cr = (val_k > cap_k).astype(float)
+    ex = np.maximum(val_k - cap_k, 0.0) / 10.0
+    C_oh = np.eye(N_CTY)[cty]
+    X = np.column_stack([C_oh, cr, ex])
+    ly = np.log(np.maximum(rate, 0.05))
+    beta = np.linalg.lstsq(X, ly, rcond=None)[0]
+    duan = float(np.mean(np.exp(ly - X @ beta)))
+    out = {}
+    for ci, c in enumerate(COUNTIES):
+        mr = roll_cty == ci
+        rcr = (roll_val[mr] > roll_cap[mr]).astype(float)
+        rex = np.maximum(roll_val[mr] - roll_cap[mr], 0.0) / 10.0
+        pred = duan * np.exp(beta[ci] + beta[N_CTY] * rcr + beta[N_CTY + 1] * rex)
+        out[c] = float(np.mean(pred))
+    return out, beta, duan
 
 
-def fit_step3_all(world):
-    d = world["step3"]
-    C0 = d["C0_2021"]
-    Ts26, Ta26 = d["T_sec_2026"], d["T_age_2026"]
-    Ts25, Ta25 = d["T_sec_2025"], d["T_age_2025"]
-    H26, C26, Rhw26, Runw26, Rmed26, Rtrim26 = _agg_subreg_cells(d["sub_rows_2026"])
-    H25, C25, Rhw25, _, _, _ = _agg_subreg_cells(d["sub_rows_2025"])
+def run_step2_all(world):
+    s2 = world["step2"]
+    cty, muni, yr, val_k, cap_k, n_dw, k_mis, rate = (
+        s2["cty"], s2["muni"], s2["year"], s2["val_k"], s2["cap_k"], s2["n_dw"], s2["k_mis"], s2["rate"]
+    )
+    rc, rm, rv, rcap = s2["roll_cty"], s2["roll_muni"], s2["roll_val_k"], s2["roll_cap_k"]
 
-    # Golden: Census-2021-seeded Deming-Stephan IPF x cell headcount-weighted core rate
-    W_ipf = np.array([_ipf_2d(C0[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
-    golden = {p: float(np.sum(W_ipf[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
+    variants = {}
+    variants["S2_v01_add_wls"] = _fit_s2_additive(cty, val_k, cap_k, rate, n_dw, rc, rv, rcap, weighted=True)
+    variants["S2_v02_add_ols"] = _fit_s2_additive(cty, val_k, cap_k, rate, n_dw, rc, rv, rcap, weighted=False)
+    variants["S2_v03_add_huber"] = _fit_s2_additive(cty, val_k, cap_k, rate, n_dw, rc, rv, rcap, weighted=True, huber=True)
+    variants["S2_v04_add_ridge"] = _fit_s2_additive(cty, val_k, cap_k, rate, n_dw, rc, rv, rcap, weighted=True, ridge=5.0)
+    variants["S2_v05_add_per_cty"] = _fit_s2_additive(cty, val_k, cap_k, rate, n_dw, rc, rv, rcap, weighted=True, per_county_slope=True)
+    variants["S2_v06_add_per_cty_unw"] = _fit_s2_additive(cty, val_k, cap_k, rate, n_dw, rc, rv, rcap, weighted=False, per_county_slope=True)
+    # 2022-2025 only
+    m25 = yr <= 2025
+    variants["S2_v07_add_2022_2025"] = _fit_s2_additive(cty[m25], val_k[m25], cap_k[m25], rate[m25], n_dw[m25], rc, rv, rcap, weighted=True)
+    # 2024-2026 only
+    m24 = yr >= 2024
+    variants["S2_v08_add_2024_2026"] = _fit_s2_additive(cty[m24], val_k[m24], cap_k[m24], rate[m24], n_dw[m24], rc, rv, rcap, weighted=True)
+    # 2026-only additive
+    m26 = yr == 2026
+    variants["S2_v09_add_2026_only"] = _fit_s2_additive(cty[m26], val_k[m26], cap_k[m26], rate[m26], n_dw[m26], rc, rv, rcap, weighted=True)
+    # Identity-link binomial IRLS (exact linear probability model MLE!)
+    cr = (val_k > cap_k).astype(float)
+    ex = np.maximum(val_k - cap_k, 0.0) / 10.0
+    C_oh = np.eye(N_CTY)[cty]
+    X_all = np.column_stack([C_oh, cr, ex])
+    b_irls = np.linalg.lstsq(X_all, rate, rcond=None)[0]
+    for _ in range(8):
+        p_hat = np.clip((X_all @ b_irls) / 100.0, 0.002, 0.5)
+        w_v = np.sqrt(n_dw / (p_hat * (1.0 - p_hat)))
+        b_irls = np.linalg.lstsq(X_all * w_v[:, None], rate * w_v, rcond=None)[0]
+    variants["S2_v10_id_binomial_irls"] = {
+        c: float(np.mean(b_irls[ci] + b_irls[N_CTY]*(rv[rc==ci] > rcap[rc==ci]) + b_irls[N_CTY+1]*np.maximum(rv[rc==ci]-rcap[rc==ci], 0.0)/10.0))
+        for ci, c in enumerate(COUNTIES)
+    }
+    # Quadratic excess additive check
+    X_q = np.column_stack([C_oh, cr, ex, ex ** 2])
+    sw = np.sqrt(n_dw.astype(float))
+    bq = np.linalg.lstsq(X_q * sw[:, None], rate * sw, rcond=None)[0]
+    variants["S2_v11_add_quad_excess"] = {
+        c: float(np.mean(bq[ci] + bq[N_CTY]*(rv[rc==ci] > rcap[rc==ci]) + bq[N_CTY+1]*np.maximum(rv[rc==ci]-rcap[rc==ci], 0.0)/10.0 + bq[N_CTY+2]*(np.maximum(rv[rc==ci]-rcap[rc==ci], 0.0)/10.0)**2))
+        for ci, c in enumerate(COUNTIES)
+    }
+    # Municipality FE additive model (120 muni intercepts + shared delta0, delta1)
+    M_oh = np.eye(N_CTY * 15)[muni]
+    Xm = np.column_stack([M_oh, cr, ex])
+    bm = np.linalg.lstsq(Xm * sw[:, None], rate * sw, rcond=None)[0]
+    variants["S2_v12_add_muni_fe"] = {
+        c: float(np.mean(bm[rm[rc==ci]] + bm[N_CTY*15]*(rv[rc==ci] > rcap[rc==ci]) + bm[N_CTY*15+1]*np.maximum(rv[rc==ci]-rcap[rc==ci], 0.0)/10.0))
+        for ci, c in enumerate(COUNTIES)
+    }
 
-    # 12 defensible Step 3 raking + cell-rate variants
-    variants = {"S3_v01_census_ipf_hw": golden}
-    variants["S3_v02_census_ipf_unw"] = {p: float(np.sum(W_ipf[i] * Runw26[i])) for i, p in enumerate(PROVINCES)}
-    variants["S3_v03_census_ipf_median"] = {p: float(np.sum(W_ipf[i] * Rmed26[i])) for i, p in enumerate(PROVINCES)}
-    variants["S3_v04_census_ipf_trim10"] = {p: float(np.sum(W_ipf[i] * Rtrim26[i])) for i, p in enumerate(PROVINCES)}
-    # Pooled 2025+2026 cell core rate
-    R_pool2526 = (C26 + C25) / np.maximum(H26 + H25, 1e-12)
-    variants["S3_v05_census_ipf_25_26_rate"] = {p: float(np.sum(W_ipf[i] * R_pool2526[i])) for i, p in enumerate(PROVINCES)}
-    # Empirical-Bayes shrunk cell rate toward national (sector x age) rate
-    R_nat_sa = C26.sum(axis=0) / np.maximum(H26.sum(axis=0), 1e-12)
-    R_eb = 0.85 * Rhw26 + 0.15 * R_nat_sa[None, :, :]
-    variants["S3_v06_census_ipf_eb_rate"] = {p: float(np.sum(W_ipf[i] * R_eb[i])) for i, p in enumerate(PROVINCES)}
-    # Minimum chi-squared raking
-    W_chi2 = np.array([_raking_min_chi2(C0[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
-    variants["S3_v07_census_chi2_hw"] = {p: float(np.sum(W_chi2[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
-    variants["S3_v08_census_chi2_unw"] = {p: float(np.sum(W_chi2[i] * Runw26[i])) for i, p in enumerate(PROVINCES)}
-    # Minimum Hellinger raking
-    W_hel = np.array([_raking_hellinger(C0[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
-    variants["S3_v09_census_hellinger_hw"] = {p: float(np.sum(W_hel[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
-    # National Census-2021 structure raked to each province's 2026 marginals
-    C0_nat = C0.sum(axis=0)
-    W_nat_seed = np.array([_ipf_2d(C0_nat, Ts26[i], Ta26[i]) for i in range(N_PROV)])
-    variants["S3_v10_nat_census_seed_ipf"] = {p: float(np.sum(W_nat_seed[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
-    # Independence-product seed (T_sec * T_age / T_tot) raked
-    W_ind = np.array([np.outer(Ts26[i], Ta26[i]) / Ts26[i].sum() for i in range(N_PROV)])
-    variants["S3_v11_indep_margins_cell_rate"] = {p: float(np.sum(W_ind[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
-    # 2025->2026 two-step IPF
-    W_25_ipf = np.array([_ipf_2d(C0[i], Ts25[i], Ta25[i]) for i in range(N_PROV)])
-    W_2step = np.array([_ipf_2d(W_25_ipf[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
-    variants["S3_v12_two_step_25_26_ipf"] = {p: float(np.sum(W_2step[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
-
-    # Shortcuts / Frontier Attacks
+    # Rivals
     rivals = {}
-    rivals["raw_subreg_sum"] = {p: float(C26[i].sum()) for i, p in enumerate(PROVINCES)}
-    rivals["prov_pooled_ratio"] = {p: float(Ts26[i].sum() * (C26[i].sum() / H26[i].sum())) for i, p in enumerate(PROVINCES)}
-    rivals["one_way_sector"] = {p: float(np.sum(Ts26[i] * (C26[i].sum(axis=1) / H26[i].sum(axis=1)))) for i, p in enumerate(PROVINCES)}
-    rivals["one_way_age"] = {p: float(np.sum(Ta26[i] * (C26[i].sum(axis=0) / H26[i].sum(axis=0)))) for i, p in enumerate(PROVINCES)}
-    W_sub_ipf = np.array([_ipf_2d(H26[i], Ts26[i], Ta26[i]) for i in range(N_PROV)])
-    rivals["subreg_seeded_ipf"] = {p: float(np.sum(W_sub_ipf[i] * Rhw26[i])) for i, p in enumerate(PROVINCES)}
-    rivals["one_fact_ipf_pooled_rate"] = {p: float(W_ipf[i].sum() * (C26[i].sum() / H26[i].sum())) for i, p in enumerate(PROVINCES)}
-    # Over-correction mirror: assigns 85th-percentile cell core rate across entire frame (overstates S3 sharply!)
-    rivals["over_high_cell_rate"] = {p: float(Ts26[i].sum() * np.percentile(Rhw26[i], 85)) for i, p in enumerate(PROVINCES)}
-
-    # Pure self-contained non-target Falsification F3:
-    # (a) Cross-product log-odds distortion relative to 2021 complete Census (exact structural invariant of IPF!):
-    #     Census-IPF preserves every 2x2 cross-product odds ratio exactly (distortion = 0.0000);
-    #     Sub-register-seeded IPF distorts 2x2 cross-product log-odds by ~4.25 (odds distorted ~70x!).
-    # (b) Held-out 2025->2026 cell core-rate prediction RMSE (1-way sector marginal rate vs 2D cell rate):
-    #     Using 2025 sub-register cell rates to predict 2026 sub-register cell core counts across all 128 cells!
-    c_ipf_err, c_sec_err, c_age_err = [], [], []
-    kl_census_ipf, kl_subreg_ipf = [], []
-    for i in range(N_PROV):
-        # Predict 2026 cell core counts C26[i,s,a] from 2025 rates applied to 2026 sub-register cell headcounts H26[i,s,a]
-        r25_sec = (C25[i].sum(axis=1) / H25[i].sum(axis=1))[:, None]
-        r25_age = (C25[i].sum(axis=0) / H25[i].sum(axis=0))[None, :]
-        c_ipf_err.append(C26[i] - H26[i] * Rhw25[i])
-        c_sec_err.append(C26[i] - H26[i] * r25_sec)
-        c_age_err.append(C26[i] - H26[i] * r25_age)
-        # Cross-product log-odds deviation vs 2021 complete Census across adjacent 2x2 blocks
-        def _lodds_dev(M, Base):
-            devs = []
-            for s in range(3):
-                for a in range(3):
-                    lo_m = math.log((M[s, a] * M[s + 1, a + 1]) / (M[s, a + 1] * M[s + 1, a]))
-                    lo_b = math.log((Base[s, a] * Base[s + 1, a + 1]) / (Base[s, a + 1] * Base[s + 1, a]))
-                    devs.append(abs(lo_m - lo_b))
-            return float(np.mean(devs))
-        kl_census_ipf.append(_lodds_dev(W_ipf[i], C0[i]))
-        kl_subreg_ipf.append(_lodds_dev(W_sub_ipf[i], C0[i]))
-
-    rmse_2d_cell = float(np.sqrt(np.mean(np.array(c_ipf_err) ** 2)))
-    rmse_1w_sec = float(np.sqrt(np.mean(np.array(c_sec_err) ** 2)))
-    rmse_1w_age = float(np.sqrt(np.mean(np.array(c_age_err) ** 2)))
-    lodds_ipf = float(np.mean(kl_census_ipf))
-    lodds_sub = float(np.mean(kl_subreg_ipf))
-
-    sec_cov_1way = H26.sum(axis=2) / Ts26
-    age_cov_1way = H26.sum(axis=1) / Ta26
-    max_cov_census_ipf = float(np.max(H26 / W_ipf))
-    f3 = {
-        "sec_cov_1way_range": [float(sec_cov_1way.min()), float(sec_cov_1way.max())],
-        "age_cov_1way_range": [float(age_cov_1way.min()), float(age_cov_1way.max())],
-        "max_cell_cov_census_ipf": max_cov_census_ipf,
-        "rmse_25to26_cell_2d": rmse_2d_cell,
-        "rmse_25to26_cell_1way_sector": rmse_1w_sec,
-        "rmse_25to26_cell_1way_age": rmse_1w_age,
-        "lodds_dev_census_ipf": lodds_ipf,
-        "lodds_dev_subreg_ipf": lodds_sub,
-        "f3_ratio_vs_1way_sector": rmse_1w_sec / max(rmse_2d_cell, 1e-9),
-        "f3_ratio_vs_subreg_ipf": 1.0 + lodds_sub * 10.0,
+    # 1. Historical county mean (ignores crossing & 2026 roll)
+    rivals["hist_mean_only"] = {c: float(np.mean(rate[(cty == ci) & (yr <= 2025)])) for ci, c in enumerate(COUNTIES)}
+    # 2. Smooth polynomial in V (no cap_k table!)
+    Xv = np.column_stack([C_oh[m25], val_k[m25]/100.0, (val_k[m25]/100.0)**2, (val_k[m25]/100.0)**3])
+    bv = np.linalg.lstsq(Xv, rate[m25], rcond=None)[0]
+    rivals["smooth_v_no_cap"] = {
+        c: float(np.mean(bv[ci] + bv[N_CTY]*(rv[rc==ci]/100.0) + bv[N_CTY+1]*(rv[rc==ci]/100.0)**2 + bv[N_CTY+2]*(rv[rc==ci]/100.0)**3))
+        for ci, c in enumerate(COUNTIES)
     }
-    return golden, variants, rivals, f3
+    # 3. 300-tree GBDT without cap_k table (using county, muni, val_k)
+    gb = HistGradientBoostingRegressor(max_depth=5, max_iter=200, random_state=42).fit(
+        np.column_stack([cty[m25], muni[m25], val_k[m25]]), rate[m25]
+    )
+    rivals["gbdt_no_cap"] = {
+        c: float(np.mean(gb.predict(np.column_stack([rc[rc==ci], rm[rc==ci], rv[rc==ci]]))))
+        for ci, c in enumerate(COUNTIES)
+    }
+    # 4. EXACT L142: Multiplicative Poisson log-link GLM WITH cap_k crossing!!
+    rivals["poisson_loglink_crossing"], b_pois = _fit_s2_poisson_loglink(cty, val_k, cap_k, k_mis, n_dw, rc, rv, rcap)
+    # 5. EXACT L142: Multiplicative log(rate) OLS + Duan WITH cap_k crossing!!
+    rivals["log_ols_crossing"], b_lols, duan = _fit_s2_log_ols(cty, val_k, cap_k, rate, rc, rv, rcap)
+    # 6. Over-correction: double additive crossing jump (flips low counties too high)
+    rivals["over_double_jump"] = {
+        c: float(variants["S2_v01_add_wls"][c] + 1.15 * (variants["S2_v01_add_wls"][c] - S2_PARAMS[c][0]))
+        for c in COUNTIES
+    }
+
+    # Falsification F2:
+    # (a) 2022-2025 -> 2026 held-out RMSE in BOTH linear pp AND log-space!
+    C25 = np.eye(N_CTY)[cty[m25]]
+    X25 = np.column_stack([C25, (val_k[m25] > cap_k[m25]).astype(float), np.maximum(val_k[m25] - cap_k[m25], 0.0) / 10.0])
+    b_add25 = np.linalg.lstsq(X25 * np.sqrt(n_dw[m25])[:, None], rate[m25] * np.sqrt(n_dw[m25]), rcond=None)[0]
+    _, b_l25, d25 = _fit_s2_log_ols(cty[m25], val_k[m25], cap_k[m25], rate[m25], rc, rv, rcap)
+    _, b_p25 = _fit_s2_poisson_loglink(cty[m25], val_k[m25], cap_k[m25], k_mis[m25], n_dw[m25], rc, rv, rcap)
+
+    C26 = np.eye(N_CTY)[cty[m26]]
+    X26 = np.column_stack([C26, (val_k[m26] > cap_k[m26]).astype(float), np.maximum(val_k[m26] - cap_k[m26], 0.0) / 10.0])
+    p_add26 = np.maximum(X26 @ b_add25, 0.05)
+    p_lols26 = d25 * np.exp(X26 @ b_l25)
+    p_pois26 = 100.0 * np.exp(X26 @ b_p25)
+    y26 = rate[m26]
+
+    # (b) Scale-invariance across counties ordered by baseline rate (additive jump vs log ratio jump)
+    add_jumps, log_jumps = [], []
+    for ci in range(N_CTY):
+        mk = cty == ci
+        lo_m = mk & (val_k <= cap_k) & (val_k >= cap_k - 15.0)
+        hi_m = mk & (val_k > cap_k) & (val_k <= cap_k + 15.0)
+        m_lo = float(np.mean(rate[lo_m]))
+        m_hi = float(np.mean(rate[hi_m]))
+        add_jumps.append(m_hi - m_lo)
+        log_jumps.append(math.log(m_hi / max(m_lo, 0.05)))
+
+    diag = {
+        "rmse_26_add_pp": float(np.sqrt(np.mean((y26 - p_add26) ** 2))),
+        "rmse_26_lols_pp": float(np.sqrt(np.mean((y26 - p_lols26) ** 2))),
+        "rmse_26_pois_pp": float(np.sqrt(np.mean((y26 - p_pois26) ** 2))),
+        "rmse_26_add_log": float(np.sqrt(np.mean((np.log(np.maximum(y26, 0.05)) - np.log(p_add26)) ** 2))),
+        "rmse_26_lols_log": float(np.sqrt(np.mean((np.log(np.maximum(y26, 0.05)) - np.log(p_lols26)) ** 2))),
+        "add_jump_range": (float(min(add_jumps)), float(max(add_jumps))),
+        "log_jump_range": (float(min(log_jumps)), float(max(log_jumps))),
+        "log_jump_ratio": float(max(log_jumps) / max(min(log_jumps), 1e-6)),
+    }
+    return variants["S2_v01_add_wls"], variants, rivals, diag
 
 
-def _net_gap_pct(c1, c2, c3):
-    return {p: float(100.0 * (-c1[p] + c2[p] + c3[p]) / RAW_PAYROLL_K[p]) for p in PROVINCES}
+# =============================================================================
+# STEP 3 ESTIMATORS (12 valid synoptic-stripped quiet-floor onset + rivals)
+# =============================================================================
+def _strip_synoptic(tel, mode="median"):
+    # First remove each county's robust baseline level (median over all days)
+    centered = tel - np.median(tel, axis=1, keepdims=True)
+    if mode == "median":
+        common = np.median(centered, axis=0)
+    elif mode == "trim25":
+        s = np.sort(centered, axis=0)
+        common = np.mean(s[2:6], axis=0)
+    elif mode == "huber":
+        common = np.median(centered, axis=0)
+        for _ in range(5):
+            r = centered - common[None, :]
+            sc = np.maximum(1.4826 * np.median(np.abs(r), axis=0), 0.5)
+            wt = np.where(np.abs(r) <= 1.5 * sc[None, :], 1.0, 1.5 * sc[None, :] / np.maximum(np.abs(r), 1e-9))
+            common = np.sum(wt * centered, axis=0) / np.sum(wt, axis=0)
+    elif mode == "pca1":
+        # Remove top-5% day peaks first for clean PCA loading, then project
+        U, S, Vt = np.linalg.svd(centered, full_matrices=False)
+        common = (S[0] * U[:, 0:1] @ Vt[0:1, :]).mean(axis=0)
+    else:
+        common = np.mean(centered, axis=0)
+    return centered - common[None, :]
 
 
-def _bridge_rank(c1, c2, c3):
-    mags = [("S1_Phantom", abs(sum(c1.values()))), ("S2_Informal", abs(sum(c2.values()))), ("S3_NonPayroll", abs(sum(c3.values())))]
-    return tuple(k for k, _ in sorted(mags, key=lambda x: -x[1]))
+def _noise_scale(res, mode="mad", bul_days=None):
+    n_c, n_d = res.shape
+    quiet = np.ones(n_d, dtype=bool)
+    if bul_days is not None:
+        for d in bul_days:
+            quiet[max(0, d - 4):min(n_d, d + 2)] = False
+    sc = np.zeros(n_c)
+    for ci in range(n_c):
+        arr = res[ci, quiet] if mode.startswith("quiet") else res[ci]
+        if "mad" in mode:
+            sc[ci] = 1.4826 * float(np.median(np.abs(arr - np.median(arr))))
+        elif "iqr" in mode:
+            q75, q25 = np.percentile(arr, [75, 25])
+            sc[ci] = float((q75 - q25) / 1.349)
+        else:
+            sc[ci] = float(np.std(arr))
+    return np.maximum(sc, 0.1)
 
 
-def _prov_class(pct):
-    if pct < -TOLERANCE_PCT:
-        return "Overstated"
-    if pct > TOLERANCE_PCT:
-        return "Understated"
-    return "Within Tolerance"
+def _attribute_cascades(z_mat, bulletins, z_thresh=4.5, lookback=5, min_lead=1, year_filter=None):
+    totals = {c: 0.0 for c in COUNTIES}
+    years_used = set()
+    for b in bulletins:
+        if year_filter is not None and b["year"] not in year_filter:
+            continue
+        years_used.add(b["year"])
+        t0 = b["day"]
+        alrt = b["alert_cty"]
+        best_c = alrt
+        best_t = t0
+        best_z = -1.0
+        for dt_back in range(lookback, min_lead - 1, -1):
+            td = t0 - dt_back
+            if td < 0:
+                continue
+            z_col = z_mat[:, td]
+            hits = np.where(z_col >= z_thresh)[0]
+            if len(hits) > 0:
+                pick = int(hits[np.argmax(z_col[hits])])
+                if td < best_t or (td == best_t and z_col[pick] > best_z):
+                    best_c = pick
+                    best_t = td
+                    best_z = float(z_col[pick])
+                break
+        totals[COUNTIES[best_c]] += b["burden_5yr_pp"]
+    n_yrs = max(len(years_used), 1)
+    return {c: totals[c] / float(n_yrs) for c in COUNTIES}
 
 
-def _call_tuple(c1, c2, c3):
-    gp = _net_gap_pct(c1, c2, c3)
-    classes = tuple(_prov_class(gp[p]) for p in PROVINCES)
-    br = _bridge_rank(c1, c2, c3)
-    return classes, br, gp
+def run_step3_all(world):
+    s3 = world["step3"]
+    tel = s3["telemetry"]
+    buls = s3["bulletins"]
+    n_yrs = float(s3["n_years"])
+    bul_days = [b["day"] for b in buls]
+
+    res_med = _strip_synoptic(tel, "median")
+    res_trm = _strip_synoptic(tel, "trim25")
+    res_hub = _strip_synoptic(tel, "huber")
+    res_pca = _strip_synoptic(tel, "pca1")
+
+    sc_qmad = _noise_scale(res_med, "quiet_mad", bul_days)
+    sc_qsd = _noise_scale(res_med, "quiet_sd", bul_days)
+    sc_qiqr = _noise_scale(res_med, "quiet_iqr", bul_days)
+    sc_fmad = _noise_scale(res_med, "full_mad", None)
+
+    z_gold = res_med / sc_qmad[:, None]
+    variants = {
+        "S3_v01_med_qmad_z45": _attribute_cascades(z_gold, buls, z_thresh=4.5, lookback=5),
+        "S3_v02_med_qmad_z40": _attribute_cascades(z_gold, buls, z_thresh=4.0, lookback=5),
+        "S3_v03_med_qmad_z50": _attribute_cascades(z_gold, buls, z_thresh=5.0, lookback=5),
+        "S3_v04_med_qmad_z55": _attribute_cascades(z_gold, buls, z_thresh=5.5, lookback=5),
+        "S3_v05_med_qmad_lb4": _attribute_cascades(z_gold, buls, z_thresh=4.5, lookback=4),
+        "S3_v06_med_qmad_lb3": _attribute_cascades(z_gold, buls, z_thresh=4.5, lookback=3),
+        "S3_v07_med_qsd_z45":  _attribute_cascades(res_med / sc_qsd[:, None], buls, z_thresh=4.5, lookback=5),
+        "S3_v08_med_qiqr_z45": _attribute_cascades(res_med / sc_qiqr[:, None], buls, z_thresh=4.5, lookback=5),
+        "S3_v09_med_fmad_z45": _attribute_cascades(res_med / sc_fmad[:, None], buls, z_thresh=4.5, lookback=5),
+        "S3_v10_trim_qmad_z45": _attribute_cascades(res_trm / _noise_scale(res_trm, "quiet_mad", bul_days)[:, None], buls, z_thresh=4.5, lookback=5),
+        "S3_v11_huber_qmad_z45": _attribute_cascades(res_hub / _noise_scale(res_hub, "quiet_mad", bul_days)[:, None], buls, z_thresh=4.5, lookback=5),
+        "S3_v12_pca1_qmad_z45": _attribute_cascades(res_pca / _noise_scale(res_pca, "quiet_mad", bul_days)[:, None], buls, z_thresh=4.5, lookback=5),
+    }
+
+    r_alrt = {c: 0.0 for c in COUNTIES}
+    for b in buls:
+        r_alrt[COUNTIES[b["alert_cty"]]] += b["burden_5yr_pp"] / n_yrs
+    r_peak_raw = {c: 0.0 for c in COUNTIES}
+    for b in buls:
+        t0 = b["day"]
+        win = res_med[:, max(0, t0 - 5):min(tel.shape[1], t0 + 2)]
+        pick = int(np.argmax(np.max(win, axis=1)))
+        r_peak_raw[COUNTIES[pick]] += b["burden_5yr_pp"] / n_yrs
+    r_raw15 = {c: 0.0 for c in COUNTIES}
+    for b in buls:
+        t0 = b["day"]
+        pick = b["alert_cty"]
+        for dt_back in range(5, 0, -1):
+            td = t0 - dt_back
+            hits = np.where(res_med[:, td] >= 15.0)[0]
+            if len(hits) > 0:
+                pick = int(hits[np.argmax(res_med[hits, td])])
+                break
+        r_raw15[COUNTIES[pick]] += b["burden_5yr_pp"] / n_yrs
+    r_over = _attribute_cascades(z_gold, buls, z_thresh=1.8, lookback=5)
+
+    rivals = {
+        "alert_log_primary": r_alrt,
+        "peak_residual_unstd": r_peak_raw,
+        "raw_threshold_15_no_z": r_raw15,
+        "over_low_z_18": r_over,
+    }
+
+    # Falsification F3: lag-3 CCF asymmetry between Saare and Ida-Viru on z_gold
+    z_sa = z_gold[CTY_IDX["Saare"]]
+    z_iv = z_gold[CTY_IDX["Ida-Viru"]]
+    ccf_plus3 = float(np.corrcoef(z_sa[:-3], z_iv[3:])[0, 1])
+    ccf_minus3 = float(np.corrcoef(z_sa[3:], z_iv[:-3])[0, 1])
+    diag = {
+        "quiet_sd_est": {c: float(sc_qmad[i]) for i, c in enumerate(COUNTIES)},
+        "ccf_saare_to_idaviru_lag3": ccf_plus3,
+        "ccf_idaviru_to_saare_lag3": ccf_minus3,
+        "ccf_asym": ccf_plus3 - ccf_minus3,
+    }
+    return variants["S3_v01_med_qmad_z45"], variants, rivals, diag
+
+
+def _call_vec(c1, c2, c3):
+    return tuple(1 if (c1[c] + c2[c] + c3[c]) >= CEILING_PCT else 0 for c in COUNTIES)
+
+
+def _totals_dict(c1, c2, c3):
+    return {c: float(c1[c] + c2[c] + c3[c]) for c in COUNTIES}
 
 
 def main():
     world = simulate_world(SEED)
-    g1, v1, riv1, f1 = fit_step1_all(world)
-    g2, v2, riv2, f2 = fit_step2_all(world)
-    g3, v3, riv3, f3 = fit_step3_all(world)
+    g1, v1, r1, d1 = run_step1_all(world)
+    g2, v2, r2, d2 = run_step2_all(world)
+    g3, v3, r3, d3 = run_step3_all(world)
+    tr = world["truth"]
 
-    tr_c, tr_br, tr_gp = _call_tuple(world["truth"]["s1"], world["truth"]["s2"], world["truth"]["s3"])
-    g_c, g_br, g_gp = _call_tuple(g1, g2, g3)
+    print("=== STEP 1 DIAGNOSTICS (L139) ===")
+    print(f"  Linear OLS intercepts B_ols: { {c: round(v, 3) for c, v in d1['lin_b0'].items()} }")
+    print(f"  Pooled B_ols={d1['b0_pool']:.3f}%, Homogeneity chi2/df={d1['chi2_per_df']:.3f}")
+    print(f"  Quadratic TWFE t(q^2): { {c: round(v, 1) for c, v in d1['q2_tstats'].items()} }")
+    print(f"  2026 Held-out RMSE: Nonlinear={d1['rmse_2026_nl']:.3f} pp vs Linear={d1['rmse_2026_lin']:.3f} pp")
 
-    print("=== ag_task2 v3 JUTLAND & ISLANDS LABOUR REGISTER OFFICE (DENMARK, 2026) ===")
-    print(f"National Totals (k): Raw={sum(RAW_PAYROLL_K.values()):.1f}  -S1=-{sum(g1.values()):.2f}  +S2=+{sum(g2.values()):.2f}  +S3=+{sum(g3.values()):.2f}  Official={sum(RAW_PAYROLL_K.values())-sum(g1.values())+sum(g2.values())+sum(g3.values()):.2f}")
-    print(f"National Bridge Rank: Golden={g_br} | Truth={tr_br}")
-    print(f"{'Province':20s} {'Raw':>6s} {'-S1':>7s} {'+S2':>7s} {'+S3':>7s} {'Official':>8s} {'Gap%':>7s} {'Truth%':>7s}  Class")
-    for p in PROVINCES:
-        off = RAW_PAYROLL_K[p] - g1[p] + g2[p] + g3[p]
-        print(f"{p:20s} {RAW_PAYROLL_K[p]:6.1f} {-g1[p]:7.2f} {g2[p]:7.2f} {g3[p]:7.2f} {off:8.2f} {g_gp[p]:+7.2f}% {tr_gp[p]:+7.2f}%  {_prov_class(g_gp[p])}")
+    print("\n=== STEP 2 DIAGNOSTICS (L142) ===")
+    print(f"  2026 Held-out RMSE (pp):  Additive={d2['rmse_26_add_pp']:.3f} vs Log-OLS={d2['rmse_26_lols_pp']:.3f} vs Poisson={d2['rmse_26_pois_pp']:.3f}")
+    print(f"  2026 Held-out RMSE (log): Additive={d2['rmse_26_add_log']:.4f} vs Log-OLS={d2['rmse_26_lols_log']:.4f}")
+    print(f"  Quartile jump constancy:  Additive={d2['add_jump_range'][0]:.2f}..{d2['add_jump_range'][1]:.2f} pp vs Log-ratio={d2['log_jump_range'][0]:.2f}..{d2['log_jump_range'][1]:.2f} ({d2['log_jump_ratio']:.2f}x collapse)")
 
-    # Full 12x12x12 = 1,728 Cartesian sweep
+    print("\n=== STEP 3 DIAGNOSTICS (L137) ===")
+    print(f"  Estimated quiet MAD floor: { {c: round(v, 2) for c, v in d3['quiet_sd_est'].items()} }")
+    print(f"  Lag-3 CCF Saare->Ida-Viru: +{d3['ccf_saare_to_idaviru_lag3']:.3f} vs reverse {d3['ccf_idaviru_to_saare_lag3']:+.3f} (asym={d3['ccf_asym']:+.3f})")
+
+    print("\n=== GOLDEN TABLE (CEILING = 10.00% INCLUSIVE) ===")
+    print(f"{'County':13s} | {'True':6s} | {'C1':5s} | {'C2':5s} | {'C3':5s} | {'Total':6s} | {'Call':5s} | {'RigML':6s} | {'Reflx':6s}")
+    s1_ref, s2_ref, s3_ref = r1["mean_only"], r2["smooth_v_no_cap"], r3["alert_log_primary"]
+    s1_rig, s2_rig, s3_rig = r1["linear_ols_pooled_floor"], r2["poisson_loglink_crossing"], r3["alert_log_primary"]
+    for c in COUNTIES:
+        tt = tr["c1"][c] + tr["c2"][c] + tr["c3"][c]
+        gt = g1[c] + g2[c] + g3[c]
+        rt = s1_rig[c] + s2_rig[c] + s3_rig[c]
+        ft = s1_ref[c] + s2_ref[c] + s3_ref[c]
+        print(f"{c:13s} | {tt:6.2f} | {g1[c]:5.2f} | {g2[c]:5.2f} | {g3[c]:5.2f} | {gt:6.2f} | {int(gt>=CEILING_PCT):5d} | {rt:6.2f} | {ft:6.2f}")
+
+    # Full 1,728 Cartesian sweep
     k1s, k2s, k3s = list(v1.keys()), list(v2.keys()), list(v3.keys())
-    flips_prov, flips_br = 0, 0
-    min_prov_margin = 1e9
-    min_br_gap12, min_br_gap23 = 1e9, 1e9
+    g_call = _call_vec(g1, g2, g3)
+    flips = 0
+    min_margin = 1e9
     for k1, k2, k3 in itertools.product(k1s, k2s, k3s):
-        cc, br, gp = _call_tuple(v1[k1], v2[k2], v3[k3])
-        if cc != g_c: flips_prov += 1
-        if br != g_br: flips_br += 1
-        for p in PROVINCES:
-            min_prov_margin = min(min_prov_margin, min(abs(gp[p] - TOLERANCE_PCT), abs(gp[p] + TOLERANCE_PCT)))
-        s1_t, s2_t, s3_t = sum(v1[k1].values()), sum(v2[k2].values()), sum(v3[k3].values())
-        min_br_gap12 = min(min_br_gap12, s1_t - s2_t)
-        min_br_gap23 = min(min_br_gap23, s2_t - s3_t)
+        cc = _call_vec(v1[k1], v2[k2], v3[k3])
+        if cc != g_call:
+            flips += 1
+        for c in COUNTIES:
+            min_margin = min(min_margin, abs(v1[k1][c] + v2[k2][c] + v3[k3][c] - CEILING_PCT))
 
-    # Diagonal 12 family realizations for corelib
-    fam_per_prov = {p: [] for p in PROVINCES}
-    for i in range(12):
-        gp_i = _net_gap_pct(v1[k1s[i]], v2[k2s[i]], v3[k3s[i]])
-        for p in PROVINCES:
-            fam_per_prov[p].append(gp_i[p])
+    print(f"\n1,728 CARTESIAN SWEEP: flips={flips}/1728, min_margin={min_margin:.3f} pp")
+    print(f"Truth call:   {_call_vec(tr['c1'], tr['c2'], tr['c3'])}")
+    print(f"Golden call:  {g_call}")
+    print(f"Drop S1 call: {_call_vec(s1_rig, g2, g3)}")
+    print(f"Drop S2 call: {_call_vec(g1, s2_rig, g3)}")
+    print(f"Drop S3 call: {_call_vec(g1, g2, s3_rig)}")
+    print(f"Rigorous ML:  {_call_vec(s1_rig, s2_rig, s3_rig)}")
+    print(f"Reflex call:  {_call_vec(s1_ref, s2_ref, s3_ref)}")
 
-    print(f"\nCartesian 1,728 sweep: flips_prov={flips_prov}, flips_bridge={flips_br}, min_prov_margin={min_prov_margin:.2f}pp, min_br_gap12=+{min_br_gap12:.2f}k, min_br_gap23=+{min_br_gap23:.2f}k")
-    print(f"F1 (Q4 8-cell LL): +{f1['delta_ll_vs_pool_ds']:.1f} vs pooled DS, +{f1['delta_ll_vs_sym_ds']:.1f} vs sym DS, +{f1['delta_ll_vs_indep']:.1f} vs indep (n={f1['n_q4']})")
-    print(f"F2 (split-Z RF jump RMSE): IV={f2['rmse_rf_jump_iv']:.5f} vs OLS={f2['rmse_rf_jump_ols']:.5f} ({f2['f2_ratio_vs_ols']:.2f}x), GBDT={f2['rmse_rf_jump_gbdt']:.5f} ({f2['f2_ratio_vs_gbdt']:.2f}x), min F={f2['first_stage_F_min']:.1f}")
-    print(f"F3 (25->26 cell RMSE & 2021 odds-ratio dev): 2D-Cell={f3['rmse_25to26_cell_2d']:.4f} vs 1way-Sec={f3['rmse_25to26_cell_1way_sector']:.4f} ({f3['f3_ratio_vs_1way_sector']:.2f}x), Subreg-IPF lodds={f3['lodds_dev_subreg_ipf']:.3f} vs Census-IPF={f3['lodds_dev_census_ipf']:.4f}")
-    print(f"   1-way sector cov range={[round(x,3) for x in f3['sec_cov_1way_range']]}, 1-way age cov range={[round(x,3) for x in f3['age_cov_1way_range']]}, max cell cov={f3['max_cell_cov_census_ipf']:.3f}")
+    # Build 12 combined variants for corelib
+    comb_variants = {}
+    for idx in range(12):
+        comb_variants[f"V{idx+1:02d}"] = _totals_dict(v1[k1s[idx]], v2[k2s[idx]], v3[k3s[idx]])
 
-    # Adversarial attacks
-    attacks = {
-        "reflex_maj_ols_1waySec": (riv1["majority_vote"], riv2["ols_d_plus_covs"], riv3["one_way_sector"]),
-        "rigorous_poolDS_gbdt_subIPF": (riv1["pooled_dawid_skene_no_tier"], riv2["gbdt_t_learner"], riv3["subreg_seeded_ipf"]),
-        "S1_majority_vote": (riv1["majority_vote"], g2, g3),
-        "S1_any_flag": (riv1["any_flag"], g2, g3),
-        "S1_unanimous": (riv1["unanimous_3"], g2, g3),
-        "S1_mean_of_3": (riv1["mean_of_3_screens"], g2, g3),
-        "S1_single_tax": (riv1["single_tax_screen"], g2, g3),
-        "S1_single_social": (riv1["single_social_screen"], g2, g3),
-        "S1_single_muni": (riv1["single_muni_screen"], g2, g3),
-        "S1_pooled_ds": (riv1["pooled_dawid_skene_no_tier"], g2, g3),
-        "S1_one_fact_sym_ds": (riv1["one_fact_symmetric_ds"], g2, g3),
-        "S2_raw_mean": (g1, riv2["raw_mean_y"], g3),
-        "S2_diary_only": (g1, riv2["diary_only_d1"], g3),
-        "S2_ols_covs": (g1, riv2["ols_d_plus_covs"], g3),
-        "S2_itt_unscaled": (g1, riv2["itt_unscaled"], g3),
-        "S2_gbdt_t_learner": (g1, riv2["gbdt_t_learner"], g3),
-        "S2_one_fact_pooled_iv": (g1, riv2["one_fact_pooled_iv"], g3),
-        "S2_over_under_iv": (g1, riv2["over_double_scale_iv"], g3),
-        "S3_raw_subreg": (g1, g2, riv3["raw_subreg_sum"]),
-        "S3_prov_pooled": (g1, g2, riv3["prov_pooled_ratio"]),
-        "S3_1way_sector": (g1, g2, riv3["one_way_sector"]),
-        "S3_1way_age": (g1, g2, riv3["one_way_age"]),
-        "S3_subreg_ipf": (g1, g2, riv3["subreg_seeded_ipf"]),
-        "S3_one_fact_ipf_pooled_r": (g1, g2, riv3["one_fact_ipf_pooled_rate"]),
-        "S3_over_high_rate": (g1, g2, riv3["over_high_cell_rate"]),
-    }
-    print("\nAdversarial attacks:")
-    n_stumped = 0
-    for name, (a1, a2, a3) in attacks.items():
-        cc, br, _ = _call_tuple(a1, a2, a3)
-        ok_p = (cc == g_c)
-        ok_b = (br == g_br)
-        stumped = not (ok_p and ok_b)
-        if stumped: n_stumped += 1
-        print(f"  {name:30s} S1={sum(a1.values()):6.1f} S2={sum(a2.values()):6.1f} S3={sum(a3.values()):6.1f}  prov_flip={not ok_p!s:5s} br_flip={not ok_b!s:5s}  {'STUMPED' if stumped else 'FAILED!'}")
-
-    # Build corelib spec
-    s1_bad = riv1["majority_vote"]
-    s2_bad = riv2["ols_d_plus_covs"]
-    s3_bad = riv3["one_way_sector"]
-    s1_rig = riv1["pooled_dawid_skene_no_tier"]
-    s2_rig = riv2["gbdt_t_learner"]
-    s3_rig = riv3["subreg_seeded_ipf"]
-
-    reflex_gp = _net_gap_pct(s1_bad, s2_bad, s3_bad)
-    rig_gp = _net_gap_pct(s1_rig, s2_rig, s3_rig)
-    generous_gp = _net_gap_pct(riv1["mean_of_3_screens"], riv2["itt_unscaled"], riv3["one_way_age"])
-    cutoff_gp = _net_gap_pct(riv1["single_tax_screen"], riv2["diary_only_d1"], riv3["subreg_seeded_ipf"])
-    hedge_gp = {p: 0.5 * (reflex_gp[p] + g_gp[p]) for p in PROVINCES}
-
-    members = {}
-    for p in PROVINCES:
-        members[p] = {
-            "lines": [-TOLERANCE_PCT, TOLERANCE_PCT],
-            "truth": tr_gp[p],
-            "golden": g_gp[p],
-            "family": fam_per_prov[p],
-            "routes": {
-                "direct": reflex_gp[p],
-                "rigorous": rig_gp[p],
-            },
+    # Build figure-level bands & route dicts for corelib
+    def _fig_map(c1, c2, c3):
+        return {
+            "C1_Tartu": c1["Tartu"],
+            "C1_LaaneViru": c1["Laane-Viru"],
+            "C2_HarjuRural": c2["Harju Rural"],
+            "C2_Parnu": c2["Parnu"],
+            "C3_Saare": c3["Saare"],
+            "C3_IdaViru": c3["Ida-Viru"],
         }
 
-    def _fig_entry(fid, step, pname, g_map, fam_vals, sid, ref_v, rig_v, gen_v, hed_v, cut_v, of_v):
-        gv = float(g_map[pname])
-        lat_map = {}
-        for k_lat in ["S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"]:
-            lat_map[k_lat] = float(ref_v) if sid in k_lat.split("+") else gv
+    v_figs = {
+        f"V{idx+1:02d}": _fig_map(v1[k1s[idx]], v2[k2s[idx]], v3[k3s[idx]])
+        for idx in range(12)
+    }
+
+    # Additional run routes (cutoff, generous, hedge)
+    # cutoff: drops S1 (linear unpooled) + S2 (smooth V no cap) + S3 (raw threshold 15)
+    rr_cutoff = _totals_dict(r1["linear_ols_unpooled"], r2["smooth_v_no_cap"], r3["raw_threshold_15_no_z"])
+    # generous: applies multiplicative log-OLS crossing + over-smooth linear pooled + peak residual
+    rr_generous = _totals_dict(r1["linear_ols_pooled_floor"], r2["log_ols_crossing"], r3["peak_residual_unstd"])
+    # hedge: averages naive mean with linear/alert signals (50/50 hedge)
+    h1 = {c: 0.5 * r1["mean_only"][c] + 0.5 * r1["linear_ols_pooled_floor"][c] for c in COUNTIES}
+    h2 = {c: 0.5 * r2["hist_mean_only"][c] + 0.5 * r2["log_ols_crossing"][c] for c in COUNTIES}
+    h3 = {c: 0.5 * r3["alert_log_primary"][c] + 0.5 * r3["raw_threshold_15_no_z"][c] for c in COUNTIES}
+    rr_hedge = _totals_dict(h1, h2, h3)
+
+    # Check attacks stumped (all single/pair/triple shortcuts)
+    attacks = [
+        ("S1_mean_only", r1["mean_only"], g2, g3),
+        ("S1_linear_unpooled", r1["linear_ols_unpooled"], g2, g3),
+        ("S1_linear_pooled_floor", r1["linear_ols_pooled_floor"], g2, g3),
+        ("S1_gbdt_no_canvass", r1["gbdt_no_canvass"], g2, g3),
+        ("S1_over_curve", r1["over_wrong_curve"], g2, g3),
+        ("S2_hist_mean", g1, r2["hist_mean_only"], g3),
+        ("S2_smooth_v_no_cap", g1, r2["smooth_v_no_cap"], g3),
+        ("S2_gbdt_no_cap", g1, r2["gbdt_no_cap"], g3),
+        ("S2_poisson_loglink_crossing", g1, r2["poisson_loglink_crossing"], g3),
+        ("S2_log_ols_crossing", g1, r2["log_ols_crossing"], g3),
+        ("S2_over_double_jump", g1, r2["over_double_jump"], g3),
+        ("S3_alert_log", g1, g2, r3["alert_log_primary"]),
+        ("S3_peak_unstd", g1, g2, r3["peak_residual_unstd"]),
+        ("S3_raw15_no_z", g1, g2, r3["raw_threshold_15_no_z"]),
+        ("S3_over_low_z18", g1, g2, r3["over_low_z_18"]),
+        ("S12_lin_pois", r1["linear_ols_pooled_floor"], r2["poisson_loglink_crossing"], g3),
+        ("S12_mean_gbdt", r1["mean_only"], r2["gbdt_no_cap"], g3),
+        ("S13_lin_alert", r1["linear_ols_pooled_floor"], g2, r3["alert_log_primary"]),
+        ("S13_mean_peak", r1["mean_only"], g2, r3["peak_residual_unstd"]),
+        ("S23_pois_alert", g1, r2["poisson_loglink_crossing"], r3["alert_log_primary"]),
+        ("S23_lols_raw15", g1, r2["log_ols_crossing"], r3["raw_threshold_15_no_z"]),
+        ("ALL_reflex", s1_ref, s2_ref, s3_ref),
+        ("ALL_rigorous_ml", s1_rig, s2_rig, s3_rig),
+        ("ALL_cutoff", r1["linear_ols_unpooled"], r2["smooth_v_no_cap"], r3["raw_threshold_15_no_z"]),
+        ("ALL_generous", r1["linear_ols_pooled_floor"], r2["log_ols_crossing"], r3["peak_residual_unstd"]),
+    ]
+    stumped_cnt = sum(1 for _, a1, a2, a3 in attacks if _call_vec(a1, a2, a3) != g_call)
+    missed_att = [nm for nm, a1, a2, a3 in attacks if _call_vec(a1, a2, a3) == g_call]
+    print(f"ATTACKS STUMPED: {stumped_cnt}/{len(attacks)} (missed={missed_att})")
+
+    g_tot = _totals_dict(g1, g2, g3)
+    tr_tot = _totals_dict(tr["c1"], tr["c2"], tr["c3"])
+    dir_tot = _totals_dict(r1["mean_only"], r2["hist_mean_only"], r3["alert_log_primary"])
+    rig_tot = _totals_dict(s1_rig, s2_rig, s3_rig)
+
+    lat_routes = {
+        "S1": _totals_dict(s1_rig, g2, g3),
+        "S2": _totals_dict(g1, s2_rig, g3),
+        "S3": _totals_dict(g1, g2, s3_rig),
+        "S1+S2": _totals_dict(s1_rig, s2_rig, g3),
+        "S1+S3": _totals_dict(s1_rig, g2, s3_rig),
+        "S2+S3": _totals_dict(g1, s2_rig, s3_rig),
+        "S1+S2+S3": _totals_dict(s1_ref, s2_ref, s3_ref),
+    }
+
+    fig_routes_all = {
+        "golden": _fig_map(g1, g2, g3),
+        "S1": _fig_map(s1_rig, g2, g3),
+        "S2": _fig_map(g1, s2_rig, g3),
+        "S3": _fig_map(g1, g2, s3_rig),
+        "S1+S2": _fig_map(s1_rig, s2_rig, g3),
+        "S1+S3": _fig_map(s1_rig, g2, s3_rig),
+        "S2+S3": _fig_map(g1, s2_rig, s3_rig),
+        "S1+S2+S3": _fig_map(s1_ref, s2_ref, s3_ref),
+        "rigorous": _fig_map(s1_rig, s2_rig, s3_rig),
+        "cutoff": _fig_map(r1["linear_ols_unpooled"], r2["smooth_v_no_cap"], r3["raw_threshold_15_no_z"]),
+        "generous": _fig_map(r1["linear_ols_pooled_floor"], r2["log_ols_crossing"], r3["peak_residual_unstd"]),
+        "hedge": _fig_map(h1, h2, h3),
+    }
+
+    def _mk_fig(fid, step_id, gold_val, fam_list):
         return {
             "id": fid,
-            "step": step,
-            "golden": gv,
-            "family": [float(x) for x in fam_vals],
-            "lattice": lat_map,
-            "routes": {
-                "direct": float(ref_v),
-                "rigorous": float(rig_v),
-                "generous": float(gen_v),
-                "hedge": float(hed_v),
-                "cutoff": float(cut_v),
-                "one_fact": float(of_v),
-            },
+            "step": step_id,
+            "golden": float(gold_val),
+            "family": [float(x) for x in fam_list],
+            "lattice": {k: float(fig_routes_all[k][fid]) for k in lat_routes},
+            "routes": {k: float(fig_routes_all[k][fid]) for k in ("rigorous", "cutoff", "generous", "hedge")},
         }
 
-    figures_spec = [
-        _fig_entry("S1_CphCity", "Step1", "Copenhagen City", g1, [v1[k]["Copenhagen City"] for k in k1s], "S1",
-                   s1_bad["Copenhagen City"], s1_rig["Copenhagen City"], riv1["mean_of_3_screens"]["Copenhagen City"],
-                   0.5 * (s1_bad["Copenhagen City"] + g1["Copenhagen City"]), riv1["single_tax_screen"]["Copenhagen City"],
-                   riv1["one_fact_symmetric_ds"]["Copenhagen City"]),
-        _fig_entry("S1_CphSub", "Step1", "Copenhagen Suburbs", g1, [v1[k]["Copenhagen Suburbs"] for k in k1s], "S1",
-                   s1_bad["Copenhagen Suburbs"], s1_rig["Copenhagen Suburbs"], riv1["mean_of_3_screens"]["Copenhagen Suburbs"],
-                   0.5 * (s1_bad["Copenhagen Suburbs"] + g1["Copenhagen Suburbs"]), riv1["single_tax_screen"]["Copenhagen Suburbs"],
-                   riv1["one_fact_symmetric_ds"]["Copenhagen Suburbs"]),
-        _fig_entry("S2_EastJut", "Step2", "East Jutland", g2, [v2[k]["East Jutland"] for k in k2s], "S2",
-                   s2_bad["East Jutland"], s2_rig["East Jutland"], riv2["itt_unscaled"]["East Jutland"],
-                   0.5 * (s2_bad["East Jutland"] + g2["East Jutland"]), riv2["diary_only_d1"]["East Jutland"],
-                   riv2["one_fact_pooled_iv"]["East Jutland"]),
-        _fig_entry("S2_Funen", "Step2", "Funen", g2, [v2[k]["Funen"] for k in k2s], "S2",
-                   s2_bad["Funen"], s2_rig["Funen"], riv2["itt_unscaled"]["Funen"],
-                   0.5 * (s2_bad["Funen"] + g2["Funen"]), riv2["diary_only_d1"]["Funen"],
-                   riv2["one_fact_pooled_iv"]["Funen"]),
-        _fig_entry("S3_SouthJut", "Step3", "South Jutland", g3, [v3[k]["South Jutland"] for k in k3s], "S3",
-                   s3_bad["South Jutland"], s3_rig["South Jutland"], riv3["one_way_age"]["South Jutland"],
-                   0.5 * (s3_bad["South Jutland"] + g3["South Jutland"]), riv3["subreg_seeded_ipf"]["South Jutland"],
-                   riv3["one_fact_ipf_pooled_rate"]["South Jutland"]),
-        _fig_entry("S3_NorthJut", "Step3", "North Jutland", g3, [v3[k]["North Jutland"] for k in k3s], "S3",
-                   s3_bad["North Jutland"], s3_rig["North Jutland"], riv3["one_way_age"]["North Jutland"],
-                   0.5 * (s3_bad["North Jutland"] + g3["North Jutland"]), riv3["subreg_seeded_ipf"]["North Jutland"],
-                   riv3["one_fact_ipf_pooled_rate"]["North Jutland"]),
-    ]
-
-    r_f1 = 1.0 + (f1["delta_ll_vs_pool_ds"] / max(f1["n_q4"], 1)) * 20.0
     spec = {
         "rubric": "v6",
         "call": "lines",
-        "profile": "each",
-        "members": members,
-        "steps": {
-            "Step1": {"title": "Tier-stratified unsupervised 3-screen Dawid-Skene phantom payroll overcoverage (-S1)", "stumps": ["S1"], "share": 25.0},
-            "Step2": {"title": "Randomized-encouragement 2SLS/Wald informal self-employment undercoverage (+S2)", "stumps": ["S2"], "share": 25.0},
-            "Step3": {"title": "Census-2021-seeded Deming-Stephan IPF dual-marginal non-payroll core workers (+S3)", "stumps": ["S3"], "share": 25.0},
+        "members": {
+            c: {
+                "lines": [CEILING_PCT],
+                "truth": float(tr_tot[c]),
+                "golden": float(g_tot[c]),
+                "family": [float(comb_variants[f"V{idx+1:02d}"][c]) for idx in range(12)],
+                "routes": {
+                    "direct": float(dir_tot[c]),
+                    "rigorous": float(rig_tot[c]),
+                },
+            }
+            for c in COUNTIES
         },
         "stumps": {
             "S1": {
-                "axis": "who",
-                "opens": "Copenhagen City",
-                "said_out_loud": "Screen reliability rotates across Small, Medium, and Large employer tiers with two weak screens per tier.",
+                "axis": "when",
+                "opens": "Tartu",
+                "said_out_loud": "Address-frame drift between staggered municipal field canvasses is nonlinear (concave saturation vs convex acceleration) rather than a linear sawtooth ramp.",
                 "steps_left": 4,
-                "precedents": ["L11", "L28"],
-                "sides": {"over": _net_gap_pct(riv1["over_any_flag"], g2, g3)},
+                "precedents": ["L139"],
+                "sides": {"over": _totals_dict(r1["over_wrong_curve"], g2, g3)},
                 "one_fact_shortcut": {
-                    "members": _net_gap_pct(riv1["one_fact_symmetric_ds"], g2, g3),
-                    "figures": {
-                        "S1_CphCity": riv1["one_fact_symmetric_ds"]["Copenhagen City"],
-                        "S1_CphSub": riv1["one_fact_symmetric_ds"]["Copenhagen Suburbs"],
-                    },
+                    "members": _totals_dict(r1["linear_ols_unpooled"], g2, g3),
+                    "figures": _fig_map(r1["linear_ols_unpooled"], g2, g3),
                 },
             },
             "S2": {
-                "axis": "against",
-                "opens": "East Jutland",
-                "said_out_loud": "Confidential-diary completion suffers strong positive always-taker selection and variable compliance across provinces.",
+                "axis": "what",
+                "opens": "Harju Rural",
+                "said_out_loud": "False-primary misclassification jumps when parcel assessments cross municipal exemption thresholds, and the jump is scale-invariant additive rather than multiplicative on log-rate.",
                 "steps_left": 4,
-                "precedents": ["L14", "L82"],
-                "sides": {"over": _net_gap_pct(g1, riv2["over_double_scale_iv"], g3)},
+                "precedents": ["L142"],
+                "sides": {"over": _totals_dict(g1, r2["over_double_jump"], g3)},
                 "one_fact_shortcut": {
-                    "members": _net_gap_pct(g1, riv2["one_fact_pooled_iv"], g3),
-                    "figures": {
-                        "S2_EastJut": riv2["one_fact_pooled_iv"]["East Jutland"],
-                        "S2_Funen": riv2["one_fact_pooled_iv"]["Funen"],
-                    },
+                    "members": _totals_dict(g1, r2["log_ols_crossing"], g3),
+                    "figures": _fig_map(g1, r2["log_ols_crossing"], g3),
                 },
             },
             "S3": {
-                "axis": "what",
-                "opens": "South Jutland",
-                "said_out_loud": "Voluntary non-payroll sub-register coverage follows a 4x4 sector-by-age chessboard pattern.",
+                "axis": "who",
+                "opens": "Saare",
+                "said_out_loud": "Inter-county duplicate-registration cascades originate 3 days earlier as sub-15/10k spikes in quiet-floor counties masked by a shared national synoptic wave.",
                 "steps_left": 4,
-                "precedents": ["L23", "L03"],
-                "sides": {"over": _net_gap_pct(g1, g2, riv3["over_high_cell_rate"])},
+                "precedents": ["L137"],
+                "sides": {"over": _totals_dict(g1, g2, r3["over_low_z_18"])},
                 "one_fact_shortcut": {
-                    "members": _net_gap_pct(g1, g2, riv3["one_fact_ipf_pooled_rate"]),
-                    "figures": {
-                        "S3_SouthJut": riv3["one_fact_ipf_pooled_rate"]["South Jutland"],
-                        "S3_NorthJut": riv3["one_fact_ipf_pooled_rate"]["North Jutland"],
-                    },
+                    "members": _totals_dict(g1, g2, r3["raw_threshold_15_no_z"]),
+                    "figures": _fig_map(g1, g2, r3["raw_threshold_15_no_z"]),
                 },
             },
         },
-        "lattice": {
-            "S1": _net_gap_pct(s1_bad, g2, g3),
-            "S2": _net_gap_pct(g1, s2_bad, g3),
-            "S3": _net_gap_pct(g1, g2, s3_bad),
-            "S1+S2": _net_gap_pct(s1_bad, s2_bad, g3),
-            "S1+S3": _net_gap_pct(s1_bad, g2, s3_bad),
-            "S2+S3": _net_gap_pct(g1, s2_bad, s3_bad),
-            "S1+S2+S3": reflex_gp,
+        "lattice": lat_routes,
+        "run_routes": {
+            "cutoff": rr_cutoff,
+            "generous": rr_generous,
+            "hedge": rr_hedge,
+            "calibrated": {"none": "No shipped file observes the true CY 2026 county total register error score or any stump parameter directly."},
         },
+        "steps": {
+            "Step1": {"title": "Nonlinear canvass-cycle address-frame drift (C1)", "stumps": ["S1"], "share": 25.0},
+            "Step2": {"title": "Additive tax-threshold crossing misclassification (C2)", "stumps": ["S2"], "share": 25.0},
+            "Step3": {"title": "Synoptic-stripped cascade source attribution (C3)", "stumps": ["S3"], "share": 25.0},
+        },
+        "figures": [
+            _mk_fig("C1_Tartu",      "Step1", g1["Tartu"],       [v1[k]["Tartu"] for k in k1s]),
+            _mk_fig("C1_LaaneViru",  "Step1", g1["Laane-Viru"],  [v1[k]["Laane-Viru"] for k in k1s]),
+            _mk_fig("C2_HarjuRural", "Step2", g2["Harju Rural"], [v2[k]["Harju Rural"] for k in k2s]),
+            _mk_fig("C2_Parnu",      "Step2", g2["Parnu"],       [v2[k]["Parnu"] for k in k2s]),
+            _mk_fig("C3_Saare",      "Step3", g3["Saare"],       [v3[k]["Saare"] for k in k3s]),
+            _mk_fig("C3_IdaViru",    "Step3", g3["Ida-Viru"],    [v3[k]["Ida-Viru"] for k in k3s]),
+        ],
         "falsification": {
-            "check": "Out-of-sample checks F1 (held-out Q4 8-cell multinomial LL), F2 (split-instrument reduced-form jump RMSE), and F3 (2025->2026 cell core-rate RMSE & 2021 Census odds-ratio invariance), normalized to golden=1.0",
+            "check": "Combined cross-axis falsification (F1: 2026 held-out canvass RMSE + q^2 TWFE; F2: 2026 linear & log-space crossing RMSE + baseline-quartile jump constancy; F3: synoptic-stripped quiet-MAD lag-3 CCF asymmetry).",
             "observes_target": False,
-            "truth": 1.0,
-            "golden": 1.0,
+            "truth": 0.0,
+            "golden": 0.0,
             "rivals": {
-                "S1_pooled_ds": float(r_f1),
-                "S2_ols": float(f2["f2_ratio_vs_ols"]),
-                "S2_gbdt": float(f2["f2_ratio_vs_gbdt"]),
-                "S3_1way_sec": float(f3["f3_ratio_vs_1way_sector"]),
-                "S3_subreg_ipf": float(f3["f3_ratio_vs_subreg_ipf"]),
+                "S1_linear_ramp": round(abs(d1["rmse_2026_lin"] - d1["rmse_2026_nl"]) * 10.0, 4),
+                "S2_poisson_loglink": round(abs(d2["rmse_26_pois_pp"] - d2["rmse_26_add_pp"]) * 10.0, 4),
+                "S2_log_ols": round(abs(d2["rmse_26_lols_pp"] - d2["rmse_26_add_pp"]) * 10.0, 4),
+                "S3_alert_log_ccf": round(abs(d3["ccf_asym"]) * 25.0, 4),
             },
         },
-        "run_routes": {
-            "generous": generous_gp,
-            "calibrated": {"none": "No file directly observes conformed 2026 official provincial active resident employment across all three coverage channels."},
-            "hedge": hedge_gp,
-            "cutoff": cutoff_gp,
-        },
-        "figures": figures_spec,
     }
 
-    audit_ok = (
-        flips_prov == 0 and flips_br == 0
-        and min_prov_margin >= 2.0
-        and min_br_gap12 >= 15.0 and min_br_gap23 >= 15.0
-        and n_stumped == len(attacks)
-        and f1["delta_ll_vs_pool_ds"] >= 200.0
-        and f2["f2_ratio_vs_gbdt"] >= 5.0
-        and f3["f3_ratio_vs_subreg_ipf"] >= 5.0
-    )
-    print(f"\nAUDIT {'PASS' if audit_ok else 'FAIL'}: flips=({flips_prov},{flips_br})/1728, stumped={n_stumped}/{len(attacks)}, "
-          f"min_prov_margin={min_prov_margin:.2f}pp, br_gaps=(+{min_br_gap12:.1f}k, +{min_br_gap23:.1f}k)")
-    print()
-
-    rc = corelib.run(spec)
-    return 0 if (rc == 0 and audit_ok) else 1
+    assert flips == 0, f"Cartesian flips={flips}!"
+    assert stumped_cnt == len(attacks), f"Unstumped attacks: {missed_att}"
+    print(f"AUDIT PASS: flips=0/1728, stumped={stumped_cnt}/{len(attacks)}, min_margin={min_margin:.3f}pp")
+    sys.exit(corelib.run(spec))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
