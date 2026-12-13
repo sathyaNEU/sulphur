@@ -1,12 +1,12 @@
 {
   "task": "task34",
-  "status": "RUNS",
+  "status": "APPROVED",
   "domain": "banking-credit-financial-risk",
   "subdomain": "credit-scoring-pd-modeling",
   "objective": "forecasting",
   "stage": 6,
   "stage_name": "runs",
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "doctrine": "throughout",
   "data_route": "simulated process (dataset-generation section 2): generator imports world_wc(SEED, return_events=True), world_tl(SEED), and world_cre(SEED) directly from task34/generator/core.py (SEED=3404) for Svealand Kredit- och Handelsbank AB (Sweden, SEK) across three independent SME lending archives (2022-2026 SME overdraft snapshots and transaction-grain operating-account clearing flows, 2022-2026 quarterly term-loan ratings, and commercial property SPVs linked to parent-group Nordic debt maturity schedules)",
   "call": "Fund Uppsala (UPP, 267.97 bps), Linkoping (LNK, 263.98 bps), and Malmo (MLM, 260.04 bps) at SEK 300.0 million each (SEK 900.0 million total; closest runner-up Umea UME at 216.04 bps, Top-3 gap 44.00 bps; declined Orebro 183.96, Karlstad 182.03, Jonkoping 176.00; core.py seed 3404, 0/2,535 Cartesian variant flips)",
@@ -217,7 +217,7 @@
       "event": "Stage 6 triage & Holistic Audit v6 (architecture 5, single-response mode, runs/run1.md): run-triage VERDICT SUBMIT (exact v6 score 35.0/100, counterfactual 35.0/100, call missed: FUND JNK/ORB/MLM RU KRL vs golden UPP/LNK/MLM RU UME; Step 1 open WC clearing accruals missed 0/25 UPP 4.928% vs 2.183% / ORB 2.973% vs 10.053% unfinished_or_dismissed [logged L140]; Step 2 frozen TL 4-state HMM missed 0/25 LNK 3.575% vs 1.952% / JNK 7.850% vs 12.378% method_shortcut [logged L141, 2-for-2 undefeated]; Step 3 frozen CRE 8-quarter wall made 25/25 7/7 via Q1..Q8 indicator x gap [logged R169]); Holistic Audit v6 PASSED score 5/5 (Run 1 0.35, 0 failed checks, correctness passed, determinism pinned, 3 independent hard steps, heaviest 25%, largest item 15%, 0 blocking must_fix, 1 non-blocking suggestion to add Gaussian-binned TL emission to Alternatives box; 100% agreement with triage). Emitted mandatory ## How is each model stumped? directly after ## Final Recommendation via generator/writeup.py (md5 5e45b7855d105473bd611a1b0c8c468f; stump_block_check PASS 1,483 words, figures_check PASS 389/0 absent, steps_block_check PASS, audit_containers PASS 0 FAIL 0 WARN; target.zip, task34_golden.zip, and prompt.txt untouched)."
     }
   ],
-  "resume": "RUNS (architecture 5, SUBMIT): Response 1 triaged SUBMIT at 35.0/100 (counterfactual 35.0/100, call missed: FUND JNK 345.63, ORB 344.58, MLM 262.95, RU KRL 205.59, UPP ineligible 197.11 vs golden FUND UPP 267.97, LNK 263.98, MLM 260.04, RU UME 216.04; brand-new open Step 1 stumped 1/7 [L140, unfinished_or_dismissed], frozen open Step 2 stumped 2/7 [L141, method_shortcut], frozen Step 3 made 7/7 [R169]); in-house Holistic Audit v6 PASSED score 5/5 (Run 1 0.35, 0 failed checks, 0 blocking must_fix, 100% agreement with triage); mandatory ## How is each model stumped? emitted via generator/writeup.py (stump_block_check PASS 1,483 words, figures_check PASS 389/0 absent, steps_block_check PASS, audit_containers PASS 0 FAIL 0 WARN). Awaiting author confirmation to mark SUBMITTED.",
+  "resume": "APPROVED (60f7ae51, 2026-12-13): recorded in shipped-ledger.md and corpus/approved.json",
   "precut": {
     "exit": 0,
     "date": "2026-12-12",
@@ -672,5 +672,6 @@
       },
       "disagreement": "Zero disagreement between triage and Holistic Audit v6: identical verdict (SUBMIT / passed 5/5), identical score (35.0/100 / 0.35), identical step map (Step 1 missed 0/25, Step 2 missed 0/25, Step 3 made 25/25, REC missed 0/15, IF earned 10/10), identical correctness (passed) and determinism (pinned)."
     }
-  ]
+  ],
+  "approved": "2026-12-13"
 }

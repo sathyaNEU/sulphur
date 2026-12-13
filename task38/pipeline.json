@@ -3,7 +3,7 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "RUNS",
+  "status": "APPROVED",
   "stage": 6,
   "stage_name": "runs",
   "architecture": 5,
@@ -12,7 +12,7 @@
   "prompt_rewritten": false,
   "v4_hardened": true,
   "call": "Designate B2B_API (SGD 27.74 M), FAST_CORP (SGD 22.99 M), GIG_PAY (SGD 26.94 M), and TRADE_REM (SGD 26.92 M) into 2028 Mandatory Remediation Escrow (>= SGD 20.00 M, no cap) under Straits Interbank Clearing Board Risk Escrow Directive SIC-BRC-2028-07; keep ECOM_CARD (13.64 M), LUX_ACQ (17.40 M), PAYNOW_RET (16.83 M), SGQR_MERCH (16.99 M), and TREAS_SWEEP (17.73 M) on Routine Surveillance.",
-  "resume": "RUNS (architecture 5, SUBMIT): Response 1 triaged SUBMIT at 10.0/100 (counterfactual 10.0/100, 3 of 3 independent hard steps missed [L144-L146], 0 reflexes, call missed: {FAST_CORP, PAYNOW_RET, TREAS_SWEEP} vs golden {B2B_API, FAST_CORP, GIG_PAY, TRADE_REM}); in-house Holistic Audit v6 PASSED score 5/5 (Run 1 0.10, correctness passed, determinism pinned, 0 blocking must_fix, 0 disagreements with triage); mandatory ## How is each model stumped? emitted via generator/writeup.py (stump_block_check PASS 1,837 words, figures_check PASS 324/0 absent, steps_block_check PASS, both non-blocking polish items applied, frozen prompt/target/golden MD5s unchanged). Awaiting author confirmation to mark SUBMITTED.",
+  "resume": "APPROVED (ff19f7b8, 2026-12-13): recorded in shipped-ledger.md and corpus/approved.json",
   "archived_architectures": [
     {
       "architecture": 4,
@@ -414,8 +414,8 @@
       "task38/leak_check_report_pass1.md"
     ],
     "leak_reader_fixes": [
-      "Replaced §4.1 methodological coaching clause in straits_escrow_directive_2028.pdf with neutral WHAT-only Board governance attestation; Sweep 5 announcements clean.",
-      "Replaced §1.4 explicit distractor-filename giveaway in straits_escrow_directive_2028.pdf with generic scope boundary; added explicit anti-leak assertions in checks.py and verify.py."
+      "Replaced \u00a74.1 methodological coaching clause in straits_escrow_directive_2028.pdf with neutral WHAT-only Board governance attestation; Sweep 5 announcements clean.",
+      "Replaced \u00a71.4 explicit distractor-filename giveaway in straits_escrow_directive_2028.pdf with generic scope boundary; added explicit anti-leak assertions in checks.py and verify.py."
     ],
     "determinism_judge_fixes": [
       "Step 1.2: computed exact gross-suspense float share (91.41%, SGD 1,001.72 M / SGD 1,095.84 M; 92.51% of float plus net write-offs) and clean 216 pool-month raw rate correlation (r = -0.0973) in analysis.py/figures.json and mirrored in submission.md and goldens.",
@@ -450,7 +450,7 @@
     "verdict": "PASS",
     "mechanical": "REVIEW (0 LEAK; Sweep 5 announcements clean; only benign generic banking terms in PDF, scheduled 2028-2031 nominal_expiry_date in credential registry, and Word memo deliverable)",
     "reader_pass": 2,
-    "reader_verdict": "NO LEAK (Pass-2 isolated leak-reader verified §1.4 and §4.1 strictly neutral, all 6 questions clean, all 3 mechanical REVIEW items ruled harmless)",
+    "reader_verdict": "NO LEAK (Pass-2 isolated leak-reader verified \u00a71.4 and \u00a74.1 strictly neutral, all 6 questions clean, all 3 mechanical REVIEW items ruled harmless)",
     "report": "task38/leak_check_report.md",
     "date": "2026-12-12"
   },
@@ -561,5 +561,6 @@
       "disagreements_with_triage": "none"
     }
   ],
-  "updated": "2026-12-12"
+  "updated": "2026-12-13",
+  "approved": "2026-12-13"
 }

@@ -55,6 +55,18 @@
       "architecture": "1",
       "date": "2026-12-12",
       "source": "the author's report of 2026-12-12 (Rijnveld Spaar- en Handelsbank N.V. January 2027 severe-stress 30-day liquidity net outflow forecast and 8 EUR 25M standby HQLA tranches, architecture v1 on file; passed review)"
+    },
+    {
+      "task": "task34",
+      "architecture": "5",
+      "date": "2026-12-13",
+      "source": "reviewer Slack approval of 2026-12-13 (60f7ae51, Svealand Kredit- och Handelsbank AB 2027 regional SME credit allocation, architecture v5 on file; approved one-time for new stumping lessons)"
+    },
+    {
+      "task": "task38",
+      "architecture": "5",
+      "date": "2026-12-13",
+      "source": "reviewer Slack approval of 2026-12-13 (ff19f7b8, Straits Interbank Clearing Pte. Ltd. 2028 payment corridor mandatory remediation escrow, architecture v5 on file; approved one-time for new stumping lessons)"
     }
   ]
 }
