@@ -312,12 +312,25 @@ def _check_rubric_balance(note_text, tdir):
             ))
         elif len(hard_shares) >= 2:
             two_smallest_hard = sum(sorted(hard_shares)[:2])
-            miss_two_score = 100.0 - 15.0 - two_smallest_hard
-            if miss_two_score > 45.5:
+            miss_two_raw = (sum(shares) + 10.0) - two_smallest_hard
+            miss_two_pct = 100.0 * miss_two_raw / max(tot, 1.0)
+            if len(hard_shares) >= 4:
+                # Pigeonhole bound: 4 equal hard steps summing to 75 earn 18.75 each, so 2 missed + REC = 47.5% (< 50 bar)
+                # and 3 missed + REC = 28.75% (<= 35.5%). Block if any 2-miss reaches >= 49.0% or 3-miss > 35.5%.
+                three_smallest_hard = sum(sorted(hard_shares)[:3])
+                miss_three_pct = 100.0 * ((sum(shares) + 10.0) - three_smallest_hard) / max(tot, 1.0)
+                if miss_two_pct > 49.0 or miss_three_pct > 35.5:
+                    findings.append((
+                        "BLOCK", "template.rubric_balance",
+                        "4+ hard steps: missing 2 lightest hard steps (%.1f pts) + REC leaves %.1f%% (limit <= 49.0%%) or 3 lightest leaves %.1f%% (limit <= 35.5%%)"
+                        % (two_smallest_hard, miss_two_pct, miss_three_pct),
+                        "balance 4 hard steps evenly (e.g. 19/19/19/18 or 17.5x4) or concentrate weight on 3 hard steps (25/25/25)"
+                    ))
+            elif miss_two_pct > 45.5:
                 findings.append((
                     "BLOCK", "template.rubric_balance",
-                    "missing the two lightest hard steps (%.1f pts) + REC (15) leaves %.1f/100 (> 45 bar)"
-                    % (two_smallest_hard, miss_two_score),
+                    "missing the two lightest hard steps (%.1f pts) + REC (15) leaves %.1f%%/100 (> 45 bar)"
+                    % (two_smallest_hard, miss_two_pct),
                     "concentrate weight on 2-3 high-quality independent steps (e.g. 27/27/21 or 25/25/25) so any 2 hard misses land <= 35-45"
                 ))
         if abs(tot - 100.0) > 1.5:
