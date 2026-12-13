@@ -1,99 +1,88 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v16",
-  "drawn": "2026-12-12",
+  "architecture": "v17",
+  "drawn": "2026-12-13",
   "domain": "general-statistics-data-science",
   "subdomain": "exploratory-data-analysis-distribution-assessment",
   "client_domain": "general-statistics-data-science",
-  "niche": "Pohjola Massatutkimus Oy 2026 Finnish industrial bulk-mineral contract quality-guarantee surcharge dial setting across six processed mineral streams",
+  "niche": "Krakowskie Zaklady Optyki Precyzyjnej S.A. 2026 Polish precision optical-glass production-line metrology overhaul selection across six glass families",
   "objective": "descriptive-distribution",
-  "shape": "04",
-  "answer_shape": "defined-metric",
-  "weight": "modeling",
-  "decision_type": "dial_setting",
+  "shape": "05",
+  "answer_shape": "composite-score",
+  "weight": "triage",
+  "decision_type": "pick_one_of_n",
   "answer_unit": "currency",
   "scoring_unit": "per certified output",
-  "answer": "Set the 2026 contractual quality-guarantee surcharge dials across Pohjola Massatutkimus Oy six bulk mineral streams (< EUR 12 -> EUR 12/kt, [12, 18) -> EUR 18/kt, [18, 24) -> EUR 24/kt, >= EUR 24 -> EUR 30/kt on unrounded composite exposure E_g) to EUR 30/kt for Dolomite Gravel (EUR 27.23/kt) and Talc Powder (EUR 26.60/kt), EUR 24/kt for Quartz Sand (EUR 21.20/kt), and EUR 18/kt for Apatite Concentrate (EUR 15.73/kt), Olivine Grit (EUR 14.88/kt), and Feldspar Fines (EUR 14.57/kt).",
-  "answer_source": "task6/generator/results.py and task6/submission.md, seed 61601",
+  "answer": "Assign KZOP single 2026 metrology overhaul slot to Wroclaw Silica Wroclaw Fused Silica (projected 2026 non-conformance burden 530.84 PLN k per 1,000 finished blanks vs #2 Tarnow Flint 495.15, #3 Gdansk Fluorite 479.46, #4 Krakow Crown 473.07, #5 Poznan Barium 429.29, #6 Lublin Zinc 80.95).",
+  "answer_source": "task6/generator/results.py and task6/submission.md, seed 61701",
   "gap": [
-    "objective",
+    "rule",
     "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G7",
-    "G17",
-    "G14"
+    "G14",
+    "G8",
+    "G17"
   ],
   "gate_g": "method_or_model_selection",
   "calibration_form": "none",
-  "stump_strategy": "composition_mix",
+  "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "context_artifact": "operations_log",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning all January 2023 through September 2025 mineral-processing records and reading the 2026 tariff specification literally, a careful hurried analyst evaluates commercial barge impurity rejection rates by raw empirical exceedance or lot-level block resampling without decomposing lot-level variance from multi-spear composite probe noise across sampling logs (pushing Feldspar Fines above EUR 18/kt empirically or below EUR 12/kt under block resampling), forecasts 2026 stale-certificate fallback hours by historical averages or linear TTL regression without deconvolving left-truncated upstream analyzer outage renewals across historical cache-validity regimes (collapsing Dolomite Gravel below EUR 24/kt and mispricing Olivine Grit and Apatite Concentrate), and projects 2026 chute contamination rates from bulk daily contaminant and density regressions onto 2026 quarry bench assays whose 1D marginal distributions are unchanged without recovering each silo chute's vertical density-stratum receptor weights from batch kiln records (collapsing Talc Powder below EUR 24/kt and inverting Apatite Concentrate and Olivine Grit), mispricing five of six streams (10/100 on v6 rubric).",
-  "domain_test": "Every independent step is a core statistical distribution estimation problem: heteroskedastic variance-component change-of-support deconvolution for upper-tail exceedance, left-truncated renewal-process survival and excess-time maximum likelihood estimation under shifted censoring thresholds, and stratified continuous-density receptor mixing recovery under marginal-preserving joint distribution shift.",
+  "analyst_test": "After cleaning all 2023-2025 optical metrology logs and reading the KZOP Quality Charter literally, a careful hurried analyst fits homoskedastic annealing regressions (missing shared-chamber cooling quench variance explosion), multiplicative log-scale grinding crack models (inflating high-downfeed Tarnow Flint under an additive ductile-to-brittle crossing convolution), forward-fill/ZOH or uncensored OU estimates on the CompMax-24h deadband wavefront historian (inflating low-persistence Gdansk Fluorite 4x on 3-hour sustained exceedances), and initial_alarm_line counts on the slurry scratch log (blaming high-baseline downstream victim Poznan Barium rather than common-mode-stripped upstream source Wroclaw Silica).",
+  "domain_test": "Every independent step is a core mathematical-statistics distribution estimation problem: asymmetric location-scale conditional heteroskedasticity for upper-tail exceedance, exact LogNormal-Normal additive convolution vs multiplicative log-scale regression at a physical crossing, censored-Markov AR(1) inversion of a deadband-compressed time series for joint 3-hour tail probability, and common-mode-stripped standardized onset attribution across heterogeneous noise floors.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:multi_spear_variance_component_support_cache_ttl_renewal_deconvolution_and_silo_density_stratum_mixing",
+  "layer2_pattern": "own:asymmetric_quench_variance_ductile_crossing_additive_deadband_markov_and_slurry_loop_onset",
   "layer1": [
-    "asynchronous duplicate laboratory assay, fallback-spell, and kiln-batch ingestion rows across shift exports",
-    "mixed Finnish DD.MM.YYYY and ISO YYYY-MM-DD timestamps, trailing spaces, and UTF-8 BOM in operational logs",
-    "superseded preliminary 2026 operating parameter rows flagged by ratification timestamp in the controller schedule"
+    "duplicate metrology exports across shift handovers in annealing, grinding, wavefront historian, and slurry particle files",
+    "mixed Polish DD.MM.YYYY and ISO YYYY-MM-DD dates, trailing spaces, and UTF-8 BOM on shift CSV extracts",
+    "superseded DRAFT_2026 rows alongside RATIFIED_2026 rows in kiln and grinding production schedules",
+    "three unlabelled operational distractors (cleanroom power tariff schedule, glass cullet recycling ledger, optical polishing pad inventory)"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "operations_director",
-  "forum": "customer_or_counterparty",
+  "role_family": "field_unit_lead",
+  "forum": "executive_team",
   "forcing_event": "audit_or_inspection",
   "org_family": "manufacturer",
   "world": {
-    "geography": "Finland (Tampere and Turku; fictional Pohjola Massatutkimus Oy)",
-    "currency": "EUR",
-    "org_type": "Finnish industrial bulk-mineral processing and bulk-shipment quality assurance manufacturer serving six mineral product streams",
-    "invented_names": [
-      "Pohjola Massatutkimus Oy",
-      "Quartz Sand",
-      "Feldspar Fines",
-      "Dolomite Gravel",
-      "Olivine Grit",
-      "Talc Powder",
-      "Apatite Concentrate"
-    ],
+    "geography": "Poland (Krakow, Tarnow, Wroclaw, Gdansk, Poznan, Lublin; fictional Krakowskie Zaklady Optyki Precyzyjnej S.A.)",
+    "currency": "PLN",
+    "org_type": "Polish precision optical-glass and laser-interferometer lens fabrication manufacturer",
     "people": [
-      "Reino Voutilainen",
-      "Birgitta Koistinen",
-      "Aapo V\u00e4is\u00e4nen",
-      "Liisa Koski",
-      "Airi Myllym\u00e4ki",
-      "Jani Lappalainen",
-      "Tapio Karvinen"
+      "Sandra Trzmiel",
+      "Marika Sugier",
+      "Kazimierz Freitag",
+      "Eryk Pych",
+      "Szymon Wiszowaty"
     ]
   },
   "spine": {
-    "file": "lot_impurity_assays_2023_2025.csv",
-    "rows": 54420,
-    "entity": "one row is one shipped 64-tonne barge lot composite laboratory impurity assay reading for one mineral stream",
-    "grain": "mineral_stream x barge_lot_id",
-    "source": "synthetic"
+    "file": "annealing_birefringence_blanks_2023_2025.csv",
+    "rows": 28320,
+    "entity": "one row is one finished optical blank birefringence inspection record from a shared-chamber kiln run",
+    "grain": "optical blank x kiln chamber run"
   },
   "deliverables": [
-    "pohjola_2026_surcharge_dials.json",
-    "pohjola_2026_distribution_workbook.xlsx"
+    "kzop_2026_overhaul_selection_workbook.xlsx",
+    "kzop_2026_metrology_review_briefing.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "how-much",
+  "question_form": "where",
   "shell": {
-    "question form": "how-much",
-    "second-sentence opener": "for",
-    "deliverable set": "json+xlsx"
+    "question form": "where",
+    "second-sentence opener": "put",
+    "deliverable set": "pptx+xlsx"
   },
-  "driver": "Setting Pohjola Massatutkimus Oy 2026 contractual quality-guarantee surcharge dials across six Finnish bulk mineral streams requires deconvolving three distinct statistical distributions whose conventional estimators pass routine diagnostics while mispricing five of six streams. First, historical barge laboratory assays homogenize varying numbers of 2-kg sampling spears recorded in a separate field sampling log with zero mean shift, so raw empirical exceedances and single-file lot block-resampling confound between-lot variance with within-lot probe noise and miss true commercial barge-lot rejection rates in opposite directions across Feldspar Fines, Quartz Sand, and Dolomite Gravel. Second, inline blending controllers serve cached quality certificates during upstream analyzer outages and log stale-certificate fallback spells only for outage duration past the active cache validity timer recorded in controller configuration history, left-truncating short outages so historical averages, linear TTL regressions, and untruncated duration fits misstate nonlinear 2026 exposure under ratified timer changes on Dolomite Gravel, Olivine Grit, and Apatite Concentrate. Third, daily silo discharge quality correlates closely with daily bulk quarry contaminant in 2023 to 2025 while each stream chute draws selectively from a specific vertical bulk-density stratum of incoming kiln batches, so bulk contaminant and density regressions predict no change against 2026 quarry bench assays whose one-dimensional marginal distributions are identical to history while their joint density-contaminant stratification reverses, mispricing Talc Powder, Apatite Concentrate, and Olivine Grit.",
-  "driver_concrete": "Pohjola Massatutkimus Oy sets 2026 quality-guarantee surcharge dials to EUR 30/kt for Dolomite Gravel (EUR 27.23/kt) and Talc Powder (EUR 26.60/kt), EUR 24/kt for Quartz Sand (EUR 21.20/kt), and EUR 18/kt for Apatite Concentrate (EUR 15.73/kt), Olivine Grit (EUR 14.88/kt), and Feldspar Fines (EUR 14.57/kt) by fitting per-stream heteroskedastic variance-component support models for true barge-lot impurity exceedance (> 14.0), left-truncated cache-TTL outage renewal MLEs for 2026 stale-certificate fallback hours, and vertical-silo density-stratum receptor mixing weights projected onto marginal-invariant 2026 quarry bench assays.",
-  "stump": "Three all-hard genuinely open statistical distribution stumps (S1 multi-spear probe variance-component barge-lot support deconvolution opening Feldspar Fines two-sided against empirical and L135 block-resampling; S2 left-truncated cache-TTL analyzer outage renewal deconvolution opening Dolomite Gravel and trapping Olivine Grit; S3 stratified vertical-silo density-layer receptor mixing under marginal-invariant 2026 quarry bench stratification reversal opening Talc Powder and trapping Apatite Concentrate); reflex, rigorous, calibrated, cutoff, generous, and hedge routes all earn 10/100.",
+  "driver": "Selecting which single Polish optical-glass line receives KZOP 2026 metrology overhaul turns on combining four distinct quality-loss distributions: asymmetric kiln-chamber quench variance explosion, ductile-to-brittle additive crack convolution, CompMax 24h deadband-historian censored-Markov wavefront inversion, and common-mode-stripped slurry-loop onset attribution.",
+  "driver_concrete": "KZOP assigns the 2026 metrology overhaul slot to Wroclaw Silica Wroclaw Fused Silica (530.84 PLN k / 1,000 blanks) after all four non-standard distribution inversions overturn the naive Poznan Barium (826.69) and single-drop Krakow Crown, Tarnow Flint, Gdansk Fluorite, and Poznan Barium rankings.",
+  "stump": "Four all-hard out-of-the-box distribution stumps (17.5 pts each = 70 + 15 Rec + 10 IF): S1 zero-mean-shift asymmetric kiln-chamber quench variance explosion, S2 ductile-to-brittle slurry crossing additive crack convolution vs log-scale regression, S3 CompMax 24h deadband historian censored-Markov AR(1) 3-hour sustained wavefront inversion, and S4 common-mode-stripped per-line z-score onset attribution vs self-confirming sensitive-alarm slurry log.",
   "differentiation": {},
   "chain_signature": [
     "assembly-reconciliation",
@@ -103,8 +92,8 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 archive reconciliation; R2 Step 1 true 64-tonne barge-lot impurity rejection rate (> 14.0 per 1,000 lots) via multi-spear variance-component deconvolution; R3 Step 2 2026 expected stale-certificate fallback hours (per 1,000 operating hours) via left-truncated cache-TTL outage renewal MLE; R4 Step 3 2026 expected chute contamination exceedance rate (per 1,000 kt) via stratified silo density-layer receptor mixing; R5 2025 chronological falsification checks F1-F3; R6 2026 contractual quality-guarantee surcharge dial call across all six mineral streams",
-  "one_fact_test": "No single sentence rescues more than one-third of graded results or lands the call: naming probe-count heteroskedasticity via pooled-ICC rescaling keeps 0% of Step 1 and misses Feldspar Fines, Quartz Sand, and Dolomite Gravel; naming cache-TTL truncation via untruncated duration fitting keeps 33% of Step 2 and drops Dolomite Gravel below EUR 24/kt; naming vertical density stratification via pooled cross-stream layer weights keeps 0% of Step 3 and collapses Talc Powder below EUR 24/kt.",
+  "results": "R1 archive conformance; R2 Step 1 2026 annealing birefringence >18 nm/cm rate via asymmetric chamber-quench location-scale MLE; R3 Step 2 2026 grinding crack >12 um rate via ductile-brittle additive convolution; R4 Step 3 2026 sustained 3-hour wavefront >43 nm rate via CompMax-24h deadband censored-Markov AR(1); R5 Step 4 2026 intrinsic slurry-contamination scratch rate via common-mode-stripped z-score onset attribution; R6 2025 out-of-sample checks F1-F4; R7 single-line 2026 overhaul call Wroclaw Silica.",
+  "one_fact_test": "No single sentence rescues more than one-third of graded results (max 18 pts, 28 total) or lands the call: naming chamber quench via symmetric variance or within-line lag misses call and keeps <=33% of R1; naming slurry crossing via log(Y) keeps 0% of R2 and flips to Tarnow Flint; naming deadband via uncensored OU keeps 0% of R3; naming loop propagation via unstripped demeaned onset keeps 17% of R4 and misses call.",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "lineage": [
@@ -271,6 +260,211 @@
       ],
       "decision_type": "go_hold_or_stop",
       "gate_g": "method_or_model_selection"
+    },
+    {
+      "task": "task6",
+      "project": "sulfur",
+      "architecture": "v16",
+      "drawn": "2026-12-12",
+      "domain": "general-statistics-data-science",
+      "subdomain": "exploratory-data-analysis-distribution-assessment",
+      "client_domain": "general-statistics-data-science",
+      "niche": "Pohjola Massatutkimus Oy 2026 Finnish industrial bulk-mineral contract quality-guarantee surcharge dial setting across six processed mineral streams",
+      "objective": "descriptive-distribution",
+      "shape": "04",
+      "answer_shape": "defined-metric",
+      "weight": "modeling",
+      "decision_type": "dial_setting",
+      "answer_unit": "currency",
+      "scoring_unit": "per certified output",
+      "answer": "Set the 2026 contractual quality-guarantee surcharge dials across Pohjola Massatutkimus Oy six bulk mineral streams (< EUR 12 -> EUR 12/kt, [12, 18) -> EUR 18/kt, [18, 24) -> EUR 24/kt, >= EUR 24 -> EUR 30/kt on unrounded composite exposure E_g) to EUR 30/kt for Dolomite Gravel (EUR 27.23/kt) and Talc Powder (EUR 26.60/kt), EUR 24/kt for Quartz Sand (EUR 21.20/kt), and EUR 18/kt for Apatite Concentrate (EUR 15.73/kt), Olivine Grit (EUR 14.88/kt), and Feldspar Fines (EUR 14.57/kt).",
+      "answer_source": "task6/generator/results.py and task6/submission.md, seed 61601",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G7",
+        "G17",
+        "G14"
+      ],
+      "gate_g": "method_or_model_selection",
+      "calibration_form": "none",
+      "stump_strategy": "composition_mix",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "operations_log",
+      "stump_class": "analytical",
+      "analyst_test": "After cleaning all January 2023 through September 2025 mineral-processing records and reading the 2026 tariff specification literally, a careful hurried analyst evaluates commercial barge impurity rejection rates by raw empirical exceedance or lot-level block resampling without decomposing lot-level variance from multi-spear composite probe noise across sampling logs (pushing Feldspar Fines above EUR 18/kt empirically or below EUR 12/kt under block resampling), forecasts 2026 stale-certificate fallback hours by historical averages or linear TTL regression without deconvolving left-truncated upstream analyzer outage renewals across historical cache-validity regimes (collapsing Dolomite Gravel below EUR 24/kt and mispricing Olivine Grit and Apatite Concentrate), and projects 2026 chute contamination rates from bulk daily contaminant and density regressions onto 2026 quarry bench assays whose 1D marginal distributions are unchanged without recovering each silo chute's vertical density-stratum receptor weights from batch kiln records (collapsing Talc Powder below EUR 24/kt and inverting Apatite Concentrate and Olivine Grit), mispricing five of six streams (10/100 on v6 rubric).",
+      "domain_test": "Every independent step is a core statistical distribution estimation problem: heteroskedastic variance-component change-of-support deconvolution for upper-tail exceedance, left-truncated renewal-process survival and excess-time maximum likelihood estimation under shifted censoring thresholds, and stratified continuous-density receptor mixing recovery under marginal-preserving joint distribution shift.",
+      "layer2_family": "estimation_fit",
+      "layer2_pattern": "own:multi_spear_variance_component_support_cache_ttl_renewal_deconvolution_and_silo_density_stratum_mixing",
+      "layer1": [
+        "asynchronous duplicate laboratory assay, fallback-spell, and kiln-batch ingestion rows across shift exports",
+        "mixed Finnish DD.MM.YYYY and ISO YYYY-MM-DD timestamps, trailing spaces, and UTF-8 BOM in operational logs",
+        "superseded preliminary 2026 operating parameter rows flagged by ratification timestamp in the controller schedule"
+      ],
+      "stakeholder_role": "not stated in the prompt",
+      "role_family": "operations_director",
+      "forum": "customer_or_counterparty",
+      "forcing_event": "audit_or_inspection",
+      "org_family": "manufacturer",
+      "world": {
+        "geography": "Finland (Tampere and Turku; fictional Pohjola Massatutkimus Oy)",
+        "currency": "EUR",
+        "org_type": "Finnish industrial bulk-mineral processing and bulk-shipment quality assurance manufacturer serving six mineral product streams",
+        "invented_names": [
+          "Pohjola Massatutkimus Oy",
+          "Quartz Sand",
+          "Feldspar Fines",
+          "Dolomite Gravel",
+          "Olivine Grit",
+          "Talc Powder",
+          "Apatite Concentrate"
+        ],
+        "people": [
+          "Reino Voutilainen",
+          "Birgitta Koistinen",
+          "Aapo V\u00e4is\u00e4nen",
+          "Liisa Koski",
+          "Airi Myllym\u00e4ki",
+          "Jani Lappalainen",
+          "Tapio Karvinen"
+        ]
+      },
+      "spine": {
+        "file": "lot_impurity_assays_2023_2025.csv",
+        "rows": 54420,
+        "entity": "one row is one shipped 64-tonne barge lot composite laboratory impurity assay reading for one mineral stream",
+        "grain": "mineral_stream x barge_lot_id",
+        "source": "synthetic"
+      },
+      "deliverables": [
+        "pohjola_2026_surcharge_dials.json",
+        "pohjola_2026_distribution_workbook.xlsx"
+      ],
+      "opening_move": "question-first",
+      "question_form": "how-much",
+      "shell": {
+        "question form": "how-much",
+        "second-sentence opener": "for",
+        "deliverable set": "json+xlsx"
+      },
+      "driver": "Setting Pohjola Massatutkimus Oy 2026 contractual quality-guarantee surcharge dials across six Finnish bulk mineral streams requires deconvolving three distinct statistical distributions whose conventional estimators pass routine diagnostics while mispricing five of six streams. First, historical barge laboratory assays homogenize varying numbers of 2-kg sampling spears recorded in a separate field sampling log with zero mean shift, so raw empirical exceedances and single-file lot block-resampling confound between-lot variance with within-lot probe noise and miss true commercial barge-lot rejection rates in opposite directions across Feldspar Fines, Quartz Sand, and Dolomite Gravel. Second, inline blending controllers serve cached quality certificates during upstream analyzer outages and log stale-certificate fallback spells only for outage duration past the active cache validity timer recorded in controller configuration history, left-truncating short outages so historical averages, linear TTL regressions, and untruncated duration fits misstate nonlinear 2026 exposure under ratified timer changes on Dolomite Gravel, Olivine Grit, and Apatite Concentrate. Third, daily silo discharge quality correlates closely with daily bulk quarry contaminant in 2023 to 2025 while each stream chute draws selectively from a specific vertical bulk-density stratum of incoming kiln batches, so bulk contaminant and density regressions predict no change against 2026 quarry bench assays whose one-dimensional marginal distributions are identical to history while their joint density-contaminant stratification reverses, mispricing Talc Powder, Apatite Concentrate, and Olivine Grit.",
+      "driver_concrete": "Pohjola Massatutkimus Oy sets 2026 quality-guarantee surcharge dials to EUR 30/kt for Dolomite Gravel (EUR 27.23/kt) and Talc Powder (EUR 26.60/kt), EUR 24/kt for Quartz Sand (EUR 21.20/kt), and EUR 18/kt for Apatite Concentrate (EUR 15.73/kt), Olivine Grit (EUR 14.88/kt), and Feldspar Fines (EUR 14.57/kt) by fitting per-stream heteroskedastic variance-component support models for true barge-lot impurity exceedance (> 14.0), left-truncated cache-TTL outage renewal MLEs for 2026 stale-certificate fallback hours, and vertical-silo density-stratum receptor mixing weights projected onto marginal-invariant 2026 quarry bench assays.",
+      "stump": "Three all-hard genuinely open statistical distribution stumps (S1 multi-spear probe variance-component barge-lot support deconvolution opening Feldspar Fines two-sided against empirical and L135 block-resampling; S2 left-truncated cache-TTL analyzer outage renewal deconvolution opening Dolomite Gravel and trapping Olivine Grit; S3 stratified vertical-silo density-layer receptor mixing under marginal-invariant 2026 quarry bench stratification reversal opening Talc Powder and trapping Apatite Concentrate); reflex, rigorous, calibrated, cutoff, generous, and hedge routes all earn 10/100.",
+      "differentiation": {},
+      "chain_signature": [
+        "assembly-reconciliation",
+        "uncertainty",
+        "missingness-measurement",
+        "modeling",
+        "validation",
+        "synthesis"
+      ],
+      "results": "R1 archive reconciliation; R2 Step 1 true 64-tonne barge-lot impurity rejection rate (> 14.0 per 1,000 lots) via multi-spear variance-component deconvolution; R3 Step 2 2026 expected stale-certificate fallback hours (per 1,000 operating hours) via left-truncated cache-TTL outage renewal MLE; R4 Step 3 2026 expected chute contamination exceedance rate (per 1,000 kt) via stratified silo density-layer receptor mixing; R5 2025 chronological falsification checks F1-F3; R6 2026 contractual quality-guarantee surcharge dial call across all six mineral streams",
+      "one_fact_test": "No single sentence rescues more than one-third of graded results or lands the call: naming probe-count heteroskedasticity via pooled-ICC rescaling keeps 0% of Step 1 and misses Feldspar Fines, Quartz Sand, and Dolomite Gravel; naming cache-TTL truncation via untruncated duration fitting keeps 33% of Step 2 and drops Dolomite Gravel below EUR 24/kt; naming vertical density stratification via pooled cross-stream layer weights keeps 0% of Step 3 and collapses Talc Powder below EUR 24/kt.",
+      "doctrine": "independent-steps-2026-12-07",
+      "depth_level": 5,
+      "lineage_shells": [
+        {
+          "question form": "which",
+          "second-sentence opener": "for",
+          "rounding opener": "put",
+          "deliverable set": "pptx+xlsx"
+        },
+        {
+          "question form": "other",
+          "second-sentence opener": "that",
+          "rounding opener": "shares",
+          "deliverable set": "csv+pptx"
+        },
+        {
+          "question form": "how-many",
+          "second-sentence opener": "each",
+          "rounding opener": "slis",
+          "deliverable set": "csv+docx"
+        },
+        {
+          "question form": "which",
+          "second-sentence opener": "each",
+          "rounding opener": "slis",
+          "deliverable set": "csv+docx"
+        },
+        {
+          "question form": "how-many",
+          "second-sentence opener": "on",
+          "deliverable set": "csv+xlsx"
+        },
+        {
+          "question form": "whether",
+          "second-sentence opener": "commit",
+          "deliverable set": "xlsx"
+        },
+        {
+          "question form": "what",
+          "second-sentence opener": "base",
+          "deliverable set": "csv+xlsx"
+        },
+        {
+          "question form": "whether",
+          "second-sentence opener": "since",
+          "deliverable set": "json+xlsx"
+        },
+        {
+          "question form": "whether",
+          "second-sentence opener": "since",
+          "deliverable set": "xlsx"
+        },
+        {
+          "question form": "where",
+          "second-sentence opener": "from",
+          "deliverable set": "csv+pptx+xlsx"
+        },
+        {
+          "question form": "what",
+          "second-sentence opener": "under",
+          "deliverable set": "pptx+xlsx"
+        }
+      ],
+      "skeleton": {
+        "decision_form": "dial_or_cap_setting",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "support_effect",
+          "served_state_outlives_source_failure",
+          "layered_receiving_body"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "variance_components",
+          "censored_survival_model",
+          "exposure_share_regression_unit_time_effects",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "notes_file_or_email",
+          "primary_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "unused_distractor"
+        ],
+        "mechanisms": [
+          "multi_spear_probe_variance_component_barge_support_deconvolution",
+          "left_truncated_cache_ttl_outage_renewal_deconvolution",
+          "stratified_vertical_silo_density_layer_receptor_mixing"
+        ]
+      },
+      "registered": "2026-12-12T20:51:08Z"
     }
   ],
   "lineage_shells": [
@@ -335,37 +529,42 @@
     }
   ],
   "skeleton": {
-    "decision_form": "dial_or_cap_setting",
-    "answer_pattern": "each_correction_alone_flips",
+    "decision_form": "rank_n_name_one",
+    "answer_pattern": "naive_leader_drops_winner_climbs",
     "lessons": [
-      "support_effect",
-      "served_state_outlives_source_failure",
-      "layered_receiving_body"
+      "asymmetric_response",
+      "response_at_crossing_point",
+      "record_algorithm_inversion",
+      "propagation_source_vs_victim"
+    ],
+    "mechanisms": [
+      "shared_kiln_chamber_quench_asymmetric_variance_explosion_zero_mean_shift",
+      "slurry_ductile_brittle_crossing_additive_crack_convolution_vs_log_scale",
+      "compmax_24h_deadband_historian_censored_markov_ar1_sustained_3h_wavefront",
+      "shared_slurry_loop_common_mode_stripped_zscore_onset_vs_sensitive_alarm_victim"
     ],
     "detection": [
+      "residual_by_subgroup",
       "second_source_at_other_grain",
       "naive_ignores_what_it_should_depend_on",
-      "back_test_on_held_out_period"
+      "onset_order_against_own_norm"
     ],
     "moves": [
-      "variance_components",
-      "censored_survival_model",
-      "exposure_share_regression_unit_time_effects",
-      "variant_sweep_holds_call"
+      "measure_response_shape_from_events",
+      "back_test_select_estimator",
+      "invert_recording_algorithm",
+      "changepoint_on_own_metric"
     ],
     "file_roles": [
       "governing_standard",
-      "notes_file_or_email",
+      "decision_minute",
       "primary_record",
       "second_grain_source",
       "schedule_or_plan",
+      "reference_register",
+      "event_timeline",
       "unused_distractor"
-    ],
-    "mechanisms": [
-      "multi_spear_probe_variance_component_barge_support_deconvolution",
-      "left_truncated_cache_ttl_outage_renewal_deconvolution",
-      "stratified_vertical_silo_density_layer_receptor_mixing"
     ]
   },
-  "registered": "2026-12-12T20:51:08Z"
+  "registered": "2026-12-13T06:43:32Z"
 }

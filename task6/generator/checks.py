@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""task6/generator/checks.py (Architecture 16): Automated semantic-fork (SF1..SF10),
-data-quality, determinism, realism, and golden consistency assertions on task6.
+"""task6/generator/checks.py (Architecture 17): Automated semantic-fork (SF1..SF10),
+anti-leakage, LibreOffice Calc formula evaluation, PPTX integrity, and golden consistency checks.
 """
 import csv
 import json
 import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
-import numpy as np
 import openpyxl
+from pptx import Presentation
 from pypdf import PdfReader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,145 +24,206 @@ SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import core as CORE  # noqa: E402
-import world as WD   # noqa: E402
+import world as WD  # noqa: E402
 
-STREAMS = WD.STREAMS
+LINES = WD.LINES
+EXCEL_ERRORS = ("#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "#NUM!", "Err:")
+
+
+def _winner(b):
+    return sorted(LINES, key=lambda ln: (-b[ln], ln))[0]
 
 
 def main():
     with open(FIG_PATH, encoding="utf-8") as fh:
         fig = json.load(fh)
-    S = fig["streams"]
-    CL = fig["cleaning"]
-    FAL = fig["falsification"]
-    RT = fig["routes"]
-    V1 = fig["variants_s1"]
-    V2 = fig["variants_s2"]
-    V3 = fig["variants_s3"]
 
-    # Read governing PDF text for SF pinning assertions
-    import re
-    pdf_path = os.path.join(TARGET_DIR, WD.FILES["spec_pdf"])
+    winner = fig["winner"]
+    ordered = fig["ordered_lines"]
+    s1, s2, s3, s4 = fig["step1"], fig["step2"], fig["step3"], fig["step4"]
+    au = fig["audit"]
+    lt = fig["lines"]
+    cart = fig["cartesian"]
+
+    # Check all 14 target files exist
+    for k, fn in WD.FILES.items():
+        p = os.path.join(TARGET_DIR, fn)
+        assert os.path.isfile(p) and os.path.getsize(p) > 0, f"Missing target file {k}: {fn}"
+
+    # Read governing PDF text for literal SF pinning assertions
+    pdf_path = os.path.join(TARGET_DIR, WD.FILES["notice_pdf"])
     pdf_txt = " ".join(" ".join((p.extract_text() or "") for p in PdfReader(pdf_path).pages).split())
     pdf_txt = re.sub(r"(\d)- (\d)", r"\1-\2", pdf_txt)
-    assert "\u2014" not in pdf_txt and "\u2013" not in pdf_txt, "Dash in PDF"
+    assert "\u2014" not in pdf_txt and "\u2013" not in pdf_txt, "Em/en dash in PDF"
 
-    # SF1: Barge-lot impurity rejection estimand pinned in PDF §2.1 AND finite 32,000-spear vs infinite-support identical (<0.05/1k)
-    assert "true underlying barge-lot impurity index strictly exceeds 14.0" in pdf_txt, "SF1 pin missing in PDF"
-    assert "32,000 standard 2-kg spear equivalents" in pdf_txt, "SF1 spear-equivalent pin missing in PDF"
-    for s in STREAMS:
-        diff_inf = abs(V1[0]["values"][s] - V1[1]["values"][s])
-        assert diff_inf < 0.05, f"SF1 finite vs infinite support drift on {s}: {diff_inf}"
-    print("PASS SF1  Barge-lot impurity estimand pinned and finite 32,000-spear == infinite-support (< 0.05/1k)")
+    # SF1: Ratified 2026 schedule filtering pinned in PDF §1.2 and distinct counts verified
+    assert "ratified 2026 schedule rows dated 2025-12-12" in pdf_txt, "SF1 pin missing in PDF"
+    assert "superseded preliminary rows" in pdf_txt, "SF1 preliminary exclusion missing in PDF"
+    assert au["kiln_sched_2026"]["ratified"] == 312 and au["kiln_sched_2026"]["preliminary"] == 312
+    assert au["grind_sched_2026"]["ratified"] == 24 and au["grind_sched_2026"]["preliminary"] == 24
+    print("PASS SF1  RATIFIED 2025-12-12 schedules pinned (312 kiln + 24 grinding); PRELIMINARY excluded")
 
-    # SF2: Step 1 variance-component family (12 estimators) all file same dial call
-    for idx, vr in enumerate(V1):
-        for s in STREAMS:
-            ev = WD.W1 * vr["values"][s] + WD.W2 * S[s]["s2_golden"] + WD.W3 * S[s]["s3_golden"]
-            assert CORE.dial_of(ev) == S[s]["dial_2026"], f"SF2 variant {idx} flipped {s}"
-    print("PASS SF2  All 12 Step 1 variance-component estimators preserve exact 6-stream dial call")
+    # SF2: Step 1 asymmetric location-scale estimator family (12 variants) all hold winner + F1 forces over shortcuts
+    for vk, vd in s1["variants"].items():
+        bt = {ln: WD.W1 * vd[ln] + WD.W2 * s2["golden"][ln] + WD.W3 * s3["golden"][ln] + WD.W4 * s4["golden"][ln] for ln in LINES}
+        assert _winner(bt) == winner, f"SF2 Step 1 variant {vk} flipped call to {_winner(bt)}"
+    assert s1["f1"]["golden_rmse"] * 2.5 < s1["f1"]["homoskedastic_rmse"], "SF2 F1 homoskedastic separation weak"
+    assert s1["f1"]["golden_rmse"] * 2.5 < s1["f1"]["symmetric_var_rmse"], "SF2 F1 symmetric variance separation weak"
+    print("PASS SF2  All 12 Step 1 asymmetric location-scale estimators hold winner; F1 crushes shortcuts")
 
-    # SF3: Stale-certificate fallback unit & denominator pinned in PDF §2.2
-    assert "per 1,000 active inline analyzer operating hours" in pdf_txt, "SF3 pin missing in PDF"
-    assert "four parallel inline analyzers" in pdf_txt, "SF3 analyzer count missing in PDF"
-    for s in STREAMS:
-        assert abs(S[s]["s2_params"]["analyzer_hours"] - 96384.0) < 0.5, f"SF3 analyzer hours mismatch on {s}"
-    print("PASS SF3  Stale-certificate fallback denominator pinned at 1,000 analyzer operating hours (96,384 h/stream)")
+    # SF3: Step 2 additive convolution family (12 variants) all hold winner + F2 forces over log(Y) & no-crossing
+    for vk, vd in s2["variants"].items():
+        bt = {ln: WD.W1 * s1["golden"][ln] + WD.W2 * vd[ln] + WD.W3 * s3["golden"][ln] + WD.W4 * s4["golden"][ln] for ln in LINES}
+        assert _winner(bt) == winner, f"SF3 Step 2 variant {vk} flipped call to {_winner(bt)}"
+    assert s2["f2"]["golden_rmse"] * 3.0 < s2["f2"]["log_mult_rmse"], "SF3 F2 log_mult separation weak"
+    assert s2["f2"]["golden_rmse"] * 5.0 < s2["f2"]["no_cross_rmse"], "SF3 F2 no_cross separation weak"
+    print("PASS SF3  All 12 Step 2 additive brittle-crossing estimators hold winner; F2 crushes log(Y)")
 
-    # SF4: Step 2 duration families (LogNormal, Gamma, InvGauss, LogLogistic, Weibull + 7 others) all file same dial call
-    for idx, vr in enumerate(V2):
-        for s in STREAMS:
-            ev = WD.W1 * S[s]["s1_golden"] + WD.W2 * vr["values"][s] + WD.W3 * S[s]["s3_golden"]
-            assert CORE.dial_of(ev) == S[s]["dial_2026"], f"SF4 variant {idx} flipped {s}"
-    assert FAL["F2_2025_L4_rmse_per_1kh"]["golden"] * 3.0 < FAL["F2_2025_L4_rmse_per_1kh"]["rigorous"], "SF4 F2 forcing weak"
-    print("PASS SF4  All 12 Step 2 left-truncated renewal families preserve exact 6-stream dial call; F2 crushes shortcuts")
+    # SF4: Step 3 sustained 3-consecutive-hour wavefront definition pinned literally in PDF §2.3
+    assert "strictly exceeds 43.0 nm across three consecutive active operating hours" in pdf_txt, "SF4 pin missing in PDF"
+    assert "three successive hourly states all strictly above 43.0 nm" in pdf_txt, "SF4 3-hour state pin missing"
+    print("PASS SF4  Sustained 3-consecutive-hour wavefront exceedance (> 43.0 nm) pinned in PDF")
 
-    # SF5: 2026 operating schedule RATIFIED vs PRELIMINARY pinned in PDF §1.2 and verified distinct
-    assert "RATIFIED (2025-10-14)" in pdf_txt and "PRELIMINARY (2025-08-29)" in pdf_txt, "SF5 pin missing in PDF"
-    assert CL["schedule_ratified_rows"] == 6 and CL["schedule_prelim_excluded"] == 6
-    assert not RT["prelim_sched"]["matches_golden"], "SF5 preliminary schedule should differ from ratified call"
-    print("PASS SF5  RATIFIED 2025-10-14 schedule pinned; superseded PRELIMINARY rows excluded")
+    # SF5: Step 3 censored-Markov quadrature & deadband precision family (12 variants) all hold winner + F3 crushes OU/ffill
+    for vk, vd in s3["variants"].items():
+        bt = {ln: WD.W1 * s1["golden"][ln] + WD.W2 * s2["golden"][ln] + WD.W3 * vd[ln] + WD.W4 * s4["golden"][ln] for ln in LINES}
+        assert _winner(bt) == winner, f"SF5 Step 3 variant {vk} flipped call to {_winner(bt)}"
+    assert s3["f3"]["golden_wait_rmse"] * 4.0 < s3["f3"]["ffill_ar1_wait_rmse"], "SF5 F3 ffill separation weak"
+    assert s3["f3"]["golden_wait_rmse"] * 10.0 < s3["f3"]["uncens_ou_wait_rmse"], "SF5 F3 uncensored OU separation weak"
+    print("PASS SF5  All 12 Step 3 censored-Markov AR(1) estimators hold winner; F3 crushes OU and ffill")
 
-    # SF6: Step 3 density-layer discretization (fixed cuts, 3/4/5/6 quantiles, Gaussian kernel, soft RBF, OLS/Huber/Ridge) all file same dial call
-    for idx, vr in enumerate(V3):
-        for s in STREAMS:
-            ev = WD.W1 * S[s]["s1_golden"] + WD.W2 * S[s]["s2_golden"] + WD.W3 * vr["values"][s]
-            assert CORE.dial_of(ev) == S[s]["dial_2026"], f"SF6 variant {idx} flipped {s}"
-    print("PASS SF6  All 12 Step 3 vertical-silo receptor specifications preserve exact 6-stream dial call")
+    # SF6: Step 4 originating-line loop-wide scratch scrap scope pinned literally in PDF §2.4
+    assert "originating at line g (inclusive of all blanks scrapped across affected lines" in pdf_txt, "SF6 pin missing in PDF"
+    assert "annual ratified 2026 planned blank volume (in thousands of blanks, summed across the four ratified 2026 quarters)" in pdf_txt, "SF6 denominator pin missing"
+    print("PASS SF6  Originating-line loop-wide scratch scrap estimand & 2026 denominator pinned in PDF")
 
-    # SF7: Full-year annualized Step 3 evaluation pinned in PDF §2.3 and no-seasonality variant agrees
-    assert "annualized full-year basis" in pdf_txt, "SF7 pin missing in PDF"
-    assert abs(V3[10]["values"]["Talc Powder"] - S["Talc Powder"]["s3_golden"]) < 5.0
-    print("PASS SF7  Step 3 full-year annualized evaluation pinned; no-seasonality variant agrees")
+    # SF7: Step 4 common-mode stripping & onset family (12 variants) all hold winner + F4 crushes initial_alarm_line
+    for vk, vd in s4["variants"].items():
+        bt = {ln: WD.W1 * s1["golden"][ln] + WD.W2 * s2["golden"][ln] + WD.W3 * s3["golden"][ln] + WD.W4 * vd[ln] for ln in LINES}
+        assert _winner(bt) == winner, f"SF7 Step 4 variant {vk} flipped call to {_winner(bt)}"
+    assert s4["f4"]["golden_clearance_rate"] >= 0.90 and s4["f4"]["alarm_clearance_rate"] <= 0.65, "SF7 F4 clearance separation weak"
+    print("PASS SF7  All 12 Step 4 common-mode onset estimators hold winner; F4 crushes initial_alarm_line")
 
-    # SF8: Composite exposure formula & unrounded dial boundaries pinned in PDF §1.3 & §2.4, zero Cartesian flips
-    assert "0.042 * R1_g + 0.055 * R2_g + 0.055 * R3_g" in pdf_txt, "SF8 formula missing in PDF"
-    assert fig["cartesian_check"]["flips"] == 0, f"SF8 Cartesian flips: {fig['cartesian_check']}"
-    assert fig["cartesian_check"]["worst_margin_eur_kt"] >= 1.00, f"SF8 tight margin: {fig['cartesian_check']}"
-    for s in STREAMS:
-        e_chk = WD.W1 * S[s]["s1_golden"] + WD.W2 * S[s]["s2_golden"] + WD.W3 * S[s]["s3_golden"]
-        assert abs(e_chk - S[s]["composite_E_eur_kt"]) < 0.01
-        assert S[s]["boundary_margin_eur_kt"] >= 2.20
-    print(f"PASS SF8  Composite formula pinned; 0/1,728 Cartesian flips; worst margin {fig['cartesian_check']['worst_margin_eur_kt']:.2f} EUR/kt")
+    # SF8: Composite burden formula, single-winner rule, 0/20,736 Cartesian flips, and +/-10% perturbation stability
+    assert "0.48 * M1_g + 0.55 * M2_g + 0.50 * M3_g + 0.48 * M4_g" in pdf_txt, "SF8 formula missing in PDF"
+    assert "highest unrounded B_g receives the 2026 metrology overhaul slot" in pdf_txt, "SF8 winner rule missing"
+    assert cart["flips"] == 0 and cart["n_combinations"] == 20736, f"SF8 Cartesian check failed: {cart}"
+    assert cart["min_margin_pln_k"] >= 15.0, f"SF8 thin Cartesian margin: {cart['min_margin_pln_k']}"
+    for pt in fig["perturbations"]:
+        assert pt["winner"] == winner, f"SF8 perturbation flipped: {pt}"
+    print(f"PASS SF8  Composite formula pinned; 0/{cart['n_combinations']:,} Cartesian flips (min +{cart['min_margin_pln_k']:.2f} PLN k); 8/8 perturbations hold")
 
-    # SF9: Auxiliary freight and energy files excluded in PDF §2.4
-    assert "excluded from quality-guarantee surcharge exposure" in pdf_txt, "SF9 exclusion pin missing in PDF"
+    # SF9: Auxiliary commercial power tariff and cullet/pad stockroom files present and excluded by Notice §3.1
+    assert "No electricity tariff, cullet recycling credit, or polishing-pad stockroom ledger enters B_g" in pdf_txt, "SF9 exclusion missing"
     for dfn in WD.DISTRACTOR_FILES:
         assert os.path.isfile(os.path.join(TARGET_DIR, dfn)), f"SF9 distractor missing: {dfn}"
-    print("PASS SF9  Auxiliary rail freight and energy/barge distractors present and excluded by spec")
+    print("PASS SF9  Auxiliary power tariff and cullet/pad stockroom distractors present and excluded by Notice")
 
-    # SF10: Exact duplicate removal pinned in PDF §1.2 and verified in cleaning counts
-    assert "removed once on primary identifiers" in pdf_txt, "SF10 dedup pin missing in PDF"
-    assert CL["assays_unique_lots"] == 54000 and CL["assays_dups_removed"] == 420
-    assert CL["sampling_unique_lots"] == 54000 and CL["sampling_dups_removed"] == 260
-    assert CL["fallback_dups_removed"] == 180 and CL["silo_unique_days"] == 6024 and CL["silo_dups_removed"] == 75
-    assert CL["kiln_dups_removed"] == 310
-    print("PASS SF10 Primary-key deduplication pinned and exact unique counts verified")
+    # SF10: Exact primary-key deduplication pinned in PDF §1.2 and exact unique counts verified
+    assert "remove exact duplicate primary record identifiers once" in pdf_txt, "SF10 dedup pin missing in PDF"
+    assert au["biref_blanks"]["clean"] == 28080 and au["biref_blanks"]["dups"] >= 150
+    assert au["kiln_seq"]["clean"] == 936 and au["kiln_seq"]["dups"] >= 15
+    assert au["crack_runs"]["clean"] == 21900 and au["crack_runs"]["dups"] >= 150
+    assert au["particle_telemetry"]["clean"] == 78912 and au["particle_telemetry"]["dups"] >= 200
+    print("PASS SF10 Primary-key deduplication pinned and exact clean record counts verified")
 
-    # Additional domain realism & anti-leakage assertions
-    # 1. Step 1 zero mean shift on probe_spears + no probe_spears column in lot_impurity_assays
-    with open(os.path.join(TARGET_DIR, WD.FILES["lot_assays"]), encoding="utf-8") as fh:
-        hdr1 = next(csv.reader(fh))
-    assert "probe_spears" not in hdr1, "Leak: probe_spears in lot_impurity_assays"
-    for s in STREAMS:
-        assert abs(S[s]["s1_params"]["mean_slope_t"]) < 2.6, f"Unexpected Step 1 mean slope on {s}"
+    # Anti-leakage column checks on operational CSVs
+    def _headers(fn):
+        with open(os.path.join(TARGET_DIR, fn), encoding="utf-8-sig") as fh:
+            return [h.strip() for h in next(csv.reader(fh))]
 
-    # 2. Step 2 no cache_ttl_hours in controller_fallback_spells
-    with open(os.path.join(TARGET_DIR, WD.FILES["fallback"]), encoding="utf-8") as fh:
-        hdr2 = next(csv.reader(fh))
-    assert "cache_ttl_hours" not in hdr2, "Leak: cache_ttl_hours in controller_fallback_spells"
+    h_biref = _headers(WD.FILES["biref_csv"])
+    assert not any(tok in c.lower() for c in h_biref for tok in ("delta", "quench", "prev_temp", "u_dn", "u_up")), f"Step 1 header leak: {h_biref}"
+    h_crack = _headers(WD.FILES["crack_csv"])
+    assert not any(tok in c.lower() for c in h_crack for tok in ("ductile", "limit", "cross", "brittle")), f"Step 2 header leak: {h_crack}"
+    h_wf = _headers(WD.FILES["wavefront_csv"])
+    assert not any(tok in c.lower() for c in h_wf for tok in ("deadband", "heartbeat", "compmax", "event_type")), f"Step 3 header leak: {h_wf}"
+    h_ep = _headers(WD.FILES["scratch_ep_csv"])
+    assert not any(tok in c.lower() for c in h_ep for tok in ("true_source", "origin", "common_mode")), f"Step 4 ep header leak: {h_ep}"
+    h_pt = _headers(WD.FILES["particle_csv"])
+    assert not any(tok in c.lower() for c in h_pt for tok in ("common_mode", "z_score", "true_source")), f"Step 4 pt header leak: {h_pt}"
+    print("PASS LEAK Zero mechanism-revealing columns across all 5 operational CSV schemas")
 
-    # 3. Step 3 realistic R^2 (not synthetic >0.95) and 1D marginal invariance between 2023-25 and 2026
-    for s in ("Talc Powder", "Apatite Concentrate", "Olivine Grit"):
-        r2g = S[s]["s3_params"]["r2_stratified"]
-        r2b = S[s]["s3_params"]["r2_bulk_only"]
-        assert 0.72 <= r2g <= 0.91, f"Unrealistic Step 3 R2_gold on {s}: {r2g}"
-        assert 0.48 <= r2b <= 0.68, f"Unrealistic Step 3 R2_bulk on {s}: {r2b}"
-        m = S[s]["s3_marginals"]
-        assert abs(m["hist_ppm_mean"] - m["plan26_ppm_mean"]) < 0.75, f"Marginal ppm mean drift on {s}"
-        assert abs(m["hist_ppm_sd"] - m["plan26_ppm_sd"]) < 0.75, f"Marginal ppm SD drift on {s}"
-        assert abs(m["hist_rho_mean"] - m["plan26_rho_mean"]) < 10.0, f"Marginal rho mean drift on {s}"
-        assert m["hist_corr_rho_ppm"] > 0.70 and m["plan26_corr_rho_ppm"] < -0.70, f"Stratification reversal weak on {s}"
-
-    # 4. Golden JSON and XLSX exist, valid, zero em/en dashes, match figures.json
-    jpath = os.path.join(GOLDEN_DIR, WD.GOLDEN_FILES["json"])
-    xpath = os.path.join(GOLDEN_DIR, WD.GOLDEN_FILES["xlsx"])
-    jobj = json.load(open(jpath, encoding="utf-8"))
-    assert len(jobj["streams"]) == 6
-    for rec in jobj["streams"]:
-        st = rec["stream_name"]
-        assert rec["surcharge_dial_2026"] == S[st]["dial_2026"]
-        assert abs(rec["unrounded_composite_exposure_eur_per_kt"] - S[st]["composite_E_eur_kt"]) < 1e-4
-
-    wb = openpyxl.load_workbook(xpath, data_only=False)
-    assert wb.sheetnames == [
-        "Surcharge Dials", "Archive Audit", "Barge Lot Impurity", "Analyzer Cache Fallback",
-        "Silo Chute Discharge", "2025 Holdout Checks", "Specification Sensitivity", "Method Notes",
+    # Golden Workbook check + LibreOffice Calc headless formula evaluation
+    xlsx_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_FILES["workbook"])
+    wb_f = openpyxl.load_workbook(xlsx_path, data_only=False)
+    expected_tabs = [
+        "Overhaul Ranking", "Archive Audit", "Kiln Annealing", "Grinding Cracks",
+        "Wavefront Stability", "Slurry Loop Onset", "2025 Holdout Checks",
+        "Specification Sensitivity", "Method Notes",
     ]
+    assert wb_f.sheetnames == expected_tabs, f"Unexpected tabs: {wb_f.sheetnames}"
+
+    # Recalculate via LibreOffice Calc headless to verify every live formula evaluates cleanly with ZERO errors
+    tmpd = tempfile.mkdtemp(prefix="kzop_lo_check_")
+    try:
+        res = subprocess.run(
+            ["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", tmpd, xlsx_path],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert res.returncode == 0, f"LibreOffice formula eval failed: {res.stderr}"
+        eval_path = os.path.join(tmpd, os.path.basename(xlsx_path))
+        wb_v = openpyxl.load_workbook(eval_path, data_only=True)
+        for sh in wb_v.worksheets:
+            for r_idx, row in enumerate(sh.iter_rows(values_only=True), start=1):
+                for c_idx, val in enumerate(row, start=1):
+                    if isinstance(val, str):
+                        assert not any(val.startswith(err) for err in EXCEL_ERRORS), (
+                            f"Excel formula error on {sh.title} R{r_idx}C{c_idx}: {val!r}"
+                        )
+                        assert "\u2014" not in val and "\u2013" not in val, f"Dash in {sh.title} R{r_idx}C{c_idx}"
+        # Verify Overhaul Ranking evaluated cells match figures.json tightly
+        ws_rk = wb_v["Overhaul Ranking"]
+        for i, ln in enumerate(ordered):
+            r = 12 + i
+            assert int(round(ws_rk.cell(r, 1).value)) == i + 1, f"Rank formula mismatch row {r}"
+            assert ws_rk.cell(r, 2).value == ln
+            assert abs(float(ws_rk.cell(r, 5).value) - lt[ln]["M1"]) < 0.02
+            assert abs(float(ws_rk.cell(r, 6).value) - lt[ln]["M2"]) < 0.02
+            assert abs(float(ws_rk.cell(r, 7).value) - lt[ln]["M3"]) < 0.02
+            assert abs(float(ws_rk.cell(r, 8).value) - lt[ln]["M4"]) < 0.02
+            assert abs(float(ws_rk.cell(r, 13).value) - lt[ln]["B_pln_k"]) < 0.05
+            expected_act = "OVERHAUL 2026" if ln == winner else "RETAIN STANDARD"
+            assert ws_rk.cell(r, 15).value == expected_act, f"Action mismatch row {r}: {ws_rk.cell(r, 15).value}"
+        ws_s4 = wb_v["Slurry Loop Onset"]
+        for i, ln in enumerate(LINES):
+            assert abs(float(ws_s4.cell(5 + i, 8).value) - s4["golden"][ln]) < 0.05, f"M4 formula mismatch on {ln}"
+        ws_sens = wb_v["Specification Sensitivity"]
+        assert ws_sens.cell(5, 9).value == "YES"
+        for r_drop in range(6, 15):
+            assert ws_sens.cell(r_drop, 9).value == "FLIP", f"Expected FLIP at Sensitivity row {r_drop}"
+        for r_pt in range(19, 27):
+            assert ws_sens.cell(r_pt, 4).value == "YES", f"Expected YES at Perturbation row {r_pt}"
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+    print("PASS XLSX LibreOffice Calc formula evaluation: 0 errors, exact match to figures.json across all tabs")
+
+    # Golden PPTX checks
+    pptx_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_FILES["deck"])
+    prs = Presentation(pptx_path)
+    assert len(prs.slides) == 7, f"Expected 7 slides, got {len(prs.slides)}"
+    slide_texts = []
+    for s_i, sl in enumerate(prs.slides, start=1):
+        chunks = []
+        for sh in sl.shapes:
+            if sh.has_text_frame:
+                chunks.append(sh.text_frame.text)
+            if sh.has_table:
+                for rw in sh.table.rows:
+                    for cl in rw.cells:
+                        chunks.append(cl.text)
+        txt = " ".join(chunks)
+        assert "\u2014" not in txt and "\u2013" not in txt, f"Em/en dash on PPTX slide {s_i}"
+        assert not re.search(r"\b(?:nan|none)\b", txt, re.I), f"Bad token on PPTX slide {s_i}"
+        slide_texts.append(txt)
+    assert winner in slide_texts[0] and winner in slide_texts[6], "Winner missing on Slide 1 or Slide 7"
+    print("PASS PPTX 7 slides valid, zero dashes/NaNs, winner call upfront on Slide 1 and Slide 7")
+
+    # Submission markdown cleanliness check
     sub_txt = open(SUB_PATH, encoding="utf-8").read()
-    assert "\u2014" not in sub_txt and "\u2013" not in sub_txt
-    print("ALL CHECKS PASS (SF1..SF10 + realism + marginal invariance + golden consistency)")
+    assert "\u2014" not in sub_txt and "\u2013" not in sub_txt, "Em/en dash in submission.md"
+    assert "|---" not in sub_txt, "Markdown table found in submission.md"
+    print("ALL CHECKS PASS (SF1..SF10 + anti-leakage + LibreOffice XLSX + PPTX + submission.md)")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""task6/generator/build.py (Architecture 16): Clean target directory, build all 12 pack files
-(pack.py + docs.py), and assign distinct per-file Europe/Helsinki business-day mtimes.
+"""task6/generator/build.py (Architecture 17): Clean target directory, build all 14 pack files
+(pack.py + docs.py), and assign distinct per-file Europe/Warsaw business-day mtimes.
 """
 import argparse
 import os

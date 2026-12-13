@@ -1,33 +1,34 @@
 # leak check, task6
 
-**Verdict: REVIEW.** 12 files read, 80 golden figures and 15 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 14 files read, 75 golden figures and 11 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, assays, dolomite, gravel, sampling, feldspar, apatite, olivine, tariff, spears, controller, variance, density, per-stream, specification, golden, spells, batches, exceedance, powder, holdout, quartz, concentrate, result, rigorous
+Stump terms swept: wroclaw, silica, poznan, barium, gdansk, krakow, tarnow, exceedance, missed, fluorite, sustained, historian, common-mode, expected, additive, deadband, chamber, particle, clearance, crossing, notice, golden, variance, ductile, homoskedastic
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `pohjola_2026_tariff_specification.pdf`: 15 of 25 stump-paragraph terms appear (dolomite, gravel, sampling, feldspar, apatite, olivine); read whether the document names the move
-- **REVIEW** `tampere_operations_committee_note_oct2025.docx`: 4 of 25 stump-paragraph terms appear (assays, sampling, tariff, controller); read whether the document names the move
+- **REVIEW** `krakow_metrology_review_minutes_dec2025.docx`: 11 of 25 stump-paragraph terms appear (wroclaw, silica, poznan, barium, gdansk, krakow); read whether the document names the move
+- **REVIEW** `kzop_2026_overhaul_notice.pdf`: 13 of 25 stump-paragraph terms appear (wroclaw, silica, poznan, barium, gdansk, krakow); read whether the document names the move
 
-## 6 ranking artifacts (REVIEW 4, INFO 4)
-- **REVIEW** `controller_cache_config_history_2023_2025.csv`: names 6 of 15 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **REVIEW** `kiln_discharge_batches_2023_2025.csv`: names 6 of 15 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **REVIEW** `lot_impurity_assays_2023_2025.csv`: names 6 of 15 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **REVIEW** `pohjola_2026_tariff_specification.pdf`: names 7 of 15 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **INFO** `controller_fallback_spells_2023_2025.csv`: names 6 of 15 answer-set candidates; confirm it does not rank them on the decision question
-- **INFO** `operating_schedule_2026.csv`: names 6 of 15 answer-set candidates; confirm it does not rank them on the decision question
-- **INFO** `quarry_2026_bench_assays.csv`: names 6 of 15 answer-set candidates; confirm it does not rank them on the decision question
-- **INFO** `silo_discharge_quality_2023_2025.csv`: names 6 of 15 answer-set candidates; confirm it does not rank them on the decision question
+## 6 ranking artifacts (REVIEW 4, INFO 8)
+- **REVIEW** `kiln_chamber_run_sequence_2023_2025.csv`: names 6 of 11 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `krakow_metrology_review_minutes_dec2025.docx`: names 6 of 11 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `kzop_2026_overhaul_notice.pdf`: names 6 of 11 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `kzop_cullet_and_pad_inventory_2023_2025.xlsx`: names 6 of 11 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **INFO** `annealing_birefringence_blanks_2023_2025.csv`: names 6 of 11 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `grinding_crack_runs_2023_2025.csv`: names 6 of 11 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `grinding_slurry_schedule_2026.csv`: names 6 of 11 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `kiln_campaign_schedule_2026.csv`: names 6 of 11 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `polishing_maintenance_log_2023_2025.csv`: names 6 of 11 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `polishing_scratch_episodes_2023_2025.csv`: names 6 of 11 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `slurry_loop_particle_telemetry_2023_2025.csv`: names 6 of 11 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `wavefront_historian_events_2023_2025.csv`: names 6 of 11 answer-set candidates; confirm it does not rank them on the decision question
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
-## 12 describing content (REVIEW 1)
-- **REVIEW** `pohjola_2026_tariff_specification.pdf`: names 5 column(s) of the data files verbatim (batch_id, cache_ttl_hours, discharge_day_id, lot_id, spell_id): confirm it is the organisation's own record and not a note written for the analyst
-
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 12 usable files (10 or more required)
+- **INFO** `-`: 14 usable files (10 or more required)
 - **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
 
 ## 1 file names (clean)
@@ -49,27 +50,27 @@ Stump terms swept: missed, assays, dolomite, gravel, sampling, feldspar, apatite
 
 ## Solver's-eye read
 
-**Verdict: CLEAN** (foreground Solver's-eye read across `prompt.txt` and all 12 files in `target/`; `prompt.txt` `d9f044648f9472d54a4252212cd34f3e`, `target.zip` `b069fef58b6e92ca647514e2176d5f5c`).
+**Verdict: CLEAN** (foreground Solver's-eye read across `prompt.txt` and a fresh unzip of `target.zip` covering all 14 shipped files; `prompt.txt` `67fd5d25f8d48fd68073886385eb92fa`, `target.zip` `0ae368a16d7cf0c59cee94dc491f96bf`).
 
 ### Questions 1 to 6
 
-1. **A method or step announced.** No analytical estimation, variance-component deconvolution, left-truncated renewal likelihood, or vertical density-stratum receptor method is announced anywhere in `prompt.txt` or the 12 shipped files. Only factual operational provenance, archive conformance keys, ratified schedule selection, WHAT definitions/units, tariff weights, boundary cuts, and chronological 2025 verification requirements appear in `pohjola_2026_tariff_specification.pdf` (Sections 1.1 to 3.2) and `tampere_operations_committee_note_oct2025.docx` (Sections 1 to 3).
-2. **Candidates already ranked.** none.
-3. **A helper-only artifact.** none. All 12 files serve ordinary industrial manufacturing, laboratory, process-control, geology, governance, and logistics roles at Pohjola Massatutkimus Oy (tariff specification, committee note, barge-lot assays, field sampling logs, fallback spells, controller cache config history, daily silo discharge, kiln discharge batches, 2026 operating schedule, 2026 quarry bench core assays, VR rail freight tariff index, and Tampere/Turku electricity and coastal bunker ledger).
-4. **An answer leak.** none.
-5. **A filed sentence read literally.** Sections 1.2, 1.3, 2.1, 2.2, 2.3, 2.4, and 3.1 of `pohjola_2026_tariff_specification.pdf` literally fix single primary-key deduplication (`lot_id`, `spell_id`, `discharge_day_id`, `batch_id`), `RATIFIED (2025-10-14)` schedule filtering excluding `PRELIMINARY (2025-08-29)`, true 64-tonne barge-lot impurity grade strictly above 14.0 (32,000 standard 2-kg spear equivalents) per 1,000 lots for R1, expected 2026 stale-certificate fallback hours per 1,000 active inline analyzer operating hours (4 parallel analyzers per stream) past `cache_ttl_hours` for R2, annualized full-year 2026 chute off-grade discharge rate per 1,000 kt under `quarry_2026_bench_assays.csv` for R3, unrounded `E_g = 0.042 * R1_g + 0.055 * R2_g + 0.055 * R3_g` against EUR 12.0, 18.0, and 24.0/kt dial cuts excluding rail freight and power/bunker logs, and chronological 2023-2024 trained / 2025 evaluated verification.
-6. **One thing.** none. Every step requires independent statistical distribution modeling rather than reading a field, applying a stated formula, or catching a single planted defect; no secondary operational column (`probe_spears`, `cache_ttl_hours`, `batch_density_kg_m3`) is flagged as a modeling hint, and `probe_spears` exhibits zero mean slope (`|t| <= 0.73`), 2026 quarry bench cores preserve 1D marginals identically, and daily bulk silo regressions yield plausible `R^2 = 0.56 to 0.67`.
+1. **A method or step announced.** None. Neither `prompt.txt` nor `kzop_2026_overhaul_notice.pdf` nor `krakow_metrology_review_minutes_dec2025.docx` mentions heteroskedasticity, cool-down quench variance, zero mean shift, ductile-to-brittle crossing, additive vs multiplicative crack convolution, deadband exception reporting, CompMax heartbeats, censored Markov models, forward-fill bias, common-mode stripping, quiet-floor scaling, or z-score onset attribution. The governing notice fixes only literal WHAT definitions, archive close (`2025-12-31 23:59 UTC`), primary-key deduplication, ratified 2026 schedule filtering (`2025-12-12`), contractual thresholds/weights (`18.0 nm/cm`, `12.0 um`, `43.0 nm` across 3 consecutive hours, originating-line loop-wide scratch scrap, `B_g = 0.48 M1 + 0.55 M2 + 0.50 M3 + 0.48 M4`), exclusion of commercial ledgers, chronological 2023-2024 vs 2025 accuracy checks, and deliverable formats.
+2. **Candidates already ranked.** None. Section 1.1 of `kzop_2026_overhaul_notice.pdf` lists the six production lines in plant/chamber order alongside planned 2026 blank volumes (`2.60k, 3.20k, 4.20k, 2.45k, 2.40k, 4.20k` — Wroclaw Silica and #6 Lublin Zinc tie at `4.20k`) and assigns no burden rank or overhaul winner.
+3. **A helper-only artifact.** None. All 14 files belong to ordinary Polish optical-glass manufacturing, metrology, laboratory certification, process-historian, maintenance, governance, and procurement roles at Krakowskie Zaklady Optyki Precyzyjnej S.A. Zero verbatim CSV column names appear in the PDF notice (`leak.py` section 12 clean).
+4. **An answer leak.** None. Zero golden figures appear anywhere in `target/` (`leak.py` section 3 clean), zero mechanism-revealing columns exist across any CSV (`soak_celsius` used rather than `hold_temp_c`, `leak.py` section 8 clean), and zero hidden sheets/comments/metadata exist (`leak.py` section 7 clean).
+5. **A filed sentence read literally.** Sections 1.2, 2.1, 2.2, 2.3, 2.4, 3.1, and 3.2 of `kzop_2026_overhaul_notice.pdf` literally pin primary-key deduplication, ratified 2025-12-12 schedules (excluding October 2025 preliminary rows), strictly-above thresholds (`18.0 nm/cm`, `12.0 um`, `43.0 nm` across three successive hourly states), equal-weighted quarterly grinding allocations, originating-line loop-wide scratch scrap normalized by annual ratified 2026 planned blanks, unrounded `B_g` single-winner selection excluding power/cullet ledgers, and 2023-2024 vs 2025 chronological out-of-sample checks.
+6. **One thing.** None. Each of the four independent quality streams requires genuine statistical distribution modeling and structural discovery across multi-file operational records rather than applying a stated rule or catching a single planted data defect.
 
 ### Realism and dates
 
-All 12 file modification timestamps sit on distinct Finnish business days between `2025-10-06` and `2025-10-16` (`Europe/Helsinki`, ahead of the `2025-10-20` setting), skipping weekends. Historical operational archives span `2023-01-01` through `2025-09-30` (`1,004` calendar days including leap day `2024-02-29`). `field_sampling_logs_2023_2025.csv` includes realistic Layer-1 mess (UTF-8 BOM, 15,171 raw Finnish `DD.MM.YYYY` dates, trailing whitespace on `rig_code`, 260 duplicate rows), `controller_cache_config_history_2023_2025.csv` has natural non-uniform window widths (`176.8 to 224.8` calendar hours) summing to exact `96,384.0` analyzer-hours/stream, `silo_discharge_quality_2023_2025.csv` uses unit-matched `chute_offgrade_per_1000kt`, and `tampere_turku_energy_and_barge_costs_2023_2025.xlsx` has populated numeric power totals. Container metadata passes `audit_containers.py` with `0 FAIL, 0 WARN`.
+All 14 file modification timestamps sit on distinct Polish business days between `2025-12-12` and `2025-12-31` (`Europe/Warsaw`, CET = UTC+1, strictly <= `as_of = 2025-12-31`, skipping Polish public holidays Dec 25-26). Historical archives span `2023-01-01` through `2025-12-31` (`1,096` days including leap day `2024-02-29`). Operational CSVs carry realistic Layer-1 mess (UTF-8 BOM, mixed Polish `DD.MM.YYYY` / ISO dates, trailing whitespace, byte-identical handover duplicates across 6 logs, superseded October 2025 preliminary rows, and realistic campaign `dwell_hours` variation). Container metadata passes `audit_containers.py` with `0 FAIL, 0 WARN`, and `guard.py surface` reports `0 BLOCK` and `0/6` house-template tells.
 
 ### REVIEW verdicts
 
-1. `pohjola_2026_tariff_specification.pdf` (design-note vocabulary sweep, 15/25 terms): **harmless** (governing tariff specification naming the six mineral streams and operational archive terms; names zero statistical methods or analytical moves).
-2. `tampere_operations_committee_note_oct2025.docx` (design-note vocabulary sweep, 4/25 terms): **harmless** (operations committee minutes referring to assays, sampling logs, tariff, and controllers; names zero analytical moves).
-3. `controller_cache_config_history_2023_2025.csv` (ranking artifacts sweep): **harmless** (raw contiguous UTC configuration history sorted chronologically per stream; contains no scores, rankings, or surcharge dials).
-4. `kiln_discharge_batches_2023_2025.csv` (ranking artifacts sweep): **harmless** (54,768-row raw kiln telemetry export sorted chronologically per stream; contains no scores or rankings).
-5. `lot_impurity_assays_2023_2025.csv` (ranking artifacts sweep): **harmless** (54,420-row raw laboratory assay archive sorted chronologically per stream; contains no scores or dials).
-6. `pohjola_2026_tariff_specification.pdf` (ranking artifacts sweep): **harmless** (lists the six stream names in Section 1.1 and uniform dial boundary table in Section 1.3 separately; assigns no stream to any dial).
-7. `pohjola_2026_tariff_specification.pdf` (describing content sweep, 5 column names `batch_id, cache_ttl_hours, discharge_day_id, lot_id, spell_id`): **harmless** (organisation's formal tariff specification citing primary deduplication record identifiers in Section 1.2 and the ratified controller parameter `cache_ttl_hours` in Section 2.2; does not cite `probe_spears` or describe analytical steps).
+1. `krakow_metrology_review_minutes_dec2025.docx` (section 4 design-note vocabulary, 11/25 terms): **harmless** (board review minutes naming the six optical-glass lines and general plant terms; states zero statistical methods or moves).
+2. `kzop_2026_overhaul_notice.pdf` (section 4 design-note vocabulary, 13/25 terms): **harmless** (governing notice naming the six lines and literal contractual definitions; states zero statistical methods, zero CSV column names, and zero hints).
+3. `kiln_chamber_run_sequence_2023_2025.csv` (section 6 ranking artifacts): **harmless** (960-row raw chronological chamber run sequence; contains no burden scores or overhaul rankings).
+4. `krakow_metrology_review_minutes_dec2025.docx` (section 6 ranking artifacts): **harmless** (lists fixed 2026 annual planned volumes for the six lines; contains no quality rates or overhaul rankings).
+5. `kzop_2026_overhaul_notice.pdf` (section 6 ranking artifacts): **harmless** (scope table lists plant sites, glass families, kiln chambers, and planned volumes; contains no quality forecasts or rankings).
+6. `kzop_cullet_and_pad_inventory_2023_2025.xlsx` (section 6 ranking artifacts): **harmless** (unlabelled commercial cullet-recycling and polishing-pad stockroom distractor workbook explicitly excluded from `B_g` by Notice §3.1).
+

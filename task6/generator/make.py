@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""task6/generator/make.py (Architecture 16): End-to-end deterministic build orchestrator.
+"""task6/generator/make.py (Architecture 17): Single-command reproducible build.
 Runs build.py -> results.py -> deliver.py -> writeup.py -> metadata.py in order and cuts
-task6/target.zip and task6/golden.zip via postprocess.zip_folder (Europe/Helsinki) so zips
-match disk byte-for-byte.
+task6/target.zip and task6/golden.zip via postprocess.zip_folder (Europe/Warsaw).
 """
 import os
 import subprocess
@@ -15,7 +14,8 @@ WRITERS = os.path.join(REPO_DIR, ".claude", "skills", "reduce-house-fixes", "scr
 if WRITERS not in sys.path:
     sys.path.insert(0, WRITERS)
 
-import postprocess  # noqa: E402
+import postprocess as PP  # noqa: E402
+import world as WD        # noqa: E402
 
 
 def run_step(script_name):
@@ -33,8 +33,8 @@ def main():
     golden_dir = os.path.join(TASK_DIR, "golden")
     target_zip = os.path.join(TASK_DIR, "target.zip")
     golden_zip = os.path.join(TASK_DIR, "golden.zip")
-    postprocess.zip_folder(target_dir, target_zip, zone="Europe/Helsinki")
-    postprocess.zip_folder(golden_dir, golden_zip, zone="Europe/Helsinki")
+    PP.zip_folder(target_dir, target_zip, zone=WD.ZONE)
+    PP.zip_folder(golden_dir, golden_zip, zone=WD.ZONE)
     print(f"Cut {target_zip} ({os.path.getsize(target_zip):,} bytes)")
     print(f"Cut {golden_zip} ({os.path.getsize(golden_zip):,} bytes)")
 

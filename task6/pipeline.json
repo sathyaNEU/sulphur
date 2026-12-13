@@ -1,12 +1,12 @@
 {
  "task": "task6",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 2,
- "stage_name": "design",
- "updated": "2026-12-12",
- "architecture": 16,
+ "stage": 5,
+ "stage_name": "ready",
+ "updated": "2026-12-13",
+ "architecture": 17,
  "loops": 0,
  "returned": [
   {
@@ -127,7 +127,7 @@
    "commit": ""
   }
  ],
- "resume": "/build task6 from 2",
+ "resume": "upload to platform and paste response into /triage-runs task6",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -153,17 +153,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": 100.0,
+  "run1": null,
   "run2": null,
-  "average": 100.0,
-  "counterfactual_average": 100.0,
+  "average": null,
+  "counterfactual_average": null,
   "first_wrong_step": {
-   "run1": "none (0/3 hard steps fired; cracked R1 via R181, R2 via R182, R3 via R183 in 26m / 148 resources)",
+   "run1": "",
    "run2": ""
   },
-  "triage": "REDESIGN",
+  "triage": "",
   "recorded": "2026-12-12",
-  "note": "Arch 16 Response 1, triage, and Holistic Audit v6 archived under runs/arch16_round1_*; routed REDESIGN to architecture 17",
+  "note": "Arch 17 fresh build; all prior Arch 6-16 runs archived in runs.archived and runs.history.",
   "history": [
    {
     "architecture": 6,
@@ -322,10 +322,8 @@
    "runs/arch16_round1_holistic_v6.md"
   ],
   "single_response": true,
-  "files": [
-   "runs/arch16_round1_run1.md"
-  ],
-  "holistic_v6_run1": 100.0
+  "files": [],
+  "holistic_v6_run1": null
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -914,6 +912,31 @@
     "submission.md": "351937bb09c8bb441b15726641ec1aaa",
     "run1.md": "49afb0c01c4b48d908d6910a700b7df2"
    }
+  },
+  {
+   "date": "2026-12-13",
+   "mode": "determinism",
+   "architecture": 17,
+   "report": "determinism_check_report.md",
+   "verdict": "DETERMINISTIC, APPROVE",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform run exists for arch 17"
+   },
+   "correctness": "passed (366/366 figures, 0 Excel formula errors via LibreOffice Calc, 7 visually inspected slides, zero-shared-code verify.py PASS)",
+   "determinism": "pinned (0/26 independent adversarial fork flips, 0/20,736 Cartesian flips, min margin +21.33 PLN k, 5/5 multi-seed invariance)",
+   "depth_level": 5,
+   "must_fix": [],
+   "fixed": "2026-12-13: clamped Lublin Zinc Step 1 lower band edge at 0.0 (non-negative rate) in results.py; target.zip bit-identical",
+   "md5s": {
+    "prompt.txt": "67fd5d25f8d48fd68073886385eb92fa",
+    "target.zip": "0ae368a16d7cf0c59cee94dc491f96bf",
+    "golden.zip": "2bb9d2bce9da59059614ee8e9c1dd70b",
+    "submission.md": "1cc146292e9b0fc2079d4901f71bb73c"
+   }
   }
  ],
  "prompt_rewritten": false,
@@ -956,10 +979,10 @@
   "cut": "PASS (target.zip matches target/ byte-for-byte)"
  },
  "md5s": {
-  "prompt.txt": "d9f044648f9472d54a4252212cd34f3e",
-  "target.zip": "b069fef58b6e92ca647514e2176d5f5c",
-  "golden.zip": "e29e14215c23f9c0cb0a932b95d3a9ab",
-  "submission.md": "351937bb09c8bb441b15726641ec1aaa"
+  "prompt.txt": "67fd5d25f8d48fd68073886385eb92fa",
+  "target.zip": "0ae368a16d7cf0c59cee94dc491f96bf",
+  "golden.zip": "2bb9d2bce9da59059614ee8e9c1dd70b",
+  "submission.md": "1cc146292e9b0fc2079d4901f71bb73c"
  },
  "duplicate_check": {
   "date": "2026-12-12",
@@ -968,5 +991,6 @@
   "surface": "PASS exit 0 (0/6 house-template tells; 0 promoted pairs)",
   "nearest": "task33 v7 near chain WARN only; zero BLOCKs across all cards and approved corpus"
  },
- "drawn_gates": "core.py CORE PASS level 5 (seed 61601, 0/1728 Cartesian flips, worst margin 1.01 EUR/kt, 5/5 seeds exact call, reflex/rigorous/run routes all 10/100); guard.py check 0 BLOCK; skeleton.py check 0 BLOCK (0 closed, 0 approved); voice-check.py 0 FAIL 0 WARN; precut.py 101 checks 0 FAIL"
+ "drawn_gates": "core.py CORE PASS level 5 (seed 61601, 0/1728 Cartesian flips, worst margin 1.01 EUR/kt, 5/5 seeds exact call, reflex/rigorous/run routes all 10/100); guard.py check 0 BLOCK; skeleton.py check 0 BLOCK (0 closed, 0 approved); voice-check.py 0 FAIL 0 WARN; precut.py 101 checks 0 FAIL",
+ "gates_at_ready": "Arch 17 (2026-12-13): gates.py task6 --full 15/15 PASS (0 FAIL, 2 WARN: leak REVIEW ruled CLEAN in foreground, heart 0 BLOCK nearest driver 0.03); precut 101/101 PASS; effort 24/24 PASS (quick 10.0, careful 10.0, thorough 95.0, level 5, one lost 62, all 6 two-lost pairs 45 <= 45); tells 0 FAIL 0 WARN; voice 30/30 (0/9 signals); figures_check 366/366; steps PASS; containers 0 FAIL 0 WARN; surface 0 BLOCK 0/6 house-template tells; checks SF1..SF10 + LibreOffice Calc 0 errors + PPTX PASS; verify PASS; rebuild byte-identical; foreground Holistic Audit v6 determinism DETERMINISTIC/APPROVE (0/26 adversarial fork flips, 0/20,736 Cartesian flips)."
 }

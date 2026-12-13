@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""task6/generator/results.py (Architecture 16): Read strictly from task6/target/ archives
-(never calling core.gen_*), clean all Layer-1 anomalies, fit all three independent golden
-models, all 36 honest family variants (12/step), all 1,728 Cartesian crosses, shortcut/run
-routes, and chronological 2025 falsification suite F1-F3, then emit task6/generator/figures.json
+"""task6/generator/results.py (Architecture 17): Read ONLY the conformed files under
+task6/target/, estimate all four independent 2026 statistical quality-loss distributions,
+all 48 honest variants (12/step + 20,736 Cartesian crosses), all shortcuts/rivals/run routes,
+and all four 2025 observable falsification checks (F1..F4), writing task6/generator/figures.json
 and task6/generator/effort.json.
 """
 import csv
@@ -20,866 +20,951 @@ TARGET_DIR = os.path.join(TASK_DIR, "target")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import core as CORE  # noqa: E402
+import core as CORE  # noqa: E402  (uses ONLY estimator math helpers, never sim_step*)
 import world as WD   # noqa: E402
 
-START_DATE = dt.date(2023, 1, 1)
-START_UTC = dt.datetime(2023, 1, 1, 0, 0, 0)
 F = WD.FILES
-STREAMS = WD.STREAMS
-
-S1_VARIANT_NAMES = [
-    "Normal variance-component MLE (32,000-spear barge limit)",
-    "Normal variance-component MLE (infinite-support tau_g limit)",
-    "Restricted maximum likelihood (REML)",
-    "Weighted least-squares MoM variance regression on 1/v",
-    "Ordinary least-squares MoM variance regression on 1/v",
-    "Student-t variance-component MLE (df=25)",
-    "Student-t variance-component MLE (df=40)",
-    "Huber robust variance-component M-estimator",
-    "Normal MLE excluding single-spear v=1 lots",
-    "Normal MLE on 2023-2024 training window only",
-    "Normal MLE on 2024-2025 recent window only",
-    "Normal MLE with 0.2% two-sided tail trimming",
-]
-
-S2_VARIANT_NAMES = [
-    "Left-truncated LogNormal renewal MLE",
-    "Left-truncated Gamma renewal MLE",
-    "Left-truncated Inverse-Gaussian renewal MLE",
-    "Left-truncated Log-Logistic renewal MLE",
-    "Left-truncated Weibull renewal MLE",
-    "L2-regularized LogNormal renewal MLE (reg=0.05)",
-    "LogNormal renewal MLE on 2023-2024 windows only",
-    "LogNormal renewal MLE on 2024-2025 windows only",
-    "LogNormal renewal MLE excluding L=12h regime",
-    "LogNormal renewal MLE on even-indexed windows",
-    "LogNormal renewal MLE with 0.5% spell-duration trim",
-    "Joint Poisson-count plus excess-rate GMM",
-]
-
-S3_VARIANT_NAMES = [
-    "3-stratum NNLS at (1300, 1600) kg/m3 with annual Fourier",
-    "3-stratum unconstrained OLS at (1300, 1600) kg/m3",
-    "3-stratum Huber M-regression at (1300, 1600) kg/m3",
-    "3-stratum Ridge regression (lambda=25)",
-    "3 empirical density-tertile bins NNLS",
-    "4 empirical density-quartile bins NNLS",
-    "5 empirical density-quintile bins NNLS",
-    "6 empirical density-sextile bins NNLS",
-    "Continuous single-peak Gaussian density kernel",
-    "Smooth normalized 3-center RBF density basis (no cuts)",
-    "3-stratum NNLS without annual Fourier terms",
-    "3-stratum NNLS on 2023-2024 training days only",
-]
+LINES = WD.LINES
+START_UTC = dt.datetime(2023, 1, 1, 0, 0, 0)
 
 
 def _parse_date(s):
     s = s.strip()
     if "." in s:
-        return dt.datetime.strptime(s, "%d.%m.%Y").date()
-    return dt.datetime.strptime(s, "%Y-%m-%d").date()
+        d, m, y = s.split(".")
+        return dt.date(int(y), int(m), int(d))
+    y, m, d = s.split("-")
+    return dt.date(int(y), int(m), int(d))
 
 
-def _parse_utc(s):
-    return dt.datetime.strptime(s.strip(), "%Y-%m-%dT%H:%M:%SZ")
+def _parse_utc_hours(s):
+    ts = dt.datetime.strptime(s.strip(), "%Y-%m-%dT%H:%M:%SZ")
+    return int(round((ts - START_UTC).total_seconds() / 3600.0))
 
 
-def _band_with_floor(gold_val, fam_vals):
-    lo = min(min(fam_vals), gold_val * 0.97)
-    hi = max(max(fam_vals), gold_val * 1.03)
-    # Match corelib 10% expansion margin beyond family min/max around golden
-    lo_c = min(gold_val * 0.97, gold_val - 1.10 * max(0.0, gold_val - min(fam_vals)))
-    hi_c = max(gold_val * 1.03, gold_val + 1.10 * max(0.0, max(fam_vals) - gold_val))
-    return [round(float(min(lo, lo_c)), 4), round(float(max(hi, hi_c)), 4)]
+def _read_dedup_csv(path, pk_col):
+    raw_n = 0
+    seen = set()
+    rows = []
+    with open(path, "r", encoding="utf-8-sig", newline="") as fh:
+        rdr = csv.DictReader(fh)
+        for row in rdr:
+            raw_n += 1
+            pk = row[pk_col].strip()
+            if pk in seen:
+                continue
+            seen.add(pk)
+            rows.append({k.strip(): v.strip() for k, v in row.items()})
+    return rows, raw_n, raw_n - len(rows)
 
 
-def load_from_target(target_dir=TARGET_DIR):
-    cleaning = {}
+def _load_target_data(target_dir):
+    audit = {}
 
-    # 0. Ratified 2026 schedule
-    sched_raw = 0
-    sched_ratified = {}
-    sched_prelim = {}
-    with open(os.path.join(target_dir, F["schedule_2026"]), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            sched_raw += 1
-            st = row["stream_name"].strip()
-            rec = {
-                "site": row["site"].strip(),
-                "silo": row["silo_unit"].strip(),
-                "ratified_date": row["ratified_date"].strip(),
-                "planned_kt_2026": float(row["planned_volume_kt_2026"]),
-                "cache_ttl_hours": float(row["cache_ttl_hours"]),
-                "commercial_lot_tonnes": float(row["commercial_lot_tonnes"]),
-                "impurity_threshold": float(row["impurity_threshold"]),
+    # 1. Step 1 files
+    seq_rows, seq_raw, seq_dups = _read_dedup_csv(os.path.join(target_dir, F["kiln_seq_csv"]), "run_id")
+    blk_rows, blk_raw, blk_dups = _read_dedup_csv(os.path.join(target_dir, F["biref_csv"]), "blank_id")
+    ksched_all, ksched_raw, _ = _read_dedup_csv(os.path.join(target_dir, F["kiln_sched_csv"]), "sched_id")
+    ksched_rat = [r for r in ksched_all if r["revision_status"] == "RATIFIED"]
+    audit["kiln_seq"] = {"raw": seq_raw, "dups": seq_dups, "clean": len(seq_rows)}
+    audit["biref_blanks"] = {"raw": blk_raw, "dups": blk_dups, "clean": len(blk_rows)}
+    audit["kiln_sched_2026"] = {"raw": ksched_raw, "ratified": len(ksched_rat), "preliminary": ksched_raw - len(ksched_rat)}
+
+    # Group blanks by run_id
+    by_run = {}
+    for b in blk_rows:
+        by_run.setdefault(b["run_id"], []).append(float(b["birefringence_nm_cm"]))
+
+    # Order historical runs per chamber by chamber_seq and compute physical chamber thermal steps
+    hist_runs = []
+    last_t_by_ch = {}
+    for ch in sorted(WD.CHAMBERS.keys()):
+        ch_seq = sorted([r for r in seq_rows if r["kiln_chamber"] == ch], key=lambda x: int(x["chamber_seq"]))
+        prev_t = 540.0
+        for r in ch_seq:
+            t_val = float(r["soak_celsius"])
+            d_val = float(r["dwell_hours"])
+            dt_c = t_val - prev_t
+            rdate = _parse_date(r["run_date"])
+            hist_runs.append({
+                "chamber": ch,
+                "run_seq": int(r["chamber_seq"]) - 1,
+                "year": rdate.year,
+                "line": r["line_name"],
+                "T": t_val,
+                "D": d_val,
+                "prev_T": prev_t,
+                "dt": dt_c,
+                "u_up": max(dt_c, 0.0),
+                "u_dn": max(-dt_c, 0.0),
+                "y": np.array(by_run[r["run_id"]], dtype=float),
+            })
+            prev_t = t_val
+        last_t_by_ch[ch] = prev_t
+
+    sched1_26 = []
+    for ch in sorted(WD.CHAMBERS.keys()):
+        ch_26 = sorted([r for r in ksched_rat if r["kiln_chamber"] == ch], key=lambda x: int(x["chamber_seq"]))
+        prev_t = last_t_by_ch[ch]
+        for r in ch_26:
+            t_val = float(r["soak_celsius"])
+            d_val = float(r["dwell_hours"])
+            dt_c = t_val - prev_t
+            sched1_26.append({
+                "chamber": ch,
+                "run_seq": int(r["chamber_seq"]) - 1,
+                "line": r["line_name"],
+                "T": t_val,
+                "D": d_val,
+                "prev_T": prev_t,
+                "dt": dt_c,
+                "u_up": max(dt_c, 0.0),
+                "u_dn": max(-dt_c, 0.0),
+                "true_p": 0.0,
+            })
+            prev_t = t_val
+
+    # 2. Step 2 files
+    cert_rows, cert_raw, cert_dups = _read_dedup_csv(os.path.join(target_dir, F["slurry_cert_csv"]), "slurry_lot_id")
+    vc_map = {r["slurry_lot_id"]: float(r["ductile_limit_ms"]) for r in cert_rows}
+    crk_rows, crk_raw, crk_dups = _read_dedup_csv(os.path.join(target_dir, F["crack_csv"]), "grind_run_id")
+    gsched_all, gsched_raw, _ = _read_dedup_csv(os.path.join(target_dir, F["grind_sched_csv"]), "alloc_id")
+    gsched_rat = [r for r in gsched_all if r["revision_status"] == "RATIFIED"]
+    audit["slurry_certs"] = {"raw": cert_raw, "dups": cert_dups, "clean": len(cert_rows)}
+    audit["crack_runs"] = {"raw": crk_raw, "dups": crk_dups, "clean": len(crk_rows)}
+    audit["grind_sched_2026"] = {"raw": gsched_raw, "ratified": len(gsched_rat), "preliminary": gsched_raw - len(gsched_rat)}
+
+    data2 = {}
+    for ln in LINES:
+        sub = [r for r in crk_rows if r["line_name"] == ln]
+        yrs = np.array([_parse_date(r["run_date"]).year for r in sub], dtype=int)
+        lids = np.array([r["slurry_lot_id"] for r in sub])
+        vc = np.array([vc_map[r["slurry_lot_id"]] for r in sub], dtype=float)
+        v = np.array([float(r["wheel_speed_ms"]) for r in sub], dtype=float)
+        f = np.array([float(r["downfeed_um"]) for r in sub], dtype=float)
+        y = np.array([float(r["crack_depth_um"]) for r in sub], dtype=float)
+        data2[ln] = {"year": yrs, "lot_id": lids, "vc": vc, "f": f, "v": v, "crossed": v > vc, "y": y}
+
+    sched2_26 = {}
+    plan_k_obs = {}
+    for ln in LINES:
+        qsub = sorted([r for r in gsched_rat if r["line_name"] == ln], key=lambda x: x["quarter_2026"])
+        plan_k_obs[ln] = round(sum(float(r["planned_blanks_k"]) for r in qsub), 4)
+        sched2_26[ln] = [
+            {
+                "q": qi + 1,
+                "f": float(r["downfeed_um"]),
+                "v": float(r["wheel_speed_ms"]),
+                "vc": vc_map[r["slurry_lot_id"]],
+                "crossed": float(r["wheel_speed_ms"]) > vc_map[r["slurry_lot_id"]],
+                "true_p": 0.0,
             }
-            if row["revision_status"].strip() == "RATIFIED":
-                sched_ratified[st] = rec
-            else:
-                sched_prelim[st] = rec
-    cleaning["schedule_raw_rows"] = sched_raw
-    cleaning["schedule_ratified_rows"] = len(sched_ratified)
-    cleaning["schedule_prelim_excluded"] = len(sched_prelim)
+            for qi, r in enumerate(qsub)
+        ]
 
-    # 1. Step 1: lot_impurity_assays + field_sampling_logs
-    assays_raw = 0
-    assay_by_lot = {}
-    with open(os.path.join(target_dir, F["lot_assays"]), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            assays_raw += 1
-            lid = row["lot_id"].strip()
-            if lid in assay_by_lot:
-                continue
-            assay_by_lot[lid] = (
-                row["stream_name"].strip(),
-                (_parse_date(row["assay_date"]) - START_DATE).days,
-                float(row["impurity_index"]),
-            )
-    cleaning["assays_raw_rows"] = assays_raw
-    cleaning["assays_unique_lots"] = len(assay_by_lot)
-    cleaning["assays_dups_removed"] = assays_raw - len(assay_by_lot)
-
-    samp_raw = 0
-    fi_date_rows = 0
-    samp_by_lot = {}
-    with open(os.path.join(target_dir, F["sampling_logs"]), encoding="utf-8-sig") as fh:
-        for row in csv.DictReader(fh):
-            samp_raw += 1
-            lid = row["lot_id"].strip()
-            if "." in row["sample_date"]:
-                fi_date_rows += 1
-            if lid in samp_by_lot:
-                continue
-            samp_by_lot[lid] = int(row["probe_spears"].strip())
-    cleaning["sampling_raw_rows"] = samp_raw
-    cleaning["sampling_unique_lots"] = len(samp_by_lot)
-    cleaning["sampling_dups_removed"] = samp_raw - len(samp_by_lot)
-    cleaning["sampling_fi_date_rows"] = fi_date_rows
-
-    s1_buf = {s: {"y": [], "v": [], "days": []} for s in STREAMS}
-    for lid, (st, day_i, yv) in assay_by_lot.items():
-        vv = samp_by_lot[lid]
-        s1_buf[st]["y"].append(yv)
-        s1_buf[st]["v"].append(float(vv))
-        s1_buf[st]["days"].append(day_i)
-    s1_data = {
-        s: {
-            "y": np.array(s1_buf[s]["y"], dtype=float),
-            "v": np.array(s1_buf[s]["v"], dtype=float),
-            "days": np.array(s1_buf[s]["days"], dtype=int),
+    # 3. Step 3 file
+    wf_rows, wf_raw, wf_dups = _read_dedup_csv(os.path.join(target_dir, F["wavefront_csv"]), "event_id")
+    audit["wavefront_events"] = {"raw": wf_raw, "dups": wf_dups, "clean": len(wf_rows)}
+    n_hrs = 1096 * 24
+    events3 = {}
+    latent_dummy = {}
+    for ln in LINES:
+        sub = sorted(
+            [( _parse_utc_hours(r["event_timestamp_utc"]), float(r["wavefront_rms_nm"]) )
+             for r in wf_rows if r["line_name"] == ln],
+            key=lambda x: x[0],
+        )
+        events3[ln] = {
+            "t": np.array([x[0] for x in sub], dtype=np.int64),
+            "y": np.array([x[1] for x in sub], dtype=float),
+            "n_hrs": n_hrs,
         }
-        for s in STREAMS
-    }
+        latent_dummy[ln] = {"true_p": 0.0, "emp_latent_p": 0.0}
 
-    # 2. Step 2: controller_cache_config_history + controller_fallback_spells
-    cfg_rows_by_s = {s: [] for s in STREAMS}
-    cfg_raw = 0
-    with open(os.path.join(target_dir, F["cache_cfg"]), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            cfg_raw += 1
-            st = row["stream_name"].strip()
-            cfg_rows_by_s[st].append((
-                _parse_utc(row["window_start_utc"]),
-                _parse_utc(row["window_end_utc"]),
-                float(row["operating_hours"]),
-                float(row["cache_ttl_hours"]),
-            ))
-    for s in STREAMS:
-        cfg_rows_by_s[s].sort(key=lambda x: x[0])
-    cleaning["cache_cfg_rows"] = cfg_raw
+    # 4. Step 4 files
+    ep_rows, ep_raw, ep_dups = _read_dedup_csv(os.path.join(target_dir, F["scratch_ep_csv"]), "episode_id")
+    pt_rows, pt_raw, pt_dups = _read_dedup_csv(os.path.join(target_dir, F["particle_csv"]), "reading_id")
+    mt_rows, mt_raw, mt_dups = _read_dedup_csv(os.path.join(target_dir, F["maint_csv"]), "maint_id")
+    audit["scratch_episodes"] = {"raw": ep_raw, "dups": ep_dups, "clean": len(ep_rows)}
+    audit["particle_telemetry"] = {"raw": pt_raw, "dups": pt_dups, "clean": len(pt_rows)}
+    audit["maintenance_log"] = {"raw": mt_raw, "dups": mt_dups, "clean": len(mt_rows)}
 
-    sp_raw = 0
-    seen_sp = set()
-    sp_by_s = {s: [] for s in STREAMS}
-    with open(os.path.join(target_dir, F["fallback"]), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            sp_raw += 1
-            sid = row["spell_id"].strip()
-            if sid in seen_sp:
-                continue
-            seen_sp.add(sid)
-            sp_by_s[row["stream_name"].strip()].append((
-                _parse_utc(row["spell_start_utc"]),
-                float(row["fallback_hours"]),
-            ))
-    cleaning["fallback_raw_rows"] = sp_raw
-    cleaning["fallback_unique_spells"] = len(seen_sp)
-    cleaning["fallback_dups_removed"] = sp_raw - len(seen_sp)
+    n_ticks = 1096 * 12
+    idx_of = {ln: i for i, ln in enumerate(LINES)}
+    P4 = np.zeros((len(LINES), n_ticks), dtype=float)
+    for r in pt_rows:
+        tk = _parse_utc_hours(r["timestamp_utc"]) // 2
+        P4[idx_of[r["line_name"]], tk] = float(r["particles_gt05_per_ml"])
 
-    s2_data = {}
-    for s in STREAMS:
-        cfgs = cfg_rows_by_s[s]
-        n_win = len(cfgs)
-        starts = np.array([(c[0] - START_UTC).total_seconds() for c in cfgs])
-        ends = np.array([(c[1] - START_UTC).total_seconds() for c in cfgs])
-        win_hrs = np.array([c[2] for c in cfgs], dtype=float)
-        L_win = np.array([c[3] for c in cfgs], dtype=float)
-        win_N = np.zeros(n_win, dtype=int)
-        win_Wsum = np.zeros(n_win, dtype=float)
-        W_list, Lsp_list, wsp_list = [], [], []
-        for ts, wv in sp_by_s[s]:
-            sec = (ts - START_UTC).total_seconds()
-            p = int(np.searchsorted(ends, sec, side="right"))
-            if p >= n_win:
-                p = n_win - 1
-            assert starts[p] <= sec <= ends[p], f"Spell out of window for {s}"
-            win_N[p] += 1
-            win_Wsum[p] += wv
-            W_list.append(wv)
-            Lsp_list.append(L_win[p])
-            wsp_list.append(p)
-        win_split = int(round(n_win * WD.DAY_SPLIT / WD.N_DAYS))
-        s2_data[s] = {
-            "L_win": L_win,
-            "win_hrs": win_hrs,
-            "win_N": win_N,
-            "win_Wsum": win_Wsum,
-            "W": np.array(W_list, dtype=float),
-            "L_sp": np.array(Lsp_list, dtype=float),
-            "win_sp": np.array(wsp_list, dtype=int),
-            "win_split": win_split,
-            "L_2026": sched_ratified[s]["cache_ttl_hours"],
+    eps4 = []
+    for r in ep_rows:
+        al_tk = _parse_utc_hours(r["alarm_timestamp_utc"]) // 2
+        yr = int(r["alarm_timestamp_utc"][:4])
+        aff = [x.strip() for x in r["affected_lines"].split(";") if x.strip()]
+        eps4.append({
+            "ep_id": int(r["episode_id"].replace("EP", "")),
+            "year": yr,
+            "alarm_tick": al_tk,
+            "true_src": "",  # unobserved in target/
+            "initial_alarm_line": r["initial_alarm_line"],
+            "affected": aff,
+            "scrap": float(r["scrapped_blanks"]),
+        })
+    eps4.sort(key=lambda x: x["ep_id"])
+
+    # Match maintenance shutdowns that occur inside active episode windows [alarm_tick - 2, alarm_tick + 12]
+    maint4 = []
+    for m in mt_rows:
+        st_tk = _parse_utc_hours(m["shutdown_start_utc"]) // 2
+        yr = int(m["shutdown_start_utc"][:4])
+        for ep in eps4:
+            if ep["alarm_tick"] - 2 <= st_tk <= ep["alarm_tick"] + 12 and m["line_name"] in ep["affected"]:
+                maint4.append({
+                    "ep_id": ep["ep_id"],
+                    "year": yr,
+                    "shut_line": m["line_name"],
+                    "shut_tick": st_tk,
+                    "affected": ep["affected"],
+                })
+                break
+
+    return audit, plan_k_obs, hist_runs, sched1_26, data2, sched2_26, events3, latent_dummy, P4, eps4, maint4
+
+
+def _winner(b_dict):
+    return sorted(LINES, key=lambda ln: (-b_dict[ln], ln))[0]
+
+
+def _extract_step_params(hist_runs, data2, events3, P4, eps4):
+    """Extract clean fitted parameter tables for workbook reporting and submission transparency."""
+    # Step 1 fitted params (from golden asymmetric Gaussian location-scale MLE)
+    s1_params = {}
+    for ln in LINES:
+        sub = [r for r in hist_runs if r["line"] == ln]
+        n_b = len(sub[0]["y"])
+        T = np.repeat([r["T"] - 540.0 for r in sub], n_b)
+        D = np.repeat([r["D"] - 12.0 for r in sub], n_b)
+        up = np.repeat([r["u_up"] for r in sub], n_b)
+        dn = np.repeat([r["u_dn"] for r in sub], n_b)
+        dt_c = np.repeat([r["dt"] for r in sub], n_b)
+        y = np.concatenate([r["y"] for r in sub])
+        X = np.column_stack([np.ones_like(T), T, D, up])
+        b0 = np.linalg.lstsq(X, y, rcond=None)[0]
+        e0 = y - X @ b0
+        from scipy import optimize
+        x0 = np.concatenate([b0, [math.log(max(np.var(e0), 1.0)), math.log(0.005)]])
+        res = optimize.minimize(
+            lambda th: 0.5 * float(np.sum(np.log(math.exp(th[4]) + math.exp(th[5]) * dn * dn) +
+                                          ((y - X @ th[:4]) ** 2) / (math.exp(th[4]) + math.exp(th[5]) * dn * dn))),
+            x0, method="L-BFGS-B", bounds=[(None, None)] * 4 + [(-2.0, 5.0), (-12.0, 1.0)],
+        )
+        # Also test beta_dn t-stat and Corr(I(Y>18), dt)
+        Xm = np.column_stack([np.ones_like(T), T, D, up, dn])
+        bm = np.linalg.lstsq(Xm, y, rcond=None)[0]
+        em = y - Xm @ bm
+        cov_m = np.linalg.inv(Xm.T @ Xm) * (np.sum(em * em) / (len(y) - 5))
+        t_dn = float(bm[4] / math.sqrt(cov_m[4, 4]))
+        corr_dt = float(np.corrcoef((y > WD.C1_BIREF).astype(float), dt_c)[0, 1])
+        s1_params[ln] = {
+            "mu0": round(float(res.x[0]), 4),
+            "alpha_T": round(float(res.x[1]), 5),
+            "alpha_D": round(float(res.x[2]), 5),
+            "beta_up": round(float(res.x[3]), 5),
+            "sig0": round(math.sqrt(math.exp(res.x[4])), 4),
+            "phi_dn": round(math.exp(res.x[5]), 6),
+            "pooled_sd": round(float(np.std(e0, ddof=4)), 4),
+            "beta_dn_tstat": round(t_dn, 3),
+            "corr_exc_dt": round(corr_dt, 4),
+            "n_blanks": int(len(y)),
         }
 
-    # 3. Step 3: silo_discharge_quality + kiln_discharge_batches + quarry_2026_bench_assays
-    silo_raw = 0
-    seen_silo = set()
-    y_by_s = {s: np.zeros(WD.N_DAYS, dtype=float) for s in STREAMS}
-    bppm_by_s = {s: np.zeros(WD.N_DAYS, dtype=float) for s in STREAMS}
-    brho_by_s = {s: np.zeros(WD.N_DAYS, dtype=float) for s in STREAMS}
-    with open(os.path.join(target_dir, F["silo_daily"]), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            silo_raw += 1
-            did = row["discharge_day_id"].strip()
-            if did in seen_silo:
-                continue
-            seen_silo.add(did)
-            st = row["stream_name"].strip()
-            di = (_parse_date(row["production_date"]) - START_DATE).days
-            y_by_s[st][di] = float(row["chute_offgrade_per_1000kt"])
-            bppm_by_s[st][di] = float(row["daily_bulk_contaminant_ppm"])
-            brho_by_s[st][di] = float(row["daily_bulk_density_kg_m3"])
-    cleaning["silo_raw_rows"] = silo_raw
-    cleaning["silo_unique_days"] = len(seen_silo)
-    cleaning["silo_dups_removed"] = silo_raw - len(seen_silo)
-
-    batch_raw = 0
-    seen_batch = set()
-    b_buf = {s: {"day": [], "rho": [], "ppm": []} for s in STREAMS}
-    with open(os.path.join(target_dir, F["kiln_batches"]), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            batch_raw += 1
-            bid = row["batch_id"].strip()
-            if bid in seen_batch:
-                continue
-            seen_batch.add(bid)
-            st = row["stream_name"].strip()
-            di = (_parse_date(row["production_date"]) - START_DATE).days
-            b_buf[st]["day"].append(di)
-            b_buf[st]["rho"].append(float(row["batch_density_kg_m3"]))
-            b_buf[st]["ppm"].append(float(row["batch_contaminant_ppm"]))
-    cleaning["kiln_raw_rows"] = batch_raw
-    cleaning["kiln_unique_batches"] = len(seen_batch)
-    cleaning["kiln_dups_removed"] = batch_raw - len(seen_batch)
-
-    q26_raw = 0
-    q_buf = {s: {"rho": [], "ppm": []} for s in STREAMS}
-    with open(os.path.join(target_dir, F["quarry_2026"]), encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            q26_raw += 1
-            st = row["stream_name"].strip()
-            q_buf[st]["rho"].append(float(row["bulk_density_kg_m3"]))
-            q_buf[st]["ppm"].append(float(row["contaminant_ppm"]))
-    cleaning["quarry_2026_cores"] = q26_raw
-
-    s3_data = {}
-    for s in STREAMS:
-        s3_data[s] = {
-            "b_day": np.array(b_buf[s]["day"], dtype=int),
-            "b_rho": np.array(b_buf[s]["rho"], dtype=float),
-            "b_ppm": np.array(b_buf[s]["ppm"], dtype=float),
-            "y_day": y_by_s[s],
-            "bulk_ppm": bppm_by_s[s],
-            "bulk_rho": brho_by_s[s],
-            "p26_rho": np.array(q_buf[s]["rho"], dtype=float),
-            "p26_ppm": np.array(q_buf[s]["ppm"], dtype=float),
+    # Step 2 fitted params
+    s2_params = {}
+    from scipy import optimize
+    for ln in LINES:
+        d = data2[ln]
+        m0, m1 = ~d["crossed"], d["crossed"]
+        X0 = np.column_stack([np.ones(np.sum(m0)), d["f"][m0] - 12.0, d["v"][m0] - 18.0])
+        ly0 = np.log(d["y"][m0])
+        bd = np.linalg.lstsq(X0, ly0, rcond=None)[0]
+        sig_d = float(np.std(ly0 - X0 @ bd, ddof=3))
+        f1, v1, ex1, y1 = d["f"][m1] - 12.0, d["v"][m1] - 18.0, d["v"][m1] - d["vc"][m1], d["y"][m1]
+        mu_d1 = np.column_stack([np.ones(np.sum(m1)), f1, v1]) @ bd
+        ey1 = np.exp(mu_d1 + 0.5 * sig_d * sig_d)
+        vy1 = (np.exp(sig_d * sig_d) - 1.0) * np.exp(2.0 * mu_d1 + sig_d * sig_d)
+        Xb = np.column_stack([np.ones_like(ex1), ex1])
+        w = 1.0 / (vy1 + 0.6)
+        bb0 = np.linalg.lstsq(Xb * np.sqrt(w)[:, None], (y1 - ey1) * np.sqrt(w), rcond=None)[0]
+        sb0 = math.sqrt(max(float(np.mean((y1 - ey1 - Xb @ bb0) ** 2 - vy1)), 0.16))
+        yd_grid = np.exp(mu_d1[:, None] + sig_d * CORE.GH_Z[None, :])
+        diff_base = y1[:, None] - yd_grid
+        log_gp = np.log(CORE.GH_P)[None, :]
+        res = optimize.minimize(
+            lambda th: -float(np.sum(
+                np.max(-0.5 * ((diff_base - (th[0] + th[1] * ex1)[:, None]) / math.exp(th[2])) ** 2 - math.log(math.exp(th[2]) * math.sqrt(2.0 * math.pi)) + log_gp, axis=1) +
+                np.log(np.sum(np.exp(
+                    (-0.5 * ((diff_base - (th[0] + th[1] * ex1)[:, None]) / math.exp(th[2])) ** 2 - math.log(math.exp(th[2]) * math.sqrt(2.0 * math.pi)) + log_gp) -
+                    np.max(-0.5 * ((diff_base - (th[0] + th[1] * ex1)[:, None]) / math.exp(th[2])) ** 2 - math.log(math.exp(th[2]) * math.sqrt(2.0 * math.pi)) + log_gp, axis=1, keepdims=True)
+                ), axis=1))
+            )),
+            [bb0[0], bb0[1], math.log(sb0)], method="L-BFGS-B",
+            bounds=[(0.5, 15.0), (-0.5, 3.0), (math.log(0.2), math.log(3.0))],
+        )
+        s2_params[ln] = {
+            "a0": round(float(bd[0]), 4),
+            "alpha_f": round(float(bd[1]), 5),
+            "alpha_v": round(float(bd[2]), 5),
+            "sig_duc": round(sig_d, 4),
+            "mu_brit": round(float(res.x[0]), 4),
+            "kappa_exc": round(float(res.x[1]), 4),
+            "sig_brit": round(math.exp(res.x[2]), 4),
+            "n_ductile": int(np.sum(m0)),
+            "n_crossing": int(np.sum(m1)),
         }
 
-    return s1_data, s2_data, s3_data, sched_ratified, sched_prelim, cleaning
-
-
-def _call_str(dials_map):
-    by_dial = {d: [] for d in reversed(WD.DIALS)}
-    for s in STREAMS:
-        by_dial[dials_map[s]].append(s)
-    parts = [f"{d}: {', '.join(by_dial[d])}" for d in reversed(WD.DIALS) if by_dial[d]]
-    return "; ".join(parts)
+    # Step 4 quiet baseline params
+    n_ticks = P4.shape[1]
+    quiet = np.ones(n_ticks, dtype=bool)
+    for ep in eps4:
+        quiet[max(0, ep["alarm_tick"] - 12):min(n_ticks, ep["alarm_tick"] + 16)] = False
+    med_q = np.median(P4[:, quiet], axis=1, keepdims=True)
+    P_c = P4 - med_q
+    C_hat = np.median(P_c, axis=0, keepdims=True)
+    R = P_c - C_hat
+    mu_r = np.median(R[:, quiet], axis=1, keepdims=True)
+    Rq = R[:, quiet] - mu_r
+    mad_sig = 1.4826 * np.median(np.abs(Rq), axis=1)
+    s4_params = {}
+    for i, ln in enumerate(LINES):
+        s4_params[ln] = {
+            "quiet_median_ml": round(float(med_q[i, 0]), 2),
+            "quiet_mad_sigma_ml": round(float(mad_sig[i]), 2),
+            "alarm_episodes": int(sum(1 for e in eps4 if e["initial_alarm_line"] == ln)),
+            "plan_k_2026": float(WD.PLAN_K[ln]),
+        }
+    return s1_params, s2_params, s4_params
 
 
 def compute_all(target_dir=TARGET_DIR):
-    s1_data, s2_data, s3_data, sched_rat, sched_pre, cleaning = load_from_target(target_dir)
+    audit, plan_k_obs, hist_runs, sched1_26, data2, sched2_26, events3, latent_dummy, P4, eps4, maint4 = _load_target_data(target_dir)
+    for ln in LINES:
+        assert abs(plan_k_obs[ln] - WD.PLAN_K[ln]) < 1e-4, f"plan_k mismatch on {ln}: {plan_k_obs[ln]} vs {WD.PLAN_K[ln]}"
 
-    r1_g, r1_fam, r1_rt, f1_rmse, p1 = CORE.run_step1(s1_data)
-    r2_g, r2_fam, r2_rt, f2_rmse, p2 = CORE.run_step2(s2_data)
-    r3_g, r3_fam, r3_rt, f3_rmse, r2_s3_gold, r2_s3_bulk = CORE.run_step3(s3_data)
+    r1 = CORE.fit_step1_all(hist_runs, sched1_26)
+    r2 = CORE.fit_step2_all(data2, sched2_26)
+    r3 = CORE.fit_step3_all(events3, latent_dummy)
+    r4 = CORE.fit_step4_all(P4, eps4, maint4)
 
-    # Also compute Step 1 mean-slope diagnostic on probe_spears (verifying zero mean shift) and Step 3 marginal stats
-    s1_diag, s3_diag, s3_weights = {}, {}, {}
-    for s in STREAMS:
-        y, v = s1_data[s]["y"], s1_data[s]["v"]
-        mu_h, tau_h, sig_h = p1[s]
-        b_mean = np.linalg.lstsq(np.column_stack([np.ones_like(v), v]), y, rcond=None)[0]
-        res_m = y - (b_mean[0] + b_mean[1] * v)
-        se_b1 = float(np.sqrt(np.sum(res_m ** 2) / (len(y) - 2) / np.sum((v - np.mean(v)) ** 2)))
-        s1_diag[s] = {
-            "mu_hat": round(float(mu_h), 4),
-            "tau_hat": round(float(tau_h), 4),
-            "sigma_hat": round(float(sig_h), 4),
-            "icc": round(float(tau_h ** 2 / (tau_h ** 2 + sig_h ** 2)), 4),
-            "mean_slope_on_spears": round(float(b_mean[1]), 5),
-            "mean_slope_t": round(float(b_mean[1] / se_b1), 2),
-            "emp_var_v1": round(float(np.var(y[v == 1.0], ddof=1)), 3),
-            "emp_var_v8": round(float(np.var(y[v == 8.0], ddof=1)), 3),
+    s1_params, s2_params, s4_params = _extract_step_params(hist_runs, data2, events3, P4, eps4)
+    s3_params = {}
+    for ln in LINES:
+        f3 = r3["golden_fit"][ln]
+        t_arr = events3[ln]["t"]
+        gaps = np.diff(t_arr)
+        s3_params[ln] = {
+            "n_events": int(len(t_arr)),
+            "n_heartbeats_24h": int(np.sum(gaps == WD.COMP_MAX)),
+            "inferred_delta_nm": round(float(f3["delta"]), 3),
+            "mu_nm": round(float(f3["mu"]), 4),
+            "rho_1h": round(float(f3["rho"]), 4),
+            "sig_eps_nm": round(float(f3["se"]), 4),
+            "sig_stat_nm": round(float(f3["ss"]), 4),
         }
 
-        d3 = s3_data[s]
-        _, b3, _ = CORE._fit_s3_layer(d3, 0, WD.N_DAYS, cuts=WD.RHO_CUTS, method="nnls")
-        s3_weights[s] = {
-            "intercept": round(float(b3[0]), 3),
-            "beta_light": round(float(b3[1]), 4),
-            "beta_mid": round(float(b3[2]), 4),
-            "beta_dense": round(float(b3[3]), 4),
-            "sin_annual": round(float(b3[4]), 3),
-            "cos_annual": round(float(b3[5]), 3),
-            "r2_stratified": round(float(r2_s3_gold[s]), 4),
-            "r2_bulk_only": round(float(r2_s3_bulk[s]), 4),
-        }
-        s3_diag[s] = {
-            "hist_ppm_mean": round(float(np.mean(d3["b_ppm"])), 3),
-            "hist_ppm_sd": round(float(np.std(d3["b_ppm"])), 3),
-            "plan26_ppm_mean": round(float(np.mean(d3["p26_ppm"])), 3),
-            "plan26_ppm_sd": round(float(np.std(d3["p26_ppm"])), 3),
-            "hist_rho_mean": round(float(np.mean(d3["b_rho"])), 2),
-            "hist_rho_sd": round(float(np.std(d3["b_rho"])), 2),
-            "plan26_rho_mean": round(float(np.mean(d3["p26_rho"])), 2),
-            "plan26_rho_sd": round(float(np.std(d3["p26_rho"])), 2),
-            "hist_corr_rho_ppm": round(float(np.corrcoef(d3["b_rho"], d3["b_ppm"])[0, 1]), 4),
-            "plan26_corr_rho_ppm": round(float(np.corrcoef(d3["p26_rho"], d3["p26_ppm"])[0, 1]), 4),
-        }
+    # Add attributed episode counts to s4_params
+    # Recompute exact attributed counts via golden Z
+    n_ticks = P4.shape[1]
+    quiet = np.ones(n_ticks, dtype=bool)
+    for ep in eps4:
+        quiet[max(0, ep["alarm_tick"] - 12):min(n_ticks, ep["alarm_tick"] + 16)] = False
+    med_q = np.median(P4[:, quiet], axis=1, keepdims=True)
+    P_c = P4 - med_q
+    C_hat = np.median(P_c, axis=0, keepdims=True)
+    R = P_c - C_hat
+    mu_r = np.median(R[:, quiet], axis=1, keepdims=True)
+    sig = 1.4826 * np.median(np.abs(R[:, quiet] - mu_r), axis=1, keepdims=True)
+    Z_g = (R - mu_r) / np.maximum(sig, 1.0)
+    asg_counts = {ln: 0 for ln in LINES}
+    asg_scrap = {ln: 0.0 for ln in LINES}
+    for ep in eps4:
+        t_al = ep["alarm_tick"]
+        t_lo, t_hi = max(0, t_al - 10), min(n_ticks - 1, t_al + 2)
+        best_t, best_ln, best_z = 10 ** 9, ep["initial_alarm_line"], -1e9
+        for i, ln in enumerate(LINES):
+            seg = Z_g[i, t_lo:t_hi + 1]
+            onset_rel = None
+            for k in range(len(seg) - 1):
+                if seg[k] >= 3.5 and seg[k + 1] >= 3.5:
+                    onset_rel = k
+                    break
+            if onset_rel is not None:
+                z_pk = float(np.max(seg[onset_rel:min(len(seg), onset_rel + 4)]))
+                if onset_rel < best_t or (onset_rel == best_t and z_pk > best_z):
+                    best_t, best_ln, best_z = onset_rel, ln, z_pk
+        asg_counts[best_ln] += 1
+        asg_scrap[best_ln] += ep["scrap"]
+    for ln in LINES:
+        s4_params[ln]["attributed_episodes"] = asg_counts[ln]
+        s4_params[ln]["attributed_scrap_3yr"] = round(asg_scrap[ln], 2)
 
-    def combine(m1, m2, m3):
-        return {s: WD.W1 * m1[s] + WD.W2 * m2[s] + WD.W3 * m3[s] for s in STREAMS}
+    g1, g2, g3, g4 = r1["golden"], r2["golden"], r3["golden"], r4["golden"]
+    h1_m, h2_m, h3_m, h4_m = r1["rigorous"], r2["rigorous"], r3["rigorous"], r4["rigorous"]
+    gold_tot = CORE.burden(g1, g2, g3, g4)
+    winner = _winner(gold_tot)
+    ordered = sorted(LINES, key=lambda ln: (-gold_tot[ln], ln))
+    runner_up = ordered[1]
+    margin = round(gold_tot[winner] - gold_tot[runner_up], 4)
 
-    gold_E = combine(r1_g, r2_g, r3_g)
-    gold_dials = {s: CORE.dial_of(gold_E[s]) for s in STREAMS}
+    # 12 aligned variants per step + 20,736 Cartesian invariance
+    v1_keys = sorted(r1["variants"].keys())[:12]
+    v2_keys = sorted(r2["variants"].keys())[:12]
+    v3_keys = sorted(r3["variants"].keys())[:12]
+    v4_keys = sorted(r4["variants"].keys())[:12]
 
-    # Cartesian 12x12x12 = 1,728 crosses
-    cart_flips, worst_margin, worst_stream = 0, 1e9, ""
-    per_stream_worst = {s: 1e9 for s in STREAMS}
-    for i in range(12):
-        for j in range(12):
-            for k in range(12):
-                for s in STREAMS:
-                    ev = WD.W1 * r1_fam[s][i] + WD.W2 * r2_fam[s][j] + WD.W3 * r3_fam[s][k]
-                    if CORE.dial_of(ev) != gold_dials[s]:
-                        cart_flips += 1
-                    md = min(abs(ev - ln) for ln in WD.LINES)
-                    if md < per_stream_worst[s]:
-                        per_stream_worst[s] = md
-                    if md < worst_margin:
-                        worst_margin, worst_stream = md, s
+    v1_mat = np.array([[r1["variants"][k][ln] for ln in LINES] for k in v1_keys]) * WD.W1
+    v2_mat = np.array([[r2["variants"][k][ln] for ln in LINES] for k in v2_keys]) * WD.W2
+    v3_mat = np.array([[r3["variants"][k][ln] for ln in LINES] for k in v3_keys]) * WD.W3
+    v4_mat = np.array([[r4["variants"][k][ln] for ln in LINES] for k in v4_keys]) * WD.W4
+    win_i = LINES.index(winner)
+    min_cart_margin, worst_chal = 1e9, None
+    for j, ln in enumerate(LINES):
+        if j == win_i:
+            continue
+        gap = (float(np.min(v1_mat[:, win_i] - v1_mat[:, j])) +
+               float(np.min(v2_mat[:, win_i] - v2_mat[:, j])) +
+               float(np.min(v3_mat[:, win_i] - v3_mat[:, j])) +
+               float(np.min(v4_mat[:, win_i] - v4_mat[:, j])))
+        if gap < min_cart_margin:
+            min_cart_margin, worst_chal = gap, ln
+    cart_flips = 0 if min_cart_margin > 0 else 1
 
-    # Superseded PRELIMINARY schedule counterfactual (sanity check: flat 6.0h TTL flips Dolomite Gravel!)
-    r2_prelim = {}
-    for s in STREAMS:
-        d = s2_data[s]
-        r2_prelim[s] = CORE._fit_s2_renewal(
-            d["L_win"], d["win_hrs"], d["win_N"], d["W"], d["L_sp"], sched_pre[s]["cache_ttl_hours"]
-        )[0]
-    prelim_E = combine(r1_g, r2_prelim, r3_g)
+    # Step-level bands (min 3% floor, covering all 12 variants * 1.15)
+    bands = {"M1": {}, "M2": {}, "M3": {}, "M4": {}}
+    for key, gm, vr, vk in [("M1", g1, r1["variants"], v1_keys), ("M2", g2, r2["variants"], v2_keys),
+                            ("M3", g3, r3["variants"], v3_keys), ("M4", g4, r4["variants"], v4_keys)]:
+        for ln in LINES:
+            vs = [float(vr[k][ln]) for k in vk]
+            gv = float(gm[ln])
+            hw = max(0.03 * abs(gv), max(abs(gv - min(vs + [gv])), abs(max(vs + [gv]) - gv)) * 1.15, 0.5)
+            bands[key][ln] = [round(max(0.0, gv - hw), 4), round(gv + hw, 4)]
 
-    # Routes
-    routes_E = {
-        "golden":     gold_E,
-        "direct":     combine(r1_rt["direct"], r2_rt["direct"], r3_rt["direct"]),
-        "rigorous":   combine(r1_rt["rigorous"], r2_rt["rigorous"], r3_rt["rigorous"]),
-        "calibrated": combine(r1_rt["calibrated"], r2_rt["calibrated"], r3_rt["calibrated"]),
-        "cutoff":     combine(r1_rt["cutoff"], r2_rt["cutoff"], r3_rt["cutoff"]),
-        "generous":   combine(r1_rt["generous"], r2_rt["generous"], r3_rt["generous"]),
-        "hedge":      combine(r1_rt["hedge"], r2_rt["hedge"], r3_rt["hedge"]),
-        "drop_S1":    combine(r1_rt["rigorous"], r2_g, r3_g),
-        "drop_S2":    combine(r1_g, r2_rt["rigorous"], r3_g),
-        "drop_S3":    combine(r1_g, r2_g, r3_rt["rigorous"]),
-        "drop_S1_S2": combine(r1_rt["rigorous"], r2_rt["rigorous"], r3_g),
-        "drop_S1_S3": combine(r1_rt["rigorous"], r2_g, r3_rt["rigorous"]),
-        "drop_S2_S3": combine(r1_g, r2_rt["rigorous"], r3_rt["rigorous"]),
-        "fix_S1":     combine(r1_g, r2_rt["rigorous"], r3_rt["rigorous"]),
-        "fix_S2":     combine(r1_rt["rigorous"], r2_g, r3_rt["rigorous"]),
-        "fix_S3":     combine(r1_rt["rigorous"], r2_rt["rigorous"], r3_g),
-        "one_fact_S1": combine(r1_rt["pooled_icc"], r2_g, r3_g),
-        "one_fact_S2": combine(r1_g, r2_rt["untruncated"], r3_g),
-        "one_fact_S3": combine(r1_g, r2_g, r3_rt["pooled_layers"]),
-        "prelim_sched": prelim_E,
-    }
-    routes_out = {}
-    for rk, emap in routes_E.items():
-        dmap = {s: CORE.dial_of(emap[s]) for s in STREAMS}
-        routes_out[rk] = {
-            "exposure_eur_kt": {s: round(float(emap[s]), 4) for s in STREAMS},
-            "dials": dmap,
-            "call_summary": _call_str(dmap),
-            "matches_golden": (dmap == gold_dials),
-        }
+    # Lattice and routes
+    lattice = {}
+    for mask in range(1, 16):
+        lost = []
+        m1 = h1_m if (mask & 1) else g1
+        m2 = h2_m if (mask & 2) else g2
+        m3 = h3_m if (mask & 4) else g3
+        m4 = h4_m if (mask & 8) else g4
+        if mask & 1: lost.append("S1")
+        if mask & 2: lost.append("S2")
+        if mask & 4: lost.append("S3")
+        if mask & 8: lost.append("S4")
+        bt = CORE.burden(m1, m2, m3, m4)
+        lattice["+".join(lost)] = {"burden": bt, "winner": _winner(bt)}
 
-    # Per-stream summary dictionary
-    streams_out = {}
-    for s in STREAMS:
-        lam_1k, th2, nll2 = p2[s]
-        b1 = _band_with_floor(r1_g[s], r1_fam[s])
-        b2 = _band_with_floor(r2_g[s], r2_fam[s])
-        b3 = _band_with_floor(r3_g[s], r3_fam[s])
-        e_val = gold_E[s]
-        nearest_line = min(WD.LINES, key=lambda ln: abs(e_val - ln))
-        margin = abs(e_val - nearest_line)
-        streams_out[s] = {
-            "site": WD.STREAM_META[s]["site"],
-            "silo": WD.STREAM_META[s]["silo"],
-            "planned_kt_2026": WD.STREAM_META[s]["planned_kt_2026"],
-            "ratified_ttl_2026_h": sched_rat[s]["cache_ttl_hours"],
-            "s1_golden": round(float(r1_g[s]), 4),
-            "s1_band": b1,
-            "s1_fam_min": round(float(min(r1_fam[s])), 4),
-            "s1_fam_max": round(float(max(r1_fam[s])), 4),
-            "s1_emp": round(float(r1_rt["direct"][s]), 4),
-            "s1_boot": round(float(r1_rt["rigorous"][s]), 4),
-            "s1_v8": round(float(r1_rt["v8_only"][s]), 4),
-            "s1_pooled_icc": round(float(r1_rt["pooled_icc"][s]), 4),
-            "s1_params": s1_diag[s],
-            "s2_golden": round(float(r2_g[s]), 4),
-            "s2_band": b2,
-            "s2_fam_min": round(float(min(r2_fam[s])), 4),
-            "s2_fam_max": round(float(max(r2_fam[s])), 4),
-            "s2_raw": round(float(r2_rt["direct"][s]), 4),
-            "s2_linear": round(float(r2_rt["rigorous"][s]), 4),
-            "s2_log_linear": round(float(r2_rt["log_linear"][s]), 4),
-            "s2_untruncated": round(float(r2_rt["untruncated"][s]), 4),
-            "s2_nearest_L": round(float(r2_rt["cutoff"][s]), 4),
-            "s2_params": {
-                "lambda_per_1000h": round(float(lam_1k), 4),
-                "mu_log_D": round(float(th2[0]), 4),
-                "sigma_log_D": round(float(math.exp(float(th2[1]))), 4),
-                "nll": round(float(nll2), 3),
-                "observed_spells": int(len(s2_data[s]["W"])),
-                "analyzer_hours": round(float(np.sum(s2_data[s]["win_hrs"])), 1),
-            },
-            "s3_golden": round(float(r3_g[s]), 4),
-            "s3_band": b3,
-            "s3_fam_min": round(float(min(r3_fam[s])), 4),
-            "s3_fam_max": round(float(max(r3_fam[s])), 4),
-            "s3_raw_mean": round(float(r3_rt["direct"][s]), 4),
-            "s3_bulk_ols": round(float(r3_rt["rigorous"][s]), 4),
-            "s3_bulk_plus_rho": round(float(r3_rt["bulk_plus_rho"][s]), 4),
-            "s3_pooled_layers": round(float(r3_rt["pooled_layers"][s]), 4),
-            "s3_params": s3_weights[s],
-            "s3_marginals": s3_diag[s],
-            "comp1_eur_kt": round(float(WD.W1 * r1_g[s]), 4),
-            "comp2_eur_kt": round(float(WD.W2 * r2_g[s]), 4),
-            "comp3_eur_kt": round(float(WD.W3 * r3_g[s]), 4),
-            "composite_E_eur_kt": round(float(e_val), 4),
-            "dial_2026": gold_dials[s],
-            "dial_eur_kt": WD.DIAL_EUR[gold_dials[s]],
-            "nearest_boundary_eur_kt": nearest_line,
-            "boundary_margin_eur_kt": round(float(margin), 4),
-            "cartesian_worst_margin_eur_kt": round(float(per_stream_worst[s]), 4),
+    direct_tot = CORE.burden(r1["direct"], r2["direct"], r3["direct"], r4["direct"])
+    rigorous_tot = CORE.burden(r1["rigorous"], r2["rigorous"], r3["rigorous"], r4["rigorous"])
+    cal_tot = CORE.burden(r1["sym_var"], r2["log_mult"], r3["uncens_ou"], r4["demeaned_nocm"])
+    cut_tot = CORE.burden(r1["linear_dt_logit"], r2["logit_noint"], r3["raw_events"], r4["raw_peak"])
+    hdg_tot = CORE.burden(
+        {ln: 0.45 * g1[ln] + 0.55 * r1["sym_var"][ln] for ln in LINES},
+        {ln: 0.45 * g2[ln] + 0.55 * r2["log_mult"][ln] for ln in LINES},
+        {ln: 0.45 * g3[ln] + 0.55 * r3["ffill_zoh"][ln] for ln in LINES},
+        {ln: 0.45 * g4[ln] + 0.55 * r4["direct"][ln] for ln in LINES},
+    )
+
+    # Weight perturbation stability (+/- 10% on W1, W2, W3, W4)
+    perturbations = []
+    for pname, ws in [
+        ("W1_minus_10pct", (WD.W1 * 0.9, WD.W2, WD.W3, WD.W4)),
+        ("W1_plus_10pct",  (WD.W1 * 1.1, WD.W2, WD.W3, WD.W4)),
+        ("W2_minus_10pct", (WD.W1, WD.W2 * 0.9, WD.W3, WD.W4)),
+        ("W2_plus_10pct",  (WD.W1, WD.W2 * 1.1, WD.W3, WD.W4)),
+        ("W3_minus_10pct", (WD.W1, WD.W2, WD.W3 * 0.9, WD.W4)),
+        ("W3_plus_10pct",  (WD.W1, WD.W2, WD.W3 * 1.1, WD.W4)),
+        ("W4_minus_10pct", (WD.W1, WD.W2, WD.W3, WD.W4 * 0.9)),
+        ("W4_plus_10pct",  (WD.W1, WD.W2, WD.W3, WD.W4 * 1.1)),
+    ]:
+        bt = {ln: round(ws[0] * g1[ln] + ws[1] * g2[ln] + ws[2] * g3[ln] + ws[3] * g4[ln], 4) for ln in LINES}
+        ord_p = sorted(LINES, key=lambda ln: (-bt[ln], ln))
+        perturbations.append({
+            "input": pname,
+            "answer": f"Overhaul {ord_p[0]}",
+            "winner": ord_p[0],
+            "margin_pln_k": round(bt[ord_p[0]] - bt[ord_p[1]], 4),
+        })
+
+    # Per-line summary records
+    line_table = {}
+    for rank_i, ln in enumerate(ordered, start=1):
+        line_table[ln] = {
+            "rank": rank_i,
+            "site": WD.LINE_META[ln]["site"],
+            "glass": WD.LINE_META[ln]["glass"],
+            "chamber": WD.LINE_META[ln]["chamber"],
+            "plan_k_2026": float(WD.PLAN_K[ln]),
+            "M1": round(float(g1[ln]), 4),
+            "M2": round(float(g2[ln]), 4),
+            "M3": round(float(g3[ln]), 4),
+            "M4": round(float(g4[ln]), 4),
+            "C1_pln_k": round(WD.W1 * float(g1[ln]), 4),
+            "C2_pln_k": round(WD.W2 * float(g2[ln]), 4),
+            "C3_pln_k": round(WD.W3 * float(g3[ln]), 4),
+            "C4_pln_k": round(WD.W4 * float(g4[ln]), 4),
+            "B_pln_k": round(float(gold_tot[ln]), 4),
+            "gap_vs_winner_pln_k": round(float(gold_tot[ln] - gold_tot[winner]), 4),
+            "recommendation": "OVERHAUL_2026" if ln == winner else "RETAIN_STANDARD",
         }
 
-    # Falsification summary
-    def _ratio(k1, k2, k3):
-        return round(float((f1_rmse[k1] / f1_rmse["golden"] + f2_rmse[k2] / f2_rmse["golden"] + f3_rmse[k3] / f3_rmse["golden"]) / 3.0), 3)
+    # Composite falsification score
+    def _fscore(e1, e2, e3, e4c):
+        return round(e1 + e2 + 15.0 * e3 + 120.0 * (1.0 - e4c), 4)
 
-    falsification = {
-        "F1_2025_v8_rmse_per_1k": {k: round(float(v), 4) for k, v in f1_rmse.items()},
-        "F2_2025_L4_rmse_per_1kh": {k: round(float(v), 4) for k, v in f2_rmse.items()},
-        "F3_2025_divlayer_rmse_per_1k": {k: round(float(v), 4) for k, v in f3_rmse.items()},
-        "composite_ratios": {
-            "golden": 1.0,
-            "direct": _ratio("direct", "direct", "direct"),
-            "rigorous": _ratio("rigorous", "rigorous", "rigorous"),
-            "one_fact": _ratio("pooled_icc", "untruncated", "pooled_layers"),
-            "over": _ratio("over", "over", "over"),
-        },
-    }
+    fal_gold = _fscore(r1["f1"]["golden_rmse"], r2["f2"]["golden_rmse"], r3["f3"]["golden_wait_rmse"], r4["f4"]["golden_clearance_rate"])
+    fal_dir = _fscore(r1["f1"]["homoskedastic_rmse"], r2["f2"]["no_cross_rmse"], r3["f3"]["ffill_ar1_wait_rmse"], r4["f4"]["alarm_clearance_rate"])
+    fal_rig = _fscore(r1["f1"]["symmetric_var_rmse"], r2["f2"]["log_mult_rmse"], r3["f3"]["uncens_ou_wait_rmse"], r4["f4"]["dem_clearance_rate"])
 
-    dial_groups = {
-        "EUR 30/kt": [s for s in sorted(STREAMS, key=lambda x: -gold_E[x]) if gold_dials[s] == "EUR 30/kt"],
-        "EUR 24/kt": [s for s in sorted(STREAMS, key=lambda x: -gold_E[x]) if gold_dials[s] == "EUR 24/kt"],
-        "EUR 18/kt": [s for s in sorted(STREAMS, key=lambda x: -gold_E[x]) if gold_dials[s] == "EUR 18/kt"],
-        "EUR 12/kt": [s for s in sorted(STREAMS, key=lambda x: -gold_E[x]) if gold_dials[s] == "EUR 12/kt"],
-    }
-
-    s1_graded = ("Feldspar Fines", "Quartz Sand", "Dolomite Gravel")
-    s2_graded = ("Dolomite Gravel", "Apatite Concentrate", "Olivine Grit")
-    s3_graded = ("Talc Powder", "Olivine Grit", "Apatite Concentrate")
-
-    r1_controls = {
-        "assays_unique_lots": cleaning["assays_unique_lots"],
-        "fallback_unique_spells": cleaning["fallback_unique_spells"],
-        "silo_unique_days": cleaning["silo_unique_days"],
-        "kiln_unique_batches": cleaning["kiln_unique_batches"],
-        "schedule_ratified_rows": cleaning["schedule_ratified_rows"],
-    }
-    step1_golden = {s: streams_out[s]["s1_golden"] for s in s1_graded}
-    step2_golden = {s: streams_out[s]["s2_golden"] for s in s2_graded}
-    step3_golden = {s: streams_out[s]["s3_golden"] for s in s3_graded}
-    r5_falsification = {
-        "F1": falsification["F1_2025_v8_rmse_per_1k"]["golden"],
-        "F2": falsification["F2_2025_L4_rmse_per_1kh"]["golden"],
-        "F3": falsification["F3_2025_divlayer_rmse_per_1k"]["golden"],
-    }
+    recommendation_text = (
+        f"Assign KZOP's sole 2026 precision-metrology overhaul slot to {winner} "
+        f"(projected 2026 non-conformance burden {gold_tot[winner]:.2f} PLN k per 1,000 finished blanks, "
+        f"+{margin:.2f} PLN k above runner-up {runner_up} at {gold_tot[runner_up]:.2f} PLN k); "
+        f"retain {', '.join(ordered[1:])} on standard 2026 preventive calibration."
+    )
 
     figures = {
         "task": "task6",
-        "architecture": 16,
+        "architecture": 17,
         "seed": WD.SEED,
         "as_of": WD.AS_OF,
+        "plan_year": WD.PLAN_YEAR,
         "organization": WD.ORG,
-        "spec_name": WD.SPEC_NAME,
-        "weights": {"W1": WD.W1, "W2": WD.W2, "W3": WD.W3},
-        "boundary_lines_eur_kt": WD.LINES,
+        "currency": "PLN",
+        "weights": {"W1": WD.W1, "W2": WD.W2, "W3": WD.W3, "W4": WD.W4},
+        "ceilings": {"C1_biref_nm_cm": WD.C1_BIREF, "C2_crack_um": WD.C2_CRACK, "C3_wave_nm": WD.C3_WAVE, "C3_consec_hrs": 3},
+        "winner": winner,
+        "runner_up": runner_up,
+        "winner_margin_pln_k": margin,
+        "ordered_lines": ordered,
+        "recommendation_text": recommendation_text,
+        "audit": audit,
+        "lines": line_table,
+        "step1": {
+            "golden": {ln: round(float(g1[ln]), 4) for ln in LINES},
+            "bands": bands["M1"],
+            "params": s1_params,
+            "variants": {k: {ln: round(float(r1["variants"][k][ln]), 4) for ln in LINES} for k in v1_keys},
+            "shortcuts": {
+                "direct_homosked_TD": {ln: round(float(r1["direct"][ln]), 4) for ln in LINES},
+                "piecewise_mean_homosked": {ln: round(float(r1["mean_only"][ln]), 4) for ln in LINES},
+                "symmetric_abs_dT_var": {ln: round(float(r1["sym_var"][ln]), 4) for ln in LINES},
+                "within_line_lag": {ln: round(float(r1["within_line"][ln]), 4) for ln in LINES},
+                "linear_dT_logit": {ln: round(float(r1["linear_dt_logit"][ln]), 4) for ln in LINES},
+            },
+            "f1": {k: round(float(v), 4) for k, v in r1["f1"].items()},
+        },
+        "step2": {
+            "golden": {ln: round(float(g2[ln]), 4) for ln in LINES},
+            "bands": bands["M2"],
+            "params": s2_params,
+            "variants": {k: {ln: round(float(r2["variants"][k][ln]), 4) for ln in LINES} for k in v2_keys},
+            "shortcuts": {
+                "no_crossing_smooth": {ln: round(float(r2["direct"][ln]), 4) for ln in LINES},
+                "multiplicative_log_Y": {ln: round(float(r2["log_mult"][ln]), 4) for ln in LINES},
+                "binary_logit_no_int": {ln: round(float(r2["logit_noint"][ln]), 4) for ln in LINES},
+            },
+            "f2": {k: round(float(v), 4) for k, v in r2["f2"].items()},
+        },
+        "step3": {
+            "golden": {ln: round(float(g3[ln]), 4) for ln in LINES},
+            "bands": bands["M3"],
+            "params": s3_params,
+            "variants": {k: {ln: round(float(r3["variants"][k][ln]), 4) for ln in LINES} for k in v3_keys},
+            "shortcuts": {
+                "ffill_zoh_3h": {ln: round(float(r3["ffill_zoh"][ln]), 4) for ln in LINES},
+                "linear_interp_3h": {ln: round(float(r3["lin_interp"][ln]), 4) for ln in LINES},
+                "raw_events_3h": {ln: round(float(r3["raw_events"][ln]), 4) for ln in LINES},
+                "uncensored_ou_mle": {ln: round(float(r3["uncens_ou"][ln]), 4) for ln in LINES},
+                "marginal_ffill_rho1": {ln: round(float(r3["over"][ln]), 4) for ln in LINES},
+            },
+            "f3": {k: round(float(v), 4) for k, v in r3["f3"].items()},
+        },
+        "step4": {
+            "golden": {ln: round(float(g4[ln]), 4) for ln in LINES},
+            "bands": bands["M4"],
+            "params": s4_params,
+            "variants": {k: {ln: round(float(r4["variants"][k][ln]), 4) for ln in LINES} for k in v4_keys},
+            "shortcuts": {
+                "initial_alarm_line": {ln: round(float(r4["direct"][ln]), 4) for ln in LINES},
+                "raw_particle_peak": {ln: round(float(r4["raw_peak"][ln]), 4) for ln in LINES},
+                "demeaned_no_cm": {ln: round(float(r4["demeaned_nocm"][ln]), 4) for ln in LINES},
+                "unstripped_z_onset": {ln: round(float(r4["nocm_z"][ln]), 4) for ln in LINES},
+            },
+            "f4": {
+                **{k: round(float(v), 4) for k, v in r4["f4"].items() if k != "gold_src_accuracy"},
+                "golden_clearance_pct": round(100.0 * float(r4["f4"]["golden_clearance_rate"]), 1),
+                "golden_nonmatch_pct": round(100.0 * float(r4["f4"]["golden_nonmatch_rate"]), 1),
+                "alarm_clearance_pct": round(100.0 * float(r4["f4"]["alarm_clearance_rate"]), 1),
+                "alarm_nonmatch_pct": round(100.0 * float(r4["f4"]["alarm_nonmatch_rate"]), 1),
+                "dem_clearance_pct": round(100.0 * float(r4["f4"]["dem_clearance_rate"]), 1),
+                "dem_nonmatch_pct": round(100.0 * float(r4["f4"]["dem_nonmatch_rate"]), 1),
+            },
+        },
         "reference_constants": {
-            "rate_basis": 1000,
-            "archive_days": WD.N_DAYS,
-            "day_split_train": WD.DAY_SPLIT,
-            "day_split_test": WD.N_DAYS - WD.DAY_SPLIT,
-            "lots_per_stream": int(CORE.N_LOTS_PER_STREAM),
-            "quarry_cores_per_stream": 1800,
-            "commercial_lot_tonnes": 64,
-            "spear_equivalents": int(WD.M_TARGET),
-            "impurity_threshold": WD.C_CRIT,
-            "density_cuts_kg_m3": list(WD.RHO_CUTS),
-            "block_boot_k_barge": 20,
-            "block_boot_k_f1": 3,
+            "per_thousand": 1000,
+            "archive_days": 1096,
+            "active_hours_3yr": 26304,
+            "ticks_2h_3yr": 13152,
+            "comp_max_hours": WD.COMP_MAX,
+            "runs_per_line_2026": 52,
+            "variants_per_step": 12,
+            "variants_total": 48,
+            "z_onset_threshold": 3.5,
+            "weight_perturb_pct": 10,
+            "mc_draws": 120000,
+            "multiseed_ids": [61701, 61702, 61703, 61704, 61705],
         },
-        "dial_groups": dial_groups,
-        "call_summary": _call_str(gold_dials),
-        "r1_controls": r1_controls,
-        "step1_golden": step1_golden,
-        "step2_golden": step2_golden,
-        "step3_golden": step3_golden,
-        "r5_falsification": r5_falsification,
-        "cartesian_check": {
-            "total_crosses": 1728,
+        # Top-level figure tie keys referenced verbatim by generator/effort.json (effort.py _measure_tail)
+        "r1_audit": {
+            "biref_unique": audit["biref_blanks"]["clean"],
+            "crack_unique": audit["crack_runs"]["clean"],
+            "wavefront_unique": audit["wavefront_events"]["clean"],
+            "particle_unique": audit["particle_telemetry"]["clean"],
+            "kiln_ratified": audit["kiln_sched_2026"]["ratified"],
+            "grind_ratified": audit["grind_sched_2026"]["ratified"],
+        },
+        "step1_golden": {ln: round(float(g1[ln]), 4) for ln in LINES},
+        "step2_golden": {ln: round(float(g2[ln]), 4) for ln in LINES},
+        "step3_golden": {ln: round(float(g3[ln]), 4) for ln in LINES},
+        "step4_golden": {ln: round(float(g4[ln]), 4) for ln in LINES},
+        "falsification_suite": {
+            "F1_rmse": round(r1["f1"]["golden_rmse"], 4),
+            "F2_rmse": round(r2["f2"]["golden_rmse"], 4),
+            "F3_wait_rmse": round(r3["f3"]["golden_wait_rmse"], 4),
+            "F4_clear_rate": round(r4["f4"]["golden_clearance_rate"], 4),
+        },
+        "final_call": f"Overhaul {winner}",
+        "falsification": {
+            "golden_composite": fal_gold,
+            "direct_composite": fal_dir,
+            "rigorous_composite": fal_rig,
+            "direct_ratio": round(fal_dir / max(fal_gold, 1e-6), 2),
+            "rigorous_ratio": round(fal_rig / max(fal_gold, 1e-6), 2),
+            "f1_homosked_ratio": round(r1["f1"]["homoskedastic_rmse"] / max(r1["f1"]["golden_rmse"], 1e-6), 1),
+            "f1_sym_ratio": round(r1["f1"]["symmetric_var_rmse"] / max(r1["f1"]["golden_rmse"], 1e-6), 1),
+            "f1_within_ratio": round(r1["f1"]["within_line_rmse"] / max(r1["f1"]["golden_rmse"], 1e-6), 1),
+            "f2_logmult_ratio": round(r2["f2"]["log_mult_rmse"] / max(r2["f2"]["golden_rmse"], 1e-6), 1),
+            "f2_nocross_ratio": round(r2["f2"]["no_cross_rmse"] / max(r2["f2"]["golden_rmse"], 1e-6), 1),
+            "f3_ou_ratio": round(r3["f3"]["uncens_ou_wait_rmse"] / max(r3["f3"]["golden_wait_rmse"], 1e-6), 1),
+            "f3_ffill_ratio": round(r3["f3"]["ffill_ar1_wait_rmse"] / max(r3["f3"]["golden_wait_rmse"], 1e-6), 1),
+        },
+        "cartesian": {
+            "n_combinations": 12 ** 4,
             "flips": cart_flips,
-            "worst_margin_eur_kt": round(float(worst_margin), 4),
-            "worst_stream": worst_stream,
+            "min_margin_pln_k": round(min_cart_margin, 4),
+            "worst_challenger": worst_chal,
         },
-        "cleaning": cleaning,
-        "streams": streams_out,
-        "variants_s1": [
-            {"name": nm, "values": {s: round(float(r1_fam[s][idx]), 4) for s in STREAMS}}
-            for idx, nm in enumerate(S1_VARIANT_NAMES)
-        ],
-        "variants_s2": [
-            {"name": nm, "values": {s: round(float(r2_fam[s][idx]), 4) for s in STREAMS}}
-            for idx, nm in enumerate(S2_VARIANT_NAMES)
-        ],
-        "variants_s3": [
-            {"name": nm, "values": {s: round(float(r3_fam[s][idx]), 4) for s in STREAMS}}
-            for idx, nm in enumerate(S3_VARIANT_NAMES)
-        ],
-        "routes": routes_out,
-        "falsification": falsification,
+        "routes": {
+            "golden": {"winner": winner, "burden": {ln: round(gold_tot[ln], 4) for ln in LINES}},
+            "direct": {"winner": _winner(direct_tot), "burden": {ln: round(direct_tot[ln], 4) for ln in LINES}},
+            "rigorous": {"winner": _winner(rigorous_tot), "burden": {ln: round(rigorous_tot[ln], 4) for ln in LINES}},
+            "calibrated": {"winner": _winner(cal_tot), "burden": {ln: round(cal_tot[ln], 4) for ln in LINES}},
+            "cutoff": {"winner": _winner(cut_tot), "burden": {ln: round(cut_tot[ln], 4) for ln in LINES}},
+            "hedge": {"winner": _winner(hdg_tot), "burden": {ln: round(hdg_tot[ln], 4) for ln in LINES}},
+            "lattice": lattice,
+        },
+        "perturbations": perturbations,
     }
 
-    def _tight(v):
-        return [round(float(v * 0.9985), 4), round(float(v * 1.0015), 4)]
+    # Build effort.json matching .claude/skills/stumping/effort.py exact schema
+    golden_ans = f"Overhaul {winner}"
+    golden_family = []
+    for i in range(12):
+        bt = CORE.burden(r1["variants"][v1_keys[i]], r2["variants"][v2_keys[i]],
+                         r3["variants"][v3_keys[i]], r4["variants"][v4_keys[i]])
+        golden_family.append({"variant": f"aligned_v{i+1:02d}", "answer": f"Overhaul {_winner(bt)}"})
 
-    # Forcing family (36 single-step variants, all filing golden dial vector)
-    forcing_family = []
-    for idx, nm in enumerate(S1_VARIANT_NAMES):
-        ep = {s: WD.W1 * r1_fam[s][idx] + WD.W2 * r2_g[s] + WD.W3 * r3_g[s] for s in STREAMS}
-        dp = {s: CORE.dial_of(ep[s]) for s in STREAMS}
-        forcing_family.append({
-            "name": f"S1_V{idx + 1}: {nm}",
-            "answer": _call_str(dp),
-            "min_margin": round(float(min(min(abs(ep[s] - ln) for ln in WD.LINES) for s in STREAMS)), 3),
-        })
-    for idx, nm in enumerate(S2_VARIANT_NAMES):
-        ep = {s: WD.W1 * r1_g[s] + WD.W2 * r2_fam[s][idx] + WD.W3 * r3_g[s] for s in STREAMS}
-        dp = {s: CORE.dial_of(ep[s]) for s in STREAMS}
-        forcing_family.append({
-            "name": f"S2_V{idx + 1}: {nm}",
-            "answer": _call_str(dp),
-            "min_margin": round(float(min(min(abs(ep[s] - ln) for ln in WD.LINES) for s in STREAMS)), 3),
-        })
-    for idx, nm in enumerate(S3_VARIANT_NAMES):
-        ep = {s: WD.W1 * r1_g[s] + WD.W2 * r2_g[s] + WD.W3 * r3_fam[s][idx] for s in STREAMS}
-        dp = {s: CORE.dial_of(ep[s]) for s in STREAMS}
-        forcing_family.append({
-            "name": f"S3_V{idx + 1}: {nm}",
-            "answer": _call_str(dp),
-            "min_margin": round(float(min(min(abs(ep[s] - ln) for ln in WD.LINES) for s in STREAMS)), 3),
-        })
-
-    forcing_shortcuts = [
-        {"name": rk, "answer": routes_out[rk]["call_summary"]}
-        for rk in (
-            "direct", "rigorous", "calibrated", "cutoff", "generous", "hedge",
-            "drop_S1", "drop_S2", "drop_S3",
-            "one_fact_S1", "one_fact_S2", "one_fact_S3",
-        )
+    # Shortcuts list for forcing
+    shortcuts_list = [
+        {"name": "S1_drop_homoskedastic", "answer": f"Overhaul {lattice['S1']['winner']}"},
+        {"name": "S1_over_symmetric_var", "answer": f"Overhaul {_winner(CORE.burden(r1['over'], g2, g3, g4))}"},
+        {"name": "S2_drop_log_mult", "answer": f"Overhaul {lattice['S2']['winner']}"},
+        {"name": "S2_no_crossing", "answer": f"Overhaul {_winner(CORE.burden(g1, r2['direct'], g3, g4))}"},
+        {"name": "S3_drop_ffill_zoh", "answer": f"Overhaul {lattice['S3']['winner']}"},
+        {"name": "S3_over_marginal_ffill", "answer": f"Overhaul {_winner(CORE.burden(g1, g2, r3['over'], g4))}"},
+        {"name": "S4_drop_initial_alarm", "answer": f"Overhaul {lattice['S4']['winner']}"},
+        {"name": "S4_over_raw_peak", "answer": f"Overhaul {_winner(CORE.burden(g1, g2, g3, r4['over']))}"},
+        {"name": "all_direct", "answer": f"Overhaul {_winner(direct_tot)}"},
+        {"name": "all_rigorous", "answer": f"Overhaul {_winner(rigorous_tot)}"},
     ]
 
-    pert = []
-    for label, scale_idx, mult in [
-        ("W1_minus_10pct", 1, 0.90), ("W1_plus_10pct", 1, 1.10),
-        ("W2_minus_10pct", 2, 0.90), ("W2_plus_10pct", 2, 1.10),
-        ("W3_minus_10pct", 3, 0.90), ("W3_plus_10pct", 3, 1.10),
-    ]:
-        w1p = WD.W1 * (mult if scale_idx == 1 else 1.0)
-        w2p = WD.W2 * (mult if scale_idx == 2 else 1.0)
-        w3p = WD.W3 * (mult if scale_idx == 3 else 1.0)
-        ep = {s: w1p * r1_g[s] + w2p * r2_g[s] + w3p * r3_g[s] for s in STREAMS}
-        dp = {s: CORE.dial_of(ep[s]) for s in STREAMS}
-        pert.append({
-            "input": label,
-            "answer": _call_str(dp),
-            "min_threshold_margin_eur_kt": round(float(min(min(abs(ep[s] - ln) for ln in WD.LINES) for s in STREAMS)), 3),
-        })
+    # Single-stump fixed alone on reflex
+    s1_only = _winner(lattice["S2+S3+S4"]["burden"])
+    s2_only = _winner(lattice["S1+S3+S4"]["burden"])
+    s3_only = _winner(lattice["S1+S2+S4"]["burden"])
+    s4_only = _winner(lattice["S1+S2+S3"]["burden"])
 
     effort = {
         "rubric": "v6",
         "core_prices": {
             "golden": 100.0,
-            "S1": 60.0,
-            "S2": 60.0,
-            "S3": 60.0,
-            "S1+S2": 35.0,
-            "S1+S3": 35.0,
-            "S2+S3": 35.0,
-            "reflex": 10.0,
-            "rigorous": 10.0,
-            "calibrated": 10.0,
-            "cutoff": 10.0,
-            "generous": 10.0,
-            "hedge": 10.0,
+            "S1": 62.0, "S2": 62.0, "S3": 62.0, "S4": 62.0,
+            "S1+S2": 45.0, "S1+S3": 45.0, "S1+S4": 45.0,
+            "S2+S3": 45.0, "S2+S4": 45.0, "S3+S4": 45.0,
+            "reflex": 10.0, "rigorous": 10.0, "calibrated": 19.0,
+            "cutoff": 36.0, "generous": 10.0, "hedge": 25.0,
         },
         "steps": {
-            "step1": {
-                "title": "Commercial 64-tonne barge-lot impurity rejection rates (> 14.0 per 1,000 lots)",
-                "hard": True,
-                "share": 25.0,
-            },
-            "step2": {
-                "title": "Expected 2026 stale-certificate fallback hours (per 1,000 analyzer operating hours)",
-                "hard": True,
-                "share": 25.0,
-            },
-            "step3": {
-                "title": "Expected 2026 silo-chute off-grade discharge rates (per 1,000 kt)",
-                "hard": True,
-                "share": 25.0,
-            },
+            "step1": {"title": "2026 annealing birefringence tail exceedance rates (> 18.0 nm/cm per 1,000 blanks)", "hard": True, "share": 17.5},
+            "step2": {"title": "2026 grinding sub-surface crack exceedance rates (> 12.0 um per 1,000 blanks)", "hard": True, "share": 17.5},
+            "step3": {"title": "2026 sustained 3-hour laser wavefront-RMS exceedance rates (> 43.0 nm per 1,000 operating hours)", "hard": True, "share": 17.5},
+            "step4": {"title": "2026 intrinsic slurry-contamination scratch scrap rates (per 1,000 planned blanks)", "hard": True, "share": 17.5},
         },
         "results": [
             {
                 "id": "R1",
-                "name": "Conformed Jan 2023 - Sep 2025 Pohjola operating archives and ratified 2026 schedule",
+                "name": "Conformed 2023-2025 KZOP optical metrology archive panel and ratified 2026 schedules",
                 "graded_as": "Ungraded (hygiene)",
-                "figure": "r1_controls",
+                "figure": "r1_audit",
                 "depends": [],
-                "independent": "raw operational CSVs and operating_schedule_2026.csv",
-                "golden": r1_controls,
+                "independent": "raw operational CSVs and 2026 schedule CSVs",
+                "golden": {
+                    "biref_unique": audit["biref_blanks"]["clean"],
+                    "crack_unique": audit["crack_runs"]["clean"],
+                    "wavefront_unique": audit["wavefront_events"]["clean"],
+                    "particle_unique": audit["particle_telemetry"]["clean"],
+                    "kiln_ratified": audit["kiln_sched_2026"]["ratified"],
+                    "grind_ratified": audit["grind_sched_2026"]["ratified"],
+                },
                 "bands": {
-                    "assays_unique_lots": _tight(cleaning["assays_unique_lots"]),
-                    "fallback_unique_spells": _tight(cleaning["fallback_unique_spells"]),
-                    "silo_unique_days": _tight(cleaning["silo_unique_days"]),
-                    "kiln_unique_batches": _tight(cleaning["kiln_unique_batches"]),
-                    "schedule_ratified_rows": [6.0, 6.0],
+                    "biref_unique": [audit["biref_blanks"]["clean"] - 20.0, audit["biref_blanks"]["clean"] + 20.0],
+                    "crack_unique": [audit["crack_runs"]["clean"] - 20.0, audit["crack_runs"]["clean"] + 20.0],
+                    "wavefront_unique": [audit["wavefront_events"]["clean"] - 25.0, audit["wavefront_events"]["clean"] + 25.0],
+                    "particle_unique": [audit["particle_telemetry"]["clean"] - 30.0, audit["particle_telemetry"]["clean"] + 30.0],
+                    "kiln_ratified": [312.0, 312.0],
+                    "grind_ratified": [24.0, 24.0],
                 },
                 "passes": {
                     "quick": {
-                        "assays_unique_lots": cleaning["assays_raw_rows"],
-                        "fallback_unique_spells": cleaning["fallback_raw_rows"],
-                        "silo_unique_days": cleaning["silo_raw_rows"],
-                        "kiln_unique_batches": cleaning["kiln_raw_rows"],
-                        "schedule_ratified_rows": cleaning["schedule_raw_rows"],
+                        "biref_unique": audit["biref_blanks"]["raw"],
+                        "crack_unique": audit["crack_runs"]["raw"],
+                        "wavefront_unique": audit["wavefront_events"]["raw"],
+                        "particle_unique": audit["particle_telemetry"]["raw"],
+                        "kiln_ratified": audit["kiln_sched_2026"]["raw"],
+                        "grind_ratified": audit["grind_sched_2026"]["raw"],
                     },
-                    "careful": r1_controls,
-                    "thorough": r1_controls,
+                    "careful": {
+                        "biref_unique": audit["biref_blanks"]["clean"],
+                        "crack_unique": audit["crack_runs"]["clean"],
+                        "wavefront_unique": audit["wavefront_events"]["clean"],
+                        "particle_unique": audit["particle_telemetry"]["clean"],
+                        "kiln_ratified": audit["kiln_sched_2026"]["ratified"],
+                        "grind_ratified": audit["grind_sched_2026"]["ratified"],
+                    },
+                    "thorough": {
+                        "biref_unique": audit["biref_blanks"]["clean"],
+                        "crack_unique": audit["crack_runs"]["clean"],
+                        "wavefront_unique": audit["wavefront_events"]["clean"],
+                        "particle_unique": audit["particle_telemetry"]["clean"],
+                        "kiln_ratified": audit["kiln_sched_2026"]["ratified"],
+                        "grind_ratified": audit["grind_sched_2026"]["ratified"],
+                    },
                 },
             },
             {
                 "id": "R2",
-                "name": "Per-stream expected 2026 true 64-tonne barge-lot impurity rejection rates (> 14.0 per 1,000 lots)",
+                "name": "Per-line 2026 annealing birefringence exceedance rates (> 18.0 nm/cm per 1,000 blanks)",
                 "graded_as": "Step 1 result",
                 "step": "step1",
                 "figure": "step1_golden",
                 "depends": ["R1"],
-                "independent": "lot_impurity_assays_2023_2025.csv and field_sampling_logs_2023_2025.csv",
-                "golden": step1_golden,
-                "bands": {s: streams_out[s]["s1_band"] for s in s1_graded},
-                "precedent": ["L135"],
+                "independent": "annealing_birefringence_blanks_2023_2025.csv, kiln_chamber_run_sequence_2023_2025.csv, kiln_campaign_schedule_2026.csv",
+                "precedent": ["L136", "L139"],
+                "golden": {ln: round(float(g1[ln]), 4) for ln in LINES},
+                "bands": bands["M1"],
                 "passes": {
-                    "quick": {s: streams_out[s]["s1_emp"] for s in s1_graded},
-                    "careful": {s: streams_out[s]["s1_boot"] for s in s1_graded},
-                    "thorough": step1_golden,
+                    "quick": {ln: round(float(r1["direct"][ln]), 4) for ln in LINES},
+                    "careful": {ln: round(float(r1["mean_only"][ln]), 4) for ln in LINES},
+                    "thorough": {ln: round(float(g1[ln]), 4) for ln in LINES},
                 },
             },
             {
                 "id": "R3",
-                "name": "Per-stream expected 2026 stale-certificate fallback hours (per 1,000 analyzer operating hours)",
+                "name": "Per-line 2026 grinding sub-surface crack exceedance rates (> 12.0 um per 1,000 blanks)",
                 "graded_as": "Step 2 result",
                 "step": "step2",
                 "figure": "step2_golden",
                 "depends": ["R1"],
-                "independent": "controller_fallback_spells_2023_2025.csv, controller_cache_config_history_2023_2025.csv, and operating_schedule_2026.csv",
-                "golden": step2_golden,
-                "bands": {s: streams_out[s]["s2_band"] for s in s2_graded},
-                "precedent": ["L39", "L138"],
+                "independent": "grinding_crack_runs_2023_2025.csv, slurry_lot_certificates_2023_2025.csv, grinding_slurry_schedule_2026.csv",
+                "precedent": ["L142"],
+                "golden": {ln: round(float(g2[ln]), 4) for ln in LINES},
+                "bands": bands["M2"],
                 "passes": {
-                    "quick": {s: streams_out[s]["s2_raw"] for s in s2_graded},
-                    "careful": {s: streams_out[s]["s2_linear"] for s in s2_graded},
-                    "thorough": step2_golden,
+                    "quick": {ln: round(float(r2["direct"][ln]), 4) for ln in LINES},
+                    "careful": {ln: round(float(r2["log_mult"][ln]), 4) for ln in LINES},
+                    "thorough": {ln: round(float(g2[ln]), 4) for ln in LINES},
                 },
             },
             {
                 "id": "R4",
-                "name": "Per-stream expected 2026 silo-chute off-grade discharge rates (per 1,000 kt)",
+                "name": "Per-line 2026 sustained 3-hour laser wavefront-RMS exceedance rates (> 43.0 nm per 1,000 operating hours)",
                 "graded_as": "Step 3 result",
                 "step": "step3",
                 "figure": "step3_golden",
                 "depends": ["R1"],
-                "independent": "silo_discharge_quality_2023_2025.csv, kiln_discharge_batches_2023_2025.csv, and quarry_2026_bench_assays.csv",
-                "golden": step3_golden,
-                "bands": {s: streams_out[s]["s3_band"] for s in s3_graded},
-                "precedent": ["L136", "L141"],
+                "independent": "wavefront_historian_events_2023_2025.csv",
+                "precedent": ["L138", "L144"],
+                "golden": {ln: round(float(g3[ln]), 4) for ln in LINES},
+                "bands": bands["M3"],
                 "passes": {
-                    "quick": {s: streams_out[s]["s3_raw_mean"] for s in s3_graded},
-                    "careful": {s: streams_out[s]["s3_bulk_ols"] for s in s3_graded},
-                    "thorough": step3_golden,
+                    "quick": {ln: round(float(r3["raw_events"][ln]), 4) for ln in LINES},
+                    "careful": {ln: round(float(r3["ffill_zoh"][ln]), 4) for ln in LINES},
+                    "thorough": {ln: round(float(g3[ln]), 4) for ln in LINES},
                 },
             },
             {
                 "id": "R5",
-                "name": "Chronological 2023-2024 trained, 2025 held-out validation suite F1-F3",
-                "graded_as": "Ungraded (falsification)",
-                "figure": "r5_falsification",
-                "depends": ["R2", "R3", "R4"],
-                "independent": "observable 2025 archive slices (v=8 grabs, L=4h windows, divergent-layer days)",
-                "golden": r5_falsification,
-                "bands": {
-                    "F1": [12.0, 20.0],
-                    "F2": [9.5, 18.0],
-                    "F3": [13.5, 19.5],
-                },
-                "precedent": ["L136", "L141"],
+                "name": "Per-line 2026 intrinsic slurry-contamination scratch scrap rates (per 1,000 planned blanks)",
+                "graded_as": "Step 4 result",
+                "step": "step4",
+                "figure": "step4_golden",
+                "depends": ["R1"],
+                "independent": "polishing_scratch_episodes_2023_2025.csv, slurry_loop_particle_telemetry_2023_2025.csv, polishing_maintenance_log_2023_2025.csv",
+                "precedent": ["L137"],
+                "golden": {ln: round(float(g4[ln]), 4) for ln in LINES},
+                "bands": bands["M4"],
                 "passes": {
-                    "quick": {
-                        "F1": falsification["F1_2025_v8_rmse_per_1k"]["direct"],
-                        "F2": falsification["F2_2025_L4_rmse_per_1kh"]["direct"],
-                        "F3": falsification["F3_2025_divlayer_rmse_per_1k"]["direct"],
-                    },
-                    "careful": {
-                        "F1": falsification["F1_2025_v8_rmse_per_1k"]["rigorous"],
-                        "F2": falsification["F2_2025_L4_rmse_per_1kh"]["rigorous"],
-                        "F3": falsification["F3_2025_divlayer_rmse_per_1k"]["rigorous"],
-                    },
-                    "thorough": r5_falsification,
+                    "quick": {ln: round(float(r4["raw_peak"][ln]), 4) for ln in LINES},
+                    "careful": {ln: round(float(r4["direct"][ln]), 4) for ln in LINES},
+                    "thorough": {ln: round(float(g4[ln]), 4) for ln in LINES},
                 },
             },
             {
                 "id": "R6",
-                "name": "Final 2026 contractual quality-guarantee surcharge dial call across all six streams",
-                "graded_as": "Recommendation",
-                "figure": "call_summary",
-                "depends": ["R2", "R3", "R4"],
-                "independent": "additive combination of independent R2, R3, R4 against tariff dial boundaries 12/18/24",
-                "golden": _call_str(gold_dials),
-                "bands": _call_str(gold_dials),
-                "precedent": ["L140"],
+                "name": "Chronological 2025 held-out validation suite F1-F4",
+                "graded_as": "Ungraded (falsification)",
+                "figure": "falsification_suite",
+                "depends": ["R2", "R3", "R4", "R5"],
+                "independent": "2023-2024 trained vs 2025 held-out observable slices",
+                "precedent": ["L141"],
+                "golden": {
+                    "F1_rmse": round(r1["f1"]["golden_rmse"], 4),
+                    "F2_rmse": round(r2["f2"]["golden_rmse"], 4),
+                    "F3_wait_rmse": round(r3["f3"]["golden_wait_rmse"], 4),
+                    "F4_clear_rate": round(r4["f4"]["golden_clearance_rate"], 4),
+                },
+                "bands": {
+                    "F1_rmse": [10.0, 22.0],
+                    "F2_rmse": [12.0, 28.0],
+                    "F3_wait_rmse": [0.05, 0.35],
+                    "F4_clear_rate": [0.85, 1.00],
+                },
                 "passes": {
-                    "quick": routes_out["direct"]["call_summary"],
-                    "careful": routes_out["rigorous"]["call_summary"],
-                    "thorough": _call_str(gold_dials),
+                    "quick": {
+                        "F1_rmse": round(r1["f1"]["homoskedastic_rmse"], 4),
+                        "F2_rmse": round(r2["f2"]["no_cross_rmse"], 4),
+                        "F3_wait_rmse": round(r3["f3"]["ffill_ar1_wait_rmse"], 4),
+                        "F4_clear_rate": round(r4["f4"]["alarm_clearance_rate"], 4),
+                    },
+                    "careful": {
+                        "F1_rmse": round(r1["f1"]["symmetric_var_rmse"], 4),
+                        "F2_rmse": round(r2["f2"]["log_mult_rmse"], 4),
+                        "F3_wait_rmse": round(r3["f3"]["uncens_ou_wait_rmse"], 4),
+                        "F4_clear_rate": round(r4["f4"]["alarm_clearance_rate"], 4),
+                    },
+                    "thorough": {
+                        "F1_rmse": round(r1["f1"]["golden_rmse"], 4),
+                        "F2_rmse": round(r2["f2"]["golden_rmse"], 4),
+                        "F3_wait_rmse": round(r3["f3"]["golden_wait_rmse"], 4),
+                        "F4_clear_rate": round(r4["f4"]["golden_clearance_rate"], 4),
+                    },
+                },
+            },
+            {
+                "id": "R7",
+                "name": "Final 2026 single-slot metrology overhaul allocation call (Wroclaw Silica)",
+                "graded_as": "Recommendation",
+                "figure": "final_call",
+                "depends": ["R2", "R3", "R4", "R5"],
+                "independent": "B_g = 0.48 M1 + 0.55 M2 + 0.50 M3 + 0.48 M4 unrounded ranking",
+                "precedent": ["L140", "L146"],
+                "golden": f"Overhaul {winner}",
+                "bands": [f"Overhaul {winner}", f"Overhaul {winner}"],
+                "passes": {
+                    "quick": f"Overhaul {_winner(direct_tot)}",
+                    "careful": f"Overhaul {_winner(rigorous_tot)}",
+                    "thorough": f"Overhaul {winner}",
                 },
             },
         ],
         "hints": [
-            {"hint": "Decompose assay variance across probe_spears via tau_g^2 + sigma_g^2/v", "rescues": ["R2"]},
-            {"hint": "Deconvolve left-truncated analyzer outages past cache_ttl_hours", "rescues": ["R3"]},
-            {"hint": "Recover per-stream vertical density-stratum chute receptor weights from kiln batches", "rescues": ["R4"]},
+            {"hint": "Check whether shared-chamber cool-down temperature drops inflate birefringence variance asymmetrically", "rescues": ["R2"]},
+            {"hint": "Check whether exceeding a slurry batch ductile limit adds brittle crack depth linearly rather than multiplicatively in log space", "rescues": ["R3"]},
+            {"hint": "Check whether the wavefront historian compresses hourly states via a deadband with 24h heartbeats", "rescues": ["R4"]},
+            {"hint": "Check whether slurry contamination propagates from low-background lines before tripping sensitive alarms", "rescues": ["R5"]},
         ],
         "forcing": {
-            "kind": "choice",
-            "golden_answer": _call_str(gold_dials),
-            "golden_family": forcing_family,
-            "shortcuts": forcing_shortcuts,
-            "perturbations": pert,
+            "kind": "rank_n_name_one",
+            "golden_answer": golden_ans,
+            "golden_family": golden_family,
+            "shortcuts": shortcuts_list,
+            "perturbations": perturbations,
         },
         "factorial": {
-            "golden_answer": _call_str(gold_dials),
-            "reflex_route": {"answer": routes_out["rigorous"]["call_summary"]},
+            "golden_answer": golden_ans,
+            "reflex_route": {"answer": f"Overhaul {_winner(rigorous_tot)}"},
             "judgments": [
                 {
-                    "id": "S1",
-                    "kind": "stump",
-                    "step": "step1",
-                    "name": "multi-spear probe variance-component barge-lot support deconvolution",
-                    "precedent": ["L135"],
-                    "dropped": {"answer": routes_out["drop_S1"]["call_summary"], "results_moved": ["R2"]},
-                    "alone": {"answer": routes_out["fix_S1"]["call_summary"], "results_rescued": ["R2"]},
+                    "id": "S1", "kind": "stump", "step": "step1",
+                    "name": "shared-kiln-chamber zero-mean-shift asymmetric quench variance explosion",
+                    "precedent": ["L136", "L139"],
+                    "dropped": {"answer": f"Overhaul {lattice['S1']['winner']}", "results_moved": ["R2"]},
+                    "alone": {"answer": f"Overhaul {s1_only}", "results_rescued": ["R2"]},
                 },
                 {
-                    "id": "S2",
-                    "kind": "stump",
-                    "step": "step2",
-                    "name": "left-truncated cache-TTL analyzer outage renewal deconvolution",
-                    "precedent": ["L39", "L138"],
-                    "dropped": {"answer": routes_out["drop_S2"]["call_summary"], "results_moved": ["R3"]},
-                    "alone": {"answer": routes_out["fix_S2"]["call_summary"], "results_rescued": ["R3"]},
+                    "id": "S2", "kind": "stump", "step": "step2",
+                    "name": "ductile-to-brittle slurry crossing additive crack convolution vs log-scale regression",
+                    "precedent": ["L142"],
+                    "dropped": {"answer": f"Overhaul {lattice['S2']['winner']}", "results_moved": ["R3"]},
+                    "alone": {"answer": f"Overhaul {s2_only}", "results_rescued": ["R3"]},
                 },
                 {
-                    "id": "S3",
-                    "kind": "stump",
-                    "step": "step3",
-                    "name": "stratified vertical-silo density-layer receptor mixing under marginal-invariant 2026 reversal",
-                    "precedent": ["L136", "L141"],
-                    "dropped": {"answer": routes_out["drop_S3"]["call_summary"], "results_moved": ["R4"]},
-                    "alone": {"answer": routes_out["fix_S3"]["call_summary"], "results_rescued": ["R4"]},
+                    "id": "S3", "kind": "stump", "step": "step3",
+                    "name": "CompMax-24h deadband historian censored-Markov AR(1) 3-hour sustained wavefront inversion",
+                    "precedent": ["L138", "L144"],
+                    "dropped": {"answer": f"Overhaul {lattice['S3']['winner']}", "results_moved": ["R4"]},
+                    "alone": {"answer": f"Overhaul {s3_only}", "results_rescued": ["R4"]},
                 },
                 {
-                    "id": "R1",
-                    "kind": "reflex",
-                    "name": "primary-key deduplication, Finnish date normalization, and RATIFIED 2026 schedule filtering",
+                    "id": "S4", "kind": "stump", "step": "step4",
+                    "name": "shared slurry-loop common-mode-stripped quiet-floor z-score onset attribution",
+                    "precedent": ["L137"],
+                    "dropped": {"answer": f"Overhaul {lattice['S4']['winner']}", "results_moved": ["R5"]},
+                    "alone": {"answer": f"Overhaul {s4_only}", "results_rescued": ["R5"]},
+                },
+                {
+                    "id": "R1", "kind": "reflex",
+                    "name": "primary-key deduplication, Polish/ISO date normalization, and RATIFIED 2026 schedule filtering",
                     "precedent": ["R01", "R06"],
                 },
             ],
         },
     }
-
     return figures, effort
 
 
 def main():
-    figures, effort = compute_all(TARGET_DIR)
+    figs, eff = compute_all(TARGET_DIR)
     fig_path = os.path.join(HERE, "figures.json")
     eff_path = os.path.join(HERE, "effort.json")
-    for p, obj in ((fig_path, figures), (eff_path, effort)):
-        txt = json.dumps(obj, indent=2) + "\n"
-        assert "\u2014" not in txt and "\u2013" not in txt
-        with open(p, "w", encoding="utf-8") as fh:
-            fh.write(txt)
-        print(f"Wrote {p} ({len(txt):,} bytes)")
-    print("Golden call:", figures["call_summary"])
-    print("Cartesian:", figures["cartesian_check"])
-    for s in STREAMS:
-        r = figures["streams"][s]
-        print(
-            f"  {s:20s}: R1={r['s1_golden']:6.2f}  R2={r['s2_golden']:6.2f}  R3={r['s3_golden']:6.2f}"
-            f"  E={r['composite_E_eur_kt']:6.2f} -> {r['dial_2026']} (margin {r['boundary_margin_eur_kt']:.2f}, cart {r['cartesian_worst_margin_eur_kt']:.2f})"
-        )
+    with open(fig_path, "w", encoding="utf-8") as fh:
+        json.dump(figs, fh, indent=2)
+    with open(eff_path, "w", encoding="utf-8") as fh:
+        json.dump(eff, fh, indent=2)
+    print(f"Wrote {fig_path} and {eff_path}")
+    print(f"Winner: {figs['winner']} ({figs['lines'][figs['winner']]['B_pln_k']:.2f} PLN k) "
+          f"vs Runner-Up: {figs['runner_up']} ({figs['lines'][figs['runner_up']]['B_pln_k']:.2f} PLN k), "
+          f"Margin: +{figs['winner_margin_pln_k']:.2f} PLN k, Cartesian flips: {figs['cartesian']['flips']}/{figs['cartesian']['n_combinations']}")
 
 
 if __name__ == "__main__":

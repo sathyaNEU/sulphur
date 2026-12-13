@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""task6/generator/docs.py (Architecture 16): Governing narrative documents for
-Pohjola Massatutkimus Oy (Tampere and Turku, Finland; EUR; 2026 quality-guarantee surcharge dials):
-  1. pohjola_2026_tariff_specification.pdf (2-page governing specification via officepdf.py / LibreOffice Writer)
-  2. tampere_operations_committee_note_oct2025.docx (committee note via postprocess.normalize_docx)
+"""task6/generator/docs.py (Architecture 17): Narrative governing documents for
+Krakowskie Zaklady Optyki Precyzyjnej S.A. (KZOP, Krakow, Poland, PLN):
+  1. kzop_2026_overhaul_notice.pdf (2-page notice via officepdf.build / LibreOffice Writer)
+  2. krakow_metrology_review_minutes_dec2025.docx (review minutes via postprocess.normalize_docx)
 
-Pins every WHAT definition and factual operational provenance condition cleanly with ZERO
-statistical method words, ZERO modeling hints, and ZERO em/en dashes.
+Pins every literal WHAT definition and schedule provenance rule cleanly with ZERO
+statistical method words, ZERO mechanism hints, and ZERO em/en dashes.
 """
 import os
 import sys
@@ -34,187 +34,176 @@ F = WD.FILES
 ORG = WD.ORG
 PEOPLE = WD.PEOPLE
 
-# Exact literal WHAT definitions and factual operational provenance (zero statistical methods or hints)
 LITERAL = {
     "scope": (
-        "This specification governs the 2026 contractual quality-guarantee surcharge dial setting "
-        "across Pohjola Massatutkimus Oy's six processed bulk mineral streams shipped through "
-        "Tampere Works and Turku Terminal: Quartz Sand, Feldspar Fines, Dolomite Gravel, "
-        "Olivine Grit, Talc Powder, and Apatite Concentrate."
+        "This notice sets the evaluation basis for allocating Krakowskie Zaklady Optyki "
+        "Precyzyjnej S.A. (KZOP) single 2026 precision-metrology overhaul slot across the "
+        "company's six optical-glass production lines: Krakow Crown, Tarnow Flint, Wroclaw "
+        "Silica, Gdansk Fluorite, Poznan Barium, and Lublin Zinc."
     ),
     "hygiene": (
-        "Historical quality, analyzer, and kiln production archives close on 30 September 2025 "
-        "(1,004 calendar days from 1 January 2023 through 30 September 2025). Routine batch-export "
-        "duplicate rows in laboratory assay, field sampling, controller fallback, silo discharge, "
-        "and kiln batch logs are removed once on primary identifiers (lot_id, spell_id, "
-        "discharge_day_id, and batch_id) after trimming text whitespace and normalizing date "
-        "strings. All 2026 operating settings use exclusively the RATIFIED (2025-10-14) rows in "
-        "operating_schedule_2026.csv and exclude superseded PRELIMINARY (2025-08-29) rows."
+        "All historical metrology archives close at 2025-12-31 23:59 UTC covering the three "
+        "calendar years 2023-01-01 through 2025-12-31 (1,096 days). Prior to estimation, trim "
+        "surrounding text whitespace, standardize mixed DD.MM.YYYY and YYYY-MM-DD dates, and "
+        "remove exact duplicate primary record identifiers once across all annealing, grinding, "
+        "wavefront, scratch-episode, and slurry-telemetry logs. Forward 2026 schedules must use "
+        "strictly the ratified 2026 schedule rows dated 2025-12-12; superseded preliminary rows "
+        "from October 2025 are excluded from the governing calculation."
     ),
-    "dials": (
-        "Each mineral stream is assigned independently to one of four contractual 2026 "
-        "quality-guarantee surcharge dial levels (EUR 12/kt, EUR 18/kt, EUR 24/kt, or EUR 30/kt) "
-        "on its unrounded expected 2026 composite exposure E_g (EUR per kilotonne shipped): "
-        "streams strictly below EUR 12.0/kt receive EUR 12/kt; streams at least EUR 12.0/kt and "
-        "strictly below EUR 18.0/kt receive EUR 18/kt; streams at least EUR 18.0/kt and strictly "
-        "below EUR 24.0/kt receive EUR 24/kt; and streams at or above EUR 24.0/kt receive EUR 30/kt."
+    "m1": (
+        "M1 (Annealing Birefringence Exceedance Rate): Expected 2026 rejected blanks per 1,000 "
+        "finished blanks whose residual optical stress birefringence strictly exceeds 18.0 nm/cm "
+        "under the ratified 2026 kiln campaign schedule across the three shared annealing chambers "
+        "(Kiln A, Kiln B, Kiln C), evaluated across each line's 52 ratified 2026 annealing runs."
     ),
-    "step1": (
-        "Commercial Barge-Lot Impurity Rejection Rate (R1, per 1,000 commercial 64-tonne barge "
-        "lots) measures each stream's expected number of shipped 64-tonne barge lots per 1,000 "
-        "whose true underlying barge-lot impurity index strictly exceeds 14.0. In routine loading "
-        "operations, lot_impurity_assays_2023_2025.csv records one homogenized laboratory sample-jar "
-        "assay per shipped barge lot; field crews extract standard 2-kg sampling spears into each "
-        "jar and log shift sampling details in field_sampling_logs_2023_2025.csv. Contractual customer "
-        "rejection applies to the true 64-tonne barge-lot grade (32,000 standard 2-kg spear "
-        "equivalents) exceeding 14.0 rather than to an individual sample-jar laboratory reading."
+    "m2": (
+        "M2 (Grinding Sub-Surface Crack Exceedance Rate): Expected 2026 rejected blanks per 1,000 "
+        "finished blanks whose sub-surface micro-crack depth strictly exceeds 12.0 um under the "
+        "ratified 2026 quarterly grinding and slurry-lot allocation schedule (equal-weighted across "
+        "each line's four ratified 2026 quarterly operating allocations)."
     ),
-    "step2": (
-        "Expected 2026 Stale-Certificate Fallback Hours (R2, hours per 1,000 analyzer operating "
-        "hours) measures each stream's expected 2026 stale-certificate fallback hours per 1,000 "
-        "active inline analyzer operating hours under the ratified 2026 cache_ttl_hours parameter "
-        "in operating_schedule_2026.csv. Each mineral stream runs four parallel inline analyzers "
-        "continuously across all operating hours. During any upstream analyzer outage, the plant "
-        "blending controller continues serving the last valid quality certificate for the active "
-        "cache_ttl_hours duration logged in controller_cache_config_history_2023_2025.csv; only "
-        "outage duration strictly past that cache validity timer places the controller into "
-        "stale-certificate fallback recorded in controller_fallback_spells_2023_2025.csv."
+    "m3": (
+        "M3 (Sustained Laser Wavefront-RMS Exceedance Rate): Expected 2026 active operating hours "
+        "per 1,000 active operating hours in which true hourly laser wavefront-RMS strictly exceeds "
+        "43.0 nm across three consecutive active operating hours (that is, three successive hourly "
+        "states all strictly above 43.0 nm)."
     ),
-    "step3": (
-        "Expected 2026 Silo-Chute Off-Grade Discharge Rate (R3, per 1,000 kilotonnes) measures "
-        "each stream's expected full-year 2026 daily off-grade discharge rate per 1,000 kt at its "
-        "silo discharge chute under the 2026 quarry bench feed profile in quarry_2026_bench_assays.csv. "
-        "Historical daily chute discharge rates and daily bulk feed averages appear in "
-        "silo_discharge_quality_2023_2025.csv, while individual kiln discharge batches feeding "
-        "each storage silo are logged in kiln_discharge_batches_2023_2025.csv. Expected 2026 "
-        "rates are evaluated on an annualized full-year basis."
+    "m4": (
+        "M4 (Slurry-Loop Contamination Scratch Scrap Rate): Expected 2026 scrapped blanks per "
+        "1,000 planned 2026 finished blanks of line g arising from slurry-contamination scratch "
+        "episodes originating at line g (inclusive of all blanks scrapped across affected lines "
+        "on the shared recirculating polishing loop during those episodes), normalized by each "
+        "line's annual ratified 2026 planned blank volume (in thousands of blanks, summed across "
+        "the four ratified 2026 quarters)."
     ),
-    "formula": (
-        "Each stream's expected 2026 composite quality-guarantee exposure E_g (EUR per kilotonne) "
-        "is the additive sum of the three disjoint quality streams: "
-        "E_g = 0.042 * R1_g + 0.055 * R2_g + 0.055 * R3_g. "
-        "The tariff weights reflect Pohjola Massatutkimus Oy's 2026 contract claim schedule: "
-        "(a) EUR 0.042/kt per 1-per-1,000 commercial barge-lot impurity rejection point; "
-        "(b) EUR 0.055/kt per expected stale-certificate fallback hour per 1,000 analyzer hours; "
-        "and (c) EUR 0.055/kt per expected chute off-grade discharge unit per 1,000 kt. "
-        "External rail freight tariffs and plant electricity or coastal bunker logs are separate "
-        "logistics records excluded from quality-guarantee surcharge exposure."
+    "combine": (
+        "Each line's projected 2026 composite non-conformance burden B_g (in PLN thousands per "
+        "1,000 finished blanks) combines the four quality components at KZOP's standard rework "
+        "and scrap unit costs: B_g = 0.48 * M1_g + 0.55 * M2_g + 0.50 * M3_g + 0.48 * M4_g. "
+        "The single production line with the highest unrounded B_g receives the 2026 metrology "
+        "overhaul slot. No electricity tariff, cullet recycling credit, or polishing-pad stockroom "
+        "ledger enters B_g."
     ),
-    "verification": (
-        "All 2026 distribution forecasts shall be estimated from the closed January 2023 through "
-        "September 2025 operating archives, checked chronologically by fitting on 2023 to 2024 "
-        "records and evaluating against observable 2025 actuals across all three quality streams, "
-        "and reported with sensitivity across reasonable specification choices."
+    "validation": (
+        "To confirm specification accuracy across all four defect streams, each fitted model must "
+        "be checked chronologically out-of-sample by fitting on 2023-2024 records and assessing "
+        "predictive accuracy on observable 2025 operational outcomes. Among competing specifications "
+        "for any stream, prefer the specification achieving materially tighter 2025 out-of-sample "
+        "accuracy across the relevant operational regimes. Deliver an Excel workbook for engineering "
+        "audit alongside a short executive slide deck presenting the single overhaul call upfront."
     ),
 }
 
 
-def _styles():
-    ss = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.9, leading=12.1, spaceAfter=4.2)
-    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=12.4, leading=15.2, spaceAfter=3.2)
-    h2 = ParagraphStyle(
-        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.8, leading=12.5,
-        spaceBefore=6.5, spaceAfter=2.4, keepWithNext=1,
-    )
-    meta = ParagraphStyle("meta", parent=ss["Normal"], fontName="Helvetica", fontSize=8.2, leading=10.6, spaceAfter=2.2)
-    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.1, leading=10.0)
-    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.1, leading=10.0)
-    return body, h1, h2, meta, cell, hdr
+def write_spec_pdf(out_dir):
+    """Build 2-page governing notice PDF via LibreOffice Writer (officepdf.build)."""
+    path = os.path.join(out_dir, F["notice_pdf"])
+    base = getSampleStyleSheet()
+    navy = colors.HexColor("#1B365D")
+    slate = colors.HexColor("#334155")
+    pale = colors.HexColor("#EDF2F7")
+    line_c = colors.HexColor("#CBD5E1")
 
+    st_title = ParagraphStyle("T", parent=base["Title"], fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=navy, spaceAfter=4)
+    st_sub = ParagraphStyle("S", parent=base["Normal"], fontName="Helvetica", fontSize=9.5, leading=13, textColor=slate, spaceAfter=8)
+    st_h = ParagraphStyle("H", parent=base["Heading2"], fontName="Helvetica-Bold", fontSize=11, leading=14, textColor=navy, spaceBefore=8, spaceAfter=3)
+    st_b = ParagraphStyle("B", parent=base["Normal"], fontName="Helvetica", fontSize=9.5, leading=13, textColor=colors.HexColor("#0F172A"), spaceAfter=5)
+    st_tbl = ParagraphStyle("TB", parent=base["Normal"], fontName="Helvetica", fontSize=8.5, leading=11, textColor=colors.HexColor("#0F172A"))
+    st_th = ParagraphStyle("TH", parent=base["Normal"], fontName="Helvetica-Bold", fontSize=8.5, leading=11, textColor=colors.white)
 
-def _grid(rows, widths, cell, hdr):
-    styled = [[Paragraph(str(c), hdr if i == 0 else cell) for c in r] for i, r in enumerate(rows)]
-    t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
-    t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E7EFF4")),
-        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#6D8196")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 2.4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.4),
-        ("LEFTPADDING", (0, 0), (-1, -1), 4),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-    ]))
-    return t
-
-
-def write_spec_pdf(target_dir):
-    body, h1, h2, meta, cell, hdr = _styles()
     story = [
-        Paragraph("POHJOLA MASSATUTKIMUS OY  |  TAMPERE & TURKU, FINLAND", meta),
-        Paragraph("Pohjola 2026 Bulk-Mineral Quality Tariff Specification", h1),
-        Paragraph("Contractual Quality-Guarantee Surcharge Dial Schedule Across Six Mineral Streams", meta),
-        Paragraph(
-            f"Specification Owner: {PEOPLE['qa_head']}, Head of Quality Assurance  |  "
-            "Contract Year: 2026 (1 January to 31 December 2026)  |  Issue Date: 15 October 2025",
-            meta,
-        ),
-        Spacer(1, 4.5),
-        Paragraph("1. Scope, Archive Conformance, and Surcharge Dial Levels", h2),
-        Paragraph("1.1 Mineral Stream Scope. " + LITERAL["scope"], body),
-        Paragraph("1.2 Archive Close and Record Conformance. " + LITERAL["hygiene"], body),
-        Paragraph("1.3 Surcharge Dial Levels. " + LITERAL["dials"], body),
-        Spacer(1, 2.5),
-        _grid(
-            [
-                ["2026 Surcharge Dial", "Unrounded Composite Exposure E_g (EUR / kt)", "Contract Billing Band"],
-                ["EUR 12/kt", "E_g strictly below EUR 12.0/kt", "Base assurance tier"],
-                ["EUR 18/kt", "EUR 12.0/kt <= E_g < EUR 18.0/kt", "Standard surcharge tier"],
-                ["EUR 24/kt", "EUR 18.0/kt <= E_g < EUR 24.0/kt", "Elevated surcharge tier"],
-                ["EUR 30/kt", "E_g at or above EUR 24.0/kt", "Maximum surcharge tier"],
-            ],
-            [36, 82, 54],
-            cell,
-            hdr,
-        ),
-        Spacer(1, 4.5),
-        Paragraph("2. Quality Distribution Definitions and Tariff Weights", h2),
-        Paragraph("2.1 " + LITERAL["step1"], body),
-        Paragraph("2.2 " + LITERAL["step2"], body),
-        PageBreak(),
-        Paragraph("2.3 " + LITERAL["step3"], body),
-        Paragraph("2.4 Composite Exposure Formula. " + LITERAL["formula"], body),
-        Spacer(1, 2.5),
-        _grid(
-            [
-                ["Quality Exposure Component", "2026 Unit Basis", "Tariff Weight"],
-                ["Commercial Barge-Lot Impurity Rejection (R1)", "True 64t barge lots > 14.0 per 1,000 lots", "0.042 x R1_g (EUR/kt)"],
-                ["Stale-Certificate Fallback Hours (R2)", "Expected fallback hrs per 1,000 analyzer operating hrs", "0.055 x R2_g (EUR/kt)"],
-                ["Silo-Chute Off-Grade Discharge Rate (R3)", "Expected full-year off-grade units per 1,000 kt", "0.055 x R3_g (EUR/kt)"],
-            ],
-            [58, 72, 42],
-            cell,
-            hdr,
-        ),
-        Spacer(1, 4.5),
-        Paragraph("3. Historical Verification and Submission Package", h2),
-        Paragraph("3.1 Chronological 2025 Checks. " + LITERAL["verification"], body),
-        Paragraph(
-            "3.2 Required Deliverables. Submit: (i) a machine-readable JSON file for the commercial "
-            "billing engine carrying each mineral stream's final 2026 surcharge dial, unrounded "
-            "composite exposure E_g, component 2026 rate forecasts (R1, R2, R3), and 2025 check "
-            "summary; and (ii) a formula-linked Excel workbook for committee review carrying the "
-            "surcharge dial summary, archive reconciliation counts, fitted per-stream distribution "
-            "models, 2025 chronological comparisons, and specification sensitivity tables.",
-            body,
-        ),
+        Paragraph("KRAKOWSKIE ZAKLADY OPTYKI PRECYZYJNEJ S.A.", st_title),
+        Paragraph("2026 Precision-Metrology Overhaul Evaluation Notice  |  Document Ref. KZOP/QM/2025-12  |  Effective 15 December 2025", st_sub),
+        Paragraph("1. Scope, Production Lines, and Archive Conformance", st_h),
+        Paragraph("1.1 Scope. " + LITERAL["scope"], st_b),
+        Paragraph("1.2 Archive Close and Record Conformance. " + LITERAL["hygiene"], st_b),
     ]
-    _, author, created, modified = WD.PDF_STAMP
-    out_path = os.path.join(target_dir, F["spec_pdf"])
+
+    # Table of 6 optical-glass production lines & shared kiln chambers
+    t_lines = [
+        [Paragraph(h, st_th) for h in ["Production Line", "Plant Site", "Glass Family", "Annealing Chamber", "2026 Planned Volume (k blanks)"]],
+    ]
+    for ln in WD.LINES:
+        m = WD.LINE_META[ln]
+        t_lines.append([
+            Paragraph(ln, st_tbl),
+            Paragraph(m["site"], st_tbl),
+            Paragraph(m["glass"], st_tbl),
+            Paragraph(m["chamber"], st_tbl),
+            Paragraph(f"{WD.PLAN_K[ln]:.2f}", st_tbl),
+        ])
+    tbl1 = Table(t_lines, colWidths=[115, 95, 130, 80, 95])
+    tbl1.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), navy),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, pale]),
+        ("GRID", (0, 0), (-1, -1), 0.4, line_c),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    story.extend([
+        Spacer(1, 3),
+        tbl1,
+        Spacer(1, 6),
+        Paragraph("2. Contractual 2026 Quality-Loss Component Definitions", st_h),
+        Paragraph("2.1 " + LITERAL["m1"], st_b),
+        Paragraph("2.2 " + LITERAL["m2"], st_b),
+        PageBreak(),
+        Paragraph("2.3 " + LITERAL["m3"], st_b),
+        Paragraph("2.4 " + LITERAL["m4"], st_b),
+        Paragraph("3. Composite Non-Conformance Burden and Overhaul Allocation", st_h),
+        Paragraph("3.1 Burden Formula and Single-Slot Selection Rule. " + LITERAL["combine"], st_b),
+    ])
+
+    t_weights = [
+        [Paragraph(h, st_th) for h in ["Component", "Measured Non-Conformance Event", "Specification Ceiling", "Unit Weight (PLN k / 1,000)"]],
+        [Paragraph("M1", st_tbl), Paragraph("Annealing stress birefringence reject blanks per 1,000 finished blanks", st_tbl), Paragraph("Strictly > 18.0 nm/cm", st_tbl), Paragraph("0.48", st_tbl)],
+        [Paragraph("M2", st_tbl), Paragraph("Grinding sub-surface crack reject blanks per 1,000 finished blanks", st_tbl), Paragraph("Strictly > 12.0 um", st_tbl), Paragraph("0.55", st_tbl)],
+        [Paragraph("M3", st_tbl), Paragraph("Sustained 3-consecutive-hour laser wavefront exceedance hours per 1,000 active hrs", st_tbl), Paragraph("Strictly > 43.0 nm (3 hrs)", st_tbl), Paragraph("0.50", st_tbl)],
+        [Paragraph("M4", st_tbl), Paragraph("Line-originated slurry-contamination scratch scrap per 1,000 planned blanks", st_tbl), Paragraph("Episode-originated scrap", st_tbl), Paragraph("0.48", st_tbl)],
+    ]
+    tbl2 = Table(t_weights, colWidths=[60, 225, 125, 105])
+    tbl2.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), navy),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, pale]),
+        ("GRID", (0, 0), (-1, -1), 0.4, line_c),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    story.extend([
+        Spacer(1, 3),
+        tbl2,
+        Spacer(1, 6),
+        Paragraph("3.2 Chronological 2025 Accuracy Checks and Deliverables. " + LITERAL["validation"], st_b),
+        Spacer(1, 8),
+        Paragraph(
+            f"Issued by: {PEOPLE['director']} (Director of Industrial Metrology) and {PEOPLE['metrology_lead']} "
+            f"(Lead Quality Statistician), {ORG}, Krakow, Poland.",
+            st_sub,
+        ),
+    ])
+
+    import datetime as _dt
     O.build(
-        out_path,
+        path,
         story,
-        title="Pohjola 2026 Bulk-Mineral Quality Tariff Specification",
-        author=author,
-        subject="2026 Bulk-Mineral Quality-Guarantee Surcharge Dial Specification",
-        footer="Pohjola 2026 Bulk-Mineral Quality Tariff Specification | Pohjola Massatutkimus Oy",
-        created=created,
-        modified=modified,
+        title="KZOP 2026 Precision-Metrology Overhaul Evaluation Notice",
+        author=PEOPLE["director"],
+        subject="2026 Optical-Glass Line Overhaul Allocation Specification",
+        footer=f"{ORG}  |  KZOP/QM/2025-12  |  2026 Overhaul Evaluation Notice",
+        created=_dt.datetime(2025, 12, 15, 13, 10, 0, tzinfo=_dt.timezone.utc),
+        modified=_dt.datetime(2025, 12, 15, 13, 22, 18, tzinfo=_dt.timezone.utc),
+        margin_mm=17,
+        top_mm=16,
+        bottom_mm=16,
     )
-    return out_path
+    return path
 
 
-def write_memo_docx(target_dir):
+def write_memo_docx(out_dir):
+    """Build executive metrology review minutes DOCX via python-docx + postprocess.normalize_docx."""
+    path = os.path.join(out_dir, F["memo_docx"])
     doc = Document()
     for sec in doc.sections:
         sec.top_margin = Mm(20)
@@ -226,82 +215,69 @@ def write_memo_docx(target_dir):
     style.font.name = "Calibri"
     style.font.size = Pt(10.5)
 
-    p = doc.add_paragraph()
-    r = p.add_run("POHJOLA MASSATUTKIMUS OY")
-    r.bold = True
-    r.font.size = Pt(12)
+    p0 = doc.add_paragraph()
+    r0 = p0.add_run(f"{ORG} - EXECUTIVE METROLOGY REVIEW MINUTES")
+    r0.bold = True
+    r0.font.size = Pt(13)
 
-    p = doc.add_paragraph()
-    r = p.add_run("Tampere Operations & Quality Assurance Committee Note (October 2025)")
-    r.bold = True
-    r.font.size = Pt(13)
+    meta_lines = [
+        "Meeting Date: 18 December 2025 (Krakow-Czyzyny Conference Room B)",
+        f"Chair: {PEOPLE['director']} (Director of Industrial Metrology)",
+        f"Attendees: {PEOPLE['metrology_lead']} (Quality Engineering), {PEOPLE['furnace_lead']} (Annealing Kilns), "
+        f"{PEOPLE['grinding_lead']} (Optical Grinding), {PEOPLE['slurry_lead']} (Polishing Loop Operations)",
+        "Reference: 2026 Single-Slot Metrology Overhaul Readiness and Archive Freeze",
+    ]
+    for ml in meta_lines:
+        p = doc.add_paragraph(ml)
+        p.paragraph_format.space_after = Pt(2)
 
+    doc.add_heading("1. Ratification of 2026 Production Schedules", level=2)
     doc.add_paragraph(
-        f"Meeting Date: 14 October 2025  |  Issued: 16 October 2025  |  Location: Tampere Works\n"
-        f"Chair: {PEOPLE['ops_chair']} (Operations Committee Chair)\n"
-        f"Quality Lead: {PEOPLE['qa_head']} (Head of Quality Assurance)\n"
-        f"Attendees: {PEOPLE['plant_eng']} (Plant & Silo Engineering), {PEOPLE['lab_lead']} (Laboratory Operations), "
-        f"{PEOPLE['control_eng']} (Process Controls), {PEOPLE['stat_lead']} (Industrial Statistics), "
-        f"{PEOPLE['finance']} (Commercial Finance)"
+        "The operating board formally ratified the 2026 kiln campaign sequence and quarterly grinding slurry "
+        "allocations on 12 December 2025. Both scheduling CSV exports retain October 2025 PRELIMINARY rows "
+        "for audit traceability; all 2026 overhaul burden evaluations must filter strictly to RATIFIED "
+        "(2025-12-12) records. Annual planned 2026 production volumes are fixed at 2.60k blanks for Krakow Crown, "
+        "3.20k for Tarnow Flint, 4.20k for Wroclaw Silica, 2.45k for Gdansk Fluorite, 2.40k for Poznan Barium, "
+        "and 4.20k for Lublin Zinc."
     )
 
-    sections = [
-        (
-            "1. Ratification of the 2026 Operating Schedule",
-            f"{PEOPLE['ops_chair']} confirmed that the Operations Committee ratified the final 2026 "
-            "stream operating schedule on 14 October 2025 (recorded as revision_status = RATIFIED "
-            "in operating_schedule_2026.csv). The earlier August working schedule (PRELIMINARY, "
-            "2025-08-29) is superseded and excluded from all 2026 customer tariff calculations."
-        ),
-        (
-            "2. Laboratory Sampling, Inline Analyzer Timers, and 2026 Quarry Benches",
-            f"{PEOPLE['lab_lead']} noted that Tampere and Turku loading crews submit one composite "
-            "laboratory jar per 64-tonne barge lot to lot_impurity_assays_2023_2025.csv, while "
-            "field sampling logs (field_sampling_logs_2023_2025.csv) retain local Finnish "
-            "DD.MM.YYYY date strings on roughly a quarter of shift uploads. "
-            f"{PEOPLE['control_eng']} confirmed that all six mineral streams run four parallel "
-            "inline analyzers continuously and that historical controller firmware and cache "
-            "validity settings are logged in controller_cache_config_history_2023_2025.csv. "
-            f"{PEOPLE['plant_eng']} reported that 2026 quarry bench exploration core assays have "
-            "been finalized in quarry_2026_bench_assays.csv ahead of the January cutover."
-        ),
-        (
-            "3. Archive Freeze and Commercial Logistics Files",
-            f"{PEOPLE['qa_head']} confirmed that historical production and quality archives closed "
-            "at 30 September 2025; routine nightly EDI retries occasionally insert exact duplicate "
-            "rows carrying identical primary record keys. "
-            f"{PEOPLE['finance']} noted that VR rail freight tariff indices and Tampere/Turku "
-            "electricity and coastal bunker schedules were circulated in the same autumn review "
-            "folder for annual budgeting and sit outside the quality-guarantee surcharge schedule."
-        ),
-    ]
-    for title, text in sections:
-        hp = doc.add_paragraph()
-        hr = hp.add_run(title)
-        hr.bold = True
-        hr.font.size = Pt(11)
-        doc.add_paragraph(text)
+    doc.add_heading("2. Archive Close and Plant Operations Context", level=2)
+    doc.add_paragraph(
+        "Metrology data extracts close at 31 December 2025 23:59 UTC (full three-year window 2023-2025). "
+        "Shift-handover exports occasionally re-transmit identical primary-key rows across annealing blanks, "
+        "kiln sequences, grinding runs, laser wavefront logs, scratch episodes, and slurry particle counters; "
+        "deduplicating once on primary keys restores exact production records. Each annealing chamber (Kiln A, "
+        "Kiln B, Kiln C) serves two glass families in chronological chamber run order, and all six polishing "
+        "lines share the plant's central recirculating slurry manifold."
+    )
 
-    out_path = os.path.join(target_dir, F["memo_docx"])
-    doc.save(out_path)
-    _, creator, last_by, created, modified = WD.DOCX_STAMP
+    doc.add_heading("3. Records Outside Non-Conformance Burden Scope", level=2)
+    doc.add_paragraph(
+        "For financial reference during capital budgeting, Procurement uploaded the 2023-2025 Polish industrial "
+        "electricity tariff index and the cullet-recycling and polishing-pad stockroom workbook into the shared "
+        "data folder. Those two commercial ledgers do not enter the four-component quality non-conformance burden "
+        "B_g defined in Notice KZOP/QM/2025-12. Engineering will convene in early January 2026 to review the "
+        "completed workbook and executive slide deck and lock the single 2026 overhaul slot."
+    )
+
+    doc.save(path)
     PP.normalize_docx(
-        out_path,
-        creator=creator,
-        last_by=last_by,
-        created=created,
-        modified=modified,
-        revision=3,
-        total_time=38,
-        seed=WD.SEED + 23,
-        title="Tampere Operations and Quality Assurance Committee Note - October 2025",
+        path,
+        creator=PEOPLE["metrology_lead"],
+        last_by=PEOPLE["director"],
+        created="2025-12-18T14:05:00Z",
+        modified="2025-12-18T15:40:00Z",
+        revision=4,
+        total_time=42,
+        seed=WD.SEED,
+        title="KZOP Krakow Metrology Review Minutes - December 2025",
         company=ORG,
     )
-    return out_path
+    return path
 
 
 if __name__ == "__main__":
-    out_dir = os.path.join(os.path.dirname(HERE), "target")
-    os.makedirs(out_dir, exist_ok=True)
-    print("Wrote:", write_spec_pdf(out_dir))
-    print("Wrote:", write_memo_docx(out_dir))
+    out = os.path.join(os.path.dirname(HERE), "target")
+    os.makedirs(out, exist_ok=True)
+    print("PDF:", write_spec_pdf(out))
+    print("DOCX:", write_memo_docx(out))

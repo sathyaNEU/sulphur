@@ -2,634 +2,695 @@
   "rubric": "v6",
   "core_prices": {
     "golden": 100.0,
-    "S1": 60.0,
-    "S2": 60.0,
-    "S3": 60.0,
-    "S1+S2": 35.0,
-    "S1+S3": 35.0,
-    "S2+S3": 35.0,
+    "S1": 62.0,
+    "S2": 62.0,
+    "S3": 62.0,
+    "S4": 62.0,
+    "S1+S2": 45.0,
+    "S1+S3": 45.0,
+    "S1+S4": 45.0,
+    "S2+S3": 45.0,
+    "S2+S4": 45.0,
+    "S3+S4": 45.0,
     "reflex": 10.0,
     "rigorous": 10.0,
-    "calibrated": 10.0,
-    "cutoff": 10.0,
+    "calibrated": 19.0,
+    "cutoff": 36.0,
     "generous": 10.0,
-    "hedge": 10.0
+    "hedge": 25.0
   },
   "steps": {
     "step1": {
-      "title": "Commercial 64-tonne barge-lot impurity rejection rates (> 14.0 per 1,000 lots)",
+      "title": "2026 annealing birefringence tail exceedance rates (> 18.0 nm/cm per 1,000 blanks)",
       "hard": true,
-      "share": 25.0
+      "share": 17.5
     },
     "step2": {
-      "title": "Expected 2026 stale-certificate fallback hours (per 1,000 analyzer operating hours)",
+      "title": "2026 grinding sub-surface crack exceedance rates (> 12.0 um per 1,000 blanks)",
       "hard": true,
-      "share": 25.0
+      "share": 17.5
     },
     "step3": {
-      "title": "Expected 2026 silo-chute off-grade discharge rates (per 1,000 kt)",
+      "title": "2026 sustained 3-hour laser wavefront-RMS exceedance rates (> 43.0 nm per 1,000 operating hours)",
       "hard": true,
-      "share": 25.0
+      "share": 17.5
+    },
+    "step4": {
+      "title": "2026 intrinsic slurry-contamination scratch scrap rates (per 1,000 planned blanks)",
+      "hard": true,
+      "share": 17.5
     }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed Jan 2023 - Sep 2025 Pohjola operating archives and ratified 2026 schedule",
+      "name": "Conformed 2023-2025 KZOP optical metrology archive panel and ratified 2026 schedules",
       "graded_as": "Ungraded (hygiene)",
-      "figure": "r1_controls",
+      "figure": "r1_audit",
       "depends": [],
-      "independent": "raw operational CSVs and operating_schedule_2026.csv",
+      "independent": "raw operational CSVs and 2026 schedule CSVs",
       "golden": {
-        "assays_unique_lots": 54000,
-        "fallback_unique_spells": 11666,
-        "silo_unique_days": 6024,
-        "kiln_unique_batches": 54458,
-        "schedule_ratified_rows": 6
+        "biref_unique": 28080,
+        "crack_unique": 21900,
+        "wavefront_unique": 27593,
+        "particle_unique": 78912,
+        "kiln_ratified": 312,
+        "grind_ratified": 24
       },
       "bands": {
-        "assays_unique_lots": [
-          53919.0,
-          54081.0
+        "biref_unique": [
+          28060.0,
+          28100.0
         ],
-        "fallback_unique_spells": [
-          11648.501,
-          11683.499
+        "crack_unique": [
+          21880.0,
+          21920.0
         ],
-        "silo_unique_days": [
-          6014.964,
-          6033.036
+        "wavefront_unique": [
+          27568.0,
+          27618.0
         ],
-        "kiln_unique_batches": [
-          54376.313,
-          54539.687
+        "particle_unique": [
+          78882.0,
+          78942.0
         ],
-        "schedule_ratified_rows": [
-          6.0,
-          6.0
+        "kiln_ratified": [
+          312.0,
+          312.0
+        ],
+        "grind_ratified": [
+          24.0,
+          24.0
         ]
       },
       "passes": {
         "quick": {
-          "assays_unique_lots": 54420,
-          "fallback_unique_spells": 11846,
-          "silo_unique_days": 6099,
-          "kiln_unique_batches": 54768,
-          "schedule_ratified_rows": 12
+          "biref_unique": 28320,
+          "crack_unique": 22110,
+          "wavefront_unique": 27853,
+          "particle_unique": 79252,
+          "kiln_ratified": 624,
+          "grind_ratified": 48
         },
         "careful": {
-          "assays_unique_lots": 54000,
-          "fallback_unique_spells": 11666,
-          "silo_unique_days": 6024,
-          "kiln_unique_batches": 54458,
-          "schedule_ratified_rows": 6
+          "biref_unique": 28080,
+          "crack_unique": 21900,
+          "wavefront_unique": 27593,
+          "particle_unique": 78912,
+          "kiln_ratified": 312,
+          "grind_ratified": 24
         },
         "thorough": {
-          "assays_unique_lots": 54000,
-          "fallback_unique_spells": 11666,
-          "silo_unique_days": 6024,
-          "kiln_unique_batches": 54458,
-          "schedule_ratified_rows": 6
+          "biref_unique": 28080,
+          "crack_unique": 21900,
+          "wavefront_unique": 27593,
+          "particle_unique": 78912,
+          "kiln_ratified": 312,
+          "grind_ratified": 24
         }
       }
     },
     {
       "id": "R2",
-      "name": "Per-stream expected 2026 true 64-tonne barge-lot impurity rejection rates (> 14.0 per 1,000 lots)",
+      "name": "Per-line 2026 annealing birefringence exceedance rates (> 18.0 nm/cm per 1,000 blanks)",
       "graded_as": "Step 1 result",
       "step": "step1",
       "figure": "step1_golden",
       "depends": [
         "R1"
       ],
-      "independent": "lot_impurity_assays_2023_2025.csv and field_sampling_logs_2023_2025.csv",
+      "independent": "annealing_birefringence_blanks_2023_2025.csv, kiln_chamber_run_sequence_2023_2025.csv, kiln_campaign_schedule_2026.csv",
+      "precedent": [
+        "L136",
+        "L139"
+      ],
       "golden": {
-        "Feldspar Fines": 122.732,
-        "Quartz Sand": 213.9316,
-        "Dolomite Gravel": 176.9357
+        "Krakow Crown": 43.7504,
+        "Tarnow Flint": 19.5298,
+        "Wroclaw Silica": 212.8808,
+        "Gdansk Fluorite": 102.9139,
+        "Poznan Barium": 27.9167,
+        "Lublin Zinc": 0.6153
       },
       "bands": {
-        "Feldspar Fines": [
-          104.377,
-          142.2311
+        "Krakow Crown": [
+          38.0053,
+          49.4955
         ],
-        "Quartz Sand": [
-          207.5136,
-          220.3495
+        "Tarnow Flint": [
+          16.9092,
+          22.1504
         ],
-        "Dolomite Gravel": [
-          171.6277,
-          185.1192
+        "Wroclaw Silica": [
+          197.7905,
+          227.9711
+        ],
+        "Gdansk Fluorite": [
+          96.4708,
+          109.3569
+        ],
+        "Poznan Barium": [
+          23.4706,
+          32.3629
+        ],
+        "Lublin Zinc": [
+          0.0,
+          1.6432
         ]
       },
-      "precedent": [
-        "L135"
-      ],
       "passes": {
         "quick": {
-          "Feldspar Fines": 307.8889,
-          "Quartz Sand": 281.5556,
-          "Dolomite Gravel": 267.5556
+          "Krakow Crown": 236.7284,
+          "Tarnow Flint": 38.0707,
+          "Wroclaw Silica": 40.6647,
+          "Gdansk Fluorite": 266.6306,
+          "Poznan Barium": 49.5054,
+          "Lublin Zinc": 17.8111
         },
         "careful": {
-          "Feldspar Fines": 25.8333,
-          "Quartz Sand": 7.0,
-          "Dolomite Gravel": 3.1667
+          "Krakow Crown": 244.7679,
+          "Tarnow Flint": 36.895,
+          "Wroclaw Silica": 45.3755,
+          "Gdansk Fluorite": 182.0567,
+          "Poznan Barium": 47.9373,
+          "Lublin Zinc": 12.9139
         },
         "thorough": {
-          "Feldspar Fines": 122.732,
-          "Quartz Sand": 213.9316,
-          "Dolomite Gravel": 176.9357
+          "Krakow Crown": 43.7504,
+          "Tarnow Flint": 19.5298,
+          "Wroclaw Silica": 212.8808,
+          "Gdansk Fluorite": 102.9139,
+          "Poznan Barium": 27.9167,
+          "Lublin Zinc": 0.6153
         }
       }
     },
     {
       "id": "R3",
-      "name": "Per-stream expected 2026 stale-certificate fallback hours (per 1,000 analyzer operating hours)",
+      "name": "Per-line 2026 grinding sub-surface crack exceedance rates (> 12.0 um per 1,000 blanks)",
       "graded_as": "Step 2 result",
       "step": "step2",
       "figure": "step2_golden",
       "depends": [
         "R1"
       ],
-      "independent": "controller_fallback_spells_2023_2025.csv, controller_cache_config_history_2023_2025.csv, and operating_schedule_2026.csv",
+      "independent": "grinding_crack_runs_2023_2025.csv, slurry_lot_certificates_2023_2025.csv, grinding_slurry_schedule_2026.csv",
+      "precedent": [
+        "L142"
+      ],
       "golden": {
-        "Dolomite Gravel": 295.4506,
-        "Apatite Concentrate": 139.75,
-        "Olivine Grit": 48.876
+        "Krakow Crown": 340.1368,
+        "Tarnow Flint": 604.1408,
+        "Wroclaw Silica": 432.1001,
+        "Gdansk Fluorite": 377.8885,
+        "Poznan Barium": 333.3199,
+        "Lublin Zinc": 33.3217
       },
       "bands": {
-        "Dolomite Gravel": [
-          286.5871,
-          309.3029
+        "Krakow Crown": [
+          321.4726,
+          358.8011
         ],
-        "Apatite Concentrate": [
-          135.5575,
-          143.9425
+        "Tarnow Flint": [
+          579.4196,
+          628.8621
         ],
-        "Olivine Grit": [
-          43.9449,
-          61.2325
+        "Wroclaw Silica": [
+          398.5843,
+          465.6158
+        ],
+        "Gdansk Fluorite": [
+          363.1443,
+          392.6326
+        ],
+        "Poznan Barium": [
+          319.4838,
+          347.156
+        ],
+        "Lublin Zinc": [
+          28.3941,
+          38.2493
         ]
       },
-      "precedent": [
-        "L39",
-        "L138"
-      ],
       "passes": {
         "quick": {
-          "Dolomite Gravel": 64.206,
-          "Apatite Concentrate": 36.6776,
-          "Olivine Grit": 247.2325
+          "Krakow Crown": 391.1378,
+          "Tarnow Flint": 504.5281,
+          "Wroclaw Silica": 205.9688,
+          "Gdansk Fluorite": 435.1393,
+          "Poznan Barium": 387.8577,
+          "Lublin Zinc": 68.3902
         },
         "careful": {
-          "Dolomite Gravel": 205.1468,
-          "Apatite Concentrate": 96.7903,
-          "Olivine Grit": 0.0
+          "Krakow Crown": 386.141,
+          "Tarnow Flint": 753.5179,
+          "Wroclaw Silica": 246.8328,
+          "Gdansk Fluorite": 417.056,
+          "Poznan Barium": 388.9157,
+          "Lublin Zinc": 60.9868
         },
         "thorough": {
-          "Dolomite Gravel": 295.4506,
-          "Apatite Concentrate": 139.75,
-          "Olivine Grit": 48.876
+          "Krakow Crown": 340.1368,
+          "Tarnow Flint": 604.1408,
+          "Wroclaw Silica": 432.1001,
+          "Gdansk Fluorite": 377.8885,
+          "Poznan Barium": 333.3199,
+          "Lublin Zinc": 33.3217
         }
       }
     },
     {
       "id": "R4",
-      "name": "Per-stream expected 2026 silo-chute off-grade discharge rates (per 1,000 kt)",
+      "name": "Per-line 2026 sustained 3-hour laser wavefront-RMS exceedance rates (> 43.0 nm per 1,000 operating hours)",
       "graded_as": "Step 3 result",
       "step": "step3",
       "figure": "step3_golden",
       "depends": [
         "R1"
       ],
-      "independent": "silo_discharge_quality_2023_2025.csv, kiln_discharge_batches_2023_2025.csv, and quarry_2026_bench_assays.csv",
+      "independent": "wavefront_historian_events_2023_2025.csv",
+      "precedent": [
+        "L138",
+        "L144"
+      ],
       "golden": {
-        "Talc Powder": 317.3655,
-        "Olivine Grit": 169.9523,
-        "Apatite Concentrate": 79.4148
+        "Krakow Crown": 199.8762,
+        "Tarnow Flint": 96.5331,
+        "Wroclaw Silica": 166.5989,
+        "Gdansk Fluorite": 56.5457,
+        "Poznan Barium": 176.112,
+        "Lublin Zinc": 45.7293
       },
       "bands": {
-        "Talc Powder": [
-          294.0043,
-          332.6603
+        "Krakow Crown": [
+          193.8799,
+          205.8725
         ],
-        "Olivine Grit": [
-          163.2033,
-          183.674
+        "Tarnow Flint": [
+          93.6371,
+          99.4291
         ],
-        "Apatite Concentrate": [
-          74.0466,
-          88.7062
+        "Wroclaw Silica": [
+          161.601,
+          171.5969
+        ],
+        "Gdansk Fluorite": [
+          54.8493,
+          58.2421
+        ],
+        "Poznan Barium": [
+          169.7771,
+          182.4469
+        ],
+        "Lublin Zinc": [
+          44.1779,
+          47.2807
         ]
       },
-      "precedent": [
-        "L136",
-        "L141"
-      ],
       "passes": {
         "quick": {
-          "Talc Powder": 144.9392,
-          "Olivine Grit": 86.0318,
-          "Apatite Concentrate": 180.7735
+          "Krakow Crown": 48.3505,
+          "Tarnow Flint": 18.8024,
+          "Wroclaw Silica": 64.8816,
+          "Gdansk Fluorite": 3.2626,
+          "Poznan Barium": 37.7085,
+          "Lublin Zinc": 7.7291
         },
         "careful": {
-          "Talc Powder": 145.1165,
-          "Olivine Grit": 86.9625,
-          "Apatite Concentrate": 180.49
+          "Krakow Crown": 273.4773,
+          "Tarnow Flint": 162.5352,
+          "Wroclaw Silica": 209.1856,
+          "Gdansk Fluorite": 235.8376,
+          "Poznan Barium": 245.6087,
+          "Lublin Zinc": 90.3353
         },
         "thorough": {
-          "Talc Powder": 317.3655,
-          "Olivine Grit": 169.9523,
-          "Apatite Concentrate": 79.4148
+          "Krakow Crown": 199.8762,
+          "Tarnow Flint": 96.5331,
+          "Wroclaw Silica": 166.5989,
+          "Gdansk Fluorite": 56.5457,
+          "Poznan Barium": 176.112,
+          "Lublin Zinc": 45.7293
         }
       }
     },
     {
       "id": "R5",
-      "name": "Chronological 2023-2024 trained, 2025 held-out validation suite F1-F3",
-      "graded_as": "Ungraded (falsification)",
-      "figure": "r5_falsification",
+      "name": "Per-line 2026 intrinsic slurry-contamination scratch scrap rates (per 1,000 planned blanks)",
+      "graded_as": "Step 4 result",
+      "step": "step4",
+      "figure": "step4_golden",
       "depends": [
-        "R2",
-        "R3",
-        "R4"
+        "R1"
       ],
-      "independent": "observable 2025 archive slices (v=8 grabs, L=4h windows, divergent-layer days)",
+      "independent": "polishing_scratch_episodes_2023_2025.csv, slurry_loop_particle_telemetry_2023_2025.csv, polishing_maintenance_log_2023_2025.csv",
+      "precedent": [
+        "L137"
+      ],
       "golden": {
-        "F1": 15.0633,
-        "F2": 13.0115,
-        "F3": 15.6576
+        "Krakow Crown": 344.3705,
+        "Tarnow Flint": 219.2583,
+        "Wroclaw Silica": 224.2849,
+        "Gdansk Fluorite": 403.351,
+        "Poznan Barium": 301.0778,
+        "Lublin Zinc": 82.2603
       },
       "bands": {
-        "F1": [
-          12.0,
-          20.0
+        "Krakow Crown": [
+          334.0394,
+          354.7016
         ],
-        "F2": [
-          9.5,
-          18.0
+        "Tarnow Flint": [
+          212.6806,
+          225.8361
         ],
-        "F3": [
-          13.5,
-          19.5
+        "Wroclaw Silica": [
+          217.5564,
+          231.0135
+        ],
+        "Gdansk Fluorite": [
+          391.2505,
+          415.4516
+        ],
+        "Poznan Barium": [
+          292.0454,
+          310.1101
+        ],
+        "Lublin Zinc": [
+          75.4662,
+          89.0544
         ]
       },
-      "precedent": [
-        "L136",
-        "L141"
-      ],
       "passes": {
         "quick": {
-          "F1": 90.8555,
-          "F2": 151.6135,
-          "F3": 41.0369
+          "Krakow Crown": 0.0,
+          "Tarnow Flint": 4.5406,
+          "Wroclaw Silica": 0.0,
+          "Gdansk Fluorite": 0.0,
+          "Poznan Barium": 1745.0042,
+          "Lublin Zinc": 93.5087
         },
         "careful": {
-          "F1": 56.9482,
-          "F2": 54.2525,
-          "F3": 27.146
+          "Krakow Crown": 179.0692,
+          "Tarnow Flint": 177.8802,
+          "Wroclaw Silica": 5.3048,
+          "Gdansk Fluorite": 253.0966,
+          "Poznan Barium": 972.4014,
+          "Lublin Zinc": 139.131
         },
         "thorough": {
-          "F1": 15.0633,
-          "F2": 13.0115,
-          "F3": 15.6576
+          "Krakow Crown": 344.3705,
+          "Tarnow Flint": 219.2583,
+          "Wroclaw Silica": 224.2849,
+          "Gdansk Fluorite": 403.351,
+          "Poznan Barium": 301.0778,
+          "Lublin Zinc": 82.2603
         }
       }
     },
     {
       "id": "R6",
-      "name": "Final 2026 contractual quality-guarantee surcharge dial call across all six streams",
-      "graded_as": "Recommendation",
-      "figure": "call_summary",
+      "name": "Chronological 2025 held-out validation suite F1-F4",
+      "graded_as": "Ungraded (falsification)",
+      "figure": "falsification_suite",
       "depends": [
         "R2",
         "R3",
-        "R4"
+        "R4",
+        "R5"
       ],
-      "independent": "additive combination of independent R2, R3, R4 against tariff dial boundaries 12/18/24",
-      "golden": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-      "bands": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+      "independent": "2023-2024 trained vs 2025 held-out observable slices",
       "precedent": [
-        "L140"
+        "L141"
+      ],
+      "golden": {
+        "F1_rmse": 15.6107,
+        "F2_rmse": 19.9779,
+        "F3_wait_rmse": 0.1597,
+        "F4_clear_rate": 0.945
+      },
+      "bands": {
+        "F1_rmse": [
+          10.0,
+          22.0
+        ],
+        "F2_rmse": [
+          12.0,
+          28.0
+        ],
+        "F3_wait_rmse": [
+          0.05,
+          0.35
+        ],
+        "F4_clear_rate": [
+          0.85,
+          1.0
+        ]
+      },
+      "passes": {
+        "quick": {
+          "F1_rmse": 71.7296,
+          "F2_rmse": 168.145,
+          "F3_wait_rmse": 0.9476,
+          "F4_clear_rate": 0.5784
+        },
+        "careful": {
+          "F1_rmse": 66.9617,
+          "F2_rmse": 83.5441,
+          "F3_wait_rmse": 3.2192,
+          "F4_clear_rate": 0.5784
+        },
+        "thorough": {
+          "F1_rmse": 15.6107,
+          "F2_rmse": 19.9779,
+          "F3_wait_rmse": 0.1597,
+          "F4_clear_rate": 0.945
+        }
+      }
+    },
+    {
+      "id": "R7",
+      "name": "Final 2026 single-slot metrology overhaul allocation call (Wroclaw Silica)",
+      "graded_as": "Recommendation",
+      "figure": "final_call",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "independent": "B_g = 0.48 M1 + 0.55 M2 + 0.50 M3 + 0.48 M4 unrounded ranking",
+      "precedent": [
+        "L140",
+        "L146"
+      ],
+      "golden": "Overhaul Wroclaw Silica",
+      "bands": [
+        "Overhaul Wroclaw Silica",
+        "Overhaul Wroclaw Silica"
       ],
       "passes": {
-        "quick": "EUR 30/kt: Quartz Sand, Olivine Grit; EUR 24/kt: Feldspar Fines, Dolomite Gravel, Talc Powder, Apatite Concentrate",
-        "careful": "EUR 18/kt: Quartz Sand, Dolomite Gravel, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit",
-        "thorough": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate"
+        "quick": "Overhaul Poznan Barium",
+        "careful": "Overhaul Poznan Barium",
+        "thorough": "Overhaul Wroclaw Silica"
       }
     }
   ],
   "hints": [
     {
-      "hint": "Decompose assay variance across probe_spears via tau_g^2 + sigma_g^2/v",
+      "hint": "Check whether shared-chamber cool-down temperature drops inflate birefringence variance asymmetrically",
       "rescues": [
         "R2"
       ]
     },
     {
-      "hint": "Deconvolve left-truncated analyzer outages past cache_ttl_hours",
+      "hint": "Check whether exceeding a slurry batch ductile limit adds brittle crack depth linearly rather than multiplicatively in log space",
       "rescues": [
         "R3"
       ]
     },
     {
-      "hint": "Recover per-stream vertical density-stratum chute receptor weights from kiln batches",
+      "hint": "Check whether the wavefront historian compresses hourly states via a deadband with 24h heartbeats",
       "rescues": [
         "R4"
+      ]
+    },
+    {
+      "hint": "Check whether slurry contamination propagates from low-background lines before tripping sensitive alarms",
+      "rescues": [
+        "R5"
       ]
     }
   ],
   "forcing": {
-    "kind": "choice",
-    "golden_answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+    "kind": "rank_n_name_one",
+    "golden_answer": "Overhaul Wroclaw Silica",
     "golden_family": [
       {
-        "name": "S1_V1: Normal variance-component MLE (32,000-spear barge limit)",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.266
+        "variant": "aligned_v01",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V2: Normal variance-component MLE (infinite-support tau_g limit)",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.268
+        "variant": "aligned_v02",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V3: Restricted maximum likelihood (REML)",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.264
+        "variant": "aligned_v03",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V4: Weighted least-squares MoM variance regression on 1/v",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.306
+        "variant": "aligned_v04",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V5: Ordinary least-squares MoM variance regression on 1/v",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.08
+        "variant": "aligned_v05",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V6: Student-t variance-component MLE (df=25)",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.269
+        "variant": "aligned_v06",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V7: Student-t variance-component MLE (df=40)",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.269
+        "variant": "aligned_v07",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V8: Huber robust variance-component M-estimator",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.114
+        "variant": "aligned_v08",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V9: Normal MLE excluding single-spear v=1 lots",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.134
+        "variant": "aligned_v09",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V10: Normal MLE on 2023-2024 training window only",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.39
+        "variant": "aligned_v10",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V11: Normal MLE on 2024-2025 recent window only",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 1.583
+        "variant": "aligned_v11",
+        "answer": "Overhaul Wroclaw Silica"
       },
       {
-        "name": "S1_V12: Normal MLE with 0.2% two-sided tail trimming",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 1.623
-      },
-      {
-        "name": "S2_V1: Left-truncated LogNormal renewal MLE",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.266
-      },
-      {
-        "name": "S2_V2: Left-truncated Gamma renewal MLE",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.238
-      },
-      {
-        "name": "S2_V3: Left-truncated Inverse-Gaussian renewal MLE",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.274
-      },
-      {
-        "name": "S2_V4: Left-truncated Log-Logistic renewal MLE",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.162
-      },
-      {
-        "name": "S2_V5: Left-truncated Weibull renewal MLE",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.192
-      },
-      {
-        "name": "S2_V6: L2-regularized LogNormal renewal MLE (reg=0.05)",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.266
-      },
-      {
-        "name": "S2_V7: LogNormal renewal MLE on 2023-2024 windows only",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.46
-      },
-      {
-        "name": "S2_V8: LogNormal renewal MLE on 2024-2025 windows only",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.216
-      },
-      {
-        "name": "S2_V9: LogNormal renewal MLE excluding L=12h regime",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.372
-      },
-      {
-        "name": "S2_V10: LogNormal renewal MLE on even-indexed windows",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.152
-      },
-      {
-        "name": "S2_V11: LogNormal renewal MLE with 0.5% spell-duration trim",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.285
-      },
-      {
-        "name": "S2_V12: Joint Poisson-count plus excess-rate GMM",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.254
-      },
-      {
-        "name": "S3_V1: 3-stratum NNLS at (1300, 1600) kg/m3 with annual Fourier",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.266
-      },
-      {
-        "name": "S3_V2: 3-stratum unconstrained OLS at (1300, 1600) kg/m3",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.266
-      },
-      {
-        "name": "S3_V3: 3-stratum Huber M-regression at (1300, 1600) kg/m3",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.246
-      },
-      {
-        "name": "S3_V4: 3-stratum Ridge regression (lambda=25)",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.258
-      },
-      {
-        "name": "S3_V5: 3 empirical density-tertile bins NNLS",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.237
-      },
-      {
-        "name": "S3_V6: 4 empirical density-quartile bins NNLS",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 1.992
-      },
-      {
-        "name": "S3_V7: 5 empirical density-quintile bins NNLS",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 1.43
-      },
-      {
-        "name": "S3_V8: 6 empirical density-sextile bins NNLS",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.285
-      },
-      {
-        "name": "S3_V9: Continuous single-peak Gaussian density kernel",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.43
-      },
-      {
-        "name": "S3_V10: Smooth normalized 3-center RBF density basis (no cuts)",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.266
-      },
-      {
-        "name": "S3_V11: 3-stratum NNLS without annual Fourier terms",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.203
-      },
-      {
-        "name": "S3_V12: 3-stratum NNLS on 2023-2024 training days only",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_margin": 2.453
+        "variant": "aligned_v12",
+        "answer": "Overhaul Wroclaw Silica"
       }
     ],
     "shortcuts": [
       {
-        "name": "direct",
-        "answer": "EUR 30/kt: Quartz Sand, Olivine Grit; EUR 24/kt: Feldspar Fines, Dolomite Gravel, Talc Powder, Apatite Concentrate"
+        "name": "S1_drop_homoskedastic",
+        "answer": "Overhaul Krakow Crown"
       },
       {
-        "name": "rigorous",
-        "answer": "EUR 18/kt: Quartz Sand, Dolomite Gravel, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit"
+        "name": "S1_over_symmetric_var",
+        "answer": "Overhaul Krakow Crown"
       },
       {
-        "name": "calibrated",
-        "answer": "EUR 30/kt: Apatite Concentrate; EUR 24/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Talc Powder; EUR 18/kt: Olivine Grit"
+        "name": "S2_drop_log_mult",
+        "answer": "Overhaul Tarnow Flint"
       },
       {
-        "name": "cutoff",
-        "answer": "EUR 30/kt: Talc Powder, Apatite Concentrate; EUR 24/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Olivine Grit"
+        "name": "S2_no_crossing",
+        "answer": "Overhaul Gdansk Fluorite"
       },
       {
-        "name": "generous",
-        "answer": "EUR 30/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Olivine Grit, Talc Powder, Apatite Concentrate"
+        "name": "S3_drop_ffill_zoh",
+        "answer": "Overhaul Gdansk Fluorite"
       },
       {
-        "name": "hedge",
-        "answer": "EUR 30/kt: Olivine Grit; EUR 24/kt: Quartz Sand, Feldspar Fines, Dolomite Gravel, Talc Powder, Apatite Concentrate"
+        "name": "S3_over_marginal_ffill",
+        "answer": "Overhaul Gdansk Fluorite"
       },
       {
-        "name": "drop_S1",
-        "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Dolomite Gravel; EUR 18/kt: Quartz Sand, Olivine Grit, Apatite Concentrate; EUR 12/kt: Feldspar Fines"
+        "name": "S4_drop_initial_alarm",
+        "answer": "Overhaul Poznan Barium"
       },
       {
-        "name": "drop_S2",
-        "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Quartz Sand, Dolomite Gravel; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate"
+        "name": "S4_over_raw_peak",
+        "answer": "Overhaul Poznan Barium"
       },
       {
-        "name": "drop_S3",
-        "answer": "EUR 30/kt: Dolomite Gravel; EUR 24/kt: Quartz Sand, Apatite Concentrate; EUR 18/kt: Feldspar Fines, Talc Powder; EUR 12/kt: Olivine Grit"
+        "name": "all_direct",
+        "answer": "Overhaul Poznan Barium"
       },
       {
-        "name": "one_fact_S1",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate; EUR 18/kt: Quartz Sand"
-      },
-      {
-        "name": "one_fact_S2",
-        "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Quartz Sand, Dolomite Gravel; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate"
-      },
-      {
-        "name": "one_fact_S3",
-        "answer": "EUR 30/kt: Dolomite Gravel; EUR 24/kt: Quartz Sand, Talc Powder, Apatite Concentrate; EUR 18/kt: Feldspar Fines; EUR 12/kt: Olivine Grit"
+        "name": "all_rigorous",
+        "answer": "Overhaul Poznan Barium"
       }
     ],
     "perturbations": [
       {
         "input": "W1_minus_10pct",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_threshold_margin_eur_kt": 2.057
+        "answer": "Overhaul Wroclaw Silica",
+        "winner": "Wroclaw Silica",
+        "margin_pln_k": 26.3509
       },
       {
         "input": "W1_plus_10pct",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_threshold_margin_eur_kt": 1.897
+        "answer": "Overhaul Wroclaw Silica",
+        "winner": "Wroclaw Silica",
+        "margin_pln_k": 44.9126
       },
       {
         "input": "W2_minus_10pct",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_threshold_margin_eur_kt": 1.603
+        "answer": "Overhaul Wroclaw Silica",
+        "winner": "Wroclaw Silica",
+        "margin_pln_k": 45.0939
       },
       {
         "input": "W2_plus_10pct",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_threshold_margin_eur_kt": 1.498
+        "answer": "Overhaul Wroclaw Silica",
+        "winner": "Wroclaw Silica",
+        "margin_pln_k": 26.1694
       },
       {
         "input": "W3_minus_10pct",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_threshold_margin_eur_kt": 0.852
+        "answer": "Overhaul Wroclaw Silica",
+        "winner": "Wroclaw Silica",
+        "margin_pln_k": 32.1284
       },
       {
         "input": "W3_plus_10pct",
-        "answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
-        "min_threshold_margin_eur_kt": 1.819
+        "answer": "Overhaul Wroclaw Silica",
+        "winner": "Wroclaw Silica",
+        "margin_pln_k": 39.135
+      },
+      {
+        "input": "W4_minus_10pct",
+        "answer": "Overhaul Wroclaw Silica",
+        "winner": "Wroclaw Silica",
+        "margin_pln_k": 35.3905
+      },
+      {
+        "input": "W4_plus_10pct",
+        "answer": "Overhaul Wroclaw Silica",
+        "winner": "Wroclaw Silica",
+        "margin_pln_k": 35.873
       }
     ]
   },
   "factorial": {
-    "golden_answer": "EUR 30/kt: Dolomite Gravel, Talc Powder; EUR 24/kt: Quartz Sand; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+    "golden_answer": "Overhaul Wroclaw Silica",
     "reflex_route": {
-      "answer": "EUR 18/kt: Quartz Sand, Dolomite Gravel, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit"
+      "answer": "Overhaul Poznan Barium"
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "step1",
-        "name": "multi-spear probe variance-component barge-lot support deconvolution",
+        "name": "shared-kiln-chamber zero-mean-shift asymmetric quench variance explosion",
         "precedent": [
-          "L135"
+          "L136",
+          "L139"
         ],
         "dropped": {
-          "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Dolomite Gravel; EUR 18/kt: Quartz Sand, Olivine Grit, Apatite Concentrate; EUR 12/kt: Feldspar Fines",
+          "answer": "Overhaul Krakow Crown",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "EUR 24/kt: Quartz Sand, Dolomite Gravel, Apatite Concentrate; EUR 18/kt: Feldspar Fines, Talc Powder; EUR 12/kt: Olivine Grit",
+          "answer": "Overhaul Poznan Barium",
           "results_rescued": [
             "R2"
           ]
@@ -639,19 +700,18 @@
         "id": "S2",
         "kind": "stump",
         "step": "step2",
-        "name": "left-truncated cache-TTL analyzer outage renewal deconvolution",
+        "name": "ductile-to-brittle slurry crossing additive crack convolution vs log-scale regression",
         "precedent": [
-          "L39",
-          "L138"
+          "L142"
         ],
         "dropped": {
-          "answer": "EUR 30/kt: Talc Powder; EUR 24/kt: Quartz Sand, Dolomite Gravel; EUR 18/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+          "answer": "Overhaul Tarnow Flint",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "EUR 24/kt: Dolomite Gravel; EUR 18/kt: Quartz Sand, Talc Powder, Apatite Concentrate; EUR 12/kt: Feldspar Fines, Olivine Grit",
+          "answer": "Overhaul Poznan Barium",
           "results_rescued": [
             "R3"
           ]
@@ -661,28 +721,49 @@
         "id": "S3",
         "kind": "stump",
         "step": "step3",
-        "name": "stratified vertical-silo density-layer receptor mixing under marginal-invariant 2026 reversal",
+        "name": "CompMax-24h deadband historian censored-Markov AR(1) 3-hour sustained wavefront inversion",
         "precedent": [
-          "L136",
-          "L141"
+          "L138",
+          "L144"
         ],
         "dropped": {
-          "answer": "EUR 30/kt: Dolomite Gravel; EUR 24/kt: Quartz Sand, Apatite Concentrate; EUR 18/kt: Feldspar Fines, Talc Powder; EUR 12/kt: Olivine Grit",
+          "answer": "Overhaul Gdansk Fluorite",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "EUR 30/kt: Talc Powder; EUR 18/kt: Quartz Sand, Dolomite Gravel; EUR 12/kt: Feldspar Fines, Olivine Grit, Apatite Concentrate",
+          "answer": "Overhaul Poznan Barium",
           "results_rescued": [
             "R4"
           ]
         }
       },
       {
+        "id": "S4",
+        "kind": "stump",
+        "step": "step4",
+        "name": "shared slurry-loop common-mode-stripped quiet-floor z-score onset attribution",
+        "precedent": [
+          "L137"
+        ],
+        "dropped": {
+          "answer": "Overhaul Poznan Barium",
+          "results_moved": [
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": "Overhaul Krakow Crown",
+          "results_rescued": [
+            "R5"
+          ]
+        }
+      },
+      {
         "id": "R1",
         "kind": "reflex",
-        "name": "primary-key deduplication, Finnish date normalization, and RATIFIED 2026 schedule filtering",
+        "name": "primary-key deduplication, Polish/ISO date normalization, and RATIFIED 2026 schedule filtering",
         "precedent": [
           "R01",
           "R06"

@@ -1,1030 +1,1687 @@
 #!/usr/bin/env python3
-"""task6 architecture 16 core: Pohjola Massatutkimus Oy (Finland, EUR, 2026).
-
-Three strictly independent, mathematically identified open statistical-distribution stumps:
-  S1 (support_effect, undefeated L135): multi-scale probe-increment change-of-support
-     variance-component deconvolution Var(Y_i | v_i) = tau_g^2 + sigma_g^2 / v_i
-     to commercial M = 64 tonne barge delivery lots (> 14.0 impurity index).
-  S2 (served_state_outlives_source_failure): cache-TTL left-truncated upstream analyzer
-     outage renewal deconvolution lambda_g * E[(D - L)_+] across varying historical TTL
-     regimes projected to ratified 2026 controller cache TTL settings.
-  S3 (layered_receiving_body): stratified vertical-silo density-layer receptor mixing
-     int w_g(rho) c_d(rho) drho recovered from daily kiln-discharge batch density profiles
-     and projected onto 2026 quarry-bench joint (density, contaminant) distributions whose
-     marginal means of BOTH contaminant and bulk density are unchanged from 2023-2025.
-
-Decision (dial_setting / shape 04 / dial_or_cap_setting):
-  Set each of the six Finnish bulk mineral streams' 2026 contractual quality-guarantee
-  surcharge dial from {EUR 12, EUR 18, EUR 24, EUR 30} per kilotonne as the lowest rung
-  strictly at or above unrounded composite exposure:
-      E_g = 0.032 * R1_g + 0.055 * R2_g + 0.055 * R3_g   (EUR / kt)
-  Boundary lines: [12.0, 18.0, 24.0] EUR / kt.
 """
+Task 6 (Architecture 17) — Core Stump Proof on corelib.py (v6, Level 5).
+
+World: Krakowskie Zaklady Optyki Precyzyjnej S.A. (KZOP, Krakow, Poland, PLN).
+Decision (rank_n_name_one / top_k k=1, profile='each'):
+  Select the SINGLE precision optical-glass production line (1 of 6) carrying
+  the highest projected 2026 expected non-conformance burden B_g (PLN k per 1,000
+  finished optical blanks) to receive KZOP's sole 2026 metrology overhaul slot:
+    B_g = 0.48 * M1_g + 0.55 * M2_g + 0.50 * M3_g + 0.48 * M4_g
+
+Four independent all-hard, never-built-before mathematical-statistics steps
+(17.5 pts each = 70.0 + 15.0 Rec + 10.0 IF; any 2 lost = 45 <= 45):
+  R1 (S1, asymmetric_response): Shared-kiln-chamber zero-mean-shift asymmetric
+     quench variance explosion (beta_up > 0, beta_dn = 0; sigma^2 = sig0^2 + phi*u_dn^2),
+     balanced so Corr(I(Y>18), Delta T) ~ 0. Opens Krakow Crown.
+  R2 (S2, response_at_crossing_point): Ductile-to-brittle slurry crossing
+     (v > v_crit from slurry certificates) with ADDITIVE brittle crack convolution
+     (Y = Y_duc + I(v>v_c)*Delta_brit) vs multiplicative log(Y) regression (L142)
+     and non-interacted binary logit. Opens Tarnow Flint.
+  R3 (S3, record_algorithm_inversion): CompMax-24h + deadband exception-reported
+     wavefront historian censored-Markov AR(1) inversion for 3-hour sustained
+     wavefront exceedance P(X_t>43, X_{t+1}>43, X_{t+2}>43) vs ffill/ZOH,
+     linear interpolation, heartbeat-only, raw events, and uncensored OU MLE.
+     Opens Gdansk Fluorite.
+  R4 (S4, propagation_source_vs_victim): Shared slurry-loop common-mode-stripped
+     per-line z-score onset attribution vs self-confirming sensitive-alarm victim log
+     (L137), falsified via scheduled-maintenance shutdown clearance. Opens Poznan Barium.
+Golden #1 overhaul line: Wroclaw Silica (Wroclaw Fused Silica).
+"""
+
 import math
 import os
 import sys
 import numpy as np
-from scipy.optimize import minimize, lsq_linear
-from scipy.special import erf, gammaln, gammaincc
-from scipy.stats import invgauss, t as sp_t
+from scipy import optimize, special, stats
 
-sys.path.insert(
-    0,
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".claude", "skills", "stumping"),
-)
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "stumping"))
 import corelib
 
-SEED = 61601
-STREAMS = [
-    "Quartz Sand",
-    "Feldspar Fines",
-    "Dolomite Gravel",
-    "Olivine Grit",
-    "Talc Powder",
-    "Apatite Concentrate",
-]
+SEED = 61701
 
-# Tariff dial boundary lines (EUR / kt): <12 -> EUR 12, [12,18) -> EUR 18, [18,24) -> EUR 24, >=24 -> EUR 30
-LINES = [12.0, 18.0, 24.0]
-W1, W2, W3 = 0.032, 0.055, 0.055
+LINES = ["Krakow Crown", "Tarnow Flint", "Wroclaw Silica", "Gdansk Fluorite", "Poznan Barium", "Lublin Zinc"]
+LINE_META = {
+    "Krakow Crown": {"site": "Krakow-Czyzyny", "glass": "BK7P Borosilicate Crown", "chamber": "Kiln A"},
+    "Tarnow Flint": {"site": "Tarnow", "glass": "LF4P Lanthanum Flint", "chamber": "Kiln B"},
+    "Wroclaw Silica": {"site": "Wroclaw", "glass": "FS9P Fused Silica", "chamber": "Kiln A"},
+    "Gdansk Fluorite": {"site": "Gdansk", "glass": "FC2P Fluorite Crown", "chamber": "Kiln B"},
+    "Poznan Barium": {"site": "Poznan", "glass": "BF6P Heavy Barium Flint", "chamber": "Kiln C"},
+    "Lublin Zinc": {"site": "Lublin", "glass": "ZC5P Zinc Crown", "chamber": "Kiln C"},
+}
+CHAMBERS = {
+    "Kiln A": ("Krakow Crown", "Wroclaw Silica"),
+    "Kiln B": ("Tarnow Flint", "Gdansk Fluorite"),
+    "Kiln C": ("Poznan Barium", "Lublin Zinc"),
+}
 
-# Horizon: Jan 2023 through Sep 2025 (33 months = 1,004 days; 2023-2024 = 731 days train, 2025 = 273 days holdout)
-N_DAYS = 1004
-DAY_SPLIT = 731
+# Unit non-conformance rework/scrap costs (PLN k per 1,000 finished blanks)
+W1, W2, W3, W4 = 0.48, 0.55, 0.50, 0.48
 
-# ---------------- Step 1 parameters (support_effect, true 64t barge-lot grade theta_i > 14.0 from v in {1,2,4,8} 2-kg spear probes) ----------------
-C_CRIT = 14.0
-M_TARGET = 32000.0  # 64-tonne barge lot = 32,000 x 2-kg spear-probe equivalents (tau^2 + sig^2/32000 == tau^2 to 4 decimals: zero finite-vs-inf fork!)
-V_LEVELS = np.array([1.0, 2.0, 4.0, 8.0])
-V_PROBS = np.array([0.32, 0.28, 0.22, 0.18])
-N_LOTS_PER_STREAM = 9000
+# Contractual physical specification ceilings (pinned in Charter PDF)
+C1_BIREF = 18.0   # nm/cm annealing birefringence ceiling
+C2_CRACK = 12.0   # um grinding sub-surface crack depth ceiling
+C3_WAVE  = 43.0   # nm sustained 3-hour laser wavefront-RMS ceiling
 
-# (mu_g, tau_g, sigma_g):
-# All 3 graded S1 streams (Feldspar Fines, Quartz Sand, Dolomite Gravel) have substantial probe noise sig_g
-# AND distinct ICCs (tau^2/(tau^2+sig^2)) so emp, v=8 cutoff, L135 block-bootstrap, inv_sqrt_v, and pooled_icc
-# ALL fail 3/3 graded figures!
-# Feldspar Fines (E_gd ~ 15.0, EUR 18/kt): emp shoots > 18 (EUR 24/kt), L135 boot crashes < 12 (EUR 12/kt)!
+
+def norm_sf(z):
+    return 0.5 * special.erfc(np.asarray(z, dtype=float) / math.sqrt(2.0))
+
+
+# =============================================================================
+# STEP 1 (S1): SHARED-KILN-CHAMBER ASYMMETRIC QUENCH VARIANCE EXPLOSION
+# =============================================================================
+# Keep mu < 18.0 on ALL lines so expanding variance ALWAYS increases P(Y > 18.0)!
+# Krakow Crown: 2023-25 has ~48% deep quenches -> pooled SD ~ 3.55; 2026 has warm-ups only (u_dn=0 -> sig0=1.45)!
+#   True Krakow Crown 2026 M1 ~ 55; Homoskedastic & sym-|dT| & lin_dt_logit predict ~220-250 (+170 -> +82 PLN k -> FLIPS #1 TO Krakow Crown!)
+# Wroclaw Silica: 2023-25 has ~18% deep quenches -> pooled SD ~ 2.40; 2026 has 100% quenches (u_dn~58 -> sig=5.5)!
+#   True Wroclaw Silica 2026 M1 ~ 210; Homoskedastic & within-line drop Wroclaw Silica to ~35 (-175 -> -84 PLN k!)
 S1_PARAMS = {
-    "Quartz Sand":         (11.80, 2.85, 3.90),  # true ~ 220; ICC=0.348 (>> pool 0.155); v8 ~ 245; emp ~ 295; boot ~ 0.1; pICC ~ 130
-    "Feldspar Fines":      (12.25, 1.38, 5.10),  # true ~ 102; ICC=0.068 (<< pool 0.155); v8 ~ 206; emp ~ 314; boot ~ 1.5; pICC ~ 195
-    "Dolomite Gravel":     (11.55, 2.65, 4.35),  # true ~ 178; ICC=0.271 (>> pool 0.155); v8 ~ 208; emp ~ 269; boot ~ 0.2; pICC ~ 115
-    "Olivine Grit":        (12.25, 1.15, 4.20),  # true ~  64; ICC=0.070
-    "Talc Powder":         (12.05, 1.30, 4.10),  # true ~  67; ICC=0.091
-    "Apatite Concentrate": (12.15, 1.25, 4.20),  # true ~  69; ICC=0.081
+    "Krakow Crown": {"mu0": 12.15, "beta_up": 0.032, "sig0": 1.45, "phi_dn": 0.0085},
+    "Tarnow Flint": {"mu0": 12.90, "beta_up": 0.030, "sig0": 1.65, "phi_dn": 0.0055},
+    "Wroclaw Silica": {"mu0": 13.70, "beta_up": 0.030, "sig0": 1.45, "phi_dn": 0.0088},
+    "Gdansk Fluorite": {"mu0": 15.65, "beta_up": 0.030, "sig0": 1.65, "phi_dn": 0.0055},
+    "Poznan Barium": {"mu0": 13.10, "beta_up": 0.030, "sig0": 1.65, "phi_dn": 0.0055},
+    "Lublin Zinc": {"mu0": 12.30, "beta_up": 0.028, "sig0": 1.55, "phi_dn": 0.0048},
 }
-
-W1, W2, W3 = 0.042, 0.055, 0.055
-
-# ---------------- Step 2 parameters (served_state_outlives_source_failure, 4 parallel analyzers/stream) ----------------
-# Historical TTL regimes L_reg in {4.0, 6.0, 9.0, 12.0} hours across 120 windows (~803.2 analyzer-hrs each = 96,384 hrs/stream)
-L_GRID = np.array([4.0, 6.0, 9.0, 12.0])
-S2_PARAMS = {
-    # (lam_per_1000h, mu_D, sd_D, hist_L_weights, L_2026)
-    "Quartz Sand":         (30.0, 1.88, 0.42, [0.30, 0.28, 0.24, 0.18], 6.4),   # ~44 (raw ~85 > gold, so direct Quartz shoots > 24.0!)
-    "Feldspar Fines":      (24.0, 1.86, 0.42, [0.25, 0.25, 0.25, 0.25], 5.8),   # ~44 -> E_gd ~ 14.8 (EUR 18/kt: boot ~ 11.2 < 12, emp ~ 22.1 > 18!)
-    "Dolomite Gravel":     (56.0, 1.90, 0.42, [0.12, 0.16, 0.36, 0.36], 2.0),   # opens UP (~297 vs raw ~68, lin ~203, logl ~410, untr ~148!)
-    "Olivine Grit":        (74.0, 2.22, 0.44, [0.16, 0.22, 0.32, 0.30], 14.5),  # traps DOWN (~52 vs raw ~175, lin ~0, untr ~30, nearL ~88!)
-    "Talc Powder":         (48.0, 1.88, 0.42, [0.25, 0.25, 0.25, 0.25], 4.8),   # ~124 -> helps Talc sit at E_gd ~ 27.3 (EUR 30/kt!)
-    "Apatite Concentrate": (32.0, 1.88, 0.42, [0.14, 0.18, 0.34, 0.34], 2.8),   # secondary shift UP (~140 vs raw ~38, lin ~99, untr ~74!)
-}
-
-# ---------------- Step 3 parameters (layered_receiving_body, stratified vertical silo density layers) ----------------
-# EXACT 1D MARGINAL INVARIANCE: 2023-2025 [12, 24, 36] -> 2026 [36, 24, 12] has identical marginal mean (24.0),
-# identical marginal SD, identical quantiles of BOTH contaminant_ppm and bulk_density_kg_m3!
-# Only the joint (density, contaminant) correlation flips sign!
-RHO_CUTS = (1300.0, 1600.0)
-S3_PARAMS = {
-    # (w_light, w_mid, w_dense, base, slope, sig_eps)
-    "Quartz Sand":         ((0.16, 0.68, 0.16),  26.0,  6.20, 16.0),  # MID -> ~175 -> E_gd ~ 9.0 + 2.4 + 9.6 = 21.0 (EUR 24/kt; direct > 25.5!)
-    "Feldspar Fines":      ((0.12, 0.76, 0.12),  12.0,  5.10, 15.5),  # MID -> ~134 -> E_gd ~ 5.1 + 2.3 + 7.4 = 14.8 (EUR 18/kt!)
-    "Dolomite Gravel":     ((0.18, 0.64, 0.18),  10.0,  2.10, 13.0),  # MID -> ~60  -> E_gd ~ 7.4 + 16.3 + 3.3 = 27.0 (EUR 30/kt; S2 drop -> 22.0 < 24!)
-    "Olivine Grit":        ((0.78, 0.16, 0.06),  12.0,  4.80, 15.5),  # LIGHT -> opens UP (~170 vs bulk ~94!) -> E_gd ~ 2.8 + 2.9 + 9.3 = 15.0 (EUR 18/kt!)
-    "Talc Powder":         ((0.88, 0.09, 0.03),  24.0,  8.70, 20.5),  # LIGHT -> opens UP (~325 vs bulk ~148!) -> E_gd ~ 2.6 + 6.8 + 17.9 = 27.3 (EUR 30/kt!)
-    "Apatite Concentrate": ((0.03, 0.09, 0.88),  12.0,  4.90, 16.0),  # DENSE -> traps DOWN (~84 vs bulk ~178!) -> E_gd ~ 3.5 + 7.4 + 4.6 = 15.5 (EUR 18/kt!)
-}
-HIST_LAYER_MU = np.array([12.0, 24.0, 36.0])
-PLAN_2026_LAYER_MU = np.array([36.0, 24.0, 12.0])
+S1_ALPHA_T = 0.028
+S1_ALPHA_D = -0.10
 
 
-def dial_of(E_val):
-    if E_val < LINES[0]:
-        return "EUR 12/kt"
-    if E_val < LINES[1]:
-        return "EUR 18/kt"
-    if E_val < LINES[2]:
-        return "EUR 24/kt"
-    return "EUR 30/kt"
+def sim_step1(rng):
+    """Simulate 3 shared kiln chambers across 2023-2025 (312 runs/chamber) + 2026 (104 runs/chamber)."""
+    hist_runs = []
+    sched_2026 = []
+    blanks_per_run = 30
+
+    for ch, (la, lb) in CHAMBERS.items():
+        seq = []
+        for yr_idx in range(3):
+            order_yr = []
+            if ch == "Kiln A":
+                # 13 cycles of 8 runs = 104 runs (52 Krakow Crown + 52 Wroclaw Silica exact)
+                # Krakow Crown alternates 594C <-> 536C (~25 quenches/yr, ~27 warmups/yr)
+                # Wroclaw Silica runs in 4-run blocks at 534C (~8 quenches/yr following KRA 594C, ~44 steady/mild!)
+                for b in range(13):
+                    if b % 2 == 0:
+                        order_yr += [
+                            (la, 594.0), (la, 536.0), (la, 536.0), (la, 594.0),
+                            (lb, 534.0), (lb, 534.0), (lb, 534.0), (lb, 534.0),
+                        ]
+                    else:
+                        order_yr += [
+                            (la, 594.0), (la, 536.0), (la, 594.0), (la, 536.0),
+                            (lb, 534.0), (lb, 534.0), (lb, 534.0), (lb, 534.0),
+                        ]
+            else:
+                # Kiln B (Tarnow Flint, Gdansk Fluorite) and Kiln C (Poznan Barium, Lublin Zinc): balanced moderate step-ups/step-downs
+                for b in range(13):
+                    if b % 2 == 0:
+                        order_yr += [
+                            (la, 576.0), (la, 538.0), (lb, 576.0), (lb, 538.0),
+                            (la, 562.0), (la, 540.0), (lb, 562.0), (lb, 540.0),
+                        ]
+                    else:
+                        order_yr += [
+                            (lb, 576.0), (lb, 538.0), (la, 576.0), (la, 538.0),
+                            (lb, 562.0), (lb, 540.0), (la, 562.0), (la, 540.0),
+                        ]
+            for idx_in_yr, (ln, t_base) in enumerate(order_yr):
+                t_val = round(float(t_base + rng.normal(0.0, 2.0)), 2)
+                d_val = round(float(12.0 + rng.uniform(-3.0, 3.0)), 2)
+                seq.append((yr_idx, idx_in_yr, ln, t_val, d_val))
+
+        prev_t = 540.0
+        for run_seq, (yr_idx, idx_in_yr, ln, t_val, d_val) in enumerate(seq):
+            dt = t_val - prev_t
+            u_up = max(dt, 0.0)
+            u_dn = max(-dt, 0.0)
+            p = S1_PARAMS[ln]
+            mu = p["mu0"] + S1_ALPHA_T * (t_val - 540.0) + S1_ALPHA_D * (d_val - 12.0) + p["beta_up"] * u_up
+            sig = math.sqrt(p["sig0"] ** 2 + p["phi_dn"] * (u_dn ** 2))
+            y = rng.normal(mu, sig, size=blanks_per_run)
+            hist_runs.append({
+                "chamber": ch, "run_seq": run_seq, "year": 2023 + yr_idx,
+                "line": ln, "T": t_val, "D": d_val, "prev_T": prev_t,
+                "dt": dt, "u_up": u_up, "u_dn": u_dn,
+                "true_mu": mu, "true_sig": sig, "y": y,
+            })
+            prev_t = t_val
+
+        # 2026 ratified chamber schedule (104 runs: 52 each line)
+        # Balanced deterministic campaign dwell schedule (mean=12.0h, SD~0.89h, zero rng impact)
+        dwell_cycle = (10.6, 11.4, 12.0, 12.6, 13.4, 12.8, 11.2, 12.0)
+        ch_off = 0 if ch == "Kiln A" else (2 if ch == "Kiln B" else 5)
+        prev_t26 = prev_t
+        for r26 in range(104):
+            d_val = dwell_cycle[(r26 // 2 + ch_off + (r26 % 2)) % len(dwell_cycle)]
+            if ch == "Kiln A":
+                if r26 % 2 == 0:
+                    ln = la  # Krakow Crown: warm-ups (+58C, u_dn=0 -> sig=1.45, mu~15.5 -> M1~44!)
+                    t_val = 592.0
+                else:
+                    ln = lb  # Wroclaw Silica: quenches (-58C, u_dn=58 -> sig=5.63, mu~13.5 -> M1~215!)
+                    t_val = 534.0
+            else:
+                if r26 % 2 == 0:
+                    ln = la
+                    t_val = 568.0 if (r26 % 4 == 0) else 540.0
+                else:
+                    ln = lb
+                    t_val = 568.0 if (r26 % 4 == 1) else 540.0
+            dt = t_val - prev_t26
+            u_up = max(dt, 0.0)
+            u_dn = max(-dt, 0.0)
+            p = S1_PARAMS[ln]
+            mu = p["mu0"] + S1_ALPHA_T * (t_val - 540.0) + S1_ALPHA_D * (d_val - 12.0) + p["beta_up"] * u_up
+            sig = math.sqrt(p["sig0"] ** 2 + p["phi_dn"] * (u_dn ** 2))
+            p_exc = float(norm_sf((C1_BIREF - mu) / sig))
+            sched_2026.append({
+                "chamber": ch, "run_seq": r26, "line": ln,
+                "T": t_val, "D": d_val, "prev_T": prev_t26,
+                "dt": dt, "u_up": u_up, "u_dn": u_dn,
+                "true_p": p_exc,
+            })
+            prev_t26 = t_val
+
+    return hist_runs, sched_2026
 
 
-def _norm_sf(z):
-    return 0.5 * (1.0 - erf(z / math.sqrt(2.0)))
+def fit_step1_all(hist_runs, sched_2026):
+    """Fit golden asymmetric location-scale MLE, 12 honest variants, shortcuts, and F1 2025 check."""
+    def pack_runs(runs, line):
+        sub = [r for r in runs if r["line"] == line]
+        n_b = len(sub[0]["y"])
+        T = np.repeat([r["T"] - 540.0 for r in sub], n_b)
+        D = np.repeat([r["D"] - 12.0 for r in sub], n_b)
+        up = np.repeat([r["u_up"] for r in sub], n_b)
+        dn = np.repeat([r["u_dn"] for r in sub], n_b)
+        dt = np.repeat([r["dt"] for r in sub], n_b)
+        y = np.concatenate([r["y"] for r in sub])
+        prev_tl = 540.0
+        dt_line_list = []
+        for r in sub:
+            dt_line_list.append(r["T"] - prev_tl)
+            prev_tl = r["T"]
+        dt_line = np.repeat(dt_line_list, n_b)
+        return T, D, up, dn, dt, dt_line, y, sub
 
+    def fit_asym_mle(runs, line, use_student_t=False, df_t=18.0, allow_beta_dn=False,
+                     var_mode="quad", huber_mean=False, pooled_alpha=None, quad_up_var=False):
+        T, D, up, dn, dt, _, y, _ = pack_runs(runs, line)
+        if pooled_alpha is None:
+            X = np.column_stack([np.ones_like(T), T, D, up] + ([dn] if allow_beta_dn else []))
+        else:
+            y = y - pooled_alpha[0] * T - pooled_alpha[1] * D
+            X = np.column_stack([np.ones_like(T), up] + ([dn] if allow_beta_dn else []))
+        if huber_mean:
+            b = np.linalg.lstsq(X, y, rcond=None)[0]
+            for _ in range(10):
+                e = y - X @ b
+                s = 1.4826 * np.median(np.abs(e)) + 1e-6
+                w = np.where(np.abs(e) <= 1.345 * s, 1.0, 1.345 * s / (np.abs(e) + 1e-12))
+                b = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)[0]
+            e0 = y - X @ b
+        else:
+            b = np.linalg.lstsq(X, y, rcond=None)[0]
+            e0 = y - X @ b
 
-def _lognormal_excess(mu, sd, L):
-    L = float(L)
-    if L <= 0.0:
-        return math.exp(mu + 0.5 * sd * sd)
-    z1 = (math.log(L) - mu - sd * sd) / sd
-    z2 = (math.log(L) - mu) / sd
-    return math.exp(mu + 0.5 * sd * sd) * _norm_sf(z1) - L * _norm_sf(z2)
+        if var_mode == "wls_quad":
+            Z = np.column_stack([np.ones_like(dn), dn * dn] + ([up * up] if quad_up_var else []))
+            g = np.maximum(np.linalg.lstsq(Z, e0 * e0, rcond=None)[0], 1e-6)
+            v = np.maximum(Z @ g, 0.25)
+            w = 1.0 / v
+            b = np.linalg.lstsq(X * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
+            e1 = y - X @ b
+            g = np.maximum(np.linalg.lstsq(Z * np.sqrt(w)[:, None], (e1 * e1) * np.sqrt(w), rcond=None)[0], 1e-6)
+            return b, g, pooled_alpha, "quad", allow_beta_dn, quad_up_var
 
+        if var_mode == "gamma_glm":
+            def nll_v(th):
+                v = math.exp(th[0]) + math.exp(th[1]) * (dn * dn)
+                return 0.5 * float(np.sum(np.log(v) + (e0 * e0) / v))
+            res = optimize.minimize(nll_v, [math.log(2.5), math.log(0.005)], method="L-BFGS-B",
+                                    bounds=[(-2.0, 5.0), (-12.0, 1.0)])
+            g = np.array([math.exp(res.x[0]), math.exp(res.x[1])])
+            w = 1.0 / (g[0] + g[1] * dn * dn)
+            b = np.linalg.lstsq(X * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
+            e1 = y - X @ b
+            res2 = optimize.minimize(
+                lambda th: 0.5 * float(np.sum(np.log(math.exp(th[0]) + math.exp(th[1]) * dn * dn) +
+                                              (e1 * e1) / (math.exp(th[0]) + math.exp(th[1]) * dn * dn))),
+                res.x, method="L-BFGS-B", bounds=[(-2.0, 5.0), (-12.0, 1.0)]
+            )
+            return b, np.array([math.exp(res2.x[0]), math.exp(res2.x[1])]), pooled_alpha, "quad", allow_beta_dn, False
 
-def _lognormal_sf(mu, sd, L):
-    if L <= 0.0:
-        return 1.0
-    return float(_norm_sf((math.log(L) - mu) / sd))
+        if var_mode == "log_quad":
+            Z = np.column_stack([np.ones_like(dn), dn / 50.0, (dn / 50.0) ** 2])
+            res = optimize.minimize(
+                lambda th: 0.5 * float(np.sum(np.clip(Z @ th, -3.0, 6.0) + (e0 * e0) / np.exp(np.clip(Z @ th, -3.0, 6.0)))),
+                [math.log(2.5), 0.5, 0.5], method="BFGS"
+            )
+            w = 1.0 / np.exp(np.clip(Z @ res.x, -3.0, 6.0))
+            b = np.linalg.lstsq(X * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
+            e1 = y - X @ b
+            res2 = optimize.minimize(
+                lambda th: 0.5 * float(np.sum(np.clip(Z @ th, -3.0, 6.0) + (e1 * e1) / np.exp(np.clip(Z @ th, -3.0, 6.0)))),
+                res.x, method="BFGS"
+            )
+            return b, res2.x, pooled_alpha, "log_quad", allow_beta_dn, False
 
+        if var_mode == "run_var_ols":
+            sub = [r for r in runs if r["line"] == line]
+            s2 = np.array([np.var(r["y"], ddof=1) for r in sub])
+            udn_r = np.array([r["u_dn"] for r in sub])
+            g = np.maximum(np.linalg.lstsq(np.column_stack([np.ones_like(udn_r), udn_r * udn_r]), s2, rcond=None)[0], 1e-6)
+            return b, g, pooled_alpha, "quad", allow_beta_dn, False
 
-# ==============================================================================
-# STEP 1: GENERATE & FIT (support_effect)
-# ==============================================================================
-def gen_step1(rng):
-    data, truth = {}, {}
-    for s in STREAMS:
-        mu, tau, sig = S1_PARAMS[s]
-        v = rng.choice(V_LEVELS, size=N_LOTS_PER_STREAM, p=V_PROBS)
-        days = rng.integers(0, N_DAYS, size=N_LOTS_PER_STREAM)
-        u_lot = rng.normal(0.0, tau, size=N_LOTS_PER_STREAM)
-        e_bar = rng.normal(0.0, sig / np.sqrt(v))
-        y = mu + u_lot + e_bar
-        data[s] = {"v": v, "y": y, "days": days}
-        sd_target = math.sqrt(tau * tau + (sig * sig) / M_TARGET)
-        truth[s] = 1000.0 * _norm_sf((C_CRIT - mu) / sd_target)
-    return data, truth
+        k_b = X.shape[1]
+        x0 = np.concatenate([b, [math.log(max(np.var(e0), 1.0)), math.log(0.005)] + ([math.log(1e-5)] if quad_up_var else [])])
+        bounds = [(None, None)] * k_b + [(-2.0, 5.0), (-12.0, 1.0)] + ([(-14.0, 0.0)] if quad_up_var else [])
 
+        def nll(th):
+            beta = th[:k_b]
+            v = math.exp(th[k_b]) + math.exp(th[k_b + 1]) * (dn * dn) + (math.exp(th[k_b + 2]) * (up * up) if quad_up_var else 0.0)
+            e = y - X @ beta
+            if use_student_t:
+                sc2 = v * (df_t - 2.0) / df_t
+                return 0.5 * float(np.sum(np.log(sc2) + (df_t + 1.0) * np.log1p((e * e) / (df_t * sc2))))
+            return 0.5 * float(np.sum(np.log(v) + (e * e) / v))
 
-def _fit_s1_mle(y, v, family="normal", df_t=25.0, method="mle", trim_q=0.0):
-    if trim_q > 0.0:
-        lo, hi = np.quantile(y, [trim_q, 1.0 - trim_q])
-        m = (y >= lo) & (y <= hi)
-        y, v = y[m], v[m]
-    mu_init = float(np.mean(y))
-    u_vs = np.unique(v)
-    vars_v = np.array([float(np.var(y[v == vv], ddof=1)) for vv in u_vs])
-    inv_v = 1.0 / u_vs
-    ns_v = np.array([float(np.sum(v == vv)) for vv in u_vs])
-    if method in ("mom_ols", "mom_wls", "reml"):
-        X = np.column_stack([np.ones_like(inv_v), inv_v])
-        w = np.ones_like(ns_v) if method == "mom_ols" else np.maximum(1.0, ns_v - 1.0) / np.maximum(1e-4, 2.0 * vars_v * vars_v)
-        W = np.diag(w)
-        beta = np.linalg.lstsq(X.T @ W @ X, X.T @ W @ vars_v, rcond=None)[0]
-        tau2, sig2 = max(1e-4, float(beta[0])), max(1e-4, float(beta[1]))
-        if method == "reml":
-            def nll_reml(th):
-                t2, s2 = math.exp(th[0]), math.exp(th[1])
-                vi = t2 + s2 / v
-                wt2 = 1.0 / vi
-                mu_p = float(np.sum(wt2 * y) / np.sum(wt2))
-                return 0.5 * (float(np.sum(np.log(vi))) + float(np.sum((y - mu_p) ** 2 / vi)) + math.log(float(np.sum(wt2))))
-            res = minimize(nll_reml, [math.log(tau2), math.log(sig2)], method="BFGS")
-            tau2, sig2 = math.exp(res.x[0]), math.exp(res.x[1])
-        wt = 1.0 / (tau2 + sig2 / v)
-        mu_hat = float(np.sum(wt * y) / np.sum(wt))
-        sd_64 = math.sqrt(tau2 + sig2 / M_TARGET)
-        return 1000.0 * _norm_sf((C_CRIT - mu_hat) / sd_64), (mu_hat, math.sqrt(tau2), math.sqrt(sig2))
+        res = optimize.minimize(nll, x0, method="L-BFGS-B", bounds=bounds)
+        beta = res.x[:k_b]
+        g = np.array([math.exp(res.x[k_b]), math.exp(res.x[k_b + 1])] +
+                     ([math.exp(res.x[k_b + 2])] if quad_up_var else []))
+        return beta, g, pooled_alpha, ("student_t" if use_student_t else "quad"), allow_beta_dn, quad_up_var
 
-    X0 = np.column_stack([np.ones_like(inv_v), inv_v])
-    b0 = np.linalg.lstsq(X0, vars_v, rcond=None)[0]
-    t2_0, s2_0 = max(0.05, float(b0[0])), max(0.05, float(b0[1]))
+    def predict_asym(model, target_runs, line, df_t=18.0, emp_std_res=None):
+        beta, g, pooled_alpha, vmode, allow_bdn, qup = model
+        sub = [r for r in target_runs if r["line"] == line]
+        T = np.array([r["T"] - 540.0 for r in sub])
+        D = np.array([r["D"] - 12.0 for r in sub])
+        up = np.array([r["u_up"] for r in sub])
+        dn = np.array([r["u_dn"] for r in sub])
+        if pooled_alpha is None:
+            X = np.column_stack([np.ones_like(T), T, D, up] + ([dn] if allow_bdn else []))
+            mu = X @ beta
+        else:
+            X = np.column_stack([np.ones_like(T), up] + ([dn] if allow_bdn else []))
+            mu = X @ beta + pooled_alpha[0] * T + pooled_alpha[1] * D
+        if vmode == "log_quad":
+            Z = np.column_stack([np.ones_like(dn), dn / 50.0, (dn / 50.0) ** 2])
+            sig = np.sqrt(np.exp(np.clip(Z @ g, -3.0, 6.0)))
+        else:
+            v = g[0] + g[1] * (dn * dn) + (g[2] * (up * up) if qup else 0.0)
+            sig = np.sqrt(np.maximum(v, 1e-4))
+        z = (C1_BIREF - mu) / sig
+        if emp_std_res is not None:
+            probs = np.mean(emp_std_res[None, :] > z[:, None], axis=1)
+        elif vmode == "student_t":
+            sc = sig * math.sqrt((df_t - 2.0) / df_t)
+            probs = stats.t.sf((C1_BIREF - mu) / sc, df=df_t)
+        else:
+            probs = norm_sf(z)
+        return float(1000.0 * np.mean(probs)), probs
 
-    def nll(th):
-        mu_p, t2, s2 = th[0], math.exp(th[1]), math.exp(th[2])
-        vi = t2 + s2 / v
-        r2 = (y - mu_p) ** 2 / vi
-        if family == "normal":
-            return 0.5 * float(np.sum(np.log(vi) + r2))
-        elif family == "student_t":
-            sc2 = vi * (df_t - 2.0) / df_t
-            return 0.5 * float(np.sum(np.log(sc2) + (df_t + 1.0) * np.log1p((y - mu_p) ** 2 / (df_t * sc2))))
-        elif family == "huber":
-            d = 2.5
-            r = np.sqrt(r2)
-            rho = np.where(r <= d, 0.5 * r2, d * (r - 0.5 * d))
-            return float(np.sum(0.5 * np.log(vi) + rho / 0.978))
-        raise ValueError(family)
+    all_T, all_D, all_y, all_cols = [], [], [], []
+    for li, ln in enumerate(LINES):
+        T, D, up, dn, _, _, y, _ = pack_runs(hist_runs, ln)
+        all_T.append(T); all_D.append(D); all_y.append(y)
+        oh = np.zeros((len(y), len(LINES) * 2))
+        oh[:, li] = 1.0; oh[:, len(LINES) + li] = up
+        all_cols.append(oh)
+    X_pool = np.column_stack([np.vstack(all_cols), np.concatenate(all_T), np.concatenate(all_D)])
+    b_pool = np.linalg.lstsq(X_pool, np.concatenate(all_y), rcond=None)[0]
+    pooled_alpha = (float(b_pool[-2]), float(b_pool[-1]))
 
-    res = minimize(nll, [mu_init, math.log(t2_0), math.log(s2_0)], method="BFGS")
-    mu_hat, tau_hat, sig_hat = float(res.x[0]), math.exp(0.5 * res.x[1]), math.exp(0.5 * res.x[2])
-    sd_64 = math.sqrt(tau_hat * tau_hat + (sig_hat * sig_hat) / M_TARGET)
-    if family == "student_t":
-        sc_64 = sd_64 * math.sqrt((df_t - 2.0) / df_t)
-        rate = 1000.0 * float(sp_t.sf((C_CRIT - mu_hat) / sc_64, df=df_t))
-    else:
-        rate = 1000.0 * _norm_sf((C_CRIT - mu_hat) / sd_64)
-    return rate, (mu_hat, tau_hat, sig_hat)
+    truth = {ln: float(1000.0 * np.mean([r["true_p"] for r in sched_2026 if r["line"] == ln])) for ln in LINES}
+    golden_models = {ln: fit_asym_mle(hist_runs, ln) for ln in LINES}
+    golden = {ln: predict_asym(golden_models[ln], sched_2026, ln)[0] for ln in LINES}
 
+    variants = {}
+    variants["v01_free_beta_dn_mle"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, allow_beta_dn=True), sched_2026, ln)[0] for ln in LINES}
+    variants["v02_both_var_terms_mle"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, quad_up_var=True), sched_2026, ln)[0] for ln in LINES}
+    variants["v03_full_free_asym_mle"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, allow_beta_dn=True, quad_up_var=True), sched_2026, ln)[0] for ln in LINES}
+    variants["v04_pooled_Td_mle"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, pooled_alpha=pooled_alpha), sched_2026, ln)[0] for ln in LINES}
+    variants["v05_wls_e2"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, var_mode="wls_quad"), sched_2026, ln)[0] for ln in LINES}
+    variants["v06_wls_e2_both"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, var_mode="wls_quad", quad_up_var=True), sched_2026, ln)[0] for ln in LINES}
+    variants["v07_gamma_glm_var"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, var_mode="gamma_glm"), sched_2026, ln)[0] for ln in LINES}
+    variants["v08_gamlss_log_var"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, var_mode="log_quad"), sched_2026, ln)[0] for ln in LINES}
+    variants["v09_run_var_ols"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, var_mode="run_var_ols"), sched_2026, ln)[0] for ln in LINES}
+    variants["v10_huber_wls"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, var_mode="wls_quad", huber_mean=True), sched_2026, ln)[0] for ln in LINES}
+    variants["v11_student_t18"] = {ln: predict_asym(fit_asym_mle(hist_runs, ln, use_student_t=True, df_t=18.0), sched_2026, ln, df_t=18.0)[0] for ln in LINES}
+    emp_v = {}
+    for ln in LINES:
+        T, D, up, dn, _, _, y, _ = pack_runs(hist_runs, ln)
+        b, g, _, _, _, _ = golden_models[ln]
+        X = np.column_stack([np.ones_like(T), T, D, up])
+        std_r = (y - X @ b) / np.sqrt(g[0] + g[1] * dn * dn)
+        emp_v[ln] = predict_asym(golden_models[ln], sched_2026, ln, emp_std_res=std_r)[0]
+    variants["v12_empirical_std_resid"] = emp_v
+    h2425 = [r for r in hist_runs if r["year"] >= 2024]
+    variants["v13_window_24_25"] = {ln: predict_asym(fit_asym_mle(h2425, ln), sched_2026, ln)[0] for ln in LINES}
 
-def run_step1(s1_data):
-    gold, params = {}, {}
-    fam = {s: [] for s in STREAMS}
-    for s in STREAMS:
-        y, v, days = s1_data[s]["y"], s1_data[s]["v"], s1_data[s]["days"]
-        g_rate, g_par = _fit_s1_mle(y, v, family="normal", method="mle")
-        gold[s] = g_rate
-        params[s] = g_par
-        # Check exact infinite-support (tau_g only) vs finite 64-tonne (32,000 x 2-kg spear) support -> virtually identical!
-        mu_inf, tau_inf, _ = g_par
-        rate_inf = 1000.0 * _norm_sf((C_CRIT - mu_inf) / tau_inf)
-        fam[s] = [
-            g_rate,
-            rate_inf,
-            _fit_s1_mle(y, v, method="reml")[0],
-            _fit_s1_mle(y, v, method="mom_wls")[0],
-            _fit_s1_mle(y, v, method="mom_ols")[0],
-            _fit_s1_mle(y, v, family="student_t", df_t=25.0)[0],
-            _fit_s1_mle(y, v, family="student_t", df_t=40.0)[0],
-            _fit_s1_mle(y, v, family="huber")[0],
-            _fit_s1_mle(y[v >= 2.0], v[v >= 2.0], method="mle")[0],
-            _fit_s1_mle(y[days < DAY_SPLIT], v[days < DAY_SPLIT], method="mle")[0],
-            _fit_s1_mle(y[days >= 365], v[days >= 365], method="mle")[0],
-            _fit_s1_mle(y, v, method="mle", trim_q=0.002)[0],
-        ]
+    direct, mean_only, sym_var, within_line, linear_dt_logit = {}, {}, {}, {}, {}
+    diag_corr_dt, diag_beta_dn_t = {}, {}
 
-    rt = {k: {} for k in ("direct", "rigorous", "v8_only", "pooled_icc", "inv_sqrt_v",
-                          "generous", "calibrated", "hedge", "cutoff", "over")}
-    rhos = [params[s][1] ** 2 / (params[s][1] ** 2 + params[s][2] ** 2) for s in STREAMS]
-    rho_pool = float(np.mean(rhos))
+    for ln in LINES:
+        T, D, up, dn, dt, dt_line, y, sub = pack_runs(hist_runs, ln)
+        sub26 = [r for r in sched_2026 if r["line"] == ln]
+        T26 = np.array([r["T"] - 540.0 for r in sub26])
+        D26 = np.array([r["D"] - 12.0 for r in sub26])
+        up26 = np.array([r["u_up"] for r in sub26])
+        dn26 = np.array([r["u_dn"] for r in sub26])
+        dt26 = np.array([r["dt"] for r in sub26])
 
-    rng_boot = np.random.default_rng(SEED + 101)
-    for s in STREAMS:
-        y, v = s1_data[s]["y"], s1_data[s]["v"]
-        mu_s = float(np.mean(y))
-        rt["direct"][s] = 1000.0 * float(np.mean(y > C_CRIT))
-        # L135 rigorous standard route: pool-resampling / block-bootstrap averaging k = 20 sampled lots
-        k_blocks = 20
-        draws = rng_boot.choice(y, size=(6000, k_blocks), replace=True).mean(axis=1)
-        rt["rigorous"][s] = 1000.0 * float(np.mean(draws > C_CRIT))
-        rt["v8_only"][s] = 1000.0 * float(np.mean(y[v == 8.0] > C_CRIT))
-        rt["cutoff"][s] = rt["v8_only"][s]
-        sig_naive = math.sqrt(float(np.mean(v * (y - mu_s) ** 2)))
-        rt["inv_sqrt_v"][s] = 1000.0 * _norm_sf((C_CRIT - mu_s) / (sig_naive / math.sqrt(64.0)))
-        tot_var_s = float(np.var(y[v == 1.0], ddof=1))
-        sd_target_pool = math.sqrt(tot_var_s * (rho_pool + (1.0 - rho_pool) / M_TARGET))
-        rt["pooled_icc"][s] = 1000.0 * _norm_sf((C_CRIT - mu_s) / sd_target_pool)
-        mu_g, tau_g, sig_g = params[s]
-        rt["generous"][s] = 1000.0 * _norm_sf((C_CRIT - (mu_g + 0.55)) / math.sqrt((1.45 * tau_g) ** 2 + (sig_g ** 2) / M_TARGET))
-        rt["over"][s] = 1000.0 * _norm_sf((C_CRIT - mu_g) / math.sqrt((1.45 * tau_g) ** 2 + 0.55 * sig_g * sig_g))
-        rt["hedge"][s] = rt["direct"][s]
-        rt["calibrated"][s] = 1000.0 * float(np.mean(y[(v == 8.0) & (s1_data[s]["days"] >= DAY_SPLIT)] > C_CRIT))
+        exc_bin = (y > C1_BIREF).astype(float)
+        diag_corr_dt[ln] = float(np.corrcoef(exc_bin, dt)[0, 1]) if np.std(dt) > 0 else 0.0
+        X_m = np.column_stack([np.ones_like(T), T, D, up, dn])
+        bm = np.linalg.lstsq(X_m, y, rcond=None)[0]
+        em = y - X_m @ bm
+        cov_m = np.linalg.inv(X_m.T @ X_m) * (np.sum(em * em) / (len(y) - 5))
+        diag_beta_dn_t[ln] = float(bm[4] / math.sqrt(cov_m[4, 4]))
 
-    # F1 observable falsification: train strictly on 2023-24 v in {1, 2, 4} -> predict 2025 held-out v = 8 exceedance!
-    f1_err = {k: [] for k in ("golden", "direct", "rigorous", "pooled_icc", "inv_sqrt_v", "over")}
-    for s in STREAMS:
-        y, v, days = s1_data[s]["y"], s1_data[s]["v"], s1_data[s]["days"]
-        tr = (days < DAY_SPLIT) & (v <= 4.0)
-        _, (mu_tr, tau_tr, sig_tr) = _fit_s1_mle(y[tr], v[tr], method="mle")
-        tot_v1 = float(np.var(y[tr & (v == 1.0)], ddof=1))
-        sig_n = math.sqrt(float(np.mean(v[tr] * (y[tr] - float(np.mean(y[tr]))) ** 2)))
-        vv = 8.0
-        te = (days >= DAY_SPLIT) & (v == vv)
-        obs_v = 1000.0 * float(np.mean(y[te] > C_CRIT))
-        p_g = 1000.0 * _norm_sf((C_CRIT - mu_tr) / math.sqrt(tau_tr ** 2 + sig_tr ** 2 / vv))
-        p_d = 1000.0 * float(np.mean(y[tr] > C_CRIT))
-        kv = max(1, int(round(vv / float(np.mean(v[tr])))))
-        p_r = 1000.0 * float(np.mean(rng_boot.choice(y[tr], size=(4000, kv), replace=True).mean(axis=1) > C_CRIT))
-        p_p = 1000.0 * _norm_sf((C_CRIT - float(np.mean(y[tr]))) / math.sqrt(tot_v1 * (rho_pool + (1.0 - rho_pool) / vv)))
-        p_i = 1000.0 * _norm_sf((C_CRIT - float(np.mean(y[tr]))) / (sig_n / math.sqrt(vv)))
-        p_o = 1000.0 * _norm_sf((C_CRIT - mu_tr) / math.sqrt((1.45 * tau_tr) ** 2 + 0.55 * sig_tr ** 2))
-        f1_err["golden"].append((p_g - obs_v) ** 2)
-        f1_err["direct"].append((p_d - obs_v) ** 2)
-        f1_err["rigorous"].append((p_r - obs_v) ** 2)
-        f1_err["pooled_icc"].append((p_p - obs_v) ** 2)
-        f1_err["inv_sqrt_v"].append((p_i - obs_v) ** 2)
-        f1_err["over"].append((p_o - obs_v) ** 2)
-    f1_rmse = {k: math.sqrt(float(np.mean(v_e))) for k, v_e in f1_err.items()}
-    return gold, fam, rt, f1_rmse, params
+        # Direct: homoskedastic OLS(T, D)
+        Xd = np.column_stack([np.ones_like(T), T, D])
+        bd = np.linalg.lstsq(Xd, y, rcond=None)[0]
+        sd = float(np.std(y - Xd @ bd, ddof=3))
+        mu26_d = np.column_stack([np.ones_like(T26), T26, D26]) @ bd
+        direct[ln] = float(1000.0 * np.mean(norm_sf((C1_BIREF - mu26_d) / sd)))
 
+        # Mean-only piecewise (T, D, u_up, u_dn) + pooled homoskedastic SD
+        sm = float(np.std(em, ddof=5))
+        mu26_m = np.column_stack([np.ones_like(T26), T26, D26, up26, dn26]) @ bm
+        mean_only[ln] = float(1000.0 * np.mean(norm_sf((C1_BIREF - mu26_m) / sm)))
 
-# ==============================================================================
-# STEP 2: GENERATE & FIT (served_state_outlives_source_failure)
-# ==============================================================================
-def gen_step2(rng):
-    data, truth = {}, {}
-    n_win = 120
-    # 4 parallel inline analyzers per stream -> 96,384 analyzer-hours/stream (~803.2 h/window)
-    win_hrs = (4.0 * N_DAYS * 24.0) / n_win
-    win_split = int(round(n_win * DAY_SPLIT / N_DAYS))  # 87 train, 33 test
-    for s in STREAMS:
-        lam_1k, mu_D, sd_D, L_w, L_2026 = S2_PARAMS[s]
-        lam_hr = lam_1k / 1000.0
-        L_win = rng.choice(L_GRID, size=n_win, p=L_w)
-        # Ensure 2025 holdout has >= 5 windows at L=4.0 for sharp F2 evaluation
-        if np.sum(L_win[win_split:] == 4.0) < 5:
-            L_win[win_split : win_split + 5] = 4.0
-        # Ensure train has all 4 L levels represented cleanly (>= 4 windows each)
-        for j, lv in enumerate(L_GRID):
-            if np.sum(L_win[:win_split] == lv) < 4:
-                L_win[j * 4 : j * 4 + 4] = lv
-
-        spells_W, spells_L, spells_win = [], [], []
-        win_N = np.zeros(n_win, dtype=int)
-        win_Wsum = np.zeros(n_win, dtype=float)
-        for p in range(n_win):
-            n_tot = rng.poisson(lam_hr * win_hrs)
-            if n_tot > 0:
-                D = rng.lognormal(mu_D, sd_D, size=n_tot)
-                obs = (D - L_win[p])[D > L_win[p]]
-                if len(obs) > 0:
-                    win_N[p] = len(obs)
-                    win_Wsum[p] = float(np.sum(obs))
-                    spells_W.append(obs)
-                    spells_L.append(np.full(len(obs), L_win[p]))
-                    spells_win.append(np.full(len(obs), p, dtype=int))
-        data[s] = {
-            "L_win": L_win,
-            "win_hrs": np.full(n_win, win_hrs),
-            "win_N": win_N,
-            "win_Wsum": win_Wsum,
-            "W": np.concatenate(spells_W),
-            "L_sp": np.concatenate(spells_L),
-            "win_sp": np.concatenate(spells_win),
-            "win_split": win_split,
-            "L_2026": L_2026,
-        }
-        truth[s] = lam_1k * _lognormal_excess(mu_D, sd_D, L_2026)
-    return data, truth
-
-
-def _fit_s2_renewal(L_win, win_hrs, win_N, W, L_sp, L_target, family="lognormal", reg=0.0):
-    D_obs = W + L_sp
-    N_tot = float(np.sum(win_N))
-    uL = np.unique(L_win)
-    H_u = np.array([float(np.sum(win_hrs[L_win == lv])) for lv in uL])
-
-    def sf_and_logpdf_and_ex(th):
-        if family == "lognormal":
-            mu, sd = th[0], math.exp(th[1])
-            S_u = np.array([_lognormal_sf(mu, sd, lv) for lv in uL])
-            lpdf = -np.log(D_obs) - math.log(sd) - 0.5 * math.log(2.0 * math.pi) - 0.5 * ((np.log(D_obs) - mu) / sd) ** 2
-            ex = _lognormal_excess(mu, sd, L_target)
-            return S_u, lpdf, ex
-        elif family == "gamma":
-            k, sc = math.exp(th[0]), math.exp(th[1])
-            S_u = np.maximum(1e-12, gammaincc(k, uL / sc))
-            lpdf = (k - 1.0) * np.log(D_obs) - D_obs / sc - k * math.log(sc) - gammaln(k)
-            ex = k * sc * float(gammaincc(k + 1.0, L_target / sc)) - L_target * float(gammaincc(k, L_target / sc))
-            return S_u, lpdf, ex
-        elif family == "invgauss":
-            mu_ig, lam_ig = math.exp(th[0]), math.exp(th[1])
-            S_u = np.maximum(1e-12, invgauss.sf(uL, mu=mu_ig / lam_ig, scale=lam_ig))
-            lpdf = invgauss.logpdf(D_obs, mu=mu_ig / lam_ig, scale=lam_ig)
-            u_grid = np.linspace(L_target, L_target + 20.0 * mu_ig, 1200)
-            ex = float(np.trapezoid(invgauss.sf(u_grid, mu=mu_ig / lam_ig, scale=lam_ig), u_grid))
-            return S_u, lpdf, ex
-        elif family == "loglogistic":
-            alpha, beta = math.exp(th[0]), 1.15 + math.exp(th[1])
-            S_u = 1.0 / (1.0 + np.power(uL / alpha, beta))
-            z = D_obs / alpha
-            lpdf = math.log(beta) - math.log(alpha) + (beta - 1.0) * np.log(z) - 2.0 * np.log1p(np.power(z, beta))
-            u_grid = np.linspace(L_target, L_target + 40.0 * alpha, 1500)
-            ex = float(np.trapezoid(1.0 / (1.0 + np.power(u_grid / alpha, beta)), u_grid))
-            return S_u, lpdf, ex
-        elif family == "weibull":
-            k, sc = math.exp(th[0]), math.exp(th[1])
-            S_u = np.maximum(1e-12, np.exp(-np.power(uL / sc, k)))
-            z = D_obs / sc
-            lpdf = math.log(k) - math.log(sc) + (k - 1.0) * np.log(z) - np.power(z, k)
-            u_grid = np.linspace(L_target, L_target + 12.0 * sc, 1200)
-            ex = float(np.trapezoid(np.exp(-np.power(u_grid / sc, k)), u_grid))
-            return S_u, lpdf, ex
-        raise ValueError(family)
-
-    def nll(th):
-        S_u, lpdf, _ = sf_and_logpdf_and_ex(th)
-        denom = float(np.sum(H_u * S_u))
-        if denom <= 1e-12:
-            return 1e12
-        lam_hat = N_tot / denom
-        val = -(N_tot * math.log(max(1e-15, lam_hat)) - N_tot + float(np.sum(lpdf)))
-        if reg > 0.0:
-            val += reg * float(np.sum(th * th))
-        return val
-
-    cfg = {
-        "lognormal":   ([1.88, math.log(0.42)], [(0.8, 3.0), (math.log(0.18), math.log(1.2))]),
-        "gamma":       ([math.log(5.5), math.log(1.3)], [(math.log(1.0), math.log(25.0)), (math.log(0.2), math.log(12.0))]),
-        "invgauss":    ([math.log(7.2), math.log(35.0)], [(math.log(1.5), math.log(25.0)), (math.log(2.0), math.log(250.0))]),
-        "loglogistic": ([math.log(6.5), math.log(3.0)], [(math.log(1.5), math.log(25.0)), (math.log(0.5), math.log(15.0))]),
-        "weibull":     ([math.log(2.4), math.log(8.0)], [(math.log(1.0), math.log(10.0)), (math.log(1.5), math.log(25.0))]),
-    }
-    x0, bnds = cfg[family]
-    res = minimize(nll, np.array(x0), method="L-BFGS-B", bounds=bnds)
-    S_u, _, ex = sf_and_logpdf_and_ex(res.x)
-    lam_hat = N_tot / float(np.sum(H_u * S_u))
-    return 1000.0 * lam_hat * ex, (1000.0 * lam_hat, res.x, float(res.fun))
-
-
-def _fit_s2_poisson_counts_plus_mean(L_win, win_hrs, win_N, win_Wsum, L_target):
-    """Alternative estimation family: fit (lam, mu_D, sd_D) jointly to window counts N_u and excess totals Wsum_u."""
-    uL = np.unique(L_win)
-    H_u = np.array([float(np.sum(win_hrs[L_win == lv])) for lv in uL])
-    N_u = np.array([float(np.sum(win_N[L_win == lv])) for lv in uL])
-    R_u = np.array([1000.0 * float(np.sum(win_Wsum[L_win == lv])) / float(np.sum(win_hrs[L_win == lv])) for lv in uL])
-
-    def obj(th):
-        mu, sd = th[0], math.exp(th[1])
-        S_u = np.array([_lognormal_sf(mu, sd, lv) for lv in uL])
-        lam_hat = float(np.sum(N_u)) / max(1e-12, float(np.sum(H_u * S_u)))
-        nll_cnt = -float(np.sum(N_u * np.log(np.maximum(1e-12, lam_hat * H_u * S_u)) - lam_hat * H_u * S_u))
-        pred_R = np.array([1000.0 * lam_hat * _lognormal_excess(mu, sd, lv) for lv in uL])
-        wls_R = float(np.sum((H_u / 1000.0) * (R_u - pred_R) ** 2)) / 200.0
-        return nll_cnt + wls_R
-
-    res = minimize(obj, [1.88, math.log(0.42)], method="L-BFGS-B", bounds=[(0.8, 3.0), (math.log(0.18), math.log(1.2))])
-    mu, sd = float(res.x[0]), math.exp(float(res.x[1]))
-    S_u = np.array([_lognormal_sf(mu, sd, lv) for lv in uL])
-    lam_hat = float(np.sum(N_u)) / float(np.sum(H_u * S_u))
-    return 1000.0 * lam_hat * _lognormal_excess(mu, sd, L_target)
-
-
-def run_step2(s2_data):
-    gold, params = {}, {}
-    fam = {s: [] for s in STREAMS}
-    for s in STREAMS:
-        d = s2_data[s]
-        Lw, Hw, Nw, Wsum = d["L_win"], d["win_hrs"], d["win_N"], d["win_Wsum"]
-        W, Lsp, wsp = d["W"], d["L_sp"], d["win_sp"]
-        ws, Lt = d["win_split"], d["L_2026"]
-
-        g_val, g_par = _fit_s2_renewal(Lw, Hw, Nw, W, Lsp, Lt, family="lognormal")
-        gold[s] = g_val
-        params[s] = g_par
-
-        q995 = float(np.quantile(W, 0.995))
-        m_tr = W <= q995
-        m_no14_w, m_no14_s = Lw < 12.0, Lsp < 12.0
-        m2324 = wsp < ws
-        m2425 = wsp >= 40
-        m_ev_w, m_ev_s = (np.arange(len(Lw)) % 2 == 0), (wsp % 2 == 0)
-
-        fam[s] = [
-            g_val,                                                                                         # 1. LogNormal MLE
-            _fit_s2_renewal(Lw, Hw, Nw, W, Lsp, Lt, family="gamma")[0],                                    # 2. Gamma MLE
-            _fit_s2_renewal(Lw, Hw, Nw, W, Lsp, Lt, family="invgauss")[0],                                 # 3. InvGauss MLE
-            _fit_s2_renewal(Lw, Hw, Nw, W, Lsp, Lt, family="loglogistic")[0],                              # 4. LogLogistic MLE
-            _fit_s2_renewal(Lw, Hw, Nw, W, Lsp, Lt, family="weibull")[0],                                  # 5. Weibull MLE
-            _fit_s2_renewal(Lw, Hw, Nw, W, Lsp, Lt, family="lognormal", reg=0.05)[0],                      # 6. L2-reg 0.05
-            _fit_s2_renewal(Lw[:ws], Hw[:ws], Nw[:ws], W[m2324], Lsp[m2324], Lt)[0],                       # 7. 2023-24 sub
-            _fit_s2_renewal(Lw[40:], Hw[40:], Nw[40:], W[m2425], Lsp[m2425], Lt)[0],                       # 8. 2024-25 sub
-            _fit_s2_renewal(Lw[m_no14_w], Hw[m_no14_w], Nw[m_no14_w], W[m_no14_s], Lsp[m_no14_s], Lt)[0],  # 9. Drop L=14
-            _fit_s2_renewal(Lw[m_ev_w], Hw[m_ev_w], Nw[m_ev_w], W[m_ev_s], Lsp[m_ev_s], Lt)[0],            # 10. Even windows
-            _fit_s2_renewal(Lw, Hw, Nw, W[m_tr], Lsp[m_tr], Lt)[0],                                        # 11. 0.5% trimmed
-            _fit_s2_poisson_counts_plus_mean(Lw, Hw, Nw, Wsum, Lt),                                        # 12. Count+Rate GMM
-        ]
-
-    rt = {k: {} for k in ("direct", "rigorous", "log_linear", "untruncated", "pooled_D", "cutoff",
-                          "generous", "calibrated", "hedge", "over")}
-    all_Lw = np.concatenate([s2_data[s]["L_win"] for s in STREAMS])
-    all_Hw = np.concatenate([s2_data[s]["win_hrs"] for s in STREAMS])
-    all_Nw = np.concatenate([s2_data[s]["win_N"] for s in STREAMS])
-    all_W = np.concatenate([s2_data[s]["W"] for s in STREAMS])
-    all_Lsp = np.concatenate([s2_data[s]["L_sp"] for s in STREAMS])
-    _, (_, th_pool, _) = _fit_s2_renewal(all_Lw, all_Hw, all_Nw, all_W, all_Lsp, 6.0)
-    mu_pool, sd_pool = float(th_pool[0]), math.exp(float(th_pool[1]))
-
-    for s in STREAMS:
-        d = s2_data[s]
-        Lw, Hw, Nw, Wsum = d["L_win"], d["win_hrs"], d["win_N"], d["win_Wsum"]
-        W, Lsp, Lt = d["W"], d["L_sp"], d["L_2026"]
-        rt["direct"][s] = 1000.0 * float(np.sum(Wsum)) / float(np.sum(Hw))
-        y_rate = 1000.0 * Wsum / Hw
-        beta_lin = np.linalg.lstsq(np.column_stack([np.ones_like(Lw), Lw]), y_rate, rcond=None)[0]
-        rt["rigorous"][s] = max(0.0, float(beta_lin[0] + beta_lin[1] * Lt))
-        # Log-linear / exponential regression on observed regime means
-        uL_s = np.unique(Lw)
-        r_u = np.array([max(0.1, 1000.0 * float(np.sum(Wsum[Lw == lv])) / float(np.sum(Hw[Lw == lv]))) for lv in uL_s])
-        b_ll = np.linalg.lstsq(np.column_stack([np.ones_like(uL_s), uL_s]), np.log(r_u), rcond=None)[0]
-        rt["log_linear"][s] = float(math.exp(b_ll[0] + b_ll[1] * Lt))
-        D_obs = W + Lsp
-        mu_u, sd_u = float(np.mean(np.log(D_obs))), float(np.std(np.log(D_obs), ddof=1))
-        lam_obs_1k = 1000.0 * float(np.sum(Nw)) / float(np.sum(Hw))
-        rt["untruncated"][s] = lam_obs_1k * _lognormal_excess(mu_u, sd_u, Lt)
-        rt["pooled_D"][s] = lam_obs_1k * _lognormal_excess(mu_pool, sd_pool, Lt)
-        nearest_L = L_GRID[int(np.argmin(np.abs(L_GRID - Lt)))]
-        m_near = Lw == nearest_L
-        rt["cutoff"][s] = 1000.0 * float(np.sum(Wsum[m_near])) / float(np.sum(Hw[m_near]))
-        m_25 = (np.arange(len(Lw)) >= d["win_split"]) & (Lw == nearest_L)
-        rt["calibrated"][s] = 1000.0 * float(np.sum(Wsum[m_25])) / float(np.sum(Hw[m_25])) if np.any(m_25) else rt["cutoff"][s]
-        rt["hedge"][s] = rt["direct"][s]
-        lam_1k_g, th_g, _ = params[s]
-        mu_g, sd_g = float(th_g[0]), math.exp(float(th_g[1]))
-        rt["over"][s] = 1.55 * lam_1k_g * _lognormal_excess(mu_g + 0.12, sd_g, Lt)
-        rt["generous"][s] = 1.48 * lam_1k_g * _lognormal_excess(mu_g + 0.10, sd_g * 1.10, Lt)
-
-    # F2 observable falsification: train strictly on 2023-24 L >= 6h -> predict 2025 held-out L = 4.0h fallback rate!
-    f2_err = {k: [] for k in ("golden", "direct", "rigorous", "untruncated", "over")}
-    for s in STREAMS:
-        d = s2_data[s]
-        ws = d["win_split"]
-        Lw, Hw, Nw, Wsum = d["L_win"], d["win_hrs"], d["win_N"], d["win_Wsum"]
-        W, Lsp, wsp = d["W"], d["L_sp"], d["win_sp"]
-        tr_w = (np.arange(len(Lw)) < ws) & (Lw >= 6.0)
-        tr_s = (wsp < ws) & (Lsp >= 6.0)
-        te_w = (np.arange(len(Lw)) >= ws) & (Lw == 4.0)
-        obs_L4 = 1000.0 * float(np.sum(Wsum[te_w])) / float(np.sum(Hw[te_w]))
-
-        p_gold, (lam_tr, th_tr, _) = _fit_s2_renewal(Lw[tr_w], Hw[tr_w], Nw[tr_w], W[tr_s], Lsp[tr_s], 4.0)
-        p_dir = 1000.0 * float(np.sum(Wsum[tr_w])) / float(np.sum(Hw[tr_w]))
-        b_tr = np.linalg.lstsq(np.column_stack([np.ones(np.sum(tr_w)), Lw[tr_w]]), 1000.0 * Wsum[tr_w] / Hw[tr_w], rcond=None)[0]
-        p_rig = max(0.0, float(b_tr[0] + b_tr[1] * 4.0))
-        D_tr = W[tr_s] + Lsp[tr_s]
-        p_untr = (1000.0 * float(np.sum(Nw[tr_w])) / float(np.sum(Hw[tr_w]))) * _lognormal_excess(
-            float(np.mean(np.log(D_tr))), float(np.std(np.log(D_tr), ddof=1)), 4.0
+        # Symmetric |Delta T|^2 variance MLE (over-corrects Krakow Crown warm-up!)
+        Xs = np.column_stack([np.ones_like(T), T, D, up])
+        bs = np.linalg.lstsq(Xs, y, rcond=None)[0]
+        es = y - Xs @ bs
+        res_sym = optimize.minimize(
+            lambda th: 0.5 * float(np.sum(np.log(math.exp(th[0]) + math.exp(th[1]) * dt * dt) +
+                                          (es * es) / (math.exp(th[0]) + math.exp(th[1]) * dt * dt))),
+            [math.log(2.5), math.log(0.004)], method="L-BFGS-B", bounds=[(-2.0, 5.0), (-12.0, 1.0)]
         )
-        p_over = 1.55 * lam_tr * _lognormal_excess(float(th_tr[0]) + 0.12, math.exp(float(th_tr[1])), 4.0)
+        mu26_s = np.column_stack([np.ones_like(T26), T26, D26, up26]) @ bs
+        sig26_s = np.sqrt(math.exp(res_sym.x[0]) + math.exp(res_sym.x[1]) * dt26 * dt26)
+        sym_var[ln] = float(1000.0 * np.mean(norm_sf((C1_BIREF - mu26_s) / sig26_s)))
 
-        f2_err["golden"].append((p_gold - obs_L4) ** 2)
-        f2_err["direct"].append((p_dir - obs_L4) ** 2)
-        f2_err["rigorous"].append((p_rig - obs_L4) ** 2)
-        f2_err["untruncated"].append((p_untr - obs_L4) ** 2)
-        f2_err["over"].append((p_over - obs_L4) ** 2)
-    f2_rmse = {k: math.sqrt(float(np.mean(v_e))) for k, v_e in f2_err.items()}
-    return gold, fam, rt, f2_rmse, params
+        # Within-line lagged Delta T_line (ignores chamber interleaving)
+        up_l, dn_l = np.maximum(dt_line, 0.0), np.maximum(-dt_line, 0.0)
+        Xl = np.column_stack([np.ones_like(T), T, D, up_l])
+        bl = np.linalg.lstsq(Xl, y, rcond=None)[0]
+        el = y - Xl @ bl
+        res_wl = optimize.minimize(
+            lambda th: 0.5 * float(np.sum(np.log(math.exp(th[0]) + math.exp(th[1]) * dn_l * dn_l) +
+                                          (el * el) / (math.exp(th[0]) + math.exp(th[1]) * dn_l * dn_l))),
+            [math.log(2.5), math.log(0.004)], method="L-BFGS-B", bounds=[(-2.0, 5.0), (-12.0, 1.0)]
+        )
+        prev_l26 = sub[-1]["T"]
+        dt_l26 = []
+        for r in sub26:
+            dt_l26.append(r["T"] - prev_l26)
+            prev_l26 = r["T"]
+        dt_l26 = np.array(dt_l26)
+        mu26_l = np.column_stack([np.ones_like(T26), T26, D26, np.maximum(dt_l26, 0.0)]) @ bl
+        sig26_l = np.sqrt(math.exp(res_wl.x[0]) + math.exp(res_wl.x[1]) * np.maximum(-dt_l26, 0.0) ** 2)
+        within_line[ln] = float(1000.0 * np.mean(norm_sf((C1_BIREF - mu26_l) / sig26_l)))
 
+        # Direct binary Logit on signed linear Delta T
+        Xlg = np.column_stack([np.ones_like(T), T / 20.0, D / 3.0, dt / 40.0])
+        rlg = optimize.minimize(
+            lambda th: float(np.sum(np.logaddexp(0.0, np.clip(Xlg @ th, -20, 20)) - exc_bin * np.clip(Xlg @ th, -20, 20)) + 0.01 * np.sum(th[1:] ** 2)),
+            [-2.5, 0.2, -0.1, 0.0], method="BFGS"
+        )
+        Xlg26 = np.column_stack([np.ones_like(T26), T26 / 20.0, D26 / 3.0, dt26 / 40.0])
+        linear_dt_logit[ln] = float(1000.0 * np.mean(1.0 / (1.0 + np.exp(-np.clip(Xlg26 @ rlg.x, -20, 20)))))
 
-# ==============================================================================
-# STEP 3: GENERATE & FIT (layered_receiving_body)
-# ==============================================================================
-def gen_step3(rng):
-    data, truth = {}, {}
-    t_idx = np.arange(N_DAYS, dtype=float)
-    season = 8.0 * np.sin(2.0 * math.pi * t_idx / 365.25)
-    rho_means = np.array([1150.0, 1450.0, 1750.0])
+    # F1: 2025 Held-Out Ramp-Regime Exceedance RMSE (train 2023-24 -> score 2025)
+    tr = [r for r in hist_runs if r["year"] <= 2024]
+    te = [r for r in hist_runs if r["year"] == 2025]
+    errs_g, errs_hom, errs_sym, errs_wl = [], [], [], []
+    for ln in LINES:
+        m_g = fit_asym_mle(tr, ln)
+        _, p_g = predict_asym(m_g, te, ln)
+        sub_te = [r for r in te if r["line"] == ln]
+        obs = np.array([np.mean(r["y"] > C1_BIREF) for r in sub_te])
+        errs_g.append(p_g - obs)
+        T, D, up, dn, dt, dt_line, y, sub_tr = pack_runs(tr, ln)
+        Xm = np.column_stack([np.ones_like(T), T, D, up, dn])
+        bm = np.linalg.lstsq(Xm, y, rcond=None)[0]
+        sm = float(np.std(y - Xm @ bm, ddof=5))
+        Tte = np.array([r["T"] - 540.0 for r in sub_te])
+        Dte = np.array([r["D"] - 12.0 for r in sub_te])
+        upte = np.array([r["u_up"] for r in sub_te])
+        dnte = np.array([r["u_dn"] for r in sub_te])
+        dtte = np.array([r["dt"] for r in sub_te])
+        errs_hom.append(norm_sf((C1_BIREF - np.column_stack([np.ones_like(Tte), Tte, Dte, upte, dnte]) @ bm) / sm) - obs)
+        Xs = np.column_stack([np.ones_like(T), T, D, up])
+        bs = np.linalg.lstsq(Xs, y, rcond=None)[0]
+        es = y - Xs @ bs
+        rs = optimize.minimize(
+            lambda th: 0.5 * float(np.sum(np.log(math.exp(th[0]) + math.exp(th[1]) * dt * dt) +
+                                          (es * es) / (math.exp(th[0]) + math.exp(th[1]) * dt * dt))),
+            [math.log(2.5), math.log(0.004)], method="L-BFGS-B", bounds=[(-2.0, 5.0), (-12.0, 1.0)]
+        )
+        errs_sym.append(norm_sf((C1_BIREF - np.column_stack([np.ones_like(Tte), Tte, Dte, upte]) @ bs) /
+                                np.sqrt(math.exp(rs.x[0]) + math.exp(rs.x[1]) * dtte * dtte)) - obs)
+        up_l, dn_l = np.maximum(dt_line, 0.0), np.maximum(-dt_line, 0.0)
+        Xl = np.column_stack([np.ones_like(T), T, D, up_l])
+        bl = np.linalg.lstsq(Xl, y, rcond=None)[0]
+        el = y - Xl @ bl
+        rwl = optimize.minimize(
+            lambda th: 0.5 * float(np.sum(np.log(math.exp(th[0]) + math.exp(th[1]) * dn_l * dn_l) +
+                                          (el * el) / (math.exp(th[0]) + math.exp(th[1]) * dn_l * dn_l))),
+            [math.log(2.5), math.log(0.004)], method="L-BFGS-B", bounds=[(-2.0, 5.0), (-12.0, 1.0)]
+        )
+        prev_tl = sub_tr[-1]["T"]
+        dt_lte = []
+        for r in sub_te:
+            dt_lte.append(r["T"] - prev_tl)
+            prev_tl = r["T"]
+        dt_lte = np.array(dt_lte)
+        errs_wl.append(norm_sf((C1_BIREF - np.column_stack([np.ones_like(Tte), Tte, Dte, np.maximum(dt_lte, 0.0)]) @ bl) /
+                               np.sqrt(math.exp(rwl.x[0]) + math.exp(rwl.x[1]) * np.maximum(-dt_lte, 0.0) ** 2)) - obs)
 
-    for s in STREAMS:
-        w_true, base, slope, sig_eps = S3_PARAMS[s]
-        w_vec = np.array(w_true, dtype=float)
-        shared = rng.normal(0.0, 5.2, size=N_DAYS)
-        layer_shocks = rng.normal(0.0, 4.8, size=(N_DAYS, 3))
-        c_layer = np.clip(HIST_LAYER_MU[None, :] + shared[:, None] + layer_shocks, 2.0, 80.0)
+    def regime_rmse(err_list):
+        cells = []
+        for li, ln in enumerate(LINES):
+            sub_te = [r for r in te if r["line"] == ln]
+            e = err_list[li]
+            for reg in ("quench", "warmup", "steady"):
+                mask = np.array([(r["u_dn"] >= 20.0) if reg == "quench" else
+                                 ((r["u_up"] >= 20.0) if reg == "warmup" else (r["u_dn"] < 20.0 and r["u_up"] < 20.0))
+                                 for r in sub_te])
+                if np.sum(mask) >= 3:
+                    cells.append(1000.0 * float(np.mean(e[mask])))
+        return float(np.sqrt(np.mean(np.square(cells))))
 
-        b_day, b_rho, b_ppm = [], [], []
-        c_day_true = np.zeros((N_DAYS, 3))
-        bulk_mean_ppm = np.zeros(N_DAYS)
-        bulk_mean_rho = np.zeros(N_DAYS)
-        for d_i in range(N_DAYS):
-            counts = rng.integers(2, 5, size=3)
-            rhos_d, ppms_d = [], []
-            for k in range(3):
-                rk = np.clip(rng.normal(rho_means[k], 42.0, size=counts[k]), rho_means[k] - 130.0, rho_means[k] + 130.0)
-                pk = np.clip(rng.normal(c_layer[d_i, k], 2.2, size=counts[k]), 1.0, 95.0)
-                rhos_d.append(rk)
-                ppms_d.append(pk)
-                c_day_true[d_i, k] = float(np.mean(pk))
-            r_all, p_all = np.concatenate(rhos_d), np.concatenate(ppms_d)
-            bulk_mean_rho[d_i], bulk_mean_ppm[d_i] = float(np.mean(r_all)), float(np.mean(p_all))
-            b_day.append(np.full(len(r_all), d_i, dtype=int))
-            b_rho.append(r_all)
-            b_ppm.append(p_all)
+    f1 = {
+        "golden_rmse": regime_rmse(errs_g),
+        "homoskedastic_rmse": regime_rmse(errs_hom),
+        "symmetric_var_rmse": regime_rmse(errs_sym),
+        "within_line_rmse": regime_rmse(errs_wl),
+    }
 
-        eff_c = c_day_true @ w_vec
-        y_day = np.maximum(0.0, base + slope * eff_c + season + rng.normal(0.0, sig_eps, size=N_DAYS))
-
-        p26_rho, p26_ppm = [], []
-        for k in range(3):
-            p26_rho.append(np.clip(rng.normal(rho_means[k], 42.0, size=600), rho_means[k] - 130.0, rho_means[k] + 130.0))
-            p26_ppm.append(np.clip(rng.normal(PLAN_2026_LAYER_MU[k], 7.4, size=600), 1.0, 95.0))
-        p26_rho, p26_ppm = np.concatenate(p26_rho), np.concatenate(p26_ppm)
-
-        data[s] = {
-            "b_day": np.concatenate(b_day), "b_rho": np.concatenate(b_rho), "b_ppm": np.concatenate(b_ppm),
-            "y_day": y_day, "bulk_ppm": bulk_mean_ppm, "bulk_rho": bulk_mean_rho,
-            "c_true": c_day_true, "p26_rho": p26_rho, "p26_ppm": p26_ppm, "season": season,
-        }
-        c26_layer = np.array([
-            float(np.mean(p26_ppm[p26_rho < RHO_CUTS[0]])),
-            float(np.mean(p26_ppm[(p26_rho >= RHO_CUTS[0]) & (p26_rho < RHO_CUTS[1])])),
-            float(np.mean(p26_ppm[p26_rho >= RHO_CUTS[1]])),
-        ])
-        truth[s] = float(base + slope * float(c26_layer @ w_vec))
-    return data, truth
-
-
-def _layer_features(b_day, b_rho, b_ppm, n_days, cuts=(1300.0, 1600.0)):
-    K = len(cuts) + 1
-    edges = (-1e9,) + tuple(cuts) + (1e9,)
-    C = np.zeros((n_days, K))
-    for k in range(K):
-        m = (b_rho >= edges[k]) & (b_rho < edges[k + 1])
-        sums = np.bincount(b_day[m], weights=b_ppm[m], minlength=n_days)
-        cnts = np.bincount(b_day[m], minlength=n_days)
-        fallback = float(np.mean(b_ppm[m])) if np.any(m) else float(np.mean(b_ppm))
-        C[:, k] = np.where(cnts > 0, sums / np.maximum(1, cnts), fallback)
-    return C
-
-
-def _plan_features(p26_rho, p26_ppm, cuts=(1300.0, 1600.0)):
-    K = len(cuts) + 1
-    edges = (-1e9,) + tuple(cuts) + (1e9,)
-    return np.array([float(np.mean(p26_ppm[(p26_rho >= edges[k]) & (p26_rho < edges[k + 1])])) for k in range(K)])
-
-
-def _fit_s3_layer(d, start_day=0, end_day=N_DAYS, cuts=(1300.0, 1600.0), method="nnls", ridge_lam=0.0, use_season=True):
-    C_full = _layer_features(d["b_day"], d["b_rho"], d["b_ppm"], N_DAYS, cuts=cuts)
-    K = C_full.shape[1]
-    C = C_full[start_day:end_day]
-    y = d["y_day"][start_day:end_day]
-    t = np.arange(start_day, end_day, dtype=float)
-    sin_t, cos_t = np.sin(2.0 * math.pi * t / 365.25), np.cos(2.0 * math.pi * t / 365.25)
-    X = np.column_stack([np.ones(len(y)), C, sin_t, cos_t]) if use_season else np.column_stack([np.ones(len(y)), C])
-
-    if method == "nnls":
-        lb, ub = np.full(X.shape[1], -np.inf), np.full(X.shape[1], np.inf)
-        lb[1 : 1 + K] = 0.0
-        beta = lsq_linear(X, y, bounds=(lb, ub)).x
-    elif method == "ols":
-        beta = np.linalg.lstsq(X, y, rcond=None)[0]
-    elif method == "ridge":
-        P = np.eye(X.shape[1])
-        P[0, 0] = 0.0
-        beta = np.linalg.solve(X.T @ X + ridge_lam * P, X.T @ y)
-    elif method == "huber":
-        def obj(b):
-            r = y - X @ b
-            delta = 18.0
-            return float(np.sum(np.where(np.abs(r) <= delta, 0.5 * r * r, delta * (np.abs(r) - 0.5 * delta))))
-        beta = minimize(obj, np.linalg.lstsq(X, y, rcond=None)[0], method="BFGS").x
-    elif method == "rbf_soft":
-        b_day, b_rho, b_ppm = d["b_day"], d["b_rho"], d["b_ppm"]
-        m_sub = (b_day >= start_day) & (b_day < end_day)
-        bd, br, bp, nd = b_day[m_sub] - start_day, b_rho[m_sub], b_ppm[m_sub], end_day - start_day
-        centers = (1150.0, 1450.0, 1750.0)
-        bw = 115.0
-        Cr = np.zeros((nd, 3))
-        c26_r = np.zeros(3)
-        for k, ck in enumerate(centers):
-            wb = np.exp(-0.5 * ((br - ck) / bw) ** 2) + 1e-12
-            Cr[:, k] = np.bincount(bd, weights=wb * bp, minlength=nd) / np.maximum(1e-12, np.bincount(bd, weights=wb, minlength=nd))
-            w26 = np.exp(-0.5 * ((d["p26_rho"] - ck) / bw) ** 2) + 1e-12
-            c26_r[k] = float(np.sum(w26 * d["p26_ppm"]) / np.sum(w26))
-        Xr = np.column_stack([np.ones(nd), Cr, sin_t, cos_t])
-        lb, ub = np.full(Xr.shape[1], -np.inf), np.full(Xr.shape[1], np.inf)
-        lb[1:4] = 0.0
-        br_hat = lsq_linear(Xr, y, bounds=(lb, ub)).x
-        return float(br_hat[0] + float(c26_r @ br_hat[1:4])), br_hat, None
-    elif method == "gaussian_kernel":
-        b_day, b_rho, b_ppm = d["b_day"], d["b_rho"], d["b_ppm"]
-        m_sub = (b_day >= start_day) & (b_day < end_day)
-        bd, br, bp, nd = b_day[m_sub] - start_day, b_rho[m_sub], b_ppm[m_sub], end_day - start_day
-
-        def obj_k(th):
-            mu_r, bw = th[0], math.exp(th[1])
-            w_b = np.exp(-0.5 * ((br - mu_r) / bw) ** 2) + 1e-12
-            c_eff = np.bincount(bd, weights=w_b * bp, minlength=nd) / np.maximum(1e-12, np.bincount(bd, weights=w_b, minlength=nd))
-            Xk = np.column_stack([np.ones(nd), c_eff, sin_t, cos_t])
-            bk = np.linalg.lstsq(Xk, y, rcond=None)[0]
-            return float(np.sum((y - Xk @ bk) ** 2))
-
-        best = None
-        for mu0 in (1150.0, 1450.0, 1750.0):
-            res = minimize(obj_k, [mu0, math.log(120.0)], method="Nelder-Mead")
-            if best is None or res.fun < best.fun:
-                best = res
-        mu_r, bw = best.x[0], math.exp(best.x[1])
-        w_b = np.exp(-0.5 * ((br - mu_r) / bw) ** 2) + 1e-12
-        c_eff = np.bincount(bd, weights=w_b * bp, minlength=nd) / np.maximum(1e-12, np.bincount(bd, weights=w_b, minlength=nd))
-        Xk = np.column_stack([np.ones(nd), c_eff, sin_t, cos_t])
-        bk = np.linalg.lstsq(Xk, y, rcond=None)[0]
-        w26 = np.exp(-0.5 * ((d["p26_rho"] - mu_r) / bw) ** 2) + 1e-12
-        c26 = float(np.sum(w26 * d["p26_ppm"]) / np.sum(w26))
-        return float(bk[0] + bk[1] * c26), (bk, mu_r, bw), None
-    else:
-        raise ValueError(method)
-
-    c26 = _plan_features(d["p26_rho"], d["p26_ppm"], cuts=cuts)
-    pred_26 = float(beta[0] + float(c26 @ beta[1 : 1 + K]))
-    yh = X @ beta
-    r2 = 1.0 - float(np.sum((y - yh) ** 2)) / float(np.sum((y - np.mean(y)) ** 2))
-    return pred_26, beta, r2
+    return {
+        "truth": truth, "golden": golden, "variants": variants,
+        "direct": direct, "mean_only": mean_only, "sym_var": sym_var,
+        "within_line": within_line, "linear_dt_logit": linear_dt_logit,
+        "over": sym_var, "one_fact": sym_var, "rigorous": mean_only,
+        "diag_corr_dt": diag_corr_dt, "diag_beta_dn_t": diag_beta_dn_t, "f1": f1,
+    }
 
 
-def run_step3(s3_data):
-    gold, params, r2_gold = {}, {}, {}
-    fam = {s: [] for s in STREAMS}
-    for s in STREAMS:
-        d = s3_data[s]
-        g_val, g_b, g_r2 = _fit_s3_layer(d, 0, N_DAYS, cuts=RHO_CUTS, method="nnls")
-        gold[s], params[s], r2_gold[s] = g_val, g_b, g_r2
+# =============================================================================
+# STEP 2 (S2): DUCTILE-TO-BRITTLE SLURRY CROSSING + ADDITIVE CRACK CONVOLUTION
+# =============================================================================
+# Balanced across lines so golden M2 sits in ~120..460:
+# Tarnow Flint: high downfeed f26=21.5 -> E[Y_duc]~8.4 um (P(cr=0)~12%), modest additive mu_b=2.6 -> true M2~390,
+#   while multiplicative log(Y) jumps Tarnow Flint to ~720 (+330 -> +181 PLN k -> FLIPS #1 TO Tarnow Flint!),
+#   AND non-interacted binary logit ALSO overshoots Tarnow Flint!
+# Wroclaw Silica: low downfeed f26=10.0 -> E[Y_duc]~4.0 um, severe additive mu_b=7.0 -> true M2~445,
+#   while multiplicative log(Y) & no-crossing crush Wroclaw Silica down to ~200-230!
+S2_PARAMS = {
+    "Krakow Crown": {"a0": 1.62, "sig_d": 0.22, "mu_b": 4.20, "kappa": 0.30, "sig_b": 0.72, "f26": 16.5, "v26": 21.0, "vc26": 19.5},
+    "Tarnow Flint": {"a0": 1.46, "sig_d": 0.22, "mu_b": 2.40, "kappa": 0.20, "sig_b": 0.68, "f26": 21.8, "v26": 21.0, "vc26": 19.5},
+    "Wroclaw Silica": {"a0": 1.46, "sig_d": 0.21, "mu_b": 6.32, "kappa": 0.50, "sig_b": 0.78, "f26": 10.2, "v26": 21.8, "vc26": 19.0},
+    "Gdansk Fluorite": {"a0": 1.66, "sig_d": 0.22, "mu_b": 4.30, "kappa": 0.30, "sig_b": 0.72, "f26": 16.5, "v26": 21.0, "vc26": 19.5},
+    "Poznan Barium": {"a0": 1.63, "sig_d": 0.22, "mu_b": 4.20, "kappa": 0.30, "sig_b": 0.72, "f26": 16.5, "v26": 21.0, "vc26": 19.5},
+    "Lublin Zinc": {"a0": 1.48, "sig_d": 0.22, "mu_b": 3.50, "kappa": 0.25, "sig_b": 0.70, "f26": 14.5, "v26": 20.2, "vc26": 19.5},
+}
+S2_AF = 0.080
+S2_AV = 0.018
 
-        q33, q67 = np.quantile(d["b_rho"], [1 / 3, 2 / 3])
-        q_4 = tuple(np.quantile(d["b_rho"], [0.25, 0.50, 0.75]))
-        q_5 = tuple(np.quantile(d["b_rho"], [0.20, 0.40, 0.60, 0.80]))
-        q_6 = tuple(np.quantile(d["b_rho"], [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6]))
-        fam[s] = [
-            g_val,
-            _fit_s3_layer(d, 0, N_DAYS, cuts=RHO_CUTS, method="ols")[0],
-            _fit_s3_layer(d, 0, N_DAYS, cuts=RHO_CUTS, method="huber")[0],
-            _fit_s3_layer(d, 0, N_DAYS, cuts=RHO_CUTS, method="ridge", ridge_lam=25.0)[0],
-            _fit_s3_layer(d, 0, N_DAYS, cuts=(q33, q67), method="nnls")[0],
-            _fit_s3_layer(d, 0, N_DAYS, cuts=q_4, method="nnls")[0],
-            _fit_s3_layer(d, 0, N_DAYS, cuts=q_5, method="nnls")[0],
-            _fit_s3_layer(d, 0, N_DAYS, cuts=q_6, method="nnls")[0],
-            _fit_s3_layer(d, 0, N_DAYS, method="gaussian_kernel")[0],
-            _fit_s3_layer(d, 0, N_DAYS, method="rbf_soft")[0],
-            _fit_s3_layer(d, 0, N_DAYS, cuts=RHO_CUTS, method="nnls", use_season=False)[0],
-            _fit_s3_layer(d, 0, DAY_SPLIT, cuts=RHO_CUTS, method="nnls")[0],
-        ]
-
-    rt = {k: {} for k in ("direct", "rigorous", "bulk_plus_rho", "pooled_layers",
-                          "cutoff", "generous", "calibrated", "hedge", "over")}
-    r2_bulk = {}
-
-    Xs_p, ys_p = [], []
-    for idx, s in enumerate(STREAMS):
-        d = s3_data[s]
-        C = _layer_features(d["b_day"], d["b_rho"], d["b_ppm"], N_DAYS, cuts=RHO_CUTS)
-        fe = np.zeros((N_DAYS, len(STREAMS)))
-        fe[:, idx] = 1.0
-        Xs_p.append(np.column_stack([fe, C]))
-        ys_p.append(d["y_day"])
-    b_pool = np.linalg.lstsq(np.vstack(Xs_p), np.concatenate(ys_p), rcond=None)[0]
-
-    for idx, s in enumerate(STREAMS):
-        d = s3_data[s]
-        y = d["y_day"]
-        t = np.arange(N_DAYS, dtype=float)
-        sin_t, cos_t = np.sin(2.0 * math.pi * t / 365.25), np.cos(2.0 * math.pi * t / 365.25)
-        rt["direct"][s] = float(np.mean(y))
-        Xb = np.column_stack([np.ones(N_DAYS), d["bulk_ppm"], sin_t, cos_t])
-        bb = np.linalg.lstsq(Xb, y, rcond=None)[0]
-        r2_bulk[s] = 1.0 - float(np.sum((y - Xb @ bb) ** 2)) / float(np.sum((y - np.mean(y)) ** 2))
-        rt["rigorous"][s] = float(bb[0] + bb[1] * float(np.mean(d["p26_ppm"])))
-        Xbr = np.column_stack([np.ones(N_DAYS), d["bulk_ppm"], d["bulk_rho"], sin_t, cos_t])
-        bbr = np.linalg.lstsq(Xbr, y, rcond=None)[0]
-        rt["bulk_plus_rho"][s] = float(bbr[0] + bbr[1] * float(np.mean(d["p26_ppm"])) + bbr[2] * float(np.mean(d["p26_rho"])))
-        c26 = _plan_features(d["p26_rho"], d["p26_ppm"], cuts=RHO_CUTS)
-        rt["pooled_layers"][s] = float(b_pool[idx] + float(c26 @ b_pool[len(STREAMS) : len(STREAMS) + 3]))
-        rt["cutoff"][s] = float(np.mean(y[d["bulk_ppm"] > np.median(d["bulk_ppm"])]))
-        rt["calibrated"][s] = float(np.mean(y[DAY_SPLIT:]))
-        rt["hedge"][s] = rt["rigorous"][s]
-        shift = gold[s] - rt["direct"][s]
-        rt["over"][s] = max(5.0, gold[s] + 0.65 * abs(shift) + 55.0)
-        rt["generous"][s] = max(5.0, gold[s] + 0.55 * abs(shift) + 48.0)
-
-    f3_err = {k: [] for k in ("golden", "direct", "rigorous", "bulk_plus_rho", "pooled_layers", "over")}
-    Xs_p24, ys_p24 = [], []
-    for idx, s in enumerate(STREAMS):
-        d = s3_data[s]
-        C = _layer_features(d["b_day"], d["b_rho"], d["b_ppm"], N_DAYS, cuts=RHO_CUTS)[:DAY_SPLIT]
-        fe = np.zeros((DAY_SPLIT, len(STREAMS)))
-        fe[:, idx] = 1.0
-        Xs_p24.append(np.column_stack([fe, C]))
-        ys_p24.append(d["y_day"][:DAY_SPLIT])
-    bp24 = np.linalg.lstsq(np.vstack(Xs_p24), np.concatenate(ys_p24), rcond=None)[0]
-
-    for idx, s in enumerate(STREAMS):
-        d = s3_data[s]
-        C_all = _layer_features(d["b_day"], d["b_rho"], d["b_ppm"], N_DAYS, cuts=RHO_CUTS)
-        t_all = np.arange(N_DAYS, dtype=float)
-        sin_a, cos_a = np.sin(2.0 * math.pi * t_all / 365.25), np.cos(2.0 * math.pi * t_all / 365.25)
-        y_tr, y_te = d["y_day"][:DAY_SPLIT], d["y_day"][DAY_SPLIT:]
-        C_tr, C_te = C_all[:DAY_SPLIT], C_all[DAY_SPLIT:]
-        diff_tr, diff_te = C_tr[:, 0] - C_tr[:, 2], C_te[:, 0] - C_te[:, 2]
-        div_m = np.abs(diff_te - float(np.mean(diff_tr))) >= float(np.quantile(np.abs(diff_te - float(np.mean(diff_tr))), 0.70))
-
-        _, b_g24, _ = _fit_s3_layer(d, 0, DAY_SPLIT, cuts=RHO_CUTS, method="nnls")
-        p_g = (np.column_stack([np.ones(len(y_te)), C_te, sin_a[DAY_SPLIT:], cos_a[DAY_SPLIT:]]) @ b_g24)[div_m]
-        p_dir = np.full(int(np.sum(div_m)), float(np.mean(y_tr)))
-        bb24 = np.linalg.lstsq(np.column_stack([np.ones(DAY_SPLIT), d["bulk_ppm"][:DAY_SPLIT], sin_a[:DAY_SPLIT], cos_a[:DAY_SPLIT]]), y_tr, rcond=None)[0]
-        p_rig = (np.column_stack([np.ones(len(y_te)), d["bulk_ppm"][DAY_SPLIT:], sin_a[DAY_SPLIT:], cos_a[DAY_SPLIT:]]) @ bb24)[div_m]
-        bbr24 = np.linalg.lstsq(np.column_stack([np.ones(DAY_SPLIT), d["bulk_ppm"][:DAY_SPLIT], d["bulk_rho"][:DAY_SPLIT], sin_a[:DAY_SPLIT], cos_a[:DAY_SPLIT]]), y_tr, rcond=None)[0]
-        p_br = (np.column_stack([np.ones(len(y_te)), d["bulk_ppm"][DAY_SPLIT:], d["bulk_rho"][DAY_SPLIT:], sin_a[DAY_SPLIT:], cos_a[DAY_SPLIT:]]) @ bbr24)[div_m]
-        p_pl = (bp24[idx] + C_te @ bp24[len(STREAMS) : len(STREAMS) + 3])[div_m]
-        p_ov = p_g + 55.0
-
-        yt = y_te[div_m]
-        f3_err["golden"].append(float(np.mean((p_g - yt) ** 2)))
-        f3_err["direct"].append(float(np.mean((p_dir - yt) ** 2)))
-        f3_err["rigorous"].append(float(np.mean((p_rig - yt) ** 2)))
-        f3_err["bulk_plus_rho"].append(float(np.mean((p_br - yt) ** 2)))
-        f3_err["pooled_layers"].append(float(np.mean((p_pl - yt) ** 2)))
-        f3_err["over"].append(float(np.mean((p_ov - yt) ** 2)))
-
-    f3_rmse = {k: math.sqrt(float(np.mean(v_e))) for k, v_e in f3_err.items()}
-    return gold, fam, rt, f3_rmse, r2_gold, r2_bulk
+GH_X, GH_W = np.polynomial.hermite.hermgauss(60)
+GH_Z = GH_X * math.sqrt(2.0)
+GH_P = GH_W / math.sqrt(math.pi)
 
 
-def build_world_and_spec(seed=SEED, verbose=True):
+def conv_exceed_prob(mu_d, sig_d, mu_b, sig_b, crossed, thresh=C2_CRACK):
+    mu_d = np.asarray(mu_d, dtype=float)
+    mu_b = np.asarray(mu_b, dtype=float)
+    crossed = np.asarray(crossed, dtype=bool)
+    out = np.empty_like(mu_d)
+    if np.any(~crossed):
+        out[~crossed] = norm_sf((math.log(thresh) - mu_d[~crossed]) / sig_d)
+    if np.any(crossed):
+        yd = np.exp(mu_d[crossed, None] + sig_d * GH_Z[None, :])
+        p_b = norm_sf((thresh - yd - mu_b[crossed, None]) / sig_b)
+        out[crossed] = p_b @ GH_P
+    return out
+
+
+def sim_step2(rng):
+    lots = {f"SL{lid:04d}": round(float(rng.uniform(15.0, 23.5)), 2) for lid in range(1, 181)}
+    data, sched26 = {}, {}
+    n_per_line = 3650
+    for ln in LINES:
+        p = S2_PARAMS[ln]
+        years = np.repeat([2023, 2024, 2025], [1216, 1218, 1216])
+        lot_ids = rng.choice(list(lots.keys()), size=n_per_line)
+        vc = np.array([lots[k] for k in lot_ids])
+        f = np.round(rng.uniform(6.0, 23.0, size=n_per_line), 2)
+        v = np.round(rng.uniform(14.0, 24.5, size=n_per_line), 2)
+        crossed = v > vc
+        exc_v = np.maximum(v - vc, 0.0)
+        mu_d = p["a0"] + S2_AF * (f - 12.0) + S2_AV * (v - 18.0)
+        y_duc = np.exp(rng.normal(mu_d, p["sig_d"]))
+        mu_b = p["mu_b"] + p["kappa"] * exc_v
+        delta_b = np.maximum(rng.normal(mu_b, p["sig_b"]), 0.25)
+        y = y_duc + np.where(crossed, delta_b, 0.0)
+        data[ln] = {"year": years, "lot_id": lot_ids, "vc": vc, "f": f, "v": v, "crossed": crossed, "y": y}
+
+        q_rows = []
+        for q in range(4):
+            fq = round(p["f26"] + [-0.6, 0.3, 0.6, -0.3][q], 2)
+            vq = round(p["v26"] + [-0.3, 0.2, 0.4, -0.3][q], 2)
+            vcq = round(p["vc26"] + [0.0, -0.2, 0.2, 0.0][q], 2)
+            if ln in ("Krakow Crown", "Gdansk Fluorite", "Poznan Barium", "Lublin Zinc") and q in (0, 3):
+                vcq = round(vq + 1.2, 2)
+            cr = vq > vcq
+            md = p["a0"] + S2_AF * (fq - 12.0) + S2_AV * (vq - 18.0)
+            mb = p["mu_b"] + p["kappa"] * max(vq - vcq, 0.0)
+            tp = float(conv_exceed_prob(np.array([md]), p["sig_d"], np.array([mb]), p["sig_b"], np.array([cr]))[0])
+            q_rows.append({"q": q + 1, "f": fq, "v": vq, "vc": vcq, "crossed": cr, "true_p": tp})
+        sched26[ln] = q_rows
+    return lots, data, sched26
+
+
+def fit_step2_all(data, sched26):
+    def fit_add(d, mask=None, brittle_dist="normal", use_mle=True, huber=False,
+                pooled_duc=None, trim_frac=0.0, spline_f=False):
+        if mask is None:
+            mask = np.ones(len(d["y"]), dtype=bool)
+        f, v, vc, cr, y = d["f"][mask], d["v"][mask], d["vc"][mask], d["crossed"][mask], d["y"][mask]
+        m0, m1 = ~cr, cr
+        f0, v0, ly0 = f[m0] - 12.0, v[m0] - 18.0, np.log(y[m0])
+        if pooled_duc is not None:
+            a_f, a_v = pooled_duc
+            a0 = float(np.mean(ly0 - a_f * f0 - a_v * v0))
+            b_d = np.array([a0, a_f, a_v])
+            e0 = ly0 - (a0 + a_f * f0 + a_v * v0)
+        else:
+            X0 = np.column_stack([np.ones_like(f0), f0, v0] + ([(f0 ** 2) / 50.0] if spline_f else []))
+            b_d = np.linalg.lstsq(X0, ly0, rcond=None)[0]
+            e0 = ly0 - X0 @ b_d
+        sig_d = float(np.std(e0, ddof=len(b_d)))
+
+        f1, v1, vc1, y1 = f[m1] - 12.0, v[m1] - 18.0, vc[m1], y[m1]
+        ex1 = v[m1] - vc1
+        X1_d = np.column_stack([np.ones_like(f1), f1, v1] + ([(f1 ** 2) / 50.0] if spline_f else []))
+        mu_d1 = X1_d @ b_d
+        ey_duc1 = np.exp(mu_d1 + 0.5 * sig_d * sig_d)
+        vy_duc1 = (np.exp(sig_d * sig_d) - 1.0) * np.exp(2.0 * mu_d1 + sig_d * sig_d)
+        resid_b = y1 - ey_duc1
+        Xb = np.column_stack([np.ones_like(ex1), ex1])
+
+        if huber:
+            bb = np.linalg.lstsq(Xb, resid_b, rcond=None)[0]
+            for _ in range(10):
+                eb = resid_b - Xb @ bb
+                s = 1.4826 * np.median(np.abs(eb)) + 1e-6
+                w = np.where(np.abs(eb) <= 1.345 * s, 1.0, 1.345 * s / (np.abs(eb) + 1e-12))
+                bb = np.linalg.lstsq(Xb * w[:, None], resid_b * w, rcond=None)[0]
+        elif trim_frac > 0.0:
+            bb0 = np.linalg.lstsq(Xb, resid_b, rcond=None)[0]
+            eb0 = np.abs(resid_b - Xb @ bb0)
+            keep = eb0 <= np.quantile(eb0, 1.0 - trim_frac)
+            bb = np.linalg.lstsq(Xb[keep], resid_b[keep], rcond=None)[0]
+        else:
+            w = 1.0 / (vy_duc1 + 0.6)
+            bb = np.linalg.lstsq(Xb * np.sqrt(w)[:, None], resid_b * np.sqrt(w), rcond=None)[0]
+
+        eb = resid_b - Xb @ bb
+        sig_b = math.sqrt(max(float(np.mean(eb * eb - vy_duc1)), 0.16))
+
+        if use_mle and brittle_dist == "normal":
+            yd_grid = np.exp(mu_d1[:, None] + sig_d * GH_Z[None, :])
+            diff_base = y1[:, None] - yd_grid
+            log_gp = np.log(GH_P)[None, :]
+            def nll_conv(th):
+                mb = th[0] + th[1] * ex1
+                sb = math.exp(th[2])
+                u = (diff_base - mb[:, None]) / sb
+                log_terms = -0.5 * u * u - math.log(sb * math.sqrt(2.0 * math.pi)) + log_gp
+                m_max = np.max(log_terms, axis=1)
+                return -float(np.sum(m_max + np.log(np.sum(np.exp(log_terms - m_max[:, None]), axis=1))))
+            res = optimize.minimize(nll_conv, [bb[0], bb[1], math.log(sig_b)], method="L-BFGS-B",
+                                    bounds=[(0.5, 15.0), (-0.5, 3.0), (math.log(0.2), math.log(3.0))])
+            bb = res.x[:2]
+            sig_b = math.exp(res.x[2])
+
+        return {"b_d": b_d, "sig_d": sig_d, "bb": bb, "sig_b": sig_b, "dist": brittle_dist,
+                "spline_f": spline_f, "emp_e0": e0}
+
+    def pred_add(m, q_rows):
+        f = np.array([r["f"] - 12.0 for r in q_rows])
+        v = np.array([r["v"] - 18.0 for r in q_rows])
+        vc = np.array([r["vc"] for r in q_rows])
+        cr = np.array([r["crossed"] for r in q_rows], dtype=bool)
+        ex = np.maximum(np.array([r["v"] for r in q_rows]) - vc, 0.0)
+        X_d = np.column_stack([np.ones_like(f), f, v] + ([(f ** 2) / 50.0] if m["spline_f"] else []))
+        mu_d = X_d @ m["b_d"]
+        mu_b = np.maximum(m["bb"][0] + m["bb"][1] * ex, 0.3)
+        if m["dist"] == "normal":
+            probs = conv_exceed_prob(mu_d, m["sig_d"], mu_b, m["sig_b"], cr)
+        elif m["dist"] == "gamma":
+            probs = np.empty_like(mu_d)
+            for i in range(len(mu_d)):
+                if not cr[i]:
+                    probs[i] = float(norm_sf((math.log(C2_CRACK) - mu_d[i]) / m["sig_d"]))
+                else:
+                    yd = np.exp(mu_d[i] + m["sig_d"] * GH_Z)
+                    shape = (mu_b[i] ** 2) / (m["sig_b"] ** 2)
+                    scale = (m["sig_b"] ** 2) / mu_b[i]
+                    probs[i] = float(stats.gamma.sf(np.maximum(C2_CRACK - yd, 0.0), a=shape, scale=scale) @ GH_P)
+        elif m["dist"] == "lognormal":
+            probs = np.empty_like(mu_d)
+            for i in range(len(mu_d)):
+                if not cr[i]:
+                    probs[i] = float(norm_sf((math.log(C2_CRACK) - mu_d[i]) / m["sig_d"]))
+                else:
+                    yd = np.exp(mu_d[i] + m["sig_d"] * GH_Z)
+                    v_ln = math.log1p((m["sig_b"] / mu_b[i]) ** 2)
+                    m_ln = math.log(mu_b[i]) - 0.5 * v_ln
+                    rem = np.maximum(C2_CRACK - yd, 1e-9)
+                    probs[i] = float(np.where(C2_CRACK <= yd, 1.0, norm_sf((np.log(rem) - m_ln) / math.sqrt(v_ln))) @ GH_P)
+        elif m["dist"] == "emp_conv":
+            probs = np.empty_like(mu_d)
+            e0 = m["emp_e0"]
+            for i in range(len(mu_d)):
+                yd = np.exp(mu_d[i] + e0)
+                probs[i] = float(np.mean(yd > C2_CRACK)) if not cr[i] else float(np.mean(norm_sf((C2_CRACK - yd - mu_b[i]) / m["sig_b"])))
+        elif m["dist"] == "mc_conv":
+            rng_mc = np.random.default_rng(77123)
+            probs = np.empty_like(mu_d)
+            for i in range(len(mu_d)):
+                yd = np.exp(rng_mc.normal(mu_d[i], m["sig_d"], size=40000))
+                if not cr[i]:
+                    probs[i] = float(np.mean(yd > C2_CRACK))
+                else:
+                    db = np.maximum(rng_mc.normal(mu_b[i], m["sig_b"], size=40000), 0.1)
+                    probs[i] = float(np.mean((yd + db) > C2_CRACK))
+        return float(1000.0 * np.mean(probs)), probs
+
+    f0_all, v0_all, ly0_all, oh_all = [], [], [], []
+    for li, ln in enumerate(LINES):
+        d = data[ln]; m0 = ~d["crossed"]
+        f0_all.append(d["f"][m0] - 12.0); v0_all.append(d["v"][m0] - 18.0); ly0_all.append(np.log(d["y"][m0]))
+        oh = np.zeros((int(np.sum(m0)), len(LINES))); oh[:, li] = 1.0; oh_all.append(oh)
+    Xp = np.column_stack([np.vstack(oh_all), np.concatenate(f0_all), np.concatenate(v0_all)])
+    bp = np.linalg.lstsq(Xp, np.concatenate(ly0_all), rcond=None)[0]
+    pooled_duc = (float(bp[-2]), float(bp[-1]))
+
+    truth = {ln: float(1000.0 * np.mean([r["true_p"] for r in sched26[ln]])) for ln in LINES}
+    golden_m = {ln: fit_add(data[ln], use_mle=True) for ln in LINES}
+    golden = {ln: pred_add(golden_m[ln], sched26[ln])[0] for ln in LINES}
+
+    variants = {
+        "v01_wls_mom_conv": {ln: pred_add(fit_add(data[ln], use_mle=False), sched26[ln])[0] for ln in LINES},
+        "v02_gamma_brittle": {ln: pred_add(fit_add(data[ln], use_mle=False, brittle_dist="gamma"), sched26[ln])[0] for ln in LINES},
+        "v03_lognormal_brittle": {ln: pred_add(fit_add(data[ln], use_mle=False, brittle_dist="lognormal"), sched26[ln])[0] for ln in LINES},
+        "v04_emp_duc_conv": {ln: pred_add(fit_add(data[ln], use_mle=False, brittle_dist="emp_conv"), sched26[ln])[0] for ln in LINES},
+        "v05_mc_40k_conv": {ln: pred_add(fit_add(data[ln], use_mle=True, brittle_dist="mc_conv"), sched26[ln])[0] for ln in LINES},
+        "v06_huber_add": {ln: pred_add(fit_add(data[ln], use_mle=False, huber=True), sched26[ln])[0] for ln in LINES},
+        "v07_trimmed5_add": {ln: pred_add(fit_add(data[ln], use_mle=False, trim_frac=0.05), sched26[ln])[0] for ln in LINES},
+        "v08_pooled_duc_mle": {ln: pred_add(fit_add(data[ln], use_mle=True, pooled_duc=pooled_duc), sched26[ln])[0] for ln in LINES},
+        "v09_pooled_duc_wls": {ln: pred_add(fit_add(data[ln], use_mle=False, pooled_duc=pooled_duc), sched26[ln])[0] for ln in LINES},
+        "v10_spline_f_mle": {ln: pred_add(fit_add(data[ln], use_mle=True, spline_f=True), sched26[ln])[0] for ln in LINES},
+        "v11_window_24_25": {ln: pred_add(fit_add(data[ln], mask=(data[ln]["year"] >= 2024), use_mle=True), sched26[ln])[0] for ln in LINES},
+        "v12_gamma_pooled": {ln: pred_add(fit_add(data[ln], use_mle=False, brittle_dist="gamma", pooled_duc=pooled_duc), sched26[ln])[0] for ln in LINES},
+    }
+
+    no_cross, log_mult, logit_noint = {}, {}, {}
+    for ln in LINES:
+        d = data[ln]
+        f, v, vc, cr, y = d["f"] - 12.0, d["v"] - 18.0, d["vc"], d["crossed"], d["y"]
+        ex = np.maximum(d["v"] - vc, 0.0)
+        ly = np.log(y)
+        q_rows = sched26[ln]
+        fq = np.array([r["f"] - 12.0 for r in q_rows])
+        vq = np.array([r["v"] - 18.0 for r in q_rows])
+        vcq = np.array([r["vc"] for r in q_rows])
+        crq = np.array([r["crossed"] for r in q_rows], dtype=float)
+        exq = np.maximum(np.array([r["v"] for r in q_rows]) - vcq, 0.0)
+
+        Xn = np.column_stack([np.ones_like(f), f, v, (v ** 2) / 25.0])
+        bn = np.linalg.lstsq(Xn, ly, rcond=None)[0]
+        sn = float(np.std(ly - Xn @ bn, ddof=4))
+        muq_n = np.column_stack([np.ones_like(fq), fq, vq, (vq ** 2) / 25.0]) @ bn
+        no_cross[ln] = float(1000.0 * np.mean(norm_sf((math.log(C2_CRACK) - muq_n) / sn)))
+
+        Xm = np.column_stack([np.ones_like(f), f, v, cr.astype(float), ex])
+        bm = np.linalg.lstsq(Xm, ly, rcond=None)[0]
+        em = ly - Xm @ bm
+        sm0, sm1 = float(np.std(em[~cr], ddof=3)), float(np.std(em[cr], ddof=3))
+        muq_m = np.column_stack([np.ones_like(fq), fq, vq, crq, exq]) @ bm
+        log_mult[ln] = float(1000.0 * np.mean(norm_sf((math.log(C2_CRACK) - muq_m) / np.where(crq > 0.5, sm1, sm0))))
+
+        yb = (y > C2_CRACK).astype(float)
+        Xlg = np.column_stack([np.ones_like(f), f / 5.0, v / 3.0, cr.astype(float), ex / 3.0])
+        rlg = optimize.minimize(
+            lambda th: float(np.sum(np.logaddexp(0.0, np.clip(Xlg @ th, -20, 20)) - yb * np.clip(Xlg @ th, -20, 20)) + 0.01 * np.sum(th[1:] ** 2)),
+            [-3.0, 0.5, 0.2, 2.0, 0.4], method="BFGS"
+        )
+        Xlgq = np.column_stack([np.ones_like(fq), fq / 5.0, vq / 3.0, crq, exq / 3.0])
+        logit_noint[ln] = float(1000.0 * np.mean(1.0 / (1.0 + np.exp(-np.clip(Xlgq @ rlg.x, -20, 20)))))
+
+    # F2: 2025 Held-Out Crossing Downfeed-Quartile Exceedance RMSE
+    c_gold, c_logm, c_noc = [], [], []
+    for ln in LINES:
+        d = data[ln]
+        tr_m = d["year"] <= 2024
+        te_m = (d["year"] == 2025) & d["crossed"]
+        mg = fit_add(d, mask=tr_m, use_mle=True)
+        te_rows = [{"f": d["f"][i], "v": d["v"][i], "vc": d["vc"][i], "crossed": True} for i in np.where(te_m)[0]]
+        _, p_g = pred_add(mg, te_rows)
+        obs = (d["y"][te_m] > C2_CRACK).astype(float)
+        f_te = d["f"][te_m]
+        f_tr, v_tr, vc_tr, cr_tr, ly_tr = d["f"][tr_m] - 12.0, d["v"][tr_m] - 18.0, d["vc"][tr_m], d["crossed"][tr_m], np.log(d["y"][tr_m])
+        ex_tr = np.maximum(d["v"][tr_m] - vc_tr, 0.0)
+        Xm = np.column_stack([np.ones_like(f_tr), f_tr, v_tr, cr_tr.astype(float), ex_tr])
+        bm = np.linalg.lstsq(Xm, ly_tr, rcond=None)[0]
+        sm1 = float(np.std((ly_tr - Xm @ bm)[cr_tr], ddof=3))
+        Xte_m = np.column_stack([np.ones(np.sum(te_m)), d["f"][te_m] - 12.0, d["v"][te_m] - 18.0,
+                                 np.ones(np.sum(te_m)), d["v"][te_m] - d["vc"][te_m]])
+        p_lm = norm_sf((math.log(C2_CRACK) - Xte_m @ bm) / sm1)
+        Xn = np.column_stack([np.ones_like(f_tr), f_tr, v_tr, (v_tr ** 2) / 25.0])
+        bn = np.linalg.lstsq(Xn, ly_tr, rcond=None)[0]
+        sn = float(np.std(ly_tr - Xn @ bn, ddof=4))
+        Xte_n = np.column_stack([np.ones(np.sum(te_m)), d["f"][te_m] - 12.0, d["v"][te_m] - 18.0, ((d["v"][te_m] - 18.0) ** 2) / 25.0])
+        p_nc = norm_sf((math.log(C2_CRACK) - Xte_n @ bn) / sn)
+
+        qs = np.quantile(f_te, [0.0, 0.25, 0.5, 0.75, 1.0])
+        qs[-1] += 1e-6
+        for qi in range(4):
+            qm = (f_te >= qs[qi]) & (f_te < qs[qi + 1])
+            if np.sum(qm) >= 5:
+                c_gold.append(1000.0 * float(np.mean(p_g[qm] - obs[qm])))
+                c_logm.append(1000.0 * float(np.mean(p_lm[qm] - obs[qm])))
+                c_noc.append(1000.0 * float(np.mean(p_nc[qm] - obs[qm])))
+
+    f2 = {
+        "golden_rmse": float(np.sqrt(np.mean(np.square(c_gold)))),
+        "log_mult_rmse": float(np.sqrt(np.mean(np.square(c_logm)))),
+        "no_cross_rmse": float(np.sqrt(np.mean(np.square(c_noc)))),
+    }
+
+    return {
+        "truth": truth, "golden": golden, "variants": variants,
+        "direct": no_cross, "log_mult": log_mult, "logit_noint": logit_noint,
+        "over": log_mult, "one_fact": log_mult, "rigorous": log_mult,
+        "f2": f2,
+    }
+
+
+# =============================================================================
+# STEP 3 (S3): COMPMAX-24H + DEADBAND HISTORIAN -> 3-HOUR SUSTAINED EXCEEDANCE
+# =============================================================================
+# Target M3_g = 1000 * P(X_t > 43.0, X_{t+1} > 43.0, X_{t+2} > 43.0)
+# Gdansk Fluorite (S3 opener!): low persistence rho=0.22, wide deadband delta=10.8, mu=39.2, sig_stat=6.7
+#   -> True 3-hr sustained rate ~ 24 / 1,000, while ffill/ZOH holds spikes flat -> ~210 / 1,000 (+186 -> +93 PLN k -> FLIPS #1 TO Gdansk Fluorite!)
+#   AND uncensored OU MLE inflates sig_stat + biases rho -> ~160 / 1,000 (+136 -> ALSO FLIPS #1 TO Gdansk Fluorite!)
+# Wroclaw Silica (Golden #1!): high persistence rho=0.88, moderate deadband delta=7.2, mu=38.8, sig_stat=6.8
+#   -> True 3-hr sustained rate ~ 190 / 1,000!
+S3_PARAMS = {
+    "Krakow Crown": {"mu": 40.6, "rho": 0.80, "sig_stat": 6.40, "delta": 7.4},
+    "Tarnow Flint": {"mu": 38.6, "rho": 0.72, "sig_stat": 6.35, "delta": 7.4},
+    "Wroclaw Silica": {"mu": 38.6, "rho": 0.88, "sig_stat": 6.80, "delta": 5.4},
+    "Gdansk Fluorite": {"mu": 40.4, "rho": 0.14, "sig_stat": 6.80, "delta": 13.5},
+    "Poznan Barium": {"mu": 40.2, "rho": 0.78, "sig_stat": 6.40, "delta": 7.5},
+    "Lublin Zinc": {"mu": 36.8, "rho": 0.68, "sig_stat": 6.10, "delta": 7.2},
+}
+COMP_MAX = 24
+
+GL_X, GL_W = np.polynomial.legendre.leggauss(64)
+
+
+def sustained_3h_prob(mu, rho, ss, thresh=C3_WAVE):
+    """Exact 1D Gauss-Legendre integral for stationary Gaussian AR(1) P(X_0>C, X_1>C, X_2>C)."""
+    se = ss * math.sqrt(max(1.0 - rho * rho, 1e-8))
+    # Integrate x1 over [thresh, mu + 10*ss]
+    lo = thresh
+    hi = max(mu + 10.0 * ss, thresh + 8.0 * ss)
+    mid = 0.5 * (lo + hi)
+    half = 0.5 * (hi - lo)
+    x1 = mid + half * GL_X
+    w1 = half * GL_W
+    pdf1 = np.exp(-0.5 * ((x1 - mu) / ss) ** 2) / (ss * math.sqrt(2.0 * math.pi))
+    p_cond = norm_sf((thresh - (mu + rho * (x1 - mu))) / se)
+    return float(np.sum(w1 * pdf1 * p_cond * p_cond))
+
+
+def sim_step3(rng):
+    n_hrs = 1096 * 24
+    events, latent_summary = {}, {}
+    for ln in LINES:
+        p = S3_PARAMS[ln]
+        mu, rho, ss, delta = p["mu"], p["rho"], p["sig_stat"], p["delta"]
+        se = ss * math.sqrt(1.0 - rho * rho)
+        z = rng.normal(0.0, 1.0, size=n_hrs)
+        x = np.empty(n_hrs, dtype=float)
+        x[0] = mu + ss * z[0]
+        for t in range(1, n_hrs):
+            x[t] = mu + rho * (x[t - 1] - mu) + se * z[t]
+        ts_list = [0]
+        val_list = [round(float(x[0]), 3)]
+        anchor, t_last = val_list[0], 0
+        for t in range(1, n_hrs):
+            xv = round(float(x[t]), 3)
+            if abs(xv - anchor) >= delta or (t - t_last) >= COMP_MAX:
+                ts_list.append(t)
+                val_list.append(xv)
+                anchor, t_last = xv, t
+        events[ln] = {"t": np.array(ts_list, dtype=np.int64), "y": np.array(val_list, dtype=float), "n_hrs": n_hrs}
+        ex_m = x > C3_WAVE
+        emp_3h = float(1000.0 * np.mean(ex_m[:-2] & ex_m[1:-1] & ex_m[2:]))
+        latent_summary[ln] = {"true_p": 1000.0 * sustained_3h_prob(mu, rho, ss), "emp_latent_p": emp_3h}
+    return events, latent_summary
+
+
+def deadband_markov_nll(mu, rho, sig_eps, y_prev, y_curr, gaps, delta, nodes_u, weights_u):
+    inv_se = 1.0 / sig_eps
+    log_norm = -0.5 * math.log(2.0 * math.pi) - math.log(sig_eps)
+    nll = 0.0
+    m1 = gaps == 1
+    if np.any(m1):
+        z1 = (y_curr[m1] - (mu + rho * (y_prev[m1] - mu))) * inv_se
+        nll -= float(np.sum(log_norm - 0.5 * z1 * z1))
+
+    m2 = gaps >= 2
+    if not np.any(m2):
+        return nll
+    yp, yc, gp = y_prev[m2], y_curr[m2], gaps[m2]
+    n2 = len(yp)
+    c_all = (1.0 - rho) * (mu - yp)
+    dy_all = yc - yp
+    chunk = 1000
+    diff_ab = nodes_u[None, :] - rho * nodes_u[:, None]
+    w_row = weights_u[None, :]
+
+    for st in range(0, n2, chunk):
+        en = min(st + chunk, n2)
+        c, dy, g = c_all[st:en], dy_all[st:en], gp[st:en]
+        B = en - st
+        z0 = (nodes_u[None, :] - c[:, None]) * inv_se
+        alpha = np.exp(-0.5 * z0 * z0) * (inv_se / math.sqrt(2.0 * math.pi)) * w_row
+        row_scale = np.maximum(np.sum(alpha, axis=1), 1e-300)
+        log_acc = np.log(row_scale)
+        alpha = alpha / row_scale[:, None]
+
+        max_g = int(np.max(g))
+        final_prob = np.zeros(B, dtype=float)
+        done2 = g == 2
+        if np.any(done2):
+            zf = (dy[done2, None] - c[done2, None] - rho * nodes_u[None, :]) * inv_se
+            kf = np.exp(-0.5 * zf * zf) * (inv_se / math.sqrt(2.0 * math.pi))
+            final_prob[done2] = np.sum(alpha[done2] * kf, axis=1)
+
+        active_idx = np.where(g > 2)[0]
+        if len(active_idx) > 0:
+            c_act = c[active_idx]
+            z_step = (diff_ab[None, :, :] - c_act[:, None, None]) * inv_se
+            K_act = np.exp(-0.5 * z_step * z_step) * (inv_se / math.sqrt(2.0 * math.pi)) * weights_u[None, None, :]
+            a_act = alpha[active_idx]
+            g_act = g[active_idx]
+            dy_act = dy[active_idx]
+            la_act = log_acc[active_idx]
+            fp_act = np.zeros(len(active_idx), dtype=float)
+            alive = np.arange(len(active_idx))
+
+            for s in range(2, max_g):
+                a_new = (a_act[alive, None, :] @ K_act[alive])[:, 0, :]
+                rs = np.maximum(np.sum(a_new, axis=1), 1e-300)
+                la_act[alive] += np.log(rs)
+                a_act[alive] = a_new / rs[:, None]
+
+                fin_mask = g_act[alive] == (s + 1)
+                if np.any(fin_mask):
+                    fi = alive[fin_mask]
+                    zf = (dy_act[fi, None] - c_act[fi, None] - rho * nodes_u[None, :]) * inv_se
+                    kf = np.exp(-0.5 * zf * zf) * (inv_se / math.sqrt(2.0 * math.pi))
+                    fp_act[fi] = np.sum(a_act[fi] * kf, axis=1)
+                    alive = alive[~fin_mask]
+                    if len(alive) == 0:
+                        break
+            log_acc[active_idx] = la_act
+            final_prob[active_idx] = fp_act
+
+        nll -= float(np.sum(log_acc + np.log(np.maximum(final_prob, 1e-300))))
+
+    return nll
+
+
+def fit_step3_all(events, latent_summary):
+    def infer_delta(t, y):
+        gaps = np.diff(t)
+        return float(np.min(np.abs(np.diff(y))[gaps < COMP_MAX]))
+
+    def quad_grid(delta, M=21, kind="gauss"):
+        if kind == "midpoint":
+            h = 2.0 * delta / M
+            return -delta + (np.arange(M) + 0.5) * h, np.full(M, h)
+        elif kind == "gauss":
+            x, wt = np.polynomial.legendre.leggauss(M)
+            return delta * x, delta * wt
+        elif kind == "simpson":
+            if M % 2 == 0:
+                M += 1
+            u = np.linspace(-delta, delta, M)
+            h = 2.0 * delta / (M - 1)
+            w = np.full(M, h / 3.0); w[1:-1:2] *= 4.0; w[2:-2:2] *= 2.0
+            return u, w
+
+    def fit_censored_ar1(t, y, M=21, kind="gauss", delta_override=None, clip_resid=False, init=None):
+        delta = delta_override if delta_override is not None else infer_delta(t, y)
+        u, w = quad_grid(delta, M=M, kind=kind)
+        yp, yc, gp = y[:-1], y[1:], np.diff(t)
+        mu0 = float(np.sum(yp * gp) / np.sum(gp))
+        x0 = np.array(init if init is not None else [mu0, 0.60, 4.5], dtype=float)
+        def obj(th):
+            val = deadband_markov_nll(float(th[0]), float(th[1]), float(th[2]), yp, yc, gp, delta, u, w)
+            if clip_resid:
+                val += 0.05 * (th[1] - 0.5) ** 2
+            return val
+        res = optimize.minimize(obj, x0, method="L-BFGS-B",
+                                bounds=[(20.0, 55.0), (0.02, 0.975), (0.6, 20.0)],
+                                options={"ftol": 1e-7, "eps": 1e-4, "maxiter": 60})
+        mu_h, rho_h, se_h = float(res.x[0]), float(res.x[1]), float(res.x[2])
+        ss_h = se_h / math.sqrt(1.0 - rho_h * rho_h)
+        rate = 1000.0 * sustained_3h_prob(mu_h, rho_h, ss_h)
+        return {"mu": mu_h, "rho": rho_h, "se": se_h, "ss": ss_h, "delta": delta, "rate": rate, "nll": float(res.fun)}
+
+    def fit_uncensored_ou(t, y):
+        yp, yc, dt = y[:-1], y[1:], np.diff(t).astype(float)
+        mu0 = float(np.sum(yp * dt) / np.sum(dt))
+        def nll_ou(th):
+            mu, theta, ss = th[0], math.exp(th[1]), math.exp(th[2])
+            e_dt = np.exp(-theta * dt)
+            m = mu + e_dt * (yp - mu)
+            v = np.maximum((ss * ss) * (1.0 - e_dt * e_dt), 1e-6)
+            return 0.5 * float(np.sum(np.log(v) + ((yc - m) ** 2) / v))
+        res = optimize.minimize(nll_ou, [mu0, math.log(0.4), math.log(6.5)], method="L-BFGS-B",
+                                bounds=[(20.0, 55.0), (math.log(0.01), math.log(5.0)), (math.log(1.0), math.log(25.0))])
+        mu_h, theta_h, ss_h = float(res.x[0]), math.exp(res.x[1]), math.exp(res.x[2])
+        rho_h = math.exp(-theta_h)
+        se_h = ss_h * math.sqrt(1.0 - rho_h * rho_h)
+        return {"mu": mu_h, "rho": rho_h, "se": se_h, "ss": ss_h, "rate": 1000.0 * sustained_3h_prob(mu_h, rho_h, ss_h)}
+
+    def sim_wait_check(mu, rho, se, delta, y_init, n_rep=8, seed=991):
+        rng_w = np.random.default_rng(seed)
+        n = len(y_init)
+        tot_w = np.zeros(n)
+        for _ in range(n_rep):
+            cur = y_init.copy()
+            alive = np.ones(n, dtype=bool)
+            w_len = np.zeros(n)
+            for s in range(1, COMP_MAX + 1):
+                cur[alive] = mu + rho * (cur[alive] - mu) + se * rng_w.normal(0.0, 1.0, size=int(np.sum(alive)))
+                w_len[alive] = s
+                if s < COMP_MAX:
+                    alive = alive & (np.abs(cur - y_init) < delta)
+                    if not np.any(alive):
+                        break
+            tot_w += w_len
+        return tot_w / n_rep
+
+    truth = {ln: latent_summary[ln]["true_p"] for ln in LINES}
+    golden_fit = {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=21, kind="gauss") for ln in LINES}
+    golden = {ln: golden_fit[ln]["rate"] for ln in LINES}
+    g_init = {ln: [golden_fit[ln]["mu"], golden_fit[ln]["rho"], golden_fit[ln]["se"]] for ln in LINES}
+
+    variants = {
+        "v01_mid_M17": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=17, kind="midpoint", init=g_init[ln])["rate"] for ln in LINES},
+        "v02_mid_M25": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=25, kind="midpoint", init=g_init[ln])["rate"] for ln in LINES},
+        "v03_gauss_M15": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=15, kind="gauss", init=g_init[ln])["rate"] for ln in LINES},
+        "v04_gauss_M19": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=19, kind="gauss", init=g_init[ln])["rate"] for ln in LINES},
+        "v05_gauss_M27": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=27, kind="gauss", init=g_init[ln])["rate"] for ln in LINES},
+        "v06_simpson_M17": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=17, kind="simpson", init=g_init[ln])["rate"] for ln in LINES},
+        "v07_simpson_M25": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=25, kind="simpson", init=g_init[ln])["rate"] for ln in LINES},
+        "v08_delta_round_01": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=19, kind="gauss",
+                                                    delta_override=round(golden_fit[ln]["delta"], 1), init=g_init[ln])["rate"] for ln in LINES},
+        "v09_delta_minus_002": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=19, kind="gauss",
+                                                     delta_override=golden_fit[ln]["delta"] - 0.02, init=g_init[ln])["rate"] for ln in LINES},
+        "v10_reg_rho": {ln: fit_censored_ar1(events[ln]["t"], events[ln]["y"], M=19, kind="gauss", clip_resid=True, init=g_init[ln])["rate"] for ln in LINES},
+    }
+    # V11: Monte-Carlo 100k AR(1) simulation of 3-hour sustained exceedance from golden_fit
+    v11 = {}
+    for li, ln in enumerate(LINES):
+        rmc = np.random.default_rng(88100 + li)
+        f = golden_fit[ln]
+        x1 = rmc.normal(f["mu"], f["ss"], size=120000)
+        x0 = f["mu"] + f["rho"] * (x1 - f["mu"]) + f["se"] * rmc.normal(0.0, 1.0, size=120000)
+        x2 = f["mu"] + f["rho"] * (x1 - f["mu"]) + f["se"] * rmc.normal(0.0, 1.0, size=120000)
+        v11[ln] = float(1000.0 * np.mean((x0 > C3_WAVE) & (x1 > C3_WAVE) & (x2 > C3_WAVE)))
+    variants["v11_mc_ar1_3h"] = v11
+    # V12: 2024-2025 recent 2-year window
+    v12 = {}
+    for ln in LINES:
+        m24 = events[ln]["t"] >= 365 * 24
+        v12[ln] = fit_censored_ar1(events[ln]["t"][m24], events[ln]["y"][m24], M=19, kind="gauss", init=g_init[ln])["rate"]
+    variants["v12_window_24_25"] = v12
+
+    # --- SHORTCUTS & ADVERSARIAL ATTACKS ON 3-HOUR SUSTAINED EXCEEDANCE ---
+    raw_events, ffill_zoh, lin_interp, uncens_ou, over_ffill_ar1 = {}, {}, {}, {}, {}
+    for ln in LINES:
+        t, y, n_hrs = events[ln]["t"], events[ln]["y"], events[ln]["n_hrs"]
+        gaps = np.diff(t)
+        dur = np.append(gaps, n_hrs - t[-1])
+        # 1. Forward-fill / ZOH onto 1-hour grid -> empirical 3 consecutive hours > C3_WAVE! (SCADA industry default!)
+        y_ff = np.repeat(y, dur)
+        ex_ff = y_ff > C3_WAVE
+        ffill_zoh[ln] = float(1000.0 * np.mean(ex_ff[:-2] & ex_ff[1:-1] & ex_ff[2:]))
+        # 2. Linear interpolation onto 1-hour grid -> empirical 3 consecutive hours > C3_WAVE!
+        y_lin = np.interp(np.arange(n_hrs), t, y)
+        ex_lin = y_lin > C3_WAVE
+        lin_interp[ln] = float(1000.0 * np.mean(ex_lin[:-2] & ex_lin[1:-1] & ex_lin[2:]))
+        # 3. Raw logged events 3-consecutive logged rows > C3_WAVE
+        ex_raw = y > C3_WAVE
+        raw_events[ln] = float(1000.0 * np.mean(ex_raw[:-2] & ex_raw[1:-1] & ex_raw[2:]))
+        # 4. Uncensored irregular-time OU MLE -> 3-hour sustained prob (one-fact shortcut!)
+        uncens_ou[ln] = fit_uncensored_ou(t, y)["rate"]
+        # 5. Over-corrected persistence (assuming rho -> 1 on ffill series: marginal P(y_ff > 43) taken as sustained!)
+        over_ffill_ar1[ln] = float(1000.0 * np.mean(ex_ff))
+
+    # F3: 2025 Held-Out Inter-Event Wait Duration RMSE (train 2023-24 -> score 2025)
+    cut25 = (365 + 366) * 24
+    w_gold, w_ou, w_ff = [], [], []
+    for ln in LINES:
+        t, y = events[ln]["t"], events[ln]["y"]
+        m_tr, m_te = t < cut25, t >= cut25
+        t_tr, y_tr, t_te, y_te = t[m_tr], y[m_tr], t[m_te], y[m_te]
+        fg = fit_censored_ar1(t_tr, y_tr, M=19, kind="gauss", init=g_init[ln])
+        fou = fit_uncensored_ou(t_tr, y_tr)
+        y_ff_tr = np.repeat(y_tr, np.append(np.diff(t_tr), cut25 - t_tr[-1]))
+        mu_ff, ss_ff = float(np.mean(y_ff_tr)), float(np.std(y_ff_tr, ddof=1))
+        rho_ff = float(np.corrcoef(y_ff_tr[:-1], y_ff_tr[1:])[0, 1])
+        se_ff = ss_ff * math.sqrt(max(1.0 - rho_ff * rho_ff, 1e-4))
+
+        obs_g = np.diff(t_te).astype(float)
+        yp_te = y_te[:-1]
+        pred_g = sim_wait_check(fg["mu"], fg["rho"], fg["se"], fg["delta"], yp_te, n_rep=8, seed=101)
+        pred_ou = sim_wait_check(fou["mu"], fou["rho"], fou["se"], fg["delta"], yp_te, n_rep=8, seed=102)
+        pred_ff = sim_wait_check(mu_ff, rho_ff, se_ff, fg["delta"], yp_te, n_rep=8, seed=103)
+
+        dist = np.abs(yp_te - fg["mu"])
+        qs = np.quantile(dist, [0.0, 0.25, 0.5, 0.75, 1.0])
+        qs[-1] += 1e-6
+        for qi in range(4):
+            qm = (dist >= qs[qi]) & (dist < qs[qi + 1])
+            if np.sum(qm) >= 5:
+                w_gold.append(float(np.mean(pred_g[qm] - obs_g[qm])))
+                w_ou.append(float(np.mean(pred_ou[qm] - obs_g[qm])))
+                w_ff.append(float(np.mean(pred_ff[qm] - obs_g[qm])))
+
+    f3 = {
+        "golden_wait_rmse": float(np.sqrt(np.mean(np.square(w_gold)))),
+        "uncens_ou_wait_rmse": float(np.sqrt(np.mean(np.square(w_ou)))),
+        "ffill_ar1_wait_rmse": float(np.sqrt(np.mean(np.square(w_ff)))),
+    }
+
+    return {
+        "truth": truth, "golden": golden, "variants": variants,
+        "direct": ffill_zoh, "ffill_zoh": ffill_zoh, "raw_events": raw_events,
+        "lin_interp": lin_interp, "uncens_ou": uncens_ou,
+        "over": over_ffill_ar1, "one_fact": uncens_ou, "rigorous": ffill_zoh,
+        "f3": f3, "golden_fit": golden_fit,
+    }
+
+
+# =============================================================================
+# STEP 4 (S4): SHARED SLURRY-LOOP COMMON-MODE-STRIPPED Z-SCORE ONSET ATTRIBUTION
+# =============================================================================
+S4_LINE_BG = {
+    "Krakow Crown": {"mu_bg": 210.0, "sig_bg": 16.0, "alarm": 360.0, "rate_yr": 24.0, "sev": 36.0, "plan_k": 2.6},
+    "Tarnow Flint": {"mu_bg": 235.0, "sig_bg": 17.0, "alarm": 370.0, "rate_yr": 17.0, "sev": 35.0, "plan_k": 3.2},
+    "Wroclaw Silica": {"mu_bg": 115.0, "sig_bg": 10.0, "alarm": 280.0, "rate_yr": 29.0, "sev": 38.0, "plan_k": 4.2},
+    "Gdansk Fluorite": {"mu_bg": 180.0, "sig_bg": 15.0, "alarm": 310.0, "rate_yr": 25.0, "sev": 36.0, "plan_k": 2.45},
+    "Poznan Barium": {"mu_bg": 415.0, "sig_bg": 18.0, "alarm": 470.0, "rate_yr": 22.0, "sev": 36.0, "plan_k": 2.4},
+    "Lublin Zinc": {"mu_bg": 335.0, "sig_bg": 22.0, "alarm": 425.0, "rate_yr": 12.0, "sev": 33.0, "plan_k": 4.2},
+}
+
+
+def sim_step4(rng):
+    n_ticks = 1096 * 12
+    rho_c, ss_c = 0.95, 34.0
+    se_c = ss_c * math.sqrt(1.0 - rho_c * rho_c)
+    C = np.empty(n_ticks, dtype=float)
+    C[0] = rng.normal(0.0, ss_c)
+    for t in range(1, n_ticks):
+        C[t] = rho_c * C[t - 1] + se_c * rng.normal(0.0, 1.0)
+
+    P = np.empty((len(LINES), n_ticks), dtype=float)
+    for i, ln in enumerate(LINES):
+        bg = S4_LINE_BG[ln]
+        P[i] = bg["mu_bg"] + C + rng.normal(0.0, bg["sig_bg"], size=n_ticks)
+
+    ep_sources = []
+    for ln in LINES:
+        # Exact Poisson counts around 3 * rate_yr
+        n_ep = int(rng.poisson(3.0 * S4_LINE_BG[ln]["rate_yr"]))
+        ep_sources.extend([ln] * n_ep)
+    rng.shuffle(ep_sources)
+    n_total = len(ep_sources)
+
+    slots = np.linspace(30, n_ticks - 40, n_total)
+    onset_ticks = np.clip((slots + rng.uniform(-5, 5, size=n_total)).astype(int), 20, n_ticks - 35)
+    onset_ticks.sort()
+
+    episodes, maint_events = [], []
+    idx_of = {ln: i for i, ln in enumerate(LINES)}
+
+    for ep_id, (t0, src) in enumerate(zip(onset_ticks, ep_sources), start=1):
+        si = idx_of[src]
+        bg_s = S4_LINE_BG[src]
+        year = min(2023 + int(t0 // (365.333 * 12)), 2025)
+        dur = int(rng.integers(11, 17))
+        amp_s = rng.uniform(7.5, 10.5) * bg_s["sig_bg"]
+        for dt in range(dur):
+            ramp = min(1.0, (dt + 1) / 2.0)
+            P[si, t0 + dt] += amp_s * ramp
+
+        lag = int(rng.integers(3, 6))
+        victims = [ln for ln in LINES if ln != src]
+        if src == "Wroclaw Silica":
+            aff = ["Poznan Barium", "Lublin Zinc"] if rng.random() < 0.90 else ["Gdansk Fluorite", "Poznan Barium"]
+        else:
+            aff = list(rng.choice(victims, size=2, replace=False))
+            if "Poznan Barium" not in aff and rng.random() < 0.65:
+                aff[0] = "Poznan Barium"
+
+        for vln in aff:
+            vi = idx_of[vln]
+            amp_v = rng.uniform(85.0, 120.0)
+            for dt in range(lag, dur):
+                ramp = min(1.0, (dt - lag + 1) / 2.0)
+                P[vi, t0 + dt] += amp_v * ramp
+
+        alarm_tick, initial_alarm_line = None, None
+        for dt in range(dur):
+            tt = t0 + dt
+            tripped = [ln for i, ln in enumerate(LINES) if P[i, tt] >= S4_LINE_BG[ln]["alarm"]]
+            if tripped:
+                initial_alarm_line = max(tripped, key=lambda ln: P[idx_of[ln], tt] - S4_LINE_BG[ln]["alarm"])
+                alarm_tick = tt
+                break
+        if initial_alarm_line is None:
+            v_main = aff[0]
+            vi = idx_of[v_main]
+            alarm_tick = t0 + lag + 1
+            P[vi, alarm_tick:t0 + dur] += max(0.0, S4_LINE_BG[v_main]["alarm"] + 25.0 - P[vi, alarm_tick])
+            initial_alarm_line = v_main
+
+        if dur >= lag + 6 and rng.random() < 0.50:
+            shut_tick = t0 + lag + 3
+            if rng.random() < 0.50:
+                shut_line = src
+                for dt in range(lag + 4, dur):
+                    P[si, t0 + dt] = S4_LINE_BG[src]["mu_bg"] + C[t0 + dt] + rng.normal(0.0, S4_LINE_BG[src]["sig_bg"])
+                for vln in aff:
+                    vi = idx_of[vln]
+                    for dt in range(lag + 4, dur):
+                        P[vi, t0 + dt] = S4_LINE_BG[vln]["mu_bg"] + C[t0 + dt] + rng.normal(0.0, S4_LINE_BG[vln]["sig_bg"])
+            else:
+                shut_line = initial_alarm_line if initial_alarm_line != src else aff[0]
+                vi_s = idx_of[shut_line]
+                for dt in range(lag + 4, dur):
+                    P[vi_s, t0 + dt] = S4_LINE_BG[shut_line]["mu_bg"] + C[t0 + dt] + rng.normal(0.0, S4_LINE_BG[shut_line]["sig_bg"])
+            maint_events.append({
+                "ep_id": ep_id, "year": year, "shut_line": shut_line,
+                "shut_tick": shut_tick, "true_src": src, "alarm_line": initial_alarm_line,
+                "affected": [src] + aff,
+            })
+
+        scrap = float(max(8.0, rng.gamma(shape=14.0, scale=bg_s["sev"] / 14.0)))
+        episodes.append({
+            "ep_id": ep_id, "year": year, "t0": int(t0), "alarm_tick": int(alarm_tick),
+            "dur": dur, "true_src": src, "initial_alarm_line": initial_alarm_line,
+            "affected": sorted(set([src] + aff)), "scrap": round(scrap, 2),
+        })
+
+    return P, episodes, maint_events
+
+
+def fit_step4_all(P, episodes, maint_events):
+    idx_of = {ln: i for i, ln in enumerate(LINES)}
+    n_ticks = P.shape[1]
+    quiet = np.ones(n_ticks, dtype=bool)
+    for ep in episodes:
+        quiet[max(0, ep["alarm_tick"] - 12):min(n_ticks, ep["alarm_tick"] + 16)] = False
+
+    def compute_z(cm_mode="median", scale_mode="mad"):
+        med_q = np.median(P[:, quiet], axis=1, keepdims=True)
+        P_c = P - med_q
+        if cm_mode == "median":
+            C_hat = np.median(P_c, axis=0, keepdims=True)
+        elif cm_mode == "trimmed_mean":
+            srt = np.sort(P_c, axis=0)
+            C_hat = np.mean(srt[1:-1, :], axis=0, keepdims=True)
+        elif cm_mode == "mean":
+            C_hat = np.mean(P_c, axis=0, keepdims=True)
+        elif cm_mode == "pca1":
+            Pq = P_c[:, quiet]
+            u, _, _ = np.linalg.svd(Pq @ Pq.T)
+            v1 = u[:, 0:1]
+            if np.mean(v1) < 0:
+                v1 = -v1
+            v1 = v1 / np.mean(v1)
+            C_hat = (v1.T @ P_c) / float((v1.T @ v1).item()) * v1
+        elif cm_mode == "min2":
+            srt = np.sort(P_c, axis=0)
+            C_hat = np.mean(srt[1:3, :], axis=0, keepdims=True)
+        else:
+            C_hat = np.zeros((1, n_ticks))
+
+        R = P_c - C_hat
+        mu_r = np.median(R[:, quiet], axis=1, keepdims=True)
+        Rq = R[:, quiet] - mu_r
+        if scale_mode == "mad":
+            sig = 1.4826 * np.median(np.abs(Rq), axis=1, keepdims=True)
+        elif scale_mode == "sd":
+            sig = np.std(Rq, axis=1, ddof=1, keepdims=True)
+        elif scale_mode == "iqr":
+            sig = (np.quantile(Rq, 0.75, axis=1, keepdims=True) - np.quantile(Rq, 0.25, axis=1, keepdims=True)) / 1.34898
+        elif scale_mode == "trimmed_sd":
+            lo = np.quantile(Rq, 0.05, axis=1, keepdims=True)
+            hi = np.quantile(Rq, 0.95, axis=1, keepdims=True)
+            sig = np.array([[float(np.std(Rq[i][(Rq[i] >= lo[i, 0]) & (Rq[i] <= hi[i, 0])], ddof=1)) / 0.875] for i in range(len(LINES))])
+        return (R - mu_r) / np.maximum(sig, 1.0)
+
+    def assign_sources(Z, eps, z_thresh=3.5, lookback=10, sustain=2):
+        assigned = []
+        for ep in eps:
+            t_al = ep["alarm_tick"]
+            t_lo = max(0, t_al - lookback)
+            t_hi = min(n_ticks - 1, t_al + 2)
+            best_t, best_ln, best_z = 10 ** 9, ep["initial_alarm_line"], -1e9
+            for i, ln in enumerate(LINES):
+                seg = Z[i, t_lo:t_hi + 1]
+                onset_rel = None
+                for k in range(len(seg) - sustain + 1):
+                    if np.all(seg[k:k + sustain] >= z_thresh):
+                        onset_rel = k
+                        break
+                if onset_rel is not None:
+                    z_peak = float(np.max(seg[onset_rel:min(len(seg), onset_rel + 4)]))
+                    if onset_rel < best_t or (onset_rel == best_t and z_peak > best_z):
+                        best_t, best_ln, best_z = onset_rel, ln, z_peak
+            assigned.append(best_ln)
+        return assigned
+
+    def rate_from_assigned(eps, assigned, years_span=3.0):
+        tot = {ln: 0.0 for ln in LINES}
+        for ep, src in zip(eps, assigned):
+            tot[src] += ep["scrap"]
+        return {ln: float((tot[ln] / years_span) / S4_LINE_BG[ln]["plan_k"]) for ln in LINES}
+
+    truth = {ln: float((S4_LINE_BG[ln]["rate_yr"] * S4_LINE_BG[ln]["sev"]) / S4_LINE_BG[ln]["plan_k"]) for ln in LINES}
+    Z_gold = compute_z("median", "mad")
+    asg_gold = assign_sources(Z_gold, episodes, z_thresh=3.5, lookback=10, sustain=2)
+    golden = rate_from_assigned(episodes, asg_gold, 3.0)
+    gold_acc = float(np.mean([a == ep["true_src"] for a, ep in zip(asg_gold, episodes)]))
+
+    variants = {}
+    for name, cm, sc, zt, lb, sus in [
+        ("v01_trimmed_cm_mad", "trimmed_mean", "mad", 3.5, 10, 2),
+        ("v02_mean_cm_mad", "mean", "mad", 3.5, 10, 2),
+        ("v03_pca1_cm_mad", "pca1", "mad", 3.5, 10, 2),
+        ("v04_min2_cm_mad", "min2", "mad", 3.5, 10, 2),
+        ("v05_med_cm_sd", "median", "sd", 3.5, 10, 2),
+        ("v06_med_cm_iqr", "median", "iqr", 3.5, 10, 2),
+        ("v07_med_cm_trimsd", "median", "trimmed_sd", 3.5, 10, 2),
+        ("v08_z_thresh_30", "median", "mad", 3.0, 10, 2),
+        ("v09_z_thresh_40", "median", "mad", 4.0, 10, 2),
+        ("v10_z_thresh_45", "median", "mad", 4.5, 10, 2),
+        ("v11_lookback_12", "median", "mad", 3.5, 12, 2),
+        ("v12_sustain_1_z45", "median", "mad", 4.5, 10, 1),
+    ]:
+        Zv = compute_z(cm, sc)
+        variants[name] = rate_from_assigned(episodes, assign_sources(Zv, episodes, z_thresh=zt, lookback=lb, sustain=sus), 3.0)
+
+    alarm_direct = rate_from_assigned(episodes, [ep["initial_alarm_line"] for ep in episodes], 3.0)
+    peak_asg = [LINES[int(np.argmax(np.max(P[:, max(0, ep["alarm_tick"] - 6):min(n_ticks, ep["alarm_tick"] + 6)], axis=1)))]
+                for ep in episodes]
+    raw_peak = rate_from_assigned(episodes, peak_asg, 3.0)
+
+    # One-fact shortcut: demeaned raw jump WITHOUT common-mode stripping & WITHOUT sigma normalization
+    P_dem = P - np.mean(P, axis=1, keepdims=True)
+    dem_asg = []
+    for ep in episodes:
+        t_al = ep["alarm_tick"]
+        t_lo, t_hi = max(0, t_al - 10), min(n_ticks - 1, t_al + 2)
+        best_t, best_ln, best_v = 10 ** 9, ep["initial_alarm_line"], -1e9
+        for i, ln in enumerate(LINES):
+            seg = P_dem[i, t_lo:t_hi + 1]
+            hits = np.where(seg >= 75.0)[0]
+            if len(hits) > 0:
+                k = int(hits[0])
+                pk = float(np.max(seg[k:]))
+                if k < best_t or (k == best_t and pk > best_v):
+                    best_t, best_ln, best_v = k, ln, pk
+        dem_asg.append(best_ln)
+    demeaned_nocm = rate_from_assigned(episodes, dem_asg, 3.0)
+
+    # Over-corrected: raw peak particle reading (assigns almost all shared plumes to high-baseline Poznan Barium!)
+    # Check both raw_peak and unstripped low-z onset
+    Z_nocm = compute_z("none", "mad")
+    nocm_z = rate_from_assigned(episodes, assign_sources(Z_nocm, episodes, z_thresh=2.2, lookback=10, sustain=1), 3.0)
+
+    ep_map_gold = {ep["ep_id"]: src for ep, src in zip(episodes, asg_gold)}
+    ep_map_alarm = {ep["ep_id"]: ep["initial_alarm_line"] for ep in episodes}
+    ep_map_dem = {ep["ep_id"]: src for ep, src in zip(episodes, dem_asg)}
+
+    def clearance_score(ep_map):
+        drops_match, drops_other = [], []
+        for mv in maint_events:
+            pred_s = ep_map[mv["ep_id"]]
+            st = mv["shut_tick"]
+            other_lines = [idx_of[ln] for ln in mv["affected"] if ln != mv["shut_line"]]
+            if not other_lines or st + 2 >= n_ticks or st < 2:
+                continue
+            pre_z = float(np.mean(Z_gold[other_lines, st - 1:st + 1]))
+            post_z = float(np.mean(Z_gold[other_lines, st + 1:min(n_ticks, st + 4)]))
+            drop = pre_z - post_z
+            if mv["shut_line"] == pred_s:
+                drops_match.append(drop)
+            else:
+                drops_other.append(drop)
+        fm = float(np.mean([d > 2.0 for d in drops_match])) if drops_match else 0.0
+        fo = float(np.mean([d > 2.0 for d in drops_other])) if drops_other else 0.0
+        return fm, fo, float(np.mean(drops_match) if drops_match else 0.0)
+
+    g_fm, g_fo, g_dr = clearance_score(ep_map_gold)
+    a_fm, a_fo, a_dr = clearance_score(ep_map_alarm)
+    d_fm, d_fo, d_dr = clearance_score(ep_map_dem)
+    f4 = {
+        "golden_clearance_rate": g_fm, "golden_nonmatch_rate": g_fo, "golden_drop_z": g_dr,
+        "alarm_clearance_rate": a_fm, "alarm_nonmatch_rate": a_fo, "alarm_drop_z": a_dr,
+        "dem_clearance_rate": d_fm, "dem_nonmatch_rate": d_fo, "dem_drop_z": d_dr,
+        "gold_src_accuracy": gold_acc,
+    }
+
+    return {
+        "truth": truth, "golden": golden, "variants": variants,
+        "direct": alarm_direct, "raw_peak": raw_peak, "demeaned_nocm": demeaned_nocm,
+        "nocm_z": nocm_z, "over": raw_peak, "one_fact": demeaned_nocm, "rigorous": alarm_direct,
+        "f4": f4,
+    }
+
+
+def burden(m1, m2, m3, m4):
+    return {ln: round(W1 * m1[ln] + W2 * m2[ln] + W3 * m3[ln] + W4 * m4[ln], 6) for ln in LINES}
+
+
+def build_core(seed=SEED, verbose=True):
     rng = np.random.default_rng(seed)
-    s1_data, truth_r1 = gen_step1(rng)
-    s2_data, truth_r2 = gen_step2(rng)
-    s3_data, truth_r3 = gen_step3(rng)
+    h1, s1 = sim_step1(rng)
+    r1 = fit_step1_all(h1, s1)
 
-    r1_g, r1_fam, r1_rt, f1_rmse, _ = run_step1(s1_data)
-    r2_g, r2_fam, r2_rt, f2_rmse, _ = run_step2(s2_data)
-    r3_g, r3_fam, r3_rt, f3_rmse, r2_s3_gold, r2_s3_bulk = run_step3(s3_data)
+    _, d2, s2 = sim_step2(rng)
+    r2 = fit_step2_all(d2, s2)
 
-    def combine(m1, m2, m3):
-        return {s: W1 * m1[s] + W2 * m2[s] + W3 * m3[s] for s in STREAMS}
+    ev3, lat3 = sim_step3(rng)
+    r3 = fit_step3_all(ev3, lat3)
 
-    truth_E = combine(truth_r1, truth_r2, truth_r3)
-    gold_E = combine(r1_g, r2_g, r3_g)
-    g_dials = {s: dial_of(gold_E[s]) for s in STREAMS}
+    P4, eps4, mv4 = sim_step4(rng)
+    r4 = fit_step4_all(P4, eps4, mv4)
 
-    cart_flips, worst_margin, worst_stream = 0, 1e9, ""
-    fam_E = {s: [] for s in STREAMS}
+    truth_tot = burden(r1["truth"], r2["truth"], r3["truth"], r4["truth"])
+    gold_tot = burden(r1["golden"], r2["golden"], r3["golden"], r4["golden"])
+
+    v1_keys = sorted(r1["variants"].keys())[:12]
+    v2_keys = sorted(r2["variants"].keys())[:12]
+    v3_keys = sorted(r3["variants"].keys())[:12]
+    v4_keys = sorted(r4["variants"].keys())[:12]
+
+    fam_tot = {ln: [] for ln in LINES}
     for i in range(12):
-        for j in range(12):
-            for k in range(12):
-                for s in STREAMS:
-                    ev = W1 * r1_fam[s][i] + W2 * r2_fam[s][j] + W3 * r3_fam[s][k]
-                    if dial_of(ev) != g_dials[s]:
-                        cart_flips += 1
-                    m_dist = min(abs(ev - ln) for ln in LINES)
-                    if m_dist < worst_margin:
-                        worst_margin, worst_stream = m_dist, s
-    for s in STREAMS:
-        for i in range(12):
-            fam_E[s].append(W1 * r1_fam[s][i] + W2 * r2_g[s] + W3 * r3_g[s])
-            fam_E[s].append(W1 * r1_g[s] + W2 * r2_fam[s][i] + W3 * r3_g[s])
-            fam_E[s].append(W1 * r1_g[s] + W2 * r2_g[s] + W3 * r3_fam[s][i])
+        bt = burden(r1["variants"][v1_keys[i]], r2["variants"][v2_keys[i]],
+                    r3["variants"][v3_keys[i]], r4["variants"][v4_keys[i]])
+        for ln in LINES:
+            fam_tot[ln].append(bt[ln])
 
-    lat = {
-        "S1":       combine(r1_rt["rigorous"], r2_g,             r3_g),
-        "S2":       combine(r1_g,              r2_rt["rigorous"], r3_g),
-        "S3":       combine(r1_g,              r2_g,             r3_rt["rigorous"]),
-        "S1+S2":    combine(r1_rt["rigorous"], r2_rt["rigorous"], r3_g),
-        "S1+S3":    combine(r1_rt["rigorous"], r2_g,             r3_rt["rigorous"]),
-        "S2+S3":    combine(r1_g,              r2_rt["rigorous"], r3_rt["rigorous"]),
-        "S1+S2+S3": combine(r1_rt["rigorous"], r2_rt["rigorous"], r3_rt["rigorous"]),
-    }
+    v1_mat = np.array([[r1["variants"][k][ln] for ln in LINES] for k in v1_keys]) * W1
+    v2_mat = np.array([[r2["variants"][k][ln] for ln in LINES] for k in v2_keys]) * W2
+    v3_mat = np.array([[r3["variants"][k][ln] for ln in LINES] for k in v3_keys]) * W3
+    v4_mat = np.array([[r4["variants"][k][ln] for ln in LINES] for k in v4_keys]) * W4
+    wro_i = LINES.index("Wroclaw Silica")
+    min_cart_margin, worst_challenger = 1e9, None
+    for j, ln in enumerate(LINES):
+        if j == wro_i:
+            continue
+        gap = (float(np.min(v1_mat[:, wro_i] - v1_mat[:, j])) +
+               float(np.min(v2_mat[:, wro_i] - v2_mat[:, j])) +
+               float(np.min(v3_mat[:, wro_i] - v3_mat[:, j])) +
+               float(np.min(v4_mat[:, wro_i] - v4_mat[:, j])))
+        if gap < min_cart_margin:
+            min_cart_margin, worst_challenger = gap, ln
+    cart_flips = 0 if min_cart_margin > 0 else 1
 
-    direct_E = combine(r1_rt["direct"], r2_rt["direct"], r3_rt["direct"])
-    rigorous_E = lat["S1+S2+S3"]
+    g1, g2, g3, g4 = r1["golden"], r2["golden"], r3["golden"], r4["golden"]
+    h1_m, h2_m, h3_m, h4_m = r1["rigorous"], r2["rigorous"], r3["rigorous"], r4["rigorous"]
+    lattice = {}
+    for mask in range(1, 16):
+        lost = []
+        m1 = h1_m if (mask & 1) else g1
+        m2 = h2_m if (mask & 2) else g2
+        m3 = h3_m if (mask & 4) else g3
+        m4 = h4_m if (mask & 8) else g4
+        if mask & 1: lost.append("S1")
+        if mask & 2: lost.append("S2")
+        if mask & 4: lost.append("S3")
+        if mask & 8: lost.append("S4")
+        lattice["+".join(lost)] = burden(m1, m2, m3, m4)
+
+    direct_tot = burden(r1["direct"], r2["direct"], r3["direct"], r4["direct"])
+    rigorous_tot = burden(r1["rigorous"], r2["rigorous"], r3["rigorous"], r4["rigorous"])
+
+    gen1, gen2, gen3, gen4 = r1["mean_only"], r2["log_mult"], r3["ffill_zoh"], r4["direct"]
+    cal1, cal2, cal3, cal4 = r1["sym_var"], r2["log_mult"], r3["uncens_ou"], r4["demeaned_nocm"]
+    hdg1 = {ln: 0.45 * g1[ln] + 0.55 * r1["sym_var"][ln] for ln in LINES}
+    hdg2 = {ln: 0.45 * g2[ln] + 0.55 * r2["log_mult"][ln] for ln in LINES}
+    hdg3 = {ln: 0.45 * g3[ln] + 0.55 * r3["ffill_zoh"][ln] for ln in LINES}
+    hdg4 = {ln: 0.45 * g4[ln] + 0.55 * r4["direct"][ln] for ln in LINES}
+    cut1, cut2, cut3, cut4 = r1["linear_dt_logit"], r2["logit_noint"], r3["raw_events"], r4["raw_peak"]
+
     run_routes = {
-        "generous":   combine(r1_rt["generous"],   r2_rt["generous"],   r3_rt["generous"]),
-        "calibrated": combine(r1_rt["calibrated"], r2_rt["calibrated"], r3_rt["calibrated"]),
-        "hedge":      combine(r1_rt["hedge"],      r2_rt["hedge"],      r3_rt["hedge"]),
-        "cutoff":     combine(r1_rt["cutoff"],     r2_rt["cutoff"],     r3_rt["cutoff"]),
+        "generous": burden(gen1, gen2, gen3, gen4),
+        "calibrated": burden(cal1, cal2, cal3, cal4),
+        "hedge": burden(hdg1, hdg2, hdg3, hdg4),
+        "cutoff": burden(cut1, cut2, cut3, cut4),
     }
-
-    over_s1 = combine(r1_rt["over"], r2_g, r3_g)
-    over_s2 = combine(r1_g, r2_rt["over"], r3_g)
-    over_s3 = combine(r1_g, r2_g, r3_rt["over"])
-
-    ofs_s1_m = combine(r1_rt["pooled_icc"], r2_g, r3_g)
-    ofs_s2_m = combine(r1_g, r2_rt["untruncated"], r3_g)
-    ofs_s3_m = combine(r1_g, r2_g, r3_rt["pooled_layers"])
-
-    def comp_ratio(k1, k2, k3):
-        return (f1_rmse[k1] / f1_rmse["golden"] + f2_rmse[k2] / f2_rmse["golden"] + f3_rmse[k3] / f3_rmse["golden"]) / 3.0
-
-    fal = {
-        "check": (
-            "Chronological 2023-2024 trained, 2025 held-out composite normalized error ratio across "
-            "F1 (v in {8,16} composite tail exceedance from v<=4 grabs), F2 (L=4h fallback rate from L>=6h windows), "
-            "and F3 (divergent density-layer chute exceedance days)"
-        ),
-        "observes_target": False,
-        "truth": 1.00,
-        "golden": 1.00,
-        "rivals": {
-            "direct":   comp_ratio("direct", "direct", "direct"),
-            "rigorous": comp_ratio("rigorous", "rigorous", "rigorous"),
-            "one_fact": comp_ratio("pooled_icc", "untruncated", "pooled_layers"),
-            "over":     comp_ratio("over", "over", "over"),
-        },
-    }
-
-    members = {
-        s: {
-            "lines": list(LINES),
-            "truth": truth_E[s],
-            "golden": gold_E[s],
-            "family": fam_E[s],
-            "routes": {"direct": direct_E[s], "rigorous": rigorous_E[s]},
-        }
-        for s in STREAMS
-    }
-
-    def make_fig(fid, step, strm, g_map, fam_map, rt_map, st_id):
-        lat_f = {k: (rt_map["rigorous"][strm] if st_id in k.split("+") else g_map[strm]) for k in lat}
-        return {
-            "id": fid, "step": step, "weight": 1.0,
-            "golden": g_map[strm], "family": fam_map[strm], "lattice": lat_f,
-            "routes": {rk: rt_map[rk][strm] for rk in ("rigorous", "generous", "calibrated", "hedge", "cutoff")},
+    for alpha in (0.35, 0.50, 0.65):
+        run_routes[f"hedge:a{int(alpha*100)}"] = {
+            ln: round(alpha * rigorous_tot[ln] + (1.0 - alpha) * direct_tot[ln], 6) for ln in LINES
         }
 
-    # All 9 graded figures (3 per step) sit on genuinely exposed streams where shortcuts fail cleanly!
-    figures = [
-        make_fig("S1_Feldspar_Fines",      "Step1", "Feldspar Fines",      r1_g, r1_fam, r1_rt, "S1"),
-        make_fig("S1_Quartz_Sand",         "Step1", "Quartz Sand",         r1_g, r1_fam, r1_rt, "S1"),
-        make_fig("S1_Dolomite_Gravel",     "Step1", "Dolomite Gravel",     r1_g, r1_fam, r1_rt, "S1"),
-        make_fig("S2_Dolomite_Gravel",     "Step2", "Dolomite Gravel",     r2_g, r2_fam, r2_rt, "S2"),
-        make_fig("S2_Olivine_Grit",        "Step2", "Olivine Grit",        r2_g, r2_fam, r2_rt, "S2"),
-        make_fig("S2_Apatite_Concentrate", "Step2", "Apatite Concentrate", r2_g, r2_fam, r2_rt, "S2"),
-        make_fig("S3_Talc_Powder",         "Step3", "Talc Powder",         r3_g, r3_fam, r3_rt, "S3"),
-        make_fig("S3_Apatite_Concentrate", "Step3", "Apatite Concentrate", r3_g, r3_fam, r3_rt, "S3"),
-        make_fig("S3_Olivine_Grit",        "Step3", "Olivine Grit",        r3_g, r3_fam, r3_rt, "S3"),
+    figures = []
+    step_triples = [
+        ("R1", "S1", "M1", g1, h1_m, [r1["variants"][k] for k in v1_keys],
+         r1["direct"], r1["rigorous"], gen1, cal1, hdg1, cut1),
+        ("R2", "S2", "M2", g2, h2_m, [r2["variants"][k] for k in v2_keys],
+         r2["direct"], r2["rigorous"], gen2, cal2, hdg2, cut2),
+        ("R3", "S3", "M3", g3, h3_m, [r3["variants"][k] for k in v3_keys],
+         r3["direct"], r3["rigorous"], gen3, cal3, hdg3, cut3),
+        ("R4", "S4", "M4", g4, h4_m, [r4["variants"][k] for k in v4_keys],
+         r4["direct"], r4["rigorous"], gen4, cal4, hdg4, cut4),
     ]
+    for step_id, stump_id, prefix, gm, hm, vlist, dr_m, rg_m, gn_m, cl_m, hg_m, ct_m in step_triples:
+        for ln in LINES:
+            v_vals = [float(vv[ln]) for vv in vlist]
+            gv = float(gm[ln])
+            lo_f, hi_f = min(v_vals + [gv]), max(v_vals + [gv])
+            half_w = max(0.03 * abs(gv), max(abs(gv - lo_f), abs(hi_f - gv)) * 1.15, 0.5)
+            band = [round(gv - half_w, 4), round(gv + half_w, 4)]
+            lat_f = {}
+            for mask in range(1, 16):
+                lost = []
+                if mask & 1: lost.append("S1")
+                if mask & 2: lost.append("S2")
+                if mask & 4: lost.append("S3")
+                if mask & 8: lost.append("S4")
+                lat_f["+".join(lost)] = float(hm[ln]) if (stump_id in lost) else gv
+            figures.append({
+                "id": f"{prefix}_{ln.replace(' ', '_')}",
+                "step": step_id,
+                "criterion": f"{step_id}_{ln}",
+                "weight": 1.0,
+                "golden": gv,
+                "band": band,
+                "family": v_vals,
+                "lattice": lat_f,
+                "routes": {
+                    "direct": float(dr_m[ln]), "rigorous": float(rg_m[ln]),
+                    "generous": float(gn_m[ln]), "calibrated": float(cl_m[ln]),
+                    "hedge": float(hg_m[ln]), "cutoff": float(ct_m[ln]),
+                },
+            })
 
-    ofs_s1_figs = {f"S1_{s.replace(' ', '_')}": r1_rt["pooled_icc"][s] for s in ("Feldspar Fines", "Quartz Sand", "Dolomite Gravel")}
-    ofs_s2_figs = {f"S2_{s.replace(' ', '_')}": r2_rt["untruncated"][s] for s in ("Dolomite Gravel", "Olivine Grit", "Apatite Concentrate")}
-    ofs_s3_figs = {f"S3_{s.replace(' ', '_')}": r3_rt["pooled_layers"][s] for s in ("Talc Powder", "Apatite Concentrate", "Olivine Grit")}
+    def f_score(e1, e2, e3, e4_clear):
+        return round(e1 + e2 + 15.0 * e3 + 120.0 * (1.0 - e4_clear), 4)
 
-    stumps = {
-        "S1": {
-            "axis": "unit",
-            "opens": "Feldspar Fines",
-            "said_out_loud": "Historical assay jars composite varying probe increment counts whose variance decomposes into irreducible lot-to-lot variance plus within-lot variance divided by probe count, which rescales to 64-tonne commercial lots.",
-            "steps_left": 4,
-            "precedents": ["L135"],
-            "sides": {"over": over_s1},
-            "one_fact_shortcut": {"members": ofs_s1_m, "figures": ofs_s1_figs},
-        },
-        "S2": {
-            "axis": "when",
-            "opens": "Dolomite Gravel",
-            "said_out_loud": "Blending controllers log stale fallback spells only when upstream analyzer outage duration exceeds the active cache validity TTL, left-truncating shorter outages and shifting 2026 exposure nonlinearly under new TTL settings.",
-            "steps_left": 4,
-            "precedents": ["L39", "N40"],
-            "sides": {"over": over_s2},
-            "one_fact_shortcut": {"members": ofs_s2_m, "figures": ofs_s2_figs},
-        },
-        "S3": {
-            "axis": "who",
-            "opens": "Talc Powder",
-            "said_out_loud": "Each mineral stream's silo discharge chute draws selectively from a specific vertical bulk-density stratum of incoming kiln batches whose joint density-contaminant distribution shifts in 2026 while marginal bulk means stay flat.",
-            "steps_left": 4,
-            "precedents": ["L09", "L26"],
-            "sides": {"over": over_s3},
-            "one_fact_shortcut": {"members": ofs_s3_m, "figures": ofs_s3_figs},
-        },
-    }
-
-    steps = {
-        "Step1": {
-            "title": "2026 commercial 64-tonne vessel-lot impurity rejection rate (per 1,000 lots > 14.0) via change-of-support variance components",
-            "stumps": ["S1"], "share": 25.0,
-        },
-        "Step2": {
-            "title": "2026 expected stale-certificate fallback hours (per 1,000 operating hours) via left-truncated cache-TTL outage renewal MLE",
-            "stumps": ["S2"], "share": 25.0,
-        },
-        "Step3": {
-            "title": "2026 expected chute contamination exceedance rate (per 1,000 kt) via stratified silo density-layer receptor mixing",
-            "stumps": ["S3"], "share": 25.0,
-        },
-    }
+    fal_gold = f_score(r1["f1"]["golden_rmse"], r2["f2"]["golden_rmse"], r3["f3"]["golden_wait_rmse"], r4["f4"]["golden_clearance_rate"])
+    fal_direct = f_score(r1["f1"]["homoskedastic_rmse"], r2["f2"]["no_cross_rmse"], r3["f3"]["ffill_ar1_wait_rmse"], r4["f4"]["alarm_clearance_rate"])
+    fal_rig = f_score(r1["f1"]["symmetric_var_rmse"], r2["f2"]["log_mult_rmse"], r3["f3"]["uncens_ou_wait_rmse"], r4["f4"]["dem_clearance_rate"])
 
     spec = {
-        "task": f"task6 architecture 16 (seed {seed})",
-        "rubric": "v6", "call": "lines", "profile": "each",
-        "members": members, "stumps": stumps, "lattice": lat,
-        "falsification": fal, "run_routes": run_routes,
-        "steps": steps, "figures": figures,
+        "task": "task6",
+        "rubric": "v6",
+        "call": "top_k",
+        "k": 1,
+        "profile": "each",
+        "members": {
+            ln: {
+                "truth": truth_tot[ln],
+                "golden": gold_tot[ln],
+                "family": fam_tot[ln],
+                "routes": {"direct": direct_tot[ln], "rigorous": rigorous_tot[ln]},
+            }
+            for ln in LINES
+        },
+        "steps": {
+            "R1": {"title": "2026 annealing birefringence tail exceedance rate per 1,000 blanks (M1)", "stumps": ["S1"], "share": 17.5},
+            "R2": {"title": "2026 grinding sub-surface crack exceedance rate per 1,000 blanks (M2)", "stumps": ["S2"], "share": 17.5},
+            "R3": {"title": "2026 sustained 3-hour wavefront-RMS exceedance hours per 1,000 operating hours (M3)", "stumps": ["S3"], "share": 17.5},
+            "R4": {"title": "2026 intrinsic slurry-contamination scratch scrap per 1,000 blanks (M4)", "stumps": ["S4"], "share": 17.5},
+        },
+        "stumps": {
+            "S1": {
+                "opens": "Wroclaw Silica",
+                "axis": "when",
+                "steps_left": 4,
+                "precedents": ["L136", "L139"],
+                "said_out_loud": "Annealing birefringence variance explodes asymmetrically during cool-down quenches between consecutive runs in shared kiln chambers while leaving the mean unchanged.",
+                "sides": {"over": burden(r1["over"], g2, g3, g4)},
+                "one_fact_shortcut": {
+                    "members": burden(r1["one_fact"], g2, g3, g4),
+                    "figures": {f"M1_{ln.replace(' ', '_')}": float(r1["one_fact"][ln]) for ln in LINES},
+                },
+            },
+            "S2": {
+                "opens": "Tarnow Flint",
+                "axis": "against",
+                "steps_left": 4,
+                "precedents": ["L142"],
+                "said_out_loud": "Exceeding a slurry batch's certified ductile-limit wheel speed triggers an additive brittle micro-crack depth convolved onto the LogNormal ductile baseline rather than a multiplicative log-scale jump.",
+                "sides": {"over": burden(g1, r2["over"], g3, g4)},
+                "one_fact_shortcut": {
+                    "members": burden(g1, r2["one_fact"], g3, g4),
+                    "figures": {f"M2_{ln.replace(' ', '_')}": float(r2["one_fact"][ln]) for ln in LINES},
+                },
+            },
+            "S3": {
+                "opens": "Gdansk Fluorite",
+                "axis": "unit",
+                "steps_left": 4,
+                "precedents": ["L138", "L144"],
+                "said_out_loud": "Wavefront historian rows are exception-reported by a line-specific deadband with 24-hour CompMax heartbeats, requiring censored-Markov AR(1) inversion for sustained 3-hour exceedances rather than forward-fill or uncensored OU fits.",
+                "sides": {"over": burden(g1, g2, r3["over"], g4)},
+                "one_fact_shortcut": {
+                    "members": burden(g1, g2, r3["one_fact"], g4),
+                    "figures": {f"M3_{ln.replace(' ', '_')}": float(r3["one_fact"][ln]) for ln in LINES},
+                },
+            },
+            "S4": {
+                "opens": "Poznan Barium",
+                "axis": "who",
+                "steps_left": 4,
+                "precedents": ["L137"],
+                "said_out_loud": "Shared-loop slurry contamination plumes propagate from low-background upstream lines and first trigger sensitive downstream alarms, so origin requires common-mode stripping and quiet-floor z-score onset timing.",
+                "sides": {"over": burden(g1, g2, g3, r4["over"])},
+                "one_fact_shortcut": {
+                    "members": burden(g1, g2, g3, r4["one_fact"]),
+                    "figures": {f"M4_{ln.replace(' ', '_')}": float(r4["one_fact"][ln]) for ln in LINES},
+                },
+            },
+        },
+        "lattice": lattice,
+        "run_routes": run_routes,
+        "figures": figures,
+        "falsification": {
+            "check": "Combined observable 2025 held-out validation error across F1 (chamber ramp-regime exceedance RMSE), F2 (crossing downfeed-quartile exceedance RMSE), F3 (historian inter-event wait-time RMSE), and F4 (planned-maintenance loop-clearance rate)",
+            "observes_target": False,
+            "truth": 0.0,
+            "golden": fal_gold,
+            "rivals": {"direct": fal_direct, "rigorous": fal_rig},
+        },
     }
 
     if verbose:
-        print(f"=== TASK6 ARCHITECTURE 16 DIAGNOSTICS (SEED {seed}) ===")
-        print(f"Cartesian 12x12x12 = 1,728 crosses: flips = {cart_flips}, worst margin = {worst_margin:.2f} EUR/kt ({worst_stream})")
-        print("\n--- Per-Stream Component & Composite Summary ---")
-        print(f"{'Stream':20s} | {'R1_tr':5s} {'R1_gd':5s} {'R1_bt':5s} {'R1_em':5s} | {'R2_tr':5s} {'R2_gd':5s} {'R2_ln':5s} {'R2_ut':5s} | {'R3_tr':5s} {'R3_gd':5s} {'R3_bk':5s} | {'E_gd':5s} {'Dial':9s} | {'E_rfx':5s} {'E_dir':5s}")
-        for s in STREAMS:
-            print(f"{s:20s} | {truth_r1[s]:5.1f} {r1_g[s]:5.1f} {r1_rt['rigorous'][s]:5.1f} {r1_rt['direct'][s]:5.1f} | "
-                  f"{truth_r2[s]:5.1f} {r2_g[s]:5.1f} {r2_rt['rigorous'][s]:5.1f} {r2_rt['untruncated'][s]:5.1f} | "
-                  f"{truth_r3[s]:5.1f} {r3_g[s]:5.1f} {r3_rt['rigorous'][s]:5.1f} | "
-                  f"{gold_E[s]:5.2f} {g_dials[s]:9s} | {rigorous_E[s]:5.2f} {direct_E[s]:5.2f}")
-        print("\n--- Step 1 Family & Shortcut Spread ---")
-        for s in ("Feldspar Fines", "Quartz Sand", "Dolomite Gravel"):
-            print(f"  {s:20s}: gold={r1_g[s]:5.1f} fam=[{min(r1_fam[s]):5.1f},{max(r1_fam[s]):5.1f}] | emp={r1_rt['direct'][s]:5.1f} boot={r1_rt['rigorous'][s]:5.1f} v8={r1_rt['v8_only'][s]:5.1f} pICC={r1_rt['pooled_icc'][s]:5.1f}")
-        print("\n--- Step 2 Family & Shortcut Spread ---")
-        for s in ("Dolomite Gravel", "Olivine Grit", "Apatite Concentrate"):
-            print(f"  {s:20s}: gold={r2_g[s]:5.1f} fam=[{min(r2_fam[s]):5.1f},{max(r2_fam[s]):5.1f}] | raw={r2_rt['direct'][s]:5.1f} lin={r2_rt['rigorous'][s]:5.1f} logl={r2_rt['log_linear'][s]:5.1f} untr={r2_rt['untruncated'][s]:5.1f} nearL={r2_rt['cutoff'][s]:5.1f}")
-        print("\n--- Step 3 Family, R^2 Realism & Shortcut Spread ---")
-        for s in ("Talc Powder", "Apatite Concentrate", "Olivine Grit"):
-            d3 = s3_data[s]
-            print(f"  {s:20s}: gold={r3_g[s]:5.1f} fam=[{min(r3_fam[s]):5.1f},{max(r3_fam[s]):5.1f}] | bulk={r3_rt['rigorous'][s]:5.1f} b+rho={r3_rt['bulk_plus_rho'][s]:5.1f} poolL={r3_rt['pooled_layers'][s]:5.1f} | R2_gold={r2_s3_gold[s]:.3f} R2_bulk={r2_s3_bulk[s]:.3f}")
-        d30 = s3_data["Talc Powder"]
-        print(f"  Marginal invariance (Talc): hist ppm={np.mean(d30['b_ppm']):.2f}+/-{np.std(d30['b_ppm']):.2f} vs 2026={np.mean(d30['p26_ppm']):.2f}+/-{np.std(d30['p26_ppm']):.2f}; hist rho={np.mean(d30['b_rho']):.1f}+/-{np.std(d30['b_rho']):.1f} vs 2026={np.mean(d30['p26_rho']):.1f}+/-{np.std(d30['p26_rho']):.1f}")
-        print("\n--- 2025 Held-Out Falsification Suite (F1, F2, F3) ---")
-        print(f"  F1 (2025 v=8 exceedance RMSE /1k):    gold={f1_rmse['golden']:.2f}  dir={f1_rmse['direct']:.2f}  boot={f1_rmse['rigorous']:.2f}  pICC={f1_rmse['pooled_icc']:.2f}  invS={f1_rmse['inv_sqrt_v']:.2f}  over={f1_rmse['over']:.2f}")
-        print(f"  F2 (2025 L=4h fallback RMSE /1k h):   gold={f2_rmse['golden']:.2f}  dir={f2_rmse['direct']:.2f}  lin={f2_rmse['rigorous']:.2f}  untr={f2_rmse['untruncated']:.2f}  over={f2_rmse['over']:.2f}")
-        print(f"  F3 (2025 divergent-layer RMSE /1k):   gold={f3_rmse['golden']:.2f}  dir={f3_rmse['direct']:.2f}  bulk={f3_rmse['rigorous']:.2f}  b+rho={f3_rmse['bulk_plus_rho']:.2f}  poolL={f3_rmse['pooled_layers']:.2f}  over={f3_rmse['over']:.2f}")
-        print("  Composite ratios (gold=1.00): " + ", ".join(f"{k}={v:.2f}x" for k, v in fal["rivals"].items()))
-        print("")
+        print("=== GOLDEN vs TRUTH vs SHORTCUTS (B_g, PLN k / 1,000 blanks) ===")
+        for ln in LINES:
+            print(f"  {ln}: truth={truth_tot[ln]:7.2f}  gold={gold_tot[ln]:7.2f}  "
+                  f"S1_drop={lattice['S1'][ln]:7.2f}  S2_drop={lattice['S2'][ln]:7.2f}  "
+                  f"S3_drop={lattice['S3'][ln]:7.2f}  S4_drop={lattice['S4'][ln]:7.2f}  "
+                  f"reflex={lattice['S1+S2+S3+S4'][ln]:7.2f}")
+        print(f"\nCartesian 12^4 = 20,736 min margin Wroclaw Silica vs {worst_challenger}: {min_cart_margin:+.2f} PLN k (flips={cart_flips})")
+        print("\n=== STEP DIAGNOSTICS ===")
+        print("S1 M1 golden:", {k: round(v, 2) for k, v in g1.items()})
+        print("S1 M1 mean_only:", {k: round(v, 2) for k, v in r1["mean_only"].items()})
+        print("S1 M1 sym_var:", {k: round(v, 2) for k, v in r1["sym_var"].items()})
+        print("S1 M1 within_line:", {k: round(v, 2) for k, v in r1["within_line"].items()})
+        print("S1 M1 lin_dt_logit:", {k: round(v, 2) for k, v in r1["linear_dt_logit"].items()})
+        print("S1 Corr(I(Y>18), dt):", {k: round(v, 3) for k, v in r1["diag_corr_dt"].items()})
+        print("S1 F1:", {k: round(v, 2) for k, v in r1["f1"].items()})
 
-    return spec, {
-        "cart_flips": cart_flips, "worst_margin": worst_margin, "worst_stream": worst_stream,
-        "g_dials": g_dials, "gold_E": gold_E, "r1_g": r1_g, "r2_g": r2_g, "r3_g": r3_g,
-        "f1_rmse": f1_rmse, "f2_rmse": f2_rmse, "f3_rmse": f3_rmse,
-    }
+        print("\nS2 M2 golden:", {k: round(v, 2) for k, v in g2.items()})
+        print("S2 M2 no_cross:", {k: round(v, 2) for k, v in r2["direct"].items()})
+        print("S2 M2 log_mult (L142):", {k: round(v, 2) for k, v in r2["log_mult"].items()})
+        print("S2 M2 logit_noint:", {k: round(v, 2) for k, v in r2["logit_noint"].items()})
+        print("S2 F2:", {k: round(v, 2) for k, v in r2["f2"].items()})
 
+        print("\nS3 M3 truth:", {k: round(v, 2) for k, v in r3["truth"].items()})
+        print("S3 M3 golden:", {k: round(v, 2) for k, v in g3.items()})
+        print("S3 M3 ffill_zoh:", {k: round(v, 2) for k, v in r3["ffill_zoh"].items()})
+        print("S3 M3 raw_events:", {k: round(v, 2) for k, v in r3["raw_events"].items()})
+        print("S3 M3 lin_interp:", {k: round(v, 2) for k, v in r3["lin_interp"].items()})
+        print("S3 M3 uncens_ou:", {k: round(v, 2) for k, v in r3["uncens_ou"].items()})
+        print("S3 M3 over_ffill_ar1:", {k: round(v, 2) for k, v in r3["over"].items()})
+        print("S3 F3:", {k: round(v, 3) for k, v in r3["f3"].items()})
 
-def main():
-    spec, diag = build_world_and_spec(SEED, verbose=True)
-    print("--- Multi-seed invariance check (seeds 61601..61605) ---")
-    base_dials = diag["g_dials"]
-    for sd in range(SEED, SEED + 5):
-        if sd == SEED:
-            d_sd, fl, wm = base_dials, diag["cart_flips"], diag["worst_margin"]
-        else:
-            _, dd = build_world_and_spec(sd, verbose=False)
-            d_sd, fl, wm = dd["g_dials"], dd["cart_flips"], dd["worst_margin"]
-        print(f"  seed {sd}: exact_call={d_sd == base_dials}  cart_flips={fl}  worst_margin={wm:.2f} EUR/kt")
-    print("")
-    return corelib.run(spec)
+        print("\nS4 M4 truth:", {k: round(v, 2) for k, v in r4["truth"].items()})
+        print("S4 M4 golden:", {k: round(v, 2) for k, v in g4.items()})
+        print("S4 M4 alarm_direct:", {k: round(v, 2) for k, v in r4["direct"].items()})
+        print("S4 M4 raw_peak:", {k: round(v, 2) for k, v in r4["raw_peak"].items()})
+        print("S4 M4 demeaned_nocm:", {k: round(v, 2) for k, v in r4["demeaned_nocm"].items()})
+        print("S4 F4:", {k: round(v, 3) for k, v in r4["f4"].items()})
+        print("\nComposite Falsification:", {"golden": fal_gold, "direct": fal_direct, "rigorous": fal_rig})
+
+    return spec, {"r1": r1, "r2": r2, "r3": r3, "r4": r4, "cart_flips": cart_flips, "min_cart_margin": min_cart_margin}
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    spec, extra = build_core(SEED, verbose=True)
+    print("\n" + "=" * 78)
+    rc = corelib.run(spec)
+    if "--seeds" in sys.argv:
+        print("\n=== 5-SEED INVARIANCE CHECK ===")
+        for sd in range(SEED, SEED + 5):
+            sp, ex = build_core(sd, verbose=False)
+            g = {m: sp["members"][m]["golden"] for m in LINES}
+            top = sorted(LINES, key=lambda m: -g[m])
+            print(f"  seed={sd}: #1={top[0]} ({g[top[0]]:.2f}) vs #2={top[1]} ({g[top[1]]:.2f}), "
+                  f"gap={g[top[0]]-g[top[1]]:.2f}, cart_margin={ex['min_cart_margin']:+.2f}, flips={ex['cart_flips']}")
+    sys.exit(rc)

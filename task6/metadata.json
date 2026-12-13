@@ -1,174 +1,155 @@
 {
   "task": "task6",
-  "architecture": 16,
-  "organization": "Pohjola Massatutkimus Oy",
-  "geography": "Finland",
-  "currency": "EUR",
+  "architecture": 17,
+  "organization": "Krakowskie Zaklady Optyki Precyzyjnej S.A.",
+  "geography": "Poland",
+  "currency": "PLN",
   "plan_year": 2026,
-  "as_of": "2025-10-20",
-  "archive_window": "2023-01-01 to 2025-09-30",
-  "decision_summary": "Set the 2026 contractual quality-guarantee surcharge dial (EUR 12, 18, 24, or 30/kt) for each of Pohjola Massatutkimus Oy's six Finnish bulk mineral streams on closed January 2023 through September 2025 operating archives.",
+  "as_of": "2025-12-31",
+  "archive_window": "2023-01-01 to 2025-12-31",
+  "decision_summary": "Select the single precision optical-glass production line at Krakowskie Zaklady Optyki Precyzyjnej S.A. carrying the highest projected 2026 non-conformance burden per 1,000 finished blanks for the company's sole 2026 metrology overhaul slot.",
   "deliverables": [
-    "pohjola_2026_surcharge_dials.json",
-    "pohjola_2026_distribution_workbook.xlsx"
+    "kzop_2026_overhaul_selection_workbook.xlsx",
+    "kzop_2026_metrology_review_briefing.pptx"
   ],
   "distractor_files": [
-    "finnish_rail_freight_tariffs_2023_2025.csv",
-    "tampere_turku_energy_and_barge_costs_2023_2025.xlsx"
+    "polish_industrial_power_tariffs_2023_2025.csv",
+    "kzop_cullet_and_pad_inventory_2023_2025.xlsx"
   ],
   "stated_inputs": [
-    "0.042",
-    "0.055",
-    "2.0",
-    "2.8",
-    "4",
-    "4.0",
-    "4.8",
-    "5.8",
-    "6.0",
-    "6.4",
-    "9.0",
-    "12",
+    "0.48",
+    "0.50",
+    "0.55",
+    "2.4",
+    "2.40",
+    "2.45",
+    "2.6",
+    "2.60",
+    "3.2",
+    "3.20",
+    "4.2",
+    "4.20",
+    "3",
     "12.0",
-    "14.0",
-    "14.5",
-    "18",
     "18.0",
-    "24",
-    "24.0",
-    "30",
-    "30.0",
-    "64",
+    "43.0",
+    "52",
     "1000",
     "1,000",
-    "1004",
-    "1,004",
-    "32000",
-    "32,000",
+    "1096",
+    "1,096",
     "2023",
     "2024",
     "2025",
     "2026"
   ],
   "field_terms": [
-    "surcharge dial",
-    "barge-lot impurity",
-    "sampling spears",
-    "stale-certificate fallback",
-    "cache_ttl_hours",
-    "off-grade discharge",
-    "kiln discharge batches",
-    "quarry bench assays",
-    "kilotonne"
+    "optical-glass production line",
+    "annealing birefringence",
+    "grinding sub-surface crack",
+    "laser wavefront-RMS",
+    "slurry-contamination scratch",
+    "metrology overhaul",
+    "non-conformance burden"
   ],
-  "files": [
+  "sources": [
     {
-      "filename": "pohjola_2026_tariff_specification.pdf",
-      "category": "document",
-      "format": "pdf",
-      "source": "Simulated internal tariff specification authored for Pohjola Massatutkimus Oy",
-      "pull_date": "2025-10-15",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Governing 2026 quality-guarantee surcharge dial specification, tariff weights, definitions, and deliverables."
+      "file": "kzop_2026_overhaul_notice.pdf",
+      "category": "governing_document",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. internal quality notice (KZOP/QM/2025-12)",
+      "pull_date": "2025-12-15",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "tampere_operations_committee_note_oct2025.docx",
-      "category": "document",
-      "format": "docx",
-      "source": "Simulated Tampere Operations and Quality Assurance Committee note",
-      "pull_date": "2025-10-16",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Operations committee note confirming ratified 2026 schedule, archive close date, and auxiliary finance files."
+      "file": "krakow_metrology_review_minutes_dec2025.docx",
+      "category": "narrative_memo",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. Krakow metrology review minutes",
+      "pull_date": "2025-12-18",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "lot_impurity_assays_2023_2025.csv",
-      "category": "tabular",
-      "format": "csv",
-      "source": "Simulated laboratory barge-lot composite impurity assay archive",
-      "pull_date": "2025-10-13",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Primary laboratory composite jar impurity readings for shipped 64-tonne barge lots across 2023 to 2025."
+      "file": "annealing_birefringence_blanks_2023_2025.csv",
+      "category": "metrology_log",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. annealing polariscope inspection archive (2023-2025)",
+      "pull_date": "2025-12-31",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "field_sampling_logs_2023_2025.csv",
-      "category": "tabular",
-      "format": "csv",
-      "source": "Simulated Tampere and Turku barge-loading field sampling log",
-      "pull_date": "2025-10-13",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Lot-level field sampling operational records logging rig, shift, probe_spears, outdoor temperature, and moisture."
+      "file": "kiln_chamber_run_sequence_2023_2025.csv",
+      "category": "process_sequence",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. annealing kiln chamber controller sequence log (2023-2025)",
+      "pull_date": "2025-12-30",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "controller_fallback_spells_2023_2025.csv",
-      "category": "tabular",
-      "format": "csv",
-      "source": "Simulated inline blending controller stale-certificate fallback spell log",
-      "pull_date": "2025-10-09",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Timestamped controller stale-certificate fallback spells logged across four inline analyzers per stream."
+      "file": "kiln_campaign_schedule_2026.csv",
+      "category": "operating_schedule",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. 2026 kiln campaign schedule export",
+      "pull_date": "2025-12-12",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "controller_cache_config_history_2023_2025.csv",
-      "category": "tabular",
-      "format": "csv",
-      "source": "Simulated controller firmware and cache validity configuration history",
-      "pull_date": "2025-10-09",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Contiguous operating window configuration log carrying active analyzers, operating hours, and cache_ttl_hours."
+      "file": "grinding_crack_runs_2023_2025.csv",
+      "category": "metrology_log",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. optical grinding sub-surface crack metrology log (2023-2025)",
+      "pull_date": "2025-12-31",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "silo_discharge_quality_2023_2025.csv",
-      "category": "tabular",
-      "format": "csv",
-      "source": "Simulated daily silo-chute off-grade discharge log",
-      "pull_date": "2025-10-10",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Daily per-stream chute off-grade discharge rates per 1,000 kt alongside daily bulk feed averages."
+      "file": "slurry_lot_certificates_2023_2025.csv",
+      "category": "supplier_register",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. incoming abrasive slurry batch certificates (2023-2025)",
+      "pull_date": "2025-12-29",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "kiln_discharge_batches_2023_2025.csv",
-      "category": "tabular",
-      "format": "csv",
-      "source": "Simulated kiln discharge batch telemetry archive",
-      "pull_date": "2025-10-10",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Individual kiln discharge batch records logging bulk density, contaminant ppm, kiln line, and batch tonnage."
+      "file": "grinding_slurry_schedule_2026.csv",
+      "category": "operating_schedule",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. 2026 quarterly grinding and slurry allocation schedule",
+      "pull_date": "2025-12-12",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "operating_schedule_2026.csv",
-      "category": "tabular",
-      "format": "csv",
-      "source": "Simulated 2026 stream operating schedule export",
-      "pull_date": "2025-10-14",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Ratified 2025-10-14 operating schedule with 2026 cache_ttl_hours and volumes, plus superseded PRELIMINARY rows."
+      "file": "wavefront_historian_events_2023_2025.csv",
+      "category": "historian_telemetry",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. cleanroom laser interferometer historian export (2023-2025)",
+      "pull_date": "2025-12-31",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "quarry_2026_bench_assays.csv",
-      "category": "tabular",
-      "format": "csv",
-      "source": "Simulated 2026 quarry bench exploration core assay archive",
-      "pull_date": "2025-10-07",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Core-level bulk density and contaminant ppm assays characterizing the 2026 quarry bench feed profile."
+      "file": "polishing_scratch_episodes_2023_2025.csv",
+      "category": "quality_events",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. polishing scratch quality-hold episode ledger (2023-2025)",
+      "pull_date": "2025-12-31",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "finnish_rail_freight_tariffs_2023_2025.csv",
-      "category": "tabular",
-      "format": "csv",
-      "source": "Simulated Finnish bulk-mineral rail corridor freight tariff index",
-      "pull_date": "2025-10-06",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Unlabelled distractor: monthly VR corridor rail freight tariffs unused in quality-guarantee surcharge exposure."
+      "file": "slurry_loop_particle_telemetry_2023_2025.csv",
+      "category": "historian_telemetry",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. shared polishing-slurry loop particle counter archive (2023-2025)",
+      "pull_date": "2025-12-31",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     },
     {
-      "filename": "tampere_turku_energy_and_barge_costs_2023_2025.xlsx",
-      "category": "spreadsheet",
-      "format": "xlsx",
-      "source": "Simulated Tampere Works and Turku Terminal power and coastal bunker cost ledger",
-      "pull_date": "2025-10-08",
-      "license": "CC-BY-4.0 (original authored benchmark asset)",
-      "role": "Unlabelled distractor: facility electricity and coastal bunker cost workbook unused in quality-guarantee exposure."
+      "file": "polishing_maintenance_log_2023_2025.csv",
+      "category": "maintenance_log",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. polishing line scheduled maintenance outage register (2023-2025)",
+      "pull_date": "2025-12-31",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
+    },
+    {
+      "file": "polish_industrial_power_tariffs_2023_2025.csv",
+      "category": "auxiliary_commercial",
+      "source": "Simulated Polish regional industrial electricity tariff schedule (2023-2025)",
+      "pull_date": "2025-12-22",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
+    },
+    {
+      "file": "kzop_cullet_and_pad_inventory_2023_2025.xlsx",
+      "category": "auxiliary_commercial",
+      "source": "Simulated Krakowskie Zaklady Optyki Precyzyjnej S.A. cullet recycling and polishing pad stockroom workbook (2023-2025)",
+      "pull_date": "2025-12-23",
+      "license": "Synthetic proprietary benchmark asset (CC0-1.0 for benchmark evaluation)"
     }
   ]
 }

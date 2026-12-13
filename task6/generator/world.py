@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py (Architecture 16): Shared constants for Pohjola Massatutkimus Oy
-(Tampere and Turku, Finland; EUR; 2026 quality-guarantee surcharge dial setting).
-Non-house-template filenames, authorized Finnish personas, distinct Europe/Helsinki stamps,
-and frozen core.py imports.
+"""task6/generator/world.py (Architecture 17): Single source of truth for
+Krakowskie Zaklady Optyki Precyzyjnej S.A. (KZOP, Krakow, Poland, PLN)
+2026 precision optical-glass production-line metrology overhaul selection.
 """
-import datetime as _dt
 import os
 import sys
-from zoneinfo import ZoneInfo as _ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -15,129 +12,97 @@ if HERE not in sys.path:
 
 import core as CORE  # noqa: E402
 
-SEED = CORE.SEED  # 61601
-AS_OF = "2025-10-20"
-ARCHIVE_START = "2023-01-01"
-ARCHIVE_END = "2025-09-30"
-RATIFIED_DATE = "2025-10-14"
-PRELIM_DATE = "2025-08-29"
+SEED = CORE.SEED
+ORG = "Krakowskie Zaklady Optyki Precyzyjnej S.A."
+ORG_SHORT = "KZOP"
 PLAN_YEAR = 2026
+ARCHIVE_START = "2023-01-01"
+ARCHIVE_END = "2025-12-31"
+AS_OF = "2025-12-31"
+RATIFIED_DATE = "2025-12-12"
+PRELIM_DATE = "2025-10-08"
+ZONE = "Europe/Warsaw"
 
-ORG = "Pohjola Massatutkimus Oy"
-ORG_SHORT = "Pohjola Massatutkimus"
-SPEC_NAME = "Pohjola 2026 Bulk-Mineral Quality Tariff Specification"
-
-# Personas strictly from guard.py names --geo "Finland" --seed 61601
+# Authorized Polish personas from guard.py names --geo Poland --seed 61701
 PEOPLE = {
-    "qa_head":     "Reino Voutilainen",
-    "ops_chair":   "Birgitta Koistinen",
-    "plant_eng":   "Aapo Väisänen",
-    "lab_lead":    "Liisa Koski",
-    "control_eng": "Airi Myllymäki",
-    "stat_lead":   "Jani Lappalainen",
-    "finance":     "Tapio Karvinen",
+    "director": "Sandra Trzmiel",
+    "metrology_lead": "Marika Sugier",
+    "furnace_lead": "Kazimierz Freitag",
+    "grinding_lead": "Eryk Pych",
+    "slurry_lead": "Szymon Wiszowaty",
 }
 
-STREAMS = list(CORE.STREAMS)
+LINES = list(CORE.LINES)
+LINE_META = CORE.LINE_META
+CHAMBERS = CORE.CHAMBERS
 
-STREAM_META = {
-    "Quartz Sand":         {"site": "Turku Terminal",  "silo": "Silo-A", "planned_kt_2026": 420.0, "lot_prefix": "QS"},
-    "Feldspar Fines":      {"site": "Tampere Works",   "silo": "Silo-B", "planned_kt_2026": 310.0, "lot_prefix": "FF"},
-    "Dolomite Gravel":     {"site": "Turku Terminal",  "silo": "Silo-C", "planned_kt_2026": 510.0, "lot_prefix": "DG"},
-    "Olivine Grit":        {"site": "Tampere Works",   "silo": "Silo-D", "planned_kt_2026": 285.0, "lot_prefix": "OG"},
-    "Talc Powder":         {"site": "Tampere Works",   "silo": "Silo-E", "planned_kt_2026": 240.0, "lot_prefix": "TP"},
-    "Apatite Concentrate": {"site": "Turku Terminal",  "silo": "Silo-F", "planned_kt_2026": 365.0, "lot_prefix": "AC"},
-}
+W1, W2, W3, W4 = CORE.W1, CORE.W2, CORE.W3, CORE.W4
+C1_BIREF = CORE.C1_BIREF
+C2_CRACK = CORE.C2_CRACK
+C3_WAVE = CORE.C3_WAVE
+COMP_MAX = CORE.COMP_MAX
 
-# Frozen model constants from core.py
-W1 = CORE.W1
-W2 = CORE.W2
-W3 = CORE.W3
-LINES = list(CORE.LINES)          # [12.0, 18.0, 24.0]
-DIALS = ["EUR 12/kt", "EUR 18/kt", "EUR 24/kt", "EUR 30/kt"]
-DIAL_EUR = {"EUR 12/kt": 12, "EUR 18/kt": 18, "EUR 24/kt": 24, "EUR 30/kt": 30}
-C_CRIT = CORE.C_CRIT              # 14.0
-M_TARGET = CORE.M_TARGET          # 32000.0 (64t barge = 32,000 x 2-kg spear equivalents)
-N_DAYS = int(CORE.N_DAYS)         # 1004 (2023-01-01 .. 2025-09-30)
-DAY_SPLIT = int(CORE.DAY_SPLIT)   # 731  (2023-01-01 .. 2024-12-31)
-RHO_CUTS = CORE.RHO_CUTS          # (1300.0, 1600.0)
+PLAN_K = {ln: CORE.S4_LINE_BG[ln]["plan_k"] for ln in LINES}
 
-# 12 target files across 4 categories (PDF, DOCX, CSV, XLSX); 0/6 house-template tells
+# 14 realistic Polish industrial metrology files under task6/target/ across 4 categories (PDF, DOCX, CSV, XLSX)
 FILES = {
-    "spec_pdf":      "pohjola_2026_tariff_specification.pdf",
-    "memo_docx":     "tampere_operations_committee_note_oct2025.docx",
-    "lot_assays":    "lot_impurity_assays_2023_2025.csv",
-    "sampling_logs": "field_sampling_logs_2023_2025.csv",
-    "fallback":      "controller_fallback_spells_2023_2025.csv",
-    "cache_cfg":     "controller_cache_config_history_2023_2025.csv",
-    "silo_daily":    "silo_discharge_quality_2023_2025.csv",
-    "kiln_batches":  "kiln_discharge_batches_2023_2025.csv",
-    "schedule_2026": "operating_schedule_2026.csv",
-    "quarry_2026":   "quarry_2026_bench_assays.csv",
-    "dist_rail":     "finnish_rail_freight_tariffs_2023_2025.csv",
-    "dist_energy":   "tampere_turku_energy_and_barge_costs_2023_2025.xlsx",
+    "notice_pdf": "kzop_2026_overhaul_notice.pdf",
+    "memo_docx": "krakow_metrology_review_minutes_dec2025.docx",
+    "biref_csv": "annealing_birefringence_blanks_2023_2025.csv",
+    "kiln_seq_csv": "kiln_chamber_run_sequence_2023_2025.csv",
+    "kiln_sched_csv": "kiln_campaign_schedule_2026.csv",
+    "crack_csv": "grinding_crack_runs_2023_2025.csv",
+    "slurry_cert_csv": "slurry_lot_certificates_2023_2025.csv",
+    "grind_sched_csv": "grinding_slurry_schedule_2026.csv",
+    "wavefront_csv": "wavefront_historian_events_2023_2025.csv",
+    "scratch_ep_csv": "polishing_scratch_episodes_2023_2025.csv",
+    "particle_csv": "slurry_loop_particle_telemetry_2023_2025.csv",
+    "maint_csv": "polishing_maintenance_log_2023_2025.csv",
+    "power_csv": "polish_industrial_power_tariffs_2023_2025.csv",
+    "cullet_xlsx": "kzop_cullet_and_pad_inventory_2023_2025.xlsx",
 }
 
 DISTRACTOR_FILES = [
-    FILES["dist_rail"],
-    FILES["dist_energy"],
+    FILES["power_csv"],
+    FILES["cullet_xlsx"],
 ]
 
 GOLDEN_FILES = {
-    "json": "pohjola_2026_surcharge_dials.json",
-    "xlsx": "pohjola_2026_distribution_workbook.xlsx",
+    "workbook": "kzop_2026_overhaul_selection_workbook.xlsx",
+    "deck": "kzop_2026_metrology_review_briefing.pptx",
 }
 
-# Distinct per-file Europe/Helsinki business-day timestamps (all pack files <= 2025-10-17;
-# all golden files 2025-10-21..2025-10-22; zero weekend or Finnish holiday dates).
-_TZ_FI = _ZoneInfo("Europe/Helsinki")
+# Distinct per-file Poland (Europe/Warsaw, CET = UTC+1) business-day timestamps
+# Strictly skipping weekends and Polish holidays (Dec 25-26, Jan 1, Jan 6)
+# All target pack timestamps <= 2026-01-05 (archive close 2025-12-31, final extract export Jan 2-5 2026)
+# Wait: keep all target mtimes <= 2025-12-31 so zero post-as_of dates appear in target!
+import datetime as _dt
 
-
-def _fi(y, mo, d, h, mi, s):
-    return _dt.datetime(y, mo, d, h, mi, s, tzinfo=_TZ_FI)
-
-
-PDF_STAMP = (
-    FILES["spec_pdf"],
-    PEOPLE["qa_head"],
-    _fi(2025, 10, 15, 9, 18, 0),
-    _fi(2025, 10, 15, 10, 44, 0),
-)
-DOCX_STAMP = (
-    FILES["memo_docx"],
-    PEOPLE["ops_chair"],
-    PEOPLE["qa_head"],
-    "2025-10-16T08:22:00Z",
-    "2025-10-16T11:36:00Z",
-)
-DIST_XLSX_STAMP = (
-    FILES["dist_energy"],
-    PEOPLE["finance"],
-    PEOPLE["finance"],
-    "2025-10-08T07:45:12Z",
-    "2025-10-08T13:14:29Z",
-)
-GOLDEN_XLSX_STAMP = (
-    GOLDEN_FILES["xlsx"],
-    PEOPLE["stat_lead"],
-    PEOPLE["qa_head"],
-    "2025-10-21T09:12:40Z",
-    "2025-10-22T14:27:15Z",
-)
-
-# Aware datetime fallback mtimes for non-container files (CSV/JSON); containers use own stamps
 TARGET_MTIMES = {
-    FILES["dist_rail"]:     _fi(2025, 10, 6, 9, 34, 18),
-    FILES["quarry_2026"]:   _fi(2025, 10, 7, 14, 11, 52),
-    FILES["cache_cfg"]:     _fi(2025, 10, 9, 10, 22, 41),
-    FILES["fallback"]:      _fi(2025, 10, 9, 15, 48, 7),
-    FILES["silo_daily"]:    _fi(2025, 10, 10, 11, 19, 33),
-    FILES["kiln_batches"]:  _fi(2025, 10, 10, 16, 42, 5),
-    FILES["sampling_logs"]: _fi(2025, 10, 13, 10, 5, 49),
-    FILES["lot_assays"]:    _fi(2025, 10, 13, 14, 53, 12),
-    FILES["schedule_2026"]: _fi(2025, 10, 14, 16, 17, 28),
+    k: _dt.datetime.fromisoformat(v)
+    for k, v in {
+        FILES["notice_pdf"]:     "2025-12-15T14:22:18+01:00",
+        FILES["memo_docx"]:      "2025-12-18T16:40:00+01:00",
+        FILES["kiln_sched_csv"]: "2025-12-12T15:11:34+01:00",
+        FILES["grind_sched_csv"]:"2025-12-12T15:28:47+01:00",
+        FILES["slurry_cert_csv"]:"2025-12-29T10:14:22+01:00",
+        FILES["kiln_seq_csv"]:   "2025-12-30T11:32:09+01:00",
+        FILES["biref_csv"]:      "2025-12-31T08:45:16+01:00",
+        FILES["crack_csv"]:      "2025-12-31T09:18:41+01:00",
+        FILES["wavefront_csv"]:  "2025-12-31T10:04:53+01:00",
+        FILES["scratch_ep_csv"]: "2025-12-31T11:27:30+01:00",
+        FILES["particle_csv"]:   "2025-12-31T12:12:44+01:00",
+        FILES["maint_csv"]:      "2025-12-31T13:05:19+01:00",
+        FILES["power_csv"]:      "2025-12-22T14:50:12+01:00",
+        FILES["cullet_xlsx"]:    "2025-12-23T15:36:48+01:00",
+    }.items()
 }
 
+# Golden deliverables stamped on distinct Polish business days strictly AFTER as_of (2025-12-31), skipping Jan 1 & Jan 6
 GOLDEN_MTIMES = {
-    GOLDEN_FILES["json"]:   _fi(2025, 10, 22, 15, 8, 44),
+    k: _dt.datetime.fromisoformat(v)
+    for k, v in {
+        GOLDEN_FILES["workbook"]: "2026-01-08T15:42:17+01:00",
+        GOLDEN_FILES["deck"]:     "2026-01-09T11:19:44+01:00",
+    }.items()
 }
