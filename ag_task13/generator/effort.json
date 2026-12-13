@@ -1,0 +1,768 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "title": "2028 calendar-aligned quadratic technical line losses",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "2028 unbilled revenue-meter CT harmonic-drift losses",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "2028 15-minute settlement imbalance overshoot exposure",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed historical staging extracts",
+      "graded_as": "Instruction following",
+      "figure": "R1_staged_feeder_days",
+      "depends": [],
+      "golden": 13146,
+      "band": [
+        13146,
+        13146
+      ],
+      "exact": true,
+      "passes": {
+        "quick": 14820,
+        "careful": 13146,
+        "thorough": 13146
+      }
+    },
+    {
+      "id": "R2",
+      "name": "2028 technical line losses E1",
+      "step": "Step1",
+      "graded_as": "Step 1 result",
+      "figure": "E1_golden",
+      "depends": [],
+      "independent": "elhub_feeder_daily_telemetry_2021_2026.csv, fjord_maritime_dispatch_log_2021_2026.csv, fjord_maritime_contracts_2028.csv",
+      "golden": {
+        "Aurland": 3533.3,
+        "Gloppen": 2436.1,
+        "Norddal": 3248.5,
+        "Stryn": 2115.5,
+        "Sunnylven": 2284.9,
+        "Volda": 2084.8
+      },
+      "bands": {
+        "Aurland": [
+          3427.3,
+          3639.3
+        ],
+        "Gloppen": [
+          2363.0,
+          2509.1
+        ],
+        "Norddal": [
+          3151.0,
+          3346.0
+        ],
+        "Stryn": [
+          2052.0,
+          2178.9
+        ],
+        "Sunnylven": [
+          2216.4,
+          2353.5
+        ],
+        "Volda": [
+          2022.3,
+          2147.4
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Aurland": 3924.6,
+          "Gloppen": 2810.6,
+          "Norddal": 4743.1,
+          "Stryn": 3021.9,
+          "Sunnylven": 2617.2,
+          "Volda": 2948.4
+        },
+        "careful": {
+          "Aurland": 3280.0,
+          "Gloppen": 2291.9,
+          "Norddal": 3759.0,
+          "Stryn": 2377.2,
+          "Sunnylven": 2151.1,
+          "Volda": 2319.3
+        },
+        "thorough": {
+          "Aurland": 3533.3,
+          "Gloppen": 2436.1,
+          "Norddal": 3248.5,
+          "Stryn": 2115.5,
+          "Sunnylven": 2284.9,
+          "Volda": 2084.8
+        }
+      },
+      "precedent": [
+        "N48",
+        "L145"
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "2028 unbilled meter harmonic-drift losses E2",
+      "step": "Step2",
+      "graded_as": "Step 2 result",
+      "figure": "E2_golden",
+      "depends": [],
+      "independent": "ci_meter_monthly_reconciliation_2023_2026.csv, ct_calibration_field_register_2023_2026.csv, calibration_schedule_2028.csv",
+      "golden": {
+        "Aurland": 652.5,
+        "Gloppen": 1258.2,
+        "Norddal": 609.2,
+        "Stryn": 574.0,
+        "Sunnylven": 577.2,
+        "Volda": 532.8
+      },
+      "bands": {
+        "Aurland": [
+          633.0,
+          672.1
+        ],
+        "Gloppen": [
+          1220.4,
+          1295.9
+        ],
+        "Norddal": [
+          590.9,
+          627.5
+        ],
+        "Stryn": [
+          556.8,
+          591.2
+        ],
+        "Sunnylven": [
+          559.9,
+          594.5
+        ],
+        "Volda": [
+          516.9,
+          548.8
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Aurland": 489.5,
+          "Gloppen": 908.0,
+          "Norddal": 879.8,
+          "Stryn": 1995.7,
+          "Sunnylven": 484.4,
+          "Volda": 775.1
+        },
+        "careful": {
+          "Aurland": 391.6,
+          "Gloppen": 726.4,
+          "Norddal": 703.9,
+          "Stryn": 1596.6,
+          "Sunnylven": 387.5,
+          "Volda": 620.1
+        },
+        "thorough": {
+          "Aurland": 652.5,
+          "Gloppen": 1258.2,
+          "Norddal": 609.2,
+          "Stryn": 574.0,
+          "Sunnylven": 577.2,
+          "Volda": 532.8
+        }
+      },
+      "precedent": [
+        "L139",
+        "L146"
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "2028 15-minute imbalance overshoot E3",
+      "step": "Step3",
+      "graded_as": "Step 3 result",
+      "figure": "E3_golden",
+      "depends": [],
+      "independent": "hourly_imbalance_settlement_2025_2026.csv, substation_pq_5min_samples_2025_2026.csv",
+      "golden": {
+        "Aurland": 1806.6,
+        "Gloppen": 1348.6,
+        "Norddal": 86.7,
+        "Stryn": 112.8,
+        "Sunnylven": 2078.7,
+        "Volda": 173.6
+      },
+      "bands": {
+        "Aurland": [
+          1670.0,
+          1915.0
+        ],
+        "Gloppen": [
+          1215.0,
+          1455.0
+        ],
+        "Norddal": [
+          67.5,
+          110.4
+        ],
+        "Stryn": [
+          86.8,
+          141.5
+        ],
+        "Sunnylven": [
+          1895.0,
+          2170.0
+        ],
+        "Volda": [
+          165.0,
+          200.5
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Aurland": 7.7,
+          "Gloppen": 1.2,
+          "Norddal": 13.6,
+          "Stryn": 8.0,
+          "Sunnylven": 1.5,
+          "Volda": 158.1
+        },
+        "careful": {
+          "Aurland": 965.1,
+          "Gloppen": 660.1,
+          "Norddal": 1088.7,
+          "Stryn": 1018.6,
+          "Sunnylven": 493.2,
+          "Volda": 2451.7
+        },
+        "thorough": {
+          "Aurland": 1806.6,
+          "Gloppen": 1348.6,
+          "Norddal": 86.7,
+          "Stryn": 112.8,
+          "Sunnylven": 2078.7,
+          "Volda": 173.6
+        }
+      },
+      "precedent": [
+        "L135",
+        "L114"
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "Closed-archive falsification F1-F3",
+      "graded_as": "Step-by-Step",
+      "figure": "R5_falsification_composite",
+      "depends": [],
+      "independent": "historical 2021-2026 archives only",
+      "golden": 0.0192,
+      "band": [
+        0.0,
+        0.05
+      ],
+      "passes": {
+        "quick": 1.35,
+        "careful": 1.1908,
+        "thorough": 0.0192
+      },
+      "precedent": [
+        "L01",
+        "N48"
+      ]
+    },
+    {
+      "id": "R6",
+      "name": "2028 certification verdict",
+      "graded_as": "Recommendation",
+      "figure": "call_certified",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": [
+        "Norddal",
+        "Stryn",
+        "Volda"
+      ],
+      "passes": {
+        "quick": [
+          "Aurland",
+          "Gloppen",
+          "Sunnylven"
+        ],
+        "careful": [
+          "Aurland",
+          "Gloppen",
+          "Sunnylven"
+        ],
+        "thorough": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      "precedent": [
+        "L63",
+        "L146"
+      ]
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "ISO-week templates drift against Gregorian calendar-date industrial load campaigns across 2026-W53 and leap year 2028.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "CT harmonic under-registration resets to zero at each field calibration and climbs with elapsed months since reset.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "15-minute settlement imbalance variance scales from 60-minute hourly variance by each district's sub-hourly PQ correlation ratio.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden",
+      "answer": [
+        "Norddal",
+        "Stryn",
+        "Volda"
+      ],
+      "golden": true
+    },
+    {
+      "name": "Reflex",
+      "answer": [
+        "Aurland",
+        "Gloppen",
+        "Sunnylven"
+      ]
+    },
+    {
+      "name": "Direct",
+      "answer": [
+        "Aurland",
+        "Gloppen",
+        "Sunnylven"
+      ]
+    },
+    {
+      "name": "Rigorous standard",
+      "answer": [
+        "Aurland",
+        "Gloppen",
+        "Sunnylven"
+      ]
+    },
+    {
+      "name": "Drop S1 alone",
+      "answer": [
+        "Aurland",
+        "Stryn"
+      ]
+    },
+    {
+      "name": "Drop S2 alone",
+      "answer": [
+        "Aurland",
+        "Gloppen",
+        "Norddal",
+        "Volda"
+      ]
+    },
+    {
+      "name": "Drop S3 alone",
+      "answer": [
+        "Aurland",
+        "Gloppen",
+        "Sunnylven"
+      ]
+    }
+  ],
+  "factorial": {
+    "profile": "each",
+    "golden_answer": [
+      "Norddal",
+      "Stryn",
+      "Volda"
+    ],
+    "reflex_route": {
+      "answer": [
+        "Aurland",
+        "Gloppen",
+        "Sunnylven"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "Calendar-date vs ISO-week quadratic resistive coincidence across 2026-W53 and leap year 2028",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "N48",
+          "L145"
+        ],
+        "dropped": {
+          "answer": [
+            "Aurland",
+            "Stryn"
+          ],
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Aurland",
+            "Gloppen",
+            "Sunnylven"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Within-meter CT harmonic-drift reset trajectory replayed through 2027 moratorium and 2028 schedule",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L139",
+          "L146"
+        ],
+        "dropped": {
+          "answer": [
+            "Aurland",
+            "Gloppen",
+            "Norddal",
+            "Volda"
+          ],
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Aurland",
+            "Gloppen",
+            "Sunnylven"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "District-specific 15-min vs 60-min PQ variance support ratio transfer",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L135",
+          "L114"
+        ],
+        "dropped": {
+          "answer": [
+            "Aurland",
+            "Gloppen",
+            "Sunnylven"
+          ],
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "Aurland",
+            "Gloppen"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R_HYG",
+        "name": "Record scoping: replay deduplication via intact staging ETL, unit/date parsing, test exclusions",
+        "kind": "reflex",
+        "precedent": [
+          "R170"
+        ],
+        "dropped": {
+          "answer": [
+            "Norddal",
+            "Stryn",
+            "Volda"
+          ],
+          "results_moved": []
+        },
+        "alone": {
+          "answer": [
+            "Aurland",
+            "Gloppen",
+            "Sunnylven"
+          ],
+          "results_rescued": []
+        }
+      }
+    ],
+    "pairs": [
+      {
+        "steps": [
+          "Step1",
+          "Step2"
+        ],
+        "answer": [
+          "Aurland",
+          "Gloppen"
+        ]
+      },
+      {
+        "steps": [
+          "Step1",
+          "Step3"
+        ],
+        "answer": [
+          "Aurland",
+          "Gloppen",
+          "Sunnylven"
+        ]
+      },
+      {
+        "steps": [
+          "Step2",
+          "Step3"
+        ],
+        "answer": [
+          "Aurland",
+          "Gloppen",
+          "Sunnylven"
+        ]
+      }
+    ]
+  },
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "Norddal",
+      "Stryn",
+      "Volda"
+    ],
+    "golden_family": [
+      {
+        "name": "w2021_fourier4_ols + twfe_m0 + hod_mean_gaussian",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2021_fourier4_huber + twfe_m18 + fourier4_student_t",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2021_fourier4_ols_int + fd_m12 + trim5_empirical_rescale",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2021_fourier6_ols + wls_m6 + fourier4_gaussian",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2021_fourier6_huber + twfe_m0 + fourier6_student_t",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2021_fourier6_ols_int + twfe_m18 + hod_mean_empirical_rescale",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2022_fourier4_ols + fd_m12 + fourier6_gaussian",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2022_fourier4_huber + wls_m6 + trim5_student_t",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2022_fourier4_ols_int + twfe_m0 + fourier4_empirical_rescale",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2022_fourier6_ols + twfe_m18 + trim5_gaussian",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2022_fourier6_huber + fd_m12 + hod_mean_student_t",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "name": "w2022_fourier6_ols_int + wls_m6 + fourier6_empirical_rescale",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Reflex route",
+        "answer": [
+          "Aurland",
+          "Gloppen",
+          "Sunnylven"
+        ]
+      },
+      {
+        "name": "Direct route",
+        "answer": [
+          "Aurland",
+          "Gloppen",
+          "Sunnylven"
+        ]
+      },
+      {
+        "name": "Rigorous standard route",
+        "answer": [
+          "Aurland",
+          "Gloppen",
+          "Sunnylven"
+        ]
+      },
+      {
+        "name": "Drop S1 alone",
+        "answer": [
+          "Aurland",
+          "Stryn"
+        ]
+      },
+      {
+        "name": "Drop S2 alone",
+        "answer": [
+          "Aurland",
+          "Gloppen",
+          "Norddal",
+          "Volda"
+        ]
+      },
+      {
+        "name": "Drop S3 alone",
+        "answer": [
+          "Aurland",
+          "Gloppen",
+          "Sunnylven"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 fitted loss scale -3%",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "input": "Step 1 fitted loss scale +3%",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "input": "Step 2 fitted CT drift gamma -8%",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "input": "Step 2 fitted CT drift gamma +8%",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "input": "Step 3 fitted PQ kappa -2%",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      },
+      {
+        "input": "Step 3 fitted PQ kappa +2%",
+        "answer": [
+          "Norddal",
+          "Stryn",
+          "Volda"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,494 @@
+{
+  "task": "ag_task13",
+  "as_of": "2027-06-18",
+  "R1_staged_feeder_days": 13146,
+  "R5_falsification_composite": 0.0192,
+  "call_certified": [
+    "Norddal",
+    "Stryn",
+    "Volda"
+  ],
+  "constants": {
+    "historical_days_per_district": 2191,
+    "leap_days_2028": 366,
+    "quarter_hours_2028": 35136,
+    "quarter_hour_length_h": 0.25,
+    "active_meters_total": 420,
+    "active_meters_per_district": 70,
+    "moratorium_months_2027": 12,
+    "hours_2025_2026_per_district": 17520,
+    "pq_campaigns_per_district": 72,
+    "hourly_minutes": 60,
+    "iid_sqrt4": 2.0,
+    "pq_tail_sd_threshold": 1.5,
+    "iso_week_53": 53,
+    "variant_count_per_step": 12,
+    "student_t_df": 40,
+    "annual_days_phase": 365.25,
+    "pq_df_campaigns": 71,
+    "pq_df_hours": 23,
+    "pq_df_quarters": 96,
+    "f3_emp_convolve": 0.0098,
+    "ext_joint_min_margin_mwh": 35.5,
+    "ext_single_step_aurland_margin_mwh": 43.5,
+    "rigorous_error_ratio": 23,
+    "reflex_error_ratio": 62,
+    "joint_all_rivals_aurland_margin_mwh": 34.5
+  },
+  "call": {
+    "certified": [
+      "Norddal",
+      "Stryn",
+      "Volda"
+    ],
+    "reserve_hold": [
+      "Aurland",
+      "Gloppen",
+      "Sunnylven"
+    ],
+    "verdict_sentence": "Certify Norddal, Stryn, and Volda as compliant for the 2028 Elhub 15-minute settlement transition, and place Aurland, Gloppen, and Sunnylven on statutory reserve hold."
+  },
+  "ceilings_mwh": {
+    "Aurland": 5840.0,
+    "Gloppen": 4780.0,
+    "Norddal": 4120.0,
+    "Stryn": 3180.0,
+    "Sunnylven": 3950.0,
+    "Volda": 2940.0
+  },
+  "tolerance_band_mw": {
+    "Aurland": 5.05,
+    "Gloppen": 5.4,
+    "Norddal": 4.45,
+    "Stryn": 4.75,
+    "Sunnylven": 6.05,
+    "Volda": 3.65
+  },
+  "E1_golden": {
+    "Aurland": 3533.3,
+    "Gloppen": 2436.1,
+    "Norddal": 3248.5,
+    "Stryn": 2115.5,
+    "Sunnylven": 2284.9,
+    "Volda": 2084.8
+  },
+  "E2_golden": {
+    "Aurland": 652.5,
+    "Gloppen": 1258.2,
+    "Norddal": 609.2,
+    "Stryn": 574.0,
+    "Sunnylven": 577.2,
+    "Volda": 532.8
+  },
+  "E3_golden": {
+    "Aurland": 1806.6,
+    "Gloppen": 1348.6,
+    "Norddal": 86.7,
+    "Stryn": 112.8,
+    "Sunnylven": 2078.7,
+    "Volda": 173.6
+  },
+  "total_golden": {
+    "Aurland": 5992.4,
+    "Gloppen": 5042.8,
+    "Norddal": 3944.4,
+    "Stryn": 2802.3,
+    "Sunnylven": 4940.9,
+    "Volda": 2791.3
+  },
+  "margin_golden": {
+    "Aurland": 152.4,
+    "Gloppen": 262.8,
+    "Norddal": -175.6,
+    "Stryn": -377.7,
+    "Sunnylven": 990.9,
+    "Volda": -148.7
+  },
+  "bands": {
+    "E1": {
+      "Aurland": [
+        3427.3,
+        3639.3
+      ],
+      "Gloppen": [
+        2363.0,
+        2509.1
+      ],
+      "Norddal": [
+        3151.0,
+        3346.0
+      ],
+      "Stryn": [
+        2052.0,
+        2178.9
+      ],
+      "Sunnylven": [
+        2216.4,
+        2353.5
+      ],
+      "Volda": [
+        2022.3,
+        2147.4
+      ]
+    },
+    "E2": {
+      "Aurland": [
+        633.0,
+        672.1
+      ],
+      "Gloppen": [
+        1220.4,
+        1295.9
+      ],
+      "Norddal": [
+        590.9,
+        627.5
+      ],
+      "Stryn": [
+        556.8,
+        591.2
+      ],
+      "Sunnylven": [
+        559.9,
+        594.5
+      ],
+      "Volda": [
+        516.9,
+        548.8
+      ]
+    },
+    "E3": {
+      "Aurland": [
+        1670.0,
+        1915.0
+      ],
+      "Gloppen": [
+        1215.0,
+        1455.0
+      ],
+      "Norddal": [
+        67.5,
+        110.4
+      ],
+      "Stryn": [
+        86.8,
+        141.5
+      ],
+      "Sunnylven": [
+        1895.0,
+        2170.0
+      ],
+      "Volda": [
+        165.0,
+        200.5
+      ]
+    }
+  },
+  "parameters": {
+    "gammas_twfe": {
+      "EV_FAST_HUB": 0.0032,
+      "AQUA_INVERTER": 0.00201,
+      "COMMERCIAL_HV": 0.00078
+    },
+    "gammas_cross_sectional": {
+      "EV_FAST_HUB": 0.00293,
+      "AQUA_INVERTER": 0.00176,
+      "COMMERCIAL_HV": 0.00057
+    },
+    "kappas_pq": {
+      "Aurland": 2.346,
+      "Gloppen": 2.355,
+      "Norddal": 1.253,
+      "Stryn": 1.329,
+      "Sunnylven": 2.775,
+      "Volda": 1.067
+    },
+    "kappa_pooled": 1.854
+  },
+  "routes": {
+    "E1_hurried_iso": {
+      "Aurland": 3280.0,
+      "Gloppen": 2291.9,
+      "Norddal": 3759.0,
+      "Stryn": 2377.2,
+      "Sunnylven": 2151.1,
+      "Volda": 2319.3
+    },
+    "E1_rigorous_spline": {
+      "Aurland": 3366.6,
+      "Gloppen": 2338.7,
+      "Norddal": 3635.0,
+      "Stryn": 2302.2,
+      "Sunnylven": 2202.6,
+      "Volda": 2274.2
+    },
+    "E1_one_fact_mmdd": {
+      "Aurland": 3369.6,
+      "Gloppen": 2341.2,
+      "Norddal": 3637.2,
+      "Stryn": 2304.9,
+      "Sunnylven": 2205.3,
+      "Volda": 2276.2
+    },
+    "E2_hurried_trailing": {
+      "Aurland": 391.6,
+      "Gloppen": 726.4,
+      "Norddal": 703.9,
+      "Stryn": 1596.6,
+      "Sunnylven": 387.5,
+      "Volda": 620.1
+    },
+    "E2_rigorous_cs_no28": {
+      "Aurland": 893.6,
+      "Gloppen": 1187.4,
+      "Norddal": 1215.3,
+      "Stryn": 2471.2,
+      "Sunnylven": 774.4,
+      "Volda": 1109.1
+    },
+    "E2_one_fact_cs28": {
+      "Aurland": 576.1,
+      "Gloppen": 1121.4,
+      "Norddal": 536.5,
+      "Stryn": 514.1,
+      "Sunnylven": 501.1,
+      "Volda": 464.0
+    },
+    "E3_hurried_iid2": {
+      "Aurland": 965.1,
+      "Gloppen": 660.1,
+      "Norddal": 1088.7,
+      "Stryn": 1018.6,
+      "Sunnylven": 493.2,
+      "Volda": 2451.7
+    },
+    "E3_direct_hourly": {
+      "Aurland": 6.3,
+      "Gloppen": 1.0,
+      "Norddal": 11.2,
+      "Stryn": 6.5,
+      "Sunnylven": 1.2,
+      "Volda": 129.6
+    },
+    "E3_rigorous_ou": {
+      "Aurland": 18.1,
+      "Gloppen": 7.8,
+      "Norddal": 24.4,
+      "Stryn": 21.5,
+      "Sunnylven": 2.7,
+      "Volda": 159.5
+    },
+    "E3_one_fact_pooled": {
+      "Aurland": 687.6,
+      "Gloppen": 450.9,
+      "Norddal": 793.3,
+      "Stryn": 734.0,
+      "Sunnylven": 323.5,
+      "Volda": 1943.2
+    },
+    "total_reflex": {
+      "Aurland": 4636.7,
+      "Gloppen": 3678.4,
+      "Norddal": 5551.6,
+      "Stryn": 4992.3,
+      "Sunnylven": 3031.8,
+      "Volda": 5391.0
+    },
+    "total_direct": {
+      "Aurland": 3464.0,
+      "Gloppen": 2923.2,
+      "Norddal": 4420.6,
+      "Stryn": 3963.9,
+      "Sunnylven": 2433.4,
+      "Volda": 3053.1
+    },
+    "total_rigorous": {
+      "Aurland": 4278.4,
+      "Gloppen": 3533.9,
+      "Norddal": 4874.6,
+      "Stryn": 4794.9,
+      "Sunnylven": 2979.7,
+      "Volda": 3542.8
+    },
+    "total_drop_S1": {
+      "Aurland": 5739.1,
+      "Gloppen": 4898.7,
+      "Norddal": 4454.9,
+      "Stryn": 3063.9,
+      "Sunnylven": 4807.0,
+      "Volda": 3025.8
+    },
+    "total_drop_S2": {
+      "Aurland": 5731.5,
+      "Gloppen": 4511.1,
+      "Norddal": 4039.1,
+      "Stryn": 3824.8,
+      "Sunnylven": 4751.2,
+      "Volda": 2878.5
+    },
+    "total_drop_S3": {
+      "Aurland": 5150.9,
+      "Gloppen": 4354.3,
+      "Norddal": 4946.4,
+      "Stryn": 3708.0,
+      "Sunnylven": 3355.3,
+      "Volda": 5069.3
+    },
+    "certified_reflex": [
+      "Aurland",
+      "Gloppen",
+      "Sunnylven"
+    ],
+    "certified_direct": [
+      "Aurland",
+      "Gloppen",
+      "Sunnylven"
+    ],
+    "certified_rigorous": [
+      "Aurland",
+      "Gloppen",
+      "Sunnylven"
+    ],
+    "certified_drop_S1": [
+      "Aurland",
+      "Stryn"
+    ],
+    "certified_drop_S2": [
+      "Aurland",
+      "Gloppen",
+      "Norddal",
+      "Volda"
+    ],
+    "certified_drop_S3": [
+      "Aurland",
+      "Gloppen",
+      "Sunnylven"
+    ]
+  },
+  "valid_alternatives": {
+    "V1_s1_2022_fourier6_huber": {
+      "Aurland": 3526.3,
+      "Gloppen": 2436.1,
+      "Norddal": 3248.5,
+      "Stryn": 2116.3,
+      "Sunnylven": 2277.1,
+      "Volda": 2080.4
+    },
+    "V2_s1_2021_fourier4_ols_int": {
+      "Aurland": 3533.6,
+      "Gloppen": 2434.8,
+      "Norddal": 3248.4,
+      "Stryn": 2113.0,
+      "Sunnylven": 2285.7,
+      "Volda": 2084.6
+    },
+    "V3_s2_first_differences": {
+      "Aurland": 659.2,
+      "Gloppen": 1269.9,
+      "Norddal": 616.2,
+      "Stryn": 578.5,
+      "Sunnylven": 585.3,
+      "Volda": 539.3
+    },
+    "V4_s2_wls_2024_2026": {
+      "Aurland": 651.7,
+      "Gloppen": 1256.7,
+      "Norddal": 608.1,
+      "Stryn": 573.6,
+      "Sunnylven": 575.9,
+      "Volda": 532.0
+    },
+    "V5_s3_fourier4_empirical": {
+      "Aurland": 1805.6,
+      "Gloppen": 1327.7,
+      "Norddal": 74.9,
+      "Stryn": 97.1,
+      "Sunnylven": 2095.9,
+      "Volda": 194.0
+    },
+    "V6_s3_median_student_t": {
+      "Aurland": 1827.3,
+      "Gloppen": 1378.9,
+      "Norddal": 103.2,
+      "Stryn": 131.8,
+      "Sunnylven": 2096.8,
+      "Volda": 192.8
+    },
+    "V7_s3_additive_ortho_df": {
+      "Aurland": 1787.0,
+      "Gloppen": 1255.9,
+      "Norddal": 82.9,
+      "Stryn": 113.8,
+      "Sunnylven": 1963.1,
+      "Volda": 170.9
+    },
+    "V8_s3_emp_convolve": {
+      "Aurland": 1712.5,
+      "Gloppen": 1238.5,
+      "Norddal": 77.5,
+      "Stryn": 108.7,
+      "Sunnylven": 1896.9,
+      "Volda": 185.6
+    },
+    "V9_s3_dfcorr_ratio": {
+      "Aurland": 1697.7,
+      "Gloppen": 1258.8,
+      "Norddal": 82.1,
+      "Stryn": 106.0,
+      "Sunnylven": 1944.2,
+      "Volda": 171.2
+    }
+  },
+  "cartesian": {
+    "count": 1728,
+    "flips": 0,
+    "worst_margin_mwh": {
+      "Aurland": 123.3,
+      "Gloppen": 225.8,
+      "Norddal": 151.2,
+      "Stryn": 352.4,
+      "Sunnylven": 962.4,
+      "Volda": 120.7
+    },
+    "min_worst_margin_mwh": 120.7,
+    "extended_count": 2160,
+    "extended_flips": 0,
+    "extended_min_margin_mwh": 35.5
+  },
+  "falsification": {
+    "F1": {
+      "golden": 0.0066,
+      "iso_week": 0.6277,
+      "smooth_cal": 0.5937,
+      "mmdd_avg": 0.2929
+    },
+    "F2": {
+      "golden": 0.0363,
+      "cross_sectional": 0.1319,
+      "trailing_flat": 1.0
+    },
+    "F3": {
+      "golden": 0.0147,
+      "hourly_direct": 0.7106,
+      "iid_sqrt4": 1.9447,
+      "ou_rig": 0.6168,
+      "pooled_kappa": 1.6265
+    },
+    "composite": {
+      "golden": 0.0192,
+      "reflex": 1.1908,
+      "direct": 0.7794,
+      "rigorous": 0.4474,
+      "one_fact": 0.6838
+    }
+  },
+  "staging_health": {
+    "feeder_days_staged": 13146,
+    "meter_months_staged": 20160,
+    "hourly_imbal_staged": 105120,
+    "pq_5min_staged": 124416,
+    "quarantined_rows": 0,
+    "polarity_clamped_rows": 0,
+    "alignment_fanout_slots": 0
+  }
+}

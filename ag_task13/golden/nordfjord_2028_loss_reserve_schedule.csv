@@ -1,0 +1,7 @@
+district,technical_line_losses_mwh,unbilled_meter_drift_mwh,imbalance_overshoot_15min_mwh,total_unhedged_exposure_mwh,statutory_ceiling_mwh,margin_vs_ceiling_mwh,compliance_status
+Aurland,3533.3,652.5,1806.6,5992.4,5840.0,152.4,RESERVE_HOLD
+Gloppen,2436.1,1258.2,1348.6,5042.8,4780.0,262.8,RESERVE_HOLD
+Norddal,3248.5,609.2,86.7,3944.4,4120.0,-175.6,CERTIFY
+Stryn,2115.5,574.0,112.8,2802.3,3180.0,-377.7,CERTIFY
+Sunnylven,2284.9,577.2,2078.7,4940.9,3950.0,990.9,RESERVE_HOLD
+Volda,2084.8,532.8,173.6,2791.3,2940.0,-148.7,CERTIFY

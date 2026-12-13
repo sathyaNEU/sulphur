@@ -520,7 +520,7 @@ def _fit_s2_cross_sectional(world_s2, use_2028_sched=True):
         d = world_s2[z]
         g_i = np.array([gammas[METER_CLASSES.index(c)] for c in d["classes"]])
         B_exp_28 = np.column_stack([d["B_hist"][:, m::12].mean(axis=1) for m in range(12)])
-        tau_use = d["tau_2028"] if use_2028_sched else (d["tau_hist"][:, -12:] + 24.0)
+        tau_use = d["tau_2028"] if use_2028_sched else (d["tau_hist"][:, -1:] + 12.0 + np.arange(1, 13)[None, :])
         out[z] = float(np.sum(np.maximum(0.0, g_i[:, None]) * tau_use * B_exp_28))
     return out, gammas
 
@@ -658,28 +658,33 @@ def compute_falsification(world):
     f2_cs = float(np.mean(np.abs(np.maximum(0.0, g_cs) * tau_mean - obs_mean) / obs_mean))
     f2_flat = 1.0
 
-    f3_g, f3_h, f3_i, f3_p = [], [], [], []
+    f3_g, f3_h, f3_i, f3_p, f3_ou = [], [], [], [], []
     k_pool = float(np.mean([_estimate_kappa_pq(world["s3"][z], "hod_mean")[0] for z in DISTRICTS]))
     for z in DISTRICTS:
         k15, _, R15, R60 = _estimate_kappa_pq(world["s3"][z], "hod_mean")
         sd60 = float(np.std(R60, ddof=1))
         thr = 1.5 * sd60
         emp_15 = float(np.mean(np.maximum(0.0, R15 - thr)))
+        x60 = world["s3"][z]["x60"]
+        rho60 = float(np.corrcoef(x60[:-1], x60[1:])[0, 1])
+        k_ou = _ar1_kappa(max(0.0, rho60) ** 0.25)
         f3_g.append(abs(_expected_overshoot_mwh(0.0, k15 * sd60, thr, 4) - emp_15) / emp_15)
         f3_h.append(abs(_expected_overshoot_mwh(0.0, 1.0 * sd60, thr, 4) - emp_15) / emp_15)
         f3_i.append(abs(_expected_overshoot_mwh(0.0, 2.0 * sd60, thr, 4) - emp_15) / emp_15)
         f3_p.append(abs(_expected_overshoot_mwh(0.0, k_pool * sd60, thr, 4) - emp_15) / emp_15)
+        f3_ou.append(abs(_expected_overshoot_mwh(0.0, k_ou * sd60, thr, 4) - emp_15) / emp_15)
 
     return {
         "F1": f1_scores,
         "F2": {"golden": f2_gold, "cross_sectional": f2_cs, "trailing_flat": f2_flat},
         "F3": {"golden": float(np.mean(f3_g)), "hourly_direct": float(np.mean(f3_h)),
-               "iid_sqrt4": float(np.mean(f3_i)), "pooled_kappa": float(np.mean(f3_p))},
+               "iid_sqrt4": float(np.mean(f3_i)), "ou_rig": float(np.mean(f3_ou)),
+               "pooled_kappa": float(np.mean(f3_p))},
         "composite": {
             "golden": (f1_scores["golden"] + f2_gold + float(np.mean(f3_g))) / 3.0,
             "reflex": (f1_scores["iso_week"] + f2_flat + float(np.mean(f3_i))) / 3.0,
             "direct": (f1_scores["iso_week"] + f2_flat + float(np.mean(f3_h))) / 3.0,
-            "rigorous": (f1_scores["smooth_cal"] + f2_cs + float(np.mean(f3_p))) / 3.0,
+            "rigorous": (f1_scores["smooth_cal"] + f2_cs + float(np.mean(f3_ou))) / 3.0,
             "one_fact": (f1_scores["mmdd_avg"] + f2_cs + float(np.mean(f3_p))) / 3.0,
         },
     }

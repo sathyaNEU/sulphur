@@ -1,13 +1,13 @@
 {
   "task": "ag_task13",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "doctrine": "throughout",
   "architecture": 1,
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "resume": "Stage 3: build pack, 1050-line staging ETL pipeline, goldens, submission.md, checks.py, verify.py",
+  "resume": "Stage 5 READY: upload prompt.txt, target.zip, golden.zip, and submission.md to the platform, then run /triage-runs when Response 1 returns.",
   "call": "Certify Norddal, Stryn, and Volda as 2028 Elhub compliant; place Aurland, Gloppen, and Sunnylven on statutory reserve hold.",
   "chain": [
     "assembly-reconciliation",
@@ -17,6 +17,25 @@
     "validation",
     "synthesis"
   ],
-  "core": "CORE PASS level 5 (seed 130101; 0/1,728 Cartesian flips; min margin 120.7 MWh; v6 100 / 60-60-60 / 35-35-35 / 10 reflex / 10 rigorous)",
-  "precut": "PASS (2026-12-13, exit 0: 122 checks, 0 FAIL, 2 WARN)"
+  "core": "CORE PASS level 5 (seed 130101; 0/1,728 core Cartesian flips, 0/1,440 expanded joint flips; v6 100 / 60-60-60 / 35-35-35 / 10 reflex / 10 rigorous)",
+  "precut": "PASS (2026-12-13, exit 0: 122 checks, 0 FAIL, 0 WARN)",
+  "gates": {
+    "effort": "PASS (29/29, pair estimate 10.0, thorough 100.0)",
+    "voice": "PASS (29/29, 0 FAIL, 0 WARN)",
+    "figures": "PASS (282/282 figures verified)",
+    "steps": "PASS (3 independent steps + Combine; 6 valid routes, 2 wrong approaches)",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "surface": "PASS (0/6 house-template tells)",
+    "checks": "PASS (187 assertions incl. 1-line ETL distractor 4-failure proof)",
+    "verify": "PASS (independent target.zip -> golden.zip recomputation <= 0.1 MWh)",
+    "rebuild": "PASS (2x scratch rebuild byte-identical)",
+    "leak": "CLEAN (0 LEAK; 5 REVIEW lines all ruled harmless by isolated leak-reader)",
+    "determinism_judge": "DETERMINISTIC (pass 2: 66/66 figures correct, 0 mismatches, 0/1,440 call flips, Gate B PDF visual PASS, 2 FIX_NOW band/variance edits applied)"
+  },
+  "md5": {
+    "prompt.txt": "8562b580b406fcc0800d862bb20541ea",
+    "target.zip": "ca5f401950e3de90b61a80e2afb718ce",
+    "golden.zip": "105aeb98b9382224e91529601ae2695d",
+    "submission.md": "1f16937558b402e5fdeda21c6fa71c29"
+  }
 }

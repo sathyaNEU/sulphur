@@ -27,14 +27,14 @@
     "R2: Projected 2028 calendar-aligned quadratic technical line losses E1 across six Western Norway districts: Aurland 3,533, Gloppen 2,436, Norddal 3,249, Stryn 2,115, Sunnylven 2,285, Volda 2,085 MWh (Step 1 hard, S1, 25 pts)",
     "R3: Projected 2028 unbilled CT harmonic-drift losses E2 via within-meter calibration-reset TWFE and 2028 reset replay: Aurland 652.5, Gloppen 1,258.0, Norddal 609.2, Stryn 574.0, Sunnylven 577.2, Volda 532.8 MWh (Step 2 hard, S2, 25 pts)",
     "R4: Projected 2028 15-minute Elhub imbalance overshoot exposure E3 via 5-minute PQ variance-support ratios: Aurland 1,807.0, Gloppen 1,349.0, Norddal 86.7, Stryn 112.8, Sunnylven 2,078.7, Volda 173.6 MWh (Step 3 hard, S3, 25 pts)",
-    "R5: Closed-archive cross-grain falsification checks F1-F3 composite error 0.0192 vs reflex 1.19, direct 0.779, rigorous 0.784, one-fact 0.684 (support)",
+    "R5: Closed-archive cross-grain falsification checks F1-F3 composite error 0.0192 vs reflex 1.19, direct 0.779, rigorous 0.448, one-fact 0.684 (support)",
     "R6: Certify Norddal (3,944 vs 4,120), Stryn (2,802 vs 3,180), and Volda (2,791 vs 2,940 MWh) as 2028 Elhub compliant; place Aurland (5,992 vs 5,840), Gloppen (5,043 vs 4,780), and Sunnylven (4,941 vs 3,950 MWh) on statutory reserve hold (REC, 15 pts)"
   ],
   "decision_type": "structural_verdict",
   "answer_unit": "set_of_items",
   "scoring_unit": "per covered member",
   "answer": "Certify Norddal, Stryn, and Volda as compliant for the 2028 Elhub 15-minute settlement transition; place Aurland, Gloppen, and Sunnylven on statutory reserve hold under Protocol NK-2028-B4.",
-  "answer_source": "ag_task13/generator/core.py (seed 130101; updated from cut pack at stage 3)",
+  "answer_source": "ag_task13/generator/analysis.py (cut target/ via nordfjord_elhub_staging_etl.py)",
   "gap": [
     "time",
     "objective"
@@ -91,9 +91,12 @@
       "Bente Lunde",
       "Stian Svendsen",
       "Andreas Hagen",
-      "Gerd Berg",
+      "Solveig Haug",
       "Else Henriksen",
-      "Eivind Moe"
+      "Eivind Moe",
+      "Mathias Martinsen",
+      "Arne Mikkelsen",
+      "Trine Knutsen"
     ]
   },
   "spine": {
@@ -106,9 +109,9 @@
   "driver": "Certifying six regional balancing districts for a 15-minute electricity settlement migration against annual unhedged energy-balance ceilings requires resolving three orthogonal telemetry conformation failures across disjoint archives: ISO-week load profiling drifts against exact Gregorian calendar-date maritime dispatch campaigns across a 53-week and leap-year boundary altering quadratic resistive coincidence losses; periodic CT calibration visits reset progressive harmonic under-registration back to zero so trailing district discrepancies invert forward uncalibrated trajectories unless estimated within-meter net of calendar effects and replayed over scheduled 2028 resets; and migrating from hourly to quarter-hourly imbalance settlement exposes one-sided tolerance bands to sub-hourly spatial-temporal variance support scaling recoverable only from high-frequency substation power-quality ramp records.",
   "driver_concrete": "Nordfjord Kraftsamvirke certifies Norddal, Stryn, and Volda and places Aurland, Gloppen, and Sunnylven on 2028 statutory reserve hold under Protocol NK-2028-B4 across three independent Elhub energy-balance streams.",
   "stump": "Careful solvers project 2028 technical losses via ISO-week templates or smooth Gregorian splines (S1), extrapolate trailing 2026 meter discrepancies or cross-sectional OLS without meter FE and 2028 resets (S2), and price 15-minute imbalance overshoot at hourly grain, textbook iid sqrt(4), or hourly-lag OU downscaling (S3), inverting all six district certifications and scoring 10/100.",
-  "notes": "User-assigned Energy Systems & Utilities ETL batch build 1 of 2 (explicitly paired with energy-systems-utilities/etl after task22 by author request; --force clears only ban.pairing while skeleton.py and all other guard axes are 0 BLOCK, 0 WARN).",
+  "notes": "User-assigned Energy Systems & Utilities ETL batch build 1 of 2 (explicitly paired with energy-systems-utilities/etl after task22 by author request; --force clears only ban.pairing while skeleton.py and all other guard axes are 0 BLOCK).",
   "skeleton": {
-    "decision_form": "certify_figure_against_line",
+    "decision_form": "act_if_interval_clears_line",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
       "calendar_grid_shift",
