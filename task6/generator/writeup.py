@@ -77,6 +77,71 @@ def write_submission():
             f"{s3g['2027-Q3']:.2f}% in 2027-Q3, and {s3g['2027-Q4']:.2f}% in 2027-Q4."
         ),
         "",
+    ]
+
+    run1_path = os.path.join(TASK_DIR, "runs", "arch18_round1_run1.md")
+    if os.path.exists(run1_path):
+        r1_txt = open(run1_path, encoding="utf-8").read()
+        for q_chk in (
+            "Buy external standby cover for all four 2027 quarters",
+            "0.194518476",
+            "0.228435925",
+            "0.288455931",
+            "0.643721301",
+            "46.718096798",
+            "1.123897451",
+            "0.327589652",
+            "0.049277282",
+            "0.047168420",
+        ):
+            assert q_chk in r1_txt, f"Expected quote/figure missing in arch18_round1_run1.md: {q_chk}"
+        lines.extend([
+            "## How is each model stumped?",
+            (
+                "Triage status: NOT STUMPED (routed REDESIGN; Holistic Audit v6 score 1 / FAILED on both "
+                "determinism not_pinned and rubric score 0.60 fair / 1.00 provisional >= 0.50). Response 1 "
+                "missed the final covenant call (calling all four quarters breaching at EUR 3.016M, 3.604M, "
+                "2.513M, and 2.785M with first breach in 2027-Q1 instead of 2027-Q4 alone at EUR 3.859M), "
+                "but cracked Independent step 2 exactly (1.1239, 1.0470, 0.5350, and 0.3276 failures per "
+                "skid-year vs golden 1.124, 1.047, 0.535, and 0.327) and cracked Independent step 3's "
+                "reflected-Gamma convolution mechanism (4.93%, 5.38%, 5.82%, and 4.72% vs golden 5.24%, "
+                "5.73%, 6.13%, and 5.07%, preserving the exact 2027-Q4 call counterfactually)."
+            ),
+            "",
+            "Independent step 1: 2027 quarterly core-embrittlement vulnerability share above 68.0 MPa",
+            (
+                "Where it fails: Response 1 reports vulnerability shares of 19.45% (0.194518476) in 2027-Q1, "
+                "22.84% (0.228435925) in 2027-Q2, 28.85% (0.288455931) in 2027-Q3, and 64.37% (0.643721301) "
+                "in 2027-Q4, missing all four golden bands (6.58% to 7.21%, 11.32% to 12.03%, 18.31% to "
+                "19.77%, and 80.61% to 85.60%) and pushing 2027-Q1 through 2027-Q3 above the EUR 2.40M "
+                "ceiling. Rather than falling for bench-CV OLS, Response 1 rejected fixed-covariance OLS and "
+                "fitted a three-indicator independent-error one-factor structural model assigning 46.72 MPa^2 "
+                "(46.718096798) of noise variance to core_embrittlement_mpa with zero cross-sensor error "
+                "covariance."
+            ),
+            (
+                "Why it's fair: Under Holistic Audit v6 this divergence is NOT a fair stump; it is a "
+                "blocking not_pinned defensible_alternative. Because the laboratory bench carries positive "
+                "dual-sensor error covariance (57.29) with zero measurement error on Y, the correlated-sensor "
+                "forward-kernel model and Response 1's independent-error one-factor structural model are "
+                "mathematically observationally equivalent on both the 3,184-row bench and all 40,158 field "
+                "inspections, with Response 1 achieving slightly better 2D field log-likelihood in every "
+                "quarter. SP-COV-2027 Section 2.1 does not pin correlated sensor noise over an unobserved "
+                "latent factor with noisy Y."
+            ),
+            (
+                "Why it takes reasoning: Recovering latent target-campaign exceedance under continuous "
+                "prior shift requires diagnosing field covariance contraction, distinguishing correlated "
+                "probe measurement noise from destructive-test error, and propagating deconvolved campaign "
+                "moments into upper-tail probabilities rather than applying bench-fitted regressions. "
+                "Because Response 1 solved Independent step 2 and Independent step 3 unprompted and "
+                "diverged on Independent step 1 solely through an unpinned structural equivalence, this "
+                "architecture does not meet the Sulfur stumping bar and is routed to REDESIGN."
+            ),
+            "",
+        ])
+
+    lines.extend([
         "## Supplementary Questions",
         "",
         "### schelde_2027_covenant_forecast.json",
@@ -320,7 +385,7 @@ def write_submission():
             f"vs {dc['step3_mean_skew_w_observed']:.3f} observed with {dc['step3_min_dnll_vs_gauss']:.1f} to "
             f"{dc['step3_max_dnll_vs_gauss']:.1f} log-likelihood loss per season)."
         ),
-    ]
+    ])
 
     text = "\n".join(lines) + "\n"
     assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"

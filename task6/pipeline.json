@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "RUNS",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 6,
+ "stage_name": "runs",
  "updated": "2026-12-13",
  "architecture": 18,
  "loops": 0,
@@ -132,9 +132,16 @@
    "portal": "Architecture 17 (KZOP Krakow optical glass, PLN, seed 61701) platform Response 1 (2h 39m, 904 resources, multi-agent specialist architecture) called Gdansk Fluorite (556.16 vs Wroclaw Silica 528.41) due solely to Kiln B/C historical collinearity (corr(T, u_up)=0.98864, 0 flat high runs, 2025 NLL 2.17523 vs 2.16803 -> not_pinned defensible_alternative), while cracking Step 1 Kiln A (4/6, R188), Step 2 ductile-brittle additive jump + skew-normal (5/6, R189), Step 3 CompMax-24h deadband forward survival AR(1) (6/6, R190), and Step 4 common-mode slurry onset (6/6 to 6 decimals, R191). Holistic Audit v6 FAILED score 1 (not_pinned + too easy: 0.63 strict / 0.95 fair >= 0.50).",
    "repair": "design (re-root to architecture 18: retire all 4 cracked single-stream parametric DGP inversions R188-R191 and eliminate cross-group collinearity)",
    "commit": ""
+  },
+  {
+   "date": "2026-12-13",
+   "source": "runs",
+   "portal": "Architecture 18 (Schelde Procesinstallaties NV, Belgium, EUR, seed 61801) platform Response 1 (2h 45m, 213 resources) called all four quarters breaching solely via Step 1 SEM non-identifiability (R199: 1-factor independent-error model observationally equivalent with -0.60..-1.29 better 2D field NLL -> not_pinned defensible_alternative), while cracking Step 2 Weibull+Gamma frailty EB cyclic renewal (4/4 exact, R200) and Step 3 reflected-Gamma idle + K3 GMM numerical convolution MLE (4/4 within 0.35 pp, exact counterfactual 2027-Q4 call, R201). Holistic Audit v6 FAILED score 1 (not_pinned + too easy: 0.60 fair / 1.00 provisional >= 0.50).",
+   "repair": "design (re-root to architecture 19: retire R199-R201 and ensure zero latent-variable non-identifiability)",
+   "commit": ""
   }
  ],
- "resume": "",
+ "resume": "/build task6 from 2 (REDESIGN to Architecture 19)",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -160,17 +167,17 @@
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
  "runs": {
-  "run1": null,
+  "run1": 60.0,
   "run2": null,
-  "average": null,
-  "counterfactual_average": null,
+  "average": 60.0,
+  "counterfactual_average": 100.0,
   "first_wrong_step": {
-   "run1": "",
+   "run1": "Step 1 (defensible_alternative / not_pinned: 3-indicator independent-error 1-factor model with Var(u_Y)=46.72, Cov(u_E,u_U)=0 is 100% observationally equivalent to correlated-sensor deconvolution Cov(e_E,e_U)=57.29, Var(u_Y)=0 and beats golden 2D field NLL by -0.60..-1.29/quarter; R199); meanwhile cracked Step 2 exact (4/4 to 4 digits, R200) and Step 3 reflected-Gamma convolution K3 GMM (within 0.03-0.35 pp, preserves exact 2027-Q4 call counterfactually, R201)",
    "run2": ""
   },
-  "triage": "",
-  "recorded": "",
-  "note": "Architecture 18 READY on 2026-12-13; awaiting platform Response 1 (prior Arch 6-17 runs preserved in history and archived)",
+  "triage": "REDESIGN",
+  "recorded": "2026-12-13",
+  "note": "Arch 18 Response 1 (2h 45m, 213 resources), triage, and Holistic Audit v6 archived under runs/arch18_round1_*; routed REDESIGN to architecture 19",
   "history": [
    {
     "architecture": 6,
@@ -315,6 +322,22 @@
     },
     "triage": "REDESIGN",
     "lesson": "Platform solver (2h 39m, 904 resources) spawns parallel specialist subagents per stream and reverse-engineers every large-N single-stream parametric DGP with sharp discontinuities/signatures (R188 Kiln A 4x variance jump, R189 282-NLL knife-edge ductile-brittle jump, R190 exact CompMax-24h hard deadband wall, R191 84% PC1 common-mode + 97/100 maintenance cutoff). Also exposed Kiln B historical T vs u_up collinearity (0.98864) when 2026 shifted Gdansk to dt=0."
+   },
+   {
+    "architecture": 18,
+    "date": "2026-12-13",
+    "run1": 60.0,
+    "run1_strict": 47.5,
+    "run2": null,
+    "average": 60.0,
+    "counterfactual_average": 100.0,
+    "holistic_v6_run1": 100.0,
+    "first_wrong_step": {
+     "run1": "Step 1 (defensible_alternative / not_pinned SEM observational equivalence, R199); Steps 2 (R200) and 3 (R201) cracked unprompted",
+     "run2": ""
+    },
+    "triage": "REDESIGN",
+    "lesson": "Response 1 (2h 45m, 213 resources) cracked all three classical statistical-deconvolution concepts unprompted: spotted Step 1 2D field covariance contraction (296.98 -> 96.4-106.9) and inverted a 1-factor structural model (exposing exact SEM non-identifiability between Cov(e_E,e_U)=57.29 and Var(u_Y)=46.72, R199), solved Step 2 Weibull+Gamma shared-frailty EB posterior cyclic renewal to 4 digits (R200), and discovered Step 3 reflected-Gamma idle drift + exact 0.1K numerical convolution MLE with K3 GMM (R201). Logged R199-R201."
    }
   ],
   "archived": [
@@ -344,11 +367,16 @@
    "runs/arch16_round1_holistic_v6.md",
    "runs/arch17_round1_run1.md",
    "runs/arch17_round1_triage.md",
-   "runs/arch17_round1_holistic_v6.md"
+   "runs/arch17_round1_holistic_v6.md",
+   "runs/arch18_round1_run1.md",
+   "runs/arch18_round1_triage.md",
+   "runs/arch18_round1_holistic_v6.md"
   ],
   "single_response": true,
-  "files": [],
-  "holistic_v6_run1": null
+  "files": [
+   "runs/arch18_round1_run1.md"
+  ],
+  "holistic_v6_run1": 100.0
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
@@ -1029,6 +1057,51 @@
     "golden.zip": "49ba4c6b3c5ff875807ba496491a739a",
     "submission.md": "7bd430a72661c5ce94486a76a43dc37d"
    }
+  },
+  {
+   "date": "2026-12-13",
+   "mode": "holistic",
+   "architecture": 18,
+   "report": "runs/arch18_round1_holistic_v6.md",
+   "verdict": "failed",
+   "score": 1,
+   "failed_checks": [
+    "decision not robust (not_pinned): Step 1 3-indicator independent-error 1-factor structural model (Var(u_Y)=46.72, Cov(u_E,u_U)=0) is mathematically observationally equivalent to correlated-sensor forward deconvolution (Cov(e_E,e_U)=57.29, Var(u_Y)=0) on both bench (Y,E,U,W) and field (E,U,W), achieves -0.60..-1.29 better 2D field NLL per quarter with 0.00 covariance error, and flips call from 2027-Q4 only to 2027-Q1..Q4",
+    "too easy: Response 1 (2h 45m, 213 resources) cracked Step 2 exact (4/4 to 4 digits, R200) and Step 3 exact reflected-Gamma convolution K3 GMM (within 0.03-0.35 pp, exact counterfactual call, R201), earning 0.60 fair (0.475 narrow-band strict) and 1.00 provisional (both failing the < 0.50 stumping bar)"
+   ],
+   "rubric": {
+    "run1": 0.6,
+    "run1_strict": 0.475,
+    "run1_provisional": 1.0,
+    "run2": null,
+    "mean": 0.6,
+    "stumped": false
+   },
+   "correctness": "passed",
+   "determinism": "not_pinned",
+   "steps": {
+    "independent": 3,
+    "hard": 3,
+    "labels": true,
+    "heaviest_share": 25.0,
+    "largest_item": 15.0
+   },
+   "first_break": {
+    "run1": "Step 1 (defensible_alternative / not_pinned SEM observational equivalence, R199); Steps 2-3 cracked (R200-R201)",
+    "run2": null
+   },
+   "must_fix": [
+    "(blocking) Redesign analytical core beyond R01-R201 so a 200+ resource frontier run misses >= 2 hard independent steps and the call for purely analytical reasons (< 0.50)",
+    "(blocking) Eliminate latent-variable SEM non-identifiability (shared cross-sensor error covariance vs idiosyncratic target error) on any future measurement-error step",
+    "(required, not blocking) Include flexible finite-mixture (K3 GMM) convolution models in valid variant bands on any future deconvolution step"
+   ],
+   "routes": "stump-architect (REDESIGN to Architecture 19)",
+   "md5s": {
+    "prompt.txt": "03b9a8596dce4865dd342659b9647688",
+    "target.zip": "efd1fce97c62b3319f7a619cdd83f8aa",
+    "submission.md": "5379bb17bee0536b1c2a82df3e690137",
+    "run1.md": "baea24be0ae457aabe755c743b713e60"
+   }
   }
  ],
  "prompt_rewritten": false,
@@ -1075,7 +1148,7 @@
   "prompt.txt": "03b9a8596dce4865dd342659b9647688",
   "target.zip": "efd1fce97c62b3319f7a619cdd83f8aa",
   "golden.zip": "49ba4c6b3c5ff875807ba496491a739a",
-  "submission.md": "7bd430a72661c5ce94486a76a43dc37d"
+  "submission.md": "5379bb17bee0536b1c2a82df3e690137"
  },
  "duplicate_check": {
   "date": "2026-12-13",
