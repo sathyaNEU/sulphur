@@ -104,6 +104,6 @@ Isolated Stage 4 `leak-reader` audit (read ONLY `/tmp/leak-ag_task2-v5/`: `promp
 
 ### Prompt refresh verification (2026-12-13)
 
-Isolated `leak-reader` pass on `/tmp/leak-ag_task2-v5-p2/` (`prompt.txt` md5 `808078236b1fe5a7bb8f81ee5280d8e0`, `target.zip` unchanged `941c0afa5c44697bba81aba889638300`): confirmed zero method announcements, zero method hints, zero candidate ranking/giveaways, zero answer leaks, and zero literal-reading conflicts with `Parliamentary_Resolution_2027_Housing_Equalization.pdf`.
+Isolated `leak-reader` pass on `/tmp/leak-ag_task2-v5-p2/` (`prompt.txt` md5 `808078236b1fe5a7bb8f81ee5280d8e0`, `target.zip` unchanged `941c0afa5c44697bba81aba889638300`): confirmed zero method announcements, zero method hints, zero candidate ranking/giveaways, zero answer leaks, and zero literal-reading conflicts with `Parliamentary_Resolution_2027_Housing_Equalization.pdf`. Subsequent tightening to 393 chars (`prompt.txt` md5 `f1c01ea25f326a8a1c9d1f7e9f9b2bab`, removing the second-sentence restatement and archive phrasing) passes `voice-check.py` `29/29 PASS (0/9 signals)` and `leak.py --asof 2026-12-31` check #11 `prompt gate (clean)`.
 
 Verdict: CLEAR

@@ -16,9 +16,9 @@
     "slovenia_2027_equalization_filing.json"
   ],
   "drawn_at": "2026-12-13T09:30:00Z",
-  "ready_at": "2026-12-13T14:02:00Z",
+  "ready_at": "2026-12-13T14:16:00Z",
   "checksums_md5": {
-    "prompt.txt": "808078236b1fe5a7bb8f81ee5280d8e0",
+    "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
     "target.zip": "941c0afa5c44697bba81aba889638300",
     "golden.zip": "0ded8dafb2fb1506d593a26af97d5642",
     "submission.md": "d8983fe2f7ab99d1794e428077be9b12"

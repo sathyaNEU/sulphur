@@ -337,8 +337,8 @@
   },
   "registered": "2026-12-13T10:15:00Z",
   "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "combining",
+    "question form": "what",
+    "second-sentence opener": "what",
     "deliverable set": "json+xlsx"
   }
 }
