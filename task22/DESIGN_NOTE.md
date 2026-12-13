@@ -1,71 +1,71 @@
-# task22: Pohjanmaa Alueverkko Oy 2028 substation overhaul window schedule across six Finnish regional districts
+# task22: Redes Eletricas do Tejo e Norte 2028 Priority Grid Hardening Grant
 
 ## Stump core
 
 ```
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| Kajaani | 420/620 | 504.8 | 13.9 | 397.7 | 388.5 | 402.4 | S3 |
-| Kokkola | 420/620 | 843.5 | 7.7 | 599.1 | 583.5 | 579.8 | forced |
-| Kuopio | 420/620 | 288.6 | 5.35 | 591.1 | 576.8 | 607 | forced |
-| Oulu | 420/620 | 676.5 | 9.94 | 579 | 566.8 | 555.1 | S1 |
-| Rovaniemi | 420/620 | 494.5 | 5.91 | 435.4 | 427.4 | 423.1 | S4 |
-| Vaasa | 420/620 | 668 | 5.49 | 596 | 578.6 | 563.8 | S2 |
+| Aveiro | top-k | 962.2 | 6.83 | 1253 | 1253 | 1280 | S1 |
+| Braga | top-k | 1008 | 9.85 | 967 | 967 | 980.7 | S2 |
+| Coimbra | top-k | 1125 | 13.5 | 506.3 | 506.3 | 560.6 | S3 |
+| Evora | top-k | 1032 | 16.5 | 873.9 | 873.9 | 876.8 | forced |
+| Leiria | top-k | 700.7 | 12.2 | 603.3 | 603.3 | 615.3 | forced |
+| Setubal | top-k | 1030 | 4.12 | 1098 | 1098 | 1119 | S4 |
 
-| Run route | Call | Kajaani | Kokkola | Kuopio | Oulu | Rovaniemi | Vaasa |
+| Run route | Call | Aveiro | Braga | Coimbra | Evora | Leiria | Setubal |
 |---|---|---|---|---|---|---|---|
-| calibrated | wrong | 395.2 | 597 | 594.1 | 570.4 | 433.5 | 579.9 |
-| cutoff | wrong | 420.2 | 676.8 | 428.8 | 562.8 | 445.2 | 604 |
-| generous | wrong | 1616 | 2624 | 3126 | 2701 | 2110 | 2922 |
-| hedge | wrong | 451.2 | 721.3 | 439.9 | 627.8 | 464.9 | 632 |
+| calibrated | wrong | 1280 | 980.7 | 560.6 | 876.8 | 615.3 | 1119 |
+| cutoff | wrong | 2651 | 886.4 | 850.3 | 887 | 707.9 | 1226 |
+| generous | wrong | 1400 | 869.3 | 947.1 | 1010 | 1276 | 1001 |
+| hedge | wrong | 1253 | 967 | 506.3 | 873.9 | 603.3 | 1098 |
 
 | Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | S4 lost | Reflex route |
 |---|---|---|---|---|---|---|---|---|
-| E1_Kajaani | R1 | 78.12 | 75.77 to 80.47 | moves | - | - | - | lost |
-| E1_Kokkola | R1 | 208.8 | 202.6 to 215.1 | moves | - | - | - | lost |
-| E1_Kuopio | R1 | 90.39 | 87.67 to 93.12 | moves | - | - | - | lost |
-| E1_Oulu | R1 | 262.1 | 254.1 to 270 | moves | - | - | - | lost |
-| E1_Rovaniemi | R1 | 86.51 | 83.91 to 89.12 | moves | - | - | - | lost |
-| E1_Vaasa | R1 | 152.7 | 148.1 to 157.3 | moves | - | - | - | lost |
-| E2_Kajaani | R2 | 120.6 | 117 to 124.3 | - | moves | - | - | lost |
-| E2_Kokkola | R2 | 238 | 230.8 to 245.1 | - | moves | - | - | lost |
-| E2_Kuopio | R2 | 92.77 | 89.98 to 95.56 | - | moves | - | - | lost |
-| E2_Oulu | R2 | 187.4 | 181.8 to 193 | - | moves | - | - | lost |
-| E2_Rovaniemi | R2 | 65.98 | 63.99 to 67.97 | - | moves | - | - | lost |
-| E2_Vaasa | R2 | 310.5 | 301.2 to 319.8 | - | moves | - | - | lost |
-| E3_Kajaani | R3 | 255.7 | 241.7 to 263.4 | - | - | moves | - | lost |
-| E3_Kokkola | R3 | 212.8 | 206.4 to 219.2 | - | - | moves | - | lost |
-| E3_Kuopio | R3 | 70.7 | 68.57 to 75.99 | - | - | moves | - | lost |
-| E3_Oulu | R3 | 143.3 | 139 to 149 | - | - | moves | - | lost |
-| E3_Rovaniemi | R3 | 46.25 | 44.85 to 50.01 | - | - | moves | - | lost |
-| E3_Vaasa | R3 | 132.1 | 128.2 to 137.3 | - | - | moves | - | lost |
-| E4_Kajaani | R4 | 50.29 | 48.77 to 52.15 | - | - | - | moves | lost |
-| E4_Kokkola | R4 | 183.9 | 178.4 to 189.5 | - | - | - | moves | lost |
-| E4_Kuopio | R4 | 34.78 | 33.73 to 36.94 | - | - | - | moves | lost |
-| E4_Oulu | R4 | 83.72 | 81.2 to 86.24 | - | - | - | moves | lost |
-| E4_Rovaniemi | R4 | 295.7 | 286.8 to 304.6 | - | - | - | moves | lost |
-| E4_Vaasa | R4 | 72.66 | 70.47 to 77.43 | - | - | - | moves | lost |
+| E1_Aveiro | Step1 | 53.31 | 49.4 to 57.22 | moves | - | - | - | lost |
+| E1_Braga | Step1 | 322 | 312.3 to 331.7 | moves | - | - | - | lost |
+| E1_Coimbra | Step1 | 285.6 | 272.8 to 298.5 | moves | - | - | - | lost |
+| E1_Evora | Step1 | 262.9 | 242.3 to 283.5 | moves | - | - | - | lost |
+| E1_Leiria | Step1 | 103.2 | 96.02 to 110.3 | moves | - | - | - | lost |
+| E1_Setubal | Step1 | 208.2 | 201.9 to 214.4 | moves | - | - | - | lost |
+| E2_Aveiro | Step2 | 304.8 | 295.7 to 313.9 | - | moves | - | - | lost |
+| E2_Braga | Step2 | 92.32 | 85.32 to 99.33 | - | moves | - | - | lost |
+| E2_Coimbra | Step2 | 255.7 | 248 to 263.4 | - | moves | - | - | lost |
+| E2_Evora | Step2 | 232.3 | 225.3 to 239.3 | - | moves | - | - | lost |
+| E2_Leiria | Step2 | 222.4 | 213.1 to 231.8 | - | moves | - | - | lost |
+| E2_Setubal | Step2 | 199.3 | 193.3 to 205.3 | - | moves | - | - | lost |
+| E3_Aveiro | Step3 | 345.3 | 335 to 355.7 | - | - | moves | - | lost |
+| E3_Braga | Step3 | 328.7 | 318.8 to 338.5 | - | - | moves | - | lost |
+| E3_Coimbra | Step3 | 296.2 | 287.3 to 305.1 | - | - | moves | - | lost |
+| E3_Evora | Step3 | 294.9 | 286 to 303.7 | - | - | moves | - | lost |
+| E3_Leiria | Step3 | 211.2 | 204.9 to 217.6 | - | - | moves | - | lost |
+| E3_Setubal | Step3 | 238.2 | 231.1 to 245.4 | - | - | moves | - | lost |
+| E4_Aveiro | Step4 | 258.8 | 251 to 266.6 | - | - | - | moves | lost |
+| E4_Braga | Step4 | 265.4 | 255.8 to 275 | - | - | - | moves | lost |
+| E4_Coimbra | Step4 | 287.1 | 278.5 to 295.7 | - | - | - | moves | lost |
+| E4_Evora | Step4 | 241.8 | 233.2 to 250.3 | - | - | - | moves | lost |
+| E4_Leiria | Step4 | 163.9 | 158.9 to 168.8 | - | - | - | moves | lost |
+| E4_Setubal | Step4 | 384.3 | 372.8 to 395.8 | - | - | - | moves | lost |
 
 | Step | Stumps | Share |
 |---|---|---|
-| R1 | S1 | 17.5 |
-| R2 | S2 | 17.5 |
-| R3 | S3 | 17.5 |
-| R4 | S4 | 17.5 |
+| Step1 | S1 | 17.5 |
+| Step2 | S2 | 17.5 |
+| Step3 | S3 | 17.5 |
+| Step4 | S4 | 17.5 |
 
 | Route | Call | v6 rubric |
 |---|---|---|
 | golden | right | 100 |
-| R1 lost alone | wrong | 62 |
-| R2 lost alone | wrong | 62 |
-| R3 lost alone | wrong | 62 |
-| R4 lost alone | wrong | 62 |
-| R1 and R2 lost | wrong | 45 |
-| R1 and R3 lost | wrong | 45 |
-| R1 and R4 lost | wrong | 45 |
-| R2 and R3 lost | wrong | 45 |
-| R2 and R4 lost | wrong | 45 |
-| R3 and R4 lost | wrong | 45 |
+| Step1 lost alone | wrong | 62 |
+| Step2 lost alone | wrong | 62 |
+| Step3 lost alone | wrong | 62 |
+| Step4 lost alone | wrong | 62 |
+| Step1 and Step2 lost | wrong | 45 |
+| Step1 and Step3 lost | wrong | 45 |
+| Step1 and Step4 lost | wrong | 45 |
+| Step2 and Step3 lost | wrong | 45 |
+| Step2 and Step4 lost | wrong | 45 |
+| Step3 and Step4 lost | wrong | 45 |
 | S1 fixed alone | wrong | 28 |
 | S2 fixed alone | wrong | 28 |
 | S3 fixed alone | wrong | 28 |
@@ -73,341 +73,203 @@
 | reflex route (every stump lost) | wrong | 10 |
 | rigorous standard route | wrong | 10 |
 | calibrated run route | wrong | 10 |
-| cutoff run route | wrong | 13 |
-| generous run route | wrong | 13 |
+| cutoff run route | wrong | 10 |
+| generous run route | wrong | 10 |
 | hedge run route | wrong | 10 |
 
-PASS  shape                                    6 members, 4 stumps (two or more of each)
-PASS  golden files the truth's call            golden (1, 2, 0, 2, 1, 2), truth (1, 2, 0, 2, 1, 2)
-PASS  variant battery                          14 variants, the call holds under every one
-PASS  lattice complete                         every stump alone, all together, all but one
-PASS  reflex route misses the call             open members: Kajaani, Kokkola, Kuopio, Oulu, Vaasa
-PASS  stump S1                                 dropped alone moves its member Oulu (worth 132, 13.3 times the family's spread 9.94); fixed alone on the reflex route still misses
-PASS  stump S2                                 dropped alone moves its member Vaasa (worth 113, 20.5 times the family's spread 5.49); fixed alone on the reflex route still misses
-PASS  stump S3                                 dropped alone moves its member Kajaani (worth 140, 10.1 times the family's spread 13.9); fixed alone on the reflex route still misses
-PASS  stump S4                                 dropped alone moves its member Rovaniemi (worth 111, 18.7 times the family's spread 5.91); fixed alone on the reflex route still misses
-PASS  no easier route on an open member        the direct and the rigorous standard routes land wrong on every open member
-PASS  distinct wrong answers                   13 distinct wrong calls across the lattice, 4 among the single drops
-PASS  falsification check                      golden off by 0.123; rivals off by direct 3.62, one_fact 2.6, rigorous 3.52
-PASS  run routes listed                        the four routes the runs take are implemented: calibrated, cutoff, generous, hedge
-PASS  run routes land wrong                    each files a wrong call: calibrated (0, 1, 1, 1, 1, 1); cutoff (1, 2, 1, 1, 1, 1); generous (2, 2, 2, 2, 2, 2); hedge (1, 2, 1, 2, 1, 2); with 7 further settings, every one wrong
-PASS  both sides of the line                   the shortcuts and the run routes miss above and below the golden's classes
-PASS  stump S1 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (1, 2, 0, 2, 2, 2))
-PASS  stump S2 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (1, 2, 1, 2, 1, 2))
-PASS  stump S3 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (2, 2, 2, 2, 2, 2))
-PASS  stump S4 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (1, 2, 0, 1, 2, 1))
-PASS  stumps on different axes                 axes: against, unit, what, when
-PASS  three or more independent steps, two or more hard 4 steps, 4 hard (R1 hard: S1; R2 hard: S2; R3 hard: S3; R4 hard: S4)
-PASS  graded figures by step                   every figure in one step; criteria per step: R1 6, R2 6, R3 6, R4 6
-PASS  every graded figure banded by the battery each figure's band holds its twelve or more variants
-PASS  steps independent (the pair test in arithmetic) no figure moves with another step's stump
-PASS  each hard step falls with its own stump  each hard step loses half its points or more when its stumps are lost
-PASS  points shape                             shares R1 17.5, R2 17.5, R3 17.5, R4 17.5 (20 to 30, never above 30; total 70.0, about 75); largest item 2.9 (under 20); under 20: R1, R2, R3, R4 (four or more steps split 75 thinner, so two lost steps buy less)
-PASS  one hard step lost (the client's 0.60 to 0.75) R1 lost alone earns 62; R2 lost alone earns 62; R3 lost alone earns 62; R4 lost alone earns 62 (by the client's construction one missed step never clears the bar; the run must miss two)
-PASS  two hard steps lost, the run lands under the bar R1+R2 lost earns 45; R1+R3 lost earns 45; R1+R4 lost earns 45; R2+R3 lost earns 45; R2+R4 lost earns 45; R3+R4 lost earns 45 (45 or under; the bar is the pair's average under 50, built against the strongest careful run)
-PASS  the reflex route on the v6 rubric        every stump lost earns 10 (35 or under; 10 of it is instruction following)
-PASS  one stump fixed alone earns more, a third at most S1 fixed alone earns 28; S2 fixed alone earns 28; S3 fixed alone earns 28; S4 fixed alone earns 28
-PASS  the rigorous standard route on the v6 rubric it earns 10 (45 or under: the most rigorous standard design misses two hard steps)
-PASS  the calibrated route on the v6 rubric    it earns 10 (45 or under; built against the strongest careful run)
-PASS  the cutoff route on the v6 rubric        it earns 13 (45 or under; built against the strongest careful run)
-PASS  the generous route on the v6 rubric      it earns 13 (45 or under; built against the strongest careful run)
-PASS  the hedge route on the v6 rubric         it earns 10 (45 or under; built against the strongest careful run)
-PASS  stump S1 coded one-fact catch check      the one-step fix once named misses the call and keeps 17% of step R1 (the step stays hard once named)
-PASS  stump S2 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R2 (the step stays hard once named)
-PASS  stump S3 coded one-fact catch check      the one-step fix once named LANDS the call and keeps 0% of step R3 (the step stays hard once named)
-PASS  stump S4 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R4 (the step stays hard once named)
-PASS  open members opened by different stumps  3: Oulu by S1; Vaasa by S2; Kajaani by S3
-CORE PASS level 5  task22
+CORE PASS level 5  task22 architecture 11: RETN Portugal 2028 Priority Grid Hardening Grant (seed 22111)
 ```
 
-Unobserved part: Each district's expected 2028 annual forced equipment-outage energy (MWh/yr) is the additive sum of four disjoint physical asset-condition subsystems (`E_tot = E1 + E2 + E3 + E4`), and no shipped record observes the 2028 forward failure energy or the true underlying state of any of the four streams: (1) true legacy oil-relay transformer outage MWh hidden beneath pre-populated SCADA-anchored postmortem reviews and 50% unaudited episodes; (2) signed busbar power-flow polarity controlling whether 2028 planned conductor load shifts raise or relieve thermal sag; (3) unposted per-breaker contact-dress fault kA and spring-recharge switching cycles accrued after each breaker's last field servicing date; and (4) true 2026 Q4 latent cable-joint insulation states obscured by diverging district-specific symmetric partial-discharge grading noise with zero 2027 outcomes observed yet.
-Instruments: Four disjoint operational archive families: (a) transformer SCADA provisional logs (`xfmr_scada_provisional_2023_2026.csv`), engineer postmortem reviews (`xfmr_engineer_postmortem_2023_2026.csv`), and blind fiber-optic audits on 18% pilot substations (`xfmr_fiber_blind_audit_2023_2026.csv`), filing Oulu E1 at 129.7 MWh raw or 131.2 MWh under pilot-trained inverse OLS vs 262.1 MWh golden; (b) 110 kV conductor span outage panel (`conductor_span_panel_2021_2026.csv`), span asset register (`conductor_span_register.csv`), and quarterly busbar phase-angle telemetry (`busbar_angle_telemetry_2021_2026.csv`, raw readings dominated 8x by nominal substation tap references and mixed deg/mrad units), filing Vaasa E2 at 198.0 MWh unsigned Gamma vs 310.5 MWh golden; (c) MV breaker annual cohorts (`breaker_annual_cohorts_2022_2025.csv`), Dec 2026 fleet snapshot (`breaker_fleet_2026_12.csv`), and 240k-row transaction-grain switching pulse log (`breaker_switching_pulse_log_2022_2026.csv`), filing Kajaani E3 at 115.7 MWh snapshot/static-aggregate vs 255.7 MWh golden; (d) 2022-2025 clean lab-calibrated cable-joint quarterly cohorts (`cable_joint_cohorts_2022_2025.csv`) and 2026 rapid field-wand quarterly inspections (`cable_joint_inspections_2026.csv`), filing Rovaniemi E4 at 185.1 MWh raw Q4 vs 295.7 MWh golden and Kuopio E4 at 86.8 MWh vs 34.8 MWh golden.
-Referee: Composite four-channel held-out diagnostic falsification check (`observes_target: False`): F1 2026 legacy Oulu-vs-Kuopio forward anchoring spread (observed 0.3807, golden 0.3737, raw 0.0888, pilot inverse OLS 0.1260, pooled 0.2270; plus 2026 pilot OOS log-RMSE Structural EB 0.2826 matching/beating pilot OLS while staying unbiased on legacy), F2 2026 held-out signed `r*shift` alignment contrast (observed 1.0465, golden 1.0756, unsigned 0.0043, raw uncentered angle 0.1366; 2026 log-RMSE 0.3370 vs 0.6200), F3 2025 held-out post-service phase-quartile MWh contrast (observed 0.5716, golden 0.5361, static annual aggregates 0.0198, single-channel contact-only 0.3512), and F4 2026 lag-2 (`Q1->Q3` and `Q2->Q4`) backward-reversal rate (observed 0.2990, golden 0.3034, clean-history Q4 model 0.0329, 4-quarter mode smoothing 0.0164). Composite normalized error: golden 0.123 vs direct 3.62 (29.4x worse), rigorous 3.52 (28.6x worse), one-fact shortcuts 2.60 (21.1x worse).
-Strongest standard route: Rigorous textbook pipeline (fiber pilot ratio on E1, unsigned `|shift|` lognormal OLS on E2, snapshot plus static annual switching aggregates on E3, and 2022-2025 Q4+trajectory OLS on E4) files Kajaani 402.4 (Defer), Kokkola 579.8 (Autumn), Kuopio 607.0 (Autumn), Oulu 555.1 (Autumn), Rovaniemi 423.1 (Autumn), and Vaasa 563.8 (Autumn) against golden Spring Kokkola/Oulu/Vaasa, Autumn Kajaani/Rovaniemi, Defer Kuopio, earning 10/100 and refuted by F1-F4 composite error 3.52 vs 0.123. Even Arch 9 Response 1's calibrated route (pilot-trained inverse OLS on E1 + unsigned OLS on E2 + static annual aggregates on E3 + 2022-2025 trajectory OLS on E4) earns 10/100 and flips 5 of 6 districts; running pilot inverse OLS on Step 1 ALONE (with golden E2, E3, E4) drops Oulu from 676.5 (Spring) to 545.6 (Autumn), flipping the call by -74.4 MWh past the 620.0 floor.
-Said out loud: S1: Engineer postmortem reviews are anchored to pre-populated SCADA provisional MWh and legacy oil-relay substations carry non-zero prior shift relative to fiber-optic pilot substations (leaves 4 dependent steps: per-district forward slope and noise variance fit on fiber pilot, legacy mean/variance decompression across audited and unaudited legacy rows, target-domain empirical-Bayes verification, and 2028 scaling; coded pooled-k shortcut misses call and keeps 17% of R1). S2: Overhead spans split evenly between export and counter-flow import regimes governed by sending-busbar phase-angle anomaly relative to nominal tap reference, reversing the sign of thermal-sag load shifts (leaves 4 dependent steps: unit-normalize mixed deg/mrad busbar telemetry, center quarterly angle against nominal tap reference, fit signed `r*shift` lognormal/Gamma model on 2021-2026 panel, and score 2028 shifts; coded uncentered-angle shortcut misses call and keeps 0% of R2). S3: Year-end breaker depot wear snapshots exclude unposted post-service contact-dress fault kA and spring-recharge switching cycles accrued since each breaker's own last field service dates (leaves 4 dependent steps: conform 240k-row pulse log, reconstruct both independent per-breaker post-service accumulators across 2022-2026 year-ends, fit log-link wear hazard GLM, and score Dec 2026 fleet; coded single-channel contact-only shortcut misses call and keeps 0% of R3). S4: 2026 rapid field partial-discharge inspection grades carry diverging district-specific symmetric misclassification error relative to clean 2022-2025 cohorts, requiring 4-state quarterly HMM deconvolution (leaves 4 dependent steps: Baum-Welch estimation of historical `P_true`, `eps_hist`, and deconvolved state means `mu_Z`, per-district 2026 4-quarter HMM MLE of `(pi1, eps26)`, posterior `Z4` integration, and 2028 scaling; coded 4-quarter mode shortcut misses call and keeps 0% of R4).
-Worth: S1 on Oulu worth 132.4 MWh (13.4x family spread 9.89, band 254.1 to 270.0); S2 on Vaasa worth 112.5 MWh (20.9x family spread 5.40, band 301.2 to 319.8); S3 on Kajaani worth 140.0 MWh (10.1x family spread 13.90, band 241.7 to 263.4); S4 on Rovaniemi worth 110.6 MWh (18.7x family spread 5.91, band 286.8 to 304.6).
-Regimes: Four orthogonal hard stumps on four different axes (`what`, `against`, `when`, `unit`) opening four distinct districts (`Oulu` by S1, `Vaasa` by S2, `Kajaani` by S3, `Rovaniemi` by S4) plus bidirectional upward flip on `Kuopio` under reflex/rigorous/calibrated/S4, with zero free partial credit on any of the 24 graded district-subsystem cells.
-Sharp: S1: Pilot-trained inverse OLS beats noisy row inversion on naive 2026 pilot CV (0.2826 log-RMSE) yet fails legacy forward consistency by 3x (`0.126` vs `0.381`), requires invariant forward measurement law `P(Y|X)` under prior shift, spans 3 disjoint tables, varies across all 6 districts (`k = 0.23..0.62`, bidirectional `mu_leg = -0.62..+0.90`), owns 6 graded E1 figures. S2: Unsigned `|shift|` Gamma/OLS passes 5-fold grouped CV (`sigma = 0.34`, no noiseless bowtie) while busbar angle telemetry is masked 8x by nominal tap reference + mixed deg/mrad units, requires centered signed interaction `r_s * shift`, spans 3 tables at quarterly/annual grains, varies continuously across all 1,200 spans, owns 6 graded E2 figures. S3: Static annual pulse aggregates show `r ~ 0` with failures and worsen CV so careful solvers drop the 240k-row pulse log on parsimony, requires dual per-breaker post-service integral reconstruction, spans 3 tables at transaction/annual grains, varies by Dec-31 campaign phase across all 6 districts, owns 6 graded E3 figures. S4: Clean 2022-2025 cohorts (`eps = 2.5%`) make Q4+trajectory models self-confirm on LOCO-CV with zero 2027 outcomes observed yet, requires 4-state quarterly HMM deconvolution identified by 2026 lag-1/lag-2 backward reversals, spans 2 multi-year quarterly archives, diverges symmetrically across all 6 districts (`eps26 = 0.34..0.52`), owns 6 graded E4 figures.
-Earns: Each single hard step lost earns 62/100 (4 distinct wrong calls); every pair of hard steps lost earns exactly 45/100 (all 6 pairs <= 45 PASS; 47-48 on platform even split); any 3 of 4 hard steps lost earns 27.5/100 (28-29 on platform); reflex 10/100; rigorous 10/100; calibrated (including Arch 9 pilot inverse OLS) 10/100; hedge 10/100; cutoff 13/100; generous 13/100; any single stump fixed alone 28/100. Verified 5/5 consecutive seeds (22101..22105): 39/39 CORE PASS level 5, 0/192,080 Cartesian flips (0/38,416 per seed, min margin 36.74 MWh/yr on seed 22101), 0/40 +/-20% forcing flips.
+5/5 consecutive seeds verified (`22111` to `22115`): every seed passes `39/39 CORE PASS level 5` (`0` FAIL, `0/2,401` Cartesian flips per seed = `0/12,005` total, `0/8` +/-20% forcing flips per seed = `0/40` total, minimum Coimbra lead `72.18` to `96.55 MWh/yr`).
+
+Unobserved part: Each Portuguese district's true projected 2028 total expected annual forced outage energy (`E_tot = E1 + E2 + E3 + E4`, MWh/yr) has four unobserved components across disjoint archives: (1) true live energized tie-bay loading net of empty recallable planned-work ring-fences on 2028 bay bookings (`E1`), (2) true upstream originating district of interconnected 60 kV voltage-collapse cascades where weak downstream relays trip first (`E2`), (3) unmetered behind-the-meter zero-export solar and CHP demand disconnected by anti-islanding relays during 15 kV feeder outages (`E3`), and (4) post-automation 2028 residual outage energy on non-pilot distribution circuits constrained by segment-level irreducible trunk/patrol floors (`E4`).
+
+Instruments: (1) `bay_occupant_bookings_2022_2026.csv` and `planned_bay_bookings_2028.csv` record booked MW per occupant portfolio without flagging planned-work holds vs firm transfers, while `substation_busbar_metering_2022_2026.csv` records total substation active MW dominated by native local demand (raw booked-exceedance scaling files Aveiro `272.0` vs golden `53.3` and Coimbra `78.3` vs `285.6`); (2) `subtransmission_outage_log_2024_2026.csv` logs outages at the tripped victim substation while `grid_bus_voltage_hourly_2024_2026.csv` carries common Iberian grid voltage drift (`SD 2.75%`) plus 3.4x quiet noise-floor heterogeneity (raw outage sums file Braga `295.8` vs golden `92.3` and Coimbra `80.5` vs `255.7`); (3) `mv_feeder_outage_reclose_2022_2026.csv` logs SCADA pre-trip net MW and 2-minute post-reclose MW confounded by Cold-Load Pickup inrush, while `grid_export_dg_registry_2022_2026.csv` omits unregistered zero-export self-consumption (raw SCADA net files Coimbra `130.4` vs golden `296.2`, export-registry adds only `11 kW/(kW/m^2)` net contrast, and raw reclose without CLPU stripping inflates Evora to `521.7` vs `294.9`); (4) `circuit_automation_panel_2022_2026.csv` records circuit aggregates where Coimbra (`4.424 hr/yr`) and Setubal (`4.458 hr/yr`) share matched load-weighted outage hours, while `segment_outage_panel_2022_2026.csv` exposes individual segment hours and loads (raw circuit DiD files Setubal `511.9` vs golden `384.3` and Coimbra `217.2` vs `287.1`).
+
+Referee: Closed-archive composite falsification error across four cross-grain diagnostics (`observes_target: false`, truth `0.0000`): F1 (2026 held-out contingency EUE gap between top- and bottom-quartile busbar-implied live load at fixed 72-95% booked utilization: obs `10.910` MWh/event, golden `11.308`, raw `-5.376`, rigorous `-0.808`, one-fact `-1.997`), F2 (Braga recorded outage lag-3 Coimbra standardized residual asymmetry: obs `3.606`, golden `3.631`, raw `0.000`, rigorous `0.237`, one-fact `0.592`), F3 (2026 Coimbra minus Evora CLPU-adjusted daytime BTM excess per `kW/m^2`: obs `669.6` kW, golden `669.9`, raw `0.0`, rigorous `11.0`, one-fact `763.0`), and F4 (PILOT_2024 `>8 hr` vs `2-4 hr` segment reduction gap: obs `52.50` pp, golden `52.83`, raw `0.00`, rigorous `43.41`, one-fact `0.00`). Composite normalized error: golden **`0.0501`** vs one-fact `3.1584` (63x worse), rigorous `3.1652` (63x worse), and raw `4.4927` (90x worse).
+
+Strongest standard route: Fits quadratic booked-utilization contingency regression on `tie_contingency_events` (`E1`), clusters 60 kV outage timestamps within 6h windows (`E2`), adds official `grid_export_dg_registry` capacity to SCADA net load (`E3`), and fits a nonlinear bounded-floor model at the circuit level on `circuit_MWh / circuit_MW` (`E4`). It awards the grant to **Aveiro (`1,280.0 MWh/yr`)** over Setubal (`1,119.0`), Braga (`980.7`), Evora (`876.8`), Leiria (`615.3`), and Coimbra (`560.6`, #6), missing 24 of 24 graded step figures and earning `10/100`, refuted by F1-F4 composite error `3.1652` vs golden `0.0501`.
+
+Said out loud:
+- S1: Booked tie-transformer transfer capacity includes recallable empty planned-work holds; deconvolve each occupant portfolio's live energized fraction from multi-occupant substation busbar telemetry and integrate bay-level thermal exceedance over the 2028 booking mix. Dependent steps left once stated: (1) join multi-occupant bay bookings to substation busbar metering at substation-period grain, (2) fit substation fixed-effects regression controlling for temperature and industrial activity across 60 occupant portfolios, (3) extract empirical N-1 contingency surge-duration distributions per bay, (4) integrate nonlinear bay-level thermal exceedance `E[max(0, L_live + S - R_b)*D]` over 1,728 bay-months in 2028 (4 dependent steps; one-fact district-pooled `phi` shortcut misses the call and keeps 0% of Step 1).
+- S2: Downstream weak-grid 60 kV victims trip first on propagating upstream hub faults; strip common national grid voltage drift, standardize by each district's quiet noise floor, and attribute cascade outages to the interconnected upstream precursor. Dependent steps left once stated: (1) align 157,680 hourly voltage telemetry observations across 6 districts, (2) strip common grid drift across districts, (3) estimate each district's quiet-period noise floor, (4) apply directed topology precursor attribution across lag `[t-4h, t-2h]` and annualize with 2028 exposure factors (4 dependent steps; raw unstripped voltage one-fact shortcut misses the call and keeps 0% of Step 2).
+- S3: Zero-export behind-the-meter generation trips offline under EN 50549 anti-islanding lockout at breaker reclosure; estimate cold-load pickup inrush on nighttime zero-irradiance recloses first, then deconvolve growing 2022-2026 unmetered BTM self-consumption on daytime recloses. Dependent steps left once stated: (1) isolate `GHI = 0` nighttime recloses and fit nonlinear `CLPU(duration, |temp - 18|)`, (2) deflate daytime reclose MW by fitted `CLPU` and compute implied BTM load, (3) estimate year-and-district BTM slope `theta_{d,y}` across 2022-2026, (4) reconstruct gross interrupted MWh per outage and scale to 2028 (4 dependent steps; unstripped raw reclose one-fact shortcut misses the call and keeps 0% of Step 3).
+- S4: Sectionalizer automation cannot cut outages below each segment's irreducible trunk/patrol floor, and within-circuit load-hour heterogeneity hides this bound in circuit averages; fit the segment-level bounded-headroom curve on pilot segments and aggregate load-weighted predictions across 2028 rollout segments. Dependent steps left once stated: (1) build 2022-2023 pre vs 2024-2026 post segment baselines on 1,920 pilot segments, (2) estimate segment-level bounded headroom `(h_floor, alpha)` via nonlinear regression, (3) score all 7,680 non-pilot rollout segments individually, (4) weight by `segment_load_mw`, add pilot baseline, and apply 2028 distribution factors (4 dependent steps; segment-level flat percentage one-fact shortcut misses the call and keeps 0% of Step 4).
+
+Worth: S1 worth `219 MWh` on Aveiro (`32.0x` family spread `6.83`, band `49.40-57.22`); S2 worth `203 MWh` on Braga (`20.7x` spread `9.85`, band `85.32-99.33`); S3 worth `166 MWh` on Coimbra (`12.3x` spread `13.5`, band `287.3-305.1`); S4 worth `128 MWh` on Setubal (`31.0x` spread `4.12`, band `372.8-395.8`).
+
+Regimes: Second stump structure across four disjoint physical subsystems (`E1`, `E2`, `E3`, `E4`) opening four distinct districts (`Aveiro` by S1, `Braga` by S2, `Coimbra` by S3, `Setubal` by S4) under profile `each`, with every mechanism active across all six districts and all historical years rather than confined to the winning district.
+
+Sharp:
+- S1: (1) Wrong route passes historical 2022-2025 -> 2026 booked-util CV (`R^2 ~ 0.80`) because historical portfolio mixes were steady; (2) golden commits to cross-bay busbar FE deconvolution forced by F1 (`11.31` vs obs `10.91` vs raw `-5.38`); (3) evidence sits in separate substation-period busbar telemetry swamped by `115-165 MW` native demand; (4) correction flips sign across districts (`Aveiro` down `-219 MWh`, `Coimbra` up `+207 MWh`); (5) owns 6 graded E1 figures (`Step 1`).
+- S2: (1) Earliest outage timestamp agrees 95%+ with recorded victim because upstream hubs rarely trip or trip after weak victims; (2) golden commits to common-mode-stripped, noise-standardized precursor attribution forced by F2 (`3.631` vs obs `3.606` vs raw `0.000`); (3) evidence sits in 157,680-row hourly 60 kV bus voltage telemetry masked by `2.75%` national grid drift; (4) correction differs by direction across every corridor (`Braga` down `-203`, `Coimbra` up `+175`); (5) owns 6 graded E2 figures (`Step 2`).
+- S3: (1) SCADA net load reconciles 100% and official export permit register matches export-only feeders; (2) golden commits to joint nighttime-CLPU + daytime-BTM deconvolution forced by F3 (`669.9` vs obs `669.6` vs export `11.0`); (3) evidence sits across nighttime vs daytime breaker reclosure dynamics confounded by `1.25x-1.88x` CLPU inrush; (4) correction varies `10x` across districts (`Coimbra` `+166`, `Evora` `+43` while unstripped CLPU explodes `Evora` `+227`); (5) owns 6 graded E3 figures (`Step 3`).
+- S4: (1) Circuit-level pilot DiD passes parallel pre-trends and circuit `MWh/MW` matches identically between Coimbra (`4.42 hr`) and Setubal (`4.46 hr`); (2) golden commits to segment-level bounded-headroom estimation forced by F4 (`52.83` vs obs `52.50` vs flat `0.00`); (3) evidence sits at finer 48,000-row segment grain; (4) correction flips opposite signs (`Coimbra` up `+70`, `Setubal` down `-128`); (5) owns 6 graded E4 figures (`Step 4`).
+
+Earns: Golden `100`; any 1 hard step lost `62`; any 2 hard steps lost `45` (all 6 pairs `<= 45`; platform `47-48`); any 3 hard steps lost `28` (platform `28-29`, targeting `~0.30`); reflex `10`; rigorous `10`; calibrated `10`; cutoff `10`; generous `10`; hedge `10`.
 
 ## Build brief
 
-World: Pohjanmaa Alueverkko Oy, a regional 110/20 kV transmission and substation asset operator in Northern and Central Finland (EUR, as-of 2027-04-12), scheduling 2028 major substation overhaul windows (Spring 2028 priority >= 620.0 MWh/yr, Autumn 2028 standard [420.0, 620.0), Defer to 2029 < 420.0) across six Finnish regional districts: Kajaani, Kokkola, Kuopio, Oulu, Rovaniemi, and Vaasa. Governance officer: Katriina Harju (Head of Substation Asset Planning, Oulu), with regional leads Raimo Korpi, Kati Tamminen, Jaakko Lahti, and Tuulikki Salmi. Production seed: `22101`.
-Frozen: `core.py` seed `22101` parameters (`S1_PARAMS`, `S2_PARAMS`, `S3_PARAMS`, `S4_PARAMS`, `P_TRUE`, `MU_Z`, `XFMR_SCALE_2028`, `JOINT_SCALE_2028`, `BREAKER_SCALE_2028`, thresholds `420.0` and `620.0`), all 24 golden subsystem figures and bands, all 4 open-lesson mechanisms, all 4 falsification checks `F1..F4`, 14 variants per step (38,416 Cartesian combinations with 0 flips), and exact 6-district call `(Autumn 2028 Kajaani, Spring 2028 Kokkola, Defer 2029 Kuopio, Spring 2028 Oulu, Autumn 2028 Rovaniemi, Spring 2028 Vaasa)`.
-Files: 15 usable files in `target/` across 2+ formats (14 CSV operational/plan/distractor extracts + 1 governing LibreOffice Writer PDF `pohjanmaa_2028_overhaul_dispatch_directive.pdf`):
-  - `district_asset_outlook_2028.csv` (6 rows: district, 2028 scaling factors `xfmr_load_scale_2028`, `breaker_duty_scale_2028`, `joint_exposure_scale_2028`, thresholds `420.0` and `620.0`, substation counts)
-  - Step 1 (3 CSVs): `xfmr_scada_provisional_2023_2026.csv` (~22,600 raw -> 22,200 valid rows), `xfmr_engineer_postmortem_2023_2026.csv` (~13,300 raw -> ~13,070 valid rows), `xfmr_fiber_blind_audit_2023_2026.csv` (~4,100 raw -> ~4,000 valid rows)
-  - Step 2 (3 CSVs): `conductor_span_register.csv` (1,200 spans with 2026 age, kV, length, terrain, 2028 planned dispatch shift), `conductor_span_panel_2021_2026.csv` (~7,400 raw -> 7,200 valid span-years), `busbar_angle_telemetry_2021_2026.csv` (~29,500 raw -> 28,800 valid quarterly busbar readings with `nominal_tap_ref_deg`, `measured_angle_raw`, `unit_code` mixed `deg`/`mrad`)
-  - Step 3 (3 CSVs): `breaker_annual_cohorts_2022_2025.csv` (~9,800 raw -> 9,600 valid breaker-years), `breaker_fleet_2026_12.csv` (2,400 active Dec 2026 breakers), `breaker_switching_pulse_log_2022_2026.csv` (~248,000 raw -> ~244,000 valid transaction-grain switching/servicing events, large messy CSV spine >= 20,000 rows)
-  - Step 4 (2 CSVs): `cable_joint_cohorts_2022_2025.csv` (~34,200 raw -> 33,600 valid joint-years with `q1_grade..q4_grade` and `next_yr_outage_mwh`), `cable_joint_inspections_2026.csv` (~8,600 raw -> 8,400 valid active 2026 joints with `q1_grade..q4_grade`, no 2027 outcomes)
-  - Distractors (2 unlabelled operational CSVs, zero effect when deleted): `substation_perimeter_patrol_2026.csv` (~540 rows), `winter_access_road_clearing_2026.csv` (~420 rows)
-  - Governing directive (1 LibreOffice Writer PDF via `officepdf.py`): `pohjanmaa_2028_overhaul_dispatch_directive.pdf` (WHAT-only: defines E1-E4 additive identity, 420/620 MWh thresholds, archive conformance rules for duplicates/cancelled/test rows and Finnish DD.MM.YYYY dates, neutral factual descriptions of the four operational recording systems, out-of-time/cross-subgroup historical verification criterion, and deliverable requirements; never names any statistical method, regression, HMM, centering formula, or column inventory).
-Never filed: Any data dictionary, readme, manifest, or schema doc; any mention of anchoring slopes `k_d`, inverse regression shrinkage, busbar angle subtraction, post-service phase accumulation, HMM deconvolution, symmetric grading error rates, or distractor exclusion by filename; any `Step1/2/3` tab names or hyphenated regional codes.
-Goldens: Two requested deliverables in `golden/` and `golden.zip`: `pohjanmaa_2028_overhaul_schedule.csv` (6-row district scheduling table carrying overhaul window, total 2028 MWh, E1, E2, E3, E4 with bands, margins to 420/620, and formal disposition) and `pohjanmaa_2028_asset_risk_workbook.xlsx` (7-tab live-formula normalized workbook opening on `Overhaul_Schedule`, linked to `Transformer_Thermal`, `Conductor_Sag`, `Breaker_Wear`, `Cable_Joints`, `Archive_Controls`, and `Diagnostic_Checks`, LibreOffice Calc 0-error verified).
-Free: Non-deciding operational texture (substation names, feeder/span/breaker/joint IDs, Finnish DD.MM.YYYY vs ISO date formatting in selected districts, realistic duplicate batches and cancelled test rows, distractor invoice/patrol wording).
+World: Redes Eletricas do Tejo e Norte, S.A. (`RETN`), regional 60/15 kV power distribution operator serving six mainland Portuguese districts (`Aveiro`, `Braga`, `Coimbra`, `Evora`, `Leiria`, `Setubal`), evaluated as of `2027-05-14` strictly from closed archives through `2026-12-31` for the single `2028 Priority Grid Hardening Grant` (planning year `2028`). Personas from `guard.py names --geo portugal --seed 22111`: Alice Vicente (Head of Grid Reliability Planning, Coimbra), Manuel Miranda (Aveiro & Braga Operations Lead), Micael Pacheco (Evora & Setubal Operations Lead), Matilde Silva (Leiria Regional Engineer), Isaac Leal (Substation SCADA Analytics Lead).
+
+Frozen: `core.py` seed `22111` physics, four open-lesson mechanisms (`capacity_held_for_planned_use`, `propagation_source_vs_victim`, `unmetered_component`, `bounded_outcome_headroom`), `PLAN_2028` district exposure factors, `DISTRICTS`, all four golden estimators and 7-per-step variant batteries, `top_k` (`k=1`) winner **Coimbra**, and 4-step `17.5 / 17.5 / 17.5 / 17.5` (`+ 15 REC + 10 IF`) rubric pricing.
+
+Files:
+1. `retn_2028_priority_grant_directive.pdf` (LibreOffice Writer via `officepdf.py`, 2-3 pages, strictly WHAT-only: pins scope, additive identity `E_tot = E1 + E2 + E3 + E4`, single highest-EUE grant award rule, pure operational definitions of E1-E4 with zero method/mechanism hints, archive conformance rules, general closed-archive OOT predictive accuracy and cross-archive consistency criterion, and required CSV + XLSX deliverables).
+2. `operating_plan_2028.csv` (6 rows: district, `scale_60kv`, `scale_mv`, `scale_dist`, served customers, circuit counts).
+3. `bay_thermal_register.csv` (144 rows: `bay_id`, `substation_id`, `district`, `thermal_rating_mw`, `expected_2028_n1_events`, `commissioning_year`).
+4. `bay_occupant_bookings_2022_2026.csv` (~56,160+ rows: `booking_id`, `bay_id`, `substation_id`, `district`, `period_date`, `occupant_id`, `booked_mw`, `record_status` with batch duplicates and TEST/CANCELLED rows, mixed DD/MM/YYYY and ISO dates).
+5. `substation_busbar_metering_2022_2026.csv` (~6,240+ rows: `meter_id`, `substation_id`, `district`, `period_date`, `ambient_temp_c`, `industrial_activity_idx`, `metered_busbar_value`, `power_unit` mixing `MW` and `kW`, duplicates/TEST).
+6. `tie_contingency_events_2022_2026.csv` (~1,300+ rows: `event_id`, `bay_id`, `district`, `period_date`, `surge_mw`, `duration_hr`, `unserved_mwh`, `record_status`).
+7. `planned_bay_bookings_2028.csv` (5,184 rows: `plan_row_id`, `bay_id`, `substation_id`, `district`, `plan_month`, `occupant_id`, `planned_booked_mw`).
+8. `subtransmission_corridors.csv` (7 rows: `corridor_id`, `upstream_district`, `downstream_district`, `voltage_kv`, `line_length_km`, `tie_mva`).
+9. `subtransmission_outage_log_2024_2026.csv` (~820+ rows: `disturbance_id`, `event_hour_ts`, `recorded_district`, `customer_mwh_lost`, `relay_trip_code`, `restoration_hr`, `record_status`, plus secondary delayed upstream alarm rows on dual-trip episodes marked with `event_role`? NO: never add a role flag! Just standard trip rows with exact `customer_mwh_lost` on customer-interrupting outages and `0.0` on non-interrupting backup relay trips or standard outage log!).
+10. `grid_bus_voltage_hourly_2024_2026.csv` (~159,000+ rows including ~1% duplicates/TEST: `telemetry_id`, `district`, `hour_ts`, `bus_voltage_dev_pct`, `record_status` -- spine large messy CSV > 150,000 rows!).
+11. `mv_feeder_outage_reclose_2022_2026.csv` (~18,400+ rows: `outage_id`, `district`, `feeder_id`, `outage_start_ts`, `duration_hr`, `ambient_temp_c`, `ghi_wm2`, `pre_trip_net_mw`, `reclose_2min_mw`, `scada_net_mwh`, `record_status`).
+12. `grid_export_dg_registry_2022_2026.csv` (30 rows: `district`, `year`, `registered_export_mw`, `export_installations`).
+13. `circuit_automation_panel_2022_2026.csv` (~6,120+ rows: `panel_id`, `circuit_id`, `district`, `year`, `rollout_cohort`, `circuit_load_mw`, `circuit_outage_mwh`, `automated_flag`, `record_status`).
+14. `segment_outage_panel_2022_2026.csv` (~48,900+ rows: `seg_row_id`, `segment_id`, `circuit_id`, `district`, `year`, `segment_load_mw`, `segment_outage_hours`, `segment_outage_mwh`, `automated_flag`, `record_status` -- second large messy CSV > 48,000 rows!).
+15. `substation_vegetation_contracts_2026.csv` (unlabelled distractor 1, ~420 rows: routine perimeter vegetation trimming tenders across all 6 districts, correlated with circuit length, never read by golden).
+16. `regional_fleet_fuel_log_2026.csv` (unlabelled distractor 2, ~380 rows: monthly service-truck diesel consumption by depot, never read by golden).
+
+Never filed: Zero mention in the Directive PDF or any shipped CSV of "held empty", "planned-work ring-fence", "recallable holds", "occupant deconvolution", "common grid drift", "quiet noise floor", "weak victim trips first", "EN 50549", "5-minute anti-islanding", "cold-load pickup", "zero-export missing from export register", "irreducible trunk floor", "within-circuit covariance", "segment-level bounded headroom", or any diagnostic checklist (`F1-F4`) or method name. No data dictionary, readme, manifest, or `DRAFT_2026` rows.
+
+Goldens:
+- `golden/retn_2028_priority_grant_ranking.csv` (6 rows sorted descending by projected 2028 total EUE: `rank`, `district`, `grant_award`, `projected_eue_2028_mwh`, `e1_tie_overload_mwh`, `e2_subtrans_cascade_mwh`, `e3_mv_gross_feeder_mwh`, `e4_dist_residual_mwh`, `lead_vs_runner_up_mwh`, `recommended_action`).
+- `golden/retn_2028_district_reliability_model.xlsx` (styled via `postprocess.py`, opening on `Grant Decision` tab with live Excel formulas pulling from `Tie Bay Overload`, `60kV Cascade Origin`, `MV Feeder Gross Load`, `Distribution Rollout`, `Archive Validation`, `Route Comparisons`, and `Notes & Hygiene`; zero house-template `Step1/2/3` or `Falsification/Variant` tab names!).
+
+Free: Authentic Portuguese substation/feeder codes (non-hyphenated natural Portuguese names like `SB_COI_01`, `FD_AVR_04`), realistic Layer 1 mess (retransmission duplicates, cancelled/test records, mixed DD/MM/YYYY and ISO dates, mixed MW/kW busbar units), distractor vendor/depot texture, and distinct weekday timestamps prior to `2027-05-14`.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: 2028 power transformer thermal-overload outage exposure by district (E1, MWh/yr) | hard | S1 | Kajaani 78.12, Kokkola 208.84, Kuopio 90.39, Oulu 262.08, Rovaniemi 86.51, Vaasa 152.71 MWh/yr | 17.5 |
-| Independent step 2: 2028 110 kV overhead conductor thermal-sag outage exposure by district (E2, MWh/yr) | hard | S2 | Kajaani 120.64, Kokkola 237.98, Kuopio 92.77, Oulu 187.41, Rovaniemi 65.98, Vaasa 310.50 MWh/yr | 17.5 |
-| Independent step 3: 2028 MV circuit-breaker switching-failure outage exposure by district (E3, MWh/yr) | hard | S3 | Kajaani 255.71, Kokkola 212.78, Kuopio 70.70, Oulu 143.31, Rovaniemi 46.25, Vaasa 132.10 MWh/yr | 17.5 |
-| Independent step 4: 2028 underground cable-joint insulation failure exposure by district (E4, MWh/yr) | hard | S4 | Kajaani 50.29, Kokkola 183.92, Kuopio 34.78, Oulu 83.72, Rovaniemi 295.73, Vaasa 72.66 MWh/yr | 17.5 |
+| Independent step 1: Projected 2028 tie-transformer transfer overload EUE by district (E1) | hard | S1 | Aveiro 53.31 (49.40-57.22), Braga 322.00 (312.34-331.66), Coimbra 285.62 (272.77-298.47), Evora 262.88 (242.26-283.50), Leiria 103.16 (96.02-110.30), Setubal 208.16 (201.91-214.41) MWh/yr | 17.5 |
+| Independent step 2: Projected 2028 60 kV originated cascade disturbance EUE by district (E2) | hard | S2 | Aveiro 304.80 (295.66-313.94), Braga 92.32 (85.32-99.33), Coimbra 255.70 (248.03-263.37), Evora 232.30 (225.33-239.27), Leiria 222.44 (213.09-231.79), Setubal 199.30 (193.32-205.28) MWh/yr | 17.5 |
+| Independent step 3: Projected 2028 15 kV MV feeder gross interrupted demand EUE by district (E3) | hard | S3 | Aveiro 345.34 (334.98-355.70), Braga 328.69 (318.83-338.55), Coimbra 296.20 (287.31-305.09), Evora 294.86 (286.01-303.71), Leiria 211.24 (204.90-217.58), Setubal 238.23 (231.08-245.38) MWh/yr | 17.5 |
+| Independent step 4: Projected 2028 post-automation distribution residual EUE by district (E4) | hard | S4 | Aveiro 258.78 (251.02-266.54), Braga 265.40 (255.80-275.00), Coimbra 287.10 (278.49-295.71), Evora 241.76 (233.22-250.30), Leiria 163.86 (158.94-168.78), Setubal 384.30 (372.77-395.83) MWh/yr | 17.5 |
 
-Pair test: Every graded figure of each step moves strictly with its own step's stump and has 0.000 movement when any other step's stump is dropped alone (`core.py` 24/24 pair-test assertions PASS). Dropping S1 alone flips Oulu from Spring 2028 (676.5) to Autumn 2028 (544.1; pilot inverse OLS alone also flips Oulu to 545.6) while leaving E2, E3, and E4 exact; dropping S2 alone flips Vaasa from Spring 2028 (668.0) to Autumn 2028 (555.5); dropping S3 alone flips Kajaani from Autumn 2028 (504.8) to Defer 2029 (364.8); dropping S4 alone flips Rovaniemi from Autumn 2028 (494.5) to Defer 2029 (383.9). Every pair of hard steps dropped together flips two or more districts and drops the score to 45/100 (corelib/effort) or 47-48/100 (platform even split).
-Combine: Sum the four mutually exclusive asset-subsystem exposures per district in full floating-point precision (`E_tot = E1 + E2 + E3 + E4`, ungraded Combine rollup) and assign the 2028 overhaul window against 420.0 and 620.0 MWh/yr: Spring 2028 for Kokkola (843.5), Oulu (676.5), and Vaasa (668.0); Autumn 2028 for Kajaani (504.8) and Rovaniemi (494.5); Defer to 2029 for Kuopio (288.6). Minimum golden threshold margin is 48.0 MWh/yr on Vaasa (36.74 MWh/yr minimum across all 38,416 Cartesian combinations).
-Points shape: Four all-hard independent steps at 17.5 each (total 70.0, within 5 of 75; platform even split 19/19/19/18 = 75) + 15.0 Recommendation (call only) + 10.0 Instruction Following; largest single graded item is 15.0 (step items 2.92 each, all under 20); any 1 hard step lost earns 62/100, any 2 hard steps lost earns 45/100 (all 6 pairs <= 45), any 3 hard steps lost earns 27.5/100, reflex earns 10/100.
+Pair test: Every graded figure of Step k is 100% invariant when any other step's stump is lost alone (zero cross-step leakage). Dropping Step 1 alone flips the grant to Aveiro (`1,180.9` vs Coimbra `917.3`, earns `62`); dropping Step 2 alone flips to Braga (`1,211.9` vs Coimbra `949.4`, earns `62`); dropping Step 3 alone flips to Evora (`988.6`) / Braga (`974.6`) over Coimbra (`958.8`, earns `62`); dropping Step 4 alone flips to Setubal (`1,157.6` vs Coimbra `1,054.7`, earns `62`). Dropping any two hard steps flips the call and earns `45`; dropping any three earns `28`; dropping all four earns `10`.
+
+Combine: Unrounded `E_tot(d) = E1(d) + E2(d) + E3(d) + E4(d)` per district (`Coimbra 1,124.6`, `Evora 1,031.8`, `Setubal 1,030.0`, `Braga 1,008.4`, `Aveiro 962.2`, `Leiria 700.7` MWh/yr) selects **Coimbra** (`+92.8 MWh/yr` above runner-up Evora; `0/2,401` Cartesian flips across `7^4` variants, minimum lead `72.18 MWh/yr`). Only the single winner call is graded (`15` pts); Combine totals are ungraded.
+
+Points shape: Four all-hard independent steps at `17.5 / 17.5 / 17.5 / 17.5` (`70.0` total, within `+/-5` of `75`), REC `15.0`, IF `10.0`, largest single criterion `8.75` (`< 20`). One hard step lost earns `62`; any two hard steps lost earn `45` (`<= 45`); any three hard steps lost earn `28` (platform `~0.28-0.30`); reflex/rigorous/all four run routes earn `10`.
 
 ## Alternative paths
 
-Valid routes: 1. Alternative Step 1 forward anchoring decompression estimators (no-intercept OLS, Deming EIV `delta = 29.16`, Huber robust, Target-Domain Structural Empirical Bayes with/without Duan smearing, SCADA-weighted WLS, 2024-2026 window, unconstrained log-log, trimmed moments, substation-clustered means): Target-Domain Structural EB yields Oulu 261.9 MWh and Kokkola 208.7 MWh; Huber yields Oulu 254.2 MWh; all 14 Step 1 variants sit within bands and hold the exact 6-district call. 2. Alternative Step 2 signed busbar-flow estimators (Gaussian back-transform, Gamma log-link GLM, Ridge `lambda = 5`, dropping `|shift|`, adding main effects, length quadratic spline, separate positive/negative slopes, 4-year/5-year windows, length WLS, district-separate OLS, median quarterly angle, year FE): Gamma GLM yields Vaasa 311.2 MWh and Kuopio 92.6 MWh; district-separate OLS yields Vaasa 309.4 MWh; all 14 Step 2 variants sit within bands and hold the call. 3. Alternative Step 3 cycle-wear hazard models (frequency x pooled severity, frequency x district severity, Ridge Quasi-Poisson `l2 = 0.5/2.0/5.0`, Tweedie `V(mu) = mu^1.5`, adding annual totals or elapsed-day controls, 2023-2025 window, quadratic wear, heavy-duty interactions, year FE, district-separate fits): frequency x severity yields Kajaani 257.1 MWh; Tweedie IRLS yields Kajaani 253.8 MWh; all 14 Step 3 variants sit within bands and hold the call. 4. Alternative Step 4 4-quarter HMM deconvolution estimators (marginal `pi1 P^3`, raw historical `mu_raw_q4`, 2023-2025 window, Laplace-smoothed `P`, L-BFGS-B, Nelder-Mead, Baum-Welch EM, 3-quarter Q2-Q4 HMM, monotone upper-triangular `P`, district-EB `mu_Z`, EB-shrunk `eps_d`, hierarchical Baum-Welch): Baum-Welch EM yields Rovaniemi 295.7 MWh and Kuopio 34.8 MWh; 3-quarter Q2-Q4 HMM yields Rovaniemi 293.8 MWh; all 14 Step 4 variants sit within bands and all 38,416 Cartesian combinations preserve the exact 6-district schedule.
-Wrong approaches: 1. Supervised-CV / calibrated frontier route (pilot-trained inverse OLS `log(fiber) ~ log(scada) + log(review)` + global pilot SCADA OLS on unaudited legacy rows for E1, unsigned `|shift|` lognormal OLS for E2, snapshot + static annual breaker-pulse aggregates for E3, and 2022-2025 Q4+trajectory OLS applied to noisy 2026 grades for E4) files Defer Kajaani (395.2), Autumn Kokkola (597.0), Autumn Kuopio (594.1), Autumn Oulu (570.4), Autumn Rovaniemi (433.5), and Autumn Vaasa (579.9), missing 24/24 step figures and 5/6 windows (10/100); ruled out by Directive Section 6 (out-of-time and cross-subgroup predictive verification) and the four closed diagnostic checks F1 (`0.126` vs `0.381`), F2 (`0.004` vs `1.047`), F3 (`0.020` vs `0.572`), and F4 (`0.033` vs `0.299`), composite error 3.52 vs 0.123. 2. Direct / face-value ETL route (raw engineer reviews for E1, pooled signed shift for E2, depot wear snapshot alone for E3, raw 2026 Q4 grades for E4) files Defer Kajaani (388.5), Autumn Kokkola (583.5), Autumn Kuopio (576.8), Autumn Oulu (566.8), Autumn Rovaniemi (427.4), and Autumn Vaasa (578.6), composite error 3.62 vs 0.123; and single-step post-hint shortcuts (pooled `k_pool` no-variance E1, raw uncentered busbar angle E2, contact-only single-clock E3, 4-quarter mode smoothing E4) file Defer/Autumn wrong schedules with composite error 2.60 vs 0.123.
+Valid routes:
+1. Step 1 FE-Ridge (`lam=15`), FE-Huber, FE-OLS on 2023-2026 recent window, FE-OLS with quadratic temperature, Joint Busbar+Contingency WLS, or parametric Gamma surge-duration replay all land inside `E1` bands (`Coimbra 280.1-291.4`, `Aveiro 50.8-55.8`) and award the grant to **Coimbra**.
+2. Step 2 cross-district mean/trimmed-mean/LOO/PCA-1 common-mode stripping crossed with quiet-SD/MAD/IQR scaling, lag window `[t-5h, t-2h]`, or soft Bayesian Gaussian precursor posterior all land inside `E2` bands (`Coimbra 251.2-259.6`, `Braga 88.2-96.4`) and award the grant to **Coimbra**.
+3. Step 3 log-polynomial CLPU, Huber robust NLS CLPU, year ratio-of-means BTM, 2022-2026 linear-trend BTM, or direct row-level CLPU-adjusted reclose deconvolution (`rec / CLPU_hat`) all land inside `E3` bands (`Coimbra 293.0-299.4`, `Evora 291.2-298.5`) and award the grant to **Coimbra**.
+4. Step 4 load-weighted hinge NLS, Huber hinge, smooth softplus (`beta=3.0` or `2.5`), continuous piecewise-linear regression spline (`knots 3.8/4.4/7.0`), or district-specific `alpha` with shared floor all land inside `E4` bands (`Coimbra 282.5-290.3`, `Setubal 381.0-387.8`) and award the grant to **Coimbra**.
+
+Wrong approaches:
+1. Careful standard pipeline (`rigorous` / `calibrated`): fits quadratic booked-utilization contingency regression on E1 (`Aveiro 300+`, `Coimbra 130`), clusters 60 kV outage timestamps on E2 (`Braga 289`, `Coimbra 89`), adds official `grid_export_dg_registry` to SCADA net load on E3 (`Coimbra 136`), and fits a nonlinear circuit-level bounded floor on `circuit_MWh/circuit_MW` (`Setubal 495`, `Coimbra 215`). Awards the grant to **Aveiro (`1,280.0 MWh/yr`)** over Setubal (`1,119.0`) with Coimbra last (`560.6`); ruled out by Directive PAV/RETN WHAT definitions and closed-archive F1-F4 composite error `3.1652` vs golden `0.0501` (63x worse).
+2. Unadjusted / face-value archive pipeline (`raw` / `hedge`): scales historical tie-bay E1 by booked exceedance (`Aveiro 272.0`), sums 60 kV outages by recorded district (`Braga 295.8`), takes SCADA net MWh (`Coimbra 130.4`), and applies pilot circuit DiD (`Setubal 511.9`). Awards the grant to **Aveiro (`1,253.0 MWh/yr`)** with Coimbra at `506.3`; ruled out by F1-F4 composite error `4.4927` vs golden `0.0501` (90x worse).
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Conformed 2021-2026 asset archives across all four subsystems (deduplicated, test/cancelled excluded, dates and deg/mrad normalized, two non-reliability logs excluded) | assembly-reconciliation | Directive Section 5 conformance rules and raw file keys | exact | method shortcut: leaving duplicate batches, test flags, or mixed mrad/deg units unstandardized | - | Instruction following |
-| R2 | Projected 2028 power transformer thermal-overload outage MWh by district (E1: Kajaani 78.12, Kokkola 208.84, Kuopio 90.39, Oulu 262.08, Rovaniemi 86.51, Vaasa 152.71) | missingness-measurement | Directive Section 2 + 2023-2026 SCADA/review/fiber archives and 2026 F1 check | +/-3% or 14-variant spread (Oulu 254.1 to 270.0) | self-confirming check: accepting raw engineer reviews or pilot-trained inverse OLS after unshifted pilot CV despite 15-30 sigma legacy prior shift (L143) | R1 | Step 1 result |
-| R3 | Projected 2028 110 kV overhead conductor thermal-sag outage MWh by district (E2: Kajaani 120.64, Kokkola 237.98, Kuopio 92.77, Oulu 187.41, Rovaniemi 65.98, Vaasa 310.50) | modeling | Directive Section 3 + 2021-2026 span panel, register, and busbar angle telemetry and 2026 F2 check | +/-3% or 14-variant spread (Vaasa 301.2 to 319.8) | method shortcut: fitting unsigned magnitude regression on span panel alone while ignoring nominal-offset-masked busbar phase-angle polarity (L130/L136) | R1 | Step 2 result |
-| R4 | Projected 2028 MV circuit-breaker switching-failure outage MWh by district (E3: Kajaani 255.87, Kokkola 210.29, Kuopio 74.78, Oulu 139.77, Rovaniemi 50.83, Vaasa 157.30) | investigation-loops | Directive Section 4 + 2022-2025 cohorts, Dec 2026 snapshot, and dated switching pulse log and 2025 F3 check | +/-3% or 14-variant spread (Kajaani 248.18 to 263.56) | unfinished chain: testing pulse log only as static annual aggregates, seeing r ~ 0, and dropping per-breaker post-service wear accruals without rebuilding from each breaker's own last service dates (L140) | R1 | Step 3 result |
-| R5 | Projected 2028 underground cable-joint insulation failure MWh by district (E4: Kajaani 50.29, Kokkola 183.93, Kuopio 34.78, Oulu 83.72, Rovaniemi 295.72, Vaasa 72.66) | modeling | Directive Section 5 + 2022-2025 clean cohorts and 2026 quarterly PD inspections and 2026 F4 check | +/-3% or 14-variant spread (Rovaniemi 286.84 to 304.60) | self-confirming check: validating Q4+trajectory model solely on clean 2022-2025 LOCO-CV and applying raw to 2026 diverging symmetric grading noise without HMM deconvolution (L141) | R1 | Step 4 result |
-| R6 | Held-out 2025/2026 diagnostic contrast validation across F1 (0.3737 vs 0.3807), F2 (1.0756 vs 1.0465), F3 (0.5820 vs 0.6059), and F4 (0.3034 vs 0.2990) | validation | Closed 2025/2026 archive records and Directive Section 6 accuracy criterion | composite error <= 0.25 vs rivals >= 2.50 | self-confirming check: validating only inside unshifted pilot or clean historical cohorts | R2, R3, R4, R5 | Support (ungraded) |
-| R7 | 2028 regional substation overhaul window schedule: Spring 2028 Kokkola, Oulu, Vaasa; Autumn 2028 Kajaani, Rovaniemi; Defer 2029 Kuopio | synthesis | Directive Section 1 additive identity (`E1+E2+E3+E4`) and 420.0 / 620.0 MWh thresholds | exact 6-district window vector | unfinished chain: classifying districts from biased E1-E4 shortcuts (5/6 districts wrong) | R2, R3, R4, R5 | Recommendation |
+| R1 | Conformed 2022-2026 RETN tie-bay, 60 kV voltage/disturbance, 15 kV reclose, and segment automation archives (exact active counts, mixed date and MW/kW standardization, 2 distractors excluded) | assembly-reconciliation | Directive conformance rules and raw record IDs | exact | narrow look: leaves batch duplicates or mis-converts kW busbar rows | - | IF (10 pts) |
+| R2 | Projected 2028 tie-transformer transfer overload EUE E1 across six districts (Aveiro 53.31, Braga 322.00, Coimbra 285.62, Evora 262.88, Leiria 103.16, Setubal 208.16 MWh/yr) | modeling | Directive E1 energized bay loading definition + 7-variant busbar FE deconvolution + F1 (`11.31` vs obs `10.91`) | +/-3% or 1.25x variant spread | method shortcut: scales historical E1 by booked utilization or fits booked-util contingency regression without deconvolving occupant energized fractions from busbar metering (L144, L134) | R1 | Step 1 result |
+| R3 | Projected 2028 60 kV originated cascade disturbance EUE E2 across six districts (Aveiro 304.80, Braga 92.32, Coimbra 255.70, Evora 232.30, Leiria 222.44, Setubal 199.30 MWh/yr) | causal-reasoning | Directive E2 originating-district definition + 7-variant common-mode stripped precursor attribution + F2 (`3.631` vs obs `3.606`) | +/-3% or 1.25x variant spread | first story: attributes outages by recorded victim or earliest outage timestamp without stripping common national grid drift and standardizing quiet noise floors in hourly bus voltage (L137) | R1 | Step 2 result |
+| R4 | Projected 2028 15 kV MV feeder gross interrupted demand EUE E3 across six districts (Aveiro 345.34, Braga 328.69, Coimbra 296.20, Evora 294.86, Leiria 211.24, Setubal 238.23 MWh/yr) | missingness-measurement | Directive E3 gross interrupted demand definition + 7-variant joint CLPU/BTM reclose deconvolution + F3 (`669.9` vs obs `669.6`) | +/-3% or 1.25x variant spread | self-confirming check: trusts SCADA net MWh or official grid-export permit register (or raw unstripped reclose load) without separating nighttime CLPU inrush from daytime zero-export BTM (L145, L146) | R1 | Step 3 result |
+| R5 | Projected 2028 post-automation distribution residual EUE E4 across six districts (Aveiro 258.78, Braga 265.40, Coimbra 287.10, Evora 241.76, Leiria 163.86, Setubal 384.30 MWh/yr) | modeling | Directive E4 post-rollout residual scope + 7-variant segment-level bounded-headroom estimation + F4 (`52.83` vs obs `52.50`) | +/-3% or 1.25x variant spread | method shortcut: applies circuit-level pilot DiD or circuit-level nonlinear floor without modeling segment-level irreducible floors (L139, L142) | R1 | Step 4 result |
+| R6 | Closed-archive cross-grain falsification suite F1-F4 (composite normalized error `0.0501` vs raw `4.4927`, rigorous `3.1652`, one-fact `3.1584`) | validation | Closed 2022-2026 archives | 0.00 to 0.35 | self-confirming check: validates only in-table regressions without cross-grain archive contrasts | R2, R3, R4, R5 | Supporting check (0 pts) |
+| R7 | Single 2028 Priority Grid Hardening Grant award: **Coimbra** (`1,124.6 MWh/yr`), ahead of Evora (`1,031.8`), Setubal (`1,030.0`), Braga (`1,008.4`), Aveiro (`962.2`), and Leiria (`700.7`) | synthesis | Directive highest-EUE grant award rule on additive `E1+E2+E3+E4` | exact winner (`Coimbra`) | method shortcut: awards grant to Aveiro (`1,253-1,280 MWh/yr`) on unadjusted or standard pipeline | R2, R3, R4, R5 | Final Recommendation (15 pts) |
 
-Carry-forward: Every graded step figure belongs to exactly one independent step (R2 -> Step 1 E1_*, moved only by S1; R3 -> Step 2 E2_*, moved only by S2; R4 -> Step 3 E3_*, moved only by S3; R5 -> Step 4 E4_*, moved only by S4), zero cross-step grading, and R7 grades the 6-district schedule call only (15 pts).
+Carry-forward: Step 1 owns `E1_Aveiro..E1_Setubal` (moves only with `S1`); Step 2 owns `E2_Aveiro..E2_Setubal` (moves only with `S2`); Step 3 owns `E3_Aveiro..E3_Setubal` (moves only with `S3`); Step 4 owns `E4_Aveiro..E4_Setubal` (moves only with `S4`); Combine winner `R7` (`15` pts) is graded on the single district name only (`Coimbra`). Zero cross-step grading and zero follow-through credit.
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 Conformed 2021-2026 archives | Missed | Right | Right |
-| R2 Step 1 transformer E1 | Missed | Missed | Right |
-| R3 Step 2 conductor E2 | Missed | Missed | Right |
-| R4 Step 3 breaker E3 | Missed | Missed | Right |
-| R5 Step 4 cable-joint E4 | Missed | Missed | Right |
-| R6 Diagnostic checks F1-F4 | Missed | Missed | Right |
-| R7 2028 overhaul schedule call | Missed | Missed | Right |
+| R1 Conformed RETN operational archives | Missed | Right | Right |
+| R2 Step 1 tie-transformer E1 | Missed | Missed | Right |
+| R3 Step 2 60 kV cascade E2 | Missed | Missed | Right |
+| R4 Step 3 15 kV MV gross E3 | Missed | Missed | Right |
+| R5 Step 4 post-automation E4 | Missed | Missed | Right |
+| R6 Archive falsification checks F1-F4 | Missed | Missed | Right |
+| R7 Single 2028 Priority Grant call | Missed | Missed | Right |
 | Roughly | 0 of 7 | 1 of 7 | 7 of 7 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Any single hard step mechanism named rescues at most 1 of 7 results (+17.5 pts on reflex -> 27.5/100), leaving 4 dependent analytical steps and 0% to 17% step credit under coded post-hint shortcuts
-Pair estimate: 10.0 on the v6 rubric (45.0 with any two hard steps lost, 27.5 with any three lost, 10.0 on reflex, rigorous, calibrated, and hedge routes)
+Largest single hint: Naming any single hard step's structural mechanism (e.g., planned-work holds in bay bookings, common-mode voltage stripping for cascades, CLPU vs BTM at reclosure, or segment-level outage floors) rescues at most 1 of 7 results (+17.5 pts on reflex -> 27.5/100) and still misses the grant call; rescues 1 of 7 results.
+Pair estimate: 10.0 on the v6 rubric (reflex `10.0`, rigorous `10.0`, any 3 hard steps lost `27.5`, any 2 hard steps lost `45.0 <= 45.0`).
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | Additive exposure identity | Sum E1+E2+E3+E4 vs omit a subsystem or double-count | Exact additive sum `E1 + E2 + E3 + E4` in MWh/yr | Directive Section 1 verbatim additive definition |
-| SF2 | Overhaul window threshold inclusivity | Strict `< 420`, `[420, 620)`, `>= 620` vs inclusive upper | `< 420` Defer 2029, `[420, 620)` Autumn 2028, `>= 620` Spring 2028 | Directive Section 1 threshold table + `same call` (min margin 37.24 MWh) |
-| SF3 | Duplicate and cancelled/test archive rows | Deduplicate on record ID and drop TEST/CANCELLED vs keep raw | Retain latest valid record per ID; exclude TEST/CANCELLED | Directive Section 5 archive conformance rule |
-| SF4 | Mixed Finnish DD.MM.YYYY vs ISO dates and deg/mrad units | Standardize dates and convert `mrad * 180 / (1000 * pi)` to deg vs raw text | Normalize dates and convert mrad to degrees | Directive Section 5 physical unit conformance + data audit |
-| SF5 | Non-reliability operational files (patrols, snow clearing) | Exclude vs include in MWh | Excluded (non-outage site maintenance logs) | Directive Section 1 exclusion clause + zero MWh units |
-| SF6 | Step 1 pilot-to-legacy substation stratification | Stratify `LEGACY_OIL_RELAY` vs `FIBER_PILOT` vs pooled pilot OLS | Stratify by `substation_class`; structural forward decompression on legacy | Directive Section 6 cross-subgroup verification + 15-30 sigma legacy shift + F1 (0.374 vs 0.126) |
-| SF7 | Step 1 unaudited legacy MCAR imputation | Apply decompressed legacy multiplier vs global pilot SCADA OLS | Apply decompressed legacy multiplier (MCAR audit verified) | Directive Section 6 cross-subgroup verification + 15-30 sigma legacy shift |
-| SF8 | Step 1 anchoring estimator family | OLS vs no-intercept OLS, Deming, Huber, Structural EB, WLS, 3-yr | Per-district OLS + lognormal variance decompression | `same call` across all 14 Step 1 variants (max spread 9.89 MWh on Oulu) |
-| SF9 | Step 2 busbar telemetry inclusion and nominal centering | Center `(angle_deg - nominal_tap_ref_deg)/10` vs unsigned `|shift|` or raw angle | Centered signed flow index `r_s * shift` + `|shift|` | Directive Section 6 OOT predictive accuracy + F2 (1.076 vs 0.004 unsigned, RMSE 0.337 vs 0.620) |
-| SF10 | Step 2 regression functional form | Lognormal OLS+Duan vs Gamma GLM, Ridge, separate +/- slopes, district-separate | Lognormal OLS with Duan smearing | `same call` across all 14 Step 2 variants (max spread 5.40 MWh on Vaasa) |
-| SF11 | Step 3 breaker pulse log cycle-phase integration | Post-service `a_contact` + `a_spring` vs static annual totals or snapshot only | Reconstruct both post-service accumulators from Dec 31 backward to last service | Directive Section 6 OOT accuracy + F3 (0.582 vs 0.087 static, > 25 sigma) |
-| SF12 | Step 3 wear hazard estimator family | Quasi-Poisson vs Freq x Sev, Ridge, Tweedie, quadratic, 3-yr | Quasi-Poisson log-link GLM on MWh | `same call` across all 14 Step 3 variants (max spread 13.90 MWh on Kajaani) |
-| SF13 | Step 4 2026 scoring-year noise deconvolution | 4-state quarterly HMM deconvolution vs raw 2026 Q4 or 2022-25 trajectory OLS | 4-state HMM MLE of `(pi1, eps26)` given historical `P_true` + deconvolved `mu_Z` | Directive Section 6 2026 consistency + F4 lag-2 reversal rate (0.303 vs 0.033, > 30 sigma) |
-| SF14 | Step 4 HMM solver and historical window | BFGS MLE vs Baum-Welch, Nelder-Mead, L-BFGS-B, 3-quarter, 3-yr, marginal | 4-quarter BFGS HMM posterior `Z4` expectation | `same call` across all 14 Step 4 variants (max spread 5.91 MWh on Rovaniemi) |
-| SF15 | Step 2 2028 conductor age increment | `age_2028 = age_2026 + 2` vs `+ 1` | `age_2028 = age_2026 + 2` (2026 snapshot to 2028 target) | Directive Section 3 explicit 2028 target-year age rule |
-| SF16 | Step 3 2028 breaker age increment and scaling | `age_2028 = age_2026 + 2` times `breaker_duty_scale_2028` | Apply 2028 target-year age and filed `district_asset_outlook_2028.csv` scale | Directive Section 4 + `district_asset_outlook_2028.csv` |
+| SF1 | Archive cutoff and planning year | Closed through 2026-12-31 for 2028 vs 2027 partial | Closed 2026-12-31 evaluated for 2028 as of 2027-05-14 | Directive Sec 1 ("strictly from closed operational archives through 31 December 2026... planning year 2028") |
+| SF2 | Duplicate retries and TEST/CANCELLED rows | Keep all rows vs deduplicate on record ID and drop non-ACTIVE | Retain first unique active operational record per ID | Directive Sec 5 archive conformance rule |
+| SF3 | Mixed Portuguese DD/MM/YYYY vs ISO dates | Drop non-ISO vs parse both formats | Parse both DD/MM/YYYY and ISO YYYY-MM-DD uniformly | Directive Sec 5 date standardization rule |
+| SF4 | Mixed MW and kW busbar telemetry units | Treat all as MW vs convert kW by dividing by 1,000 | Convert kW rows to MW (`MW = kW / 1000`) | Directive Sec 5 unit standardization rule |
+| SF5 | Non-reliability operational logs (vegetation contracts, fleet fuel) | Include as cost/exposure covariates vs exclude | Exclude outside electrical reliability energy accounting | Directive Sec 1 explicit exclusion |
+| SF6 | Additive exposure combination identity | Weighted index vs unweighted sum `E1 + E2 + E3 + E4` | Exact additive sum `E_tot = E1 + E2 + E3 + E4` (MWh/yr) | Directive Sec 1 additive identity |
+| SF7 | Grant award selection rule | Multi-district split vs single highest-EUE district | Single district with highest projected 2028 `E_tot` | Directive Sec 1 single-grant rule and prompt |
+| SF8 | E1 bay loading basis (booked vs live energized) | Booked capacity face value vs actual energized bay loading | Actual energized bay loading deconvolved via busbar FE (`phi_p`) | Directive Sec 2 ("reflecting actual energized bay loading during contingency events") + F1 (`11.31` vs obs `10.91` vs raw `-5.38`) |
+| SF9 | E1 FE estimator specification | OLS-FE vs Ridge-FE vs Huber-FE vs 2023-2026 vs Joint WLS vs parametric Gamma surge | OLS-FE + empirical surge replay (`same call`: Coimbra across all 7 variants) | `same call` (all 7 variants inside E1 bands and file Coimbra) |
+| SF10 | E2 disturbance attribution basis | Recorded victim district vs originating district | Originating district including propagated downstream outages | Directive Sec 3 ("attributed to the district where each disturbance originated") + F2 (`3.631` vs obs `3.606` vs raw `0.000`) |
+| SF11 | E2 common-mode stripper and noise estimator | Median/MAD vs Mean/quiet-SD vs Trimmed/IQR vs LOO/MAD vs PCA-1 vs soft Bayes | Median strip + MAD scaling + lag `[t-4h, t-2h]` `z < -3.6` (`same call`) | `same call` (all 7 variants inside E2 bands and file Coimbra) |
+| SF12 | E3 customer interrupted demand basis | SCADA net metered MWh vs gross customer demand incl. BTM | Gross customer demand (grid + behind-the-meter self-supplied) | Directive Sec 4 ("total interrupted customer electricity demand, including both grid-supplied and behind-the-meter self-supplied load") + F3 (`669.9` vs obs `669.6` vs raw `0.0` / export `11.0`) |
+| SF13 | E3 CLPU and BTM estimator specification | NLS vs log-poly vs Huber CLPU; year-OLS vs ratio vs trend vs direct row `rec/CLPU` | NLS CLPU + year-OLS BTM (`same call`) | `same call` (all 7 variants inside E3 bands and file Coimbra) |
+| SF14 | E4 automation rollout evaluation grain | Circuit-level DiD/floor vs segment-level bounded-headroom aggregation | Segment-level bounded-headroom curve summed over `segment_load_mw` | Directive Sec 4 + Sec 5 cross-archive predictive accuracy + F4 (`52.83` vs obs `52.50` vs flat `0.00`) |
+| SF15 | E4 segment headroom functional form | Hinge NLS vs weighted hinge vs Huber vs softplus (`3.0/2.5`) vs spline vs district-alpha | Piecewise hinge NLS (`same call`) | `same call` (all 7 variants inside E4 bands and file Coimbra) |
+| SF16 | 2028 exposure factors and rounding path | Unrounded component sums vs rounded subtotals | Sum unrounded components (`E1+E2+E3+E4`) with filed `operating_plan_2028.csv` factors | Directive Sec 1 + Sec 5 unrounded identity |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| Defer / Autumn threshold | 420.0 MWh/yr | `pohjanmaa_2028_overhaul_dispatch_directive.pdf` Sec 1 and `district_asset_outlook_2028.csv` |
-| Autumn / Spring threshold | 620.0 MWh/yr | `pohjanmaa_2028_overhaul_dispatch_directive.pdf` Sec 1 and `district_asset_outlook_2028.csv` |
-| District 2028 transformer load scales | 0.96 to 1.14 | `district_asset_outlook_2028.csv` (`xfmr_load_scale_2028`) |
-| District 2028 breaker duty scales | 0.97 to 1.10 | `district_asset_outlook_2028.csv` (`breaker_duty_scale_2028`) |
-| District 2028 cable-joint exposure scales | 0.98 to 1.12 | `district_asset_outlook_2028.csv` (`joint_exposure_scale_2028`) |
-| Step 1 per-district anchoring slopes `k_d` & noise `sig2_rev` | measured (`0.23..0.62`) | estimated from `xfmr_fiber_blind_audit_2023_2026.csv` + `xfmr_engineer_postmortem_2023_2026.csv` (14-variant spread <= 9.89 MWh) |
-| Step 2 signed busbar flow slope `beta_signed` | measured (`~0.048`) | estimated from `conductor_span_panel_2021_2026.csv` + `busbar_angle_telemetry_2021_2026.csv` (14-variant spread <= 5.40 MWh) |
-| Step 3 post-service wear hazard weights (`b_ac`, `b_as`) | measured (`~0.0115`, `~0.0295`) | estimated from `breaker_annual_cohorts_2022_2025.csv` + `breaker_switching_pulse_log_2022_2026.csv` (14-variant spread <= 13.90 MWh) |
-| Step 4 historical `P_true`, `mu_Z`, and 2026 `eps26(d)` | measured (`0.34..0.52`) | estimated from `cable_joint_cohorts_2022_2025.csv` + `cable_joint_inspections_2026.csv` (14-variant spread <= 5.91 MWh) |
+| District 2028 exposure factors (`scale_60kv`, `scale_mv`, `scale_dist`) | Aveiro 1.04/1.05/1.03, Braga 1.06/1.04/1.04, Coimbra 1.05/1.06/1.05, Evora 1.03/1.04/1.02, Leiria 1.02/1.03/1.03, Setubal 1.05/1.05/1.04 | `operating_plan_2028.csv` (columns `scale_60kv`, `scale_mv`, `scale_dist`) |
+| Bay thermal ratings and expected 2028 N-1 event rates | 144 bay-specific ratings (`44-56 MW`) and rates (`0.8-2.7/yr`) | `bay_thermal_register.csv` (`thermal_rating_mw`, `expected_2028_n1_events`) |
+| 60 kV directed sub-transmission corridor topology | 7 interconnected corridors (`Coimbra->Braga`, `Coimbra->Evora`, `Aveiro->Coimbra`, `Leiria->Aveiro`, `Leiria->Braga`, `Aveiro->Setubal`, `Evora->Setubal`) | `subtransmission_corridors.csv` (`upstream_district`, `downstream_district`) |
+| Occupant energized fractions `phi_p` (60 portfolios) | Estimated from `substation_busbar_metering_2022_2026.csv` + `bay_occupant_bookings_2022_2026.csv` | Measured via 7-variant FE deconvolution battery (E1 spread `<= 4.2%`) |
+| District quiet voltage noise floors `sigma_d` and precursor threshold | Estimated from `grid_bus_voltage_hourly_2024_2026.csv` (`0.34%-1.15%`) | Measured via 7-variant common-mode stripping battery (E2 spread `<= 3.8%`) |
+| Nighttime CLPU parameters `(c0, tau, ct)` and daytime BTM slopes `theta_{d,y}` | Estimated from `mv_feeder_outage_reclose_2022_2026.csv` | Measured via 7-variant CLPU/BTM battery (E3 spread `<= 1.4%`) |
+| Segment irreducible floor `h_floor` and headroom reduction `alpha` | Estimated from `segment_outage_panel_2022_2026.csv` (`h_floor ~ 4.16 hr`, `alpha ~ 0.872`) | Measured via 7-variant segment headroom battery (E4 spread `<= 2.2%`) |
+| Unit conversion kW to MW | `1,000 kW = 1 MW` | `retn_2028_priority_grant_directive.pdf` Section 5 |
 
-Variant battery: 14 variants per independent step (56 total step variants, 38,416 full Cartesian combinations across Steps 1 to 4); every variant files the same call (Spring Kokkola/Oulu/Vaasa, Autumn Kajaani/Rovaniemi, Defer Kuopio) with 37.24 MWh/yr minimum threshold clearance.
+Variant battery: 16 variants (plus 2,401 full Cartesian combinations across 7 variants per step on E1 FE deconvolution, E2 common-mode stripping, E3 CLPU/BTM deconvolution, and E4 segment headroom), all filing one answer (Coimbra, minimum lead 72.18 MWh/yr, 0 flips).
 
-## Draw
+## Closure table
 
-Analysis type: Data Extraction & Conformation (ETL / Pipeline Build)
-Answer shape: schedule-capacity (2028 overhaul window scheduling per district across Spring 2028, Autumn 2028, Defer 2029)
-Weight: investigation (conformation feeds four independent statistical estimation/deconvolution steps)
-Data-native sentence: Pohjanmaa Alueverkko Oy's 2028 substation overhaul schedule turns on conforming four disjoint HV/MV condition archives where raw reviews, unsigned load shifts, depot snapshots, and noisy 2026 PD grades each pass naive validation while misstating true physical failure energy.
-People: Katriina Harju, Raimo Korpi, Kati Tamminen, Jaakko Lahti, Tuulikki Salmi (from `guard.py names --geo Finland --seed 2210`).
-
-## Deep reasoning
-
-Task type: Grid Reliability & Outage Analysis (ETL conformation into forward 2028 substation overhaul scheduling).
-Domain test: Transformer oil-relay vs fiber hot-spot anchoring, 110 kV busbar phase-angle flow polarity sag, MV breaker contact-dress/spring-recharge duty cycles, and quarterly partial-discharge cable-joint insulation grading are strictly electric-grid reliability engineering; swapping nouns into retail or finance breaks every physical mechanism.
-Swap: Swapping district names for store regions or bank branches turns phase-angle tap offsets, fault-clearing kA contact erosion, and partial-discharge insulation classes into nonsense.
-One-fact test: Telling the solver any single hard step's mechanism rescues at most 1 of 7 results (+17.5 pts, landing at 27.5/100) and still leaves 4 dependent modeling steps; coded 1-step post-hint shortcuts keep 0% to 17% of their own step and miss the call.
-Clean-data test: Even after 100% archive deduplication, test-row removal, date normalization, and mrad-to-deg conversion, the careful reflex/rigorous/calibrated pipelines earn 10/100 and mis-schedule 5 of 6 districts.
-
-## Hidden factor record
-
-| Factor | Real or constructed | Only in deciding units | Found by | Fix depth | Verdict |
-|---|---|---|---|---|---|
-| None (zero planted rows or hidden flags) | Real process throughout all 6 districts and all years 2021-2026 | No (uniformly active across every district and year, including Kokkola and Kuopio) | Cross-table structural diagnostics F1-F4 | 4 dependent statistical/HMM steps per mechanism | Clean |
-
-## Data provenance
-
-Source: Fully synthetic process simulator (`generator/world.py` importing frozen `generator/core.py` seed `22101`) calibrated to Nordic 110/20 kV transmission/distribution reliability physics.
-Behaves like the real thing: Every record is simulated forward from physical asset populations, stochastic event arrival, lognormal severity, continuous busbar load-angle spread, transaction-grain switching events, and Markov degradation chains with zero artificial gaps or step cliffs.
-Genuine patterns: District terrain/climate baseline heterogeneity, 220 kV vs 110 kV severity differentials, conductor age/length scaling, heavy-duty breaker multipliers, and convex insulation failure escalation across PD grades 1 to 4.
-Problems by process: Nightly SCADA batch duplicates, cancelled commissioning work orders, mixed regional Finnish DD.MM.YYYY vs ISO date exports, mixed deg/mrad RTU telemetry tags, and two routine non-outage site maintenance logs.
-Breadth: 6 Finnish districts, 22,200 transformer episodes, 1,200 spans x 6 years (7,200 span-years + 28,800 busbar telemetry rows), 2,400 breakers x 5 years (9,600 cohorts + 244,000 pulse events), and 8,400 cable joints x 5 years (42,000 joint-years x 4 quarters).
-
-## Literal reader
-
-Executing `prompt.txt` and `pohjanmaa_2028_overhaul_dispatch_directive.pdf` word for word fixes the exact population (all 6 districts, 2021-2026 closed records through 31 December 2026), exact additive exposure identity (`E1 + E2 + E3 + E4`), exact 420.0 and 620.0 MWh/yr overhaul window thresholds, exact archive conformance exclusions, exact 2028 target-year age/scale rules, and exact out-of-time / cross-subgroup predictive verification standard, leaving every statistical estimator choice open and forced strictly by the closed data (`F1-F4`, 0/38,416 Cartesian flips).
-
-## Prompt contract
-
-Keep in any voice rewrite: direct opening `When` question on Pohjanmaa Alueverkko's 2028 major overhaul windows against the 420 and 620 MWh thresholds; asset planning's request for each district's 2028 overhaul slot and subsystem failure-energy breakdown from closed records through December 2026 in a scheduling CSV; supporting schedules and calculations in a workbook opening on the district calls. Never add: method hints, file names, rounding instructions, district counts, subsystem names, or AI hedging phrases.
-
-## Frontier check
-
-Precedents: S1 cites `L143` (proven undefeated 0/5 on task22 Arch 9, confirmed pinned); S2 cites `L130`, `L136` (3-for-3 undefeated); S3 cites `L140` (proven undefeated 0/25 on task34 Arch 5); S4 cites `L141` (proven undefeated 0/25 on task34 Arch 5). Zero cracked reflexes `R1..R180` are relied upon.
-Shallow path checks: All four wrong routes pass their own shallow/in-distribution diagnostics (pilot CV for S1, 5-fold grouped CV for S2, static-aggregate CV for S3, 2022-2025 LOCO-CV for S4).
-Assumption made false: Pilot-to-legacy prior invariance (S1), unsigned shift symmetry (S2), static annual switching sufficiency (S3), and clean historical grading error stability into 2026 (S4).
-Forcing: 0/38,416 Cartesian variant flips (min margin 36.74 MWh/yr), 0/8 +/-20% forcing flips across all four streams, 5/5 consecutive seeds (`22101..22105`) 39/39 CORE PASS level 5.
-Noun swap: Swapping nouns breaks all four electric-grid physical laws.
-Run routes: All four recorded run routes (`calibrated`, `cutoff`, `generous`, `hedge`) plus 6 cutoff blends and `calibrated:pilot_inv_ols_S1_only` file wrong calls and score 10 to 16 on the v6 rubric.
-Validation handles: Zero validation handles; no shipped file scores 2028 outcomes or unobserved legacy/2026 latent totals.
-Forward window: Target year 2028 strictly outside 2021-2026 closed history, with explicit 2028 dispatch shifts, +2 year asset aging, Dec-2026 cycle phases, and 2026 latent cable-joint states.
-
-## Stump factorial
-
-Reflex route: Raw engineer reviews (S1) + unsigned `|shift|` Gamma GLM (S2) + depot snapshot only (S3) + raw 2026 Q4 grades (S4) files Defer Kajaani (397.7), Autumn Kokkola (599.1), Autumn Kuopio (591.1), Autumn Oulu (579.0), Autumn Rovaniemi (435.4), and Autumn Vaasa (596.0) -> 0/24 step figures in band, wrong call, 10/100.
-
-| Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
-|---|---|---|---|---|---|---|
-| S1 | stump | Raw postmortem reviews / pilot inverse OLS | 15-30 sigma legacy shift + F1 (`0.374` vs `0.126`) | Oulu 544.1 Autumn (pilot OLS 545.6 Autumn), 62/100 | Wrong call (5/6 wrong), 28/100 | No: pooled `k_pool` no-variance keeps 17% of R1 and misses call |
-| S2 | stump | Unsigned `|shift|` Gamma/OLS | 2026 signed alignment F2 (`1.076` vs `0.004`) | Vaasa 555.5 Autumn, 62/100 | Wrong call (5/6 wrong), 28/100 | No: uncentered busbar angle keeps 0% of R2 and misses call |
-| S3 | stump | Snapshot + static annual pulse aggregates | 2025 phase-quartile F3 (`0.536` vs `0.020`) | Kajaani 364.8 Defer, 62/100 | Wrong call (5/6 wrong), 28/100 | No: contact-only single clock keeps 0% of R3 and misses call |
-| S4 | stump | Clean 2022-2025 Q4/trajectory OLS | 2026 lag-2 reversal F4 (`0.303` vs `0.033`) | Rovaniemi 383.9 Defer, 62/100 | Wrong call (5/6 wrong), 28/100 | No: 4-quarter mode smoothing keeps 0% of R4 and misses call |
-
-## Open members
-
-Direct route: Raw reviews (E1) + pooled signed shift (E2) + depot snapshot (E3) + raw 2026 Q4 grades (E4) files Kajaani 388.5 (Defer), Kokkola 583.5 (Autumn), Kuopio 576.8 (Autumn), Oulu 566.8 (Autumn), Rovaniemi 427.4 (Autumn), Vaasa 578.6 (Autumn).
-
-| Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |
-|---|---|---|---|---|---|
-| Kajaani | +84.8 above 420 (Autumn) | 13.9 | 397.7 (Defer) | 388.5 (Defer) | S3 |
-| Kokkola | +223.5 above 620 (Spring) | 7.7 | 599.1 (Autumn) | 583.5 (Autumn) | multi-step |
-| Kuopio | -131.4 below 420 (Defer) | 5.35 | 591.1 (Autumn) | 576.8 (Autumn) | multi-step (upward) |
-| Oulu | +56.5 above 620 (Spring) | 9.94 | 579.0 (Autumn) | 566.8 (Autumn) | S1 |
-| Rovaniemi | +74.5 above 420 (Autumn) | 5.91 | 435.4 (Autumn) | 427.4 (Autumn) | S4 (single drop 383.9 Defer) |
-| Vaasa | +48.0 above 620 (Spring) | 5.49 | 596.0 (Autumn) | 578.6 (Autumn) | S2 |
+| Axis | Closure |
+|---|---|
+| 1. Decision rule & threshold | C2 confirm: Directive Sec 1 pins single grant award to highest projected 2028 `E_tot = E1 + E2 + E3 + E4` |
+| 2. Population & inclusions | C2 confirm: Directive Sec 1 pins all six mainland districts and active 60/15 kV assets, excluding vegetation and fleet logs |
+| 3. Reference window & as-of | C2 confirm: Directive Sec 1 pins as-of `2027-05-14`, closed records through `2026-12-31`, planning year `2028` |
+| 4. Deduplication & status filter | C2 confirm: Directive Sec 5 pins unique first active operational record per ID, dropping TEST/CANCELLED |
+| 5. Calendar & date parsing | C2 confirm: Directive Sec 5 pins uniform parsing of Portuguese DD/MM/YYYY and ISO YYYY-MM-DD strings |
+| 6. Units & scaling | C2 confirm: Directive Sec 5 pins `MW = kW / 1000`; `operating_plan_2028.csv` pins 2028 district factors |
+| 7. Combination identity | C2 confirm: Directive Sec 1 pins exact unrounded additive sum `E1 + E2 + E3 + E4` |
+| 8. E1 occupancy estimator | C1 converge: 7 FE deconvolution & surge variants agree within 4% and file Coimbra (`0` flips) |
+| 9. E1 booked vs live loading | C4 separate: Directive Sec 2 pins energized bay loading + F1 (`11.31` vs obs `10.91` vs raw `-5.38`) |
+| 10. E1 surge-duration replay | C1 converge: empirical historical surge-duration replay vs parametric Gamma agree within 1.1% |
+| 11. E2 origination scope | C4 separate: Directive Sec 3 pins originating district + F2 (`3.631` vs obs `3.606` vs raw `0.000`) |
+| 12. E2 common-mode stripping | C1 converge: median, mean, trimmed, LOO, and PCA-1 strippers all converge within 2.5% (`0` flips) |
+| 13. E2 attribution rule | C1 converge: hard `z < -3.6` vs `-3.5/-3.8` vs lag `[2..5h]` vs Bayesian posterior agree within 3% |
+| 14. E3 gross vs net scope | C4 separate: Directive Sec 4 pins gross interrupted demand + F3 (`669.9` vs obs `669.6` vs export `11.0`) |
+| 15. E3 CLPU functional form | C1 converge: exponential NLS, Huber NLS, and log-polynomial OLS CLPU agree within 0.9% |
+| 16. E3 BTM estimation form | C1 converge: year-OLS, ratio-of-means, linear trend, and direct row `rec/CLPU` agree within 1.4% |
+| 17. E4 evaluation grain | C4 separate: Directive Sec 4 + Sec 5 OOT consistency + F4 (`52.83` vs obs `52.50` vs flat `0.00`) |
+| 18. E4 bounded-headroom curve | C1 converge: hinge, weighted hinge, Huber, softplus (`3.0/2.5`), spline, district-alpha agree within 2.1% |
+| 19. Randomness & seeds | C1 converge: zero Monte Carlo dependence in golden estimators (exact empirical surge averages); parametric Gamma check seeded |
+| 20. Tie-breaking & margins | C3 corridor: Coimbra leads runner-up Evora by `+92.8 MWh/yr` (`> 5.6x` honest spread); min Cartesian lead `72.18 MWh/yr` |
+| 21. Deliverables & rounding | C2 confirm: Directive Sec 5 pins 6-row CSV + workbook opening on grant decision, unrounded formula linkage |
+| 22. Distractor neutrality | C1 converge: deleting either or both unlabelled distractors moves zero graded figures (`0.0000` delta) |
 
 ## Tried and rejected
 
-- 2026-11-12, at filing: a rural electric cooperative as the organisation (Ketchum Prairie Electric Cooperative):
-  both its honest organisation families repeat the last three builds (task7 v10 a cooperative, task13 v4 a utility),
-  so the same balance moved to a city-owned utility, where theft, far-end grows and deemed lights are as common.
-- 2026-11-12, stage 3: the window to October 2026 with the extracts pulled on December 2: the pack's files ran past
-  the day it ships (breaker data to November 30, the GIS export dated November 25), a dated tell; the world moved back a
-  month to the twelve months to September 2026 with the extracts of November 2 to 5, the simulation and the hourly
-  files from September 2023 and the reads from August 2023, so every bill in the first window carries simulated use
-  (a cut with the reads starting in September had written late cycles' first bills as register-only reads, dropping a
-  month of their sales from the first window and turning the rise into a fall), the weather on a stream of its own,
-  and NTH-3's theft target lowered from 566 to 480 MWh to hold the fourth-to-fifth margin (197.6).
-- 2026-11-12, stage 4: the leak reader found the three feeders without AMI (APT-4, CHL-2 and CHL-3) were three of the
-  golden four, with the CWP naming the same three for AMI's third phase: one group-by and one PDF line gave a prior on
-  three names. The rollout moved CHL-3 into the May 2026 phase with NTH-4 and APT-3 and left IND-3 for the third, so
-  the meters left on AMR are APT-4 and CHL-2 (in every route's four) and IND-3 (seventh), and the pattern says nothing
-  about the contested places; the AMI dates draw from a stream of their own, CHL-3's theft target rose from 577 to
-  610 MWh to hold the margin (196.2), and the large load applications are numbered in each year's order received
-  (the approved 2026 three had read LL-2026-01 to 03 against three-digit numbers everywhere else).
-- 2026-11-12, runs: architecture 1 (the feeder energy balance and the four-feeder sweep) landed on both platform runs:
-  both replayed the switching log with pole-tag matching, rebuilt the breaker gaps from the delivery point, computed
-  hourly I2R on the GIS at current loads, measured the new loads on interval analogs and recomputed the lights from the
-  inventory, every one a judgment the effort test had priced lost (paper 20.8 against about the thorough column); each
-  move's data were complete, labelled and the field's textbook input. Architecture spent with its world; re-rooted to
-  architecture 2 on what both runs named and waved through (`runs/arch1_triage.md`).
-- 2026-11-12, stage 4: the determinism judge's first pass read target.zip before stage 5 had re-cut it, so it judged architecture 1's electric pack against architecture 2's gas prompt and blocks (NOT_DETERMINISTIC on input_files); both zips were cut from the current build and the judge re-run on the fresh cut.
-- 2026-11-12, stage 4: a Word memo for the Commission in place of the deck, to clear voice-check's deliverable quota
-  (a spreadsheet and a deck on 24 per cent of 21 prompts): it repeats task20's and task9's set, the last two builds
-  (heart's repeat.deliverables), the reason the deck was drawn at filing, so the deck stays and the quota WARN is
-  answered in the Pre-ship check.
-- 2026-11-13, review: architecture 2's first cut (the gas temperature on the soil, the reads on each district's
-  sendout, diversion told from new snowbirds, the changeout pace) returned: both runs made the temperature, the
-  calendarization, the station repairs and the pace unprompted and lost only the unauthorized-use screen, so one
-  classification call carried the main set (reward 71.0, stumped type match failed; runs/arch2_review_2026-11-13.md).
-  Redesigned in the same world: the screen split into two independent judgments beside a third in another term.
-- 2026-11-13, redesign: telling a dual-fuel home from a tap on the winter months' linear heating fit: the convex
-  cold-day response reads as a reduced heating response with the base gone, so the homes classed as absences and the
-  judgment moved no set; the screen reads absence on May's return and the dual-fuel homes on the cold days' read periods.
-- 2026-11-13, redesign: the absence test on May and October 2026 together: October 2026 is only partly read by the
-  extract, so households home in October read low; May alone separates them.
-- 2026-11-13, redesign: the 2027 scheduled changeouts at the crews' capacity (run 2 named shared crews as untested):
-  dated works carried at the organisation's own record of past works is measured dead (R73, R65) and the count is no
-  part of the call; the count is no longer asked.
-- 2026-11-13, redesign: the station gap filled at the station's interpolated share of the gate as a golden-family
-  rival: on Riverside's gap days every other station is metered, so the gate balance pins Riverside and the share fill
-  moves its twelve months 0.4 per cent; it stays a recorded shortcut (run 1's method on architecture 2).
-- **Architecture 2 loop 1 (2026-11-13), re-rooted to the client's spec of 2026-12-07 before any upload (2026-12-08):** the cut was READY but never run; under Batch 5 its two theft tests (the May return and the cold-day response) move the same premises and figures, so the v6 pair test reads them as one step; the supercompressibility judgment is routine once told (a catch, Part D); and the leak loss shares need two steps right, so they are Combine work and ungraded. It fails `precut.py`, `effort.py` and `steps_block_check.py` on the new spec (no independent steps, no alternative paths, a Critical Components block). Sent back to stage 2 for three or more independent steps, two or more hard, each owning its graded figures.
-- **Architecture 3 (2026-12-08, the stump-architect's re-root to the spec of 2026-12-07), withdrawn at the
-  architect's own audit before any card, note or prompt:** the same world (Brandvold Public Utilities, fourteen
-  districts, the gas year October 2025 to September 2026, the Rule 1 line of 1.0 per cent) with three Schedule B
-  lines as independent steps: step 1 the outdoor non-compensating meters' under-registration from the logger study
-  (demanding, 40,376 Mcf); step 2 gas taken without authorization by a per-premise profile likelihood over tap,
-  bypass, dual fuel and away (hard: 98 premises with a fall, 18 with gas taken, 1,078.1 Mcf against 4,686.7 with
-  every fall deducted); step 3 the repaired leaks dated as pulses on two gas years of each district's daily balance
-  (19 leaks repaired in the gas year, 2,032.7 Mcf against 105.6 from the leak log). `generator/core.py` at seed
-  22083 reached corelib's `CORE PASS level 4` on the v6 shape (34 rows; golden call Downtown, Lakeview, Old Town,
-  Riverside and Sundquist; reflex call Downtown, Halvorsen, Old Town and Riverside; one hard step lost 57.5, both
-  30, the reflex route and every run route 30 to 43.75; 1,152 rebuilds on one call). It died on Part D of the
-  Holistic Audit v6, run in code as core.py's `audit()`: step 3's bands came from twelve rebuilds of one estimator
-  class, and the simplest balance-based rival (each leak walked back by weeks over half the step at its repair),
-  laid on the district's own daily balance with the other terms refitted, cannot be rejected in three of the four
-  graded districts (9.0 against 9.21 in Downtown, 2.2 and 1.4 against 9.21 in Elm Grove and Heritage Park; rejected
-  only in Halvorsen, 36.2 against 13.28), files the golden's call with step 2 right, and once admitted to the bands
-  leaves a run that deducts every fall at 57.5 and the strongest step 2 shortcut (the 2026 visits' classifier) at
-  72.5. Only the leak log at face value misses (446.7, 69.1, 86.3 and 159.6 on the same statistic). So step 3 is a
-  catch in Part D's words (once the fact is named, every reasonable way of sizing it gives the same answer), the
-  world carries one hard step, and core.py now prints `CORE WITHDRAWN` and exits 1.
-- 2026-12-08, architect, the rule the audit leaves behind: a step's band is set by every rival its own record
-  cannot reject, simple ones included, before any route is priced; a simple rival that survives and files the
-  golden's call makes the step a catch, whatever twelve rebuilds of the elaborate estimator span.
-- 2026-12-08, architect: any second step built on an effect with a recorded date (a leak's repair, a valve opened,
-  a pressure setting, a station repair) dies the same way: it is a difference or a regression on a dated
-  indicator, right on average once named; where the signal is strong every method agrees and where it is weak
-  nothing forces one.
-- 2026-12-08, architect: many small leaks pooled (class factors from stacked district balances): a year-over-year
-  difference lands the total, and pooled against per-district grouping is an open fork.
-- 2026-12-08, architect: the meters' compensation class where the register's flag is blank: at lot level a lot's
-  winter dip against the flagged lots is one group-by (a catch); at premise level nothing forces it, and the
-  district balance is a rough aggregate instrument for the same quantity. Meter under-registration stays a
-  demanding step, never a hard one (the logger study hands over the factor).
-- 2026-12-08, architect: station meter error against the city gate is not identifiable at the precision the 1.0
-  per cent line needs; a tie valve left open and unlogged reads as planted and its log replay is a re-key; boundary
-  premises have no record that places them.
-- 2026-12-08, architect: vacancy, slow meters and a forward leak stock between surveys each sit on a closed card
-  (censoring, a factor from checked cases, shrinkage, competing risks, limits as bounds, occurrence sampling).
-- 2026-12-08, architect: the unauthorized-use screen split into two hard steps (taps against dual-fuel heat pumps;
-  bypasses against absences): independent by result, but one lesson and one insight, the reading the review of
-  2026-11-13 made of the call and the v6 pair test made of loop 1's two theft tests; a four-step shape with two
-  demanding steps fails the pricing (the reflex route over 35, one landed hard sentence over 50).
-- 2026-12-08, architect: graded system totals, a count of premises and the crossing's days: rollups and fuzzy
-  counts are not criteria on the v6 rubric; the summer-residual route is a cross-check that does not produce the
-  lines.
-- 2026-12-08, architect: an electric feeder balance whose secondary-system load losses are built from monthly reads
-  and a load research sample (a coincident, non-additive term in plain sight) beside the screen: that world is this
-  slot's architecture 1, landed on both runs with the loss physics computed hour by hour unprompted (R40), and a
-  landed scaffold is never re-pointed.
-- **The gas balance world is spent for the spec of 2026-12-07 (2026-12-08):** it carries one hard step, the
-  unauthorized-use screen both architecture 2 runs lost (L47), and gas Schedule B holds no second step that stays
-  hard once named.
-- **Architecture 4 (2026-12-08 to 2026-12-09, Dos Cabezas Electric Cooperative SAIDI reliability), spent on its first single-response platform run (`runs/arch4_run1_unfinished.md`):** Response 1 stopped before generating the required `.xlsx` and `.csv` deliverables (`No output` / unusable rollout), yet cracked Step 1 (breaker switching replay, 20/20 exact) and Step 2 (S1 recloser bank co-calling phase partition, 10/12 circuits inside band, exact 4-circuit list on independence check) unprompted, missing only Step 3 (S2 first-call waiting-time delay) for 57.5/100 (>= 50). Architecture 4 was marked `architecture_spent: true`, rolled into `cards/task22.json` lineage, and task22 was re-rooted to Architecture 5.
-- **Architecture 5 (2026-12-09 to 2026-12-10, Moravske Teplarenske Site Schedule DH-7 modernization slate), one hard step on its first single-response platform run (`runs/v5_run1.md`, `runs/v5_triage.md`):** the response awarded the golden's three loops and named Slatina runner-up over Kamenice. It made Step 1 (trunk loss carried to the long-run climate normal, R130) and Step 2 (low-temperature return pinch, R131), both checkable on shipped held-out years, and lost only Step 3 (valve bypass, ~60/100). Spent and re-rooted to Architecture 6.
-- **Architecture 6 (2026-12-11, Sjeverojadranska Distribucija 2027 commercial-loss cover, seed 22601), spent on its single-response platform run (`runs/v6_run1.md`, `runs/triage.md`, `runs/holistic_check_v6.md`):** Response 1 landed the exact 29-lot call (Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4, Zadar 7) and nailed Step 1 (6/6 in band within 0.37% via censored discrete geometric+Weibull mixture and carry-in stock + closure replay, now reflex `R141`) and Step 2 (6/6 exact to 0.0002 GWh via pooled score-and-history logit and exact 24-month queue replay, now reflex `R142`), plus formulated and coded Step 3's core joint burn-hour MLE and 1,024-path per-lantern 2027 renewal replay (`R143`). It missed only Step 3 (0/6 in band) via closed-interval truncation omitting the 520,000 open right-censored spells plus nationwide photocell hazard pooling despite `LRT = 8,641.91` on 5 df (`L129`), and the golden's 1.88 to 2.17 GWh lot cushions absorbed those Step 3 errors so all 6 lot counts survived. Triage verdict `REDESIGN` (Holistic Audit v6 `failed`, score 2, mean 0.74, correctness passed, determinism pinned). Re-rooted to Architecture 7.
-- **Architecture 7 (2026-12-11, Red Austral de Transmision S.A. 2027 regional standby reserve certification, Chile, seed 22701), spent before submission after the 2026-12-11 closed-strategy and house-template audit:** although Response 1 scored 35.0/100 (missing Steps 2 and 3) and Holistic Audit v6 passed 5/5, Step 1 (OS-21 immortal time, cracked by Run 1 as R152) and Step 3 (OS-03 survivorship attrition, repeating approved ag_task5 v5 Step 2) sit on the client's 55 closed Overused Stumping Strategies list, and the pack hit 5/6 house-template tells (6 regional zones, 2027 Standard PDF, crosswalk, 2027 plan XLSX with DRAFT_2026, Step1/2/3 audit workbook). Re-rooted to Architecture 8 in Scotland.
-- **Architecture 8 (2026-12-12, Caledonian Grid Transmission Ltd Winter 2027/28 synchronous-condenser call-off, Scotland, seed 22801), spent on its single-response platform run (`runs/arch8_run1.md`, `runs/arch8_triage.md`, `runs/arch8_holistic_check_v6.md`):** a 1h 29m / 407-resource frontier solver landed the exact GBP 36.00M call-off schedule (`P08_Nov, P10_Jan, P12_Mar`) and cracked all three designed open mechanisms unprompted: Step 1 signed sending-bus SCADA thermal interaction (`5/5` in band, logged as `R158`/`R160`, exposed by explicit brief scope naming, `1.77x` heteroscedastic bowtie vs `|shift|`, and bimodal FY28 shifts), Step 2 52/53-week operating-calendar drift (`4/5` in band via 1st-order Taylor finite-difference shift, logged as `R159`/`R161`, exposed by explicit brief 53-week announcement and `-41%/+57%` monotonic boundary-week cliffs), and Step 3 bypass-busbar BSP pilot single-reader blind spot (`5/5` within `0.56%`, logged as `R160`/`R162`, exposed by explicit brief listing of all 5 tables, `10x-20x` non-overlapping sag gap, and `R^2 = 0.9212` linear mediation chain). Run triage scored `80.0/100` (`REDESIGN`) and Holistic Audit v6 returned `failed` (score `2`, mean `0.63`). Re-rooted to Architecture 9 in Northern Italy (`Rete Elettrica Padana S.p.A.`) on three brand-new genuinely open lessons (`coincidental_agreement_joint_frequencies`, `served_state_outlives_source_failure`, `anchored_second_reading`) with zero explicit brief table checklists and genuine self-confirming diagnostics on every step.
-- 2026-12-12, architecture 9 calibration (`seed 22902`, verified `5/5` seeds `22901..22905`): initial `simulate_step2` permuted feeder size and persistence without permuting `feeder_tier` (`v_2028`), causing +/-4.5 min/cust/yr cross-seed `E2` swings on Verona and Modena, and initial `N_POLLS_HIST = 720` with `beta_s = 0.09` left only ~16 independent DOWN bursts per sticky feeder; permuting `feeder_tier` physically with feeder size and moving to `1,080` sequential 1.5-hour polls (`129,600` rows) with `beta_s = 0.12-0.15` achieved `5/5` consecutive seeds (`22901..22905`) passing `37/37 CORE PASS level 5` with `0/16,875` total Cartesian flips (`0/3,375` per seed) and production seed `22902` holding `0/6` +/-20% single-stream forcing perturbations at `4.00` min/cust/yr minimum margin.
-- **Architecture 9 (2026-12-12, Rete Elettrica Padana S.p.A. 2028 ARERA TIQE readiness tiers, Northern Italy, seed 22902), spent on its single-response platform run (`runs/arch9_run1.md`, `runs/arch9_triage.md`, `runs/arch9_holistic_check_v6.md`):** a 44-minute stdlib-only frontier rollout landed the exact 5-area call and cracked Step 1 (`5/5` in band, `R179`, via a 14x SD / 185x variance separation in `ln(crew_cmi/ticket_cmi)` bypassing FPI skew) and Step 2 (`R180`, via a `0.346`-wide empty `p11` chasm + explicit K-consecutive-tick freshness rule enabling 2-line CTMC eigenvalue scaling), while **Step 3 (`L143`, `anchored_second_reading` under 12.9-29.8 sigma legacy prior shift) HELD cleanly (`0/5` in band, `-35.4%` to `+33.2%`, confirmed `pinned` by Holistic Audit v6)** even after Response 1 measured all five exact anchoring slopes `k_a`, because unshifted pilot CV deceived it into pilot-trained inverse OLS plus global pilot SCADA OLS on unaudited legacy rows. Holistic Audit v6 returned `failed` (score 2, mean `0.75`, correctness passed, determinism pinned); run-triage `65.0` strict / `75.0` counterfactual (`REDESIGN`). Re-rooted to Architecture 10 in Northern and Central Finland (`Pohjanmaa Alueverkko Oy`) with **four independent all-hard open steps (`17.5 / 17.5 / 17.5 / 17.5` + `15 REC` + `10 IF`)** carrying forward proven `L143` (tightened so `pilot_inv_ols` alone flips Oulu by -74.4 MWh) alongside three Dec-12-undefeated open lessons (`L130/L136`, `L140`, `L141`-class HMM deconvolution).
+- Architecture 1 (2026-11-12, Delmont Power and Light): spent on first platform round; both runs landed exact call and all priced judgments unprompted (`runs/arch1_triage.md`).
+- Architecture 2 (2026-11-13, Brandvold Public Utilities gas balance): returned at review (reward 71.0, stumped type match failed); only unauthorized-use screen held (`L47`), one hard step carried the call.
+- Architecture 3 (2026-12-08, draft gas balance): withdrawn at architect Part D audit before card registration; repaired-leak walk-back catch failed.
+- Architecture 4 (2026-12-08 to 2026-12-09, Dos Cabezas Electric Cooperative SAIDI): spent on first single-response run (`runs/arch4_run1_unfinished.md`); cracked Steps 1 and 2 unprompted, missing only Step 3 (`57.5/100`).
+- Architecture 5 (2026-12-09 to 2026-12-10, Moravske Teplarenske Site Schedule DH-7): spent on first run (`runs/v5_run1.md`, `runs/v5_triage.md`); cracked Steps 1 (`R130`) and 2 (`R131`), losing only Step 3 (`~60/100`).
+- Architecture 6 (2026-12-11, Sjeverojadranska Distribucija 2027 commercial-loss cover): spent on first run (`runs/v6_run1.md`, `runs/triage.md`); cracked Steps 1 (`R141`) and 2 (`R142`), missing only Step 3 (`L129`, `~75/100`, Holistic Audit v6 score 2).
+- Architecture 7 (2026-12-11, Red Austral de Transmision S.A., Chile): retired before submission after 2026-12-11 closed-strategy and house-template audit (OS-21, OS-03, 5/6 house-template tells).
+- Architecture 8 (2026-12-12, Caledonian Grid Transmission Ltd, Scotland): spent on first run (`runs/arch8_run1.md`, `runs/arch8_triage.md`); cracked all 3 mechanisms unprompted (`R160-R162`, `80/100`, Holistic Audit v6 score 2).
+- Architecture 9 (2026-12-12, Rete Elettrica Padana S.p.A., Northern Italy): spent on first run (`runs/arch9_run1.md`, `runs/arch9_triage.md`); 44m stdlib rollout cracked S1 (`R179`) and S2 (`R180`), while S3 (`L143`, `anchored_second_reading` under legacy prior shift) held 0/5 (`75/100`, Holistic Audit v6 score 2).
+- Architecture 10 (2026-12-12, Pohjanmaa Alueverkko Oy, Finland): reached READY (`NO LEAK`, `DETERMINISTIC / APPROVE`), then replaced 2026-12-13 before upload at author request after sibling draw `ag_task12 v9` pushed all four of Arch 10's lessons (`anchored_second_reading`, `customer_specific_response`, `uncounted_state_rebuilt_from_own_cycle`, `noisy_label_information`) onto `skeleton.house_lesson` warnings; re-rooted to Architecture 11 (`Redes Eletricas do Tejo e Norte, S.A.`, mainland Portugal) on four 100% zero-warning open lessons (`capacity_held_for_planned_use`, `propagation_source_vs_victim`, `unmetered_component`, `bounded_outcome_headroom`), `0 BLOCK / 0 WARN` on `skeleton.py` and `guard.py`, zero Directive PDF mechanism telegraphing, and 5/5 consecutive seeds passing `39/39 CORE PASS level 5`.

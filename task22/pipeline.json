@@ -1,68 +1,43 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "DESIGN",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
-  "updated": "2026-12-12",
+  "stage": 2,
+  "stage_name": "design",
+  "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Schedule 2028 major substation overhaul windows in Spring 2028 for Kokkola (841.02 MWh/yr), Vaasa (693.16), and Oulu (673.00), Autumn 2028 for Kajaani (504.92) and Rovaniemi (499.04), and Defer to 2029 for Kuopio (292.72), rejecting the frontier-trap calibrated route (5/6 districts wrong) and unadjusted archive baseline (4/6 districts wrong)",
-  "chain": "R1 conformed 2021-2026 Finnish transformer, conductor, breaker-pulse, and cable-joint archives (10 pts IF); R2 Step 1 (hard, S1, 17.5): 2028 transformer outage MWh E1 via structural anchoring decompression; R3 Step 2 (hard, S2, 17.5): 2028 110/220 kV conductor sag MWh E2 via centered busbar-polarity signed flow fit; R4 Step 3 (hard, S3, 17.5): 2028 MV breaker outage MWh E3 via transaction-grain post-service cycle-wear rebuild; R5 Step 4 (hard, S4, 17.5): 2028 underground cable-joint outage MWh E4 via 4-state HMM deconvolution of 2026 diverging symmetric grading error; R6 held-out 2025/2026 F1-F4 validation (support); R7 recommendation (15): 2028 overhaul schedule per Finnish district",
-  "architecture": 10,
+  "call": "Direct the single 2028 Priority Grid Hardening Grant to Coimbra (1,124.6 MWh/yr), ahead of Evora (1,031.8), Setubal (1,030.0), Braga (1,008.4), Aveiro (962.2), and Leiria (700.7), rejecting the rigorous standard pipeline (Aveiro 1,280.0 MWh/yr) and unadjusted archive baseline (Aveiro 1,253.0 MWh/yr)",
+  "chain": "R1 conformed 2022-2026 Portuguese RETN reliability archives (10 pts IF); R2 Step 1 (hard, S1, 17.5): 2028 tie-transformer transfer overload E1 via busbar FE occupant deconvolution; R3 Step 2 (hard, S2, 17.5): 2028 60 kV originated cascade E2 via common-mode drift stripping and noise-standardized precursor attribution; R4 Step 3 (hard, S3, 17.5): 2028 15 kV MV gross demand E3 via joint nighttime CLPU and daytime anti-islanding BTM deconvolution; R5 Step 4 (hard, S4, 17.5): 2028 post-automation distribution residual E4 via segment-level bounded-headroom floor estimation; R6 cross-grain falsification checks F1-F4 (support); R7 single grant award Coimbra (15 pts REC)",
+  "architecture": 11,
   "loops": 1,
   "level": 5,
   "precut": {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "exit": 0,
-    "note": "PASS task22: 120 checks, 0 FAIL, 0 WARN (core.py 39/39 CORE PASS level 5 across 5/5 seeds, voice-check.py 30/30 PASS, SF1..SF16 asserted in checks.py)"
+    "note": "PASS task22: 0 FAIL (Arch 11 core.py 39/39 CORE PASS level 5 across 5/5 seeds 22111..22115, voice-check.py 30/30 PASS, skeleton.py & guard.py 0 BLOCK / 0 WARN)"
   },
   "core": {
     "file": "generator/core.py",
-    "architecture": 10,
-    "seed": 22101,
+    "architecture": 11,
+    "seed": 22111,
     "exit": 0,
-    "corelib": "CORE PASS level 5  task22 architecture 10: Pohjanmaa Alueverkko Oy 2028 substation overhaul schedule (seed 22101)",
-    "last_line": "CORE PASS level 5  task22 architecture 10: Pohjanmaa Alueverkko Oy 2028 substation overhaul schedule (seed 22101)",
+    "corelib": "CORE PASS level 5  task22 architecture 11: RETN Portugal 2028 Priority Grid Hardening Grant (seed 22111)",
+    "last_line": "CORE PASS level 5  task22 architecture 11: RETN Portugal 2028 Priority Grid Hardening Grant (seed 22111)",
     "profile": "each",
-    "steps": "4 all-hard independent steps at 17.5 pts each (70.0 total + 15 REC + 10 IF; 19/19/19/18 on platform): R2 S1 transformer E1, R3 S2 conductor E2, R4 S3 breaker E3, R5 S4 cable-joint E4",
-    "earns": "1 hard step lost 62; any 2 hard steps lost 45 (all 6 pairs <= 45; 47-48 platform); any 3 hard steps lost 27.5 (28-29 platform); reflex 10; rigorous 10; calibrated 10 (pilot_inv_ols S1 alone flips Oulu to 542.06 Autumn); hedge 10; cutoff 13; generous 13; 0/38,416 Cartesian flips on cut pack (min margin 37.24 MWh/yr); 0/8 +/-20% forcing flips; 5/5 consecutive seeds (22101..22105) 39/39 CORE PASS level 5"
+    "steps": "4 all-hard independent zero-warning open steps at 17.5 pts each (70.0 + 15 REC + 10 IF; 19/19/19/18 on platform)",
+    "earns": "1 hard step lost 62; any 2 lost 45; any 3 lost 28 (~0.28-0.30 platform); reflex/rigorous/calibrated/cutoff/generous/hedge 10; 0/2,401 Cartesian flips (min Coimbra lead 72.18 MWh/yr); 0/8 +/-20% forcing flips; 5/5 consecutive seeds 22111..22115 CORE PASS level 5"
   },
   "duplicate_check": {
-    "heart": "PASS/WARN (guard.py heart, exit 0, 0 BLOCK, max driver cosine 0.06, 2026-12-12)",
-    "skeleton": "PASS (skeleton.py check, 0 BLOCK, severity none against every card, lineage entry, and client example; decision_form=timing_or_schedule_choice, answer_pattern=naive_choice_wrong_window, lessons=anchored_second_reading + customer_specific_response + uncounted_state_rebuilt_from_own_cycle + noisy_label_information, 0 closed strategies, 0 Fellow-ID reuse)",
-    "registered": "2026-12-12",
-    "surface": "PASS (guard.py surface, exit 0, 0/6 house-template tells, 2026-12-12)"
+    "heart": "PASS (guard.py check/register 0 BLOCK, 0 WARN, max driver 0.05, 2026-12-13)",
+    "skeleton": "PASS (skeleton.py check 0 BLOCK, 0 WARN, severity none; 0 house_lesson, 0 inflight_collision, 0 closed_strategy, 0 own_approved_lesson, 0 house_shell)",
+    "registered": "2026-12-13",
+    "surface": "pending Stage 3 cut"
   },
-  "leak": {
-    "date": "2026-12-12",
-    "verdict": "NO LEAK",
-    "leak_py": "REVIEW (0 LEAK, Sweeps 1/2/5/6/7/8/9/10/11/12/13 clean; container audit PASS: 0 FAIL, 0 WARN)",
-    "reader": "Isolated leak-reader on scratch copy confirmed Q2/Q3/Q4 none and all four subsystems require empirical modeling; cosmetic realism catches (inland LAKE_VALLEY, unique sending_bus_id, review_date <= 2026-12-31, 110/220 kV alignment, correlated/shuffled distractors, weekday timestamps) resolved with zero graded-figure drift",
-    "report": "task22/leak_check_report.md"
-  },
-  "judge": {
-    "date": "2026-12-12",
-    "mode": "determinism",
-    "passes": 2,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "correctness": "correct",
-    "determinism": "pinned",
-    "unpinned_forks": "none",
-    "giveaways": "none",
-    "figures_checked": 118,
-    "manifest_md5": {
-      "prompt.txt": "6d01f54b4ed2f3f583d6cb79eaf31d6e",
-      "target.zip": "7e27556dd0d0210167de02ed14bef7c2",
-      "submission.md": "1145d546a1a067f4f4f3f0157ff31415",
-      "golden.zip": "669baacb78af5466fb1cc3ec91948b5d"
-    },
-    "report": "task22/determinism_check_report_pass2.md",
-    "pass1_report": "task22/determinism_check_report.md"
-  },
+  "leak": null,
+  "judge": null,
   "paper_pair": 10.0,
   "effort": {
     "rubric": "v6",
@@ -75,14 +50,7 @@
     "uncited_losses": 0,
     "largest_hint": "Any single hard step mechanism named rescues at most 1 of 7 results (+17.5 pts on reflex -> 27.5/100)"
   },
-  "containers": {
-    "date": "2026-12-12",
-    "verdict": "PASS: 0 FAIL, 0 WARN",
-    "deliverables": [
-      "golden/pohjanmaa_2028_overhaul_schedule.csv",
-      "golden/pohjanmaa_2028_asset_risk_workbook.xlsx"
-    ]
-  },
+  "containers": null,
   "holistic": [
     {
       "date": "2026-12-12",
@@ -419,7 +387,7 @@
       "note": "architecture 9 spent after single-response platform run (44m, stdlib Python): landed exact 5-area call and cracked S1 (R170, 14x CMI log-ratio handle) and S2 (R171, 0.346 binary p11 chasm + CTMC), while S3 (L142, anchored_second_reading under 12.9-29.8 sigma legacy prior shift) held cleanly 0/5 and was confirmed pinned by Holistic Audit v6 (score 2, 0.75). Re-rooting to architecture 10."
     }
   ],
-  "resume": "Stage 2 DESIGN (architecture 10): core.py 39/39 CORE PASS level 5 (5/5 seeds), precut.py 0 FAIL, voice-check.py 30/30 PASS, card registered 0 BLOCK. Proceeding immediately to Stage 3 BUILD.",
+  "resume": "Stage 2 DESIGN complete (Arch 11): proceeding immediately to Stage 3 BUILD.",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -455,6 +423,13 @@
       "status": "DESIGN",
       "architecture": 10,
       "note": "Re-rooted task22 to Architecture 10 (Pohjanmaa Alueverkko Oy, Northern & Central Finland 2028 substation overhaul scheduling across Kajaani, Kokkola, Kuopio, Oulu, Rovaniemi, Vaasa, seed 22101). Four independent all-hard open steps (17.5/17.5/17.5/17.5 + 15 REC + 10 IF) built on four Dec-12-undefeated open lessons (L143 anchored_second_reading, L130/L136 customer_specific_response, L140 uncounted_state_rebuilt_from_own_cycle, L141-class noisy_label_information HMM deconvolution), 0 closed strategies, 0/6 house-template tells, 5/5 consecutive seeds 39/39 CORE PASS level 5, 0/192,080 Cartesian flips, precut.py 0 FAIL."
+    },
+    {
+      "date": "2026-12-13",
+      "stage": 2,
+      "status": "DESIGN",
+      "architecture": 11,
+      "note": "Re-rooted task22 to Architecture 11 (RETN Portugal 2028 Priority Grid Hardening Grant across Aveiro, Braga, Coimbra, Evora, Leiria, Setubal, seed 22111). Four 100% zero-warning open lessons (capacity_held_for_planned_use, propagation_source_vs_victim, unmetered_component, bounded_outcome_headroom), 0 BLOCK / 0 WARN on skeleton.py and guard.py, 5/5 consecutive seeds 39/39 CORE PASS level 5, 0/12,005 Cartesian flips, precut.py 0 FAIL, voice-check.py 30/30 PASS."
     }
   ]
 }

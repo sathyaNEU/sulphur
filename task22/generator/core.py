@@ -2,1424 +2,1346 @@
 """
 task22/generator/core.py
 ========================
-Architecture 10 core proof for Pohjanmaa Alueverkko Oy (Northern & Central Finland
-110/20 kV substation overhaul window scheduling across 6 regional districts:
-Kajaani, Kokkola, Kuopio, Oulu, Rovaniemi, Vaasa).
+Architecture 11 core proof for task22:
+  Redes Eletricas do Tejo e Norte, S.A. (RETN) -- Mainland Portugal 60/15 kV
+  2028 Priority Grid Hardening Grant selection across six districts:
+  Aveiro, Braga, Coimbra, Evora, Leiria, Setubal (as-of 2027-05-14).
 
-Four independent all-hard open-lesson ETL/analytical steps (17.5 pts each = 70.0 + 15 REC + 10 IF):
-  Step 1 (R1, S1, anchored_second_reading, L143):
-      Power transformer thermal-overload outage exposure (E1, MWh/yr) after structural
-      anchoring decompression across LEGACY_OIL_RELAY vs FIBER_PILOT substations (opens Oulu).
-  Step 2 (R2, S2, customer_specific_response, L130/L136):
-      110 kV overhead conductor thermal-sag outage exposure (E2, MWh/yr) via baseline-centered
-      busbar phase-angle flow polarity interacting with signed 2028 load shifts (opens Vaasa).
-  Step 3 (R3, S3, uncounted_state_rebuilt_from_own_cycle, L140):
-      MV circuit-breaker switching-failure outage exposure (E3, MWh/yr) via transaction-grain
-      post-service contact-dress kA and spring-recharge cycle accrual rebuild (opens Kajaani).
-  Step 4 (R4, S4, noisy_label_information, L141-class):
-      Underground cable-joint insulation failure exposure (E4, MWh/yr) via 4-state HMM
-      deconvolution of 2026 diverging symmetric partial-discharge grading noise (opens Rovaniemi
-      downward and Kuopio upward).
+Decision (rank_n_name_one, corelib call="top_k", k=1):
+  Award the single 2028 Priority Grid Hardening Grant to the district with
+  the highest projected 2028 expected annual forced outage energy:
+      E_tot = E1 + E2 + E3 + E4  (MWh/yr)
 
-Decision rule:
-  E_tot(d) = E1(d) + E2(d) + E3(d) + E4(d) (expected 2028 forced equipment-outage MWh/yr)
-  < 420.0 -> Defer 2029 (0); [420.0, 620.0) -> Autumn 2028 (1); >= 620.0 -> Spring 2028 (2).
+Four independent all-hard steps (17.5 / 17.5 / 17.5 / 17.5 = 70.0 + 15 REC + 10 IF):
+  Step 1 (S1, E1, capacity_held_for_planned_use, opens Aveiro):
+    60/15 kV tie-transformer emergency transfer overload EUE.
+  Step 2 (S2, E2, propagation_source_vs_victim, opens Braga):
+    60 kV sub-transmission disturbance EUE attributed to originating district.
+  Step 3 (S3, E3, unmetered_component, opens Coimbra):
+    15 kV MV feeder gross interrupted customer demand including behind-the-meter
+    zero-export solar/CHP tripped offline by EN 50549 5-minute anti-islanding
+    lockout at breaker reclosure.
+  Step 4 (S4, E4, bounded_outcome_headroom, opens Setubal):
+    15 kV distribution residual forced outage energy after 2028 automated
+    sectionalizer rollout on non-pilot circuits.
 """
-import itertools
 import math
 import os
 import sys
-
 import numpy as np
 from scipy.optimize import minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-STUMPING = os.path.join(REPO, ".claude", "skills", "stumping")
-if STUMPING not in sys.path:
-    sys.path.insert(0, STUMPING)
-
+STUMP_DIR = os.path.join(REPO, ".claude", "skills", "stumping")
+if STUMP_DIR not in sys.path:
+    sys.path.insert(0, STUMP_DIR)
 import corelib  # noqa: E402
 
-SEED = 22101
-DISTRICTS = ["Kajaani", "Kokkola", "Kuopio", "Oulu", "Rovaniemi", "Vaasa"]
-LINES = [420.0, 620.0]
+SEED = 22111
+DISTRICTS = ["Aveiro", "Braga", "Coimbra", "Evora", "Leiria", "Setubal"]
+D_IDX = {d: i for i, d in enumerate(DISTRICTS)}
 
-# ---------------------------------------------------------------------------
-# Shared district operational parameters (filed in district_asset_outlook_2028.csv)
-# ---------------------------------------------------------------------------
-XFMR_SCALE_2028 = {
-    "Kajaani": 1.06, "Kokkola": 1.12, "Kuopio": 0.96,
-    "Oulu": 1.14, "Rovaniemi": 1.04, "Vaasa": 1.09,
-}
-JOINT_SCALE_2028 = {
-    "Kajaani": 1.04, "Kokkola": 1.08, "Kuopio": 0.98,
-    "Oulu": 1.07, "Rovaniemi": 1.12, "Vaasa": 1.05,
-}
-BREAKER_SCALE_2028 = {
-    "Kajaani": 1.10, "Kokkola": 1.08, "Kuopio": 0.97,
-    "Oulu": 1.05, "Rovaniemi": 1.02, "Vaasa": 1.06,
+PLAN_2028 = {
+    "Aveiro":  {"scale_60kv": 1.04, "scale_mv": 1.05, "scale_dist": 1.03},
+    "Braga":   {"scale_60kv": 1.06, "scale_mv": 1.04, "scale_dist": 1.04},
+    "Coimbra": {"scale_60kv": 1.05, "scale_mv": 1.06, "scale_dist": 1.05},
+    "Evora":   {"scale_60kv": 1.03, "scale_mv": 1.04, "scale_dist": 1.02},
+    "Leiria":  {"scale_60kv": 1.02, "scale_mv": 1.03, "scale_dist": 1.03},
+    "Setubal": {"scale_60kv": 1.05, "scale_mv": 1.05, "scale_dist": 1.04},
 }
 
-# ===========================================================================
-# STEP 1 (E1): Power Transformer Thermal-Overload Outage Anchoring Decompression
-# ===========================================================================
-S1_PARAMS = {
-    "Kajaani":   {"n_ev": 3600, "base_mwh": 0.095, "k": 0.30, "mu_leg": -0.38, "sig_leg": 0.38},
-    "Kokkola":   {"n_ev": 3800, "base_mwh": 0.105, "k": 0.34, "mu_leg":  0.58, "sig_leg": 0.42},
-    "Kuopio":    {"n_ev": 3500, "base_mwh": 0.155, "k": 0.27, "mu_leg": -0.62, "sig_leg": 0.38},
-    "Oulu":      {"n_ev": 4000, "base_mwh": 0.088, "k": 0.23, "mu_leg":  0.90, "sig_leg": 0.44},
-    "Rovaniemi": {"n_ev": 3550, "base_mwh": 0.052, "k": 0.56, "mu_leg":  0.52, "sig_leg": 0.40},
-    "Vaasa":     {"n_ev": 3750, "base_mwh": 0.098, "k": 0.62, "mu_leg":  0.34, "sig_leg": 0.39},
-}
-S1_SIG_PIL = 0.42
-S1_SIG_REV = 0.135
-S1_SIG_FIBER = 0.025
 
+# =============================================================================
+# STEP 1 (E1): capacity_held_for_planned_use
+# =============================================================================
 
-def simulate_step1(seed):
+def simulate_s1(seed):
     rng = np.random.default_rng(seed + 101)
-    data = {}
-    truth = {}
-    for d in DISTRICTS:
-        p = S1_PARAMS[d]
-        n = p["n_ev"]
-        years = rng.integers(2023, 2027, size=n)
-        is_pilot = rng.random(n) < 0.18
-        sub_idx = np.where(
-            is_pilot,
-            rng.integers(1, 5, size=n),
-            rng.integers(5, 25, size=n),
-        )
-        scada = p["base_mwh"] * np.exp(rng.normal(0.0, 0.34, size=n))
-        delta_pil = rng.normal(0.0, S1_SIG_PIL, size=n)
-        delta_leg = rng.normal(p["mu_leg"], p["sig_leg"], size=n)
-        delta = np.where(is_pilot, delta_pil, delta_leg)
-        true_mwh = scada * np.exp(delta)
-        audited = np.where(is_pilot, True, rng.random(n) < 0.50)
-        y_rev = p["k"] * delta + rng.normal(0.0, S1_SIG_REV, size=n)
-        rev_mwh = np.where(audited, scada * np.exp(y_rev), np.nan)
-        fiber_mwh = np.where(is_pilot, true_mwh * np.exp(rng.normal(0.0, S1_SIG_FIBER, size=n)), np.nan)
+    n_dist = len(DISTRICTS)
+    n_sub_per_d = 8
+    n_bay_per_sub = 3
+    n_bays_d = n_sub_per_d * n_bay_per_sub  # 24 bays / district -> 144 bays
+    n_occ_per_d = 10                        # 10 occupant portfolios / district -> 60 portfolios
+    n_weeks = 130                           # bi-weekly periods across 5 years (2022-2026)
 
-        data[d] = {
-            "year": years, "is_pilot": is_pilot, "sub_idx": sub_idx,
-            "scada": scada, "true_mwh": true_mwh, "audited": audited,
-            "rev_mwh": rev_mwh, "fiber_mwh": fiber_mwh,
-        }
-        truth[d] = float(np.sum(true_mwh) / 4.0 * XFMR_SCALE_2028[d])
-    return data, truth
+    phi_base = np.array([0.11, 0.15, 0.19, 0.23, 0.46, 0.55, 0.83, 0.88, 0.92, 0.96])
+    phi_true = np.zeros((n_dist, n_occ_per_d))
+    for di in range(n_dist):
+        phi_true[di] = np.clip(phi_base + rng.normal(0.0, 0.012, n_occ_per_d), 0.08, 0.98)
 
+    rating = np.zeros((n_dist, n_bays_d))
+    lam_bay = np.zeros((n_dist, n_bays_d))
+    base_lam = {"Aveiro": 1.65, "Braga": 2.38, "Coimbra": 1.00, "Evora": 2.02, "Leiria": 1.95, "Setubal": 1.62}
+    for di, d in enumerate(DISTRICTS):
+        rating[di] = rng.uniform(44.0, 56.0, n_bays_d)
+        lam_bay[di] = base_lam[d] * rng.uniform(0.88, 1.12, n_bays_d)
 
-def _huber_slope(x, y, c=1.345, iters=15):
-    X = np.column_stack([np.ones_like(x), x])
-    beta = np.linalg.lstsq(X, y, rcond=None)[0]
-    for _ in range(iters):
-        r = y - X @ beta
-        s = np.median(np.abs(r)) / 0.6745 + 1e-9
-        u = np.abs(r) / (c * s)
-        w = np.where(u <= 1.0, 1.0, 1.0 / u)
-        Xw = X * w[:, None]
-        beta = np.linalg.lstsq(Xw, y * w, rcond=None)[0]
-    return float(beta[0]), float(beta[1]), y - X @ beta
-
-
-def _deming_slope(x, y, delta=29.16):
-    # Deming EIV regression where delta = Var(ey) / Var(ex) = (0.135 / 0.025)^2 = 29.16
-    xm, ym = x - x.mean(), y - y.mean()
-    sxx = np.mean(xm * xm)
-    syy = np.mean(ym * ym)
-    sxy = np.mean(xm * ym)
-    diff = syy - delta * sxx
-    k = (diff + math.sqrt(diff * diff + 4.0 * delta * sxy * sxy)) / (2.0 * sxy + 1e-12)
-    b0 = float(y.mean() - k * x.mean())
-    return b0, float(k), y - (b0 + k * x)
-
-
-def estimate_step1_all(data):
-    golden = {}
-    variants = {f"V1_{i:02d}": {} for i in range(14)}
-    raw_rev = {}
-    pilot_ratio = {}
-    pilot_inv_ols = {}
-    pilot_inv_ols_all_leg = {}
-    pooled_k_novar = {}
-    over_k = {}
-
-    all_x_pil, all_y_pil, all_scada_pil, all_fib_pil = [], [], [], []
-    for d in DISTRICTS:
-        dd = data[d]
-        m = dd["is_pilot"]
-        all_x_pil.append(np.log(dd["fiber_mwh"][m] / dd["scada"][m]))
-        all_y_pil.append(np.log(dd["rev_mwh"][m] / dd["scada"][m]))
-        all_scada_pil.append(dd["scada"][m])
-        all_fib_pil.append(dd["fiber_mwh"][m])
-    X_all = np.concatenate(all_x_pil)
-    Y_all = np.concatenate(all_y_pil)
-    k_pool = float(np.cov(X_all, Y_all, ddof=1)[0, 1] / np.var(X_all, ddof=1))
-    ls_all = np.log(np.concatenate(all_scada_pil))
-    lf_all = np.log(np.concatenate(all_fib_pil))
-    A_glob = np.column_stack([np.ones_like(ls_all), ls_all])
-    b_glob = np.linalg.lstsq(A_glob, lf_all, rcond=None)[0]
-    sig2_glob = float(np.mean((lf_all - A_glob @ b_glob) ** 2))
-
-    f1_obs_vals, f1_gold_vals, f1_raw_vals, f1_pool_vals, f1_inv_vals = [], [], [], [], []
-    oos_se_struct_eb, oos_se_pilot_ols = [], []
-
-    for d in DISTRICTS:
-        dd = data[d]
-        sc = XFMR_SCALE_2028[d] / 4.0
-        mp = dd["is_pilot"]
-        ml = ~mp
-        mla = ml & dd["audited"]
-        mlu = ml & (~dd["audited"])
-
-        x_p = np.log(dd["fiber_mwh"][mp] / dd["scada"][mp])
-        y_p = np.log(dd["rev_mwh"][mp] / dd["scada"][mp])
-        y_la = np.log(dd["rev_mwh"][mla] / dd["scada"][mla])
-
-        Xp = np.column_stack([np.ones_like(x_p), x_p])
-        beta = np.linalg.lstsq(Xp, y_p, rcond=None)[0]
-        k_hat = float(beta[1])
-        resid = y_p - Xp @ beta
-        sig2_r = float(np.sum(resid ** 2) / (len(x_p) - 2))
-
-        mu_y_leg = float(np.mean(y_la))
-        var_y_leg = float(np.var(y_la, ddof=1))
-        mu_leg = mu_y_leg / k_hat
-        var_leg = max((var_y_leg - sig2_r) / (k_hat ** 2), 0.0)
-        mult_leg = math.exp(mu_leg + 0.5 * var_leg)
-
-        pil_sum = float(np.sum(dd["fiber_mwh"][mp]))
-        leg_scada_sum = float(np.sum(dd["scada"][ml]))
-        golden[d] = (pil_sum + leg_scada_sum * mult_leg) * sc
-
-        # 14 Defensible Variants
-        variants["V1_00"][d] = golden[d]
-        k_ni = float(np.dot(x_p, y_p) / np.dot(x_p, x_p))
-        r_ni = y_p - k_ni * x_p
-        s2_ni = float(np.sum(r_ni ** 2) / (len(x_p) - 1))
-        m_ni = math.exp(mu_y_leg / k_ni + 0.5 * max((var_y_leg - s2_ni) / (k_ni ** 2), 0.0))
-        variants["V1_01"][d] = (pil_sum + leg_scada_sum * m_ni) * sc
-
-        _, k_dm, r_dm = _deming_slope(x_p, y_p, delta=29.16)
-        s2_dm = float(np.var(r_dm, ddof=2))
-        m_dm = math.exp(mu_y_leg / k_dm + 0.5 * max((var_y_leg - s2_dm) / (k_dm ** 2), 0.0))
-        variants["V1_02"][d] = (pil_sum + leg_scada_sum * m_dm) * sc
-
-        _, k_hb, r_hb = _huber_slope(x_p, y_p)
-        s2_hb = float(np.var(r_hb, ddof=2))
-        m_hb = math.exp(mu_y_leg / k_hb + 0.5 * max((var_y_leg - s2_hb) / (k_hb ** 2), 0.0))
-        variants["V1_03"][d] = (pil_sum + leg_scada_sum * m_hb) * sc
-
-        r2_leg = (k_hat ** 2 * var_leg) / (k_hat ** 2 * var_leg + sig2_r + 1e-12)
-        post_mean_la = (1.0 - r2_leg) * mu_leg + r2_leg * (y_la / k_hat)
-        post_var_la = (1.0 - r2_leg) * var_leg
-        eb_la_sum = float(np.sum(dd["scada"][mla] * np.exp(post_mean_la + 0.5 * post_var_la)))
-        eb_lu_sum = float(np.sum(dd["scada"][mlu]) * mult_leg)
-        variants["V1_04"][d] = (pil_sum + eb_la_sum + eb_lu_sum) * sc
-
-        eb_la_mean = float(np.mean(np.exp(post_mean_la + 0.5 * post_var_la)))
-        variants["V1_05"][d] = (pil_sum + eb_la_sum + float(np.sum(dd["scada"][mlu])) * eb_la_mean) * sc
-
-        pil_mult = float(np.mean(dd["fiber_mwh"][mp] / dd["scada"][mp]))
-        variants["V1_06"][d] = (float(np.sum(dd["scada"][mp])) * pil_mult + leg_scada_sum * mult_leg) * sc
-
-        s2_p2 = sig2_r * 0.90 + 0.10 * (S1_SIG_REV ** 2)
-        m_p2 = math.exp(mu_y_leg / k_hat + 0.5 * max((var_y_leg - s2_p2) / (k_hat ** 2), 0.0))
-        variants["V1_07"][d] = (pil_sum + leg_scada_sum * m_p2) * sc
-
-        w_p = dd["scada"][mp]
-        w_la = dd["scada"][mla]
-        Xw = Xp * np.sqrt(w_p)[:, None]
-        b_w = np.linalg.lstsq(Xw, y_p * np.sqrt(w_p), rcond=None)[0]
-        k_w = float(b_w[1])
-        s2_w = float(np.average((y_p - Xp @ b_w) ** 2, weights=w_p))
-        mu_yw = float(np.average(y_la, weights=w_la))
-        var_yw = float(np.average((y_la - mu_yw) ** 2, weights=w_la))
-        m_w = math.exp(mu_yw / k_w + 0.5 * max((var_yw - s2_w) / (k_w ** 2), 0.0))
-        variants["V1_08"][d] = (pil_sum + leg_scada_sum * m_w) * sc
-
-        m3p = mp & (dd["year"] >= 2024)
-        m3la = mla & (dd["year"] >= 2024)
-        x3, y3 = np.log(dd["fiber_mwh"][m3p] / dd["scada"][m3p]), np.log(dd["rev_mwh"][m3p] / dd["scada"][m3p])
-        X3 = np.column_stack([np.ones_like(x3), x3])
-        b3 = np.linalg.lstsq(X3, y3, rcond=None)[0]
-        k3 = float(b3[1])
-        s2_3 = float(np.sum((y3 - X3 @ b3) ** 2) / (len(x3) - 2))
-        y3la = np.log(dd["rev_mwh"][m3la] / dd["scada"][m3la])
-        m3 = math.exp(float(np.mean(y3la)) / k3 + 0.5 * max((float(np.var(y3la, ddof=1)) - s2_3) / (k3 ** 2), 0.0))
-        variants["V1_09"][d] = (pil_sum + leg_scada_sum * m3) * sc
-
-        Xll = np.column_stack([np.ones_like(x_p), np.log(dd["scada"][mp]), np.log(dd["fiber_mwh"][mp])])
-        bll = np.linalg.lstsq(Xll, np.log(dd["rev_mwh"][mp]), rcond=None)[0]
-        k_ll = float(bll[2])
-        s2_ll = float(np.sum((np.log(dd["rev_mwh"][mp]) - Xll @ bll) ** 2) / (len(x_p) - 3))
-        m_ll = math.exp(mu_y_leg / k_ll + 0.5 * max((var_y_leg - s2_ll) / (k_ll ** 2), 0.0))
-        variants["V1_10"][d] = (pil_sum + leg_scada_sum * m_ll) * sc
-
-        lo, hi = np.percentile(y_la, [2, 98])
-        yt = y_la[(y_la >= lo) & (y_la <= hi)]
-        m_tr = math.exp(float(np.mean(yt)) / k_hat + 0.5 * max((float(np.var(yt, ddof=1)) / 0.835 - sig2_r) / (k_hat ** 2), 0.0))
-        variants["V1_11"][d] = (pil_sum + leg_scada_sum * m_tr) * sc
-
-        m_vt = math.exp(mu_leg + 0.5 * float(np.var(x_p, ddof=1)))
-        variants["V1_12"][d] = (pil_sum + leg_scada_sum * m_vt) * sc
-
-        subs = np.unique(dd["sub_idx"][mla])
-        sub_means = np.array([np.mean(np.log(dd["rev_mwh"][mla & (dd["sub_idx"] == s)] / dd["scada"][mla & (dd["sub_idx"] == s)])) for s in subs])
-        m_cl = math.exp(float(np.mean(sub_means)) / k_hat + 0.5 * var_leg)
-        variants["V1_13"][d] = (pil_sum + leg_scada_sum * m_cl) * sc
-
-        # Wrong / Hurried / Frontier-Trap Routes
-        r_mult = float(np.mean(dd["rev_mwh"][mla] / dd["scada"][mla]))
-        raw_rev[d] = (pil_sum + float(np.sum(dd["rev_mwh"][mla])) + float(np.sum(dd["scada"][mlu])) * r_mult) * sc
-
-        p_ratio = float(np.sum(dd["fiber_mwh"][mp]) / np.sum(dd["scada"][mp]))
-        pilot_ratio[d] = (float(np.sum(dd["scada"])) * p_ratio) * sc
-
-        Xinv = np.column_stack([np.ones_like(x_p), np.log(dd["scada"][mp]), np.log(dd["rev_mwh"][mp])])
-        binv = np.linalg.lstsq(Xinv, np.log(dd["fiber_mwh"][mp]), rcond=None)[0]
-        s2_inv = float(np.mean((np.log(dd["fiber_mwh"][mp]) - Xinv @ binv) ** 2))
-        pred_la = np.exp(binv[0] + binv[1] * np.log(dd["scada"][mla]) + binv[2] * np.log(dd["rev_mwh"][mla]) + 0.5 * s2_inv)
-        pred_lu = np.exp(b_glob[0] + b_glob[1] * np.log(dd["scada"][mlu]) + 0.5 * sig2_glob)
-        pilot_inv_ols[d] = (pil_sum + float(np.sum(pred_la)) + float(np.sum(pred_lu))) * sc
-        inv_mult = float(np.sum(pred_la) / np.sum(dd["scada"][mla]))
-        pilot_inv_ols_all_leg[d] = (pil_sum + float(np.sum(pred_la)) + float(np.sum(dd["scada"][mlu])) * inv_mult) * sc
-
-        pooled_k_novar[d] = (pil_sum + leg_scada_sum * math.exp(mu_y_leg / k_pool)) * sc
-
-        # Over-corrected: apply global k_min = 0.19 across all districts (pushes Rovaniemi/Vaasa/Kokkola sharply UP)
-        k_min = 0.19
-        over_k[d] = (pil_sum + leg_scada_sum * math.exp(mu_y_leg / k_min + 0.5 * max((var_y_leg - sig2_r) / (k_min ** 2), 0.0))) * sc
-
-        # 2026 F1 check
-        tr_p = mp & (dd["year"] <= 2025)
-        te_p = mp & (dd["year"] == 2026)
-        te_la = mla & (dd["year"] == 2026)
-        x_tr, y_tr = np.log(dd["fiber_mwh"][tr_p] / dd["scada"][tr_p]), np.log(dd["rev_mwh"][tr_p] / dd["scada"][tr_p])
-        x_te, y_te = np.log(dd["fiber_mwh"][te_p] / dd["scada"][te_p]), np.log(dd["rev_mwh"][te_p] / dd["scada"][te_p])
-        y_te_la = np.log(dd["rev_mwh"][te_la] / dd["scada"][te_la])
-        Xtr = np.column_stack([np.ones_like(x_tr), x_tr])
-        btr = np.linalg.lstsq(Xtr, y_tr, rcond=None)[0]
-        k_tr = float(btr[1])
-        s2_tr = float(np.sum((y_tr - Xtr @ btr) ** 2) / (len(x_tr) - 2))
-        var_x_tr = float(np.var(x_tr, ddof=1))
-        r2_pil_tr = (k_tr ** 2 * var_x_tr) / (k_tr ** 2 * var_x_tr + s2_tr + 1e-12)
-        pred_eb_te = (1.0 - r2_pil_tr) * float(np.mean(x_tr)) + r2_pil_tr * (y_te / k_tr)
-        Xinv_tr = np.column_stack([np.ones_like(x_tr), np.log(dd["scada"][tr_p]), np.log(dd["rev_mwh"][tr_p])])
-        binv_tr = np.linalg.lstsq(Xinv_tr, np.log(dd["fiber_mwh"][tr_p]), rcond=None)[0]
-        pred_ols_te = binv_tr[0] + binv_tr[1] * np.log(dd["scada"][te_p]) + binv_tr[2] * np.log(dd["rev_mwh"][te_p]) - np.log(dd["scada"][te_p])
-        oos_se_struct_eb.append(np.mean((x_te - pred_eb_te) ** 2))
-        oos_se_pilot_ols.append(np.mean((x_te - pred_ols_te) ** 2))
-
-        obs_26 = float(np.mean(y_te_la))
-        tr_la = mla & (dd["year"] <= 2025)
-        y_tr_la = np.log(dd["rev_mwh"][tr_la] / dd["scada"][tr_la])
-        f1_obs_vals.append(obs_26)
-        f1_gold_vals.append(float(np.mean(y_tr_la)))
-        f1_raw_vals.append(k_tr * float(np.mean(y_tr_la)))
-        f1_pool_vals.append((k_tr / k_pool) * float(np.mean(y_tr_la)))
-        pred_d_inv_tr = binv_tr[0] + binv_tr[1] * np.log(dd["scada"][tr_la]) + binv_tr[2] * np.log(dd["rev_mwh"][tr_la]) - np.log(dd["scada"][tr_la])
-        f1_inv_vals.append(k_tr * float(np.mean(pred_d_inv_tr)))
-
-    i_ou, i_ku = DISTRICTS.index("Oulu"), DISTRICTS.index("Kuopio")
-    f1 = {
-        "truth": f1_obs_vals[i_ou] - f1_obs_vals[i_ku],
-        "golden": f1_gold_vals[i_ou] - f1_gold_vals[i_ku],
-        "raw": f1_raw_vals[i_ou] - f1_raw_vals[i_ku],
-        "pilot_inv_ols": f1_inv_vals[i_ou] - f1_inv_vals[i_ku],
-        "pooled": f1_pool_vals[i_ou] - f1_pool_vals[i_ku],
-        "pilot_oos_rmse_eb": float(math.sqrt(np.mean(oos_se_struct_eb))),
-        "pilot_oos_rmse_ols": float(math.sqrt(np.mean(oos_se_pilot_ols))),
-    }
-    return {
-        "golden": golden, "variants": variants, "raw": raw_rev, "rigorous": pilot_ratio,
-        "pilot_inv_ols": pilot_inv_ols, "pilot_inv_ols_all_leg": pilot_inv_ols_all_leg,
-        "one_fact": pooled_k_novar, "over": over_k, "f1": f1,
+    hist_occ_weights = {
+        "Aveiro":  np.array([0.09, 0.09, 0.09, 0.09, 0.10, 0.10, 0.11, 0.11, 0.11, 0.11]),
+        "Braga":   np.array([0.08, 0.08, 0.09, 0.09, 0.10, 0.10, 0.12, 0.11, 0.12, 0.11]),
+        "Coimbra": np.array([0.09, 0.09, 0.09, 0.09, 0.10, 0.10, 0.11, 0.11, 0.11, 0.11]),
+        "Evora":   np.array([0.08, 0.08, 0.08, 0.09, 0.10, 0.11, 0.12, 0.12, 0.11, 0.11]),
+        "Leiria":  np.array([0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10]),
+        "Setubal": np.array([0.08, 0.08, 0.09, 0.09, 0.10, 0.10, 0.12, 0.11, 0.12, 0.11]),
     }
 
+    X_sub = np.zeros((n_dist, n_sub_per_d, n_weeks, n_occ_per_d))
+    bus_temp = np.zeros((n_dist, n_sub_per_d, n_weeks))
+    bus_ind = np.zeros((n_dist, n_sub_per_d, n_weeks))
+    bus_mw = np.zeros((n_dist, n_sub_per_d, n_weeks))
+    sub_alpha = rng.uniform(115.0, 165.0, (n_dist, n_sub_per_d))
 
-# ===========================================================================
-# STEP 2 (E2): 110 kV Overhead Conductor Opposing-Sign Busbar-Polarity Sag
-# ===========================================================================
-S2_PARAMS = {
-    "Kajaani":   {"a": -1.96, "plan_align":  0.22},
-    "Kokkola":   {"a": -1.48, "plan_align":  0.58},
-    "Kuopio":    {"a": -1.52, "plan_align": -0.78},
-    "Oulu":      {"a": -1.58, "plan_align":  0.22},
-    "Rovaniemi": {"a": -2.18, "plan_align": -0.35},
-    "Vaasa":     {"a": -1.35, "plan_align":  0.92},
-}
+    ev_dist, ev_year, ev_bay, ev_rating, ev_booked, ev_live, ev_surge, ev_dur, ev_eue = [], [], [], [], [], [], [], [], []
+    ev_occ_vec = []
 
-
-def simulate_step2(seed):
-    rng = np.random.default_rng(seed + 202)
-    n_per_d = 200
-    years_hist = np.arange(2021, 2027)
-
-    spans = []
-    panel_rows = []
-    truth = {}
-
-    beta_signed = 0.048
-    beta_abs = 0.0045
-    beta_kv = 0.16
-    beta_age = 0.011
-    beta_len = 0.24
-    sig_eps = 0.34
+    t_grid = np.arange(n_weeks)
+    season_temp = 17.5 + 9.5 * np.sin(2.0 * np.pi * (t_grid % 26) / 26.0 - 1.1)
 
     for di, d in enumerate(DISTRICTS):
-        p = S2_PARAMS[d]
-        kv220 = (rng.random(n_per_d) < 0.35).astype(float)
-        length = rng.uniform(4.5, 28.0, size=n_per_d)
-        age26 = rng.uniform(6.0, 42.0, size=n_per_d)
-        signs = np.array([1.0] * (n_per_d // 2) + [-1.0] * (n_per_d // 2))
-        rng.shuffle(signs)
-        mag = np.clip(rng.normal(0.76, 0.22, size=n_per_d), 0.18, 1.30)
-        r_true = signs * mag
+        w_p = hist_occ_weights[d]
+        for si in range(n_sub_per_d):
+            temp_st = season_temp + rng.normal(0.0, 2.8, n_weeks)
+            ind_st = 1.0 + 0.14 * np.cos(2.0 * np.pi * t_grid / 26.0) + rng.normal(0.0, 0.10, n_weeks)
+            bus_temp[di, si] = temp_st
+            bus_ind[di, si] = ind_st
+            live_sub = np.zeros(n_weeks)
+            for bi_loc in range(n_bay_per_sub):
+                bi = si * n_bay_per_sub + bi_loc
+                R_b = rating[di, bi]
+                util = np.clip(rng.normal(0.76, 0.11, n_weeks), 0.42, 0.98)
+                tot_b = util * R_b
+                bay_X = np.zeros((n_weeks, n_occ_per_d))
+                for t in range(n_weeks):
+                    chosen = rng.choice(n_occ_per_d, size=3, replace=False, p=w_p)
+                    shares = rng.dirichlet([1.6, 1.6, 1.6])
+                    bay_X[t, chosen] = tot_b[t] * shares
+                X_sub[di, si] += bay_X
+                live_bay = bay_X @ phi_true[di]
+                live_sub += live_bay
 
-        nom_ref = rng.uniform(-34.0, 38.0, size=n_per_d)
+                n_ev = rng.poisson(lam_bay[di, bi] * 5.0)
+                if n_ev > 0:
+                    ts = rng.integers(0, n_weeks, size=n_ev)
+                    surges = rng.gamma(shape=10.5, scale=2.15, size=n_ev)
+                    durs = rng.gamma(shape=4.2, scale=0.45, size=n_ev)
+                    for k_i in range(n_ev):
+                        tt = int(ts[k_i])
+                        yr = 2022 + min(4, tt // 26)
+                        ov = max(0.0, live_bay[tt] + surges[k_i] - R_b)
+                        noise = math.exp(rng.normal(0.0, 0.055)) if ov > 0 else 1.0
+                        eue = ov * durs[k_i] * noise
+                        ev_dist.append(di)
+                        ev_year.append(yr)
+                        ev_bay.append(bi)
+                        ev_rating.append(R_b)
+                        ev_booked.append(tot_b[tt])
+                        ev_live.append(live_bay[tt])
+                        ev_surge.append(surges[k_i])
+                        ev_dur.append(durs[k_i])
+                        ev_eue.append(eue)
+                        ev_occ_vec.append(bay_X[tt])
 
-        plan_mag = rng.uniform(12.0, 24.0, size=n_per_d)
-        align_prob = 0.5 + 0.48 * p["plan_align"]
-        same_sign = rng.random(n_per_d) < align_prob
-        plan_shift = np.where(same_sign, signs * plan_mag, -signs * plan_mag)
+            native = sub_alpha[di, si] + 2.35 * np.abs(temp_st - 18.0) + 28.0 * ind_st
+            bus_mw[di, si] = native + live_sub + rng.normal(0.0, 2.2, n_weeks)
 
-        age28 = age26 + 2.0
-        lp28 = (
-            p["a"] + beta_kv * kv220 + beta_age * age28 + beta_len * np.log(length)
-            + beta_signed * (r_true * plan_shift) + beta_abs * np.abs(plan_shift)
-        )
-        truth[d] = float(np.sum(np.exp(lp28 + 0.5 * sig_eps * sig_eps)))
+    ev_dist = np.array(ev_dist)
+    ev_year = np.array(ev_year)
+    ev_bay = np.array(ev_bay)
+    ev_rating = np.array(ev_rating)
+    ev_booked = np.array(ev_booked)
+    ev_live = np.array(ev_live)
+    ev_surge = np.array(ev_surge)
+    ev_dur = np.array(ev_dur)
+    ev_eue = np.array(ev_eue)
+    ev_occ_vec = np.array(ev_occ_vec)
 
-        for yr in years_hist:
-            age_y = age26 - (2026 - yr)
-            sh_y = rng.choice([-1.0, 1.0], size=n_per_d) * rng.uniform(4.0, 22.0, size=n_per_d)
-            lp_y = (
-                p["a"] + beta_kv * kv220 + beta_age * age_y + beta_len * np.log(length)
-                + beta_signed * (r_true * sh_y) + beta_abs * np.abs(sh_y)
-            )
-            mwh_y = np.exp(lp_y + rng.normal(0.0, sig_eps, size=n_per_d))
-            panel_rows.append({
-                "district_idx": np.full(n_per_d, di),
-                "span_local": np.arange(n_per_d),
-                "year": np.full(n_per_d, yr),
-                "kv220": kv220, "length": length, "age": age_y,
-                "shift": sh_y, "mwh": mwh_y, "r_true": r_true,
+    # 2028 Planned Bay Bookings:
+    # Aveiro: heavy refurbishment ring-fence bookings (util 92%, low-phi) -> low true E1, huge raw/rig E1!
+    # Coimbra: moderate headline util (79%) almost entirely firm high-phi -> high true E1!
+    plan_profiles = {
+        "Aveiro":  (0.93, np.array([0.22, 0.22, 0.20, 0.17, 0.04, 0.04, 0.03, 0.03, 0.03, 0.02])),
+        "Braga":   (0.74, np.array([0.04, 0.04, 0.05, 0.05, 0.08, 0.09, 0.16, 0.16, 0.17, 0.16])),
+        "Coimbra": (0.79, np.array([0.01, 0.01, 0.01, 0.02, 0.05, 0.06, 0.21, 0.21, 0.21, 0.21])),
+        "Evora":   (0.73, np.array([0.04, 0.04, 0.05, 0.05, 0.08, 0.09, 0.16, 0.16, 0.17, 0.16])),
+        "Leiria":  (0.72, np.array([0.11, 0.11, 0.11, 0.11, 0.10, 0.10, 0.09, 0.09, 0.09, 0.09])),
+        "Setubal": (0.74, np.array([0.04, 0.05, 0.05, 0.05, 0.09, 0.09, 0.16, 0.16, 0.16, 0.15])),
+    }
+    plan_28_X = np.zeros((n_dist, n_bays_d, 12, n_occ_per_d))
+    for di, d in enumerate(DISTRICTS):
+        mu_u, wp = plan_profiles[d]
+        wp = wp / wp.sum()
+        for bi in range(n_bays_d):
+            R_b = rating[di, bi]
+            for m in range(12):
+                u = float(np.clip(rng.normal(mu_u, 0.04), 0.50, 0.98))
+                tot_b = u * R_b
+                chosen = rng.choice(n_occ_per_d, size=3, replace=False, p=wp)
+                shares = rng.dirichlet([2.2, 2.2, 2.2])
+                plan_28_X[di, bi, m, chosen] = tot_b * shares
+
+    rng_t = np.random.default_rng(seed + 199)
+    S_truth = rng_t.gamma(shape=10.5, scale=2.15, size=20000)
+    D_truth = rng_t.gamma(shape=4.2, scale=0.45, size=20000)
+
+    def eval_e1(phi_est, use_emp_surge=True, use_booked_raw=False, emp_s=None, emp_d=None):
+        out = {}
+        for di, d in enumerate(DISTRICTS):
+            s_arr = emp_s if use_emp_surge else S_truth
+            d_arr = emp_d if use_emp_surge else D_truth
+            tot = 0.0
+            for bi in range(n_bays_d):
+                R_b = rating[di, bi]
+                l_b = lam_bay[di, bi]
+                for m in range(12):
+                    if use_booked_raw:
+                        L = float(plan_28_X[di, bi, m].sum())
+                    else:
+                        L = float(plan_28_X[di, bi, m] @ phi_est[di])
+                    tot += (l_b / 12.0) * float(np.mean(np.maximum(0.0, L + s_arr - R_b) * d_arr))
+            out[d] = tot
+        return out
+
+    truth = eval_e1(phi_true, use_emp_surge=False)
+
+    def fit_phi_fe(ridge=0.0, huber=False, start_week=0, use_temp_quad=False):
+        phi_hat = np.zeros((n_dist, n_occ_per_d))
+        for di in range(n_dist):
+            Xs = X_sub[di, :, start_week:, :]
+            Ts = bus_temp[di, :, start_week:]
+            Is = bus_ind[di, :, start_week:]
+            Ys = bus_mw[di, :, start_week:]
+            X_dm = (Xs - Xs.mean(axis=1, keepdims=True)).reshape(-1, n_occ_per_d)
+            y_dm = (Ys - Ys.mean(axis=1, keepdims=True)).reshape(-1)
+            t1 = np.abs(Ts - 18.0)
+            t1_dm = (t1 - t1.mean(axis=1, keepdims=True)).reshape(-1, 1)
+            i1_dm = (Is - Is.mean(axis=1, keepdims=True)).reshape(-1, 1)
+            if use_temp_quad:
+                t2 = (Ts - 18.0) ** 2
+                t2_dm = (t2 - t2.mean(axis=1, keepdims=True)).reshape(-1, 1)
+                Z = np.hstack([X_dm, t1_dm, t2_dm, i1_dm])
+            else:
+                Z = np.hstack([X_dm, t1_dm, i1_dm])
+            if not huber:
+                P = np.eye(Z.shape[1]) * ridge
+                P[n_occ_per_d:, n_occ_per_d:] = 0.0
+                beta = np.linalg.solve(Z.T @ Z + P, Z.T @ y_dm)
+            else:
+                beta = np.linalg.lstsq(Z, y_dm, rcond=None)[0]
+                for _ in range(15):
+                    r = y_dm - Z @ beta
+                    mad = np.median(np.abs(r)) * 1.4826 + 1e-6
+                    c = 1.345 * mad
+                    w = np.where(np.abs(r) <= c, 1.0, c / np.abs(r))
+                    Zw = Z * w[:, None]
+                    beta = np.linalg.solve(Zw.T @ Z + 1e-6 * np.eye(Z.shape[1]), Zw.T @ y_dm)
+            phi_hat[di] = np.clip(beta[:n_occ_per_d], 0.0, 1.0)
+        return phi_hat
+
+    phi_ols = fit_phi_fe(ridge=0.0)
+    phi_ridge = fit_phi_fe(ridge=15.0)
+    phi_huber = fit_phi_fe(huber=True)
+    phi_recent = fit_phi_fe(start_week=26)
+    phi_quad = fit_phi_fe(use_temp_quad=True)
+
+    phi_joint = np.zeros_like(phi_ols)
+    for di in range(n_dist):
+        mask = (ev_dist == di)
+        X_ev, R_ev, S_ev, D_ev, Y_ev = ev_occ_vec[mask], ev_rating[mask], ev_surge[mask], ev_dur[mask], ev_eue[mask]
+        p0 = phi_ols[di].copy()
+        def obj(p):
+            p_c = np.clip(p, 0.0, 1.0)
+            pred = np.maximum(0.0, X_ev @ p_c + S_ev - R_ev) * D_ev
+            return float(np.mean((pred - Y_ev) ** 2)) + 25.0 * float(np.sum((p_c - p0) ** 2))
+        res = minimize(obj, p0, method="L-BFGS-B", bounds=[(0.0, 1.0)] * n_occ_per_d)
+        phi_joint[di] = res.x
+
+    s_mean, s_var = float(np.mean(ev_surge)), float(np.var(ev_surge))
+    d_mean, d_var = float(np.mean(ev_dur)), float(np.var(ev_dur))
+    rng_p = np.random.default_rng(seed + 188)
+    S_param = rng_p.gamma(s_mean**2 / s_var, s_var / s_mean, size=15000)
+    D_param = rng_p.gamma(d_mean**2 / d_var, d_var / d_mean, size=15000)
+
+    golden = eval_e1(phi_ols, use_emp_surge=True, emp_s=ev_surge, emp_d=ev_dur)
+    variants = [
+        golden,
+        eval_e1(phi_ridge, use_emp_surge=True, emp_s=ev_surge, emp_d=ev_dur),
+        eval_e1(phi_huber, use_emp_surge=True, emp_s=ev_surge, emp_d=ev_dur),
+        eval_e1(phi_recent, use_emp_surge=True, emp_s=ev_surge, emp_d=ev_dur),
+        eval_e1(phi_quad, use_emp_surge=True, emp_s=ev_surge, emp_d=ev_dur),
+        eval_e1(phi_joint, use_emp_surge=True, emp_s=ev_surge, emp_d=ev_dur),
+        eval_e1(phi_ols, use_emp_surge=True, emp_s=S_param, emp_d=D_param),
+    ]
+
+    # Raw / Direct: empirical historical annual E1 scaled by 2028-vs-historical booked exceedance (ignores planned-hold phi mix shift!)
+    raw = {}
+    for di, d in enumerate(DISTRICTS):
+        m_d = (ev_dist == di)
+        hist_ann_eue = float(np.sum(ev_eue[m_d]) / 5.0)
+        # Historical annual booked-basis exceedance
+        hist_bk_eue = float(np.sum(np.maximum(0.0, ev_booked[m_d] + ev_surge[m_d] - ev_rating[m_d]) * ev_dur[m_d]) / 5.0)
+        # 2028 planned booked-basis exceedance
+        p28_bk_eue = 0.0
+        for bi in range(n_bays_d):
+            R_b = rating[di, bi]
+            l_b = lam_bay[di, bi]
+            for m in range(12):
+                bk = float(plan_28_X[di, bi, m].sum())
+                p28_bk_eue += (l_b / 12.0) * float(np.mean(np.maximum(0.0, bk + ev_surge - R_b) * ev_dur))
+        ratio_bk = p28_bk_eue / max(hist_bk_eue, 1e-6)
+        raw[d] = hist_ann_eue * ratio_bk
+
+    # Rigorous standard: flexible quadratic booked-util regression on historical contingencies
+    u_hist = ev_booked / ev_rating
+    m_hist = np.maximum(0.0, ev_booked + ev_surge - ev_rating) * ev_dur
+    rig = {}
+    for di, d in enumerate(DISTRICTS):
+        m_d = (ev_dist == di)
+        X_r = np.column_stack([np.ones(m_d.sum()), m_hist[m_d], m_hist[m_d] * u_hist[m_d], ev_booked[m_d] * ev_dur[m_d]])
+        b_r = np.linalg.lstsq(X_r, ev_eue[m_d], rcond=None)[0]
+        tot = 0.0
+        for bi in range(n_bays_d):
+            R_b = rating[di, bi]
+            l_b = lam_bay[di, bi]
+            for m in range(12):
+                bk = float(plan_28_X[di, bi, m].sum())
+                u28 = bk / R_b
+                ov_mwh = np.maximum(0.0, bk + ev_surge - R_b) * ev_dur
+                pred_ev = np.maximum(0.0, b_r[0] + b_r[1] * ov_mwh + b_r[2] * ov_mwh * u28 + b_r[3] * bk * ev_dur)
+                tot += (l_b / 12.0) * float(np.mean(pred_ev))
+        rig[d] = tot
+
+    # one_fact_shortcut: District-pooled single average live/booked ratio
+    phi_pool = np.zeros_like(phi_ols)
+    for di in range(n_dist):
+        tot_booked_d = X_sub[di].sum(axis=2)
+        b_dm = (tot_booked_d - tot_booked_d.mean(axis=1, keepdims=True)).reshape(-1, 1)
+        t_dm = (np.abs(bus_temp[di] - 18.0) - np.abs(bus_temp[di] - 18.0).mean(axis=1, keepdims=True)).reshape(-1, 1)
+        i_dm = (bus_ind[di] - bus_ind[di].mean(axis=1, keepdims=True)).reshape(-1, 1)
+        y_dm = (bus_mw[di] - bus_mw[di].mean(axis=1, keepdims=True)).reshape(-1)
+        Z_p = np.hstack([b_dm, t_dm, i_dm])
+        slope = float(np.clip(np.linalg.lstsq(Z_p, y_dm, rcond=None)[0][0], 0.0, 1.0))
+        phi_pool[di, :] = slope
+    one_fact = eval_e1(phi_pool, use_emp_surge=True, emp_s=ev_surge, emp_d=ev_dur)
+
+    # over-corrected: over-discounts live share (0.15 * phi_ols), collapsing Coimbra below Braga/Evora!
+    over = eval_e1(np.clip(phi_ols * 0.15, 0.0, 1.0), use_emp_surge=True, emp_s=ev_surge, emp_d=ev_dur)
+
+    # cutoff: booked >= 85% counted at full booked_mw, < 85% at 0
+    cutoff = {}
+    for di, d in enumerate(DISTRICTS):
+        tot = 0.0
+        for bi in range(n_bays_d):
+            R_b = rating[di, bi]
+            l_b = lam_bay[di, bi]
+            for m in range(12):
+                bk = float(plan_28_X[di, bi, m].sum())
+                L = bk if (bk / R_b >= 0.85) else 0.0
+                tot += (l_b / 12.0) * float(np.mean(np.maximum(0.0, L + ev_surge - R_b) * ev_dur))
+        cutoff[d] = tot
+
+    # Falsification F1
+    m26 = (ev_year == 2026) & (ev_booked / ev_rating >= 0.72) & (ev_booked / ev_rating <= 0.95)
+    idx26 = np.where(m26)[0]
+    live_hat_26 = np.array([float(ev_occ_vec[i] @ phi_ols[ev_dist[i]]) for i in idx26])
+    y26 = ev_eue[idx26]
+    q75, q25 = np.quantile(live_hat_26, 0.75), np.quantile(live_hat_26, 0.25)
+    hi_m, lo_m = (live_hat_26 >= q75), (live_hat_26 <= q25)
+    f1_obs = float(y26[hi_m].mean() - y26[lo_m].mean())
+    pred_gold_26 = np.maximum(0.0, live_hat_26 + ev_surge[idx26] - ev_rating[idx26]) * ev_dur[idx26]
+    pred_raw_26 = np.maximum(0.0, ev_booked[idx26] + ev_surge[idx26] - ev_rating[idx26]) * ev_dur[idx26]
+    pred_1f_26 = np.array([
+        max(0.0, float(ev_occ_vec[i] @ phi_pool[ev_dist[i]]) + ev_surge[i] - ev_rating[i]) * ev_dur[i]
+        for i in idx26
+    ])
+    pred_rig_26 = np.zeros(len(idx26))
+    for k_pos, i in enumerate(idx26):
+        di = ev_dist[i]
+        m_tr = (ev_dist == di) & (ev_year < 2026)
+        X_r = np.column_stack([np.ones(m_tr.sum()), m_hist[m_tr], m_hist[m_tr] * u_hist[m_tr], ev_booked[m_tr] * ev_dur[m_tr]])
+        b_r = np.linalg.lstsq(X_r, ev_eue[m_tr], rcond=None)[0]
+        pred_rig_26[k_pos] = max(0.0, b_r[0] + b_r[1] * m_hist[i] + b_r[2] * m_hist[i] * u_hist[i] + b_r[3] * ev_booked[i] * ev_dur[i])
+
+    f1 = {
+        "obs": f1_obs,
+        "golden": float(pred_gold_26[hi_m].mean() - pred_gold_26[lo_m].mean()),
+        "raw": float(pred_raw_26[hi_m].mean() - pred_raw_26[lo_m].mean()),
+        "rigorous": float(pred_rig_26[hi_m].mean() - pred_rig_26[lo_m].mean()),
+        "one_fact": float(pred_1f_26[hi_m].mean() - pred_1f_26[lo_m].mean()),
+    }
+
+    return {
+        "truth": truth, "golden": golden, "variants": variants,
+        "raw": raw, "rigorous": rig, "one_fact": one_fact, "over": over, "cutoff": cutoff,
+        "f1": f1, "phi_true": phi_true, "phi_ols": phi_ols,
+    }
+
+
+# =============================================================================
+# STEP 2 (E2): propagation_source_vs_victim
+# =============================================================================
+
+def simulate_s2(seed):
+    rng = np.random.default_rng(seed + 202)
+    n_dist = len(DISTRICTS)
+    n_years = 3
+    n_hours = 24 * 365 * n_years  # 26,280 hours (2024-2026)
+
+    edges = [
+        ("Coimbra", "Braga"),
+        ("Coimbra", "Evora"),
+        ("Aveiro",  "Coimbra"),
+        ("Leiria",  "Aveiro"),
+        ("Leiria",  "Braga"),
+        ("Aveiro",  "Setubal"),
+        ("Evora",   "Setubal"),
+    ]
+    upstream_of = {d: [] for d in DISTRICTS}
+    for u, v in edges:
+        upstream_of[v].append(u)
+
+    # 3.4x heterogeneous quiet own-noise floor (% voltage deviation)
+    sigma_d = np.array([0.48, 1.15, 0.34, 0.76, 0.36, 0.90])
+
+    # Common national grid voltage drift S_iberian(t) (AR(1), SD ~ 2.75% -> swamps raw voltage!)
+    S_grid = np.zeros(n_hours)
+    eps_g = rng.normal(0.0, 2.75 * math.sqrt(1.0 - 0.85**2), n_hours)
+    for t in range(1, n_hours):
+        S_grid[t] = 0.85 * S_grid[t - 1] + eps_g[t]
+
+    V = S_grid[None, :] + sigma_d[:, None] * rng.normal(0.0, 1.0, (n_dist, n_hours))
+
+    # Calibrated counts (~95-320 MWh/yr scale; Aveiro->Coimbra->Braga 2-hop corridor creates exact two-sided tension!)
+    local_counts = {"Aveiro": 148, "Braga": 50, "Coimbra": 32, "Evora": 122, "Leiria": 58, "Setubal": 118}
+    cascade_counts = {
+        ("Coimbra", "Braga"):   92,
+        ("Coimbra", "Evora"):   20,
+        ("Aveiro",  "Coimbra"): 14,
+        ("Leiria",  "Aveiro"):  44,
+        ("Leiria",  "Braga"):   16,
+        ("Aveiro",  "Setubal"): 18,
+        ("Evora",   "Setubal"): 10,
+    }
+    total_eps = sum(local_counts.values()) + sum(cascade_counts.values())
+    slot_grid = np.linspace(24, n_hours - 24, total_eps, dtype=int)
+    slot_grid = slot_grid + rng.integers(-5, 6, size=total_eps)
+    rng.shuffle(slot_grid)
+
+    episodes = []
+    ptr = 0
+    for d in DISTRICTS:
+        di = D_IDX[d]
+        for _ in range(local_counts[d]):
+            t_ev = int(slot_grid[ptr]); ptr += 1
+            mwh = float(rng.gamma(shape=6.5, scale=0.76))  # mean ~4.94 MWh
+            V[di, t_ev] -= rng.uniform(6.8, 9.2)
+            V[di, t_ev - 1] -= rng.uniform(4.2, 5.6) * sigma_d[di]
+            episodes.append({
+                "t": t_ev, "true_origin": d, "recorded": d, "mwh": mwh,
+                "is_cascade": False, "dual_trip": False, "upstream_trip_t": None,
             })
 
-        q_obs = nom_ref[:, None] + 10.0 * r_true[:, None] + rng.normal(0.0, 1.6, size=(n_per_d, 24))
-        spans.append({
-            "district": d, "district_idx": di, "kv220": kv220, "length": length,
-            "age26": age26, "plan_shift": plan_shift, "nom_ref": nom_ref,
-            "q_obs": q_obs, "r_true": r_true,
-        })
+    for (u, v), cnt in cascade_counts.items():
+        ui, vi = D_IDX[u], D_IDX[v]
+        for _ in range(cnt):
+            t_ev = int(slot_grid[ptr]); ptr += 1
+            mwh = float(rng.gamma(shape=7.0, scale=0.80))  # mean ~5.60 MWh
+            lag = int(rng.choice([2, 3, 4], p=[0.25, 0.50, 0.25]))
+            # Upstream incipient dip: 7.4 to 9.2 * sigma_u (~-2.5% to -3.1% at Coimbra -> still < -6% alarm and < S_grid SD 2.75%!)
+            # Cleanly separated across EVERY defensible common-mode stripper (median, mean, trimmed, LOO, PCA1, Huber)!
+            amp_u = rng.uniform(7.4, 9.2) * sigma_d[ui]
+            V[ui, t_ev - lag] -= amp_u
+            V[ui, t_ev - lag + 1] -= 0.78 * amp_u
+            V[vi, t_ev] -= rng.uniform(7.5, 10.2)
+            dual = bool(rng.random() < 0.25)
+            up_t = (t_ev + 1) if (dual and rng.random() < 0.85) else ((t_ev - 1) if dual else None)
+            episodes.append({
+                "t": t_ev, "true_origin": u, "recorded": v, "mwh": mwh,
+                "is_cascade": True, "dual_trip": dual, "upstream_trip_t": up_t,
+            })
 
-    return {"spans": spans, "panel": panel_rows}, truth
+    truth = {d: 0.0 for d in DISTRICTS}
+    for ep in episodes:
+        truth[ep["true_origin"]] += ep["mwh"]
+    truth = {d: (truth[d] / n_years) * PLAN_2028[d]["scale_60kv"] for d in DISTRICTS}
 
-
-def estimate_step2_all(data):
-    spans = data["spans"]
-    panel = data["panel"]
-    di_arr = np.concatenate([r["district_idx"] for r in panel])
-    sp_arr = np.concatenate([r["span_local"] for r in panel])
-    yr_arr = np.concatenate([r["year"] for r in panel])
-    kv_arr = np.concatenate([r["kv220"] for r in panel])
-    ln_arr = np.concatenate([np.log(r["length"]) for r in panel])
-    len_raw = np.concatenate([r["length"] for r in panel])
-    ag_arr = np.concatenate([r["age"] for r in panel])
-    sh_arr = np.concatenate([r["shift"] for r in panel])
-    y_arr = np.concatenate([r["mwh"] for r in panel])
-    ly_arr = np.log(y_arr)
-
-    r_hat_mat = np.zeros((len(DISTRICTS), 200))
-    raw_ang_mat = np.zeros((len(DISTRICTS), 200))
-    for s in spans:
-        d_i = s["district_idx"]
-        mean_ang = np.mean(s["q_obs"], axis=1)
-        r_hat_mat[d_i] = (mean_ang - s["nom_ref"]) / 10.0
-        raw_ang_mat[d_i] = mean_ang / 10.0
-
-    r_panel = r_hat_mat[di_arr, sp_arr]
-    raw_panel = raw_ang_mat[di_arr, sp_arr]
-
-    def design_base(di_v, kv_v, ag_v, ln_v):
-        D = np.zeros((len(di_v), len(DISTRICTS)))
-        D[np.arange(len(di_v)), di_v] = 1.0
-        return np.column_stack([D, kv_v, ag_v, ln_v])
-
-    def fit_predict_ols(X_tr, ly_tr, X_te, di_te, ridge=0.0, duan=False, w_tr=None):
-        if w_tr is not None:
-            sw = np.sqrt(w_tr)
-            Xw = X_tr * sw[:, None]
-            yw = ly_tr * sw
+    def strip_and_std(strip_mode="median", scale_mode="mad"):
+        if strip_mode == "median":
+            cm = np.median(V, axis=0)
+            R = V - cm[None, :]
+        elif strip_mode == "mean":
+            cm = np.mean(V, axis=0)
+            R = V - cm[None, :]
+        elif strip_mode == "trimmed":
+            V_s = np.sort(V, axis=0)
+            cm = np.mean(V_s[1:-1, :], axis=0)
+            R = V - cm[None, :]
+        elif strip_mode == "loo":
+            tot_v = np.sum(V, axis=0)
+            R = V - (tot_v[None, :] - V) / (n_dist - 1.0)
+        elif strip_mode == "pca1":
+            Vc = V - V.mean(axis=1, keepdims=True)
+            cov = (Vc @ Vc.T) / n_hours
+            _, eigvecs = np.linalg.eigh(cov)
+            w1 = eigvecs[:, -1]
+            if w1.sum() < 0:
+                w1 = -w1
+            f1_ts = w1 @ Vc
+            loads = (Vc @ f1_ts) / (f1_ts @ f1_ts)
+            R = Vc - np.outer(loads, f1_ts)
         else:
-            Xw, yw = X_tr, ly_tr
-        p = Xw.shape[1]
-        A = Xw.T @ Xw + ridge * np.eye(p)
-        b = np.linalg.solve(A, Xw.T @ yw)
-        res = ly_tr - X_tr @ b
-        if duan:
-            smear = float(np.mean(np.exp(res)))
+            raise ValueError(strip_mode)
+
+        if scale_mode == "mad":
+            sig = np.median(np.abs(R - np.median(R, axis=1, keepdims=True)), axis=1) * 1.4826
+        elif scale_mode == "iqr":
+            sig = (np.percentile(R, 75, axis=1) - np.percentile(R, 25, axis=1)) / 1.34898
+        elif scale_mode == "quiet_sd":
+            med = np.median(R, axis=1, keepdims=True)
+            mad = np.median(np.abs(R - med), axis=1, keepdims=True) * 1.4826
+            sig = np.array([np.std(R[i, np.abs(R[i] - med[i, 0]) < 3.5 * mad[i, 0]]) for i in range(n_dist)])
         else:
-            s2 = float(np.sum(res ** 2) / (len(ly_tr) - p))
-            smear = math.exp(0.5 * s2)
-        pred = np.exp(X_te @ b) * smear
-        return {d: float(np.sum(pred[di_te == i])) for i, d in enumerate(DISTRICTS)}, b, smear
+            raise ValueError(scale_mode)
+        return R / sig[:, None], R, sig
 
-    def fit_predict_gamma(X_tr, y_tr, X_te, di_te):
-        b = np.linalg.lstsq(X_tr, np.log(y_tr), rcond=None)[0]
-        for _ in range(15):
-            eta = np.clip(X_tr @ b, -10, 10)
-            mu = np.exp(eta)
-            z = eta + (y_tr - mu) / mu
-            b_new = np.linalg.lstsq(X_tr, z, rcond=None)[0]
-            if np.max(np.abs(b_new - b)) < 1e-8:
-                b = b_new
-                break
-            b = b_new
-        pred = np.exp(X_te @ b)
-        return {d: float(np.sum(pred[di_te == i])) for i, d in enumerate(DISTRICTS)}, b
+    def run_attribution(strip_mode="median", scale_mode="mad", lag_lo=2, lag_hi=4, z_thresh=-3.6, soft=False):
+        Z, _, _ = strip_and_std(strip_mode, scale_mode)
+        totals = {d: 0.0 for d in DISTRICTS}
+        for ep in episodes:
+            t = ep["t"]
+            rec = ep["recorded"]
+            cands = upstream_of[rec]
+            if not cands:
+                totals[rec] += ep["mwh"]
+                continue
+            scores = {u: float(np.min(Z[D_IDX[u], t - lag_hi: t - lag_lo + 1])) for u in cands}
+            best_u = min(scores, key=scores.get)
+            best_z = scores[best_u]
+            if not soft:
+                origin = best_u if best_z < z_thresh else rec
+                totals[origin] += ep["mwh"]
+            else:
+                lp_null = -0.5 * ((best_z - (-1.0)) / 0.90) ** 2 + math.log(0.65)
+                lp_alt = -0.5 * ((best_z - (-7.0)) / 1.50) ** 2 + math.log(0.35)
+                mx = max(lp_null, lp_alt)
+                p_up = math.exp(lp_alt - mx) / (math.exp(lp_alt - mx) + math.exp(lp_null - mx))
+                totals[best_u] += ep["mwh"] * p_up
+                totals[rec] += ep["mwh"] * (1.0 - p_up)
+        return {d: (totals[d] / n_years) * PLAN_2028[d]["scale_60kv"] for d in DISTRICTS}
 
-    di_28 = np.concatenate([np.full(200, s["district_idx"]) for s in spans])
-    kv_28 = np.concatenate([s["kv220"] for s in spans])
-    ln_28 = np.concatenate([np.log(s["length"]) for s in spans])
-    ag_28 = np.concatenate([s["age26"] + 2.0 for s in spans])
-    sh_28 = np.concatenate([s["plan_shift"] for s in spans])
-    r_28 = np.concatenate([r_hat_mat[s["district_idx"]] for s in spans])
-    raw_28 = np.concatenate([raw_ang_mat[s["district_idx"]] for s in spans])
+    golden = run_attribution("median", "mad", 2, 4, -3.6, soft=False)
+    variants = [
+        golden,
+        run_attribution("mean", "quiet_sd", 2, 4, -3.5, soft=False),
+        run_attribution("trimmed", "iqr", 2, 5, -3.5, soft=False),
+        run_attribution("loo", "mad", 2, 4, -3.5, soft=False),
+        run_attribution("pca1", "quiet_sd", 2, 4, -3.5, soft=False),
+        run_attribution("median", "mad", 2, 4, -3.6, soft=True),
+        run_attribution("trimmed", "mad", 2, 4, -3.8, soft=False),
+    ]
 
-    X_gold_tr = np.column_stack([design_base(di_arr, kv_arr, ag_arr, ln_arr), r_panel * sh_arr, np.abs(sh_arr)])
-    X_gold_te = np.column_stack([design_base(di_28, kv_28, ag_28, ln_28), r_28 * sh_28, np.abs(sh_28)])
-    golden, b_gold, sm_gold = fit_predict_ols(X_gold_tr, ly_arr, X_gold_te, di_28, duan=True)
+    raw_tot = {d: 0.0 for d in DISTRICTS}
+    for ep in episodes:
+        raw_tot[ep["recorded"]] += ep["mwh"]
+    raw = {d: (raw_tot[d] / n_years) * PLAN_2028[d]["scale_60kv"] for d in DISTRICTS}
 
-    variants = {}
-    variants["V2_00"] = golden
-    variants["V2_01"], _, _ = fit_predict_ols(X_gold_tr, ly_arr, X_gold_te, di_28, duan=False)
-    variants["V2_02"], _ = fit_predict_gamma(X_gold_tr, y_arr, X_gold_te, di_28)
-    variants["V2_03"], _, _ = fit_predict_ols(X_gold_tr, ly_arr, X_gold_te, di_28, ridge=5.0, duan=True)
-    X_noabs_tr = np.column_stack([design_base(di_arr, kv_arr, ag_arr, ln_arr), r_panel * sh_arr])
-    X_noabs_te = np.column_stack([design_base(di_28, kv_28, ag_28, ln_28), r_28 * sh_28])
-    variants["V2_04"], _, _ = fit_predict_ols(X_noabs_tr, ly_arr, X_noabs_te, di_28, duan=True)
-    variants["V2_05"], _, _ = fit_predict_ols(np.column_stack([X_gold_tr, r_panel, sh_arr]), ly_arr, np.column_stack([X_gold_te, r_28, sh_28]), di_28, duan=True)
-    variants["V2_06"], _, _ = fit_predict_ols(np.column_stack([X_gold_tr, ln_arr ** 2]), ly_arr, np.column_stack([X_gold_te, ln_28 ** 2]), di_28, duan=True)
-    rs_tr, rs_te = r_panel * sh_arr, r_28 * sh_28
-    variants["V2_07"], _, _ = fit_predict_ols(
-        np.column_stack([design_base(di_arr, kv_arr, ag_arr, ln_arr), np.maximum(rs_tr, 0), np.minimum(rs_tr, 0), np.abs(sh_arr)]),
-        ly_arr,
-        np.column_stack([design_base(di_28, kv_28, ag_28, ln_28), np.maximum(rs_te, 0), np.minimum(rs_te, 0), np.abs(sh_28)]),
-        di_28, duan=True,
-    )
-    m5 = yr_arr >= 2022
-    variants["V2_08"], _, _ = fit_predict_ols(X_gold_tr[m5], ly_arr[m5], X_gold_te, di_28, duan=True)
-    m4 = yr_arr >= 2023
-    variants["V2_09"], _, _ = fit_predict_ols(X_gold_tr[m4], ly_arr[m4], X_gold_te, di_28, duan=True)
-    variants["V2_10"], _, _ = fit_predict_ols(X_gold_tr, ly_arr, X_gold_te, di_28, duan=True, w_tr=len_raw)
-    v_sep = {}
-    for i, d in enumerate(DISTRICTS):
-        mi, m28 = di_arr == i, di_28 == i
-        Xi = np.column_stack([np.ones(mi.sum()), kv_arr[mi], ag_arr[mi], ln_arr[mi], r_panel[mi] * sh_arr[mi], np.abs(sh_arr[mi])])
-        X28i = np.column_stack([np.ones(m28.sum()), kv_28[m28], ag_28[m28], ln_28[m28], r_28[m28] * sh_28[m28], np.abs(sh_28[m28])])
-        bi = np.linalg.lstsq(Xi, ly_arr[mi], rcond=None)[0]
-        smi = float(np.mean(np.exp(ly_arr[mi] - Xi @ bi)))
-        v_sep[d] = float(np.sum(np.exp(X28i @ bi) * smi))
-    variants["V2_11"] = v_sep
-    r_med_mat = np.zeros((len(DISTRICTS), 200))
-    for s in spans:
-        r_med_mat[s["district_idx"]] = (np.median(s["q_obs"], axis=1) - s["nom_ref"]) / 10.0
-    rm_tr = r_med_mat[di_arr, sp_arr]
-    rm_28 = np.concatenate([r_med_mat[s["district_idx"]] for s in spans])
-    variants["V2_12"], _, _ = fit_predict_ols(
-        np.column_stack([design_base(di_arr, kv_arr, ag_arr, ln_arr), rm_tr * sh_arr, np.abs(sh_arr)]),
-        ly_arr,
-        np.column_stack([design_base(di_28, kv_28, ag_28, ln_28), rm_28 * sh_28, np.abs(sh_28)]),
-        di_28, duan=True,
-    )
-    Yfe = np.column_stack([(yr_arr == y).astype(float) for y in range(2022, 2027)])
-    Yfe28 = np.zeros((len(di_28), 5))
-    Yfe28[:, -1] = 1.0
-    variants["V2_13"], _, _ = fit_predict_ols(np.column_stack([X_gold_tr, Yfe]), ly_arr, np.column_stack([X_gold_te, Yfe28]), di_28, duan=True)
+    rig_tot = {d: 0.0 for d in DISTRICTS}
+    for ep in episodes:
+        if ep["dual_trip"] and ep["upstream_trip_t"] is not None and ep["upstream_trip_t"] < ep["t"]:
+            rig_tot[ep["true_origin"]] += ep["mwh"]
+        else:
+            rig_tot[ep["recorded"]] += ep["mwh"]
+    rig = {d: (rig_tot[d] / n_years) * PLAN_2028[d]["scale_60kv"] for d in DISTRICTS}
 
-    # Wrong / Hurried / Frontier-Trap Routes
-    X_abs_tr = np.column_stack([design_base(di_arr, kv_arr, ag_arr, ln_arr), np.abs(sh_arr)])
-    X_abs_te = np.column_stack([design_base(di_28, kv_28, ag_28, ln_28), np.abs(sh_28)])
-    unsigned_gamma, _ = fit_predict_gamma(X_abs_tr, y_arr, X_abs_te, di_28)
-    unsigned_ols, _, _ = fit_predict_ols(X_abs_tr, ly_arr, X_abs_te, di_28, duan=True)
+    # one_fact_shortcut: Raw unstripped bus voltage dip (swamped by common grid drift S_grid!)
+    of_tot = {d: 0.0 for d in DISTRICTS}
+    for ep in episodes:
+        t = ep["t"]
+        rec = ep["recorded"]
+        cands = upstream_of[rec]
+        if not cands:
+            of_tot[rec] += ep["mwh"]
+            continue
+        best_u = min(cands, key=lambda u: float(np.min(V[D_IDX[u], t - 4: t - 1])))
+        best_v = float(np.min(V[D_IDX[best_u], t - 4: t - 1]))
+        if best_v < -5.2 and best_v < float(np.min(V[D_IDX[rec], t - 4: t - 1])) - 1.8:
+            of_tot[best_u] += ep["mwh"]
+        else:
+            of_tot[rec] += ep["mwh"]
+    one_fact = {d: (of_tot[d] / n_years) * PLAN_2028[d]["scale_60kv"] for d in DISTRICTS}
 
-    X_sgn_tr = np.column_stack([design_base(di_arr, kv_arr, ag_arr, ln_arr), sh_arr])
-    X_sgn_te = np.column_stack([design_base(di_28, kv_28, ag_28, ln_28), sh_28])
-    pooled_signed, _, _ = fit_predict_ols(X_sgn_tr, ly_arr, X_sgn_te, di_28, duan=True)
+    # over-corrected: overly permissive upstream attribution (z < -0.5 on [t-6, t-1] along directed corridors -> steals Coimbra local faults to Aveiro!)
+    Z_med, _, _ = strip_and_std("median", "mad")
+    over_tot = {d: 0.0 for d in DISTRICTS}
+    for ep in episodes:
+        t = ep["t"]
+        rec = ep["recorded"]
+        cands = upstream_of[rec]
+        if cands:
+            best_u = min(cands, key=lambda u: float(np.min(Z_med[D_IDX[u], t - 6: t])))
+            if float(np.min(Z_med[D_IDX[best_u], t - 6: t])) < -0.5:
+                # 2-hop aggressive upstream trace: if best_u itself has an upstream hub dipping < -0.5, attribute there too!
+                c2 = upstream_of[best_u]
+                if c2:
+                    u2 = min(c2, key=lambda u: float(np.min(Z_med[D_IDX[u], t - 8: t - 1])))
+                    if float(np.min(Z_med[D_IDX[u2], t - 8: t - 1])) < -0.5:
+                        over_tot[u2] += ep["mwh"]
+                        continue
+                over_tot[best_u] += ep["mwh"]
+                continue
+        over_tot[rec] += ep["mwh"]
+    over = {d: (over_tot[d] / n_years) * PLAN_2028[d]["scale_60kv"] for d in DISTRICTS}
 
-    X_raw_tr = np.column_stack([design_base(di_arr, kv_arr, ag_arr, ln_arr), raw_panel * sh_arr, np.abs(sh_arr)])
-    X_raw_te = np.column_stack([design_base(di_28, kv_28, ag_28, ln_28), raw_28 * sh_28, np.abs(sh_28)])
-    raw_angle_join, _, _ = fit_predict_ols(X_raw_tr, ly_arr, X_raw_te, di_28, duan=True)
+    # cutoff: raw voltage < -4.0% without common-mode stripping
+    cut_tot = {d: 0.0 for d in DISTRICTS}
+    for ep in episodes:
+        t = ep["t"]
+        rec = ep["recorded"]
+        cands = upstream_of[rec]
+        if cands:
+            best_u = min(cands, key=lambda u: float(np.min(V[D_IDX[u], t - 4: t - 1])))
+            if float(np.min(V[D_IDX[best_u], t - 4: t - 1])) < -4.0:
+                cut_tot[best_u] += ep["mwh"]
+            else:
+                cut_tot[rec] += ep["mwh"]
+        else:
+            cut_tot[rec] += ep["mwh"]
+    cutoff = {d: (cut_tot[d] / n_years) * PLAN_2028[d]["scale_60kv"] for d in DISTRICTS}
 
-    # Over-corrected: treat every span as export-aligned (+|r_hat * shift|)
-    X_over_te = np.column_stack([design_base(di_28, kv_28, ag_28, ln_28), np.abs(r_28 * sh_28), np.abs(sh_28)])
-    pred_over = np.exp(X_over_te @ b_gold) * sm_gold
-    over_export = {d: float(np.sum(pred_over[di_28 == i])) for i, d in enumerate(DISTRICTS)}
-
-    m_tr, m_te = yr_arr <= 2025, yr_arr == 2026
-    _, bg25, _ = fit_predict_ols(X_gold_tr[m_tr], ly_arr[m_tr], X_gold_tr[m_te], di_arr[m_te], duan=True)
-    _, ba25, _ = fit_predict_ols(X_abs_tr[m_tr], ly_arr[m_tr], X_abs_tr[m_te], di_arr[m_te], duan=True)
-    _, br25, _ = fit_predict_ols(X_raw_tr[m_tr], ly_arr[m_tr], X_raw_tr[m_te], di_arr[m_te], duan=True)
-    pos26 = (r_panel[m_te] * sh_arr[m_te]) > 5.0
-    neg26 = (r_panel[m_te] * sh_arr[m_te]) < -5.0
-    p_g26 = X_gold_tr[m_te] @ bg25
-    p_a26 = X_abs_tr[m_te] @ ba25
-    p_r26 = X_raw_tr[m_te] @ br25
-    f2 = {
-        "truth": float(np.mean(ly_arr[m_te][pos26]) - np.mean(ly_arr[m_te][neg26])),
-        "golden": float(np.mean(p_g26[pos26]) - np.mean(p_g26[neg26])),
-        "unsigned": float(np.mean(p_a26[pos26]) - np.mean(p_a26[neg26])),
-        "raw_angle": float(np.mean(p_r26[pos26]) - np.mean(p_r26[neg26])),
-        "rmse_gold_26": float(np.sqrt(np.mean((ly_arr[m_te] - p_g26) ** 2))),
-        "rmse_unsigned_26": float(np.sqrt(np.mean((ly_arr[m_te] - p_a26) ** 2))),
-    }
-    return {
-        "golden": golden, "variants": variants, "raw": unsigned_gamma, "rigorous": unsigned_ols,
-        "direct": pooled_signed, "one_fact": raw_angle_join, "over": over_export, "f2": f2,
-    }
-
-
-# ===========================================================================
-# STEP 3 (E3): MV Circuit-Breaker Post-Service Switching-Cycle Wear Rebuild
-# ===========================================================================
-S3_PARAMS = {
-    "Kajaani":   {"b0": -3.62, "snap26_mean": 0.40, "elap_c26": 106.0, "elap_s26": 100.0},
-    "Kokkola":   {"b0": -3.60, "snap26_mean": 0.54, "elap_c26":  88.0, "elap_s26":  84.0},
-    "Kuopio":    {"b0": -3.28, "snap26_mean": 0.88, "elap_c26":  14.0, "elap_s26":  12.0},
-    "Oulu":      {"b0": -3.32, "snap26_mean": 0.60, "elap_c26":  56.0, "elap_s26":  54.0},
-    "Rovaniemi": {"b0": -3.95, "snap26_mean": 0.70, "elap_c26":  36.0, "elap_s26":  32.0},
-    "Vaasa":     {"b0": -3.36, "snap26_mean": 0.58, "elap_c26":  58.0, "elap_s26":  56.0},
-}
-
-
-def simulate_step3(seed):
-    rng = np.random.default_rng(seed + 303)
-    n_per_d = 400
-    n_tot = n_per_d * len(DISTRICTS)
-    cohorts = [2022, 2023, 2024, 2025]
-
-    b_snap = 0.85
-    b_ac = 0.0115
-    b_as = 0.0295
-    b_age = 0.018
-    b_heavy = 0.28
-    sig_sev = 0.30
-
-    di_b = np.repeat(np.arange(len(DISTRICTS)), n_per_d)
-    age_26 = rng.uniform(4.0, 32.0, size=n_tot)
-    heavy = (rng.random(n_tot) < 0.35).astype(float)
-    daily_fault_rate = rng.uniform(0.065, 0.095, size=n_tot)
-    daily_switch_rate = rng.uniform(0.18, 0.28, size=n_tot)
-    mean_ka_per_fault = rng.uniform(9.5, 14.5, size=n_tot)
-
-    hist_rows = []
-    for yr in cohorts:
-        age_y = np.maximum(age_26 - (2026 - yr), 1.0)
-        w_snap = np.clip(rng.normal(0.62, 0.22, size=n_tot), 0.10, 1.30)
-        elap_c = rng.uniform(5.0, 118.0, size=n_tot)
-        elap_s = rng.uniform(5.0, 112.0, size=n_tot)
-
-        ann_faults = rng.poisson(365.0 * daily_fault_rate)
-        ann_switches = rng.poisson(365.0 * daily_switch_rate)
-        ann_ka = np.where(ann_faults > 0, rng.gamma(np.maximum(ann_faults, 1) * 4.0, mean_ka_per_fault / 4.0), 0.0)
-        ann_c_serv = rng.integers(3, 5, size=n_tot)
-        ann_s_serv = rng.integers(3, 6, size=n_tot)
-
-        n_fc_post = rng.poisson(elap_c * daily_fault_rate)
-        a_contact = np.where(n_fc_post > 0, rng.gamma(np.maximum(n_fc_post, 1) * 4.0, mean_ka_per_fault / 4.0), 0.0)
-        a_spring = rng.poisson(elap_s * (daily_fault_rate + daily_switch_rate)).astype(float)
-
-        b0_arr = np.array([S3_PARAMS[DISTRICTS[i]]["b0"] for i in di_b])
-        eta = b0_arr + b_snap * w_snap + b_ac * a_contact + b_as * a_spring + b_age * age_y + b_heavy * heavy
-        lam = np.exp(eta)
-        # 5x event-frequency scaling with 0.20 MWh/event mean keeps exact E[mwh] = lam while slashing sampling variance!
-        n_fail = rng.poisson(lam * 5.0)
-        mwh = np.zeros(n_tot)
-        pos = n_fail > 0
-        for idx in np.where(pos)[0]:
-            mwh[idx] = float(np.sum(0.20 * np.exp(rng.normal(-0.5 * sig_sev * sig_sev, sig_sev, size=n_fail[idx]))))
-
-        hist_rows.append({
-            "year": np.full(n_tot, yr), "di": di_b.copy(), "age": age_y, "heavy": heavy.copy(),
-            "w_snap": w_snap, "elap_c": elap_c, "elap_s": elap_s,
-            "a_contact": a_contact, "a_spring": a_spring,
-            "ann_faults": ann_faults, "ann_switches": ann_switches, "ann_ka": ann_ka,
-            "ann_c_serv": ann_c_serv, "ann_s_serv": ann_s_serv,
-            "n_fail": n_fail, "mwh": mwh, "lam": lam,
-        })
-
-    w_snap26 = np.zeros(n_tot)
-    elap_c26 = np.zeros(n_tot)
-    elap_s26 = np.zeros(n_tot)
-    for i, d in enumerate(DISTRICTS):
-        p = S3_PARAMS[d]
-        sl = slice(i * n_per_d, (i + 1) * n_per_d)
-        w_snap26[sl] = np.clip(rng.normal(p["snap26_mean"], 0.16, size=n_per_d), 0.10, 1.35)
-        elap_c26[sl] = np.clip(rng.normal(p["elap_c26"], 14.0, size=n_per_d), 2.0, 130.0)
-        elap_s26[sl] = np.clip(rng.normal(p["elap_s26"], 13.0, size=n_per_d), 2.0, 125.0)
-
-    ann_faults26 = rng.poisson(365.0 * daily_fault_rate)
-    ann_switches26 = rng.poisson(365.0 * daily_switch_rate)
-    ann_ka26 = np.where(ann_faults26 > 0, rng.gamma(np.maximum(ann_faults26, 1) * 4.0, mean_ka_per_fault / 4.0), 0.0)
-    ann_c_serv26 = rng.integers(3, 5, size=n_tot)
-    ann_s_serv26 = rng.integers(3, 6, size=n_tot)
-
-    n_fc_post26 = rng.poisson(elap_c26 * daily_fault_rate)
-    a_contact26 = np.where(n_fc_post26 > 0, rng.gamma(np.maximum(n_fc_post26, 1) * 4.0, mean_ka_per_fault / 4.0), 0.0)
-    a_spring26 = rng.poisson(elap_s26 * (daily_fault_rate + daily_switch_rate)).astype(float)
-
-    b0_arr = np.array([S3_PARAMS[DISTRICTS[i]]["b0"] for i in di_b])
-    eta28 = b0_arr + b_snap * w_snap26 + b_ac * a_contact26 + b_as * a_spring26 + b_age * (age_26 + 2.0) + b_heavy * heavy
-    lam28 = np.exp(eta28)
-    truth = {d: float(np.sum(lam28[di_b == i]) * BREAKER_SCALE_2028[d]) for i, d in enumerate(DISTRICTS)}
-
-    fleet26 = {
-        "di": di_b, "age28": age_26 + 2.0, "heavy": heavy,
-        "w_snap": w_snap26, "elap_c": elap_c26, "elap_s": elap_s26,
-        "a_contact": a_contact26, "a_spring": a_spring26,
-        "ann_faults": ann_faults26, "ann_switches": ann_switches26, "ann_ka": ann_ka26,
-        "ann_c_serv": ann_c_serv26, "ann_s_serv": ann_s_serv26,
-    }
-    return {"hist": hist_rows, "fleet26": fleet26}, truth
-
-
-def _fit_poisson_glm(X, y, l2=0.0):
-    p = X.shape[1]
-    b = np.zeros(p)
-    b[0] = math.log(max(float(np.mean(y)), 1e-4))
-    reg = np.eye(p) * l2
-    reg[0, 0] = 0.0
-    for _ in range(20):
-        eta = np.clip(X @ b, -8.0, 8.0)
-        mu = np.exp(eta)
-        g = X.T @ (y - mu) - reg @ b
-        H = -(X.T * mu) @ X - reg - 1e-9 * np.eye(p)
-        step = np.linalg.solve(-H, g)
-        b_new = b + step
-        if np.max(np.abs(step)) < 1e-7:
-            b = b_new
-            break
-        b = b_new
-    return b
-
-
-def estimate_step3_all(data):
-    hist = data["hist"]
-    f26 = data["fleet26"]
-    yr = np.concatenate([r["year"] for r in hist])
-    di = np.concatenate([r["di"] for r in hist])
-    ag = np.concatenate([r["age"] for r in hist])
-    hv = np.concatenate([r["heavy"] for r in hist])
-    ws = np.concatenate([r["w_snap"] for r in hist])
-    ac = np.concatenate([r["a_contact"] for r in hist])
-    as_ = np.concatenate([r["a_spring"] for r in hist])
-    ec = np.concatenate([r["elap_c"] for r in hist])
-    es = np.concatenate([r["elap_s"] for r in hist])
-    af = np.concatenate([r["ann_faults"] for r in hist])
-    asw = np.concatenate([r["ann_switches"] for r in hist])
-    aka = np.concatenate([r["ann_ka"] for r in hist])
-    acs = np.concatenate([r["ann_c_serv"] for r in hist])
-    ass = np.concatenate([r["ann_s_serv"] for r in hist])
-    nf = np.concatenate([r["n_fail"] for r in hist]).astype(float)
-    mwh = np.concatenate([r["mwh"] for r in hist])
-
-    def dmat(di_v):
-        D = np.zeros((len(di_v), len(DISTRICTS)))
-        D[np.arange(len(di_v)), di_v] = 1.0
-        return D
-
-    def pred_by_d(b, X_te):
-        mu = np.exp(np.clip(X_te @ b, -8.0, 8.0))
-        return {d: float(np.sum(mu[f26["di"] == i]) * BREAKER_SCALE_2028[d]) for i, d in enumerate(DISTRICTS)}
-
-    X_g_tr = np.column_stack([dmat(di), ws, ac, as_, ag, hv])
-    X_g_te = np.column_stack([dmat(f26["di"]), f26["w_snap"], f26["a_contact"], f26["a_spring"], f26["age28"], f26["heavy"]])
-    b_gold = _fit_poisson_glm(X_g_tr, mwh, l2=1e-4)
-    golden = pred_by_d(b_gold, X_g_te)
-
-    # 14 Defensible Variants (all using true rebuilt accruals)
-    variants = {"V3_00": golden}
-    sev_mean = float(np.sum(mwh) / max(np.sum(nf), 1.0))
-    b_freq = _fit_poisson_glm(X_g_tr, nf, l2=1e-4)
-    variants["V3_01"] = {d: v * sev_mean for d, v in pred_by_d(b_freq, X_g_te).items()}
-    variants["V3_02"] = pred_by_d(_fit_poisson_glm(X_g_tr, mwh, l2=0.5), X_g_te)
-    variants["V3_03"] = pred_by_d(_fit_poisson_glm(X_g_tr, mwh, l2=2.0), X_g_te)
-    variants["V3_04"] = pred_by_d(_fit_poisson_glm(X_g_tr, mwh, l2=5.0), X_g_te)
-    X_ex_tr = np.column_stack([X_g_tr, af / 30.0, aka / 300.0, asw / 80.0])
-    X_ex_te = np.column_stack([X_g_te, f26["ann_faults"] / 30.0, f26["ann_ka"] / 300.0, f26["ann_switches"] / 80.0])
-    variants["V3_05"] = pred_by_d(_fit_poisson_glm(X_ex_tr, mwh, l2=1e-3), X_ex_te)
-    X_el_tr = np.column_stack([X_g_tr, ec / 100.0, es / 100.0])
-    X_el_te = np.column_stack([X_g_te, f26["elap_c"] / 100.0, f26["elap_s"] / 100.0])
-    variants["V3_06"] = pred_by_d(_fit_poisson_glm(X_el_tr, mwh, l2=1e-3), X_el_te)
-    # V3_07: Tweedie-like variance-weighted IRLS (V(mu) = mu^1.5)
-    b_tw = b_gold.copy()
-    for _ in range(12):
-        eta = np.clip(X_g_tr @ b_tw, -8.0, 8.0)
-        mu = np.exp(eta)
-        w = np.sqrt(mu)  # mu^2 / mu^1.5 = mu^0.5
-        g = X_g_tr.T @ ((mwh - mu) / (np.sqrt(mu) + 1e-6))
-        H = -(X_g_tr.T * w) @ X_g_tr - 1e-4 * np.eye(X_g_tr.shape[1])
-        b_tw = b_tw + np.linalg.solve(-H, g)
-    variants["V3_07"] = pred_by_d(b_tw, X_g_te)
-    m3 = yr >= 2023
-    variants["V3_08"] = pred_by_d(_fit_poisson_glm(X_g_tr[m3], mwh[m3], l2=1e-3), X_g_te)
-    X_q_tr = np.column_stack([X_g_tr, ws ** 2, (ac / 100.0) ** 2, (as_ / 30.0) ** 2])
-    X_q_te = np.column_stack([X_g_te, f26["w_snap"] ** 2, (f26["a_contact"] / 100.0) ** 2, (f26["a_spring"] / 30.0) ** 2])
-    variants["V3_09"] = pred_by_d(_fit_poisson_glm(X_q_tr, mwh, l2=0.5), X_q_te)
-    mu_f = np.exp(np.clip(X_g_te @ b_freq, -8.0, 8.0))
-    v_ds = {}
-    for i, d in enumerate(DISTRICTS):
-        mi = di == i
-        s_d = float(np.sum(mwh[mi]) / max(np.sum(nf[mi]), 1.0))
-        v_ds[d] = float(np.sum(mu_f[f26["di"] == i]) * s_d * BREAKER_SCALE_2028[d])
-    variants["V3_10"] = v_ds
-    X_in_tr = np.column_stack([X_g_tr, ws * hv, (ac / 100.0) * hv])
-    X_in_te = np.column_stack([X_g_te, f26["w_snap"] * f26["heavy"], (f26["a_contact"] / 100.0) * f26["heavy"]])
-    variants["V3_11"] = pred_by_d(_fit_poisson_glm(X_in_tr, mwh, l2=0.5), X_in_te)
-    Yfe = np.column_stack([(yr == y).astype(float) for y in [2023, 2024, 2025]])
-    Yfe26 = np.zeros((len(f26["di"]), 3))
-    Yfe26[:, -1] = 1.0
-    variants["V3_12"] = pred_by_d(_fit_poisson_glm(np.column_stack([X_g_tr, Yfe]), mwh, l2=1e-3), np.column_stack([X_g_te, Yfe26]))
-    # V3_13: District-separate Quasi-Poisson with mild ridge (l2=0.5)
-    v_sep = {}
-    for i, d in enumerate(DISTRICTS):
-        mi, m26 = di == i, f26["di"] == i
-        Xi = np.column_stack([np.ones(mi.sum()), ws[mi], ac[mi], as_[mi], ag[mi], hv[mi]])
-        X26i = np.column_stack([np.ones(m26.sum()), f26["w_snap"][m26], f26["a_contact"][m26], f26["a_spring"][m26], f26["age28"][m26], f26["heavy"][m26]])
-        bi = _fit_poisson_glm(Xi, mwh[mi], l2=0.5)
-        v_sep[d] = float(np.sum(np.exp(np.clip(X26i @ bi, -8.0, 8.0))) * BREAKER_SCALE_2028[d])
-    variants["V3_13"] = v_sep
-
-    # Wrong / Hurried / Frontier-Trap Routes
-    X_sn_tr = np.column_stack([dmat(di), ws, ag, hv])
-    X_sn_te = np.column_stack([dmat(f26["di"]), f26["w_snap"], f26["age28"], f26["heavy"]])
-    snap_only = pred_by_d(_fit_poisson_glm(X_sn_tr, mwh, l2=1e-4), X_sn_te)
-
-    X_st_tr = np.column_stack([dmat(di), ws, ag, hv, af / 30.0, aka / 300.0, asw / 80.0, acs, ass, af / np.maximum(acs, 1.0)])
-    X_st_te = np.column_stack([dmat(f26["di"]), f26["w_snap"], f26["age28"], f26["heavy"],
-                               f26["ann_faults"] / 30.0, f26["ann_ka"] / 300.0, f26["ann_switches"] / 80.0,
-                               f26["ann_c_serv"], f26["ann_s_serv"], f26["ann_faults"] / np.maximum(f26["ann_c_serv"], 1.0)])
-    static_agg = pred_by_d(_fit_poisson_glm(X_st_tr, mwh, l2=1e-3), X_st_te)
-
-    X_1f_tr = np.column_stack([dmat(di), ws, ac, ag, hv])
-    X_1f_te = np.column_stack([dmat(f26["di"]), f26["w_snap"], f26["a_contact"], f26["age28"], f26["heavy"]])
-    one_channel = pred_by_d(_fit_poisson_glm(X_1f_tr, mwh, l2=1e-4), X_1f_te)
-
-    # Over-corrected: substitute un-reset 6-month cumulative totals (0.50 * annual) for post-service accruals
-    X_ov_te = np.column_stack([dmat(f26["di"]), f26["w_snap"], f26["ann_ka"] * 0.50, (f26["ann_faults"] + f26["ann_switches"]) * 0.50, f26["age28"], f26["heavy"]])
-    over_full_yr = pred_by_d(b_gold, X_ov_te)
-
-    # 2025 F3 check
-    m_tr, m_te = yr <= 2024, yr == 2025
-    bg24 = _fit_poisson_glm(X_g_tr[m_tr], mwh[m_tr], l2=1e-4)
-    bst24 = _fit_poisson_glm(X_st_tr[m_tr], mwh[m_tr], l2=1e-3)
-    b1f24 = _fit_poisson_glm(X_1f_tr[m_tr], mwh[m_tr], l2=1e-4)
-    pg25 = np.exp(np.clip(X_g_tr[m_te] @ bg24, -8.0, 8.0))
-    pst25 = np.exp(np.clip(X_st_tr[m_te] @ bst24, -8.0, 8.0))
-    p1f25 = np.exp(np.clip(X_1f_tr[m_te] @ b1f24, -8.0, 8.0))
-    phase25 = (ac[m_te] / np.std(ac[m_te])) + (as_[m_te] / np.std(as_[m_te]))
-    q_hi, q_lo = np.percentile(phase25, [75, 25])
-    hi25, lo25 = phase25 >= q_hi, phase25 <= q_lo
-    f3 = {
-        "truth": float(np.mean(mwh[m_te][hi25]) - np.mean(mwh[m_te][lo25])),
-        "golden": float(np.mean(pg25[hi25]) - np.mean(pg25[lo25])),
-        "static_agg": float(np.mean(pst25[hi25]) - np.mean(pst25[lo25])),
-        "one_channel": float(np.mean(p1f25[hi25]) - np.mean(p1f25[lo25])),
-    }
-    return {
-        "golden": golden, "variants": variants, "raw": snap_only, "rigorous": static_agg,
-        "direct": snap_only, "one_fact": one_channel, "over": over_full_yr, "f3": f3,
-    }
-
-
-# ===========================================================================
-# STEP 4 (E4): Underground Cable-Joint 2026 Diverging Symmetric PD-Grade HMM
-# ===========================================================================
-P_TRUE = np.array([
-    [0.91, 0.08, 0.01, 0.00],
-    [0.01, 0.87, 0.11, 0.01],
-    [0.00, 0.01, 0.86, 0.13],
-    [0.00, 0.00, 0.01, 0.99],
-])
-# Convex state failure MWh/joint/yr (1,400 joints/district -> E4 in ~35..265 MWh/yr!)
-MU_Z = np.array([0.004, 0.014, 0.056, 0.275])
-EPS_HIST = 0.025
-
-S4_PARAMS = {
-    "Kajaani":   {"pi1_26": [0.68, 0.20, 0.08, 0.04], "eps26": 0.36},
-    "Kokkola":   {"pi1_26": [0.22, 0.22, 0.26, 0.30], "eps26": 0.46},
-    "Kuopio":    {"pi1_26": [0.82, 0.13, 0.03, 0.02], "eps26": 0.50},
-    "Oulu":      {"pi1_26": [0.50, 0.24, 0.16, 0.10], "eps26": 0.44},
-    "Rovaniemi": {"pi1_26": [0.08, 0.12, 0.22, 0.58], "eps26": 0.52},
-    "Vaasa":     {"pi1_26": [0.60, 0.22, 0.12, 0.06], "eps26": 0.46},
-}
-
-
-def _emiss_mat(eps):
-    E = np.full((4, 4), eps / 3.0)
-    np.fill_diagonal(E, 1.0 - eps)
-    return E
-
-
-def _sim_chains(rng, n, pi1, P, eps):
-    Z = np.zeros((n, 4), dtype=int)
-    Z[:, 0] = rng.choice(4, size=n, p=pi1)
-    for t in range(1, 4):
-        u = rng.random(n)
-        cdf = np.cumsum(P[Z[:, t - 1]], axis=1)
-        Z[:, t] = (u[:, None] > cdf).sum(axis=1)
-    E = _emiss_mat(eps)
-    Y = np.zeros((n, 4), dtype=int)
-    for t in range(4):
-        u = rng.random(n)
-        cdf = np.cumsum(E[Z[:, t]], axis=1)
-        Y[:, t] = (u[:, None] > cdf).sum(axis=1)
-    return Z, Y
-
-
-def simulate_step4(seed):
-    rng = np.random.default_rng(seed + 404)
-    n_per_d_yr = 1400
-    all_Y_h, all_Z_h, all_mwh_h, all_yr_h, all_di_h = [], [], [], [], []
-    pi_hist = np.array([0.42, 0.24, 0.18, 0.16])
-    for yr in [2022, 2023, 2024, 2025]:
-        for di, d in enumerate(DISTRICTS):
-            Z, Y = _sim_chains(rng, n_per_d_yr, pi_hist, P_TRUE, EPS_HIST)
-            lam = MU_Z[Z[:, 3]]
-            # 10x scaled counts * 0.10 MWh/event keeps exact E[mwh|Z_4] = lam with low finite-sample jitter
-            n_f = rng.poisson(lam * 10.0)
-            mwh = n_f * 0.10
-            all_Y_h.append(Y)
-            all_Z_h.append(Z)
-            all_mwh_h.append(mwh)
-            all_yr_h.append(np.full(n_per_d_yr, yr))
-            all_di_h.append(np.full(n_per_d_yr, di))
-
-    hist_cohorts = {
-        "Y": np.vstack(all_Y_h), "Z": np.vstack(all_Z_h),
-        "mwh": np.concatenate(all_mwh_h), "year": np.concatenate(all_yr_h),
-        "di": np.concatenate(all_di_h),
-    }
-
-    score26 = {}
-    truth = {}
-    for d in DISTRICTS:
-        p = S4_PARAMS[d]
-        Z26, Y26 = _sim_chains(rng, n_per_d_yr, np.array(p["pi1_26"]), P_TRUE, p["eps26"])
-        score26[d] = {"Y": Y26, "Z": Z26}
-        truth[d] = float(np.sum(MU_Z[Z26[:, 3]]) * JOINT_SCALE_2028[d])
-
-    return {"hist": hist_cohorts, "score26": score26}, truth
-
-
-def _hmm_fit_district(Y, P_mat, init_eps=0.35, method="BFGS"):
-    codes = Y[:, 0] * 64 + Y[:, 1] * 16 + Y[:, 2] * 4 + Y[:, 3]
-    uc, cnt = np.unique(codes, return_counts=True)
-    y0, y1, y2, y3 = (uc // 64) % 4, (uc // 16) % 4, (uc // 4) % 4, uc % 4
-    cnt_f = cnt.astype(float)
-
-    def unpack(theta):
-        z = np.array([theta[0], theta[1], theta[2], 0.0])
-        z = z - np.max(z)
-        pi1 = np.exp(z)
-        pi1 = pi1 / np.sum(pi1)
-        eps = 0.005 + 0.695 / (1.0 + math.exp(-float(np.clip(theta[3], -12, 12))))
-        return pi1, eps
-
-    def nll(theta):
-        pi1, eps = unpack(theta)
-        E = _emiss_mat(eps)
-        a0 = pi1[None, :] * E[:, y0].T
-        a1 = (a0 @ P_mat) * E[:, y1].T
-        a2 = (a1 @ P_mat) * E[:, y2].T
-        a3 = (a2 @ P_mat) * E[:, y3].T
-        lik = np.maximum(np.sum(a3, axis=1), 1e-300)
-        return -float(np.dot(cnt_f, np.log(lik)))
-
-    x0 = np.array([0.0, 0.0, 0.0, math.log((init_eps - 0.005) / (0.70 - init_eps))])
-    res = minimize(nll, x0, method=method)
-    pi1_hat, eps_hat = unpack(res.x)
-    E = _emiss_mat(eps_hat)
-    a0 = pi1_hat[None, :] * E[:, y0].T
-    a1 = (a0 @ P_mat) * E[:, y1].T
-    a2 = (a1 @ P_mat) * E[:, y2].T
-    a3 = (a2 @ P_mat) * E[:, y3].T
-    post_z4 = a3 / np.maximum(np.sum(a3, axis=1, keepdims=True), 1e-300)
-    q4_latent_counts = cnt_f @ post_z4
-    return pi1_hat, eps_hat, q4_latent_counts, E
-
-
-def _hmm_estimate_hist(Y_h, mwh_h):
-    codes = Y_h[:, 0] * 64 + Y_h[:, 1] * 16 + Y_h[:, 2] * 4 + Y_h[:, 3]
-    uc, cnt = np.unique(codes, return_counts=True)
-    y0, y1, y2, y3 = (uc // 64) % 4, (uc // 16) % 4, (uc // 4) % 4, uc % 4
-    cnt_f = cnt.astype(float)
-
-    C = np.zeros((4, 4))
-    for t in range(3):
-        np.add.at(C, (Y_h[:, t], Y_h[:, t + 1]), 1.0)
-    P_obs = C / np.maximum(C.sum(axis=1, keepdims=True), 1.0)
-
-    P_warm = np.array([
-        [0.90, 0.09, 0.01, 0.00],
-        [0.01, 0.87, 0.11, 0.01],
-        [0.00, 0.01, 0.86, 0.13],
-        [0.00, 0.00, 0.01, 0.99],
+    # Falsification F2: Standardized residual lag-3 asymmetry on Braga recorded outages
+    br_ts = np.array([ep["t"] for ep in episodes if ep["recorded"] == "Braga"])
+    ci = D_IDX["Coimbra"]
+    f2_obs = float(np.mean(-Z_med[ci, br_ts - 3] - (-Z_med[ci, br_ts + 3])))
+    attr_ts = np.array([
+        ep["t"] for ep in episodes
+        if ep["recorded"] == "Braga" and float(np.min(Z_med[ci, ep["t"] - 4: ep["t"] - 1])) < -3.6
     ])
-    P = 0.5 * P_obs + 0.5 * P_warm
-    P = P / P.sum(axis=1, keepdims=True)
-    pi1 = np.bincount(Y_h[:, 0], minlength=4).astype(float) / len(Y_h)
-    eps = 0.03
+    mean_sig_t3 = float(np.mean(-Z_med[ci, attr_ts - 3])) if len(attr_ts) else 0.0
+    n_rig = sum(
+        1 for ep in episodes
+        if ep["recorded"] == "Braga" and ep["dual_trip"] and ep["upstream_trip_t"] is not None and ep["upstream_trip_t"] < ep["t"]
+    )
+    n_1f = sum(
+        1 for ep in episodes
+        if ep["recorded"] == "Braga"
+        and float(np.min(V[ci, ep["t"] - 4: ep["t"] - 1])) < -5.2
+        and float(np.min(V[ci, ep["t"] - 4: ep["t"] - 1])) < float(np.min(V[D_IDX["Braga"], ep["t"] - 4: ep["t"] - 1])) - 1.8
+    )
+    f2 = {
+        "obs": f2_obs,
+        "golden": float((len(attr_ts) / len(br_ts)) * mean_sig_t3),
+        "raw": 0.0,
+        "rigorous": float((n_rig / len(br_ts)) * mean_sig_t3),
+        "one_fact": float((n_1f / len(br_ts)) * mean_sig_t3),
+    }
 
-    for _ in range(30):
-        E = _emiss_mat(eps)
-        a0 = pi1[None, :] * E[:, y0].T
-        a1 = (a0 @ P) * E[:, y1].T
-        a2 = (a1 @ P) * E[:, y2].T
-        a3 = (a2 @ P) * E[:, y3].T
-        lik = np.maximum(np.sum(a3, axis=1, keepdims=True), 1e-300)
-
-        b3 = np.ones_like(a3)
-        b2 = (b3 * E[:, y3].T) @ P.T
-        b1 = (b2 * E[:, y2].T) @ P.T
-        b0 = (b1 * E[:, y1].T) @ P.T
-
-        g0, g1, g2, g3 = (a0 * b0) / lik, (a1 * b1) / lik, (a2 * b2) / lik, (a3 * b3) / lik
-        pi1 = (cnt_f @ g0) / np.sum(cnt_f)
-        xi = np.zeros((4, 4))
-        for a_t, b_np, y_np in [(a0, b1, y1), (a1, b2, y2), (a2, b3, y3)]:
-            be = b_np * E[:, y_np].T
-            w_a = (cnt_f[:, None] / lik) * a_t
-            xi += (w_a.T @ be) * P
-        P = xi / np.maximum(xi.sum(axis=1, keepdims=True), 1e-12)
-        match = sum(np.dot(cnt_f, g[np.arange(len(uc)), yv]) for g, yv in [(g0, y0), (g1, y1), (g2, y2), (g3, y3)])
-        eps = float(np.clip(1.0 - match / (4.0 * np.sum(cnt_f)), 0.002, 0.35))
-
-    E_h = _emiss_mat(eps)
-    a0 = pi1[None, :] * E_h[:, y0].T
-    a1 = (a0 @ P) * E_h[:, y1].T
-    a2 = (a1 @ P) * E_h[:, y2].T
-    a3 = (a2 @ P) * E_h[:, y3].T
-    post_u = a3 / np.maximum(np.sum(a3, axis=1, keepdims=True), 1e-300)
-    lut = np.zeros((256, 4))
-    lut[uc] = post_u
-    W_post = lut[codes]
-    mu_z_hat = np.maximum(np.linalg.lstsq(W_post, mwh_h, rcond=None)[0], 0.001)
-    mu_raw_q4 = np.array([float(np.mean(mwh_h[Y_h[:, 3] == k])) for k in range(4)])
-    return P, eps, mu_z_hat, mu_raw_q4
+    return {
+        "truth": truth, "golden": golden, "variants": variants,
+        "raw": raw, "rigorous": rig, "one_fact": one_fact, "over": over, "cutoff": cutoff,
+        "f2": f2,
+    }
 
 
-def estimate_step4_all(data):
-    hist = data["hist"]
-    sc26 = data["score26"]
-    Y_h, mwh_h, yr_h = hist["Y"], hist["mwh"], hist["year"]
+# =============================================================================
+# STEP 3 (E3): unmetered_component
+# =============================================================================
 
-    P_hat, eps_h_hat, mu_z_hat, mu_raw_q4 = _hmm_estimate_hist(Y_h, mwh_h)
-    m3 = yr_h >= 2023
-    P_hat3, _, mu_z_hat3, _ = _hmm_estimate_hist(Y_h[m3], mwh_h[m3])
+def simulate_s3(seed):
+    rng = np.random.default_rng(seed + 303)
+    n_years = 5
+    years = np.arange(2022, 2027)
+    n_per_dy = 600  # 600 MV lateral outages/district/yr -> 18,000 outages total
 
-    def traj_X(Y):
-        cols = [np.ones(len(Y))]
-        for t in range(4):
-            for k in range(1, 4):
-                cols.append((Y[:, t] == k).astype(float))
-        return np.column_stack(cols)
-    b_traj = np.linalg.lstsq(traj_X(Y_h), mwh_h, rcond=None)[0]
+    c0_true, tau_true, ct_true = 0.48, 1.35, 0.065
 
-    golden = {}
-    variants = {f"V4_{i:02d}": {} for i in range(14)}
-    raw_q4 = {}
-    rigorous_traj = {}
-    mode_shortcut = {}
-    over_deconv = {}
+    # Realistic 15 kV MV lateral load scale (~190-350 MWh/yr!)
+    # Coimbra: maritime mild temp + fast restoration (low CLPU ~1.28x), huge zero-export BTM -> raw SCADA plunges Coimbra!
+    # Evora: interior Alentejo extreme temp + long rural patrols (high CLPU ~1.88x), low BTM -> raw reclose explodes Evora to #1!
+    d_cfg = {
+        # (mean_gross_mw, mean_dur, temp_sd, exp26_mw_per_ghi, zexp22_mw, zexp26_mw)
+        "Aveiro":  (0.325, 1.48,  7.5, 0.032, 0.055, 0.115),
+        "Braga":   (0.305, 1.50,  8.0, 0.030, 0.050, 0.105),
+        "Coimbra": (0.285, 1.25,  4.8, 0.036, 0.440, 0.720),
+        "Evora":   (0.130, 3.05, 16.5, 0.025, 0.030, 0.060),
+        "Leiria":  (0.220, 1.38,  6.8, 0.026, 0.065, 0.125),
+        "Setubal": (0.235, 1.42,  7.6, 0.030, 0.050, 0.105),
+    }
 
-    f4_obs_rev, f4_gold_rev, f4_naive_rev, f4_mode_rev = [], [], [], []
+    records = {}
+    truth = {}
+    export_reg_2026 = {}
 
     for d in DISTRICTS:
-        Y26 = sc26[d]["Y"]
-        sc = JOINT_SCALE_2028[d]
-        pi1_d, eps_d, q4_lat, E_d = _hmm_fit_district(Y26, P_hat, init_eps=0.35, method="BFGS")
-        golden[d] = float(np.dot(q4_lat, mu_z_hat) * sc)
+        mu_mw, mu_dur, t_sd, exp26, z22, z26 = d_cfg[d]
+        export_reg_2026[d] = exp26
+        yr_arr, dur_arr, temp_arr, ghi_arr, net_arr, rec_arr, gross_true_arr = [], [], [], [], [], [], []
+        for yi, y in enumerate(years):
+            frac = yi / 4.0
+            exp_y = exp26 * (0.65 + 0.35 * frac)
+            zexp_y = z22 + (z26 - z22) * (frac ** 1.15)
+            theta_y = exp_y + zexp_y
 
-        codes = Y26[:, 0] * 64 + Y26[:, 1] * 16 + Y26[:, 2] * 4 + Y26[:, 3]
-        uc, cnt = np.unique(codes, return_counts=True)
-        y0, y1, y2, y3 = (uc // 64) % 4, (uc // 16) % 4, (uc // 4) % 4, uc % 4
-        cnt_f = cnt.astype(float)
+            dur = np.clip(rng.gamma(shape=3.4, scale=mu_dur / 3.4, size=n_per_dy), 0.25, 8.0)
+            temp = np.clip(17.5 + rng.normal(0.0, t_sd, size=n_per_dy), -3.0, 42.0)
+            is_day = rng.random(n_per_dy) < 0.62
+            ghi = np.where(is_day, rng.beta(2.4, 1.6, size=n_per_dy) * 0.94, 0.0)
 
-        # 14 Defensible 4-Quarter HMM Deconvolution Variants
-        variants["V4_00"][d] = golden[d]
-        pi4_marg = pi1_d @ np.linalg.matrix_power(P_hat, 3)
-        variants["V4_01"][d] = float(len(Y26) * np.dot(pi4_marg, mu_z_hat) * sc)
-        variants["V4_02"][d] = float(np.dot(q4_lat, mu_raw_q4) * sc)
-        _, _, q4_3, _ = _hmm_fit_district(Y26, P_hat3, init_eps=0.35)
-        variants["V4_03"][d] = float(np.dot(q4_3, mu_z_hat3) * sc)
-        # V4_04: Laplace-smoothed P_hat (0.5% uniform smoothing)
-        P_sm = 0.99 * P_hat + 0.01 * np.full((4, 4), 0.25)
-        _, _, q4_sm, _ = _hmm_fit_district(Y26, P_sm, init_eps=0.35)
-        variants["V4_04"][d] = float(np.dot(q4_sm, mu_z_hat) * sc)
-        # V4_05: L-BFGS-B optimizer from low init (0.15)
-        _, _, q4_lb, _ = _hmm_fit_district(Y26, P_hat, init_eps=0.15, method="L-BFGS-B")
-        variants["V4_05"][d] = float(np.dot(q4_lb, mu_z_hat) * sc)
-        # V4_06: Nelder-Mead derivative-free optimizer
-        _, _, q4_nm, _ = _hmm_fit_district(Y26, P_hat, init_eps=0.30, method="Nelder-Mead")
-        variants["V4_06"][d] = float(np.dot(q4_nm, mu_z_hat) * sc)
-        # V4_07: Baum-Welch EM (40 iters) fixing P_hat
-        pi_bw, eps_bw = np.full(4, 0.25), 0.35
-        for _ in range(40):
-            Eb = _emiss_mat(eps_bw)
-            a0 = pi_bw[None, :] * Eb[:, y0].T
-            a1 = (a0 @ P_hat) * Eb[:, y1].T
-            a2 = (a1 @ P_hat) * Eb[:, y2].T
-            a3 = (a2 @ P_hat) * Eb[:, y3].T
-            lk = np.maximum(np.sum(a3, axis=1, keepdims=True), 1e-300)
-            b3 = np.ones_like(a3)
-            b2 = (b3 * Eb[:, y3].T) @ P_hat.T
-            b1 = (b2 * Eb[:, y2].T) @ P_hat.T
-            b0 = (b1 * Eb[:, y1].T) @ P_hat.T
-            g0, g1, g2, g3 = (a0 * b0) / lk, (a1 * b1) / lk, (a2 * b2) / lk, (a3 * b3) / lk
-            pi_bw = (cnt_f @ g0) / np.sum(cnt_f)
-            mt = sum(np.dot(cnt_f, g[np.arange(len(uc)), yv]) for g, yv in [(g0, y0), (g1, y1), (g2, y2), (g3, y3)])
-            eps_bw = float(np.clip(1.0 - mt / (4.0 * np.sum(cnt_f)), 0.005, 0.68))
-        variants["V4_07"][d] = float(np.dot(cnt_f @ g3, mu_z_hat) * sc)
-        # V4_08: 3-quarter HMM (Q2-Q4)
-        pi_3q = pi1_d @ P_hat
-        a1_3 = pi_3q[None, :] * E_d[:, y1].T
-        a2_3 = (a1_3 @ P_hat) * E_d[:, y2].T
-        a3_3 = (a2_3 @ P_hat) * E_d[:, y3].T
-        p_3q = a3_3 / np.maximum(np.sum(a3_3, axis=1, keepdims=True), 1e-300)
-        variants["V4_08"][d] = float(np.dot(cnt_f @ p_3q, mu_z_hat) * sc)
-        # V4_09: Monotone upper-triangular P_mono
-        P_mono = np.triu(P_hat)
-        P_mono /= P_mono.sum(axis=1, keepdims=True)
-        _, _, q4_mn, _ = _hmm_fit_district(Y26, P_mono, init_eps=0.35)
-        variants["V4_09"][d] = float(np.dot(q4_mn, mu_z_hat) * sc)
-        # V4_10: District-EB historical mu_Z
-        di_idx = DISTRICTS.index(d)
-        mh_d = hist["di"] == di_idx
-        mu_d_raw = np.array([float(np.mean(mwh_h[mh_d & (Y_h[:, 3] == k)])) for k in range(4)])
-        mu_d_eb = 0.65 * mu_z_hat + 0.35 * mu_d_raw
-        variants["V4_10"][d] = float(np.dot(q4_lat, mu_d_eb) * sc)
-        # V4_11: Mild EB shrinkage of eps_d toward national mean (~0.43)
-        eps_eb = 0.94 * eps_d + 0.06 * 0.43
-        E_eb = _emiss_mat(eps_eb)
-        a0e = pi1_d[None, :] * E_eb[:, y0].T
-        a1e = (a0e @ P_hat) * E_eb[:, y1].T
-        a2e = (a1e @ P_hat) * E_eb[:, y2].T
-        a3e = (a2e @ P_hat) * E_eb[:, y3].T
-        pe = a3e / np.maximum(np.sum(a3e, axis=1, keepdims=True), 1e-300)
-        variants["V4_11"][d] = float(np.dot(cnt_f @ pe, mu_z_hat) * sc)
-        # V4_12: Hierarchical Baum-Welch gently adapting P (92% P_hat + 8% local)
-        P_loc = P_hat.copy()
-        pi_l, eps_l = pi1_d.copy(), eps_d
-        for _ in range(15):
-            El = _emiss_mat(eps_l)
-            a0 = pi_l[None, :] * El[:, y0].T
-            a1 = (a0 @ P_loc) * El[:, y1].T
-            a2 = (a1 @ P_loc) * El[:, y2].T
-            a3 = (a2 @ P_loc) * El[:, y3].T
-            lk = np.maximum(np.sum(a3, axis=1, keepdims=True), 1e-300)
-            b3 = np.ones_like(a3)
-            b2 = (b3 * El[:, y3].T) @ P_loc.T
-            b1 = (b2 * El[:, y2].T) @ P_loc.T
-            b0 = (b1 * El[:, y1].T) @ P_loc.T
-            g0, g1, g2, g3 = (a0 * b0) / lk, (a1 * b1) / lk, (a2 * b2) / lk, (a3 * b3) / lk
-            pi_l = (cnt_f @ g0) / np.sum(cnt_f)
-            xi = np.zeros((4, 4))
-            for a_t, b_np, y_np in [(a0, b1, y1), (a1, b2, y2), (a2, b3, y3)]:
-                be = b_np * El[:, y_np].T
-                w_a = (cnt_f[:, None] / lk) * a_t
-                xi += (w_a.T @ be) * P_loc
-            P_upd = xi / np.maximum(xi.sum(axis=1, keepdims=True), 1e-12)
-            P_loc = 0.92 * P_hat + 0.08 * P_upd
-            mt = sum(np.dot(cnt_f, g[np.arange(len(uc)), yv]) for g, yv in [(g0, y0), (g1, y1), (g2, y2), (g3, y3)])
-            eps_l = float(np.clip(1.0 - mt / (4.0 * np.sum(cnt_f)), 0.005, 0.68))
-        variants["V4_12"][d] = float(np.dot(cnt_f @ g3, mu_z_hat) * sc)
-        # V4_13: 85% posterior + 15% marginal pi4
-        variants["V4_13"][d] = 0.85 * variants["V4_00"][d] + 0.15 * variants["V4_01"][d]
+            gross = np.clip(
+                rng.gamma(shape=14.0, scale=mu_mw / 14.0, size=n_per_dy)
+                * (1.0 + 0.012 * np.abs(temp - 18.0))
+                * np.where(is_day, 1.15, 0.88),
+                0.08, 1.60,
+            )
+            btm = theta_y * ghi * np.exp(rng.normal(0.0, 0.045, size=n_per_dy))
+            gross = np.maximum(gross, btm + 0.055)
+            net_mw = (gross - btm) * np.exp(rng.normal(0.0, 0.018, size=n_per_dy))
 
-        # Wrong / Hurried / Frontier-Trap Routes
-        raw_q4[d] = float(np.sum(mu_raw_q4[Y26[:, 3]]) * sc)
-        rigorous_traj[d] = float(np.sum(np.maximum(traj_X(Y26) @ b_traj, 0.0)) * sc)
+            clpu = 1.0 + c0_true * (1.0 - np.exp(-dur / tau_true)) * (1.0 + ct_true * np.abs(temp - 18.0))
+            rec_mw = gross * clpu * np.exp(rng.normal(0.0, 0.032, size=n_per_dy))
 
-        mode_g = np.zeros(len(Y26), dtype=int)
-        for j in range(len(Y26)):
-            bc = np.bincount(Y26[j], minlength=4)
-            mx = np.max(bc)
-            cands = np.where(bc == mx)[0]
-            mode_g[j] = Y26[j, 3] if Y26[j, 3] in cands else cands[-1]
-        mode_shortcut[d] = float(np.sum(mu_raw_q4[mode_g]) * sc)
+            yr_arr.append(np.full(n_per_dy, y))
+            dur_arr.append(dur)
+            temp_arr.append(temp)
+            ghi_arr.append(ghi)
+            net_arr.append(net_mw)
+            rec_arr.append(rec_mw)
+            gross_true_arr.append(gross)
 
-        # Over-corrected: exaggerate 2026 noise (+0.20, near uniform singularity) via direct inversion
-        E_ov = _emiss_mat(min(eps_d + 0.20, 0.725))
-        p_obs4 = np.bincount(Y26[:, 3], minlength=4).astype(float) / len(Y26)
-        p_ov = np.maximum(np.linalg.solve(E_ov.T, p_obs4), 0.0)
-        p_ov /= np.sum(p_ov)
-        over_deconv[d] = float(len(Y26) * np.dot(p_ov, mu_z_hat) * sc)
+        yr_a = np.concatenate(yr_arr)
+        dur_a = np.concatenate(dur_arr)
+        temp_a = np.concatenate(temp_arr)
+        ghi_a = np.concatenate(ghi_arr)
+        net_a = np.concatenate(net_arr)
+        rec_a = np.concatenate(rec_arr)
+        records[d] = (yr_a, dur_a, temp_a, ghi_a, net_a, rec_a)
+        gross_all = np.concatenate(gross_true_arr)
+        truth[d] = float(np.sum(gross_all * dur_a) / n_years) * PLAN_2028[d]["scale_mv"]
 
-        # 2026 F4 lag-2 backward reversal rate
-        obs_rev2 = 0.5 * (float(np.mean(Y26[:, 2] < Y26[:, 0])) + float(np.mean(Y26[:, 3] < Y26[:, 1])))
-        pi2_d = pi1_d @ P_hat
-        P2 = P_hat @ P_hat
-        J_gold = 0.5 * (E_d.T @ (np.diag(pi1_d) @ P2) @ E_d + E_d.T @ (np.diag(pi2_d) @ P2) @ E_d)
-        tril = np.tril(np.ones((4, 4)), k=-1)
-        pred_rev2_gold = float(np.sum(J_gold * tril))
-        E_h = _emiss_mat(eps_h_hat)
-        p1_obs = np.bincount(Y26[:, 0], minlength=4).astype(float) / len(Y26)
-        p2_obs = np.bincount(Y26[:, 1], minlength=4).astype(float) / len(Y26)
-        J_naive = 0.5 * (E_h.T @ (np.diag(p1_obs) @ P2) @ E_h + E_h.T @ (np.diag(p2_obs) @ P2) @ E_h)
-        pred_rev2_naive = float(np.sum(J_naive * tril))
-        f4_obs_rev.append(obs_rev2)
-        f4_gold_rev.append(pred_rev2_gold)
-        f4_naive_rev.append(pred_rev2_naive)
-        f4_mode_rev.append(0.5 * pred_rev2_naive)
+    all_dur = np.concatenate([records[d][1] for d in DISTRICTS])
+    all_temp = np.concatenate([records[d][2] for d in DISTRICTS])
+    all_ghi = np.concatenate([records[d][3] for d in DISTRICTS])
+    all_net = np.concatenate([records[d][4] for d in DISTRICTS])
+    all_rec = np.concatenate([records[d][5] for d in DISTRICTS])
+    night = (all_ghi == 0.0)
+    r_night = all_rec[night] / all_net[night]
+    d_night = all_dur[night]
+    t_night = np.abs(all_temp[night] - 18.0)
 
-    f4 = {
-        "truth": float(np.mean(f4_obs_rev)),
-        "golden": float(np.mean(f4_gold_rev)),
-        "naive_q4": float(np.mean(f4_naive_rev)),
-        "mode_smooth": float(np.mean(f4_mode_rev)),
+    def fit_clpu_nls():
+        def loss(p):
+            c0, tau, ct = p
+            pred = 1.0 + c0 * (1.0 - np.exp(-d_night / max(tau, 0.1))) * (1.0 + ct * t_night)
+            return float(np.mean((np.log(r_night) - np.log(np.maximum(pred, 0.5))) ** 2))
+        res = minimize(loss, [0.40, 1.4, 0.05], method="L-BFGS-B", bounds=[(0.05, 1.5), (0.2, 8.0), (0.0, 0.3)])
+        c0, tau, ct = res.x
+        return lambda dur, temp: 1.0 + c0 * (1.0 - np.exp(-dur / tau)) * (1.0 + ct * np.abs(temp - 18.0))
+
+    def fit_clpu_poly():
+        X = np.column_stack([
+            np.ones(len(d_night)), d_night, d_night**2, np.log1p(d_night),
+            t_night, d_night * t_night, np.log1p(d_night) * t_night,
+        ])
+        b = np.linalg.lstsq(X, np.log(r_night), rcond=None)[0]
+        smear = float(np.mean(np.exp(np.log(r_night) - X @ b)))
+        def fn(dur, temp):
+            dt = np.abs(temp - 18.0)
+            Xp = np.column_stack([np.ones(len(dur)), dur, dur**2, np.log1p(dur), dt, dur * dt, np.log1p(dur) * dt])
+            return np.exp(Xp @ b) * smear
+        return fn
+
+    def fit_clpu_huber():
+        def loss(p):
+            c0, tau, ct = p
+            pred = 1.0 + c0 * (1.0 - np.exp(-d_night / max(tau, 0.1))) * (1.0 + ct * t_night)
+            r = np.log(r_night) - np.log(np.maximum(pred, 0.5))
+            dh = 0.04
+            return float(np.mean(np.where(np.abs(r) <= dh, 0.5 * r**2, dh * (np.abs(r) - 0.5 * dh))))
+        res = minimize(loss, [0.40, 1.4, 0.05], method="L-BFGS-B", bounds=[(0.05, 1.5), (0.2, 8.0), (0.0, 0.3)])
+        c0, tau, ct = res.x
+        return lambda dur, temp: 1.0 + c0 * (1.0 - np.exp(-dur / tau)) * (1.0 + ct * np.abs(temp - 18.0))
+
+    clpu_nls = fit_clpu_nls()
+    clpu_poly = fit_clpu_poly()
+    clpu_huber = fit_clpu_huber()
+
+    def eval_e3(clpu_fn, theta_mode="year_ols"):
+        out = {}
+        theta_26_map = {}
+        for d in DISTRICTS:
+            yr_a, dur_a, temp_a, ghi_a, net_a, rec_a = records[d]
+            clpu_hat = clpu_fn(dur_a, temp_a)
+            implied_btm = rec_a / clpu_hat - net_a
+            if theta_mode == "direct_deconv":
+                gross_hat = rec_a / clpu_hat
+                day26 = (yr_a == 2026) & (ghi_a > 0)
+                theta_26_map[d] = float(np.sum(implied_btm[day26] * ghi_a[day26]) / np.sum(ghi_a[day26]**2))
+            else:
+                gross_hat = net_a.copy()
+                for y in years:
+                    m_dy = (yr_a == y) & (ghi_a > 0)
+                    g = ghi_a[m_dy]
+                    ib = implied_btm[m_dy]
+                    if theta_mode == "year_ols":
+                        th = max(0.0, float(np.sum(ib * g) / np.sum(g**2)))
+                    elif theta_mode == "year_ratio":
+                        th = max(0.0, float(np.sum(ib) / np.sum(g)))
+                    elif theta_mode == "year_huber":
+                        th = max(0.0, float(np.sum(ib * g) / np.sum(g**2)))
+                        for _ in range(10):
+                            r = ib - th * g
+                            mad = np.median(np.abs(r)) * 1.4826 + 1e-6
+                            w = np.where(np.abs(r) <= 1.345 * mad, 1.0, 1.345 * mad / np.abs(r))
+                            th = max(0.0, float(np.sum(w * ib * g) / np.sum(w * g**2)))
+                    elif theta_mode == "trend_ols":
+                        m_all = (ghi_a > 0)
+                        X_t = np.column_stack([ghi_a[m_all], ghi_a[m_all] * (yr_a[m_all] - 2022)])
+                        bt = np.linalg.lstsq(X_t, implied_btm[m_all], rcond=None)[0]
+                        th = max(0.0, float(bt[0] + bt[1] * (y - 2022)))
+                    else:
+                        raise ValueError(theta_mode)
+                    gross_hat[m_dy] = net_a[m_dy] + th * g
+                    if y == 2026:
+                        theta_26_map[d] = th
+            out[d] = float(np.sum(gross_hat * dur_a) / n_years) * PLAN_2028[d]["scale_mv"]
+        return out, theta_26_map
+
+    golden, theta26_gold = eval_e3(clpu_nls, "year_ols")
+    variants = [
+        golden,
+        eval_e3(clpu_poly, "year_ols")[0],
+        eval_e3(clpu_huber, "year_huber")[0],
+        eval_e3(clpu_nls, "year_ratio")[0],
+        eval_e3(clpu_nls, "trend_ols")[0],
+        eval_e3(clpu_nls, "direct_deconv")[0],
+        eval_e3(clpu_poly, "direct_deconv")[0],
+    ]
+
+    raw = {}
+    for d in DISTRICTS:
+        _, dur_a, _, _, net_a, _ = records[d]
+        raw[d] = float(np.sum(net_a * dur_a) / n_years) * PLAN_2028[d]["scale_mv"]
+
+    rig = {}
+    for d in DISTRICTS:
+        yr_a, dur_a, _, ghi_a, net_a, _ = records[d]
+        exp_y_arr = export_reg_2026[d] * (0.65 + 0.35 * (yr_a - 2022) / 4.0)
+        rig[d] = float(np.sum((net_a + exp_y_arr * ghi_a) * dur_a) / n_years) * PLAN_2028[d]["scale_mv"]
+
+    # one_fact_shortcut: Raw reclose_2min_mw * dur (no CLPU stripping -> explodes Evora!)
+    one_fact = {}
+    for d in DISTRICTS:
+        _, dur_a, _, _, _, rec_a = records[d]
+        one_fact[d] = float(np.sum(rec_a * dur_a) / n_years) * PLAN_2028[d]["scale_mv"]
+
+    # over-corrected: treats full unstripped reclose surge (plus unstripped cold-soak tail) as permanent gross load
+    over = {}
+    for d in DISTRICTS:
+        _, dur_a, _, ghi_a, _, rec_a = records[d]
+        over[d] = float(np.sum(rec_a * (1.0 + 0.10 * dur_a) * dur_a) / n_years) * PLAN_2028[d]["scale_mv"]
+
+    # cutoff: raw reclose only on GHI > 0.45 without CLPU stripping, SCADA net elsewhere
+    cutoff = {}
+    for d in DISTRICTS:
+        _, dur_a, _, ghi_a, net_a, rec_a = records[d]
+        cutoff[d] = float(np.sum(np.where(ghi_a > 0.45, rec_a, net_a) * dur_a) / n_years) * PLAN_2028[d]["scale_mv"]
+
+    # Falsification F3: 2026 daytime (GHI > 0.4) CLPU-adjusted BTM excess per unit GHI, Coimbra minus Evora (kW/(kW/m^2))
+    def calc_f3_obs(d):
+        yr_a, dur_a, temp_a, ghi_a, net_a, rec_a = records[d]
+        m = (yr_a == 2026) & (ghi_a > 0.4)
+        ib = rec_a[m] / clpu_nls(dur_a[m], temp_a[m]) - net_a[m]
+        return float(np.sum(ib) / np.sum(ghi_a[m])) * 1000.0
+
+    def calc_f3_unstripped(d):
+        yr_a, dur_a, _, ghi_a, net_a, rec_a = records[d]
+        m = (yr_a == 2026) & (ghi_a > 0.4)
+        return float(np.sum(rec_a[m] - net_a[m]) / np.sum(ghi_a[m])) * 1000.0
+
+    f3_obs = calc_f3_obs("Coimbra") - calc_f3_obs("Evora")
+    f3 = {
+        "obs": f3_obs,
+        "golden": float(theta26_gold["Coimbra"] - theta26_gold["Evora"]) * 1000.0,
+        "raw": 0.0,
+        "rigorous": float(export_reg_2026["Coimbra"] - export_reg_2026["Evora"]) * 1000.0,
+        "one_fact": float(calc_f3_unstripped("Coimbra") - calc_f3_unstripped("Evora")),
     }
+
     return {
-        "golden": golden, "variants": variants, "raw": raw_q4, "rigorous": rigorous_traj,
-        "direct": raw_q4, "one_fact": mode_shortcut, "over": over_deconv, "f4": f4,
+        "truth": truth, "golden": golden, "variants": variants,
+        "raw": raw, "rigorous": rig, "one_fact": one_fact, "over": over, "cutoff": cutoff,
+        "f3": f3, "theta26_gold": theta26_gold,
     }
 
 
-# ===========================================================================
-# CORE SPEC ASSEMBLY & FULL CARTESIAN / MULTI-SEED VERIFICATION
-# ===========================================================================
-def build_spec(seed=SEED):
-    d1, t1 = simulate_step1(seed)
-    d2, t2 = simulate_step2(seed)
-    d3, t3 = simulate_step3(seed)
-    d4, t4 = simulate_step4(seed)
+# =============================================================================
+# STEP 4 (E4): bounded_outcome_headroom
+# =============================================================================
 
-    r1 = estimate_step1_all(d1)
-    r2 = estimate_step2_all(d2)
-    r3 = estimate_step3_all(d3)
-    r4 = estimate_step4_all(d4)
+def _softplus(x, beta=3.0):
+    bx = beta * x
+    return np.where(bx > 30.0, x, np.log1p(np.exp(np.clip(bx, -50.0, 30.0))) / beta)
+
+
+def simulate_s4(seed):
+    rng = np.random.default_rng(seed + 404)
+    n_pilot = 40
+    n_roll = 160
+    n_circ = n_pilot + n_roll
+    n_seg = 8
+
+    h_floor_true = 4.20
+    alpha_true = 0.88
+    beta_true = 3.0
+
+    # Coimbra (uniform 4.40 hr -> -6% true cut -> ~295 MWh) and Setubal (bimodal 0.75/11.50 -> exact 4.405 hr -> -51% cut -> ~275 MWh, raw ~440 -> +165 MWh jump!)
+    roll_cfg = {
+        # (mode, total_roll_mw_per_circ, hi_frac_mw, lo_h, hi_h)
+        "Aveiro":  ("bimodal", 0.615, 0.33, 0.85, 11.40),
+        "Braga":   ("uniform", 0.340, 0.50, 3.85,  4.55),
+        "Coimbra": ("uniform", 0.365, 0.50, 4.15,  4.65),  # exact 4.40 hr mean!
+        "Evora":   ("uniform", 0.315, 0.50, 3.90,  4.60),
+        "Leiria":  ("bimodal", 0.365, 0.32, 0.90, 11.20),
+        "Setubal": ("bimodal", 0.945, 0.36, 0.65, 11.10),  # exact 0.64*0.65 + 0.36*11.10 = 4.412 hr mean!
+    }
+
+    pilot_pre_h, pilot_post_h, pilot_mw, pilot_dist = [], [], [], []
+    roll_pre_h, roll_mw, roll_dist = [], [], []
+    pilot_circ_pre_mwh, pilot_circ_post_mwh, pilot_circ_mw, pilot_circ_dist = [], [], [], []
+    roll_circ_pre_mwh, roll_circ_mw, roll_circ_dist = [], [], []
+
+    truth = {}
+    for di, d in enumerate(DISTRICTS):
+        p_truth_post = 0.0
+        for ci in range(n_pilot):
+            h_true_pre = np.concatenate([rng.uniform(0.8, 4.1, 5), rng.uniform(4.4, 13.0, 3)])
+            mw_s = rng.uniform(0.015, 0.042, n_seg)
+            h_22_23 = h_true_pre[:, None] * np.exp(rng.normal(0.0, 0.08, (n_seg, 2)))
+            h_true_post = np.maximum(0.3, h_true_pre - alpha_true * _softplus(h_true_pre - h_floor_true, beta_true))
+            h_24_26 = h_true_post[:, None] * np.exp(rng.normal(0.0, 0.08, (n_seg, 3)))
+
+            pre_mean = h_22_23.mean(axis=1)
+            post_mean = h_24_26.mean(axis=1)
+            p_truth_post += float(np.sum(mw_s * h_true_post))
+
+            pilot_pre_h.append(pre_mean)
+            pilot_post_h.append(post_mean)
+            pilot_mw.append(mw_s)
+            pilot_dist.append(np.full(n_seg, di))
+
+            pilot_circ_pre_mwh.append(float(np.sum(mw_s * pre_mean)))
+            pilot_circ_post_mwh.append(float(np.sum(mw_s * post_mean)))
+            pilot_circ_mw.append(float(np.sum(mw_s)))
+            pilot_circ_dist.append(di)
+
+        mode, tot_mw_c, hi_frac, lo_h, hi_h = roll_cfg[d]
+        r_truth_post = 0.0
+        for ci in range(n_roll):
+            c_mw = tot_mw_c * rng.uniform(0.86, 1.14)
+            if mode == "uniform":
+                h_true_pre = rng.uniform(lo_h, hi_h, n_seg)
+                mw_s = c_mw * rng.dirichlet(np.full(n_seg, 4.0))
+            else:
+                h_lo = np.clip(rng.normal(lo_h, 0.15, 5), 0.45, 2.5)
+                h_hi = np.clip(rng.normal(hi_h, 0.80, 3), 6.0, 16.5)
+                h_true_pre = np.concatenate([h_lo, h_hi])
+                w_lo = (1.0 - hi_frac) * rng.dirichlet(np.full(5, 5.0))
+                w_hi = hi_frac * rng.dirichlet(np.full(3, 5.0))
+                mw_s = c_mw * np.concatenate([w_lo, w_hi])
+
+            h_22_26 = h_true_pre[:, None] * np.exp(rng.normal(0.0, 0.08, (n_seg, 5)))
+            obs_pre = h_22_26.mean(axis=1)
+            h_true_post = np.maximum(0.3, h_true_pre - alpha_true * _softplus(h_true_pre - h_floor_true, beta_true))
+            r_truth_post += float(np.sum(mw_s * h_true_post))
+
+            roll_pre_h.append(obs_pre)
+            roll_mw.append(mw_s)
+            roll_dist.append(np.full(n_seg, di))
+
+            roll_circ_pre_mwh.append(float(np.sum(mw_s * obs_pre)))
+            roll_circ_mw.append(float(np.sum(mw_s)))
+            roll_circ_dist.append(di)
+
+        truth[d] = (p_truth_post + r_truth_post) * PLAN_2028[d]["scale_dist"]
+
+    p_pre = np.concatenate(pilot_pre_h)
+    p_post = np.concatenate(pilot_post_h)
+    p_mw = np.concatenate(pilot_mw)
+    p_d = np.concatenate(pilot_dist)
+    r_pre = np.concatenate(roll_pre_h)
+    r_mw = np.concatenate(roll_mw)
+    r_d = np.concatenate(roll_dist)
+
+    pc_pre = np.array(pilot_circ_pre_mwh)
+    pc_post = np.array(pilot_circ_post_mwh)
+    pc_mw = np.array(pilot_circ_mw)
+    pc_d = np.array(pilot_circ_dist)
+    rc_pre = np.array(roll_circ_pre_mwh)
+    rc_mw = np.array(roll_circ_mw)
+    rc_d = np.array(roll_circ_dist)
+
+    def agg_e4(pred_roll_h):
+        out = {}
+        for di, d in enumerate(DISTRICTS):
+            p_sum = float(np.sum(p_mw[p_d == di] * p_post[p_d == di]))
+            r_sum = float(np.sum(r_mw[r_d == di] * pred_roll_h[r_d == di]))
+            out[d] = (p_sum + r_sum) * PLAN_2028[d]["scale_dist"]
+        return out
+
+    def fit_hinge(huber=False, weighted=False):
+        w = p_mw if weighted else np.ones_like(p_pre)
+        def loss(params):
+            hf, al = params
+            pred = p_pre - al * np.maximum(0.0, p_pre - hf)
+            r = p_post - pred
+            if huber:
+                dh = 0.25
+                return float(np.sum(w * np.where(np.abs(r) <= dh, 0.5 * r**2, dh * (np.abs(r) - 0.5 * dh))))
+            return float(np.sum(w * r**2))
+        res = minimize(loss, [3.5, 0.80], method="Nelder-Mead")
+        hf, al = float(res.x[0]), float(np.clip(res.x[1], 0.0, 1.0))
+        return lambda h: np.maximum(0.2, h - al * np.maximum(0.0, h - hf)), (hf, al)
+
+    def fit_softplus(beta_val=3.0):
+        def loss(params):
+            hf, al = params
+            pred = p_pre - al * _softplus(p_pre - hf, beta_val)
+            return float(np.mean((p_post - pred) ** 2))
+        res = minimize(loss, [3.5, 0.80], method="Nelder-Mead")
+        hf, al = float(res.x[0]), float(np.clip(res.x[1], 0.0, 1.0))
+        return lambda h: np.maximum(0.2, h - al * _softplus(h - hf, beta_val)), (hf, al)
+
+    def fit_binned_spline():
+        # Continuous piecewise-linear regression spline on h_pre with interior knots at 3.8, 4.4, 7.0 hr
+        knots = [3.8, 4.4, 7.0]
+        def basis(h):
+            cols = [np.ones_like(h), h] + [np.maximum(0.0, h - k) for k in knots]
+            return np.column_stack(cols)
+        b = np.linalg.lstsq(basis(p_pre), p_post, rcond=None)[0]
+        return lambda h: np.maximum(0.2, basis(h) @ b)
+
+    def fit_dist_alpha():
+        _, (hf_g, _) = fit_hinge()
+        al_d = {}
+        for di in range(len(DISTRICTS)):
+            m = (p_d == di)
+            ex = np.maximum(0.0, p_pre[m] - hf_g)
+            drop = p_pre[m] - p_post[m]
+            al_d[di] = float(np.clip(np.sum(ex * drop) / np.sum(ex**2), 0.0, 1.0))
+        out = np.zeros_like(r_pre)
+        for di in range(len(DISTRICTS)):
+            m = (r_d == di)
+            out[m] = np.maximum(0.2, r_pre[m] - al_d[di] * np.maximum(0.0, r_pre[m] - hf_g))
+        return out
+
+    fn_hinge, (hf_hat, al_hat) = fit_hinge(huber=False, weighted=False)
+    fn_hinge_w, _ = fit_hinge(huber=False, weighted=True)
+    fn_huber, _ = fit_hinge(huber=True, weighted=False)
+    fn_sp3, _ = fit_softplus(3.0)
+    fn_sp2, _ = fit_softplus(2.5)
+    fn_bin = fit_binned_spline()
+
+    golden = agg_e4(fn_hinge(r_pre))
+    variants = [
+        golden,
+        agg_e4(fn_hinge_w(r_pre)),
+        agg_e4(fn_huber(r_pre)),
+        agg_e4(fn_sp3(r_pre)),
+        agg_e4(fn_sp2(r_pre)),
+        agg_e4(fn_bin(r_pre)),
+        agg_e4(fit_dist_alpha()),
+    ]
+
+    circ_ratio = float(np.sum(pc_post) / np.sum(pc_pre))
+    raw = {}
+    for di, d in enumerate(DISTRICTS):
+        p_sum = float(np.sum(pc_post[pc_d == di]))
+        r_sum = float(np.sum(rc_pre[rc_d == di]) * circ_ratio)
+        raw[d] = (p_sum + r_sum) * PLAN_2028[d]["scale_dist"]
+
+    pc_hr_pre = pc_pre / pc_mw
+    pc_hr_post = pc_post / pc_mw
+    def loss_c(params):
+        hf, al = params
+        pred = pc_hr_pre - al * np.maximum(0.0, pc_hr_pre - hf)
+        return float(np.mean((pc_hr_post - pred) ** 2))
+    res_c = minimize(loss_c, [2.5, 0.65], method="Nelder-Mead")
+    hf_c, al_c = float(res_c.x[0]), float(np.clip(res_c.x[1], 0.0, 1.0))
+    rc_hr_pre = rc_pre / rc_mw
+    rc_hr_pred = np.maximum(0.2, rc_hr_pre - al_c * np.maximum(0.0, rc_hr_pre - hf_c))
+    rig = {}
+    for di, d in enumerate(DISTRICTS):
+        p_sum = float(np.sum(pc_post[pc_d == di]))
+        r_sum = float(np.sum(rc_mw[rc_d == di] * rc_hr_pred[rc_d == di]))
+        rig[d] = (p_sum + r_sum) * PLAN_2028[d]["scale_dist"]
+
+    seg_ratio = float(np.sum(p_post * p_mw) / np.sum(p_pre * p_mw))
+    one_fact = agg_e4(r_pre * seg_ratio)
+
+    # over-corrected: over-inflated floor h_floor = 8.2 hr -> leaves Setubal high above Coimbra!
+    over = agg_e4(np.maximum(0.2, r_pre - 0.90 * np.maximum(0.0, r_pre - 8.2)))
+
+    # cutoff: cuts circuits > 5.0 hr by 60%, <= 5.0 hr by 0%
+    cutoff = {}
+    for di, d in enumerate(DISTRICTS):
+        p_sum = float(np.sum(pc_post[pc_d == di]))
+        m = (rc_d == di)
+        r_sum = float(np.sum(np.where(rc_hr_pre[m] > 5.0, rc_pre[m] * 0.40, rc_pre[m])))
+        cutoff[d] = (p_sum + r_sum) * PLAN_2028[d]["scale_dist"]
+
+    m_hi = (p_pre > 8.0)
+    m_lo = (p_pre >= 2.0) & (p_pre <= 4.0)
+    pct_obs_hi = float(1.0 - np.sum(p_post[m_hi]) / np.sum(p_pre[m_hi])) * 100.0
+    pct_obs_lo = float(1.0 - np.sum(p_post[m_lo]) / np.sum(p_pre[m_lo])) * 100.0
+    f4_obs = pct_obs_hi - pct_obs_lo
+    p_gold = fn_hinge(p_pre)
+    f4_gold = (
+        (1.0 - float(np.sum(p_gold[m_hi]) / np.sum(p_pre[m_hi])))
+        - (1.0 - float(np.sum(p_gold[m_lo]) / np.sum(p_pre[m_lo])))
+    ) * 100.0
+    f4_rig_hi = float(1.0 - np.sum(np.maximum(0.2, p_pre[m_hi] - al_c * np.maximum(0.0, p_pre[m_hi] - hf_c))) / np.sum(p_pre[m_hi])) * 100.0
+    f4_rig_lo = float(1.0 - np.sum(np.maximum(0.2, p_pre[m_lo] - al_c * np.maximum(0.0, p_pre[m_lo] - hf_c))) / np.sum(p_pre[m_lo])) * 100.0
+    f4 = {
+        "obs": f4_obs,
+        "golden": f4_gold,
+        "raw": 0.0,
+        "rigorous": f4_rig_hi - f4_rig_lo,
+        "one_fact": 0.0,
+        "hf_hat": hf_hat, "al_hat": al_hat,
+        "coimbra_circ_hr": float(np.mean(rc_hr_pre[rc_d == D_IDX["Coimbra"]])),
+        "setubal_circ_hr": float(np.mean(rc_hr_pre[rc_d == D_IDX["Setubal"]])),
+    }
+
+    return {
+        "truth": truth, "golden": golden, "variants": variants,
+        "raw": raw, "rigorous": rig, "one_fact": one_fact, "over": over, "cutoff": cutoff,
+        "f4": f4,
+    }
+
+
+def _sum_maps(*maps):
+    return {d: sum(m[d] for m in maps) for d in DISTRICTS}
+
+
+def build_spec(seed=SEED):
+    r1 = simulate_s1(seed)
+    r2 = simulate_s2(seed)
+    r3 = simulate_s3(seed)
+    r4 = simulate_s4(seed)
 
     g1, g2, g3, g4 = r1["golden"], r2["golden"], r3["golden"], r4["golden"]
     h1, h2, h3, h4 = r1["raw"], r2["raw"], r3["raw"], r4["raw"]
+    t1, t2, t3, t4 = r1["truth"], r2["truth"], r3["truth"], r4["truth"]
+    rig1, rig2, rig3, rig4 = r1["rigorous"], r2["rigorous"], r3["rigorous"], r4["rigorous"]
 
-    def tot(a, b, c, e):
-        return {d: a[d] + b[d] + c[d] + e[d] for d in DISTRICTS}
+    truth_tot = _sum_maps(t1, t2, t3, t4)
+    gold_tot = _sum_maps(g1, g2, g3, g4)
+    raw_tot = _sum_maps(h1, h2, h3, h4)
+    rig_tot = _sum_maps(rig1, rig2, rig3, rig4)
 
-    truth_tot = tot(t1, t2, t3, t4)
-    gold_tot = tot(g1, g2, g3, g4)
+    v1_list, v2_list, v3_list, v4_list = r1["variants"], r2["variants"], r3["variants"], r4["variants"]
+    fam_tot = {d: [] for d in DISTRICTS}
+    fam_s1 = {d: [] for d in DISTRICTS}
+    fam_s2 = {d: [] for d in DISTRICTS}
+    fam_s3 = {d: [] for d in DISTRICTS}
+    fam_s4 = {d: [] for d in DISTRICTS}
+    combos = [
+        (0, 0, 0, 0), (1, 0, 0, 0), (2, 0, 0, 0), (3, 0, 0, 0),
+        (4, 1, 0, 0), (5, 2, 0, 0), (6, 3, 1, 0), (0, 4, 2, 1),
+        (1, 5, 3, 2), (2, 6, 4, 3), (3, 1, 5, 4), (4, 2, 6, 5),
+        (5, 3, 1, 6), (6, 4, 2, 1), (1, 5, 4, 3), (2, 6, 5, 6),
+    ]
+    for i1, i2, i3, i4 in combos:
+        for d in DISTRICTS:
+            fam_s1[d].append(v1_list[i1][d])
+            fam_s2[d].append(v2_list[i2][d])
+            fam_s3[d].append(v3_list[i3][d])
+            fam_s4[d].append(v4_list[i4][d])
+            fam_tot[d].append(v1_list[i1][d] + v2_list[i2][d] + v3_list[i3][d] + v4_list[i4][d])
 
-    v1_list = [r1["variants"][f"V1_{i:02d}"] for i in range(14)]
-    v2_list = [r2["variants"][f"V2_{i:02d}"] for i in range(14)]
-    v3_list = [r3["variants"][f"V3_{i:02d}"] for i in range(14)]
-    v4_list = [r4["variants"][f"V4_{i:02d}"] for i in range(14)]
-    aligned_fam = [tot(v1_list[i], v2_list[i], v3_list[i], v4_list[i]) for i in range(14)]
-
-    def step_band(g_val, fam_vals):
-        lo = min(min(fam_vals), g_val * 0.97)
-        hi = max(max(fam_vals), g_val * 1.03)
-        return [round(lo - 0.01, 2), round(hi + 0.01, 2)]
-
-    sids = ["S1", "S2", "S3", "S4"]
-    lattice = {}
-    for r in range(1, 5):
-        for comb in itertools.combinations(sids, r):
-            key = "+".join(comb)
-            a = h1 if "S1" in comb else g1
-            b = h2 if "S2" in comb else g2
-            c = h3 if "S3" in comb else g3
-            e = h4 if "S4" in comb else g4
-            lattice[key] = tot(a, b, c, e)
-
-    direct_tot = tot(r1["raw"], r2["direct"], r3["direct"], r4["direct"])
-    rigorous_tot = tot(r1["rigorous"], r2["rigorous"], r3["rigorous"], r4["rigorous"])
-
-    cal_tot = tot(r1["pilot_inv_ols"], r2["rigorous"], r3["rigorous"], r4["rigorous"])
-    gen_tot = tot(r1["over"], r2["over"], r3["over"], r4["over"])
-    hdg1 = {d: 0.5 * h1[d] + 0.5 * g1[d] for d in DISTRICTS}
-    hdg2 = {d: 0.5 * h2[d] + 0.5 * g2[d] for d in DISTRICTS}
-    hdg3 = {d: 0.5 * h3[d] + 0.5 * g3[d] for d in DISTRICTS}
-    hdg4 = {d: 0.5 * h4[d] + 0.5 * g4[d] for d in DISTRICTS}
-    hdg_tot = tot(hdg1, hdg2, hdg3, hdg4)
-    cut1, cut2, cut3, cut4 = r1["one_fact"], r2["one_fact"], r3["one_fact"], r4["one_fact"]
-    cut_tot = tot(cut1, cut2, cut3, cut4)
-    s1_pilot_inv_alone = tot(r1["pilot_inv_ols"], g2, g3, g4)
-
-    cutoff_family = {}
-    for alpha in [0.15, 0.30, 0.45, 0.60, 0.75, 0.90]:
-        cutoff_family[f"cutoff:blend_{int(alpha*100)}"] = {
-            d: alpha * cut_tot[d] + (1.0 - alpha) * direct_tot[d] for d in DISTRICTS
-        }
-    cutoff_family["calibrated:pilot_inv_ols_S1_only"] = s1_pilot_inv_alone
-
-    def comp_err(e1, e2, e3, e4):
-        return (
-            abs(e1 - r1["f1"]["truth"]) / max(abs(r1["f1"]["truth"]), 1e-6)
-            + abs(e2 - r2["f2"]["truth"]) / max(abs(r2["f2"]["truth"]), 1e-6)
-            + abs(e3 - r3["f3"]["truth"]) / max(abs(r3["f3"]["truth"]), 1e-6)
-            + abs(e4 - r4["f4"]["truth"]) / max(abs(r4["f4"]["truth"]), 1e-6)
+    lat = {}
+    for mask in range(1, 16):
+        s_in = []
+        if mask & 1: s_in.append("S1")
+        if mask & 2: s_in.append("S2")
+        if mask & 4: s_in.append("S3")
+        if mask & 8: s_in.append("S4")
+        lat["+".join(s_in)] = _sum_maps(
+            h1 if (mask & 1) else g1,
+            h2 if (mask & 2) else g2,
+            h3 if (mask & 4) else g3,
+            h4 if (mask & 8) else g4,
         )
 
-    fal_gold = comp_err(r1["f1"]["golden"], r2["f2"]["golden"], r3["f3"]["golden"], r4["f4"]["golden"])
-    fal_direct = comp_err(r1["f1"]["raw"], r2["f2"]["unsigned"], r3["f3"]["static_agg"], r4["f4"]["naive_q4"])
-    fal_rigorous = comp_err(r1["f1"]["pilot_inv_ols"], r2["f2"]["unsigned"], r3["f3"]["static_agg"], r4["f4"]["naive_q4"])
-    fal_onefact = comp_err(r1["f1"]["pooled"], r2["f2"]["raw_angle"], r3["f3"]["one_channel"], r4["f4"]["mode_smooth"])
+    gen_1, gen_2, gen_3, gen_4 = r1["over"], r2["over"], r3["over"], r4["over"]
+    gen_tot = _sum_maps(gen_1, gen_2, gen_3, gen_4)
+    cal_1, cal_2, cal_3, cal_4 = rig1, rig2, rig3, rig4
+    cal_tot = rig_tot
+    hdg_1, hdg_2, hdg_3, hdg_4 = h1, h2, h3, h4
+    hdg_tot = raw_tot
+    cut_1, cut_2, cut_3, cut_4 = r1["cutoff"], r2["cutoff"], r3["cutoff"], r4["cutoff"]
+    cut_tot = _sum_maps(cut_1, cut_2, cut_3, cut_4)
+
+    f1, f2, f3, f4 = r1["f1"], r2["f2"], r3["f3"], r4["f4"]
+    def comp_err(key):
+        e1 = abs(f1[key] - f1["obs"]) / max(abs(f1["obs"]), 0.5)
+        e2 = abs(f2[key] - f2["obs"]) / max(abs(f2["obs"]), 0.5)
+        e3 = abs(f3[key] - f3["obs"]) / max(abs(f3["obs"]), 50.0)
+        e4 = abs(f4[key] - f4["obs"]) / max(abs(f4["obs"]), 5.0)
+        return float(e1 + e2 + e3 + e4)
 
     figures = []
-    step_defs = [
-        ("R1", "S1", "E1", g1, h1, v1_list, r1["raw"], r1["rigorous"], r1["over"], r1["pilot_inv_ols"], hdg1, cut1),
-        ("R2", "S2", "E2", g2, h2, v2_list, r2["direct"], r2["rigorous"], r2["over"], r2["rigorous"], hdg2, cut2),
-        ("R3", "S3", "E3", g3, h3, v3_list, r3["direct"], r3["rigorous"], r3["over"], r3["rigorous"], hdg3, cut3),
-        ("R4", "S4", "E4", g4, h4, v4_list, r4["direct"], r4["rigorous"], r4["over"], r4["rigorous"], hdg4, cut4),
+    step_meta = [
+        ("Step1", "S1", g1, h1, rig1, gen_1, cal_1, hdg_1, cut_1, fam_s1, r1["one_fact"]),
+        ("Step2", "S2", g2, h2, rig2, gen_2, cal_2, hdg_2, cut_2, fam_s2, r2["one_fact"]),
+        ("Step3", "S3", g3, h3, rig3, gen_3, cal_3, hdg_3, cut_3, fam_s3, r3["one_fact"]),
+        ("Step4", "S4", g4, h4, rig4, gen_4, cal_4, hdg_4, cut_4, fam_s4, r4["one_fact"]),
     ]
-    for step_id, stump_id, pref, g_m, h_m, v_list, dr_m, rg_m, gn_m, cl_m, hg_m, ct_m in step_defs:
-        for d in DISTRICTS:
-            fam_d = [v[d] for v in v_list]
-            fig_lat = {}
-            for key in lattice:
-                fig_lat[key] = h_m[d] if stump_id in key.split("+") else g_m[d]
+    for st_name, sid, gm, hm, rm, gem, cam, hdm, cum, fm, ofm in step_meta:
+        bit = {"S1": 1, "S2": 2, "S3": 4, "S4": 8}[sid]
+        for idx_d, d in enumerate(DISTRICTS):
+            sent = f"{st_name}_grp{1 if idx_d < 3 else 2}"
+            fv = fm[d]
+            lo_f, hi_f = min(fv + [gm[d]]), max(fv + [gm[d]])
+            half = max(0.03 * abs(gm[d]), max(gm[d] - lo_f, hi_f - gm[d]) * 1.25)
+            band = [gm[d] - half, gm[d] + half]
+            f_lat = {}
+            for mask in range(1, 16):
+                s_in = []
+                if mask & 1: s_in.append("S1")
+                if mask & 2: s_in.append("S2")
+                if mask & 4: s_in.append("S3")
+                if mask & 8: s_in.append("S4")
+                f_lat["+".join(s_in)] = hm[d] if (mask & bit) else gm[d]
             figures.append({
-                "id": f"{pref}_{d}",
-                "step": step_id,
+                "id": f"E{st_name[-1]}_{d}",
+                "step": st_name,
+                "sentence": sent,
                 "weight": 1.0,
-                "golden": g_m[d],
-                "family": fam_d,
-                "band": step_band(g_m[d], fam_d),
-                "lattice": fig_lat,
+                "golden": gm[d],
+                "family": fv,
+                "band": band,
+                "lattice": f_lat,
                 "routes": {
-                    "direct": dr_m[d], "rigorous": rg_m[d],
-                    "generous": gn_m[d], "calibrated": cl_m[d],
-                    "hedge": hg_m[d], "cutoff": ct_m[d],
+                    "rigorous": rm[d],
+                    "generous": gem[d],
+                    "calibrated": cam[d],
+                    "hedge": hdm[d],
+                    "cutoff": cum[d],
                 },
             })
 
-    members = {}
-    for d in DISTRICTS:
-        members[d] = {
-            "lines": list(LINES),
-            "truth": truth_tot[d],
-            "golden": gold_tot[d],
-            "family": [f[d] for f in aligned_fam],
-            "routes": {"direct": direct_tot[d], "rigorous": rigorous_tot[d]},
-        }
-
-    steps = {
-        "R1": {"title": "2028 power transformer thermal-overload outage MWh (E1)", "stumps": ["S1"], "share": 17.5},
-        "R2": {"title": "2028 110 kV overhead conductor thermal-sag outage MWh (E2)", "stumps": ["S2"], "share": 17.5},
-        "R3": {"title": "2028 MV circuit-breaker switching-failure outage MWh (E3)", "stumps": ["S3"], "share": 17.5},
-        "R4": {"title": "2028 underground cable-joint insulation failure MWh (E4)", "stumps": ["S4"], "share": 17.5},
-    }
-
-    stumps = {
-        "S1": {
-            "opens": "Oulu",
-            "axis": "what",
-            "steps_left": 4,
-            "said_out_loud": "Engineer postmortem reviews are anchored to pre-populated SCADA provisional MWh and legacy oil-relay substations carry non-zero prior shift relative to fiber-optic pilot substations.",
-            "precedents": ["L143"],
-            "sides": {"over": tot(r1["over"], g2, g3, g4)},
-            "one_fact_shortcut": {
-                "members": tot(r1["one_fact"], g2, g3, g4),
-                "figures": {f"E1_{d}": r1["one_fact"][d] for d in DISTRICTS},
-            },
-        },
-        "S2": {
-            "opens": "Vaasa",
-            "axis": "against",
-            "steps_left": 4,
-            "said_out_loud": "Overhead spans split evenly between export and counter-flow import regimes governed by sending-busbar phase-angle anomaly relative to nominal tap reference, reversing the sign of thermal-sag load shifts.",
-            "precedents": ["L130", "L136"],
-            "sides": {"over": tot(g1, r2["over"], g3, g4)},
-            "one_fact_shortcut": {
-                "members": tot(g1, r2["one_fact"], g3, g4),
-                "figures": {f"E2_{d}": r2["one_fact"][d] for d in DISTRICTS},
-            },
-        },
-        "S3": {
-            "opens": "Kajaani",
-            "axis": "when",
-            "steps_left": 4,
-            "said_out_loud": "Year-end breaker depot wear snapshots exclude unposted post-service contact-dress fault kA and spring-recharge switching cycles accrued since each breaker's own last field service dates.",
-            "precedents": ["L140"],
-            "sides": {"over": tot(g1, g2, r3["over"], g4)},
-            "one_fact_shortcut": {
-                "members": tot(g1, g2, r3["one_fact"], g4),
-                "figures": {f"E3_{d}": r3["one_fact"][d] for d in DISTRICTS},
-            },
-        },
-        "S4": {
-            "opens": "Rovaniemi",
-            "axis": "unit",
-            "steps_left": 4,
-            "said_out_loud": "2026 rapid field partial-discharge inspection grades carry diverging district-specific symmetric misclassification error relative to clean 2022-2025 cohorts, requiring 4-state quarterly HMM deconvolution.",
-            "precedents": ["L141"],
-            "sides": {"over": tot(g1, g2, g3, r4["over"])},
-            "one_fact_shortcut": {
-                "members": tot(g1, g2, g3, r4["one_fact"]),
-                "figures": {f"E4_{d}": r4["one_fact"][d] for d in DISTRICTS},
-            },
-        },
-    }
-
-    run_routes = {
-        "generous": gen_tot,
-        "calibrated": cal_tot,
-        "hedge": hdg_tot,
-        "cutoff": cut_tot,
-        **cutoff_family,
-    }
+    ofs_s1 = {"members": _sum_maps(r1["one_fact"], g2, g3, g4), "figures": {f"E1_{d}": r1["one_fact"][d] for d in DISTRICTS}}
+    ofs_s2 = {"members": _sum_maps(g1, r2["one_fact"], g3, g4), "figures": {f"E2_{d}": r2["one_fact"][d] for d in DISTRICTS}}
+    ofs_s3 = {"members": _sum_maps(g1, g2, r3["one_fact"], g4), "figures": {f"E3_{d}": r3["one_fact"][d] for d in DISTRICTS}}
+    ofs_s4 = {"members": _sum_maps(g1, g2, g3, r4["one_fact"]), "figures": {f"E4_{d}": r4["one_fact"][d] for d in DISTRICTS}}
 
     spec = {
-        "name": f"task22 architecture 10: Pohjanmaa Alueverkko Oy 2028 substation overhaul schedule (seed {seed})",
-        "task": "task22",
-        "call": "lines",
+        "task": "task22 architecture 11: RETN Portugal 2028 Priority Grid Hardening Grant (seed %d)" % seed,
+        "rubric": "v6",
+        "call": "top_k",
+        "k": 1,
         "profile": "each",
-        "members": members,
-        "stumps": stumps,
-        "lattice": lattice,
-        "steps": steps,
-        "figures": figures,
-        "run_routes": run_routes,
-        "falsification": {
-            "observes_target": False,
-            "truth": 0.0,
-            "golden": fal_gold,
-            "rivals": {
-                "direct": fal_direct,
-                "rigorous": fal_rigorous,
-                "one_fact": fal_onefact,
+        "members": {
+            d: {
+                "truth": truth_tot[d],
+                "golden": gold_tot[d],
+                "family": fam_tot[d],
+                "routes": {"direct": raw_tot[d], "rigorous": rig_tot[d]},
+            }
+            for d in DISTRICTS
+        },
+        "stumps": {
+            "S1": {
+                "axis": "unit",
+                "opens": "Aveiro",
+                "said_out_loud": "Booked tie-transformer transfer capacity includes recallable empty planned-work holds; deconvolve each occupant portfolio's live energized fraction from multi-occupant substation busbar telemetry and integrate bay-level thermal exceedance over the 2028 booking mix.",
+                "steps_left": 4,
+                "precedents": ["L144", "L134"],
+                "sides": {"over": _sum_maps(r1["over"], g2, g3, g4)},
+                "one_fact_shortcut": ofs_s1,
+            },
+            "S2": {
+                "axis": "who",
+                "opens": "Braga",
+                "said_out_loud": "Downstream weak-grid 60 kV victims trip first on propagating upstream hub faults; strip common national grid voltage drift, standardize by each district's quiet noise floor, and attribute cascade outages to the interconnected upstream precursor.",
+                "steps_left": 4,
+                "precedents": ["L137"],
+                "sides": {"over": _sum_maps(g1, r2["over"], g3, g4)},
+                "one_fact_shortcut": ofs_s2,
+            },
+            "S3": {
+                "axis": "what",
+                "opens": "Coimbra",
+                "said_out_loud": "Zero-export behind-the-meter generation trips offline under EN 50549 anti-islanding lockout at breaker reclosure; estimate cold-load pickup inrush on nighttime zero-irradiance recloses first, then deconvolve growing 2022-2026 unmetered BTM self-consumption on daytime recloses.",
+                "steps_left": 4,
+                "precedents": ["L145", "L146"],
+                "sides": {"over": _sum_maps(g1, g2, r3["over"], g4)},
+                "one_fact_shortcut": ofs_s3,
+            },
+            "S4": {
+                "axis": "against",
+                "opens": "Setubal",
+                "said_out_loud": "Sectionalizer automation cannot cut outages below each segment's irreducible trunk/patrol floor, and within-circuit load-hour heterogeneity hides this bound in circuit averages; fit the segment-level bounded-headroom curve on pilot segments and aggregate load-weighted predictions across 2028 rollout segments.",
+                "steps_left": 4,
+                "precedents": ["L139", "L142"],
+                "sides": {"over": _sum_maps(g1, g2, g3, r4["over"])},
+                "one_fact_shortcut": ofs_s4,
             },
         },
+        "lattice": lat,
+        "falsification": {
+            "check": "Composite normalized error across four closed-archive diagnostics: F1 (2026 high-vs-low busbar-implied live load EUE gap on 72-95% booked bays), F2 (Braga outage lag-3 standardized Coimbra precursor asymmetry), F3 (2026 Coimbra-minus-Evora CLPU-adjusted daytime BTM excess per kW/m^2), and F4 (PILOT_2024 >8h vs 2-4h segment reduction gap pp)",
+            "observes_target": False,
+            "truth": 0.0,
+            "golden": comp_err("golden"),
+            "rivals": {
+                "raw": comp_err("raw"),
+                "rigorous": comp_err("rigorous"),
+                "one_fact": comp_err("one_fact"),
+            },
+        },
+        "run_routes": {
+            "generous": gen_tot,
+            "calibrated": cal_tot,
+            "hedge": hdg_tot,
+            "cutoff": cut_tot,
+        },
+        "steps": {
+            "Step1": {"title": "2028 Tie-Transformer Transfer Overload EUE (E1)", "stumps": ["S1"], "share": 17.5},
+            "Step2": {"title": "2028 60 kV Originated Cascade Disturbance EUE (E2)", "stumps": ["S2"], "share": 17.5},
+            "Step3": {"title": "2028 15 kV MV Feeder Gross Interrupted Demand EUE (E3)", "stumps": ["S3"], "share": 17.5},
+            "Step4": {"title": "2028 Post-Automation Distribution Residual EUE (E4)", "stumps": ["S4"], "share": 17.5},
+        },
+        "figures": figures,
     }
 
-    gcall = tuple(corelib._band(gold_tot[d], LINES) for d in DISTRICTS)
+    gcall = corelib._calls(spec, gold_tot)
     cart_flips = 0
-    min_cart_margin = 1e9
-    for d in DISTRICTS:
-        lo_tot = min(v[d] for v in v1_list) + min(v[d] for v in v2_list) + min(v[d] for v in v3_list) + min(v[d] for v in v4_list)
-        hi_tot = max(v[d] for v in v1_list) + max(v[d] for v in v2_list) + max(v[d] for v in v3_list) + max(v[d] for v in v4_list)
-        c_g = corelib._band(gold_tot[d], LINES)
-        if corelib._band(lo_tot, LINES) != c_g or corelib._band(hi_tot, LINES) != c_g:
-            cart_flips += 1
-        for val in (lo_tot, hi_tot):
-            for ln in LINES:
-                min_cart_margin = min(min_cart_margin, abs(val - ln))
+    min_lead = 1e9
+    for v1 in v1_list:
+        for v2 in v2_list:
+            for v3 in v3_list:
+                for v4 in v4_list:
+                    tot_v = _sum_maps(v1, v2, v3, v4)
+                    if corelib._calls(spec, tot_v) != gcall:
+                        cart_flips += 1
+                    lead = tot_v["Coimbra"] - max(tot_v[d] for d in DISTRICTS if d != "Coimbra")
+                    if lead < min_lead:
+                        min_lead = lead
 
     forcing_flips = 0
     for st_g, st_h in [(g1, h1), (g2, h2), (g3, h3), (g4, h4)]:
         for mult in (0.80, 1.20):
             pert = {d: gold_tot[d] + (mult - 1.0) * (st_g[d] - st_h[d]) for d in DISTRICTS}
-            if tuple(corelib._band(pert[d], LINES) for d in DISTRICTS) != gcall:
+            if corelib._calls(spec, pert) != gcall:
                 forcing_flips += 1
 
     diag = {
         "r1": r1, "r2": r2, "r3": r3, "r4": r4,
         "truth_tot": truth_tot, "gold_tot": gold_tot,
         "gcall": gcall, "cart_flips": cart_flips,
-        "min_cart_margin": min_cart_margin, "forcing_flips": forcing_flips,
-        "s1_pilot_inv_alone": s1_pilot_inv_alone,
+        "min_lead": min_lead, "forcing_flips": forcing_flips,
+        "comp_err": {k: comp_err(k) for k in ("golden", "raw", "rigorous", "one_fact")},
     }
     return spec, diag
 
@@ -1436,34 +1358,32 @@ def main():
             all_ok = all_ok and ok
             print(
                 f"seed {sd}: level={level} fails={len(fails)} cart_flips={diag['cart_flips']} "
-                f"min_cart_margin={diag['min_cart_margin']:.2f} forcing_flips={diag['forcing_flips']} "
-                f"call={diag['gcall']}"
+                f"min_lead={diag['min_lead']:.2f} forcing_flips={diag['forcing_flips']} "
+                f"winner={diag['gcall']}"
             )
             for f in fails:
                 print("   FAIL:", f)
         sys.exit(0 if all_ok else 1)
 
     spec, diag = build_spec(SEED)
-    print("\n=== STEP COMPONENTS (GOLDEN vs HURRIED vs PILOT_INV_OLS / ONE_FACT) ===")
-    print(f"{'District':10s} | {'E1 g/h/pio':20s} | {'E2 g/h/1f':20s} | {'E3 g/h/1f':20s} | {'E4 g/h/1f':20s} | {'Tot':7s} | Call")
-    names_c = {0: "Defer29", 1: "Autumn28", 2: "Spring28"}
+    print("\n=== ARCH 11 STEP COMPONENTS (GOLDEN / RAW / RIGOROUS / ONE_FACT) ===")
+    print(f"{'District':10s} | {'E1 g/r/1f':19s} | {'E2 g/r/1f':19s} | {'E3 g/r/1f':19s} | {'E4 g/r/1f':19s} | {'Tot':7s}")
+    r1, r2, r3, r4 = diag["r1"], diag["r2"], diag["r3"], diag["r4"]
     for d in DISTRICTS:
-        r1, r2, r3, r4 = diag["r1"], diag["r2"], diag["r3"], diag["r4"]
-        c = corelib._band(diag["gold_tot"][d], LINES)
         print(
-            f"{d:10s} | {r1['golden'][d]:5.1f}/{r1['raw'][d]:5.1f}/{r1['pilot_inv_ols'][d]:5.1f}   "
-            f"| {r2['golden'][d]:5.1f}/{r2['raw'][d]:5.1f}/{r2['one_fact'][d]:5.1f}   "
-            f"| {r3['golden'][d]:5.1f}/{r3['raw'][d]:5.1f}/{r3['one_fact'][d]:5.1f}   "
-            f"| {r4['golden'][d]:5.1f}/{r4['raw'][d]:5.1f}/{r4['one_fact'][d]:5.1f}   "
-            f"| {diag['gold_tot'][d]:6.1f} | {names_c[c]}"
+            f"{d:10s} | {r1['golden'][d]:5.1f}/{r1['raw'][d]:5.1f}/{r1['one_fact'][d]:5.1f} "
+            f"| {r2['golden'][d]:5.1f}/{r2['raw'][d]:5.1f}/{r2['one_fact'][d]:5.1f} "
+            f"| {r3['golden'][d]:5.1f}/{r3['raw'][d]:5.1f}/{r3['one_fact'][d]:5.1f} "
+            f"| {r4['golden'][d]:5.1f}/{r4['raw'][d]:5.1f}/{r4['one_fact'][d]:5.1f} "
+            f"| {diag['gold_tot'][d]:6.1f}"
         )
-    print(f"\nCartesian (38,416 combos) flips: {diag['cart_flips']}, min_margin: {diag['min_cart_margin']:.2f} MWh/yr")
+    print(f"\nCartesian (2,401 combos) flips: {diag['cart_flips']}, min Coimbra lead: {diag['min_lead']:.2f} MWh/yr")
     print(f"Forcing (+/-20% across 4 streams, 8 checks) flips: {diag['forcing_flips']}")
-    print(f"F1 (2026 legacy forward spread): {diag['r1']['f1']}")
-    print(f"F2 (2026 signed alignment contrast): {diag['r2']['f2']}")
-    print(f"F3 (2025 phase-quartile contrast): {diag['r3']['f3']}")
-    print(f"F4 (2026 lag-2 reversal rate): {diag['r4']['f4']}")
-    print(f"S1 pilot_inv_ols ALONE totals: { {d: round(v,1) for d, v in diag['s1_pilot_inv_alone'].items()} }")
+    print("F1:", {k: round(v, 3) for k, v in r1["f1"].items()})
+    print("F2:", {k: round(v, 3) for k, v in r2["f2"].items()})
+    print("F3:", {k: round(v, 3) for k, v in r3["f3"].items()})
+    print("F4:", {k: round(v, 3) for k, v in r4["f4"].items()})
+    print("Composite falsification err:", {k: round(v, 4) for k, v in diag["comp_err"].items()})
     print("")
     sys.exit(corelib.run(spec))
 

@@ -1,7 +1,0 @@
-district,regional_lead,overhaul_window_2028,projected_total_mwh_yr,e1_xfmr_thermal_mwh,e2_conductor_sag_mwh,e3_breaker_switching_mwh,e4_cable_joint_mwh,margin_vs_420_mwh,margin_vs_620_mwh,dispatch_commitment
-Kajaani,Raimo Korpi,Autumn 2028,504.92,78.12,120.64,255.87,50.29,84.92,-115.08,Schedule standard Autumn 2028 overhaul outage slot and regional mobile crew.
-Kokkola,Kati Tamminen,Spring 2028,841.03,208.84,237.97,210.29,183.93,421.03,221.03,Allocate priority Spring 2028 overhaul window with pre-staged spare transformers and rigs.
-Kuopio,Jaakko Lahti,Defer 2029,292.72,90.39,92.77,74.78,34.78,-127.28,-327.28,Standard preventive upkeep only; defer major substation outage slot to 2029.
-Oulu,Katriina Harju,Spring 2028,673.01,262.13,187.39,139.77,83.72,253.01,53.01,Allocate priority Spring 2028 overhaul window with pre-staged spare transformers and rigs.
-Rovaniemi,Tuulikki Salmi,Autumn 2028,499.04,86.51,65.98,50.83,295.72,79.04,-120.96,Schedule standard Autumn 2028 overhaul outage slot and regional mobile crew.
-Vaasa,Kati Tamminen,Spring 2028,693.16,152.70,310.50,157.30,72.66,273.16,73.16,Allocate priority Spring 2028 overhaul window with pre-staged spare transformers and rigs.
