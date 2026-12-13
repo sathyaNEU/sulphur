@@ -1,26 +1,29 @@
 {
   "task": "task22",
-  "status": "DESIGN",
+  "status": "READY",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 2,
-  "stage_name": "design",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "First mobilize mutual-aid emergency restoration crews in 2028-07 (91.01%), covering the three 2028 calendar months reaching or exceeding the 85.0% utilization ceiling (2028-07, 2028-11 at 108.24%, and 2028-12 at 103.06%), while holding baseline Styrian crews alone across all nine remaining months including 2028-10 (81.36%).",
+  "call": "First mobilize mutual-aid emergency restoration crews in 2028-07 (94.04%), activating mutual-aid standby for 2028-07, 2028-11 (107.07%), and 2028-12 (107.55%), while holding internal Styrian crews alone across all nine remaining 2028 calendar months including 2028-10 (77.12%).",
   "chain": "R1 conformed 2022-2026 Steiermark Netzbetrieb multi-format archives (SQLite OMS->ADMS cutover, NDJSON revision_seq, kVA->MW weather, external roster transfers; 10 pts IF); R2 Step 1 (hard, S1, 28.0): 2028 monthly fault arrivals by class via cross-substation SCADA conservation; R3 Step 2 (hard, S2, 27.0): mandatory 2028 100%-deployment RFI-Kit restoration duration via staggered depot wave 2SLS; R4 Step 3 (hard, S3, 20.0): 2028 monthly net available emergency crew-hours under hire induction, lag-1 mentoring, and retirement handover drag; R5 2028 monthly mobilization timeline call (2028-07, 2028-11, 2028-12; 15.0 pts REC)",
   "architecture": 12,
   "loops": 1,
   "level": 5,
   "md5": {
-    "prompt.txt": "343c247db15f7be1c51b38bda4153f81"
+    "prompt.txt": "343c247db15f7be1c51b38bda4153f81",
+    "target.zip": "b13288ac0310b2397b4d327d299fe646",
+    "submission.md": "c9c5a69720bcd191c21dbec7f24d3708",
+    "golden.zip": "f089a12a0ebde3c11483e0b2f310ca26"
   },
   "precut": {
     "date": "2026-12-13",
     "exit": 0,
-    "note": "PASS task22: 107 checks, 0 FAIL, 3 Stage-3 WARNs (Arch 12 core.py 37/37 CORE PASS level 5 across 5/5 seeds 22121..22125 with 0/343 flips, voice-check.py 30/30 PASS, skeleton.py 0 BLOCK/0 WARN, template_check.py 0 BLOCK/0 WARN)"
+    "note": "PASS task22: 107 checks, 0 FAIL, 0 WARN (Arch 12 core.py 37/37 CORE PASS level 5 across 5/5 seeds 22121..22125 with 0/343 core and 0/720 extended flips, voice-check.py 30/30 PASS, skeleton.py 0 BLOCK/0 WARN, template_check.py 0 BLOCK/0 WARN)"
   },
   "core": {
     "file": "generator/core.py",
@@ -498,5 +501,36 @@
       "architecture": 11,
       "note": "Stage 3-5 complete for Architecture 11 (RETN Portugal 2028 Priority Grid Hardening Grant, seed 22111): Coimbra wins at 1,124.60 MWh/yr (+92.76 lead over Evora 1,031.84; 0/2,401 Cartesian flips, min lead 72.16 MWh/yr; 0/8 +/-20% forcing flips; F1-F4 composite error 0.0506 vs rigorous 3.1593 and raw 4.4247). 15/15 gates PASS (0 FAIL), audit_containers.py PASS (0 FAIL, 0 WARN), guard.py heart & surface 0 BLOCK / 0 WARN, skeleton.py 0 BLOCK / 0 WARN. Stage 4 Pass 2 confirmation: isolated leak-reader NO LEAK (after fixing Pass 1 E2 ID blocking, relay overlap, 2024 leap-year 26,304h voltage telemetry, ghi_kwm2 header, seasonal weather), determinism-judge DETERMINISTIC (unpinned_forks none, giveaways none, Pass 2 strict OOT NumPy slice fixed to 4dp exact parity 0.6712 / 12.0285 / 29.55 vs 25.15 MWh). Shipped target.zip, golden.zip, golden/, submission.md, metadata.json, and updated card committed and pushed."
     }
-  ]
+  ],
+  "leak": {
+    "date": "2026-12-13",
+    "pass": 2,
+    "verdict": "NO LEAK",
+    "mechanical": "0 LEAK (REVIEW only, all resolved harmless)",
+    "report": "task22/leak_check_report.md"
+  },
+  "judge": {
+    "date": "2026-12-13",
+    "pass": 2,
+    "mode": "determinism",
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE (Pass 2 FIX_NOW applied cleanly in submission.md & analysis.py: 1d band widened to 293.4 to 339.1 via Joint ADMS+SCADA Poisson MLE plus 3 rebuildability wordings; zero changes to prompt.txt, target.zip, golden.zip, or primary golden figures)",
+    "correctness": "correct (64/64 figures checked, 0 mismatches)",
+    "determinism": "pinned (all 12 bands cover all honest rivals including Joint ADMS+SCADA MLE, CS/SA cohort-IV, Log-2SLS, N=960 depot levels & rate panels; 0/720 flips)",
+    "giveaways": "none",
+    "report": "task22/determinism_check_report_pass2.md",
+    "pass1_report": "task22/determinism_check_report.md"
+  },
+  "containers": {
+    "date": "2026-12-13",
+    "exit": 0,
+    "note": "PASS: 0 FAIL, 0 WARN (target PDF LibreOffice Writer, 2 target XLSXs + 1 golden XLSX normalized Excel dialect with distinct timestamps)"
+  },
+  "checks": {
+    "date": "2026-12-13",
+    "checks_py": "74/74 PASS",
+    "verify_py": "ALL CHECKS PASSED (0 drift)",
+    "figures_check": "236/236 PASS",
+    "rebuild": "PASS (byte-identical)"
+  }
 }

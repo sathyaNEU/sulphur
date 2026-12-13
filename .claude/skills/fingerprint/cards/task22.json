@@ -22,17 +22,17 @@
     "synthesis"
   ],
   "results": [
-    "R1: Conformed 2022-2026 Steiermark Netzbetrieb SQLite SCADA/OMS/ADMS fault databases (bridging the July 2024 OMS-to-ADMS schema cutover), append-only NDJSON work-order revision logs, kVA-to-MW hourly feeder weather records, and monthly lineworker roster ledgers (10 pts IF)",
-    "R2: Projected 2028 monthly system fault arrivals by feeder class via cross-substation SCADA conservation against circuit-km mixes: Alpine Overhead 3,015 faults/yr (Nov 449), Urban Cable 1,774 faults/yr (Jul 336), Valley Overhead 2,334 faults/yr (Step 1 hard, S1, 28.0 pts)",
-    "R3: Mandatory 2028 100%-deployment RFI-Kit restoration duration per fault via staggered procurement-wave two-stage least squares: Alpine Overhead 13.53 crew-hrs/fault (causal saving 3.18 hrs), Valley Overhead 9.20 crew-hrs/fault (saving 2.30 hrs), Urban Cable 8.41 crew-hrs/fault (Step 2 hard, S2, 27.0 pts)",
-    "R4: Projected 2028 monthly net available emergency restoration crew-hours accounting for hire induction, lag-1 mentoring, and retirement handover drag: Oct 10,148, Nov 8,060, Dec 11,173 crew-hrs, with Q4 turnover drag 10,431 crew-hrs (Step 3 hard, S3, 20.0 pts)",
-    "R5: Mobilize mutual-aid crews first in 2028-07 (91.01%), with subsequent breaches in 2028-11 (108.24%) and 2028-12 (103.06%), keeping all nine other calendar months including 2028-10 (81.36%) under the statutory 85.0% ceiling (REC, 15.0 pts)"
+    "R1: Conformed 2022-2026 Steiermark Netzbetrieb SQLite SCADA/OMS/ADMS fault databases (1,920 substation-months, bridging the July 2024 OMS-to-ADMS schema cutover), append-only NDJSON work-order revision logs (28,000 settled work orders), kVA-to-MW hourly Graz-Thalerhof weather records (43,824 rows), and monthly lineworker timesheet/roster ledgers (34,560 settled timesheets; 10 pts IF)",
+    "R2: Projected 2028 monthly system fault arrivals by feeder class via cross-substation SCADA conservation against circuit-km mixes: Alpine Overhead 3,062.1 faults/yr (Nov 446.0), Urban Cable 1,812.8 faults/yr (Jul 322.5), Valley Overhead 2,225.6 faults/yr (Step 1 hard, S1, 28.0 pts)",
+    "R3: Mandatory 2028 100%-deployment RFI-Kit restoration duration per fault via staggered framework-tender-lot two-stage least squares: Alpine Overhead 13.51 crew-hrs/fault (causal saving 3.28 hrs), Valley Overhead 8.86 crew-hrs/fault (saving 2.77 hrs), Urban Cable 8.45 crew-hrs/fault (Step 2 hard, S2, 27.0 pts)",
+    "R4: Projected 2028 monthly net available emergency restoration crew-hours accounting for hire induction, lag-1 mentoring, and retirement handover drag: Oct 10,357.5, Nov 8,067.7, Dec 10,631.9 crew-hrs, with Q4 turnover drag 10,338.0 crew-hrs (Step 3 hard, S3, 20.0 pts)",
+    "R5: Mobilize mutual-aid crews first in 2028-07 (94.04%), with subsequent breaches in 2028-11 (107.07%) and 2028-12 (107.55%), keeping all nine other calendar months including 2028-10 (77.12%) under the statutory 85.0% ceiling (REC, 15.0 pts)"
   ],
   "decision_type": "date_or_period",
   "answer_unit": "date_or_period",
   "scoring_unit": "per active unit per period",
-  "answer": "First mobilize mutual-aid emergency restoration crews in 2028-07, covering the three 2028 calendar months reaching or exceeding the 85.0% utilization ceiling (2028-07, 2028-11, and 2028-12), while holding baseline Styrian crews alone across all nine remaining months including 2028-10.",
-  "answer_source": "task22/generator/core.py (seed 22121; pending cut pack)",
+  "answer": "First mobilize mutual-aid emergency restoration crews in 2028-07 (94.04%), activating mutual-aid standby for 2028-07, 2028-11 (107.07%), and 2028-12 (107.55%), while holding internal Styrian crews alone across all nine remaining 2028 calendar months including 2028-10 (77.12%).",
+  "answer_source": "task22/submission.md & task22/golden/ (built from task22/target/, seed 22121)",
   "gap": [
     "population",
     "objective"
@@ -159,7 +159,7 @@
   },
   "spine": {
     "file": "field_crew_timesheets_2022_2026.csv",
-    "rows": 32400,
+    "rows": 35797,
     "entity": "one row is one depot-week-shift field restoration crew timesheet record across 16 Styrian depots",
     "grain": "monthly 2028 system-wide utilization trajectory across 12 calendar months from three orthogonal physical-unit archives",
     "source": "synthetic"
@@ -167,7 +167,7 @@
   "driver": "Determining which 2028 calendar months breach Steiermark Netzbetrieb's 85.0% restoration-capacity utilization ceiling combines three distinct physical units via a non-additive workload-to-capacity ratio: monthly feeder-class fault arrivals distorted by class-specific ADMS ticket under-reporting recoverable only via cross-substation SCADA conservation; mandatory 100%-deployment RFI-Kit restoration duration confounded by unobserved field damage severity under two-sided compliance requiring staggered procurement-wave instrumental variables; and monthly net available emergency crew-hours pulled down by Q4 retirement handovers, new-hire induction, and lag-1 mentoring drag rather than scaling with rising FTE stock.",
   "driver_concrete": "Steiermark Netzbetrieb GmbH sets its 2028 monthly mutual-aid crew mobilization schedule across 12 calendar months from SQLite SCADA/ADMS outage databases, staggered RFI-Kit work-order revisions, and lineworker roster turnover ledgers.",
   "stump": "Careful solvers pro-rata gross up ADMS class counts to substation SCADA totals (S1, delaying first breach from July to November), fit covariate- and FE-adjusted As-Treated OLS on RFI-Kit usage (S2, overstating savings 2.4x so zero months breach) or unscaled Wave DiD ITT (pushing October above 85%), and regress available crew-hours on FTE stock plus seasonal dummies and trend (S3, dropping November below 85% despite its generational retirement wave), earning 10/100 on the rigorous standard route and 30/100 when missing Steps 1 and 2.",
-  "analyst_test": "A careful analyst who runs substation-month pro-rata SCADA reconciliation, fits depot/month-FE + weather-covariate As-Treated OLS passing 5-fold CV, and fits an R^2=0.96 FTE + month-FE + trend capacity model predicts zero 2028 months breaching 85.0% (peak July 64.9%, Nov 45.9%, Dec 58.8%), earning 10/100.",
+  "analyst_test": "A careful analyst who runs substation-month pro-rata SCADA reconciliation, fits depot/month-FE + weather-covariate As-Treated OLS passing 5-fold CV, and fits an FTE + month-FE + trend capacity model predicts zero 2028 months breaching 85.0% (peak July 73.15%, Nov 50.15%, Dec 65.36%), earning 10/100.",
   "domain_test": "Every mechanism is native Austrian 110/20 kV electric DSO emergency operations: substation SCADA circuit-breaker trip counters vs incomplete ADMS fault tickets during alpine wet-snow radio fallback, portable radio-frequency fault-locator (RFI-Kit) compliance selected by unobserved storm damage severity on overhead feeders with underground cables as an exact physical placebo, and certified high-voltage lineworker mentoring/handover standby drag during an autumn retirement wave; swapping nouns breaks the engineering.",
   "differentiation": {
     "task22_v11": "Completely redesigned away from per-unit additive channels (E1+E2+E3+E4) and boilerplate CSV cleaning to a non-templated 12-month timing trajectory (multi_period_trajectory_or_timing / timing_or_schedule_choice) combining three orthogonal physical units via workload/capacity ratio on three zero-collision open lessons (level_and_mix_from_two_sources, instrument_noncompliance, turnover_not_stock_driver) with SQLite/NDJSON/XLSX/TSV/JSON multi-format archives."
@@ -693,10 +693,10 @@
           "Slatina loop"
         ],
         "people": [
-          "Antonín Kratochvíl",
-          "Helena Petrová",
-          "Kamila Valentová",
-          "Ján Kraus"
+          "Anton\u00edn Kratochv\u00edl",
+          "Helena Petrov\u00e1",
+          "Kamila Valentov\u00e1",
+          "J\u00e1n Kraus"
         ]
       },
       "fate": "spent 2026-12-10 on its single-response platform run (runs/v5_run1.md, triage runs/v5_triage.md): response 1 filed the golden's three loops, made Step 1 (trunk loss carried to the climate normal, now reflex R130) and Step 2 (the low-temperature return pinch, now reflex R131), both checkable on shipped held-out years, and lost only Step 3 (valve bypass under state-dependent visits and the forward conversion wave), which moved only the runner-up: one hard step, about 60; re-rooted to architecture 6 in a new world (an electricity operator's commercial-loss cover) with a new decision form and three steps nothing shipped can score"
@@ -1250,5 +1250,6 @@
       }
     }
   ],
-  "registered": "2026-12-13T10:48:35Z"
+  "registered": "2026-12-13T10:48:35Z",
+  "status": "READY"
 }

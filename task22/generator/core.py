@@ -21,7 +21,7 @@ Three genuinely open, zero-collision independent hard steps (shares 28 / 27 / 20
   - Step 1 (28 pts, level_and_mix_from_two_sources, 0 live builds):
       Monthly 2028 system fault arrivals Lambda_c(m) (faults/mo) across
       ALPINE_OVERHEAD, VALLEY_OVERHEAD, and URBAN_CABLE from 100%-complete
-      substation SCADA monthly trip totals (24 mixed-class substations x 60 mo)
+      substation SCADA monthly trip totals (32 mixed-class substations x 60 mo)
       and incomplete OMS/ADMS fault tickets whose logging completeness differs
       by feeder class and drops during November-December mountain storms.
       Hurried/rigorous: substation-month pro-rata ADMS gross-up (reconciles
@@ -30,19 +30,20 @@ Three genuinely open, zero-collision independent hard steps (shares 28 / 27 / 20
   - Step 2 (27 pts, instrument_noncompliance, 1 live build):
       Mandatory 2028 100%-deployment RFI-Kit restoration duration D_c
       (crew-hrs/fault) and causal savings from staggered 2024-2026 depot
-      procurement waves (Waves 1-4 allocated by 2023 warehouse ballot) under
-      two-sided noncompliance (56% vs 13%) and unobserved field damage severity.
+      procurement lots (Lots 1-4 allocated by 2023 framework tender schedule)
+      under two-sided noncompliance (~59% vs ~17%) and unobserved damage severity.
       Hurried/rigorous: covariate-adjusted + depot/month FE As-Treated OLS
-      (passes 5-fold CV with higher R^2 than 2SLS yet overstates savings 2.6x
+      (passes 5-fold CV with higher R^2 than 2SLS yet overstates savings ~2.5x
       and collapses Nov-Dec below 85%); over-side/ITT: staggered-wave DiD ITT
       without compliance scaling (pushes Oct >= 85%).
   - Step 3 (20 pts, turnover_not_stock_driver, 1 live build):
       Monthly 2028 net available emergency restoration crew-hours Cap_avail(m)
-      (crew-hrs/mo) under rising 2028 headcount (156 -> 182 FTE) paired with an
-      autumn Q4 generational retirement and apprentice onboarding wave.
+      (crew-hrs/mo) under rising 2028 headcount (306 -> 354 FTE, exact stock-flow
+      conservation) paired with an autumn Q4 generational retirement and
+      apprentice onboarding wave.
       Hurried/rigorous: stock-based FTE + month-FE + trend regression (R^2 ~
-      0.96 on 2022-2026 low-churn history yet misses Q4 mentoring/handover drag
-      and pulls Nov below 85% while Dec stays >= 85%).
+      0.93 on 2022-2026 history yet misses Q4 mentoring/handover drag and pulls
+      Nov below 85% while Dec stays >= 85%).
 
 Run:
     python3 task22/generator/core.py            # default seed 22121
@@ -97,6 +98,20 @@ TRUE_RATE_PER_100KM = {
     ]),
 }
 
+# Authentic Styrian geographic class clusters (all 32 substations genuinely mixed-class)
+ALPINE_SUBS = {
+    "Schladming", "Bad Aussee", "Liezen", "Rottenmann", "Admont", "Eisenerz",
+    "Murau", "Muerzzuschlag", "Judenburg", "Kindberg", "Knittelfeld",
+}
+VALLEY_SUBS = {
+    "Feldbach", "Radkersburg", "Fehring", "Fuerstenfeld", "Hartberg", "Gleisdorf",
+    "Weiz", "Deutschlandsberg", "Stainz", "Pischelsdorf", "Wildon",
+}
+URBAN_SUBS = {
+    "Graz-West", "Graz-Ost", "Leoben", "Bruck", "Kapfenberg", "Voitsberg",
+    "Koeflach", "Leibnitz", "Zeltweg", "Frohnleiten",
+}
+
 # True 2028 network circuit-km (in 100-km units) across the 32 Styrian substations (30,800 km total, realistic Styria DSO)
 BASE_KM_TOTALS_2022 = np.array([92.0, 96.0, 88.0])    # 9,200 Alpine, 9,600 Valley, 8,800 Urban (in 100km)
 PLAN_KM_TOTALS_2028 = np.array([108.0, 104.0, 96.0])  # 10,800 Alpine, 10,400 Valley, 9,600 Urban (in 100km)
@@ -116,12 +131,17 @@ SEASON_CAP_ADJ = np.array([
     -280.0, -200.0, 100.0, 160.0, 200.0, 120.0, -480.0, -400.0, 140.0, 180.0, -100.0, -320.0,
 ])
 
-# 2028 Monthly Roster Plan (Jan..Dec 2028): headcount rises 308 -> 360, with sharp Nov retirement/onboarding peak
-# and lower Dec churn so S3 dropped alone pulls Nov < 85% while keeping Dec >= 85%!
-PLAN_FTE_2028 = np.array([308, 310, 312, 316, 318, 322, 324, 328, 334, 342, 352, 360], dtype=float)
-PLAN_HIRES_2028 = np.array([6, 6, 8, 6, 8, 6, 6, 8, 12, 28, 34, 10], dtype=float)
-PLAN_EXITS_2028 = np.array([4, 4, 4, 4, 4, 4, 4, 4, 6, 16, 44, 2], dtype=float)
+# 2028 Monthly Roster Plan (Jan..Dec 2028): EXACT stock-flow identity
+# PLAN_FTE_2028[t] = PLAN_FTE_2028[t-1] + PLAN_HIRES_2028[t] - PLAN_EXITS_2028[t]
+# starting from 2027-12 closing = 306 FTE (with 6 hires in Dec 2027).
+# Headline FTE rises every single month (including +4 net in Nov: 40 hires - 36 retirements)
+# while Nov gross churn (76 movements + 26 lag-1 hires) collapses net emergency capacity!
+PLAN_FTE_DEC2027 = 306.0
 PLAN_HIRES_DEC2027 = 6.0
+PLAN_HIRES_2028 = np.array([6, 6, 6, 8, 6, 8, 6, 8, 12, 26, 40, 10], dtype=float)
+PLAN_EXITS_2028 = np.array([4, 4, 4, 4, 4, 4, 4, 4, 6, 18, 36, 2], dtype=float)
+PLAN_FTE_2028 = PLAN_FTE_DEC2027 + np.cumsum(PLAN_HIRES_2028 - PLAN_EXITS_2028)
+# Exact closing FTE: [308, 310, 312, 316, 318, 322, 324, 328, 334, 342, 346, 354]
 
 THRESHOLD_PCT = 85.0
 
@@ -141,10 +161,10 @@ def simulate_world(seed=22121):
     yr_of_mo = 2022 + months_idx // 12
 
     raw_mix = np.zeros((n_sub, 3))
-    for i in range(n_sub):
-        if i % 3 == 0:
+    for i, sub in enumerate(SUBSTATIONS):
+        if sub in ALPINE_SUBS:
             base = np.array([0.66, 0.20, 0.14])
-        elif i % 3 == 1:
+        elif sub in VALLEY_SUBS:
             base = np.array([0.18, 0.64, 0.18])
         else:
             base = np.array([0.14, 0.18, 0.68])
@@ -205,7 +225,14 @@ def simulate_world(seed=22121):
     wo_dep = rng.integers(0, n_dep, size=n_wo)
     wo_cls = rng.choice(3, size=n_wo, p=[0.38, 0.38, 0.24])
     wo_wind = np.clip(rng.gamma(3.2, 12.0, size=n_wo) + 12.0 * np.isin(wo_mo, [6, 7, 10, 11]), 5.0, 125.0)
-    wo_snow = np.where(np.isin(wo_mo, [0, 1, 10, 11]) & (wo_cls == 0), rng.exponential(14.0, size=n_wo), rng.exponential(1.2, size=n_wo))
+    # Authentic Styrian snow seasonality: strictly 0.0 mm May-Sep (mo 4..8); winter snow Nov-Mar (mo 10,11,0,1,2)
+    is_winter = np.isin(wo_mo, [0, 1, 2, 10, 11])
+    is_shoulder_alp = np.isin(wo_mo, [3, 9]) & (wo_cls == 0)
+    wo_snow = np.where(
+        is_winter & (wo_cls == 0), rng.exponential(15.0, size=n_wo),
+        np.where(is_winter, rng.exponential(4.0, size=n_wo) * (rng.random(n_wo) < 0.55),
+                 np.where(is_shoulder_alp, rng.exponential(2.5, size=n_wo) * (rng.random(n_wo) < 0.30), 0.0))
+    )
     wo_cust = np.clip(rng.lognormal(5.0, 0.85, size=n_wo), 15.0, 4500.0)
     U_sev = rng.normal(0.0, 1.0, size=n_wo)
 
@@ -213,10 +240,10 @@ def simulate_world(seed=22121):
     is_post_2024 = (wo_yr >= 2024).astype(float)
     is_overhead = (wo_cls != 2).astype(float)
 
-    # Strong first stage (~0.48 compliance jump) + strong unobserved severity selection (-1.45 * U_sev)
+    # Strong first stage (~0.42 compliance jump) + strong unobserved severity selection (-1.45 * U_sev)
     latent_use = (
         -1.45 + 1.90 * Z_wave - 1.45 * U_sev
-        - 0.008 * (wo_wind - 40.0) - 0.014 * (wo_snow - 5.0)
+        - 0.008 * (wo_wind - 40.0) - 0.014 * (wo_snow - 4.0)
         + rng.normal(0.0, 0.50, size=n_wo)
     )
     D_used = ((latent_use > 0.0) & (is_post_2024 > 0.5) & (is_overhead > 0.5)).astype(float)
@@ -229,7 +256,7 @@ def simulate_world(seed=22121):
         delta_d = TRUE_DELTA_RFI[c]
         cov_part = (
             0.022 * (wo_wind[mask] - 42.0)
-            + 0.035 * (wo_snow[mask] - (5.0 if ci == 0 else 1.2))
+            + 0.035 * (wo_snow[mask] - float(wo_snow[mask].mean()))
             + 0.35 * (np.log(wo_cust[mask]) - 5.0)
         )
         cov_part -= cov_part.mean()
@@ -246,24 +273,22 @@ def simulate_world(seed=22121):
 
     # ------------------------------------------------------------------
     # STEP 3 WORLD: Monthly lineworker stock & turnover (2022-2026, 60 mo)
-    # Include both hire-heavy spikes and exit-heavy spikes so h0, h1, exits are all cleanly separated!
+    # Balanced growth from 250 FTE (Dec 2021) to ~301 FTE (Dec 2026), seamless to 306 in Dec 2027!
     # ------------------------------------------------------------------
     fte_hist = np.zeros(n_mo)
     hires_hist = np.zeros(n_mo)
     exits_hist = np.zeros(n_mo)
-    cur_fte = 256.0
+    cur_fte = 250.0
     spike_months = {
-        7: (22, 4), 14: (4, 18), 20: (20, 10), 26: (6, 20),
-        32: (24, 6), 39: (22, 16), 46: (4, 20), 53: (24, 12),
+        7: (22, 6), 14: (6, 20), 20: (20, 12), 26: (8, 22),
+        32: (24, 10), 39: (22, 18), 46: (6, 22), 53: (24, 16),
     }
     for t in range(n_mo):
         if t in spike_months:
             h, ex = spike_months[t]
         else:
-            h = int(rng.choice([4, 6, 8], p=[0.35, 0.45, 0.20]))
-            ex = int(rng.choice([2, 4, 6], p=[0.30, 0.50, 0.20]))
-            if t % 5 == 0:
-                h += 2
+            h = int(rng.choice([4, 5, 6, 7], p=[0.25, 0.35, 0.25, 0.15]))
+            ex = int(rng.choice([3, 4, 5, 6], p=[0.20, 0.35, 0.30, 0.15]))
         cur_fte = cur_fte + h - ex
         fte_hist[t] = cur_fte
         hires_hist[t] = h
@@ -578,15 +603,16 @@ def _step2_iv(w, mode="2sls_fe"):
             else:
                 delta = float((Zt @ yt) / (Zt @ Dt))
                 if mode == "2sls_fe":
-                    # Save Wu-Hausman / First-stage diagnostics
+                    # Save Wu-Hausman / First-stage diagnostics (exact two-way FE df = n_dep + n_t - 1)
                     pi_hat = float((Zt @ Dt) / (Zt @ Zt))
                     resid_fs = Dt - pi_hat * Zt
-                    fs_f = float(((pi_hat ** 2) * (Zt @ Zt)) / (np.sum(resid_fs ** 2) / (len(Dt) - n_dep - n_t - 1)))
+                    df_fe = n_dep + n_t - 1
+                    fs_f = float(((pi_hat ** 2) * (Zt @ Zt)) / (np.sum(resid_fs ** 2) / (len(Dt) - df_fe - 1)))
                     # Control-function Wu-Hausman t-stat on resid_fs in y ~ D + resid_fs
                     X_wh = np.column_stack([Dt, resid_fs])
                     b_wh, *_ = np.linalg.lstsq(X_wh, yt, rcond=None)
                     e_wh = yt - X_wh @ b_wh
-                    s2_wh = float(np.sum(e_wh ** 2) / (len(yt) - n_dep - n_t - 2))
+                    s2_wh = float(np.sum(e_wh ** 2) / (len(yt) - df_fe - 2))
                     se_wh = math.sqrt(s2_wh * np.linalg.inv(X_wh.T @ X_wh)[1, 1])
                     diagnostics[c] = {"fs_pi": pi_hat, "fs_F": fs_f, "wh_t": float(b_wh[1] / se_wh)}
         else:
