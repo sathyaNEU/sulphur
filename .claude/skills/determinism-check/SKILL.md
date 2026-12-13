@@ -52,10 +52,13 @@ under a reading the author supplies while the literal text supports another. So 
   (a threshold, a share, a time constant) is filed at the golden's value in a file a real organisation holds, or
   estimated from the pack with its spread carried into the band. The note's `## Pinning list` names each and its
   home; `checks.py` asserts each filed value (task7 architecture 12 split loads at a balance point no file held).
-- **The variant battery.** Every modelled transport is rebuilt across every convention the field uses (each base or
-  threshold at the field's values, each alternative source, each component in and out, pooled against per group):
-  twelve or more variants, the full cross the norm, each filing the golden call or ruled out by named data in the
-  fork table. The bands come from the battery; the note's `Variant battery:` line records the count and the result.
+- **The variant battery (internal verification).** Every modelled transport is rebuilt inside `core.py` and
+  `checks.py` across every convention the field uses (each base or threshold at the field's values, each alternative
+  source, each component in and out, pooled against per group): twelve or more variants, each filing the golden call
+  or ruled out by named data in the fork table. The bands come from the battery; the note's `Variant battery:` line
+  records the count and result. Keep Cartesian method grids and drop-one factorials strictly inside `core.py` and
+  `checks.py`; in `submission.md` `Alternative Answers / Paths`, list up to six clean, domain-native valid routes and
+  never paste a Cartesian method grid or drop-one table into `Combine` or golden workbooks (`surface.house_template`).
 - **Seeds.** Every random step (a bootstrap, a simulation, a random split, a stochastic fit) has its seed fixed and
   stated in the blocks, and the call is the same at other seeds. A random replay the golden shares with an analyst
   (a corpus filed only by its distribution) is swept over eight seeds or more, the golden converged where its

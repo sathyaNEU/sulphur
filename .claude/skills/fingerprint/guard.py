@@ -1636,23 +1636,38 @@ def house_frame_audit(task_name, cand=None):
     # 5. Additive parallel-channels-summed-against-threshold frame
     note_txt = (tdir / "DESIGN_NOTE.md").read_text(errors="ignore") if (tdir / "DESIGN_NOTE.md").is_file() else ""
     blob = (prompt_txt + "\n" + sub_txt + "\n" + card_txt + "\n" + note_txt[:4000]).lower()
-    has_add_sum = bool(re.search(
-        r"\b(?:c1\s*\+\s*c2\s*\+\s*c3|e1\s*\+\s*e2\s*\+\s*e3|"
+    step_blocks = re.split(r"(?im)^(?:#{2,6}\s*|\*\*\s*)?Independent step\s+\d+\b", sub_txt)[1:]
+    result_units = []
+    for sb in step_blocks:
+        m_res = re.search(r"(?im)^\s*(?:\d+[.)]\s*|[-*]\s*)?(?:\*\*)?Result\b(.*)$", sb)
+        tail = (m_res.group(1) if m_res else sb[-260:]).lower()
+        m_u = re.search(r"\b(mwh|gwh|kwh|eur\s*m|usd\s*m|sgd\s*m|nok\s*m|chf\s*m|cad\s*m|aud\s*m|pln\s*m|brl\s*m|bps|pp|per\s*1,000)\b", tail)
+        if m_u:
+            result_units.append(re.sub(r"\s+", " ", m_u.group(1)))
+    same_unit_channels = len(result_units) >= 3 and len(set(result_units)) == 1
+    has_add_sum = same_unit_channels or bool(re.search(
+        r"\b(?:c1\s*\+\s*c2\s*\+\s*c3|e1\s*\+\s*e2\s*\+\s*e3|s1\s*\+\s*s2\s*\+\s*s3|"
         r"(?:three|four)\s+(?:additive|disjoint|independent)\s+(?:channels|streams|components|rates|layers)|"
-        r"sum\s+of\s+(?:the\s+)?(?:three|four)\s+(?:channels|streams|components|rates)|"
+        r"sum(?:ming|med)?\s+(?:of\s+)?(?:the\s+)?(?:three|four)\s+(?:independent\s+)?(?:channels|streams|components|rates|exposures)|"
         r"net\s+(?:strategy\s+)?return\s*=\s*gross[^=\n]{0,60}-\s*[^=\n]{0,60}-\s*|"
         r"net\s+spread\s*=\s*[^=\n]{0,60}-\s*[^=\n]{0,60}-\s*|"
-        r"total\s+(?:error|risk|overrun|loss)\s*(?:rate)?\s*=\s*[^=\n]{0,50}\+\s*[^=\n]{0,50}\+)",
+        r"total\s+(?:annual\s+)?(?:error|risk|overrun|loss|shortfall|exposure|imbalance|outage)\s*(?:rate)?\s*=\s*[^=\n]{0,50}\+\s*[^=\n]{0,50}\+)",
         blob,
     ))
-    has_unit_thresh = bool(re.search(r"\b(?:each\s+(?:region|book|cell|corridor|zone|branch|desk|sleeve|county|province|proposal|strategy)|per[- ]unit).{0,160}\b(?:threshold|ceiling|hurdle|floor|line|screen)\b", blob, re.S))
+    has_unit_thresh = bool(re.search(
+        r"\b(?:(?:each|which)\s+(?:supply\s+|mainland\s+|coastal\s+|regional\s+|flexibility\s+|statistical\s+|payment\s+)?(?:region|district|cluster|book|cell|corridor|zone|branch|desk|sleeve|county|counties|province|proposal|strategy)s?|per[- ]unit).{0,220}\b(?:threshold|ceiling|cap|hurdle|floor|line|screen|wave\s*1|reserve\s+hold|certify|grant|breach)\b",
+        blob, re.S,
+    ))
     combo_decl = ((cand or {}).get("skeleton") or {}).get("combination_structure")
     if combo_decl == "additive_channels_vs_unit_threshold" or (has_add_sum and has_unit_thresh):
         signals.append("additive_channels_vs_threshold_frame")
         sig_keys.add("additive_channels_vs_threshold_frame")
 
     # 6. Uniform closed-archive F1/F2/F3 backtest scaffold in submission/deliverables
-    if re.search(r"\bF1\b.{0,220}\bF2\b.{0,220}\bF3\b", sub_txt, re.S) or any("falsif" in s.lower() for s in golden_sheets):
+    ca_steps = sum(1 for sb in step_blocks if re.search(r"closed[- ]archive|held[- ]out\s+202[4-7]|\bf[123]\b", sb.lower()))
+    if (re.search(r"\bF1\b.{0,220}\bF2\b.{0,220}\bF3\b|\bF1[-–]F3\b", sub_txt, re.S)
+            or ca_steps >= 2
+            or any(any(w in s.lower() for w in ("falsif", "archive_cross", "cross_check")) for s in golden_sheets)):
         signals.append("closed_archive_f123_scaffold")
         sig_keys.add("closed_archive_f123_scaffold")
 

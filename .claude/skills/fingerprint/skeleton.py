@@ -681,9 +681,10 @@ def cmd_selftest():
         print("  %s  %-58s %s" % ("PASS" if good else "FAIL", label + note,
               "; ".join(f["rule"] + ": " + f["msg"][:90] for f in blocks) if blocks else "no BLOCK"))
     # Every handbook example passes as a new draw against the corpus minus itself on historical structural rules
-    # (enforce_closed=False because those examples are what populated the closed list).
+    # (enforce_closed=False and approved cards only so transient in-flight live draws never create false house_shell noise).
     global load_library
     base_lib = load_library()
+    appr_cards = [c for c in allc if (c.get("task"), arch_num(c.get("architecture"))) in approved_set()]
     print("the client's accepted examples (the handbook's 17, the review guide's 2), each as a new draw against the rest:")
     for e in base_lib:
         if not e["id"].startswith(("handbook:", "guide:")):
@@ -692,7 +693,7 @@ def cmd_selftest():
         load_library = (lambda rest=rest: rest)
         try:
             probe = {"task": "probe_" + re.sub(r"\W", "_", e["id"]), "architecture": 1, "skeleton": e["skeleton"]}
-            blocks = [f for f in findings(probe, allc, enforce_closed=False) if f["level"] == "BLOCK"]
+            blocks = [f for f in findings(probe, appr_cards, enforce_closed=False) if f["level"] == "BLOCK"]
         finally:
             load_library = _load_library_file
         rules = {f["rule"] for f in blocks}

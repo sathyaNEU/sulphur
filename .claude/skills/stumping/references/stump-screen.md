@@ -82,67 +82,60 @@ Every kept candidate answers yes to each line:
   size one value count shows (8); a response from natural step events too loose to pin (11); a split of flows that a
   gateway's net balance or a clock slice gives with no model (12).
 
-**Closed and refused at the screen (2026-12-11 client closed list + Fellow-ID non-reuse + house-template ban):**
+**Closed, Fellow-spent, and structurally banned at the screen:**
 - **All 55 Overused Stumping Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`,
-  `skeleton.py closed`): per James (Handshake AI, 2026-12-11), because every independent step feeds the decision, **NO
-  independent step may rely on any closed strategy to decide whether that step passes or fails** (this explicitly
-  closes `immortal_time_exposure` / late entry OS-21, `survivor_selected_sample` / survivorship attrition OS-03,
-  `competing_risks` / `route_pre_emption` OS-19, `dependent_capture_channels` / `recording_completeness_by_group` /
-  `fieldwork_season_mix` OS-37/46/47, `old_basis_restated_to_target` OS-39, `open_follow_up_censoring` OS-15,
-  `length_biased_sampling` OS-06, `adverse_selection_into_option` OS-09, `extrapolation_beyond_observed_range` OS-52,
-  `non_parallel_pre_trend` OS-18, `projection_holds_moving_intermediate` OS-49, and every other card on the 55-strategy
-  page). A closed phenomenon may appear only as secondary texture inside a step whose own passing/failing determination
-  comes from an open lesson.
-- **Any method family already used in our own approved or submitted builds** (`corpus/approved.json`, checked by
-  `skeleton.own_approved_lesson`), including synonym tags (no repeating capture-recapture from `ag_task5`, competing
-  risks from `ag_task10`, live-roster survivor attrition from `ag_task5`, operational-time disposal development from
-  `ag_task10`, etc.).
+  `skeleton.py closed`): NO independent step may rely on any closed strategy to decide whether that step passes or fails.
+  A closed phenomenon may appear only as secondary texture inside a step decided by an open lesson.
+- **Fellow-spent lessons and own approved/submitted method families** (`skeleton.own_approved_lesson`):
+  **`state_dependent_observation_intensity` (MMPP) is permanently retired and BLOCKED** after client returns on
+  repeating observation intensity that depends on state, alongside every method family already used in
+  `corpus/approved.json` or `SUBMITTED` builds.
 - **Closed settings**: wind farm direction-sector stops and their lost-energy calls (`OS` closed setting).
-- **Our spent house-template pack frame** (`surface.house_template` BLOCK at 4/6 tells): never default to 5 to 8
-  hyphenated regional codes (`XXXX-YYYY`) ranked/summed across 3 per-unit channels under a 2027 Standard/Charter PDF +
-  legacy code crosswalk + 2027 plan XLSX with `DRAFT_2026` rows + corporate HQ distractors + `Step1/2/3` audit workbook.
+- **The retired additive-channels-vs-threshold house template** (`skeleton.banned_house_template`,
+  `surface.house_template` BLOCK at 3/8 tells or additive-channels + grid/F1-F3/coded-units): NEVER repeat
+  coded/named symmetric units + cleaning layer -> three parallel additive same-unit channels summed against a threshold
+  -> uniform closed-archive `F1/F2/F3` checks -> drop-one factorial + Cartesian method grid closeout. Choose a fresh
+  non-additive `skeleton.combination_structure` (`policy_dial_or_rule_optimization`,
+  `multiplicative_or_ratio_composition`, `root_cause_reconciled_bridge`, `constrained_allocation_or_schedule`,
+  `single_figure_and_uncertainty_bound`, `multi_period_trajectory_or_timing`, `counterfactual_or_program_verdict`,
+  `entity_or_schema_conformance_audit`) and vary refutation roles across steps.
 
-**Where to look first (genuinely OPEN lessons from `skeleton.py open`, off the 55 closed strategies and off our approved builds):**
-- **Hidden-state continuous-time observation processes (`state_dependent_observation_intensity`)**: latent states
-  switching in continuous time while event-triggered reviews or inspections arrive at state-dependent rates (2-state
-  MMPP occupancy MLE, explicitly praised by client review on `task38` Step 3 as a strong new lesson); distinct from
-  static inverse-multiplicity weighting (`OS-06`);
-- **Opposite-signed unit-level cancellation (`customer_specific_response`)**: units responding in opposite directions
-  to a signed physical/economic driver from a separate table so pooled and per-group regressions cancel to zero until
-  the directional interaction is built from the second grain;
-- **Closed accounting/physical balance residuals (`conservation_residual_attribution`) & stock-flow draws
-  (`stock_flow_accounting`)**: an unobserved draw or loss recovered only as the residual of a conserved balance after
-  rebuilding internal storage/accumulation changes;
-- **Inverting a stored recording algorithm (`record_algorithm_inversion`)**: exception-only logging, rolling registers,
-  or billing-cycle cutoffs whose stored values are outputs of an algorithm that must be inverted unit by unit;
-- **Lagged unlabelled propagation (`leader_follower_spillover`) & reactivation pools (`stopped_units_return`)**:
-  unlabelled leader-follower lags across units, or stopped/dormant units returning at duration- and season-varying
-  hazards rather than exiting permanently;
-- **Flow/turnover vs standing stock (`turnover_not_stock_driver`) & cached/served state validity
-  (`served_state_outlives_source_failure`)**: costs/load driven by handoffs and churn rather than active stock, or
-  downstream exposures degraded according to entity-level refresh validity rather than upstream outage share;
-- **Network-adjusted local standards (`local_standards_linked_by_shared_raters`), anchored check readings
-  (`anchored_second_reading`), and inspection-reset cycles (`state_reset_at_inspection`)**;
-- **Irreversible-status error netting (`transitions_inflated_by_response_error`), noisy-label information scaling
-  (`noisy_label_information`), pre-trigger anticipation (`response_before_the_trigger`), secondary-channel spillover
-  past a cap (`second_channel_past_plateau`), and joint-move substitute cross-elasticities
-  (`joint_change_across_substitutes`)**.
+**Where to look first (genuinely OPEN lessons from `skeleton.py open`, anchored in undefeated frontier losses `L136-L147`):**
+- **Opposite-signed unit-level cancellation (`customer_specific_response`, `L136`)**: units responding in opposite
+  directions to a signed physical/economic driver from a separate table so pooled/unsigned fits pass 5-fold CV until
+  the directional interaction is joined from the second grain;
+- **Earliest-onset propagation behind common-mode drift + partial alarm decoy (`propagation_source_vs_victim`, `L147`)**:
+  explicit alarms catch a fraction of upstream cascades while precursor residual asymmetry exposes the silent majority;
+- **Off-ledger accrued state rebuilt from each unit's own clearing/service cycle
+  (`uncounted_state_rebuilt_from_own_cycle`, `L140`)**: static aggregate ratios add near-zero pooled gain and are
+  discarded on parsimony, missing exact conservation since each unit's own cycle date;
+- **Irreversible-status inflation by response/sensor error (`transitions_inflated_by_response_error`, `L141`)**:
+  clean historical cohorts pass CV while active/noisy groups suffer impossible reverse flips and Chapman-Kolmogorov
+  excess;
+- **Anchored check readings under prior shift (`anchored_second_reading`, `L143`)**: unshifted pilot CV tricks
+  solvers into inverse OLS that shrinks unaudited legacy records back to zero despite a 10+ sigma legacy shift;
+- **Secondary channel activating past a plateau hinge (`second_channel_past_plateau`, `L145`)**: historical operating
+  points sit near a flat plateau while the forward operating regime pushes past the hinge, activating a second
+  mechanism static historical rates miss;
+- **Staggered conversion with deferral and early-replacement hazards (`staggered_conversion_at_renewal`, `L146`)**:
+  solvers roll standing units at nominal schedule dates while overlooking settled deferral and early-action records;
+- **Unlabelled pool mix deconvolution (`unlabelled_pool_apportioned_by_varying_mix`, `L144`)**, **curved cycle resets
+  (`state_reset_at_inspection`, `L139`)**, **pre-trigger anticipation (`response_before_the_trigger`)**,
+  **signal-squared noisy-label fusion (`noisy_label_information`)**, **closed conservation residuals
+  (`conservation_residual_attribution`)**, **recording algorithm inversion (`record_algorithm_inversion`)**, and
+  **joint-move substitute cross-elasticities (`joint_change_across_substitutes`)**.
 
-## Structural principles from approved 2026-12-07 builds (principles only, never templates)
+## Structural engineering principles (never templates)
 
-`ag_task10` v4 and `ag_task5` v5 both cleared client review on single-response runs. Their mechanisms, decision frames,
-and pack layouts are **spent and blocked from reuse** (`skeleton.own_approved_lesson`, `skeleton.house_shell`,
-`surface.house_template`); carry forward only four domain-free engineering principles:
-
-1. **Build Level 5 (three independent all-hard open steps) as crack-insurance.** Every hard step must turn on a
-   genuinely open lesson (`skeleton.py open`) so that even if a frontier run cracks one step, missing the other two plus
-   the call lands under `0.40` without relying on any closed strategy.
-2. **Design for self-defeat via plausible default checks, not hidden facts.** Build open-lesson stumps where a surface
-   check or conservative habit actively reassures the wrong path while a cross-axis archive diagnostic refutes it.
-3. **Separate textbook status-quo estimation (reflex) from structural inversion (hard).** Keep every hard step anchored
-   in a genuine hidden flow, observation-process inversion, conserved balance, or structural regime interaction native
-   to the new domain.
-4. **Aim graded step items at moving units with genuinely varied frames.** Keep all graded bands `>= 3%` wide across
-   defensible variants with zero construction tells, and derive the decision form, input file roles, and deliverable
-   structure freshly from the domain's real workflow.
+1. **Build Level 5 (three independent all-hard open steps) as crack-insurance.** Every hard step turns on a genuinely
+   open lesson (`skeleton.py open`) so missing two hard steps plus the call lands at `<= 35` (`< 40` house target).
+2. **Design heterogeneous step architectures and refutation roles.** Vary `combination_structure`, combine steps via
+   domain equations (product, ratio, quantile/tail convolution, bottleneck, bridge), and refute wrong routes with
+   distinct per-step diagnostics (conservation balance, placebo invariance, conflict markers, pairwise disagreement,
+   variogram/autocorrelation, cross-cohort decoupling) rather than stamping closed-archive holdout checks across all
+   three steps.
+3. **Keep internal verification internal.** Drop-one factorials and Cartesian method grids belong inside
+   `generator/core.py` and `generator/checks.py`, never as closing boilerplate in `submission.md` or workbook tabs.
+4. **Aim graded step items at moving quantities with realistic margins.** Keep all graded bands `>= 3%` wide across
+   defensible variants with zero construction tells, and derive file roles and deliverables natively from the domain.
 
