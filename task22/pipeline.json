@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "READY",
+  "status": "RUNS",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 6,
+  "stage_name": "runs",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -17,7 +17,7 @@
   "md5": {
     "prompt.txt": "343c247db15f7be1c51b38bda4153f81",
     "target.zip": "b13288ac0310b2397b4d327d299fe646",
-    "submission.md": "c9c5a69720bcd191c21dbec7f24d3708",
+    "submission.md": "b9e097bfb9d369155c29430427ecb842",
     "golden.zip": "f089a12a0ebde3c11483e0b2f310ca26"
   },
   "precut": {
@@ -51,6 +51,52 @@
     "two_hard_steps_lost": 30.0
   },
   "holistic": [
+    {
+      "date": "2026-12-13",
+      "architecture": 12,
+      "mode": "holistic",
+      "single_response": true,
+      "verdict": "failed",
+      "score": 2,
+      "failed_checks": [
+        "too easy: Run 1 scored 0.60 on the rubric (at or above the 0.50 bar; single usable run)"
+      ],
+      "rubric": {
+        "run1": 0.60,
+        "run2": null,
+        "mean": 0.60,
+        "stumped": false
+      },
+      "run1_score": 0.60,
+      "run2_score": null,
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other+IF 10%)",
+      "first_break": {
+        "run1": "method_shortcut (Step 2 R2: fitted post-delivery-window As-Treated OLS with depot x year FE and weather/customer covariates standardized to kit=1 instead of staggered-lot 2SLS/IV, filing Alpine 11.52 and Valley 7.81 vs 13.51 and 8.86 hr and flipping July U to 84.49% < 85.0%, shifting first breach from July to November)",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) Redesign or harden Step 1 and/or Step 3 so a strong model misses at least two independent steps and scores strictly below 0.50 (Step 1 46.7% ticket-to-SCADA gap made direct SCADA Poisson GLM immediate; Step 3 near-noiseless R^2 = 0.9963 plus explicit 2027-12 and 2028-11 roster-plan notes made lag-1 turnover drag straightforward).",
+        "(required, not blocking) Align Supplementary Questions with prompt.txt and resolve unasked Q4 cumulative turnover capacity drag basis (closing_fte 10,338.0 vs avg_fte 9,956.3 vs opening_fte 9,574.7; standalone causal savings 3.28 / 2.77).",
+        "(required, not blocking) Update the Alternatives box in submission.md to add Run 1's valid Step 1 uptime-scaled Poisson GLM and Step 3 3-tier turnover routes, plus Run 1's wrong Step 2 post-window As-Treated OLS route refuted by Wu-Hausman t = -21.14 / -18.83 and 2.5x ITT overshoot.",
+        "(required, not blocking) Confirm prompt.txt matches uploaded prompt (prompt_rewritten: false WARN in holistic.py --check)."
+      ],
+      "md5": {
+        "prompt.txt": "343c247db15f7be1c51b38bda4153f81",
+        "target.zip": "b13288ac0310b2397b4d327d299fe646",
+        "submission.md": "c9c5a69720bcd191c21dbec7f24d3708"
+      },
+      "report": "task22/runs/arch12_holistic_check_v6.md",
+      "disagreements_with_triage": "Rubric weighting granularity only: holistic used 25/25/25 + 2 Urban baseline + 8 IF + 15 REC giving 0.60, whereas run-triage used effort.json 28/27/20 + 10 IF + 15 REC giving 58.0; both fully agree on correctness passed, determinism pinned, Step 2 method_shortcut (L147) sole held step, Steps 1 and 3 cracked (R192, R193), and route REDESIGN."
+    },
     {
       "date": "2026-12-13",
       "architecture": 11,
@@ -150,13 +196,36 @@
     }
   ],
   "runs": {
-    "files": [],
+    "files": [
+      "runs/arch12_run1.md"
+    ],
     "single_response": true,
     "run1": null,
+    "run1_estimated": 58.0,
+    "holistic_run1": 60.0,
     "run2": null,
     "average": null,
-    "route": null,
+    "route": "REDESIGN",
     "history": [
+      {
+        "architecture": 12,
+        "recorded": "2026-12-13",
+        "single_response": true,
+        "file": "runs/arch12_run1.md",
+        "triage_file": "runs/arch12_triage.md",
+        "holistic_file": "runs/arch12_holistic_check_v6.md",
+        "run1": null,
+        "run1_estimated": 58.0,
+        "holistic_run1": 60.0,
+        "run2": null,
+        "average": null,
+        "counterfactual_estimated": 58.0,
+        "spread": "1 of 3 designed hard steps held (S2 L147 instrument_noncompliance: 0/4 in band, Alpine 11.52 vs 13.51, Valley 7.81 vs 8.86, b_kit -8.19/-5.90 vs -3.28/-2.77, flipped call from Jul+Nov+Dec to Nov+Dec with Jul 84.49% < 85.0%); S1 cracked 4/4 within 0.19% via identity-link Poisson GLM directly on complete SCADA sustained trips (R192); S3 cracked 4/4 within 2.62% via 30-sigma residual spike modeling on tier-FTE + hires + exits + lag-1 hires OLS (R193)",
+        "first_wrong_step": {
+          "run1": "R3 (Independent step 2, S2) method_shortcut (L147): after quantifying the ~60% vs ~16% procurement-lot compliance jump, fitted delivered-wave depot x year FE + weather/customer As-Treated OLS g-computation instead of staggered-lot 2SLS/IV (Alpine 11.52 vs 13.51, Valley 7.81 vs 8.86; Wu-Hausman t = -21.14 / -18.83; 2.50x reduced-form lot ITT contradiction 3.513 vs 1.405 hr, z = -14.7), misread the Simpson-paradox D=0 surge (16.81 -> 19.78 hr) as a post-delivery regime shift, checked only nearby As-Treated variants (84.231%, 83.920%), and flipped July 2028 to 84.49% < 85.0%"
+        },
+        "triage": "REDESIGN (architecture 12 spent): Response 1 (26m, 191 resources) missed the 2028 mobilization call (Nov+Dec vs Jul+Nov+Dec) solely via Step 2 (L147 instrument_noncompliance, 0/4 in band), while cracking Step 1 (4/4 within 0.19%, R192) and Step 3 (4/4 within 2.62%, R193). Holistic Audit v6 failed (score 2, 0.60, correctness passed, determinism pinned); run-triage 58.0 exact match to effort.json core_prices.S2. Only 1 of 3 hard steps held; stump block emitted and PASS; awaiting author confirmation to re-root to Architecture 13."
+      },
       {
         "architecture": 11,
         "recorded": "2026-12-13",
@@ -450,7 +519,7 @@
       "note": "architecture 9 spent after single-response platform run (44m, stdlib Python): landed exact 5-area call and cracked S1 (R170, 14x CMI log-ratio handle) and S2 (R171, 0.346 binary p11 chasm + CTMC), while S3 (L142, anchored_second_reading under 12.9-29.8 sigma legacy prior shift) held cleanly 0/5 and was confirmed pinned by Holistic Audit v6 (score 2, 0.75). Re-rooting to architecture 10."
     }
   ],
-  "resume": "Stage 6 RUNS triage & Holistic Audit v6 complete (Arch 11): failed difficulty gate (0.66 holistic / 57.0-66.0 triage; only Step 2 L147 held; Steps 1, 3, 4 cracked as R184-R186; correctness passed, determinism pinned); route REDESIGN, awaiting author direction to re-root to Arch 12.",
+  "resume": "Stage 6 RUNS triage & Holistic Audit v6 complete (Arch 12): failed difficulty gate (0.60 holistic / 58.0 triage; only Step 2 L147 instrument_noncompliance held and flipped call; Steps 1 and 3 cracked as R192 and R193; correctness passed, determinism pinned; stump block PASS); route REDESIGN, awaiting author confirmation to re-root to Arch 13.",
   "approved": null,
   "submitted": null,
   "portal": {

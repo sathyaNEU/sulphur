@@ -3048,6 +3048,30 @@
       "move": "rejecting initial_alarm_line via episode trajectories, identifying 84.14% PC1 plant-wide common-mode slurry background, subtracting unaffected-line median residuals, validating +8h propagation and origin-maintenance loop truncation (97/100), and attributing all 381 episodes by earliest rise to match 6/6 golden M4 rates to 6 decimal places (403.351020, 344.370513, 301.077778, 224.284921, 219.258333, 82.260317); retires shared-loop common-mode-stripped propagation_source_vs_victim",
       "source": "task6/runs/arch17_round1_run1.md (arch 17 platform response 1, 2h 39m, 904 resources, pasted 2026-12-13)",
       "quote": "Found clean-core lines strongly correlated (pairwise \u2248.746-.883; first PC 84.140%), so per episode subtracted median residual of unaffected lines to remove common loop background... Maintenance supplied independent physics: non-origin/spread onset +8 h (97/100 origin-maintenance, 78/86 non-origin)... origin-line maintenance truncates all three lines."
+    },
+    {
+      "id": "R192",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "comparing incomplete OMS/ADMS fault tickets (15,764) against complete SCADA sustained fault trips (33,767 across 1,920 substation-months), verifying sustained_fault_trips - tickets >= 0 everywhere, bypassing pro-rata ADMS gross-up completely, and deconvolving monthly feeder-class fault rates directly via identity-link Poisson GLM of SCADA totals onto substation circuit-km mixes scaled by telemetry uptime (4/4 in band within 0.19%: Ann Alpine 3,067.22, Ann Urban 1,816.10, Nov Alpine 446.72, Jul Urban 323.08; Nov-Dec SCADA RMSE 5.0527); retires direct-SCADA-matrix level_and_mix_from_two_sources",
+      "source": "task22/runs/arch12_run1.md (arch 12 platform response 1, 26m, 191 resources, pasted 2026-12-13)",
+      "quote": "I rejected ticket counts as the complete physical-fault population after comparing them with SCADA at substation-month grain: raw-ticket-month sustained trips minus tickets is non-negative throughout, and the residual scales like additional sustained overhead faults rather than like a one-for-one accounting identity with tickets. Therefore Lambda uses SCADA sustained fault trips, not momentary trips and not OMS/ADMS tickets alone. I fitted an identity-link Poisson GLM, E[trips_st] = \u03a3_c \u03b2_{m,c} \u00d7 km_{s,c,m}/1000 \u00d7 uptime_{s,m}, with 36 class \u00d7 calendar-month coefficients and no intercept, across all 1,920 substation-months."
+    },
+    {
+      "id": "R193",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "spotting 30-sigma negative residual spikes on a tier-FTE capacity baseline (residual sigma 440.19 h across intake/retirement months with low historical noise sigma = 48 h plus explicit 2027-12 intake and 2028-11 roster-plan notes) and iteratively adding contemporaneous hires (-64.44 h), departures (-37.61 h), and lag-1 hires (-43.27 h) to cut residual sigma to 82.84 h and land 4/4 Step 3 figures in band (Oct 10,300.67, Nov 7,856.06, Dec 10,495.76, Q4 drag 10,378.76); retires low-noise linear-spike turnover_not_stock_driver",
+      "source": "task22/runs/arch12_run1.md (arch 12 platform response 1, 26m, 191 resources, pasted 2026-12-13)",
+      "quote": "Tier-only OLS Cap = FTE \u00d7 tier base gave residual sigma 440.19118647715374 h and failed conspicuously in intake/retirement months (e.g. August 2022, September 2023/2024, April 2025, June 2026). Adding current hires and departures reduced sigma to 225.79165965648585 h; adding prior-month hires reduced it to 82.83535039031486 h, with bases STANDARD 38.51557783090947, MODERATE 37.3198003892661, PEAK_LEAVE 36.57138740838565 h per closing FTE-month, and adjustments -64.43937774066642 per current hire, -37.6091269808801 per departure, -43.272523698682846 per prior-month hire."
+    },
+    {
+      "id": "L147",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "after explicitly quantifying the staggered procurement-lot compliance jump (~60% after delivery vs ~16% before across 28,000 settled work orders), assuming selection on observables only and fitting delivered-wave depot x year FE + weather/customer As-Treated OLS g-computation on rfi_kit_used instead of staggered-lot 2SLS/IV (Alpine 11.5152 vs 13.51, Valley 7.8051 vs 8.86, b_kit -8.19 / -5.90 vs -3.28 / -2.77; 0/4 in band; Wu-Hausman t = -21.14 / -18.83; 2.50x reduced-form lot ITT contradiction 3.513 vs 1.405 hr, z = -14.7), misreading the Simpson-paradox severity surge in delivered-wave D=0 (16.81 -> 19.78 hr) as a post-delivery regime shift, checking only nearby As-Treated variants (84.231%, 83.920%), and flipping the 2028 mobilization call from Jul+Nov+Dec (Jul 94.04%) to Nov+Dec only (Jul 84.49% < 85.0%)",
+      "source": "task22/runs/arch12_run1.md (arch 12 platform response 1, 26m, 191 resources, pasted 2026-12-13)",
+      "quote": "Kit use is not randomized: it is about 60% after delivery versus about 16% before, and users differ in weather. ... I fitted final-revision delivered-wave records with depot \u00d7 year fixed effects, wind gust, snow load and customers, and kit indicator ... Expected mandatory-deployment duration standardizes kit use to 1 for every fault over the post-window fault covariate mix: Alpine 11.515204632259906 h; Valley 7.8051256439887 h. ... Baseline pre-rollout duration with simple kit subtraction: rejected because delivered-wave records exhibit a post-delivery regime shift"
     }
   ]
 }

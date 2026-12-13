@@ -60,6 +60,54 @@ def write_submission(figs):
     nov_fte = ms[10]["planned_fte"]
     oct_fte = ms[9]["planned_fte"]
 
+    stump_lines = []
+    run1_path = os.path.join(TASK_DIR, "runs", "arch12_run1.md")
+    if os.path.isfile(run1_path):
+        run1_txt = " ".join(open(run1_path, encoding="utf-8").read().split())
+        docs_txt = " ".join(open(os.path.join(HERE, "docs.py"), encoding="utf-8").read().split())
+        q_call = "First breach November 2028; mobilize mutual aid November and December; July 2028 remains below the 85.0% ceiling."
+        q_nonrand = "Kit use is not randomized: it is about 60% after delivery versus about 16% before, and users differ in weather. Raw kit/non-kit differences therefore confound deployment with wave, depot and conditions."
+        q_gcomp = "Expected mandatory-deployment duration standardizes kit use to 1 for every fault over the post-window fault covariate mix: Alpine 11.515204632259906 h; Valley 7.8051256439887 h. This is a standardization/g-computation estimate, not a raw mean of kitted records."
+        q_regime = "post-delivery regime shift"
+        q_sens = "both still baseline; November/December remain above ceiling under these choices."
+        q_std3 = "expected field restoration crew-hours per sustained fault in 2028 under mandatory 100% overhead deployment"
+        q_std5 = "Each component estimate must reconcile empirically with the closed 2022-2026 operational archives."
+        for q in (q_call, q_nonrand, q_gcomp, q_regime, q_sens):
+            assert q in run1_txt, f"Run 1 quote missing: {q}"
+        for q in (q_std3, q_std5):
+            assert q in docs_txt, f"Standard quote missing: {q}"
+        stump_lines = [
+            "## How is each model stumped?",
+            "",
+            "**Independent step 2: Mandatory 2028 100%-deployment RFI-Kit restoration duration per fault**",
+            "",
+            (
+                f"- **Where it fails:** Response 1 missed Independent step 2 (`0` of `4` graded figures in band), which alone flipped its 2028 mobilization recommendation from July, November, and December 2028 (first breach July at {ms[6]['capacity_load_pct']:.2f}%) to November and December only: "
+                f"\"{q_call}\" Against the golden mandatory 100%-deployment durations of {s2['durations_hrs']['ALPINE_OVERHEAD']:.2f} crew-hours/fault on Alpine Overhead (band {b2['S2_D_Alpine'][0]:.2f} to {b2['S2_D_Alpine'][1]:.2f}) and {s2['durations_hrs']['VALLEY_OVERHEAD']:.2f} crew-hours/fault on Valley Overhead (band {b2['S2_D_Valley'][0]:.2f} to {b2['S2_D_Valley'][1]:.2f}), "
+                f"Response 1 filed 11.52 (11.5152) and 7.81 (7.8051) crew-hours/fault (-14.8% and -11.9%), cutting projected July required workload by -1,044.43 crew-hours and pulling July utilization from {ms[6]['capacity_load_pct']:.2f}% down to 84.49% (0.51 percentage points below the 85.0% statutory trigger). "
+                f"Although Response 1 recognized that field adoption was non-random (\"{q_nonrand}\"), it assumed selection operated strictly on observed covariates and fitted an As-Treated OLS g-computation regression inside delivered-wave records (`depot + year` fixed effects, wind gust, snow load, customers, and `rfi_kit_used`): "
+                f"\"{q_gcomp}\" That As-Treated model estimated causal kit savings of 8.19 crew-hours on Alpine and 5.90 on Valley (overstating the golden {s2['savings_hrs']['ALPINE_OVERHEAD']:.2f} and {s2['savings_hrs']['VALLEY_OVERHEAD']:.2f} savings by +150% and +113%), misread the +2.97-hour upward jump in delivered-wave non-kitted durations (16.81 to 19.78 hours) as a \"{q_regime}\", and checked only nearby As-Treated variants (84.231% raw delivered-window kit mean and 83.920% final-revision post specification, \"{q_sens}\"). "
+                "Response 2 was not filed in this single-response evaluation."
+            ),
+            (
+                f"- **Why it's fair:** Operating Standard `STNB-OPS-2028-MA` Section 3 defines `D_c` as \"{q_std3}\" and Section 5 states that \"{q_std5}\" "
+                f"All evidence sits across standard operational files covering all 16 depots and {cf['wo_total_settled']:,} settled work orders (`work_order_dispatch_archive_2022_2023.csv`, `work_order_dispatch_revisions_2024_2026.jsonl`, and `Depot Procurement Waves` in `stnb_2028_network_and_roster_plan.xlsx`) with zero planted defects or hidden records. "
+                f"Comparing the staggered procurement lots (`LOT_2024_1` through `LOT_2028_4`) against observed durations immediately exposes endogeneity: active delivery raises Alpine kit use by +{c2['ALPINE_OVERHEAD']['fs_pi']*100:.1f} percentage points (F = {c2['ALPINE_OVERHEAD']['fs_F']:,.1f}), yet reduces overall Alpine duration by only -{d2['obs_alpine_itt_hrs']:.3f} hours, contradicting Response 1's fitted -8.19-hour kit slope (0.429 * -8.19 = -3.513 hours implied, 2.50x the observed lot reduction, Wu-Hausman t = {c2['ALPINE_OVERHEAD']['wu_hausman_t']:.2f}). "
+                f"Simultaneously, moving from 0% kit use (2022-2023) to {c2['ALPINE_OVERHEAD']['use_rate_wave_inactive_pct']:.1f}% (2024-2026 inactive lots) to {c2['ALPINE_OVERHEAD']['use_rate_wave_active_pct']:.1f}% (2024-2026 active lots) pushes both non-kitted (16.81 -> 17.70 -> 19.78 hr) and kitted (8.67 -> 11.46 hr) Alpine averages upward while overall duration drops (16.81 -> 16.21 -> 14.84 hr) and kit-ineligible `URBAN_CABLE` remains flat (8.45 / 8.39 / 8.51 hr), proving cream-skimming on unobserved damage severity rather than any regime shift."
+            ),
+            (
+                f"- **Why it takes reasoning:** Controlling for observed weather, customer counts, and depot/year fixed effects via As-Treated OLS or g-computation fails because field crews selectively deploy RFI-Kits on milder storm damage (unobserved severity confounding), biasing mandatory 100%-deployment durations downward by 1.05 to 1.99 hours and erasing the July breach. "
+                f"Conversely, once an analyst rejects As-Treated OLS and turns to staggered depot procurement waves, the obvious reduced-form repair of subtracting unscaled lot Difference-in-Differences ITT (-{sh2['wave_itt_unscaled']['S2_Sav_Alpine']:.2f} hr Alpine, -{sh2['wave_itt_unscaled']['S2_Sav_Valley']:.2f} hr Valley) from pre-rollout baselines also fails: it files {sh2['wave_itt_unscaled']['S2_D_Alpine']:.2f} and {sh2['wave_itt_unscaled']['S2_D_Valley']:.2f} crew-hours/fault (0/4 in band) and pushes October 2028 to {rr['routes']['over_S2_wave_itt']['oct']:.2f}% (>= 85.0%), falsely mobilizing mutual aid in October, because partial pilot compliance ({c2['ALPINE_OVERHEAD']['use_rate_wave_active_pct']:.1f}% vs {c2['ALPINE_OVERHEAD']['use_rate_wave_inactive_pct']:.1f}%) captures less than half of the mandatory 2028 rollout shift. "
+                f"Landing the exact 2028 mobilization schedule requires two-stage least squares or Wald instrumental-variables estimation scaling the exogenous procurement-lot ITT by first-stage compliance ({s2['savings_hrs']['ALPINE_OVERHEAD']:.2f} hr Alpine, {s2['savings_hrs']['VALLEY_OVERHEAD']:.2f} hr Valley) and applying those causal shifts to the 0%-deployment baselines ({c2['ALPINE_OVERHEAD']['d0_baseline_hrs']:.2f} -> {s2['durations_hrs']['ALPINE_OVERHEAD']:.2f} hr Alpine, {c2['VALLEY_OVERHEAD']['d0_baseline_hrs']:.2f} -> {s2['durations_hrs']['VALLEY_OVERHEAD']:.2f} hr Valley)."
+            ),
+            "",
+            (
+                "Response 1 made Independent step 1 (4/4 in band within 0.19% via an identity-link Poisson GLM of complete SCADA sustained fault totals onto substation circuit-km mixes scaled by telemetry uptime) "
+                "and Independent step 3 (4/4 in band, recovering contemporaneous hire -64.44, lag-1 hire -43.27, and departure -37.61 crew-hour drags via tier-FTE residual modeling)."
+            ),
+            "",
+        ]
+
     lines = [
         "## Tags",
         "",
@@ -70,6 +118,7 @@ def write_submission(figs):
         "",
         f"{rec_call} {rec_support}",
         "",
+    ] + stump_lines + [
         "## Supplementary Questions",
         "",
         "### stnb_2028_monthly_utilization_timeline.csv",
