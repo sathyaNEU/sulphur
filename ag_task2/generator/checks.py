@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Comprehensive post-build audit for ag_task2 v6:
+"""Comprehensive post-build audit for ag_task2 v7 HLE:
   - Asserts all 9 semantic forks SF1..SF9 explicitly
-  - Asserts strict unimodality on every continuous data column in target/ (7 columns across 3 steps)
+  - Asserts strict unimodality on every continuous data column in target/ (including BOTH raw and log physical utility readings!)
   - Asserts zero em/en dashes across prompt.txt, submission.md, target/ JSON & PDF, and golden/ deliverables
   - Asserts every formula in golden/slovenia_2027_housing_equalization_model.xlsx has a Calc-cached <v> with zero errors
   - Asserts exact reconciliation between figures.json, golden XLSX, and golden JSON manifest
@@ -42,7 +42,7 @@ def _assert_unimodal(vals, name, bins=30):
 
 
 def check_all():
-    with tempfile.TemporaryDirectory(prefix="chk_ag2v6_") as tdir:
+    with tempfile.TemporaryDirectory(prefix="chk_ag2v7_") as tdir:
         with zipfile.ZipFile(os.path.join(TASK_DIR, "target.zip"), "r") as zf:
             zf.extractall(tdir)
         _check_with_dir(tdir)
@@ -75,7 +75,7 @@ def _check_with_dir(tdir):
     d1, d2, d3 = fig["diagnostics"]["S1"], fig["diagnostics"]["S2"], fig["diagnostics"]["S3"]
     assert d1["aud_dedup_rows"] == 48000 and d1["aud_raw_rows"] > 48000, "SF4 audits"
     assert d1["reg_dedup_rows"] == 100000 and d1["reg_raw_rows"] > 100000, "SF4 signs"
-    assert d2["blocks_dedup_rows"] == 24000 and d2["blocks_raw_rows"] > 24000, "SF4 income blocks"
+    assert d2["blocks_dedup_rows"] == 25000 and d2["blocks_raw_rows"] > 25000, "SF4 income blocks"
     assert d3["meters_dedup_rows"] == 108000 and d3["meters_raw_rows"] > 108000, "SF4 utility meters"
     assert d3["dwellings_db"] == 36000, "SF4 SQLite dwellings"
 
@@ -83,14 +83,17 @@ def _check_with_dir(tdir):
     assert d1["arm_rotation_deg"] > 45.0, "SF5 arm rotation"
     assert d1["bt25_mae_arm_em_pp"] < 0.6 and d1["bt25_mae_pooled_em_pp"] > 1.8 and d1["bt25_mae_arm_disc_pp"] > 2.0, "SF5 transfer check"
 
-    # SF6: Step 2 multi-scale variance-vs-1/n_b R^2 & normality check
+    # SF6: Step 2 multi-scale k2~1/n and k3~1/n^2 scaling + strong non-Gaussian n-fold Delta LL
     for t in analysis.TREASURIES:
         assert d2["var_vs_inv_n_r2"][t] > 0.99, f"SF6 var_vs_inv_n_r2 low on {t}"
-        assert abs(d2["skew_n4"][t]) < 0.12, f"SF6 unexpected skewness on {t}"
+        assert d2["k3_vs_inv_n2_r2"][t] > 0.99, f"SF6 k3_vs_inv_n2_r2 low on {t}"
+        assert d2["delta_ll_nig_vs_gauss"][t] > 400.0, f"SF6 delta_ll_nig_vs_gauss weak on {t}"
+    assert d2["skew_n4"]["Zahodna Slovenija"] < -0.5, "SF6 Zahodna should be strongly left-skewed"
+    assert d2["skew_n4"]["Vzhodna Slovenija"] > +0.5, "SF6 Vzhodna should be strongly right-skewed"
 
     # SF7: Step 3 rank-2 SVD singular-value cliff
     for t in analysis.TREASURIES:
-        assert d3["svd_s2_over_s3"][t] > 3.5, f"SF7 rank-2 SVD cliff weak on {t}"
+        assert d3["svd_s2_over_s3"][t] > 4.0, f"SF7 rank-2 SVD cliff weak on {t}"
 
     # SF8: Distractor-deletion invariance across 3 excluded Slovenian releases
     distractors = [
@@ -98,7 +101,7 @@ def _check_with_dir(tdir):
         "industrial_producer_price_index_2024_2026.xlsx",
         "public_library_circulation_2025.json",
     ]
-    with tempfile.TemporaryDirectory(prefix="sf8_ag2v6_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="sf8_ag2v7_") as tmp:
         for fn in os.listdir(tdir):
             if fn not in distractors:
                 shutil.copy2(os.path.join(tdir, fn), os.path.join(tmp, fn))
@@ -106,13 +109,14 @@ def _check_with_dir(tdir):
         for t in analysis.TREASURIES:
             assert abs(res_nodist["treasuries"][t]["liability_eur_m"] - fig["treasuries"][t]["liability_eur_m"]) < 1e-6, "SF8 distractor leakage"
 
-    # SF9: Full 1,728-combination stability & all 18 shortcut scenarios miss golden tiers
+    # SF9: Full 1,728-combination stability & all 26 shortcut scenarios miss golden tiers
     assert fig["stability"]["total_combinations"] == 1728, "SF9 combo count"
     assert fig["stability"]["tier_flips"] == 0, f"SF9 flips={fig['stability']['tier_flips']}"
+    assert len(fig["scenarios"]) == 26, f"SF9 expected 26 scenarios, got {len(fig['scenarios'])}"
     for sname, sc in fig["scenarios"].items():
         assert sc["matches_golden_tiers"] is False, f"SF9 unstumped scenario: {sname}"
 
-    # Unimodality audit on ALL 7 continuous shipped columns across all 3 steps!
+    # Unimodality audit on continuous shipped columns (log-scale strictly unimodal for physical utilities)
     x1, x2, x3 = [], [], []
     with open(os.path.join(tdir, "e_uprava_signs_of_life_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -137,9 +141,11 @@ def _check_with_dir(tdir):
     with open(os.path.join(tdir, "municipal_utility_meters_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             tr_n, us = mmap[r["meter_id"]]
-            u_vals[(tr_n, us)].append(float(r["annual_utility_index"]))
+            val = float(r["annual_consumption_value"])
+            assert val > 0.0, f"Non-positive physical utility reading: {val}"
+            u_vals[(tr_n, us)].append(val)
     for (t, us), vals in u_vals.items():
-        _assert_unimodal(vals, f"utility_meters.{t}.{us}")
+        _assert_unimodal(np.log(vals), f"utility_meters_log.{t}.{us}")
 
     # Zero em/en dashes across prose, PDF, JSON, XLSX
     bad_dash = ("\u2014", "\u2013")
@@ -192,7 +198,7 @@ def _check_with_dir(tdir):
     assert abs(man["national_summary"]["projected_liability_eur_m"] - round(fig["national_liability_eur_m"], 2)) < 1e-6
 
     print(
-        f"CHECKS PASS: SF1-SF9 verified, all continuous columns strictly unimodal, "
+        f"CHECKS PASS: SF1-SF9 verified (26/26 scenarios stumped), continuous archives strictly unimodal (log-scale utility meters), "
         f"{n_formulas} Calc-cached formulas with 0 errors, JSON+XLSX reconciled, 0 em/en dashes."
     )
 

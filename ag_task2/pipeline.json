@@ -1,6 +1,6 @@
 {
   "task": "ag_task2",
-  "architecture": "v6",
+  "architecture": "v7",
   "doctrine": "independent-steps-2026-12-07",
   "status": "READY",
   "stage": "READY",
@@ -15,13 +15,13 @@
     "slovenia_2027_housing_equalization_model.xlsx",
     "slovenia_2027_equalization_filing.json"
   ],
-  "drawn_at": "2026-12-13T16:10:00Z",
-  "ready_at": "2026-12-13T18:25:00Z",
+  "drawn_at": "2026-12-13T21:35:00Z",
+  "ready_at": "2026-12-13T23:45:00Z",
   "checksums_md5": {
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
-    "target.zip": "1df4a88b5152920480378a7fbc3d62c4",
-    "golden.zip": "b01dab65e6b3b915bdd65190a5c2e9b6",
-    "submission.md": "be0d2a6375403d35182b2d2359862b12"
+    "target.zip": "6b2eaa210f443fe3afbf92119d795cb2",
+    "golden.zip": "25c9451d87cc534be37b45855b0f419c",
+    "submission.md": "960e58d5f999e75c68f2428d03e393aa"
   },
   "checks": {
     "leak_verdict": "CLEAR",
@@ -29,14 +29,14 @@
     "determinism_disposition": "APPROVE",
     "must_fix": [],
     "precut": "PASS (102/102, 0 FAIL, 0 WARN)",
-    "effort": "PASS (any 2 hard steps lost = 35/100 < 40%; reflex = 10/100)",
+    "effort": "PASS (level 5; quick 10.0, careful 10.0, thorough 100.0; any 2 hard steps lost = 35.0 < 40%)",
     "surface_house_template_tells": "0/8",
     "template_check": "PASS (0 BLOCK, 0 WARN)",
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (221/221, 0 absent)",
+    "figures_check": "PASS (266/266, 0 absent)",
     "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
     "voice_check": "PASS (0/9 signals)",
-    "byte_identical_rebuild": "PASS (target.zip SHA256=38e18dbe39fba075)"
+    "byte_identical_rebuild": "PASS (target.zip SHA256=f9f29cb042a0bf30)"
   },
   "runs": {
     "single_response": true,
@@ -44,7 +44,8 @@
     "void": [
       "runs/v3_run1.md",
       "runs/v4_run1.md",
-      "runs/v5_run1.md"
+      "runs/v5_run1.md",
+      "runs/v6_run1.md"
     ],
     "history": [
       {
@@ -73,6 +74,15 @@
         "verdict": "PARTIALLY_STUMPED",
         "route": "REDESIGN",
         "summary": "Stumped main recommendation (both tiers wrong: Zahodna Tier I vs III, Vzhodna Tier IV vs II) and Step 1 PrimaryShare (-13.0 / +9.5 pp via discriminative audit_year trend extrapolation), but cracked Steps 2-4 (~66/100). Holistic audit skipped; redesigned into v6 (3 all-hard independent steps at 25/25/25 so any 2 lost = 35/100 < 40%) keeping Step 1 and introducing support_effect GDPR block change-of-support + nonparametric_three_view_spectral_mixture_deconvolution."
+      },
+      {
+        "architecture": "v6",
+        "date": "2026-12-13",
+        "run1_file": "runs/v6_run1.md",
+        "duration": "2h 16m (184 resources)",
+        "verdict": "PARTIALLY_STUMPED",
+        "route": "REDESIGN",
+        "summary": "Stumped main recommendation (Tier III / Tier III vs Tier III / Tier II) and Step 1 PrimaryShare (-3.72 / +7.70 pp via 2025 channel-stratified discriminative logistic regression, 2-for-2 frontier kill), but cracked Step 2 via Gaussian random-effects profile MLE (Var = tau^2 + sigma^2/n) and Step 3 via log(10 - heating) transform into 3D diagonal GMM (~60/100). Upgraded to v7 HLE grade: fortified Step 1, replaced Step 2 with CLT-camouflaged non-Gaussian n-fold CF deconvolution across n_b in {2..48} (defeating Gaussian/Lognormal/Skew-Normal CoS and n_b=2,4 plug-in), and replaced Step 3 with un-Gaussianizable non-monotone quantile-wrap physical-units rank-2 3-view deconvolution (defeating raw/log/Box-Cox/Yeo-Johnson/QuantileTransformer GMM K=2,3,4). Exact v6 2h16m pipeline scores 10/100; any 2 of 3 hard steps missed = 35/100."
       }
     ]
   }

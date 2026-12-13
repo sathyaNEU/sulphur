@@ -91,7 +91,7 @@ def build_parliamentary_resolution_pdf(out_dir):
         ),
         _p(
             "- Entitlement_r (EUR/household): Expected CY 2027 annual statutory housing-support entitlement per individual resident household "
-            "in treasury r. Under this resolution, an individual resident household qualifies for an annual grant of EUR 1,650 if its annual "
+            "in treasury r. Under this resolution, an individual resident household qualifies for an annual grant of EUR 1,800 if its annual "
             "equivalized net income is strictly below EUR 35,000, and EUR 0 otherwise.",
             st["bullet"],
         ),
@@ -104,10 +104,10 @@ def build_parliamentary_resolution_pdf(out_dir):
         _p("3. Appropriation Ceiling Tiers and Reporting Cutoff", st["h2"]),
         _p(
             "Each cohesion treasury is assigned independently to its binding 2027 parliamentary reserve ceiling tier under left-inclusive euro "
-            "brackets (filed identically in statutory_appropriation_bands_2027.json): Tier I (Standard Reserve) strictly below EUR 205.0 million "
-            "(cap EUR 205.0 million); Tier II (Enhanced Reserve) EUR 205.0 million to below EUR 235.0 million (cap EUR 235.0 million); "
-            "Tier III (Expanded Reserve) EUR 235.0 million to below EUR 265.0 million (cap EUR 265.0 million); and Tier IV (Emergency Reserve) "
-            "EUR 265.0 million or above (cap EUR 305.0 million).",
+            "brackets (filed identically in statutory_appropriation_bands_2027.json): Tier I (Standard Reserve) strictly below EUR 195.0 million "
+            "(cap EUR 195.0 million); Tier II (Enhanced Reserve) EUR 195.0 million to below EUR 238.0 million (cap EUR 238.0 million); "
+            "Tier III (Expanded Reserve) EUR 238.0 million to below EUR 290.0 million (cap EUR 290.0 million); and Tier IV (Emergency Reserve) "
+            "EUR 290.0 million or above (cap EUR 335.0 million).",
             st["body"],
         ),
         _p(

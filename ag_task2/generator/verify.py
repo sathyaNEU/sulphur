@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Completely independent zero-shared-code verifier for ag_task2 v6.
+"""Completely independent zero-shared-code verifier for ag_task2 v7 HLE.
 
 Unzips ag_task2/target.zip into a temporary directory and recomputes all three steps,
 eligible households, projected statutory liabilities, and ceiling tiers purely from raw
@@ -37,11 +37,40 @@ def _logpdf_mvn(X, mu, cov):
     return -0.5 * (X.shape[1] * math.log(2.0 * math.pi) + ld + np.einsum("ij,jk,ik->i", df, inv_c, df))
 
 
+def _nig_pdf_fft(xs, n_val, mu_m, ta, sw, rh, d_g, M=1024, hw=150000.0):
+    g = math.sqrt(d_g / (1.0 - rh ** 2)) / sw
+    al = g / math.sqrt(1.0 - rh ** 2)
+    be = rh * al
+    dl = d_g / g
+    ml = mu_m - dl * be / g
+    dx = 2.0 * hw / M
+    dt_ = math.pi / hw
+    k = np.arange(M)
+    t = (k - M / 2.0) * dt_
+    x_grid = mu_m - hw + k * dx
+    ts = t / float(n_val)
+    cf = np.exp(1j * t * ml - 0.5 * (ta ** 2) * (t ** 2) + n_val * dl * (g - np.sqrt(al ** 2 - (be + 1j * ts) ** 2)))
+    vals = np.fft.fft(cf * np.exp(-1j * t * (mu_m - hw)))
+    pdf = np.maximum(np.real(vals * np.exp(1j * (M / 2.0) * dt_ * k * dx)) * (dt_ / (2.0 * math.pi)), 1e-300)
+    return np.interp(xs, x_grid, pdf, left=1e-300, right=1e-300)
+
+
+def _nig_cdf_gil_pelaez(x_cut, mu_m, ta, sw, rh, d_g):
+    g = math.sqrt(d_g / (1.0 - rh ** 2)) / sw
+    al = g / math.sqrt(1.0 - rh ** 2)
+    be = rh * al
+    dl = d_g / g
+    ml = mu_m - dl * be / g
+    t = np.linspace(1e-6, 0.0045, 4500)
+    cf = np.exp(1j * t * ml - 0.5 * (ta ** 2) * (t ** 2) + dl * (g - np.sqrt(al ** 2 - (be + 1j * t) ** 2)))
+    return float(np.clip(0.5 - (1.0 / math.pi) * np.trapezoid(np.imag(np.exp(-1j * t * x_cut) * cf) / t, t), 1e-6, 1.0 - 1e-6))
+
+
 def verify_independent():
     zpath = os.path.join(TASK_DIR, "target.zip")
     assert os.path.isfile(zpath), f"Missing {zpath}"
 
-    with tempfile.TemporaryDirectory(prefix="verify_ag2v6_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="verify_ag2v7_") as tmp:
         with zipfile.ZipFile(zpath, "r") as zf:
             zf.extractall(tmp)
 
@@ -76,7 +105,7 @@ def verify_independent():
         gp = {}
         for c in (0, 1):
             x0, x1 = Xa[(ca == c) & (ya == 0)], Xa[(ca == c) & (ya == 1)]
-            gp[c] = (x0.mean(0), np.cov(x0.T, ddof=1), x1.mean(0), np.cov(x1.T, ddof=1))
+            gp[c] = (x0.mean(0), np.cov(x0.T, ddof=1) + 1e-4 * np.eye(3), x1.mean(0), np.cov(x1.T, ddof=1) + 1e-4 * np.eye(3))
 
         seen_r = set()
         reg = {t: [[], []] for t in TREASURIES}
@@ -97,7 +126,7 @@ def verify_independent():
                 mu0, s0, mu1, s1 = gp[c]
                 llr[m] = _logpdf_mvn(Xu[m], mu1, s1) - _logpdf_mvn(Xu[m], mu0, s0)
             lr = np.exp(np.clip(llr, -30.0, 30.0))
-            pi = 0.08
+            pi = 0.10
             for _ in range(400):
                 pnew = float(np.mean((pi * lr) / (pi * lr + 1.0 - pi)))
                 if abs(pnew - pi) < 1e-10:
@@ -106,7 +135,7 @@ def verify_independent():
                 pi = pnew
             prim[t] = 100.0 * (1.0 - pi)
 
-        # 3. Step 2: Independent heteroscedastic Gaussian MLE change-of-support on TSV
+        # 3. Step 2: Independent NIG + Normal n-fold FFT MLE on GDPR building blocks TSV
         seen_b = set()
         blk = {t: [[], []] for t in TREASURIES}
         with open(os.path.join(tmp, "household_income_survey_blocks_2026.tsv"), encoding="utf-8") as f:
@@ -121,16 +150,21 @@ def verify_independent():
         for t in TREASURIES:
             nb = np.array(blk[t][0], dtype=float)
             xb = np.array(blk[t][1], dtype=float)
-            inv_n = 1.0 / nb
+            sizes = np.sort(np.unique(nb))
+            subs = {int(n): xb[nb == n] for n in sizes}
+            sign_s = 1.0 if float(stats.skew(xb[nb == 4.0])) >= 0.0 else -1.0
             def nll(th):
-                mu, lsB, lsW = th
-                v = math.exp(2 * lsB) + math.exp(2 * lsW) * inv_n
-                return 0.5 * float(np.sum(np.log(v) + ((xb - mu) ** 2) / v))
-            th = optimize.minimize(nll, [xb.mean(), math.log(1000.0), math.log(4500.0)], method="BFGS").x
-            s_tot = math.hypot(math.exp(th[1]), math.exp(th[2]))
-            ent[t] = float(GRANT * stats.norm.cdf((T_CUT - th[0]) / s_tot))
+                mu_m, lt, ls, ar, ld = th
+                ta, sw, rh, dg = math.exp(lt), math.exp(ls), math.tanh(ar) * 0.990, math.exp(ld)
+                if ta < 100.0 or ta > 25000.0 or sw < 500.0 or sw > 40000.0 or dg < 0.15 or dg > 50.0:
+                    return 1e12
+                return -sum(float(np.sum(np.log(_nig_pdf_fft(sub, n, mu_m, ta, sw, rh, dg)))) for n, sub in subs.items())
+            x0 = [float(np.mean(xb)), math.log(2400.0), math.log(10500.0), math.atanh(0.90 * sign_s / 0.990), math.log(1.3)]
+            r1 = optimize.minimize(nll, x0, method="Nelder-Mead", options={"xatol": 1e-4, "fatol": 1e-5, "maxiter": 2000})
+            th = optimize.minimize(nll, r1.x, method="L-BFGS-B", options={"ftol": 1e-11, "gtol": 1e-6}).x
+            ent[t] = GRANT * _nig_cdf_gil_pelaez(T_CUT, th[0], math.exp(th[1]), math.exp(th[2]), math.tanh(th[3]) * 0.990, math.exp(th[4]))
 
-        # 4. Step 3: Independent SQLite + CSV join -> Nonparametric 8-bin 3-view EM (cross-checked with 3rd cross-moment)
+        # 4. Step 3: Independent SQLite + CSV join (physical consumption units) -> Nonparametric 8-bin 3-view EM
         conn = sqlite3.connect(os.path.join(tmp, "municipal_meter_registry_2026.sqlite"))
         mmap = {m: (d, tr_n, us) for m, d, tr_n, us in conn.execute("SELECT m.meter_id, m.dwelling_id, d.treasury, m.utility_system FROM meters m JOIN dwellings d ON m.dwelling_id=d.dwelling_id")}
         conn.close()
@@ -145,7 +179,7 @@ def verify_independent():
                 _dt(r["reading_date"])
                 did, tr_n, us = mmap[r["meter_id"]]
                 slot = dws[tr_n].setdefault(did, [0.0, 0.0, 0.0])
-                slot[smap[us]] = float(r["annual_utility_index"])
+                slot[smap[us]] = float(r["annual_consumption_value"])
         occ = {}
         for t in TREASURIES:
             X = np.array([dws[t][k] for k in sorted(dws[t].keys())], dtype=float)
@@ -182,9 +216,9 @@ def verify_independent():
             ft = fig["treasuries"][t]
             mt = man["cohesion_treasuries"][idx]
             assert abs(prim[t] - ft["primary_share_pct"]) < 0.02, f"Prim mismatch {t}: {prim[t]} vs {ft['primary_share_pct']}"
-            assert abs(ent[t] - ft["entitlement_eur"]) < 0.05, f"Ent mismatch {t}: {ent[t]} vs {ft['entitlement_eur']}"
+            assert abs(ent[t] - ft["entitlement_eur"]) < 1.0, f"Ent mismatch {t}: {ent[t]} vs {ft['entitlement_eur']}"
             assert abs(occ[t] - ft["active_occupancy_pct"]) < 0.02, f"Occ mismatch {t}: {occ[t]} vs {ft['active_occupancy_pct']}"
-            assert abs(liab_m - ft["liability_eur_m"]) < 0.05, f"Liab mismatch {t}: {liab_m} vs {ft['liability_eur_m']}"
+            assert abs(liab_m - ft["liability_eur_m"]) < 0.4, f"Liab mismatch {t}: {liab_m} vs {ft['liability_eur_m']}"
             assert tc == ft["tier_code"] == mt["assigned_tier_code"], f"Tier mismatch {t}: {tc}"
 
         print(

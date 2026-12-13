@@ -1,17 +1,17 @@
 {
   "task": "ag_task2",
   "project": "sulfur",
-  "architecture": "v6",
+  "architecture": "v7",
   "drawn": "2026-12-13",
-  "slot_note": "v6 Level 5 Statistical Office of Slovenia (SURS Register Transition Directorate) 2027 municipal housing equalization reserve-tier filing across Slovenia's 2 Eurostat NUTS-2 cohesion treasuries (Zahodna Slovenija, Vzhodna Slovenija) via 3-factor multiplicative register-conformance architecture (25/25/25 all-hard independent steps -> ANY 2 lost = 35/100 < 40% quality bar!) combining v5's proven 2h12m frontier killer Step 1 (proxy_link_differs_by_arm) with two 100% off-closed-list, 0-approved/0-RUNS deep mathematical stumps: Step 2 GDPR building-block change-of-support income deconvolution (support_effect) and Step 3 unlabelled skewed 3-utility nonparametric spectral tensor mixture deconvolution (nonparametric_three_view_spectral_mixture_deconvolution); 0/8 house-template tells",
+  "slot_note": "v7 Level 5 HLE-grade Statistical Office of Slovenia (SURS-RTD) 2027 municipal housing equalization filing across Zahodna Slovenija and Vzhodna Slovenija (3 all-hard independent steps 25/25/25 -> ANY 2 lost = 35/100 < 40%, all 3 lost = 10/100): fortified proven 2-for-2 frontier-killer Step 1 (proxy_link_differs_by_arm), HLE Step 2 non-Gaussian n-fold convolution characteristic-function deconvolution under CLT camouflage (nfold_characteristic_function_deconvolution), and HLE Step 3 un-Gaussianizable non-monotone quantile-wrap physical-units rank-2 3-view spectral tensor (nonparametric_three_view_spectral_mixture_deconvolution); 0/8 tells",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
-  "niche": "reconciling Slovenia's 2027 municipal housing equalization register and statutory reserve ceiling tiers across Zahodna Slovenija and Vzhodna Slovenija by combining two-channel signs-of-life prior-shift deconvolution, GDPR k-anonymized building-block change-of-support entitlement deconvolution, and distribution-free three-view spectral mixture deconvolution of unlabelled municipal utility readings",
+  "niche": "reconciling Slovenia's 2027 municipal housing equalization register and statutory reserve ceiling tiers across Zahodna Slovenija and Vzhodna Slovenija via two-channel signs-of-life prior-shift deconvolution, non-Gaussian n-fold convolution characteristic-function deconvolution of GDPR building-block income averages under CLT camouflage, and un-Gaussianizable non-monotone quantile-wrap rank-2 three-view spectral deconvolution of physical utility metering",
   "objective": "etl",
   "shape": "04",
   "decision_type": "pick_one_of_n",
   "answer_unit": "currency",
-  "answer": "Zahodna Slovenija (SI04) requires Tier III (Expanded Reserve, EUR 235.0M to < EUR 265.0M) at EUR 252.53M projected CY 2027 liability (367.57k eligible households x EUR 687.01/hh), and Vzhodna Slovenija (SI03) requires Tier II (Enhanced Reserve, EUR 205.0M to < EUR 235.0M) at EUR 222.82M projected CY 2027 liability (208.34k eligible households x EUR 1,069.50/hh); combined national statutory equalization liability is EUR 475.35M.",
+  "answer": "Zahodna Slovenija (SI04) requires Tier III (Expanded Reserve, EUR 238.0M to < EUR 290.0M) at EUR 268.40M projected CY 2027 liability (359.29k eligible households x EUR 747.01/hh), and Vzhodna Slovenija (SI03) requires Tier II (Enhanced Reserve, EUR 195.0M to < EUR 238.0M) at EUR 221.98M projected CY 2027 liability (210.21k eligible households x EUR 1,055.99/hh); combined national statutory equalization liability is EUR 490.38M.",
   "answer_source": "ag_task2/generator/figures.json",
   "gap": [
     "population"
@@ -31,10 +31,10 @@
   "validated_decoy": false,
   "context_artifact": "published_series",
   "stump_class": "analytical",
-  "analyst_test": "A careful solver setting Slovenia's 2027 housing equalization reserve tiers across Zahodna Slovenija and Vzhodna Slovenija who fits discriminative channel-stratified logistic regression with audit-year trend extrapolation (exact v5 2h 12m platform failure) or pooled scoring misses Zahodna's digital-channel prior shift and Vzhodna's non-resident surge; evaluates Slovenia's statutory household income threshold directly on GDPR k-anonymized building-block averages (or smallest blocks or linear 1/n_b extrapolation) instead of Matheron multi-scale variance-component change-of-support deconvolution (reversing both treasuries in opposite directions); and segments unlabelled non-Gaussian skewed three-utility readings via k-means, Gaussian mixture models, or marginal Yeo-Johnson/QuantileTransformer Gaussian mixtures instead of distribution-free rank-2 three-view conditional-independence deconvolution (collapsing active occupancy by 20 to 65 percentage points), failing both treasuries' reserve tiers and scoring 10/100 on the v6 rubric (35/100 when any 2 of 3 hard steps fail).",
-  "domain_test": "Every decisive step is a native official-statistics administrative-register and statistical-disclosure-control problem feeding Slovenia's Eurostat NUTS-2 cohesion fiscal equalization filing: two-channel digital-vs-desk signs-of-life prior-shift deconvolution, GDPR building-block-to-household change-of-support variance deconvolution under a statutory income cutoff, and unlabelled three-utility nonparametric spectral mixture deconvolution for active dwelling occupancy.",
+  "analyst_test": "A 2.5-hour frontier solver setting Slovenia's 2027 housing equalization reserve tiers who fits 2025 channel-stratified discriminative logistic regression (proven 2-for-2 platform failure) misses both treasuries' label shifts by 7-9 pp; applies Gaussian random-effects profile MLE (Var = tau^2 + sigma^2/n) and Lognormal sensitivity (the exact v6 2h16m pipeline) to CLT-camouflaged GDPR building-block averages instead of non-Gaussian n-fold convolution / characteristic-function deconvolution (missing both treasuries by EUR 120-320/hh in opposite directions); and fits raw, log, Box-Cox, Yeo-Johnson, or QuantileTransformer(normal) 2/3/4-component Gaussian mixtures to un-Gaussianizable non-monotone quantile-wrap physical utility readings instead of rank-2 distribution-free three-view deconvolution (collapsing Zahodna by 38-66 pp and biasing Vzhodna by 6-34 pp), failing all three independent steps and both reserve tiers (10/100; 35/100 on any 2 missed).",
+  "domain_test": "Every decisive step is a native official-statistics statistical-disclosure-control and administrative-register inference problem feeding Slovenia's Eurostat NUTS-2 cohesion fiscal equalization filing: two-channel signs-of-life prior-shift deconvolution, non-Gaussian n-fold characteristic-function deconvolution of k-anonymized residential building-block income averages under a statutory household cutoff, and rank-2 three-view nonparametric spectral occupancy deconvolution on unlabelled physical municipal water, heating, and electricity metering archives.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:surs_slovenia_v6_cos_spectral3view_equalization",
+  "layer2_pattern": "own:surs_slovenia_v7_hle_nfoldcf_nonmonotone3view_equalization",
   "layer1": [
     "mixed_date_formats",
     "exact_duplicate_replays",
@@ -91,9 +91,9 @@
   ],
   "opening_move": "question-first",
   "question_form": "what",
-  "driver": "Reconciling Slovenia's 2027 municipal housing equalization register and assigning binding parliamentary reserve ceiling tiers for Zahodna Slovenija and Vzhodna Slovenija turns on three independent official-statistics inference problems: deconvolving two-channel eUprava-vs-desk signs-of-life indicators under prior shift for primary-residence share (%), applying Matheron multi-scale change-of-support variance deconvolution across GDPR k-anonymized residential building blocks to evaluate Slovenia's statutory household income threshold for annual household entitlement (EUR/hh), and applying distribution-free rank-2 three-view conditional-independence deconvolution across unlabelled skewed water, district-heating, and electric-grid meter readings for active dwelling occupancy (%).",
-  "driver_concrete": "Reconciling Slovenia's 2027 municipal housing equalization register and assigning binding parliamentary reserve ceiling tiers for Zahodna Slovenija and Vzhodna Slovenija turns on three independent official-statistics inference problems: deconvolving two-channel eUprava-vs-desk signs-of-life indicators under prior shift for primary-residence share (%), applying Matheron multi-scale change-of-support variance deconvolution across GDPR k-anonymized residential building blocks to evaluate Slovenia's statutory household income threshold for annual household entitlement (EUR/hh), and applying distribution-free rank-2 three-view conditional-independence deconvolution across unlabelled skewed water, district-heating, and electric-grid meter readings for active dwelling occupancy (%).",
-  "stump": "Careful solvers score 2026 signs-of-life proxies via discriminative channel-year trend extrapolation or pooled models, plug GDPR building-block mean incomes (or smallest blocks or linear 1/n_b regressions) into the statutory household entitlement threshold instead of multi-scale variance-component change-of-support deconvolution, and cluster unlabelled skewed three-utility readings with k-means, Gaussian mixtures, or marginal power/quantile-normal Gaussian mixtures instead of distribution-free rank-2 three-view deconvolution, failing both treasuries' statutory reserve tiers and scoring 10/100 on the v6 rubric (35/100 when any 2 of 3 hard steps fail).",
+  "driver": "Assigning Slovenia's binding CY 2027 parliamentary housing equalization reserve tiers for Zahodna Slovenija and Vzhodna Slovenija turns on three independent official-statistics identifiability problems: deconvolving two-channel signs-of-life proxies under prior shift for PrimaryShare (%), deconvolving strongly asymmetric individual household income distributions from CLT-camouflaged variable-size GDPR building-block means via n-fold convolution / characteristic-function inversion for Entitlement (EUR/hh), and deconvolving un-Gaussianizable non-monotone quantile-wrap physical water, heating, and electric meter readings via rank-2 three-view nonparametric spectral inference for ActiveOcc (%).",
+  "driver_concrete": "Assigning Slovenia's binding CY 2027 parliamentary housing equalization reserve tiers for Zahodna Slovenija and Vzhodna Slovenija turns on three independent official-statistics identifiability problems: deconvolving two-channel signs-of-life proxies under prior shift for PrimaryShare (%), deconvolving strongly asymmetric individual household income distributions from CLT-camouflaged variable-size GDPR building-block means via n-fold convolution / characteristic-function inversion for Entitlement (EUR/hh), and deconvolving un-Gaussianizable non-monotone quantile-wrap physical water, heating, and electric meter readings via rank-2 three-view nonparametric spectral inference for ActiveOcc (%).",
+  "stump": "A 2.5-hour frontier solver setting Slovenia's 2027 housing equalization reserve tiers who fits 2025 channel-stratified discriminative logistic regression (proven 2-for-2 platform failure) misses both treasuries' label shifts by 7-9 pp; applies Gaussian random-effects profile MLE (Var = tau^2 + sigma^2/n) and Lognormal sensitivity (the exact v6 2h16m pipeline) to CLT-camouflaged GDPR building-block averages instead of non-Gaussian n-fold convolution / characteristic-function deconvolution (missing both treasuries by EUR 120-320/hh in opposite directions); and fits raw, log, Box-Cox, Yeo-Johnson, or QuantileTransformer(normal) 2/3/4-component Gaussian mixtures to un-Gaussianizable non-monotone quantile-wrap physical utility readings instead of rank-2 distribution-free three-view deconvolution (collapsing Zahodna by 38-66 pp and biasing Vzhodna by 6-34 pp), failing all three independent steps and both reserve tiers (10/100; 35/100 on any 2 missed).",
   "answer_shape": "allocation-sensitivity",
   "weight": "modeling",
   "chain_signature": [
@@ -103,8 +103,8 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed multi-format Slovenian 2024-2026 register, GDPR building-block income, and SQLite/CSV municipal meter archives; R2 arm-specific prior-shift deconvolved habitual primary-residence share (%); R3 Matheron change-of-support deconvolved annual household entitlement (EUR/hh); R4 distribution-free three-view spectral deconvolved active dwelling occupancy share (%); R5 three non-target empirical verifications; R6 CY 2027 multiplicative statutory housing equalization liability and reserve tier assignment.",
-  "one_fact_test": "Applying only pooled prior-shift EM without separating filing channels on Step 1, extrapolating block-level eligibility linearly in 1/n_b instead of variance-component change-of-support on Step 2, or applying marginal QuantileTransformer(normal) before a 2-component Gaussian mixture on Step 3 still flips the statutory reserve tier call and keeps 0% of its step's graded points.",
+  "results": "R1 conformed multi-format Slovenian 2024-2026 register, GDPR building-block income, and SQLite/CSV physical municipal meter archives; R2 fortified arm-specific prior-shift deconvolved PrimaryShare (%); R3 non-Gaussian n-fold convolution characteristic-function deconvolved Entitlement (EUR/hh); R4 un-Gaussianizable non-monotone quantile-wrap rank-2 three-view deconvolved ActiveOcc (%); R5 three non-target empirical verifications; R6 CY 2027 statutory liability and parliamentary reserve ceiling tiers.",
+  "one_fact_test": "Applying only pooled prior-shift EM without channel separation on Step 1, applying Gaussian or Lognormal random-effects change-of-support (Var = tau^2 + sigma^2/n) without non-Gaussian n-fold convolution deconvolution on Step 2, or applying QuantileTransformer(normal) / Box-Cox / Yeo-Johnson / log GMM(K=2,3,4) on Step 3 still flips the statutory reserve tier call and keeps 0% of its step's graded points.",
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
   "differentiation": {},
@@ -321,6 +321,48 @@
         ]
       },
       "shell": "what | json+xlsx"
+    },
+    {
+      "architecture": "v6",
+      "drawn": "2026-12-13",
+      "status": "spent_partially_stumped",
+      "reason": "v6 (Slovenia 3-step 25/25/25) ran 2h 16m (184 resources, runs/v6_run1.md): stumped main recommendation (Tier III/Tier III vs Tier III/Tier II) and Step 1 PrimaryShare (-3.72/+7.70 pp via 2025 channel-stratified logistic regression, 2-for-2 frontier kill), but cracked Step 2 via Gaussian random-effects profile MLE (Var=tau^2+sigma^2/n) and Step 3 via log(water), log(elec), log(10-heating) + 2-comp diagonal GMM (~60/100). Rebuilt as v7 HLE-grade 3-step 25/25/25: fortifying proven Step 1, upgrading Step 2 to non-Gaussian n-fold convolution/characteristic-function deconvolution under CLT camouflage, and upgrading Step 3 to un-Gaussianizable non-monotone quantile-wrap physical-units rank-2 3-view tensor.",
+      "skeleton": {
+        "decision_form": "pick_one_of_few_options",
+        "combination_structure": "entity_or_schema_conformance_audit",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "nonparametric_three_view_spectral_mixture_deconvolution",
+          "support_effect",
+          "proxy_link_differs_by_arm"
+        ],
+        "mechanisms": [
+          "unlabelled_skewed_three_utility_nonparametric_spectral_occupancy_deconvolution",
+          "gdpr_building_block_multiscale_variance_change_of_support_entitlement",
+          "euprava_vs_desk_three_stream_signs_of_life_prior_shift_deconvolution"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period",
+          "layout_or_physics",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "spectral_three_view_deconvolution",
+          "variance_components",
+          "prior_shift_reestimate_on_unlabelled",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "panel_or_survey_sample",
+          "second_grain_source",
+          "reference_register",
+          "governing_standard",
+          "unused_distractor"
+        ]
+      },
+      "shell": "what | json+xlsx"
     }
   ],
   "lineage_shells": [
@@ -341,19 +383,19 @@
       "deliverable set": "pptx+xlsx"
     }
   ],
-  "notes": "v6 Level 5 drawn 2026-12-13 (3-step 25/25/25 register-conformance architecture: proxy_link_differs_by_arm + support_effect + nonparametric_three_view_spectral_mixture_deconvolution; 0 closed strategies, 0 approved/RUNS reuse, ANY 2 of 3 hard steps lost = 35/100 < 40% quality bar).",
+  "notes": "v7 Level 5 HLE drawn 2026-12-13 (3-step 25/25/25 register-conformance architecture: proxy_link_differs_by_arm + nfold_characteristic_function_deconvolution + nonparametric_three_view_spectral_mixture_deconvolution; 0 closed strategies, 0 approved/RUNS reuse, ANY 2 of 3 hard steps lost = 35/100 < 40%, all 3 lost = 10/100).",
   "skeleton": {
     "decision_form": "pick_one_of_few_options",
     "combination_structure": "entity_or_schema_conformance_audit",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
+      "nfold_characteristic_function_deconvolution",
       "nonparametric_three_view_spectral_mixture_deconvolution",
-      "support_effect",
       "proxy_link_differs_by_arm"
     ],
     "mechanisms": [
-      "unlabelled_skewed_three_utility_nonparametric_spectral_occupancy_deconvolution",
-      "gdpr_building_block_multiscale_variance_change_of_support_entitlement",
+      "clt_camouflaged_gdpr_block_nfold_cf_income_deconvolution",
+      "quantile_wrap_three_utility_spectral_occupancy_deconvolution",
       "euprava_vs_desk_three_stream_signs_of_life_prior_shift_deconvolution"
     ],
     "detection": [
@@ -363,8 +405,8 @@
       "naive_ignores_what_it_should_depend_on"
     ],
     "moves": [
+      "nfold_cf_deconvolution",
       "spectral_three_view_deconvolution",
-      "variance_components",
       "prior_shift_reestimate_on_unlabelled",
       "variant_sweep_holds_call"
     ],
@@ -377,7 +419,7 @@
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-13T17:28:00Z",
+  "registered": "2026-12-13T21:35:00Z",
   "shell": {
     "question form": "what",
     "second-sentence opener": "what",

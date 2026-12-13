@@ -125,7 +125,7 @@ MUNICIPALITIES = {
         ("Kamnik",        37.0, "SI041"),
         ("Nova Gorica",   42.0, "SI043"),
         ("Skofja Loka",   36.0, "SI042"),
-        ("Postojna",      34.0, "SI044"),
+        ("Izola",         34.0, "SI044"),
     ],
     "Vzhodna Slovenija": [
         ("Maribor",       98.0, "SI032"),
@@ -215,29 +215,29 @@ def write_statutory_bands_json(out_dir):
                 "tier_code": "Tier I",
                 "tier_name": "Standard Reserve",
                 "min_liability_eur_m": 0.0,
-                "max_liability_eur_m_exclusive": 205.0,
-                "statutory_appropriation_cap_eur_m": 205.0,
+                "max_liability_eur_m_exclusive": 195.0,
+                "statutory_appropriation_cap_eur_m": 195.0,
             },
             {
                 "tier_code": "Tier II",
                 "tier_name": "Enhanced Reserve",
-                "min_liability_eur_m": 205.0,
-                "max_liability_eur_m_exclusive": 235.0,
-                "statutory_appropriation_cap_eur_m": 235.0,
+                "min_liability_eur_m": 195.0,
+                "max_liability_eur_m_exclusive": 238.0,
+                "statutory_appropriation_cap_eur_m": 238.0,
             },
             {
                 "tier_code": "Tier III",
                 "tier_name": "Expanded Reserve",
-                "min_liability_eur_m": 235.0,
-                "max_liability_eur_m_exclusive": 265.0,
-                "statutory_appropriation_cap_eur_m": 265.0,
+                "min_liability_eur_m": 238.0,
+                "max_liability_eur_m_exclusive": 290.0,
+                "statutory_appropriation_cap_eur_m": 290.0,
             },
             {
                 "tier_code": "Tier IV",
                 "tier_name": "Emergency Reserve",
-                "min_liability_eur_m": 265.0,
+                "min_liability_eur_m": 290.0,
                 "max_liability_eur_m_exclusive": None,
-                "statutory_appropriation_cap_eur_m": 305.0,
+                "statutory_appropriation_cap_eur_m": 335.0,
             },
         ],
         "cohesion_treasuries": [
@@ -426,11 +426,11 @@ def write_step1_csvs(out_dir, s1_data):
 
 
 def write_step2_tsv(out_dir, s2_data):
-    """Write household_income_survey_blocks_2026.tsv (24,000 unique GDPR k-anonymized building blocks + 80 replays)."""
+    """Write household_income_survey_blocks_2026.tsv (25,000 unique disclosure-protected building blocks + 80 replays)."""
     rng = np.random.default_rng(core.SEED + 2022)
     rows = []
     bid = 1
-    b_types = ["TOWNHOUSE_CLUSTER", "LOW_RISE_BLOCK", "MID_RISE_APARTMENT", "HIGH_RISE_TOWER"]
+    b_types = ["DUPLEX_TRIPLEX", "TOWNHOUSE_CLUSTER", "LOW_RISE_BLOCK", "MID_RISE_APARTMENT", "HIGH_RISE_TOWER"]
     for t in core.TREASURIES:
         d = s2_data[t]
         n_b = d["n_b"]
@@ -443,7 +443,7 @@ def write_step2_tsv(out_dir, s2_data):
         base_d = dt.date(2026, 1, 1)
         for i in range(len(n_b)):
             nb = int(n_b[i])
-            bt = b_types[0] if nb <= 6 else (b_types[1] if nb <= 12 else (b_types[2] if nb <= 24 else b_types[3]))
+            bt = b_types[0] if nb <= 3 else (b_types[1] if nb <= 6 else (b_types[2] if nb <= 12 else (b_types[3] if nb <= 24 else b_types[4])))
             rd = base_d + dt.timedelta(days=int(days[i]))
             rows.append((
                 f"BLK-2026-{bid:06d}",
@@ -519,25 +519,26 @@ def write_step3_files(out_dir, s3_data):
     muni_op_map = {
         "WATER_SUPPLY": {
             "Ljubljana": "OP-W-ZAH", "Domzale": "OP-W-ZAH", "Kamnik": "OP-W-ZAH", "Kranj": "OP-W-ZAH", "Skofja Loka": "OP-W-ZAH",
-            "Koper": "OP-W-OBL", "Nova Gorica": "OP-W-OBL", "Postojna": "OP-W-OBL",
+            "Koper": "OP-W-OBL", "Nova Gorica": "OP-W-OBL", "Izola": "OP-W-OBL",
             "Maribor": "OP-W-VZH", "Ptuj": "OP-W-VZH", "Murska Sobota": "OP-W-VZH", "Slovenj Gradec": "OP-W-VZH",
             "Celje": "OP-W-SAV", "Velenje": "OP-W-SAV", "Novo mesto": "OP-W-SAV", "Krsko": "OP-W-SAV",
         },
         "DISTRICT_HEATING": {
-            "Ljubljana": "OP-H-ZAH", "Domzale": "OP-H-ZAH", "Kamnik": "OP-H-ZAH", "Koper": "OP-H-ZAH", "Postojna": "OP-H-ZAH",
+            "Ljubljana": "OP-H-ZAH", "Domzale": "OP-H-ZAH", "Kamnik": "OP-H-ZAH", "Koper": "OP-H-ZAH", "Izola": "OP-H-ZAH",
             "Kranj": "OP-H-GOR", "Skofja Loka": "OP-H-GOR", "Nova Gorica": "OP-H-GOR",
             "Maribor": "OP-H-VZH", "Ptuj": "OP-H-VZH", "Murska Sobota": "OP-H-VZH",
             "Velenje": "OP-H-VEL", "Celje": "OP-H-VEL", "Novo mesto": "OP-H-VEL", "Krsko": "OP-H-VEL", "Slovenj Gradec": "OP-H-VEL",
         },
         "ELECTRIC_GRID": {
             "Ljubljana": "OP-E-ZAH", "Domzale": "OP-E-ZAH", "Kamnik": "OP-E-ZAH", "Kranj": "OP-E-ZAH", "Skofja Loka": "OP-E-ZAH",
-            "Koper": "OP-E-PRI", "Nova Gorica": "OP-E-PRI", "Postojna": "OP-E-PRI",
+            "Koper": "OP-E-PRI", "Nova Gorica": "OP-E-PRI", "Izola": "OP-E-PRI",
             "Maribor": "OP-E-VZH", "Ptuj": "OP-E-VZH", "Murska Sobota": "OP-E-VZH",
             "Celje": "OP-E-CEL", "Velenje": "OP-E-CEL", "Novo mesto": "OP-E-CEL", "Krsko": "OP-E-CEL", "Slovenj Gradec": "OP-E-CEL",
         },
     }
     sys_names = ("WATER_SUPPLY", "DISTRICT_HEATING", "ELECTRIC_GRID")
     sys_prefix = ("WTR", "HTG", "ELC")
+    sys_units = core.S3_UTILITY_UNITS
 
     dw_rows = []
     mt_rows = []
@@ -560,7 +561,7 @@ def write_step3_files(out_dir, s3_data):
             dw_id = f"UMD-2026-{did:06d}"
             muni = str(m_choices[i])
             dw_rows.append((dw_id, t, muni, n3s[muni]))
-            for j, (sname, pref) in enumerate(zip(sys_names, sys_prefix)):
+            for j, (sname, pref, sunit) in enumerate(zip(sys_names, sys_prefix, sys_units)):
                 m_id = f"MTR-{pref}-{did:06d}"
                 op_code = muni_op_map[sname][muni]
                 mt_rows.append((m_id, dw_id, sname, op_code))
@@ -569,7 +570,8 @@ def write_step3_files(out_dir, s3_data):
                     f"MRD-2026-{rid:07d}",
                     m_id,
                     _fmt_date(rd, rng),
-                    f"{float(X[i, j]):.5f}",
+                    f"{float(X[i, j]):.4f}",
+                    sunit,
                 ))
                 rid += 1
             did += 1
@@ -590,7 +592,7 @@ def write_step3_files(out_dir, s3_data):
     out_csv = os.path.join(out_dir, "municipal_utility_meters_2026.csv")
     with open(out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["reading_id", "meter_id", "reading_date", "annual_utility_index"])
+        w.writerow(["reading_id", "meter_id", "reading_date", "annual_consumption_value", "unit"])
         for p in perm:
             w.writerow(read_rows[int(p)])
 
@@ -611,6 +613,12 @@ def write_distractors(out_dir):
         ("Posavje", "Bela krajina", "Modra frankinja"),
         ("Posavje", "Bizeljsko-Sremic", "Rumeni plavec"),
     ]
+    band_specs = (
+        ("Under 1 ha", (110, 420), (0.35, 0.85)),
+        ("1 to 5 ha", (60, 240), (1.60, 4.10)),
+        ("5 to 20 ha", (18, 85), (7.00, 15.50)),
+        ("Over 20 ha", (4, 22), (24.00, 48.00)),
+    )
     out_v = os.path.join(out_dir, "slovenia_vineyard_census_2025.csv")
     with open(out_v, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -621,9 +629,9 @@ def write_distractors(out_dir):
         ])
         seq = 1
         for wr, dist, cult in wine_regions:
-            for band in ("Under 1 ha", "1 to 5 ha", "5 to 20 ha", "Over 20 ha"):
-                growers = int(rng.integers(18, 420))
-                ha = round(float(rng.uniform(45.0, 920.0)), 1)
+            for band, (g_lo, g_hi), (h_lo, h_hi) in band_specs:
+                growers = int(rng.integers(g_lo, g_hi + 1))
+                ha = round(float(growers * rng.uniform(h_lo, h_hi)), 1)
                 tonnes = round(ha * float(rng.uniform(4.8, 7.6)), 1)
                 pdo = round(float(rng.uniform(54.0, 92.0)), 1)
                 w.writerow([f"VIN-2025-{seq:03d}", 2025, wr, dist, band, cult, growers, ha, tonnes, pdo])
@@ -707,4 +715,4 @@ def build_pack_data(out_dir):
 
 if __name__ == "__main__":
     build_pack_data(os.path.join(TASK_DIR, "target"))
-    print("Generated all 11 non-PDF data files for ag_task2 v6.")
+    print("Generated all 11 non-PDF data files for ag_task2 v7.")

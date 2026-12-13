@@ -12,7 +12,7 @@
       "share": 25.0
     },
     "Step2": {
-      "title": "Change-of-support annual household entitlement (EUR/household)",
+      "title": "Non-Gaussian n-fold deconvolved annual household entitlement (EUR/household)",
       "hard": true,
       "share": 25.0
     },
@@ -33,7 +33,7 @@
         "frame_total_k": 860.0,
         "s1_audits_dedup": 48000,
         "s1_signs_dedup": 100000,
-        "s2_blocks_dedup": 24000,
+        "s2_blocks_dedup": 25000,
         "s3_meters_dedup": 108000,
         "s3_dwellings_db": 36000
       },
@@ -51,8 +51,8 @@
           100001
         ],
         "s2_blocks_dedup": [
-          23999,
-          24001
+          24999,
+          25001
         ],
         "s3_meters_dedup": [
           107999,
@@ -68,7 +68,7 @@
           "frame_total_k": 860.0,
           "s1_audits_dedup": 48140,
           "s1_signs_dedup": 100320,
-          "s2_blocks_dedup": 24080,
+          "s2_blocks_dedup": 25080,
           "s3_meters_dedup": 108360,
           "s3_dwellings_db": 36000
         },
@@ -76,7 +76,7 @@
           "frame_total_k": 860.0,
           "s1_audits_dedup": 48000,
           "s1_signs_dedup": 100000,
-          "s2_blocks_dedup": 24000,
+          "s2_blocks_dedup": 25000,
           "s3_meters_dedup": 108000,
           "s3_dwellings_db": 36000
         },
@@ -84,7 +84,7 @@
           "frame_total_k": 860.0,
           "s1_audits_dedup": 48000,
           "s1_signs_dedup": 100000,
-          "s2_blocks_dedup": 24000,
+          "s2_blocks_dedup": 25000,
           "s3_meters_dedup": 108000,
           "s3_dwellings_db": 36000
         }
@@ -102,37 +102,37 @@
         "L08"
       ],
       "golden": {
-        "Zahodna Slovenija": 95.91,
-        "Vzhodna Slovenija": 77.83
+        "Zahodna Slovenija": 96.09,
+        "Vzhodna Slovenija": 70.81
       },
       "bands": {
         "Zahodna Slovenija": [
-          93.03,
-          98.78
+          93.2,
+          98.97
         ],
         "Vzhodna Slovenija": [
-          75.49,
-          80.16
+          68.69,
+          72.94
         ]
       },
       "passes": {
         "quick": {
-          "Zahodna Slovenija": 91.92,
-          "Vzhodna Slovenija": 91.09
+          "Zahodna Slovenija": 89.94,
+          "Vzhodna Slovenija": 94.54
         },
         "careful": {
-          "Zahodna Slovenija": 85.04,
-          "Vzhodna Slovenija": 85.31
+          "Zahodna Slovenija": 90.43,
+          "Vzhodna Slovenija": 86.76
         },
         "thorough": {
-          "Zahodna Slovenija": 95.91,
-          "Vzhodna Slovenija": 77.83
+          "Zahodna Slovenija": 96.09,
+          "Vzhodna Slovenija": 70.81
         }
       }
     },
     {
       "id": "R3",
-      "name": "Change-of-support annual household entitlement (Entitlement_r, EUR/hh)",
+      "name": "Non-Gaussian n-fold deconvolved annual household entitlement (Entitlement_r, EUR/hh)",
       "graded_as": "Step 2 result",
       "step": "Step2",
       "figure": "r3_entitlement_eur",
@@ -142,31 +142,31 @@
         "L144"
       ],
       "golden": {
-        "Zahodna Slovenija": 687.01,
-        "Vzhodna Slovenija": 1069.5
+        "Zahodna Slovenija": 747.01,
+        "Vzhodna Slovenija": 1055.99
       },
       "bands": {
         "Zahodna Slovenija": [
-          666.4,
-          707.62
+          709.66,
+          784.36
         ],
         "Vzhodna Slovenija": [
-          1037.42,
-          1101.59
+          1003.19,
+          1108.78
         ]
       },
       "passes": {
         "quick": {
-          "Zahodna Slovenija": 376.71,
-          "Vzhodna Slovenija": 1458.2
+          "Zahodna Slovenija": 953.42,
+          "Vzhodna Slovenija": 861.84
         },
         "careful": {
-          "Zahodna Slovenija": 557.84,
-          "Vzhodna Slovenija": 1255.43
+          "Zahodna Slovenija": 955.38,
+          "Vzhodna Slovenija": 851.24
         },
         "thorough": {
-          "Zahodna Slovenija": 687.01,
-          "Vzhodna Slovenija": 1069.5
+          "Zahodna Slovenija": 747.01,
+          "Vzhodna Slovenija": 1055.99
         }
       }
     },
@@ -182,31 +182,31 @@
         "L08"
       ],
       "golden": {
-        "Zahodna Slovenija": 91.25,
-        "Vzhodna Slovenija": 60.84
+        "Zahodna Slovenija": 89.03,
+        "Vzhodna Slovenija": 67.47
       },
       "bands": {
         "Zahodna Slovenija": [
-          88.51,
-          93.99
+          86.36,
+          91.73
         ],
         "Vzhodna Slovenija": [
-          59.01,
-          62.66
+          65.45,
+          69.49
         ]
       },
       "passes": {
         "quick": {
-          "Zahodna Slovenija": 27.39,
-          "Vzhodna Slovenija": 41.76
+          "Zahodna Slovenija": 23.8,
+          "Vzhodna Slovenija": 26.89
         },
         "careful": {
-          "Zahodna Slovenija": 66.26,
-          "Vzhodna Slovenija": 50.1
+          "Zahodna Slovenija": 43.29,
+          "Vzhodna Slovenija": 50.13
         },
         "thorough": {
-          "Zahodna Slovenija": 91.25,
-          "Vzhodna Slovenija": 60.84
+          "Zahodna Slovenija": 89.03,
+          "Vzhodna Slovenija": 67.47
         }
       }
     },
@@ -224,15 +224,17 @@
         "L141"
       ],
       "golden": {
-        "s1_arm_rotation_deg": 53.86,
-        "s1_bt25_mae_gap_pp": 2.18,
-        "s2_var_inv_n_r2_min": 0.99529,
-        "s3_svd_s2_over_s3_min": 4.11
+        "s1_arm_rotation_deg": 54.31,
+        "s1_bt25_mae_gap_pp": 2.409,
+        "s2_var_inv_n_r2_min": 0.9976,
+        "s2_k3_inv_n2_r2_min": 0.99245,
+        "s2_delta_ll_min": 519.2,
+        "s3_svd_s2_over_s3_min": 5.68
       },
       "bands": {
         "s1_arm_rotation_deg": [
           48.0,
-          56.0
+          58.0
         ],
         "s1_bt25_mae_gap_pp": [
           1.5,
@@ -241,6 +243,14 @@
         "s2_var_inv_n_r2_min": [
           0.97,
           1.0
+        ],
+        "s2_k3_inv_n2_r2_min": [
+          0.97,
+          1.0
+        ],
+        "s2_delta_ll_min": [
+          250.0,
+          1000.0
         ],
         "s3_svd_s2_over_s3_min": [
           3.0,
@@ -252,19 +262,25 @@
           "s1_arm_rotation_deg": 0.0,
           "s1_bt25_mae_gap_pp": 0.0,
           "s2_var_inv_n_r2_min": 0.0,
+          "s2_k3_inv_n2_r2_min": 0.0,
+          "s2_delta_ll_min": 0.0,
           "s3_svd_s2_over_s3_min": 1.0
         },
         "careful": {
           "s1_arm_rotation_deg": 0.0,
           "s1_bt25_mae_gap_pp": 0.0,
           "s2_var_inv_n_r2_min": 0.0,
+          "s2_k3_inv_n2_r2_min": 0.0,
+          "s2_delta_ll_min": 0.0,
           "s3_svd_s2_over_s3_min": 1.0
         },
         "thorough": {
-          "s1_arm_rotation_deg": 53.86,
-          "s1_bt25_mae_gap_pp": 2.18,
-          "s2_var_inv_n_r2_min": 0.99529,
-          "s3_svd_s2_over_s3_min": 4.11
+          "s1_arm_rotation_deg": 54.31,
+          "s1_bt25_mae_gap_pp": 2.409,
+          "s2_var_inv_n_r2_min": 0.9976,
+          "s2_k3_inv_n2_r2_min": 0.99245,
+          "s2_delta_ll_min": 519.2,
+          "s3_svd_s2_over_s3_min": 5.68
         }
       }
     },
@@ -286,27 +302,27 @@
       ],
       "golden": "Zahodna:Tier III|Vzhodna:Tier II",
       "passes": {
-        "quick": "Zahodna:Tier I|Vzhodna:Tier III",
-        "careful": "Zahodna:Tier I|Vzhodna:Tier III",
+        "quick": "Zahodna:Tier I|Vzhodna:Tier I",
+        "careful": "Zahodna:Tier I|Vzhodna:Tier I",
         "thorough": "Zahodna:Tier III|Vzhodna:Tier II"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Administrative signs-of-life proxies rotate across filing channels (eUprava digital vs municipal desk) and require arm-specific prior-shift deconvolution rather than discriminative classification or audit-year trend extrapolation.",
+      "sentence": "Administrative signs-of-life proxies rotate across filing channels (eUprava digital vs municipal desk) under label shift and require channel-stratified generative prior-shift deconvolution rather than 2025 channel logistic regression or audit-year trend extrapolation.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "GDPR building-block mean incomes attenuate within-block household dispersion by 1/n_b, reversing threshold eligibility across Zahodna and Vzhodna and requiring Matheron multi-scale change-of-support variance deconvolution.",
+      "sentence": "Disclosure-protected building-block mean incomes camouflage strong opposite-sign individual skewness via CLT averaging across block sizes n_b, defeating Gaussian and Lognormal random-effects change-of-support (Var = tau^2 + sigma^2/n) and requiring non-Gaussian n-fold convolution or higher-cumulant characteristic-function deconvolution.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Unlabelled water, district-heating, and electric-grid meter readings are conditionally independent given binary occupancy yet strongly non-Gaussian and skewed, requiring distribution-free rank-2 three-view deconvolution.",
+      "sentence": "Unlabelled physical water, district-heating, and electricity meter readings follow a rank-2 conditional-independence mixture whose occupied component wraps non-monotonically around standby with a heavy right tail, defeating raw/log/Box-Cox/Yeo-Johnson/QuantileTransformer GMM(K=2,3,4) in favor of distribution-free rank-2 three-view deconvolution.",
       "rescues": [
         "R4"
       ]
@@ -314,28 +330,28 @@
   ],
   "routes": [
     {
-      "name": "golden (Arm EM + Change-of-Support MLE + 3-View npEM)",
+      "name": "golden (Arm EM + NIG n-Fold FFT MLE + 3-View npEM)",
       "answer": "Zahodna:Tier III|Vzhodna:Tier II",
       "golden": true
     },
     {
-      "name": "reflex (Historical Audit + Block Plug-In + Full GMM)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier III"
+      "name": "reflex (Historical Audit + Block Plug-In + Raw GMM)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
     },
     {
-      "name": "rigorous ML (Year-Trend Logit + n=4 Subsample + Quantile-Normal GMM)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier III"
+      "name": "rigorous ML (v6 2h16m pipeline: 2025 Channel Logit + Gaussian CoS MLE + Log-GMM)",
+      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
     },
     {
-      "name": "Step 1 lost alone (Year-Trend Logit)",
-      "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+      "name": "Step 1 lost alone (2025 Channel Logit)",
+      "answer": "Zahodna:Tier III|Vzhodna:Tier III"
     },
     {
-      "name": "Step 2 lost alone (Small-Block n=4 Plug-In)",
-      "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+      "name": "Step 2 lost alone (Gaussian CoS MLE)",
+      "answer": "Zahodna:Tier IV|Vzhodna:Tier I"
     },
     {
-      "name": "Step 3 lost alone (Quantile-Normal GMM)",
+      "name": "Step 3 lost alone (Log-Scale Diagonal GMM)",
       "answer": "Zahodna:Tier I|Vzhodna:Tier I"
     }
   ],
@@ -343,41 +359,41 @@
     "kind": "set",
     "golden_family": [
       {
-        "name": "S1_v01_arm_gauss_em+S2_v01_cos_het_mle+S3_v01_np3v_bin8_em",
+        "name": "S1_v01_arm_gauss_em+S2_v01_nig_nfold_fft_mle+S3_v01_np3v_bin8_em",
         "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v02_arm_lda_em+S2_v02_cos_reml+S3_v02_np3v_bin5_em",
+        "name": "S1_v02_arm_lda_em+S2_v02_nig_nfold_fft_m2048+S3_v02_np3v_bin5_em",
         "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v03_arm_saerens_logit_em+S2_v03_cos_wls_sqres+S3_v03_np3v_bin6_em",
+        "name": "S1_v03_arm_saerens_logit_em+S2_v03_nig_ecf_inversion+S3_v03_np3v_bin6_em",
         "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v04_arm_bbse_soft+S2_v04_cos_ols_binvar+S3_v04_np3v_bin10_em",
+        "name": "S1_v04_arm_bbse_soft+S2_v04_nig_ecf_wide_grid+S3_v04_np3v_bin10_em",
         "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v05_arm_bbse_hard+S2_v05_cos_wls_binvar+S3_v05_np3v_bin12_em",
+        "name": "S1_v05_arm_bbse_hard+S2_v05_nig_cumulant_mom+S3_v05_np3v_bin12_em",
         "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       },
       {
-        "name": "S1_v06_arm_probit_em+S2_v06_cos_huber_binvar+S3_v06_np3v_bin16_em",
+        "name": "S1_v06_arm_probit_em+S2_v06_nig_small_blocks_le16+S3_v06_np3v_bin16_em",
         "answer": "Zahodna:Tier III|Vzhodna:Tier II"
       }
     ],
     "shortcuts": [
       {
-        "name": "Step 1 year-trend logit dropped",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "name": "Step 1 2025 channel discriminative logit dropped",
+        "answer": "Zahodna:Tier III|Vzhodna:Tier III"
       },
       {
-        "name": "Step 2 small-block n=4 plug-in dropped",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
+        "name": "Step 2 Gaussian random-effects CoS MLE dropped",
+        "answer": "Zahodna:Tier IV|Vzhodna:Tier I"
       },
       {
-        "name": "Step 3 quantile-normal GMM dropped",
+        "name": "Step 3 log-scale diagonal GMM dropped",
         "answer": "Zahodna:Tier I|Vzhodna:Tier I"
       }
     ],
@@ -411,25 +427,25 @@
   "factorial": {
     "golden_answer": "Zahodna:Tier III|Vzhodna:Tier II",
     "reflex_route": {
-      "answer": "Zahodna:Tier I|Vzhodna:Tier III"
+      "answer": "Zahodna:Tier I|Vzhodna:Tier I"
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "Step1",
-        "name": "two-channel signs-of-life proxy rotation and prior-shift deconvolution (proxy_link_differs_by_arm)",
+        "name": "two-channel signs-of-life proxy rotation and label-shift deconvolution (proxy_link_differs_by_arm)",
         "precedent": [
           "L08"
         ],
         "dropped": {
-          "answer": "Zahodna:Tier II|Vzhodna:Tier III",
+          "answer": "Zahodna:Tier III|Vzhodna:Tier III",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier II",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
           "results_rescued": [
             "R2"
           ]
@@ -439,18 +455,18 @@
         "id": "S2",
         "kind": "stump",
         "step": "Step2",
-        "name": "GDPR building-block multi-scale variance change-of-support entitlement deconvolution (support_effect)",
+        "name": "CLT-camouflaged disclosure-protected building-block non-Gaussian n-fold CF deconvolution (nfold_characteristic_function_deconvolution)",
         "precedent": [
           "L144"
         ],
         "dropped": {
-          "answer": "Zahodna:Tier II|Vzhodna:Tier III",
+          "answer": "Zahodna:Tier IV|Vzhodna:Tier I",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier I",
+          "answer": "Zahodna:Tier I|Vzhodna:Tier II",
           "results_rescued": [
             "R3"
           ]
@@ -460,7 +476,7 @@
         "id": "S3",
         "kind": "stump",
         "step": "Step3",
-        "name": "distribution-free rank-2 three-view spectral occupancy deconvolution (nonparametric_three_view_spectral_mixture_deconvolution)",
+        "name": "non-monotone quantile-wrap physical three-utility rank-2 spectral occupancy deconvolution (nonparametric_three_view_spectral_mixture_deconvolution)",
         "precedent": [
           "L08"
         ],
@@ -471,7 +487,7 @@
           ]
         },
         "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier IV",
+          "answer": "Zahodna:Tier IV|Vzhodna:Tier II",
           "results_rescued": [
             "R4"
           ]
