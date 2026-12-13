@@ -1,7 +1,7 @@
 {
   "task": "task22",
   "project": "sulfur",
-  "architecture": "v14",
+  "architecture": "v15",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-13",
@@ -11,7 +11,7 @@
   "client_subdomain": "grid-reliability-outage-analysis",
   "niche": "Baltijos Tinklo Operavimas AB 2028 Lithuanian 110/10 kV system-wide grid reliability adequacy certification (projected compound adequacy exposure with honest 95 percent confidence interval against the statutory 1,450 to 2,250 MWh/yr deadband) conformed from multi-format feeder outage panels, weekly substation DER reverse-flow telemetry, NDJSON inverter export revisions, and XML 110 kV bus admittance topology",
   "objective": "etl",
-  "shape": "14",
+  "shape": "15",
   "answer_shape": "reconciled-table",
   "weight": "attribution",
   "chain_signature": [
@@ -23,16 +23,16 @@
   ],
   "results": [
     "R1: Conformed 2021-2025 Baltijos Tinklo Operavimas operational archives bridging the July 2023 SCADA kWh-to-MWh schema migration, weekly-to-monthly substation telemetry rollups, append-only NDJSON inverter export revisions, TSV county weather series, SQLite asset registry, and XML 110 kV admittance topology (10 pts IF)",
-    "R2: Annualized 2026-2028 post-storm distribution outage carryover from the December 2025 freezing-rain shock via short-panel dynamic GMM/LSDVC correcting Nickell fixed-effects bias: Baltic Coastal 3,431.3 MWh/yr (3,220.0 to 3,680.0), Inland Forest 2,457.5 MWh/yr (2,100.0 to 2,650.0) (Step 1 hard, S1, 25.0 pts)",
-    "R3: Projected 2028 substation DER reverse-power-flow outage severity multipliers via Bai interactive fixed effects correcting rank-2 county-demeaned latent factor confounding: Industrial-Ring 1.348 (1.307 to 1.397), Regional-Hub 1.231 (1.194 to 1.284) (Step 2 hard, S2, 25.0 pts)",
-    "R4: Projected 2028 110 kV meshed transmission network equilibrium multiplier and cascading load-growth outage burden via exact-Jacobian SAR-MLE/GS2SLS: Network Multiplier 3.069 (2.942 to 3.184), Cascading Load-Growth Burden 717.3 MWh/yr (693.7 to 738.8) (Step 3 hard, S3, 25.0 pts)",
-    "R5: 2028 statutory grid reliability certification verdict against the 1,450 to 2,250 MWh/yr deadband: HOLD_BASELINE (retain baseline standby reserves), with projected 2028 compound grid adequacy exposure 1,841.3 MWh/yr and full two-sided 95 percent CI [1,732.4, 1,957.0] MWh/yr strictly inside the statutory deadband (REC, 15.0 pts)"
+    "R2: Annualized 2026-2028 post-storm distribution outage carryover from the December 2025 freezing-rain excess outage energy shock via short-panel dynamic GMM/LSDVC/weather-IRF correcting Nickell fixed-effects bias: Baltic Coastal 3,105.4 MWh/yr (2,929.5 to 3,433.0), Inland Forest 2,285.1 MWh/yr (2,040.0 to 2,487.3) (Step 1 hard, S1, 25.0 pts)",
+    "R3: Projected 2028 local substation-specific DER reverse-power-flow outage severity multipliers via rank-3 Bai interactive fixed effects / debiased nuclear-norm / 2-stage FWL correcting rank-3 county-demeaned latent factor confounding: Industrial-Ring 1.393 (1.350 to 1.436), Regional-Hub 1.250 (1.211 to 1.295) (Step 2 hard, S2, 25.0 pts)",
+    "R4: Projected 2028 110 kV meshed transmission network equilibrium multiplier and cascading load-growth outage burden via joint exact-Jacobian SARAR/SAC MLE or multi-hop GS2SLS separating load cascades from regional corridor disturbances: Network Multiplier 2.770 (2.684 to 2.856), Cascading Load-Growth Burden 711.4 MWh/yr (689.3 to 733.4) (Step 3 hard, S3, 25.0 pts)",
+    "R5: 2028 statutory grid reliability certification verdict against the 1,450 to 2,250 MWh/yr deadband: HOLD_BASELINE (retain baseline standby reserves), with projected 2028 compound grid adequacy exposure 1,794.3 MWh/yr and full two-sided 95 percent CI [1,682.6, 1,913.4] MWh/yr strictly inside the statutory deadband (REC, 15.0 pts)"
   ],
   "decision_type": "quantity_figure",
   "answer_unit": "count",
   "scoring_unit": "per certified output",
-  "answer": "Certify Standard Adequacy Compliance and retain baseline standby reserves (HOLD_BASELINE): projected 2028 compound grid adequacy exposure is 1,841.3 MWh/yr with a two-sided 95 percent confidence interval of 1,732.4 to 1,957.0 MWh/yr, sitting strictly inside the statutory 1,450 to 2,250 MWh/yr deadband.",
-  "answer_source": "task22/generator/core.py seed 22141 (37/37 CORE PASS level 5 across 5/5 consecutive seeds 22141..22145; 0/2,520 Cartesian flips; strict positivity min(Y1,Y2,Y3,X3) > 0)",
+  "answer": "Certify Standard Adequacy Compliance and retain baseline standby reserves (HOLD_BASELINE): projected 2028 compound grid adequacy exposure is 1,794.3 MWh/yr with a two-sided 95 percent confidence interval of 1,682.6 to 1,913.4 MWh/yr, sitting strictly inside the statutory 1,450 to 2,250 MWh/yr deadband.",
+  "answer_source": "task22/generator/core.py seed 22151 (CORE PASS level 5 across 5/5 consecutive seeds 22151..22155; 0/3,072 Cartesian flips; strict positivity min(Y1,Y2,Y3,X3) > 0)",
   "gap": [
     "time",
     "objective"
@@ -49,17 +49,17 @@
   "calibration_form": "none",
   "context_artifact": "operations_log",
   "stump_strategy": "other",
-  "notes": "Architecture 14 DRAWN (client-assigned energy-systems-utilities / grid-reliability-outage-analysis / etl pairing overlaps recent ag_task14 and ag_task13 by client slot assignment; all controllable axes, combination_structure, decision_form, deliverables, geography, and lessons are 100 percent fresh with 0 skeleton BLOCK/WARN and 0 template_check BLOCK/WARN).",
+  "notes": "Architecture 15 in-place determinism repair and hardening of active Lithuanian v14 build after platform Holistic Audit v6 (runs/arch14_platform_holistic_v6.md): pins local substation-specific DER interconnections in plain business terms and upgrades Step 2 to rank-3 interactive factors (2 shared with DER), pins Step 1 excess MWh storm shock and decouples station freezing_rain_hours, and upgrades Step 3 to joint SARAR/SAC separating load-induced tie cascades from regional corridor disturbances so Plain Concentrated SAR-MLE flips to MANDATE_EXPANSION. Client-assigned energy-systems-utilities / grid-reliability-outage-analysis / etl pairing overlaps ag_task13 by client slot assignment; all controllable axes, combination_structure, decision_form, deliverables, geography, and lessons have 0 overlap with all 11 approved builds.",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:nickell-dynamic-panel-bai-ife-rank2-sar-leontief-adequacy-interval",
+  "layer2_pattern": "own:nickell-dynamic-panel-bai-ife-rank3-sarar-sac-adequacy-interval",
   "layer1": [
     "July 2023 DMS-Legacy to GridPulse SQLite/CSV schema migration shifting distribution outage energy from kWh to MWh and renaming substation identifiers",
     "calendar-aligned weekly-to-monthly substation telemetry conformation (30,720 weekly rows, 4 periods/month dated YYYY-MM-01/08/15/22) paired with append-only NDJSON inverter export revisions requiring latest settled revision",
-    "XML 110 kV physical bus-to-bus admittance topology graph requiring row-normalized admittance-share matrix construction alongside EET/UTC timestamp alignment",
+    "XML 110 kV physical bus-to-bus admittance topology graph (190 tie-lines) requiring row-normalized admittance-share matrix construction alongside EET/UTC timestamp alignment",
     "two non-admin domain bulk-energy distractors (Baltic subsea HVDC interconnector market-flow JSON and municipal district-heating cogeneration XLSX)"
   ],
   "stakeholder_role": "Grid Adequacy and Operations Director",
@@ -170,15 +170,15 @@
     "grain": "one system-wide 2028 compound grid adequacy exposure figure (MWh/yr) and its two-sided 95 percent confidence interval certified against the 1,450 to 2,250 MWh/yr statutory deadband",
     "source": "synthetic"
   },
-  "driver": "Certifying a single system-wide forward adequacy exposure figure and its 95 percent confidence interval against a statutory two-sided deadband combines three orthogonal semi-parametric identification problems across disjoint archives: correcting short-panel Nickell fixed-effects bias on autoregressive post-storm carryover via dynamic-panel GMM or analytical bias-corrected LSDV; removing rank-2 county-demeaned unobserved interactive factor confounding on substation reverse-flow severity via iterative Bai interactive fixed effects; and recovering the infinite-hop Leontief equilibrium cascade multiplier on a meshed transmission admittance graph via exact-Jacobian spatial autoregressive MLE or multi-hop spatial 2SLS.",
-  "driver_concrete": "Baltijos Tinklo Operavimas AB certifies its 2028 system-wide compound grid adequacy exposure (1,841.3 MWh/yr, 95 percent CI 1,732.4 to 1,957.0) strictly inside the 1,450 to 2,250 MWh/yr statutory deadband (HOLD_BASELINE) from Lithuanian feeder outage panels, weekly substation DER telemetry, NDJSON inverter logs, and XML 110 kV bus admittance topology.",
-  "stump": "Careful solvers fit two-way fixed-effects OLS on the 5-year dynamic feeder panel (suffering Nickell bias that halves post-storm persistence while beating GMM on calm 1-step holdout RMSE, flipping to RELEASE_STANDBY), fit additive TWFE plus county-by-month FE or rank-1 PCA on the monthly substation DER panel (leaving rank-2 interactive factor bias that inflates the DER multiplier by 1.77x, flipping to MANDATE_EXPANSION), and fit non-spatial OLS or 1-hop SLX on the 110 kV bus archive (missing the 3.07x infinite-hop network multiplier, flipping to RELEASE_STANDBY) or Spatial-Lag OLS (upward simultaneity bias blowing up by 1.45x, flipping to MANDATE_EXPANSION), earning 10/100 on the rigorous route and 35/100 when missing any two hard steps.",
-  "analyst_test": "A careful analyst who conforms all schema migrations, NDJSON revisions, and XML admittance shares cleanly, fits dynamic two-way FE OLS on feeders (R^2 0.45 and lower calm 1-step RMSE than GMM), additive TWFE plus county-by-month FE on substations (R^2 0.64), and non-spatial bus-FE OLS on the 110 kV contingency log (R^2 0.59) obtains 894 MWh/yr (95 percent CI 853 to 937), falsely recommending RELEASE_STANDBY and earning 10/100.",
-  "domain_test": "Every mechanism is native Baltic 110/10 kV power-grid reliability engineering: multi-year overhead splice and insulation fatigue carryover after the December 2025 freezing-rain event across Baltic Coastal and Inland Forest 10 kV feeders, unobserved synoptic wind-and-irradiance interactive stress on 110/10 kV Industrial-Ring and Regional-Hub substations with expanding solar/BESS reverse power flow, and Kirchhoff admittance-weighted simultaneous fault-cascade equilibrium across 96 meshed 110 kV transmission buses under 2028 industrial corridor load additions.",
+  "driver": "Certifying a single system-wide forward adequacy exposure figure and its 95 percent confidence interval against a statutory two-sided deadband combines three orthogonal semi-parametric identification problems across disjoint archives: correcting short-panel Nickell fixed-effects bias on autoregressive post-storm carryover via dynamic-panel GMM or analytical bias-corrected LSDV; removing rank-3 county-demeaned unobserved interactive factor confounding on local substation-specific reverse-flow severity via iterative Bai interactive fixed effects or debiased nuclear-norm regularization; and separating load-induced multi-hop Kirchhoff cascade coupling from spatially correlated regional corridor disturbances on a meshed transmission admittance graph via joint exact-Jacobian SARAR/SAC MLE or multi-hop spatial 2SLS.",
+  "driver_concrete": "Baltijos Tinklo Operavimas AB certifies its 2028 system-wide compound grid adequacy exposure (1,794.3 MWh/yr, 95 percent CI 1,682.6 to 1,913.4) strictly inside the 1,450 to 2,250 MWh/yr statutory deadband (HOLD_BASELINE) from Lithuanian feeder outage panels, weekly substation DER telemetry, NDJSON inverter logs, and XML 110 kV bus admittance topology.",
+  "stump": "Careful solvers fit two-way fixed-effects OLS on the 5-year dynamic feeder panel (suffering Nickell bias that halves post-storm persistence while beating GMM on calm within-sample RMSE, flipping to RELEASE_STANDBY) or regress on decoupled station freezing-rain hours (collapsing to RELEASE_STANDBY), fit additive TWFE plus county-by-month FE, CCEP, or rank-1/rank-2 PCA on the monthly substation DER panel (leaving rank-3 interactive factor bias that inflates local DER multipliers by ~1.9x, flipping to MANDATE_EXPANSION), and fit non-spatial OLS/SEM (missing the 2.77x network multiplier, flipping to RELEASE_STANDBY) or Plain Concentrated SAR-MLE imposing lambda=0 / 1-hop SDM-MLE (absorbing corridor disturbances into rho=0.808 and inflating the multiplier to 5.21x, flipping to MANDATE_EXPANSION), earning 10/100 on the rigorous route and 35/100 when missing any two hard steps.",
+  "analyst_test": "A careful analyst who conforms all schema migrations, NDJSON revisions, and XML admittance shares cleanly, fits dynamic two-way FE OLS on feeders (R^2 0.44 and lower calm 2024 within-sample RMSE than GMM), additive TWFE plus county-by-month FE on substations (R^2 0.67), and non-spatial bus-FE OLS on the 110 kV contingency log (R^2 0.50) obtains 1,017.0 MWh/yr (95 percent CI 972.1 to 1,064.0), falsely recommending RELEASE_STANDBY and earning 10/100.",
+  "domain_test": "Every mechanism is native Baltic 110/10 kV power-grid reliability engineering: multi-year overhead splice and insulation fatigue carryover after the December 2025 freezing-rain event across Baltic Coastal and Inland Forest 10 kV feeders, unobserved synoptic wind-and-irradiance interactive stress on 110/10 kV Industrial-Ring and Regional-Hub substations integrating local solar/BESS reverse power flow, and Kirchhoff admittance-weighted simultaneous load-cascade equilibrium separated from shared regional corridor disturbances across 96 meshed 110 kV transmission buses under 2028 industrial corridor load additions.",
   "differentiation": {
-    "task22_v13": "Completely redesigned from Danish Jutland-Funen 4-proposal Go/Hold/Reject verdicts (counterfactual_or_program_verdict) to Lithuanian single-system interval adequacy certification (single_figure_and_uncertainty_bound / act_if_interval_clears_line) with three brand-new virgin econometric lessons (dynamic_panel_nickell_bias, interactive_fixed_effects_factor_bias, spatial_autoregressive_network_multiplier) and csv+json+xlsx deliverables.",
-    "task19": "task19 rebuilds a regional census headcount via dual-list capture-recapture and linkage MNAR; task22 v14 certifies one Lithuanian 2028 electric grid adequacy interval via short-panel Nickell dynamic GMM, rank-2 Bai interactive fixed effects, and meshed 110 kV spatial autoregressive MLE.",
-    "task7": "task7 v3 projects motor bodily-injury insurance paid-loss development triangles; task22 v14 certifies one Lithuanian 2028 electric grid adequacy interval via short-panel Nickell dynamic GMM, rank-2 Bai interactive fixed effects, and meshed 110 kV spatial autoregressive MLE."
+    "task22_v13": "Completely redesigned from Danish Jutland-Funen 4-proposal Go/Hold/Reject verdicts (counterfactual_or_program_verdict) to Lithuanian single-system interval adequacy certification (single_figure_and_uncertainty_bound / act_if_interval_clears_line) with three virgin econometric lessons (dynamic_panel_nickell_bias, interactive_fixed_effects_factor_bias, spatial_lag_vs_spatial_error_confounding) and csv+json+xlsx deliverables.",
+    "task19": "task19 rebuilds a regional census headcount via dual-list capture-recapture and linkage MNAR; task22 v15 certifies one Lithuanian 2028 electric grid adequacy interval via short-panel Nickell dynamic GMM, rank-3 Bai interactive fixed effects, and meshed 110 kV joint SARAR/SAC MLE.",
+    "task7": "task7 v3 projects motor bodily-injury insurance paid-loss development triangles; task22 v15 certifies one Lithuanian 2028 electric grid adequacy interval via short-panel Nickell dynamic GMM, rank-3 Bai interactive fixed effects, and meshed 110 kV joint SARAR/SAC MLE."
   },
   "skeleton": {
     "combination_structure": "single_figure_and_uncertainty_bound",
@@ -187,12 +187,12 @@
     "lessons": [
       "dynamic_panel_nickell_bias",
       "interactive_fixed_effects_factor_bias",
-      "spatial_autoregressive_network_multiplier"
+      "spatial_lag_vs_spatial_error_confounding"
     ],
     "mechanisms": [
       "short_panel_ar1_post_storm_feeder_carryover_nickell_bias",
-      "rank2_county_demeaned_latent_substation_der_interactive_factors",
-      "meshed_110kv_admittance_graph_spatial_autoregressive_cascade"
+      "rank3_county_demeaned_latent_substation_local_der_interactive_factors",
+      "meshed_110kv_admittance_graph_sarar_sac_lag_vs_error_cascade"
     ],
     "detection": [
       "naive_depends_on_what_it_should_not",
@@ -202,7 +202,7 @@
     "moves": [
       "dynamic_panel_gmm_or_lsdvc",
       "interactive_fixed_effects_factor_fit",
-      "spatial_autoregressive_mle_or_gs2sls",
+      "joint_sarar_sac_mle_or_gs2sls",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -1458,10 +1458,10 @@
       "fate": "spent 2026-12-13 on first single-response platform run (runs/arch13_run1.md, runs/arch13_triage.md, runs/arch13_holistic_check_v6.md): Response 1 (27m, 208 resources) missed the P2 call solely via Step 2 (L148: IV-as-control Z-bias amplification + omitted distributed lags, 0/2 in band), while cracking Step 1 (R197: +20.7-sigma utilization hinge, 2/2) and Step 3 (R198: exact 0/616 T+1 bijection + noiseless 0.8000 reach ratio, 3/3); Holistic Audit v6 failed (score 2, 0.59, determinism pinned), run-triage REDESIGN (60.0/100). Re-rooted to Architecture 14 in Lithuania (EUR) with single_figure_and_uncertainty_bound / act_if_interval_clears_line and three virgin econometric/statistical lessons."
     }
   ],
-  "registered": "2026-12-13T18:44:36Z",
+  "registered": "2026-12-13T22:55:00Z",
   "shell": {
     "question form": "whether",
-    "second-sentence opener": "release",
+    "second-sentence opener": "does",
     "deliverable set": "csv+xlsx"
   }
 }

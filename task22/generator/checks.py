@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Comprehensive 65+ assertion suite for task22 Architecture 14.
+"""Comprehensive 70+ assertion suite for task22 Architecture 15.
 
 Covers:
 - Bar block R1..R7 (raw material, neutral mess, hurried figures outside bands, no plants,
   no one thing, one-fact test, rivals inside bands or refuted).
-- All 8 semantic fork assertions SF1..SF8 matching DESIGN_NOTE.md.
+- All 10 semantic fork assertions SF1..SF10 matching DESIGN_NOTE.md.
+- Arch 15 specific anti-bypass assertions (freezing-rain DL -> RELEASE, Rank-2 IFE -> MANDATE,
+  Plain Concentrated SAR-MLE -> MANDATE, SDM-MLE -> MANDATE, SEM -> RELEASE).
 - Input gates (>=10 files, >=2 categories, 2 large messy CSVs, >=2 unlabelled distractors,
   zero forbidden/authoring traces with positive controls).
 - Realism sweep (strictly positive MWh/MW, no constant-step IDs, no alphabetical runs, no dates
@@ -75,10 +77,15 @@ def main():
     pdf_txt = subprocess.check_output(["pdftotext", "-layout", pdf_path, "-"]).decode("utf-8", errors="ignore")
     check("PDF_positive_control_directive", "BTO-REL-2028-09" in pdf_txt and "HOLD_BASELINE" in pdf_txt and "1,450.0" in pdf_txt)
     check("PDF_positive_control_formulas", "6,000.0" in pdf_txt and "0.55" in pdf_txt and "W_ij = Y_ij / sum_k Y_ik" in pdf_txt)
+    check("PDF_positive_control_arch15_pins", "substation-specific" in pdf_txt and "not system-wide" in pdf_txt and "excess 2025" in pdf_txt)
     banned_method_words = [
         "Nickell", "Arellano", "Blundell", "Kiviet", "Bai", "Marchenko", "Pesaran",
-        "Leontief", "Anselin", "2SLS", "GS2SLS", "SAR-MLE", "simultaneity", "interactive factor",
-        "1,841.3", "3,431.3", "2,457.5", "1.348", "1.231", "3.069", "717.3",
+        "Leontief", "Anselin", "2SLS", "GS2SLS", "SAR-MLE", "SARAR", "SAC", "simultaneity",
+        "interactive factor", "interactive fixed", "factor rank", "rank-3", "PCA", "SVD",
+        f"{f['combine']['E_2028']:,.1f}", f"{f['graded']['S1_Coastal_Carryover_MWh']:,.1f}",
+        f"{f['graded']['S1_Forest_Carryover_MWh']:,.1f}", f"{f['graded']['S2_Ring_DER_Multiplier']:.3f}",
+        f"{f['graded']['S2_Hub_DER_Multiplier']:.3f}", f"{f['graded']['S3_Network_Multiplier']:.3f}",
+        f"{f['graded']['S3_Cascade_Burden_T2028_MWh']:,.1f}",
     ]
     leaked_pdf = [w for w in banned_method_words if w.lower() in pdf_txt.lower()]
     check("PDF_zero_method_or_golden_leaks", len(leaked_pdf) == 0, f"leaked={leaked_pdf}")
@@ -119,21 +126,24 @@ def main():
     # R5: no one thing (each factor spans ALL units/counties/classes; fixing any 1 stump rescues only 1/3 steps and still misses call)
     check("R5_s1_universal_across_both_classes", r1["diag"]["rho_twfe"][0] < r1["diag"]["rho_g"][0] - 0.20 and r1["diag"]["rho_twfe"][1] < r1["diag"]["rho_g"][1] - 0.20)
     check("R5_s2_universal_across_8_counties", len(np.unique(cf["s2"]["county"])) == 8 and r2["diag"]["cd_cm"] > 300.0)
-    check("R5_s3_universal_across_96_buses", int(np.sum(cf["s3"]["W"] > 0)) >= 300 and r3["diag"]["rlm_lag"] > 5000.0)
+    check("R5_s3_universal_across_96_buses", int(np.sum(cf["s3"]["W"] > 0)) >= 300 and r3["diag"]["rlm_lag"] > 2000.0 and r3["diag"]["lm_err_given_sar"] > 1000.0)
     check("R5_single_fix_still_misses_call", all(j["alone"]["answer"] != ["HOLD_BASELINE"] for j in eff["factorial"]["judgments"] if j["kind"] == "stump"))
 
-    # R6: one-fact test (each 1-step post-hint shortcut keeps 0% of its own step and files wrong call)
+    # R6: one-fact test + Arch 15 bypass killers (FD-OLS, freezing-rain DL, Rank-2 IFE, Plain SAR-MLE, SDM, SEM all fail!)
     check("R6_one_fact_s1_fdols_fails", r1["one_fact"]["coast"] < b["S1_Coastal_Carryover_MWh"][0] and r1["one_fact"]["forest"] < b["S1_Forest_Carryover_MWh"][0] and f["shortcuts"]["combine_of_s1"]["verdict"] != "HOLD_BASELINE")
-    check("R6_one_fact_s2_rank1_fails", r2["one_fact"]["m_ring"] > b["S2_Ring_DER_Multiplier"][1] and r2["one_fact"]["m_hub"] > b["S2_Hub_DER_Multiplier"][1] and f["shortcuts"]["combine_of_s2"]["verdict"] != "HOLD_BASELINE")
-    check("R6_one_fact_s3_slols_fails", r3["one_fact"]["M_net"] > b["S3_Network_Multiplier"][1] and r3["one_fact"]["T_2028"] > b["S3_Cascade_Burden_T2028_MWh"][1] and f["shortcuts"]["combine_of_s3"]["verdict"] != "HOLD_BASELINE")
+    check("R6_s1_frz_dl_bypass_killed", f["shortcuts"]["s1_frz_dl"][0] < 500.0 and f["shortcuts"]["s1_frz_dl"][1] < 500.0 and f["shortcuts"]["combine_frz_dl"]["verdict"] == "RELEASE_STANDBY", str(f["shortcuts"]["combine_frz_dl"]))
+    check("R6_one_fact_s2_rank2_fails", r2["one_fact"]["m_ring"] > b["S2_Ring_DER_Multiplier"][1] and r2["one_fact"]["m_hub"] > b["S2_Hub_DER_Multiplier"][1] and f["shortcuts"]["combine_of_s2"]["verdict"] == "MANDATE_EXPANSION")
+    check("R6_s2_fwl_pc1_and_ccep_fail", f["shortcuts"]["combine_of_s2_fwl1"]["verdict"] == "MANDATE_EXPANSION" and f["shortcuts"]["combine_ccep_global"]["verdict"] == "MANDATE_EXPANSION")
+    check("R6_one_fact_s3_plain_sar_fails", r3["sar_mle"]["M_net"] > b["S3_Network_Multiplier"][1] and r3["sar_mle"]["T_2028"] > b["S3_Cascade_Burden_T2028_MWh"][1] and f["shortcuts"]["combine_of_s3"]["verdict"] == "MANDATE_EXPANSION", str(f["shortcuts"]["combine_of_s3"]))
+    check("R6_s3_sdm_and_sem_fail", f["shortcuts"]["combine_sdm_s3"]["verdict"] == "MANDATE_EXPANSION" and f["shortcuts"]["combine_sem_s3"]["verdict"] == "RELEASE_STANDBY")
 
-    # R7: rivals (every single one of 15 + 14 + 12 = 41 consistent variants inside bands; 0/2,520 Cartesian flips)
-    check("R7_all_15_s1_variants_in_band", all(b["S1_Coastal_Carryover_MWh"][0] <= v["coast"] <= b["S1_Coastal_Carryover_MWh"][1] and b["S1_Forest_Carryover_MWh"][0] <= v["forest"] <= b["S1_Forest_Carryover_MWh"][1] for v in r1["variants"].values()))
-    check("R7_all_14_s2_variants_in_band", all(b["S2_Ring_DER_Multiplier"][0] <= v["m_ring"] <= b["S2_Ring_DER_Multiplier"][1] and b["S2_Hub_DER_Multiplier"][0] <= v["m_hub"] <= b["S2_Hub_DER_Multiplier"][1] for v in r2["variants"].values()))
+    # R7: rivals (every single one of 16 + 16 + 12 = 44 consistent variants inside bands; 0/3,072 Cartesian flips)
+    check("R7_all_16_s1_variants_in_band", all(b["S1_Coastal_Carryover_MWh"][0] <= v["coast"] <= b["S1_Coastal_Carryover_MWh"][1] and b["S1_Forest_Carryover_MWh"][0] <= v["forest"] <= b["S1_Forest_Carryover_MWh"][1] for v in r1["variants"].values()))
+    check("R7_all_16_s2_variants_in_band", all(b["S2_Ring_DER_Multiplier"][0] <= v["m_ring"] <= b["S2_Ring_DER_Multiplier"][1] and b["S2_Hub_DER_Multiplier"][0] <= v["m_hub"] <= b["S2_Hub_DER_Multiplier"][1] for v in r2["variants"].values()))
     check("R7_all_12_s3_variants_in_band", all(b["S3_Network_Multiplier"][0] <= v["M_net"] <= b["S3_Network_Multiplier"][1] and b["S3_Cascade_Burden_T2028_MWh"][0] <= v["T_2028"] <= b["S3_Cascade_Burden_T2028_MWh"][1] for v in r3["variants"].values()))
-    check("R7_cartesian_min_margins_ge_190", f["combine"]["min_cart_margin_above_floor"] >= 190.0 and f["combine"]["min_cart_margin_below_ceiling"] >= 180.0)
+    check("R7_cartesian_min_margins_ge_150", f["combine"]["min_cart_margin_above_floor"] >= 150.0 and f["combine"]["min_cart_margin_below_ceiling"] >= 150.0, f"{f['combine']['min_cart_margin_above_floor']} / {f['combine']['min_cart_margin_below_ceiling']}")
 
-    # ---------------- SEMANTIC FORK ASSERTIONS SF1..SF8 ----------------
+    # ---------------- SEMANTIC FORK ASSERTIONS SF1..SF10 ----------------
     # SF1: Pre-July-2023 DMS-Legacy kWh -> MWh (/1000) in SQLite cutover log & release note
     conn = sqlite3.connect(os.path.join(TARGET_DIR, "bto_asset_registry.sqlite"))
     cut_rows = conn.execute("SELECT system_version, outage_energy_unit, unit_divisor_to_mwh FROM schema_cutover_log").fetchall()
@@ -146,7 +156,6 @@ def main():
 
     # SF3: 3-year annualized carryover (2026-2028 / 3) divided by fixed E_dist_ref = 6,000.0 MWh/yr & fixed Y0 = 2.00
     check("SF3_statutory_refs_fixed", cf["plan"]["e_dist_ref"] == 6000.0 and cf["plan"]["der"]["INDUSTRIAL_RING"]["y0"] == 2.0 and cf["plan"]["der"]["REGIONAL_HUB"]["y0"] == 2.0)
-    # Also check 2024-only baseline vs 2022-2024 baseline lands inside Step 1 bands
     check("SF3_s1_bands_contain_golden", b["S1_Coastal_Carryover_MWh"][0] < g1["coast"] < b["S1_Coastal_Carryover_MWh"][1] and b["S1_Forest_Carryover_MWh"][0] < g1["forest"] < b["S1_Forest_Carryover_MWh"][1])
 
     # SF4: Weekly-to-monthly calendar alignment (every week strictly inside its calendar month)
@@ -155,25 +164,25 @@ def main():
     # SF5: Dimensional parity of Step 3 annualized MWh/yr vs MW load additions
     check("SF5_s3_annualized_mw_units_exact", cf["s3"]["X"].min() > 30.0 and cf["s3"]["Y"].min() > 4.0 and abs(cf["s3"]["dL"].sum() - 430.0) < 0.01)
 
-    # SF6: 15 consistent Step 1 dynamic-panel estimators
-    check("SF6_s1_15_consistent_estimators", len(r1["variants"]) == 15 and r1["diag"]["z_g"] < 1.0 and r1["diag"]["z_twfe"] > 5.0)
+    # SF6: 16 consistent Step 1 dynamic-panel estimators
+    check("SF6_s1_16_consistent_estimators", len(r1["variants"]) == 16 and r1["diag"]["z_g"] < 1.0 and r1["diag"]["z_twfe"] > 5.0)
 
-    # SF7: Step 2 rank-2 Bai-Ng IC_p2 & 14 consistent IFE estimators
-    check("SF7_s2_bai_ng_min_at_r2", len(r2["variants"]) == 14 and r2["diag"]["ic_p2"][2] < r2["diag"]["ic_p2"][1] and r2["diag"]["ic_p2"][2] < r2["diag"]["ic_p2"][3])
+    # SF7: Step 2 rank-3 Bai-Ng IC_p2 unique minimum & 16 consistent local-DER estimators
+    check("SF7_s2_bai_ng_min_at_r3", len(r2["variants"]) == 16 and r2["diag"]["ic_p2"][3] < r2["diag"]["ic_p2"][2] and r2["diag"]["ic_p2"][3] < r2["diag"]["ic_p2"][4])
 
     # SF8: Row-normalized XML admittance share matrix W (symmetric Adj, all 96 row sums == 1.0)
     check("SF8_xml_W_symmetric_row_stochastic", np.allclose(cf["s3"]["Adj"], cf["s3"]["Adj"].T) and np.allclose(cf["s3"]["W"].sum(axis=1), 1.0))
 
-    # SF9: 12 consistent Step 3 spatial estimators + Anselin RLM-Lag vs RLM-Error
-    check("SF9_s3_12_consistent_estimators", len(r3["variants"]) == 12 and r3["diag"]["rlm_lag"] > 5000.0 and r3["diag"]["rlm_err"] < 15.0 and r3["diag"]["z_g"] < 1.5)
+    # SF9: 12 consistent Step 3 SARAR/SAC estimators + LM-Error given SAR + residual Moran collapse
+    check("SF9_s3_12_consistent_sarar_estimators", len(r3["variants"]) == 12 and r3["diag"]["lm_err_given_sar"] > 1000.0 and r3["diag"]["moran_sar"] > 0.25 and abs(r3["diag"]["moran_sac"]) < 0.05)
 
     # SF10: Two-sided 95% CI propagation invariance (log-Delta, linear-Delta, 0.8x-1.5x SE scaling all HOLD_BASELINE)
     check("SF10_ci_propagation_invariance", all(v["verdict"] == "HOLD_BASELINE" for v in f["combine"]["se_checks"].values()))
 
     # ---------------- REALISM SWEEP ----------------
-    check("RS1_strictly_positive_Y1", cf["s1"]["coast"]["Y"].min() > 20.0 and cf["s1"]["forest"]["Y"].min() > 20.0)
+    check("RS1_strictly_positive_Y1", cf["s1"]["coast"]["Y"].min() > 15.0 and cf["s1"]["forest"]["Y"].min() > 15.0)
     check("RS2_strictly_positive_Y2", cf["s2"]["Y"].min() > 8.0)
-    check("RS3_strictly_positive_Y3_X3", cf["s3"]["Y"].min() > 5.0 and cf["s3"]["X"].min() > 35.0)
+    check("RS3_strictly_positive_Y3_X3", cf["s3"]["Y"].min() > 15.0 and cf["s3"]["X"].min() > 35.0)
 
     # Check weekly Y2 rows all strictly positive (> 0.5 MWh) and no dates > as_of (2026-06-15)
     min_wk_mwh = float("inf")

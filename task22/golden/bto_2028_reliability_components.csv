@@ -1,10 +1,10 @@
 stream,metric_id,metric_label,estimate,standard_error,relative_se_pct,ci_95_lower,ci_95_upper,unit,verdict
-Distribution Carryover,DIST_COASTAL_CARRYOVER_MWH,Baltic Coastal 2026-2028 annualized post-storm carryover,3431.3,231.7,6.75,2977.2,3885.3,MWh/yr,HOLD_BASELINE
-Distribution Carryover,DIST_FOREST_CARRYOVER_MWH,Inland Forest 2026-2028 annualized post-storm carryover,2457.5,168.8,6.87,2126.7,2788.4,MWh/yr,HOLD_BASELINE
-Distribution Carryover,DIST_CARRYOVER_FACTOR,System distribution post-storm carryover factor (F_carry),1.9815,0.0478,2.41,1.8878,2.0751,multiplier,HOLD_BASELINE
-Substation DER Stress,SUB_RING_DER_MULT,Industrial-Ring 2028 DER severity multiplier,1.348,0.0249,1.85,1.299,1.397,multiplier,HOLD_BASELINE
-Substation DER Stress,SUB_HUB_DER_MULT,Regional-Hub 2028 DER severity multiplier,1.231,0.0229,1.86,1.187,1.276,multiplier,HOLD_BASELINE
-Substation DER Stress,SUB_SYSTEM_DER_MULT,Load-weighted 2028 substation DER severity multiplier (m_DER),1.2955,0.0171,1.32,1.2619,1.3290,multiplier,HOLD_BASELINE
-Meshed Transmission Cascade,TX110_NETWORK_MULT,110 kV equilibrium network multiplier (M_net),3.069,0.0346,1.13,3.001,3.136,multiplier,HOLD_BASELINE
-Meshed Transmission Cascade,TX110_CASCADE_BURDEN_MWH,110 kV scheduled 430.0 MW load-growth cascading burden (T_2028),717.3,10.42,1.45,696.9,737.7,MWh/yr,HOLD_BASELINE
-System Adequacy Certification,SYS_COMPOUND_EXPOSURE_2028,Projected 2028 compound grid adequacy exposure (E_2028),1841.3,57.3,3.11,1732.4,1957.0,MWh/yr,HOLD_BASELINE
+Distribution Carryover,DIST_COASTAL_CARRYOVER_MWH,Baltic Coastal 2026-2028 annualized post-storm carryover,3105.4,204.8,6.60,2704.0,3506.9,MWh/yr,HOLD_BASELINE
+Distribution Carryover,DIST_FOREST_CARRYOVER_MWH,Inland Forest 2026-2028 annualized post-storm carryover,2285.1,160.8,7.04,1970.0,2600.3,MWh/yr,HOLD_BASELINE
+Distribution Carryover,DIST_CARRYOVER_FACTOR,System distribution post-storm carryover factor (F_carry),1.8984,0.0434,2.29,1.8134,1.9835,multiplier,HOLD_BASELINE
+Substation DER Stress,SUB_RING_DER_MULT,Industrial-Ring 2028 DER severity multiplier,1.393,0.0221,1.59,1.350,1.436,multiplier,HOLD_BASELINE
+Substation DER Stress,SUB_HUB_DER_MULT,Regional-Hub 2028 DER severity multiplier,1.250,0.0195,1.56,1.212,1.288,multiplier,HOLD_BASELINE
+Substation DER Stress,SUB_SYSTEM_DER_MULT,Load-weighted 2028 substation DER severity multiplier (m_DER),1.3286,0.0150,1.13,1.2992,1.3580,multiplier,HOLD_BASELINE
+Meshed Transmission Cascade,TX110_NETWORK_MULT,110 kV equilibrium network multiplier (M_net),2.770,0.0506,1.83,2.671,2.869,multiplier,HOLD_BASELINE
+Meshed Transmission Cascade,TX110_CASCADE_BURDEN_MWH,110 kV scheduled 430.0 MW load-growth cascading burden (T_2028),711.4,14.67,2.06,682.6,740.1,MWh/yr,HOLD_BASELINE
+System Adequacy Certification,SYS_COMPOUND_EXPOSURE_2028,Projected 2028 compound grid adequacy exposure (E_2028),1794.3,58.8,3.28,1682.6,1913.4,MWh/yr,HOLD_BASELINE

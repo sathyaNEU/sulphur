@@ -12,76 +12,76 @@
     "confidence_level_pct": 95
   },
   "compound_adequacy_exposure_2028": {
-    "point_estimate_mwh_yr": 1841.3,
-    "standard_error_mwh_yr": 57.3,
-    "ci_95_lower_mwh_yr": 1732.4,
-    "ci_95_upper_mwh_yr": 1957.0,
-    "relative_se_pct": 3.11,
-    "margin_above_floor_mwh_yr": 282.4,
-    "margin_below_ceiling_mwh_yr": 293.0
+    "point_estimate_mwh_yr": 1794.3,
+    "standard_error_mwh_yr": 58.8,
+    "ci_95_lower_mwh_yr": 1682.6,
+    "ci_95_upper_mwh_yr": 1913.4,
+    "relative_se_pct": 3.28,
+    "margin_above_floor_mwh_yr": 232.6,
+    "margin_below_ceiling_mwh_yr": 336.6
   },
   "component_factors": {
-    "distribution_carryover_factor_F_carry": 1.9815,
-    "distribution_carryover_factor_se": 0.0478,
-    "substation_der_multiplier_m_DER": 1.2955,
-    "substation_der_multiplier_se": 0.0171,
-    "transmission_cascade_burden_T_2028_mwh_yr": 717.3,
-    "transmission_cascade_burden_se_mwh_yr": 10.42
+    "distribution_carryover_factor_F_carry": 1.8984,
+    "distribution_carryover_factor_se": 0.0434,
+    "substation_der_multiplier_m_DER": 1.3286,
+    "substation_der_multiplier_se": 0.015,
+    "transmission_cascade_burden_T_2028_mwh_yr": 711.4,
+    "transmission_cascade_burden_se_mwh_yr": 14.67
   },
   "component_estimates": [
     {
       "component_id": "DIST_COASTAL_CARRYOVER_MWH",
       "description": "Baltic Coastal 10 kV feeders 2026-2028 annualized post-storm carryover",
-      "estimate": 3431.3,
+      "estimate": 3105.4,
       "unit": "MWh/yr",
-      "standard_error": 231.7,
-      "ci_95_lower": 2977.2,
-      "ci_95_upper": 3885.3
+      "standard_error": 204.8,
+      "ci_95_lower": 2704.0,
+      "ci_95_upper": 3506.9
     },
     {
       "component_id": "DIST_FOREST_CARRYOVER_MWH",
       "description": "Inland Forest 10 kV feeders 2026-2028 annualized post-storm carryover",
-      "estimate": 2457.5,
+      "estimate": 2285.1,
       "unit": "MWh/yr",
-      "standard_error": 168.8,
-      "ci_95_lower": 2126.7,
-      "ci_95_upper": 2788.4
+      "standard_error": 160.8,
+      "ci_95_lower": 1970.0,
+      "ci_95_upper": 2600.3
     },
     {
       "component_id": "SUB_RING_DER_MULT",
       "description": "Industrial-Ring 110/10 kV substations 2028 DER severity multiplier",
-      "estimate": 1.348,
+      "estimate": 1.393,
       "unit": "multiplier",
-      "standard_error": 0.0249,
-      "ci_95_lower": 1.299,
-      "ci_95_upper": 1.397
+      "standard_error": 0.0221,
+      "ci_95_lower": 1.35,
+      "ci_95_upper": 1.436
     },
     {
       "component_id": "SUB_HUB_DER_MULT",
       "description": "Regional-Hub 110/10 kV substations 2028 DER severity multiplier",
-      "estimate": 1.231,
+      "estimate": 1.25,
       "unit": "multiplier",
-      "standard_error": 0.0229,
-      "ci_95_lower": 1.187,
-      "ci_95_upper": 1.276
+      "standard_error": 0.0195,
+      "ci_95_lower": 1.212,
+      "ci_95_upper": 1.288
     },
     {
       "component_id": "TX110_NETWORK_MULT",
       "description": "110 kV meshed transmission equilibrium network multiplier M_net",
-      "estimate": 3.069,
+      "estimate": 2.77,
       "unit": "multiplier",
-      "standard_error": 0.0346,
-      "ci_95_lower": 3.001,
-      "ci_95_upper": 3.136
+      "standard_error": 0.0506,
+      "ci_95_lower": 2.671,
+      "ci_95_upper": 2.869
     },
     {
       "component_id": "TX110_CASCADE_BURDEN_MWH",
       "description": "110 kV scheduled 430.0 MW load-growth cascading outage burden T_2028",
-      "estimate": 717.3,
+      "estimate": 711.4,
       "unit": "MWh/yr",
-      "standard_error": 10.42,
-      "ci_95_lower": 696.9,
-      "ci_95_upper": 737.7
+      "standard_error": 14.67,
+      "ci_95_lower": 682.6,
+      "ci_95_upper": 740.1
     }
   ]
 }

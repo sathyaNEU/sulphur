@@ -8,7 +8,7 @@
       "share": 25.0
     },
     "Step2": {
-      "title": "2028 primary-substation DER reverse-power-flow severity multipliers",
+      "title": "2028 local substation-specific DER reverse-power-flow severity multipliers",
       "hard": true,
       "share": 25.0
     },
@@ -46,22 +46,23 @@
         "R1"
       ],
       "golden": {
-        "coastal": 3431.3,
-        "forest": 2457.5
+        "coastal": 3105.4,
+        "forest": 2285.1
       },
       "bands": {
         "coastal": [
-          3220.0,
-          3680.0
+          2929.5,
+          3433.0
         ],
         "forest": [
-          2100.0,
-          2650.0
+          2040.0,
+          2487.3
         ]
       },
       "precedent": [
         "L148",
-        "L141"
+        "L141",
+        "L149"
       ],
       "passes": {
         "quick": {
@@ -69,18 +70,18 @@
           "forest": 0.0
         },
         "careful": {
-          "coastal": 1559.2,
-          "forest": 1043.0
+          "coastal": 1429.3,
+          "forest": 962.1
         },
         "thorough": {
-          "coastal": 3431.3,
-          "forest": 2457.5
+          "coastal": 3105.4,
+          "forest": 2285.1
         }
       }
     },
     {
       "id": "R3",
-      "name": "2028 primary-substation DER reverse-flow severity multipliers (S2)",
+      "name": "2028 local substation-specific DER reverse-flow severity multipliers (S2)",
       "graded_as": "Ask 2",
       "step": "Step2",
       "figure": "R3_substation_der_multipliers",
@@ -88,35 +89,36 @@
         "R1"
       ],
       "golden": {
-        "ring": 1.348,
-        "hub": 1.231
+        "ring": 1.393,
+        "hub": 1.25
       },
       "bands": {
         "ring": [
-          1.307,
-          1.397
+          1.35,
+          1.436
         ],
         "hub": [
-          1.194,
-          1.284
+          1.211,
+          1.295
         ]
       },
       "precedent": [
         "L93",
-        "L148"
+        "L148",
+        "L150"
       ],
       "passes": {
         "quick": {
-          "ring": 2.395,
-          "hub": 2.162
+          "ring": 2.634,
+          "hub": 2.362
         },
         "careful": {
-          "ring": 2.4,
-          "hub": 2.165
+          "ring": 2.64,
+          "hub": 2.367
         },
         "thorough": {
-          "ring": 1.348,
-          "hub": 1.231
+          "ring": 1.393,
+          "hub": 1.25
         }
       }
     },
@@ -130,17 +132,17 @@
         "R1"
       ],
       "golden": {
-        "m_net": 3.069,
-        "t_2028": 717.3
+        "m_net": 2.77,
+        "t_2028": 711.4
       },
       "bands": {
         "m_net": [
-          2.942,
-          3.184
+          2.684,
+          2.856
         ],
         "t_2028": [
-          693.7,
-          738.8
+          689.3,
+          733.4
         ]
       },
       "precedent": [
@@ -150,15 +152,15 @@
       "passes": {
         "quick": {
           "m_net": 1.0,
-          "t_2028": 271.7
+          "t_2028": 288.9
         },
         "careful": {
           "m_net": 1.0,
-          "t_2028": 271.7
+          "t_2028": 288.9
         },
         "thorough": {
-          "m_net": 3.069,
-          "t_2028": 717.3
+          "m_net": 2.77,
+          "t_2028": 711.4
         }
       }
     },
@@ -186,14 +188,14 @@
             "RELEASE_STANDBY"
           ],
           "grade": "missed",
-          "why": "Direct shortcuts drop 95% CI to [599.0, 646.5] MWh/yr and file RELEASE_STANDBY"
+          "why": "Direct shortcuts drop 95% CI to [699.1, 753.0] MWh/yr and file RELEASE_STANDBY"
         },
         "careful": {
           "value": [
             "RELEASE_STANDBY"
           ],
           "grade": "missed",
-          "why": "Rigorous standard routes drop 95% CI to [852.9, 936.6] MWh/yr and file RELEASE_STANDBY"
+          "why": "Rigorous standard routes drop 95% CI to [972.1, 1064.0] MWh/yr and file RELEASE_STANDBY"
         },
         "thorough": [
           "HOLD_BASELINE"
@@ -203,19 +205,19 @@
   ],
   "hints": [
     {
-      "sentence": "In the 5-year feeder panel, Within-FE OLS suffers short-panel Nickell downward bias; estimate AR(1) persistence via dynamic-panel GMM or bias-corrected LSDV",
+      "sentence": "In the 5-year feeder panel, Within-FE OLS suffers short-panel Nickell downward bias; estimate AR(1) persistence via dynamic-panel GMM, bias-corrected LSDV, or pooled weather-lag IRF",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Substation DER telemetry carries rank-2 county-demeaned interactive latent factors; fit Bai interactive fixed effects or debiased nuclear-norm regularization",
+      "sentence": "Substation DER telemetry carries rank-3 county-demeaned interactive latent factors (two shared with DER exports plus one dominant orthogonal factor); fit rank-3 Bai interactive fixed effects or debiased nuclear-norm regularization",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "110 kV bus outages cascade simultaneously through the admittance graph W; fit exact-Jacobian SAR-MLE or multi-hop GS2SLS and apply the Leontief inverse",
+      "sentence": "110 kV bus outages combine load-induced tie cascades (rho) with spatially correlated regional corridor disturbances (lambda); separate rho from lambda via joint SARAR/SAC MLE or multi-hop GS2SLS",
       "rescues": [
         "R4"
       ]
@@ -223,7 +225,7 @@
   ],
   "routes": [
     {
-      "name": "Golden (AB2 Diff-GMM + Bai Rank-2 IFE + Exact-Jacobian SAR-MLE)",
+      "name": "Golden (AB2 Diff-GMM + Bai Rank-3 IFE + Joint SARAR/SAC MLE)",
       "answer": [
         "HOLD_BASELINE"
       ],
@@ -267,31 +269,31 @@
     ],
     "golden_family": [
       {
-        "name": "AB2_BaiR2_SARMLE",
+        "name": "AB2_BaiR3_SACMLE",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "BB2_BaiR3_GS2SLS",
+        "name": "BB2_BaiR4_GS2SLS",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "Kiviet_NucDeb_SDMMLE",
+        "name": "Kiviet_NucDeb_KPGLS",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "FOD2_HuberIFE_SpGMM",
+        "name": "FOD2_HuberR3_SpGMM",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "AH_CtyR2_LeeYu",
+        "name": "AH_FWL2_LeeYu",
         "answer": [
           "HOLD_BASELINE"
         ]
@@ -306,6 +308,12 @@
       },
       {
         "name": "s1_twfe_only",
+        "answer": [
+          "RELEASE_STANDBY"
+        ]
+      },
+      {
+        "name": "s1_frz_dl_only",
         "answer": [
           "RELEASE_STANDBY"
         ]
@@ -329,13 +337,13 @@
         ]
       },
       {
-        "name": "s2_one_fact_rank1",
+        "name": "s2_one_fact_rank2",
         "answer": [
           "MANDATE_EXPANSION"
         ]
       },
       {
-        "name": "s3_one_fact_slols",
+        "name": "s3_one_fact_plainsar",
         "answer": [
           "MANDATE_EXPANSION"
         ]
@@ -405,7 +413,8 @@
         "step": "Step1",
         "precedent": [
           "L140",
-          "L141"
+          "L141",
+          "L149"
         ],
         "dropped": {
           "answer": [
@@ -418,7 +427,7 @@
         },
         "alone": {
           "answer": [
-            "RELEASE_STANDBY"
+            "AUDIT_FLOOR"
           ],
           "results_rescued": [
             "R2"
@@ -427,12 +436,13 @@
       },
       {
         "id": "S2",
-        "name": "Rank-2 county-demeaned Bai interactive fixed effects on primary-substation DER multipliers",
+        "name": "Rank-3 county-demeaned Bai interactive fixed effects on local substation-specific DER multipliers",
         "kind": "stump",
         "step": "Step2",
         "precedent": [
           "L93",
-          "L148"
+          "L148",
+          "L150"
         ],
         "dropped": {
           "answer": [
@@ -454,7 +464,7 @@
       },
       {
         "id": "S3",
-        "name": "Exact-Jacobian spatial autoregressive equilibrium multiplier and Leontief burden on 96-bus 110 kV graph",
+        "name": "Joint SARAR/SAC separation of load-cascade coupling (rho) from spatially correlated regional disturbances (lambda) on 96-bus 110 kV graph",
         "kind": "stump",
         "step": "Step3",
         "precedent": [
@@ -472,7 +482,7 @@
         },
         "alone": {
           "answer": [
-            "AUDIT_CEILING"
+            "MANDATE_EXPANSION"
           ],
           "results_rescued": [
             "R4"

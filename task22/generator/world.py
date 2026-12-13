@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Process-native world layer for task22 Architecture 14 (Baltijos Tinklo Operavimas AB, Lithuania).
+"""Process-native world layer for task22 Architecture 15 (Baltijos Tinklo Operavimas AB, Lithuania).
 
 Builds deterministic entity registries, non-sequential irregular IDs, weekly calendar-aligned splits,
 NDJSON provisional/settled inverter revisions, XML tie-line attributes, real Europe/Vilnius DST
 snapshot timestamps, and authentic non-admin Baltic energy distractors directly around
-core.simulate_world(seed=22141) with zero drift on every core array.
+core.simulate_world(seed=22151) with zero drift on every core array.
 """
 import calendar
 import datetime as dt
@@ -369,6 +369,11 @@ def build_world(seed=core.SEED_DEFAULT):
     obs_nums = _irregular_codes(rng, 2 * core.S1_N_CLASS * core.S1_T_YEARS, 200019, 979963)
     rpos = 0
     stations = ["LHMT-Klaipeda", "LHMT-Kaunas", "LHMT-Vilnius", "LHMT-Siauliai", "LHMT-Panevezys", "LHMT-Utena", "LHMT-Lazdijai"]
+    # County-year seasonal freezing-rain hours (meteorological station summary, independent of feeder-level W)
+    cty_frz_yr = {}
+    for cname, _ in COUNTIES:
+        for yr in range(2021, 2026):
+            cty_frz_yr[(cname, yr)] = float(14.0 + (26.0 if yr == 2025 else 0.0) + rng.normal(0.0, 2.8))
     for f in feeders:
         Y_arr = w["s1"][f["cls_key"]]["Y"][f["cls_idx"]]
         W_arr = w["s1"][f["cls_key"]]["W"][f["cls_idx"]]
@@ -391,7 +396,7 @@ def build_world(seed=core.SEED_DEFAULT):
                 "export_stamp": exp_d,
             })
             peak_gust = round(float(max(11.4, 21.8 + 3.4 * w_val + rng.normal(0.0, 1.9))), 1)
-            frz_hrs = round(float(max(0.0, 14.0 + (26.0 if yr == 2025 else 0.0) + 4.8 * w_val + rng.normal(0.0, 3.6))), 1)
+            frz_hrs = round(float(max(0.0, cty_frz_yr[(f["county"], yr)] + rng.normal(0.0, 3.2))), 1)
             f_weather_rows.append({
                 "obs_key": f"WX-{obs_nums[rpos]}",
                 "feeder_id": f["feeder_id"],

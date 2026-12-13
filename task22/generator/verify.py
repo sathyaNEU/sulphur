@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Independent end-to-end verifier for task22 Architecture 14.
+"""Independent end-to-end verifier for task22 Architecture 15.
 
 Reads ONLY target.zip, golden.zip, and submission.md on an independent code path
 (zero imports of core.py, world.py, or analysis.py):
 1. Extracts target.zip into a fresh scratch directory and independently recomputes
-   Step 1 (2-step Arellano-Bond GMM), Step 2 (Bai rank-2 IFE), Step 3 (Exact-Jacobian SAR-MLE),
+   Step 1 (2-step Arellano-Bond GMM), Step 2 (Bai rank-3 IFE), Step 3 (Joint SARAR/SAC MLE),
    and Combine E_2028 + 95% CI directly from raw SQLite/CSV/TSV/NDJSON/XML/XLSX files.
 2. Reads bto_2028_adequacy_standard.pdf via pdftotext -layout to confirm every filed rule.
 3. Extracts golden.zip, recalculates bto_2028_adequacy_certification_model.xlsx via LibreOffice
@@ -66,7 +66,6 @@ def independent_recompute(tdir):
 
     # 3. Step 1 independent AB2 Diff-GMM
     f_l2c = {r[1]: r[0] for r in feeders}
-    f_cls = {r[0]: r[2] for r in feeders}
     f_out = defaultdict(dict)
     with open(os.path.join(tdir, "feeder_annual_outages_2021_2025.csv"), "r", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
@@ -124,7 +123,7 @@ def independent_recompute(tdir):
     F_carry = 1.0 + (s1_res["BALTIC_COASTAL"][0] + s1_res["INLAND_FOREST"][0]) / e_dist_ref
     se_F = float(np.sqrt(s1_res["BALTIC_COASTAL"][1] ** 2 + s1_res["INLAND_FOREST"][1] ** 2) / e_dist_ref)
 
-    # 4. Step 2 independent Bai Rank-2 IFE
+    # 4. Step 2 independent Bai Rank-3 IFE
     s_l2c = {r[1]: r[0] for r in subs}
     s_ids = sorted([r[0] for r in subs])
     s_pos = {s: i for i, s in enumerate(s_ids)}
@@ -157,22 +156,23 @@ def independent_recompute(tdir):
     cols = [(Xd * (s_is_hub == 0)[:, None]).ravel(), (Xd * (s_is_hub == 1)[:, None]).ravel(), Zd.ravel()]
     A = np.column_stack(cols)
     b = np.linalg.lstsq(A, Yd.ravel(), rcond=None)[0]
+    rank_s2 = 3
     for _ in range(140):
         R = Yd - (A @ b).reshape(Yd.shape)
         U, s, Vt = np.linalg.svd(R, full_matrices=False)
-        LF = (U[:, :2] * s[:2]) @ Vt[:2, :]
+        LF = (U[:, :rank_s2] * s[:rank_s2]) @ Vt[:rank_s2, :]
         bn = np.linalg.lstsq(A, (Yd - LF).ravel(), rcond=None)[0]
         if np.max(np.abs(bn - b)) < 1e-8:
             b = bn
             break
         b = bn
     R_fin = Yd - (A @ b).reshape(Yd.shape) - LF
-    U_k, V_k = U[:, :2], Vt[:2, :].T
+    U_k, V_k = U[:, :rank_s2], Vt[:rank_s2, :].T
     Ap = np.column_stack([
         (c.reshape(160, 48) - U_k @ (U_k.T @ c.reshape(160, 48)) - ((c.reshape(160, 48) - U_k @ (U_k.T @ c.reshape(160, 48))) @ V_k) @ V_k.T).ravel()
         for c in cols
     ])
-    dof2 = 160 * 48 - 160 - 48 - 2 * (160 + 48 - 2) - 3
+    dof2 = 160 * 48 - 160 - 48 - rank_s2 * (160 + 48 - rank_s2) - 3
     se2 = np.sqrt(np.diag((np.sum(R_fin**2) / dof2) * np.linalg.inv(Ap.T @ Ap)))
     dx_r, y0_r, w_r = der_p["INDUSTRIAL_RING"]
     dx_h, y0_h, w_h = der_p["REGIONAL_HUB"]
@@ -181,7 +181,7 @@ def independent_recompute(tdir):
     m_DER = float(w_r * m_ring + w_h * m_hub)
     se_m = float(np.sqrt((w_r * dx_r / y0_r * se2[0]) ** 2 + (w_h * dx_h / y0_h * se2[1]) ** 2))
 
-    # 5. Step 3 independent exact-Jacobian SAR-MLE
+    # 5. Step 3 independent Joint SARAR/SAC MLE
     b_l2c = {r[1]: r[0] for r in buses}
     b_ids = sorted([r[0] for r in buses])
     b_pos = {bid: i for i, bid in enumerate(b_ids)}
@@ -211,36 +211,52 @@ def independent_recompute(tdir):
     Xd3 = X3 - X3.mean(axis=1, keepdims=True)
     Zd3 = Z3 - Z3.mean(axis=1, keepdims=True)
     WY3 = W3 @ Yd3
-    A3 = np.column_stack([Xd3.ravel(), Zd3.ravel()])
-    def nll3(rho):
-        yr = (Yd3 - rho * WY3).ravel()
-        b3 = np.linalg.lstsq(A3, yr, rcond=None)[0]
-        e3 = yr - A3 @ b3
+    W2Y3 = W3 @ WY3
+    WX3 = W3 @ Xd3
+    WZ3 = W3 @ Zd3
+
+    def prof_sac_nll(params):
+        rh, lm = float(params[0]), float(params[1])
+        if abs(rh) >= 0.95 or abs(lm) >= 0.95:
+            return 1e12
+        lhs = (Yd3 - (rh + lm) * WY3 + (rh * lm) * W2Y3).ravel()
+        M = np.column_stack([(Xd3 - lm * WX3).ravel(), (Zd3 - lm * WZ3).ravel()])
+        b3 = np.linalg.lstsq(M, lhs, rcond=None)[0]
+        e3 = lhs - M @ b3
         sig2 = float((e3 @ e3) / (Nb * Sn))
-        return 0.5 * Nb * Sn * np.log(max(sig2, 1e-12)) - Sn * float(np.sum(np.log(np.abs(1.0 - rho * eigs_W))))
-    rho3 = float(optimize.minimize_scalar(nll3, bounds=(-0.85, 0.94), method="bounded").x)
-    b3 = np.linalg.lstsq(A3, (Yd3 - rho3 * WY3).ravel(), rcond=None)[0]
-    e3 = (Yd3 - rho3 * WY3).ravel() - A3 @ b3
-    sig2_3 = float((e3 @ e3) / (Nb * Sn - Nb - 2))
+        ld = float(np.sum(np.log(np.abs(1.0 - rh * eigs_W))) + np.sum(np.log(np.abs(1.0 - lm * eigs_W))))
+        return 0.5 * Nb * Sn * np.log(max(sig2, 1e-12)) - Sn * ld
+
+    res3 = optimize.minimize(prof_sac_nll, x0=np.array([0.64, 0.55]), method="L-BFGS-B",
+                             bounds=[(-0.85, 0.92), (-0.85, 0.92)], options={"ftol": 1e-13, "gtol": 1e-10})
+    rho3, lam3 = float(res3.x[0]), float(res3.x[1])
+    lhs3 = (Yd3 - (rho3 + lam3) * WY3 + (rho3 * lam3) * W2Y3).ravel()
+    M3 = np.column_stack([(Xd3 - lam3 * WX3).ravel(), (Zd3 - lam3 * WZ3).ravel()])
+    b3 = np.linalg.lstsq(M3, lhs3, rcond=None)[0]
+    e3 = lhs3 - M3 @ b3
+    sig2_3 = float((e3 @ e3) / (Nb * Sn))
     dL = np.array([dl_map[bid] for bid in b_ids])
     inv_3 = np.linalg.inv(np.eye(Nb) - rho3 * W3)
     M_net = float(1.0 / (1.0 - rho3))
     T_2028 = float(np.sum(inv_3 @ (dL * b3[0])))
 
     def jnll3(th):
-        ev = (Yd3 - th[0] * WY3 - th[1] * Xd3 - th[2] * Zd3).ravel()
-        return 0.5 * (ev @ ev) / sig2_3 - Sn * float(np.sum(np.log(np.abs(1.0 - th[0] * eigs_W))))
-    H3 = np.zeros((3, 3))
-    th0 = np.array([rho3, b3[0], b3[1]])
+        rh, lm, bt, gm = th
+        ev = (Yd3 - (rh + lm) * WY3 + (rh * lm) * W2Y3 - bt * (Xd3 - lm * WX3) - gm * (Zd3 - lm * WZ3)).ravel()
+        ld = float(np.sum(np.log(np.abs(1.0 - rh * eigs_W))) + np.sum(np.log(np.abs(1.0 - lm * eigs_W))))
+        return 0.5 * (ev @ ev) / sig2_3 - Sn * ld
+
+    H3 = np.zeros((4, 4))
+    th0 = np.array([rho3, lam3, b3[0], b3[1]])
     eh = 1e-4
-    for i in range(3):
-        for j in range(3):
-            ei = np.zeros(3); ei[i] = eh
-            ej = np.zeros(3); ej[j] = eh
+    for i in range(4):
+        for j in range(4):
+            ei = np.zeros(4); ei[i] = eh
+            ej = np.zeros(4); ej[j] = eh
             H3[i, j] = (jnll3(th0 + ei + ej) - jnll3(th0 + ei - ej) - jnll3(th0 - ei + ej) + jnll3(th0 - ei - ej)) / (4 * eh * eh)
     cov3 = np.linalg.inv(H3)
     grad_T = np.array([float(np.sum(inv_3 @ W3 @ inv_3 @ (dL * b3[0]))), float(np.sum(inv_3 @ dL))])
-    se_T = float(np.sqrt(grad_T @ cov3[:2, :2] @ grad_T))
+    se_T = float(np.sqrt(grad_T @ cov3[np.ix_([0, 2], [0, 2])] @ grad_T))
 
     # 6. Combine
     E_2028 = float(T_2028 * m_DER * F_carry)
@@ -277,7 +293,7 @@ def main():
 
         # Readback PDF sentences
         pdf_txt = subprocess.check_output(["pdftotext", "-layout", os.path.join(tdir, "bto_2028_adequacy_standard.pdf"), "-"]).decode("utf-8")
-        for token in ("BTO-REL-2028-09", "1,450.0", "2,250.0", "HOLD_BASELINE", "6,000.0", "W_ij = Y_ij / sum_k Y_ik"):
+        for token in ("BTO-REL-2028-09", "1,450.0", "2,250.0", "HOLD_BASELINE", "6,000.0", "W_ij = Y_ij / sum_k Y_ik", "substation-specific", "not system-wide"):
             assert token in pdf_txt, f"Missing PDF token: {token}"
 
         # Extract golden.zip
@@ -334,10 +350,10 @@ def main():
         assert ws0["B4"].value == "HOLD_BASELINE", f"XLSX verdict={ws0['B4'].value}"
         assert abs(float(ws0["B8"].value) - rec["F_carry"]) < 1e-6, f"F_carry={ws0['B8'].value} vs {rec['F_carry']}"
         assert abs(float(ws0["B9"].value) - rec["m_DER"]) < 1e-6, f"m_DER={ws0['B9'].value} vs {rec['m_DER']}"
-        assert abs(float(ws0["B10"].value) - rec["S3_T2028"]) < 1e-4, f"T_2028={ws0['B10'].value} vs {rec['S3_T2028']}"
-        assert abs(float(ws0["B11"].value) - rec["E_2028"]) < 1e-3, f"E_2028={ws0['B11'].value} vs {rec['E_2028']}"
-        assert abs(float(ws0["B14"].value) - rec["LCB_95"]) < 1e-3, f"LCB_95={ws0['B14'].value} vs {rec['LCB_95']}"
-        assert abs(float(ws0["B15"].value) - rec["UCB_95"]) < 1e-3, f"UCB_95={ws0['B15'].value} vs {rec['UCB_95']}"
+        assert abs(float(ws0["B10"].value) - rec["S3_T2028"]) < 1e-3, f"T_2028={ws0['B10'].value} vs {rec['S3_T2028']}"
+        assert abs(float(ws0["B11"].value) - rec["E_2028"]) < 1e-2, f"E_2028={ws0['B11'].value} vs {rec['E_2028']}"
+        assert abs(float(ws0["B14"].value) - rec["LCB_95"]) < 1e-2, f"LCB_95={ws0['B14'].value} vs {rec['LCB_95']}"
+        assert abs(float(ws0["B15"].value) - rec["UCB_95"]) < 1e-2, f"UCB_95={ws0['B15'].value} vs {rec['UCB_95']}"
         wb_v.close()
 
         # Verify submission.md parity

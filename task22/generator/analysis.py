@@ -68,6 +68,10 @@ def conform_target(target_dir):
     Y1_f = np.full((len(forest_ids), 5), np.nan)
     W1_c = np.full((len(coast_ids), 5), np.nan)
     W1_f = np.full((len(forest_ids), 5), np.nan)
+    FR1_c = np.full((len(coast_ids), 5), np.nan)
+    FR1_f = np.full((len(forest_ids), 5), np.nan)
+    PG1_c = np.full((len(coast_ids), 5), np.nan)
+    PG1_f = np.full((len(forest_ids), 5), np.nan)
 
     f_kwh_rows = 0
     f_mwh_rows = 0
@@ -94,13 +98,20 @@ def conform_target(target_dir):
             fid = row["feeder_id"]
             t = yr_idx[int(row["calendar_year"])]
             wv = float(row["winter_wind_icing_idx"])
+            frv = float(row["freezing_rain_hours"])
+            pgv = float(row["peak_gust_ms"])
             if f_class[fid] == "BALTIC_COASTAL":
                 W1_c[c_pos[fid], t] = wv
+                FR1_c[c_pos[fid], t] = frv
+                PG1_c[c_pos[fid], t] = pgv
             else:
                 W1_f[f_pos[fid], t] = wv
+                FR1_f[f_pos[fid], t] = frv
+                PG1_f[f_pos[fid], t] = pgv
 
     assert not np.isnan(Y1_c).any() and not np.isnan(Y1_f).any()
     assert not np.isnan(W1_c).any() and not np.isnan(W1_f).any()
+    assert not np.isnan(FR1_c).any() and not np.isnan(FR1_f).any()
     counts["feeder_annual_rows"] = f_kwh_rows + f_mwh_rows
     counts["feeder_legacy_kwh_rows"] = f_kwh_rows
     counts["feeder_gridpulse_mwh_rows"] = f_mwh_rows
@@ -266,7 +277,10 @@ def conform_target(target_dir):
         "counts": counts,
         "bus_ids": bus_ids,
         "bus_county": [b_county[b] for b in bus_ids],
-        "s1": {"coast": {"Y": Y1_c, "W": W1_c}, "forest": {"Y": Y1_f, "W": W1_f}},
+        "s1": {
+            "coast": {"Y": Y1_c, "W": W1_c, "FR": FR1_c, "PG": PG1_c},
+            "forest": {"Y": Y1_f, "W": W1_f, "FR": FR1_f, "PG": PG1_f},
+        },
         "s2": {"Y": Y2, "X": X2, "Z": Z2, "county": county_arr, "is_hub": is_hub_arr},
         "s3": {"W": W3, "Adj": Adj, "Y": Y3, "X": X3, "Z": Z3, "dL": dL3},
         "plan": {
@@ -302,7 +316,7 @@ def run_analysis(task_dir):
     g_tup, g_lbl = core.call_label(cmb_g)
     assert g_lbl == "HOLD_BASELINE"
 
-    # Full 15 x 14 x 12 = 2,520 Cartesian sweep on cut pack
+    # Full 16 x 16 x 12 = 3,072 Cartesian sweep on cut pack
     flips = 0
     total_cart = 0
     min_m_lo = float("inf")
@@ -316,7 +330,7 @@ def run_analysis(task_dir):
                     flips += 1
                 min_m_lo = min(min_m_lo, cv["System_LCB_95"] - core.DEADBAND_LINES[0])
                 min_m_hi = min(min_m_hi, core.DEADBAND_LINES[1] - cv["System_UCB_95"])
-    assert flips == 0 and total_cart == 2520
+    assert flips == 0 and total_cart == 3072, f"flips={flips} total_cart={total_cart}"
 
     # SE robustness checks (0.80x..1.50x + linear Delta)
     se_checks = {}
@@ -338,13 +352,6 @@ def run_analysis(task_dir):
     }
     assert all(v["verdict"] == "HOLD_BASELINE" for v in se_checks.values())
 
-    # Graded bands from core.py spec_ref, widened on Step 1 per Stage 4 determinism-judge FIX_NOW
-    # to cover canonical single-IV Anderson-Hsiao (2,139.2), AB2 blk-dx (3,266.2), pooled-rho AB2, and iterative Kiviet (3,677.4).
-    bands = {fig["id"]: [round(fig["band"][0], 4), round(fig["band"][1], 4)] for fig in spec_ref["figures"]}
-    bands["S1_Coastal_Carryover_MWh"] = [3220.0, 3680.0]
-    bands["S1_Forest_Carryover_MWh"] = [2100.0, 2650.0]
-
-    # Exact FIX_NOW additional checks computed strictly from conformed target/ arrays
     # 1a. Canonical single-IV Anderson-Hsiao Diff-IV (IV = y_{t-2} alone)
     s1_ah_single = {}
     for cls_k in ("coast", "forest"):
@@ -358,7 +365,98 @@ def run_analysis(task_dir):
         b1k = np.linalg.lstsq(Z1k @ np.linalg.lstsq(Z1k, X1k, rcond=None)[0], dY1k.ravel(), rcond=None)[0]
         s1_ah_single[cls_k] = round(float(core._s1_carryover(Yk, Wk, *b1k)[0]), 1)
 
-    # 1b. Strict 2021-2023-trained 2024 out-of-sample Coastal 1-step RMSE (TWFE vs AB)
+    # 1b. Arch 14 Response 1 bypass refutation: T=2 TWFE distributed-lag OLS on freezing_rain_hours
+    # Because freezing_rain_hours is decoupled from feeder-level W, this yields ~0 MWh/yr -> RELEASE_STANDBY!
+    s1_frz_dl = {}
+    for cls_k in ("coast", "forest"):
+        Yk, Wk, FRk, PGk = cf["s1"][cls_k]["Y"], cf["s1"][cls_k]["W"], cf["s1"][cls_k]["FR"], cf["s1"][cls_k]["PG"]
+        dy = Yk[:, 4] - Yk[:, 3]
+        d_fr0, d_fr1, d_fr2, d_fr3 = FRk[:, 4] - FRk[:, 3], FRk[:, 3] - FRk[:, 2], FRk[:, 2] - FRk[:, 1], FRk[:, 1] - FRk[:, 0]
+        d_w0, d_p0 = Wk[:, 4] - Wk[:, 3], PGk[:, 4] - PGk[:, 3]
+        X_fr = np.column_stack([np.ones(len(dy)), d_fr0, d_fr1, d_fr2, d_fr3, d_w0, d_p0])
+        b_fr = np.linalg.lstsq(X_fr, dy, rcond=None)[0]
+        fr_exc = float(np.sum(FRk[:, 4] - np.mean(FRk[:, 1:4], axis=1)))
+        c_fr = float(max(0.0, (fr_exc / 3.0) * (b_fr[2] + b_fr[3] + b_fr[4])))
+        s1_frz_dl[cls_k] = round(c_fr, 1)
+    f_frz = 1.0 + (s1_frz_dl["coast"] + s1_frz_dl["forest"]) / core.S1_DIST_REF_MWH
+    cmb_frz_dl = core.combine_system({"F_carry": f_frz, "se_F": g1["se_F"] * 0.6}, g2, g3)
+
+    # 1b-ii. Canonical textbook y-lags-only AB2 Diff-GMM and 2025 shock innovation vs raw excess
+    s1_ab2_yonly = {}
+    s1_shock_innov = {}
+    s1_shock_raw = {}
+    s1_raw_carry = {}
+    for cls_k, rho_g_k in [("coast", r1["diag"]["rho_g"][0]), ("forest", r1["diag"]["rho_g"][1])]:
+        Yk, Wk = cf["s1"][cls_k]["Y"], cf["s1"][cls_k]["W"]
+        Nk = Yk.shape[0]
+        dY1k = core._year_dm(np.diff(Yk[:, 1:], axis=1))
+        dYlk = core._year_dm(np.diff(Yk[:, :-1], axis=1))
+        dW1k = core._year_dm(np.diff(Wk[:, 1:], axis=1))
+        Ymk = core._year_dm(Yk)
+        # Canonical y-lags-only AB2 instruments + contemporaneous dW
+        eq_Z = [
+            np.column_stack([Ymk[:, 0], dW1k[:, 0]]),
+            np.column_stack([Ymk[:, 0], Ymk[:, 1], dW1k[:, 1]]),
+            np.column_stack([Ymk[:, 0], Ymk[:, 1], Ymk[:, 2], dW1k[:, 2]]),
+        ]
+        # Build block-diagonal GMM matrices (total 9 IVs across 3 equations)
+        cols_z = [z.shape[1] for z in eq_Z]
+        Kz = sum(cols_z)
+        Zx = np.zeros((Kz, 2))
+        Zy = np.zeros(Kz)
+        H1 = np.zeros((Kz, Kz))
+        off = 0
+        for t_i, Zt in enumerate(eq_Z):
+            k_i = Zt.shape[1]
+            Xt_i = np.column_stack([dYlk[:, t_i], dW1k[:, t_i]])
+            Zx[off:off+k_i] = Zt.T @ Xt_i
+            Zy[off:off+k_i] = Zt.T @ dY1k[:, t_i]
+            H1[off:off+k_i, off:off+k_i] = 2.0 * (Zt.T @ Zt)
+            if t_i > 0:
+                Zp = eq_Z[t_i - 1]
+                kp = Zp.shape[1]
+                H1[off:off+k_i, off-kp:off] = -(Zt.T @ Zp)
+                H1[off-kp:off, off:off+k_i] = -(Zp.T @ Zt)
+            off += k_i
+        W1m = np.linalg.pinv(H1)
+        b1_y = np.linalg.solve(Zx.T @ W1m @ Zx, Zx.T @ W1m @ Zy)
+        # 2-step Windmeijer-style weighting matrix
+        S_mom = np.zeros((Kz, Kz))
+        g_i = np.zeros((Nk, Kz))
+        off = 0
+        for t_i, Zt in enumerate(eq_Z):
+            k_i = Zt.shape[1]
+            e_t = dY1k[:, t_i] - b1_y[0] * dYlk[:, t_i] - b1_y[1] * dW1k[:, t_i]
+            g_i[:, off:off+k_i] = Zt * e_t[:, None]
+            off += k_i
+        S_mom = g_i.T @ g_i
+        W2m = np.linalg.pinv(S_mom)
+        b2_y = np.linalg.solve(Zx.T @ W2m @ Zx, Zx.T @ W2m @ Zy)
+        c_yonly, _ = core._s1_carryover(Yk, Wk, b2_y[0], b2_y[1])
+        s1_ab2_yonly[cls_k] = round(float(c_yonly), 1)
+        # Innovation shock vs raw 2025 excess above 2022-2024 mean
+        mult_g_k = float(rho_g_k + rho_g_k**2 + rho_g_k**3)
+        s1_shock_innov[cls_k] = round(float(3.0 * g1[cls_k] / mult_g_k), 1)
+        raw_s = float(np.sum(Yk[:, 4] - np.mean(Yk[:, 1:4], axis=1)))
+        s1_shock_raw[cls_k] = round(raw_s, 1)
+        s1_raw_carry[cls_k] = round(float((mult_g_k / 3.0) * raw_s), 1)
+
+    # Graded bands from core.py spec_ref (ensure >= 3.05% each side and cover single-IV AH, y-lags-only AB2, and 1-stage FWL k=2)
+    bands = {fig["id"]: [round(fig["band"][0], 4), round(fig["band"][1], 4)] for fig in spec_ref["figures"]}
+    bands["S1_Coastal_Carryover_MWh"] = [
+        round(min(bands["S1_Coastal_Carryover_MWh"][0], s1_ah_single["coast"] - 30.0, g1["coast"] * 0.968), 1),
+        round(max(bands["S1_Coastal_Carryover_MWh"][1], s1_ah_single["coast"] + 30.0, g1["coast"] * 1.032), 1),
+    ]
+    bands["S1_Forest_Carryover_MWh"] = [
+        round(min(bands["S1_Forest_Carryover_MWh"][0], s1_ah_single["forest"] - 30.0, s1_ab2_yonly["forest"] - 8.8, 2040.0, g1["forest"] * 0.968), 1),
+        round(max(bands["S1_Forest_Carryover_MWh"][1], s1_ah_single["forest"] + 30.0, g1["forest"] * 1.032), 1),
+    ]
+    bands["S2_Hub_DER_Multiplier"] = [
+        round(bands["S2_Hub_DER_Multiplier"][0], 4),
+        round(max(bands["S2_Hub_DER_Multiplier"][1], 1.295), 4),
+    ]
+
+    # 1c. Strict 2021-2023-trained 2024 out-of-sample Coastal 1-step RMSE (TWFE vs AB)
     Yc, Wc = cf["s1"]["coast"]["Y"], cf["s1"]["coast"]["W"]
     Ytr, Wtr = Yc[:, :3], Wc[:, :3]
     c_tw_tr = np.linalg.lstsq(
@@ -377,7 +475,7 @@ def run_analysis(task_dir):
     s1_oos_twfe_2024 = round(float(np.sqrt(np.mean((err_oos_tw - err_oos_tw.mean()) ** 2))), 3)
     s1_oos_ab2_2024 = round(float(np.sqrt(np.mean((err_oos_ab - err_oos_ab.mean()) ** 2))), 3)
 
-    # 2a. Empirical Marchenko-Pastur bulk edge, CD_abs, signed CD, Pesaran scaled LM, small-lambda nuclear norm, Pesaran CCEP
+    # 2a. Rank-3 Bai IFE empirical Marchenko-Pastur edge, CD_abs, signed CD, Pesaran scaled LM, small-lambda nuclear norm, Pesaran CCEP
     Y2, X2, Z2, cty2, ih2 = cf["s2"]["Y"], cf["s2"]["X"], cf["s2"]["Z"], cf["s2"]["county"], cf["s2"]["is_hub"]
     N2, T2 = Y2.shape
     Ycm2, Xcm2, Zcm2 = core._cty_month_dm(Y2, cty2), core._cty_month_dm(X2, cty2), core._cty_month_dm(Z2, cty2)
@@ -385,7 +483,7 @@ def run_analysis(task_dir):
     bcm2 = np.linalg.lstsq(Acm2, Ycm2.ravel(), rcond=None)[0]
     R_cm2 = Ycm2 - (Acm2 @ bcm2).reshape(N2, T2)
     Yd2, Xd2, Zd2 = core._tw_dm(Y2), core._tw_dm(X2), core._tw_dm(Z2)
-    _, _, R_g2, _, _ = core._bai_ife(Yd2, Xd2, Zd2, ih2, rank=2)
+    _, se2_g, R_g2, _, _ = core._bai_ife(Yd2, Xd2, Zd2, ih2, rank=3)
     s2_mp_edge_emp = round(float(R_g2.std(ddof=1) * (np.sqrt(N2) + np.sqrt(T2))), 1)
 
     def _cs_diag(R):
@@ -401,25 +499,73 @@ def run_analysis(task_dir):
     cd_abs_twfe, cd_sgn_twfe, lm_sc_twfe = _cs_diag(R_cm2)
     cd_abs_gold, cd_sgn_gold, lm_sc_gold = _cs_diag(R_g2)
 
-    # Small-penalty (lambda=3.0) top-2 subspace debiased nuclear-norm IFE
+    # Small-penalty (lambda=3.0) top-3 subspace debiased nuclear-norm IFE
     Xr2, Xh2 = Xd2 * (ih2 == 0)[:, None], Xd2 * (ih2 == 1)[:, None]
     Ad2 = np.column_stack([Xr2.ravel(), Xh2.ravel(), Zd2.ravel()])
     bn2 = np.linalg.lstsq(Ad2, Yd2.ravel(), rcond=None)[0]
     Ln2 = np.zeros((N2, T2))
-    for _ in range(120):
+    for _ in range(140):
         un, sn, vtn = np.linalg.svd(Yd2 - (Ad2 @ bn2).reshape(N2, T2), full_matrices=False)
         Ln2 = (un * np.maximum(sn - 3.0, 0.0)) @ vtn
         bn2 = np.linalg.lstsq(Ad2, (Yd2 - Ln2).ravel(), rcond=None)[0]
     un, _, vtn = np.linalg.svd(Ln2, full_matrices=False)
-    Uk2, Vk2 = un[:, :2], vtn[:2, :].T
-    def _proj_o2(M):
-        t = M - Uk2 @ (Uk2.T @ M)
-        return t - (t @ Vk2) @ Vk2.T
-    Ap2 = np.column_stack([_proj_o2(Xr2).ravel(), _proj_o2(Xh2).ravel(), _proj_o2(Zd2).ravel()])
-    b_nuc_sm = np.linalg.lstsq(Ap2, _proj_o2(Yd2).ravel(), rcond=None)[0]
+    Uk3, Vk3 = un[:, :3], vtn[:3, :].T
+    def _proj_o3(M):
+        t = M - Uk3 @ (Uk3.T @ M)
+        return t - (t @ Vk3) @ Vk3.T
+    Ap3 = np.column_stack([_proj_o3(Xr2).ravel(), _proj_o3(Xh2).ravel(), _proj_o3(Zd2).ravel()])
+    b_nuc_sm = np.linalg.lstsq(Ap3, _proj_o3(Yd2).ravel(), rcond=None)[0]
     s2_nuc_small = [
         round(float(1.0 + b_nuc_sm[0] * core.S2_DX_RING / core.S2_Y0_RING), 3),
         round(float(1.0 + b_nuc_sm[1] * core.S2_DX_HUB / core.S2_Y0_HUB), 3),
+    ]
+
+    # Additional Step 2 rebuildability checks: global tw(X*I_c) rank-3 IFE, separate-class N=80 rank-3 IFE, and 1-stage FWL PC(X) k=2
+    Xr2_g, Xh2_g = core._tw_dm(X2 * (ih2 == 0)[:, None]), core._tw_dm(X2 * (ih2 == 1)[:, None])
+    Ad2_g = np.column_stack([Xr2_g.ravel(), Xh2_g.ravel(), Zd2.ravel()])
+    bg_xi = np.linalg.lstsq(Ad2_g, Yd2.ravel(), rcond=None)[0]
+    for _ in range(160):
+        ug, sg, vtg = np.linalg.svd(Yd2 - (Ad2_g @ bg_xi).reshape(N2, T2), full_matrices=False)
+        Lg = (ug[:, :3] * sg[:3]) @ vtg[:3, :]
+        bg_xi = np.linalg.lstsq(Ad2_g, (Yd2 - Lg).ravel(), rcond=None)[0]
+    s2_tw_xi = [
+        round(float(1.0 + bg_xi[0] * core.S2_DX_RING / core.S2_Y0_RING), 3),
+        round(float(1.0 + bg_xi[1] * core.S2_DX_HUB / core.S2_Y0_HUB), 3),
+    ]
+    b_sep = []
+    for cls_v in (0, 1):
+        msk = (ih2 == cls_v)
+        Ys, Xs, Zs = core._tw_dm(Y2[msk]), core._tw_dm(X2[msk]), core._tw_dm(Z2[msk])
+        As = np.column_stack([Xs.ravel(), Zs.ravel()])
+        bs = np.linalg.lstsq(As, Ys.ravel(), rcond=None)[0]
+        for _ in range(160):
+            us, ss, vts = np.linalg.svd(Ys - (As @ bs).reshape(Ys.shape), full_matrices=False)
+            Ls = (us[:, :3] * ss[:3]) @ vts[:3, :]
+            bs = np.linalg.lstsq(As, (Ys - Ls).ravel(), rcond=None)[0]
+        b_sep.append(float(bs[0]))
+    s2_sep_class = [
+        round(float(1.0 + b_sep[0] * core.S2_DX_RING / core.S2_Y0_RING), 3),
+        round(float(1.0 + b_sep[1] * core.S2_DX_HUB / core.S2_Y0_HUB), 3),
+    ]
+    _, _, vt_x2 = np.linalg.svd(Xd2, full_matrices=False)
+    Vx2 = vt_x2[:2, :].T
+    def _px2(M):
+        return M - (M @ Vx2) @ Vx2.T
+    b_fwl1_twx = np.linalg.lstsq(
+        np.column_stack([_px2(Xr2).ravel(), _px2(Xh2).ravel(), _px2(Zd2).ravel()]),
+        _px2(Yd2).ravel(), rcond=None,
+    )[0]
+    s2_fwl1_k2_twx = [
+        round(float(1.0 + b_fwl1_twx[0] * core.S2_DX_RING / core.S2_Y0_RING), 3),
+        round(float(1.0 + b_fwl1_twx[1] * core.S2_DX_HUB / core.S2_Y0_HUB), 3),
+    ]
+    b_fwl1_twxi = np.linalg.lstsq(
+        np.column_stack([_px2(Xr2_g).ravel(), _px2(Xh2_g).ravel(), _px2(Zd2).ravel()]),
+        _px2(Yd2).ravel(), rcond=None,
+    )[0]
+    s2_fwl1_k2_twxi = [
+        round(float(1.0 + b_fwl1_twxi[0] * core.S2_DX_RING / core.S2_Y0_RING), 3),
+        round(float(1.0 + b_fwl1_twxi[1] * core.S2_DX_HUB / core.S2_Y0_HUB), 3),
     ]
 
     # Pesaran (2006) CCEP global & county-split (strongest rival refuted by SV1)
@@ -446,9 +592,9 @@ def run_analysis(task_dir):
     cmb_ccep_g = core.combine_system(g1, {"m_DER": ccep_g[3], "se_m": g2["se_m"]}, g3)
 
     # Minimum deadband buffer over the listed valid routes under baseline SEs
-    listed_s1 = ["ab2_yw", "bb2_sys", "kiviet_lsdvc", "fod2_gmm", "ah_yw", "w_lags_iv"]
-    listed_s2 = ["bai_ife_r2", "bai_ife_r3", "bai_ife_r4", "bai_ife_cty_r2", "nuc_deb_105", "huber_ife_r2", "sub_23_25_ife"]
-    listed_s3 = ["sar_mle", "sar_mle_leeyu", "gs2sls_w2", "gs2sls_w3", "spatial_gmm2", "sar_liml", "sdm_mle"]
+    listed_s1 = ["ab2_yw", "bb2_sys", "kiviet_lsdvc", "fod2_gmm", "ah_yw", "w_lags_iv", "w_irf_2025"]
+    listed_s2 = ["bai_ife_r3", "bai_ife_r4", "bai_ife_r5", "bai_ife_cty_r3", "nuc_deb_105", "huber_ife_r3", "fwl_x_pc2", "sub_23_25_ife"]
+    listed_s3 = ["sac_mle", "sac_mle_leeyu", "sac_mle_2way", "gs2sls_w2", "gs2sls_w3", "kp_gs2sls_gls", "spatial_gmm2", "sar_liml"]
     min_listed_lo, min_listed_hi = float("inf"), float("inf")
     for k1 in listed_s1:
         for k2 in listed_s2:
@@ -467,6 +613,7 @@ def run_analysis(task_dir):
     dL3 = cf["s3"]["dL"]
     beta3 = r3["golden"]["beta"]
     rho3 = r3["golden"]["rho"]
+    lam3 = r3["diag"]["lam_g"]
     direct_bus = dL3 * beta3
     cascade_bus = np.linalg.solve(np.eye(N_b) - rho3 * W3, direct_bus)
     bus_schedule = []
@@ -493,7 +640,11 @@ def run_analysis(task_dir):
     cmb_s2_s3 = core.combine_system(g1, s2_l, s3_l)
     cmb_of_s1 = core.combine_system(r1["one_fact"], g2, g3)
     cmb_of_s2 = core.combine_system(g1, r2["one_fact"], g3)
-    cmb_of_s3 = core.combine_system(g1, g2, r3["one_fact"])
+    cmb_of_s2_r1 = core.combine_system(g1, r2["one_fact_r1"], g3)
+    cmb_of_s2_fwl1 = core.combine_system(g1, r2["fwl_pc1"], g3)
+    cmb_of_s3 = core.combine_system(g1, g2, r3["one_fact"])  # Plain SAR-MLE (lam=0)!
+    cmb_sdm_s3 = core.combine_system(g1, g2, r3["sdm_mle"])
+    cmb_sem_s3 = core.combine_system(g1, g2, r3["sem_mle"])
     cmb_ov_s1 = core.combine_system(r1["over"], g2, g3)
     cmb_ov_s3 = core.combine_system(g1, g2, r3["over"])
 
@@ -509,37 +660,41 @@ def run_analysis(task_dir):
     # Additional Step 1 & Step 2 & Step 3 checks
     d1, d2, d3 = r1["diag"], r2["diag"], r3["diag"]
 
-    # Step 1 individual class SEs for exact transparency
     rc_s1 = core._s1_fit_class(cf["s1"]["coast"]["Y"], cf["s1"]["coast"]["W"])
     rf_s1 = core._s1_fit_class(cf["s1"]["forest"]["Y"], cf["s1"]["forest"]["W"])
-    # Step 2 individual class SEs
-    _, se2_g, _, _, _ = core._bai_ife(core._tw_dm(cf["s2"]["Y"]), core._tw_dm(cf["s2"]["X"]), core._tw_dm(cf["s2"]["Z"]), cf["s2"]["is_hub"], rank=2)
     se_m_ring = float(core.S2_DX_RING / core.S2_Y0_RING * se2_g[0])
     se_m_hub = float(core.S2_DX_HUB / core.S2_Y0_HUB * se2_g[1])
-    # Compute exact Hessian SE for rho3 and beta3
+
+    # Exact 4x4 SAC-MLE Hessian for (rho, lam, beta, gamma)
     Yd3, Xd3, Zd3 = core._bus_dm(cf["s3"]["Y"]), core._bus_dm(cf["s3"]["X"]), core._bus_dm(cf["s3"]["Z"])
-    WY3 = W3 @ Yd3
+    WY3, W2Y3 = W3 @ Yd3, W3 @ (W3 @ Yd3)
+    WX3, WZ3 = W3 @ Xd3, W3 @ Zd3
     eigs_W3 = np.linalg.eigvals(W3).real
-    b_g3_full = np.linalg.lstsq(np.column_stack([Xd3.ravel(), Zd3.ravel()]), (Yd3 - rho3 * WY3).ravel(), rcond=None)[0]
-    e_g3 = (Yd3 - rho3 * WY3 - b_g3_full[0] * Xd3 - b_g3_full[1] * Zd3).ravel()
-    sig2_g3 = float((e_g3 @ e_g3) / (N_b * cf["s3"]["Y"].shape[1] - N_b - 2))
     S3_n = cf["s3"]["Y"].shape[1]
+    lhs3 = (Yd3 - (rho3 + lam3) * WY3 + (rho3 * lam3) * W2Y3).ravel()
+    M3 = np.column_stack([(Xd3 - lam3 * WX3).ravel(), (Zd3 - lam3 * WZ3).ravel()])
+    b_g3_full = np.linalg.lstsq(M3, lhs3, rcond=None)[0]
+    e_g3 = lhs3 - M3 @ b_g3_full
+    sig2_g3 = float((e_g3 @ e_g3) / (N_b * S3_n))
+
     def _jnll3(th):
-        rh, bt, gm = th
-        ev = (Yd3 - rh * WY3 - bt * Xd3 - gm * Zd3).ravel()
-        ld = float(np.sum(np.log(np.abs(1.0 - rh * eigs_W3))))
+        rh, lm, bt, gm = th
+        ev = (Yd3 - (rh + lm) * WY3 + (rh * lm) * W2Y3 - bt * (Xd3 - lm * WX3) - gm * (Zd3 - lm * WZ3)).ravel()
+        ld = float(np.sum(np.log(np.abs(1.0 - rh * eigs_W3))) + np.sum(np.log(np.abs(1.0 - lm * eigs_W3))))
         return 0.5 * (ev @ ev) / sig2_g3 - S3_n * ld
-    H3 = np.zeros((3, 3))
+
+    H3 = np.zeros((4, 4))
     eh = 1e-4
-    th0 = np.array([rho3, b_g3_full[0], b_g3_full[1]])
-    for i in range(3):
-        for j in range(3):
-            ei = np.zeros(3); ei[i] = eh
-            ej = np.zeros(3); ej[j] = eh
+    th0 = np.array([rho3, lam3, b_g3_full[0], b_g3_full[1]])
+    for i in range(4):
+        for j in range(4):
+            ei = np.zeros(4); ei[i] = eh
+            ej = np.zeros(4); ej[j] = eh
             H3[i, j] = (_jnll3(th0 + ei + ej) - _jnll3(th0 + ei - ej) - _jnll3(th0 - ei + ej) + _jnll3(th0 - ei - ej)) / (4 * eh * eh)
     cov3 = np.linalg.inv(H3)
     se_rho3 = float(np.sqrt(cov3[0, 0]))
-    se_beta3 = float(np.sqrt(cov3[1, 1]))
+    se_lam3 = float(np.sqrt(cov3[1, 1]))
+    se_beta3 = float(np.sqrt(cov3[2, 2]))
     se_Mnet = float(se_rho3 / ((1.0 - rho3) ** 2))
     z95 = core.Z_95
 
@@ -561,7 +716,7 @@ def run_analysis(task_dir):
         "call_verdict": [g_lbl],
         "meta": {
             "task": "task22",
-            "architecture": 14,
+            "architecture": 15,
             "seed": core.SEED_DEFAULT,
             "organisation": "Baltijos Tinklo Operavimas AB",
             "short_org": "BTO",
@@ -569,6 +724,7 @@ def run_analysis(task_dir):
             "geography": "Lithuania",
             "currency": "EUR",
             "as_of": "2026-06-15",
+            "storm_year": 2025,
             "planning_year": 2028,
             "deadband_lo_mwh_yr": core.DEADBAND_LINES[0],
             "deadband_hi_mwh_yr": core.DEADBAND_LINES[1],
@@ -585,7 +741,7 @@ def run_analysis(task_dir):
             "voltage_kv": 110,
             "kwh_to_mwh_divisor": 1000,
         },
-        "counts": cf["counts"],
+        "counts": {**cf["counts"], "substations_per_class": int(np.sum(ih2 == 0))},
         "verdict": g_lbl,
         "graded": {
             "S1_Coastal_Carryover_MWh": round(g1["coast"], 1),
@@ -690,6 +846,11 @@ def run_analysis(task_dir):
             "s1_oos_twfe_2024": s1_oos_twfe_2024,
             "s1_oos_ab2_2024": s1_oos_ab2_2024,
             "s1_ah_single": [s1_ah_single["coast"], s1_ah_single["forest"]],
+            "s1_ab2_yonly": [s1_ab2_yonly["coast"], s1_ab2_yonly["forest"]],
+            "s1_shock_innov": [s1_shock_innov["coast"], s1_shock_innov["forest"]],
+            "s1_shock_raw": [s1_shock_raw["coast"], s1_shock_raw["forest"]],
+            "s1_raw_carry": [s1_raw_carry["coast"], s1_raw_carry["forest"]],
+            "s1_frz_dl": [s1_frz_dl["coast"], s1_frz_dl["forest"], round(f_frz, 4)],
             "s1_variants": {k: [round(v["coast"], 1), round(v["forest"], 1), round(v["F_carry"], 4)] for k, v in r1["variants"].items()},
             "s2_beta_ring": round(d2["b_g"][0], 4),
             "s2_beta_hub": round(d2["b_g"][1], 4),
@@ -701,9 +862,11 @@ def run_analysis(task_dir):
             "s2_twfe_beta_hub": round(d2["b_cm"][1], 4),
             "s2_r2_twfe_cty": round(d2["r2_cm"], 3),
             "s2_mp_edge": s2_mp_edge_emp,
-            "s2_sv_twfe_top3": [round(x, 1) for x in d2["sv_cm_top3"]],
+            "s2_sv_x_top4": [round(x, 1) for x in d2["sv_x_top4"]],
+            "s2_sv_twfe_top4": [round(x, 1) for x in d2["sv_cm_top4"]],
             "s2_sv_golden_top3": [round(x, 1) for x in d2["sv_g_top3"]],
             "s2_sv_rank1_top3": [round(x, 1) for x in d2["sv_r1_top3"]],
+            "s2_sv_rank2_top3": [round(x, 1) for x in d2["sv_r2_top3"]],
             "s2_cd_abs_twfe": cd_abs_twfe,
             "s2_cd_abs_golden": cd_abs_gold,
             "s2_cd_signed_twfe": cd_sgn_twfe,
@@ -711,23 +874,36 @@ def run_analysis(task_dir):
             "s2_pesaran_lm_twfe": lm_sc_twfe,
             "s2_pesaran_lm_golden": lm_sc_gold,
             "s2_nuc_small": s2_nuc_small,
+            "s2_tw_xi": s2_tw_xi,
+            "s2_sep_class": s2_sep_class,
+            "s2_fwl1_k2_twx": s2_fwl1_k2_twx,
+            "s2_fwl1_k2_twxi": s2_fwl1_k2_twxi,
             "s2_ccep_global": ccep_g[:3],
             "s2_ccep_county": ccep_c[:3],
             "s2_ic_p2": {str(k): round(v, 3) for k, v in d2["ic_p2"].items()},
             "s2_variants": {k: [round(v["m_ring"], 3), round(v["m_hub"], 3), round(v["m_DER"], 4)] for k, v in r2["variants"].items()},
             "s3_rho_golden": round(d3["rho_g"], 4),
+            "s3_lam_golden": round(d3["lam_g"], 4),
             "s3_beta_golden": round(d3["beta_g"], 4),
             "s3_rho_golden_exact": float(d3["rho_g"]),
+            "s3_lam_golden_exact": float(d3["lam_g"]),
             "s3_beta_golden_exact": float(d3["beta_g"]),
             "s3_se_rho": round(se_rho3, 4),
+            "s3_se_lam": round(se_lam3, 4),
             "s3_se_beta": round(se_beta3, 4),
+            "s3_rho_sar": round(d3["rho_sar"], 4),
+            "s3_lam_sem": round(d3["lam_sem"], 4),
             "s3_rho_slols": round(d3["rho_slols"], 4),
             "s3_r2_nonspatial": round(d3["r2_ns"], 3),
             "s3_rlm_lag": round(d3["rlm_lag"], 1),
             "s3_rlm_err": round(d3["rlm_err"], 1),
+            "s3_lm_err_given_sar": round(d3["lm_err_given_sar"], 1),
+            "s3_moran_sar": round(d3["moran_sar"], 4),
+            "s3_moran_sac": round(d3["moran_sac"], 4),
+            "s3_t_wx_ns": round(d3["t_wx_ns"], 2),
             "s3_z_golden": round(d3["z_g"], 2),
             "s3_z_nonspatial": round(d3["z_ns"], 2),
-            "s3_z_slx1": round(d3["z_slx1"], 2),
+            "s3_z_sar": round(d3["z_sar"], 2),
             "s3_z_slols": round(d3["z_slols"], 2),
             "s3_variants": {k: [round(v["M_net"], 3), round(v["T_2028"], 1)] for k, v in r3["variants"].items()},
             "s3_direct_sum_mwh": round(float(direct_bus.sum()), 1),
@@ -739,13 +915,18 @@ def run_analysis(task_dir):
             "s1_fd_ols": [round(r1["one_fact"]["coast"], 1), round(r1["one_fact"]["forest"], 1), round(r1["one_fact"]["F_carry"], 4)],
             "s1_pols": [round(r1["over"]["coast"], 1), round(r1["over"]["forest"], 1), round(r1["over"]["F_carry"], 4)],
             "s1_re_gls": [round(r1["re"]["coast"], 1), round(r1["re"]["forest"], 1), round(r1["re"]["F_carry"], 4)],
+            "s1_frz_dl": [s1_frz_dl["coast"], s1_frz_dl["forest"], round(f_frz, 4)],
             "s2_twfe_ctym": [round(s2_l["m_ring"], 3), round(s2_l["m_hub"], 3), round(s2_l["m_DER"], 4)],
-            "s2_rank1": [round(r2["one_fact"]["m_ring"], 3), round(r2["one_fact"]["m_hub"], 3), round(r2["one_fact"]["m_DER"], 4)],
-            "s2_1shot2pc": [round(r2["one_fact_1s2"]["m_ring"], 3), round(r2["one_fact_1s2"]["m_hub"], 3), round(r2["one_fact_1s2"]["m_DER"], 4)],
+            "s2_rank1": [round(r2["one_fact_r1"]["m_ring"], 3), round(r2["one_fact_r1"]["m_hub"], 3), round(r2["one_fact_r1"]["m_DER"], 4)],
+            "s2_rank2": [round(r2["one_fact"]["m_ring"], 3), round(r2["one_fact"]["m_hub"], 3), round(r2["one_fact"]["m_DER"], 4)],
+            "s2_1shot3pc": [round(r2["one_fact_1s2"]["m_ring"], 3), round(r2["one_fact_1s2"]["m_hub"], 3), round(r2["one_fact_1s2"]["m_DER"], 4)],
+            "s2_fwl_pc1": [round(r2["fwl_pc1"]["m_ring"], 3), round(r2["fwl_pc1"]["m_hub"], 3), round(r2["fwl_pc1"]["m_DER"], 4)],
             "s3_nonspatial": [round(s3_l["M_net"], 3), round(s3_l["T_2028"], 1)],
+            "s3_sem_mle": [round(r3["sem_mle"]["M_net"], 3), round(r3["sem_mle"]["T_2028"], 1)],
+            "s3_plain_sar": [round(r3["sar_mle"]["M_net"], 3), round(r3["sar_mle"]["T_2028"], 1)],
+            "s3_sdm_mle": [round(r3["sdm_mle"]["M_net"], 3), round(r3["sdm_mle"]["T_2028"], 1)],
             "s3_slx1": [round(r3["slx1"]["M_net"], 3), round(r3["slx1"]["T_2028"], 1)],
-            "s3_slx2": [round(r3["slx2"]["M_net"], 3), round(r3["slx2"]["T_2028"], 1)],
-            "s3_slols": [round(r3["one_fact"]["M_net"], 3), round(r3["one_fact"]["T_2028"], 1)],
+            "s3_slols": [round(r3["over"]["M_net"], 3), round(r3["over"]["T_2028"], 1)],
             "combine_rigorous": _cmb_dict(cmb_rig),
             "combine_direct": _cmb_dict(cmb_dir),
             "combine_s1_lost": _cmb_dict(cmb_s1_only),
@@ -755,8 +936,13 @@ def run_analysis(task_dir):
             "combine_s1_s3_lost": _cmb_dict(cmb_s1_s3),
             "combine_s2_s3_lost": _cmb_dict(cmb_s2_s3),
             "combine_of_s1": _cmb_dict(cmb_of_s1),
+            "combine_frz_dl": _cmb_dict(cmb_frz_dl),
             "combine_of_s2": _cmb_dict(cmb_of_s2),
+            "combine_of_s2_r1": _cmb_dict(cmb_of_s2_r1),
+            "combine_of_s2_fwl1": _cmb_dict(cmb_of_s2_fwl1),
             "combine_of_s3": _cmb_dict(cmb_of_s3),
+            "combine_sdm_s3": _cmb_dict(cmb_sdm_s3),
+            "combine_sem_s3": _cmb_dict(cmb_sem_s3),
             "combine_ov_s1": _cmb_dict(cmb_ov_s1),
             "combine_ov_s3": _cmb_dict(cmb_ov_s3),
             "combine_ccep_global": _cmb_dict(cmb_ccep_g),
@@ -778,7 +964,7 @@ def run_analysis(task_dir):
                 "share": 25.0,
             },
             "Step2": {
-                "title": "2028 primary-substation DER reverse-power-flow severity multipliers",
+                "title": "2028 local substation-specific DER reverse-power-flow severity multipliers",
                 "hard": True,
                 "share": 25.0,
             },
@@ -821,7 +1007,7 @@ def run_analysis(task_dir):
                     "coastal": figures["bands"]["S1_Coastal_Carryover_MWh"],
                     "forest": figures["bands"]["S1_Forest_Carryover_MWh"],
                 },
-                "precedent": ["L148", "L141"],
+                "precedent": ["L148", "L141", "L149"],
                 "passes": {
                     "quick": {"coastal": 0.0, "forest": 0.0},
                     "careful": {"coastal": round(s1_l["coast"], 1), "forest": round(s1_l["forest"], 1)},
@@ -830,7 +1016,7 @@ def run_analysis(task_dir):
             },
             {
                 "id": "R3",
-                "name": "2028 primary-substation DER reverse-flow severity multipliers (S2)",
+                "name": "2028 local substation-specific DER reverse-flow severity multipliers (S2)",
                 "graded_as": "Ask 2",
                 "step": "Step2",
                 "figure": "R3_substation_der_multipliers",
@@ -843,7 +1029,7 @@ def run_analysis(task_dir):
                     "ring": figures["bands"]["S2_Ring_DER_Multiplier"],
                     "hub": figures["bands"]["S2_Hub_DER_Multiplier"],
                 },
-                "precedent": ["L93", "L148"],
+                "precedent": ["L93", "L148", "L150"],
                 "passes": {
                     "quick": {"ring": round(r2["direct"]["m_ring"], 3), "hub": round(r2["direct"]["m_hub"], 3)},
                     "careful": {"ring": round(s2_l["m_ring"], 3), "hub": round(s2_l["m_hub"], 3)},
@@ -885,12 +1071,12 @@ def run_analysis(task_dir):
                     "quick": {
                         "value": [core.call_label(cmb_dir)[1]],
                         "grade": "missed",
-                        "why": "Direct shortcuts drop 95% CI to [599.0, 646.5] MWh/yr and file RELEASE_STANDBY",
+                        "why": f"Direct shortcuts drop 95% CI to [{cmb_dir['System_LCB_95']:.1f}, {cmb_dir['System_UCB_95']:.1f}] MWh/yr and file {core.call_label(cmb_dir)[1]}",
                     },
                     "careful": {
                         "value": [core.call_label(cmb_rig)[1]],
                         "grade": "missed",
-                        "why": "Rigorous standard routes drop 95% CI to [852.9, 936.6] MWh/yr and file RELEASE_STANDBY",
+                        "why": f"Rigorous standard routes drop 95% CI to [{cmb_rig['System_LCB_95']:.1f}, {cmb_rig['System_UCB_95']:.1f}] MWh/yr and file {core.call_label(cmb_rig)[1]}",
                     },
                     "thorough": [g_lbl],
                 },
@@ -898,21 +1084,21 @@ def run_analysis(task_dir):
         ],
         "hints": [
             {
-                "sentence": "In the 5-year feeder panel, Within-FE OLS suffers short-panel Nickell downward bias; estimate AR(1) persistence via dynamic-panel GMM or bias-corrected LSDV",
+                "sentence": "In the 5-year feeder panel, Within-FE OLS suffers short-panel Nickell downward bias; estimate AR(1) persistence via dynamic-panel GMM, bias-corrected LSDV, or pooled weather-lag IRF",
                 "rescues": ["R2"],
             },
             {
-                "sentence": "Substation DER telemetry carries rank-2 county-demeaned interactive latent factors; fit Bai interactive fixed effects or debiased nuclear-norm regularization",
+                "sentence": "Substation DER telemetry carries rank-3 county-demeaned interactive latent factors (two shared with DER exports plus one dominant orthogonal factor); fit rank-3 Bai interactive fixed effects or debiased nuclear-norm regularization",
                 "rescues": ["R3"],
             },
             {
-                "sentence": "110 kV bus outages cascade simultaneously through the admittance graph W; fit exact-Jacobian SAR-MLE or multi-hop GS2SLS and apply the Leontief inverse",
+                "sentence": "110 kV bus outages combine load-induced tie cascades (rho) with spatially correlated regional corridor disturbances (lambda); separate rho from lambda via joint SARAR/SAC MLE or multi-hop GS2SLS",
                 "rescues": ["R4"],
             },
         ],
         "routes": [
             {
-                "name": "Golden (AB2 Diff-GMM + Bai Rank-2 IFE + Exact-Jacobian SAR-MLE)",
+                "name": "Golden (AB2 Diff-GMM + Bai Rank-3 IFE + Joint SARAR/SAC MLE)",
                 "answer": [g_lbl],
                 "golden": True,
             },
@@ -941,20 +1127,21 @@ def run_analysis(task_dir):
             "kind": "set",
             "golden_answer": [g_lbl],
             "golden_family": [
-                {"name": "AB2_BaiR2_SARMLE", "answer": [g_lbl]},
-                {"name": "BB2_BaiR3_GS2SLS", "answer": [core.call_label(core.combine_system(r1["variants"]["bb2_sys"], r2["variants"]["bai_ife_r3"], r3["variants"]["gs2sls_w2"]))[1]]},
-                {"name": "Kiviet_NucDeb_SDMMLE", "answer": [core.call_label(core.combine_system(r1["variants"]["kiviet_lsdvc"], r2["variants"]["nuc_deb_105"], r3["variants"]["sdm_mle"]))[1]]},
-                {"name": "FOD2_HuberIFE_SpGMM", "answer": [core.call_label(core.combine_system(r1["variants"]["fod2_gmm"], r2["variants"]["huber_ife_r2"], r3["variants"]["spatial_gmm2"]))[1]]},
-                {"name": "AH_CtyR2_LeeYu", "answer": [core.call_label(core.combine_system(r1["variants"]["ah_yw"], r2["variants"]["bai_ife_cty_r2"], r3["variants"]["sar_mle_leeyu"]))[1]]},
+                {"name": "AB2_BaiR3_SACMLE", "answer": [g_lbl]},
+                {"name": "BB2_BaiR4_GS2SLS", "answer": [core.call_label(core.combine_system(r1["variants"]["bb2_sys"], r2["variants"]["bai_ife_r4"], r3["variants"]["gs2sls_w2"]))[1]]},
+                {"name": "Kiviet_NucDeb_KPGLS", "answer": [core.call_label(core.combine_system(r1["variants"]["kiviet_lsdvc"], r2["variants"]["nuc_deb_105"], r3["variants"]["kp_gs2sls_gls"]))[1]]},
+                {"name": "FOD2_HuberR3_SpGMM", "answer": [core.call_label(core.combine_system(r1["variants"]["fod2_gmm"], r2["variants"]["huber_ife_r3"], r3["variants"]["spatial_gmm2"]))[1]]},
+                {"name": "AH_FWL2_LeeYu", "answer": [core.call_label(core.combine_system(r1["variants"]["ah_yw"], r2["variants"]["fwl_x_pc2"], r3["variants"]["sac_mle_leeyu"]))[1]]},
             ],
             "shortcuts": [
                 {"name": "rigorous_all_three", "answer": [core.call_label(cmb_rig)[1]]},
                 {"name": "s1_twfe_only", "answer": [core.call_label(cmb_s1_only)[1]]},
+                {"name": "s1_frz_dl_only", "answer": [core.call_label(cmb_frz_dl)[1]]},
                 {"name": "s2_twfe_ctym_only", "answer": [core.call_label(cmb_s2_only)[1]]},
                 {"name": "s3_nonspatial_only", "answer": [core.call_label(cmb_s3_only)[1]]},
                 {"name": "s1_one_fact_fdols", "answer": [core.call_label(cmb_of_s1)[1]]},
-                {"name": "s2_one_fact_rank1", "answer": [core.call_label(cmb_of_s2)[1]]},
-                {"name": "s3_one_fact_slols", "answer": [core.call_label(cmb_of_s3)[1]]},
+                {"name": "s2_one_fact_rank2", "answer": [core.call_label(cmb_of_s2)[1]]},
+                {"name": "s3_one_fact_plainsar", "answer": [core.call_label(cmb_of_s3)[1]]},
             ],
             "perturbations": [
                 {"input": "Step 1 carryover +10%", "answer": [core.call_label(core.combine_system({"F_carry": 1.0 + 1.10 * (g1["F_carry"] - 1.0), "se_F": g1["se_F"]}, g2, g3))[1]]},
@@ -980,22 +1167,22 @@ def run_analysis(task_dir):
                     "name": "Short-panel Nickell bias correction on 5-year 10 kV feeder AR(1) post-storm carryover",
                     "kind": "stump",
                     "step": "Step1",
-                    "precedent": ["L140", "L141"],
+                    "precedent": ["L140", "L141", "L149"],
                     "dropped": {"answer": [core.call_label(cmb_s1_only)[1]], "results_moved": ["R2", "R5"]},
                     "alone": {"answer": [core.call_label(cmb_s2_s3)[1]], "results_rescued": ["R2"]},
                 },
                 {
                     "id": "S2",
-                    "name": "Rank-2 county-demeaned Bai interactive fixed effects on primary-substation DER multipliers",
+                    "name": "Rank-3 county-demeaned Bai interactive fixed effects on local substation-specific DER multipliers",
                     "kind": "stump",
                     "step": "Step2",
-                    "precedent": ["L93", "L148"],
+                    "precedent": ["L93", "L148", "L150"],
                     "dropped": {"answer": [core.call_label(cmb_s2_only)[1]], "results_moved": ["R3", "R5"]},
                     "alone": {"answer": [core.call_label(cmb_s1_s3)[1]], "results_rescued": ["R3"]},
                 },
                 {
                     "id": "S3",
-                    "name": "Exact-Jacobian spatial autoregressive equilibrium multiplier and Leontief burden on 96-bus 110 kV graph",
+                    "name": "Joint SARAR/SAC separation of load-cascade coupling (rho) from spatially correlated regional disturbances (lambda) on 96-bus 110 kV graph",
                     "kind": "stump",
                     "step": "Step3",
                     "precedent": ["L147", "L148"],

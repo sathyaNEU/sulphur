@@ -58,13 +58,21 @@ GOLDEN_MTIMES = {
 }
 
 
-def _autosize(ws, min_w=12, max_w=46):
+def _autosize(ws, min_w=13, max_w=88):
+    merged_coords = set()
+    for rng in ws.merged_cells.ranges:
+        for r in range(rng.min_row, rng.max_row + 1):
+            for c in range(rng.min_col, rng.max_col + 1):
+                merged_coords.add((r, c))
     for col_idx in range(1, ws.max_column + 1):
         best = min_w
-        for row_idx in range(1, min(ws.max_row + 1, 140)):
+        for row_idx in range(3, min(ws.max_row + 1, 140)):
+            if (row_idx, col_idx) in merged_coords:
+                continue
             val = ws.cell(row_idx, col_idx).value
             if val is not None and not str(val).startswith("="):
-                best = max(best, len(str(val)) + 3)
+                s = str(val)
+                best = max(best, int(len(s) * 1.12) + 5)
         ws.column_dimensions[get_column_letter(col_idx)].width = min(best, max_w)
 
 
@@ -500,13 +508,14 @@ def write_certification_xlsx(out_path, f):
     _style_hdr(ws1, 13, ["Estimator", "Coastal (MWh/yr)", "Forest (MWh/yr)", "F_carry", "Weather Moment |z|", "Assessment"])
     s1_comp = [
         ("Arellano-Bond 2-Step Diff-GMM (Primary)", sd["s1_variants"]["ab2_yw"][0], sd["s1_variants"]["ab2_yw"][1], sd["s1_variants"]["ab2_yw"][2], sd["s1_z_golden"], "Consistent; satisfies lagged-weather orthogonality"),
-        ("Blundell-Bond 2-Step System GMM", sd["s1_variants"]["bb2_sys"][0], sd["s1_variants"]["bb2_sys"][1], sd["s1_variants"]["bb2_sys"][2], "", "Consistent system-GMM check (agrees within 0.3 SE)"),
-        ("Fixed-Point Nickell-Kiviet LSDVC", sd["s1_variants"]["kiviet_lsdvc"][0], sd["s1_variants"]["kiviet_lsdvc"][1], sd["s1_variants"]["kiviet_lsdvc"][2], "", "Finite-T bias correction (agrees within 0.6 SE)"),
-        ("Arellano-Bover 2-Step FOD-GMM", sd["s1_variants"]["fod2_gmm"][0], sd["s1_variants"]["fod2_gmm"][1], sd["s1_variants"]["fod2_gmm"][2], "", "Forward orthogonal deviations check (agrees within 0.8 SE)"),
-        ("Weather-Augmented Anderson-Hsiao Diff-IV", sd["s1_variants"]["ah_yw"][0], sd["s1_variants"]["ah_yw"][1], sd["s1_variants"]["ah_yw"][2], "", "Lagged-level & weather-diff IV check (agrees within 0.5 SE)"),
-        ("Dynamic Within-FE OLS (Rejected)", sc["s1_twfe"][0], sc["s1_twfe"][1], sc["s1_twfe"][2], sd["s1_z_twfe"], "Short-panel Nickell downward bias (despite calm 2022-2024 Coastal RMSE 1.549 vs 1.633)"),
+        ("Blundell-Bond 2-Step System GMM", sd["s1_variants"]["bb2_sys"][0], sd["s1_variants"]["bb2_sys"][1], sd["s1_variants"]["bb2_sys"][2], "", "Consistent system-GMM check (agrees within 0.6 SE)"),
+        ("Fixed-Point Nickell-Kiviet LSDVC", sd["s1_variants"]["kiviet_lsdvc"][0], sd["s1_variants"]["kiviet_lsdvc"][1], sd["s1_variants"]["kiviet_lsdvc"][2], "", "Finite-T bias correction (agrees within 0.8 SE)"),
+        ("Arellano-Bover 2-Step FOD-GMM", sd["s1_variants"]["fod2_gmm"][0], sd["s1_variants"]["fod2_gmm"][1], sd["s1_variants"]["fod2_gmm"][2], "", "Forward orthogonal deviations check (agrees within 0.4 SE)"),
+        ("Pooled 2024-2025 Weather-Lag IRF", sd["s1_variants"]["w_irf_2025"][0], sd["s1_variants"]["w_irf_2025"][1], sd["s1_variants"]["w_irf_2025"][2], "", "Unconstrained dynamic weather-lag IRF check"),
+        ("Dynamic Within-FE OLS (Rejected)", sc["s1_twfe"][0], sc["s1_twfe"][1], sc["s1_twfe"][2], sd["s1_z_twfe"], f"Short-panel Nickell downward bias (despite calm 2024 Coastal RMSE {sd['s1_rmse_twfe_2024']:.3f} vs {sd['s1_rmse_ab2_2024']:.3f})"),
         ("First-Differenced OLS (Rejected)", sc["s1_fd_ols"][0], sc["s1_fd_ols"][1], sc["s1_fd_ols"][2], sd["s1_z_fd"], "Negative differenced-error correlation collapses persistence"),
         ("Pooled Dynamic OLS (Rejected)", sc["s1_pols"][0], sc["s1_pols"][1], sc["s1_pols"][2], sd["s1_z_pols"], "Omits permanent feeder heterogeneity; overstates persistence"),
+        ("Freezing-Rain Hours DL-OLS (Rejected)", sc["s1_frz_dl"][0], sc["s1_frz_dl"][1], sc["s1_frz_dl"][2], "", "Station hours decoupled from feeder outage state dynamics"),
     ]
     for r_idx, row in enumerate(s1_comp, 14):
         for c, v in enumerate(row, 1):
@@ -524,9 +533,9 @@ def write_certification_xlsx(out_path, f):
 
     # -------------------- TAB 2: 02 Substation DER Factors --------------------
     ws2 = wb.create_sheet("02 Substation DER Factors")
-    ws2["A1"] = "110/10 kV Primary Substation DER Reverse-Flow Multipliers (2022-2025 Monthly Panel)"
+    ws2["A1"] = "110/10 kV Primary Substation Local DER Interconnection Multipliers (2022-2025 Monthly Panel)"
     ws2["A1"].font = TITLE_FONT
-    ws2["A2"] = "160 substations x 48 months (rolled from 30,720 weekly records)  |  Bai (2009) Rank-2 Interactive Fixed Effects"
+    ws2["A2"] = "160 substations x 48 months (rolled from 30,720 weekly records)  |  Bai (2009) Rank-3 Interactive Fixed Effects"
     ws2["A2"].font = SUB_FONT
     _style_hdr(ws2, 5, ["Substation Class / Parameter", "Multiplier / Value", "Standard Error", "DER Slope beta", "2028 Delta_X", "Load Weight / Notes"])
 
@@ -559,22 +568,22 @@ def write_certification_xlsx(out_path, f):
     ws2["A12"].font = SEC_FONT
     _style_hdr(ws2, 13, ["Estimator", "m_ring", "m_hub", "m_DER", "Top Residual SV / IC_p2", "Assessment"])
     s2_comp = [
-        ("Bai (2009) IFE Rank 2 (Primary)", sd["s2_variants"]["bai_ife_r2"][0], sd["s2_variants"]["bai_ife_r2"][1], sd["s2_variants"]["bai_ife_r2"][2],
-         f"SV1={sd['s2_sv_golden_top3'][0]:.1f} | LM={sd['s2_pesaran_lm_golden']:.2f} | IC_p2(2)={sd['s2_ic_p2']['2']:.3f}", "Optimal Bai-Ng rank; residuals collapse to empirical bulk edge"),
-        ("Bai IFE Rank 3 (Over-specified check)", sd["s2_variants"]["bai_ife_r3"][0], sd["s2_variants"]["bai_ife_r3"][1], sd["s2_variants"]["bai_ife_r3"][2],
-         f"IC_p2(3)={sd['s2_ic_p2']['3']:.3f}", "Over-specified rank-3 stability check (agrees within 0.2 SE)"),
-        ("Bai IFE County x Month Demeaned Rank 2", sd["s2_variants"]["bai_ife_cty_r2"][0], sd["s2_variants"]["bai_ife_cty_r2"][1], sd["s2_variants"]["bai_ife_cty_r2"][2],
-         "County-demeaned", "County-demeaned rank-2 specification (agrees within 0.2 SE)"),
+        ("Bai (2009) IFE Rank 3 (Primary)", sd["s2_variants"]["bai_ife_r3"][0], sd["s2_variants"]["bai_ife_r3"][1], sd["s2_variants"]["bai_ife_r3"][2],
+         f"SV1={sd['s2_sv_golden_top3'][0]:.1f} | LM={sd['s2_pesaran_lm_golden']:.2f} | IC_p2(3)={sd['s2_ic_p2']['3']:.3f}", "Optimal Bai-Ng rank; isolates local substation-specific DER effect"),
+        ("Bai IFE Rank 4 (Over-specified check)", sd["s2_variants"]["bai_ife_r4"][0], sd["s2_variants"]["bai_ife_r4"][1], sd["s2_variants"]["bai_ife_r4"][2],
+         f"IC_p2(4)={sd['s2_ic_p2']['4']:.3f}", "Over-specified rank-4 stability check (agrees within 0.2 SE)"),
         ("Iteratively Debiased Nuclear-Norm IFE", sd["s2_variants"]["nuc_deb_105"][0], sd["s2_variants"]["nuc_deb_105"][1], sd["s2_variants"]["nuc_deb_105"][2],
-         f"Small-lambda {sd['s2_nuc_small'][0]:.3f}/{sd['s2_nuc_small'][1]:.3f}", "Recovers rank 2; iterative debiasing converges to Bai IFE"),
-        ("Huber-Weighted Bai IFE Rank 2", sd["s2_variants"]["huber_ife_r2"][0], sd["s2_variants"]["huber_ife_r2"][1], sd["s2_variants"]["huber_ife_r2"][2],
-         "Outlier-downweighted", "Robust tail-weighted check (agrees within 1.0 SE)"),
+         f"Small-lambda {sd['s2_nuc_small'][0]:.3f}/{sd['s2_nuc_small'][1]:.3f}", "Recovers rank 3; iterative debiasing converges to Bai IFE"),
+        ("2-Stage FWL Time-PC(X) Projection (k=2)", sd["s2_variants"]["fwl_x_pc2"][0], sd["s2_variants"]["fwl_x_pc2"][1], sd["s2_variants"]["fwl_x_pc2"][2],
+         f"X SVs={sd['s2_sv_x_top4'][0]:.1f}/{sd['s2_sv_x_top4'][1]:.1f}", "Strips both shared DER factors + orthogonal Y factor"),
         ("Additive TWFE + County x Month FE (Rejected)", sc["s2_twfe_ctym"][0], sc["s2_twfe_ctym"][1], sc["s2_twfe_ctym"][2],
-         f"SV1={sd['s2_sv_twfe_top3'][0]:.1f} | LM={sd['s2_pesaran_lm_twfe']:,.1f} | IC_p2(0)={sd['s2_ic_p2']['0']:.3f}", "Fails cross-sectional independence despite R^2=0.644"),
+         f"SV1={sd['s2_sv_twfe_top4'][0]:.1f} | LM={sd['s2_pesaran_lm_twfe']:,.1f} | IC_p2(0)={sd['s2_ic_p2']['0']:.3f}", f"Conflates system-wide swings with local DER (R^2={sd['s2_r2_twfe_cty']:.3f})"),
         ("Rank-1 Bai IFE (Rejected)", sc["s2_rank1"][0], sc["s2_rank1"][1], sc["s2_rank1"][2],
-         f"SV1={sd['s2_sv_rank1_top3'][0]:.1f} | IC_p2(1)={sd['s2_ic_p2']['1']:.3f}", "Strips orthogonal Factor 1 only; leaves Factor 2 confounding"),
+         f"SV1={sd['s2_sv_rank1_top3'][0]:.1f} | IC_p2(1)={sd['s2_ic_p2']['1']:.3f}", "Strips orthogonal Factor 1 only; leaves both DER factors"),
+        ("Rank-2 Bai IFE (Rejected)", sc["s2_rank2"][0], sc["s2_rank2"][1], sc["s2_rank2"][2],
+         f"SV1={sd['s2_sv_rank2_top3'][0]:.1f} | IC_p2(2)={sd['s2_ic_p2']['2']:.3f}", "Misses third interactive factor; still overstates local DER"),
         ("Pesaran CCEP Global (Rejected)", sd["s2_ccep_global"][0], sd["s2_ccep_global"][1], round(0.55*sd["s2_ccep_global"][0]+0.45*sd["s2_ccep_global"][1], 4),
-         f"SV1={sd['s2_ccep_global'][2]:.1f} vs edge {sd['s2_mp_edge']:.1f}", "Zero-mean factor loadings violate Pesaran rank condition"),
+         f"SV1={sd['s2_ccep_global'][2]:.1f} vs edge {sd['s2_mp_edge']:.1f}", "Zero-mean county factor loadings violate Pesaran rank condition"),
     ]
     for r_idx, row in enumerate(s2_comp, 14):
         for c, v in enumerate(row, 1):
@@ -592,7 +601,7 @@ def write_certification_xlsx(out_path, f):
     ws3 = wb.create_sheet("03 Meshed Cascade Network")
     ws3["A1"] = "110 kV Meshed Transmission Equilibrium Cascade Burden (96 Buses x 250 Snapshots)"
     ws3["A1"].font = TITLE_FONT
-    ws3["A2"] = "Exact-Jacobian Spatial Autoregressive MLE on Row-Normalized XML Admittance Matrix W"
+    ws3["A2"] = "Joint SARAR / SAC Maximum Likelihood on Row-Normalized XML Admittance Matrix W (Separating rho from lambda)"
     ws3["A2"].font = SUB_FONT
     _style_hdr(ws3, 5, ["Network Parameter / Result", "Estimate", "Standard Error", "Unit", "Diagnostic / Source"])
 
@@ -602,8 +611,8 @@ def write_certification_xlsx(out_path, f):
 
     s3_rows = [
         ("Equilibrium Network Multiplier (M_net = 1/(1-rho))", "=1/(1-B7)", gse_ex["S3_Network_Multiplier"], "multiplier", "Total equilibrium impact per unit local response"),
-        ("Spatial Autoregressive Coupling (rho)", sd["s3_rho_golden_exact"], sd["s3_se_rho"], "dimensionless", f"Anselin RLM_lag={sd['s3_rlm_lag']:.1f} vs RLM_err={sd['s3_rlm_err']:.1f}"),
-        ("Direct Local Bus Load-Stress Slope (beta)", sd["s3_beta_golden_exact"], sd["s3_se_beta"], "(MWh/yr)/MW", f"2-hop W^2 X residual orthogonality |z|={sd['s3_z_golden']:.2f}"),
+        ("Spatial Autoregressive Coupling (rho)", sd["s3_rho_golden_exact"], sd["s3_se_rho"], "dimensionless", f"Joint SAC error autocorrelation lambda={sd['s3_lam_golden']:.4f} (SE {sd['s3_se_lam']:.4f}); RLM_lag={sd['s3_rlm_lag']:.1f}"),
+        ("Direct Local Bus Load-Stress Slope (beta)", sd["s3_beta_golden_exact"], sd["s3_se_beta"], "(MWh/yr)/MW", f"SAC residual spatial corr={sd['s3_moran_sac']:.4f} vs Plain SAR={sd['s3_moran_sar']:.4f} (LM_err|SAR={sd['s3_lm_err_given_sar']:.1f})"),
         ("Scheduled 2028 Bus Load Additions (Total dL)", f"=SUM(C{bus_start}:C{bus_end})", 0.0, "MW", "Sum of 96-bus schedule below (430.0 MW filed plan)"),
         ("Total 2028 Cascading Load-Growth Burden (T_2028)", f"=SUM(E{bus_start}:E{bus_end})", c_ex["se_T_2028"], "MWh/yr", "Live sum of 96-bus Leontief equilibrium burden; feeds Tab 00"),
     ]
@@ -627,14 +636,14 @@ def write_certification_xlsx(out_path, f):
     ws3["A12"].font = SEC_FONT
     _style_hdr(ws3, 13, ["Estimator", "M_net", "T_2028 (MWh/yr)", "2-Hop W^2 X |z|", "Assessment"])
     s3_comp = [
-        ("Exact-Jacobian SAR-MLE (Primary)", sd["s3_variants"]["sar_mle"][0], sd["s3_variants"]["sar_mle"][1], sd["s3_z_golden"], "Consistent; eliminates spatial autocorrelation"),
-        ("Lee-Yu Bias-Corrected SAR-MLE", sd["s3_variants"]["sar_mle_leeyu"][0], sd["s3_variants"]["sar_mle_leeyu"][1], "", "Finite-sample bias correction (identical to 4 decimals)"),
-        ("Kelejian-Prucha GS2SLS ([WX, W^2X])", sd["s3_variants"]["gs2sls_w2"][0], sd["s3_variants"]["gs2sls_w2"][1], "", "Consistent 2-hop spatial-IV check (agrees within 0.9 SE)"),
-        ("Optimal 2-Step Spatial GMM", sd["s3_variants"]["spatial_gmm2"][0], sd["s3_variants"]["spatial_gmm2"][1], "", "Consistent spatial-GMM check (agrees within 0.9 SE)"),
-        ("Unconstrained Spatial Durbin MLE (SDM)", sd["s3_variants"]["sdm_mle"][0], sd["s3_variants"]["sdm_mle"][1], "", "Unconstrained lag-X check (agrees within 0.3 SE)"),
-        ("Non-Spatial Bus-FE OLS (Rejected)", sc["s3_nonspatial"][0], sc["s3_nonspatial"][1], sd["s3_z_nonspatial"], "Omits cascading spillovers despite R^2=0.594"),
-        ("1-Hop SLX OLS (Rejected)", sc["s3_slx1"][0], sc["s3_slx1"][1], sd["s3_z_slx1"], "Truncates multi-hop feedback past lag 1"),
-        ("Spatial-Lag OLS Y ~ WY + X + Z (Rejected)", sc["s3_slols"][0], sc["s3_slols"][1], sd["s3_z_slols"], "Endogenous WY simultaneity inflates rho to 0.7811"),
+        ("Joint SARAR/SAC MLE (Primary)", sd["s3_variants"]["sac_mle"][0], sd["s3_variants"]["sac_mle"][1], sd["s3_z_golden"], f"Consistent; residual corr(e,We)={sd['s3_moran_sac']:.4f}"),
+        ("Lee-Yu Bias-Corrected SAC-MLE", sd["s3_variants"]["sac_mle_leeyu"][0], sd["s3_variants"]["sac_mle_leeyu"][1], "", "Finite-sample bias correction (identical to 4 decimals)"),
+        ("Kelejian-Prucha GS2SLS-GLS", sd["s3_variants"]["kp_gs2sls_gls"][0], sd["s3_variants"]["kp_gs2sls_gls"][1], "", "Cochrane-Orcutt spatial GLS-IV (agrees within 0.3 SE)"),
+        ("Kelejian-Prucha GS2SLS ([WX, W^2X])", sd["s3_variants"]["gs2sls_w2"][0], sd["s3_variants"]["gs2sls_w2"][1], "", "Consistent 2-hop spatial-IV check (agrees within 0.6 SE)"),
+        ("Non-Spatial Bus-FE OLS (Rejected)", sc["s3_nonspatial"][0], sc["s3_nonspatial"][1], sd["s3_z_nonspatial"], f"Omits tie-line cascades despite R^2={sd['s3_r2_nonspatial']:.3f}"),
+        ("Spatial Error Model SEM (Rejected)", sc["s3_sem_mle"][0], sc["s3_sem_mle"][1], "", f"Sets rho=0 (lambda={sd['s3_lam_sem']:.3f}); misses WX spillover t={sd['s3_t_wx_ns']:.1f}"),
+        ("Plain Concentrated SAR-MLE (lambda=0, Rejected)", sc["s3_plain_sar"][0], sc["s3_plain_sar"][1], sd["s3_z_sar"], f"Conflates lambda into rho={sd['s3_rho_sar']:.4f} (LM_err|SAR={sd['s3_lm_err_given_sar']:.1f}, r_e={sd['s3_moran_sar']:.3f})"),
+        ("1-Hop Spatial Durbin SDM-MLE (Rejected)", sc["s3_sdm_mle"][0], sc["s3_sdm_mle"][1], "", "Omits -rho*lambda*W^2 Y term; severely overstates cascades"),
     ]
     for r_idx, row in enumerate(s3_comp, 14):
         for c, v in enumerate(row, 1):

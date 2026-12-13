@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate governing documents and planning/distractor workbooks for task22 Architecture 14.
+"""Generate governing documents and planning/distractor workbooks for task22 Architecture 15.
 
 - bto_2028_adequacy_standard.pdf via LibreOffice Writer (officepdf.build, NEVER ReportLab)
   filing strictly the WHAT (zero method names, zero estimator hints, zero golden figures).
@@ -52,12 +52,12 @@ def _autosize(ws, min_w=11, max_w=42):
 
 
 def write_standard_pdf(out_path):
-    """Build 2-page Regulatory Directive BTO-REL-2028-09 via LibreOffice Writer (WHAT only)."""
-    st_kicker = ParagraphStyle("k", fontName="Helvetica-Bold", fontSize=7.6, spaceBefore=0, spaceAfter=1.5)
-    st_title = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=11.5, spaceBefore=0, spaceAfter=2.5)
-    st_sub = ParagraphStyle("s", fontName="Helvetica-Oblique", fontSize=7.8, spaceBefore=0, spaceAfter=4.5)
-    st_h = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=9.2, spaceBefore=5, spaceAfter=2)
-    st_b = ParagraphStyle("b", fontName="Helvetica", fontSize=8.1, spaceBefore=0, spaceAfter=3)
+    """Build Regulatory Directive BTO-REL-2028-09 via LibreOffice Writer (WHAT only, zero method hints)."""
+    st_kicker = ParagraphStyle("k", fontName="Helvetica-Bold", fontSize=7.4, spaceBefore=0, spaceAfter=1.2)
+    st_title = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=11.0, spaceBefore=0, spaceAfter=2.0)
+    st_sub = ParagraphStyle("s", fontName="Helvetica-Oblique", fontSize=7.6, spaceBefore=0, spaceAfter=3.8)
+    st_h = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=8.9, spaceBefore=4.2, spaceAfter=1.6)
+    st_b = ParagraphStyle("b", fontName="Helvetica", fontSize=7.8, spaceBefore=0, spaceAfter=2.5)
 
     table_data = [
         ["Certification Verdict", "Two-Sided 95% Interval Condition (MWh/yr)", "Mandatory Operating Disposition"],
@@ -103,8 +103,8 @@ def write_standard_pdf(out_path):
             "storm, overhead 10 kV splice and insulation stress carries residual outage risk into subsequent calendar "
             "years. For each overhead feeder class (Baltic Coastal and Inland Forest), annualized 2026-2028 post-storm "
             "carryover C_class (MWh/yr) is defined as the three-year annual average (sum of projected 2026, 2027, and "
-            "2028 residual outage impacts divided by 3) generated across all feeders in that class by the excess "
-            "December 2025 storm shock measured relative to the 2022-2024 pre-storm baseline. The dimensionless "
+            "2028 residual outage impacts divided by 3) generated across all feeders in that class by the excess 2025 "
+            "outage energy shock (in MWh above each feeder's 2022-2024 pre-storm outage baseline). The dimensionless "
             "distribution carryover factor is F_carry = 1 + (C_coast + C_forest) / E_dist_ref, where E_dist_ref = "
             "6,000.0 MWh/yr is the Commission's fixed statutory scaling reference filed in the 2028 adequacy plan "
             "(held fixed as filed and never substituted by raw historical feeder totals).",
@@ -115,12 +115,13 @@ def write_standard_pdf(out_path):
             "flows raise voltage-protection outage risk on 110/10 kV primary substations across two asset classes "
             "(Industrial-Ring and Regional-Hub). Monthly substation telemetry from 2022 through 2025 is evaluated at "
             "the balanced substation-month grain (summing weekly settlement energy within each calendar month and "
-            "averaging weekly weather-load severity). For each class c, the 2028 DER severity multiplier is defined "
-            "as m_c = 1 + (marginal_DER_impact_c x Delta_X_c) / Y0_c, using the filed 2028 DER reverse-flow index "
-            "shifts (Delta_X_ring = 2.00, Delta_X_hub = 1.80) and the Commission's fixed statutory pre-DER protection "
-            "reference Y0_ring = Y0_hub = 2.00 MWh/substation-month (held fixed as filed and never replaced by raw "
-            "monthly outage means). The system multiplier weights classes by filed load shares: m_DER = 0.55 x m_ring "
-            "+ 0.45 x m_hub.",
+            "averaging weekly weather-load severity). The filed 2028 DER shifts (Delta_X_ring = 2.00, Delta_X_hub = 1.80) "
+            "represent scheduled local, substation-specific inverter interconnection additions, not system-wide export "
+            "swings; accordingly, marginal_DER_impact_c measures a substation's outage response to its own local "
+            "interconnection increase while holding shared cross-substation and regional operating swings fixed. For "
+            "each class c, m_c = 1 + (marginal_DER_impact_c x Delta_X_c) / Y0_c, using the Commission's fixed statutory "
+            "pre-DER protection reference Y0_ring = Y0_hub = 2.00 MWh/substation-month (held fixed as filed and never "
+            "replaced by raw monthly outage means), and m_DER = 0.55 x m_ring + 0.45 x m_hub.",
             st_b,
         ),
         Paragraph(
@@ -132,7 +133,8 @@ def write_standard_pdf(out_path):
             "register. Evaluating annualized bus contingency outage rates (MWh/yr) against bus peak load (MW) across "
             "closed 2021-2025 peak-stress snapshots determines both the system-wide equilibrium network multiplier "
             "M_net (total equilibrium bus outage response per unit of direct local bus response) and the total 2028 "
-            "cascading load-growth outage burden T_2028 (MWh/yr) induced by the filed 96-bus load-addition schedule.",
+            "cascading load-growth outage burden T_2028 (MWh/yr) induced by the filed 96-bus load-addition schedule, "
+            "isolating load-induced fault propagation across connected ties from shared corridor-wide operating disturbances.",
             st_b,
         ),
         Paragraph("3. Archive Conformation, Empirical Reconciliation, and Uncertainty", st_h),
@@ -166,11 +168,11 @@ def write_standard_pdf(out_path):
         footer="Baltijos Tinklo Operavimas AB  |  Directive BTO-REL-2028-09  |  Effective 1 June 2026",
         created=dt.datetime(2026, 5, 18, 9, 42, 11, tzinfo=dt.timezone.utc),
         modified=dt.datetime(2026, 5, 18, 14, 15, 37, tzinfo=dt.timezone.utc),
-        margin_mm=15,
-        top_mm=13,
-        bottom_mm=13,
+        margin_mm=14,
+        top_mm=12,
+        bottom_mm=12,
         page_of=True,
-        body_pt=8.1,
+        body_pt=7.8,
     )
 
 
@@ -266,9 +268,9 @@ def write_adequacy_plan_xlsx(out_path, bw):
 
     # Sheet 2: 02_2028_DER_Targets
     ws2 = wb.create_sheet("02_2028_DER_Targets")
-    ws2["A1"] = "Scheduled 2028 Primary-Substation DER Reverse-Flow Expansion Targets"
+    ws2["A1"] = "Scheduled 2028 Local Substation-Specific DER Interconnection Targets"
     ws2["A1"].font = TITLE_FONT
-    ws2["A2"] = "Statutory Reference Baseline and System Load Weights per Directive BTO-REL-2028-09 Section 2"
+    ws2["A2"] = "Substation-Specific Interconnection Shifts and Statutory Reference per Directive BTO-REL-2028-09 Section 2"
     ws2["A2"].font = SUB_FONT
     h2 = ["substation_class", "scheduled_der_index_shift", "statutory_pre_der_baseline_mwh_mo", "system_load_weight"]
     for c, h in enumerate(h2, 1):
@@ -305,8 +307,8 @@ def write_adequacy_plan_xlsx(out_path, bw):
     ref_rows = [
         ("statutory_carryover_reference_mwh_yr", 6000.0, "Fixed Commission denominator E_dist_ref (MWh/yr)"),
         ("freezing_rain_event_date", "2025-12-11", "Baltic Freezing-Rain Storm onset date"),
-        ("pre_storm_baseline_years", "2022-2024", "Normal pre-storm equilibrium reference window"),
-        ("carryover_projection_window", "2026-2028", "3-year annualized average residual carryover"),
+        ("pre_storm_baseline_years", "2022-2024", "Pre-storm outage energy baseline window (MWh/yr)"),
+        ("carryover_projection_window", "2026-2028", "3-year annualized average residual outage impact"),
         ("affected_feeder_classes", "BALTIC_COASTAL; INLAND_FOREST", "All 10 kV overhead distribution feeders"),
     ]
     for r_idx, row in enumerate(ref_rows, 4):
