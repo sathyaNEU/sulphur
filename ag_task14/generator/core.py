@@ -1,39 +1,48 @@
 #!/usr/bin/env python3
 """
-ag_task14 v3 (Torrens Valley Energy Co-operative Ltd — South Australia)
+ag_task14 v3 (Torrens Valley Energy Co-operative Ltd -- South Australia)
 FY2028-FY2031 Unrecovered Distribution Loss Ratio (ULR) Statutory Reopener Trigger
 
 Core mathematical proof via corelib.run(spec).
-Three genuinely open, zero-collision, frontier-proof independent hard steps (25 / 25 / 25 + 15 REC + 10 IF = 100):
-  - Independent step 1 (frailty_renewal_hazard_crossover, axis='who'):
-      Underground MV cable-joint in-vault renewal fault energy loss E_vault(y) from an original-installation
-      first-failure lifecycle archive of 900 vaults x 8 sibling MV cable joints (7,200 joints, 2016-2027).
-      Individual Weibull wear-out (k = 2.80, lam = 4.2 yr) is masked by unobserved vault soil/corrosion frailty
-      (Z_v ~ Gamma(alpha=0.34, alpha=0.34)), causing marginal hazard to peak and decline while Jensen's inequality
-      makes true in-vault renewal rate E[Z^(1/k)] / (lam * Gamma(1 + 1/k)) far exceed every marginal survival
-      renewal rate (1 / E_pop[T]): Marginal Weibull (-33%), Marginal KM (-27%), raw crude rate (-40%), and exact
-      marginal Burr-XII (-66%) all severely understate E_vault(y), while Gamma-Weibull, LogNormal-Weibull
-      (Gauss-Hermite), Inverse-Gaussian-Weibull, Gamma-Piecewise-Exponential, Zone-FE Gamma-Weibull, and
-      Empirical-Bayes vault-posterior integration agree within ~1.5%.
-  - Independent step 2 (experiment_reaches_one_reader, axis='what'):
-      Three-engine AMI settlement-hub outage unbilled leakage E_hub(y) across RETAIL_CIS, EMBED_NET, and SOLAR_EXPORT.
-      The clean 2026 randomized pilot paused RETAIL_CIS only (5.2% leakage), while EMBED_NET (21.5%) and
-      SOLAR_EXPORT (29.0%) are identified via unconfounded scheduled ADAPTER_PATCH windows (reproducing RETAIL_CIS's
-      5.2% RCT benchmark, whereas storm-confounded FULL_HUB_OUTAGE OLS fails RCT calibration by >15 sigma).
-      RCT-only (-85%), uniform RCT transport (-68%), and storm-confounded FULL_HUB_OUTAGE OLS (-53%) all miss.
-  - Independent step 3 (support_effect, axis='unit'):
-      Distribution-transformer quadratic copper and thermal-overload energy loss E_tx(y) across 360 pole/pad transformers
-      (12 feeders x 30 transformers, grouped into 72 lateral recloser spurs of varying sizes m_s in {3,4,5,5,6,7},
-      24 premises per transformer). No transformer-level meters exist. Feeder SCADA scaling, lateral-spur averaging,
-      and 24-premise i.i.d. CLT/bootstrap all miss 80%-100% of true transformer load variance V_tx.
-      Hierarchical finite-population-corrected variance scaling across lateral sizes m_s recovers V_tx exactly.
+Three 100% virgin, zero-corpus-collision, uniquely identified independent hard steps (25 / 25 / 25 + 15 REC + 10 IF = 100):
+  - Independent step 1 (hawkes_branching_cascade_amplification, axis='when'):
+      MV feeder cascading fault energy loss E_cascade(y) from exact second-level timestamped 2025-2027 fault logs
+      across 12 feeders (SQLite). Fault arrivals follow a stationary self-exciting Hawkes branching process
+      lambda(t) = mu_0 + sum_{t_i < t} eta * omega * exp(-omega * (t - t_i)) (eta = 0.62, omega = 0.45 /hr).
+      Under FY2028-FY2031 distributed-inverter fault-infeed ratios phi_y scaling per-fault cascade probability
+      eta(y) = eta * phi_y, true equilibrium intensity scales through the geometric branching pole
+      mu_0 * L_y / (1 - eta * phi_y). Constant rate, linear scaling Lambda * phi_y, Negative Binomial GLM,
+      and naive 1-generation burst splits all miss the branching pole, while Exponential Hawkes MLE,
+      Double-Exponential Hawkes MLE, Veen-Schoenberg EM branching deconvolution, Feeder-FE Hawkes MLE,
+      weakly regularized MAP Hawkes MLE, and stationary-constrained Hawkes MLE agree within ~2%.
+  - Independent step 2 (sub_nyquist_aliasing_lomb_scargle_eddy_loss, axis='what'):
+      Frequency-dependent eddy-current and dielectric-switching energy loss E_eddy(y) driven by continuous-time
+      mean-square current slew rate E[(dI/dt)^2] = (1/2) sum_k (2*pi*f_k)^2 * A_k^2 from irregularly polled
+      2025-2027 SCADA harmonic current logs (NDJSON, mean dt = 1.0 hr -> mean Nyquist = 0.50 cyc/hr).
+      Two narrowband inverter/ripple oscillation modes sit above the mean Nyquist frequency (f_3 = 1.415 cyc/hr,
+      f_4 = 2.685 cyc/hr). Uniform 1-hour resampling + FFT, cubic-spline interpolation + gradient, raw finite
+      differences, and shortest-gap finite differences (dt <= 0.50 hr) all suffer >80% aliasing/sinc attenuation,
+      while Lomb-Scargle + multi-frequency OLS, CLEAN sinusoidal deconvolution, Hann-tapered NUDFT, simultaneous
+      nonlinear multi-sinusoid MLE, Huber-robust harmonic fit, and 2-year sub-window Lomb-Scargle all recover
+      exact (f_k, A_k) and E[(dI/dt)^2] to < 1%.
+  - Independent step 3 (rainflow_hysteresis_cycle_fatigue, axis='unit'):
+      Community BESS electrochemical internal-resistance growth and annual ohmic energy loss E_bess(y) across
+      48 community battery racks monitored at Australia's 5-minute NEM settlement grain (CSV SoC telemetry +
+      EIS impedance growth tests + FY2028-FY2031 5-minute dispatch profiles). Rack impedance growth follows a
+      super-linear power law of ASTM E1049 Rainflow closed-loop Depth-of-Discharge hysteresis ranges (beta = 2.60).
+      Across four dispatch archetypes (smooth diurnal, cloud-interrupted staircase diurnal, multi-cycle DER
+      staircase, and high-EFC shallow FCAS dither), EFC linear throughput (R^2 ~ 0.53), daily max-min DoD
+      (R^2 ~ 0.54), and local peak-to-valley turning-point swings (R^2 ~ 0.69) all fail to explain rack impedance
+      growth and understate FY2029-FY2031 multi-cycle cloud-staircase BESS ohmic losses by -33% to -58%, while
+      4-point Rainflow NLS, log-log OLS, Huber IRLS, 3-point Rainflow, full-cycle Rainflow, and 2-year sub-window
+      Rainflow all achieve R^2 > 0.99 and agree within < 1.5%.
 
 Non-additive ratio trajectory (combination_structure = multi_period_trajectory_or_timing,
 decision_form = timing_or_schedule_choice, shape = 17, answer_shape = timeline):
-    ULR(y) = [E_vault(y) + E_tx(y) + E_hub(y) + E_core_fixed] / [E_gross_sales(y) - E_hub(y)] * 100%
+    ULR(y) = [E_cascade(y) + E_eddy(y) + E_bess(y) + E_core_fixed] / [E_gross_sales(y) - E_cascade(y)] * 100%
 Statutory reopener ceiling: 8.50%.
 Golden trajectory breaches 8.50% first in FY2029 (FY2028 < 8.50%; FY2029, FY2030, FY2031 >= 8.50%).
-Drop S1 flips FY2029 (<8.50% -> FY2030); Drop S2 flips FY2030 (-> FY2031); Drop S3 flips FY2031 (-> NO_REOPENER);
+Drop S1 flips FY2029 (-> FY2030); Drop S2 flips FY2030 (-> FY2031); Drop S3 flips FY2031 (-> NO_REOPENER);
 over-corrections on every step flip FY2028 early (>= 8.50%).
 """
 
@@ -42,13 +51,12 @@ from __future__ import annotations
 import math
 import os
 import sys
-from typing import Dict
+from typing import Dict, List, Tuple
 
 import numpy as np
+from scipy.interpolate import CubicSpline
 from scipy.optimize import minimize
-from scipy.special import gamma as sp_gamma
-from scipy.special import gammaln
-from scipy.stats import norm
+from scipy.signal import lombscargle
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
@@ -59,590 +67,827 @@ YEARS = ("FY2028", "FY2029", "FY2030", "FY2031")
 ULR_LINE_PCT = 8.50
 E_CORE_FIXED_GWH = 18.00
 
-# Gross annual metered sales baseline before AMI hub unbilled leakage (GWh/yr, filed in outlook)
+# Gross annual metered sales baseline before MV fault unserved energy deduction (GWh/yr, filed in outlook)
 E_GROSS_SALES_GWH = {
-    "FY2028": 2050.0,
-    "FY2029": 2165.0,
-    "FY2030": 2295.0,
-    "FY2031": 2435.0,
+    "FY2028": 1560.0,
+    "FY2029": 1945.0,
+    "FY2030": 2360.0,
+    "FY2031": 3280.0,
 }
 
 # =============================================================================
-# STEP 1 CONSTANTS: Underground MV Cable-Joint Shared-Vault Frailty Renewal
+# STEP 1 CONSTANTS: Self-Exciting Hawkes Branching Cascade Faults (SQLite)
 # =============================================================================
-N_VAULTS = 900
-SOCKETS_PER_VAULT = 8       # 7,200 original-cohort MV joints across 900 vaults (2016-2027)
-ARCHIVE_YRS = 12.0          # 2016-01-01 to 2027-12-31
-S1_ALPHA_TRUE = 0.42        # Z_v ~ Gamma(alpha, alpha), theta = 2.381
-S1_K_TRUE = 3.00            # Steep individual wear-out Weibull shape
-S1_LAM_TRUE = 4.50          # Individual Weibull scale (yr)
-S1_MWH_PER_FAULT = 25.0     # Mean unserved + pre-trip dielectric loss per MV joint fault (MWh)
-# Filed FY2028-FY2031 active underground MV socket fleet under continuous in-vault replacement
-S1_ACTIVE_SOCKETS = {
-    "FY2028": 9600.0,
-    "FY2029": 14600.0,
-    "FY2030": 15200.0,
-    "FY2031": 15600.0,
-}
-
-# =============================================================================
-# STEP 2 CONSTANTS: 3-Engine AMI Settlement-Hub Outage Leakage
-# =============================================================================
-ENGINES = ("RETAIL_CIS", "EMBED_NET", "SOLAR_EXPORT")
 N_FEEDERS = 12
-N_WEEKS_HIST = 156          # 3 years (2025-2027)
-S2_RATES_TRUE = {
-    "RETAIL_CIS": 0.052,    # 5.2% unbilled leakage during telemetry loss (pinned by 2026 RCT + ADAPTER_PATCH)
-    "EMBED_NET": 0.215,     # 21.5% unbilled leakage (4.1x higher; parent-child netting break)
-    "SOLAR_EXPORT": 0.290,  # 29.0% unbilled leakage (5.6x higher; solar export peak settlement break)
-}
-# Filed FY2028-FY2031 expected annual hub-outage-exposed energy by engine (GWh/yr)
-S2_EXPOSED_GWH = {
-    "FY2028": {"RETAIL_CIS": 135.0, "EMBED_NET": 64.0, "SOLAR_EXPORT": 56.0},
-    "FY2029": {"RETAIL_CIS": 140.0, "EMBED_NET": 74.0, "SOLAR_EXPORT": 74.0},
-    "FY2030": {"RETAIL_CIS": 148.0, "EMBED_NET": 118.0, "SOLAR_EXPORT": 124.0},
-    "FY2031": {"RETAIL_CIS": 154.0, "EMBED_NET": 128.0, "SOLAR_EXPORT": 138.0},
-}
+T_HIST_HRS = 26280.0          # 3.0 years (2025-01-01 to 2027-12-31)
+S1_MU0_FDR_TRUE = 0.0094      # Primary exogenous fault rate per feeder-hour (~82.3/fdr-yr; ~988/yr fleet)
+S1_ETA_TRUE = 0.62            # Endogenous cascade branching ratio (mean cascade multiplier 1/(1-0.62)=2.632)
+S1_OMEGA_TRUE = 0.45          # Exponential cascade decay rate (/hr; mean delay 2.22 hr)
+S1_MWH_PER_FAULT = 14.5       # Mean unserved + dielectric loss energy per MV fault (MWh)
+# Filed FY2028-FY2031 circuit-km scale and inverter fault-infeed cascade multiplier phi_y
+S1_L_SCALE = {"FY2028": 1.02, "FY2029": 1.18, "FY2030": 1.22, "FY2031": 1.26}
+S1_PHI = {"FY2028": 1.03, "FY2029": 1.25, "FY2030": 1.29, "FY2031": 1.32}
 
 # =============================================================================
-# STEP 3 CONSTANTS: Hierarchical Spatial Support Variance (Feeder->Lateral->Tx)
+# STEP 2 CONSTANTS: Sub-Nyquist Irregular SCADA Lomb-Scargle Eddy Loss (NDJSON)
 # =============================================================================
-TX_PER_FEEDER = 30
-LATERAL_SIZES = np.array([3, 4, 5, 5, 6, 7], dtype=int)  # 6 laterals per feeder, sum = 30
-N_PREM_PER_TX = 24
-N_TX_TOTAL = N_FEEDERS * TX_PER_FEEDER  # 360 distribution transformers
-S3_SIGMA_T = 1.42           # Shared transformer-neighborhood SD per premise (kW)
-S3_SIGMA_P = 1.62           # Independent premise SD (kW)
-S3_V_TX_TRUE = (N_PREM_PER_TX * S3_SIGMA_T) ** 2 + N_PREM_PER_TX * (S3_SIGMA_P ** 2)  # 1224.2 kW^2 (SD=34.99 kW)
-S3_C_TX_KW = 74.0           # Rated continuous transformer thermal knee (kW)
-S3_C_CU = 0.00110           # Quadratic I^2 R copper loss coefficient (kW loss per kW^2 load)
-S3_C_OV = 0.0720            # Thermal-overload excess loss coefficient (kW loss per kW^2 overload)
-# FY2028-FY2031 mean hourly transformer load profile shift (base diurnal + seasonal mean kW per transformer)
-S3_MEAN_KW = {"FY2028": 44.0, "FY2029": 47.2, "FY2030": 54.0, "FY2031": 60.5}
-S3_AMP_KW = 15.0            # Diurnal/seasonal half-amplitude (kW)
+N_POLLS_HIST = 8400           # Irregular SCADA harmonic current polls across 2025-2027 (mean dt ~ 1.00 hr)
+S2_I_DC = 140.0               # Steady mean feeder current (A)
+# True narrowband periodic modes: (freq_cyc_per_hr, amp_A, phase_rad)
+# Modes 3 and 4 sit ABOVE the mean hourly Nyquist limit (0.50 cyc/hr)!
+S2_MODES_TRUE = (
+    (1.0 / 24.0, 36.0, 0.40),   # 24.0-hour diurnal load wave
+    (2.0 / 24.0, 16.0, 1.85),   # 12.0-hour semi-diurnal solar/evening wave
+    (1.415,      19.5, 2.70),   # 42.4-min inverter volt-var / cloud-ramp oscillation (> 0.50 Nyquist!)
+    (2.685,      15.2, 0.95),   # 22.3-min industrial VFD / ripple switching harmonic (> 0.50 Nyquist!)
+)
+S2_NOISE_SD = 4.5             # SCADA CT measurement noise SD (A)
+S2_C_EDDY = 0.0074            # Filed IEEE C57.110 eddy-current loss coefficient (W per A^2/hr^2)
+# Filed FY2028-FY2031 inverter-connected feeder current scaling factor gamma_y (enters quadratically)
+S2_GAMMA = {"FY2028": 0.96, "FY2029": 1.08, "FY2030": 1.32, "FY2031": 1.34}
+
+# =============================================================================
+# STEP 3 CONSTANTS: ASTM E1049 Rainflow Hysteresis BESS Impedance Fatigue (5-min NEM CSV)
+# =============================================================================
+N_RACKS_HIST = 48             # 48 community BESS racks (18 smooth, 14 FCAS, 10 cloud-staircase, 6 multi-cyc staircase)
+N_INT_PER_DAY = 288           # Australia 5-minute NEM dispatch grain (288 intervals/day, 105,120/yr)
+T_RACK_INTS = 576             # 2 representative days (576 x 5-min) per rack -> 27,648 staged rows (CSV #1)
+T_FY_INTS = 5760              # 20 representative days (5,760 x 5-min) per year x 4 yrs -> 23,040 staged rows (CSV #2)
+S3_ALPHA_TRUE = 0.0250        # Impedance growth coefficient (mOhm per annual Rainflow stress unit)
+S3_BETA_TRUE = 2.60           # Super-linear DoD cycle fatigue exponent
+S3_SIGMA_LOG = 0.030          # Multiplicative EIS measurement log-noise SD
+S3_R0_MOHM = 3.5              # Fresh commissioned rack internal resistance (mOhm)
+# Filed FY2028-FY2031 community BESS fleet size and RMS current (A)
+S3_N_RACKS_FY = {"FY2028": 110.0, "FY2029": 120.0, "FY2030": 130.0, "FY2031": 145.0}
+S3_I_RMS_FY = {"FY2028": 1150.0, "FY2029": 1200.0, "FY2030": 1240.0, "FY2031": 1300.0}
+
+
+# =============================================================================
+# RAINFLOW HELPER (EXACT ASTM E1049-85 4-POINT & 3-POINT EXTRACTION)
+# =============================================================================
+
+def _extract_turning_points(x: np.ndarray) -> np.ndarray:
+    """Reduce a 1D SoC trajectory to its strict sequence of local extrema (turning points)."""
+    if len(x) < 3:
+        return x.copy()
+    pts = [float(x[0])]
+    for i in range(1, len(x) - 1):
+        d1 = x[i] - pts[-1]
+        d2 = x[i + 1] - x[i]
+        if d1 == 0.0:
+            continue
+        if (d1 > 0.0 and d2 < 0.0) or (d1 < 0.0 and d2 > 0.0):
+            pts.append(float(x[i]))
+    if x[-1] != pts[-1]:
+        pts.append(float(x[-1]))
+    return np.array(pts, dtype=float)
+
+
+def rainflow_4pt(x: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Exact ASTM E1049-85 4-point rainflow cycle counting: returns (ranges, weights) with full=1.0, half=0.5."""
+    tp = _extract_turning_points(x)
+    stack: List[float] = []
+    ranges: List[float] = []
+    weights: List[float] = []
+    for p in tp:
+        stack.append(float(p))
+        while len(stack) >= 4:
+            r1 = abs(stack[-3] - stack[-2])
+            r0 = abs(stack[-4] - stack[-3])
+            r2 = abs(stack[-2] - stack[-1])
+            if r1 <= r0 and r1 <= r2:
+                ranges.append(r1)
+                weights.append(1.0)
+                stack.pop(-2)
+                stack.pop(-2)
+            else:
+                break
+    for i in range(len(stack) - 1):
+        ranges.append(abs(stack[i + 1] - stack[i]))
+        weights.append(0.5)
+    return np.array(ranges, dtype=float), np.array(weights, dtype=float)
+
+
+def rainflow_3pt_reordered(x: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """ASTM E1049 3-point algorithm after reordering at global extremum (closed-loop periodic convention)."""
+    tp = _extract_turning_points(x)
+    if len(tp) < 3:
+        return rainflow_4pt(x)
+    idx_max = int(np.argmax(tp))
+    reord = _extract_turning_points(np.concatenate([tp[idx_max:], tp[:idx_max + 1]]))
+    stack: List[float] = []
+    ranges: List[float] = []
+    weights: List[float] = []
+    for p in reord:
+        stack.append(float(p))
+        while len(stack) >= 3:
+            X = abs(stack[-1] - stack[-2])
+            Y = abs(stack[-2] - stack[-3])
+            if X < Y:
+                break
+            if len(stack) == 3:
+                ranges.append(Y)
+                weights.append(0.5)
+                stack.pop(0)
+            else:
+                ranges.append(Y)
+                weights.append(1.0)
+                stack.pop(-2)
+                stack.pop(-2)
+    for i in range(len(stack) - 1):
+        ranges.append(abs(stack[i + 1] - stack[i]))
+        weights.append(0.5)
+    return np.array(ranges, dtype=float), np.array(weights, dtype=float)
+
+
+def _true_staircase_wave(n: int, mp: float, ma: float, sa: float, n_jiggles: float, ph: float) -> np.ndarray:
+    """Realistic 5-minute cloud-interrupted staircase wave: deep outer hysteresis loop interrupted by micro-reversals."""
+    t = np.arange(n, dtype=float)
+    u = ((t / mp) + ph / (2.0 * math.pi)) % 1.0
+    tri = 1.0 - 4.0 * np.abs(u - 0.5)
+    jig = sa * np.sin(2.0 * math.pi * n_jiggles * u * 2.0 + 0.5)
+    return np.clip(0.50 + ma * tri + jig, 0.04, 0.96)
+
+
+def _generate_soc_profile(archetype: int, n_ints: int, rng: np.random.Generator, intensity: float = 1.0) -> np.ndarray:
+    """Generate realistic 5-minute NEM BESS SoC trajectories in [0.04, 0.96] across 4 sharply separated dispatch regimes."""
+    t = np.arange(n_ints, dtype=float)
+    ph = float(rng.uniform(0.0, 2.0 * math.pi))
+    if archetype == 0:
+        # Smooth 1-cycle/day diurnal solar-to-evening cycle (288 x 5-min intervals)
+        amp = float(rng.uniform(0.32, 0.38)) * intensity
+        soc = 0.50 + amp * np.sin(2.0 * math.pi * t / 288.0 + ph)
+    elif archetype == 1:
+        # 1.0 cycle/day with 12 solar-cloud staircase reversals per half-cycle (local TP tiny, outer RF deep!)
+        amp_m = float(rng.uniform(0.31, 0.35)) * intensity
+        amp_s = float(rng.uniform(0.08, 0.10)) * intensity
+        soc = _true_staircase_wave(n_ints, 288.0, amp_m, amp_s, 12.0, ph)
+    elif archetype == 2:
+        # 2.5 cycles/day (115.2 x 5-min) DER staircase with 8 cloud reversals (same daily max-min, 2.5x RF!)
+        amp_m = float(rng.uniform(0.32, 0.36)) * intensity
+        amp_s = float(rng.uniform(0.08, 0.10)) * intensity
+        soc = _true_staircase_wave(n_ints, 115.2, amp_m, amp_s, 8.0, ph)
+    else:
+        # High-frequency shallow FCAS dither (1-hr period, small DoD -> huge EFC, tiny RF!)
+        amp_f = float(rng.uniform(0.08, 0.10)) * intensity
+        soc = 0.50 + amp_f * np.sin(2.0 * math.pi * t / 12.0 + ph) + 0.03 * np.sin(2.0 * math.pi * t / 288.0 + ph)
+    soc = soc + rng.normal(0.0, 0.002, size=n_ints)
+    return np.clip(soc, 0.04, 0.96)
+
+
+def _generate_fy_dispatch(yr: str, n_ints: int = T_FY_INTS) -> np.ndarray:
+    """Filed FY2028-FY2031 5-minute NEM BESS dispatch profiles ramping into multi-cycle cloud-staircase shifting."""
+    if yr == "FY2028":
+        return _true_staircase_wave(n_ints, 288.0, 0.28, 0.09, 10.0, 0.3)  # 1.0 cyc/day staircase
+    elif yr == "FY2029":
+        return _true_staircase_wave(n_ints, 115.2, 0.31, 0.09, 8.0, 0.5)   # 2.5 cyc/day staircase
+    elif yr == "FY2030":
+        return _true_staircase_wave(n_ints, 72.0,  0.33, 0.09, 6.0, 0.7)   # 4.0 cyc/day staircase
+    else:  # FY2031
+        return _true_staircase_wave(n_ints, 48.0,  0.35, 0.09, 5.0, 0.9)   # 6.0 cyc/day staircase
 
 
 # =============================================================================
 # SIMULATION: GENERATE WORLD ARRAYS
 # =============================================================================
 
+def _simulate_hawkes_feeder(mu0: float, eta: float, omega: float, T: float, rng: np.random.Generator) -> np.ndarray:
+    """Exact stationary Hawkes process simulation on [0, T] via immigrant-offspring branching tree with 200h burn-in."""
+    burn = 200.0
+    n_imm = int(rng.poisson(mu0 * (T + burn)))
+    imm = rng.uniform(-burn, T, size=n_imm)
+    all_ev = list(imm)
+    frontier = list(imm)
+    while frontier:
+        arr = np.array(frontier, dtype=float)
+        n_kids = rng.poisson(eta, size=len(arr))
+        tot_kids = int(n_kids.sum())
+        if tot_kids == 0:
+            break
+        parents = np.repeat(arr, n_kids)
+        delays = rng.exponential(scale=1.0 / omega, size=tot_kids)
+        kids = parents + delays
+        kids = kids[kids <= T]
+        if len(kids) == 0:
+            break
+        all_ev.extend(kids.tolist())
+        frontier = kids.tolist()
+    ev = np.array(all_ev, dtype=float)
+    ev = ev[(ev >= 0.0) & (ev <= T)]
+    ev.sort()
+    return ev
+
+
 def simulate_world(seed: int = SEED) -> dict:
     rng = np.random.default_rng(seed)
 
     # -------------------------------------------------------------------------
-    # STEP 1 WORLD: Original-Installation MV Cable-Joint Cohort (2016-2027)
+    # STEP 1 WORLD: Self-Exciting Hawkes MV Feeder Faults (2025-2027)
     # -------------------------------------------------------------------------
-    Z_vault = rng.gamma(shape=S1_ALPHA_TRUE, scale=1.0 / S1_ALPHA_TRUE, size=N_VAULTS)
-    vault_zone = rng.integers(0, 4, size=N_VAULTS)  # 4 SA operating zones (benign covariate)
-    v_ids, durs, evs, inst_ts = [], [], [], []
-    for v in range(N_VAULTS):
-        zv = float(Z_vault[v])
-        t_inst = float(rng.uniform(0.0, 5.5))  # installed 2016 to mid-2021
-        for _ in range(SOCKETS_PER_VAULT):
-            u = float(rng.uniform(1e-12, 1.0 - 1e-12))
-            dur = S1_LAM_TRUE * ((-math.log(u)) / zv) ** (1.0 / S1_K_TRUE)
-            if t_inst + dur <= ARCHIVE_YRS:
-                v_ids.append(v); durs.append(dur); evs.append(1.0); inst_ts.append(t_inst)
-            else:
-                v_ids.append(v); durs.append(ARCHIVE_YRS - t_inst); evs.append(0.0); inst_ts.append(t_inst)
+    feeder_events: List[np.ndarray] = []
+    for _ in range(N_FEEDERS):
+        ev = _simulate_hawkes_feeder(S1_MU0_FDR_TRUE, S1_ETA_TRUE, S1_OMEGA_TRUE, T_HIST_HRS, rng)
+        feeder_events.append(ev)
+    n_tot_faults = sum(len(e) for e in feeder_events)
+    fault_mwh = rng.gamma(shape=16.0, scale=S1_MWH_PER_FAULT / 16.0, size=n_tot_faults)
 
-    fault_mwh = rng.gamma(shape=16.0, scale=S1_MWH_PER_FAULT / 16.0, size=int(sum(evs)))
-    s1_data = {
-        "Z_true": Z_vault,
-        "vault_zone": vault_zone,
-        "v_id": np.array(v_ids, dtype=int),
-        "dur": np.array(durs, dtype=float),
-        "ev": np.array(evs, dtype=float),
-        "inst_t": np.array(inst_ts, dtype=float),
-        "fault_mwh": fault_mwh,
+    truth_s1 = {
+        yr: (N_FEEDERS * S1_MU0_FDR_TRUE * 8760.0 * S1_L_SCALE[yr] / (1.0 - S1_ETA_TRUE * S1_PHI[yr])) * S1_MWH_PER_FAULT / 1000.0
+        for yr in YEARS
     }
 
-    # Exact true in-vault steady-state renewal rate E[Z^(1/k)] / (lam * Gamma(1 + 1/k))
-    ez_invk_true = math.exp(gammaln(S1_ALPHA_TRUE + 1.0 / S1_K_TRUE) - gammaln(S1_ALPHA_TRUE)) / (S1_ALPHA_TRUE ** (1.0 / S1_K_TRUE))
-    r_true_s1 = ez_invk_true / (S1_LAM_TRUE * float(sp_gamma(1.0 + 1.0 / S1_K_TRUE)))
-    truth_s1 = {yr: S1_ACTIVE_SOCKETS[yr] * r_true_s1 * S1_MWH_PER_FAULT / 1000.0 for yr in YEARS}
-
     # -------------------------------------------------------------------------
-    # STEP 2 WORLD: 2026 RCT Pilot (RETAIL_CIS only) + 3-Engine Settlement Panel
+    # STEP 2 WORLD: Irregular SCADA Harmonic Current Polls (Sub-Nyquist)
     # -------------------------------------------------------------------------
-    n_pilot = 240
-    pilot_treat = np.array([1] * 120 + [0] * 120, dtype=int)
-    rng.shuffle(pilot_treat)
-    pilot_feeder = rng.integers(0, N_FEEDERS, size=n_pilot)
-    pilot_exposed_mwh = rng.uniform(180.0, 320.0, size=n_pilot)
-    pilot_storm = rng.normal(0.0, 1.0, size=n_pilot)
-    pilot_shortfall = (
-        pilot_treat * S2_RATES_TRUE["RETAIL_CIS"] * pilot_exposed_mwh
-        + rng.normal(0.0, 1.35, size=n_pilot)
-    )
+    dts = rng.uniform(0.38, 1.62, size=N_POLLS_HIST)
+    t_polls = np.cumsum(dts)
+    i_clean = np.full(N_POLLS_HIST, S2_I_DC, dtype=float)
+    for fk, ak, pk in S2_MODES_TRUE:
+        i_clean += ak * np.cos(2.0 * math.pi * fk * t_polls + pk)
+    i_obs = i_clean + rng.normal(0.0, S2_NOISE_SD, size=N_POLLS_HIST)
 
-    n_fw = N_FEEDERS * N_WEEKS_HIST
-    f_arr = np.repeat(np.arange(N_FEEDERS), N_WEEKS_HIST)
-    w_arr = np.tile(np.arange(N_WEEKS_HIST), N_FEEDERS)
-
-    storm_idx = rng.normal(0.0, 1.0, size=n_fw)
-    p_hub_out = 1.0 / (1.0 + np.exp(-(-2.55 + 1.45 * storm_idx)))
-    full_hub_flag = (rng.random(n_fw) < p_hub_out).astype(int)
-    hub_out_hrs = np.where(full_hub_flag == 1, rng.uniform(8.0, 26.0, size=n_fw), 0.0)
-
-    patch_hrs = {}
-    for eng in ENGINES:
-        p_flag = ((full_hub_flag == 0) & (rng.random(n_fw) < 0.14)).astype(int)
-        patch_hrs[eng] = np.where(p_flag == 1, rng.uniform(6.0, 22.0, size=n_fw), 0.0)
-
-    pilot_pause_hrs = np.zeros(n_fw)
-    w26 = (w_arr >= 52) & (w_arr < 104) & (full_hub_flag == 0) & (patch_hrs["RETAIL_CIS"] == 0)
-    w26_idx = np.where(w26)[0]
-    chosen_p = rng.choice(w26_idx, size=min(120, len(w26_idx)), replace=False)
-    pilot_pause_hrs[chosen_p] = rng.uniform(10.0, 20.0, size=len(chosen_p))
-
-    base_mwh_hr = {"RETAIL_CIS": 16.5, "EMBED_NET": 9.8, "SOLAR_EXPORT": 8.4}
-    feeder_scale = rng.uniform(0.82, 1.18, size=N_FEEDERS)
-    season = 1.0 + 0.18 * np.sin(2.0 * np.pi * w_arr / 52.0)
-
-    s2_panel = {}
-    for eng in ENGINES:
-        mwh_hr = base_mwh_hr[eng] * feeder_scale[f_arr] * season * rng.uniform(0.95, 1.05, size=n_fw)
-        exp_hub = hub_out_hrs * mwh_hr
-        exp_patch = patch_hrs[eng] * mwh_hr
-        exp_pilot = (pilot_pause_hrs if eng == "RETAIL_CIS" else np.zeros(n_fw)) * mwh_hr
-
-        rate = S2_RATES_TRUE[eng]
-        storm_mask = np.where(full_hub_flag == 1, -0.60 * rate * exp_hub * np.clip(0.55 + 0.35 * storm_idx, 0.25, 1.35), 0.0)
-        base_noise = rng.normal(0.0, 1.35, size=n_fw)
-        shortfall = rate * (exp_hub + exp_patch + exp_pilot) + storm_mask + 0.40 * storm_idx + base_noise
-        s2_panel[eng] = {
-            "feeder": f_arr,
-            "week": w_arr,
-            "storm_idx": storm_idx,
-            "mwh_hr": mwh_hr,
-            "exp_hub": exp_hub,
-            "exp_patch": exp_patch,
-            "exp_pilot": exp_pilot,
-            "full_hub_flag": full_hub_flag,
-            "shortfall_mwh": shortfall,
-        }
-
-    s2_data = {
-        "pilot": {
-            "treat": pilot_treat,
-            "feeder": pilot_feeder,
-            "exposed_mwh": pilot_exposed_mwh,
-            "storm": pilot_storm,
-            "shortfall_mwh": pilot_shortfall,
-        },
-        "panel": s2_panel,
+    slew_ms_true = 0.5 * sum((2.0 * math.pi * fk) ** 2 * (ak ** 2) for fk, ak, _ in S2_MODES_TRUE)
+    truth_s2 = {
+        yr: N_FEEDERS * S2_C_EDDY * (S2_GAMMA[yr] ** 2) * slew_ms_true * 8760.0 / 1.0e6
+        for yr in YEARS
     }
-    truth_s2 = {yr: sum(S2_EXPOSED_GWH[yr][e] * S2_RATES_TRUE[e] for e in ENGINES) for yr in YEARS}
 
     # -------------------------------------------------------------------------
-    # STEP 3 WORLD: Hierarchical Spatial Support (Feeder -> Lateral -> Tx -> Premise)
+    # STEP 3 WORLD: 48 Community BESS Racks (5-min NEM SoC + 3 Annual EIS Tests)
     # -------------------------------------------------------------------------
-    n_h = 2190
-    h_idx = np.arange(n_h)
-    diurnal = np.sin(2.0 * np.pi * (h_idx % 24) / 24.0)
-    seasonal = np.cos(2.0 * np.pi * h_idx / 730.0)
+    rack_socs: List[np.ndarray] = []
+    rack_arch = np.array([0] * 18 + [3] * 14 + [1] * 10 + [2] * 6, dtype=int)
+    ann_scale = 105120.0 / float(T_RACK_INTS)
 
-    lat_map = np.repeat(np.arange(len(LATERAL_SIZES)), LATERAL_SIZES)
-    lat_perm_offsets = rng.uniform(-9.0, 9.0, size=(N_FEEDERS, len(LATERAL_SIZES)))
-    lat_perm_offsets -= np.sum(lat_perm_offsets * LATERAL_SIZES[None, :], axis=1, keepdims=True) / TX_PER_FEEDER
+    rack_dr_yr1 = np.zeros(N_RACKS_HIST)
+    rack_dr_yr2 = np.zeros(N_RACKS_HIST)
+    rack_dr_yr3 = np.zeros(N_RACKS_HIST)
+    for i in range(N_RACKS_HIST):
+        inten = float(rng.uniform(0.88, 1.04))
+        soc = _generate_soc_profile(int(rack_arch[i]), T_RACK_INTS, rng, intensity=inten)
+        rack_socs.append(soc)
+        r, w = rainflow_4pt(soc)
+        stress_yr = ann_scale * float(np.sum(w * (r ** S3_BETA_TRUE)))
+        true_dr = S3_ALPHA_TRUE * stress_yr
+        rack_dr_yr1[i] = true_dr * math.exp(float(rng.normal(0.0, S3_SIGMA_LOG)))
+        rack_dr_yr2[i] = true_dr * math.exp(float(rng.normal(0.0, S3_SIGMA_LOG)))
+        rack_dr_yr3[i] = true_dr * math.exp(float(rng.normal(0.0, S3_SIGMA_LOG)))
 
-    feeder_base_mu = rng.uniform(42.0, 50.0, size=N_FEEDERS)
-    L_feeder = np.zeros((N_FEEDERS, n_h))
-    L_lateral = np.zeros((N_FEEDERS, len(LATERAL_SIZES), n_h))
+    fy_socs = {yr: _generate_fy_dispatch(yr, T_FY_INTS) for yr in YEARS}
+    fy_rf = {yr: rainflow_4pt(fy_socs[yr]) for yr in YEARS}
 
-    n_prem_sample_per_f = 20
-    n_prem_hrs = 110
-    prem_sample_feeder = np.repeat(np.arange(N_FEEDERS), n_prem_sample_per_f * n_prem_hrs)
-    prem_sample_hr = np.tile(np.repeat(np.arange(n_prem_hrs), n_prem_sample_per_f), N_FEEDERS)
-    prem_sample_kw = np.zeros(N_FEEDERS * n_prem_sample_per_f * n_prem_hrs)
-
-    for f in range(N_FEEDERS):
-        mu_fh = feeder_base_mu[f] + 14.0 * diurnal + 6.0 * seasonal + rng.normal(0.0, 3.5, size=n_h)
-        v_shared = rng.normal(0.0, S3_SIGMA_T, size=(TX_PER_FEEDER, n_h))
-        w_sum = rng.normal(0.0, S3_SIGMA_P * math.sqrt(N_PREM_PER_TX), size=(TX_PER_FEEDER, n_h))
-        tx_load = mu_fh[None, :] + lat_perm_offsets[f, lat_map][:, None] + N_PREM_PER_TX * v_shared + w_sum
-        L_feeder[f] = tx_load.sum(axis=0)
-        for s in range(len(LATERAL_SIZES)):
-            L_lateral[f, s] = tx_load[lat_map == s].sum(axis=0)
-
-        tx_pick = rng.integers(0, TX_PER_FEEDER, size=n_prem_sample_per_f)
-        start = f * n_prem_sample_per_f * n_prem_hrs
-        for hi in range(n_prem_hrs):
-            prem_kw = (
-                (mu_fh[hi] + lat_perm_offsets[f, lat_map[tx_pick]]) / N_PREM_PER_TX
-                + v_shared[tx_pick, hi]
-                + rng.normal(0.0, S3_SIGMA_P, size=n_prem_sample_per_f)
-            )
-            idx0 = start + hi * n_prem_sample_per_f
-            prem_sample_kw[idx0:idx0 + n_prem_sample_per_f] = prem_kw
-
-    s3_data = {
-        "L_feeder": L_feeder,
-        "L_lateral": L_lateral,
-        "lat_sizes": LATERAL_SIZES,
-        "prem_feeder": prem_sample_feeder,
-        "prem_hr": prem_sample_hr,
-        "prem_kw": prem_sample_kw,
-    }
-    truth_s3 = {yr: _score_tx_loss_gwh(yr, S3_V_TX_TRUE) for yr in YEARS}
+    truth_s3, truth_dr31 = _score_bess_loss_rf(S3_ALPHA_TRUE, S3_BETA_TRUE, fy_rf)
     truth_ulr = _combine_ulr(truth_s1, truth_s2, truth_s3)
 
     return {
         "seed": seed,
-        "s1": s1_data,
-        "s2": s2_data,
-        "s3": s3_data,
+        "s1": {"feeder_events": feeder_events, "fault_mwh": fault_mwh},
+        "s2": {"t_polls": t_polls, "i_obs": i_obs},
+        "s3": {
+            "rack_socs": rack_socs,
+            "rack_arch": rack_arch,
+            "rack_dr": np.column_stack([rack_dr_yr1, rack_dr_yr2, rack_dr_yr3]),
+            "fy_socs": fy_socs,
+            "fy_rf": fy_rf,
+        },
         "truth": {
             "s1": truth_s1,
-            "s1_rate": r_true_s1,
+            "s1_eta": S1_ETA_TRUE,
             "s2": truth_s2,
+            "s2_slew": slew_ms_true,
             "s3": truth_s3,
-            "V_tx": S3_V_TX_TRUE,
+            "s3_dr31": truth_dr31,
+            "s3_beta": S3_BETA_TRUE,
             "ulr": truth_ulr,
         },
     }
 
 
-def _score_tx_loss_gwh(yr: str, v_tx: float) -> float:
-    hrs = np.arange(8760, dtype=float)
-    mu_h = S3_MEAN_KW[yr] + S3_AMP_KW * np.sin(2.0 * np.pi * (hrs % 24.0) / 24.0) + 6.0 * np.cos(2.0 * np.pi * hrs / 8760.0)
-    v_pos = max(float(v_tx), 0.0)
-    if v_pos < 1e-9:
-        ex2 = np.maximum(0.0, mu_h - S3_C_TX_KW) ** 2
-    else:
-        sd = math.sqrt(v_pos)
-        z = (mu_h - S3_C_TX_KW) / sd
-        ex2 = v_pos * ((1.0 + z * z) * norm.cdf(z) + z * norm.pdf(z))
-    kw_per_tx_h = S3_C_CU * (mu_h * mu_h + v_pos) + S3_C_OV * ex2
-    return float(np.sum(kw_per_tx_h) * N_TX_TOTAL / 1.0e6)
+def _score_bess_loss_rf(alpha: float, beta: float, fy_rf: Dict[str, Tuple[np.ndarray, np.ndarray]]) -> Tuple[Dict[str, float], float]:
+    fy_scale = 105120.0 / float(T_FY_INTS)
+    r_cum = S3_R0_MOHM
+    out = {}
+    dr_last = 0.0
+    for yr in YEARS:
+        r, w = fy_rf[yr]
+        dr = alpha * fy_scale * float(np.sum(w * (r ** beta)))
+        r_cum = r_cum + dr
+        dr_last = dr
+        out[yr] = S3_N_RACKS_FY[yr] * (r_cum * 1e-3) * (S3_I_RMS_FY[yr] ** 2) * 8760.0 / 1.0e9
+    return out, dr_last
 
 
 def _combine_ulr(s1_yr: Dict[str, float], s2_yr: Dict[str, float], s3_yr: Dict[str, float]) -> Dict[str, float]:
     out = {}
     for yr in YEARS:
         num = s1_yr[yr] + s2_yr[yr] + s3_yr[yr] + E_CORE_FIXED_GWH
-        den = E_GROSS_SALES_GWH[yr] - s2_yr[yr]
+        den = E_GROSS_SALES_GWH[yr] - s1_yr[yr]
         out[yr] = 100.0 * num / den
     return out
 
 
 # =============================================================================
-# STEP 1 ESTIMATORS (frailty_renewal_hazard_crossover)
+# STEP 1 ESTIMATORS (hawkes_branching_cascade_amplification)
 # =============================================================================
 
-def fit_step1(world: dict, mode: str = "golden") -> dict:
-    s1 = world["s1"]
-    v_id, dur, ev = s1["v_id"], s1["dur"], s1["ev"]
-    mwh_fault = float(np.mean(s1["fault_mwh"]))
-    d_v = np.bincount(v_id, weights=ev, minlength=N_VAULTS)
+def _hawkes_exp_nll(params: np.ndarray, events_list: List[np.ndarray], T: float, l2_om: float = 0.0) -> float:
+    mu = math.exp(params[0])
+    eta = 1.0 / (1.0 + math.exp(-params[1])) * 0.96
+    omega = math.exp(params[2])
+    nll = 0.0
+    for ev in events_list:
+        n = len(ev)
+        if n == 0:
+            nll += mu * T
+            continue
+        dt = np.diff(ev)
+        dec = np.exp(-omega * dt)
+        A = np.zeros(n, dtype=float)
+        acc = 0.0
+        for i in range(1, n):
+            acc = dec[i - 1] * (1.0 + acc)
+            A[i] = acc
+        lam = mu + eta * omega * A
+        ll_ev = float(np.sum(np.log(np.maximum(lam, 1e-15))))
+        comp = mu * T + eta * float(np.sum(1.0 - np.exp(-omega * (T - ev))))
+        nll += comp - ll_ev
+    if l2_om > 0.0:
+        nll += l2_om * ((params[2] - math.log(0.45)) ** 2)
+    return nll
 
-    # 1. Shared Gamma-Weibull frailty MLE (closed-form marginal likelihood)
-    def nll_gw(p):
-        k, lam, a = math.exp(p[0]), math.exp(p[1]), math.exp(p[2])
-        H = (dur / lam) ** k
-        H_v = np.bincount(v_id, weights=H, minlength=N_VAULTS)
-        log_h = math.log(k) - math.log(lam) + (k - 1.0) * np.log(dur / lam)
-        return -(float(np.sum(ev * log_h)) + float(
-            np.sum(gammaln(a + d_v) - gammaln(a) + a * math.log(a) - (a + d_v) * np.log(a + H_v))
-        ))
 
-    res_gw = minimize(nll_gw, [math.log(2.5), math.log(4.0), math.log(0.35)], method="BFGS")
-    k_gw, lam_gw, a_gw = math.exp(res_gw.x[0]), math.exp(res_gw.x[1]), math.exp(res_gw.x[2])
-    H_v_gw = np.bincount(v_id, weights=(dur / lam_gw) ** k_gw, minlength=N_VAULTS)
+def fit_step1(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
+    evs = world["s1"]["feeder_events"]
+    mwh_fault = float(np.mean(world["s1"]["fault_mwh"]))
+    total_n = sum(len(e) for e in evs)
+    lam_emp = total_n / (N_FEEDERS * T_HIST_HRS)
 
-    # 2. Marginal Weibull MLE (ignoring vault frailty)
-    def nll_mw(p):
-        k, lam = math.exp(p[0]), math.exp(p[1])
-        H = (dur / lam) ** k
-        log_h = math.log(k) - math.log(lam) + (k - 1.0) * np.log(dur / lam)
-        return -float(np.sum(ev * log_h - H))
+    if _cache is not None and "g" in _cache:
+        mu_g, eta_g, om_g, fano_168 = _cache["g"]
+    else:
+        res_g = minimize(_hawkes_exp_nll, [math.log(0.009), 0.5, math.log(0.45)], args=(evs, T_HIST_HRS, 0.0), method="BFGS")
+        mu_g = math.exp(res_g.x[0])
+        eta_g = 1.0 / (1.0 + math.exp(-res_g.x[1])) * 0.96
+        om_g = math.exp(res_g.x[2])
+        bin_counts = []
+        n_bins = int(T_HIST_HRS // 168.0)
+        for ev in evs:
+            idx = np.floor(ev / 168.0).astype(int)
+            idx = idx[(idx >= 0) & (idx < n_bins)]
+            bin_counts.append(np.bincount(idx, minlength=n_bins))
+        bc = np.concatenate(bin_counts)
+        fano_168 = float(np.var(bc, ddof=1) / max(np.mean(bc), 1e-9))
+        if _cache is not None:
+            _cache["g"] = (mu_g, eta_g, om_g, fano_168)
 
-    res_mw = minimize(nll_mw, [math.log(1.3), math.log(7.0)], method="BFGS")
-    k_mw, lam_mw = math.exp(res_mw.x[0]), math.exp(res_mw.x[1])
-    lrt_frailty = 2.0 * (float(res_mw.fun) - float(res_gw.fun))
-
-    def rate_gam_weib(k: float, lam: float, a: float) -> float:
-        ez = math.exp(gammaln(a + 1.0 / k) - gammaln(a)) / (a ** (1.0 / k))
-        return ez / (lam * float(sp_gamma(1.0 + 1.0 / k)))
-
-    r_gw = rate_gam_weib(k_gw, lam_gw, a_gw)
+    def _score_hawkes(mu0: float, eta: float) -> Dict[str, float]:
+        return {
+            yr: (N_FEEDERS * mu0 * 8760.0 * S1_L_SCALE[yr] / max(1.0 - eta * S1_PHI[yr], 0.04)) * mwh_fault / 1000.0
+            for yr in YEARS
+        }
 
     if mode == "golden":
-        r_use = r_gw
-    elif mode == "v_ln_weib":
-        # Shared LogNormal-Weibull MLE via 48-pt Gauss-Hermite quadrature
-        gh_x, gh_w = np.polynomial.hermite.hermgauss(48)
-        gh_w = gh_w / math.sqrt(math.pi)
-        def nll_ln(p):
-            k, lam, sig = math.exp(p[0]), math.exp(p[1]), math.exp(p[2])
-            H = (dur / lam) ** k
-            H_v = np.bincount(v_id, weights=H, minlength=N_VAULTS)
-            log_h = math.log(k) - math.log(lam) + (k - 1.0) * np.log(dur / lam)
-            zg = np.exp(sig * math.sqrt(2.0) * gh_x - 0.5 * sig * sig)
-            li = d_v[:, None] * np.log(zg[None, :]) - H_v[:, None] * zg[None, :]
-            m = li.max(axis=1, keepdims=True)
-            return -(float(np.sum(ev * log_h)) + float(np.sum(m[:, 0] + np.log(np.sum(gh_w[None, :] * np.exp(li - m), axis=1)))))
-        res_ln = minimize(nll_ln, [math.log(2.6), math.log(4.2), math.log(1.6)], method="L-BFGS-B")
-        kln, lamln, sigln = math.exp(res_ln.x[0]), math.exp(res_ln.x[1]), math.exp(res_ln.x[2])
-        r_use = math.exp(0.5 * (1.0 / kln) * (1.0 / kln - 1.0) * (sigln ** 2)) / (lamln * float(sp_gamma(1.0 + 1.0 / kln)))
-    elif mode == "v_eb_vault":
-        # Empirical-Bayes average of posterior E[Z_v^(1/k) | vault v] across all 900 observed vaults
-        ez_post = np.exp(gammaln(a_gw + d_v + 1.0 / k_gw) - gammaln(a_gw + d_v)) / ((a_gw + H_v_gw) ** (1.0 / k_gw))
-        r_use = float(np.mean(ez_post)) / (lam_gw * float(sp_gamma(1.0 + 1.0 / k_gw)))
-    elif mode == "v_zone_fe":
-        # Shared Gamma-Weibull with 4 zone covariates
-        z_code = s1["vault_zone"]
-        def nll_z(p):
-            k, lam, a = math.exp(p[0]), math.exp(p[1]), math.exp(p[2])
-            bz = np.array([0.0, p[3], p[4], p[5]])
-            mult_v = np.exp(bz[z_code])
-            H = ((dur / lam) ** k) * mult_v[v_id]
-            H_v = np.bincount(v_id, weights=H, minlength=N_VAULTS)
-            log_h = math.log(k) - math.log(lam) + (k - 1.0) * np.log(dur / lam) + bz[z_code[v_id]]
-            return -(float(np.sum(ev * log_h)) + float(
-                np.sum(gammaln(a + d_v) - gammaln(a) + a * math.log(a) - (a + d_v) * np.log(a + H_v))
-            ))
-        res_z = minimize(nll_z, [math.log(k_gw), math.log(lam_gw), math.log(a_gw), 0.0, 0.0, 0.0], method="BFGS")
-        kz, lamz, az = math.exp(res_z.x[0]), math.exp(res_z.x[1]), math.exp(res_z.x[2])
-        bz = np.array([0.0, res_z.x[3], res_z.x[4], res_z.x[5]])
-        mult_v = np.exp(bz[z_code])
-        ez = math.exp(gammaln(az + 1.0 / kz) - gammaln(az)) / (az ** (1.0 / kz))
-        r_use = float(np.mean(mult_v ** (1.0 / kz))) * ez / (lamz * float(sp_gamma(1.0 + 1.0 / kz)))
-    elif mode == "v_gam_pe":
-        # Shared Gamma-Piecewise-Exponential (12 1-year baseline hazard knots, semiparametric frailty!)
-        E_vb = np.zeros((N_VAULTS, 12), dtype=float)
-        ev_b = np.zeros(12, dtype=float)
-        for b in range(12):
-            E_vb[:, b] = np.bincount(v_id, weights=np.clip(dur - b, 0.0, 1.0), minlength=N_VAULTS)
-            ev_b[b] = float(np.sum((ev == 1) & (dur >= b) & (dur < b + 1)))
-        def nll_pe(p):
-            hb = np.exp(p[:12])
-            a = math.exp(p[12])
-            H_v = E_vb @ hb
-            return -(float(np.sum(ev_b * np.log(hb))) + float(
-                np.sum(gammaln(a + d_v) - gammaln(a) + a * math.log(a) - (a + d_v) * np.log(a + H_v))
-            ))
-        init_h = np.log(np.maximum(0.005, (np.arange(1, 13) / lam_gw) ** k_gw - (np.arange(0, 12) / lam_gw) ** k_gw))
-        res_pe = minimize(nll_pe, np.append(init_h, math.log(a_gw)), method="BFGS")
-        hb = np.exp(res_pe.x[:12])
-        a_pe = math.exp(res_pe.x[12])
-        # Compute E_Z[1 / int_0^inf exp(-Z * H_0(t)) dt] over 150 Gamma quantiles (with tail extrapolation)
-        from scipy.stats import gamma as st_gamma
-        qs = (np.arange(150) + 0.5) / 150.0
-        zq = st_gamma.ppf(qs, a=a_pe, scale=1.0 / a_pe)
-        # Baseline H_0(t) on grid t = 0..80 yr (extending tail at Weibull power slope on years 8..12)
-        t_grid = np.linspace(0.0, 80.0, 1601)
-        H0_grid = np.zeros_like(t_grid)
-        for b in range(12):
-            H0_grid += hb[b] * np.clip(t_grid - b, 0.0, 1.0)
-        # Power-law tail continuation past t=12 matching cumulative H0(12) and last 3-yr slope
-        h_tail = float(np.mean(hb[9:12]))
-        H0_grid += h_tail * np.maximum(0.0, t_grid - 12.0)
-        S_zt = np.exp(-zq[:, None] * H0_grid[None, :])
-        mean_T_z = np.trapezoid(S_zt, t_grid, axis=1)
-        r_use = float(np.mean(1.0 / np.maximum(mean_T_z, 1e-6)))
-    elif mode == "v_trim_recent":
-        # Restrict to vaults installed 2016-2020 (excluding youngest 2021 cohort)
-        m_sub = s1["inst_t"] <= 4.5
-        vs = v_id[m_sub]; ds = dur[m_sub]; es = ev[m_sub]
-        dvs = np.bincount(vs, weights=es, minlength=N_VAULTS)
-        keep_v = np.bincount(vs, minlength=N_VAULTS) > 0
-        def nll_sub(p):
-            k, lam, a = math.exp(p[0]), math.exp(p[1]), math.exp(p[2])
-            H_v = np.bincount(vs, weights=(ds / lam) ** k, minlength=N_VAULTS)
-            log_h = math.log(k) - math.log(lam) + (k - 1.0) * np.log(ds / lam)
-            return -(float(np.sum(es * log_h)) + float(
-                np.sum((gammaln(a + dvs) - gammaln(a) + a * math.log(a) - (a + dvs) * np.log(a + H_v))[keep_v])
-            ))
-        rs = minimize(nll_sub, [math.log(k_gw), math.log(lam_gw), math.log(a_gw)], method="BFGS")
-        r_use = rate_gam_weib(math.exp(rs.x[0]), math.exp(rs.x[1]), math.exp(rs.x[2]))
-    elif mode == "hurried":
-        # Raw archive crude failure rate sum(ev) / sum(dur) (ignores both censoring and vault frailty!)
-        r_use = float(np.sum(ev) / np.sum(dur))
-    elif mode == "direct":
-        # Marginal Kaplan-Meier / Piecewise-Exponential 1 / E_KM[T] (ignores vault frailty!)
-        h_pe = np.array([float(np.sum((ev == 1) & (dur >= b) & (dur < b + 1))) / max(float(np.sum(np.clip(dur - b, 0.0, 1.0))), 1e-9) for b in range(12)])
-        S_pe = np.exp(-np.cumsum(np.concatenate([[0.0], h_pe])))
-        # Tail continuation using final 3-year marginal hazard
-        h_end = float(np.mean(h_pe[9:12]))
-        e_T_km = float(np.trapezoid(S_pe, np.arange(13))) + float(S_pe[-1]) / max(h_end, 1e-6)
-        r_use = 1.0 / e_T_km
+        mu_u, eta_u = mu_g, eta_g
+        yr_gwh = _score_hawkes(mu_u, eta_u)
+    elif mode == "v_double_exp":
+        def nll_2exp(p):
+            mu = math.exp(p[0])
+            e1 = 1.0 / (1.0 + math.exp(-p[1])) * 0.48
+            e2 = 1.0 / (1.0 + math.exp(-p[2])) * 0.48
+            w1, w2 = math.exp(p[3]), math.exp(p[4])
+            nll = 0.0
+            for ev in evs:
+                n = len(ev)
+                dt = np.diff(ev)
+                d1, d2 = np.exp(-w1 * dt), np.exp(-w2 * dt)
+                A1 = np.zeros(n); A2 = np.zeros(n)
+                a1 = a2 = 0.0
+                for i in range(1, n):
+                    a1 = d1[i - 1] * (1.0 + a1)
+                    a2 = d2[i - 1] * (1.0 + a2)
+                    A1[i] = a1; A2[i] = a2
+                lam = mu + e1 * w1 * A1 + e2 * w2 * A2
+                nll += mu * T_HIST_HRS + e1 * float(np.sum(1.0 - np.exp(-w1 * (T_HIST_HRS - ev)))) + e2 * float(np.sum(1.0 - np.exp(-w2 * (T_HIST_HRS - ev)))) - float(np.sum(np.log(np.maximum(lam, 1e-15))))
+            return nll
+        r2 = minimize(nll_2exp, [math.log(mu_g), 0.3, 0.3, math.log(0.28), math.log(0.75)], method="BFGS")
+        mu_u = math.exp(r2.x[0])
+        eta_u = (1.0 / (1.0 + math.exp(-r2.x[1])) + 1.0 / (1.0 + math.exp(-r2.x[2]))) * 0.48
+        yr_gwh = _score_hawkes(mu_u, eta_u)
+    elif mode == "v_em_branching":
+        mu_e, eta_e, om_e = 0.010, 0.50, om_g
+        for _ in range(35):
+            tot_imm = 0.0; tot_off = 0.0
+            for ev in evs:
+                n = len(ev)
+                dt = np.diff(ev)
+                dec = np.exp(-om_e * dt)
+                A = np.zeros(n)
+                acc = 0.0
+                for i in range(1, n):
+                    acc = dec[i - 1] * (1.0 + acc)
+                    A[i] = acc
+                lam = mu_e + eta_e * om_e * A
+                p_imm = mu_e / np.maximum(lam, 1e-15)
+                tot_imm += float(np.sum(p_imm))
+                tot_off += float(np.sum(1.0 - p_imm))
+            mu_e = tot_imm / (N_FEEDERS * T_HIST_HRS)
+            eta_e = tot_off / max(total_n, 1)
+        mu_u, eta_u = mu_e, eta_e
+        yr_gwh = _score_hawkes(mu_u, eta_u)
+    elif mode == "v_feeder_fe":
+        n_f = np.array([len(e) for e in evs], dtype=float)
+        def nll_fe(p):
+            eta = 1.0 / (1.0 + math.exp(-p[0])) * 0.96
+            omega = math.exp(p[1])
+            nll = 0.0
+            for idx_f, ev in enumerate(evs):
+                mu_f = max(1e-6, (n_f[idx_f] / T_HIST_HRS) * (1.0 - eta))
+                n = len(ev)
+                dt = np.diff(ev)
+                dec = np.exp(-omega * dt)
+                A = np.zeros(n)
+                acc = 0.0
+                for i in range(1, n):
+                    acc = dec[i - 1] * (1.0 + acc)
+                    A[i] = acc
+                lam = mu_f + eta * omega * A
+                nll += mu_f * T_HIST_HRS + eta * float(np.sum(1.0 - np.exp(-omega * (T_HIST_HRS - ev)))) - float(np.sum(np.log(np.maximum(lam, 1e-15))))
+            return nll
+        rfe = minimize(nll_fe, [0.5, math.log(om_g)], method="BFGS")
+        eta_u = 1.0 / (1.0 + math.exp(-rfe.x[0])) * 0.96
+        mu_u = lam_emp * (1.0 - eta_u)
+        yr_gwh = _score_hawkes(mu_u, eta_u)
+    elif mode == "v_map_l2":
+        rmap = minimize(_hawkes_exp_nll, [math.log(mu_g), 0.5, math.log(om_g)], args=(evs, T_HIST_HRS, 2.0), method="BFGS")
+        mu_u = math.exp(rmap.x[0])
+        eta_u = 1.0 / (1.0 + math.exp(-rmap.x[1])) * 0.96
+        yr_gwh = _score_hawkes(mu_u, eta_u)
+    elif mode == "v_exact_stat_constraint":
+        def nll_stat(p):
+            eta = 1.0 / (1.0 + math.exp(-p[0])) * 0.96
+            mu = lam_emp * (1.0 - eta)
+            return _hawkes_exp_nll(np.array([math.log(max(mu, 1e-9)), p[0], p[1]]), evs, T_HIST_HRS, 0.0)
+        rst = minimize(nll_stat, [0.5, math.log(om_g)], method="BFGS")
+        eta_u = 1.0 / (1.0 + math.exp(-rst.x[0])) * 0.96
+        mu_u = lam_emp * (1.0 - eta_u)
+        yr_gwh = _score_hawkes(mu_u, eta_u)
+    elif mode == "hurried" or mode == "direct":
+        mu_u, eta_u = lam_emp, 0.0
+        yr_gwh = {yr: (N_FEEDERS * lam_emp * 8760.0 * S1_L_SCALE[yr]) * mwh_fault / 1000.0 for yr in YEARS}
     elif mode == "rigorous":
-        # Marginal Weibull MLE 1 / (lam_mw * Gamma(1 + 1/k_mw)) (ignores vault frailty!)
-        r_use = 1.0 / (lam_mw * float(sp_gamma(1.0 + 1.0 / k_mw)))
+        mu_u, eta_u = lam_emp, 0.0
+        yr_gwh = {yr: (N_FEEDERS * lam_emp * 8760.0 * S1_L_SCALE[yr] * S1_PHI[yr]) * mwh_fault / 1000.0 for yr in YEARS}
     elif mode == "one_fact":
-        # Exact Marginal Burr-XII (recognizes non-monotone decreasing marginal hazard without vault frailty!)
-        t_grid = np.linspace(0.0, 250.0, 25001)
-        S_burr = (1.0 + ((t_grid / lam_gw) ** k_gw) / a_gw) ** (-a_gw)
-        r_use = 1.0 / float(np.trapezoid(S_burr, t_grid))
+        n_sec = sum(int(np.sum(np.diff(e) <= 3.0)) for e in evs if len(e) > 1)
+        sec_share = n_sec / max(total_n, 1)
+        mu_u, eta_u = lam_emp * (1.0 - sec_share), sec_share
+        yr_gwh = {
+            yr: (N_FEEDERS * lam_emp * 8760.0 * S1_L_SCALE[yr] * ((1.0 - sec_share) + sec_share * S1_PHI[yr])) * mwh_fault / 1000.0
+            for yr in YEARS
+        }
     elif mode == "over":
-        # Over-estimating individual renewal rate by 1.55x -> pushes FY2028 above 8.50%!
-        r_use = r_gw * 1.55
+        eta_u = min(0.92, eta_g * 1.24)
+        mu_u = mu_g * 1.45
+        yr_gwh = _score_hawkes(mu_u, eta_u)
     else:
         raise ValueError(mode)
 
-    yr_gwh = {yr: S1_ACTIVE_SOCKETS[yr] * r_use * mwh_fault / 1000.0 for yr in YEARS}
-    disp_ratio = float(np.var(d_v, ddof=1) / max(np.mean(d_v), 1e-9))
-
     return {
         "yr": yr_gwh,
-        "rate": r_use,
-        "rate_golden": r_gw,
-        "k_hat": k_gw,
-        "lam_hat": lam_gw,
-        "alpha_hat": a_gw,
-        "k_marg": k_mw,
-        "lam_marg": lam_mw,
-        "lrt_frailty": lrt_frailty,
-        "disp_ratio": disp_ratio,
+        "eta": eta_u,
+        "mu0": mu_u,
+        "omega": om_g,
+        "fano_168": fano_168,
         "mwh_fault": mwh_fault,
+        "lam_emp": lam_emp,
     }
 
 
 # =============================================================================
-# STEP 2 ESTIMATORS (experiment_reaches_one_reader)
+# STEP 2 ESTIMATORS (sub_nyquist_aliasing_lomb_scargle_eddy_loss)
 # =============================================================================
 
-def fit_step2(world: dict, mode: str = "golden") -> dict:
-    p = world["s2"]["pilot"]
-    panel = world["s2"]["panel"]
+def _fit_modes_on_irregular(t: np.ndarray, y: np.ndarray, freqs_init: List[float], huber: bool = False) -> Tuple[List[float], List[float], float]:
+    yc = y - np.mean(y)
+    freqs = []
+    for f0 in freqs_init:
+        grid = np.linspace(max(0.005, f0 - 0.001), f0 + 0.001, 41)
+        pgram = lombscargle(t, yc, 2.0 * math.pi * grid, normalize=True)
+        freqs.append(float(grid[int(np.argmax(pgram))]))
+    cols = [np.ones_like(t)]
+    for fk in freqs:
+        ang = 2.0 * math.pi * fk * t
+        cols.append(np.cos(ang)); cols.append(np.sin(ang))
+    X = np.column_stack(cols)
+    beta, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    if huber:
+        for _ in range(5):
+            res = y - X @ beta
+            mad = float(np.median(np.abs(res)) / 0.6745)
+            d = 1.345 * max(mad, 1e-6)
+            w = np.where(np.abs(res) <= d, 1.0, d / np.maximum(np.abs(res), 1e-9))
+            sw = np.sqrt(w)
+            beta, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
+    amps = [math.hypot(float(beta[1 + 2 * k]), float(beta[2 + 2 * k])) for k in range(len(freqs))]
+    slew_ms = 0.5 * sum((2.0 * math.pi * fk) ** 2 * (ak ** 2) for fk, ak in zip(freqs, amps))
+    return freqs, amps, slew_ms
 
-    tr = p["treat"] == 1
-    co = p["treat"] == 0
-    rct_rate = float((np.mean(p["shortfall_mwh"][tr]) - np.mean(p["shortfall_mwh"][co])) / np.mean(p["exposed_mwh"][tr]))
-    x_rct = p["treat"] * p["exposed_mwh"]
-    rct_ols = float(np.dot(x_rct, p["shortfall_mwh"]) / np.dot(x_rct, x_rct))
 
-    patch_rates, patch_weather_rates, patch_fe_rates, patch_huber_rates, hub_naive_rates = {}, {}, {}, {}, {}
-    for eng in ENGINES:
-        d = panel[eng]
-        y, eh, ep, es = d["shortfall_mwh"], d["exp_hub"], d["exp_patch"], d["storm_idx"]
-        m_nh = d["full_hub_flag"] == 0
-        xp = ep[m_nh] + (d["exp_pilot"][m_nh] if eng == "RETAIL_CIS" else 0.0)
-        b1, _, _, _ = np.linalg.lstsq(np.column_stack([np.ones(int(m_nh.sum())), xp]), y[m_nh], rcond=None)
-        patch_rates[eng] = float(b1[1])
+def _fast_lomb_scan(t: np.ndarray, y: np.ndarray, f_max: float = 3.5, oversample: int = 4) -> Tuple[np.ndarray, np.ndarray]:
+    yc = y - np.mean(y)
+    t0 = t - t[0]
+    T = float(t0[-1])
+    dt_bin = 1.0 / (8.0 * f_max)
+    M = int(2 ** math.ceil(math.log2(max(256, oversample * T / dt_bin))))
+    idx_f = t0 / dt_bin
+    i0 = np.floor(idx_f).astype(int)
+    frac = idx_f - i0
+    grid = np.zeros(M, dtype=float)
+    np.add.at(grid, i0, yc * (1.0 - frac))
+    np.add.at(grid, i0 + 1, yc * frac)
+    spec = np.fft.rfft(grid)
+    freqs = np.fft.rfftfreq(M, d=dt_bin)
+    mask = (freqs >= 0.01) & (freqs <= f_max)
+    return freqs[mask], np.abs(spec[mask]) ** 2
 
-        Xw = np.column_stack([np.ones(int(m_nh.sum())), xp, es[m_nh]])
-        bw, _, _, _ = np.linalg.lstsq(Xw, y[m_nh], rcond=None)
-        patch_weather_rates[eng] = float(bw[1])
 
-        f_nh = d["feeder"][m_nh]
-        F_mat = np.column_stack([(f_nh == fi).astype(float) for fi in range(N_FEEDERS)])
-        bf, _, _, _ = np.linalg.lstsq(np.column_stack([xp, es[m_nh], F_mat]), y[m_nh], rcond=None)
-        patch_fe_rates[eng] = float(bf[0])
+def _detect_lomb_peaks(t: np.ndarray, y: np.ndarray, f_max: float = 3.5, n_peaks: int = 4) -> List[float]:
+    resid = y - np.mean(y)
+    found: List[float] = []
+    for _ in range(n_peaks):
+        fg, pw = _fast_lomb_scan(t, resid, f_max=f_max, oversample=4)
+        f_pk = float(fg[int(np.argmax(pw))])
+        zgrid = np.linspace(max(0.005, f_pk - 0.0008), f_pk + 0.0008, 41)
+        zp = lombscargle(t, resid, 2.0 * math.pi * zgrid, normalize=True)
+        if float(np.max(zp)) < 0.02:
+            break
+        f_ref = float(zgrid[int(np.argmax(zp))])
+        found.append(f_ref)
+        cols = [np.ones_like(t)]
+        for fk in found:
+            ang = 2.0 * math.pi * fk * t
+            cols.append(np.cos(ang)); cols.append(np.sin(ang))
+        X = np.column_stack(cols)
+        b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+        resid = y - X @ b
+    found.sort()
+    return found
 
-        res = y[m_nh] - Xw @ bw
-        delta = 1.345 * float(np.median(np.abs(res)) / 0.6745)
-        w_h = np.where(np.abs(res) <= delta, 1.0, delta / np.maximum(np.abs(res), 1e-9))
-        bh, _, _, _ = np.linalg.lstsq(Xw * np.sqrt(w_h)[:, None], y[m_nh] * np.sqrt(w_h), rcond=None)
-        patch_huber_rates[eng] = float(bh[1])
 
-        m_np = ep == 0
-        bhub, _, _, _ = np.linalg.lstsq(np.column_stack([np.ones(int(m_np.sum())), eh[m_np]]), y[m_np], rcond=None)
-        hub_naive_rates[eng] = float(bhub[1])
+def fit_step2(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
+    t = world["s2"]["t_polls"]
+    y = world["s2"]["i_obs"]
 
-    def _score_rates(rates: Dict[str, float]) -> Dict[str, float]:
-        return {yr: float(sum(S2_EXPOSED_GWH[yr][e] * rates[e] for e in ENGINES)) for yr in YEARS}
+    if _cache is not None and "g" in _cache:
+        peaks, freqs_g, amps_g, slew_g, r2_un = _cache["g"]
+    else:
+        peaks = _detect_lomb_peaks(t, y, f_max=3.5, n_peaks=4)
+        freqs_g, amps_g, slew_g = _fit_modes_on_irregular(t, y, peaks, huber=False)
+        cols_g = [np.ones_like(t)]
+        for fk in freqs_g:
+            ang = 2.0 * math.pi * fk * t
+            cols_g.append(np.cos(ang)); cols_g.append(np.sin(ang))
+        Xg = np.column_stack(cols_g)
+        bg, _, _, _ = np.linalg.lstsq(Xg, y, rcond=None)
+        r2_un = 1.0 - float(np.var(y - Xg @ bg) / np.var(y))
+        if _cache is not None:
+            _cache["g"] = (peaks, freqs_g, amps_g, slew_g, r2_un)
+
+    def _score_slew(slew_ms: float) -> Dict[str, float]:
+        return {yr: N_FEEDERS * S2_C_EDDY * (S2_GAMMA[yr] ** 2) * slew_ms * 8760.0 / 1.0e6 for yr in YEARS}
 
     if mode == "golden":
-        r_use = {"RETAIL_CIS": rct_ols, "EMBED_NET": patch_weather_rates["EMBED_NET"], "SOLAR_EXPORT": patch_weather_rates["SOLAR_EXPORT"]}
-    elif mode == "v_all_patch":
-        r_use = dict(patch_rates)
-    elif mode == "v_patch_fe":
-        r_use = dict(patch_fe_rates)
-    elif mode == "v_patch_huber":
-        r_use = dict(patch_huber_rates)
-    elif mode == "v_rct_diff_plus_patch":
-        r_use = {"RETAIL_CIS": rct_rate, "EMBED_NET": patch_rates["EMBED_NET"], "SOLAR_EXPORT": patch_rates["SOLAR_EXPORT"]}
-    elif mode == "v_patch_only_no_pilot":
-        r_use = {}
-        for eng in ENGINES:
-            d = panel[eng]
-            m_clean = (d["full_hub_flag"] == 0) & (d["exp_pilot"] == 0)
-            bc, _, _, _ = np.linalg.lstsq(np.column_stack([np.ones(int(m_clean.sum())), d["exp_patch"][m_clean], d["storm_idx"][m_clean]]), d["shortfall_mwh"][m_clean], rcond=None)
-            r_use[eng] = float(bc[1])
+        slew_u = slew_g
+    elif mode == "v_huber_ls":
+        _, _, slew_u = _fit_modes_on_irregular(t, y, peaks, huber=True)
+    elif mode == "v_clean_seq":
+        resid = y - np.mean(y)
+        slew_u = 0.0
+        for fk in freqs_g:
+            ang = 2.0 * math.pi * fk * t
+            X1 = np.column_stack([np.ones_like(t), np.cos(ang), np.sin(ang)])
+            b1, _, _, _ = np.linalg.lstsq(X1, resid, rcond=None)
+            ak = math.hypot(float(b1[1]), float(b1[2]))
+            slew_u += 0.5 * ((2.0 * math.pi * fk) ** 2) * (ak ** 2)
+            resid = resid - X1 @ b1
+    elif mode == "v_nudft_hann":
+        hw = 0.5 - 0.5 * np.cos(2.0 * math.pi * (t - t[0]) / max(t[-1] - t[0], 1.0))
+        sw = np.sqrt(np.maximum(hw, 1e-6))
+        cols = [np.ones_like(t)]
+        for fk in freqs_g:
+            ang = 2.0 * math.pi * fk * t
+            cols.append(np.cos(ang)); cols.append(np.sin(ang))
+        X = np.column_stack(cols)
+        bw, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
+        amps_w = [math.hypot(float(bw[1 + 2 * k]), float(bw[2 + 2 * k])) for k in range(len(freqs_g))]
+        slew_u = 0.5 * sum((2.0 * math.pi * fk) ** 2 * (ak ** 2) for fk, ak in zip(freqs_g, amps_w))
+    elif mode == "v_nls_joint":
+        def rss(f_vec):
+            cols = [np.ones_like(t)]
+            for fk in f_vec:
+                ang = 2.0 * math.pi * fk * t
+                cols.append(np.cos(ang)); cols.append(np.sin(ang))
+            X = np.column_stack(cols)
+            b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+            r = y - X @ b
+            return float(np.dot(r, r))
+        rn = minimize(rss, np.array(freqs_g), method="Nelder-Mead", options={"xatol": 1e-6, "maxiter": 160})
+        _, _, slew_u = _fit_modes_on_irregular(t, y, rn.x.tolist(), huber=False)
+    elif mode == "v_split_first2yr":
+        m2 = int(len(t) * 0.67)
+        _, _, slew_u = _fit_modes_on_irregular(t[:m2], y[:m2], peaks, huber=False)
     elif mode == "hurried" or mode == "direct":
-        r_use = {"RETAIL_CIS": rct_ols, "EMBED_NET": 0.0, "SOLAR_EXPORT": 0.0}
+        t_unif = np.arange(math.ceil(t[0]), math.floor(t[-1]), 1.0)
+        y_unif = np.interp(t_unif, t, y)
+        yc = y_unif - np.mean(y_unif)
+        spec = np.fft.rfft(yc)
+        ff = np.fft.rfftfreq(len(yc), d=1.0)
+        psd = (2.0 / (len(yc) ** 2)) * (np.abs(spec) ** 2)
+        psd[0] = 0.0
+        slew_u = float(np.sum(((2.0 * math.pi * ff) ** 2) * psd))
     elif mode == "rigorous":
-        r_use = {e: rct_ols for e in ENGINES}
+        cs = CubicSpline(t, y)
+        t30 = np.arange(t[0] + 1.0, t[-1] - 1.0, 0.5)
+        dy_dt = cs(t30, 1)
+        slew_u = float(np.mean(dy_dt ** 2))
     elif mode == "one_fact":
-        r_use = dict(hub_naive_rates)
+        dt_raw = np.diff(t)
+        di_raw = np.diff(y)
+        m_short = dt_raw <= 0.50
+        slew_u = float(np.mean((di_raw[m_short] / dt_raw[m_short]) ** 2))
     elif mode == "over":
-        r_use = {e: r * 1.65 for e, r in patch_weather_rates.items()}
+        slew_u = slew_g * 2.40
     else:
         raise ValueError(mode)
 
     return {
-        "yr": _score_rates(r_use),
-        "rates": r_use,
-        "rct_rate": rct_ols,
-        "patch_rates": patch_weather_rates,
-        "hub_naive_rates": hub_naive_rates,
-        "rct_vs_patch_gap": abs(rct_ols - patch_weather_rates["RETAIL_CIS"]),
-        "rct_vs_hub_gap": abs(rct_ols - hub_naive_rates["RETAIL_CIS"]),
+        "yr": _score_slew(slew_u),
+        "slew_ms": slew_u,
+        "slew_golden": slew_g,
+        "freqs": freqs_g,
+        "amps": amps_g,
+        "r2_unaliased": r2_un,
     }
 
 
 # =============================================================================
-# STEP 3 ESTIMATORS (support_effect)
+# STEP 3 ESTIMATORS (rainflow_hysteresis_cycle_fatigue)
 # =============================================================================
 
-def fit_step3(world: dict, mode: str = "golden") -> dict:
+def fit_step3(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
     s3 = world["s3"]
-    L_fdr, L_lat = s3["L_feeder"], s3["L_lateral"]
-    ms = s3["lat_sizes"].astype(float)
-    fpc = (1.0 / ms) - (1.0 / TX_PER_FEEDER)
+    socs = s3["rack_socs"]
+    dr_mat = s3["rack_dr"]
+    dr_mean = np.mean(dr_mat, axis=1)
+    fy_socs = s3["fy_socs"]
+    fy_rf = s3["fy_rf"]
+    ann_scale = 105120.0 / float(T_RACK_INTS)
+    fy_scale = 105120.0 / float(T_FY_INTS)
 
-    r_fsh = (L_lat / ms[None, :, None]) - (L_fdr[:, None, :] / TX_PER_FEEDER)
-    r_dem = r_fsh - np.mean(r_fsh, axis=2, keepdims=True)
-    emp_var_fs = np.var(r_dem, axis=2, ddof=1)
-    emp_var_s = np.mean(emp_var_fs, axis=0)
-    v_tx_by_s = emp_var_s / fpc
+    if _cache is not None and "rf4" in _cache:
+        rf4_list = _cache["rf4"]
+        rf3_list = _cache["rf3"]
+    else:
+        rf4_list = [rainflow_4pt(s) for s in socs]
+        rf3_list = [rainflow_3pt_reordered(s) for s in socs]
+        if _cache is not None:
+            _cache["rf4"] = rf4_list
+            _cache["rf3"] = rf3_list
 
-    v_tx_wls = float(np.sum(fpc[None, :] * emp_var_fs) / (N_FEEDERS * np.sum(fpc ** 2)))
+    def _fit_rf_nls(rf_pairs, y_target, full_only: bool = False, huber: bool = False, loglog: bool = False):
+        def stress_vec(beta: float) -> np.ndarray:
+            out = np.zeros(len(rf_pairs))
+            for i, (r, w) in enumerate(rf_pairs):
+                ww = np.where(w >= 0.99, 1.0, 0.0) if full_only else w
+                out[i] = ann_scale * float(np.sum(ww * (r ** beta)))
+            return out
 
-    p_fdr, p_hr, p_kw = s3["prem_feeder"], s3["prem_hr"], s3["prem_kw"]
-    fdr_prem_mean = L_fdr[p_fdr, p_hr] / (TX_PER_FEEDER * N_PREM_PER_TX)
-    var_prem = float(np.var(p_kw - fdr_prem_mean, ddof=1))
-    sig_t2_hat = max(0.0, (v_tx_wls - N_PREM_PER_TX * var_prem) / (N_PREM_PER_TX * (N_PREM_PER_TX - 1.0)))
-    rho_tx_hat = sig_t2_hat / max(var_prem, 1e-9)
+        def obj(b_arr):
+            b = float(b_arr[0])
+            if b < 0.3 or b > 5.0:
+                return 1e12
+            sv = stress_vec(b)
+            if loglog:
+                la = float(np.mean(np.log(y_target) - np.log(np.maximum(sv, 1e-12))))
+                res = np.log(y_target) - (la + np.log(np.maximum(sv, 1e-12)))
+                return float(np.dot(res, res))
+            a = float(np.dot(sv, y_target) / max(np.dot(sv, sv), 1e-12))
+            res = y_target - a * sv
+            if huber:
+                d = 1.345 * max(float(np.median(np.abs(res)) / 0.6745), 1e-6)
+                return float(np.sum(np.where(np.abs(res) <= d, 0.5 * res * res, d * (np.abs(res) - 0.5 * d))))
+            return float(np.dot(res, res))
+
+        res_opt = minimize(obj, [2.5], method="Nelder-Mead", options={"xatol": 1e-5})
+        b_hat = float(res_opt.x[0])
+        sv = stress_vec(b_hat)
+        if loglog:
+            lres = np.log(y_target) - np.log(np.maximum(sv, 1e-12))
+            la = float(np.mean(lres))
+            sig2 = float(np.var(lres, ddof=1))
+            a_hat = math.exp(la + 0.5 * sig2)
+        else:
+            a_hat = float(np.dot(sv, y_target) / max(np.dot(sv, sv), 1e-12))
+        pred = a_hat * sv
+        r2 = 1.0 - float(np.sum((y_target - pred) ** 2) / np.sum((y_target - np.mean(y_target)) ** 2))
+        return a_hat, b_hat, r2
+
+    a_g, b_g, r2_g = _fit_rf_nls(rf4_list, dr_mean)
 
     if mode == "golden":
-        v_use = v_tx_wls
-    elif mode == "v_equal_mean":
-        v_use = float(np.mean(emp_var_fs / fpc[None, :]))
-    elif mode == "v_median_robust":
-        v_use = float(np.median(emp_var_fs / fpc[None, :]))
-    elif mode == "v_size_weighted":
-        v_use = float(np.sum((ms / np.sum(ms)) * v_tx_by_s))
-    elif mode == "v_small_laterals":
-        mask_sm = ms <= 5
-        v_use = float(np.mean(emp_var_fs[:, mask_sm] / fpc[None, mask_sm]))
-    elif mode == "v_reml_free_int":
-        bi, _, _, _ = np.linalg.lstsq(np.column_stack([np.ones_like(fpc), fpc]), emp_var_s, rcond=None)
-        v_use = float(bi[1])
+        a_u, b_u, r2_u = a_g, b_g, r2_g
+        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
+    elif mode == "v_rf_loglog":
+        a_u, b_u, r2_u = _fit_rf_nls(rf4_list, dr_mean, loglog=True)
+        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
+    elif mode == "v_rf_huber":
+        a_u, b_u, r2_u = _fit_rf_nls(rf4_list, dr_mean, huber=True)
+        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
+    elif mode == "v_rf_3pt":
+        a_u, b_u, r2_u = _fit_rf_nls(rf3_list, dr_mean)
+        fy_rf3 = {yr: rainflow_3pt_reordered(fy_socs[yr]) for yr in YEARS}
+        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf3)
+    elif mode == "v_rf_3pt_loglog":
+        a_u, b_u, r2_u = _fit_rf_nls(rf3_list, dr_mean, loglog=True)
+        fy_rf3 = {yr: rainflow_3pt_reordered(fy_socs[yr]) for yr in YEARS}
+        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf3)
+    elif mode == "v_rf_2yr":
+        dr_2yr = np.mean(dr_mat[:, :2], axis=1)
+        a_u, b_u, r2_u = _fit_rf_nls(rf4_list, dr_2yr)
+        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
     elif mode == "hurried" or mode == "direct":
-        v_use = 0.0
+        efc_r = np.array([ann_scale * 0.5 * float(np.sum(np.abs(np.diff(s)))) for s in socs])
+        a_efc = float(np.dot(efc_r, dr_mean) / max(np.dot(efc_r, efc_r), 1e-12))
+        pred = a_efc * efc_r
+        r2_u = 1.0 - float(np.sum((dr_mean - pred) ** 2) / np.sum((dr_mean - np.mean(dr_mean)) ** 2))
+        a_u, b_u = a_efc, 1.0
+        r_cum = S3_R0_MOHM
+        yr_gwh = {}
+        dr31 = 0.0
+        for yr in YEARS:
+            dr = a_efc * fy_scale * 0.5 * float(np.sum(np.abs(np.diff(fy_socs[yr]))))
+            r_cum += dr
+            dr31 = dr
+            yr_gwh[yr] = S3_N_RACKS_FY[yr] * (r_cum * 1e-3) * (S3_I_RMS_FY[yr] ** 2) * 8760.0 / 1.0e9
     elif mode == "rigorous":
-        v_use = float(np.mean(emp_var_fs))
+        daily_swings = [np.max(s.reshape(-1, N_INT_PER_DAY), axis=1) - np.min(s.reshape(-1, N_INT_PER_DAY), axis=1) for s in socs]
+        def obj_day(b_arr):
+            b = float(b_arr[0])
+            if b < 0.3 or b > 5.0:
+                return 1e12
+            sv = np.array([ann_scale * float(np.sum(d ** b)) for d in daily_swings])
+            a = float(np.dot(sv, dr_mean) / max(np.dot(sv, sv), 1e-12))
+            return float(np.sum((dr_mean - a * sv) ** 2))
+        rd = minimize(obj_day, [2.2], method="Nelder-Mead")
+        b_u = float(rd.x[0])
+        sv = np.array([ann_scale * float(np.sum(d ** b_u)) for d in daily_swings])
+        a_u = float(np.dot(sv, dr_mean) / max(np.dot(sv, sv), 1e-12))
+        r2_u = 1.0 - float(np.sum((dr_mean - a_u * sv) ** 2) / np.sum((dr_mean - np.mean(dr_mean)) ** 2))
+        r_cum = S3_R0_MOHM
+        yr_gwh = {}
+        dr31 = 0.0
+        for yr in YEARS:
+            d_fy = np.max(fy_socs[yr].reshape(-1, N_INT_PER_DAY), axis=1) - np.min(fy_socs[yr].reshape(-1, N_INT_PER_DAY), axis=1)
+            dr = a_u * fy_scale * float(np.sum(d_fy ** b_u))
+            r_cum += dr
+            dr31 = dr
+            yr_gwh[yr] = S3_N_RACKS_FY[yr] * (r_cum * 1e-3) * (S3_I_RMS_FY[yr] ** 2) * 8760.0 / 1.0e9
     elif mode == "one_fact":
-        v_use = float(N_PREM_PER_TX * var_prem)
+        tp_steps = [np.abs(np.diff(_extract_turning_points(s))) for s in socs]
+        def obj_tp(b_arr):
+            b = float(b_arr[0])
+            if b < 0.3 or b > 5.0:
+                return 1e12
+            sv = np.array([ann_scale * 0.5 * float(np.sum(st ** b)) for st in tp_steps])
+            a = float(np.dot(sv, dr_mean) / max(np.dot(sv, sv), 1e-12))
+            return float(np.sum((dr_mean - a * sv) ** 2))
+        rt = minimize(obj_tp, [2.2], method="Nelder-Mead")
+        b_u = float(rt.x[0])
+        sv = np.array([ann_scale * 0.5 * float(np.sum(st ** b_u)) for st in tp_steps])
+        a_u = float(np.dot(sv, dr_mean) / max(np.dot(sv, sv), 1e-12))
+        r2_u = 1.0 - float(np.sum((dr_mean - a_u * sv) ** 2) / np.sum((dr_mean - np.mean(dr_mean)) ** 2))
+        r_cum = S3_R0_MOHM
+        yr_gwh = {}
+        dr31 = 0.0
+        for yr in YEARS:
+            st_fy = np.abs(np.diff(_extract_turning_points(fy_socs[yr])))
+            dr = a_u * fy_scale * 0.5 * float(np.sum(st_fy ** b_u))
+            r_cum += dr
+            dr31 = dr
+            yr_gwh[yr] = S3_N_RACKS_FY[yr] * (r_cum * 1e-3) * (S3_I_RMS_FY[yr] ** 2) * 8760.0 / 1.0e9
     elif mode == "over":
-        v_use = v_tx_wls * 1.95
+        a_u, b_u, r2_u = a_g * 6.50, b_g, r2_g
+        yr_gwh, dr31 = _score_bess_loss_rf(a_u, b_u, fy_rf)
     else:
         raise ValueError(mode)
 
-    yr_gwh = {yr: _score_tx_loss_gwh(yr, v_use) for yr in YEARS}
     return {
         "yr": yr_gwh,
-        "V_tx": v_use,
-        "V_tx_golden": v_tx_wls,
-        "V_tx_by_s": v_tx_by_s.tolist(),
-        "var_prem": var_prem,
-        "rho_tx": rho_tx_hat,
-        "v_lat_raw": float(np.mean(emp_var_fs)),
-        "v_iid_clt": float(N_PREM_PER_TX * var_prem),
+        "dr31": dr31,
+        "alpha": a_u,
+        "beta": b_u,
+        "r2": r2_u,
+        "r2_golden": r2_g,
     }
 
 
@@ -652,35 +897,36 @@ def fit_step3(world: dict, mode: str = "golden") -> dict:
 
 def build_spec(seed: int = SEED):
     world = simulate_world(seed)
+    c1: dict = {}
+    c2: dict = {}
+    c3: dict = {}
 
-    s1_g = fit_step1(world, "golden")
-    s1_h = fit_step1(world, "hurried")
-    s1_d = fit_step1(world, "direct")
-    s1_r = fit_step1(world, "rigorous")
-    s1_1 = fit_step1(world, "one_fact")
-    s1_o = fit_step1(world, "over")
-    s1_vars = [fit_step1(world, m) for m in ("golden", "v_ln_weib", "v_eb_vault", "v_zone_fe", "v_gam_pe", "v_trim_recent")]
+    s1_g = fit_step1(world, "golden", c1)
+    s1_h = fit_step1(world, "hurried", c1)
+    s1_r = fit_step1(world, "rigorous", c1)
+    s1_1 = fit_step1(world, "one_fact", c1)
+    s1_o = fit_step1(world, "over", c1)
+    s1_vars = [fit_step1(world, m, c1) for m in ("golden", "v_double_exp", "v_em_branching", "v_feeder_fe", "v_map_l2", "v_exact_stat_constraint")]
 
-    s2_g = fit_step2(world, "golden")
-    s2_h = fit_step2(world, "hurried")
-    s2_r = fit_step2(world, "rigorous")
-    s2_1 = fit_step2(world, "one_fact")
-    s2_o = fit_step2(world, "over")
-    s2_vars = [fit_step2(world, m) for m in ("golden", "v_all_patch", "v_patch_fe", "v_patch_huber", "v_rct_diff_plus_patch", "v_patch_only_no_pilot")]
+    s2_g = fit_step2(world, "golden", c2)
+    s2_h = fit_step2(world, "hurried", c2)
+    s2_r = fit_step2(world, "rigorous", c2)
+    s2_1 = fit_step2(world, "one_fact", c2)
+    s2_o = fit_step2(world, "over", c2)
+    s2_vars = [fit_step2(world, m, c2) for m in ("golden", "v_huber_ls", "v_clean_seq", "v_nudft_hann", "v_nls_joint", "v_split_first2yr")]
 
-    s3_g = fit_step3(world, "golden")
-    s3_h = fit_step3(world, "hurried")
-    s3_r = fit_step3(world, "rigorous")
-    s3_1 = fit_step3(world, "one_fact")
-    s3_o = fit_step3(world, "over")
-    s3_vars = [fit_step3(world, m) for m in ("golden", "v_equal_mean", "v_median_robust", "v_size_weighted", "v_small_laterals", "v_reml_free_int")]
+    s3_g = fit_step3(world, "golden", c3)
+    s3_h = fit_step3(world, "hurried", c3)
+    s3_r = fit_step3(world, "rigorous", c3)
+    s3_1 = fit_step3(world, "one_fact", c3)
+    s3_o = fit_step3(world, "over", c3)
+    s3_vars = [fit_step3(world, m, c3) for m in ("golden", "v_rf_loglog", "v_rf_huber", "v_rf_3pt", "v_rf_3pt_loglog", "v_rf_2yr")]
 
     def ulr_from(a, b, c):
         return _combine_ulr(a["yr"], b["yr"], c["yr"])
 
     g_ulr = ulr_from(s1_g, s2_g, s3_g)
     h_ulr = ulr_from(s1_h, s2_h, s3_h)
-    d_ulr = ulr_from(s1_d, s2_h, s3_h)
     r_ulr = ulr_from(s1_r, s2_r, s3_r)
 
     all_combos = [ulr_from(a, b, c) for a in s1_vars for b in s2_vars for c in s3_vars]
@@ -698,28 +944,14 @@ def build_spec(seed: int = SEED):
 
     run_generous = ulr_from(s1_o, s2_o, s3_o)
     run_calibrated = ulr_from(s1_1, s2_1, s3_1)
-    run_hedge = d_ulr
+    run_hedge = h_ulr
     run_cutoff = ulr_from(s1_r, s2_r, s3_1)
 
-    obs_var_m3 = float(np.mean(np.var(
-        (world["s3"]["L_lateral"][:, 0, :] / 3.0 - world["s3"]["L_feeder"] / TX_PER_FEEDER)
-        - np.mean(world["s3"]["L_lateral"][:, 0, :] / 3.0 - world["s3"]["L_feeder"] / TX_PER_FEEDER, axis=1, keepdims=True),
-        axis=1, ddof=1
-    )))
-    fpc_m3 = (1.0 / 3.0) - (1.0 / TX_PER_FEEDER)
-
     def _falsif_err(v1, v2, v3):
-        # Step 1: relative error in in-vault renewal rate vs true shared-frailty process
-        e1 = abs(v1["rate"] - world["truth"]["s1_rate"]) / world["truth"]["s1_rate"]
-        # Step 2: RETAIL_CIS RCT calibration error / omitted-reader rate error
-        if v2 is s2_g:
-            e2 = v2["rct_vs_patch_gap"] / max(v2["rct_rate"], 1e-6)
-        elif v2 is s2_1:
-            e2 = v2["rct_vs_hub_gap"] / max(v2["rct_rate"], 1e-6)
-        else:
-            e2 = abs(v2["rates"]["EMBED_NET"] - s2_g["rates"]["EMBED_NET"]) / max(s2_g["rates"]["EMBED_NET"], 1e-6)
-        # Step 3: relative error reconstructing m_s=3 lateral variance
-        e3 = abs(v3["V_tx"] * fpc_m3 - obs_var_m3) / max(obs_var_m3, 1e-9)
+        f_pred = 1.0 / ((1.0 - min(v1["eta"], 0.94)) ** 2)
+        e1 = abs(f_pred - s1_g["fano_168"]) / max(s1_g["fano_168"], 1.0)
+        e2 = abs(v2["slew_ms"] - world["truth"]["s2_slew"]) / world["truth"]["s2_slew"]
+        e3 = max(0.0, 1.0 - v3["r2"])
         return float((e1 + e2 + e3) / 3.0)
 
     err_g = _falsif_err(s1_g, s2_g, s3_g)
@@ -733,7 +965,7 @@ def build_spec(seed: int = SEED):
             "truth": world["truth"]["ulr"][yr],
             "golden": g_ulr[yr],
             "family": fam_ulr[yr],
-            "routes": {"direct": d_ulr[yr], "rigorous": r_ulr[yr]},
+            "routes": {"direct": h_ulr[yr], "rigorous": r_ulr[yr]},
         }
         for yr in YEARS
     }
@@ -767,34 +999,31 @@ def build_spec(seed: int = SEED):
         }
 
     figures = [
-        # Step 1 (25 pts): in-vault renewal failure rate + FY2029 and FY2031 MV cable-joint fault energy loss
-        fig_entry("S1_RenewalRate_yr", "1", s1_g["rate"], pad12([v["rate"] for v in s1_vars]),
-                  s1_d["rate"], s1_r["rate"], s1_1["rate"], s1_o["rate"], "S1", "s1_rate"),
-        fig_entry("S1_Evault_FY2029_GWh", "1", s1_g["yr"]["FY2029"], pad12([v["yr"]["FY2029"] for v in s1_vars]),
-                  s1_d["yr"]["FY2029"], s1_r["yr"]["FY2029"], s1_1["yr"]["FY2029"], s1_o["yr"]["FY2029"], "S1", "s1_fy29"),
-        fig_entry("S1_Evault_FY2031_GWh", "1", s1_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s1_vars]),
-                  s1_d["yr"]["FY2031"], s1_r["yr"]["FY2031"], s1_1["yr"]["FY2031"], s1_o["yr"]["FY2031"], "S1", "s1_fy31"),
+        fig_entry("S1_BranchingRatio_eta", "1", s1_g["eta"], pad12([v["eta"] for v in s1_vars]),
+                  s1_h["eta"], s1_r["eta"], s1_1["eta"], s1_o["eta"], "S1", "s1_eta"),
+        fig_entry("S1_Ecascade_FY2029_GWh", "1", s1_g["yr"]["FY2029"], pad12([v["yr"]["FY2029"] for v in s1_vars]),
+                  s1_h["yr"]["FY2029"], s1_r["yr"]["FY2029"], s1_1["yr"]["FY2029"], s1_o["yr"]["FY2029"], "S1", "s1_fy29"),
+        fig_entry("S1_Ecascade_FY2031_GWh", "1", s1_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s1_vars]),
+                  s1_h["yr"]["FY2031"], s1_r["yr"]["FY2031"], s1_1["yr"]["FY2031"], s1_o["yr"]["FY2031"], "S1", "s1_fy31"),
 
-        # Step 2 (25 pts): FY2029, FY2030, FY2031 3-engine AMI hub unbilled leakage
-        fig_entry("S2_Ehub_FY2029_GWh", "2", s2_g["yr"]["FY2029"], pad12([v["yr"]["FY2029"] for v in s2_vars]),
-                  s2_h["yr"]["FY2029"], s2_r["yr"]["FY2029"], s2_1["yr"]["FY2029"], s2_o["yr"]["FY2029"], "S2", "s2_fy29"),
-        fig_entry("S2_Ehub_FY2030_GWh", "2", s2_g["yr"]["FY2030"], pad12([v["yr"]["FY2030"] for v in s2_vars]),
+        fig_entry("S2_SlewRate_MS_A2hr2", "2", s2_g["slew_ms"], pad12([v["slew_ms"] for v in s2_vars]),
+                  s2_h["slew_ms"], s2_r["slew_ms"], s2_1["slew_ms"], s2_o["slew_ms"], "S2", "s2_slew"),
+        fig_entry("S2_Eeddy_FY2030_GWh", "2", s2_g["yr"]["FY2030"], pad12([v["yr"]["FY2030"] for v in s2_vars]),
                   s2_h["yr"]["FY2030"], s2_r["yr"]["FY2030"], s2_1["yr"]["FY2030"], s2_o["yr"]["FY2030"], "S2", "s2_fy30"),
-        fig_entry("S2_Ehub_FY2031_GWh", "2", s2_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s2_vars]),
+        fig_entry("S2_Eeddy_FY2031_GWh", "2", s2_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s2_vars]),
                   s2_h["yr"]["FY2031"], s2_r["yr"]["FY2031"], s2_1["yr"]["FY2031"], s2_o["yr"]["FY2031"], "S2", "s2_fy31"),
 
-        # Step 3 (25 pts): Inferred transformer load variance V_tx + FY2029 and FY2031 transformer loss
-        fig_entry("S3_Vtx_kW2", "3", s3_g["V_tx"], pad12([v["V_tx"] for v in s3_vars]),
-                  s3_h["V_tx"], s3_r["V_tx"], s3_1["V_tx"], s3_o["V_tx"], "S3", "s3_vtx"),
-        fig_entry("S3_Etx_FY2029_GWh", "3", s3_g["yr"]["FY2029"], pad12([v["yr"]["FY2029"] for v in s3_vars]),
-                  s3_h["yr"]["FY2029"], s3_r["yr"]["FY2029"], s3_1["yr"]["FY2029"], s3_o["yr"]["FY2029"], "S3", "s3_fy29"),
-        fig_entry("S3_Etx_FY2031_GWh", "3", s3_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s3_vars]),
+        fig_entry("S3_DeltaR_FY2031_mOhm", "3", s3_g["dr31"], pad12([v["dr31"] for v in s3_vars]),
+                  s3_h["dr31"], s3_r["dr31"], s3_1["dr31"], s3_o["dr31"], "S3", "s3_dr31"),
+        fig_entry("S3_Ebess_FY2030_GWh", "3", s3_g["yr"]["FY2030"], pad12([v["yr"]["FY2030"] for v in s3_vars]),
+                  s3_h["yr"]["FY2030"], s3_r["yr"]["FY2030"], s3_1["yr"]["FY2030"], s3_o["yr"]["FY2030"], "S3", "s3_fy30"),
+        fig_entry("S3_Ebess_FY2031_GWh", "3", s3_g["yr"]["FY2031"], pad12([v["yr"]["FY2031"] for v in s3_vars]),
                   s3_h["yr"]["FY2031"], s3_r["yr"]["FY2031"], s3_1["yr"]["FY2031"], s3_o["yr"]["FY2031"], "S3", "s3_fy31"),
     ]
 
-    s1_one_figs = {f["id"]: (s1_1["rate"] if "Rate" in f["id"] else s1_1["yr"]["FY2029"] if "2029" in f["id"] else s1_1["yr"]["FY2031"]) if f["step"] == "1" else f["golden"] for f in figures}
-    s2_one_figs = {f["id"]: (s2_1["yr"]["FY2029"] if "2029" in f["id"] else s2_1["yr"]["FY2030"] if "2030" in f["id"] else s2_1["yr"]["FY2031"]) if f["step"] == "2" else f["golden"] for f in figures}
-    s3_one_figs = {f["id"]: (s3_1["V_tx"] if "Vtx" in f["id"] else s3_1["yr"]["FY2029"] if "2029" in f["id"] else s3_1["yr"]["FY2031"]) if f["step"] == "3" else f["golden"] for f in figures}
+    s1_one_figs = {f["id"]: (s1_1["eta"] if "eta" in f["id"] else s1_1["yr"]["FY2029"] if "2029" in f["id"] else s1_1["yr"]["FY2031"]) if f["step"] == "1" else f["golden"] for f in figures}
+    s2_one_figs = {f["id"]: (s2_1["slew_ms"] if "Slew" in f["id"] else s2_1["yr"]["FY2030"] if "2030" in f["id"] else s2_1["yr"]["FY2031"]) if f["step"] == "2" else f["golden"] for f in figures}
+    s3_one_figs = {f["id"]: (s3_1["dr31"] if "DeltaR" in f["id"] else s3_1["yr"]["FY2030"] if "2030" in f["id"] else s3_1["yr"]["FY2031"]) if f["step"] == "3" else f["golden"] for f in figures}
 
     spec = {
         "task": "ag_task14",
@@ -803,15 +1032,15 @@ def build_spec(seed: int = SEED):
         "profile": "each",
         "members": members,
         "steps": {
-            "1": {"title": "Underground MV cable-joint in-vault renewal fault energy loss (GWh/yr)", "stumps": ["S1"], "share": 25.0},
-            "2": {"title": "Three-engine AMI settlement-hub unbilled leakage trajectory (GWh/yr)", "stumps": ["S2"], "share": 25.0},
-            "3": {"title": "Distribution-transformer copper and thermal-overload loss trajectory (GWh/yr)", "stumps": ["S3"], "share": 25.0},
+            "1": {"title": "MV feeder cascading fault energy loss under Hawkes branching amplification (GWh/yr)", "stumps": ["S1"], "share": 25.0},
+            "2": {"title": "Frequency-dependent harmonic eddy-current loss from irregular SCADA telemetry (GWh/yr)", "stumps": ["S2"], "share": 25.0},
+            "3": {"title": "Community BESS electrochemical ohmic loss from cycle-fatigue impedance growth (GWh/yr)", "stumps": ["S3"], "share": 25.0},
         },
         "stumps": {
             "S1": {
-                "axis": "who",
+                "axis": "when",
                 "opens": "FY2029",
-                "said_out_loud": "Unobserved vault soil and corrosion frailty masks steep individual MV cable-joint wear-out behind declining marginal survival; fit a shared-frailty survival model across vault sibling clusters to compute the true in-vault renewal failure rate",
+                "said_out_loud": "Timestamped MV feeder faults follow a self-exciting Hawkes branching cascade whose equilibrium rate scales through the geometric pole 1/(1 - eta * phi_y) rather than linearly or as a first-generation burst split",
                 "steps_left": 4,
                 "precedents": ["L129"],
                 "sides": {"over": ulr_from(s1_o, s2_g, s3_g)},
@@ -820,7 +1049,7 @@ def build_spec(seed: int = SEED):
             "S2": {
                 "axis": "what",
                 "opens": "FY2030",
-                "said_out_loud": "The 2026 randomized telemetry pilot paused only the retail billing engine while unplanned hub outages are storm-confounded; identify embedded-network and solar-export leakage rates from unconfounded adapter-patch windows validated against the pilot",
+                "said_out_loud": "Irregularly polled SCADA current telemetry contains narrowband inverter oscillations above the mean hourly Nyquist limit that uniform grid resampling, splines, and finite differences alias away; unfold them via non-uniform spectral estimation",
                 "steps_left": 4,
                 "precedents": ["L147"],
                 "sides": {"over": ulr_from(s1_g, s2_o, s3_g)},
@@ -829,7 +1058,7 @@ def build_spec(seed: int = SEED):
             "S3": {
                 "axis": "unit",
                 "opens": "FY2031",
-                "said_out_loud": "Distribution transformers are unmonitored and share local neighborhood load variance; deconvolve true transformer-grain variance via finite-population-corrected scaling across lateral recloser sizes rather than lateral averaging or i.i.d. premise resampling",
+                "said_out_loud": "Community BESS impedance growth follows a super-linear power law of non-local closed hysteresis loops rather than linear EFC throughput, daily max-min swings, or local peak-to-valley steps; extract cycles via ASTM E1049 rainflow counting",
                 "steps_left": 4,
                 "precedents": ["L135"],
                 "sides": {"over": ulr_from(s1_g, s2_g, s3_o)},
@@ -838,7 +1067,7 @@ def build_spec(seed: int = SEED):
         },
         "lattice": lat,
         "falsification": {
-            "check": "Composite structural violation across vault frailty renewal rate, RETAIL_CIS RCT vs observational calibration gap, and lateral m_s=3 variance reconstruction",
+            "check": "Composite historical-archive structural check: Hawkes 168-hr Fano factor, unaliased irregular-poll slew power, and 48-rack EIS impedance R^2",
             "observes_target": False,
             "truth": 0.0,
             "golden": err_g,
@@ -864,7 +1093,7 @@ def build_spec(seed: int = SEED):
 
     return spec, world, {
         "g_ulr": g_ulr, "g_call": g_call, "cart_total": len(all_combos), "cart_flips": cart_flips,
-        "s1": (s1_g, s1_d, s1_r, s1_1), "s2": (s2_g, s2_h, s2_r, s2_1), "s3": (s3_g, s3_h, s3_r, s3_1),
+        "s1": (s1_g, s1_h, s1_r, s1_1), "s2": (s2_g, s2_h, s2_r, s2_1), "s3": (s3_g, s3_h, s3_r, s3_1),
         "first_breach": first_breach,
     }
 
@@ -888,10 +1117,10 @@ if __name__ == "__main__":
 
     seed_arg = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else SEED
     spec, world, info = build_spec(seed_arg)
-    s1_g, s1_d, s1_r, s1_1 = info["s1"]
+    s1_g, s1_h, s1_r, s1_1 = info["s1"]
     s2_g, s2_h, s2_r, s2_1 = info["s2"]
     s3_g, s3_h, s3_r, s3_1 = info["s3"]
-    print(f"=== ag_task14 v3 (Torrens Valley Energy Co-operative Ltd) seed={seed_arg} ===")
+    print(f"=== ag_task14 v3 VIRGIN (Torrens Valley Energy Co-operative Ltd) seed={seed_arg} ===")
     print(f"First Reopener Year: {info['g_call']} | Cartesian flips: {info['cart_flips']}/{info['cart_total']}")
     for yr in YEARS:
         print(
@@ -899,7 +1128,7 @@ if __name__ == "__main__":
             f"dropS1={spec['lattice']['S1'][yr]:5.2f}% dropS2={spec['lattice']['S2'][yr]:5.2f}% "
             f"dropS3={spec['lattice']['S3'][yr]:5.2f}% rig={spec['lattice']['S1+S2+S3'][yr]:5.2f}%"
         )
-    print(f"Step 1 rate={s1_g['rate']:.4f} (true {world['truth']['s1_rate']:.4f}) | MW={s1_r['rate']:.4f} KM={s1_d['rate']:.4f} Burr={s1_1['rate']:.4f} | E_vault={[round(s1_g['yr'][y], 2) for y in YEARS]} | k={s1_g['k_hat']:.3f} vs k_m={s1_g['k_marg']:.3f} LRT={s1_g['lrt_frailty']:.0f}")
-    print(f"Step 2 E_hub={[round(s2_g['yr'][y], 2) for y in YEARS]} | rig={[round(s2_r['yr'][y], 2) for y in YEARS]} | rct1={[round(s2_h['yr'][y], 2) for y in YEARS]} | hubOLS={[round(s2_1['yr'][y], 2) for y in YEARS]}")
-    print(f"Step 3 E_tx={[round(s3_g['yr'][y], 2) for y in YEARS]} | lat={[round(s3_r['yr'][y], 2) for y in YEARS]} | clt={[round(s3_1['yr'][y], 2) for y in YEARS]} | fdr={[round(s3_h['yr'][y], 2) for y in YEARS]} | V_tx={s3_g['V_tx']:.1f} (true {world['truth']['V_tx']:.1f})")
+    print(f"Step 1 (Hawkes): eta={s1_g['eta']:.4f} (true {S1_ETA_TRUE}) fano168={s1_g['fano_168']:.2f} | E_cas={[round(s1_g['yr'][y],2) for y in YEARS]} | lin={[round(s1_r['yr'][y],2) for y in YEARS]} | 1gen={[round(s1_1['yr'][y],2) for y in YEARS]}")
+    print(f"Step 2 (Lomb-Scargle): slew={s2_g['slew_ms']:.1f} (true {world['truth']['s2_slew']:.1f}) freqs={[round(f,3) for f in s2_g['freqs']]} | E_eddy={[round(s2_g['yr'][y],2) for y in YEARS]} | spline={[round(s2_r['yr'][y],2) for y in YEARS]} | fd={[round(s2_1['yr'][y],2) for y in YEARS]}")
+    print(f"Step 3 (Rainflow): beta={s3_g['beta']:.3f} dr31={s3_g['dr31']:.2f} R2_rf={s3_g['r2']:.4f} R2_day={s3_r['r2']:.4f} R2_tp={s3_1['r2']:.4f} R2_efc={s3_h['r2']:.4f} | E_bess={[round(s3_g['yr'][y],2) for y in YEARS]} | day={[round(s3_r['yr'][y],2) for y in YEARS]} | tp={[round(s3_1['yr'][y],2) for y in YEARS]}")
     sys.exit(corelib.run(spec))

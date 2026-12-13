@@ -9,7 +9,7 @@
   "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "distribution-losses-energy-balance",
-  "niche": "Torrens Valley Energy Co-operative Ltd South Australia FY2028-FY2031 statutory Unrecovered Distribution Loss Ratio reopener trigger year from underground MV cable-joint lifecycle SQLite logs, multi-engine AMI hub outage NDJSON records, and hierarchical feeder-lateral-premise SCADA telemetry conformed through a 1,100-line ETL pipeline",
+  "niche": "Torrens Valley Energy Co-operative Ltd South Australia FY2028-FY2031 statutory Unrecovered Distribution Loss Ratio reopener trigger year from timestamped MV feeder fault SQLite logs, irregular SCADA harmonic current NDJSON polls, and 5-minute NEM community BESS SoC telemetry CSVs conformed through a 1,100-line ETL pipeline",
   "objective": "etl",
   "shape": "17",
   "answer_shape": "timeline",
@@ -22,10 +22,10 @@
     "synthesis"
   ],
   "results": [
-    "R1: Conformed 2016-2027 vault lifecycle SQLite logs, AMI hub and downstream settlement NDJSON streams, and feeder-lateral-premise SCADA archives via 1,100-line staging ETL (10 pts IF)",
-    "R2: Underground MV cable-joint shared-vault frailty wear-out in-vault renewal fault energy loss trajectory FY2028-FY2031 (Step 1 hard, 25 pts)",
-    "R3: Three-engine AMI hub outage unbilled settlement leakage across retail, embedded-network, and solar-export readers FY2028-FY2031 (Step 2 hard, 25 pts)",
-    "R4: Hierarchical feeder-lateral-transformer-premise spatial support variance deconvolution for distribution transformer copper and overload loss FY2028-FY2031 (Step 3 hard, 25 pts)",
+    "R1: Conformed 2025-2027 MV fault SQLite events, irregular SCADA harmonic NDJSON polls, and 5-minute NEM community BESS SoC/EIS archives via 1,100-line staging ETL (10 pts IF)",
+    "R2: MV feeder cascading fault energy loss trajectory FY2028-FY2031 via self-exciting Hawkes branching pole scaling (Step 1 hard, 25 pts)",
+    "R3: Frequency-dependent harmonic eddy-current loss trajectory FY2028-FY2031 via alias-free Lomb-Scargle sub-Nyquist slew-rate unfolding (Step 2 hard, 25 pts)",
+    "R4: Community BESS electrochemical ohmic loss trajectory FY2028-FY2031 via ASTM E1049 Rainflow closed-loop hysteresis fatigue (Step 3 hard, 25 pts)",
     "R5: First fiscal year in FY2028-FY2031 breaching the 8.50% Unrecovered Distribution Loss Ratio statutory reopener ceiling (REC, 15 pts)"
   ],
   "decision_type": "date_or_period",
@@ -52,14 +52,14 @@
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "Careful analysts fit marginal Weibull or Kaplan-Meier survival on underground MV cable joints (missing shared-vault frailty Jensen renewal amplification), extrapolate a single-reader retail billing RCT across all three AMI settlement engines (or fit storm-confounded hub outages), and apply lateral-spur or i.i.d. premise variance to unmonitored pole transformers, falsely projecting no ULR reopener breach before FY2032.",
-  "domain_test": "Every step is native South Australian high-DER electricity distribution engineering: underground MV vault shared-frailty dielectric wear-out, multi-engine AMI settlement-hub leakage across retail, embedded-network, and solar-export readers, and feeder-lateral-transformer spatial variance deconvolution for quadratic I2R and thermal-overload losses.",
+  "analyst_test": "Careful analysts scale historical MV fault rates linearly (or split first-generation bursts) instead of inverting the Hawkes branching pole, resample irregular SCADA polls to a uniform grid before FFT/gradient (aliasing away >0.50 cyc/hr inverter modes), and fit BESS impedance growth on daily max-min swings or local peak-to-valley steps instead of ASTM E1049 Rainflow closed hysteresis loops, falsely projecting no reopener breach before FY2032.",
+  "domain_test": "Every step is native South Australian high-DER electricity distribution engineering: self-exciting MV feeder fault cascades under rising inverter fault-infeed ratios, IEEE C57.110 frequency-squared harmonic eddy loss above hourly SCADA Nyquist limits, and 5-minute NEM community BESS electrochemical impedance fatigue under cloud-staircase multi-cycle dispatch.",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:sa_co_op_ulr_reopener_frailty_multireader_spatial_support",
+  "layer2_pattern": "own:sa_co_op_ulr_hawkes_lomb_scargle_rainflow",
   "layer1": [
     "Australia/Adelaide ACST/ACDT half-hour (+09:30/+10:30) DST offset alignment and 16-bit counter wraparound resolution guarded by a 1-line ETL synchronizer",
-    "SQLite vault-inspection record extraction and NDJSON downstream settlement batch supersession",
-    "Mixed kVA/MVA and Wh/kWh telemetry unit scaling and commissioning test-frame quarantine",
+    "SQLite MV fault event extraction and NDJSON irregular SCADA harmonic poll batch supersession",
+    "Mixed kVA/MVA, Wh/kWh, and percent/fraction SoC telemetry scaling plus diagnostic test-frame quarantine",
     "Three unlabelled South Australian utility distractors (relay protection calibration logs, community BESS warranty register, streetlighting luminaire tariff)"
   ],
   "stakeholder_role": "Head of Network Regulatory Affairs and Energy Balance",
@@ -99,15 +99,15 @@
     ]
   },
   "spine": {
-    "file": "feeder_hourly_scada_2025_2027.csv",
-    "rows": 26280,
-    "entity": "one hourly distribution feeder SCADA interval across 12 member feeders",
-    "grain": "feeder_hour",
+    "file": "bess_5min_soc_telemetry_2025_2027.csv",
+    "rows": 27648,
+    "entity": "one 5-minute NEM community BESS rack State-of-Charge interval across 48 racks",
+    "grain": "rack_5min",
     "source": "synthetic"
   },
-  "driver": "Identifying the first fiscal year in which a member-owned electricity distribution network breaches a statutory unrecovered energy loss ratio ceiling turns on three disjoint non-additive estimations: vault-clustered shared-frailty wear-out in-vault renewal integration across original-cohort cable joints, three-engine settlement-hub leakage identification beyond a single-reader retail billing pilot entering both numerator and denominator, and hierarchical multi-grain spatial variance deconvolution from lateral reclosers to unmonitored pole-transformer supports.",
+  "driver": "Identifying the first fiscal year in which a member-owned electricity distribution network breaches a statutory unrecovered energy loss ratio ceiling turns on three disjoint non-additive estimations: self-exciting Hawkes point-process branching pole amplification for cascading MV faults entering both numerator and denominator, Shapiro-Silverman non-uniform Lomb-Scargle sub-Nyquist spectral unfolding for frequency-squared eddy-current losses on irregular SCADA polls, and ASTM E1049 Rainflow closed-loop hysteresis cycle extraction for nonlinear electrochemical BESS impedance fatigue across multi-cycle dispatch profiles.",
   "driver_concrete": "Torrens Valley Energy Co-operative Ltd breaches its 8.50% Unrecovered Distribution Loss Ratio reopener ceiling first in FY2029.",
-  "stump": "Careful solvers fit marginal Weibull or Kaplan-Meier survival on underground MV cable joints (understating in-vault renewal fault energy), extrapolate the 2026 single-reader retail RCT across all three AMI settlement engines (overstating verified billed sales in the denominator), and apply lateral-average or i.i.d. premise-resampling variance to pole transformers (understating quadratic overload losses), falsely projecting no reopener breach before FY2032.",
+  "stump": "Careful solvers scale MV fault counts linearly with fault-infeed ratios (missing the Hawkes geometric branching pole), resample irregular SCADA current polls onto a uniform hourly grid before spectral/gradient estimation (aliasing away >0.50 cyc/hr inverter modes), and model community BESS impedance growth on daily max-min or local peak-to-valley swings instead of Rainflow closed hysteresis loops, falsely projecting no reopener breach before FY2032.",
   "lineage": [
     {
       "architecture": "v2",
@@ -151,7 +151,7 @@
         "second-sentence opener": "capacity",
         "deliverable set": "csv+py+xlsx"
       },
-      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v2_run1.md): Response 1 landed exact P1+P2 call and cracked all 3 steps unprompted (R197 Dawid-Skene EM, R198 ADMS-minus-bay subtraction, R199 log-log power-law drift), scoring 100/100; retired and re-rooted to v3 in fresh world, topology, and mechanisms."
+      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v2_run1.md): Response 1 landed exact P1+P2 call and cracked all 3 steps unprompted (R202 Dawid-Skene EM, R203 ADMS-minus-bay subtraction, R204 log-log power-law drift), scoring 100/100; retired and re-rooted to v3 in fresh world, topology, and three 100% virgin mechanisms."
     }
   ],
   "lineage_shells": [
@@ -166,33 +166,33 @@
     "decision_form": "timing_or_schedule_choice",
     "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "frailty_renewal_hazard_crossover",
-      "experiment_reaches_one_reader",
-      "support_effect"
+      "hawkes_branching_cascade_amplification",
+      "sub_nyquist_aliasing_lomb_scargle_eddy_loss",
+      "rainflow_hysteresis_cycle_fatigue"
     ],
     "mechanisms": [
-      "mv_vault_shared_gamma_frailty_weibull_wearout_renewal",
-      "three_engine_ami_hub_leakage_beyond_retail_pilot",
-      "feeder_lateral_transformer_spatial_support_variance"
+      "mv_feeder_self_exciting_hawkes_branching_cascade_pole",
+      "irregular_scada_sub_nyquist_lomb_scargle_slew_eddy_loss",
+      "community_bess_astm_e1049_rainflow_hysteresis_fatigue"
     ],
     "detection": [
-      "second_source_at_other_grain",
-      "units_move_together",
-      "naive_ignores_what_it_should_depend_on"
+      "residual_by_subgroup",
+      "naive_ignores_what_it_should_depend_on",
+      "layout_or_physics"
     ],
     "moves": [
-      "shared_frailty_renewal_integration",
-      "add_each_readers_loss_from_its_own_record",
-      "variance_components"
+      "hawkes_point_process_mle_and_fano",
+      "non_uniform_lomb_scargle_spectral_unfolding",
+      "astm_rainflow_hysteresis_extraction"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "second_grain_source",
+      "event_timeline",
       "schedule_or_plan",
       "reference_register",
       "unused_distractor"
     ]
   },
-  "notes": "v3 redesign after v2 Response 1 solved R197/R198/R199 unprompted. User explicitly requested two sequential energy-systems-utilities / etl tasks (ag_task13 and ag_task14), so ban.pairing reflects the explicit user assignment while every other axis (world, topology, decision form, answer shape, question form, deliverables, file formats, and all 3 stumping lessons) is completely distinct."
+  "notes": "v3 virgin redesign after v2 Response 1 solved R202/R203/R204 unprompted and after 0cd5f24/R200 retired shared frailty and enforced strict zero cross-task lesson reuse. All 3 v3 lessons (hawkes_branching_cascade_amplification, sub_nyquist_aliasing_lomb_scargle_eddy_loss, rainflow_hysteresis_cycle_fatigue) have 0 prior corpus hits. User explicitly assigned energy-systems-utilities / etl sequentially across ag_task13 and ag_task14."
 }
