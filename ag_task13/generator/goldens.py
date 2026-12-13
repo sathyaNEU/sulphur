@@ -1,666 +1,932 @@
 #!/usr/bin/env python3
-"""ag_task13/generator/goldens.py: Generate the three requested golden deliverables under golden/,
-cut golden.zip with distinct post-as-of timestamps, and emit submission.md strictly from figures.json."""
-import csv
+"""Generate ag_task13 v2 golden deliverables under golden/, golden.zip, and submission.md.
+
+Golden deliverables (matching prompt.txt deliverables json+py+xlsx):
+  1. golden/bow_valley_2028_ffr_bid.json      (commercial bid specification JSON)
+  2. golden/bow_valley_2028_ffr_sizing.xlsx   (domain-native linked workbook via postprocess.py)
+  3. golden/bow_valley_2028_ffr_pipeline.py   (standalone reproducible script from target/)
+Plus golden.zip (America/Edmonton local mtimes) and submission.md strictly from figures.json.
+"""
 import datetime as dt
 import json
 import os
 import sys
+
 import openpyxl
+from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.abspath(os.path.join(HERE, ".."))
+TASK_DIR = os.path.dirname(HERE)
+GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
 sys.path.insert(0, HERE)
-import core
-import postprocess
 
-ORG = "Nordfjord Kraftsamvirke BA"
+import core  # noqa: E402
+import postprocess  # noqa: E402
 
-GOLDEN_STAMPS = {
-    "nordfjord_2028_loss_reserve_schedule.csv":    dt.datetime(2027, 6, 21, 10, 14, 22, tzinfo=dt.timezone.utc),
-    "nordfjord_2028_settlement_conformation.xlsx": dt.datetime(2027, 6, 21, 14, 38,  9, tzinfo=dt.timezone.utc),
-    "nordfjord_2028_conformation_pipeline.py":     dt.datetime(2027, 6, 21, 16,  5, 44, tzinfo=dt.timezone.utc),
-}
+ORG = "Bow Valley Hydrogen & Storage Corp."
+UTC = dt.timezone.utc
 
-GOLDEN_PIPELINE_CODE = '''#!/usr/bin/env python3
-"""Nordfjord Kraftsamvirke BA - 2028 Elhub Settlement Conformation Pipeline.
 
-Reproduces the 2028 district technical line losses (E1), unbilled revenue-meter CT harmonic
-drift (E2), 15-minute Elhub imbalance overshoot exposure (E3), and Protocol NK-2028-B4
-compliance verdicts directly from the raw operational exports.
+def _load_figures():
+    with open(os.path.join(HERE, "figures.json"), "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _write_bid_json(fig: dict) -> str:
+    s1 = fig["step1"]
+    s2 = fig["step2"]
+    s3 = fig["step3"]
+    val = fig["valuation"]
+    payload = {
+        "organisation": ORG,
+        "contract_schedule": "Schedule BV-FFR-2028",
+        "contract_year": 2028,
+        "as_of_date": "2028-01-12",
+        "currency": "CAD",
+        "recommended_tier": fig["recommended_tier"],
+        "recommended_commitment_mw": fig["recommended_mw"],
+        "rejected_tiers": ["T040", "T060", "T080", "T120", "T140"],
+        "expected_net_annual_value_cad_m": val["tiers_net_2dp"]["T100"],
+        "margin_over_runner_up_t120_cad_m": val["margin_over_T120_cad_m"],
+        "margin_over_t080_cad_m": val["margin_over_T080_cad_m"],
+        "fast_ramp_headroom_mw": {
+            "Bank_A_mw": s1["Bank_A_mw"],
+            "Bank_B_mw": s1["Bank_B_mw"],
+            "Bank_C_mw": s1["Bank_C_mw"],
+            "Facility_Ceff_mw": s1["C_eff_mw"],
+            "structural_forward_slope_k": s1["k_hat"],
+            "bands_mw": {
+                "Bank_A": s1["bands"]["Bank_A_mw"],
+                "Bank_B": s1["bands"]["Bank_B_mw"],
+                "Facility_Ceff": s1["bands"]["C_eff_mw"],
+            },
+        },
+        "clearing_margin_2028": {
+            "Low_Wind_cad_mwh": s2["Low_Wind_cad_mwh"],
+            "Moderate_Wind_cad_mwh": s2["Moderate_Wind_cad_mwh"],
+            "High_Wind_cad_mwh": s2["High_Wind_cad_mwh"],
+            "R_net_cad_k_mw_yr": s2["R_net_cad_k_mw_yr"],
+            "scarcity_crossing_threshold_mw": s2["crossing_threshold_mw"],
+            "additive_crossing_jump_cad_mwh": s2["est_jump_cad_mwh"],
+            "additive_below_slope_cad_per_mw": s2["est_below_slope_cad_per_mw"],
+            "bands": {
+                "Low_Wind_cad_mwh": s2["bands"]["Low_Wind_cad_mwh"],
+                "Moderate_Wind_cad_mwh": s2["bands"]["Moderate_Wind_cad_mwh"],
+                "R_net_cad_k_mw_yr": s2["bands"]["R_net_cad_k_mw_yr"],
+            },
+        },
+        "curtailment_risk_envelope": {
+            "baseline_normal_pressure_rate_per_1000hr": s3["lam_G_per_1000hr"],
+            "baseline_normal_pressure_severity_mwh": s3["d_G_mwh"],
+            "incremental_high_pressure_rate_per_1000hr": s3["lam_P_per_1000hr"],
+            "incremental_high_pressure_severity_mwh": s3["d_P_mwh"],
+            "standby_exposure_120mw_mwh_yr": int(round(s3["E_trip_120_mwh_yr"])),
+            "standby_exposure_100mw_mwh_yr": int(round(s3["E_trip_100_mwh_yr"])),
+            "bands": {
+                "lam_G_per_1000hr": s3["bands"]["lam_G_per_1000hr"],
+                "lam_P_per_1000hr": s3["bands"]["lam_P_per_1000hr"],
+                "E_trip_120_mwh_yr": [int(round(x)) for x in s3["bands"]["E_trip_120_mwh_yr"]],
+            },
+        },
+        "tier_valuation_curve": val["tiers"],
+    }
+    path = os.path.join(GOLDEN_DIR, "bow_valley_2028_ffr_bid.json")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(payload, fh, indent=2)
+        fh.write("\n")
+    return path
+
+
+def _hdr_style(ws, row_idx, max_col, bg="143642"):
+    fill = PatternFill("solid", fgColor=bg)
+    font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    thin = Side(border_style="thin", color="CCCCCC")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    for col in range(1, max_col + 1):
+        c = ws.cell(row=row_idx, column=col)
+        c.fill = fill
+        c.font = font
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = border
+    ws.row_dimensions[row_idx].height = 24
+
+
+def _box_border(ws, r1, r2, c1, c2):
+    thin = Side(border_style="thin", color="D4DCE2")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    for r in range(r1, r2 + 1):
+        for c in range(c1, c2 + 1):
+            ws.cell(row=r, column=c).border = border
+
+
+def _write_sizing_xlsx(fig: dict) -> str:
+    path = os.path.join(GOLDEN_DIR, "bow_valley_2028_ffr_sizing.xlsx")
+    s1 = fig["step1"]
+    s2 = fig["step2"]
+    s3 = fig["step3"]
+    val = fig["valuation"]
+    cst = fig["constants"]
+
+    wb = openpyxl.Workbook()
+
+    # --- TAB 1: Bid_Recommendation ---
+    ws1 = wb.active
+    ws1.title = "Bid_Recommendation"
+    ws1["A1"] = "Bow Valley Hydrogen & Storage Corp. - 2028 AESO Firm FFR Bid Sizing Summary"
+    ws1["A1"].font = Font(name="Calibri", size=13, bold=True, color="143642")
+    ws1["A2"] = (
+        "Recommendation: Commit Bow Valley Hydrogen & Storage Corp. to the T100 annual AESO Firm Fast Frequency "
+        "Response bid block (100 MW), rejecting tiers T040, T060, T080, T120, and T140."
+    )
+    ws1["A2"].font = Font(name="Calibri", size=10.5, bold=True, color="0F5132")
+    ws1["A2"].fill = PatternFill("solid", fgColor="E6F4EA")
+    ws1.merge_cells("A2:G2")
+    ws1.row_dimensions[2].height = 28
+    ws1["A2"].alignment = Alignment(vertical="center", wrap_text=True)
+
+    ws1["A4"] = "Key Decision Inputs (Linked to Component Tabs)"
+    ws1["A4"].font = Font(name="Calibri", size=11, bold=True, color="143642")
+    headers_k = ["Component", "Metric", "Recommended Estimate", "Unit", "Defensible Band", "Source Sheet"]
+    for c_i, h in enumerate(headers_k, start=1):
+        ws1.cell(row=5, column=c_i, value=h)
+    _hdr_style(ws1, 5, 6)
+
+    k_rows = [
+        ("Fast-Ramp Headroom", "Bank A Continuous Ramp", "=Ramp_Commissioning!E4", "MW", f"{s1['bands']['Bank_A_mw'][0]:.2f} to {s1['bands']['Bank_A_mw'][1]:.2f}", "Ramp_Commissioning"),
+        ("Fast-Ramp Headroom", "Bank B Continuous Ramp", "=Ramp_Commissioning!E5", "MW", f"{s1['bands']['Bank_B_mw'][0]:.2f} to {s1['bands']['Bank_B_mw'][1]:.2f}", "Ramp_Commissioning"),
+        ("Fast-Ramp Headroom", "Facility Effective Headroom (C_eff)", "=Ramp_Commissioning!E7", "MW", f"{s1['bands']['C_eff_mw'][0]:.2f} to {s1['bands']['C_eff_mw'][1]:.2f}", "Ramp_Commissioning"),
+        ("2028 Clearing Margin", "Low-Wind Clearing Spread", "=Market_Clearing_Spread!D5", "CAD/MWh", f"{s2['bands']['Low_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Low_Wind_cad_mwh'][1]:.1f}", "Market_Clearing_Spread"),
+        ("2028 Clearing Margin", "Moderate-Wind Clearing Spread", "=Market_Clearing_Spread!D6", "CAD/MWh", f"{s2['bands']['Moderate_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Moderate_Wind_cad_mwh'][1]:.1f}", "Market_Clearing_Spread"),
+        ("2028 Clearing Margin", "Annual Net Margin (R_net)", "=Market_Clearing_Spread!D9", "CAD k/MW-yr", f"{s2['bands']['R_net_cad_k_mw_yr'][0]:.1f} to {s2['bands']['R_net_cad_k_mw_yr'][1]:.1f}", "Market_Clearing_Spread"),
+        ("Curtailment Risk", "Grid-Harmonic Trip Rate (lam_G)", "=Trip_Risk_Envelope!C5", "trips/1,000 hr", f"{s3['bands']['lam_G_per_1000hr'][0]:.2f} to {s3['bands']['lam_G_per_1000hr'][1]:.2f}", "Trip_Risk_Envelope"),
+        ("Curtailment Risk", "High-Pressure Purge Rate (lam_P)", "=Trip_Risk_Envelope!C6", "trips/1,000 hr", f"{s3['bands']['lam_P_per_1000hr'][0]:.2f} to {s3['bands']['lam_P_per_1000hr'][1]:.2f}", "Trip_Risk_Envelope"),
+        ("Curtailment Risk", "120 MW Standby Exposure", "=Trip_Risk_Envelope!E15", "MWh/yr", f"{s3['bands']['E_trip_120_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_120_mwh_yr'][1]:,.0f}", "Trip_Risk_Envelope"),
+    ]
+    for off, rdata in enumerate(k_rows, start=6):
+        for c_i, v in enumerate(rdata, start=1):
+            ws1.cell(row=off, column=c_i, value=v)
+        ws1.cell(row=off, column=3).number_format = "#,##0.00" if off in (6, 7, 8, 12, 13) else ("#,##0.0" if off in (9, 10, 11) else "#,##0")
+    _box_border(ws1, 6, 14, 1, 6)
+
+    ws1["A16"] = "2028 Candidate Bid Tier Valuation Summary (Linked to Contract_Valuation_Curve)"
+    ws1["A16"].font = Font(name="Calibri", size=11, bold=True, color="143642")
+    t_hdrs = ["Tier", "Commitment (MW)", "Gross Revenue (CAD M)", "Shortfall Penalty (CAD M)", "Trip Penalty (CAD M)", "Net Annual Value (CAD M)", "Decision"]
+    for c_i, h in enumerate(t_hdrs, start=1):
+        ws1.cell(row=17, column=c_i, value=h)
+    _hdr_style(ws1, 17, 7)
+
+    for idx, t in enumerate(core.TIERS):
+        r_dst = 18 + idx
+        r_src = 9 + idx
+        ws1.cell(row=r_dst, column=1, value=f"=Contract_Valuation_Curve!A{r_src}")
+        ws1.cell(row=r_dst, column=2, value=f"=Contract_Valuation_Curve!B{r_src}")
+        ws1.cell(row=r_dst, column=3, value=f"=Contract_Valuation_Curve!D{r_src}")
+        ws1.cell(row=r_dst, column=4, value=f"=Contract_Valuation_Curve!I{r_src}")
+        ws1.cell(row=r_dst, column=5, value=f"=Contract_Valuation_Curve!J{r_src}")
+        ws1.cell(row=r_dst, column=6, value=f"=Contract_Valuation_Curve!L{r_src}")
+        ws1.cell(row=r_dst, column=7, value="RECOMMENDED" if t == "T100" else "Reject")
+        ws1.cell(row=r_dst, column=2).number_format = "0"
+        for cc in (3, 4, 5, 6):
+            ws1.cell(row=r_dst, column=cc).number_format = "0.00"
+        if t == "T100":
+            for cc in range(1, 8):
+                ws1.cell(row=r_dst, column=cc).fill = PatternFill("solid", fgColor="E6F4EA")
+                ws1.cell(row=r_dst, column=cc).font = Font(name="Calibri", size=10, bold=True, color="0F5132")
+    _box_border(ws1, 18, 23, 1, 7)
+
+    ws1["A25"] = "Comparison Against Standard Analytical Approaches"
+    ws1["A25"].font = Font(name="Calibri", size=11, bold=True, color="143642")
+    c_hdrs = ["Analytical Basis", "C_eff (MW)", "R_net (CAD k/MW-yr)", "120 MW Curtailment (MWh/yr)", "Selected Tier", "Selected Tier Net Value (CAD M)"]
+    for c_i, h in enumerate(c_hdrs, start=1):
+        ws1.cell(row=26, column=c_i, value=h)
+    _hdr_style(ws1, 26, 6)
+    comp_rows = [
+        ("Recommended Structural Conformation", "=Ramp_Commissioning!E7", "=Market_Clearing_Spread!D9", "=Trip_Risk_Envelope!E15", "T100", "=Contract_Valuation_Curve!L12"),
+        ("Face-Value HMI + Pooled Historical Spread + Pooled DCS", s1["hurried_C_eff_mw"], s2["hurried_R_net_cad_k_mw_yr"], s3["hurried_E_trip_120_mwh_yr"], val["routes"]["hurried"]["call"], val["routes_2dp"]["hurried"]["tiers"][val["routes"]["hurried"]["call"]]),
+        ("Pilot Inverse OLS + Log-Price Crossing + SCADA THD GLM", s1["rigorous_C_eff_mw"], s2["rigorous_R_net_cad_k_mw_yr"], s3["rigorous_E_trip_120_mwh_yr"], val["routes"]["rigorous"]["call"], val["routes_2dp"]["rigorous"]["tiers"][val["routes"]["rigorous"]["call"]]),
+    ]
+    for off, rdata in enumerate(comp_rows, start=27):
+        for c_i, v in enumerate(rdata, start=1):
+            ws1.cell(row=off, column=c_i, value=v)
+        ws1.cell(row=off, column=2).number_format = "0.00"
+        ws1.cell(row=off, column=3).number_format = "0.0"
+        ws1.cell(row=off, column=4).number_format = "#,##0"
+        ws1.cell(row=off, column=6).number_format = "0.00"
+    _box_border(ws1, 27, 29, 1, 6)
+    for col_l, w in (("A", 38), ("B", 30), ("C", 22), ("D", 24), ("E", 22), ("F", 24), ("G", 18)):
+        ws1.column_dimensions[col_l].width = w
+
+    # --- TAB 2: Ramp_Commissioning ---
+    ws2 = wb.create_sheet("Ramp_Commissioning")
+    ws2["A1"] = "Bow Valley Fast-Ramp Commissioning Headroom Calibration (2025-2027 Staged Tests)"
+    ws2["A1"].font = Font(name="Calibri", size=12, bold=True, color="143642")
+    r_hdrs = ["Bank", "Active Modules", "Nominal Rating (MW)", "Raw HMI Workbench Sum (MW)", "Structural Effective Headroom (MW)", "Degradation vs Nominal (MW)"]
+    for c_i, h in enumerate(r_hdrs, start=1):
+        ws2.cell(row=3, column=c_i, value=h)
+    _hdr_style(ws2, 3, 6)
+
+    # Calibration parameters stored in B11:B15 so Bank A/B effective headroom computes via live Excel formula!
+    ws2["A10"] = "Bank C Blind-PMU Structural Calibration Diagnostics"
+    ws2["A10"].font = Font(name="Calibri", size=11, bold=True, color="143642")
+    diag1 = [
+        ("Forward module-level anchoring slope (k_hat)", s1["k_hat"], "0.000", "Unbiased slope of (verified - nominal) on (blind_pmu - nominal) across Bank C pilot"),
+        ("Reverse pilot OLS slope (b_rev)", s1["b_rev_slope"], "0.000", "Attenuated inverse slope on Bank C pilot (1 / k_hat = 2.70 vs b_rev = 0.834)"),
+        ("Pilot EIV reliability ratio (k_hat * b_rev)", s1["pilot_reliability"], "0.00", "Signal variance share in noisy workbench readings"),
+        ("Bank A vs Bank C workbench shift (z-score)", s1["z_shift_a"], "0.0", "Legacy Bank A shift relative to unshifted Bank C pilot"),
+        ("Bank B vs Bank C workbench shift (z-score)", s1["z_shift_b"], "0.0", "Legacy Bank B shift relative to unshifted Bank C pilot"),
+    ]
+    for off, (lbl, val_d, fmt, note) in enumerate(diag1, start=11):
+        ws2.cell(row=off, column=1, value=lbl)
+        ws2.cell(row=off, column=2, value=val_d).number_format = fmt
+        ws2.cell(row=off, column=3, value=note)
+    _box_border(ws2, 11, 15, 1, 3)
+
+    ws2.cell(row=4, column=1, value="Bank_A")
+    ws2.cell(row=4, column=2, value=8)
+    ws2.cell(row=4, column=3, value=54.0)
+    ws2.cell(row=4, column=4, value=s1["hurried_Bank_A_mw"])
+    ws2.cell(row=4, column=5, value="=C4+(D4-C4)/$B$11")
+    ws2.cell(row=4, column=6, value="=E4-C4")
+
+    ws2.cell(row=5, column=1, value="Bank_B")
+    ws2.cell(row=5, column=2, value=8)
+    ws2.cell(row=5, column=3, value=54.0)
+    ws2.cell(row=5, column=4, value=s1["hurried_Bank_B_mw"])
+    ws2.cell(row=5, column=5, value="=C5+(D5-C5)/$B$11")
+    ws2.cell(row=5, column=6, value="=E5-C5")
+
+    ws2.cell(row=6, column=1, value="Bank_C (Pilot Blind PMU)")
+    ws2.cell(row=6, column=2, value=8)
+    ws2.cell(row=6, column=3, value=54.0)
+    ws2.cell(row=6, column=4, value=round(s1["hurried_C_eff_mw"] - s1["hurried_Bank_A_mw"] - s1["hurried_Bank_B_mw"], 2))
+    ws2.cell(row=6, column=5, value=s1["Bank_C_mw"])
+    ws2.cell(row=6, column=6, value="=E6-C6")
+
+    ws2.cell(row=7, column=1, value="Facility Total (C_eff)")
+    ws2.cell(row=7, column=2, value="=SUM(B4:B6)")
+    ws2.cell(row=7, column=3, value="=SUM(C4:C6)")
+    ws2.cell(row=7, column=4, value="=SUM(D4:D6)")
+    ws2.cell(row=7, column=5, value="=SUM(E4:E6)")
+    ws2.cell(row=7, column=6, value="=SUM(F4:F6)")
+    for rr in range(4, 8):
+        for cc in (3, 4, 5, 6):
+            ws2.cell(row=rr, column=cc).number_format = "0.00"
+        if rr == 7:
+            for cc in range(1, 7):
+                ws2.cell(row=rr, column=cc).font = Font(name="Calibri", size=10, bold=True)
+    _box_border(ws2, 4, 7, 1, 6)
+    for col_l, w in (("A", 42), ("B", 16), ("C", 24), ("D", 26), ("E", 30), ("F", 26)):
+        ws2.column_dimensions[col_l].width = w
+
+    # --- TAB 3: Market_Clearing_Spread ---
+    ws3 = wb.create_sheet("Market_Clearing_Spread")
+    ws3["A1"] = "2028 AESO Firm FFR Clearing Spread & Net Annual Margin Projection"
+    ws3["A1"].font = Font(name="Calibri", size=12, bold=True, color="143642")
+
+    m_hdrs = ["Wind Tranche", "2025-2027 Historical Hours", "2028 Outlook Hours", "2028 Additive Spread (CAD/MWh)", "Log-OLS Spread (CAD/MWh)", "2028 Gross Hours x Spread (CAD k)"]
+    for c_i, h in enumerate(m_hdrs, start=1):
+        ws3.cell(row=4, column=c_i, value=h)
+    _hdr_style(ws3, 4, 6)
+
+    tr_rows = [
+        ("Low_Wind", s2["hist_hours"]["Low_Wind"], s2["plan_2028_hours"]["Low_Wind"], s2["Low_Wind_cad_mwh"], s2["rigorous_Low_Wind_cad_mwh"]),
+        ("Moderate_Wind", s2["hist_hours"]["Moderate_Wind"], s2["plan_2028_hours"]["Moderate_Wind"], s2["Moderate_Wind_cad_mwh"], s2["rigorous_Mod_Wind_cad_mwh"]),
+        ("High_Wind", s2["hist_hours"]["High_Wind"], s2["plan_2028_hours"]["High_Wind"], s2["High_Wind_cad_mwh"], s2["rigorous_High_Wind_cad_mwh"]),
+    ]
+    for off, (tr, hh, p28, add_sp, log_sp) in enumerate(tr_rows, start=5):
+        ws3.cell(row=off, column=1, value=tr)
+        ws3.cell(row=off, column=2, value=hh).number_format = "#,##0"
+        ws3.cell(row=off, column=3, value=p28).number_format = "#,##0"
+        ws3.cell(row=off, column=4, value=add_sp).number_format = "0.0"
+        ws3.cell(row=off, column=5, value=log_sp).number_format = "0.0"
+        ws3.cell(row=off, column=6, value=f"=C{off}*D{off}/1000").number_format = "#,##0.0"
+
+    ws3.cell(row=8, column=1, value="2028 Total / Weighted Average")
+    ws3.cell(row=8, column=2, value="=SUM(B5:B7)").number_format = "#,##0"
+    ws3.cell(row=8, column=3, value="=SUM(C5:C7)").number_format = "#,##0"
+    ws3.cell(row=8, column=4, value="=SUMPRODUCT(C5:C7,D5:D7)/C8").number_format = "0.00"
+    ws3.cell(row=8, column=5, value="=SUMPRODUCT(C5:C7,E5:E7)/C8").number_format = "0.00"
+    ws3.cell(row=8, column=6, value="=SUM(F5:F7)").number_format = "#,##0.0"
+
+    ws3.cell(row=9, column=1, value="Projected 2028 Annual Net Margin R_net (CAD k/MW-yr, 0.50 settlement share)")
+    ws3.cell(row=9, column=4, value="=0.5*F8").number_format = "0.0"
+    ws3.cell(row=9, column=5, value="=0.5*SUMPRODUCT(C5:C7,E5:E7)/1000").number_format = "0.0"
+    for rr in (8, 9):
+        for cc in range(1, 7):
+            ws3.cell(row=rr, column=cc).font = Font(name="Calibri", size=10, bold=True)
+    _box_border(ws3, 5, 9, 1, 6)
+
+    ws3["A12"] = "Cross-Quartile Scale-Invariance Diagnostic at 450 MW Reserve Crossing (Historical 2025-2027)"
+    ws3["A12"].font = Font(name="Calibri", size=11, bold=True, color="143642")
+    q_hdrs = ["Base Pool Price Quartile", "Additive Crossing Jump (CAD/MWh)", "Log-Scale Crossing Jump (log points)"]
+    for c_i, h in enumerate(q_hdrs, start=1):
+        ws3.cell(row=13, column=c_i, value=h)
+    _hdr_style(ws3, 13, 3)
+    for qi in range(4):
+        ws3.cell(row=14 + qi, column=1, value=f"Q{qi+1} Base Pool Price")
+        ws3.cell(row=14 + qi, column=2, value=s2["cad_jumps_q1_q4"][qi]).number_format = "0.00"
+        ws3.cell(row=14 + qi, column=3, value=s2["log_jumps_q1_q4"][qi]).number_format = "0.00"
+    ws3.cell(row=18, column=1, value="Cross-Quartile Spread / Ratio (Max vs Min)")
+    ws3.cell(row=18, column=2, value="=MAX(B14:B17)-MIN(B14:B17)").number_format = "0.00"
+    ws3.cell(row=18, column=3, value="=MAX(C14:C17)/MIN(C14:C17)").number_format = '0.00"x"'
+    for cc in range(1, 4):
+        ws3.cell(row=18, column=cc).font = Font(name="Calibri", size=10, bold=True)
+    _box_border(ws3, 14, 18, 1, 3)
+    for col_l, w in (("A", 42), ("B", 26), ("C", 26), ("D", 28), ("E", 26), ("F", 30)):
+        ws3.column_dimensions[col_l].width = w
+
+    # --- TAB 4: Trip_Risk_Envelope ---
+    ws4 = wb.create_sheet("Trip_Risk_Envelope")
+    ws4["A1"] = "State-Dependent Forced Curtailment Risk Decomposition (DCS Trips x Process Historian Pressure)"
+    ws4["A1"].font = Font(name="Calibri", size=12, bold=True, color="143642")
+
+    p_hdrs = ["Process Component", "Operating Regime", "Trip Intensity (trips/1,000 hr)", "Mean Severity (MWh/trip)", "Expected MWh per 1,000 hr"]
+    for c_i, h in enumerate(p_hdrs, start=1):
+        ws4.cell(row=4, column=c_i, value=h)
+    _hdr_style(ws4, 4, 5)
+
+    ws4.cell(row=5, column=1, value="Baseline Normal-Pressure Forced Trips")
+    ws4.cell(row=5, column=2, value="Normal load (< 1.80 bar)")
+    ws4.cell(row=5, column=3, value=s3["lam_G_per_1000hr"]).number_format = "0.00"
+    ws4.cell(row=5, column=4, value=s3["d_G_mwh"]).number_format = "0.00"
+    ws4.cell(row=5, column=5, value="=C5*D5").number_format = "#,##0.0"
+
+    ws4.cell(row=6, column=1, value="Incremental High-Pressure Standby Trips (Excess)")
+    ws4.cell(row=6, column=2, value="High-pressure standby (>= 1.80 bar)")
+    ws4.cell(row=6, column=3, value=s3["lam_P_per_1000hr"]).number_format = "0.00"
+    ws4.cell(row=6, column=4, value=s3["d_P_mwh"]).number_format = "0.00"
+    ws4.cell(row=6, column=5, value="=C6*D6").number_format = "#,##0.0"
+    _box_border(ws4, 5, 6, 1, 5)
+
+    ws4["A9"] = "2028 Bid Tier Forced Curtailment Exposure (8,760 Operating Hours)"
+    ws4["A9"].font = Font(name="Calibri", size=11, bold=True, color="143642")
+    e_hdrs = ["Tier", "Commitment (MW)", "High-Pressure Standby Share (w_highP)", "Annual Standby Hours", "Expected Forced Curtailment E_trip (MWh/yr)"]
+    for c_i, h in enumerate(e_hdrs, start=1):
+        ws4.cell(row=10, column=c_i, value=h)
+    _hdr_style(ws4, 10, 5)
+    for idx, t in enumerate(core.TIERS):
+        rr = 11 + idx
+        ws4.cell(row=rr, column=1, value=t)
+        ws4.cell(row=rr, column=2, value=core.TIER_MW[t]).number_format = "0"
+        ws4.cell(row=rr, column=3, value=core.W_HIGH_P[t]).number_format = "0.00"
+        ws4.cell(row=rr, column=4, value=f"=8760*C{rr}").number_format = "#,##0.0"
+        ws4.cell(row=rr, column=5, value=f"=8.76*($E$5+C{rr}*$E$6)").number_format = "#,##0"
+    _box_border(ws4, 11, 16, 1, 5)
+
+    ws4["A19"] = "Process Historian Pressure-Regime Verification (2025-2027 Archive)"
+    ws4["A19"].font = Font(name="Calibri", size=11, bold=True, color="143642")
+    ws4.cell(row=20, column=1, value="Normal low band (< 1.20 bar) observed trip rate (trips/1,000 hr)")
+    ws4.cell(row=20, column=2, value=s3["rate_below_12bar"]).number_format = "0.0"
+    ws4.cell(row=21, column=1, value="Normal upper band (1.20 to 1.80 bar) observed trip rate (trips/1,000 hr)")
+    ws4.cell(row=21, column=2, value=s3["rate_12_to_18bar"]).number_format = "0.0"
+    ws4.cell(row=22, column=1, value="High-pressure standby (>= 1.80 bar) observed total trip rate (trips/1,000 hr)")
+    ws4.cell(row=22, column=2, value=s3["rate_high_bar"]).number_format = "0.0"
+    ws4.cell(row=23, column=1, value="Mean trip duration: normal (< 1.80 bar) vs high-pressure (>= 1.80 bar) (min)")
+    ws4.cell(row=23, column=2, value=s3["dur_safe_min"]).number_format = "0.0"
+    ws4.cell(row=23, column=3, value=s3["dur_high_min"]).number_format = "0.0"
+    _box_border(ws4, 20, 23, 1, 3)
+    for col_l, w in (("A", 48), ("B", 32), ("C", 28), ("D", 24), ("E", 34)):
+        ws4.column_dimensions[col_l].width = w
+
+    # --- TAB 5: Contract_Valuation_Curve ---
+    ws5 = wb.create_sheet("Contract_Valuation_Curve")
+    ws5["A1"] = "Schedule BV-FFR-2028 Non-Additive Contract Valuation Curve V(K)"
+    ws5["A1"].font = Font(name="Calibri", size=12, bold=True, color="143642")
+
+    params_v = [
+        ("Shortfall & Trip Penalty Rate P_pen (CAD/MWh)", cst["P_pen_cad_per_mwh"], "#,##0"),
+        ("Operational Headroom SD sigma_op (MW)", cst["sigma_op_mw"], "0.0"),
+        ("Annual FFR Call Hours N_calls (hr/yr)", cst["N_calls_hr"], "0"),
+        ("Trip-to-Call Coincidence Share f_coinc", cst["f_coinc"], "0.000"),
+    ]
+    for r_p, (lbl, pv, fmt) in enumerate(params_v, start=3):
+        ws5.cell(row=r_p, column=1, value=lbl)
+        ws5.cell(row=r_p, column=2, value=pv).number_format = fmt
+    _box_border(ws5, 3, 6, 1, 2)
+
+    v_hdrs = [
+        "Tier", "K (MW)", "w_highP", "Gross Revenue (CAD M)", "Shortfall z-score",
+        "E[Shortfall] (MW)", "Annual Shortfall (MWh)", "Trip Curtailment (MWh)",
+        "Shortfall Penalty (CAD M)", "Trip Penalty (CAD M)", "Total Penalty (CAD M)", "Net Value V(K) (CAD M)",
+    ]
+    for c_i, h in enumerate(v_hdrs, start=1):
+        ws5.cell(row=8, column=c_i, value=h)
+    _hdr_style(ws5, 8, 12)
+
+    for idx, t in enumerate(core.TIERS):
+        rr = 9 + idx
+        r_tr = 11 + idx
+        ws5.cell(row=rr, column=1, value=t)
+        ws5.cell(row=rr, column=2, value=core.TIER_MW[t]).number_format = "0"
+        ws5.cell(row=rr, column=3, value=f"=Trip_Risk_Envelope!C{r_tr}").number_format = "0.00"
+        ws5.cell(row=rr, column=4, value=f"=B{rr}*Market_Clearing_Spread!$D$9/1000").number_format = "0.00"
+        ws5.cell(row=rr, column=5, value=f"=(B{rr}-Ramp_Commissioning!$E$7)/$B$4").number_format = "0.000"
+        ws5.cell(row=rr, column=6, value=f"=$B$4*(EXP(-0.5*E{rr}^2)/SQRT(2*PI())+E{rr}*NORMSDIST(E{rr}))").number_format = "0.000"
+        ws5.cell(row=rr, column=7, value=f"=$B$5*F{rr}").number_format = "#,##0.0"
+        ws5.cell(row=rr, column=8, value=f"=Trip_Risk_Envelope!E{r_tr}").number_format = "#,##0"
+        ws5.cell(row=rr, column=9, value=f"=($B$3/1000000)*G{rr}").number_format = "0.00"
+        ws5.cell(row=rr, column=10, value=f"=($B$3/1000000)*$B$6*H{rr}").number_format = "0.00"
+        ws5.cell(row=rr, column=11, value=f"=I{rr}+J{rr}").number_format = "0.00"
+        ws5.cell(row=rr, column=12, value=f"=D{rr}-K{rr}").number_format = "0.00"
+        if t == "T100":
+            for cc in range(1, 13):
+                ws5.cell(row=rr, column=cc).fill = PatternFill("solid", fgColor="E6F4EA")
+                ws5.cell(row=rr, column=cc).font = Font(name="Calibri", size=10, bold=True, color="0F5132")
+    _box_border(ws5, 9, 14, 1, 12)
+
+    chart = BarChart()
+    chart.type = "col"
+    chart.title = "2028 Expected Net Annual FFR Contract Value by Bid Tier (CAD M)"
+    chart.y_axis.title = "Net Annual Value (CAD M)"
+    chart.x_axis.title = "Discrete Bid Tier"
+    data_ref = Reference(ws5, min_col=12, min_row=8, max_row=14)
+    cats_ref = Reference(ws5, min_col=1, min_row=9, max_row=14)
+    chart.add_data(data_ref, titles_from_data=True)
+    chart.set_categories(cats_ref)
+    chart.legend = None
+    chart.width = 18
+    chart.height = 10
+    ws5.add_chart(chart, "A17")
+    for col_l, w in (("A", 12), ("B", 12), ("C", 12), ("D", 20), ("E", 16), ("F", 18), ("G", 20), ("H", 20), ("I", 20), ("J", 18), ("K", 18), ("L", 22)):
+        ws5.column_dimensions[col_l].width = w
+
+    # --- TAB 6: Basis_Notes ---
+    ws6 = wb.create_sheet("Basis_Notes")
+    ws6["A1"] = "Data Sources, Staging Conformation Summary, and Commercial Basis Notes"
+    ws6["A1"].font = Font(name="Calibri", size=12, bold=True, color="143642")
+    etl = fig["etl_health"]
+    notes = [
+        ("Governing Terms", "Schedule BV-FFR-2028 (schedule_bv_ffr_2028.pdf) and 2028 Dispatch Operating Envelope (plant_dispatch_envelope_2028.xlsx)."),
+        ("Staging Conformation", f"All four 2025-2027 historical extracts conformed via bow_valley_scada_historian_etl.py: {etl['staged_rows']['commissioning']} valid commissioning tests ({etl['retained_kw_packets']} retained kW->MW conversions, {etl['aborts_quarantined']['commissioning']} DRY_RUN_ABORT excluded, {etl['duplicates_superseded']['commissioning']} replays deduplicated), {etl['staged_rows']['aeso_clearing']:,d} continuous UTC AESO clearing hours, {etl['staged_rows']['dcs_trips']} valid DCS curtailment trips, and {etl['staged_rows']['historian_pressure']:,d} Process Historian hourly differential-pressure records."),
+        ("Fast-Ramp Headroom", f"Bank C PMU audit verification identifies forward workbench anchoring slope k_hat = {s1['k_hat']:.3f}; legacy Banks A and B carry thermal degradation relative to Bank C and are inverted structurally rather than via attenuated pilot inverse OLS."),
+        ("2028 Clearing Margin", f"Historical AESO reserve crossings below 450 MW exhibit a scale-invariant additive CAD/MWh jump across baseline price quartiles Q1-Q4 ({s2['cad_q_spread']:.2f} CAD/MWh spread vs {s2['log_q_ratio']:.2f}x multiplicative log collapse), integrated over the 8,760-hour 2028 wind/reserve outlook."),
+        ("Forced Curtailment Risk", f"Joining DCS FAST_TRIP_CURTAIL alarms to Process Historian stack differential pressure separates baseline normal-pressure trips (<1.80 bar, {s3['lam_G_per_1000hr']:.2f} trips per thousand hours) from incremental elevated-pressure standby trips (>=1.80 bar, {s3['lam_P_per_1000hr']:.2f} excess trips per thousand hours)."),
+        ("Excluded Campus Files", "Reverse-osmosis feedwater conductivity logs, LH2 cryo-trailer boil-off logs, and Strathmore municipal water tariffs do not enter AESO FFR settlement."),
+    ]
+    for off, (k, txt) in enumerate(notes, start=3):
+        ws6.cell(row=off, column=1, value=k).font = Font(name="Calibri", size=10, bold=True)
+        ws6.cell(row=off, column=2, value=txt).alignment = Alignment(wrap_text=True)
+        ws6.row_dimensions[off].height = 36
+    ws6.column_dimensions["A"].width = 26
+    ws6.column_dimensions["B"].width = 108
+
+    wb.save(path)
+    postprocess.normalize_ooxml(
+        path,
+        creator="Mary Martinez",
+        last_by="Mary Martinez",
+        created="2028-01-11T18:10:15Z",
+        modified="2028-01-12T15:42:33Z",
+        title="Bow Valley 2028 AESO Firm FFR Bid Tier Sizing Model",
+        excel=True,
+        company=ORG,
+    )
+    return path
+
+
+GOLDEN_PIPELINE_CODE = r'''#!/usr/bin/env python3
+"""Bow Valley Hydrogen & Storage Corp. - 2028 AESO Firm FFR Bid Sizing Pipeline.
+
+Executes the Strathmore historical staging ETL (bow_valley_scada_historian_etl.py)
+on the raw 2025-2027 operational exports, loads the clean 2028 AESO outlook and plant
+dispatch operating envelope, computes all three independent physical/commercial inputs,
+evaluates the Schedule BV-FFR-2028 Newsvendor valuation curve across all six discrete
+MW bid blocks, and writes bow_valley_2028_ffr_bid.json.
 
 Usage:
-    python3 nordfjord_2028_conformation_pipeline.py --input-dir <raw_exports> --output-csv <out.csv>
+    python3 bow_valley_2028_ffr_pipeline.py --target-dir ./target --output-json bow_valley_2028_ffr_bid.json
 """
+
 from __future__ import annotations
 
 import argparse
 import csv
-import datetime as dt
+import json
 import math
 import os
-import pathlib
 import subprocess
 import sys
 import tempfile
+from typing import Dict, List, Tuple
+
 import numpy as np
-from scipy import stats
-
-DISTRICTS = ("Aurland", "Gloppen", "Norddal", "Stryn", "Sunnylven", "Volda")
-METER_CLASSES = ("EV_FAST_HUB", "AQUA_INVERTER", "COMMERCIAL_HV")
-
-# Protocol NK-2028-B4 Schedule A thresholds
-CEILINGS_MWH = {
-    "Aurland":   5840.0,
-    "Gloppen":   4780.0,
-    "Norddal":   4120.0,
-    "Stryn":     3180.0,
-    "Sunnylven": 3950.0,
-    "Volda":     2940.0,
-}
-
-TOLERANCE_BAND_MW = {
-    "Aurland":   5.05,
-    "Gloppen":   5.40,
-    "Norddal":   4.45,
-    "Stryn":     4.75,
-    "Sunnylven": 6.05,
-    "Volda":     3.65,
-}
-
-QUARTERS_2028 = 35136  # 366 leap days x 96 quarter-hours
+import openpyxl
 
 
-def run_staging_etl(input_dir: pathlib.Path, staging_dir: pathlib.Path) -> None:
-    """Invoke the cooperative's production staging ETL to normalize and deduplicate raw feeds."""
-    etl = input_dir / "nordfjord_elhub_staging_etl.py"
-    subprocess.run(
-        [sys.executable, str(etl), "--input-dir", str(input_dir), "--output-dir", str(staging_dir), "--quiet"],
-        check=True,
-    )
+TIERS = ("T040", "T060", "T080", "T100", "T120", "T140")
+TRANCHES = ("Low_Wind", "Moderate_Wind", "High_Wind")
+
+# Schedule BV-FFR-2028 filed commercial parameters
+P_PEN_CAD_PER_MWH = 5200.0
+N_CALLS_HR = 340.0
+SIGMA_OP_MW = 5.5
+F_COINC = 0.145
+SETTLE_SHARE = 0.50
+CROSSING_RM_MW = 450.0
+PURGE_PRESSURE_BAR = 1.80
+N_MOD_PER_BANK = 8
 
 
-def estimate_step1_technical_losses(staging_dir: pathlib.Path) -> dict[str, float]:
-    """Deconvolve weekday/seasonal base load from calendar-date maritime dispatch load,
-    fit district quadratic resistive loss curves, and project across all 366 days of 2028."""
-    hist_by_z = {z: [] for z in DISTRICTS}
-    with (staging_dir / "staged_district_daily_telemetry.csv").open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            d = dt.date.fromisoformat(row["obs_date"])
-            hist_by_z[row["district"]].append((
-                d.timetuple().tm_yday, d.weekday(), float(row["maritime_tonnes"]),
-                float(row["total_load_mwh"]), float(row["total_loss_mwh"]),
-            ))
-
-    fut_by_z = {z: [] for z in DISTRICTS}
-    with (staging_dir / "staged_maritime_contracts_2028.csv").open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            d = dt.date.fromisoformat(row["dispatch_date"])
-            fut_by_z[row["district"]].append((d.timetuple().tm_yday, d.weekday(), float(row["berth_tonnes"])))
-
-    def build_design(doy: np.ndarray, dow: np.ndarray, tonnes: np.ndarray) -> np.ndarray:
-        cols = [np.ones(len(doy))]
-        for k in range(1, 7):
-            cols.append((dow == k).astype(float))
-        for h in range(1, 5):
-            ang = 2.0 * np.pi * h * doy / 365.25
-            cols.append(np.cos(ang))
-            cols.append(np.sin(ang))
-        is_wknd = (dow >= 5).astype(float)
-        cols.append(is_wknd * np.cos(2.0 * np.pi * doy / 365.25))
-        cols.append(is_wknd * np.sin(2.0 * np.pi * doy / 365.25))
-        cols.append(tonnes)
-        return np.column_stack(cols)
-
-    out = {}
-    for z in DISTRICTS:
-        h = hist_by_z[z]
-        f = fut_by_z[z]
-        assert len(h) == 2191 and len(f) == 366, f"Unexpected day counts for {z}: {len(h)}, {len(f)}"
-        doy_h = np.array([r[0] for r in h], dtype=float)
-        dow_h = np.array([r[1] for r in h], dtype=int)
-        ton_h = np.array([r[2] for r in h], dtype=float)
-        load_h = np.array([r[3] for r in h], dtype=float)
-        loss_h = np.array([r[4] for r in h], dtype=float)
-
-        X_h = build_design(doy_h, dow_h, ton_h)
-        coef_l, _, _, _ = np.linalg.lstsq(X_h, load_h, rcond=None)
-        sig2_l = float(np.var(load_h - X_h @ coef_l, ddof=X_h.shape[1]))
-
-        X_q = np.column_stack([load_h, load_h ** 2])
-        coef_q, _, _, _ = np.linalg.lstsq(X_q, loss_h, rcond=None)
-
-        doy_f = np.array([r[0] for r in f], dtype=float)
-        dow_f = np.array([r[1] for r in f], dtype=int)
-        ton_f = np.array([r[2] for r in f], dtype=float)
-        load_28 = build_design(doy_f, dow_f, ton_f) @ coef_l
-        loss_28 = coef_q[0] * load_28 + coef_q[1] * (load_28 ** 2 + sig2_l)
-        out[z] = float(np.sum(loss_28))
-    return out
+def expected_cap_shortfall_mw(k_mw: float, c_eff_mw: float, sigma_op: float = SIGMA_OP_MW) -> float:
+    """Closed-form E[max(0, K - C_eff + eta)] for eta ~ N(0, sigma_op^2)."""
+    z = (k_mw - c_eff_mw) / sigma_op
+    phi = math.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
+    Phi = 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+    return sigma_op * (phi + z * Phi)
 
 
-def estimate_step2_meter_drift(staging_dir: pathlib.Path) -> tuple[dict[str, float], dict[str, float]]:
-    """Estimate harmonic-class CT drift rates via within-meter plus district-month TWFE,
-    then replay all 420 active meters month-by-month through the 2028 calibration schedule."""
-    sched = {}
-    with (staging_dir / "staged_calibration_schedule_2028.csv").open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            sched[(row["district"], row["meter_id"])] = (
-                row["harmonic_class"], dt.date.fromisoformat(row["prior_cal_date"]), row["scheduled_2028_ym"]
-            )
-
-    visits: dict[tuple[str, str], set[str]] = {}
-    with (staging_dir / "staged_calibration_visits.csv").open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            visits.setdefault((row["district"], row["meter_id"]), set()).add(row["year_month"])
-
-    panel: dict[str, dict[str, dict[int, tuple[float, float]]]] = {z: {} for z in DISTRICTS}
-    with (staging_dir / "staged_meter_monthly_reconciliation.csv").open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            key = (row["district"], row["meter_id"])
-            if key not in sched:
-                continue
-            ym = row["year_month"]
-            t_idx = (int(ym[:4]) - 2023) * 12 + (int(ym[5:7]) - 1)
-            panel[row["district"]].setdefault(row["meter_id"], {})[t_idx] = (
-                float(row["billed_mwh"]), float(row["discrepancy_mwh"])
-            )
-
-    rows_X, rows_y = [], []
-    dist_cache = {}
-    for z in DISTRICTS:
-        mids = sorted(panel[z].keys())
-        assert len(mids) == 70, f"Expected 70 active meters in {z}, got {len(mids)}"
-        B = np.zeros((len(mids), 48))
-        U = np.zeros((len(mids), 48))
-        tau_h = np.zeros((len(mids), 48))
-        tau_28 = np.zeros((len(mids), 12))
-        cls_list = []
-        for i, mid in enumerate(mids):
-            cls, p_dt, sc_ym = sched[(z, mid)]
-            cls_list.append(cls)
-            p_idx = (p_dt.year - 2023) * 12 + (p_dt.month - 1)
-            v_idx = {(int(ym[:4]) - 2023) * 12 + (int(ym[5:7]) - 1) for ym in visits.get((z, mid), set())}
-            cur = float(max(0, -p_idx))
-            for t in range(48):
-                if t in v_idx:
-                    cur = 0.0
-                tau_h[i, t] = cur
-                cur += 1.0
-                B[i, t], U[i, t] = panel[z][mid][t]
-            cur += 12.0  # 2027 Elhub migration calibration moratorium
-            sc_idx = -1 if sc_ym == "NONE" else (int(sc_ym[:4]) - 2023) * 12 + (int(sc_ym[5:7]) - 1)
-            for m in range(12):
-                if sc_idx == 60 + m:
-                    cur = 0.0
-                tau_28[i, m] = cur
-                cur += 1.0
-
-        y = U / B
-        y_t = y - y.mean(axis=1, keepdims=True) - y.mean(axis=0, keepdims=True) + y.mean()
-        cls_arr = np.array(cls_list)
-        X_t = np.zeros((len(mids), 48, 3))
-        for k, cname in enumerate(METER_CLASSES):
-            Xk = tau_h * (cls_arr == cname).astype(float)[:, None]
-            X_t[:, :, k] = Xk - Xk.mean(axis=1, keepdims=True) - Xk.mean(axis=0, keepdims=True) + Xk.mean()
-        rows_X.append(X_t.reshape(-1, 3))
-        rows_y.append(y_t.reshape(-1))
-        dist_cache[z] = (cls_list, B, tau_28)
-
-    gammas, _, _, _ = np.linalg.lstsq(np.vstack(rows_X), np.concatenate(rows_y), rcond=None)
-    gamma_map = {c: float(gammas[k]) for k, c in enumerate(METER_CLASSES)}
-
-    out = {}
-    for z in DISTRICTS:
-        cls_list, B, tau_28 = dist_cache[z]
-        g_i = np.array([gamma_map[c] for c in cls_list])
-        B_exp_28 = np.column_stack([B[:, m::12].mean(axis=1) for m in range(12)])
-        out[z] = float(np.sum(g_i[:, None] * tau_28 * B_exp_28))
-    return out, gamma_map
+def run_staging_etl(target_dir: str, staged_dir: str) -> Dict:
+    etl_script = os.path.join(target_dir, "bow_valley_scada_historian_etl.py")
+    cmd = [
+        sys.executable,
+        etl_script,
+        "--input-dir",
+        target_dir,
+        "--output-dir",
+        staged_dir,
+        "--verify-staging",
+        "--checksum-manifest",
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if res.returncode != 0:
+        raise RuntimeError(f"Staging ETL exited {res.returncode}:\n{res.stdout}\n{res.stderr}")
+    with open(os.path.join(staged_dir, "staging_pipeline_health.json"), "r", encoding="utf-8") as fh:
+        return json.load(fh)
 
 
-def estimate_step3_imbalance_overshoot(staging_dir: pathlib.Path) -> tuple[dict[str, float], dict[str, float]]:
-    """Recover per-district 15-min vs 60-min variance support ratios from detrended 5-min PQ
-    ramps and integrate expected positive 2028 overshoot above Schedule A tolerance bands."""
-    x60_by_z: dict[str, list[float]] = {z: [] for z in DISTRICTS}
-    with (staging_dir / "staged_hourly_imbalance.csv").open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            x60_by_z[row["district"]].append(float(row["imbalance_mw"]))
+def estimate_fast_ramp_headroom(staged_comm_csv: str) -> Dict[str, float]:
+    """Invert HMI-anchored Bank A/B commissioning via Bank C PMU-audit forward EIV slope."""
+    rows = []
+    with open(staged_comm_csv, "r", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            pmu = None if r["pmu_audit_mw"] == "" else float(r["pmu_audit_mw"])
+            rows.append((r["bank_id"], r["module_id"], float(r["nominal_mw"]), float(r["verified_mw"]), pmu))
 
-    pq_by_z: dict[str, dict[str, list[tuple[int, float]]]] = {z: {} for z in DISTRICTS}
-    with (staging_dir / "staged_pq_5min_samples.csv").open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            pq_by_z[row["district"]].setdefault(row["campaign_id"], []).append(
-                (int(row["slot_idx_in_day"]), float(row["feeder_active_mw"]))
-            )
+    mod_pilot: Dict[str, List[Tuple[float, float]]] = {}
+    for bank, mod, nom, ver, pmu in rows:
+        if bank == "Bank_C" and pmu is not None:
+            mod_pilot.setdefault(mod, []).append((ver - nom, pmu - nom))
 
-    out, kappas = {}, {}
-    for z in DISTRICTS:
-        x60 = np.array(x60_by_z[z], dtype=float)
-        assert len(x60) == 17520, f"Expected 17,520 hourly imbalance rows for {z}, got {len(x60)}"
-        blocks = [
-            [v for _, v in sorted(pq_by_z[z][cid], key=lambda p: p[0])]
-            for cid in sorted(pq_by_z[z].keys())
-        ]
-        M = np.array(blocks, dtype=float)
-        M_c = M - M.mean(axis=1, keepdims=True)
-        R5 = M_c - M_c.mean(axis=0, keepdims=True)
-        R15 = R5.reshape(-1, 3).mean(axis=1)
-        R60 = R5.reshape(-1, 12).mean(axis=1)
-        kappa = float(np.std(R15, ddof=1) / np.std(R60, ddof=1))
-        kappas[z] = kappa
+    mod_dv = np.array([np.mean([x[0] for x in v]) for v in mod_pilot.values()])
+    mod_db = np.array([np.mean([x[1] for x in v]) for v in mod_pilot.values()])
+    k_hat = float(np.dot(mod_db, mod_dv) / np.dot(mod_db, mod_db))
 
-        mu = float(np.mean(x60))
-        sig15 = float(np.std(x60, ddof=1)) * kappa
-        B = TOLERANCE_BAND_MW[z]
-        u = (B - mu) / sig15
-        ex = (mu - B) * (1.0 - float(stats.norm.cdf(u))) + sig15 * float(stats.norm.pdf(u))
-        out[z] = 0.25 * QUARTERS_2028 * ex
-    return out, kappas
+    nom_per_mod = rows[0][2]
+    bank_nom = N_MOD_PER_BANK * nom_per_mod
+    dv_a = float(np.mean([ver - nom for bank, _, nom, ver, _ in rows if bank == "Bank_A"]))
+    dv_b = float(np.mean([ver - nom for bank, _, nom, ver, _ in rows if bank == "Bank_B"]))
+    db_c = float(np.mean([pmu - nom for bank, _, nom, _, pmu in rows if bank == "Bank_C" and pmu is not None]))
+
+    bank_a = bank_nom + N_MOD_PER_BANK * (dv_a / k_hat)
+    bank_b = bank_nom + N_MOD_PER_BANK * (dv_b / k_hat)
+    bank_c = bank_nom + N_MOD_PER_BANK * db_c
+    return {
+        "Bank_A_mw": round(bank_a, 2),
+        "Bank_B_mw": round(bank_b, 2),
+        "Bank_C_mw": round(bank_c, 2),
+        "Facility_Ceff_mw": round(bank_a + bank_b + bank_c, 2),
+        "c_eff_exact": bank_a + bank_b + bank_c,
+        "k_hat": round(k_hat, 3),
+    }
+
+
+def estimate_2028_clearing_margin(staged_aeso_csv: str, outlook_2028_csv: str) -> Dict[str, float]:
+    """Fit additive CAD/MWh scarcity crossing model below 450 MW and integrate over 2028 outlook."""
+    hist = {tr: {"base": [], "rm": [], "sp": []} for tr in TRANCHES}
+    with open(staged_aeso_csv, "r", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            tr = r["wind_tranche"]
+            hist[tr]["base"].append(float(r["base_pool_cad_mwh"]))
+            hist[tr]["rm"].append(float(r["reserve_margin_mw"]))
+            hist[tr]["sp"].append(float(r["ffr_spread_cad_mwh"]))
+
+    plan = {tr: {"base": [], "rm": []} for tr in TRANCHES}
+    with open(outlook_2028_csv, "r", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            tr = r["wind_tranche"]
+            plan[tr]["base"].append(float(r["base_pool_cad_mwh"]))
+            plan[tr]["rm"].append(float(r["reserve_margin_mw"]))
+
+    all_base = np.concatenate([np.array(hist[tr]["base"]) for tr in TRANCHES])
+    all_rm = np.concatenate([np.array(hist[tr]["rm"]) for tr in TRANCHES])
+    all_sp = np.concatenate([np.array(hist[tr]["sp"]) for tr in TRANCHES])
+    all_cross = (all_rm < CROSSING_RM_MW).astype(float)
+    all_below = np.maximum(0.0, CROSSING_RM_MW - all_rm)
+    dummies = np.column_stack([
+        np.concatenate([np.ones(len(hist[t]["base"])) if t == tr else np.zeros(len(hist[t]["base"])) for t in TRANCHES])
+        for tr in TRANCHES
+    ])
+    X = np.column_stack([dummies, all_base, all_cross, all_below])
+    beta = np.linalg.lstsq(X, all_sp, rcond=None)[0]
+
+    tr_means = {}
+    total_spread_hrs = 0.0
+    for idx, tr in enumerate(TRANCHES):
+        b28 = np.array(plan[tr]["base"])
+        rm28 = np.array(plan[tr]["rm"])
+        pred = beta[idx] + beta[3] * b28 + beta[4] * (rm28 < CROSSING_RM_MW).astype(float) + beta[5] * np.maximum(0.0, CROSSING_RM_MW - rm28)
+        tr_means[tr] = float(np.mean(pred))
+        total_spread_hrs += float(np.sum(pred))
+
+    r_net = SETTLE_SHARE * total_spread_hrs / 1000.0
+    return {
+        "Low_Wind_cad_mwh": round(tr_means["Low_Wind"], 1),
+        "Moderate_Wind_cad_mwh": round(tr_means["Moderate_Wind"], 1),
+        "High_Wind_cad_mwh": round(tr_means["High_Wind"], 1),
+        "R_net_cad_k_mw_yr": round(r_net, 1),
+        "r_net_exact": r_net,
+        "jump_cad_mwh": round(float(beta[4]), 2),
+        "below_slope_cad_per_mw": round(float(beta[5]), 3),
+    }
+
+
+def estimate_curtailment_risk(staged_trips_csv: str, staged_hist_csv: str, w_high_p: Dict[str, float]) -> Dict[str, float]:
+    """Isolate normal-pressure forced trips (<1.80 bar) and incremental high-pressure trips (>=1.80 bar)."""
+    diff_p_by_hr: Dict[int, float] = {}
+    with open(staged_hist_csv, "r", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            diff_p_by_hr[int(r["hour_index"])] = float(r["stack_diff_pressure_bar"])
+
+    n_safe = sum(1 for p in diff_p_by_hr.values() if p < PURGE_PRESSURE_BAR)
+    n_high = sum(1 for p in diff_p_by_hr.values() if p >= PURGE_PRESSURE_BAR)
+
+    safe_sevs: List[float] = []
+    high_sevs: List[float] = []
+    with open(staged_trips_csv, "r", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            p = diff_p_by_hr[int(r["hour_index"])]
+            sev = float(r["curtailment_mwh"])
+            if p < PURGE_PRESSURE_BAR:
+                safe_sevs.append(sev)
+            else:
+                high_sevs.append(sev)
+
+    lam_g = 1000.0 * len(safe_sevs) / n_safe
+    d_g = float(np.mean(safe_sevs))
+    lam_high_tot = 1000.0 * len(high_sevs) / n_high
+    lam_p = max(0.0, lam_high_tot - lam_g)
+    mwh_1k_safe = 1000.0 * sum(safe_sevs) / n_safe
+    mwh_1k_high = 1000.0 * sum(high_sevs) / n_high
+    d_p = (mwh_1k_high - mwh_1k_safe) / max(lam_p, 1e-6)
+    e_trip_120 = 8.760 * (lam_g * d_g + w_high_p["T120"] * lam_p * d_p)
+    return {
+        "lam_g": lam_g,
+        "d_g": d_g,
+        "lam_p": lam_p,
+        "d_p": d_p,
+        "e_trip_120": e_trip_120,
+    }
+
+
+def load_dispatch_envelope(xlsx_path: str) -> Tuple[Dict[str, float], Dict[str, float]]:
+    wb = openpyxl.load_workbook(xlsx_path, data_only=False)
+    ws = wb["Dispatch_Envelope_2028"]
+    tier_mw: Dict[str, float] = {}
+    w_high_p: Dict[str, float] = {}
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        if row[0] in TIERS:
+            tier_mw[row[0]] = float(row[1])
+            w_high_p[row[0]] = float(row[2])
+    return tier_mw, w_high_p
+
+
+def run_pipeline(target_dir: str, output_json: str | None = None) -> Dict:
+    target_dir = os.path.abspath(target_dir)
+    tier_mw, w_high_p = load_dispatch_envelope(os.path.join(target_dir, "plant_dispatch_envelope_2028.xlsx"))
+
+    with tempfile.TemporaryDirectory() as staged_dir:
+        run_staging_etl(target_dir, staged_dir)
+        s1 = estimate_fast_ramp_headroom(os.path.join(staged_dir, "staged_commissioning_tests.csv"))
+        s2 = estimate_2028_clearing_margin(
+            os.path.join(staged_dir, "staged_aeso_clearing.csv"),
+            os.path.join(target_dir, "aeso_2028_wind_reserve_outlook.csv"),
+        )
+        s3 = estimate_curtailment_risk(
+            os.path.join(staged_dir, "staged_dcs_trips.csv"),
+            os.path.join(staged_dir, "staged_historian_pressure.csv"),
+            w_high_p,
+        )
+
+    tier_curve = {}
+    for t in TIERS:
+        k = tier_mw[t]
+        gross_m = k * s2["r_net_exact"] / 1000.0
+        short_mw = expected_cap_shortfall_mw(k, s1["c_eff_exact"])
+        short_mwh = N_CALLS_HR * short_mw
+        trip_mwh = 8.760 * (s3["lam_g"] * s3["d_g"] + w_high_p[t] * s3["lam_p"] * s3["d_p"])
+        short_pen_m = (P_PEN_CAD_PER_MWH / 1e6) * short_mwh
+        trip_pen_m = (P_PEN_CAD_PER_MWH / 1e6) * F_COINC * trip_mwh
+        net_m = gross_m - short_pen_m - trip_pen_m
+        tier_curve[t] = {
+            "commitment_mw": k,
+            "w_high_p": w_high_p[t],
+            "gross_revenue_cad_m": round(gross_m, 4),
+            "expected_shortfall_mw": round(short_mw, 4),
+            "expected_shortfall_mwh": round(short_mwh, 2),
+            "expected_trip_curtailment_mwh": round(trip_mwh, 2),
+            "shortfall_penalty_cad_m": round(short_pen_m, 4),
+            "trip_penalty_cad_m": round(trip_pen_m, 4),
+            "total_penalty_cad_m": round(short_pen_m + trip_pen_m, 4),
+            "net_value_cad_m": round(net_m, 4),
+        }
+
+    best_tier = max(TIERS, key=lambda t: tier_curve[t]["net_value_cad_m"])
+    result = {
+        "recommended_tier": best_tier,
+        "recommended_commitment_mw": int(tier_mw[best_tier]),
+        "rejected_tiers": [t for t in TIERS if t != best_tier],
+        "expected_net_annual_value_cad_m": round(tier_curve[best_tier]["net_value_cad_m"], 2),
+        "fast_ramp_headroom_mw": {
+            "Bank_A_mw": s1["Bank_A_mw"],
+            "Bank_B_mw": s1["Bank_B_mw"],
+            "Bank_C_mw": s1["Bank_C_mw"],
+            "Facility_Ceff_mw": s1["Facility_Ceff_mw"],
+            "structural_forward_slope_k": s1["k_hat"],
+        },
+        "clearing_margin_2028": {
+            "Low_Wind_cad_mwh": s2["Low_Wind_cad_mwh"],
+            "Moderate_Wind_cad_mwh": s2["Moderate_Wind_cad_mwh"],
+            "High_Wind_cad_mwh": s2["High_Wind_cad_mwh"],
+            "R_net_cad_k_mw_yr": s2["R_net_cad_k_mw_yr"],
+            "additive_crossing_jump_cad_mwh": s2["jump_cad_mwh"],
+            "additive_below_slope_cad_per_mw": s2["below_slope_cad_per_mw"],
+        },
+        "curtailment_risk_envelope": {
+            "baseline_normal_pressure_rate_per_1000hr": round(s3["lam_g"], 2),
+            "baseline_normal_pressure_severity_mwh": round(s3["d_g"], 2),
+            "incremental_high_pressure_rate_per_1000hr": round(s3["lam_p"], 2),
+            "incremental_high_pressure_severity_mwh": round(s3["d_p"], 2),
+            "standby_exposure_120mw_mwh_yr": int(round(s3["e_trip_120"])),
+        },
+        "tier_valuation_curve": tier_curve,
+    }
+
+    if output_json:
+        with open(output_json, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(result, fh, indent=2)
+            fh.write("\n")
+    return result
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Nordfjord Kraftsamvirke BA 2028 Settlement Conformation Pipeline")
-    ap.add_argument("--input-dir", type=pathlib.Path, default=pathlib.Path("."))
-    ap.add_argument("--output-csv", type=pathlib.Path, default=pathlib.Path("nordfjord_2028_loss_reserve_schedule.csv"))
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description="Reproduce Bow Valley 2028 AESO Firm FFR bid tier sizing.")
+    parser.add_argument("--target-dir", default=".", help="Directory containing the raw Bow Valley input pack.")
+    parser.add_argument("--output-json", default=None, help="Optional destination path for bow_valley_2028_ffr_bid.json.")
+    args = parser.parse_args()
 
-    with tempfile.TemporaryDirectory(prefix="nk_2028_stage_") as tmp:
-        sdir = pathlib.Path(tmp)
-        run_staging_etl(args.input_dir.resolve(), sdir)
-        e1 = estimate_step1_technical_losses(sdir)
-        e2, gammas = estimate_step2_meter_drift(sdir)
-        e3, kappas = estimate_step3_imbalance_overshoot(sdir)
-
-    rows = []
-    for z in DISTRICTS:
-        tot = e1[z] + e2[z] + e3[z]
-        cap = CEILINGS_MWH[z]
-        margin = tot - cap
-        status = "CERTIFY" if tot <= cap else "RESERVE_HOLD"
-        rows.append({
-            "district": z,
-            "technical_line_losses_mwh": round(e1[z], 1),
-            "unbilled_meter_drift_mwh": round(e2[z], 1),
-            "imbalance_overshoot_15min_mwh": round(e3[z], 1),
-            "total_unhedged_exposure_mwh": round(tot, 1),
-            "statutory_ceiling_mwh": round(cap, 1),
-            "margin_vs_ceiling_mwh": round(margin, 1),
-            "compliance_status": status,
-        })
-
-    args.output_csv.parent.mkdir(parents=True, exist_ok=True)
-    with args.output_csv.open("w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
-        w.writeheader()
-        w.writerows(rows)
-
-    print("Nordfjord Kraftsamvirke BA - 2028 Elhub Settlement Certification Summary (MWh)")
-    print("Fitted CT drift slopes (/month):", {k: round(v, 5) for k, v in gammas.items()})
-    print("Fitted 15-min/60-min PQ support ratios:", {k: round(v, 3) for k, v in kappas.items()})
-    for r in rows:
-        print(
-            f"  {r['district']:10s} | E1={r['technical_line_losses_mwh']:7.1f} | "
-            f"E2={r['unbilled_meter_drift_mwh']:6.1f} | E3={r['imbalance_overshoot_15min_mwh']:6.1f} | "
-            f"Total={r['total_unhedged_exposure_mwh']:7.1f} vs Cap={r['statutory_ceiling_mwh']:6.1f} -> {r['compliance_status']}"
-        )
+    out = run_pipeline(args.target_dir, args.output_json)
+    print(f"Recommended 2028 AESO Firm FFR Tier: {out['recommended_tier']} ({out['recommended_commitment_mw']} MW)")
+    print(f"Expected Net Annual Contract Value: CAD {out['expected_net_annual_value_cad_m']:.2f}M")
+    print(f"Facility Effective Ramp Headroom:   {out['fast_ramp_headroom_mw']['Facility_Ceff_mw']:.2f} MW")
+    print(f"Projected 2028 Annual Net Margin:   {out['clearing_margin_2028']['R_net_cad_k_mw_yr']:.1f} CAD k/MW-yr")
+    print(f"120 MW Standby Curtailment Risk:    {out['curtailment_risk_envelope']['standby_exposure_120mw_mwh_yr']:,d} MWh/yr")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
 '''
 
 
-def build_goldens_and_submission(figs: dict):
-    gdir = os.path.join(TASK_DIR, "golden")
-    os.makedirs(gdir, exist_ok=True)
+def _write_golden_pipeline() -> str:
+    path = os.path.join(GOLDEN_DIR, "bow_valley_2028_ffr_pipeline.py")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(GOLDEN_PIPELINE_CODE.lstrip("\n"))
+    return path
 
-    # 1. nordfjord_2028_loss_reserve_schedule.csv
-    csv_path = os.path.join(gdir, "nordfjord_2028_loss_reserve_schedule.csv")
-    with open(csv_path, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow([
-            "district", "technical_line_losses_mwh", "unbilled_meter_drift_mwh",
-            "imbalance_overshoot_15min_mwh", "total_unhedged_exposure_mwh",
-            "statutory_ceiling_mwh", "margin_vs_ceiling_mwh", "compliance_status",
-        ])
-        for z in core.DISTRICTS:
-            st = "CERTIFY" if z in figs["call"]["certified"] else "RESERVE_HOLD"
-            w.writerow([
-                z, f"{figs['E1_golden'][z]:.1f}", f"{figs['E2_golden'][z]:.1f}",
-                f"{figs['E3_golden'][z]:.1f}", f"{figs['total_golden'][z]:.1f}",
-                f"{figs['ceilings_mwh'][z]:.1f}", f"{figs['margin_golden'][z]:.1f}", st,
-            ])
 
-    # 2. nordfjord_2028_settlement_conformation.xlsx (Non-template Nordic styling & custom tabs!)
-    wb = openpyxl.Workbook()
-    navy = PatternFill("solid", fgColor="1B365D")
-    slate = PatternFill("solid", fgColor="E2E8F0")
-    cert_fill = PatternFill("solid", fgColor="DCFCE7")
-    hold_fill = PatternFill("solid", fgColor="FEE2E2")
-    hdr_f = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    sec_f = Font(name="Calibri", size=11, bold=True, color="1B365D")
-    val_f = Font(name="Calibri", size=10)
-    bold_f = Font(name="Calibri", size=10, bold=True)
-    thin = Side(border_style="thin", color="CBD5E1")
-    bdr = Border(left=thin, right=thin, top=thin, bottom=thin)
+def _write_submission_md(fig: dict) -> str:
+    s1 = fig["step1"]
+    s2 = fig["step2"]
+    s3 = fig["step3"]
+    val = fig["valuation"]
+    cst = fig["constants"]
+    etl = fig["etl_health"]
 
-    def style_header(ws, row_idx, titles):
-        for ci, t in enumerate(titles, 1):
-            c = ws.cell(row=row_idx, column=ci, value=t)
-            c.fill = navy; c.font = hdr_f; c.border = bdr
-            c.alignment = Alignment(horizontal="center", wrap_text=True)
+    t_net = val["tiers_net_2dp"]
+    r_hur = val["routes_2dp"]["hurried"]
+    r_rig = val["routes_2dp"]["rigorous"]
+    r_d1 = val["routes_2dp"]["drop_s1"]
+    r_d2 = val["routes_2dp"]["drop_s2"]
+    r_d3 = val["routes_2dp"]["drop_s3"]
 
-    # Sheet 1: Compliance_Summary (opens on one-sentence recommendation!)
-    ws1 = wb.active
-    ws1.title = "Compliance_Summary"
-    ws1.views.sheetView[0].showGridLines = True
-    ws1["A1"] = "Nordfjord Kraftsamvirke BA - 2028 Elhub 15-Minute Settlement Readiness Certification"
-    ws1["A1"].font = Font(name="Calibri", size=13, bold=True, color="1B365D")
-    ws1["A2"] = figs["call"]["verdict_sentence"]
-    ws1["A2"].font = Font(name="Calibri", size=10.5, bold=True, color="0F172A")
-    ws1["A3"] = "Reference: Protocol NK-2028-B4 | As-of: 2027-06-18 | Target Window: 2028-01-01 to 2028-12-31 (366 days / 35,136 quarter-hours)"
-    ws1["A3"].font = Font(name="Calibri", size=9, italic=True, color="475569")
+    md = f"""## Tags
 
-    style_header(ws1, 5, [
-        "Balancing District", "Technical Line Losses E1 (MWh)", "Unbilled Meter Drift E2 (MWh)",
-        "15-Min Imbalance Overshoot E3 (MWh)", "Total 2028 Exposure (MWh)",
-        "Schedule A Ceiling (MWh)", "Margin vs Ceiling (MWh)", "2028 Status",
-    ])
-    for ri, z in enumerate(core.DISTRICTS, 6):
-        is_cert = z in figs["call"]["certified"]
-        ws1.cell(ri, 1, z).font = bold_f
-        ws1.cell(ri, 2, figs["E1_golden"][z]).number_format = "#,##0.0"
-        ws1.cell(ri, 3, figs["E2_golden"][z]).number_format = "#,##0.0"
-        ws1.cell(ri, 4, figs["E3_golden"][z]).number_format = "#,##0.0"
-        ws1.cell(ri, 5, f"=SUM(B{ri}:D{ri})").number_format = "#,##0.0"
-        ws1.cell(ri, 6, figs["ceilings_mwh"][z]).number_format = "#,##0.0"
-        ws1.cell(ri, 7, f"=E{ri}-F{ri}").number_format = "+#,##0.0;-#,##0.0;0.0"
-        st_c = ws1.cell(ri, 8, "CERTIFY" if is_cert else "RESERVE_HOLD")
-        st_c.font = bold_f
-        st_c.fill = cert_fill if is_cert else hold_fill
-        st_c.alignment = Alignment(horizontal="center")
-        for ci in range(1, 9):
-            ws1.cell(ri, ci).border = bdr
-            if ci in (2, 3, 4, 5, 6, 7):
-                ws1.cell(ri, ci).font = val_f
-    # Network total row (informational)
-    tr = 12
-    ws1.cell(tr, 1, "Network Total").font = bold_f
-    for ci, col in [(2, "B"), (3, "C"), (4, "D"), (5, "E"), (6, "F"), (7, "G")]:
-        c = ws1.cell(tr, ci, f"=SUM({col}6:{col}11)")
-        c.font = bold_f; c.number_format = "#,##0.0"; c.fill = slate; c.border = bdr
-    ws1.cell(tr, 1).fill = slate; ws1.cell(tr, 1).border = bdr
-    ws1.cell(tr, 8, "3 CERTIFY / 3 HOLD").font = bold_f; ws1.cell(tr, 8).fill = slate; ws1.cell(tr, 8).border = bdr
-    ws1.freeze_panes = "A6"
-    for col, w in [("A", 18), ("B", 24), ("C", 24), ("D", 26), ("E", 22), ("F", 20), ("G", 20), ("H", 16)]:
-        ws1.column_dimensions[col].width = w
-
-    # Sheet 2: Technical_Losses_2028
-    ws2 = wb.create_sheet("Technical_Losses_2028")
-    ws2["A1"] = "2028 Calendar-Aligned Quadratic Technical Line Losses (E1) vs Rival Baselines"
-    ws2["A1"].font = sec_f
-    style_header(ws2, 3, [
-        "District", "Conformed 2028 E1 (MWh)", "Defensible Band Lo (MWh)", "Defensible Band Hi (MWh)",
-        "ISO-Week Template (MWh)", "Gregorian Smooth Spline (MWh)", "MM-DD Average (MWh)", "2022-26 Huber Alt (MWh)",
-    ])
-    for ri, z in enumerate(core.DISTRICTS, 4):
-        vals = [
-            z, figs["E1_golden"][z], figs["bands"]["E1"][z][0], figs["bands"]["E1"][z][1],
-            figs["routes"]["E1_hurried_iso"][z], figs["routes"]["E1_rigorous_spline"][z],
-            figs["routes"]["E1_one_fact_mmdd"][z], figs["valid_alternatives"]["V1_s1_2022_fourier6_huber"][z],
-        ]
-        for ci, v in enumerate(vals, 1):
-            c = ws2.cell(ri, ci, v); c.font = val_f; c.border = bdr
-            if ci >= 2: c.number_format = "#,##0.0"
-    ws2.freeze_panes = "A4"
-    for col in "ABCDEFGH": ws2.column_dimensions[col].width = 21
-
-    # Sheet 3: Meter_Drift_Replay
-    ws3 = wb.create_sheet("Meter_Drift_Replay")
-    ws3["A1"] = "2028 Unbilled Revenue-Meter CT Harmonic-Drift Losses (E2) and Fitted Class Slopes"
-    ws3["A1"].font = sec_f
-    style_header(ws3, 3, [
-        "District", "Conformed 2028 E2 (MWh)", "Defensible Band Lo (MWh)", "Defensible Band Hi (MWh)",
-        "2026 Trailing Flat (MWh)", "Cross-Sectional No-Reset (MWh)", "Cross-Sectional w/ Reset (MWh)", "First-Difference Alt (MWh)",
-    ])
-    for ri, z in enumerate(core.DISTRICTS, 4):
-        vals = [
-            z, figs["E2_golden"][z], figs["bands"]["E2"][z][0], figs["bands"]["E2"][z][1],
-            figs["routes"]["E2_hurried_trailing"][z], figs["routes"]["E2_rigorous_cs_no28"][z],
-            figs["routes"]["E2_one_fact_cs28"][z], figs["valid_alternatives"]["V3_s2_first_differences"][z],
-        ]
-        for ci, v in enumerate(vals, 1):
-            c = ws3.cell(ri, ci, v); c.font = val_f; c.border = bdr
-            if ci >= 2: c.number_format = "#,##0.0"
-    ws3["A12"] = "Fitted Harmonic-Class Drift Slopes (fraction of monthly billed energy per elapsed month since CT calibration reset)"
-    ws3["A12"].font = bold_f
-    style_header(ws3, 13, ["Harmonic Class", "Within-Meter TWFE Slope (/mo)", "Cross-Sectional OLS Slope (/mo)"])
-    for ri, cname in enumerate(core.METER_CLASSES, 14):
-        ws3.cell(ri, 1, cname).border = bdr
-        c2 = ws3.cell(ri, 2, figs["parameters"]["gammas_twfe"][cname]); c2.number_format = "0.00000"; c2.border = bdr
-        c3 = ws3.cell(ri, 3, figs["parameters"]["gammas_cross_sectional"][cname]); c3.number_format = "0.00000"; c3.border = bdr
-    ws3.freeze_panes = "A4"
-    for col in "ABCDEFGH": ws3.column_dimensions[col].width = 23
-
-    # Sheet 4: Imbalance_Support
-    ws4 = wb.create_sheet("Imbalance_Support")
-    ws4["A1"] = "2028 15-Minute Elhub Imbalance Overshoot Exposure (E3) and Sub-Hourly PQ Support Ratios"
-    ws4["A1"].font = sec_f
-    style_header(ws4, 3, [
-        "District", "PQ Support Ratio kappa", "Band B (MW)", "Conformed 2028 E3 (MWh)",
-        "Band Lo (MWh)", "Band Hi (MWh)", "Hourly Direct (MWh)", "IID sqrt(4) (MWh)", "OU Downscale (MWh)", "Pooled PQ kappa (MWh)",
-    ])
-    for ri, z in enumerate(core.DISTRICTS, 4):
-        vals = [
-            z, figs["parameters"]["kappas_pq"][z], figs["tolerance_band_mw"][z], figs["E3_golden"][z],
-            figs["bands"]["E3"][z][0], figs["bands"]["E3"][z][1],
-            figs["routes"]["E3_direct_hourly"][z], figs["routes"]["E3_hurried_iid2"][z],
-            figs["routes"]["E3_rigorous_ou"][z], figs["routes"]["E3_one_fact_pooled"][z],
-        ]
-        for ci, v in enumerate(vals, 1):
-            c = ws4.cell(ri, ci, v); c.font = val_f; c.border = bdr
-            if ci == 2: c.number_format = "0.000"
-            elif ci == 3: c.number_format = "0.00"
-            elif ci >= 4: c.number_format = "#,##0.0"
-    ws4.freeze_panes = "A4"
-    for col in "ABCDEFGHIJ": ws4.column_dimensions[col].width = 19
-
-    # Sheet 5: Cross_Archive_Checks (Rival routes + Falsification F1-F3 + Cartesian summary)
-    ws5 = wb.create_sheet("Cross_Archive_Checks")
-    ws5["A1"] = "Historical Cross-Check Diagnostics (Protocol NK-2028-B4 Sec 5) & Alternative Route Calls"
-    ws5["A1"].font = sec_f
-    style_header(ws5, 3, ["Diagnostic Test", "Conformed Model", "Reflex Route", "Direct Route", "Rigorous Standard", "One-Fact Shortcut"])
-    f_rows = [
-        ("F1: 2026 Held-Out Pulse-Day Technical Loss Error", figs["falsification"]["F1"]["golden"], figs["falsification"]["F1"]["iso_week"], figs["falsification"]["F1"]["iso_week"], figs["falsification"]["F1"]["smooth_cal"], figs["falsification"]["F1"]["mmdd_avg"]),
-        ("F2: Historical CT Calibration Reset-Drop Error", figs["falsification"]["F2"]["golden"], figs["falsification"]["F2"]["trailing_flat"], figs["falsification"]["F2"]["trailing_flat"], figs["falsification"]["F2"]["cross_sectional"], figs["falsification"]["F2"]["cross_sectional"]),
-        ("F3: PQ 15-Min 1.5-SD Tail Exceedance Error", figs["falsification"]["F3"]["golden"], figs["falsification"]["F3"]["iid_sqrt4"], figs["falsification"]["F3"]["hourly_direct"], figs["falsification"]["F3"]["ou_rig"], figs["falsification"]["F3"]["pooled_kappa"]),
-        ("Composite Normalized Archive Error", figs["falsification"]["composite"]["golden"], figs["falsification"]["composite"]["reflex"], figs["falsification"]["composite"]["direct"], figs["falsification"]["composite"]["rigorous"], figs["falsification"]["composite"]["one_fact"]),
-    ]
-    for ri, rvals in enumerate(f_rows, 4):
-        for ci, v in enumerate(rvals, 1):
-            c = ws5.cell(ri, ci, v); c.border = bdr
-            c.font = bold_f if ri == 7 else val_f
-            if ci >= 2: c.number_format = "0.0000"
-
-    ws5["A10"] = "Decision Comparison Across Routes (Certified Districts)"
-    ws5["A10"].font = bold_f
-    style_header(ws5, 11, ["Route", "Aurland", "Gloppen", "Norddal", "Stryn", "Sunnylven", "Volda", "Certified Set"])
-    r_tbl = [
-        ("Conformed Golden", figs["total_golden"], figs["call"]["certified"]),
-        ("Reflex (ISO + Trailing + IID sqrt4)", figs["routes"]["total_reflex"], figs["routes"]["certified_reflex"]),
-        ("Direct (2026 ISO + Trailing + Hourly)", figs["routes"]["total_direct"], figs["routes"]["certified_direct"]),
-        ("Rigorous Standard (Spline + CS + OU)", figs["routes"]["total_rigorous"], figs["routes"]["certified_rigorous"]),
-        ("Drop Step 1 Only", figs["routes"]["total_drop_S1"], figs["routes"]["certified_drop_S1"]),
-        ("Drop Step 2 Only", figs["routes"]["total_drop_S2"], figs["routes"]["certified_drop_S2"]),
-        ("Drop Step 3 Only", figs["routes"]["total_drop_S3"], figs["routes"]["certified_drop_S3"]),
-    ]
-    for ri, (rname, tmap, cset) in enumerate(r_tbl, 12):
-        ws5.cell(ri, 1, rname).border = bdr
-        for ci, z in enumerate(core.DISTRICTS, 2):
-            c = ws5.cell(ri, ci, tmap[z]); c.number_format = "#,##0.0"; c.border = bdr
-        ws5.cell(ri, 8, ", ".join(cset) if cset else "None").border = bdr
-    ws5.freeze_panes = "A4"
-    for col, w in [("A", 38), ("B", 16), ("C", 16), ("D", 16), ("E", 16), ("F", 16), ("G", 16), ("H", 28)]:
-        ws5.column_dimensions[col].width = w
-
-    # Sheet 6: Protocol_Notes
-    ws6 = wb.create_sheet("Protocol_Notes")
-    ws6["A1"] = "Methodology Conventions, Exclusions, and Operational Staging Notes"
-    ws6["A1"].font = sec_f
-    notes = [
-        ("Governing Standard", "Protocol NK-2028-B4 (effective 2027-05-12, as-of 2027-06-18)."),
-        ("Target Calendar", "Full 2028 leap year: 2028-01-01 to 2028-12-31 (366 days, 35,136 quarter-hours)."),
-        ("Data Ingestion", "Executed via nordfjord_elhub_staging_etl.py: excluded CANCELLED_TEST rows, resolved R2>R1>R0 revisions, collapsed R0 SFTP replays preserving watermark fence, normalized kWh/kW to MWh/MW."),
-        ("2027 Calibration Freeze", "Zero field CT calibrations during 2027 Elhub migration freeze per NK-2028-B4 Sec 3.2."),
-        ("Cartesian Robustness", f"{figs['cartesian']['count']} core combinations (12 x 12 x 12, min margin {figs['cartesian']['min_worst_margin_mwh']:.1f} MWh on Volda) and {figs['cartesian']['extended_count']} expanded combinations including unbiased Step 3 rivals (min margin {figs['cartesian']['extended_min_margin_mwh']:.1f} MWh on Aurland): 0 call flips."),
-        ("Precision Convention", "All energy figures reported to 0.1 MWh consistently across CSV, workbook, pipeline output, and submission blocks."),
-    ]
-    for ri, (k, v) in enumerate(notes, 3):
-        ws6.cell(ri, 1, k).font = bold_f
-        ws6.cell(ri, 2, v).font = val_f
-    ws6.column_dimensions["A"].width = 24
-    ws6.column_dimensions["B"].width = 96
-
-    xlsx_path = os.path.join(gdir, "nordfjord_2028_settlement_conformation.xlsx")
-    wb.save(xlsx_path)
-    ts_x = GOLDEN_STAMPS["nordfjord_2028_settlement_conformation.xlsx"].strftime("%Y-%m-%dT%H:%M:%SZ")
-    postprocess.normalize_ooxml(
-        xlsx_path, creator="Stian Svendsen", last_by="Stian Svendsen",
-        created=ts_x, modified=ts_x, title="Nordfjord 2028 Elhub Settlement Conformation",
-        excel=True, company=ORG,
-    )
-
-    # 3. nordfjord_2028_conformation_pipeline.py
-    py_path = os.path.join(gdir, "nordfjord_2028_conformation_pipeline.py")
-    with open(py_path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(GOLDEN_PIPELINE_CODE)
-
-    # Set distinct per-file mtimes & cut golden.zip
-    postprocess.own_mtimes(gdir, GOLDEN_STAMPS)
-    gz_path = os.path.join(TASK_DIR, "golden.zip")
-    postprocess.zip_folder(gdir, gz_path, prefix="", zone="Europe/Oslo")
-
-    # 4. Emit submission.md strictly from figures.json (exact block order for steps_block_check.py!)
-    E1 = figs["E1_golden"]
-    E2 = figs["E2_golden"]
-    E3 = figs["E3_golden"]
-    B1 = figs["bands"]["E1"]
-    B2 = figs["bands"]["E2"]
-    B3 = figs["bands"]["E3"]
-    R = figs["routes"]
-    P = figs["parameters"]
-    F = figs["falsification"]
-    VA = figs["valid_alternatives"]
-    C = figs["ceilings_mwh"]
-    K = figs["constants"]
-
-    sub_text = f"""## Tags
-
-Domain: Engineering and Physical Sciences / Energy Systems & Utilities
-Task type: Distribution Losses & Energy Balance
-Analysis type: Data Extraction & Conformation (ETL / Pipeline Build)
+Domain: Energy Systems and Utilities / Distribution Losses and Energy Balance
+Task type: Conforming operational telemetry and market archives to optimize a discrete bilateral reserve commitment
+Analysis type: Data Extraction, Conformation, and ETL (Pipeline Build)
 
 ## Final Recommendation
 
-{figs['call']['verdict_sentence']} Across the three independent 2028 settlement exposure streams, technical line losses run Aurland {E1['Aurland']:.1f} MWh, Gloppen {E1['Gloppen']:.1f} MWh, Norddal {E1['Norddal']:.1f} MWh, Stryn {E1['Stryn']:.1f} MWh, Sunnylven {E1['Sunnylven']:.1f} MWh, and Volda {E1['Volda']:.1f} MWh; unbilled revenue-meter harmonic drift runs Aurland {E2['Aurland']:.1f} MWh, Gloppen {E2['Gloppen']:.1f} MWh, Norddal {E2['Norddal']:.1f} MWh, Stryn {E2['Stryn']:.1f} MWh, Sunnylven {E2['Sunnylven']:.1f} MWh, and Volda {E2['Volda']:.1f} MWh; and 15-minute settlement imbalance overshoot runs Aurland {E3['Aurland']:.1f} MWh, Gloppen {E3['Gloppen']:.1f} MWh, Norddal {E3['Norddal']:.1f} MWh, Stryn {E3['Stryn']:.1f} MWh, Sunnylven {E3['Sunnylven']:.1f} MWh, and Volda {E3['Volda']:.1f} MWh.
+Commit Bow Valley Hydrogen & Storage Corp. to the T100 annual AESO Firm Fast Frequency Response bid block (100 MW), rejecting tiers T040, T060, T080, T120, and T140. Facility continuous fast-ramp headroom stands at {s1['C_eff_mw']:.2f} MW (Bank A {s1['Bank_A_mw']:.2f} MW, Bank B {s1['Bank_B_mw']:.2f} MW), and projected 2028 annual net AESO clearing margin reaches {s2['R_net_cad_k_mw_yr']:.1f} CAD k/MW-yr (Low-Wind {s2['Low_Wind_cad_mwh']:.1f} CAD/MWh, Moderate-Wind {s2['Moderate_Wind_cad_mwh']:.1f} CAD/MWh). Pushing commitment into extended high-pressure standby exposes Bow Valley to {s3['lam_P_per_1000hr']:.2f} incremental elevated-pressure forced trips per thousand standby hours on top of {s3['lam_G_per_1000hr']:.2f} baseline normal-pressure forced trips per thousand hours, lifting T120 standby forced curtailment exposure to {s3['E_trip_120_mwh_yr']:,.0f} MWh/yr.
 
 ## Supplementary Questions
 
-### nordfjord_2028_loss_reserve_schedule.csv
+### bow_valley_2028_ffr_bid.json
+Commercial JSON bid specification reporting the recommended tier, six-tier valuation curve, and underlying ramp headroom, clearing margin, and forced curtailment risk estimates.
 
-One row per balancing district carrying conformed 2028 E1, E2, E3, combined total exposure, Schedule A ceiling, margin, and compliance status (Protocol wording Compliant or Statutory Reserve Hold is equivalent to CERTIFY or RESERVE_HOLD, and either Margin sign convention Total minus Ceiling or Ceiling minus Total is acceptable when clearly labelled).
+1. Effective continuous fast-ramp headroom across the power-conversion banks (MW):
+a. Legacy Bank A continuous fast-ramp headroom: {s1['Bank_A_mw']:.2f} MW (band {s1['bands']['Bank_A_mw'][0]:.2f} to {s1['bands']['Bank_A_mw'][1]:.2f} MW).
+b. Legacy Bank B continuous fast-ramp headroom: {s1['Bank_B_mw']:.2f} MW (band {s1['bands']['Bank_B_mw'][0]:.2f} to {s1['bands']['Bank_B_mw'][1]:.2f} MW).
+c. Total facility effective fast-ramp headroom C_eff: {s1['C_eff_mw']:.2f} MW (band {s1['bands']['C_eff_mw'][0]:.2f} to {s1['bands']['C_eff_mw'][1]:.2f} MW).
 
-1. Projected 2028 calendar-aligned quadratic technical line losses (E1, MWh) by balancing district:
-   a. Aurland: {E1['Aurland']:.1f} MWh (band {B1['Aurland'][0]:.1f} to {B1['Aurland'][1]:.1f} MWh)
-   b. Gloppen: {E1['Gloppen']:.1f} MWh (band {B1['Gloppen'][0]:.1f} to {B1['Gloppen'][1]:.1f} MWh)
-   c. Norddal: {E1['Norddal']:.1f} MWh (band {B1['Norddal'][0]:.1f} to {B1['Norddal'][1]:.1f} MWh)
-   d. Stryn: {E1['Stryn']:.1f} MWh (band {B1['Stryn'][0]:.1f} to {B1['Stryn'][1]:.1f} MWh)
-   e. Sunnylven: {E1['Sunnylven']:.1f} MWh (band {B1['Sunnylven'][0]:.1f} to {B1['Sunnylven'][1]:.1f} MWh)
-   f. Volda: {E1['Volda']:.1f} MWh (band {B1['Volda'][0]:.1f} to {B1['Volda'][1]:.1f} MWh)
+2. Projected 2028 AESO Firm FFR clearing spreads and annual net bilateral margin:
+a. Projected 2028 Low-Wind clearing spread: {s2['Low_Wind_cad_mwh']:.1f} CAD/MWh (band {s2['bands']['Low_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Low_Wind_cad_mwh'][1]:.1f} CAD/MWh).
+b. Projected 2028 Moderate-Wind clearing spread: {s2['Moderate_Wind_cad_mwh']:.1f} CAD/MWh (band {s2['bands']['Moderate_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Moderate_Wind_cad_mwh'][1]:.1f} CAD/MWh).
+c. Projected 2028 annual net bilateral margin R_net: {s2['R_net_cad_k_mw_yr']:.1f} CAD k/MW-yr (band {s2['bands']['R_net_cad_k_mw_yr'][0]:.1f} to {s2['bands']['R_net_cad_k_mw_yr'][1]:.1f} CAD k/MW-yr).
 
-2. Projected 2028 unbilled revenue-meter CT harmonic-drift losses (E2, MWh) by balancing district:
-   a. Aurland: {E2['Aurland']:.1f} MWh (band {B2['Aurland'][0]:.1f} to {B2['Aurland'][1]:.1f} MWh)
-   b. Gloppen: {E2['Gloppen']:.1f} MWh (band {B2['Gloppen'][0]:.1f} to {B2['Gloppen'][1]:.1f} MWh)
-   c. Norddal: {E2['Norddal']:.1f} MWh (band {B2['Norddal'][0]:.1f} to {B2['Norddal'][1]:.1f} MWh)
-   d. Stryn: {E2['Stryn']:.1f} MWh (band {B2['Stryn'][0]:.1f} to {B2['Stryn'][1]:.1f} MWh)
-   e. Sunnylven: {E2['Sunnylven']:.1f} MWh (band {B2['Sunnylven'][0]:.1f} to {B2['Sunnylven'][1]:.1f} MWh)
-   f. Volda: {E2['Volda']:.1f} MWh (band {B2['Volda'][0]:.1f} to {B2['Volda'][1]:.1f} MWh)
+3. State-dependent forced curtailment risk envelope across the 2028 contract year:
+a. Baseline normal-pressure forced trip intensity lambda_G: {s3['lam_G_per_1000hr']:.2f} trips per thousand hours (band {s3['bands']['lam_G_per_1000hr'][0]:.2f} to {s3['bands']['lam_G_per_1000hr'][1]:.2f} trips per thousand hours).
+b. Incremental elevated-pressure standby forced trip intensity lambda_P: {s3['lam_P_per_1000hr']:.2f} trips per thousand hours (band {s3['bands']['lam_P_per_1000hr'][0]:.2f} to {s3['bands']['lam_P_per_1000hr'][1]:.2f} trips per thousand hours).
+c. Expected annual forced curtailment energy at T120 standby exposure E_trip(T120): {s3['E_trip_120_mwh_yr']:,.0f} MWh/yr (band {s3['bands']['E_trip_120_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_120_mwh_yr'][1]:,.0f} MWh/yr).
 
-3. Projected 2028 15-minute Elhub settlement imbalance overshoot exposure (E3, MWh) by balancing district:
-   a. Aurland: {E3['Aurland']:.1f} MWh (band {B3['Aurland'][0]:.1f} to {B3['Aurland'][1]:.1f} MWh)
-   b. Gloppen: {E3['Gloppen']:.1f} MWh (band {B3['Gloppen'][0]:.1f} to {B3['Gloppen'][1]:.1f} MWh)
-   c. Norddal: {E3['Norddal']:.1f} MWh (band {B3['Norddal'][0]:.1f} to {B3['Norddal'][1]:.1f} MWh)
-   d. Stryn: {E3['Stryn']:.1f} MWh (band {B3['Stryn'][0]:.1f} to {B3['Stryn'][1]:.1f} MWh)
-   e. Sunnylven: {E3['Sunnylven']:.1f} MWh (band {B3['Sunnylven'][0]:.1f} to {B3['Sunnylven'][1]:.1f} MWh)
-   f. Volda: {E3['Volda']:.1f} MWh (band {B3['Volda'][0]:.1f} to {B3['Volda'][1]:.1f} MWh)
+### bow_valley_2028_ffr_sizing.xlsx
+Linked six-tab sizing workbook opening on Bid_Recommendation with live Excel valuation formulas across Ramp_Commissioning, Market_Clearing_Spread, Trip_Risk_Envelope, Contract_Valuation_Curve, and Basis_Notes.
 
-### nordfjord_2028_settlement_conformation.xlsx
-
-Six-sheet analytical workbook opening on Compliance_Summary with the certification verdict, followed by Technical_Losses_2028, Meter_Drift_Replay, Imbalance_Support, Cross_Archive_Checks, and Protocol_Notes.
-
-### nordfjord_2028_conformation_pipeline.py
-
-Runnable Python conformation script invoking nordfjord_elhub_staging_etl.py on raw operational exports and reproducing all 2028 district figures and the output CSV with control assertions.
+### bow_valley_2028_ffr_pipeline.py
+Standalone Python script invoking bow_valley_scada_historian_etl.py on the raw exports and reproducing bow_valley_2028_ffr_bid.json and all three component estimates directly from the raw files.
 
 ## Step-by-Step
 
-### Independent step 1: 2028 calendar-aligned quadratic technical line losses by district
+### Independent step 1: Effective continuous fast-ramp headroom (MW)
+1. Conformed `commissioning_ramp_tests_2025_2027.csv` through `bow_valley_scada_historian_etl.py` per Schedule BV-FFR-2028 Section 1.2, yielding {etl['staged_rows']['commissioning']} valid tests across {s1['total_modules']} modules ({s1['modules_per_bank']} per bank at {s1['nominal_per_module_mw']:.2f} MW nominal each, {s1['nominal_facility_mw']:.1f} MW total in `plant_dispatch_envelope_2028.xlsx`) after quarantining {etl['aborts_quarantined']['commissioning']} DRY_RUN_ABORT rows, deduplicating {etl['duplicates_superseded']['commissioning']} replays, and converting {etl['raw_kw_packets']} raw kW packets ({etl['retained_kw_packets']} retained after replay deduplication) to MW.
+2. Compared the {s1['pilot_dual_rows']} dual-measured Bank C pilot tests (`verified_mw` vs `pmu_audit_mw`) against the {s1['nominal_per_module_mw']:.2f} MW nominal workbench pre-fill: module-level forward regression of `(verified - nominal)` on `(pmu_audit - nominal)` yields structural anchoring slope {s1['k_hat']:.3f}, confirming that operator workbench checks pull strongly toward nominal while carrying a {s1['pilot_reliability']:.2f} reliability ratio.
+3. Evaluated raw face-value workbench sums ({s1['hurried_C_eff_mw']:.2f} MW, with Bank A {s1['hurried_Bank_A_mw']:.2f} MW and Bank B {s1['hurried_Bank_B_mw']:.2f} MW) and pilot-trained inverse OLS `pmu_audit ~ verified` ({s1['rigorous_C_eff_mw']:.2f} MW, with Bank A {s1['rigorous_Bank_A_mw']:.2f} MW and Bank B {s1['rigorous_Bank_B_mw']:.2f} MW); the data rule out inverse OLS because reverse slope {s1['b_rev_slope']:.3f} suffers severe errors-in-variables attenuation relative to `1 / k_hat = {s1['inv_k_hat']:.2f}` and shrinks legacy Bank A ({s1['z_shift_a']:.1f} sigma below Bank C) and Bank B ({s1['z_shift_b']:.1f} sigma below Bank C) thermal degradation back toward zero under prior shift.
+4. Inverted legacy Bank A and Bank B mean workbench deviations through the forward slope {s1['k_hat']:.3f} and retained direct Bank C PMU audit verification ({s1['Bank_C_mw']:.2f} MW).
+5. Result: Effective continuous fast-ramp headroom is Bank A {s1['Bank_A_mw']:.2f} MW (band {s1['bands']['Bank_A_mw'][0]:.2f} to {s1['bands']['Bank_A_mw'][1]:.2f} MW), Bank B {s1['Bank_B_mw']:.2f} MW (band {s1['bands']['Bank_B_mw'][0]:.2f} to {s1['bands']['Bank_B_mw'][1]:.2f} MW), and facility total C_eff {s1['C_eff_mw']:.2f} MW (band {s1['bands']['C_eff_mw'][0]:.2f} to {s1['bands']['C_eff_mw'][1]:.2f} MW).
 
-1. Ingest `elhub_feeder_daily_telemetry_2021_2026.csv`, `fjord_maritime_dispatch_log_2021_2026.csv`, and `fjord_maritime_contracts_2028.csv` through `nordfjord_elhub_staging_etl.py` intact (retaining its base-pull watermark deduplication fence, resolving formal market amendments over base transfers, excluding CANCELLED_TEST rows, and normalizing kWh to MWh) to obtain 2,191 clean historical days per district (2021-01-01 to 2026-12-31) and 366 contracted days for leap year 2028.
-2. Compute the hurried ISO-week loss template on 2024-2026 (`Aurland` {R['E1_hurried_iso']['Aurland']:.1f}, `Gloppen` {R['E1_hurried_iso']['Gloppen']:.1f}, `Norddal` {R['E1_hurried_iso']['Norddal']:.1f}, `Stryn` {R['E1_hurried_iso']['Stryn']:.1f}, `Sunnylven` {R['E1_hurried_iso']['Sunnylven']:.1f}, `Volda` {R['E1_hurried_iso']['Volda']:.1f} MWh) and the smooth Gregorian Fourier-6 spline on raw losses (`Aurland` {R['E1_rigorous_spline']['Aurland']:.1f}, `Norddal` {R['E1_rigorous_spline']['Norddal']:.1f} MWh). Both fail the held-out 2026 pulse-day cross-check F1 (`{F['F1']['iso_week']:.4f}` and `{F['F1']['smooth_cal']:.4f}` mean relative error vs `{F['F1']['golden']:.4f}` for the deconvolved quadratic model) because 2026 includes ISO week 53 and 2028 is a leap year shifting Gregorian maritime campaigns by two to three weekdays against weekday residential base load.
-3. For each district across 2021-2026, regress daily feeder load on weekday indicators, four annual Fourier harmonics (`cos` and `sin` of `2*pi*h*doy/365.25` for `h=1..4`), weekend-by-season interactions (`weekend * cos(2*pi*doy/365.25)` and `weekend * sin(2*pi*doy/365.25)`), and daily maritime berth tonnage to separate weekday-anchored base demand from calendar-date dispatch load (preserving residual load variance), then fit the district quadratic resistive loss curve (`loss = beta*L + alpha*L^2`) via OLS.
-4. Evaluate the fitted load and quadratic loss equations across all 366 days of 2028 using exact 2028 Gregorian weekdays and scheduled 2028 berth tonnage from `fjord_maritime_contracts_2028.csv`, including the daily weather load variance Jensen term `alpha*sigma^2` where `sigma^2` is the unbiased OLS residual variance `RSS / (n - p)` from the first-stage load regression.
-5. Result: 2028 technical line losses E1 are Aurland {E1['Aurland']:.1f} MWh (band {B1['Aurland'][0]:.1f} to {B1['Aurland'][1]:.1f}), Gloppen {E1['Gloppen']:.1f} MWh ({B1['Gloppen'][0]:.1f} to {B1['Gloppen'][1]:.1f}), Norddal {E1['Norddal']:.1f} MWh ({B1['Norddal'][0]:.1f} to {B1['Norddal'][1]:.1f}), Stryn {E1['Stryn']:.1f} MWh ({B1['Stryn'][0]:.1f} to {B1['Stryn'][1]:.1f}), Sunnylven {E1['Sunnylven']:.1f} MWh ({B1['Sunnylven'][0]:.1f} to {B1['Sunnylven'][1]:.1f}), and Volda {E1['Volda']:.1f} MWh ({B1['Volda'][0]:.1f} to {B1['Volda'][1]:.1f}).
+### Independent step 2: Projected 2028 annual net AESO FFR clearing margin (CAD k/MW-yr)
+1. Conformed `aeso_ffr_clearing_hourly_2025_2027.csv` through `bow_valley_scada_historian_etl.py` to recover all {etl['staged_rows']['aeso_clearing']:,d} continuous UTC settlement hours across Low_Wind ({s2['hist_hours']['Low_Wind']:,d} hr), Moderate_Wind ({s2['hist_hours']['Moderate_Wind']:,d} hr), and High_Wind ({s2['hist_hours']['High_Wind']:,d} hr) tranches, keeping the 16-bit gateway sequence wraparound and Alberta timezone offset alignment intact.
+2. Tested the crossing response below the {s2['crossing_threshold_mw']:.0f} MW system reserve-margin threshold across baseline pool price quartiles Q1 through Q4 comparing hours in [{s2['crossing_diag_lo_mw']:.0f}, {s2['crossing_threshold_mw']:.0f}) MW against hours at or above {s2['crossing_threshold_mw']:.0f} MW: the excess CAD/MWh crossing jump stays flat across quartiles ({s2['cad_jumps_q1_q4'][0]:.2f}, {s2['cad_jumps_q1_q4'][1]:.2f}, {s2['cad_jumps_q1_q4'][2]:.2f}, {s2['cad_jumps_q1_q4'][3]:.2f} CAD/MWh, max-minus-min spread {s2['cad_q_spread']:.2f} CAD/MWh), whereas the relative log-ratio jump `log(spread / base)` collapses by {s2['log_q_ratio']:.2f}x from low-base to high-base hours ({s2['log_jumps_q1_q4'][0]:.2f} down to {s2['log_jumps_q1_q4'][3]:.2f} log points).
+3. Evaluated pooled historical average clearing spreads ({s2['hurried_pooled_spread_cad_mwh']:.2f} CAD/MWh, yielding {s2['hurried_R_net_cad_k_mw_yr']:.2f} CAD k/MW-yr) and multiplicative `log(spread)` crossing OLS on `log(base_pool_cad_mwh)` with Duan smearing ({s2['rigorous_R_net_cad_k_mw_yr']:.2f} CAD k/MW-yr); the cross-quartile scale-invariance test rules out both because 2028 wind build-out shifts reserve crossings heavily into low-base High_Wind ({s2['plan_2028_hours']['High_Wind']:,d} hr) and Moderate_Wind ({s2['plan_2028_hours']['Moderate_Wind']:,d} hr) hours in `aeso_2028_wind_reserve_outlook.csv`, where multiplicative log pricing severely understates additive CAD scarcity jumps.
+4. Fitted the pooled additive CAD/MWh piecewise crossing regression including `wind_tranche` intercepts and `base_pool_cad_mwh` (`+{s2['est_jump_cad_mwh']:.2f} CAD/MWh` step plus `{s2['est_below_slope_cad_per_mw']:.3f} CAD/MWh` per MW below {s2['crossing_threshold_mw']:.0f} MW), integrated expected spreads across all {cst['hours_per_year']:,d} hours of `aeso_2028_wind_reserve_outlook.csv` (High_Wind {s2['High_Wind_cad_mwh']:.1f} CAD/MWh), and applied the {cst['settle_share']:.2f} bilateral settlement share per Schedule BV-FFR-2028 Section 2.2 ({cst['k_eq_hr_per_yr']:.2f} k-eq-hr/yr).
+5. Result: Projected 2028 clearing spreads are Low-Wind {s2['Low_Wind_cad_mwh']:.1f} CAD/MWh (band {s2['bands']['Low_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Low_Wind_cad_mwh'][1]:.1f} CAD/MWh), Moderate-Wind {s2['Moderate_Wind_cad_mwh']:.1f} CAD/MWh (band {s2['bands']['Moderate_Wind_cad_mwh'][0]:.1f} to {s2['bands']['Moderate_Wind_cad_mwh'][1]:.1f} CAD/MWh), and annual net bilateral margin R_net {s2['R_net_cad_k_mw_yr']:.1f} CAD k/MW-yr (band {s2['bands']['R_net_cad_k_mw_yr'][0]:.1f} to {s2['bands']['R_net_cad_k_mw_yr'][1]:.1f} CAD k/MW-yr).
 
-### Independent step 2: 2028 unbilled revenue-meter CT harmonic-drift losses by district
-
-1. Ingest `ci_meter_monthly_reconciliation_2023_2026.csv`, `ct_calibration_field_register_2023_2026.csv`, and `calibration_schedule_2028.csv` through `nordfjord_elhub_staging_etl.py` intact, restricting to the 420 active 2028 meters (70 per district, 20,160 balanced meter-months across 2023-01 to 2026-12).
-2. Reconstruct each meter's exact integer months elapsed since its prior CT calibration (`tau`) from `last_pre2023_cal_date` and completed calibration visits in `ct_calibration_field_register_2023_2026.csv`, resetting `tau` to 0 at every completed visit. Carrying 2026 trailing discrepancies flat (`Gloppen` {R['E2_hurried_trailing']['Gloppen']:.1f}, `Stryn` {R['E2_hurried_trailing']['Stryn']:.1f} MWh) or fitting district-month demeaned cross-sectional OLS without meter fixed effects (`gammas`: EV_FAST_HUB {P['gammas_cross_sectional']['EV_FAST_HUB']:.5f}, AQUA_INVERTER {P['gammas_cross_sectional']['AQUA_INVERTER']:.5f}, COMMERCIAL_HV {P['gammas_cross_sectional']['COMMERCIAL_HV']:.5f} /mo; `Gloppen` {R['E2_one_fact_cs28']['Gloppen']:.1f} MWh) fails the historical calibration-reset drop cross-check F2 (`{F['F2']['trailing_flat']:.4f}` and `{F['F2']['cross_sectional']:.4f}` error vs `{F['F2']['golden']:.4f}` for within-meter TWFE) because persistent sub-bus meter offsets confound cross-sectional age and recent 2026 calibrations in Gloppen invert against Q1-2028 resets in Stryn.
-3. Fit fractional monthly discrepancy (`discrepancy_mwh / billed_mwh`) on elapsed months since reset interacted with harmonic class using exact two-way within-meter and district-month fixed effects, recovering per-month harmonic drift rates EV_FAST_HUB {P['gammas_twfe']['EV_FAST_HUB']:.5f}, AQUA_INVERTER {P['gammas_twfe']['AQUA_INVERTER']:.5f}, and COMMERCIAL_HV {P['gammas_twfe']['COMMERCIAL_HV']:.5f}.
-4. Replay all 420 active meters month-by-month through the 2027 Elhub migration calibration moratorium (+12 months with zero field calibrations per Protocol NK-2028-B4) and all twelve months of 2028, resetting `tau` to 0 on each meter's scheduled 2028 calibration month in `calibration_schedule_2028.csv`, and multiply by each meter's 2023-2026 seasonal monthly billed throughput.
-5. Result: 2028 unbilled revenue-meter harmonic-drift losses E2 are Aurland {E2['Aurland']:.1f} MWh (band {B2['Aurland'][0]:.1f} to {B2['Aurland'][1]:.1f}), Gloppen {E2['Gloppen']:.1f} MWh ({B2['Gloppen'][0]:.1f} to {B2['Gloppen'][1]:.1f}), Norddal {E2['Norddal']:.1f} MWh ({B2['Norddal'][0]:.1f} to {B2['Norddal'][1]:.1f}), Stryn {E2['Stryn']:.1f} MWh ({B2['Stryn'][0]:.1f} to {B2['Stryn'][1]:.1f}), Sunnylven {E2['Sunnylven']:.1f} MWh ({B2['Sunnylven'][0]:.1f} to {B2['Sunnylven'][1]:.1f}), and Volda {E2['Volda']:.1f} MWh ({B2['Volda'][0]:.1f} to {B2['Volda'][1]:.1f}).
-
-### Independent step 3: 2028 15-minute settlement imbalance overshoot exposure by district
-
-1. Ingest `hourly_imbalance_settlement_2025_2026.csv` (17,520 hourly observations per district) and `substation_pq_5min_samples_2025_2026.csv` (72 complete 24-hour 5-minute PQ monitoring campaigns per district) through `nordfjord_elhub_staging_etl.py` intact.
-2. Evaluating overshoot directly at 60-minute hourly grain (`Sunnylven` {R['E3_direct_hourly']['Sunnylven']:.1f}, `Volda` {R['E3_direct_hourly']['Volda']:.1f} MWh), applying textbook i.i.d. sqrt(4) = 2.0 variance scaling (`Sunnylven` {R['E3_hurried_iid2']['Sunnylven']:.1f}, `Volda` {R['E3_hurried_iid2']['Volda']:.1f} MWh), downscaling hourly autocorrelation via continuous-time OU (`Sunnylven` {R['E3_rigorous_ou']['Sunnylven']:.1f}, `Volda` {R['E3_rigorous_ou']['Volda']:.1f} MWh), or pooling a single network PQ support ratio (`kappa_pooled` = {P['kappa_pooled']:.3f}; `Sunnylven` {R['E3_one_fact_pooled']['Sunnylven']:.1f}, `Volda` {R['E3_one_fact_pooled']['Volda']:.1f} MWh) all fail the PQ 15-minute 1.5-SD tail reproduction cross-check F3 (`{F['F3']['hourly_direct']:.4f}` hourly, `{F['F3']['iid_sqrt4']:.4f}` iid, `{F['F3']['ou_rig']:.4f}` OU, `{F['F3']['pooled_kappa']:.4f}` pooled vs `{F['F3']['golden']:.4f}` district-specific PQ support).
-3. For each district, remove each 24-hour campaign's mean and the district's 5-minute time-of-day diurnal profile from `substation_pq_5min_samples_2025_2026.csv`, aggregate residuals into exact 15-minute (3-slot) and 60-minute (12-slot) blocks, and compute the empirical 15-min/60-min variance support ratio `kappa = SD(15-min) / SD(60-min)` using sample `ddof=1` PQ SDs: Aurland {P['kappas_pq']['Aurland']:.3f}, Gloppen {P['kappas_pq']['Gloppen']:.3f}, Norddal {P['kappas_pq']['Norddal']:.3f}, Stryn {P['kappas_pq']['Stryn']:.3f}, Sunnylven {P['kappas_pq']['Sunnylven']:.3f}, and Volda {P['kappas_pq']['Volda']:.3f}.
-4. Integrate `0.25 * 35,136 * E[max(0, X_15 - B)]` under `X_15 ~ Normal(mu_hi, (kappa * sd_hi)^2)` using each district's observed 2025-2026 hourly mean imbalance `mu_hi` and sample `ddof=1` hourly standard deviation `sd_hi` from `hourly_imbalance_settlement_2025_2026.csv` against Schedule A tolerance bands B (`Aurland` 5.05, `Gloppen` 5.40, `Norddal` 4.45, `Stryn` 4.75, `Sunnylven` 6.05, `Volda` 3.65 MW).
-5. Result: 2028 15-minute imbalance overshoot E3 is Aurland {E3['Aurland']:.1f} MWh (band {B3['Aurland'][0]:.1f} to {B3['Aurland'][1]:.1f}), Gloppen {E3['Gloppen']:.1f} MWh ({B3['Gloppen'][0]:.1f} to {B3['Gloppen'][1]:.1f}), Norddal {E3['Norddal']:.1f} MWh ({B3['Norddal'][0]:.1f} to {B3['Norddal'][1]:.1f}), Stryn {E3['Stryn']:.1f} MWh ({B3['Stryn'][0]:.1f} to {B3['Stryn'][1]:.1f}), Sunnylven {E3['Sunnylven']:.1f} MWh ({B3['Sunnylven'][0]:.1f} to {B3['Sunnylven'][1]:.1f}), and Volda {E3['Volda']:.1f} MWh ({B3['Volda'][0]:.1f} to {B3['Volda'][1]:.1f}).
+### Independent step 3: State-dependent forced curtailment risk envelope (trips per thousand hours and MWh/yr)
+1. Conformed `dcs_curtailment_trips_2025_2027.csv` ({etl['staged_rows']['dcs_trips']} valid `FAST_TRIP_CURTAIL` events) and `process_historian_pressure_2025_2027.csv` ({etl['staged_rows']['historian_pressure']:,d} continuous UTC hours) through `bow_valley_scada_historian_etl.py`, joining every DCS alarm on UTC `hour_index` to stack differential pressure.
+2. Profiled trip rates and event durations across Process Historian differential-pressure bands: trip intensity stays flat across the entire normal-pressure regime below {s3['purge_pressure_bar']:.2f} bar ({s3['rate_below_12bar']:.1f} trips/1,000 hr below {s3['diag_mid_bar']:.2f} bar and {s3['rate_12_to_18bar']:.1f} trips/1,000 hr from {s3['diag_mid_bar']:.2f} to {s3['purge_pressure_bar']:.2f} bar, mean duration {s3['dur_safe_min']:.1f} min across {s3['n_hours_safe']:,d} hours), then jumps {s3['high_to_safe_rate_ratio']:.1f}x to {s3['rate_high_bar']:.1f} trips/1,000 hr with mean duration {s3['dur_high_min']:.1f} min at or above {s3['purge_pressure_bar']:.2f} bar ({s3['n_hours_high']:,d} hours).
+3. Evaluated pooled DCS trip rates ({s3['hurried_pooled_rate']:.2f} trips/1,000 hr, giving {s3['hurried_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120) and a SCADA-only grid THD and ambient temperature regression ({s3['rigorous_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120); both are ruled out by the {s3['high_to_safe_rate_ratio']:.1f}x surge and bimodal duration jump once stack differential pressure reaches or exceeds {s3['purge_pressure_bar']:.2f} bar.
+4. Isolated baseline normal-pressure forced trips below {s3['purge_pressure_bar']:.2f} bar ({s3['lam_G_per_1000hr']:.2f} trips/1,000 hr, mean {s3['d_G_mwh']:.2f} MWh/trip), recovered incremental elevated-pressure standby trip intensity ({s3['lam_P_per_1000hr']:.2f} trips/1,000 hr) and severity ({s3['d_P_mwh']:.2f} MWh/trip) by moment subtraction at or above {s3['purge_pressure_bar']:.2f} bar, and evaluated expected 8,760-hour forced curtailment across the filed standby shares in `plant_dispatch_envelope_2028.xlsx` ({cst['W_HIGH_P']['T100']:.2f} at T100 giving {s3['E_trip_100_mwh_yr']:,.0f} MWh/yr; {cst['W_HIGH_P']['T120']:.2f} at T120 giving {s3['E_trip_120_mwh_yr']:,.0f} MWh/yr).
+5. Result: Baseline normal-pressure forced trip rate is {s3['lam_G_per_1000hr']:.2f} trips per thousand hours (band {s3['bands']['lam_G_per_1000hr'][0]:.2f} to {s3['bands']['lam_G_per_1000hr'][1]:.2f}), incremental elevated-pressure standby trip rate is {s3['lam_P_per_1000hr']:.2f} trips per thousand hours (band {s3['bands']['lam_P_per_1000hr'][0]:.2f} to {s3['bands']['lam_P_per_1000hr'][1]:.2f}), and T120 standby forced curtailment exposure is {s3['E_trip_120_mwh_yr']:,.0f} MWh/yr (band {s3['bands']['E_trip_120_mwh_yr'][0]:,.0f} to {s3['bands']['E_trip_120_mwh_yr'][1]:,.0f} MWh/yr).
 
 ### Combine
-
-1. Summing `E1 + E2 + E3` per Protocol NK-2028-B4 Section 3.0 and comparing against Schedule A ceilings (`E_total <= C` certifies): Aurland {figs['total_golden']['Aurland']:.1f} vs {C['Aurland']:.1f} (+{figs['margin_golden']['Aurland']:.1f}, RESERVE_HOLD), Gloppen {figs['total_golden']['Gloppen']:.1f} vs {C['Gloppen']:.1f} (+{figs['margin_golden']['Gloppen']:.1f}, RESERVE_HOLD), Norddal {figs['total_golden']['Norddal']:.1f} vs {C['Norddal']:.1f} ({figs['margin_golden']['Norddal']:.1f}, CERTIFY), Stryn {figs['total_golden']['Stryn']:.1f} vs {C['Stryn']:.1f} ({figs['margin_golden']['Stryn']:.1f}, CERTIFY), Sunnylven {figs['total_golden']['Sunnylven']:.1f} vs {C['Sunnylven']:.1f} (+{figs['margin_golden']['Sunnylven']:.1f}, RESERVE_HOLD), and Volda {figs['total_golden']['Volda']:.1f} vs {C['Volda']:.1f} ({figs['margin_golden']['Volda']:.1f}, CERTIFY).
-2. Independence verified by single-step drops: omitting Step 1 flips Aurland, Norddal, and Volda (certifying {', '.join(R['certified_drop_S1'])}); omitting Step 2 flips Aurland, Gloppen, and Stryn (certifying {', '.join(R['certified_drop_S2'])}); omitting Step 3 flips all six districts (certifying {', '.join(R['certified_drop_S3'])}); omitting all three inverts all six districts (certifying {', '.join(R['certified_reflex'])}).
-3. All {figs['cartesian']['count']} Cartesian combinations of the 12 x 12 x 12 core variant batteries keep the exact golden certification call with zero flips (min margin {figs['cartesian']['min_worst_margin_mwh']:.1f} MWh on Volda); expanding Step 3 to include unbiased DF-corrected, additive-orthogonal, empirical-convolution, 2026-only, and hour-of-day heteroskedastic rivals also yields zero flips across all joint combinations (thinnest margin +{K['ext_single_step_aurland_margin_mwh']:.1f} MWh single-step and +{K['joint_all_rivals_aurland_margin_mwh']:.1f} MWh joint worst-case on Aurland).
+Substituting the three conformed component inputs into the Schedule BV-FFR-2028 Section 3.1 contract valuation equation (`P_pen = CAD {cst['P_pen_cad_per_mwh']:,.0f}/MWh`, `N_calls = {cst['N_calls_hr']:.0f} hr/yr`, `sigma_op = {cst['sigma_op_mw']:.1f} MW`, `f_coinc = {cst['f_coinc']:.3f}`) yields expected 2028 net annual contract values of CAD {t_net['T040']:.2f} million at T040, CAD {t_net['T060']:.2f} million at T060, CAD {t_net['T080']:.2f} million at T080, CAD {t_net['T100']:.2f} million at T100, CAD {t_net['T120']:.2f} million at T120, and CAD {t_net['T140']:.2f} million at T140. Tier T100 maximizes expected net annual contract value by CAD {val['margin_over_T120_cad_m']:.2f} million over runner-up T120 and CAD {val['margin_over_T080_cad_m']:.2f} million over T080. Leaving out the commissioning anchoring correction overstates physical ramp headroom and flips the selection to {r_d1['call']} (CAD {r_d1['tiers'][r_d1['call']]:.2f} million vs T100 CAD {r_d1['tiers']['T100']:.2f} million); leaving out the additive scarcity crossing model depresses projected clearing margin and drops the selection to {r_d2['call']} (CAD {r_d2['tiers'][r_d2['call']]:.2f} million vs T100 CAD {r_d2['tiers']['T100']:.2f} million); and ignoring elevated-pressure standby trips understates standby curtailment penalties and pushes the selection to {r_d3['call']} (CAD {r_d3['tiers'][r_d3['call']]:.2f} million vs T100 CAD {r_d3['tiers']['T100']:.2f} million).
 
 ## Alternative Answers / Paths
 
 Valid routes:
-1. Step 1 fitted on 2022-2026 with six Fourier harmonics and Huber robust quadratic loss regression yields Aurland {VA['V1_s1_2022_fourier6_huber']['Aurland']:.1f}, Gloppen {VA['V1_s1_2022_fourier6_huber']['Gloppen']:.1f}, Norddal {VA['V1_s1_2022_fourier6_huber']['Norddal']:.1f}, Stryn {VA['V1_s1_2022_fourier6_huber']['Stryn']:.1f}, Sunnylven {VA['V1_s1_2022_fourier6_huber']['Sunnylven']:.1f}, Volda {VA['V1_s1_2022_fourier6_huber']['Volda']:.1f} MWh (OLS with unconstrained intercept on 2021-2026 yields Aurland {VA['V2_s1_2021_fourier4_ols_int']['Aurland']:.1f}, Norddal {VA['V2_s1_2021_fourier4_ols_int']['Norddal']:.1f} MWh; same certification call).
-2. Step 2 within-meter first-differences net of district-month means yields Aurland {VA['V3_s2_first_differences']['Aurland']:.1f}, Gloppen {VA['V3_s2_first_differences']['Gloppen']:.1f}, Norddal {VA['V3_s2_first_differences']['Norddal']:.1f}, Stryn {VA['V3_s2_first_differences']['Stryn']:.1f}, Sunnylven {VA['V3_s2_first_differences']['Sunnylven']:.1f}, Volda {VA['V3_s2_first_differences']['Volda']:.1f} MWh (throughput-weighted WLS TWFE on 2024-2026 yields Gloppen {VA['V4_s2_wls_2024_2026']['Gloppen']:.1f}, Stryn {VA['V4_s2_wls_2024_2026']['Stryn']:.1f} MWh; same certification call).
-3. Step 3 Fourier-4 PQ diurnal detrending with empirical rescaled hourly residuals yields Aurland {VA['V5_s3_fourier4_empirical']['Aurland']:.1f}, Gloppen {VA['V5_s3_fourier4_empirical']['Gloppen']:.1f}, Sunnylven {VA['V5_s3_fourier4_empirical']['Sunnylven']:.1f}, Volda {VA['V5_s3_fourier4_empirical']['Volda']:.1f} MWh (median-detrended PQ ramps with Student-t df=40 yields Sunnylven {VA['V6_s3_median_student_t']['Sunnylven']:.1f}, Volda {VA['V6_s3_median_student_t']['Volda']:.1f} MWh; same certification call).
-4. Step 3 additive orthogonal variance decomposition (`Var(X_60_hourly) + Var_unbiased(PQ_15 - PQ_60)`) yields Aurland {VA['V7_s3_additive_ortho_df']['Aurland']:.1f}, Gloppen {VA['V7_s3_additive_ortho_df']['Gloppen']:.1f}, Norddal {VA['V7_s3_additive_ortho_df']['Norddal']:.1f}, Stryn {VA['V7_s3_additive_ortho_df']['Stryn']:.1f}, Sunnylven {VA['V7_s3_additive_ortho_df']['Sunnylven']:.1f}, Volda {VA['V7_s3_additive_ortho_df']['Volda']:.1f} MWh (same certification call).
-5. Step 3 exact non-parametric empirical convolution (`X_60_hourly + (PQ_15 - PQ_60)`, achieving F3 = {K['f3_emp_convolve']:.4f}) yields Aurland {VA['V8_s3_emp_convolve']['Aurland']:.1f}, Gloppen {VA['V8_s3_emp_convolve']['Gloppen']:.1f}, Norddal {VA['V8_s3_emp_convolve']['Norddal']:.1f}, Stryn {VA['V8_s3_emp_convolve']['Stryn']:.1f}, Sunnylven {VA['V8_s3_emp_convolve']['Sunnylven']:.1f}, Volda {VA['V8_s3_emp_convolve']['Volda']:.1f} MWh (same certification call).
-6. Step 3 ANOVA degrees-of-freedom corrected support ratio (`71*23` df for 60-min and `71*96` df for intra-hour PQ residuals) yields Aurland {VA['V9_s3_dfcorr_ratio']['Aurland']:.1f}, Gloppen {VA['V9_s3_dfcorr_ratio']['Gloppen']:.1f}, Norddal {VA['V9_s3_dfcorr_ratio']['Norddal']:.1f}, Stryn {VA['V9_s3_dfcorr_ratio']['Stryn']:.1f}, Sunnylven {VA['V9_s3_dfcorr_ratio']['Sunnylven']:.1f}, Volda {VA['V9_s3_dfcorr_ratio']['Volda']:.1f} MWh (same certification call).
+1. Row-level forward anchoring OLS on Bank C pilot pairs gives facility C_eff = {s1['variants_C_eff_mw']['v_fwd_row']:.2f} MW and selects T100.
+2. Deming errors-in-variables forward slope or forward OLS with free intercept on Bank C gives facility C_eff = {s1['variants_C_eff_mw']['v_eiv_deming']:.2f} to {s1['variants_C_eff_mw']['v_fwd_int']:.2f} MW and selects T100.
+3. Fitting separate per-tranche additive CAD/MWh crossing regressions gives R_net = {s2['variants_R_net']['v_per_tranche_add']:.1f} CAD k/MW-yr and selects T100.
+4. Huber-weighted additive crossing regression or 25 MW non-parametric reserve-margin bin averages give R_net = {s2['variants_R_net']['v_huber_add']:.1f} to {s2['variants_R_net']['v_bin_10mw']:.1f} CAD k/MW-yr and select T100.
+5. Shifting the normal-pressure baseline cutoff to below 1.50 bar or tightening the elevated-pressure standby cutoff to at or above 1.90 bar gives lambda_P = {s3['variants_lam_P']['v_tight_safe_135']:.2f} to {s3['variants_lam_P']['v_high_190']:.2f} trips per thousand hours and selects T100.
+6. Separating elevated-pressure standby trips jointly by pressure at or above {s3['purge_pressure_bar']:.2f} bar and duration above 32 min gives T120 standby exposure = {s3['variants_E_trip_120']['v_dur_mixture']:,.0f} MWh/yr and selects T100.
 
 Tempting wrong approaches:
-1. Legacy ISO-week loss template + 2026 trailing meter discrepancy + textbook i.i.d. sqrt(4) 15-minute imbalance scaling (reflex route) yields Aurland {R['total_reflex']['Aurland']:.1f}, Gloppen {R['total_reflex']['Gloppen']:.1f}, Norddal {R['total_reflex']['Norddal']:.1f}, Stryn {R['total_reflex']['Stryn']:.1f}, Sunnylven {R['total_reflex']['Sunnylven']:.1f}, Volda {R['total_reflex']['Volda']:.1f} MWh, certifying {', '.join(R['certified_reflex'])} and inverting all six districts. Ruled out by Protocol NK-2028-B4 Section 5.1 ("estimates shall rest on the specification that best reproduces historical out-of-sample cross-check diagnostics across the archived operating periods") because its closed-archive cross-check error is {F['composite']['reflex']:.4f} vs {F['composite']['golden']:.4f} ({K['reflex_error_ratio']}x worse across F1, F2, and F3).
-2. Smooth Gregorian Fourier-6 plus day-of-week spline on daily losses + district-month demeaned cross-sectional OLS on meter calibration age without meter fixed effects and without 2028 reset replay + continuous-time OU hourly autocorrelation downscaling yields Aurland {R['total_rigorous']['Aurland']:.1f}, Gloppen {R['total_rigorous']['Gloppen']:.1f}, Norddal {R['total_rigorous']['Norddal']:.1f}, Stryn {R['total_rigorous']['Stryn']:.1f}, Sunnylven {R['total_rigorous']['Sunnylven']:.1f}, Volda {R['total_rigorous']['Volda']:.1f} MWh, certifying {', '.join(R['certified_rigorous'])} and inverting all six districts. Ruled out by Protocol NK-2028-B4 Section 5.1 and standard panel/support econometrics because its closed-archive cross-check error is {F['composite']['rigorous']:.4f} vs {F['composite']['golden']:.4f} ({K['rigorous_error_ratio']}x worse, with F3 OU error {F['F3']['ou_rig']:.4f}).
+1. Taking HMI commissioning readings at face value ({s1['hurried_C_eff_mw']:.2f} MW), applying pooled 2025-2027 historical AESO spreads ({s2['hurried_R_net_cad_k_mw_yr']:.2f} CAD k/MW-yr), and using pooled DCS trip rates ({s3['hurried_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120) selects {r_hur['call']} (CAD {r_hur['tiers'][r_hur['call']]:.2f} million vs T100 CAD {r_hur['tiers']['T100']:.2f} million); ruled out by the {s1['k_hat']:.3f} Bank C anchoring slope and {s1['z_shift_a']:.1f}/{s1['z_shift_b']:.1f} sigma legacy shift, the +{s2['est_jump_cad_mwh']:.2f} CAD/MWh scarcity jump below {s2['crossing_threshold_mw']:.0f} MW, and the {s3['high_to_safe_rate_ratio']:.1f}x Process Historian trip jump at or above {s3['purge_pressure_bar']:.2f} bar.
+2. Fitting pilot-trained inverse OLS for commissioning ({s1['rigorous_C_eff_mw']:.2f} MW), multiplicative log(spread) crossing OLS with Duan smearing ({s2['rigorous_R_net_cad_k_mw_yr']:.2f} CAD k/MW-yr), and a SCADA-only grid THD and ambient temperature trip regression ({s3['rigorous_E_trip_120_mwh_yr']:,.0f} MWh/yr at T120) selects {r_rig['call']} (CAD {r_rig['tiers'][r_rig['call']]:.2f} million vs T100 CAD {r_rig['tiers']['T100']:.2f} million); ruled out by pilot errors-in-variables reliability attenuation ({s1['pilot_reliability']:.2f}) under legacy Bank A/B prior shift, the {s2['log_q_ratio']:.2f}x cross-quartile log-jump collapse vs {s2['cad_q_spread']:.2f} CAD/MWh additive stability, and the Process Historian normal-pressure invariance ({s3['rate_below_12bar']:.1f} vs {s3['rate_12_to_18bar']:.1f} trips per thousand hours) against the {s3['rate_high_bar']:.1f} trips per thousand hours elevated-pressure surge.
 """
-    with open(os.path.join(TASK_DIR, "submission.md"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(sub_text)
-    print("Wrote 3 golden deliverables, golden.zip, and submission.md cleanly.")
+    path = os.path.join(TASK_DIR, "submission.md")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(md.lstrip("\n"))
+    return path
 
 
-def main():
-    with open(os.path.join(HERE, "figures.json"), "r", encoding="utf-8") as fh:
-        figs = json.load(fh)
-    build_goldens_and_submission(figs)
+def build_goldens(out_root: str | None = None):
+    global TASK_DIR, GOLDEN_DIR
+    orig_task, orig_golden = TASK_DIR, GOLDEN_DIR
+    if out_root is not None:
+        TASK_DIR = os.path.abspath(out_root)
+        GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
+    try:
+        os.makedirs(GOLDEN_DIR, exist_ok=True)
+        for fn in os.listdir(GOLDEN_DIR):
+            fp = os.path.join(GOLDEN_DIR, fn)
+            if os.path.isfile(fp):
+                os.remove(fp)
+
+        fig = _load_figures()
+        _write_bid_json(fig)
+        _write_sizing_xlsx(fig)
+        _write_golden_pipeline()
+
+        fallback_mtimes = {
+            "bow_valley_2028_ffr_bid.json": dt.datetime(2028, 1, 12, 16, 4, 18, tzinfo=UTC),
+            "bow_valley_2028_ffr_pipeline.py": dt.datetime(2028, 1, 12, 16, 11, 42, tzinfo=UTC),
+        }
+        postprocess.own_mtimes(GOLDEN_DIR, fallback_mtimes)
+
+        zip_path = os.path.join(TASK_DIR, "golden.zip")
+        postprocess.zip_folder(GOLDEN_DIR, zip_path, zone="America/Edmonton")
+        sub_path = _write_submission_md(fig)
+        return zip_path, sub_path
+    finally:
+        TASK_DIR, GOLDEN_DIR = orig_task, orig_golden
 
 
 if __name__ == "__main__":
-    main()
+    zp, sp = build_goldens()
+    print(f"Built golden deliverables, {zp}, and {sp}")
+    for fn in sorted(os.listdir(GOLDEN_DIR)):
+        print(f"  - {fn} ({os.path.getsize(os.path.join(GOLDEN_DIR, fn)):,} bytes)")

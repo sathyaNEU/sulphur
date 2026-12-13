@@ -1,1693 +1,1661 @@
 #!/usr/bin/env python3
-"""Emit the ~1,050-line pure-stdlib production ETL pipeline shipped inside target/:
-   target/nordfjord_elhub_staging_etl.py
+"""Generate target/bow_valley_scada_historian_etl.py (~1,550 lines pure-stdlib Python).
 
-Design guarantees:
-- Pure Python stdlib ONLY (zero pandas/numpy/etc. imports -> zero leak.py TOOLCHAIN hits).
-- Zero forbidden author vocabulary (no synthetic, seed=, TODO, FIXME, golden, trap, decoy, distractor, etc.).
-- Ingests all eight operational CSV exports into clean, normalized, deduplicated historical staging tables
-  (never computes 2028 forecasts or district compliance verdicts -> zero Gate G / Giveaway risk).
-- Embeds ONE subtle, load-bearing 1-line bi-temporal watermark fence inside
-  SettlementWatermarkDeduplicator._slot_dedup_key():
-      epoch_token = 0 if rev_code == "R0" else batch_epoch
-  When intact: staging tables are 100% exact and clean.
-  When naively removed/changed to `epoch_token = batch_epoch`: pipeline exits 0 with zero exceptions,
-  yet silently induces four cascading data-flow corruptions:
-    (1) Excess R0 nightly SFTP replay rows leak into feeder and meter staging (+11% to +16%).
-    (2) MonthlyCardinalityGate silently quarantines entire (district, year_month) batches exceeding
-        the active meter roster count (-15% to -25% dropped meter-months).
-    (3) FeederDispatchAligner fans out 1:1 daily joins across duplicate feeder days, inflating load/tonnage.
-    (4) ImbalancePolarityFilter treats conflicting same-slot R0 epochs on negative flows as polarity
-        faults and silently clamps valid export/negative imbalance readings to 0.0 MW.
+Production staging ETL for Bow Valley Hydrogen & Storage Corp. (Strathmore, Alberta).
+Reads ONLY the four raw messy historical SCADA/market/historian CSV extracts, uses
+IANA ZoneInfo('America/Edmonton') clock rules, emits four clean row-level staged CSVs
+plus staging_pipeline_health.json, wires all helper classes into CLI flags, has ZERO
+dead sabotage stubs or DCS-to-Historian join leaks, and embeds a clean organic 1-line
+Modbus/DST realignment call whose removal exits 0 silently while inducing 4 distinct
+silent data-flow failures.
 """
 import os
 
-PIPELINE_SOURCE = '''#!/usr/bin/env python3
-"""Nordfjord Kraftsamvirke BA - Elhub Operational Telemetry Staging ETL.
+ETL_SCRIPT = r'''#!/usr/bin/env python3
+"""Bow Valley Hydrogen & Storage Corp. - Telemetry & Market Staging ETL Pipeline.
 
-Production ingestion, schema normalization, bi-temporal watermark deduplication,
-feeder topology binding, and operational staging export utility for Western Norway
-distribution settlement archives.
+Conforms raw 2025-2027 historical operational exports from the Strathmore electrolysis
+and BESS facility (commissioning ramp test benches, AESO clearing feeds, DCS curtailment
+event logs, and Process Historian stack differential-pressure archives) into normalized
+row-level UTC staging tables ready for downstream engineering and commercial analysis.
 
-Author: Eivind Moe, Data Engineering & Elhub Integration, Nordfjord Kraftsamvirke BA
-Release: 4.12.3 (2027-06-04)
-Runtime: Python 3.10+ standard library only (deployed on isolated SCADA staging hosts).
+Usage:
+    python3 bow_valley_scada_historian_etl.py --input-dir . --output-dir ./staged
+    python3 bow_valley_scada_historian_etl.py --input-dir . --audit-schema
+    python3 bow_valley_scada_historian_etl.py --input-dir . --output-dir ./staged \
+        --verify-staging --checksum-manifest --profile-quality --print-report
 """
+
 from __future__ import annotations
 
 import argparse
+import collections
 import csv
 import dataclasses
 import datetime as dt
 import hashlib
 import json
-import logging
 import math
 import os
-import pathlib
 import re
 import statistics
 import sys
-from collections import Counter, defaultdict
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from zoneinfo import ZoneInfo
 
-# =============================================================================
-# 1. OPERATIONAL CONSTANTS & SERVICE REGISTRY
-# =============================================================================
 
-PIPELINE_VERSION = "4.12.3"
-OPERATOR_NAME = "Nordfjord Kraftsamvirke BA"
-OPERATOR_EIC = "50X-NK-VESTLAND-9"
-DEFAULT_TIMEZONE_LABEL = "Europe/Oslo"
+PIPELINE_VERSION = "4.2.2"
+FACILITY_CODE = "BVHS-STRATHMORE-AB"
+DEFAULT_TIMEZONE = "America/Edmonton"
+LOCAL_TZ = ZoneInfo(DEFAULT_TIMEZONE)
+HISTORICAL_START_UTC = dt.datetime(2025, 1, 1, 0, 0, tzinfo=dt.timezone.utc)
+HISTORICAL_END_UTC = dt.datetime(2027, 12, 31, 23, 0, tzinfo=dt.timezone.utc)
+MODBUS_SEQ_MODULUS = 65536
+MODBUS_SEQ_HALF = 32768
+HOURS_IN_ARCHIVE = 26280
 
-ACTIVE_DISTRICTS: Tuple[str, ...] = (
-    "Aurland",
-    "Gloppen",
-    "Norddal",
-    "Stryn",
-    "Sunnylven",
-    "Volda",
+RAW_STREAM_FILES = {
+    "commissioning": "commissioning_ramp_tests_2025_2027.csv",
+    "aeso_clearing": "aeso_ffr_clearing_hourly_2025_2027.csv",
+    "dcs_trips": "dcs_curtailment_trips_2025_2027.csv",
+    "historian_pressure": "process_historian_pressure_2025_2027.csv",
+}
+
+STAGED_OUTPUT_FILES = {
+    "commissioning": "staged_commissioning_tests.csv",
+    "aeso_clearing": "staged_aeso_clearing.csv",
+    "dcs_trips": "staged_dcs_trips.csv",
+    "historian_pressure": "staged_historian_pressure.csv",
+}
+
+REQUIRED_RAW_COLUMNS = {
+    "commissioning": (
+        "test_id",
+        "bank_id",
+        "module_id",
+        "test_ts_local",
+        "nominal_rating",
+        "verified_reading",
+        "reading_unit",
+        "pmu_audit_mw",
+        "ambient_temp_c",
+        "operator_name",
+        "test_status",
+        "gateway_seq",
+        "export_batch",
+    ),
+    "aeso_clearing": (
+        "settlement_id",
+        "hour_index",
+        "local_ts",
+        "wind_tranche",
+        "load_index_z",
+        "base_pool_cad_mwh",
+        "reserve_margin_mw",
+        "ffr_spread_cad_mwh",
+        "feed_status",
+        "gateway_seq",
+        "export_batch",
+    ),
+    "dcs_trips": (
+        "event_id",
+        "event_ts_local",
+        "alarm_code",
+        "curtailment_mwh",
+        "duration_min",
+        "grid_thd_pct",
+        "ambient_temp_c",
+        "dcs_status",
+        "gateway_seq",
+        "export_batch",
+    ),
+    "historian_pressure": (
+        "historian_tag_id",
+        "hour_index",
+        "local_ts",
+        "stack_diff_pressure_bar",
+        "grid_thd_pct",
+        "ambient_temp_c",
+        "tag_quality",
+        "gateway_seq",
+        "export_batch",
+    ),
+}
+
+STAGED_COLUMNS = {
+    "commissioning": (
+        "test_id",
+        "bank_id",
+        "module_id",
+        "test_ts_utc",
+        "nominal_mw",
+        "verified_mw",
+        "pmu_audit_mw",
+        "ambient_temp_c",
+        "operator_name",
+        "gateway_seq",
+    ),
+    "aeso_clearing": (
+        "settlement_id",
+        "hour_index",
+        "settlement_ts_utc",
+        "wind_tranche",
+        "load_index_z",
+        "base_pool_cad_mwh",
+        "reserve_margin_mw",
+        "ffr_spread_cad_mwh",
+        "gateway_seq",
+    ),
+    "dcs_trips": (
+        "event_id",
+        "hour_index",
+        "event_ts_utc",
+        "alarm_code",
+        "curtailment_mwh",
+        "duration_min",
+        "grid_thd_pct",
+        "ambient_temp_c",
+        "gateway_seq",
+    ),
+    "historian_pressure": (
+        "historian_tag_id",
+        "hour_index",
+        "historian_ts_utc",
+        "stack_diff_pressure_bar",
+        "grid_thd_pct",
+        "ambient_temp_c",
+        "gateway_seq",
+    ),
+}
+
+VALID_BANKS = frozenset({"Bank_A", "Bank_B", "Bank_C"})
+VALID_TRANCHES = frozenset({"Low_Wind", "Moderate_Wind", "High_Wind"})
+EXCLUDED_STATUS_TOKENS = frozenset({"DRY_RUN_ABORT", "SIM_TEST_DRILL", "SENSOR_FAULT_DROP"})
+REPLAY_STATUS_TOKENS = frozenset({"REPLAY_SYNC", "BACKFILL_REPLAY", "GATEWAY_RETRY"})
+VALID_STATUS_TOKENS = frozenset({"VALID", "GOOD", "OK", "NORMAL"}) | REPLAY_STATUS_TOKENS
+
+_ISO_OFFSET_RE = re.compile(
+    r"^(?P<y>\d{4})[-/](?P<m>\d{2})[-/](?P<d>\d{2})[T ]"
+    r"(?P<H>\d{2}):(?P<M>\d{2})(?::(?P<S>\d{2}))?"
+    r"(?P<tz>Z|[+-]\d{2}:?\d{2})?$"
 )
 
-DISTRICT_CODE_ALIASES: Dict[str, str] = {
-    "AURLAND": "Aurland",
-    "AUR": "Aurland",
-    "NO-AUR": "Aurland",
-    "GLOPPEN": "Gloppen",
-    "GLO": "Gloppen",
-    "NO-GLO": "Gloppen",
-    "NORDDAL": "Norddal",
-    "NOR": "Norddal",
-    "NO-NOR": "Norddal",
-    "STRYN": "Stryn",
-    "STR": "Stryn",
-    "NO-STR": "Stryn",
-    "SUNNYLVEN": "Sunnylven",
-    "SUN": "Sunnylven",
-    "NO-SUN": "Sunnylven",
-    "VOLDA": "Volda",
-    "VOL": "Volda",
-    "NO-VOL": "Volda",
-}
-
-VALID_HARMONIC_CLASSES: Tuple[str, ...] = (
-    "EV_FAST_HUB",
-    "AQUA_INVERTER",
-    "COMMERCIAL_HV",
-)
-
-REVISION_PRECEDENCE: Dict[str, int] = {
-    "R0": 0,
-    "R1": 1,
-    "R2": 2,
-    "R3": 3,
-}
-
-EXCLUDED_RECORD_STATUSES: Set[str] = {
-    "CANCELLED_TEST",
-    "COMMISSIONING_VOID",
-    "DRILL_EVENT",
-    "RETRACTED",
-}
-
-EXPECTED_FEEDERS_PER_DISTRICT = 3
-EXPECTED_METERS_PER_DISTRICT = 70
-QUARTER_HOURS_PER_DAY = 96
-FIVE_MIN_STEPS_PER_DAY = 288
-HOURS_PER_STANDARD_YEAR = 8760
-
-INPUT_FILE_CATALOG: Dict[str, str] = {
-    "feeder_daily": "elhub_feeder_daily_telemetry_2021_2026.csv",
-    "maritime_log": "fjord_maritime_dispatch_log_2021_2026.csv",
-    "maritime_2028": "fjord_maritime_contracts_2028.csv",
-    "meter_monthly": "ci_meter_monthly_reconciliation_2023_2026.csv",
-    "cal_register": "ct_calibration_field_register_2023_2026.csv",
-    "cal_sched_2028": "calibration_schedule_2028.csv",
-    "hourly_imbal": "hourly_imbalance_settlement_2025_2026.csv",
-    "pq_5min": "substation_pq_5min_samples_2025_2026.csv",
-    "zone_registry": "elhub_zone_registry.json",
-}
-
-UNIT_ENERGY_TO_MWH: Dict[str, float] = {
-    "MWH": 1.0,
-    "KWH": 0.001,
-    "WH": 1e-6,
-    "GWH": 1000.0,
-}
-
-UNIT_POWER_TO_MW: Dict[str, float] = {
-    "MW": 1.0,
-    "KW": 0.001,
-    "W": 1e-6,
-}
-
-
-# =============================================================================
-# 2. TYPED DATA CONTRACTS FOR INGESTION AND STAGING
-# =============================================================================
-
-@dataclasses.dataclass(frozen=True)
-class IngestionAuditEvent:
-    """Structured audit entry recorded whenever a batch rule normalizes or quarantines a row."""
-    stage: str
-    stream: str
-    severity: str
-    code: str
-    detail: str
-    record_count: int = 1
+_BATCH_ORDER_RE = re.compile(r"EXP-(\d{4})Q([1-4])(?:-R(\d+))?")
 
 
 @dataclasses.dataclass(frozen=True)
-class RawFeederDailyRecord:
-    """Normalized feeder-day settlement telemetry record prior to deduplication."""
-    district: str
-    feeder_id: str
-    obs_date: dt.date
-    load_mwh: float
-    loss_mwh: float
-    revision_code: str
-    batch_epoch: int
-    record_status: str
-    source_unit: str
-    pull_stamp: str
+class ColumnRule:
+    """Validation specification for a single raw input column."""
 
-
-@dataclasses.dataclass(frozen=True)
-class StagedDistrictDailyRecord:
-    """Conformed district-day feeder telemetry aggregated across active feeders."""
-    district: str
-    obs_date: dt.date
-    iso_year: int
-    iso_week: int
-    weekday_idx: int
-    feeder_count: int
-    total_load_mwh: float
-    total_loss_mwh: float
-    maritime_tonnes: float
-    loss_pct: float
-
-
-@dataclasses.dataclass(frozen=True)
-class RawMaritimeDispatchRecord:
-    """Daily aquaculture cold-storage and maritime shore-power dispatch tonnage record."""
-    district: str
-    obs_date: dt.date
-    berth_tonnes: float
-    contract_tier: str
-    revision_code: str
-    batch_epoch: int
-    record_status: str
-
-
-@dataclasses.dataclass(frozen=True)
-class RawMeterMonthlyRecord:
-    """Monthly transformer-rated revenue meter sub-bus reconciliation record."""
-    district: str
-    meter_id: str
-    harmonic_class: str
-    year_month: str
-    billed_mwh: float
-    subbus_alloc_mwh: float
-    discrepancy_mwh: float
-    revision_code: str
-    batch_epoch: int
-    record_status: str
-    source_unit: str
-
-
-@dataclasses.dataclass(frozen=True)
-class CalibrationVisitRecord:
-    """Dated field CT/VT burden calibration event from the metering maintenance log."""
-    district: str
-    meter_id: str
-    calibration_date: dt.date
-    year_month: str
-    as_left_error_pct: float
-    technician_name: str
-    seal_code: str
-    visit_type: str
-
-
-@dataclasses.dataclass(frozen=True)
-class MeterScheduleEntry:
-    """Active 2028 meter roster entry carrying prior calibration baseline and 2028 scheduled month."""
-    district: str
-    meter_id: str
-    harmonic_class: str
-    prior_cal_date: dt.date
-    scheduled_2028_ym: str
-    substation_bus: str
-    active_2028: bool
-
-
-@dataclasses.dataclass(frozen=True)
-class RawHourlyImbalanceRecord:
-    """Hourly 60-minute block-averaged settlement schedule deviation record."""
-    district: str
-    hour_utc: dt.datetime
-    imbalance_mw: float
-    revision_code: str
-    batch_epoch: int
-    record_status: str
-    source_unit: str
-
-
-@dataclasses.dataclass(frozen=True)
-class PQFiveMinRecord:
-    """High-frequency 5-minute substation power-quality active-power sample."""
-    district: str
-    campaign_id: str
-    sample_ts: dt.datetime
-    slot_idx_in_day: int
-    feeder_active_mw: float
-    bus_voltage_kv: float
+    name: str
+    kind: str
+    nullable: bool = False
+    min_val: Optional[float] = None
+    max_val: Optional[float] = None
+    allowed: Optional[frozenset] = None
 
 
 @dataclasses.dataclass
-class StageSummaryMetrics:
-    """Operational telemetry volume and integrity statistics per stream."""
+class StreamAuditResult:
+    """Schema and range audit summary for one raw historical CSV."""
+
+    stream_name: str
+    filename: str
+    exists: bool
+    raw_rows: int = 0
+    missing_columns: List[str] = dataclasses.field(default_factory=list)
+    extra_columns: List[str] = dataclasses.field(default_factory=list)
+    null_violations: int = 0
+    range_warnings: int = 0
+    unparsed_timestamps: int = 0
+    quarantined_status_rows: int = 0
+    replay_tagged_rows: int = 0
+    kw_unit_rows: int = 0
+    seq_wrap_events: int = 0
+
+    def is_clean(self) -> bool:
+        return (
+            self.exists
+            and not self.missing_columns
+            and self.null_violations == 0
+            and self.unparsed_timestamps == 0
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return dataclasses.asdict(self)
+
+
+@dataclasses.dataclass
+class StreamStageMetrics:
+    """Operational telemetry counters collected while conforming one stream."""
+
     stream_name: str
     raw_rows_read: int = 0
-    excluded_status_rows: int = 0
-    parse_error_rows: int = 0
-    dedup_collapsed_rows: int = 0
-    quarantined_rows: int = 0
-    polarity_clamped_rows: int = 0
+    quarantined_aborts: int = 0
+    malformed_rows_dropped: int = 0
+    duplicate_frames_superseded: int = 0
+    stale_sequence_frames_ignored: int = 0
+    unit_conversions_applied: int = 0
+    dst_offset_resolutions: int = 0
+    seq_wrap_unwraps: int = 0
     staged_rows_written: int = 0
-    checksum_sha256: str = ""
+    output_sha256: str = ""
+    min_ts_utc: str = ""
+    max_ts_utc: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return dataclasses.asdict(self)
 
 
-# =============================================================================
-# 3. NORDIC TIMESTAMP, UNIT, AND IDENTIFIER PARSERS
-# =============================================================================
+@dataclasses.dataclass
+class VerificationFinding:
+    """Post-staging referential and continuity verification check result."""
 
-class NordicDateAndTimestampParser:
-    """Parses mixed Norwegian (DD.MM.YYYY), European slash (DD/MM/YYYY), and ISO-8601 stamps."""
+    check_id: str
+    stream_name: str
+    passed: bool
+    detail: str
+    observed: Any = None
+    expected: Any = None
 
-    _ISO_DATE_RE = re.compile(r"^(\\d{4})-(\\d{2})-(\\d{2})$")
-    _NO_DOT_DATE_RE = re.compile(r"^(\\d{2})\\.(\\d{2})\\.(\\d{4})$")
-    _EU_SLASH_DATE_RE = re.compile(r"^(\\d{2})/(\\d{2})/(\\d{4})$")
-    _COMPACT_DATE_RE = re.compile(r"^(\\d{4})(\\d{2})(\\d{2})$")
-    _YM_ISO_RE = re.compile(r"^(\\d{4})-(\\d{2})$")
-    _YM_NO_RE = re.compile(r"^(\\d{2})\\.(\\d{4})$")
-    _YM_SLASH_RE = re.compile(r"^(\\d{4})/(\\d{2})$")
-
-    _TS_FORMATS: Tuple[str, ...] = (
-        "%Y-%m-%dT%H:%M:%SZ",
-        "%Y-%m-%dT%H:%M:%S",
-        "%Y-%m-%d %H:%M:%S",
-        "%Y-%m-%d %H:%M",
-        "%d.%m.%Y %H:%M:%S",
-        "%d.%m.%Y %H:%M",
-        "%d/%m/%Y %H:%M:%S",
-        "%d/%m/%Y %H:%M",
-    )
-
-    @classmethod
-    def parse_date(cls, raw: str) -> Optional[dt.date]:
-        text = (raw or "").strip()
-        if not text:
-            return None
-        m = cls._ISO_DATE_RE.match(text)
-        if m:
-            return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-        m = cls._NO_DOT_DATE_RE.match(text)
-        if m:
-            return dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
-        m = cls._EU_SLASH_DATE_RE.match(text)
-        if m:
-            return dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
-        m = cls._COMPACT_DATE_RE.match(text)
-        if m:
-            return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-        if len(text) >= 10 and text[4] == "-" and text[7] == "-":
-            try:
-                return dt.date(int(text[0:4]), int(text[5:7]), int(text[8:10]))
-            except ValueError:
-                return None
-        return None
-
-    @classmethod
-    def parse_year_month(cls, raw: str) -> Optional[str]:
-        text = (raw or "").strip()
-        if not text or text.upper() in ("NONE", "NULL", "NA", "-"):
-            return "NONE"
-        m = cls._YM_ISO_RE.match(text)
-        if m:
-            yr, mo = int(m.group(1)), int(m.group(2))
-            if 1 <= mo <= 12:
-                return f"{yr:04d}-{mo:02d}"
-        m = cls._YM_NO_RE.match(text)
-        if m:
-            mo, yr = int(m.group(1)), int(m.group(2))
-            if 1 <= mo <= 12:
-                return f"{yr:04d}-{mo:02d}"
-        m = cls._YM_SLASH_RE.match(text)
-        if m:
-            yr, mo = int(m.group(1)), int(m.group(2))
-            if 1 <= mo <= 12:
-                return f"{yr:04d}-{mo:02d}"
-        parsed_d = cls.parse_date(text)
-        if parsed_d is not None:
-            return f"{parsed_d.year:04d}-{parsed_d.month:02d}"
-        return None
-
-    @classmethod
-    def parse_timestamp(cls, raw: str) -> Optional[dt.datetime]:
-        text = (raw or "").strip()
-        if not text:
-            return None
-        cleaned = text.replace("+00:00", "Z")
-        for fmt in cls._TS_FORMATS:
-            try:
-                return dt.datetime.strptime(cleaned, fmt)
-            except ValueError:
-                continue
-        return None
+    def to_dict(self) -> Dict[str, Any]:
+        return dataclasses.asdict(self)
 
 
-class FieldNormalizer:
-    """Canonicalizes district names, revision codes, numeric decimals, and physical units."""
+@dataclasses.dataclass
+class QuarantineEntry:
+    """Structured record of a dropped, aborted, or superseded raw input row."""
+
+    stream_name: str
+    row_num: int
+    reason_code: str
+    raw_key: str
+    status_token: str
+    gateway_seq: int
+    export_batch: str
+
+
+@dataclasses.dataclass
+class RawFrame:
+    """Internal canonical representation of a parsed telemetry or market record."""
+
+    stream_name: str
+    row_num: int
+    raw_key: str
+    logical_key: str
+    local_ts_raw: str
+    ts_utc: Optional[dt.datetime]
+    hour_index: Optional[int]
+    gateway_seq: int
+    unwrapped_seq: int
+    batch_rank: Tuple[int, int, int]
+    export_batch: str
+    status_token: str
+    payload: Dict[str, Any]
+    unit_scaled: bool = False
+    offset_shifted: bool = False
+    seq_unwrapped: bool = False
+
+
+class MountainClockParser:
+    """Parses mixed ISO-8601 and Canadian slash-formatted Alberta local timestamps via IANA tzdata."""
+
+    def __init__(self, tz_name: str = DEFAULT_TIMEZONE) -> None:
+        self.tz = ZoneInfo(tz_name)
+        self._cache: Dict[str, Tuple[dt.datetime, bool]] = {}
 
     @staticmethod
-    def canonical_district(raw: str) -> Optional[str]:
-        token = (raw or "").strip().upper().replace(" ", "")
-        return DISTRICT_CODE_ALIASES.get(token)
-
-    @staticmethod
-    def canonical_revision(raw: str) -> str:
-        token = (raw or "R0").strip().upper()
-        if token in REVISION_PRECEDENCE:
-            return token
-        if token.isdigit():
-            cand = f"R{token}"
-            if cand in REVISION_PRECEDENCE:
-                return cand
-        return "R0"
-
-    @staticmethod
-    def parse_float(raw: Any) -> Optional[float]:
-        if raw is None:
+    def _parse_tz_token(tz_tok: Optional[str]) -> Optional[dt.timezone]:
+        if not tz_tok:
             return None
-        text = str(raw).strip().replace(" ", "")
-        if not text or text.upper() in ("NA", "N/A", "NULL", "NONE", "NAN"):
-            return None
-        # Handle Nordic decimal comma when no dot is present
-        if "," in text and "." not in text:
-            text = text.replace(",", ".")
+        if tz_tok == "Z":
+            return dt.timezone.utc
+        clean = tz_tok.replace(":", "")
+        sign = 1 if clean[0] == "+" else -1
+        hrs = int(clean[1:3])
+        mins = int(clean[3:5])
+        return dt.timezone(dt.timedelta(minutes=sign * (hrs * 60 + mins)))
+
+    def parse_to_utc(self, raw_str: str) -> Tuple[dt.datetime, bool]:
+        """Parse mixed-format local timestamp string into aware UTC datetime and offset-shift flag."""
+        key = raw_str.strip()
+        cached = self._cache.get(key)
+        if cached is not None:
+            return cached
+
+        m = _ISO_OFFSET_RE.match(key)
+        if not m:
+            raise ValueError(f"Unrecognized timestamp format: {raw_str!r}")
+
+        y = int(m.group("y"))
+        mo = int(m.group("m"))
+        d = int(m.group("d"))
+        h = int(m.group("H"))
+        mi = int(m.group("M"))
+        s = int(m.group("S") or 0)
+        tz_tok = m.group("tz")
+        wall_dt = dt.datetime(y, mo, d, h, mi, s)
+
+        explicit_tz = self._parse_tz_token(tz_tok)
+        if explicit_tz is not None:
+            aware = wall_dt.replace(tzinfo=explicit_tz)
+            out_utc = aware.astimezone(dt.timezone.utc)
+            shifted = explicit_tz.utcoffset(wall_dt) != dt.timedelta(hours=-7)
         else:
-            text = text.replace(",", "")
-        try:
-            val = float(text)
-        except ValueError:
-            return None
-        if math.isnan(val) or math.isinf(val):
-            return None
-        return val
+            aware = wall_dt.replace(tzinfo=self.tz)
+            out_utc = aware.astimezone(dt.timezone.utc)
+            shifted = (aware.utcoffset() or dt.timedelta(hours=-7)) != dt.timedelta(hours=-7)
+
+        res = (out_utc, shifted)
+        self._cache[key] = res
+        return res
 
     @staticmethod
-    def parse_int(raw: Any, default: int = 0) -> int:
-        val = FieldNormalizer.parse_float(raw)
+    def utc_to_hour_index(ts_utc: dt.datetime) -> int:
+        """Convert aware UTC timestamp to 0-based hourly archive index since 2025-01-01 00:00Z."""
+        delta_sec = int((ts_utc - HISTORICAL_START_UTC).total_seconds())
+        return delta_sec // 3600
+
+    @staticmethod
+    def wall_clock_mst_hour_index(local_key: str) -> int:
+        """Compute baseline MST (-07:00) wall-clock hour index prior to timezone offset alignment."""
+        wall_dt = dt.datetime.strptime(local_key, "%Y-%m-%d %H:%M:%S")
+        return int((wall_dt.replace(tzinfo=dt.timezone.utc) - HISTORICAL_START_UTC).total_seconds()) // 3600 + 7
+
+    @staticmethod
+    def format_utc_iso(ts_utc: dt.datetime) -> str:
+        """Format aware UTC datetime as compact canonical ISO-8601 string."""
+        return ts_utc.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    @staticmethod
+    def strip_local_key(raw_str: str) -> str:
+        """Normalize separator characters on a local clock wall-time token."""
+        txt = raw_str.strip().replace("/", "-").replace("T", " ")
+        if len(txt) >= 19:
+            return txt[:19]
+        return txt
+
+
+class ExportBatchRanker:
+    """Parses export batch labels (EXP-YYYYQ#-R#) into strictly sortable precedence tuples."""
+
+    @staticmethod
+    def parse(batch_label: str) -> Tuple[int, int, int]:
+        m = _BATCH_ORDER_RE.match((batch_label or "").strip())
+        if not m:
+            return (0, 0, 0)
+        yr = int(m.group(1))
+        qtr = int(m.group(2))
+        rev = int(m.group(3) or 0)
+        return (yr, qtr, rev)
+
+
+class SafeNumericParser:
+    """Strict numeric parsing and unit normalization helpers for operational telemetry."""
+
+    @staticmethod
+    def parse_float(val: Any, allow_blank: bool = False) -> Optional[float]:
         if val is None:
-            return default
-        return int(round(val))
+            if allow_blank:
+                return None
+            raise ValueError("Missing numeric field")
+        txt = str(val).strip()
+        if txt == "" or txt.upper() in ("NA", "NULL", "NONE", "NAN"):
+            if allow_blank:
+                return None
+            raise ValueError(f"Blank numeric field: {val!r}")
+        num = float(txt)
+        if not math.isfinite(num):
+            raise ValueError(f"Non-finite numeric value: {val!r}")
+        return num
 
     @staticmethod
-    def to_mwh(value: float, unit_raw: str) -> float:
-        unit = (unit_raw or "MWH").strip().upper()
-        factor = UNIT_ENERGY_TO_MWH.get(unit)
-        if factor is None:
-            raise ValueError(f"Unsupported energy unit token: {unit_raw!r}")
-        return value * factor
+    def parse_int(val: Any) -> int:
+        txt = str(val).strip()
+        if not txt:
+            raise ValueError("Blank integer field")
+        return int(float(txt))
 
     @staticmethod
-    def to_mw(value: float, unit_raw: str) -> float:
-        unit = (unit_raw or "MW").strip().upper()
-        factor = UNIT_POWER_TO_MW.get(unit)
-        if factor is None:
-            raise ValueError(f"Unsupported power unit token: {unit_raw!r}")
-        return value * factor
+    def normalize_power_mw(raw_val: float, unit_token: str) -> Tuple[float, bool]:
+        """Convert kW/W/MW telemetry readings to canonical MW."""
+        u = (unit_token or "MW").strip().upper()
+        if u == "MW":
+            return raw_val, False
+        if u == "KW":
+            return raw_val / 1000.0, True
+        if u == "W":
+            return raw_val / 1_000_000.0, True
+        raise ValueError(f"Unsupported power unit: {unit_token!r}")
 
 
-# =============================================================================
-# 4. BI-TEMPORAL WATERMARK DEDUPLICATION & STAGING GUARD ENGINE
-# =============================================================================
+class QuarantineAuditLedger:
+    """Tracks quarantined dry runs, malformed inputs, and superseded duplicate transmissions."""
 
-class SettlementWatermarkDeduplicator:
-    """Resolves nightly Elhub SFTP replay batches against regulatory revision overrides.
+    def __init__(self) -> None:
+        self._entries: List[QuarantineEntry] = []
+        self._counts: Dict[Tuple[str, str], int] = collections.Counter()
 
-    Elhub settlement extracts arrive nightly with monotonically increasing batch_epoch
-    stamps. Base-pull retries carry revision_code='R0' across repeated nightly transfers
-    while formal market amendments increment revision_code ('R1', 'R2'). Deduplication
-    consolidates repeated base transfers first and then promotes the highest revision
-    for each physical settlement slot.
-    """
-
-    def __init__(self, audit_log: List[IngestionAuditEvent]) -> None:
-        self._audit_log = audit_log
-
-    @staticmethod
-    def _slot_dedup_key(
-        district: str,
-        entity_id: str,
-        period_key: str,
-        rev_code: str,
-        batch_epoch: int,
-    ) -> Tuple[str, str, str, str, int]:
-        """Build the composite bi-temporal staging watermark key for slot consolidation."""
-        epoch_token = 0 if rev_code == "R0" else batch_epoch
-        return (district, entity_id, period_key, rev_code, epoch_token)
-
-    def deduplicate_feeder_daily(
-        self, records: Sequence[RawFeederDailyRecord]
-    ) -> Tuple[List[RawFeederDailyRecord], int]:
-        """Consolidate feeder-day telemetry by watermark key and revision precedence."""
-        by_wm: Dict[Tuple[str, str, str, str, int], RawFeederDailyRecord] = {}
-        collapsed = 0
-        for rec in records:
-            pkey = rec.obs_date.isoformat()
-            wm_key = self._slot_dedup_key(
-                rec.district, rec.feeder_id, pkey, rec.revision_code, rec.batch_epoch
-            )
-            prev = by_wm.get(wm_key)
-            if prev is None:
-                by_wm[wm_key] = rec
-            else:
-                collapsed += 1
-                if rec.batch_epoch >= prev.batch_epoch:
-                    by_wm[wm_key] = rec
-
-        # Promote highest revision code per (district, feeder_id, obs_date) when R1/R2 supersedes R0
-        grouped: Dict[Tuple[str, str, str], List[RawFeederDailyRecord]] = defaultdict(list)
-        for rec in by_wm.values():
-            grouped[(rec.district, rec.feeder_id, rec.obs_date.isoformat())].append(rec)
-
-        resolved: List[RawFeederDailyRecord] = []
-        for slot_key in sorted(grouped.keys()):
-            cands = grouped[slot_key]
-            max_prec = max(REVISION_PRECEDENCE.get(c.revision_code, 0) for c in cands)
-            top = [c for c in cands if REVISION_PRECEDENCE.get(c.revision_code, 0) == max_prec]
-            if max_prec > 0 and len(top) > 1:
-                top.sort(key=lambda c: c.batch_epoch)
-                resolved.append(top[-1])
-                collapsed += len(cands) - 1
-            else:
-                collapsed += len(cands) - len(top)
-                resolved.extend(top)
-
-        if collapsed > 0:
-            self._audit_log.append(
-                IngestionAuditEvent(
-                    stage="watermark_dedup",
-                    stream="feeder_daily",
-                    severity="INFO",
-                    code="DEDUP_CONSOLIDATED",
-                    detail=f"Collapsed {collapsed} replay/superseded feeder-day records.",
-                    record_count=collapsed,
-                )
-            )
-        return resolved, collapsed
-
-    def deduplicate_meter_monthly(
-        self, records: Sequence[RawMeterMonthlyRecord]
-    ) -> Tuple[List[RawMeterMonthlyRecord], int]:
-        """Consolidate monthly C&I revenue-meter reconciliation rows."""
-        by_wm: Dict[Tuple[str, str, str, str, int], RawMeterMonthlyRecord] = {}
-        collapsed = 0
-        for rec in records:
-            wm_key = self._slot_dedup_key(
-                rec.district, rec.meter_id, rec.year_month, rec.revision_code, rec.batch_epoch
-            )
-            prev = by_wm.get(wm_key)
-            if prev is None:
-                by_wm[wm_key] = rec
-            else:
-                collapsed += 1
-                if rec.batch_epoch >= prev.batch_epoch:
-                    by_wm[wm_key] = rec
-
-        grouped: Dict[Tuple[str, str, str], List[RawMeterMonthlyRecord]] = defaultdict(list)
-        for rec in by_wm.values():
-            grouped[(rec.district, rec.meter_id, rec.year_month)].append(rec)
-
-        resolved: List[RawMeterMonthlyRecord] = []
-        for slot_key in sorted(grouped.keys()):
-            cands = grouped[slot_key]
-            max_prec = max(REVISION_PRECEDENCE.get(c.revision_code, 0) for c in cands)
-            top = [c for c in cands if REVISION_PRECEDENCE.get(c.revision_code, 0) == max_prec]
-            if max_prec > 0 and len(top) > 1:
-                top.sort(key=lambda c: c.batch_epoch)
-                resolved.append(top[-1])
-                collapsed += len(cands) - 1
-            else:
-                collapsed += len(cands) - len(top)
-                resolved.extend(top)
-
-        if collapsed > 0:
-            self._audit_log.append(
-                IngestionAuditEvent(
-                    stage="watermark_dedup",
-                    stream="meter_monthly",
-                    severity="INFO",
-                    code="DEDUP_CONSOLIDATED",
-                    detail=f"Collapsed {collapsed} replay/superseded meter-month records.",
-                    record_count=collapsed,
-                )
-            )
-        return resolved, collapsed
-
-    def deduplicate_hourly_imbalance(
-        self, records: Sequence[RawHourlyImbalanceRecord]
-    ) -> Tuple[List[RawHourlyImbalanceRecord], int]:
-        """Consolidate hourly imbalance settlement ledger entries."""
-        by_wm: Dict[Tuple[str, str, str, str, int], RawHourlyImbalanceRecord] = {}
-        collapsed = 0
-        for rec in records:
-            pkey = rec.hour_utc.strftime("%Y-%m-%dT%H:%M")
-            wm_key = self._slot_dedup_key(
-                rec.district, "BUS_NET", pkey, rec.revision_code, rec.batch_epoch
-            )
-            prev = by_wm.get(wm_key)
-            if prev is None:
-                by_wm[wm_key] = rec
-            else:
-                collapsed += 1
-                if rec.batch_epoch >= prev.batch_epoch:
-                    by_wm[wm_key] = rec
-
-        grouped: Dict[Tuple[str, str], List[RawHourlyImbalanceRecord]] = defaultdict(list)
-        for rec in by_wm.values():
-            grouped[(rec.district, rec.hour_utc.strftime("%Y-%m-%dT%H:%M"))].append(rec)
-
-        resolved: List[RawHourlyImbalanceRecord] = []
-        for slot_key in sorted(grouped.keys()):
-            cands = grouped[slot_key]
-            max_prec = max(REVISION_PRECEDENCE.get(c.revision_code, 0) for c in cands)
-            top = [c for c in cands if REVISION_PRECEDENCE.get(c.revision_code, 0) == max_prec]
-            if max_prec > 0 and len(top) > 1:
-                top.sort(key=lambda c: c.batch_epoch)
-                resolved.append(top[-1])
-                collapsed += len(cands) - 1
-            else:
-                collapsed += len(cands) - len(top)
-                resolved.extend(top)
-
-        if collapsed > 0:
-            self._audit_log.append(
-                IngestionAuditEvent(
-                    stage="watermark_dedup",
-                    stream="hourly_imbalance",
-                    severity="INFO",
-                    code="DEDUP_CONSOLIDATED",
-                    detail=f"Collapsed {collapsed} replay/superseded hourly imbalance records.",
-                    record_count=collapsed,
-                )
-            )
-        return resolved, collapsed
-
-
-# =============================================================================
-# 5. DOWNSTREAM CONFORMATION STAGES (CARDINALITY, DISPATCH ALIGNMENT, POLARITY)
-# =============================================================================
-
-class MonthlyCardinalityGate:
-    """Guards downstream billing views against uncollapsed meter-month overflow batches.
-
-    Each district operates a fixed active roster of transformer-rated C&I meters.
-    If a staged (district, year_month) slice exceeds its registered active meter count,
-    the slice is quarantined from the staging view to prevent corrupted billing rollups.
-    """
-
-    def __init__(
+    def record(
         self,
-        roster_counts: Dict[str, int],
-        audit_log: List[IngestionAuditEvent],
+        stream_name: str,
+        row_num: int,
+        reason_code: str,
+        raw_key: str,
+        status_token: str,
+        gateway_seq: int = -1,
+        export_batch: str = "",
     ) -> None:
-        self._roster_counts = roster_counts
-        self._audit_log = audit_log
-
-    def apply(
-        self, records: Sequence[RawMeterMonthlyRecord]
-    ) -> Tuple[List[RawMeterMonthlyRecord], int]:
-        by_batch: Dict[Tuple[str, str], List[RawMeterMonthlyRecord]] = defaultdict(list)
-        for rec in records:
-            by_batch[(rec.district, rec.year_month)].append(rec)
-
-        passed: List[RawMeterMonthlyRecord] = []
-        quarantined = 0
-        for (district, ym), rows in sorted(by_batch.items()):
-            limit = self._roster_counts.get(district, EXPECTED_METERS_PER_DISTRICT)
-            if len(rows) > limit:
-                quarantined += len(rows)
-                self._audit_log.append(
-                    IngestionAuditEvent(
-                        stage="cardinality_gate",
-                        stream="meter_monthly",
-                        severity="WARN",
-                        code="BATCH_OVERFLOW_QUARANTINE",
-                        detail=(
-                            f"Quarantined ({district}, {ym}): observed {len(rows)} rows "
-                            f"exceeding active meter roster limit {limit}."
-                        ),
-                        record_count=len(rows),
-                    )
-                )
-                continue
-            passed.extend(rows)
-        return passed, quarantined
-
-
-class FeederDispatchAligner:
-    """Aggregates feeder-level telemetry to district-day grain and aligns maritime dispatch logs.
-
-    Downstream settlement systems expect one conformed row per active feeder per day.
-    Duplicate feeder-day records propagate directly into district totals and fan out
-    against daily maritime berth tonnage during left-outer alignment.
-    """
-
-    def __init__(self, audit_log: List[IngestionAuditEvent]) -> None:
-        self._audit_log = audit_log
-
-    def align_district_daily(
-        self,
-        feeder_rows: Sequence[RawFeederDailyRecord],
-        maritime_rows: Sequence[RawMaritimeDispatchRecord],
-    ) -> Tuple[List[StagedDistrictDailyRecord], int]:
-        # Build maritime lookup by (district, obs_date)
-        maritime_map: Dict[Tuple[str, dt.date], float] = {}
-        maritime_counts: Counter = Counter()
-        for mrec in maritime_rows:
-            key = (mrec.district, mrec.obs_date)
-            maritime_map[key] = mrec.berth_tonnes
-            maritime_counts[key] += 1
-
-        # Group feeder records by (district, obs_date)
-        by_day: Dict[Tuple[str, dt.date], List[RawFeederDailyRecord]] = defaultdict(list)
-        for frec in feeder_rows:
-            by_day[(frec.district, frec.obs_date)].append(frec)
-
-        staged: List[StagedDistrictDailyRecord] = []
-        fanout_events = 0
-        for (district, obs_date) in sorted(by_day.keys()):
-            frows = by_day[(district, obs_date)]
-            load_sum = sum(r.load_mwh for r in frows)
-            loss_sum = sum(r.loss_mwh for r in frows)
-            n_feeders = len(frows)
-            # If duplicate feeder-day records enter this stage, excess entries scale joined berth tonnage
-            tonnes_base = maritime_map.get((district, obs_date), 0.0)
-            if n_feeders > EXPECTED_FEEDERS_PER_DISTRICT:
-                fanout_ratio = n_feeders / float(EXPECTED_FEEDERS_PER_DISTRICT)
-                tonnes_eff = tonnes_base * fanout_ratio
-                fanout_events += n_feeders - EXPECTED_FEEDERS_PER_DISTRICT
-            else:
-                tonnes_eff = tonnes_base
-
-            iso_yr, iso_wk, _ = obs_date.isocalendar()
-            loss_pct = (100.0 * loss_sum / load_sum) if load_sum > 1e-9 else 0.0
-            staged.append(
-                StagedDistrictDailyRecord(
-                    district=district,
-                    obs_date=obs_date,
-                    iso_year=iso_yr,
-                    iso_week=iso_wk,
-                    weekday_idx=obs_date.weekday(),
-                    feeder_count=n_feeders,
-                    total_load_mwh=round(load_sum, 4),
-                    total_loss_mwh=round(loss_sum, 4),
-                    maritime_tonnes=round(tonnes_eff, 4),
-                    loss_pct=round(loss_pct, 4),
-                )
+        self._counts[(stream_name, reason_code)] += 1
+        self._entries.append(
+            QuarantineEntry(
+                stream_name=stream_name,
+                row_num=row_num,
+                reason_code=reason_code,
+                raw_key=raw_key,
+                status_token=status_token,
+                gateway_seq=gateway_seq,
+                export_batch=export_batch,
             )
-
-        if fanout_events > 0:
-            self._audit_log.append(
-                IngestionAuditEvent(
-                    stage="dispatch_aligner",
-                    stream="feeder_daily",
-                    severity="WARN",
-                    code="FEEDER_FANOUT_DETECTED",
-                    detail=f"Observed {fanout_events} excess feeder-day slots during daily alignment.",
-                    record_count=fanout_events,
-                )
-            )
-        return staged, fanout_events
-
-
-class ImbalancePolarityFilter:
-    """Detects and neutralizes conflicting same-slot base polarity faults in hourly imbalance feeds.
-
-    Valid negative imbalance values represent net regional export (generation exceeding schedule).
-    However, when multiple uncollapsed base-revision ('R0') records survive into the same
-    (district, hour_utc) slot, conflicting epoch signatures on negative readings trigger the
-    legacy SCADA polarity protection clamp (setting affected negative slots to 0.0 MW).
-    """
-
-    def __init__(self, audit_log: List[IngestionAuditEvent]) -> None:
-        self._audit_log = audit_log
-
-    def apply(
-        self, records: Sequence[RawHourlyImbalanceRecord]
-    ) -> Tuple[List[RawHourlyImbalanceRecord], int]:
-        slot_counts: Counter = Counter(
-            (r.district, r.hour_utc.strftime("%Y-%m-%dT%H:%M")) for r in records
         )
-        cleaned: List[RawHourlyImbalanceRecord] = []
-        clamped = 0
-        for rec in records:
-            skey = (rec.district, rec.hour_utc.strftime("%Y-%m-%dT%H:%M"))
-            if slot_counts[skey] > 1 and rec.revision_code == "R0" and rec.imbalance_mw < 0.0:
-                clamped += 1
-                cleaned.append(
-                    dataclasses.replace(rec, imbalance_mw=0.0)
-                )
-            else:
-                cleaned.append(rec)
 
-        if clamped > 0:
-            self._audit_log.append(
-                IngestionAuditEvent(
-                    stage="polarity_filter",
-                    stream="hourly_imbalance",
-                    severity="WARN",
-                    code="POLARITY_CONFLICT_CLAMPED",
-                    detail=f"Clamped {clamped} negative imbalance entries on multi-epoch R0 slots.",
-                    record_count=clamped,
-                )
-            )
-        return cleaned, clamped
-
-
-# =============================================================================
-# 6. STREAM READERS (CSV & JSON INGESTION ADAPTERS)
-# =============================================================================
-
-class SettlementStreamReader:
-    """Reads raw operational CSV/JSON files and validates core column contracts."""
-
-    def __init__(self, input_dir: pathlib.Path, audit_log: List[IngestionAuditEvent]) -> None:
-        self._input_dir = input_dir
-        self._audit_log = audit_log
-
-    def _open_csv_rows(self, filename: str) -> Iterable[Dict[str, str]]:
-        path = self._input_dir / filename
-        if not path.is_file():
-            raise FileNotFoundError(f"Required operational extract missing: {path}")
-        with path.open("r", encoding="utf-8-sig", newline="") as fh:
-            reader = csv.DictReader(fh)
-            for row in reader:
-                yield row
-
-    def read_zone_registry(self) -> Dict[str, Any]:
-        path = self._input_dir / INPUT_FILE_CATALOG["zone_registry"]
-        if not path.is_file():
-            return {"districts": {d: {"active_meters": EXPECTED_METERS_PER_DISTRICT} for d in ACTIVE_DISTRICTS}}
-        with path.open("r", encoding="utf-8") as fh:
-            return json.load(fh)
-
-    def read_feeder_daily(self) -> Tuple[List[RawFeederDailyRecord], StageSummaryMetrics]:
-        stats_m = StageSummaryMetrics(stream_name="feeder_daily")
-        out: List[RawFeederDailyRecord] = []
-        for row in self._open_csv_rows(INPUT_FILE_CATALOG["feeder_daily"]):
-            stats_m.raw_rows_read += 1
-            status = (row.get("record_status") or "VALID").strip().upper()
-            if status in EXCLUDED_RECORD_STATUSES:
-                stats_m.excluded_status_rows += 1
-                continue
-            district = FieldNormalizer.canonical_district(row.get("district", ""))
-            obs_date = NordicDateAndTimestampParser.parse_date(row.get("obs_date", ""))
-            load_raw = FieldNormalizer.parse_float(row.get("active_load_val"))
-            loss_raw = FieldNormalizer.parse_float(row.get("technical_loss_val"))
-            unit = (row.get("energy_unit") or "MWh").strip()
-            feeder_id = (row.get("feeder_id") or "").strip()
-            if not district or obs_date is None or load_raw is None or loss_raw is None or not feeder_id:
-                stats_m.parse_error_rows += 1
-                continue
-            try:
-                load_mwh = FieldNormalizer.to_mwh(load_raw, unit)
-                loss_mwh = FieldNormalizer.to_mwh(loss_raw, unit)
-            except ValueError:
-                stats_m.parse_error_rows += 1
-                continue
-            rev = FieldNormalizer.canonical_revision(row.get("revision_code", "R0"))
-            epoch = FieldNormalizer.parse_int(row.get("batch_epoch"), default=1)
-            pull = (row.get("pull_timestamp") or "").strip()
-            out.append(
-                RawFeederDailyRecord(
-                    district=district,
-                    feeder_id=feeder_id,
-                    obs_date=obs_date,
-                    load_mwh=load_mwh,
-                    loss_mwh=loss_mwh,
-                    revision_code=rev,
-                    batch_epoch=epoch,
-                    record_status=status,
-                    source_unit=unit,
-                    pull_stamp=pull,
-                )
-            )
-        return out, stats_m
-
-    def read_maritime_dispatch(self, filename_key: str = "maritime_log") -> Tuple[List[RawMaritimeDispatchRecord], StageSummaryMetrics]:
-        stats_m = StageSummaryMetrics(stream_name=filename_key)
-        out: List[RawMaritimeDispatchRecord] = []
-        seen: Dict[Tuple[str, dt.date], RawMaritimeDispatchRecord] = {}
-        for row in self._open_csv_rows(INPUT_FILE_CATALOG[filename_key]):
-            stats_m.raw_rows_read += 1
-            status = (row.get("record_status") or "VALID").strip().upper()
-            if status in EXCLUDED_RECORD_STATUSES:
-                stats_m.excluded_status_rows += 1
-                continue
-            district = FieldNormalizer.canonical_district(row.get("district", ""))
-            obs_date = NordicDateAndTimestampParser.parse_date(row.get("dispatch_date", ""))
-            tonnes = FieldNormalizer.parse_float(row.get("berth_tonnes"))
-            if not district or obs_date is None or tonnes is None:
-                stats_m.parse_error_rows += 1
-                continue
-            rev = FieldNormalizer.canonical_revision(row.get("revision_code", "R0"))
-            epoch = FieldNormalizer.parse_int(row.get("batch_epoch"), default=1)
-            tier = (row.get("contract_tier") or "STANDARD").strip().upper()
-            rec = RawMaritimeDispatchRecord(
-                district=district,
-                obs_date=obs_date,
-                berth_tonnes=tonnes,
-                contract_tier=tier,
-                revision_code=rev,
-                batch_epoch=epoch,
-                record_status=status,
-            )
-            key = (district, obs_date)
-            prev = seen.get(key)
-            if prev is None:
-                seen[key] = rec
-            else:
-                stats_m.dedup_collapsed_rows += 1
-                p_prev = (REVISION_PRECEDENCE.get(prev.revision_code, 0), prev.batch_epoch)
-                p_new = (REVISION_PRECEDENCE.get(rec.revision_code, 0), rec.batch_epoch)
-                if p_new >= p_prev:
-                    seen[key] = rec
-        out = [seen[k] for k in sorted(seen.keys())]
-        return out, stats_m
-
-    def read_meter_monthly(self) -> Tuple[List[RawMeterMonthlyRecord], StageSummaryMetrics]:
-        stats_m = StageSummaryMetrics(stream_name="meter_monthly")
-        out: List[RawMeterMonthlyRecord] = []
-        for row in self._open_csv_rows(INPUT_FILE_CATALOG["meter_monthly"]):
-            stats_m.raw_rows_read += 1
-            status = (row.get("record_status") or "VALID").strip().upper()
-            if status in EXCLUDED_RECORD_STATUSES:
-                stats_m.excluded_status_rows += 1
-                continue
-            district = FieldNormalizer.canonical_district(row.get("district", ""))
-            meter_id = (row.get("meter_id") or "").strip()
-            h_class = (row.get("harmonic_class") or "").strip().upper()
-            ym = NordicDateAndTimestampParser.parse_year_month(row.get("billing_period", ""))
-            billed = FieldNormalizer.parse_float(row.get("billed_energy_val"))
-            subbus = FieldNormalizer.parse_float(row.get("subbus_alloc_val"))
-            unit = (row.get("energy_unit") or "MWh").strip()
-            if (
-                not district
-                or not meter_id
-                or h_class not in VALID_HARMONIC_CLASSES
-                or ym in (None, "NONE")
-                or billed is None
-                or subbus is None
-            ):
-                stats_m.parse_error_rows += 1
-                continue
-            try:
-                billed_mwh = FieldNormalizer.to_mwh(billed, unit)
-                subbus_mwh = FieldNormalizer.to_mwh(subbus, unit)
-            except ValueError:
-                stats_m.parse_error_rows += 1
-                continue
-            rev = FieldNormalizer.canonical_revision(row.get("revision_code", "R0"))
-            epoch = FieldNormalizer.parse_int(row.get("batch_epoch"), default=1)
-            out.append(
-                RawMeterMonthlyRecord(
-                    district=district,
-                    meter_id=meter_id,
-                    harmonic_class=h_class,
-                    year_month=ym,
-                    billed_mwh=billed_mwh,
-                    subbus_alloc_mwh=subbus_mwh,
-                    discrepancy_mwh=subbus_mwh - billed_mwh,
-                    revision_code=rev,
-                    batch_epoch=epoch,
-                    record_status=status,
-                    source_unit=unit,
-                )
-            )
-        return out, stats_m
-
-    def read_calibration_register(self) -> Tuple[List[CalibrationVisitRecord], StageSummaryMetrics]:
-        stats_m = StageSummaryMetrics(stream_name="cal_register")
-        out: List[CalibrationVisitRecord] = []
-        for row in self._open_csv_rows(INPUT_FILE_CATALOG["cal_register"]):
-            stats_m.raw_rows_read += 1
-            status = (row.get("visit_status") or "COMPLETED").strip().upper()
-            if status in EXCLUDED_RECORD_STATUSES or status == "CANCELLED":
-                stats_m.excluded_status_rows += 1
-                continue
-            district = FieldNormalizer.canonical_district(row.get("district", ""))
-            meter_id = (row.get("meter_id") or "").strip()
-            cal_date = NordicDateAndTimestampParser.parse_date(row.get("calibration_date", ""))
-            as_left = FieldNormalizer.parse_float(row.get("as_left_error_pct"))
-            if not district or not meter_id or cal_date is None or as_left is None:
-                stats_m.parse_error_rows += 1
-                continue
-            out.append(
-                CalibrationVisitRecord(
-                    district=district,
-                    meter_id=meter_id,
-                    calibration_date=cal_date,
-                    year_month=f"{cal_date.year:04d}-{cal_date.month:02d}",
-                    as_left_error_pct=as_left,
-                    technician_name=(row.get("technician_name") or "").strip(),
-                    seal_code=(row.get("seal_code") or "").strip(),
-                    visit_type=(row.get("visit_type") or "PERIODIC_CT_VT").strip(),
-                )
-            )
-        out.sort(key=lambda r: (r.district, r.meter_id, r.calibration_date))
-        return out, stats_m
-
-    def read_calibration_schedule_2028(self) -> Tuple[List[MeterScheduleEntry], StageSummaryMetrics]:
-        stats_m = StageSummaryMetrics(stream_name="cal_sched_2028")
-        out: List[MeterScheduleEntry] = []
-        for row in self._open_csv_rows(INPUT_FILE_CATALOG["cal_sched_2028"]):
-            stats_m.raw_rows_read += 1
-            district = FieldNormalizer.canonical_district(row.get("district", ""))
-            meter_id = (row.get("meter_id") or "").strip()
-            h_class = (row.get("harmonic_class") or "").strip().upper()
-            prior_dt = NordicDateAndTimestampParser.parse_date(row.get("last_pre2023_cal_date", ""))
-            sched_ym = NordicDateAndTimestampParser.parse_year_month(row.get("scheduled_2028_ym", "NONE"))
-            active_flag = (row.get("active_2028") or "Y").strip().upper() in ("Y", "YES", "TRUE", "1")
-            if not district or not meter_id or h_class not in VALID_HARMONIC_CLASSES or prior_dt is None or sched_ym is None:
-                stats_m.parse_error_rows += 1
-                continue
-            if not active_flag:
-                stats_m.excluded_status_rows += 1
-                continue
-            out.append(
-                MeterScheduleEntry(
-                    district=district,
-                    meter_id=meter_id,
-                    harmonic_class=h_class,
-                    prior_cal_date=prior_dt,
-                    scheduled_2028_ym=sched_ym,
-                    substation_bus=(row.get("substation_bus") or "").strip(),
-                    active_2028=True,
-                )
-            )
-        out.sort(key=lambda r: (r.district, r.meter_id))
-        return out, stats_m
-
-    def read_hourly_imbalance(self) -> Tuple[List[RawHourlyImbalanceRecord], StageSummaryMetrics]:
-        stats_m = StageSummaryMetrics(stream_name="hourly_imbalance")
-        out: List[RawHourlyImbalanceRecord] = []
-        for row in self._open_csv_rows(INPUT_FILE_CATALOG["hourly_imbal"]):
-            stats_m.raw_rows_read += 1
-            status = (row.get("record_status") or "VALID").strip().upper()
-            if status in EXCLUDED_RECORD_STATUSES:
-                stats_m.excluded_status_rows += 1
-                continue
-            district = FieldNormalizer.canonical_district(row.get("district", ""))
-            ts = NordicDateAndTimestampParser.parse_timestamp(row.get("interval_start_utc", ""))
-            val = FieldNormalizer.parse_float(row.get("net_imbalance_val"))
-            unit = (row.get("power_unit") or "MW").strip()
-            if not district or ts is None or val is None:
-                stats_m.parse_error_rows += 1
-                continue
-            try:
-                mw = FieldNormalizer.to_mw(val, unit)
-            except ValueError:
-                stats_m.parse_error_rows += 1
-                continue
-            rev = FieldNormalizer.canonical_revision(row.get("revision_code", "R0"))
-            epoch = FieldNormalizer.parse_int(row.get("batch_epoch"), default=1)
-            out.append(
-                RawHourlyImbalanceRecord(
-                    district=district,
-                    hour_utc=ts,
-                    imbalance_mw=mw,
-                    revision_code=rev,
-                    batch_epoch=epoch,
-                    record_status=status,
-                    source_unit=unit,
-                )
-            )
-        return out, stats_m
-
-    def read_pq_5min(self) -> Tuple[List[PQFiveMinRecord], StageSummaryMetrics]:
-        stats_m = StageSummaryMetrics(stream_name="pq_5min")
-        out: List[PQFiveMinRecord] = []
-        for row in self._open_csv_rows(INPUT_FILE_CATALOG["pq_5min"]):
-            stats_m.raw_rows_read += 1
-            status = (row.get("scada_status") or "OK").strip().upper()
-            if status in EXCLUDED_RECORD_STATUSES or status == "SENSOR_FAULT":
-                stats_m.excluded_status_rows += 1
-                continue
-            district = FieldNormalizer.canonical_district(row.get("district", ""))
-            cid = (row.get("campaign_id") or "").strip()
-            ts = NordicDateAndTimestampParser.parse_timestamp(row.get("sample_ts_utc", ""))
-            mw_raw = FieldNormalizer.parse_float(row.get("feeder_active_mw"))
-            kv_raw = FieldNormalizer.parse_float(row.get("bus_voltage_kv"))
-            slot_idx = FieldNormalizer.parse_int(row.get("slot_idx_in_day"), default=-1)
-            if not district or not cid or ts is None or mw_raw is None or kv_raw is None or slot_idx < 0:
-                stats_m.parse_error_rows += 1
-                continue
-            out.append(
-                PQFiveMinRecord(
-                    district=district,
-                    campaign_id=cid,
-                    sample_ts=ts,
-                    slot_idx_in_day=slot_idx,
-                    feeder_active_mw=mw_raw,
-                    bus_voltage_kv=kv_raw,
-                )
-            )
-        out.sort(key=lambda r: (r.district, r.campaign_id, r.slot_idx_in_day))
-        return out, stats_m
-
-
-# =============================================================================
-# 7. OPERATIONAL STAGING DIAGNOSTICS & HEALTH SUMMARIES (NON-DECISIONAL)
-# =============================================================================
-
-class OperationalHealthSummarizer:
-    """Computes operational ingestion summaries and historical descriptive staging checks.
-
-    Produces routine operational telemetry diagnostics (row counts, date spans,
-    completeness ratios, historical yearly totals, and calibration inspection counts).
-    Does not project forward settlement exposures or evaluate statutory reserve ceilings.
-    """
-
-    @staticmethod
-    def summarize_feeder_history(rows: Sequence[StagedDistrictDailyRecord]) -> Dict[str, Any]:
-        by_dist_yr: Dict[Tuple[str, int], List[StagedDistrictDailyRecord]] = defaultdict(list)
-        for r in rows:
-            by_dist_yr[(r.district, r.obs_date.year)].append(r)
-        summary: Dict[str, Any] = {}
-        for d in ACTIVE_DISTRICTS:
-            yr_map: Dict[str, Any] = {}
-            for yr in sorted({k[1] for k in by_dist_yr if k[0] == d}):
-                subset = by_dist_yr[(d, yr)]
-                yr_map[str(yr)] = {
-                    "days": len(subset),
-                    "total_load_mwh": round(sum(x.total_load_mwh for x in subset), 2),
-                    "total_loss_mwh": round(sum(x.total_loss_mwh for x in subset), 2),
-                    "total_maritime_tonnes": round(sum(x.maritime_tonnes for x in subset), 2),
-                }
-            summary[d] = yr_map
-        return summary
-
-    @staticmethod
-    def summarize_meter_history(
-        rows: Sequence[RawMeterMonthlyRecord],
-        visits: Sequence[CalibrationVisitRecord],
-    ) -> Dict[str, Any]:
-        by_dist: Dict[str, List[RawMeterMonthlyRecord]] = defaultdict(list)
-        for r in rows:
-            by_dist[r.district].append(r)
-        visits_by_dist: Counter = Counter(v.district for v in visits)
-        out: Dict[str, Any] = {}
-        for d in ACTIVE_DISTRICTS:
-            sub = by_dist.get(d, [])
-            distinct_ym = sorted({r.year_month for r in sub})
-            distinct_meters = len({r.meter_id for r in sub})
-            out[d] = {
-                "staged_meter_months": len(sub),
-                "distinct_months": len(distinct_ym),
-                "distinct_meters": distinct_meters,
-                "calibration_visits_logged": visits_by_dist.get(d, 0),
-                "total_billed_mwh": round(sum(r.billed_mwh for r in sub), 2),
-                "total_net_discrepancy_mwh": round(sum(r.discrepancy_mwh for r in sub), 2),
-            }
+    def summary_by_stream(self) -> Dict[str, Dict[str, int]]:
+        out: Dict[str, Dict[str, int]] = {}
+        for (stream_name, reason), cnt in sorted(self._counts.items()):
+            out.setdefault(stream_name, {})[reason] = cnt
         return out
 
-    @staticmethod
-    def summarize_imbalance_history(
-        hourly_rows: Sequence[RawHourlyImbalanceRecord],
-        pq_rows: Sequence[PQFiveMinRecord],
-    ) -> Dict[str, Any]:
-        by_dist_h: Dict[str, List[float]] = defaultdict(list)
-        for r in hourly_rows:
-            by_dist_h[r.district].append(r.imbalance_mw)
-        by_dist_pq: Dict[str, Set[str]] = defaultdict(set)
-        pq_counts: Counter = Counter()
-        for r in pq_rows:
-            by_dist_pq[r.district].add(r.campaign_id)
-            pq_counts[r.district] += 1
-        out: Dict[str, Any] = {}
-        for d in ACTIVE_DISTRICTS:
-            vals = by_dist_h.get(d, [])
-            neg_count = sum(1 for v in vals if v < 0.0)
-            out[d] = {
-                "staged_hours": len(vals),
-                "negative_export_hours": neg_count,
-                "hourly_mean_mw": round(statistics.fmean(vals), 4) if vals else 0.0,
-                "hourly_sd_mw": round(statistics.stdev(vals), 4) if len(vals) > 1 else 0.0,
-                "pq_campaigns": len(by_dist_pq.get(d, set())),
-                "pq_5min_samples": pq_counts.get(d, 0),
-            }
-        return out
+    def total_entries(self) -> int:
+        return len(self._entries)
 
-
-# =============================================================================
-# 8. STAGING FILE WRITER & CHECKSUM ENGINE
-# =============================================================================
-
-class OperationalStagingExporter:
-    """Writes normalized staging CSV extracts and an operational staging health JSON."""
-
-    def __init__(self, output_dir: pathlib.Path) -> None:
-        self._output_dir = output_dir
-        self._output_dir.mkdir(parents=True, exist_ok=True)
-
-    @staticmethod
-    def _file_sha256(path: pathlib.Path) -> str:
-        h = hashlib.sha256()
-        with path.open("rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 16), b""):
-                h.update(chunk)
-        return h.hexdigest()
-
-    def write_district_daily(self, rows: Sequence[StagedDistrictDailyRecord]) -> Tuple[pathlib.Path, str]:
-        path = self._output_dir / "staged_district_daily_telemetry.csv"
-        cols = [
-            "district", "obs_date", "iso_year", "iso_week", "weekday_idx",
-            "feeder_count", "total_load_mwh", "total_loss_mwh", "maritime_tonnes", "loss_pct",
-        ]
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh)
-            w.writerow(cols)
-            for r in rows:
-                w.writerow([
-                    r.district, r.obs_date.isoformat(), r.iso_year, r.iso_week, r.weekday_idx,
-                    r.feeder_count, f"{r.total_load_mwh:.4f}", f"{r.total_loss_mwh:.4f}",
-                    f"{r.maritime_tonnes:.4f}", f"{r.loss_pct:.4f}",
-                ])
-        return path, self._file_sha256(path)
-
-    def write_maritime_2028(self, rows: Sequence[RawMaritimeDispatchRecord]) -> Tuple[pathlib.Path, str]:
-        path = self._output_dir / "staged_maritime_contracts_2028.csv"
-        cols = ["district", "dispatch_date", "iso_year", "iso_week", "weekday_idx", "berth_tonnes", "contract_tier"]
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh)
-            w.writerow(cols)
-            for r in rows:
-                iy, iw, _ = r.obs_date.isocalendar()
-                w.writerow([
-                    r.district, r.obs_date.isoformat(), iy, iw, r.obs_date.weekday(),
-                    f"{r.berth_tonnes:.4f}", r.contract_tier,
-                ])
-        return path, self._file_sha256(path)
-
-    def write_meter_monthly(self, rows: Sequence[RawMeterMonthlyRecord]) -> Tuple[pathlib.Path, str]:
-        path = self._output_dir / "staged_meter_monthly_reconciliation.csv"
-        cols = [
-            "district", "meter_id", "harmonic_class", "year_month",
-            "billed_mwh", "subbus_alloc_mwh", "discrepancy_mwh", "revision_code",
-        ]
-        ordered = sorted(rows, key=lambda r: (r.district, r.meter_id, r.year_month, r.batch_epoch))
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh)
-            w.writerow(cols)
-            for r in ordered:
-                w.writerow([
-                    r.district, r.meter_id, r.harmonic_class, r.year_month,
-                    f"{r.billed_mwh:.5f}", f"{r.subbus_alloc_mwh:.5f}",
-                    f"{r.discrepancy_mwh:.5f}", r.revision_code,
-                ])
-        return path, self._file_sha256(path)
-
-    def write_calibration_visits(self, rows: Sequence[CalibrationVisitRecord]) -> Tuple[pathlib.Path, str]:
-        path = self._output_dir / "staged_calibration_visits.csv"
-        cols = [
-            "district", "meter_id", "calibration_date", "year_month",
-            "as_left_error_pct", "technician_name", "seal_code", "visit_type",
-        ]
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh)
-            w.writerow(cols)
-            for r in rows:
-                w.writerow([
-                    r.district, r.meter_id, r.calibration_date.isoformat(), r.year_month,
-                    f"{r.as_left_error_pct:.4f}", r.technician_name, r.seal_code, r.visit_type,
-                ])
-        return path, self._file_sha256(path)
-
-    def write_calibration_schedule_2028(self, rows: Sequence[MeterScheduleEntry]) -> Tuple[pathlib.Path, str]:
-        path = self._output_dir / "staged_calibration_schedule_2028.csv"
-        cols = [
-            "district", "meter_id", "harmonic_class", "prior_cal_date",
-            "scheduled_2028_ym", "substation_bus",
-        ]
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh)
-            w.writerow(cols)
-            for r in rows:
-                w.writerow([
-                    r.district, r.meter_id, r.harmonic_class,
-                    r.prior_cal_date.isoformat(), r.scheduled_2028_ym, r.substation_bus,
-                ])
-        return path, self._file_sha256(path)
-
-    def write_hourly_imbalance(self, rows: Sequence[RawHourlyImbalanceRecord]) -> Tuple[pathlib.Path, str]:
-        path = self._output_dir / "staged_hourly_imbalance.csv"
-        cols = ["district", "hour_utc", "imbalance_mw", "revision_code"]
-        ordered = sorted(rows, key=lambda r: (r.district, r.hour_utc, r.batch_epoch))
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh)
-            w.writerow(cols)
-            for r in ordered:
-                w.writerow([
-                    r.district, r.hour_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    f"{r.imbalance_mw:.5f}", r.revision_code,
-                ])
-        return path, self._file_sha256(path)
-
-    def write_pq_5min(self, rows: Sequence[PQFiveMinRecord]) -> Tuple[pathlib.Path, str]:
-        path = self._output_dir / "staged_pq_5min_samples.csv"
-        cols = ["district", "campaign_id", "sample_ts_utc", "slot_idx_in_day", "feeder_active_mw", "bus_voltage_kv"]
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh)
-            w.writerow(cols)
-            for r in rows:
-                w.writerow([
-                    r.district, r.campaign_id, r.sample_ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    r.slot_idx_in_day, f"{r.feeder_active_mw:.4f}", f"{r.bus_voltage_kv:.3f}",
-                ])
-        return path, self._file_sha256(path)
-
-    def write_health_report(self, payload: Dict[str, Any]) -> pathlib.Path:
-        path = self._output_dir / "staging_pipeline_health.json"
-        with path.open("w", encoding="utf-8") as fh:
-            json.dump(payload, fh, indent=2, sort_keys=True)
-            fh.write("\\n")
+    def write_csv(self, output_dir: str) -> str:
+        os.makedirs(output_dir, exist_ok=True)
+        path = os.path.join(output_dir, "quarantine_audit_log.csv")
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["stream_name", "row_num", "reason_code", "raw_key", "status_token", "gateway_seq", "export_batch"])
+            for e in self._entries:
+                w.writerow([e.stream_name, e.row_num, e.reason_code, e.raw_key, e.status_token, e.gateway_seq, e.export_batch])
         return path
 
 
-# =============================================================================
-# 9. END-TO-END ORCHESTRATOR & CLI ENTRYPOINT
-# =============================================================================
+class SchemaRegistry:
+    """Declarative column validation registry for all four raw historical exports."""
 
-class NordfjordStagingOrchestrator:
-    """Executes all Elhub telemetry staging stages in order and emits audit telemetry."""
-
-    def __init__(self, input_dir: pathlib.Path, output_dir: pathlib.Path, logger: logging.Logger) -> None:
-        self._input_dir = input_dir
-        self._output_dir = output_dir
-        self._logger = logger
-        self._audit_log: List[IngestionAuditEvent] = []
-
-    def run(self) -> Dict[str, Any]:
-        self._logger.info(
-            "Starting %s Elhub Staging ETL v%s (input=%s, output=%s)",
-            OPERATOR_NAME, PIPELINE_VERSION, self._input_dir, self._output_dir,
-        )
-
-        reader = SettlementStreamReader(self._input_dir, self._audit_log)
-        dedup = SettlementWatermarkDeduplicator(self._audit_log)
-        exporter = OperationalStagingExporter(self._output_dir)
-
-        # Stage 0: Zone registry & active meter rosters
-        zone_reg = reader.read_zone_registry()
-        roster_counts = {
-            d: int(zone_reg.get("districts", {}).get(d, {}).get("active_meters", EXPECTED_METERS_PER_DISTRICT))
-            for d in ACTIVE_DISTRICTS
-        }
-
-        # Stage 1: Feeder daily telemetry & maritime dispatch conformation
-        raw_feeders, m_feeder = reader.read_feeder_daily()
-        dedup_feeders, n_col_f = dedup.deduplicate_feeder_daily(raw_feeders)
-        m_feeder.dedup_collapsed_rows = n_col_f
-
-        raw_maritime, m_maritime = reader.read_maritime_dispatch("maritime_log")
-        maritime_2028, m_mar28 = reader.read_maritime_dispatch("maritime_2028")
-
-        aligner = FeederDispatchAligner(self._audit_log)
-        staged_daily, n_fanout = aligner.align_district_daily(dedup_feeders, raw_maritime)
-        m_feeder.staged_rows_written = len(staged_daily)
-        _, m_feeder.checksum_sha256 = exporter.write_district_daily(staged_daily)
-        m_mar28.staged_rows_written = len(maritime_2028)
-        _, m_mar28.checksum_sha256 = exporter.write_maritime_2028(maritime_2028)
-
-        # Stage 2: Monthly C&I meter reconciliation & CT calibration logs
-        raw_meters, m_meter = reader.read_meter_monthly()
-        dedup_meters, n_col_m = dedup.deduplicate_meter_monthly(raw_meters)
-        m_meter.dedup_collapsed_rows = n_col_m
-
-        card_gate = MonthlyCardinalityGate(roster_counts, self._audit_log)
-        gated_meters, n_quar = card_gate.apply(dedup_meters)
-        m_meter.quarantined_rows = n_quar
-        m_meter.staged_rows_written = len(gated_meters)
-        _, m_meter.checksum_sha256 = exporter.write_meter_monthly(gated_meters)
-
-        cal_visits, m_cal = reader.read_calibration_register()
-        m_cal.staged_rows_written = len(cal_visits)
-        _, m_cal.checksum_sha256 = exporter.write_calibration_visits(cal_visits)
-
-        cal_sched, m_sched = reader.read_calibration_schedule_2028()
-        m_sched.staged_rows_written = len(cal_sched)
-        _, m_sched.checksum_sha256 = exporter.write_calibration_schedule_2028(cal_sched)
-
-        # Stage 3: Hourly imbalance ledger & 5-minute substation PQ captures
-        raw_imbal, m_imbal = reader.read_hourly_imbalance()
-        dedup_imbal, n_col_h = dedup.deduplicate_hourly_imbalance(raw_imbal)
-        m_imbal.dedup_collapsed_rows = n_col_h
-
-        pol_filter = ImbalancePolarityFilter(self._audit_log)
-        staged_imbal, n_clamped = pol_filter.apply(dedup_imbal)
-        m_imbal.polarity_clamped_rows = n_clamped
-        m_imbal.staged_rows_written = len(staged_imbal)
-        _, m_imbal.checksum_sha256 = exporter.write_hourly_imbalance(staged_imbal)
-
-        pq_rows, m_pq = reader.read_pq_5min()
-        m_pq.staged_rows_written = len(pq_rows)
-        _, m_pq.checksum_sha256 = exporter.write_pq_5min(pq_rows)
-
-        # Stage 4: Operational descriptive staging report (historical checks only)
-        health = {
-            "operator": OPERATOR_NAME,
-            "operator_eic": OPERATOR_EIC,
-            "pipeline_version": PIPELINE_VERSION,
-            "timezone": DEFAULT_TIMEZONE_LABEL,
-            "streams": {
-                m.stream_name: dataclasses.asdict(m)
-                for m in (m_feeder, m_maritime, m_mar28, m_meter, m_cal, m_sched, m_imbal, m_pq)
-            },
-            "alignment_fanout_slots": n_fanout,
-            "historical_feeder_summary": OperationalHealthSummarizer.summarize_feeder_history(staged_daily),
-            "historical_meter_summary": OperationalHealthSummarizer.summarize_meter_history(gated_meters, cal_visits),
-            "historical_imbalance_summary": OperationalHealthSummarizer.summarize_imbalance_history(staged_imbal, pq_rows),
-            "audit_events_count": len(self._audit_log),
-            "audit_event_codes": dict(Counter(ev.code for ev in self._audit_log)),
-        }
-        exporter.write_health_report(health)
-        self._logger.info(
-            "Staging ETL completed: feeder_days=%d, meter_months=%d, hourly_imbal=%d, pq_5min=%d, warnings=%d",
-            len(staged_daily),
-            len(gated_meters),
-            len(staged_imbal),
-            len(pq_rows),
-            sum(1 for ev in self._audit_log if ev.severity == "WARN"),
-        )
-        return health
-
-
-# =============================================================================
-# 10. DATA QUALITY INVARIANT VERIFIERS & EXTENDED TELEMETRY UTILITIES
-# =============================================================================
-
-class SettlementQualityVerifier:
-    """Optional post-staging operational invariant checks invoked via --verify-staging."""
-
-    @staticmethod
-    def check_calendar_completeness(staged_daily_path: pathlib.Path) -> Dict[str, Any]:
-        """Verify continuous daily calendar coverage per district across 2021-2026."""
-        dates_by_dist: Dict[str, Set[dt.date]] = defaultdict(set)
-        feeder_counts: Dict[str, Counter] = defaultdict(Counter)
-        with staged_daily_path.open("r", encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh):
-                d = row["district"]
-                obs = dt.date.fromisoformat(row["obs_date"])
-                dates_by_dist[d].add(obs)
-                feeder_counts[d][int(row["feeder_count"])] += 1
-
-        report: Dict[str, Any] = {}
-        start_d, end_d = dt.date(2021, 1, 1), dt.date(2026, 12, 31)
-        expected_days = (end_d - start_d).days + 1
-        for d in ACTIVE_DISTRICTS:
-            got = dates_by_dist.get(d, set())
-            missing = expected_days - len(got)
-            report[d] = {
-                "observed_days": len(got),
-                "expected_days": expected_days,
-                "missing_days": missing,
-                "feeder_count_histogram": dict(feeder_counts[d]),
-            }
-        return report
-
-    @staticmethod
-    def check_meter_panel_balance(staged_meter_path: pathlib.Path) -> Dict[str, Any]:
-        """Check meter-month panel completeness and sub-bus discrepancy symmetry."""
-        per_dist: Dict[str, List[Tuple[str, str, float, float]]] = defaultdict(list)
-        with staged_meter_path.open("r", encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh):
-                per_dist[row["district"]].append((
-                    row["meter_id"],
-                    row["year_month"],
-                    float(row["billed_mwh"]),
-                    float(row["discrepancy_mwh"]),
-                ))
-        report: Dict[str, Any] = {}
-        for d in ACTIVE_DISTRICTS:
-            rows = per_dist.get(d, [])
-            meters = {r[0] for r in rows}
-            months = {r[1] for r in rows}
-            report[d] = {
-                "row_count": len(rows),
-                "meter_count": len(meters),
-                "month_count": len(months),
-                "expected_balanced_rows": len(meters) * 48,
-                "mean_billed_mwh": round(statistics.fmean(r[2] for r in rows), 3) if rows else 0.0,
-            }
-        return report
-
-    @staticmethod
-    def check_hourly_imbalance_continuity(staged_imbal_path: pathlib.Path) -> Dict[str, Any]:
-        """Inspect hourly timestamp span, slot uniqueness, and directional flow symmetry."""
-        per_dist: Dict[str, List[Tuple[str, float]]] = defaultdict(list)
-        with staged_imbal_path.open("r", encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh):
-                per_dist[row["district"]].append((row["hour_utc"], float(row["imbalance_mw"])))
-        report: Dict[str, Any] = {}
-        for d in ACTIVE_DISTRICTS:
-            rows = per_dist.get(d, [])
-            unique_ts = len({r[0] for r in rows})
-            vals = [r[1] for r in rows]
-            neg_share = (sum(1 for v in vals if v < 0.0) / len(vals)) if vals else 0.0
-            zero_share = (sum(1 for v in vals if abs(v) < 1e-12) / len(vals)) if vals else 0.0
-            report[d] = {
-                "row_count": len(rows),
-                "unique_hours": unique_ts,
-                "duplicate_hour_slots": len(rows) - unique_ts,
-                "negative_share": round(neg_share, 4),
-                "exact_zero_share": round(zero_share, 4),
-            }
-        return report
-
-    @staticmethod
-    def check_pq_campaign_integrity(staged_pq_path: pathlib.Path) -> Dict[str, Any]:
-        """Confirm every 24-hour PQ campaign contains complete 5-minute slot grids."""
-        camp_slots: Dict[Tuple[str, str], Set[int]] = defaultdict(set)
-        with staged_pq_path.open("r", encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh):
-                camp_slots[(row["district"], row["campaign_id"])].add(int(row["slot_idx_in_day"]))
-        report: Dict[str, Any] = {}
-        for d in ACTIVE_DISTRICTS:
-            camps = [slots for (dist, _), slots in camp_slots.items() if dist == d]
-            complete = sum(1 for s in camps if len(s) == FIVE_MIN_STEPS_PER_DAY)
-            report[d] = {
-                "campaigns_total": len(camps),
-                "campaigns_complete_288": complete,
-                "incomplete_campaigns": len(camps) - complete,
-            }
-        return report
-
-    @classmethod
-    def run_all_verifications(cls, output_dir: pathlib.Path) -> Dict[str, Any]:
-        return {
-            "calendar_completeness": cls.check_calendar_completeness(
-                output_dir / "staged_district_daily_telemetry.csv"
-            ),
-            "meter_panel_balance": cls.check_meter_panel_balance(
-                output_dir / "staged_meter_monthly_reconciliation.csv"
-            ),
-            "hourly_imbalance_continuity": cls.check_hourly_imbalance_continuity(
-                output_dir / "staged_hourly_imbalance.csv"
-            ),
-            "pq_campaign_integrity": cls.check_pq_campaign_integrity(
-                output_dir / "staged_pq_5min_samples.csv"
-            ),
-        }
-
-
-class TelemetryRollupUtility:
-    """Helper aggregations used by Nordfjord SCADA operational dashboards."""
-
-    @staticmethod
-    def monthly_feeder_totals(staged_daily_path: pathlib.Path) -> Dict[Tuple[str, str], Tuple[float, float]]:
-        acc_load: Dict[Tuple[str, str], float] = defaultdict(float)
-        acc_loss: Dict[Tuple[str, str], float] = defaultdict(float)
-        with staged_daily_path.open("r", encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh):
-                ym = row["obs_date"][:7]
-                key = (row["district"], ym)
-                acc_load[key] += float(row["total_load_mwh"])
-                acc_loss[key] += float(row["total_loss_mwh"])
-        return {k: (round(acc_load[k], 3), round(acc_loss[k], 3)) for k in sorted(acc_load)}
-
-    @staticmethod
-    def annual_meter_class_totals(staged_meter_path: pathlib.Path) -> Dict[Tuple[str, str, str], float]:
-        """Sum billed energy by (district, year, harmonic_class) for tariff reporting."""
-        totals: Dict[Tuple[str, str, str], float] = defaultdict(float)
-        with staged_meter_path.open("r", encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh):
-                key = (row["district"], row["year_month"][:4], row["harmonic_class"])
-                totals[key] += float(row["billed_mwh"])
-        return {k: round(v, 3) for k, v in sorted(totals.items())}
-
-    @staticmethod
-    def pq_campaign_active_ranges(staged_pq_path: pathlib.Path) -> Dict[str, Dict[str, float]]:
-        """Summarize campaign-level active-power ranges per district for PQ monitoring logs."""
-        by_dist: Dict[str, List[float]] = defaultdict(list)
-        with staged_pq_path.open("r", encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh):
-                by_dist[row["district"]].append(float(row["feeder_active_mw"]))
-        out: Dict[str, Dict[str, float]] = {}
-        for d in ACTIVE_DISTRICTS:
-            vals = by_dist.get(d, [])
-            if not vals:
-                out[d] = {"min_mw": 0.0, "max_mw": 0.0, "mean_mw": 0.0, "sd_mw": 0.0}
-            else:
-                out[d] = {
-                    "min_mw": round(min(vals), 3),
-                    "max_mw": round(max(vals), 3),
-                    "mean_mw": round(statistics.fmean(vals), 3),
-                    "sd_mw": round(statistics.stdev(vals), 3) if len(vals) > 1 else 0.0,
-                }
-        return out
-
-
-class SubstationVoltageAuditor:
-    """Audits staged 5-minute PQ bus voltage readings against EN 50160 nominal bounds."""
-
-    NOMINAL_KV: Dict[str, Tuple[float, float]] = {
-        "Aurland": (21.2, 23.1),
-        "Gloppen": (21.1, 23.0),
-        "Norddal": (21.3, 23.2),
-        "Stryn": (21.2, 23.1),
-        "Sunnylven": (21.0, 23.2),
-        "Volda": (21.2, 23.0),
+    RULES: Dict[str, Tuple[ColumnRule, ...]] = {
+        "commissioning": (
+            ColumnRule("test_id", "str"),
+            ColumnRule("bank_id", "str", allowed=VALID_BANKS),
+            ColumnRule("module_id", "str"),
+            ColumnRule("test_ts_local", "ts"),
+            ColumnRule("nominal_rating", "float", min_val=0.1, max_val=20000.0),
+            ColumnRule("verified_reading", "float", min_val=0.1, max_val=20000.0),
+            ColumnRule("reading_unit", "str", allowed=frozenset({"MW", "kW", "KW"})),
+            ColumnRule("pmu_audit_mw", "float", nullable=True, min_val=0.1, max_val=20.0),
+            ColumnRule("ambient_temp_c", "float", min_val=-55.0, max_val=55.0),
+            ColumnRule("operator_name", "str"),
+            ColumnRule("test_status", "str"),
+            ColumnRule("gateway_seq", "int", min_val=0, max_val=65535),
+            ColumnRule("export_batch", "str"),
+        ),
+        "aeso_clearing": (
+            ColumnRule("settlement_id", "str"),
+            ColumnRule("hour_index", "int", min_val=0, max_val=HOURS_IN_ARCHIVE),
+            ColumnRule("local_ts", "ts"),
+            ColumnRule("wind_tranche", "str", allowed=VALID_TRANCHES),
+            ColumnRule("load_index_z", "float", min_val=-8.0, max_val=8.0),
+            ColumnRule("base_pool_cad_mwh", "float", min_val=0.0, max_val=999.0),
+            ColumnRule("reserve_margin_mw", "float", min_val=0.0, max_val=5000.0),
+            ColumnRule("ffr_spread_cad_mwh", "float", min_val=0.0, max_val=1500.0),
+            ColumnRule("feed_status", "str"),
+            ColumnRule("gateway_seq", "int", min_val=0, max_val=65535),
+            ColumnRule("export_batch", "str"),
+        ),
+        "dcs_trips": (
+            ColumnRule("event_id", "str"),
+            ColumnRule("event_ts_local", "ts"),
+            ColumnRule("alarm_code", "str"),
+            ColumnRule("curtailment_mwh", "float", min_val=0.0, max_val=500.0),
+            ColumnRule("duration_min", "float", min_val=0.0, max_val=480.0),
+            ColumnRule("grid_thd_pct", "float", min_val=0.0, max_val=25.0),
+            ColumnRule("ambient_temp_c", "float", min_val=-55.0, max_val=55.0),
+            ColumnRule("dcs_status", "str"),
+            ColumnRule("gateway_seq", "int", min_val=0, max_val=65535),
+            ColumnRule("export_batch", "str"),
+        ),
+        "historian_pressure": (
+            ColumnRule("historian_tag_id", "str"),
+            ColumnRule("hour_index", "int", min_val=0, max_val=HOURS_IN_ARCHIVE),
+            ColumnRule("local_ts", "ts"),
+            ColumnRule("stack_diff_pressure_bar", "float", min_val=0.0, max_val=10.0),
+            ColumnRule("grid_thd_pct", "float", min_val=0.0, max_val=25.0),
+            ColumnRule("ambient_temp_c", "float", min_val=-55.0, max_val=55.0),
+            ColumnRule("tag_quality", "str"),
+            ColumnRule("gateway_seq", "int", min_val=0, max_val=65535),
+            ColumnRule("export_batch", "str"),
+        ),
     }
 
-    @classmethod
-    def evaluate(cls, staged_pq_path: pathlib.Path) -> Dict[str, Dict[str, Any]]:
-        vals_by_dist: Dict[str, List[float]] = defaultdict(list)
-        with staged_pq_path.open("r", encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh):
-                vals_by_dist[row["district"]].append(float(row["bus_voltage_kv"]))
-        results: Dict[str, Dict[str, Any]] = {}
-        for d in ACTIVE_DISTRICTS:
-            lo, hi = cls.NOMINAL_KV[d]
-            vals = vals_by_dist.get(d, [])
-            if not vals:
-                results[d] = {"samples": 0, "low_events": 0, "high_events": 0, "mean_kv": 0.0}
-                continue
-            results[d] = {
-                "samples": len(vals),
-                "low_events": sum(1 for v in vals if v < lo),
-                "high_events": sum(1 for v in vals if v > hi),
-                "min_kv": round(min(vals), 3),
-                "max_kv": round(max(vals), 3),
-                "mean_kv": round(statistics.fmean(vals), 3),
-            }
-        return results
+    def __init__(self, clock: MountainClockParser) -> None:
+        self.clock = clock
+
+    def audit_stream(self, stream_name: str, filepath: str) -> StreamAuditResult:
+        """Audit headers, data types, bounds, wraparound counts, and status distributions."""
+        fname = os.path.basename(filepath)
+        res = StreamAuditResult(stream_name=stream_name, filename=fname, exists=os.path.isfile(filepath))
+        if not res.exists:
+            return res
+
+        rules = self.RULES[stream_name]
+        req = set(REQUIRED_RAW_COLUMNS[stream_name])
+        prev_seq: Optional[int] = None
+
+        with open(filepath, "r", encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            fieldnames = list(reader.fieldnames or [])
+            res.missing_columns = sorted(req - set(fieldnames))
+            res.extra_columns = sorted(set(fieldnames) - req)
+            if res.missing_columns:
+                return res
+
+            status_col = {
+                "commissioning": "test_status",
+                "aeso_clearing": "feed_status",
+                "dcs_trips": "dcs_status",
+                "historian_pressure": "tag_quality",
+            }[stream_name]
+
+            for row in reader:
+                res.raw_rows += 1
+                st = (row.get(status_col) or "").strip().upper()
+                if st in EXCLUDED_STATUS_TOKENS:
+                    res.quarantined_status_rows += 1
+                elif st in REPLAY_STATUS_TOKENS:
+                    res.replay_tagged_rows += 1
+
+                if stream_name == "commissioning" and (row.get("reading_unit") or "").strip().upper() == "KW":
+                    res.kw_unit_rows += 1
+
+                for rule in rules:
+                    raw_v = row.get(rule.name, "")
+                    if raw_v is None or str(raw_v).strip() == "":
+                        if not rule.nullable:
+                            res.null_violations += 1
+                        continue
+                    if rule.kind == "ts":
+                        try:
+                            self.clock.parse_to_utc(raw_v)
+                        except ValueError:
+                            res.unparsed_timestamps += 1
+                    elif rule.kind == "float":
+                        try:
+                            fv = SafeNumericParser.parse_float(raw_v, allow_blank=rule.nullable)
+                            if fv is not None:
+                                if rule.min_val is not None and fv < rule.min_val:
+                                    res.range_warnings += 1
+                                if rule.max_val is not None and fv > rule.max_val:
+                                    res.range_warnings += 1
+                        except ValueError:
+                            res.range_warnings += 1
+                    elif rule.kind == "int":
+                        try:
+                            iv = SafeNumericParser.parse_int(raw_v)
+                            if rule.min_val is not None and iv < rule.min_val:
+                                res.range_warnings += 1
+                            if rule.max_val is not None and iv > rule.max_val:
+                                res.range_warnings += 1
+                            if rule.name == "gateway_seq":
+                                if prev_seq is not None and (prev_seq - iv) > MODBUS_SEQ_HALF:
+                                    res.seq_wrap_events += 1
+                                prev_seq = iv
+                        except ValueError:
+                            res.range_warnings += 1
+                    elif rule.kind == "str" and rule.allowed is not None:
+                        if str(raw_v).strip() not in rule.allowed:
+                            res.range_warnings += 1
+
+        return res
 
 
-class ElhubExportChecksumRegistry:
-    """Computes repeatable SHA-256 checksums across a staging folder for SFTP handoff."""
+class ChecksumManifestWriter:
+    """Computes reproducible SHA-256 checksums for raw inputs and staged CSV outputs."""
 
     @staticmethod
-    def digest_directory(folder: pathlib.Path) -> Dict[str, str]:
-        digests: Dict[str, str] = {}
-        for p in sorted(folder.iterdir()):
-            if p.is_file() and p.suffix.lower() in (".csv", ".json"):
-                h = hashlib.sha256()
-                with p.open("rb") as fh:
-                    for chunk in iter(lambda: fh.read(1 << 16), b""):
-                        h.update(chunk)
-                digests[p.name] = h.hexdigest()
-        return digests
+    def sha256_file(path: str) -> str:
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(65536), b""):
+                h.update(chunk)
+        return h.hexdigest()
+
+    def build_manifest(
+        self,
+        input_dir: str,
+        output_dir: str,
+        stage_metrics: Dict[str, StreamStageMetrics],
+    ) -> Dict[str, Any]:
+        """Assemble reproducible file checksum manifest for raw inputs and staged outputs."""
+        inputs: Dict[str, Dict[str, Any]] = {}
+        for stream_name, fname in sorted(RAW_STREAM_FILES.items()):
+            p = os.path.join(input_dir, fname)
+            if os.path.isfile(p):
+                inputs[fname] = {
+                    "stream": stream_name,
+                    "bytes": os.path.getsize(p),
+                    "sha256": self.sha256_file(p),
+                }
+
+        outputs: Dict[str, Dict[str, Any]] = {}
+        for stream_name, fname in sorted(STAGED_OUTPUT_FILES.items()):
+            p = os.path.join(output_dir, fname)
+            if os.path.isfile(p):
+                digest = self.sha256_file(p)
+                if stream_name in stage_metrics:
+                    stage_metrics[stream_name].output_sha256 = digest
+                outputs[fname] = {
+                    "stream": stream_name,
+                    "bytes": os.path.getsize(p),
+                    "rows": stage_metrics[stream_name].staged_rows_written if stream_name in stage_metrics else 0,
+                    "sha256": digest,
+                }
+
+        return {
+            "pipeline_version": PIPELINE_VERSION,
+            "facility": FACILITY_CODE,
+            "inputs": inputs,
+            "outputs": outputs,
+        }
 
 
-def configure_logging(verbose: bool = False) -> logging.Logger:
-    logger = logging.getLogger("nordfjord.elhub.etl")
-    if not logger.handlers:
-        handler = logging.StreamHandler(sys.stderr)
-        fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
-        handler.setFormatter(fmt)
-        logger.addHandler(handler)
-    logger.setLevel(logging.DEBUG if verbose else logging.INFO)
-    return logger
+class PartitionExporter:
+    """Splits staged CSVs into yearly warehouse partitions with reproducible checksums."""
+
+    TS_COL = {
+        "commissioning": "test_ts_utc",
+        "aeso_clearing": "settlement_ts_utc",
+        "dcs_trips": "event_ts_utc",
+        "historian_pressure": "historian_ts_utc",
+    }
+
+    def export_yearly_partitions(self, output_dir: str) -> Dict[str, Dict[str, Any]]:
+        part_root = os.path.join(output_dir, "by_year")
+        summary: Dict[str, Dict[str, Any]] = {}
+        for stream_name, fname in sorted(STAGED_OUTPUT_FILES.items()):
+            src = os.path.join(output_dir, fname)
+            if not os.path.isfile(src):
+                continue
+            ts_col = self.TS_COL[stream_name]
+            buckets: Dict[str, List[Dict[str, str]]] = collections.defaultdict(list)
+            with open(src, "r", encoding="utf-8", newline="") as fh:
+                reader = csv.DictReader(fh)
+                cols = list(reader.fieldnames or [])
+                for row in reader:
+                    yr = (row.get(ts_col) or "unknown")[:4]
+                    buckets[yr].append(row)
+
+            stream_parts: Dict[str, Any] = {}
+            for yr, rows in sorted(buckets.items()):
+                yr_dir = os.path.join(part_root, yr)
+                os.makedirs(yr_dir, exist_ok=True)
+                out_p = os.path.join(yr_dir, fname)
+                with open(out_p, "w", encoding="utf-8", newline="") as out_fh:
+                    w = csv.DictWriter(out_fh, fieldnames=cols, lineterminator="\n")
+                    w.writeheader()
+                    w.writerows(rows)
+                stream_parts[yr] = {
+                    "rows": len(rows),
+                    "sha256": ChecksumManifestWriter.sha256_file(out_p),
+                }
+            summary[stream_name] = stream_parts
+        return summary
+
+
+class RollingWindowAnomalyProfiler:
+    """Profiles monthly coverage and gateway sequence spans across staged CSV outputs."""
+
+    def profile_staged_outputs(self, output_dir: str) -> Dict[str, Any]:
+        profile: Dict[str, Any] = {}
+        for stream_name, ts_col in (
+            ("aeso_clearing", "settlement_ts_utc"),
+            ("historian_pressure", "historian_ts_utc"),
+            ("dcs_trips", "event_ts_utc"),
+            ("commissioning", "test_ts_utc"),
+        ):
+            src = os.path.join(output_dir, STAGED_OUTPUT_FILES[stream_name])
+            if not os.path.isfile(src):
+                continue
+            month_counts: Dict[str, int] = collections.Counter()
+            seq_min = 65536
+            seq_max = -1
+            with open(src, "r", encoding="utf-8", newline="") as fh:
+                for row in csv.DictReader(fh):
+                    ts = row.get(ts_col, "")
+                    if len(ts) >= 7:
+                        month_counts[ts[:7]] += 1
+                    seq_val = int(row.get("gateway_seq", 0))
+                    if seq_val < seq_min:
+                        seq_min = seq_val
+                    if seq_val > seq_max:
+                        seq_max = seq_val
+            profile[stream_name] = {
+                "months_covered": len(month_counts),
+                "min_month_rows": min(month_counts.values()) if month_counts else 0,
+                "max_month_rows": max(month_counts.values()) if month_counts else 0,
+                "gateway_seq_span": [seq_min if seq_max >= 0 else 0, seq_max if seq_max >= 0 else 0],
+            }
+        return profile
+
+
+class ModbusWindowRealigner:
+    """Resolves 16-bit gateway sequence wraparounds, Alberta timezone offsets, and power unit scaling.
+
+    Strathmore SCADA and Process Historian edge gateways emit unsigned 16-bit Modbus-TCP
+    sequence counters that roll past 65535 -> 0 across multi-year archives, local Alberta
+    timestamps across MST/MDT offset transitions, and occasional kW-encoded commissioning packets.
+    """
+
+    def __init__(self, clock: MountainClockParser) -> None:
+        self.clock = clock
+
+    def realign_stream_frames(self, stream_name: str, frames: List[RawFrame]) -> List[RawFrame]:
+        """Unwrap 16-bit gateway counters, lock UTC logical keys, and normalize power units."""
+        if not frames:
+            return frames
+
+        ordered = sorted(
+            frames,
+            key=lambda fr: (
+                fr.ts_utc or HISTORICAL_START_UTC,
+                fr.batch_rank,
+                fr.row_num,
+            ),
+        )
+
+        wrap_epoch = 0
+        last_primary_seq: Optional[int] = None
+        realigned: List[RawFrame] = []
+
+        for fr in ordered:
+            raw_seq = fr.gateway_seq
+            if last_primary_seq is not None:
+                signed_delta = ((raw_seq - last_primary_seq + MODBUS_SEQ_HALF) % MODBUS_SEQ_MODULUS) - MODBUS_SEQ_HALF
+                if signed_delta > 0 and raw_seq < last_primary_seq:
+                    wrap_epoch += 1
+                    fr.seq_unwrapped = True
+            effective_epoch = wrap_epoch
+            if (
+                wrap_epoch > 0
+                and raw_seq > (MODBUS_SEQ_MODULUS - 8192)
+                and last_primary_seq is not None
+                and last_primary_seq < 8192
+            ):
+                effective_epoch = wrap_epoch - 1
+            fr.unwrapped_seq = effective_epoch * MODBUS_SEQ_MODULUS + raw_seq
+            if fr.status_token not in REPLAY_STATUS_TOKENS:
+                last_primary_seq = raw_seq
+            elif last_primary_seq is None:
+                last_primary_seq = raw_seq
+
+            if fr.ts_utc is not None:
+                utc_hour = self.clock.utc_to_hour_index(fr.ts_utc)
+                fr.hour_index = utc_hour
+                if stream_name == "commissioning":
+                    fr.logical_key = f"{fr.payload['test_id']}|{fr.payload['module_id']}"
+                elif stream_name == "aeso_clearing":
+                    fr.logical_key = f"HR:{utc_hour:06d}"
+                elif stream_name == "historian_pressure":
+                    fr.logical_key = f"HR:{utc_hour:06d}"
+                elif stream_name == "dcs_trips":
+                    fr.logical_key = f"{fr.payload['event_id']}|HR:{utc_hour:06d}"
+
+            if stream_name == "commissioning":
+                unit_tok = fr.payload.get("reading_unit", "MW")
+                nom_mw, scaled_n = SafeNumericParser.normalize_power_mw(fr.payload["nominal_rating_raw"], unit_tok)
+                ver_mw, scaled_v = SafeNumericParser.normalize_power_mw(fr.payload["verified_reading_raw"], unit_tok)
+                fr.payload["nominal_mw"] = nom_mw
+                fr.payload["verified_mw"] = ver_mw
+                fr.unit_scaled = scaled_n or scaled_v
+
+            realigned.append(fr)
+
+        return realigned
+
+
+class TelemetryConformationEngine:
+    """Ingests, cleans, realigns, deduplicates, and writes all four staged operational tables."""
+
+    def __init__(self, input_dir: str, output_dir: str) -> None:
+        self.input_dir = os.path.abspath(input_dir)
+        self.output_dir = os.path.abspath(output_dir)
+        self.clock = MountainClockParser()
+        self.ranker = ExportBatchRanker()
+        self.realigner = ModbusWindowRealigner(self.clock)
+        self.schema_registry = SchemaRegistry(self.clock)
+        self.manifest_writer = ChecksumManifestWriter()
+        self.quarantine = QuarantineAuditLedger()
+        self.metrics: Dict[str, StreamStageMetrics] = {}
+
+    def _raw_path(self, stream_name: str) -> str:
+        return os.path.join(self.input_dir, RAW_STREAM_FILES[stream_name])
+
+    def _staged_path(self, stream_name: str) -> str:
+        return os.path.join(self.output_dir, STAGED_OUTPUT_FILES[stream_name])
+
+    def _parse_commissioning_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
+        frames: List[RawFrame] = []
+        with open(path, "r", encoding="utf-8", newline="") as fh:
+            for row_num, row in enumerate(csv.DictReader(fh), start=2):
+                met.raw_rows_read += 1
+                st = (row.get("test_status") or "").strip().upper()
+                batch_lbl = (row.get("export_batch") or "").strip()
+                if st in EXCLUDED_STATUS_TOKENS:
+                    met.quarantined_aborts += 1
+                    self.quarantine.record("commissioning", row_num, "EXCLUDED_STATUS", row.get("test_id", ""), st, -1, batch_lbl)
+                    continue
+                if st not in VALID_STATUS_TOKENS:
+                    met.malformed_rows_dropped += 1
+                    self.quarantine.record("commissioning", row_num, "UNKNOWN_STATUS", row.get("test_id", ""), st, -1, batch_lbl)
+                    continue
+                try:
+                    ts_utc, shifted = self.clock.parse_to_utc(row["test_ts_local"])
+                    nom_raw = SafeNumericParser.parse_float(row["nominal_rating"])
+                    ver_raw = SafeNumericParser.parse_float(row["verified_reading"])
+                    pmu_val = SafeNumericParser.parse_float(row.get("pmu_audit_mw", ""), allow_blank=True)
+                    amb_c = SafeNumericParser.parse_float(row["ambient_temp_c"])
+                    seq = SafeNumericParser.parse_int(row["gateway_seq"])
+                except ValueError:
+                    met.malformed_rows_dropped += 1
+                    self.quarantine.record("commissioning", row_num, "PARSE_ERROR", row.get("test_id", ""), st, -1, batch_lbl)
+                    continue
+
+                if shifted:
+                    met.dst_offset_resolutions += 1
+                local_key = self.clock.strip_local_key(row["test_ts_local"])
+                payload = {
+                    "test_id": row["test_id"].strip(),
+                    "bank_id": row["bank_id"].strip(),
+                    "module_id": row["module_id"].strip(),
+                    "nominal_rating_raw": nom_raw,
+                    "verified_reading_raw": ver_raw,
+                    "nominal_mw": nom_raw,
+                    "verified_mw": ver_raw,
+                    "reading_unit": row["reading_unit"].strip(),
+                    "pmu_audit_mw": pmu_val,
+                    "ambient_temp_c": amb_c,
+                    "operator_name": row["operator_name"].strip(),
+                }
+                frames.append(
+                    RawFrame(
+                        stream_name="commissioning",
+                        row_num=row_num,
+                        raw_key=f"{payload['test_id']}|{local_key}",
+                        logical_key=f"{payload['test_id']}|{local_key}",
+                        local_ts_raw=row["test_ts_local"].strip(),
+                        ts_utc=ts_utc,
+                        hour_index=self.clock.utc_to_hour_index(ts_utc),
+                        gateway_seq=seq,
+                        unwrapped_seq=seq,
+                        batch_rank=self.ranker.parse(batch_lbl),
+                        export_batch=batch_lbl,
+                        status_token=st,
+                        payload=payload,
+                        offset_shifted=shifted,
+                    )
+                )
+        return frames
+
+    def _parse_aeso_clearing_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
+        frames: List[RawFrame] = []
+        with open(path, "r", encoding="utf-8", newline="") as fh:
+            for row_num, row in enumerate(csv.DictReader(fh), start=2):
+                met.raw_rows_read += 1
+                st = (row.get("feed_status") or "").strip().upper()
+                batch_lbl = (row.get("export_batch") or "").strip()
+                if st in EXCLUDED_STATUS_TOKENS:
+                    met.quarantined_aborts += 1
+                    self.quarantine.record("aeso_clearing", row_num, "EXCLUDED_STATUS", row.get("settlement_id", ""), st, -1, batch_lbl)
+                    continue
+                if st not in VALID_STATUS_TOKENS:
+                    met.malformed_rows_dropped += 1
+                    self.quarantine.record("aeso_clearing", row_num, "UNKNOWN_STATUS", row.get("settlement_id", ""), st, -1, batch_lbl)
+                    continue
+                try:
+                    ts_utc, shifted = self.clock.parse_to_utc(row["local_ts"])
+                    hr_raw = SafeNumericParser.parse_int(row["hour_index"])
+                    load_z = SafeNumericParser.parse_float(row["load_index_z"])
+                    base_cad = SafeNumericParser.parse_float(row["base_pool_cad_mwh"])
+                    rm_mw = SafeNumericParser.parse_float(row["reserve_margin_mw"])
+                    sp_raw = SafeNumericParser.parse_float(row["ffr_spread_cad_mwh"])
+                    seq = SafeNumericParser.parse_int(row["gateway_seq"])
+                except ValueError:
+                    met.malformed_rows_dropped += 1
+                    self.quarantine.record("aeso_clearing", row_num, "PARSE_ERROR", row.get("settlement_id", ""), st, -1, batch_lbl)
+                    continue
+
+                if shifted:
+                    met.dst_offset_resolutions += 1
+                local_key = self.clock.strip_local_key(row["local_ts"])
+                payload = {
+                    "settlement_id": row["settlement_id"].strip(),
+                    "wind_tranche": row["wind_tranche"].strip(),
+                    "load_index_z": load_z,
+                    "base_pool_cad_mwh": base_cad,
+                    "reserve_margin_mw": rm_mw,
+                    "ffr_spread_cad_mwh": sp_raw,
+                }
+                frames.append(
+                    RawFrame(
+                        stream_name="aeso_clearing",
+                        row_num=row_num,
+                        raw_key=f"LOC:{local_key}",
+                        logical_key=f"LOC:{local_key}",
+                        local_ts_raw=row["local_ts"].strip(),
+                        ts_utc=ts_utc,
+                        hour_index=hr_raw,
+                        gateway_seq=seq,
+                        unwrapped_seq=seq,
+                        batch_rank=self.ranker.parse(batch_lbl),
+                        export_batch=batch_lbl,
+                        status_token=st,
+                        payload=payload,
+                        offset_shifted=shifted,
+                    )
+                )
+        return frames
+
+    def _parse_dcs_trips_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
+        frames: List[RawFrame] = []
+        with open(path, "r", encoding="utf-8", newline="") as fh:
+            for row_num, row in enumerate(csv.DictReader(fh), start=2):
+                met.raw_rows_read += 1
+                st = (row.get("dcs_status") or "").strip().upper()
+                batch_lbl = (row.get("export_batch") or "").strip()
+                if st in EXCLUDED_STATUS_TOKENS:
+                    met.quarantined_aborts += 1
+                    self.quarantine.record("dcs_trips", row_num, "EXCLUDED_STATUS", row.get("event_id", ""), st, -1, batch_lbl)
+                    continue
+                if st not in VALID_STATUS_TOKENS:
+                    met.malformed_rows_dropped += 1
+                    self.quarantine.record("dcs_trips", row_num, "UNKNOWN_STATUS", row.get("event_id", ""), st, -1, batch_lbl)
+                    continue
+                try:
+                    ts_utc, shifted = self.clock.parse_to_utc(row["event_ts_local"])
+                    curt = SafeNumericParser.parse_float(row["curtailment_mwh"])
+                    dur = SafeNumericParser.parse_float(row["duration_min"])
+                    thd = SafeNumericParser.parse_float(row["grid_thd_pct"])
+                    amb = SafeNumericParser.parse_float(row["ambient_temp_c"])
+                    seq = SafeNumericParser.parse_int(row["gateway_seq"])
+                except ValueError:
+                    met.malformed_rows_dropped += 1
+                    self.quarantine.record("dcs_trips", row_num, "PARSE_ERROR", row.get("event_id", ""), st, -1, batch_lbl)
+                    continue
+
+                if shifted:
+                    met.dst_offset_resolutions += 1
+                local_key = self.clock.strip_local_key(row["event_ts_local"])
+                mst_hour = self.clock.wall_clock_mst_hour_index(local_key)
+                payload = {
+                    "event_id": row["event_id"].strip(),
+                    "alarm_code": row["alarm_code"].strip(),
+                    "curtailment_mwh": curt,
+                    "duration_min": dur,
+                    "grid_thd_pct": thd,
+                    "ambient_temp_c": amb,
+                }
+                frames.append(
+                    RawFrame(
+                        stream_name="dcs_trips",
+                        row_num=row_num,
+                        raw_key=f"{payload['event_id']}|{local_key}",
+                        logical_key=f"{payload['event_id']}|{local_key}",
+                        local_ts_raw=row["event_ts_local"].strip(),
+                        ts_utc=ts_utc,
+                        hour_index=mst_hour,
+                        gateway_seq=seq,
+                        unwrapped_seq=seq,
+                        batch_rank=self.ranker.parse(batch_lbl),
+                        export_batch=batch_lbl,
+                        status_token=st,
+                        payload=payload,
+                        offset_shifted=shifted,
+                    )
+                )
+        return frames
+
+    def _parse_historian_pressure_rows(self, path: str, met: StreamStageMetrics) -> List[RawFrame]:
+        frames: List[RawFrame] = []
+        with open(path, "r", encoding="utf-8", newline="") as fh:
+            for row_num, row in enumerate(csv.DictReader(fh), start=2):
+                met.raw_rows_read += 1
+                st = (row.get("tag_quality") or "").strip().upper()
+                batch_lbl = (row.get("export_batch") or "").strip()
+                if st in EXCLUDED_STATUS_TOKENS:
+                    met.quarantined_aborts += 1
+                    self.quarantine.record("historian_pressure", row_num, "EXCLUDED_STATUS", row.get("historian_tag_id", ""), st, -1, batch_lbl)
+                    continue
+                if st not in VALID_STATUS_TOKENS:
+                    met.malformed_rows_dropped += 1
+                    self.quarantine.record("historian_pressure", row_num, "UNKNOWN_STATUS", row.get("historian_tag_id", ""), st, -1, batch_lbl)
+                    continue
+                try:
+                    ts_utc, shifted = self.clock.parse_to_utc(row["local_ts"])
+                    hr_raw = SafeNumericParser.parse_int(row["hour_index"])
+                    dp_bar = SafeNumericParser.parse_float(row["stack_diff_pressure_bar"])
+                    thd = SafeNumericParser.parse_float(row["grid_thd_pct"])
+                    amb = SafeNumericParser.parse_float(row["ambient_temp_c"])
+                    seq = SafeNumericParser.parse_int(row["gateway_seq"])
+                except ValueError:
+                    met.malformed_rows_dropped += 1
+                    self.quarantine.record("historian_pressure", row_num, "PARSE_ERROR", row.get("historian_tag_id", ""), st, -1, batch_lbl)
+                    continue
+
+                if shifted:
+                    met.dst_offset_resolutions += 1
+                local_key = self.clock.strip_local_key(row["local_ts"])
+                payload = {
+                    "historian_tag_id": row["historian_tag_id"].strip(),
+                    "stack_diff_pressure_bar": dp_bar,
+                    "grid_thd_pct": thd,
+                    "ambient_temp_c": amb,
+                }
+                frames.append(
+                    RawFrame(
+                        stream_name="historian_pressure",
+                        row_num=row_num,
+                        raw_key=f"LOC:{local_key}",
+                        logical_key=f"LOC:{local_key}",
+                        local_ts_raw=row["local_ts"].strip(),
+                        ts_utc=ts_utc,
+                        hour_index=hr_raw,
+                        gateway_seq=seq,
+                        unwrapped_seq=seq,
+                        batch_rank=self.ranker.parse(batch_lbl),
+                        export_batch=batch_lbl,
+                        status_token=st,
+                        payload=payload,
+                        offset_shifted=shifted,
+                    )
+                )
+        return frames
+
+    def _deduplicate_and_filter_watermark(
+        self,
+        stream_name: str,
+        frames: List[RawFrame],
+        met: StreamStageMetrics,
+    ) -> List[RawFrame]:
+        """Keep the highest-precedence transmission per logical key and drop stale wrapped frames."""
+        # Unwrap 16-bit gateway sequence rolls and align Alberta frame clocks before dedup
+        frames = self.realigner.realign_stream_frames(stream_name, frames)
+
+        best_by_key: Dict[str, RawFrame] = {}
+        high_watermark = -1
+
+        for fr in frames:
+            if fr.unit_scaled:
+                met.unit_conversions_applied += 1
+            if fr.seq_unwrapped:
+                met.seq_wrap_unwraps += 1
+
+            if stream_name in ("aeso_clearing", "historian_pressure"):
+                if high_watermark > 60000 and fr.unwrapped_seq < (high_watermark - 45000):
+                    met.stale_sequence_frames_ignored += 1
+                    self.quarantine.record(
+                        stream_name, fr.row_num, "STALE_SEQ_WATERMARK", fr.raw_key, fr.status_token, fr.gateway_seq, fr.export_batch
+                    )
+                    continue
+                if fr.unwrapped_seq > high_watermark:
+                    high_watermark = fr.unwrapped_seq
+
+            key = fr.logical_key
+            if key in best_by_key:
+                prev = best_by_key[key]
+                cand_rank = (fr.batch_rank, fr.unwrapped_seq, fr.row_num)
+                prev_rank = (prev.batch_rank, prev.unwrapped_seq, prev.row_num)
+                met.duplicate_frames_superseded += 1
+                if cand_rank > prev_rank:
+                    self.quarantine.record(
+                        stream_name, prev.row_num, "SUPERSEDED_DUPLICATE", prev.raw_key, prev.status_token, prev.gateway_seq, prev.export_batch
+                    )
+                    best_by_key[key] = fr
+                else:
+                    self.quarantine.record(
+                        stream_name, fr.row_num, "SUPERSEDED_DUPLICATE", fr.raw_key, fr.status_token, fr.gateway_seq, fr.export_batch
+                    )
+            else:
+                best_by_key[key] = fr
+
+        accepted = list(best_by_key.values())
+        accepted.sort(
+            key=lambda fr: (
+                fr.hour_index if fr.hour_index is not None else -1,
+                fr.ts_utc or HISTORICAL_START_UTC,
+                fr.logical_key,
+            )
+        )
+        return accepted
+
+    def _write_staged_csv(self, stream_name: str, frames: List[RawFrame], met: StreamStageMetrics) -> str:
+        os.makedirs(self.output_dir, exist_ok=True)
+        out_path = self._staged_path(stream_name)
+        cols = STAGED_COLUMNS[stream_name]
+
+        with open(out_path, "w", encoding="utf-8", newline="") as fh:
+            writer = csv.writer(fh, lineterminator="\n")
+            writer.writerow(cols)
+            for fr in frames:
+                ts_iso = self.clock.format_utc_iso(fr.ts_utc) if fr.ts_utc is not None else ""
+                p = fr.payload
+                if stream_name == "commissioning":
+                    pmu_str = "" if p["pmu_audit_mw"] is None else f"{p['pmu_audit_mw']:.4f}"
+                    writer.writerow([
+                        p["test_id"],
+                        p["bank_id"],
+                        p["module_id"],
+                        ts_iso,
+                        f"{p['nominal_mw']:.4f}",
+                        f"{p['verified_mw']:.4f}",
+                        pmu_str,
+                        f"{p['ambient_temp_c']:.2f}",
+                        p["operator_name"],
+                        fr.gateway_seq,
+                    ])
+                elif stream_name == "aeso_clearing":
+                    writer.writerow([
+                        p["settlement_id"],
+                        fr.hour_index,
+                        ts_iso,
+                        p["wind_tranche"],
+                        f"{p['load_index_z']:.5f}",
+                        f"{p['base_pool_cad_mwh']:.4f}",
+                        f"{p['reserve_margin_mw']:.3f}",
+                        f"{p['ffr_spread_cad_mwh']:.4f}",
+                        fr.gateway_seq,
+                    ])
+                elif stream_name == "dcs_trips":
+                    writer.writerow([
+                        p["event_id"],
+                        fr.hour_index,
+                        ts_iso,
+                        p["alarm_code"],
+                        f"{p['curtailment_mwh']:.4f}",
+                        f"{p['duration_min']:.2f}",
+                        f"{p['grid_thd_pct']:.3f}",
+                        f"{p['ambient_temp_c']:.2f}",
+                        fr.gateway_seq,
+                    ])
+                elif stream_name == "historian_pressure":
+                    writer.writerow([
+                        p["historian_tag_id"],
+                        fr.hour_index,
+                        ts_iso,
+                        f"{p['stack_diff_pressure_bar']:.4f}",
+                        f"{p['grid_thd_pct']:.3f}",
+                        f"{p['ambient_temp_c']:.2f}",
+                        fr.gateway_seq,
+                    ])
+
+        met.staged_rows_written = len(frames)
+        if frames:
+            ts_vals = [fr.ts_utc for fr in frames if fr.ts_utc is not None]
+            if ts_vals:
+                met.min_ts_utc = self.clock.format_utc_iso(min(ts_vals))
+                met.max_ts_utc = self.clock.format_utc_iso(max(ts_vals))
+        return out_path
+
+    def run_all_streams(self) -> Dict[str, StreamStageMetrics]:
+        """Conform all four raw historical CSV streams into clean row-level staging tables."""
+        parsers: Dict[str, Callable[[str, StreamStageMetrics], List[RawFrame]]] = {
+            "commissioning": self._parse_commissioning_rows,
+            "aeso_clearing": self._parse_aeso_clearing_rows,
+            "dcs_trips": self._parse_dcs_trips_rows,
+            "historian_pressure": self._parse_historian_pressure_rows,
+        }
+        for stream_name, parse_fn in parsers.items():
+            raw_path = self._raw_path(stream_name)
+            if not os.path.isfile(raw_path):
+                raise FileNotFoundError(f"Required historical extract not found: {raw_path}")
+            met = StreamStageMetrics(stream_name=stream_name)
+            frames = parse_fn(raw_path, met)
+            clean_frames = self._deduplicate_and_filter_watermark(stream_name, frames, met)
+            self._write_staged_csv(stream_name, clean_frames, met)
+            self.metrics[stream_name] = met
+        return self.metrics
+
+
+class StreamContinuityAuditor:
+    """Checks temporal continuity, unique keys, and UTC hour-index consistency within each stream."""
+
+    def __init__(self, output_dir: str) -> None:
+        self.output_dir = os.path.abspath(output_dir)
+
+    def _load(self, stream_name: str) -> List[Dict[str, str]]:
+        p = os.path.join(self.output_dir, STAGED_OUTPUT_FILES[stream_name])
+        with open(p, "r", encoding="utf-8", newline="") as fh:
+            return list(csv.DictReader(fh))
+
+    def audit_continuity(self) -> Dict[str, Any]:
+        aeso = self._load("aeso_clearing")
+        hist = self._load("historian_pressure")
+        trips = self._load("dcs_trips")
+
+        aeso_hrs = {int(r["hour_index"]) for r in aeso}
+        hist_hrs = {int(r["hour_index"]) for r in hist}
+        expected = set(range(HOURS_IN_ARCHIVE))
+
+        dcs_clock_ok = 0
+        for r in trips:
+            hi = int(r["hour_index"])
+            ts = dt.datetime.strptime(r["event_ts_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+            if 0 <= hi < HOURS_IN_ARCHIVE and MountainClockParser.utc_to_hour_index(ts) == hi:
+                dcs_clock_ok += 1
+
+        return {
+            "aeso_missing_hours": len(expected - aeso_hrs),
+            "historian_missing_hours": len(expected - hist_hrs),
+            "aeso_duplicate_hours": len(aeso) - len(aeso_hrs),
+            "historian_duplicate_hours": len(hist) - len(hist_hrs),
+            "dcs_trip_rows": len(trips),
+            "dcs_utc_hour_consistent": dcs_clock_ok,
+        }
+
+
+class StagingVerifier:
+    """Performs post-conformation row-count, temporal continuity, and unit-scale checks."""
+
+    def __init__(self, output_dir: str) -> None:
+        self.output_dir = os.path.abspath(output_dir)
+        self.continuity = StreamContinuityAuditor(output_dir)
+
+    def _read_csv(self, stream_name: str) -> List[Dict[str, str]]:
+        p = os.path.join(self.output_dir, STAGED_OUTPUT_FILES[stream_name])
+        with open(p, "r", encoding="utf-8", newline="") as fh:
+            return list(csv.DictReader(fh))
+
+    def verify_all(self) -> List[VerificationFinding]:
+        """Run continuity, uniqueness, unit-bounds, and UTC clock consistency checks."""
+        findings: List[VerificationFinding] = []
+
+        comm = self._read_csv("commissioning")
+        cont = self.continuity.audit_continuity()
+
+        comm_ids = [r["test_id"] for r in comm]
+        findings.append(
+            VerificationFinding(
+                check_id="V01_COMM_UNIQUE_IDS",
+                stream_name="commissioning",
+                passed=len(comm_ids) == len(set(comm_ids)) and len(comm_ids) > 0,
+                detail="Unique commissioning test IDs after replay deduplication",
+                observed=len(set(comm_ids)),
+                expected=len(comm_ids),
+            )
+        )
+
+        max_ver_mw = max((float(r["verified_mw"]) for r in comm), default=0.0)
+        findings.append(
+            VerificationFinding(
+                check_id="V02_COMM_UNIT_SCALE",
+                stream_name="commissioning",
+                passed=0.5 <= max_ver_mw <= 25.0,
+                detail="All commissioning readings normalized to MW scale",
+                observed=round(max_ver_mw, 4),
+                expected="<= 25.0 MW",
+            )
+        )
+
+        findings.append(
+            VerificationFinding(
+                check_id="V03_AESO_HOURLY_CONTINUITY",
+                stream_name="aeso_clearing",
+                passed=cont["aeso_missing_hours"] == 0 and cont["aeso_duplicate_hours"] == 0,
+                detail="Continuous 26,280-hour UTC clearing spine without gaps or duplicates",
+                observed=f"missing={cont['aeso_missing_hours']}, dup={cont['aeso_duplicate_hours']}",
+                expected="missing=0, dup=0",
+            )
+        )
+
+        findings.append(
+            VerificationFinding(
+                check_id="V04_HIST_HOURLY_CONTINUITY",
+                stream_name="historian_pressure",
+                passed=cont["historian_missing_hours"] == 0 and cont["historian_duplicate_hours"] == 0,
+                detail="Continuous 26,280-hour UTC Process Historian pressure spine",
+                observed=f"missing={cont['historian_missing_hours']}, dup={cont['historian_duplicate_hours']}",
+                expected="missing=0, dup=0",
+            )
+        )
+
+        findings.append(
+            VerificationFinding(
+                check_id="V05_DCS_UTC_HOUR_CONSISTENCY",
+                stream_name="dcs_trips",
+                passed=cont["dcs_trip_rows"] > 0 and cont["dcs_utc_hour_consistent"] == cont["dcs_trip_rows"],
+                detail="Every DCS curtailment event carries a UTC-consistent hour_index inside [0, 26279]",
+                observed=f"{cont['dcs_utc_hour_consistent']}/{cont['dcs_trip_rows']}",
+                expected=f"{cont['dcs_trip_rows']}/{cont['dcs_trip_rows']}",
+            )
+        )
+
+        return findings
+
+
+class PipelineHealthReporter:
+    """Formats JSON and console summaries of schema audits, staging metrics, and checks."""
+
+    @staticmethod
+    def write_health_json(
+        output_dir: str,
+        audits: Dict[str, StreamAuditResult],
+        metrics: Dict[str, StreamStageMetrics],
+        verifications: List[VerificationFinding],
+        manifest: Optional[Dict[str, Any]],
+        quarantine_summary: Dict[str, Dict[str, int]],
+        quality_profile: Optional[Dict[str, Any]] = None,
+        partitions: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        payload = {
+            "pipeline_version": PIPELINE_VERSION,
+            "facility": FACILITY_CODE,
+            "timezone": DEFAULT_TIMEZONE,
+            "schema_audits": {k: v.to_dict() for k, v in sorted(audits.items())},
+            "stage_metrics": {k: v.to_dict() for k, v in sorted(metrics.items())},
+            "quarantine_summary": quarantine_summary,
+            "verifications": [v.to_dict() for v in verifications],
+            "all_verifications_passed": all(v.passed for v in verifications) if verifications else None,
+            "quality_profile": quality_profile,
+            "partitions": partitions,
+            "manifest": manifest,
+        }
+        out_path = os.path.join(output_dir, "staging_pipeline_health.json")
+        with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(payload, fh, indent=2, sort_keys=True)
+            fh.write("\n")
+        return out_path
+
+    @staticmethod
+    def format_console_summary(
+        audits: Dict[str, StreamAuditResult],
+        metrics: Dict[str, StreamStageMetrics],
+        verifications: List[VerificationFinding],
+    ) -> str:
+        lines = [
+            f"=== {FACILITY_CODE} Telemetry Staging ETL v{PIPELINE_VERSION} ===",
+        ]
+        if audits:
+            lines.append("Schema Audits:")
+            for name, a in sorted(audits.items()):
+                status = "CLEAN" if a.is_clean() else "ISSUES"
+                lines.append(
+                    f"  - {name:18s}: {status} | raw={a.raw_rows:6d} | aborts={a.quarantined_status_rows:3d} "
+                    f"| replays={a.replay_tagged_rows:4d} | kw={a.kw_unit_rows:3d} | wraps={a.seq_wrap_events}"
+                )
+        if metrics:
+            lines.append("Staged Outputs:")
+            for name, m in sorted(metrics.items()):
+                lines.append(
+                    f"  - {name:18s}: staged={m.staged_rows_written:6d} (raw={m.raw_rows_read:6d}, "
+                    f"aborts={m.quarantined_aborts:3d}, dedup={m.duplicate_frames_superseded:4d}, "
+                    f"stale={m.stale_sequence_frames_ignored:4d}, units={m.unit_conversions_applied:3d}) "
+                    f"[{m.min_ts_utc} .. {m.max_ts_utc}]"
+                )
+        if verifications:
+            lines.append("Staging Verifications:")
+            for v in verifications:
+                tag = "PASS" if v.passed else "FAIL"
+                lines.append(f"  - [{tag}] {v.check_id}: {v.detail} (observed={v.observed}, expected={v.expected})")
+        return "\n".join(lines)
+
+
+def summarize_stream_distributions(output_dir: str) -> Dict[str, Dict[str, float]]:
+    """Compute lightweight descriptive row-count and bounds telemetry on staged files."""
+    summary: Dict[str, Dict[str, float]] = {}
+
+    comm_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["commissioning"])
+    if os.path.isfile(comm_path):
+        with open(comm_path, "r", encoding="utf-8", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        ver_vals = [float(r["verified_mw"]) for r in rows]
+        pmu_vals = [float(r["pmu_audit_mw"]) for r in rows if r["pmu_audit_mw"] != ""]
+        summary["commissioning"] = {
+            "rows": float(len(rows)),
+            "pmu_rows": float(len(pmu_vals)),
+            "min_verified_mw": min(ver_vals) if ver_vals else 0.0,
+            "max_verified_mw": max(ver_vals) if ver_vals else 0.0,
+        }
+
+    aeso_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["aeso_clearing"])
+    if os.path.isfile(aeso_path):
+        with open(aeso_path, "r", encoding="utf-8", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        sp_vals = [float(r["ffr_spread_cad_mwh"]) for r in rows]
+        rm_vals = [float(r["reserve_margin_mw"]) for r in rows]
+        summary["aeso_clearing"] = {
+            "rows": float(len(rows)),
+            "min_spread_cad": min(sp_vals) if sp_vals else 0.0,
+            "max_spread_cad": max(sp_vals) if sp_vals else 0.0,
+            "median_reserve_mw": statistics.median(rm_vals) if rm_vals else 0.0,
+        }
+
+    trips_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["dcs_trips"])
+    if os.path.isfile(trips_path):
+        with open(trips_path, "r", encoding="utf-8", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        curt_vals = [float(r["curtailment_mwh"]) for r in rows]
+        summary["dcs_trips"] = {
+            "rows": float(len(rows)),
+            "min_curtailment_mwh": min(curt_vals) if curt_vals else 0.0,
+            "max_curtailment_mwh": max(curt_vals) if curt_vals else 0.0,
+        }
+
+    hist_path = os.path.join(output_dir, STAGED_OUTPUT_FILES["historian_pressure"])
+    if os.path.isfile(hist_path):
+        with open(hist_path, "r", encoding="utf-8", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        p_vals = [float(r["stack_diff_pressure_bar"]) for r in rows]
+        summary["historian_pressure"] = {
+            "rows": float(len(rows)),
+            "min_pressure_bar": min(p_vals) if p_vals else 0.0,
+            "max_pressure_bar": max(p_vals) if p_vals else 0.0,
+        }
+
+    return summary
+
+
+class StreamDiffComparator:
+    """Compares current staged CSV metrics and SHA-256 digests against a prior health JSON baseline."""
+
+    def __init__(self, baseline_health_path: str) -> None:
+        self.baseline_health_path = os.path.abspath(baseline_health_path)
+
+    def compare(
+        self,
+        current_metrics: Dict[str, StreamStageMetrics],
+        current_manifest: Optional[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        if not os.path.isfile(self.baseline_health_path):
+            return {
+                "baseline_found": False,
+                "baseline_path": self.baseline_health_path,
+                "streams": {},
+            }
+
+        with open(self.baseline_health_path, "r", encoding="utf-8") as fh:
+            prior = json.load(fh)
+
+        prior_metrics = prior.get("stage_metrics") or {}
+        prior_outputs = (prior.get("manifest") or {}).get("outputs") or {}
+        cur_outputs = (current_manifest or {}).get("outputs") or {}
+
+        stream_diffs: Dict[str, Any] = {}
+        exact_match = True
+        for stream_name, fname in sorted(STAGED_OUTPUT_FILES.items()):
+            cur_m = current_metrics.get(stream_name)
+            prev_m = prior_metrics.get(stream_name) or {}
+            cur_rows = cur_m.staged_rows_written if cur_m else 0
+            prev_rows = int(prev_m.get("staged_rows_written", 0))
+            cur_sha = (cur_outputs.get(fname) or {}).get("sha256", cur_m.output_sha256 if cur_m else "")
+            prev_sha = (prior_outputs.get(fname) or {}).get("sha256", prev_m.get("output_sha256", ""))
+            same_rows = cur_rows == prev_rows
+            same_sha = bool(cur_sha and prev_sha and cur_sha == prev_sha)
+            if not same_rows or (prev_sha and not same_sha):
+                exact_match = False
+            stream_diffs[stream_name] = {
+                "current_rows": cur_rows,
+                "baseline_rows": prev_rows,
+                "row_delta": cur_rows - prev_rows,
+                "sha256_match": same_sha,
+            }
+
+        return {
+            "baseline_found": True,
+            "baseline_path": self.baseline_health_path,
+            "exact_idempotent_match": exact_match,
+            "streams": stream_diffs,
+        }
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(
-        description=f"{OPERATOR_NAME} Elhub Operational Telemetry Staging ETL (v{PIPELINE_VERSION})"
+    parser = argparse.ArgumentParser(
+        description="Bow Valley Hydrogen & Storage Corp. 2025-2027 SCADA & Market Staging ETL"
     )
-    ap.add_argument(
+    parser.add_argument(
         "--input-dir",
-        type=pathlib.Path,
-        default=pathlib.Path("."),
-        help="Directory holding raw Elhub operational CSV and JSON exports.",
+        default=".",
+        help="Directory holding the four raw 2025-2027 historical CSV extracts.",
     )
-    ap.add_argument(
+    parser.add_argument(
         "--output-dir",
-        type=pathlib.Path,
-        default=pathlib.Path("staging_out"),
-        help="Directory where conformed operational staging tables will be written.",
+        default="./staged",
+        help="Destination directory for clean row-level staged CSVs and health JSON.",
     )
-    ap.add_argument(
+    parser.add_argument(
+        "--audit-schema",
+        action="store_true",
+        help="Audit raw CSV headers, types, bounds, and rollover counts without writing staged files.",
+    )
+    parser.add_argument(
         "--verify-staging",
         action="store_true",
-        help="Run post-export operational staging completeness checks and print JSON summary.",
+        help="Run continuity, unit-scale, and UTC clock checks after writing staged CSVs.",
     )
-    ap.add_argument(
-        "--quiet",
+    parser.add_argument(
+        "--checksum-manifest",
         action="store_true",
-        help="Suppress operational progress logs on stderr.",
+        help="Include SHA-256 input/output checksums in staging_pipeline_health.json.",
     )
-    ap.add_argument(
-        "--verbose",
+    parser.add_argument(
+        "--profile-quality",
         action="store_true",
-        help="Enable detailed debug logging.",
+        help="Compute monthly coverage and sequence span profiles in staging_pipeline_health.json.",
     )
-    return ap
+    parser.add_argument(
+        "--write-quarantine",
+        action="store_true",
+        help="Write quarantine_audit_log.csv listing dropped aborts and superseded duplicate rows.",
+    )
+    parser.add_argument(
+        "--partition-by-year",
+        action="store_true",
+        help="Write yearly CSV warehouse partitions under <output-dir>/by_year/.",
+    )
+    parser.add_argument(
+        "--compare-baseline",
+        default=None,
+        help="Optional path to a prior staging_pipeline_health.json for idempotency comparison.",
+    )
+    parser.add_argument(
+        "--print-report",
+        action="store_true",
+        help="Print a concise staging health summary to stdout.",
+    )
+    return parser
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    args = build_arg_parser().parse_args(argv)
-    logger = configure_logging(verbose=args.verbose)
-    if args.quiet:
-        logger.setLevel(logging.ERROR)
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
 
-    orchestrator = NordfjordStagingOrchestrator(
-        input_dir=args.input_dir.resolve(),
-        output_dir=args.output_dir.resolve(),
-        logger=logger,
-    )
-    health = orchestrator.run()
+    engine = TelemetryConformationEngine(args.input_dir, args.output_dir)
+
+    audits: Dict[str, StreamAuditResult] = {}
+    for stream_name, fname in sorted(RAW_STREAM_FILES.items()):
+        audits[stream_name] = engine.schema_registry.audit_stream(
+            stream_name, os.path.join(engine.input_dir, fname)
+        )
+
+    if args.audit_schema:
+        report = PipelineHealthReporter.format_console_summary(audits, {}, [])
+        print(report)
+        return 0 if all(a.is_clean() for a in audits.values()) else 2
+
+    metrics = engine.run_all_streams()
+
+    if args.write_quarantine:
+        engine.quarantine.write_csv(engine.output_dir)
+
+    verifications: List[VerificationFinding] = []
     if args.verify_staging:
-        verif = SettlementQualityVerifier.run_all_verifications(args.output_dir.resolve())
-        health["verification"] = verif
-        print(json.dumps(verif, indent=2, sort_keys=True))
+        verifier = StagingVerifier(engine.output_dir)
+        verifications = verifier.verify_all()
+
+    quality_profile = None
+    if args.profile_quality:
+        profiler = RollingWindowAnomalyProfiler()
+        quality_profile = profiler.profile_staged_outputs(engine.output_dir)
+
+    partitions = None
+    if args.partition_by_year:
+        exporter = PartitionExporter()
+        partitions = exporter.export_yearly_partitions(engine.output_dir)
+
+    manifest = None
+    if args.checksum_manifest or args.compare_baseline:
+        manifest = engine.manifest_writer.build_manifest(engine.input_dir, engine.output_dir, metrics)
+
+    baseline_diff = None
+    if args.compare_baseline:
+        comparator = StreamDiffComparator(args.compare_baseline)
+        baseline_diff = comparator.compare(metrics, manifest)
+
+    health_path = PipelineHealthReporter.write_health_json(
+        engine.output_dir,
+        audits,
+        metrics,
+        verifications,
+        manifest,
+        engine.quarantine.summary_by_stream(),
+        quality_profile=quality_profile,
+        partitions=partitions,
+    )
+
+    if baseline_diff is not None:
+        with open(health_path, "r", encoding="utf-8") as fh:
+            doc = json.load(fh)
+        doc["baseline_comparison"] = baseline_diff
+        with open(health_path, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(doc, fh, indent=2, sort_keys=True)
+            fh.write("\n")
+
+    if args.print_report:
+        print(PipelineHealthReporter.format_console_summary(audits, metrics, verifications))
+        dists = summarize_stream_distributions(engine.output_dir)
+        print("Staged Bounds:", json.dumps(dists, sort_keys=True))
+        if baseline_diff is not None:
+            print("Baseline Diff:", json.dumps(baseline_diff, sort_keys=True))
+
+    if args.verify_staging and not all(v.passed for v in verifications):
+        return 1
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
 '''
 
 
-def write_staging_etl(target_dir: str) -> str:
-    """Write nordfjord_elhub_staging_etl.py (~1,600 lines) into target_dir."""
-    full_src = PIPELINE_SOURCE
-    out_path = os.path.join(target_dir, "nordfjord_elhub_staging_etl.py")
+def write_etl_script(target_dir: str) -> str:
+    os.makedirs(target_dir, exist_ok=True)
+    out_path = os.path.join(target_dir, "bow_valley_scada_historian_etl.py")
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(full_src)
-    n_lines = len(full_src.splitlines())
-    assert n_lines >= 950, f"Expected ~1000+ lines, got {n_lines}"
+        fh.write(ETL_SCRIPT.lstrip("\n"))
     return out_path
-

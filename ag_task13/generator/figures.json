@@ -1,494 +1,556 @@
 {
-  "task": "ag_task13",
-  "as_of": "2027-06-18",
-  "R1_staged_feeder_days": 13146,
-  "R5_falsification_composite": 0.0192,
-  "call_certified": [
-    "Norddal",
-    "Stryn",
-    "Volda"
+  "R1_staged_rows": {
+    "aeso_clearing": 26280,
+    "commissioning": 960,
+    "dcs_trips": 578,
+    "historian_pressure": 26280
+  },
+  "R2_ramp_headroom_mw": {
+    "Bank_A": 36.7,
+    "Bank_B": 35.34,
+    "Facility_Ceff": 126.17
+  },
+  "R3_clearing_margin": {
+    "Low_Wind_CAD_MWh": 157.0,
+    "Moderate_Wind_CAD_MWh": 106.2,
+    "R_net_CAD_k_MWyr": 479.6
+  },
+  "R4_curtailment_risk": {
+    "E_trip_120_MWh_yr": 28764.0,
+    "lam_G_per_1000hr": 9.09,
+    "lam_P_per_1000hr": 100.12
+  },
+  "R5_recommended_tier": [
+    "T100"
   ],
   "constants": {
-    "historical_days_per_district": 2191,
-    "leap_days_2028": 366,
-    "quarter_hours_2028": 35136,
-    "quarter_hour_length_h": 0.25,
-    "active_meters_total": 420,
-    "active_meters_per_district": 70,
-    "moratorium_months_2027": 12,
-    "hours_2025_2026_per_district": 17520,
-    "pq_campaigns_per_district": 72,
-    "hourly_minutes": 60,
-    "iid_sqrt4": 2.0,
-    "pq_tail_sd_threshold": 1.5,
-    "iso_week_53": 53,
-    "variant_count_per_step": 12,
-    "student_t_df": 40,
-    "annual_days_phase": 365.25,
-    "pq_df_campaigns": 71,
-    "pq_df_hours": 23,
-    "pq_df_quarters": 96,
-    "f3_emp_convolve": 0.0098,
-    "ext_joint_min_margin_mwh": 35.5,
-    "ext_single_step_aurland_margin_mwh": 43.5,
-    "rigorous_error_ratio": 23,
-    "reflex_error_ratio": 62,
-    "joint_all_rivals_aurland_margin_mwh": 34.5
+    "N_calls_hr": 340.0,
+    "P_pen_cad_per_mwh": 5200.0,
+    "W_HIGH_P": {
+      "T040": 0.02,
+      "T060": 0.05,
+      "T080": 0.1,
+      "T100": 0.27,
+      "T120": 0.56,
+      "T140": 0.64
+    },
+    "archive_hours": 26280,
+    "band_min_pct": 3.5,
+    "crossing_diag_lo_mw": 390,
+    "diag_mid_bar": 1.2,
+    "dur_mixture_cutoff_min": 32,
+    "f_coinc": 0.145,
+    "hours_per_year": 8760,
+    "k_eq_hr_per_yr": 4.38,
+    "k_hours_per_year": 8.76,
+    "one_thousand": 1000,
+    "settle_share": 0.5,
+    "sigma_op_mw": 5.5,
+    "step3_band_pct": 6.0,
+    "tight_high_bar": 1.9,
+    "tight_safe_bar": 1.5
   },
-  "call": {
-    "certified": [
-      "Norddal",
-      "Stryn",
-      "Volda"
-    ],
-    "reserve_hold": [
-      "Aurland",
-      "Gloppen",
-      "Sunnylven"
-    ],
-    "verdict_sentence": "Certify Norddal, Stryn, and Volda as compliant for the 2028 Elhub 15-minute settlement transition, and place Aurland, Gloppen, and Sunnylven on statutory reserve hold."
+  "etl_health": {
+    "aborts_quarantined": {
+      "aeso_clearing": 161,
+      "commissioning": 105,
+      "dcs_trips": 50,
+      "historian_pressure": 124
+    },
+    "duplicates_superseded": {
+      "aeso_clearing": 2105,
+      "commissioning": 148,
+      "dcs_trips": 95,
+      "historian_pressure": 1840
+    },
+    "raw_kw_packets": 195,
+    "raw_rows": {
+      "aeso_clearing": 28546,
+      "commissioning": 1213,
+      "dcs_trips": 723,
+      "historian_pressure": 28244
+    },
+    "retained_kw_packets": 167,
+    "staged_rows": {
+      "aeso_clearing": 26280,
+      "commissioning": 960,
+      "dcs_trips": 578,
+      "historian_pressure": 26280
+    },
+    "unit_conversions": 195
   },
-  "ceilings_mwh": {
-    "Aurland": 5840.0,
-    "Gloppen": 4780.0,
-    "Norddal": 4120.0,
-    "Stryn": 3180.0,
-    "Sunnylven": 3950.0,
-    "Volda": 2940.0
-  },
-  "tolerance_band_mw": {
-    "Aurland": 5.05,
-    "Gloppen": 5.4,
-    "Norddal": 4.45,
-    "Stryn": 4.75,
-    "Sunnylven": 6.05,
-    "Volda": 3.65
-  },
-  "E1_golden": {
-    "Aurland": 3533.3,
-    "Gloppen": 2436.1,
-    "Norddal": 3248.5,
-    "Stryn": 2115.5,
-    "Sunnylven": 2284.9,
-    "Volda": 2084.8
-  },
-  "E2_golden": {
-    "Aurland": 652.5,
-    "Gloppen": 1258.2,
-    "Norddal": 609.2,
-    "Stryn": 574.0,
-    "Sunnylven": 577.2,
-    "Volda": 532.8
-  },
-  "E3_golden": {
-    "Aurland": 1806.6,
-    "Gloppen": 1348.6,
-    "Norddal": 86.7,
-    "Stryn": 112.8,
-    "Sunnylven": 2078.7,
-    "Volda": 173.6
-  },
-  "total_golden": {
-    "Aurland": 5992.4,
-    "Gloppen": 5042.8,
-    "Norddal": 3944.4,
-    "Stryn": 2802.3,
-    "Sunnylven": 4940.9,
-    "Volda": 2791.3
-  },
-  "margin_golden": {
-    "Aurland": 152.4,
-    "Gloppen": 262.8,
-    "Norddal": -175.6,
-    "Stryn": -377.7,
-    "Sunnylven": 990.9,
-    "Volda": -148.7
-  },
-  "bands": {
-    "E1": {
-      "Aurland": [
-        3427.3,
-        3639.3
+  "recommended_mw": 100,
+  "recommended_tier": "T100",
+  "rejected_tiers_mw": [
+    40,
+    60,
+    80,
+    120,
+    140
+  ],
+  "seed": 132028,
+  "step1": {
+    "Bank_A_mw": 36.7,
+    "Bank_B_mw": 35.34,
+    "Bank_C_mw": 54.13,
+    "C_eff_mw": 126.17,
+    "b_rev_slope": 0.834,
+    "bands": {
+      "Bank_A_mw": [
+        35.42,
+        37.99
       ],
-      "Gloppen": [
-        2363.0,
-        2509.1
+      "Bank_B_mw": [
+        34.1,
+        36.57
       ],
-      "Norddal": [
-        3151.0,
-        3346.0
+      "C_eff_mw": [
+        121.75,
+        130.58
       ],
-      "Stryn": [
-        2052.0,
-        2178.9
-      ],
-      "Sunnylven": [
-        2216.4,
-        2353.5
-      ],
-      "Volda": [
-        2022.3,
-        2147.4
+      "C_eff_mw_1dp": [
+        121.8,
+        130.6
       ]
     },
-    "E2": {
-      "Aurland": [
-        633.0,
-        672.1
+    "hurried_Bank_A_mw": 47.6,
+    "hurried_Bank_B_mw": 47.09,
+    "hurried_C_eff_mw": 148.71,
+    "inv_k_hat": 2.7,
+    "k_hat": 0.37,
+    "modules_per_bank": 8,
+    "nominal_facility_mw": 162.0,
+    "nominal_per_bank_mw": 54.0,
+    "nominal_per_module_mw": 6.75,
+    "one_fact_C_eff_mw": 149.02,
+    "pilot_dual_rows": 320,
+    "pilot_reliability": 0.3,
+    "rigorous_Bank_A_mw": 48.78,
+    "rigorous_Bank_B_mw": 48.36,
+    "rigorous_C_eff_mw": 151.27,
+    "tests_per_module": 40,
+    "total_modules": 24,
+    "variants_C_eff_mw": {
+      "golden": 126.17,
+      "v_eiv_deming": 126.65,
+      "v_fwd_int": 124.76,
+      "v_fwd_row": 124.58,
+      "v_median_mod": 126.15,
+      "v_mod_int": 126.36,
+      "v_trim_10": 126.26
+    },
+    "z_shift_a": -28.8,
+    "z_shift_b": -34.3
+  },
+  "step2": {
+    "High_Wind_cad_mwh": 101.4,
+    "Low_Wind_cad_mwh": 157.0,
+    "Moderate_Wind_cad_mwh": 106.2,
+    "R_net_cad_k_mw_yr": 479.6,
+    "R_net_cad_k_mw_yr_2dp": 479.56,
+    "avg_2028_spread_cad_mwh": 109.49,
+    "bands": {
+      "Low_Wind_cad_mwh": [
+        151.5,
+        162.4
       ],
-      "Gloppen": [
-        1220.4,
-        1295.9
+      "Moderate_Wind_cad_mwh": [
+        102.5,
+        109.9
       ],
-      "Norddal": [
-        590.9,
-        627.5
-      ],
-      "Stryn": [
-        556.8,
-        591.2
-      ],
-      "Sunnylven": [
-        559.9,
-        594.5
-      ],
-      "Volda": [
-        516.9,
-        548.8
+      "R_net_cad_k_mw_yr": [
+        462.8,
+        496.3
       ]
     },
-    "E3": {
-      "Aurland": [
-        1670.0,
-        1915.0
+    "cad_jumps_q1_q4": [
+      80.12,
+      80.53,
+      80.52,
+      80.26
+    ],
+    "cad_q_spread": 0.41,
+    "crossing_diag_lo_mw": 390.0,
+    "crossing_threshold_mw": 450.0,
+    "est_below_slope_cad_per_mw": 0.341,
+    "est_jump_cad_mwh": 67.89,
+    "hist_hours": {
+      "High_Wind": 8280,
+      "Low_Wind": 8400,
+      "Moderate_Wind": 9600
+    },
+    "hurried_R_net_cad_k_mw_yr": 291.63,
+    "hurried_pooled_spread_cad_mwh": 66.58,
+    "log_jumps_q1_q4": [
+      2.37,
+      1.47,
+      0.95,
+      0.59
+    ],
+    "log_q_ratio": 4.04,
+    "one_fact_R_net_cad_k_mw_yr": 589.31,
+    "plan_2028_hours": {
+      "High_Wind": 5081,
+      "Low_Wind": 1051,
+      "Moderate_Wind": 2628
+    },
+    "rigorous_High_Wind_cad_mwh": 30.4,
+    "rigorous_Low_Wind_cad_mwh": 199.1,
+    "rigorous_Mod_Wind_cad_mwh": 80.6,
+    "rigorous_R_net_cad_k_mw_yr": 287.73,
+    "variants_R_net": {
+      "golden": 479.6,
+      "v_bin_10mw": 474.5,
+      "v_excess_over_base": 479.2,
+      "v_huber_add": 479.5,
+      "v_per_tranche_add": 479.0,
+      "v_quad_below": 479.6
+    }
+  },
+  "step3": {
+    "E_trip_100_mwh_yr": 14432.0,
+    "E_trip_120_mwh_yr": 28764.0,
+    "bands": {
+      "E_trip_120_mwh_yr": [
+        27757.0,
+        29771.0
       ],
-      "Gloppen": [
-        1215.0,
-        1455.0
+      "lam_G_per_1000hr": [
+        8.77,
+        9.4
       ],
-      "Norddal": [
-        67.5,
-        110.4
-      ],
-      "Stryn": [
-        86.8,
-        141.5
-      ],
-      "Sunnylven": [
-        1895.0,
-        2170.0
-      ],
-      "Volda": [
-        165.0,
-        200.5
+      "lam_P_per_1000hr": [
+        96.62,
+        103.63
       ]
+    },
+    "d_G_mwh": 13.67,
+    "d_P_mwh": 56.35,
+    "diag_mid_bar": 1.2,
+    "dur_high_min": 59.2,
+    "dur_safe_min": 15.8,
+    "high_to_safe_rate_ratio": 12.0,
+    "hurried_E_trip_120_mwh_yr": 7460.0,
+    "hurried_pooled_rate": 21.99,
+    "lam_G_per_1000hr": 9.09,
+    "lam_P_per_1000hr": 100.12,
+    "n_events_high": 370,
+    "n_events_safe": 208,
+    "n_events_total": 578,
+    "n_hours_high": 3388,
+    "n_hours_safe": 22892,
+    "one_fact_E_trip_120_mwh_yr": 4720.0,
+    "purge_pressure_bar": 1.8,
+    "rate_12_to_18bar": 8.8,
+    "rate_below_12bar": 9.6,
+    "rate_high_bar": 109.2,
+    "rigorous_E_trip_120_mwh_yr": 7460.0,
+    "safe_pressure_bar": 1.5,
+    "variants_E_trip_120": {
+      "golden": 28764.0,
+      "v_dur_mixture": 28310.0,
+      "v_high_175": 28058.0,
+      "v_high_190": 28146.0,
+      "v_tight_safe_135": 28764.0,
+      "v_trimmed_sev": 28636.0
+    },
+    "variants_lam_P": {
+      "golden": 100.12,
+      "v_dur_mixture": 97.7,
+      "v_high_175": 97.58,
+      "v_high_190": 99.0,
+      "v_tight_safe_135": 100.18,
+      "v_trimmed_sev": 100.12
     }
   },
-  "parameters": {
-    "gammas_twfe": {
-      "EV_FAST_HUB": 0.0032,
-      "AQUA_INVERTER": 0.00201,
-      "COMMERCIAL_HV": 0.00078
+  "task": "ag_task13",
+  "valuation": {
+    "margin_over_T080_cad_m": 3.26,
+    "margin_over_T120_cad_m": 1.85,
+    "margin_over_T140_cad_m": 19.08,
+    "routes": {
+      "drop_s1": {
+        "call": "T140",
+        "tiers": {
+          "T040": 17.6164,
+          "T060": 26.0896,
+          "T080": 33.8176,
+          "T100": 37.074,
+          "T120": 35.8589,
+          "T140": 42.2341
+        }
+      },
+      "drop_s2": {
+        "call": "T080",
+        "tiers": {
+          "T040": 10.0993,
+          "T060": 14.8141,
+          "T080": 18.7836,
+          "T100": 18.2815,
+          "T120": 12.6685,
+          "T140": -8.3135
+        }
+      },
+      "drop_s3": {
+        "call": "T120",
+        "tiers": {
+          "T040": 13.5577,
+          "T060": 23.1488,
+          "T080": 32.74,
+          "T100": 42.3311,
+          "T120": 51.2829,
+          "T140": 37.0404
+        }
+      },
+      "fix_s1_only": {
+        "call": "T120",
+        "tiers": {
+          "T040": 6.0407,
+          "T060": 11.8733,
+          "T080": 17.7059,
+          "T100": 23.5386,
+          "T120": 28.7318,
+          "T140": 10.7308
+        }
+      },
+      "fix_s2_only": {
+        "call": "T140",
+        "tiers": {
+          "T040": 13.5577,
+          "T060": 23.1488,
+          "T080": 32.74,
+          "T100": 42.3311,
+          "T120": 51.9222,
+          "T140": 61.2784
+        }
+      },
+      "fix_s3_only": {
+        "call": "T080",
+        "tiers": {
+          "T040": 10.0993,
+          "T060": 14.8141,
+          "T080": 18.7836,
+          "T100": 18.2815,
+          "T120": 13.3079,
+          "T140": 15.9245
+        }
+      },
+      "golden": {
+        "call": "T100",
+        "tiers": {
+          "T040": 17.6164,
+          "T060": 26.0896,
+          "T080": 33.8176,
+          "T100": 37.074,
+          "T120": 35.2196,
+          "T140": 17.996
+        }
+      },
+      "hurried": {
+        "call": "T140",
+        "tiers": {
+          "T040": 6.0407,
+          "T060": 11.8733,
+          "T080": 17.7059,
+          "T100": 23.5386,
+          "T120": 29.3712,
+          "T140": 34.9689
+        }
+      },
+      "rigorous": {
+        "call": "T140",
+        "tiers": {
+          "T040": 5.8846,
+          "T060": 11.6392,
+          "T080": 17.3938,
+          "T100": 23.1483,
+          "T120": 28.9029,
+          "T140": 34.5851
+        }
+      }
     },
-    "gammas_cross_sectional": {
-      "EV_FAST_HUB": 0.00293,
-      "AQUA_INVERTER": 0.00176,
-      "COMMERCIAL_HV": 0.00057
+    "routes_2dp": {
+      "drop_s1": {
+        "call": "T140",
+        "tiers": {
+          "T040": 17.62,
+          "T060": 26.09,
+          "T080": 33.82,
+          "T100": 37.07,
+          "T120": 35.86,
+          "T140": 42.23
+        }
+      },
+      "drop_s2": {
+        "call": "T080",
+        "tiers": {
+          "T040": 10.1,
+          "T060": 14.81,
+          "T080": 18.78,
+          "T100": 18.28,
+          "T120": 12.67,
+          "T140": -8.31
+        }
+      },
+      "drop_s3": {
+        "call": "T120",
+        "tiers": {
+          "T040": 13.56,
+          "T060": 23.15,
+          "T080": 32.74,
+          "T100": 42.33,
+          "T120": 51.28,
+          "T140": 37.04
+        }
+      },
+      "fix_s1_only": {
+        "call": "T120",
+        "tiers": {
+          "T040": 6.04,
+          "T060": 11.87,
+          "T080": 17.71,
+          "T100": 23.54,
+          "T120": 28.73,
+          "T140": 10.73
+        }
+      },
+      "fix_s2_only": {
+        "call": "T140",
+        "tiers": {
+          "T040": 13.56,
+          "T060": 23.15,
+          "T080": 32.74,
+          "T100": 42.33,
+          "T120": 51.92,
+          "T140": 61.28
+        }
+      },
+      "fix_s3_only": {
+        "call": "T080",
+        "tiers": {
+          "T040": 10.1,
+          "T060": 14.81,
+          "T080": 18.78,
+          "T100": 18.28,
+          "T120": 13.31,
+          "T140": 15.92
+        }
+      },
+      "golden": {
+        "call": "T100",
+        "tiers": {
+          "T040": 17.62,
+          "T060": 26.09,
+          "T080": 33.82,
+          "T100": 37.07,
+          "T120": 35.22,
+          "T140": 18.0
+        }
+      },
+      "hurried": {
+        "call": "T140",
+        "tiers": {
+          "T040": 6.04,
+          "T060": 11.87,
+          "T080": 17.71,
+          "T100": 23.54,
+          "T120": 29.37,
+          "T140": 34.97
+        }
+      },
+      "rigorous": {
+        "call": "T140",
+        "tiers": {
+          "T040": 5.88,
+          "T060": 11.64,
+          "T080": 17.39,
+          "T100": 23.15,
+          "T120": 28.9,
+          "T140": 34.59
+        }
+      }
     },
-    "kappas_pq": {
-      "Aurland": 2.346,
-      "Gloppen": 2.355,
-      "Norddal": 1.253,
-      "Stryn": 1.329,
-      "Sunnylven": 2.775,
-      "Volda": 1.067
+    "tiers": {
+      "T040": {
+        "commitment_mw": 40.0,
+        "expected_shortfall_mw": 0.0,
+        "expected_shortfall_mwh": 0.0,
+        "expected_trip_curtailment_mwh": 2076.81,
+        "gross_revenue_cad_m": 19.1823,
+        "net_value_cad_m": 17.6164,
+        "shortfall_penalty_cad_m": 0.0,
+        "total_penalty_cad_m": 1.5659,
+        "trip_penalty_cad_m": 1.5659,
+        "w_high_p": 0.02
+      },
+      "T060": {
+        "commitment_mw": 60.0,
+        "expected_shortfall_mw": 0.0,
+        "expected_shortfall_mwh": 0.0,
+        "expected_trip_curtailment_mwh": 3559.42,
+        "gross_revenue_cad_m": 28.7734,
+        "net_value_cad_m": 26.0896,
+        "shortfall_penalty_cad_m": 0.0,
+        "total_penalty_cad_m": 2.6838,
+        "trip_penalty_cad_m": 2.6838,
+        "w_high_p": 0.05
+      },
+      "T080": {
+        "commitment_mw": 80.0,
+        "expected_shortfall_mw": 0.0,
+        "expected_shortfall_mwh": 0.0,
+        "expected_trip_curtailment_mwh": 6030.43,
+        "gross_revenue_cad_m": 38.3645,
+        "net_value_cad_m": 33.8176,
+        "shortfall_penalty_cad_m": 0.0,
+        "total_penalty_cad_m": 4.5469,
+        "trip_penalty_cad_m": 4.5469,
+        "w_high_p": 0.1
+      },
+      "T100": {
+        "commitment_mw": 100.0,
+        "expected_shortfall_mw": 0.0,
+        "expected_shortfall_mwh": 0.0,
+        "expected_trip_curtailment_mwh": 14431.88,
+        "gross_revenue_cad_m": 47.9557,
+        "net_value_cad_m": 37.074,
+        "shortfall_penalty_cad_m": 0.0,
+        "total_penalty_cad_m": 10.8816,
+        "trip_penalty_cad_m": 10.8816,
+        "w_high_p": 0.27
+      },
+      "T120": {
+        "commitment_mw": 120.0,
+        "expected_shortfall_mw": 0.3616,
+        "expected_shortfall_mwh": 122.95,
+        "expected_trip_curtailment_mwh": 28763.77,
+        "gross_revenue_cad_m": 57.5468,
+        "net_value_cad_m": 35.2196,
+        "shortfall_penalty_cad_m": 0.6394,
+        "total_penalty_cad_m": 22.3272,
+        "trip_penalty_cad_m": 21.6879,
+        "w_high_p": 0.56
+      },
+      "T140": {
+        "commitment_mw": 140.0,
+        "expected_shortfall_mw": 13.8422,
+        "expected_shortfall_mwh": 4706.35,
+        "expected_trip_curtailment_mwh": 32717.39,
+        "gross_revenue_cad_m": 67.1379,
+        "net_value_cad_m": 17.996,
+        "shortfall_penalty_cad_m": 24.473,
+        "total_penalty_cad_m": 49.1419,
+        "trip_penalty_cad_m": 24.6689,
+        "w_high_p": 0.64
+      }
     },
-    "kappa_pooled": 1.854
-  },
-  "routes": {
-    "E1_hurried_iso": {
-      "Aurland": 3280.0,
-      "Gloppen": 2291.9,
-      "Norddal": 3759.0,
-      "Stryn": 2377.2,
-      "Sunnylven": 2151.1,
-      "Volda": 2319.3
-    },
-    "E1_rigorous_spline": {
-      "Aurland": 3366.6,
-      "Gloppen": 2338.7,
-      "Norddal": 3635.0,
-      "Stryn": 2302.2,
-      "Sunnylven": 2202.6,
-      "Volda": 2274.2
-    },
-    "E1_one_fact_mmdd": {
-      "Aurland": 3369.6,
-      "Gloppen": 2341.2,
-      "Norddal": 3637.2,
-      "Stryn": 2304.9,
-      "Sunnylven": 2205.3,
-      "Volda": 2276.2
-    },
-    "E2_hurried_trailing": {
-      "Aurland": 391.6,
-      "Gloppen": 726.4,
-      "Norddal": 703.9,
-      "Stryn": 1596.6,
-      "Sunnylven": 387.5,
-      "Volda": 620.1
-    },
-    "E2_rigorous_cs_no28": {
-      "Aurland": 893.6,
-      "Gloppen": 1187.4,
-      "Norddal": 1215.3,
-      "Stryn": 2471.2,
-      "Sunnylven": 774.4,
-      "Volda": 1109.1
-    },
-    "E2_one_fact_cs28": {
-      "Aurland": 576.1,
-      "Gloppen": 1121.4,
-      "Norddal": 536.5,
-      "Stryn": 514.1,
-      "Sunnylven": 501.1,
-      "Volda": 464.0
-    },
-    "E3_hurried_iid2": {
-      "Aurland": 965.1,
-      "Gloppen": 660.1,
-      "Norddal": 1088.7,
-      "Stryn": 1018.6,
-      "Sunnylven": 493.2,
-      "Volda": 2451.7
-    },
-    "E3_direct_hourly": {
-      "Aurland": 6.3,
-      "Gloppen": 1.0,
-      "Norddal": 11.2,
-      "Stryn": 6.5,
-      "Sunnylven": 1.2,
-      "Volda": 129.6
-    },
-    "E3_rigorous_ou": {
-      "Aurland": 18.1,
-      "Gloppen": 7.8,
-      "Norddal": 24.4,
-      "Stryn": 21.5,
-      "Sunnylven": 2.7,
-      "Volda": 159.5
-    },
-    "E3_one_fact_pooled": {
-      "Aurland": 687.6,
-      "Gloppen": 450.9,
-      "Norddal": 793.3,
-      "Stryn": 734.0,
-      "Sunnylven": 323.5,
-      "Volda": 1943.2
-    },
-    "total_reflex": {
-      "Aurland": 4636.7,
-      "Gloppen": 3678.4,
-      "Norddal": 5551.6,
-      "Stryn": 4992.3,
-      "Sunnylven": 3031.8,
-      "Volda": 5391.0
-    },
-    "total_direct": {
-      "Aurland": 3464.0,
-      "Gloppen": 2923.2,
-      "Norddal": 4420.6,
-      "Stryn": 3963.9,
-      "Sunnylven": 2433.4,
-      "Volda": 3053.1
-    },
-    "total_rigorous": {
-      "Aurland": 4278.4,
-      "Gloppen": 3533.9,
-      "Norddal": 4874.6,
-      "Stryn": 4794.9,
-      "Sunnylven": 2979.7,
-      "Volda": 3542.8
-    },
-    "total_drop_S1": {
-      "Aurland": 5739.1,
-      "Gloppen": 4898.7,
-      "Norddal": 4454.9,
-      "Stryn": 3063.9,
-      "Sunnylven": 4807.0,
-      "Volda": 3025.8
-    },
-    "total_drop_S2": {
-      "Aurland": 5731.5,
-      "Gloppen": 4511.1,
-      "Norddal": 4039.1,
-      "Stryn": 3824.8,
-      "Sunnylven": 4751.2,
-      "Volda": 2878.5
-    },
-    "total_drop_S3": {
-      "Aurland": 5150.9,
-      "Gloppen": 4354.3,
-      "Norddal": 4946.4,
-      "Stryn": 3708.0,
-      "Sunnylven": 3355.3,
-      "Volda": 5069.3
-    },
-    "certified_reflex": [
-      "Aurland",
-      "Gloppen",
-      "Sunnylven"
-    ],
-    "certified_direct": [
-      "Aurland",
-      "Gloppen",
-      "Sunnylven"
-    ],
-    "certified_rigorous": [
-      "Aurland",
-      "Gloppen",
-      "Sunnylven"
-    ],
-    "certified_drop_S1": [
-      "Aurland",
-      "Stryn"
-    ],
-    "certified_drop_S2": [
-      "Aurland",
-      "Gloppen",
-      "Norddal",
-      "Volda"
-    ],
-    "certified_drop_S3": [
-      "Aurland",
-      "Gloppen",
-      "Sunnylven"
-    ]
-  },
-  "valid_alternatives": {
-    "V1_s1_2022_fourier6_huber": {
-      "Aurland": 3526.3,
-      "Gloppen": 2436.1,
-      "Norddal": 3248.5,
-      "Stryn": 2116.3,
-      "Sunnylven": 2277.1,
-      "Volda": 2080.4
-    },
-    "V2_s1_2021_fourier4_ols_int": {
-      "Aurland": 3533.6,
-      "Gloppen": 2434.8,
-      "Norddal": 3248.4,
-      "Stryn": 2113.0,
-      "Sunnylven": 2285.7,
-      "Volda": 2084.6
-    },
-    "V3_s2_first_differences": {
-      "Aurland": 659.2,
-      "Gloppen": 1269.9,
-      "Norddal": 616.2,
-      "Stryn": 578.5,
-      "Sunnylven": 585.3,
-      "Volda": 539.3
-    },
-    "V4_s2_wls_2024_2026": {
-      "Aurland": 651.7,
-      "Gloppen": 1256.7,
-      "Norddal": 608.1,
-      "Stryn": 573.6,
-      "Sunnylven": 575.9,
-      "Volda": 532.0
-    },
-    "V5_s3_fourier4_empirical": {
-      "Aurland": 1805.6,
-      "Gloppen": 1327.7,
-      "Norddal": 74.9,
-      "Stryn": 97.1,
-      "Sunnylven": 2095.9,
-      "Volda": 194.0
-    },
-    "V6_s3_median_student_t": {
-      "Aurland": 1827.3,
-      "Gloppen": 1378.9,
-      "Norddal": 103.2,
-      "Stryn": 131.8,
-      "Sunnylven": 2096.8,
-      "Volda": 192.8
-    },
-    "V7_s3_additive_ortho_df": {
-      "Aurland": 1787.0,
-      "Gloppen": 1255.9,
-      "Norddal": 82.9,
-      "Stryn": 113.8,
-      "Sunnylven": 1963.1,
-      "Volda": 170.9
-    },
-    "V8_s3_emp_convolve": {
-      "Aurland": 1712.5,
-      "Gloppen": 1238.5,
-      "Norddal": 77.5,
-      "Stryn": 108.7,
-      "Sunnylven": 1896.9,
-      "Volda": 185.6
-    },
-    "V9_s3_dfcorr_ratio": {
-      "Aurland": 1697.7,
-      "Gloppen": 1258.8,
-      "Norddal": 82.1,
-      "Stryn": 106.0,
-      "Sunnylven": 1944.2,
-      "Volda": 171.2
+    "tiers_net_2dp": {
+      "T040": 17.62,
+      "T060": 26.09,
+      "T080": 33.82,
+      "T100": 37.07,
+      "T120": 35.22,
+      "T140": 18.0
     }
-  },
-  "cartesian": {
-    "count": 1728,
-    "flips": 0,
-    "worst_margin_mwh": {
-      "Aurland": 123.3,
-      "Gloppen": 225.8,
-      "Norddal": 151.2,
-      "Stryn": 352.4,
-      "Sunnylven": 962.4,
-      "Volda": 120.7
-    },
-    "min_worst_margin_mwh": 120.7,
-    "extended_count": 2160,
-    "extended_flips": 0,
-    "extended_min_margin_mwh": 35.5
-  },
-  "falsification": {
-    "F1": {
-      "golden": 0.0066,
-      "iso_week": 0.6277,
-      "smooth_cal": 0.5937,
-      "mmdd_avg": 0.2929
-    },
-    "F2": {
-      "golden": 0.0363,
-      "cross_sectional": 0.1319,
-      "trailing_flat": 1.0
-    },
-    "F3": {
-      "golden": 0.0147,
-      "hourly_direct": 0.7106,
-      "iid_sqrt4": 1.9447,
-      "ou_rig": 0.6168,
-      "pooled_kappa": 1.6265
-    },
-    "composite": {
-      "golden": 0.0192,
-      "reflex": 1.1908,
-      "direct": 0.7794,
-      "rigorous": 0.4474,
-      "one_fact": 0.6838
-    }
-  },
-  "staging_health": {
-    "feeder_days_staged": 13146,
-    "meter_months_staged": 20160,
-    "hourly_imbal_staged": 105120,
-    "pq_5min_staged": 124416,
-    "quarantined_rows": 0,
-    "polarity_clamped_rows": 0,
-    "alignment_fanout_slots": 0
   }
 }

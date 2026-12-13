@@ -1,768 +1,525 @@
 {
   "rubric": "v6",
   "steps": {
-    "Step1": {
-      "title": "2028 calendar-aligned quadratic technical line losses",
-      "hard": true,
+    "1": {
+      "title": "Effective continuous fast-ramp headroom (MW)",
       "share": 25.0
     },
-    "Step2": {
-      "title": "2028 unbilled revenue-meter CT harmonic-drift losses",
-      "hard": true,
+    "2": {
+      "title": "Projected 2028 annual net AESO FFR clearing margin (CAD k/MW-yr)",
       "share": 25.0
     },
-    "Step3": {
-      "title": "2028 15-minute settlement imbalance overshoot exposure",
-      "hard": true,
+    "3": {
+      "title": "State-dependent forced curtailment risk envelope (trips per thousand hours and MWh/yr)",
       "share": 25.0
     }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed historical staging extracts",
+      "name": "Conformed 2025-2027 commissioning, AESO clearing, DCS trip, and Process Historian staging tables",
       "graded_as": "Instruction following",
-      "figure": "R1_staged_feeder_days",
+      "figure": "R1_staged_rows",
       "depends": [],
-      "golden": 13146,
-      "band": [
-        13146,
-        13146
-      ],
-      "exact": true,
+      "independent": "raw historical CSV exports",
+      "golden": {
+        "commissioning": 960,
+        "aeso_clearing": 26280,
+        "dcs_trips": 578,
+        "historian_pressure": 26280
+      },
+      "bands": {
+        "commissioning": [
+          960,
+          960
+        ],
+        "aeso_clearing": [
+          26280,
+          26280
+        ],
+        "dcs_trips": [
+          578,
+          578
+        ],
+        "historian_pressure": [
+          26280,
+          26280
+        ]
+      },
       "passes": {
-        "quick": 14820,
-        "careful": 13146,
-        "thorough": 13146
+        "quick": {
+          "commissioning": 1213,
+          "aeso_clearing": 28546,
+          "dcs_trips": 723,
+          "historian_pressure": 28244
+        },
+        "careful": {
+          "commissioning": 960,
+          "aeso_clearing": 26280,
+          "dcs_trips": 578,
+          "historian_pressure": 26280
+        },
+        "thorough": {
+          "commissioning": 960,
+          "aeso_clearing": 26280,
+          "dcs_trips": 578,
+          "historian_pressure": 26280
+        }
       }
     },
     {
       "id": "R2",
-      "name": "2028 technical line losses E1",
-      "step": "Step1",
-      "graded_as": "Step 1 result",
-      "figure": "E1_golden",
-      "depends": [],
-      "independent": "elhub_feeder_daily_telemetry_2021_2026.csv, fjord_maritime_dispatch_log_2021_2026.csv, fjord_maritime_contracts_2028.csv",
+      "name": "Effective continuous fast-ramp headroom for Bank A, Bank B, and Facility C_eff (MW)",
+      "graded_as": "Ask 1",
+      "step": "1",
+      "figure": "R2_ramp_headroom_mw",
+      "depends": [
+        "R1"
+      ],
+      "independent": "staged_commissioning_tests.csv",
+      "precedent": [
+        "L143"
+      ],
       "golden": {
-        "Aurland": 3533.3,
-        "Gloppen": 2436.1,
-        "Norddal": 3248.5,
-        "Stryn": 2115.5,
-        "Sunnylven": 2284.9,
-        "Volda": 2084.8
+        "Bank_A": 36.7,
+        "Bank_B": 35.34,
+        "Facility_Ceff": 126.17
       },
       "bands": {
-        "Aurland": [
-          3427.3,
-          3639.3
+        "Bank_A": [
+          35.42,
+          37.99
         ],
-        "Gloppen": [
-          2363.0,
-          2509.1
+        "Bank_B": [
+          34.1,
+          36.57
         ],
-        "Norddal": [
-          3151.0,
-          3346.0
-        ],
-        "Stryn": [
-          2052.0,
-          2178.9
-        ],
-        "Sunnylven": [
-          2216.4,
-          2353.5
-        ],
-        "Volda": [
-          2022.3,
-          2147.4
+        "Facility_Ceff": [
+          121.75,
+          130.58
         ]
       },
       "passes": {
         "quick": {
-          "Aurland": 3924.6,
-          "Gloppen": 2810.6,
-          "Norddal": 4743.1,
-          "Stryn": 3021.9,
-          "Sunnylven": 2617.2,
-          "Volda": 2948.4
+          "Bank_A": 47.6,
+          "Bank_B": 47.09,
+          "Facility_Ceff": 148.71
         },
         "careful": {
-          "Aurland": 3280.0,
-          "Gloppen": 2291.9,
-          "Norddal": 3759.0,
-          "Stryn": 2377.2,
-          "Sunnylven": 2151.1,
-          "Volda": 2319.3
+          "Bank_A": 48.78,
+          "Bank_B": 48.36,
+          "Facility_Ceff": 151.27
         },
         "thorough": {
-          "Aurland": 3533.3,
-          "Gloppen": 2436.1,
-          "Norddal": 3248.5,
-          "Stryn": 2115.5,
-          "Sunnylven": 2284.9,
-          "Volda": 2084.8
+          "Bank_A": 36.7,
+          "Bank_B": 35.34,
+          "Facility_Ceff": 126.17
         }
-      },
-      "precedent": [
-        "N48",
-        "L145"
-      ]
+      }
     },
     {
       "id": "R3",
-      "name": "2028 unbilled meter harmonic-drift losses E2",
-      "step": "Step2",
-      "graded_as": "Step 2 result",
-      "figure": "E2_golden",
-      "depends": [],
-      "independent": "ci_meter_monthly_reconciliation_2023_2026.csv, ct_calibration_field_register_2023_2026.csv, calibration_schedule_2028.csv",
+      "name": "Projected 2028 AESO wind-tranche clearing spreads and annual net margin R_net (CAD k/MW-yr)",
+      "graded_as": "Ask 2",
+      "step": "2",
+      "figure": "R3_clearing_margin",
+      "depends": [
+        "R1"
+      ],
+      "independent": "staged_aeso_clearing.csv and aeso_2028_wind_reserve_outlook.csv",
+      "precedent": [
+        "L142"
+      ],
       "golden": {
-        "Aurland": 652.5,
-        "Gloppen": 1258.2,
-        "Norddal": 609.2,
-        "Stryn": 574.0,
-        "Sunnylven": 577.2,
-        "Volda": 532.8
+        "Low_Wind_CAD_MWh": 157.0,
+        "Moderate_Wind_CAD_MWh": 106.2,
+        "R_net_CAD_k_MWyr": 479.6
       },
       "bands": {
-        "Aurland": [
-          633.0,
-          672.1
+        "Low_Wind_CAD_MWh": [
+          151.5,
+          162.4
         ],
-        "Gloppen": [
-          1220.4,
-          1295.9
+        "Moderate_Wind_CAD_MWh": [
+          102.5,
+          109.9
         ],
-        "Norddal": [
-          590.9,
-          627.5
-        ],
-        "Stryn": [
-          556.8,
-          591.2
-        ],
-        "Sunnylven": [
-          559.9,
-          594.5
-        ],
-        "Volda": [
-          516.9,
-          548.8
+        "R_net_CAD_k_MWyr": [
+          462.8,
+          496.3
         ]
       },
       "passes": {
         "quick": {
-          "Aurland": 489.5,
-          "Gloppen": 908.0,
-          "Norddal": 879.8,
-          "Stryn": 1995.7,
-          "Sunnylven": 484.4,
-          "Volda": 775.1
+          "Low_Wind_CAD_MWh": 66.6,
+          "Moderate_Wind_CAD_MWh": 66.6,
+          "R_net_CAD_k_MWyr": 291.6
         },
         "careful": {
-          "Aurland": 391.6,
-          "Gloppen": 726.4,
-          "Norddal": 703.9,
-          "Stryn": 1596.6,
-          "Sunnylven": 387.5,
-          "Volda": 620.1
+          "Low_Wind_CAD_MWh": 199.1,
+          "Moderate_Wind_CAD_MWh": 80.6,
+          "R_net_CAD_k_MWyr": 287.7
         },
         "thorough": {
-          "Aurland": 652.5,
-          "Gloppen": 1258.2,
-          "Norddal": 609.2,
-          "Stryn": 574.0,
-          "Sunnylven": 577.2,
-          "Volda": 532.8
+          "Low_Wind_CAD_MWh": 157.0,
+          "Moderate_Wind_CAD_MWh": 106.2,
+          "R_net_CAD_k_MWyr": 479.6
         }
-      },
-      "precedent": [
-        "L139",
-        "L146"
-      ]
+      }
     },
     {
       "id": "R4",
-      "name": "2028 15-minute imbalance overshoot E3",
-      "step": "Step3",
-      "graded_as": "Step 3 result",
-      "figure": "E3_golden",
-      "depends": [],
-      "independent": "hourly_imbalance_settlement_2025_2026.csv, substation_pq_5min_samples_2025_2026.csv",
+      "name": "Grid-harmonic trip rate, high-pressure purge trip rate, and 120 MW standby curtailment exposure",
+      "graded_as": "Ask 3",
+      "step": "3",
+      "figure": "R4_curtailment_risk",
+      "depends": [
+        "R1"
+      ],
+      "independent": "staged_dcs_trips.csv and staged_historian_pressure.csv",
+      "precedent": [
+        "L137"
+      ],
       "golden": {
-        "Aurland": 1806.6,
-        "Gloppen": 1348.6,
-        "Norddal": 86.7,
-        "Stryn": 112.8,
-        "Sunnylven": 2078.7,
-        "Volda": 173.6
+        "lam_G_per_1000hr": 9.09,
+        "lam_P_per_1000hr": 100.12,
+        "E_trip_120_MWh_yr": 28764.0
       },
       "bands": {
-        "Aurland": [
-          1670.0,
-          1915.0
+        "lam_G_per_1000hr": [
+          8.77,
+          9.4
         ],
-        "Gloppen": [
-          1215.0,
-          1455.0
+        "lam_P_per_1000hr": [
+          96.62,
+          103.63
         ],
-        "Norddal": [
-          67.5,
-          110.4
-        ],
-        "Stryn": [
-          86.8,
-          141.5
-        ],
-        "Sunnylven": [
-          1895.0,
-          2170.0
-        ],
-        "Volda": [
-          165.0,
-          200.5
+        "E_trip_120_MWh_yr": [
+          27757.0,
+          29771.0
         ]
       },
       "passes": {
         "quick": {
-          "Aurland": 7.7,
-          "Gloppen": 1.2,
-          "Norddal": 13.6,
-          "Stryn": 8.0,
-          "Sunnylven": 1.5,
-          "Volda": 158.1
+          "lam_G_per_1000hr": 21.99,
+          "lam_P_per_1000hr": 0.0,
+          "E_trip_120_MWh_yr": 7460.0
         },
         "careful": {
-          "Aurland": 965.1,
-          "Gloppen": 660.1,
-          "Norddal": 1088.7,
-          "Stryn": 1018.6,
-          "Sunnylven": 493.2,
-          "Volda": 2451.7
+          "lam_G_per_1000hr": 21.99,
+          "lam_P_per_1000hr": 0.0,
+          "E_trip_120_MWh_yr": 7460.0
         },
         "thorough": {
-          "Aurland": 1806.6,
-          "Gloppen": 1348.6,
-          "Norddal": 86.7,
-          "Stryn": 112.8,
-          "Sunnylven": 2078.7,
-          "Volda": 173.6
+          "lam_G_per_1000hr": 9.09,
+          "lam_P_per_1000hr": 100.12,
+          "E_trip_120_MWh_yr": 28764.0
         }
-      },
-      "precedent": [
-        "L135",
-        "L114"
-      ]
+      }
     },
     {
       "id": "R5",
-      "name": "Closed-archive falsification F1-F3",
-      "graded_as": "Step-by-Step",
-      "figure": "R5_falsification_composite",
-      "depends": [],
-      "independent": "historical 2021-2026 archives only",
-      "golden": 0.0192,
-      "band": [
-        0.0,
-        0.05
-      ],
-      "passes": {
-        "quick": 1.35,
-        "careful": 1.1908,
-        "thorough": 0.0192
-      },
-      "precedent": [
-        "L01",
-        "N48"
-      ]
-    },
-    {
-      "id": "R6",
-      "name": "2028 certification verdict",
+      "name": "Optimal 2028 AESO Firm FFR bid tier (T100, 100 MW)",
       "graded_as": "Recommendation",
-      "figure": "call_certified",
+      "figure": "R5_recommended_tier",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
       "independent": "",
+      "precedent": [
+        "L147"
+      ],
       "golden": [
-        "Norddal",
-        "Stryn",
-        "Volda"
+        "T100"
       ],
       "passes": {
         "quick": [
-          "Aurland",
-          "Gloppen",
-          "Sunnylven"
+          "T140"
         ],
         "careful": [
-          "Aurland",
-          "Gloppen",
-          "Sunnylven"
+          "T140"
         ],
         "thorough": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
-      },
-      "precedent": [
-        "L63",
-        "L146"
-      ]
+      }
     }
   ],
-  "hints": [
-    {
-      "sentence": "ISO-week templates drift against Gregorian calendar-date industrial load campaigns across 2026-W53 and leap year 2028.",
-      "rescues": [
-        "R2"
-      ]
-    },
-    {
-      "sentence": "CT harmonic under-registration resets to zero at each field calibration and climbs with elapsed months since reset.",
-      "rescues": [
-        "R3"
-      ]
-    },
-    {
-      "sentence": "15-minute settlement imbalance variance scales from 60-minute hourly variance by each district's sub-hourly PQ correlation ratio.",
-      "rescues": [
-        "R4"
-      ]
-    }
-  ],
+  "weights": {
+    "recommendation": 15,
+    "components": 0,
+    "asks": 75,
+    "instruction": 10
+  },
   "routes": [
     {
-      "name": "Golden",
+      "name": "Golden (structural forward anchoring + additive CAD crossing + Process Historian purge separation)",
       "answer": [
-        "Norddal",
-        "Stryn",
-        "Volda"
+        "T100"
       ],
       "golden": true
     },
     {
-      "name": "Reflex",
+      "name": "Hurried face-value / pooled historical",
       "answer": [
-        "Aurland",
-        "Gloppen",
-        "Sunnylven"
+        "T140"
       ]
     },
     {
-      "name": "Direct",
+      "name": "Rigorous pilot inverse OLS + log-price crossing + SCADA-only THD GLM",
       "answer": [
-        "Aurland",
-        "Gloppen",
-        "Sunnylven"
+        "T140"
       ]
     },
     {
-      "name": "Rigorous standard",
+      "name": "Drop Step 1 anchoring only",
       "answer": [
-        "Aurland",
-        "Gloppen",
-        "Sunnylven"
+        "T140"
       ]
     },
     {
-      "name": "Drop S1 alone",
+      "name": "Drop Step 2 additive crossing only",
       "answer": [
-        "Aurland",
-        "Stryn"
+        "T080"
       ]
     },
     {
-      "name": "Drop S2 alone",
+      "name": "Drop Step 3 purge state separation only",
       "answer": [
-        "Aurland",
-        "Gloppen",
-        "Norddal",
-        "Volda"
-      ]
-    },
-    {
-      "name": "Drop S3 alone",
-      "answer": [
-        "Aurland",
-        "Gloppen",
-        "Sunnylven"
+        "T120"
       ]
     }
   ],
-  "factorial": {
-    "profile": "each",
-    "golden_answer": [
-      "Norddal",
-      "Stryn",
-      "Volda"
-    ],
-    "reflex_route": {
-      "answer": [
-        "Aurland",
-        "Gloppen",
-        "Sunnylven"
-      ]
-    },
-    "judgments": [
-      {
-        "id": "S1",
-        "name": "Calendar-date vs ISO-week quadratic resistive coincidence across 2026-W53 and leap year 2028",
-        "kind": "stump",
-        "step": "Step1",
-        "precedent": [
-          "N48",
-          "L145"
-        ],
-        "dropped": {
-          "answer": [
-            "Aurland",
-            "Stryn"
-          ],
-          "results_moved": [
-            "R2"
-          ]
-        },
-        "alone": {
-          "answer": [
-            "Aurland",
-            "Gloppen",
-            "Sunnylven"
-          ],
-          "results_rescued": [
-            "R2"
-          ]
-        }
-      },
-      {
-        "id": "S2",
-        "name": "Within-meter CT harmonic-drift reset trajectory replayed through 2027 moratorium and 2028 schedule",
-        "kind": "stump",
-        "step": "Step2",
-        "precedent": [
-          "L139",
-          "L146"
-        ],
-        "dropped": {
-          "answer": [
-            "Aurland",
-            "Gloppen",
-            "Norddal",
-            "Volda"
-          ],
-          "results_moved": [
-            "R3"
-          ]
-        },
-        "alone": {
-          "answer": [
-            "Aurland",
-            "Gloppen",
-            "Sunnylven"
-          ],
-          "results_rescued": [
-            "R3"
-          ]
-        }
-      },
-      {
-        "id": "S3",
-        "name": "District-specific 15-min vs 60-min PQ variance support ratio transfer",
-        "kind": "stump",
-        "step": "Step3",
-        "precedent": [
-          "L135",
-          "L114"
-        ],
-        "dropped": {
-          "answer": [
-            "Aurland",
-            "Gloppen",
-            "Sunnylven"
-          ],
-          "results_moved": [
-            "R4"
-          ]
-        },
-        "alone": {
-          "answer": [
-            "Aurland",
-            "Gloppen"
-          ],
-          "results_rescued": [
-            "R4"
-          ]
-        }
-      },
-      {
-        "id": "R_HYG",
-        "name": "Record scoping: replay deduplication via intact staging ETL, unit/date parsing, test exclusions",
-        "kind": "reflex",
-        "precedent": [
-          "R170"
-        ],
-        "dropped": {
-          "answer": [
-            "Norddal",
-            "Stryn",
-            "Volda"
-          ],
-          "results_moved": []
-        },
-        "alone": {
-          "answer": [
-            "Aurland",
-            "Gloppen",
-            "Sunnylven"
-          ],
-          "results_rescued": []
-        }
-      }
-    ],
-    "pairs": [
-      {
-        "steps": [
-          "Step1",
-          "Step2"
-        ],
-        "answer": [
-          "Aurland",
-          "Gloppen"
-        ]
-      },
-      {
-        "steps": [
-          "Step1",
-          "Step3"
-        ],
-        "answer": [
-          "Aurland",
-          "Gloppen",
-          "Sunnylven"
-        ]
-      },
-      {
-        "steps": [
-          "Step2",
-          "Step3"
-        ],
-        "answer": [
-          "Aurland",
-          "Gloppen",
-          "Sunnylven"
-        ]
-      }
-    ]
-  },
   "forcing": {
     "kind": "set",
-    "golden_answer": [
-      "Norddal",
-      "Stryn",
-      "Volda"
-    ],
     "golden_family": [
       {
-        "name": "w2021_fourier4_ols + twfe_m0 + hod_mean_gaussian",
+        "name": "Golden primary estimator",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "name": "w2021_fourier4_huber + twfe_m18 + fourier4_student_t",
+        "name": "Row-level forward anchoring OLS (S1)",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "name": "w2021_fourier4_ols_int + fd_m12 + trim5_empirical_rescale",
+        "name": "Deming EIV forward slope (S1)",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "name": "w2021_fourier6_ols + wls_m6 + fourier4_gaussian",
+        "name": "Per-tranche additive crossing OLS (S2)",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "name": "w2021_fourier6_huber + twfe_m0 + fourier6_student_t",
+        "name": "Huber IRLS additive crossing (S2)",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "name": "w2021_fourier6_ols_int + twfe_m18 + hod_mean_empirical_rescale",
+        "name": "Duration-mixture purge split >32 min (S3)",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
-        ]
-      },
-      {
-        "name": "w2022_fourier4_ols + fd_m12 + fourier6_gaussian",
-        "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
-        ]
-      },
-      {
-        "name": "w2022_fourier4_huber + wls_m6 + trim5_student_t",
-        "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
-        ]
-      },
-      {
-        "name": "w2022_fourier4_ols_int + twfe_m0 + fourier4_empirical_rescale",
-        "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
-        ]
-      },
-      {
-        "name": "w2022_fourier6_ols + twfe_m18 + trim5_gaussian",
-        "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
-        ]
-      },
-      {
-        "name": "w2022_fourier6_huber + fd_m12 + hod_mean_student_t",
-        "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
-        ]
-      },
-      {
-        "name": "w2022_fourier6_ols_int + wls_m6 + fourier6_empirical_rescale",
-        "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       }
     ],
     "shortcuts": [
       {
-        "name": "Reflex route",
+        "name": "Face-value + pooled historical + pooled DCS",
         "answer": [
-          "Aurland",
-          "Gloppen",
-          "Sunnylven"
+          "T140"
         ]
       },
       {
-        "name": "Direct route",
+        "name": "Pilot inverse OLS + log crossing + THD GLM",
         "answer": [
-          "Aurland",
-          "Gloppen",
-          "Sunnylven"
+          "T140"
         ]
       },
       {
-        "name": "Rigorous standard route",
+        "name": "Drop S1 anchoring",
         "answer": [
-          "Aurland",
-          "Gloppen",
-          "Sunnylven"
+          "T140"
         ]
       },
       {
-        "name": "Drop S1 alone",
+        "name": "Drop S2 additive crossing",
         "answer": [
-          "Aurland",
-          "Stryn"
+          "T080"
         ]
       },
       {
-        "name": "Drop S2 alone",
+        "name": "Drop S3 pressure-state purge",
         "answer": [
-          "Aurland",
-          "Gloppen",
-          "Norddal",
-          "Volda"
-        ]
-      },
-      {
-        "name": "Drop S3 alone",
-        "answer": [
-          "Aurland",
-          "Gloppen",
-          "Sunnylven"
+          "T120"
         ]
       }
     ],
     "perturbations": [
       {
-        "input": "Step 1 fitted loss scale -3%",
+        "input": "Step 1 C_eff +3.5% upper band",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "input": "Step 1 fitted loss scale +3%",
+        "input": "Step 1 C_eff -3.5% lower band",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "input": "Step 2 fitted CT drift gamma -8%",
+        "input": "Step 2 R_net +3.5% upper band",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "input": "Step 2 fitted CT drift gamma +8%",
+        "input": "Step 2 R_net -3.5% lower band",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "input": "Step 3 fitted PQ kappa -2%",
+        "input": "Step 3 lam_P +6% upper band",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       },
       {
-        "input": "Step 3 fitted PQ kappa +2%",
+        "input": "Step 3 lam_P -6% lower band",
         "answer": [
-          "Norddal",
-          "Stryn",
-          "Volda"
+          "T100"
         ]
       }
     ]
-  }
+  },
+  "factorial": {
+    "golden_answer": [
+      "T100"
+    ],
+    "reflex_route": {
+      "answer": [
+        "T140"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "J1",
+        "name": "Invert HMI-anchored Bank A/B ramp commissioning via structural forward Bank C EIV slope under legacy prior shift",
+        "kind": "stump",
+        "step": "1",
+        "precedent": [
+          "L143"
+        ],
+        "dropped": {
+          "answer": [
+            "T140"
+          ],
+          "results_moved": [
+            "R2",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "T120"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "J2",
+        "name": "Project 2028 AESO FFR clearing spreads on additive CAD/MWh scarcity scale across the 450 MW reserve crossing",
+        "kind": "stump",
+        "step": "2",
+        "precedent": [
+          "L142"
+        ],
+        "dropped": {
+          "answer": [
+            "T080"
+          ],
+          "results_moved": [
+            "R3",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "T140"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "J3",
+        "name": "Separate Process Historian high-pressure electrolyzer purge interlocks from state-invariant DCS grid-harmonic trips",
+        "kind": "stump",
+        "step": "3",
+        "precedent": [
+          "L137"
+        ],
+        "dropped": {
+          "answer": [
+            "T120"
+          ],
+          "results_moved": [
+            "R4",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "T080"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "J4",
+        "name": "Conform raw 2025-2027 SCADA/Historian exports via staging ETL (exclude DRY_RUN_ABORT, resolve replays, kW->MW, MST/MDT)",
+        "kind": "reflex",
+        "precedent": [
+          "R01",
+          "R14"
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "sentence": "Commissioning workbench readings anchor toward pre-populated nominal ratings; invert Bank A and B degradation via Bank C forward EIV regression rather than pilot inverse OLS.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Below 450 MW system reserve margin, AESO FFR clearing spreads jump additively in CAD/MWh across all baseline price quartiles rather than multiplicatively in log space.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Generic DCS FAST_TRIP_CURTAIL logs mix state-invariant grid trips below 1.50 bar with high-pressure electrolyzer purge trips surging at or above 1.80 bar in Process Historian.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ]
 }

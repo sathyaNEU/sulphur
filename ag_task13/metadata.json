@@ -1,209 +1,24 @@
 {
   "task": "ag_task13",
-  "architecture": 1,
-  "organization": "Nordfjord Kraftsamvirke BA",
-  "geography": "Western Norway (Vestland and More og Romsdal)",
-  "currency": "NOK",
-  "as_of": "2027-06-18",
-  "pull_date": "2027-06-18",
-  "license": "CC0-1.0",
-  "source": "generated: Western Norway regional electric cooperative settlement records (seed 130101)",
-  "decision": "which of the six balancing districts to certify as compliant for the 2028 Elhub transition and which to place on statutory reserve hold",
-  "deliverables": [
-    "nordfjord_2028_loss_reserve_schedule.csv",
-    "nordfjord_2028_settlement_conformation.xlsx",
-    "nordfjord_2028_conformation_pipeline.py"
-  ],
-  "stated_inputs": [
-    "5840",
-    "4780",
-    "4120",
-    "3180",
-    "3950",
-    "2940",
-    "5.05",
-    "5.40",
-    "4.45",
-    "4.75",
-    "6.05",
-    "3.65",
-    "366",
-    "35136",
-    "35,136",
-    "2028",
-    "70",
-    "420"
-  ],
-  "field_terms": [
-    "tolerance",
-    "seal",
-    "quarantine"
-  ],
-  "file_count": 14,
-  "categories": [
-    "code",
-    "document",
-    "spreadsheet",
-    "structured"
-  ],
-  "distractor_files": [
-    "substation_snow_clearing_invoices_2024_2026.csv",
-    "cooperative_member_dividend_ledger_2023_2026.xlsx"
-  ],
-  "files": [
-    {
-      "filename": "calibration_schedule_2028.csv",
-      "category": "spreadsheet",
-      "role": "schedule_or_plan",
-      "size_bytes": 33107,
-      "sha256": "c6333d9ec971ec552ab80bf5153bf88e6c32242642b79fa2e831c49647ad5408",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-05-21",
-      "license": "CC0-1.0",
-      "description": "Active 2028 C&I meter roster and mandatory 2028 maintenance plan"
-    },
-    {
-      "filename": "ci_meter_monthly_reconciliation_2023_2026.csv",
-      "category": "spreadsheet",
-      "role": "primary_record",
-      "size_bytes": 1865927,
-      "sha256": "80b40605fbe0483408c01a29f1f352574af3542fa517e6df909caad668a60672",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-03-04",
-      "license": "CC0-1.0",
-      "description": "Monthly transformer-rated C&I revenue-meter sub-bus export (2023-2026)"
-    },
-    {
-      "filename": "cooperative_member_dividend_ledger_2023_2026.xlsx",
-      "category": "spreadsheet",
-      "role": "unused_distractor",
-      "size_bytes": 7475,
-      "sha256": "1db28ade9498a0da8005cf85ae1a98c916537142cf71fda8a529719b3cc7be26",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-05-03",
-      "license": "CC0-1.0",
-      "description": "Annual cooperative member patronage dividend distributions (2023-2026)"
-    },
-    {
-      "filename": "ct_calibration_field_register_2023_2026.csv",
-      "category": "spreadsheet",
-      "role": "second_grain_source",
-      "size_bytes": 60626,
-      "sha256": "9826b01f377ca5c3a21be42eb5a2195c5be4631e81ce5e8bbd25fc6053521227",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-03-11",
-      "license": "CC0-1.0",
-      "description": "Field CT/VT maintenance visit archive (2023-2026)"
-    },
-    {
-      "filename": "elhub_feeder_daily_telemetry_2021_2026.csv",
-      "category": "spreadsheet",
-      "role": "primary_record",
-      "size_bytes": 4025653,
-      "sha256": "ea5587aacc70411f05ee6575ef3d31e5a8d8ba8864b1dc7ae793f246f181df80",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-02-14",
-      "license": "CC0-1.0",
-      "description": "Daily 22 kV feeder load and resistive energy telemetry (2021-2026)"
-    },
-    {
-      "filename": "elhub_zone_registry.json",
-      "category": "structured",
-      "role": "reference_register",
-      "size_bytes": 2165,
-      "sha256": "b9a1742baf0990187789b1a4d87d61a6f6de0d0c073ce36cea532f93a651ca68",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-04-09",
-      "license": "CC0-1.0",
-      "description": "Elhub balancing district asset registry and substation metadata"
-    },
-    {
-      "filename": "fjord_maritime_contracts_2028.csv",
-      "category": "spreadsheet",
-      "role": "schedule_or_plan",
-      "size_bytes": 125542,
-      "sha256": "0373d1e81aaebaa3d6adf284b9716347f0258ae1afffcea0b7c3c487a12620c1",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-05-29",
-      "license": "CC0-1.0",
-      "description": "Contracted 2028 daily maritime and aquaculture dispatch commitments"
-    },
-    {
-      "filename": "fjord_maritime_dispatch_log_2021_2026.csv",
-      "category": "spreadsheet",
-      "role": "second_grain_source",
-      "size_bytes": 728749,
-      "sha256": "93780ca85f8e1683b142fed7fa179d5aee32f908d02e755bb08e2e494304e4cc",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-02-19",
-      "license": "CC0-1.0",
-      "description": "Daily maritime and aquaculture cold-storage berth dispatch export (2021-2026)"
-    },
-    {
-      "filename": "hourly_imbalance_settlement_2025_2026.csv",
-      "category": "spreadsheet",
-      "role": "primary_record",
-      "size_bytes": 6629139,
-      "sha256": "410fc775017ef20bd605325432acdf303d953bec45526b188f412d10750d2ed3",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-02-26",
-      "license": "CC0-1.0",
-      "description": "Sixty-minute Elhub balancing settlement deviation extract (2025-2026)"
-    },
-    {
-      "filename": "nordfjord_2026_capacity_review.xlsx",
-      "category": "spreadsheet",
-      "role": "context_artifact",
-      "size_bytes": 6915,
-      "sha256": "3dbae87ba7a98b4e6f36d9ff6a5651092548d7fb1b26eeed09575a682e779254",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-04-15",
-      "license": "CC0-1.0",
-      "description": "2026 winter peak substation transformer thermal utilization review"
-    },
-    {
-      "filename": "nordfjord_elhub_staging_etl.py",
-      "category": "code",
-      "role": "operational_etl",
-      "size_bytes": 69437,
-      "sha256": "3da2b4dcd84e55834dc017e04edc667f5717320d7429b3a6ee533921c39f93e3",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-06-04",
-      "license": "CC0-1.0",
-      "description": "Production Elhub operational telemetry staging module (v4.12.3)"
-    },
-    {
-      "filename": "nordfjord_tariff_protocol_nk2028.pdf",
-      "category": "document",
-      "role": "governing_standard",
-      "size_bytes": 50635,
-      "sha256": "7d1df46f955903720e0279c734fb5e5e133bb21409267f2e66abcea95a90413a",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-05-12",
-      "license": "CC0-1.0",
-      "description": "Nordfjord Kraftsamvirke BA Tariff Framework NK-2028-B4 (May 2027)"
-    },
-    {
-      "filename": "substation_pq_5min_samples_2025_2026.csv",
-      "category": "spreadsheet",
-      "role": "second_grain_source",
-      "size_bytes": 8342558,
-      "sha256": "afdc6c3bf7d72fd34aa8e5d9fa11c0f6a94eae18654cae94a6e662d5529e155e",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-03-18",
-      "license": "CC0-1.0",
-      "description": "Periodic 24-hour high-frequency substation active-power campaigns (2025-2026)"
-    },
-    {
-      "filename": "substation_snow_clearing_invoices_2024_2026.csv",
-      "category": "spreadsheet",
-      "role": "unused_distractor",
-      "size_bytes": 35569,
-      "sha256": "db4e4dec5e617f605799f7684b7a2486dd75bf721e2a6cb03e475a7557007476",
-      "source": "generated (ag_task13/generator/pack.py, seed 130101)",
-      "pull_date": "2027-03-27",
-      "license": "CC0-1.0",
-      "description": "Substation access-road winter snow-clearing contractor invoices (2024-2026)"
-    }
-  ]
+  "version": "v2",
+  "organisation": "Bow Valley Hydrogen & Storage Corp.",
+  "geography": "Alberta, Canada (Strathmore corridor, AESO market)",
+  "currency": "CAD",
+  "as_of_date": "2028-01-12",
+  "source": "Synthetic operational simulation grounded in Alberta AESO Fast Frequency Response bilateral market structure and green-hydrogen/BESS commissioning telemetry (seed 132028)",
+  "pull_date": "2028-01-12",
+  "license": "Synthetic dataset generated for Sulfur analytical benchmark evaluation (CC-BY-4.0 / synthetic)",
+  "files": {
+    "schedule_bv_ffr_2028.pdf": "Governing 2028 AESO Firm FFR bilateral bid schedule and commercial valuation terms",
+    "bow_valley_scada_historian_etl.py": "Production pure-stdlib 2025-2027 telemetry and market conformation script",
+    "commissioning_ramp_tests_2025_2027.csv": "Raw 2025-2027 commissioning bench and Bank C PMU ramp test export",
+    "aeso_ffr_clearing_hourly_2025_2027.csv": "Raw 2025-2027 hourly AESO FFR and pool clearing archive",
+    "dcs_curtailment_trips_2025_2027.csv": "Raw 2025-2027 DCS FAST_TRIP_CURTAIL event export",
+    "process_historian_pressure_2025_2027.csv": "Raw 2025-2027 hourly stack differential-pressure archive",
+    "aeso_2028_wind_reserve_outlook.csv": "Annual 2028 AESO wind-tranche and reserve-margin outlook",
+    "plant_dispatch_envelope_2028.xlsx": "2028 24-module inventory and 6-tier operating dispatch envelope",
+    "ro_feedwater_conductivity_2027.csv": "Daily reverse-osmosis demineralized feedwater conductivity log",
+    "lh2_cryo_trailer_boiloff_2027.csv": "Liquid-hydrogen cryo-trailer dispatch and boil-off log",
+    "strathmore_utility_water_tariff_2028.xlsx": "Municipal industrial raw-water utility tariff schedule"
+  }
 }

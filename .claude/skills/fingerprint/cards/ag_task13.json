@@ -1,7 +1,7 @@
 {
   "task": "ag_task13",
   "project": "sulfur",
-  "architecture": "v1",
+  "architecture": "v2",
   "doctrine": "v6-2026-12-07",
   "depth_level": 5,
   "drawn": "2026-12-13",
@@ -9,143 +9,200 @@
   "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "distribution-losses-energy-balance",
-  "niche": "Nordfjord Kraftsamvirke BA 2028 Elhub 15-minute settlement readiness certification across six Western Norway fjord balancing districts from daily feeder telemetry, calendar-date maritime dispatch logs, CT calibration registers, hourly imbalance ledgers, and 5-minute substation PQ ramps, processed through a production 1,050-line staging ETL pipeline",
+  "niche": "Bow Valley Hydrogen & Storage Corp. single-facility 2028 AESO Firm Fast Frequency Response discrete MW contract dial sizing from HMI-anchored ramp commissioning logs, 2025-2027 AESO clearing feeds, DCS trip archives, and Process Historian stack differential-pressure logs conformed through a 1,050-line production ETL pipeline",
   "objective": "etl",
-  "shape": "14",
-  "answer_shape": "reconciled-table",
-  "weight": "validation",
+  "shape": "03",
+  "answer_shape": "scenarios-flip",
+  "weight": "measurement",
   "chain_signature": [
     "assembly-reconciliation",
-    "modeling",
     "missingness-measurement",
-    "uncertainty",
-    "validation",
+    "modeling",
+    "causal-reasoning",
     "synthesis"
   ],
   "results": [
-    "R1: Conformed 2021-2026 Elhub feeder telemetry, maritime dispatch schedules, CT meter reconciliation panels, hourly imbalance ledgers, and 5-minute PQ ramp archives via the 1,050-line production staging ETL (10 pts IF)",
-    "R2: Projected 2028 calendar-aligned quadratic technical line losses E1 across six Western Norway districts: Aurland 3,533, Gloppen 2,436, Norddal 3,249, Stryn 2,115, Sunnylven 2,285, Volda 2,085 MWh (Step 1 hard, S1, 25 pts)",
-    "R3: Projected 2028 unbilled CT harmonic-drift losses E2 via within-meter calibration-reset TWFE and 2028 reset replay: Aurland 652.5, Gloppen 1,258.0, Norddal 609.2, Stryn 574.0, Sunnylven 577.2, Volda 532.8 MWh (Step 2 hard, S2, 25 pts)",
-    "R4: Projected 2028 15-minute Elhub imbalance overshoot exposure E3 via 5-minute PQ variance-support ratios: Aurland 1,807.0, Gloppen 1,349.0, Norddal 86.7, Stryn 112.8, Sunnylven 2,078.7, Volda 173.6 MWh (Step 3 hard, S3, 25 pts)",
-    "R5: Closed-archive cross-grain falsification checks F1-F3 composite error 0.0192 vs reflex 1.19, direct 0.779, rigorous 0.448, one-fact 0.684 (support)",
-    "R6: Certify Norddal (3,944 vs 4,120), Stryn (2,802 vs 3,180), and Volda (2,791 vs 2,940 MWh) as 2028 Elhub compliant; place Aurland (5,992 vs 5,840), Gloppen (5,043 vs 4,780), and Sunnylven (4,941 vs 3,950 MWh) on statutory reserve hold (REC, 15 pts)"
+    "R1: Conformed 2025-2027 Bow Valley commissioning tests, AESO 5-minute clearing exports, DCS trip records, and Process Historian differential-pressure logs via the 1,050-line staging ETL pipeline (10 pts IF)",
+    "R2: Effective continuous fast-ramp headroom via structural forward anchoring inversion under legacy thermal degradation prior shift: Bank A 36.70 MW, Bank B 35.34 MW, Facility C_eff 126.17 MW (Step 1 hard, S1, 25 pts)",
+    "R3: Projected 2028 annual net AESO FFR clearing margin via additive CAD/MWh scarcity crossing model across 450 MW reserve threshold: Low-Wind 157.0 CAD/MWh, Moderate-Wind 106.2 CAD/MWh, R_net 479.6 CAD k/MW-yr (Step 2 hard, S2, 25 pts)",
+    "R4: State-dependent forced curtailment risk separating baseline normal-pressure trips from elevated-pressure standby trips: lambda_G 9.09 trips/1,000 hr, lambda_P 100.12 incremental trips/1,000 hr, E_trip_120 28,764 MWh/yr (Step 3 hard, S3, 25 pts)",
+    "R5: Three distinct structural diagnostics: EIV reliability and -28.8/-34.3 sigma legacy prior shift, cross-quartile 0.41 CAD/MWh additive vs 4.04x log scale invariance, and Process Historian <1.80 vs >=1.80 bar trip jump (support)",
+    "R6: Commit to the 100 MW 2028 Firm FFR bid tier (T100, CAD 37.07M expected net annual value), rejecting 40, 60, 80, 120, and 140 MW (REC, 15 pts)"
   ],
-  "decision_type": "structural_verdict",
-  "answer_unit": "set_of_items",
-  "scoring_unit": "per covered member",
-  "answer": "Certify Norddal, Stryn, and Volda as compliant for the 2028 Elhub 15-minute settlement transition; place Aurland, Gloppen, and Sunnylven on statutory reserve hold under Protocol NK-2028-B4.",
-  "answer_source": "ag_task13/generator/analysis.py (cut target/ via nordfjord_elhub_staging_etl.py)",
+  "decision_type": "dial_setting",
+  "answer_unit": "named_option",
+  "scoring_unit": "other",
+  "answer": "Commit Bow Valley Hydrogen & Storage Corp. to the 100 MW 2028 Firm Fast Frequency Response bid tier (T100) with AESO, rejecting the 40, 60, 80, 120, and 140 MW bid blocks.",
+  "answer_source": "ag_task13/generator/core.py seed 132028 (confirmed 5/5 consecutive seeds Level 5 PASS, 0/252 internal Cartesian flips)",
   "gap": [
-    "time",
+    "population",
     "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G6",
-    "G7",
-    "G15"
+    "G9",
+    "G11",
+    "G8"
   ],
-  "gate_g": "etl_conformance",
-  "calibration_form": "none",
-  "context_artifact": "capacity_report",
+  "gate_g": "forecasting",
+  "calibration_form": "gold_standard_subsample",
+  "context_artifact": "filed_model",
   "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "analyst_test": "After cleanly ingesting all Norwegian settlement extracts through the staging ETL pipeline and reading Protocol NK-2028-B4 literally, a careful solver builds 2028 technical losses from ISO-week templates or smooth Gregorian splines, carries 2026 trailing meter discrepancies or cross-sectional OLS without meter FE forward, and scales hourly imbalance variance via textbook iid sqrt(4) or hourly-lag OU downscaling, inverting the certification status of all six districts and scoring 10/100.",
-  "domain_test": "All three steps are native Norwegian 15-minute Elhub electric distribution settlement engineering: quadratic I2R resistive coincidence between weekday residential base load and calendar-date fjord aquaculture berth campaigns across a 53-ISO-week and leap-year shift, transformer-rated CT/VT harmonic-burden under-registration resetting to zero upon field calibration, and 60-minute to 15-minute Elhub imbalance-band support variance amplification under fjord electric-ferry charging oscillations vs smooth run-of-river hydro.",
-  "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:norway_elhub_iso_calendar_ct_reset_pq_support_certification",
+  "analyst_test": "After conforming all Bow Valley SCADA, PMU, AESO clearing, and Process Historian logs cleanly through the staging ETL, a careful analyst takes HMI commissioning readings at face value or fits pilot-trained inverse OLS (attenuating legacy Bank A/B thermal degradation under prior shift), applies pooled historical spreads or multiplicative log-OLS across the 450 MW crossing point, and models generic FAST_TRIP_CURTAIL events on SCADA grid THD without separating high-pressure electrolyzer purge interlocks, over-committing to the 140 MW tier and scoring 10/100.",
+  "domain_test": "Every step is native Alberta green-hydrogen and grid-forming BESS Fast Frequency Response engineering: HMI-anchored ramp commissioning tests against blind PMU load-bank verification across legacy alkaline/PEM stacks, additive CAD/MWh scarcity clearing jumps below the 450 MW AESO reserve-margin crossing under 2028 wind/solar expansion, and Process Historian differential-pressure isolation of electrolyzer diaphragm purge interlocks from state-invariant inverter harmonic trips inside a non-additive Newsvendor bid-tier objective.",
+  "layer2_family": "allocation_constraints",
+  "layer2_pattern": "own:alberta_hydrogen_ffr_dial_anchoring_crossing_rival_process",
   "layer1": [
-    "duplicate nightly Elhub SFTP batch replays across R0/R1/R2 revisions guarded by a load-bearing 1-line staging ETL watermark fence",
-    "mixed Norwegian DD.MM.YYYY and ISO-8601 timestamps plus mixed kWh/MWh telemetry units",
-    "cancelled SCADA commissioning test rows excluded per Protocol NK-2028-B4",
-    "two unlabelled cooperative distractors (substation snow-clearing invoices and member patronage dividend ledgers)"
+    "duplicate SCADA/Historian ETL export replays across Alberta timezone offset transitions guarded by a load-bearing 1-line staging ETL sequence-clock realignment",
+    "mixed ISO-8601 and Canadian YYYY/MM/DD timestamps plus mixed kW/MW commissioning readings",
+    "aborted pre-commissioning dry-run rows excluded per AESO Bilateral Schedule BV-FFR-2028",
+    "three unlabelled industrial plant distractors (reverse-osmosis feedwater conductivity logs, liquid-hydrogen cryo-trailer boil-off logs, and municipal water tariff)"
   ],
-  "stakeholder_role": "Grid Settlement Planning Lead",
-  "role_family": "capacity_planner",
-  "forum": "trustees_or_governors",
-  "forcing_event": "cutover_or_migration",
-  "org_family": "cooperative_or_member_body",
+  "stakeholder_role": "Commercial Power Market & Dispatch Lead",
+  "role_family": "procurement_lead",
+  "forum": "operations_desk",
+  "forcing_event": "season_or_peak",
+  "org_family": "other",
   "opening_move": "question-first",
   "question_form": "which",
   "deliverables": [
-    "nordfjord_2028_loss_reserve_schedule.csv",
-    "nordfjord_2028_settlement_conformation.xlsx",
-    "nordfjord_2028_conformation_pipeline.py"
+    "bow_valley_2028_ffr_bid.json",
+    "bow_valley_2028_ffr_sizing.xlsx",
+    "bow_valley_2028_ffr_pipeline.py"
   ],
   "world": {
-    "organisation": "Nordfjord Kraftsamvirke BA",
-    "geography": "Western Norway (Vestland and More og Romsdal: Aurland, Gloppen, Norddal, Stryn, Sunnylven, Volda)",
-    "currency": "NOK",
-    "org_type": "member-owned regional electric distribution cooperative operating six fjord balancing districts",
-    "as_of": "2027-06-18",
+    "organisation": "Bow Valley Hydrogen & Storage Corp.",
+    "geography": "Alberta, Canada (Strathmore corridor, AESO market)",
+    "currency": "CAD",
+    "org_type": "grid-coupled green hydrogen electrolysis and LFP battery storage facility",
+    "as_of": "2028-01-12",
     "invented_names": [
-      "Nordfjord Kraftsamvirke BA",
-      "Protocol NK-2028-B4"
+      "Bow Valley Hydrogen & Storage Corp.",
+      "Schedule BV-FFR-2028"
     ],
     "people": [
-      "Bente Lunde",
-      "Stian Svendsen",
-      "Andreas Hagen",
-      "Solveig Haug",
-      "Else Henriksen",
-      "Eivind Moe",
-      "Mathias Martinsen",
-      "Arne Mikkelsen",
-      "Trine Knutsen"
+      "Mary Martinez",
+      "William McDonald",
+      "Patricia Young",
+      "Donna Rodriguez",
+      "Krystal Robbins",
+      "Jessica Simmons",
+      "Richard Bentley",
+      "Andrew Castillo",
+      "Trevor Patel",
+      "Hannah Brooks",
+      "Colin Fraser",
+      "Nadia Kowalski"
     ]
   },
   "spine": {
-    "file": "elhub_feeder_daily_telemetry_2021_2026.csv",
-    "rows": 39438,
-    "entity": "one feeder-day 15-minute aggregated distribution settlement telemetry record",
-    "grain": "feeder_id x calendar_date",
+    "file": "aeso_ffr_clearing_hourly_2025_2027.csv",
+    "rows": 26280,
+    "entity": "one hourly AESO Fast Frequency Response and pool clearing observation",
+    "grain": "settlement_hour_utc",
     "source": "synthetic"
   },
-  "driver": "Certifying six regional balancing districts for a 15-minute electricity settlement migration against annual unhedged energy-balance ceilings requires resolving three orthogonal telemetry conformation failures across disjoint archives: ISO-week load profiling drifts against exact Gregorian calendar-date maritime dispatch campaigns across a 53-week and leap-year boundary altering quadratic resistive coincidence losses; periodic CT calibration visits reset progressive harmonic under-registration back to zero so trailing district discrepancies invert forward uncalibrated trajectories unless estimated within-meter net of calendar effects and replayed over scheduled 2028 resets; and migrating from hourly to quarter-hourly imbalance settlement exposes one-sided tolerance bands to sub-hourly spatial-temporal variance support scaling recoverable only from high-frequency substation power-quality ramp records.",
-  "driver_concrete": "Nordfjord Kraftsamvirke certifies Norddal, Stryn, and Volda and places Aurland, Gloppen, and Sunnylven on 2028 statutory reserve hold under Protocol NK-2028-B4 across three independent Elhub energy-balance streams.",
-  "stump": "Careful solvers project 2028 technical losses via ISO-week templates or smooth Gregorian splines (S1), extrapolate trailing 2026 meter discrepancies or cross-sectional OLS without meter FE and 2028 resets (S2), and price 15-minute imbalance overshoot at hourly grain, textbook iid sqrt(4), or hourly-lag OU downscaling (S3), inverting all six district certifications and scoring 10/100.",
-  "notes": "User-assigned Energy Systems & Utilities ETL batch build 1 of 2 (explicitly paired with energy-systems-utilities/etl after task22 by author request; --force clears only ban.pairing while skeleton.py and all other guard axes are 0 BLOCK).",
+  "driver": "Selecting one optimal discrete capacity-commitment dial for a single industrial flexibility plant under a nonlinear shortfall-penalty Newsvendor objective turns on three heterogeneous estimation steps in distinct units: inverting anchored commissioning checks against an unshifted blind-instrument pilot under strong legacy prior shift (MW), projecting an additive threshold-crossing scarcity premium across a shifted future regime rather than fitting multiplicative log-price jumps (currency per MW-year), and separating a state-dependent internal process interlock from state-invariant grid trips sharing one alarm label using an independent process-state historian (trips per 1,000 hours).",
+  "driver_concrete": "Bow Valley Hydrogen & Storage commits to the 100 MW 2028 AESO Firm FFR bid tier (CAD 37.07M net annual value) rather than 40, 60, 80, 120, or 140 MW.",
+  "stump": "Careful solvers overstate effective ramp headroom via face-value HMI logs or reliability-attenuated pilot inverse OLS (S1), misprice 2028 low-base scarcity crossings via pooled historical spreads or log-price OLS (S2), and price generic DCS trips via pooled rates or SCADA-only THD GLMs ignoring high-pressure purge interlocks (S3), over-committing to 140 MW and scoring 10/100.",
+  "lineage": [
+    {
+      "architecture": "v1",
+      "fate": "retired 2026-12-13 before upload after client structural-template audit flagged 6-district x 3 additive MWh channels vs threshold + closed-archive F1-F3 backtests + Cartesian method grid closeout; re-rooted to v2 single-facility non-additive policy dial optimization",
+      "driver": "Certifying six regional balancing districts for a 15-minute electricity settlement migration against annual unhedged energy-balance ceilings via three additive MWh loss channels.",
+      "skeleton": {
+        "decision_form": "act_if_interval_clears_line",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "combination_structure": "additive_channels_vs_unit_threshold",
+        "lessons": [
+          "calendar_grid_shift",
+          "state_reset_at_inspection",
+          "support_effect"
+        ],
+        "mechanisms": [
+          "iso_week_53_and_leap_year_drift_vs_calendar_date_quadratic_i2r_coincidence",
+          "ct_harmonic_burden_underregistration_reset_at_periodic_calibration_cycle",
+          "hourly_to_15min_elhub_imbalance_support_variance_from_5min_pq_ramps"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "second_source_at_other_grain",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "replay_event_by_event",
+          "compute_on_joint_path",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "reference_register",
+          "unused_distractor"
+        ]
+      }
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "which",
+      "second-sentence opener": "settlement",
+      "deliverable set": "csv+py+xlsx"
+    }
+  ],
+  "differentiation": {
+    "task10": "Task 10 projects a nine-site paid moderation pool from volunteer community survival by tenure; ag_task13 v2 sets a single-plant discrete 2028 AESO FFR capacity-commitment dial via a non-additive Newsvendor shortfall objective combining HMI-anchored ramp capacity, additive reserve-margin scarcity crossings, and Process Historian pressure-state purge separation.",
+    "task29": "Task 29 sizes multi-region service or fleet allocations under additive volume channels; ag_task13 v2 optimizes one industrial green-hydrogen/BESS plant's discrete 2028 power-market FFR bid tier using heterogeneous MW, CAD k/MW-yr, and trip-intensity steps.",
+    "task13": "Task 13 diagnoses regional 69 kV overhead feeder faults across geographic sections; ag_task13 v2 sizes one industrial hydrogen-and-BESS facility's discrete AESO FFR contract dial via a nonlinear Newsvendor objective combining HMI-anchored ramp capacity, additive reserve-margin scarcity crossings, and Process Historian pressure-state purge separation.",
+    "task28": "Task 28 schedules multiple desalination trains for membrane overhaul; ag_task13 v2 optimizes a single facility's discrete power-market reserve bid tier under heterogeneous MW, CAD/MW-yr, and trip-intensity steps.",
+    "ag_task12": "ag_task12 v9 bids on six regional SME credit lots by summing credit losses against lot hurdles; ag_task13 v2 sets a single-plant 2028 AESO FFR commitment dial using non-additive Newsvendor shortfall valuation, additive power-market scarcity crossings, and electrolyzer differential-pressure purge isolation."
+  },
   "skeleton": {
-    "decision_form": "act_if_interval_clears_line",
+    "decision_form": "dial_or_cap_setting",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "combination_structure": "policy_dial_or_rule_optimization",
     "lessons": [
-      "calendar_grid_shift",
-      "state_reset_at_inspection",
-      "support_effect"
+      "anchored_second_reading",
+      "response_at_crossing_point",
+      "rival_process_by_state_dependence"
     ],
     "mechanisms": [
-      "iso_week_53_and_leap_year_drift_vs_calendar_date_quadratic_i2r_coincidence",
-      "ct_harmonic_burden_underregistration_reset_at_periodic_calibration_cycle",
-      "hourly_to_15min_elhub_imbalance_support_variance_from_5min_pq_ramps"
+      "hmi_prepopulated_ramp_anchoring_under_legacy_stack_thermal_degradation",
+      "aeso_450mw_reserve_margin_additive_cad_scarcity_crossing_under_solar_shift",
+      "dcs_fast_trip_grid_harmonic_vs_high_pressure_electrolyzer_purge"
     ],
     "detection": [
-      "record_time_against_event_time",
       "second_source_at_other_grain",
+      "residual_by_subgroup",
       "layout_or_physics"
     ],
     "moves": [
-      "replay_event_by_event",
-      "compute_on_joint_path",
-      "variant_sweep_holds_call"
+      "errors_in_variables_correction",
+      "measure_response_shape_from_events",
+      "reference_unit_unaffected"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "second_grain_source",
+      "test_or_trial_register",
       "schedule_or_plan",
-      "reference_register",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-13T08:22:24Z",
+  "notes": "v2 complete non-templated re-root (2026-12-13): single-facility Alberta green-hydrogen/BESS 2028 AESO Firm FFR contract dial (policy_dial_or_rule_optimization, 0/8 house-template tells, 3 heterogeneous units MW / CAD k/MW-yr / trips per 1,000 hr, 3 distinct non-backtest structural diagnostics, 5/5 consecutive seeds 35/35 CORE PASS level 5, 0/252 internal Cartesian flips).",
+  "registered": "2026-12-13T10:12:00Z",
   "shell": {
     "question form": "which",
-    "second-sentence opener": "settlement",
-    "deliverable set": "csv+py+xlsx"
+    "second-sentence opener": "commercial",
+    "deliverable set": "json+py+xlsx"
   }
 }

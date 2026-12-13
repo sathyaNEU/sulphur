@@ -1,173 +1,161 @@
-# Holistic Audit v6 (Determinism Mode) — `ag_task13`
+# Determinism Audit Report (Pass 2) — `ag_task13`
 
-- **Workspace**: `/tmp/holistic-ag_task13-determinism-wdijpl25`
-- **Audit Mode**: `determinism` (pre-platform pass: Step 0, Part A, Part B, plus Gates A–E; difficulty/Part C/Part D not priced)
-- **Manifest MD5s**:
-  - `prompt.txt`: `8562b580b406fcc0800d862bb20541ea`
-  - `target.zip`: `54cb0e14dfe681dc93c07c39a1456a7c`
-  - `submission.md`: `8a4f8551bdc5a63f9a1880cc0a8ad726`
+- **Verdict:** `DETERMINISTIC`
+- **Disposition:** `FIX_NOW` *(answer-block prose edit only in `submission.md` Step 2 sub-step 4 per Rule 6; `prompt.txt` and `target.zip` pass all gates with **zero changes required**)*
+- **Audit Mode:** Holistic Audit v6 (`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`), `determinism` mode (Step 0, Part A, Part B + Gates A–E)
+- **Isolated Workspace:** `/tmp/holistic-ag_task13-determinism-dd8pnz0i` (11 staged input files; all computations executed via `python3 -I` scripts under `work/`)
+- **Manifest MD5s (`manifest.json`):**
+  - `prompt.txt`: `727614bf967d9cb79ab5a1e4bbccdafe`
+  - `target.zip`: `1e5b3d38e93e8e23aebc11e164aad402`
+  - `submission.md`: `1a10c505c5a1001c6b0f56806e20fa17`
 
-## Summary Verdict & Disposition
+---
 
-- **Verdict**: **DETERMINISTIC (SOLUTION_WRONG)**
-  - The 6-district compliance recommendation (**Certify**: Norddal, Stryn, Volda; **Statutory Reserve Hold**: Aurland, Gloppen, Sunnylven) is **uniquely forced** by the prompt and shipped files (`0` call flips across 36 single-step forks and across all defensible joint Step 1 × Step 2 × Step 3 combinations). Every headline E1, E2, E3, and combined total figure reproduces to `0.0–0.1 MWh` from the raw inputs.
-  - However, the solution blocks contain repairable defects (`SOLUTION_WRONG`): the stated Step 3 (`E3`) bands exclude strictly more rigorous, lower-bias/lower-RMSE rivals (DF-corrected support ratio, additive orthogonal variance decomposition, and exact empirical convolution — all of which keep the identical certification call and sit 565–1,400 MWh above every wrong approach); Step 1 and Step 3 prose omit minor rebuild rules; Combine items 2–3 and Alternatives Box Tempting Wrong Approach 2 contain internal consistency mismatches; and `inputs/nordfjord_tariff_protocol_nk2028.pdf` Page 2 renders Schedule A's table header row in invisible white text (`#FFFFFF`) on a white background with no `"Schedule A"` title.
-- **Disposition**: **SEND_BACK** *(narrow pre-platform repair: 1 PDF visual rendering fix in `target/` for the invisible white-on-white Schedule A header row on Page 2 of `nordfjord_tariff_protocol_nk2028.pdf`, plus `FIX_NOW` answer-block edits in `submission.md`; zero changes needed to `prompt.txt`, data values, ceilings, or golden recommendation. If the PDF visual header defect is waived because `pdftotext` extracts the invisible text, the determinism/answer-block repairs alone are `FIX_NOW`.)*
+## Audit Summary Lines
 
-## Audit Lines
-
-- **correctness**: `minor_errors` (all 18 headline figures E1/E2/E3, 6 combined totals, and 6 compliance calls reproduce exactly from the raw inputs; 4 supporting-claim/band defects found in Part A step 6: Step 3 bands too narrow for unbiased rivals, TWA2 `0.7840` error & totals mismatch its stated OU component, Combine item 2 undercounts flipped districts in prose, Combine item 3 overstates worst-case margin as `120.7 MWh` on Volda vs actual `+34.5 MWh` on Aurland)
-- **figures_checked**: 48 (6 E1 + 6 E2 + 6 E3 + 6 E_total + 6 margins + 6 compliance calls + 6 valid routes + 2 tempting wrong approaches + 4 cross-check/hurried diagnostics F1/F2/F3/omissions)
-- **mismatches**:
-  1. **Alternatives Box, Tempting Wrong Approach 2**: Claims combined error `0.7840` (`41x` worse) and district totals `Aurland 4479.4, Gloppen 4083.3, Norddal 4950.1, Stryn 4834.2, Sunnylven 3234.2, Volda 3621.5 MWh` for `Fourier-6 + CS OLS (no meter FE, no 2028 reset) + continuous-time OU`. In code, `0.7840 = (0.5937 + 0.1319 + 1.6265)/3` uses **pooled-kappa's** F3 error (`1.6265`), whereas OU's actual F3 error is `0.6168` (mean error `0.4475`, `23x` worse). Recomputed totals for `F6+dow + CS_dm(no-reset) + OU` are `Aurland 4278.4, Gloppen 3533.9, Norddal 4874.6, Stryn 4794.9, Sunnylven 2979.7, Volda 3542.8 MWh` (still inverting all 6 districts).
-  2. **Combine item 2 prose**: States *"omitting Step 1 flips Aurland and Norddal (certifying Aurland, Stryn); omitting Step 2 flips Gloppen and Stryn (certifying Aurland, Gloppen, Norddal, Volda); omitting Step 3 flips Sunnylven and Volda (certifying Aurland, Gloppen, Sunnylven)"*. The parenthetical certified sets are exact, but the named flipped districts are incomplete: omitting Step 1 flips **Aurland, Norddal, and Volda** (Volda rises to `3025.7 > 2940.0`, HOLD); omitting Step 2 flips **Aurland, Gloppen, and Stryn** (Aurland drops to `5731.5 <= 5840.0`, CERTIFY); omitting Step 3 flips **all six districts**.
-  3. **Combine item 3 worst-case margin claim**: Claims *"thinnest worst-case margin 120.7 MWh on Volda"*. When strictly more rigorous Step 3 rivals (`DF-corrected kappa`, `Empirical convolution`, `Additive orthogonal variance decomposition`) are included, the call still never flips, but the thinnest margin is on **Aurland**: `+43.5 MWh` single-step (`DF_corr_ratio_mu`), `+34.5 MWh` joint worst-case (`VR1 + DistTWFE + DF_corr_ratio_mu`).
-  4. **Step 3 (`E3`) stated bands in Supplementary Questions & Step-by-Step**: Author's naive `kappa = SD(r15)/SD(r60)` has a proven `+1.95%` upward degrees-of-freedom bias (`MC mean 2.7688 vs true 2.7160` on Sunnylven) from subtracting 72 campaign means and 23 hour-of-day means from `r60`. Strictly more rigorous, lower-RMSE estimators (`DF_corr_ratio_mu`, `Additive_ortho_DF`, `Additive_ortho_Raw`, `EmpConvolve_mu`) land `35–120 MWh` below the author's lower bounds on Aurland, Gloppen, and Sunnylven while keeping the exact same call.
-  5. **Minor diagnostics rounding/definition**: Step 1 ISO-week 2021–2025 F1 is `0.6262` (author `0.6277`); Step 2 TWFE F2 is `0.0026` by-class / `0.0184` by-district (author `0.0363`); Combine sums `Gloppen 5042.8` and `Sunnylven 4940.9` come from unrounded components (`5042.83` and `4940.88`) vs 1-dp displayed sums (`5042.9` and `4940.8`).
-- **decision_reproduces**: `true` (all 6 compliance verdicts and all 18 headline figures E1/E2/E3 reproduce cleanly)
-- **determinism**: `pinned` *(for the committed compliance recommendation and under fair bands; the author's current E3 bands in `submission.md` must be widened as a `FIX_NOW` block edit so defensible Step 3 rivals are not penalized)*
-- **unpinned_forks**: `none` for the compliance recommendation (`0` call flips). **Band-escaping defensible Step 3 rivals** (all keeping the exact golden call `CERTIFY: Norddal, Stryn, Volda; HOLD: Aurland, Gloppen, Sunnylven`, and all cleanly accommodated by widening E3 bands in `submission.md` while keeping 565–1,400 MWh separation from every wrong method):
-  - `F3.4_DFcorr_Ratio_mu` (unbiased ANOVA df `71*23` for `r60`, `71*96` for `intra`; 41% lower RMSE than author): Aurland `1697.7` (band `1752.4–1877.4`), Gloppen `1258.8` (band `1293.3–1419.8`), Sunnylven `1944.2` (band `2016.4–2151.5`), Norddal `82.1`, Stryn `106.0`, Volda `171.2` — **Call: same** (Aurland margin `+43.5 MWh`).
-  - `F3.3_EmpConvolve_mu` (non-parametric convolution $X_{60,\text{hourly}} + (\text{PQ}_{15} - \text{PQ}_{60})$; beats author on F3: `0.0098` vs `0.0147`): Aurland `1712.5`, Gloppen `1238.5`, Sunnylven `1896.9`, Norddal `77.5`, Stryn `108.7`, Volda `185.6` — **Call: same** (Aurland margin `+58.3 MWh`). With DF-adjusted intra (`EmpConv_DF`): Aurland `1748.4`, Gloppen `1267.6`, Sunnylven `1940.5`, Norddal `79.0`, Stryn `111.1`, Volda `186.5` — **Call: same**.
-  - `F3.1_AdditiveOrtho_DF` ($\sigma_{15}^2 = \text{Var}(X_{60,\text{hourly}}) + \widehat{\text{Var}}_{\text{unbiased}}(\text{PQ}_{15}-\text{PQ}_{60})$; 65% lower RMSE than author): Aurland `1787.0`, Gloppen `1255.9`, Sunnylven `1963.1`, Norddal `82.9`, Stryn `113.8`, Volda `170.9` — **Call: same** (Aurland margin `+132.8 MWh`). Unadjusted (`F3.2_AdditiveOrtho_Raw`, identical F3 `0.0147`): Aurland `1750.5`, Gloppen `1227.2`, Sunnylven `1919.7` — **Call: same** (Aurland margin `+96.3 MWh`).
-  - `F3.6_Window2026_Both` (2026-only for hourly imbalance & PQ): Aurland `1914.8`, Gloppen `1439.0`, Sunnylven `2130.1`, Norddal `89.5`, Stryn `121.4`, Volda `185.4` — **Call: same** (Volda margin `+137.0 MWh`).
-  - `F3.7_HourOfDay_Heterosk` (24 hour-of-day `mu_h, sd_h, kappa_h`): Aurland `1893.5`, Gloppen `1452.8`, Sunnylven `2167.4`, Norddal `88.1`, Stryn `114.0`, Volda `171.4` — **Call: same**. Additive HOD DF (`Add_HOD_DF`): Aurland `1792.5`, Gloppen `1260.6`, Sunnylven `1967.3` — **Call: same**.
-- **giveaways**: `none` (0 hits of golden 2028 figures or compliance verdicts in any PDF, XLSX, JSON, or PY file; `nordfjord_elhub_staging_etl.py` performs raw ingestion, unit/date normalization, watermark dedup, and descriptive historical health summaries only — no 2028 modeling or threshold evaluation)
+- **correctness:** `pass` (every headline, intermediate, ablation, and wrong-approach figure reproduces identically from `target.zip`; one minor prose omission in Step 2 sub-step 4 where `base_pool_cad_mwh` / excess-spread basis is left implicit — flagged under `FIX_NOW` below so the step-by-step text rebuilds every reported decimal without guessing)
+- **figures_checked:** `39` (recommendation `T100`, all 6 tier valuations `V(T040)..V(T140)`, all 9 supplementary figures + bands, ETL row/quarantine/unit counts, Step 1 slopes/z-stats/reliability, Step 2 cross-quartile jumps/coefficients/High-Wind spread, Step 3 regime rates/durations/severities/T100 exposure, all 3 single-step ablations, all 6 valid routes, and both tempting wrong approaches)
+- **mismatches:** `0` material mismatches (`V(K)` and all 9 supplementary figures reproduce to the reported decimal; minor specification-text notes only: Step 2 sub-step 4 omits explicit mention of `base_pool_cad_mwh` needed to reproduce `+67.89 / 0.341 / 157.0 / 101.4 / 479.6` rather than `+67.38 / 0.342 / 157.6 / 101.2 / 479.5`, and Alt 2 Deming `126.65` / Alt 4 25 MW bins `474.5` depend on unstated tuning choices while every standard implementation stays inside band and selects `T100`)
+- **decision_reproduces:** `yes` (`T100`, `V(T100) = CAD 37.07M` vs runner-up `T120 = CAD 35.22M`, margin `+CAD 1.85M`; vs `T080 = CAD 33.82M`, margin `+CAD 3.26M`)
+- **determinism:** `pinned` (Gates A, B, C, D, and E all `PASS`; every defensible rival across Steps 1, 2, 3, and Combine converges on `T100` inside the stated bands)
+- **unpinned_forks:** `none` (every alternative that flips the call or leaves a stated band is decisively refuted by a quoted rule in `schedule_bv_ffr_2028.pdf` or a computed statistical test on the shipped CSVs)
+- **giveaways:** `none` (zero recommendation/figure/method leaks across all 11 input files including PDF text, xlsx XML, ETL script, and CSVs; realistic seasonal Alberta temperatures and clean row-level staging ETL verified)
 
 ---
 
 ## Step 0: Pre-flight
 
-- **Answer present**: PASS. Final recommendation, supplementary answers, step-by-step, and alternatives box are complete with numerical values.
-- **Inputs belong to this task**: PASS. All 14 shipped files match Nordfjord Kraftsamvirke BA, Protocol NK-2028-B4, the 6 balancing districts (`Aurland`, `Gloppen`, `Norddal`, `Stryn`, `Sunnylven`, `Volda`), and the 2028 Elhub transition.
+1. **Answer present:** **PASS.** `Final Recommendation`, `Supplementary Questions`, `Step-by-Step` (explicitly labelled `"Independent step 1"`, `"Independent step 2"`, `"Independent step 3"`, and `"Combine"`), and `Alternatives` (6 valid routes + 2 tempting wrong approaches) are all populated with concrete computed values and bands.
+2. **Inputs belong to this task:** **PASS.** All 11 input files match Bow Valley Hydrogen & Storage Corp. (Strathmore, AB), AESO Firm FFR 2028 tiers `T040`–`T140`, 2025–2027 historical telemetry/market feeds (`26,280` continuous UTC hours), 2028 outlook (`8,760` contract hours), governing terms (`schedule_bv_ffr_2028.pdf`, As-of `2028-01-12`), plant envelope (`plant_dispatch_envelope_2028.xlsx`), row-level staging script (`bow_valley_scada_historian_etl.py` v4.2.2), and 3 realistic unrelated plant distractors (`lh2_cryo_trailer_boiloff_2027.csv`, `ro_feedwater_conductivity_2027.csv`, `strathmore_utility_water_tariff_2028.xlsx`).
 
 ---
 
-## Part A: Solution Correctness (Derive, Then Compare)
+## Part A: Independent Derivation & Solution Correctness (Gate A)
 
-### Independent Ingestion Verification
-Independent raw CSV cleaning matches `nordfjord_elhub_staging_etl.py` (`warnings=0`, `parse_error_rows=0`, `quarantined_rows=0`, `alignment_fanout_slots=0`, `polarity_clamped_rows=0`):
-- Same-revision nightly SFTP replays have `max_diff == 0.0` across all 4,635 feeder, 2,800 meter, 8,434 hourly-imbalance, and 380 maritime multi-row groups.
-- Formal `R1` amendments always carry strictly higher `batch_epoch` and `pull_timestamp` than `R0`.
-- All 6 inactive meters (`active_2028 = N`) have `0` rows in `ci_meter_monthly_reconciliation_2023_2026.csv` and `ct_calibration_field_register_2023_2026.csv`.
-- Clean staged counts: `13,146` district-days (`2,191` × 6 districts, 3 feeders/district), `2,196` contracted 2028 maritime days (`366` × 6), `20,160` balanced meter-months (`420` active meters × 48 months), `663` completed calibration visits, `105,120` hourly imbalance rows (`17,520` × 6), `124,416` 5-minute PQ rows (`72` complete 288-slot campaigns × 6).
+### 0. ETL Parity & Data Integrity Check
+Running `python3 -I inputs/bow_valley_scada_historian_etl.py --input-dir inputs --output-dir work/staged --verify-staging --checksum-manifest --profile-quality --write-quarantine --print-report` passes all 5 staging checks (`V01`–`V05`, exit code 0) and matches direct raw `status == VALID/GOOD` filtering 1-for-1 across all 4 historical streams:
 
-### Headline Comparison Table (MWh, 2028)
+| Stream | Raw Rows | `DRY_RUN_ABORT` Excluded | `REPLAY_SYNC` Superseded | Staged Valid Rows | Max Diff vs Raw `VALID/GOOD` |
+|---|---:|---:|---:|---:|---|
+| `commissioning` | 1,213 | 105 | 148 | 960 (24 modules × 40) | `4.99e-5 MW` (4-dp rounding of 167 retained `kW` rows; 195 raw `kW` rows = 167 `VALID` + 28 `REPLAY_SYNC`) |
+| `aeso_clearing` | 28,546 | 161 | 2,105 | 26,280 (0 missing, 0 dup) | `0.0` across all fields |
+| `dcs_trips` | 723 | 50 | 95 | 578 (`FAST_TRIP_CURTAIL`) | `0.0`; 578/578 join on UTC `hour_index` to `historian_pressure` with `0.0` diff on `grid_thd_pct` and `ambient_temp_c` |
+| `historian_pressure` | 28,244 | 124 | 1,840 | 26,280 (0 missing, 0 dup) | `0.0` across all fields |
 
-| District | E1 Independent (`doy/ylen` / `doy/365.25`) | E1 Author | E2 Independent | E2 Author | E3 Independent (`Add_DF` / `Ratio`) | E3 Author | Total (Author) | Ceiling C | Margin (`Tot-C`) | Call |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Aurland | 3531.3 / 3533.3 | 3533.3 | 652.5 | 652.5 | 1787.0 / 1806.6 | 1806.6 | 5992.4 | 5840.0 | +152.4 | **RESERVE_HOLD** |
-| Gloppen | 2434.7 / 2436.1 | 2436.1 | 1258.2 | 1258.2 | 1255.9 / 1348.6 | 1348.6 | 5042.8 | 4780.0 | +262.8 | **RESERVE_HOLD** |
-| Norddal | 3246.8 / 3248.5 | 3248.5 | 609.2 | 609.2 | 82.9 / 86.7 | 86.7 | 3944.4 | 4120.0 | -175.6 | **CERTIFY** |
-| Stryn | 2114.3 / 2115.5 | 2115.5 | 574.0 | 574.0 | 113.8 / 112.8 | 112.8 | 2802.3 | 3180.0 | -377.7 | **CERTIFY** |
-| Sunnylven | 2283.8 / 2284.9 | 2284.9 | 577.2 | 577.2 | 1963.1 / 2078.7 | 2078.7 | 4940.9 | 3950.0 | +990.9 | **RESERVE_HOLD** |
-| Volda | 2083.7 / 2084.8 | 2084.8 | 532.8 | 532.8 | 170.9 / 173.6 | 173.6 | 2791.3 | 2940.0 | -148.7 | **CERTIFY** |
+### 1. Deciding Figures Comparison (Derived Independently First)
 
-- **Step 1**: First-principles derivation with `2*pi*(doy-1)/year_len` gave `3531.3–2083.7` (within 0.06% of author, inside bands); `2*pi*doy/365.25` reproduces all 6 author figures to `0.0 MWh` and `F1 = 0.0066`.
-- **Step 2**: Independent TWFE (`EV_FAST_HUB 0.003202, AQUA_INVERTER 0.002006, COMMERCIAL_HV 0.000782 /mo`) with 2027 moratorium + 2028 reset replay reproduces all 6 author figures to `0.05 MWh`.
-- **Step 3**: Multiplicative ratio scaling (`kappa = 2.3464, 2.3549, 1.2526, 1.3289, 2.7755, 1.0674`) with Gaussian integral at `mu = hourly_mean_mw` reproduces all 6 author figures to `0.0 MWh` and `F3 = 0.0147`. Independent additive orthogonal variance decomposition (`Add_DF`) and empirical convolution (`EmpConvolve_mu`) differ on Gloppen/Sunnylven/Aurland because they avoid the `+1.95%` DF bias in naive `kappa`; outcome is **both defensible** (carried into Part B).
+| Figure | Derived Value | Author Value | Author Band | Agreement |
+|---|---|---|---|---|
+| **Main Recommendation** | **`T100` (100 MW)** | **`T100` (100 MW)** | — | **EXACT** |
+| **Step 1 — Bank A headroom (MW)** | `36.7016` → `36.70` | `36.70` | `35.42 – 37.99` | **EXACT** |
+| **Step 1 — Bank B headroom (MW)** | `35.3359` → `35.34` | `35.34` | `34.10 – 36.57` | **EXACT** |
+| **Step 1 — Bank C PMU direct (MW)** | `54.1308` → `54.13` | `54.13` | — | **EXACT** |
+| **Step 1 — Facility `C_eff` (MW)** | `126.1683` → `126.17` | `126.17` | `121.75 – 130.58` | **EXACT** |
+| Step 1 — Forward slope `k_hat`, `1/k_hat`, row `r^2` | `0.3701`, `2.702`, `0.2956` | `0.370`, `2.70`, `0.30` | — | **EXACT** |
+| Step 1 — Welch shift Bank A / Bank B vs Bank C | `-28.78σ`, `-34.27σ` | `-28.8σ`, `-34.3σ` | — | **EXACT** |
+| **Step 2 — 2028 Low-Wind spread (CAD/MWh)** | `156.95` → `157.0` | `157.0` | `151.5 – 162.4` | **EXACT** *(with `base_pool_cad_mwh`)* |
+| **Step 2 — 2028 Moderate-Wind spread (CAD/MWh)** | `106.17` → `106.2` | `106.2` | `102.5 – 109.9` | **EXACT** |
+| Step 2 — 2028 High-Wind spread (CAD/MWh) | `101.39` → `101.4` | `101.4` | — | **EXACT** |
+| **Step 2 — 2028 `R_net` (CAD k/MW-yr)** | `479.5567` → `479.6` | `479.6` | `462.8 – 496.3` | **EXACT** *(with `base_pool_cad_mwh`)* |
+| Step 2 — Cross-quartile excess jump Q1–Q4 (CAD/MWh) | `80.12, 80.53, 80.52, 80.26` (`0.41` spread) | `80.12, 80.53, 80.52, 80.26` (`0.41`) | — | **EXACT** |
+| Step 2 — Cross-quartile `log(spread/base)` collapse | `2.370 → 0.586` (`4.04x`) | `2.37 → 0.59` (`4.04x`) | — | **EXACT** |
+| Step 2 — Crossing step & deficit slope (<450 MW) | `+67.893`, `0.3406` | `+67.89`, `0.341` | — | **EXACT** *(with `base_pool_cad_mwh`)* |
+| **Step 3 — Baseline `lambda_G` (/1,000 hr)** | `9.0861` → `9.09` | `9.09` | `8.77 – 9.40` | **EXACT** |
+| **Step 3 — Incremental `lambda_P` (/1,000 hr)** | `100.1228` → `100.12` | `100.12` | `96.62 – 103.63` | **EXACT** |
+| **Step 3 — `E_trip(T120)` (MWh/yr)** | `28,763.77` → `28,764` | `28,764` | `27,757 – 29,771` | **EXACT** |
+| Step 3 — `E_trip(T100)`, `mu_G`, `mu_P`, elevated rate | `14,431.9`, `13.67`, `56.35`, `109.21` (`12.02x`) | `14,432`, `13.67`, `56.35`, `109.2` (`12.0x`) | — | **EXACT** |
+| Step 3 — Normal profile `<1.20` / `[1.20, 1.80)` / dur | `9.58`, `8.77` /1k hr, `15.76 min` (`22,892 hr`) | `9.6`, `8.8` /1k hr, `15.8 min` (`22,892 hr`) | — | **EXACT** |
+| Step 3 — Elevated profile `>=1.80` dur / hours | `59.22 min` (`3,388 hr`) | `59.2 min` (`3,388 hr`) | — | **EXACT** |
+| **Combine — `V(T040)..V(T140)` (CAD M)** | `17.62, 26.09, 33.82, 37.07, 35.22, 18.00` | `17.62, 26.09, 33.82, 37.07, 35.22, 18.00` | — | **EXACT** |
+| Combine — Margins `T100−T120` / `T100−T080` | `1.854M`, `3.256M` | `1.85M`, `3.26M` | — | **EXACT** |
+| Ablation — No Step 1 (raw HMI `148.71 MW`) | `T140 = 42.23M` vs `T100 = 37.07M` | `T140 = 42.23M` vs `T100 = 37.07M` | — | **EXACT** |
+| Ablation — No Step 2 (pooled `291.63 CAD k/MW-yr`) | `T080 = 18.78M` vs `T100 = 18.28M` | `T080 = 18.78M` vs `T100 = 18.28M` | — | **EXACT** |
+| Ablation — No Step 3 (pooled `7,460 MWh/yr`) | `T120 = 51.28M` vs `T100 = 42.33M` | `T120 = 51.28M` vs `T100 = 42.33M` | — | **EXACT** |
+| Wrong Approach 1 (all raw/pooled) | `T140 = 34.97M` vs `T100 = 23.54M` | `T140 = 34.97M` vs `T100 = 23.54M` | — | **EXACT** |
+| Wrong Approach 2 (inv OLS `151.27`, log Duan `287.73`, SCADA `7,460`) | `T140 = 34.59M` vs `T100 = 23.15M` | `T140 = 34.59M` vs `T100 = 23.15M` | — | **EXACT** |
 
-### Verification of Author's Alternatives Box & Step-by-Step Sub-Steps
-- **Valid Route 1** (S1 2022–2026, 6 Fourier harmonics, Huber quadratic): `Aur 3526.3, Glo 2436.1, Nor 3248.5, Str 2116.3, Sun 2277.1, Vol 2080.4` — **EXACT**, inside band, same call.
-- **Valid Route 2** (S1 2021–2026, unconstrained intercept): `Aur 3533.6, Nor 3248.4` — **EXACT**, inside band, same call.
-- **Valid Route 3** (S2 first-differences net of district-month means): `Aur 659.2, Glo 1269.9, Nor 616.2, Str 578.5, Sun 585.3, Vol 539.3` — **EXACT**, inside band, same call.
-- **Valid Route 4** (S2 throughput-weighted WLS TWFE, 2024–2026): `Glo 1256.7, Str 573.6` — **EXACT**, inside band, same call.
-- **Valid Route 5** (S3 Fourier-4 PQ diurnal + empirical rescaled hourly): `Aur 1805.6, Glo 1327.7, Sun 2095.9, Vol 194.0` — **EXACT**, inside band, same call.
-- **Valid Route 6** (S3 campaign-mean + slot-median detrended PQ + variance-matched Student-t `df=40`): `Sun 2096.8, Vol 192.8` — **EXACT**, inside band, same call.
-- **Tempting Wrong Approach 1 (Reflex)**: ISO-week (`3280.0, 2291.9, 3759.0, 2377.2, 2151.1, 2319.3`) + 2026 flat meter (`391.6, 726.4, 703.9, 1596.6, 387.5, 620.1`) + i.i.d. `sqrt(4)` (`965.1, 660.1, 1088.7, 1018.6, 493.2, 2451.7`) = `4636.7, 3678.4, 5551.6, 4992.3, 3031.8, 5391.0` — **EXACT**; certifies Aurland, Gloppen, Sunnylven (inverts all 6); pin holds (`F1=0.6262/0.6277, F2=1.0000, F3=1.9447`, mean `1.1908` vs `0.0192`, Protocol Section 5.1).
-- **Tempting Wrong Approach 2**: **PARTIAL MISMATCH** (see `mismatches` #1 above). Individual hurried sub-steps reproduce cleanly (`F6+dow`: `Aur 3366.6, Nor 3635.0, F1=0.5937`; CS OLS with district-month FE: `0.00293, 0.00176, 0.00057`, `Glo 1121.4` with reset; AR1/OU `r = ac1^0.25`: `Sun 2.7, Vol 159.5`; mean-pooled `kappa=1.8543`: `Sun 323.5, Vol 1943.2, F3=1.6265`), and the pin holds decisively (`F3(OU) = 0.6168`, mean `0.4475` vs `0.0192`), but the combined totals and `0.7840` error in TWA2 must be corrected.
-
----
-
-## Part B: Determinism, Fork Battery (36 Forks), and Gates A–E
-
-### 1. Fork List (36 Rows Run in Code)
-
-| # | Axis | Fork / Rival | Key Figures (MWh: Aur / Glo / Nor / Str / Sun / Vol) | Leaves Stated Band? | Flips Call? | Pin / Status |
-|---|---|---|---|---|---|---|
-| 1 | S1 Strongest Rival A (grain) | Feeder-level 2-stage quadratic (18 feeders separately) | 3533.4 / 2436.1 / 3250.7 / 2116.6 / 2285.0 / 2085.8 | No | No (min +147.8) | Defensible, inside band |
-| 2 | S1 Strongest Rival B (family) | Direct nonlinear loss model (dow/season × tonnes + tonnes²) | 3529.4 / 2439.3 / 3258.2 / 2115.7 / 2288.7 / 2095.1 | No | No (min +138.5) | Defensible, inside band |
-| 3 | S1 Window | Train 2023–2026 | 3530.2 / 2433.0 / 3247.8 / 2120.7 / 2277.1 / 2076.5 | No | No (min +149.3) | Defensible, inside band |
-| 4 | S1 Window | Train 2024–2026 | 3527.9 / 2433.4 / 3239.7 / 2119.7 / 2273.6 / 2068.8 | No | No (min +147.0) | Defensible, inside band |
-| 5 | S1 Fitted form | Cubic resistive loss (`L, L², L³`) | 3533.8 / 2434.3 / 3248.7 / 2112.9 / 2285.2 / 2084.4 | No | No (min +149.2) | Defensible, inside band |
-| 6 | S1 Fitted form | Power-law loss (`a * L^p`, log-OLS) | 3465.2 / 2397.1 / 3263.5 / 2131.3 / 2244.8 / 2099.0 | No | No (min +84.3) | Refuted: 1.9× RMSE, 8.3× peak-day error, non-physical ($I^2R$) |
-| 7 | S1 Fitted form | Unconstrained no-load intercept (`c0 + bL + aL²`, VR2) | 3533.6 / 2434.8 / 3248.4 / 2113.0 / 2285.7 / 2084.7 | No | No (min +148.9) | Defensible, inside band |
-| 8 | S1 Order of ops | Omit Jensen variance term (`alpha * sigma²`) | 3530.8 / 2433.8 / 3246.1 / 2113.3 / 2282.8 / 2082.8 | No | No (min +149.9) | Inside band |
-| 9 | S1 Trend | Add linear time trend to load equation | 3508.7 / 2426.1 / 3246.5 / 2137.2 / 2260.5 / 2060.0 | No | No (min +127.8) | Insignificant HAC `t_NW` (-1.91 to +1.79 on 5/6 districts); inside band |
-| 10 | S1 Calendar | Month dummies + month×weekend instead of Fourier | 3533.3 / 2435.6 / 3248.9 / 2115.4 / 2284.9 / 2084.8 | No | No (min +148.8) | Defensible, inside band |
-| 11 | S1 Calendar | Single weekend dummy (collapse Mon–Fri) | 3512.2 / 2423.5 / 3247.1 / 2114.9 / 2274.0 / 2084.2 | No | No (min +131.3) | Refuted: Friday drop `-10.3 MWh`, `t = -23.7 to -28.7`; inside band |
-| 12 | S1 Estimator | Cochrane–Orcutt AR(1) GLS on daily load (`rho≈0.52`) | 3531.7 / 2434.9 / 3248.6 / 2115.4 / 2284.8 / 2085.2 | No | No (min +148.4) | Defensible, inside band |
-| 13 | S1 Calendar phase | Exact leap-aware `2*pi*(doy-1)/year_len` | 3531.3 / 2434.7 / 3246.8 / 2114.3 / 2283.8 / 2083.7 | No | No (min +148.7) | Defensible, inside band |
-| 14 | S2 Strongest Rival (pooling) | District-specific TWFE (`gamma_{d,c}` separate per district) | 650.5 / 1264.7 / 607.4 / 569.5 / 581.6 / 532.7 | No | No (min +148.9) | Defensible, inside band |
-| 15 | S2 Estimator | Meter FE only (omit district-month FE) | 642.2 / 1240.7 / 598.6 / 567.2 / 564.9 / 522.6 | No | No (min +142.1) | Refuted: district-month FE $F(282,19455)=75.45, p\approx 0$ |
-| 16 | S2 Weights | Throughput-weighted WLS TWFE (2023–2026) | 652.8 / 1258.2 / 609.2 / 574.1 / 577.3 / 533.1 | No | No (min +148.5) | Defensible, inside band |
-| 17 | S2 Form / Weights | Direct MWh level regression (`billed²`-weighted) | 653.0 / 1258.3 / 609.3 / 574.2 / 577.5 / 533.4 | No | No (min +148.2) | Defensible, inside band |
-| 18 | S2 Denominator | `disc / subbus_alloc` TWFE with exact gross-up `gτ/(1-gτ)*billed` | 655.4 / 1252.9 / 616.2 / 578.7 / 576.2 / 534.5 | No | No (min +147.1) | Defensible, inside band |
-| 19 | S2 Denominator | `disc / subbus_alloc` direct (`gτ * subbus_seas`, un-grossed) | 629.9 / 1212.1 / 590.9 / 559.9 / 559.8 / 518.6 | **Yes** (Aur, Glo, Sun) | No (min +129.8) | Pinned by math: ignores $d/(1+d)$ curvature (`quad=-7.2e-6` vs `-8e-7` on `disc/billed`) |
-| 20 | S2 Throughput | 2026-only monthly `billed_mwh` for 2028 projection | 653.7 / 1255.6 / 609.2 / 574.3 / 577.0 / 532.6 | No | No (min +149.0) | Defensible, inside band |
-| 21 | S2 Throughput | Flat meter annual mean (ignore 1.38× seasonality) | 647.6 / 1262.8 / 589.5 / 545.7 / 577.1 / 519.1 | **Yes** (Nor, Str) | No (min +147.5) | Refuted by 1.38× winter/summer seasonality (`25.45` Jan vs `18.43` Jul) |
-| 22 | S2 Boundary/Leap | Adjust Feb 2028 throughput by `29/28.25` for leap day | 654.6 / 1261.0 / 611.5 / 576.2 / 579.1 / 534.7 | No | No (min +146.9) | Defensible, inside band |
-| 23 | S2 Boundary/Clock | Continuous fractional `tau = (obs_15 - cal_date)/30.4375` | 653.8 / 1264.5 / 610.8 / 575.6 / 578.1 / 534.5 | No | No (min +147.1) | Defensible, inside band |
-| 24 | S2 Boundary/Clock | Reset `tau=0` in month *after* calibration (`m_cal + 1`) | 671.7 / 1221.7 / 662.6 / 750.5 / 605.1 / 581.9 | **Yes** (4 dist) | No (min +99.7) | Refuted by data: EV drop occurs at `m_cal` (`-0.0774`), not `m_cal+1` (`+0.0030`) |
-| 25 | S2 Population/FE | Include estimated meter FEs in 2028 forecast | 643.1 / 1241.7 / 599.2 / 578.0 / 563.3 / 533.9 | No | No (min +143.0) | Ruled out by Protocol 3.2 (sub-bus offsets are not net loss); inside band |
-| 26 | S2 Window | TWFE restricted to 2025–2026 | 652.6 / 1258.6 / 609.4 / 574.1 / 577.3 / 532.7 | No | No (min +148.9) | Defensible, inside band |
-| 27 | **S3 Strongest Rival A** | **Additive orthogonal variance (`Var(X_60_hi) + Var_df(PQ_15 - PQ_60)`)** | **1787.0 / 1255.9 / 82.9 / 113.8 / 1963.1 / 170.9** | **Yes** (Glo, Sun) | **No** (min +132.8) | **MORE RIGOROUS (65% lower RMSE); widen E3 band (`FIX_NOW`)** |
-| 28 | **S3 Strongest Rival A2** | **Additive orthogonal raw (`Var(X_60_hi) + Var(PQ_15 - PQ_60)`)** | **1750.5 / 1227.2 / 81.4 / 111.4 / 1919.7 / 170.0** | **Yes** (Aur, Glo, Sun) | **No** (min +96.3) | **Defensible (`F3=0.0147`, camp-mean invariant); widen E3 band** |
-| 29 | **S3 Strongest Rival B** | **Exact empirical convolution (`X_60_hi + (PQ_15 - PQ_60)`)** | **1712.5 / 1238.5 / 77.5 / 108.7 / 1896.9 / 185.6** | **Yes** (Aur, Glo, Sun) | **No** (min +58.3) | **MORE RIGOROUS (non-parametric, beats author `F3=0.0098 vs 0.0147`); widen E3 band** |
-| 30 | **S3 Strongest Rival C** | **ANOVA DF-corrected `kappa_df` (`71*23` & `71*96` df) × `sd_hi`** | **1697.7 / 1258.8 / 82.1 / 106.0 / 1944.2 / 171.2** | **Yes** (Aur, Glo, Sun) | **No** (min +43.5) | **MORE RIGOROUS (removes +1.95% DF bias, 41% lower RMSE); widen E3 band** |
-| 31 | **S3 Strongest Rival C2** | **Fourier-4 PQ diurnal + DF-corrected `kappa_df`** | **1703.2 / 1261.5 / 81.9 / 106.4 / 1954.8 / 171.1** | **Yes** (Aur, Glo, Sun) | **No** (min +49.0) | **Defensible; widen E3 band** |
-| 32 | S3 Mean convention | Zero-mean (`mu = 0`) with author's `kappa` | 1770.8 / 1296.1 / 84.0 / 103.3 / 1993.7 / 157.8 | **Yes** (Sun, Vol) | No (min +116.6) | Weakened by data: `mu_hi > 0` in 12/12 dist-yrs (`p=0.00024`, pooled `t_NW>6`) & Protocol 3.3 |
-| 33 | S3 Window | 2026-only for both hourly imbalance & PQ | 1914.8 / 1439.0 / 89.5 / 121.4 / 2130.1 / 185.4 | **Yes** (Aur, Glo) | No (min +137.0) | Defensible; widen upper E3 band |
-| 34 | S3 Heteroskedasticity | Hour-of-day specific `(mu_h, sd_h, kappa_h)` (and `Add_HOD_DF`) | 1893.5 / 1452.8 / 88.1 / 114.0 / 2167.4 / 171.4 | **Yes** (Aur, Glo, Sun) | No (min +151.0) | Defensible; widen E3 band (`Add_HOD_DF`: 1792.5/1260.6/1967.3) |
-| 35 | S3 Tail family | MLE-fitted Student-t on PQ 15-min + Empirical rescaled hourly | 1817.0 / 1350.9 / 87.9 / 121.4 / 2080.9 / 175.0 | No | No (min +147.4) | Defensible, inside band (`EmpRescaled`: 1786.9/1314.4/74.6/95.9/2068.5/193.8) |
-| 36 | S3 Single-archive / Invalid | Direct PQ empirical `mu=0` (ignores `hourly_imbalance` archive) | 1632.6 / 1120.6 / 68.2 / 93.6 / 1788.2 / 128.4 | **Yes** (4 dist) | **Yes** (Aur: 5818.4) | **PINNED OUT**: drops entire 17,520-hr settlement archive (Protocol 5.1 forbids single-archive summaries) & drops `+0.039 MW` mean; adding `mu_hi` restores HOLD (`5851.4`) |
-
-### 2. Why Step 3 Strongest Rivals Beat Naive `kappa` (Monte Carlo Proof)
-In `substation_pq_5min_samples_2025_2026.csv`, subtracting 72 campaign means and 288 diurnal slot means removes `95 / 1728 = 5.5%` of residual degrees of freedom from the 60-minute block averages (`r60`, shrinking `sd60_naive` by `-2.75%`), while removing only `1/72 = 1.4%` from the orthogonal intra-hour deviations (`intra = r15 - r60`, invariant to campaign means). Monte Carlo validation (100 replicates at Sunnylven parameters `true_sd60 = 1.7080, true_sd_intra = 4.3130, true_kappa = 2.7160`):
-- `kappa_naive` (author): mean `2.7688` (**`+1.95%` upward bias**), `sd15` RMSE `0.1134 MW`
-- `kappa_df` (`71*23` & `71*96` df): mean `2.7188` (`+0.10%` bias), `sd15` RMSE `0.0673 MW` (**41% lower RMSE**)
-- `Additive_ortho_DF` (`sqrt(sd_hi² + var_intra_df)`): `sd15` RMSE `0.0391 MW` (**65% lower RMSE**; valid because DF-corrected `sd_pq60` matches `sd_hi` to within 0.3%–1.7% on all 6 districts!)
-- `EmpConvolve_mu`: achieves **`F3 = 0.0098`** (beating author's `0.0147`) with zero distributional assumption.
-
-### 3. Joint Margin & Thin-Margin Note (Part B Step 7)
-Across ALL defensible (unrefuted) variants in Steps 1, 2, and 3 combined simultaneously:
-- **Aurland** (`C = 5840.0`, HOLD): defensible range **`[5874.5, 6104.0]`** (`VR1 3526.3 + DistTWFE 650.5 + DFcorr_Ratio_mu 1697.7 = 5874.5`; even adding the insignificant load trend `3508.7` gives `5856.9 > 5840.0`). **0 flips**, worst-case margin **`+34.5 MWh`** (thin-margin note under `improve`: author margin `152.4 < 2 × spread 229.5`).
-- **Gloppen** (`C = 4780.0`, HOLD): defensible range **`[4913.6, 5156.7]`**. **0 flips**, worst-case margin **`+133.6 MWh`** (thin-margin note: `262.8 < 2 × spread 243.1`).
-- **Norddal** (`C = 4120.0`, CERTIFY): `[3903.8, 3969.2]`, worst-case margin `+150.8 MWh`.
-- **Stryn** (`C = 3180.0`, CERTIFY): `[2754.5, 2837.3]`, worst-case margin `+342.7 MWh`.
-- **Sunnylven** (`C = 3950.0`, HOLD): `[4706.6, 5037.7]`, worst-case margin `+756.6 MWh`.
-- **Volda** (`C = 2940.0`, CERTIFY): `[2736.8, 2827.5]`, worst-case margin `+112.5 MWh`.
-
-### 4. Other Required Checks
-- **Literal population as named**: Prompt asks *"Which supply districts can Nordfjord Kraftsamvirke certify as compliant for the 2028 Elhub transition, and which must go on statutory reserve hold?"*. Protocol Sections 1 & 2.2 pin all 6 districts, 18 active feeders, and 420 active 2028 meters (6 inactive meters have 0 historical rows). Pricing the literal population reproduces the exact golden call.
-- **Prompt-instruction replay**: All 3 prompt sentences are followed literally by the golden solution; no departure changes a solver's call or figures. Note: exact filenames, CSV status tokens (`CERTIFY`/`RESERVE_HOLD` have 0 hits in inputs; Protocol uses `Compliant` / `Statutory Reserve Hold`), and `Margin` sign convention (`Total - Ceiling` vs `Ceiling - Total`) are unpinned in the prompt/Protocol and must be accepted flexibly.
-- **Reproducibility / Seeds**: Author's entire pipeline is closed-form / deterministic (0 stochastic steps). Verified a 200,000-draw Monte Carlo Step 3 variant across seeds `42`, `2028`, and `99991`: identical call on all 3 seeds (`Aurland 1838.9/1820.8/1799.0`, `Sunnylven 2084.6/2096.6/2053.9`).
-- **Constants check**: Every statutory constant (`366` days, `35,136` quarter-hours, `0.25` hr, 2027 zero-calibration moratorium, Schedule A `C` and `B`, 3 feeders and 70 active meters per district) is explicitly filed in `nordfjord_tariff_protocol_nk2028.pdf` and `elhub_zone_registry.json`.
-- **Blocks rebuild on their own (Rule 6)**: Two unstated modeling details had to be inferred to match the author's exact 0.1 MWh point estimates: (a) Step 3 integrates a **Gaussian** distribution with mean equal to each district's observed 2025–2026 hourly mean imbalance `mu_hi` (rather than zero mean) and unadjusted `ddof=1` PQ SDs; (b) Step 1 uses `2*pi*doy/365.25` and `weekend * {sin, cos}(2*pi*doy/365.25)` for weekend-by-season interactions.
-- **PDF Visual Defect (Gate B)**: In `inputs/nordfjord_tariff_protocol_nk2028.pdf` Page 2, the Schedule A table header row (`Balancing District | Primary Substation | Statutory Exposure Ceiling C (MWh/yr) | 15-Min Imbalance Tolerance Band B (MW)`) is rendered in **pure white text (`color=0xffffff`) on a white background** with `0` fill rectangles and no `"Schedule A"` heading above the table. Although `pdftotext`/`fitz` extract the text layer, any visual reader or multimodal PDF viewer sees a blank gap above the numeric rows.
+### 2. Rule 6 Check ("The blocks rebuild on their own")
+- **Step 2 sub-step 4 omission (minor `FIX_NOW`):** Step 2 sub-step 4 states *"Fitted the pooled additive CAD/MWh piecewise crossing regression with `wind_tranche` intercepts (`+67.89 CAD/MWh` step plus `0.341 CAD/MWh` per MW below 450 MW)"*, omitting explicit mention of `base_pool_cad_mwh`. Fitting `ffr_spread_cad_mwh ~ wind_tranche + I(rm < 450) + max(0, 450 - rm)` *without* `base_pool_cad_mwh` gives `+67.38 / 0.342`, Low-Wind `157.6`, High-Wind `101.2`, and `R_net = 479.47` (`479.5`; still well inside band and still `T100` by `$1.86M`). Including `base_pool_cad_mwh` (or equivalently regressing excess spread `ffr_spread_cad_mwh - base_pool_cad_mwh` on `wind_tranche + I(rm < 450) + max(0, 450 - rm)`, which improves $R^2$ from `0.9672` to `0.9950` and halves RMSE from `11.91` to `4.62 CAD/MWh`) reproduces **`+67.89`, `0.341`, `157.0`, `106.2`, `101.4`, and `479.6`** to every reported digit.
+- Similarly, in Step 2 sub-step 3, noting `log(base_pool_cad_mwh)` in the Duan-smearing log model makes `287.73` rebuild uniquely (`log(spread) ~ 1 + log(base_pool) + I(rm<450) + max(0, 450-rm)` gives `287.7291`, whereas tranche dummies without `log(base_pool)` give `296.85`).
+- All 6 filed valuation constants (`K`, `alpha = 0.50`, `P_pen = CAD 5,200/MWh`, `N_calls = 340 hr/yr`, `sigma_op = 5.5 MW`, `f_coinc = 0.145`), `8,760 hr/yr`, `6.75 MW/module`, and all 6 standby shares `w_highP(K)` (`0.02, 0.05, 0.10, 0.27, 0.56, 0.64`) appear verbatim in `schedule_bv_ffr_2028.pdf` and `plant_dispatch_envelope_2028.xlsx`. Zero ungrounded constants.
 
 ---
 
-## Fix (Exact Required Changes)
+## Part B: Determinism, Step 3 Post-Fix Verification, Fork Matrix & Gates B–E
 
-1. **`input_files` (`inputs/nordfjord_tariff_protocol_nk2028.pdf`, Page 2) — triggers `SEND_BACK`**:
-   - Add a `"Schedule A — Statutory 2028 Exposure Ceilings and 15-Minute Tolerance Bands"` heading above the table on Page 2, and restore visible styling for the table header row (either a dark background fill behind the white text or dark `#111111` header text on light shading) so the column headers (`Balancing District`, `Primary Substation`, `Statutory Exposure Ceiling C (MWh/yr)`, `15-Min Imbalance Tolerance Band B (MW)`) are visible visually as well as in text extraction. Zero numbers or data change.
-2. **`solution` (`submission.md`) — `FIX_NOW` answer-block edits**:
-   - **Widen Step 3 (`E3`) bands** in `Supplementary Questions` item 3 and `Step-by-Step` Independent step 3.5 to admit the unbiased DF-corrected, additive-orthogonal, empirical-convolution, 2026-window, and hour-of-day heteroskedastic rivals (while preserving 565–1,400 MWh separation from every wrong method):
-     - Aurland: `1695.0 to 1915.0 MWh` (was `1752.4 to 1877.4`)
-     - Gloppen: `1225.0 to 1455.0 MWh` (was `1293.3 to 1419.8`)
-     - Norddal: `67.5 to 110.4 MWh` (unchanged)
-     - Stryn: `86.8 to 141.5 MWh` (unchanged)
-     - Sunnylven: `1895.0 to 2170.0 MWh` (was `2016.4 to 2151.5`)
-     - Volda: `165.0 to 200.5 MWh` (was `168.3 to 200.5`)
-   - **Add missing rebuild sentences** in `Step-by-Step`:
-     - Independent step 1.3: specify annual phase `2*pi*doy/365.25` and `weekend * {sin, cos}(2*pi*doy/365.25)` for weekend-by-season interactions.
-     - Independent step 3.4: specify *"Integrate `0.25 * 35,136 * E[max(0, X_15 - B)]` under `X_15 ~ Normal(mu_hi, (kappa * sd_hi)^2)` using each district's observed 2025–2026 hourly mean imbalance `mu_hi` and unadjusted `ddof=1` PQ sample SDs."*
-   - **Fix `Alternatives` box**:
-     - Add valid routes for additive orthogonal variance decomposition (`Aurland 1787.0, Gloppen 1255.9, Sunnylven 1963.1`), exact empirical convolution (`Aurland 1712.5, Gloppen 1238.5, Sunnylven 1896.9`, `F3 = 0.0098`), and ANOVA DF-corrected `kappa_df` (`Aurland 1697.7, Gloppen 1258.8, Sunnylven 1944.2`).
-     - Correct Tempting Wrong Approach 2: either replace OU with pooled `kappa = 1.854` to match `0.7840`, or keep OU and report its true recomputed totals (`Aurland 4278.4, Gloppen 3533.9, Norddal 4874.6, Stryn 4794.9, Sunnylven 2979.7, Volda 3542.8 MWh`) and true closed-archive error `0.4475` (`23x` worse than `0.0192`, with `F3(OU) = 0.6168`).
-   - **Fix `Combine` items 2–3**:
-     - Item 2: state *"omitting Step 1 flips Aurland, Norddal, and Volda (certifying Aurland, Stryn); omitting Step 2 flips Aurland, Gloppen, and Stryn (certifying Aurland, Gloppen, Norddal, Volda); omitting Step 3 flips all six districts (certifying Aurland, Gloppen, Sunnylven)."*
-     - Item 3: update the worst-case margin claim to reflect `+34.5 MWh` on Aurland (`+43.5 MWh` single-step) across the expanded defensible battery including DF-corrected/additive/empirical-convolution Step 3 rivals.
-   - **Gate B / E rubric-alignment note in `Supplementary Questions`**: note that Protocol wording (`Compliant` / `Statutory Reserve Hold`) is equivalent to `CERTIFY` / `RESERVE_HOLD` and that either `Margin` sign convention (`Total - Ceiling` or `Ceiling - Total`) is acceptable when clearly labelled.
-3. **`prompt` (`prompt.txt`)**: **None** (no change required).
+### 1. Post-Fix Verification of Step 3 Differential-Pressure Regime (`[1.50, 1.80)` Fork Eliminated)
+Fine-grid profiling of `process_historian_pressure_2025_2027.csv` joined on UTC `hour_index` to `dcs_curtailment_trips_2025_2027.csv` confirms that the `[1.50, 1.80)` intermediate-hazard fork is **completely gone**:
+
+- **Flat baseline across all of `< 1.80 bar`:**
+  - `[0.00, 1.20)`: `8,981 hr`, `86 trips` → `9.58 trips/1,000 hr`, mean duration `15.9 min`
+  - `[1.20, 1.50)`: `9,621 hr`, `82 trips` → `8.52 trips/1,000 hr`, mean duration `16.1 min`
+  - **`[1.50, 1.80)`**: `4,290 hr`, `40 trips` → **`9.32 trips/1,000 hr`**, mean duration **`15.0 min`** (`[1.50, 1.60)`: `9.63`, `[1.60, 1.70)`: `8.26`, `[1.70, 1.75)`: `11.14`, `[1.75, 1.80)`: `11.11`)
+  - **2-break LRT test for a cliff at `1.50 bar` given `1.80 bar`:** $2\Delta\ell = 0.0327$, **$p = 0.8566$** (zero cliff at `1.50 bar`).
+- **Razor-sharp single break at `1.80 bar`:**
+  - `stack_diff_pressure_bar` itself is cleanly bimodal (`mu = 1.274` vs `2.138 bar`, `sd = 0.252` vs `0.148`) with a deep trough right at `1.80 bar` (`[1.75, 1.80)`: `90 hr`, `[1.795, 1.800)`: `0 hr`, `[1.80, 1.85)`: `63 hr`).
+  - Trip intensity jumps **12.02x** at `>= 1.80 bar` (`109.21` vs `9.09 / 1,000 hr`; `[1.80, 1.85) = 95.24`, `[1.85, 1.90) = 131.31`, `[1.90, 2.00) = 122.07`, `[2.00, 2.10) = 93.71`, `[2.10, 2.20) = 112.88`, `[2.20, 3.00) = 106.50`), and mean duration jumps **3.76x** (`59.2 min` vs `15.8 min`).
+  - **1-break Poisson change-point MLE:** uniquely selects **`1.80 bar`** (equivalent to `1.795` since `[1.795, 1.800)` is empty), $2\Delta\ell = 818.1$ over constant rate. By contrast, `c = 1.50` is **194.9 log-likelihood points worse** ($2\Delta\ell = 389.8$, $p < 10^{-85}$), `c = 1.70` is `30.12` LL worse, and `c = 1.90` is `51.42` LL worse.
+  - **2-break Poisson change-point MLE across full grid:** maximum $2\Delta\ell$ over 1-break is only `1.85` (well below BIC penalty `10.18`, $p > 0.35$).
+  - **Continuous hazard diagnostic:** A naive 2-parameter linear logit `logit(p) = a + b*P` suffers catastrophic lack of fit ($\chi^2 = 171.9$, $df = 10$, $p < 10^{-30}$; predicts `100.1` trips vs `40` observed in `[1.50, 1.80)` and `44.4` vs `102` in `[1.80, 2.00)`), losing to `Step @ 1.80` (same 2 parameters!) by **$\Delta\ell = -83.92$ ($\Delta\text{AIC} = +167.8$)**, while adding linear pressure slopes inside either regime yields $2\Delta\ell = 0.62$ ($p = 0.734$). Every well-specified continuous hazard model (**4-parameter Poisson sigmoid**, **4-parameter Bernoulli sigmoid**, **cubic-spline Poisson**, **cubic-spline logistic**, and **cubic-polynomial logistic**) converges cleanly on **`T100`**.
+
+### 2. Margin & Exact Tipping-Point Robustness
+Holding the other two components at baseline, `T100` remains the unique winner across wide safety intervals:
+- **$C_{\text{eff}}$:** `T100` wins for **`100.75 MW <= C_eff <= 138.46 MW`** (golden `126.17`, band `121.75–130.58`; `12.3 MW` below the `T140` flip).
+- **$R_{\text{net}}$:** `T100` wins for **`316.80 <= R_net <= 572.30 CAD k/MW-yr`** (golden `479.56`, band `462.8–496.3`; `162.8` above the `T080` flip and `92.7` below the `T120` flip).
+- **$\lambda_P$ / $E_{\text{trip}}(T120)$:** `T100` wins for **`82.95 <= lambda_P <= 151.60 / 1,000 hr`** (`24,017 <= E_trip(T120) <= 42,993 MWh/yr`; golden `100.12` / `28,764`; `17.2 / 1,000 hr` and `4,747 MWh/yr` above the `T120` flip).
+- Across all defensible alternatives, `V(T100) - V(runner-up)` stays strictly positive (`+$1.11M` to `+$2.32M`).
+
+### 3. Comprehensive Fork Matrix (26 Rows, All Executed in Code)
+
+| # | Step / Axis | Alternative / Rival | Source | Computed Figure(s) | Leaves Band? | Call (Margin) | Pin / Status |
+|---|---|---|---|---|---|---|---|
+| 1 | Step 1 — Agg / Estimator | Row-level forward OLS no-int (`dv ~ dp`) | Box valid 1 | `C_eff = 124.58 MW` (`A=35.94, B=34.51`) | No | **`T100`** (`+2.32M`) | Valid route (exact match to box) |
+| 2 | Step 1 — Intercept | Row-level forward OLS free-int / Module free-int | Box valid 2 / choice | `124.76 MW` (row) / `126.36 MW` (mod) | No | **`T100`** (`+2.26M / +1.81M`) | Valid route (exact match `124.76`) |
+| 3 | Step 1 — EIV / Deming | Deming EIV (empirical noise ratio `δ=6.93` / `δ=2.23` / mod Deming) | Box valid 2 / strongest rival | `126.17` / `129.31` / `126.20 MW` (`δ=5.32 → 126.64`) | No | **`T100`** (`+1.85M / +1.40M`) | Valid route |
+| 4 | Step 1 — EIV misspec | Orthogonal Deming (`δ=1.0`, row-level) | Choice point | `C_eff = 134.20 MW` | Yes (`>130.58`) | **`T100`** (`+1.23M`) | Refuted by replicate variance ratio `Var(e_v)/Var(e_pmu) = 6.93` (2.23 total within) |
+| 5 | Step 1 — Mod Inverse | Module-level inverse OLS (`pmu_mean ~ ver_mean`, no-int / free-int) | Strongest rival | `126.69 MW` / `126.86 MW` | No | **`T100`** (`+1.74M / +1.71M`) | Valid route (module averaging eliminates EIV attenuation, `R^2=0.986`) |
+| 6 | Step 1 — Robust / Covariates / Window | Module medians / 2027-only / Row fwd + temp + operator FE / EB bank shrinkage | Choice points / rivals | `129.82` / `125.39` / `125.13` / `126.17 MW` | No | **`T100`** (`+1.36M..+2.13M`) | Valid routes; operator ANOVA `p=0.344`, temp `r=0.018`, no drift |
+| 7 | Step 1 — Wrong baseline | Raw HMI face value (no calibration) | Box wrong 1 | `148.71 MW` (`A=47.60, B=47.09`) | Yes | `T140` (`+5.16M`) | **PINNED (data):** Bank C slope `0.370` (`1/k=2.70`) proves strong nominal anchoring |
+| 8 | Step 1 — Wrong estimator | Row-level inverse OLS (`pmu ~ verified`) | Box wrong 2 | `151.27 MW` (`slope=0.834`, `A=48.78, B=48.36`) | Yes | `T140` (`+5.39M`) | **PINNED (standard practice + data):** `r^2=0.30` EIV attenuation + `-28.8σ/-34.3σ` legacy prior shift |
+| 9 | Step 2 — Specification | Pooled additive OLS *without* `base_pool_cad_mwh` (`spread ~ tr + below + def`) | Choice point / literal sub-step 4 | `Low=157.6, Mod=106.2, R_net=479.47` | No | **`T100`** (`+1.86M`) | Valid route (inside band; note `FIX_NOW` prose precision on `base_pool_cad_mwh`) |
+| 10 | Step 2 — Stratified | Per-tranche additive crossing OLS (with / without `base_pool`) | Box valid 3 | `R_net = 478.99` (`479.0`) / `479.52` | No | **`T100`** (`+1.87M / +1.85M`) | Valid route (exact match `479.0`) |
+| 11 | Step 2 — Robust / Non-param | Huber IRLS / L1-LAD / Gamma GLM (identity) / Quadratic deficit / 10–50 MW bins | Box valid 4 / strongest rivals | `R_net = 479.38 / 479.10 / 479.56 / 479.60 / 477.05–478.97` | No | **`T100`** (`+1.85M..+1.90M`) | Valid routes (all cleanly inside `462.8–496.3`; data-driven breakpoint MLE = `450.0 MW`) |
+| 12 | Step 2 — Wrong baseline | Pooled 2025–2027 historical mean spread | Box wrong 1 | `66.58 CAD/MWh → R_net = 291.63` | Yes | `T080` (`+0.50M`) | **PINNED (data):** ignores 2028 shift (`<450 MW` share `21.2% → 71.9%`) and `+67.89` jump |
+| 13 | Step 2 — Wrong family | Log-OLS + Duan smearing / Gamma GLM (log link) | Box wrong 2 / rival | `R_net = 287.73` (`296.85` w/ tr) / `309.67` | Yes | `T080` (`+0.57M / +0.14M`) | **PINNED (data):** cross-quartile excess jump flat (`0.41` spread) vs `4.04x` log-ratio collapse |
+| 14 | Step 3 — Baseline/elev cutoffs | Asymmetric `<1.50` vs `>=1.80` (Alt 5a) / `<1.70` vs `>=1.80` / `<1.75` vs `>=1.80` / `<1.80` vs `>=1.85` / `<1.80` vs `>=1.90` (Alt 5b) | Box valid 5 / post-fix check | `lam_P = 100.18 / 100.16 / 100.13 / 100.39 / 99.00`; `E(T120) = 28,764..28,146` | No | **`T100`** (`+1.61M..+1.86M`) | Valid routes (exact match to box `100.18` and `99.00`) |
+| 15 | Step 3 — Single splits around break | Single split `<c` vs `>=c` at `c = 1.75, 1.78, 1.80, 1.82, 1.85` (and `1.70, 1.90, 1.95, 2.00`) | Post-fix stress test | `c ∈ [1.75,1.85]`: `lam_P = 97.59–100.24`, `E(T120) = 28,056–28,805`; `c=1.70`: `25,542`; `c=1.90`: `28,456` | No for `[1.75, 1.85]` | **`T100`** (`+0.60M..+1.85M`) | All converge on `T100`; MLE pins `1.80` (`1.70` is `-30.1` LL, `1.90` is `-51.4` LL) |
+| 16 | Step 3 — Single split at `1.50` | Naive single split `<1.50` vs `>=1.50` (pooling `[1.50, 1.80)` into elevated) | Post-fix adversarial check | `lam_P = 44.37`, `E(T120) = 13,300` | Yes | `T120` (`+4.18M`) | **PINNED (data):** `[1.50, 1.80)` has `9.32/1k hr` vs `9.03` `<1.50` (`p=0.857`); `-194.9` LL worse than `1.80` |
+| 17 | Step 3 — Change-point MLE | 1-break Poisson MLE (`c* = 1.80` / `1.795 bar`) | Strongest rival | `lam_G = 9.09, lam_P = 100.12, E(T120) = 28,764` | No | **`T100`** (`+1.85M`) | Exact match to golden |
+| 18 | Step 3 — Joint & EM Mixture | Joint `p>=1.80 & dur>32` (Alt 6) / 2-comp EM duration mixture (seeds `42, 7, 2028`) | Box valid 6 / strongest rival | `28,310` (Alt 6) / `28,515` (`lam_G=9.29, lam_P=98.53`, identical across 3 seeds) | No | **`T100`** (`+1.68M / +1.73M`) | Valid routes (exact match `28,310`; seed-invariant) |
+| 19 | Step 3 — Flexible continuous hazard | 4-param Poisson sigmoid / Cubic-spline Poisson / 4-param Bernoulli sigmoid / Cubic-spline Logit / Cubic-poly Logit | Strongest rivals | Poisson sig `28,747` (`x0=1.802`); spline Pois `28,188`; Bern sig `27,434`; spline Logit `26,888`; poly3 `24,331` | No (Poisson variants) | **`T100`** (`+1.85M / +1.62M / +1.33M / +1.11M / +0.05M`) | Valid continuous rivals all select `T100` (Bernoulli variants undercount 16 multi-trip hours) |
+| 20 | Step 3 — Naive linear Logistic/Poisson | 2-param `logit(p)=a+b*P` or `log(lam)=a+b*P` | Adversarial continuous test | `E(T120) = 21,755–22,913` (Logit) / `22,863–24,026` (Pois) | Yes | `T120` (`+0.55M..+1.33M`) | **PINNED (data + doc):** GoF `χ²=171.9` (`p<1e-30`) vs Step `χ²=7.1` (`p=0.716`); `ΔAIC=+167.8` at equal df; Sec 2.3 & `w_highP(K)` define 2 discrete regimes |
+| 21 | Step 3 — Count vs Binary & Severity | Binary Bernoulli `any_trip` @ `1.80` / Unadjusted `lam_P * mu_elev` | Choice points | `lam_P=95.40, E=27,458` / `E=27,020` | Slightly low (`<27,757`) | **`T100`** (`+1.34M / +1.17M`) | **PINNED (doc + identity):** Sec 2.3 asks `trips per thousand hours` (16 multi-trip hr); `lam_P*mu_elev` fails `w=1` energy conservation (`5.41` vs `5.77 MWh/hr`) |
+| 22 | Step 3 — Wrong baselines | Pooled DCS rate / SCADA-only (`grid_thd_pct + ambient_temp_c`) | Box wrong 1 & 2 | `21.99 / 1k hr`, `E(T120) = 7,460` (`R^2=0.00003`) | Yes | `T120` (`+8.95M`) | **PINNED (data):** `12.0x` jump at `>=1.80 bar` (`z=28.71`), `thd` (`p=0.068`) & `temp` (`p=0.267`) insignificant |
+| 23 | ETL / Data Anomalies | Uncleaned `DRY_RUN_ABORT` in Step 1 / Un-deduped `REPLAY_SYNC` / Naive MST wall-clock DCS join | Data anomaly checks | No abort filter: `C_eff=93.70 → T080`; Keep replays: `126.64 → T100`; Naive MST join (`475/578` shifted): `E=10,959 → T120` | Yes (aborts / MST) | `T080` / **`T100`** / `T120` | **PINNED (`schedule_bv_ffr_2028.pdf` Sec 1.2):** exclude `DRY_RUN_ABORT`, dedup latest, canonical MW & UTC |
+| 24 | Contract Window | 8,784-hr leap-year 2028 scaling vs 8,760-hr standard | Calendar convention | `V(T100)=37.18M` vs `V(T120)=35.32M` | No | **`T100`** (`+1.86M`) | **PINNED (`schedule_bv_ffr_2028.pdf` Sec 1.1, 2.2, 2.3, 3.1):** explicitly 8,760 hr (excl. Feb 29); `aeso_2028_wind_reserve_outlook.csv` has 8,760 rows |
+| 25 | Combine — Uncertainty & Seeds | Widened `sigma_op = sqrt(5.5^2 + SE(C_eff)^2) = 6.43 MW`; Monte Carlo shortfall (seeds `42, 7, 2028`) | Rival / reproducibility | Widened `sigma`: `T100 (+2.24M)`; MC: `V(100)=37.074, V(120)=35.21–35.22` | No | **`T100`** (`+1.85M..+2.24M`) | Author's solution is 100% deterministic (zero randomness); stochastic rivals hold across all 3 seeds |
+| 26 | Combine — Rounding | Plugging rounded headline figures (`126.17, 479.6, 9.09, 13.67, 100.12, 56.35`) into `V(K)` | Order of operations | `V(T100)=37.08M` vs `V(T120)=35.22M` | No | **`T100`** (`+1.85M`) | Rounding-invariant (`0.01M` max diff) |
+
+### 4. Gates B–E, Prompt-Instruction Replay & Realism Checks
+- **Gate B (All decisive facts & vocabulary in shipped files):** **PASS.** Every contract rule, valuation formula, constant, operating share, and module nominal rating is filed in `schedule_bv_ffr_2028.pdf` and `plant_dispatch_envelope_2028.xlsx`. Grepping every distinctive term in `Final Recommendation` (`Bow Valley Hydrogen & Storage`, `T040`–`T140`, `AESO`, `Fast Frequency Response`, `fast-ramp headroom`, `Bank_A`, `Bank_B`, `clearing margin`, `Low_Wind`, `Moderate_Wind`, `high-pressure standby`, `elevated-pressure`, `normal-pressure`, `forced trip`, `forced curtailment`) confirms 100% presence in `schedule_bv_ffr_2028.pdf` and the data tables. Zero invented vocabulary.
+- **Gate C (Uniquely forced, no defensible alternative):** **PASS.** Every defensible estimator across all three independent steps lands inside the stated bands and selects `T100` by `+$1.11M` to `+$2.32M`.
+- **Gate D (Analytical difficulty, not semantics):** **PASS.** No stakeholder-vs-policy objective clash; `prompt.txt` and `schedule_bv_ffr_2028.pdf` align verbatim on maximizing expected net annual contract value `V(K)`.
+- **Gate E & Prompt-Instruction Replay (Rule 7):** **PASS.**
+  1. *"Which 2028 firm Fast Frequency Response commitment tier should Bow Valley Hydrogen & Storage lock in with AESO across its six discrete MW bid blocks?"* → Literally pinned by `schedule_bv_ffr_2028.pdf` Sec 1.1, 3.1, 3.2 (single discrete tier from `T040`–`T140`, 8,760-hr standard bilateral convention excluding Feb 29, maximizing `V(K)`). Author obeys literally (`T100`).
+  2. *"Commercial dispatch needs a JSON bid summary stating the recommended tier alongside the underlying ramp capacity, clearing margin, and curtailment risk estimates."* → Every sub-figure in `Supplementary Questions` (`1a`–`3c`) matches the exact reporting items, observable labels, and units (`MW`, `CAD/MWh`, `CAD k/MW-yr`, `trips per thousand hours`, `MWh/yr`) specified in `schedule_bv_ffr_2028.pdf` Sections 2.1–2.3.
+  3. *"Back those figures with a linked workbook opening on the tier choice and a Python script that reproduces the 2028 outputs directly from the raw plant and market exports."* → Directly matched by `bow_valley_2028_ffr_sizing.xlsx` (opening on `Bid_Recommendation`) and `bow_valley_2028_ffr_pipeline.py` (invoking `bow_valley_scada_historian_etl.py`).
+- **Part B Realism & Giveaway Sweep:** **PASS.**
+  - **Alberta seasonal temperatures:** Monthly means across `process_historian_pressure_2025_2027.csv` follow realistic Strathmore, AB seasonality: Jan `-11.13°C` (min `-24.5°C`), Feb `-9.94°C` (min `-28.4°C`), Jul `+19.20°C` (max `+34.0°C`), Aug `+16.92°C`, Dec `-9.96°C`; consistent across `commissioning_ramp_tests_2025_2027.csv` (Jan `-9.54°C`, Jul `+21.66°C`) and `lh2_cryo_trailer_boiloff_2027.csv` (Jan `-7.38°C`, Jul `+21.63°C`).
+  - **Row-level staging ETL:** `bow_valley_scada_historian_etl.py` performs pure schema/unit/timezone/sequence/dedup staging with zero analytical logic, zero regressions, and zero leaked parameters.
+  - **Giveaways & dates:** Zero method-leak or answer-leak strings anywhere across all 11 files; all historical archives end on or before `2027-12-31` (prior to `As-of 2028-01-12` issue date).
+  - **Minor pack note (non-blocking):** Formula cells in `plant_dispatch_envelope_2028.xlsx` (`=SUM(E2:E25)` and `=8760*C2..C7`) lack cached values under `openpyxl(..., data_only=True)`, but all primary inputs (`6.75` and `w_highP(K)`) are literal numeric cells and `8,760` is explicitly stated in `schedule_bv_ffr_2028.pdf`.
+
+---
+
+## Fix
+
+- **Where:** `solution` (`submission.md` answer blocks ONLY — **none** for `prompt.txt`, **none** for `target.zip` input files).
+- **Exact change (Rule 6 — blocks rebuild on their own):**
+  1. **Must-fix (`submission.md`, Step-by-Step → Independent step 2, sub-step 4):** Change *"Fitted the pooled additive CAD/MWh piecewise crossing regression with `wind_tranche` intercepts (`+67.89 CAD/MWh` step plus `0.341 CAD/MWh` per MW below 450 MW)"* to explicitly name `base_pool_cad_mwh`, e.g.: *"Fitted the pooled additive CAD/MWh piecewise crossing regression controlling for `base_pool_cad_mwh` and `wind_tranche` intercepts (equivalently regressing excess spread `ffr_spread_cad_mwh - base_pool_cad_mwh` on `wind_tranche` intercepts, a `< 450 MW` step of `+67.89 CAD/MWh`, and a deficit slope of `0.341 CAD/MWh` per MW below 450 MW)"*.
+  2. **Optional polish (`submission.md`, Step-by-Step → Independent step 2, sub-step 3 & Alternatives box items 2 and 4):** Note `log(base_pool_cad_mwh)` in the Duan-smearing multiplicative log model (`287.73 CAD k/MW-yr`), and optionally align Alternatives box item 2 Deming (`126.17–126.65 MW`) and item 4 Huber / 25 MW non-parametric bins (`479.4 to 478.4 CAD k/MW-yr` unclipped, or note the `225 MW` lower bin clip for `474.5`).
+- Once the 1-clause Step 2 sub-step 4 clarification is added to `submission.md`, the build is **`DETERMINISTIC / APPROVE`** with no changes to `prompt.txt` or `target.zip`.

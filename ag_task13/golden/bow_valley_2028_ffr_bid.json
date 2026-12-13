@@ -1,0 +1,159 @@
+{
+  "organisation": "Bow Valley Hydrogen & Storage Corp.",
+  "contract_schedule": "Schedule BV-FFR-2028",
+  "contract_year": 2028,
+  "as_of_date": "2028-01-12",
+  "currency": "CAD",
+  "recommended_tier": "T100",
+  "recommended_commitment_mw": 100,
+  "rejected_tiers": [
+    "T040",
+    "T060",
+    "T080",
+    "T120",
+    "T140"
+  ],
+  "expected_net_annual_value_cad_m": 37.07,
+  "margin_over_runner_up_t120_cad_m": 1.85,
+  "margin_over_t080_cad_m": 3.26,
+  "fast_ramp_headroom_mw": {
+    "Bank_A_mw": 36.7,
+    "Bank_B_mw": 35.34,
+    "Bank_C_mw": 54.13,
+    "Facility_Ceff_mw": 126.17,
+    "structural_forward_slope_k": 0.37,
+    "bands_mw": {
+      "Bank_A": [
+        35.42,
+        37.99
+      ],
+      "Bank_B": [
+        34.1,
+        36.57
+      ],
+      "Facility_Ceff": [
+        121.75,
+        130.58
+      ]
+    }
+  },
+  "clearing_margin_2028": {
+    "Low_Wind_cad_mwh": 157.0,
+    "Moderate_Wind_cad_mwh": 106.2,
+    "High_Wind_cad_mwh": 101.4,
+    "R_net_cad_k_mw_yr": 479.6,
+    "scarcity_crossing_threshold_mw": 450.0,
+    "additive_crossing_jump_cad_mwh": 67.89,
+    "additive_below_slope_cad_per_mw": 0.341,
+    "bands": {
+      "Low_Wind_cad_mwh": [
+        151.5,
+        162.4
+      ],
+      "Moderate_Wind_cad_mwh": [
+        102.5,
+        109.9
+      ],
+      "R_net_cad_k_mw_yr": [
+        462.8,
+        496.3
+      ]
+    }
+  },
+  "curtailment_risk_envelope": {
+    "baseline_normal_pressure_rate_per_1000hr": 9.09,
+    "baseline_normal_pressure_severity_mwh": 13.67,
+    "incremental_high_pressure_rate_per_1000hr": 100.12,
+    "incremental_high_pressure_severity_mwh": 56.35,
+    "standby_exposure_120mw_mwh_yr": 28764,
+    "standby_exposure_100mw_mwh_yr": 14432,
+    "bands": {
+      "lam_G_per_1000hr": [
+        8.77,
+        9.4
+      ],
+      "lam_P_per_1000hr": [
+        96.62,
+        103.63
+      ],
+      "E_trip_120_mwh_yr": [
+        27757,
+        29771
+      ]
+    }
+  },
+  "tier_valuation_curve": {
+    "T040": {
+      "commitment_mw": 40.0,
+      "expected_shortfall_mw": 0.0,
+      "expected_shortfall_mwh": 0.0,
+      "expected_trip_curtailment_mwh": 2076.81,
+      "gross_revenue_cad_m": 19.1823,
+      "net_value_cad_m": 17.6164,
+      "shortfall_penalty_cad_m": 0.0,
+      "total_penalty_cad_m": 1.5659,
+      "trip_penalty_cad_m": 1.5659,
+      "w_high_p": 0.02
+    },
+    "T060": {
+      "commitment_mw": 60.0,
+      "expected_shortfall_mw": 0.0,
+      "expected_shortfall_mwh": 0.0,
+      "expected_trip_curtailment_mwh": 3559.42,
+      "gross_revenue_cad_m": 28.7734,
+      "net_value_cad_m": 26.0896,
+      "shortfall_penalty_cad_m": 0.0,
+      "total_penalty_cad_m": 2.6838,
+      "trip_penalty_cad_m": 2.6838,
+      "w_high_p": 0.05
+    },
+    "T080": {
+      "commitment_mw": 80.0,
+      "expected_shortfall_mw": 0.0,
+      "expected_shortfall_mwh": 0.0,
+      "expected_trip_curtailment_mwh": 6030.43,
+      "gross_revenue_cad_m": 38.3645,
+      "net_value_cad_m": 33.8176,
+      "shortfall_penalty_cad_m": 0.0,
+      "total_penalty_cad_m": 4.5469,
+      "trip_penalty_cad_m": 4.5469,
+      "w_high_p": 0.1
+    },
+    "T100": {
+      "commitment_mw": 100.0,
+      "expected_shortfall_mw": 0.0,
+      "expected_shortfall_mwh": 0.0,
+      "expected_trip_curtailment_mwh": 14431.88,
+      "gross_revenue_cad_m": 47.9557,
+      "net_value_cad_m": 37.074,
+      "shortfall_penalty_cad_m": 0.0,
+      "total_penalty_cad_m": 10.8816,
+      "trip_penalty_cad_m": 10.8816,
+      "w_high_p": 0.27
+    },
+    "T120": {
+      "commitment_mw": 120.0,
+      "expected_shortfall_mw": 0.3616,
+      "expected_shortfall_mwh": 122.95,
+      "expected_trip_curtailment_mwh": 28763.77,
+      "gross_revenue_cad_m": 57.5468,
+      "net_value_cad_m": 35.2196,
+      "shortfall_penalty_cad_m": 0.6394,
+      "total_penalty_cad_m": 22.3272,
+      "trip_penalty_cad_m": 21.6879,
+      "w_high_p": 0.56
+    },
+    "T140": {
+      "commitment_mw": 140.0,
+      "expected_shortfall_mw": 13.8422,
+      "expected_shortfall_mwh": 4706.35,
+      "expected_trip_curtailment_mwh": 32717.39,
+      "gross_revenue_cad_m": 67.1379,
+      "net_value_cad_m": 17.996,
+      "shortfall_penalty_cad_m": 24.473,
+      "total_penalty_cad_m": 49.1419,
+      "trip_penalty_cad_m": 24.6689,
+      "w_high_p": 0.64
+    }
+  }
+}
