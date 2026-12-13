@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Generate governing PDF specification (via officepdf.py) and Flemish plant engineering circular DOCX
-(via python-docx + postprocess.normalize_docx) for task6 (Architecture 18).
+"""Generate governing PDF specification (via officepdf.py) and Swedish lab circular DOCX
+(via python-docx + postprocess.normalize_docx) for task6 (Architecture 19).
 """
 import os
 import sys
@@ -41,129 +41,124 @@ def _styles():
 
 
 def write_spec_pdf(out_dir):
-    """Write SP_Covenant_2027_Specification.pdf through officepdf.build (LibreOffice Writer export)."""
+    """Write VKF_TQ_2027_Qualification_Standard.pdf through officepdf.build."""
     st = _styles()
     p = lambda txt, key="body": Paragraph(txt, st[key])
     ch = lambda txt: Paragraph(txt, st["cell_h"])
     cc = lambda txt: Paragraph(txt, st["cell"])
 
+    tbl_data = [
+        [ch("Parameter"), ch("Ratified Value"), ch("Qualification Meaning")],
+        [cc("Candidate Formulations"), cc("Alumina-Dense, Zirconia-Core, Silicon-Nitride, Mullite-Fiber, Spinel-Matrix"), cc("Five candidate 2027 insulator bodies assessed independently")],
+        [cc("Internal Pore Limit (C_pore)"), cc("60.0 um (strictly greater)"), cc("True 3D spherical internal pore diameter D_3D > 60.0 um")],
+        [cc("Bushing Early Horizon (tau_early)"), cc("400.0 operating hours (at or below)"), cc("Single individual bushing lifetime T_indiv <= 400.0 h")],
+        [cc("Severe Seam Limit (C_seam)"), cc("45.0 mm (strictly greater)"), cc("Individual micro-delamination length X_indiv > 45.0 mm per m")],
+        [cc("Collar Exposure Length (L_collar)"), cc("0.095 m (95.0 mm)"), cc("Standardized HV termination collar length in survival factor")],
+        [cc("Survival Qualification Floor (R_min)"), cc("0.700 (70.0%, unrounded)"), cc("Qualifies iff unrounded R_sys,g >= 0.700; fails strictly below")],
+    ]
+    tbl = Table(tbl_data, colWidths=[125, 145, 210])
+    tbl.setStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEF5")),
+        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#BCC8D6")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 3.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+    ])
+
     story = [
-        p("SCHELDE PROCESINSTALLATIES NV  |  TECHNICAL COVENANT SPECIFICATION SP-COV-2027", "kicker"),
-        p("2027 Quarterly Severe-Breach Covenant Exposure Specification", "title"),
-        p(f"Issued: 14 December 2026  |  Effective: 1 January 2027  |  Owner: {WD.PEOPLE['director']} (Process Reliability, Antwerp)", "subtitle"),
+        p("VASTERAS KERAMIK OCH FIBER AB  |  TYPE-QUALIFICATION STANDARD VKF-TQ-2027", "kicker"),
+        p("2027 High-Voltage Ceramic Insulator Type-Qualification Standard", "title"),
+        p(f"Issued: 15 December 2026  |  Effective: 1 January 2027  |  Owner: {WD.PEOPLE['director']} (Materials Qualification, Vasteras)", "subtitle"),
 
-        p("1. Scope, Archive Freeze, and Data Conformance", "h1"),
-        p("<b>1.1 Covered Installed Base.</b> This specification governs the 2027 quarterly severe-breach exposure "
-          "covenant covering all 2,500 active high-pressure thermal-process skids operated by Schelde Procesinstallaties NV "
-          "across Antwerp, Ghent, Leuven, and Mechelen, Belgium. Exposure is assessed separately for each of the four "
-          "2027 operating quarters (2027-Q1, 2027-Q2, 2027-Q3, and 2027-Q4) against the contractual standby-cover ceiling."),
-        p("<b>1.2 Archive Close and Excluded Commercial Records.</b> All engineering archives close at 2026-12-31. "
-          "Supplier alloy chemical certificates, statutory technician pressure-vessel licensing registers, and Antwerp "
-          "port wholesale cryogenic nitrogen tariff bulletins are administrative records outside the covenant exposure "
-          "identity and do not enter any component forecast."),
-        p("<b>1.3 Telemetry Basis and Outage Scope.</b> Field inline sensor exports and active thermal outlet telemetry "
-          "follow the hardware calibration and logger conversion rules logged in the sensor firmware table of "
-          "metrology_and_skid_register.sqlite. Inline eddy-current indices recorded under firmware FW-3.2 from "
-          "2026-07-01 onward are stored in tenth-unit resolution (ten times the bench MPa-equivalent index) and are "
-          "placed on the common bench scale before evaluation; legacy GEN-1 thermal logger exports carry a +273.15 "
-          "base offset in active_delta_t_raw that is removed to express net Kelvin rise. Covenant thermal exposure "
-          "applies to active production operating hours only; scheduled maintenance-outage records where "
-          "active_load_mw is blank or zero are outside the active operating population. Valid operating observations "
-          "are retained without imputation or outlier trimming."),
+        p("1. Scope, Archive Freeze, and Metrology Conformance", "h1"),
+        p("<b>1.1 Covered Candidate Formulations.</b> This standard governs 2027 commercial type qualification for five "
+          "candidate ceramic-composite high-voltage insulator formulations manufactured by Vasteras Keramik och Fiber AB "
+          "across Vasteras, Linkoping, and Karlstad, Sweden: Alumina-Dense, Zirconia-Core, Silicon-Nitride, "
+          "Mullite-Fiber, and Spinel-Matrix. The archived ceramic lot Corundum-Ref-2025 is a laboratory reference "
+          "material tested across multiple equipment configurations for calibration verification and is not a 2027 "
+          "qualification candidate."),
+        p("<b>1.2 Archive Close, Ratified Specification, and Excluded Records.</b> All laboratory test archives close on "
+          "2026-12-31. Only the RATIFIED_2026-12-15 entry in qualification_spec_2027.json governs 2027 qualification; "
+          "the earlier provisional 2026-09-14 draft is superseded and shall not be used for qualification calls. "
+          "Nord Pool SE3 furnace sintering electricity tariffs (kiln_sintering_energy_tariff_2026.xlsx), incoming raw "
+          "ceramic oxide powder vendor purity certificates (raw_powder_batch_assay_certs_2026.json), and the SWEDAC "
+          "ISO/IEC 17025 laboratory accreditation schedule (iso_17025_lab_accreditation_schedule.txt) are administrative "
+          "and procurement records outside the survival identity and do not enter any component estimate."),
+        p("<b>1.3 Instrument Unit Normalization.</b> Raw micrograph pore spans (apparent_diameter_px) in "
+          "thin_section_microscopy_2026.csv shall be converted to microns (um) by multiplying by each objective's "
+          "calibrated um_per_pixel factor in the microscope_objectives table of metrology_register.sqlite. Raw busbar "
+          "controller readings (elapsed_reading) in busbar_rack_trip_log_2026.csv shall be placed on a common hour "
+          "basis by dividing by unit_to_hours_divisor in rack_controllers of metrology_register.sqlite (1.0 for "
+          "ABB-PLC-V2 logging hours; 60.0 for ABB-PLC-V3 logging minutes). All valid laboratory records are retained "
+          "without outlier deletion or value imputation."),
 
-        p("2. Quarterly Risk-Driver Definitions", "h1"),
-        p("<b>2.1 Core-Embrittlement Vulnerability Share (p_vuln,q).</b> For each 2027 quarterly metallurgical campaign, "
-          "p_vuln,q is the population share (0 to 100%, entering Section 3.1 as a decimal proportion in [0, 1]) of "
-          "installed skids in that campaign whose true core embrittlement stress strictly exceeds 68.0 MPa. "
-          "Destructive tensile embrittlement tests in certification_bench come from multi-lot qualification testing "
-          "spanning the full metallurgical envelope across 2024 to 2026, paired with dual inline non-destructive probe "
-          "readings and pipe wall thickness. Pre-campaign inline probe inspections in field_inline_sensor_inspections_2026.csv "
-          "record the same dual non-destructive sensor indices and wall thickness for each 2027 quarterly alloy campaign."),
-        p("<b>2.2 Steady-State Unplanned Seal-Failure Rate (lambda_q).</b> For each 2027 quarter, lambda_q is the "
-          "active-skid-average steady-state annualized unplanned mechanical seal-failure rate (unplanned failures per "
-          "skid-year) across all 2,500 active skids when each skid operates under that quarter's ratified preventive "
-          "seal-replacement interval T_PM,q (in operating days, published in covenant_2027_schedule.json). Under cyclic "
-          "preventive replacement at interval T_PM,q, an individual skid's seal is replaced either upon unplanned failure "
-          "before T_PM,q days or preventively upon reaching T_PM,q days, resetting the seal's running age to zero; "
-          "each skid's steady-state annualized unplanned failure rate is its long-run expected unplanned failures per "
-          "365 operating days under that cyclic policy, averaged equally across the 2,500 active skids. Historical "
-          "lifecycle records in seal_replacement_lifecycle_2022_2026.csv span 2022-01-01 through 2026-12-31 under "
-          "run-to-failure operation, right-censored at archive close for seals still in service."),
-        p("<b>2.3 Active Incremental Thermal-Surge Share (p_surge,q).</b> For each 2027 quarter, p_surge,q is the "
-          "population share (0 to 100%, entering Section 3.1 as a decimal proportion in [0, 1]) of active operating "
-          "hours in that quarter's seasonal cooling-water window during which the net incremental process thermal rise "
-          "above concurrent ambient circulation drift strictly exceeds 27.0 K. During active production runs "
-          "(active_thermal_telemetry_2023_2026.csv), the outlet thermistor measures total thermal rise equal to the "
-          "sum of the active process thermal increment and the concurrent ambient circulation drift; during zero-load "
-          "idle circulation checks (ambient_circulation_baseline_2023_2026.tsv), the same thermal loop records ambient "
-          "circulation drift alone across the same seasonal cooling-water intake temperatures."),
+        p("2. Component Reliability Definitions", "h1"),
+        p("<b>2.1 Internal Pore Exceedance Share (p_pore,g).</b> For each candidate formulation g, p_pore,g is the "
+          "fraction (decimal in [0, 1]) of true three-dimensional spherical internal pores in the sintered ceramic body "
+          "whose true 3D diameter strictly exceeds 60.0 um. Petrographic inspection examines sparse, non-overlapping "
+          "spherical internal voids in transmitted-light wafer thin sections whose prepared slab thickness is recorded "
+          "in specimen_preparations of metrology_register.sqlite (35.0 um for all candidate materials; 15.0 um and "
+          "60.0 um for Corundum-Ref-2025)."),
+        p("<b>2.2 Individual Bushing Early-Life Failure Probability (p_early,g).</b> For each candidate formulation g, "
+          "p_early,g is the probability (decimal in [0, 1]) that a single individual ceramic bushing fails at or before "
+          "400.0 operating hours from commissioning. High-voltage endurance benches run identical parallel bushings "
+          "continuously in steady-state operation (m = 4 per candidate rack; m = 2 and m = 6 for Corundum-Ref-2025, "
+          "filed in test_bench_registry of metrology_register.sqlite), replacing each tripped bushing immediately upon "
+          "failure while recording combined rack trip times on one shared, unlabelled event counter."),
+        p("<b>2.3 Individual Severe Seam Micro-Delamination Intensity (nu_seam,g).</b> For each candidate formulation g, "
+          "nu_seam,g is the expected number per metre of extruded sheath of individual micro-delaminations whose "
+          "individual length strictly exceeds 45.0 mm. Continuous line-scan optics inspect 12,000.0 mm (12.0 m) "
+          "extruded liner strips catalogued in seam_extrusion_strips_2026.csv and log start and end positions of "
+          "contiguous detected dark bands in seam_optical_scans_2026.tsv. Individual micro-delaminations initiate at "
+          "independent random positions along the seam; wherever two or more individual delaminations overlap along "
+          "the strip, the optical scanner reports one merged contiguous dark zone. Corundum-Ref-2025 was scanned "
+          "across both low-rate (REF_LOW_RATE_2025) and high-rate (REF_HIGH_RATE_2025) extrusion passes."),
 
-        p("3. Annualized Severe-Breach Exposure Formula and Covenant Rule", "h1"),
-        p("<b>3.1 Multiplicative Exposure Identity.</b> Each severe containment shutdown carries a contractual "
-          "remediation and lost-throughput penalty of EUR 112,000 (EUR 0.112 million). Across the 2,500 active skids "
-          "(portfolio scale EUR 280.0 million), projected annualized severe-breach exposure in quarter q is defined as:"),
-        p("<b>E_q = 280.0 x lambda_q(T_PM,q) x p_vuln,q x p_surge,q  (EUR millions annualized)</b>"),
-        p("Covenant compliance is tested quarter by quarter on unrounded E_q against the EUR 2.40 million annualized "
-          "ceiling. Any quarter with unrounded E_q >= 2.40 EUR million breaches the covenant ceiling and requires "
-          "external standby cover; any quarter with unrounded E_q < 2.40 EUR million remains compliant. The primary "
-          "determination identifies the first 2027 quarter crossing EUR 2.40 million and the full set of quarters "
-          "requiring external standby cover."),
-
-        KeepTogether([
-            p("Summary of Contractual Covenant Parameters (SP-COV-2027)", "h1"),
-            Table(
-                [
-                    [ch("Parameter"), ch("Contractual Value / Scope"), ch("Authoritative Source")],
-                    [cc("Covered installed base (N)"), cc("2,500 active skids (4 Belgian sites)"), cc("skid_register (SQLite)")],
-                    [cc("Severe containment shutdown cost"), cc("EUR 112,000 per event (EUR 280.0M scale)"), cc("SP-COV-2027 Section 3.1")],
-                    [cc("Annualized covenant ceiling"), cc("EUR 2.40 million (unrounded E_q >= 2.40)"), cc("SP-COV-2027 Section 3.1")],
-                    [cc("Core embrittlement limit"), cc("Strictly greater than 68.0 MPa"), cc("SP-COV-2027 Section 2.1")],
-                    [cc("Preventive seal intervals (T_PM,q)"), cc("Quarterly ratified days (Q1-Q4 2027)"), cc("covenant_2027_schedule.json")],
-                    [cc("Incremental thermal-surge limit"), cc("Strictly greater than 27.0 K above ambient"), cc("SP-COV-2027 Section 2.3")],
-                    [cc("Archive close date"), cc("2026-12-31"), cc("SP-COV-2027 Section 1.2")],
-                ],
-                colWidths=[150, 195, 145],
-            ),
-        ]),
-
-        p("<b>3.2 Empirical Consistency Criterion.</b> Where multiple statistical specifications can be formulated "
-          "for an unobserved campaign, seal-lifecycle, or thermal-surge quantity, the adopted specification is one "
-          "consistent with the observable archive records, including joint dual-sensor field distributions, "
-          "repeat-replacement duration behavior across individual skids, and active-versus-idle thermal distribution "
-          "shapes."),
-
-        p("4. Required Filing Deliverables", "h1"),
-        p("<b>4.1 Cover-Scheduling JSON (schelde_2027_covenant_forecast.json).</b> Carries the primary 2027 covenant "
-          "recommendation, first breaching quarter, list of quarters requiring external standby cover, each quarter's "
-          "projected annualized exposure and three underlying risk drivers, sensitivity ranges, and diagnostic checks."),
-        p("<b>4.2 Supporting Distribution Workbook (schelde_2027_distribution_workbook.xlsx).</b> Carries an "
-          "executive covenant summary on the first worksheet, a live formula-linked quarterly forecast schedule, "
-          "dedicated estimation tabs for each of the three risk drivers, empirical diagnostic checks, archive "
-          "reconciliation totals, and a visual comparison of projected quarterly exposures against the EUR 2.40 million "
-          "ceiling."),
+        p("3. Series-System Survival Formula, Decision Rule, and Deliverables", "h1"),
+        p("<b>3.1 Composite Series-System Survival Identity.</b> Each candidate formulation's composite 2027 "
+          "type-qualification survival probability R_sys,g combines the three independent reliability factors "
+          "multiplicatively across the standardized 0.095 m (95.0 mm) high-voltage termination collar: "
+          "R_sys,g = (1 - p_pore,g) * (1 - p_early,g) * exp(-0.095 * nu_seam,g)."),
+        KeepTogether([Spacer(1, 3), tbl, Spacer(1, 5)]),
+        p("<b>3.2 Statutory Qualification Decision Rule.</b> Qualification is determined strictly on the unrounded "
+          "composite survival score R_sys,g against the 0.700 (70.0%) floor: a formulation qualifies if and only if "
+          "R_sys,g >= 0.700 and fails if R_sys,g < 0.700. Report the exact count of qualifying formulations and name "
+          "which formulations qualify."),
+        p("<b>3.3 Calibration Consistency Criterion.</b> Where rival estimation methods are considered for any "
+          "component, prefer models whose recovered physical quantities remain consistent across the distinct "
+          "operating configurations recorded for Corundum-Ref-2025 (15.0 um vs 60.0 um thin sections, 2-unit vs "
+          "6-unit endurance banks alongside observed bench trip-count dispersion, and low-rate vs high-rate seam "
+          "scan passes)."),
+        p("<b>3.4 Required Submission Package.</b> Deliver (1) vasteras_2027_qualification_summary.csv carrying the "
+          "five candidate formulations, component reliability figures, survival factors, composite survival R_sys,g, "
+          "margin to 70.0%, and qualification status, and (2) vasteras_2027_reliability_audit.xlsx carrying the "
+          "qualification scorecard and chart on the first worksheet, dedicated estimation tabs for pore, bushing, and "
+          "seam reliability, the Corundum-Ref-2025 calibration checks, and archive reconciliation records."),
         Spacer(1, 4),
-        p(f"Approved for 2027 Covenant Cycle by {WD.PEOPLE['director']} and {WD.PEOPLE['controller']}, Schelde Procesinstallaties NV, Antwerp.", "subtitle"),
+        p(f"Ratified for 2027 Type Qualification by {WD.PEOPLE['director']} and {WD.PEOPLE['qa_reviewer']}, Vasteras Keramik och Fiber AB.", "subtitle"),
     ]
 
     out_path = os.path.join(out_dir, WD.FILES["spec_pdf"])
     OPDF.build(
         out_path,
         story,
-        title="Technical Covenant Specification SP-COV-2027",
+        title="Type-Qualification Standard VKF-TQ-2027",
         author=WD.PEOPLE["director"],
-        subject="2027 Quarterly Severe-Breach Covenant Exposure Specification",
-        footer="Schelde Procesinstallaties NV  |  SP-COV-2027",
+        subject="2027 High-Voltage Ceramic Insulator Type-Qualification Standard",
+        footer="Vasteras Keramik och Fiber AB  |  VKF-TQ-2027",
         created=WD.SPEC_CREATED,
         modified=WD.SPEC_MODIFIED,
         producer="LibreOffice 25.8",
-        header="SP-COV-2027  |  2027 Covenant Exposure Specification",
+        header="VKF-TQ-2027  |  2027 Type-Qualification Standard",
         page_of=True,
     )
     return out_path
 
 
 def write_circular_docx(out_dir):
-    """Write engineering_operations_circular_dec2026.docx via python-docx + normalize_docx."""
+    """Write materials_qualification_circular_dec2026.docx via python-docx + normalize_docx."""
     doc = Document()
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Mm(210), Mm(297)
@@ -184,53 +179,56 @@ def write_circular_docx(out_dir):
             r.font.color.rgb = RGBColor.from_string(color)
         return par
 
-    add_p("SCHELDE PROCESINSTALLATIES NV", bold=True, size=12.5, after=2, color="1B365D")
-    add_p("INTERNAL ENGINEERING OPERATIONS CIRCULAR  |  REF: SP-OPS-2026-12", bold=True, size=9.5, after=10, color="4A5A6A")
-    add_p(f"From: {WD.PEOPLE['controller']}, Chief Operations Controller (Antwerp)", after=2)
-    add_p(f"To: Reliability Analytics, Site Engineering Leads ({WD.PEOPLE['metrology']}, {WD.PEOPLE['seals']}, {WD.PEOPLE['thermal']})", after=2)
-    add_p("Date: 17 December 2026", after=2)
-    add_p("Subject: 2026 Archive Closeout, Instrumentation Cutovers, and 2027 Standby-Cover Schedule", bold=True, after=10)
+    add_p("VASTERAS KERAMIK OCH FIBER AB", bold=True, size=12.5, after=2, color="1B365D")
+    add_p("MATERIALS QUALIFICATION LABORATORY CIRCULAR  |  REF: VKF-LAB-2026-12", bold=True, size=9.5, after=10, color="4A5A6A")
+    add_p(f"From: {WD.PEOPLE['qa_reviewer']}, Quality Assurance Lead (Vasteras)", after=2)
+    add_p(f"To: Materials Qualification Director ({WD.PEOPLE['director']}) and Laboratory Leads ({WD.PEOPLE['petrography']}, {WD.PEOPLE['endurance']}, {WD.PEOPLE['optical_seam']})", after=2)
+    add_p("Date: 18 December 2026", after=2)
+    add_p("Subject: 2026 Laboratory Archive Freeze, Instrumentation Cutovers, and Corundum-Ref-2025 Reference Campaigns", bold=True, after=10)
 
-    add_p("1. Ratification of 2027 Preventive Replacement Schedule", bold=True, size=11, after=4, color="1B365D")
-    add_p("Following the December turnaround review across Antwerp, Ghent, Leuven, and Mechelen, operations "
-          "management ratified the 2027 quarterly preventive seal-replacement intervals in covenant_2027_schedule.json. "
-          "Turnaround staging tightens preventive replacement progressively from winter through autumn as maintenance "
-          "crews rotate between sites, while quarterly metallurgical alloy campaigns step through four distinct vessel "
-          "supply batches.")
+    add_p("1. Ratification of 2027 Qualification Parameters", bold=True, size=11, after=4, color="1B365D")
+    add_p("On 15 December 2026 the type-review committee ratified the 2027 qualification thresholds and termination "
+          "collar geometry recorded under status RATIFIED_2026-12-15 in qualification_spec_2027.json. The preliminary "
+          "September working draft remains in the JSON file for internal change tracking only and is superseded for "
+          "all 2027 qualification calls.")
 
-    add_p("2. Instrumentation Firmware and Logger History", bold=True, size=11, after=4, color="1B365D")
-    add_p("Site instrumentation engineers completed two routine hardware-firmware transitions during the archive "
-          "period. First, inline non-destructive inspection probes deployed across all four Belgian sites upgraded to "
-          "firmware FW-3.2 on 1 July 2026; the updated firmware increased digital reporting resolution by a factor "
-          "of ten on the eddy-current channel while leaving ultrasonic attenuation output unchanged. Second, older "
-          "GEN-1 outlet thermal loggers retired in spring 2024 wrote absolute Kelvin-shifted values into the raw "
-          "outlet field, whereas GEN-2 and GEN-3 loggers write direct Kelvin rise. Exact effective dates and scaling "
-          "factors are catalogued in the firmware revision table of the metrology SQLite database.")
+    add_p("2. Microscope Objective Swaps and PLC Controller Migration", bold=True, size=11, after=4, color="1B365D")
+    add_p("Two routine laboratory hardware updates took place across the 2025-2026 test campaign. In petrography, "
+          f"{WD.PEOPLE['petrography']}'s team operated four calibrated Olympus and Zeiss optical objectives (10x and "
+          "20x magnifications); the automated image analyzer logs pixel spans per detected pore, and each objective's "
+          "verified micron-per-pixel scale factor is stored in microscope_objectives inside metrology_register.sqlite. "
+          f"In the high-voltage endurance hall, {WD.PEOPLE['endurance']}'s group migrated half of the busbar test "
+          "racks from legacy ABB-PLC-V2 loggers (elapsed time in hours) to ABB-PLC-V3 controllers (elapsed time in "
+          "minutes); controller divisors and parallel bank counts are catalogued in rack_controllers and "
+          "test_bench_registry of the same SQLite database.")
 
-    add_p("3. Scheduled Maintenance Outages and Archive Freeze", bold=True, size=11, after=4, color="1B365D")
-    add_p("Continuous thermal historians continue polling during planned turnaround windows when skid process load "
-          "drops to zero or reads blank. Those scheduled-outage records remain in the raw export for plant availability "
-          "auditing and are outside active production exposure. All operational tables freeze at 2026-12-31 for the "
-          "January 2027 standby-cover filing.")
+    add_p("3. Corundum-Ref-2025 Calibration Reference Campaigns", bold=True, size=11, after=4, color="1B365D")
+    add_p("To support equipment verification across test setups without destructive 3D tomography or single-bushing "
+          "isolation rigs, the central laboratory ran the archived reference ceramic Corundum-Ref-2025 under paired "
+          "test configurations: thin sections ground to both 15.0 um and 60.0 um, endurance benches configured with "
+          "2-unit and 6-unit parallel busbar banks, and optical sheath extrusion passes run at both low and high "
+          "coating defect rates. Candidate 2027 wafers were sectioned at the standard 35.0 um thickness, tested on "
+          "4-unit endurance banks, and scanned on 12.0 m extruded liner strips.")
 
-    add_p("4. Turnaround Coordination Across Flemish Sites", bold=True, size=11, after=4, color="1B365D")
-    add_p("Rotating-equipment crews in Antwerp, Ghent, Leuven, and Mechelen share centralized spare-seal staging "
-          "warehouses along the Scheldt corridor. Engineering leads confirmed that 2027 alloy campaign transitions "
-          "and quarterly turnaround windows will execute on the ratified calendar published in mid-December without "
-          "altering total installed skid capacity.")
+    add_p("4. Archive Freeze and Administrative Attachments", bold=True, size=11, after=4, color="1B365D")
+    add_p("All laboratory tables close on 2026-12-31. Production planning ("
+          f"{WD.PEOPLE['planning']}) bundled the Nord Pool SE3 kiln electricity tariff workbook, raw oxide powder "
+          "vendor purity records, and the SWEDAC ISO/IEC 17025 lab accreditation calendar into the year-end "
+          "transfer folder for commercial and audit record-keeping; those three administrative files do not enter "
+          "the VKF-TQ-2027 qualification survival score.")
 
     out_path = os.path.join(out_dir, WD.FILES["circular_docx"])
     doc.save(out_path)
     PP.normalize_docx(
         out_path,
-        creator=WD.PEOPLE["controller"],
-        last_by=WD.PEOPLE["controller"],
+        creator=WD.PEOPLE["qa_reviewer"],
+        last_by=WD.PEOPLE["qa_reviewer"],
         created=WD.CIRCULAR_CREATED_UTC,
         modified=WD.CIRCULAR_MODIFIED_UTC,
         revision=2,
-        total_time=34,
-        seed="sp-ops-2026-12-circular",
-        title="Engineering Operations Circular SP-OPS-2026-12",
+        total_time=29,
+        seed="vkf-lab-2026-12-circular",
+        title="Materials Qualification Laboratory Circular VKF-LAB-2026-12",
         company=WD.ORG,
     )
     return out_path

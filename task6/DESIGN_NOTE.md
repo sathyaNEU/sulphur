@@ -1,167 +1,154 @@
-# task6: Schelde Procesinstallaties NV 2027 quarterly severe-breach covenant compliance forecast
+# task6: Vasteras Keramik och Fiber AB 2027 insulator type qualification (Architecture 19)
 
 ## Stump core
 
-```
+Seed 61901 (`task6/generator/core.py` -> `CORE PASS level 5`, 5/5 consecutive seeds `61901..61905` invariant with identical call `Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride` qualifying; `Mullite-Fiber`, `Spinel-Matrix` failing).
+
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| 2027-Q1 | 2.4 | 1.119 | 0.115 | 6.709 | 5.864 | 4.221 | S1 |
-| 2027-Q2 | 2.4 | 1.96 | 0.0772 | 8.289 | 7.737 | 5.253 | S3 |
-| 2027-Q3 | 2.4 | 1.735 | 0.0998 | 7.078 | 10.26 | 4.094 | S2 |
-| 2027-Q4 | 2.4 | 3.859 | 0.171 | 6.982 | 17.39 | 3.841 | forced |
-
-| Run route | Call | 2027-Q1 | 2027-Q2 | 2027-Q3 | 2027-Q4 |
-|---|---|---|---|---|---|
-| calibrated | wrong | 1.304 | 1.882 | 1.317 | 1.189 |
-| cutoff | wrong | 4.09 | 5.251 | 5.886 | 10.65 |
-| generous | wrong | 5.916 | 7.928 | 7.251 | 8.281 |
-| hedge | wrong | 5.864 | 7.737 | 10.26 | 17.39 |
-
-| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
-|---|---|---|---|---|---|---|---|
-| P1_Q1 | Step1 | 6.788 | 6.652 to 7.315 | moves | - | - | lost |
-| P1_Q2 | Step1 | 11.67 | 11.57 to 12.02 | moves | - | - | lost |
-| P1_Q3 | Step1 | 18.89 | 18.63 to 19.99 | moves | - | - | lost |
-| P1_Q4 | Step1 | 83.1 | 82.23 to 83.57 | moves | - | - | lost |
-| L2_Q1 | Step2 | 1.124 | 1.11 to 1.141 | - | moves | - | lost |
-| L2_Q2 | Step2 | 1.047 | 1.033 to 1.07 | - | moves | - | lost |
-| L2_Q3 | Step2 | 0.5352 | 0.5253 to 0.5504 | - | moves | - | lost |
-| L2_Q4 | Step2 | 0.3273 | 0.3208 to 0.3432 | - | moves | - | lost |
-| P3_Q1 | Step3 | 5.241 | 4.456 to 5.545 | - | - | moves | lost |
-| P3_Q2 | Step3 | 5.725 | 5.318 to 5.909 | - | - | moves | lost |
-| P3_Q3 | Step3 | 6.13 | 5.683 to 6.303 | - | - | moves | lost |
-| P3_Q4 | Step3 | 5.067 | 4.739 to 5.258 | - | - | moves | lost |
+| Alumina-Dense | 0.700 | 0.7669 | 0.00562 | 0.6237 | 0.6237 | 0.6229 | S1 |
+| Mullite-Fiber | 0.700 | 0.5610 | 0.00369 | 0.7705 | 0.7705 | 0.7257 | forced |
+| Silicon-Nitride | 0.700 | 0.7959 | 0.0375 | 0.5709 | 0.5709 | 0.3262 | S3 |
+| Spinel-Matrix | 0.700 | 0.4753 | 0.0178 | 0.5144 | 0.5144 | 0.2276 | forced |
+| Zirconia-Core | 0.700 | 0.7653 | 0.0255 | 0.5325 | 0.5325 | 0.2446 | S2 |
 
 | Route | Call | v6 rubric |
 |---|---|---|
-| golden | right | 100 |
-| Step1 lost alone | wrong | 60 |
-| Step2 lost alone | wrong | 60 |
-| Step3 lost alone | wrong | 60 |
-| Step1 and Step2 lost | wrong | 35 |
-| Step1 and Step3 lost | wrong | 35 |
-| Step2 and Step3 lost | wrong | 35 |
-| S1 fixed alone | wrong | 35 |
-| S2 fixed alone | wrong | 35 |
-| S3 fixed alone | wrong | 35 |
+| golden | right (3 of 5: Alumina-Dense, Zirconia-Core, Silicon-Nitride) | 100 |
+| ST1 / ST2 / ST3 lost alone | wrong | 60 / 60 / 60 |
+| Any two hard steps lost (ST1+ST2, ST1+ST3, ST2+ST3) | wrong | 35 / 35 / 35 |
+| S1 / S2 / S3 fixed alone on reflex | wrong | 35 / 35 / 35 |
 | reflex route (every stump lost) | wrong | 10 |
-| rigorous standard route | wrong | 10 |
-| calibrated run route | wrong | 10 |
-| cutoff run route | wrong | 22 |
-| generous run route | wrong | 10 |
-| hedge run route | wrong | 10 |
+| rigorous standard route | wrong | 25 |
+| calibrated / cutoff / generous / hedge run routes | wrong | 10 / 10 / 10 / 10 |
 
-CORE PASS level 5  task6
-```
+CORE PASS level 5
 
-Unobserved part: Four quarterly 2027 annualized severe-breach exposure figures E_q = 280.0 * lambda_q * p_vuln,q * p_surge,q (EUR M, N = 2,500 active skids x EUR 112,000 per severe shutdown) against the EUR 2.40M covenant ceiling. No archive observes true field core embrittlement Y (only paired lab bench Y, Z1, Z2 and field inline Z1, Z2 exist), no archive observes 2027 steady-state preventive seal-replacement failure rates under the four quarterly intervals T_PM,q = 720, 480, 165, 110 days (only 2022-2026 run-to-failure recurrent lifetimes exist), and no archive observes isolated active incremental thermal surges S (only idle ambient drift B and active total rise W = S + B exist).
-Instruments: (1) SQLite laboratory destructive certification bench (3,184 paired Y, Z1, Z2, wall thickness records) plus 40,158 pre-campaign dual-sensor field inspections (raw Z threshold files Q1 19.2%, Q2 23.9%, Q3 29.0%, Q4 70.9% and direct E_q = 5.86, 7.74, 10.26, 17.39 EUR M); (2) 5-year complete right-censored recurrent seal-replacement archive across 2,500 skids (~16,900 spells, flat empirical RTF ignores preventive truncation); (3) 29,925 idle ambient circulation records in TSV plus 40,196 active thermal telemetry records (and 947 outage rows) in CSV (raw covariate-adjusted background subtraction leaves ambient variance inside S_hat and overstates p_surge by +65% to +85%).
-Referee: Observable composite archive-closure check (observes_target = false) combining Step 1 2D field-sensor mean and covariance push-forward error (golden 0.182 vs discriminative OLS 2.103, discriminative logit 2.067, algebraic inverse 2.787), Step 2 within-skid consecutive-failure Spearman rank correlation (observed 0.520, golden 0.546 vs non-frailty 0.014), and Step 3 active residual third-cumulant skewness closure (golden mean error 0.03 vs Gaussian deconvolution error 0.39); composite error golden 0.0631 vs rivals S1_only 0.207, S2_only 0.506, S3_only 0.386, rigorous 1.10, calibrated 1.10, generous 1.17 (3.3x to 18.5x separation).
-Strongest standard route: Per open member (2027-Q1, 2027-Q2, 2027-Q3), the rigorous standard route (bench-CV quadratic logistic calibration on Step 1, first-spell covariate-adjusted Burr XII renewal on Step 2, covariate-adjusted background subtraction on Step 3) files 4.221, 5.253, 4.094, 3.841 EUR M (all four quarters breaching, 10/100), refuted by all three observable closure checks (1.10 vs 0.0631).
-Said out loud: S1: "Invert the forward 2-sensor measurement kernel from the laboratory bench instead of fitting a discriminative calibration regression of Y on Z" -> leaves 4 dependent steps (conformation of FW-3.2 scaling, forward 2D GLS covariance estimation, target marginal noise-variance deconvolution, tail probability integration; algebraic GLS plug-in keeps 0% of Step 1 and flips Q1-Q3 above 2.40M). S2: "Model recurrent seal lifetimes per skid rather than treating spells as independent marginal draws" -> leaves 4 dependent steps (joining skid covariates, joint shared-frailty survival MLE, frailty-distribution integration of conditional per-skid renewal rates across 2,500 skids; pooled Burr XII keeps 0% of Step 2 and flips Q3 above 2.40M). S3: "Deconvolve the active thermal increment from the idle ambient background rather than subtracting the conditional background mean" -> leaves 4 dependent steps (baseline X regression, empirical residualized background density estimation, non-Gaussian FFT convolution MLE, upper-tail integration; Gaussian variance deconvolution keeps 0% of Step 3 and drops Q4 below 2.40M).
-Worth: S1 worth 2.85 EUR M on 2027-Q1 (24.8x family spread 0.115); S2 worth 0.867 EUR M on 2027-Q3 (8.7x family spread 0.0998); S3 worth 1.27 EUR M on 2027-Q2 (16.4x family spread 0.0772).
-Regimes: Step 1 target campaigns sit 100.00% inside the calibration bench support [16.0, 108.0] MPa (zero extrapolation), with Q1-Q3 shifted below/tighter than the bench mean (discriminative pulls up) and Q4 shifted above (discriminative pulls down); Step 2 spans both long PM intervals (720d, 480d where first-spell marginal Burr XII understates) and short PM intervals (165d, 110d where pooled Burr XII and homogeneous Weibull overstate); Step 3 spans four seasonal cooling-water regimes where opposite third cumulants mask S across every quarter (dNLL +307.9 to +395.6 against Gaussian).
-Sharp: S1: analytical estimator choice (anticausal generative deconvolution vs bench-CV discriminative regression), clean-data holds, one-fact algebraic inverse keeps 0%, 2D push-forward closure refutes rivals, 13 full-sample variants within +/-0.6 pp; S2: analytical estimator choice (shared-frailty conditional renewal vs marginal survival renewal), clean-data holds, one-fact pooled Burr keeps 0%, within-skid Spearman rho refutes rivals, 14 frailty variants within +/-0.03/yr; S3: analytical estimator choice (non-Gaussian convolution MLE vs background subtraction and Gaussian variance deconvolution), clean-data holds, one-fact Gaussian deconvolution keeps 0%, active skewness closure and dNLL>+307 refute rivals, 13 skewed deconvolution variants within +/-0.8 pp.
-Earns: golden 100; Step1 lost alone 60; Step2 lost alone 60; Step3 lost alone 60; any two hard steps lost 35 (<= 45 bar); reflex route 10 (<= 35 bar); rigorous 10, calibrated 10, generous 10, hedge 10, cutoff 22 (all <= 45 bar); fixing any one stump alone on reflex earns 35 (<= 35 bar).
+Unobserved part: Three target distributional quantities across Vasteras Keramik och Fiber AB's five candidate 2027 ceramic-composite insulator formulations (`Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride`, `Mullite-Fiber`, `Spinel-Matrix`): (1) the true 3D spherical internal pore tail `p_pore,g = P(D_3D > 60.0 um)`, unobserved directly because wafers are sectioned at finite `t = 35.0 um` thickness; (2) individual ceramic bushing early-life failure probability `p_early,g = P(T_indiv <= 400.0 h)`, unobserved directly because four parallel equilibrium bushings share one unlabelled trip logger; and (3) true individual severe seam micro-delamination intensity `nu_seam,g = 1000 * lambda_g * P(X_indiv > 45.0 mm)` per metre, unobserved directly because overlapping defects merge into contiguous dark bands on optical line scans.
+
+Instruments: (1) `thin_section_microscopy_2026.csv` joined with `metrology_register.sqlite` (`microscope_objectives`, `specimen_preparations`) records projected 2D silhouettes across `t = 35.0 um` slabs (plus `Corundum-Ref-2025` at `t = 15.0` and `60.0 um`), reading raw `27.5%` vs true `12.07%` on `Alumina-Dense`; (2) `busbar_rack_trip_log_2026.csv` joined with `metrology_register.sqlite` (`rack_controllers`, `test_bench_registry`) records unlabelled pooled steady-state trips across `m = 4` parallel bushings (plus `Corundum-Ref-2025` at `m = 2` and `6`), reading exponential `33.6%` vs true `5.41%` on `Zirconia-Core` and `13.0%` vs `38.98%` on `Mullite-Fiber`; (3) `seam_optical_scans_2026.tsv` and `seam_extrusion_strips_2026.csv` record contiguous merged dark zones along `12.0 m` strips (plus `Corundum-Ref-2025` at low and high coating rates), reading raw merged `4.54/m` vs true `1.39/m` on `Silicon-Nitride` and `5.75/m` vs `6.83/m` on `Spinel-Matrix`.
+
+Referee: Zero-free-parameter cross-regime physical invariance on `Corundum-Ref-2025` (`observes_target = False`; no 3D CT, single-element `m = 1`, or unmerged defect ground truth shipped): `|p_pore(t=15) - p_pore(t=60)| + |p_early(m=2) - p_early(m=6)| + |S_X(rate_low) - S_X(rate_high)|` plus bench-count Fano dispersion (`Var(N(W))/E[N(W)] -> CV(T)^2`). Golden error `0.0094` vs `0.296` (one-fact rigorous), `0.361` (raw direct), and `0.444` (ASTM + fresh-min + raw) -- a 31x to 47x separation.
+
+Strongest standard route: ASTM E112 `4/pi` mean-chord stereology + fresh-series fourth-root survival `1 - S_U(400)^{1/4}` + exact-`lambda` mean-rescaled clumps `C * (E[X]/E[C])` files `Alumina-Dense 0.6229` (FAIL), `Zirconia-Core 0.2446` (FAIL), `Silicon-Nitride 0.3262` (FAIL), `Mullite-Fiber 0.7257` (PASS), `Spinel-Matrix 0.2276` (FAIL) -- missing all four open members and earning `25/100`, refuted by `Corundum-Ref-2025` cross-regime divergence (`0.296` vs `0.0094`).
+
+Said out loud: S1 ("Thin-section micrographs measure projected silhouettes across a finite wafer slab, not true 3D sphere diameters") leaves 3+ dependent steps (normalize pixel magnification, invert the `t = 35 um` Volterra-Abel 2nd-kind operator across formulations, verify `t = 15 vs 60 um` invariance); S2 ("Each busbar trip log pools unlabelled steady-state trips across four parallel bushings replaced upon failure") leaves 3+ dependent steps (normalize PLC units, invert equilibrium superposition `S_U / G^{3/4}` or marginal MLE, verify `m = 2 vs 6` and Fano dispersion); S3 ("Contiguous dark bands on the seam scanner merge overlapping individual micro-delaminations into single zones") leaves 3+ dependent steps (estimate `lambda` from clear gaps, compute and invert two-point clean vacancy covariance `H(t) = -(1/lambda) ln q(t)`, verify low vs high pass-rate invariance).
+
+Worth: S1 worth `0.110` on `Alumina-Dense` (`19.5x` family spread `0.00562`, golden `0.7669`, band `0.1205-0.1219` on `p_pore`); S2 worth `0.256` on `Zirconia-Core` (`10.0x` family spread `0.0255`, golden `0.7653`, band `0.0142-0.0646` on `p_early`); S3 worth `0.214` on `Silicon-Nitride` (`5.7x` family spread `0.0375`, golden `0.7959`, band `1.254-2.030` on `nu_seam`).
+
+Regimes: S1 is checked on `Corundum-Ref-2025` (`t=15` vs `t=60`) and reverses sign between broad bimodal `Alumina-Dense` (`raw > true`) and tight low-CV `Zirconia-Core` (`wicksell_t0 >> true`); S2 is checked on `Corundum-Ref-2025` (`m=2` vs `m=6`) plus per-formulation Fano dispersion and reverses sign between wear-out `Zirconia-Core` (`exp >> true`) and infant-mortality `Mullite-Fiber` (`exp << true`); S3 is checked on `Corundum-Ref-2025` (low vs high extrusion rate) and reverses sign between dense short `Silicon-Nitride` (`raw >> true`) and high-overlap heavy-tailed `Spinel-Matrix` (`raw < true`).
+
+Sharp: Every stump is (1) mathematically uniquely identified (Volterra 2nd-kind `t > 0`, exact closed-form Palm superposition `S_U/G^{(m-1)/m}`, exact Hall vacancy `S_X(t) = -(1/lambda) d/dt ln q(t)`), (2) absent from `OS-01..OS-55` and `R01-R201`, (3) two-sided (under- and over-correction both flip the call), (4) resistant to 1-sentence naming (`wicksell_t0`, `fresh_min`, `mean-rescaled clumps` all miss the call), and (5) zero-validation-handle (`observes_target = False`).
+
+Earns: Single hard step lost `60/100`; any two hard steps lost `35/100` (<= 45); reflex route `10/100` (<= 35); rigorous standard route `25/100` (<= 45); calibrated `10/100`, cutoff `10/100`, generous `10/100`, hedge `10/100` (all <= 45).
 
 ## Build brief
 
-World: Schelde Procesinstallaties NV (Antwerp, Ghent, Leuven, Mechelen, Flanders, Belgium; EUR), operating 2,500 modular high-pressure thermal-process skids governed by Technical Covenant Specification SP-COV-2027 (as of 2026-12-31). People (from guard.py names --geo Belgium --seed 61801): Gert Demuynck, Jesse Dekeyser, Nancy Michiels, Virginie Rombaut, Herman Voet.
-Frozen: Seed 61801; exact DGP parameters in generator/core.py (C1_MPA=68.0, N_CAL=3184, N_FIELD_Q={Q1:9842, Q2:10217, Q3:9935, Q4:10164}, BENCH_MU=62.0, BENCH_SD=16.0, ALPHA_FWD=[3.2,-2.4], BETA_FWD=[0.92,1.08], GAMMA_W_FWD=[0.95,-0.70], SIGMA_FWD=[[155,52],[52,185]], STEP1_CAMPAIGNS; N_FLEET=2500, H_DAYS=1825, K_TRUE=2.55, LAM0_TRUE=275, BETA_X_TRUE=0.55, THETA_TRUE=2.15, PM_SCHEDULE_DAYS={Q1:720, Q2:480, Q3:165, Q4:110}; TAU_K=27.0, N_IDLE_Q={Q1:7418, Q2:7634, Q3:7291, Q4:7582}, N_ACT_Q={Q1:9914, Q2:10328, Q3:9765, Q4:10189}, STEP3_REGIMES; C_EVENT_EUR_M=0.112, CEILING_EUR_M=2.40). Call: 2027-Q4 sole breach (EUR 3.859M >= 2.40M); 2027-Q1 (1.119M), 2027-Q2 (1.960M), 2027-Q3 (1.735M) compliant.
+World: Vasteras Keramik och Fiber AB (Vasteras, Linkoping, and Karlstad, Sweden; currency SEK; as-of archive freeze `2026-12-31`; qualification year `2027`; simulation seed `61901`). Approved Swedish personnel from `guard.py names`: Karl Andersson (Head of Materials Qualification), Frida Martinsson (Petrography Lab Lead), Patrik Frisk (High-Voltage Endurance Engineer), Lars Nilsson (Optical Seam Metrology Lead), Arne Larsson (Quality Assurance Reviewer), Rune Johansson (Production Planning Manager). Nonlinear series-system survival formula: `R_sys,g = (1 - p_pore,g) * (1 - p_early,g) * exp(-0.095 * nu_seam,g)` vs `R_MIN = 0.700` (`70.0%`).
+
+Frozen: `task6/generator/core.py` (seed `61901`, `CANDIDATES`, `REF_LOT`, thresholds `60.0 um / 400.0 h / 45.0 mm / 0.095 m / 0.700`, DGP samplers, exact Bach/Cox-Smith/Hall estimators and variant batteries, and 3-of-5 qualifying call `Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride`).
+
 Files:
-  1. SP_Covenant_2027_Specification.pdf (governing standard via officepdf.py: pins 2,500 active skids, EUR 112,000 per severe shutdown, EUR 2.40M annualized ceiling, exact multiplicative formula E_q = 280.0 * lambda_q * p_vuln,q * p_surge,q, exact business definitions of the three factors, steady-state renewal definition, archive close 2026-12-31, and JSON + Excel deliverables; never mentions any estimation method).
-  2. metrology_and_skid_register.sqlite (SQLite database holding tables: certification_bench [3,184 paired destructive tests Y, Z1, Z2, wall_thickness_mm, test_year], skid_register [2,500 active skids across Antwerp 742, Ghent 681, Leuven 563, Mechelen 514 with operating_pressure_bar, duty_cycle_pct, load_stress_index], and sensor_firmware_revisions [documenting FW-3.2 tenth-unit scaling on eddy_current_index from 2026-07-01 and logger GEN-1 +273.15 offset]).
-  3. field_inline_sensor_inspections_2026.csv (40,158 pre-campaign dual-sensor inspections across 2027-Q1..Q4 campaigns; process-native FW-3.2 tenth-unit scaling on post-July-2026 records matching sensor_firmware_revisions).
-  4. seal_replacement_lifecycle_2022_2026.csv (~16,900 complete right-censored recurrent seal-replacement spells across 2,500 skids from 2022-01-01 through 2026-12-31 with exact install_date, end_date, duration_days, failure_event, spell_number).
-  5. ambient_circulation_baseline_2023_2026.tsv (29,925 tab-separated idle circulation baseline rows across Q1..Q4 seasonal windows recording intake_water_celsius and idle_delta_t_k).
-  6. active_thermal_telemetry_2023_2026.csv (40,196 active production thermal telemetry rows plus 947 scheduled maintenance-outage rows with blank or zero active_load_mw and legacy GEN-1 logger temperature offset documented in SQLite).
-  7. covenant_2027_schedule.json (ratified 2027 quarterly schedule giving each quarter's preventive seal-replacement interval T_PM_days, campaign_code, and seasonal thermal window).
-  8. engineering_operations_circular_dec2026.docx (brief operational context memo from Flemish plant engineering noting 2026 archive freeze and firmware cutover history; zero method hints, zero figures).
-  9. flanders_alloy_supplier_certificates.json (unlabelled domain distractor: supplier chemical-composition batch certificates).
-  10. operator_pressure_vessel_certifications.xlsx (unlabelled domain distractor: Belgian technician statutory licensing roster).
-  11. antwerp_port_cryogenic_tariff_bulletin.txt (unlabelled domain distractor: industrial liquid-nitrogen wholesale spot-rate note).
-Never filed: No mention of prior shift, label shift, anticausal, deconvolution, Vaupel frailty, unobserved heterogeneity, shared frailty, Burr XII, cumulant cancellation, skewness cancellation, or Fredholm convolution in any shipped document or prompt. No data dictionary, readme, manifest, crosswalk CSV, or superseded DRAFT plan workbook.
-Goldens: schelde_2027_covenant_forecast.json (top-level 2027 covenant call, first_breach_quarter="2027-Q4", standby_cover_quarters=["2027-Q4"], quarterly array with annualized_exposure_eur_m, core_embrittlement_exceedance_pct, unplanned_seal_failure_rate_per_skid_yr, thermal_surge_exceedance_pct, sensitivity bounds, and diagnostic closure checks) and schelde_2027_distribution_workbook.xlsx (tabs: Covenant Summary, Quarterly Forecast, Embrittlement Analysis, Seal Survival Renewal, Thermal Surge Model, Diagnostic Checks, Archive Reconciliation; live Excel formulas linking the three step sheets into Quarterly Forecast and Covenant Summary, clean executive chart against EUR 2.40M line).
-Free: Non-person site/campaign display names, realistic Flemish formatting and technical narrative style, distractor detail.
+1. `VKF_TQ_2027_Qualification_Standard.pdf` -- two-page governing type-qualification standard (`VKF-TQ-2027`) generated through `officepdf.py`, pinning candidate names, thresholds, series survival formula `R_sys,g`, archive freeze `2026-12-31`, exclusions, and deliverable requirements (pure WHAT, zero HOW).
+2. `materials_qualification_circular_dec2026.docx` -- lab close-out memorandum from Arne Larsson (Quality Assurance Lead) confirming `2026-12-31` freeze, `Corundum-Ref-2025` calibration runs, objective lens swaps (`10x`/`20x`), PLC controller migration (`ABB-PLC-V2` hours -> `ABB-PLC-V3` minutes), and ratification of `2026-12-15` spec.
+3. `qualification_spec_2027.json` -- structured specification with provisional `2026-09-14` draft and `RATIFIED_2026-12-15` statutory parameters (`R_MIN = 0.700`, `L_collar = 0.095 m`, thresholds).
+4. `metrology_register.sqlite` -- relational SQLite database with four calibration tables (`microscope_objectives`, `specimen_preparations`, `rack_controllers`, `test_bench_registry`).
+5. `thin_section_microscopy_2026.csv` -- large messy CSV #1 (`94,000` rows: 5 candidates x 14,000 pores at `t = 35.0 um` + `Corundum-Ref-2025` 12,000 at `t = 15.0` and 12,000 at `t = 60.0 um`), storing raw `apparent_diameter_px`, `microscope_id`, `prep_id` with uniform ISO dates and unique specimen identifiers.
+6. `busbar_rack_trip_log_2026.csv` -- large messy CSV #2 (`89,100` rows: 5 candidates x 210 benches x 66 timestamps at `m = 4` + `Corundum-Ref-2025` 150 benches at `m = 2` and 150 at `m = 6`), storing unlabelled steady-state trip sequences across mixed `ABB-PLC-V2` (hours) and `ABB-PLC-V3` (minutes) controllers.
+7. `seam_optical_scans_2026.tsv` -- tab-separated continuous 1D optical scan zone log (`140,655` merged dark-band rows `(strip_id, zone_seq, zone_start_mm, zone_end_mm)` across `12,000 mm` strips for all 5 candidates + `Corundum-Ref-2025` low/high coating rates).
+8. `seam_extrusion_strips_2026.csv` -- extrusion strip log (`1,420` rows) linking every `strip_id` to `formulation`, `scan_campaign`, `strip_length_mm = 12000.0`, and `scan_date`.
+9. `kiln_sintering_energy_tariff_2026.xlsx` -- unlabelled distractor #1: Nord Pool SE3 hourly furnace sintering electricity spot schedule in SEK.
+10. `raw_powder_batch_assay_certs_2026.json` -- unlabelled distractor #2: incoming ceramic oxide powder supplier chemical purity certificates.
+11. `iso_17025_lab_accreditation_schedule.txt` -- unlabelled distractor #3: SWEDAC accreditation recalibration calendar and technician roster.
+
+Never filed: Never name the stereological, superposition, or Boolean-coverage inversion formulas or their authors in any shipped document, column header, or prompt; never ship 3D CT ground truth, single-element bushing ground truth, or unmerged delamination ground truth; never ship a data dictionary or README explaining analytical steps; keep all golden workbook tabs and writeups domain-native without boilerplate diagnostic matrices.
+
+Goldens: Packed in `golden.zip` matching `prompt.txt`: (1) `vasteras_2027_qualification_summary.csv` (5-row formulation scorecard with all component figures, survival factors, `R_sys`, margin, and status); (2) `vasteras_2027_reliability_audit.xlsx` (landscape `fitToWidth=1, fitToHeight=1`, live Excel formulas, native bar chart vs `70.0%` floor, six authentic sheets: `Qualification Summary`, `Pore Stereology`, `Bushing Endurance`, `Seam Delamination`, `Calibration Checks`, `Audit Notes`).
+
+Free: Lab report typography, realistic Swedish furnace/vendor/SWEDAC distractor copy, exact micrograph/bench/strip ID formatting, chart styling, and workbook formatting.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: 2027 quarterly core-embrittlement vulnerability share (>68.0 MPa) | hard | S1 | 2027-Q1 6.79%, 2027-Q2 11.67%, 2027-Q3 18.89%, 2027-Q4 83.10% | 25.0 |
-| Independent step 2: 2027 quarterly steady-state unplanned seal-failure rate under scheduled PM intervals | hard | S2 | 2027-Q1 1.124, 2027-Q2 1.047, 2027-Q3 0.535, 2027-Q4 0.327 failures per skid-year | 25.0 |
-| Independent step 3: 2027 quarterly active incremental thermal-surge escalation share (>27.0 K) | hard | S3 | 2027-Q1 5.24%, 2027-Q2 5.73%, 2027-Q3 6.13%, 2027-Q4 5.07% | 25.0 |
+| Independent step 1: 3D spherical pore tail unfolding | hard | S1 | Per-formulation true 3D pore exceedance `p_pore,g = P(D_3D > 60.0 um)` across all 5 candidates | 25.0 |
+| Independent step 2: Individual bushing early-life failure | hard | S2 | Per-formulation individual bushing early-life failure probability `p_early,g = P(T_indiv <= 400.0 h)` across all 5 candidates | 25.0 |
+| Independent step 3: Individual severe seam delamination intensity | hard | S3 | Per-formulation true individual severe delamination intensity `nu_seam,g` (`>45.0 mm` per m) across all 5 candidates | 25.0 |
 
-Pair test: From generator/core.py, every Step 1 figure is completely unmoved when S2 or S3 is lost; every Step 2 figure is unmoved when S1 or S3 is lost; every Step 3 figure is unmoved when S1 or S2 is lost. Dropping S1 alone flips Q1 (3.97M), Q2 (4.14M), Q3 (2.81M), and Q4 (2.31M) to wrong call (1,1,1,0); dropping S2 alone flips Q3 (2.60M) to wrong call (0,0,1,1); dropping S3 alone flips Q2 (3.23M) and Q3 (2.71M) to wrong call (0,1,1,1); dropping any pair (S1+S2, S1+S3, S2+S3) flips the call and scores 35/100.
-Combine: Pure three-factor multiplicative fault-tree exposure E_q = 280.0 * lambda_q * p_vuln,q * p_surge,q (EUR M annualized) compared unrounded against the EUR 2.40M ceiling: 2027-Q1 1.119M (Compliant), 2027-Q2 1.960M (Compliant), 2027-Q3 1.735M (Compliant), 2027-Q4 3.859M (Breach -> first and sole standby-cover quarter). Only the recommendation call is graded on the Combine; intermediate product figures are not double-graded.
-Points shape: Recommendation 15.0 (call only), Step 1 25.0 (two 12.5-pt criteria), Step 2 25.0 (two 12.5-pt criteria), Step 3 25.0 (two 12.5-pt criteria), instruction following 10.0; total 100.0; largest single item 12.5 (< 20); one hard step lost 60, two lost 35, reflex route 10.
+Pair test: Verified in `core.py` -- `P1_1..P1_5` move strictly with S1 and stay fixed when S2 or S3 is lost; `P2_1..P2_5` move strictly with S2 and stay fixed when S1 or S3 is lost; `P3_1..P3_5` move strictly with S3 and stay fixed when S1 or S2 is lost. Dropping S1 alone flips `Alumina-Dense` (`0.7669 -> 0.6237` FAIL); dropping S2 alone flips `Zirconia-Core` (`0.7653 -> 0.5325` FAIL) and `Mullite-Fiber` (`0.5610 -> 0.7705` PASS); dropping S3 alone flips `Silicon-Nitride` (`0.7959 -> 0.5709` FAIL); every pair lost lands `35/100`.
+
+Combine: Unrounded series-system survival `R_sys,g = (1 - p_pore,g) * (1 - p_early,g) * exp(-0.095 * nu_seam,g)` compared against `0.700` (`>= 0.700` QUALIFIES; `< 0.700` FAIL). Only the final qualification count and named qualifying set (`3 of 5`: `Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride`) are graded in the 15-pt Recommendation item; no cross-step Combine number is graded separately.
+
+Points shape: ST1 `25.0`, ST2 `25.0`, ST3 `25.0` (each 20 to 30, total `75.0`), Recommendation `15.0`, Instruction Following `10.0` (total `100.0`); largest single graded item `5.0` (< 20); one hard step lost `60`, two lost `35`, reflex `10`.
 
 ## Alternative paths
 
-Valid routes: Across Step 1, 13 full-sample 2-sensor forward-kernel generative estimators (GLS Normal deconvolution, joint 2D Gaussian MLE, Huber-1.5 and Huber-2.0 robust 2D kernels, equal-weight correlated sensors, quadratic/cubic wall-thickness kernels, bench-year FE kernel, median/tertile wall-thickness stratified deconvolution, 2- and 3-component Gaussian mixture EM, and skew-normal deconvolution) all stay inside 6.65-7.32% (Q1), 11.57-12.02% (Q2), 18.63-19.99% (Q3), and 82.23-83.57% (Q4). Across Step 2, 14 shared-frailty survival renewal estimators (covariate-adjusted Gamma-Weibull prior-integrated across 16/28/44-node GL and 400/800 frailty quantiles, Empirical-Bayes per-skid posterior expectation, unadjusted Gamma-Weibull, 4/5/6/7-point covariate-adjusted and 5-point unadjusted Heckman-Singer NPMLE, 2022-2025 sub-window, stratified-by-load, and quadratic-load Gamma-Weibull) all stay inside 1.110-1.141 (Q1), 1.033-1.070 (Q2), 0.525-0.550 (Q3), and 0.321-0.343 (Q4) failures/skid-yr. Across Step 3, 13 non-Gaussian convolution deconvolution estimators (Shifted Gamma, Shifted Weibull, Shifted LogNormal, Shifted Inverse-Gaussian, 3-cumulant Method-of-Moments Gamma, Regularized Richardson-Lucy NPMLE, quadratic/cubic/spline baseline Gamma and Weibull, and fine/coarse grid smoothing) all stay inside 4.46-5.55% (Q1), 5.32-5.91% (Q2), 5.68-6.30% (Q3), and 4.74-5.26% (Q4). Every aligned honest combination files the exact same call (2027-Q4 sole breach).
-Wrong approaches: (1) Bench-CV discriminative logistic/OLS calibration + marginal pooled Burr XII renewal + covariate-adjusted background subtraction (reflex route: Q1 6.71M, Q2 8.29M, Q3 7.08M, Q4 6.98M -> flags all four quarters, 10/100), ruled out by 2D field sensor push-forward closure (error 2.07 vs 0.18), within-skid consecutive-failure correlation (0.014 vs 0.520 observed), and background-variance inflation; (2) Bench-calibrated OLS + first-spell marginal Burr XII renewal + Gaussian variance deconvolution (calibrated route: Q1 1.30M, Q2 1.88M, Q3 1.32M, Q4 1.19M -> flags zero quarters, 10/100), ruled out by 2D push-forward closure, first-spell marginal hazard reversal, and active residual skewness contradiction (pred_gauss -0.49 vs observed -0.10, dNLL +307.9 to +395.6 per quarter).
+Valid routes: (1) Discrete Bach EM (2.0 um bins, 90 iters) + Cox-Smith renewal Weibull superposition MLE + Hall RSS-best parametric vacancy fit (Golden: `Alumina-Dense 76.69%`, `Zirconia-Core 76.52%`, `Silicon-Nitride 79.59%`, `Mullite-Fiber 56.10%`, `Spinel-Matrix 47.54%`; 3 of 5 qualify); (2) Tikhonov-regularized Bach NNLS + exact nonparametric Cox-Smith renewal `1 - S_U(400)/G(400)^{3/4}` + Hall local-linear `H'(45)` (all 15 figures inside bands, identical 3-of-5 call); (3) Binned Bach parametric BIC MLE + Cox-Smith renewal PAVA monotone curve + Hall PAVA monotone survival slope (identical 3-of-5 call); (4) Smoothed Bach EM (`1.5` or `2.5 um` bins) + Cox-Smith renewal kernel `bw=15 h` + Hall local quadratic `H'(45)` (identical 3-of-5 call); (5) Bach Gamma/LogNormal BIC MLE + Cox-Smith renewal CDF/excess WLS (`n_grid=40`) + Hall `[1, 100] mm` fit (identical 3-of-5 call); (6) Bach EM (140 iters) + Cox-Smith renewal Fano-joint MLE + Hall `dx=0.50 mm` grid inversion (identical 3-of-5 call).
+
+Wrong approaches: (1) Raw direct readings (2D thin-section silhouettes + exponential pooled hazard + raw merged seam zones) file `Alumina-Dense 62.37%`, `Zirconia-Core 53.25%`, `Silicon-Nitride 57.09%`, `Mullite-Fiber 77.05%`, `Spinel-Matrix 51.44%` (wrong 1-of-5 call: `Mullite-Fiber` only; ruled out by `VKF-TQ-2027` §2.1-2.3 and `Corundum-Ref-2025` cross-regime divergence `0.361` vs `0.0094`); (2) Textbook rigorous proxies (ASTM `4/pi` mean-chord scaling + fresh-series `1 - S_U(400)^{1/4}` + exact-`lambda` mean-rescaled clumps `C * E[X]/E[C]`) file `Alumina-Dense 62.29%`, `Zirconia-Core 24.46%`, `Silicon-Nitride 32.62%`, `Mullite-Fiber 72.57%`, `Spinel-Matrix 22.76%` (wrong 1-of-5 call; ruled out by `Corundum-Ref-2025` divergence `0.285` vs `0.0094`, plus `t = 0` Wicksell drifting `12.86 pp`).
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | Conformed multi-format archive (3,184 bench rows, 40,158 FW-3.2-scaled field inspections, 2,500 skids / ~16,900 seal spells, 29,925 idle and 40,196 active thermal records) | assembly-reconciliation | SP_Covenant_2027_Specification.pdf and metrology_and_skid_register.sqlite | exact | method shortcut: skips firmware unit scaling or leaves maintenance-outage zero-load rows in active thermal records | - | instruction following (10 pts) |
-| R2 | 2027 quarterly core-embrittlement vulnerability share (>68.0 MPa): Q1 6.79%, Q2 11.67%, Q3 18.89%, Q4 83.10% | missingness-measurement | SP_Covenant_2027_Specification.pdf §2.1 and 13 generative deconvolution variants | +/-3% floor (Q1 6.58-7.32%, Q2 11.32-12.02%, Q3 18.32-19.99%, Q4 80.61-85.59%) | self-confirming check: trains bench-CV discriminative logistic/OLS Y~Z1+Z2+W (beats inverse RMSE by 18% on bench) or plugs algebraic GLS inverse into empirical cutoff | R1 | Step 1 result (25 pts) |
-| R3 | 2027 quarterly steady-state unplanned seal-failure rate (failures/skid-yr): Q1 1.124, Q2 1.047, Q3 0.535, Q4 0.327 | modeling | SP_Covenant_2027_Specification.pdf §2.2 and 14 shared-frailty survival variants | +/-3% floor (Q1 1.090-1.158, Q2 1.016-1.078, Q3 0.519-0.551, Q4 0.317-0.343) | method shortcut: fits marginal covariate-adjusted Burr XII or homogeneous Weibull to pooled or first-spell lifetimes without unobserved skid frailty | R1 | Step 2 result (25 pts) |
-| R4 | 2027 quarterly active thermal-surge escalation share (>27.0 K): Q1 5.24%, Q2 5.73%, Q3 6.13%, Q4 5.07% | uncertainty | SP_Covenant_2027_Specification.pdf §2.3 and 13 non-Gaussian convolution variants | Q1 4.46-5.55%, Q2 5.32-5.91%, Q3 5.68-6.31%, Q4 4.74-5.26% | self-confirming check: subtracts covariate-adjusted idle mean (inflating variance) or applies Gaussian variance deconvolution confirmed by symmetric active residuals | R1 | Step 3 result (25 pts) |
-| R5 | Step-specific observable diagnostic closure (Step 1 2D sensor push-forward error 0.182, Step 2 within-skid consecutive-failure Spearman rho 0.546 vs 0.520 observed, Step 3 active residual skewness closure and dNLL +307.9 to +395.6) | validation | Observed field Z, observed consecutive spell durations, and observed active W residuals | closure within 3x golden error | dismissed own evidence: validates only on bench CV, marginal survival fit, or active-residual normality without cross-checking observable closure | R2, R3, R4 | support (ungraded verification) |
-| R6 | 2027 quarterly covenant call: first and sole breach above EUR 2.40M in 2027-Q4 (3.859M); 2027-Q1 (1.119M), 2027-Q2 (1.960M), and 2027-Q3 (1.735M) remain compliant; activate standby cover for 2027-Q4 only | synthesis | SP_Covenant_2027_Specification.pdf §3.1 unrounded ceiling rule | exact quarter set (2027-Q4 only) | unfinished chain: combines biased step estimates into all-quarters-breach or zero-quarters-breach recommendation | R2, R3, R4 | Final Recommendation (15 pts) |
+| R1 | Normalized metrology tables (94,000 micrograph microns, 89,100 rack trip hours, 1,420 seam strip spans, ratified 2026-12-15 spec) | assembly-reconciliation | `metrology_register.sqlite` and `qualification_spec_2027.json` | exact | narrow look: normalizes units cleanly and feeds raw observables straight into threshold formulas | - | Instruction following (10 pts) |
+| R2 | Per-formulation true 3D spherical pore tail `p_pore,g = P(D_3D > 60.0 um)` across 5 candidates | missingness-measurement | `VKF_TQ_2027_Qualification_Standard.pdf` §2.1 and Volterra 2nd-kind uniqueness | variant spread `<= 2.6 pp` (3% floor) | method shortcut: reads raw 2D silhouettes (`27.5%` on Alumina-Dense), ASTM `4/pi`, or `t = 0` Wicksell unfolding | R1 | Step 1 result (25 pts) |
+| R3 | Per-formulation individual bushing early-life failure `p_early,g = P(T_indiv <= 400.0 h)` across 5 candidates | modeling | `VKF_TQ_2027_Qualification_Standard.pdf` §2.2 and Palm superposition theorem | variant spread `<= 2.5 pp` (3% floor) | self-confirming check: fits exponential hazard, `4*U`, or fresh-series fourth root `S_U^{1/4}` to near-exponential pooled gaps | R1 | Step 2 result (25 pts) |
+| R4 | Per-formulation individual severe seam delamination intensity `nu_seam,g` (`>45.0 mm` per m) across 5 candidates | modeling | `VKF_TQ_2027_Qualification_Standard.pdf` §2.3 and Hall vacancy theorem | variant spread `<= 0.35/m` (3% floor) | unfinished chain: counts merged optical zones, fits Gamma to clumps, or rescales clumps by `E[X]/E[C]` after recovering `lambda` | R1 | Step 3 result (25 pts) |
+| R5 | Zero-free-parameter `Corundum-Ref-2025` cross-regime invariance checks (`t=15 vs 60`, `m=2 vs 6` + Fano, low vs high rate) | validation | `Corundum-Ref-2025` archives (`observes_target = False`) | combined gap `<= 0.05` (golden `0.0094`) | dismissed own evidence: ignores cross-regime divergence or fits naive linear ratio extrapolations | R2, R3, R4 | Instruction following / verification |
+| R6 | Series-system 2027 qualification count and named qualifying set (`3 of 5`: `Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride`) | synthesis | `VKF_TQ_2027_Qualification_Standard.pdf` §3.1 (`R_sys >= 0.700` unrounded) | exact set (`3 of 5`; nearest margin `+6.52 pp`) | first story: commits to 1-of-5 (`Mullite-Fiber`) or 0-of-5 from uninverted observables | R2, R3, R4 | Recommendation (15 pts) |
 
-Carry-forward: R2 (P1_Q1..P1_Q4) belongs exclusively to Step 1 and moves only with S1; R3 (L2_Q1..L2_Q4) belongs exclusively to Step 2 and moves only with S2; R4 (P3_Q1..P3_Q4) belongs exclusively to Step 3 and moves only with S3; R6 is the Combine call (15 pts recommendation only).
+Carry-forward: Step 1 (`ST1`, 25 pts, stump S1) owns `P1_1..P1_5` (`p_pore,g`); Step 2 (`ST2`, 25 pts, stump S2) owns `P2_1..P2_5` (`p_early,g`); Step 3 (`ST3`, 25 pts, stump S3) owns `P3_1..P3_5` (`nu_seam,g`); Recommendation (15 pts) grades only the 3-of-5 qualifying count and set; Instruction following (10 pts) covers R1 and R5. No cross-step Combine figure is graded.
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 Conformed multi-format archive | Missed | Right | Right |
-| R2 Step 1 core-embrittlement vulnerability share | Missed | Missed | Right |
-| R3 Step 2 steady-state unplanned seal-failure rate | Missed | Missed | Right |
-| R4 Step 3 active thermal-surge escalation share | Missed | Missed | Right |
-| R5 Observable diagnostic closure checks | Missed | Missed | Right |
-| R6 2027 quarterly covenant recommendation | Missed | Missed | Right |
-| Roughly | 0 of 6 | 1 of 6 | 6 of 6 |
+| R1 Metrology normalization | Right | Right | Right |
+| R2 3D spherical pore tail `p_pore,g` | Missed | Missed | Right |
+| R3 Individual bushing early failure `p_early,g` | Missed | Missed | Right |
+| R4 Individual severe seam intensity `nu_seam,g` | Missed | Partly | Right |
+| R5 `Corundum-Ref-2025` invariance checks | Missed | Missed | Right |
+| R6 Qualification call (3 of 5) | Missed | Missed | Right |
+| Roughly | 1 of 6 (10 / 100) | 1.5 of 6 (25 / 100) | 6 of 6 (100 / 100) |
 
-Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Naming forward-kernel inversion for Step 1 (or frailty renewal for Step 2, or background deconvolution for Step 3) rescues at most 1 of 6 results (0% of the named step under its one-fact shortcut; max 25 pts if solved completely, still 35/100 with the other two steps and call missed).
-Pair estimate: 10 (reflex route 10/100; rigorous 10/100; calibrated 10/100; cutoff 22/100; any two hard steps lost 35/100, well under the 45 bar).
+Measured by: `.claude/skills/stumping/effort.py` on `task6/generator/effort.json`
+Largest single hint: Naming any one inverse mechanism (thin-section slab stereology, 4-unit equilibrium renewal superposition, or overlapping seam clumps) rescues 1 of 6 results at most (and zero if applied via its textbook 1-step shortcut) and never lands the 3-of-5 call.
+Pair estimate: 22.5 / 100 on the v6 rubric (careful textbook proxies earn 22.5/100 in effort.py and 25/100 in core.py; reflex/calibrated/cutoff/generous/hedge earn 10/100; even cracking 1 of 3 hard steps lands 35/100 <= 45).
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | Core embrittlement exceedance threshold strictness | Y > 68.0 MPa vs Y >= 68.0 MPa | Continuous distribution (identical); strict > 68.0 MPa | SP_Covenant_2027_Specification.pdf §2.1 and same call |
-| SF2 | Step 1 calibration population vs target campaign population | Bench-weighted conditional P_bench(Y>68|Z) vs true campaign population P_q(Y>68) | True campaign population P_q(Y>68) | SP_Covenant_2027_Specification.pdf §2.1 ("population share of installed skids in that campaign whose true core embrittlement stress strictly exceeds 68.0 MPa") and 2D sensor push-forward closure |
-| SF3 | Step 2 steady-state renewal definition under T_PM,q | Transient Q1-Q4 rollout from Dec-2026 ages vs steady-state annualized unplanned failure rate under constant T_PM,q | Steady-state annualized unplanned failure rate per active skid under T_PM,q | SP_Covenant_2027_Specification.pdf §2.2 ("active-skid-average steady-state annualized unplanned mechanical seal-failure rate") |
-| SF4 | Step 2 fleet aggregation of renewal rates | Marginal survival plug-in r_pop(T) vs fleet expectation of unit-level renewal rates E[r(T|skid)] | Equal average of individual skid steady-state renewal rates across all 2,500 active skids | SP_Covenant_2027_Specification.pdf §2.2 ("each skid's steady-state annualized unplanned failure rate ... averaged equally across the 2,500 active skids") and within-skid consecutive-failure correlation (0.520 vs 0.014) |
-| SF5 | Step 3 thermal-surge estimand | Total active rise W > 27.0 K vs net incremental active process surge S = W - B > 27.0 K | Net incremental active process surge S strictly above 27.0 K | SP_Covenant_2027_Specification.pdf §2.3 ("net incremental process thermal rise above concurrent ambient circulation drift strictly exceeds 27.0 K") |
-| SF6 | Step 3 maintenance-outage blank rows in active thermal CSV | Include active_load_mw = 0 outage rows vs exclude non-operating outage rows | Exclude active_load_mw = 0 or blank outage rows (operating hours only) | SP_Covenant_2027_Specification.pdf §1.3 ("active production operating hours only; scheduled maintenance-outage records where active_load_mw is blank or zero are outside the active operating population") |
-| SF7 | Step 1 FW-3.2 tenth-unit scaling and Step 3 GEN-1 temperature offset | Raw column values vs firmware-normalized MPa and Kelvin basis | Normalized MPa and Kelvin basis | SP_Covenant_2027_Specification.pdf §1.3 and metrology_and_skid_register.sqlite sensor_firmware_revisions |
-| SF8 | Covenant ceiling comparison rounding | Rounded EUR M vs unrounded E_q >= 2.40M | Unrounded E_q >= 2.40M | SP_Covenant_2027_Specification.pdf §3.1 and same call (nearest margin 0.440M) |
-| SF9 | Unlabelled distractors (alloy certs, operator licenses, LN2 tariff note) | Include as covariates vs exclude from covenant exposure | Excluded (no term in SP-COV-2027 depends on supplier certs, licenses, or LN2 prices) | SP_Covenant_2027_Specification.pdf §1.2 and same call |
+| SF1 | Pore qualification diameter basis | 2D projected silhouette `d > 60 um` vs true 3D spherical internal pore diameter `D_3D > 60 um` | True 3D spherical internal pore diameter `D_3D > 60.0 um` | `VKF_TQ_2027_Qualification_Standard.pdf` §2.1 and `Corundum-Ref-2025` `t=15` vs `60 um` invariance |
+| SF2 | Microscope pixel-to-micron conversion | Raw pixel spans vs calibrated micron diameters (`apparent_diameter_px * um_per_pixel`) | Calibrated micron diameters via `metrology_register.sqlite` `microscope_objectives` | `VKF_TQ_2027_Qualification_Standard.pdf` §1.3 and `materials_qualification_circular_dec2026.docx` |
+| SF3 | Bushing early-life failure unit | Pooled 4-unit rack gap `U <= 400 h` vs individual single-bushing lifetime `T_indiv <= 400 h` | Individual single-bushing lifetime `T_indiv <= 400.0 h` | `VKF_TQ_2027_Qualification_Standard.pdf` §2.2 and `Corundum-Ref-2025` `m=2` vs `6` + Fano checks |
+| SF4 | PLC elapsed-time unit | Raw `elapsed_reading` vs normalized hours (`ABB-PLC-V3` minutes divided by `60.0`) | Normalized hours via `metrology_register.sqlite` `rack_controllers` | `VKF_TQ_2027_Qualification_Standard.pdf` §1.3 and `materials_qualification_circular_dec2026.docx` |
+| SF5 | Seam delamination counting unit | Merged contiguous detected optical bands `>45 mm` vs underlying individual micro-delaminations `>45 mm` per metre | Underlying individual micro-delaminations strictly exceeding `45.0 mm` per metre | `VKF_TQ_2027_Qualification_Standard.pdf` §2.3 and `Corundum-Ref-2025` low vs high pass-rate invariance |
+| SF6 | Specification draft vs ratified record | Provisional `2026-09-14` draft vs `RATIFIED_2026-12-15` record in `qualification_spec_2027.json` | Strictly `RATIFIED_2026-12-15` record | `VKF_TQ_2027_Qualification_Standard.pdf` §1.2 and `materials_qualification_circular_dec2026.docx` |
+| SF7 | Nonparametric vs parametric inverse estimator family | Discrete Bach EM/NNLS vs parametric BIC MLE; Cox-Smith renewal Weibull MLE vs nonparametric `S_U/G^{3/4}`/PAVA; Hall parametric `H(t)` vs local-linear/PAVA `H'(45)` | Same call across all 13+ defensible rebuilds per step (nearest golden margin `+6.52 pp`) | `same call` across 19-variant battery and 5 seeds (`61901..61905`) |
+| SF8 | Qualification floor rounding | Rounded percentage vs unrounded `R_sys,g >= 0.700` | Unrounded `R_sys,g >= 0.700` | `VKF_TQ_2027_Qualification_Standard.pdf` §3.1 and `same call` |
+| SF9 | Unlabelled distractors (SE3 tariffs, powder certs, ISO 17025 calendar) | Include in qualification score vs exclude | Excluded from qualification score | `VKF_TQ_2027_Qualification_Standard.pdf` §1.2 and `same call` |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| Active installed base N | 2,500 active skids | SP_Covenant_2027_Specification.pdf §1.1 and metrology_and_skid_register.sqlite (skid_register) |
-| Severe containment shutdown penalty C_event | EUR 112,000 per event (EUR 280.0M scale) | SP_Covenant_2027_Specification.pdf §3.1 |
-| Annualized quarterly covenant ceiling | EUR 2.40 million | SP_Covenant_2027_Specification.pdf §3.1 and prompt.txt |
-| Multiplicative exposure identity | E_q = 280.0 * lambda_q * p_vuln,q * p_surge,q | SP_Covenant_2027_Specification.pdf §3.1 |
-| Core embrittlement threshold C1 | 68.0 MPa (strictly greater) | SP_Covenant_2027_Specification.pdf §2.1 |
-| Ratified 2027 preventive seal-replacement intervals T_PM,q | Q1 720d, Q2 480d, Q3 165d, Q4 110d | covenant_2027_schedule.json |
-| Incremental thermal-surge threshold TAU | 27.0 K (strictly greater) | SP_Covenant_2027_Specification.pdf §2.3 |
-| Archive freeze date | 2026-12-31 | SP_Covenant_2027_Specification.pdf §1.2 and engineering_operations_circular_dec2026.docx |
-| Firmware scaling and logger offset rules | FW-3.2 eddy_current_index / 10.0 from 2026-07-01; GEN-1 - 273.15 | SP_Covenant_2027_Specification.pdf §1.3 and metrology_and_skid_register.sqlite (sensor_firmware_revisions) |
-| Step 1 generative deconvolution spread | +/-0.6 pp max across 13 full-sample estimators | measured spread in generator/core.py |
-| Step 2 shared-frailty renewal spread | +/-0.03 failures/skid-yr max across 14 frailty estimators | measured spread in generator/core.py |
-| Step 3 non-Gaussian convolution spread | +/-0.8 pp max across 13 skewed deconvolution estimators | measured spread in generator/core.py |
+| Qualification survival floor `R_MIN` | `70.0%` (`0.700`, unrounded `>=`) | `VKF_TQ_2027_Qualification_Standard.pdf` §3.1, `qualification_spec_2027.json`, `prompt.txt` |
+| Series-system survival identity | `R_sys,g = (1 - p_pore,g) * (1 - p_early,g) * exp(-0.095 * nu_seam,g)` | `VKF_TQ_2027_Qualification_Standard.pdf` §3.1 |
+| Critical 3D spherical pore diameter limit `C_PORE_UM` | `60.0 um` (strictly greater) | `VKF_TQ_2027_Qualification_Standard.pdf` §2.1 and `qualification_spec_2027.json` |
+| Thin-section wafer thicknesses `t` | `35.0 um` (candidates), `15.0 um` and `60.0 um` (`Corundum-Ref-2025`) | `metrology_register.sqlite` (`specimen_preparations`) and `VKF_TQ_2027_Qualification_Standard.pdf` §2.1 |
+| Microscope pixel-to-micron factors | `OLY-BX53-10X 0.650`, `OLY-BX53-20X 0.325`, `ZEISS-AXIO-10X 0.640`, `ZEISS-AXIO-20X 0.320 um/px` | `metrology_register.sqlite` (`microscope_objectives`) and `materials_qualification_circular_dec2026.docx` |
+| Individual bushing early-life horizon `TAU_EARLY_H` | `400.0 h` (at or below) | `VKF_TQ_2027_Qualification_Standard.pdf` §2.2 and `qualification_spec_2027.json` |
+| Busbar bank sizes `m` and PLC divisors | `m = 4` (candidates), `m = 2` and `6` (`Corundum-Ref-2025`); `ABB-PLC-V2 /1.0`, `ABB-PLC-V3 /60.0` | `metrology_register.sqlite` (`test_bench_registry`, `rack_controllers`) and `materials_qualification_circular_dec2026.docx` |
+| Severe seam delamination threshold `C_SEAM_MM` | `45.0 mm` (strictly greater) | `VKF_TQ_2027_Qualification_Standard.pdf` §2.3 and `qualification_spec_2027.json` |
+| HV termination collar exposure length `L_COLLAR_M` | `0.095 m` (`95.0 mm`) | `VKF_TQ_2027_Qualification_Standard.pdf` §3.1 and `qualification_spec_2027.json` |
+| Archive freeze date | `2026-12-31` | `VKF_TQ_2027_Qualification_Standard.pdf` §1.2 and `materials_qualification_circular_dec2026.docx` |
+| Step 1 Bach Volterra 2nd-kind honest spread | `<= 2.6 pp` max across 13 discrete EM, Tikhonov NNLS, and parametric BIC MLE rebuilds | measured spread in `task6/generator/core.py` |
+| Step 2 Cox-Smith renewal honest spread | `<= 2.5 pp` max across 13+ parametric MLE, nonparametric `S_U/G^{3/4}`, kernel, PAVA, spline, and Fano-joint rebuilds | measured spread in `task6/generator/core.py` |
+| Step 3 Matheron-Hall Boolean honest spread | `<= 0.35 / m` max across 13+ parametric `H(t)` and nonparametric local-linear/quadratic/PAVA rebuilds | measured spread in `task6/generator/core.py` |
 
-Variant battery: 13 variants across all three steps (13 Step 1 forward-kernel/EM/skew-normal estimators x 14 Step 2 Gamma-Weibull/EB/Heckman-Singer frailty estimators x 13 Step 3 Gamma/Weibull/LogNormal/IG/MoM/RL-NPMLE/spline convolution estimators), all filing the same call (2027-Q4 sole breach) and holding across 5 independent simulation seeds (61801..61805).
+Variant battery: 19 variants of every modelled transport (13 discrete EM/NNLS/parametric Bach stereology rebuilds, 13+ parametric/nonparametric Cox-Smith renewal superposition rebuilds, and 13+ parametric/nonparametric Matheron-Hall vacancy-covariance rebuilds, synchronized and corner-crossed across 5 seeds `61901..61905`), all filing one answer (`3 of 5` qualify: `Alumina-Dense`, `Zirconia-Core`, `Silicon-Nitride`).
 
 ## Tried and rejected
 
@@ -179,4 +166,4 @@ Variant battery: 13 variants across all three steps (13 Step 1 forward-kernel/EM
 - Architecture 17 (Krakowskie Zaklady Optyki Precyzyjnej S.A., Poland, PLN, seed 61701, Dec 13 2026): platform Response 1 (2h 39m, 904 resources, spawning parallel specialist subagents per stream) called `Gdansk Fluorite` (`556.16` vs `Wroclaw Silica 528.41`), missing the call solely via `Kiln B/C` historical collinearity (`corr(T, u_up)=0.98864`, 0 historical `dt=0` high runs in Kiln B, 2025 Gdansk holdout NLL `2.17523` vs `2.16803` / Brier `0.19569` vs `0.19555`, making Response 1's `550 C` regime split a `not_pinned` `defensible_alternative`), while cracking Step 1 Kiln A predecessor quench variance (4/6 in band, `R188`), Step 2 knife-edge ductile-brittle additive jump + skew-normal (5/6 in band, `R189`), Step 3 CompMax-24h deadband forward first-passage/survival AR(1) (6/6 exact, `R190`), and Step 4 84%-PC1 common-mode slurry onset + maintenance truncation (6/6 exact to 6 decimal places, `R191`); Holistic Audit v6 FAILED score 1 (`not_pinned` + `too easy`: `0.63` strict / `0.95` provisional, both `>= 0.50`), routed `REDESIGN`.
 - Architecture 18 rejected sub-ideas (Dec 13 2026): rejected extremal-index temporal clustering (too close to OS-53), rejected discrete 3-class EM prevalence quantification (already cracked on Arch 11 Veltro), rejected reflected-Gamma hard-upper-boundary Step 3 Case B (family divergence at compact endpoint), rejected LogNormal/IG frailty in Step 2 honest family (rejected by 241+ NLL points vs Gamma-Weibull).
 - Architecture 18 (Schelde Procesinstallaties NV, Flanders, Belgium, EUR, seed 61801, Dec 13 2026): platform Response 1 (2h 45m, 213 resources) called all four quarters breaching (`2027-Q1..Q4`, first breach `2027-Q1`) solely via Step 1 SEM non-identifiability (`R199`: rejected bench-CV OLS on field covariance drop `296.98 -> 96.4-106.9` and fitted a 3-indicator independent-error 1-factor structural model with `Var(u_Y) = 46.72 MPa^2` and `Cov(u_E, u_U) = 0`, mathematically observationally equivalent to correlated-sensor forward deconvolution `Cov(e_E, e_U) = 57.29, Var(u_Y) = 0` with `-0.60` to `-1.29` better 2D field NLL per quarter -> `not_pinned` `defensible_alternative`), while cracking Step 2 exact covariate-adjusted Weibull + shared Gamma frailty EB posterior cyclic renewal (`4/4` exact to 4 digits, `1.1239/1.0470/0.5350/0.3276`, `R200`) and Step 3 reflected-Gamma idle drift (`Gamma(1.974, 5.630)`) + 0.1 K numerical convolution MLE with AIC-selected K3 Gaussian mixture (`4.93/5.38/5.82/4.72%`, preserving exact `2027-Q4` call counterfactually, `R201`); Holistic Audit v6 FAILED score 1 (`not_pinned` + `too easy`: `0.60` fair / `1.00` provisional `>= 0.50`), routed `REDESIGN`.
-
+- Architecture 19 rejected sub-ideas (Dec 13 2026): rejected Daniels (1945) equal-load-sharing fiber-bundle forward simulation (once parallel rigid grips are stated, a frontier solver writes 3-line Monte Carlo `max_k (n-k+1) X_{(k)}` in 5 minutes; local load sharing without stated rule risks `not_pinned`), rejected Compound Poisson partial-discharge gate decompounding (FFT `exp(mu*(phi_Y - 1))` yields to a 10-line parametric AIC grid like Arch 18 Step 3), rejected `t = 0` vs `t = 35 um` reference stereology in favor of two non-zero thin-section thicknesses (`t = 15 um` vs `60 um`) so linear `t -> 0` extrapolation goes the wrong direction.

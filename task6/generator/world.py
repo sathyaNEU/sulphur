@@ -1,128 +1,109 @@
 #!/usr/bin/env python3
-"""Shared domain constants, file map, and Belgian business-day stamps for task6 (Architecture 18)."""
-import datetime as dt
-from zoneinfo import ZoneInfo
+"""task6/generator/world.py -- Architecture 19 world metadata (Vasteras Keramik och Fiber AB, Sweden)."""
 
-ORG = "Schelde Procesinstallaties NV"
-GEOGRAPHY = "Belgium"
-CURRENCY = "EUR"
-ZONE = "Europe/Brussels"
-TZ = ZoneInfo(ZONE)
-
-SEED = 61801
+ORG = "Vasteras Keramik och Fiber AB"
+ORG_SHORT = "VKF"
+STANDARD_CODE = "VKF-TQ-2027"
+GEOGRAPHY = "Sweden (Vasteras, Linkoping, and Karlstad)"
+CURRENCY = "SEK"
+ZONE = "Europe/Stockholm"
 PLAN_YEAR = 2027
 AS_OF = "2026-12-31"
-ARCHIVE_START = "2022-01-01"
+ARCHIVE_START = "2025-01-01"
 ARCHIVE_END = "2026-12-31"
 
-# Personas generated via guard.py names --geo Belgium --seed 61801 (pure ASCII)
+# Approved fresh Swedish personas drawn via guard.py names --geo Sweden --seed 61901
 PEOPLE = {
-    "director": "Gert Demuynck",
-    "metrology": "Jesse Dekeyser",
-    "seals": "Nancy Michiels",
-    "thermal": "Virginie Rombaut",
-    "controller": "Herman Voet",
+    "director": "Karl Andersson",
+    "petrography": "Frida Martinsson",
+    "endurance": "Patrik Frisk",
+    "optical_seam": "Lars Nilsson",
+    "qa_reviewer": "Arne Larsson",
+    "planning": "Rune Johansson",
 }
 
-SITES = (
-    ("Antwerp", 742),
-    ("Ghent", 681),
-    ("Leuven", 563),
-    ("Mechelen", 514),
+CANDIDATES = (
+    "Alumina-Dense",
+    "Zirconia-Core",
+    "Silicon-Nitride",
+    "Mullite-Fiber",
+    "Spinel-Matrix",
 )
+REF_LOT = "Corundum-Ref-2025"
 
-QUARTERS = ("2027-Q1", "2027-Q2", "2027-Q3", "2027-Q4")
-
-CAMPAIGN_META = {
-    "2027-Q1": {
-        "campaign_code": "CMP_Q1_2027",
-        "alloy_grade": "316Ti-CR1",
-        "thermal_regime": "Winter Schelde Intake",
-        "season_window": "Q1",
-        "pm_interval_days": 720,
-    },
-    "2027-Q2": {
-        "campaign_code": "CMP_Q2_2027",
-        "alloy_grade": "316Ti-CR2",
-        "thermal_regime": "Spring Transition Intake",
-        "season_window": "Q2",
-        "pm_interval_days": 480,
-    },
-    "2027-Q3": {
-        "campaign_code": "CMP_Q3_2027",
-        "alloy_grade": "321H-CR3",
-        "thermal_regime": "Summer Peak Intake",
-        "season_window": "Q3",
-        "pm_interval_days": 165,
-    },
-    "2027-Q4": {
-        "campaign_code": "CMP_Q4_2027",
-        "alloy_grade": "347H-CR4",
-        "thermal_regime": "Autumn Cooling Intake",
-        "season_window": "Q4",
-        "pm_interval_days": 110,
-    },
+FORMULATION_META = {
+    "Alumina-Dense":   {"site": "Vasteras Plant A", "matrix_family": "Al2O3-99.5 sintered", "kiln_line": "K-1"},
+    "Zirconia-Core":   {"site": "Vasteras Plant B", "matrix_family": "ZrO2-Y2O3 stabilized", "kiln_line": "K-2"},
+    "Silicon-Nitride": {"site": "Linkoping Works",  "matrix_family": "Si3N4-hot-pressed",   "kiln_line": "K-3"},
+    "Mullite-Fiber":   {"site": "Karlstad Works",   "matrix_family": "3Al2O3-2SiO2 fiber",  "kiln_line": "K-4"},
+    "Spinel-Matrix":   {"site": "Linkoping Works",  "matrix_family": "MgAl2O4 composite",   "kiln_line": "K-5"},
+    "Corundum-Ref-2025": {"site": "Vasteras Central Lab", "matrix_family": "Al2O3-99.8 reference", "kiln_line": "K-REF"},
 }
 
 FILES = {
-    "spec_pdf": "SP_Covenant_2027_Specification.pdf",
-    "circular_docx": "engineering_operations_circular_dec2026.docx",
-    "sqlite_db": "metrology_and_skid_register.sqlite",
-    "field_csv": "field_inline_sensor_inspections_2026.csv",
-    "seals_csv": "seal_replacement_lifecycle_2022_2026.csv",
-    "idle_tsv": "ambient_circulation_baseline_2023_2026.tsv",
-    "active_csv": "active_thermal_telemetry_2023_2026.csv",
-    "schedule_json": "covenant_2027_schedule.json",
-    "alloy_json": "flanders_alloy_supplier_certificates.json",
-    "operator_xlsx": "operator_pressure_vessel_certifications.xlsx",
-    "tariff_txt": "antwerp_port_cryogenic_tariff_bulletin.txt",
+    "spec_pdf": "VKF_TQ_2027_Qualification_Standard.pdf",
+    "circular_docx": "materials_qualification_circular_dec2026.docx",
+    "spec_json": "qualification_spec_2027.json",
+    "sqlite_db": "metrology_register.sqlite",
+    "microscopy_csv": "thin_section_microscopy_2026.csv",
+    "busbar_csv": "busbar_rack_trip_log_2026.csv",
+    "seam_tsv": "seam_optical_scans_2026.tsv",
+    "seam_strips_csv": "seam_extrusion_strips_2026.csv",
+    "tariff_xlsx": "kiln_sintering_energy_tariff_2026.xlsx",
+    "powder_json": "raw_powder_batch_assay_certs_2026.json",
+    "accred_txt": "iso_17025_lab_accreditation_schedule.txt",
 }
 
 DISTRACTOR_FILES = (
-    FILES["alloy_json"],
-    FILES["operator_xlsx"],
-    FILES["tariff_txt"],
+    FILES["tariff_xlsx"],
+    FILES["powder_json"],
+    FILES["accred_txt"],
 )
 
 GOLDEN_FILES = {
-    "json": "schelde_2027_covenant_forecast.json",
-    "xlsx": "schelde_2027_distribution_workbook.xlsx",
+    "summary_csv": "vasteras_2027_qualification_summary.csv",
+    "audit_xlsx": "vasteras_2027_reliability_audit.xlsx",
 }
 
+# Distinct per-file timestamps (no two files share a stamp; all <= 2026-12-31 in Europe/Stockholm)
+STAMPS = {
+    FILES["spec_pdf"]:          "2026-12-15T09:14:22",
+    FILES["circular_docx"]:     "2026-12-18T14:27:08",
+    FILES["spec_json"]:         "2026-12-15T16:41:35",
+    FILES["sqlite_db"]:         "2026-12-31T11:08:44",
+    FILES["microscopy_csv"]:    "2026-12-31T13:22:19",
+    FILES["busbar_csv"]:        "2026-12-31T14:46:51",
+    FILES["seam_tsv"]:          "2026-12-31T15:19:03",
+    FILES["seam_strips_csv"]:   "2026-12-31T15:24:37",
+    FILES["tariff_xlsx"]:       "2026-12-22T10:05:14",
+    FILES["powder_json"]:       "2026-12-20T12:38:29",
+    FILES["accred_txt"]:        "2026-12-19T08:52:46",
+    GOLDEN_FILES["summary_csv"]: "2026-12-31T17:12:09",
+    GOLDEN_FILES["audit_xlsx"]:  "2026-12-31T17:28:41",
+}
 
-def _brussels(y, m, d, H, M, S=0):
-    return dt.datetime(y, m, d, H, M, S, tzinfo=TZ)
+# Embedded container timestamps (all <= 2026-12-31, distinct per file, Europe/Stockholm +01:00 in December)
+import datetime as _dt
+from zoneinfo import ZoneInfo as _ZoneInfo
 
-
-# Distinct stamps for every container and every target export (strictly on or before 2026-12-31)
-SPEC_CREATED = _brussels(2026, 12, 11, 10, 14, 0)
-SPEC_MODIFIED = _brussels(2026, 12, 14, 15, 32, 0)
-
-CIRCULAR_CREATED_UTC = "2026-12-16T08:40:00Z"
-CIRCULAR_MODIFIED_UTC = "2026-12-17T14:22:00Z"
-
-OP_XLSX_CREATED_UTC = "2026-12-09T09:15:00Z"
-OP_XLSX_MODIFIED_UTC = "2026-12-18T11:48:00Z"
+_TZ = _ZoneInfo(ZONE)
+SPEC_CREATED = _dt.datetime(2026, 12, 15, 8, 40, 12, tzinfo=_TZ)
+SPEC_MODIFIED = _dt.datetime(2026, 12, 15, 9, 14, 22, tzinfo=_TZ)
+CIRCULAR_CREATED_UTC = "2026-12-18T12:55:00Z"
+CIRCULAR_MODIFIED_UTC = "2026-12-18T13:27:00Z"
+TARIFF_CREATED_UTC = "2026-12-22T08:42:00Z"
+TARIFF_MODIFIED_UTC = "2026-12-22T09:05:00Z"
+AUDIT_CREATED_UTC = "2026-12-31T16:10:00Z"
+AUDIT_MODIFIED_UTC = "2026-12-31T16:28:00Z"
 
 TARGET_MTIMES = {
-    FILES["spec_pdf"]: SPEC_MODIFIED,
-    FILES["circular_docx"]: _brussels(2026, 12, 17, 15, 22, 0),
-    FILES["operator_xlsx"]: _brussels(2026, 12, 18, 12, 48, 0),
-    FILES["schedule_json"]: _brussels(2026, 12, 15, 16, 5, 18),
-    FILES["alloy_json"]: _brussels(2026, 12, 21, 10, 17, 42),
-    FILES["tariff_txt"]: _brussels(2026, 12, 22, 14, 9, 30),
-    FILES["sqlite_db"]: _brussels(2026, 12, 31, 17, 42, 14),
-    FILES["field_csv"]: _brussels(2026, 12, 31, 18, 11, 26),
-    FILES["seals_csv"]: _brussels(2026, 12, 31, 18, 24, 52),
-    FILES["idle_tsv"]: _brussels(2026, 12, 31, 18, 37, 8),
-    FILES["active_csv"]: _brussels(2026, 12, 31, 18, 49, 34),
+    fn: _dt.datetime.fromisoformat(ts).replace(tzinfo=_TZ)
+    for fn, ts in STAMPS.items()
+    if fn in FILES.values()
 }
-
-# Distinct golden stamps strictly after archive close 2026-12-31
-GOLDEN_XLSX_CREATED_UTC = "2027-01-04T09:12:00Z"
-GOLDEN_XLSX_MODIFIED_UTC = "2027-01-05T15:36:00Z"
-
 GOLDEN_MTIMES = {
-    GOLDEN_FILES["json"]: _brussels(2027, 1, 5, 16, 18, 44),
-    GOLDEN_FILES["xlsx"]: _brussels(2027, 1, 5, 16, 36, 0),
+    fn: _dt.datetime.fromisoformat(ts).replace(tzinfo=_TZ)
+    for fn, ts in STAMPS.items()
+    if fn in GOLDEN_FILES.values()
 }
+

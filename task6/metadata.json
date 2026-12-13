@@ -1,133 +1,135 @@
 {
   "task": "task6",
-  "architecture": 18,
-  "organization": "Schelde Procesinstallaties NV",
-  "geography": "Belgium",
-  "currency": "EUR",
+  "architecture": 19,
+  "organization": "Vasteras Keramik och Fiber AB",
+  "geography": "Sweden (Vasteras, Linkoping, and Karlstad)",
+  "currency": "SEK",
   "plan_year": 2027,
   "as_of": "2026-12-31",
-  "archive_window": "2022-01-01 to 2026-12-31",
-  "decision_summary": "Determine when in 2027 projected annualized severe-breach exposure at Schelde Procesinstallaties NV first crosses the EUR 2.40 million covenant ceiling and which 2027 quarters require external standby cover.",
+  "archive_window": "2025-01-01 to 2026-12-31",
+  "decision_summary": "Determine how many of Vasteras Keramik och Fiber AB's five candidate 2027 ceramic insulator formulations clear the 70.0% type-qualification survival floor, and name which formulations qualify.",
   "deliverables": [
-    "schelde_2027_covenant_forecast.json",
-    "schelde_2027_distribution_workbook.xlsx"
+    "vasteras_2027_qualification_summary.csv",
+    "vasteras_2027_reliability_audit.xlsx"
   ],
   "distractor_files": [
-    "flanders_alloy_supplier_certificates.json",
-    "operator_pressure_vessel_certifications.xlsx",
-    "antwerp_port_cryogenic_tariff_bulletin.txt"
+    "kiln_sintering_energy_tariff_2026.xlsx",
+    "raw_powder_batch_assay_certs_2026.json",
+    "iso_17025_lab_accreditation_schedule.txt"
   ],
   "stated_inputs": [
-    "2.4",
-    "2.40",
-    "27.0",
-    "68.0",
-    "110",
-    "165",
-    "273.15",
-    "280.0",
-    "365",
-    "480",
-    "720",
-    "112,000",
-    "112000",
-    "0.112",
-    "2,500",
-    "2500",
-    "2022",
-    "2023",
-    "2024",
+    "0.700",
+    "70.0",
+    "60.0",
+    "400.0",
+    "45.0",
+    "0.095",
+    "95.0",
+    "35.0",
+    "15.0",
+    "12000",
+    "12,000",
+    "12.0",
+    "4",
+    "2",
+    "6",
+    "0.650",
+    "0.325",
+    "0.640",
+    "0.320",
+    "1.0",
+    "60",
     "2025",
     "2026",
     "2027"
   ],
   "field_terms": [
-    "core embrittlement",
-    "mechanical seal",
-    "preventive replacement",
-    "thermal rise",
-    "ambient circulation",
-    "covenant ceiling",
-    "standby cover",
-    "eddy-current",
-    "ultrasonic attenuation"
+    "ceramic insulator",
+    "thin section",
+    "internal pore",
+    "bushing endurance",
+    "busbar rack",
+    "micro-delamination",
+    "termination collar",
+    "type qualification",
+    "survival floor"
   ],
   "sources": [
     {
-      "file": "SP_Covenant_2027_Specification.pdf",
+      "file": "VKF_TQ_2027_Qualification_Standard.pdf",
       "category": "governing_document",
-      "source": "Simulated Schelde Procesinstallaties NV technical covenant specification (SP-COV-2027)",
-      "pull_date": "2026-12-14",
-      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
-    },
-    {
-      "file": "engineering_operations_circular_dec2026.docx",
-      "category": "narrative_memo",
-      "source": "Simulated Schelde Procesinstallaties NV Antwerp engineering operations circular (SP-OPS-2026-12)",
-      "pull_date": "2026-12-17",
-      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
-    },
-    {
-      "file": "metrology_and_skid_register.sqlite",
-      "category": "database",
-      "source": "Simulated Schelde Procesinstallaties NV laboratory metrology bench, skid asset register, and firmware revision database (2022-2026)",
-      "pull_date": "2026-12-31",
-      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
-    },
-    {
-      "file": "field_inline_sensor_inspections_2026.csv",
-      "category": "inspection_log",
-      "source": "Simulated Schelde Procesinstallaties NV pre-campaign dual-probe inline inspection export (2026)",
-      "pull_date": "2026-12-31",
-      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
-    },
-    {
-      "file": "seal_replacement_lifecycle_2022_2026.csv",
-      "category": "maintenance_log",
-      "source": "Simulated Schelde Procesinstallaties NV mechanical seal replacement lifecycle archive (2022-2026)",
-      "pull_date": "2026-12-31",
-      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
-    },
-    {
-      "file": "ambient_circulation_baseline_2023_2026.tsv",
-      "category": "historian_telemetry",
-      "source": "Simulated Schelde Procesinstallaties NV idle zero-load ambient circulation thermal baseline extract (2023-2026)",
-      "pull_date": "2026-12-31",
-      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
-    },
-    {
-      "file": "active_thermal_telemetry_2023_2026.csv",
-      "category": "historian_telemetry",
-      "source": "Simulated Schelde Procesinstallaties NV active production outlet thermal telemetry extract (2023-2026)",
-      "pull_date": "2026-12-31",
-      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
-    },
-    {
-      "file": "covenant_2027_schedule.json",
-      "category": "operating_schedule",
-      "source": "Simulated Schelde Procesinstallaties NV ratified 2027 quarterly preventive replacement and campaign schedule",
+      "source": "Simulated Vasteras Keramik och Fiber AB type-qualification standard (VKF-TQ-2027)",
       "pull_date": "2026-12-15",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
-      "file": "flanders_alloy_supplier_certificates.json",
-      "category": "auxiliary_commercial",
-      "source": "Simulated European alloy mill EN 10204 Type 3.1 chemical batch certificates (2024-2026)",
-      "pull_date": "2026-12-21",
-      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
-    },
-    {
-      "file": "operator_pressure_vessel_certifications.xlsx",
-      "category": "auxiliary_regulatory",
-      "source": "Simulated Schelde Procesinstallaties NV Belgian statutory pressure-vessel technician licensing roster (2026)",
+      "file": "materials_qualification_circular_dec2026.docx",
+      "category": "narrative_memo",
+      "source": "Simulated Vasteras Keramik och Fiber AB Vasteras materials qualification circular (VKF-LAB-2026-12)",
       "pull_date": "2026-12-18",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     },
     {
-      "file": "antwerp_port_cryogenic_tariff_bulletin.txt",
+      "file": "qualification_spec_2027.json",
+      "category": "specification_schedule",
+      "source": "Simulated Vasteras Keramik och Fiber AB 2027 qualification specification JSON (provisional and ratified revisions)",
+      "pull_date": "2026-12-15",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "metrology_register.sqlite",
+      "category": "database",
+      "source": "Simulated Vasteras Keramik och Fiber AB optical objective, wafer prep, PLC controller, and endurance bench SQLite register",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "thin_section_microscopy_2026.csv",
+      "category": "petrography_log",
+      "source": "Simulated Vasteras Keramik och Fiber AB transmitted-light thin-section wafer micrograph pore export (2025-2026)",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "busbar_rack_trip_log_2026.csv",
+      "category": "endurance_log",
+      "source": "Simulated Vasteras Keramik och Fiber AB high-voltage parallel busbar endurance rack trip log (2025-2026)",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "seam_optical_scans_2026.tsv",
+      "category": "optical_scan_log",
+      "source": "Simulated Vasteras Keramik och Fiber AB continuous 1D optical sheath-seam line-scan zone log (2025-2026)",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "seam_extrusion_strips_2026.csv",
+      "category": "extrusion_strip_log",
+      "source": "Simulated Vasteras Keramik och Fiber AB extruded sheath scan strip log (2025-2026)",
+      "pull_date": "2026-12-31",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "kiln_sintering_energy_tariff_2026.xlsx",
       "category": "auxiliary_commercial",
-      "source": "Simulated Antwerp chemical cluster industrial cryogenic nitrogen tariff bulletin (2026)",
+      "source": "Simulated Nord Pool SE3 furnace sintering electricity spot schedule (2026)",
       "pull_date": "2026-12-22",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "raw_powder_batch_assay_certs_2026.json",
+      "category": "auxiliary_procurement",
+      "source": "Simulated European ceramic oxide raw powder EN 10204 Type 3.1 purity certificates (2026)",
+      "pull_date": "2026-12-20",
+      "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
+    },
+    {
+      "file": "iso_17025_lab_accreditation_schedule.txt",
+      "category": "auxiliary_compliance",
+      "source": "Simulated Vasteras Keramik och Fiber AB SWEDAC ISO/IEC 17025 lab accreditation audit calendar (2026)",
+      "pull_date": "2026-12-19",
       "license": "Simulated benchmark asset (CC0-1.0 for evaluation)"
     }
   ]

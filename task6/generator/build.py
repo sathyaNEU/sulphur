@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""task6/generator/build.py (Architecture 18): Clean target directory, generate all 11 multi-format
-pack files (pack.py + docs.py), and assign distinct per-file Europe/Brussels business-day mtimes.
+"""task6/generator/build.py (Architecture 19): Build the complete target/ input pack cleanly
+with distinct deterministic timestamps (Europe/Stockholm) and zero stale residue.
 """
 import argparse
 import os
@@ -9,13 +9,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-TARGET_DIR = os.path.join(TASK_DIR, "target")
+REPO_DIR = os.path.dirname(TASK_DIR)
+WRITERS = os.path.join(REPO_DIR, ".claude", "skills", "reduce-house-fixes", "scripts", "writers")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-WRITERS = os.path.join(
-    os.path.dirname(TASK_DIR),
-    ".claude", "skills", "reduce-house-fixes", "scripts", "writers",
-)
 if WRITERS not in sys.path:
     sys.path.insert(0, WRITERS)
 
@@ -26,21 +23,24 @@ import world as WD        # noqa: E402
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=TARGET_DIR, help="Output directory for generated target pack")
+    ap = argparse.ArgumentParser(description="Build task6 target/ input pack.")
+    ap.add_argument("--out", default=os.path.join(TASK_DIR, "target"), help="Output directory for built pack")
     args = ap.parse_args(argv)
-    out_dir = os.path.abspath(args.out)
-    if os.path.exists(out_dir):
-        shutil.rmtree(out_dir)
-    os.makedirs(out_dir, exist_ok=True)
-    info = PACK.generate_pack(out_dir)
-    DOCS.write_spec_pdf(out_dir)
-    DOCS.write_circular_docx(out_dir)
-    PP.own_mtimes(out_dir, WD.TARGET_MTIMES)
-    files = sorted(os.listdir(out_dir))
-    expected = sorted(WD.FILES.values())
-    assert files == expected, f"Target mismatch: got {files} vs expected {expected}"
-    print(f"Built {len(files)} target files cleanly: {info}")
+    target_dir = os.path.abspath(args.out)
+    if os.path.isdir(target_dir):
+        shutil.rmtree(target_dir)
+    os.makedirs(target_dir, exist_ok=True)
+
+    DOCS.write_spec_pdf(target_dir)
+    DOCS.write_circular_docx(target_dir)
+    PACK.write_all_data(target_dir)
+
+    PP.own_mtimes(target_dir, WD.TARGET_MTIMES)
+
+    print(f"Built {len(os.listdir(target_dir))} files in {target_dir}")
+    for fname in sorted(os.listdir(target_dir)):
+        sz = os.path.getsize(os.path.join(target_dir, fname))
+        print(f"  {fname:44s} {sz:10,d} bytes  stamp={WD.STAMPS[fname]}")
 
 
 if __name__ == "__main__":

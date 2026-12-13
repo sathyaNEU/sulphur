@@ -1,19 +1,18 @@
 {
   "rubric": "v6",
-  "profile": "each",
   "steps": {
-    "step1": {
-      "title": "2027 quarterly core-embrittlement vulnerability share (>68.0 MPa)",
+    "ST1": {
+      "title": "3D spherical pore tail unfolding (Bach finite-slab stereology)",
       "hard": true,
       "share": 25.0
     },
-    "step2": {
-      "title": "2027 quarterly steady-state unplanned seal-failure rate under scheduled PM intervals",
+    "ST2": {
+      "title": "Individual bushing early-life failure (Cox-Smith superposed renewal)",
       "hard": true,
       "share": 25.0
     },
-    "step3": {
-      "title": "2027 quarterly active incremental thermal-surge escalation share (>27.0 K)",
+    "ST3": {
+      "title": "Individual severe seam delamination intensity (Matheron-Hall Boolean inversion)",
       "hard": true,
       "share": 25.0
     }
@@ -21,648 +20,306 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed multi-format archive",
-      "graded_as": "Ungraded (instruction following)",
-      "figure": "r1_conformed_counts",
+      "name": "Metrology normalization",
+      "graded_as": "Instruction following",
+      "figure": "r1_total_records",
       "depends": [],
-      "independent": "raw operational SQLite, CSV, TSV, and JSON files",
-      "golden": {
-        "field_fw32_rows": 20214,
-        "active_gen1_conformed": 12194,
-        "active_operating_rows": 40196
-      },
-      "bands": {
-        "field_fw32_rows": [
-          20214.0,
-          20214.0
-        ],
-        "active_gen1_conformed": [
-          12194.0,
-          12194.0
-        ],
-        "active_operating_rows": [
-          40196.0,
-          40196.0
-        ]
-      },
+      "golden": 323755,
+      "band": [
+        323755,
+        323755
+      ],
       "passes": {
-        "quick": {
-          "field_fw32_rows": 0,
-          "active_gen1_conformed": 0,
-          "active_operating_rows": 41143
-        },
-        "careful": {
-          "field_fw32_rows": 20214,
-          "active_gen1_conformed": 12194,
-          "active_operating_rows": 40196
-        },
-        "thorough": {
-          "field_fw32_rows": 20214,
-          "active_gen1_conformed": 12194,
-          "active_operating_rows": 40196
-        }
+        "quick": 323755,
+        "careful": 323755,
+        "thorough": 323755
       }
     },
     {
       "id": "R2",
-      "name": "Step 1 core-embrittlement vulnerability share (>68.0 MPa)",
-      "graded_as": "Step 1 result",
-      "step": "step1",
-      "figure": "step1_golden_pct",
+      "name": "3D spherical pore tail p_pore,g",
+      "graded_as": "Ask 1 (Step 1 result)",
+      "step": "ST1",
+      "figure": "r2_p_pore_table",
       "depends": [
         "R1"
       ],
-      "independent": "certification_bench in SQLite and field_inline_sensor_inspections_2026.csv",
       "golden": {
-        "2027-Q1": 6.79,
-        "2027-Q2": 11.67,
-        "2027-Q3": 18.89,
-        "2027-Q4": 83.1
+        "Alumina-Dense": 0.12069875698732993,
+        "Zirconia-Core": 0.13045306471847015,
+        "Silicon-Nitride": 0.04736194874687128,
+        "Mullite-Fiber": 0.023152502345940018,
+        "Spinel-Matrix": 0.04132880490610972
       },
       "bands": {
-        "2027-Q1": [
-          6.58,
-          7.21
+        "Alumina-Dense": [
+          0.11707779427771003,
+          0.12431971969694983
         ],
-        "2027-Q2": [
-          11.32,
-          12.03
+        "Zirconia-Core": [
+          0.12045602777148742,
+          0.16318957734326092
         ],
-        "2027-Q3": [
-          18.31,
-          19.77
+        "Silicon-Nitride": [
+          0.03813072121722666,
+          0.08719589980552803
         ],
-        "2027-Q4": [
-          80.61,
-          85.6
+        "Mullite-Fiber": [
+          0.022457927275561815,
+          0.024240627022491246
+        ],
+        "Spinel-Matrix": [
+          0.03188486250549591,
+          0.08337909979442366
         ]
       },
       "precedent": [
-        "L143",
-        "L141"
+        "L08"
       ],
       "passes": {
         "quick": {
-          "2027-Q1": 22.32,
-          "2027-Q2": 26.58,
-          "2027-Q3": 33.28,
-          "2027-Q4": 69.6
+          "Alumina-Dense": 0.24635714285714286,
+          "Zirconia-Core": 0.07642857142857143,
+          "Silicon-Nitride": 0.027857142857142858,
+          "Mullite-Fiber": 0.04807142857142857,
+          "Spinel-Matrix": 0.024428571428571428
         },
         "careful": {
-          "2027-Q1": 24.07,
-          "2027-Q2": 26.74,
-          "2027-Q3": 31.54,
-          "2027-Q4": 57.76
+          "Alumina-Dense": 0.26557142857142857,
+          "Zirconia-Core": 0.5784285714285714,
+          "Silicon-Nitride": 0.4657142857142857,
+          "Mullite-Fiber": 0.056428571428571425,
+          "Spinel-Matrix": 0.4614285714285714
         },
         "thorough": {
-          "2027-Q1": 6.79,
-          "2027-Q2": 11.67,
-          "2027-Q3": 18.89,
-          "2027-Q4": 83.1
+          "Alumina-Dense": 0.12069875698732993,
+          "Zirconia-Core": 0.13045306471847015,
+          "Silicon-Nitride": 0.04736194874687128,
+          "Mullite-Fiber": 0.023152502345940018,
+          "Spinel-Matrix": 0.04132880490610972
         }
       }
     },
     {
       "id": "R3",
-      "name": "Step 2 steady-state unplanned seal-failure rate (failures/skid-yr)",
-      "graded_as": "Step 2 result",
-      "step": "step2",
-      "figure": "step2_golden",
+      "name": "Individual bushing early failure p_early,g",
+      "graded_as": "Ask 2 (Step 2 result)",
+      "step": "ST2",
+      "figure": "r3_p_early_table",
       "depends": [
         "R1"
       ],
-      "independent": "skid_register in SQLite, seal_replacement_lifecycle_2022_2026.csv, covenant_2027_schedule.json",
       "golden": {
-        "2027-Q1": 1.124,
-        "2027-Q2": 1.047,
-        "2027-Q3": 0.535,
-        "2027-Q4": 0.327
+        "Alumina-Dense": 0.0610564760438389,
+        "Zirconia-Core": 0.05414476698110271,
+        "Silicon-Nitride": 0.04637815900295328,
+        "Mullite-Fiber": 0.38975173699848364,
+        "Spinel-Matrix": 0.05135174421033917
       },
       "bands": {
-        "2027-Q1": [
-          1.089,
-          1.158
+        "Alumina-Dense": [
+          0.05842080229989069,
+          0.06288817032515408
         ],
-        "2027-Q2": [
-          1.016,
-          1.079
+        "Zirconia-Core": [
+          0.014243875482006,
+          0.06456245242690231
         ],
-        "2027-Q3": [
-          0.519,
-          0.552
+        "Silicon-Nitride": [
+          0.03908979053556258,
+          0.04793611318677396
         ],
-        "2027-Q4": [
-          0.317,
-          0.34
+        "Mullite-Fiber": [
+          0.37805918488852913,
+          0.40144428910843816
+        ],
+        "Spinel-Matrix": [
+          0.04875569611362251,
+          0.05491318630704141
         ]
       },
       "precedent": [
-        "L135",
-        "L144"
+        "L28"
       ],
       "passes": {
         "quick": {
-          "2027-Q1": 1.103,
-          "2027-Q2": 1.103,
-          "2027-Q3": 1.103,
-          "2027-Q4": 1.103
+          "Alumina-Dense": 0.08997101210455571,
+          "Zirconia-Core": 0.37062365838622613,
+          "Silicon-Nitride": 0.08308542457413559,
+          "Mullite-Fiber": 0.13039015405000398,
+          "Spinel-Matrix": 0.08944103593657027
         },
         "careful": {
-          "2027-Q1": 1.171,
-          "2027-Q2": 1.175,
-          "2027-Q3": 0.803,
-          "2027-Q4": 0.534
+          "Alumina-Dense": 0.08351912005529838,
+          "Zirconia-Core": 0.37558782510920297,
+          "Silicon-Nitride": 0.07433160319583809,
+          "Mullite-Fiber": 0.18528128417124967,
+          "Spinel-Matrix": 0.08221333477682125
         },
         "thorough": {
-          "2027-Q1": 1.124,
-          "2027-Q2": 1.047,
-          "2027-Q3": 0.535,
-          "2027-Q4": 0.327
+          "Alumina-Dense": 0.0610564760438389,
+          "Zirconia-Core": 0.05414476698110271,
+          "Silicon-Nitride": 0.04637815900295328,
+          "Mullite-Fiber": 0.38975173699848364,
+          "Spinel-Matrix": 0.05135174421033917
         }
       }
     },
     {
       "id": "R4",
-      "name": "Step 3 active thermal-surge escalation share (>27.0 K)",
-      "graded_as": "Step 3 result",
-      "step": "step3",
-      "figure": "step3_golden_pct",
+      "name": "Individual severe seam intensity nu_seam,g",
+      "graded_as": "Ask 3 (Step 3 result)",
+      "step": "ST3",
+      "figure": "r4_nu_seam_table",
       "depends": [
         "R1"
       ],
-      "independent": "ambient_circulation_baseline_2023_2026.tsv and active_thermal_telemetry_2023_2026.csv",
       "golden": {
-        "2027-Q1": 5.24,
-        "2027-Q2": 5.73,
-        "2027-Q3": 6.13,
-        "2027-Q4": 5.07
+        "Alumina-Dense": 0.7767241931538095,
+        "Zirconia-Core": 0.7592289878051851,
+        "Silicon-Nitride": 1.3927306510105406,
+        "Mullite-Fiber": 0.6395685133379007,
+        "Spinel-Matrix": 6.82911359809818
       },
       "bands": {
-        "2027-Q1": [
-          4.63,
-          5.4
+        "Alumina-Dense": [
+          0.7425571808855929,
+          0.8764056252042087
         ],
-        "2027-Q2": [
-          5.41,
-          5.9
+        "Zirconia-Core": [
+          0.7283623145680621,
+          0.8174615865092644
         ],
-        "2027-Q3": [
-          5.78,
-          6.32
+        "Silicon-Nitride": [
+          1.254186128575078,
+          2.030080253751192
         ],
-        "2027-Q4": [
-          4.82,
-          5.22
+        "Mullite-Fiber": [
+          0.6007088588341493,
+          0.675204506351113
+        ],
+        "Spinel-Matrix": [
+          6.624240190155235,
+          7.033987006041126
         ]
       },
       "precedent": [
-        "L132",
-        "L139",
-        "L145"
+        "L11"
       ],
       "passes": {
         "quick": {
-          "2027-Q1": 8.5,
-          "2027-Q2": 9.42,
-          "2027-Q3": 9.98,
-          "2027-Q4": 8.09
+          "Alumina-Dense": 0.9999256164528196,
+          "Zirconia-Core": 0.922743248905697,
+          "Silicon-Nitride": 4.689737740797912,
+          "Mullite-Fiber": 0.7545327812119035,
+          "Spinel-Matrix": 5.751766813032546
         },
         "careful": {
-          "2027-Q1": 8.5,
-          "2027-Q2": 9.42,
-          "2027-Q3": 9.98,
-          "2027-Q4": 8.09
+          "Alumina-Dense": 0.8162442794066157,
+          "Zirconia-Core": 0.7726946379471379,
+          "Silicon-Nitride": 4.379516898182637,
+          "Mullite-Fiber": 0.6066952644556146,
+          "Spinel-Matrix": 8.164773330372494
         },
         "thorough": {
-          "2027-Q1": 5.24,
-          "2027-Q2": 5.73,
-          "2027-Q3": 6.13,
-          "2027-Q4": 5.07
+          "Alumina-Dense": 0.7767241931538095,
+          "Zirconia-Core": 0.7592289878051851,
+          "Silicon-Nitride": 1.3927306510105406,
+          "Mullite-Fiber": 0.6395685133379007,
+          "Spinel-Matrix": 6.82911359809818
         }
       }
     },
     {
       "id": "R5",
-      "name": "Observable diagnostic closure checks",
-      "graded_as": "Step-by-Step support (ungraded)",
-      "figure": "r5_closure_metrics",
+      "name": "Corundum-Ref-2025 invariance checks",
+      "graded_as": "Instruction following",
+      "figure": "r5_combined_ref_gap",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "independent": "observed field Z, observed consecutive spell durations, observed active W residuals",
-      "golden": {
-        "step1_pushforward_err": 0.182,
-        "step2_spearman_rho": 0.546,
-        "step3_mean_skew_w": -0.12
-      },
-      "bands": {
-        "step1_pushforward_err": [
-          0.0,
-          0.55
-        ],
-        "step2_spearman_rho": [
-          0.46,
-          0.59
-        ],
-        "step3_mean_skew_w": [
-          -0.18,
-          -0.02
-        ]
-      },
+      "golden": 0.009398104422680756,
+      "band": [
+        0.0,
+        0.05
+      ],
       "precedent": [
-        "L128",
-        "L134"
+        "L01"
       ],
       "passes": {
-        "quick": {
-          "step1_pushforward_err": 2.787,
-          "step2_spearman_rho": 0.014,
-          "step3_mean_skew_w": -0.49
-        },
-        "careful": {
-          "step1_pushforward_err": 2.067,
-          "step2_spearman_rho": 0.014,
-          "step3_mean_skew_w": -0.487
-        },
-        "thorough": {
-          "step1_pushforward_err": 0.182,
-          "step2_spearman_rho": 0.546,
-          "step3_mean_skew_w": -0.12
-        }
+        "quick": 0.361463264095326,
+        "careful": 0.29638911110158844,
+        "thorough": 0.009398104422680756
       }
     },
     {
       "id": "R6",
-      "name": "2027 quarterly covenant recommendation",
+      "name": "Qualification call (3 of 5)",
       "graded_as": "Recommendation",
-      "figure": "standby_cover_quarters",
+      "figure": "r6_qualifying_set",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "independent": "",
       "golden": [
-        "2027-Q4"
+        "Alumina-Dense",
+        "Zirconia-Core",
+        "Silicon-Nitride"
       ],
-      "ordered": true,
       "precedent": [
-        "L140",
-        "L146"
+        "L26"
       ],
       "passes": {
         "quick": [
-          "2027-Q1",
-          "2027-Q2",
-          "2027-Q3",
-          "2027-Q4"
+          "Mullite-Fiber"
         ],
         "careful": [
-          "2027-Q1",
-          "2027-Q2",
-          "2027-Q3",
-          "2027-Q4"
+          "Mullite-Fiber"
         ],
         "thorough": [
-          "2027-Q4"
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
         ]
       }
     }
   ],
-  "hints": [
-    {
-      "sentence": "Invert the forward 2-sensor measurement kernel from the laboratory bench instead of fitting a discriminative calibration regression of Y on Z.",
-      "rescues": [
-        "R2"
-      ]
-    },
-    {
-      "sentence": "Model recurrent seal lifetimes per skid rather than treating spells as independent marginal draws.",
-      "rescues": [
-        "R3"
-      ]
-    },
-    {
-      "sentence": "Deconvolve the active thermal increment from the idle ambient background rather than subtracting the conditional background mean.",
-      "rescues": [
-        "R4"
-      ]
-    }
-  ],
-  "routes": [
-    {
-      "name": "golden (2-sensor forward deconvolution + shared-frailty renewal + non-Gaussian convolution)",
-      "answer": [
-        "2027-Q4"
-      ],
-      "golden": true
-    },
-    {
-      "name": "reflex (bench-CV logit + pooled Burr XII + background mean subtraction)",
-      "answer": [
-        "2027-Q1",
-        "2027-Q2",
-        "2027-Q3",
-        "2027-Q4"
-      ]
-    },
-    {
-      "name": "rigorous (bench-CV logit + first-spell Burr XII + background mean subtraction)",
-      "answer": [
-        "2027-Q1",
-        "2027-Q2",
-        "2027-Q3",
-        "2027-Q4"
-      ]
-    },
-    {
-      "name": "calibrated (bench OLS + first-spell Burr XII + Gaussian variance deconvolution)",
-      "answer": []
-    },
-    {
-      "name": "direct (raw sensor threshold + flat RTF rate + background mean subtraction)",
-      "answer": [
-        "2027-Q1",
-        "2027-Q2",
-        "2027-Q3",
-        "2027-Q4"
-      ]
-    },
-    {
-      "name": "Step 1 lost alone (discriminative bench logit)",
-      "answer": [
-        "2027-Q1",
-        "2027-Q2",
-        "2027-Q3",
-        "2027-Q4"
-      ]
-    },
-    {
-      "name": "Step 2 lost alone (pooled marginal Burr XII)",
-      "answer": [
-        "2027-Q3",
-        "2027-Q4"
-      ]
-    },
-    {
-      "name": "Step 3 lost alone (background mean subtraction)",
-      "answer": [
-        "2027-Q2",
-        "2027-Q3",
-        "2027-Q4"
-      ]
-    }
-  ],
-  "forcing": {
-    "kind": "set",
-    "golden_family": [
-      {
-        "name": "aligned_variant_1_gls_normal_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_2_joint_2d_gaussian_mle",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_3_huber15_fwd_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_4_huber20_fwd_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_5_equal_weight_corr_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_6_quad_wall_fwd_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_7_cubic_wall_fwd_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_8_bench_year_fe_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_9_median_wall_strat_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_10_tertile_wall_strat_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_11_gmm2_em_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_12_gmm3_em_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "aligned_variant_13_skewnorm_conv_deconv",
-        "answer": [
-          "2027-Q4"
-        ]
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "reflex_all_three_hurried",
-        "answer": [
-          "2027-Q1",
-          "2027-Q2",
-          "2027-Q3",
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "calibrated_gaussian_deconv",
-        "answer": []
-      },
-      {
-        "name": "step1_discriminative_only",
-        "answer": [
-          "2027-Q1",
-          "2027-Q2",
-          "2027-Q3",
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "step2_pooled_burr_only",
-        "answer": [
-          "2027-Q3",
-          "2027-Q4"
-        ]
-      },
-      {
-        "name": "step3_mean_subtraction_only",
-        "answer": [
-          "2027-Q2",
-          "2027-Q3",
-          "2027-Q4"
-        ]
-      }
-    ],
-    "perturbations": [
-      {
-        "input": "Step 1 shifted to upper band edge",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "input": "Step 1 shifted to lower band edge",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "input": "Step 2 shifted to upper band edge",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "input": "Step 2 shifted to lower band edge",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "input": "Step 3 shifted to upper band edge",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "input": "Step 3 shifted to lower band edge",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "input": "All three steps at simultaneous upper variant envelope",
-        "answer": [
-          "2027-Q4"
-        ]
-      },
-      {
-        "input": "All three steps at simultaneous lower variant envelope",
-        "answer": [
-          "2027-Q4"
-        ]
-      }
-    ]
-  },
   "factorial": {
     "golden_answer": [
-      "2027-Q4"
+      "Alumina-Dense",
+      "Zirconia-Core",
+      "Silicon-Nitride"
     ],
     "reflex_route": {
       "answer": [
-        "2027-Q1",
-        "2027-Q2",
-        "2027-Q3",
-        "2027-Q4"
+        "Mullite-Fiber"
       ]
     },
-    "pairs": [
-      {
-        "steps": [
-          "step1",
-          "step2"
-        ],
-        "answer": [
-          "2027-Q1",
-          "2027-Q2",
-          "2027-Q3",
-          "2027-Q4"
-        ]
-      },
-      {
-        "steps": [
-          "step1",
-          "step3"
-        ],
-        "answer": [
-          "2027-Q1",
-          "2027-Q2",
-          "2027-Q3",
-          "2027-Q4"
-        ]
-      },
-      {
-        "steps": [
-          "step2",
-          "step3"
-        ],
-        "answer": [
-          "2027-Q2",
-          "2027-Q3",
-          "2027-Q4"
-        ]
-      }
-    ],
     "judgments": [
       {
-        "id": "J1",
-        "name": "Step 1 anticausal 2-sensor forward-kernel deconvolution",
+        "id": "S1",
+        "name": "Bach finite-thickness slab stereological Volterra 2nd-kind unfolding",
         "kind": "stump",
-        "step": "step1",
+        "step": "ST1",
         "precedent": [
-          "L143",
-          "L141"
+          "L08"
         ],
         "dropped": {
           "answer": [
-            "2027-Q1",
-            "2027-Q2",
-            "2027-Q3",
-            "2027-Q4"
+            "Zirconia-Core",
+            "Silicon-Nitride"
           ],
           "results_moved": [
-            "R2",
-            "R6"
+            "R2"
           ]
         },
         "alone": {
           "answer": [
-            "2027-Q2",
-            "2027-Q3",
-            "2027-Q4"
+            "Alumina-Dense",
+            "Mullite-Fiber"
           ],
           "results_rescued": [
             "R2"
@@ -670,30 +327,26 @@
         }
       },
       {
-        "id": "J2",
-        "name": "Step 2 covariate-adjusted Vaupel shared-frailty conditional renewal",
+        "id": "S2",
+        "name": "Cox-Smith superposed equilibrium renewal deconvolution",
         "kind": "stump",
-        "step": "step2",
+        "step": "ST2",
         "precedent": [
-          "L135",
-          "L144"
+          "L28"
         ],
         "dropped": {
           "answer": [
-            "2027-Q3",
-            "2027-Q4"
+            "Alumina-Dense",
+            "Silicon-Nitride",
+            "Mullite-Fiber"
           ],
           "results_moved": [
-            "R3",
-            "R6"
+            "R3"
           ]
         },
         "alone": {
           "answer": [
-            "2027-Q1",
-            "2027-Q2",
-            "2027-Q3",
-            "2027-Q4"
+            "Zirconia-Core"
           ],
           "results_rescued": [
             "R3"
@@ -701,44 +354,271 @@
         }
       },
       {
-        "id": "J3",
-        "name": "Step 3 cumulant-cancelling non-Gaussian convolution deconvolution",
+        "id": "S3",
+        "name": "Matheron-Hall 1D Boolean coalescing-clump vacancy covariance inversion",
         "kind": "stump",
-        "step": "step3",
+        "step": "ST3",
         "precedent": [
-          "L132",
-          "L139",
-          "L145"
+          "L11"
         ],
         "dropped": {
           "answer": [
-            "2027-Q2",
-            "2027-Q3",
-            "2027-Q4"
+            "Alumina-Dense",
+            "Zirconia-Core"
           ],
           "results_moved": [
-            "R4",
-            "R6"
+            "R4"
           ]
         },
         "alone": {
           "answer": [
-            "2027-Q1",
-            "2027-Q2",
-            "2027-Q3",
-            "2027-Q4"
+            "Silicon-Nitride",
+            "Mullite-Fiber"
           ],
           "results_rescued": [
             "R4"
           ]
         }
+      }
+    ]
+  },
+  "hints": [
+    {
+      "sentence": "Thin-section micrographs measure projected silhouettes across a 35 um wafer slab, not true 3D spheres.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Each busbar rack log pools unlabelled steady-state trips across four parallel bushings.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Contiguous seam dark bands merge overlapping individual Poisson micro-delaminations.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (Bach EM + Cox-Smith renewal MLE + Hall vacancy)",
+      "answer": [
+        "Alumina-Dense",
+        "Zirconia-Core",
+        "Silicon-Nitride"
+      ],
+      "golden": true
+    },
+    {
+      "name": "Raw direct (2D silhouettes + Exp + merged zones)",
+      "answer": [
+        "Mullite-Fiber"
+      ]
+    },
+    {
+      "name": "Rigorous textbook (ASTM 4/pi + fresh-min + mean-rescaled clumps)",
+      "answer": [
+        "Mullite-Fiber"
+      ]
+    },
+    {
+      "name": "S1 raw alone (2D silhouettes)",
+      "answer": [
+        "Zirconia-Core",
+        "Silicon-Nitride"
+      ]
+    },
+    {
+      "name": "S1 Wicksell t=0 alone",
+      "answer": [
+        "Alumina-Dense",
+        "Silicon-Nitride"
+      ]
+    },
+    {
+      "name": "S2 Exp alone",
+      "answer": [
+        "Alumina-Dense",
+        "Silicon-Nitride",
+        "Mullite-Fiber"
+      ]
+    },
+    {
+      "name": "S2 fresh-min alone",
+      "answer": [
+        "Alumina-Dense",
+        "Silicon-Nitride",
+        "Mullite-Fiber"
+      ]
+    },
+    {
+      "name": "S3 raw merged zones alone",
+      "answer": [
+        "Alumina-Dense",
+        "Zirconia-Core"
+      ]
+    },
+    {
+      "name": "S3 mean-rescaled clumps alone",
+      "answer": [
+        "Alumina-Dense",
+        "Zirconia-Core"
+      ]
+    },
+    {
+      "name": "S3 over-shrunk clumps alone",
+      "answer": [
+        "Alumina-Dense",
+        "Zirconia-Core",
+        "Silicon-Nitride",
+        "Spinel-Matrix"
+      ]
+    }
+  ],
+  "weights": {
+    "recommendation": 15,
+    "components": 0,
+    "asks": 75,
+    "instruction": 10
+  },
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "Route 1 (Golden: Bach EM 2.0um + Cox-Smith renewal Weibull MLE + Hall RSS-best)",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
       },
       {
-        "id": "J4",
-        "name": "Firmware FW-3.2/GEN-1 unit conformance and outage exclusion",
-        "kind": "reflex",
-        "precedent": [
-          "R01"
+        "name": "Route 2 (Nonparametric: Bach Tikhonov NNLS + Cox-Smith renewal S_U/G^(3/4) + Hall local-linear H'(45))",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "name": "Route 3 (Monotone/Parametric: Bach BIC Weibull/Mix + Cox-Smith renewal PAVA + Hall PAVA)",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "name": "Route 4 (Finer Grid/Kernel: Bach EM 1.5um + Cox-Smith renewal kernel bw=15h + Hall quadratic H'(45))",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "name": "Route 5 (WLS/Parametric: Bach Gamma/Mix BIC + Cox-Smith renewal CDF WLS + Hall [1,100]mm fit)",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "name": "Route 6 (Fano-Joint/Coarse: Bach EM 140 iters + Cox-Smith renewal Fano-joint MLE + Hall dx=0.50mm)",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "raw_direct",
+        "answer": [
+          "Mullite-Fiber"
+        ]
+      },
+      {
+        "name": "rigorous_textbook",
+        "answer": [
+          "Mullite-Fiber"
+        ]
+      },
+      {
+        "name": "wicksell_t0_only",
+        "answer": [
+          "Alumina-Dense",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "name": "fresh_min_only",
+        "answer": [
+          "Alumina-Dense",
+          "Silicon-Nitride",
+          "Mullite-Fiber"
+        ]
+      },
+      {
+        "name": "rescaled_clumps_only",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 p_pore at upper family edge",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "input": "Step 1 p_pore at lower family edge",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "input": "Step 2 p_early at upper family edge",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "input": "Step 2 p_early at lower family edge",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "input": "Step 3 nu_seam at upper family edge",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
+        ]
+      },
+      {
+        "input": "Step 3 nu_seam at lower family edge",
+        "answer": [
+          "Alumina-Dense",
+          "Zirconia-Core",
+          "Silicon-Nitride"
         ]
       }
     ]

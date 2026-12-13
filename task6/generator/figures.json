@@ -1,925 +1,733 @@
 {
-  "task": "task6",
-  "architecture": 18,
-  "organization": "Schelde Procesinstallaties NV",
-  "as_of": "2026-12-31",
-  "plan_year": 2027,
-  "ceiling_eur_m": 2.4,
-  "scale_eur_m": 280.0,
-  "contract_constants": {
-    "c1_mpa": 68.0,
-    "tau_k": 27.0,
-    "n_fleet": 2500,
-    "c_event_eur": 112000,
-    "h_days": 1825,
-    "fw32_divisor": 10.0,
-    "gen1_offset_k": 273.15,
-    "gl_nodes": 28,
-    "frailty_quantiles": 400,
-    "fft_dx_k": 0.25,
-    "fft_bw_k": 0.4
-  },
-  "first_breach_quarter": "2027-Q4",
-  "standby_cover_quarters": [
-    "2027-Q4"
+  "qualifying_count": 3,
+  "candidate_count": 5,
+  "qualifying_set": [
+    "Alumina-Dense",
+    "Zirconia-Core",
+    "Silicon-Nitride"
   ],
-  "compliant_quarters": [
-    "2027-Q1",
-    "2027-Q2",
-    "2027-Q3"
+  "failing_set": [
+    "Mullite-Fiber",
+    "Spinel-Matrix"
   ],
-  "archive_audit": {
-    "bench_rows": 3184,
-    "skid_count": 2500,
-    "field_rows": 40158,
-    "field_fw32_rows": 20214,
-    "seal_spells": 16292,
-    "seal_failures": 13792,
-    "idle_rows": 29925,
-    "active_raw_rows": 41143,
-    "active_outage_excluded": 947,
-    "active_operating_rows": 40196,
-    "active_gen1_conformed": 12194,
-    "field_by_quarter": {
-      "2027-Q1": 9842,
-      "2027-Q2": 10217,
-      "2027-Q3": 9935,
-      "2027-Q4": 10164
+  "r_min_dec": 0.7,
+  "r_min_pct": 70.0,
+  "c_pore_um": 60.0,
+  "tau_early_h": 400.0,
+  "c_seam_mm": 45.0,
+  "l_collar_m": 0.095,
+  "neg_l_collar_m": -0.095,
+  "l_collar_mm": 95.0,
+  "t_cand_um": 35.0,
+  "t_ref_lo_um": 15.0,
+  "t_ref_hi_um": 60.0,
+  "m_cand": 4,
+  "m_ref_lo": 2,
+  "m_ref_hi": 6,
+  "l_strip_mm": 12000.0,
+  "l_strip_m": 12.0,
+  "mm_per_m": 1000,
+  "em_iters": 90,
+  "hall_dx_mm": 0.25,
+  "hall_max_lag_mm": 105,
+  "hall_fit_hi_mm": 85,
+  "cand_microscopy_rows": 70000,
+  "ref_microscopy_rows": 24000,
+  "min_qualifying_margin_pp": 6.5232573938155625,
+  "min_failing_shortfall_pp": 13.902175683470276,
+  "counts": {
+    "microscopy_rows": 94000,
+    "busbar_rows": 89100,
+    "seam_zone_rows": 140655,
+    "seam_strip_rows": 1420,
+    "microscope_objectives": 4,
+    "specimen_preps": 7,
+    "benches": 1350,
+    "obj_row_counts": {
+      "OLY-BX53-10X": 24500,
+      "OLY-BX53-20X": 25100,
+      "ZEISS-AXIO-10X": 20700,
+      "ZEISS-AXIO-20X": 23700
     },
-    "idle_by_quarter": {
-      "2027-Q1": 7418,
-      "2027-Q2": 7634,
-      "2027-Q3": 7291,
-      "2027-Q4": 7582
-    },
-    "active_by_quarter": {
-      "2027-Q1": 9914,
-      "2027-Q2": 10328,
-      "2027-Q3": 9765,
-      "2027-Q4": 10189
-    },
-    "skids_by_site": {
-      "Antwerp": 742,
-      "Ghent": 681,
-      "Leuven": 563,
-      "Mechelen": 514
+    "ctrl_row_counts": {
+      "ABB-PLC-V2": 44550,
+      "ABB-PLC-V3": 44550
     }
   },
-  "pm_schedule_days": {
-    "2027-Q1": 720.0,
-    "2027-Q2": 480.0,
-    "2027-Q3": 165.0,
-    "2027-Q4": 110.0
+  "objectives_um_per_px": [
+    0.65,
+    0.325,
+    0.64,
+    0.32
+  ],
+  "plc_divisors": [
+    1.0,
+    60.0
+  ],
+  "seed": 61901,
+  "n_valid_variants_step1": 13,
+  "n_valid_variants_step2": 14,
+  "n_valid_variants_step3": 14,
+  "n_benches_cand": 210,
+  "n_benches_ref": 150,
+  "k_trips_per_bench": 65,
+  "timestamps_per_bench": 66,
+  "w_fano_h": 4000.0,
+  "n_strips_cand": 220,
+  "n_strips_ref": 160,
+  "step1_p_pore_dec": {
+    "Alumina-Dense": 0.12069875698732993,
+    "Zirconia-Core": 0.13045306471847015,
+    "Silicon-Nitride": 0.04736194874687128,
+    "Mullite-Fiber": 0.023152502345940018,
+    "Spinel-Matrix": 0.04132880490610972
   },
-  "step1_golden_pct": {
-    "2027-Q1": 6.79,
-    "2027-Q2": 11.67,
-    "2027-Q3": 18.89,
-    "2027-Q4": 83.1
-  },
-  "step1_golden_raw": {
-    "2027-Q1": 0.06788128128165838,
-    "2027-Q2": 0.11674265520717886,
-    "2027-Q3": 0.188850314179682,
-    "2027-Q4": 0.8310330282016465
+  "step1_p_pore_pct": {
+    "Alumina-Dense": 12.069875698732993,
+    "Zirconia-Core": 13.045306471847015,
+    "Silicon-Nitride": 4.736194874687128,
+    "Mullite-Fiber": 2.315250234594002,
+    "Spinel-Matrix": 4.1328804906109715
   },
   "step1_bands_pct": {
-    "2027-Q1": [
-      6.58,
-      7.21
+    "Alumina-Dense": [
+      11.707779427771003,
+      12.431971969694983
     ],
-    "2027-Q2": [
-      11.32,
-      12.03
+    "Zirconia-Core": [
+      12.045602777148742,
+      16.31895773432609
     ],
-    "2027-Q3": [
-      18.31,
-      19.77
+    "Silicon-Nitride": [
+      3.8130721217226657,
+      8.719589980552803
     ],
-    "2027-Q4": [
-      80.61,
-      85.6
+    "Mullite-Fiber": [
+      2.2457927275561818,
+      2.424062702249125
+    ],
+    "Spinel-Matrix": [
+      3.188486250549591,
+      8.337909979442367
     ]
   },
-  "step1_variants_pct": {
-    "2027-Q1": {
-      "gls_normal_deconv": 6.79,
-      "joint_2d_gaussian_mle": 6.78,
-      "huber15_fwd_deconv": 6.91,
-      "huber20_fwd_deconv": 6.83,
-      "equal_weight_corr_deconv": 6.78,
-      "quad_wall_fwd_deconv": 6.81,
-      "cubic_wall_fwd_deconv": 6.86,
-      "bench_year_fe_deconv": 6.78,
-      "median_wall_strat_deconv": 6.8,
-      "tertile_wall_strat_deconv": 6.76,
-      "gmm2_em_deconv": 7.17,
-      "gmm3_em_deconv": 7.2,
-      "skewnorm_conv_deconv": 6.79
+  "step1_raw2d_pct": {
+    "Alumina-Dense": 24.635714285714286,
+    "Zirconia-Core": 7.642857142857143,
+    "Silicon-Nitride": 2.7857142857142856,
+    "Mullite-Fiber": 4.807142857142857,
+    "Spinel-Matrix": 2.4428571428571426
+  },
+  "step1_astm4pi_pct": {
+    "Alumina-Dense": 26.557142857142857,
+    "Zirconia-Core": 57.84285714285714,
+    "Silicon-Nitride": 46.57142857142857,
+    "Mullite-Fiber": 5.642857142857142,
+    "Spinel-Matrix": 46.14285714285714
+  },
+  "step1_wicksell_t0_pct": {
+    "Alumina-Dense": 5.168015381328158,
+    "Zirconia-Core": 25.485227983404958,
+    "Silicon-Nitride": 10.077815927777895,
+    "Mullite-Fiber": 0.9555778407969723,
+    "Spinel-Matrix": 8.654475334887124
+  },
+  "step1_stats": {
+    "Alumina-Dense": {
+      "n": 14000,
+      "mean_2d": 35.17173996860714,
+      "sd_2d": 39.08668398153232,
+      "cv_2d": 1.1113093641775895
     },
-    "2027-Q2": {
-      "gls_normal_deconv": 11.67,
-      "joint_2d_gaussian_mle": 11.67,
-      "huber15_fwd_deconv": 11.85,
-      "huber20_fwd_deconv": 11.73,
-      "equal_weight_corr_deconv": 11.64,
-      "quad_wall_fwd_deconv": 11.67,
-      "cubic_wall_fwd_deconv": 11.72,
-      "bench_year_fe_deconv": 11.66,
-      "median_wall_strat_deconv": 11.68,
-      "tertile_wall_strat_deconv": 11.67,
-      "gmm2_em_deconv": 11.91,
-      "gmm3_em_deconv": 11.95,
-      "skewnorm_conv_deconv": 11.7
+    "Zirconia-Core": {
+      "n": 14000,
+      "mean_2d": 46.43361425253571,
+      "sd_2d": 12.102033518124497,
+      "cv_2d": 0.26063087513080274
     },
-    "2027-Q3": {
-      "gls_normal_deconv": 18.89,
-      "joint_2d_gaussian_mle": 18.88,
-      "huber15_fwd_deconv": 19.14,
-      "huber20_fwd_deconv": 18.97,
-      "equal_weight_corr_deconv": 18.86,
-      "quad_wall_fwd_deconv": 18.86,
-      "cubic_wall_fwd_deconv": 18.87,
-      "bench_year_fe_deconv": 18.87,
-      "median_wall_strat_deconv": 18.89,
-      "tertile_wall_strat_deconv": 18.89,
-      "gmm2_em_deconv": 19.36,
-      "gmm3_em_deconv": 19.76,
-      "skewnorm_conv_deconv": 18.91
+    "Silicon-Nitride": {
+      "n": 14000,
+      "mean_2d": 43.70923551275,
+      "sd_2d": 11.762887279773112,
+      "cv_2d": 0.2691167471080997
     },
-    "2027-Q4": {
-      "gls_normal_deconv": 83.1,
-      "joint_2d_gaussian_mle": 83.11,
-      "huber15_fwd_deconv": 83.34,
-      "huber20_fwd_deconv": 83.18,
-      "equal_weight_corr_deconv": 83.11,
-      "quad_wall_fwd_deconv": 83.1,
-      "cubic_wall_fwd_deconv": 83.02,
-      "bench_year_fe_deconv": 83.12,
-      "median_wall_strat_deconv": 83.14,
-      "tertile_wall_strat_deconv": 83.19,
-      "gmm2_em_deconv": 82.69,
-      "gmm3_em_deconv": 82.45,
-      "skewnorm_conv_deconv": 83.05
+    "Mullite-Fiber": {
+      "n": 14000,
+      "mean_2d": 15.503248870857144,
+      "sd_2d": 17.596639101599756,
+      "cv_2d": 1.1350291315182166
+    },
+    "Spinel-Matrix": {
+      "n": 14000,
+      "mean_2d": 43.74737284364285,
+      "sd_2d": 11.6348485934316,
+      "cv_2d": 0.2659553668517564
     }
   },
-  "step1_routes_pct": {
-    "direct": {
-      "2027-Q1": 22.32,
-      "2027-Q2": 26.58,
-      "2027-Q3": 33.28,
-      "2027-Q4": 69.6
-    },
-    "rigorous": {
-      "2027-Q1": 24.07,
-      "2027-Q2": 26.74,
-      "2027-Q3": 31.54,
-      "2027-Q4": 57.76
-    },
-    "disc_ols_int": {
-      "2027-Q1": 24.27,
-      "2027-Q2": 26.97,
-      "2027-Q3": 31.72,
-      "2027-Q4": 57.58
-    },
-    "disc_logit": {
-      "2027-Q1": 24.1,
-      "2027-Q2": 26.79,
-      "2027-Q3": 31.57,
-      "2027-Q4": 57.74
-    },
-    "disc_ols_emp": {
-      "2027-Q1": 15.72,
-      "2027-Q2": 19.07,
-      "2027-Q3": 24.71,
-      "2027-Q4": 60.64
-    },
-    "inv_emp": {
-      "2027-Q1": 21.23,
-      "2027-Q2": 25.58,
-      "2027-Q3": 32.31,
-      "2027-Q4": 68.51
-    },
-    "cov_ipw": {
-      "2027-Q1": 24.1,
-      "2027-Q2": 26.76,
-      "2027-Q3": 31.44,
-      "2027-Q4": 57.52
-    }
+  "step2_p_early_dec": {
+    "Alumina-Dense": 0.0610564760438389,
+    "Zirconia-Core": 0.05414476698110271,
+    "Silicon-Nitride": 0.04637815900295328,
+    "Mullite-Fiber": 0.38975173699848364,
+    "Spinel-Matrix": 0.05135174421033917
   },
-  "step1_params": {
-    "alpha": [
-      -13.025009571971939,
-      14.464590098585257
-    ],
-    "beta": [
-      0.9382168206872208,
-      1.054444926816371
-    ],
-    "gamma_w": [
-      0.8426664278878264,
-      -0.849065071473584
-    ],
-    "sigma": [
-      [
-        158.80185773303282,
-        57.28612682932
-      ],
-      [
-        57.28612682932,
-        187.14422531461844
-      ]
-    ],
-    "v_eff": 115.97670054791678,
-    "sd_eff": 10.769247910040736,
-    "bench_r2": 0.6764595355803005,
-    "bench_rmse_ols": 8.853189287462211,
-    "bench_rmse_inv": 10.764173262192784,
-    "mu_est": {
-      "2027-Q1": 57.92871177220574,
-      "2027-Q2": 59.35335294399812,
-      "2027-Q3": 61.95094367769255,
-      "2027-Q4": 74.12006709769511
-    },
-    "sd_est": {
-      "2027-Q1": 6.751287617891371,
-      "2027-Q2": 7.257376512209209,
-      "2027-Q3": 6.857245217282673,
-      "2027-Q4": 6.386675765270059
-    },
-    "obs_t_sd": {
-      "2027-Q1": 12.71049114107752,
-      "2027-Q2": 12.98638573229221,
-      "2027-Q3": 12.767087080374399,
-      "2027-Q4": 12.520636081230245
-    },
-    "bench_y_min": 16.0,
-    "bench_y_max": 108.0
+  "step2_p_early_pct": {
+    "Alumina-Dense": 6.10564760438389,
+    "Zirconia-Core": 5.4144766981102705,
+    "Silicon-Nitride": 4.637815900295328,
+    "Mullite-Fiber": 38.97517369984836,
+    "Spinel-Matrix": 5.135174421033916
   },
-  "step1_closure_by_q": {
-    "2027-Q1": {
-      "obs_z1_adj": 41.40217511465301,
-      "obs_z2_adj": 75.46872761898656,
-      "pred_z1_gold": 41.3246822134533,
-      "pred_z2_gold": 75.54722634379539,
-      "pred_z1_ols": 42.69067572620084,
-      "pred_z2_ols": 77.08244176289827,
-      "obs_t_sd": 12.71049114107752,
-      "pred_t_sd_inv": 16.65933028651893
-    },
-    "2027-Q2": {
-      "obs_z1_adj": 42.632009270220784,
-      "obs_z2_adj": 77.0791074934275,
-      "pred_z1_gold": 42.66130452427247,
-      "pred_z2_gold": 77.04943199992559,
-      "pred_z1_ols": 43.59491902867897,
-      "pred_z2_ols": 78.09870446665938,
-      "obs_t_sd": 12.98638573229221,
-      "pred_t_sd_inv": 16.870771023749906
-    },
-    "2027-Q3": {
-      "obs_z1_adj": 45.12939874513025,
-      "obs_z2_adj": 79.75705522156925,
-      "pred_z1_gold": 45.09840784388585,
-      "pred_z2_gold": 79.7884483710149,
-      "pred_z1_ols": 45.24366489195029,
-      "pred_z2_ols": 79.95170014186216,
-      "obs_t_sd": 12.767087080374399,
-      "pred_t_sd_inv": 16.702551094541807
-    },
-    "2027-Q4": {
-      "obs_z1_adj": 56.16535619396097,
-      "obs_z2_adj": 92.97499386240375,
-      "pred_z1_gold": 56.51568412955105,
-      "pred_z2_gold": 92.62011882503889,
-      "pred_z1_ols": 52.966776473333965,
-      "pred_z2_ols": 88.63156565553072,
-      "obs_t_sd": 12.520636081230245,
-      "pred_t_sd_inv": 16.514933497490127
-    }
-  },
-  "step2_golden": {
-    "2027-Q1": 1.124,
-    "2027-Q2": 1.047,
-    "2027-Q3": 0.535,
-    "2027-Q4": 0.327
-  },
-  "step2_golden_raw": {
-    "2027-Q1": 1.1236932354050937,
-    "2027-Q2": 1.047449455759168,
-    "2027-Q3": 0.5352475261017613,
-    "2027-Q4": 0.3273140556164082
-  },
-  "step2_bands": {
-    "2027-Q1": [
-      1.089,
-      1.158
+  "step2_bands_pct": {
+    "Alumina-Dense": [
+      5.842080229989069,
+      6.288817032515408
     ],
-    "2027-Q2": [
-      1.016,
-      1.079
+    "Zirconia-Core": [
+      1.4243875482006,
+      6.4562452426902315
     ],
-    "2027-Q3": [
-      0.519,
-      0.552
+    "Silicon-Nitride": [
+      3.908979053556258,
+      4.793611318677396
     ],
-    "2027-Q4": [
-      0.317,
-      0.34
+    "Mullite-Fiber": [
+      37.80591848885291,
+      40.144428910843814
+    ],
+    "Spinel-Matrix": [
+      4.875569611362251,
+      5.491318630704141
     ]
   },
-  "step2_variants": {
-    "2027-Q1": {
-      "gamma_weibull_frailty_gl28": 1.124,
-      "eb_posterior_gamma_weibull": 1.124,
-      "gamma_weibull_frailty_q800": 1.124,
-      "gamma_weibull_frailty_gl16": 1.124,
-      "gamma_weibull_frailty_gl44": 1.124,
-      "unadj_gamma_weibull_frailty": 1.136,
-      "heckman_singer_4pt": 1.115,
-      "heckman_singer_5pt": 1.117,
-      "heckman_singer_6pt": 1.119,
-      "heckman_singer_7pt": 1.129,
-      "heckman_singer_5pt_unadj": 1.122,
-      "gamma_weibull_2022_2025": 1.122,
-      "load_strat_gamma_weibull": 1.129,
-      "quad_load_gamma_weibull": 1.124
+  "step2_exp_pct": {
+    "Alumina-Dense": 8.997101210455572,
+    "Zirconia-Core": 37.06236583862261,
+    "Silicon-Nitride": 8.308542457413559,
+    "Mullite-Fiber": 13.039015405000399,
+    "Spinel-Matrix": 8.944103593657026
+  },
+  "step2_4u_pct": {
+    "Alumina-Dense": 8.212454212454212,
+    "Zirconia-Core": 30.78388278388278,
+    "Silicon-Nitride": 7.018315018315019,
+    "Mullite-Fiber": 28.410256410256412,
+    "Spinel-Matrix": 7.824175824175825
+  },
+  "step2_freshmin_pct": {
+    "Alumina-Dense": 8.351912005529838,
+    "Zirconia-Core": 37.558782510920295,
+    "Silicon-Nitride": 7.433160319583809,
+    "Mullite-Fiber": 18.528128417124968,
+    "Spinel-Matrix": 8.221333477682125
+  },
+  "step2_stats": {
+    "Alumina-Dense": {
+      "n_gaps": 13650,
+      "mean_u": 1060.6835611554895,
+      "mu_indiv": 4242.734244621958,
+      "cv_u": 0.9421390117164867,
+      "k_hat": 1.1470400965455476,
+      "lam_hat": 4454.5737559162735,
+      "fano": 0.7397989355410998,
+      "cv2_model": 0.7638486943907725
     },
-    "2027-Q2": {
-      "gamma_weibull_frailty_gl28": 1.047,
-      "eb_posterior_gamma_weibull": 1.047,
-      "gamma_weibull_frailty_q800": 1.048,
-      "gamma_weibull_frailty_gl16": 1.047,
-      "gamma_weibull_frailty_gl44": 1.047,
-      "unadj_gamma_weibull_frailty": 1.064,
-      "heckman_singer_4pt": 1.039,
-      "heckman_singer_5pt": 1.04,
-      "heckman_singer_6pt": 1.042,
-      "heckman_singer_7pt": 1.052,
-      "heckman_singer_5pt_unadj": 1.046,
-      "gamma_weibull_2022_2025": 1.046,
-      "load_strat_gamma_weibull": 1.055,
-      "quad_load_gamma_weibull": 1.048
+    "Zirconia-Core": {
+      "n_gaps": 13650,
+      "mean_u": 215.9706476196557,
+      "mu_indiv": 863.8825904786228,
+      "cv_u": 0.7840541971415809,
+      "k_hat": 3.290274187433413,
+      "lam_hat": 962.2954587462667,
+      "fano": 0.15800925073064845,
+      "cv2_model": 0.11191642472924523
     },
-    "2027-Q3": {
-      "gamma_weibull_frailty_gl28": 0.535,
-      "eb_posterior_gamma_weibull": 0.535,
-      "gamma_weibull_frailty_q800": 0.535,
-      "gamma_weibull_frailty_gl16": 0.535,
-      "gamma_weibull_frailty_gl44": 0.535,
-      "unadj_gamma_weibull_frailty": 0.546,
-      "heckman_singer_4pt": 0.54,
-      "heckman_singer_5pt": 0.532,
-      "heckman_singer_6pt": 0.529,
-      "heckman_singer_7pt": 0.544,
-      "heckman_singer_5pt_unadj": 0.544,
-      "gamma_weibull_2022_2025": 0.534,
-      "load_strat_gamma_weibull": 0.541,
-      "quad_load_gamma_weibull": 0.535
+    "Silicon-Nitride": {
+      "n_gaps": 13650,
+      "mean_u": 1152.8577871239902,
+      "mu_indiv": 4611.431148495961,
+      "cv_u": 0.9271607256911136,
+      "k_hat": 1.2145333965694034,
+      "lam_hat": 4917.102194265108,
+      "fano": 0.7346337872653662,
+      "cv2_model": 0.6844887594920257
     },
-    "2027-Q4": {
-      "gamma_weibull_frailty_gl28": 0.327,
-      "eb_posterior_gamma_weibull": 0.327,
-      "gamma_weibull_frailty_q800": 0.327,
-      "gamma_weibull_frailty_gl16": 0.327,
-      "gamma_weibull_frailty_gl44": 0.327,
-      "unadj_gamma_weibull_frailty": 0.331,
-      "heckman_singer_4pt": 0.339,
-      "heckman_singer_5pt": 0.328,
-      "heckman_singer_6pt": 0.325,
-      "heckman_singer_7pt": 0.337,
-      "heckman_singer_5pt_unadj": 0.339,
-      "gamma_weibull_2022_2025": 0.326,
-      "load_strat_gamma_weibull": 0.329,
-      "quad_load_gamma_weibull": 0.327
+    "Mullite-Fiber": {
+      "n_gaps": 13650,
+      "mean_u": 715.7651966032406,
+      "mu_indiv": 2863.0607864129624,
+      "cv_u": 1.5219267247950277,
+      "k_hat": 0.5218606336197692,
+      "lam_hat": 1545.7276565831605,
+      "fano": 2.3501690069908245,
+      "cv2_model": 4.44316001787295
+    },
+    "Spinel-Matrix": {
+      "n_gaps": 13650,
+      "mean_u": 1067.2743377284444,
+      "mu_indiv": 4269.0973509137775,
+      "cv_u": 0.9225643939519699,
+      "k_hat": 1.2104918644023124,
+      "lam_hat": 4548.503888544803,
+      "fano": 0.8383773152904569,
+      "cv2_model": 0.6888552708441291
     }
   },
-  "step2_routes": {
-    "direct": {
-      "2027-Q1": 1.103,
-      "2027-Q2": 1.103,
-      "2027-Q3": 1.103,
-      "2027-Q4": 1.103
-    },
-    "pool_burr": {
-      "2027-Q1": 1.171,
-      "2027-Q2": 1.175,
-      "2027-Q3": 0.803,
-      "2027-Q4": 0.534
-    },
-    "first_burr": {
-      "2027-Q1": 0.737,
-      "2027-Q2": 0.745,
-      "2027-Q3": 0.464,
-      "2027-Q4": 0.294
-    },
-    "hom_weib": {
-      "2027-Q1": 1.093,
-      "2027-Q2": 1.044,
-      "2027-Q3": 0.852,
-      "2027-Q4": 0.776
-    }
+  "step3_nu_seam": {
+    "Alumina-Dense": 0.7767241931538095,
+    "Zirconia-Core": 0.7592289878051851,
+    "Silicon-Nitride": 1.3927306510105406,
+    "Mullite-Fiber": 0.6395685133379007,
+    "Spinel-Matrix": 6.82911359809818
   },
-  "step2_params": {
-    "k_g": 2.5402108732890425,
-    "lam_g": 279.5470288881681,
-    "theta_g": 2.1286850743204226,
-    "bx_g": 0.5345795987511583,
-    "nll_g": 86840.83265252692,
-    "k_pb": 2.6059971563341318,
-    "lam_pb": 218.59497276123224,
-    "theta_pb": 1.4153049728110145,
-    "bx_pb": 0.5637601919926798,
-    "nll_pb": 90783.79829138503,
-    "k_b1": 2.6364589627732427,
-    "lam_b1": 274.4551856419001,
-    "theta_b1": 2.250421776039471,
-    "bx_b1": 0.5225946878641667,
-    "nll_b1": 16581.60056326833,
-    "k_hw": 1.2548372124787848,
-    "lam_hw": 356.69268747940754,
-    "bx_hw": 0.26441740758635324,
-    "nll_hw": 92832.54541566108,
-    "nll_hs5": 86951.43766824738,
-    "emp_rtf": 1.10336,
-    "n_pair_skids": 2071,
-    "rho_obs": 0.5203216372950146,
-    "rho_gold": 0.5462754739520783,
-    "rho_nf": 0.014439329833470814,
-    "check_seed": 99901
-  },
-  "step3_golden_pct": {
-    "2027-Q1": 5.24,
-    "2027-Q2": 5.73,
-    "2027-Q3": 6.13,
-    "2027-Q4": 5.07
-  },
-  "step3_golden_raw": {
-    "2027-Q1": 0.05240827958807781,
-    "2027-Q2": 0.05725385409085604,
-    "2027-Q3": 0.06130421202085323,
-    "2027-Q4": 0.050668544281645356
-  },
-  "step3_bands_pct": {
-    "2027-Q1": [
-      4.63,
-      5.4
+  "step3_bands": {
+    "Alumina-Dense": [
+      0.7425571808855929,
+      0.8764056252042087
     ],
-    "2027-Q2": [
-      5.41,
-      5.9
+    "Zirconia-Core": [
+      0.7283623145680621,
+      0.8174615865092644
     ],
-    "2027-Q3": [
-      5.78,
-      6.32
+    "Silicon-Nitride": [
+      1.254186128575078,
+      2.030080253751192
     ],
-    "2027-Q4": [
-      4.82,
-      5.22
+    "Mullite-Fiber": [
+      0.6007088588341493,
+      0.675204506351113
+    ],
+    "Spinel-Matrix": [
+      6.624240190155235,
+      7.033987006041126
     ]
   },
-  "step3_variants_pct": {
-    "2027-Q1": {
-      "shifted_gamma_conv_mle": 5.24,
-      "shifted_weibull_conv_mle": 5.2,
-      "shifted_lognorm_conv_mle": 4.96,
-      "shifted_invgauss_conv_mle": 5.1,
-      "cumulant_mom_gamma": 5.24,
-      "richardson_lucy_npmle": 4.64,
-      "quad_temp_gamma_mle": 5.24,
-      "quad_temp_weibull_mle": 5.17,
-      "cubic_temp_gamma_mle": 5.23,
-      "cubic_temp_weibull_mle": 5.3,
-      "spline_temp_gamma_mle": 5.23,
-      "fine_grid_gamma_mle": 5.24,
-      "coarse_grid_gamma_mle": 5.23
+  "step3_raw": {
+    "Alumina-Dense": 0.9999256164528196,
+    "Zirconia-Core": 0.922743248905697,
+    "Silicon-Nitride": 4.689737740797912,
+    "Mullite-Fiber": 0.7545327812119035,
+    "Spinel-Matrix": 5.751766813032546
+  },
+  "step3_clump_gam": {
+    "Alumina-Dense": 1.0810899676795447,
+    "Zirconia-Core": 0.997972819060207,
+    "Silicon-Nitride": 5.513480002693733,
+    "Mullite-Fiber": 0.8047002927133715,
+    "Spinel-Matrix": 5.853197022698042
+  },
+  "step3_exp_mean": {
+    "Alumina-Dense": 1.32840754454544,
+    "Zirconia-Core": 1.2581730287025843,
+    "Silicon-Nitride": 6.172865512824628,
+    "Mullite-Fiber": 1.045470386575558,
+    "Spinel-Matrix": 8.019144564132915
+  },
+  "step3_resc": {
+    "Alumina-Dense": 0.8162442794066157,
+    "Zirconia-Core": 0.7726946379471379,
+    "Silicon-Nitride": 4.379516898182637,
+    "Mullite-Fiber": 0.6066952644556146,
+    "Spinel-Matrix": 8.164773330372494
+  },
+  "step3_stats": {
+    "Alumina-Dense": {
+      "n_zones": 11622,
+      "n_clumps": 11552,
+      "n_gaps": 11402,
+      "lam_per_m": 5.315250234332145,
+      "sx_pct": 14.613125608589602,
+      "ex_mm": 32.45350202867355,
+      "mean_clump_mm": 36.082382617728534,
+      "pcov_pct": 15.844043560606059
     },
-    "2027-Q2": {
-      "shifted_gamma_conv_mle": 5.73,
-      "shifted_weibull_conv_mle": 5.81,
-      "shifted_lognorm_conv_mle": 5.5,
-      "shifted_invgauss_conv_mle": 5.61,
-      "cumulant_mom_gamma": 5.67,
-      "richardson_lucy_npmle": 5.42,
-      "quad_temp_gamma_mle": 5.73,
-      "quad_temp_weibull_mle": 5.81,
-      "cubic_temp_gamma_mle": 5.73,
-      "cubic_temp_weibull_mle": 5.81,
-      "spline_temp_gamma_mle": 5.73,
-      "fine_grid_gamma_mle": 5.74,
-      "coarse_grid_gamma_mle": 5.72
+    "Zirconia-Core": {
+      "n_zones": 11191,
+      "n_clumps": 11124,
+      "n_gaps": 10971,
+      "lam_per_m": 5.047243189972967,
+      "sx_pct": 15.042449100005651,
+      "ex_mm": 32.3931754117899,
+      "mean_clump_mm": 35.685432829917296,
+      "pcov_pct": 15.083030303030299
     },
-    "2027-Q3": {
-      "shifted_gamma_conv_mle": 6.13,
-      "shifted_weibull_conv_mle": 6.2,
-      "shifted_lognorm_conv_mle": 5.84,
-      "shifted_invgauss_conv_mle": 5.97,
-      "cumulant_mom_gamma": 5.79,
-      "richardson_lucy_npmle": 5.79,
-      "quad_temp_gamma_mle": 6.14,
-      "quad_temp_weibull_mle": 6.18,
-      "cubic_temp_gamma_mle": 6.14,
-      "cubic_temp_weibull_mle": 6.18,
-      "spline_temp_gamma_mle": 6.14,
-      "fine_grid_gamma_mle": 6.09,
-      "coarse_grid_gamma_mle": 6.13
+    "Silicon-Nitride": {
+      "n_zones": 32236,
+      "n_clumps": 31989,
+      "n_gaps": 32016,
+      "lam_per_m": 28.114863747935857,
+      "sx_pct": 4.953716523391625,
+      "ex_mm": 29.680729563007866,
+      "mean_clump_mm": 46.460677132764374,
+      "pcov_pct": 56.58953598484848
     },
-    "2027-Q4": {
-      "shifted_gamma_conv_mle": 5.07,
-      "shifted_weibull_conv_mle": 5.13,
-      "shifted_lognorm_conv_mle": 4.83,
-      "shifted_invgauss_conv_mle": 4.95,
-      "cumulant_mom_gamma": 5.17,
-      "richardson_lucy_npmle": 5.1,
-      "quad_temp_gamma_mle": 5.07,
-      "quad_temp_weibull_mle": 5.13,
-      "cubic_temp_gamma_mle": 5.07,
-      "cubic_temp_weibull_mle": 5.13,
-      "spline_temp_gamma_mle": 5.07,
-      "fine_grid_gamma_mle": 5.07,
-      "coarse_grid_gamma_mle": 5.06
+    "Mullite-Fiber": {
+      "n_zones": 9591,
+      "n_clumps": 9539,
+      "n_gaps": 9371,
+      "lam_per_m": 4.249094073158669,
+      "sx_pct": 15.051879349483585,
+      "ex_mm": 32.091536217732234,
+      "mean_clump_mm": 35.16675398888772,
+      "pcov_pct": 12.747149621212117
+    },
+    "Spinel-Matrix": {
+      "n_zones": 39300,
+      "n_clumps": 38999,
+      "n_gaps": 39080,
+      "lam_per_m": 51.82584555846304,
+      "sx_pct": 13.177042312593784,
+      "ex_mm": 24.115016145420455,
+      "mean_clump_mm": 47.94096824021129,
+      "pcov_pct": 71.34324810606061
     }
   },
-  "step3_routes_pct": {
-    "direct": {
-      "2027-Q1": 8.5,
-      "2027-Q2": 9.42,
-      "2027-Q3": 9.98,
-      "2027-Q4": 8.09
+  "composite": {
+    "Alumina-Dense": {
+      "pore_surv_pct": 87.93012430126701,
+      "bush_surv_pct": 93.89435239561611,
+      "seam_surv_pct": 92.8867851549382,
+      "r_sys_dec": 0.7668864953459212,
+      "r_sys_pct": 76.68864953459213,
+      "margin_pp": 6.688649534592129,
+      "fam_lo_pct": 76.12701864671962,
+      "fam_hi_pct": 76.85989265135248,
+      "spread_pp": 0.7328740046328663
     },
-    "mean_sub": {
-      "2027-Q1": 8.5,
-      "2027-Q2": 9.42,
-      "2027-Q3": 9.98,
-      "2027-Q4": 8.09
+    "Zirconia-Core": {
+      "pore_surv_pct": 86.95469352815299,
+      "bush_surv_pct": 94.58552330188972,
+      "seam_surv_pct": 93.04129549204225,
+      "r_sys_dec": 0.7652325739381556,
+      "r_sys_pct": 76.52325739381556,
+      "margin_pp": 6.5232573938155625,
+      "fam_lo_pct": 74.26911089518777,
+      "fam_hi_pct": 79.07289628537212,
+      "spread_pp": 4.803785390184368
     },
-    "gauss_mom": {
-      "2027-Q1": 2.6,
-      "2027-Q2": 3.35,
-      "2027-Q3": 3.19,
-      "2027-Q4": 2.51
+    "Silicon-Nitride": {
+      "pore_surv_pct": 95.26380512531287,
+      "bush_surv_pct": 95.36218409970468,
+      "seam_surv_pct": 87.60698867385881,
+      "r_sys_dec": 0.7958713412207029,
+      "r_sys_pct": 79.5871341220703,
+      "margin_pp": 9.587134122070296,
+      "fam_lo_pct": 75.83722189990516,
+      "fam_hi_pct": 80.07235593044103,
+      "spread_pp": 4.235134030535881
     },
-    "gauss_mle": {
-      "2027-Q1": 4.37,
-      "2027-Q2": 4.93,
-      "2027-Q3": 5.51,
-      "2027-Q4": 4.06
+    "Mullite-Fiber": {
+      "pore_surv_pct": 97.684749765406,
+      "bush_surv_pct": 61.02482630015164,
+      "seam_surv_pct": 94.10499972506881,
+      "r_sys_dec": 0.5609782431652972,
+      "r_sys_pct": 56.097824316529724,
+      "margin_pp": -13.902175683470276,
+      "fam_lo_pct": 55.72840034718061,
+      "fam_hi_pct": 56.23892778317517,
+      "spread_pp": 0.5105274359945677
+    },
+    "Spinel-Matrix": {
+      "pore_surv_pct": 95.86711950938903,
+      "bush_surv_pct": 94.86482557896608,
+      "seam_surv_pct": 52.26904877012994,
+      "r_sys_dec": 0.47535655555536654,
+      "r_sys_pct": 47.53565555553666,
+      "margin_pp": -22.46434444446334,
+      "fam_lo_pct": 45.75354989714941,
+      "fam_hi_pct": 48.09407669956087,
+      "spread_pp": 2.340526802411458
     }
   },
-  "step3_diag": {
-    "2027-Q1": {
-      "t_idle_mean": 8.489584200593152,
-      "b0_idle": 18.06170531140469,
-      "b1_temp": 2.0910755977807844,
-      "mu_s": 14.176681235009557,
-      "sd_s": 6.601818125912609,
-      "loc_g": 6.954141354904035,
-      "a_g": 1.2047911471326351,
-      "sc_g": 6.016127355116485,
-      "skew_B_raw": -0.31678528785425636,
-      "skew_W_raw": 0.08310615341280837,
-      "skew_B_res": -1.3915194612769883,
-      "skew_W_res": -0.13783239705872746,
-      "skw_pred_gam": -0.160322128588744,
-      "skw_pred_gauss": -0.5112921184737905,
-      "nll_gam": 36845.055212768755,
-      "nll_gauss": 37240.669928320065,
-      "dnll": 395.6147155513099
+  "ref1": {
+    "n_t15": 12000,
+    "n_t60": 12000,
+    "bach_t15": 27.344214279747792,
+    "bach_t60": 27.582324492146775,
+    "raw_t15": 14.366666666666667,
+    "raw_t60": 19.633333333333333,
+    "astm_t15": 54.15,
+    "astm_t60": 65.825,
+    "wick_t15": 37.25333054892277,
+    "wick_t60": 50.111779599092486,
+    "gap_bach": 0.23811021239898422,
+    "gap_raw": 5.266666666666667,
+    "gap_astm": 11.675000000000002,
+    "gap_wick": 12.858449050169718
+  },
+  "ref1_dec": {
+    "n_t15": 12000,
+    "n_t60": 12000,
+    "bach_t15": 0.2734421427974779,
+    "bach_t60": 0.27582324492146776,
+    "raw_t15": 0.14366666666666666,
+    "raw_t60": 0.19633333333333333,
+    "astm_t15": 0.5415,
+    "astm_t60": 0.65825,
+    "wick_t15": 0.3725333054892277,
+    "wick_t60": 0.5011177959909249,
+    "gap_bach": 0.0023811021239898422,
+    "gap_raw": 0.05266666666666667,
+    "gap_astm": 0.11675000000000002,
+    "gap_wick": 0.12858449050169718
+  },
+  "ref2": {
+    "n_gaps_m2": 9750,
+    "n_gaps_m6": 9750,
+    "cs_wb_m2": 3.658859835007666,
+    "cs_wb_m6": 3.353168123969963,
+    "cs_np_m2": 3.592459992527186,
+    "cs_np_m6": 1.8261047544456788,
+    "exp_m2": 35.505239329724425,
+    "exp_m6": 35.424282070789396,
+    "scale_m2": 22.06153846153846,
+    "scale_m6": 31.876923076923074,
+    "fmin_m2": 26.11859815581773,
+    "fmin_m6": 37.737872948545494,
+    "fano_m2": 0.11682294889491804,
+    "fano_m6": 0.10458656364384229,
+    "k_m2": 3.5293587924219443,
+    "k_m6": 3.617712590095393,
+    "gap_cs": 0.3056917110377033,
+    "gap_scale": 9.815384615384614,
+    "gap_fmin": 11.619274792727763
+  },
+  "ref2_dec": {
+    "n_gaps_m2": 9750,
+    "n_gaps_m6": 9750,
+    "cs_wb_m2": 0.03658859835007666,
+    "cs_wb_m6": 0.03353168123969963,
+    "cs_np_m2": 0.03592459992527186,
+    "cs_np_m6": 0.018261047544456788,
+    "exp_m2": 0.35505239329724425,
+    "exp_m6": 0.3542428207078939,
+    "scale_m2": 0.2206153846153846,
+    "scale_m6": 0.31876923076923075,
+    "fmin_m2": 0.2611859815581773,
+    "fmin_m6": 0.3773787294854549,
+    "fano_m2": 0.11682294889491804,
+    "fano_m6": 0.10458656364384229,
+    "k_m2": 3.5293587924219443,
+    "k_m6": 3.617712590095393,
+    "gap_cs": 0.003056917110377033,
+    "gap_scale": 0.09815384615384615,
+    "gap_fmin": 0.11619274792727763
+  },
+  "ref3": {
+    "n_zones_lo": 13338,
+    "n_zones_hi": 23377,
+    "lam_lo_per_m": 9.17940684051092,
+    "lam_hi_per_m": 27.961970805343345,
+    "pcov_lo": 23.818424479166666,
+    "pcov_hi": 56.52721354166667,
+    "hall_sx_lo": 7.024087794707161,
+    "hall_sx_hi": 7.420096313538549,
+    "raw_clump_lo": 18.227752639517345,
+    "raw_clump_hi": 39.29202776699866,
+    "resc_sx_lo": 10.701357466063348,
+    "resc_sx_hi": 15.86254473332471,
+    "gap_hall": 0.39600851883138805,
+    "gap_raw": 21.064275127481316,
+    "gap_resc": 5.161187267261362
+  },
+  "ref3_dec": {
+    "n_zones_lo": 13338,
+    "n_zones_hi": 23377,
+    "lam_lo_per_m": 9.17940684051092,
+    "lam_hi_per_m": 27.961970805343345,
+    "pcov_lo": 0.23818424479166667,
+    "pcov_hi": 0.5652721354166667,
+    "hall_sx_lo": 0.07024087794707161,
+    "hall_sx_hi": 0.07420096313538549,
+    "raw_clump_lo": 0.18227752639517344,
+    "raw_clump_hi": 0.3929202776699866,
+    "resc_sx_lo": 0.10701357466063348,
+    "resc_sx_hi": 0.1586254473332471,
+    "gap_hall": 0.0039600851883138805,
+    "gap_raw": 0.21064275127481316,
+    "gap_resc": 0.05161187267261362
+  },
+  "combined_ref_gap": {
+    "golden": 0.009398104422680756,
+    "raw_direct": 0.361463264095326,
+    "rigorous_one_fact": 0.29638911110158844,
+    "rigorous_textbook": 0.2845546205998913,
+    "astm_freshmin_raw": 0.4435854992020908
+  },
+  "combined_ref_gap_pp": {
+    "golden": 0.9398104422680755,
+    "raw_direct": 36.1463264095326,
+    "rigorous_one_fact": 29.638911110158844,
+    "rigorous_textbook": 28.455462059989127,
+    "astm_freshmin_raw": 44.35854992020908
+  },
+  "valid_routes_pct": [
+    {
+      "name": "Route 1 (Golden: Bach EM 2.0um + Cox-Smith renewal Weibull MLE + Hall RSS-best)",
+      "r_sys_pct": {
+        "Alumina-Dense": 76.68864953459213,
+        "Zirconia-Core": 76.52325739381556,
+        "Silicon-Nitride": 79.5871341220703,
+        "Mullite-Fiber": 56.097824316529724,
+        "Spinel-Matrix": 47.53565555553666
+      }
     },
-    "2027-Q2": {
-      "t_idle_mean": 14.460114265129683,
-      "b0_idle": 21.361084621430447,
-      "b1_temp": 1.9778968938844053,
-      "mu_s": 14.356492770551082,
-      "sd_s": 6.901000484768326,
-      "loc_g": 5.36473429730953,
-      "a_g": 1.6931784747574787,
-      "sc_g": 5.302081704370266,
-      "skew_B_raw": -0.26937257403407405,
-      "skew_W_raw": 0.12362628114815467,
-      "skew_B_res": -1.3058438447838359,
-      "skew_W_res": -0.1233762401826184,
-      "skw_pred_gam": -0.09020857216274898,
-      "skw_pred_gauss": -0.4509574849106925,
-      "nll_gam": 38529.459381704,
-      "nll_gauss": 38837.37407217649,
-      "dnll": 307.9146904724912
+    {
+      "name": "Route 2 (Nonparametric: Bach Tikhonov NNLS + Cox-Smith renewal S_U/G^(3/4) + Hall local-linear H'(45))",
+      "r_sys_pct": {
+        "Alumina-Dense": 76.57013355814242,
+        "Zirconia-Core": 77.01036064351739,
+        "Silicon-Nitride": 78.32033486752913,
+        "Mullite-Fiber": 55.92770316919453,
+        "Spinel-Matrix": 47.72319059401029
+      }
     },
-    "2027-Q3": {
-      "t_idle_mean": 20.46666243313674,
-      "b0_idle": 23.88278151145247,
-      "b1_temp": 2.0915117558290217,
-      "mu_s": 14.815259733598976,
-      "sd_s": 6.575286522314507,
-      "loc_g": 7.246157549759312,
-      "a_g": 1.203591016410679,
-      "sc_g": 6.241616317613918,
-      "skew_B_raw": -0.3630300587749562,
-      "skew_W_raw": 0.15721990707676015,
-      "skew_B_res": -1.3885148880970861,
-      "skew_W_res": -0.0722801109801402,
-      "skw_pred_gam": -0.11207427737657501,
-      "skw_pred_gauss": -0.49446108771628106,
-      "nll_gam": 36460.59413582096,
-      "nll_gauss": 36820.02317677222,
-      "dnll": 359.4290409512614
+    {
+      "name": "Route 3 (Monotone/Parametric: Bach BIC Weibull/Mix + Cox-Smith renewal PAVA + Hall PAVA)",
+      "r_sys_pct": {
+        "Alumina-Dense": 76.69239789145674,
+        "Zirconia-Core": 77.26707996312875,
+        "Silicon-Nitride": 79.29904582337647,
+        "Mullite-Fiber": 55.9577615641366,
+        "Spinel-Matrix": 47.785327691808845
+      }
     },
-    "2027-Q4": {
-      "t_idle_mean": 12.53580741229227,
-      "b0_idle": 19.54960564494857,
-      "b1_temp": 1.9751862897761165,
-      "mu_s": 13.682373437434642,
-      "sd_s": 6.8017195980092895,
-      "loc_g": 5.878224245402338,
-      "a_g": 1.329144811606752,
-      "sc_g": 5.8796440154152725,
-      "skew_B_raw": -0.42504653074476334,
-      "skew_W_raw": 0.20317725554669797,
-      "skew_B_res": -1.4382755293452236,
-      "skew_W_res": -0.07069944436902789,
-      "skw_pred_gam": -0.11761230476811438,
-      "skw_pred_gauss": -0.49260576643082293,
-      "nll_gam": 37934.137563592056,
-      "nll_gauss": 38322.75919950545,
-      "dnll": 388.62163591339777
+    {
+      "name": "Route 4 (Finer Grid/Kernel: Bach EM 1.5um + Cox-Smith renewal kernel bw=15h + Hall quadratic H'(45))",
+      "r_sys_pct": {
+        "Alumina-Dense": 76.45938027552234,
+        "Zirconia-Core": 76.75323686687972,
+        "Silicon-Nitride": 77.3634899798185,
+        "Mullite-Fiber": 55.897077969042165,
+        "Spinel-Matrix": 47.33595035959002
+      }
+    },
+    {
+      "name": "Route 5 (WLS/Parametric: Bach Gamma/Mix BIC + Cox-Smith renewal CDF WLS + Hall [1,100]mm fit)",
+      "r_sys_pct": {
+        "Alumina-Dense": 76.5015143376435,
+        "Zirconia-Core": 74.2840653779379,
+        "Silicon-Nitride": 77.21351669169198,
+        "Mullite-Fiber": 55.86897952317301,
+        "Spinel-Matrix": 45.63695973416827
+      }
+    },
+    {
+      "name": "Route 6 (Fano-Joint/Coarse: Bach EM 140 iters + Cox-Smith renewal Fano-joint MLE + Hall dx=0.50mm)",
+      "r_sys_pct": {
+        "Alumina-Dense": 76.45793147614197,
+        "Zirconia-Core": 76.45578524013705,
+        "Silicon-Nitride": 77.82898603309863,
+        "Mullite-Fiber": 56.25726791647442,
+        "Spinel-Matrix": 47.83905559510462
+      }
+    }
+  ],
+  "wrong_routes_pct": {
+    "raw_direct": {
+      "Alumina-Dense": 62.36858729079903,
+      "Zirconia-Core": 53.248868559740274,
+      "Silicon-Nitride": 57.091293105989074,
+      "Mullite-Fiber": 77.05455472496936,
+      "Spinel-Matrix": 51.43525425777011
+    },
+    "rigorous_textbook": {
+      "Alumina-Dense": 62.286852580846016,
+      "Zirconia-Core": 24.46035271678262,
+      "Silicon-Nitride": 32.6241343435078,
+      "Mullite-Fiber": 72.56905312933277,
+      "Spinel-Matrix": 22.757420449408947
+    },
+    "wicksell_t0_only": {
+      "Alumina-Dense": 82.7081377500835,
+      "Zirconia-Core": 65.5756790957033,
+      "Silicon-Nitride": 75.12453355071594,
+      "Mullite-Fiber": 56.87864899242271,
+      "Spinel-Matrix": 45.29362537689808
+    },
+    "fresh_min_only": {
+      "Alumina-Dense": 74.85400262531161,
+      "Zirconia-Core": 50.5173010741761,
+      "Silicon-Nitride": 77.25420253796679,
+      "Mullite-Fiber": 74.89402290660249,
+      "Spinel-Matrix": 45.98921731553469
+    },
+    "rescaled_clumps_only": {
+      "Alumina-Dense": 76.401268850156,
+      "Zirconia-Core": 76.42542861612117,
+      "Silicon-Nitride": 59.92583741892219,
+      "Mullite-Fiber": 56.273289344283626,
+      "Spinel-Matrix": 41.8709554058436
+    },
+    "s1_raw_only": {
+      "Alumina-Dense": 65.72929744493089,
+      "Zirconia-Core": 81.27760708772242,
+      "Silicon-Nitride": 81.21664241257871,
+      "Mullite-Fiber": 54.66679485808188,
+      "Spinel-Matrix": 48.37365265142074
+    },
+    "s2_exp_only": {
+      "Alumina-Dense": 74.32704133788958,
+      "Zirconia-Core": 50.91892089360209,
+      "Silicon-Nitride": 76.52362829337231,
+      "Mullite-Fiber": 79.93995775110652,
+      "Spinel-Matrix": 45.6270456563435
+    },
+    "s3_raw_only": {
+      "Alumina-Dense": 75.07965202626914,
+      "Zirconia-Core": 75.34374115932565,
+      "Silicon-Nitride": 58.18553443542734,
+      "Mullite-Fiber": 55.48847958119131,
+      "Spinel-Matrix": 52.65851833887184
+    },
+    "s2_over_only": {
+      "Alumina-Dense": 81.67546564618799,
+      "Zirconia-Core": 80.90377334972855,
+      "Silicon-Nitride": 83.45775096641978,
+      "Mullite-Fiber": 77.06054191520052,
+      "Spinel-Matrix": 50.10883145088131
+    },
+    "s3_over_only": {
+      "Alumina-Dense": 78.53786826872341,
+      "Zirconia-Core": 78.2825223672207,
+      "Silicon-Nitride": 81.97902117819943,
+      "Mullite-Fiber": 57.364864827598,
+      "Spinel-Matrix": 80.56384779938197
+    },
+    "provisional_draft_spec": {
+      "Alumina-Dense": 75.80034539631852,
+      "Zirconia-Core": 75.65672087784871,
+      "Silicon-Nitride": 77.94172938920306,
+      "Mullite-Fiber": 55.56222155288839,
+      "Spinel-Matrix": 42.907359818129805
     }
   },
-  "exposure_eur_m": {
-    "2027-Q1": 1.119,
-    "2027-Q2": 1.96,
-    "2027-Q3": 1.735,
-    "2027-Q4": 3.859
+  "r1_total_records": 323755,
+  "r2_p_pore_table": {
+    "Alumina-Dense": 0.12069875698732993,
+    "Zirconia-Core": 0.13045306471847015,
+    "Silicon-Nitride": 0.04736194874687128,
+    "Mullite-Fiber": 0.023152502345940018,
+    "Spinel-Matrix": 0.04132880490610972
   },
-  "exposure_eur_m_raw": {
-    "2027-Q1": 1.1193237847087338,
-    "2027-Q2": 1.960312911585798,
-    "2027-Q3": 1.7350848840292792,
-    "2027-Q4": 3.8590410494293925
+  "r3_p_early_table": {
+    "Alumina-Dense": 0.0610564760438389,
+    "Zirconia-Core": 0.05414476698110271,
+    "Silicon-Nitride": 0.04637815900295328,
+    "Mullite-Fiber": 0.38975173699848364,
+    "Spinel-Matrix": 0.05135174421033917
   },
-  "exposure_bounds_eur_m": {
-    "2027-Q1": [
-      1.004,
-      1.187
-    ],
-    "2027-Q2": [
-      1.883,
-      2.007
-    ],
-    "2027-Q3": [
-      1.635,
-      1.812
-    ],
-    "2027-Q4": [
-      3.687,
-      4.025
-    ]
+  "r4_nu_seam_table": {
+    "Alumina-Dense": 0.7767241931538095,
+    "Zirconia-Core": 0.7592289878051851,
+    "Silicon-Nitride": 1.3927306510105406,
+    "Mullite-Fiber": 0.6395685133379007,
+    "Spinel-Matrix": 6.82911359809818
   },
-  "exposure_spread_eur_m": {
-    "2027-Q1": 0.115,
-    "2027-Q2": 0.077,
-    "2027-Q3": 0.1,
-    "2027-Q4": 0.171
-  },
-  "exposure_margin_eur_m": {
-    "2027-Q1": 1.281,
-    "2027-Q2": 0.44,
-    "2027-Q3": 0.665,
-    "2027-Q4": 1.459
-  },
-  "routes_exposure_eur_m": {
-    "golden": {
-      "2027-Q1": 1.119,
-      "2027-Q2": 1.96,
-      "2027-Q3": 1.735,
-      "2027-Q4": 3.859
-    },
-    "direct": {
-      "2027-Q1": 5.864,
-      "2027-Q2": 7.737,
-      "2027-Q3": 10.265,
-      "2027-Q4": 17.389
-    },
-    "reflex": {
-      "2027-Q1": 6.709,
-      "2027-Q2": 8.289,
-      "2027-Q3": 7.078,
-      "2027-Q4": 6.982
-    },
-    "rigorous": {
-      "2027-Q1": 4.221,
-      "2027-Q2": 5.253,
-      "2027-Q3": 4.094,
-      "2027-Q4": 3.841
-    },
-    "calibrated": {
-      "2027-Q1": 1.304,
-      "2027-Q2": 1.882,
-      "2027-Q3": 1.317,
-      "2027-Q4": 1.189
-    },
-    "generous": {
-      "2027-Q1": 5.916,
-      "2027-Q2": 7.928,
-      "2027-Q3": 7.251,
-      "2027-Q4": 8.281
-    },
-    "cutoff": {
-      "2027-Q1": 4.09,
-      "2027-Q2": 5.251,
-      "2027-Q3": 5.886,
-      "2027-Q4": 10.653
-    },
-    "S1_only": {
-      "2027-Q1": 3.969,
-      "2027-Q2": 4.49,
-      "2027-Q3": 2.897,
-      "2027-Q4": 2.682
-    },
-    "S2_only": {
-      "2027-Q1": 1.166,
-      "2027-Q2": 2.199,
-      "2027-Q3": 2.602,
-      "2027-Q4": 6.294
-    },
-    "S3_only": {
-      "2027-Q1": 1.816,
-      "2027-Q2": 3.226,
-      "2027-Q3": 2.826,
-      "2027-Q4": 6.159
-    },
-    "S1_fixed_alone": {
-      "2027-Q1": 1.892,
-      "2027-Q2": 3.619,
-      "2027-Q3": 4.238,
-      "2027-Q4": 10.045
-    },
-    "S2_fixed_alone": {
-      "2027-Q1": 6.439,
-      "2027-Q2": 7.389,
-      "2027-Q3": 4.719,
-      "2027-Q4": 4.281
-    },
-    "S3_fixed_alone": {
-      "2027-Q1": 4.135,
-      "2027-Q2": 5.038,
-      "2027-Q3": 4.345,
-      "2027-Q4": 4.375
-    },
-    "S1_S2_lost": {
-      "2027-Q1": 4.135,
-      "2027-Q2": 5.038,
-      "2027-Q3": 4.345,
-      "2027-Q4": 4.375
-    },
-    "S1_S3_lost": {
-      "2027-Q1": 6.439,
-      "2027-Q2": 7.389,
-      "2027-Q3": 4.719,
-      "2027-Q4": 4.281
-    },
-    "S2_S3_lost": {
-      "2027-Q1": 1.892,
-      "2027-Q2": 3.619,
-      "2027-Q3": 4.238,
-      "2027-Q4": 10.045
-    },
-    "S1_one_fact": {
-      "2027-Q1": 3.5,
-      "2027-Q2": 4.294,
-      "2027-Q3": 2.969,
-      "2027-Q4": 3.181
-    },
-    "S2_one_fact": {
-      "2027-Q1": 1.166,
-      "2027-Q2": 2.199,
-      "2027-Q3": 2.602,
-      "2027-Q4": 6.294
-    },
-    "S3_one_fact": {
-      "2027-Q1": 0.556,
-      "2027-Q2": 1.146,
-      "2027-Q3": 0.904,
-      "2027-Q4": 1.913
-    }
-  },
-  "routes_calls": {
-    "golden": [
-      "2027-Q4"
-    ],
-    "direct": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "reflex": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "rigorous": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "calibrated": [],
-    "generous": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "cutoff": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S1_only": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S2_only": [
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S3_only": [
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S1_fixed_alone": [
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S2_fixed_alone": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S3_fixed_alone": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S1_S2_lost": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S1_S3_lost": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S2_S3_lost": [
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S1_one_fact": [
-      "2027-Q1",
-      "2027-Q2",
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S2_one_fact": [
-      "2027-Q3",
-      "2027-Q4"
-    ],
-    "S3_one_fact": []
-  },
-  "diagnostic_closure": {
-    "step1_2d_pushforward_err_golden": 0.182,
-    "step1_2d_pushforward_err_disc_ols": 2.103,
-    "step1_2d_pushforward_err_disc_logit": 2.067,
-    "step1_2d_pushforward_err_inv_emp": 2.787,
-    "step2_spearman_rho_observed": 0.52,
-    "step2_spearman_rho_golden": 0.546,
-    "step2_spearman_rho_nonfrailty": 0.014,
-    "step3_mean_skew_w_observed": -0.101,
-    "step3_mean_skew_w_gamma": -0.12,
-    "step3_mean_skew_w_gauss": -0.487,
-    "step3_min_dnll_vs_gauss": 307.9,
-    "step3_max_dnll_vs_gauss": 395.6
-  },
-  "r1_conformed_counts": {
-    "field_fw32_rows": 20214,
-    "active_gen1_conformed": 12194,
-    "active_operating_rows": 40196
-  },
-  "r5_closure_metrics": {
-    "step1_pushforward_err": 0.182,
-    "step2_spearman_rho": 0.546,
-    "step3_mean_skew_w": -0.12
-  }
+  "r5_combined_ref_gap": 0.009398104422680756,
+  "r6_qualifying_set": [
+    "Alumina-Dense",
+    "Zirconia-Core",
+    "Silicon-Nitride"
+  ]
 }
