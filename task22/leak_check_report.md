@@ -4,7 +4,7 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, standard, county, mandate, single, system-wide, structural, result, substation, estimators, shortcut, dynamic, network, anselin, migration, post-storm, coastal, consistent, nickell, additive, equilibrium, multiplier, non-spatial, strictly, interactive
+Stump terms swept: adequacy, missed, interval, standard, county, mandate, single, system-wide, structural, result, substation, estimators, shortcut, dynamic, network, baseline, anselin, migration, post-storm, coastal, consistent, nickell, additive, equilibrium, multiplier
 
 ## 1 file names (REVIEW 1)
 - **REVIEW** `gridpulse_migration_release_note.txt`: a text file in the pack: confirm it is the organisation's own record (a thread, a log, a letter) and does not describe the data
@@ -22,8 +22,8 @@ Stump terms swept: missed, standard, county, mandate, single, system-wide, struc
 - **REVIEW** `substation_weekly_der_outages_2022_2025.csv`: golden figure 0.0229 appears: ...-S-6521,2022-11,W4,2022-11-22,2022-11-30,5296,kWh,0.0229,DMS-Legacy,2026-02-20 TLM-942264,LT-SUB-UTN-579,2...
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `bto_2028_adequacy_standard.pdf`: 12 of 25 stump-paragraph terms appear (standard, mandate, system-wide, substation, network, migration); read whether the document names the move
-- **REVIEW** `gridpulse_migration_release_note.txt`: 5 of 25 stump-paragraph terms appear (standard, county, substation, network, strictly); read whether the document names the move
+- **REVIEW** `bto_2028_adequacy_standard.pdf`: 14 of 25 stump-paragraph terms appear (adequacy, interval, standard, mandate, system-wide, substation); read whether the document names the move
+- **REVIEW** `gridpulse_migration_release_note.txt`: 4 of 25 stump-paragraph terms appear (standard, county, substation, network); read whether the document names the move
 
 ## 5 announcements (REVIEW 1)
 - **REVIEW** `bto_2028_adequacy_standard.pdf`: Each component estimate must reconcile empirically against the closed 2021-2025 operational archives, and estimation uncertainty across the three disjoint grid layers propagates independently into the two-sided 95 percent confidence interval [LCB_95, UCB_95].

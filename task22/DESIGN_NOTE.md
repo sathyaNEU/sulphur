@@ -343,13 +343,13 @@ Direct route: Static zero-carryover feeder difference (`F_carry = 1.000`), plain
 
 ## Literal reader
 
-- `prompt.txt` sentence 1-2: establishes the single statutory deadband decision (`1,450 to 2,250 MWh/yr`) judged on the full two-sided 95% confidence interval for projected 2028 compound grid adequacy exposure -> `HOLD_BASELINE` (`[1,732.4, 1,957.0]`).
-- `bto_2028_adequacy_standard.pdf` Sections 1-4: defines `E_2028 = T_2028 * m_DER * F_carry`, `E_dist_ref = 6,000.0 MWh/yr`, `Y0 = 2.00`, class weights `0.55 / 0.45`, admittance share `W_ij = Y_ij / sum_k Y_ik`, and the four interval decision outcomes -> executes unambiguously with zero method hints.
+- `prompt.txt`: poses the single 2028 statutory deadband decision (`1,450 to 2,250 MWh per year`) and ties each required deliverable (Ministry registry JSON, internal grid planning CSV, and regulatory-review spreadsheet opening on the verdict) to its operational use, leaving the interval certification mechanics strictly to the governing directive.
+- `bto_2028_adequacy_standard.pdf` Sections 1-4: defines `E_2028 = T_2028 * m_DER * F_carry`, the full two-sided 95% confidence interval rule against `[1,450.0, 2,250.0] MWh/yr` and four verdict outcomes (`HOLD_BASELINE` at `[1,732.4, 1,957.0]`), `E_dist_ref = 6,000.0 MWh/yr`, `Y0 = 2.00`, class weights `0.55 / 0.45`, admittance share `W_ij = Y_ij / sum_k Y_ik`, and the three reconciled filing deliverables -> executes unambiguously with zero method hints.
 - `gridpulse_migration_release_note.txt`: pins the `2023-07-01` kWh-to-MWh unit shift, legacy ID crosswalk in `bto_asset_registry.sqlite`, EET/UTC alignment, and latest `rev_seq` settlement rule -> yields exact conformed arrays matching `core.py`.
 
 ## Prompt contract
 
-Any author voice rewrite of `prompt.txt` must keep: (1) question-first single plain-ASCII paragraph under 700 characters; (2) organization `Baltijos Tinklo Operavimas AB`, planning year `2028`, statutory deadband `1,450 to 2,250 MWh per year`, and the full two-sided 95 percent confidence interval rule; (3) the three deliverables by type tied to operational use (JSON portal certification payload, CSV component summary, and workbook opening on the decision); and (4) zero dates, unit rates, file names, method names, role statements, ampersands, em dashes, or closing lists.
+Any author voice rewrite of `prompt.txt` must keep: (1) one plain-ASCII paragraph under 600 characters with a direct decision question in the first two sentences; (2) organization `Baltijos Tinklo Operavimas AB`, planning year `2028`, and the `1,450 to 2,250 MWh per year` statutory band decision (stay inside, release standby reserves, or expand); (3) the three deliverables by type tied to operational use without stacking them into a closing list (Ministry registry JSON, internal planning CSV, regulatory-review spreadsheet opening on the verdict); and (4) zero statistical decision rules, dates, unit rates, file names, method names, role statements, AI coinages, ampersands, em dashes, or closing lists.
 
 ## Pre-ship check
 
