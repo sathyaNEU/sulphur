@@ -1,0 +1,28 @@
+{
+  "task": "ag_task14",
+  "architecture": "v2",
+  "domain": "energy-systems-utilities",
+  "subdomain": "distribution-losses-energy-balance",
+  "objective": "etl",
+  "status": "READY",
+  "stage": 5,
+  "updated": "2026-12-13",
+  "resume": "Upload target.zip and prompt.txt to the platform, then run /triage-runs ag_task14 after platform runs.",
+  "audits": {
+    "leak_verdict": "NO LEAK",
+    "determinism_verdict": "DETERMINISTIC",
+    "holistic_pre_run": "APPROVE",
+    "house_template_tells": 0,
+    "skeleton_status": "PASS (0 BLOCK, 0 WARN)",
+    "containers": "PASS: 0 FAIL, 0 WARN",
+    "checks_assertions": 558,
+    "gates_non_pairing": "15/15 PASS (heart has only user-assigned ban.pairing / ban.subdomain vs ag_task13, task22)"
+  },
+  "md5": {
+    "prompt.txt": "b0d79f6cbb2adaa5d507f0e2df970155",
+    "target.zip": "ac2719fa3fd2c07ac6b4d5a194c57c71",
+    "golden.zip": "e6550d89fdc7ccd101b985556948e488",
+    "submission.md": "7cdb75e041d1f84a6c5b8c4b8f7e0f3c"
+  },
+  "notes": "v2 non-templated New Zealand FY2028 DER remediation capital allocation (constrained_allocation_or_schedule, allocation_under_budget, 0/8 house-template tells, 5/5 consecutive seeds 35/35 CORE PASS level 5, optimal slate {P1_NILM_Bayes_Filter, P2_Urban_DOE_Unlock} at NZD 1,360.0k Capex and NZD 4,176.7k 3-yr Net Value, Pass 2 NO LEAK + DETERMINISTIC / APPROVE)."
+}

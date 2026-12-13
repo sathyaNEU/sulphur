@@ -1,0 +1,804 @@
+{
+  "R1_staged_rows": {
+    "adms_headroom": 26280,
+    "calibration_checks": 14400,
+    "nilm_events": 36000,
+    "substation_bay": 26280,
+    "switching_bookings": 8345
+  },
+  "R2_nilm_p1": {
+    "gridpulse_error_rate": 0.064,
+    "p1_net_recovery_mwh_yr": 5190.7,
+    "p1_net_value_nzdk": 2220.8
+  },
+  "R3_doe_p2": {
+    "alpha_phys": 0.28,
+    "p2_net_value_nzdk": 1955.9,
+    "p2_urban_mwh_yr": 4785.4
+  },
+  "R4_ota_p3_p4": {
+    "p3_net_value_nzdk": 1163.5,
+    "p3_res_savings_mwh_yr": 3321.6,
+    "p4_ci_savings_mwh_yr": 4271.1
+  },
+  "R5_funded_slate": [
+    "P1_NILM_Bayes_Filter",
+    "P2_Urban_DOE_Unlock"
+  ],
+  "constants": {
+    "annual_nilm_events": 12000.0,
+    "asym_em_params": 9,
+    "bayes_cutoff": 0.6364,
+    "budget_cap_nzdk": 1400.0,
+    "capex_nzdk": {
+      "P1_NILM_Bayes_Filter": 660.0,
+      "P2_Urban_DOE_Unlock": 700.0,
+      "P3_Res_OTA_Cadence": 680.0,
+      "P4_CI_Field_Calibration": 670.0,
+      "P5_Rural_Static_Waiver": 660.0
+    },
+    "contract_years": 3.0,
+    "df_hold": 8344,
+    "fp_clawback": 1.75,
+    "fp_clawback_denom": 2.75,
+    "jitter_max_sec": 85,
+    "max_age_mo": 14.5,
+    "min_triple_capex_nzdk": 1990.0,
+    "n_ci_checks": 4800,
+    "n_ci_fleet": 1200,
+    "n_res_checks": 9600,
+    "n_res_fleet": 24000,
+    "neg_fp_clawback": -1.75,
+    "rural_hold_mwh": 5450.0,
+    "rural_nonhold_mwh": 620.0,
+    "spline_knots": [
+      1,
+      3,
+      6,
+      9,
+      12
+    ],
+    "t_new_mo": 6.0,
+    "t_old_mo": 12.0,
+    "tariff_nzd_mwh": 185.0,
+    "tariff_nzdk_mwh": 0.185,
+    "thermal_clawback": 3.8,
+    "urban_hold_mwh": 5200.0,
+    "urban_nonhold_mwh": 1040.0,
+    "val_factor_nzdk_per_mwh_yr": 0.555,
+    "win_hi_pct": 99,
+    "win_lo_pct": 1
+  },
+  "etl_health": {
+    "adms_headroom": {
+      "duplicates_superseded": 613,
+      "jitter_snapped": 613,
+      "nz_offset_realigned": 0,
+      "quarantined_bench": 150,
+      "raw_rows": 27043,
+      "rollover_unwrapped": 0,
+      "staged_rows": 26280,
+      "unit_conversions": 377
+    },
+    "calibration_checks": {
+      "duplicates_superseded": 319,
+      "jitter_snapped": 5807,
+      "nz_offset_realigned": 825,
+      "quarantined_bench": 120,
+      "raw_rows": 14839,
+      "rollover_unwrapped": 2484,
+      "staged_rows": 14400,
+      "unit_conversions": 519
+    },
+    "nilm_events": {
+      "duplicates_superseded": 1011,
+      "jitter_snapped": 1011,
+      "nz_offset_realigned": 1913,
+      "quarantined_bench": 240,
+      "raw_rows": 37251,
+      "rollover_unwrapped": 1314,
+      "staged_rows": 36000,
+      "unit_conversions": 1085
+    },
+    "substation_bay": {
+      "duplicates_superseded": 530,
+      "jitter_snapped": 0,
+      "nz_offset_realigned": 2645,
+      "quarantined_bench": 150,
+      "raw_rows": 26960,
+      "rollover_unwrapped": 13466,
+      "staged_rows": 26280,
+      "unit_conversions": 0
+    },
+    "switching_bookings": {
+      "duplicates_superseded": 275,
+      "jitter_snapped": 0,
+      "nz_offset_realigned": 0,
+      "quarantined_bench": 90,
+      "raw_rows": 8710,
+      "rollover_unwrapped": 0,
+      "staged_rows": 8345,
+      "unit_conversions": 356
+    }
+  },
+  "margin_over_runner_up_nzdk": 255.4,
+  "pair_slates": [
+    {
+      "combined_net_value_nzdk": 4176.7,
+      "feasible": true,
+      "programs": [
+        "P1_NILM_Bayes_Filter",
+        "P2_Urban_DOE_Unlock"
+      ],
+      "slate": "P1_NILM_Bayes_Filter + P2_Urban_DOE_Unlock",
+      "total_capex_nzdk": 1360.0
+    },
+    {
+      "combined_net_value_nzdk": 3921.3,
+      "feasible": true,
+      "programs": [
+        "P1_NILM_Bayes_Filter",
+        "P4_CI_Field_Calibration"
+      ],
+      "slate": "P1_NILM_Bayes_Filter + P4_CI_Field_Calibration",
+      "total_capex_nzdk": 1330.0
+    },
+    {
+      "combined_net_value_nzdk": 3656.4,
+      "feasible": true,
+      "programs": [
+        "P2_Urban_DOE_Unlock",
+        "P4_CI_Field_Calibration"
+      ],
+      "slate": "P2_Urban_DOE_Unlock + P4_CI_Field_Calibration",
+      "total_capex_nzdk": 1370.0
+    },
+    {
+      "combined_net_value_nzdk": 3384.3,
+      "feasible": true,
+      "programs": [
+        "P1_NILM_Bayes_Filter",
+        "P3_Res_OTA_Cadence"
+      ],
+      "slate": "P1_NILM_Bayes_Filter + P3_Res_OTA_Cadence",
+      "total_capex_nzdk": 1340.0
+    },
+    {
+      "combined_net_value_nzdk": 3119.4,
+      "feasible": true,
+      "programs": [
+        "P2_Urban_DOE_Unlock",
+        "P3_Res_OTA_Cadence"
+      ],
+      "slate": "P2_Urban_DOE_Unlock + P3_Res_OTA_Cadence",
+      "total_capex_nzdk": 1380.0
+    },
+    {
+      "combined_net_value_nzdk": 2864.0,
+      "feasible": true,
+      "programs": [
+        "P3_Res_OTA_Cadence",
+        "P4_CI_Field_Calibration"
+      ],
+      "slate": "P3_Res_OTA_Cadence + P4_CI_Field_Calibration",
+      "total_capex_nzdk": 1350.0
+    },
+    {
+      "combined_net_value_nzdk": 1714.5,
+      "feasible": true,
+      "programs": [
+        "P1_NILM_Bayes_Filter",
+        "P5_Rural_Static_Waiver"
+      ],
+      "slate": "P1_NILM_Bayes_Filter + P5_Rural_Static_Waiver",
+      "total_capex_nzdk": 1320.0
+    },
+    {
+      "combined_net_value_nzdk": 1449.5,
+      "feasible": true,
+      "programs": [
+        "P2_Urban_DOE_Unlock",
+        "P5_Rural_Static_Waiver"
+      ],
+      "slate": "P2_Urban_DOE_Unlock + P5_Rural_Static_Waiver",
+      "total_capex_nzdk": 1360.0
+    },
+    {
+      "combined_net_value_nzdk": 1194.1,
+      "feasible": true,
+      "programs": [
+        "P4_CI_Field_Calibration",
+        "P5_Rural_Static_Waiver"
+      ],
+      "slate": "P4_CI_Field_Calibration + P5_Rural_Static_Waiver",
+      "total_capex_nzdk": 1330.0
+    },
+    {
+      "combined_net_value_nzdk": 657.1,
+      "feasible": true,
+      "programs": [
+        "P3_Res_OTA_Cadence",
+        "P5_Rural_Static_Waiver"
+      ],
+      "slate": "P3_Res_OTA_Cadence + P5_Rural_Static_Waiver",
+      "total_capex_nzdk": 1340.0
+    }
+  ],
+  "programs": {
+    "P1_NILM_Bayes_Filter": {
+      "annual_mwh": 5190.7,
+      "capex_nzdk": 660.0,
+      "funded": true,
+      "gross_3yr_nzdk": 2880.8,
+      "net_3yr_nzdk": 2220.8,
+      "rank": 1
+    },
+    "P2_Urban_DOE_Unlock": {
+      "annual_mwh": 4785.4,
+      "capex_nzdk": 700.0,
+      "funded": true,
+      "gross_3yr_nzdk": 2655.9,
+      "net_3yr_nzdk": 1955.9,
+      "rank": 2
+    },
+    "P3_Res_OTA_Cadence": {
+      "annual_mwh": 3321.6,
+      "capex_nzdk": 680.0,
+      "funded": false,
+      "gross_3yr_nzdk": 1843.5,
+      "net_3yr_nzdk": 1163.5,
+      "rank": 4
+    },
+    "P4_CI_Field_Calibration": {
+      "annual_mwh": 4271.1,
+      "capex_nzdk": 670.0,
+      "funded": false,
+      "gross_3yr_nzdk": 2370.5,
+      "net_3yr_nzdk": 1700.5,
+      "rank": 3
+    },
+    "P5_Rural_Static_Waiver": {
+      "annual_mwh": 276.8,
+      "capex_nzdk": 660.0,
+      "funded": false,
+      "gross_3yr_nzdk": 153.6,
+      "net_3yr_nzdk": -506.4,
+      "rank": 5
+    }
+  },
+  "recommended_capex_nzdk": 1360.0,
+  "recommended_combined_net_nzdk": 4176.7,
+  "recommended_slate": [
+    "P1_NILM_Bayes_Filter",
+    "P2_Urban_DOE_Unlock"
+  ],
+  "routes": {
+    "drop_s1": {
+      "call": [
+        "P2_Urban_DOE_Unlock",
+        "P4_CI_Field_Calibration"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 1409.0,
+        "P2_Urban_DOE_Unlock": 1955.9,
+        "P3_Res_OTA_Cadence": 1163.5,
+        "P4_CI_Field_Calibration": 1700.5,
+        "P5_Rural_Static_Waiver": -506.4
+      }
+    },
+    "drop_s2": {
+      "call": [
+        "P1_NILM_Bayes_Filter",
+        "P4_CI_Field_Calibration"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 2220.8,
+        "P2_Urban_DOE_Unlock": -122.8,
+        "P3_Res_OTA_Cadence": 1163.5,
+        "P4_CI_Field_Calibration": 1700.5,
+        "P5_Rural_Static_Waiver": -8785.2
+      }
+    },
+    "drop_s3": {
+      "call": [
+        "P1_NILM_Bayes_Filter",
+        "P3_Res_OTA_Cadence"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 2220.8,
+        "P2_Urban_DOE_Unlock": 1955.9,
+        "P3_Res_OTA_Cadence": 2278.5,
+        "P4_CI_Field_Calibration": 1456.8,
+        "P5_Rural_Static_Waiver": -506.4
+      }
+    },
+    "fix_s1_only": {
+      "call": [
+        "P1_NILM_Bayes_Filter",
+        "P3_Res_OTA_Cadence"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 2220.8,
+        "P2_Urban_DOE_Unlock": -122.8,
+        "P3_Res_OTA_Cadence": 2278.5,
+        "P4_CI_Field_Calibration": 1456.8,
+        "P5_Rural_Static_Waiver": -8785.2
+      }
+    },
+    "fix_s2_only": {
+      "call": [
+        "P2_Urban_DOE_Unlock",
+        "P3_Res_OTA_Cadence"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 1409.0,
+        "P2_Urban_DOE_Unlock": 1955.9,
+        "P3_Res_OTA_Cadence": 2278.5,
+        "P4_CI_Field_Calibration": 1456.8,
+        "P5_Rural_Static_Waiver": -506.4
+      }
+    },
+    "fix_s3_only": {
+      "call": [
+        "P1_NILM_Bayes_Filter",
+        "P4_CI_Field_Calibration"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 1409.0,
+        "P2_Urban_DOE_Unlock": -122.8,
+        "P3_Res_OTA_Cadence": 1163.5,
+        "P4_CI_Field_Calibration": 1700.5,
+        "P5_Rural_Static_Waiver": -8785.2
+      }
+    },
+    "golden": {
+      "call": [
+        "P1_NILM_Bayes_Filter",
+        "P2_Urban_DOE_Unlock"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 2220.8,
+        "P2_Urban_DOE_Unlock": 1955.9,
+        "P3_Res_OTA_Cadence": 1163.5,
+        "P4_CI_Field_Calibration": 1700.5,
+        "P5_Rural_Static_Waiver": -506.4
+      }
+    },
+    "hurried": {
+      "call": [
+        "P3_Res_OTA_Cadence",
+        "P4_CI_Field_Calibration"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 1409.0,
+        "P2_Urban_DOE_Unlock": -122.8,
+        "P3_Res_OTA_Cadence": 2278.5,
+        "P4_CI_Field_Calibration": 1456.8,
+        "P5_Rural_Static_Waiver": -8785.2
+      }
+    },
+    "over_s1": {
+      "call": [
+        "P2_Urban_DOE_Unlock",
+        "P4_CI_Field_Calibration"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": -2085.3,
+        "P2_Urban_DOE_Unlock": 1955.9,
+        "P3_Res_OTA_Cadence": 1163.5,
+        "P4_CI_Field_Calibration": 1700.5,
+        "P5_Rural_Static_Waiver": -506.4
+      }
+    },
+    "over_s2": {
+      "call": [
+        "P2_Urban_DOE_Unlock",
+        "P5_Rural_Static_Waiver"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 2220.8,
+        "P2_Urban_DOE_Unlock": 2763.2,
+        "P3_Res_OTA_Cadence": 1163.5,
+        "P4_CI_Field_Calibration": 1700.5,
+        "P5_Rural_Static_Waiver": 2708.9
+      }
+    },
+    "over_s3": {
+      "call": [
+        "P1_NILM_Bayes_Filter",
+        "P4_CI_Field_Calibration"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 2220.8,
+        "P2_Urban_DOE_Unlock": 1955.9,
+        "P3_Res_OTA_Cadence": 297.9,
+        "P4_CI_Field_Calibration": 2246.1,
+        "P5_Rural_Static_Waiver": -506.4
+      }
+    },
+    "rigorous": {
+      "call": [
+        "P3_Res_OTA_Cadence",
+        "P4_CI_Field_Calibration"
+      ],
+      "values_nzdk": {
+        "P1_NILM_Bayes_Filter": 1409.0,
+        "P2_Urban_DOE_Unlock": 50.4,
+        "P3_Res_OTA_Cadence": 2278.5,
+        "P4_CI_Field_Calibration": 1456.8,
+        "P5_Rural_Static_Waiver": -8095.6
+      }
+    }
+  },
+  "runner_up_net_nzdk": 3921.3,
+  "runner_up_slate": [
+    "P1_NILM_Bayes_Filter",
+    "P4_CI_Field_Calibration"
+  ],
+  "seed": 142028,
+  "step1": {
+    "bands": {
+      "gridpulse_err": [
+        0.049,
+        0.079
+      ],
+      "p1_net_mwh": [
+        5009.0,
+        5372.4
+      ],
+      "p1_net_nzdk": [
+        2120.0,
+        2321.7
+      ]
+    },
+    "err_hat": [
+      0.0636,
+      0.2173,
+      0.3537,
+      0.3885
+    ],
+    "gridpulse_err": 0.0636,
+    "gridpulse_err_3dp": 0.064,
+    "hurried_mwh": 3727.9,
+    "hurried_nzdk": 1409.0,
+    "maj3_realized_mwh": 4085.0,
+    "maj3_realized_nzdk": 1607.2,
+    "max_rejected_post": 0.558,
+    "min_dispatched_post": 0.758,
+    "one_fact_mwh": 6365.4,
+    "over_mwh": -2568.1,
+    "p1_net_mwh": 5190.7,
+    "p1_net_nzdk": 2220.8,
+    "patterns": [
+      {
+        "annual_net_mwh_if_dispatched": -3561.12,
+        "archive_count": 5508,
+        "archive_mwh_sum": 6160.9,
+        "bayes_dispatch": false,
+        "pattern": "0000",
+        "posterior_p_true": 0.0058,
+        "v_edgewatch": 0,
+        "v_gridpulse": 0,
+        "v_kiwiedge": 0,
+        "v_solarsense": 0
+      },
+      {
+        "annual_net_mwh_if_dispatched": -2272.78,
+        "archive_count": 3568,
+        "archive_mwh_sum": 3985.38,
+        "bayes_dispatch": false,
+        "pattern": "0001",
+        "posterior_p_true": 0.0142,
+        "v_edgewatch": 1,
+        "v_gridpulse": 0,
+        "v_kiwiedge": 0,
+        "v_solarsense": 0
+      },
+      {
+        "annual_net_mwh_if_dispatched": -1971.62,
+        "archive_count": 3099,
+        "archive_mwh_sum": 3484.47,
+        "bayes_dispatch": false,
+        "pattern": "0010",
+        "posterior_p_true": 0.0191,
+        "v_edgewatch": 0,
+        "v_gridpulse": 0,
+        "v_kiwiedge": 0,
+        "v_solarsense": 1
+      },
+      {
+        "annual_net_mwh_if_dispatched": -1229.34,
+        "archive_count": 2032,
+        "archive_mwh_sum": 2271.62,
+        "bayes_dispatch": false,
+        "pattern": "0011",
+        "posterior_p_true": 0.046,
+        "v_edgewatch": 1,
+        "v_gridpulse": 0,
+        "v_kiwiedge": 0,
+        "v_solarsense": 1
+      },
+      {
+        "annual_net_mwh_if_dispatched": -959.88,
+        "archive_count": 1653,
+        "archive_mwh_sum": 1849.89,
+        "bayes_dispatch": false,
+        "pattern": "0100",
+        "posterior_p_true": 0.0703,
+        "v_edgewatch": 0,
+        "v_gridpulse": 0,
+        "v_kiwiedge": 1,
+        "v_solarsense": 0
+      },
+      {
+        "annual_net_mwh_if_dispatched": -572.68,
+        "archive_count": 1164,
+        "archive_mwh_sum": 1305.36,
+        "bayes_dispatch": false,
+        "pattern": "0101",
+        "posterior_p_true": 0.1578,
+        "v_edgewatch": 1,
+        "v_gridpulse": 0,
+        "v_kiwiedge": 1,
+        "v_solarsense": 0
+      },
+      {
+        "annual_net_mwh_if_dispatched": -460.89,
+        "archive_count": 1034,
+        "archive_mwh_sum": 1156.32,
+        "bayes_dispatch": false,
+        "pattern": "0110",
+        "posterior_p_true": 0.2015,
+        "v_edgewatch": 0,
+        "v_gridpulse": 0,
+        "v_kiwiedge": 1,
+        "v_solarsense": 1
+      },
+      {
+        "annual_net_mwh_if_dispatched": -221.94,
+        "archive_count": 865,
+        "archive_mwh_sum": 962.08,
+        "bayes_dispatch": false,
+        "pattern": "0111",
+        "posterior_p_true": 0.3847,
+        "v_edgewatch": 1,
+        "v_gridpulse": 0,
+        "v_kiwiedge": 1,
+        "v_solarsense": 1
+      },
+      {
+        "annual_net_mwh_if_dispatched": -69.7,
+        "archive_count": 876,
+        "archive_mwh_sum": 972.27,
+        "bayes_dispatch": false,
+        "pattern": "1000",
+        "posterior_p_true": 0.5582,
+        "v_edgewatch": 0,
+        "v_gridpulse": 1,
+        "v_kiwiedge": 0,
+        "v_solarsense": 0
+      },
+      {
+        "annual_net_mwh_if_dispatched": 118.5,
+        "archive_count": 939,
+        "archive_mwh_sum": 1064.43,
+        "bayes_dispatch": true,
+        "pattern": "1001",
+        "posterior_p_true": 0.7578,
+        "v_edgewatch": 1,
+        "v_gridpulse": 1,
+        "v_kiwiedge": 0,
+        "v_solarsense": 0
+      },
+      {
+        "annual_net_mwh_if_dispatched": 185.83,
+        "archive_count": 1052,
+        "archive_mwh_sum": 1179.11,
+        "bayes_dispatch": true,
+        "pattern": "1010",
+        "posterior_p_true": 0.8083,
+        "v_edgewatch": 0,
+        "v_gridpulse": 1,
+        "v_kiwiedge": 0,
+        "v_solarsense": 1
+      },
+      {
+        "annual_net_mwh_if_dispatched": 428.57,
+        "archive_count": 1533,
+        "archive_mwh_sum": 1692.4,
+        "bayes_dispatch": true,
+        "pattern": "1011",
+        "posterior_p_true": 0.9126,
+        "v_edgewatch": 1,
+        "v_gridpulse": 1,
+        "v_kiwiedge": 0,
+        "v_solarsense": 1
+      },
+      {
+        "annual_net_mwh_if_dispatched": 579.44,
+        "archive_count": 1837,
+        "archive_mwh_sum": 2065.01,
+        "bayes_dispatch": true,
+        "pattern": "1100",
+        "posterior_p_true": 0.9425,
+        "v_edgewatch": 0,
+        "v_gridpulse": 1,
+        "v_kiwiedge": 1,
+        "v_solarsense": 0
+      },
+      {
+        "annual_net_mwh_if_dispatched": 955.0,
+        "archive_count": 2721,
+        "archive_mwh_sum": 3067.91,
+        "bayes_dispatch": true,
+        "pattern": "1101",
+        "posterior_p_true": 0.9759,
+        "v_edgewatch": 1,
+        "v_gridpulse": 1,
+        "v_kiwiedge": 1,
+        "v_solarsense": 0
+      },
+      {
+        "annual_net_mwh_if_dispatched": 1110.07,
+        "archive_count": 3125,
+        "archive_mwh_sum": 3503.22,
+        "bayes_dispatch": true,
+        "pattern": "1110",
+        "posterior_p_true": 0.982,
+        "v_edgewatch": 0,
+        "v_gridpulse": 1,
+        "v_kiwiedge": 1,
+        "v_solarsense": 1
+      },
+      {
+        "annual_net_mwh_if_dispatched": 1813.3,
+        "archive_count": 4994,
+        "archive_mwh_sum": 5551.81,
+        "bayes_dispatch": true,
+        "pattern": "1111",
+        "posterior_p_true": 0.9927,
+        "v_edgewatch": 1,
+        "v_gridpulse": 1,
+        "v_kiwiedge": 1,
+        "v_solarsense": 1
+      }
+    ],
+    "peer_agreement": [
+      0.6571,
+      0.6303,
+      0.5815,
+      0.5654
+    ],
+    "pi_hat": 0.4705,
+    "rigorous_mwh": 3727.9,
+    "rigorous_nzdk": 1409.0,
+    "tvd_equal": 0.1405,
+    "tvd_golden": 0.0057,
+    "variants_mwh": {
+      "ds_asym_9param": 5133.4,
+      "golden_ds_sym": 5190.7,
+      "half_sample_even": 5243.4,
+      "half_sample_odd": 5141.8,
+      "laplace_smoothed": 5189.7,
+      "mean_q_plugin": 5193.3,
+      "spectral_triplets": 5120.4,
+      "trimmed_1pct_q": 5183.7
+    }
+  },
+  "step2": {
+    "alpha_phys": 0.2797,
+    "alpha_phys_3dp": 0.28,
+    "alpha_phys_pct": 28.0,
+    "alpha_var_max": 0.28,
+    "alpha_var_min": 0.274,
+    "bands": {
+      "alpha_phys": [
+        0.26,
+        0.3
+      ],
+      "p2_net_nzdk": [
+        1862.9,
+        2048.9
+      ],
+      "p2_urban_mwh": [
+        4617.9,
+        4952.9
+      ],
+      "p5_net_nzdk": [
+        -735.9,
+        -276.2
+      ],
+      "p5_rural_mwh": [
+        -136.8,
+        691.6
+      ]
+    },
+    "hurried_p2_mwh": 1040.0,
+    "hurried_p2_nzdk": -122.8,
+    "n_hold_hours": 8345,
+    "n_joined_hours": 26280,
+    "nonhold_abs_gap_mw": 0.1217,
+    "over_p5_mwh": 6070.0,
+    "over_p5_nzdk": 2708.9,
+    "p2_net_nzdk": 1955.9,
+    "p2_urban_mwh": 4785.4,
+    "p5_net_nzdk": -506.4,
+    "p5_rural_mwh": 276.8,
+    "rigorous_p2_mwh": 1352.0,
+    "rigorous_p2_nzdk": 50.4,
+    "se_alpha": 0.0013,
+    "t_stat_vs_one": 563.1,
+    "t_stat_vs_zero": 218.6,
+    "unenergized_pct": 72.0,
+    "unenergized_share": 0.7203,
+    "variants_urban_mwh": {
+      "golden_ols_origin": 4785.4,
+      "huber_irls": 4814.8,
+      "multivariate_pbay": 4785.7,
+      "ols_all_hours": 4785.7,
+      "ols_hold_hours": 4789.5,
+      "ratio_of_totals": 4785.0,
+      "substation_fe": 4785.7
+    }
+  },
+  "step3": {
+    "bands": {
+      "p3_net_nzdk": [
+        1089.7,
+        1237.2
+      ],
+      "p3_res_mwh": [
+        3188.7,
+        3454.5
+      ],
+      "p4_ci_mwh": [
+        4100.3,
+        4441.9
+      ],
+      "p4_net_nzdk": [
+        1605.6,
+        1795.3
+      ]
+    },
+    "c_ci_hat": 15.4557,
+    "c_res_hat": 24.3332,
+    "ci_pct_cut": 70.0,
+    "hurried_p3_mwh": 5330.6,
+    "hurried_p3_nzdk": 2278.5,
+    "hurried_p4_mwh": 3832.0,
+    "hurried_p4_nzdk": 1456.8,
+    "one_fact_p3_mwh": 4883.5,
+    "over_p4_mwh": 5254.2,
+    "p3_net_nzdk": 1163.5,
+    "p3_res_mwh": 3321.6,
+    "p4_ci_mwh": 4271.1,
+    "p4_net_nzdk": 1700.5,
+    "p_ci_hat": 1.738,
+    "p_res_hat": 0.404,
+    "quad_b2_ci": 6.39621,
+    "quad_b2_res": -0.49286,
+    "quad_t_ci": 91.8,
+    "quad_t_res": -116.7,
+    "res_pct_cut": 24.4,
+    "variants_ci_mwh": {
+      "bins_1mo": 4258.3,
+      "bins_1p5mo": 4260.7,
+      "bins_2mo": 4253.2,
+      "golden_power_nls": 4271.1,
+      "huber_power_nls": 4233.7,
+      "loglog_duan": 4277.0,
+      "pwlin_spline": 4281.8,
+      "sqrt_quad_basis": 4271.1
+    },
+    "variants_res_mwh": {
+      "bins_1mo": 3298.3,
+      "bins_1p5mo": 3296.1,
+      "bins_2mo": 3292.8,
+      "golden_power_nls": 3321.6,
+      "huber_power_nls": 3300.8,
+      "loglog_duan": 3321.3,
+      "pwlin_spline": 3370.4,
+      "sqrt_quad_basis": 3291.0
+    }
+  }
+}

@@ -1,0 +1,568 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "1": {
+      "title": "Unlabelled edge-AI NILM Bayes dispatch recovery (P1)",
+      "share": 25.0
+    },
+    "2": {
+      "title": "Substation switching-hold physical occupancy deconvolution (P2 & P5)",
+      "share": 25.0
+    },
+    "3": {
+      "title": "Within-cycle nonlinear inverter & C&I calibration drift savings (P3 & P4)",
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed 2025-2027 NILM, ADMS, switching-booking, substation-bay, and calibration staging tables",
+      "graded_as": "Instruction following",
+      "figure": "R1_staged_rows",
+      "depends": [],
+      "independent": "raw historical CSV exports",
+      "golden": {
+        "nilm_events": 36000,
+        "adms_headroom": 26280,
+        "switching_bookings": 8345,
+        "substation_bay": 26280,
+        "calibration_checks": 14400
+      },
+      "bands": {
+        "nilm_events": [
+          36000,
+          36000
+        ],
+        "adms_headroom": [
+          26280,
+          26280
+        ],
+        "switching_bookings": [
+          8345,
+          8345
+        ],
+        "substation_bay": [
+          26280,
+          26280
+        ],
+        "calibration_checks": [
+          14400,
+          14400
+        ]
+      },
+      "passes": {
+        "quick": {
+          "nilm_events": 37251,
+          "adms_headroom": 27043,
+          "switching_bookings": 8710,
+          "substation_bay": 26960,
+          "calibration_checks": 14839
+        },
+        "careful": {
+          "nilm_events": 36000,
+          "adms_headroom": 26280,
+          "switching_bookings": 8345,
+          "substation_bay": 26280,
+          "calibration_checks": 14400
+        },
+        "thorough": {
+          "nilm_events": 36000,
+          "adms_headroom": 26280,
+          "switching_bookings": 8345,
+          "substation_bay": 26280,
+          "calibration_checks": 14400
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "GridPulse-v3 error rate, P1 Bayes-optimal net recovery (MWh/yr), and P1 3-year net value (NZD k)",
+      "graded_as": "Ask 1",
+      "step": "1",
+      "figure": "R2_nilm_p1",
+      "depends": [
+        "R1"
+      ],
+      "independent": "staged_nilm_events.csv",
+      "precedent": [
+        "L136"
+      ],
+      "golden": {
+        "gridpulse_error_rate": 0.064,
+        "p1_net_recovery_mwh_yr": 5190.7,
+        "p1_net_value_nzdk": 2220.8
+      },
+      "bands": {
+        "gridpulse_error_rate": [
+          0.049,
+          0.079
+        ],
+        "p1_net_recovery_mwh_yr": [
+          5009.0,
+          5372.4
+        ],
+        "p1_net_value_nzdk": [
+          2120.0,
+          2321.7
+        ]
+      },
+      "passes": {
+        "quick": {
+          "gridpulse_error_rate": 0.34,
+          "p1_net_recovery_mwh_yr": 3727.9,
+          "p1_net_value_nzdk": 1409.0
+        },
+        "careful": {
+          "gridpulse_error_rate": 0.34,
+          "p1_net_recovery_mwh_yr": 3727.9,
+          "p1_net_value_nzdk": 1409.0
+        },
+        "thorough": {
+          "gridpulse_error_rate": 0.064,
+          "p1_net_recovery_mwh_yr": 5190.7,
+          "p1_net_value_nzdk": 2220.8
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Physically energized switching-hold occupancy alpha_phys, P2 urban DOE unlock (MWh/yr), and P2 3-year net value (NZD k)",
+      "graded_as": "Ask 2",
+      "step": "2",
+      "figure": "R3_doe_p2",
+      "depends": [
+        "R1"
+      ],
+      "independent": "staged_adms_headroom.csv + staged_switching_bookings.csv + staged_substation_bay.csv",
+      "precedent": [
+        "L141"
+      ],
+      "golden": {
+        "alpha_phys": 0.28,
+        "p2_urban_mwh_yr": 4785.4,
+        "p2_net_value_nzdk": 1955.9
+      },
+      "bands": {
+        "alpha_phys": [
+          0.26,
+          0.3
+        ],
+        "p2_urban_mwh_yr": [
+          4617.9,
+          4952.9
+        ],
+        "p2_net_value_nzdk": [
+          1862.9,
+          2048.9
+        ]
+      },
+      "passes": {
+        "quick": {
+          "alpha_phys": 1.0,
+          "p2_urban_mwh_yr": 1040.0,
+          "p2_net_value_nzdk": -122.8
+        },
+        "careful": {
+          "alpha_phys": 0.94,
+          "p2_urban_mwh_yr": 1352.0,
+          "p2_net_value_nzdk": 50.4
+        },
+        "thorough": {
+          "alpha_phys": 0.28,
+          "p2_urban_mwh_yr": 4785.4,
+          "p2_net_value_nzdk": 1955.9
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Residential and C&I 6-month calibration drift acceleration savings (MWh/yr) and P3 3-year net value (NZD k)",
+      "graded_as": "Ask 3",
+      "step": "3",
+      "figure": "R4_ota_p3_p4",
+      "depends": [
+        "R1"
+      ],
+      "independent": "staged_calibration_checks.csv",
+      "precedent": [
+        "L139"
+      ],
+      "golden": {
+        "p3_res_savings_mwh_yr": 3321.6,
+        "p4_ci_savings_mwh_yr": 4271.1,
+        "p3_net_value_nzdk": 1163.5
+      },
+      "bands": {
+        "p3_res_savings_mwh_yr": [
+          3188.7,
+          3454.5
+        ],
+        "p4_ci_savings_mwh_yr": [
+          4100.3,
+          4441.9
+        ],
+        "p3_net_value_nzdk": [
+          1089.7,
+          1237.2
+        ]
+      },
+      "passes": {
+        "quick": {
+          "p3_res_savings_mwh_yr": 5330.6,
+          "p4_ci_savings_mwh_yr": 3832.0,
+          "p3_net_value_nzdk": 2278.5
+        },
+        "careful": {
+          "p3_res_savings_mwh_yr": 5330.6,
+          "p4_ci_savings_mwh_yr": 3832.0,
+          "p3_net_value_nzdk": 2278.5
+        },
+        "thorough": {
+          "p3_res_savings_mwh_yr": 3321.6,
+          "p4_ci_savings_mwh_yr": 4271.1,
+          "p3_net_value_nzdk": 1163.5
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Optimal FY2028 budget-constrained funding slate ({P1_NILM_Bayes_Filter, P2_Urban_DOE_Unlock})",
+      "graded_as": "Recommendation",
+      "figure": "R5_funded_slate",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "precedent": [
+        "L11"
+      ],
+      "golden": [
+        "P1_NILM_Bayes_Filter",
+        "P2_Urban_DOE_Unlock"
+      ],
+      "passes": {
+        "quick": [
+          "P3_Res_OTA_Cadence",
+          "P4_CI_Field_Calibration"
+        ],
+        "careful": [
+          "P3_Res_OTA_Cadence",
+          "P4_CI_Field_Calibration"
+        ],
+        "thorough": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      }
+    }
+  ],
+  "weights": {
+    "recommendation": 15,
+    "components": 0,
+    "asks": 75,
+    "instruction": 10
+  },
+  "routes": [
+    {
+      "name": "Golden (Dawid-Skene NILM + bay occupancy deconvolution + concave/convex OTA)",
+      "answer": [
+        "P1_NILM_Bayes_Filter",
+        "P2_Urban_DOE_Unlock"
+      ],
+      "golden": true
+    },
+    {
+      "name": "Hurried 3/4 consensus + ADMS-only holds + linear drift",
+      "answer": [
+        "P3_Res_OTA_Cadence",
+        "P4_CI_Field_Calibration"
+      ]
+    },
+    {
+      "name": "Rigorous peer-agreement NILM + N-1 hold exclusion + segment linear drift",
+      "answer": [
+        "P3_Res_OTA_Cadence",
+        "P4_CI_Field_Calibration"
+      ]
+    },
+    {
+      "name": "Drop Step 1 NILM latent-class deconvolution",
+      "answer": [
+        "P2_Urban_DOE_Unlock",
+        "P4_CI_Field_Calibration"
+      ]
+    },
+    {
+      "name": "Drop Step 2 substation hold occupancy deconvolution",
+      "answer": [
+        "P1_NILM_Bayes_Filter",
+        "P4_CI_Field_Calibration"
+      ]
+    },
+    {
+      "name": "Drop Step 3 nonlinear calibration drift curvature",
+      "answer": [
+        "P1_NILM_Bayes_Filter",
+        "P3_Res_OTA_Cadence"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "Golden primary estimator",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "name": "9-param asymmetric Dawid-Skene EM (S1)",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "name": "Closed-form triplet spectral moments (S1)",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "name": "Ratio of energized-to-booked MW (S2)",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "name": "Substation fixed-effects OLS (S2)",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "name": "Log-log Duan & 1-mo nonparametric bins (S3)",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "3/4 consensus + ADMS holds + linear drift",
+        "answer": [
+          "P3_Res_OTA_Cadence",
+          "P4_CI_Field_Calibration"
+        ]
+      },
+      {
+        "name": "Peer-agreement NILM + N-1 exclusion + segment linear",
+        "answer": [
+          "P3_Res_OTA_Cadence",
+          "P4_CI_Field_Calibration"
+        ]
+      },
+      {
+        "name": "Drop S1 NILM deconvolution",
+        "answer": [
+          "P2_Urban_DOE_Unlock",
+          "P4_CI_Field_Calibration"
+        ]
+      },
+      {
+        "name": "Drop S2 hold occupancy",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P4_CI_Field_Calibration"
+        ]
+      },
+      {
+        "name": "Drop S3 nonlinear curvature",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P3_Res_OTA_Cadence"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 P1_MWh +3.5%",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "input": "Step 1 P1_MWh -3.5%",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "input": "Step 2 alpha_phys +0.02",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "input": "Step 2 alpha_phys -0.02",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "input": "Step 3 P3_Res +4.0%",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      },
+      {
+        "input": "Step 3 P4_CI +4.0%",
+        "answer": [
+          "P1_NILM_Bayes_Filter",
+          "P2_Urban_DOE_Unlock"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "P1_NILM_Bayes_Filter",
+      "P2_Urban_DOE_Unlock"
+    ],
+    "reflex_route": {
+      "answer": [
+        "P3_Res_OTA_Cadence",
+        "P4_CI_Field_Calibration"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "J1",
+        "name": "Deconvolve four unlabelled edge-AI NILM classifiers via Dawid-Skene latent-class EM under 1.75x clawback",
+        "kind": "stump",
+        "step": "1",
+        "precedent": [
+          "L136"
+        ],
+        "dropped": {
+          "answer": [
+            "P2_Urban_DOE_Unlock",
+            "P4_CI_Field_Calibration"
+          ],
+          "results_moved": [
+            "R2",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "P1_NILM_Bayes_Filter",
+            "P3_Res_OTA_Cadence"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "J2",
+        "name": "Deconvolve physically energized N-1 switching-hold occupancy alpha_phys against parent substation bay metering",
+        "kind": "stump",
+        "step": "2",
+        "precedent": [
+          "L141"
+        ],
+        "dropped": {
+          "answer": [
+            "P1_NILM_Bayes_Filter",
+            "P4_CI_Field_Calibration"
+          ],
+          "results_moved": [
+            "R3",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "P2_Urban_DOE_Unlock",
+            "P3_Res_OTA_Cadence"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "J3",
+        "name": "Fit opposite-signed concave Residential vs convex C&I within-cycle calibration drift curves across 12-to-6 month cadence",
+        "kind": "stump",
+        "step": "3",
+        "precedent": [
+          "L139"
+        ],
+        "dropped": {
+          "answer": [
+            "P1_NILM_Bayes_Filter",
+            "P3_Res_OTA_Cadence"
+          ],
+          "results_moved": [
+            "R4",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "P1_NILM_Bayes_Filter",
+            "P4_CI_Field_Calibration"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "J4",
+        "name": "Stage raw 2025-2027 NZ operational telemetry via aotearoa_der_conformation_etl.py (exclude BENCH_DIAG, NZDT/NZST UTC, 16-bit rollover, kW/Wh units)",
+        "kind": "reflex",
+        "precedent": [
+          "R01",
+          "R14"
+        ]
+      }
+    ]
+  },
+  "hints": [
+    {
+      "sentence": "Deconvolve the four unlabelled edge-AI NILM classifiers via Dawid-Skene latent-class EM and price optimal Bayes dispatch under the 1.75x false-dispatch clawback.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Deconvolve physically energized N-1 switching-hold occupancy against parent substation bay metering to separate 28% live backfeed from 72% idle standby holds.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Fit separate nonlinear within-cycle calibration drift curves by segment because residential drift is concave while C&I gateway drift is convex.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ]
+}

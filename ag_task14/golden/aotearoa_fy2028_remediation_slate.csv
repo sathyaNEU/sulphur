@@ -1,0 +1,6 @@
+program_id,rank,funding_decision,upfront_capex_nzd_k,annual_recovery_mwh,gross_3yr_value_nzd_k,net_3yr_value_nzd_k
+P1_NILM_Bayes_Filter,1,FUND,660.0,5190.7,2880.8,2220.8
+P2_Urban_DOE_Unlock,2,FUND,700.0,4785.4,2655.9,1955.9
+P4_CI_Field_Calibration,3,DEFER,670.0,4271.1,2370.5,1700.5
+P3_Res_OTA_Cadence,4,DEFER,680.0,3321.6,1843.5,1163.5
+P5_Rural_Static_Waiver,5,DEFER,660.0,276.8,153.6,-506.4

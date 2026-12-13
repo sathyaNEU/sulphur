@@ -1,0 +1,28 @@
+{
+  "task": "ag_task14",
+  "organisation": "Aotearoa Distributed Flex Ltd",
+  "domain": "energy-systems-utilities",
+  "subdomain": "distribution-losses-energy-balance",
+  "objective": "etl",
+  "as_of_date": "2028-03-15",
+  "pull_date": "2028-03-15",
+  "source": "Synthetic operational telemetry generated from ag_task14/generator/pack.py (seed 142028) simulating New Zealand DER flexibility archives",
+  "license": "Synthetic benchmark data (CC0-1.0 / internal benchmark generation)",
+  "timezone": "Pacific/Auckland",
+  "currency": "NZD",
+  "seed": 142028,
+  "files_in_target": [
+    "adms_feeder_headroom_2025_2027.csv",
+    "aotearoa_der_conformation_etl.py",
+    "fy2028_remediation_programme_register.xlsx",
+    "inverter_ota_calibration_log_2025_2027.csv",
+    "lidar_vegetation_clearance_2027.csv",
+    "nilm_classifier_events_2025_2027.csv",
+    "planned_switching_bookings_2025_2027.csv",
+    "schedule_adf_flex_2028.pdf",
+    "substation_bay_load_2025_2027.csv",
+    "transformer_dga_lab_samples_2027.csv",
+    "waikato_pole_attachment_tariff_2028.xlsx"
+  ],
+  "etl_lines": 1714
+}
