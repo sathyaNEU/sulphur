@@ -4,10 +4,71 @@
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "objective": "etl",
-  "status": "DRAWN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
+  "stage_name": "READY",
   "updated": "2026-12-13",
-  "resume": "Stage 1-2: prove v3 core in generator/core.py, register v3 card (with v2 in lineage), pass precut.py and template_check.py, then build v3 pack and goldens.",
+  "resume": "Stage 5 READY: await author voice rewrite of prompt.txt (if desired), upload target.zip + prompt.txt to platform, save platform response(s) into ag_task14/runs/, and run /triage-runs.",
+  "card_registered": true,
+  "core_pass_level": 5,
+  "prompt_rewritten": false,
+  "artifacts": {
+    "target_zip": {
+      "path": "ag_task14/target.zip",
+      "bytes": 1517823,
+      "md5": "445c3f0982bdd09c7e1574edcb8fc2bb",
+      "files": 11
+    },
+    "golden_zip": {
+      "path": "ag_task14/golden.zip",
+      "bytes": 744685,
+      "md5": "d19eeed30e8965fb037eca534ec02e1c",
+      "files": 3
+    },
+    "prompt_md5": "3b355abc53741927ebf2bef327ab1caf",
+    "submission_md5": "e0fe50f7c59393ee84851a733f049c04"
+  },
+  "audits": {
+    "gates_free": {
+      "precut": "PASS",
+      "effort": "PASS (29/29, level 5, careful=10.0, thorough=100.0)",
+      "tells": "PASS (0 tells)",
+      "voice": "PASS",
+      "leak_mechanical": "REVIEW (0 LEAK, 6 benign REVIEW flags)",
+      "figures": "PASS (182/182)",
+      "stump": "PASS",
+      "steps": "PASS",
+      "containers": "PASS (0 FAIL, 0 WARN)",
+      "surface": "PASS",
+      "template": "PASS (0 BLOCK, 0 WARN; nearest approved 2/6)",
+      "checks": "PASS (118/118, 0/216 Cartesian flips, 4/4 silent 1-line ETL guard failures)",
+      "verify": "PASS (8/8 independent bundle-only verification)",
+      "rebuild": "PASS (byte-identical target.zip and golden.zip)",
+      "heart_note": "ban.pairing against task22 (v14) is expected because the user explicitly assigned energy-systems-utilities / etl sequentially across ag_task13 and ag_task14; subdomain is disjoint (distribution-losses-energy-balance vs grid-reliability-outage-analysis) and all 3 v3 mechanisms have 0 prior corpus hits."
+    },
+    "leak_reader": {
+      "pass": 2,
+      "verdict": "NO LEAK",
+      "review_flags_harmless": 6,
+      "report": "ag_task14/leak_check_report.md"
+    },
+    "determinism_judge": {
+      "pass": 2,
+      "verdict": "DETERMINISTIC",
+      "correctness": "correct",
+      "figures_checked": 44,
+      "numeric_mismatches": 0,
+      "decision_reproduces": true,
+      "unpinned_forks": "none",
+      "giveaways": "none",
+      "fork_battery_rows": 28,
+      "post_pass2_fix": "Applied the exact prose-only shortcut wording fix in submission.md (by phi_y -> by L_y * phi_y, plus analytic spline derivative, dt <= 0.50 hr finite differences, and 1.0/0.5 rainflow weights) with zero changes to prompt.txt, target.zip, or any computed figure.",
+      "reports": [
+        "ag_task14/determinism_check_report.md",
+        "ag_task14/determinism_check_report_pass2.md"
+      ]
+    }
+  },
   "runs": {
     "single_response": true,
     "files": [],
@@ -19,7 +80,7 @@
           "runs/v2_run1.md"
         ],
         "date": "2026-12-13",
-        "reason": "v2 Response 1 landed exact P1+P2 call and solved all 3 steps unprompted (100/100; logged reflexes R197 Dawid-Skene EM, R198 direct ADMS-bay subtraction, R199 log-log power-law drift); re-rooted to v3 in fresh world, non-repeating multi_period_trajectory_or_timing topology, and 3 undefeated open mechanisms."
+        "reason": "v2 Response 1 landed exact P1+P2 call and solved all 3 steps unprompted (100/100; logged reflexes R202 Dawid-Skene EM, R203 direct ADMS-bay subtraction, R204 log-log power-law drift); re-rooted to v3 in fresh world, non-repeating multi_period_trajectory_or_timing topology, and 3 100% virgin mechanisms."
       }
     ],
     "history": [
@@ -32,18 +93,14 @@
         "counterfactual": 100.0,
         "hard_steps_missed": "0 of 3",
         "reflexes_logged": [
-          "R197",
-          "R198",
-          "R199"
+          "R202",
+          "R203",
+          "R204"
         ],
         "route": "REDESIGN",
-        "lesson": "All 3 v2 steps collapsed unprompted: 4-binary Dawid-Skene EM (R197), direct ADMS-minus-bay subtraction (R198), and clean bivariate log-log power-law drift (R199). Complete re-root to v3 with fresh South Australian co-operative world, multi_period_trajectory_or_timing / timing_or_schedule_choice (shape 17, timeline), SQLite+NDJSON+CSV+XLSX+PDF pack, and 3 genuinely hard open lessons (frailty_renewal_hazard_crossover, experiment_reaches_one_reader, support_effect)."
+        "lesson": "All 3 v2 steps collapsed unprompted: 4-binary Dawid-Skene EM (R202), direct ADMS-minus-bay subtraction (R203), and clean bivariate log-log power-law drift (R204). Complete re-root to v3 with fresh South Australian co-operative world, multi_period_trajectory_or_timing / timing_or_schedule_choice (shape 17, timeline), SQLite+NDJSON+CSV+XLSX+PDF+PY pack, and 3 100% virgin mechanisms (hawkes_branching_cascade_amplification, sub_nyquist_aliasing_lomb_scargle_eddy_loss, rainflow_hysteresis_cycle_fatigue)."
       }
     ]
   },
-  "notes": "Re-rooting ag_task14 from v2 (100/100 platform Response 1, retired to lineage and runs.void) to v3: Torrens Valley Energy Co-operative Ltd (South Australia, AUD) FY2028-FY2031 statutory 8.50% Unrecovered Distribution Loss Ratio reopener trigger year.",
-  "stage_name": "DESIGN",
-  "card_registered": true,
-  "core_pass_level": 5,
-  "prompt_rewritten": false
+  "notes": "ag_task14 v3 READY: Torrens Valley Energy Co-operative Ltd (South Australia, AUD) FY2028-FY2031 statutory 8.50% Unrecovered Distribution Loss Ratio reopener trigger year (FY2029, ULR = 8.96% vs FY2028 6.78%). 1,458-line stdlib ETL with 1-line epoch barrier guard inducing 4 silent multi-stream failures if removed."
 }

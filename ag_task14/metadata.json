@@ -1,28 +1,95 @@
 {
   "task": "ag_task14",
-  "organisation": "Aotearoa Distributed Flex Ltd",
-  "domain": "energy-systems-utilities",
-  "subdomain": "distribution-losses-energy-balance",
-  "objective": "etl",
-  "as_of_date": "2028-03-15",
-  "pull_date": "2028-03-15",
-  "source": "Synthetic operational telemetry generated from ag_task14/generator/pack.py (seed 142028) simulating New Zealand DER flexibility archives",
-  "license": "Synthetic benchmark data (CC0-1.0 / internal benchmark generation)",
-  "timezone": "Pacific/Auckland",
-  "currency": "NZD",
-  "seed": 142028,
-  "files_in_target": [
-    "adms_feeder_headroom_2025_2027.csv",
-    "aotearoa_der_conformation_etl.py",
-    "fy2028_remediation_programme_register.xlsx",
-    "inverter_ota_calibration_log_2025_2027.csv",
-    "lidar_vegetation_clearance_2027.csv",
-    "nilm_classifier_events_2025_2027.csv",
-    "planned_switching_bookings_2025_2027.csv",
-    "schedule_adf_flex_2028.pdf",
-    "substation_bay_load_2025_2027.csv",
-    "transformer_dga_lab_samples_2027.csv",
-    "waikato_pole_attachment_tariff_2028.xlsx"
+  "organisation": "Torrens Valley Energy Co-operative Ltd",
+  "as_of": "2028-02-14",
+  "decision": "Earliest fiscal year in FY2028 to FY2031 breaching the 8.50 percent Unrecovered Distribution Loss Ratio reopener ceiling",
+  "deliverables": [
+    "torrens_fy2028_ulr_reopener_model.xlsx",
+    "torrens_fy2028_ulr_regulatory_brief.pptx",
+    "torrens_fy2028_ulr_pipeline.py"
   ],
-  "etl_lines": 1714
+  "forward_files": [
+    "tvec_fy2028_2031_network_outlook.xlsx",
+    "bess_fy2028_2031_dispatch_profiles.csv",
+    "sa_streetlighting_luminaire_schedule_2028.xlsx"
+  ],
+  "distractor_files": [
+    "sa_relay_protection_calibration_2027.csv",
+    "co_op_battery_inverter_warranty_2027.csv",
+    "sa_streetlighting_luminaire_schedule_2028.xlsx"
+  ],
+  "stated_inputs": {
+    "ulr_ceiling_pct": 8.5,
+    "e_core_fixed_gwh": 18.0,
+    "c_eddy_w_per_a2hr2": 0.0074,
+    "bess_fresh_r0_mohm": 3.5,
+    "n_feeders": 12
+  },
+  "field_terms": [
+    "Unrecovered Distribution Loss Ratio",
+    "Schedule TVEC-ULR-2028",
+    "ACST",
+    "ACDT",
+    "NEM",
+    "BESS",
+    "EIS",
+    "SCADA"
+  ],
+  "files": {
+    "schedule_tvec_ulr_2028.pdf": {
+      "source": "Internal regulatory filing schedule (synthetic)",
+      "pull_date": "2028-02-10",
+      "license": "CC-BY-4.0"
+    },
+    "torrens_energy_balance_etl.py": {
+      "source": "Internal SCADA telemetry ETL codebase (synthetic)",
+      "pull_date": "2028-02-08",
+      "license": "CC-BY-4.0"
+    },
+    "mv_fault_events_2025_2027.sqlite": {
+      "source": "Simulated OMS/ADMS MV feeder fault database",
+      "pull_date": "2028-01-22",
+      "license": "CC-BY-4.0"
+    },
+    "inverter_harmonic_current_polls_2025_2027.ndjson": {
+      "source": "Simulated power-quality SCADA historian polls",
+      "pull_date": "2028-01-25",
+      "license": "CC-BY-4.0"
+    },
+    "bess_5min_soc_telemetry_2025_2027.csv": {
+      "source": "Simulated 5-minute NEM community BESS SoC export",
+      "pull_date": "2028-01-28",
+      "license": "CC-BY-4.0"
+    },
+    "bess_rack_impedance_tests_2025_2027.csv": {
+      "source": "Simulated annual BESS rack EIS test register",
+      "pull_date": "2028-01-29",
+      "license": "CC-BY-4.0"
+    },
+    "bess_fy2028_2031_dispatch_profiles.csv": {
+      "source": "Simulated FY2028-FY2031 NEM BESS dispatch schedule",
+      "pull_date": "2028-02-07",
+      "license": "CC-BY-4.0"
+    },
+    "tvec_fy2028_2031_network_outlook.xlsx": {
+      "source": "Simulated network planning regulatory outlook workbook",
+      "pull_date": "2028-02-09",
+      "license": "CC-BY-4.0"
+    },
+    "sa_relay_protection_calibration_2027.csv": {
+      "source": "Simulated zone-substation relay calibration log",
+      "pull_date": "2028-01-18",
+      "license": "CC-BY-4.0"
+    },
+    "co_op_battery_inverter_warranty_2027.csv": {
+      "source": "Simulated community BESS warranty register",
+      "pull_date": "2028-01-19",
+      "license": "CC-BY-4.0"
+    },
+    "sa_streetlighting_luminaire_schedule_2028.xlsx": {
+      "source": "Simulated SA public streetlighting tariff schedule",
+      "pull_date": "2028-02-05",
+      "license": "CC-BY-4.0"
+    }
+  }
 }

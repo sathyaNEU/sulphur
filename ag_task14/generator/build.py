@@ -1,61 +1,67 @@
 #!/usr/bin/env python3
 """
-ag_task14 v2 (Aotearoa Distributed Flex Ltd) — Master Deterministic Build Script
-================================================================================
-Runs pack -> analysis -> goldens -> checks -> verify in sequence.
-Supports `--out <dir>` so `gates.py --full` parallel rebuild_twice never collides
-with in-place checks on ag_task14/target/.
+ag_task14 v3 -- Single-Entry Deterministic Build Orchestrator
+Builds target/, target.zip, metadata.json, figures.json, effort.json, golden/, golden.zip, and submission.md.
+Supports `--out <dir>` for isolated byte-identical rebuild verification (gates.py --full).
 """
+
 from __future__ import annotations
 
+import argparse
 import hashlib
+import os
 import sys
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-TASK_DIR = HERE.parent
-sys.path.insert(0, str(HERE))
+GEN_DIR = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.abspath(os.path.join(GEN_DIR, ".."))
+sys.path.insert(0, GEN_DIR)
 
 import analysis  # noqa: E402
 import checks  # noqa: E402
+import core  # noqa: E402
 import goldens  # noqa: E402
 import pack  # noqa: E402
 import verify  # noqa: E402
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(65536), b""):
+def _md5(path: str) -> str:
+    h = hashlib.md5()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
 
 
-def main() -> int:
-    out_root = None
-    if "--out" in sys.argv:
-        out_root = Path(sys.argv[sys.argv.index("--out") + 1]).resolve()
-        out_root.mkdir(parents=True, exist_ok=True)
-    root = out_root if out_root is not None else TASK_DIR
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Build ag_task14 v3 end-to-end deterministically.")
+    ap.add_argument("--out", default=None, help="Optional isolated output directory (for byte-identical rebuild checks)")
+    ap.add_argument("--skip-verify", action="store_true", help="Skip checks.py and verify.py on in-place build")
+    args = ap.parse_args(argv)
 
-    print("[1/5] Building input pack under target/ and target.zip ...")
-    pack.build_pack(out_root=out_root)
+    out_root = os.path.abspath(args.out) if args.out else TASK_DIR
+    os.makedirs(out_root, exist_ok=True)
+    target_dir = os.path.join(out_root, "target")
+    fig_path = os.path.join(out_root, "figures.json") if args.out else analysis.FIGURES_PATH
+    eff_path = os.path.join(out_root, "effort.json") if args.out else analysis.EFFORT_PATH
 
-    print("[2/5] Running shipped staging ETL and emitting figures.json & effort.json ...")
-    analysis.analyze_pack(out_root=out_root)
+    print(f"=== [1/3] Building pack under {out_root} (seed={core.SEED}) ===")
+    pack.build_pack(seed=core.SEED, out_root=out_root)
 
-    print("[3/5] Building golden deliverables, golden.zip, and submission.md ...")
-    goldens.build_goldens(out_root=out_root)
+    print("=== [2/3] Running cut-pack empirical analysis ===")
+    figs, _ = analysis.run_analysis(target_dir=target_dir, write_files=True, figures_path=fig_path, effort_path=eff_path)
 
-    print("[4/5] Running checks.py (SF1-SF10, R1-R7, 448-combo sweep, 1-line ETL guard) ...")
-    checks.run_checks(out_root=out_root)
+    print("=== [3/3] Building golden deliverables, golden.zip, and submission.md ===")
+    goldens.build_goldens(figs=figs, out_root=out_root)
 
-    print("[5/5] Running independent bundle-only verify.py ...")
-    verify.verify_bundle(out_root=out_root)
+    tz = os.path.join(out_root, "target.zip")
+    gz = os.path.join(out_root, "golden.zip")
+    print(f"  target.zip: {os.path.getsize(tz):,} bytes | md5={_md5(tz)}")
+    print(f"  golden.zip: {os.path.getsize(gz):,} bytes | md5={_md5(gz)}")
 
-    print("SHA-256 digests:")
-    print(f"  target.zip : {sha256_file(root / 'target.zip')}")
-    print(f"  golden.zip : {sha256_file(root / 'golden.zip')}")
+    if not args.out and not args.skip_verify:
+        checks.run_checks()
+        verify.verify_bundle()
+
     return 0
 
 

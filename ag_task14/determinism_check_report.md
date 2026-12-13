@@ -1,153 +1,160 @@
-# Determinism Audit Report — `ag_task14` (Holistic Audit v6, Determinism Mode)
+# Determinism Check Report — `ag_task14` (Holistic Audit v6, Determinism Mode)
 
-- **Audit workspace**: `/tmp/holistic-ag_task14-determinism-az3b_7ud` (11 input files; determinism mode; client spec `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`; isolation honored — only workspace inputs and written answer blocks were read; `DESIGN_NOTE.md`, `generator/`, `golden/`, `figures.json`, `effort.json`, `pipeline.json`, `metadata.json`, and the stump answer were never accessed).
-- **Input MD5s (`manifest.json`)**:
-  - `prompt.txt`: `b0d79f6cbb2adaa5d507f0e2df970155`
-  - `target.zip`: `8c9eb835679cd77888713379a579b0ff`
-  - `submission.md`: `0548b39788e626b49f568a7af52a0886`
-
----
-
-## Verdict & Disposition
-
-- **Verdict**: **`DETERMINISTIC`**
-- **Disposition**: **`FIX_NOW`** (answer-block edits only in `submission.md`; zero changes to `prompt.txt` or `target/`).
-
-### Holistic Audit Summary Lines
-- **correctness**: `pass` (all staged counts, headline recommendations, supplementary figures, and Step-by-Step outputs independently derived and matched to reported precision; minor band-completeness and prose-precision edits required in `submission.md` answer blocks only)
-- **figures_checked**: 26 deciding and supporting figures + 16 valid box variants + 6 wrong-approach routes + 18 fork rows (all run in code via `python3 -I`)
-- **mismatches**: 0 headline/deciding mismatches. Minor answer-block precision/band issues:
-  1. Missing acceptance bands on `P5` MWh, `P5` 3-yr Net Value, and `P4` 3-yr Net Value in `Answers to the supplementary questions`.
-  2. Unpropagated Net Value bands on `P1`, `P2`, `P3` (applying `+/- 3.5%` / `+/- 4.0%` after subtracting fixed Capex narrows implied MWh tolerance and creates an internal inconsistency on `P3`: direct empirical mean passes P3 MWh `3,226.3` in `[3,188.7, 3,454.5]` yet misses P3 Net Value `1,110.6` vs `[1,117.0, 1,210.0]`).
-  3. Minor precision/clarity items in the Alternatives box and Step-by-Step (Rule 6): 3-of-4 NILM consensus figure `3,727.9 MWh/yr (NZD 1,409.0k)` is the equal-accuracy model's self-estimate (`e = 0.2670, pi = 0.4705`) whereas realized net recovery of `k >= 3` under Sym-DS posteriors is `4,085.0 MWh/yr (NZD 1,607.2k)`; `5,183.7 MWh/yr` is 1%-Winsorized `[1%, 99%]` rather than 1%-trimmed; 5-knot piecewise-linear spline `3,370.4 / 4,281.8` requires stating knot locations `[1, 3, 6, 9, 12]`; 1-month vs 2-month bin outputs should be stated separately; exact Step 2 `t`-stats (`df = 8,344`) are `218.7` vs `0` and `563.0` vs `1` (vs `218.6` / `563.1` written).
-- **decision_reproduces**: `yes` — Fund **`P1_NILM_Bayes_Filter` + `P2_Urban_DOE_Unlock`** (Capex `NZD 1,360.0k <= 1,400k`, 3-yr Net Value `NZD 4,176.7k`, margin `+NZD 255.4k` over runner-up `P1 + P4` at `NZD 3,921.3k`).
-- **determinism**: `pinned` (decision uniquely forced across every defensible estimator, choice point, and combined rival; answer-block bands need repair under `FIX_NOW` so no valid rival is unfairly marked outside band).
-- **unpinned_forks**: None that flip the call. Band-coverage gaps in `submission.md` only:
-  - `P5` unbanded in answer block: author's own valid Step 2 box routes give `P5 = 293.2 MWh/yr / -497.3k` (hold-hours free-intercept OLS, `+5.9%` MWh) and `394.0 MWh/yr / -441.3k` (Huber IRLS, `+42.3%` MWh / `+12.9%` Net Val), while `alpha_phys in [0.260, 0.300]` maps `P5` to `[-143.0, +685.4 MWh/yr]` and `[-739.4, -279.6 NZD k]` (always negative, always ranked #5).
-  - `P4` Net Value unbanded in answer block: valid Step 3 rivals span `1,679.1k` (Huber NLS) to `1,756.2k` (WNLS `1/mu^2`); propagated from stated P4 MWh band `[4,100.3, 4,441.9]` -> `[1,605.7, 1,795.3]`.
-  - `P3` Net Value band `[1,117.0, 1,210.0]` excludes direct empirical mean (`3,226.3 MWh/yr` / `1,110.6k`) only because Capex was not excluded prior to applying `+/- 4.0%` (propagated band `[1,089.7, 1,237.2]` admits it cleanly).
-  - Asymmetric 3rd-moment Parisi spectral MoM (`e0 = 0.0703`, `P1 = 4,953.1 MWh/yr`, `Net Val = 2,089.0k`, same 7 patterns, same `{P1, P2}` call): falls outside P1 MWh `[5,009.0, 5,372.4]` because 3rd central moments are numerically ill-conditioned near `pi = 0.5` (`TVD = 0.0090` vs `0.0042` Asym EM / `0.0057` Sym EM); every EM, Bayesian, and symmetric spectral estimator stays tightly in `[5,118.6, 5,208.2]`.
-- **giveaways**: `none` (all 11 input files scanned across CSV, PY, XLSX XML, and PDF text; zero golden results or method leaks in inputs; Gate B vocabulary 100% grounded in `schedule_adf_flex_2028.pdf` and `fy2028_remediation_programme_register.xlsx`).
+- **Audit workspace:** `/tmp/holistic-ag_task14-determinism-2ledbbjz` (`holistic.py ag_task14 --mode determinism`, exit 0)
+- **Manifest MD5s:**
+  - `prompt.txt`: `3b355abc53741927ebf2bef327ab1caf`
+  - `target.zip`: `132f55841089e08682ef1b5a47a9a4f3`
+  - `submission.md`: `b7752609fd452da8b89db0a56c8fda02`
+- **Verdict:** **DETERMINISTIC (`SOLUTION_WRONG`)**
+- **Disposition:** **FIX_NOW** (answer-block edits in `submission.md` only, plus syncing golden deliverables if they embed the unrefined Step 2 grid figure; `prompt.txt` and `target.zip` remain byte-identical with zero model-rerun impact).
 
 ---
 
-## Step 0: Pre-flight — PASS
+## Holistic Audit v6 Summary Lines
 
-1. **Answer present**: Final recommendation, supplementary answers, Step-by-Step (Stage 0 + Independent steps 1–3 + Combine), and Alternatives box are all populated with concrete values.
-2. **Inputs belong to this task**: All 11 files belong to Aotearoa Distributed Flex Ltd (Waikato, Canterbury, Auckland, Wellington; FY2028 DER remediation programs `P1..P5`; 2025–2027 operational extracts plus 3 benign distractors: `lidar_vegetation_clearance_2027.csv`, `transformer_dga_lab_samples_2027.csv`, `waikato_pole_attachment_tariff_2028.xlsx`).
-
----
-
-## Part A: Solution Correctness — PASS (Independent Derivation vs Author)
-
-All figures were derived from `inputs/` via independent scripts in `work/` before comparison.
-
-### Stage 0: Staging ETL & Clean-Room Verification
-Running `inputs/aotearoa_der_conformation_etl.py` unmodified (`Schema audit: PASS (0 issues)`) and an independent clean-room implementation written solely from `schedule_adf_flex_2028.pdf` Section 1.2 produce **identical row keys and values** (`max_val_diff <= 5e-5` purely from 4-decimal CSV formatting):
-
-| Stream | Raw | `BENCH_DIAG` | Dups/Superseded | Staged (Shipped ETL) | Staged (Clean-Room) | Author | Match |
-|---|---:|---:|---:|---:|---:|---:|---|
-| `nilm_events` | 37,140 | 240 | 900 | 36,000 | 36,000 | 36,000 | Exact |
-| `adms_headroom` | 27,041 | 150 | 611 | 26,280 | 26,280 | 26,280 | Exact |
-| `switching_bookings` | 8,705 | 90 | 270 | 8,345 | 8,345 | 8,345 | Exact |
-| `substation_bay` | 26,926 | 150 | 496 | 26,280 | 26,280 | 26,280 | Exact |
-| `calibration_checks` | 14,808 | 120 | 288 | 14,400 | 14,400 | 14,400 | Exact |
-
-Key integrity checks: 0 nulls across all staged columns; exact 1:1 `(substation_id, slot_utc)` match between `adms_headroom` and `substation_bay` (26,280 rows = 4,380 hrs/substation across 6 substations); 100% of 8,345 `switching_bookings` keys join to ADMS/Bay; 0 ambiguous DST fold timestamps; 0 rollover-straddling duplicate keys; `stale_dropped = 0`.
-
-### Deciding Figures Reconciliation (Derived vs Author)
-
-| Metric | Independently Derived | Author Written | Author Stated Band | Status |
-|---|---:|---:|---|---|
-| **Main call** | Fund `P1_NILM_Bayes_Filter` + `P2_Urban_DOE_Unlock` | Fund `P1_NILM_Bayes_Filter` + `P2_Urban_DOE_Unlock` | — | Exact |
-| Combined Capex (NZD k) | `1,360.0` (`<= 1,400`) | `1,360.0` | Exact | Exact |
-| Combined 3-yr Net Value (NZD k) | `4,176.745` (`4,176.7`) | `4,176.7` | — | Exact |
-| Runner-up `P1 + P4` 3-yr Net Value (NZD k) | `3,921.322` (`3,921.3`) | `3,921.3` | — | Exact |
-| Margin over runner-up (NZD k) | `+255.423` (`+255.4`) | `+255.4` | — | Exact |
-| **Step 1**: Latent prevalence `pi` | `0.470540` (`0.4705`) | `0.4705` | — | Exact |
-| **Step 1**: Classifier error rates `e` | `[0.0636, 0.2173, 0.3537, 0.3885]` | `[0.0636, 0.2173, 0.3537, 0.3885]` | — | Exact |
-| **Step 1**: GridPulse-v3 error rate | `0.0636` (`0.064`) | `0.064` | `0.049 to 0.079` | Exact |
-| **Step 1**: Dispatched patterns (`P > 7/11`) | 7 (`min post 0.7578`, `max rej 0.5582`) | 7 (`0.758` / `0.558`) | — | Exact |
-| **Step 1**: `P1` Annual Net Recovery (MWh/yr) | `5,190.703` (`5,190.7`) | `5,190.7` | `5,009.0 to 5,372.4` | Exact |
-| **Step 1**: `P1` 3-yr Net Value (NZD k) | `2,220.840` (`2,220.8`) | `2,220.8` | `2,143.1 to 2,298.5` | Exact (band narrower than MWh-propagated `[2,120.0, 2,321.7]`) |
-| **Step 2**: Non-hold `mean|bay - adms|` (MW) | `0.121736` (`0.1217`) | `0.1217` | — | Exact |
-| **Step 2**: `alpha_phys` (through-origin OLS) | `0.279728` (`0.280`, `SE 0.001279`) | `0.2797` / `0.280` (`SE 0.0013`) | `0.260 to 0.300` | Exact |
-| **Step 2**: `P2` Annual Recovery (MWh/yr) | `4,785.415` (`4,785.4`) | `4,785.4` | `4,617.9 to 4,952.9` | Exact |
-| **Step 2**: `P2` 3-yr Net Value (NZD k) | `1,955.905` (`1,955.9`) | `1,955.9` | `1,887.4 to 2,024.4` | Exact (band narrower than MWh-propagated `[1,862.9, 2,048.9]`) |
-| **Step 2**: `P5` Annual Recovery (MWh/yr) | `276.834` (`276.8`) | `276.8` | *(omitted)* | **FIX_NOW: add band** |
-| **Step 2**: `P5` 3-yr Net Value (NZD k) | `-506.357` (`-506.4`) | `-506.4` | *(omitted)* | **FIX_NOW: add band** |
-| **Step 3**: Residential curvature `b2` (`t`) | `-0.49286` (`t = -116.68`) | `-0.49286` (`t = -116.7`) | — | Exact |
-| **Step 3**: C&I curvature `b2` (`t`) | `+6.39621` (`t = +91.81`) | `+6.39621` (`t = +91.8`) | — | Exact |
-| **Step 3**: Residential power-law `(c, p)` | `(24.3332, 0.4036)`, cut `24.40%` | `(24.3332, 0.404)`, cut `24.4%` | — | Exact |
-| **Step 3**: C&I power-law `(c, p)` | `(15.4557, 1.7377)`, cut `70.02%` | `(15.4557, 1.738)`, cut `70.0%` | — | Exact |
-| **Step 3**: `P3` Annual Savings (MWh/yr) | `3,321.577` (`3,321.6`) | `3,321.6` | `3,188.7 to 3,454.5` | Exact |
-| **Step 3**: `P3` 3-yr Net Value (NZD k) | `1,163.475` (`1,163.5`) | `1,163.5` | `1,117.0 to 1,210.0` | Exact (**FIX_NOW**: narrow band vs propagated `[1,089.7, 1,237.2]`) |
-| **Step 3**: `P4` Annual Savings (MWh/yr) | `4,271.139` (`4,271.1`) | `4,271.1` | `4,100.3 to 4,441.9` | Exact |
-| **Step 3**: `P4` 3-yr Net Value (NZD k) | `1,700.482` (`1,700.5`) | `1,700.5` | *(omitted)* | **FIX_NOW: add band** |
-
-### Alternatives Box Verification (Valid Routes & Wrong Approaches)
-- **Step 1 valid routes**: Asym 9-param EM = `5,133.4` (box `5,133.4`, IN); Sym triplet MoM = `5,118.6..5,128.3` depending on `pi` estimator (box `5,120.4`, IN); Mean-event MWh plug-in = `5,193.3` (box `5,193.3`, IN); Laplace-smoothed EM (`1/cell`) = `5,189.7` (box `5,189.7`, IN); 1%-Winsorized `[1%, 99%]` = `5,183.7` (box `5,183.7`, mislabeled "1%-trimmed"; true 1%-trimmed `[0.5%, 99.5%]` rescaled = `5,184.9`, IN). All identify the exact 7 optimal patterns and `{P1, P2}`.
-- **Step 2 valid routes**: Ratio of totals = `4,785.0` (exact); free-intercept all-hours OLS = `4,785.7` (exact); hold-hours free-intercept OLS = `4,789.5` (exact); substation FE OLS (all hours) = `4,785.7` (exact); Huber IRLS (MAD scale) = `4,814.8` (exact); multivariate bay-load OLS = `4,785.7` (exact). All yield `alpha_phys` in `[0.2741, 0.2798]` and keep `P2` inside band. **Note**: Huber IRLS moves `P5` to `394.0 MWh/yr` (`-441.3k`) and hold-hours free-intercept moves `P5` to `293.2 MWh/yr` (`-497.3k`), proving why `P5` requires an explicit band in `submission.md`.
-- **Step 3 valid routes**: Log-log + Duan smearing = `3,321.3 / 4,277.0` (exact); fractional poly `[sqrt(q), q, q^2]` = `3,291.0 / 4,271.1` (exact); 5-knot piecewise-linear `[1,3,6,9,12]` = `3,370.4 / 4,281.8` (exact; note `[2,4,6,8,10]` gives `3,467.9 / 4,276.7`); Huber NLS = `3,288.9..3,296.6 / 4,227.2..4,232.6` (box `3,300.8 / 4,233.7`, minor `f_scale` difference, all IN); 1-month Riemann bins = `3,298.3 / 4,258.3` (exact; 2-month bins = `3,292.8 / 4,253.2`, IN).
-- **Wrong approaches & pins**:
-  - *3-of-4 NILM consensus & pairwise-agreement linear weighting*: Both select the exact same 5 patterns (`k >= 3`). Under the equal-accuracy pooled pairwise-agreement model (`e = 0.267024, pi = 0.470491`, `TVD = 0.14045`), `k >= 3` gives **`3,727.9 MWh/yr` (`NZD 1,409.0k`)** (exact match to box!). Evaluated under the true heterogeneous Sym-DS posterior, `k >= 3` yields `4,085.0 MWh/yr` (`NZD 1,607.2k`). Union rule (`k >= 1`) gives `-2,568.1 MWh/yr` (exact). Ruled out by 16-cell contingency TVD (`0.1405` vs `0.0057`, `p = 0.688` for Sym-DS chi-square `df = 10` vs `2*dLL > 4,689` against equal accuracy) and Schedule Section 2.1's net-energy-maximizing rule.
-  - *ADMS-only (`alpha = 1.0`), N-1 safety exclusion (`alpha = 0.94`), paper holds (`alpha = 0.0`)*: Give `P2 = -122.8k`, `P2 = +50.4k`, and `P5 = +2,708.8k` (box `2,708.9`, 0.1 rounding) respectively. Ruled out by bay-meter reconciliation rejecting `alpha = 0` (`t = 218.7`) and `alpha = 1` (`t = 563.0`).
-  - *Linear-in-age calibration drift (`b * q`, 50% cut)*: Gives `P3 = 5,330.6 MWh/yr` (`NZD 2,278.5k`) and `P4 = 3,832.0 MWh/yr` (`NZD 1,456.8k`) (exact match!). Ruled out by opposite-signed within-cycle curvature (`t = -116.7` Residential, `t = +91.8` C&I).
+- **correctness:** `fail` (`SOLUTION_WRONG` — Step 1 and Step 3 reproduce exactly to 4+ significant figures, but Step 2's point estimates and `R^2` reflect unrefined Lomb-Scargle frequency-grid discretization rather than the exact continuous-time 4-mode MLE on the conformed 8,400-poll archive; this `-2.26%` downward bias propagates into Step 2 `E_eddy`, Combine `ULR`, Box Valid Routes 3–4, and makes the Combine step 3 / Box Wrong Approach 2 claim that losing Step 3 alone pulls FY2029 ULR to `8.47%` and flips the trigger to FY2030 false under the exact Step 2 fit (`8.53%`, still FY2029). Box Valid Route 1 also states an unpinned 2-exp Hawkes optimizer value `0.6287 / 76.03 / 102.19` versus unconstrained global MLE `0.6332 / 77.13 / 104.58`.)
+- **figures_checked:** 34 (main trigger call, 9 graded supplementary figures, 4 annual ULR percentages, 5 ETL staged row counts & mean MWh/fault, 6 Alternatives Box valid routes, 4 Alternatives Box wrong approaches, and 5 Step-by-Step intermediate/shortcut figures).
+- **mismatches:**
+  1. **Step 2 continuous-time slew rate & eddy losses (Author error — unrefined Lomb-Scargle grid quantization):** Exact continuous-time 4-mode NLS/OLS on `staged_harmonic_polls.csv` (`N = 8,400`, refined modes `[0.0416666, 0.0833331, 1.4150000, 2.6849992]` cyc/hr) gives `E[(dI/dt)^2] = 47,819.5 A^2/hr^2` (`47,812.0` at exact `[1/24, 1/12, 1.415, 2.685]`), `R^2 = 0.9825` (sub-Nyquist `< 0.50` cyc/hr `R^2 = 0.7109`), `E_eddy = 34.28 / 43.39 / 64.81 / 66.79 GWh/yr` (FY2028–FY2031), and `ULR = 6.78% / 9.09% / 10.86% / 10.98%`. The author states `46,736.8 A^2/hr^2` (`-2.26%`), `R^2 = 0.9613` (`R^2_sub = 0.6972`), `E_eddy = 33.51 / 42.41 / 63.35 / 65.28 GWh/yr`, and `ULR = 6.73% / 9.03% / 10.80% / 10.93%`. All three non-parametric shortcuts (`1h linear interp + FFT = 0.6904`, `30m cubic spline deriv(1) = 1.5318`, `shortest-gap FD dt<=0.50h = 6.1561 GWh`) reproduce the author's `0.69`, `1.53`, and `6.16 GWh` to 4 significant digits, proving identical `(t, y)` inputs; the author's `+800 A^2/hr^2` upward jump under Hann tapering (`46,736.8 -> 47,536.8`) versus `-62 A^2/hr^2` on exact frequencies (`47,812.0 -> 47,749.6`) confirms the author evaluated OLS on slightly quantized Lomb-Scargle grid bins without sub-grid refinement (and omitted the grid step from Step-by-Step, violating rebuild-on-its-own). While `47,819.5` still sits inside the author's current band (`45,101–48,373`), the band is skewed low around the biased point estimate.
+  2. **Box Valid Routes 3 & 4 (propagate from unrefined Step 2 grid):** On exact refined frequencies, Huber-robust regression gives `47,749.0 A^2/hr^2` (`64.72 GWh` in FY2030) vs author `46,742.2` (`63.35`), and Hann-tapered WLS gives `47,749.6 A^2/hr^2` (`64.72 GWh`) vs author `47,536.8` (`64.43`).
+  3. **Combine step 3 & Box Wrong Approach 2 (false single-loss flip claim for Step 3):** Author claims replacing Step 3 alone with daily max-minus-min DoD (`22.18 GWh` in FY2029) pulls FY2029 ULR to `8.47%` and shifts the trigger to `FY2030`. Using the exact Step 2 `E_eddy(FY2029) = 43.39 GWh`, losing Step 3 alone gives `ULR(FY2029) = 8.53%` (`8.5259%`), which remains above `8.50%` and still triggers `FY2029` (even under the author's own Box Valid Route 4 Hann `47,536.8`, losing Step 3 gives `8.51%`, still `FY2029`). Similarly, losing Step 1 alone gives `7.88%` under exact Step 2 (vs author `7.82%`, still flipping to `FY2030`).
+  4. **Box Valid Route 1 (minor 2-exp Hawkes MLE optimizer discrepancy):** Author reports `eta = 0.6287`, `FY2029 = 76.03 GWh`, `FY2031 = 102.19 GWh` without stating decay-rate bounds. Unconstrained global 2-exp MLE (`LL = -26,443.82`, only `+0.99` LL above 1-exp) converges to `eta = 0.6332` (`b1 = 0.0260, b2 = 0.4668`), `FY2029 = 77.13 GWh`, `FY2031 = 104.58 GWh`; bounded `b >= 0.05` converges to `eta = 0.6279`, `FY2029 = 75.84 GWh`, `FY2031 = 101.78 GWh`. All stay strictly inside the Step 1 bands and call `FY2029`.
+- **decision_reproduces:** `yes` (`FY2029` under both exact derivation `ULR(FY2029) = 9.09%` and author values `9.03%`, and under every single defensible alternative).
+- **determinism:** `pinned` (every answer-changing or band-exiting fork has a quoted pin in `schedule_tvec_ulr_2028.pdf`, `tvec_fy2028_2031_network_outlook.xlsx`, or internal data conservation/diagnostics; zero unpinned forks; zero giveaways; zero stochasticity/seed sensitivity).
+- **unpinned_forks:** `none`
+- **giveaways:** `none` (verified across all 11 input files; `torrens_energy_balance_etl.py` implements Section 1.2 staging only and contains zero Hawkes, Lomb-Scargle, Rainflow, projection, or ULR code; zero template boilerplate in `submission.md`).
 
 ---
 
-## Part B: Determinism & Gates A–E
+## Step 0: Pre-flight & Gate B–E / Hygiene Checks
 
-### Gates A–E Summary
-- **Gate A (Correctness, Grain, Attribution)**: **PASS** — every staged count and metric respects exact row grain (`event_id`, `(substation_id, slot_utc)`, `booking_id`, `check_id`) and attributes every metric to its documented program.
-- **Gate B (Grounded Facts & Vocabulary)**: **PASS** — every commercial constant (`Capex`, `c_fp = 1.75`, `12,000 events/yr`, `1,040 / 5,200`, `620 / 5,450 / 3.80x`, `24,000 / 1,200`, `T_old = 12`, `T_new = 6`, `drift(0) = 0`, `3 yr`, `NZD 185/MWh`, `0.555`, `<= NZD 1,400k`) is explicitly grounded in BOTH `schedule_adf_flex_2028.pdf` and `fy2028_remediation_programme_register.xlsx` with zero contradictions. (Minor informational note: `Commercial_Parameters!B5` stores formula `=B3*B4/1000` with uncached value `None`, while Schedule Sec 3.1 explicitly states `NZD 0.555 thousand per MWh/yr`.) Every distinctive term in Final Recommendation hits `schedule_adf_flex_2028.pdf` and `fy2028_remediation_programme_register.xlsx`.
-- **Gate C (Uniquely Forced & Margin Robustness)**: **PASS on call; FIX_NOW on P5/P4/P3 answer-block bands** — across all defensible estimators and worst-case cross-step combinations, `{P1, P2}` wins by `+NZD 199.3k` to `+NZD 267.5k` (canonical `+NZD 255.4k`, strongest-rival spread `14.7k`, margin/spread `> 17x`).
-- **Gate D (Analytical Hardness vs Semantics)**: **PASS** — zero semantic ambiguity in the objective or definitions; wrong routes fail purely on analytical modeling errors (equal-accuracy pooling, ignoring bay-meter physical occupancy, assuming linear drift).
-- **Gate E (Unambiguous Prompt on Decision, Open on Method)**: **PASS** — prompt asks for 3-year net economic value of all 5 FY2028 programs, the optimal pair under NZD 1.40M, and the three named deliverables without prescribing any statistical estimator.
+- **Pre-flight:** PASS. Final recommendation, supplementary answers, step-by-step solution, and alternatives box are all populated with concrete computed values. All entities (`Torrens Valley Energy Co-operative Ltd`, 12 feeders, 48 BESS racks, FY2028–FY2031) and files match the 11 shipped inputs.
+- **Template boilerplate check (Rule 8):** PASS. Zero placeholder tags, zero rubric/gate/stump-authoring text, zero boilerplate leakage in `submission.md` blocks.
+- **Gate A (Correctness):** FAIL (`SOLUTION_WRONG`, repairable in `submission.md` via `FIX_NOW`; see Part A below).
+- **Gate B (Every decisive fact/constant/vocabulary in shipped inputs):** PASS. Every constant (`12` feeders, `26,280` hrs, `8,760` hrs/yr, `c_eddy = 0.0074`, `R_0 = 3.5 mOhm`, `182.5`, `18.25`, `E_core_fixed = 18.00 GWh/yr`, `ULR_max = 8.50%`, and all annual `E_gross_sales`, `L_y`, `phi_y`, `gamma_y`, `N_racks`, `I_rms`) appears identically in both `schedule_tvec_ulr_2028.pdf` and `tvec_fy2028_2031_network_outlook.xlsx`, and the 12-feeder registry matches verbatim between `mv_fault_events_2025_2027.sqlite` and `tvec_fy2028_2031_network_outlook.xlsx`. All action vocabulary in Final Recommendation (`statutory`, `tariff reopener`, `Torrens Valley Energy Co-operative Ltd`, `FY2029`, `Schedule TVEC-ULR-2028`, `cascading fault`, `eddy-current`, `slew rate`, `community battery`, `BESS`, `ohmic`, `resistance growth`) appears in `schedule_tvec_ulr_2028.pdf`.
+- **Gate C (Uniquely forced & margin robustness):** PASS. `FY2029` holds across every defensible estimator and even under the simultaneous worst-case valid combination (`Feeder-FE 75.75 + author coarse Step 2 42.41 + 3-pt cyclic 31.30 -> ULR(FY2029) = 8.96%`, `+0.46 pp` above 8.50%; with exact Step 2 `43.39 -> 9.01%`, `+0.51 pp`). `FY2028` stays at `6.73%–6.80%` (`-1.70 pp` below 8.50%). Every defensible rival lands inside each step's graded band (after re-centering Step 2 on exact `47,819.5`, every rigorous spectral estimator lands comfortably near band center).
+- **Gate D (No semantic ambiguity / planted-objective clash):** PASS. No conflicting stakeholder objective; `prompt.txt` and `schedule_tvec_ulr_2028.pdf` align on the single statutory ULR ceiling `8.50%` across FY2028–FY2031.
+- **Gate E (Prompt unambiguous on decision, units, and deliverables):** PASS. Prompt pins the decision (`first cross its 8.50 percent Unrecovered Distribution Loss Ratio reopener ceiling across FY2028 to FY2031, and what drives the annual loss profile`) and the three deliverables (`slide deck`, `workbook`, `Python script`); `schedule_tvec_ulr_2028.pdf` pins every equation, unit, and full-precision rule.
+- **Hygiene:** PASS. 11 files across 6 distinct formats (`.pdf`, `.xlsx`, `.sqlite`, `.ndjson`, `.csv`, `.py`); realistic multi-batch/DST/unit mess; consistent timeline (`<= 2028-02-14` cutoff; PDF/XLSX metadata timestamps Feb 5–10, 2028); 3 unlabelled domain-plausible unrelated registers (`sa_relay_protection_calibration_2027.csv`, `co_op_battery_inverter_warranty_2027.csv`, `sa_streetlighting_luminaire_schedule_2028.xlsx`) cleanly outside Schedule Sections 2–3; zero giveaways or authoring disclosures.
 
-### Prompt-Instruction Replay (Part B.6) & Population as Named
-1. *"How much three-year net economic value does each of Aotearoa Distributed Flex Ltd's five FY2028 remediation programs deliver, and which two should we fund under the NZD 1.40 million capital cap?"* -> Literal population is all 5 FY2028 programs (`P1..P5`) priced via Schedule Section 3.1 (`3 * 0.185 * MWh - Capex`) and selected by maximizing combined 3-year net value subject to `sum Capex <= NZD 1,400k` (Section 3.2; every pair costs `1,320k..1,380k`, any 3 cost `>= 1,990k`). Author obeys literally. **PASS**.
-2. *"Capacity planning needs a CSV funding slate showing the chosen pair alongside annual settlement recovery, classifier error, switching-hold occupancy, and calibration savings estimates."* -> Matches Schedule Section 3.3 reporting package (`a`–`e`). Author obeys literally. **PASS**.
-3. *"Back those numbers with a linked workbook opening on the capital slate and a Python script that reproduces the FY2028 figures directly from the raw operational exports."* -> Matches deliverables listed in Final Recommendation. Author obeys literally. **PASS**.
+---
 
-### Comprehensive Fork List (18 Rows, All Run in Code)
+## Part A: Independent Derivation vs Author Values
 
-| # | Fork / Choice Point | Source | Derived Figure(s) | Leaves Band? | Call Flips? | Pin / Disposition |
+All staging was independently audited against raw files and verified to match `torrens_energy_balance_etl.py` (v3.8.1) 100%:
+- `mv_fault_events`: 8,192 raw -> 243 diagnostic quarantined, 254 R1/R2 revision pairs (127 superseded + 127 stale rejected -> all resolve to latest `R2 AMENDED`), 1,673 unit conversions (`kWh`/`GJ -> MWh`) -> **7,695** conformed faults, mean `14.485714 MWh/fault`.
+- `harmonic_polls`: 9,032 raw -> 265 diagnostic quarantined, 367 late `EXP-2024Q4-R1-BF` stale backfills rejected, 1,481 `kA -> A` conversions -> **8,400** conformed irregular polls (`t in [0.8249, 8387.3020]` hr, mean spacing `0.9985` hr, `dt in [0.380, 1.620]` hr).
+- `bess_soc_telemetry`: 29,065 raw -> 1,033 diagnostic quarantined, 384 stale `EXP-2026Q2-R1` DST-fold duplicates rejected (identical values to R2), 6,659 `PCT -> FRAC` conversions, SA autumn DST fold (5 Apr 2026) realigned -> **27,648** rows (48 racks × 576 exact 300s UTC intervals).
+- `bess_eis_tests`: 177 raw -> 33 `METER_LAB_BENCH` quarantined, 37 `Ohm -> mOhm` conversions -> **144** verified annual tests (48 racks × 3 years).
+- `bess_fy_dispatch`: 24,240 raw -> 1,200 diagnostic quarantined, 4,652 `PCT -> FRAC` conversions, 1 Modbus 16-bit sequence rollover (`65535 -> 0` at FY2031 interval 5,055) unwrapped -> **23,040** rows (4 FYs × 5,760 intervals).
+
+### Deciding Figures Comparison
+
+| Item | Independent Exact Derivation | Author Written Value (Band) | Agreement / Outcome |
+|---|---:|---:|---|
+| **Main Call (Trigger Year)** | **FY2029** | **FY2029** | **AGREE** |
+| Step 1: `mu_0` (faults/fdr-hr) | `0.009084` | `0.009084` | **AGREE** |
+| Step 1: `eta` (branching ratio) | **`0.6277`** (`0.627712`) | `0.6277` (`0.6057–0.6497`) | **AGREE** |
+| Step 1: `beta` (decay /hr) | `0.4628` (`0.462762`) | `0.4628` | **AGREE** |
+| Step 1: Weekly Fano (emp / theo) | `8.17` / `7.22` | `8.17` / `7.22` | **AGREE** |
+| Step 1: `E_cascade(FY2028)` | `39.92` GWh/yr | `39.92` GWh/yr | **AGREE** |
+| Step 1: `E_cascade(FY2029)` | **`75.79`** GWh/yr | `75.79` (`73.14–78.45`) | **AGREE** |
+| Step 1: `E_cascade(FY2030)` | `88.70` GWh/yr | `88.70` GWh/yr | **AGREE** |
+| Step 1: `E_cascade(FY2031)` | **`101.68`** GWh/yr | `101.68` (`98.12–105.23`) | **AGREE** |
+| Step 2: `E[(dI/dt)^2]` | **`47,819.5`** A²/hr² (`47,812.0` exact modes) | `46,736.8` (`45,101–48,373`) | **MISMATCH (`-2.26%`, Author error: unrefined LS grid; exact value inside current band near top)** |
+| Step 2: `R^2` (4-mode / sub-Nyquist) | `0.9825` / `0.7109` | `0.9613` / `0.6972` | **MISMATCH (Author error: off-grid phase drift leaves >2× residual variance)** |
+| Step 2: `E_eddy(FY2028)` | `34.28` GWh/yr | `33.51` GWh/yr | **MISMATCH (`-2.26%`, propagates from slew rate)** |
+| Step 2: `E_eddy(FY2029)` | `43.39` GWh/yr | `42.41` GWh/yr | **MISMATCH (`-2.26%`, propagates from slew rate)** |
+| Step 2: `E_eddy(FY2030)` | **`64.81`** GWh/yr | `63.35` (`61.13–65.56`) | **MISMATCH (`-2.26%`; inside current band near top)** |
+| Step 2: `E_eddy(FY2031)` | **`66.79`** GWh/yr | `65.28` (`63.00–67.57`) | **MISMATCH (`-2.26%`; inside current band near top)** |
+| Step 3: `alpha` / `beta` / `R^2` | `0.02526` / `2.610` / `0.9988` | `0.02526` / `2.610` / `0.9988` | **AGREE** |
+| Step 3: `Delta_R(FY2031)` | **`32.78`** mOhm/yr (`32.7796`) | `32.78` (`28.67–36.89`) | **AGREE** |
+| Step 3: `R_int(FY2031)` | `75.71` mOhm (`75.7088`) | `75.71` mOhm | **AGREE** |
+| Step 3: `E_bess(FY2028)` | `10.86` GWh/yr | `10.86` GWh/yr | **AGREE** |
+| Step 3: `E_bess(FY2029)` | `32.68` GWh/yr | `32.68` GWh/yr | **AGREE** |
+| Step 3: `E_bess(FY2030)` | **`75.17`** GWh/yr | `75.17` (`67.72–82.62`) | **AGREE** |
+| Step 3: `E_bess(FY2031)` | **`162.52`** GWh/yr | `162.52` (`144.56–180.48`) | **AGREE** |
+| Combine: `ULR(FY2028)` | `6.78%` (`-1.72 pp`) | `6.73%` (`-1.77 pp`) | **MISMATCH (`-0.05 pp`, from Step 2)** |
+| Combine: `ULR(FY2029)` | **`9.09%`** (`+0.59 pp`) | `9.03%` (`+0.53 pp`) | **MISMATCH (`-0.06 pp`, from Step 2; call identical)** |
+| Combine: `ULR(FY2030)` | `10.86%` | `10.80%` | **MISMATCH (`-0.06 pp`, from Step 2)** |
+| Combine: `ULR(FY2031)` | `10.98%` | `10.93%` | **MISMATCH (`-0.05 pp`, from Step 2)** |
+
+---
+
+## Part B: Determinism — Fork Battery (24 Rows Run in Code)
+
+Every fork below was executed directly in `python3 -I` scripts in `work/`. Graded band compliance is checked against the author's stated bands (and noted where exact-centered Step 2 bands `46,146–49,493`, `62.55–67.08`, `64.46–69.13` apply).
+
+| # | Fork / Variant | Source | Computed Figure(s) | Leaves Band? | Call (Flips?) | Pin / Status |
 |---|---|---|---|---|---|---|
-| 1 | **Stage 0: Clean-room ETL from Schedule Sec 1.2 vs shipped `aotearoa_der_conformation_etl.py`** | Choice point (who counts) | Exact same row counts (`36,000 / 26,280 / 8,345 / 26,280 / 14,400`), `max_diff <= 5e-5` | No | No (`P1+P2`) | Pinned identically by Schedule Sec 1.2. |
-| 2 | **Population & window: Zone-stratified & Year-stratified Step 1 EM** | Choice point (window/scope) | Zone-strat: `e0=0.0631, P1=5,198.1 / 2,224.9k`; Yr-strat: `e0=0.0634, P1=5,195.5 / 2,223.5k` (all 7 patterns) | No | No (`P1+P2`) | Valid; inside band. (Using 2027 only is ruled out by Sec 2.1 "three-year historical run rate", and even 2027-only `5,359.5` stays in band.) |
-| 3 | **Window/censoring in Step 3: Fit on `q <= 12` vs all `q in [0.1, 14.5]`** | Choice point (window) | Power-law `q<=12`: `P3=3,329.5 / 1,167.9k`, `P4=4,269.2 / 1,699.4k`; Gamma GLM `q<=12`: `3,325.6 / 4,277.5` | No | No (`P1+P2`) | Valid; inside band. |
-| 4 | **Comparison objective: 3-yr Net Value vs 1-yr Net Value vs BCR** | Choice point (units) | 3-yr Net: `P1+P2 = 4,176.7k` (#1 vs `3,921.3k`); 1-yr Net: `+485.6k` (#1 vs `+420.5k`); BCR: `4.071` (#1 vs `3.948`) | No | No (`P1+P2`) | Pinned to 3-yr Net Value by Prompt + Sec 3.1–3.2; all 3 metrics pick `P1+P2` anyway. |
-| 5 | **Step 1 estimator neighbours: Asym 9-param EM, Sym Triplet MoM, Rank-1 SVD, Beta-MAP, Bayesian Gibbs (3 seeds)** | Box valid + Rival | Asym EM: `5,133.4 / 2,189.0k`; Sym MoM: `5,128.3 / 2,186.2k`; SVD: `5,208.2 / 2,230.5k`; Beta-MAP: `5,128.7 / 2,186.4k`; Gibbs (seeds 42/99/777): `5,186.4 / 5,185.6 / 5,187.0` (all exact 7 patterns) | No | No (`P1+P2`) | All defensible; all inside P1 bands and pick `{P1, P2}`. |
-| 6 | **Step 1 neighbour: Asymmetric 3rd-moment Parisi spectral MoM** | Rival | `e0=0.0703`, exact 7 patterns, `P1=4,953.1 MWh/yr / 2,089.0k` (`pi=0.4583, TVD=0.0090`) | **Yes** (`-55.9` below `5,009.0`) | No (`P1+P2`) | Ruled out as ill-conditioned near `pi = 0.5` (`1-2pi ≈ 0.06`, `TVD 0.0090` vs `0.0042` Asym EM); call still holds by `+200k+`. |
-| 7 | **Step 1 weights/trimming: Mean-event MWh plug-in, Volume-weighted EM, 1%-trimmed vs 1%-Winsorized** | Box valid + weights | Mean-MWh: `5,193.3`; Vol-wtd EM: `5,201.4`; 1%-trim `[0.5,99.5]` rescaled: `5,184.9`; 1%-Winsor `[1,99]`: `5,183.7` (ANOVA MWh across patterns `p=0.855`) | No | No (`P1+P2`) | All inside band. **FIX_NOW**: relabel `5,183.7` in box from "1%-trimmed" to "1%-Winsorized [1%, 99%]". |
-| 8 | **Step 2 OLS/FE neighbours: Ratio of totals, Mean of ratios, Free-intercept (hold & all), Sub FE (hold & all), Multivariate bay OLS (+FE+temp+kV)** | Box valid + Rival | `alpha_phys` in `[0.2789, 0.2799]`; `P2` in `[4,784.6, 4,789.5]` (`1,955.5k..1,958.2k`); `P5` in `[273.7, 293.2]` (`-508.1k..-497.3k`) | No (`P2`); **`P5` unbanded!** (`+5.9%`) | No (`P1+P2`) | `P2` rock-solid. **FIX_NOW**: add explicit `P5` band in answer block. |
-| 9 | **Step 2 robust/quantile/weighted: Huber IRLS (MAD/std/all-hrs), LAD/Median (origin & free), Substation unweighted & `Urban_NonHold_Share`-weighted** | Box valid + weights | Huber MAD: `alpha=0.2741, P2=4,814.8 / 1,972.2k, P5=394.0 / -441.3k`; Huber all-hrs: `0.2705`; LAD origin: `0.2697, P2=4,837.5, P5=484.4 / -391.1k`; LAD free: `0.2605`; Sub-avg/wtd: `0.2797..0.2798` | No (`alpha, P2`); **`P5` unbanded!** (`+42%..+75%`) | No (`P1+P2`) | Note LAD estimates median rather than mean fraction (`y/x` right-skewed: median `0.2707` vs mean `0.2799`); Huber IRLS is in author's own box -> **FIX_NOW**: band `P5`! |
-| 10 | **Step 3 multiplicative/GLM/panel neighbours: Log-log + Duan/normal/no-smear, Gamma GLM, Poisson GLM, WNLS (`1/mu^2`), Huber NLS, Device-FE & Covariate-adjusted log-log** | Box valid + Rival | `P3` in `[3,288.2, 3,387.5]` (`1,144.9k..1,200.0k`); `P4` in `[4,227.2, 4,371.6]` (`1,676.1k..1,756.2k`) | No (`P3, P4 MWh`); **`P4` Net Val unbanded!** | No (`P1+P2`) | All inside MWh bands. **FIX_NOW**: add `P4` Net Value band `[1,605.7, 1,795.3]`. |
-| 11 | **Step 3 fitted forms: Fractional poly `[sqrt(q), q, q^2]` (origin & free), Cubic `[1,q,q^2,q^3]` (all & `q<=12`), Cubic B-spline, Zero-reset & free cubic splines, 5-knot PWL `[1,3,6,9,12]` vs `[2,4,6,8,10]`, Free-int power-law `a+c*q^p`** | Box valid + fitted form | All flexible forms give `P3` in `[3,291.0, 3,370.4]` (`1,146.5k..1,190.6k`) & `P4` in `[4,271.1, 4,289.4]` (`1,700.5k..1,710.6k`); except PWL `[2,4,6,8,10]` zero-reset (`P3=3,467.9`, `bias[<=2] t=+29.6`) | Only PWL `[2,4,6,8,10]` (`+13.4` over `P3` upper) | No (`P1+P2`) | PWL `[2,4,6,8,10]` lacks an early knot below 2 mo (`bias[<=2] = +4.71, t=+29.6`). **FIX_NOW**: state knots `[1,3,6,9,12]` in box. |
-| 12 | **Step 3 misspecified low-order forms: Zero-reset Quadratic `[q, q^2]`, Free-int Quadratic `[1,q,q^2]`, Zero-reset Cubic `[q,q^2,q^3]`, Michaelis-Menten, Sat-Exp, Exp** | Fitted form ceiling | Quad zero-reset: **`P3=4,845.6 / 2,009.3k`** (`P4=4,163.7`); Free Quad: `P3=3,480.6`; Cubic zero-reset: `3,605.8`; MM: `3,637.5`; Sat-Exp: `3,932.8 / Exp P4=3,916.9` | Yes | **Only Quad zero-reset flips (`P1+P3`)** | **Empirical data refutation** on `staged_calibration_checks.csv`: actual observed Res mean on `q<=6` is `36.42` (`1-mo bin 35.89`), whereas Quad zero-reset predicts `28.65` (`-20%`, `bias[<=2] = +12.30, t=+117.8`), drops `R^2` from `0.7947` to `0.6582`, and bends downward past `11.69 mo` (`pred(14)=64.7` vs observed `71.1`). MM (`t=+51.4`), Sat-Exp (`t=+75.8`), Cubic zero-reset (`t=+74.4`), Exp (`t=-60.0`) similarly fail residual bias checks. |
-| 13 | **Step 3 nonparametric & empirical direct means: 0.5/1.0/1.5/2.0-mo Riemann bins, Local linear kernel (`h=1`), Isotonic PAV, Direct empirical mean (`q<=12` vs `q<=6`)** | Box valid + nonparametric | Bins: `P3=3,292.8..3,299.7`, `P4=4,253.2..4,265.5`; Loc-lin: `3,348.8 / 4,279.4`; PAV: `3,308.3 / 4,265.3`; **Direct emp mean: `P3=3,226.3 / 1,110.6k`, `P4=4,115.8 / 1,614.3k`** | **Yes on `P3` Net Val** (`1,110.6 < 1,117.0`) despite passing MWh (`3,226.3 >= 3,188.7`) | No (`P1+P2`) | Proves **FIX_NOW** band-propagation bug: propagating P3 MWh band `[3,188.7, 3,454.5]` gives Net Val `[1,089.7, 1,237.2]`, admitting `1,110.6k` cleanly. |
-| 14 | **Missing, censored, boundary & duplicate anomalies (`q >= 0.1`, `BENCH_DIAG`, `seq_uint16` wrap, `NZ_LOCAL`)** | Data anomalies | 0 nulls, 0 DST folds, 0 wrap-straddling dups; skipping `BENCH_DIAG`/units/dedup corrupts inputs (raw live no-dedup NILM shifts `e0=0.0846, P1=4,877.8`; bypassing `reconcile_edge_frames` drops 10,998 bay rows) | N/A | N/A (wrong if skipped) | All anomaly rules explicitly pinned in Schedule Sec 1.2 and implemented in `aotearoa_der_conformation_etl.py`. |
-| 15 | **Rounding & order of operations** | Rounding / arithmetic | Rounded `alpha=0.280` -> `P2=4,784.0 / 1,955.1k`, `P5=271.2 / -509.5k`; exact vs 1-dec rounded `P1+P2` both = `4,176.7k` (`4,176.745` vs `2,220.8 + 1,955.9`) | No | No (`P1+P2`) | Rounding impact `< 0.05%` on `P2`, `2%` on `P5`. |
-| 16 | **Every constant used in the blocks** | Constants audit | All 15 commercial/engineering constants verified 1:1 against `schedule_adf_flex_2028.pdf` and `fy2028_remediation_programme_register.xlsx` | No | No (`P1+P2`) | Zero unsourced constants; zero document contradictions. |
-| 17 | **Strongest combined end-to-end rivals (A/B/C/D + worst-case cross-step)** | Strongest rival | Rival A (Asym-DS + MV-FE + Gamma GLM): `4,145.1 vs 3,892.3 (+252.8k)`; Rival B (Asym-DS + Huber + B-Spline): `4,161.2 vs 3,893.8 (+267.5k)`; Rival C (Asym-DS + SubFE + DeviceFE-LL): `4,147.1 vs 3,892.3 (+254.7k)`; Worst-case valid combo: `4,044.5 vs 3,845.2 (+199.3k)` | No (after P5/P4 band fixes) | No (`P1+P2`) | Every rigorous end-to-end alternative preserves `{P1, P2}` by `>= NZD 199.3k`. |
-| 18 | **Randomness & multi-start / seed stability** | Reproducibility | Canonical pipeline is 100% deterministic (0 random steps). Multi-start verification: Sym-DS EM 10 random starts all converge to `5,190.7030`; Asym-DS EM 10 starts all converge to `5,133.3982`; Power-law NLS 10 starts all converge to exact unique `(c, p)`; Bayesian Gibbs (seeds 42/99/777) gives `5,186.4 / 5,185.6 / 5,187.0`; 200x bootstrap keeps 7-pattern rule `197/200` (`e0` 95% CI `[0.0531, 0.0716]`, `P1` 95% CI `[5,056.1, 5,344.0]`). | No | No (`P1+P2`) | Fully reproducible; no missing seed. |
+| 1 | **Threshold inequality: `>` vs `>=` 8.50%** | Choice point | `ULR(FY2028)=6.78%`, `FY2029=9.09%` | No | `FY2029` (No) | **Pinned** (Schedule §1.1: `"greater than or equal to 8.50 percent"`); invariant either way. |
+| 2 | **ULR denominator un-netted (`E_gross` vs `E_gross - E_cascade`)** | Choice point | `ULR(FY2028..31) = 6.61%, 8.73%, 10.45%, 10.64%` | N/A (ULR) | `FY2029` (No) | **Pinned** (Schedule §3.1: `E_gross_sales(y) - E_cascade(y)` verbatim); call unchanged even un-netted. |
+| 3 | **Rounding path (2dp components / 4dp params vs full float64)** | Choice point | 2dp comp: `ULR29=9.09%`; rounded params: `9.03%` | No | `FY2029` (No) | **Pinned** (Schedule §3.2: `"full internal floating-point precision through to final percentage ULR(y)"`). |
+| 4 | **Leap year FY2028 (`8,784` hrs vs filed `8,760` hrs)** | Choice point | `ULR(FY2028) = 6.80%` (vs `6.78%`) | No | `FY2029` (No) | **Pinned** (Schedule §§2.1–2.3 and `tvec_fy2028_2031_network_outlook.xlsx` hardcode `8,760` for FY2028–FY2031). |
+| 5 | **ETL MV faults uncleaned (keep 243 diag + 254 dup revisions, 8,192 rows)** | Choice point | `eta=0.6465`, `mean=14.677 MWh`, `E29=87.11`, `E31=121.72` | **Yes** (`E29,E31`) | `FY2029` (No) | **Pinned** (Schedule §1.2 excludes diagnostic frames and specifies latest reconciled batch revision). |
+| 6 | **ETL MV faults keep R1 / first-arrival instead of R2 latest** | Choice point | `mean_MWh=14.4891` (`+0.02%`) vs `14.4857` | No | `FY2029` (No) | **Pinned** (Schedule §1.2: `"latest reconciled export batch revision"`). |
+| 7 | **ETL Harmonic polls: last-arrival wins (367 stale `EXP-2024Q4-R1-BF` overwrite R2)** | Choice point | `R^2=0.8892`, `slew=45,729.9`, `E30=61.98`, `ULR29=8.99%` | No (exits exact band) | `FY2029` (No) | **Pinned** (Schedule §1.2: latest reconciled batch revision governs; `EXP-2024Q4-R1-BF` is older backfill). |
+| 8 | **ETL BESS FY2031 dispatch: no 16-bit sequence unwrap (drops 705 post-rollover rows)** | Choice point | `Delta_R(FY2031)=28.76 mOhm`, `E_bess(FY2031)=153.90 GWh` | No (near bottom) | `FY2029` (No) | **Pinned** (Schedule §1.2: `"unwrapped 16-bit sequence transmission governs"`). |
+| 9 | **Step 1: Two-exponential sum kernel Hawkes MLE** | Box Valid Route 1 | Unconstrained: `eta=0.6332`, `E29=77.13`, `E31=104.58`; `b>=0.05`: `eta=0.6279`, `E29=75.84`, `E31=101.78` | No | `FY2029` (No) | **Valid route** (all inside Step 1 band; note minor box mismatch `0.6287/76.03/102.19`). |
+| 10 | **Step 1: Veen-Schoenberg EM branching deconvolution** | Box Valid Route 2 | `eta=0.6277`, `E29=75.79`, `E31=101.68` | No | `FY2029` (No) | **Valid route** (reproduces box exactly, inside Step 1 band). |
+| 11 | **Step 1 Strongest Rival: Feeder-FE (`mu_f` heterogeneous, shared `eta,beta`)** | Rival (you) | `eta=0.6275`, `E29=75.75`, `E31=101.58` (`LRT=12.65`, `df=11`, `p=0.32`) | No | `FY2029` (No) | **Valid route** (inside band; LRT confirms feeders homogeneous). |
+| 12 | **Step 1 Rival: Per-feeder 36-param `(mu_f, eta_f, beta_f)` Hawkes MLE** | Rival (you) | Pooled §2.1 plug-in: `mean_eta=0.6259`, `E29=75.04`, `E31=100.32` (`LRT=31.41`, `df=33`, `p=0.55`); convex feeder-sum `E31=105.71` | Plug-in: No; Sum: `E31` (+0.48) | `FY2029` (No) | Plug-in is **inside band**; feeder-by-feeder convex sum violates §2.1 single-`eta` formula and overfits 33 insignificant params (`p=0.55`). |
+| 13 | **Step 1 Rival: Power-law / Omori kernel Hawkes MLE** | Rival (you) | `eta=0.6286`, `E29=76.00`, `E31=102.13` (`p=41.5, c=86.2 -> exp`) | No | `FY2029` (No) | **Valid route** (converges to exponential kernel, inside band). |
+| 14 | **Step 1 Rival: Binned weekly Fano moment inversion (`W=168h`) / multi-scale Fano NLS** | Rival (you) | `W=168h`: `eta=0.6501`, `E29=81.87`, `E31=115.45`; multi-scale NLS: `eta=0.6495`, `E29=81.70`, `E31=115.05` | **Yes** (`E29,E31`) | `FY2029` (No) | **Ruled out by standard practice:** single-bin inversion depends arbitrarily on `W` (`eta=0.452` at 6h to `0.651` at 336h), discards exact millisecond timestamps, and suffers high finite-bin variance (`SE(Fano)≈0.7`). |
+| 15 | **Step 1: Median `MWh_per_fault` (`14.2401`) vs arithmetic mean (`14.4857`)** | Choice point | `E29=74.51`, `E31=99.95`, `ULR29=9.01%` | No | `FY2029` (No) | **Pinned** (Schedule §2.1: `"arithmetic mean ... per confirmed MV fault"`); still inside band either way. |
+| 16 | **Step 1 Wrong: Linear scaling (`lam*L_y*phi_y`) & 1-gen 3-hr burst split** | Box Wrong 1a / Notes | Linear: `E29=54.80`, `E31=61.80`, `ULR29=7.88%` (`7.82%` auth); 1-gen: `E29=49.98`, `E31=55.20` | **Yes** | **`FY2030`** (**Flips**) | **Pinned** (Schedule §2.1 geometric cascade `mu_0*L_y/(1 - eta*phi_y)` + §3.2 Fano diagnostic `8.17 vs 1.00`). |
+| 17 | **Step 2: Huber-robust, Hann-tapered WLS, Cauchy/L1, CLEAN, Monitor-FE, Per-monitor mean (on refined freqs)** | Box Valid 3–4 / Rivals | `slew = 47,598–47,841 A^2/hr^2`, `E30 = 64.51–64.84`, `E31 = 66.49–66.82` | No | `FY2029` (No) | **Valid routes** (all 9 continuous-time spectral estimators cluster within `±0.25%` around `47,819.5` and stay inside band). |
+| 18 | **Step 2 Rival: Marginal 1-at-a-time Lomb-Scargle amplitude squaring (non-simultaneous)** | Rival (you) | `slew = 50,514.5` (`LS*Var = 50,595.7`), `E30 = 68.47` | **Yes** | `FY2029` (No) | **Ruled out by conservation (§3.2):** non-orthogonal irregular basis double-counts variance (`sum R^2_k = 1.0006 > 1.0`, negative implied noise variance). |
+| 19 | **Step 2 Wrong: 1-hr linear FFT / 30-min cubic spline deriv / shortest-gap FD / sub-Nyquist `<0.5` only** | Box Wrong 1b / Notes | `E30 = 0.69`, `1.53`, `6.16`, `0.11 GWh`; 30m spline `ULR29 = 6.82%` | **Yes** | **`FY2031`** (**Flips**) | **Pinned** (Schedule §2.2 continuous-time `E[(dI/dt)^2]` + §3.2 spectral diagnostics: `R^2` jumps `0.7109 -> 0.9825` when super-Nyquist `1.415, 2.685` cyc/hr modes included). |
+| 20 | **Step 3: Log-log OLS (± bias corr), 3-pt cyclic/non-cyclic Rainflow, double-period 4-pt, 144-row panel, Huber/WNLS, calendar intercept** | Box Valid 5–6 / Rivals | `Delta_R(FY2031) = 30.69–32.83 mOhm`, `E30 = 71.35–75.26`, `E31 = 153.35–162.73` | No | `FY2029` (No) | **Valid routes** (all 10 Rainflow variants sit cleanly inside Step 3 bands `28.67–36.89`, `67.72–82.62`, `144.56–180.48`). |
+| 21 | **Step 3 Strongest Rival: Non-power-law Rainflow laws (`a2*r^2+a3*r^3` poly; `a*(exp(b*r)-1)` exp) & temp/SoC covariates** | Rival (you) | Poly (`R^2=0.9989`): `dR31=33.10`, `E31=163.46`; Exp (`R^2=0.9850`): `dR31=35.41`, `E31=168.66`; Temp `F=0.06` | No | `FY2029` (No) | **Valid routes** (historical range `[0, 0.856]` covers forecast `[0, 0.806]`; even non-power-law Rainflow stays inside Step 3 bands!). |
+| 22 | **Step 3: Mid-year average `R_int` vs single-year reset `R_0 + Delta_R(y)`** | Choice point | Mid-yr: `E_bess(FY30/31)=56.49/127.34`, `ULR29=8.56%`; Reset: `43.50/77.88`, `ULR29=8.68%` | **Yes** (`E30,E31`) | `FY2029` (No) | **Pinned** (Schedule §2.3 verbatim: `"end-of-year fleet resistance accumulates as R_int(y) = R_0 + sum_{tau <= y} Delta_R(tau)"`). |
+| 23 | **Step 3 Wrong: Daily max-min DoD, Linear EFC, Local turning-point swings** | Box Wrong 2 / Notes | Max-min (`R^2=0.3996`): `dR31=8.07`, `E31=64.33`, `ULR29=8.53%` (exact S2) / `8.47%` (auth S2); EFC (`R^2=0.4069`): `E31=94.19`; Local TP (`R^2=0.6515`): `E31=104.06` | **Yes** | `FY2029` under exact S2 (`FY2030` only under author's biased S2) | **Pinned** (Schedule §3.2 48-rack EIS archive reconciliation: `R^2 = 0.3996 / 0.4069 / 0.6515` vs `0.9988` under ASTM E1049 closed-loop hysteresis counting). |
+| 24 | **Unrelated utility registers (`sa_relay_protection_calibration_2027.csv`, `co_op_battery_inverter_warranty_2027.csv`, `sa_streetlighting_luminaire_schedule_2028.xlsx`)** | Pack distractors | Zero mathematical inputs to Schedule §§2–3 equations | No | `FY2029` (No) | **Pinned** (outside Schedule TVEC-ULR-2028 statutory loss terms). |
+
+---
+
+## Box Verification, Shortcut Verification & Seeds
+
+1. **Valid Routes in `Alternative Answers / Paths` (all 6 executed in code):**
+   - Route 1 (2-exp Hawkes MLE): Unconstrained global MLE gives `eta = 0.6332`, `FY2029 = 77.13 GWh`, `FY2031 = 104.58 GWh` (bounded `b >= 0.05`: `0.6279 / 75.84 / 101.78`); author wrote `0.6287 / 76.03 / 102.19`. All inside band, all call `FY2029`.
+   - Route 2 (Veen-Schoenberg EM): Recomputed `eta = 0.627711`, `FY2029 = 75.7921 GWh`, `FY2031 = 101.6751 GWh` — **exact match** to author `0.6277 / 75.79`, inside band, calls `FY2029`.
+   - Route 3 (Huber-robust harmonic regression): On refined exact frequencies gives `47,749.0 A^2/hr^2`, `FY2030 = 64.72 GWh` (vs author `46,742.2 / 63.35` on unrefined grid). Inside band, calls `FY2029`.
+   - Route 4 (Hann-tapered harmonic fit): On refined exact frequencies gives `47,749.6 A^2/hr^2`, `FY2030 = 64.72 GWh` (vs author `47,536.8 / 64.43` on unrefined grid). Inside band, calls `FY2029`.
+   - Route 5 (Log-log OLS + lognormal bias correction on 4-pt Rainflow): Recomputed `Delta_R(FY2031) = 32.4915 mOhm`, `E_bess(FY2031) = 161.3546 GWh` (Duan/ddof=0) / `161.3557` (ddof=2) — **exact match** to author `32.49 / 161.35`, inside band, calls `FY2029`.
+   - Route 6 (ASTM E1049 3-pt cyclic-reordered Rainflow NLS): Recomputed `Delta_R(FY2031) = 30.6877 mOhm`, `E_bess(FY2031) = 153.3450 GWh` — **exact match** to author `30.69 / 153.35`, inside band, calls `FY2029`.
+2. **Wrong Approaches & Step-by-Step Hurried Shortcuts (all recomputed in code):**
+   - Step 1 linear fault scaling (`lam*L_y*phi_y`): `54.8049` (FY2029), `61.7976` (FY2031) — **exact match** (`54.80`, `61.80`). Pin valid (Schedule §2.1 & Fano `8.17`).
+   - Step 1 single-generation 3-hr burst split: `49.9775` (FY2029), `55.1996` (FY2031) — **exact match** (`49.98`, `55.20`). Pin valid.
+   - Step 2 1-hr linear interp + FFT: `0.6904` GWh in FY2030 — **exact match** (`0.69`). Pin valid.
+   - Step 2 30-min cubic spline analytical derivative: `1.5318` GWh in FY2030 — **exact match** (`1.53`). Pin valid.
+   - Step 2 shortest-gap finite differences (`dt <= 0.50h` / bottom 10%): `6.1561` GWh in FY2030 — **exact match** (`6.16`). Pin valid.
+   - Step 3 daily max-min DoD: `R^2 = 0.399634`, `E_bess(FY2031) = 64.3253` — **exact match** (`0.3996`, `64.33`). Pin valid (`R^2 = 0.3996 vs 0.9988`), **but** the trigger-flip claim (`8.47% -> FY2030`) fails under exact Step 2 (`8.53% -> FY2029`).
+   - Step 3 linear EFC (origin): `R^2 = 0.406903` — **exact match** (`0.4069`). Pin valid.
+   - Step 3 local peak-to-valley turning points: `R^2 = 0.651467`, `E_bess(FY2031) = 104.0617` — **exact match** (`0.6515`, `104.06`). Pin valid.
+   - Combine all-three-shortcuts ULR: `4.50%, 5.08%, 5.06%, 4.53%` (`NO_REOPENER`) — **exact match** (`4.50% to 5.08%`).
+3. **Randomness & Seeds:** No step uses random sampling, Monte Carlo, or bootstrap. Multi-start deterministic optimization tests across 3 random initializations (`seed = 1, 42, 999`) for Step 1 Hawkes MLE (`mu = 0.00908412, eta = 0.6277122, beta = 0.4627623`) and Step 3 Rainflow NLS (`alpha = 0.02525710, beta = 2.61001931`) converge identically to 7–8 significant digits.
+
+## Prompt-Instruction Replay & Population as Named
+
+- Prompt: `"When will Torrens Valley Energy Co-operative Ltd first cross its 8.50 percent Unrecovered Distribution Loss Ratio reopener ceiling across FY2028 to FY2031, and what drives the annual loss profile? The statutory filing needs a short slide deck covering the trigger year and annual loss breakdown. Network finance will trace the FY2028 to FY2031 projections in a workbook, while engineering needs a Python script that rebuilds the figures from the operating records."`
+- Literal replay: Evaluating the named entity (`Torrens Valley Energy Co-operative Ltd`), named metric (`ULR` under `schedule_tvec_ulr_2028.pdf`), named threshold (`8.50%`), and named window (`FY2028 to FY2031`) across the conformed operating records forces `FY2029` (`9.09%`, `+0.59 pp` margin; `FY2028 = 6.78%`), with zero departure between literal reading and the golden call.
 
 ---
 
 ## Fix (Exact Answer-Block Edits Only — `FIX_NOW`)
 
-- **Prompt (`prompt.txt`)**: **None** (clean, unambiguous on decision and deliverables, open on method).
-- **Input files (`target/`)**: **None** (all 11 files consistent, clean-room ETL matches shipped ETL, zero giveaways).
-- **Solution (`submission.md` answer blocks only)**:
-  1. **`Answers to the supplementary questions` — Add missing bands and propagate Net Value bands consistently from MWh bands (`0.555 * MWh - Capex`)**:
-     - Step 1 (`P1`): keep `P1 annual net recovery = 5,190.7 MWh/yr (band 5,009.0 to 5,372.4)` and widen `P1 three-year net value` band from `(band 2,143.1 to 2,298.5)` to **`(band 2,120.0 to 2,321.7)`** (exact linear propagation `0.555 * MWh - 660`).
-     - Step 2 (`P2` & `P5`): widen `P2 three-year net value` band from `(band 1,887.4 to 2,024.4)` to **`(band 1,862.9 to 2,048.9)`** (`0.555 * MWh - 700`), and **add explicit bands for `P5`**: `P5 unmonitored rural static waiver = 276.8 MWh/yr (band -143.0 to 685.4, mapped from alpha_phys in 0.260 to 0.300; or 260.0 to 420.0 across mean/Huber estimators) and NZD -506.4 thousand (band -739.4 to -279.6; strictly negative and ranked #5 under all valid estimators)`.
-     - Step 3 (`P3` & `P4`): widen `P3 three-year net value` band from `(band 1,117.0 to 1,210.0)` to **`(band 1,089.7 to 1,237.2)`** (`0.555 * MWh - 680`, so `Direct empirical mean` `3,226.3 MWh/yr / 1,110.6k` is consistent across MWh and Net Value), and **add the missing band for `P4` three-year net value**: `NZD 1,700.5 thousand (band 1,605.7 to 1,795.3)`.
-  2. **`Alternatives the author considered and ruled out` — Rule 6 exact rebuildability edits**:
-     - Step 1 valid routes: change `closed-form triplet spectral method of moments (5,120.4 MWh/yr)` to `symmetric signed-product triplet spectral method of moments (5,118.6 to 5,128.3 MWh/yr)`, and change `1%-trimmed event volume (5,183.7 MWh/yr)` to `1%-Winsorized [1%, 99%] event volume (5,183.7 MWh/yr; 1%-trimmed rescaled: 5,184.9 MWh/yr)`.
-     - Step 3 valid routes: specify knot vector `5-knot piecewise-linear spline at [1, 3, 6, 9, 12] months (3,370.4 / 4,281.8)` and separate `1-month (3,298.3 / 4,258.3) and 2-month (3,292.8 / 4,253.2) nonparametric Riemann age bins`.
-     - Tempting wrong approaches: clarify that `3,727.9 MWh/yr (NZD 1,409.0 thousand)` for 3-of-4 consensus / pairwise-agreement linear weighting is the **equal-accuracy model's estimated recovery** (`4,085.0 MWh/yr` / `NZD 1,607.2 thousand` realized under heterogeneous Sym-DS posteriors — both still well below P2 and P4), and update the exact Step 2 `t`-statistics (`df = 8,344`) to `t = 218.7` vs `0` and `t = 563.0` vs `1`.
-  3. **`Step-by-step solution` — Minor precision edits**:
-     - Stage 0 item 1: reword `"while preserving the EdgeFrameSynchronizer.reconcile_edge_frames call intact"` to `"Execute the shipped pure-stdlib staging pipeline aotearoa_der_conformation_etl.py unmodified (which invokes EdgeFrameSynchronizer.reconcile_edge_frames across all five raw operational extracts)"`.
-     - Step 1 item 2: clarify `"pooled equal-accuracy model (TVD 0.1405; 0.1407 under 2-parameter equal-accuracy EM)"`.
+- **Fix location:** `solution` (`submission.md` only; also regenerate golden deliverables if they embed `46,736.8`). Do **not** edit `prompt.txt` or `target.zip`.
+- **Exact changes in `submission.md`:**
+  1. **Update Step 2 exact continuous-time MLE figures & re-center Step 2 bands (`±3.5%` around exact MLE):**
+     - Continuous-time mean-square current slew rate `E[(dI/dt)^2]`: `46,736.8` -> **`47,819.5 A^2/hr^2`** (band **`46,146 to 49,493 A^2/hr^2`**, which cleanly centers the exact MLE and admits every valid continuous-time estimator from 4×-Rayleigh `46,293` through per-monitor mean `47,841`).
+     - Annual `E_eddy`: `33.51 / 42.41 / 63.35 / 65.28` -> **`34.28` (FY2028), `43.39` (FY2029), `64.81` (FY2030, band `62.55 to 67.08 GWh/yr`), and `66.79` (FY2031, band `64.46 to 69.13 GWh/yr`)**.
+     - `R^2` in Step 2 sub-step 3: `0.9613` (vs `0.6972`) -> **`0.9825` (vs `0.7109` below 0.50 cyc/hr)**, and add one sentence specifying continuous sub-grid frequency refinement (e.g., variable-projection NLS / fine local Lomb-Scargle zoom to `[0.0416666, 0.0833331, 1.4150000, 2.6849992]` cyc/hr) so Step 2 rebuilds cleanly on its own.
+  2. **Update Combine annual ULR figures (propagating exact Step 2):**
+     - `6.73% (-1.77 pp), 9.03% (+0.53 pp), 10.80%, 10.93%` -> **`6.78% (-1.72 pp) in FY2028, 9.09% (+0.59 pp) in FY2029, 10.86% in FY2030, and 10.98% in FY2031`**.
+  3. **Correct Combine step 3 & Alternatives Box Wrong Approach 2 single-loss claims:**
+     - Replace `"even losing any single physical mechanism alone pushes FY2029 ULR below 8.50% (7.82%, 6.82%, or 8.47%) and reverses the trigger year"` with the exact recomputed facts: losing Step 1 alone (`54.80 GWh`) drops FY2029 ULR to **`7.88%`** (shifting trigger to `FY2030`); losing Step 2 alone (`1.03 GWh` in FY2029 / `1.53 GWh` in FY2030) drops FY2029 ULR to **`6.82%`** (shifting trigger to `FY2031`); losing Step 3 alone to daily max-min DoD (`22.18 GWh` in FY2029, `64.33 GWh` in FY2031) lowers FY2029 ULR to **`8.53%`** (margin collapses from `+0.59 pp` to `+0.03 pp` while collapsing FY2030–FY2031 BESS ohmic loss by 49%–60% and failing the 48-rack EIS diagnostic `R^2 = 0.3996 vs 0.9988`). Remove `"pulling FY2029 ULR to 8.47% and shifting the trigger to FY2030"` from Box Wrong Approach 2.
+  4. **Update Alternatives Box Valid Routes 1, 3, and 4:**
+     - Valid Route 1 (2-exp Hawkes MLE): update to unconstrained global MLE **`eta = 0.6332`, `FY2029 = 77.13 GWh`, `FY2031 = 104.58 GWh`** (or state bounded `b >= 0.05`: `0.6279 / 75.84 / 101.78`).
+     - Valid Route 3 (Huber-robust harmonic fit on refined modes): update to **`47,749.0 A^2/hr^2`**, **`FY2030 E_eddy = 64.72 GWh`**.
+     - Valid Route 4 (Hann-tapered WLS harmonic fit on refined modes): update to **`47,749.6 A^2/hr^2`**, **`FY2030 E_eddy = 64.72 GWh`**.

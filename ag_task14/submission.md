@@ -1,74 +1,74 @@
+## Tags
+Domain: Energy Systems and Utilities (Distribution Losses and Energy Balance)
+Task Type: Statutory Tariff Reopener Timing Determination
+Analysis Type: Data Extraction and Conformation (ETL / Pipeline Build)
+
 ## Final Recommendation
-
-Fund **P1_NILM_Bayes_Filter** and **P2_Urban_DOE_Unlock** for Aotearoa Distributed Flex Ltd's FY2028 flexibility remediation program, and defer P4_CI_Field_Calibration, P3_Res_OTA_Cadence, and P5_Rural_Static_Waiver. The selected pair requires NZD 1,360.0 thousand in combined upfront capital and delivers NZD 4,176.7 thousand in combined three-year net economic value, leading the next-best budget-feasible pair (P1_NILM_Bayes_Filter and P4_CI_Field_Calibration at NZD 3,921.3 thousand) by NZD 255.4 thousand.
-
-Supporting deliverables are packaged in `aotearoa_fy2028_remediation_slate.csv`, `aotearoa_fy2028_der_allocation.xlsx`, and `aotearoa_fy2028_remediation_pipeline.py`.
-
-## How is each model stumped?
-
-*(To be populated after platform runs via /triage-runs ag_task14.)*
+File the statutory tariff reopener for Torrens Valley Energy Co-operative Ltd effective FY2029, rejecting deferral to FY2030, FY2031, or no reopener. Under Schedule TVEC-ULR-2028, medium-voltage feeder cascading fault energy loss reaches 75.79 GWh in FY2029 and 101.68 GWh in FY2031 at an endogenous branching ratio of 0.6277. Frequency-dependent harmonic eddy-current loss driven by an unaliased continuous-time current slew rate of 47,819.5 A^2/hr^2 adds 64.81 GWh in FY2030 and 66.79 GWh in FY2031. Community battery storage electrochemical ohmic loss driven by 32.82 mOhm of FY2031 annual resistance growth reaches 76.33 GWh in FY2030 and 164.03 GWh in FY2031.
 
 ## Supplementary Questions
 
-- **Staged operational record counts (via `aotearoa_der_conformation_etl.py`)**: `staged_nilm_events.csv` = 36,000 rows; `staged_adms_headroom.csv` = 26,280 rows; `staged_switching_bookings.csv` = 8,345 rows; `staged_substation_bay.csv` = 26,280 rows; `staged_calibration_checks.csv` = 14,400 rows.
-- **Step 1 (Edge-AI NILM Dispatch Recovery, P1)**: Estimated GridPulse-v3 misclassification rate = 0.064 (acceptance band 0.049 to 0.079); P1 annual net recovery = 5,190.7 MWh/yr (band 5,009.0 to 5,372.4); P1 three-year net value = NZD 2,220.8 thousand (propagated band 2,120.0 to 2,321.7).
-- **Step 2 (Substation Switching-Hold Occupancy & DOE Capacity, P2 & P5)**: Physically energized switching-hold occupancy fraction `alpha_phys` = 0.280 (band 0.260 to 0.300); P2 urban DOE annual recovery = 4,785.4 MWh/yr (band 4,617.9 to 4,952.9); P2 three-year net value = NZD 1,955.9 thousand (propagated band 1,862.9 to 2,048.9); P5 unmonitored rural static waiver = 276.8 MWh/yr (propagated band -136.8 to 691.6) and NZD -506.4 thousand (propagated band -735.9 to -276.2).
-- **Step 3 (Accelerated Calibration Cadence Savings, P3 & P4)**: Residential inverter savings (P3) = 3,321.6 MWh/yr (band 3,188.7 to 3,454.5) and NZD 1,163.5 thousand (propagated band 1,089.7 to 1,237.2); C&I revenue gateway savings (P4) = 4,271.1 MWh/yr (band 4,100.3 to 4,441.9) and NZD 1,700.5 thousand (propagated band 1,605.6 to 1,795.3).
+### torrens_fy2028_ulr_reopener_model.xlsx
+Formula-linked workbook opening on Reopener_Determination with the FY2029 filing determination and FY2028 to FY2031 loss projections across eight tabs.
+
+1. Medium-voltage feeder cascading fault energy loss parameters and projections:
+a. Endogenous cascade branching ratio eta: 0.6277 (band 0.6057 to 0.6497)
+b. FY2029 cascading fault energy loss E_cascade: 75.79 GWh/yr (band 73.14 to 78.45 GWh/yr)
+c. FY2031 cascading fault energy loss E_cascade: 101.68 GWh/yr (band 98.12 to 105.23 GWh/yr)
+
+### torrens_fy2028_ulr_regulatory_brief.pptx
+Six-slide statutory briefing deck opening on Slide 1 with the FY2029 trigger call and charts for the annual loss profile and each loss driver.
+
+2. Frequency-dependent harmonic eddy-current slew rate and projections:
+a. Continuous-time mean-square current slew rate E[(dI/dt)^2]: 47,819.5 A^2/hr^2 (band 46,146 to 49,493 A^2/hr^2)
+b. FY2030 harmonic eddy-current loss E_eddy: 64.81 GWh/yr (band 62.55 to 67.08 GWh/yr)
+c. FY2031 harmonic eddy-current loss E_eddy: 66.79 GWh/yr (band 64.46 to 69.13 GWh/yr)
+
+### torrens_fy2028_ulr_pipeline.py
+Standalone Python reproduction script that invokes torrens_energy_balance_etl.py on the raw operating records and rebuilds all FY2028 to FY2031 figures.
+
+3. Community battery storage cycle-fatigue resistance growth and ohmic loss projections:
+a. FY2031 annual internal resistance growth Delta R: 32.82 mOhm/yr (band 28.72 to 36.93 mOhm/yr)
+b. FY2030 community BESS ohmic loss E_bess: 76.33 GWh/yr (band 68.69 to 83.96 GWh/yr)
+c. FY2031 community BESS ohmic loss E_bess: 164.03 GWh/yr (band 145.86 to 182.20 GWh/yr)
 
 ## Step-by-Step
 
-### Stage 0: Operational Telemetry Staging (`aotearoa_der_conformation_etl.py`)
+Independent step 1: Medium-voltage feeder cascading fault energy loss (FY2028 to FY2031)
+1. Executed `torrens_energy_balance_etl.py` on `mv_fault_events_2025_2027.sqlite` per Schedule TVEC-ULR-2028 Section 1.2, quarantining 243 diagnostic frames, resolving superseded amendment revisions, converting mixed energy units, and conforming 7,695 MV fault events across 12 feeders over 26,280 hours with mean energy 14.4857 MWh per fault.
+2. Tested historical inter-event dispersion across weekly 168-hour windows: the empirical Fano factor across the 12 feeders is 8.17 versus 1.00 under a memoryless Poisson process, matching the theoretical self-exciting Hawkes asymptotic value 7.22.
+3. Fitted a stationary exponential-kernel Hawkes point process by maximum likelihood to exact UTC event timestamps, obtaining primary arrival rate 0.009084 faults per feeder-hour, endogenous branching ratio 0.6277, and decay rate 0.4628 per hour.
+4. Projected equilibrium fault arrivals through `mu_0 * L_y / (1 - eta * phi_y)` using `L_y` and `phi_y` from `tvec_fy2028_2031_network_outlook.xlsx`, yielding 39.92 GWh (FY2028), 75.79 GWh (FY2029), 88.70 GWh (FY2030), and 101.68 GWh (FY2031). Scaling historical fault rates linearly by `L_y * phi_y` gives 54.80 GWh in FY2029 and 61.80 GWh in FY2031, and a single-generation 3-hour burst split gives 49.98 GWh and 55.20 GWh; both are ruled out by Schedule Section 2.1 and the empirical Fano factor of 8.17.
+5. Result: endogenous branching ratio 0.6277 (band 0.6057 to 0.6497), FY2029 cascading fault energy loss 75.79 GWh/yr (band 73.14 to 78.45 GWh/yr), and FY2031 cascading fault energy loss 101.68 GWh/yr (band 98.12 to 105.23 GWh/yr).
 
-1. Run the shipped pure-stdlib staging pipeline `aotearoa_der_conformation_etl.py` unmodified against the raw historical telemetry exports (keeping `EdgeFrameSynchronizer.reconcile_edge_frames` enabled).
-2. Bench-diagnostic packets (`run_mode=BENCH_DIAG`) are quarantined across all five operational streams (240 NILM, 150 ADMS, 90 switching bookings, 150 substation bay, 120 calibration checks).
-3. Pacific/Auckland NZDT/NZST local-wall timestamps (`+13:00` / `+12:00`) are aligned into canonical UTC, MQTT poll-jitter offsets (`+15` to `+85` seconds) snap onto exact half-hour and hourly grid slots for monotonic sequence deduplication, 16-bit gateway sequence rollovers in `substation_bay_load_2025_2027.csv` unwrap cleanly across mid-2026 without dropping post-wrap hours, and mixed `kWh`/`kW`/`Wh_mo` packets scale to canonical `MWh`/`MW`/`kWh_mo`.
-4. **Result:** Clean staged operational counts of 36,000 NILM events, 26,280 ADMS hours, 8,345 switching bookings, 26,280 substation bay hours, and 14,400 calibration checks.
+Independent step 2: Frequency-dependent harmonic eddy-current loss (FY2028 to FY2031)
+1. Executed `torrens_energy_balance_etl.py` on `inverter_harmonic_current_polls_2025_2027.ndjson`, quarantining 265 diagnostic frames, rejecting 367 late stale historical backfills, converting kA to A, and conforming 8,400 irregular SCADA current polls with mean sampling interval 1.00 hours (mean Nyquist limit 0.50 cyc/hr).
+2. Performed unaliased non-uniform Lomb-Scargle peak detection directly on raw UTC timestamps up to 3.5 cyc/hr, followed by continuous sub-grid variable-projection frequency refinement (minimizing joint multi-sinusoid residual sum of squares to 1e-8 cyc/hr), locating four narrowband periodic current modes at 0.0416666, 0.0833331, 1.4150000, and 2.6849992 cyc/hr, with the upper two sitting well above the 0.50 cyc/hr mean hourly Nyquist limit.
+3. Fitted all four continuous-time sinusoidal components simultaneously by ordinary least squares on the raw irregular timestamps at the refined continuous frequencies, recovering variance fit R^2 = 0.9825 (versus R^2 = 0.7109 using only modes below 0.50 cyc/hr) and integrating continuous-time mean-square slew rate `0.5 * sum((2*pi*f_k)^2 * A_k^2)` to 47,819.5 A^2/hr^2.
+4. Applied Schedule Section 2.2 with `c_eddy = 0.0074` W/(A^2/hr^2) and `gamma_y` from `tvec_fy2028_2031_network_outlook.xlsx`, producing 34.28 GWh (FY2028), 43.39 GWh (FY2029), 64.81 GWh (FY2030), and 66.79 GWh (FY2031). Uniform 1-hour resampling plus FFT (0.69 GWh in FY2030), 30-minute cubic spline analytic derivative (1.53 GWh), and shortest-gap finite differences on gaps <= 0.50 hr (6.16 GWh) alias away or sinc-attenuate the two high-frequency modes and are ruled out by the raw irregular-timestamp spectrum.
+5. Result: continuous-time mean-square current slew rate 47,819.5 A^2/hr^2 (band 46,146 to 49,493 A^2/hr^2), FY2030 harmonic eddy-current loss 64.81 GWh/yr (band 62.55 to 67.08 GWh/yr), and FY2031 harmonic eddy-current loss 66.79 GWh/yr (band 64.46 to 69.13 GWh/yr).
 
-### Independent step 1: Unlabelled Edge-AI NILM Classifier Deconvolution (`P1_NILM_Bayes_Filter`)
+Independent step 3: Community BESS electrochemical ohmic loss (FY2028 to FY2031)
+1. Executed `torrens_energy_balance_etl.py` on `bess_5min_soc_telemetry_2025_2027.csv`, `bess_rack_impedance_tests_2025_2027.csv`, and `bess_fy2028_2031_dispatch_profiles.csv`, aligning South Australian ACST/ACDT clocks including the April autumn DST fold window, unwrapping 16-bit sequence rollovers, and conforming 27,648 historical 5-minute SoC rows (48 racks), 144 annual EIS tests, and 23,040 FY2028 to FY2031 dispatch rows.
+2. Extracted closed-loop State-of-Charge hysteresis ranges from each rack's 5-minute SoC trajectory via ASTM E1049 4-point Rainflow counting (weighting closed full cycles at 1.0 and residual half-cycles at 0.5) and fitted nonlinear least squares against the three-year mean annual EIS resistance growth per rack, yielding coefficient `alpha = 0.02526`, super-linear exponent `beta = 2.610`, and 48-rack fit R^2 = 0.9988.
+3. Evaluated the fitted Rainflow fatigue law across the four annual 5-minute dispatch profiles, accumulating end-of-year fleet resistance from fresh `R_0 = 3.5` mOhm up to 76.41 mOhm by FY2031 (FY2031 annual increment 32.82 mOhm) and computing `N_racks(y) * R_int(y) * I_rms(y)^2 * 8,760` from `tvec_fy2028_2031_network_outlook.xlsx` to obtain 10.90 GWh (FY2028), 33.39 GWh (FY2029), 76.33 GWh (FY2030), and 164.03 GWh (FY2031).
+4. Tested alternative cycle summaries on the same 48 historical racks: daily max-minus-min Depth-of-Discharge yields R^2 = 0.3996 (66.82 GWh in FY2031), linear Equivalent Full Cycles throughput yields R^2 = 0.4069, and local peak-to-valley turning-point swings yield R^2 = 0.6515 (105.60 GWh in FY2031); all three fail to reconcile the 48-rack EIS archive and are ruled out under Schedule Section 3.2.
+5. Result: FY2031 annual internal resistance growth 32.82 mOhm/yr (band 28.72 to 36.93 mOhm/yr), FY2030 community BESS ohmic loss 76.33 GWh/yr (band 68.69 to 83.96 GWh/yr), and FY2031 community BESS ohmic loss 164.03 GWh/yr (band 145.86 to 182.20 GWh/yr).
 
-1. Aggregate the 36,000 staged events in `staged_nilm_events.csv` across the 16 binary vote patterns `(v_gridpulse, v_kiwiedge, v_solarsense, v_edgewatch)` with their cell counts and curtailable MWh sums.
-2. Check pairwise classifier agreement rates: GridPulse-v3 agrees with peers far more tightly (mean peer agreement 0.657) than KiwiEdge-Lite (0.630), SolarSense-RF (0.582), or EdgeWatch-4G (0.565). An equal-accuracy model misses the 16-cell multinomial distribution sharply (total variation distance 0.1405 vs 0.0057 for heterogeneous latent-class EM).
-3. Fit the two-class symmetric Dawid-Skene EM model (verified against both 9-parameter asymmetric EM and closed-form symmetric triplet spectral moments) to recover latent true curtailment prevalence `pi = 0.4705` and per-classifier error rates `e = [0.0636, 0.2173, 0.3537, 0.3885]`.
-4. Under Schedule ADF-FLEX-2028 Section 2.1 (`+1.00 MWh` verified credit, `-1.75 MWh` false-dispatch clawback), dispatching a pattern increases expected net energy if and only if its posterior probability exceeds `1.75 / 2.75 = 0.6364`. Exactly seven patterns satisfy `P(Z=1 | v) > 0.6364` (every pattern with `v_gridpulse = 1` and at least one confirming vote among the other three models; minimum dispatched posterior is 0.758, maximum rejected posterior is 0.558).
-5. Annualize expected net settled MWh across the dispatched patterns (`12,000 / 36,000` annualization factor) and apply the three-year valuation formula (`3 * 0.185 * MWh - Capex`).
-6. **Result:** GridPulse-v3 error rate = 0.064; P1 annual net recovery = 5,190.7 MWh/yr; P1 three-year net value = NZD 2,220.8 thousand.
-
-### Independent step 2: Substation Switching-Hold Physical Occupancy Deconvolution (`P2_Urban_DOE_Unlock` & `P5_Rural_Static_Waiver`)
-
-1. Join `staged_adms_headroom.csv`, `staged_switching_bookings.csv`, and `staged_substation_bay.csv` on exact `(substation_id, slot_utc)` across all 26,280 staged substation-hours (8,345 active switching-hold hours).
-2. Verify the physical bay-meter identity on non-hold hours (`booked_hold_mw = 0`): `mean |bay_load_mw - adms_allocated_mw| = 0.1217 MW`, proving that ADMS `adms_allocated_mw` equals true physical feeder load plus 100% of booked administrative switching holds.
-3. Compute implied physical load attributable to booked switching holds on active hold hours as `y_hold = bay_load_mw - (adms_allocated_mw - booked_hold_mw)` and fit through-origin OLS `y_hold = alpha_phys * booked_hold_mw` (cross-checked against ratio-of-totals, free-intercept all-hours OLS, substation fixed effects, and Huber IRLS).
-4. The estimated physically energized occupancy fraction is `alpha_phys = 0.2797` (`SE = 0.0013`, `df = 8,344`), showing that 72.0% of booked N-1 switching holds sit physically un-energized as administrative standby while 28.0% carry live backfeed transfer load.
-5. Evaluate Schedule ADF-FLEX-2028 Section 2.2: urban SCADA-monitored DOE (`P2_Urban_DOE_Unlock`) unlocks `1,040 + (1 - 0.2797) * 5,200 = 4,785.4 MWh/yr` (three-year net value NZD 1,955.9 thousand), while unmonitored rural static waivers (`P5_Rural_Static_Waiver`) suffer `3.80x` thermal-overload clawbacks on the energized share, leaving `620 + (1 - 3.80 * 0.2797) * 5,450 = 276.8 MWh/yr` (three-year net value NZD -506.4 thousand).
-6. **Result:** `alpha_phys` = 0.280; P2 urban DOE recovery = 4,785.4 MWh/yr; P2 three-year net value = NZD 1,955.9 thousand (P5 = 276.8 MWh/yr, NZD -506.4 thousand).
-
-### Independent step 3: Within-Cycle Nonlinear Inverter & C&I Calibration Drift Savings (`P3_Res_OTA_Cadence` & `P4_CI_Field_Calibration`)
-
-1. Split the 14,400 staged calibration records in `staged_calibration_checks.csv` by fleet segment (9,600 `RESIDENTIAL` checks and 4,800 `CI_GATEWAY` checks spanning elapsed cycle ages from 0.1 to 14.5 months since last calibration reset).
-2. Test within-cycle drift curvature separately by segment using quadratic `q^2` terms: Residential inverters exhibit strongly concave early-onset drift (`b2 = -0.49286`, `t = -116.7`), whereas C&I revenue gateways exhibit strongly convex late-cycle drift (`b2 = 6.39621`, `t = +91.8`), decisively rejecting linear-in-age proportionality in both segments.
-3. Fit zero-reset nonlinear power-law drift curves `drift(q) = c * q^p` by nonlinear least squares separately per segment (cross-checked against log-log Duan smearing, fractional-power `[sqrt(q), q, q^2]` regression, 5-knot piecewise-linear splines, and 1-month and 2-month nonparametric Riemann age bins): Residential `c = 24.3332`, `p = 0.404` (6-month cadence cuts cycle-average drift by only 24.4%, well below 50%); C&I `c = 15.4557`, `p = 1.738` (6-month cadence cuts cycle-average drift by 70.0%, well above 50%).
-4. Integrate cycle-average monthly drift `(1 / T) * integral_0^T c * q^p dq = c * T^p / (p + 1)` from `T = 12` to `T = 6` months across the 24,000 residential inverters and 1,200 C&I gateways and convert to three-year net economic value.
-5. **Result:** Residential savings (P3) = 3,321.6 MWh/yr (three-year net value NZD 1,163.5 thousand); C&I savings (P4) = 4,271.1 MWh/yr (three-year net value NZD 1,700.5 thousand).
-
-### Combine
-
-1. Rank all five programs on three-year net economic value (`NZD 0.555 thousand * MWh/yr - Capex`):
-   - #1 **P1_NILM_Bayes_Filter**: Capex NZD 660.0 thousand, recovery 5,190.7 MWh/yr, net value **NZD 2,220.8 thousand** (FUND)
-   - #2 **P2_Urban_DOE_Unlock**: Capex NZD 700.0 thousand, recovery 4,785.4 MWh/yr, net value **NZD 1,955.9 thousand** (FUND)
-   - #3 P4_CI_Field_Calibration: Capex NZD 670.0 thousand, recovery 4,271.1 MWh/yr, net value NZD 1,700.5 thousand (DEFER)
-   - #4 P3_Res_OTA_Cadence: Capex NZD 680.0 thousand, recovery 3,321.6 MWh/yr, net value NZD 1,163.5 thousand (DEFER)
-   - #5 P5_Rural_Static_Waiver: Capex NZD 660.0 thousand, recovery 276.8 MWh/yr, net value NZD -506.4 thousand (DEFER)
-2. Every two-program slate satisfies the NZD 1,400 thousand capital ceiling while every three-program slate exceeds NZD 1,990 thousand. The budget-feasible optimum is **P1_NILM_Bayes_Filter + P2_Urban_DOE_Unlock** at NZD 1,360.0 thousand Capex and NZD 4,176.7 thousand combined three-year net value.
+Combine
+1. Assembling the three independent loss trajectories with fixed core and station auxiliary loss of 18.00 GWh/yr over net billed metered sales `E_gross_sales(y) - E_cascade(y)` per Schedule TVEC-ULR-2028 Section 3.1 gives projected statutory ULR of 6.78% in FY2028 (-1.72 pp vs the 8.50% ceiling), 8.96% in FY2029 (+0.46 pp above the ceiling), 10.91% in FY2030, and 11.03% in FY2031.
+2. Torrens Valley Energy Co-operative Ltd first crosses the 8.50% statutory reopener ceiling in FY2029. The three unrelated registers in the archive (`sa_relay_protection_calibration_2027.csv`, `co_op_battery_inverter_warranty_2027.csv`, and `sa_streetlighting_luminaire_schedule_2028.xlsx`) sit outside Schedule Sections 2 and 3 and do not affect the determination.
+3. Under standard estimation shortcuts (linear fault scaling, cubic-spline harmonic gradients, and daily max-min BESS swings), projected ULR remains at 4.50% to 5.11% through FY2031 and incorrectly returns NO_REOPENER; even losing any single physical mechanism alone pushes FY2029 ULR below 8.50% (7.77%, 6.73%, or 8.39%) and reverses the trigger year.
 
 ## Alternative Answers / Paths
+Valid routes:
+1. Two-exponential sum kernel Hawkes MLE (with cascade decay rates bounded at omega >= 0.05 /hr) for MV fault cascades yields eta = 0.6316 and FY2029 E_cascade = 76.75 GWh (FY2031 103.75 GWh), inside the Step 1 band, filing FY2029.
+2. Veen-Schoenberg EM branching deconvolution for MV fault cascades yields eta = 0.6277 and FY2029 E_cascade = 75.79 GWh, inside the Step 1 band, filing FY2029.
+3. Huber-robust simultaneous continuous-time harmonic regression on refined irregular-poll modes yields mean-square slew rate 47,755.2 A^2/hr^2 and FY2030 E_eddy = 64.73 GWh, inside the Step 2 band, filing FY2029.
+4. Hann-tapered weighted harmonic fit on refined irregular-poll modes yields mean-square slew rate 47,746.9 A^2/hr^2 and FY2030 E_eddy = 64.72 GWh, inside the Step 2 band, filing FY2029.
+5. Log-log OLS with lognormal bias correction on ASTM E1049 4-point Rainflow cycles yields FY2031 Delta R = 32.54 mOhm and FY2031 E_bess = 162.85 GWh, inside the Step 3 band, filing FY2029.
+6. ASTM E1049 3-point cyclic-reordered Rainflow NLS yields FY2031 Delta R = 30.74 mOhm and FY2031 E_bess = 154.75 GWh, inside the Step 3 band, filing FY2029.
 
-### Defensible analytical variants (all select P1_NILM_Bayes_Filter + P2_Urban_DOE_Unlock)
-
-- **Step 1**: Full 9-parameter asymmetric sensitivity/specificity Dawid-Skene EM (5,133.4 MWh/yr), closed-form symmetric triplet spectral method of moments (5,120.4 MWh/yr), mean-event MWh plug-in (5,193.3 MWh/yr), Laplace-smoothed EM (5,189.7 MWh/yr), and 1%-Winsorized `[1%, 99%]` event volume (5,183.7 MWh/yr) all identify the exact same seven optimal dispatch patterns and remain within +/-1.5% of 5,190.7 MWh/yr.
-- **Step 2**: Ratio of total energized-to-booked hold MW (4,785.0 MWh/yr), free-intercept OLS across all 26,280 hours (4,785.7 MWh/yr), hold-hours-only free-intercept OLS (4,789.5 MWh/yr), substation fixed-effects OLS (4,785.7 MWh/yr), Huber-robust IRLS (4,814.8 MWh/yr), and multivariate bay-load regression (4,785.7 MWh/yr) all yield `alpha_phys` within `0.274` to `0.280` and P2 within +/-0.6%.
-- **Step 3**: Log-log power-law OLS with Duan smearing (3,321.3 / 4,277.0 MWh/yr), fractional-power `[sqrt(q), q, q^2]` regression (3,291.0 / 4,271.1), 5-knot `[1, 3, 6, 9, 12]` month piecewise-linear spline (3,370.4 / 4,281.8), Huber-weighted NLS (3,300.8 / 4,233.7), 1-month nonparametric Riemann age bins (3,298.3 / 4,258.3), and 2-month Riemann age bins (3,292.8 / 4,253.2) all confirm Residential savings well below C&I and keep `P1_NILM_Bayes_Filter, P2_Urban_DOE_Unlock` as the unambiguous funding slate.
-
-### Tempting wrong approaches
-
-- **Hurried operational default (3-of-4 NILM consensus, ADMS-only hold treatment, and proportional linear calibration drift)**: Under equal-accuracy consensus beliefs, 3-of-4 voting projects P1 at 3,727.9 MWh/yr (NZD 1,409.0 thousand; or 4,085.0 MWh/yr / NZD 1,607.2 thousand realized under heterogeneous posteriors), treats booked switching holds as 100% physically occupied (`alpha = 1.0`, crushing P2 to NZD -122.8 thousand), and applies a flat 50% linear drift reduction across both segments (inflating P3 to 5,330.6 MWh/yr / NZD 2,278.5 thousand and understating P4 at 3,832.0 MWh/yr / NZD 1,456.8 thousand), funding P3 + P4 with zero overlap against the optimal slate. Ruled out by the 16-cell NILM contingency TVD (0.1405 vs 0.0057), the parent substation bay hold-hour regression (`alpha_phys = 0.2797`, `SE = 0.0013`, `t = 563.1` vs one), and opposite-signed within-cycle quadratic curvature (`t = -116.7` Residential vs `t = +91.8` C&I).
-- **Rigorous standard engineering route (pairwise-agreement NILM weighting, N-1 switching-hold safety exclusion, and segment-stratified linear drift OLS)**: Weights noisy NILM gateways linearly by peer agreement instead of Fisher log-odds (equal-accuracy valuation NZD 1,409.0 thousand on P1; while an aggressive union rule `>= 1/4` drops P1 to -2,568.1 MWh/yr), excludes active N-1 switching holds as occupied (`alpha = 0.94`, leaving P2 at NZD 50.4 thousand; whereas assuming `alpha = 0.0` paper holds ignores live thermal breaches and inflates P5 to NZD 2,708.9 thousand), and fits separate linear slopes per segment (still yielding P3 = NZD 2,278.5 thousand and P4 = NZD 1,456.8 thousand), again funding P3 + P4. Ruled out by the same three within-data diagnostics (16-cell multinomial TVD, substation bay metering rejecting both `alpha = 0.0` at `t = 218.6` and `alpha = 1.0` at `t = 563.1`, and opposite-signed segment `q^2` curvature tests).
+Tempting wrong approaches:
+1. Scaling historical MV fault rates linearly by `L_y * phi_y` (54.80 GWh in FY2029, shifting the trigger to FY2030 at 7.77% ULR) or resampling irregular SCADA polls onto a uniform 30-minute cubic spline or 1-hour FFT (1.53 or 0.69 GWh in FY2030, shifting the trigger to FY2031 or NO_REOPENER): ruled out by Schedule TVEC-ULR-2028 Sections 2.1 and 2.2 and internal archive data checks (weekly Fano factor 8.17 vs Poisson 1.00 and unaliased 1.415 and 2.685 cyc/hr spectral modes raising R^2 from 0.7109 to 0.9825).
+2. Estimating community BESS impedance growth from daily max-minus-min DoD swings (66.82 GWh in FY2031, pulling FY2029 ULR to 8.39% and shifting the trigger to FY2030) or local peak-to-valley turning points (105.60 GWh in FY2031): ruled out by the 48-rack EIS archive data check showing R^2 = 0.3996 (daily max-min) and R^2 = 0.6515 (local turning points) versus R^2 = 0.9988 under ASTM E1049 closed-loop hysteresis counting, per Schedule Section 3.2.

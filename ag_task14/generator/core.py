@@ -55,7 +55,7 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 from scipy.interpolate import CubicSpline
-from scipy.optimize import minimize
+from scipy.optimize import minimize, minimize_scalar
 from scipy.signal import lombscargle
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -70,7 +70,7 @@ E_CORE_FIXED_GWH = 18.00
 # Gross annual metered sales baseline before MV fault unserved energy deduction (GWh/yr, filed in outlook)
 E_GROSS_SALES_GWH = {
     "FY2028": 1560.0,
-    "FY2029": 1945.0,
+    "FY2029": 1980.0,
     "FY2030": 2360.0,
     "FY2031": 3280.0,
 }
@@ -237,14 +237,27 @@ def _generate_soc_profile(archetype: int, n_ints: int, rng: np.random.Generator,
 
 def _generate_fy_dispatch(yr: str, n_ints: int = T_FY_INTS) -> np.ndarray:
     """Filed FY2028-FY2031 5-minute NEM BESS dispatch profiles ramping into multi-cycle cloud-staircase shifting."""
-    if yr == "FY2028":
-        return _true_staircase_wave(n_ints, 288.0, 0.28, 0.09, 10.0, 0.3)  # 1.0 cyc/day staircase
-    elif yr == "FY2029":
-        return _true_staircase_wave(n_ints, 115.2, 0.31, 0.09, 8.0, 0.5)   # 2.5 cyc/day staircase
-    elif yr == "FY2030":
-        return _true_staircase_wave(n_ints, 72.0,  0.33, 0.09, 6.0, 0.7)   # 4.0 cyc/day staircase
-    else:  # FY2031
-        return _true_staircase_wave(n_ints, 48.0,  0.35, 0.09, 5.0, 0.9)   # 6.0 cyc/day staircase
+    params_map = {
+        "FY2028": (288.0, 0.28, 0.09, 10.0, 0.3, 0),
+        "FY2029": (115.2, 0.31, 0.09, 8.0,  0.5, 1),
+        "FY2030": (72.0,  0.33, 0.09, 6.0,  0.7, 2),
+        "FY2031": (48.0,  0.35, 0.09, 5.0,  0.9, 3),
+    }
+    mp, ma, sa, n_jig, ph0, y_idx = params_map[yr]
+    rng_fy = np.random.default_rng(143900 + y_idx)
+    n_days = n_ints // N_INT_PER_DAY
+    t = np.arange(n_ints, dtype=float)
+    day_amp = np.repeat(rng_fy.uniform(0.95, 1.05, size=n_days), N_INT_PER_DAY)
+    day_jig = np.repeat(rng_fy.uniform(0.88, 1.12, size=n_days), N_INT_PER_DAY)
+    kern = np.ones(19, dtype=float) / 19.0
+    day_amp = np.convolve(np.pad(day_amp, 9, mode="edge"), kern, mode="valid")
+    day_jig = np.convolve(np.pad(day_jig, 9, mode="edge"), kern, mode="valid")
+    phase_drift = np.cumsum(rng_fy.normal(0.0, 0.0015, size=n_ints))
+    u = ((t / mp) + (ph0 + phase_drift) / (2.0 * math.pi)) % 1.0
+    tri = 1.0 - 4.0 * np.abs(u - 0.5)
+    jig = (sa * day_jig) * np.sin(2.0 * math.pi * n_jig * u * 2.0 + 0.5 + 0.4 * phase_drift)
+    soc = 0.50 + (ma * day_amp) * tri + jig + rng_fy.normal(0.0, 0.002, size=n_ints)
+    return np.clip(soc, 0.04, 0.96)
 
 
 # =============================================================================
@@ -333,6 +346,11 @@ def simulate_world(seed: int = SEED) -> dict:
         rack_dr_yr2[i] = true_dr * math.exp(float(rng.normal(0.0, S3_SIGMA_LOG)))
         rack_dr_yr3[i] = true_dr * math.exp(float(rng.normal(0.0, S3_SIGMA_LOG)))
 
+    perm_rk = np.random.default_rng(seed + 901).permutation(N_RACKS_HIST)
+    rack_socs = [rack_socs[int(j)] for j in perm_rk]
+    rack_arch = rack_arch[perm_rk]
+    rack_dr_mat = np.column_stack([rack_dr_yr1, rack_dr_yr2, rack_dr_yr3])[perm_rk]
+
     fy_socs = {yr: _generate_fy_dispatch(yr, T_FY_INTS) for yr in YEARS}
     fy_rf = {yr: rainflow_4pt(fy_socs[yr]) for yr in YEARS}
 
@@ -346,7 +364,7 @@ def simulate_world(seed: int = SEED) -> dict:
         "s3": {
             "rack_socs": rack_socs,
             "rack_arch": rack_arch,
-            "rack_dr": np.column_stack([rack_dr_yr1, rack_dr_yr2, rack_dr_yr3]),
+            "rack_dr": rack_dr_mat,
             "fy_socs": fy_socs,
             "fy_rf": fy_rf,
         },
@@ -452,8 +470,10 @@ def fit_step1(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
     elif mode == "v_double_exp":
         def nll_2exp(p):
             mu = math.exp(p[0])
-            e1 = 1.0 / (1.0 + math.exp(-p[1])) * 0.48
-            e2 = 1.0 / (1.0 + math.exp(-p[2])) * 0.48
+            eta_tot = 1.0 / (1.0 + math.exp(-p[1])) * 0.96
+            w_split = 1.0 / (1.0 + math.exp(-p[2]))
+            e1 = eta_tot * w_split
+            e2 = eta_tot * (1.0 - w_split)
             w1, w2 = math.exp(p[3]), math.exp(p[4])
             nll = 0.0
             for ev in evs:
@@ -469,9 +489,24 @@ def fit_step1(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
                 lam = mu + e1 * w1 * A1 + e2 * w2 * A2
                 nll += mu * T_HIST_HRS + e1 * float(np.sum(1.0 - np.exp(-w1 * (T_HIST_HRS - ev)))) + e2 * float(np.sum(1.0 - np.exp(-w2 * (T_HIST_HRS - ev)))) - float(np.sum(np.log(np.maximum(lam, 1e-15))))
             return nll
-        r2 = minimize(nll_2exp, [math.log(mu_g), 0.3, 0.3, math.log(0.28), math.log(0.75)], method="BFGS")
-        mu_u = math.exp(r2.x[0])
-        eta_u = (1.0 / (1.0 + math.exp(-r2.x[1])) + 1.0 / (1.0 + math.exp(-r2.x[2]))) * 0.48
+        bnds = [
+            (-12.0, 2.0),
+            (-8.0, 8.0),
+            (-8.0, 8.0),
+            (math.log(0.05), math.log(20.0)),
+            (math.log(0.05), math.log(20.0)),
+        ]
+        starts = (
+            [math.log(mu_g), 0.5, -2.0, math.log(0.08), math.log(0.50)],
+            [math.log(mu_g), 0.5, 0.0, math.log(0.25), math.log(0.75)],
+        )
+        best_r2 = None
+        for st in starts:
+            cand = minimize(nll_2exp, st, method="L-BFGS-B", bounds=bnds, options={"ftol": 1e-12, "gtol": 1e-8})
+            if best_r2 is None or cand.fun < best_r2.fun:
+                best_r2 = cand
+        mu_u = math.exp(best_r2.x[0])
+        eta_u = 1.0 / (1.0 + math.exp(-best_r2.x[1])) * 0.96
         yr_gwh = _score_hawkes(mu_u, eta_u)
     elif mode == "v_em_branching":
         mu_e, eta_e, om_e = 0.010, 0.50, om_g
@@ -567,13 +602,55 @@ def fit_step1(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
 # STEP 2 ESTIMATORS (sub_nyquist_aliasing_lomb_scargle_eddy_loss)
 # =============================================================================
 
-def _fit_modes_on_irregular(t: np.ndarray, y: np.ndarray, freqs_init: List[float], huber: bool = False) -> Tuple[List[float], List[float], float]:
+def _joint_harmonic_rss(f_vec: np.ndarray, t: np.ndarray, y: np.ndarray) -> float:
+    cols = [np.ones_like(t)]
+    for fk in f_vec:
+        ang = 2.0 * math.pi * fk * t
+        cols.append(np.cos(ang)); cols.append(np.sin(ang))
+    X = np.column_stack(cols)
+    b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    r = y - X @ b
+    return float(np.dot(r, r))
+
+
+def _refine_freqs_continuous(t: np.ndarray, y: np.ndarray, freqs_init: List[float], joint: bool = True) -> List[float]:
+    """Refine coarse Lomb-Scargle peak frequencies to continuous sub-grid precision (<1e-8 cyc/hr)."""
     yc = y - np.mean(y)
-    freqs = []
+    f_cur = []
     for f0 in freqs_init:
-        grid = np.linspace(max(0.005, f0 - 0.001), f0 + 0.001, 41)
+        grid = np.linspace(max(0.005, f0 - 0.0008), f0 + 0.0008, 161)
         pgram = lombscargle(t, yc, 2.0 * math.pi * grid, normalize=True)
-        freqs.append(float(grid[int(np.argmax(pgram))]))
+        f_best = float(grid[int(np.argmax(pgram))])
+        opt1 = minimize_scalar(
+            lambda f: -float(np.asarray(lombscargle(t, yc, np.array([2.0 * math.pi * f]), normalize=True)).item()),
+            bounds=(max(0.005, f_best - 5e-5), f_best + 5e-5),
+            method="bounded",
+            options={"xatol": 1e-9},
+        )
+        f_cur.append(float(opt1.x))
+    if joint and len(f_cur) > 0:
+        rn = minimize(
+            _joint_harmonic_rss,
+            np.array(f_cur, dtype=float),
+            args=(t, y),
+            method="Nelder-Mead",
+            options={"xatol": 1e-8, "fatol": 1e-8, "maxiter": 600},
+        )
+        f_cur = sorted(float(v) for v in rn.x)
+    else:
+        f_cur.sort()
+    return f_cur
+
+
+def _fit_modes_on_irregular(
+    t: np.ndarray,
+    y: np.ndarray,
+    freqs_init: List[float],
+    huber: bool = False,
+    joint: bool = True,
+    pre_refined: bool = False,
+) -> Tuple[List[float], List[float], float]:
+    freqs = list(freqs_init) if pre_refined else _refine_freqs_continuous(t, y, freqs_init, joint=joint)
     cols = [np.ones_like(t)]
     for fk in freqs:
         ang = 2.0 * math.pi * fk * t
@@ -581,7 +658,7 @@ def _fit_modes_on_irregular(t: np.ndarray, y: np.ndarray, freqs_init: List[float
     X = np.column_stack(cols)
     beta, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
     if huber:
-        for _ in range(5):
+        for _ in range(8):
             res = y - X @ beta
             mad = float(np.median(np.abs(res)) / 0.6745)
             d = 1.345 * max(mad, 1e-6)
@@ -617,12 +694,18 @@ def _detect_lomb_peaks(t: np.ndarray, y: np.ndarray, f_max: float = 3.5, n_peaks
     for _ in range(n_peaks):
         fg, pw = _fast_lomb_scan(t, resid, f_max=f_max, oversample=4)
         f_pk = float(fg[int(np.argmax(pw))])
-        zgrid = np.linspace(max(0.005, f_pk - 0.0008), f_pk + 0.0008, 41)
+        zgrid = np.linspace(max(0.005, f_pk - 0.0008), f_pk + 0.0008, 81)
         zp = lombscargle(t, resid, 2.0 * math.pi * zgrid, normalize=True)
         if float(np.max(zp)) < 0.02:
             break
-        f_ref = float(zgrid[int(np.argmax(zp))])
-        found.append(f_ref)
+        f_best = float(zgrid[int(np.argmax(zp))])
+        opt1 = minimize_scalar(
+            lambda f: -float(np.asarray(lombscargle(t, resid, np.array([2.0 * math.pi * f]), normalize=True)).item()),
+            bounds=(max(0.005, f_best - 5e-5), f_best + 5e-5),
+            method="bounded",
+            options={"xatol": 1e-9},
+        )
+        found.append(float(opt1.x))
         cols = [np.ones_like(t)]
         for fk in found:
             ang = 2.0 * math.pi * fk * t
@@ -642,7 +725,7 @@ def fit_step2(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
         peaks, freqs_g, amps_g, slew_g, r2_un = _cache["g"]
     else:
         peaks = _detect_lomb_peaks(t, y, f_max=3.5, n_peaks=4)
-        freqs_g, amps_g, slew_g = _fit_modes_on_irregular(t, y, peaks, huber=False)
+        freqs_g, amps_g, slew_g = _fit_modes_on_irregular(t, y, peaks, huber=False, joint=True)
         cols_g = [np.ones_like(t)]
         for fk in freqs_g:
             ang = 2.0 * math.pi * fk * t
@@ -659,7 +742,7 @@ def fit_step2(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
     if mode == "golden":
         slew_u = slew_g
     elif mode == "v_huber_ls":
-        _, _, slew_u = _fit_modes_on_irregular(t, y, peaks, huber=True)
+        _, _, slew_u = _fit_modes_on_irregular(t, y, freqs_g, huber=True, pre_refined=True)
     elif mode == "v_clean_seq":
         resid = y - np.mean(y)
         slew_u = 0.0
@@ -682,20 +765,10 @@ def fit_step2(world: dict, mode: str = "golden", _cache: dict = None) -> dict:
         amps_w = [math.hypot(float(bw[1 + 2 * k]), float(bw[2 + 2 * k])) for k in range(len(freqs_g))]
         slew_u = 0.5 * sum((2.0 * math.pi * fk) ** 2 * (ak ** 2) for fk, ak in zip(freqs_g, amps_w))
     elif mode == "v_nls_joint":
-        def rss(f_vec):
-            cols = [np.ones_like(t)]
-            for fk in f_vec:
-                ang = 2.0 * math.pi * fk * t
-                cols.append(np.cos(ang)); cols.append(np.sin(ang))
-            X = np.column_stack(cols)
-            b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
-            r = y - X @ b
-            return float(np.dot(r, r))
-        rn = minimize(rss, np.array(freqs_g), method="Nelder-Mead", options={"xatol": 1e-6, "maxiter": 160})
-        _, _, slew_u = _fit_modes_on_irregular(t, y, rn.x.tolist(), huber=False)
+        _, _, slew_u = _fit_modes_on_irregular(t, y, peaks, huber=False, joint=False)
     elif mode == "v_split_first2yr":
         m2 = int(len(t) * 0.67)
-        _, _, slew_u = _fit_modes_on_irregular(t[:m2], y[:m2], peaks, huber=False)
+        _, _, slew_u = _fit_modes_on_irregular(t[:m2], y[:m2], peaks, huber=False, joint=True)
     elif mode == "hurried" or mode == "direct":
         t_unif = np.arange(math.ceil(t[0]), math.floor(t[-1]), 1.0)
         y_unif = np.interp(t_unif, t, y)

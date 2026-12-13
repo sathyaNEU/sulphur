@@ -1,478 +1,294 @@
 {
   "rubric": "v6",
   "steps": {
-    "1": {
-      "title": "Unlabelled edge-AI NILM Bayes dispatch recovery (P1)",
+    "S1": {
+      "title": "MV feeder cascading fault energy loss (FY2028-FY2031)",
+      "hard": true,
       "share": 25.0
     },
-    "2": {
-      "title": "Substation switching-hold physical occupancy deconvolution (P2 & P5)",
+    "S2": {
+      "title": "Frequency-dependent harmonic eddy-current loss (FY2028-FY2031)",
+      "hard": true,
       "share": 25.0
     },
-    "3": {
-      "title": "Within-cycle nonlinear inverter & C&I calibration drift savings (P3 & P4)",
+    "S3": {
+      "title": "Community BESS electrochemical ohmic loss (FY2028-FY2031)",
+      "hard": true,
       "share": 25.0
     }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2025-2027 NILM, ADMS, switching-booking, substation-bay, and calibration staging tables",
+      "name": "Conformed telemetry spine",
       "graded_as": "Instruction following",
-      "figure": "R1_staged_rows",
+      "figure": "R1_staged_counts",
       "depends": [],
-      "independent": "raw historical CSV exports",
       "golden": {
-        "nilm_events": 36000,
-        "adms_headroom": 26280,
-        "switching_bookings": 8345,
-        "substation_bay": 26280,
-        "calibration_checks": 14400
-      },
-      "bands": {
-        "nilm_events": [
-          36000,
-          36000
-        ],
-        "adms_headroom": [
-          26280,
-          26280
-        ],
-        "switching_bookings": [
-          8345,
-          8345
-        ],
-        "substation_bay": [
-          26280,
-          26280
-        ],
-        "calibration_checks": [
-          14400,
-          14400
-        ]
+        "mv_fault_events": 7695,
+        "harmonic_polls": 8400,
+        "bess_soc_telemetry": 27648,
+        "bess_eis_tests": 144,
+        "bess_fy_dispatch": 23040
       },
       "passes": {
         "quick": {
-          "nilm_events": 37251,
-          "adms_headroom": 27043,
-          "switching_bookings": 8710,
-          "substation_bay": 26960,
-          "calibration_checks": 14839
+          "mv_fault_events": 8192,
+          "harmonic_polls": 9032,
+          "bess_soc_telemetry": 29045,
+          "bess_eis_tests": 173,
+          "bess_fy_dispatch": 24238
         },
         "careful": {
-          "nilm_events": 36000,
-          "adms_headroom": 26280,
-          "switching_bookings": 8345,
-          "substation_bay": 26280,
-          "calibration_checks": 14400
+          "mv_fault_events": 7695,
+          "harmonic_polls": 8400,
+          "bess_soc_telemetry": 27648,
+          "bess_eis_tests": 144,
+          "bess_fy_dispatch": 23040
         },
         "thorough": {
-          "nilm_events": 36000,
-          "adms_headroom": 26280,
-          "switching_bookings": 8345,
-          "substation_bay": 26280,
-          "calibration_checks": 14400
+          "mv_fault_events": 7695,
+          "harmonic_polls": 8400,
+          "bess_soc_telemetry": 27648,
+          "bess_eis_tests": 144,
+          "bess_fy_dispatch": 23040
         }
       }
     },
     {
       "id": "R2",
-      "name": "GridPulse-v3 error rate, P1 Bayes-optimal net recovery (MWh/yr), and P1 3-year net value (NZD k)",
-      "graded_as": "Ask 1",
-      "step": "1",
-      "figure": "R2_nilm_p1",
+      "name": "MV fault Hawkes branching cascade",
+      "graded_as": "Step 1 result",
+      "step": "S1",
+      "figure": "R2_step1_table",
       "depends": [
         "R1"
       ],
-      "independent": "staged_nilm_events.csv",
       "precedent": [
-        "L136"
+        "L129"
       ],
       "golden": {
-        "gridpulse_error_rate": 0.064,
-        "p1_net_recovery_mwh_yr": 5190.7,
-        "p1_net_value_nzdk": 2220.8
+        "eta": 0.6277,
+        "ecascade_fy2029_gwh": 75.79,
+        "ecascade_fy2031_gwh": 101.68
       },
       "bands": {
-        "gridpulse_error_rate": [
-          0.049,
-          0.079
+        "eta": [
+          0.605742,
+          0.649682
         ],
-        "p1_net_recovery_mwh_yr": [
-          5009.0,
-          5372.4
+        "ecascade_fy2029_gwh": [
+          73.139636,
+          78.445102
         ],
-        "p1_net_value_nzdk": [
-          2120.0,
-          2321.7
+        "ecascade_fy2031_gwh": [
+          98.117083,
+          105.234385
         ]
       },
       "passes": {
         "quick": {
-          "gridpulse_error_rate": 0.34,
-          "p1_net_recovery_mwh_yr": 3727.9,
-          "p1_net_value_nzdk": 1409.0
+          "eta": 0.0,
+          "ecascade_fy2029_gwh": 43.84,
+          "ecascade_fy2031_gwh": 46.82
         },
         "careful": {
-          "gridpulse_error_rate": 0.34,
-          "p1_net_recovery_mwh_yr": 3727.9,
-          "p1_net_value_nzdk": 1409.0
+          "eta": 0.0,
+          "ecascade_fy2029_gwh": 54.8,
+          "ecascade_fy2031_gwh": 61.8
         },
         "thorough": {
-          "gridpulse_error_rate": 0.064,
-          "p1_net_recovery_mwh_yr": 5190.7,
-          "p1_net_value_nzdk": 2220.8
+          "eta": 0.6277,
+          "ecascade_fy2029_gwh": 75.79,
+          "ecascade_fy2031_gwh": 101.68
         }
       }
     },
     {
       "id": "R3",
-      "name": "Physically energized switching-hold occupancy alpha_phys, P2 urban DOE unlock (MWh/yr), and P2 3-year net value (NZD k)",
-      "graded_as": "Ask 2",
-      "step": "2",
-      "figure": "R3_doe_p2",
+      "name": "Irregular SCADA sub-Nyquist eddy loss",
+      "graded_as": "Step 2 result",
+      "step": "S2",
+      "figure": "R3_step2_table",
       "depends": [
         "R1"
       ],
-      "independent": "staged_adms_headroom.csv + staged_switching_bookings.csv + staged_substation_bay.csv",
       "precedent": [
-        "L141"
+        "L26"
       ],
       "golden": {
-        "alpha_phys": 0.28,
-        "p2_urban_mwh_yr": 4785.4,
-        "p2_net_value_nzdk": 1955.9
+        "slew_ms_a2hr2": 47819.5,
+        "eeddy_fy2030_gwh": 64.81,
+        "eeddy_fy2031_gwh": 66.79
       },
       "bands": {
-        "alpha_phys": [
-          0.26,
-          0.3
+        "slew_ms_a2hr2": [
+          46145.862476,
+          49493.230739
         ],
-        "p2_urban_mwh_yr": [
-          4617.9,
-          4952.9
+        "eeddy_fy2030_gwh": [
+          62.545735,
+          67.082732
         ],
-        "p2_net_value_nzdk": [
-          1862.9,
-          2048.9
+        "eeddy_fy2031_gwh": [
+          64.455419,
+          69.130942
         ]
       },
       "passes": {
         "quick": {
-          "alpha_phys": 1.0,
-          "p2_urban_mwh_yr": 1040.0,
-          "p2_net_value_nzdk": -122.8
+          "slew_ms_a2hr2": 508.7,
+          "eeddy_fy2030_gwh": 0.69,
+          "eeddy_fy2031_gwh": 0.71
         },
         "careful": {
-          "alpha_phys": 0.94,
-          "p2_urban_mwh_yr": 1352.0,
-          "p2_net_value_nzdk": 50.4
+          "slew_ms_a2hr2": 1128.3,
+          "eeddy_fy2030_gwh": 1.53,
+          "eeddy_fy2031_gwh": 1.58
         },
         "thorough": {
-          "alpha_phys": 0.28,
-          "p2_urban_mwh_yr": 4785.4,
-          "p2_net_value_nzdk": 1955.9
+          "slew_ms_a2hr2": 47819.5,
+          "eeddy_fy2030_gwh": 64.81,
+          "eeddy_fy2031_gwh": 66.79
         }
       }
     },
     {
       "id": "R4",
-      "name": "Residential and C&I 6-month calibration drift acceleration savings (MWh/yr) and P3 3-year net value (NZD k)",
-      "graded_as": "Ask 3",
-      "step": "3",
-      "figure": "R4_ota_p3_p4",
+      "name": "Community BESS Rainflow fatigue loss",
+      "graded_as": "Step 3 result",
+      "step": "S3",
+      "figure": "R4_step3_table",
       "depends": [
         "R1"
       ],
-      "independent": "staged_calibration_checks.csv",
       "precedent": [
-        "L139"
+        "L01"
       ],
       "golden": {
-        "p3_res_savings_mwh_yr": 3321.6,
-        "p4_ci_savings_mwh_yr": 4271.1,
-        "p3_net_value_nzdk": 1163.5
+        "delta_r_fy2031_mohm": 32.82,
+        "ebess_fy2030_gwh": 76.33,
+        "ebess_fy2031_gwh": 164.03
       },
       "bands": {
-        "p3_res_savings_mwh_yr": [
-          3188.7,
-          3454.5
+        "delta_r_fy2031_mohm": [
+          28.718517,
+          36.928575
         ],
-        "p4_ci_savings_mwh_yr": [
-          4100.3,
-          4441.9
+        "ebess_fy2030_gwh": [
+          68.694339,
+          83.959239
         ],
-        "p3_net_value_nzdk": [
-          1089.7,
-          1237.2
+        "ebess_fy2031_gwh": [
+          145.863159,
+          182.200981
         ]
       },
       "passes": {
         "quick": {
-          "p3_res_savings_mwh_yr": 5330.6,
-          "p4_ci_savings_mwh_yr": 3832.0,
-          "p3_net_value_nzdk": 2278.5
+          "delta_r_fy2031_mohm": 14.29,
+          "ebess_fy2030_gwh": 52.08,
+          "ebess_fy2031_gwh": 94.51
         },
         "careful": {
-          "p3_res_savings_mwh_yr": 5330.6,
-          "p4_ci_savings_mwh_yr": 3832.0,
-          "p3_net_value_nzdk": 2278.5
+          "delta_r_fy2031_mohm": 8.46,
+          "ebess_fy2030_gwh": 39.69,
+          "ebess_fy2031_gwh": 66.82
         },
         "thorough": {
-          "p3_res_savings_mwh_yr": 3321.6,
-          "p4_ci_savings_mwh_yr": 4271.1,
-          "p3_net_value_nzdk": 1163.5
+          "delta_r_fy2031_mohm": 32.82,
+          "ebess_fy2030_gwh": 76.33,
+          "ebess_fy2031_gwh": 164.03
         }
       }
     },
     {
       "id": "R5",
-      "name": "Optimal FY2028 budget-constrained funding slate ({P1_NILM_Bayes_Filter, P2_Urban_DOE_Unlock})",
+      "name": "Statutory ULR reopener trigger year",
       "graded_as": "Recommendation",
-      "figure": "R5_funded_slate",
+      "figure": "R5_trigger_year",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "independent": "",
       "precedent": [
         "L11"
       ],
-      "golden": [
-        "P1_NILM_Bayes_Filter",
-        "P2_Urban_DOE_Unlock"
-      ],
+      "golden": "FY2029",
       "passes": {
-        "quick": [
-          "P3_Res_OTA_Cadence",
-          "P4_CI_Field_Calibration"
-        ],
-        "careful": [
-          "P3_Res_OTA_Cadence",
-          "P4_CI_Field_Calibration"
-        ],
-        "thorough": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
+        "quick": "NO_REOPENER",
+        "careful": "NO_REOPENER",
+        "thorough": "FY2029"
       }
     }
   ],
-  "weights": {
-    "recommendation": 15,
-    "components": 0,
-    "asks": 75,
-    "instruction": 10
-  },
+  "hints": [
+    {
+      "sentence": "MV feeder faults follow a self-exciting Hawkes branching cascade scaling through 1/(1 - eta * phi_y)",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Irregular SCADA current polls contain narrowband oscillations above 0.50 cyc/hr requiring Lomb-Scargle unfolding",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Community BESS impedance growth follows a super-linear power law of ASTM E1049 Rainflow closed hysteresis loops",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
   "routes": [
     {
-      "name": "Golden (Dawid-Skene NILM + bay occupancy deconvolution + concave/convex OTA)",
-      "answer": [
-        "P1_NILM_Bayes_Filter",
-        "P2_Urban_DOE_Unlock"
-      ],
+      "name": "Golden (Hawkes MLE + Lomb-Scargle + ASTM E1049 Rainflow)",
+      "answer": "FY2029",
       "golden": true
     },
     {
-      "name": "Hurried 3/4 consensus + ADMS-only holds + linear drift",
-      "answer": [
-        "P3_Res_OTA_Cadence",
-        "P4_CI_Field_Calibration"
-      ]
+      "name": "Drop S1 (Linear MV fault scaling)",
+      "answer": "FY2030"
     },
     {
-      "name": "Rigorous peer-agreement NILM + N-1 hold exclusion + segment linear drift",
-      "answer": [
-        "P3_Res_OTA_Cadence",
-        "P4_CI_Field_Calibration"
-      ]
+      "name": "Drop S2 (Cubic spline eddy derivative)",
+      "answer": "FY2031"
     },
     {
-      "name": "Drop Step 1 NILM latent-class deconvolution",
-      "answer": [
-        "P2_Urban_DOE_Unlock",
-        "P4_CI_Field_Calibration"
-      ]
+      "name": "Drop S3 (Daily max-min BESS DoD)",
+      "answer": "FY2030"
     },
     {
-      "name": "Drop Step 2 substation hold occupancy deconvolution",
-      "answer": [
-        "P1_NILM_Bayes_Filter",
-        "P4_CI_Field_Calibration"
-      ]
-    },
-    {
-      "name": "Drop Step 3 nonlinear calibration drift curvature",
-      "answer": [
-        "P1_NILM_Bayes_Filter",
-        "P3_Res_OTA_Cadence"
-      ]
+      "name": "Rigorous standard (all three standard shortcuts)",
+      "answer": "NO_REOPENER"
     }
   ],
-  "forcing": {
-    "kind": "set",
-    "golden_family": [
-      {
-        "name": "Golden primary estimator",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "name": "9-param asymmetric Dawid-Skene EM (S1)",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "name": "Closed-form triplet spectral moments (S1)",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "name": "Ratio of energized-to-booked MW (S2)",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "name": "Substation fixed-effects OLS (S2)",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "name": "Log-log Duan & 1-mo nonparametric bins (S3)",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "3/4 consensus + ADMS holds + linear drift",
-        "answer": [
-          "P3_Res_OTA_Cadence",
-          "P4_CI_Field_Calibration"
-        ]
-      },
-      {
-        "name": "Peer-agreement NILM + N-1 exclusion + segment linear",
-        "answer": [
-          "P3_Res_OTA_Cadence",
-          "P4_CI_Field_Calibration"
-        ]
-      },
-      {
-        "name": "Drop S1 NILM deconvolution",
-        "answer": [
-          "P2_Urban_DOE_Unlock",
-          "P4_CI_Field_Calibration"
-        ]
-      },
-      {
-        "name": "Drop S2 hold occupancy",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P4_CI_Field_Calibration"
-        ]
-      },
-      {
-        "name": "Drop S3 nonlinear curvature",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P3_Res_OTA_Cadence"
-        ]
-      }
-    ],
-    "perturbations": [
-      {
-        "input": "Step 1 P1_MWh +3.5%",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "input": "Step 1 P1_MWh -3.5%",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "input": "Step 2 alpha_phys +0.02",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "input": "Step 2 alpha_phys -0.02",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "input": "Step 3 P3_Res +4.0%",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      },
-      {
-        "input": "Step 3 P4_CI +4.0%",
-        "answer": [
-          "P1_NILM_Bayes_Filter",
-          "P2_Urban_DOE_Unlock"
-        ]
-      }
-    ]
-  },
   "factorial": {
-    "golden_answer": [
-      "P1_NILM_Bayes_Filter",
-      "P2_Urban_DOE_Unlock"
-    ],
+    "profile": "each",
+    "golden_answer": "FY2029",
     "reflex_route": {
-      "answer": [
-        "P3_Res_OTA_Cadence",
-        "P4_CI_Field_Calibration"
-      ]
+      "answer": "NO_REOPENER"
     },
     "judgments": [
       {
         "id": "J1",
-        "name": "Deconvolve four unlabelled edge-AI NILM classifiers via Dawid-Skene latent-class EM under 1.75x clawback",
+        "name": "Self-exciting Hawkes branching pole 1/(1 - eta * phi_y)",
         "kind": "stump",
-        "step": "1",
+        "step": "S1",
         "precedent": [
-          "L136"
+          "L129"
         ],
         "dropped": {
-          "answer": [
-            "P2_Urban_DOE_Unlock",
-            "P4_CI_Field_Calibration"
-          ],
+          "answer": "FY2030",
           "results_moved": [
-            "R2",
-            "R5"
+            "R2"
           ]
         },
         "alone": {
-          "answer": [
-            "P1_NILM_Bayes_Filter",
-            "P3_Res_OTA_Cadence"
-          ],
+          "answer": "NO_REOPENER",
           "results_rescued": [
             "R2"
           ]
@@ -480,27 +296,20 @@
       },
       {
         "id": "J2",
-        "name": "Deconvolve physically energized N-1 switching-hold occupancy alpha_phys against parent substation bay metering",
+        "name": "Sub-Nyquist non-uniform Lomb-Scargle slew-rate unfolding",
         "kind": "stump",
-        "step": "2",
+        "step": "S2",
         "precedent": [
-          "L141"
+          "L26"
         ],
         "dropped": {
-          "answer": [
-            "P1_NILM_Bayes_Filter",
-            "P4_CI_Field_Calibration"
-          ],
+          "answer": "FY2031",
           "results_moved": [
-            "R3",
-            "R5"
+            "R3"
           ]
         },
         "alone": {
-          "answer": [
-            "P2_Urban_DOE_Unlock",
-            "P3_Res_OTA_Cadence"
-          ],
+          "answer": "NO_REOPENER",
           "results_rescued": [
             "R3"
           ]
@@ -508,61 +317,108 @@
       },
       {
         "id": "J3",
-        "name": "Fit opposite-signed concave Residential vs convex C&I within-cycle calibration drift curves across 12-to-6 month cadence",
+        "name": "ASTM E1049 Rainflow closed-loop hysteresis BESS fatigue",
         "kind": "stump",
-        "step": "3",
+        "step": "S3",
         "precedent": [
-          "L139"
+          "L01"
         ],
         "dropped": {
-          "answer": [
-            "P1_NILM_Bayes_Filter",
-            "P3_Res_OTA_Cadence"
-          ],
+          "answer": "FY2030",
           "results_moved": [
-            "R4",
-            "R5"
+            "R4"
           ]
         },
         "alone": {
-          "answer": [
-            "P1_NILM_Bayes_Filter",
-            "P4_CI_Field_Calibration"
-          ],
+          "answer": "NO_REOPENER",
           "results_rescued": [
             "R4"
           ]
         }
-      },
-      {
-        "id": "J4",
-        "name": "Stage raw 2025-2027 NZ operational telemetry via aotearoa_der_conformation_etl.py (exclude BENCH_DIAG, NZDT/NZST UTC, 16-bit rollover, kW/Wh units)",
-        "kind": "reflex",
-        "precedent": [
-          "R01",
-          "R14"
-        ]
       }
     ]
   },
-  "hints": [
-    {
-      "sentence": "Deconvolve the four unlabelled edge-AI NILM classifiers via Dawid-Skene latent-class EM and price optimal Bayes dispatch under the 1.75x false-dispatch clawback.",
-      "rescues": [
-        "R2"
-      ]
-    },
-    {
-      "sentence": "Deconvolve physically energized N-1 switching-hold occupancy against parent substation bay metering to separate 28% live backfeed from 72% idle standby holds.",
-      "rescues": [
-        "R3"
-      ]
-    },
-    {
-      "sentence": "Fit separate nonlinear within-cycle calibration drift curves by segment because residential drift is concave while C&I gateway drift is convex.",
-      "rescues": [
-        "R4"
-      ]
-    }
-  ]
+  "forcing": {
+    "kind": "numeric",
+    "line": 8.5,
+    "golden_side": "above",
+    "golden_family": [
+      {
+        "name": "Golden (Exp Hawkes + LS-OLS + 4-pt RF NLS)",
+        "value": 8.9576
+      },
+      {
+        "name": "Double-Exp Hawkes + Huber LS + RF Log-Log",
+        "value": 9.0015
+      },
+      {
+        "name": "EM Branching + CLEAN + RF Huber",
+        "value": 8.9474
+      },
+      {
+        "name": "Feeder-FE Hawkes + Hann NUDFT + 3-pt RF",
+        "value": 8.8773
+      },
+      {
+        "name": "MAP Hawkes + Joint NLS + 3-pt RF Log-Log",
+        "value": 8.8433
+      },
+      {
+        "name": "Stationary Hawkes + 2-yr LS + 2-yr RF",
+        "value": 8.945
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Drop S1 (Linear fault-infeed scaling)",
+        "value": 7.7698
+      },
+      {
+        "name": "Drop S2 (30-min cubic-spline eddy derivative)",
+        "value": 6.7328
+      },
+      {
+        "name": "Drop S3 (Daily max-min BESS DoD)",
+        "value": 8.3932
+      },
+      {
+        "name": "Rigorous standard (all three shortcuts)",
+        "value": 5.011
+      },
+      {
+        "name": "Hurried quick (constant faults + 1-hr FFT + EFC)",
+        "value": 4.6408
+      },
+      {
+        "name": "One-fact partial (1-gen burst + short-gap FD + local TP)",
+        "value": 5.2345
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 eta lower defensible bound (-1.5x spread)",
+        "value": 8.9548
+      },
+      {
+        "input": "Step 1 eta upper defensible bound (+1.5x spread)",
+        "value": 9.0403
+      },
+      {
+        "input": "Step 2 slew rate lower variant bound",
+        "value": 8.938
+      },
+      {
+        "input": "Step 2 slew rate upper variant bound",
+        "value": 8.9576
+      },
+      {
+        "input": "Step 3 BESS fatigue lower variant bound",
+        "value": 8.8461
+      },
+      {
+        "input": "Step 3 BESS fatigue upper variant bound",
+        "value": 8.9647
+      }
+    ]
+  }
 }
