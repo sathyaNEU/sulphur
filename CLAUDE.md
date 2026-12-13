@@ -25,9 +25,9 @@ the review reads a task, the pre-submit checklist, why tasks come back), and
 `overused-stumping-strategies-2026-12-11.md` (all 55 closed strategies, closed settings, and James's 2026-12-11 ruling
 that no independent step may rely on an overused strategy to decide whether that step passes or fails). **The example
 sources** are the handbook export `guidelines/client/examples-and-prompts-2026-12-08.md` (17 end-to-end examples,
-example prompts by domain group) and the review guide's two accepted examples (FX hedges, retail media), learned in
-`.claude/skills/stumping/references/client-examples-2026-12-08.md` (the stump library: read it before every draw;
-learn the move, never the task).
+example prompts by domain group) and the review guide's two accepted examples (FX hedges, retail media), summarized in
+`.claude/skills/stumping/references/client-examples-2026-12-08.md` (**depth calibration only**, never a menu of moves
+or templates to copy).
 
 - **The bar:** Response 1 scores below 50 per cent (or the pair average below 50 when two responses exist; exactly 50
   fails) and misses the call for an analytical reason across two or more hard steps, not a misread. Build to 35 on
@@ -69,6 +69,10 @@ learn the move, never the task).
   specifications (filed in the governing document in plain operational words, never as a canned LLM hedge in `prompt.txt`).
   A second defensible recommendation means a pin is missing. Every figure the blocks claim, a shortcut's included,
   reproduces from the shipped files.
+- **Mathematical identifiability (zero observational equivalence):** every hard step must be uniquely identified by the
+  observable archives plus the governing specification. Never leave a latent-variable, SEM, cross-sensor error
+  covariance vs target-error, or historical-collinearity equivalence where a rival model achieves equal or better
+  observed-data likelihood while flipping the call.
 - **Only tasks in this spec are approved:** every build not APPROVED or RETIRED is re-rooted to it before any upload
   or re-ship (the gates refuse it until it is).
 - **The Holistic Audit v6** fails a figure that does not reproduce, a decision that is not robust (an alternative
@@ -88,18 +92,21 @@ learn the move, never the task).
   column, rule or field to read one way. Mess is texture and never decides.
 - **The domain is used, not borrowed:** the results are quantities the field estimates, models or tests; swap the
   nouns for another field's and the task must stop making sense. Vary where the hardness sits (analysis type, answer
-  shape, weight) against the last builds: a lesson can come back in a new task, a structure cannot.
-- **Go beyond the box.** Invent from this dataset's own process; take moves from the library's menu as inspiration and
-  combine moves from different families, on different axes, so no sentence names two hard steps. Never an example's
-  chain, question template or answer shape, and never a structure already on file (the skeleton guard).
+  shape, weight) against the last builds: **neither a stumping lesson nor a combination structure may be copied or
+  recycled from another build in our corpus.**
+- **Go beyond the box (strict zero cross-task borrowing).** Invent every hard step from first principles in this
+  assigned domain's own observation and data-generating process, on different axes, so no sentence names two hard steps.
+  Treat `client-examples-2026-12-08.md` strictly as a quality/depth benchmark, never as a menu of moves to copy.
+  **NEVER inspect, read, adapt, or draw inspiration from any other task's `DESIGN_NOTE.md`, `core.py`, `submission.md`,
+  `runs/`, `triage.md`, or winning `L###` stumps** (even when another task passes `SUBMIT` in `git log`). Use
+  `guard.py`, `skeleton.py`, `template_check.py`, and `precedents.json` `R###` reflexes strictly as a **negative
+  blocklist** of what NOT to build.
 - **The opponent is the runs' recorded routes.** They clean every file, read every document, run the field's named
   method, model any pattern one plot shows, hold out, back-test and bootstrap; they fit any correction a shipped file
   lets them check, at full strength. They lose where nothing checks the correction and they keep the signal as a
   sensitivity, cut at a threshold or decline. `core.py` implements four run routes (generous, calibrated, hedge,
   cut-off), each filing a wrong call; the misses fall on both sides of a line; no stump has a validation handle (no
-  file scores the target); a referee slice is a falsification check; the estimand is a forward window. The guide's
-  runs took the short route on structure the data showed (a comparison already trending, a low-season trial carried
-  flat, own-price elasticities on a joint rise, a coarser grain, a same-day clock: L114 to L119), so ship the data
+  file scores the target); a referee slice is a falsification check; the estimand is a forward window. Ship the data
   that identifies each estimate and makes each wrong route checkable, never a file that scores the answer.
 - **Forcing on both sides, margin designed in:** every defensible rival on the golden's side, the shortcuts across the
   line, the call's nearest approach beyond twice the spread of every fitted step's defensible forms. A figure read at
@@ -112,21 +119,29 @@ learn the move, never the task).
   more checkable results from three or more of the fourteen areas, each with the hurried failure a careful run makes
   there, one of six deep classes (method shortcut, unfinished chain, stopped at the first story, narrow look at broad
   data, dismissed own evidence, self-confirming check).
-- **What the record taught** (`stumping/references/precedents.json`; `effort.py` prices a careful-column loss only
-  with a precedent of its class cited): the field's named method is the runs' first move; anything written down is
-  executed, so documents describe fields, never process; the WHAT (population, outcome, window, unit, comparison) is
-  filed and the HOW stays open; a mechanism the rows visibly carry is modelled on sight; hygiene devices (duplicates,
-  clocks, re-keys) are reflex; when the pack ships the ingredients of the field's textbook chain, the whole chain is
-  one reflex; no golden constant only the generator knows; a landed scaffold is never re-pointed.
+- **How to use `stumping/references/precedents.json` (asymmetric rule):**
+  - **`R###` (reflexes, now through `R201`):** read strictly as a **BLACKLIST** of moves frontier runs crack unprompted
+    (never build a hard step around any of them).
+  - **`L###` / `N###` (losses / named assumptions):** cite in `effort.json` strictly by **abstract cognitive failure
+    class** (`method shortcut`, `self-confirming check`, `dismissed own evidence`, `named_assumption`) so `effort.py`
+    prices the hurried class realistically; **NEVER copy, clone, or port another build's specific `L###` stump
+    mechanism into a new task.**
+  The field's named method is the runs' first move; anything written down is executed, so documents describe fields,
+  never process; the WHAT (population, outcome, window, unit, comparison) is filed and the HOW stays open; a mechanism
+  the rows visibly carry is modelled on sight; hygiene devices (duplicates, clocks, re-keys) are reflex; when the pack
+  ships the ingredients of the field's textbook chain, the whole chain is one reflex; no golden constant only the
+  generator knows; a landed scaffold is never re-pointed.
 
-## Banned: one hidden or planted thing, closed strategies, or reused frames
+## Banned: one hidden or planted thing, closed strategies, cross-task borrowing, or reused frames
 
 Rule application; data semantics (one field, clause, population or window read one way); a planted defect or decoy;
 a shallow hidden factor (a constructed confounder, subgroup or timing break one sentence makes routine, or one that
 sits only in the deciding units); a replay of a published figure; a single-fact surface stump; an unpinned ambiguity
-(two defensible readings with different answers); only one hard step; **any of the client's 55 closed Overused Stumping
-Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`, `skeleton.py closed`) deciding whether
-any independent step passes or fails (per James, Handshake AI, 2026-12-11, a closed strategy may appear only as
+(two defensible readings with different answers or observationally equivalent latent/SEM models); only one hard step;
+**cross-task borrowing** (reading, copying, or adapting any other build's `runs/`, `DESIGN_NOTE.md`, `core.py`, or
+winning `L###` mechanism -- the direct cause of Fellow-ID duplicate returns); **any of the client's 55 closed Overused
+Stumping Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`, `skeleton.py closed`) deciding
+whether any independent step passes or fails (per James, Handshake AI, 2026-12-11, a closed strategy may appear only as
 non-deciding texture inside a step decided by a genuinely open lesson); closed settings (wind farm direction-sector
 stops); reusing any method family from our own approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds
 (`skeleton.own_approved_lesson`, `skeleton.inflight_collision`, including `state_dependent_observation_intensity`); or

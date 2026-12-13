@@ -22,7 +22,7 @@ fork whose closure would name a result's work, a task found not hard enough) goe
 | # | Stage | Gate to leave it | Commit |
 |---|---|---|---|
 | 0 | intake | the assigned domain and analysis type named; the data route chosen (`dataset-generation`); `taskNN` from `status.py new`; `pipeline.json` at `DRAWING` with `"doctrine": "throughout"` | none |
-| 1 | draw (architect) | `fingerprint` reads (`recent`, `coverage`, `mechanisms`, `slots`); the stump library (`stumping/references/client-examples-2026-12-08.md`), `guidelines/client/guidelines-2026-12-07.md` and the Holistic Audit v6 read; three candidates through `stumping/references/stump-screen.md`; the core proved in `generator/core.py` to `CORE PASS level 4` or `5` (`stumping/corelib.py`); the card through `guard.py check` and `register` | `DRAWN (taskNN)` |
+| 1 | draw (architect) | `fingerprint` reads (`recent`, `coverage`, `mechanisms`, `slots`) strictly as a negative blocklist; `guidelines/client/guidelines-2026-12-07.md` and Holistic Audit v6 read (`client-examples-2026-12-08.md` for depth calibration only; NEVER inspect other tasks' `DESIGN_NOTE.md`, `core.py`, `runs/`, or winning `L###` stumps); three virgin domain-native candidates through `stumping/references/stump-screen.md`; the core proved in `generator/core.py` to `CORE PASS level 4` or `5` (`stumping/corelib.py`); the card through `guard.py check` and `register` | `DRAWN (taskNN)` |
 | 2 | design (architect) | `python3 .claude/skills/fingerprint/template_check.py taskNN` exit 0 (0 BLOCK: structural clone & anti-template gate), `precut.py taskNN` exit 0 (it runs `voice-check.py` and `template_check.py`) and `python3 taskNN/generator/core.py` exit 0; the note's required sections written; the rubric priced by core.py on the v6 shape (`supplemental-stumping`, shares + 15 + 10 = 100); `prompt.txt` drafted (`guide-to-prompt`) | under `DESIGN` |
 | 3 | build (this thread) | `gates.py taskNN --full` green (every fork and the bar block asserted, `verify`, two byte-identical builds, `effort.py` agreeing with the note, `figures_check.py`, `construction_tells.py`, `leak.py` not LEAK, `audit_containers.py`, `template_check.py` clean, `guard.py surface` clean, `heart` not BLOCK); the realism sweep; the house-fix register | under `BUILD` |
 | 4 | check | the leak reader and the determinism judge together, one fix pass (below); the judge DETERMINISTIC | under `BUILD` |
@@ -49,9 +49,11 @@ are optional. **Back to design** on: a sentence that hands over a result; one th
 
 ## Speed
 
-- **Start from the decision and the library.** The decision as a threshold, its estimate as two to four layers each
-  owned by a different file, each hard step a move from the stump library that this world's process produces: a method
-  or estimator choice, never a planted fact or a decoy.
+- **Start from the domain's real decision and data-generating process (zero cross-task borrowing).** Design a fresh
+  non-templated decision topology (`skeleton.combination_structure` distinct from the last 3 builds), with each hard
+  step invented from first principles out of this world's own observation process -- never copied from
+  `client-examples-2026-12-08.md` or ported from another build's `runs/` or `L###` stumps. Consult `guard.py`,
+  `skeleton.py`, and `precedents.json` `R###` reflexes strictly as a negative blocklist.
 - **Three candidates, not more.** The stump screen kills weak ideas on paper before the card exists. The first core
   that clears level 4 (three independent steps, two hard) with its margin designed in is the one built.
 - **Design the margin in.** The call's nearest approach stays beyond twice the spread of the defensible forms of every

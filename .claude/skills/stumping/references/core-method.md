@@ -82,6 +82,9 @@ If a run handed all the said-out-loud sentences still has an afternoon of constr
 Inside each stump, three or more of: units built from records sharing no key or grain; the piece the referee scores
 fitted and scored; a re-estimate beyond it; the result carried to each member through its own mix; a bound elsewhere.
 
-## 5. Never the same core twice
-After `CORE PASS`, write the skeleton and run `skeleton.py check`. Draw the axes, the member geometry, the referee's
-kind and the arrangement of checked, bounded and broken members fresh. A lesson can come back; a structure cannot.
+## 5. Never the same core, lesson, or structure twice
+After `CORE PASS`, write the skeleton and run `skeleton.py check` and `template_check.py`. Draw the axes, the member
+geometry, the verification mode, the combination structure, and the underlying stumping lessons fresh from this
+domain's own data-generating process. **Neither a stumping lesson nor a structure may be copied or recycled across
+builds** (and never read or borrow from another task's `DESIGN_NOTE.md`, `core.py`, `runs/`, or winning `L###`
+mechanisms).

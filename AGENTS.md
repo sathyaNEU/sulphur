@@ -6,11 +6,13 @@ subagents Antigravity shares with Claude Code. **There is one copy of them**, in
 
 **`CLAUDE.md` is the rulebook for both tools**: read it before every draw. It holds the stop rule (no in-house
 solver), the client's bar of 2026-12-07, what a stump is (analytical or methodological, beyond the box, never a
-planted thing), the banned family, the data and answer-block rules, the workflow with its time boxes, git and the
-standing rules. The example sources are `guidelines/client/examples-and-prompts-2026-12-08.md` and the two accepted
-examples of `guidelines/client/review-guide-2026-12-08.md` (the reviewer guide: how a task is read, the pre-submit
-checklist, why tasks come back), learned in `.agents/skills/stumping/references/client-examples-2026-12-08.md` (the
-stump library).
+planted thing), **strict cross-task isolation** (NEVER read, imitate, or borrow from any other task's `DESIGN_NOTE.md`,
+`core.py`, `submission.md`, `runs/`, or winning `L###` mechanisms; consult `fingerprint` tools and `precedents.json`
+`R###` reflexes strictly as a negative blocklist of what NOT to repeat), the banned family, the data and answer-block
+rules, the workflow with its time boxes, git and the standing rules. The example sources are
+`guidelines/client/examples-and-prompts-2026-12-08.md` and the two accepted examples of
+`guidelines/client/review-guide-2026-12-08.md`, summarized in `.agents/skills/stumping/references/client-examples-2026-12-08.md`
+(depth calibration only, never a menu of moves to copy).
 
 ## Skills (`.agents/skills/<name>/SKILL.md`)
 

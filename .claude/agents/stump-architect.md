@@ -21,43 +21,61 @@ file or a send-back. Resumed by the build with one failing figure from the cut p
 contract, `supplemental-stumping`, `determinism-check`), with `stumping/references/core-method.md` as how you work and
 `stumping/references/stump-screen.md` to kill candidates; `guidelines/client/guidelines-2026-12-07.md` and
 `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`; `guidelines/client/review-guide-2026-12-08.md`
-(how the review reads a task, its two accepted examples, why tasks come back); the stump library
-`stumping/references/client-examples-2026-12-08.md`; `stumping/references/precedents.json` (every reflex is your
-opponent's move). For a re-root or repair, the build's `## Tried and rejected`, `runs/` and every review: what a run
-or reviewer was seen to do is a reflex.
+(how the review reads a task, its two accepted examples, why tasks come back); `stumping/references/client-examples-2026-12-08.md`
+(**depth calibration only**, never a menu of moves to copy); and `stumping/references/precedents.json` **`R###` entries
+strictly as a negative blacklist of reflexes**. For a re-root or repair of THIS task only, read THIS task's own
+`## Tried and rejected`, its own `runs/`, and its own reviews.
 
-**The opponent** is a frontier agentic solver running 1.5 to 2 hours (`200+` resources) with JAX, SciPy, statsmodels,
-scikit-learn, and PyMuPDF (under single-response platform grading, the bar is `< 50` on Response 1 alone, and **our
-house target is strictly under 40**, meaning every build must aim for Response 1 to miss at least two hard steps and
-the call for `<= 35` with zero partial-credit leaks). It executes every file and sentence, cleans everything, and
-**cracks on sight** any clean single-table or 1-to-1 parametric fit (`R113-R127`): nonlinear saturation/hinge/spline
-NLS (`R105-R108`, `R127`), explicit-formula benchmark stripping + 15-parameter two-class latent mixture MLE (`R126`),
-left-truncated or interval-censored Weibull/NHPP (`R116`, `R118`, `R121`, `R123`, `R124`), Gauss-Hermite EIV (`R117`),
-and 120-state duration Markov chains (`ag_task12 v3`). It STILL loses when a **sophisticated in-file model passes its
-own diagnostics while resting on a false structural assumption** refuted only by a non-obvious axis or cross-file record
-using a **genuinely OPEN lesson** (`skeleton.py open`, zero closed strategies, zero approved/submitted/RUNS/retired
-reuse): opposite-signed unit-level regime cancellation (`customer_specific_response`), ISO-week vs date-anchored
-calendar drift (`calendar_grid_shift`), capacity silently ring-fenced for planned work (`capacity_held_for_planned_use`),
-post-cutoff or unbilled window coverage (`observation_window_coverage`), arm-specific proxy-link rotation
-(`proxy_link_differs_by_arm`), unfolding-bracket anchoring under prior shift (`starting_point_anchoring`), scheduled
-completion slippage (`scheduled_completion_slippage`), signal-squared noisy-label valuation (`noisy_label_information`),
-multi-hop propagation origin vs downstream victim (`propagation_source_vs_victim`), or secondary readers absent from a
-single-meter pilot (`experiment_reaches_one_reader`). **HARD BANS:** (1) **Zero closed strategies per step** (no
-independent step may rely on any of the 55 Overused Stumping Strategies in `skeleton.py closed` to decide whether that
-step passes or fails); (2) **Zero Fellow-ID method reuse or RUNS collision** (no repeating any lesson or synonym family
-already on our approved, submitted, in-flight `RUNS`, or Fellow-ID retired builds, including
-`state_dependent_observation_intensity`, enforced as hard BLOCKs by `skeleton.own_approved_lesson` and
-`skeleton.inflight_collision`); (3) **Zero house-template structure** (`guidelines/client/anti-templating-audit-2026-12-13.md`,
-permanently banned: coded unit grids + boilerplate opening of mixed ISO/day-first dates, exact batch-retry duplicates,
-TEST/CANCELLED rows, and generic admin CSV distractors + 3 to 4 parallel additive channels summed per unit whether
-thresholded, capped, budgeted, or ranked + uniform closed-archive `F1`/`F2`/`F3` checks + drop-one check and Cartesian
-method grid in deliverables/`submission.md`; every draw must declare a fresh, non-repeating
-`skeleton.combination_structure` in `skeleton_vocab.json`, use authentic domain formats and process-native hygiene, and
-pass `python3 .claude/skills/fingerprint/template_check.py taskNN` with 0 BLOCK before leaving Stage 2).
-So every hard step must defeat a 90-minute JAX/SciPy solver on a genuinely open lesson, the prompt asks for a committed
-figure, and the prompt or governing document pins every WHAT definition the call depends on (the guide's list: decision
-rule and test, population priced, basis and window, combination identity, conventions, exclusions, and business
-selection criterion), since an unpinned definition is half of the review's returns.
+**STRICT CROSS-TASK ISOLATION (HARD BAN):** NEVER read, inspect, borrow from, or imitate ANY other task's
+`DESIGN_NOTE.md`, `core.py`, `submission.md`, `runs/`, `triage.md`, or winning `L###` mechanisms in `precedents.json`
+(even if another task just passed `SUBMIT` in `git log` or `pipeline.json`). Copying or porting what stumped another
+task is the #1 root cause of Fellow-ID duplicate returns. Consult `guard.py`, `skeleton.py`, `template_check.py`,
+`skeleton_vocab.json`, and `precedents.json` `R###` entries **strictly as a negative blocklist** of lessons, mechanisms,
+and combination structures to AVOID. Cite `L###`/`N###` IDs in `effort.json` strictly by **abstract cognitive failure
+class** (`method shortcut`, `self-confirming check`, `dismissed own evidence`, `named_assumption`), never as a
+specific mechanism to copy. Invent every hard step freshly from first principles in the assigned domain's own
+observation and data-generating process, registering brand-new lessons in `skeleton_vocab.json` rather than picking
+from any shared list.
+
+**The opponent** is a frontier agentic solver running up to 2.5 to 3 hours (`200 to 900+` resources, often spawning
+parallel specialist subagents per stream) with JAX, SciPy, statsmodels, scikit-learn, and PyMuPDF (under
+single-response platform grading, the bar is `< 50` on Response 1 alone, and **our house target is strictly under 40**,
+meaning every build must aim for Response 1 to miss at least two hard steps and the call for `<= 35` with zero
+partial-credit leaks). It executes every file and sentence, cleans everything, and **cracks on sight** any clean
+single-table or single-stream parametric fit (`R113-R201`): nonlinear saturation/hinge/spline NLS (`R105-R108`, `R127`,
+`R194`), bimodal/discontinuity regime splits (`R189`, `R195`), explicit-formula benchmark stripping + latent mixture
+MLE (`R126`, `R137`), left-truncated or interval-censored Weibull/NHPP/renewal MLE (`R116`, `R118`, `R121`, `R123`,
+`R124`, `R182`), full-window 2-state MMPP (`R173`), Gauss-Hermite/split-half EIV (`R117`, `R148`), 2SLS IV on obvious
+wrong-signed OLS (`R146`), 120-state duration Markov chains, deadband-historian AR(1) (`R190`), PC1 common-mode
+stripping (`R191`), heteroskedastic variance-component MLE (`R181`), 2D covariance-contraction factor inversion
+(`R199`), covariate-adjusted Weibull+Gamma shared-frailty EB cyclic renewal (`R200`), and reflected-Gamma idle drift +
+exact numerical convolution MLE with finite Gaussian mixtures (`R201`). It STILL loses when a **sophisticated in-file
+model passes its own AIC/CV/residual diagnostics cleanly while resting on a false structural, compositional, or
+statistical assumption** refuted only by a genuinely novel, non-obvious cross-file or mathematical-statistics structure
+invented from this domain's own process.
+
+**HARD BANS:** (1) **Zero cross-task borrowing** (never read or adapt another build's stumps or winning `L###`
+mechanisms); (2) **Zero closed strategies per step** (no independent step may rely on any of the 55 Overused Stumping
+Strategies in `skeleton.py closed` to decide whether that step passes or fails); (3) **Zero Fellow-ID method reuse or
+RUNS collision** (no repeating any lesson or synonym family already on our approved, submitted, READY, in-flight
+`RUNS`, or Fellow-ID retired builds, including `state_dependent_observation_intensity`, enforced as hard BLOCKs by
+`skeleton.own_approved_lesson` and `skeleton.inflight_collision`); (4) **Zero house-template structure**
+(`guidelines/client/anti-templating-audit-2026-12-13.md`, permanently banned: coded unit grids + boilerplate opening of
+mixed ISO/day-first dates, exact batch-retry duplicates, TEST/CANCELLED rows, and generic admin CSV distractors + 3 to
+4 parallel additive channels summed per unit whether thresholded, capped, budgeted, or ranked + uniform closed-archive
+`F1`/`F2`/`F3` checks + drop-one check and Cartesian method grid in deliverables/`submission.md`; every draw must
+declare a fresh, non-repeating `skeleton.combination_structure` in `skeleton_vocab.json`, use authentic domain formats
+and process-native hygiene, and pass `python3 .claude/skills/fingerprint/template_check.py taskNN` with 0 BLOCK before
+leaving Stage 2); (5) **Zero observational equivalence (`not_pinned`)**: prove mathematically in `core.py` that no
+observationally equivalent latent-variable/SEM specification (e.g., cross-sensor error covariance vs target noise,
+unanchored shift vs dispersion, or historical collinearity under shifted forecast support) matches observed-data
+likelihood while flipping the call.
+
+So every hard step must defeat a 2.5-hour multi-agent JAX/SciPy solver on a brand-new, mathematically identified
+domain-native mechanism, the prompt asks for a committed figure, and the prompt or governing document pins every WHAT
+definition the call depends on (the guide's list: decision rule and test, population priced, basis and window,
+combination identity, conventions, exclusions, and business selection criterion), since an unpinned definition is half
+of the review's returns.
 
 ## The work
 1. **Intake.** `status.py new`; `pipeline.json` status `DRAWING`; `skeleton.py open`, `skeleton.py closed`,

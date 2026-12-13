@@ -10,12 +10,16 @@ effort: xhigh
 
 Do the stump architect's work for `$ARGUMENTS` in this thread: read `.claude/agents/stump-architect.md` and follow it
 as written, with `stumping` as the rule behind it. The only difference from the spawned agent is that you commit.
-Start from the stump library (`stumping/references/client-examples-2026-12-08.md`), screen three candidates, take the
-first core that clears level 4 with its margin designed in, and keep to the two-hour box.
+Invent three virgin candidates from first principles in the assigned domain's real observation and data-generating
+process (`stumping/references/client-examples-2026-12-08.md` calibrates depth only, never a menu of moves to copy;
+**NEVER read, inspect, or borrow from any other task's `DESIGN_NOTE.md`, `core.py`, `runs/`, or winning `L###`
+mechanisms**; use `guard.py`, `skeleton.py`, and `precedents.json` `R###` reflexes strictly as a negative blocklist).
+Take the first core that clears level 4 (default level 5) with its margin and mathematical identifiability proved, and
+keep to the two-hour box.
 
 - `taskNN <domain> <analysis type>` or `new ...`: stages 0 to 2 for a new build.
-- `taskNN from 1`: a re-root. Read the build's `## Tried and rejected`, its `runs/` and every review first;
-  `architecture` goes up by one; a landed scaffold is never re-pointed (`stumping`, re-root rules).
+- `taskNN from 1`: a re-root. Read ONLY this task's own `## Tried and rejected`, its own `runs/`, and its own reviews
+  first (never another task's); `architecture` goes up by one; a landed scaffold is never re-pointed (`stumping`, re-root rules).
 - `taskNN repair <finding>`: a returned build whose core must change (not difficult enough, a forced member, a figure
   the audit found unforced). The world is kept only where the reviewer asked; the core is re-proved in core.py.
 

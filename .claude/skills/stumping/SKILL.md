@@ -7,11 +7,12 @@ description: Design where a Sulfur task is hard: analytical or methodological st
 
 Where a task is hard, proved on paper before any pack exists. The bar, the banned family and the standing rules are
 in `CLAUDE.md`; the spec is `guidelines/client/guidelines-2026-12-07.md` with its in-task check
-`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`. References: the stump library
-`references/client-examples-2026-12-08.md` (the client's 17 examples, move by move), `references/stump-screen.md`,
-`references/core-method.md`, `references/design-note-template.md`, `references/precedents.json` (where runs lose, what
-they do by reflex), `references/shipped-ledger.md` and `references/sulfur-record.md` (approvals, measured rounds). No
-solver runs on any build: the platform's two runs measure, and `core.py`, `corelib.py`, `effort.py` are arithmetic.
+`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`. References: `references/client-examples-2026-12-08.md`
+(depth calibration only, never a menu of moves to copy), `references/stump-screen.md`, `references/core-method.md`,
+`references/design-note-template.md`, `references/precedents.json` (**`R###` reflexes strictly as a negative blacklist**;
+**`L###`/`N###` strictly as abstract failure-class citations for `effort.py`, never mechanisms to copy**),
+`references/shipped-ledger.md` and `references/sulfur-record.md` (approvals baseline to stay clear of). No solver runs
+on any build: the platform's run measures, and `core.py`, `corelib.py`, `effort.py` are arithmetic.
 
 ## 1. A stump is analytical or methodological
 
@@ -29,9 +30,12 @@ Every hard step is a method or estimator choice.
 - **Never a planted fact**, a decoy, a hidden subgroup, a constructed confounder, or a rule or field to read correctly
   (the banned family, `CLAUDE.md`); mess is texture every careful run cleans alike. An incumbent figure (the right
   computation of a shallower quantity) may be priced on the golden's footing; a number simply wrong never ships.
-- **Go beyond the box.** Invent from this dataset's own process (who records what, when, by which route, and what each
-  record cannot see) and combine moves from different families. The library's moves are inspiration, never chains to
-  copy: `skeleton.py check` refuses a copy, and a new setting never clears it.
+- **Go beyond the box (strict cross-task isolation).** Invent every hard step from first principles in this dataset's
+  own observation and data-generating process (who records what, when, by which route, and what each record cannot
+  see). **NEVER read, inspect, borrow from, or imitate any other task's `DESIGN_NOTE.md`, `core.py`, `submission.md`,
+  `runs/`, `triage.md`, or winning `L###` stumps** -- even when another task just passed `SUBMIT`. Treat
+  `client-examples-2026-12-08.md` as depth calibration only, never a catalog to copy: `skeleton.py check` and
+  `template_check.py` refuse copied lessons or structures, and a new setting never clears them.
 - **Different axes.** The hard steps sit on different axes (who, what, when, against, unit: `core-method.md`) in
   different records, so no single sentence names two of them.
 
@@ -55,53 +59,41 @@ Every hard step is a method or estimator choice.
   rigorous standard route and every run route **35 or under**; a stump fixed alone earns at most 25 and leaves the call
   wrong. Never award standalone partial credit to low-exposure control units where naive shortcuts land inside band.
 - **The level.** **Default to Level 5 (three independent ALL-HARD steps at 25 / 25 / 25 + 15 REC + 10 IF)** so even if
-  a frontier 90-minute JAX/SciPy run cracks one hard step unprompted, missing the other two plus the call still lands at
-  **35 (< 40 PASS)**. Level 4 (only two hard steps) leaves zero safety margin if one hard step is cracked (`60 >= 50`
-  FAIL). Every hard step must pass the 90-minute JAX/SciPy solver test (`references/stump-screen.md`): pure 1D/2D
-  curve-fitting, saturation NLS, explicit-formula mixture MLE, or clean single-table survival MLE (`R113-R127`) are
+  a frontier 2.5-hour multi-agent JAX/SciPy run cracks one hard step unprompted, missing the other two plus the call
+  still lands at **35 (< 40 PASS)**. Level 4 (only two hard steps) leaves zero safety margin if one hard step is
+  cracked (`60 >= 50` FAIL). Every hard step must pass the 2.5-hour multi-agent JAX/SciPy solver test
+  (`references/stump-screen.md`): clean single-stream parametric MLE/AIC curves (`R113-R201` including saturation/hinge
+  NLS, mixture MLE, left-truncated renewal, MMPP, quench variance, deadband AR(1), PC1 common-mode, 2D covariance
+  contraction, Weibull+Gamma shared-frailty EB cyclic renewal, and reflected-Gamma + K3 GMM numerical convolution) are
   **reflexes**, not hard steps. One hard step is level 3 and goes back.
 
 ## 3. The opponent, and where it loses
 
-The opponent is the strongest careful run, though the bar is the pair's average and both runs missing the call (the
-review guide's accepted FX pair ran 52 and 34). It reads every file and document and executes any sentence that names
-a step; runs the hygiene battery; runs the field's textbook method (the
-whole chain when the pack ships its ingredients); models any pattern one plot or group-by of one file shows; holds
-out, back-tests and bootstraps; builds the most rigorous standard design the pack affords with a placebo and an
-interval; and reproduces every count. A result whose only difficulty is one of those moves is earned by the runs.
+The opponent is the strongest careful run (up to 2.5 to 3 hours, 200 to 900+ resources, spawning parallel specialist
+subagents per stream). It reads every file and document and executes any sentence that names a step; runs the hygiene
+battery; runs the field's textbook method (the whole chain when the pack ships its ingredients); models any pattern
+one plot, covariance matrix, AIC comparison, or group-by of one file shows; holds out, back-tests and bootstraps;
+builds the most rigorous standard design the pack affords with a placebo and an interval; and reproduces every count.
+A result whose only difficulty is one of those moves is earned by the runs.
 
-**The six places the runs lose** (ids in `references/precedents.json`):
-1. The split seen and dropped before the decision: the pooled figure decides (L09 to L12, L24, L25).
-2. The assumption named and waved through, made false by the world's process and testable from another file at
-   another grain (N01 to N19, N49 to N51).
-3. Units selected by the outcome's own history, priced at population rates (L13, L14).
-4. A response assumed smooth instead of measured, and the marginal unit missed (L15, L17).
-5. The unit's own gain priced where the system's net decides (L16).
-6. A shallow path that passes its own checks, refuted only by a check of another kind (L26 to L31, L37).
-Two more recorded losses: a constant held where the target leaves the data's support (L39 to L42), and the retreat,
-deferring where a bridge has to be built (L43, L44, L53); so the prompt asks for a committed figure. On the client's
-17 examples the runs lost one move short of fitting (L56 to L67, L72 to L113). On the review guide's two accepted
-examples they took the short route on structure the data showed (L114 to L119): a comparison already trending used
-as plain controls, a low-season trial carried flat to a year, own-price elasticities on a joint price rise, a coarser
-grain defended as the honest record, a same-day clock, and a right seasonal fit set aside on a prompt sentence that
-governs another quantity.
+**Abstract cognitive failure classes** (how hurried/standard models fail -- NEVER copy a specific past task's mechanism):
+1. `method shortcut`: applying a field-default or textbook estimator that omits a structural feature of the real process.
+2. `self-confirming check`: fitting an in-file model whose own CV/AIC/residual diagnostics pass cleanly while a false
+   structural assumption is refuted only by an independent axis or cross-file check.
+3. `dismissed own evidence`: noticing a conflict or structural feature in the archive and waving it away as secondary.
+4. `stopped at the first story`: explaining an empirical pattern with the first plausible mechanism without testing
+   whether an independent observable disproves it.
+5. `narrow look at broad data`: modeling one slice, horizon, or table in isolation when the target depends on joint
+   cross-record behavior.
+6. `unfinished chain`: stopping short of transporting or propagating the fitted estimate onto the target decision basis.
 
-**Open dimensions**, the freshest ground (`skeleton.py open` lists lessons no accepted task teaches):
-- conservation and balance: an account that must close, whose residual is the quantity wanted;
-- changing structure: membership, terms or a hierarchy that moved over the history, rebuilt from the dated record;
-- non-additive quantities: a coincident peak, a quantile or a ratio of sums, computed on the joint path;
-- position on a network: the same load acts differently by where the unit sits;
-- hidden state: a stock, queue, charge or backlog no record holds, rebuilt from its flows and rules;
-- a recording algorithm to invert: the stored value is an algorithm's output, inverted with each unit's own state;
-- tangled recording effects: two or more recording conditions tangled with each other and with who the units are,
-  separated only in a joint fit and proved on a signal the conditions cannot move.
-Warehouse structures seed them (a type 2 history, a snapshot's length bias, censored milestones, a go-live's left
-truncation, late facts). A dimension prices a result only where the hurried route passes its own checks there.
-
-**Precedents.** `effort.py` prices a careful-column loss only where `effort.json` cites a precedent of the right class
-(a `loss` or `named_assumption` matching the result's hurried class); an uncited cell is graded Right, because paper
-estimates came back 40 to 60 points high. A precedent comes only from a run's own text or a client page and transfers
-only with its condition (no validation handle, no easier route); what a platform run does unprompted is a reflex.
+**Precedents (asymmetric rule).** `effort.py` prices a careful-column loss only where `effort.json` cites a precedent
+ID (`L###` or `N###`) matching the result's abstract cognitive failure class (`method shortcut`, `self-confirming
+check`, `dismissed own evidence`, etc.); an uncited cell is graded Right because paper estimates without historical
+failure-class calibration came back 40 to 60 points high. **Use `L###`/`N###` ONLY to tag the abstract cognitive
+failure class in `effort.json` -- NEVER copy, port, or adapt the underlying stump mechanism from another build's
+`L###` entry.** Use **`R###` (reflexes, now through `R201`) strictly as a BLACKLIST** of mechanisms frontier runs
+crack unprompted.
 
 ## 4. The core, proved before any pack exists
 

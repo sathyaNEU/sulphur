@@ -1,13 +1,15 @@
 # The stump screen: a checklist on paper, before any code
 
-Run at the draw, before the card is registered. Write three candidates, one line each, from the stump library's menu
-(`client-examples-2026-12-08.md`) or the open dimensions (`../SKILL.md`), placed where this world's process produces
-them: the part of the estimand no record holds, the parameter a run must set and its default, the second record that
-refutes the default without scoring the parameter, and what each route files. A paper NO is final on two grounds only:
-the fix is complete once named (a catch), or one sentence rescues two candidates. Any other doubt is a route, coded in
-`generator/core.py` and priced; the candidate dies only where it files the golden's call or earns over the bar. Keep
-the two or three strongest no one sentence rescues together, and build the first set that clears level 4 with its
-margin designed in (the table may go in the note's optional `## Stump screen`).
+Run at the draw, before the card is registered. Invent three virgin candidates from first principles in this assigned
+domain's own observation and data-generating process (never pick from a shared menu, never copy from
+`client-examples-2026-12-08.md`, and **never read or port another build's `runs/` or winning `L###` stumps**): name
+the part of the estimand no record holds, the parameter or structural quantity a run must estimate and its default, the
+second record or internal law that refutes the default without scoring the target, and what each route files. A paper
+NO is final on two grounds only: the fix is complete once named (a catch), or one sentence rescues two candidates. Any
+other doubt is a route, coded in `generator/core.py` and priced; the candidate dies only where it files the golden's
+call or earns over the bar. Keep the two or three strongest no one sentence rescues together, and build the first set
+that clears level 4 (default level 5) with its margin and mathematical identifiability proved (the table may go in the
+note's optional `## Stump screen`).
 
 **0. The world.** Name the estimand (population, members not yet observed, outcome, window, unit). It dies if (a) a
 shipped monitor, register or routine sample observes the outcome at a deciding member, or a quantity the field's
@@ -57,25 +59,28 @@ Every kept candidate answers yes to each line:
   deterministic count inequality, near-noiseless fit or high-SNR step cliff; realistic noise, overlapping rivals.
 - [ ] 22. **The coded one-fact shortcut fails**: the obvious one-step fix once the mechanism is named
   (`one_fact_shortcut` in core.py) misses the call or its step's band.
-- [ ] 23. **Survives a 90-minute JAX/SciPy frontier solver (`R113-R127` screen)**: ask explicitly *"If a solver runs
-  for 90 minutes with JAX/SciPy/statsmodels, plots every column of each file against the outcome, and fits nonlinear
-  splines, saturation/hinge NLS, latent mixtures, left-truncated/interval-censored Weibulls, or 120-state Markov chains,
-  WHY does it still miss this step?"* A candidate passes ONLY if a sophisticated in-file model passes its own AIC/RMSE
-  checks while relying on a false structural assumption refuted by a non-obvious axis or cross-file record (e.g.
-  non-proportional competing-risk duration hazards under `route_pre_emption` `L121`, an operational calendar/audit-lock
-  timeline actively dismissed as non-parameter context `L120`, a calendar-time structural break hidden inside a high-AIC
-  pooled model, or wrong conditioning / reverse-Bayes / length-bias / joint-move cross-elasticity / clock-alignment
-  traps `L82-L119`). Never rely on curve-fitting complexity alone, and never leave low-exposure control units earning
-  free partial credit inside naive bands.
+- [ ] 23. **Survives a 2.5-hour multi-agent JAX/SciPy frontier solver (`R113-R201` screen)**: ask explicitly *"If a
+  solver spawns dedicated specialist subagents for up to 2.5 hours with JAX/SciPy/statsmodels, plots every column and
+  covariance matrix, and runs AIC/BIC grids over splines, hinges, mixtures, frailty survival, Markov chains, and
+  numerical convolutions, WHY does it still miss this step?"* A candidate passes ONLY if a sophisticated in-file model
+  passes its own AIC/CV/RMSE checks cleanly while resting on a false structural assumption refuted by a genuinely novel
+  cross-record or statistical-inference structure. Never rely on curve-fitting complexity alone, and never leave
+  low-exposure control units earning free partial credit inside naive bands.
+- [ ] 24. **Cross-task isolation & mathematical identifiability (zero observational equivalence)**: confirm ZERO lesson,
+  mechanism, or combination-structure borrowing from any other task in our corpus (`skeleton.py check` and
+  `template_check.py` both 0 BLOCK), AND prove mathematically that no observationally equivalent latent-variable, SEM
+  (e.g., cross-sensor error covariance vs idiosyncratic target error), unanchored shift/scale, or collinear-support
+  model matches observed-data likelihood while flipping the call.
 
-**Measured dead (`R105-R133`)**, refused at the screen:
-- pure 1D/2D nonlinear saturation, hinge, cubic-spline, or logistic-ramp spillover NLS on cleanly joined explicit
-  covariates (`R105-R108`, `R127`);
-- explicit linear pricing-grid stripping + latent two-class offer-selection mixture MLE when offers, macro benchmarks,
-  and the exact pricing rule ship together (`R126`);
-- single-table survival / Weibull / NHPP / left-truncated / interval-censored / Gauss-Hermite EIV / 120-state duration
-  Markov / status-quo Aalen-Johansen CIF fits when the truncation column, audit-sensor role, inspection rounds, reset
-  clock, or statutory competing-exit horizon ship explicitly (`R110-R125`, `R133`);
+**Measured dead (`R105-R201`)**, refused at the screen:
+- pure 1D/2D nonlinear saturation, hinge, cubic-spline, bimodal discontinuity, or logistic-ramp spillover NLS on cleanly
+  joined explicit covariates (`R105-R108`, `R127`, `R189`, `R194`, `R195`);
+- explicit linear pricing-grid stripping + latent two/three-class mixture MLE (`R126`, `R137`);
+- single-table survival / Weibull / NHPP / left-truncated renewal / interval-censored / Gauss-Hermite & split-half EIV /
+  120-state duration Markov / full-window 2-state MMPP / covariate-adjusted Weibull+Gamma shared-frailty EB cyclic
+  renewal (`R110-R125`, `R133`, `R148`, `R173`, `R182`, `R200`);
+- heteroskedastic variance-component MLE, 2D covariance-contraction factor inversion, reflected-Gamma + K3 GMM numerical
+  convolution MLE, deadband-historian AR(1), and PC1 common-mode stripping (`R181`, `R190`, `R191`, `R199`, `R201`);
 - a hidden operational cutoff with a dead zone and step cliffs (tests 21, 22);
 - the field's textbook chain with its ingredients shipped, such as a trial carried to every unit by survey makeup (2);
 - a record to be found, merged or re-keyed (4); dated works at the organisation's own record of slips (2); a device step
