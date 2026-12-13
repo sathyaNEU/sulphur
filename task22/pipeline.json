@@ -1,46 +1,42 @@
 {
   "task": "task22",
-  "status": "RUNS",
+  "status": "DESIGN",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 6,
-  "stage_name": "runs",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Approve P4_Integrated_Package (+34.83 DKK M/yr), Hold P2_Corridor_Maintenance (+12.00 DKK M/yr) and P3_GenSet_Renewal (+9.86 DKK M/yr), and Reject P1_BusTie_Consolidation (-39.45 DKK M/yr).",
-  "chain": "R1 conformed 2021-2025 Jysk-Fynsk Elnet multi-format archives (April 2024 kWh->MWh cutover, NDJSON journal_rev bus-tie closures, XML municipal permits, Europe/Copenhagen DST hourly weather, TSV T+1 generator run ledger; 10 pts IF); R2 Step 1 (hard, S1, 25.0): 2028 coupled-bus single-transformer overload exposure under full (762.1) and targeted (106.9) consolidation; R3 Step 2 (hard, S2, 25.0): 2028 causal 3-quarter avoided outage energy from corridor maintenance expansion via municipal permit 2SLS (Coastal-Exposure 160.6, Sheltered Inland 114.4); R4 Step 3 (hard, S3, 25.0): 2028 gross unmitigated storm exposure (Gale 597.2, Sleet 392.9) and 28-trailer Mobile GenSet renewal offset (665.5) via direct 5-year empirical replay after T+1 emergency islanding add-back; R5 2028 four-proposal Go/Hold/Reject verdicts (15.0 pts REC)",
-  "architecture": 13,
+  "call": "Certify Standard Adequacy Compliance and retain baseline standby reserves (HOLD_BASELINE): projected 2028 compound grid adequacy exposure is 1,841.3 MWh/yr with two-sided 95 percent CI [1,732.4, 1,957.0] MWh/yr strictly inside the 1,450 to 2,250 MWh/yr statutory deadband.",
+  "chain": "R1 conformed 2021-2025 Baltijos Tinklo Operavimas AB multi-format archives (July 2023 DMS-Legacy kWh->MWh migration, 30,720 calendar-aligned weekly->monthly substation rollup, NDJSON rev_seq inverter settlement, XML 110 kV admittance graph, SQLite asset registry, TSV county weather; 10 pts IF); R2 Step 1 (hard, S1, 25.0): annualized 2026-2028 post-storm distribution outage carryover via dynamic-panel GMM/LSDVC (Baltic Coastal 3,431.3, Inland Forest 2,457.5 MWh/yr); R3 Step 2 (hard, S2, 25.0): 2028 primary substation DER reverse-flow severity multipliers via Bai rank-2 interactive fixed effects (Industrial-Ring 1.348, Regional-Hub 1.231); R4 Step 3 (hard, S3, 25.0): 2028 110 kV meshed network equilibrium multiplier (3.069) and cascading load-growth burden (717.3 MWh/yr) via exact-Jacobian SAR-MLE/GS2SLS; R5 2028 statutory interval adequacy certification verdict HOLD_BASELINE (15.0 pts REC)",
+  "architecture": 14,
   "loops": 1,
   "level": 5,
   "md5": {
-    "prompt.txt": "5cb5ce3882a49d8c8389e4410061ea4c",
-    "target.zip": "7c99177c868789d0b7a7a2ae5023f356",
-    "golden.zip": "28499aecf43650315ea0e0a432a0cb9a",
-    "submission.md": "d5b94942b8d65032e12fd0630fd13f61"
+    "prompt.txt": "e6ad549803c2bd79557df4a812822702"
   },
   "precut": {
     "date": "2026-12-13",
     "exit": 0,
-    "note": "PASS task22: 107 checks, 0 FAIL, 0 WARN; core.py 37/37 CORE PASS level 5 across 5/5 consecutive seeds 22131..22135 with 0/2,016 Cartesian flips; voice-check.py 30/30 PASS (0 WARN); skeleton.py PASS (0 BLOCK, 0 WARN); template_check.py PASS (0 BLOCK, 0 WARN)"
+    "note": "PASS task22: 122 checks, 0 FAIL, 2 WARN (expected Stage 2 pre-build checks.py/effort.json); core.py 37/37 CORE PASS level 5 across 5/5 consecutive seeds 22141..22145 with 0/2,520 Cartesian flips, 0/5 SE flips, and strict positivity min(Y1,Y2,Y3,X3) > 0; voice-check.py 30/30 PASS (0 WARN); skeleton.py PASS (0 BLOCK, 0 WARN); template_check.py PASS (0 BLOCK, 0 WARN)"
   },
   "core": {
     "file": "generator/core.py",
-    "architecture": 13,
-    "seed": 22131,
+    "architecture": 14,
+    "seed": 22141,
     "exit": 0,
-    "corelib": "CORE PASS level 5  task22 architecture 13: Jysk-Fynsk Elnet A/S 2028 Reliability Restructuring Verdicts (seed 22131)",
-    "last_line": "CORE PASS level 5  task22 architecture 13: Jysk-Fynsk Elnet A/S 2028 Reliability Restructuring Verdicts (seed 22131)",
+    "corelib": "CORE PASS level 5  task22 architecture 14: Baltijos Tinklo Operavimas AB 2028 Adequacy Certification (seed 22141)",
+    "last_line": "CORE PASS level 5  task22 architecture 14: Baltijos Tinklo Operavimas AB 2028 Adequacy Certification (seed 22141)",
     "profile": "each",
     "steps": "3 all-hard independent zero-warning open steps at 25.0 / 25.0 / 25.0 + 15.0 REC + 10.0 IF = 100.0 exact",
-    "earns": "1 hard step lost 60/60/60; any 2 hard steps lost 35/35/35; reflex/rigorous/calibrated/cutoff/generous/hedge 10; 0/2,016 cut-pack Cartesian flips (0/5,616 judge expanded flips); 5/5 consecutive seeds 22131..22135 CORE PASS level 5"
+    "earns": "1 hard step lost 60/60/60; any 2 hard steps lost 35/35/35; reflex/rigorous/calibrated/cutoff/generous/hedge 10; 0/2,520 Cartesian flips; 0/5 SE flips; 5/5 consecutive seeds 22141..22145 CORE PASS level 5 with strict positivity min(Y1,Y2,Y3,X3) > 0"
   },
   "duplicate_check": {
     "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
-    "template_check": "PASS (0 BLOCK, 0 WARN; combo=counterfactual_or_program_verdict, form=go_hold_stop_on_figure, grain=single_program_or_option_choice, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=csv+pptx+xlsx, cleaning=custom_domain_hygiene)",
-    "surface": "PASS (0 BLOCK, 0 WARN across full corpus)",
-    "heart": "0 WARN; only unavoidable client-assigned ban.pairing (energy-systems-utilities/etl against ag_task14); max driver similarity 0.04; House-Template Frame Audit PASS (1/8)"
+    "template_check": "PASS (0 BLOCK, 0 WARN; combo=single_figure_and_uncertainty_bound, form=act_if_interval_clears_line, grain=system_macro_figure, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=csv+json+xlsx, cleaning=custom_domain_hygiene)",
+    "guard": "0 WARN; 0 controllable BLOCK (only client-assigned ban.pairing against ag_task14/ag_task13 and ban.subdomain against ag_task13); max driver similarity 0.03"
   },
   "paper_pair": 10.0,
   "effort": {
@@ -597,7 +593,7 @@
       "note": "architecture 13 spent after single-response platform run (27m, 208 resources): missed P2 call solely via Step 2 (L148 IV-as-control Z-bias amplification, 0/2 in band), while cracking Step 1 (R197, +20.7-sigma binned utilization hinge) and Step 3 (R198, exact 0/616 T+1 bijection + noiseless 0.8000 flat reach ratio + 1 Jan 2026 PDF note); run-triage 60.0 / Holistic Audit v6 failed score 2 (0.59, correctness passed, determinism pinned). Awaiting author approval to re-root to Architecture 14."
     }
   ],
-  "resume": "REDESIGN (arch 13 spent, 0.59 holistic / 60.0 triage; awaiting author approval to re-root to Architecture 14 via /build task22 from 2)",
+  "resume": "/build task22 from 3",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -719,5 +715,10 @@
     "date": "2026-12-13",
     "checks_py": "PASS (70/70 assertions, 0 FAIL)",
     "verify_py": "PASS (0 drift across target.zip, CSV, recalculated XLSX, PPTX, submission.md)"
+  },
+  "template_check": {
+    "date": "2026-12-13",
+    "exit": 0,
+    "note": "PASS template_check (task22 v14, drawn 2026-12-13): 0 BLOCK, 0 WARN; combo=single_figure_and_uncertainty_bound, form=act_if_interval_clears_line, grain=system_macro_figure, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=csv+json+xlsx, cleaning=custom_domain_hygiene; max structural overlap 2/6 (task19 READY)"
   }
 }
