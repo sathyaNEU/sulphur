@@ -41,14 +41,15 @@ def write_submission():
         "## Final Recommendation",
         "",
         (
+            f"Slovenia's reconciled housing register covers **{z['eligible_households_k']:.2f} thousand** eligible resident households in "
+            f"**Zahodna Slovenija (SI04)** and **{e['eligible_households_k']:.2f} thousand** in **Vzhodna Slovenija (SI03)** "
+            f"(**{fig['national_eligible_k']:.2f} thousand** nationally out of **860.0 thousand** certified cadastral dwellings). "
             f"Assign **Zahodna Slovenija (SI04)** to **{z['tier_code']} ({z['tier_name']}, EUR 205.0 million to < EUR 230.0 million; "
             f"statutory cap EUR {z['appropriation_cap_eur_m']:.1f} million)** at a projected CY 2027 municipal housing equalization "
             f"liability of **EUR {z['liability_eur_m']:.2f} million**, and assign **Vzhodna Slovenija (SI03)** to "
             f"**{e['tier_code']} ({e['tier_name']}, EUR 230.0 million to < EUR 255.0 million; statutory cap EUR {e['appropriation_cap_eur_m']:.1f} million)** "
-            f"at a projected liability of **EUR {e['liability_eur_m']:.2f} million**. Combined national CY 2027 equalization liability is "
-            f"**EUR {fig['national_liability_eur_m']:.2f} million** across **{fig['national_eligible_k']:.2f} thousand** eligible resident "
-            f"households (out of **860.0 thousand** certified cadastral dwellings), supported by a combined statutory appropriation cap "
-            f"of **EUR {fig['national_appropriation_cap_eur_m']:.1f} million**."
+            f"at a projected liability of **EUR {e['liability_eur_m']:.2f} million** (combined national liability **EUR {fig['national_liability_eur_m']:.2f} million** "
+            f"against a combined statutory appropriation cap of **EUR {fig['national_appropriation_cap_eur_m']:.1f} million**)."
         ),
         "",
         "| Cohesion Treasury | NUTS2 | Certified Dwellings (thousand) | Primary Residence (%) | Active Occupancy (%) | Permit Overcoverage (thousand) | Eligible Households (thousand) | Annual Entitlement (EUR/hh) | Projected Liability (EUR million) | Assigned Statutory Tier | Statutory Cap (EUR million) |",

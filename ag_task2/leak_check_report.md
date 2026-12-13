@@ -4,19 +4,19 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: vzhodna, zahodna, missed, permit, entitlement, sqlite, audits, utility, slovenija, active, spread, golden, standard, dwelling, primaryshare, activeocc, permitlapse, structural, overcoverage, occupancy, signs-of-life, records, pooled, interviews, calibration
+Stump terms swept: missed, permit, entitlement, sqlite, audits, utility, municipal, active, spread, golden, standard, equalization, dwelling, liability, primaryshare, activeocc, permitlapse, ceiling, structural, overcoverage, occupancy, signs-of-life, records, pooled, interviews
 
 ## 3 answer figures in the pack (REVIEW 7)
-- **REVIEW** `housing_entitlement_interviews_2026.tsv`: golden figure 459.46 appears: ...7-16 Zahodna Slovenija Skofja Loka CATI_TELEPHONE 459.46 470.06 Spela Vodopivec INT-2026-000731 2026-08-13...
 - **REVIEW** `housing_entitlement_interviews_2026.tsv`: golden figure 644.80 appears: ...-08-17 Zahodna Slovenija Ljubljana CATI_TELEPHONE 644.80 672.92 Alenka Rozman INT-2026-026670 2026-07-05 V...
-- **REVIEW** `housing_entitlement_interviews_2026.tsv`: golden figure 625.45 appears: ...6 Vzhodna Slovenija Maribor CATI_TELEPHONE 341.10 625.45 Darja Koren INT-2026-011993 2026-04-05 Zahodna Sl...
-- **REVIEW** `housing_entitlement_interviews_2026.tsv`: golden figure 664.14 appears: ...6 Vzhodna Slovenija Maribor CATI_TELEPHONE 611.14 664.14 Matej Kovacic INT-2026-019299 2026-03-12 Vzhodna...
 - **REVIEW** `housing_entitlement_interviews_2026.tsv`: golden figure 619.00 appears: ...-12-17 Zahodna Slovenija Ljubljana CATI_TELEPHONE 619.00 854.49 Ursa Krajnc INT-2026-022632 2026-05-26 Vzh...
+- **REVIEW** `housing_entitlement_interviews_2026.tsv`: golden figure 625.45 appears: ...6 Vzhodna Slovenija Maribor CATI_TELEPHONE 341.10 625.45 Darja Koren INT-2026-011993 2026-04-05 Zahodna Sl...
+- **REVIEW** `housing_entitlement_interviews_2026.tsv`: golden figure 459.46 appears: ...7-16 Zahodna Slovenija Skofja Loka CATI_TELEPHONE 459.46 470.06 Spela Vodopivec INT-2026-000731 2026-08-13...
+- **REVIEW** `housing_entitlement_interviews_2026.tsv`: golden figure 664.14 appears: ...6 Vzhodna Slovenija Maribor CATI_TELEPHONE 611.14 664.14 Matej Kovacic INT-2026-019299 2026-03-12 Vzhodna...
 - **REVIEW** `tax_verification_calibration_2025.csv`: golden figure 334.61 appears: ...ovenija,Nova Gorica,CAPI_TABLET,LOWER_TAIL,430.10,334.61,262.44 TAXCAL-2025-01531,2025-09-11,Zahodna Slove...
 - **REVIEW** `tax_verification_calibration_2025.csv`: golden figure 459.46 appears: ...ova Gorica,CATI_TELEPHONE,CORE_BAND,387.84,407.22,459.46 TAXCAL-2025-01303,2025-10-21,Zahodna Slovenija,Lj...
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `Parliamentary_Resolution_2027_Housing_Equalization.pdf`: 17 of 25 stump-paragraph terms appear (vzhodna, zahodna, permit, entitlement, utility, slovenija); read whether the document names the move
+- **REVIEW** `Parliamentary_Resolution_2027_Housing_Equalization.pdf`: 18 of 25 stump-paragraph terms appear (permit, entitlement, utility, municipal, active, standard); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 2, INFO 1)
 - **REVIEW** `Parliamentary_Resolution_2027_Housing_Equalization.pdf`: names 8 of 25 answer-set candidates beside numbers; confirm it does not rank them on the decision question
@@ -29,6 +29,9 @@ Stump terms swept: vzhodna, zahodna, missed, permit, entitlement, sqlite, audits
 ## 12 client quality check (INFO 2)
 - **INFO** `-`: 13 usable files (10 or more required)
 - **INFO** `-`: 4 file categories: database, document, spreadsheet, structured (2 or more required)
+
+## 13 task metadata (REVIEW 1)
+- **REVIEW** `metadata.json`: files[0].description shares the design note's stump vocabulary (municipal, equalization, ceiling): say what the task decides, not how
 
 ## 1 file names (clean)
 
@@ -98,5 +101,9 @@ Isolated Stage 4 `leak-reader` audit (read ONLY `/tmp/leak-ag_task2-v5/`: `promp
 - `Parliamentary_Resolution_2027_Housing_Equalization.pdf` (17 of 25 design-note terms such as `vzhodna`, `zahodna`, `permit`, `entitlement`, `utility`, `slovenija`): **harmless** - ordinary domain terminology required to state the Slovenian statutory filing scope, accounting formula, component estimands, tier brackets, and deliverables; the document announces no analytical method, statistical adjustment, or hidden bias mechanism.
 - `Parliamentary_Resolution_2027_Housing_Equalization.pdf` (names candidate treasuries beside numbers): **harmless** - the only figures paired with `Zahodna Slovenija` and `Vzhodna Slovenija` are their certified 2027 cadastral dwelling counts (`420.0` thousand and `440.0` thousand) and NUTS-2 codes (`SI04`, `SI03`), which are statutory frame inputs and do not rank or score the treasuries on liability or ceiling tier.
 - `cadastral_dwelling_frame_2027.xlsx` (names candidate treasuries beside numbers): **harmless** - lists only certified 2027 dwelling stock counts (`420`k and `440`k, broken down by 16 municipality clusters) and national stock shares (`48.84%` / `51.16%`) as of `2026-12-28`, with no liability projections, tier calls, or ranking on the decision question.
+
+### Prompt refresh verification (2026-12-13)
+
+Isolated `leak-reader` pass on `/tmp/leak-ag_task2-v5-p2/` (`prompt.txt` md5 `808078236b1fe5a7bb8f81ee5280d8e0`, `target.zip` unchanged `941c0afa5c44697bba81aba889638300`): confirmed zero method announcements, zero method hints, zero candidate ranking/giveaways, zero answer leaks, and zero literal-reading conflicts with `Parliamentary_Resolution_2027_Housing_Equalization.pdf`.
 
 Verdict: CLEAR

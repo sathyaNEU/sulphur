@@ -51,7 +51,7 @@
     "source": "synthetic"
   },
   "forum": "council_or_assembly",
-  "forcing_event": "budget_or_appropriation",
+  "forcing_event": "statutory_or_regulatory_filing",
   "org_family": "research_or_statistics_office",
   "world": {
     "geography": "Slovenia (Ljubljana; two Eurostat NUTS-2 cohesion treasuries: Zahodna Slovenija and Vzhodna Slovenija; Statistical Office of Slovenia Register Transition Directorate)",
@@ -337,8 +337,8 @@
   },
   "registered": "2026-12-13T10:15:00Z",
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "deliver",
+    "question form": "how-many",
+    "second-sentence opener": "combining",
     "deliverable set": "json+xlsx"
   }
 }

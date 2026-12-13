@@ -16,12 +16,12 @@
     "slovenia_2027_equalization_filing.json"
   ],
   "drawn_at": "2026-12-13T09:30:00Z",
-  "ready_at": "2026-12-13T11:08:00Z",
+  "ready_at": "2026-12-13T14:02:00Z",
   "checksums_md5": {
-    "prompt.txt": "f53e2530ac59b92381814edaa5d7666b",
+    "prompt.txt": "808078236b1fe5a7bb8f81ee5280d8e0",
     "target.zip": "941c0afa5c44697bba81aba889638300",
     "golden.zip": "0ded8dafb2fb1506d593a26af97d5642",
-    "submission.md": "60f141600856862a26706cc651add29c"
+    "submission.md": "d8983fe2f7ab99d1794e428077be9b12"
   },
   "checks": {
     "leak_verdict": "CLEAR",
@@ -31,7 +31,7 @@
     "surface_house_template_tells": "0/8",
     "surface_max_similarity": 0.089,
     "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (273/273, 0 absent)",
+    "figures_check": "PASS (275/275, 0 absent)",
     "steps_block_check": "PASS",
     "voice_check": "PASS (28/28, 0/9 signals)",
     "byte_identical_rebuild": "PASS"
