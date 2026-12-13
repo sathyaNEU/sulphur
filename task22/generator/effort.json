@@ -1,0 +1,484 @@
+{
+  "rubric": "v6",
+  "profile": "each",
+  "steps": {
+    "Step1": {
+      "title": "2026-2028 annualized post-storm distribution outage carryover (MWh/yr)",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "2028 primary-substation DER reverse-power-flow severity multipliers",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "2028 110 kV meshed network equilibrium multiplier and cascading burden (MWh/yr)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed multi-format BTO operational archives",
+      "graded_as": "Instruction following",
+      "figure": "R1_substation_weekly_rows",
+      "depends": [],
+      "golden": 30720,
+      "passes": {
+        "quick": {
+          "value": 0,
+          "grade": "missed",
+          "why": "Skips DMS-Legacy kWh/1,000 cutover, legacy ID crosswalk, or NDJSON rev_seq settlement"
+        },
+        "careful": 30720,
+        "thorough": 30720
+      }
+    },
+    {
+      "id": "R2",
+      "name": "2026-2028 annualized post-storm distribution outage carryover (S1)",
+      "graded_as": "Ask 1",
+      "step": "Step1",
+      "figure": "R2_distribution_carryover_mwh",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "coastal": 3431.3,
+        "forest": 2457.5
+      },
+      "bands": {
+        "coastal": [
+          3220.0,
+          3680.0
+        ],
+        "forest": [
+          2100.0,
+          2650.0
+        ]
+      },
+      "precedent": [
+        "L148",
+        "L141"
+      ],
+      "passes": {
+        "quick": {
+          "coastal": 0.0,
+          "forest": 0.0
+        },
+        "careful": {
+          "coastal": 1559.2,
+          "forest": 1043.0
+        },
+        "thorough": {
+          "coastal": 3431.3,
+          "forest": 2457.5
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "2028 primary-substation DER reverse-flow severity multipliers (S2)",
+      "graded_as": "Ask 2",
+      "step": "Step2",
+      "figure": "R3_substation_der_multipliers",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "ring": 1.348,
+        "hub": 1.231
+      },
+      "bands": {
+        "ring": [
+          1.307,
+          1.397
+        ],
+        "hub": [
+          1.194,
+          1.284
+        ]
+      },
+      "precedent": [
+        "L93",
+        "L148"
+      ],
+      "passes": {
+        "quick": {
+          "ring": 2.395,
+          "hub": 2.162
+        },
+        "careful": {
+          "ring": 2.4,
+          "hub": 2.165
+        },
+        "thorough": {
+          "ring": 1.348,
+          "hub": 1.231
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "2028 110 kV network multiplier and cascading load-growth burden (S3)",
+      "graded_as": "Ask 3",
+      "step": "Step3",
+      "figure": "R4_transmission_cascade",
+      "depends": [
+        "R1"
+      ],
+      "golden": {
+        "m_net": 3.069,
+        "t_2028": 717.3
+      },
+      "bands": {
+        "m_net": [
+          2.942,
+          3.184
+        ],
+        "t_2028": [
+          693.7,
+          738.8
+        ]
+      },
+      "precedent": [
+        "L147",
+        "L148"
+      ],
+      "passes": {
+        "quick": {
+          "m_net": 1.0,
+          "t_2028": 271.7
+        },
+        "careful": {
+          "m_net": 1.0,
+          "t_2028": 271.7
+        },
+        "thorough": {
+          "m_net": 3.069,
+          "t_2028": 717.3
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "2028 statutory grid reliability adequacy certification verdict (REC)",
+      "graded_as": "Recommendation",
+      "figure": "call_verdict",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "golden": [
+        "HOLD_BASELINE"
+      ],
+      "ordered": true,
+      "precedent": [
+        "L107",
+        "L148"
+      ],
+      "passes": {
+        "quick": {
+          "value": [
+            "RELEASE_STANDBY"
+          ],
+          "grade": "missed",
+          "why": "Direct shortcuts drop 95% CI to [599.0, 646.5] MWh/yr and file RELEASE_STANDBY"
+        },
+        "careful": {
+          "value": [
+            "RELEASE_STANDBY"
+          ],
+          "grade": "missed",
+          "why": "Rigorous standard routes drop 95% CI to [852.9, 936.6] MWh/yr and file RELEASE_STANDBY"
+        },
+        "thorough": [
+          "HOLD_BASELINE"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "In the 5-year feeder panel, Within-FE OLS suffers short-panel Nickell downward bias; estimate AR(1) persistence via dynamic-panel GMM or bias-corrected LSDV",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Substation DER telemetry carries rank-2 county-demeaned interactive latent factors; fit Bai interactive fixed effects or debiased nuclear-norm regularization",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "110 kV bus outages cascade simultaneously through the admittance graph W; fit exact-Jacobian SAR-MLE or multi-hop GS2SLS and apply the Leontief inverse",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (AB2 Diff-GMM + Bai Rank-2 IFE + Exact-Jacobian SAR-MLE)",
+      "answer": [
+        "HOLD_BASELINE"
+      ],
+      "golden": true
+    },
+    {
+      "name": "Direct (Zero-carryover + Plain TWFE + Non-spatial OLS)",
+      "answer": [
+        "RELEASE_STANDBY"
+      ]
+    },
+    {
+      "name": "Rigorous standard (Dynamic TWFE OLS + TWFE County x Month FE + Non-spatial Bus-FE OLS)",
+      "answer": [
+        "RELEASE_STANDBY"
+      ]
+    },
+    {
+      "name": "S1 lost alone (TWFE Nickell bias)",
+      "answer": [
+        "RELEASE_STANDBY"
+      ]
+    },
+    {
+      "name": "S2 lost alone (TWFE + County x Month FE)",
+      "answer": [
+        "MANDATE_EXPANSION"
+      ]
+    },
+    {
+      "name": "S3 lost alone (Non-spatial Bus-FE OLS)",
+      "answer": [
+        "RELEASE_STANDBY"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "HOLD_BASELINE"
+    ],
+    "golden_family": [
+      {
+        "name": "AB2_BaiR2_SARMLE",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      },
+      {
+        "name": "BB2_BaiR3_GS2SLS",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      },
+      {
+        "name": "Kiviet_NucDeb_SDMMLE",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      },
+      {
+        "name": "FOD2_HuberIFE_SpGMM",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      },
+      {
+        "name": "AH_CtyR2_LeeYu",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "rigorous_all_three",
+        "answer": [
+          "RELEASE_STANDBY"
+        ]
+      },
+      {
+        "name": "s1_twfe_only",
+        "answer": [
+          "RELEASE_STANDBY"
+        ]
+      },
+      {
+        "name": "s2_twfe_ctym_only",
+        "answer": [
+          "MANDATE_EXPANSION"
+        ]
+      },
+      {
+        "name": "s3_nonspatial_only",
+        "answer": [
+          "RELEASE_STANDBY"
+        ]
+      },
+      {
+        "name": "s1_one_fact_fdols",
+        "answer": [
+          "RELEASE_STANDBY"
+        ]
+      },
+      {
+        "name": "s2_one_fact_rank1",
+        "answer": [
+          "MANDATE_EXPANSION"
+        ]
+      },
+      {
+        "name": "s3_one_fact_slols",
+        "answer": [
+          "MANDATE_EXPANSION"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 carryover +10%",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      },
+      {
+        "input": "Step 1 carryover -10%",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      },
+      {
+        "input": "Step 2 DER excess +15%",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      },
+      {
+        "input": "Step 2 DER excess -15%",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      },
+      {
+        "input": "Step 3 cascade burden +8%",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      },
+      {
+        "input": "Step 3 cascade burden -8%",
+        "answer": [
+          "HOLD_BASELINE"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "HOLD_BASELINE"
+    ],
+    "reflex_route": {
+      "answer": [
+        "RELEASE_STANDBY"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "J0",
+        "name": "Conforming DMS-Legacy kWh-to-MWh cutover, SQLite ID crosswalk, NDJSON rev_seq, and XML admittance W",
+        "kind": "reflex",
+        "precedent": [
+          "R198"
+        ]
+      },
+      {
+        "id": "S1",
+        "name": "Short-panel Nickell bias correction on 5-year 10 kV feeder AR(1) post-storm carryover",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L140",
+          "L141"
+        ],
+        "dropped": {
+          "answer": [
+            "RELEASE_STANDBY"
+          ],
+          "results_moved": [
+            "R2",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "RELEASE_STANDBY"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Rank-2 county-demeaned Bai interactive fixed effects on primary-substation DER multipliers",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L93",
+          "L148"
+        ],
+        "dropped": {
+          "answer": [
+            "MANDATE_EXPANSION"
+          ],
+          "results_moved": [
+            "R3",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "RELEASE_STANDBY"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Exact-Jacobian spatial autoregressive equilibrium multiplier and Leontief burden on 96-bus 110 kV graph",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L147",
+          "L148"
+        ],
+        "dropped": {
+          "answer": [
+            "RELEASE_STANDBY"
+          ],
+          "results_moved": [
+            "R4",
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "AUDIT_CEILING"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      }
+    ]
+  }
+}

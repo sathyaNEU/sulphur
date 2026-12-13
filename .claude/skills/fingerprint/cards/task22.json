@@ -13,7 +13,7 @@
   "objective": "etl",
   "shape": "14",
   "answer_shape": "reconciled-table",
-  "weight": "modeling",
+  "weight": "attribution",
   "chain_signature": [
     "assembly-reconciliation",
     "modeling",
@@ -23,7 +23,7 @@
   ],
   "results": [
     "R1: Conformed 2021-2025 Baltijos Tinklo Operavimas operational archives bridging the July 2023 SCADA kWh-to-MWh schema migration, weekly-to-monthly substation telemetry rollups, append-only NDJSON inverter export revisions, TSV county weather series, SQLite asset registry, and XML 110 kV admittance topology (10 pts IF)",
-    "R2: Annualized 2026-2028 post-storm distribution outage carryover from the December 2025 freezing-rain shock via short-panel dynamic GMM/LSDVC correcting Nickell fixed-effects bias: Baltic Coastal 3,431.3 MWh/yr (3,328.3 to 3,618.9), Inland Forest 2,457.5 MWh/yr (2,234.8 to 2,623.5) (Step 1 hard, S1, 25.0 pts)",
+    "R2: Annualized 2026-2028 post-storm distribution outage carryover from the December 2025 freezing-rain shock via short-panel dynamic GMM/LSDVC correcting Nickell fixed-effects bias: Baltic Coastal 3,431.3 MWh/yr (3,220.0 to 3,680.0), Inland Forest 2,457.5 MWh/yr (2,100.0 to 2,650.0) (Step 1 hard, S1, 25.0 pts)",
     "R3: Projected 2028 substation DER reverse-power-flow outage severity multipliers via Bai interactive fixed effects correcting rank-2 county-demeaned latent factor confounding: Industrial-Ring 1.348 (1.307 to 1.397), Regional-Hub 1.231 (1.194 to 1.284) (Step 2 hard, S2, 25.0 pts)",
     "R4: Projected 2028 110 kV meshed transmission network equilibrium multiplier and cascading load-growth outage burden via exact-Jacobian SAR-MLE/GS2SLS: Network Multiplier 3.069 (2.942 to 3.184), Cascading Load-Growth Burden 717.3 MWh/yr (693.7 to 738.8) (Step 3 hard, S3, 25.0 pts)",
     "R5: 2028 statutory grid reliability certification verdict against the 1,450 to 2,250 MWh/yr deadband: HOLD_BASELINE (retain baseline standby reserves), with projected 2028 compound grid adequacy exposure 1,841.3 MWh/yr and full two-sided 95 percent CI [1,732.4, 1,957.0] MWh/yr strictly inside the statutory deadband (REC, 15.0 pts)"
@@ -65,7 +65,7 @@
   "stakeholder_role": "Grid Adequacy and Operations Director",
   "role_family": "operations_director",
   "forum": "minister_or_cabinet",
-  "forcing_event": "statutory_or_regulatory_filing",
+  "forcing_event": "audit_or_inspection",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
   "question_form": "whether",

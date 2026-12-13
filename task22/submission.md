@@ -1,0 +1,66 @@
+## Tags
+
+Domain: Energy Systems and Utilities -> Grid Reliability and Outage Analysis
+Analysis type: Data Extraction and Conformation (ETL / Pipeline Build)
+
+## Final Recommendation
+
+Certify HOLD_BASELINE for Baltijos Tinklo Operavimas AB in 2028, retaining baseline standby restoration reserves and declining both standby reserve release and mandatory emergency expansion. Projected 2028 compound grid adequacy exposure is 1,841.3 MWh/yr with a two-sided 95 percent confidence interval of [1,732.4, 1,957.0] MWh/yr, sitting strictly inside the statutory [1,450.0, 2,250.0] MWh/yr deadband. Following the December 2025 Baltic freezing-rain storm, projected 2026-2028 annualized distribution carryover reaches 3,431.3 MWh/yr on Baltic Coastal overhead feeders and 2,457.5 MWh/yr on Inland Forest overhead feeders. Scheduled 2028 primary-substation DER reverse-power-flow expansion raises voltage-protection severity multipliers to 1.348 on Industrial-Ring substations and 1.231 on Regional-Hub substations. Across the meshed high-voltage transmission ring, simultaneous tie-line cascade coupling yields a network equilibrium multiplier of 3.069 and a cascading load-growth outage burden of 717.3 MWh/yr.
+
+## Supplementary Questions
+
+### bto_2028_adequacy_certification.json
+Ministry portal JSON certification payload reporting the HOLD_BASELINE verdict, compound 2028 adequacy exposure and 95 percent interval against the statutory deadband, and all six component estimates with standard errors.
+
+### bto_2028_reliability_components.csv
+Nine-row conformed 2028 component summary table reporting the six individual estimates, standard errors, relative standard errors, 95 percent confidence bounds, system factors, compound adequacy interval, and HOLD_BASELINE verdict.
+
+### bto_2028_adequacy_certification_model.xlsx
+Five-tab live formula-linked certification workbook opening directly on 00 Adequacy Verdict, supported by 01 Feeder Carryover, 02 Substation DER Factors, 03 Meshed Cascade Network, and 04 Conformation Ledger.
+
+1. Projected 2026-2028 annualized post-storm distribution outage carryover from the December 2025 freezing-rain event (MWh/yr):
+a. Baltic Coastal overhead feeders: 3,431.3 MWh/yr (SE 231.7; band 3,220.0 to 3,680.0).
+b. Inland Forest overhead feeders: 2,457.5 MWh/yr (SE 168.8; band 2,100.0 to 2,650.0).
+
+2. Projected 2028 primary-substation DER reverse-power-flow severity multipliers (dimensionless):
+a. Industrial-Ring primary substations: 1.348 (SE 0.0249; band 1.307 to 1.397).
+b. Regional-Hub primary substations: 1.231 (SE 0.0229; band 1.194 to 1.284).
+
+3. Projected 2028 high-voltage meshed transmission equilibrium network multiplier and cascading load-growth outage burden:
+a. Equilibrium network multiplier M_net: 3.069 (SE 0.0346; band 2.942 to 3.184).
+b. Scheduled 2028 load-growth cascading burden T_2028: 717.3 MWh/yr (SE 10.42; band 693.7 to 738.8).
+
+## Step-by-Step
+
+### Independent step 1: 2026-2028 annualized post-storm distribution outage carryover
+1. Conformed all 12,000 feeder-year records in `feeder_annual_outages_2021_2025.csv` using `bto_asset_registry.sqlite` and `gridpulse_migration_release_note.txt`, converting 4,800 pre-cutover `DMS-Legacy` kWh records by dividing by 1,000, mapping legacy feeder codes to canonical IDs across 1,200 Baltic Coastal and 1,200 Inland Forest feeders, and joining all 12,000 rows of `county_winter_weather_2021_2025.tsv`.
+2. Evaluated standard dynamic panel estimators against exogenous lagged-weather differenced-residual orthogonality: Dynamic Within-FE OLS yields within-R^2 of 0.450 Coastal and 0.422 Forest and beats 2-step GMM on calm 2022-2024 Coastal within-sample 2024 residual RMSE (1.549 vs 1.633; strict 2021-2023-trained 2024 out-of-sample Coastal RMSE 2.438 vs 2.469), yet suffers short-panel Nickell downward bias (persistence 0.419 / 0.362, carryover 1,559.2 / 1,043.0 MWh/yr, orthogonality |z| = 7.31). First-Differenced OLS collapses persistence to 389.2 / 205.4 MWh/yr (|z| = 13.73), while Pooled OLS overstates carryover at 6,173.9 / 4,781.4 MWh/yr (|z| = 7.33).
+3. Estimated separate 2-step Arellano-Bond Difference GMM AR(1) models with year effects and winter wind-icing controls by feeder class, recovering persistence 0.683 Coastal and 0.631 Forest (lagged-weather orthogonality |z| = 0.25), extracted the excess December 2025 freezing-rain shock net of the 2022-2024 pre-storm baseline, and annualized 2026-2028 geometric decay per Directive `BTO-REL-2028-09` Section 2.
+4. Result: Annualized 2026-2028 post-storm distribution outage carryover is 3,431.3 MWh/yr on Baltic Coastal feeders (SE 231.7; band 3,220.0 to 3,680.0) and 2,457.5 MWh/yr on Inland Forest feeders (SE 168.8; band 2,100.0 to 2,650.0).
+
+### Independent step 2: 2028 primary-substation DER reverse-flow severity multipliers
+1. Conformed all 30,720 weekly records in `substation_weekly_der_outages_2022_2025.csv` (dividing 11,520 pre-July-2023 `DMS-Legacy` kWh rows by 1,000 and mapping legacy substation IDs via `bto_asset_registry.sqlite`), rolled four calendar-aligned weekly periods per month into 7,680 balanced substation-months across 160 substations, and collapsed 9,842 lines in `der_inverter_reverse_flow_2022_2025.jsonl` to maximum `rev_seq` (excluding 2,162 superseded provisional postings).
+2. Tested additive fixed-effects specifications against cross-substation residual factor structure: additive two-way FE plus County x Month FE attains R^2 = 0.644 yet estimates inflated multipliers of 2.400 Ring and 2.165 Hub while leaving massive cross-sectional dependence (top residual singular value 232.3 against the empirical Marchenko-Pastur upper bulk edge 17.0, unsigned cross-sectional correlation CD_abs = 446.6, Pesaran scaled LM = 1,518.1, signed CD = -2.56 due to zero-mean loadings, Bai-Ng IC_p2(0) = 2.106). A Rank-1 interactive factor fit strips only the orthogonal primary factor and still yields 2.390 / 2.159 (residual SV1 = 23.8, IC_p2(1) = 0.278), and non-iterative 1-shot 2-PC residual subtraction still yields 2.330 / 2.109.
+3. Selected factor rank 2 via Bai-Ng IC_p2 (minimum -0.067 vs -0.015 at rank 3), estimated joint Bai (2009) interactive fixed effects (collapsing residual SV1 to 17.3 near empirical bulk edge 17.0, CD_abs to 93.6, and Pesaran scaled LM to 6.25) with structural DER slopes 0.3478 Industrial-Ring and 0.2572 Regional-Hub, and mapped them to 2028 multipliers using filed shifts (2.00 / 1.80) and statutory reference baseline 2.00 MWh/substation-month in `bto_2028_adequacy_plan.xlsx`.
+4. Result: Projected 2028 primary-substation DER reverse-flow severity multipliers are 1.348 on Industrial-Ring substations (SE 0.0249; band 1.307 to 1.397) and 1.231 on Regional-Hub substations (SE 0.0229; band 1.194 to 1.284).
+
+### Independent step 3: 2028 high-voltage meshed network equilibrium multiplier and cascading load-growth burden
+1. Parsed all 180 physical tie-lines in `grid_110kv_intertie_topology.xml` into the symmetric 96 x 96 electrical admittance matrix and row-normalized admittance-share matrix W per `BTO-REL-2028-09` Section 2, conformed all 24,000 peak-stress bus snapshots in `grid_110kv_bus_contingency_2021_2025.csv` (12,480 pre-cutover Europe/Vilnius legacy rows aligned to UTC and canonical bus IDs via `bto_asset_registry.sqlite`), and loaded the scheduled 430.0 MW bus load additions from `bto_2028_adequacy_plan.xlsx`.
+2. Tested non-spatial and truncated spatial specifications against network lag diagnostics: non-spatial bus-FE OLS achieves R^2 = 0.594 yet misses cascading spillovers (1.000 multiplier, 271.7 MWh/yr burden), decisively rejected by Anselin Robust LM-Lag (6,217.3) vs Robust LM-Error (4.1) and 2-hop W^2 X residual orthogonality (|z| = 6.38). Truncated 1-hop SLX (1.743 / 475.0 MWh/yr, |z| = 8.21) and 2-hop SLX (2.533 / 584.4 MWh/yr) understate higher-order cascades, while simultaneous Spatial-Lag OLS inflates coupling to 0.7811 (4.569 / 1,039.6 MWh/yr, |z| = 2.27).
+3. Maximized the exact-Jacobian concentrated spatial autoregressive likelihood with bus fixed effects and local storm-wind controls, recovering simultaneous coupling 0.6741 and direct load-stress slope 0.5460 (MWh/yr)/MW (2-hop W^2 X orthogonality |z| = 0.53), and evaluated the 96-bus equilibrium system response to the scheduled 430.0 MW 2028 load additions (234.8 MWh/yr direct local plus 482.5 MWh/yr multi-hop network spillover).
+4. Result: Projected 2028 high-voltage equilibrium network multiplier is 3.069 (SE 0.0346; band 2.942 to 3.184) and cascading load-growth outage burden is 717.3 MWh/yr (SE 10.42; band 693.7 to 738.8).
+
+### Combine
+Excluding out-of-scope NordBalt subsea HVDC cross-border market flows (`nordbalt_hvdc_market_flows_2022_2025.json`, 1,461 days) and municipal district-heating CHP thermal dispatch (`vilnius_kaunas_chp_district_heating_2022_2025.xlsx`, 192 plant-months), the three independent streams assemble via Directive `BTO-REL-2028-09` Section 1: distribution carryover factor F_carry = 1.9815 (SE 0.0478, dividing combined carryover by statutory reference 6,000.0 MWh/yr), load-weighted DER multiplier m_DER = 1.2955 (SE 0.0171 at 0.55 / 0.45 weights), and high-voltage cascading burden T_2028 = 717.3 MWh/yr (SE 10.42). Their product gives projected 2028 compound grid adequacy exposure E_2028 = 1,841.3 MWh/yr (SE 57.3 MWh/yr, independent relative standard error 3.11%) and two-sided 95 percent confidence interval [1,732.4, 1,957.0] MWh/yr. Both confidence bounds sit strictly inside the statutory [1,450.0, 2,250.0] MWh/yr deadband with clear cushions (+282.4 MWh/yr above the floor and +293.0 MWh/yr below the ceiling; minimum buffer +242.2 / +243.5 MWh/yr across listed valid route pairings under baseline SEs, and +211.5 / +190.4 MWh/yr across the full estimator battery with estimator-specific SEs, invariant under linear Delta-method and 0.80x to 1.50x conservative SE scaling), certifying HOLD_BASELINE.
+
+## Alternative Answers / Paths
+
+Valid routes:
+1. Alternative consistent dynamic-panel carryover estimators: Blundell-Bond 2-step System GMM (3,497.1 Coastal / 2,463.4 Forest MWh/yr), fixed-point Nickell-Kiviet LSDVC (3,561.6 / 2,487.8), Arellano-Bover 2-step FOD-GMM (3,487.1 / 2,327.6), canonical single-IV Anderson-Hsiao Diff-IV (3,481.8 / 2,139.2), weather-augmented Anderson-Hsiao Diff-IV (3,536.5 / 2,387.1), and exogenous weather-lag Diff-IV (3,496.9 / 2,487.8) all land inside the carryover bands and certify HOLD_BASELINE.
+2. Alternative consistent interactive-factor DER estimators: over-specified Bai IFE at rank 3 (1.344 Ring / 1.235 Hub) and rank 4 (1.342 / 1.233), county-demeaned Bai IFE rank 2 (1.353 / 1.230), small-penalty debiased nuclear-norm IFE (1.362 / 1.253; iteratively debiased converges to 1.348 / 1.231), Huber-weighted IFE (1.359 / 1.253), and 2023-2025 sub-period IFE (1.367 / 1.215) all land inside the DER multiplier bands and certify HOLD_BASELINE.
+3. Alternative consistent high-voltage spatial cascade estimators: Lee-Yu bias-corrected SAR-MLE (3.069 multiplier / 717.3 MWh/yr burden), Kelejian-Prucha GS2SLS using 2-hop instruments (3.029 / 708.7) or 3-hop instruments (3.020 / 706.8), optimal 2-step Spatial GMM (3.029 / 708.8), Spatial LIML (3.029 / 708.7), and unconstrained Spatial Durbin MLE (3.057 / 714.2) all land inside the network bands and certify HOLD_BASELINE.
+4. Alternative confidence interval propagation formulas: linear Delta-method 95 percent interval [1,729.1, 1,953.5] MWh/yr and conservative 1.50x log-Delta SE scaling [1,680.4, 2,017.5] MWh/yr remain strictly inside the 1,450.0 to 2,250.0 MWh/yr deadband and certify HOLD_BASELINE.
+
+Tempting wrong approaches:
+1. Standard careful panel and non-spatial regressions after clean ETL conformation: Dynamic Within-FE OLS (1,559.2 / 1,043.0 MWh/yr, dropping the interval alone to [1,264.0, 1,404.3] RELEASE_STANDBY), additive TWFE plus County x Month FE (2.400 / 2.165, pushing the interval alone to [3,080.8, 3,451.4] MANDATE_EXPANSION), and non-spatial Bus-FE OLS (1.000 / 271.7 MWh/yr, dropping the interval alone to [656.8, 740.8] RELEASE_STANDBY); combined they certify RELEASE_STANDBY at [852.9, 936.6] MWh/yr. Ruled out by Directive `BTO-REL-2028-09` Section 3 empirical reconciliation and three archive diagnostics: lagged-weather moment orthogonality (|z| = 7.31 vs 0.25), cross-substation residual spectrum (SV1 = 232.3 vs empirical bulk edge 17.0, CD_abs = 446.6, Pesaran scaled LM = 1,518.1), and Anselin Robust LM-Lag (6,217.3 vs LM-Error 4.1, 2-hop W^2 X |z| = 6.38).
+2. Incomplete single-step structural repairs and rank-deficient factor proxies: First-Differenced OLS on feeders (389.2 / 205.4 MWh/yr, filing RELEASE_STANDBY at [967.3, 1,078.3]), Rank-1 interactive factor adjustment (2.390 / 2.159, filing MANDATE_EXPANSION at [3,073.9, 3,434.2]) or Pesaran CCEP (2.399 / 2.171 global, 2.406 / 2.175 county-split, filing MANDATE_EXPANSION at [3,083.2, 3,456.0]), and naive Spatial-Lag OLS on high-voltage buses (4.569 / 1,039.6 MWh/yr, filing MANDATE_EXPANSION at [2,512.0, 2,835.1]). Ruled out by lagged-weather orthogonality (|z| = 13.73), Bai-Ng IC_p2(1) = 0.278 vs IC_p2(2) = -0.067 with residual SV1 = 23.8 (Rank-1) and 215.4 / 140.8 (CCEP under zero-mean factor loadings violating Pesaran's rank condition) above empirical bulk edge 17.0, and 2-hop W^2 X simultaneity rejection (|z| = 2.27 vs 0.53).

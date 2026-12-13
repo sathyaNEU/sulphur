@@ -1,0 +1,126 @@
+{
+  "task": "task22",
+  "architecture": 14,
+  "organisation": "Baltijos Tinklo Operavimas AB",
+  "geography": "Lithuania (8 counties)",
+  "currency": "EUR",
+  "as_of": "2026-06-15",
+  "planning_year": 2028,
+  "decision": "Certify whether Baltijos Tinklo Operavimas AB stays inside its 2028 statutory grid-reliability deadband of 1,450 to 2,250 MWh/yr, releases standby reserves, or triggers mandatory emergency expansion.",
+  "deliverables": [
+    "bto_2028_adequacy_certification.json",
+    "bto_2028_reliability_components.csv",
+    "bto_2028_adequacy_certification_model.xlsx"
+  ],
+  "distractor_files": [
+    "nordbalt_hvdc_market_flows_2022_2025.json",
+    "vilnius_kaunas_chp_district_heating_2022_2025.xlsx"
+  ],
+  "stated_inputs": [
+    "1,450.0",
+    "2,250.0",
+    "1,450",
+    "2,250",
+    "6,000.0",
+    "430.0",
+    "2.00",
+    "1.80",
+    "0.55",
+    "0.45",
+    "95"
+  ],
+  "field_terms": [
+    "110 kV meshed transmission bus",
+    "110/10 kV primary substation",
+    "10 kV overhead distribution feeder",
+    "DER reverse power flow",
+    "tie-line electrical admittance share",
+    "DMS-Legacy to GridPulse v4 cutover"
+  ],
+  "files": [
+    {
+      "filename": "bto_2028_adequacy_standard.pdf",
+      "source": "Baltijos Tinklo Operavimas AB Regulatory Compliance Office (synthetic directive)",
+      "pull_date": "2026-05-18",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "Directive BTO-REL-2028-09 rendered via LibreOffice Writer"
+    },
+    {
+      "filename": "gridpulse_migration_release_note.txt",
+      "source": "Baltijos Tinklo Operavimas AB OT Systems Architecture (synthetic operational bulletin)",
+      "pull_date": "2023-06-19",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "Plain-text OT changeover bulletin for CHG-2023-0701-GP4"
+    },
+    {
+      "filename": "bto_asset_registry.sqlite",
+      "source": "Baltijos Tinklo Operavimas AB Enterprise Asset Registry (synthetic simulation)",
+      "pull_date": "2026-02-09",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "SQLite database of 10 kV feeders, 110/10 kV substations, 110 kV buses, and cutover log"
+    },
+    {
+      "filename": "feeder_annual_outages_2021_2025.csv",
+      "source": "Baltijos Tinklo Operavimas AB Distribution Outage Ledger (synthetic simulation)",
+      "pull_date": "2026-02-20",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "Annual 2021-2025 feeder sustained outage energy ledger across DMS-Legacy and GridPulse v4"
+    },
+    {
+      "filename": "county_winter_weather_2021_2025.tsv",
+      "source": "Lithuanian Hydrometeorological Archive Feed for BTO (synthetic simulation)",
+      "pull_date": "2026-02-17",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "Tab-separated feeder-year winter wind-icing and gust observations"
+    },
+    {
+      "filename": "substation_weekly_der_outages_2022_2025.csv",
+      "source": "Baltijos Tinklo Operavimas AB Primary Substation SCADA Archive (synthetic simulation)",
+      "pull_date": "2026-02-24",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "Weekly primary-substation outage severity and weather-load telemetry across 2022-2025"
+    },
+    {
+      "filename": "der_inverter_reverse_flow_2022_2025.jsonl",
+      "source": "Baltijos Tinklo Operavimas AB DER Telemetry Gateway (synthetic simulation)",
+      "pull_date": "2026-02-22",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "Append-only JSON lines journal of monthly substation DER export indices and settlements"
+    },
+    {
+      "filename": "grid_110kv_bus_contingency_2021_2025.csv",
+      "source": "Baltijos Tinklo Operavimas AB 110 kV EMS Historian (synthetic simulation)",
+      "pull_date": "2026-02-26",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "Peak-stress 110 kV bus annualized contingency ENS, bus peak load, and local wind archive"
+    },
+    {
+      "filename": "grid_110kv_intertie_topology.xml",
+      "source": "Baltijos Tinklo Operavimas AB Network Topology Model (synthetic simulation)",
+      "pull_date": "2026-02-12",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "XML physical tie-line register carrying bus pairs, lengths, reactances, and admittances"
+    },
+    {
+      "filename": "bto_2028_adequacy_plan.xlsx",
+      "source": "Baltijos Tinklo Operavimas AB System Planning Department (synthetic filing workbook)",
+      "pull_date": "2026-06-04",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "4-sheet FY2028 bus load additions, DER targets, carryover reference, and statutory deadband"
+    },
+    {
+      "filename": "nordbalt_hvdc_market_flows_2022_2025.json",
+      "source": "NordBalt Cross-Border HVDC Market Exchange Bulletin (synthetic out-of-scope distractor)",
+      "pull_date": "2026-03-06",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "Daily 2022-2025 cross-border HVDC market imports and Nord Pool Lithuania spot prices"
+    },
+    {
+      "filename": "vilnius_kaunas_chp_district_heating_2022_2025.xlsx",
+      "source": "Vilnius and Kaunas Municipal CHP Thermal Dispatch Summary (synthetic out-of-scope distractor)",
+      "pull_date": "2026-03-14",
+      "license": "Internal synthetic benchmark data (CC0-1.0)",
+      "how_made": "Monthly 2022-2025 municipal thermal cogeneration and district-heating dispatch workbook"
+    }
+  ]
+}

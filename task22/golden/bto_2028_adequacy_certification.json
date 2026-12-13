@@ -1,0 +1,87 @@
+{
+  "filing_authority": "Lithuanian Ministry of Energy Adequacy Commission",
+  "operator": "Baltijos Tinklo Operavimas AB",
+  "directive": "BTO-REL-2028-09",
+  "as_of_date": "2026-06-15",
+  "planning_year": 2028,
+  "certification_verdict": "HOLD_BASELINE",
+  "disposition": "Certify standard adequacy compliance and retain baseline 2028 standby reserves; decline reserve release and decline mandatory emergency expansion.",
+  "statutory_deadband_mwh_yr": {
+    "lower_floor": 1450.0,
+    "upper_ceiling": 2250.0,
+    "confidence_level_pct": 95
+  },
+  "compound_adequacy_exposure_2028": {
+    "point_estimate_mwh_yr": 1841.3,
+    "standard_error_mwh_yr": 57.3,
+    "ci_95_lower_mwh_yr": 1732.4,
+    "ci_95_upper_mwh_yr": 1957.0,
+    "relative_se_pct": 3.11,
+    "margin_above_floor_mwh_yr": 282.4,
+    "margin_below_ceiling_mwh_yr": 293.0
+  },
+  "component_factors": {
+    "distribution_carryover_factor_F_carry": 1.9815,
+    "distribution_carryover_factor_se": 0.0478,
+    "substation_der_multiplier_m_DER": 1.2955,
+    "substation_der_multiplier_se": 0.0171,
+    "transmission_cascade_burden_T_2028_mwh_yr": 717.3,
+    "transmission_cascade_burden_se_mwh_yr": 10.42
+  },
+  "component_estimates": [
+    {
+      "component_id": "DIST_COASTAL_CARRYOVER_MWH",
+      "description": "Baltic Coastal 10 kV feeders 2026-2028 annualized post-storm carryover",
+      "estimate": 3431.3,
+      "unit": "MWh/yr",
+      "standard_error": 231.7,
+      "ci_95_lower": 2977.2,
+      "ci_95_upper": 3885.3
+    },
+    {
+      "component_id": "DIST_FOREST_CARRYOVER_MWH",
+      "description": "Inland Forest 10 kV feeders 2026-2028 annualized post-storm carryover",
+      "estimate": 2457.5,
+      "unit": "MWh/yr",
+      "standard_error": 168.8,
+      "ci_95_lower": 2126.7,
+      "ci_95_upper": 2788.4
+    },
+    {
+      "component_id": "SUB_RING_DER_MULT",
+      "description": "Industrial-Ring 110/10 kV substations 2028 DER severity multiplier",
+      "estimate": 1.348,
+      "unit": "multiplier",
+      "standard_error": 0.0249,
+      "ci_95_lower": 1.299,
+      "ci_95_upper": 1.397
+    },
+    {
+      "component_id": "SUB_HUB_DER_MULT",
+      "description": "Regional-Hub 110/10 kV substations 2028 DER severity multiplier",
+      "estimate": 1.231,
+      "unit": "multiplier",
+      "standard_error": 0.0229,
+      "ci_95_lower": 1.187,
+      "ci_95_upper": 1.276
+    },
+    {
+      "component_id": "TX110_NETWORK_MULT",
+      "description": "110 kV meshed transmission equilibrium network multiplier M_net",
+      "estimate": 3.069,
+      "unit": "multiplier",
+      "standard_error": 0.0346,
+      "ci_95_lower": 3.001,
+      "ci_95_upper": 3.136
+    },
+    {
+      "component_id": "TX110_CASCADE_BURDEN_MWH",
+      "description": "110 kV scheduled 430.0 MW load-growth cascading outage burden T_2028",
+      "estimate": 717.3,
+      "unit": "MWh/yr",
+      "standard_error": 10.42,
+      "ci_95_lower": 696.9,
+      "ci_95_upper": 737.7
+    }
+  ]
+}

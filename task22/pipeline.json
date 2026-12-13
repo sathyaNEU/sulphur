@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "DESIGN",
+  "status": "READY",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 2,
-  "stage_name": "design",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-13",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -15,12 +15,15 @@
   "loops": 1,
   "level": 5,
   "md5": {
-    "prompt.txt": "e6ad549803c2bd79557df4a812822702"
+    "prompt.txt": "e6ad549803c2bd79557df4a812822702",
+    "target.zip": "e2fe046b00465ddb8c215c9236f27725",
+    "golden.zip": "e578fa742e5a91ee6725a86be00f621d",
+    "submission.md": "3ba6284eb8798d980559aded27fc599a"
   },
   "precut": {
     "date": "2026-12-13",
     "exit": 0,
-    "note": "PASS task22: 122 checks, 0 FAIL, 2 WARN (expected Stage 2 pre-build checks.py/effort.json); core.py 37/37 CORE PASS level 5 across 5/5 consecutive seeds 22141..22145 with 0/2,520 Cartesian flips, 0/5 SE flips, and strict positivity min(Y1,Y2,Y3,X3) > 0; voice-check.py 30/30 PASS (0 WARN); skeleton.py PASS (0 BLOCK, 0 WARN); template_check.py PASS (0 BLOCK, 0 WARN)"
+    "note": "PASS task22: 122 checks, 0 FAIL, 0 WARN; core.py 37/37 CORE PASS level 5 across 5/5 consecutive seeds 22141..22145 with 0/2,520 Cartesian flips, 0/5 SE flips, and strict positivity min(Y1,Y2,Y3,X3) > 0; voice-check.py 30/30 PASS (0 WARN); skeleton.py PASS (0 BLOCK, 0 WARN); template_check.py PASS (0 BLOCK, 0 WARN)"
   },
   "core": {
     "file": "generator/core.py",
@@ -593,7 +596,7 @@
       "note": "architecture 13 spent after single-response platform run (27m, 208 resources): missed P2 call solely via Step 2 (L148 IV-as-control Z-bias amplification, 0/2 in band), while cracking Step 1 (R197, +20.7-sigma binned utilization hinge) and Step 3 (R198, exact 0/616 T+1 bijection + noiseless 0.8000 flat reach ratio + 1 Jan 2026 PDF note); run-triage 60.0 / Holistic Audit v6 failed score 2 (0.59, correctness passed, determinism pinned). Awaiting author approval to re-root to Architecture 14."
     }
   ],
-  "resume": "/build task22 from 3",
+  "resume": "Stage 4: run leak-reader and determinism-judge (determinism mode) in parallel",
   "approved": null,
   "submitted": null,
   "portal": {
@@ -681,31 +684,40 @@
       "status": "RUNS",
       "architecture": 13,
       "note": "Stage 6 /triage-runs completed on Architecture 13 single-response platform run (runs/arch13_run1.md, 27m, 208 resources): Holistic Audit v6 failed (score 2, run1_score 0.59, correctness passed, determinism pinned, Step 3 downgraded to catch due to noiseless 0.800000 ratio + 1 Jan 2026 hint); run-triage 60.0 / counterfactual 60.0 -> REDESIGN. Step 2 (L148 IV-as-control collider Z-bias amplification + omitted lags t-1/t-2) held cleanly (0/2, flipping P2 Hold -> Approve), while Step 1 (R197) and Step 3 (R198) cracked unprompted. Recorded R197, R198, L148 in precedents.json; emitted How is each model stumped? block in submission.md (stump_block_check PASS 839 words, figures_check PASS 236/236). Awaiting author confirmation to re-root to Architecture 14."
+    },
+    {
+      "date": "2026-12-13",
+      "stage": 5,
+      "status": "READY",
+      "architecture": 14,
+      "note": "Stage 3-5 complete for Architecture 14 (Baltijos Tinklo Operavimas AB 2028 Statutory Grid Adequacy Certification, Lithuania, EUR, seed 22141): Certify HOLD_BASELINE at E_2028 = 1,841.3 MWh/yr, two-sided 95% CI [1,732.4, 1,957.0] strictly inside statutory [1,450.0, 2,250.0] MWh/yr deadband (+282.4 / +293.0 MWh/yr buffers; 0/2,520 Cartesian flips across 15x14x12 consistent estimators; 0/5 SE-propagation flips; 5/5 consecutive seeds 22141..22145 CORE PASS level 5). Three virgin all-hard semi-parametric econometric steps (dynamic-panel Nickell bias 3,431.3 / 2,457.5 MWh/yr; Bai rank-2 interactive fixed effects 1.348 / 1.231; exact-Jacobian SAR-MLE 3.069 / 717.3 MWh/yr) at 25/25/25 + 15 REC + 10 IF = 100.0 (careful/reflex 10.0, 2 hard steps lost 35.0). Shipped 12 files across 9 formats in target.zip (1,933,093 bytes) + 3 goldens (JSON portal payload, 9-row CSV component summary, 5-tab landscape formula-linked XLSX opening on 00 Adequacy Verdict) after full golden-realism pass. Stage 4 isolated leak-reader CLEAN (0 leaks, all REVIEW items harmless) and determinism-judge DETERMINISTIC (disposition FIX_NOW: all 5 answer-block edits applied in submission.md/goldens without touching prompt.txt or target.zip; MD5s preserved identically). Full 16-gate gates.py --full: precut, effort, tells, voice, figures (282/282), steps, containers (0 FAIL / 0 WARN), surface (0 BLOCK / 0 WARN), template (0 BLOCK / 0 WARN), checks (70/70), verify (0 drift), rebuild (byte-identical), cut all PASS; leak REVIEW (0 LEAK, 15 harmless REVIEW lines); stump WARN (expected historical runs/); heart 0 WARN and 0 controllable BLOCK (only client-assigned ban.pairing/ban.subdomain against ag_task13 v3). Ready for author voice rewrite and upload."
     }
   ],
   "leak": {
     "date": "2026-12-13",
-    "pass": 2,
-    "mechanical": "REVIEW (0 LEAK, 6 REVIEW items all ruled harmless)",
+    "pass": 1,
+    "mechanical": "REVIEW (0 LEAK, 15 REVIEW items all ruled harmless)",
     "reader": "CLEAN",
     "report": "task22/leak_check_report.md",
-    "md5_target_zip": "7c99177c868789d0b7a7a2ae5023f356"
+    "md5_prompt": "e6ad549803c2bd79557df4a812822702",
+    "md5_target_zip": "e2fe046b00465ddb8c215c9236f27725"
   },
   "judge": {
     "date": "2026-12-13",
-    "pass": 2,
+    "pass": 1,
     "mode": "determinism",
     "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
+    "disposition": "FIX_NOW (all 5 answer-block edits applied; prompt.txt and target.zip MD5s unchanged)",
     "correctness": "correct",
-    "figures_checked": 45,
-    "mismatches": "none",
     "decision_reproduces": "yes",
     "determinism": "pinned",
-    "unpinned_forks": "none",
+    "unpinned_forks": "none (0/30 coded rows; strongest rival Pesaran CCEP refuted by residual SV1 = 215.4 / 165.6 vs empirical MP bulk edge 17.0)",
     "giveaways": "none",
+    "rule8_template_closeout_hits": 0,
     "report": "task22/determinism_check_report.md",
-    "md5_submission": "685f2126c1f56757e84aaecc6a10ac9b"
+    "md5_prompt": "e6ad549803c2bd79557df4a812822702",
+    "md5_target_zip": "e2fe046b00465ddb8c215c9236f27725",
+    "md5_submission": "3ba6284eb8798d980559aded27fc599a"
   },
   "containers": {
     "date": "2026-12-13",
@@ -714,11 +726,31 @@
   "checks": {
     "date": "2026-12-13",
     "checks_py": "PASS (70/70 assertions, 0 FAIL)",
-    "verify_py": "PASS (0 drift across target.zip, CSV, recalculated XLSX, PPTX, submission.md)"
+    "verify_py": "PASS (0 drift across target.zip, JSON, CSV, recalculated XLSX, submission.md)"
+  },
+  "gates": {
+    "date": "2026-12-13",
+    "precut": "PASS (122 checks, 0 FAIL, 0 WARN)",
+    "effort": "PASS",
+    "tells": "PASS",
+    "voice": "PASS (30/30)",
+    "leak": "REVIEW (0 LEAK, 15 harmless REVIEW lines; isolated leak-reader CLEAN)",
+    "figures": "PASS (282/282)",
+    "stump": "WARN (historical arch 1-13 runs/ preserved untouched)",
+    "steps": "PASS (3 independent steps + Combine, 4 valid routes, 2 wrong approaches)",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "heart": "0 WARN, 0 controllable BLOCK (only client-assigned ban.pairing/ban.subdomain vs ag_task13 v3)",
+    "surface": "PASS (0 BLOCK, 0 WARN)",
+    "template": "PASS (0 BLOCK, 0 WARN)",
+    "checks": "PASS (70/70)",
+    "verify": "PASS (0 drift)",
+    "rebuild": "PASS (byte-identical)",
+    "cut": "PASS"
   },
   "template_check": {
     "date": "2026-12-13",
     "exit": 0,
-    "note": "PASS template_check (task22 v14, drawn 2026-12-13): 0 BLOCK, 0 WARN; combo=single_figure_and_uncertainty_bound, form=act_if_interval_clears_line, grain=system_macro_figure, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=csv+json+xlsx, cleaning=custom_domain_hygiene; max structural overlap 2/6 (task19 READY)"
-  }
+    "note": "PASS template_check (task22 v14, drawn 2026-12-13): 0 BLOCK, 0 WARN; combo=single_figure_and_uncertainty_bound, form=act_if_interval_clears_line, grain=system_macro_figure, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=csv+json+xlsx, cleaning=custom_domain_hygiene; max structural overlap 2/6"
+  },
+  "resume": "READY for author voice rewrite on task22/prompt.txt (voice-check.py task22 --rewrite), upload (prompt.txt, target.zip, golden.zip, submission.md), platform run, and /triage-runs task22"
 }
