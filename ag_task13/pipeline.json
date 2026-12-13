@@ -18,7 +18,7 @@
     "gates_non_pairing": "14/14 PASS (heart has only user-assigned ban.pairing vs task22)"
   },
   "md5": {
-    "prompt.txt": "727614bf967d9cb79ab5a1e4bbccdafe",
+    "prompt.txt": "f93aab9bf67bd4fa19f02d2e5aca8f1e",
     "target.zip": "89621a444b000a8c78dabc97383e61e0",
     "golden.zip": "400eb0fa016e4795de1ccd5a2d234f73",
     "submission.md": "beb5e990a03fafa61358f1f1313d3d98"

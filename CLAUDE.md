@@ -172,9 +172,10 @@ count (a clean, genuinely new non-templated 3rd demanding step is strictly prefe
   them, leaving exact calendar spans, unit rates, fallback clauses, prescribed sub-stream lists, CSV column inventories,
   and accuracy criteria inside the governing PDF in `target/`. Never names the method, a step, an attached file or who is
   asking, never warns, no working instruction (`showing how you got from the records to every figure`), no trailing list
-  of documents, no AI-hedging tells (`tightest figures`, `honestly support`), no rounding instruction. The author
-  rewrites it for voice (the project lead runs a three-strike policy on LLM-sounding prompts), gated by `voice-check.py
-  --rewrite` and `leak.py`.
+  of documents, no AI-hedging tells (`tightest figures`, `honestly support`), no rounding instruction, and no ampersands,
+  HTML entities (`&`, `&amp;`) or special/non-ASCII characters (always write "and" and currency codes in plain ASCII
+  words). The author rewrites it for voice (the project lead runs a three-strike policy on LLM-sounding prompts), gated
+  by `voice-check.py --rewrite` and `leak.py`.
 - **Domains and analysis types:** the client's 27 domains (21 subdomains and the six Business Operations and Finance
   domains of 2026-12-07) and nine analysis types (Experiment & Causal Analysis is over-represented: give the others a
   turn), claimed on the client's Tasking Hub (each starter kit used once). The call is forward facing by default. Gate G: no shipped artifact ranks the candidates and gets it wrong.
@@ -269,7 +270,8 @@ on Opus at medium. No isolated thread runs on the model's own initiative.
 ## Standing rules
 
 - No em dashes anywhere in the repo; use a comma or parentheses. No dollar sign before a digit in a skill body (the
-  loader reads `$0` to `$9`): write the unit in words.
+  loader reads `$0` to `$9`): write the unit in words. Never put `&`, `&amp;`, HTML entities, or special/non-ASCII
+  characters in `prompt.txt` (write "and" and plain ASCII words; gated by `voice-check.py`).
 - Containers are scrubbed by construction: PDFs only through `reduce-house-fixes/scripts/writers/officepdf.py`, every
   workbook, document and deck through `writers/postprocess.py`, no two files sharing a stamp;
   `audit_containers.py taskNN` exits 0 before any READY, RESHIPPED or upload.

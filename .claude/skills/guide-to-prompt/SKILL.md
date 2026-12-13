@@ -110,7 +110,10 @@ figure that does not reproduce is 49 per cent of returns, so every definition st
 - **a rounding instruction**: each graded figure's precision and band live in the answer blocks (`submission-writeup`);
 - **a count the data hold** ("which four of the eight", "our twelve zones") or stacked cuts of one quantity;
 - **a claim made only to be rejected**. An incumbent figure that is the right computation of a shallower quantity may
-  stay as the stakeholder's position when an ask prices it on the same footing as the golden.
+  stay as the stakeholder's position when an ask prices it on the same footing as the golden;
+- **ampersands, HTML entities, or special characters**: never use `&`, `&amp;`, angle brackets, math/currency symbols,
+  or non-ASCII characters (curly quotes, em/en dashes, pound/euro signs) in `prompt.txt`; always write `"and"` and ISO
+  currency codes (`USD`, `CAD`, `NZD`, `GBP`) in plain ASCII prose so platform rendering never escapes entities.
 
 **Read it against the answer and governing document.** Follow `prompt.txt` together with the governing document literally
 to every figure (window, population, unit, threshold, fallback, deliverables); if any literal reading lands anywhere but
@@ -132,9 +135,9 @@ gates all of these directly so drafts pass cleanly on the first run.
 
 Hand the author the draft with what a rewrite may not drop (the question, the threshold and hold option, every result
 with its unit, each independent step's result marked as such, every deliverable by type, the as-of date) and what it
-may never add (a rounding instruction, a method, a warning, a file name, a role, a count the data hold). The rewrite
-replaces `prompt.txt`, `pipeline.json` gets `"prompt_rewritten": true`, and the gate runs in rewrite mode; then
-`leak.py` again and the answer blocks re-read against the new wording.
+may never add (a rounding instruction, a method, a warning, a file name, a role, a count the data hold, an ampersand or
+special character). The rewrite replaces `prompt.txt`, `pipeline.json` gets `"prompt_rewritten": true`, and the gate
+runs in rewrite mode; then `leak.py` again and the answer blocks re-read against the new wording.
 
 ```
 python3 .claude/skills/guide-to-prompt/references/voice-check.py taskNN             # the draft: exit 1 on any FAIL
@@ -142,8 +145,9 @@ python3 .claude/skills/guide-to-prompt/references/voice-check.py taskNN --rewrit
 python3 .claude/skills/guide-to-prompt/references/voice-check.py --file <draft> --task taskNN
 ```
 
-**Draft mode fails** on any rule. **Rewrite mode** keeps the leak rules as FAILs (markdown, an em dash, a method or
-methodology chain named, a warning, a count the data hold, an attached file named, a stated role, the deliverables,
-the templating signals) and turns the voice rules into WARNs (one paragraph, question first, length, persona,
-sequencing, LLM tells, roll call, a rounding instruction, a data-gap explanation, ZIP filler, the shell quota). Both
-warn on a method hint word, a parallel triplet and a written document. `precut.py` and `leak.py` run the same gate.
+**Draft mode fails** on any rule. **Rewrite mode** keeps the leak and encoding rules as FAILs (markdown, an em dash,
+ampersands, HTML entities or special/non-ASCII characters, a method or methodology chain named, a warning, a count the
+data hold, an attached file named, a stated role, the deliverables, the templating signals) and turns the voice rules
+into WARNs (one paragraph, question first, length, persona, sequencing, LLM tells, roll call, a rounding instruction, a
+data-gap explanation, ZIP filler, the shell quota). Both warn on a method hint word, a parallel triplet and a written
+document. `precut.py` and `leak.py` run the same gate.

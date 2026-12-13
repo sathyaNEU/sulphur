@@ -631,6 +631,23 @@ def _gate(text, task=None, legacy=False):
     dash = len(re.findall("\u2014", text))
     rows.append(("no em dash", "FAIL" if dash else "PASS", "%d em dash(es)" % dash if dash else "none"))
 
+    special_hits = []
+    ent = re.findall(r"&(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-fA-F]+);?", text, re.I)
+    if ent:
+        special_hits.append("HTML entity (%s)" % ", ".join(dict.fromkeys(ent)))
+    bare_amp = re.sub(r"&(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-fA-F]+);?", "", text, flags=re.I)
+    if "&" in bare_amp:
+        special_hits.append("'&' (write 'and' in words)")
+    sym = sorted(set(re.findall(r"[<>{}~^\\=+@$]", text)))
+    if sym:
+        special_hits.append("special symbol(s) %s" % "".join(sym))
+    non_ascii = sorted({ch for ch in text if ord(ch) > 126 or (ord(ch) < 32 and ch not in "\n\r\t")})
+    if non_ascii:
+        special_hits.append("non-ASCII char(s) %s" % ", ".join("U+%04X" % ord(c) for c in non_ascii[:6]))
+    rows.append(("no special chars", "FAIL" if special_hits else "PASS",
+                 ("; ".join(special_hits) + ": keep prompt.txt plain ASCII prose with 'and' instead of '&' or entities")
+                 if special_hits else "plain ASCII only, no '&', HTML entities, or special symbols"))
+
     found = []
     for name in people_of(task) if task else []:
         parts = name.split()

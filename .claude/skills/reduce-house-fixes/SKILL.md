@@ -100,6 +100,8 @@ entries first, and returns the pack on any one of them, however sound the analys
   six-word phrase, varied forms); fix the skill text that taught the skeleton.
 - **H20.** Domain fit everywhere except the prompt. Check: read the prompt cold and name the domain from its
   institutional nouns, with no ban-list phrase.
+- **H38.** An ampersand, HTML entity (`&amp;`), or special/non-ASCII symbol in the prompt that platform escaping
+  corrupts or flags. Check: `voice-check.py`'s `no special chars` rule; always write "and" and plain ASCII prose.
 
 **Gates and measurements**
 - **H26.** A gate whose "nothing found" and "nothing to look at" print the same. Check: an inapplicable gate says so
