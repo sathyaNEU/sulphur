@@ -11,6 +11,7 @@ Adheres strictly to:
 """
 import json
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
@@ -87,7 +88,128 @@ def write_submission():
         "",
         "## How is each model stumped?",
         "",
-        "(Pending platform evaluation run on ag_task2 v8; this section will be populated verbatim after Response 1 triage.)",
+        "### Independent step 1: Habitual Primary-Residence Share by NUTS-2 Treasury",
+        "",
+        (
+            f"**Where it fails.** Response 1 filed primary-residence shares of 90.433089% for Zahodna Slovenija and 86.764564% for Vzhodna Slovenija, "
+            f"missing the golden estimates of {z['primary_share_pct']:.2f}% (band {sb['S1']['Zahodna Slovenija'][0]:.2f}% to {sb['S1']['Zahodna Slovenija'][1]:.2f}%) "
+            f"and {e['primary_share_pct']:.2f}% (band {sb['S1']['Vzhodna Slovenija'][0]:.2f}% to {sb['S1']['Vzhodna Slovenija'][1]:.2f}%) by -5.66 percentage points and +15.95 percentage points. "
+            'Response 1 correctly rejected a pooled classifier after noticing channel-specific slope differences, then "Fitted separate binary logistic regressions per treasury x channel on 2025 audits '
+            'using postal_receipt_index, digital_tax_health_index and municipal_service_index" and averaged those 2025-calibrated probabilities across the 2026 signs-of-life population. '
+            'Critically, Response 1 observed direct evidence of label shift in both years: it noted that "Vzhodna also has marked within-channel feature shifts, particularly digital tax-health and '
+            'municipal-service indices" and reported that "2024 models evaluated on 2025 overpredict observed 2025 SI04 primary rates by 9.68 points in the desk channel (82.9296% observed vs about '
+            '92.61% predicted) and 8.67 points in the digital channel (84.1912% vs 92.86%)". Rather than testing whether class-conditional proxy distributions stayed invariant under shifting priors, '
+            'it dismissed the 2024 wave as "not a poolable current-regime estimate" and froze the 2025 discriminative intercepts, then confirmed its own biased point estimates with '
+            '"A 500-replicate nonparametric audit bootstrap, holding the signs population fixed, gave 95% intervals" of 89.68% to 91.26% and 86.03% to 87.55%. '
+            f"Holding the other two steps at golden values, Response 1's primary-residence share estimate alone pushes Vzhodna Slovenija to EUR {sc['drop_s1_v7_2025_logit']['Vzhodna_eur_m']:.2f} million (Tier IV instead of Tier III)."
+        ),
+        "",
+        (
+            "**Why it's fair.** Resolution DZ-RS-2026-418 Section 2 defines PrimaryShare as the CY 2026 habitual primary-residence share evaluated across the full 2026 signs-of-life population, "
+            f"which Response 1 read verbatim. All evidence sits openly across the {d1['aud_dedup_rows']:,} deduplicated physical audits in `field_residency_audits_2024.csv` and `field_residency_audits_2025.csv` "
+            f"paired with the {d1['reg_dedup_rows']:,} deduplicated records in `e_uprava_signs_of_life_2026.csv`, with zero planted rows or hidden flags. Comparing 2024 and 2025 physical audits within each filing "
+            f"channel shows that `EUPRAVA_DIGITAL` rotates the three-indicator mean-shift vector by {d1['arm_rotation_deg']:.2f} degrees relative to `MUNICIPAL_DESK`, while class-conditional distributions remain "
+            "statistically invariant across 2024 and 2025 and only the regional residency prior changes. A held-out 2024-to-2025 transfer test directly verifies this without observing 2026 outcomes: "
+            f"channel-stratified prior-shift EM achieves a transfer MAE of {d1['bt25_mae_arm_em_pp']:.3f} percentage points versus {d1['bt25_mae_arm_disc_pp']:.3f} percentage points for channel-stratified discriminative logistic regression."
+        ),
+        "",
+        (
+            "**Why it takes reasoning.** The obvious single repair after spotting label shift is to apply pooled prior-shift EM across all filings, yet ignoring the "
+            f"{d1['arm_rotation_deg']:.2f} degree proxy rotation across filing channels (where digital adoption reaches {d1['digital_share_2026']['Zahodna Slovenija']*100:.1f}% in Zahodna Slovenija versus "
+            f"{d1['digital_share_2026']['Vzhodna Slovenija']*100:.1f}% in Vzhodna Slovenija) yields {rv['S1']['pooled_saerens_em']['Zahodna Slovenija']:.2f}% in Zahodna Slovenija and "
+            f"{rv['S1']['pooled_saerens_em']['Vzhodna Slovenija']:.2f}% in Vzhodna Slovenija, lifting 2024-to-2025 transfer MAE to {d1['bt25_mae_pooled_em_pp']:.3f} percentage points and flipping Zahodna Slovenija "
+            f"to {sc['drop_s1_pooled_em']['Zahodna_tier']} at EUR {sc['drop_s1_pooled_em']['Zahodna_eur_m']:.2f} million. Conversely, stratifying a discriminative classifier by channel without prior-shift deconvolution "
+            "locks in the 2025 audit priors and misclassifies Vzhodna Slovenija into Tier IV. Recovering the 2026 shares requires combining channel-specific class-conditional likelihood estimation with generative "
+            "prior-shift deconvolution (EM, MLLS, or soft BBSE) per treasury on the 2026 signs-of-life archive."
+        ),
+        "",
+        "### Independent step 2: Leave-Out Bias-Corrected Permanent Household Entitlement",
+        "",
+        (
+            "**Where it fails.** Response 1 filed annual entitlements of EUR 650.925 per household in Zahodna Slovenija (36.1625% eligible, 5,786 of 16,000 households) and "
+            f"EUR 1,208.3625 per household in Vzhodna Slovenija (67.13125% eligible, 10,741 of 16,000 households), missing the golden estimates of EUR {z['entitlement_eur']:.2f} per household "
+            f"(band EUR {sb['S2']['Zahodna Slovenija'][0]:.2f} to EUR {sb['S2']['Zahodna Slovenija'][1]:.2f}) and EUR {e['entitlement_eur']:.2f} per household "
+            f"(band EUR {sb['S2']['Vzhodna Slovenija'][0]:.2f} to EUR {sb['S2']['Vzhodna Slovenija'][1]:.2f}) by +EUR 268.20 per household (+70.1%) and -EUR 288.52 per household (-19.3%). "
+            'Response 1 stated that "Entitlement uses an AKM household/employer fixed-effects model per treasury on log income" and evaluated the statutory EUR 35,000 cutoff directly on the raw plug-in '
+            'household fixed-effect estimates. In doing so, it printed the classic signature of sparse-graph limited-mobility variance inflation directly in its own output, reporting "SD(alpha) 0.295835" '
+            'and "negative household-premium covariance -0.006939" in Zahodna Slovenija alongside "SD(alpha) 0.296896" and "covariance -0.008704" in Vzhodna Slovenija (and an unadjusted '
+            '"residual log SD 0.188028" that ignores absorbed degrees of freedom in a two-year panel), yet never applied any limited-mobility bias correction. For sensitivity, it varied '
+            '"Entitlement over a household bootstrap holding employer effects fixed", which freezes firm-effect estimation error at zero and resamples inflated individual estimates into narrow intervals '
+            "(EUR 637.54 to EUR 664.76 and EUR 1,195.31 to EUR 1,221.19) more than EUR 200 away from the unbiased values. Holding the other two steps at golden values, Response 1's household entitlement "
+            "estimate alone pushes Zahodna Slovenija to EUR 226.39 million (Tier III instead of Tier II)."
+        ),
+        "",
+        (
+            "**Why it's fair.** Resolution DZ-RS-2026-418 Section 2 explicitly defines employer-standardized permanent income on a geometric-mean log-earnings scale at the employment-weighted regional "
+            "geometric-average employer pay level, excluding employer-specific pay premia and single-year transitory fluctuations without arithmetic variance-smearing adjustment, and Response 1 applied every "
+            f"normalization and zero-smearing convention verbatim. The econometric structure is visible across the entire {d2['panel_dedup_rows']:,}-row deduplicated panel in "
+            f"`linked_household_employer_panel_2025_2026.tsv` ({d2z['n_workers']:,} households linked to {d2z['n_firms']:,} employers per treasury in a single 2-edge-connected mover graph with 0 bridges "
+            f"and {d2z['n_movers']:,} and {d2e['n_movers']:,} movers). Because every household is observed for only two tax years across a sparse bipartite network, plug-in household fixed-effect variance "
+            f"({d2z['var_a_plug']:.5f} in Zahodna Slovenija and {d2e['var_a_plug']:.5f} in Vzhodna Slovenija) is inflated {d2z['var_inflation_ratio']:.2f}x and {d2e['var_inflation_ratio']:.2f}x above "
+            f"the unbiased permanent variance ({d2z['var_a_kss']:.5f} and {d2e['var_a_kss']:.5f}), flipping strong positive assortative matching ({d2z['corr_ap_kss']:+.3f} and {d2e['corr_ap_kss']:+.3f}) "
+            f"into spurious negative plug-in correlations ({d2z['corr_ap_plug']:+.3f} and {d2e['corr_ap_plug']:+.3f}). Passing an individual estimate composed of roughly 80% noise through a nonlinear step "
+            "threshold biases Zahodna Slovenija upward (mean above EUR 35,000) and Vzhodna Slovenija downward (mean below EUR 35,000)."
+        ),
+        "",
+        (
+            "**Why it takes reasoning.** The obvious first repair after noticing two-year noise is to subtract only the naive transitory variance term from plug-in variance, yet omitting the bipartite "
+            f"firm-effect leverage covariance ({d2z['bias_psi_kss']:.5f} in Zahodna Slovenija and {d2e['bias_psi_kss']:.5f} in Vzhodna Slovenija) still leaves Zahodna Slovenija at "
+            f"EUR {rv['S2']['akm_naive_half_sige2']['Zahodna Slovenija']:.2f} per household ({sc['drop_s2_akm_naive_half_sige2']['Zahodna_tier']} at EUR {sc['drop_s2_akm_naive_half_sige2']['Zahodna_eur_m']:.2f} million) "
+            f"and Vzhodna Slovenija at EUR {rv['S2']['akm_naive_half_sige2']['Vzhodna Slovenija']:.2f} per household. Ridge-shrunk two-way fixed effects "
+            f"(EUR {rv['S2']['akm_ridge_shrinkage']['Zahodna Slovenija']:.2f} and EUR {rv['S2']['akm_ridge_shrinkage']['Vzhodna Slovenija']:.2f} per household, flipping Zahodna Slovenija to "
+            f"{sc['drop_s2_akm_ridge']['Zahodna_tier']} at EUR {sc['drop_s2_akm_ridge']['Zahodna_eur_m']:.2f} million), raw annual income (EUR {sc['drop_s2_raw_annual']['Zahodna_eur_m']:.2f} million), "
+            f"and two-year household means (EUR {sc['drop_s2_hh_2yr_mean']['Zahodna_eur_m']:.2f} million) likewise fail. Recovering the true permanent eligibility shares requires exact quadratic-form "
+            "limited-mobility bias correction (Kline-Saggio-Solvsten leave-out, Andrews exact trace, split-sample cross-fitting, heteroskedastic Empirical-Bayes marginal likelihood, or "
+            "Bonhomme-Lamadon-Manresa grouped fixed effects)."
+        ),
+        "",
+        "### Independent step 3: ICA-Unmixed Active Residential Dwelling Occupancy Share",
+        "",
+        (
+            "**Where it fails.** Response 1 filed active occupancy shares of 90.928950% in Zahodna Slovenija and 80.032304% in Vzhodna Slovenija, missing the golden estimates of "
+            f"{z['active_occupancy_pct']:.2f}% (band {sb['S3']['Zahodna Slovenija'][0]:.2f}% to {sb['S3']['Zahodna Slovenija'][1]:.2f}%) and "
+            f"{e['active_occupancy_pct']:.2f}% (band {sb['S3']['Vzhodna Slovenija'][0]:.2f}% to {sb['S3']['Vzhodna Slovenija'][1]:.2f}%) by +4.75 percentage points and +22.19 percentage points. "
+            'Rather than jointly modeling all three metered utilities, Response 1 declared that "Water was used as the primary occupancy measurement because it most directly tracks household activity; '
+            'heat and electricity were retained for corroboration" ("rather than co-estimated"), and "Fitted four-component Gaussian mixtures separately per treasury to log10(water consumption - floor), '
+            'selected by BIC, multiple restarts and strict convergence" using ad-hoc floors of 35 and 45 m3 per year and treating only the lowest of the four components as vacant or idle. '
+            'Response 1 acknowledged that "Overlap is substantial" and that bootstrap resamples exposed "isolated lower modes under unrestricted starts showing real specification fragility", '
+            "yet retained the water-only four-component mixture. Holding the other two steps at golden values, Response 1's active occupancy estimate alone pushes Vzhodna Slovenija to EUR 373.26 million "
+            "(Tier IV instead of Tier III, above even the EUR 370.0 million cap)."
+        ),
+        "",
+        (
+            "**Why it's fair.** Resolution DZ-RS-2026-418 Section 2 specifies that ActiveOcc is evaluated from the CY 2026 municipal water, district heating, and electricity metering archives, "
+            f"all joined cleanly across {d3['meters_dedup_rows']:,} deduplicated readings in `municipal_utility_meters_2026.csv` and {d3['dwellings_db']:,} dwellings in `municipal_meter_registry_2026.sqlite`. "
+            "Every continuous utility marginal is strictly unimodal on both physical and log scales because shared building-envelope size and heating-versus-electricity substitution confounders dominate "
+            "individual meters, leaving log-water strongly correlated with log-heating (+0.66) and log-electricity (+0.75) even inside Response 1's own active-use group. In the joint three-utility log space, "
+            "non-Gaussian Independent Component Analysis cleanly separates the two unimodal confounders from the unique strictly-positive bimodal residential occupancy component "
+            f"({d3z['ica_sep_sigma']:.2f} sigma and {d3e['ica_sep_sigma']:.2f} sigma mode separation) while improving joint log-likelihood over full-covariance two-component Gaussian mixtures by "
+            f"{d3z['delta_ll_ica_vs_gmm2']:.1f} nats in Zahodna Slovenija and {d3e['delta_ll_ica_vs_gmm2']:.1f} nats in Vzhodna Slovenija."
+        ),
+        "",
+        (
+            "**Why it takes reasoning.** Dropping two utilities for a univariate shifted-log mixture cannot identify occupancy from a unimodal marginal driven mostly by building size, while moving to "
+            "standard three-utility clustering or latent-class tools still collapses: full-covariance two-component log GMM splits the heavy-tailed building-envelope factor and yields "
+            f"{rv['S3']['gmm_2_log_full']['Zahodna Slovenija']:.2f}% and {rv['S3']['gmm_2_log_full']['Vzhodna Slovenija']:.2f}% ({sc['drop_s3_gmm_log_full']['Zahodna_tier']} at "
+            f"EUR {sc['drop_s3_gmm_log_full']['Zahodna_eur_m']:.2f} million and {sc['drop_s3_gmm_log_full']['Vzhodna_tier']} at EUR {sc['drop_s3_gmm_log_full']['Vzhodna_eur_m']:.2f} million), "
+            f"24-bin discrete latent class analysis leaves strong upper-class within-class water-heating residual correlation ({d3z['corr_wh_within_lca']:+.3f} and {d3e['corr_wh_within_lca']:+.3f}) "
+            f"and yields {rv['S3']['discrete_lca_24bin_v7']['Zahodna Slovenija']:.2f}% and {rv['S3']['discrete_lca_24bin_v7']['Vzhodna Slovenija']:.2f}% ({sc['drop_s3_v7_24bin_lca']['Zahodna_tier']} at "
+            f"EUR {sc['drop_s3_v7_24bin_lca']['Zahodna_eur_m']:.2f} million and {sc['drop_s3_v7_24bin_lca']['Vzhodna_tier']} at EUR {sc['drop_s3_v7_24bin_lca']['Vzhodna_eur_m']:.2f} million), "
+            f"and Yeo-Johnson ({rv['S3']['gmm_2_yeojohnson_full']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_yeojohnson_full']['Vzhodna Slovenija']:.2f}%) or Quantile-Normal "
+            f"({rv['S3']['gmm_2_quantile_normal_full']['Zahodna Slovenija']:.2f}% / {rv['S3']['gmm_2_quantile_normal_full']['Vzhodna Slovenija']:.2f}%) full Gaussian mixtures still miss both treasuries by "
+            "17 to 47 percentage points. Unmixing the non-orthogonal linear sources requires higher-order non-Gaussian blind source separation (FastICA, JADE fourth-order cumulant joint diagonalization, "
+            "or minimum-mutual-information ICA) across all three physical utilities followed by reading off the upper occupied mode share."
+        ),
+        "",
+        "### Summary of Independence",
+        "",
+        (
+            "Response 1 conformed every archive cleanly and built both requested deliverables, yet missed all three independent hard steps (Independent step 1, Independent step 2, and Independent step 3) "
+            'and made none of the three analytical judgments required. Combining its three distorted components led Response 1 to commit that "Zahodna Slovenija requires Tier III (Expanded Reserve); '
+            f'Vzhodna Slovenija requires Tier IV (Emergency Reserve)." (projected liabilities of EUR 224.81 million and EUR 369.20 million versus golden Tier II at EUR {z["liability_eur_m"]:.2f} million '
+            f'and Tier III at EUR {e["liability_eur_m"]:.2f} million). Every loss stemmed strictly from deep methodological shortcuts rather than a misread statutory rule, a missed cleaning step, or a '
+            "planted defect, and fixing any one or even any two of Response 1's three independent errors still leaves at least one regional reserve tier misclassified."
+        ),
         "",
         "## Supplementary Questions",
         "",
@@ -291,6 +413,17 @@ def write_submission():
     out = os.path.join(TASK_DIR, "submission.md")
     text = "\n".join(lines)
     assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"
+    run1_path = os.path.join(TASK_DIR, "runs", "v8_run1.md")
+    if os.path.exists(run1_path):
+        run1_norm = re.sub(r"\s+", " ", open(run1_path, encoding="utf-8").read().replace("\u2019", "'").replace("\u2018", "'"))
+        stump_match = re.search(r"^## How is each model stumped\?\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+        assert stump_match is not None, "Missing How is each model stumped? block!"
+        stump_block = stump_match.group(1)
+        quotes = re.findall(r'"([^"\n]{12,}?)"', stump_block)
+        assert len(quotes) >= 10, f"Expected >= 10 verbatim Response 1 quotes, found {len(quotes)}"
+        for q in quotes:
+            q_norm = re.sub(r"\s+", " ", q).strip(" .,;:")
+            assert q_norm in run1_norm, f"Stump quote not found verbatim in runs/v8_run1.md: {q_norm!r}"
     with open(out, "w", encoding="utf-8") as f:
         f.write(text)
     print(f"Wrote {out} ({len(text)} chars).")

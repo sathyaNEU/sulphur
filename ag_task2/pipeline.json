@@ -2,9 +2,9 @@
   "task": "ag_task2",
   "architecture": "v8",
   "doctrine": "independent-steps-2026-12-07",
-  "status": "READY",
-  "stage": "READY",
-  "route": "REDESIGN",
+  "status": "RUNS",
+  "stage": "RUNS",
+  "route": "SUBMISSION_WRITEUP",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
@@ -21,7 +21,7 @@
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
     "target.zip": "fd6272f88e1a9f5a6ef5228a7f6fcacd",
     "golden.zip": "8ea9cb7b05fef188b67798feee22e588",
-    "submission.md": "5674774defc240d11a65140a0f1c042f"
+    "submission.md": "4259089f8e13617c0c0b018824c89333"
   },
   "checks": {
     "leak_verdict": "CLEAR",
@@ -35,12 +35,67 @@
     "containers": "PASS (0 FAIL, 0 WARN)",
     "figures_check": "PASS (280/280, 0 absent)",
     "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
+    "stump_block_check": "PASS (1656 words, Response 1 single-response mode, 3 hard steps, all quotes verified)",
     "voice_check": "PASS (0/9 signals)",
     "byte_identical_rebuild": "PASS (target.zip SHA256=87e9b3fe76df6c0d)"
   },
+  "prompt_rewritten": true,
+  "holistic": [
+    {
+      "date": "2026-12-14",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "failed",
+      "score": 2,
+      "failed_checks": [
+        "wrong or incomplete answer: false claim in the alternatives box for crossed random-effects REML (claimed to inflate worker variance and yield EUR 623.15 / EUR 1257.35 and Zahodna Tier III EUR 216.73 million, whereas exact crossed random-effects REML shrinks worker variance to 0.0108 by dumping assortative matching into employer variance 0.0909 / 0.0921 and yields EUR 281.25 / EUR 1617.27 and Zahodna Tier I EUR 97.81 million)"
+      ],
+      "rubric": {
+        "run1": 0.1,
+        "run2": null,
+        "mean": 0.1,
+        "stumped": true
+      },
+      "correctness": "failed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) Correct the false claim about crossed random-effects REML in Alternatives -> Tempting wrong approaches: exact crossed REML imposing Cov(alpha, psi)=0 dumps assortative matching into employer variance (0.0909 / 0.0921), shrinks worker variance to 0.0108 / 0.0108, and yields EUR 281.25 / EUR 1,617.27 per household (Zahodna Tier I EUR 97.81M, Vzhodna Tier III EUR 291.46M), refuted by the empirical coworker-vs-mover Hausman test.",
+        "(required, not blocking) Correct Zahodna cluster polarity for PCA-whitened diagonal GMM from 66.44% (lower cluster, EUR 102.63M) to upper cluster 33.56% (n_init=1) / 36.02% (n_init=10) (Tier I EUR 51.84M to 55.64M), and add Run 1's 1D 4-component shifted-log water GMM (90.93% / 80.03%, Vzhodna Tier IV EUR 373.25M) with its pin.",
+        "(required, not blocking) In Supplementary Q3(c), specify that the cited 24-bin discrete LCA water-heating correlation (+0.693 / +0.690) is the upper-class within-class correlation (weighted average +0.372 / +0.373), and state the explicit integer RNG seeds for the split-sample cross-fitted mover AKM valid route."
+      ],
+      "routes": "submission-writeup",
+      "md5s": {
+        "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
+        "target.zip": "fd6272f88e1a9f5a6ef5228a7f6fcacd",
+        "submission.md": "5674774defc240d11a65140a0f1c042f",
+        "run1": "b91d43702eb345cc36f6d61e037655e7"
+      }
+    }
+  ],
   "runs": {
     "single_response": true,
-    "files": {},
+    "files": [
+      "runs/v8_run1.md"
+    ],
+    "scores": {
+      "run1": null,
+      "run2": null,
+      "estimated_v6_run1": 10.0,
+      "estimated_v6_mean": 10.0,
+      "counterfactual_run1": 10.0,
+      "platform_rubric_owed": true
+    },
     "void": [
       "runs/v3_run1.md",
       "runs/v4_run1.md",
@@ -93,6 +148,22 @@
         "verdict": "PARTIALLY_STUMPED",
         "route": "REDESIGN",
         "summary": "Stumped main recommendation (Tier III / Tier III vs Tier III / Tier II) and Step 1 PrimaryShare for the third consecutive time (90.18% / 86.61% vs 96.09% / 70.81%, -5.91 / +15.80 pp), but frontier cracked Step 2 via 64-node Gauss-Hermite shifted-Gamma MLE (n=2 skew visible in groupby('n').skew()) and Step 3 via 24-bin discrete LCA EM (~60/100). Redesigned into v8 HLE grade: kept proven 3-for-3 Step 1 frozen, replaced Step 2 with sparse 2-year bipartite two-way FE limited-mobility bias correction (KSS 2020 / Andrews 2008, 0 bridges, +0.75 assortative matching), and replaced Step 3 with non-Gaussian ICA blind source separation (FastICA / JADE / RADICAL unmixing lower-variance bimodal occupancy from Gamma envelope and Laplace heat-pump substitution confounders, collapsing 24-bin LCA to 33.71% / 31.86% while beating GMM2(full) by >7,780 nats)."
+      },
+      {
+        "architecture": "v8",
+        "date": "2026-12-14",
+        "run1_file": "runs/v8_run1.md",
+        "duration": "2h 32m (193 resources)",
+        "verdict": "STUMPED_3_OF_3",
+        "score_est": 10.0,
+        "counterfactual_est": 10.0,
+        "spread": "3/3 hard steps missed + REC missed (0/90 content+rec; 10/10 IF+supporting); 0 catches; 0 determinism forks",
+        "classes": [
+          "method_shortcut",
+          "unfinished_or_dismissed"
+        ],
+        "route": "SUBMISSION_WRITEUP",
+        "summary": "Complete 3-for-3 + Recommendation stump (0.10 on v6 rubric, counterfactual 0.10). Response 1 conformed all 12 files cleanly (10/10), then lost Step 1 via 2025 channel-stratified discriminative logit (90.43% / 86.76% vs 96.09% / 70.81%, 4-for-4 kill), Step 2 via plug-in AKM OLS with year FE without KSS/Andrews limited-mobility bias correction (EUR 650.93 / 1,208.36 vs EUR 382.73 / 1,496.88), and Step 3 via 1D 4-component shifted-log water GMM with ad-hoc floors 35/45 m3/yr dropping heating and electricity (90.93% / 80.03% vs 86.18% / 57.84%), committing Zahodna Tier III (EUR 224.81M) and Vzhodna Tier IV (EUR 369.20M) vs golden Tier II (EUR 133.11M) and Tier III (EUR 269.77M). In-house Holistic Audit v6 passed determinism (pinned) and difficulty gate (0.10 < 0.50), but failed correctness (score 2) on one text-only false claim in the Alternatives box (exact crossed random-effects REML shrinks worker variance to 0.0108 -> EUR 281.25 / 1,617.27 Tier I, opposite to the proxy formula EUR 623.15 / 1,257.35 Tier III) plus two minor Alternatives/Supplementary wording cleanups; routed to submission-writeup (zero prompt/pack changes or platform re-run needed)."
       }
     ]
   }
