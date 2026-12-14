@@ -3,7 +3,7 @@
   "profile": "each",
   "steps": {
     "Step1": {
-      "title": "2026-2028 annualized post-storm distribution outage carryover (MWh/yr)",
+      "title": "2028 incremental distribution transfer outage burden (MWh/yr)",
       "hard": true,
       "share": 25.0
     },
@@ -13,7 +13,7 @@
       "share": 25.0
     },
     "Step3": {
-      "title": "2028 110 kV protection-bay contingency severity burden by bay class (MWh/yr)",
+      "title": "2028 110 kV transmission corridor contingency burden by corridor class (MWh/yr)",
       "hard": true,
       "share": 25.0
     }
@@ -30,7 +30,7 @@
         "quick": {
           "value": 0,
           "grade": "missed",
-          "why": "Skips DMS-Legacy kWh/kW unit cutover, legacy ID crosswalk, XML bay register, or NDJSON rev_seq settlement"
+          "why": "Skips DMS-Legacy kWh/kW unit cutover, legacy ID crosswalk, XML corridor register, or NDJSON rev_seq settlement"
         },
         "careful": 30720,
         "thorough": 30720
@@ -38,31 +38,30 @@
     },
     {
       "id": "R2",
-      "name": "2026-2028 annualized post-storm distribution outage carryover (S1)",
+      "name": "2028 incremental distribution transfer outage burden (S1)",
       "graded_as": "Ask 1",
       "step": "Step1",
-      "figure": "R2_distribution_carryover_mwh",
+      "figure": "R2_distribution_transfer_burden_mwh",
       "depends": [
         "R1"
       ],
       "golden": {
-        "coastal": 3836.1,
-        "forest": 2241.5
+        "coastal": 11740.3,
+        "forest": 9525.3
       },
       "bands": {
         "coastal": [
-          3536.4,
-          4480.0
+          10612.1,
+          12891.9
         ],
         "forest": [
-          2095.6,
-          2608.7
+          8751.4,
+          10391.8
         ]
       },
       "precedent": [
-        "L148",
+        "L140",
         "L141",
-        "L149",
         "L153"
       ],
       "passes": {
@@ -71,12 +70,12 @@
           "forest": 0.0
         },
         "careful": {
-          "coastal": 1565.2,
-          "forest": 1052.2
+          "coastal": 17638.2,
+          "forest": 14060.2
         },
         "thorough": {
-          "coastal": 3836.1,
-          "forest": 2241.5
+          "coastal": 11740.3,
+          "forest": 9525.3
         }
       }
     },
@@ -90,17 +89,17 @@
         "R1"
       ],
       "golden": {
-        "ring": 1.371,
-        "hub": 1.218
+        "ring": 1.393,
+        "hub": 1.246
       },
       "bands": {
         "ring": [
-          1.294,
-          1.414
+          1.31,
+          1.44
         ],
         "hub": [
-          1.18,
-          1.255
+          1.205,
+          1.315
         ]
       },
       "precedent": [
@@ -110,58 +109,59 @@
       ],
       "passes": {
         "quick": {
-          "ring": 2.634,
-          "hub": 2.358
+          "ring": 2.635,
+          "hub": 2.379
         },
         "careful": {
-          "ring": 2.639,
-          "hub": 2.364
+          "ring": 2.64,
+          "hub": 2.385
         },
         "thorough": {
-          "ring": 1.371,
-          "hub": 1.218
+          "ring": 1.393,
+          "hub": 1.246
         }
       }
     },
     {
       "id": "R4",
-      "name": "2028 110 kV protection-bay contingency severity burden by bay class (S3)",
+      "name": "2028 110 kV transmission corridor contingency burden by corridor class (S3)",
       "graded_as": "Ask 3",
       "step": "Step3",
-      "figure": "R4_transmission_bay_burden",
+      "figure": "R4_transmission_corridor_burden",
       "depends": [
         "R1"
       ],
       "golden": {
-        "line_bay": 422.9,
-        "xfmr_bay": 284.3
+        "trunk": 177.1,
+        "loop": 131.1
       },
       "bands": {
-        "line_bay": [
-          407.9,
-          448.3
+        "trunk": [
+          171.6,
+          182.6
         ],
-        "xfmr_bay": [
-          268.3,
-          298.0
+        "loop": [
+          127.0,
+          135.2
         ]
       },
       "precedent": [
+        "L147",
         "L148",
         "L150"
       ],
       "passes": {
         "quick": {
-          "line_bay": 151.4,
-          "xfmr_bay": 118.4
+          "trunk": 21.1,
+          "loop": 16.9
         },
         "careful": {
-          "line_bay": 151.4,
-          "xfmr_bay": 118.4
+          "trunk": 277.9,
+          "loop": 207.3
         },
         "thorough": {
-          "line_bay": 422.9,
-          "xfmr_bay": 284.3
+          "trunk": 177.1,
+          "loop": 131.1
         }
       }
     },
@@ -189,14 +189,14 @@
             "RELEASE_STANDBY"
           ],
           "grade": "missed",
-          "why": "Direct shortcuts drop 95% CI to [656.3, 698.3] MWh/yr and file RELEASE_STANDBY"
+          "why": "Direct shortcuts drop 95% CI to [84.8, 108.0] MWh/yr and file RELEASE_STANDBY"
         },
         "careful": {
           "value": [
-            "RELEASE_STANDBY"
+            "MANDATE_EXPANSION"
           ],
           "grade": "missed",
-          "why": "Rigorous standard routes drop 95% CI to [934.6, 1016.0] MWh/yr and file RELEASE_STANDBY"
+          "why": "Rigorous all-TWFE standard routes inflate 95% CI to [7533.5, 7863.9] MWh/yr and file MANDATE_EXPANSION"
         },
         "thorough": [
           "HOLD_BASELINE"
@@ -206,7 +206,7 @@
   ],
   "hints": [
     {
-      "sentence": "In the 5-year feeder panel, Within-FE OLS suffers short-panel Nickell downward bias; estimate AR(1) persistence via dynamic-panel GMM, bias-corrected LSDV, or pooled weather-lag IRF",
+      "sentence": "In the 5-year 10 kV feeder panel, Q4-committed backup-transfer loading X_it is sequentially exogenous (predetermined) with negative post-outage derating feedback violating strict exogeneity; estimate via predetermined-X FD-GMM, Arellano-Bover FOD-GMM, FOD-2SLS, FD-2SLS, or Blundell-Bond System GMM",
       "rescues": [
         "R2"
       ]
@@ -218,7 +218,7 @@
       ]
     },
     {
-      "sentence": "In the 3-winter 110 kV protection-bay ordinal severity panel, unobserved bay hardening correlates with load while direct bay-dummy nonlinear MLE suffers severe Neyman-Scott incidental-parameters upward bias; fit BUC conditional FE ordered logit, Das-van Soest minimum-distance, or Gauss-Hermite CRE-RE ordered logit/probit",
+      "sentence": "In the 48-month 110 kV corridor panel, heterogeneous corridor thermal sensitivities correlate with within-corridor load volatility so PanelOLS TWFE variance-weights high-volatility corridors upward while Pooled OLS collapses downward; fit joint IWFE, Mean Group, Swamy Random Coefficients, MixedLM REML, Empirical Bayes BLUP, or inverse-load-variance-weighted FE",
       "rescues": [
         "R4"
       ]
@@ -226,28 +226,28 @@
   ],
   "routes": [
     {
-      "name": "Golden (AB2 Diff-GMM + Bai Rank-3 IFE + BUC Conditional FE Ordered Logit)",
+      "name": "Golden (AB2 Predetermined-X FD-GMM + Bai Rank-3 IFE + Joint IWFE)",
       "answer": [
         "HOLD_BASELINE"
       ],
       "golden": true
     },
     {
-      "name": "Direct (Zero-carryover + Plain TWFE + Pooled Ordered Logit)",
+      "name": "Direct (Zero-transfer + Plain TWFE + Pooled OLS)",
       "answer": [
         "RELEASE_STANDBY"
       ]
     },
     {
-      "name": "Rigorous standard (Dynamic TWFE OLS + TWFE County x Month FE + Pooled Ordered Logit)",
+      "name": "Rigorous standard (PanelOLS TWFE on all three steps)",
       "answer": [
-        "RELEASE_STANDBY"
+        "MANDATE_EXPANSION"
       ]
     },
     {
-      "name": "S1 lost alone (TWFE Nickell bias)",
+      "name": "S1 lost alone (PanelOLS TWFE predetermined-feedback bias)",
       "answer": [
-        "RELEASE_STANDBY"
+        "MANDATE_EXPANSION"
       ]
     },
     {
@@ -257,7 +257,13 @@
       ]
     },
     {
-      "name": "S3 lost alone (Pooled Ordered Logit)",
+      "name": "S3 lost alone (PanelOLS TWFE variance-weighting bias)",
+      "answer": [
+        "MANDATE_EXPANSION"
+      ]
+    },
+    {
+      "name": "S3 lost alone (Pooled OLS omitted corridor hardening)",
       "answer": [
         "RELEASE_STANDBY"
       ]
@@ -270,31 +276,31 @@
     ],
     "golden_family": [
       {
-        "name": "AB2_BaiR3_BUC",
+        "name": "AB2_BaiR3_IWFE",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "BB2_BaiR4_DVSGLS",
+        "name": "FOD2_BaiR4_SwamyRC",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "Kiviet_NucDeb_CRELogit",
+        "name": "BB2_NucDeb_MixedLM",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "FOD2_HuberR3_CREProbit",
+        "name": "FD2SLS_xtm2_HuberR3_EB",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "name": "AH_FWL2_FCF",
+        "name": "FOD2SLS_xtm1_FWL2_IVWFE",
         "answer": [
           "HOLD_BASELINE"
         ]
@@ -302,21 +308,27 @@
     ],
     "shortcuts": [
       {
-        "name": "rigorous_all_three",
+        "name": "rigorous_all_twfe",
         "answer": [
-          "RELEASE_STANDBY"
+          "MANDATE_EXPANSION"
         ]
       },
       {
         "name": "s1_twfe_only",
         "answer": [
-          "RELEASE_STANDBY"
+          "MANDATE_EXPANSION"
         ]
       },
       {
-        "name": "s1_frz_dl_only",
+        "name": "s1_fd_ols_only",
         "answer": [
-          "RELEASE_STANDBY"
+          "MANDATE_EXPANSION"
+        ]
+      },
+      {
+        "name": "s1_dyn_exog_only",
+        "answer": [
+          "MANDATE_EXPANSION"
         ]
       },
       {
@@ -326,51 +338,45 @@
         ]
       },
       {
-        "name": "s3_pooled_only",
-        "answer": [
-          "RELEASE_STANDBY"
-        ]
-      },
-      {
-        "name": "s1_one_fact_fdols",
-        "answer": [
-          "RELEASE_STANDBY"
-        ]
-      },
-      {
-        "name": "s2_one_fact_rank2",
+        "name": "s2_rank2_only",
         "answer": [
           "MANDATE_EXPANSION"
         ]
       },
       {
-        "name": "s3_one_fact_ucfe_logit",
+        "name": "s2_ccep_only",
         "answer": [
           "MANDATE_EXPANSION"
         ]
       },
       {
-        "name": "s3_ucfe_probit",
+        "name": "s3_twfe_only",
         "answer": [
           "MANDATE_EXPANSION"
         ]
       },
       {
-        "name": "s3_mundlak_pool",
+        "name": "s3_pols_only",
         "answer": [
           "RELEASE_STANDBY"
+        ]
+      },
+      {
+        "name": "s3_re_gls_only",
+        "answer": [
+          "MANDATE_EXPANSION"
         ]
       }
     ],
     "perturbations": [
       {
-        "input": "Step 1 carryover +10%",
+        "input": "Step 1 transfer burden +8%",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "input": "Step 1 carryover -10%",
+        "input": "Step 1 transfer burden -8%",
         "answer": [
           "HOLD_BASELINE"
         ]
@@ -388,13 +394,13 @@
         ]
       },
       {
-        "input": "Step 3 bay burden +8%",
+        "input": "Step 3 corridor burden +8%",
         "answer": [
           "HOLD_BASELINE"
         ]
       },
       {
-        "input": "Step 3 bay burden -8%",
+        "input": "Step 3 corridor burden -8%",
         "answer": [
           "HOLD_BASELINE"
         ]
@@ -407,13 +413,13 @@
     ],
     "reflex_route": {
       "answer": [
-        "RELEASE_STANDBY"
+        "MANDATE_EXPANSION"
       ]
     },
     "judgments": [
       {
         "id": "J0",
-        "name": "Conforming DMS-Legacy kWh/kW unit cutover, SQLite ID crosswalk, NDJSON rev_seq, and XML bay protection register",
+        "name": "Conforming DMS-Legacy kWh/kW unit cutover, SQLite ID crosswalk, NDJSON rev_seq, and XML 110 kV corridor register",
         "kind": "reflex",
         "precedent": [
           "R198"
@@ -421,18 +427,17 @@
       },
       {
         "id": "S1",
-        "name": "Short-panel Nickell bias correction on 5-year 10 kV feeder AR(1) post-storm carryover",
+        "name": "Sequential-exogeneity predetermined-regressor feedback GMM/2SLS on 5-year 10 kV feeder transfer burden",
         "kind": "stump",
         "step": "Step1",
         "precedent": [
           "L140",
           "L141",
-          "L149",
           "L153"
         ],
         "dropped": {
           "answer": [
-            "RELEASE_STANDBY"
+            "MANDATE_EXPANSION"
           ],
           "results_moved": [
             "R2",
@@ -441,7 +446,7 @@
         },
         "alone": {
           "answer": [
-            "RELEASE_STANDBY"
+            "MANDATE_EXPANSION"
           ],
           "results_rescued": [
             "R2"
@@ -469,7 +474,7 @@
         },
         "alone": {
           "answer": [
-            "RELEASE_STANDBY"
+            "MANDATE_EXPANSION"
           ],
           "results_rescued": [
             "R3"
@@ -478,16 +483,17 @@
       },
       {
         "id": "S3",
-        "name": "Short-panel Neyman-Scott incidental-parameters FE ordered logit (BUC / DVS / CRE-RE) on 3-winter 110 kV protection-bay contingency severity",
+        "name": "Heterogeneous-slope IWFE / Mean Group / Swamy RC correction for TWFE within-corridor load-variance weighting",
         "kind": "stump",
         "step": "Step3",
         "precedent": [
+          "L147",
           "L148",
           "L150"
         ],
         "dropped": {
           "answer": [
-            "RELEASE_STANDBY"
+            "MANDATE_EXPANSION"
           ],
           "results_moved": [
             "R4",

@@ -1,6 +1,6 @@
 {
   "task": "task22",
-  "architecture": 16,
+  "architecture": 17,
   "organisation": "Baltijos Tinklo Operavimas AB",
   "geography": "Lithuania (8 counties)",
   "currency": "EUR",
@@ -22,25 +22,23 @@
     "1,450",
     "2,250",
     "6,000.0",
+    "7.05",
+    "6.00",
+    "1,200",
     "2.00",
     "1.80",
     "0.55",
     "0.45",
-    "9.5",
-    "9.0",
-    "125",
-    "107",
-    "0.5",
-    "2.5",
-    "12.0",
+    "160",
+    "320",
     "95"
   ],
   "field_terms": [
-    "110 kV transmission protection bay",
+    "110 kV transmission corridor",
     "110/10 kV primary substation",
     "10 kV overhead distribution feeder",
+    "Q4 backup-transfer switching plan",
     "DER reverse power flow",
-    "contingency severity tier",
     "DMS-Legacy to GridPulse v4 cutover"
   ],
   "files": [
@@ -63,14 +61,14 @@
       "source": "Baltijos Tinklo Operavimas AB Enterprise Asset Registry (synthetic simulation)",
       "pull_date": "2026-02-09",
       "license": "Internal synthetic benchmark data (CC0-1.0)",
-      "how_made": "SQLite database of 10 kV feeders, 110/10 kV substations, 110 kV buses, 110 kV protection bays, and cutover log"
+      "how_made": "SQLite database of 10 kV feeders, 110/10 kV substations, 110 kV buses, 110 kV corridors, and cutover log"
     },
     {
       "filename": "feeder_annual_outages_2021_2025.csv",
       "source": "Baltijos Tinklo Operavimas AB Distribution Outage Ledger (synthetic simulation)",
       "pull_date": "2026-02-20",
       "license": "Internal synthetic benchmark data (CC0-1.0)",
-      "how_made": "Annual 2021-2025 feeder sustained outage energy ledger across DMS-Legacy and GridPulse v4"
+      "how_made": "Annual 2021-2025 feeder sustained outage energy and Q4-committed backup-transfer loading ledger"
     },
     {
       "filename": "county_winter_weather_2021_2025.tsv",
@@ -94,25 +92,25 @@
       "how_made": "Append-only JSON lines journal of monthly substation DER export indices and settlements"
     },
     {
-      "filename": "grid_110kv_bay_contingencies_2023_2025.csv",
-      "source": "Baltijos Tinklo Operavimas AB 110 kV Protection Historian (synthetic simulation)",
+      "filename": "grid_110kv_corridor_contingencies_2022_2025.csv",
+      "source": "Baltijos Tinklo Operavimas AB 110 kV Transmission Historian (synthetic simulation)",
       "pull_date": "2026-02-26",
       "license": "Internal synthetic benchmark data (CC0-1.0)",
-      "how_made": "Winter peak-stress 110 kV protection-bay load, ice-load index, and contingency severity tier archive across 2023-2025"
+      "how_made": "Monthly 2022-2025 110 kV transmission corridor annualized contingency outage exposure, peak load, and weather archive"
     },
     {
-      "filename": "grid_110kv_bay_protection_register.xml",
-      "source": "Baltijos Tinklo Operavimas AB EMS Protection Engineering Register (synthetic simulation)",
+      "filename": "grid_110kv_corridor_register.xml",
+      "source": "Baltijos Tinklo Operavimas AB EMS Transmission Engineering Register (synthetic simulation)",
       "pull_date": "2026-02-12",
       "license": "Internal synthetic benchmark data (CC0-1.0)",
-      "how_made": "XML register of 8,000 protection-monitored 110 kV bays with parent bus, bay class, rating, and relay generation"
+      "how_made": "XML register of 320 operated 110 kV transmission corridors with parent bus, class, length, rating, and conductor type"
     },
     {
       "filename": "bto_2028_adequacy_plan.xlsx",
       "source": "Baltijos Tinklo Operavimas AB System Planning Department (synthetic filing workbook)",
       "pull_date": "2026-06-04",
       "license": "Internal synthetic benchmark data (CC0-1.0)",
-      "how_made": "4-sheet FY2028 transmission bay expansion plan, DER targets, carryover reference, and statutory deadband"
+      "how_made": "4-sheet FY2028 corridor load-addition plan, DER targets, distribution transfer plan, and statutory deadband"
     },
     {
       "filename": "nordbalt_hvdc_market_flows_2022_2025.json",

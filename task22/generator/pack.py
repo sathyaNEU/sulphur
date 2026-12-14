@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serialize all 12 input pack files under target/ and cut target.zip cleanly (byte-identical)."""
+"""Serialize all 12 input pack files under target/ and cut target.zip cleanly (byte-identical) for Arch 17."""
 import csv
 import datetime as dt
 import json
@@ -24,20 +24,18 @@ import world  # noqa: E402
 
 VILNIUS_TZ = ZoneInfo("Europe/Vilnius")
 
-# Distinct per-file issuer modification timestamps (all strictly <= 2026-06-14 < as_of 2026-06-15)
-FILE_MTIMES = {
-    "gridpulse_migration_release_note.txt":           "2023-06-19T14:22:08+03:00",
-    "bto_asset_registry.sqlite":                      "2026-02-09T11:14:32+02:00",
-    "grid_110kv_bay_protection_register.xml":         "2026-02-12T16:40:18+02:00",
-    "county_winter_weather_2021_2025.tsv":            "2026-02-17T09:53:44+02:00",
-    "feeder_annual_outages_2021_2025.csv":            "2026-02-20T13:27:10+02:00",
-    "der_inverter_reverse_flow_2022_2025.jsonl":      "2026-02-22T08:11:54+02:00",
-    "substation_weekly_der_outages_2022_2025.csv":    "2026-02-24T17:04:26+02:00",
-    "grid_110kv_bay_contingencies_2023_2025.csv":     "2026-02-26T15:39:12+02:00",
-    "nordbalt_hvdc_market_flows_2022_2025.json":      "2026-03-06T12:18:40+02:00",
-    "vilnius_kaunas_chp_district_heating_2022_2025.xlsx": "2026-03-14T16:41:09+02:00",
-    "bto_2028_adequacy_standard.pdf":                 "2026-05-18T14:15:37+03:00",
-    "bto_2028_adequacy_plan.xlsx":                    "2026-06-04T15:32:18+03:00",
+# Distinct per-file issuer modification timestamps for non-container exports (all strictly <= 2026-06-14 < as_of 2026-06-15).
+# PDF and XLSX container files automatically take their own internal modified timestamp via postprocess.own_mtimes().
+EXPORT_MTIMES = {
+    "gridpulse_migration_release_note.txt":               dt.datetime(2023, 6, 19, 11, 22, 8, tzinfo=dt.timezone.utc),
+    "bto_asset_registry.sqlite":                          dt.datetime(2026, 2, 9, 9, 14, 32, tzinfo=dt.timezone.utc),
+    "grid_110kv_corridor_register.xml":                   dt.datetime(2026, 2, 12, 14, 40, 18, tzinfo=dt.timezone.utc),
+    "county_winter_weather_2021_2025.tsv":                dt.datetime(2026, 2, 17, 7, 53, 44, tzinfo=dt.timezone.utc),
+    "feeder_annual_outages_2021_2025.csv":                dt.datetime(2026, 2, 20, 11, 27, 10, tzinfo=dt.timezone.utc),
+    "der_inverter_reverse_flow_2022_2025.jsonl":          dt.datetime(2026, 2, 22, 6, 11, 54, tzinfo=dt.timezone.utc),
+    "substation_weekly_der_outages_2022_2025.csv":        dt.datetime(2026, 2, 24, 15, 4, 26, tzinfo=dt.timezone.utc),
+    "grid_110kv_corridor_contingencies_2022_2025.csv":    dt.datetime(2026, 2, 26, 13, 39, 12, tzinfo=dt.timezone.utc),
+    "nordbalt_hvdc_market_flows_2022_2025.json":          dt.datetime(2026, 3, 6, 10, 18, 40, tzinfo=dt.timezone.utc),
 }
 
 
@@ -75,8 +73,8 @@ def _write_sqlite(db_path, bw):
             thermal_rating_mw REAL NOT NULL,
             commissioned_year INTEGER NOT NULL
         );
-        CREATE TABLE bays_110kv (
-            bay_id TEXT PRIMARY KEY,
+        CREATE TABLE corridors_110kv (
+            corridor_id TEXT PRIMARY KEY,
             legacy_dms_code TEXT NOT NULL UNIQUE,
             parent_bus_id TEXT NOT NULL,
             county TEXT NOT NULL,
@@ -95,7 +93,6 @@ def _write_sqlite(db_path, bw):
             change_ticket TEXT NOT NULL
         );
     """)
-    # Insert in realistic non-alphabetical order
     f_rows = sorted(bw["feeders"], key=lambda r: (r["commissioned_year"], r["line_km"], r["feeder_id"]))
     cur.executemany(
         "INSERT INTO feeders VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -114,10 +111,10 @@ def _write_sqlite(db_path, bw):
         [(r["bus_id"], r["legacy_dms_code"], r["county"], r["voltage_kv"],
           r["thermal_rating_mw"], r["commissioned_year"]) for r in b_rows],
     )
-    bay_rows = sorted(bw["bays"], key=lambda r: (r["commissioned_year"], r["rated_mva"], r["bay_id"]))
+    c_rows = sorted(bw["corridors"], key=lambda r: (r["commissioned_year"], r["corridor_length_km"], r["corridor_id"]))
     cur.executemany(
-        "INSERT INTO bays_110kv VALUES (?, ?, ?, ?, ?)",
-        [(r["bay_id"], r["legacy_dms_code"], r["parent_bus_id"], r["county"], r["commissioned_year"]) for r in bay_rows],
+        "INSERT INTO corridors_110kv VALUES (?, ?, ?, ?, ?)",
+        [(r["corridor_id"], r["legacy_dms_code"], r["parent_bus_id"], r["county"], r["commissioned_year"]) for r in c_rows],
     )
     cur.executemany(
         "INSERT INTO schema_cutover_log VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -137,24 +134,25 @@ def _write_csv(path, rows, fieldnames, delimiter=","):
         w.writerows(rows)
 
 
-def _write_xml_protection_register(path, bw):
-    root = ET.Element("bto_110kv_protection_register", {
+def _write_xml_corridor_register(path, bw):
+    root = ET.Element("bto_110kv_corridor_register", {
         "operator": "Baltijos Tinklo Operavimas AB",
         "network": "Lithuania-110kV-Transmission",
         "effective_date": "2025-12-31",
         "bus_count": str(len(bw["buses"])),
-        "protection_bay_count": str(len(bw["bays"])),
+        "corridor_count": str(len(bw["corridors"])),
     })
-    bays_el = ET.SubElement(root, "protection_bays")
-    for bay in bw["bays_xml"]:
-        ET.SubElement(bays_el, "bay", {
-            "bay_id": bay["bay_id"],
-            "parent_bus_id": bay["parent_bus_id"],
-            "bay_class": bay["bay_class"],
-            "county": bay["county"],
-            "rated_mva": f"{bay['rated_mva']:.1f}",
-            "relay_generation": bay["relay_generation"],
-            "commissioned_year": str(bay["commissioned_year"]),
+    corrs_el = ET.SubElement(root, "corridors")
+    for corr in bw["corridors_xml"]:
+        ET.SubElement(corrs_el, "corridor", {
+            "corridor_id": corr["corridor_id"],
+            "parent_bus_id": corr["parent_bus_id"],
+            "corridor_class": corr["corridor_class"],
+            "county": corr["county"],
+            "corridor_length_km": f"{corr['corridor_length_km']:.2f}",
+            "rated_mva": f"{corr['rated_mva']:.1f}",
+            "conductor_type": corr["conductor_type"],
+            "commissioned_year": str(corr["commissioned_year"]),
         })
     ET.indent(root, space="  ")
     tree = ET.ElementTree(root)
@@ -183,14 +181,6 @@ def _write_nordbalt_json(path, bw):
         fh.write("\n")
 
 
-def _apply_mtimes(target_dir):
-    for fn, iso_ts in FILE_MTIMES.items():
-        fp = os.path.join(target_dir, fn)
-        if os.path.exists(fp):
-            ts = dt.datetime.fromisoformat(iso_ts).timestamp()
-            os.utime(fp, (ts, ts))
-
-
 def build_pack(target_dir, zip_path=None, seed=core.SEED_DEFAULT):
     if os.path.exists(target_dir):
         shutil.rmtree(target_dir)
@@ -201,12 +191,12 @@ def build_pack(target_dir, zip_path=None, seed=core.SEED_DEFAULT):
     # 1. SQLite registry
     _write_sqlite(os.path.join(target_dir, "bto_asset_registry.sqlite"), bw)
 
-    # 2. Step 1 annual feeder outages CSV (12,000 rows) + winter weather TSV (12,000 rows)
+    # 2. Step 1 annual feeder outages + Q4-committed transfer loading CSV (12,000 rows) + weather TSV (12,000 rows)
     _write_csv(
         os.path.join(target_dir, "feeder_annual_outages_2021_2025.csv"),
         bw["f_annual_rows"],
-        ["record_id", "asset_code", "calendar_year", "outage_energy_val", "energy_unit",
-         "interruption_count", "source_system", "export_stamp"],
+        ["record_id", "asset_code", "calendar_year", "annual_outage_val", "energy_unit",
+         "q4_committed_transfer_load_val", "load_unit", "interruption_count", "source_system", "export_stamp"],
     )
     _write_csv(
         os.path.join(target_dir, "county_winter_weather_2021_2025.tsv"),
@@ -216,7 +206,7 @@ def build_pack(target_dir, zip_path=None, seed=core.SEED_DEFAULT):
         delimiter="\t",
     )
 
-    # 3. Step 2 large messy CSV #1 (30,720 weekly rows) + NDJSON inverter log (~9,860 lines)
+    # 3. Step 2 large messy CSV #1 (30,720 weekly rows) + NDJSON inverter log (~9,850 lines)
     _write_csv(
         os.path.join(target_dir, "substation_weekly_der_outages_2022_2025.csv"),
         bw["sub_weekly_rows"],
@@ -226,15 +216,15 @@ def build_pack(target_dir, zip_path=None, seed=core.SEED_DEFAULT):
     )
     _write_jsonl(os.path.join(target_dir, "der_inverter_reverse_flow_2022_2025.jsonl"), bw["ndjson_records"])
 
-    # 4. Step 3 large messy CSV #2 (24,000 bay-winter rows) + XML 110 kV protection register (8,000 bays)
+    # 4. Step 3 large messy CSV #2 (15,360 monthly corridor rows) + XML 110 kV corridor register (320 corridors)
     _write_csv(
-        os.path.join(target_dir, "grid_110kv_bay_contingencies_2023_2025.csv"),
-        bw["bay_winter_rows"],
-        ["event_record_id", "winter_year", "peak_cycle_ts", "asset_code", "bay_peak_load_val",
-         "load_unit", "winter_ice_load_idx", "contingency_severity_tier", "severity_code",
+        os.path.join(target_dir, "grid_110kv_corridor_contingencies_2022_2025.csv"),
+        bw["corridor_monthly_rows"],
+        ["corridor_record_id", "year_month", "peak_cycle_ts", "asset_code", "outage_energy_val",
+         "energy_unit", "corridor_peak_load_val", "load_unit", "monthly_weather_idx",
          "source_system", "export_date"],
     )
-    _write_xml_protection_register(os.path.join(target_dir, "grid_110kv_bay_protection_register.xml"), bw)
+    _write_xml_corridor_register(os.path.join(target_dir, "grid_110kv_corridor_register.xml"), bw)
 
     # 5. Documents & Workbooks
     docs.write_standard_pdf(os.path.join(target_dir, "bto_2028_adequacy_standard.pdf"))
@@ -245,8 +235,8 @@ def build_pack(target_dir, zip_path=None, seed=core.SEED_DEFAULT):
     _write_nordbalt_json(os.path.join(target_dir, "nordbalt_hvdc_market_flows_2022_2025.json"), bw)
     docs.write_chp_distractor_xlsx(os.path.join(target_dir, "vilnius_kaunas_chp_district_heating_2022_2025.xlsx"), bw)
 
-    # 7. Distinct per-file timestamps + zip
-    _apply_mtimes(target_dir)
+    # 7. Distinct per-file timestamps (containers from own headers, exports from EXPORT_MTIMES) + zip
+    postprocess.own_mtimes(target_dir, EXPORT_MTIMES)
     if zip_path:
         postprocess.zip_folder(target_dir, zip_path, prefix="target/", zone="Europe/Vilnius")
     return bw
@@ -254,7 +244,5 @@ def build_pack(target_dir, zip_path=None, seed=core.SEED_DEFAULT):
 
 if __name__ == "__main__":
     task_dir = os.path.abspath(os.path.join(HERE, ".."))
-    tdir = os.path.join(task_dir, "target")
-    zpath = os.path.join(task_dir, "target.zip")
-    build_pack(tdir, zpath)
-    print(f"Cut {len(os.listdir(tdir))} files into {tdir} and {zpath}")
+    bw = build_pack(os.path.join(task_dir, "target"), os.path.join(task_dir, "target.zip"))
+    print("pack.py OK: 12 files written to task22/target/ and task22/target.zip")

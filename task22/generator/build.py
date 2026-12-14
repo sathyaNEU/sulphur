@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Master build entry point for task22 Architecture 16.
+"""Master build entry point for task22 Architecture 17.
 
 Usage:
   python3 task22/generator/build.py               # full rebuild: target/, target.zip, figures.json, effort.json, golden/, golden.zip, submission.md, metadata.json
@@ -41,7 +41,7 @@ def main():
     writeup.write_metadata(task_dir)
 
     c = figs["combine"]
-    print(f"BUILD COMPLETE (task22 arch 16, seed {args.seed}): E_2028={c['E_2028']} [{c['LCB_95']}, {c['UCB_95']}] -> {c['verdict']}")
+    print(f"BUILD COMPLETE (task22 arch 17, seed {args.seed}): E_2028={c['E_2028']} [{c['LCB_95']}, {c['UCB_95']}] -> {c['verdict']}")
     return 0
 
 
