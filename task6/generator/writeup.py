@@ -28,27 +28,27 @@ def _build_stump_block(C):
     run1_text = open(run1_path, encoding="utf-8").read()
 
     q_call = (
-        "Deploy all three Vortex-ML v4.0 modules (Core-Sorting, Cold-Chain, Peak-Automated) "
-        "to 2027 Hub-Maasvlakte production; none are held in shadow mode."
+        "Deploy Core-Sorting, Cold-Chain, and Peak-Automated to 2027 Hub-Maasvlakte "
+        "production; hold none in shadow mode."
     )
-    q_s1_dom = (
-        "binned target is dominated by lane_recirculation, buffer_utilization and "
-        "routing_telemetry with curved tails and wide dispersion at feature extremes"
+    q_s1_cols = (
+        "Record ids, dates and hub identity were excluded because Hub-Maasvlakte is unseen "
+        "and carries no site coefficient; only the 12 shift, 8 dispatch and 4 peak channels entered models."
     )
     q_s1_loho = (
-        "hub-grouped shift error is worse than random folds "
-        "(2.8037 vs 2.6298 RMSE; classifier Brier 0.03885 vs 0.03283)"
+        "leave-hub-out generalization stayed close to random folds for all three models "
+        "(figures above), so results are not hub memorization"
     )
-    q_s2_pool = (
-        "Historical hub cost means differ (Alkmaar 74.29 to Arnhem 97.54); "
-        "hub identity excluded because Maasvlakte is new, so C_ctrl is a "
-        "pooled-archive conditional-mean expectation over 2,000 slots."
+    q_s2_em = (
+        "Two-component Gaussian-mixture/EM gating for dispatch: fixed-mixture and EM fits "
+        "did not beat direct ensemble regression out-of-fold (calibrated mixture about "
+        "EUR 25.93 RMSE vs 25.79 direct in analysis; workbook A7), so added machinery was rejected."
     )
-    q_s2_shift = (
-        "a different site baseline would shift C_ctrl (historical hub means span 74.29-97.54) "
-        "and could move R by several percent"
+    q_s2_mean = (
+        "Dispatch costs are modeled by direct regression despite modest R2 because "
+        "§2.2 needs only the conditional mean; a two-component mixture was not assumed."
     )
-    for q in (q_call, q_s1_dom, q_s1_loho, q_s2_pool, q_s2_shift):
+    for q in (q_call, q_s1_cols, q_s1_loho, q_s2_em, q_s2_mean):
         assert q in run1_text, f"Verbatim Response 1 quote not found in runs/run1.md: {q}"
 
     s1 = C["step1"]
@@ -61,24 +61,25 @@ def _build_stump_block(C):
     return [
         "## How is each model stumped?",
         "",
-        "Single-response evaluation on **Response 1** (20 minutes, 118 resources; no Response 2 provided). "
+        "Single-response evaluation on **Response 1** (25 minutes, 150 resources; no Response 2 provided). "
         "Response 1 lands the wrong release decision, recommending: "
         f"\"{q_call}\" "
-        "Its projected annual SLA risks are EUR 2.728M/yr (Core-Sorting), EUR 2.678M/yr (Cold-Chain), and EUR 3.008M/yr (Peak-Automated), "
+        "Its projected annual SLA risks are EUR 2.801M/yr (Core-Sorting), EUR 2.757M/yr (Cold-Chain), and EUR 3.088M/yr (Peak-Automated), "
         "whereas the golden decision is to deploy **Cold-Chain** alone (EUR 3.816M/yr) and hold **Core-Sorting** (EUR 5.761M/yr) and **Peak-Automated** (EUR 5.256M/yr). "
         "Response 1 scores **35 / 100** (0.35, strictly below the 0.50 stump bar): it clears instruction following and firmware calibration (10/10, conforming all 7,993 legacy v1 rows and excluding `PROVISIONAL_OCT2026` and both distractors) "
-        "and solves **Independent step 3** cleanly (25/25, fitting a custom L-BFGS-B two-regime covariate-gated Gaussian scale-mixture MLE plus exact 12-lane Poisson-Binomial to match `q_esc` at 18.38% / 3.26% / 25.75% vs golden 18.37% / 3.22% / 25.66%). "
-        "That clean performance on Step 3 confirms Response 1 had full custom MLE and probabilistic tooling fluency; its failure comes strictly from two independent analytical stumps (**Independent step 1** and **Independent step 2**), each of which flips the governing release verdict on its own "
-        "(fixing Step 1 alone yields `Deploy None` with Cold-Chain at EUR 5.351M/yr; fixing Step 2 alone leaves `Deploy All 3` with Core-Sorting at EUR 2.465M/yr and Peak-Automated at EUR 2.684M/yr; only solving both recovers `Deploy Cold-Chain`).",
+        "and solves **Independent step 3** cleanly (25/25, fitting a LightGBM zero-breach lane center plus L-BFGS-B two-regime Gaussian window mixture and exact 12-lane Poisson-Binomial to match `q_esc` at 18.40% / 3.26% / 25.80% vs golden 18.37% / 3.22% / 25.66%). "
+        "That clean performance on Step 3 confirms Response 1 had full custom MLE and probabilistic modeling fluency; its failure comes strictly from two independent analytical stumps (**Independent step 1** and **Independent step 2**), each of which flips the governing release verdict on its own "
+        "(fixing Step 1 alone yields `Deploy None` with Cold-Chain at EUR 5.380M/yr; fixing Step 2 alone leaves `Deploy All 3` with Core-Sorting at EUR 2.523M/yr and Peak-Automated at EUR 2.747M/yr; only solving both recovers `Deploy Cold-Chain`).",
         "",
         "### Independent step 1: Multi-Environment Invariant OOD Overload Surge Risk (`p_surge,m`)",
         "",
-        "- **Where it fails:** Response 1 retains all 12 shift telemetry channels in pooled `HistGradientBoosting` regression (5-fold RMSE 2.6298, R^2 0.9409; leave-one-hub-out RMSE 2.8037, R^2 0.9314) and surge classification (Brier 0.03283, AUC 0.98411), explicitly prioritizing the three downstream feedback channels because "
-        f"\"{q_s1_dom}\". "
-        "As a result, its 2027 Hub-Maasvlakte surge probabilities collapse to 12.03% (Core-Sorting, -16.08 pp vs golden 28.11%), 10.93% (Cold-Chain, -10.91 pp vs 21.84%), and 10.64% (Peak-Automated, -10.23 pp vs 20.87%), with expected overload scores understated by 2.96 to 5.78 points (28.47 / 28.23 / 28.07 vs 34.25 / 31.44 / 31.03 pts). "
-        "Response 1 even notices the cross-hub warning sign, writing that "
+        "- **Where it fails:** Response 1 retains all 12 shift telemetry channels ("
+        f"\"{q_s1_cols}\") "
+        "inside a pooled `ExtraTrees + HistGradientBoosting + LightGBM` regression ensemble (5-fold RMSE 2.6091, R^2 0.9419; leave-hub-out RMSE 2.8343, R^2 0.9314) and a `HistGradientBoosting + LightGBM` surge classifier (5-fold Brier 0.032809, AUC 0.984155; leave-hub-out Brier 0.038664, AUC 0.979449). "
+        "Because the three downstream feedback channels dominate tree splits while their conditional mapping reverses at Hub-Maasvlakte, its 2027 surge probabilities collapse to 12.31% (Core-Sorting, -15.81 pp vs golden 28.11%), 11.19% (Cold-Chain, -10.65 pp vs 21.84%), and 10.88% (Peak-Automated, -9.99 pp vs 20.87%), with expected overload scores understated by 2.95 to 5.86 points (28.38 / 28.22 / 28.08 vs 34.25 / 31.44 / 31.03 pts). "
+        "Response 1 treats its aggregate cross-hub check as reassuring evidence, writing that "
         f"\"{q_s1_loho}\", "
-        "but treats that gap as minor transport noise rather than diagnosing mechanism breakdown.",
+        "without ever testing per-channel conditional invariance across hubs or on unlabelled target covariates.",
         "- **Why it's fair:** All evidence needed to isolate the invariant causal intake predictors sits directly in the five-hub historical training table (`hub_environment_training_2024_2026.csv`, 40,000 rows) and the unlabelled target schedule (`maasvlakte_shift_features_2027.csv`, 9,000 rows), with firmware calibration pinned by `sensor_firmware_calibration_2024_2026.sqlite` and MRGC-2027 Section 2.1. "
         f"Testing cross-hub residual stability across the five historical hubs immediately rejects the 12-channel model (cross-hub residual ANOVA `F = {s1['anova_F_erm']:.1f}` vs `F = {s1['anova_F_inv']:.2f}`, `p = {s1['anova_p_inv']:.4f}` on the four invariant intake features), "
         f"and checking conditional distributions on unlabelled Hub-Maasvlakte exposes massive structural shift in the exact three environment-varying downstream channels (`lane_recirculation_idx` added-residual `F = {f_z0:.1f}`, Maasvlakte conditional shift `t = {t_z0:.1f}`; `buffer_utilization_idx` `t = {t_z1:.1f}`; `routing_telemetry_idx` `t = {t_z2:.1f}`). "
@@ -89,22 +90,21 @@ def _build_stump_block(C):
         "",
         "### Independent step 2: Multi-Environment Latent-Regime Prior-Shift Dispatch Cost (`C_ctrl,m`)",
         "",
-        "- **Where it fails:** On `dispatch_telemetry_history_2024_2026.csv` (24,000 rows, `f01..f08`) and `maasvlakte_dispatch_plan_2027.csv` (6,000 rows, identical 8-feature schema), Response 1 fits a pooled `HistGradientBoosting` regressor (5-fold R^2 0.3298, RMSE EUR 25.7898) without adapting for target-hub latent regime prevalence. "
-        "It explicitly observes the cross-hub cost heterogeneity, writing: "
-        f"\"{q_s2_pool}\" "
-        "and later dismisses it as benign site drift ("
-        f"\"{q_s2_shift}\"). "
-        "That pooled conditional mean overstates Cold-Chain `C_ctrl` by +EUR 21.26 (+40%, EUR 74.33 vs golden EUR 53.07) and inflates Core-Sorting (EUR 81.23 vs EUR 73.41, +EUR 7.83) and Peak-Automated (EUR 80.62 vs EUR 71.94, +EUR 8.68). "
-        "Had Step 1 been solved correctly, this Step 2 miss alone would still flip Cold-Chain from EUR 3.816M (Deploy) to EUR 5.351M (Hold).",
+        "- **Where it fails:** On `dispatch_telemetry_history_2024_2026.csv` (24,000 rows, `f01..f08`) and `maasvlakte_dispatch_plan_2027.csv` (6,000 rows, identical 8-feature schema), Response 1 fits a pooled `ExtraTrees + HistGradientBoosting + LightGBM` ensemble (5-fold R^2 0.3329, RMSE EUR 25.7364; leave-hub-out RMSE EUR 26.0923). "
+        "Remarkably, Response 1 notices the two cost modes (~EUR 48 and ~EUR 106) and even tries a pooled two-component mixture, yet rejects it because pooled cross-validation fails to prefer it: "
+        f"\"{q_s2_em}\" "
+        "and concludes: "
+        f"\"{q_s2_mean}\" "
+        "That unadapted pooled conditional mean overstates Cold-Chain `C_ctrl` by +EUR 21.67 (+40.8%, EUR 74.74 vs golden EUR 53.07) and inflates Core-Sorting (EUR 81.49 vs EUR 73.41, +EUR 8.09) and Peak-Automated (EUR 80.88 vs EUR 71.94, +EUR 8.95). "
+        "Had Step 1 been solved correctly, this Step 2 miss alone would still flip Cold-Chain from EUR 3.816M (Deploy) to EUR 5.380M (Hold).",
         "- **Why it's fair:** Nothing in Step 2 relies on hidden prose or extra columns; the structure is mathematically identified and decisively verified inside `dispatch_telemetry_history_2024_2026.csv` and `maasvlakte_dispatch_plan_2027.csv`. "
         f"Even though every univariate marginal on Cold-Chain matches training closely (max 1D mean gap {s2['max_1d_mean_diff_cold']:.3f}, std gap {s2['max_1d_std_diff_cold']:.3f}), "
-        "pooled quadratic/GBDT regression fails cross-hub residual ANOVA catastrophically "
+        "pooled regression fails cross-hub residual ANOVA catastrophically "
         f"(`F = {s2['anova_F_pooled']:.1f}`) and incurs a leave-one-hub-out hub-mean cost RMSE of EUR {s2['loho_hub_rmse_pooled']:.2f} "
-        "because pairwise feature correlations across `(f01, f02)`, `(f03, f04)`, and `(f05, f06)` rotate monotonically alongside hub mean costs from Alkmaar (EUR 74.29) to Arnhem (EUR 97.54) and shift sharply toward the low-cost regime on Cold-Chain. "
+        "because pairwise feature correlations across `(f01, f02)`, `(f03, f04)`, and `(f05, f06)` rotate monotonically alongside hub mean costs across the five hubs and shift sharply toward the low-cost regime on Cold-Chain. "
         "Fitting a two-regime multi-hub latent-mixture model (or unsupervised multi-hub X-GMM plus 5-hub moment regression, or closed-form covariance-projection BBSE) beats a single pooled regime by 19,226.7 BIC points (and beats K=3 by 801.1 BIC points), collapses cross-hub residual ANOVA to "
         f"`F = {s2['anova_F_mix']:.2f}` (`p = {s2['anova_p_mix']:.4f}`), and cuts leave-one-hub-out hub-mean RMSE by 13x to EUR {s2['loho_hub_rmse_mix']:.2f}.",
-        "- **Why it takes reasoning:** Univariate marginal checks, target histogram checks (unimodal `unit_cost_eur`, skew "
-        f"{s2['y_skew']:+.2f}), and standard random or hub-grouped tree/neural cross-validation all appear unremarkable (Response 1's hub-grouped RMSE EUR 26.1126 barely differs from its 5-fold RMSE EUR 25.7898). "
+        "- **Why it takes reasoning:** Univariate marginal checks, pooled-prior mixture CV comparisons, and standard random or hub-grouped tree/neural cross-validation all appear unremarkable (Response 1's leave-hub-out individual-slot RMSE EUR 26.0923 barely differs from its 5-fold RMSE EUR 25.7364, and even a pooled-prior EM looks slightly worse on random-fold RMSE). "
         "Even more subtly, standard covariate-shift remedies (importance-weighted ERM or doubly-robust AIPW) still fail asymptotically here because the two overlapping latent Gaussian regimes change the target posterior `P_m(Z = 1 | X = x)` and therefore shift `E_m[Y | X]` itself. "
         "Solving Step 2 requires linking the cross-hub residual ANOVA failure to multivariate covariance rotation across hubs, separating invariant regime-conditional laws from hub-varying latent priors `pi_e`, estimating each unlabelled 2027 module's latent prior `pi_m` via target-feature likelihood or covariance projection, and evaluating Bayes-adapted expectations under `pi_m`.",
         "",
